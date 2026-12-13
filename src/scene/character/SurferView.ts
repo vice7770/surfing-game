@@ -53,7 +53,10 @@ export class SurferView {
         surfer.lodDistance = this.detail.lodDistance;
         hazeObject(surfer.group);
         if (this.outfit) surfer.setOutfit(this.outfit.id, this.outfit.colors);
-        if (this.skinnedSurfer) this.group.remove(this.skinnedSurfer.group);
+        if (this.skinnedSurfer) {
+          this.skinnedSurfer.resetOcean();
+          this.group.remove(this.skinnedSurfer.group);
+        }
         this.skinnedSurfer = surfer;
         this.group.add(surfer.group);
         this.fallback.group.visible = false;

@@ -1955,7 +1955,7 @@ export class PhysicalMode {
       this.seabed.setPalette(DRY_SAND_COLOR, '#2f5f66');
     }
     this.farField.mesh.visible = this.shown && !this.atPool;
-    this.seabed.useSandTexture(config.spot === 'canyon', config.tide);
+    this.seabed.useSandTexture(config.spot === 'canyon' || config.spot === 'beach', config.tide);
     this.seabed.setDepthOnGrid(
       bedDepth,
       gradedAxis(this.focus.x - 600, this.focus.x + 600, windowMin - band, windowMax + band, 2, 30),
