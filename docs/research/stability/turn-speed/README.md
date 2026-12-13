@@ -489,6 +489,12 @@ today, his way. All numbers below are [M].
    −7° to +1° by its release, and 0–9° a second later. That is his 12-03 complaint, "once he fully turns he cant turn
    to in the other direction", now measured on today's sea. It is the turn's release, closed on 12-12.
 
+7. **Picture 3's pocket is drawn at the bars' speed.** The wave's push is g·w/v, so it falls with speed. At the
+   bars' 9–10 m/s, the 35–45° pocket's 4.7–6.7 m/s rise gives about 17–25 km/h per second [C], not §10's 21–30, which
+   is at 8 m/s. The picture (`pictures/close.png`, drawn on Sonnet, checked by me against §3–§7) uses 17–25. Its line
+   for "the most this wave gives", 8.9, is the band's measured top at lower speeds. That is generous to the game, and
+   the reading stands.
+
 **My answers to §9.**
 1. **The diagnosis:** checked. It holds with the notes above.
 2. **The form of phase 2:** (a). The round's close goes to the orchestration for him with one picture (§10's four panels)
