@@ -25,12 +25,12 @@ export function walkGaitMode(search?: string, enabled?: boolean): WalkGaitMode {
  * the hips alone; `contactKnee` is the landing knee the hips' bridge plans for (rad).
  */
 export const WALK_SMOOTH_TUNING = {
-  landAhead: { female: 0.44, male: 0.44 } as Record<SurferSex, number>,
+  landAhead: { female: 0.44, male: 0.418 } as Record<SurferSex, number>,
   /** Round 6 (round 5: 0.14 and 0.36): the planted leg carries the hips alone over this share of its stride. */
   followFrom: 0.18,
   followTo: 0.32,
   /** The knee at contact (round 6: 10 deg; round 5: 9). */
-  contactKnee: 10 * Math.PI / 180,
+  contactKnee: 0.185,
   /** The hips' planned vertical speed at contact, m/s (round 6: falling at 0.15; round 5: rising at 0.15). */
   contactRate: -0.15,
   /** How much of round 4's landing-speed match the swing keeps (its stretch overreached the leg before contact). */
@@ -56,7 +56,7 @@ export const WALK_SMOOTH_TUNING = {
    * Added to the run's landing pitch (+ toes down, rad): round 4 and 5 added 5 deg (the heel at 15 deg toes up); round 6
    * takes off about 2.9 deg (the heel at about 23 deg toes up), so the heel rocker carries the ankle on further.
    */
-  landPitch: -0.05,
+  landPitch: -0.065,
   /** Walk round 6: the trailing stance knee (deg) at the other leg's contact (50 %), where it starts to bend from, and at toe-off. */
   trailKnee: 10,
   trailFrom: 0.42,
@@ -90,6 +90,31 @@ export const WALK_SMOOTH_TUNING = {
   startShift: 0.12,
   /** Walk round 6: off a steady walk, how fast the swinging leg's approach takes the hips to be coming down at contact (m/s). */
   startRate: -0.4,
+  /**
+   * Walk round 7: `smooth` does not hurry the cadence of a walk speeding up to a walk (round 4's hurry, up to twice the
+   * cadence as the trailing leg nears the end of its reach, made the start's worst snap); it eases the hurry in over
+   * `hurryBand` above an asked speed of `hurryAbove` (m/s), so speeding up to a jog or a run keeps it.
+   */
+  hurryAbove: 1.5,
+  hurryBand: 0.5,
+  /** Walk round 7: whether each swing keeps the start or steady meeting it set off with to its landing (1). */
+  startLatch: 1,
+  /** Walk round 7: whether a swing set off as the walker is stopping (the stick let go) keeps the steady meeting (1). */
+  startOnlyUp: 1,
+  /**
+   * Walk round 7: slowing, the share by which the landing moves to where the walker will be at the speed it will have
+   * (1), weighted in as the deceleration builds to `stopDecel` (m/s^2); with `stopBeside`, stopping, it lands beside
+   * where the walker will stand, and a step after it has stood lands beside the other foot.
+   */
+  stopPredict: 1,
+  stopDecel: 2,
+  stopBeside: 1,
+  /** Walk round 7: the last share of the swing over which the foot's pitch rate comes to the landing's (round 4-6: 0.35). */
+  pitchSpan: 0.8,
+  /** Walk round 7: the time scale of the critically damped follow that brings the free arm to a new walk or jog (s). */
+  armTau: 0.1,
+  /** Walk round 7: whether a walk setting off from a stand takes each foot's last drawn place as where it stands (1). */
+  standLast: 1,
 };
 
 /** His choice: the free arm's swing range as a scale on the reference default (1). Only the stills tool changes it. */
