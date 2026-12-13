@@ -224,6 +224,28 @@ export class BeachRunStepper {
       s.lastPsi = 0;
       Object.assign(this.feet[side], { x: s.plant.x, z: s.plant.z, heading, lift: 0, pitch: 0 });
     }
+    // Walk round 7b: `smooth` forgets the walk it was in, so a reset walker starts as a new one does (the game reuses
+    // its walker at each beach arrival). `ref` and the default walk keep round 4's reset.
+    if (this.smoothWalk) {
+      this.steadyFor = 0;
+      this.wanted = 0;
+      this.refWeight = 0;
+      this.amplitude = 0;
+      for (const side of SIDES) {
+        const s = this.state[side];
+        s.last.set(0, 0, 0);
+        s.velocity.set(0, 0, 0);
+        s.lastPitch = 0;
+        s.pitchRate = 0;
+        s.release = 0;
+        s.releaseT = 0;
+        s.approachT = -1;
+        s.polarT = -1;
+        s.shift = 0;
+        s.startMode = -1;
+        this.settling[side].set(0, 0);
+      }
+    }
   }
 
   /**

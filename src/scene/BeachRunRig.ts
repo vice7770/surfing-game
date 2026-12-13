@@ -88,6 +88,20 @@ export interface SmoothHipPlan {
   planted: Record<Side, number>;
 }
 
+/** Walk round 7b: set `pose` back to a new pose's values in place (its objects kept). */
+export function resetRunPose(pose: BeachRunPose): void {
+  const fresh = createRunPose();
+  const { gripDirection, kneeTarget, kneeWeight, pushSolve, plan, ...rest } = fresh;
+  Object.assign(pose, rest);
+  pose.gripDirection.copy(gripDirection);
+  Object.assign(pose.kneeTarget, kneeTarget);
+  Object.assign(pose.kneeWeight, kneeWeight);
+  Object.assign(pose.pushSolve, pushSolve);
+  const { planted, ...planRest } = plan;
+  Object.assign(pose.plan, planRest);
+  Object.assign(pose.plan.planted, planted);
+}
+
 export function createRunPose(): BeachRunPose {
   return { hipSide: 0, hipHeight: 0, hipForward: 0, pelvisYaw: 0, lean: 0, roll: 0, chestYaw: 0, headYaw: 0, armSwing: 0, elbow: 0.35, trunkLine: 0, handRun: 0, gripDirection: new Vector3(1, 0, 0), dt: 1 / 60,
     ref: 0, kneeTarget: { left: 0, right: 0 }, kneeWeight: { left: 0, right: 0 }, pushSolve: { left: 0, right: 0 }, pelvisDrop: 0,
@@ -203,6 +217,26 @@ export class BeachRunRig {
   planAhead(tau: number, held = false): number {
     if (!this.planReady || !this.wasBridge || (held && !this.held) || this.snap.c1.length === 0 || this.polyT + tau > this.snap.T) return NaN;
     return evalSnap(this.snap, this.polyT + tau).y - this.planY;
+  }
+  /**
+   * Walk round 7b: forget the hips' plan (rounds 5-7, `smooth`), so a reset walker plans from its stand as a new one
+   * does rather than carrying on the bridge it was on.
+   */
+  resetPlan(): void {
+    this.planY = this.planV = this.planA = this.planJ = 0;
+    this.planReady = false;
+    Object.assign(this.followed, { y1: 0, y2: 0, y3: 0, n: 0, dt: 0 });
+    Object.assign(this.settle, { y: 0, v: 0, a: 0, t: Infinity });
+    this.wasBridge = false;
+    this.poly.length = 0;
+    this.snap.c1.length = 0;
+    this.snap.c2.length = 0;
+    this.snap.t1 = this.snap.T = 0;
+    this.polyT = 0;
+    this.held = false;
+    this.snapMode = false;
+    this.steadyW = 0;
+    this.planJerk = 0;
   }
   private held = false;
   private snapMode = false;

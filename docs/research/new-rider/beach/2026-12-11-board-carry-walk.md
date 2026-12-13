@@ -1425,3 +1425,54 @@ Every row holds 60 fps with no gap over 25 ms. Files: `walk7/fps-walkgait-smooth
 
 1. **Whether `smooth` goes into his build** beside `ref`: it now meets every line of the brief on every body except the men's toe-off knee (42.0 against 41.6-41.8) and the optional swing knee peak.
 2. **The first-start launch in `ref`** (and the default walk): the same one-line cause; fixing it there changes the digests, so it is his word.
+
+## Walk round 7b: a reused walker, in `?walkGait=smooth` (Claude Opus 5.5, builder, 2026-12-13, signed)
+
+The coordinator found that `smooth` snaps when a walker is reused. The game keeps one walker (`this.beachWalker ??= new BeachWalker()` in `main.ts`) and calls `walker.reset` at each beach arrival. Same branch, `claude/beach-walk-7`, from `ccbf1cdd`.
+
+### The cause (diagnosed before the fix)
+
+I diffed every number in the stepper, the rig and the run pose of a reset walker against a new one's, then reset each group on its own (`_reuse7` probe, scratch only). `walker.reset` reset the stepper's stand but not three things `smooth` reads:
+
+- **The run pose (`runPose`), which `reset` never touched.**
+  - After jogging it still held the jog's hip drop (`hipHeight` -52 mm) and lean (0.13 rad). The stand was drawn with them, and the first walking frame rewrote them, so the hips and the planted legs under them jumped within three frames. Resetting `hipHeight` alone takes surfer1's 64.3 to 4.1.
+  - After walking it still held the hips' bridge (`plan.bridge` true, with its contact and end times and heights). The rig followed that stale bridge in the first frames. Resetting the plan alone takes surfer1's 39.1 to 7.0; the body channels take the rest.
+- **The rig's plan of the hips** (`planY/V/A/J`, `planReady`, the bridge's polynomial and least-snap plan, the follow and settle state, `steadyW`). After walking it carried on at -0.4 m/s and -2.2 m/s^2 from where the walk had left it. Resetting it alone takes 39.1 to 14.1.
+- **The stepper's per-foot state** (velocities, latches, the landing shift, the settle). It made no measurable difference here, but it is cleared too so that a reset walker matches a new one.
+
+Every large case was in the first three frames after the reset (LeftUpLeg or LeftLeg, 0.013 s). The arm follow is not the cause: the stepper's `reset` already cleared it. My round-7 note blaming it was wrong. The 48 I saw then came from these same states.
+
+`ref` keeps the same stale pose, but nothing in it follows a plan, so a reused `ref` walker starts within 0.05 of a new one (7.87-12.62, its own first-frame launch).
+
+### The fix (`smooth` only; `ref` and the default walk byte-identical, the ten digests pass)
+
+- `walker.reset` with `?walkGait=smooth` sets the run pose back to a new pose's values in place (`resetRunPose` in `BeachRunRig.ts`). It also clears the rig's plan of the hips (`BeachRunRig.resetPlan`).
+- `BeachRunStepper.reset` with `smooth` clears:
+  - `steadyFor`, the asked speed, the walk weight and the amplitude;
+  - each foot's last place, velocity, pitch rate, release, approach, landing shift, start latch and settle.
+- Only the reset changed, not the per-frame code, so the frame rate was not timed again.
+
+### Before and after: start, 4 s walk, stop on a walker reset after another drive (worst snap, rad/s per frame, 1/240 s)
+
+| Body | Fresh walker | Reset after walking (3.3 s) | after jogging (3.3 s) | after a slow walk (2.1 s) | after a stop | After the fix (each case) |
+| --- | --- | --- | --- | --- | --- | --- |
+| surfer1 | 3.25 | 37.27 | 64.31 | 31.11 | 3.25 | 3.25 |
+| surfer2 | 3.23 | 37.67 | 66.44 | 29.36 | 3.23 | 3.23 |
+| surfer3 | 2.30 | 13.45 | 53.16 | 13.51 | 2.30 | 2.30 |
+| surfer4 | 1.93 | 17.08 | 58.07 | 17.81 | 1.93 | 1.93 |
+| surfer5 | 1.86 | 16.63 | 56.44 | 15.57 | 1.86 | 1.86 |
+
+Before the fix every large value is in the start's first frames (0.013 s). After the fix, every reused case is equal to the fresh walker's to 1e-9, and the start alone is 2.10, 2.10, 1.74, 1.93, 1.79 in every case. The coordinator's 55-95 came from slightly different first drives, with the same cause.
+
+### The game's other walker paths
+
+- **The surfer switch** (`setSurfer` with another body, `main.ts` on a settings change while on the beach). It builds a new rig and stepper, so their state is new. The walker restarts from a stand where it is. The snap over the next 3 s after a switch mid-walk is 1.72-2.01 in `smooth`, as a new walker, against `ref`'s 7.88-8.17 (its first-frame launch). The same body chosen again changes nothing. The run pose is carried over, but the new stepper rewrites it before the new rig reads a plan, and the measure shows no jump.
+- **A pause.** The walker is not updated while paused. On resume the frame is clamped to 0.1 s (`main.ts`). One 0.1 s frame in the middle of a walk, then 3 s more at 1/240 s, gives a worst of 0.88-0.96 in `smooth` (`ref` 1.19-5.29). The critically damped follows stay stable at that step.
+- **Riding and coming back.** `startBeach` keeps the walker (`setSurfer` with the same body does nothing) and `resetBeachWalker` resets it. That is the path fixed above.
+
+### Tests (each file alone, `nice -n 10`)
+
+- `tsc --noEmit` clean.
+- New in `BeachWalkGait`, on every body: a walker reset after walking, jogging, a slow walk and a stop must start like a new one. The start must be under 2.5 and start-walk-stop under 4, both equal to the fresh walker's to 1e-9. These checks fail on `ccbf1cdd` (all five bodies) and pass now.
+- The fresh-walker tests are kept.
+- The ten files pass 169 of 169: round 7's 164 and the five new ones. `WALK_GAIT=smooth BeachWalkRun` passes 31 of 32. The one failure is the footprint spacing test, which also failed in round 7.
