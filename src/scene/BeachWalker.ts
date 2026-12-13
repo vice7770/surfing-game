@@ -96,6 +96,10 @@ export class BeachWalker {
     this.group.add(this.board);
   }
 
+  get carriedBoard() {
+    return this.board;
+  }
+
   get skinned(): SkinnedSurfer | undefined {
     return this.surfer;
   }

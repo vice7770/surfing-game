@@ -8,6 +8,7 @@ interface Print {
   x: number;
   z: number;
   baseOpacity: number;
+  water: number;
   washTime: number;
   order: number;
 }
@@ -15,6 +16,8 @@ interface Print {
 const CAPACITY = 72;
 const WASH_DEPTH = 0.012;
 const WASH_FADE_SECONDS = 1.65;
+const SOLE_DRY_SECONDS = 10;
+const PRINT_DRY_SECONDS = 18;
 const GROUND_LIFT = 0.003;
 const UP = new Vector3(0, 1, 0);
 
@@ -23,6 +26,8 @@ export class BeachFootprints {
   readonly object: InstancedMesh<PlaneGeometry, MeshBasicMaterial>;
   private readonly prints: Print[];
   private readonly opacity: InstancedBufferAttribute;
+  private readonly carried = { left: 0, right: 0 };
+  private readonly wet: InstancedBufferAttribute;
   private readonly mirror: InstancedBufferAttribute;
   private readonly mask = footprintMask();
   private readonly position = new Vector3();
@@ -35,22 +40,28 @@ export class BeachFootprints {
   activeCount = 0;
 
   constructor(capacity = CAPACITY) {
-    this.prints = Array.from({ length: capacity }, () => ({ x: 0, z: 0, baseOpacity: 0, washTime: -1, order: 0 }));
+    this.prints = Array.from({ length: capacity }, () => ({ x: 0, z: 0, baseOpacity: 0, water: 0, washTime: -1, order: 0 }));
     const geometry = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
     this.opacity = new InstancedBufferAttribute(new Float32Array(capacity), 1).setUsage(DynamicDrawUsage);
     this.mirror = new InstancedBufferAttribute(new Float32Array(capacity), 1).setUsage(DynamicDrawUsage);
+    this.wet = new InstancedBufferAttribute(new Float32Array(capacity), 1).setUsage(DynamicDrawUsage);
+    geometry.setAttribute('printWet', this.wet);
     geometry.setAttribute('printOpacity', this.opacity);
     geometry.setAttribute('printMirror', this.mirror);
     const material = new MeshBasicMaterial({ color: 0x64503a, map: this.mask, transparent: true, depthWrite: false, alphaTest: 0.002 });
     material.onBeforeCompile = (shader) => {
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nattribute float printOpacity;\nattribute float printMirror;\nvarying vec2 vPrint;')
-        .replace('#include <uv_vertex>', '#include <uv_vertex>\nvPrint = vec2( printOpacity, printMirror );');
+        .replace('#include <common>', '#include <common>\nattribute float printOpacity;\nattribute float printMirror;\nattribute float printWet;\nvarying vec3 vPrint;')
+        .replace('#include <uv_vertex>', '#include <uv_vertex>\nvPrint = vec3( printOpacity, printMirror, printWet );');
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec2 vPrint;')
+        .replace('#include <common>', '#include <common>\nvarying vec3 vPrint;')
         .replace('#include <map_fragment>', `
           vec2 soleUv = vec2( mix( vMapUv.x, 1.0 - vMapUv.x, vPrint.y ), vMapUv.y );
-          diffuseColor.a *= vPrint.x * texture2D( map, soleUv ).a;
+          // A damp edge spreads a little beyond the pressure mark, then draws in.
+          float pressure = texture2D( map, soleUv ).a;
+          float stain = texture2D( map, vec2(0.5) + (soleUv - 0.5) * 0.92 ).a;
+          diffuseColor.rgb *= mix( vec3(1.0), vec3(0.51, 0.61, 0.77), vPrint.z );
+          diffuseColor.a *= vPrint.x * mix( pressure, max(pressure, stain * 0.64), vPrint.z );
         `);
     };
     material.customProgramCacheKey = () => 'beach-footprints';
@@ -65,12 +76,15 @@ export class BeachFootprints {
   clear(): void {
     this.order = 0;
     this.activeCount = 0;
+    this.carried.left = this.carried.right = 0;
+    this.wet.array.fill(0);
+    this.wet.needsUpdate = true;
     this.opacity.array.fill(0);
     this.opacity.needsUpdate = true;
     this.object.visible = false;
   }
 
-  stamp(contact: BeachFootContact, heightAt: (x: number, z: number) => number, wetness: number): void {
+  stamp(contact: BeachFootContact, heightAt: (x: number, z: number) => number, wetness: number, depth = 0): void {
     const index = this.takeSlot();
     if (index < 0) return;
     const { x, z, heading } = contact;
@@ -89,28 +103,47 @@ export class BeachFootprints {
     print.x = x;
     print.z = z;
     print.washTime = -1;
-    print.baseOpacity = 0.12 + Math.max(0, Math.min(1, wetness)) * 0.19;
+    const damp = Math.max(0, Math.min(1, wetness));
+    print.baseOpacity = 0.12 + damp * 0.19;
+    // Transfer only this sole's water. Saturated sand has less room to darken.
+    const water = Math.max(this.carried[contact.side], Math.min(1, depth / WASH_DEPTH));
+    this.carried[contact.side] = water * 0.64;
+    print.water = water * (1 - 0.58 * damp);
     print.order = this.order++;
-    this.opacity.setX(index, print.baseOpacity);
+    this.setStrength(index, print, 1);
+    this.wet.needsUpdate = true;
     this.opacity.needsUpdate = true;
     this.object.visible = true;
   }
 
+  private setStrength(index: number, print: Print, wash: number): void {
+    this.wet.setX(index, print.water);
+    this.opacity.setX(index, (print.baseOpacity + 0.47 * print.water) * wash);
+  }
+
   /** A print keeps fading after its first wash, even if the wave has already retreated. */
-  update(dt: number, waterDepthAt: (x: number, z: number) => number): void {
-    if (!(dt > 0) || this.activeCount === 0) return;
+  update(dt: number, waterDepthAt: (x: number, z: number) => number, soaking?: { left: number; right: number }): void {
+    if (!(dt > 0)) return;
+    // A passing wave can soak a stationary foot before the very first step.
+    this.carried.left = Math.max(soaking?.left ?? 0, this.carried.left - dt / SOLE_DRY_SECONDS);
+    this.carried.right = Math.max(soaking?.right ?? 0, this.carried.right - dt / SOLE_DRY_SECONDS);
+    if (this.activeCount === 0) return;
     let changed = false;
     for (const [index, print] of this.prints.entries()) {
       if (this.opacity.getX(index) <= 0) continue;
       if (print.washTime < 0 && waterDepthAt(print.x, print.z) > WASH_DEPTH) print.washTime = 0;
-      if (print.washTime < 0) continue;
-      print.washTime += dt;
-      const remaining = Math.max(0, 1 - print.washTime / WASH_FADE_SECONDS);
-      this.opacity.setX(index, print.baseOpacity * remaining * remaining);
+      if (print.washTime < 0 && print.water <= 0) continue;
+      print.water = Math.max(0, print.water - dt / PRINT_DRY_SECONDS);
+      if (print.washTime >= 0) print.washTime += dt;
+      const remaining = Math.max(0, 1 - Math.max(0, print.washTime) / WASH_FADE_SECONDS);
+      this.setStrength(index, print, remaining * remaining);
       if (remaining === 0) this.activeCount -= 1;
       changed = true;
     }
-    if (changed) this.opacity.needsUpdate = true;
+    if (changed) {
+      this.opacity.needsUpdate = true;
+      this.wet.needsUpdate = true;
+    }
     this.object.visible = this.activeCount > 0;
   }
 

@@ -155,3 +155,19 @@ it('samples live mist in the pose at the same sea time across display rates', ()
   expect(receive(60)).toBeCloseTo(receive(120), 6);
   expect(receive(30)).toBeCloseTo(receive(60), 3);
 });
+
+it('allows a strong local spray hit to start dripping without submerging the hair or refilling the feet', () => {
+  const { exposure, pose } = fixture();
+  const mist = burst(0.09, 1.7, 0, 0.55, 0.1, 1);
+  exposure.update(0, air, pose);
+  exposure.update(0.05, air, pose, [mist]);
+  expect(exposure.runoff.body.hair.flow).toBe(0);
+  const splash = burst(0.09, 1.7, 0, 0.13, 1, 0);
+  exposure.update(0.15, air, pose, [splash]);
+  expect(exposure.runoff.body.hair.flow).toBeGreaterThan(0);
+  expect(exposure.hair!.immersed).toBe(0);
+  expect(exposure.runoff.soaking).toEqual({ left: 0, right: 0 });
+  exposure.clear();
+  expect(exposure.runoff.outlets.every(o => o.flow === 0)).toBe(true);
+  exposure.dispose();
+});

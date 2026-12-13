@@ -58,6 +58,7 @@ import { BeachReflection } from './scene/BeachReflection';
 import { BeachSpray } from './scene/BeachSpray';
 import { ShoreMist } from './scene/ShoreMist';
 import type { SprayPoints } from './scene/SprayPoints';
+import { WaterDrips } from './scene/WaterDrips';
 import { BeachFootprints } from './scene/BeachFootprints';
 import { WALK_PACE } from './scene/beachRunGait';
 import { PhotoSky, sunElevationFromSlider } from './scene/PhotoSky';
@@ -161,6 +162,7 @@ class SurfGame {
   private beachWalker?: BeachWalker;
   private beachFootprints?: BeachFootprints;
   private beachSpray?: BeachSpray;
+  private readonly drips = new WaterDrips();
   private readonly shoreMist = new ShoreMist();
   private readonly surfSpray: readonly SprayPoints[];
   private readonly walkSpray: readonly SprayPoints[];
@@ -324,7 +326,7 @@ class SurfGame {
     this.water.setBarrelScreenFallback(this.renderer.getContext().getContextAttributes()?.stencil === true);
     this.water.mesh.material.envMapIntensity = 0.28;
     this.water.mesh.visible = false;
-    this.scene.add(this.water.mesh);
+    this.scene.add(this.water.mesh, this.drips.mesh);
     this.physicalMode = new PhysicalMode(this.scene);
     // Dev tools: the physical mode, for checks in the page (the spilling lip's in-game costs).
     if (DEV_TOOLS) (globalThis as unknown as { breaklinePhysical?: PhysicalMode }).breaklinePhysical = this.physicalMode;
@@ -479,6 +481,7 @@ class SurfGame {
     this.beachBar = undefined;
     this.beachTerrain = undefined;
     this.configureBeachReflection();
+    this.drips.clear();
     this.beachWalker?.skinned?.resetOcean();
     this.physicalMode.surfer.skinned?.resetOcean();
     this.beachWalker?.group.removeFromParent();
@@ -582,8 +585,10 @@ class SurfGame {
     const terrain = this.beachTerrain;
     if (!walker || !terrain) return;
     const { x, z } = terrain.spawn;
+    walker.skinned?.resetOcean();
     walker.reset(this.beachCameraTarget.set(x, terrain.heightAt(x, z), z));
     this.beachFootprints?.clear();
+    this.drips.clear();
     this.water.beachRipples.clear();
     if (this.beachSpray) this.beachSpray.mesh.visible = false;
     this.shoreMist.clear();
@@ -1202,23 +1207,28 @@ class SurfGame {
     }
     if (host) {
       const time = host.snapshot.status.seaTime, wind = host.config.windSpeed ?? 0;
-      if (this.beachTerrain && this.beachWalker) {
+      const walker = this.beachTerrain && this.beachWalker;
+      const rider = this.physicalMode.surfer;
+      const surfer = walker ? walker.skinned : (rider.group.visible ? rider.skinned : undefined);
+      if (walker) {
         if (this.physicalMode.spray.mesh.visible) {
-          this.shoreMist.update(this.water, this.beachWalker.position, time, wind, this.graphics?.particles ?? 'medium');
+          this.shoreMist.update(this.water, walker.position, time, wind, this.graphics?.particles ?? 'medium');
         } else if (this.shoreMist.spray.mesh.visible) this.shoreMist.clear();
-        this.beachWalker.skinned?.updateOcean(time, this.water.contactHeightAt, wind, this.walkSpray);
-      } else if (this.physicalMode.surfer.group.visible) {
-        this.physicalMode.surfer.skinned?.updateOcean(time, this.water.contactHeightAt, wind, this.surfSpray);
       }
-    }
+      surfer?.updateOcean(time, this.water.contactHeightAt, wind, walker ? this.walkSpray : this.surfSpray,
+        walker ? walker.carriedBoard : this.physicalMode.board);
+      this.drips.update(time, this.graphics?.sprayMist === false ? undefined : surfer?.runoff,
+        this.water.contactHeightAt, this.beachTerrain?.heightAt, this.graphics?.particles);
+    } else if (this.drips.mesh.visible) this.drips.clear();
     if (beachStep && this.beachTerrain && this.beachFootprints && this.beachWalker) {
       this.water.beachRipples.advance(beachStep.elapsed, this.beachWalker.position);
       for (const contact of beachStep.contacts) {
         const wetness = this.water.beachWetnessAt(contact.x, contact.z);
-        this.beachFootprints.stamp(contact, this.beachTerrain.heightAt, wetness);
-        this.water.beachRipples.stamp(contact, this.water.beachDepthAt(contact.x, contact.z));
+        const depth = this.water.beachDepthAt(contact.x, contact.z);
+        this.beachFootprints.stamp(contact, this.beachTerrain.heightAt, wetness, depth);
+        this.water.beachRipples.stamp(contact, depth);
       }
-      this.beachFootprints.update(beachStep.elapsed, (x, z) => this.water.beachDepthAt(x, z));
+      this.beachFootprints.update(beachStep.elapsed, (x, z) => this.water.beachDepthAt(x, z), this.beachWalker.skinned?.runoff?.soaking);
     }
     // Past the open sides, the tank's own water on the heights it just uploaded (the edge band).
     this.physicalMode.drawEdgeBand();

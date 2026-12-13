@@ -1,14 +1,15 @@
 import {
-  Box3, Data3DTexture, LinearFilter, Material, MathUtils, RedFormat, Vector3, type MeshPhysicalMaterial, type SkinnedMesh,
+  Box3, Data3DTexture, LinearFilter, Material, MathUtils, RedFormat, Vector3, type Group, type MeshPhysicalMaterial, type SkinnedMesh,
 } from 'three';
 import type { SprayPoints } from '../SprayPoints';
 import { BONES } from '../rig/humanoidBones';
+import { Runoff, runoffPart } from './Runoff';
 import { SprayExposure } from './SprayExposure';
 
 /** Returns the local water level in world metres, or -Infinity on exposed ground. */
 export type OceanLevel = (x: number, z: number) => number;
 const UPDATE_PERIOD = 1 / 20;
-interface Probe { mesh: SkinnedMesh; vertex: number; cell: number; moisture: number }
+interface Probe { mesh: SkinnedMesh; vertex: number; cell: number; moisture: number; part?: ReturnType<typeof runoffPart> }
 
 /**
  * A small volume in the avatar's bind pose. Only the texels touching a mesh
@@ -65,6 +66,10 @@ export class WetLayer {
     this.probes = cells.filter(Boolean);
   }
 
+  bindRunoff(hair = false) {
+    for (const probe of this.probes) probe.part = hair ? 'hair' : runoffPart(probe.mesh, probe.vertex);
+  }
+
   private bind(material: MeshPhysicalMaterial) {
     const before = material.onBeforeCompile;
     const key = material.customProgramCacheKey;
@@ -99,7 +104,7 @@ export class WetLayer {
     for (const restore of this.restore) restore();
   }
 
-  sample(level: OceanLevel, dt: number, spray?: SprayExposure) {
+  sample(level: OceanLevel, dt: number, spray?: SprayExposure, runoff?: Runoff) {
     const drying = Math.exp(-dt / this.dryingSeconds);
     let changed = false, moisture = 0, immersed = 0;
     for (const probe of this.probes) {
@@ -112,6 +117,15 @@ export class WetLayer {
       // submerge a lock and make it float, even in a dense burst of spray.
       const retained = Math.max(contact, probe.moisture * drying);
       probe.moisture = spray && retained < 1 ? retained + (1 - retained) * spray.at(p) : retained;
+      const part = probe.part;
+      if (runoff && part) {
+        if (part === 'left' || part === 'right') {
+          runoff.soaking[part] = Math.max(runoff.soaking[part], contact);
+        } else if (depth < -0.012 && probe.moisture > 0.49) {
+          // Free water drains much faster than the remaining dark, damp material.
+          runoff.body[part].offer(p, probe.moisture ** 6);
+        }
+      }
       moisture += probe.moisture;
       immersed += contact;
       const next = Math.round(probe.moisture * 255);
@@ -135,6 +149,7 @@ export class WetLayer {
 
 /** Per-instance history. Allocate only for the player in a live scene. */
 export class SurferWetness {
+  readonly runoff = new Runoff();
   readonly body: WetLayer;
   readonly hair?: WetLayer;
   private last?: number;
@@ -142,22 +157,29 @@ export class SurferWetness {
   constructor(bodies: SkinnedMesh[], cuts: SkinnedMesh[]) {
     this.spray = new SprayExposure(bodies[0].skeleton.bones.find(b => b.name === BONES.hips)!);
     this.body = new WetLayer(bodies, 0.042, 24);
-    if (cuts.length) this.hair = new WetLayer(cuts, 0.032, 42);
+    this.body.bindRunoff();
+    if (cuts.length) {
+      this.hair = new WetLayer(cuts, 0.032, 42);
+      this.hair.bindRunoff(true);
+    }
   }
 
-  update(time: number, level: OceanLevel, refreshPose: () => void, sources?: readonly SprayPoints[]) {
+  update(time: number, level: OceanLevel, refreshPose: () => void, sources?: readonly SprayPoints[], board?: Group) {
     if (this.last !== undefined && time < this.last) this.clear();
     const dt = time - (this.last ?? time);
     if (this.last !== undefined && dt < UPDATE_PERIOD - 1e-6) return;
     this.last = time;
     refreshPose();
     const spray = sources && dt > 0 && this.spray.read(sources, level, dt) ? this.spray : undefined;
-    this.body.sample(level, dt, spray);
-    this.hair?.sample(level, dt, spray);
+    this.runoff.begin(time);
+    this.body.sample(level, dt, spray, this.runoff);
+    this.hair?.sample(level, dt, spray, this.runoff);
+    this.runoff.finish(dt, board, level, spray);
   }
 
   clear() {
     this.last = undefined;
+    this.runoff.clear();
     this.body.clear();
     this.hair?.clear();
   }
