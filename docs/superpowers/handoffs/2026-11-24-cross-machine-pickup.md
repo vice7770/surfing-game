@@ -5,6 +5,11 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 12:33 UTC (walk track): at his "Yes, try it" the smoother walk is in his build.**
+  - **His build** `claude/ride-look-legs` is fast-forwarded from `a0c5c102` to `8f7c26f4` (walk rounds 5-7b with my reviews). It is served on 5193; vite reloaded the changed files, and curl returns 200 with round 7b's reset code.
+  - **His address** changes `walkGait=ref` to `walkGait=smooth`. Putting `ref` back returns round 4's walk.
+  - **Not in main.** Merging there is his word.
+  - **His question,** about 12:31: how the surf work and stability are going. A quick stability report on his build is running (13 + 13 test-wave rides, the baseline's build).
 - **Status, 2026-12-13, about 08:57 UTC (overnight, continued).**
   - **Walk round 7b is back and reviewed:** `claude/beach-walk-7` at `8f7c26f4`, my review of rounds 7 and 7b.
     - **The reset defect is fixed.** Its cause was the run pose and the rig's plan of the hips, both kept from the walk before a reset. Both are now cleared on reset, gated on `smooth`.
