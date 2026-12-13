@@ -5,6 +5,17 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 12:35 UTC (surfer track): his "Yes, design first". The turn-speed work restarts as a design, with nothing built.**
+  - **His question and answer.** He asked how the surf work and stability were going. Then he was asked "Restart the turn-speed work with a fresh design?" and answered "Yes, design first".
+  - **Relayed to the surfer track's session** at 12:34; its turn started.
+  - **The scope:**
+    - a fresh approach to the speed lost after turns, not 3.9t's held line, which is closed for good;
+    - no duck-dive question (part 6);
+    - stability and agility judged together;
+    - Fable at xhigh (rule 19);
+    - prior attempts checked first;
+    - the design comes to the orchestration for review before it goes to him, with pictures.
+  - **His build:** 8f7c26f4. The riding physics are unchanged since the last stability check; a quick report on it is running.
 - **Status, 2026-12-13, about 12:33 UTC (walk track): at his "Yes, try it" the smoother walk is in his build.**
   - **His build** `claude/ride-look-legs` is fast-forwarded from `a0c5c102` to `8f7c26f4` (walk rounds 5-7b with my reviews). It is served on 5193; vite reloaded the changed files, and curl returns 200 with round 7b's reset code.
   - **His address** changes `walkGait=ref` to `walkGait=smooth`. Putting `ref` back returns round 4's walk.
