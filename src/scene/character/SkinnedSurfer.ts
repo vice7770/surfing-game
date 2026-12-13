@@ -128,7 +128,7 @@ export class SkinnedSurfer {
         mesh.material = dressMaterial(wetMaterial(source, 'skin', isKai), this.colors, eyeCentre, isKai);
         this.bodies.push(mesh);
       } else {
-        if (/^Human\.(braid01|ponytail01|locks|swept|short01|short04)$/.test(source.name)) {
+        if (/^Human\.(braid01|ponytail01|curls|locks|swept|short01|short04)$/.test(source.name)) {
           this.cuts.push(mesh);
           if (!source.name.includes('short')) looseHair.push(mesh);
         }
@@ -172,7 +172,7 @@ export class SkinnedSurfer {
     this.hair?.atTime(state.clock);
     if (!cameraPosition) return;
     const far = cameraPosition.distanceTo(state.boardPosition) > this.lodDistance;
-    // Retain the textured underlayer when the individual locks become subpixel.
+    // Keep the curl silhouette and hide just the fine strands at a distance.
     if (this.locks) this.locks.visible = !far;
     for (const body of this.bodies) body.visible = body.name === 'LOD1' ? far : !far;
   }
