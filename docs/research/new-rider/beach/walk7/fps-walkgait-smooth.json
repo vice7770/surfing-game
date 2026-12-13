@@ -1,0 +1,115 @@
+{
+ "date": "2026-12-13T08:28:43.548Z",
+ "his": "canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth",
+ "window": "1512x982",
+ "browser": {
+  "dpr": 2,
+  "viewport": "1492x816"
+ },
+ "samples": [
+  {
+   "preset": "high",
+   "state": "walking",
+   "walkGait": "smooth",
+   "drawnFps": 60,
+   "gapP50": 16.7,
+   "gapP95": 17.8,
+   "gapMax": 18.4,
+   "longGaps": 0,
+   "cpuP50": 2.6,
+   "cpuP95": 3.6,
+   "seaRate": 1,
+   "seaSamples": 601,
+   "canvas": "2611x1428",
+   "screen": "beach",
+   "stored": {
+    "preset": "high",
+    "renderScale": 1,
+    "beachDetail": "high"
+   },
+   "load": [
+    2.82,
+    2.62,
+    2.78
+   ]
+  },
+  {
+   "preset": "high",
+   "state": "running",
+   "walkGait": "smooth",
+   "drawnFps": 60,
+   "gapP50": 16.7,
+   "gapP95": 17.3,
+   "gapMax": 18.6,
+   "longGaps": 0,
+   "cpuP50": 2.5,
+   "cpuP95": 3.5,
+   "seaRate": 1,
+   "seaSamples": 601,
+   "canvas": "2611x1428",
+   "screen": "beach",
+   "stored": {
+    "preset": "high",
+    "renderScale": 1,
+    "beachDetail": "high"
+   },
+   "load": [
+    2.94,
+    2.65,
+    2.79
+   ]
+  },
+  {
+   "preset": "ultra",
+   "state": "walking",
+   "walkGait": "smooth",
+   "drawnFps": 60,
+   "gapP50": 16.7,
+   "gapP95": 17.4,
+   "gapMax": 18.4,
+   "longGaps": 0,
+   "cpuP50": 3,
+   "cpuP95": 3.8,
+   "seaRate": 0.995,
+   "seaSamples": 597,
+   "canvas": "3263x1785",
+   "screen": "beach",
+   "stored": {
+    "preset": "ultra",
+    "renderScale": 1.25,
+    "beachDetail": "ultra"
+   },
+   "load": [
+    3.24,
+    2.77,
+    2.83
+   ]
+  },
+  {
+   "preset": "ultra",
+   "state": "running",
+   "walkGait": "smooth",
+   "drawnFps": 60,
+   "gapP50": 16.7,
+   "gapP95": 17.8,
+   "gapMax": 18.4,
+   "longGaps": 0,
+   "cpuP50": 2.7,
+   "cpuP95": 3.7,
+   "seaRate": 1.005,
+   "seaSamples": 603,
+   "canvas": "3263x1785",
+   "screen": "beach",
+   "stored": {
+    "preset": "ultra",
+    "renderScale": 1.25,
+    "beachDetail": "ultra"
+   },
+   "load": [
+    2.89,
+    2.72,
+    2.81
+   ]
+  }
+ ]
+}
