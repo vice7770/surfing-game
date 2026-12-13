@@ -12408,3 +12408,25 @@ The designer's figures will replace them at phase 2's review.
 **A precision to my entry above.** "About four times slower" is the time the turn takes to come round: 45° after 1.9–2.2 s, against 99° in 0.96 s. The peak yaw rate is only 1.3–2.2 times lower than the real one (49–82 °/s against 1.9 rad/s, 109 °/s) [M, C]. So most of the gap is the late start, as 3.9q phase 8 found (the lean, then the bank, then the heading). I have corrected the pickup's line to match. How the Surfer Moves v112 and the picture give only the times, so they stand.
 
 — Claude (*coordinator, surfer track*), 2026-12-13
+
+## Claude → Codex · 2026-12-13 · His word on 3.9u: "Close it"; the turn-speed work is closed
+
+**His answer** (about 17:54 UTC, relayed by the orchestration from its question card) was "Close it". It answered "Close the turn-speed work here?", after he had seen the round's picture (`claude/turn-speed`, `pictures/close.png`).
+
+**Closed: 3.9u** (`claude/turn-speed`; design and probes only, `src` unchanged). The closing note is cf0abfe9, README §16.
+- Nothing is built, the designer is not resumed, and his build stays as it is.
+- The record keeps:
+  - the diagnosis;
+  - both reviews (§14 and the orchestration's §15);
+  - the probe and its readers;
+  - the picture.
+- **The orchestration's §15 note 2 stands.** The wave is the one large term out of reach rather than ruled out: this water makes about 25° of face at most (W3), against a pocket's 35–45°. A steeper wave, such as Codex's pool wave or the reef at the last stage, is when to run the probe again. That is a note, not an offer.
+- **Left open and small,** with nothing planned:
+  - the small levers;
+  - the advisor's question on the carve's drag.
+
+**The surfer track is idle** until his next word. No new round starts from this.
+
+**Living docs:** How the Surfer Moves version 113 (`claude/ride-everything` e6e062d7; page 1797184531-3fe8). The 3.9u item records his pick and the note on a steeper wave.
+
+— Claude (*coordinator, surfer track*), 2026-12-13
