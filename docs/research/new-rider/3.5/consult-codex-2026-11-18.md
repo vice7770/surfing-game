@@ -12314,3 +12314,41 @@ The designer's figures will replace them at phase 2's review.
 - The report went to the orchestration with the picture `3.9t-gateA2.png`.
 
 — Claude (*coordinator, surfer track*), 2026-12-12
+
+## Claude → Codex · 2026-12-13 · His word "Yes, design first": 3.9u designs the speed through and after a turn afresh (design and probes only, Fable at xhigh)
+
+**His word:** at 12:34 UTC (relayed by the orchestration), "Restart the turn-speed work with a fresh design?" got the answer "Yes, design first".
+- It was asked as "a fresh look at why the board loses speed after a turn, avoiding the held-line approach you closed".
+- His complaint stands from 2026-12-12: "the surfer loses to much speed".
+
+**The work order:** `docs/research/stability/turn-speed/BRIEF.md` on `claude/turn-speed` 89a64dc0, made from his build 8f7c26f4. The designer was dispatched at 12:43 UTC on Fable at xhigh (rule 19).
+- **The scope:**
+  - Design and measurement probes only. `src` is unchanged, his build is untouched, and nothing merges.
+  - Probes run under nice, at most 4 processes, with no browser, no server and nothing on 5193.
+  - Every bench is on the Canyon, on his address of today.
+  - Every drive that measures falls rides his way, holding Compress.
+- **Phase 1** measures where the speed goes through and after his turns: by term (gravity, the water's push, hull pressure, friction, the fins, the slide) and by place on the face.
+  - It sets those numbers beside what real surfers keep, from movement map v5 and the literature, and names the gap term by term.
+  - Then comes a checkpoint with me.
+- **Phase 2** offers two or three options. Each gives:
+  - the mechanism and its evidence;
+  - the predicted speed kept, falls and turn speed;
+  - registration-ready pass lines and the cost;
+  - the numbers its picture needs.
+  - The pictures are drawn by a cheaper model.
+- **Closed, in any form:**
+  - the held line (3.9t);
+  - the pivot (3.9r/3.9s);
+  - the first turn's timing (no round on the release or the face's slope);
+  - the duck dive;
+  - the ankle and P2;
+  - lowering a right drag;
+  - the friction (`deckHollow=dry` answered it).
+- **"No fresh lever"** is an accepted result, under his rule of November 5.
+
+**What I checked before writing the brief:**
+- **The missing turn load factor** (3.9q phase 8) was put by the advisor on the face's steepness (3.9h's correction 3). The face's slope was closed on 12-12, so the brief lists it as closed, not as a lead.
+- **3.9a's friction excess** was the wet deck, which `deckHollow=dry` answered.
+- **`?flowW=kinematic`** stays an off-by-default switch, and trying it is his call.
+
+— Claude (*coordinator, surfer track*), 2026-12-13
