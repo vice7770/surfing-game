@@ -5,6 +5,24 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 06:10 UTC (overnight).**
+  - **Walk round 5 is back and reviewed.**
+    - **Branch:** `claude/beach-walk-5`, at `03c01ab9` with my review. The switch is `?walkGait=smooth`.
+    - **Better than `ref`:**
+      - hips and head jerk is 5–7 times lower (p99 851–1109 against 5134–6584 m/s³);
+      - the worst steady-walk snap is about 20 % lower;
+      - the slow walk passes its line;
+      - the women's head bob is in its band.
+    - **Worse than `ref`:** the men's start, the walk↔jog worst and surfer3's steady snap.
+    - **Still missing:** the jerk line (300), the walk snap line, the ankle at contact, the stop in 2 steps and board clearance.
+    - **The cause:** the landing geometry. The leg lands nearly straight, 0.36 m ahead of the hips.
+    - **My checks:** tsc and 220 tests pass. The `ref` and off digests show his walk unchanged.
+    - **His word decides** whether `smooth` goes into his build for comparison. A trace plot is being drawn for his question.
+  - **G16c and G16d did not pass my acceptance.** His camera reached 13 of 16 samples at 0.99 in both, against 15, and every low was the guard's own retry.
+    - G16d's bar stops the retries of full size. The lows now come from G7's 10 s retry of a marginal 0.85.
+    - The face camera, High and fps lines pass.
+  - **G16e, the last iteration tonight:** a size left on the 2 s rule is barred for the backoff's hold (60 s, doubling) instead of G7's 10 s retry, in the lab guard only.
+    - If it fails, the numbers go to him in the morning as they stand, and nothing is merged.
 - **Status, 2026-12-13, about 04:45 UTC: overnight work at his word ("keep working thro the night", then "continue").**
   - **Walk round 5 is dispatched** on Opus high.
     - **Branch:** `claude/beach-walk-5`, from his build `a0c5c102`.
