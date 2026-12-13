@@ -6,7 +6,7 @@ import { lookSwitchState, onLookSwitchChange } from './water/lookSwitches';
 import { buildGridGeometry, type HoleRect } from './gridGeometry';
 import { WATER_IOR } from './waterOptics';
 import { waterHeightPars } from './WaterSurface';
-import { DRY_SAND_COLOR, canyonSandDetailMap, sandTextureFragment, sandTexturePars } from './water/sandTexture';
+import { DRY_SAND_COLOR, SandSky, sandSkyPars, canyonSandDetailMap, sandTextureFragment, sandTexturePars } from './water/sandTexture';
 import { hazeLandKey, hazeLandLook, hazeLandRoute, onHazeLandChange, withHazeLand } from './water/hazeLand';
 import { horizonHazeUniforms } from './water/horizonHaze';
 import { wetSandFragment, wetSandPars, withNaturalWetSand } from './water/shoreline';
@@ -36,6 +36,7 @@ export class SpotSeabed {
    */
   private readonly rock = new Color('#827863');
   private sandTextureEnabled = false;
+  readonly sandSky = new SandSky();
   private readonly sandTide = { value: 0 };
 
   private reflection?: BeachReflection['uniforms'];
@@ -43,14 +44,17 @@ export class SpotSeabed {
   useBeachReflection(reflection?: BeachReflection): void {
     if (this.reflection === reflection?.uniforms) return;
     this.reflection = reflection?.uniforms;
+    // A new walk creates a new mirror target. Drop the cached binding.
+    this.mesh.material.dispose();
     this.mesh.material.needsUpdate = true;
   }
 
-  /** Enable Canyon sand grain/variation. Call before or after `useCaustics`; it is intentionally opt-in. */
+  /** Enable beach sand grain/variation. Call before or after `useCaustics`; it is intentionally opt-in. */
   useSandTexture(enabled = true, tide = 0): void {
     this.sandTide.value = tide;
     if (this.sandTextureEnabled === enabled) return;
     this.sandTextureEnabled = enabled;
+    this.mesh.material.dispose();
     this.mesh.material.needsUpdate = true;
   }
 
@@ -122,6 +126,7 @@ export class SpotSeabed {
       const reflection = this.sandTextureEnabled && wet && this.reflection;
       if (reflection) Object.assign(shader.uniforms, reflection);
       if (this.sandTextureEnabled) {
+        if (wet) Object.assign(shader.uniforms, this.sandSky.uniforms);
         shader.uniforms.sandTide = this.sandTide;
         shader.uniforms.canyonSandDetail = canyonSandDetailMap();
       }
@@ -136,6 +141,7 @@ ${this.sandTextureEnabled ? 'vSeabedSand = seabedSand;' : ''}`);
         .replace('#include <common>', `#include <common>
 varying vec3 vSeabedWorld;
 ${this.sandTextureEnabled ? sandTexturePars : ''}
+${this.sandTextureEnabled && wet ? sandSkyPars : ''}
 ${reflection ? beachReflectionPars : ''}
 uniform vec3 waterAttenuation;
 uniform vec3 waterSunDirection;

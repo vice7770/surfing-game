@@ -107,6 +107,10 @@ export class BeachWalker {
     this.group.add(this.board);
   }
 
+  get skinned(): SkinnedSurfer | undefined {
+    return this.surfer;
+  }
+
   /** The full mapping's rig, for measuring (undefined with the switch off). */
   get mappedRig(): BeachWalkFullRig | undefined {
     return this.fullRig;
@@ -127,6 +131,7 @@ export class BeachWalker {
         const full = this.mode === 'full' ? new BeachWalkFullRig(surfer.group) : undefined;
         const run = this.mode === 'run' ? new BeachRunRig(surfer.group) : undefined;
         const rig = full || run ? undefined : new BeachWalkRig(surfer.group);
+        this.surfer?.resetOcean();
         this.surfer?.group.traverse((object) => {
           if (object instanceof Mesh) for (const material of ([] as Material[]).concat(object.material)) material.dispose();
         });

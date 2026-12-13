@@ -103,6 +103,27 @@ describe('WaterSurface GPU displacement data', () => {
     water.dispose();
   });
 
+  it('wets the rider at the drawn tube floor, including the mirrored side of a Rich grid', () => {
+    const water = new WaterSurface({
+      grid: { xMin: 0, zMin: 0, spacing: 1, nx: 6, nz: 6 }, cubic: true, time: 0, bedRevision: 0,
+      write: into => into.fill(1), writeBed: into => into.fill(-2),
+      writeTubes: into => {
+        // The off-grid row is dropped when packing the render texture.
+        into.set([100.5, 1, 1, 0, 1, 2, 2, 1, 0, 100, 1, 0,
+          1.5, 1, 1, 0, 1, 2, 2, 1, 0, 1, 1, 0]);
+        return 2;
+      },
+    });
+    water.setLook('rich');
+    water.update();
+    const floor = water.contactHeightAt(1.5, 2);
+    expect(floor).toBeLessThan(0.5);
+    expect(floor).toBeGreaterThan(-2);
+    expect(water.contactHeightAt(-1.5, 2)).toBeCloseTo(floor);
+    expect(water.contactHeightAt(4, 2)).toBeCloseTo(1);
+    water.dispose();
+  });
+
   it('preserves alternate-display-frame flow updates and reads unversioned mutable sources every time', () => {
     let current = 1;
     const source = {
@@ -246,6 +267,8 @@ describe('WaterSurface GPU displacement data', () => {
       writeBed: (into) => into.fill(0),
     });
     expect(water.beachDepthAt(1.25, 1.25)).toBeCloseTo(0.035);
+    expect(water.contactHeightAt(1.25, 1.25)).toBeCloseTo(0.035);
+    expect(water.contactHeightAt(1.25, 3)).toBe(-Infinity);
     expect(water.beachWetnessAt(1.25, 1.25)).toBe(1);
     expect(water.beachWetnessAt(1.25, 3)).toBe(0);
     expect(water.beachDepthAt(1.25, 3)).toBe(0);
@@ -253,6 +276,7 @@ describe('WaterSurface GPU displacement data', () => {
     time = 1;
     water.update();
     expect(water.beachDepthAt(1.25, 1.25)).toBeCloseTo(-0.05);
+    expect(water.contactHeightAt(1.25, 1.25)).toBe(-Infinity);
     expect(water.beachWetnessAt(1.25, 1.25)).toBeGreaterThan(0.9);
     expect(water.beachWetnessAt(1.25, 1.25)).toBeLessThan(1);
     water.dispose();
@@ -307,7 +331,14 @@ describe('WaterSurface GPU displacement data', () => {
       return shader.fragmentShader;
     };
     const original = compile();
-    surface.setBeachShoreline(true);
+    surface.setBeachShoreline('surf');
+    expect(material.transparent).toBe(true);
+    const surf = compile();
+    expect(surf).toContain('float beachClear');
+    expect(surf).not.toContain('beachWaveAt');
+    const surfKey = material.customProgramCacheKey();
+    surface.setBeachShoreline('walk');
+    expect(material.customProgramCacheKey()).not.toBe(surfKey);
     expect(material.transparent).toBe(true);
     const beach = compile();
     expect(beach).toContain('beachWaterDepth = vWaterWorld.y - waterBedAt( vWaterWorld.xz )');

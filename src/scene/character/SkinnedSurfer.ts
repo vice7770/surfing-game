@@ -2,6 +2,7 @@ import { BufferAttribute, Group, Matrix4, Texture, Vector3, type Bone, type Mate
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { SurferWetness, type OceanLevel } from './SurferWetness';
 import { HairMotion } from './HairMotion';
 import { PosedBody } from '../rig/posedBody';
 import type { RiderVisualState } from '../rig/riderVisualState';
@@ -54,6 +55,12 @@ export class SkinnedSurfer {
   private readonly body: PosedBody;
   readonly hair?: HairMotion;
   private readonly locks?: SkinnedMesh;
+  private readonly cuts: SkinnedMesh[] = [];
+  private exposure?: SurferWetness;
+  private readonly refreshPose = () => {
+    this.group.updateWorldMatrix(true, false);
+    this.group.updateMatrixWorld(true);
+  };
   private readonly bodies: SkinnedMesh[] = [];
   private outfit: OutfitId = 'fullsuit';
   /** Beyond this camera distance the low-poly body is drawn, m (the graphics preset's level of detail). */
@@ -120,7 +127,10 @@ export class SkinnedSurfer {
         mesh.material = dressMaterial(wetMaterial(source, 'skin', isKai), this.colors, eyeCentre, isKai);
         this.bodies.push(mesh);
       } else {
-        if (/^Human\.(braid01|ponytail01|locks|swept)$/.test(source.name)) looseHair.push(mesh);
+        if (/^Human\.(braid01|ponytail01|locks|swept|short01|short04)$/.test(source.name)) {
+          this.cuts.push(mesh);
+          if (!source.name.includes('short')) looseHair.push(mesh);
+        }
         mesh.material = wetMaterial(source, EYES.test(`${source.name} ${mesh.name}`) ? 'eyes' : 'cards', isKai);
       }
     });
@@ -129,6 +139,20 @@ export class SkinnedSurfer {
     this.body = new PosedBody(bones);
     this.group.add(scene);
     this.setOutfit(this.outfit);
+  }
+
+  /** Read the finished pose after the renderer has received this frame's sea. */
+  updateOcean(time: number, level: OceanLevel, wind: number): void {
+    const exposure = this.exposure ??= new SurferWetness(this.bodies, this.cuts);
+    exposure.update(time, level, this.refreshPose);
+    this.hair?.environment(wind, exposure.hair?.moisture ?? 0, exposure.hair?.immersed ?? 0);
+  }
+
+  resetOcean(): void {
+    this.exposure?.dispose();
+    this.exposure = undefined;
+    this.hair?.environment(0, 0, 0);
+    this.hair?.reset();
   }
 
   /** Forgets the drawn body's motion: the next update is drawn as the rig solves it (the surfer sheet's tiles). */
