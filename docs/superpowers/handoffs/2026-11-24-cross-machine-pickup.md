@@ -5,6 +5,33 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 03:36 UTC (look and frame rate, G16, Ultra's slow sea): reviewed, NOT merged; G16b dispatched.**
+  - **The branch:** `claude/ultra-sea` at `a7f081f2`, which is his build `c70366fe` plus `?guardLab=on` (it needs `?seaGuard=on`). Only `seaGuard.ts`, its test and `main.ts` change; no shader.
+  - **The record:** `docs/research/ultra-sea/README.md`.
+  - **The cause:** his pulled-back camera is the Wave Lab's fly camera, and G7's guard saw no frame in the lab. On top of that, the serial GPU sea step (about 4.5–6 ms plus a 6.3 MB readback) does not fit beside Ultra's full-size drawing (14.6–17.0 ms GPU).
+  - **The fix:** a guard of the lab's own that reads the lab at full speed, with a slow lag step under 0.99 over 20 s, a retry backoff and a 1.5 s settle after a step down.
+  - **My checks:**
+    - The off path is G7's exactly, by reading the code.
+    - tsc is clean, and seaGuard, lookSwitches and frameLimit pass (53 tests).
+    - Sheet-2 viewed.
+  - **Results:**
+
+    | View | Today | With the fix | Verdict |
+    | --- | --- | --- | --- |
+    | His camera | 51–55 fps, sea 0.21–0.27 | 60 fps, sea 0.985–0.999, at scale 0.72 | Big gain; marginal against the 0.99 line |
+    | Face camera | 0.54–0.74 | 1.000 | Pass |
+    | Ride | 0.85 scale, sea 1.000 | 0.61 scale, sea 0.991 (backoff and settle also act on the ride guard) | Softer, with no sea gain: fails |
+    | High | — | Stepped once to 0.85 on a first lab visit (readings 0.989/0.990) | Fails "unchanged" |
+
+  - **His 00:42 pre-authorization does not cover it,** so it is not merged.
+  - **G16b** (same builder) is to:
+    - keep the ride guard exactly G7's;
+    - gate the lab's lag step on the worker's GPU wait, with no step on High over 3 fresh loads;
+    - re-time his camera, with a held-scale control for the sea's own scatter;
+    - read which Ultra extra makes the ride's worker wait 8–9 ms on the GPU.
+  - **Also from G16:**
+    - Codex's main changes did not slow Ultra rides (c70366fe 0.996–1.000 against bb2523f4 0.986–0.988, all at 60 fps).
+    - On the beach walk at Ultra the sea runs 0.98–0.99, bound by the walk's own sea step, with or without the walk round.
 - **Status, 2026-12-13, about 03:19 UTC (beach walk): walk round 4 is back and reviewed.**
   - **The branch:** `claude/beach-walk-4` at `a0c5c102`, his build `c70366fe` plus the walk, a fast-forward. The record is `docs/research/new-rider/beach/2026-12-11-board-carry-walk.md`, under the builder's round-4 section and my signed review.
   - **The switch:** `?walkGait=ref`, which needs `?beachWalk=run`. It rebuilds the walk from the real walkers' footage:
