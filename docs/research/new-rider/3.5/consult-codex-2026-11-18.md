@@ -12521,7 +12521,7 @@ change, the pass lines up front, and one question for him. It arrived after his 
    - `KNEE_TORQUE` is 300 N·m, provisional.
    - The candidate is one physically sourced number behind a switch.
    - Prior attempts: 3.8a ruled out the knees only for "lower falls more" on the test wave; 3.3f's `kneeRoom` moved
-     nothing (its README §5).
+     nothing (`docs/research/new-rider/3.3/README.md` §11).
 2. **Option B: built.** 3.6t's `deepPicture=on` (C) and 3.6u/w's `slipShare=third` and `slipEnd=release` (B′) are still
    in his build.
    - He rode them on 2026-11-30 on the test wave and adopted neither.
