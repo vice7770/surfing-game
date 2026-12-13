@@ -187,6 +187,38 @@ describe('walks rounds 5-7: `?walkGait=smooth` at the walk and the slow walk', (
   }, 120000);
 });
 
+describe('walk round 7b: a reused `?walkGait=smooth` walker starts as a new one does', () => {
+  // The game keeps one walker and resets it at each beach arrival. Reset after walking, jogging, a slow walk or a stop,
+  // `smooth` starts exactly as a new walker (round 7: 13-66 rad/s per frame in the first frames after walking or
+  // jogging, from the run pose and the hips' plan kept from the walk before).
+  it.each(BODIES)('%s', async (id) => {
+    const lab = await import('./beachGaitLab');
+    const ss = (t: number) => new Vector3(0, 0, t < 4 ? 0.45 : 0);
+    let w = await walkerFor(id, 'smooth');
+    const freshStart = lab.measureSmoothness(w.walker, w.root, ss, 1.5).worst;
+    w = await walkerFor(id, 'smooth');
+    const freshWhole = lab.measureSmoothness(w.walker, w.root, ss, 6).worst;
+    const before: [string, (t: number) => Vector3, number][] = [
+      ['walking', () => new Vector3(0, 0, 0.45), 3.3],
+      ['jogging', () => new Vector3(0, 0, 0.78), 3.3],
+      ['a slow walk', () => new Vector3(0, 0, 0.3), 2.1],
+      ['a stop', ss, 6],
+    ];
+    for (const [, drive, seconds] of before) {
+      w = await walkerFor(id, 'smooth');
+      lab.measureSmoothness(w.walker, w.root, drive, seconds);
+      const start = lab.measureSmoothness(w.walker, w.root, ss, 1.5).worst;
+      expect(start).toBeLessThan(2.5);
+      expect(start).toBeCloseTo(freshStart, 9);
+      w = await walkerFor(id, 'smooth');
+      lab.measureSmoothness(w.walker, w.root, drive, seconds);
+      const whole = lab.measureSmoothness(w.walker, w.root, ss, 6).worst;
+      expect(whole).toBeLessThan(4);
+      expect(whole).toBeCloseTo(freshWhole, 9);
+    }
+  }, 120000);
+});
+
 describe('walk round 7: `?walkGait=smooth` starting, stopping and between the walk and the jog', () => {
   // The brief's lines, on every body: the start under the 2.5 aim (`ref` 7.9-12.6 rad/s per frame; measured 1.7-2.1),
   // the stop at or under `ref`'s (5.0-7.4; measured 1.8-3.3) and within 2 steps, and the walk-to-jog change no worse

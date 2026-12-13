@@ -8,7 +8,7 @@ import { BeachWalkRig, type BeachCarryPose, type BeachFootContact, type BeachFoo
 import { sampleCarryStride, type CarryStrideFrame } from './beachCarryStride';
 import { BeachWalkFullRig } from './BeachWalkFullRig';
 import { CARRY_HOLD, fullCarryHold, type BoardHold, type CarryHold } from './beachCarryHold';
-import { BeachRunRig, createRunPose } from './BeachRunRig';
+import { BeachRunRig, createRunPose, resetRunPose } from './BeachRunRig';
 import { BeachRunStepper, type CarriedPoint } from './BeachRunStepper';
 import { carryAngles } from './beachRunGait';
 import { GAIT_EVENTS, walkGait, type WalkGait } from './beachWalkMap';
@@ -171,6 +171,12 @@ export class BeachWalker {
     this.landed.length = 0;
     this.carryPose.headYaw = 0;
     this.blendCarryPose(0, 1);
+    // Walk round 7b: `smooth` starts each arrival from a new walker's pose and hips' plan (the run pose and the rig's
+    // bridge were kept from the walk before, and the first frames jumped from them: a 13-95 rad/s per frame leg snap).
+    if (this.gaitMode === 'smooth') {
+      resetRunPose(this.runPose);
+      this.runRig?.resetPlan();
+    }
     this.runStepper?.reset(this.position, this.heading);
     this.carryRun = 0;
     this.pose();
