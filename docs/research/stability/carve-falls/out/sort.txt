@@ -1,0 +1,91 @@
+| drive | stood | fell | early (<2 s) | turn | slow (v0<4) | mid (4-6) | fast (>=6) | riding at 8 s |
+|---|---|---|---|---|---|---|---|---|
+| T1 hisway | 30 | 25 | 7 | 0 | 18 | 0 | 0 | 5 |
+| T1 hisway:climb | 30 | 29 | 8 | 21 | 0 | 0 | 0 | 1 |
+| T1 hisway:left | 30 | 27 | 8 | 6 | 12 | 1 | 0 | 3 |
+| T1 hisway:rev | 30 | 28 | 8 | 5 | 14 | 0 | 1 | 2 |
+| T1 hisway:revR | 30 | 28 | 7 | 9 | 11 | 1 | 0 | 2 |
+| T1 hisway:right | 30 | 26 | 7 | 6 | 12 | 1 | 0 | 4 |
+| T1 hisway:sline | 30 | 30 | 8 | 22 | 0 | 0 | 0 | 0 |
+| T2 hisway:left | 30 | 30 | 8 | 13 | 6 | 2 | 1 | 0 |
+| T2 hisway:right | 30 | 27 | 7 | 11 | 2 | 5 | 2 | 3 |
+
+Turn-class falls by drive: at speed (v0 >= 6); stick on / released; fall test; nearest limit (mode of the last 0.25 s)
+  T1 hisway:climb: turn falls 21, at speed 10 (stick on 10, released 0); v0 p50 11.39; rail p50 38.42 (q10-q90 25.87-87.14); ft {'capture': 20, 'posture': 1}; lim at speed {'knee': 9, 'margin': 1}
+  T1 hisway:left: turn falls 6, at speed 6 (stick on 0, released 6); v0 p50 11.9; rail p50 42.92 (q10-q90 34.52-63.34); ft {'capture': 6}; lim at speed {'knee': 5, 'margin': 1}
+  T1 hisway:rev: turn falls 5, at speed 4 (stick on 3, released 1); v0 p50 9.04; rail p50 21.41 (q10-q90 11.23-27.89); ft {'capture': 5}; lim at speed {'margin': 3, 'knee': 1}
+  T1 hisway:revR: turn falls 9, at speed 8 (stick on 6, released 2); v0 p50 10.45; rail p50 31.7 (q10-q90 6.7-66.15); ft {'capture': 8, 'posture': 1}; lim at speed {'margin': 5, 'knee': 3}
+  T1 hisway:right: turn falls 6, at speed 5 (stick on 0, released 5); v0 p50 11.62; rail p50 34.98 (q10-q90 32.82-53.18); ft {'capture': 5, 'posture': 1}; lim at speed {'margin': 1, 'knee': 4}
+  T1 hisway:sline: turn falls 22, at speed 13 (stick on 13, released 0); v0 p50 10.97; rail p50 39.63 (q10-q90 16.32-86.18); ft {'capture': 19, 'posture': 3}; lim at speed {'knee': 11, 'grip': 1, 'margin': 1}
+  T2 hisway:left: turn falls 13, at speed 12 (stick on 11, released 1); v0 p50 11.34; rail p50 35.79 (q10-q90 16.92-41.72); ft {'capture': 13}; lim at speed {'knee': 8, 'margin': 4}
+  T2 hisway:right: turn falls 11, at speed 9 (stick on 9, released 0); v0 p50 11.65; rail p50 34.95 (q10-q90 20.03-43.25); ft {'capture': 10, 'posture': 1}; lim at speed {'margin': 1, 'knee': 8}
+
+The sharp turn at speed (T1 and T2, left and right; v0 >= 6; turn class): where the fall sits
+  T1: 11 falls at speed; lim {'knee': 9, 'margin': 2}; side {'inside': 11}; knees at zero in the last 0.5 s: 1; rail at the fall p50 37.74 (min 31.8, max 75.1); body bank at the fall p50 64.57; fall less apex p50 0.08 s
+  T2: 21 falls at speed; lim {'knee': 16, 'margin': 5}; side {'inside': 21}; knees at zero in the last 0.5 s: 0; rail at the fall p50 35.26 (min 7.0, max 80.6); body bank at the fall p50 57.87; fall less apex p50 0.05 s
+
+T1 turn-class falls (all 12): seconds after the stick centres; v0; rail at the fall; apex time and rail; fall less apex; side; lim; knees min of the last 0.5 s
+  s3 w3 right: +0.12 s; v0 12.3; rail 33; bank 55; apex at tS 2.07 (36 deg); fall less apex +0.05 s; inside; lim knee; ft capture; kn min 0.37
+  s3 w3 left : +0.13 s; v0 12.3; rail 32; bank 54; apex at tS 2.08 (35 deg); fall less apex +0.05 s; inside; lim knee; ft capture; kn min 0.33
+  s1 w9 right: +0.20 s; v0 11.6; rail 32; bank 59; apex at tS 2.13 (38 deg); fall less apex +0.07 s; inside; lim margin; ft capture; kn min 0.44
+  s2 w10 right: +0.25 s; v0 12.3; rail 35; bank 60; apex at tS 2.18 (41 deg); fall less apex +0.07 s; inside; lim knee; ft capture; kn min 0.34
+  s4 w3 left : +0.35 s; v0 11.7; rail 41; bank 65; apex at tS 2.28 (47 deg); fall less apex +0.08 s; inside; lim knee; ft capture; kn min 0.33
+  s1 w13 right: +0.35 s; v0 2.0; rail 86; bank -70; apex at tS 1.00 (-6 deg); fall less apex +1.35 s; outside; lim margin; ft posture; kn min 0.59
+  s2 w10 left : +0.37 s; v0 12.4; rail 37; bank 65; apex at tS 2.28 (45 deg); fall less apex +0.08 s; inside; lim knee; ft capture; kn min 0.33
+  s3 w7 left : +0.42 s; v0 9.7; rail 45; bank 57; apex at tS 2.37 (59 deg); fall less apex +0.07 s; inside; lim margin; ft capture; kn min 0.49
+  s3 w13 left : +0.57 s; v0 12.1; rail 52; bank 70; apex at tS 2.48 (55 deg); fall less apex +0.08 s; inside; lim knee; ft capture; kn min 0.20
+  s1 w9 left : +0.67 s; v0 11.3; rail 75; bank 70; apex at tS 2.48 (64 deg); fall less apex +0.18 s; inside; lim knee; ft capture; kn min 0.00
+  s3 w13 right: +0.72 s; v0 11.5; rail 63; bank 70; apex at tS 2.48 (53 deg); fall less apex +0.23 s; inside; lim knee; ft capture; kn min 0.17
+  s4 w3 right: +0.93 s; v0 10.3; rail 38; bank 66; apex at tS 2.50 (47 deg); fall less apex +0.45 s; inside; lim knee; ft capture; kn min 0.11
+  seconds after the stick centres: p50 0.36; within 0.45 s: 8; after the apex window (> 0.5 s): 4
+  at speed (v0 >= 6): 11; of those, the fall within 0.1 s of the deepest rail (apex window): 8
+  the 11 at speed, against the deepest rail of the whole turn (the stick to the fall, no window): the fall comes 0.05, 0.05, 0.07, 0.07, 0.08, 0.08, 0.07, 0.05, 0.02, 0.03, 0.10 s after it; within 0.1 s on 11
+  at the fall: the body's lean 64.6 deg (min 54, max 70); the lean asked 20.6 (min 0, max 41); the rail over the last 0.1 s: rising (more than 5 deg/s) on 4, coming back up (under -5) on 7
+
+## Which falls these are
+
+The sharp turns standing 1 s after the stick (tS 2.0; T1 and T2 are one ride until then), by the speed through the water at that moment:
+falls in the turn at speed / turns.
+
+| speed at tS 2.0, m/s | 1 s stick (T1) | 2 s stick (T2) |
+|---|---|---|
+| under 9 | 1 of 9 | 4 of 9 |
+| 9–10 | 0 of 5 | 0 of 5 |
+| 10–11 | 0 of 15 | 1 of 15 |
+| 11–11.5 | 0 of 6 | 6 of 6 |
+| 11.5 and more | 10 of 10 | 10 of 10 |
+
+The same turns at tS 1.8 and 2.0, those that then fall in the 2 s turn at speed against those that hold (p50):
+
+| moment | group | turns | speed, m/s | body lean, deg | rail, deg | lean less rail | lean rate, deg/s | the lean the board's turn holds, deg | lean less that | feet's pressure toward the inside rail, m (edge 0.13) | hull's righting moment, N m | push, body weights |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| tS 1.8 | fall | 21 | 11.31 | 26.4 | 18.4 | 7.8 | 39.0 | 19.6 | 9.5 | 0.077 | 65.0 | 1.15 |
+| tS 1.8 | hold | 24 | 10.07 | 22.4 | 16.2 | 5.9 | 19.0 | 17.8 | 4.5 | 0.07 | 52.0 | 1.09 |
+| tS 2.0 | fall | 21 | 11.4 | 35.2 | 24.2 | 11.0 | 55.0 | 28.2 | 6.9 | 0.105 | 82.0 | 1.21 |
+| tS 2.0 | hold | 24 | 10.27 | 26.2 | 19.4 | 7.5 | 26.0 | 21.6 | 4.8 | 0.081 | 60.0 | 1.15 |
+
+The reversals' 12 falls in the turn at speed: which turn they belong to
+  inside of the first turn (the 1 s turn's own fall): 5, at tS 2.12, 2.13, 2.17, 2.27, 2.28
+  inside of the second turn: 7, at tS 2.73, 2.75, 2.80, 2.90, 3.07, 3.23, 3.83; knees at zero in the last 0.5 s on 2; knees under 0.05 on 4
+
+All 44: the knees' reserve at zero at any step of the last 0.5 s (the step's last substep): 3
+
+## What tells a turn that falls from a turn that holds, and how early
+
+Every sharp turn standing at tS 2.0, from the stick to 1 s after its release (to 0.05 s before the fall on a turn that falls at speed).
+The line is the one value that best splits the two groups' peaks; "ahead" is how long before the fall a falling turn first passes it.
+
+| stick | read-out, toward the inside of the turn | peak in the falls (p50; q10) | peak in the holds (p50; q90) | the line | falls past it | holds past it | ahead of the fall, s (p50; q10) |
+|---|---|---|---|---|---|---|---|
+| 1 s | the body's lean less the board's rail, deg | 15.7; 12.6 | 8.4; 10.5 | 11.9 | 11 of 11 | 1 of 34 | 0.22; 0.08 |
+| 1 s | the centre of mass inside the line the feet push along, m (the feet's edge is 0.13) | 0.152; 0.145 | 0.085; 0.099 | 0.137 | 11 of 11 | 0 of 34 | 0.07; 0.05 |
+| 1 s | the feet's pressure toward the inside rail, m (edge 0.13) | 0.13; 0.13 | 0.092; 0.126 | 0.13 | 11 of 11 | 3 of 34 | 0.13; 0.08 |
+| 1 s | the lean's rate, deg/s | 89.0; 74.0 | 52.0; 81.0 | 64.0 | 11 of 11 | 6 of 34 | 0.57; 0.27 |
+| 1 s | the body's lean, deg | 61.4; 51.7 | 29.8; 38.6 | 50.4 | 11 of 11 | 0 of 34 | 0.18; 0.05 |
+| 1 s | 1 less the knees' reserve | 0.67; 0.62 | 0.63; 0.72 | 0.8 | 4 of 11 | 0 of 34 | 0.22; 0.11 |
+| 2 s | the body's lean less the board's rail, deg | 15.1; 11.5 | 8.6; 10.5 | 10.8 | 20 of 21 | 2 of 24 | 0.32; 0.13 |
+| 2 s | the centre of mass inside the line the feet push along, m (the feet's edge is 0.13) | 0.149; 0.117 | 0.096; 0.115 | 0.117 | 19 of 21 | 2 of 24 | 0.18; 0.11 |
+| 2 s | the feet's pressure toward the inside rail, m (edge 0.13) | 0.13; 0.13 | 0.101; 0.13 | 0.13 | 20 of 21 | 3 of 24 | 0.12; 0.08 |
+| 2 s | the lean's rate, deg/s | 102.0; 74.0 | 52.0; 117.0 | 74.0 | 20 of 21 | 3 of 24 | 0.16; 0.07 |
+| 2 s | the body's lean, deg | 54.1; 29.0 | 42.6; 56.6 | 50.5 | 17 of 21 | 4 of 24 | 0.08; 0.05 |
+| 2 s | 1 less the knees' reserve | 0.63; 0.61 | 0.71; 0.8 | 0.88 | 1 of 21 | 1 of 24 | 0.12; 0.12 |

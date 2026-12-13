@@ -77,3 +77,13 @@ checkpoint.
   than the capture point is to its edge. All 32 capture points leave the feet toward the inside of the turn.
 - **C:** fewer falls on the straight ride and about today's turn. **Bp:** a faster turn with more falls after the
   release, as on the test wave in 3.6w. I expect neither to meet line 1.
+
+## Notes added after the rows (2026-12-13, 20:10 UTC)
+
+- **The time above.** The heading says 19:23 UTC. The file was committed, and the bundle built from it, at 19:22 UTC;
+  the first process started at 19:22:33.
+- **The scope changed at 19:31 UTC** (the coordinator's relay of the owner's "go with the recommended"): the 1 s turn's
+  falls in the second after the stick centres are part of the target. The lines did not change.
+- **The control on the short addresses** came out in two parts. B′'s short form is B′'s ride row for row. C's short form
+  is C's ride on every field but the probe's own read-out of the mark (`eOn`), which the short form does not keep.
+- **KY's sources** are in README §3.3.

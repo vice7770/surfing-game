@@ -1,0 +1,17 @@
+A0 (this bundle, today's ride) against 3.9u's rows, by seed and stick:
+T1 s1: kinds ['b', 'f', 'lc', 'o', 'p', 'r', 'stand', 'summary', 'w']: 37901 rows in both, 37901 equal, 0 differ; only in A 0, only in B 0
+T2 s1: kinds ['b', 'f', 'lc', 'o', 'p', 'r', 'stand', 'summary', 'w']: 11960 rows in both, 11960 equal, 0 differ; only in A 0, only in B 0
+T1 s2: kinds ['b', 'f', 'lc', 'o', 'p', 'r', 'stand', 'summary', 'w']: 90502 rows in both, 90502 equal, 0 differ; only in A 0, only in B 0
+T2 s2: kinds ['b', 'f', 'lc', 'o', 'p', 'r', 'stand', 'summary', 'w']: 26158 rows in both, 26158 equal, 0 differ; only in A 0, only in B 0
+T1 s3: kinds ['b', 'f', 'lc', 'o', 'p', 'r', 'stand', 'summary', 'w']: 60851 rows in both, 60851 equal, 0 differ; only in A 0, only in B 0
+T2 s3: kinds ['b', 'f', 'lc', 'o', 'p', 'r', 'stand', 'summary', 'w']: 16566 rows in both, 16566 equal, 0 differ; only in A 0, only in B 0
+T1 s4: kinds ['b', 'f', 'lc', 'o', 'p', 'r', 'stand', 'summary', 'w']: 53317 rows in both, 53317 equal, 0 differ; only in A 0, only in B 0
+T2 s4: kinds ['b', 'f', 'lc', 'o', 'p', 'r', 'stand', 'summary', 'w']: 11160 rows in both, 11160 equal, 0 differ; only in A 0, only in B 0
+T1 s5: kinds ['b', 'f', 'lc', 'o', 'p', 'r', 'stand', 'summary', 'w']: 45250 rows in both, 45250 equal, 0 differ; only in A 0, only in B 0
+T2 s5: kinds ['b', 'f', 'lc', 'o', 'p', 'r', 'stand', 'summary', 'w']: 15839 rows in both, 15839 equal, 0 differ; only in A 0, only in B 0
+
+The short addresses (seed 5): Cl against C, Bl against Bp:
+Cl T1: kinds ['b', 'f', 'lc', 'o', 'p', 'r', 'stand', 'summary', 'w']: 41603 rows in both, 36044 equal, 5559 differ; only in A 0, only in B 0
+Bl T1: kinds ['b', 'f', 'lc', 'o', 'p', 'r', 'stand', 'summary', 'w']: 40224 rows in both, 40224 equal, 0 differ; only in A 0, only in B 0
+Cl T2: kinds ['b', 'f', 'lc', 'o', 'p', 'r', 'stand', 'summary', 'w']: 13669 rows in both, 11870 equal, 1799 differ; only in A 0, only in B 0
+Bl T2: kinds ['b', 'f', 'lc', 'o', 'p', 'r', 'stand', 'summary', 'w']: 11289 rows in both, 11289 equal, 0 differ; only in A 0, only in B 0
