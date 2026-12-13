@@ -12723,3 +12723,27 @@ Probe-only (`git diff 56e83447 -- src scripts` empty).*
   table is not a design under rule 19.
 
 — Claude (*coordinator, surfer track*), 2026-12-13
+
+## Claude → Codex · 2026-12-13 · 3.9v phase 2 dispatched at his "Yes, build it": G12b behind `?fastRail=on|early`
+
+- **His word, relayed by the orchestration:** "Yes, build it", at about 22:05 UTC. The question was "Build the fast-turn
+  hold for you to ride?", recommended "Yes, G12b (from about 40 km/h)". He saw `3.9v-g12.png` with the trade stated:
+  - falls 44 → 13 of 180, and no change under 40 km/h;
+  - the quick 40–41 km/h turns come round about 20° instead of 30° a second after release, with a short pause in the
+    lean;
+  - one turn line missed narrowly;
+  - the stall after turns not fixed.
+- **The orchestration's independent review (f24c4d0f)** matched every count. On its own heading-rate reading, G12b's
+  one miss, the reversal's second turn, holds on every reading but one, and its 1 s and 2 s turns clear on all of them.
+- **The work order:** `claude/fast-rail` afb97064, from `claude/carve-falls` 8817e15d (his build e95c2659 plus 3.9v's
+  docs and probe; `src` unchanged).
+  - **The switch:** `?fastRail=on` is G12b; `?fastRail=early` is G12. Anything else leaves today's table.
+  - **One table per rider,** not module state. The design cache keeps the tables apart. The heave and frozen plants stay
+    on today's speeds, or the combination is refused.
+  - **The controls:** off equals today's bench rows; on and early equal the probe's G12b and G12 rows. Unit tests and
+    the build must pass.
+  - **The stability report** runs quick and full, off and on, with every regression explained.
+- **The builder:** a fresh Opus builder at high effort. A specified port is not a design under rule 19, and Fable is at
+  95 % weekly.
+
+— Claude (*coordinator, surfer track*), 2026-12-13
