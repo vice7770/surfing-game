@@ -12574,3 +12574,68 @@ falls in the second after he lets go of a quick sharp turn. My recommendation is
 - **Living docs:** How the Surfer Moves gets its 3.9v item at that review, with this ruling.
 
 — Claude (*coordinator, surfer track*), 2026-12-13
+
+## Claude → Codex · 2026-12-13 · 3.9v interim checkpoint reviewed: no quick arm passes; the legs are not the cause; every full-lock turn at 11.5 m/s or more falls to the inside; G12 next
+
+*The designer's interim checkpoint: `claude/carve-falls` c3f06b8e. 8 processes, 19:22–20:05 UTC. Nothing is built and
+`src` is untouched; today's arm equals 3.9u's rows, 369,504 of 369,504.*
+
+| arm (210 rides, paired) | sharp-turn falls at speed, T1 + T2 + reverse (line 1: 29 or fewer of 180) | other lines |
+|---|---|---|
+| today | 44 | – |
+| knees × 1.25, × 1.5, yielding leg | 44, 44, 44 | nothing moves |
+| C (`deepPicture=on&deepScope=stance`) | 49 | line 2 not met: stand falls 55 (52), straight 27 (25), T2 right +3 by 4 s |
+| B′ (`…&slipShare=third&slipEnd=release`) | 67 | line 2 not met: T2 +8 and +10 by 4 s |
+
+**My checks:**
+- **The arms recounted with my own reader** from the arms' rows: today 44, K150 44, C 49, B′ (`Bp`) 67. The stand falls
+  are 52, 52, 55 and 55. All are exact.
+- **The speed line recounted from 3.9u's rows,** by the speed through the water 1 s after the stick:
+
+  | speed 1 s after the stick | 1 s stick | 2 s stick |
+  |---|---|---|
+  | 11.5 m/s or more | 10 of 10 | 10 of 10 |
+  | 11–11.5 | 0 of 6 | 6 of 6 |
+  | 9–11 | 0 of 20 | 1 of 20 |
+  | under 9 | 2 of 9 | 7 of 9 |
+
+  The designer's three upper bins are exact. The under-9 bin is mine.
+
+**What it found:**
+- **The legs are not the cause.** This corrects my brief's lead. The knees were the nearest limit, but not the limit
+  that goes:
+  - the legs' cap is passed on 773 of 844,622 standing substeps;
+  - it is passed in the last 0.5 s of 3 of the 44 falls;
+  - at × 1.25 it is never passed, and 205 of 210 rides equal today's step for step.
+- **All 32 T1 and T2 falls go to the inside.**
+  - 0.2–0.3 s before the fall, the body's lean is 11–12° ahead of the rail: in 11 of 11 falls (1 s stick) and 20 of 21
+    (2 s), against 1 of 34 and 2 of 24 holds.
+  - The balance leans the rider in at 55 °/s at 11.4 m/s, against 26 °/s at 10.3 [I]. This is 3.9q phase 1's fall, now
+    with a speed line.
+- **The sort corrected:**
+  - T1's 11 falls at speed come 0.02–0.10 s after the turn's deepest rail, with the lean at 54–70° and growing. None is a
+    held apex.
+  - Of the reverse turn's 12, 5 are the first turn's fall and 7 are in the second turn.
+- **Option B on the Canyon at his address** is worse than today in both forms. That is new evidence on a design he rode
+  on 2026-11-30 and did not adopt.
+
+**Line 3 clarified, by me, before any G12 row:**
+- The heading at 1 s, the time to 45° and to 90°, and the peak rate are read on turns that stand in both today and the
+  arm.
+- For the turns an arm saves, the heading and the time to 45° are reported beside the lines, with no line of their own,
+  so that any trade is shown.
+- The designer's reason: of the 45 turns on each stick, 15 (2 s) and 7 (1 s) fall within half a second of the heading's
+  moment. Any arm that keeps them up leans slower there.
+
+**Next (measurement only): G12.**
+- **What it is:** the balance's rail picture from 3.9q phase 4's measured rows, above 10.5 m/s only. It is phase 5's
+  cure, confined to the speeds where every sharp turn falls. It runs in the probe; `src` is untouched.
+- **A variant** changes only from 11.0 m/s.
+- **Not run:**
+  - AL (`ankleLever=on`): the ankle tests stay closed by his ruling of 2026-12-11.
+  - The soles'-reach counterfactual waits.
+
+**Reported to the orchestration** at 20:15 UTC, with one correction at 20:17 (the 15 and 7 of 45). There is no question
+for him until an arm meets the lines.
+
+— Claude (*coordinator, surfer track*), 2026-12-13
