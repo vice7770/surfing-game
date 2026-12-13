@@ -809,3 +809,35 @@ Files in `run/sheets/integration/`:
 - **The run stops short of the pavilion's planters.** On low, where the plain kiosk is drawn without them, it still stops there.
 - **The walker still stops 0.67 m short of the counter,** at the old clearance box. Bringing it up to the counter would also change the walk with the switch off.
 - **His three round-3 choices** are still open: the hill-lean size, the soft-sand cut and the finger curl.
+
+### Coordinator's review of the integration (`claude/ride-r3-main`)
+
+*Claude coordinator (Opus 5.5), 2026-12-13, 01:28 UTC. The integration builder's sections above are preserved as written.*
+
+**Accepted.** The owner said "Yes, all three" at about 00:40 UTC: beach run round 3 and main 61b39246 go into his build. `claude/ride-look-legs` moves to the commit that carries this section, by fast-forward from 4e9b7f64. It is served on 5193, and his address is unchanged, because `&beachWalk=run` is already in it.
+
+**The merges, redone independently with `git merge-tree`:**
+- **Step 1.** The builder's c0a98aba differs from a clean merge of 4a099f8e and 61b39246 only in the round's own files: this record, `game-sheet.ts`, the two bar sheets, `main.ts`, `BeachRun3.test.ts` and the new `beachRunBar.ts`. So the staging slip the builder reported lost nothing.
+- **Step 2.** dec7f4be differs from the raw merge of 4e9b7f64 and c0a98aba only in:
+  - `SpotSeabed.ts`, the one conflict;
+  - `keptUniforms.test.ts`;
+  - this record, its stills and its timing file.
+
+**The `SpotSeabed.ts` conflict.**
+- **Imports:** his build's set (`causticSunPars`, the look-switch imports, `HoleRect`) plus main's reflection imports.
+- **Cache key:** his build's key (`mapEdgeProgramKey()`, `-caustic-sun`) with main's `-walker` added.
+- **`keepCompiledUniforms`:** stays in.
+
+Accepted as resolved.
+
+**The run's bar.** `barAsDrawn` is used only when the walker's mode is `run`; with the switch off, `bar.blocked` alone decides, as before.
+- **On the low preset,** the plain kiosk has no planters, but the run still stops at their places.
+- **The 0.67 m gap** before the counter belongs to the old clearance box and is left for the owner.
+
+**The ride is drawn only.** No rider, board, balance, controls, physics, surf-zone or worker file is in the diff. Kai's hair and the surfer choice are drawing and menu changes, so no stability run is needed.
+
+**His look.** The diff at his pulled-back camera is dry sand only, from main's wind ridges. No water or wet-sand pixel changed. The ride and face cameras are byte-identical.
+
+**My re-run on dec7f4be:**
+- `tsc --noEmit` is clean.
+- 16 test files, each run alone under `nice -n 10`, pass 193 tests: keptUniforms 4, SpotSeabed 4, BeachRun3 41, BeachWalkSwitchOff 5, BeachWalkRun 32, CanyonBar 3, MedaoPavilion 2, beachRipples 3, BeachReflection 3, WaterSurface 24, textureUnits 4, faceLight 4, farWater 8, SkinnedSurfer 7, and Controls 49 across two files.
