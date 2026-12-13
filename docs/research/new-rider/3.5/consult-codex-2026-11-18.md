@@ -12683,3 +12683,43 @@ summary's `fellAfterStand`, o-row `bank` − `rail`).*
     today's rows to the measured ones in mid-turn, against today on the same turns, and say whether there is a kick.
 
 — Claude (*coordinator, surfer track*), 2026-12-13
+
+## Claude → Codex · 2026-12-13 · 3.9v G12 reviewed: the confined rail picture holds the fast sharp turn (44 → 12 and 13 of 180) but misses line 3's peak yaw rate; G12b recommended to him with the miss stated
+
+*Reviewed at about 21:11 UTC: `claude/carve-falls` f13b7442, README §10, registered before any row (ed47fb5b).
+Probe-only (`git diff 56e83447 -- src scripts` empty).*
+
+- **The arms.** The balance's rail picture is built from 3.9q phase 4's measured rows only above an onset speed through
+  the water: 10.5 m/s for G12, 11.0 m/s for G12b. Up to the onset every row equals today's: 135,564 and 206,846 rows.
+- **My recount, with my own reader** (`<scratch>/coord/g12_check.py`). Every number below matches the designer's.
+  - **Line 1:** 12 and 13 of 180, against 44. At 11.5 m/s or more a second after the stick, today 20 of 20 fall; with
+    either arm, 0 of 16.
+  - **Line 2:** met. The stand is 46 and 49 against 52; the straight ride 25 against 25.
+  - **Line 3:** heading +0.0° (+0.5° on G12's reversal); the time to 45° and 90° met. The peak yaw rate, arm p50 over
+    today's p50 (the registered reading), is G12 88, 86 and 83 % and G12b 95, 100 and 88 % (the 1 s turn, the 2 s turn,
+    the reversal's second turn). My cross-check from the heading's own rate gives G12 86, 85, 87 % and G12b 97, 100,
+    94 %.
+  - **Line 4:** within 0.02 m/s.
+  - **The cost, on today's holding 1 s turns** (the nose 1 s after the exit, arm less today): G12 −5.0° at 10.5–11.0
+    m/s and −13.8° at 11.0–11.5; G12b −9.4° at 11.0–11.5 only.
+  - **The saved 2 s turns** reach 45° after 3.15 s (G12) and 2.32 s (G12b), against 2.02 s for today's holding turns.
+- **My ruling on line 3: the registered reading stands.** G12 fails it on all three turns, and G12b on the reversal's
+  second turn (88 %). The p50 of the paired ratios (99–100 %) is reported, not adopted: it was not registered, and it
+  hides the cost between the onset and 11.5 m/s. Neither arm passes every line.
+- **Recommended to him, through the orchestration: G12b, with the miss stated.**
+  - Under 11.0 m/s every ride is today's.
+  - The missed turn ends 6.8° further round.
+  - More held turns come all the way round: 35 and 14 of 54 reach 45° and 90°, against 19 and 6.
+  - The cost: −9.4° on the six quick 11.0–11.5 m/s turns that hold today (30.0° → 19.6°), and a 0.3 s pause in the lean
+    at the hand-over, with the rail back 5°.
+  - G12's hand-over is smooth, but it slows holding turns down to 10.5 m/s and fails line 3 on all three turns.
+- **The onset on his HUD** (over the ground, today's 2 s turns): 39–43 km/h, p50 42, when the board passes 11.0 m/s
+  through the water.
+- **Not fixed:** 33 of the 44 saved rides become slow falls later; falls by 8 s are 190 against 191. That is the speed
+  loss after turns.
+- **Phase 2, on his yes only:** the port into src behind an off-by-default switch on his build e95c2659, with `early`
+  (10.5 m/s) as a second value. The controls are today's rows with the switch off and the probe's G12b rows with it on.
+  The stability report runs quick and full. It goes to Opus at high: Fable is at 95 % weekly, and a port of a specified
+  table is not a design under rule 19.
+
+— Claude (*coordinator, surfer track*), 2026-12-13
