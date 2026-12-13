@@ -142,10 +142,14 @@ export class SkinnedSurfer {
     this.setOutfit(this.outfit);
   }
 
+  get runoff() {
+    return this.exposure?.runoff;
+  }
+
   /** Read the finished pose after the renderer has received this frame's sea. */
-  updateOcean(time: number, level: OceanLevel, wind: number, spray?: readonly SprayPoints[]): void {
+  updateOcean(time: number, level: OceanLevel, wind: number, spray?: readonly SprayPoints[], board?: Group): void {
     const exposure = this.exposure ??= new SurferWetness(this.bodies, this.cuts);
-    exposure.update(time, level, this.refreshPose, spray);
+    exposure.update(time, level, this.refreshPose, spray, board);
     this.hair?.environment(wind, exposure.hair?.moisture ?? 0, exposure.hair?.immersed ?? 0);
   }
 
@@ -194,5 +198,6 @@ export class SkinnedSurfer {
       geometry.setAttribute('outfitCoverage', new BufferAttribute(coverage, 4));
       setOutfitColors(body.material as never, shown);
     }
+    this.exposure?.body.bindRunoff();
   }
 }
