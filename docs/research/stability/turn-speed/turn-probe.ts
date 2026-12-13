@@ -5,6 +5,12 @@
 //   (2) `frontPump` and `climbUnder` added to `RIDER_KEYS`, so his address of today reaches the rider and the session
 //       whole (`frontPump=legs` acts only on a press, which no script here makes; `climbUnder=on` acts only after a
 //       fall). Every script, row and switch is the original's. Read only: nothing under `src/` or `scripts/` changes.
+// 3.9u phase 1, the angled start (README, "The heading at the stand"): `hisway:angle<D>` (D 0, 10, 15, 20, 25, 30, 35, 40, 45
+//   or 50) is `hisway:sline` (his way; the S-line's stick from tS 0.5 s) whose board is put back where it is on its first
+//   standing step, after the step, as `hisway:place` places (`RideSession.place`: at its own speed through the water, the
+//   rider plumb, the surface followed), with its nose D deg from the wave's travel toward the S-line's open side instead of
+//   on the keep-pace heading. `hisway:angle<D>:c` is the same start with the stick centred for the whole ride (no S-line).
+//   Its `pp` row carries `angle`. D 0 is the placement's own control. Probe-only: the start is not a take-off.
 // 3.9h (climb-back/REGISTRATION.md §2.2 and amendment A.3): a copy of 3.9q's `../held-line/sline-probe.ts` with the
 //   climb drive. `hisway:climb` and `hisway:climb1` are `hisway:sline` and `hisway:sline1` until the S-line's up turn
 //   ends (1.2 s after the label below 0.2 of the face, or above 0.6 of it). From that step:
@@ -525,7 +531,7 @@ const emit = (line: unknown): void => {
 // The scripts.
 // ---------------------------------------------------------------------------------------------------------------
 type Stance = 'none' | 'crouch' | 'compress' | 'snap';
-interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; letGo?: number; pattern?: 'rev' | 'long'; sline?: number; climb?: boolean; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; bankDeg?: number; bankBody?: number; leanDeg?: number; push?: { axis: 'rail' | 'nose'; M: number }; remount?: 'full' | 'board' | 'rider' }
+interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; letGo?: number; pattern?: 'rev' | 'long'; sline?: number; climb?: boolean; angleDeg?: number; free?: boolean; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; bankDeg?: number; bankBody?: number; leanDeg?: number; push?: { axis: 'rail' | 'nose'; M: number }; remount?: 'full' | 'board' | 'rider' }
 function parseScript(full: string): Script {
   // 3.6b amendment 0.11: `<script>~ramp|~in|~out`, the steer's shape (the keys' AxisRamp in and out, in only, out only).
   const [name, shape] = full.split('~');
@@ -546,6 +552,9 @@ function parseScriptBase(name: string): Omit<Script, 'shape'> {
   if (name === 'hisway:climb0') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, sline: 0.0, climb: true };
   if (name === 'hisway:climb' || name === 'hisway:climb1') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, sline: name.endsWith('1') ? 1.0 : 0.5, climb: true };
   if (name === 'hisway:sline' || name === 'hisway:sline1') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, sline: name.endsWith('1') ? 1.0 : 0.5 };
+  // 3.9u: the angled start (header): placed D deg toward the open side at the stand, then the S-line's stick, or none (`:c`).
+  const angleMatch = /^hisway:angle(0|10|15|20|25|30|35|40|45|50)(:c)?$/.exec(name);
+  if (angleMatch) return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true, angleDeg: Number(angleMatch[1]), ...(angleMatch[2] ? { free: true } : { sline: 0.5 }) };
   // 3.9q phase 8 (b): his way, put on the keep-pace line at the stand and held there.
   if (name === 'hisway:place') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, placed: true };
   // 3.9q phase 9: the gentle held line and the yaw held by the probe (amendment Q).
@@ -1778,16 +1787,21 @@ function organicMode(): void {
     const brk = under.outsideDomain ? 0 : under.breaking, vfr = under.outsideDomain ? 0 : under.voidFraction ?? 0;
     const unbroken = brk < Q_BREAK && vfr <= Q_VOID;
     const rm = rider.script.remount;
-    const ok = rm !== undefined ? true : kOk && (rider.script.band === undefined || unbroken);
+    // 3.9u: the angled start is placed whatever the keep-pace heading reads, on the S-line's own side when it has one.
+    const ang = rider.script.angleDeg;
+    const S0 = ang !== undefined ? sstates.get(session) : undefined;
+    if (S0) side.dir = S0.dir;
+    const ok = rm !== undefined || ang !== undefined ? true : kOk && (rider.script.band === undefined || unbroken);
     pstates.set(session, { placed: ok, dir: side.dir, travel, c, k: kp.k, shift: 0, aim: Number.NaN, ff: Number.NaN, vW: kp.vW, fd: kp.fd, stick: 0, band: rider.script.band, A: kp.k, T: kp.k, aoc: Number.NaN, tau: 0, sat: 0, wc: 0 });
     const rmBefore = rm !== undefined ? resetRead(session) : null;
     if (rm !== undefined) remountAt(session, rm, kp.vW);
-    else if (ok) session.place({ x: p.x, z: p.z, heading: travel + side.dir * kp.k, speed: kp.vW, phase: 'standing', followSurface: true, posture: 'plumb' }, water);
+    else if (ok) session.place({ x: p.x, z: p.z, heading: travel + side.dir * (ang !== undefined ? (ang * Math.PI) / 180 : kp.k), speed: kp.vW, phase: 'standing', followSurface: true, posture: 'plumb' }, water);
     emitTo(rider.v, {
       kind: 'pp', script: rider.script.name, wave, placed: ok, dir: side.dir, plus: side.plus, minus: side.minus, travel: r(travel * DEG, 3), c: r(c, 3), fd: r(kp.fd, 3),
       vW: r(kp.vW, 3), cosK: r(kp.cosK, 4), k: r(kp.k * DEG, 3), clamped: Number.isFinite(kp.cosK) && Math.abs(kp.cosK) > 1 ? 1 : 0, phase: session.phase, before, after: look(),
       ...(rider.script.band !== undefined ? { band: rider.script.band, brk: r(brk, 3), vfr: r(vfr, 3), unbroken: unbroken ? 1 : 0 } : {}),
       ...(rm !== undefined ? { remount: rm, rmBefore, rmAfter: resetRead(session) } : {}),
+      ...(ang !== undefined ? { angle: ang } : {}),
     });
   };
   /**
@@ -1880,6 +1894,8 @@ function organicMode(): void {
     if (!rider.script.placed || !standing || since < 0) return undefined;
     // 3.9q phase 10 (a): a re-mounted ride's stick is his way's (the script's).
     if (rider.script.remount !== undefined) return undefined;
+    // 3.9u: an angled start's stick is the S-line's, or his way's centred stick (`:c`).
+    if (rider.script.angleDeg !== undefined) return undefined;
     const P = pstates.get(rider.session);
     if (!P || !P.placed) return undefined;
     const board = rider.session.board;
