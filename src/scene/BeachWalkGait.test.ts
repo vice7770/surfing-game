@@ -144,7 +144,7 @@ describe('walk round 4: surfer1 across a left toe-off (the trace the record quot
   }, 60000);
 });
 
-describe('walks rounds 5-6: `?walkGait=smooth` at the walk and the slow walk', () => {
+describe('walks rounds 5-7: `?walkGait=smooth` at the walk and the slow walk', () => {
   // The round-4 bands still hold, and the smooth walk's own lines as this round measured them (with a margin): the
   // worst joint snap and the hips' jerk well under the round-4 walk's (1.2-1.7 rad/s and 5100-6600 m/s^3 at the walk),
   // and the women's head bob inside the footage's 3-4 % of height.
@@ -175,14 +175,34 @@ describe('walks rounds 5-6: `?walkGait=smooth` at the walk and the slow walk', (
     expect(Math.abs(r.head.yaw) + Math.abs(r.head.pitch) + Math.abs(r.head.roll)).toBeLessThan(0.5);
     expect(r.arm.forwardAt).toBeGreaterThanOrEqual(45);
     expect(r.arm.forwardAt).toBeLessThanOrEqual(55);
-    // Walk round 6: the brief's lines at the walk (snap 1.0, hips and head jerk p99 300 m/s^3, the ankle at contact
-    // within 5 deg), measured 0.97-1.00, 275-292 and -3 to -5, with a small margin for the frame alignment.
-    expect(r.snap.worst).toBeLessThan(1.06);
-    expect(r.jerk.hipsP99).toBeLessThan(310);
-    expect(r.jerk.headP99).toBeLessThan(310);
-    expect(Math.abs(r.ankle.contact)).toBeLessThan(6.5);
+    // Walk round 7: the brief's lines at the walk, now met on every body (snap 1.0, hips and head jerk p99 300 m/s^3,
+    // the ankle at contact within 5 deg; measured 0.87-0.96, 275-300 and -1.3 to -4.5; round 6: 1.06, 310, 6.5).
+    expect(r.snap.worst).toBeLessThan(1);
+    expect(r.jerk.hipsP99).toBeLessThan(300);
+    expect(r.jerk.headP99).toBeLessThan(300);
+    expect(Math.abs(r.ankle.contact)).toBeLessThan(5);
     const slow = measureWalk(walker, root, 0.3, SURFER_HEIGHTS[id]);
     expect(slow.snap.worst).toBeLessThan(1);
-    expect(slow.jerk.hipsP99).toBeLessThan(260);
+    expect(slow.jerk.hipsP99).toBeLessThan(240);
+  }, 120000);
+});
+
+describe('walk round 7: `?walkGait=smooth` starting, stopping and between the walk and the jog', () => {
+  // The brief's lines, on every body: the start under the 2.5 aim (`ref` 7.9-12.6 rad/s per frame; measured 1.7-2.1),
+  // the stop at or under `ref`'s (5.0-7.4; measured 1.8-3.3) and within 2 steps, and the walk-to-jog change no worse
+  // than `ref`'s (20.0-31.4; measured 12.1-14.7), with margins for the frame alignment.
+  it.each(BODIES)('%s', async (id) => {
+    const lab = await import('./beachGaitLab');
+    // (A fresh walker for each drive, as phase 1 measures them.)
+    const fresh = () => walkerFor(id, 'smooth');
+    let w = await fresh();
+    expect(lab.measureSmoothness(w.walker, w.root, (t) => new Vector3(0, 0, t < 4 ? 0.45 : 0), 1.5).worst).toBeLessThan(2.5);
+    w = await fresh();
+    expect(lab.measureSmoothness(w.walker, w.root, (t) => new Vector3(0, 0, t < 4 ? 0.45 : 0), 6).worst).toBeLessThan(4);
+    w = await fresh();
+    const jog = (t: number) => new Vector3(0, 0, t < 2 ? 0.45 : t < 5 ? 0.45 + (0.78 - 0.45) * Math.min(1, (t - 2) / 2) : 0.45);
+    expect(lab.measureSmoothness(w.walker, w.root, jog, 9).worst).toBeLessThan(19);
+    w = await fresh();
+    expect(measureStartStop(w.walker, 0.45).stopSteps).toBeLessThanOrEqual(2);
   }, 120000);
 });
