@@ -4,6 +4,8 @@
 
 *Corrected 02:34 UTC: the first version missed Codex's own pool trial of 2026-12-12 on `codex/pool-clearance`. It is pushed but not merged; see "Codex's trial, not merged" below.*
 
+**The work to do is in the [work order](2026-12-13-work-order-pool-tube-codex.md), written at 02:51 UTC.** It asks for a rideable pool tube that looks like the Canyon, and an investigation of whether the Thrown lip is the best option. This file is the history behind it.
+
 ## The owner's word
 
 On 2026-12-13 the owner asked what is being done for the waves in the Wave Pool, and said he wants to pass this work to Codex. This document hands it over.

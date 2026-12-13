@@ -5,6 +5,15 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 02:51 UTC (wave track, the Wave Pool): his work order for Codex.**
+  - **The file:** `docs/superpowers/handoffs/2026-12-13-work-order-pool-tube-codex.md`.
+  - **His words:** the wave matches the Canyon graphics; it can be ridden; the surfer can catch it at the tube area; contact with the tube may make him fall, but the wave's body must never throw him off ("it should be smooth"); investigate whether the Thrown lip is the best option; "Codex should pick up this objective and finish the work fully without question".
+  - **The order covers:**
+    - the base, his game (`claude/ride-look-legs`), plus `codex/pool-clearance`;
+    - Step 1, which compares options A–E on the same benches;
+    - Step 2, which builds the chosen option to the pass lines: catch ≥ 80 %, zero falls from the body, the seam within ±3 cm, tube cover ≥ 1 s, the Canyon look, 60 fps, and the Canyon unchanged by the byte probe and the stability report;
+    - Codex's ports (5271–5279, CDP 9451–9459) and serving the finished build on 5195 for his ride.
+  - **Merging** follows his ride.
 - **Status, 2026-12-13, about 02:30 UTC (wave track, the Wave Pool): handed to Codex at his word.**
   - **He asked** what is being done for the waves in the Wave Pool and what was last done, and said he wants to pass this work to Codex.
   - **The handoff:** `docs/superpowers/handoffs/2026-12-13-wave-pool-handoff-to-codex.md`.
