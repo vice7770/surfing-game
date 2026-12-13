@@ -47,6 +47,7 @@ import { BARREL_FALLBACK_ORDER, configureBarrelCoverage, configureBarrelFallback
 import { CoarseFallbackRows } from './barrel/fallbackRows';
 import { causticLookupPars, createCausticUniforms, type CausticSource, type CausticUniforms } from './CausticMap';
 import { ShorelineFill, WetSandMemory } from './water/shoreline';
+import { canyonChurnTexture, withCanyonFoam } from './water/canyonFoam';
 import { foamPatternPars, foamTileTexture } from './foamPattern';
 import { DEFAULT_WATER_CHOP, chopFieldUniforms, waterChopMomentPars, waterChopNormal, waterChopPars } from './waterChop';
 import { glitterProgramKey, glitterUniforms, onGlitterChange, richGlitterLights, waterGlitterPars } from './water/glitter';
@@ -347,6 +348,8 @@ export class WaterSurface {
   };
   private readonly uniforms: Record<string, { value: unknown }>;
   private detailedFoam = true;
+  private canyonOptics = false;
+  private canyonFoam = false;
   private currentLook: WaterLook = 'classic';
   private beachShoreline: false | 'walk' | 'surf' = false;
   readonly beachRipples = new BeachRipples();
@@ -494,6 +497,7 @@ export class WaterSurface {
         // The foam's albedo from the sourced reflectances (step 5i), or from the bubble layers (step 5j), after every
         // other foam rewrite.
         if (albedo) shader.fragmentShader = withFoamAlbedo(shader.fragmentShader, bubbles);
+        if (this.canyonFoam) shader.fragmentShader = withCanyonFoam(shader.fragmentShader, roller);
         // The rock floor in its own albedo (the 2026-10-22 playtest), only where the bed has one.
         if (this.rockBedEnabled) withRockBed(shader, { surface: 'waterHeight', xz: 'waterXZ' });
         // The horizon plan: the haze toward the horizon, and the sky mirrored from the slopes' spread.
@@ -529,7 +533,7 @@ export class WaterSurface {
       if (this.rockBedEnabled) withRockBed(shader, { surface: 'waterHeight', xz: 'waterXZ' });
       shader.fragmentShader = this.withBeachShoreline(withNormalGuard(shader.fragmentShader));
     };
-    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.poolPatch && this.effectiveLook === 'rich' ? '-pool-wave' : ''}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}` : ''}${rockBedProgramKey(this.rockBedEnabled)}${this.beachShoreline ? '-beach-shoreline-' + this.beachShoreline : ''}`;
+    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.canyonFoam ? '-canyon-foam' : ''}${this.poolPatch && this.effectiveLook === 'rich' ? '-pool-wave' : ''}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}` : ''}${rockBedProgramKey(this.rockBedEnabled)}${this.beachShoreline ? '-beach-shoreline-' + this.beachShoreline : ''}`;
     // The glitter's mode (Sea detail, or a dev switch) changes the Rich program.
     onGlitterChange(() => {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
@@ -946,6 +950,7 @@ export class WaterSurface {
   /** The patch shows, the coarse water gives way under it, and the water turns glossy, only in the Rich look drawn. */
   private refreshLook(): void {
     const rich = this.effectiveLook === 'rich';
+    this.refreshFoamPattern();
     this.patch.visible = rich;
     this.uniforms.waterPatchActive.value = rich ? 1 : 0;
     this.mesh.material.roughness = rich ? RICH_BASE_ROUGHNESS : CLASSIC_ROUGHNESS;
@@ -1018,7 +1023,13 @@ export class WaterSurface {
   }
 
   private refreshFoamPattern(): void {
-    this.uniforms.waterFoamPattern.value = this.detailedFoam && this.source.writeFlow ? 1 : 0;
+    const detailed = this.detailedFoam && !!this.source.writeFlow;
+    this.uniforms.waterFoamPattern.value = detailed ? 1 : 0;
+    const enabled = this.canyonOptics && detailed && this.effectiveLook === 'rich';
+    if (enabled === this.canyonFoam) return;
+    this.canyonFoam = enabled;
+    this.uniforms.waterChurnMap.value = enabled ? canyonChurnTexture() : churnTexture();
+    this.mesh.material.needsUpdate = true;
   }
 
   /** 1 when the foam is drawn as the flowing network (a source with a current), 0 for the soft tint. */
@@ -1029,6 +1040,8 @@ export class WaterSurface {
   /** Water clarity and seabed colour for the current spot. */
   setOptics(optics: WaterOptics): void {
     applyOptics(this.uniforms, optics);
+    this.canyonOptics = optics.canyonFoam === true;
+    this.refreshFoamPattern();
   }
 
   /** `direction` points toward the sun; `radiance` is the sun light's colour × intensity. */

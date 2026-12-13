@@ -13,6 +13,7 @@ import { waterCubicPars } from './water/cubicSurface';
 import { BAND_THROUGH, foamLookMode } from './water/foamLook';
 import { VIEW_TOWARD, hazeLandKey, hazeLandRoute, onHazeLandChange, withHazeLand } from './water/hazeLand';
 import { horizonHazeUniforms } from './water/horizonHaze';
+import { canyonFoamPars, canyonFrontColor, hasCanyonChurn } from './water/canyonFoam';
 import { waterRollerPars } from './water/rollerGlsl';
 import { ROLLER_LOOK } from './water/rollerLook';
 import { DEV_TOOLS, devParam } from '../devTools';
@@ -717,8 +718,8 @@ export class RollerFrontMesh {
         .replace('#include <beginnormal_vertex>', frontBeginNormal(old))
         .replace('#include <begin_vertex>', 'vec3 transformed = rfPosition;');
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', `#include <common>\n${frontFragmentPars(old)}`)
-        .replace('#include <color_fragment>', `#include <color_fragment>\n${frontColor(old)}`)
+        .replace('#include <common>', `#include <common>\n${frontFragmentPars(old)}${this.canyonFoam ? canyonFoamPars : ''}`)
+        .replace('#include <color_fragment>', `#include <color_fragment>\n${frontColor(old)}${this.canyonFoam ? canyonFrontColor(!old) : ''}`)
         .replace('#include <normal_fragment_maps>', FRONT_NORMAL)
         .replace('#include <emissivemap_fragment>', frontVolume(foamLookMode.warmth))
         .replace('#include <opaque_fragment>', FRONT_GAIN);
@@ -728,7 +729,7 @@ export class RollerFrontMesh {
         withHazeLand(shader, { route: haze, pixelToward: VIEW_TOWARD });
       }
     };
-    material.customProgramCacheKey = () => `breakline-roller-front-${foamLookMode.warmth}${hazeLandKey(hazeLandRoute('front', 'rich'))}${this.toeCompiled ? '-toe-old' : ''}`;
+    material.customProgramCacheKey = () => `breakline-roller-front-${foamLookMode.warmth}${this.canyonFoam ? '-canyon-foam' : ''}${hazeLandKey(hazeLandRoute('front', 'rich'))}${this.toeCompiled ? '-toe-old' : ''}`;
     onHazeLandChange(() => {
       material.needsUpdate = true;
     });
@@ -739,8 +740,9 @@ export class RollerFrontMesh {
     this.mesh.renderOrder = -1;
     this.mesh.onBeforeRender = (renderer, _scene, camera) => {
       this.setView(camera, viewHeight(renderer));
-      // The toe's A/B (`rollerToeMode`): the program follows.
-      if (rollerToeMode.old !== this.toeCompiled) {
+      const canyonFoam = hasCanyonChurn(uniforms.waterChurnMap?.value);
+      if (rollerToeMode.old !== this.toeCompiled || this.canyonFoam !== canyonFoam) {
+        this.canyonFoam = canyonFoam;
         this.toeCompiled = rollerToeMode.old;
         material.needsUpdate = true;
       }
@@ -749,6 +751,7 @@ export class RollerFrontMesh {
 
   /** The toe the program was compiled for: the first build's (`?rollerToe=old`) or today's. */
   private toeCompiled = rollerToeMode.old;
+  private canyonFoam = false;
 
   /** The camera and view height (px) the front is drawn for next: an orthographic view keeps its detail. */
   setView(camera: Camera, heightPixels: number): void {
