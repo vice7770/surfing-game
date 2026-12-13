@@ -5,6 +5,17 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 14:20 UTC (all tracks): the orchestration has reviewed 3.9u's close. The question goes to him with the picture.**
+  - **My review:** `claude/turn-speed` README §15 (bf88fb1c).
+    - **The recount:** my own reader, on the raw rows only, recounted five things: the straight ride's speeds, its place, the band exit at 1.26 s, the paired 2 s turn's cost (−1.24 m/s p50 at tS 4) and the straight ride's falls (25 of 30 by 8 s, all under 6 m/s). All match §14.
+    - **The record checked:** his 12-12 picks, W3, rule 12, the Forsyth source, his 12-03 complaint and the picture's numbers.
+  - **The notes:**
+    - "Closed, in any form" is the brief's reading of his picks; reopening any is his word only.
+    - The wave is the one large term out of reach rather than ruled out. The close holds for today's Canyon wave; a steeper wave is when the probe would be re-run.
+    - "Four times slower" is the time to turn, not the peak rate.
+  - **The question:** "Close the turn-speed work here?", with `pictures/close.png`.
+    - The options are "Close it (Recommended)" or "Cost small levers", a short Fable round of about 2–3 points.
+    - Usage at 14:09 was 80 % all models and 86 % Fable.
 - **Status, 2026-12-13, about 14:14 UTC (surfer track): 3.9u phase 1 is reviewed. It finds no fresh lever, so the close is proposed to him.**
   - **The branch:** `claude/turn-speed`. The designer's checkpoint is 75b03b60 (Fable xhigh), my review is README §14 (eabe9619), and the close's picture is d149e118 (`pictures/close.png`).
   - **The input:** his address, the Canyon, Big on `vb`, his way, 450 rides. I recounted the key numbers from the raw rows, and they hold.
