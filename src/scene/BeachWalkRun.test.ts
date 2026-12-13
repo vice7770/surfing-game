@@ -26,7 +26,8 @@ async function runner(id: SurferBody = 'surfer1') {
   const { root } = readGlbSkeleton(Uint8Array.from(readFileSync(`public/assets/surfers/${id}.glb`)).buffer);
   const group = new Group().add(root);
   vi.spyOn(SkinnedSurfer, 'load').mockResolvedValue({ group, setOutfit() {} } as unknown as SkinnedSurfer);
-  const walker = new BeachWalker('run');
+  // WALK_GAIT=ref or smooth measures that walk (?walkGait=); the default is the round-3 walk.
+  const walker = new (BeachWalker as unknown as new (mode: string, gait?: string) => BeachWalker)('run', process.env.WALK_GAIT);
   await walker.setSurfer({ ...DEFAULT_SURFER, body: id });
   vi.restoreAllMocks();
   return { walker, root, bone: bonesOf(root) };

@@ -108,7 +108,7 @@ describe('walk round 4: `?walkGait=ref` at the walk', () => {
 });
 
 describe('walk round 4: surfer1 across a left toe-off (the trace the record quotes)', () => {
-  it.each(['today', 'ref'] as const)('%s', async (gait) => {
+  it.each(['today', 'ref', 'smooth'] as const)('%s', async (gait) => {
     const { walker, root } = await walkerFor('surfer1', gait);
     const terrain = { heightAt: () => 0, canWalk: () => true };
     standAt(walker);
@@ -142,4 +142,43 @@ describe('walk round 4: surfer1 across a left toe-off (the trace the record quot
     print(`surfer1 ${gait} across a left toe-off (every 1/240 s frame):\n    ${rows.join('\n    ')}`);
     expect(toeOffAt).toBeGreaterThan(0);
   }, 60000);
+});
+
+describe('walk round 5: `?walkGait=smooth` at the walk and the slow walk', () => {
+  // The round-4 bands still hold, and the smooth walk's own lines as this round measured them (with a margin): the
+  // worst joint snap and the hips' jerk well under the round-4 walk's (1.2-1.7 rad/s and 5100-6600 m/s^3 at the walk),
+  // and the women's head bob inside the footage's 3-4 % of height.
+  it.each(BODIES)('%s', async (id) => {
+    const { walker, root } = await walkerFor(id, 'smooth');
+    const r = measureWalk(walker, root, 0.45, SURFER_HEIGHTS[id]);
+    expect(r.cadence).toBeGreaterThan(110);
+    expect(r.cadence).toBeLessThan(126);
+    expect(r.stepOverH).toBeGreaterThan(0.36);
+    expect(r.stepOverH).toBeLessThan(0.45);
+    expect(r.toeOff).toBeGreaterThan(0.59);
+    expect(r.toeOff).toBeLessThan(0.66);
+    expect(r.knee.contact).toBeLessThan(11);
+    expect(r.knee.load).toBeGreaterThan(10);
+    expect(r.knee.load).toBeLessThan(20);
+    expect(r.knee.midStance).toBeLessThan(8);
+    expect(r.knee.toeOff).toBeGreaterThan(28);
+    expect(r.knee.peak).toBeLessThan(64);
+    expect(r.roll.heelOffAt).toBeGreaterThanOrEqual(44);
+    expect(r.roll.heelOffAt).toBeLessThanOrEqual(51);
+    expect(r.pelvis.dropOnSwingSide).toBe(true);
+    expect(r.pelvis.drop).toBeGreaterThan(5);
+    expect(r.shoulders.against).toBeLessThan(-0.9);
+    expect(r.head.bobPerStride).toBe(2);
+    expect(r.head.bob).toBeGreaterThan(id === 'surfer1' || id === 'surfer2' ? 3 : 2.8);
+    expect(r.head.bob).toBeLessThan(id === 'surfer1' || id === 'surfer2' ? 4 : 5);
+    expect(r.head.swayPerStride).toBe(1);
+    expect(Math.abs(r.head.yaw) + Math.abs(r.head.pitch) + Math.abs(r.head.roll)).toBeLessThan(0.5);
+    expect(r.arm.forwardAt).toBeGreaterThanOrEqual(45);
+    expect(r.arm.forwardAt).toBeLessThanOrEqual(55);
+    expect(r.snap.worst).toBeLessThan(1.5);
+    expect(r.jerk.hipsP99).toBeLessThan(1300);
+    const slow = measureWalk(walker, root, 0.3, SURFER_HEIGHTS[id]);
+    expect(slow.snap.worst).toBeLessThan(1);
+    expect(slow.jerk.hipsP99).toBeLessThan(800);
+  }, 120000);
 });
