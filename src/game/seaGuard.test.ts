@@ -586,3 +586,71 @@ describe('G16d: the far-behind bar (the lab guard)', () => {
     }
   });
 });
+
+describe('G16e: the 2 s rule bars the level it leaves (the lab guard)', () => {
+  const lab = () => new SeaGuard(false, { lagStep: true, backoff: true, downSettle: true, lagWaitGate: true, farBehindBar: true, behindBar: true });
+  const ups = (rig: Rig, to: number) => rig.guard.history.filter((e) => e.kind === 'up' && e.to === to);
+  const bars = (rig: Rig) => rig.guard.history.flatMap((e) => (e.kind === 'bar' ? [{ to: e.to, at: e.wallMs / 1000, s: Math.round((e.until - e.wallMs) / 1000) }] : []));
+
+  it('no retry inside 60 s after a fall on the 2 s rule (G7 retries after 10 s)', () => {
+    // Full size keeps time; at t 20-25 s it reads 0.8 (behind, not far behind), then keeps time again.
+    const speed = (level: SeaGuardLevel, t: number) => (level.scale > 0.9 && t > 20 && t < 25 ? 0.8 : 1);
+    const rig = new Rig(lab(), 60);
+    rig.run(120, speed);
+    const [bar] = bars(rig);
+    expect(bar).toMatchObject({ to: 0, s: SEA_GUARD.holdS });
+    const [up] = ups(rig, 0);
+    expect(up.wallMs / 1000 - bar.at).toBeGreaterThanOrEqual(SEA_GUARD.holdS);
+    expect(up.wallMs / 1000 - bar.at).toBeLessThan(SEA_GUARD.holdS + 1);
+    // G7 alone climbs back after about 10 s.
+    const g7 = new Rig(new SeaGuard(false), 60);
+    g7.run(120, speed);
+    const [g7up] = ups(g7, 0);
+    expect(g7up.wallMs / 1000 - bar.at).toBeLessThan(15);
+  });
+
+  it('each failed retry doubles the bar: 60, 120, 240 s', () => {
+    // 0.85 keeps time; full size reads 0.8 for good (behind, not far behind).
+    const rig = new Rig(lab(), 60);
+    rig.run(400, (level) => (level.scale > 0.9 ? 0.8 : 1));
+    expect(bars(rig).map((b) => [b.to, b.s])).toEqual([[0, 60], [0, 120], [0, 240]]);
+    expect(ups(rig, 0)).toHaveLength(2);
+  });
+
+  it('a level below the bar still climbs back, up to the one under it', () => {
+    // His camera: full size reads 0.3 (barred 240 s); 0.85 reads 0.8 for 6 s after it, then keeps time (barred 60 s);
+    // 0.72 climbs to 0.85 once its bar ends, never into full size.
+    const rig = new Rig(lab(), 60);
+    let firstDown: number | undefined;
+    rig.run(200, (level, t) => {
+      if (level.scale > 0.9) return 0.3;
+      firstDown ??= t;
+      return level.scale > 0.8 && t < firstDown + 8 ? 0.8 : 1;
+    });
+    expect(bars(rig).map((b) => [b.to, b.s])).toEqual([[0, 240], [1, 60]]);
+    const [up] = ups(rig, 1);
+    expect(up.wallMs / 1000 - bars(rig)[1].at).toBeGreaterThanOrEqual(60);
+    expect(ups(rig, 0)).toHaveLength(0);
+    expect(rig.guard.step).toBe(1);
+  });
+
+  it('a new sea lifts the bar', () => {
+    const rig = new Rig(lab(), 60);
+    rig.run(30, (level, t) => (level.scale > 0.9 && t > 20 && t < 25 ? 0.8 : 1));
+    expect(rig.guard.barredStep(rig.wall)).toBe(0);
+    rig.sea = 2;
+    const newSea = rig.wall / 1000;
+    rig.run(20, () => 1);
+    expect(rig.guard.barredStep(rig.wall)).toBeUndefined();
+    expect(ups(rig, 0).filter((e) => e.wallMs / 1000 >= newSea)).toHaveLength(1);
+  });
+
+  it('the lag step bars nothing', () => {
+    // Full size reads 0.98 with the GPU wait high: the lag step, no bar, and G7's retry.
+    const rig = new Rig(lab(), 60);
+    rig.gpuWait = (level) => (level.scale > 0.9 ? 14 : 5);
+    rig.run(60, (level) => (level.scale > 0.9 ? 0.98 : 1));
+    expect(rig.guard.history.some((e) => e.kind === 'down')).toBe(true);
+    expect(bars(rig)).toHaveLength(0);
+  });
+});

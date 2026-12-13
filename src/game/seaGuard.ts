@@ -111,6 +111,12 @@ export interface SeaGuardOptions {
    * still step back up by the usual rules, to the one under the bar. A new sea, new settings or a reset lift the bar.
    */
   farBehindBar?: boolean;
+  /**
+   * Round G16e (with `farBehindBar`): a level left on the 2 s rule (a reading under `SEA_GUARD.behindBelow`, not the lag
+   * step) is barred too, for the backoff's hold: `holdS`, doubled for each failed retry in a row, to `holdMaxS`. It
+   * replaces G7's retry after `goodForS` and its hold after a failed trial; the levels below still climb.
+   */
+  behindBar?: boolean;
 }
 
 /** `?seaGuard=on`; anything else: off. */
@@ -217,9 +223,9 @@ export class SeaGuard {
   private readonly lagWaitGate: boolean;
   private readonly farBehindHold: boolean;
   private readonly farBehindBar: boolean;
-  /** G16d: the level barred from a step up, and every level above it, until `barUntil`, ms. */
-  private barred?: number;
-  private barUntil = -Infinity;
+  private readonly behindBar: boolean;
+  /** G16d/e: each barred level's end, ms; a step up into a level is barred while it or any level under it is. */
+  private bars = new Map<number, number>();
   /** G16b: the sea steps' GPU waits over the lag window (wall ms, wait ms). */
   private waits: { wall: number; ms: number }[] = [];
   /** Failed steps up in a row (G16's backoff). */
@@ -239,6 +245,7 @@ export class SeaGuard {
     this.lagWaitGate = options.lagWaitGate ?? false;
     this.farBehindHold = options.farBehindHold ?? false;
     this.farBehindBar = options.farBehindBar ?? false;
+    this.behindBar = this.farBehindBar && (options.behindBar ?? false);
   }
 
   /** The level in force. */
@@ -258,7 +265,9 @@ export class SeaGuard {
 
   /** G16d: the level barred from a step up now (the levels above it are barred too), or undefined. */
   barredStep(wallMs: number): number | undefined {
-    return this.barred !== undefined && wallMs < this.barUntil ? this.barred : undefined;
+    let barred: number | undefined;
+    for (const [level, until] of this.bars) if (wallMs < until && (barred === undefined || level > barred)) barred = level;
+    return barred;
   }
 
   /**
@@ -362,7 +371,7 @@ export class SeaGuard {
     if (this.behindSince !== undefined && (wallMs - this.behindSince) / 1000 >= (trial ? SEA_GUARD.trialBehindForS : SEA_GUARD.behindForS)) {
       if (this.index >= this.ladder.length - 1 || (!trial && sinceChange < SEA_GUARD.stepGapS)) return false;
       // G16 (lagStep): a fall behind within `lagFailedUpS` of a step up also means that step failed, not only in its trial.
-      this.stepDown(wallMs, speed, trial || (this.lagStep && this.upFailedBy(wallMs)));
+      this.stepDown(wallMs, speed, trial || (this.lagStep && this.upFailedBy(wallMs)), true);
       return true;
     }
     // G16: a level that keeps the sea a little behind for good (0.97–0.99) steps down on the slower reading.
@@ -402,21 +411,20 @@ export class SeaGuard {
   }
 
   /** One step down the ladder; after a failed step up, the level it falls back to holds `holdS`. */
-  private stepDown(wallMs: number, speed: number, failedUp: boolean): void {
+  private stepDown(wallMs: number, speed: number, failedUp: boolean, behindRule = false): void {
     let to = this.index + 1;
     // A 60 fps cap changes nothing on frames already at 60 or under (a 60 Hz screen): pass over it to the scale.
     if (!this.level.cap60 && this.ladder[to].cap60 && this.ladder[to].scale === 1 && to < this.ladder.length - 1
       && this.frameRate(wallMs) <= SEA_GUARD.capUselessFps) to += 1;
     const far = speed < SEA_GUARD.farBehindBelow;
-    if (this.farBehindBar && far) {
-      // G16d: the level that read far behind is barred, not the ones below it; a failed retry of it adds no other hold.
-      const barred = this.barredStep(wallMs);
-      if (barred === undefined || this.index >= barred) {
-        this.barred = this.index;
-        this.barUntil = wallMs + SEA_GUARD.holdMaxS * 1000;
-        this.log({ kind: 'bar', wallMs, until: this.barUntil, to: this.index });
-      }
+    if (this.farBehindBar && (far || (this.behindBar && behindRule && speed < SEA_GUARD.behindBelow))) {
+      // G16d: the level that read far behind is barred for `holdMaxS`, not the ones below it. G16e: one left on the 2 s
+      // rule is barred for the backoff's hold (60 s, doubled per failed retry in a row). No other hold.
       if (failedUp) this.failures += 1;
+      const barS = far ? SEA_GUARD.holdMaxS : Math.min(SEA_GUARD.holdMaxS, SEA_GUARD.holdS * 2 ** this.failures);
+      const until = Math.max(this.bars.get(this.index) ?? -Infinity, wallMs + barS * 1000);
+      this.bars.set(this.index, until);
+      this.log({ kind: 'bar', wallMs, until, to: this.index });
       this.lastUp = undefined;
       this.lastUpAt = undefined;
       this.change('down', to, wallMs, speed);
@@ -440,8 +448,7 @@ export class SeaGuard {
   }
 
   private liftBar(): void {
-    this.barred = undefined;
-    this.barUntil = -Infinity;
+    this.bars.clear();
   }
 
   private frameRate(wallMs: number): number {

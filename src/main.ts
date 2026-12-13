@@ -316,7 +316,7 @@ class SurfGame {
    * whose retry fell far behind for the longest backoff at once (`farBehindBelow`). The rides' guard
    * stays G7's: there the worker's own step holds the sea near 0.99 whatever the drawing. Absent with the switch off.
    */
-  private readonly labSeaGuard = seaGuardRequested && seaGuardLabRequested ? new SeaGuard(false, { lagStep: true, backoff: true, downSettle: true, lagWaitGate: true, farBehindBar: true }) : undefined;
+  private readonly labSeaGuard = seaGuardRequested && seaGuardLabRequested ? new SeaGuard(false, { lagStep: true, backoff: true, downSettle: true, lagWaitGate: true, farBehindBar: true, behindBar: true }) : undefined;
   /** The guard whose level was drawn last, so a change of scene to a guard at another level redraws at its ratio. */
   private drawnGuard?: SeaGuard;
   /** A new number for each sea built, so the guard tells a new sea from the last. */
