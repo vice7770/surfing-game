@@ -24,6 +24,69 @@ describe.each([1.5, 1.8])('Peeling tube at %s m', (height) => {
     }
   });
 
+  it('keeps the crest pointing down the pool from the unbroken shoulder through the foam', () => {
+    const wave = new PoolWave(origin, height);
+    // Find the actual wet ridge independently of the profile's phase formula.
+    // Sample the whole approach first to avoid locking onto the smaller impact bore.
+    function ridge(x: number, time: number) {
+      const centre = origin.z + 5 * (time - 25) + 0.18 * x;
+      let z = centre;
+      let peak = -Infinity;
+      for (let d = -6; d <= 6; d += 0.25) {
+        const y = wave.surfaceAt(x, centre + d, time);
+        if (y > peak) {
+          peak = y;
+          z = centre + d;
+        }
+      }
+      let lo = z - 0.25, hi = z + 0.25;
+      for (let i = 0; i < 16; i++) {
+        const third = (hi - lo) / 3;
+        if (wave.surfaceAt(x, lo + third, time) < wave.surfaceAt(x, hi - third, time)) lo += third;
+        else hi -= third;
+      }
+      return (lo + hi) / 2;
+    }
+    let low = Infinity, high = -Infinity, bend = 0;
+    for (const elapsed of [-2, 0, 0.5, 1, 2, 3, 5, 10, 15, 19]) {
+      const time = 25 + lag + elapsed;
+      const lip = -5.5 * elapsed;
+      let previous = ridge(lip - 22, time);
+      let heading: number | undefined;
+      for (let dx = -21.5; dx <= 22; dx += 0.5) {
+        const z = ridge(lip + dx, time);
+        const slope = (z - previous) / 0.5;
+        low = Math.min(low, slope);
+        high = Math.max(high, slope);
+        if (heading !== undefined) bend = Math.max(bend, Math.abs(slope - heading));
+        previous = z;
+        heading = slope;
+      }
+    }
+    // A metre along the crest must never fold backwards or jump out in front.
+    expect(low).toBeGreaterThan(0.08);
+    expect(high).toBeLessThan(0.30);
+    expect(bend).toBeLessThan(0.015);
+  });
+
+  it('peels steadily along the shoulder without a stalled or reversed closeout', () => {
+    const wave = new PoolWave(origin, height);
+    let last = Infinity;
+    for (let x = -100; x <= 14; x += 0.5) {
+      const release = 25 + lag - x / 5.5;
+      const z = origin.z + 5 * (release - 25) + 0.18 * x;
+      let lo = release, hi = release + 3;
+      for (let i = 0; i < 12; i++) {
+        const t = (lo + hi) / 2;
+        if (wave.closureAt(x, z, t) < 0.5) lo = t;
+        else hi = t;
+      }
+      expect(hi - release).toBeLessThan(1.6);
+      expect(hi).toBeLessThan(last);
+      last = hi;
+    }
+  });
+
   it('raises a smooth bore beyond touchdown and matches its slope on the board', () => {
     const wave = new PoolWave(origin, height);
     const out = { ...createWaterSample(), bedY: -3 };
@@ -65,8 +128,7 @@ describe.each([1.5, 1.8])('Peeling tube at %s m', (height) => {
     expect(wave.height).toBe(height);
     const water = PhysicalSurfWater.forSimulation(sim);
     const out = createWaterSample();
-    // By step 36 the slower peeling shoulder on Big closes into a
-    // raised bore, so the final strip has to follow its moving toe.
+    // Check touchdown and the moving toe of the closing bore at both phases.
     for (let i = 0; i < step; i++) sim.step(dt);
     expect(wave.time).toBe(sim.seaTime);
     expect(sim.lipImpacts.length).toBeGreaterThan(0);

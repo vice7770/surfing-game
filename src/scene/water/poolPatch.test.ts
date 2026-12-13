@@ -1,4 +1,4 @@
-import { type BufferAttribute, PerspectiveCamera, ShaderLib, type WebGLProgramParametersWithUniforms } from 'three';
+import { type BufferAttribute, PerspectiveCamera, ShaderLib, type Vector4, type WebGLProgramParametersWithUniforms } from 'three';
 import { describe, expect, it } from 'vitest';
 import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
@@ -10,11 +10,21 @@ import { updatePoolShade } from './poolShade';
 import { POOL_PATCH_SIZE, PoolPatch } from './poolPatch';
 
 // CPU mirror of the triangles in createPatchGeometry. Only the interior, beyond the skirt blend.
-function heightAt(patch: PoolPatch, x: number, z: number) {
+function heightAt(patch: Pick<PoolPatch, 'geometry' | 'rect'>, x: number, z: number) {
   const pos = patch.geometry.getAttribute('position');
-  const spacing = pos.getX(1) - pos.getX(0);
-  const side = Math.round(POOL_PATCH_SIZE / spacing) + 1;
-  const gx = (x - patch.rect!.x0) / spacing, gz = (z - patch.rect!.z0) / spacing;
+  // The first triangle joins nodes 0, side and 1.
+  const side = patch.geometry.getIndex()!.getX(1);
+  const index = (distance: number) => {
+    const value = distance - POOL_PATCH_SIZE / 2;
+    let lo = 0, hi = side - 1;
+    while (hi > lo + 1) {
+      const mid = (lo + hi) >> 1;
+      if (pos.getX(mid) <= value) lo = mid;
+      else hi = mid;
+    }
+    return lo + (value - pos.getX(lo)) / (pos.getX(hi) - pos.getX(lo));
+  };
+  const gx = index(x - patch.rect!.x0), gz = index(z - patch.rect!.z0);
   const u = gx - Math.floor(gx), v = gz - Math.floor(gz);
   const a = Math.floor(gz) * side + Math.floor(gx);
   if (u + v <= 1) return (1 - u - v) * pos.getY(a) + v * pos.getY(a + side) + u * pos.getY(a + 1);
@@ -22,6 +32,11 @@ function heightAt(patch: PoolPatch, x: number, z: number) {
 }
 
 describe('the peeling pool Rich patch', () => {
+  const source: SurfaceSource = {
+    grid: { xMin: -120, zMin: -240, spacing: 1, nx: 241, nz: 240 }, time: 0, bedRevision: 0,
+    write: () => {}, writeBed: () => {}, writeAeration: () => {}, cubic: true,
+  };
+
   it.each(['small', 'big'] as const)('meets the %s lip and follows the physics face to 3 cm', (swell) => {
     const settings = physicalSettingsFor('pool', {
       swell, waves: 'peeling', time: 'midday', tide: 'mid', wind: 'calm',
@@ -74,11 +89,39 @@ describe('the peeling pool Rich patch', () => {
     patch.geometry.dispose();
   });
 
+  it.each([1.5, 1.8])('resolves the %s m crest from the overview and from a distant paddler', (height) => {
+    const water = new WaterSurface(source);
+    water.setLook('rich');
+    const wave = new PoolWave({ x: 0, z: -130 }, height);
+    const camera = new PerspectiveCamera();
+    for (const [x, y, z] of [[-70, 16, -35], [-5, 3.5, -90]]) {
+      camera.position.set(x, y, z);
+      camera.lookAt(0, 0, -130);
+      water.setPoolWave(wave, 26.5, camera);
+      const mesh = water.patch;
+      mesh.onBeforeRender(null as never, null as never, camera, mesh.geometry, mesh.material, null as never);
+      const box = water.materialUniforms.waterPatchRect.value as Vector4;
+      const rect = { x0: box.x, z0: box.y, x1: box.z, z1: box.w };
+      // The entire advancing shoulder must be inside the fully analytic area.
+      expect(rect.x0 + 2.5).toBeLessThan(-15);
+      expect(rect.x1 - 2.5).toBeGreaterThan(5);
+      expect(rect.z0 + 2.5).toBeLessThan(-125);
+      expect(rect.z1 - 2.5).toBeGreaterThan(-112);
+      let worst = 0;
+      for (let x = -15; x <= 5; x += 0.125) {
+        let crest = -Infinity, drawn = -Infinity;
+        for (let z = -125; z <= -112; z += 0.0625) {
+          crest = Math.max(crest, wave.surfaceAt(x, z));
+          drawn = Math.max(drawn, heightAt({ geometry: mesh.geometry, rect }, x, z));
+        }
+        worst = Math.max(worst, Math.abs(drawn - crest));
+      }
+      expect(worst).toBeLessThan(0.03);
+    }
+    water.dispose();
+  });
+
   it('uses the actual view, caches still frames and restores the original programs when leaving', () => {
-    const source: SurfaceSource = {
-      grid: { xMin: -120, zMin: -240, spacing: 1, nx: 241, nz: 240 }, time: 0, bedRevision: 0,
-      write: () => {}, writeBed: () => {}, writeAeration: () => {}, cubic: true,
-    };
     const water = new WaterSurface(source);
     water.setLook('rich');
     const material = water.mesh.material;

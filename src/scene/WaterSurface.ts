@@ -990,6 +990,16 @@ export class WaterSurface {
   private cameraRect(camera: Camera, size: number) {
     camera.getWorldPosition(this.patchCamera);
     camera.getWorldDirection(this.patchDirection);
+    if (this.poolPatch) {
+      // The elevated overview and menu stand 60–120 m away. Spend detail on
+      // the break and the next train in front of it, not at the camera's feet.
+      const wide = Math.min(1, Math.max(0, (this.patchCamera.y - 5) / 5));
+      const { x, z } = this.poolPatch.wave.focus;
+      this.patchCamera.x += 0.7 * wide * (x - this.patchCamera.x);
+      this.patchCamera.z += 0.7 * wide * (z - this.patchCamera.z);
+      this.patchCamera.addScaledVector(this.patchDirection, 12 * (1 - wide));
+      this.patchDirection.set(0, 0, 0);
+    }
     return patchRect({ x: this.patchCamera.x, z: this.patchCamera.z, dirX: this.patchDirection.x, dirZ: this.patchDirection.z }, this.source.grid, size);
   }
 

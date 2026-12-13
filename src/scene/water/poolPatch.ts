@@ -1,17 +1,25 @@
 import { BufferAttribute, DynamicDrawUsage, ShaderChunk } from 'three';
 import type { PoolWave } from '../../wave/pool/PoolWave';
+import { gradedAxis } from '../gridGeometry';
 import { createPatchGeometry, type PatchRect } from './richPatch';
 
 // The original 1 m texture can miss the crest of a 1.5 m face by over 20 cm.
-// Spend the extra vertices on the water near the rider, never on the full tank.
-export const POOL_PATCH_SIZE = 32;
+// Keep the close-up spacing around the rider, then grade out to a quarter
+// metre so a passing train stays resolved well beyond the old 32 m patch.
+export const POOL_PATCH_SIZE = 64;
+const MID = POOL_PATCH_SIZE / 2;
 const SPACING = 0.125;
-const SIDE = Math.round(POOL_PATCH_SIZE / SPACING) + 1;
+const OUTER = 0.25;
+const axis = gradedAxis(0, POOL_PATCH_SIZE, MID - 10, MID + 10, SPACING, OUTER);
+const SIDE = axis.length;
 const PAD = SIDE + 2;
+const offsets = new Float32Array([-OUTER, ...axis, POOL_PATCH_SIZE + OUTER]);
+const invSpan = Float32Array.from(axis, (_, i) => 1 / (offsets[i + 2] - offsets[i]));
+const stepChange = Float32Array.from(axis, (_, i) => offsets[i + 2] - 2 * offsets[i + 1] + offsets[i]);
 
 /** Heights and slopes of the analytic wave, on the same triangles as the Rich water. */
 export class PoolPatch {
-  readonly geometry = createPatchGeometry(POOL_PATCH_SIZE, SPACING);
+  readonly geometry = createPatchGeometry(SIDE - 1, 1);
   private readonly positions = this.geometry.getAttribute('position') as BufferAttribute;
   private readonly normals = new BufferAttribute(new Float32Array(this.positions.count * 3), 3);
   // One extra node each side, for centred differences. Interleaved as the worker's render grid.
@@ -20,6 +28,12 @@ export class PoolPatch {
   rect?: PatchRect;
 
   constructor(readonly wave: PoolWave) {
+    // Remap the regular lattice, including the duplicate vertices of the skirt.
+    const half = (SIDE - 1) / 2;
+    for (let v = 0; v < this.positions.count; v++) {
+      this.positions.setX(v, axis[this.positions.getX(v) + half] - MID);
+      this.positions.setZ(v, axis[this.positions.getZ(v) + half] - MID);
+    }
     // The edge band also uses this shader, with onPatch=1 to bypass the coarse discard.
     (this.geometry.getAttribute('onPatch') as BufferAttribute).array.fill(2);
     this.positions.setUsage(DynamicDrawUsage);
@@ -32,10 +46,10 @@ export class PoolPatch {
     this.lastTime = time;
     this.rect = rect;
     const h = this.samples;
-    const grid = { xMin: rect.x0 - SPACING, zMin: rect.z0 - SPACING, nx: PAD, nz: PAD, spacing: SPACING };
+    const grid = { xMin: rect.x0, zMin: rect.z0, nx: PAD, nz: PAD, spacing: SPACING };
     // This is the page's copy of the wave, sampled at the clock of the displayed snapshot.
     this.wave.time = time;
-    this.wave.writeSurface(h, grid);
+    this.wave.writeSurface(h, grid, offsets);
     const row = 2 * PAD;
     for (let j = 0; j < SIDE; j++) {
       for (let i = 0; i < SIDE; i++) {
@@ -44,11 +58,14 @@ export class PoolPatch {
         // A chord under a convex crest can leave daylight between the water and the lip.
         // Overlap by a fraction of the local second difference, at most 21 mm. The trough
         // and linear sections are unchanged. The normal follows the unpadded profile.
-        const dz = 2 * h[k] - h[k - row] - h[k + row];
-        const dx = 2 * h[k] - h[k - 2] - h[k + 2];
+        const sx = (h[k + 2] - h[k - 2]) * invSpan[i];
+        const sz = (h[k + row] - h[k - row]) * invSpan[j];
+        // Remove the contribution of a straight slope across unequal steps.
+        const dz = 2 * h[k] - h[k - row] - h[k + row] + sz * stepChange[j];
+        const dx = 2 * h[k] - h[k - 2] - h[k + 2] + sx * stepChange[i];
         const crown = Math.min(0.021, Math.max(0, 0.75 * dz + 0.35 * dx));
         this.positions.setY(v, h[k] + crown);
-        this.normals.setXYZ(v, (h[k - 2] - h[k + 2]) / (2 * SPACING), 1, (h[k - row] - h[k + row]) / (2 * SPACING));
+        this.normals.setXYZ(v, -sx, 1, -sz);
       }
     }
     // The skirt stays on the coarse surface, as does the outer half metre of the patch.

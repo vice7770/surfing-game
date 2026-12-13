@@ -17,11 +17,10 @@ const smooth = (t: number) => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
 const rate = (t: number) => t <= 0 || t >= 1 ? 0 : 6 * t * (1 - t);
 const WIDTH = 17;
 const lag = (height: number) => height === POOL_BARREL_FACES.big ? 1.1 : 1.6;
-// As the break reaches the shoulder, the face keeps travelling while
-// the pitching point slows, giving the board room to clear the open end.
-function pitchDelay(x: number, height: number): number {
-  return height === POOL_BARREL_FACES.big ? 2.4 * smooth((-x - 6.3) / 2.2) : 0;
-}
+// Shoaling follows the broad approach to the shelf. Only the lip release
+// tracks the faster change in depth along the diagonal breaking line.
+const SHOAL_SPAN = 34; // metres along the crest per second of phase
+const SHOAL_TIME = 2.4;
 // Integral of a speed change with smooth onset. Bound the total drift once the
 // broken wave is spent, keeping each pulse within its original 50 m period.
 function slowdown(age: number, start: number, ramp: number): number {
@@ -64,28 +63,30 @@ class Profile {
   set(x: number, time: number, id: number, height: number, front: number, origin: number): void {
     this.id = id;
     const pass = time - PERIOD * (id + 0.5);
-    const bodyAge = pass + Math.max(-123, x) / PEEL - lag(height);
-    const age = this.age = bodyAge - pitchDelay(x, height);
+    const age = this.age = pass + Math.max(-123, x) / PEEL - lag(height);
     const open = smooth((x + 123) / 18) * smooth((29 - x) / 14);
-    const form = (bodyAge + 1) / 1.1;
+    const big = height === POOL_BARREL_FACES.big;
+    const shoulderTime = big ? 2 : 2.4;
+    const form = (age + shoulderTime) / shoulderTime;
     // Let the last parcel land before the face relaxes. Unfolding the front
     // over the run-out keeps the trough from snapping up across the rider.
     const steepFront = front + (TOE - front) * open;
     const flight = curlFlight(height * open, x, height, steepFront);
     const stop = curlStop(height, x);
     const closing = this.closure = curlClosure(age, stop, flight);
-    const spent = smooth((age - 1.95) / 1.3);
+    const spent = smooth((age - 1.95) / 2.6);
     const curl = smooth(form) * (1 - spent) * open;
-    // The top runs ahead of the long shoulder as it pitches. It does not jump
-    // back to the old phase when the lip lands.
-    const lead = (front - TOE) * 0.99 * open;
-    const big = height === POOL_BARREL_FACES.big;
+    // A continuous phase across the pool, including both banks. Tapering
+    // this displacement with the lip would bend the crest back on itself.
+    const phase = pass - lag(height) - (big ? 0.5 : 0.62) + x / SHOAL_SPAN;
+    const advance = (phase + SHOAL_TIME - 0.15) / SHOAL_TIME;
+    const lead = (front - TOE) * 0.99;
     const start = big ? 0.52 : 0.8;
     const ramp = big ? 0.8 : 0.6;
-    const loss = (big ? 2.8 : 1.6) * open;
-    const delay = loss * (slowdown(bodyAge, start, ramp) - slowdown(bodyAge, 2.4, 1));
-    this.crest = origin + SKEW * x + SPEED * pass + lead * smooth(form) - delay;
-    this.speed = SPEED + lead * rate(form) / 1.1 - loss * (smooth((bodyAge - start) / ramp) - smooth(bodyAge - 2.4));
+    const loss = big ? 2.8 : 1.6;
+    const delay = loss * (slowdown(phase, start, ramp) - slowdown(phase, 2.4, 1));
+    this.crest = origin + SKEW * x + SPEED * pass + lead * smooth(advance) - delay;
+    this.speed = SPEED + lead * rate(advance) / SHOAL_TIME - loss * (smooth((phase - start) / ramp) - smooth(phase - 2.4));
     // Fill the trough under the draining jet. Lengthening the front
     // shortens the back equally and leaves the section area unchanged.
     // Stay inside the shortest throw so the lip always meets the same toe.
@@ -93,7 +94,7 @@ class Profile {
     const fill = Math.max(0, filledFront - steepFront);
     this.front = front + (TOE - front) * curl + fill * closing * (1 - spent);
     this.frontRate = closing > 0 && closing < 1 ? fill * rate((age - stop) / flight) / flight : 0;
-    this.height = height * (0.72 + 0.28 * smooth((bodyAge + 7) / 4)) *
+    this.height = height * (0.72 + 0.28 * smooth((age + 7) / 4)) *
       (1 - 0.62 * spent) * (1 - smooth((age - 3) / 15)) * smooth((age + 45) / 10) * smooth((-this.crest - 45) / 35);
     this.lip = this.height * open * (1 - spent);
     // Lower the entire wet section by the volume presently in the air. The
@@ -291,7 +292,7 @@ export class PoolWave {
     let rollerCount = 0;
     for (let lane = -512; lane <= 120; lane++) {
       const dx = lane * SPAN;
-      const id = Math.floor((this.time + dx / PEEL - lag(this.height) - pitchDelay(dx, this.height)) / PERIOD - 0.5);
+      const id = Math.floor((this.time + dx / PEEL - lag(this.height)) / PERIOD - 0.5);
       p.set(dx, this.time, id, this.height, this.front, this.focus.z);
       const x = this.focus.x + dx;
       // The mixed air and water rolls outward from the impact, then subsides
@@ -336,13 +337,13 @@ export class PoolWave {
     this.curtain.update(this.time, this.sections);
   }
 
-  writeSurface(surface: Float32Array, grid: RenderGrid): void {
+  writeSurface(surface: Float32Array, grid: RenderGrid, offsets?: Float32Array): void {
     const p = this.profile;
     for (let ix = 0; ix < grid.nx; ix++) {
-      const dx = grid.xMin + ix * grid.spacing - this.focus.x;
+      const dx = grid.xMin + (offsets?.[ix] ?? ix * grid.spacing) - this.focus.x;
       let previous = NaN;
       for (let iz = 0; iz < grid.nz; iz++) {
-        const z = grid.zMin + iz * grid.spacing;
+        const z = grid.zMin + (offsets?.[iz] ?? iz * grid.spacing);
         if (z > -25) break;
         const id = Math.floor((this.time - (z - this.focus.z - SKEW * dx) / SPEED) / PERIOD);
         if (previous !== id) {
