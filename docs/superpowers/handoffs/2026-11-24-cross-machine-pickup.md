@@ -5,6 +5,21 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 18:08 UTC (all tracks): main 8d61e000 is in his build, `claude/ride-look-legs` e95c2659 (from 8f7c26f4), served on 5193. He said "pull main", then "pull now".**
+  - **What came in from Codex:**
+    - wet surfers from spray and mist (1eab3584);
+    - dripping surfers and board rails, and footprints that dry inland (d5865f28);
+    - wind in hair and dunes, shore gulls and sunlit sand impressions (84f6ac9c, merged at 1fcfd647);
+    - Kai's curls (0f5fc1a2, merged at 8d61e000).
+    
+    Main's copies of the walk carry the same content as his build's. The merge had no conflicts, no physics files and no package changes.
+  - **Checked:** tsc clean; 21 files and 272 tests pass (17:56–17:59 UTC).
+  - **Frame rate on the wave:** High, his address, the 60 fps cap, two rounds ABBA, 8f7c26f4 on 5241 against e95c2659 on 5242, 18:00 UTC onward.
+    - The ride camera and his pulled-back camera run at 60 fps on both builds, with no frame over 25 ms.
+    - The new build's sea runs at 0.997–1.000. On its first load the sea guard stepped once to 0.85 scale; its second load stayed at full scale.
+  - **Not timed: the beach** (High and Ultra, both builds). The run was stopped at his "pull now", so that its browser would not compete with his game.
+  - **His address** is unchanged.
+  - **Also:** at about 18:03 he said "Not now" to putting the pool work order in main. Codex has not started the pool work.
 - **Status, 2026-12-13, about 17:54 UTC (surfer track): his "Close it" closes the turn-speed work (3.9u).**
   - **His answer:** "Close it", to "Close the turn-speed work here?", after he saw `pictures/close.png` (`claude/turn-speed`).
   - **What it means:**
