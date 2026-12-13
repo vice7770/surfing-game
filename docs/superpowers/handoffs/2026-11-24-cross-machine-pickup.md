@@ -5,6 +5,11 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 04:32 UTC (beach walk): his "Yes, add it". The new walk is in his build.**
+  - **His build:** `claude/ride-look-legs` fast-forwarded from `c70366fe` to `a0c5c102` (walk round 4 plus its review). Served on 5193; no browser was connected at the swap.
+  - **His address** gains `&walkGait=ref` at the end.
+  - **The walk's settings:** the arm stays at the footage's size (60°/50°), and the hips' follow is not applied (it is kept as a patch on `claude/beach-walk-4`).
+  - **Untouched:** G16 is not in his build; G16b is running on `claude/ultra-sea`.
 - **Status, 2026-12-13, about 03:36 UTC (look and frame rate, G16, Ultra's slow sea): reviewed, NOT merged; G16b dispatched.**
   - **The branch:** `claude/ultra-sea` at `a7f081f2`, which is his build `c70366fe` plus `?guardLab=on` (it needs `?seaGuard=on`). Only `seaGuard.ts`, its test and `main.ts` change; no shader.
   - **The record:** `docs/research/ultra-sea/README.md`.
