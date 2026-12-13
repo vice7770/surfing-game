@@ -429,7 +429,7 @@ float rfToeLobes( float x, float time, float roughness ) {
  * The front's vertex (replaces `<beginnormal_vertex>`; `<begin_vertex>` takes `rfPosition`): its patch's columns mixed at
  * its sub-column, its point on the section, its lumps, and its normal from the section's and the lumps' slopes.
  */
-const frontBeginNormal = (old: boolean) => /* glsl */ `
+const frontBeginNormal = (old: boolean, canyon: boolean) => /* glsl */ `
 float rfTx = position.x;
 float rfK = position.y;
 // Its slot and columns i and i + 1 in the drawn table (the water's roller texture, as the band reads it) and the look
@@ -559,7 +559,12 @@ vRfAlong = vec4( normalize( vec3( 0.0, rfSlopeA, rfSlopeBz ) ), rfMature );
 vRfSection = vec4( rfX, rfS, ( ${f(F.creep)} + ${f(F.tumble - F.creep)} * rfWeightNose ) * rfCel, 1.0 - clamp( rfXi, 0.0, 1.0 ) );
 // Fades: into the band at its rear, at its run's ends (its scale), and in with the landing's flash. The lumps' share of
 // their height (creases), the fresh white's gain, the detail kept at distance, and how near the crest (the band's wrap).
-float rfAlpha = ${old ? 'smoothstep( 0.0, 0.5, rfG )' : 'rfFade'} * ( rfNose ? 1.0 : smoothstep( -${f(F.rear)}, ${f(F.rearFade)}, rfXi ) );
+float rfAlpha = ${old ? 'smoothstep( 0.0, 0.5, rfG )' : 'rfFade'} * ( rfNose ? 1.0 : smoothstep( -${f(F.rear)}, ${f(F.rearFade)}, rfXi ) );${canyon && !old ? `
+  // Let the water show between low clumps as the nose rolls into it.
+  // Use the surface height already sampled under this section, in metres.
+  float rfClearance = rfPosition.y - rfWater.x;
+  float rfContact = ( 1.0 - smoothstep( 0.0, 0.12, rfClearance ) ) * smoothstep( 0.50, 0.82, rfXi );
+  rfAlpha *= 1.0 - 0.74 * rfNear * rfContact;` : ''}
 vRfShade = vec4( rfAlpha, rfLift / max( 1e-3, min( rfSigma, rfCap ) ), exp( -max( 0.0, rfSince ) / ${f(F.freshDecay)} ),
   rfNear );${old ? '' : `
 // How far down the nose toward the water, 0 at its top … 1 from about 20° up its arc (where it meets the water) on.
@@ -715,7 +720,7 @@ export class RollerFrontMesh {
       const old = this.toeCompiled;
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', `#include <common>\n${frontVertexPars(old)}`)
-        .replace('#include <beginnormal_vertex>', frontBeginNormal(old))
+        .replace('#include <beginnormal_vertex>', frontBeginNormal(old, this.canyonFoam))
         .replace('#include <begin_vertex>', 'vec3 transformed = rfPosition;');
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>\n${frontFragmentPars(old)}${this.canyonFoam ? canyonFoamPars : ''}`)

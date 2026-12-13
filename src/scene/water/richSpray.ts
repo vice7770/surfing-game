@@ -10,7 +10,9 @@ import { waterTubeCarvePars } from './tubeCarve';
  * where a sprite meets it. The foam ball (G9) is a ball of churned
  * whitewater, opaque to near its rim, lit by the sun and the sky.
  */
-export function richSprayShaders(poolImpact: boolean) {
+export function richSprayShaders(poolImpact: boolean, canyonDrops = false) {
+  const clusters = canyonDrops && !poolImpact;
+  const dropPars = clusters ? '\nvarying vec4 vDropPatch;' : '';
   const vertexShader = /* glsl */ `
 attribute vec2 look;
 attribute float kind;
@@ -27,7 +29,7 @@ varying float vKind;
 varying vec3 vSprayWorld;
 varying vec3 vSprayLight;
 varying float vThin;
-varying vec3 vSunView;
+varying vec3 vSunView;${dropPars}
 
 void main() {
   vec4 view = modelViewMatrix * vec4( position, 1.0 );
@@ -35,7 +37,14 @@ void main() {
   vMist = abs( kind - 1.0 ) < 0.5 || abs( kind - 4.0 ) < 0.5 ? 1.0 : 0.0;
   vKind = kind;
   gl_PointSize = max( 1.0, look.x * mix( 1.0, 1.6, vMist ) * pixelsPerMetre / max( 0.1, -view.z ) );
-  vOpacity = look.y;
+  vOpacity = look.y;${clusters ? /* glsl */ `
+  // Kind 0 represents a cluster. Its width is stable throughout its flight,
+  // unlike the packed particle index or its position in the moving spray.
+  float resolved = kind < 0.5 ? smoothstep( 2.0, 9.0, gl_PointSize ) : 0.0;
+  // Vary the angle between clusters and cap their angular width close to the camera.
+  float angle = 172.0 * look.x;
+  gl_PointSize = mix( gl_PointSize, min( gl_PointSize * 1.22, max( 9.0, 0.06 * pixelsPerMetre ) ), resolved );
+  vDropPatch = vec4( cos( angle ), sin( angle ), resolved, 1.0 / gl_PointSize );` : ''}
   vec3 world = ( modelMatrix * vec4( position, 1.0 ) ).xyz;
   vSprayWorld = world;
   vAbove = world.y - waterCarve( world.xz, waterHeightAt( world.xz ) );
@@ -71,7 +80,7 @@ varying float vKind;
 varying vec3 vSprayWorld;
 varying vec3 vSprayLight;
 varying float vThin;
-varying vec3 vSunView;
+varying vec3 vSunView;${dropPars}
 
 void main() {
   float r = length( gl_PointCoord - 0.5 ) * 2.0;
@@ -101,6 +110,21 @@ ${poolImpact ? /* glsl */ `      if (vMist < 0.5) {
         disc *= (1.0 - smoothstep(0.15, 1.0, r)) * mix(0.12, 0.78, foam.x);
         disc *= mix(0.65, 1.0, foam.y);
       }
+` : ''}${clusters ? /* glsl */ `    if ( vDropPatch.z > 0.0 ) {
+      // Jitter tiny beads within each cluster. Sample one seed per cell,
+      // fixed in the spray as it moves. Fade to a soft core at distance.
+      mat2 turn = mat2( vDropPatch.xy, -vDropPatch.y, vDropPatch.x );
+      vec2 cell = turn * ( gl_PointCoord - 0.5 ) * vec2( 5.0, 4.0 ) + 0.5;
+      vec2 uv = vDropPatch.xy + floor( cell ) * vec2( 0.371, 0.263 );
+      vec4 seed = textureLod( waterChurnMap, uv, 0.0 );
+      vec2 delta = fract( cell ) - 0.5 - 0.56 * ( seed.ba - 0.5 );
+      float radius = 0.07 + 0.15 * seed.y;
+      float soft = min( 0.24, 2.5 * vDropPatch.w );
+      float drops = 1.0 - smoothstep( radius - soft, radius + soft, length( delta ) );
+      float core = 0.36 * ( 1.0 - smoothstep( 0.0, 0.62, r ) );
+      float opacity = mix( core, 1.0, drops ) * ( 1.0 - smoothstep( 0.42, 1.0, r ) );
+      disc = mix( disc, opacity, vDropPatch.z );
+    }
 ` : ''}    gl_FragColor = vec4( sprayColor * vSprayLight / vThin, vOpacity * disc * vThin * smoothstep( -0.1, 0.35, vAbove ) );
   }
   // Lit by a coloured sun the spray can pass 1: tone-map it like the rest of the scene rather than clip it.
