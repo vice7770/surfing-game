@@ -5,6 +5,17 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 02:30 UTC (wave track, the Wave Pool): handed to Codex at his word.**
+  - **He asked** what is being done for the waves in the Wave Pool and what was last done, and said he wants to pass this work to Codex.
+  - **The handoff:** `docs/superpowers/handoffs/2026-12-13-wave-pool-handoff-to-codex.md`.
+  - **Nothing was running on the pool.** The last change was the dark-wedge fix (main `ef78cb8f`, 2026-12-03). The track paused that day at his word.
+  - **Open:**
+    - his look at `?thrownSheet=smooth&lipShade=slab`;
+    - his ride of the strike;
+    - the torn edge;
+    - the slices.
+  - **The Canyon reef tube** stays parked as the last stage.
+  - **Claude starts no pool wave rounds now.** Shader merges into his build still go through the coordinator.
 - **Status, 2026-12-13, about 01:38 UTC (look and beach tracks): his "pull main".**
   - **His build is now c70366fe,** served on 5193, his address unchanged. It holds:
     - bb2523f4;
