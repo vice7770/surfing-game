@@ -5,6 +5,17 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 18:12 UTC (all tracks): 5193 serves main 8d61e000 in place of his build. He said "lets run main i want to test main".**
+  - **His build** (`claude/ride-look-legs` e95c2659) is kept aside. Serving it again on 5193 is one word.
+  - **Main lacks most of his build's switches:**
+    - the `vb` wave and the shifted middle;
+    - the braced legs (`legTwist`), `cueLater` and the three flows;
+    - the front pump, the reverse dip and the climb;
+    - the look switches and the sea guard;
+    - the frame-cap fix.
+    
+    His address still works on main: the switches main lacks are ignored, and the walk (`beachWalk=run`, `walkGait=smooth`) is there.
+  - **The after-play watcher** for the beach timing keeps running. It reads only whether a browser is on 5193, and it times his build before and after the pull on ports 5241 and 5242.
 - **Status, 2026-12-13, about 18:08 UTC (all tracks): main 8d61e000 is in his build, `claude/ride-look-legs` e95c2659 (from 8f7c26f4), served on 5193. He said "pull main", then "pull now".**
   - **What came in from Codex:**
     - wet surfers from spray and mist (1eab3584);
