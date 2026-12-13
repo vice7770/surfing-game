@@ -27,6 +27,12 @@ const SETTLE_S = Number(args.settle ?? 8);
 const SWELL = args.swell ?? 'Big';
 const STATES = (args.states ?? 'off,on').split(',');
 const CAMS = (args.cams ?? 'his,face,ride').split(',');
+// G16d: states per camera, e.g. --camStates=face:off,on;ride:off,on (others take --states); --tail=S stays S s at the
+// face camera after the lab's samples on the last round (how long the guard stays below full size); --labAgain goes
+// back to the lab after the ride for one sample at his camera.
+const CAM_STATES = Object.fromEntries((args.camStates ?? '').split(';').filter(Boolean).map((e) => { const [c, v] = e.split(':'); return [c, v.split(',')]; }));
+const TAIL_S = Number(args.tail ?? 0);
+const LAB_AGAIN = args.labAgain !== undefined;
 const SHOTS = args.shots;
 const RIDE_WAIT_S = Number(args.rideWait ?? 20);
 const LAB_WAIT_S = Number(args.labWait ?? 40);
@@ -141,8 +147,9 @@ async function shot(name) {
   await page.eval(`(() => { document.getElementById('g16-shot')?.remove(); return true; })()`);
 }
 
-async function sampleStates(arm, camera, round) {
-  for (const state of round % 2 ? [...STATES].reverse() : STATES) {
+async function sampleStates(arm, camera, round, label = camera) {
+  const states = CAM_STATES[label] ?? CAM_STATES[camera] ?? STATES;
+  for (const state of round % 2 ? [...states].reverse() : states) {
     await page.eval(`(() => { window.breaklineDiagnostics.setGlow(${state === 'on'}); return true; })()`);
     const aim = AIM[camera] ? await page.eval(AIM[camera]) : { cam: camera };
     await sleep(SETTLE_S * 1000);
@@ -153,10 +160,10 @@ async function sampleStates(arm, camera, round) {
     await sleep(300);
     const s = await page.eval(SUMMARY);
     if (camera === 'face') aim.faceDegDuringSample = await page.eval('(window.__g16FaceLog ?? []).slice(-' + SAMPLE_S + ')');
-    run.samples.push({ arm, camera, glow: state, round, aim, ...s, span, machine: { load: loadavg().map((v) => +v.toFixed(2)) } });
+    run.samples.push({ arm, camera: label, glow: state, round, aim, ...s, span, machine: { load: loadavg().map((v) => +v.toFixed(2)) } });
     save();
-    if (round === 0) await shot(`${PRESET_NAME}-${arm}-${camera}-glow${state}`);
-    console.log(`${arm.padEnd(4)} ${camera.padEnd(5)} glow ${state.padEnd(3)} r${round}  fps ${s.drawnFps}  gap p95 ${s.drawnGapP95} max ${s.drawnGapMax} (${s.longGaps} >25, ${s.gapsOver50} >50)  sea ${s.seaRate} (${s.seaStepsPerS}/s, step ${s.stepMsP50}/${s.stepMsP95}, wait ${s.waitMsP50}/${s.waitMsP95})  ${s.canvas}  guard ${s.guard ? `${s.guard.step} x${s.guard.level.scale.toFixed(2)}${s.guard.level.cap60 ? ' cap' : ''}` : '-'}  load ${loadavg()[0].toFixed(1)}`);
+    if (round === 0) await shot(`${PRESET_NAME}-${arm}-${label}-glow${state}`);
+    console.log(`${arm.padEnd(4)} ${label.padEnd(5)} glow ${state.padEnd(3)} r${round}  fps ${s.drawnFps}  gap p95 ${s.drawnGapP95} max ${s.drawnGapMax} (${s.longGaps} >25, ${s.gapsOver50} >50)  sea ${s.seaRate} (${s.seaStepsPerS}/s, step ${s.stepMsP50}/${s.stepMsP95}, wait ${s.waitMsP50}/${s.waitMsP95})  ${s.canvas}  guard ${s.guard ? `${s.guard.step} x${s.guard.level.scale.toFixed(2)}${s.guard.level.cap60 ? ' cap' : ''}` : '-'}  load ${loadavg()[0].toFixed(1)}`);
   }
 }
 
@@ -180,6 +187,15 @@ try {
         await page.click('.tile', 'Wave Lab'); await onScreen('wavelab');
         await sleep(LAB_WAIT_S * 1000);
         for (const cam of labCams) await sampleStates(arm, cam, round);
+        if (TAIL_S > 0 && round === ROUNDS - 1) {
+          if (AIM.face) await page.eval(AIM.face);
+          const tail = [];
+          for (let t = 0; t < TAIL_S; t += 5) {
+            await sleep(5000);
+            tail.push(await page.eval(`(() => { const g = window.breaklineLabSeaGuard; return g ? { t: +(performance.now() / 1000).toFixed(2), step: g.step, scale: g.level.scale } : null; })()`));
+          }
+          run.samples.push({ arm, round, marker: 'tail', tail });
+        }
         run.samples.push({ arm, round, marker: 'lab', lab: await page.eval(`(() => { const s = JSON.parse(localStorage.getItem('breakline.wavelab.v1') ?? 'null'); return s ? s.physical : null; })()`), history: await page.eval(HISTORY) });
         save();
         await page.press('Escape'); await onScreen('pause');
@@ -197,6 +213,15 @@ try {
         save();
         await page.press('Escape'); await onScreen('pause');
         await page.click('button', 'Quit to menu'); await onScreen('menu');
+        if (LAB_AGAIN) {
+          await page.click('.tile', 'Wave Lab'); await onScreen('wavelab');
+          await sleep(20000);
+          await sampleStates(arm, 'his', round, 'his-again');
+          run.samples.push({ arm, round, marker: 'lab-again', history: await page.eval(HISTORY) });
+          save();
+          await page.press('Escape'); await onScreen('pause');
+          await page.click('button', 'Quit to menu'); await onScreen('menu');
+        }
       }
       if (CAMS.includes('walk')) {
         // The beach walk (`?beachWalk=run`), as walk round 4's walk-fps.mjs drives it: an arrow held, turning every 2.5 s;

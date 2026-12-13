@@ -518,3 +518,71 @@ describe('round G16: the slow lag step (lagStep, with ?guardLab=on)', () => {
     expect(run(true)).toBeLessThanOrEqual(2);
   });
 });
+
+describe('G16d: the far-behind bar (the lab guard)', () => {
+  const lab = () => new SeaGuard(false, { lagStep: true, backoff: true, downSettle: true, lagWaitGate: true, farBehindBar: true });
+  const upsInto = (rig: Rig, big: (level: SeaGuardLevel) => boolean, from = -Infinity, to = Infinity) =>
+    rig.guard.history.filter((e) => e.kind === 'up' && big(e.level) && e.wallMs / 1000 >= from && e.wallMs / 1000 < to).length;
+  const full = (level: SeaGuardLevel) => level.scale > 0.9;
+
+  it('bars the size that read far behind for holdMaxS: no step up into it, then one retry', () => {
+    const rig = new Rig(lab(), 60);
+    rig.run(260, (level) => (full(level) ? 0.3 : 1));
+    const bar = rig.guard.history.find((e) => e.kind === 'bar');
+    expect(bar && bar.kind === 'bar' ? [bar.to, Math.round((bar.until - bar.wallMs) / 1000)] : []).toEqual([0, SEA_GUARD.holdMaxS]);
+    const barFrom = bar!.wallMs / 1000;
+    expect(upsInto(rig, full, -Infinity, barFrom + SEA_GUARD.holdMaxS)).toBe(0);
+    expect(upsInto(rig, full, barFrom + SEA_GUARD.holdMaxS)).toBe(1);
+    expect(rig.guard.describe(60, barFrom * 1000 + 1000)).toMatch(/barred$/);
+  });
+
+  it('still lets the sizes below the bar climb back, up to the one under it', () => {
+    const rig = new Rig(lab(), 60);
+    // His camera: full size reads 0.3; 0.85 reads 0.6 while the GPU clears (the cascade), then keeps time.
+    let firstDown: number | undefined;
+    rig.run(200, (level, t) => {
+      if (full(level)) return 0.3;
+      firstDown ??= t;
+      return level.scale > 0.8 && t < firstDown + 8 ? 0.6 : 1;
+    });
+    const downs = rig.guard.history.filter((e) => e.kind === 'down');
+    expect(downs.map((e) => e.kind === 'down' ? e.to : -1).slice(0, 2)).toEqual([1, 2]);
+    // 0.72 back to 0.85 by G7's rules (10 s of good reading), long before the bar ends; never into full size.
+    const up = rig.guard.history.find((e) => e.kind === 'up');
+    expect(up && up.kind === 'up' ? up.to : -1).toBe(1);
+    expect(up!.wallMs / 1000 - downs[1].wallMs / 1000).toBeLessThan(15);
+    expect(upsInto(rig, full)).toBe(0);
+    expect(rig.guard.step).toBe(1);
+  });
+
+  it('a new sea lifts the bar', () => {
+    const rig = new Rig(lab(), 60);
+    rig.run(30, (level) => (full(level) ? 0.3 : 1));
+    expect(rig.guard.barredStep(rig.wall)).toBe(0);
+    rig.sea = 2;
+    const newSea = rig.wall / 1000;
+    rig.run(30, () => 1);
+    expect(rig.guard.barredStep(rig.wall)).toBeUndefined();
+    expect(upsInto(rig, full, newSea)).toBe(1);
+    expect(rig.guard.step).toBe(0);
+  });
+
+  it('new settings and a reset lift the bar', () => {
+    for (const lift of [(g: SeaGuard, t: number) => g.setPlayer(false, t), (g: SeaGuard, t: number) => g.reset(t)]) {
+      const rig = new Rig(lab(), 60);
+      rig.run(30, (level) => (full(level) ? 0.3 : 1));
+      expect(rig.guard.barredStep(rig.wall)).toBe(0);
+      lift(rig.guard, rig.wall);
+      expect(rig.guard.barredStep(rig.wall)).toBeUndefined();
+      expect(rig.guard.step).toBe(0);
+    }
+  });
+
+  it('without the switch nothing is barred (G7 and the ride guard unchanged)', () => {
+    for (const guard of [new SeaGuard(false), new SeaGuard(false, { lagStep: true, backoff: true, downSettle: true, lagWaitGate: true, farBehindHold: true })]) {
+      const rig = new Rig(guard, 60);
+      rig.run(60, (level) => (full(level) ? 0.3 : 1));
+      expect(guard.history.some((e) => e.kind === 'bar')).toBe(false);
+    }
+  });
+});
