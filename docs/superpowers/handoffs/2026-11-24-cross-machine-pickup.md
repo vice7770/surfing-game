@@ -5,6 +5,37 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 01:29 UTC (beach, look and perf tracks).**
+  - **His build is now bb2523f4,** served on 5193, his address unchanged. It holds:
+    - 4e9b7f64;
+    - beach run round 3 brought up to main (`claude/beach-run-3` c0a98aba). The run's stop now also covers the pavilion's planters, through `beachRunBar.ts`, under `?beachWalk=run` only. Kai passes round 3 unchanged.
+    - main 61b39246: the Medão pavilion, Kai, wet-sand reflection, footfall ripples and dry-sand wind ridges;
+    - the integration (`claude/ride-r3-main` dec7f4be), merged at his "Yes, all three".
+  - **My review:**
+    - I redid both merges with `git merge-tree`. The builder's commits differ from them only in the intended files.
+    - The one conflict, `SpotSeabed.ts`, kept both cache-key parts and `keepCompiledUniforms`.
+    - No ride file changed.
+    - The water digest is unchanged (b757f7cd…). His pulled-back camera changes on dry sand only.
+    - `tsc` is clean, and 16 files with 193 tests pass.
+    - Frame rate, from the integration builder: High is 60 everywhere. Ultra is 60 except at his pulled-back camera (58.1, sea 0.367), which is G16's case.
+    - The review is signed in the walk record at bb2523f4.
+  - **For his eye:** the walker stops 0.67 m short of the counter, from the old clearance box. On low, the run still stops at the planters' places. His three round-3 tuning choices (hill lean, soft-sand cut, finger curl) are still open.
+  - **G16, phase 1 accepted.**
+    - **Cause 1:** his pulled-back camera is the Wave Lab's fly camera, and the G7 guard is blind in the Wave Lab by design.
+    - **Cause 2:** the serial sea step, about 4.5–5 ms of GPU work on top of a 13.9–16.0 ms held frame, overflows the worker's 6-step queue.
+    - **The fix:** `?guardLab=on` lets the guard read the lab while its clock runs at full speed. First timing on Ultra: 60 fps, sea 0.97–1.00, at scale 0.72 (2358×1289, below High's 2611×1428).
+    - **Asked of the builder:** the lab-to-ride handover, Ultra at 0.72 beside High, and final samples on bb2523f4.
+  - **The walk reference** is on `claude/walk-ref` (7bd840ea).
+    - **The first read** was thin: a stroll, a briefcase and slow motion.
+    - **The second read:**
+      - a real-time barefoot man with free arms: 115 steps/min, head bob 3.8–4.1 % of height, arms 55–65° peak to peak;
+      - women's cycle shares;
+      - the literature's pelvis turn (about 12°), drop (about 4°), swing knee (about 55° at 74 %) and ankle at toe-off (about 15°).
+    - **Real stills** stay in scratch.
+  - **Walk round 4 dispatched** on Opus at high, on `claude/beach-walk-4` from bb2523f4, ports 5261/5262 and CDP 9441.
+    - Phase 1 measures today's walk on five bodies against the reference, with a checkpoint.
+    - Phase 2 rebuilds it behind `?walkGait=ref`, which needs `?beachWalk=run`.
+    - Merging needs his word.
 - **Status, 2026-12-13, about 00:44 UTC (beach track): his walk request.**
   - **His words:** "the movement of walking of the surfer still off, if you could get a video of a smoth walk of women and men and map those to a better movement".
   - **The footage read has started.** The reader is on Sonnet at its default effort, under the surf-video-read method, on branch `claude/walk-ref`.
