@@ -1,0 +1,227 @@
+// Walk round 4: stills of the beach walker (`?beachWalk=run`) at the gait's events, from the side and from his beach
+// camera, today's walk against `?walkGait=ref`. Served by the game's own vite server:
+//   /docs/research/new-rider/beach/walk4/walk-sheet.html?bodies=surfer3&gaits=today,ref&pace=0.45&scene=events
+// The finished sheet is left as a JPEG data URL in `window.sheet` (read over CDP), and the title reads `done`.
+// scene=events: one stride from a left heel contact, at the gait's events (contact, the other toe-off, mid-stance,
+//   heel off, the other contact, toe-off, the swing knee's peak, late swing), each row a body and a gait.
+// scene=startstop: from standing, four steps and a stop (the stick let go), every 0.25 s.
+// scene=blend: the walk-to-jog change (pace 0.45 to 0.78 over 2 s), every 0.2 s.
+// scene=arm: the free arm at its forward and back peaks for each `&arms=1,0.5` (the arm-swing range scale).
+// &views=side,his%20camera (default both). `window.compose(parts)` stacks images (data URLs) under titles, for the
+// side-by-side with real frames (those are drawn by the driver from files kept outside the repo, never saved here).
+import { AmbientLight, Color, DirectionalLight, GridHelper, Mesh, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Scene, Vector3, WebGLRenderer } from 'three';
+import { DEFAULT_SURFER, type SurferBody } from '../../../../../src/game/SurferChoice';
+import { BeachWalker } from '../../../../../src/scene/BeachWalker';
+import * as walkGaitModule from '../../../../../src/scene/walkGaitRef';
+
+const q = new URLSearchParams(location.search);
+const bodies = (q.get('bodies') ?? DEFAULT_SURFER.body).split(',') as SurferBody[];
+const gaits = (q.get('gaits') ?? 'today').split(',');
+const pace = Number(q.get('pace') ?? 0.45);
+const scene_ = q.get('scene') ?? 'events';
+const arms = (q.get('arms') ?? '1').split(',').map(Number);
+const views = (q.get('views') ?? 'side,his camera').split(',') as ('side' | 'his camera' | 'front')[];
+const status = (text: string) => { document.title = text; document.getElementById('status')!.textContent = text; };
+const CAMERA_OFFSET = new Vector3(-5.3, 2.45, -2.65);
+type Cell = { label: string; image: HTMLCanvasElement };
+type Row = { title: string; cells: Cell[] };
+const tuning = (walkGaitModule as unknown as { WALK_GAIT_TUNING?: { armSwing: number } }).WALK_GAIT_TUNING;
+
+async function main() {
+  const size = 320;
+  const renderer = new WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setSize(size, size);
+  renderer.setPixelRatio(1);
+  document.body.appendChild(renderer.domElement);
+  const scene = new Scene();
+  scene.background = new Color('#dfe6ec');
+  scene.add(new AmbientLight('#ffffff', 1.4));
+  const sun = new DirectionalLight('#ffffff', 2.2);
+  sun.position.set(-3, 6, 4);
+  scene.add(sun);
+  const sand = new Mesh(new PlaneGeometry(400, 400), new MeshStandardMaterial({ color: '#b9a37a' }));
+  sand.rotation.x = -Math.PI / 2;
+  scene.add(sand);
+  const grid = new GridHelper(400, 800, '#7d6a4a', '#9c8762');
+  grid.position.y = 0.002;
+  scene.add(grid);
+  const terrain = { heightAt: () => 0, canWalk: () => true, firmnessAt: () => 1 };
+  const camera = new PerspectiveCamera(40, 1, 0.05, 200);
+  // His camera's angle and place, zoomed in (its 55 deg view narrowed) so the walker fills the still.
+  const hisCamera = new PerspectiveCamera(20, 1, 0.1, 300);
+  const rows: Row[] = [];
+  const dt = 1 / 240;
+
+  for (const body of bodies) {
+    for (const gait of gaits) {
+      for (const arm of scene_ === 'arm' ? arms : [1]) {
+        if (tuning) tuning.armSwing = arm;
+        const walker = new (BeachWalker as unknown as new (mode: string, gait?: string) => BeachWalker)('run', gait === 'ref' ? 'ref' : 'today');
+        if (!(await walker.setSurfer({ ...DEFAULT_SURFER, body }))) throw new Error('avatar failed to load');
+        scene.add(walker.group);
+        const stepper = walker.runner as unknown as { state: Record<'left' | 'right', { stance: boolean }>; idle: boolean; speed: number };
+        const start = () => { walker.reset(new Vector3()); walker.heading = 0; walker.runner?.reset(walker.position, 0); };
+        const snap = (label: string): Cell[] => {
+          walker.group.updateMatrixWorld(true);
+          const at = walker.position.clone();
+          const hip = at.clone().add(new Vector3(0, 0.9, 0));
+          const cells: Cell[] = [];
+          for (const view of views) {
+            let cam = camera;
+            if (view === 'his camera') {
+              // His camera sits behind the walker as it walks toward +Z (the game's offset, turned with the heading).
+              cam = hisCamera;
+              const off = CAMERA_OFFSET.clone().applyAxisAngle(new Vector3(0, 1, 0), walker.heading - Math.atan2(-CAMERA_OFFSET.x, -CAMERA_OFFSET.z));
+              cam.position.copy(at).add(off);
+              cam.lookAt(at.clone().add(new Vector3(0, 1, 0)));
+            } else if (view === 'front') {
+              cam.position.copy(hip).add(new Vector3(0, 0.1, 4));
+              cam.lookAt(hip);
+            } else {
+              // From the walker's left, square to the walking line.
+              cam.position.copy(hip).add(new Vector3(2.7, 0.0, 0));
+              cam.lookAt(hip);
+            }
+            renderer.render(scene, cam);
+            const image = document.createElement('canvas');
+            image.width = size; image.height = size;
+            image.getContext('2d')!.drawImage(renderer.domElement, 0, 0);
+            cells.push({ label: `${label} | ${view}`, image });
+          }
+          return cells;
+        };
+        const name = `${body} ${gait === 'ref' ? 'walkGait=ref' : 'today'}${scene_ === 'arm' ? ` arm x${arm}` : ''}`;
+        const input = new Vector3(0, 0, pace);
+        if (scene_ === 'events' || scene_ === 'arm') {
+          // A dry run: the events of one stride after 4 s of walking, as times.
+          start();
+          let t = 0;
+          const was = { left: true, right: true };
+          const ev: { t: number; name: string }[] = [];
+          let l0 = -1;
+          for (let i = 0; i < 8 / dt; i += 1) {
+            walker.update(dt, input, terrain);
+            t += dt;
+            const s = stepper.state;
+            if (t > 4) {
+              if (s.left.stance && !was.left) { if (l0 < 0) { l0 = t; ev.push({ t, name: 'L heel contact' }); } else { ev.push({ t, name: 'next L contact' }); break; } }
+              if (l0 >= 0) {
+                if (!s.right.stance && was.right) ev.push({ t, name: 'R toe-off' });
+                if (s.right.stance && !was.right) ev.push({ t, name: 'R heel contact' });
+                if (!s.left.stance && was.left) ev.push({ t, name: 'L toe-off' });
+              }
+            }
+            was.left = s.left.stance; was.right = s.right.stance;
+          }
+          const S = ev[ev.length - 1].t - l0;
+          const at = (share: number) => l0 + share * S;
+          const lOff = ev.find((e) => e.name === 'L toe-off')!.t;
+          const moments = scene_ === 'arm'
+            ? [{ t: ev.find((e) => e.name === 'R heel contact')!.t, name: 'free arm forward (R contact)' }, { t: l0 + S, name: 'free arm back (L contact)' }]
+            : [ev[0], ev.find((e) => e.name === 'R toe-off')!, { t: at(0.3), name: 'L mid-stance' }, { t: at(0.45), name: 'L heel off' },
+              ev.find((e) => e.name === 'R heel contact')!, { t: lOff, name: 'L toe-off' }, { t: at(0.73), name: 'L swing knee peak' }, { t: at(0.88), name: 'L late swing' }];
+          start();
+          t = 0;
+          const cells: Cell[] = [];
+          for (const m of moments) {
+            while (t < m.t - 1e-9) { walker.update(dt, input, terrain); t += dt; }
+            cells.push(...snap(`${name} | ${m.name} ${(((m.t - l0) / S) * 100).toFixed(0)} %`));
+          }
+          pushByView(rows, `${name}, pace ${pace} (${stepper.speed.toFixed(2)} m/s, stride ${S.toFixed(2)} s): one stride at the gait's events`, cells);
+        } else if (scene_ === 'startstop') {
+          start();
+          let t = 0;
+          const cells: Cell[] = [];
+          let steps = 0;
+          let stopAt = -1;
+          for (let k = 0; k < 26; k += 1) {
+            const target = k * 0.25;
+            while (t < target - 1e-9) {
+              const go = stopAt < 0;
+              steps += walker.update(dt, go ? input : new Vector3(), terrain).length;
+              t += dt;
+              if (go && steps >= 4) stopAt = t;
+            }
+            cells.push(...snap(`${name} | ${t.toFixed(2)} s${stopAt >= 0 ? ` (let go at ${stopAt.toFixed(2)})` : ''}${stepper.idle ? ' still' : ''}`));
+            if (stopAt >= 0 && stepper.idle && t > stopAt + 0.5) break;
+          }
+          pushByView(rows, `${name}: a start from standing, four steps, the stick let go at the 4th landing (every 0.25 s)`, cells);
+        } else if (scene_ === 'blend') {
+          start();
+          let t = 0;
+          const cells: Cell[] = [];
+          for (let k = 0; k < 18; k += 1) {
+            const target = 2 + k * 0.2;
+            while (t < target - 1e-9) {
+              const p = t < 2 ? 0.45 : 0.45 + 0.33 * Math.min(1, (t - 2) / 2);
+              walker.update(dt, new Vector3(0, 0, p), terrain);
+              t += dt;
+            }
+            cells.push(...snap(`${name} | ${t.toFixed(1)} s ${stepper.speed.toFixed(2)} m/s`));
+          }
+          pushByView(rows, `${name}: walk to jog (pace 0.45 to 0.78 from 2 to 4 s), every 0.2 s`, cells);
+        }
+        walker.group.removeFromParent();
+        status(`row ${rows.length}`);
+      }
+    }
+  }
+  if (tuning) tuning.armSwing = 1;
+  (window as unknown as { sheet: string }).sheet = draw(rows, 240);
+  status('done');
+}
+
+/** One row a view (the cells come in view order for each moment). */
+function pushByView(rows: Row[], title: string, cells: Cell[]): void {
+  for (const [i, view] of views.entries()) rows.push({ title: `${title} | ${view}${view === 'his camera' ? ' (zoomed)' : ''}`, cells: cells.filter((_, k) => k % views.length === i) });
+}
+
+function draw(rows: Row[], cell: number): string {
+  const perLine = 9;
+  const cols = Math.min(perLine, Math.max(...rows.map((r) => r.cells.length)));
+  const head = 18, title = 26;
+  const sheet = document.createElement('canvas');
+  sheet.width = cell * cols;
+  const lines = rows.map((r) => Math.ceil(r.cells.length / perLine));
+  sheet.height = rows.reduce((s, _, i) => s + title + lines[i] * (cell + head), 0);
+  const g = sheet.getContext('2d')!;
+  g.fillStyle = '#111'; g.fillRect(0, 0, sheet.width, sheet.height);
+  let y = 0;
+  for (const [i, row] of rows.entries()) {
+    g.fillStyle = '#fff'; g.font = 'bold 16px sans-serif'; g.fillText(row.title, 6, y + 19);
+    y += title;
+    for (const [j, c] of row.cells.entries()) {
+      const x = (j % perLine) * cell, yy = y + Math.floor(j / perLine) * (cell + head);
+      g.drawImage(c.image, x, yy + head, cell, cell);
+      g.fillStyle = '#ddd'; g.font = '10px sans-serif'; g.fillText(c.label, x + 3, yy + 13);
+    }
+    y += lines[i] * (cell + head);
+  }
+  return sheet.toDataURL('image/jpeg', 0.85);
+}
+
+/** Stack images (data URLs) under titles at one width, for the side-by-side with real frames (driver only). */
+async function compose(parts: { title: string; url: string }[], width = 1920): Promise<string> {
+  const images = await Promise.all(parts.map((p) => new Promise<HTMLImageElement>((resolve, reject) => {
+    const img = new Image(); img.onload = () => resolve(img); img.onerror = reject; img.src = p.url;
+  })));
+  const title = 30;
+  const heights = images.map((img) => Math.round(img.height * Math.min(1, width / img.width)));
+  const c = document.createElement('canvas');
+  c.width = width;
+  c.height = heights.reduce((s, h) => s + h + title, 0);
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#111'; g.fillRect(0, 0, c.width, c.height);
+  let y = 0;
+  for (const [i, img] of images.entries()) {
+    g.fillStyle = '#ffd34d'; g.font = 'bold 18px sans-serif'; g.fillText(parts[i].title, 8, y + 22);
+    y += title;
+    const s = Math.min(1, width / img.width);
+    g.drawImage(img, 0, y, img.width * s, img.height * s);
+    y += heights[i];
+  }
+  return c.toDataURL('image/jpeg', 0.85);
+}
+(window as unknown as { compose: typeof compose }).compose = compose;
+
+main().catch((error) => status(`error ${error?.message ?? error}`));
