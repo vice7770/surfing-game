@@ -1,0 +1,942 @@
+{
+ "date": "2026-12-13T01:54:24.704Z",
+ "base": "http://127.0.0.1:5251/",
+ "his": "canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday",
+ "preset": "ultra",
+ "fit": {
+  "eye": [
+   -41.9,
+   120,
+   130
+  ],
+  "yaw": 158,
+  "pitch": -33.5
+ },
+ "faceBox": [
+  -150,
+  200,
+  -260,
+  -40
+ ],
+ "swell": "Big",
+ "lab": {
+  "physical": {
+   "spot": "canyon",
+   "source": "buoy",
+   "significantHeight": 2.4,
+   "peakPeriod": 14,
+   "spread": 0.2,
+   "directionDegrees": 0,
+   "lab": true
+  },
+  "water": "graphics",
+  "waterLook": "rich"
+ },
+ "window": "1512x982",
+ "browser": {
+  "dpr": 2,
+  "viewport": "1492x816",
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+ },
+ "sampleSeconds": 45,
+ "settleSeconds": 10,
+ "rideWaitSeconds": 20,
+ "labWaitSeconds": 40,
+ "states": [
+  "off",
+  "on"
+ ],
+ "machineStart": {
+  "at": "2026-12-13T01:54:24.758Z",
+  "load": [
+   4.22,
+   3.53,
+   3.6
+  ]
+ },
+ "samples": [
+  {
+   "arm": "lab",
+   "round": 0,
+   "marker": "load",
+   "machine": {
+    "at": "2026-12-13T01:54:24.831Z",
+    "load": [
+     4.22,
+     3.53,
+     3.6
+    ]
+   }
+  },
+  {
+   "arm": "lab",
+   "camera": "his",
+   "glow": false,
+   "round": 0,
+   "aim": {
+    "cam": "his"
+   },
+   "callbacks": 5402,
+   "drawnFrames": 2701,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 18.3,
+   "drawnGapMax": 19.8,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.4,
+   "cpuWorkP95": 1.9,
+   "drawsP50": 34,
+   "seaRate": 0.974,
+   "seaSamples": 2629,
+   "seaTime": 377.894,
+   "seaStepsPerS": 58.4,
+   "stepMsP50": 13.3,
+   "stepMsP95": 20.3,
+   "waitMsP50": 5.4,
+   "waitMsP95": 8.7,
+   "canvas": "1703x931",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.5220062499999999
+    },
+    "step": 4,
+    "speed": 1
+   },
+   "guardLab": "on",
+   "machine": {
+    "load": [
+     3.77,
+     3.57,
+     3.6
+    ]
+   }
+  },
+  {
+   "arm": "lab",
+   "camera": "his",
+   "glow": true,
+   "round": 0,
+   "aim": {
+    "cam": "his"
+   },
+   "callbacks": 5400,
+   "drawnFrames": 2700,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.8,
+   "drawnGapMax": 24,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.4,
+   "cpuWorkP95": 1.7,
+   "drawsP50": 45,
+   "seaRate": 0.986,
+   "seaSamples": 2662,
+   "seaTime": 432.911,
+   "seaStepsPerS": 59.2,
+   "stepMsP50": 11.2,
+   "stepMsP95": 12.4,
+   "waitMsP50": 4.6,
+   "waitMsP95": 5,
+   "canvas": "2358x1289",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.7224999999999999
+    },
+    "step": 2,
+    "speed": 1
+   },
+   "guardLab": "on",
+   "machine": {
+    "load": [
+     3.79,
+     3.61,
+     3.61
+    ]
+   }
+  },
+  {
+   "arm": "lab",
+   "camera": "face",
+   "glow": false,
+   "round": 0,
+   "aim": {
+    "cam": "face",
+    "x": -36,
+    "z": -65,
+    "deg": 23.3,
+    "faceDegDuringSample": [
+     21,
+     21.1,
+     20.8,
+     20.8,
+     20.6,
+     20.3,
+     19.2,
+     18.7,
+     19.1,
+     17.7,
+     20.4,
+     20.6,
+     14.5,
+     20.6,
+     20.4,
+     20.6,
+     22.2,
+     21.2,
+     21.5,
+     21,
+     21.3,
+     20.8,
+     20.3,
+     20.1,
+     18.5,
+     12.2,
+     21.6,
+     20.8,
+     20.4,
+     20.4,
+     15.8,
+     22,
+     21.1,
+     17.9,
+     18.1,
+     19.2,
+     18.3,
+     15.5,
+     13.2,
+     13.3,
+     13,
+     11.8,
+     11.8,
+     18.3,
+     15.7
+    ]
+   },
+   "callbacks": 5400,
+   "drawnFrames": 2700,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.9,
+   "drawnGapMax": 18.7,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.4,
+   "cpuWorkP95": 1.6,
+   "drawsP50": 34,
+   "seaRate": 1,
+   "seaSamples": 2700,
+   "seaTime": 488.494,
+   "seaStepsPerS": 60,
+   "stepMsP50": 12.3,
+   "stepMsP95": 12.8,
+   "waitMsP50": 4.8,
+   "waitMsP95": 5.1,
+   "canvas": "2358x1289",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.7224999999999999
+    },
+    "step": 2,
+    "speed": 1
+   },
+   "guardLab": "on",
+   "machine": {
+    "load": [
+     3.71,
+     3.58,
+     3.6
+    ]
+   }
+  },
+  {
+   "arm": "lab",
+   "camera": "face",
+   "glow": true,
+   "round": 0,
+   "aim": {
+    "cam": "face",
+    "x": -68,
+    "z": -89,
+    "deg": 22.8,
+    "faceDegDuringSample": [
+     21.3,
+     19,
+     19.5,
+     21,
+     17.9,
+     13.2,
+     14.3,
+     23.7,
+     26.4,
+     28.3,
+     27.7,
+     24.7,
+     23.1,
+     20.8,
+     19.5,
+     21.4,
+     21.8,
+     20.8,
+     19.6,
+     15.8,
+     9.7,
+     18.1,
+     16.5,
+     13.4,
+     9.3,
+     19.2,
+     20.3,
+     20.3,
+     19.7,
+     20,
+     20.7,
+     20.2,
+     19.1,
+     16.4,
+     15.7,
+     12.7,
+     10.4,
+     10.4,
+     23.7,
+     23.1,
+     21.1,
+     20.8,
+     22.6,
+     24.7,
+     20.8
+    ]
+   },
+   "callbacks": 5400,
+   "drawnFrames": 2700,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.5,
+   "drawnGapMax": 18.7,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.4,
+   "cpuWorkP95": 1.7,
+   "drawsP50": 45,
+   "seaRate": 1,
+   "seaSamples": 2700,
+   "seaTime": 544.061,
+   "seaStepsPerS": 60,
+   "stepMsP50": 11.2,
+   "stepMsP95": 13.1,
+   "waitMsP50": 4.8,
+   "waitMsP95": 5.3,
+   "canvas": "2358x1289",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.7224999999999999
+    },
+    "step": 2,
+    "speed": 1
+   },
+   "guardLab": "on",
+   "machine": {
+    "load": [
+     3.43,
+     3.52,
+     3.57
+    ]
+   }
+  },
+  {
+   "arm": "lab",
+   "round": 0,
+   "marker": "lab",
+   "lab": {
+    "spot": "canyon",
+    "source": "buoy",
+    "significantHeight": 2.4,
+    "peakPeriod": 14,
+    "spread": 0.2,
+    "directionDegrees": 0,
+    "lab": true
+   },
+   "history": {
+    "ride": [
+     {
+      "kind": "reset",
+      "wallMs": 0,
+      "t": 0
+     },
+     {
+      "kind": "sea",
+      "wallMs": 3127.3,
+      "t": 3.13
+     },
+     {
+      "kind": "gap",
+      "wallMs": 3448.4,
+      "t": 3.45
+     }
+    ],
+    "lab": [
+     {
+      "kind": "reset",
+      "wallMs": 0,
+      "t": 0
+     },
+     {
+      "kind": "sea",
+      "wallMs": 20231.1,
+      "t": 20.23
+     },
+     {
+      "kind": "down",
+      "wallMs": 60461.7,
+      "from": 0,
+      "to": 1,
+      "level": {
+       "cap60": false,
+       "scale": 0.85
+      },
+      "speed": 0.989,
+      "t": 60.46
+     },
+     {
+      "kind": "down",
+      "wallMs": 66122,
+      "from": 1,
+      "to": 2,
+      "level": {
+       "cap60": false,
+       "scale": 0.7224999999999999
+      },
+      "speed": 0.51,
+      "t": 66.12
+     },
+     {
+      "kind": "up",
+      "wallMs": 76124,
+      "from": 2,
+      "to": 1,
+      "level": {
+       "cap60": false,
+       "scale": 0.85
+      },
+      "speed": 1.003,
+      "t": 76.12
+     },
+     {
+      "kind": "hold",
+      "wallMs": 77165.6,
+      "until": 137165.6,
+      "t": 77.17
+     },
+     {
+      "kind": "down",
+      "wallMs": 77165.6,
+      "from": 1,
+      "to": 2,
+      "level": {
+       "cap60": false,
+       "scale": 0.7224999999999999
+      },
+      "speed": 0.618,
+      "t": 77.17
+     },
+     {
+      "kind": "down",
+      "wallMs": 81965.8,
+      "from": 2,
+      "to": 3,
+      "level": {
+       "cap60": false,
+       "scale": 0.6141249999999999
+      },
+      "speed": 0.756,
+      "t": 81.97
+     },
+     {
+      "kind": "down",
+      "wallMs": 91978.3,
+      "from": 3,
+      "to": 4,
+      "level": {
+       "cap60": false,
+       "scale": 0.5220062499999999
+      },
+      "speed": 0.982,
+      "t": 91.98
+     },
+     {
+      "kind": "down",
+      "wallMs": 116028.2,
+      "from": 4,
+      "to": 5,
+      "level": {
+       "cap60": false,
+       "scale": 0.5
+      },
+      "speed": 0.98,
+      "t": 116.03
+     },
+     {
+      "kind": "up",
+      "wallMs": 137178.4,
+      "from": 5,
+      "to": 4,
+      "level": {
+       "cap60": false,
+       "scale": 0.5220062499999999
+      },
+      "speed": 0.998,
+      "t": 137.18
+     },
+     {
+      "kind": "up",
+      "wallMs": 147711.5,
+      "from": 4,
+      "to": 3,
+      "level": {
+       "cap60": false,
+       "scale": 0.6141249999999999
+      },
+      "speed": 0.998,
+      "t": 147.71
+     },
+     {
+      "kind": "up",
+      "wallMs": 157711.6,
+      "from": 3,
+      "to": 2,
+      "level": {
+       "cap60": false,
+       "scale": 0.7224999999999999
+      },
+      "speed": 1.003,
+      "t": 157.71
+     },
+     {
+      "kind": "up",
+      "wallMs": 167711.7,
+      "from": 2,
+      "to": 1,
+      "level": {
+       "cap60": false,
+       "scale": 0.85
+      },
+      "speed": 1,
+      "t": 167.71
+     },
+     {
+      "kind": "hold",
+      "wallMs": 168744.9,
+      "until": 288744.9,
+      "t": 168.74
+     },
+     {
+      "kind": "down",
+      "wallMs": 168744.9,
+      "from": 1,
+      "to": 2,
+      "level": {
+       "cap60": false,
+       "scale": 0.7224999999999999
+      },
+      "speed": 0.376,
+      "t": 168.74
+     }
+    ]
+   }
+  },
+  {
+   "arm": "lab",
+   "camera": "ride",
+   "glow": false,
+   "round": 0,
+   "aim": {
+    "cam": "ride"
+   },
+   "callbacks": 5401,
+   "drawnFrames": 2700,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.8,
+   "drawnGapMax": 18.6,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.9,
+   "cpuWorkP95": 2.9,
+   "drawsP50": 71,
+   "seaRate": 1,
+   "seaSamples": 2699,
+   "seaTime": 525.296,
+   "seaStepsPerS": 60,
+   "stepMsP50": 16.5,
+   "stepMsP95": 18.2,
+   "waitMsP50": 8.9,
+   "waitMsP95": 10.6,
+   "canvas": "2358x1289",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.7224999999999999
+    },
+    "step": 2,
+    "speed": 1
+   },
+   "guardLab": "on",
+   "machine": {
+    "load": [
+     4.04,
+     3.83,
+     3.69
+    ]
+   }
+  },
+  {
+   "arm": "lab",
+   "camera": "ride",
+   "glow": true,
+   "round": 0,
+   "aim": {
+    "cam": "ride"
+   },
+   "callbacks": 5400,
+   "drawnFrames": 2700,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 18,
+   "drawnGapMax": 18.5,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 2,
+   "cpuWorkP95": 2.9,
+   "drawsP50": 82,
+   "seaRate": 1,
+   "seaSamples": 2700,
+   "seaTime": 580.713,
+   "seaStepsPerS": 60,
+   "stepMsP50": 16.4,
+   "stepMsP95": 18.6,
+   "waitMsP50": 8.3,
+   "waitMsP95": 10.5,
+   "canvas": "2358x1289",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.7224999999999999
+    },
+    "step": 2,
+    "speed": 1.001
+   },
+   "guardLab": "on",
+   "machine": {
+    "load": [
+     4.01,
+     3.87,
+     3.71
+    ]
+   }
+  },
+  {
+   "arm": "lab",
+   "round": 0,
+   "marker": "ride",
+   "history": {
+    "ride": [
+     {
+      "kind": "reset",
+      "wallMs": 0,
+      "t": 0
+     },
+     {
+      "kind": "sea",
+      "wallMs": 3127.3,
+      "t": 3.13
+     },
+     {
+      "kind": "gap",
+      "wallMs": 3448.4,
+      "t": 3.45
+     },
+     {
+      "kind": "sea",
+      "wallMs": 284678.3,
+      "t": 284.68
+     },
+     {
+      "kind": "sea",
+      "wallMs": 297243.3,
+      "t": 297.24
+     },
+     {
+      "kind": "gap",
+      "wallMs": 297619.9,
+      "t": 297.62
+     },
+     {
+      "kind": "down",
+      "wallMs": 303276.7,
+      "from": 0,
+      "to": 1,
+      "level": {
+       "cap60": false,
+       "scale": 0.85
+      },
+      "speed": 0.492,
+      "t": 303.28
+     },
+     {
+      "kind": "up",
+      "wallMs": 315336.7,
+      "from": 1,
+      "to": 0,
+      "level": {
+       "cap60": false,
+       "scale": 1
+      },
+      "speed": 1,
+      "t": 315.34
+     },
+     {
+      "kind": "hold",
+      "wallMs": 316361.7,
+      "until": 376361.7,
+      "t": 316.36
+     },
+     {
+      "kind": "down",
+      "wallMs": 316361.7,
+      "from": 0,
+      "to": 1,
+      "level": {
+       "cap60": false,
+       "scale": 0.85
+      },
+      "speed": 0.479,
+      "t": 316.36
+     },
+     {
+      "kind": "down",
+      "wallMs": 319402.9,
+      "from": 1,
+      "to": 2,
+      "level": {
+       "cap60": false,
+       "scale": 0.7224999999999999
+      },
+      "speed": 0.884,
+      "t": 319.4
+     },
+     {
+      "kind": "up",
+      "wallMs": 376370,
+      "from": 2,
+      "to": 1,
+      "level": {
+       "cap60": false,
+       "scale": 0.85
+      },
+      "speed": 1,
+      "t": 376.37
+     },
+     {
+      "kind": "hold",
+      "wallMs": 377395,
+      "until": 497395,
+      "t": 377.39
+     },
+     {
+      "kind": "down",
+      "wallMs": 377395,
+      "from": 1,
+      "to": 2,
+      "level": {
+       "cap60": false,
+       "scale": 0.7224999999999999
+      },
+      "speed": 0.876,
+      "t": 377.39
+     }
+    ],
+    "lab": [
+     {
+      "kind": "reset",
+      "wallMs": 0,
+      "t": 0
+     },
+     {
+      "kind": "sea",
+      "wallMs": 20231.1,
+      "t": 20.23
+     },
+     {
+      "kind": "down",
+      "wallMs": 60461.7,
+      "from": 0,
+      "to": 1,
+      "level": {
+       "cap60": false,
+       "scale": 0.85
+      },
+      "speed": 0.989,
+      "t": 60.46
+     },
+     {
+      "kind": "down",
+      "wallMs": 66122,
+      "from": 1,
+      "to": 2,
+      "level": {
+       "cap60": false,
+       "scale": 0.7224999999999999
+      },
+      "speed": 0.51,
+      "t": 66.12
+     },
+     {
+      "kind": "up",
+      "wallMs": 76124,
+      "from": 2,
+      "to": 1,
+      "level": {
+       "cap60": false,
+       "scale": 0.85
+      },
+      "speed": 1.003,
+      "t": 76.12
+     },
+     {
+      "kind": "hold",
+      "wallMs": 77165.6,
+      "until": 137165.6,
+      "t": 77.17
+     },
+     {
+      "kind": "down",
+      "wallMs": 77165.6,
+      "from": 1,
+      "to": 2,
+      "level": {
+       "cap60": false,
+       "scale": 0.7224999999999999
+      },
+      "speed": 0.618,
+      "t": 77.17
+     },
+     {
+      "kind": "down",
+      "wallMs": 81965.8,
+      "from": 2,
+      "to": 3,
+      "level": {
+       "cap60": false,
+       "scale": 0.6141249999999999
+      },
+      "speed": 0.756,
+      "t": 81.97
+     },
+     {
+      "kind": "down",
+      "wallMs": 91978.3,
+      "from": 3,
+      "to": 4,
+      "level": {
+       "cap60": false,
+       "scale": 0.5220062499999999
+      },
+      "speed": 0.982,
+      "t": 91.98
+     },
+     {
+      "kind": "down",
+      "wallMs": 116028.2,
+      "from": 4,
+      "to": 5,
+      "level": {
+       "cap60": false,
+       "scale": 0.5
+      },
+      "speed": 0.98,
+      "t": 116.03
+     },
+     {
+      "kind": "up",
+      "wallMs": 137178.4,
+      "from": 5,
+      "to": 4,
+      "level": {
+       "cap60": false,
+       "scale": 0.5220062499999999
+      },
+      "speed": 0.998,
+      "t": 137.18
+     },
+     {
+      "kind": "up",
+      "wallMs": 147711.5,
+      "from": 4,
+      "to": 3,
+      "level": {
+       "cap60": false,
+       "scale": 0.6141249999999999
+      },
+      "speed": 0.998,
+      "t": 147.71
+     },
+     {
+      "kind": "up",
+      "wallMs": 157711.6,
+      "from": 3,
+      "to": 2,
+      "level": {
+       "cap60": false,
+       "scale": 0.7224999999999999
+      },
+      "speed": 1.003,
+      "t": 157.71
+     },
+     {
+      "kind": "up",
+      "wallMs": 167711.7,
+      "from": 2,
+      "to": 1,
+      "level": {
+       "cap60": false,
+       "scale": 0.85
+      },
+      "speed": 1,
+      "t": 167.71
+     },
+     {
+      "kind": "hold",
+      "wallMs": 168744.9,
+      "until": 288744.9,
+      "t": 168.74
+     },
+     {
+      "kind": "down",
+      "wallMs": 168744.9,
+      "from": 1,
+      "to": 2,
+      "level": {
+       "cap60": false,
+       "scale": 0.7224999999999999
+      },
+      "speed": 0.376,
+      "t": 168.74
+     }
+    ]
+   }
+  }
+ ],
+ "machineEnd": {
+  "at": "2026-12-13T02:01:33.907Z",
+  "load": [
+   4.01,
+   3.87,
+   3.71
+  ]
+ }
+}
