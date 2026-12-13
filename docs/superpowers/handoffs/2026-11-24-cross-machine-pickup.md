@@ -5,6 +5,11 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 18:54 UTC (all tracks): he widened rule 20: "not just balance, the sharp turn and the work you have been doing is the priority. Balance with compress turns, speed loss. This needs to be solved and tested by you and me".**
+  - **Rule 20 now reads:** the surfer's riding is the only priority. It covers the balance with Compress, the sharp turn and the speed lost through turns. It is to be solved, with each change tested on the bench by the coordinator and then ridden by him on 5193.
+  - **His word reopens** the turn and speed-loss problem that 3.9u closed.
+  - **Relayed** to the surfer track as a follow-up to the 18:53 relay.
+  - **Serving:** main lacks most of his ride switches (`flows`, `legTwist`, `cueLater`, `frontPump`, `reverseDip`, `climbUnder` and others). So riding tests go on his build, put back on 5193 with each fix.
 - **Status, 2026-12-13, about 18:52 UTC (all tracks): his "I just want the surf balance work, it should be the priority for you. nothing else should be worked on". The balance is the only track; everything else holds.**
   - **Recorded as standing rule 20** in the surfer and wave handoff.
   - **Holding:**

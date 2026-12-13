@@ -232,20 +232,26 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      - The coordinators' own sessions stay as CLAUDE.md sets them for now. Moving the surfer track's session to Fable is
        his call, once Fable's weekly use is known.
 
-20. **The surf balance work is the only priority, and nothing else is worked on** (2026-12-13, about 18:51 UTC, direct in
-   the orchestration's session).
-   - **His words:** "I just want the surf balance work, it should be the priority for you. nothing else should be worked
-     on"
+20. **The surfer's riding is the only priority: the balance with Compress, the sharp turn and the speed lost through
+   turns, solved and tested by the coordinator and him. Nothing else is worked on** (2026-12-13, about 18:51 and 18:54
+   UTC, direct in the orchestration's session).
+   - **His words:**
+     - "I just want the surf balance work, it should be the priority for you. nothing else should be worked on"
+     - then, widening it: "not just balance, the sharp turn and the work you have been doing is the priority. Balance
+       with compress turns, speed loss. This needs to be solved and tested by you and me"
    - **What it means (the coordinators' reading, not his words):**
-     - The surfer track's balance work is the one track that runs. It covers why and when the rider falls, and staying
-       up through turns. Under the main objective it is judged on stability and agility both.
+     - The surfer track is the one track that runs. Its problem is the ride as he rides it: the balance with Compress
+       held, the sharp turn, and the speed lost through and after turns. It is judged on stability and agility both.
+     - The aim is a fix he can ride, not only a diagnosis. Each change is tested on the bench by the coordinator, with
+       the stability report and the turn numbers. Then it is served on 5193 for him to ride.
+     - His word reopens the turn and speed-loss problem that 3.9u closed at his "Close it". Designs already ridden or
+       closed (the 3.9s pivot, 3.9t's held line, the first turn's "Stop here") come back only with new evidence, said
+       plainly as such, and his word.
      - The coordinators start and offer no other work: no look, wave, beach-walk or frame-rate rounds, and no clip reads
-       unless the balance work needs them.
-     - Surfer-track items that are not balance wait, such as the duck dive and paddling.
-     - Serving his game, and pulls or merges he asks for, still happen at his word. They are service, not work.
+       unless the riding work needs them. Surfer items outside the riding wait, such as the duck dive and paddling.
+     - Serving his game, and pulls or merges he asks for, still happen at his word.
      - Codex's own work is his to direct. This rule is for the Claude side.
-     - It narrows the standing list of 2026-12-09 (movement on the new wave, paddling and in-ocean physics, graphics)
-       until he changes it.
+     - It narrows the standing list of 2026-12-09 until he changes it.
 
 ## Surfer track — where it actually is
 
