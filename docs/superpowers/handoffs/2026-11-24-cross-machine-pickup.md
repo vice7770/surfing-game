@@ -5,6 +5,18 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 00:44 UTC (beach track): his walk request.**
+  - **His words:** "the movement of walking of the surfer still off, if you could get a video of a smoth walk of women and men and map those to a better movement".
+  - **The footage read has started.** The reader is on Sonnet at its default effort, under the surf-video-read method, on branch `claude/walk-ref`.
+    - Two natural smooth walks, one woman and one man, side view and front or back if available.
+    - It measures the gait events and timing, hip, knee and ankle, the pelvis and trunk, bob and sway, the arms and head, and what makes the walk look smooth.
+    - It cross-checks against normal-gait literature it opens.
+    - The reference document goes on the branch. Real stills stay out of the repo.
+  - **Walk round 4 is queued,** on Opus at high. It starts once the integration (`claude/ride-r3-main`) lands in his build, because it changes the same walk files.
+    - It begins from his new build, with Kai.
+    - It measures the game's walk against the reference on all five bodies and rebuilds the walk behind `?beachWalk=run`.
+    - Its sheets put the real walk beside the game's.
+    - Merging it needs his word.
 - **Status, 2026-12-13, about 00:40 UTC (beach, look and perf tracks): his "Yes, all three".**
   - **His server on 5193 restarted.** The app restart had stopped it. It is back up at 00:38, serving his build 4e9b7f64 from the same worktree.
   - **Beach run round 3 and main 61b39246 into his build,** at his word.
