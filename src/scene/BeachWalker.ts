@@ -145,7 +145,7 @@ export class BeachWalker {
         this.walkRig = rig;
         this.fullRig = full;
         this.runRig = run;
-        this.runStepper = run ? new BeachRunStepper(run, this.gaitMode === 'ref' ? { ref: true, sex: sexOf(choice.body) } : undefined) : undefined;
+        this.runStepper = run ? new BeachRunStepper(run, this.gaitMode !== 'today' ? { ref: true, smooth: this.gaitMode === 'smooth', sex: sexOf(choice.body) } : undefined) : undefined;
         this.runStepper?.reset(this.position, this.heading);
         this.bodyId = choice.body;
         this.group.add(surfer.group);

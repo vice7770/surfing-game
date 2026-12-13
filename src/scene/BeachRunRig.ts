@@ -4,6 +4,7 @@ import { orientBone } from './rig/orientBone';
 import { solveTwoBone } from './rig/twoBoneIk';
 import type { BeachFootPlacement } from './BeachWalkRig';
 import { ROUND3_TUNING } from './beachRunGait';
+import { WALK_SMOOTH_TUNING } from './walkGaitRef';
 
 /**
  * Beach run round 2 (`?beachWalk=run`): the body for the walk-to-run gait. The walker (`BeachRunStepper`) places the
@@ -53,11 +54,40 @@ export interface BeachRunPose {
   pushSolve: Record<Side, number>;
   /** Walk round 4: the pelvis's tilt in the frontal plane, + left hip up, rad (the swing side drops). */
   pelvisDrop: number;
+  /** Walk round 5 (`?walkGait=smooth`): the hips' plan from the stepper (off unless that switch is on). */
+  plan: SmoothHipPlan;
+}
+
+/**
+ * Walk round 5: how the hips' height is carried. In mid-stance (`bridge` false) the hips ride exactly as high as the
+ * `owner` leg allows at its knee target (round 4's rule for one leg). Through a double support (`bridge` true) they
+ * follow a polynomial from their own height, speed and acceleration of the frame before to the leading leg's height,
+ * slope and curvature at its loading peak (`tauE` s ahead), through its height at contact with the contact knee
+ * (`tauC` s ahead; none once it has passed). Heights are given as rises of the root against the owner's, so the
+ * stepper's prediction and the rig's exact solve share their offsets. Speeds in m/s, accelerations in m/s^2.
+ */
+export interface SmoothHipPlan {
+  on: boolean;
+  owner: Side;
+  bridge: boolean;
+  tauC: number;
+  dC: number;
+  tauE: number;
+  dE: number;
+  vE: number;
+  aE: number;
+  vNow: number;
+  aNow: number;
+  /** The hips' planned speed at contact (m/s), or NaN for none. */
+  vC: number;
+  /** How much each foot is on the sand (0 in the air, coming in to 1 over the start of its stance). */
+  planted: Record<Side, number>;
 }
 
 export function createRunPose(): BeachRunPose {
   return { hipSide: 0, hipHeight: 0, hipForward: 0, pelvisYaw: 0, lean: 0, roll: 0, chestYaw: 0, headYaw: 0, armSwing: 0, elbow: 0.35, trunkLine: 0, handRun: 0, gripDirection: new Vector3(1, 0, 0), dt: 1 / 60,
-    ref: 0, kneeTarget: { left: 0, right: 0 }, kneeWeight: { left: 0, right: 0 }, pushSolve: { left: 0, right: 0 }, pelvisDrop: 0 };
+    ref: 0, kneeTarget: { left: 0, right: 0 }, kneeWeight: { left: 0, right: 0 }, pushSolve: { left: 0, right: 0 }, pelvisDrop: 0,
+    plan: { on: false, owner: 'left', bridge: false, tauC: -1, dC: 0, tauE: 0, dE: 0, vE: 0, aE: 0, vNow: 0, aNow: 0, vC: NaN, planted: { left: 0, right: 0 } } };
 }
 
 const SIDES = ['left', 'right'] as const;
@@ -72,6 +102,8 @@ const PELVIS_LEAN = 0.35;
  * lets them go in one frame, and its leg would straighten toward the old ankle target in a jump.
  */
 const HIP_RISE = 0.8;
+/** Walk round 5: how fast the hips come back up once a leg lets them go (rad/s, critically damped). */
+const DROP_SETTLE = 16;
 /** Walk round 4: the smooth minimum's width over the legs' hip heights, m, and the straightest knee the hips allow, rad. */
 const SOFT_MIN = 0.015;
 /** Walk round 4: how much higher than it needs a leg with no weight counts in the hips' smooth minimum, m. */
@@ -81,6 +113,8 @@ const KNEE_FLOOR = 2.5 * Math.PI / 180;
 /** Walk round 4: the furthest a leg counts its foot out for the hips (the squared share of its reach, 45 deg). */
 const ACROSS_CAP = 0.5;
 const PUSH_MAX = 66 * Math.PI / 180;
+/** Walk round 5: the swinging knee's soft reach limit, from and to (deg). */
+export const REACH_SMOOTH = [12, 4];
 
 function softplus(x: number, k: number): number {
   return x > 20 * k ? x : k * Math.log1p(Math.exp(x / k));
@@ -132,6 +166,27 @@ export class BeachRunRig {
   readonly thighLength: number;
   readonly shinLength: number;
   private hipDrop = 0;
+  /** Walk round 5: how fast `hipDrop` is changing (m/s). */
+  private hipDropRate = 0;
+  /** Walk round 5: the planned hips' height (world, m), speed and acceleration as last posed, and whether they are set. */
+  private planY = 0;
+  private planV = 0;
+  private planA = 0;
+  private planReady = false;
+  /** Walk round 5: the owner's last two heights while the hips ride it (for its speed and acceleration). */
+  private readonly followed = { y1: 0, y2: 0, n: 0, dt: 0 };
+  /** Walk round 5: the gap left when the bridge hands the hips back to the owner, and how long it has been closing (s). */
+  private readonly settle = { y: 0, v: 0, a: 0, t: Infinity };
+  private wasBridge = false;
+  /** Walk round 5: the bridge's polynomial (coefficients in time from a frame before it was planned) and the time along it. */
+  private readonly poly: number[] = [];
+  private polyT = 0;
+  /** Walk round 5: how far the planned root rises over the next `dt` (m), 0 off the plan (the stepper's swing uses it). */
+  planRise(dt: number): number {
+    return this.planReady ? this.planV * dt + this.planA * dt * dt / 2 : 0;
+  }
+  /** Walk round 5: the bridge's own peak jerk over its span as last planned (m/s^3), for measuring. */
+  planJerk = 0;
   private readonly rotation = new Quaternion();
   private readonly parent = new Quaternion();
   private readonly world = new Quaternion();
@@ -264,7 +319,73 @@ export class BeachRunRig {
     this.avatar.localToWorld(this.target);
     this.hips.position.copy(this.hips.parent!.worldToLocal(this.end.copy(this.target)));
     this.hips.updateMatrixWorld(true);
-    if (pose.ref > 0) {
+    if (!(pose.ref > 0) || !pose.plan.on) this.planReady = false;
+    if (pose.ref > 0 && pose.plan.on) {
+      // Walk round 5: the owner's height exactly in mid-stance, the planned bridge through a double support.
+      const plan = pose.plan;
+      const own = this.legHeight(plan.owner, pose, feet, heightAt);
+      const dt = Math.max(1e-6, pose.dt);
+      if (!this.planReady || !plan.bridge) {
+        // Riding the owner: its speed and acceleration from the last three heights (a parabola through them), so the
+        // bridge starts on the path the hips were on; the stepper's rates until three are known.
+        const h = this.followed;
+        if (this.planReady && h.n >= 2 && Math.abs(pose.dt - h.dt) < 1e-9) {
+          this.planV = (3 * own - 4 * h.y1 + h.y2) / (2 * dt);
+          this.planA = (own - 2 * h.y1 + h.y2) / (dt * dt);
+        } else {
+          this.planV = plan.vNow;
+          this.planA = plan.aNow;
+        }
+        h.y2 = h.y1; h.y1 = own; h.n = this.planReady ? Math.min(2, h.n + 1) : 1; h.dt = pose.dt;
+        // Off the bridge onto the owner: the gap the bridge ended with (height, speed, acceleration) closes over
+        // SETTLE_TIME on a quintic, rather than in a frame.
+        const o = this.settle;
+        if (this.planReady && this.wasBridge) {
+          o.y = this.planY + this.planV * dt + this.planA * dt * dt / 2 - own;
+          o.v = this.planV + this.planA * dt - (Number.isFinite(plan.vNow) ? plan.vNow : this.planV);
+          o.a = this.planA - (Number.isFinite(plan.aNow) ? plan.aNow : this.planA);
+          o.t = 0;
+        }
+        this.planY = own;
+        this.planJerk = 0;
+        if (o.t < SETTLE_TIME) {
+          const g = settleGap(o.y, o.v, o.a, o.t, SETTLE_TIME);
+          o.t += dt;
+          this.planY = own + g.y;
+          this.planV += g.v;
+          this.planA += g.a;
+          h.n = 0;
+        }
+        this.wasBridge = false;
+      } else {
+        this.followed.n = 0;
+        this.settle.t = SETTLE_TIME;
+        if (!this.wasBridge) this.poly.length = 0;
+        this.wasBridge = true;
+        // Re-planned every frame until the last FREEZE_TIME, then held (a short horizon would magnify any change).
+        const frozen = this.poly.length > 0 && plan.tauE < FREEZE_TIME;
+        const next = frozen ? evalPoly(this.poly, (this.polyT += dt))
+          : bridgeStep(this.planY, this.planV, this.planA, dt, own + plan.dE, plan.vE, plan.aE, plan.tauE, plan.tauC > WALK_SMOOTH_TUNING.waypointFrom ? plan.tauC : -1, own + plan.dC, plan.vC, this.poly);
+        if (!frozen) this.polyT = dt;
+        this.planY = next.y;
+        this.planV = next.v;
+        this.planA = next.a;
+        this.planJerk = next.jerk;
+      }
+      this.planReady = true;
+      // A planted leg on its heel or flat cannot be straighter than CAP_SMOOTH's knee: the hips stay that much under it
+      // (a soft cap, so it only bends the plan where the plan would overreach the leg).
+      let posed = this.planY;
+      for (const side of SIDES) {
+        const weight = plan.planted[side];
+        if (!(weight > 0) || feet[side].pitch > 0) continue;
+        const cap = this.legHeight(side, pose, feet, heightAt, CAP_SMOOTH[0] * Math.PI / 180);
+        posed -= weight * (posed - cap + softplus(cap - posed, CAP_SMOOTH[1]));
+      }
+      this.target.y += (posed - this.target.y) * Math.min(1, pose.ref);
+      this.hips.position.copy(this.hips.parent!.worldToLocal(this.end.copy(this.target)));
+      this.hips.updateMatrixWorld(true);
+    } else if (pose.ref > 0) {
       // Walk round 4: the hips as high as the weighted legs' knee targets allow (a smooth minimum, so a leg that
       // starts to count does not move them in a jump), blended with `hipHeight` by `ref`.
       let sum = 0;
@@ -316,7 +437,19 @@ export class BeachRunRig {
       drop = Math.max(drop, (this.start.y - highest) * (!free || !(pose.ref > 0) ? 1 : 1 - Math.min(1, pose.ref)));
     }
     // The hips come back up at a person's pace once a leg lets them go (round 3; round 2 let them rise in a frame).
-    drop = Math.max(drop, this.hipDrop - HIP_RISE * Math.max(0, pose.dt));
+    if (pose.plan.on) {
+      // Walk round 5: the hips come back up on a critically damped spring rather than at a set pace (which stopped them
+      // dead where the other leg caught them).
+      const dt = Math.max(0, pose.dt);
+      const was = this.hipDrop;
+      if (drop >= was) this.hipDropRate = dt > 0 ? (drop - was) / dt : 0;
+      else {
+        const k = DROP_SETTLE;
+        this.hipDropRate += (-k * k * (was - drop) - 2 * k * this.hipDropRate) * dt;
+        drop = Math.max(drop, was + this.hipDropRate * dt);
+        if (drop <= 0) this.hipDropRate = 0;
+      }
+    } else drop = Math.max(drop, this.hipDrop - HIP_RISE * Math.max(0, pose.dt));
     this.hipDrop = Math.max(0, drop);
     if (drop > 0) {
       this.target.y -= drop;
@@ -368,6 +501,22 @@ export class BeachRunRig {
     this.pole.set(-1, 0, -0.22).applyQuaternion(this.rotation);
     this.solve(right, wrist, this.pole);
     orientBone(this.gripHand.bone, this.gripHand.axis, this.gripHand.hint, pose.gripDirection, this.forward);
+  }
+
+  /**
+   * Walk round 5: the root's height (world) at which `side`'s hip joint is as far from its ankle as the leg at its knee
+   * target reaches (round 4's rule for one leg, with the same cap on a foot far out).
+   */
+  private legHeight(side: Side, pose: BeachRunPose, feet: Readonly<Record<Side, BeachFootPlacement>>, heightAt?: (x: number, z: number) => number, knee?: number): number {
+    const leg = this.legs[side];
+    const foot = feet[side];
+    leg.upper.bone.getWorldPosition(this.start);
+    const ankleY = (heightAt?.(foot.x, foot.z) ?? this.origin.y) + leg.restEnd.y + foot.lift;
+    const k = knee ?? Math.max(KNEE_FLOOR, pose.kneeTarget[side]);
+    const d2 = leg.upperLength ** 2 + leg.lowerLength ** 2 + 2 * leg.upperLength * leg.lowerLength * Math.cos(k);
+    const out = (this.start.x - foot.x) ** 2 + (this.start.z - foot.z) ** 2;
+    const across = out - softplus(out - ACROSS_CAP * d2, 0.03 * d2);
+    return this.target.y + ankleY + Math.sqrt(Math.max(0, d2 - across)) - this.start.y;
   }
 
   /**
@@ -426,8 +575,9 @@ export class BeachRunRig {
     this.direction.set(foot.x, ground + leg.restEnd.y + foot.lift, foot.z).sub(this.start);
     const distance = this.direction.length();
     const length = (k: number) => Math.sqrt(leg.upperLength ** 2 + leg.lowerLength ** 2 + 2 * leg.upperLength * leg.lowerLength * Math.cos(k));
-    const soft = length(10 * Math.PI / 180);
-    const most = length(3 * Math.PI / 180);
+    // Walk round 5 keeps the landing knee off the straight (its plan lands it at the contact knee).
+    const soft = length((pose.plan.on ? REACH_SMOOTH[0] : 10) * Math.PI / 180);
+    const most = length((pose.plan.on ? REACH_SMOOTH[1] : 3) * Math.PI / 180);
     if (!(distance > soft)) return;
     const limited = soft + (most - soft) * Math.tanh((distance - soft) / (most - soft));
     const kept = distance + (limited - distance) * Math.min(1, pose.ref);
@@ -475,4 +625,89 @@ export class BeachRunRig {
     bone.quaternion.copy(bone.parent!.getWorldQuaternion(this.parent).invert().multiply(this.world)).normalize();
     bone.updateMatrixWorld(true);
   }
+}
+
+/** Walk round 5: how long the hips take to close the gap the bridge ends with (s). */
+const SETTLE_TIME = 0.1;
+/** Walk round 5: the bridge is no longer re-planned this close to its end (s). */
+export const FREEZE_TIME = 0.05;
+/** Walk round 5: the straightest knee (deg) a planted leg on its heel or flat is posed at, and the soft cap's width (m). */
+export const CAP_SMOOTH = [4, 0.004];
+
+/**
+ * Walk round 5: a gap of height `y`, speed `v` and acceleration `a` at time 0 closing to nothing by `T` on a quintic;
+ * its value, speed and acceleration at `t`.
+ */
+export function settleGap(y: number, v: number, a: number, t: number, T: number): { y: number; v: number; a: number } {
+  if (t >= T) return { y: 0, v: 0, a: 0 };
+  // p(t) = y + v t + a/2 t^2 + c3 t^3 + c4 t^4 + c5 t^5 with p, p', p'' zero at T.
+  const T2 = T * T;
+  const c3 = -(20 * y + 12 * v * T + 3 * a * T2) / (2 * T2 * T);
+  const c4 = (30 * y + 16 * v * T + 3 * a * T2) / (2 * T2 * T2);
+  const c5 = -(12 * y + 6 * v * T + a * T2) / (2 * T2 * T2 * T);
+  return {
+    y: y + v * t + a / 2 * t * t + c3 * t ** 3 + c4 * t ** 4 + c5 * t ** 5,
+    v: v + a * t + 3 * c3 * t * t + 4 * c4 * t ** 3 + 5 * c5 * t ** 4,
+    a: a + 6 * c3 * t + 12 * c4 * t * t + 20 * c5 * t ** 3,
+  };
+}
+
+/**
+ * Walk round 5: one frame along the hips' bridge. The polynomial in time starts at the last frame (`dt` ago) with height
+ * `y`, speed `v` and acceleration `a`, ends `tauE` s from now at `yE`, `vE`, `aE`, and passes through `yC` at `tauC`
+ * with speed `vC` if that is ahead (degree 7; degree 5 without it). Returns the height, speed and acceleration now and
+ * the polynomial's largest jerk over its span. A span shorter than half a frame lands on the end.
+ */
+export function bridgeStep(y: number, v: number, a: number, dt: number, yE: number, vE: number, aE: number, tauE: number, tauC: number, yC: number, vC = NaN,
+  out: number[] = []): { y: number; v: number; a: number; jerk: number } {
+  const T = tauE + dt;
+  if (!(tauE > dt * 0.5)) { out.length = 0; return { y: yE, v: vE, a: aE, jerk: 0 }; }
+  const waypoint = tauC > dt * 0.5 && tauC < tauE - dt * 0.5;
+  const withRate = waypoint && Number.isFinite(vC);
+  const n = 3 + (waypoint ? 1 : 0) + (withRate ? 1 : 0);
+  const c = new Array<number>(3 + n).fill(0);
+  c[0] = y; c[1] = v; c[2] = a / 2;
+  const pow = (x: number, k: number) => (k < 0 ? 0 : x ** k);
+  // d-th derivative of x^k, and of the known part (c0..c2).
+  const term = (x: number, k: number, d: number) => { let f = 1; for (let j = 0; j < d; j += 1) f *= k - j; return f * pow(x, k - d); };
+  const known = (x: number, d: number) => term(x, 0, d) * c[0] + term(x, 1, d) * c[1] + term(x, 2, d) * c[2];
+  const m: number[][] = [];
+  const row = (x: number, d: number, value: number) => m.push([...Array.from({ length: n }, (_, i) => term(x, i + 3, d)), value - known(x, d)]);
+  row(T, 0, yE);
+  row(T, 1, vE);
+  row(T, 2, aE);
+  if (waypoint) row(tauC + dt, 0, yC);
+  if (withRate) row(tauC + dt, 1, vC);
+  for (let col = 0; col < n; col += 1) {
+    let pivot = col;
+    for (let r = col + 1; r < n; r += 1) if (Math.abs(m[r][col]) > Math.abs(m[pivot][col])) pivot = r;
+    [m[col], m[pivot]] = [m[pivot], m[col]];
+    for (let r = col + 1; r < n; r += 1) {
+      const f = m[r][col] / m[col][col];
+      for (let k = col; k <= n; k += 1) m[r][k] -= f * m[col][k];
+    }
+  }
+  for (let r = n - 1; r >= 0; r -= 1) {
+    let sum = m[r][n];
+    for (let k = r + 1; k < n; k += 1) sum -= m[r][k] * c[k + 3];
+    c[r + 3] = sum / m[r][r];
+  }
+  const p = (x: number, d: number) => { let out = 0; for (let k = 0; k < c.length; k += 1) out += c[k] * term(x, k, d); return out; };
+  let jerk = 0;
+  for (let i = 0; i <= 16; i += 1) jerk = Math.max(jerk, Math.abs(p(T * i / 16, 3)));
+  out.length = 0;
+  out.push(...c);
+  return { y: p(dt, 0), v: p(dt, 1), a: p(dt, 2), jerk };
+}
+
+/** Walk round 5: a polynomial's (coefficients `c`) height, speed and acceleration at `x`, and its jerk there. */
+export function evalPoly(c: readonly number[], x: number): { y: number; v: number; a: number; jerk: number } {
+  let y = 0; let v = 0; let a = 0; let j = 0;
+  for (let k = 0; k < c.length; k += 1) {
+    y += c[k] * x ** k;
+    if (k >= 1) v += k * c[k] * x ** (k - 1);
+    if (k >= 2) a += k * (k - 1) * c[k] * x ** (k - 2);
+    if (k >= 3) j += k * (k - 1) * (k - 2) * c[k] * x ** (k - 3);
+  }
+  return { y, v, a, jerk: Math.abs(j) };
 }

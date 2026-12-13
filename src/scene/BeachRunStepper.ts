@@ -1,9 +1,9 @@
-import { Vector3 } from 'three';
+import { Vector2, Vector3 } from 'three';
 import type { BeachFootContact, BeachFootPlacement } from './BeachWalkRig';
 import type { BeachRunPose } from './BeachRunRig';
 import { BRAKING, createRunGait, groundAcceleration, groundSpeedShare, paceToSpeed, runGait, turnRate, type GroundFeel, type RunGait } from './beachRunGait';
 import type { SurferSex } from '../game/SurferChoice';
-import { REF_SPEED, smoother, stanceKnee, swingAngles, WALK_FIGURES, WALK_GAIT_TUNING, type WalkFigures } from './walkGaitRef';
+import { REF_SPEED, smoother, stanceKnee, swingAngles, WALK_FIGURES, WALK_GAIT_TUNING, WALK_SMOOTH_TUNING, type WalkFigures } from './walkGaitRef';
 
 /**
  * Beach run round 2 (`?beachWalk=run`): the walk-to-run stepping. Unlike the walk's one-foot-at-a-time steps, each
@@ -43,6 +43,12 @@ const TETHER = 0.95;
 /** Walk round 4: the share of the straight leg past which a pushing foot leaves the sand. */
 const REACH_SHARE = 0.998;
 /** Walk round 4: the share of the straight leg from which the steps quicken. */
+/** Walk round 5: a swing that ends this near its landing (m) lands there. */
+const LAND_KEEP = 0.01;
+/** Walk round 5: how fast a stopped walker's feet settle flat (rad/s, critically damped). */
+const SETTLE_RATE = 14;
+/** Walk round 5: the share of the stance over which the landing leg's cap on the hips lets go, ending where they ride it. */
+const CAP_FADE = 0.05;
 const HURRY_FROM = 0.96;
 /** Walk round 4: the fastest a foot leaves the sand (m/s) and turns as it leaves (rad/s). */
 const LEAVE_SPEED = 3;
@@ -73,7 +79,7 @@ const GRAVITY = 9.81;
 const MIN_CADENCE = 1.5;
 
 /** Walk round 4: the rig's leg, as the reference walk's swing needs it (the hip joints as last posed, walker frame). */
-interface RefLeg { thighLength: number; shinLength: number; hipJoints: Record<'left' | 'right', Vector3> }
+interface RefLeg { thighLength: number; shinLength: number; hipJoints: Record<'left' | 'right', Vector3>; planRise?(dt: number): number }
 
 interface FootState {
   stance: boolean;
@@ -95,6 +101,10 @@ interface FootState {
   /** Walk round 4: the stance weight a foot that left early (out of reach) still holds the hips with, and for how long (s). */
   release: number;
   releaseT: number;
+  /** Walk round 5: the swing's share when its approach to the landing began (-1 before), and the ankle then (world) and its velocity. */
+  approachT: number;
+  ap0: Vector3;
+  av0: Vector3;
   /** The flat-foot ankle where the foot is planted (stance) or will land (swing). */
   plant: Vector3;
   /** The ankle as it left the sand: position (y = lift) and pitch and heading. */
@@ -120,11 +130,11 @@ export class BeachRunStepper {
   private readonly state: Record<Side, FootState> = {
     left: {
       stance: true, plant: new Vector3(), from: new Vector3(), fromPitch: 0, fromHeading: 0, swingFrom: 0, lastPsi: 0, e0: new Vector3(), fromY: 0,
-      last: new Vector3(), velocity: new Vector3(), lastPitch: 0, pitchRate: 0, d0: new Vector3(), dp0: 0, release: 0, releaseT: 0,
+      last: new Vector3(), velocity: new Vector3(), lastPitch: 0, pitchRate: 0, d0: new Vector3(), dp0: 0, release: 0, releaseT: 0, approachT: -1, ap0: new Vector3(), av0: new Vector3(),
     },
     right: {
       stance: true, plant: new Vector3(), from: new Vector3(), fromPitch: 0, fromHeading: 0, swingFrom: 0, lastPsi: 0, e0: new Vector3(), fromY: 0,
-      last: new Vector3(), velocity: new Vector3(), lastPitch: 0, pitchRate: 0, d0: new Vector3(), dp0: 0, release: 0, releaseT: 0,
+      last: new Vector3(), velocity: new Vector3(), lastPitch: 0, pitchRate: 0, d0: new Vector3(), dp0: 0, release: 0, releaseT: 0, approachT: -1, ap0: new Vector3(), av0: new Vector3(),
     },
   };
   /** Walk round 4 (`?walkGait=ref`): the reference walk's figures for the body's sex, and its weight (1 - gait.run). */
@@ -151,12 +161,20 @@ export class BeachRunStepper {
   private readonly fkA = new Vector3();
   private readonly fkRate = new Vector3();
   private readonly landRate = new Vector3();
+  /** Walk round 5: each foot's pitch rate (x) and lift rate (y) as it settles flat at a stop. */
+  private readonly settling: Record<Side, Vector2> = { left: new Vector2(), right: new Vector2() };
 
   /** `ankleHeight` and `ballForward` are the rig's foot (the ankle's rest height, the ball ahead of the ankle). */
   constructor(private readonly foot: { ankleHeight: number; ballForward: number; heelBack: number; legLength: number } & Partial<RefLeg>,
-    walk?: { ref: boolean; sex: SurferSex }) {
+    walk?: { ref: boolean; sex: SurferSex; smooth?: boolean }) {
     if (walk?.ref && foot.thighLength && foot.shinLength && foot.hipJoints) this.figures = WALK_FIGURES[walk.sex];
+    this.smoothWalk = this.figures !== undefined && walk?.smooth === true;
+    this.sex = walk?.sex ?? 'male';
   }
+
+  /** Walk round 5: whether the smooth walk is on (`?walkGait=smooth`, on top of round 4's figures). */
+  readonly smoothWalk: boolean;
+  private readonly sex: SurferSex;
 
   /** Walk round 4: whether the reference walk is on (`?walkGait=ref`). */
   get reference(): boolean {
@@ -252,13 +270,35 @@ export class BeachRunStepper {
         return Math.hypot(this.state[side].plant.x - rest.x, this.state[side].plant.z - rest.z) + 0.3 * Math.abs(angleTo(this.feet[side].heading, toward));
       };
       this.phase = off('left') >= off('right') ? g.duty : (g.duty + 0.5) % 1;
+      // Walk round 5: each foot's last share is where the stride starts, so the first swing starts at its toe-off (round
+      // 4 kept the share the walker last stopped with, and the first frame could draw the foot well into its swing).
+      if (this.smoothWalk) {
+        this.state.left.lastPsi = this.phase;
+        this.state.right.lastPsi = (this.phase + 0.5) % 1;
+      }
     }
     if (!this.idle) {
       this.phase = (this.phase + dt * Math.max(MIN_CADENCE, g.cadence) / 2 * this.hurry(position, heading, terrain)) % 1;
       this.stepFeet(dt, position, heading, terrain);
-      if (!wantsMove && this.state.left.stance && this.state.right.stance && this.atRest(position, heading)) this.idle = true;
+      if (!wantsMove && this.state.left.stance && this.state.right.stance && this.atRest(position, heading)) {
+        this.idle = true;
+        // Walk round 5: the feet settle flat from how they were moving (a foot just landed is still on its heel).
+        if (this.smoothWalk) for (const side of SIDES) this.settling[side].set(this.state[side].pitchRate, this.state[side].velocity.y);
+      }
     }
-    if (this.idle) for (const side of SIDES) { this.feet[side].lift = 0; this.feet[side].pitch = 0; this.down[side] = true; }
+    if (this.idle && this.smoothWalk) {
+      // A critically damped settle to flat, so neither the foot's turn nor its height stops in a frame.
+      const k = SETTLE_RATE;
+      for (const side of SIDES) {
+        const foot = this.feet[side];
+        const v = this.settling[side];
+        v.x += (-k * k * foot.pitch - 2 * k * v.x) * dt;
+        v.y += (-k * k * foot.lift - 2 * k * v.y) * dt;
+        foot.pitch += v.x * dt;
+        foot.lift += v.y * dt;
+        this.down[side] = true;
+      }
+    } else if (this.idle) for (const side of SIDES) { this.feet[side].lift = 0; this.feet[side].pitch = 0; this.down[side] = true; }
 
     // The body's channels.
     const w = this.idle ? 0 : Math.min(1, this.speed / 0.6);
@@ -289,6 +329,7 @@ export class BeachRunStepper {
     pose.armSwing = -g.armSwing * Math.cos(cycle) * w + 0.06 * g.run;
     pose.elbow = g.elbow * Math.max(w, 0.4) + 0.35 * (1 - Math.max(w, 0.4));
     if (this.figures) this.refBody(pose, cycle, w);
+    if (this.smoothWalk) this.smoothPlan(pose, position, heading, terrain);
     const look = Math.max(-0.35, Math.min(0.35, (error - turned) * 0.6));
     this.headYaw += (look - this.headYaw) * (1 - Math.exp(-10 * dt));
     pose.headYaw = this.headYaw;
@@ -431,8 +472,12 @@ export class BeachRunStepper {
         // Where the swing put it: the flat ankle under the landing ankle (the landing pitch's offset taken off).
         foot.heading = heading;
         const touch = this.ankleAt(this.scratch.set(0, 0, 0), heading, this.stancePitch(0), this.probe);
-        s.plant.set(foot.x - touch.x, 0, foot.z - touch.z);
-        this.ankleAt(s.plant, foot.heading, this.stancePitch(0), foot);
+        // Walk round 5: the swing's approach ended on its landing (still in s.plant) at the heel's speed, so the foot
+        // lands there and rolls on from it this frame, rather than standing a frame where the swing last drew it.
+        const onApproach = this.smoothWalk && this.refWeight > 0 && s.approachT >= 0
+          && Math.hypot(s.plant.x + touch.x - foot.x, s.plant.z + touch.z - foot.z) < LAND_KEEP;
+        if (!onApproach) s.plant.set(foot.x - touch.x, 0, foot.z - touch.z);
+        this.ankleAt(s.plant, foot.heading, this.stancePitch(onApproach ? psi / g.duty : 0), foot);
         if (Math.hypot(s.plant.x - s.from.x, s.plant.z - s.from.z) > 0.015 && terrain.canWalk(s.plant.x, s.plant.z)) {
           this.landed.push({
             side, heading: foot.heading, length: FOOT_LENGTH,
@@ -442,6 +487,7 @@ export class BeachRunStepper {
       } else if (!stance && s.stance) {
         s.stance = false;
         s.from.set(foot.x, foot.lift, foot.z);
+        s.approachT = -1;
         s.fromPitch = foot.pitch;
         s.fromHeading = foot.heading;
         if (this.figures) {
@@ -547,10 +593,10 @@ export class BeachRunStepper {
     g.pelvisTurn += w * (fig.pelvisTurn - 4 * DEG) * smooth(v / REF_SPEED);
     g.chestTurn += w * (fig.shoulderTurn - 3 * DEG) * smooth(v / REF_SPEED);
     // The heel lands about 15 deg toes up (the shank's lean, the ankle neutral); toe-off about 55 deg toes down.
-    g.landPitch += w * 5 * DEG * smooth(v / 1.2);
+    g.landPitch += (this.smoothWalk ? w * WALK_SMOOTH_TUNING.landPitch : w * 5 * DEG) * smooth(v / 1.2);
     g.pushPitch += w * 10 * DEG * smooth(v / 1.2);
     // The heel lands ahead of the hips by the body's figure (the leg nearly straight at contact).
-    g.landAhead += w * (fig.landAhead - 0.42);
+    g.landAhead += w * ((this.smoothWalk ? WALK_SMOOTH_TUNING.landAhead[this.sex] : fig.landAhead) - 0.42);
   }
 
   /** Walk round 4: the knee targets the hips follow, the pelvis's drop, the hips' sway and the free arm. */
@@ -574,7 +620,7 @@ export class BeachRunStepper {
         pose.kneeWeight[side] = 1 - smoother((psi - 0.5) / Math.max(0.04, g.duty - 0.51));
         pose.pushSolve[side] = smoother((psi - 0.4) / 0.08);
       } else {
-        pose.kneeTarget[side] = swingAngles(psi, fig.kneePeak, amp, this.angles).knee;
+        pose.kneeTarget[side] = swingAngles(psi, fig.kneePeak, amp, this.angles, this.smoothWalk).knee;
         pose.kneeWeight[side] = smoother((psi - 0.75) / 0.25);
         pose.pushSolve[side] = 0;
         // A foot that left early lets go of the hips over RELEASE_TIME (the hips do not jump up in a frame).
@@ -600,9 +646,106 @@ export class BeachRunStepper {
     pose.elbow += (elbow - pose.elbow) * w;
   }
 
+  /**
+   * Walk round 5: how far the root must rise from where it was last posed for `side`'s leg to reach its foot at its knee
+   * target `tau` s from now (m): the walker carried on at its speed and heading, the hip joint where it was last posed
+   * against the root, the foot planted (or, swinging, at its landing) and turned by the stance's rocker at that share.
+   * The rig's exact solve of the same rule is `BeachRunRig.legHeight`. `knee` (rad) overrides the target.
+   */
+  private predictRise(side: Side, tau: number, position: Vector3, heading: number, terrain: RunTerrain, knee?: number): number {
+    const g = this.gait;
+    const fig = this.figures!;
+    const s = this.state[side];
+    const stride = 2 / Math.max(MIN_CADENCE, g.cadence);
+    const psi0 = side === 'left' ? this.phase : (this.phase + 0.5) % 1;
+    let psi = psi0 + tau / stride;
+    if (!s.stance) psi -= 1;
+    const share = Math.max(0, psi);
+    const ankle = this.ankleAt(s.plant, s.stance ? this.feet[side].heading : heading, this.stancePitch(Math.min(1, share / g.duty)), this.probe2);
+    const ay = terrain.heightAt(ankle.x, ankle.z) + this.foot.ankleHeight + ankle.lift;
+    const L1 = this.foot.thighLength!;
+    const L2 = this.foot.shinLength!;
+    const k = Math.max(2.5 * DEG, knee ?? stanceKnee(share, fig.kneeLoad, this.amplitude));
+    const d2 = L1 * L1 + L2 * L2 + 2 * L1 * L2 * Math.cos(k);
+    const j = this.foot.hipJoints![side];
+    const sin = Math.sin(heading);
+    const cos = Math.cos(heading);
+    const travel = this.speed * tau;
+    const rx = position.x + sin * travel;
+    const rz = position.z + cos * travel;
+    const hx = rx + cos * j.x + sin * j.z;
+    const hz = rz - sin * j.x + cos * j.z;
+    const out = (hx - ankle.x) ** 2 + (hz - ankle.z) ** 2;
+    const across = out - softplus(out - 0.5 * d2, 0.03 * d2);
+    return ay + Math.sqrt(Math.max(0, d2 - across)) - (terrain.heightAt(rx, rz) + j.y);
+  }
+
+  /**
+   * Walk round 5 (`?walkGait=smooth`): the hips' plan. In mid-stance (a planted leg between WALK_SMOOTH_TUNING.followFrom and
+   * WALK_SMOOTH_TUNING.followTo of its stride) the hips ride on that leg at its knee target, as round 4's. From there to the
+   * leading leg's WALK_SMOOTH_TUNING.followFrom they are carried on a polynomial bridge (the rig's `bridgeStep`) to that leg's
+   * height, slope and curvature, through its height at contact with the contact knee. Neither leg's knee is held to its
+   * target on the bridge: the trailing foot rolls up on its ball (push-off) and the leading knee bends as it loads.
+   */
+  private smoothPlan(pose: BeachRunPose, position: Vector3, heading: number, terrain: RunTerrain): void {
+    const plan = pose.plan;
+    plan.on = this.refWeight > 0;
+    if (!plan.on) return;
+    const stride = 2 / Math.max(MIN_CADENCE, this.gait.cadence);
+    const psiOf = (side: Side) => (side === 'left' ? this.phase : (this.phase + 0.5) % 1);
+    // The landing leg's reach caps the hips from just after its contact until the hips ride it.
+    const f = WALK_SMOOTH_TUNING.followFrom;
+    for (const side of SIDES) {
+      const psi = psiOf(side);
+      plan.planted[side] = this.state[side].stance && psi < 0.5 ? smoother(psi / WALK_SMOOTH_TUNING.capFrom) * (1 - smoother((psi - f + CAP_FADE) / CAP_FADE)) : 0;
+    }
+    const rise = (side: Side, tau: number, knee?: number) => this.predictRise(side, tau, position, heading, terrain, knee);
+    const rates = (side: Side, tau: number) => {
+      const e = SMOOTH_PROBE;
+      const a = rise(side, tau - e);
+      const b = rise(side, tau);
+      const c = rise(side, tau + e);
+      return { v: (c - a) / (2 * e), a: (c - 2 * b + a) / (e * e) };
+    };
+    let follow: Side | undefined;
+    for (const side of SIDES) {
+      const psi = psiOf(side);
+      if (this.state[side].stance && psi >= WALK_SMOOTH_TUNING.followFrom && psi <= WALK_SMOOTH_TUNING.followTo) follow = side;
+    }
+    if (follow) {
+      const r = rates(follow, 0);
+      plan.owner = follow;
+      plan.bridge = false;
+      plan.vNow = r.v;
+      plan.aNow = r.a;
+      plan.tauC = -1;
+      return;
+    }
+    // The trailing leg is past its mid-stance (its share in WALK_SMOOTH_TUNING.followTo, WALK_SMOOTH_TUNING.followTo + 0.5]; the other leads.
+    const late = psiOf('left') - WALK_SMOOTH_TUNING.followTo;
+    const trail: Side = late > 0 && late <= 0.5 ? 'left' : 'right';
+    const lead: Side = trail === 'left' ? 'right' : 'left';
+    const psiLead = psiOf(lead);
+    const landed = this.state[lead].stance && psiLead < 0.5;
+    plan.owner = landed || !this.state[trail].stance ? lead : trail;
+    plan.bridge = true;
+    plan.tauC = landed ? -1 : (1 - psiLead) * stride;
+    plan.tauE = ((WALK_SMOOTH_TUNING.followFrom - psiLead + 1) % 1) * stride;
+    const now = rise(plan.owner, 0);
+    plan.dE = rise(lead, plan.tauE) - now;
+    const end = rates(lead, plan.tauE);
+    plan.vE = end.v;
+    plan.aE = end.a;
+    plan.dC = plan.tauC > 0 ? rise(lead, plan.tauC, WALK_SMOOTH_TUNING.contactKnee) - now : 0;
+    plan.vC = WALK_SMOOTH_TUNING.contactRate;
+    const r = rates(plan.owner, 0);
+    plan.vNow = r.v;
+    plan.aNow = r.a;
+  }
+
   /** Walk round 4: the swing ankle (world) by forward kinematics from the hip joint, at a share of the stride. */
   private swingFk(side: Side, share: number, position: Vector3, heading: number, out: Vector3): Vector3 {
-    const a = swingAngles(share, this.figures!.kneePeak, this.amplitude, this.angles);
+    const a = swingAngles(share, this.figures!.kneePeak, this.amplitude, this.angles, this.smoothWalk);
     const L1 = this.foot.thighLength!;
     const L2 = this.foot.shinLength!;
     const j = this.foot.hipJoints![side];
@@ -676,7 +819,7 @@ export class BeachRunStepper {
 
   /** The swing foot's pitch (+ toes down) the angles give: the shank's lean and the ankle. */
   private swingPitch(share: number): number {
-    const a = swingAngles(share, this.figures!.kneePeak, this.amplitude, this.angles);
+    const a = swingAngles(share, this.figures!.kneePeak, this.amplitude, this.angles, this.smoothWalk);
     return -(a.thigh - a.knee) - a.ankle;
   }
 
@@ -699,11 +842,17 @@ export class BeachRunStepper {
     const travel = this.speed * (1 - psi) * stride;
     // And the hips will have come down into the double support by then: as low as the two legs allow at their knee
     // targets for the landing (the rig's smooth minimum at that moment), against the height they are at now.
-    const hipNow = position.y + this.foot.hipJoints![side].y;
-    const hipThen = this.landingHips(side, position, heading, travel, end, endY, terrain);
+    // Walk round 5: the hip joint as it will be posed this frame (the plan's rise since it was last posed), not a frame late.
+    const lag = this.smoothWalk ? this.foot.planRise?.(dt) ?? 0 : 0;
+    const hipNow = position.y + this.foot.hipJoints![side].y + (lag ? lag : 0);
+    // Walk round 5: the hips' plan passes through the landing leg's height at contact with the contact knee.
+    const hipThen = this.smoothWalk ? hipNow + this.predictRise(side, (1 - psi) * stride, position, heading, terrain, WALK_SMOOTH_TUNING.contactKnee)
+      : this.landingHips(side, position, heading, travel, end, endY, terrain);
     const fkEnd = this.swingFk(side, 1, position, heading, this.fkEnd);
-    const e1 = fkEnd.set(end.x - fkEnd.x - Math.sin(heading) * travel, endY - fkEnd.y + (hipNow - hipThen) * (1 - smoother((t - 0.8) / 0.2)), end.z - fkEnd.z - Math.cos(heading) * travel);
+    if (lag) fkEnd.y += lag;
+    const e1 = fkEnd.set(end.x - fkEnd.x - Math.sin(heading) * travel, endY - fkEnd.y + (hipNow - hipThen) * (1 - (this.smoothWalk ? smoother((t - 1 + WALK_SMOOTH_TUNING.landingFade) / WALK_SMOOTH_TUNING.landingFade) : smoother((t - 0.8) / 0.2))), end.z - fkEnd.z - Math.cos(heading) * travel);
     const fk = this.swingFk(side, psi, position, heading, this.fk);
+    if (lag) fk.y += lag;
     // The gap to where the foot left fades by mid-swing, the gap to the landing comes in from 30 % (each with no speed
     // of its own at either end), so the late swing is the curves' own leg and stays within its reach.
     const k0 = smoother(t / 0.5);
@@ -714,7 +863,7 @@ export class BeachRunStepper {
     const u0 = Math.min(1, t / HERMITE_SPAN);
     const u1 = Math.min(1, (1 - t) / HERMITE_SPAN);
     const h0 = span * t * (1 - u0) * (1 - u0);
-    const h1 = -span * (1 - t) * (1 - u1) * (1 - u1);
+    const h1 = -span * (1 - t) * (1 - u1) * (1 - u1) * (this.smoothWalk ? WALK_SMOOTH_TUNING.landingMatch : 1);
     const d1 = this.fkVelocity(side, 1, position, heading, stride, this.fkRate);
     this.landingVelocity(heading, stride, this.landRate);
     d1.subVectors(this.landRate, d1);
@@ -743,6 +892,37 @@ export class BeachRunStepper {
       z = s.from.z + (end.z - s.from.z) * along + (z - s.from.z - (end.z - s.from.z) * along) * w;
       lift = lift3 + (lift - lift3) * w;
       pitch = pitch3 + (pitch - pitch3) * w;
+    }
+    if (this.smoothWalk && w > 0) {
+      // Walk round 5: over the swing's last APPROACH share the ankle goes from where and how fast it was last drawn to
+      // its landing at the heel's own speed there, so the heel meets the sand without being stopped.
+      const from = 1 - WALK_SMOOTH_TUNING.approach;
+      if (t >= from && t < 1) {
+        if (!(s.approachT >= 0)) {
+          s.approachT = t;
+          s.ap0.copy(s.last);
+          s.av0.copy(s.velocity);
+        }
+        const T = Math.max(1e-4, (1 - s.approachT) * span);
+        const u = Math.min(1, (t - s.approachT) / Math.max(1e-6, 1 - s.approachT));
+        // A quintic: it leaves at the drawn ankle's speed and arrives at the heel's with no acceleration of its own, as
+        // the planted foot has none.
+        const u3 = u * u * u;
+        const u4 = u3 * u;
+        const u5 = u4 * u;
+        const h00 = 1 - 10 * u3 + 15 * u4 - 6 * u5;
+        const h10 = u - 6 * u3 + 8 * u4 - 3 * u5;
+        const h01 = 10 * u3 - 15 * u4 + 6 * u5;
+        const h11 = -4 * u3 + 7 * u4 - 3 * u5;
+        const k = w * smoother(u / WALK_SMOOTH_TUNING.approachBlend);
+        const r = WALK_SMOOTH_TUNING.approachRate;
+        const ax = h00 * s.ap0.x + h10 * T * s.av0.x + h01 * end.x + h11 * T * this.landRate.x * r;
+        const ay = h00 * s.ap0.y + h10 * T * s.av0.y + h01 * endY + h11 * T * this.landRate.y * r;
+        const az = h00 * s.ap0.z + h10 * T * s.av0.z + h01 * end.z + h11 * T * this.landRate.z * r;
+        x += (ax - x) * k;
+        z += (az - z) * k;
+        lift += (ay - terrain.heightAt(x, z) - a - lift) * k;
+      }
     }
     const limit = (Math.max(4.5, 3 * this.speed) + 4 * w) * dt;
     const move = Math.hypot(x - foot.x, z - foot.z);
@@ -783,7 +963,17 @@ export class BeachRunStepper {
       const w = this.refWeight;
       const settle = 0.08 / g.duty + (0.12 + 0.06 * (1 - g.run) - 0.08 / g.duty) * (1 - w);
       const roll = 0.46 / g.duty + (0.5 - 0.1 * g.run - 0.46 / g.duty) * (1 - w);
-      if (t < settle) return g.landPitch * (1 - smoother(t / settle));
+      if (t < settle) {
+        if (this.smoothWalk && WALK_SMOOTH_TUNING.heelRoll > 0) {
+          // Walk round 5: the foot comes down about the heel at the turn the swing brought it in with (a cubic to flat).
+          const u = t / settle;
+          const stride = 2 / Math.max(MIN_CADENCE, g.cadence);
+          const rate = Math.max(0, Math.min(6, this.swingPitchRate(1, stride))) * WALK_SMOOTH_TUNING.heelRoll;
+          const slope = Math.min(rate * g.duty * stride * settle, -2.5 * g.landPitch);
+          return g.landPitch * (2 * u * u * u - 3 * u * u + 1) + slope * (u * u * u - 2 * u * u + u);
+        }
+        return g.landPitch * (1 - smoother(t / settle));
+      }
       if (t < roll) return 0;
       const x = (t - roll) / (1 - roll);
       // Rising slowly from flat, and still rising at toe-off (the swing carries the foot on), so its speed is continuous.
@@ -833,6 +1023,8 @@ const DEG = Math.PI / 180;
 const SOFT_MIN_HIPS = 0.004;
 /** Walk round 4: the share of the swing over which its start and end speeds are matched. */
 const HERMITE_SPAN = 0.35;
+/** Walk round 5: where in its stride a planted leg carries the hips alone, the contact knee (rad), the rates' probe (s). */
+const SMOOTH_PROBE = 1 / 240;
 /** Walk round 4: the walk's braking, m/s^2 (round 3: BRAKING at every pace). */
 const WALK_BRAKING = 2.6;
 
