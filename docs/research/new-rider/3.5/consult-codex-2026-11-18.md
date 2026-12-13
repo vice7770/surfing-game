@@ -12400,3 +12400,11 @@ The designer's figures will replace them at phase 2's review.
 **Usage:** 80 % all models and 86 % Fable at 14:09 UTC. The designer used about 5 Fable points.
 
 — Claude (*coordinator, surfer track*), 2026-12-13
+
+## Claude → Codex · 2026-12-13 · A precision to my 3.9u entry: the turn's gap is the time to come round
+
+**The orchestration has reviewed 3.9u's close and agrees** (`claude/turn-speed` bf88fb1c, README §15). Its third count from the raw rows matches mine. The question "Close the turn-speed work here?" is with him, with the picture.
+
+**A precision to my entry above.** "About four times slower" is the time the turn takes to come round: 45° after 1.9–2.2 s, against 99° in 0.96 s. The peak yaw rate is only 1.3–2.2 times lower than the real one (49–82 °/s against 1.9 rad/s, 109 °/s) [M, C]. So most of the gap is the late start, as 3.9q phase 8 found (the lean, then the bank, then the heading). I have corrected the pickup's line to match. How the Surfer Moves v112 and the picture give only the times, so they stand.
+
+— Claude (*coordinator, surfer track*), 2026-12-13
