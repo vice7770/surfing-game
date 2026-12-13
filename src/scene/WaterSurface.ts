@@ -35,7 +35,7 @@ import { rippleStrength, rippleTexture, waterRipplePars } from './water/rippleTe
 import { CLASSIC_ROUGHNESS, RICH_BASE_ROUGHNESS, waterSpecularPars } from './water/specular';
 import { waterStreakPars } from './water/streaks';
 import { packTubeTextures, tubeColumnCount, waterNoCarvePars, waterTubePars } from './water/tubeCarve';
-import { TUBE_CAPACITY, TUBE_STRIDE, carveGrid } from '../wave/tubeTable';
+import { TUBE_CAPACITY, TUBE_STRIDE, carveAt, carveGrid } from '../wave/tubeTable';
 import { ROLLER_SLOTS, ROLLER_STRIDE } from '../wave/SpillingRoller';
 import { classicRollerFoam, richRollerFoam, richRollerNormal, rollerCrestLight, rollerNormal, waterRollerPars } from './water/rollerGlsl';
 import { rollerDrawnExtent } from './water/rollerLook';
@@ -146,9 +146,10 @@ float waterHeightAt( vec2 xz ) {
 }
 `;
 
+const beachDepthFragment = 'float beachWaterDepth = vWaterWorld.y - waterBedAt( vWaterWorld.xz );';
+
 // Both water looks light the same slopes the sand reflection sees.
 const beachNormalFragment = /* glsl */ `
-  float beachWaterDepth = vWaterWorld.y - waterBedAt( vWaterWorld.xz );
   vec3 beachWave = beachWaveAt(vWaterWorld.xz, beachWaterDepth);
   normal = normalize(normal + mat3(viewMatrix) * vec3(-beachWave.x, 0.0, -beachWave.y) * 0.44);`;
 
@@ -173,7 +174,9 @@ const beachWashFragment = /* glsl */ `
   // Open gaps in dense foam as it drains, including on the simple water look.
   float beachGaps = beachOpen + 0.85 * beachFoam * ( 1.0 - beachLace );
   float beachClear = ( 1.0 - beachReflection ) * beachGaps * ( 1.0 - 0.55 * beachLace );
-  diffuseColor.a *= beachFilm * ( 1.0 - beachTransmission * beachClear );
+  diffuseColor.a *= beachFilm * ( 1.0 - beachTransmission * beachClear );`;
+
+const beachImpactFragment = /* glsl */ `
   // A breaking little rim at impact. Keep the gaps in the foam and let
   // light catch the slopes even in the last few millimetres of wash.
   float impact = min(0.60, beachWave.z * (0.91 + 0.09 * beachLace));
@@ -342,7 +345,7 @@ export class WaterSurface {
   private readonly uniforms: Record<string, { value: unknown }>;
   private detailedFoam = true;
   private currentLook: WaterLook = 'classic';
-  private beachShoreline = false;
+  private beachShoreline: false | 'walk' | 'surf' = false;
   readonly beachRipples = new BeachRipples();
   /** `?waterNormals=vertex`: retain cubic displacement, interpolate its vertex slopes for shading. */
   private vertexNormals = devParam('waterNormals') === 'vertex';
@@ -444,8 +447,11 @@ export class WaterSurface {
       Object.assign(shader.uniforms, this.uniforms);
       // The roller's band, only at a spilling spot (S3), so every other spot's program is today's byte for byte.
       const roller = this.rollerEnabled;
-      if (this.beachShoreline) Object.assign(shader.uniforms, this.beachRipples.uniforms);
-      const wash = this.beachShoreline ? beachWashFragment : '';
+      const walking = this.beachShoreline === 'walk';
+      // Keep references stable when returning to a cached walking shader.
+      // Only that shader declares or uploads the step uniforms.
+      Object.assign(shader.uniforms, this.beachRipples.uniforms);
+      const wash = this.beachShoreline ? beachWashFragment + (walking ? beachImpactFragment : '') : '';
       if (this.effectiveLook === 'rich') {
         const richNormal = richNormalFragment({ ripples: true, churn: true, vertexNormals: this.vertexNormals });
         // The foam's freshness (web-ocean plan, item 7); `?foamFresh=off` compiles today's foam, byte for byte.
@@ -508,7 +514,7 @@ export class WaterSurface {
       if (this.rockBedEnabled) withRockBed(shader, { surface: 'waterHeight', xz: 'waterXZ' });
       shader.fragmentShader = this.withBeachShoreline(withNormalGuard(shader.fragmentShader));
     };
-    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}` : ''}${rockBedProgramKey(this.rockBedEnabled)}${this.beachShoreline ? '-beach-shoreline' : ''}`;
+    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}` : ''}${rockBedProgramKey(this.rockBedEnabled)}${this.beachShoreline ? '-beach-shoreline-' + this.beachShoreline : ''}`;
     // The glitter's mode (Sea detail, or a dev switch) changes the Rich program.
     onGlitterChange(() => {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
@@ -846,6 +852,27 @@ export class WaterSurface {
     return this.effectiveLook;
   }
 
+  /** Height for visual contact only. A negative dry-node offset, including
+   * the extension up the beach, must never leave water on a planted foot. */
+  readonly contactHeightAt = (x: number, z: number): number => {
+    const grid = this.source.grid;
+    if (z < grid.zMin || z >= grid.zMin + (grid.nz - 1) * grid.spacing) return -Infinity;
+    const lookup = this.effectiveLook === 'rich' ? sampleCubicHeight : sampleSurfaceHeight;
+    let height = lookup(this.surfaceData, grid, x, z);
+    const tubes = this.uniforms.waterTubeCount.value as number;
+    if (tubes > 0) {
+      // Match the mirror and the packed columns the shader kept. Most
+      // probes can skip the tube equations even when a wave is breaking.
+      const folded = grid.xMin + foldGridX((x - grid.xMin) / grid.spacing, grid.nx) * grid.spacing;
+      const width = this.source.tubeColumnWidth ?? grid.spacing;
+      const column = Math.floor(folded / width - 0.5) - (this.uniforms.waterTubeColumn0.value as number);
+      if (this.tubeColumnData[2 * column + 1] || this.tubeColumnData[2 * column + 3]) {
+        height = carveAt(this.tubeTexels, tubes, width, folded, z, height);
+      }
+    }
+    return height > sampleSurfaceBed(this.bedData, grid, x, z) + 0.001 ? height : -Infinity;
+  };
+
   /** Drawn depth at the wash edge, sampled from the shoreline-filled render grid. */
   beachDepthAt(x: number, z: number): number {
     const grid = this.source.grid;
@@ -861,10 +888,11 @@ export class WaterSurface {
     return sampleSurfaceBed(this.wetSand.memory, grid, x, z);
   }
 
-  /** From walking height, let the damp sand show through the thin front of the wash. */
-  setBeachShoreline(enabled: boolean): void {
-    if (this.beachShoreline === enabled) return;
-    this.beachShoreline = enabled;
+  /** Shallow transmission in both scenes. Only the walker displaces the film. */
+  setBeachShoreline(mode: false | 'walk' | 'surf'): void {
+    if (this.beachShoreline === mode) return;
+    this.beachShoreline = mode;
+    const enabled = !!mode;
     this.beachRipples.clear();
     const material = this.mesh.material;
     material.transparent = enabled;
@@ -875,9 +903,10 @@ export class WaterSurface {
 
   private withBeachShoreline(fragment: string): string {
     if (!this.beachShoreline) return fragment;
+    const walking = this.beachShoreline === 'walk';
     return fragment
-      .replace('#include <emissivemap_pars_fragment>', `#include <emissivemap_pars_fragment>\nuniform sampler2D waterBed;\n${waterBedLookup}\n${beachRipplePars}`)
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${beachNormalFragment}`)
+      .replace('#include <emissivemap_pars_fragment>', `#include <emissivemap_pars_fragment>\nuniform sampler2D waterBed;\n${waterBedLookup}\n${walking ? beachRipplePars : ''}`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${beachDepthFragment}\n${walking ? beachNormalFragment : ''}`)
       .replace('#include <opaque_fragment>', `
         if ( diffuseColor.a <= 0.001 ) discard;
         #include <opaque_fragment>

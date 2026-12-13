@@ -50,6 +50,8 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, isK
       // UVs authored in Blender run across each lock and down to its tip.
       material.roughness = 0.39;
       material.specularIntensity = 0.58;
+      material.clearcoat = 0.12;
+      material.clearcoatRoughness = 0.35;
       material.onBeforeCompile = shader => {
         shader.vertexShader = 'varying vec2 vStrand;\n' + shader.vertexShader.replace(
           '#include <begin_vertex>', '#include <begin_vertex>\nvStrand = uv;');
@@ -62,7 +64,7 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, isK
           diffuseColor.rgb = mix(vec3(0.066,0.032,0.016), vec3(0.72,0.455,0.20), gold * gold);
         `);
       };
-      return material;
+      return hairFinish(material);
     }
     const facialHair = /eyebrow|eyelash/i.test(source.name);
     material.color.multiplyScalar(0.74);
@@ -86,6 +88,7 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, isK
         `);
       };
     }
+    if (!facialHair) return hairFinish(material);
     // The thin brow atlas loses most of its fractional coverage in the mip chain.
     if (source.map && /eyebrow006/i.test(source.name)) {
       material.onBeforeCompile = (shader) => {
@@ -119,6 +122,29 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, isK
       };
     }
   }
+  return material;
+}
+
+/** Dry hair scatters light, saturated locks darken and catch narrow highlights.
+ * The uniform volume follows the actual cut, including the moving tips. */
+function hairFinish(material: MeshPhysicalMaterial) {
+  const before = material.onBeforeCompile;
+  material.customProgramCacheKey = () => 'surfer-hair-' + material.name;
+  material.onBeforeCompile = (shader, renderer) => {
+    before.call(material, shader, renderer);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        #ifdef OCEAN_CONTACT
+          float soaked = smoothstep(0.0, 0.93, vMoisture);
+          diffuseColor.rgb *= mix(vec3(1.09), vec3(0.43, 0.39, 0.36), soaked);
+          roughnessFactor = mix(min(0.74, roughnessFactor + 0.09), 0.28, soaked);
+        #endif`)
+      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+        #if defined(OCEAN_CONTACT) && defined(USE_CLEARCOAT)
+          material.clearcoat = mix(0.025, 0.32, soaked * soaked);
+          material.clearcoatRoughness = mix(0.48, 0.19, soaked);
+        #endif`);
+  };
   return material;
 }
 
@@ -186,12 +212,32 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
         float seam = max(seams.x, seams.y * (1.0 - accent));
         float side = smoothstep(-0.003, 0.003, vCoverage.w) * garmentA * (1.0 - accent);
         diffuseColor.rgb = mix(diffuseColor.rgb, uAccent, 0.075 * side);
-        diffuseColor.rgb *= 1.0 + fabric * weave.a * 1.15 - 0.48 * seam;`)
+        diffuseColor.rgb *= 1.0 + fabric * weave.a * 1.15 - 0.48 * seam;
+        #ifdef OCEAN_CONTACT
+          // The thin sheet of water drains first. Cloth stays dark after the
+          // sheen breaks up, even as the arm or foot lifts clear of the sea.
+          float wet = clamp(vMoisture + 0.45 * weave.a * vMoisture * (1.0 - vMoisture), 0.0, 1.0);
+          float surfaceFilm = pow(wet, 5.0);
+          diffuseColor.rgb *= mix(1.0 + 0.12 * fabric, mix(0.84, 0.57, fabric), wet);
+          // Beads in bind space, so highlights move with the skin. Fade the
+          // fine relief out below screen resolution.
+          vec2 dropUv = (vFace.xy + vec2(0.41, 0.22) * vFace.z) / 8.5;
+          vec2 cell = floor(dropUv);
+          vec2 centre = 0.25 + 0.5 * fract(sin(vec2(dot(cell, vec2(41.1, 23.7)), dot(cell, vec2(13.5, 57.1)))) * 3187.7);
+          vec2 radial = (fract(dropUv) - centre) * vec2(1.0, 0.79);
+          float bead = (1.0 - smoothstep(0.055, 0.17, length(radial))) * skinDetail * wet;
+        #endif`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         float clothRoughness = ${FABRIC_ROUGHNESS.toFixed(2)} + 0.55 * weave.b + 0.07 * garmentB + 0.08 * side - 0.10 * seam;
-        roughnessFactor = mix(roughnessFactor, clothRoughness, fabric);`)
+        roughnessFactor = mix(roughnessFactor, clothRoughness, fabric);
+        #ifdef OCEAN_CONTACT
+          roughnessFactor = clamp(roughnessFactor + 0.065 - wet * 0.16 - 0.08 * surfaceFilm - 0.13 * bead, 0.15, 0.88);
+        #endif`)
       .replace('#include <normal_fragment_maps>', `${hasSkinNormal ? '#include <normal_fragment_maps>' : ''}
-        normal = normalize(normal + tbn * vec3(weave.xy * fabric, 0.0));`)
+        normal = normalize(normal + tbn * vec3(weave.xy * fabric, 0.0));
+        #ifdef OCEAN_CONTACT
+          normal = normalize(normal + tbn * vec3(radial * bead * 1.7, 0.0));
+        #endif`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
         #ifdef USE_CLEARCOAT
           // A smoother film over the neoprene catches the sun, with the
@@ -202,6 +248,10 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
             clamp(0.26 + 0.38 * weave.b + 0.06 * side - 0.07 * seam, 0.16, 0.42), garmentA);
           material.clearcoat *= 1.0 - 0.65 * garmentB;
           material.clearcoatRoughness = mix(material.clearcoatRoughness, clothRoughness, garmentB);
+          #ifdef OCEAN_CONTACT
+            material.clearcoat = clamp(0.045 + material.clearcoat * wet + 0.28 * surfaceFilm + 0.24 * bead, 0.0, 0.89);
+            material.clearcoatRoughness = mix(0.46, 0.74 * material.clearcoatRoughness, min(1.0, wet + bead));
+          #endif
         #endif`);
   };
   material.customProgramCacheKey = () => `surfer-outfit-${hasSkinNormal}-${isKai}`;

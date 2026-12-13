@@ -1,4 +1,4 @@
-import { DataTexture, RepeatWrapping, TextureLoader, type Texture } from 'three';
+import { DataTexture, EquirectangularReflectionMapping, Matrix3, Matrix4, type Scene, RepeatWrapping, TextureLoader, type Texture } from 'three';
 
 export const DRY_SAND_COLOR = '#d6c69c';
 
@@ -63,6 +63,64 @@ float sandMottle( vec2 p ) {
 }
 `;
 
+/** The visible equirectangular photo in the same frame as PhotoBackground.
+ * The surf camera gets the same sky without a second render of the actor. */
+export class SandSky {
+  readonly uniforms = {
+    beachSky: { value: null as Texture | null },
+    beachSkyTurn: { value: new Matrix3() },
+    beachSkyGain: { value: 0 },
+  };
+  private readonly rotation = new Matrix4();
+
+  update(scene: Scene, enabled: boolean) {
+    const sky = scene.background as Texture | null;
+    const u = this.uniforms;
+    u.beachSky.value = enabled && sky?.mapping === EquirectangularReflectionMapping ? sky : null;
+    u.beachSkyGain.value = u.beachSky.value ? scene.backgroundIntensity : 0;
+    u.beachSkyTurn.value.setFromMatrix4(this.rotation.makeRotationFromEuler(scene.backgroundRotation)).transpose();
+  }
+}
+
+export const sandSkyPars = /* glsl */ `
+uniform sampler2D beachSky;
+uniform mat3 beachSkyTurn;
+uniform float beachSkyGain;
+`;
+
+function reflectedLight(reflection: string) {
+  return /* glsl */ `
+  float moisture = sandGloss;
+  float pool = 1.0 - smoothstep(0.035, 0.16, sandWaterDepth);
+  float coating = moisture * pool * clamp(vSeabedSand, 0.0, 1.0);
+  vec3 plane = normalize(cross(dFdx(vSeabedWorld), dFdy(vSeabedWorld)));
+  if (coating > 0.001${reflection ? '' : ' && beachSkyGain > 0.0'}) {
+    // Smooth where there's standing water. As it drains the scan breaks
+    // through in streaks, and the sky fades in the same patches as the body.
+    vec3 wave = ${reflection ? 'beachWaveAt(sandWorld, sandWaterDepth)' : 'vec3(0.0)'};
+    float still = 1.0 - smoothstep(0.0, 0.035, sandWaterDepth);
+    float polish = clamp(moisture + still * (0.95 * sandPatch.y + 0.22 * sandMottled), 0.0, 1.0);
+    vec2 grain = vec2(sandGrain * sandGrainFade, sandMottled) * 0.006 + sandScan * 0.046;
+    vec2 slope = grain * (1.3 - 0.8 * polish) - wave.xy * 0.34;
+    vec3 filmNormal = normalize(plane + vec3(slope.x, 0.0, slope.y));
+    float edge = 1.0 - clamp(dot(filmNormal, sandView), 0.0, 1.0);
+    float sheen = coating * (0.55 + 0.45 * polish);
+    vec3 reflected = reflect(-sandView, filmNormal);
+    if (beachSkyGain > 0.0) {
+      vec3 ray = beachSkyTurn * reflected;
+      vec2 skyUv = equirectUv(normalize(vec3(ray.x, max(0.025, ray.y), ray.z)));
+      vec3 sky = textureLod(beachSky, skyUv, 5.2 - 2.4 * polish).rgb * beachSkyGain;
+      // The visible photograph is tone mapped and has no HDR sun disc.
+      float alignment = clamp(dot(reflected, waterSunDirection), 0.0, 1.0);
+      float sun = 0.45 * pow(alignment, 85.0) + 2.5 * pow(alignment, 750.0);
+      sky += sun * mix(vec3(1.0, 0.53, 0.21), vec3(1.0, 0.95, 0.85), smoothstep(0.05, 0.7, waterSunDirection.y));
+      diffuseColor.rgb = mix(diffuseColor.rgb, sky, sheen * (0.09 + 0.54 * edge * edge));
+    }
+${reflection}
+  }
+`;
+}
+
 /** Apply broad dune-scale variation and anti-aliased grain to `diffuseColor`. */
 export function sandTextureFragment(water: boolean, reflection = ''): string {
   const shoreline = water
@@ -70,13 +128,27 @@ export function sandTextureFragment(water: boolean, reflection = ''): string {
   // Use the same height and swash history as the rest of the seabed. The tide band
   // also gives the exposed lower beach some moisture before the first wave reaches it.
   float sandWaterDepth = waterHeightAt( vSeabedWorld.xz ) - vSeabedWorld.y;
-  float sandSwash = texture2D( waterWetSand, ( ( vSeabedWorld.xz - waterGrid.xy ) / waterGrid.z + 0.5 ) / waterGridSize ).r;
+  vec2 swashCell = (vSeabedWorld.xz - waterGrid.xy) / waterGrid.z;
+  // Small variations in drainage follow the grain, never the active waterline.
+  swashCell += vec2(sandBroad, sandMottled) * (0.12 / waterGrid.z);
+  swashCell.x = waterFoldX(swashCell.x);
+  vec2 swashUV = clamp(swashCell, vec2(0.0), waterGridSize - 1.0);
+  ivec2 lo = ivec2(floor(swashUV));
+  ivec2 hi = min(lo + 1, ivec2(waterGridSize) - 1);
+  vec4 retained = vec4(
+    texelFetch(waterWetSand, lo, 0).r, texelFetch(waterWetSand, ivec2(hi.x, lo.y), 0).r,
+    texelFetch(waterWetSand, ivec2(lo.x, hi.y), 0).r, texelFetch(waterWetSand, hi, 0).r);
+  vec2 blend = fract(swashUV);
+  blend = mix(blend, smoothstep(vec2(0.0), vec2(1.0), blend), 0.6);
+  vec2 along = vec2(1.0 - blend.x, blend.x);
+  vec4 weights = vec4(along * (1.0 - blend.y), along * blend.y);
   // A clamped last texel must not paint an endless wet stripe up the dry beach.
   float inland = vSeabedWorld.z - (waterGrid.y + waterGrid.z * (waterGridSize.y - 1.0));
-  sandSwash *= 1.0 - smoothstep(0.0, waterGrid.z, inland);
+  weights *= 1.0 - smoothstep(0.0, waterGrid.z, inland);
+  float sandSwash = dot(weights, retained);
   // The wetness grid interpolates across the leading edge. Saturate the ground
   // under the thin wash and keep the bed dark through the transparent shallows.
-  float sandWash = smoothstep( 0.0, 0.018, sandWaterDepth );
+  float sandWash = smoothstep( 0.0, 0.009, sandWaterDepth );
   float sandSurfaceDamp = max( sandSwash, sandWash ) * ( 1.0 - smoothstep( 0.40, 0.65, sandWaterDepth ) );
   float sandWet = max( sandTideDamp, max( sandSwash, sandWash ) );
   float sandExposed = 1.0 - smoothstep( 0.0, 0.022, sandWaterDepth );`
@@ -98,12 +170,12 @@ export function sandTextureFragment(water: boolean, reflection = ''): string {
   float sandGrainFade = 1.0 - smoothstep( 0.45, 1.8, sandGrainWidth );
   float sandMottleFade = 1.0 - smoothstep( 3.5, 14.0, sandGrainWidth );
   float sandHeight = vSeabedWorld.y - sandTide + 0.035 * sandBroad + 0.012 * sandMottled;
-  float sandTideDamp = 1.0 - smoothstep( -0.07, 0.22, sandHeight );
+  float sandTideDamp = 1.0 - smoothstep( -0.09, 0.16, sandHeight );
 ${shoreline}
   float sandDetail = 0.028 * sandMottled * sandMottleFade + 0.024 * sandGrain * sandGrainFade;
   // Break up the drying margin without shifting the waterline or fully wet sand.
   float sandMargin = sandSurfaceDamp * ( 1.0 - sandSurfaceDamp );
-  float sandDamp = max( 0.65 * sandTideDamp, sandSurfaceDamp + 0.55 * sandMargin * sandMottled );
+  float sandDamp = max( 0.38 * sandTideDamp, sandSurfaceDamp + 0.72 * sandMargin * sandMottled );
   // The R/G channels are centred luminance from two scans of beach sand.
   // Both repeat on the same metre grid, with a slow warp to soften repetition.
   vec2 sandScanUV = sandRotate( sandWorld ) / 2.0 + 0.10 * vec2( sandBroad, sandLow );
@@ -137,10 +209,19 @@ ${shoreline}
   // A thin film catches sky light at grazing angles while the swash drains.
   vec3 sandView = normalize( cameraPosition - vSeabedWorld );
   float sandGrazing = 1.0 - clamp( sandView.y, 0.0, 1.0 );
-  float sandFilm = sandExposed * smoothstep( 0.35, 1.0, sandSurfaceDamp + 0.65 * sandPatch.y );
-  ${reflection ? 'if (beachSkyGain <= 0.0) ' : ''}sandTone += vec3( 0.12, 0.20, 0.34 ) * sandFilm * sandGrazing * sandGrazing;
+  ${water ? `
+  // The moisture field decays exponentially over 40 s. Its eighth power
+  // gives the draining mirror film a 5 s lifetime without a second texture.
+  // Shallow hollows stay glossy after adjacent ridges have become matte.
+  // Decay at the four nodes *before* blending. Applying the power to
+  // interpolated coverage makes the wet margin trace square cell edges.
+  float hollows = clamp(0.46 * sandMottled - 1.9 * sandPatch.y - 0.58 * sandScan.y, -0.55, 0.55);
+  float drained = dot(weights, pow(retained, vec4(8.0)));
+  drained += 2.2 * hollows * drained * (1.0 - drained);
+  float sandGloss = max(sandWash, clamp(0.13 * sandSwash + 0.87 * drained, 0.0, 1.0));
+  if (beachSkyGain <= 0.0) sandTone += vec3(0.16, 0.24, 0.38) * sandExposed * sandGloss * sandGrazing * sandGrazing;` : ''}
   diffuseColor.rgb *= mix( vec3( 1.0 ), sandTone, clamp( vSeabedSand, 0.0, 1.0 ) );
-${reflection}
+${water ? reflectedLight(reflection) : ''}
 }
 `;
 }
