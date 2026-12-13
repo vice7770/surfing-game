@@ -1,19 +1,26 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
+import { DEFAULT_BINDINGS } from '../../game/Bindings';
+import { Controls } from '../../game/Controls';
 import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
 import { SurfZoneRunner } from '../SurfZoneRunner';
 
-// Play through the catch at 60 Hz with game inputs. Measure the drawn body
-// against the wet face, independently of the lip passing overhead.
-function ride(line: 'crouch' | 'straight' | 'roll' | 'draw' | 'small') {
-  const small = line === 'small';
+function startPool(small: boolean) {
   const settings = physicalSettingsFor('pool', {
     swell: small ? 'small' : 'big', tide: 'mid', wind: 'calm', time: 'midday', waves: 'peeling',
   }, { stage: 2, compute: 'cpu' });
   const config = surfZoneConfigFor(settings, 1, false, { stage: 2, compute: 'cpu' });
   const runner = SurfZoneRunner.forWorker(config, { rider: true });
   runner.setSprayEnabled(false);
+  return runner;
+}
+
+// Play through the catch at 60 Hz with game inputs. Measure the drawn body
+// against the wet face, independently of the lip passing overhead.
+function ride(line: 'crouch' | 'straight' | 'roll' | 'draw' | 'small') {
+  const small = line === 'small';
+  const runner = startPool(small);
   const session = runner.session!;
   const face = runner.simulation.poolWave!;
   const point = new Vector3();
@@ -53,6 +60,36 @@ function ride(line: 'crouch' | 'straight' | 'roll' | 'draw' | 'small') {
 }
 
 describe('riding the peeling pool', () => {
+  it('catches and rides the big wave with held pad buttons and three stick movements', () => {
+    const runner = startPool(false);
+    const buttons = Array<boolean>(17).fill(false);
+    const axes = [0, 0, 0, 0];
+    const controls = new Controls(() => DEFAULT_BINDINGS, { retry() {}, camera() {}, pause() {} }, {
+      target: new EventTarget(), pads: () => [{ kind: 'dualsense', buttons, axes }],
+    });
+    let pops = 0, standing = 0, covered = 0;
+    for (let f = 0; f <= 640; f++) {
+      buttons[7] = true; // R2 throughout. Hold Cross well before the cue.
+      buttons[0] = f >= 30 && f < 260;
+      axes[0] = f >= 308 && f < 341 ? -0.354 : f >= 405 && f < 497 ? -0.473 : f >= 497 && f < 531 ? 0.303 : 0;
+      controls.poll();
+      const ride = runner.status().ride!;
+      const request = controls.rideRequest(1 / 60, ride.phase === 'standing', ride);
+      if (request.popUp) {
+        expect(ride.cue).toBe(true);
+        pops++;
+        controls.consumeGetUp();
+      }
+      runner.advance(1, { ...request, retry: false, pocketReflex: true });
+      if (runner.session!.phase === 'standing') standing++;
+      if (runner.session!.rider.covered) covered++;
+    }
+    expect(pops).toBe(1);
+    expect(standing).toBeGreaterThan(330);
+    expect(covered).toBeGreaterThan(180);
+    expect(runner.session!.phase).toBe('standing');
+  }, 30_000);
+
   it.each(['crouch', 'straight', 'roll'] as const)('hands off the stalled %s line to the swimmer', line => {
     const run = ride(line);
     expect(run.riding).toBeGreaterThan(60);

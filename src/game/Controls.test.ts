@@ -20,8 +20,8 @@ function setup(stick?: StickSettings, stanceHandover?: 'old') {
 
 describe('Peeling tube controls', () => {
   const wave = { valid: true, aheadOfCrest: 8, crestSpeed: 5, speedShoreward: 1 };
-  const approaching = { phase: 'prone', wave };
-  const standing = { phase: 'standing', wave };
+  const approaching = { phase: 'prone', wave, cue: false };
+  const standing = { phase: 'standing', wave, cue: false };
 
   it('builds a held paddle into a sprint on approach and respects the reserve', () => {
     const { controls, key } = setup();
@@ -42,11 +42,48 @@ describe('Peeling tube controls', () => {
     expect(prone(5).sprint).toBe(true); // A manual double tap still works.
   });
 
+  it('times a held DualSense take-off to the first supported frame, once', () => {
+    const { controls, setPads } = setup();
+    setPads([{ ...pad([7, 0]), kind: 'dualsense' }]);
+    controls.poll();
+    for (let i = 0; i < 45; i++) {
+      expect(controls.rideRequest(1 / 30, false, approaching)).toMatchObject({ paddle: true, popUp: false, reel: false });
+      expect(controls.poolTakeoff).toBe('waiting');
+    }
+    const ready = { ...approaching, cue: true };
+    expect(controls.rideRequest(1 / 30, false, ready).popUp).toBe(true);
+    controls.consumeGetUp();
+    expect(controls.rideRequest(1 / 30, false, ready).popUp).toBe(false);
+    expect(controls.rideRequest(1 / 30, true, standing).popUp).toBe(false);
+    expect(controls.poolTakeoff).toBeUndefined();
+  });
+
+  it.each(['Enter', 'Space'])('cancels the early pop-up if %s is released before the cue', code => {
+    const { controls, key } = setup();
+    key('keydown', 'Space');
+    controls.rideRequest(1 / 60, false, approaching);
+    expect(controls.poolTakeoff).toBe('available');
+    key('keydown', 'Enter');
+    expect(controls.rideRequest(1 / 60, false, approaching).popUp).toBe(false);
+    key('keyup', code);
+    expect(controls.rideRequest(1 / 60, false, { ...approaching, cue: true }).popUp).toBe(false);
+  });
+
+  it('keeps recovery immediate and never turns a held leash into a queued pop-up', () => {
+    const { controls, key } = setup();
+    key('keydown', 'Space');
+    key('keydown', 'Enter');
+    expect(controls.rideRequest(1 / 60, false, { ...approaching, phase: 'fallen' })).toMatchObject({ reel: true, popUp: true });
+    controls.consumeGetUp();
+    controls.rideRequest(1 / 60, false, approaching);
+    expect(controls.rideRequest(1 / 60, false, { ...approaching, cue: true }).popUp).toBe(false);
+  });
+
   it('lets a held DualSense R2 compress after planting and keeps direct analog steering', () => {
     const { controls, setPads } = setup();
     setPads([{ ...pad([7, 0], -0.575), kind: 'dualsense' }]);
     controls.poll();
-    expect(controls.rideRequest(0.1, false, approaching)).toMatchObject({ paddle: true, sprint: true, popUp: true });
+    expect(controls.rideRequest(0.1, false, { ...approaching, cue: true })).toMatchObject({ paddle: true, sprint: true, popUp: true });
     controls.consumeGetUp();
     expect(controls.rideRequest(0.1, true, standing).compress).toBe(0);
     const ride = controls.rideRequest(0.1, true, standing);

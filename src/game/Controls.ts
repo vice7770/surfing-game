@@ -55,6 +55,7 @@ const TRIGGER_REST = 0.05;
 
 interface PeelingRide {
   phase: string;
+  cue: boolean;
   wave: Pick<WaveFrame, 'valid' | 'aheadOfCrest' | 'crestSpeed' | 'speedShoreward'>;
   sprint?: { spent: boolean };
 }
@@ -100,6 +101,8 @@ export class Controls {
   /** The paddle double-pressed and held, on any device: the sprint paddle (`SprintPress`). */
   private readonly sprintPress = new SprintPress();
   private poolSprint = false;
+  private takeoff?: 'available' | 'waiting';
+  get poolTakeoff() { return this.takeoff; }
   private poolStandingTime = 0;
   private poolTurnHeld = 0;
   private readonly poolTurn = new AxisRamp();
@@ -253,6 +256,19 @@ export class Controls {
       const closing = crestSpeed - speedShoreward;
       this.poolSprint ||= closing > 0.5 && aheadOfCrest <= closing * POOL_CATCH_SECONDS;
     } else this.poolSprint = false;
+
+    // The player can hold both buttons in advance on the peeling wave.
+    // Wait for the worker's actual support cue, never a timer. Require a
+    // fresh press so reeling the leash in cannot also start a take-off.
+    const holding = has('popUp');
+    const waiting = this.takeoff === 'waiting' && holding;
+    this.takeoff = undefined;
+    if (paddle && peeling?.phase === 'prone') {
+      if (!peeling.cue) {
+        this.takeoff = waiting || (holding && this.getUpRequested) ? 'waiting' : 'available';
+        if (this.takeoff === 'waiting') this.getUpRequested = false;
+      } else if (waiting) this.getUpRequested = true;
+    }
     this.lastRequest = {
       paddle,
       sprint: this.sprintPress.update(paddle, dt) || this.poolSprint,
@@ -264,7 +280,7 @@ export class Controls {
       snap: standing && pad ? Math.max(this.padSnapValue, snap) : snap,
       hand: standing && has('hand'),
       duckDive: standing ? 0 : Math.max(pad ? this.padDuckValue : 0, duck),
-      reel: !standing && has('popUp'),
+      reel: !standing && holding && this.takeoff !== 'waiting',
     };
     return this.lastRequest;
   }
@@ -367,6 +383,7 @@ export class Controls {
   private release(): void {
     this.held.clear();
     this.sprintPress.reset();
+    this.takeoff = undefined;
     this.poolSprint = false;
     this.poolStandingTime = this.poolTurnHeld = 0;
     this.poolTurn.reset();

@@ -389,8 +389,12 @@ export class App {
         leashIntact: ride ? !ride.leash.snapped : false,
         boardInReach: ride?.boardInReach ?? false,
       }, (id) => this.hintText(id) !== '' && offersHint(id, this.practiceSwell));
-      this.rideHud.update(ride, gameplay.units, this.hintKeys(), !seen.rideHints,
-        showsBalanceMeter(gameplay.balanceMeter, this.practiceSwell), hint ? this.hintText(hint) : '', undefined,
+      const keys = this.hintKeys();
+      const takeoff = ride?.phase === 'prone' && !ride.cue && !this.touchActive() ? this.controls.poolTakeoff : undefined;
+      const prompt = takeoff ? t(takeoff === 'waiting' ? 'hud.prompt.holdTakeoff' : 'hud.prompt.timeTakeoff',
+        { paddle: keys.paddle, popUp: keys.popUp }) : undefined;
+      this.rideHud.update(ride, gameplay.units, keys, !seen.rideHints,
+        showsBalanceMeter(gameplay.balanceMeter, this.practiceSwell), hint ? this.hintText(hint) : '', prompt,
         showsBreathMeter(gameplay.breathMeter, this.practiceSwell));
       this.rideHud.updateStance(this.controls.lastRequest, ride?.phase === 'standing', gameplay.stanceReadout);
       this.trackRide();

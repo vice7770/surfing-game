@@ -202,6 +202,8 @@ export const EN = {
   'cond.time.midday': 'Midday',
   'cond.time.sunset': 'Sunset',
   'hud.prompt.paddle': 'Hold {paddle} to paddle into a wave',
+  'hud.prompt.timeTakeoff': 'Hold {paddle} + {popUp} to pop up on cue',
+  'hud.prompt.holdTakeoff': 'Keep holding {paddle} + {popUp} until you stand',
   'hud.prompt.popUp': 'Pop up now — {popUp}',
   'hud.prompt.rising': 'Getting up…',
   'hud.prompt.fallen': 'Wiped out — hold {popUp} to pull the leash and climb back on, or {retry} to paddle out',

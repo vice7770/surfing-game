@@ -253,6 +253,8 @@ class SurfGame {
 
   /** Paused by the menu: nothing steps; the scene stays drawn. */
   private paused = false;
+  /** A direct peeling playtest starts on the first paddle stroke. */
+  private waitingForPaddle = false;
   /** Paused offline, the scene is drawn again only when what shows has changed. */
   private readonly stillFrame = new StillFrameGate();
   /** Under the loading card: nothing drawn or stepped would show, and the next sea spins up without them. */
@@ -493,6 +495,7 @@ class SurfGame {
     this.shoreMist.spray.mesh.removeFromParent();
     const surfBeach = options.rider && (settings.spot === 'canyon' || settings.spot === 'beach');
     this.water.setBeachShoreline(surfBeach ? 'surf' : false);
+    this.waitingForPaddle = false;
     // The solo Peeling tube has its own exposure. All other seas use the existing light switch.
     this.waterLightWanted = this.physicalMode.poolWave ? 'peeling' : waterLightOn(this.physicalMode.config);
     this.applyWaterLight();
@@ -536,7 +539,14 @@ class SurfGame {
     this.physicalMode.idleView = 'overview';
     this.physicalMode.defaultView = camera;
     const water = { stage: this.graphics?.stage ?? 2, compute: this.graphics?.compute ?? 'auto' } as const;
-    return this.startPhysical(seed, physicalSettingsFor(spot, conditions, water), { sun: TIMES[conditions.time], rider: true });
+    const started = await this.startPhysical(seed, physicalSettingsFor(spot, conditions, water), { sun: TIMES[conditions.time], rider: true });
+    // Allow time to pick up the pad on a direct playtest link. Regular
+    // sessions, the lab, recordings and demos keep their live clock.
+    if (started && this.physicalMode.poolWave && demoMode === null && devFlag('physical') && devParam('peeling') === conditions.swell) {
+      this.waitingForPaddle = true;
+      this.stillFrame.reset();
+    }
+    return started;
   }
 
   /** Explore the Canyon's sand using the live sea and a local land actor. */
@@ -866,7 +876,9 @@ class SurfGame {
       return;
     }
     // Online the sea never pauses: the menu only takes the controls (spec N1).
-    if (this.paused && !this.online) {
+    if (this.waitingForPaddle && !this.paused && controls.input.paddle) this.waitingForPaddle = false;
+    if ((this.paused || this.waitingForPaddle) && !this.online) {
+      if (this.waitingForPaddle) this.previousFrame = timestamp;
       this.pausedRender(timestamp);
       requestAnimationFrame(this.frame);
       return;
