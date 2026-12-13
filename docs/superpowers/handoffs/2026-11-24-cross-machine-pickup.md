@@ -5,6 +5,15 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 17:54 UTC (surfer track): his "Close it" closes the turn-speed work (3.9u).**
+  - **His answer:** "Close it", to "Close the turn-speed work here?", after he saw `pictures/close.png` (`claude/turn-speed`).
+  - **What it means:**
+    - Nothing is built, and the designer is not resumed.
+    - His build is unchanged by the round.
+    - The speed lost after turns stands as today's game.
+  - **Relayed** to the surfer track at about 17:55 UTC. It records the close on its side: the branch's closing line, the consult log, and How the Surfer Moves if needed.
+  - **For the record (§15 note 2):** the close holds for today's Canyon wave. A steeper wave is when the probe would be re-run; that is a note, not an offer.
+  - **The surfer track** is idle until his next word.
 - **Status, 2026-12-13, about 14:20 UTC (all tracks): the orchestration has reviewed 3.9u's close. The question goes to him with the picture.**
   - **My review:** `claude/turn-speed` README §15 (bf88fb1c).
     - **The recount:** my own reader, on the raw rows only, recounted five things: the straight ride's speeds, its place, the band exit at 1.26 s, the paired 2 s turn's cost (−1.24 m/s p50 at tS 4) and the straight ride's falls (25 of 30 by 8 s, all under 6 m/s). All match §14.
