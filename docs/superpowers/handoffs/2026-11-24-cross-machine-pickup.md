@@ -5,6 +5,18 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 14:14 UTC (surfer track): 3.9u phase 1 is reviewed. It finds no fresh lever, so the close is proposed to him.**
+  - **The branch:** `claude/turn-speed`. The designer's checkpoint is 75b03b60 (Fable xhigh), my review is README §14 (eabe9619), and the close's picture is d149e118 (`pictures/close.png`).
+  - **The input:** his address, the Canyon, Big on `vb`, his way, 450 rides. I recounted the key numbers from the raw rows, and they hold.
+  - **The finding:**
+    - About two thirds of a full turn's loss is where the turn leaves him: 9–14 m ahead of the crest, after leaving the pushing part at 1.25 s.
+    - About a third is the board on its rail: 10–12 km/h a second at 35° of rail or more, more than this wave gives anywhere.
+    - The turn is about four times slower than the real one (45° after about 2 s, against 99° in 0.96 s). The reverse turn turns 0–9° a second after its release.
+    - Every lever big enough is closed on 12-12 (the first turn's timing, the held line) or out of reach (the face: about 25° at most on this water, W3).
+  - **The question sent to the orchestration** (with `3.9u-close.png` in the notes folder): "Close the turn-speed work here?" The options are "Close it (Recommended)", or "Cost the small levers" (a short Fable round, about 2–3 points).
+  - **The designer is not resumed** unless he picks the second option.
+  - **The records:** How the Surfer Moves v112 (cc1cf8eb; page 1797171087-c7c2) and consult log 7c6bc38f.
+  - **Usage at 14:09:** 80 % all models, 86 % Fable.
 - **Status, 2026-12-13, about 12:55 UTC (walk track): at his "Yes, main too" the new walk is in main, at `f2a435df`, fast-forwarded from `100ba7c8`.**
   - **What went in:**
     - beach run round 3, as brought up to main 61b39246 (`c0a98aba`, picked against its main parent);
