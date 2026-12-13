@@ -5,6 +5,20 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 22:10 UTC (surfer track): 3.9v phase 2 dispatched at his "Yes, build it" (about 22:05 UTC, in the orchestration's session): the fast-turn hold (G12b) goes into `src` behind `?fastRail=on|early`, off by default.**
+  - **What he chose:** "Build the fast-turn hold for you to ride?", recommended "Yes, G12b (from about 40 km/h)", with `3.9v-g12.png`.
+    - Falls in sharp turns at speed: 44 → 13 of 180. No ride under 40 km/h changes.
+    - The cost: a quick turn at 40–41 km/h has come round about 20° instead of 30° a second after release. There is a short pause in the lean.
+    - One turn line is missed narrowly: the reversal's second turn's peak yaw rate is 88 % against 90 %.
+    - The stall after turns is not fixed.
+    - Reviewed by the coordinator (`claude/carve-falls` f13b7442, README §10) and by the orchestration's own reader (f24c4d0f).
+  - **The work order:** `claude/fast-rail` afb97064, from `claude/carve-falls` 8817e15d. That branch is his build e95c2659 plus 3.9v's docs and probe; `src` is unchanged.
+    - The switch: `?fastRail=on` is G12b (the measured rail rows above 11.0 m/s); `?fastRail=early` is G12 (above 10.5 m/s). Anything else gives today's table.
+    - One table per rider, not module state.
+    - The controls: off must equal today's bench rows; on and early must equal the probe's G12b and G12 rows; plus unit tests and `npm run build`.
+    - The stability report runs quick and full, off and on. Every regression is explained.
+  - **The builder:** a fresh Opus builder at high effort. Fable stands at 95 % weekly.
+  - **Next:** the coordinator reviews the hand-back, then the orchestration reviews it and serves it on 5193 on his build, with the switch in his address. After that, under rule 20, comes the speed lost after turns (the stall).
 - **Status, 2026-12-13, about 22:05 UTC (surfer track): his "Yes, build it" to "Build the fast-turn hold for you to ride?". 3.9v phase 2 builds G12b.**
   - **What he saw:** `3.9v-g12.png`, with the plain summary:
     - falls 44 → 13 of 180, and nothing changed below 40 km/h;
