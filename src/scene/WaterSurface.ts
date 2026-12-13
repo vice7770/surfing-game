@@ -19,6 +19,9 @@ import {
   Vector3,
   Vector4,
 } from 'three';
+import type { PoolWave } from '../wave/pool/PoolWave';
+import { PoolShade, withPoolShade } from './water/poolShade';
+import { POOL_PATCH_SIZE, PoolPatch, poolPatchSample, withPoolWater } from './water/poolPatch';
 import { BeachRipples, beachRipplePars } from './water/beachRipples';
 import type { WaterLook } from './water/waterLook';
 import { sampleCubicHeight } from './water/cubicSurface';
@@ -349,6 +352,9 @@ export class WaterSurface {
   readonly beachRipples = new BeachRipples();
   /** `?waterNormals=vertex`: retain cubic displacement, interpolate its vertex slopes for shading. */
   private vertexNormals = devParam('waterNormals') === 'vertex';
+  private poolPatch?: PoolPatch;
+  private readonly poolShade = new PoolShade();
+  private poolTime = 0;
   /** The swept barrel's seam keeps at least 1 m precision when the height field is rendered more coarsely. */
   private barrelEnabled = false;
   private barrelScreenFallback = false;
@@ -444,7 +450,7 @@ export class WaterSurface {
     });
     configureBarrelCoverage(material);
     material.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, this.uniforms);
+      Object.assign(shader.uniforms, this.uniforms, this.poolShade.uniforms);
       // The roller's band, only at a spilling spot (S3), so every other spot's program is today's byte for byte.
       const roller = this.rollerEnabled;
       const walking = this.beachShoreline === 'walk';
@@ -463,11 +469,11 @@ export class WaterSurface {
         // either value only, so every other program is today's byte for byte.
         const albedo = foamAlbedoOn();
         const bubbles = foamAlbedoBubbles();
-        const slopePars = this.vertexNormals ? `\n${richVertexSlopePars}` : '';
+        const slopePars = this.vertexNormals || this.poolPatch ? `\n${richVertexSlopePars}` : '';
         // G8: the physics' Catmull-Rom surface, its normal per pixel.
         shader.vertexShader = shader.vertexShader
           .replace('#include <common>', `#include <common>\n${waterVertexPars}\n${richAerationVertexPars}\n${waterCubicPars}\n${this.barrelEnabled ? waterNoCarvePars : waterTubePars}\n${richPatchVertexPars}${slopePars}`)
-          .replace('#include <beginnormal_vertex>', this.vertexNormals ? richBeginVertexNormal : richBeginNormal)
+          .replace('#include <beginnormal_vertex>', this.vertexNormals || this.poolPatch ? richBeginVertexNormal : richBeginNormal)
           .replace('#include <begin_vertex>', richVertexHeight);
         shader.fragmentShader = shader.fragmentShader
           .replace('#include <common>', `#include <common>\nfloat waterCarve( vec2 xz, float surface );\n${waterFragmentPars}\n${waterCubicPars}\n${this.barrelEnabled ? waterNoCarvePars : waterTubePars}\n${richFragmentPars}\n${richAerationFragmentPars}\n${waterRipplePars}\n${waterSpecularPars}\n${waterGlitterPars}\n${waterChopMomentPars}\n${waterStreakPars}\n${waterChurnPars}${dense ? waterChurnFreshGlsl : ''}${fresh ? `\n${waterFoamFreshPars(foamFreshMode.streaks, laceLookOn())}` : ''}${albedo ? foamAlbedoPars() : ''}\n${richReflectionPars}\n${richPatchFragmentPars}${slopePars}${this.barrelEnabled ? `\n${waterBarrelMaskPars}` : ''}${roller ? `\n${waterRollerPars}` : ''}`)
@@ -491,9 +497,18 @@ export class WaterSurface {
         // The rock floor in its own albedo (the 2026-10-22 playtest), only where the bed has one.
         if (this.rockBedEnabled) withRockBed(shader, { surface: 'waterHeight', xz: 'waterXZ' });
         // The horizon plan: the haze toward the horizon, and the sky mirrored from the slopes' spread.
+        if (this.poolPatch) withPoolShade(shader);
         withRichHorizon(shader);
         // `?tubeLook=merge` (ruling 10): no navy dashes where ripples tip the shading normal past the eye.
         shader.fragmentShader = this.withBeachShoreline(withNormalGuard(shader.fragmentShader));
+        if (this.poolPatch) {
+          shader.vertexShader = shader.vertexShader.replace('float waterHeight = waterCubicSample.x;',
+            poolPatchSample + 'float waterHeight = waterCubicSample.x;');
+          shader.fragmentShader = withPoolWater(shader.fragmentShader);
+          // Keep the coarse water's pixel normals away from the pool patch.
+          shader.fragmentShader = shader.fragmentShader.replace('waterSurfaceSlope = waterSurfaceSample.yz;',
+            'if ( vPatch > 1.5 ) waterSurfaceSample.yz = vWaterSurfaceSlope;\n  waterSurfaceSlope = waterSurfaceSample.yz;');
+        }
         return;
       }
       shader.vertexShader = shader.vertexShader
@@ -514,7 +529,7 @@ export class WaterSurface {
       if (this.rockBedEnabled) withRockBed(shader, { surface: 'waterHeight', xz: 'waterXZ' });
       shader.fragmentShader = this.withBeachShoreline(withNormalGuard(shader.fragmentShader));
     };
-    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}` : ''}${rockBedProgramKey(this.rockBedEnabled)}${this.beachShoreline ? '-beach-shoreline-' + this.beachShoreline : ''}`;
+    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.poolPatch && this.effectiveLook === 'rich' ? '-pool-wave' : ''}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}` : ''}${rockBedProgramKey(this.rockBedEnabled)}${this.beachShoreline ? '-beach-shoreline-' + this.beachShoreline : ''}`;
     // The glitter's mode (Sea detail, or a dev switch) changes the Rich program.
     onGlitterChange(() => {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
@@ -946,18 +961,44 @@ export class WaterSurface {
   private readonly patchCamera = new Vector3();
   private readonly patchDirection = new Vector3();
 
+  /** The peeling pool's page-side wave, with the time of the displayed physics snapshot. */
+  setPoolWave(wave: PoolWave | undefined, time = 0, camera?: Camera): void {
+    if (wave !== this.poolPatch?.wave) {
+      this.patch.geometry.dispose();
+      this.poolPatch = wave ? new PoolPatch(wave) : undefined;
+      if (wave) this.poolShade.bind(wave);
+      this.patch.geometry = this.poolPatch?.geometry ?? createPatchGeometry(PATCH_SIZE, PATCH_SPACING);
+      this.mesh.material.needsUpdate = true;
+      this.syncBarrelFallback();
+    }
+    this.poolTime = time;
+    if (camera) this.placePoolWave(camera);
+  }
+
+  /** Refresh vertex attributes before three uploads the geometry, including for a recording camera. */
+  placePoolWave(camera: Camera): void {
+    if (!this.poolPatch || this.effectiveLook !== 'rich') return;
+    const rect = this.cameraRect(camera, POOL_PATCH_SIZE);
+    this.poolPatch.update(this.poolTime, rect);
+  }
+
+  private cameraRect(camera: Camera, size: number) {
+    camera.getWorldPosition(this.patchCamera);
+    camera.getWorldDirection(this.patchDirection);
+    return patchRect({ x: this.patchCamera.x, z: this.patchCamera.z, dirX: this.patchDirection.x, dirZ: this.patchDirection.z }, this.source.grid, size);
+  }
+
   private placePatch(camera: Camera): void {
     // The coarse water gives way only under a patch this camera draws (the Rich look, shown, in its layers): never a
     // hole to the seabed where no patch draws.
     const draws = this.effectiveLook === 'rich' && this.patch.visible && this.patch.layers.test(camera.layers);
     this.uniforms.waterPatchActive.value = draws ? 1 : 0;
     if (!draws) return;
-    camera.getWorldPosition(this.patchCamera);
-    camera.getWorldDirection(this.patchDirection);
-    const rect = patchRect({ x: this.patchCamera.x, z: this.patchCamera.z, dirX: this.patchDirection.x, dirZ: this.patchDirection.z }, this.source.grid);
+    const size = this.poolPatch ? POOL_PATCH_SIZE : PATCH_SIZE;
+    const rect = this.poolPatch?.rect ?? this.cameraRect(camera, size);
     (this.uniforms.waterPatchRect.value as Vector4).set(rect.x0, rect.z0, rect.x1, rect.z1);
     this.patch.position.set((rect.x0 + rect.x1) / 2 - this.mesh.position.x, 0, (rect.z0 + rect.z1) / 2 - this.mesh.position.z);
-    this.patch.scale.set((rect.x1 - rect.x0) / PATCH_SIZE, 1, (rect.z1 - rect.z0) / PATCH_SIZE);
+    this.patch.scale.set((rect.x1 - rect.x0) / size, 1, (rect.z1 - rect.z0) / size);
     this.patch.updateMatrixWorld();
   }
 
@@ -1003,6 +1044,7 @@ export class WaterSurface {
 
   /** Switch to another water source, rebuilding the mesh and texture if its grid differs. */
   setSource(source: SurfaceSource): void {
+    if (source !== this.source && this.poolPatch) this.setPoolWave(undefined);
     const previous = this.source.grid;
     const wasLook = this.effectiveLook;
     this.source = source;

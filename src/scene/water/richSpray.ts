@@ -10,7 +10,8 @@ import { waterTubeCarvePars } from './tubeCarve';
  * where a sprite meets it. The foam ball (G9) is a ball of churned
  * whitewater, opaque to near its rim, lit by the sun and the sky.
  */
-export const richSprayVertex = /* glsl */ `
+export function richSprayShaders(poolImpact: boolean) {
+  const vertexShader = /* glsl */ `
 attribute vec2 look;
 attribute float kind;
 uniform float pixelsPerMetre;
@@ -43,12 +44,15 @@ void main() {
     ? 12.566370614 * henyeyGreenstein( dot( normalize( world - cameraPosition ), spraySunDirection ), MIST_G ) * 0.25
     : 1.0;
   vSprayLight = 0.35 + spraySunRadiance * phase * 0.5;
-  vThin = vMist > 0.5 ? min( 1.0, max( vSprayLight.r, max( vSprayLight.g, vSprayLight.b ) ) ) : 1.0;
+${poolImpact ? /* glsl */ `    // Repeated splashes overlap at the sheet's foot. Keep the sky fill and
+    // reserve the strongest warm forward scatter for the mist.
+    if (vMist < 0.5) vSprayLight = vec3(0.65, 0.71, 0.75) + 0.16 * spraySunRadiance;
+` : ''}  vThin = vMist > 0.5 ? min( 1.0, max( vSprayLight.r, max( vSprayLight.g, vSprayLight.b ) ) ) : 1.0;
   vSunView = normalize( ( viewMatrix * vec4( spraySunDirection, 0.0 ) ).xyz );
 }
 `;
 
-export const richSprayFragment = /* glsl */ `
+  const fragmentShader = /* glsl */ `
 uniform vec3 sprayColor;
 uniform vec3 spraySunRadiance;
 uniform sampler2D waterChurnMap;
@@ -71,15 +75,34 @@ void main() {
     vec3 ballNormal = normalize( vec3( q.x, -q.y, sqrt( max( 0.0, 1.0 - r * r ) ) ) );
     vec2 churn = texture( waterChurnMap, ( gl_PointCoord * 0.6 + vSprayWorld.xz + vec2( vSprayWorld.y ) ) / CHURN_TILE ).rg;
     vec3 ballLight = 0.45 + spraySunRadiance * 0.6 * max( 0.0, dot( ballNormal, vSunView ) );
-    gl_FragColor = vec4( sprayColor * ballLight * ( 0.8 + 0.2 * churn.y ), vOpacity * ( 1.0 - smoothstep( 0.55, 1.0, r ) ) * mix( 0.55, 1.0, churn.x ) * smoothstep( -0.3, 0.1, vAbove ) );
+${poolImpact ? /* glsl */ `      // An unbroken stream of overlapping spray at the landing. Small-scale
+      // churn tears its silhouette and the lowest fragments dissolve in water.
+      vec2 uv = (vSprayWorld.xz + vec2(vSprayWorld.y) + 1.15 * gl_PointCoord) / CHURN_TILE;
+      vec2 grit = texture(waterChurnMap, 4.7 * uv).rg;
+      float edge = smoothstep(0.06, 0.85, 1.0 - r + 0.57 * (grit.x - 0.5));
+      float coverage = edge * smoothstep(0.01, 0.56, 0.37 * churn.y + 0.63 * grit.y);
+      ballLight = vec3(0.64, 0.77, 0.81) + 0.11 * spraySunRadiance * (0.25 + 0.75 * grit.x);
+      gl_FragColor = vec4(sprayColor * ballLight, 0.79 * vOpacity * coverage * smoothstep(-0.2, 0.14, vAbove));` : /* glsl */ `    gl_FragColor = vec4( sprayColor * ballLight * ( 0.8 + 0.2 * churn.y ), vOpacity * ( 1.0 - smoothstep( 0.55, 1.0, r ) ) * mix( 0.55, 1.0, churn.x ) * smoothstep( -0.3, 0.1, vAbove ) );`}
   } else {
     // Dim mist thins out rather than greying: its dimness goes into its opacity.
     // Mist is a softer disc than a drop cluster.
     float disc = vMist > 0.5 ? ( 1.0 - r ) * ( 1.0 - r ) : 1.0 - r * r;
-    gl_FragColor = vec4( sprayColor * vSprayLight / vThin, vOpacity * disc * vThin * smoothstep( -0.1, 0.35, vAbove ) );
+${poolImpact ? /* glsl */ `      if (vMist < 0.5) {
+        // Break up overlapping circular sprites with the foam ball's churn map.
+        vec2 uv = (vSprayWorld.xz + vec2(vSprayWorld.y) + 0.42 * gl_PointCoord) / CHURN_TILE;
+        vec2 foam = texture(waterChurnMap, uv).rg;
+        disc *= (1.0 - smoothstep(0.15, 1.0, r)) * mix(0.12, 0.78, foam.x);
+        disc *= mix(0.65, 1.0, foam.y);
+      }
+` : ''}    gl_FragColor = vec4( sprayColor * vSprayLight / vThin, vOpacity * disc * vThin * smoothstep( -0.1, 0.35, vAbove ) );
   }
   // Lit by a coloured sun the spray can pass 1: tone-map it like the rest of the scene rather than clip it.
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }
 `;
+
+  return { vertexShader, fragmentShader };
+}
+
+export const { vertexShader: richSprayVertex, fragmentShader: richSprayFragment } = richSprayShaders(false);

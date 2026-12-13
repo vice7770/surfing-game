@@ -3,7 +3,7 @@ import { BOARD_SPRAY_CAPACITY, SPRAY_CAPACITY, SPRAY_STRIDE, WHITEWATER_CAPACITY
 import { churnTexture } from './water/churnTexture';
 import { hazeLandRoute, onHazeLandChange, withHazeLand } from './water/hazeLand';
 import { horizonHazeUniforms } from './water/horizonHaze';
-import { richSprayFragment, richSprayVertex } from './water/richSpray';
+import { richSprayShaders } from './water/richSpray';
 import type { WaterLook } from './water/waterLook';
 
 /** What the renderer needs from a spray cloud: packed x, y, z, size, opacity and kind per particle (`SPRAY_STRIDE`), and how many are live. */
@@ -98,6 +98,16 @@ export class SprayPoints {
     };
   }
 
+  /** Only the experimental pool has the dense, continuously impacting sheet. */
+  setPoolImpact(enabled: boolean): void {
+    const material = this.mesh.material;
+    if (!!material.defines.POOL_IMPACT === enabled) return;
+    if (enabled) material.defines.POOL_IMPACT = 1;
+    else delete material.defines.POOL_IMPACT;
+    this.refreshShaders();
+    material.needsUpdate = true;
+  }
+
   /** Graphics setting (G8): the Classic spray, or the Rich look. */
   setLook(look: WaterLook): void {
     if (look === this.currentLook) return;
@@ -112,7 +122,7 @@ export class SprayPoints {
   private refreshShaders(): void {
     const { material } = this.mesh;
     const rich = this.currentLook === 'rich';
-    const shader = { vertexShader: rich ? richSprayVertex : vertexShader, fragmentShader: rich ? richSprayFragment : fragmentShader };
+    const shader = rich ? richSprayShaders(!!material.defines.POOL_IMPACT) : { vertexShader, fragmentShader };
     const haze = hazeLandRoute('spray', this.currentLook, false);
     if (haze) withHazeLand(shader, { route: haze, vertexAnchor: 'vSprayWorld = world;', vertexToward: 'world - cameraPosition' });
     if (shader.vertexShader === material.vertexShader && shader.fragmentShader === material.fragmentShader) return;

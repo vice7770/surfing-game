@@ -49,7 +49,7 @@ vec3 fanAt( float age, out vec3 velocity ) {
 }
 `;
 
-const streakVertex = /* glsl */ `
+const streakVertex = (peeling = false) => /* glsl */ `
 ${fanPars}
 uniform float fanShutter;
 varying float vAlpha;
@@ -98,7 +98,7 @@ void main() {
   float depthOptical = 1.5 * look.y / ( 1025.0 * bundle * along * max( 1e-5, look.x * 0.5 ) );
   float px = drawn * pixelsPerMetre / max( 0.1, head.w );
   // At most MAX_WIDTH_PX wide on the screen (a bundle passing the lens is a blur, not a sheet of hairlines).
-  float width = clamp( px, ${MIN_WIDTH_PX.toFixed(2)}, ${MAX_WIDTH_PX.toFixed(1)} );
+  float width = clamp( px, ${MIN_WIDTH_PX.toFixed(2)}, ${peeling ? '2.5' : MAX_WIDTH_PX.toFixed(1)} );
   vec4 base = corner.y > 0.5 ? head : tail;
   base.xy += ( side * corner.x * width * 0.5 + dir * ( corner.y > 0.5 ? 0.5 : -0.5 ) * min( width, 6.0 ) ) / halfRes * base.w;
   gl_Position = base;
@@ -116,7 +116,10 @@ void main() {
     vLight = 0.45 + spraySunRadiance * ( 0.3 + 0.45 * phase );
   } else {
     vLight = vec3( 0.95 );
-  }
+  }${peeling ? `
+  // The steep face can throw overlapping jets almost along the view.
+  // Show a few filaments per bundle instead of filling its optical footprint.
+  vAlpha *= 0.32 * ( 0.65 + 0.35 * fract( vSeed ) );` : ''}
 }
 `;
 
@@ -147,7 +150,7 @@ void main() {
 }
 `;
 
-const mistVertex = /* glsl */ `
+const mistVertex = (peeling = false) => /* glsl */ `
 ${fanPars}
 varying float vAlpha;
 varying vec2 vCorner;
@@ -183,7 +186,9 @@ void main() {
     vLight /= max( 0.2, bright );
   } else {
     vLight = vec3( 0.95 );
-  }
+  }${peeling ? `
+  // Let individual streaks show through the overlapping puffs at the rail.
+  vAlpha *= 0.20;` : ''}
 }
 `;
 
@@ -301,6 +306,7 @@ export class BoardFanMesh {
   private lastTime = Number.NaN;
   private share = 1;
   private pool = 1;
+  private peeling = false;
   private currentLook: WaterLook = 'classic';
   /** Drops thrown so far (the dev tools' count). */
   thrown = 0;
@@ -323,8 +329,8 @@ export class BoardFanMesh {
       waterGridSize: { value: new Vector2() },
       waterChurnMap: { value: churnTexture() },
     };
-    this.streakMesh = this.fanMesh(this.streaks, streakVertex, streakFragment);
-    this.mistMesh = this.fanMesh(this.mistRing, mistVertex, mistFragment);
+    this.streakMesh = this.fanMesh(this.streaks, streakVertex(), streakFragment);
+    this.mistMesh = this.fanMesh(this.mistRing, mistVertex(), mistFragment);
     // The carve lines: a strip of quads per side, rebuilt each frame on the water's surface.
     // Room for 8 sides' lines (the player's and three others'), each with its pair of joining copies.
     const lineVertices = 2 * 8 * (CARVE_LINE.points + 2);
@@ -392,6 +398,20 @@ export class BoardFanMesh {
     (this.uniforms.spraySunRadiance.value as Color).copy(radiance);
   }
 
+  /** The concentrated rail spray on the steep pool face needs a shorter exposure.
+   * Keep the same mass flux, represented by fewer, larger bundles of drops. */
+  setPeelingPool(enabled: boolean): void {
+    if (this.peeling === enabled) return;
+    this.peeling = enabled;
+    this.streakMesh.material.vertexShader = streakVertex(enabled);
+    this.mistMesh.material.vertexShader = mistVertex(enabled);
+    this.streakMesh.material.needsUpdate = this.mistMesh.material.needsUpdate = true;
+    this.uniforms.fanShutter.value = enabled ? 1 / 400 : SHUTTER;
+    const colour = this.uniforms.sprayColor.value as Color;
+    if (enabled) colour.setRGB(0.42, 0.52, 0.57);
+    else colour.setRGB(0.94, 0.97, 1);
+  }
+
   /** The Particles setting: the share of drops thrown and of the pools drawn. */
   setLevel(level: ParticleLevel): void {
     const budget = particleBudget(level);
@@ -429,13 +449,13 @@ export class BoardFanMesh {
     this.uniforms.fanWind.value = wind;
     if (dt > 0) {
       // The pools' share: throw into the front of each ring only (`instanceCount` draws that much).
-      this.thrown += throwFan(sheets, count, now, dt, this.share, this.random, surfaceAt, wind, this.streaks, this.mistRing, offset);
+      this.thrown += throwFan(sheets, count, now, dt, this.peeling ? this.share * 0.075 : this.share, this.random, surfaceAt, wind, this.streaks, this.mistRing, offset);
       if (others && others.length) {
         this.thrown += throwFan(others, others.length / BOARD_SHEET_STRIDE, now, dt, this.share, this.random, surfaceAt, wind, this.streaks, this.mistRing);
       }
     }
     this.trace(now, sheets, count, others);
-    this.layLines(now, surfaceAt);
+    this.layLines(now, surfaceAt, this.peeling);
   }
 
   private upload(ring: FanRing, buffer: InstancedInterleavedBuffer): void {
@@ -484,15 +504,19 @@ export class BoardFanMesh {
    * The lines as ribbons on the water now: a pair of vertices a point, across its path, one strip for all of them (each
    * line joined to the next by a pair of invisible copies).
    */
-  private layLines(now: number, surfaceAt: (x: number, z: number) => number): void {
+  private layLines(now: number, surfaceAt: (x: number, z: number) => number, followEdges: boolean): void {
     let pairs = 0;
     const room = this.linePositions.length / 6;
     const pair = (x: number, y: number, z: number, tx: number, tz: number, half: number, age: number, strength: number) => {
       for (const sideSign of [-1, 1]) {
         const v = pairs * 2 + (sideSign > 0 ? 1 : 0);
-        this.linePositions[v * 3] = x - tz * half * sideSign;
-        this.linePositions[v * 3 + 1] = y;
-        this.linePositions[v * 3 + 2] = z + tx * half * sideSign;
+        const px = x - tz * half * sideSign;
+        const pz = z + tx * half * sideSign;
+        // A horizontal strip can stick out of a plunging face by half a metre.
+        // On the analytic pool use the true contact height at each corner.
+        this.linePositions[v * 3] = px;
+        this.linePositions[v * 3 + 1] = followEdges && half ? surfaceAt(px, pz) + CARVE_LINE.lift : y;
+        this.linePositions[v * 3 + 2] = pz;
         this.lineData[v * 3] = sideSign;
         this.lineData[v * 3 + 1] = age;
         this.lineData[v * 3 + 2] = strength;
@@ -525,7 +549,20 @@ export class BoardFanMesh {
         const y = k === 0 ? firstY : surfaceAt(p.x, p.z) + CARVE_LINE.lift;
         const age = now - p.t;
         // Spreading to twice its width as it ages, as churned water does.
-        pair(p.x, y, p.z, tx, tz, p.width * 0.5 * (1 + age / CARVE_LINE.life), age, p.strength);
+        // Fade discontinuous tracks before a pair of distant samples can span
+        // the trough in a single chord.
+        const gap = followEdges ? Math.max(Math.hypot(p.x - a.x, p.z - a.z), Math.hypot(b.x - p.x, b.z - p.z)) : 0;
+        let keep = Math.max(0, Math.min(1, (0.65 - gap) / 0.25));
+        if (followEdges) {
+          // A rail's old surface foam is washed away as a steep face runs
+          // through it. Test the width of the trail, including the toe.
+          const slope = Math.max(Math.abs(surfaceAt(p.x, p.z + 0.3) + CARVE_LINE.lift - y),
+            Math.abs(surfaceAt(p.x, p.z - 0.3) + CARVE_LINE.lift - y),
+            Math.abs(surfaceAt(p.x + 0.3, p.z) + CARVE_LINE.lift - y),
+            Math.abs(surfaceAt(p.x - 0.3, p.z) + CARVE_LINE.lift - y)) / 0.3;
+          keep *= Math.min(1, Math.max(0, (0.7 - slope) / 0.4));
+        }
+        pair(p.x, y, p.z, tx, tz, p.width * 0.5 * (1 + age / CARVE_LINE.life), age, p.strength * keep);
         previous = { x: p.x, y, z: p.z };
       }
     }

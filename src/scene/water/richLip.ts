@@ -400,7 +400,10 @@ export function lipSlabKept(optics: WaterOptics, thickness: number, cosine: numb
  * Foam (where rows land) stays as `richLipBody` draws it. The fog and the land haze must fade only this added light
  * (`LipSheetMesh`'s slab material scales their colour by alpha).
  */
-export const richLipSlabBody = /* glsl */ `#include <emissivemap_fragment>
+export function buildLipSlabBody(scatter?: string): string {
+  const body = 'waterDeepReflectance * waterBodyGain * ( 1.0 - lipReach * lipReach )';
+  const colour = scatter ? body : `mix( ${body}, lipFoamColor, vLipFoam * vLipFoam )`;
+  return /* glsl */ `#include <emissivemap_fragment>
 {
   vec3 lipV = normalize( cameraPosition - vLipWorld );
   vec3 lipN = normalize( ( vec4( normal, 0.0 ) * viewMatrix ).xyz );
@@ -411,9 +414,12 @@ export const richLipSlabBody = /* glsl */ `#include <emissivemap_fragment>
   vec3 lipReach = exp( -waterAttenuation * lipPath );
   float lipFaces = 1.0 - waterFresnel( lipCos );
   float lipKept = dot( lipReach, vec3( ${SLAB_LUMINANCE.map((w) => w.toFixed(4)).join(', ')} ) ) * lipFaces * lipFaces;
-  diffuseColor.rgb = mix( waterDeepReflectance * waterBodyGain * ( 1.0 - lipReach * lipReach ), lipFoamColor, vLipFoam * vLipFoam );
+  diffuseColor.rgb = ${colour};
   roughnessFactor = mix( roughnessFactor, 0.7, vLipFoam );
-  diffuseColor.a = mix( 1.0 - lipKept, 0.97, vLipFoam );
+  ${scatter ?? 'diffuseColor.a = mix( 1.0 - lipKept, 0.97, vLipFoam );'}
 }`;
+}
+
+export const richLipSlabBody = buildLipSlabBody();
 
 export { RICH_REFLECTION as RICH_LIP_REFLECTION };

@@ -110,6 +110,7 @@ function catmullRomSlopes(t: number): [number, number, number, number] {
 }
 
 export interface PhysicalSurfWaterOptions {
+  poolWave?: SurfZoneSimulation['poolWave'];
   /** Peak period, s: sets k for the vertical profile at each local depth. */
   peakPeriod: number;
   /** Breaking strength per cell, if the water breaks. */
@@ -539,6 +540,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     return new PhysicalSurfWater(simulation.solver, {
       peakPeriod: simulation.config.peakPeriod, breaking: simulation.feltBreaking, nodeSpacing,
       ...(swept ? { swept } : { carve: (x: number, z: number, surface: number) => lip.carve(x, z, surface) }),
+      ...(simulation.poolWave ? { poolWave: simulation.poolWave } : {}),
       ...(swept && simulation.tubeFace?.union ? { sweptUnion: true } : {}),
       ...(swept && simulation.tubeFace?.union && simulation.tubeFace.wallFlow ? { sweptWall: true } : {}),
       ...(swept && simulation.tubeFace?.union && simulation.tubeFace.contact ? { sweptNearest: true } : {}),
@@ -636,6 +638,10 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     out.bedMaterial = this.options.materialAt ? this.options.materialAt(x, z) : 'sand';
     out.stillDepth = Math.max(0, solver.restLevel - bottom);
     out.wet = depth > WET;
+    if (this.options.poolWave) {
+      this.clearLayers(out);
+      return this.options.poolWave.sampleAt(x, y, z, out, solver.time + this.sampleTime);
+    }
     this.surface(x, z, out);
     const contact = swept !== undefined && swept.query(x, y, z, this.hit);
     this.inWall = false;
@@ -710,6 +716,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
   }
 
   surfaceAt(x: number, z: number): number {
+    if (this.options.poolWave && !this.outside(x, z)) return this.options.poolWave.surfaceAt(x, z, this.solver.time + this.sampleTime);
     const { swept } = this.options;
     if (swept && !this.outside(x, z)) {
       if (this.options.sweptDug) {
@@ -775,7 +782,8 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     tally.z += z * weight;
     tally.jx += impulseX;
     tally.jz += impulseZ;
-    this.push(x, z, impulseX, impulseZ);
+    if (this.options.poolWave) this.options.poolWave.receive(x, z, -impulseX, -impulseZ);
+    else this.push(x, z, impulseX, impulseZ);
   }
 
   /** Another player's board pushing on this water (spec N1): applied like a reaction, but not tallied as this player's own. */

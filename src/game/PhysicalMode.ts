@@ -30,6 +30,7 @@ import { THROWN_SHEET_STRIDE } from '../wave/thrownLip/ThrownLip';
 import { PhysicalSurfaceSource } from '../scene/PhysicalSurfaceSource';
 import { SpectatorCamera, type FollowTarget } from '../scene/SpectatorCamera';
 import { SpotSeabed } from '../scene/SpotSeabed';
+import { PoolWave } from '../wave/pool/PoolWave';
 import { PoolScenery } from '../scene/PoolScenery';
 import { POOL, POOL_EDGE_HEIGHT, POOL_REF, POOL_STRAIGHT, poolDeckZ, poolFloorOf, poolRefOn, regularSignificantHeight, type PoolWaves } from '../wave/pool';
 import { SPOT_OPTICS } from '../scene/waterOptics';
@@ -87,10 +88,10 @@ export interface PhysicalSettings {
   /** The Wave Pool's floor and sizes when its Barrel waves are chosen (`SurfZoneConfig.poolWaves`); unset is its Training. */
   poolWaves?: PoolWaves;
   /**
-   * The Wave Pool's experimental Thrown lip (the Surf screen's Waves row, 'thrown'; solo only), with `poolWaves`
-   * 'barrel': the Barrel's sea with the lip thrown live from the drawn root (`THROWN_LIP_CHOICE`). Unset: as always.
+   * Solo variants on the Barrel floor. Thrown lip follows the recorded face.
+   * Peeling tube uses an independent machine pulse and its own falling sheet.
    */
-  poolLip?: 'thrown';
+  poolLip?: 'thrown' | 'peeling';
   /** Storm mode: wind over the fetch, m/s. */
   stormWindSpeed: number;
   stormFetchKm: number;
@@ -435,6 +436,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
   const compute = stage !== settings.stage ? 'auto' : settings.compute;
   const diagnosticDx = Number(devParam('physicsDx'));
   const diagnosticDz = Number(devParam('physicsDz'));
+  const thrownPool = settings.spot === 'pool' && settings.poolWaves === 'barrel' && settings.poolLip === 'thrown';
+  const peeling = settings.spot === 'pool' && settings.poolWaves === 'barrel' && settings.poolLip === 'peeling';
   return {
     spot: settings.spot,
     seed,
@@ -510,9 +513,12 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? thrownSheetSwitch() : {}),
     // `?lipShade=slab`: the thrown lip's sheet drawn as a slab of the pool's water (the wedge round); drawn only, opt-in.
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? lipShadeSwitch() : {}),
-    // The Waves row's experimental Thrown lip: the Barrel with the thrown lip and what it needs, set by the choice, not the
-    // URL (after the URL's switches, so none of them takes away what the lip needs). Online rooms never run it.
-    ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' && settings.poolLip === 'thrown' ? THROWN_LIP_CHOICE : {}),
+    // The two solo variants take precedence over the Barrel's diagnostic switches.
+    ...(peeling ? {
+      // The independent machine wave carries its own crest, sheet and water samples.
+      peelingPool: true as const, sweptBarrel: false, wave: undefined, thrownLip: undefined,
+      poolSize: undefined, poolBarrel: undefined, poolTubeCase: undefined, startOut: 13, lipShade: 'slab' as const,
+    } : thrownPool ? THROWN_LIP_CHOICE : {}),
     // `?onset=old`: every spot's breaking onset as before step 3b of the all-spots survey (the Point's flat 0.65), for A/Bs.
     ...onsetSwitch(),
     // `?stroke=old`: the paddler's hands broadside to water outrunning them, as before canyon-catch, for A/Bs.
@@ -1620,6 +1626,8 @@ export class PhysicalMode {
   readonly farField = new FarFieldOcean();
   /** The tank's own water past its open sides, handed over to the far ocean, made at the first start (it shares the water's shading). */
   private edgeBand?: EdgeBand;
+  /** Page-side copy of the peeling wave, sampled at the displayed snapshot time. */
+  poolWave?: PoolWave;
   /** The Wave Pool's walls, deck and machine hall (the movement-flow spec); the open ocean stays hidden there. */
   readonly poolScenery = new PoolScenery();
   private atPool = false;
@@ -1892,6 +1900,8 @@ export class PhysicalMode {
     }
     // The surfable tube's (the advisor's step 3 ruling) drawn as the surf zone feels it, switches and all.
     const face = this.swept && this.config.tubeShape !== 'bounded-C' ? tubeFaceWith(tubeFaceOf(BARREL_SPOTS[config.spot]?.faceAnchor !== undefined, config), config) : undefined;
+    this.fan.setPeelingPool(config.peelingPool === true);
+    this.spray.setPoolImpact(config.peelingPool === true);
     this.sweptBarrel.setSpot(this.swept ? config.spot : undefined, this.swept, face);
     this.libraryOn = config.wave === 'library' && waveCases !== undefined;
     if (this.libraryOn) {
@@ -1915,11 +1925,16 @@ export class PhysicalMode {
     this.rollerFront.drawn = undefined;
     this.lipSheet.mesh.visible = this.shown;
     water.setChop(chopForWind(settings.windSpeed));
-    water.setOptics(SPOT_OPTICS[settings.spot]);
-    this.farField.setOptics(SPOT_OPTICS[settings.spot]);
-    this.lipSheet.setOptics(SPOT_OPTICS[settings.spot]);
-    this.lipSheet.setShade(config.lipShade === 'slab');
-    this.curtains.setOptics(SPOT_OPTICS[settings.spot]);
+    // A wet, darker aggregate under the peeling pool leaves headroom for
+    // bright whitewater even with the ride build's midday body gain.
+    const optics = config.peelingPool === true
+      ? { turbidity: 0.68, bedAlbedo: [0.17, 0.195, 0.155] as const }
+      : SPOT_OPTICS[settings.spot];
+    water.setOptics(optics);
+    this.farField.setOptics(optics);
+    this.lipSheet.setOptics(optics);
+    this.lipSheet.setShade(config.lipShade === 'slab', config.peelingPool === true);
+    this.curtains.setOptics(optics);
     const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
     // The tank this swell needs (the wave-sizes spec): the far field and seabed start at its edge.
     const tank = tankLayout(config);
@@ -1941,6 +1956,7 @@ export class PhysicalMode {
       return mirrored + (edge - mirrored) * share;
     };
     this.focus = { ...init.focus };
+    this.poolWave = config.peelingPool === true ? PoolWave.forPool(this.focus, config.significantHeight) : undefined;
     // The far ocean's hole takes in the edge band past each side edge.
     const hole = { xMin: windowMin - band, xMax: windowMax + band, zMin: tank.offshore, zMax: tank.shore };
     // The Wave Pool: walls and a deck around the window, no open ocean beyond, and a painted concrete floor.
@@ -1948,7 +1964,7 @@ export class PhysicalMode {
     // The Barrel's straight reef starts near the +x wall: its overview stands down the reef's line, inside the walls.
     this.camera.overviewSide = this.atPool && poolFloorOf(config) === 'straight' ? (POOL_STRAIGHT.side > 0 ? -1 : 1) : 1;
     if (this.atPool) {
-      this.poolScenery.show({ xMin: windowMin, xMax: windowMax, zBack: tank.offshore, zFront: poolDeckZ(), deck: POOL.deck, floor: POOL.feedDepth + 0.5 });
+      this.poolScenery.show({ xMin: windowMin, xMax: windowMax, zBack: tank.offshore, zFront: poolDeckZ(), deck: POOL.deck, floor: POOL.feedDepth + 0.5 }, config.peelingPool === true);
       this.seabed.setPalette('#dfe6e4', '#a9c3c6');
     } else {
       this.poolScenery.hide();
@@ -1995,6 +2011,7 @@ export class PhysicalMode {
   stop(): void {
     this.host?.dispose();
     this.host = undefined;
+    this.poolWave = undefined;
     this.swept = false;
     this.sweptCrash = false;
     this.sweptBarrel?.setSpot(undefined);
@@ -2131,8 +2148,8 @@ export class PhysicalMode {
       // Swept barrels draw the jet; foam and spray draw the splash water. Extra splash ribbons form detached white bands.
       const thrown = host.snapshot.thrownPoints;
       if (thrown && host.snapshot.thrownTriangles) {
-        // The Wave Pool's Thrown lip: the sheet is the thrown rows', the same triangles the rider meets.
-        this.lipSheet.showTriangles(thrown, host.snapshot.thrownPointCount ?? 0, THROWN_SHEET_STRIDE, host.snapshot.thrownTriangles, host.snapshot.thrownTriangleCount ?? 0);
+        // Both solo pool variants draw the same triangles the rider meets.
+        this.lipSheet.showTriangles(thrown, host.snapshot.thrownPointCount ?? 0, THROWN_SHEET_STRIDE, host.snapshot.thrownTriangles, host.snapshot.thrownTriangleCount ?? 0, status.seaTime, this.poolWave);
         // Its cost, for the record (one entry kept, the latest): the page's build and the worker's thrown lip a step, ms.
         performance.clearMeasures('breakline:thrown-lip');
         performance.measure('breakline:thrown-lip', { start: 0, duration: 0, detail: {
@@ -2158,7 +2175,9 @@ export class PhysicalMode {
     this.curtainOffset.set(pose[0] - snapshotBoard[0], pose[1] - snapshotBoard[1], pose[2] - snapshotBoard[2]);
     if (!(snapshotBoard[7] > 0)) this.curtainOffset.set(0, 0, 0);
     this.curtains.setStyle(host.config.boardSpray === 'old' ? 'glass' : 'smeared');
-    this.curtains.update(status.seaTime, host.snapshot.sheets, host.snapshot.sheetCount, this.curtainOffset, this.otherCurtains);
+    // The thin glass rail sheet assumes horizontal water at the board and
+    // cuts through a climbing deck. Here the fan carries the board's spray.
+    this.curtains.update(status.seaTime, host.snapshot.sheets, this.poolWave ? 0 : host.snapshot.sheetCount, this.curtainOffset, this.otherCurtains);
     this.curtains.mesh.visible = this.shown && this.sprayShown;
     this.updateFan();
     this.fan.group.visible = host.config.boardSpray === undefined && this.shown && this.sprayShown;
@@ -2357,5 +2376,6 @@ export class PhysicalMode {
   }
 
   /** The water's height for the fan's drops and carve lines (the running sea's). */
-  private readonly surfaceAt = (x: number, z: number) => this.host?.heightAt(x, z) ?? 0;
+  private readonly surfaceAt = (x: number, z: number) =>
+    this.poolWave?.surfaceAt(x, z, this.host?.snapshot.status.seaTime) ?? this.host?.heightAt(x, z) ?? 0;
 }

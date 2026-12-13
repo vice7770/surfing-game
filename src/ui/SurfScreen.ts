@@ -1,4 +1,4 @@
-import { SURF_SPOTS, poolBarrelChoice, poolBarrelSize, poolSize, type SurfConditions } from '../game/SurfConditions';
+import { SURF_SPOTS, soloPoolWave, poolBarrelChoice, poolBarrelSize, poolSize, type SurfConditions } from '../game/SurfConditions';
 import type { SpotName } from '../wave/Bathymetry';
 import { el, icon } from './dom';
 import { ICONS } from './icons';
@@ -17,11 +17,11 @@ const CONDITION_OPTIONS: Record<ConditionId, readonly string[]> = {
   tide: ['low', 'mid', 'high'],
   wind: ['offshore', 'calm', 'onshore'],
   time: ['dawn', 'midday', 'sunset'],
-  // 'thrown' is experimental (the owner, 2026-12-02): the Barrel with the lip thrown live; solo only (`SurfModelOptions`).
-  waves: ['training', 'barrel', 'thrown'],
+  // The two solo variants are filtered out in the online room builder.
+  waves: ['training', 'barrel', 'thrown', 'peeling'],
 };
 
-/** How the rows are offered: `online`, an online room's creation, which never offers the experimental Thrown lip. */
+/** How the rows are offered: `online`, the room builder, which only offers the shared sea models. */
 export interface SurfModelOptions {
   online?: boolean;
 }
@@ -43,8 +43,8 @@ export interface SurfModel {
  */
 export function surfModel(choice: SurfChoice, options: SurfModelOptions = {}): SurfModel {
   const pool = choice.spot === 'pool';
-  // The Thrown lip rides the Barrel's sizes (an online room never has it: it runs the Barrel there).
-  const waves = choice.conditions.waves === 'thrown' && options.online ? 'barrel' : choice.conditions.waves ?? 'training';
+  // Carry solo selections into a room at the same size, using the shared Barrel.
+  const waves = soloPoolWave(choice.conditions.waves) && options.online ? 'barrel' : choice.conditions.waves ?? 'training';
   const barrel = poolBarrelChoice(waves);
   return {
     spots: SURF_SPOTS.map((id) => ({
@@ -54,7 +54,7 @@ export function surfModel(choice: SurfChoice, options: SurfModelOptions = {}): S
       if (pool && id === 'waves') {
         return {
           id, label: 'cond.waves' as StringKey,
-          options: CONDITION_OPTIONS.waves.filter((value) => !(options.online && value === 'thrown'))
+          options: CONDITION_OPTIONS.waves.filter((value) => !(options.online && soloPoolWave(value)))
             .map((value) => ({ value, label: `cond.waves.${value}` as StringKey, selected: waves === value })),
         };
       }
@@ -110,7 +110,7 @@ export function createSurfChoices(
 ): HTMLElement[] {
   const choice: SurfChoice = { spot: initial.spot, conditions: { ...initial.conditions } };
   // An online room runs the Barrel where the Thrown lip was chosen (it is solo only).
-  if (options.online && choice.conditions.waves === 'thrown') choice.conditions.waves = 'barrel';
+  if (options.online && soloPoolWave(choice.conditions.waves)) choice.conditions.waves = 'barrel';
   const model = surfModel(choice, options);
   // The surf the choice will make (the wave-sizes spec), kept in step with every choice.
   const note = forecast ? el('p', { class: 'choice-note', text: forecast(choice) }) : undefined;

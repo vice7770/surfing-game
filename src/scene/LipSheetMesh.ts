@@ -2,7 +2,12 @@ import { AddEquation, BufferAttribute, BufferGeometry, Color, CustomBlending, Do
 import { devParam } from '../devTools';
 import { LINK_TIME } from '../wave/PlungingLip';
 import { LIP_STRIDE } from '../wave/SurfZoneRunner';
+import { POOL_CURL_ROWS } from '../wave/pool/PoolCurtain';
+import type { PoolWave } from '../wave/pool/PoolWave';
 import { LIP_SUBDIVISIONS, RICH_LIP_REFLECTION, SLAB_LUMINANCE, buildRichLipSheet, richLipBeginVertex, richLipBody, richLipFragmentPars, richLipSlabBody, richLipVertexPars } from './water/richLip';
+import { updatePoolShade } from './water/poolShade';
+import { LipDrops } from './water/richLipDrops';
+import { lipEdgeUniforms, shadeLipEdge, surfLipBody, withLipEdge } from './water/richLipEdge';
 import { RICH_WATER } from './water/richWaterGlsl';
 import { richBodyGain } from './water/waterLight';
 import { RICH_SHEET_GLITTER, glitterProgramKey, onGlitterChange, richGlitterLights, waterGlitterPars } from './water/glitter';
@@ -196,7 +201,8 @@ void main() {
   vec3 body = mix( deepColor, glowColor, 0.35 + 0.65 * through );
   vec3 color = ( fresnel * skyColor + max( 0.0, alpha - fresnel ) * body ) / alpha;
   color = mix( color, foamColor, vFoam * vFoam );
-  gl_FragColor = vec4( color, mix( alpha, 0.96, vFoam ) );
+  // Only a peeling slab carries foam. The wet face takes over as the gap closes.
+  gl_FragColor = vec4( color, mix( alpha, 0.96, vFoam ) * ( 1.0 - smoothstep( 0.80, 0.995, vFoam ) ) );
 }
 `;
 
@@ -225,6 +231,9 @@ export class LipSheetMesh {
   private readonly classicSlabMaterial: ShaderMaterial;
   /** Whether the thrown sheet draws as a slab (`setShade`). */
   private slab = false;
+  /** The peeling wave's smooth sheet has a free, aerated rim, in Rich only. */
+  private fray = false;
+  private drops?: LipDrops;
   private readonly richUniforms: Record<string, { value: unknown }> = {
     ...createOpticsUniforms(),
     // The Rich body gain, shared by every sheet (`richBodyGain`: 4, or the water light's 1).
@@ -276,7 +285,7 @@ export class LipSheetMesh {
       blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor,
     });
     this.richSlabMaterial.onBeforeCompile = (shader) => this.compileRich(shader, true);
-    this.richSlabMaterial.customProgramCacheKey = () => `breakline-lip-slab${glitterProgramKey()}${hazeLandKey(hazeLandRoute('lip', 'rich'))}`;
+    this.richSlabMaterial.customProgramCacheKey = () => `breakline-lip-slab${this.fray ? '-fray' : ''}${glitterProgramKey()}${hazeLandKey(hazeLandRoute('lip', 'rich'))}`;
     onGlitterChange(() => {
       this.richMaterial.needsUpdate = true;
       this.richSlabMaterial.needsUpdate = true;
@@ -291,7 +300,10 @@ export class LipSheetMesh {
 
   /** The Rich lip's program: `richLipBody`, or for the thrown sheet as a slab `richLipSlabBody` with its fog and haze. */
   private compileRich(shader: WebGLProgramParametersWithUniforms, slab: boolean): void {
-    Object.assign(shader.uniforms, this.richUniforms);
+    const body = !slab ? richLipBody : this.fray ? surfLipBody : richLipSlabBody;
+    // A cached program reuses these references when changing spots.
+    // The regular lip does not sample the peeling wave's ripple texture.
+    Object.assign(shader.uniforms, this.richUniforms, lipEdgeUniforms);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\n${richLipVertexPars}`)
       .replace('#include <begin_vertex>', richLipBeginVertex);
@@ -300,7 +312,7 @@ export class LipSheetMesh {
       .replace('#include <color_fragment>', '')
       // The sun's glitter about the lip's own normal, from the screen-space term alone, matte as it foams (item 5).
       .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>${RICH_SHEET_GLITTER}`)
-      .replace('#include <emissivemap_fragment>', `${slab ? richLipSlabBody : richLipBody}\nwaterGlitterCover = vLipFoam;`)
+      .replace('#include <emissivemap_fragment>', `${body}\nwaterGlitterCover = vLipFoam;`)
       .replace('#include <lights_fragment_maps>', RICH_LIP_REFLECTION)
       .replace('#include <lights_physical_pars_fragment>', richGlitterLights(true));
     // The horizon haze over the lip, as over the water behind it (the haze-land follow-up).
@@ -310,6 +322,7 @@ export class LipSheetMesh {
       withHazeLand(shader, { route: haze, pixelToward: 'vLipWorld - cameraPosition' });
     }
     if (!slab) return;
+    if (this.fray) withLipEdge(shader);
     // The fog and the land haze fade only the light the slab adds: the background it lets through is faded already.
     shader.fragmentShader = swapOnce(shader.fragmentShader, '#include <fog_fragment>', SLAB_FOG);
     if (haze === 'vertex') shader.fragmentShader = swapOnce(shader.fragmentShader, 'mix( gl_FragColor.rgb, vHazeLand.rgb, vHazeLand.a )', 'mix( gl_FragColor.rgb, vHazeLand.rgb * gl_FragColor.a, vHazeLand.a )');
@@ -317,14 +330,19 @@ export class LipSheetMesh {
   }
 
   /** `?lipShade=slab` (`lipShadeSwitch`): the thrown sheet (`showTriangles`) draws as a slab of the spot's water. */
-  setShade(slab: boolean): void {
-    if (slab === this.slab) return;
+  setShade(slab: boolean, fray = false): void {
+    const edge = slab && fray;
+    if (slab === this.slab && edge === this.fray) return;
+    if (edge !== this.fray) this.richSlabMaterial.needsUpdate = true;
+    if (!edge && this.drops) this.drops.mesh.visible = false;
+    this.fray = edge;
     this.slab = slab;
     this.built.count = -1;
   }
 
   /** Graphics setting (G9): the Classic sheet, or the Rich lip. */
   setLook(look: WaterLook): void {
+    if (this.drops) this.drops.mesh.visible = false;
     this.currentLook = look;
     this.built.count = -1;
     this.mesh.material = look === 'rich' ? this.richMaterial : this.classicMaterial;
@@ -369,6 +387,7 @@ export class LipSheetMesh {
       parcels = this.splashes;
       count = kept;
     }
+    if (this.drops) this.drops.mesh.visible = false;
     // A slab drawn for a thrown sheet before (`showTriangles`) gives way to the look's own material.
     const base = this.currentLook === 'rich' ? this.richMaterial : this.classicMaterial;
     if (this.mesh.material !== base) this.mesh.material = base;
@@ -400,15 +419,16 @@ export class LipSheetMesh {
 
   /**
    * The thrown lip's sheet (the Wave Pool's Thrown lip; `ThrownLip.writeSheet`): its `count` points (x, y, z and thickness,
-   * `stride` floats each) and `triangleCount` triangles, drawn as they are, the very triangles the rider meets. Clear water
-   * in both looks: no foam by age (`FOAM_AGE` never applies), the white is where its rows land (the lip's landing foam).
+   * `stride` floats each) and `triangleCount` triangles, drawn as they are, the very triangles the rider meets. No foam
+   * by age. For a peeling wave the foam attribute carries the physical closure of the pocket.
    */
-  showTriangles(points: Float32Array, count: number, stride: number, triangles: Uint32Array, triangleCount: number): void {
+  showTriangles(points: Float32Array, count: number, stride: number, triangles: Uint32Array, triangleCount: number,
+    seaTime = 0, wave?: Pick<PoolWave, 'closureAt'> & Partial<Pick<PoolWave, 'focus'>>): void {
     // `?lipShade=slab`: the thrown sheet as a slab of the spot's water; off, the look's own material, as before.
     const rich = this.currentLook === 'rich';
     const shown = this.slab ? (rich ? this.richSlabMaterial : this.classicSlabMaterial) : (rich ? this.richMaterial : this.classicMaterial);
     if (this.mesh.material !== shown) this.mesh.material = shown;
-    let sum = triangleCount;
+    let sum = this.fray ? triangleCount + seaTime : triangleCount;
     for (let k = 0; k < count * stride; k += 1) sum += points[k];
     if (points === this.built.parcels && count === this.built.count && sum === this.built.sum) return;
     const started = performance.now();
@@ -421,17 +441,37 @@ export class LipSheetMesh {
       positions[3 * i + 2] = points[i * stride + 2];
       thickness[i] = points[i * stride + 3];
     }
+    const foam = new Float32Array(count);
+    if (this.fray && wave) {
+      updatePoolShade(wave, points, count, stride);
+      // The crest is the final row of each station. Evaluate its wave once,
+      // including when consecutive stations belong to different pulses.
+      for (let first = 0; first < count; first += POOL_CURL_ROWS) {
+        const end = Math.min(count, first + POOL_CURL_ROWS);
+        const crest = 3 * (end - 1);
+        foam.fill(wave.closureAt(positions[crest], positions[crest + 2], seaTime), first, end);
+      }
+    }
     const geometry = this.mesh.geometry;
     geometry.setAttribute('position', new BufferAttribute(positions, 3));
-    geometry.setAttribute('foam', new BufferAttribute(new Float32Array(count), 1));
+    geometry.setAttribute('foam', new BufferAttribute(foam, 1));
     geometry.setAttribute('thickness', new BufferAttribute(thickness, 1));
     geometry.setIndex(new BufferAttribute(triangles.slice(0, triangleCount * 3), 1));
     if (triangleCount > 0) geometry.computeVertexNormals();
     else geometry.setAttribute('normal', new BufferAttribute(new Float32Array(count * 3), 3));
+    if (this.fray && rich) {
+      shadeLipEdge(geometry, seaTime);
+      if (!this.drops) {
+        this.drops = new LipDrops();
+        this.mesh.add(this.drops.mesh);
+      }
+      this.drops.update(geometry, seaTime);
+    } else geometry.deleteAttribute('lipEdge');
     this.thrownBuildMs = performance.now() - started;
   }
 
   dispose(): void {
+    this.drops?.dispose();
     this.mesh.geometry.dispose();
     this.classicMaterial.dispose();
     this.richMaterial.dispose();

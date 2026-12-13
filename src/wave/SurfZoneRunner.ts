@@ -591,7 +591,7 @@ export class SurfZoneRunner {
       solver: simulation.solver, foam: simulation.foam, lipImpacts: simulation.lipImpacts, drawnImpacts: simulation.drawnImpacts,
       rollerToes: () => simulation.rollerToes(),
       windSpeed: this.config.windSpeed ?? 0, strokes,
-      spits: simulation.lip.spits, eruptions: simulation.lip.eruptions, rollers: simulation.lip.rollers,
+      spits: simulation.lip.spits, eruptions: simulation.lip.eruptions, rollers: simulation.poolWave?.rollers ?? simulation.lip.rollers,
     };
   }
 
@@ -702,7 +702,7 @@ export class SurfZoneRunner {
     create: (solver: BoussinesqSolver) => Promise<SolverDevice | undefined>, waitMs = DEVICE_WAIT_MS,
   ): Promise<boolean> {
     const { solver } = this.simulation;
-    if (!(solver instanceof BoussinesqSolver)) return false;
+    if (this.simulation.poolWave || !(solver instanceof BoussinesqSolver)) return false;
     // `?barrelGpu=off`: the periodic sea on the CPU, as before barrel-gpu.
     if (this.config.barrelGpu === 'off' && solver.periodicAlongShore) {
       this.deviceNote = 'periodic along shore, kept on the CPU (?barrelGpu=off)';
@@ -798,7 +798,8 @@ export class SurfZoneRunner {
       this.water.withSurfaceNodeCache(() => session.step(SURF_ZONE_STEP, this.water, ridden));
       // At a swept spot the lip strikes through the contact; its parcels' strips are off, so they would strike from
       // where nothing is drawn (the advisor's ruling 4).
-      if (!this.contactQueries) session.strike(this.simulation.lip);
+      if (this.simulation.poolWave) session.strike(this.simulation.poolWave.curtain);
+      else if (!this.contactQueries) session.strike(this.simulation.lip);
       // The thrown lip owns the falling lip there (the swept contact keeps the root and the face): its sheet strikes.
       else if (this.simulation.crash?.thrown) session.strike(this.simulation.crash.thrown);
       if (session.surfer.active) this.knock = Math.max(this.knock, session.surfer.lastContacts.board.length());
@@ -1052,7 +1053,7 @@ export class SurfZoneRunner {
       curlCount: 0,
       zone: new Float32Array(this.simulation.waveZone ? this.simulation.waveZone.surface.curves.length : 0),
       zoneCount: 0,
-      ...(this.simulation.crash?.thrown ? {
+      ...(this.simulation.crash?.thrown || this.simulation.poolWave ? {
         thrownPoints: new Float32Array(THROWN_SHEET_CAPACITY.points * THROWN_SHEET_STRIDE), thrownPointCount: 0,
         thrownTriangles: new Uint32Array(THROWN_SHEET_CAPACITY.triangles * 3), thrownTriangleCount: 0,
       } : {}),
@@ -1103,7 +1104,7 @@ export class SurfZoneRunner {
       parcels += 1;
     });
     buffers.lipCount = parcels;
-    const thrown = simulation.crash?.thrown;
+    const thrown = simulation.poolWave?.curtain ?? simulation.crash?.thrown;
     if (thrown && buffers.thrownPoints && buffers.thrownTriangles) {
       const written = thrown.writeSheet(buffers.thrownPoints, buffers.thrownTriangles);
       buffers.thrownPointCount = written.points;

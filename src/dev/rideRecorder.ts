@@ -15,7 +15,7 @@
  * On the Wave Pool (`&spot=pool`) the paddled catch is hardly ever ridden, so `&start=trough` (in the trough ahead of a
  * breaking wave, for the flow from its bottom turn) or `&start=face` (on the face, for the trim) puts the standing rider
  * in place instead, as the pool flow probe does (`poolStart.ts`; the CPU tier). `&size=small|medium|big` picks the
- * pool's size as the Surf screen does, `&waves=training|barrel|thrown` its Waves choice, `&arm=left` its left arm (the right is the game's take-off), `&pump=1` has the
+ * pool's size as the Surf screen does, `&waves=training|barrel|thrown|peeling` its Waves choice, `&arm=left` its left arm (the right is the game's take-off), `&pump=1` has the
  * flow's trim pump, `&trimOnly=1` keeps it in the trim, `&flowFrom=trim` starts the flow in a phase, and
  * `&view=front|behind|side` the camera.
  */
@@ -67,8 +67,8 @@ const START: PoolStartKind | undefined = params.get('start') === 'trough' || par
 const ARM = params.get('arm') === 'left' ? -1 : 1;
 /** `size=small|medium|big`: the Wave Pool's size, as the Surf screen picks it (the practice swell, its Medium, by default). */
 const SIZE = ['small', 'medium', 'big'].includes(params.get('size') ?? '') ? (params.get('size') as SwellSize) : undefined;
-/** `waves=training|barrel|thrown`: the pool's Waves choice, as the Surf screen picks it (with `size`). */
-const WAVES = ['training', 'barrel', 'thrown'].includes(params.get('waves') ?? '') ? (params.get('waves') as PoolWavesChoice) : undefined;
+/** `waves=training|barrel|thrown|peeling`: the pool's Waves choice, as the Surf screen picks it (with `size`). */
+const WAVES = ['training', 'barrel', 'thrown', 'peeling'].includes(params.get('waves') ?? '') ? (params.get('waves') as PoolWavesChoice) : undefined;
 /**
  * `pump=1`: the flow's trim pumps about the face's band, else it holds the band. `trimOnly=1`: once trimming it stays in the
  * trim (no bottom turn or cutback from it). `flowFrom=`: the phase the flow starts in.

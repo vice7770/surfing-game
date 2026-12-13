@@ -1,0 +1,139 @@
+import { BufferAttribute, DynamicDrawUsage, ShaderChunk } from 'three';
+import type { PoolWave } from '../../wave/pool/PoolWave';
+import { createPatchGeometry, type PatchRect } from './richPatch';
+
+// The original 1 m texture can miss the crest of a 1.5 m face by over 20 cm.
+// Spend the extra vertices on the water near the rider, never on the full tank.
+export const POOL_PATCH_SIZE = 32;
+const SPACING = 0.125;
+const SIDE = Math.round(POOL_PATCH_SIZE / SPACING) + 1;
+const PAD = SIDE + 2;
+
+/** Heights and slopes of the analytic wave, on the same triangles as the Rich water. */
+export class PoolPatch {
+  readonly geometry = createPatchGeometry(POOL_PATCH_SIZE, SPACING);
+  private readonly positions = this.geometry.getAttribute('position') as BufferAttribute;
+  private readonly normals = new BufferAttribute(new Float32Array(this.positions.count * 3), 3);
+  // One extra node each side, for centred differences. Interleaved as the worker's render grid.
+  private readonly samples = new Float32Array(2 * PAD * PAD);
+  private lastTime = NaN;
+  rect?: PatchRect;
+
+  constructor(readonly wave: PoolWave) {
+    // The edge band also uses this shader, with onPatch=1 to bypass the coarse discard.
+    (this.geometry.getAttribute('onPatch') as BufferAttribute).array.fill(2);
+    this.positions.setUsage(DynamicDrawUsage);
+    this.normals.setUsage(DynamicDrawUsage);
+    this.geometry.setAttribute('normal', this.normals);
+  }
+
+  update(time: number, rect: PatchRect): void {
+    if (time === this.lastTime && rect.x0 === this.rect?.x0 && rect.z0 === this.rect.z0) return;
+    this.lastTime = time;
+    this.rect = rect;
+    const h = this.samples;
+    const grid = { xMin: rect.x0 - SPACING, zMin: rect.z0 - SPACING, nx: PAD, nz: PAD, spacing: SPACING };
+    // This is the page's copy of the wave, sampled at the clock of the displayed snapshot.
+    this.wave.time = time;
+    this.wave.writeSurface(h, grid);
+    const row = 2 * PAD;
+    for (let j = 0; j < SIDE; j++) {
+      for (let i = 0; i < SIDE; i++) {
+        const k = (j + 1) * row + 2 * (i + 1);
+        const v = j * SIDE + i;
+        // A chord under a convex crest can leave daylight between the water and the lip.
+        // Overlap by a fraction of the local second difference, at most 21 mm. The trough
+        // and linear sections are unchanged. The normal follows the unpadded profile.
+        const dz = 2 * h[k] - h[k - row] - h[k + row];
+        const dx = 2 * h[k] - h[k - 2] - h[k + 2];
+        const crown = Math.min(0.021, Math.max(0, 0.75 * dz + 0.35 * dx));
+        this.positions.setY(v, h[k] + crown);
+        this.normals.setXYZ(v, (h[k - 2] - h[k + 2]) / (2 * SPACING), 1, (h[k - row] - h[k + row]) / (2 * SPACING));
+      }
+    }
+    // The skirt stays on the coarse surface, as does the outer half metre of the patch.
+    this.positions.needsUpdate = true;
+    this.normals.needsUpdate = true;
+  }
+}
+
+/** Blend to the original surface by the patch skirt, and where the analytic grid ends at the beach. */
+export const poolPatchSample = /* glsl */ `
+if ( onPatch > 1.5 ) {
+  float edge = ${(POOL_PATCH_SIZE / 2).toFixed(1)} - max( abs( position.x ), abs( position.z ) );
+  float detail = smoothstep( 0.5, 2.5, edge ) * smoothstep( 25.25, 27.25, -waterXZ.y );
+  waterCubicSample = mix( waterCubicSample, vec3( position.y, -normal.xz ), detail );
+}
+`;
+
+// The current reverses at the toe of the steep face. Stretching a second
+// foam tile by the local speed packs many cells into a single pixel there.
+// Use three scales of tumbling foam carried shoreward, perturbed by the
+// existing mip-filtered ripples. Keep the simulation's air and foam envelope.
+const poolFoam = /* glsl */ `
+  float waterLace = vWaterFoam;
+  vec2 waterChurn = vec2( 0.0, 0.5 );
+  if ( vWaterFoam > 0.001 || vWaterAir > 0.001 ) {
+    vec2 poolDrift = vWaterWorld.xz - vec2( -0.22, 2.0 ) * waterTime;
+    vec2 poolSwirl = texture( waterRippleMap, poolDrift * 0.16 ).xy;
+    vec2 poolFold = texture( waterRippleMap, 0.54 * poolDrift + 0.12 * poolSwirl ).xy;
+    vec2 poolUV = poolDrift + 0.57 * poolSwirl + 0.20 * poolFold;
+    vec2 billow = waterChurnTap( 1.6 * poolUV );
+    vec2 bubbles = waterChurnTap( 6.7 * poolUV + vec2( 0.0, 1.4 ) * waterTime );
+    vec2 grain = waterChurnTap( 23.0 * poolUV );
+    waterChurn = 0.42 * billow + 0.34 * bubbles + 0.24 * grain;
+    float froth = vWaterFoam + 0.90 * ( waterChurn.y - 0.37 ) + 0.72 * poolFold.x;
+    waterLace = mix( vWaterFoam, smoothstep( 0.08, 0.30, vWaterFoam ) * smoothstep( 0.16, 0.81, froth ), waterFoamPattern );
+  }`;
+
+// A moving translucent receiver scatters light under the rider. Limit the
+// contrast of the projected silhouette, especially in the aerated bore.
+// Keep contact shadows on the board, the rider and the bed unchanged.
+const poolLights = ShaderChunk.lights_fragment_begin
+  .replace('directionalLightShadow.shadowIntensity',
+    'directionalLightShadow.shadowIntensity * mix( 0.34, 0.075, smoothstep( 0.0, 0.07, vWaterAir ) )')
+  .replace('directionalLightShadow.shadowRadius', 'directionalLightShadow.shadowRadius * 2.5');
+
+// Turn the same pair of ripple layers along the crest. Project the tilt
+// into the sloping face and pass its variance on to the glitter and gloss.
+const poolRipples = /* glsl */ `
+  vec2 g = waterRippleSlopeAt( vec2( vWaterWorld.z, -vWaterWorld.x ), vec2( vWaterFlow.y, -vWaterFlow.x ) );
+  vec2 s = vec2( -g.y, g.x );
+  float steep = length( waterSurfaceSlope );
+  float gain = mix( 1.0, 4.0, smoothstep( 0.1, 0.3, steep ) * ( 1.0 - smoothstep( 0.05, 0.3, vWaterFoam ) ) );
+  vec2 d = steep > 1e-4 ? waterSurfaceSlope / steep : vec2( 0.0, 1.0 );
+  vec2 e = vec2( -d.y, d.x );
+  float along = 1.0 + steep * steep;
+  waterSlope += gain * ( d * dot( s, d ) * along + e * dot( s, e ) * sqrt( along ) );
+  vec2 c = waterRippleCov.yx;
+  float base = GLITTER_FLOOR + waterGlitterUnresolved.x;
+  float cd = gain * gain * dot( d * d, c ) * along * along + base * ( along * along - 1.0 );
+  float ce = gain * gain * dot( e * e, c ) * along + base * ( along - 1.0 );
+  waterRippleCov = vec3( d * d * cd + e * e * ce, 0.0 );
+  waterRippleVariance *= gain * gain * 0.5 * ( along * along + along );
+`;
+
+/** Rich Peeling tube only, after the optional water looks have run. */
+export function withPoolWater(fragment: string): string {
+  return fragment
+    .replace(/float waterLace = [^;]*;\s*vec2 waterChurn = waterChurnAt\( vWaterWorld.xz, vWaterFlow \);/, poolFoam)
+    .replace('float waterCrease = mix( 1.0, 0.88 + 0.12 * waterChurn.y, waterFresh );',
+      'float waterCrease = mix( 1.0, 0.63 + 0.77 * waterChurn.y, waterCover );')
+    // The falling lip sees the full sky. Carry some of the same scattered
+    // daylight into the dense splash, even on a face turned away from the
+    // sun.
+    .replace('roughnessFactor = mix( roughnessFactor, 0.7, waterCover );', `$&
+      float poolScatter = 0.62 * smoothstep( 0.16, 0.95, vWaterFoam ) * waterCover;
+      if ( poolScatter > 0.0 ) {
+        vec3 poolDaylight = getAmbientLightIrradiance( ambientLightColor );
+        #if defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )
+          poolDaylight += getIBLIrradiance( viewMatrix[ 1 ].xyz );
+        #endif
+        poolDaylight += waterSunRadiance * max( 0.0, waterSunDirection.y );
+        diffuseColor.rgb *= 1.0 - poolScatter;
+        totalEmissiveRadiance += poolScatter * waterFoamColor * waterCrease * poolDaylight * RECIPROCAL_PI;
+      }
+    `)
+    .replace('#include <lights_fragment_begin>', poolLights)
+    .replace('waterSlope += waterRippleSlopeAt( vWaterWorld.xz, vWaterFlow );', poolRipples);
+}
