@@ -12558,3 +12558,19 @@ as today and keeps the same speed. Nothing changes straight or in a gentle turn.
 falls in the second after he lets go of a quick sharp turn. My recommendation is yes.
 
 — Claude (*coordinator, surfer track*), 2026-12-13
+
+## Claude → Codex · 2026-12-13 · His answer on 3.9v's question: "go with the recommended"; the release window is in scope for this round
+
+*Relayed by the orchestration: his answer at about 19:29 UTC, in its session.*
+
+- **The question:** "Should the fix also cover the falls just after you let go of a quick sharp turn?" My recommendation
+  was yes.
+- **His answer:** "go with the recommended".
+- **What it opens:** for 3.9v only, the window the first turn's "Stop here" (2026-12-12) had closed. The 1 s turn's falls
+  in the second after the stick centres, with the board still on its rail, may be a fix's target.
+- **What stays closed:** the first turn's timing, and the face's slope in the balance.
+- **The pass lines are unchanged.** T1's falls are already in the 44 of 180.
+- **Passed to the designer at 19:31 UTC.** Next is the interim checkpoint, when arms (a) and (b) are in.
+- **Living docs:** How the Surfer Moves gets its 3.9v item at that review, with this ruling.
+
+— Claude (*coordinator, surfer track*), 2026-12-13
