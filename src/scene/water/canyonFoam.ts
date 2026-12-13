@@ -105,10 +105,25 @@ vec3 canyonFoldLight( vec3 detail ) {
 export function withCanyonFoam(fragment: string, roller: boolean): string {
   const draw = 'diffuseColor.rgb = mix( waterUnder,';
   if (fragment.split(draw).length !== 2) throw new Error('Expected one Rich surface foam composition');
-  const current = roller ? 'mix( vWaterFlow, waterRollerFlow, waterRollerCover )' : 'vWaterFlow';
   const front = roller ? 'waterRollerCover' : '0.0';
+  const threads = roller ? /* glsl */ `
+    // Preserve the connected edges of the existing moving lace as the
+    // sheet drains. Restrict it to lightly aerated water outside the core.
+    float film = smoothstep( 0.003, 0.045, mat ) * ( 1.0 - smoothstep( 0.28, 0.77, mat ) );
+    float threads = waterLace * ( 1.0 + 0.42 * folds + 0.68 * rims );
+    float strands = smoothstep( 0.17, 0.59, threads ) * film * ( 1.0 - crest );
+    broken = max( broken, strands * ( 0.61 + 0.38 * froth.x ) );` : '';
+  const fringe = roller ? /* glsl */ `
+    // Carve channels and collect fine bubbles at the moving toe. Keep the
+    // effect inside the drawn band, fading to zero at either end of its coverage.
+    float toe = 1.0 - smoothstep( 0.04, 0.36, waterRollerFresh );
+    float margin = 4.0 * waterRollerCover * ( 1.0 - waterRollerCover ) * toe;
+    float tufts = smoothstep( 0.32, 0.65, 0.58 * froth.x + 0.42 * froth.y );
+    broken = mix( broken, max( sheet, tufts ), 0.94 * margin );` : '';
   return fragment.replace('void main() {', canyonFoamPars + '\nvoid main() {').replace(draw, /* glsl */ `
-  vec3 froth = canyonFroth( vWaterWorld.xz, ${current}, max( vWaterFoam, waterCover ) );
+  // Carry surface bubbles with the local water. Interpolating toward the
+  // crest velocity across a narrow edge stretched them into parallel bands.
+  vec3 froth = canyonFroth( vWaterWorld.xz, vWaterFlow, max( vWaterFoam, waterCover ) );
   if ( froth.z > 0.0 ) {
     float crest = max( waterFresh, ${front} );
     float mat = clamp( vWaterFoam, 0.0, 1.0 );
@@ -120,14 +135,18 @@ export function withCanyonFoam(fragment: string, roller: boolean): string {
     float lace = smoothstep( 0.20, 0.67, local ) * smoothstep( 0.0, 0.13, mat );
     float sheet = mix( 0.14 * mat + 0.86 * lace, 1.0, smoothstep( 0.58, 1.0, mat ) );
     float breaking = max( 0.0, waterCover - waterLace );
-    float broken = mix( max( sheet, breaking ), waterCover, crest );
+    float broken = mix( max( sheet, breaking ), waterCover, crest );${fringe}
     // Puncture the mat first in the hollows. A fresh lip stays much denser.
     float pores = 1.0 - smoothstep( 0.13, 0.41, froth.x * 0.57 + froth.y * 0.43 );
-    broken *= 1.0 - pores * mix( 0.90, 0.44, crest );
+    broken *= 1.0 - pores * mix( 0.90, 0.44, crest );${threads}
     waterCover = mix( waterCover, clamp( broken, 0.0, 1.0 ), froth.z );
     vec3 foldLight = mix( vec3( 1.0 ), canyonFoldLight( froth ), froth.z );
     waterCrease *= dot( foldLight, vec3( 0.21, 0.72, 0.07 ) );
-    ${roller ? 'waterBandAlbedo *= foldLight;' : ''}
+    ${roller ? `// Let the light through the band recede with its visible foam.
+    waterCrease = mix( waterCrease, 1.16, strands * froth.z );
+    waterRollerCover = min( waterRollerCover, waterCover );
+    waterBandShare = waterRollerCover / max( waterCover, 1e-4 );
+    waterBandAlbedo *= foldLight;` : ''}
   }
   ${draw}`);
 }

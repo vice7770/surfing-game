@@ -1,6 +1,10 @@
-import { PerspectiveCamera, RepeatWrapping, ShaderLib, type MeshStandardMaterial, type WebGLProgramParametersWithUniforms, type WebGLRenderer } from 'three';
+import {
+  PerspectiveCamera, RepeatWrapping, ShaderLib, type MeshStandardMaterial, type Vector2,
+  type WebGLProgramParametersWithUniforms, type WebGLRenderer,
+} from 'three';
 import { describe, expect, it } from 'vitest';
 import { RollerFrontMesh, rollerToeMode } from '../RollerFrontMesh';
+import { SprayPoints } from '../SprayPoints';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { SPOT_OPTICS } from '../waterOptics';
 import { canyonChurnTexture, hasCanyonChurn } from './canyonFoam';
@@ -53,6 +57,9 @@ describe('Canyon breaking foam', () => {
     const fragment = program(material);
     expect(fragment.match(/vec3 canyonFroth\(/g)).toHaveLength(1);
     expect(fragment.includes('waterBandAlbedo *= foldLight')).toBe(roller);
+    expect(fragment.includes('float threads = waterLace')).toBe(roller);
+    expect(fragment.includes('waterRollerCover = min( waterRollerCover, waterCover )')).toBe(roller);
+    expect(fragment).toContain('canyonFroth( vWaterWorld.xz, vWaterFlow,');
     expect(fragment).toContain('textureGrad( waterChurnMap');
     water.setFoamDetail(false);
     expect(map.value).toBe(churnTexture());
@@ -90,6 +97,54 @@ describe('Canyon breaking foam', () => {
     water.dispose();
   });
 
+  it('uses the water detail on spray without changing the drops used by the game', () => {
+    const water = new WaterSurface(source);
+    const spray = new SprayPoints(2);
+    spray.useWater(water.causticSource);
+    const { mesh } = spray;
+    const { material } = mesh;
+    const renderer = { getDrawingBufferSize: (target: Vector2) => target.set(1280, 720) } as WebGLRenderer;
+    const prepare = () => mesh.onBeforeRender(renderer, undefined as never, new PerspectiveCamera(),
+      mesh.geometry, material, undefined as never);
+    spray.setLook('rich');
+    water.setLook('rich');
+    const original = material.fragmentShader;
+    const particles = Float32Array.of(1, 2, 3, 0.1, 0.7, 0, 4, 5, 6, 0.2, 0.3, 1);
+    spray.update({ particles, count: 2 });
+    const airborne = () => {
+      const drops: unknown[][] = [];
+      spray.forEachAirborne((...drop) => drops.push(drop));
+      return drops;
+    };
+    const before = airborne();
+    expect(before).toHaveLength(2);
+    water.setOptics(SPOT_OPTICS.canyon);
+    prepare();
+    expect(material.uniforms.waterChurnMap.value).toBe(canyonChurnTexture());
+    expect(material.vertexShader).toContain('vDropPatch');
+    expect(material.fragmentShader).toContain('vDropPatch');
+    expect(airborne()).toEqual(before);
+    const compiled = material.version;
+    prepare();
+    expect(material.version).toBe(compiled);
+    spray.setPoolImpact(true);
+    expect(material.fragmentShader).not.toContain('vDropPatch');
+    expect(material.fragmentShader).toContain('float coverage = edge');
+    spray.setPoolImpact(false);
+    water.setFoamDetail(false);
+    prepare();
+    expect(material.fragmentShader).toBe(original);
+    water.setFoamDetail(true);
+    prepare();
+    expect(material.fragmentShader).toContain('vDropPatch');
+    water.setOptics(SPOT_OPTICS.pool);
+    prepare();
+    expect(material.fragmentShader).toBe(original);
+    mesh.geometry.dispose();
+    material.dispose();
+    water.dispose();
+  });
+
   it('keeps the raised front in step when the reused scene changes spots', () => {
     const water = new WaterSurface(source);
     const front = new RollerFrontMesh(water.materialUniforms);
@@ -108,6 +163,7 @@ describe('Canyon breaking foam', () => {
       rollerToeMode.old = true;
       prepare();
       expect(program(front.mesh.material)).not.toContain('vRfToe');
+      expect(front.mesh.getObjectByName('Canyon whitewater')?.visible).toBe(false);
     } finally {
       rollerToeMode.old = previous;
     }
