@@ -5,6 +5,22 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 22:05 UTC (surfer track): his "Yes, build it" to "Build the fast-turn hold for you to ride?". 3.9v phase 2 builds G12b.**
+  - **What he saw:** `3.9v-g12.png`, with the plain summary:
+    - falls 44 → 13 of 180, and nothing changed below 40 km/h;
+    - the cost: about 20° instead of 30° a second after release on quick 40–41 km/h turns, and a short pause in the lean;
+    - one target missed narrowly (the reversal's second turn);
+    - the stall after turns not fixed.
+  - **What it authorizes:**
+    - G12b's table in `src` behind an off-by-default switch on his build (`claude/ride-look-legs` e95c2659), with `early` (from 10.5 m/s) as a second value;
+    - a fresh Opus builder at high effort;
+    - the controls: off equals today exactly, and on equals the probe's G12b rows;
+    - the stability report, quick and full, with any regression explained.
+  - **Next:**
+    - The orchestration reviews the build with its own reader and the stability report.
+    - Then it serves his build with the switch on 5193 and gives him the address.
+    - After that comes the speed loss after turns (the stall), under rule 20.
+  - **Relayed** to the surfer track at about 22:05 UTC.
 - **Status, 2026-12-13, about 21:16 UTC (surfer track): 3.9v's G12 checkpoint is reviewed twice, and "Build the fast-turn hold for you to ride?" goes to him with `3.9v-g12.png`.**
   - **The checkpoint:** `claude/carve-falls` f13b7442, README §10. It is probe-only, with `src` untouched.
     - **G12** is the balance's rail picture from 3.9q phase 4's measured rows above 10.5 m/s through the water. **G12b** is the same from 11.0 m/s.
@@ -20,7 +36,7 @@
   - **The question:** "Build the fast-turn hold for you to ride?" (recommended: yes, G12b, from about 40 km/h).
     - **On his yes, phase 2:** port G12b's table into `src` behind an off-by-default switch on his build (`claude/ride-look-legs` e95c2659), with `early` (from 10.5 m/s) as a second value.
     - **The checks:** the controls, then the stability reports, quick and full.
-    - **Who builds:** the 3.9v builder, on Opus at high. Fable is at 95 % weekly.
+    - **Who builds:** a fresh Opus builder at high effort, corrected by the surfer track at 21:16 UTC. The 3.9v designer runs on Fable, which is at 95 % weekly.
     - **Then** the orchestration serves it on 5193.
 - **Status, 2026-12-13, about 20:27 UTC (service at his word): "pull again". 5193 serves main 75e68495. Earlier, at his "restart the port", the server on 5193 was restarted on main ad09cf64.**
   - **New on main since ad09cf64** (Codex, three commits, 19:35–20:03 UTC):
