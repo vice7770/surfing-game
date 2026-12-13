@@ -28,6 +28,7 @@ import { BoardFanMesh } from '../scene/BoardFanMesh';
 import { LipSheetMesh, lipShadeSwitch } from '../scene/LipSheetMesh';
 import { THROWN_SHEET_STRIDE } from '../wave/thrownLip/ThrownLip';
 import { PhysicalSurfaceSource } from '../scene/PhysicalSurfaceSource';
+import { poolWakeFor } from '../scene/water/poolWake';
 import { SpectatorCamera, type FollowTarget } from '../scene/SpectatorCamera';
 import { SpotSeabed } from '../scene/SpotSeabed';
 import { PoolWave } from '../wave/pool/PoolWave';
@@ -1754,7 +1755,7 @@ export class PhysicalMode {
   private readonly boardLeft = new Vector3();
   private readonly follow: FollowTarget = { position: { x: 0, y: 0, z: 0 }, heading: 0, velocity: { x: 0, y: 0, z: 0 } };
   /** The followed point and sea time at the latest new snapshot, for the ride view's lead. */
-  private readonly followedAt = { x: 0, y: 0, z: 0, seaTime: Number.NaN };
+  private readonly followedAt = { x: 0, y: 0, z: 0, seaTime: Number.NaN, swimmer: false };
   private readonly followCrest = { x: 0, y: 0, z: 0 };
 
   /**
@@ -1766,7 +1767,12 @@ export class PhysicalMode {
     const { ride } = host.snapshot.status;
     const elapsed = seaTime - followedAt.seaTime;
     const velocity = follow.velocity!;
-    if (elapsed > 0 && elapsed < 0.5) {
+    // Changing the point we follow from deck to swimmer is not a burst of speed.
+    const swimmer = !!this.poolWave && ride?.phase === 'fallen';
+    if (swimmer !== followedAt.swimmer) {
+      followedAt.swimmer = swimmer;
+      velocity.x = velocity.y = velocity.z = 0;
+    } else if (elapsed > 0 && elapsed < 0.5) {
       velocity.x = (follow.position.x - followedAt.x) / elapsed;
       velocity.y = (follow.position.y - followedAt.y) / elapsed;
       velocity.z = (follow.position.z - followedAt.z) / elapsed;
@@ -2146,6 +2152,7 @@ export class PhysicalMode {
     this.follow.position.y = fallen ? rider[RIDER_SNAPSHOT.points + 1] : pose[1];
     this.follow.position.z = fallen ? rider[RIDER_SNAPSHOT.points + 2] : pose[2];
     this.follow.heading = riding ? rider[RIDER_SNAPSHOT.heading] : 0;
+    this.follow.peelingRide = !!this.poolWave && (status.ride?.phase === 'landing' || status.ride?.phase === 'standing');
     this.followMotion(host, time);
     this.camera.update(host, this.focus, dt, pose[7] > 0 ? this.follow : undefined);
     if (refreshVisuals) {
@@ -2175,6 +2182,10 @@ export class PhysicalMode {
     this.board.visible = this.shown && pose[7] > 0;
     this.board.position.set(pose[0], pose[1], pose[2]);
     this.board.quaternion.set(pose[3], pose[4], pose[5], pose[6]);
+    if (this.poolWave) {
+      const speed = this.board.visible && status.ride?.phase === 'standing' ? status.ride.speed : 0;
+      poolWakeFor(this.poolWave).update(this.poolWave, time, this.board, this.boardShape, speed);
+    }
     // The spray's curtains, carried with the drawn board (the snapshot's sheets are where it was at the snapshot).
     const snapshotBoard = host.snapshot.board;
     this.curtainOffset.set(pose[0] - snapshotBoard[0], pose[1] - snapshotBoard[1], pose[2] - snapshotBoard[2]);

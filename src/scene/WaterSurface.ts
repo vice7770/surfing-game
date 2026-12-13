@@ -977,6 +977,7 @@ export class WaterSurface {
       this.syncBarrelFallback();
     }
     this.poolTime = time;
+    this.poolShade.uniforms.poolRailTime.value = time;
     if (camera) this.placePoolWave(camera);
   }
 

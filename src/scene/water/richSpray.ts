@@ -46,7 +46,14 @@ void main() {
   vSprayLight = 0.35 + spraySunRadiance * phase * 0.5;
 ${poolImpact ? /* glsl */ `    // Repeated splashes overlap at the sheet's foot. Keep the sky fill and
     // reserve the strongest warm forward scatter for the mist.
-    if (vMist < 0.5) vSprayLight = vec3(0.65, 0.71, 0.75) + 0.16 * spraySunRadiance;
+    if (vMist < 0.5) {
+      // The plunging sheet already supplies continuous whitewater. Keep
+      // airborne drops small and soften the churn at their feet.
+      bool foam = abs(kind - 2.0) < 0.5;
+      gl_PointSize = min(gl_PointSize * (foam ? 0.74 : 0.60), foam ? 44.0 : 5.0);
+      vOpacity *= foam ? 0.74 : 0.85;
+      vSprayLight = vec3(0.65, 0.71, 0.75) + 0.16 * spraySunRadiance;
+    }
 ` : ''}  vThin = vMist > 0.5 ? min( 1.0, max( vSprayLight.r, max( vSprayLight.g, vSprayLight.b ) ) ) : 1.0;
   vSunView = normalize( ( viewMatrix * vec4( spraySunDirection, 0.0 ) ).xyz );
 }

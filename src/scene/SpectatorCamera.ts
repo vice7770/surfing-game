@@ -17,6 +17,8 @@ function isRideView(view: SpectatorView): view is RideView {
 
 /** What the ride view follows: the board's position and heading (radians from +z toward +x). */
 export interface FollowTarget {
+  /** Popping up or riding the peeling pool face, as opposed to paddling or swimming. */
+  peelingRide?: boolean;
   position: { x: number; y: number; z: number };
   heading: number;
   /** The rider's velocity, m/s: the front view leads by it so it keeps up. */
@@ -134,6 +136,7 @@ export class SpectatorCamera {
   private settled = false;
   /** The rider's height as the front view follows it, smoothed. */
   private followHeight = 0;
+  private rideFrame = 0;
   private cinemaTime = 0;
   private reducedMotion = false;
   /** How far the ride view has swung round the rider from its own framing, rad (positive: the camera moved to its right). */
@@ -157,6 +160,7 @@ export class SpectatorCamera {
   /** Change view and cut straight to it, so the camera never drifts through the surface; every view starts unswung. */
   setView(view: SpectatorView): void {
     this.currentView = view;
+    this.setRideFrame(0);
     this.settled = false;
     this.swingAngle = 0;
     this.swingSpeed = 0;
@@ -185,10 +189,23 @@ export class SpectatorCamera {
     this.reducedMotion = reduced;
   }
 
+  // Hold a wide view for the catch. Follow the turn from the open side of
+  // the tube with a longer lens, keeping the shoulder ahead of the board.
+  private setRideFrame(frame: number): void {
+    if (this.rideFrame === frame) return;
+    this.rideFrame = frame;
+    this.camera.zoom = 1 + 0.78 * frame;
+    this.camera.updateProjectionMatrix();
+  }
+
   update(scene: SpectatorScene, focus: { x: number; z: number }, dt: number, follow?: FollowTarget): void {
     const view = this.currentView;
     // The lab's free camera (spec L1) is flown by its owner.
     if (view === 'free') return;
+    const close = view === 'front' && follow?.peelingRide && !this.reducedMotion
+      ? smoothstep(0.7, 1.4, this.camera.aspect) : 0;
+    const delta = close - this.rideFrame;
+    this.setRideFrame(!this.settled || Math.abs(delta) < 0.001 ? close : this.rideFrame + delta * (1 - Math.exp(-2.8 * dt)));
     if (view === 'cinematic') {
       if (!this.reducedMotion) this.cinemaTime += dt;
       const sweep = Math.sin(CINEMA_RATE * this.cinemaTime);
@@ -212,14 +229,15 @@ export class SpectatorCamera {
         const z = p.z + (follow.velocity?.z ?? 0) * FRONT_LEAD;
         pivotX = x;
         pivotZ = z;
-        swingAbout(this.desired.set(x + FRONT_SIDE, 0, z + FRONT_SHOREWARD), x, z, swing);
-        this.desired.y = Math.max(scene.heightAt(this.desired.x, this.desired.z) + 1.5, this.followHeight + FRONT_HEIGHT);
-        swingAbout(this.target.set(x, this.followHeight + 0.4, z - FRONT_LOOK_SEAWARD), x, z, swing);
+        const frame = this.rideFrame;
+        swingAbout(this.desired.set(x + FRONT_SIDE - 0.6 * frame, 0, z + FRONT_SHOREWARD - 1.1 * frame), x, z, swing);
+        this.desired.y = Math.max(scene.heightAt(this.desired.x, this.desired.z) + 1.5, this.followHeight + FRONT_HEIGHT - 1.8 * frame);
+        swingAbout(this.target.set(x - 0.43 * frame, this.followHeight + 0.4 + 0.28 * frame, z - FRONT_LOOK_SEAWARD + 4.95 * frame), x, z, swing);
         // Waves run toward +z, so the crest is seaward of the rider by the rider's z less the crest's. The
         // gauge's crest can vanish or change wave between steps, so the lean eases at the follow rate. Swung
         // away from facing out to sea, the lean fades: by side-on the crest is no longer ahead of the camera.
         const { crest } = follow;
-        if (crest) this.leanWanted.set(crest.x, crest.y, crest.z).sub(this.target).multiplyScalar(crestLean(p.z - crest.z) * Math.max(0, Math.cos(swing)));
+        if (crest) this.leanWanted.set(crest.x, crest.y, crest.z).sub(this.target).multiplyScalar((1 - 0.8 * frame) * crestLean(p.z - crest.z) * Math.max(0, Math.cos(swing)));
         else this.leanWanted.set(0, 0, 0);
         this.lean.lerp(this.leanWanted, this.settled ? 1 - Math.exp(-FOLLOW_RATE * dt) : 1);
         this.target.add(this.lean);

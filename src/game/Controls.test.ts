@@ -18,6 +18,59 @@ function setup(stick?: StickSettings, stanceHandover?: 'old') {
   return { controls, handlers, key, target, setPads: (next: PadState[]) => { pads = next; } };
 }
 
+describe('Peeling tube controls', () => {
+  const wave = { valid: true, aheadOfCrest: 8, crestSpeed: 5, speedShoreward: 1 };
+  const approaching = { phase: 'prone', wave };
+  const standing = { phase: 'standing', wave };
+
+  it('builds a held paddle into a sprint on approach and respects the reserve', () => {
+    const { controls, key } = setup();
+    key('keydown', 'Space');
+    const prone = (speedShoreward: number, spent = false) => controls.rideRequest(1 / 60, false, {
+      ...approaching, wave: { ...wave, speedShoreward }, sprint: { spent },
+    });
+    expect(prone(2)).toMatchObject({ paddle: true, sprint: false });
+    expect(prone(1)).toMatchObject({ paddle: true, sprint: true });
+    expect(prone(5).sprint).toBe(true);
+    expect(prone(1, true).sprint).toBe(false);
+    expect(prone(5).sprint).toBe(false);
+    expect(prone(1).sprint).toBe(true);
+    expect(controls.rideRequest(1 / 60, false).sprint).toBe(false);
+    key('keyup', 'Space');
+    expect(prone(1)).toMatchObject({ paddle: false, sprint: false });
+    key('keydown', 'Space');
+    expect(prone(5).sprint).toBe(true); // A manual double tap still works.
+  });
+
+  it('lets a held DualSense R2 compress after planting and keeps direct analog steering', () => {
+    const { controls, setPads } = setup();
+    setPads([{ ...pad([7, 0], -0.575), kind: 'dualsense' }]);
+    controls.poll();
+    expect(controls.rideRequest(0.1, false, approaching)).toMatchObject({ paddle: true, sprint: true, popUp: true });
+    controls.consumeGetUp();
+    expect(controls.rideRequest(0.1, true, standing).compress).toBe(0);
+    const ride = controls.rideRequest(0.1, true, standing);
+    expect(ride).toMatchObject({ paddle: false, sprint: false, compress: 1 });
+    expect(ride.steer).toBeCloseTo(-0.5);
+  });
+
+  it('gives a short key press a gentle arc and a deliberate hold full travel', () => {
+    const { controls, key } = setup();
+    key('keydown', 'KeyA');
+    const turn = () => controls.rideRequest(0.1, true, standing).steer;
+    expect(turn()).toBeCloseTo(-0.14);
+    for (let i = 0; i < 5; i++) expect(turn()).toBeCloseTo(-0.28);
+    for (let i = 0; i < 4; i++) turn();
+    expect(turn()).toBeCloseTo(-1);
+    key('keyup', 'KeyA');
+    turn();
+    expect(turn()).toBeCloseTo(0);
+    key('keydown', 'KeyD');
+    expect(turn()).toBeCloseTo(0.14);
+    expect(controls.rideRequest(0.2, true).steer).toBe(1);
+  });
+});
+
 describe('Controls', () => {
   it('shouts a surf call on its key, once per press (N1)', () => {
     const target = new EventTarget();

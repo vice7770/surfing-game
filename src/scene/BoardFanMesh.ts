@@ -5,6 +5,7 @@ import {
 import { BOARD_SHEET_STRIDE, SHEET_AT } from '../physics/boardSpray';
 import { FAN, FAN_STRIDE, FanRing, throwFan } from '../wave/boardFan';
 import { particleBudget, type ParticleLevel } from '../wave/particleBudget';
+import { smoothstep } from '../wave/Bathymetry';
 import { seededRandom } from '../wave/random';
 import { churnTexture, CHURN_TILE } from './water/churnTexture';
 import { mistPars } from './water/mist';
@@ -23,6 +24,23 @@ const SHUTTER = 1 / 60;
 /** Streaks are at least this many pixels wide, fading by their real width's share of it rather than shrinking, and at most this. */
 const MIN_WIDTH_PX = 1.25;
 const MAX_WIDTH_PX = 24;
+
+// Resolve the rail in a turn into finer streaks. The lateral kinetic power
+// (W) is small during trim and when a wave simply lifts the entire hull.
+// throwFan divides the same mass among the extra streaks.
+function peelingShare(sheets: ArrayLike<number>, count: number): number {
+  let power = 0;
+  for (let i = 0; i < count; i++) {
+    const o = i * BOARD_SHEET_STRIDE;
+    const vx = sheets[o + SHEET_AT.vx] - sheets[o + SHEET_AT.boardX];
+    const vz = sheets[o + SHEET_AT.vz] - sheets[o + SHEET_AT.boardZ];
+    const across = vx * sheets[o + SHEET_AT.alongZ] - vz * sheets[o + SHEET_AT.alongX];
+    power = Math.max(power, 0.5 * sheets[o + SHEET_AT.flux] * across * across);
+  }
+  // Peeling omits the glass curtain entirely. Even a light cut needs
+  // enough independent drops to resolve the fan at medium quality.
+  return 0.22 + 0.60 * smoothstep(35, 430, power);
+}
 
 const fanPars = /* glsl */ `
 attribute vec2 corner;
@@ -117,9 +135,9 @@ void main() {
   } else {
     vLight = vec3( 0.95 );
   }${peeling ? `
-  // The steep face can throw overlapping jets almost along the view.
-  // Show a few filaments per bundle instead of filling its optical footprint.
-  vAlpha *= 0.32 * ( 0.65 + 0.35 * fract( vSeed ) );` : ''}
+  // A bright root at the rail separates into individual, fading filaments.
+  float fresh = 1.0 - smoothstep( 0.06, 0.49, age );
+  vAlpha *= ( 0.065 + 0.85 * fresh ) * ( 0.60 + 0.40 * fract( vSeed ) );` : ''}
 }
 `;
 
@@ -170,7 +188,9 @@ void main() {
   float share = age / look.z;
   float size = look.x + ( ${FAN.mistGrown.toFixed(2)} - look.x ) * sqrt( share );
   vec4 view = viewMatrix * vec4( p, 1.0 );
-  view.xy += vCorner * size * 0.5;
+  ${peeling ? `// Keep the mist narrow even as the rider passes close to the camera.
+  float width = min( 0.42 * size, 36.0 * max( 0.0, -view.z ) / pixelsPerMetre );
+  view.xy += vCorner * vec2( 0.5, 0.34 ) * width;` : 'view.xy += vCorner * size * 0.5;'}
   gl_Position = projectionMatrix * view;
   // Its optical depth over its disc, τ = 1.5 m / (ρ A r): thinning as it spreads; fading in as it forms and out at its end.
   float depthOptical = 1.5 * look.y / ( 1025.0 * 0.7854 * size * size * ${FAN.mistRadius.toExponential(2)} );
@@ -188,7 +208,7 @@ void main() {
     vLight = vec3( 0.95 );
   }${peeling ? `
   // Let individual streaks show through the overlapping puffs at the rail.
-  vAlpha *= 0.20;` : ''}
+  vAlpha *= 0.32 * ( 1.0 - smoothstep( 0.10, 0.55, age ) );` : ''}
 }
 `;
 
@@ -398,17 +418,16 @@ export class BoardFanMesh {
     (this.uniforms.spraySunRadiance.value as Color).copy(radiance);
   }
 
-  /** The concentrated rail spray on the steep pool face needs a shorter exposure.
-   * Keep the same mass flux, represented by fewer, larger bundles of drops. */
+  /** A short exposure keeps the concentrated spray on the steep face legible. */
   setPeelingPool(enabled: boolean): void {
     if (this.peeling === enabled) return;
     this.peeling = enabled;
     this.streakMesh.material.vertexShader = streakVertex(enabled);
     this.mistMesh.material.vertexShader = mistVertex(enabled);
     this.streakMesh.material.needsUpdate = this.mistMesh.material.needsUpdate = true;
-    this.uniforms.fanShutter.value = enabled ? 1 / 400 : SHUTTER;
+    this.uniforms.fanShutter.value = enabled ? 1 / 175 : SHUTTER;
     const colour = this.uniforms.sprayColor.value as Color;
-    if (enabled) colour.setRGB(0.42, 0.52, 0.57);
+    if (enabled) colour.setRGB(1.04, 1.12, 1.14);
     else colour.setRGB(0.94, 0.97, 1);
   }
 
@@ -449,7 +468,7 @@ export class BoardFanMesh {
     this.uniforms.fanWind.value = wind;
     if (dt > 0) {
       // The pools' share: throw into the front of each ring only (`instanceCount` draws that much).
-      this.thrown += throwFan(sheets, count, now, dt, this.peeling ? this.share * 0.075 : this.share, this.random, surfaceAt, wind, this.streaks, this.mistRing, offset);
+      this.thrown += throwFan(sheets, count, now, dt, this.peeling ? this.share * peelingShare(sheets, count) : this.share, this.random, surfaceAt, wind, this.streaks, this.mistRing, offset);
       if (others && others.length) {
         this.thrown += throwFan(others, others.length / BOARD_SHEET_STRIDE, now, dt, this.share, this.random, surfaceAt, wind, this.streaks, this.mistRing);
       }

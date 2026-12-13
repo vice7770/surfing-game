@@ -926,8 +926,8 @@ class SurfGame {
     }
     // The arrows steer toward the screen's left or right, whichever way the camera faces. Standing, the same
     // keys trim, crouch and reach for the water (P9); their ramps run on simulated time, like the physics.
-    const standing = this.physicalMode.host?.snapshot.status.ride?.phase === 'standing';
-    const request = controls.rideRequest(simElapsed, standing);
+    const ride = this.physicalMode.host?.snapshot.status.ride;
+    const request = controls.rideRequest(simElapsed, ride?.phase === 'standing', this.physicalMode.poolWave ? ride : undefined);
     const pocketReflex = this.schoolActive ? schoolPocketReflex(this.pocketReflex, this.schoolFreePractice)
       : showsPocketReflex(this.pocketReflex, this.surfSwell);
     this.physicalMode.advance(steps, { ...request, ...this.boardAxes(request), pocketReflex });
@@ -1322,6 +1322,7 @@ class SurfGame {
   private applyWaterLight(): void {
     const state = waterLightState(this.waterLightWanted, this.water.drawnLook);
     setWaterLight(state.on, state.gain);
+    if (this.photoSky.ready) this.applyPoolBounce();
     // The splash and the face share the same fresh foam cap. Restore the
     // previous material whenever the player leaves this break or switches to Classic.
     if (this.waterLightWanted === 'peeling' && state.on) {
@@ -1429,14 +1430,23 @@ class SurfGame {
       .catch((error) => console.warn('Photographed sky unavailable; keeping the painted sky.', error));
   }
 
+  private applyPoolBounce(): void {
+    // The environment map sees the sky, but misses the light bounced back
+    // onto the rider by the shallow pool and the pale deck on the shore side.
+    const pool = this.waterLightWanted === 'peeling' && this.water.drawnLook === 'rich';
+    const sun = Math.min(1, this.photoSky.sunIntensity / 2);
+    this.ambient.intensity = pool ? 0.32 * sun : 0;
+    this.fill.intensity = pool ? 0.95 * sun : 0;
+    if (pool) this.fill.position.set(-5, 1, 10);
+    else this.fill.position.set(8, 4, -10);
+  }
+
   private usePhotoSky(): void {
     this.environment.showSky(false);
     this.sunlight.color.copy(this.photoSky.sunColor);
     this.sunlight.intensity = this.photoSky.sunIntensity;
     this.sunlight.position.copy(this.photoSky.sunDirection).multiplyScalar(45);
-    // The environment lights the shade now.
-    this.ambient.intensity = 0;
-    this.fill.intensity = 0;
+    this.applyPoolBounce();
     this.reflectionMapTarget?.dispose();
     this.reflectionMapTarget = undefined;
     this.photoSky.applyTo(this.scene, [this.water.mesh.material, this.physicalMode.farField.mesh.material, this.physicalMode.lipSheet.richMaterial, this.physicalMode.lipSheet.richSlabMaterial]);

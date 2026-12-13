@@ -104,6 +104,29 @@ describe.each([1.5, 1.8])('Peeling tube at %s m', (height) => {
     expect(bore).toBeGreaterThan(-0.15);
   });
 
+  it('conserves discharge through the full water column as the face steepens', () => {
+    const wave = new PoolWave(origin, height);
+    const out = { ...createWaterSample(), bedY: -3 };
+    // Two-point Gauss quadrature integrates the vertical cubic exactly.
+    for (const age of [-1, -0.5, 0, 0.8, 1.5]) {
+      const t = 25 + lag + age;
+      for (let dz = -5; dz <= 10; dz++) {
+        const z = origin.z + 5 * (lag + age) + dz;
+        const surface = wave.surfaceAt(0, z, t);
+        const depth = surface - out.bedY;
+        let discharge = 0;
+        for (const sign of [-1, 1]) {
+          const y = out.bedY + depth * 0.5 * (1 + sign / Math.sqrt(3));
+          wave.sampleAt(0, y, z, out, t);
+          discharge += 0.5 * depth * (out.flowZ - 0.18 * out.flowX);
+        }
+        expect(discharge).toBeCloseTo(5 * surface, 8);
+        wave.sampleAt(0, out.bedY, z, out, t);
+        expect(out.flowY).toBeCloseTo(0, 8);
+      }
+    }
+  });
+
   it('returns to still water with no velocity jump between pulses', () => {
     const wave = new PoolWave(origin, height);
     const out = { ...createWaterSample(), bedY: -3 };

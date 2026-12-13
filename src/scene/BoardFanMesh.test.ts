@@ -1,6 +1,6 @@
 import type { BufferAttribute, Mesh, ShaderMaterial } from 'three';
 import { describe, expect, it } from 'vitest';
-import { createBoardSpraySheet, packBoardSheets } from '../physics/boardSpray';
+import { createBoardSpraySheet, packBoardSheets, SHEET_AT } from '../physics/boardSpray';
 import { FAN } from '../wave/boardFan';
 import { BoardFanMesh, CARVE_LINE } from './BoardFanMesh';
 
@@ -48,6 +48,27 @@ describe('the boards\' spray fan drawn (spray-rework)', () => {
     expect(line.getZ(0)).toBeGreaterThan(0);
   });
 
+  it('resolves a hard carve into finer drops without amplifying trim or a vertical splash', () => {
+    const throwRail = (lateral: number, level: 'low' | 'high' = 'high') => {
+      const fan = new BoardFanMesh();
+      fan.setPeelingPool(true);
+      fan.setLevel(level);
+      const packed = sheetAt(0, 60);
+      packed[SHEET_AT.vx] = lateral;
+      for (let i = 0; i <= 30; i++) fan.update(i / 60, packed, 1, undefined, flat);
+      const mass = fan.streaks.data[9] * fan.thrown;
+      fan.dispose();
+      return { mass, count: fan.thrown };
+    };
+    const trim = throwRail(1);
+    const vertical = throwRail(0);
+    const turn = throwRail(5);
+    expect(trim.count).toBe(vertical.count);
+    expect(turn.count).toBeGreaterThan(trim.count * 3);
+    expect(turn.mass / trim.mass).toBeCloseTo(1, 1);
+    expect(throwRail(5, 'low').count).toBeLessThan(turn.count / 3);
+  });
+
   it('restores normal spray after leaving the peeling pool', () => {
     const fan = new BoardFanMesh();
     const { uniforms } = fan as unknown as { uniforms: { fanShutter: { value: number }; sprayColor: { value: { toArray(): number[] } } } };
@@ -59,7 +80,7 @@ describe('the boards\' spray fan drawn (spray-rework)', () => {
     const altered = shaders.filter(shader => !original.includes(shader.vertexShader)).map(shader => shader.vertexShader);
     expect(altered).toHaveLength(2);
     expect(altered.some(shader => shader.includes('clamp( px, 1.25, 2.5 )'))).toBe(true);
-    expect(altered.some(shader => shader.includes('vAlpha *= 0.20;'))).toBe(true);
+    expect(altered.some(shader => shader.includes('smoothstep( 0.10, 0.55, age )'))).toBe(true);
     const versions = shaders.map(shader => shader.version);
     fan.setPeelingPool(true);
     expect(shaders.map(shader => shader.version)).toEqual(versions);

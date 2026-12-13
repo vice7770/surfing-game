@@ -71,7 +71,7 @@ describe('riding the peeling pool', () => {
   it.each(['small', 'draw'] as const)('keeps the %s line riding under the lip for a full five-second run', line => {
     const run = ride(line);
     expect(run.riding).toBeGreaterThanOrEqual(300);
-    expect(run.covered).toBeGreaterThan(60);
+    expect(run.covered).toBeGreaterThan(line === 'draw' ? 150 : 60);
     expect(run.minHip).toBeGreaterThan(0);
     expect(run.minBoard).toBeGreaterThan(-0.25);
     expect(run.minChest).toBeGreaterThan(0.1);

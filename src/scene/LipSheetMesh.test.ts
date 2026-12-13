@@ -343,7 +343,7 @@ describe('Wave Pool surf curl', () => {
       const full = richProgram(lip, true);
       expect(full.fragmentShader).toContain('mix( lipScatter, lipWhite, lipFroth )');
       expect(full.fragmentShader).toContain('float lipDistance = vLipEdge.x;');
-      expect(full.fragmentShader).toContain('lipFroth = mix( lipFroth, lipBubbles, lipClosure )');
+      expect(full.fragmentShader).toContain('lipFroth = mix( lipFroth, lipBubbles, max( lipClosure, 0.86 * lipImpact ) )');
       expect(full.fragmentShader).toContain('lipCoverage *= 1.0 - smoothstep( 0.48, 0.995, lipBlend )');
       expect(full.fragmentShader).toContain('lipLine.z');
       expect(full.fragmentShader).not.toContain('lipSlope.x +=');

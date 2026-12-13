@@ -1,0 +1,35 @@
+import { Object3D } from 'three';
+import { expect, it } from 'vitest';
+import { buildBoardShape } from '../../physics/boardShape';
+import { PoolWave } from '../../wave/pool/PoolWave';
+import { poolWakeFor } from './poolWake';
+
+it('traces an immersed rail, moves it with the face and clears it on a restart', () => {
+  const shape = buildBoardShape();
+  const wave = new PoolWave({ x: 0, z: -130 }, 1.8);
+  const wake = poolWakeFor(wave);
+  const board = new Object3D();
+  board.position.set(0, wave.surfaceAt(0, -112, 26) + 0.06, -112);
+  board.rotation.z = Math.PI / 4;
+  wake.update(wave, 26, board, shape, 5);
+  const a = wake.knots;
+  expect(a[0]).toBeLessThan(0);
+  expect(a[3]).toBeGreaterThan(0);
+  const first = a.slice();
+  wake.update(wave, 26, board, shape, 5);
+  expect(a).toEqual(first);
+  board.position.y = 4;
+  wake.update(wave, 26.1, board, shape, 5);
+  expect(a[3]).toBe(0);
+  expect(a[5]).toBeGreaterThan(first[1]);
+  expect(a[7]).toBe(first[3]);
+  wake.update(wave, 26.9, board, shape, 5);
+  expect(a[7]).toBe(0);
+  board.position.y = -1;
+  wake.update(wave, 27, board, shape, 5);
+  expect(a[3]).toBeGreaterThan(0);
+  wake.update(wave, 20, board, shape, 0);
+  expect(a[3]).toBe(0);
+  expect(a[7]).toBe(0);
+  expect(poolWakeFor(new PoolWave(wave.focus, 1.8))).not.toBe(wake);
+});

@@ -154,6 +154,14 @@ describe('the peeling pool Rich patch', () => {
     expect(fragment).toContain('if ( vPatch > 1.5 ) waterSurfaceSample.yz = vWaterSurfaceSlope;');
     expect(fragment).toContain('directionalLightShadow.shadowIntensity * mix(');
     expect(fragment).toContain('poolScatter * waterFoamColor');
+    expect(fragment).toContain('float poolWall =');
+    expect(fragment).toContain('float poolScreen = vTubeShade.w');
+    expect(fragment).toContain('float acrossGain =');
+    expect(vertex).toContain('uniform vec4 poolRail[');
+    expect(fragment).toContain('float railAir =');
+    expect(initial[1]).not.toContain('poolRail');
+    expect(initial[2]).not.toContain('vPoolWake');
+    expect(initial[2]).not.toContain('poolWall');
     expect(initial[2]).not.toContain('poolScatter');
     expect(initial[2]).not.toContain('directionalLightShadow.shadowIntensity * mix(');
     const normal = water.patch.geometry.getAttribute('normal') as BufferAttribute;

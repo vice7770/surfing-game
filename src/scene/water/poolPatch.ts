@@ -90,17 +90,21 @@ if ( onPatch > 1.5 ) {
 const poolFoam = /* glsl */ `
   float waterLace = vWaterFoam;
   vec2 waterChurn = vec2( 0.0, 0.5 );
-  if ( vWaterFoam > 0.001 || vWaterAir > 0.001 ) {
-    vec2 poolDrift = vWaterWorld.xz - vec2( -0.22, 2.0 ) * waterTime;
+  if ( vWaterFoam > 0.001 || vWaterAir > 0.001 || vPoolWake > 0.001 ) {
+    // Carry larger rolling cells down the bore, folding in the vertical
+    // distance on the steep wall so they don't stretch into vertical bars.
+    vec2 poolDrift = vec2( vWaterWorld.x, vWaterWorld.z - 0.62 * vWaterWorld.y ) - vec2( -0.22, 2.0 ) * waterTime;
     vec2 poolSwirl = texture( waterRippleMap, poolDrift * 0.16 ).xy;
     vec2 poolFold = texture( waterRippleMap, 0.54 * poolDrift + 0.12 * poolSwirl ).xy;
     vec2 poolUV = poolDrift + 0.57 * poolSwirl + 0.20 * poolFold;
-    vec2 billow = waterChurnTap( 1.6 * poolUV );
-    vec2 bubbles = waterChurnTap( 6.7 * poolUV + vec2( 0.0, 1.4 ) * waterTime );
-    vec2 grain = waterChurnTap( 23.0 * poolUV );
-    waterChurn = 0.42 * billow + 0.34 * bubbles + 0.24 * grain;
+    vec2 billow = waterChurnTap( 0.92 * poolUV + 0.12 * poolFold );
+    vec2 bubbles = waterChurnTap( 4.2 * poolUV + vec2( 0.16, 0.68 ) * waterTime + 0.3 * poolFold );
+    vec2 grain = waterChurnTap( 17.0 * poolUV );
+    waterChurn = 0.49 * billow + 0.33 * bubbles + 0.18 * grain;
     float froth = vWaterFoam + 0.90 * ( waterChurn.y - 0.37 ) + 0.72 * poolFold.x;
     waterLace = mix( vWaterFoam, smoothstep( 0.08, 0.30, vWaterFoam ) * smoothstep( 0.16, 0.81, froth ), waterFoamPattern );
+    float poolFroth = smoothstep( 0.04, 0.86, vPoolWake * ( 0.94 + 1.45 * poolFold.x + 0.46 * bubbles.y ) );
+    waterLace = max( waterLace, poolFroth * ( 0.20 + 0.48 * grain.y ) );
   }`;
 
 // A moving translucent receiver scatters light under the rider. Limit the
@@ -116,18 +120,33 @@ const poolLights = ShaderChunk.lights_fragment_begin
 const poolRipples = /* glsl */ `
   vec2 g = waterRippleSlopeAt( vec2( vWaterWorld.z, -vWaterWorld.x ), vec2( vWaterFlow.y, -vWaterFlow.x ) );
   vec2 s = vec2( -g.y, g.x );
+  // Small cross ripples remain on the surface in a windless pool. The
+  // second pair of moments folds the subpixel detail into the roughness.
+  vec4 poolCapillary = texture( waterRippleMap, vWaterWorld.xz * vec2( 0.84, 1.38 )
+    + vec2( 0.055, -0.29 ) * waterTime + 0.08 * vWaterWorld.y );
+  float smallGain = 0.16 * ( 1.0 - smoothstep( 0.01, 0.26, vWaterFoam ) );
+  s += smallGain * poolCapillary.xy;
+  vec2 microVariance = max( vec2( 0.0 ), poolCapillary.zw - poolCapillary.xy * poolCapillary.xy ) * smallGain * smallGain;
+  waterRippleCov.xy += microVariance.yx;
+  waterRippleVariance += microVariance.x + microVariance.y;
   float steep = length( waterSurfaceSlope );
-  float gain = mix( 1.0, 4.0, smoothstep( 0.1, 0.3, steep ) * ( 1.0 - smoothstep( 0.05, 0.3, vWaterFoam ) ) );
+  // A clean wall carries fine capillary ripples. Stretch them up the
+  // slope without multiplying the sky reflection into large white patches.
+  float face = smoothstep( 0.10, 0.66, -waterSurfaceSlope.y ) * ( 1.0 - smoothstep( 0.04, 0.28, vWaterFoam ) );
+  float gain = mix( 1.08, 1.34, face );
+  waterSlope = mix( waterSlope, waterSurfaceSlope, 0.55 * face );
   vec2 d = steep > 1e-4 ? waterSurfaceSlope / steep : vec2( 0.0, 1.0 );
   vec2 e = vec2( -d.y, d.x );
   float along = 1.0 + steep * steep;
+  s -= 0.35 * face * d * dot( s, d );
   waterSlope += gain * ( d * dot( s, d ) * along + e * dot( s, e ) * sqrt( along ) );
   vec2 c = waterRippleCov.yx;
   float base = GLITTER_FLOOR + waterGlitterUnresolved.x;
-  float cd = gain * gain * dot( d * d, c ) * along * along + base * ( along * along - 1.0 );
+  float acrossGain = gain * ( 1.0 - 0.35 * face );
+  float cd = acrossGain * acrossGain * dot( d * d, c ) * along * along + base * ( along * along - 1.0 );
   float ce = gain * gain * dot( e * e, c ) * along + base * ( along - 1.0 );
   waterRippleCov = vec3( d * d * cd + e * e * ce, 0.0 );
-  waterRippleVariance *= gain * gain * 0.5 * ( along * along + along );
+  waterRippleVariance *= 0.5 * ( acrossGain * acrossGain * along * along + gain * gain * along );
 `;
 
 /** Rich Peeling tube only, after the optional water looks have run. */
@@ -135,18 +154,32 @@ export function withPoolWater(fragment: string): string {
   return fragment
     .replace(/float waterLace = [^;]*;\s*vec2 waterChurn = waterChurnAt\( vWaterWorld.xz, vWaterFlow \);/, poolFoam)
     .replace('float waterCrease = mix( 1.0, 0.88 + 0.12 * waterChurn.y, waterFresh );',
-      'float waterCrease = mix( 1.0, 0.63 + 0.77 * waterChurn.y, waterCover );')
+      'float waterCrease = mix( 1.0, 0.76 + 0.54 * waterChurn.y, waterCover );')
     // The falling lip sees the full sky. Carry some of the same scattered
     // daylight into the dense splash, even on a face turned away from the
     // sun.
     .replace('roughnessFactor = mix( roughnessFactor, 0.7, waterCover );', `$&
-      float poolScatter = 0.62 * smoothstep( 0.16, 0.95, vWaterFoam ) * waterCover;
-      if ( poolScatter > 0.0 ) {
+      // Diffuse sky light through the wall. The thin shoulder catches more
+      // light than the trough and the overhanging sheet screens the sky.
+      float poolWall = smoothstep( 0.045, 0.72, -waterSurfaceSlope.y ) * ( 1.0 - waterCover );
+      float poolHeight = smoothstep( -0.46, 1.38, vWaterWorld.y );
+      float poolScreen = vTubeShade.w * smoothstep( 0.0, 0.50, vTubeShade.y );
+      // Scatter the surface glint where the rising wall meets the trough.
+      float toe = smoothstep( 0.025, 0.28, -waterSurfaceSlope.y ) * ( 1.0 - smoothstep( 0.30, 0.85, -waterSurfaceSlope.y ) );
+      roughnessFactor = max( roughnessFactor, 0.255 * toe );
+      vec3 poolBeam = exp( -waterDiffuseAttenuation * mix( 8.0, 3.8, poolHeight ) );
+      vec3 poolSun = max( 0.0, waterSunDirection.y ) * waterSunRadiance * RECIPROCAL_PI;
+      totalEmissiveRadiance += poolWall * ( 0.065 + 0.135 * poolHeight ) * ( 1.0 - 0.46 * poolScreen ) * poolBeam * poolSun;
+      // Fine entrained bubbles backscatter into the shade of the curl.
+      float railAir = vPoolWake * clamp( 0.76 + 0.65 * waterChurn.y, 0.0, 1.0 );
+      float poolScatter = 0.80 * smoothstep( 0.12, 0.88, vWaterFoam ) * waterCover;
+      if ( poolScatter > 0.0 || railAir > 0.0 ) {
         vec3 poolDaylight = getAmbientLightIrradiance( ambientLightColor );
         #if defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )
           poolDaylight += getIBLIrradiance( viewMatrix[ 1 ].xyz );
         #endif
         poolDaylight += waterSunRadiance * max( 0.0, waterSunDirection.y );
+        totalEmissiveRadiance += railAir * ( 0.34 + 1.12 * waterCover ) * waterFoamColor * poolDaylight * RECIPROCAL_PI;
         diffuseColor.rgb *= 1.0 - poolScatter;
         totalEmissiveRadiance += poolScatter * waterFoamColor * waterCrease * poolDaylight * RECIPROCAL_PI;
       }

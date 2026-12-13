@@ -32,10 +32,12 @@ export class LipDrops {
       shader.vertexShader = 'attribute vec3 drop;\nvarying vec3 vDrop;\n' + shader.vertexShader
         .replace('#include <logdepthbuf_vertex>', `
           gl_PointSize *= drop.x * projectionMatrix[1][1];
-          vDrop.x = drop.y * smoothstep(0.0, 1.1, gl_PointSize) * smoothstep(0.06, 0.47, -mvPosition.z);
+          vDrop.x = drop.y * smoothstep(0.0, 0.75, gl_PointSize) * smoothstep(0.06, 0.47, -mvPosition.z);
           vDrop.y = smoothstep(0.018, 0.056, drop.x);
           vDrop.z = drop.z;
-          gl_PointSize = clamp(gl_PointSize, 1.0, 56.0);
+          // Fine spray stays pin-sharp near the camera. Only billowing
+          // foam and diffuse mist are allowed a larger footprint.
+          gl_PointSize = clamp(gl_PointSize, 1.0, mix(3.0, 32.0, vDrop.y));
           #include <logdepthbuf_vertex>`);
       shader.fragmentShader = 'uniform sampler2D lipSprayMap;\nvarying vec3 vDrop;\n' + shader.fragmentShader
         .replace('#include <opaque_fragment>', `
@@ -50,7 +52,7 @@ export class LipDrops {
           float cloud = (1.0 - smoothstep(0.02, 0.92, dot(q, q))) * (1.0 - smoothstep(0.65, 1.0, r2));
           cloud *= clamp(0.82 + 2.2 * swirl.y + 2.0 * fine.x, 0.08, 1.0);
           float light = clamp(0.72 - 0.15 * d.y - 0.13 * r2 + 0.76 * fine.y, 0.34, 1.0);
-          diffuseColor.rgb *= mix(1.0, light, vDrop.y);
+          diffuseColor.rgb *= mix(1.35, light, vDrop.y);
           diffuseColor.a *= vDrop.x * mix(1.0 - smoothstep(0.03, 1.0, r2), cloud, vDrop.y);
           #include <opaque_fragment>`);
     };
@@ -68,7 +70,9 @@ export class LipDrops {
     const rows = POOL_CURL_ROWS;
     const strip = 6 * (rows - 1);
     const spans = Math.max(1, Math.ceil(indices.count / strip));
-    const groups = Math.min(10, Math.floor(CAPACITY / (2 * GROUP_SIZE * spans)));
+    const allowance = Math.floor(CAPACITY / spans);
+    const flecks = Math.min(32, Math.floor(allowance / 3));
+    const groups = Math.min(10, Math.floor((allowance - flecks) / (2 * GROUP_SIZE)));
     let count = 0;
     const edge = geometry.getAttribute('lipEdge');
     const closure = geometry.getAttribute('foam');
@@ -118,14 +122,53 @@ export class LipDrops {
             const core = i < 2;
             const t = age * (core ? 0.02 + 0.07 * rand() : 0.08 + 0.09 * rand());
             const spread = span * (0.6 + rand() * 0.65);
-            const size = core ? radius * (0.94 + 1.12 * rand()) * (body ? 1.35 : 1) : 0.009 + 0.028 * rand();
+            const size = core ? radius * (0.81 + 0.76 * rand()) * (body ? 1.35 : 1) : 0.007 + 0.011 * rand();
             this.position.setXYZ(count,
               x + dx * u + spread * nx + across * t,
               h + spread * ny + (lift - 0.5 * GRAVITY * t) * t,
               z + dz * u + spread * nz + (speed + 0.67 * (rand() - 0.5)) * t);
-            this.drop.setXYZ(count++, size, fade * (core ? 0.42 + 0.29 * churn : 0.72), u + 0.23 * i);
+            this.drop.setXYZ(count++, size, fade * (core ? 0.32 + 0.20 * churn : 0.72), u + 0.23 * i);
           }
         }
+      }
+    }
+    // The highest point moves from the free rim onto the roof as the
+    // sheet pitches. Follow the actual curve rather than the wet seam.
+    const crown = (tip: number) => {
+      let i = tip + rows - 1;
+      while (i > tip && position.getY(i - 1) > position.getY(i)) i--;
+      return i;
+    };
+    for (let k = 0; k < indices.count; k += strip) {
+      const first = indices.getX(k), second = indices.getX(k + 1);
+      const left = position.getY(first + rows - 1) - position.getY(first);
+      const right = position.getY(second + rows - 1) - position.getY(second);
+      // The glassy shoulder stays clear. Feather only a pitching lip, then
+      // blend into the existing impact spray as its cavity fills.
+      const strength = smoothstep(0.26, 0.92, (left + right) * 0.5)
+        * (1 - smoothstep(0.12, 0.82, (closure.getX(first) + closure.getX(second)) * 0.5));
+      if (!strength) continue;
+      const a = crown(first), b = crown(second);
+      const x = position.getX(a), y = position.getY(a), z = position.getZ(a);
+      const dx = position.getX(b) - x, dy = position.getY(b) - y, dz = position.getZ(b) - z;
+      // Seed each station so consecutive frames share the same trajectories.
+      // In the moving frame +X trails the peeling point into broken water.
+      const rand = seededRandom(Math.round(x * 100), 947);
+      const offset = rand();
+      for (let j = 0; j < flecks; j++) {
+        const u = (offset + 0.61803398875 * j) % 1;
+        const lift = 0.82 + 1.48 * rand();
+        const life = 2 * lift / GRAVITY;
+        const age = (time / life + rand()) % 1;
+        const t = age * life;
+        const fade = strength * 4 * age * (1 - age);
+        const mist = j % 4 === 0;
+        this.position.setXYZ(count,
+          x + u * dx + (0.25 + 0.85 * rand()) * t,
+          y + u * dy + (lift - 0.5 * GRAVITY * t) * t,
+          z + u * dz + (0.15 + 1.25 * rand()) * t);
+        this.drop.setXYZ(count++, mist ? 0.058 + 0.062 * rand() : 0.009 + 0.006 * rand(),
+          fade * (mist ? 0.34 : 0.87), u);
       }
     }
     this.position.needsUpdate = this.drop.needsUpdate = true;

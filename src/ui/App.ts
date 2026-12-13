@@ -288,7 +288,14 @@ export class App {
     this.steam = options.steam;
     this.steam?.onChange(() => this.steamChanged());
     this.show();
-    if (options.start === 'ride') void this.paddleOut();
+    if (options.start === 'ride') {
+      // Local playtest link. Keep saved preferences and the ordinary menu intact.
+      const size = devParam('peeling');
+      if (size === 'small' || size === 'big') {
+        this.surfChoice = { spot: 'pool', conditions: { ...DEFAULT_CONDITIONS, waves: 'peeling', swell: size } };
+      }
+      void this.paddleOut();
+    }
   }
 
   /** A Steam Controller came or went (spec C1): once one has connected, the menu's Connect button goes for good. */

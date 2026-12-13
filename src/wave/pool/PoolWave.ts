@@ -201,6 +201,11 @@ export class PoolWave {
     return this.profile;
   }
 
+  /** Local translation of the breaking section, in metres per second. */
+  crestSpeedAt(x: number, z: number, time = this.time): number {
+    return this.at(x, z, time).speed;
+  }
+
   /** Share the physical collapse clock with the sheet at snapshot time. */
   closureAt(x: number, z: number, time: number): number {
     return this.at(x, z, time).closure;
@@ -217,6 +222,9 @@ export class PoolWave {
     const surface = p.level(d);
     const slope = p.slope(d);
     const foam = p.white(d);
+    // As the face steepens, some of the return flow reaches the surface.
+    // Read age before the finite differences below reuse the profile.
+    const mixed = 0.22 * smooth((p.age + 0.85) / 0.8);
     const depression = p.depression * (1 - smooth((Math.abs(d) - SHOULDER) / (END - SHOULDER)));
     const nearLip = p.age > 0 && p.age < 2.6 && d > -0.2 && d < 4.5 && y > surface;
     const eps = 0.002;
@@ -241,11 +249,12 @@ export class PoolWave {
     // its normal. Vertical velocity satisfies the moving free surface and bed.
     const fraction = out.wet ? Math.min(1, Math.max(0, (y - out.bedY) / h)) : 0;
     // The upper layer moves with the pulse on a 2.5 m reference depth. The
-    // return flow is strongest near the bed. The cubic integrates to one,
-    // preserving depth-mean discharge while leaving the surface trim line calm.
+    // return flow is strongest near the bed. Mixing the cubic with a
+    // uniform profile preserves discharge since both integrate to one.
     const mean = SPEED * surface / (Math.max(0.7, h) * (1 + SKEW * SKEW));
     const wave = SPEED * (surface + depression) / ((2.5 + surface + depression) * (1 + SKEW * SKEW));
-    const current = out.wet ? wave + (mean - wave) * 4 * (1 - fraction) ** 3 : 0;
+    const returnProfile = mixed + (1 - mixed) * 4 * (1 - fraction) ** 3;
+    const current = out.wet ? wave + (mean - wave) * returnProfile : 0;
     out.flowX = -SKEW * current;
     out.flowZ = current;
     const bottom = -(out.bedNormalX * out.flowX + out.bedNormalZ * out.flowZ) / out.bedNormalY;

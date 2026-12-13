@@ -1,4 +1,5 @@
 import type { WebGLProgramParametersWithUniforms } from 'three';
+import { poolWakeFor, wakePars, wakeVertex } from './poolWake';
 import { RICH_REFLECTION } from './richWaterGlsl';
 import type { PoolWave } from '../../wave/pool/PoolWave';
 
@@ -24,11 +25,14 @@ export class PoolShade {
   readonly uniforms = {
     tubeShadeTips: { value: new Float32Array(0) as Float32Array },
     tubeShadeCenter: { value: 0 },
+    poolRail: { value: new Float32Array(0) as Float32Array },
+    poolRailTime: { value: 0 },
   };
 
   bind(wave: PoolWave): void {
     this.uniforms.tubeShadeTips.value = tipsFor(wave);
     this.uniforms.tubeShadeCenter.value = wave.focus.x;
+    this.uniforms.poolRail.value = poolWakeFor(wave).knots;
   }
 }
 
@@ -66,6 +70,7 @@ export function updatePoolShade(wave: Wave, points: Float32Array, count: number,
 const tubeShadeVertexPars = /* glsl */ `
 uniform vec4 tubeShadeTips[ ${BINS} ];
 uniform float tubeShadeCenter;
+${wakePars}
 varying vec4 vTubeShade;
 varying vec2 vTubeMouth;
 `;
@@ -73,6 +78,7 @@ varying vec2 vTubeMouth;
 /** After `vWaterWorld` is set: the tip relative to the vertex, the cover, and the mouths each way along the crest. */
 const tubeShadeVertex = /* glsl */ `
 {
+  ${wakeVertex}
   float tubeAcross = tubeShadeCenter - vWaterWorld.x;
   float tubeAhead = vWaterWorld.z;
   float tubeBinAt = tubeAcross + ${(BINS / 2).toFixed(1)} - 0.5;
@@ -115,6 +121,7 @@ const tubeShadeVertex = /* glsl */ `
 
 /** Fragment pars. */
 const tubeShadeFragmentPars = /* glsl */ `
+varying float vPoolWake;
 varying vec4 vTubeShade;
 varying vec2 vTubeMouth;
 // The 2D view factor of the opening, from the horizon ahead (1, 0) up to the tip, on the unit normal n (in the plane).

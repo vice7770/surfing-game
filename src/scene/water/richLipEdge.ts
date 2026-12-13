@@ -71,7 +71,7 @@ const edge = /* glsl */ `
   float lipAA = clamp( 0.55 * fwidth( lipDistance ), 0.004, 0.025 );
   float lipCoverage = smoothstep( lipCut - lipAA, lipCut + lipAA, lipDistance );
   lipCoverage *= mix( smoothstep( -0.29, 0.26, 1.8 * lipGrain.x + lipTear.x ), 1.0, smoothstep( 0.0, 0.032, lipDistance ) );
-  float lipReachUp = clamp( 0.37 + 1.12 * lipFold.x + 0.79 * lipRoll.x, 0.085, 0.78 );
+  float lipReachUp = clamp( 0.24 + 0.83 * lipFold.x + 0.67 * lipRoll.x, 0.055, 0.58 );
   float lipFoamWidth = max( ${CHURN_WIDTH} * lipChurn, vLipThickness );
   lipReachUp += lipChurn * clamp( 2.8 * lipFoamWidth + 1.7 * lipRoll.y, 0.0, 0.62 );
   float lipRim = 1.0 - smoothstep( 0.01, lipReachUp, lipDistance - lipCut );
@@ -79,7 +79,10 @@ const edge = /* glsl */ `
   float lipFroth = smoothstep( 0.22, 0.93, lipLace + 0.81 * lipRim + 0.14 );
   lipFroth *= clamp( 0.9 + 1.31 * lipGrain.y + 0.60 * lipTear.y, 0.21, 1.0 );
   float lipBubbles = clamp( 0.92 + 0.32 * lipLace + 0.75 * lipRoll.y, 0.42, 1.0 );
-  lipFroth = mix( lipFroth, lipBubbles, lipClosure );
+  // Hold a fine broken rim on a translucent curtain, then let entrained
+  // bubbles spread up from the landing as the lip is caught by the bore.
+  lipFroth *= mix( 0.29, 1.0, lipRim );
+  lipFroth = mix( lipFroth, lipBubbles, max( lipClosure, 0.86 * lipImpact ) );
   // Keep the landing continuous. Fade into the wet face over a narrow
   // band at the crest, then across the sheet as the last gap disappears.
   lipCoverage = mix( lipCoverage, 1.0, lipChurn );
@@ -99,7 +102,7 @@ const ripples = /* glsl */ `
   float lipFacing = dot( normal, lipEye );
   vec3 lipAcross = viewMatrix[ 0 ].xyz;
   vec3 lipTilt = lipAcross * lipSlope.x + cross( normal, lipAcross ) * lipSlope.y;
-  float lipGain = 0.96 * ( 1.0 - 0.8 * lipFroth )
+  float lipGain = 0.65 * ( 1.0 - 0.8 * lipFroth )
     * smoothstep( 0.0, 0.38, lipFacing );
   float lipLoss = dot( lipTilt, lipEye );
   if ( lipLoss > 0.0 ) lipGain = min( lipGain, max( 0.0, lipFacing - 0.03 ) / lipLoss );
@@ -132,14 +135,14 @@ export const surfLipBody = buildLipSlabBody(/* glsl */ `
   #endif
   lipDaylight += waterSunRadiance * max( 0.0, waterSunDirection.y );
   vec3 lipWhite = lipFreshFoam * lipDaylight * RECIPROCAL_PI;
-  lipWhite *= mix( 1.0, clamp( 0.77 + 0.75 * lipFold.x + 0.52 * lipTear.y, 0.47, 1.02 ), lipClosure );
+  lipWhite *= mix( 1.0, clamp( 0.89 + 0.50 * lipFold.x + 0.36 * lipTear.y, 0.65, 1.04 ), lipClosure );
   // A sky-facing ray leaves through the tumbling surface, so it gets the
   // sky's diffuse light in place of a second sharply focused horizon.
   float lipSkyRay = smoothstep( -0.30, 0.3, -lipV.y );
-  float lipOpticalDepth = max( 1.5, 4.2 + 11.0 * lipPath - 6.0 * lipFold.y - 3.0 * lipRoll.x );
+  float lipOpticalDepth = max( 1.5, 3.4 + 9.0 * lipPath - 4.0 * lipFold.y - 2.0 * lipRoll.x );
   vec3 lipThrough = exp( -waterDiffuseAttenuation * lipOpticalDepth );
   float lipClear = lipKept * clamp( 0.53 - lipLace * 0.34, 0.10, 0.78 ) * ( 1.0 - 0.90 * lipSkyRay );
-  float lipLight = clamp( 0.41 + 0.21 * abs( lipN.y ) + 0.63 * lipFold.x + 0.48 * lipTear.y, 0.24, 0.87 );
+  float lipLight = clamp( 0.48 + 0.19 * abs( lipN.y ) + 0.43 * lipFold.x + 0.28 * lipTear.y, 0.33, 0.88 );
   vec3 lipScatter = lipWhite * lipThrough * ( 1.0 - lipClear ) * lipLight;
   totalEmissiveRadiance *= 0.32;
   totalEmissiveRadiance += mix( lipScatter, lipWhite, lipFroth );

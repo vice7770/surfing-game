@@ -11,6 +11,7 @@ describe('SprayPoints uploads', () => {
     points.setPoolImpact(true);
     expect(points.mesh.material.fragmentShader).toContain('float coverage = edge');
     expect(points.mesh.material.defines.POOL_IMPACT).toBe(1);
+    expect(points.mesh.material.vertexShader).toContain('foam ? 44.0 : 5.0');
     points.setPoolImpact(false);
     expect(points.mesh.material.defines).not.toHaveProperty('POOL_IMPACT');
     expect(points.mesh.material.vertexShader).toBe(vertexShader);
