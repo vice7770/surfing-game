@@ -1,0 +1,40 @@
+| drive | stood | fell | early (<2 s) | turn (stick on or released within 1 s) | slow (v<4) | mid (4-6) | fast (>=6) |
+|---|---|---|---|---|---|---|---|
+| T1 hisway | 30 | 25 | 7 | 0 | 18 | 0 | 0 |
+| T1 hisway:climb | 30 | 29 | 8 | 21 | 0 | 0 | 0 |
+| T1 hisway:left | 30 | 27 | 8 | 6 | 12 | 1 | 0 |
+| T1 hisway:rev | 30 | 28 | 8 | 5 | 14 | 0 | 1 |
+| T1 hisway:revR | 30 | 28 | 7 | 9 | 11 | 1 | 0 |
+| T1 hisway:right | 30 | 26 | 7 | 6 | 12 | 1 | 0 |
+| T1 hisway:sline | 30 | 30 | 8 | 22 | 0 | 0 | 0 |
+| T2 hisway:left | 30 | 30 | 8 | 13 | 6 | 2 | 1 |
+| T2 hisway:right | 30 | 27 | 7 | 11 | 2 | 5 | 2 |
+
+By class, all drives: n; fall time p50; speed 0.25 s before (p50); speed when the reserve went red (p50); top speed (p50); rail at the fall (p50); ahead of crest (p50); face fraction (p50); cause; fall test; binding limit; flags
+- early: n 68; t 1.1; v0 3.73; v_red 3.02; vmax 5.61; rail 35.29; aoc 4.62; ff 0.59; cause {'balance': 68}; ft {'capture': 68}; lim {'margin': 52, 'knee': 16}; flags {'m1m2': 19, 'm2m3mf': 18, 'm1m2m3': 10, 'm2mf': 9}
+- turn: n 93; t 2.57; v0 9.95; v_red 10.05; vmax 11.33; rail 40.43; aoc 10.26; ff 0.03; cause {'balance': 93}; ft {'capture': 86, 'posture': 7}; lim {'knee': 50, 'margin': 41, 'grip': 1, 'posture': 1}; flags {'m1m2': 67, 'm3': 9, 'm1m2m3': 9, '': 5}
+- slow: n 75; t 6.33; v0 2.67; v_red 2.42; vmax 10.89; rail 68.13; aoc 7.91; ff 0.13; cause {'balance': 71, 'lost board': 4}; ft {'capture': 58, 'posture': 17}; lim {'margin': 74, 'grip': 1}; flags {'m1m2': 43, 'm1m2m3': 17, 'm2': 8, 'm2m3': 3}
+- mid: n 10; t 4.77; v0 4.39; v_red 4.23; vmax 10.85; rail 76.25; aoc 7.14; ff 0.29; cause {'balance': 10}; ft {'capture': 10}; lim {'margin': 10}; flags {'m1m2m3': 5, 'm1m2': 3, 'm2m3': 2}
+- fast: n 4; t 5.25; v0 6.12; v_red 6.32; vmax 9.94; rail 75.24; aoc 7.76; ff 0.3; cause {'balance': 4}; ft {'capture': 4}; lim {'margin': 4}; flags {'m1m2m3': 2, 'm1m2': 1, 'm2': 1}
+
+Early falls: speed at the stand is the first standing step; red time and speed
+  T1 hisway: t 0.3833, v0 5.172, red at 0.2 (5.447), rail 10.7, aoc 4.616, ff 0.5451, lim margin, ft capture
+  T1 hisway:left: t 0.3833, v0 5.172, red at 0.2 (5.447), rail 10.7, aoc 4.616, ff 0.5451, lim margin, ft capture
+  T1 hisway:right: t 0.3833, v0 5.172, red at 0.2 (5.447), rail 10.7, aoc 4.616, ff 0.5451, lim margin, ft capture
+  T1 hisway:rev: t 0.3833, v0 5.172, red at 0.2 (5.447), rail 10.7, aoc 4.616, ff 0.5451, lim margin, ft capture
+  T1 hisway:revR: t 0.3833, v0 5.172, red at 0.2 (5.447), rail 10.7, aoc 4.616, ff 0.5451, lim margin, ft capture
+  T1 hisway:sline: t 0.3833, v0 5.172, red at 0.2 (5.447), rail 10.7, aoc 4.616, ff 0.5451, lim margin, ft capture
+  T1 hisway:climb: t 0.3833, v0 5.172, red at 0.2 (5.447), rail 10.7, aoc 4.616, ff 0.5451, lim margin, ft capture
+  T2 hisway:left: t 0.3833, v0 5.172, red at 0.2 (5.447), rail 10.7, aoc 4.616, ff 0.5451, lim margin, ft capture
+  T2 hisway:right: t 0.3833, v0 5.172, red at 0.2 (5.447), rail 10.7, aoc 4.616, ff 0.5451, lim margin, ft capture
+  T1 hisway: t 0.45, v0 5.612, red at 0.3333333333333333 (3.691), rail 6.2, aoc 4.822, ff 0.5937, lim knee, ft capture
+  T1 hisway: turn falls at speed 0: during the steer 0, within 1 s after letting go 0
+  T1 hisway:climb: turn falls at speed 10: during the steer 10, within 1 s after letting go 0
+  T1 hisway:left: turn falls at speed 6: during the steer 0, within 1 s after letting go 6
+  T1 hisway:rev: turn falls at speed 4: during the steer 3, within 1 s after letting go 1
+  T1 hisway:revR: turn falls at speed 8: during the steer 6, within 1 s after letting go 2
+  T1 hisway:right: turn falls at speed 5: during the steer 0, within 1 s after letting go 5
+  T1 hisway:sline: turn falls at speed 13: during the steer 13, within 1 s after letting go 0
+  T2 hisway:left: turn falls at speed 12: during the steer 11, within 1 s after letting go 1
+  T2 hisway:right: turn falls at speed 9: during the steer 9, within 1 s after letting go 0
+  all drives: {'stick': 52, 'after': 15}
