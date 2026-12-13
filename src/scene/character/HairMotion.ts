@@ -1,7 +1,8 @@
 import { Float32BufferAttribute, MathUtils, Quaternion, Vector3, type Bone, type SkinnedMesh } from 'three';
+import { coastalWind } from '../coastalWind';
 import { BONES } from '../rig/humanoidBones';
 
-/** Relative bend targets are shared by every instance. Only six weights change
+/** Relative bend targets are shared by every instance. Only eight weights change
  * per frame. Three applies them before skinning, including depth and mirror passes. */
 function bendTargets(mesh: SkinnedMesh, eyeHeight: number, length: number) {
   const geo = mesh.geometry;
@@ -11,10 +12,35 @@ function bendTargets(mesh: SkinnedMesh, eyeHeight: number, length: number) {
     const back = new Float32Array(p.count * 3);
     const lift = new Float32Array(p.count * 3);
     const middle = [side.slice(), back.slice(), lift.slice()];
+    const fan = side.slice(), twist = side.slice();
+    const normal = geo.getAttribute('normal');
+    const normals = normal ? Array.from({ length: 8 }, () => new Float32Array(p.count * 3)) : [];
     for (let i = 0; i < p.count; i++) {
       const t = MathUtils.clamp((eyeHeight - p.getY(i)) / length, 0, 1);
       const loose = 1 - MathUtils.smoothstep(p.getZ(i), -0.02, 0.045);
+      if (t === 0 || loose === 0) continue;
       const bend = t * t * loose;
+      // Opposite sides of the cut have different trailing edges. Use the same
+      // continuous field for the textured underlayer and the individual locks.
+      const across = MathUtils.clamp(p.getX(i) / 0.085, -1, 1);
+      const aft = MathUtils.clamp((-p.getZ(i) - 0.075) / 0.07, -1, 1);
+      fan[3 * i] = across * bend;
+      twist[3 * i] = -aft * bend;
+      twist[3 * i + 2] = -across * bend;
+      if (normal) {
+        // For a lateral bend x(y), the normal's y component changes by
+        // -normal.x * dx/dy. Bend the highlights with the silhouette.
+        const nx = normal.getX(i), nz = normal.getZ(i);
+        const k = 3 * i + 1;
+        const tipSlope = 2 * t * loose / length;
+        const midSlope = (2 - 4 * t) * loose / length;
+        normals[0][k] = nx * tipSlope;
+        normals[1][k] = nz * tipSlope;
+        normals[3][k] = nx * midSlope;
+        normals[4][k] = nz * midSlope;
+        normals[6][k] = across * nx * tipSlope;
+        normals[7][k] = -(aft * nx + across * nz) * tipSlope;
+      }
       side[3 * i] = bend;
       back[3 * i + 2] = bend;
       lift[3 * i + 1] = bend;
@@ -23,7 +49,8 @@ function bendTargets(mesh: SkinnedMesh, eyeHeight: number, length: number) {
       for (let axis = 0; axis < 3; axis++) middle[axis][3 * i + axis] = 2 * t * (1 - t) * loose;
     }
     geo.morphTargetsRelative = true;
-    geo.morphAttributes.position = [side, back, lift, ...middle].map(a => new Float32BufferAttribute(a, 3));
+    geo.morphAttributes.position = [side, back, lift, ...middle, fan, twist].map(a => new Float32BufferAttribute(a, 3));
+    if (normal) geo.morphAttributes.normal = normals.map(a => new Float32BufferAttribute(a, 3));
   }
   mesh.updateMorphTargets();
 }
@@ -44,6 +71,8 @@ export class HairMotion {
   private readonly air = new Vector3();
   private readonly delta = new Vector3();
   private phase = 0;
+  private twist = 0;
+  private fan = 0;
   private wind = 0;
   private soaked = 0;
   private under = 0;
@@ -67,7 +96,8 @@ export class HairMotion {
   }
 
   /** Wind in world +Z (onshore), retained moisture and the fraction still immersed. */
-  environment(wind: number, moisture: number, submerged: number) {
+  environment(wind: number, moisture: number, submerged: number, seaTime?: number) {
+    if (seaTime !== undefined) this.phase = seaTime;
     this.wind = MathUtils.clamp(wind, -12, 12);
     this.soaked = moisture;
     this.under = submerged;
@@ -78,7 +108,7 @@ export class HairMotion {
     this.time = undefined;
     this.velocity.setScalar(0);
     this.middleVelocity.setScalar(0);
-    this.phase = 0;
+    this.phase = this.fan = this.twist = 0;
     for (const mesh of this.meshes) mesh.morphTargetInfluences!.fill(0);
   }
 
@@ -110,10 +140,17 @@ export class HairMotion {
     // avoids a perpetual maximum bend when the board is travelling fast.
     for (let step = 1; step <= steps; step++) {
       this.phase += h;
-      const gust = this.wind * (1 - under) * (1 - 0.68 * wet);
-      this.air.set(gust * 0.20 * Math.sin(4.7 * this.phase), 0,
-        gust * (0.86 + 0.14 * Math.sin(3.1 * this.phase)));
-      this.air.sub(this.travel).clampLength(0, 9).multiplyScalar(this.limit * 0.081);
+      coastalWind(this.air, this.wind, this.phase, this.anchor.x, this.anchor.z);
+      this.air.sub(this.travel).clampLength(0, 9);
+      const loose = (1 - under) * (1 - 0.76 * wet);
+      const flutter = loose * this.air.length() / 9;
+      // Free ends spread and twist in gusts. Saturated locks gather, then
+      // open back out as they dry. Both changes lag the current air speed.
+      const fan = 0.011 * flutter + 0.008 * under - 0.012 * wet;
+      const twist = 0.014 * flutter * (Math.sin(this.phase * 7.1) + 0.35 * Math.sin(this.phase * 12.7));
+      this.fan += (fan - this.fan) * (1 - Math.exp(-7 * h));
+      this.twist += (twist - this.twist) * (1 - Math.exp(-13 * h));
+      this.air.multiplyScalar(this.limit * 0.081 * (1 - under) * (1 - 0.68 * wet));
       // Loose ends hang lower once soaked, and float up during immersion.
       this.air.y = this.limit * (0.62 * under - 0.21 * wet);
       // Evaluate both springs at the start of the substep. Targeting a
@@ -141,6 +178,10 @@ export class HairMotion {
     const lift = Math.min(0.022, (offset.x ** 2 + offset.z ** 2) * 0.31 / limit);
     for (const mesh of this.meshes) {
       const weights = mesh.morphTargetInfluences!;
+      if (index === 0) {
+        weights[6] = this.fan;
+        weights[7] = this.twist;
+      }
       weights[index] = offset.x;
       weights[index + 1] = Math.min(index === 0 ? 0.012 : 0.005, offset.z);
       weights[index + 2] = lift + offset.y * (0.34 + 0.42 * this.under);

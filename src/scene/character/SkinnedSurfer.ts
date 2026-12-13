@@ -150,7 +150,7 @@ export class SkinnedSurfer {
   updateOcean(time: number, level: OceanLevel, wind: number, spray?: readonly SprayPoints[], board?: Group): void {
     const exposure = this.exposure ??= new SurferWetness(this.bodies, this.cuts);
     exposure.update(time, level, this.refreshPose, spray, board);
-    this.hair?.environment(wind, exposure.hair?.moisture ?? 0, exposure.hair?.immersed ?? 0);
+    this.hair?.environment(wind, exposure.hair?.moisture ?? 0, exposure.hair?.immersed ?? 0, time);
   }
 
   resetOcean(): void {

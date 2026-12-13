@@ -1220,6 +1220,7 @@ class SurfGame {
       const rider = this.physicalMode.surfer;
       const surfer = walker ? walker.skinned : (rider.group.visible ? rider.skinned : undefined);
       if (walker) {
+        this.beachBar?.update(time, wind);
         if (this.physicalMode.spray.mesh.visible) {
           this.shoreMist.update(this.water, walker.position, time, wind, this.graphics?.particles ?? 'medium');
         } else if (this.shoreMist.spray.mesh.visible) this.shoreMist.clear();
@@ -1230,11 +1231,15 @@ class SurfGame {
         this.water.contactHeightAt, this.beachTerrain?.heightAt, this.graphics?.particles);
     } else if (this.drips.mesh.visible) this.drips.clear();
     if (beachStep && this.beachTerrain && this.beachFootprints && this.beachWalker) {
+      this.beachFootprints.sun.copy(this.currentSunDirection());
+      this.beachFootprints.grains.environment(host?.snapshot.status.seaTime ?? 0, host?.config.windSpeed ?? 0,
+        this.graphics?.particles ?? 'medium');
       this.water.beachRipples.advance(beachStep.elapsed, this.beachWalker.position);
       for (const contact of beachStep.contacts) {
         const wetness = this.water.beachWetnessAt(contact.x, contact.z);
         const depth = this.water.beachDepthAt(contact.x, contact.z);
-        this.beachFootprints.stamp(contact, this.beachTerrain.heightAt, wetness, depth);
+        const pace = this.beachWalker.runner?.speed ?? this.beachWalker.mappedGait.speed;
+        this.beachFootprints.stamp(contact, this.beachTerrain.heightAt, wetness, depth, pace);
         this.water.beachRipples.stamp(contact, depth);
       }
       this.beachFootprints.update(beachStep.elapsed, (x, z) => this.water.beachDepthAt(x, z), this.beachWalker.skinned?.runoff?.soaking);
