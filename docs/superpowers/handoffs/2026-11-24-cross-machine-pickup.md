@@ -5,6 +5,23 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 21:16 UTC (surfer track): 3.9v's G12 checkpoint is reviewed twice, and "Build the fast-turn hold for you to ride?" goes to him with `3.9v-g12.png`.**
+  - **The checkpoint:** `claude/carve-falls` f13b7442, README §10. It is probe-only, with `src` untouched.
+    - **G12** is the balance's rail picture from 3.9q phase 4's measured rows above 10.5 m/s through the water. **G12b** is the same from 11.0 m/s.
+  - **The results:**
+    - Sharp-turn falls at speed, of 180: 44 today, 13 with G12b, 12 with G12.
+    - The full-lock turns at 11.5 m/s or more 1 s after the stick: 20 of 20 fall today, 0 of 16 with either arm.
+    - Stand falls: 52, 49, 46. Straight falls: 25 in all three. Speed after the exit: within 0.02 m/s.
+    - Under the onset speed every ride equals today's, row for row.
+  - **The orchestration's review:** README "The orchestration's review of the G12 checkpoint", f24c4d0f (its time fixed in 8817e15d). An own reader matches every count.
+    - G12b's one miss stands on every reading but one: the reversal's second turn's peak rate. That is 88 % registered, against 87–91 % on my readings and a 90 % line.
+    - **The cost:** the nose turns −9.5° 1 s after release on quick 1 s turns that hold at 11.0–11.5 m/s (30.1° → 19.6°, n 6). There is a pause in the lean as the board passes 11 m/s.
+    - **Not fixed:** the stall a few seconds later. Falls by 8 s are unchanged; that is the next step under rule 20.
+  - **The question:** "Build the fast-turn hold for you to ride?" (recommended: yes, G12b, from about 40 km/h).
+    - **On his yes, phase 2:** port G12b's table into `src` behind an off-by-default switch on his build (`claude/ride-look-legs` e95c2659), with `early` (from 10.5 m/s) as a second value.
+    - **The checks:** the controls, then the stability reports, quick and full.
+    - **Who builds:** the 3.9v builder, on Opus at high. Fable is at 95 % weekly.
+    - **Then** the orchestration serves it on 5193.
 - **Status, 2026-12-13, about 20:27 UTC (service at his word): "pull again". 5193 serves main 75e68495. Earlier, at his "restart the port", the server on 5193 was restarted on main ad09cf64.**
   - **New on main since ad09cf64** (Codex, three commits, 19:35–20:03 UTC):
     - a417f111: "Release submerged riders and align the board with the peeling pool face";
