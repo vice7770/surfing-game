@@ -5,6 +5,38 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 07:45 UTC (overnight, continued).**
+  - **G16e back, not merged.** The work is on `claude/ultra-sea`: `b6dd3fa1` holds the code, `b84030c0` the record and `f6b5078d` my review.
+    - **His camera:** 15 of 16 samples at 0.99 or better, with a median of 1.000.
+    - **Every row** ran at 60 fps.
+    - **The face camera:** 8 of 8 samples at 1.000.
+    - **High:** the lab guard never moved.
+    - **It misses as written.** The one low, 0.988, was a marginal 0.85 size, not a hitch. On High the ride guard stepped once for 10 s; that guard is G7, unchanged and already in his game.
+    - **The cost:** about 4 minutes below full size after a look from his camera on Ultra.
+    - **Next:** the numbers go to him with the choice of adding `&guardLab=on` as it stands.
+  - **Walk round 6 back and reviewed.** `claude/beach-walk-5` is at `ab36d9c3` with my review; the switch is `?walkGait=smooth`.
+    - **The change:** the landing's cause is removed. The hips' bridge follows the path of least snap and comes down 0.15 m/s through contact, the swing comes in about the hip joint, and the heel lands about 22° toes up.
+    - **My precise read:**
+      - steady snap 0.968–1.001, met to rounding (surfer1 and surfer4 are 0.03 % and 0.11 % over);
+      - hips and head jerk p99 275–292, a pass;
+      - the ankle at contact −3.1 to −5.1, met to rounding (surfer1 is 0.1° over);
+      - the slow walk, a pass.
+    - **Still missing:**
+      - the start's 2.5 aim (7.7–10.4; the men are now under `ref`'s 12.6);
+      - a stop in 2 steps;
+      - the men's toe-off knee (46° against the reference's 35–40);
+      - the swing knee peak, up to 2.1° over;
+      - board clearance.
+    - **Worse than `ref`:** a few bodies at the start, the stop and walk↔jog.
+    - **My checks:** tsc and 220 tests pass, and the `ref` and off digests are unchanged.
+    - **A trace chart** of the hips and knee at each landing is ready for his question.
+    - **His word decides** whether `smooth` goes into his build.
+  - **Walk round 7 dispatched** on `claude/beach-walk-7` from `ab36d9c3`, due about 10:30 UTC. It covers:
+    - the start, with a hips plan over the first two steps;
+    - a stop in 2 steps;
+    - no body worse than `ref`;
+    - the steady lines cleanly under;
+    - the men's toe-off knee.
 - **Status, 2026-12-13, about 06:10 UTC (overnight).**
   - **Walk round 5 is back and reviewed.**
     - **Branch:** `claude/beach-walk-5`, at `03c01ab9` with my review. The switch is `?walkGait=smooth`.
