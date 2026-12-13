@@ -15,6 +15,11 @@ The definitions are REGISTRATION.md's:
   fall with v0 < 6), other (a later fall at v0 >= 6 with no stick within 1 s). v0 is 0.25 s before the fall.
 - paired numbers are the arm less today on the same seed, wave and drive, over the rides that stand in both at that
   moment (for t45 and t90: that reach the angle in both).
+
+LINE3=stand (REGISTRATION.md amendment 2, the coordinator's clarification of line 3): the heading 1 s after the stick, the
+times to 45 and 90 deg and the peak yaw rate are read on the turns that stand in both today and the arm, where a turn
+stands when its ride has no fall from the stick to 1.25 s after the turn's exit; and the turns an arm saves (a fall in the
+turn at speed today, standing in the arm) are reported separately, with no line. Without it, the first batch's reading.
 """
 import os, sys
 from collections import Counter, defaultdict
@@ -24,6 +29,7 @@ from common import med, q, standing
 
 ROOT = sys.argv[1]
 ARMS = sys.argv[2:]
+STAND = os.environ.get('LINE3') == 'stand'
 DRIVES = [('T1', 'hisway'), ('T1', 'hisway:left'), ('T1', 'hisway:right'), ('T1', 'hisway:rev'), ('T1', 'hisway:revR'), ('T2', 'hisway:left'), ('T2', 'hisway:right')]
 SHARP = [d for d in DRIVES if d[1] != 'hisway']
 
@@ -74,11 +80,16 @@ def read(rd, variant, script):
         yw = [sign * st[i]['yaw'] for i in range(i0, len(st)) if st[i]['tS'] <= w_end]
         tr['yaw'] = max(yw) if yw else None
         tr['yaw_whole'] = fa is None or fa >= w_end + 0.25   # no fall inside the window, nor within 0.25 s after it
+        tr['stands'] = fa is None or fa >= i_exit_t + 1.25 - 1e-9   # amendment 2: no fall from the stick to 1.25 s after the exit
+        tr['fa'] = fa
         at1 = next((i for i in range(i0, len(st)) if st[i]['tS'] >= t0 + 1.0 - 1e-9), None)
         tr['h1'] = sign * (h[at1] - h[i0]) if at1 is not None and st[at1]['tS'] <= t0 + 1.0 + 0.02 else None
         for dt, key in ((0, 'vx'), (1, 'v1'), (2, 'v2'), (4, 'v4')):
             j = next((i for i in range(i0, len(st)) if st[i]['tS'] >= i_exit_t + dt - 1e-9), None)
             tr[key] = st[j]['vW'] if j is not None and st[j]['tS'] <= i_exit_t + dt + 0.02 else None
+            # amendment 2, for information: the nose's turn at the exit and 1 s after it
+            if dt in (0, 1):
+                tr['hx' if dt == 0 else 'hx1'] = sign * (h[j] - h[i0]) if j is not None and st[j]['tS'] <= i_exit_t + dt + 0.02 else None
         out['turns'][name] = tr
 
     if on:
@@ -217,18 +228,25 @@ for arm, t in tables.items():
     for label, drives, name in GROUPS:
         cells = []
         for key, need in (('t45', None), ('t90', None)):
-            n, a, b, d = paired(t, base, drives, name, key)
+            n, a, b, d = paired(t, base, drives, name, key, 'stands' if STAND else None)
             cells.append(f'{a}; {b}; {d:+.2f} ({n})' if n else '– (0)')
             if n and arm != ARMS[0]:
                 verdict[arm].append((f'{label} {key}', d <= 0.1 + 1e-9, f'{d:+.2f} s over {n}'))
         reach = lambda tab, k: sum(1 for kk, x in tab.items() if (kk[0], kk[1]) in drives and x['turns'].get(name, {}).get(k) is not None)
         turns_n = lambda tab: sum(1 for kk, x in tab.items() if (kk[0], kk[1]) in drives and name in x['turns'])
         cells.append(f"{reach(t, 't45')} / {reach(t, 't90')} of {turns_n(t)}; {reach(base, 't45')} / {reach(base, 't90')} of {turns_n(base)}")
-        n, a, b, d = paired(t, base, drives, name, 'yaw', 'yaw_whole')
+        n, a, b, d = paired(t, base, drives, name, 'yaw', 'stands' if STAND else 'yaw_whole')
         cells.append(f'{a}; {b}; {d:+.1f} ({n})' if n else '– (0)')
         if n and arm != ARMS[0]:
-            verdict[arm].append((f'{label} peak yaw', a >= 0.9 * b, f'{a} against {b} ({100 * a / b:.0f} %) over {n}'))
-        n, a, b, d = paired(t, base, drives, name, 'h1')
+            note = ''
+            if STAND:
+                # Beside the registered reading (the arm's p50 over today's p50), the p50 of the paired ratios, and how many pairs are under 90 %.
+                rs = [x['turns'][name]['yaw'] / base[k]['turns'][name]['yaw'] for k, x in t.items()
+                      if (k[0], k[1]) in drives and k in base and name in x['turns'] and name in base[k]['turns']
+                      and x['turns'][name].get('stands') and base[k]['turns'][name].get('stands') and base[k]['turns'][name]['yaw']]
+                note = f'; the p50 of the paired ratios {100 * med(rs, 3):.0f} %, {sum(r < 0.9 for r in rs)} of {len(rs)} pairs under 90 %'
+            verdict[arm].append((f'{label} peak yaw', a >= 0.9 * b, f'{a} against {b} ({100 * a / b:.0f} %) over {n}{note}'))
+        n, a, b, d = paired(t, base, drives, name, 'h1', 'stands' if STAND else None)
         cells.append(f'{a}; {b}; {d:+.1f} ({n})' if n else '– (0)')
         if n and arm != ARMS[0]:
             verdict[arm].append((f'{label} heading at +1 s', d >= -2 - 1e-9, f'{d:+.1f} deg over {n}'))
@@ -238,6 +256,75 @@ for arm, t in tables.items():
             if n and arm != ARMS[0] and key != 'vx':
                 verdict[arm].append((f'{label} speed {key[1]} s after', d >= -0.3 - 1e-9, f'{d:+.2f} m/s over {n}'))
         print(f'| {arm} | {label} | ' + ' | '.join(cells) + ' |')
+
+if STAND:
+    print()
+    print('## For information, no line: the nose\'s turn at the exit and 1 s after it, on the turns that stand in both')
+    print()
+    print('| arm | turn | turn at the exit, deg (arm; today; paired) | turn 1 s after the exit, deg |')
+    print('|---|---|---|---|')
+    for arm in ARMS[1:]:
+        for label, drives, name in GROUPS:
+            cells = []
+            for key in ('hx', 'hx1'):
+                n, a, b, d = paired(tables[arm], base, drives, name, key, 'stands')
+                cells.append(f'{a}; {b}; {d:+.1f} ({n})' if n else '– (0)')
+            print(f'| {arm} | {label} | ' + ' | '.join(cells) + ' |')
+    print()
+    print('## For information, no line: the turns that stand in both, split by whether the arm changed the ride')
+    print()
+    print('A ride is changed when its heading 1 s after the exit, or its peak yaw rate, is not today\'s. Each cell: the arm\'s p50; today\'s p50; the p50 of the paired differences.')
+    print()
+    print('| arm | turn | stand in both | changed | changed: heading 1 s after the stick, deg | changed: turn at the exit, deg | changed: turn 1 s after the exit, deg | changed: peak yaw rate, deg/s | changed: speed 2 s after the exit, m/s |')
+    print('|---|---|---|---|---|---|---|---|---|')
+    for arm in ARMS[1:]:
+        t = tables[arm]
+        for label, drives, name in GROUPS:
+            both = [k for k, x in t.items() if (k[0], k[1]) in drives and k in base and name in x['turns'] and name in base[k]['turns']
+                    and x['turns'][name]['stands'] and base[k]['turns'][name]['stands']]
+            ch = [k for k in both if t[k]['turns'][name].get('hx1') != base[k]['turns'][name].get('hx1') or t[k]['turns'][name].get('yaw') != base[k]['turns'][name].get('yaw')]
+            cells = []
+            for key, nd in (('h1', 1), ('hx', 1), ('hx1', 1), ('yaw', 1), ('v2', 2)):
+                xs = [(t[k]['turns'][name][key], base[k]['turns'][name][key]) for k in ch if t[k]['turns'][name].get(key) is not None and base[k]['turns'][name].get(key) is not None]
+                cells.append(f"{med([a for a, b in xs], nd)}; {med([b for a, b in xs], nd)}; {med([a - b for a, b in xs], nd):+.{nd}f} ({len(xs)})" if xs else '– (0)')
+            print(f'| {arm} | {label} | {len(both)} | {len(ch)} | ' + ' | '.join(cells) + ' |')
+    print()
+    print('## The turns an arm saves (a fall in the turn at speed today; in the arm, no fall from the stick to 1.25 s after the exit). No line.')
+    print()
+    print('Each cell: the arm\'s p50; today\'s p50 on the same rides; the p50 of the differences (rides). The heading and the lean are 1 s after the stick.')
+    print()
+    print('| arm | turn | today\'s falls in the turn at speed | saved | still fall in the turn at speed | fall otherwise before exit + 1.25 s | heading at 1 s, deg | speed then, m/s | arm: reach 45 deg, and after how long, s | arm: peak yaw rate, deg/s | arm: the nose\'s turn at the exit; 1 s after, deg | arm: speed 2 s after the exit, m/s | then: ride to 8 s / fall slow / fall at speed |')
+    print('|---|---|---|---|---|---|---|---|---|---|---|---|---|')
+    for arm in ARMS[1:]:
+        t = tables[arm]
+        for label, drives, name in GROUPS:
+            today = [k for k, x in base.items() if (k[0], k[1]) in drives and x['fell'] and x['cls'] == 'turn']
+            saved = [k for k in today if k in t and name in t[k]['turns'] and t[k]['turns'][name]['stands']]
+            still = [k for k in today if k in t and t[k]['fell'] and t[k]['cls'] == 'turn']
+            other = [k for k in today if k in t and k not in saved and k not in still]
+            first = 'turn' if name == 'turn' else 'rev1'
+            hs = [(t[k]['turns'][first]['h1'], base[k]['turns'][first]['h1']) for k in saved if t[k]['turns'][first].get('h1') is not None and base[k]['turns'][first].get('h1') is not None]
+            vs = []
+            for k in saved:
+                a = next((s['vW'] for s in t[k]['st'] if abs(s['tS'] - (t[k]['turns'][first]['t0'] + 1.0)) < 0.009), None)
+                b = next((s['vW'] for s in base[k]['st'] if abs(s['tS'] - (base[k]['turns'][first]['t0'] + 1.0)) < 0.009), None)
+                if a is not None and b is not None:
+                    vs.append((a, b))
+            t45 = [t[k]['turns'][name]['t45'] for k in saved if t[k]['turns'][name].get('t45') is not None]
+            yaw = [t[k]['turns'][name]['yaw'] for k in saved]
+            v2 = [t[k]['turns'][name]['v2'] for k in saved if t[k]['turns'][name].get('v2') is not None]
+            hx = [t[k]['turns'][name]['hx'] for k in saved if t[k]['turns'][name].get('hx') is not None]
+            hx1 = [t[k]['turns'][name]['hx1'] for k in saved if t[k]['turns'][name].get('hx1') is not None]
+            after = Counter('ride' if not t[k]['fell'] else 'slow' if t[k]['cls'] == 'slow' else 'at speed' for k in saved)
+            hcell = f"{med([a for a, b in hs], 1)}; {med([b for a, b in hs], 1)}; {med([a - b for a, b in hs], 1):+.1f} ({len(hs)})" if hs else '–'
+            vcell = f"{med([a for a, b in vs])}; {med([b for a, b in vs])}; {med([a - b for a, b in vs]):+.2f} ({len(vs)})" if vs else '–'
+            print(f"| {arm} | {label} | {len(today)} | {len(saved)} | {len(still)} | {len(other)} | {hcell} | {vcell} | {len(t45)} of {len(saved)}; {med(t45)} | {med(yaw, 1)} | {med(hx, 1)}; {med(hx1, 1)} | {med(v2)} ({len(v2)}) | {after['ride']} / {after['slow']} / {after['at speed']} |")
+    print()
+    print('The turns that fall in the turn at speed in the arm and not today:')
+    for arm in ARMS[1:]:
+        t = tables[arm]
+        new = [k for k, x in t.items() if x['fell'] and x['cls'] == 'turn' and k in base and not (base[k]['fell'] and base[k]['cls'] == 'turn')]
+        print(f"- {arm}: {len(new)}" + (': ' + ', '.join(f"{k[0]} {k[1][7:]} s{k[2]} w{k[3]} (today {'rode' if not base[k]['fell'] else base[k]['cls'] + ' at %.2f' % base[k]['t']}; arm at {t[k]['t']:.2f})" for k in sorted(new)) if new else ''))
 
 print()
 print('## The pass lines')

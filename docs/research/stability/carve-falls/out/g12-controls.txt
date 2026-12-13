@@ -1,0 +1,27 @@
+G12 against A0, the line at 10.5 m/s: 210 rides that stood
+  never pass the line: 85; of those, equal to today on every row: 85
+  pass the line: 125; of those, equal to today on every row before the step it is first passed: 125
+  rows before the line is passed: 135564 of 135564 equal
+  rides that break the control: 0
+G12b against A0, the line at 11.0 m/s: 210 rides that stood
+  never pass the line: 139; of those, equal to today on every row: 139
+  pass the line: 71; of those, equal to today on every row before the step it is first passed: 71
+  rows before the line is passed: 206846 of 206846 equal
+  rides that break the control: 0
+
+G12: 5 processes; the record is the same in every one
+  the arm G12; the table's speeds [5, 7, 9, 10.5, 11.5, 12]; rows pushed 18
+     9 m/s at 12 deg: roll [4.0, -21.9, 162.9]  slip [-137.0, -1089.6, 1008.6]  pull 0.8506
+    10 m/s at 12 deg: roll [4.0, -21.9, 162.9]  slip [-137.0, -1089.6, 1008.6]  pull 0.8506
+    11 m/s at 12 deg: roll [-2.6, 36.5, 208.1]  slip [-76.3, -1369.9, 1296.6]  pull 0.8255
+  11.5 m/s at 12 deg: roll [-9.2, 95.0, 253.4]  slip [-15.6, -1650.3, 1584.6]  pull 0.8003
+    12 m/s at 12 deg: roll [-6.8, 117.9, 311.2]  slip [2.5, -1749.4, 1646]  pull 0.7920
+    13 m/s at 12 deg: roll [-6.8, 117.9, 311.2]  slip [2.5, -1749.4, 1646]  pull 0.7920
+G12b: 5 processes; the record is the same in every one
+  the arm G12b; the table's speeds [5, 7, 9, 11, 11.5, 12]; rows pushed 18
+     9 m/s at 12 deg: roll [4.0, -21.9, 162.9]  slip [-137.0, -1089.6, 1008.6]  pull 0.8506
+    10 m/s at 12 deg: roll [4.0, -21.9, 162.9]  slip [-137.0, -1089.6, 1008.6]  pull 0.8506
+    11 m/s at 12 deg: roll [4.0, -21.9, 162.9]  slip [-137.0, -1089.6, 1008.6]  pull 0.8506
+  11.5 m/s at 12 deg: roll [-9.2, 95.0, 253.4]  slip [-15.6, -1650.3, 1584.6]  pull 0.8003
+    12 m/s at 12 deg: roll [-6.8, 117.9, 311.2]  slip [2.5, -1749.4, 1646]  pull 0.7920
+    13 m/s at 12 deg: roll [-6.8, 117.9, 311.2]  slip [2.5, -1749.4, 1646]  pull 0.7920

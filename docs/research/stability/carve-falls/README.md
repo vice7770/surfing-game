@@ -1,4 +1,4 @@
-# 3.9v: the sharp turn that holds. The interim checkpoint: the quick arms and the check of the sort
+# 3.9v: the sharp turn that holds. The interim checkpoint (the quick arms, the check of the sort) and amendment 2 (G12)
 
 **Claude (Fable 5.2, xhigh), the round's designer. 2026-12-13, 20:10 UTC.**
 
@@ -9,6 +9,11 @@ server, no GPU. The work order is [BRIEF.md](BRIEF.md), as the coordinator amend
   part of the target. The first turn's timing and the face's slope in the balance stay closed.
 
 The arms, the pass lines and my predictions were registered before any row: [REGISTRATION.md](REGISTRATION.md).
+
+**A second checkpoint follows in §10** (2026-12-13, 21:03 UTC). The balance's rail picture, measured only above
+10.5 m/s (G12), holds the sharp turn at speed: 12 falls of 180 against 44. It costs turn on the fast waves, and line 3
+is not met on the peak yaw rate. §0–§9 are the interim checkpoint as the coordinator accepted it at 20:14 UTC, unchanged
+but for this note and the title.
 
 **How to read the numbers.**
 - **[M]** measured from rows. **[C]** computed. **[L]** literature, with its source. **[I]** inferred.
@@ -356,3 +361,301 @@ your decision on what comes next turns on it.
 - **Wall time and processes:** 8 game processes, from 19:22 to 20:05 UTC: one for each of seeds 1–4 with every arm
   (19, 21, 23 and 27 min), and seed 5 split over four (15–16 min each). At most 4 at once, all under `nice -n 15`.
   1,344 rides stood: six arms of 210, and 42 on each of the two control addresses.
+
+## 10. Amendment 2: the balance's rail picture above 10.5 m/s (G12, G12b)
+
+**Claude (Fable 5.2, xhigh), the round's designer. 2026-12-13, 21:03 UTC.**
+
+The coordinator accepted the interim checkpoint at 20:14 UTC and ordered this arm. It was registered before any row
+([REGISTRATION.md](REGISTRATION.md), amendment 2), with line 3 as the coordinator clarified it. Probe-only: nothing
+under `src/` or `scripts/` changed, so no stability report was run. The bench, the input and the notation are §0's.
+
+- **G12:** the balance's picture of the board on its rail reads 3.9q phase 4's measured rows above 10.5 m/s. Up to
+  10.5 m/s the table is today's. At 11.5 and 12 m/s it holds the values phase 5's F13 arm had there.
+- **G12b:** the same from 11.0 m/s.
+- **Today (A0)** is the first batch's ride, on the same seeds and seas.
+
+### 10.0 The result
+
+| line | G12 (from 10.5 m/s) | G12b (from 11.0 m/s) |
+|---|---|---|
+| 1: falls in the sharp turn at speed, 29 or fewer of 180 (today 44) | **MET: 12** | **MET: 13** |
+| 2: no drive's falls by 4 s up by more than 2; the stand's and the straight ride's falls not up | **MET:** every drive down or level; the stand 46 (today 52); straight 25 (25) | **MET:** every drive down or level; the stand 49 (52); straight 25 (25) |
+| 3, on the turns that stand in both: heading 1 s after the stick no lower by more than 2° | **MET:** +0.0°, +0.0° and +0.5° (33, 19 and 31 pairs) | **MET:** +0.0° on all three (33, 19 and 31 pairs) |
+| 3: time to 45° and to 90° no later by more than 0.1 s | **MET:** +0.00 and +0.04 s to 45° (15 and 14 pairs); +0.00 s to 90° (1) | **MET:** +0.00 s to 45° (15 and 14 pairs); +0.00 s to 90° (5) |
+| 3: peak yaw rate at least 90 % of today's | **NOT MET** as I registered it: 88 %, 86 % and 83 % of today's p50 (1 s, 2 s, the reversal's second turn). The p50 of the paired ratios is 100 %, 100 % and 99 % | **NOT MET** on one of three: 95 % and 100 % on the 1 s and 2 s turns, 88 % on the reversal's second turn. The p50 of the paired ratios is 100 % on all three |
+| 4: speed 2 s and 4 s after the exit no lower by more than 0.3 m/s | **MET:** every item within 0.02 m/s | **MET:** every item at +0.00 m/s |
+
+1. **G12 holds the sharp turn at speed.** Of today's 20 turns at 11.5 m/s or more one second after the stick, it holds
+   all 10 on the 1 s stick and all 10 on the 2 s stick, and the 2 s stick's 6 at 11–11.5 m/s. The 12 falls left are 9
+   that are today's own falls, to the step, on boards that stay under 10.6 m/s, and one wave's fall that today comes at
+   1.72 s and in G12 at 2.37–2.40 s (3 rides).
+   - **G12b holds 19 of the 20** (the 1 s stick's 10, and 9 of the 2 s stick's 10: the tenth falls between 1.0 and
+     1.25 s after the release) and 2 of the 6 at 11–11.5 m/s. It has 13 falls left, 10 of them today's own to the step.
+2. **Both do so by leaning him in more gently above the arm's speed, and that costs turn on the fast waves.** G12's
+   numbers first:
+   - The turns it saves are slower than today's fall: 1 s after the stick the nose has turned 5.8°, 6.5° and 3.9° (the
+     1 s stick, the 2 s stick, the reversals), against 9.0°, 9.0° and 8.3° on the same rides today.
+   - The 16 saved 2 s turns all reach 45°, 3.15 s after the stick. Today's 2 s turns that hold reach it after 2.0 s.
+   - The turns that hold today and pass 10.5 m/s turn less too: 1 s after the exit of the 1 s turn the nose is 5°
+     short of today's at 10.5–11.0 m/s and 14° short at 11.0–11.5 m/s (p50 of 6 turns each).
+   - G12b changes no turn that holds today under 11.0 m/s. At 11.0–11.5 m/s its 1 s turns are 9° short (6 turns). Its
+     saved 2 s turns come round sooner than G12's: 45° after 2.32 s.
+3. **Line 3 is not met on the peak yaw rate,** by either arm, as I registered it. In G12 about three quarters of the
+   pairs are today's ride or within 10 % of it, so the p50 of the paired ratios is 100 %. But the turns between 10.5
+   and 11.5 m/s lose up to a half of their peak yaw rate, and that pulls the arm's p50 to 83–88 % of today's. G12b
+   misses on the reversal's second turn alone (88 %).
+4. **There is no kick in the commands as the picture changes in mid-turn** (§10.5). G12's hand-over is gradual.
+   G12b's is steeper: the lean stops within 0.3 s and the rail comes back 5° before the lean resumes.
+5. **The speed that decides is the speed reached in the turn, not the entry speed** (§10.6).
+
+### 10.1 What ran, and the controls
+
+- **The processes:** one a seed and arm (the table is a process's own), each with the 1 s and the 2 s sticks:
+  [jobs-g12.txt](jobs-g12.txt). The bundle is `carve-probe-g12.mjs`, built from ed47fb5b.
+- **The controls** ([out/g12-controls.txt](out/g12-controls.txt)):
+
+  | control | G12 | G12b |
+  |---|---|---|
+  | Under the arm's speed the ride is today's: every `f`, `o`, `w`, `b` and `lc` row before the step at which the speed the balance reads first reaches the arm's speed | HOLDS: 135,564 of 135,564 rows equal. 85 rides never reach 10.5 m/s and are today's on every row; 125 do, and are today's up to that step | HOLDS: 206,846 of 206,846 rows equal. 139 rides never reach 11.0 m/s; 71 do |
+  | The table is the registered one: each process's `rows` record | the same in all 5; today's correction at 9 and 10 m/s, F13's values at 11.5 and 12 | the same in all 5; today's correction at 9, 10 and 11 m/s, the same values at 11.5 and 12 |
+  | No game code: `git diff 56e83447 -- src scripts` | empty | empty |
+
+- **One edge in the first control:** the row prints the speed to three decimals, so "reaches" is read as "at or past"
+  the arm's speed. A printed 10.500 can be a speed just past it, and one ride's commands first differ on such a step.
+
+### 10.2 The falls [M]
+
+[out/g12-arms.md](out/g12-arms.md).
+
+| arm | fell by 8 s, of 210 | at the stand (before 2 s) | in the turn at speed, sharp drives (of 180) | after the speed is gone | other | straight ride, of 30 |
+|---|---|---|---|---|---|---|
+| A0, today | 191 | 52 | **44** | 91 | 4 | 25 |
+| G12 | 189 | 46 | **12** | 127 | 4 | 25 |
+| G12b | 190 | 49 | **13** | 122 | 6 | 25 |
+
+| arm | in the turn at speed: T1 left, right; rev, revR; T2 left, right | by 4 s: T1 straight; left, right; rev, revR; T2 left, right |
+|---|---|---|
+| A0 | 6, 5; 4, 8; 12, 9 | 7; 14, 13; 13, 16; 21, 18 |
+| G12 | 2, 0; 3, 2; 4, 1 | 7; 9, 7; 11, 9; 12, 9 |
+| G12b | 1, 0; 2, 2; 5, 3 | 7; 9, 7; 11, 9; 14, 11 |
+
+By the speed one second after the stick (the arm's own speed then), falls in the turn at speed / turns standing:
+
+| arm | stick | under 9 m/s | 9–10 | 10–11 | 11–11.5 | 11.5 and more |
+|---|---|---|---|---|---|---|
+| A0 | 1 s | 1 of 9 | 0 of 5 | 0 of 15 | 0 of 6 | 10 of 10 |
+| | 2 s | 4 of 9 | 0 of 5 | 1 of 15 | 6 of 6 | 10 of 10 |
+| G12 | 1 s | 1 of 9 | 0 of 6 | 0 of 14 | 1 of 10 | 0 of 8 |
+| | 2 s | 4 of 9 | 0 of 6 | 0 of 14 | 1 of 10 | 0 of 8 |
+| G12b | 1 s | 1 of 9 | 0 of 5 | 0 of 15 | 0 of 9 | 0 of 8 |
+| | 2 s | 4 of 9 | 0 of 5 | 1 of 15 | 3 of 9 | 0 of 8 |
+
+- **Where G12's saved rides go:** of today's 44 falls in the turn at speed, 33 become slow falls later and 2 ride to
+  8 s. They join the stall at the end of the ride (127 slow falls against 91), which is the speed's loss and not this
+  round's.
+- **The falls that stay in G12** (12):
+  - 9 are today's falls unchanged, at the same step: the 2 s turn's four under 9 m/s, and five on boards that stay under
+    10.6 m/s (four of them in the reversals).
+  - 3 are one wave (seed 3, wave 10; T1 left, T1 rev, T2 left). Today it falls at 1.72 s, so before the 2 s that
+    separates "the stand" from "the turn". In G12 it falls at 2.37–2.40 s, at 11.9–12.2 m/s, with the knees at zero.
+    Its six rides with a stick are why the stand's falls read 46 against 52.
+- **The falls that stay in G12b** (13): the same 9, the 2 s turn that goes over at 3.10 s today (10.8 m/s, so under
+  G12b's speed and unchanged), and three 2 s turns at 11.2–11.3 m/s, which fall 0.1, 1.15 and 1.27 s later than today.
+  Seed 3's wave 10 stays an early fall on three of its rides, so the stand reads 49.
+
+### 10.3 Line 3 on the turns that stand in both, and line 4 [M]
+
+A turn stands when its ride has no fall from the stick to 1.25 s after the turn's exit. Each cell: the arm's p50;
+today's p50 on the same rides; the p50 of the paired differences (pairs).
+
+| arm | turn | seconds to 45° | seconds to 90° | reach 45° / 90°, of all the arm's turns | peak yaw rate, °/s | heading 1 s after the stick, ° | speed 2 s after the exit, m/s | 4 s after |
+|---|---|---|---|---|---|---|---|---|
+| G12 | 1 s | 4.73; 4.72; +0.00 (15) | – | 17 / 0 of 54 (today 17 / 0) | 42.0; 47.7; +0.0 (33) | 7.7; 8.1; +0.0 (33) | 7.55; 7.56; +0.00 (33) | 4.39; 4.54; +0.00 (24) |
+| G12 | 2 s | 2.08; 2.02; +0.04 (14) | 3.88; 3.88; +0.00 (1) | 36 / 4 of 54 (today 19 / 6) | 84.7; 98.5; +0.0 (19) | 7.4; 8.0; +0.0 (19) | 7.81; 7.81; +0.02 (9) | 5.51; 5.51; −0.00 (4) |
+| G12 | reversal's 2nd | – | – | 1 / 0 of 47 (today 2 / 0 of 45) | 47.0; 56.3; −0.7 (31) | 0.3; −1.5; +0.5 (31) | 5.56; 5.44; +0.00 (28) | 4.91; 4.91; +0.00 (8) |
+| G12b | 1 s | 4.72; 4.72; +0.00 (15) | – | 16 / 0 of 54 | 45.2; 47.7; +0.0 (33) | 8.1; 8.1; +0.0 (33) | 7.60; 7.56; +0.00 (33) | 4.47; 4.54; +0.00 (24) |
+| G12b | 2 s | 2.02; 2.02; +0.00 (14) | 2.52; 2.52; +0.00 (5) | 35 / 14 of 54 | 98.5; 98.5; +0.0 (19) | 8.0; 8.0; +0.0 (19) | 7.09; 7.09; +0.00 (10) | 5.51; 5.51; +0.00 (4) |
+| G12b | reversal's 2nd | – | – | 2 / 0 of 46 | 49.3; 56.3; +0.0 (31) | −0.1; −1.5; +0.0 (31) | 5.51; 5.42; +0.00 (29) | 4.91; 4.91; +0.00 (8) |
+
+- **The registered reading of the peak yaw rate** is the arm's p50 over today's p50 on the pairs: 88 %, 86 % and 83 %
+  for G12. Beside it, the p50 of the paired ratios is 100 %, 100 % and 99 %, with 8 of 33, 4 of 19 and 9 of 31 pairs
+  under 90 %.
+- **Why the two differ:** 13, 5 and 6 of the pairs are today's ride to the last decimal, and most of the rest are
+  within 10 % of it. The pairs under 90 % are the turns that pass 10.5 m/s, and some of them lose a third to a half.
+- **G12b:** 95 %, 100 % and 88 % by the registered reading, and 100 % on all three as the p50 of the paired ratios,
+  with 2 of 33, 0 of 19 and 6 of 31 pairs under 90 %. On the reversals its gentler first turn leaves the second turn
+  further round (+6.8° a second after the exit, 10 changed turns) with a lower peak yaw rate (50.5 against 62.2 °/s).
+
+The turns that stand in both and that the arm changed, for information (no line):
+
+| arm | turn | stand in both | changed | nose's turn at the exit, ° | 1 s after the exit, ° | peak yaw rate, °/s |
+|---|---|---|---|---|---|---|
+| G12 | 1 s | 33 | 20 | 8.2; 8.7; +0.1 | 20.5; 25.4; −4.8 | 41.0; 48.6; −2.6 |
+| G12 | 2 s | 19 | 14 | 37.7; 43.6; −1.6 | 60.3; 62.1; −2.2 | 76.8; 101.2; −1.2 |
+| G12 | reversal's 2nd | 31 | 25 | 0.3; −1.8; +2.5 | 8.1; 4.2; +2.6 | 47.1; 56.6; −1.4 |
+| G12b | 1 s | 33 | 6 | 8.0; 7.6; +0.5 | 19.6; 30.0; −9.4 | 43.4; 59.9; +0.0 |
+| G12b | 2 s | 19 | 0 | – | – | – |
+| G12b | reversal's 2nd | 31 | 10 | 0.1; −4.9; +4.7 | 7.7; 0.6; +6.8 | 50.5; 62.2; −10.2 |
+
+- **The loss grows with speed** ([out/g12-bands.md](out/g12-bands.md)). The turns that stand in both, by today's speed
+  one second after the stick: the peak yaw rate as the arm over today, and the nose's turn 1 s after the exit as the
+  arm less today (the least; the p50; the largest).
+
+  | arm | turn | today's speed 1 s after the stick, m/s | turns | changed | peak yaw rate, arm over today | nose's turn 1 s after the exit, arm less today, ° | deepest rail, ° (arm; today) |
+  |---|---|---|---|---|---|---|---|
+  | G12 | 1 s | under 10.5 | 21 | 8 | 0.93; 1.00; 1.03 | −5; 0.0; 0 | 23; 24 |
+  | G12 | 1 s | 10.5–11.0 | 6 | 6 | 0.66; 0.71; 0.97 | −11; −5.0; −1 | 21; 28 |
+  | G12 | 1 s | 11.0–11.5 | 6 | 6 | 0.53; 0.87; 1.06 | −23; −13.8; −12 | 17; 30 |
+  | G12 | 2 s | under 10.5 | 15 | 10 | 0.65; 1.00; 1.04 | −41; −0.4; 0 | 41; 41 |
+  | G12 | 2 s | 10.5–11.0 | 4 | 4 | 0.69; 0.89; 0.98 | −23; −8.9; −3 | 38; 43 |
+  | G12b | 1 s | under 10.5 | 21 | 0 | 1.00; 1.00; 1.00 | 0; 0.0; 0 | 24; 24 |
+  | G12b | 1 s | 10.5–11.0 | 6 | 0 | 1.00; 1.00; 1.00 | 0; 0.0; 0 | 28; 28 |
+  | G12b | 1 s | 11.0–11.5 | 6 | 6 | 0.68; 1.00; 1.08 | −16; −9.4; −8 | 23; 30 |
+  | G12b | 2 s | under 10.5 | 15 | 0 | 1.00; 1.00; 1.00 | 0; 0.0; 0 | 41; 41 |
+  | G12b | 2 s | 10.5–11.0 | 4 | 0 | 1.00; 1.00; 1.00 | 0; 0.0; 0 | 43; 43 |
+
+  - A turn under 10.5 m/s one second after the stick can still pass 10.5 m/s later in its window, which is how 8 and 10
+    of those are changed.
+  - No turn at 11.5 m/s or more holds today, and no 2 s turn at 11.0 m/s or more, so those bands have no pair.
+
+### 10.4 The turns the arm saves (no line) [M]
+
+A saved turn falls in the turn at speed today and stands in the arm. Each cell: the arm; today on the same rides; the
+p50 of the paired differences.
+
+| arm | turn | today's falls in the turn at speed | saved | still fall in the turn at speed | heading 1 s after the stick, ° | speed then, m/s | reach 45°, and when | nose's turn at the exit; 1 s after, ° | speed 2 s after the exit, m/s | then ride to 8 s / fall slow |
+|---|---|---|---|---|---|---|---|---|---|---|
+| G12 | 1 s | 11 | 10 | 1 | 5.8; 9.0; −2.9 | 11.71; 12.05; −0.26 | 0 of 10 | 5.8; 12.6 | 8.40 | 0 / 10 |
+| G12 | 2 s | 21 | 16 | 4 | 6.5; 9.0; −2.4 | 11.52; 11.70; −0.26 | 16 of 16, after 3.15 s | 21.6; 44.4 | 6.09 | 0 / 16 |
+| G12 | reversals | 12 | 8 | 4 | 3.9; 8.3; −3.4 | 11.67; 11.90; −0.24 | 0 of 8 | −0.3; 9.2 | 6.45 | 2 / 6 |
+| G12b | 1 s | 11 | 10 | 1 | 6.7; 9.0; −2.3 | 11.66; 12.05; −0.33 | 0 of 10 | 6.7; 13.2 | 8.40 | 0 / 10 |
+| G12b | 2 s | 21 | 11 | 8 | 6.4; 8.5; −1.5 | 11.58; 11.96; −0.30 | 11 of 11, after 2.32 s | 23.2; 66.4 | 5.48 | 0 / 10 (1 falls later at speed) |
+| G12b | reversals | 12 | 8 | 4 | 4.6; 8.3; −3.1 | 11.60; 11.90; −0.23 | 1 of 8, after 4.65 s | 0.7; 12.8 | 6.43 | 1 / 7 |
+
+- **Today's number on these rides is a fall's lean-in.** The 9.0° is read on rides that are down 0.1–1.1 s later.
+- **For scale,** today's turns that hold: the 1 s stick has turned the nose 8.1° at its exit and 24.5° a second later;
+  the 2 s stick 41.3° and 58.6°. So a saved 1 s turn makes about half of a holding 1 s turn's heading a second after
+  the exit (12.6° against 24.5°), and a saved 2 s turn about three quarters (44.4° against 58.6°).
+- **A 1 s stick rarely reaches 45°** in any arm: 17 of 54 today, after 4.7 s.
+- **One 2 s turn** of the 21 neither falls in the turn at speed nor stands with G12, and two with G12b: they fall
+  otherwise before the exit + 1.25 s.
+
+### 10.5 As the picture changes in mid-turn [M]
+
+[out/g12-crossing.md](out/g12-crossing.md), [out/g12b-crossing.md](out/g12b-crossing.md). The board speeds up during
+the turn, so the arm hands over from today's rows to the measured ones while the rider leans. 28 of the 2 s turns
+first reach 10.5 m/s with the stick on, 0.4 s after the stick (p50). Up to that step the two rides are one ride
+(control 1). From it, G12; today; the p50 of the paired differences (28 turns standing in both at every time):
+
+| seconds after the crossing | speed, m/s | lean rate, °/s | body lean, ° | rail, ° | ankle command, ° | twist command, N·m |
+|---|---|---|---|---|---|---|
+| 0.00 | 10.62; 10.62 | 27.5; 27.6; −0.1 | 9.5; 9.5; −0.0 | 6.1; 6.1; +0.0 | 2.06; 2.16; −0.12 | −21.6; −21.7; +0.1 |
+| 0.05 | 10.77; 10.77 | 28.2; 30.1; −1.1 | 10.9; 10.9; −0.0 | 6.9; 6.9; +0.1 | 2.74; 3.90; −0.95 | −23.8; −23.9; +0.3 |
+| 0.10 | 10.89; 10.88 | 28.3; 32.4; −3.4 | 12.5; 12.7; −0.1 | 8.0; 7.8; +0.2 | 3.24; 4.51; −1.53 | −25.9; −24.9; −0.4 |
+| 0.20 | 10.86; 10.85 | 31.3; 41.9; −11.3 | 17.0; 17.7; −0.8 | 11.5; 11.6; +0.1 | 2.93; 4.14; −0.88 | −24.2; −18.1; −4.2 |
+| 0.30 | 10.87; 10.88 | 19.8; 40.1; −14.0 | 20.7; 22.7; −2.5 | 15.4; 15.8; −0.8 | 2.79; 3.57; −0.45 | −24.6; −17.3; −6.2 |
+| 0.40 | 10.95; 11.05 | 15.4; 34.3; −20.8 | 22.7; 27.7; −4.2 | 17.6; 19.1; −2.5 | 3.24; 4.29; −0.92 | −29.4; −25.3; −6.7 |
+| 0.50 | 11.03; 11.12 | 8.5; 36.7; −29.4 | 22.4; 30.4; −6.9 | 16.4; 22.1; −5.2 | 4.50; 4.93; −0.17 | −38.2; −23.9; −13.1 |
+
+The ankle command is the ankle's rest as the balance asks it, and the twist command the hips' twist torque; both are
+positive toward the stick.
+
+- **There is no kick.** The largest change of a command from one balance tick to the next, in the 0.2 s after the
+  crossing (p50; q90; max over the 28 turns):
+
+  | command | G12 | today on the same turns |
+  |---|---|---|
+  | ankle command, ° | 0.58; 1.53; 1.67 | 0.68; 1.54; 1.78 |
+  | twist command, N·m | 3.5; 7.5; 8.9 | 3.4; 7.6; 9.8 |
+  | lean rate, °/s | 3.4; 9.0; 10.6 | 3.6; 9.6; 10.0 |
+
+- **The commands part from today's smoothly.** The ankle asks 0.1° less on the crossing step, 0.95° less 0.05 s later
+  and 1.5° less at 0.1 s. From 0.15 s the twist works harder against the stick, 13 N·m more by 0.5 s.
+- **What it does to the lean:** today's lean rate rises to 42 °/s by 0.2 s and stays near 35–40. G12's stays near 28–31
+  for 0.2 s, then falls to 8.5 °/s by 0.5 s: the lean stops near 22°, with the rail at 16°. Today's lean is at 30° then,
+  and still coming in.
+- **G12b hands over later and more steeply,** and it shows. 16 of the 2 s turns first reach 11.0 m/s with the stick on,
+  0.52 s after the stick (p50). G12b; today; the p50 of the paired differences:
+
+  | seconds after the crossing | lean rate, °/s | body lean, ° | rail, ° | ankle command, ° | twist command, N·m |
+  |---|---|---|---|---|---|
+  | 0.00 | 41.8; 41.9; −0.1 | 12.7; 12.7; −0.0 | 6.0; 6.0; +0.0 | 2.35; 2.98; −0.25 | −11.8; −12.8; +0.2 |
+  | 0.05 | 38.4; 41.0; −1.9 | 15.6; 15.7; −0.0 | 8.8; 8.7; +0.1 | 1.45; 3.36; −1.59 | −14.3; −15.2; +1.2 |
+  | 0.10 | 32.4; 42.0; −6.0 | 18.1; 18.5; −0.2 | 11.9; 11.5; +0.4 | 1.10; 4.25; −3.75 | −15.3; −16.0; +2.1 |
+  | 0.20 | 18.8; 44.2; −27.5 | 21.4; 23.3; −1.8 | 16.9; 15.9; +0.6 | 1.01; 5.41; −3.16 | −28.1; −18.0; −5.5 |
+  | 0.30 | 1.8; 46.3; −43.8 | 21.3; 28.5; −5.8 | 18.4; 19.6; −1.6 | 3.69; 5.41; −1.93 | −35.6; −16.9; −19.4 |
+  | 0.40 | 5.1; 51.3; −50.1 | 19.7; 33.6; −10.8 | 13.4; 23.5; −8.1 | 6.18; 5.30; +0.22 | −37.7; −14.3; −22.8 |
+  | 0.50 | 20.6; 54.6; −40.5 | 21.1; 39.8; −14.8 | 12.9; 27.9; −13.5 | 4.67; 5.93; −0.30 | −36.6; −11.2; −24.1 |
+
+  - Its largest tick-to-tick steps are a little over today's on the same turns: the ankle command 0.86°; 1.27°; 1.96°
+    against 0.79°; 1.16°; 1.29° (p50; q90; max), the twist 4.4; 7.7; 7.9 N·m against 3.3; 6.2; 6.5. That is still no
+    step of a different size from today's own (today's largest on G12's turns is 1.78°).
+  - But the lean stops in 0.3 s (from 42 °/s to 2 °/s), and the rail then comes back 5°, from 18° to 13°, before the
+    lean resumes. G12's lean slows over 0.5 s and its rail comes back 1°. He may feel G12b's as a hitch in the turn.
+
+### 10.6 The speed that decides is the speed reached in the turn [M]
+
+- **No turn enters at 11.5 m/s or more.** On the 54 two-second turns with a standing step before the stick, the 10
+  that are at 11.5 m/s or more one second after it enter it at 8.5–11.0 m/s (p50 8.9).
+- **The entry speed sorts the falls poorly.** By the speed at the last step before the stick, the 2 s stick's falls in
+  the turn at speed are 15 of 36 under 9 m/s, 4 of 8 at 9–10, 2 of 8 at 10–11 and 0 of 2 at 11–11.5.
+- **So §2's line reads:** a sharp turn falls when the board is at 11.5 m/s or more one second after the stick, on either
+  stick. The board gains that speed during the stick, on the way down the face.
+
+### 10.7 What I ask of you
+
+1. **Rule on line 3's peak yaw rate.** As I registered it (the arm's p50 over today's p50 on the pairs), G12 fails it
+   on all three turns (88 %, 86 %, 83 %) and G12b on one (the reversal's second turn, 88 %). As the p50 of the paired
+   ratios both arms meet it. Whichever reading you take, the cost is real and it is in one place: the turns that hold
+   today while passing the arm's speed (§10.3's table by speed).
+2. **The trade is his to see.** The arm keeps him up on the fast waves by leaning him in more gently there.
+   - What he gets: the sharp turn at 11.5 m/s or more no longer falls (0 of 8, from 10 of 10).
+   - What he pays, first: on those waves the turn comes round later. With G12 a 2 s stick reaches 45° after 3.15 s,
+     against 2.0 s for one that holds today; with G12b after 2.32 s.
+   - What he pays, second: the turns that hold today between the arm's speed and 11.5 m/s turn less. With G12 that is
+     5° of heading a second after a 1 s stick at 10.5–11.0 m/s and 14° at 11.0–11.5 m/s. With G12b it is 9° at
+     11.0–11.5 m/s and nothing below.
+   - What he does not pay: every ride that stays under the arm's speed is today's ride, row for row.
+3. **Which onset, if phase 2 builds one.** The two arms differ in three ways, and I do not rank them for him.
+   - **Falls:** 12 against 13 of 180. G12b leaves 3 of the 2 s stick's 9 turns at 11–11.5 m/s falling, where G12 leaves
+     1 of 10. At 11.5 m/s or more neither has a fall in the turn at speed (0 of 8 on either stick).
+   - **The turns that hold today:** G12b changes none under 11.0 m/s (0 of 19 on the 2 s stick, 6 of 33 on the 1 s
+     stick). G12 changes 14 of 19 and 20 of 33.
+   - **The saved turn itself:** G12b's saved 2 s turns reach 45° after 2.32 s, and G12's after 3.15 s. With G12b 35
+     of the 54 two-second turns reach 45° and 14 reach 90°, against 19 and 6 today (G12: 36 and 4). But G12b's
+     hand-over is the steeper one (§10.5).
+   - A third onset, 11.5 m/s, would leave the 1 s stick's turns at 11–11.5 m/s as today's too. It is not run.
+4. **What this arm does not touch,** and the brief's phase 1 still holds open:
+   - the 9 falls on slow boards (four on the 2 s stick under 9 m/s, one on the 1 s stick, and four in the reversals,
+     three of them in the second turn);
+   - the stall that ends the saved rides (33 of today's turn falls become slow falls);
+   - the stand read, the literature, and the apex table for every turn.
+
+### 10.8 Limits, living docs, cost
+
+- **The fast waves are few.** 10 turns a stick are at 11.5 m/s or more one second after the stick today, on 5 waves of
+  4 seeds. G12 holds all 10 on either stick, and the 2 s stick's 6 at 11–11.5 m/s.
+- **The measured rows are 3.9q phase 4's,** from a captive board on flat water, with some of the 11 and 13 m/s sets
+  flagged as unsettled there. Neither picture is shown to be the face's (phase 5's own caveat).
+- **The test riders press at full lock in one step.** His own stick may ask less.
+- **Not rerun:** today's rides are the first batch's, in other processes. The seas are the same to the row (§1, and
+  control 1 here).
+- **Living docs** (`claude/ride-everything`), beyond §8:
+  - How the Surfer Moves, step 6a (the balance's picture) and the 3.9q item: add the confined arm. With the measured
+    rail rows only above 10.5 m/s, the sharp turn at speed falls 12 times of 180 against 44, every ride under 10.5 m/s
+    is today's, and the turns between 10.5 and 11.5 m/s that hold today turn less (§10.3).
+  - No function or line moved. If phase 2 builds it, the switch is described as a switch.
+- **My registered predictions against the rows:**
+  - Control 1 holds exactly: held, with the one rounding edge of §10.1.
+  - Line 1 between 26 and 34: wrong. It is 12. I expected the 2 s stick to fall later in the turn (12–16 left of 21),
+    and 4 are left; and 9–12 of the reversals' 12, and 5 are left.
+  - The saved turns' heading 3–8° lower at 1 s: 2.4–3.4° lower.
+  - Line 3 met on the turns that stand in both: wrong on the peak yaw rate.
+  - G12b holds fewer of the 2 s stick's turns at 11–11.5 m/s than G12: held (3 of 9 fall, against 1 of 10).
+- **Cost:** 10 game processes, from 20:16 to 20:58 UTC, at most 4 at once, all under `nice -n 15`: 13–16 min each. 420
+  rides stood (210 an arm).
+- **Files added:** `jobs-g12.txt`; `tools/under.py`, `tools/crossing.py`, `tools/bands.py`, `tools/rows-record.py`;
+  `out/g12-arms.md`, `out/g12-controls.txt`, `out/g12-crossing.md`, `out/g12b-crossing.md`, `out/g12-bands.md`. `arms.py`
+  reads line 3 the clarified way with `LINE3=stand`; without it, it gives the first batch's tables unchanged.
+- **Recompute:** `R39U=<scratch>/39u R39V=<scratch>/39v zsh tools/all.sh`.

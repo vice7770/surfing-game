@@ -141,3 +141,11 @@ prepared, with one variant whose picture changes only from 11.0 m/s if it costs 
   fall's lean-in.
 - **Line 3 on the turns that stand in both:** met, since most of those rides stay under the arm's speed.
 - **G12b against G12:** the 2 s stick's 6 falls at 11–11.5 m/s are the difference; G12b holds fewer of them.
+
+### Notes added after the rows (2026-12-13, 21:03 UTC)
+
+- **Control 1's edge:** the row prints the speed to three decimals, so "passes" is read as "at or past" the arm's speed
+  (`tools/under.py`). With that, the control holds on all 210 rides of each arm.
+- **The peak yaw rate's reading** is the first batch's, as the code had it: the arm's p50 over today's p50 on the pairs.
+  The p50 of the paired ratios is printed beside it and is not the registered reading.
+- **The predictions against the rows** are in README §10.8.
