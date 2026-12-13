@@ -5,6 +5,16 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 12:55 UTC (walk track): at his "Yes, main too" the new walk is in main, at `f2a435df`, fast-forwarded from `100ba7c8`.**
+  - **What went in:**
+    - beach run round 3, as brought up to main 61b39246 (`c0a98aba`, picked against its main parent);
+    - walk rounds 4 to 7b with their records and reviews, picked in order with `-x`.
+    
+    All of it is behind `?beachWalk=run`, `?walkGait=ref` and `?walkGait=smooth`, off by default.
+  - **Conflicts:** only the walk record. Main had no record changes of its own, so each step took the source commit's version, and the record now equals his build's.
+  - **The walk's code** equals his build's, except `BeachWalker.ts`, which keeps main's own wet-surfer lines (`d5865f28`, 4 lines).
+  - **Checked before the push:** tsc clean; 16 files and 229 tests pass (the beach walk, the digests, and main's drips, runoff, wetness and footprints). Main had not moved.
+  - **His build** (8f7c26f4) does not yet have main's newer commits, such as the dripping surfers. Pulling main into it is his word.
 - **Status, 2026-12-13, about 12:44 UTC (surfer track): his "Yes, design first" opens 3.9u, a fresh design for the speed lost through and after a turn.**
   - **The work order:** `claude/turn-speed` 89a64dc0, from his build 8f7c26f4 (`docs/research/stability/turn-speed/BRIEF.md`).
     - The designer was dispatched at 12:43 UTC on Fable at xhigh (rule 19).
