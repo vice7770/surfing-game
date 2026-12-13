@@ -431,7 +431,7 @@ describe('round G16: the slow lag step (lagStep, with ?guardLab=on)', () => {
 
   it('a step up that lasts starts the backoff again', () => {
     let cheap = false;
-    const rig = new Rig(new SeaGuard(false, { lagStep: true, backoff: true }), 60);
+    const rig = new Rig(new SeaGuard(false, { lagStep: true, backoff: true, downSettle: true }), 60);
     const view = (level: SeaGuardLevel) => (cheap || level.scale < 0.9 ? 1 : 0.43);
     rig.run(200, view);
     const before = rig.guard.history.filter((e) => e.kind === 'hold').length;
@@ -449,7 +449,7 @@ describe('round G16: the slow lag step (lagStep, with ?guardLab=on)', () => {
 
   it('a fall behind 5-15 s after a step up (past G7\'s trial) also counts as that step failing', () => {
     // A view whose cost shows only after a few seconds at the higher level: 1.0 for 7 s after each step up, then 0.5.
-    const rig = new Rig(new SeaGuard(false, { lagStep: true, backoff: true }), 60);
+    const rig = new Rig(new SeaGuard(false, { lagStep: true, backoff: true, downSettle: true }), 60);
     let upAt = -Infinity;
     rig.run(200, (level, t) => {
       const last = rig.guard.history.filter((e) => e.kind === 'up').at(-1);
@@ -468,7 +468,7 @@ describe('round G16: the slow lag step (lagStep, with ?guardLab=on)', () => {
     // As measured in the game: after a step down the sea runs at 0.3 for 1.2 s (the GPU clears the failed level's
     // frames and the new targets are made), then keeps real time at any scale under 1.
     const make = (lagStep: boolean) => {
-      const guard = new SeaGuard(false, { lagStep, backoff: lagStep });
+      const guard = new SeaGuard(false, { lagStep, backoff: lagStep, downSettle: lagStep });
       const rig = new Rig(guard, 60);
       rig.run(40, (level, t) => {
         const down = guard.history.filter((e) => e.kind === 'down').at(-1);
@@ -481,6 +481,12 @@ describe('round G16: the slow lag step (lagStep, with ?guardLab=on)', () => {
     // G7 (unchanged) steps on to 0.72 on the backlog; G16 stays at 0.85.
     expect(make(false)).toBeLessThan(0.8);
     expect(make(true)).toBeCloseTo(0.85);
+  });
+
+  it('the ride\'s guard (backoff and settle, no lag step) takes no step for a sea held at 0.98, as G7', () => {
+    const rig = new Rig(new SeaGuard(false, { backoff: true, downSettle: true }), 60);
+    rig.run(90, () => 0.98);
+    expect(rig.changes).toEqual([]);
   });
 });
 

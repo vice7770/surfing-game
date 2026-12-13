@@ -68,17 +68,22 @@ export const SEA_GUARD = {
    */
   holdMaxS: 240,
   /**
-   * Round G16 (with `?guardLab=on` only): after a step down, the guard reads nothing for this long, s. The new render
+   * Round G16 (`downSettle`, with `?guardLab=on` only): after a step down, the guard reads nothing for this long, s. The new render
    * scale's targets are made, and the GPU clears the frames and the sea step queued at the level that failed: in the
    * game both read as the sea behind and took a second step, and a third (G16 README, "the cascade").
    */
   downSettleS: 1.5,
 } as const;
 
-/** How a guard judges: G7's, or with round G16's slow lag step and retry backoff as well (`?guardLab=on`). */
+/**
+ * How a guard judges: G7's, or with round G16's additions (`?guardLab=on`): the slow lag step (the lab's guard only:
+ * in a ride the worker's own step, about 16.5 ms of the 16.7, holds the sea near 0.99 whatever the drawing), the retry
+ * backoff and the settle after a step down (both guards).
+ */
 export interface SeaGuardOptions {
   lagStep?: boolean;
   backoff?: boolean;
+  downSettle?: boolean;
 }
 
 /** `?seaGuard=on`; anything else: off. */
@@ -88,8 +93,8 @@ export function seaGuardSwitch(search?: string): boolean {
 
 /**
  * `?guardLab=on` (round G16, docs/research/ultra-sea): with the guard on, it also reads the Wave Lab while the lab's
- * clock runs at full speed (not paused, no slow motion), with a level of the lab's own (`src/main.ts`), and both guards
- * take the slow lag step (`SeaGuardOptions.lagStep`). Without it the guard sees no frame in the lab, so the lab's
+ * clock runs at full speed (not paused, no slow motion), with a level of the lab's own (`src/main.ts`), and the G16
+ * judging of `SeaGuardOptions`. Without it the guard sees no frame in the lab, so the lab's
  * pulled-back camera, the game's costliest view, kept whatever level the last ride left. Anything else: off.
  */
 export function seaGuardLabSwitch(search?: string): boolean {
@@ -174,6 +179,7 @@ export class SeaGuard {
   private lastUpAt?: number;
   private readonly lagStep: boolean;
   private readonly backoff: boolean;
+  private readonly downSettle: boolean;
   /** Failed steps up in a row (G16's backoff). */
   private failures = 0;
   private holdUntil = -Infinity;
@@ -187,6 +193,7 @@ export class SeaGuard {
     this.ladder = seaGuardLadder(screenCap);
     this.lagStep = options.lagStep ?? false;
     this.backoff = options.backoff ?? false;
+    this.downSettle = options.downSettle ?? false;
   }
 
   /** The level in force. */
@@ -351,7 +358,7 @@ export class SeaGuard {
     this.index = to;
     this.lastChange = wallMs;
     // The next decision reads the new level's frames only (G16: after a step down, once they have settled).
-    this.restart(wallMs, kind === 'down' && this.lagStep ? SEA_GUARD.downSettleS : 0);
+    this.restart(wallMs, kind === 'down' && this.downSettle ? SEA_GUARD.downSettleS : 0);
     this.log({ kind, wallMs, from, to, level: this.level, speed: Number(speed.toFixed(3)) });
   }
 
