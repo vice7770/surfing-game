@@ -5,6 +5,14 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 12:44 UTC (all tracks): the quick stability report on his build (8f7c26f4) shows 0 regressions and 0 improvements against `baseline-quick`.**
+  - **The groups:**
+    - tw-catch: 11/11 balance falls, with compress:straight and hisway lasting 5 s;
+    - tw-ride: 13/13 balance falls, none lasting 5 s.
+    
+    Both are as in the baseline (2026-12-02, the braced legs).
+  - **The run:** the default build switches, 12:33-12:43 UTC under the shared lock, wall time 10.3 min, exit 0.
+  - **Forwarded** to the surfer track as its design's "before".
 - **Status, 2026-12-13, about 12:35 UTC (surfer track): his "Yes, design first". The turn-speed work restarts as a design, with nothing built.**
   - **His question and answer.** He asked how the surf work and stability were going. Then he was asked "Restart the turn-speed work with a fresh design?" and answered "Yes, design first".
   - **Relayed to the surfer track's session** at 12:34; its turn started.
