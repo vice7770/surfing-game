@@ -5,6 +5,28 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 01:38 UTC (look and beach tracks): his "pull main".**
+  - **His build is now c70366fe,** served on 5193, his address unchanged. It holds:
+    - bb2523f4;
+    - main d25c6e86 (Codex: wet sand, surfer wetness and wind-responsive hair; 1b05df07 and its merge);
+    - a one-line test fix.
+  - **Conflicts:**
+    - `PhysicalMode.ts`: his map-edge block kept; main's sand texture on the beach spot too.
+    - `WaterSurface.ts`: his `keepCompiledUniforms` and program key kept; main's shoreline mode in the key.
+  - **The test fix.** The integration's `keptUniforms` test passed `true` to `setBeachShoreline`, which is now `false | 'walk' | 'surf'`.
+    - `tsc` rejected it.
+    - At run time it no longer selected the walk's ripple code.
+    - Now `'walk'`.
+  - **Checks:**
+    - `tsc` is clean.
+    - 18 test files pass, including PhysicalMode with 134 tests, SurferWetness, HairMotion and the beach tests.
+    - The 192-program water digest is unchanged (b757f7cd…).
+    - Uniform-keep audit: the wet seabed adds `sandSky` only when `wet`, and that material is wrapped. The ripple uniforms are now added to every program. The surfer's `contactMap` is added unconditionally.
+  - **Main now changes rides at the Canyon too.**
+    - The shoreline is `'surf'` in a ride.
+    - Wet sand reflects the sky photo, with no extra render.
+    - The surfer tracks ocean contact every frame.
+  - **Frame rate is not yet timed on c70366fe.** G16's final samples ("today" rows at the three cameras, Ultra and High) and walk round 4's baseline beach row, with `walkGait` off, are on it. Both builders were told.
 - **Status, 2026-12-13, about 01:29 UTC (beach, look and perf tracks).**
   - **His build is now bb2523f4,** served on 5193, his address unchanged. It holds:
     - 4e9b7f64;
