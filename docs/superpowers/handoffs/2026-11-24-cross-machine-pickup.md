@@ -5,6 +5,20 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 08:57 UTC (overnight, continued).**
+  - **Walk round 7b is back and reviewed:** `claude/beach-walk-7` at `8f7c26f4`, my review of rounds 7 and 7b.
+    - **The reset defect is fixed.** Its cause was the run pose and the rig's plan of the hips, both kept from the walk before a reset. Both are now cleared on reset, gated on `smooth`.
+    - **My probe:** a walker reset after walking, jogging, running, a turning walk or a stop starts exactly as a fresh one on all five bodies.
+    - **My checks:** tsc and 230 tests pass, and the digests are unchanged.
+    - **The smoother walk is ready for his word.** It is a fast-forward of his build (`a0c5c102`); his address would change `walkGait=ref` to `walkGait=smooth`.
+    - **Open, not blocking:**
+      - the men's toe-off knee (at `ref`'s 42, not the footage's 35-40);
+      - the swing knee peak, up to 61.3 against 60;
+      - board clearance;
+      - the footprint-spacing test that both new walks fail;
+      - thin margins;
+      - the first-frame launch in `ref` and the default walk (his word, since fixing it changes the digests);
+      - the first step's hip dip, about 2 cm below the steady walk's lowest point, for his eye.
 - **Status, 2026-12-13, about 08:45 UTC (overnight, continued).**
   - **Walk round 7 is back.** It is on `claude/beach-walk-7` at `ccbf1cdd`, from `ab36d9c3`.
     - **Its lines, on every body:** the start at 1.7–2.1 (the 2.5 aim is met; `ref` 7.9–12.6), the stop in 2 steps (`ref` 3), and walk↔jog at 12.1–14.7 (`ref` 20.0–31.4). The steady walk is cleanly under: snap 0.876–0.963, jerk p99 275–300, the ankle −1.3 to −4.5.
