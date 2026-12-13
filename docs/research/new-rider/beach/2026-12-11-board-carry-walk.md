@@ -1288,3 +1288,44 @@ Every row holds 60 fps with no gap over 25 ms. `smooth` costs at most 0.1 ms of 
 
 1. **Whether `smooth` goes into his build** to walk beside `ref`: his word. It now passes the steady-walk snap, jerk and ankle lines that round 5 missed.
 2. **The start's 2.5 aim** (a plan for the hips over the first two steps) and **the men's toe-off knee**: next round if he wants them.
+
+### Coordinator's review of walk round 6 (2026-12-13, 07:39 UTC)
+
+*Claude coordinator (Opus 5.5). The builder's text above stands as written.*
+
+- **The branch.** `2a9b4f17` is my round-5 review (`03c01ab9`) plus two commits, a fast-forward.
+  - The code changes stay in `walkGaitRef.ts`, `BeachRunRig.ts`, `BeachRunStepper.ts` and `BeachWalkGait.test.ts`.
+  - The committed sheets are the game's own renders, with no outside footage.
+  - The privacy grep of the diff is clean.
+- **My re-run,** in a separate checkout at `2a9b4f17`, under the shared lock from 07:35 to 07:39 UTC:
+  - `tsc --noEmit` is clean.
+  - 14 files and 220 tests pass, among them `BeachWalkGaitOff`'s ten digests. Without the switch, and with `?walkGait=ref`, the walk is byte-identical to his build.
+  - `BeachWalkRun`'s round-3 footprint spacing fails for both new walks: `ref` 0.042 m, `smooth` 0.030 m, against 0.025. The other 31 pass. The default walk passes all 32.
+- **My precise read** (`measureWalk`, 1.35 m/s and 0.9 m/s, the five bodies; the line verdicts are strict):
+
+| Line | `smooth` (round 6) | `ref` | Verdict |
+| --- | --- | --- | --- |
+| Steady snap, <= 1.0 | 1.0003, 0.9992, 0.9686, 1.0011, 0.9680 | 1.674, 1.655, 1.194, 1.516, 1.194 | met to rounding; strictly surfer1 and surfer4 sit 0.03 % and 0.11 % over |
+| Hips / head jerk p99, <= 300 | 274.8-291.7 | 5 134-6 584 | pass |
+| Ankle at contact, +-5 deg | -5.10, -4.97, -4.57, -3.13, -3.72 | -9.3 to -13.5 | met to rounding; strictly surfer1 sits 0.1 deg over |
+| Slow walk snap, <= 1.0 | 0.64-0.97 | 0.94-1.60 | pass |
+| Knee at contact | 8.8-9.6 | 7.5-8.8 | as reported (the price of the snap line) |
+| Knee at toe-off, the reference 35-40 | women 33.9-34.0, men 46.0-46.6 | women 35.7, men 41.6-41.8 | the men miss, as reported |
+| Swing knee peak, <= 60 | 60.4-62.1 | 60.2-61.3 | fails by up to 2.1 deg; the men 0.5-0.8 deg over `ref` |
+| Women's head bob, 3-4 % H | 3.18-3.24 | 4.32-4.41 | pass |
+
+- **The start, stop and walk-jog numbers** are accepted as the builder measured them; I did not re-measure them.
+  - **The men's start** is now under `ref`'s worst (10.45 against 12.62), but the 2.5 aim is missed.
+  - **Worse than `ref`:**
+    - the start on surfer2 and surfer3;
+    - the stop on surfer3 and surfer5;
+    - walk-jog on surfer1 and surfer4.
+
+    So the brief's "no body worse than `ref`" line is not met.
+- **Viewed:**
+  - the man and the woman, `ref` against `smooth` at the gait events (the heel now lands about 22 deg toes up);
+  - a trace chart of the hips and left knee at each landing. `ref`'s hips drop in a V before contact, and their acceleration flips from about +14 to -6 m/s² in one frame on surfer1. `smooth`'s hips come down at about 0.15 m/s and bottom out at contact, with no flip.
+- **Frame rate:** 60 fps in all eight rows, as the builder timed them.
+- **The verdict.** Round 6 removes the landing's cause, the near-straight leg's jolt. The steady walk now meets its lines to rounding. The starts and stops are what remain.
+  - Not merged. Whether `?walkGait=smooth` goes into his build to walk beside `ref` is his word.
+  - A round 7 for the start, the stop, the "no body worse" line and the men's toe-off knee follows on a branch of its own, so this one stays as reviewed.
