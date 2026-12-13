@@ -57,13 +57,13 @@
       "file": "surfers/surfer5.glb",
       "sex": "male",
       "skin": "young_caucasian_male",
-      "hair": "swept",
+      "hair": "curls",
       "lods": [
         "LOD0",
         "LOD1"
       ],
       "height": 1.745,
-      "bytes": 1979752
+      "bytes": 3876860
     }
   ]
 }

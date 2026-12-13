@@ -2,11 +2,16 @@ import { Float32BufferAttribute, MathUtils, Quaternion, Vector3, type Bone, type
 import { coastalWind } from '../coastalWind';
 import { BONES } from '../rig/humanoidBones';
 
-/** Relative bend targets are shared by every instance. Only eight weights change
- * per frame. Three applies them before skinning, including depth and mirror passes. */
+const BENDS = 8;
+
+/** Share the bend targets across instances. Keep the optional Blender Soaked
+ * shape after them so all three passes deform the hair before skinning. */
 function bendTargets(mesh: SkinnedMesh, eyeHeight: number, length: number) {
   const geo = mesh.geometry;
-  if (!geo.morphAttributes.position) {
+  if ((geo.morphAttributes.position?.length ?? 0) < BENDS) {
+    const soaked = geo.morphAttributes.position?.[0];
+    const soakedNormal = geo.morphAttributes.normal?.[0];
+    const strandUV = soaked && geo.getAttribute('uv');
     const p = geo.getAttribute('position');
     const side = new Float32Array(p.count * 3);
     const back = new Float32Array(p.count * 3);
@@ -14,10 +19,15 @@ function bendTargets(mesh: SkinnedMesh, eyeHeight: number, length: number) {
     const middle = [side.slice(), back.slice(), lift.slice()];
     const fan = side.slice(), twist = side.slice();
     const normal = geo.getAttribute('normal');
-    const normals = normal ? Array.from({ length: 8 }, () => new Float32Array(p.count * 3)) : [];
+    const normals = normal ? Array.from({ length: BENDS }, () => new Float32Array(p.count * 3)) : [];
     for (let i = 0; i < p.count; i++) {
-      const t = MathUtils.clamp((eyeHeight - p.getY(i)) / length, 0, 1);
-      const loose = 1 - MathUtils.smoothstep(p.getZ(i), -0.02, 0.045);
+      const nape = MathUtils.clamp((eyeHeight - p.getY(i)) / length, 0, 1);
+      const backWeight = 1 - MathUtils.smoothstep(p.getZ(i), -0.02, 0.045);
+      // The GLB has V=1 at each root. Give the fringe a little movement
+      // independent of its height, with the full swing reserved for the nape.
+      const strand = strandUV ? MathUtils.clamp(1 - strandUV.getY(i), 0, 1) : 0;
+      const t = strandUV ? Math.max(nape * backWeight, 0.5 * strand) : nape;
+      const loose = strandUV ? strand * (0.52 + 0.48 * backWeight) : backWeight;
       if (t === 0 || loose === 0) continue;
       const bend = t * t * loose;
       // Opposite sides of the cut have different trailing edges. Use the same
@@ -51,6 +61,10 @@ function bendTargets(mesh: SkinnedMesh, eyeHeight: number, length: number) {
     geo.morphTargetsRelative = true;
     geo.morphAttributes.position = [side, back, lift, ...middle, fan, twist].map(a => new Float32BufferAttribute(a, 3));
     if (normal) geo.morphAttributes.normal = normals.map(a => new Float32BufferAttribute(a, 3));
+    if (soaked) {
+      geo.morphAttributes.position.push(soaked);
+      if (normal) geo.morphAttributes.normal!.push(soakedNormal ?? new Float32BufferAttribute(new Float32Array(p.count * 3), 3));
+    }
   }
   mesh.updateMorphTargets();
 }
@@ -75,6 +89,7 @@ export class HairMotion {
   private fan = 0;
   private wind = 0;
   private soaked = 0;
+  private clump = 0;
   private under = 0;
   private readonly limit: number;
   private ready = false;
@@ -87,8 +102,9 @@ export class HairMotion {
     this.inverseBind.setFromRotationMatrix(skeleton.boneInverses[index]);
     let length = 0.11;
     for (const mesh of meshes) {
-      mesh.geometry.computeBoundingBox();
-      length = Math.max(length, eyeHeight - mesh.geometry.boundingBox!.min.y);
+      // Geometry bounds can include bend targets added by an earlier clone.
+      const rest = mesh.geometry.getAttribute('position');
+      for (let i = 0; i < rest.count; i++) length = Math.max(length, eyeHeight - rest.getY(i));
     }
     // Both layers of a cut must have the same displacement at the same height.
     for (const mesh of meshes) bendTargets(mesh, eyeHeight, length);
@@ -109,7 +125,12 @@ export class HairMotion {
     this.velocity.setScalar(0);
     this.middleVelocity.setScalar(0);
     this.phase = this.fan = this.twist = 0;
-    for (const mesh of this.meshes) mesh.morphTargetInfluences!.fill(0);
+    this.clump = MathUtils.smoothstep(this.soaked, 0.03, 0.93);
+    for (const mesh of this.meshes) {
+      const weights = mesh.morphTargetInfluences!;
+      weights.fill(0);
+      if (weights.length > BENDS) weights[BENDS] = this.clump;
+    }
   }
 
   atTime(seconds: number) {
@@ -134,6 +155,8 @@ export class HairMotion {
     const steps = Math.ceil(dt * 120);
     const h = dt / steps;
     const wet = this.soaked, under = this.under;
+    // Smooth discontinuous spray/immersion samples without changing ocean contact.
+    this.clump = MathUtils.damp(this.clump, MathUtils.smoothstep(wet, 0.03, 0.93), 8, dt);
     const omega = (this.limit > 0.05 ? 17 : 24) * (1 + 0.22 * wet);
     this.travel.subVectors(this.anchor, this.last).divideScalar(dt);
     // Air drag is relative to the head. Damping toward the moving anchor
@@ -181,6 +204,7 @@ export class HairMotion {
       if (index === 0) {
         weights[6] = this.fan;
         weights[7] = this.twist;
+        if (weights.length > BENDS) weights[BENDS] = this.clump;
       }
       weights[index] = offset.x;
       weights[index + 1] = Math.min(index === 0 ? 0.012 : 0.005, offset.z);
