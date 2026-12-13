@@ -11,7 +11,7 @@
   - **The coordinator's first sort of 3.9u's rows** (the Canyon, Big on `vb`, his address, his way; 210 rides):
     - **The sharp turn at speed** falls at its deepest point:
       - 21 of 60 in the 2 s turn, 20 of them while the stick is on;
-      - 11 of 60 in the 1 s turn, all 0.25–0.4 s after the stick centres;
+      - 11 of 60 in the 1 s turn, all within the second after the stick centres (0.12–0.95 s, median 0.37 s; corrected at about 19:20 UTC from "all 0.25–0.4 s", which was the p50 by side);
       - 12 of 60 in the turn and reverse.
       - The speed before the fall is 9–12 m/s through the water. The knees are the nearest limit on 25 of the 32 T1 and T2 falls; that is not yet shown to be the cause.
     - **The stand:** 7–8 of 30 fall within 2 s on every drive, all slow stands.
