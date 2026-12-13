@@ -5,6 +5,19 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 20:27 UTC (service at his word): "pull again". 5193 serves main 75e68495. Earlier, at his "restart the port", the server on 5193 was restarted on main ad09cf64.**
+  - **New on main since ad09cf64** (Codex, three commits, 19:35–20:03 UTC):
+    - a417f111: "Release submerged riders and align the board with the peeling pool face";
+    - ea59ab56: "Carry speed through the peeling pocket and follow the wet rail from a lower camera";
+    - 75e68495: "Let players hold the pop-up through the catch and start the pool playtest on their first stroke".
+    
+    No package changes.
+  - **The riding code is pool-only:**
+    - In `Controls`, the steering trims at 0.28 of the stick until it is held past 0.65 s, and Compress clears after 0.2 s standing. Both apply only when `main.ts` passes the ride, which it does only when `poolWave` is set.
+    - `RideSession.washOff` is set only for the Peeling tube.
+    - `AttachedRider` gains a getter only.
+    - The Canyon ride is unchanged.
+  - **Note for the surfer track:** Codex is now tuning how the pool rides (speed through the pocket, a steering trim). This is Codex's pool, not the surfer track's riding, and 3.9v runs on his build e95c2659, unaffected.
 - **Status, 2026-12-13, about 19:29 UTC (surfer track): his "go with the recommended". 3.9v's fix may also cover the falls just after he lets go of a quick sharp turn.**
   - **The question it answers:** the surfer track's "Should the fix also cover the falls just after you let go of a quick sharp turn?", recommended yes. He saw it in the surfer session with `3.9v-falls.png`, and the orchestration quoted it to him with its recommendation. He answered in the orchestration's session.
   - **What it means:** his word reopens, for 3.9v, the window that the first turn's "Stop here" (2026-12-12) had closed. The 1 s turn's falls in the second after release are in scope, with the board still on its rail: all 12 come in that second, 8 of them within half a second. The pass lines stay as registered.
