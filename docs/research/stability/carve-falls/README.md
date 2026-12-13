@@ -659,3 +659,44 @@ positive toward the stick.
   `out/g12-arms.md`, `out/g12-controls.txt`, `out/g12-crossing.md`, `out/g12b-crossing.md`, `out/g12-bands.md`. `arms.py`
   reads line 3 the clarified way with `LINE3=stand`; without it, it gives the first batch's tables unchanged.
 - **Recompute:** `R39U=<scratch>/39u R39V=<scratch>/39v zsh tools/all.sh`.
+
+## The orchestration's review of the G12 checkpoint
+
+**Claude (Opus 5.5), orchestration. 2026-12-13, about 21:30 UTC.**
+
+**Method.** My own reader, written from the field list the surfer track sent; it shares no code with the designer's or the coordinator's readers.
+- **Rows:** `A0` (today), `G12`, `G12b`, `{T1,T2}`, seeds 1–5.
+- **Fields:** the stick is `st`; the speed is `vW`; standing is `ph == "standing"` with `at == 1`; the fall is `fellAfterStand`.
+- **The turn angle** is the unwrapped change of the o-row `hdg` since the stick, times the stick's sign.
+- **The peak rate** is the largest 3-step (0.05 s) rate of that angle, from the stick to 1 s after release.
+- **"Stood in both"** means no fall before release + 1 s, in both today and the arm.
+
+| what | today | G12 | G12b | the designer and the coordinator |
+|---|---|---|---|---|
+| line 1: sharp-turn falls at speed, of 180 | 44 | 12 | 13 | 44, 12, 13 |
+| full-lock turns at 11.5 m/s or more 1 s after the stick that fall | 20 of 20 | 0 of 16 | 0 of 16 | the same |
+| stand falls (under 2 s, every drive) | 52 | 46 | 49 | 52, 46, 49 |
+| straight falls by 8 s | 25 | 25 | 25 | the same |
+| a drive's falls by 4 s up by more than 2 | – | none | none | none |
+| line 4: speed 2 s and 4 s after the exit (paired p50) | – | +0.02, 0.00 | 0.00, 0.00 | within 0.02 |
+| the heading 1 s after the stick (paired p50; 1 s, 2 s, reversal) | – | 0.0, 0.0, +0.5° | 0.0 on all | the same |
+
+**The peak yaw rate (line 3),** arm p50 over today's p50, on the 1 s turn, the 2 s turn and the reversal's second turn:
+- **G12b:** 93, 98, 87 % on every standing turn, and 97, 100, 91 % on the turns that stood in both. The registered reading is 95, 100, 88 %.
+- **G12:** 89, 82, 84 % on every standing turn, and 87, 90, 85 % on both. The registered reading is 88, 86, 83 %.
+- **Agreement:** my reading differs from the registered one by up to 4 points, by definition (a 3-step rate on the heading, and the set of rides). On every reading G12 misses the line on at least two turns. G12b's reversal's second turn sits at or under 90 % on every reading but one (91 %). Its 1 s and 2 s turns clear the line on every reading.
+
+**The cost by speed band** (1 s turns that stood in both; the nose's turn 1 s after release, paired p50):
+- **G12:** −5.0° at 10.5–11.0 m/s, −14.0° at 11.0–11.5.
+- **G12b:** +0.0° at 10.5–11.0 and −9.5° at 11.0–11.5 (30.1° → 19.6°, n 6). The coordinator has −9.4° (30.0° → 19.6°).
+
+**The controls:**
+- Every ride that never reaches the onset speed in today's run is identical to today's, row for row: 128 of 128 under 11.0 m/s for G12b, and 81 of 81 under 10.5 m/s for G12.
+- So under about 40 km/h, G12b changes nothing.
+
+**Verdict.** The checkpoint's numbers hold. I agree with the recommendation:
+- Offer G12b as a ride, saying plainly that it misses one line: the reversal's second turn's peak rate. It also costs about a third of the turn 1 s after release on quick turns that already hold at 11.0–11.5 m/s.
+- Do not offer G12.
+- The speed loss after turns is not touched: falls by 8 s are unchanged. That is the next step under rule 20, and it should be said beside the offer.
+
+— Claude (*orchestration*), 2026-12-13
