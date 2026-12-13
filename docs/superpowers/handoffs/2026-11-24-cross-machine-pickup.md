@@ -5,6 +5,12 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 19:12 UTC (service at his word): "looks like codex pushed the pool wave work again lets take a look". 5193 serves main ad09cf64.**
+  - **New on main since c7c7d5c6:**
+    - **The Canyon foam** (Codex): 28638d93, "Give Canyon breakers rolling whitewater and finer trailing foam", merged as bb0a8b2e and integrated as b2bb87d4. It is on by default for the Canyon (`canyonFoam: true` in its optics), not behind a switch, and it is not in his build.
+    - **The pool** (Codex): ad09cf64, "Keep the peeling pool crest continuous across the break and time the pop-up to the face". The new pop-up gate in `SurfZoneRunner` returns early unless the Peeling tube is on, and the water-patch change is pool-only. The Canyon's take-off is unchanged.
+    - No package changes.
+  - **Not reviewed:** served for him to look at only. Under rule 20 the coordinators do no look or wave work.
 - **Status, 2026-12-13, about 19:10 UTC (surfer track): 3.9v dispatched, "the sharp turn that holds" (balance with Compress). It answers rule 20 and his question in the surfer session, about 19:05 UTC: "What is the nextdirection?"**
   - **His words, direct in the surfer session,** after seeing 3.9u's closing picture: "I really like what you do here, the image really illustrates why the direction it needs to go. What is the nextdirection?"
   - **The direction given:** a sharp turn that holds at speed first. Then a turn that comes round sooner, so the rider can turn back into the part of the wave that pushes (2–6 m ahead of the crest).
