@@ -45,6 +45,8 @@ const REACH_SHARE = 0.998;
 /** Walk round 4: the share of the straight leg from which the steps quicken. */
 /** Walk round 5: a swing that ends this near its landing (m) lands there. */
 const LAND_KEEP = 0.01;
+/** Walk round 5: how far a swinging sole may graze into the sand (m). */
+const SOLE_SINK = 0.002;
 /** Walk round 5: how fast a stopped walker's feet settle flat (rad/s, critically damped). */
 const SETTLE_RATE = 14;
 /** Walk round 5: the share of the stance over which the landing leg's cap on the hips lets go, ending where they ride it. */
@@ -101,7 +103,10 @@ interface FootState {
   /** Walk round 4: the stance weight a foot that left early (out of reach) still holds the hips with, and for how long (s). */
   release: number;
   releaseT: number;
-  /** Walk round 5: the swing's share when its approach to the landing began (-1 before), and the ankle then (world) and its velocity. */
+  /**
+   * Walk round 5: the swing's share when its approach to the landing began (-1 before), and the ankle then and its
+   * velocity (world across, its lift over the sand up).
+   */
   approachT: number;
   ap0: Vector3;
   av0: Vector3;
@@ -902,6 +907,12 @@ export class BeachRunStepper {
           s.approachT = t;
           s.ap0.copy(s.last);
           s.av0.copy(s.velocity);
+          // Heights are carried over the sand under the foot (its lift), so a swell or slope on the way is followed.
+          const e = 0.01;
+          const g0 = terrain.heightAt(s.ap0.x, s.ap0.z);
+          const ground = (terrain.heightAt(s.ap0.x + e, s.ap0.z) - g0) / e * s.av0.x + (terrain.heightAt(s.ap0.x, s.ap0.z + e) - g0) / e * s.av0.z;
+          s.ap0.y -= g0 + a;
+          s.av0.y -= ground;
         }
         const T = Math.max(1e-4, (1 - s.approachT) * span);
         const u = Math.min(1, (t - s.approachT) / Math.max(1e-6, 1 - s.approachT));
@@ -917,12 +928,25 @@ export class BeachRunStepper {
         const k = w * smoother(u / WALK_SMOOTH_TUNING.approachBlend);
         const r = WALK_SMOOTH_TUNING.approachRate;
         const ax = h00 * s.ap0.x + h10 * T * s.av0.x + h01 * end.x + h11 * T * this.landRate.x * r;
-        const ay = h00 * s.ap0.y + h10 * T * s.av0.y + h01 * endY + h11 * T * this.landRate.y * r;
+        const ay = h00 * s.ap0.y + h10 * T * s.av0.y + h01 * end.lift + h11 * T * this.landRate.y * r;
         const az = h00 * s.ap0.z + h10 * T * s.av0.z + h01 * end.z + h11 * T * this.landRate.z * r;
         x += (ax - x) * k;
         z += (az - z) * k;
-        lift += (ay - terrain.heightAt(x, z) - a - lift) * k;
+        lift += (ay - lift) * k;
       }
+    }
+    if (this.smoothWalk && w > 0) {
+      // Walk round 5: the swinging sole may graze the sand but not sink into it (a floor SOLE_SINK under the sand, soft
+      // over SOLE_SINK either side of it, so it changes nothing on a sole that stays clear). The sole lies along the
+      // slope, as the rig lays it.
+      const fx = Math.sin(heading);
+      const fz = Math.cos(heading);
+      const slope = Math.atan((terrain.heightAt(x + fx * 0.1, z + fz * 0.1) - terrain.heightAt(x - fx * 0.1, z - fz * 0.1)) / 0.2);
+      const ps = Math.sin(pitch - slope);
+      const pc = Math.cos(pitch - slope);
+      const over = a + lift + Math.min(h * ps - a * pc, -b * ps - a * pc, -(b + TOE_TIP) * ps - a * pc) + SOLE_SINK;
+      // (Not as the toes leave: a pushing foot's are on the sand.)
+      if (over < SOLE_SINK) lift += ((over > -SOLE_SINK ? (over + SOLE_SINK) ** 2 / (4 * SOLE_SINK) : 0) - over) * w * smoother((t - 0.1) / 0.2);
     }
     const limit = (Math.max(4.5, 3 * this.speed) + 4 * w) * dt;
     const move = Math.hypot(x - foot.x, z - foot.z);
