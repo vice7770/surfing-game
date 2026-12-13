@@ -5,6 +5,18 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 18:19 UTC (wave track and all): Codex's Wave Pool tube is in main, pushed straight there with no branch. At his "pull main", 5193 serves main 299cb3cc.**
+  - **New on main since 8d61e000:**
+    - 010a0e35: "Add the solo Wave Pool peeling tube with a continuous closeout and softer impact foam". New `src/wave/pool/PoolWave.ts` and `PoolCurtain.ts` with tests, plus the pool's scenery, shading, lip edge and drops.
+    - 299cb3cc: DualSense controllers recognized, with PlayStation prompts.
+    
+    No package changes.
+  - **In the game:** the Wave Pool's waves gain "Peeling tube" (solo only; an online room runs the Barrel).
+  - **Not yet reviewed against the work order:**
+    - The commit carries no write-up of the options compared, or of whether the Thrown lip is best.
+    - It touches shared water code (`src/physics/PhysicalSurfWater.ts`, `src/game/PhysicalMode.ts`). Before it goes into his build, the stability report runs.
+  - **Correction:** at about 18:03 I told him Codex had not started the pool work. That was true of the remote at the time; the work landed at about 18:14 UTC.
+  - **Also new:** `codex/mens-surf-cuts`, the other male surfers' hair, at about 17:05 UTC. It is not in main.
 - **Status, 2026-12-13, about 18:12 UTC (all tracks): 5193 serves main 8d61e000 in place of his build. He said "lets run main i want to test main".**
   - **His build** (`claude/ride-look-legs` e95c2659) is kept aside. Serving it again on 5193 is one word.
   - **Main lacks most of his build's switches:**
