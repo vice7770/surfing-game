@@ -5,6 +5,26 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 03:19 UTC (beach walk): walk round 4 is back and reviewed.**
+  - **The branch:** `claude/beach-walk-4` at `a0c5c102`, his build `c70366fe` plus the walk, a fast-forward. The record is `docs/research/new-rider/beach/2026-12-11-board-carry-walk.md`, under the builder's round-4 section and my signed review.
+  - **The switch:** `?walkGait=ref`, which needs `?beachWalk=run`. It rebuilds the walk from the real walkers' footage:
+    - heel-first landings;
+    - a straight stance leg;
+    - a bent push-off knee instead of today's locked one;
+    - pelvic drop and sway at the right moment;
+    - the free arm swinging with a bent elbow.
+  - **How much better:** four to twenty times smoother than today on every measure.
+  - **What it misses:**
+    - the brief's snap line (1.19–1.67 rad/s at the walk, against 1);
+    - the jerk line (p99 about 5 000–6 600 m/s³, against today's slow walk at 27);
+    - the women's head bob (4.3–4.4 % H);
+    - the ankle at contact (−9 to −14°).
+  - **Frame rate:** 60 fps in every row. Ultra's sea on the walk runs at 0.98 with or without the switch, a question sent to G16.
+  - **My checks:** re-ran tsc and 209 tests under the lock; the switch-off digests pass.
+  - **His choices:**
+    - whether to try it in his build (`&walkGait=ref`);
+    - the arm size: default, the footage's 60°/50°, or ×0.6;
+    - the hips' follow, kept as a patch on the branch.
 - **Status, 2026-12-13, about 02:51 UTC (wave track, the Wave Pool): his work order for Codex.**
   - **The file:** `docs/superpowers/handoffs/2026-12-13-work-order-pool-tube-codex.md`.
   - **His words:** the wave matches the Canyon graphics; it can be ridden; the surfer can catch it at the tube area; contact with the tube may make him fall, but the wave's body must never throw him off ("it should be smooth"); investigate whether the Thrown lip is the best option; "Codex should pick up this objective and finish the work fully without question".
