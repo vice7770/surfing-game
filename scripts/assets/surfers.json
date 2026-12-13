@@ -88,6 +88,7 @@
       },
       "skin": "young_african_male",
       "hair": "short01",
+      "style": "coils",
       "eyebrows": "eyebrow002",
       "eyelashes": "eyelashes01",
       "proxy": "male1591"
@@ -129,6 +130,7 @@
       },
       "skin": "young_asian_male",
       "hair": "short04",
+      "style": "sidesweep",
       "eyebrows": "eyebrow006",
       "eyelashes": "eyelashes01",
       "proxy": "male1591"

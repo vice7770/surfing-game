@@ -5,6 +5,7 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import type { SprayPoints } from '../SprayPoints';
 import { SurferWetness, type OceanLevel } from './SurferWetness';
 import { HairMotion } from './HairMotion';
+import { strandStyles } from './hairStyles';
 import { PosedBody } from '../rig/posedBody';
 import type { RiderVisualState } from '../rig/riderVisualState';
 import { computeOutfitCoverage, type OutfitId } from './outfits';
@@ -55,7 +56,7 @@ export class SkinnedSurfer {
   readonly group = new Group();
   private readonly body: PosedBody;
   readonly hair?: HairMotion;
-  private readonly locks?: SkinnedMesh;
+  private fineHair?: SkinnedMesh;
   private readonly cuts: SkinnedMesh[] = [];
   private exposure?: SurferWetness;
   private readonly refreshPose = () => {
@@ -113,8 +114,7 @@ export class SkinnedSurfer {
       eyes.geometry.boundingBox!.getCenter(eyeCentre);
       eyeCentre.z = eyes.geometry.boundingBox!.max.z;
     }
-    this.locks = scene.getObjectByName('Humanlocks') as SkinnedMesh | undefined;
-    const isKai = !!this.locks;
+    const isKai = !!scene.getObjectByName('Humanlocks');
     scene.traverse((object) => {
       if ((object as Bone).isBone) bones.set(object.name, object as Bone);
       const mesh = object as SkinnedMesh;
@@ -128,7 +128,9 @@ export class SkinnedSurfer {
         mesh.material = dressMaterial(wetMaterial(source, 'skin', isKai), this.colors, eyeCentre, isKai);
         this.bodies.push(mesh);
       } else {
-        if (/^Human\.(braid01|ponytail01|curls|locks|swept|short01|short04)$/.test(source.name)) {
+        const style = strandStyles[source.name];
+        if (style?.fine) this.fineHair = mesh;
+        if (style || /^Human\.(braid01|ponytail01|swept|short01|short04)$/.test(source.name)) {
           this.cuts.push(mesh);
           if (!source.name.includes('short')) looseHair.push(mesh);
         }
@@ -172,8 +174,8 @@ export class SkinnedSurfer {
     this.hair?.atTime(state.clock);
     if (!cameraPosition) return;
     const far = cameraPosition.distanceTo(state.boardPosition) > this.lodDistance;
-    // Keep the curl silhouette and hide just the fine strands at a distance.
-    if (this.locks) this.locks.visible = !far;
+    // Keep the cut’s silhouette and hide just the fine strands at a distance.
+    if (this.fineHair) this.fineHair.visible = !far;
     for (const body of this.bodies) body.visible = body.name === 'LOD1' ? far : !far;
   }
 

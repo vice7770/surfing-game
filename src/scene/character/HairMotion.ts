@@ -1,4 +1,5 @@
 import { Float32BufferAttribute, MathUtils, Quaternion, Vector3, type Bone, type SkinnedMesh } from 'three';
+import { strandStyles } from './hairStyles';
 import { coastalWind } from '../coastalWind';
 import { BONES } from '../rig/humanoidBones';
 
@@ -12,6 +13,8 @@ function bendTargets(mesh: SkinnedMesh, eyeHeight: number, length: number) {
     const soaked = geo.morphAttributes.position?.[0];
     const soakedNormal = geo.morphAttributes.normal?.[0];
     const strandUV = soaked && geo.getAttribute('uv');
+    const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+    const flex = strandStyles[material.name]?.flex ?? 1;
     const p = geo.getAttribute('position');
     const side = new Float32Array(p.count * 3);
     const back = new Float32Array(p.count * 3);
@@ -27,7 +30,7 @@ function bendTargets(mesh: SkinnedMesh, eyeHeight: number, length: number) {
       // independent of its height, with the full swing reserved for the nape.
       const strand = strandUV ? MathUtils.clamp(1 - strandUV.getY(i), 0, 1) : 0;
       const t = strandUV ? Math.max(nape * backWeight, 0.5 * strand) : nape;
-      const loose = strandUV ? strand * (0.52 + 0.48 * backWeight) : backWeight;
+      const loose = strandUV ? flex * strand * (0.52 + 0.48 * backWeight) : backWeight;
       if (t === 0 || loose === 0) continue;
       const bend = t * t * loose;
       // Opposite sides of the cut have different trailing edges. Use the same
