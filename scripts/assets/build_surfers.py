@@ -69,18 +69,25 @@ def build(recipe):
         raise SystemExit(f"{recipe['id']}: no MPFB target named {missing}")
     TargetService.bulk_load_targets(basemesh, [{"target": name, "value": value} for name, value in targets.items()])
     rig = HumanService.add_builtin_rig(basemesh, RECIPES["rig"])
-    fit(asset("eyes", "high-poly", "mhclo"), basemesh, "Eyes", "GAMEENGINE")
+    eyes = fit(asset("eyes", "high-poly", "mhclo"), basemesh, "Eyes", "GAMEENGINE")
     fit(asset("eyebrows", recipe["eyebrows"], "mhclo"), basemesh, "Eyebrows", "GAMEENGINE")
     fit(asset("eyelashes", recipe["eyelashes"], "mhclo"), basemesh, "Eyelashes", "GAMEENGINE")
     hair = fit(asset("hair", recipe["hair"], "mhclo"), basemesh, "Hair", "GAMEENGINE")
     proxy = fit(asset("proxymeshes", recipe["proxy"], "proxy"), basemesh, "Proxymeshes", "NONE")
     HumanService.set_character_skin(asset("skins", recipe["skin"], "mhmat"), basemesh, bodyproxy=proxy, skin_type="GAMEENGINE")
     TargetService.bake_targets(basemesh)
-    curls = recipe.get("style") == "curls"
-    if curls:
+    style = recipe.get("style")
+    shaped = style in ("curls", "coils", "sidesweep")
+    if shaped:
         sys.path.insert(0, os.path.dirname(__file__))
-        from swept_hair import swept_hair
-        swept_hair(hair)
+        if style == "curls":
+            from swept_hair import swept_hair
+            swept_hair(hair)
+        else:
+            from surf_cuts import coils, sidesweep
+            z = [v.co.z for v in eyes.data.vertices]
+            cut = coils if style == "coils" else sidesweep
+            cut(hair, (min(z) + max(z)) * .5)
         # GLB export_apply would strip the curl shape keys. Bake MPFB's
         # helper mask separately to keep the exact same playable body.
         bpy.context.view_layer.objects.active = basemesh
@@ -98,8 +105,8 @@ def build(recipe):
             image.scale(round(width * factor), round(height * factor))
     path = os.path.join(OUT, f"{recipe['id']}.glb")
     bpy.ops.export_scene.gltf(
-        filepath=path, export_format="GLB", use_visible=False, export_yup=True, export_apply=not curls,
-        export_skins=True, export_animations=False, export_morph=curls, export_morph_normal=True, export_tangents=False,
+        filepath=path, export_format="GLB", use_visible=False, export_yup=True, export_apply=not shaped,
+        export_skins=True, export_animations=False, export_morph=shaped, export_morph_normal=True, export_tangents=False,
         export_image_format="WEBP", export_image_quality=85, export_materials="EXPORT",
     )
     return {"id": recipe["id"], "file": f"surfers/{recipe['id']}.glb", "sex": recipe["sex"],

@@ -1,5 +1,6 @@
 import { Color, MeshPhysicalMaterial, MeshStandardMaterial, ShaderLib, Texture, type WebGLProgramParametersWithUniforms } from 'three';
 import { describe, expect, it } from 'vitest';
+import { strandStyles } from './hairStyles';
 import { DEFAULT_COLORS, dressMaterial, setOutfitColors, wetMaterial } from './surferMaterial';
 
 function compile(material: MeshPhysicalMaterial) {
@@ -35,10 +36,10 @@ describe('surfer materials', () => {
     expect(lashes.clearcoat).toBe(0);
   });
 
-  it.each(['Human.curls', 'Human.locks'])('shades %s along the strand and retains ocean contact', name => {
+  it.each(Object.keys(strandStyles))('shades %s along the strand and retains ocean contact', name => {
     const source = new MeshStandardMaterial();
     source.name = name;
-    const hair = wetMaterial(source, 'cards', true);
+    const hair = wetMaterial(source, 'cards');
     expect(hair.anisotropy).toBeGreaterThan(0);
     expect(hair.transparent).toBe(false);
     const shader = compile(hair);

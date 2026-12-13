@@ -31,26 +31,26 @@
       "file": "surfers/surfer3.glb",
       "sex": "male",
       "skin": "young_african_male",
-      "hair": "short01",
+      "hair": "coils",
       "lods": [
         "LOD0",
         "LOD1"
       ],
       "height": 1.734,
-      "bytes": 1545388
+      "bytes": 3830032
     },
     {
       "id": "surfer4",
       "file": "surfers/surfer4.glb",
       "sex": "male",
       "skin": "young_asian_male",
-      "hair": "short04",
+      "hair": "sidesweep",
       "lods": [
         "LOD0",
         "LOD1"
       ],
       "height": 1.719,
-      "bytes": 1230324
+      "bytes": 3651488
     },
     {
       "id": "surfer5",

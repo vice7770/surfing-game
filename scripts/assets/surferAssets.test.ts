@@ -19,14 +19,18 @@ describe('committed surfers', () => {
     for (const surfer of manifest.surfers) expect(Math.abs(surfer.height - 1.72) / 1.72, surfer.id).toBeLessThan(0.05);
   });
 
-  it('keeps Kai’s strand UVs and matching wet shapes on the head rig', () => {
-    const json = glbJson('public/assets/surfers/surfer5.glb');
-    for (const name of ['Human.swept', 'Human.curls', 'Human.locks']) {
+  it.each([
+    ['surfer3', 'Human.short01', 'Human.coils', 'Human.coilsFine'],
+    ['surfer4', 'Human.short04', 'Human.sidesweep', 'Human.sidesweepFine'],
+    ['surfer5', 'Human.swept', 'Human.curls', 'Human.locks'],
+  ])('%s keeps strand UVs and matching wet shapes on the head rig', (id, base, bulk, detail) => {
+    const json = glbJson(`public/assets/surfers/${id}.glb`);
+    for (const name of [base, bulk, detail]) {
       const node = json.nodes.find((n: { name?: string }) => n.name === name);
       expect(node.skin).toBe(0);
       const primitive = json.meshes[node.mesh].primitives[0];
       expect(json.materials[primitive.material].name).toBe(name);
-      if (name !== 'Human.swept') {
+      if (name !== base) {
         expect(json.meshes[node.mesh].extras.targetNames).toEqual(['Soaked']);
         expect(primitive.targets).toHaveLength(1);
         for (const key of ['POSITION', 'NORMAL']) {
