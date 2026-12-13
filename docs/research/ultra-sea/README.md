@@ -732,3 +732,23 @@ Loads 1 and 2 are hold A; loads 3 and 4 are hold B.
 
 - **Lock holds:** three, of 8.8, 8.8 and 9.7 minutes. There were at least 3 minutes between them, and the lock was released each time.
 - **Ports used:** 5251 and CDP 9431 only.
+
+## Coordinator's review of G16 to G16e (2026-12-13, 06:21 UTC)
+
+*Claude coordinator (Opus 5.5). The builder's sections above stand as written.*
+
+- **The verdict: not merged.** His pre-authorization covered the fix only if it passed. My acceptance for G16c–G16e was set before each run's data: every row at 60 fps; his camera's median at 0.99 or better, with at least 15 of 16 samples at 0.99 or better and any low a single hitch; the face camera's 8 of 8 at 0.99 or better; no step on High.
+- **G16e (`b6dd3fa1`) meets four of those lines:**
+  - all rows at 60 fps;
+  - his camera's median 1.000, with 15 of 16 samples at 0.99 or better;
+  - the face camera at 1.000 in all 8 samples;
+  - no event from the lab guard on High.
+- **It misses one clause as written.** The one low at his camera (0.988) is no hitch: the lab guard sat at 0.85, a size that runs about 1 % behind there, until the lag step took it down 3 s later.
+- **High's single step,** 10 s at 0.85 during a ride's settle, came from the ride guard. That guard is G7's code, the same with the switch on or off, and his game already runs it. I don't count it against the fix.
+- **Checked across the rounds:**
+  - with the switch off, the code is G7's exactly;
+  - the ride guard is plain G7 since G16b;
+  - the ride ABBA showed no change;
+  - tsc is clean and the guard tests pass (64 by G16e).
+- **The cost to tell the owner:** after a look from his camera on Ultra, the lab draws below full size for about 4 minutes, mostly at 0.85 with about a minute at 0.72. Full size is then tried once.
+- **Next:** the numbers go to the owner with the choice of adding `&guardLab=on` as it stands. Today his camera runs at 51–55 fps with the sea at 0.21–0.27; with the fix it runs at 60 fps with a median of 1.000.
