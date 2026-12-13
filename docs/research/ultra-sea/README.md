@@ -608,3 +608,127 @@ The canvas was 0.85 (2774×1517), except load 3, which was 0.72 (2358×1289) und
 - **Lock holds:** three, 8.8, 8.8 and 9.7 min, with 3 min between them, released each time.
 - **Port 5193:** never connected.
 - **Ports used:** 5251 and CDP 9431. The walk builder's ports 5261/5262 and CDP 9441 were not touched.
+
+## G16e builder, Claude Opus 5.5 (2026-12-13, signed)
+
+### The change (b6dd3fa1)
+
+The change is in the lab guard only. `labSeaGuard` gains `behindBar: true`, which works with G16d's `farBehindBar`.
+
+- **What gets barred.** A size left on the 2 s rule, with a reading under 0.97, is barred from any step up into it or above it.
+- **How long.** The bar lasts the backoff's hold: 60 s, then 120 s, then 240 s, doubling for each failed retry in a row. It replaces G7's retry after 10 s of good reading, and G7's hold after a failed trial.
+- **What stays as before:**
+  - Readings under 0.5 still bar for 240 s at once.
+  - The lag step bars nothing.
+  - Sizes below a bar still climb.
+  - Each size keeps its own bar, so a short bar on 0.85 never shortens full size's 240 s.
+  - A new sea, new settings or a reset lift every bar.
+- **Unchanged guards.** The ride guard is plain G7, and the code paths without the option are unchanged.
+- **Tests.** There are 5 new unit tests, and 64 pass across seaGuard, lookSwitches and frameLimit. They check that:
+  - no retry comes within 60 s of a 2 s-rule fall, where G7 alone retries within 15 s;
+  - the bars run 60, 120 and 240 s;
+  - a size below a bar still climbs once its own bar ends, and never into full size;
+  - a new sea lifts the bar;
+  - the lag step bars nothing.
+
+### The run
+
+The run used his full address plus `&guardLab=on`, Canyon Big, and 120 Hz with the 60 fps cap. `dist/build.json` reads b6dd3fa1. The bench is the same as G16d's.
+
+| Hold | Time (UTC) | Load average | What ran | File |
+| --- | --- | --- | --- | --- |
+| A | 05:41–05:50 | 2.9–4.8 | Ultra, 2 loads | `timing/g16e-ultra-A.json` |
+| B | 05:53–06:02 | 3.4–8.6 | Ultra, 2 loads | `timing/g16e-ultra-B.json` |
+| C | 06:11–06:21 | 2.4–4.0 | High, 2 loads | `timing/g16e-high.json` |
+
+- Hold C waited 9 minutes for the walk builder and the coordinator.
+- The load average of 8.6 came at the start of hold B, load 3, right after the walk builder's hold.
+- Port 5193 was never connected.
+
+### Ultra, his camera (16 samples)
+
+Loads 1 and 2 are hold A; loads 3 and 4 are hold B.
+
+| load | glow | fps | sea | canvas (scale) | wait ms p50/p95 | longest frame ms | frames > 50 ms | guard moves in the sample |
+| ---: | --- | ---: | ---: | --- | --- | ---: | ---: | --- |
+| 1 | off | 60 | 0.995 | 2774×1517 (0.85) | 5.4/13.2 | 18.6 | 0 | none |
+| 1 | on | 60 | 1.000 | 2358×1289 (0.72) | 5.2/5.9 | 18.5 | 0 | none |
+| 1 | on | 60 | 1.000 | 2358×1289 (0.72) | 5.0/5.8 | 18.6 | 0 | none |
+| 1 | off | 60 | 1.000 | 2358×1289 (0.72) | 4.3/5.2 | 18.6 | 0 | none |
+| 2 | off | 60 | 0.992 | 2358×1289 (0.72) | 5.7/12.9 | 18.3 | 0 | down to 0.72 at 79 s (0.949): 0.85 barred 60 s |
+| 2 | on | 60 | 1.000 | 2358×1289 (0.72) | 5.4/6.6 | 18.6 | 0 | none |
+| 2 | on | 60 | 1.000 | 2358×1289 (0.72) | 4.8/5.4 | 18.6 | 0 | none |
+| 2 | off | 60 | 1.000 | 2774×1517 (0.85) | 4.4/5.2 | 18.4 | 0 | up to 0.85 at 139 s (held) |
+| 3 | off | 60 | 1.005 | 2358×1289 (0.72) | 5.9/7.9 | 18.4 | 0 | down to 0.72 at 69 s (0.915): 0.85 barred 60 s |
+| 3 | on | 60 | 1.000 | 2358×1289 (0.72) | 5.7/6.4 | 18.6 | 0 | none |
+| 3 | on | 60 | 1.001 | 2358×1289 (0.72) | 5.1/5.8 | 18.6 | 0 | none |
+| 3 | off | 60 | 1.000 | 2774×1517 (0.85) | 4.5/12.7 | 18.5 | 0 | none (up to 0.85 at 129 s, before the sample) |
+| 4 | off | 60 | **0.988** | 2774×1517 (0.85) | 5.5/14.4 | 18.6 | 0 | **none** |
+| 4 | on | 60 | 0.994 | 2358×1289 (0.72) | 5.1/5.7 | 18.4 | 0 | up to 0.85 at 96 s, failed at 97 s (0.936): barred 120 s |
+| 4 | on | 60 | 1.000 | 2358×1289 (0.72) | 4.7/5.4 | 18.3 | 0 | none |
+| 4 | off | 60 | 1.000 | 2358×1289 (0.72) | 4.3/5.2 | 18.4 | 0 | none |
+
+### Ultra, face camera (8 samples)
+
+- All 8 samples ran at 60 fps with the sea at 1.000.
+- The longest frame was 18.2–18.8 ms, and no frame was over 50 ms.
+- The canvas was at 0.85, except in load 4, where it was at 0.72 under that load's 120 s bar on 0.85.
+
+### High, 2 loads (16 samples)
+
+| camera | samples | fps | sea | longest frame ms | frames > 50 ms |
+| --- | ---: | ---: | --- | ---: | ---: |
+| his | 4 | 60 | 0.993–1.001 | 18.4–18.6 | 0 |
+| face | 4 | 60 | 0.999–1.001 | 18.3–18.7 | 0 |
+| ride | 4 | 60 | 0.998–1.001 | 18.4–18.6 | 0 |
+| lab again, his | 4 | 60 | 1.000 | 18.4–18.5 | 0 |
+
+- **The lab guard logged no event in either load.**
+- **The ride guard stepped once.** This is plain G7, unchanged by this round. In load 1 it stepped down to 0.85 at 178.8 s, reading 0.966, while the ride settled before its first sample. It came back up at 188.8 s, inside that sample, which read 1.001. In G16b and G16d the ride guard never stepped on High, so this is G7's ride behaviour on a 16.5 ms sea step, not the lab change.
+
+### Against the coordinator's acceptance, set before the data
+
+- **Every row at 59.5 fps or more: met** (60–60 fps).
+- **Face camera, 8 of 8 at 0.99 or better: met.**
+- **His camera, median 0.99 or better: met** (1.000).
+- **His camera, at least 15 of 16 at 0.99 or better: met** (15 of 16).
+- **His camera, "any low a single hitch": not met as written.**
+  - The one low is 0.988, in load 4's first sample. It is neither a hitch nor a guard move: the longest frame was 18.6 ms, and the guard did not move inside the sample.
+  - It is 0.85 at his camera running about 1 % behind, with the GPU wait p95 at 14.4 ms.
+  - The lag step took it down 3 s after the sample ended (84.4 s, reading 0.986). The lag step bars nothing, as specified, so G7 retried 0.85 at 96 s. That retry failed within 1 s and cost load 4's second sample 0.994; then the bar went to 120 s.
+- **High, "no step": met for the lab guard.** The ride guard, plain G7, stepped once for 10 s, as described above.
+
+### The cost, read from the lab histories and the 160 s face tail
+
+**Full size.**
+- In all 4 loads, full size read 0.31–0.32 at about 62 s at his camera and was barred for 240 s.
+- At about 302 s it was retried at the face camera:
+  - In load 2 it held 31 s, then the lag step took it down (0.99).
+  - In load 4 it failed within 1 s (0.95) and was barred 120 s more.
+- So the guard stays below full size **about 240 s after his camera's fall**, and longer when the face retry fails.
+
+**0.72.**
+
+| load | down to 0.72 at | reading | back to 0.85 at | time at 0.72 |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 83 s | 0.65 | 143 s | 60 s |
+| 2 | 79 s | 0.949 | 139 s | 60 s |
+| 3 | 69 s | 0.915 | 129 s | 60 s |
+| 4 | 84 s | 0.986, the lag step | 217 s | 133 s, after a failed retry and a 120 s bar |
+
+**Moving to the face camera right after his camera.**
+- His camera ran from about 60 to 142 s. The bars, not the view, set the timing.
+- The step up to 0.85 came:
+  - 0.9 s after the move in load 1;
+  - before the move in loads 2 and 3 (13.5 and 2.7 s before), so 0.85 was already drawn when the camera moved;
+  - 75 s after the move in load 4, waiting out its 120 s bar.
+- The step up to full size came 161 s after the move in both loads that reached it, when the 240 s bar ended.
+
+**For the owner, in short.** After a look from his camera on Ultra, the lab draws below full size for about 4 minutes, usually at 0.85 and for about 1 minute at 0.72. When that ends, full size is tried once; at the moving face camera it may not keep up and comes back down.
+
+[I, from `g16e-ultra-A.json` and `g16e-ultra-B.json`]
+
+### Machine notes (G16e)
+
+- **Lock holds:** three, of 8.8, 8.8 and 9.7 minutes. There were at least 3 minutes between them, and the lock was released each time.
+- **Ports used:** 5251 and CDP 9431 only.
