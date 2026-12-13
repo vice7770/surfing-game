@@ -53,7 +53,20 @@ export const SEA_GUARD = {
   trialBehindForS: 0.5,
   /** At or under this frame rate, a 60 fps cap changes nothing, so the cap's step is passed over going down. */
   capUselessFps: 65,
+  /**
+   * Round G16's slow lag (with `?guardLab=on` only): the sea's speed over this long, s, with no change in it…
+   */
+  lagWindowS: 10,
+  /** …under this steps down too. G7's 2 s reading under 0.97 misses a level that keeps the sea at 0.97–0.99 for good. */
+  lagBelow: 0.99,
+  /** A lag step down within this long of a step up, s, means that step failed: the level it fell back to holds `holdS`. */
+  lagFailedUpS: 15,
 } as const;
+
+/** How a guard judges: G7's, or with round G16's slow lag step as well (`?guardLab=on`). */
+export interface SeaGuardOptions {
+  lagStep?: boolean;
+}
 
 /** `?seaGuard=on`; anything else: off. */
 export function seaGuardSwitch(search?: string): boolean {
@@ -62,7 +75,8 @@ export function seaGuardSwitch(search?: string): boolean {
 
 /**
  * `?guardLab=on` (round G16, docs/research/ultra-sea): with the guard on, it also reads the Wave Lab while the lab's
- * clock runs at full speed (not paused, no slow motion). Without it the guard sees no frame in the lab, so the lab's
+ * clock runs at full speed (not paused, no slow motion), with a level of the lab's own (`src/main.ts`), and both guards
+ * take the slow lag step (`SeaGuardOptions.lagStep`). Without it the guard sees no frame in the lab, so the lab's
  * pulled-back camera, the game's costliest view, kept whatever level the last ride left. Anything else: off.
  */
 export function seaGuardLabSwitch(search?: string): boolean {
@@ -143,6 +157,9 @@ export class SeaGuard {
   private lastBehind = -Infinity;
   private lastChange = -Infinity;
   private lastUp?: number;
+  /** The last step up, ms, kept past its trial for the lag step's failed-up rule (G16). */
+  private lastUpAt?: number;
+  private readonly lagStep: boolean;
   private holdUntil = -Infinity;
   private paused = false;
   /** The sea's speed over the window, as last read. */
@@ -150,8 +167,9 @@ export class SeaGuard {
   /** What the guard did, oldest first (the last `HISTORY` events): for the telemetry and the benches. */
   readonly history: SeaGuardEvent[] = [];
 
-  constructor(screenCap = false) {
+  constructor(screenCap = false, options: SeaGuardOptions = {}) {
     this.ladder = seaGuardLadder(screenCap);
+    this.lagStep = options.lagStep ?? false;
   }
 
   /** The level in force. */
@@ -179,6 +197,7 @@ export class SeaGuard {
     this.index = 0;
     this.holdUntil = -Infinity;
     this.lastUp = undefined;
+    this.lastUpAt = undefined;
     this.restart(wallMs, SEA_GUARD.gapSettleS);
     this.log({ kind: 'reset', wallMs });
     return changed;
@@ -190,6 +209,7 @@ export class SeaGuard {
     this.index = 0;
     this.holdUntil = -Infinity;
     this.lastUp = undefined;
+    this.lastUpAt = undefined;
     this.paused = true;
     if (changed) this.log({ kind: 'reset', wallMs });
     return changed;
@@ -252,25 +272,40 @@ export class SeaGuard {
     const sinceChange = (wallMs - this.lastChange) / 1000;
     if (this.behindSince !== undefined && (wallMs - this.behindSince) / 1000 >= (trial ? SEA_GUARD.trialBehindForS : SEA_GUARD.behindForS)) {
       if (this.index >= this.ladder.length - 1 || (!trial && sinceChange < SEA_GUARD.stepGapS)) return false;
-      let to = this.index + 1;
-      // A 60 fps cap changes nothing on frames already at 60 or under (a 60 Hz screen): pass over it to the scale.
-      if (!this.level.cap60 && this.ladder[to].cap60 && this.ladder[to].scale === 1 && to < this.ladder.length - 1
-        && this.frameRate(wallMs) <= SEA_GUARD.capUselessFps) to += 1;
-      if (trial) {
-        this.holdUntil = wallMs + SEA_GUARD.holdS * 1000;
-        this.log({ kind: 'hold', wallMs, until: this.holdUntil });
-      }
-      this.lastUp = undefined;
-      this.change('down', to, wallMs, speed);
+      this.stepDown(wallMs, speed, trial);
       return true;
+    }
+    // G16: a level that keeps the sea a little behind for good (0.97–0.99) steps down on the slower reading.
+    if (this.lagStep && this.index < this.ladder.length - 1 && sinceChange >= SEA_GUARD.lagWindowS) {
+      const lag = this.speedOver(wallMs, seaTime, SEA_GUARD.lagWindowS, SEA_GUARD.lagWindowS - 0.05);
+      if (lag !== undefined && lag < SEA_GUARD.lagBelow) {
+        const failedUp = this.lastUpAt !== undefined && (wallMs - this.lastUpAt) / 1000 <= SEA_GUARD.lagFailedUpS;
+        this.stepDown(wallMs, lag, failedUp);
+        return true;
+      }
     }
     if (this.index === 0 || wallMs < this.holdUntil || sinceChange < SEA_GUARD.goodForS) return false;
     if ((wallMs - this.lastBehind) / 1000 < SEA_GUARD.goodForS) return false;
     const good = this.speedOver(wallMs, seaTime, SEA_GUARD.goodForS, SEA_GUARD.goodForS - 0.05);
     if (good === undefined || good < SEA_GUARD.goodAtLeast) return false;
     this.lastUp = wallMs;
+    this.lastUpAt = wallMs;
     this.change('up', this.index - 1, wallMs, good);
     return true;
+  }
+
+  /** One step down the ladder; after a failed step up, the level it falls back to holds `holdS`. */
+  private stepDown(wallMs: number, speed: number, failedUp: boolean): void {
+    let to = this.index + 1;
+    // A 60 fps cap changes nothing on frames already at 60 or under (a 60 Hz screen): pass over it to the scale.
+    if (!this.level.cap60 && this.ladder[to].cap60 && this.ladder[to].scale === 1 && to < this.ladder.length - 1
+      && this.frameRate(wallMs) <= SEA_GUARD.capUselessFps) to += 1;
+    if (failedUp) {
+      this.holdUntil = wallMs + SEA_GUARD.holdS * 1000;
+      this.log({ kind: 'hold', wallMs, until: this.holdUntil });
+    }
+    this.lastUp = undefined;
+    this.change('down', to, wallMs, speed);
   }
 
   private frameRate(wallMs: number): number {

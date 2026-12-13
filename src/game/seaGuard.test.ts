@@ -367,3 +367,45 @@ describe('round G16: the guard in the Wave Lab (?guardLab=on)', () => {
     expect(sameGuardLevel(ride.guard, undefined)).toBe(false);
   });
 });
+
+describe('round G16: the slow lag step (lagStep, with ?guardLab=on)', () => {
+  /** His camera on Ultra at Big, as measured: the sea at 0.985 at scale 0.85 and real time from 0.72 down; slow at full size. */
+  const hisCamera = (level: SeaGuardLevel) => (level.scale > 0.9 ? 0.27 : level.scale > 0.8 ? 0.985 : 1);
+  const steady = (at: number) => () => at;
+
+  it('without it, G7 takes no step for a sea held at 0.98 (unchanged)', () => {
+    const rig = new Rig(new SeaGuard(false), 60);
+    rig.run(90, steady(0.98));
+    expect(rig.changes).toEqual([]);
+  });
+
+  it('with it, a sea held at 0.98 steps down once its 10 s reading is in, and a sea at real time never steps', () => {
+    const lagging = new Rig(new SeaGuard(false, { lagStep: true }), 60);
+    lagging.run(14.5, (level) => (level.scale < 1 ? 1 : 0.98));
+    expect(lagging.changes).toHaveLength(1);
+    expect(lagging.changes[0].level.scale).toBeCloseTo(0.85);
+    // The new sea's 3 s, then the 10 s reading.
+    expect(lagging.changes[0].t - 1).toBeGreaterThan(12.9);
+    const real = new Rig(new SeaGuard(false, { lagStep: true }), 60);
+    real.run(120, steady(1));
+    expect(real.changes).toEqual([]);
+  });
+
+  it('at his camera settles at the level that keeps real time, and a lagging step up holds 60 s', () => {
+    const rig = new Rig(new SeaGuard(false, { lagStep: true }), 60);
+    rig.run(180, hisCamera);
+    const guard = rig.guard;
+    expect(guard.level.scale).toBeCloseTo(0.7225);
+    const ups = guard.history.filter((e) => e.kind === 'up');
+    const holds = guard.history.filter((e) => e.kind === 'hold');
+    // Each try at 0.85 lags, steps back within 15 s and holds 60 s: at most one try a minute after the first.
+    expect(holds.length).toBeGreaterThanOrEqual(1);
+    expect(ups.length).toBeLessThanOrEqual(3);
+    const first = rig.changes.find((c) => c.level.scale < 0.75)!;
+    // Settled: over the rest the sea loses under 1 % (one failed try a minute).
+    const start = { wall: rig.wall, sim: rig.sim };
+    rig.run(120, hisCamera);
+    expect((rig.sim - start.sim) / ((rig.wall - start.wall) / 1000)).toBeGreaterThanOrEqual(0.99);
+    expect(first.t).toBeLessThan(1 + 20);
+  });
+});
