@@ -16,7 +16,7 @@
     - The commit carries no write-up of the options compared, or of whether the Thrown lip is best.
     - It touches shared water code (`src/physics/PhysicalSurfWater.ts`, `src/game/PhysicalMode.ts`). Before it goes into his build, the stability report runs.
   - **Correction:** at about 18:03 I told him Codex had not started the pool work. That was true of the remote at the time; the work landed at about 18:14 UTC.
-  - **Also new:** `codex/mens-surf-cuts`, the other male surfers' hair, at about 17:05 UTC. It is not in main.
+  - **Also new:** `codex/mens-surf-cuts`, the other male surfers' hair, at about 18:05 UTC. It is not in main.
 - **Status, 2026-12-13, about 18:12 UTC (all tracks): 5193 serves main 8d61e000 in place of his build. He said "lets run main i want to test main".**
   - **His build** (`claude/ride-look-legs` e95c2659) is kept aside. Serving it again on 5193 is one word.
   - **Main lacks most of his build's switches:**
