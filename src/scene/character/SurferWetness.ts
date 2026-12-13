@@ -1,6 +1,9 @@
 import {
   Box3, Data3DTexture, LinearFilter, Material, MathUtils, RedFormat, Vector3, type MeshPhysicalMaterial, type SkinnedMesh,
 } from 'three';
+import type { SprayPoints } from '../SprayPoints';
+import { BONES } from '../rig/humanoidBones';
+import { SprayExposure } from './SprayExposure';
 
 /** Returns the local water level in world metres, or -Infinity on exposed ground. */
 export type OceanLevel = (x: number, z: number) => number;
@@ -96,7 +99,7 @@ export class WetLayer {
     for (const restore of this.restore) restore();
   }
 
-  sample(level: OceanLevel, dt: number) {
+  sample(level: OceanLevel, dt: number, spray?: SprayExposure) {
     const drying = Math.exp(-dt / this.dryingSeconds);
     let changed = false, moisture = 0, immersed = 0;
     for (const probe of this.probes) {
@@ -105,7 +108,10 @@ export class WetLayer {
       const depth = level(p.x, p.z) - p.y;
       // A soft centimetre at contact avoids flashing at grazing incidence.
       const contact = MathUtils.smoothstep(depth, -0.012, 0.003);
-      probe.moisture = Math.max(contact, probe.moisture * drying);
+      // Droplets fill the remaining dry fraction. Only the waterline can
+      // submerge a lock and make it float, even in a dense burst of spray.
+      const retained = Math.max(contact, probe.moisture * drying);
+      probe.moisture = spray && retained < 1 ? retained + (1 - retained) * spray.at(p) : retained;
       moisture += probe.moisture;
       immersed += contact;
       const next = Math.round(probe.moisture * 255);
@@ -132,19 +138,22 @@ export class SurferWetness {
   readonly body: WetLayer;
   readonly hair?: WetLayer;
   private last?: number;
+  private readonly spray: SprayExposure;
   constructor(bodies: SkinnedMesh[], cuts: SkinnedMesh[]) {
+    this.spray = new SprayExposure(bodies[0].skeleton.bones.find(b => b.name === BONES.hips)!);
     this.body = new WetLayer(bodies, 0.042, 24);
     if (cuts.length) this.hair = new WetLayer(cuts, 0.032, 42);
   }
 
-  update(time: number, level: OceanLevel, refreshPose: () => void) {
+  update(time: number, level: OceanLevel, refreshPose: () => void, sources?: readonly SprayPoints[]) {
     if (this.last !== undefined && time < this.last) this.clear();
     const dt = time - (this.last ?? time);
     if (this.last !== undefined && dt < UPDATE_PERIOD - 1e-6) return;
     this.last = time;
     refreshPose();
-    this.body.sample(level, dt);
-    this.hair?.sample(level, dt);
+    const spray = sources && dt > 0 && this.spray.read(sources, level, dt) ? this.spray : undefined;
+    this.body.sample(level, dt, spray);
+    this.hair?.sample(level, dt, spray);
   }
 
   clear() {

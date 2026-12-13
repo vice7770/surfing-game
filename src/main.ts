@@ -56,6 +56,8 @@ import { canyonBar } from './scene/CanyonBar';
 import { BeachWalker, type BeachFootContact } from './scene/BeachWalker';
 import { BeachReflection } from './scene/BeachReflection';
 import { BeachSpray } from './scene/BeachSpray';
+import { ShoreMist } from './scene/ShoreMist';
+import type { SprayPoints } from './scene/SprayPoints';
 import { BeachFootprints } from './scene/BeachFootprints';
 import { WALK_PACE } from './scene/beachRunGait';
 import { PhotoSky, sunElevationFromSlider } from './scene/PhotoSky';
@@ -159,6 +161,9 @@ class SurfGame {
   private beachWalker?: BeachWalker;
   private beachFootprints?: BeachFootprints;
   private beachSpray?: BeachSpray;
+  private readonly shoreMist = new ShoreMist();
+  private readonly surfSpray: readonly SprayPoints[];
+  private readonly walkSpray: readonly SprayPoints[];
   private beachReflection?: BeachReflection;
   private beachBar?: ReturnType<typeof canyonBar>;
   private beachTerrain?: ReturnType<typeof beachGround>;
@@ -327,6 +332,9 @@ class SurfGame {
     this.caustics = new CausticMap(this.water.causticSource, this.water.causticUniforms);
     this.physicalMode.seabed.useCaustics(this.water.causticUniforms, this.water.causticSource as never);
     this.physicalMode.spray.useWater(this.water.causticSource);
+    this.shoreMist.spray.useWater(this.water.causticSource);
+    this.surfSpray = [this.physicalMode.spray];
+    this.walkSpray = [this.physicalMode.spray, this.shoreMist.spray];
     this.physicalMode.fan.useWater(this.water.causticSource);
     this.lab = this.labHost();
     this.school = this.schoolHost();
@@ -476,6 +484,7 @@ class SurfGame {
     this.beachWalker?.group.removeFromParent();
     this.beachFootprints?.object.removeFromParent();
     this.beachSpray?.mesh.removeFromParent();
+    this.shoreMist.spray.mesh.removeFromParent();
     const surfBeach = options.rider && (settings.spot === 'canyon' || settings.spot === 'beach');
     this.water.setBeachShoreline(surfBeach ? 'surf' : false);
     // The water light (ruling 25e): on in the 2 m pool, or as `?waterLight` says; a room pins the default. Rich only.
@@ -549,7 +558,7 @@ class SurfGame {
     this.configureBeachReflection();
     this.beachFootprints ??= new BeachFootprints();
     this.beachSpray ??= new BeachSpray();
-    this.scene.add(walker.group, this.beachFootprints.object, this.beachSpray.mesh);
+    this.scene.add(walker.group, this.beachFootprints.object, this.beachSpray.mesh, this.shoreMist.spray.mesh);
     this.resetBeachWalker();
     return true;
   }
@@ -577,6 +586,7 @@ class SurfGame {
     this.beachFootprints?.clear();
     this.water.beachRipples.clear();
     if (this.beachSpray) this.beachSpray.mesh.visible = false;
+    this.shoreMist.clear();
     this.updateBeachCamera(walker.position, 0);
     this.needsRender = true;
   }
@@ -1189,9 +1199,17 @@ class SurfGame {
     if (host && (host.config.spot === 'canyon' || host.config.spot === 'beach')) {
       const detail = this.graphics?.beachDetail;
       this.physicalMode.seabed.sandSky.update(this.scene, detail === 'high' || detail === 'ultra');
-      const avatar = this.beachTerrain ? this.beachWalker?.skinned
-        : this.physicalMode.surfer.group.visible ? this.physicalMode.surfer.skinned : undefined;
-      avatar?.updateOcean(host.snapshot.status.seaTime, this.water.contactHeightAt, host.config.windSpeed ?? 0);
+    }
+    if (host) {
+      const time = host.snapshot.status.seaTime, wind = host.config.windSpeed ?? 0;
+      if (this.beachTerrain && this.beachWalker) {
+        if (this.physicalMode.spray.mesh.visible) {
+          this.shoreMist.update(this.water, this.beachWalker.position, time, wind, this.graphics?.particles ?? 'medium');
+        } else if (this.shoreMist.spray.mesh.visible) this.shoreMist.clear();
+        this.beachWalker.skinned?.updateOcean(time, this.water.contactHeightAt, wind, this.walkSpray);
+      } else if (this.physicalMode.surfer.group.visible) {
+        this.physicalMode.surfer.skinned?.updateOcean(time, this.water.contactHeightAt, wind, this.surfSpray);
+      }
     }
     if (beachStep && this.beachTerrain && this.beachFootprints && this.beachWalker) {
       this.water.beachRipples.advance(beachStep.elapsed, this.beachWalker.position);
@@ -1289,6 +1307,7 @@ class SurfGame {
     this.water.setLook(look);
     this.physicalMode.farField.setLook(look);
     this.physicalMode.spray.setLook(look);
+    this.shoreMist.spray.setLook(look);
     this.physicalMode.setSprayLook(look);
     this.physicalMode.lipSheet.setLook(look);
     this.physicalMode.curtains.setLook(look);
@@ -1416,6 +1435,7 @@ class SurfGame {
     this.water.setSun(direction, radiance);
     this.physicalMode.farField.setSun(direction, radiance);
     this.physicalMode.spray.setSun(direction, radiance);
+    this.shoreMist.spray.setSun(direction, radiance);
     this.physicalMode.lipSheet.setSun(direction, radiance);
     this.physicalMode.curtains.setSun(direction, radiance);
     this.physicalMode.fan.setSun(direction, radiance);
