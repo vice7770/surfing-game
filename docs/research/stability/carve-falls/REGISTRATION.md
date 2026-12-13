@@ -87,3 +87,57 @@ checkpoint.
 - **The control on the short addresses** came out in two parts. B′'s short form is B′'s ride row for row. C's short form
   is C's ride on every field but the probe's own read-out of the mark (`eOn`), which the short form does not keep.
 - **KY's sources** are in README §3.3.
+
+## Amendment 2: the rail picture above 10.5 m/s (G12), registered before any G12 row (2026-12-13, 20:16 UTC)
+
+**The coordinator's order of 20:14 UTC,** after the interim checkpoint (README, c3f06b8e) was accepted: run G12 as
+prepared, with one variant whose picture changes only from 11.0 m/s if it costs no more than the main arm; no ankle arm
+(the ankle tests stay closed by his ruling of 2026-12-11) and no soles'-reach arm; then a checkpoint.
+
+### The arms (probe-only; `rail-rows.ts`; nothing under `src/` changes)
+
+- **G12:** the balance's picture of the board on its rail reads 3.9q phase 4's measured rows only above 10.5 m/s.
+  - Up to 10.5 m/s the table is today's (the 9 m/s rows, copied as 10.5).
+  - At 11.5 and 12 m/s it holds the values 3.9q phase 5's F13 arm had there: the measured 11 and 13 m/s rows, mixed
+    0.25 and 0.5 of the way. It is held above 12 m/s, the schedule's top speed.
+  - The balance designs at speeds 0.5 m/s apart, so its 11.0 m/s design is half-way between today's rows and F13's at
+    11.5.
+- **G12b:** the same from 11.0 m/s. Its 11.0 m/s design is today's; its 11.5 and 12 m/s designs are G12's.
+  - It costs 15 more minutes of wall time (five more processes in the same slots), against the main arm's 30. So it
+    runs, after G12's processes have started.
+- **Today (A0)** is the first batch's, on the same seeds and seas (its rows equal 3.9u's on 369,504 of 369,504).
+- **The bench** is the first batch's: T1 (straight, left, right, the two reversals) and T2 (left, right), seeds 1–5.
+  One process a seed and arm carries the 1 s and the 2 s sticks, because the table is the process's own.
+
+### The controls
+
+1. **Under the arm's speed the ride is today's.** Every ride whose speed, as the balance reads it (`kSp`), never passes
+   10.5 m/s (G12) or 11.0 m/s (G12b) equals A0's ride row for row (`f`, `o`, `w`, `b`, `lc`), and every other ride equals
+   A0's up to its first step past that speed.
+2. **The table is the registered one:** the `rows` record of each process (the speeds, the keys, and the correction at
+   9, 10, 11, 11.5 and 12 m/s at 10, 12 and 15°).
+3. **`git diff 56e83447 -- src scripts`** is empty.
+
+### Line 3, as the coordinator clarified it (lines 1, 2 and 4 are unchanged)
+
+- **Read on the turns that stand in both today and the arm:** the heading 1 s after the stick (no lower by more than
+  2°), the time to 45° and to 90° (no later by more than 0.1 s), and the peak yaw rate (at least 90 % of today's).
+- **For the turns the arm saves,** the heading at 1 s and the time to 45° are reported separately, with no line.
+- **My definitions, fixed here:**
+  - A turn **stands** when its ride has no fall from the stick to 1.25 s after the turn's exit (the exit is the
+    release; on a reversal the second release, and the second turn is read from the reversal).
+  - A turn the arm **saves** falls in the turn at speed today and stands in the arm.
+  - Paired p50s, as before. The time to an angle is read over the turns that reach it in both.
+
+### My predictions
+
+- **Control 1 holds exactly.**
+- **Line 1:** between 26 and 34 falls of 180, on the edge of the line (29).
+  - The 1 s turn's 10 falls at 11.5 m/s or more: most held (2–4 left of T1's 11).
+  - The 2 s turn: fewer held. The stick stays on, the lean still reaches the 50° asked, and 3.9q phase 2 found that
+    every first turn whose lean reaches 50° falls. I expect 12–16 of T2's 21 to remain, later in the turn.
+  - The reversals: the 5 first-turn falls held, and some of those rides then fall in the second turn (9–12 of 12 left).
+- **The saved turns:** the heading 1 s after the stick 3–8° lower than today's on the same rides, where today's is a
+  fall's lean-in.
+- **Line 3 on the turns that stand in both:** met, since most of those rides stay under the arm's speed.
+- **G12b against G12:** the 2 s stick's 6 falls at 11–11.5 m/s are the difference; G12b holds fewer of them.

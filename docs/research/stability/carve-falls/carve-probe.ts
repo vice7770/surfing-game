@@ -12,6 +12,8 @@
 //       normal against today's cap and against the cap applied).
 //   (4) `&only=LR`, a variant's own key: that variant rides `hisway:left` and `hisway:right` only (the 2 s stick's two
 //       drives), so one process carries the 1 s and the 2 s benches on one sea.
+//   (5) `&railRows=G12|G12b` (`rail-rows.ts`: 3.9q phase 4's measured rail rows, only above 10.5 or 11.0 m/s), and a
+//       process may carry several variants of one `railRows` arm (the 1 s and the 2 s sticks on one sea).
 // 3.9u (turn-speed/BRIEF.md, phase 1): a copy of 3.9h's `climb-probe.ts` (`claude/climb-back`, itself 3.9q's
 //   `sline-probe.ts` of `claude/held-line` 31718979 with the climb drive) with two changes and nothing else:
 //   (1) the three local imports point at this folder (`./rail-rows`, `./am-tap`, `./body-measure`, copied from
@@ -1657,7 +1659,9 @@ function organicMode(): void {
   // read-only accessor (`tools/build.sh p5` adds it); -1 if the bundle lacks it.
   const RAIL_ARM = variants.find((v) => v.railRows !== undefined)?.railRows;
   if (RAIL_ARM !== undefined) {
-    if (variants.length !== 1) throw new Error(`railRows=${RAIL_ARM}: one variant per process (the push is module state); got ${variants.length}`);
+    // 3.9v: several variants may share a process when every one carries the same arm (the push is module state, so it
+    // is the same table for all of them): the 1 s and the 2 s sticks on one sea.
+    if (variants.some((v) => v.railRows !== RAIL_ARM)) throw new Error(`railRows=${RAIL_ARM}: every variant of a process must carry the same arm (the push is module state)`);
     const cacheSize = (): number => ((PB as Any).__designCacheSize ? (PB as Any).__designCacheSize() : -1);
     const cacheAtPush = cacheSize();
     const pushed = pushRailRows(RAIL_ARM);
