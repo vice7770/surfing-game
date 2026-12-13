@@ -463,5 +463,24 @@ describe('round G16: the slow lag step (lagStep, with ?guardLab=on)', () => {
     expect(holds.length).toBe(ups.length);
     expect(ups.length).toBeLessThanOrEqual(3);
   });
+
+  it('waits 1.5 s after a step down, so the failed level\'s queued work is not read as a new fall (the cascade)', () => {
+    // As measured in the game: after a step down the sea runs at 0.3 for 1.2 s (the GPU clears the failed level's
+    // frames and the new targets are made), then keeps real time at any scale under 1.
+    const make = (lagStep: boolean) => {
+      const guard = new SeaGuard(false, { lagStep, backoff: lagStep });
+      const rig = new Rig(guard, 60);
+      rig.run(40, (level, t) => {
+        const down = guard.history.filter((e) => e.kind === 'down').at(-1);
+        if (down && t - down.wallMs / 1000 < 1.2) return 0.3;
+        return level.scale > 0.9 ? 0.4 : 1;
+      });
+      // The lowest scale it reached (a failed retry from 0.85 back to 0.85 is not a cascade).
+      return Math.min(...guard.history.flatMap((e) => (e.kind === 'down' ? [e.level.scale] : [])));
+    };
+    // G7 (unchanged) steps on to 0.72 on the backlog; G16 stays at 0.85.
+    expect(make(false)).toBeLessThan(0.8);
+    expect(make(true)).toBeCloseTo(0.85);
+  });
 });
 

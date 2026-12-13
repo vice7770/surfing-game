@@ -67,6 +67,12 @@ export const SEA_GUARD = {
    * about 0.6 s of sea a minute at a level that cannot rise, which alone takes the sea to 0.99.
    */
   holdMaxS: 240,
+  /**
+   * Round G16 (with `?guardLab=on` only): after a step down, the guard reads nothing for this long, s. The new render
+   * scale's targets are made, and the GPU clears the frames and the sea step queued at the level that failed: in the
+   * game both read as the sea behind and took a second step, and a third (G16 README, "the cascade").
+   */
+  downSettleS: 1.5,
 } as const;
 
 /** How a guard judges: G7's, or with round G16's slow lag step and retry backoff as well (`?guardLab=on`). */
@@ -344,8 +350,8 @@ export class SeaGuard {
     const from = this.index;
     this.index = to;
     this.lastChange = wallMs;
-    // The next decision reads the new level's frames only.
-    this.restart(wallMs, 0);
+    // The next decision reads the new level's frames only (G16: after a step down, once they have settled).
+    this.restart(wallMs, kind === 'down' && this.lagStep ? SEA_GUARD.downSettleS : 0);
     this.log({ kind, wallMs, from, to, level: this.level, speed: Number(speed.toFixed(3)) });
   }
 
