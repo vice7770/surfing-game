@@ -67,7 +67,8 @@ describe('SpotSeabed', () => {
     expect(shader.vertexShader).toContain('vSeabedSand = seabedSand;');
     expect(shader.fragmentShader).toContain('sandGrainFade');
     expect(shader.fragmentShader).toContain('sandWaterDepth');
-    expect(shader.fragmentShader).toContain('sandSwash = texture2D( waterWetSand');
+    expect(shader.fragmentShader).toContain('texelFetch(waterWetSand, lo, 0)');
+    expect(shader.fragmentShader).toContain('sandSwash = dot(weights, retained)');
     expect(shader.fragmentShader).toContain('texture2D( canyonSandDetail, sandScanUV ).rg');
     expect(shader.uniforms.canyonSandDetail).toMatchObject({
       value: { image: { width: 1, height: 1, data: new Uint8Array([128, 128, 128, 255]) } },

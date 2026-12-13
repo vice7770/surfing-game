@@ -37,13 +37,13 @@ it('shares bend geometry but keeps independent motion and drops it on teleports 
   a.head.position.x = 0.05;
   a.hair.update(1 / 60);
   expect(a.weights[0]).toBeLessThan(-0.005);
-  expect(b.weights).toEqual([0, 0, 0]);
+  expect(b.weights).toEqual([0, 0, 0, 0, 0, 0]);
   a.head.position.x = 75;
   a.hair.update(1 / 60);
-  expect(a.weights).toEqual([0, 0, 0]);
+  expect(a.weights).toEqual([0, 0, 0, 0, 0, 0]);
   a.head.position.x += 0.1;
   a.hair.update(1);
-  expect(a.weights).toEqual([0, 0, 0]);
+  expect(a.weights).toEqual([0, 0, 0, 0, 0, 0]);
 });
 
 it('keeps the same swing at 30, 60 and 120 fps', () => {
@@ -58,4 +58,37 @@ it('keeps the same swing at 30, 60 and 120 fps', () => {
   });
   expect(turns[0]).toBeCloseTo(turns[1], 4);
   expect(turns[0]).toBeCloseTo(turns[2], 4);
+});
+
+it('lets dry locks catch the wind and wet locks hang lower, with the ends buoyant under water', () => {
+  function settled(wind: number, wet: number, under: number) {
+    const { hair, weights } = fixture();
+    hair.environment(wind, wet, under);
+    for (let frame = 0; frame < 120; frame++) hair.update(1 / 60);
+    return weights;
+  }
+  const dry = settled(-6, 0, 0);
+  const wet = settled(-6, 1, 0);
+  const under = settled(-6, 1, 1);
+  expect(dry[1]).toBeLessThan(-0.006);
+  expect(Math.abs(wet[1])).toBeLessThan(Math.abs(dry[1]) / 2);
+  expect(wet[2]).toBeLessThan(dry[2]);
+  expect(under[2]).toBeGreaterThan(0);
+  expect(under[1]).toBeCloseTo(0, 5);
+  expect(settled(6, 0, 0)[1]).toBeGreaterThan(0);
+  expect(Math.abs(dry[4])).toBeGreaterThan(0);
+  expect(Math.abs(dry[4])).toBeLessThan(Math.abs(dry[1]));
+});
+
+it('keeps the crown fixed through both bends and avoids pegging the ends at cruising speed', () => {
+  const { hair, weights, mesh, head } = fixture();
+  for (const target of mesh.geometry.morphAttributes.position!) {
+    expect([target.getX(0), target.getY(0), target.getZ(0)]).toEqual([0, 0, 0]);
+  }
+  for (let frame = 0; frame < 120; frame++) {
+    head.position.z = frame * 6 / 60;
+    hair.update(1 / 60);
+  }
+  expect(weights[1]).toBeGreaterThan(-0.032);
+  expect(weights[1]).toBeLessThan(-0.004);
 });
