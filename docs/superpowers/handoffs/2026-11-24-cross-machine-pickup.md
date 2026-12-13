@@ -5,6 +5,22 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 18:31 UTC (walk track and all): main is at c7c7d5c6, fast-forward from 299cb3cc, and 5193 serves it.**
+  - **His words:** "can you merge all work done on the beach walk to main for me to test", then "also merge this one too codex/mens-surf-cuts".
+  - **The walk inventory.** Every beach and walk branch was checked against main.
+    - Already in main:
+      - the walk-map round and its port (`claude/beach-walk-main`);
+      - run rounds 2 and 3;
+      - walk rounds 4 to 7b (cherry-picked at f2a435df);
+      - Codex's beach walk and Medão beach.
+    - Missing, now added: the smooth-walk reference reads (`claude/walk-ref`, two doc commits picked with `-x`; text only, no stills).
+    - Left out, not walk work:
+      - `claude/beach-bar-peaks`, the Beach spot's bar peaks, parked at his word on 10-28;
+      - old surfer-track commits on `codex/canyon-beach-preview`, long superseded.
+  - **`codex/mens-surf-cuts`** (58976239, the other male surfers' hair; surfer3 and surfer4 rebuilt) is merged with no conflicts.
+  - **Checked:** tsc clean; 23 files and 316 tests pass (the walk, run, digests, hair and surfer assets, wetness, drips, wind, mist, the pool tube and the surf screen), 18:27–18:30 UTC. Main had not moved.
+  - **To test the new walk on main:** it is off by default, so the address needs `beachWalk=run&walkGait=smooth`. His usual address has both.
+  - **His build** (`claude/ride-look-legs` e95c2659) is still set aside. It lacks main's pool tube, DualSense support, the walk reads and the new hair.
 - **Status, 2026-12-13, about 18:19 UTC (wave track and all): Codex's Wave Pool tube is in main, pushed straight there with no branch. At his "pull main", 5193 serves main 299cb3cc.**
   - **New on main since 8d61e000:**
     - 010a0e35: "Add the solo Wave Pool peeling tube with a continuous closeout and softer impact foam". New `src/wave/pool/PoolWave.ts` and `PoolCurtain.ts` with tests, plus the pool's scenery, shading, lip edge and drops.
