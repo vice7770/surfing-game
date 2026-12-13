@@ -22,7 +22,7 @@
   - **The finding:**
     - About two thirds of a full turn's loss is where the turn leaves him: 9–14 m ahead of the crest, after leaving the pushing part at 1.25 s.
     - About a third is the board on its rail: 10–12 km/h a second at 35° of rail or more, more than this wave gives anywhere.
-    - The turn is about four times slower than the real one (45° after about 2 s, against 99° in 0.96 s). The reverse turn turns 0–9° a second after its release.
+    - The turn takes about four times as long as the real one to come round (45° after about 2 s, against 99° in 0.96 s); its peak rate is 1.3–2.2 times lower (49–82 °/s against 109), so most of the gap is the late start. The reverse turn turns 0–9° a second after its release.
     - Every lever big enough is closed on 12-12 (the first turn's timing, the held line) or out of reach (the face: about 25° at most on this water, W3).
   - **The question sent to the orchestration** (with `3.9u-close.png` in the notes folder): "Close the turn-speed work here?" The options are "Close it (Recommended)", or "Cost the small levers" (a short Fable round, about 2–3 points).
   - **The designer is not resumed** unless he picks the second option.
