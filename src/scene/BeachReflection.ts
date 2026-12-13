@@ -1,6 +1,6 @@
 import {
-  Color, EquirectangularReflectionMapping, LinearMipmapLinearFilter, Matrix3, Matrix4, Mesh, PerspectiveCamera, PlaneGeometry, ShadowMaterial, Vector3, Vector4, WebGLRenderTarget,
-  type Object3D, type Scene, type Texture, type WebGLRenderer,
+  Color, LinearMipmapLinearFilter, Matrix4, Mesh, PerspectiveCamera, PlaneGeometry, ShadowMaterial, Vector3, Vector4, WebGLRenderTarget,
+  type Object3D, type Scene, type WebGLRenderer,
 } from 'three';
 import { BeachRipples, beachRipplePars } from './water/beachRipples';
 import type { WaterSurface } from './WaterSurface';
@@ -22,11 +22,7 @@ export class BeachReflection {
   private readonly target: WebGLRenderTarget;
   private readonly clear = new Color();
   private readonly enabled: Object3D[] = [];
-  private readonly skyRotation = new Matrix4();
   private readonly mirrorUniforms = {
-    beachSky: { value: null as Texture | null },
-    beachSkyTurn: { value: new Matrix3() },
-    beachSkyGain: { value: 0 },
     beachMirror: { value: null as WebGLRenderTarget['texture'] | null },
     beachProjection: { value: new Matrix4() },
     beachFeet: { value: new Vector4() },
@@ -66,12 +62,6 @@ export class BeachReflection {
 
   render(renderer: WebGLRenderer, scene: Scene, eye: Vector3, actor: Object3D, normal: Vector3,
     water: Pick<WaterSurface, 'beachWetnessAt' | 'beachDepthAt'>, tide: number, sunHeight: number) {
-    // Use the same photographed sky, rotation and gain as PhotoBackground.
-    // Even when the walker is inland, the visible strip of wet sand catches it.
-    const sky = scene.background as Texture | null;
-    this.uniforms.beachSky.value = sky?.mapping === EquirectangularReflectionMapping ? sky : null;
-    this.uniforms.beachSkyGain.value = this.uniforms.beachSky.value ? scene.backgroundIntensity : 0;
-    this.uniforms.beachSkyTurn.value.setFromMatrix4(this.skyRotation.makeRotationFromEuler(scene.backgroundRotation)).transpose();
     const feet = actor.position;
     this.shadow.position.copy(feet).addScaledVector(normal, 0.005);
     this.shadow.quaternion.setFromUnitVectors(UP, normal);
@@ -127,9 +117,6 @@ export class BeachReflection {
 
 export const beachReflectionPars = /* glsl */ `
 ${beachRipplePars}
-uniform sampler2D beachSky;
-uniform mat3 beachSkyTurn;
-uniform float beachSkyGain;
 uniform sampler2D beachMirror;
 uniform mat4 beachProjection;
 uniform vec4 beachFeet;
@@ -138,32 +125,6 @@ uniform vec4 beachFeet;
 // Runs in the sand shader, in linear light. The transparent target is already
 // premultiplied by coverage after filtering. Let the moving water draw over it.
 export const beachReflectionFragment = /* glsl */ `
-  float moisture = smoothstep(0.13, 0.95, max(sandDamp, sandTideDamp));
-  float pool = 1.0 - smoothstep(0.035, 0.16, sandWaterDepth);
-  float coating = moisture * pool * clamp(vSeabedSand, 0.0, 1.0);
-  vec3 plane = normalize(cross(dFdx(vSeabedWorld), dFdy(vSeabedWorld)));
-  if (coating > 0.001) {
-    // Smooth where there's standing water. As it drains the scan breaks
-    // through in streaks, and the sky fades in the same patches as the body.
-    vec3 wave = beachWaveAt(sandWorld, sandWaterDepth);
-    float still = 1.0 - smoothstep(0.0, 0.035, sandWaterDepth);
-    float polish = clamp(moisture + still * (0.95 * sandPatch.y + 0.22 * sandMottled), 0.0, 1.0);
-    vec2 grain = vec2(sandGrain * sandGrainFade, sandMottled) * 0.006 + sandScan * 0.046;
-    vec2 slope = grain * (1.3 - 0.8 * polish) - wave.xy * 0.34;
-    vec3 filmNormal = normalize(plane + vec3(slope.x, 0.0, slope.y));
-    float edge = 1.0 - clamp(dot(filmNormal, sandView), 0.0, 1.0);
-    float sheen = coating * (0.55 + 0.45 * polish);
-    vec3 reflected = reflect(-sandView, filmNormal);
-    if (beachSkyGain > 0.0) {
-      vec3 ray = beachSkyTurn * reflected;
-      vec2 skyUv = equirectUv(normalize(vec3(ray.x, max(0.025, ray.y), ray.z)));
-      vec3 sky = textureLod(beachSky, skyUv, 5.2 - 2.4 * polish).rgb * beachSkyGain;
-      // The visible photograph is tone mapped and has no HDR sun disc.
-      float alignment = clamp(dot(reflected, waterSunDirection), 0.0, 1.0);
-      float sun = 0.45 * pow(alignment, 85.0) + 2.5 * pow(alignment, 750.0);
-      sky += sun * mix(vec3(1.0, 0.53, 0.21), vec3(1.0, 0.95, 0.85), smoothstep(0.05, 0.7, waterSunDirection.y));
-      diffuseColor.rgb = mix(diffuseColor.rgb, sky, sheen * (0.09 + 0.54 * edge * edge));
-    }
     float footDistance = distance(sandWorld, beachFeet.xz);
     if (beachFeet.w > 0.0 && footDistance < 4.5) {
       vec4 clip = beachProjection * vec4(vSeabedWorld, 1.0);
@@ -184,5 +145,4 @@ export const beachReflectionFragment = /* glsl */ `
         diffuseColor.rgb += amount * (figure.rgb - figure.a * diffuseColor.rgb);
       }
     }
-  }
 `;

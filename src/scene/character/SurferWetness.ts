@@ -1,0 +1,160 @@
+import {
+  Box3, Data3DTexture, LinearFilter, Material, MathUtils, RedFormat, Vector3, type MeshPhysicalMaterial, type SkinnedMesh,
+} from 'three';
+
+/** Returns the local water level in world metres, or -Infinity on exposed ground. */
+export type OceanLevel = (x: number, z: number) => number;
+const UPDATE_PERIOD = 1 / 20;
+interface Probe { mesh: SkinnedMesh; vertex: number; cell: number; moisture: number }
+
+/**
+ * A small volume in the avatar's bind pose. Only the texels touching a mesh
+ * need probes. Follow a real skinned vertex at each one, so a wet cuff comes
+ * up with the arm and both body LODs read the same history. Hair has its own
+ * volume so the end of a braid doesn't wet the shoulder underneath.
+ */
+export class WetLayer {
+  private readonly origin = new Vector3();
+  private readonly scale = new Vector3();
+  private readonly point = new Vector3();
+  private readonly probes: Probe[] = [];
+  private readonly restore: (() => void)[] = [];
+  private readonly bytes: Uint8Array;
+  readonly map: Data3DTexture;
+  moisture = 0;
+  immersed = 0;
+
+  constructor(meshes: SkinnedMesh[], cellSize: number, private readonly dryingSeconds: number) {
+    const bounds = new Box3();
+    for (const mesh of meshes) {
+      const positions = mesh.geometry.getAttribute('position');
+      for (let i = 0; i < positions.count; i++) bounds.expandByPoint(this.point.fromBufferAttribute(positions, i));
+    }
+    const size = bounds.getSize(new Vector3()).divideScalar(cellSize).ceil().addScalar(2);
+    const { x: nx, y: ny, z: nz } = size;
+    this.origin.copy(bounds.min).addScalar(-0.5 * cellSize);
+    this.scale.setScalar(1 / cellSize).divide(size);
+    this.bytes = new Uint8Array(nx * ny * nz);
+    this.map = new Data3DTexture(this.bytes, nx, ny, nz);
+    this.map.format = RedFormat;
+    this.map.minFilter = this.map.magFilter = LinearFilter;
+    this.map.needsUpdate = true;
+
+    const nearest = new Float32Array(this.bytes.length).fill(Infinity);
+    const cells: Probe[] = [];
+    for (const mesh of meshes) {
+      const positions = mesh.geometry.getAttribute('position');
+      for (let vertex = 0; vertex < positions.count; vertex++) {
+        const { x, y, z } = this.point.fromBufferAttribute(positions, vertex).sub(bounds.min).divideScalar(cellSize);
+        for (let k = 0; k < 8; k++) {
+          const ix = Math.floor(x) + (k & 1), iy = Math.floor(y) + ((k >> 1) & 1), iz = Math.floor(z) + (k >> 2);
+          const cell = ix + nx * (iy + ny * iz);
+          const distance = (x - ix) ** 2 + (y - iy) ** 2 + (z - iz) ** 2;
+          if (distance >= nearest[cell]) continue;
+          nearest[cell] = distance;
+          const probe = cells[cell] ??= { mesh, vertex, cell, moisture: 0 };
+          probe.mesh = mesh;
+          probe.vertex = vertex;
+        }
+      }
+      this.bind(mesh.material as MeshPhysicalMaterial);
+    }
+    this.probes = cells.filter(Boolean);
+  }
+
+  private bind(material: MeshPhysicalMaterial) {
+    const before = material.onBeforeCompile;
+    const key = material.customProgramCacheKey;
+    this.restore.push(() => {
+      material.onBeforeCompile = before;
+      material.customProgramCacheKey = key;
+      // Three can reuse a previously compiled program without calling the
+      // hook again. Release its bindings before this avatar gets a new map.
+      material.dispose();
+      material.needsUpdate = true;
+    });
+    // The default cache key is the source of the hook we are wrapping.
+    const original = key === Material.prototype.customProgramCacheKey ? before.toString() : undefined;
+    material.customProgramCacheKey = () => 'ocean-' + (original ?? key.call(material));
+    material.onBeforeCompile = (shader, renderer) => {
+      before.call(material, shader, renderer);
+      shader.uniforms.contactMap = { value: this.map };
+      shader.uniforms.contactOrigin = { value: this.origin };
+      shader.uniforms.contactScale = { value: this.scale };
+      shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>
+        uniform highp sampler3D contactMap;
+        uniform vec3 contactOrigin, contactScale;
+        varying float vMoisture;`).replace('#include <begin_vertex>', `#include <begin_vertex>
+        vMoisture = texture(contactMap, (position - contactOrigin) * contactScale).r;`);
+      shader.fragmentShader = '#define OCEAN_CONTACT\nvarying float vMoisture;\n' + shader.fragmentShader;
+    };
+    material.needsUpdate = true;
+  }
+
+  dispose() {
+    this.map.dispose();
+    for (const restore of this.restore) restore();
+  }
+
+  sample(level: OceanLevel, dt: number) {
+    const drying = Math.exp(-dt / this.dryingSeconds);
+    let changed = false, moisture = 0, immersed = 0;
+    for (const probe of this.probes) {
+      const { mesh, vertex, cell } = probe;
+      const p = mesh.getVertexPosition(vertex, this.point).applyMatrix4(mesh.matrixWorld);
+      const depth = level(p.x, p.z) - p.y;
+      // A soft centimetre at contact avoids flashing at grazing incidence.
+      const contact = MathUtils.smoothstep(depth, -0.012, 0.003);
+      probe.moisture = Math.max(contact, probe.moisture * drying);
+      moisture += probe.moisture;
+      immersed += contact;
+      const next = Math.round(probe.moisture * 255);
+      if (this.bytes[cell] !== next) {
+        this.bytes[cell] = next;
+        changed = true;
+      }
+    }
+    if (changed) this.map.needsUpdate = true;
+    this.moisture = moisture / this.probes.length;
+    this.immersed = immersed / this.probes.length;
+  }
+
+  clear() {
+    this.moisture = this.immersed = 0;
+    for (const p of this.probes) p.moisture = 0;
+    this.bytes.fill(0);
+    this.map.needsUpdate = true;
+  }
+}
+
+/** Per-instance history. Allocate only for the player in a live scene. */
+export class SurferWetness {
+  readonly body: WetLayer;
+  readonly hair?: WetLayer;
+  private last?: number;
+  constructor(bodies: SkinnedMesh[], cuts: SkinnedMesh[]) {
+    this.body = new WetLayer(bodies, 0.042, 24);
+    if (cuts.length) this.hair = new WetLayer(cuts, 0.032, 42);
+  }
+
+  update(time: number, level: OceanLevel, refreshPose: () => void) {
+    if (this.last !== undefined && time < this.last) this.clear();
+    const dt = time - (this.last ?? time);
+    if (this.last !== undefined && dt < UPDATE_PERIOD - 1e-6) return;
+    this.last = time;
+    refreshPose();
+    this.body.sample(level, dt);
+    this.hair?.sample(level, dt);
+  }
+
+  clear() {
+    this.last = undefined;
+    this.body.clear();
+    this.hair?.clear();
+  }
+
+  dispose() {
+    this.body.dispose();
+    this.hair?.dispose();
+  }
+}

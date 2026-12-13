@@ -523,10 +523,13 @@ class SurfGame {
     this.beachBar = undefined;
     this.beachTerrain = undefined;
     this.configureBeachReflection();
+    this.beachWalker?.skinned?.resetOcean();
+    this.physicalMode.surfer.skinned?.resetOcean();
     this.beachWalker?.group.removeFromParent();
     this.beachFootprints?.object.removeFromParent();
     this.beachSpray?.mesh.removeFromParent();
-    this.water.setBeachShoreline(false);
+    const surfBeach = options.rider && (settings.spot === 'canyon' || settings.spot === 'beach');
+    this.water.setBeachShoreline(surfBeach ? 'surf' : false);
     // The water light (ruling 25e): on in the 2 m pool, or as `?waterLight` says; a room pins the default. Rich only.
     this.waterLightWanted = waterLightLevel(this.physicalMode.config);
     this.applyWaterLight();
@@ -668,7 +671,7 @@ class SurfGame {
         obstacleAt: blocked,
       } : {}),
     };
-    this.water.setBeachShoreline(true);
+    this.water.setBeachShoreline('walk');
     this.configureBeachReflection();
     this.beachFootprints ??= new BeachFootprints();
     this.beachSpray ??= new BeachSpray();
@@ -1364,6 +1367,14 @@ class SurfGame {
   /** The water, sea and shadows around `view`, drawn from it (the physical camera, or a water sheet shot). */
   private drawPhysical(view: PerspectiveCamera, beachStep?: { elapsed: number; contacts: readonly BeachFootContact[] }): void {
     this.water.update();
+    const host = this.physicalMode.host;
+    if (host && (host.config.spot === 'canyon' || host.config.spot === 'beach')) {
+      const detail = this.graphics?.beachDetail;
+      this.physicalMode.seabed.sandSky.update(this.scene, detail === 'high' || detail === 'ultra');
+      const avatar = this.beachTerrain ? this.beachWalker?.skinned
+        : this.physicalMode.surfer.group.visible ? this.physicalMode.surfer.skinned : undefined;
+      avatar?.updateOcean(host.snapshot.status.seaTime, this.water.contactHeightAt, host.config.windSpeed ?? 0);
+    }
     if (beachStep && this.beachTerrain && this.beachFootprints && this.beachWalker) {
       this.water.beachRipples.advance(beachStep.elapsed, this.beachWalker.position);
       for (const contact of beachStep.contacts) {
@@ -1386,7 +1397,6 @@ class SurfGame {
     const ahead = view.getWorldDirection(this.causticAhead).setY(0);
     if (ahead.lengthSq() > 1e-6) ahead.normalize();
     // The WebGPU tier shades with the FFT chop (Rich: its two cascades and their moments); the others keep the procedural waves.
-    const host = this.physicalMode.host;
     if (host?.snapshot.status.compute === 'gpu' && this.graphics?.richSea !== false) {
       this.fftChop.setWind(this.physicalSettings.windSpeed, 1, this.water.look);
       this.fftChop.render(this.renderer, host.snapshot.status.seaTime);

@@ -129,17 +129,18 @@ describe('keepCompiledUniforms (round uniform-keep): a cached program finds its 
   // Main 61b39246's beach (merged into his build's candidate, 2026-12-13): the tank's footfall ripples under the beach
   // route, and the sand's wet-sand reflection of the walker (the beach route, High and Ultra). Both sets are added only
   // on that route, and both materials are wrapped already: their programs keep their own after a compile without them.
+  // Since main d25c6e86 the shoreline is a mode: the beach walk is 'walk' (a ride at the Canyon or the beach is 'surf').
   it('the beach route: the tank\'s footfall ripples and the seabed\'s walker reflection stay bound', () => {
     const water = new WaterSurface(source);
     water.setLook('rich');
-    water.setBeachShoreline(true);
+    water.setBeachShoreline('walk');
     const shore = compile(water.mesh.material);
     expect(Object.keys(shore.uniforms)).toContain('beachSteps');
     water.setBeachShoreline(false);
     const sea = compile(water.mesh.material);
     expect(sea.key).not.toBe(shore.key);
     expect(missing(shore, sea)).toEqual([]);
-    water.setBeachShoreline(true);
+    water.setBeachShoreline('walk');
     expect(missing(shore, compile(water.mesh.material))).toEqual([]);
 
     // His address: the caustic sun and the natural map edge on, the Canyon's sand texture over the wet sand.
