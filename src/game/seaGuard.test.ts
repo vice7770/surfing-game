@@ -408,4 +408,60 @@ describe('round G16: the slow lag step (lagStep, with ?guardLab=on)', () => {
     expect((rig.sim - start.sim) / ((rig.wall - start.wall) / 1000)).toBeGreaterThanOrEqual(0.99);
     expect(first.t).toBeLessThan(1 + 20);
   });
+
+  it('backs off: each failed step up in a row doubles the hold, to 240 s, and the sea keeps 0.99 over ten minutes', () => {
+    // The face camera on Ultra at Big, as measured: real time at 0.85, 0.43 at full size.
+    const face = (level: SeaGuardLevel) => (level.scale > 0.9 ? 0.43 : 1);
+    const run = (backoff: boolean) => {
+      const rig = new Rig(new SeaGuard(false, { lagStep: true, backoff }), 60);
+      rig.run(30, face);
+      const start = { wall: rig.wall, sim: rig.sim };
+      rig.run(600, face);
+      const holds = rig.guard.history.filter((e) => e.kind === 'hold').map((e) => e.kind === 'hold' ? (e.until - e.wallMs) / 1000 : 0);
+      return { rig, holds, speed: (rig.sim - start.sim) / ((rig.wall - start.wall) / 1000) };
+    };
+    const g7 = run(false);
+    const g16 = run(true);
+    expect(g7.holds.every((h) => Math.abs(h - 60) < 0.1)).toBe(true);
+    expect(g16.holds.slice(0, 4).map((h) => Math.round(h))).toEqual([60, 120, 240, 240]);
+    expect(g16.speed).toBeGreaterThan(g7.speed);
+    expect(g16.speed).toBeGreaterThanOrEqual(0.995);
+    expect(g16.rig.guard.level.scale).toBeCloseTo(0.85);
+  });
+
+  it('a step up that lasts starts the backoff again', () => {
+    let cheap = false;
+    const rig = new Rig(new SeaGuard(false, { lagStep: true, backoff: true }), 60);
+    const view = (level: SeaGuardLevel) => (cheap || level.scale < 0.9 ? 1 : 0.43);
+    rig.run(200, view);
+    const before = rig.guard.history.filter((e) => e.kind === 'hold').length;
+    expect(before).toBeGreaterThanOrEqual(2);
+    // The view gets cheaper: the next step up lasts, and the guard returns to the player's own.
+    cheap = true;
+    rig.run(300, view);
+    expect(rig.guard.level.scale).toBe(1);
+    // Costly again: the first failure holds 60 s, not the doubled hold.
+    cheap = false;
+    rig.run(30, view);
+    const last = rig.guard.history.filter((e) => e.kind === 'hold').at(-1);
+    expect(last && last.kind === 'hold' ? Math.round((last.until - last.wallMs) / 1000) : 0).toBe(60);
+  });
+
+  it('a fall behind 5-15 s after a step up (past G7\'s trial) also counts as that step failing', () => {
+    // A view whose cost shows only after a few seconds at the higher level: 1.0 for 7 s after each step up, then 0.5.
+    const rig = new Rig(new SeaGuard(false, { lagStep: true, backoff: true }), 60);
+    let upAt = -Infinity;
+    rig.run(200, (level, t) => {
+      const last = rig.guard.history.filter((e) => e.kind === 'up').at(-1);
+      if (last) upAt = last.wallMs / 1000;
+      return level.scale > 0.9 && t - upAt > 7 ? 0.5 : 1;
+    });
+    const ups = rig.guard.history.filter((e) => e.kind === 'up');
+    const holds = rig.guard.history.filter((e) => e.kind === 'hold');
+    expect(ups.length).toBeGreaterThanOrEqual(1);
+    // Every step up was followed by a hold, so the tries are spaced by the backoff, not every 10 s.
+    expect(holds.length).toBe(ups.length);
+    expect(ups.length).toBeLessThanOrEqual(3);
+  });
 });
+

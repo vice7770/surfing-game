@@ -61,11 +61,18 @@ export const SEA_GUARD = {
   lagBelow: 0.99,
   /** A lag step down within this long of a step up, s, means that step failed: the level it fell back to holds `holdS`. */
   lagFailedUpS: 15,
+  /**
+   * Round G16's backoff (with `?guardLab=on` only): each failed step up in a row doubles the hold, to this at most, s.
+   * A step up that lasts `lagFailedUpS`, a new sea or new settings start the count again. G7's one retry a minute costs
+   * about 0.6 s of sea a minute at a level that cannot rise, which alone takes the sea to 0.99.
+   */
+  holdMaxS: 240,
 } as const;
 
-/** How a guard judges: G7's, or with round G16's slow lag step as well (`?guardLab=on`). */
+/** How a guard judges: G7's, or with round G16's slow lag step and retry backoff as well (`?guardLab=on`). */
 export interface SeaGuardOptions {
   lagStep?: boolean;
+  backoff?: boolean;
 }
 
 /** `?seaGuard=on`; anything else: off. */
@@ -160,6 +167,9 @@ export class SeaGuard {
   /** The last step up, ms, kept past its trial for the lag step's failed-up rule (G16). */
   private lastUpAt?: number;
   private readonly lagStep: boolean;
+  private readonly backoff: boolean;
+  /** Failed steps up in a row (G16's backoff). */
+  private failures = 0;
   private holdUntil = -Infinity;
   private paused = false;
   /** The sea's speed over the window, as last read. */
@@ -170,6 +180,7 @@ export class SeaGuard {
   constructor(screenCap = false, options: SeaGuardOptions = {}) {
     this.ladder = seaGuardLadder(screenCap);
     this.lagStep = options.lagStep ?? false;
+    this.backoff = options.backoff ?? false;
   }
 
   /** The level in force. */
@@ -198,6 +209,7 @@ export class SeaGuard {
     this.holdUntil = -Infinity;
     this.lastUp = undefined;
     this.lastUpAt = undefined;
+    this.failures = 0;
     this.restart(wallMs, SEA_GUARD.gapSettleS);
     this.log({ kind: 'reset', wallMs });
     return changed;
@@ -210,6 +222,7 @@ export class SeaGuard {
     this.holdUntil = -Infinity;
     this.lastUp = undefined;
     this.lastUpAt = undefined;
+    this.failures = 0;
     this.paused = true;
     if (changed) this.log({ kind: 'reset', wallMs });
     return changed;
@@ -229,6 +242,7 @@ export class SeaGuard {
     const jump = this.lastSeaTime === undefined ? 0 : seaTime - this.lastSeaTime;
     if (sea !== this.sea || jump < 0 || jump > SEA_GUARD.maxSeaJumpS) {
       this.sea = sea;
+      this.failures = 0;
       this.paused = false;
       this.restart(wallMs, SEA_GUARD.newSeaIgnoreS);
       this.log({ kind: 'sea', wallMs });
@@ -261,6 +275,11 @@ export class SeaGuard {
   }
 
   private judge(wallMs: number, seaTime: number): boolean {
+    // G16: a step up that has lasted is a success; the backoff's count starts again.
+    if (this.lastUpAt !== undefined && (wallMs - this.lastUpAt) / 1000 > SEA_GUARD.lagFailedUpS) {
+      this.lastUpAt = undefined;
+      this.failures = 0;
+    }
     const trial = this.lastUp !== undefined && (wallMs - this.lastUp) / 1000 <= SEA_GUARD.failedUpS;
     const speed = this.speedOver(wallMs, seaTime, SEA_GUARD.windowS, trial ? SEA_GUARD.trialWindowS : SEA_GUARD.minWindowS);
     this.speed = speed;
@@ -272,15 +291,15 @@ export class SeaGuard {
     const sinceChange = (wallMs - this.lastChange) / 1000;
     if (this.behindSince !== undefined && (wallMs - this.behindSince) / 1000 >= (trial ? SEA_GUARD.trialBehindForS : SEA_GUARD.behindForS)) {
       if (this.index >= this.ladder.length - 1 || (!trial && sinceChange < SEA_GUARD.stepGapS)) return false;
-      this.stepDown(wallMs, speed, trial);
+      // G16 (lagStep): a fall behind within `lagFailedUpS` of a step up also means that step failed, not only in its trial.
+      this.stepDown(wallMs, speed, trial || (this.lagStep && this.upFailedBy(wallMs)));
       return true;
     }
     // G16: a level that keeps the sea a little behind for good (0.97–0.99) steps down on the slower reading.
     if (this.lagStep && this.index < this.ladder.length - 1 && sinceChange >= SEA_GUARD.lagWindowS) {
       const lag = this.speedOver(wallMs, seaTime, SEA_GUARD.lagWindowS, SEA_GUARD.lagWindowS - 0.05);
       if (lag !== undefined && lag < SEA_GUARD.lagBelow) {
-        const failedUp = this.lastUpAt !== undefined && (wallMs - this.lastUpAt) / 1000 <= SEA_GUARD.lagFailedUpS;
-        this.stepDown(wallMs, lag, failedUp);
+        this.stepDown(wallMs, lag, this.upFailedBy(wallMs));
         return true;
       }
     }
@@ -294,6 +313,11 @@ export class SeaGuard {
     return true;
   }
 
+  /** Whether a step down now means the last step up failed (G16: within `lagFailedUpS` of it). */
+  private upFailedBy(wallMs: number): boolean {
+    return this.lastUpAt !== undefined && (wallMs - this.lastUpAt) / 1000 <= SEA_GUARD.lagFailedUpS;
+  }
+
   /** One step down the ladder; after a failed step up, the level it falls back to holds `holdS`. */
   private stepDown(wallMs: number, speed: number, failedUp: boolean): void {
     let to = this.index + 1;
@@ -301,10 +325,13 @@ export class SeaGuard {
     if (!this.level.cap60 && this.ladder[to].cap60 && this.ladder[to].scale === 1 && to < this.ladder.length - 1
       && this.frameRate(wallMs) <= SEA_GUARD.capUselessFps) to += 1;
     if (failedUp) {
-      this.holdUntil = wallMs + SEA_GUARD.holdS * 1000;
+      this.failures += 1;
+      const holdS = this.backoff ? Math.min(SEA_GUARD.holdMaxS, SEA_GUARD.holdS * 2 ** (this.failures - 1)) : SEA_GUARD.holdS;
+      this.holdUntil = wallMs + holdS * 1000;
       this.log({ kind: 'hold', wallMs, until: this.holdUntil });
     }
     this.lastUp = undefined;
+    this.lastUpAt = undefined;
     this.change('down', to, wallMs, speed);
   }
 

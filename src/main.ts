@@ -119,7 +119,7 @@ const lookStillsRequested = devFlag('lookStills');
 const seaGuardRequested = seaGuardSwitch();
 /**
  * `?guardLab=on` (round G16, docs/research/ultra-sea): the sea guard also reads the Wave Lab while its clock runs at full
- * speed, with a level of the lab's own, and steps down on a 10 s lag under 0.99 as well as G7's 2 s one under 0.97.
+ * speed, with a level of the lab's own, steps down on a 10 s lag under 0.99 as well as G7's 2 s one under 0.97, and backs off its failed retries.
  */
 const seaGuardLabRequested = seaGuardLabSwitch();
 /** `?frameCap=lock` (frame-gap round, docs/research/frame-gaps-2026-12-12): the frame cap counts the display's frames (`frameLimit.ts`). */
@@ -306,13 +306,13 @@ class SurfGame {
    * Round G7 (`?seaGuard=on`): lowers the frame cap, then the render scale, while the sea falls behind real time.
    * Drawing only; absent with the switch off, so every frame is drawn as before. Never runs online.
    */
-  private readonly seaGuard = seaGuardRequested ? new SeaGuard(false, { lagStep: seaGuardLabRequested }) : undefined;
+  private readonly seaGuard = seaGuardRequested ? new SeaGuard(false, { lagStep: seaGuardLabRequested, backoff: seaGuardLabRequested }) : undefined;
   /**
    * Round G16 (`?guardLab=on`, with `?seaGuard=on`): the Wave Lab's own guard, so the lab and the rides each keep the
    * level that kept their sea at real time, and neither starts from the other's. Both guards also take G16's slow lag
-   * step (`SEA_GUARD.lagBelow`). Absent with the switch off.
+   * step (`SEA_GUARD.lagBelow`) and retry backoff (`SEA_GUARD.holdMaxS`). Absent with the switch off.
    */
-  private readonly labSeaGuard = seaGuardRequested && seaGuardLabRequested ? new SeaGuard(false, { lagStep: true }) : undefined;
+  private readonly labSeaGuard = seaGuardRequested && seaGuardLabRequested ? new SeaGuard(false, { lagStep: true, backoff: true }) : undefined;
   /** The guard whose level was drawn last, so a change of scene to a guard at another level redraws at its ratio. */
   private drawnGuard?: SeaGuard;
   /** A new number for each sea built, so the guard tells a new sea from the last. */
