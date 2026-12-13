@@ -10,7 +10,8 @@
 //     for g > 0), not across his camera.
 //   &bodies=surfer1,surfer2,...: one stride row per body (the lean on every body).
 //   scene=hand: the free hand close up from its side and from the front, four moments of a stride.
-//   scene=bar: the kiosk's footprint drawn as a box; the walker comes at it at `approach` deg (0 straight on) and the
+//   scene=bar: the Medão pavilion with the run's walls drawn faintly on the sand (the kiosk's box blue, the planters
+//     red); the walker comes at it at `approach` deg (0 straight on) and the
 //     last eight moments before and after the stop are shown, the side view square to the approach.
 //   &tune=hillLean:0,hillLean:1 (a row each): round 3's scales for his choices (ROUND3_TUNING; 0 is round 2's look).
 //   &views=side,his%20camera: which views a stride row shows (default side, rear, his camera).
@@ -21,6 +22,9 @@ import { DEFAULT_SURFER, type SurferBody } from '../../../../../src/game/SurferC
 import { BeachWalker } from '../../../../../src/scene/BeachWalker';
 import type { BeachWalkMode } from '../../../../../src/scene/beachWalkSwitch';
 import { barFootprint } from '../../../../../src/scene/CanyonBar';
+import { barAsDrawn, PAVILION_PLANTERS } from '../../../../../src/scene/beachRunBar';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { BONES } from '../../../../../src/scene/rig/humanoidBones';
 import { ROUND3_TUNING } from '../../../../../src/scene/beachRunGait';
 
@@ -99,26 +103,41 @@ async function main() {
     grid.rotation.x = -Math.atan(grade);
   };
   const bar = barFootprint(6, 0);
+  // The run's walls: the kiosk's clearance box plus the pavilion's planters (src/scene/beachRunBar.ts).
+  const walls = barAsDrawn(bar);
   if (scene_ === 'bar') {
-    // The kiosk's footprint (|u| < 3.95, v from -2.9 to 2.85 with u = z, v = x - wx), drawn 2.2 m tall.
-    const box = new Mesh(new BoxGeometry(5.75, 2.2, 7.9), new MeshStandardMaterial({ color: '#9fb4c4', transparent: true, opacity: 0.85 }));
-    box.position.set(6 + 0.025, 1.1, 0);
+    // The Medão pavilion as the game streams it (medium and up), at the bar's place: local +x inland (world +z), +z
+    // toward the approach (world -x). Its base follows the beach's 6 cm/m grade, so on this level sand it sinks 0.24 m
+    // at the seaward wall and stands 0.24 m proud at the inland one.
+    const { scene: pavilion } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/medao/pavilion.glb');
+    pavilion.position.set(6, 0, 0);
+    pavilion.rotation.y = -Math.PI / 2;
+    scene.add(pavilion);
+    // The walls, drawn as faint boxes 0.1 m tall on the sand: the kiosk's box (|u| < 3.95, v from -2.9 to 2.85 with
+    // u = z, v = x_bar - wx), the canopy's posts, the tables in front and the planters.
+    const wall = new MeshStandardMaterial({ color: '#4f8fc4', transparent: true, opacity: 0.45 });
+    const box = new Mesh(new BoxGeometry(5.75, 0.1, 7.9), wall);
+    box.position.set(6 + 0.025, 0.05, 0);
     scene.add(box);
-    // The canopy's posts and the tables in front (`barFootprint`'s other blocked places), low.
-    const low = new MeshStandardMaterial({ color: '#b98a6a', transparent: true, opacity: 0.8 });
-    const canopy = new Mesh(new BoxGeometry(2.64, 0.6, 2.5), low);
-    canopy.position.set(6, 0.3, -4.65);
+    const canopy = new Mesh(new BoxGeometry(2.64, 0.1, 2.5), wall);
+    canopy.position.set(6, 0.05, -4.65);
     scene.add(canopy);
     for (const [a, b] of [[-4.9, 3.9], [4.9, 4.7], [2.4, 8.8]]) {
-      const table = new Mesh(new CylinderGeometry(1.7, 1.7, 0.6, 32), low);
-      table.position.set(6 - b, 0.3, a);
+      const table = new Mesh(new CylinderGeometry(1.7, 1.7, 0.1, 32), wall);
+      table.position.set(6 - b, 0.05, a);
       scene.add(table);
+    }
+    const planter = new MeshStandardMaterial({ color: '#d0503c', transparent: true, opacity: 0.6 });
+    for (const [u0, u1, v0, v1] of PAVILION_PLANTERS) {
+      const p = new Mesh(new BoxGeometry(v1 - v0, 0.12, u1 - u0), planter);
+      p.position.set(6 - (v0 + v1) / 2, 0.06, (u0 + u1) / 2);
+      scene.add(p);
     }
   }
   const terrain = {
     heightAt: (_x: number, z: number) => grade * z,
-    canWalk: (x: number, z: number) => scene_ !== 'bar' || !bar.blocked(x, z),
-    obstacleAt: (x: number, z: number) => scene_ === 'bar' && bar.blocked(x, z),
+    canWalk: (x: number, z: number) => scene_ !== 'bar' || !walls(x, z),
+    obstacleAt: (x: number, z: number) => scene_ === 'bar' && walls(x, z),
     firmnessAt: () => firm,
   };
   const camera = new PerspectiveCamera(40, 1, 0.05, 200);

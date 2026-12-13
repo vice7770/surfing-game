@@ -132,6 +132,51 @@
       "eyebrows": "eyebrow006",
       "eyelashes": "eyelashes01",
       "proxy": "male1591"
+    },
+    {
+      "id": "surfer5",
+      "sex": "male",
+      "macros": {
+        "gender": 1.0,
+        "age": 0.47,
+        "muscle": 0.73,
+        "weight": 0.455,
+        "height": 0.54,
+        "proportions": 0.8,
+        "cupsize": 0.5,
+        "firmness": 0.5,
+        "race": {
+          "african": 0.03,
+          "asian": 0.02,
+          "caucasian": 0.95
+        }
+      },
+      "targets": {
+        "torso-vshape-incr": 0.48,
+        "measure-shoulder-dist-incr": 0.22,
+        "torso-muscle-dorsi-incr": 0.5,
+        "torso-muscle-pectoral-incr": 0.34,
+        "l-upperarm-shoulder-muscle-incr": 0.35,
+        "r-upperarm-shoulder-muscle-incr": 0.35,
+        "l-upperarm-muscle-incr": 0.35,
+        "r-upperarm-muscle-incr": 0.35,
+        "l-lowerarm-muscle-incr": 0.2,
+        "r-lowerarm-muscle-incr": 0.2,
+        "measure-waist-circ-decr": 0.25,
+        "neck-scale-horiz-incr": 0.3,
+        "chin-width-incr": 0.16,
+        "chin-bones-incr": 0.24,
+        "head-square": 0.14,
+        "r-cheek-bones-incr": 0.25,
+        "l-cheek-bones-incr": 0.25,
+        "nose-width3-decr": 0.12
+      },
+      "skin": "young_caucasian_male",
+      "hair": "long01",
+      "style": "swept",
+      "eyebrows": "eyebrow002",
+      "eyelashes": "eyelashes01",
+      "proxy": "male1591"
     }
   ]
 }

@@ -611,7 +611,7 @@ Not timed this round. The shared GPU-timing lock was held by another builder for
 ### Left open
 
 - **Corners:** a corner with walls ahead and beside could hold a turn until the walker goes straight. None of the tests got stuck.
-- **Main has moved since 9cd801d8.** Main 61b39246 adds surfer5 (Kai), hair motion and wet-sand reflections, and touches `BeachWalker.ts` and `main.ts`. A merge needs those joined, and this round's tests run on surfer5, which they have not run on.
+- **Main has moved since 9cd801d8.** Main 61b39246 adds surfer5 (Kai), hair motion and wet-sand reflections, and touches `BeachWalker.ts` and `main.ts`. A merge needs those joined, and this round's tests run on surfer5, which they have not run on. *(Done 2026-12-13: see "Beach run round 3 brought up to main 61b39246" below.)*
 - **Footprints** in dry sand are no deeper.
 - **No uphill footage** was found. The hill lean's size is the model's.
 - **New sea:** the wash memory is 0 on a new sea, so the dry sand reads soft until waves wash it.
@@ -641,3 +641,50 @@ Not timed this round. The shared GPU-timing lock was held by another builder for
   - dry-sand footprints;
   - the full walk on sand and hills;
   - a new sea reading all sand as soft.
+
+## Beach run round 3 brought up to main 61b39246 (Claude Opus 5.5, integration builder, 2026-12-13, about 00:55 UTC, signed)
+
+**The ask:** his "Yes, all three" (2026-12-13, about 00:40 UTC): round 3 and Codex's main into his game. This is step 1, round 3 on main, on `claude/beach-run-3`. Step 2, the candidate for his build, is recorded on `claude/ride-r3-main`.
+
+### The merge
+
+- `origin/main` 61b39246 merged into 4a099f8e with no textual conflicts. Both sides touched `main.ts` and `BeachWalker.ts` in different places.
+  - **`BeachWalker.ts`:** main's hair calls (`hair.reset()` in `reset`, `hair.update(dt)` after each pose) sit in both the walk's path and the run stepper's path, so Kai's hair moves with the run too.
+  - **`main.ts`:** main's ripples, spray and reflection sit beside round 3's soft-sand and bar wiring. Both read the same `beachTerrain`.
+- **Switch off:** main's own `BeachWalkSwitchOff` digests, including its new surfer5 row, pass: 5/5. The walk with `?beachWalk=run` off is main's.
+
+### The rebuilt bar
+
+- **What changed:** `CanyonBar.ts`'s `blocked` test is the same as before. On medium and up the game now draws the streamed Medão pavilion inside it, and on low the procedural kiosk as before.
+- **The pavilion against `blocked`,** sampled over every triangle every 5 cm, from the sand to 1.9 m (6.8 million points):
+  - **Outside it:** planters. Three stand along the inland wall, one at each front corner and one behind the surf rack. Their pots and leaves reach up to 0.40 m past the box, at 0.3–1.3 m, the height of the carried board. Round 3's walker would have put the board's nose into the inland planters and the front pots.
+  - **Inside it but empty:** 0.67 m between the box's front face and the counter, and 1.13 m behind the back wall. The old kiosk had the same margins. They are left as they are, because the walk with the switch off uses this box. If he wants the walker to come up to the counter, that is his call.
+- **The fix, behind `?beachWalk=run` only.** `src/scene/beachRunBar.ts` (`barAsDrawn`) is the box plus six rectangles round the planters, each 5 cm clear of the leaves. With the switch on, `main.ts` uses it for the feet (`canWalk`) and for the board (`obstacleAt`).
+  - **What it does not do:** with the switch off, the walk keeps `blocked` alone. On low the planters are not drawn but still stop the run.
+- **Checks** (`BeachRun3.test.ts`, the bar's tests now against `barAsDrawn`):
+  - **The drawn pavilion:** 0 of 6,775,534 sampled points lie outside the run's walls.
+  - **Approaches:** straight, at 20/40/60° from both sides, and turned in at 90° at a run, at the kiosk's face and now also at the inland planters and the inland front pot.
+    - **Result, on all five bodies:** no board point and no foot point entered.
+    - **Where they stopped:** the board's nose 2–11 cm from the wall, and standing still for the last 2 s.
+  - **One expectation changed:** "turns away along the wall". The root now passes a front pot 0.44 m proud of the face, so its nearest gap is 1.00–1.01 m. The test's floor moved from 1.10 to 0.95 m, with the board never in.
+- **The two bar sheets were re-rendered** (`round3-bar-straight.jpg`, `round3-bar-40deg.jpg`).
+  - Surfer1 and Kai, walk and run.
+  - They show the pavilion with the run's walls drawn faintly on the sand: the box in blue, the planters in red.
+  - `game-sheet.ts`'s bar scene now loads the pavilion and walks against `barAsDrawn`.
+
+### Kai (surfer5)
+
+Every round-3 test runs on all five bodies (`SURFER_BODIES`). Kai passes them all with no change to round 3. `BeachRun3` 41/41, `BeachWalkRun` 32/32.
+- **The trunk line:** 2.0° at a walk, 7.3° at a jog and 7.9° at a run. The targets are 2, 7.3 and 8, and the other four bodies read the same to 0.1°. His rest line is −0.3°.
+- **The fingers:** middle finger bent 45° at a walk and 111° at a jog and a run.
+- **Contact,** on both routes:
+  - a planted foot drifts 0.0 mm;
+  - the lowest point stays at the sand (−0.0 cm);
+  - 33 and 31 footprints.
+- **The board outline:** at the run, nose down 30°, with clearances of torso 90 mm, chest 82 mm and right upper arm 8 mm. It passes the round-2 limits.
+- **Soft sand:** −10 % at a walk and −15 % at a run, the same cuts as the others.
+- **The bar:** as above.
+
+### Tests (each file alone, `nice -n 10`)
+
+`BeachRun3` 41, `BeachWalkRun` 32, `BeachWalkSwitchOff` 5, `BeachWalkFull` 28, `BeachWalker` 12, `CanyonBar` 3, `MedaoPavilion` 2, all passing, and `tsc` clean.
