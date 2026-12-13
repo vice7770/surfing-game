@@ -1,0 +1,6 @@
+seed 1: T1 6421 rows, TA 6421 rows, equal 6421: EQUAL
+seed 2: T1 13664 rows, TA 13664 rows, equal 13664: EQUAL
+seed 3: T1 8517 rows, TA 8517 rows, equal 8517: EQUAL
+seed 4: T1 5566 rows, TA 5566 rows, equal 5566: EQUAL
+seed 5: T1 8847 rows, TA 8847 rows, equal 8847: EQUAL
+all equal
