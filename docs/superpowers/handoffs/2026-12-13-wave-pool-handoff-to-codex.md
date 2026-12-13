@@ -2,14 +2,17 @@
 
 *Written by the Claude coordinator (Opus 5.5), 2026-12-13, 02:30 UTC.*
 
+*Corrected 02:34 UTC: the first version missed Codex's own pool trial of 2026-12-12 on `codex/pool-clearance`. It is pushed but not merged; see "Codex's trial, not merged" below.*
+
 ## The owner's word
 
 On 2026-12-13 the owner asked what is being done for the waves in the Wave Pool, and said he wants to pass this work to Codex. This document hands it over.
 
-**Nothing is running on the pool's waves.**
+**Where the pool's waves stand:**
 - No Claude builder or advisor works on them now.
-- The last change landed on 2026-12-03.
-- That day he paused the wave track with "no wave work only movement". Claude's wave rounds since then were all at the Canyon, not the pool. His later word, 2026-12-09, keeps the reef tube for the last stage.
+- Claude's last change to them landed in main on 2026-12-03.
+- That day he paused Claude's wave track with "no wave work only movement". Claude's wave rounds since then were all at the Canyon, not the pool. His later word, 2026-12-09, keeps the reef tube for the last stage.
+- **Codex's own trial** of 2026-12-12 is on `codex/pool-clearance`, pushed but merged into neither main nor his game. See below.
 
 ## What main has (your base)
 
@@ -43,6 +46,24 @@ On 2026-12-13 the owner asked what is being done for the waves in the Wave Pool,
 - Ride films fail, because main's surfer falls within 0.6–1.4 s from the pool's starts.
 - The default low camera hides the lip, so keep `lift`.
 
+## Codex's trial, not merged (`codex/pool-clearance`, 2026-12-12)
+
+**The branch:** `c3e5e89a`, two commits on main `1a4404f1`, 18 files. Its notes are `docs/research/thrown-lip/pool-join.md`. Both switches act only in solo Wave Pool > Thrown lip.
+
+**`?poolJoin=lead`** is a diagnostic. It places the face profile 0.55 × the local foot depth further along the wave ray before the anchor is smoothed.
+- At 1.8 m, the toe difference at touchdown goes from +0.69 m to −0.06 m.
+- The median intrusion goes from 35 % of H to 0 %.
+
+**`?poolJoin=ride`** is a gameplay trial. It keeps the lead placement and adds 0.24 √(g h₀) of launch speed along the ray; the momentum is taken from the solver. It also sets the smooth sheet, the slab shade and the roller after the tube, and lets a crouch take cover under the lip.
+- At 1.8 m, the median reach goes from 0.57 to 1.05 m and the gap from 0.43 to 0.95 m.
+- The area at stage 0.8 is 0.184 H². That is above the 0.109–0.159 H² reference.
+- **To try it:** `npm run dev:pool` opens `?poolJoin=ride&graphics=high`; then Surf > Wave Pool > Thrown lip > 1.8 m.
+
+**Before it could merge:**
+- **His ride** is needed. Codex's own notes say a wider opening does not yet make a stable ride.
+- **The extra launch speed is his call.** On 2026-12-01 he chose the measured launch rule, and this goes beyond the measured release table.
+- **It touches `src/physics/PhysicalSurfWater.ts`.** That is rider physics, so a merge into his game needs the stability report as well as the pool's byte probe.
+
 ## What was done, in order
 
 1. **2026-11-30 to 12-01: T6 on the live pool sea.**
@@ -56,13 +77,15 @@ On 2026-12-13 the owner asked what is being done for the waves in the Wave Pool,
    - later, the Canyon's reef section, where a tube function driven by the beach's conditions makes tubes that differ wave to wave.
 5. **2026-12-02: the look consult.** The rows pleat, the cut stands the root up as a box, and old joins make long flat panels. Look round 1 followed and was merged at his word (`62510505`).
 6. **2026-12-03: the dark-wedge round,** merged at his word (`ef78cb8f`). The wedge was the sheet drawn near-opaque in deep navy with no light through it from those views. It was not round 1's doing.
-7. **2026-12-03, about 10:12 UTC: the wave track paused** at his word.
+7. **2026-12-03, about 10:12 UTC: Claude's wave track paused** at his word.
+8. **2026-12-12, 12:08–12:33 UTC: Codex's clearance trial** on `codex/pool-clearance`, described above. It is pushed and not merged.
 
 ## What is open
 
 **Waiting on him:**
 - **His look** at `?thrownSheet=smooth&lipShade=slab`, which he has not given. With the slab, the lip may read too faint: it has no refraction and no torn edge.
 - **His ride of the strike.** Round 1 gives fewer, bigger hits for the same total: 6.0 → 14.2 N·s each, Δv 0.26 → 0.62 m/s.
+- **His ride of Codex's `?poolJoin=ride` trial,** on the unmerged branch `codex/pool-clearance`.
 
 **Not started:**
 - **The torn edge** of the lip (thread E).
@@ -110,4 +133,9 @@ On 2026-12-13 the owner asked what is being done for the waves in the Wave Pool,
 
 ## The question still open
 
-What he wants first from Codex on the pool: his look at the slab lip, the torn edge, the slices, or a pool sea that makes its own steep face. That is his to say.
+What he wants first from Codex on the pool is his to say. The candidates:
+- his ride of the `codex/pool-clearance` trial;
+- his look at the slab lip;
+- the torn edge;
+- the slices;
+- a pool sea that makes its own steep face.

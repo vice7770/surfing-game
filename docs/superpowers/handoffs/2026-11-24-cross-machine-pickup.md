@@ -16,6 +16,11 @@
     - the slices.
   - **The Canyon reef tube** stays parked as the last stage.
   - **Claude starts no pool wave rounds now.** Shader merges into his build still go through the coordinator.
+  - **Correction, about 02:34 UTC.** "Nothing was running on the pool" holds for Claude only. Codex did its own trial on 2026-12-12 on `codex/pool-clearance` (`c3e5e89a`, pushed, merged into neither main nor his build).
+    - `?poolJoin=lead` is a diagnostic: it moves the face profile seaward.
+    - `?poolJoin=ride` is a gameplay trial: it adds 0.24 √(g h₀) of launch speed beyond the measured table, which is his call, and touches `PhysicalSurfWater.ts`.
+    - The handoff now covers it.
+  - **Not pushed:** one old Claude data commit for the pool, `claude/pool-tube-runs-2` `541cc4d9` (2026-11-11, the level-14 reruns of two pool cases), is one commit ahead of the remote in its local worktree.
 - **Status, 2026-12-13, about 01:38 UTC (look and beach tracks): his "pull main".**
   - **His build is now c70366fe,** served on 5193, his address unchanged. It holds:
     - bb2523f4;
