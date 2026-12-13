@@ -1,5 +1,5 @@
 import { Color, Group, Mesh, Quaternion, Vector3, type Material } from 'three';
-import { outfitFor, SUIT_COLORS, type SurferSettings } from '../game/SurferChoice';
+import { outfitFor, sexOf, SUIT_COLORS, type SurferSettings } from '../game/SurferChoice';
 import { createBoardMesh } from './BoardMesh';
 import { BEACH_BOARD_SHAPE } from './board/beachBoardShape';
 import { BOARD_DESIGNS } from './board/boardDesigns';
@@ -13,6 +13,7 @@ import { BeachRunStepper, type CarriedPoint } from './BeachRunStepper';
 import { carryAngles } from './beachRunGait';
 import { GAIT_EVENTS, walkGait, type WalkGait } from './beachWalkMap';
 import { beachWalkMode, type BeachWalkMode } from './beachWalkSwitch';
+import { walkGaitMode, type WalkGaitMode } from './walkGaitRef';
 export type { BeachFootContact } from './BeachWalkRig';
 
 export interface BeachWalkerTerrain {
@@ -103,7 +104,11 @@ export class BeachWalker {
     return this.board.localToWorld(this.grip);
   };
 
-  constructor(readonly mode: BeachWalkMode = beachWalkMode()) {
+  /**
+   * `gaitMode`: walk round 4's `?walkGait=ref` (the walk rebuilt from the smooth-walk reference), read only with
+   * `?beachWalk=run`; 'today' keeps round 3's walk.
+   */
+  constructor(readonly mode: BeachWalkMode = beachWalkMode(), readonly gaitMode: WalkGaitMode = walkGaitMode()) {
     this.group.add(this.board);
   }
 
@@ -140,7 +145,7 @@ export class BeachWalker {
         this.walkRig = rig;
         this.fullRig = full;
         this.runRig = run;
-        this.runStepper = run ? new BeachRunStepper(run) : undefined;
+        this.runStepper = run ? new BeachRunStepper(run, this.gaitMode === 'ref' ? { ref: true, sex: sexOf(choice.body) } : undefined) : undefined;
         this.runStepper?.reset(this.position, this.heading);
         this.bodyId = choice.body;
         this.group.add(surfer.group);
