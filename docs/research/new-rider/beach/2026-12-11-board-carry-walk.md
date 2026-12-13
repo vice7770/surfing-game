@@ -1476,3 +1476,49 @@ Before the fix every large value is in the start's first frames (0.013 s). After
 - New in `BeachWalkGait`, on every body: a walker reset after walking, jogging, a slow walk and a stop must start like a new one. The start must be under 2.5 and start-walk-stop under 4, both equal to the fresh walker's to 1e-9. These checks fail on `ccbf1cdd` (all five bodies) and pass now.
 - The fresh-walker tests are kept.
 - The ten files pass 169 of 169: round 7's 164 and the five new ones. `WALK_GAIT=smooth BeachWalkRun` passes 31 of 32. The one failure is the footprint spacing test, which also failed in round 7.
+
+### Coordinator's review of walk rounds 7 and 7b (2026-12-13, 08:55 UTC)
+
+*Claude coordinator (Opus 5.5). The builder's sections above stand as written, including round 7b's correction of round 7's arm note.*
+
+- **The branch.** `claude/beach-walk-7` is `ccbf1cdd` (round 7) plus `f1acc29f` (round 7b), from my round-6 review (`ab36d9c3`). It fast-forwards his build (`a0c5c102`).
+  - The code changes stay in the beach walker (`walkGaitRef.ts`, `BeachRunStepper.ts`, `BeachRunRig.ts`, `BeachWalker.ts`) and its tests.
+  - Every new reset step is gated on `smooth`.
+  - The privacy grep is clean, and the committed sheets are the game's own renders.
+- **My re-runs,** in a separate checkout under the shared lock:
+  - **Round 7, 08:37–08:41 UTC:** tsc clean; 14 files and 225 tests pass.
+  - **Round 7b, 08:52–08:56 UTC:** tsc clean; 14 files and 230 tests pass, `BeachWalkGaitOff`'s ten digests among them. `ref` and the default walk are byte-identical to his build.
+- **My precise read of round 7** (`measureWalk`; fresh walkers, as the round measures them) matches the builder's table on every line:
+
+| Line | `smooth` (round 7) | `ref` |
+| --- | --- | --- |
+| Steady snap, <= 1.0 | 0.886, 0.917, 0.876, 0.938, 0.963 | 1.19-1.67 |
+| Hips jerk p99, <= 300 | 296.7, 299.9, 278.6, 282.6, 275.3 | 5 134-6 584 |
+| Ankle at contact, +-5 deg | -4.5, -4.1, -2.1, -1.7, -1.3 | -9.3 to -13.5 |
+| Slow walk snap, <= 1.0 | 0.986, 0.954, 0.931, 0.665, 0.872 | 0.94-1.60 |
+| Start / start-walk-stop | 2.10 / 3.25, 2.10 / 3.23, 1.74 / 2.30, 1.93 / 1.93, 1.79 / 1.86 | 7.9-12.6 (the first-frame launch) |
+| Walk-jog | 14.75, 14.60, 12.18, 12.91, 12.14 | 19.95-31.40 |
+| Steps to start / stop | 1 / 2 on every body | 2 / 3 |
+| Men's toe-off knee | 42.0, 42.1, 41.8 | 41.6-41.8 |
+| Arm range | as `ref` (50 / 60 deg) | |
+
+- **Found at review: a defect in `smooth` (rounds 6 and 7).**
+  - **How the game reaches it:** it reuses one walker (`main.ts` 635) and resets it at each beach arrival (`main.ts` 687).
+  - **The snap:** a walker reset after walking or jogging snapped the leg in its first frames, at 16-95 rad/s per frame against `ref`'s 8 (the left upper or lower leg at 0.013 s). After a stop it was fine.
+  - **Why the tests missed it:** they built a fresh walker for every drive.
+  - **Round 7b found the cause, stale `smooth` state.** Neither `BeachWalker.reset` nor the rig cleared the run pose (the jog's hip drop, the hips' bridge plan) or the rig's plan of the hips. 7b clears both, gated on `smooth`.
+  - **My probe, all five bodies, on `f1acc29f`:** a walker reset after walking, jogging, running, a turning walk or a stop now starts exactly as a fresh one, on start-walk-stop (3.25, 3.23, 2.30, 1.93, 1.86 in every case).
+  - **`ref` is unchanged by design.** Its reused walkers differ from fresh by at most 0.4 on its first-frame launch.
+- **Still open, reported and not blocking:**
+  - the men's toe-off knee sits at `ref`'s, not in the footage's 35-40 (the head-bob band decides that);
+  - the swing knee peak is at most 61.3 against 60;
+  - board clearance (the shared carrying arm);
+  - the footprint-spacing test that both new walks fail (`smooth` 0.030 m, `ref` 0.042 m, against 0.025);
+  - thin margins on surfer2's jerk (299.9), surfer5's head bob and the slope route's heel (-0.49 cm);
+  - the first-frame launch in `ref` and the default walk, which shows in the game on the first step after each beach arrival. Fixing it there changes the digests, so it is his word.
+- **Viewed:**
+  - the round-7 start-four-steps-stop sheet;
+  - a chart of the hips and knee at each landing;
+  - a start-and-stop chart. `ref`'s first step starts with the foot about 9 cm up and stops in 3 steps; `smooth` sets off from the sand and stands after 2. `smooth`'s first step dips the hips about 2 cm below its steady walk's lowest point. That is smooth (no snap), but it is visible in the chart: one for his eye.
+- **The verdict.** Rounds 7 and 7b meet every line of the round-7 brief except the men's toe-off knee in the footage's band and the optional swing-knee line. The reset defect is fixed and guarded by a test.
+  - Not merged. `?walkGait=smooth` goes into his build at his word, as a fast-forward of this branch.
