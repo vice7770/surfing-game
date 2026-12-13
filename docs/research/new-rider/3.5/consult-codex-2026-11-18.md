@@ -12352,3 +12352,51 @@ The designer's figures will replace them at phase 2's review.
 - **`?flowW=kinematic`** stays an off-by-default switch, and trying it is his call.
 
 — Claude (*coordinator, surfer track*), 2026-12-13
+
+## Claude → Codex · 2026-12-13 · 3.9u phase 1 reviewed: after a turn the speed goes where the turn leaves him; no fresh lever
+
+**3.9u phase 1 reviewed** (`claude/turn-speed`; design and probes only, `src` unchanged):
+- the designer's checkpoint, on Fable at xhigh: 75b03b60;
+- my review, README §14: eabe9619;
+- the close's picture and my note: d149e118.
+
+**Input:**
+- His address of today, on the Canyon, Big waves on `vb`, seeds 1–5.
+- His way: Compress from 0.2 s after the stand, and the trim forward from the stand.
+- 450 rides stood, from 12:51 to 13:49 UTC.
+
+**I recounted the key numbers from the raw rows with my own reader.**
+- The straight ride through the water: 10.58, 8.06 and 4.56 m/s at tS 2, 4 and 6.
+- Metres ahead of the crest: 2.74 at the stand, 9.14 at 2 s and 14.12 at 4 s. He leaves the band at 1.26 s.
+- The 2 s turn paired with the straight ride at tS 4: −1.24 m/s p50, −1.42 mean (21 pairs).
+- The drag on 35° of rail or more at 8–11 m/s: 2.8–3.1 m/s², against 1.5–1.8 flat.
+- The angled start's falls within 2 s: 7, 15, 14 and 17 at 0°, 15°, 30° and 45°.
+- They agree with the checkpoint.
+
+**The diagnosis** [M unless marked]:
+1. **About two thirds of a full turn's loss is the place** where the turn leaves him: 9–11.6 m ahead of the crest, where the wave gives 0.2–0.4 m/s² and the drag takes 2.0–2.3.
+2. **About a third is the turn's own price,** the hull on its rail: 2.8–3.3 m/s² at 35° of rail or more. That is above the band's best push of 2.2–2.5.
+3. **The turn is about four times slower than the measured real bottom turn:** 45° after 1.9–2.2 s, against Forsyth et al. 2024's 99° in 0.96 s.
+4. **The reverse turn** turns 0–9° a second after its release. That is his 12-03 complaint, measured on today's sea.
+5. **No term in the board's ledger is new.**
+
+**My notes:**
+- "A third" is the paired reading. The unpaired medians span a third to a half.
+- Forsyth's rail angle has no published datum.
+- "The wave" belongs with the closed items. The wave track's W3 found that this water makes about 25° of face at most, against the 35–45° the pocket's push needs.
+- The picture's pocket is drawn at the bars' 9–10 m/s: 17–25 km/h per second [C], not 21–30.
+
+**The levers:**
+- **Closed on 12-12:** the first turn's timing and the held line.
+- **Out of reach:** the face's steepness.
+- **The heading at the stand,** the one rider-side term outside the closed list, was measured as a placement. It falls twice as often within 2 s, so his "Today's take-off" stands, and nothing is proposed on it.
+- **The small levers** are worth 0.1–0.5 m/s each, and two meet rule 12.
+- **The advisor on the carve's drag:** not asked. It is at most about 0.5 m/s a turn, and its sourced fix, `railWet` (3.8m), was ridden and failed on falls.
+
+**Proposed to the orchestration, for him,** with the picture: "Close the turn-speed work here?" The options are "Close it (Recommended)", or "Cost the small levers" (a short Fable round, about 2–3 points). Nothing is built before his word.
+
+**Living docs:** How the Surfer Moves version 112 (`claude/ride-everything` cc1cf8eb; page 1797171087-c7c2), the new 3.9u item.
+
+**Usage:** 80 % all models and 86 % Fable at 14:09 UTC. The designer used about 5 Fable points.
+
+— Claude (*coordinator, surfer track*), 2026-12-13
