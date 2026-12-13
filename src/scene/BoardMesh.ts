@@ -1,6 +1,6 @@
 import {
   BufferGeometry, DataTexture, ExtrudeGeometry, Float32BufferAttribute, Group, LinearMipmapLinearFilter, Mesh, MeshPhysicalMaterial,
-  MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, Shape,
+  MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, Shape, type Vector3,
 } from 'three';
 import { THRUSTER } from '../physics/finForces';
 import type { BoardShape } from '../physics/boardShape';
@@ -10,6 +10,13 @@ import { hazeObject } from './water/hazeLand';
 
 const ROWS = 48;
 const COLUMNS = 8;
+/** Sample the two edges of the drawn bottom, including the board's rocker and centre offset. */
+export const RAIL_ROWS = [3, 12, 25, 38, 46] as const;
+export function readRail(hull: Mesh, row: number, side: number, target: Vector3): Vector3 {
+  const vertex = (ROWS + 1 + row) * (COLUMNS + 1) + side * COLUMNS;
+  return target.fromBufferAttribute(hull.geometry.getAttribute('position'), vertex).applyMatrix4(hull.matrixWorld);
+}
+
 const DESIGN_SIZE = { width: 256, height: 1024 };
 const WAX_SIZE = { width: 128, height: 512 };
 /** The traction pad over the tail (fractions of the length) and its inset from the rails, m. */

@@ -46,25 +46,35 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, isK
     material.clearcoatNormalMap = source.normalMap;
     material.clearcoatNormalScale.setScalar(0.35);
   } else if (role === 'cards') {
-    if (source.name === 'Human.locks') {
+    if (source.name === 'Human.curls' || source.name === 'Human.locks') {
       // UVs authored in Blender run across each lock and down to its tip.
-      material.roughness = 0.39;
-      material.specularIntensity = 0.58;
+      material.anisotropy = 0.43;
+      material.roughness = 0.48;
+      material.specularIntensity = 0.37;
       material.clearcoat = 0.12;
       material.clearcoatRoughness = 0.35;
       material.onBeforeCompile = shader => {
         shader.vertexShader = 'varying vec2 vStrand;\n' + shader.vertexShader.replace(
           '#include <begin_vertex>', '#include <begin_vertex>\nvStrand = uv;');
         shader.fragmentShader = 'varying vec2 vStrand;\n' + shader.fragmentShader.replace('#include <map_fragment>', `
-          float u = vStrand.x;
-          float strand = 0.42 * sin(237.0 * u) + 0.34 * sin(721.0 * u);
-          float detail = 1.0 - smoothstep(0.002, 0.009, fwidth(u));
-          float tips = 1.0 - smoothstep(0.0, 1.0, vStrand.y);
-          float gold = clamp(0.39 + tips * 0.40 + 0.105 * sin(41.0 * u) + detail * 0.27 * strand, 0.0, 1.0);
-          diffuseColor.rgb = mix(vec3(0.066,0.032,0.016), vec3(0.72,0.455,0.20), gold * gold);
+          // Integer U selects the lock, fractional U spans its cross section.
+          float shade = floor(vStrand.x) * 0.01;
+          float u = fract(vStrand.x) + 0.012 * sin(vStrand.y * 11.0 + shade * 22.0);
+          float tips = smoothstep(0.06, 0.84, 1.0 - vStrand.y);
+          float px = fwidth(vStrand.x);
+          float fibres = sin(55.0 * u + shade * 13.0) * (1.0 - smoothstep(0.018, 0.064, px))
+                       + sin(153.0 * u) * (1.0 - smoothstep(0.007, 0.024, px));
+          float gold = clamp(0.045 + 0.54 * shade + 0.425 * tips + 0.08 * sin(15.0 * u + shade * 31.0)
+                           + 0.10 * fibres, 0.0, 1.0);
+          diffuseColor.rgb = mix(vec3(0.058,0.024,0.011), vec3(0.88,0.51,0.237), gold * gold);
+        `).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+          // Break up the reflection across individual fibres.
+          #ifdef USE_ANISOTROPY
+            normal = normalize(normal + tbn[0] * (0.115 * fibres));
+          #endif
         `);
       };
-      return hairFinish(material);
+      return hairFinish(material, true);
     }
     const facialHair = /eyebrow|eyelash/i.test(source.name);
     material.color.multiplyScalar(0.74);
@@ -84,11 +94,11 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, isK
       material.onBeforeCompile = shader => {
         shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
           float strand = sqrt(max(diffuseColor.r, 0.0));
-          diffuseColor.rgb = vec3(0.060,0.031,0.012) + strand * vec3(0.58,0.36,0.165);
+          diffuseColor.rgb = vec3(0.040,0.019,0.008) + strand * vec3(0.31,0.18,0.085);
         `);
       };
     }
-    if (!facialHair) return hairFinish(material);
+    if (!facialHair) return hairFinish(material, source.name === 'Human.swept');
     // The thin brow atlas loses most of its fractional coverage in the mip chain.
     if (source.map && /eyebrow006/i.test(source.name)) {
       material.onBeforeCompile = (shader) => {
@@ -127,7 +137,7 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, isK
 
 /** Dry hair scatters light, saturated locks darken and catch narrow highlights.
  * The uniform volume follows the actual cut, including the moving tips. */
-function hairFinish(material: MeshPhysicalMaterial) {
+function hairFinish(material: MeshPhysicalMaterial, curls: boolean) {
   const before = material.onBeforeCompile;
   material.customProgramCacheKey = () => 'surfer-hair-' + material.name;
   material.onBeforeCompile = (shader, renderer) => {
@@ -137,12 +147,12 @@ function hairFinish(material: MeshPhysicalMaterial) {
         #ifdef OCEAN_CONTACT
           float soaked = smoothstep(0.0, 0.93, vMoisture);
           diffuseColor.rgb *= mix(vec3(1.09), vec3(0.43, 0.39, 0.36), soaked);
-          roughnessFactor = mix(min(0.74, roughnessFactor + 0.09), 0.28, soaked);
+          roughnessFactor = mix(min(0.74, roughnessFactor + 0.09), ${curls ? 0.39 : 0.28}, soaked);
         #endif`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
         #if defined(OCEAN_CONTACT) && defined(USE_CLEARCOAT)
-          material.clearcoat = mix(0.025, 0.32, soaked * soaked);
-          material.clearcoatRoughness = mix(0.48, 0.19, soaked);
+          material.clearcoat = mix(0.025, ${curls ? 0.11 : 0.32}, soaked * soaked);
+          material.clearcoatRoughness = mix(0.48, ${curls ? 0.33 : 0.19}, soaked);
         #endif`);
   };
   return material;

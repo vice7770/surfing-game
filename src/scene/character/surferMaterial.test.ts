@@ -35,6 +35,18 @@ describe('surfer materials', () => {
     expect(lashes.clearcoat).toBe(0);
   });
 
+  it.each(['Human.curls', 'Human.locks'])('shades %s along the strand and retains ocean contact', name => {
+    const source = new MeshStandardMaterial();
+    source.name = name;
+    const hair = wetMaterial(source, 'cards', true);
+    expect(hair.anisotropy).toBeGreaterThan(0);
+    expect(hair.transparent).toBe(false);
+    const shader = compile(hair);
+    expect(shader.vertexShader).toContain('vStrand = uv');
+    expect(shader.fragmentShader).toContain('fract(vStrand.x)');
+    expect(shader.fragmentShader).toContain('vMoisture');
+  });
+
   it('cuts hair cards out by alpha instead of blending them', () => {
     const hair = wetMaterial(new MeshStandardMaterial({ color: '#806040', transparent: true }), 'cards');
     expect(hair.transparent).toBe(false);

@@ -16,7 +16,7 @@ export const BEACH_DETAIL = {
 
 /** Keep scanned materials local to a beach visit. The procedural finish also
  * covers slow or failed loads. A preset switch retires pending requests. */
-export function beachMaterials(root: Group, grain: Texture, sunHeight: number) {
+export function beachMaterials(root: Group, grain: Texture, sunHeight: number, roots?: Texture) {
   const wood = new MeshStandardMaterial({ roughness: 0.6, map: grain });
   // The GLB has grain-aligned UVs and vertex visibility baked in Blender.
   const timber = hazeMaterial(new MeshStandardMaterial({ roughness: 0.62, map: grain, vertexColors: true }));
@@ -35,19 +35,24 @@ export function beachMaterials(root: Group, grain: Texture, sunHeight: number) {
     shader.uniforms.waterSunDirection = { value: sun };
     shader.uniforms.canyonSandDetail = canyonSandDetailMap();
     shader.uniforms.sandTide = { value: 0 };
+    shader.uniforms.duneRoots = { value: roots ?? null };
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
         varying vec3 vSeabedWorld;
         varying float vSeabedSand;
-        varying float vSlope;`)
+        varying float vSlope;
+        varying vec2 vRootUv;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vSeabedWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;
         vSeabedSand = 1.0;
+        vRootUv = vec2(uv.x * (4.0 / 6.0), 0.5 + uv.y / 60.0);
         vSlope = smoothstep(0.18, 0.68, uv.x);`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
         varying vec3 vSeabedWorld;
         varying float vSlope;
+        varying vec2 vRootUv;
+        uniform sampler2D duneRoots;
         uniform vec3 waterSunDirection;
         ${sandTexturePars}`)
       .replace('#include <map_fragment>', `
@@ -55,7 +60,14 @@ export function beachMaterials(root: Group, grain: Texture, sunHeight: number) {
           float grain = dot(texture2D(map, vMapUv).rgb, vec3(0.2126, 0.7152, 0.0722));
           diffuseColor.rgb *= 1.0 + vSlope * clamp((grain - 0.24) * 0.48, -0.07, 0.07);
         #endif
-        ${sandTextureFragment(false)}`)
+        ${sandTextureFragment(false)}
+        // Use the same sun as the beach. The tufts cast a short soft shade
+        // down-sun and the denser contact stays directly below their roots.
+        vec2 towardSun = vec2(waterSunDirection.z, -waterSunDirection.x) * vec2(1.0 / 6.0, 1.0 / 240.0);
+        towardSun *= 0.18 / max(0.35, waterSunDirection.y);
+        float contact = texture2D(duneRoots, vRootUv).r;
+        float shade = texture2D(duneRoots, vRootUv + towardSun).r;
+        diffuseColor.rgb *= 1.0 - 0.36 * contact - 0.18 * shade;`)
       .replace('#include <opaque_fragment>', `
         outgoingLight = mix(diffuseColor.rgb, outgoingLight, 0.32 * vSlope);
         #include <opaque_fragment>`);

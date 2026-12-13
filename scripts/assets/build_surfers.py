@@ -76,10 +76,17 @@ def build(recipe):
     proxy = fit(asset("proxymeshes", recipe["proxy"], "proxy"), basemesh, "Proxymeshes", "NONE")
     HumanService.set_character_skin(asset("skins", recipe["skin"], "mhmat"), basemesh, bodyproxy=proxy, skin_type="GAMEENGINE")
     TargetService.bake_targets(basemesh)
-    if recipe.get("style") == "swept":
+    curls = recipe.get("style") == "curls"
+    if curls:
         sys.path.insert(0, os.path.dirname(__file__))
         from swept_hair import swept_hair
         swept_hair(hair)
+        # GLB export_apply would strip the curl shape keys. Bake MPFB's
+        # helper mask separately to keep the exact same playable body.
+        bpy.context.view_layer.objects.active = basemesh
+        for modifier in list(basemesh.modifiers):
+            if modifier.type == "MASK":
+                bpy.ops.object.modifier_apply(modifier=modifier.name)
     basemesh.name = "LOD0"
     proxy.name = "LOD1"
     rig.name = "Armature"
@@ -91,8 +98,8 @@ def build(recipe):
             image.scale(round(width * factor), round(height * factor))
     path = os.path.join(OUT, f"{recipe['id']}.glb")
     bpy.ops.export_scene.gltf(
-        filepath=path, export_format="GLB", use_visible=False, export_yup=True, export_apply=True,
-        export_skins=True, export_animations=False, export_morph=False, export_tangents=False,
+        filepath=path, export_format="GLB", use_visible=False, export_yup=True, export_apply=not curls,
+        export_skins=True, export_animations=False, export_morph=curls, export_morph_normal=True, export_tangents=False,
         export_image_format="WEBP", export_image_quality=85, export_materials="EXPORT",
     )
     return {"id": recipe["id"], "file": f"surfers/{recipe['id']}.glb", "sex": recipe["sex"],

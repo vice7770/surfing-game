@@ -6,8 +6,10 @@ import {
 import type { ConcretePreset } from '../game/Settings';
 import { BEACH_DETAIL, beachMaterials } from './BeachMaterials';
 import { beachShade } from './BeachShade';
+import { shoreGulls } from './ShoreGulls';
+import { medaoWind } from './MedaoWind';
 import { medaoPavilion } from './MedaoPavilion';
-import { azulejos, canopyPanel, marramTuft, rackBoard } from './MedaoDetails';
+import { azulejos, canopyPanel, duneRoots, marramTuft, plantMarram, rackBoard } from './MedaoDetails';
 import { BAR_SETBACK, DUNE_OFFSET, type beachGround } from '../game/BeachGround';
 
 type Ground = ReturnType<typeof beachGround>;
@@ -125,12 +127,8 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
       3.16, 0.55, 0.014, 0.014, 0, 0, 0.0195 * (i + 0.5));
   }
   batches = landscape;
-  // An offshore wind indicator on the seaward corner.
+  // The sleeve turns around this mast in the selected wind.
   add(fitting, cream, -3.48, 3.73, 1.65, 0.048, 2.45, 0.048);
-  for (let i = 0; i < 7; i++) {
-    const r = 0.27 - i * 0.026;
-    add(post, i % 2 ? cream : clay, -3.58 - i * 0.19, 4.73 - i * 0.045, 1.65, r, 0.205, r, 0, 0, 1.8);
-  }
   batches = fallback;
   add(box, navy, 0, 3.41, 2.15, 5.3, 0.88, 0.13);
   timber(0, 3.88, 2.15, 5.4, 0.065, 0.19);
@@ -333,6 +331,9 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
   }
   const bladeShape = marramTuft();
   const grass = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.93 });
+  const { sleeve, updateWind } = medaoWind(x, z, grass);
+  const gulls = shoreGulls();
+  root.add(sleeve, gulls.group);
   const vertices: number[] = [];
   const indices: number[] = [];
   const uv: number[] = [];
@@ -368,7 +369,7 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
       const size = 0.48 + 0.78 * rand();
       const centre = v + 0.72 * (rand() - 0.5);
       const green = rand() > 0.45;
-      add(bladeShape, green ? '#999544' : '#d5b467', u, profile(u) - 0.04, centre,
+      add(bladeShape, green ? '#999544' : '#d5b467', u, 0, centre,
         size, size * (0.73 + 0.44 * rand()), size, 0, rand() - 0.5);
       // Low, spreading clumps around the larger tufts near the crossing.
       // Keep the taller windward blades out of the steps and walking path.
@@ -377,7 +378,7 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
         const a = u + (rand() - 0.5) * 0.71;
         const b = centre + (rand() - 0.5) * 0.82;
         const spread = size * (0.63 + 0.42 * rand());
-        add(bladeShape, green ? '#818039' : '#cbb16e', a, profile(a) - 0.027, b,
+        add(bladeShape, green ? '#818039' : '#cbb16e', a, 0, b,
           spread, 0.25 + 0.38 * rand(), spread, 0, rand() * 2 - 1);
       }
     }
@@ -405,7 +406,10 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
   }
   const grainMap = new CanvasTexture(grain);
   grainMap.colorSpace = SRGBColorSpace;
-  const finishes = beachMaterials(root, grainMap, sunHeight);
+  const tufts = landscape.get(bladeShape)!.transforms;
+  plantMarram(tufts, vertices, columns, DUNE_OFFSET);
+  const roots = duneRoots(tufts, DUNE_OFFSET);
+  const finishes = beachMaterials(root, grainMap, sunHeight, roots);
   const pavilion = medaoPavilion(root, basic, board, finishes.timber, sunHeight < 0.25, model => {
     shadeMap.setPavilion(model);
     shadeMap.update(finishes.sun, detail);
@@ -415,6 +419,7 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
     const { blades } = BEACH_DETAIL[next];
     bladeShape.setDrawRange(0, blades * 18);
     detail = next;
+    gulls.setDetail(next);
     finishes.setDetail(next);
     pavilion.setDetail(next);
     shadeMap.update(finishes.sun, next);
@@ -436,6 +441,10 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
   }
   return {
     root, blocked, setDetail,
+    update(time: number, wind: number) {
+      updateWind(time, wind);
+      gulls.update(time, wind);
+    },
     setSun(direction: Vector3) {
       finishes.sun.copy(direction);
       shadeMap.update(direction, detail);
@@ -455,6 +464,9 @@ export function canyonBar(ground: Ground, detail: ConcretePreset, sunHeight: num
         if (child instanceof Mesh && !(child instanceof InstancedMesh)) child.geometry.dispose();
       });
       for (const geometry of new Set([...fallback.keys(), ...landscape.keys()])) geometry.dispose();
+      sleeve.material.dispose();
+      gulls.dispose();
+      roots.dispose();
       grass.dispose();
       material.dispose();
       grainMap.dispose();

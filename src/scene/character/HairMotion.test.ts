@@ -37,13 +37,13 @@ it('shares bend geometry but keeps independent motion and drops it on teleports 
   a.head.position.x = 0.05;
   a.hair.update(1 / 60);
   expect(a.weights[0]).toBeLessThan(-0.005);
-  expect(b.weights).toEqual([0, 0, 0, 0, 0, 0]);
+  expect(b.weights).toEqual(Array(8).fill(0));
   a.head.position.x = 75;
   a.hair.update(1 / 60);
-  expect(a.weights).toEqual([0, 0, 0, 0, 0, 0]);
+  expect(a.weights).toEqual(Array(8).fill(0));
   a.head.position.x += 0.1;
   a.hair.update(1);
-  expect(a.weights).toEqual([0, 0, 0, 0, 0, 0]);
+  expect(a.weights).toEqual(Array(8).fill(0));
 });
 
 it('keeps the same swing at 30, 60 and 120 fps', () => {
@@ -91,4 +91,61 @@ it('keeps the crown fixed through both bends and avoids pegging the ends at crui
   }
   expect(weights[1]).toBeGreaterThan(-0.032);
   expect(weights[1]).toBeLessThan(-0.004);
+});
+
+it('separates dry tips, gathers wet locks and moves the highlights without moving the roots', () => {
+  const geo = new BufferGeometry();
+  geo.setAttribute('position', new Float32BufferAttribute([0, 1.75, 0, -0.07, 1.5, -0.08, 0.07, 1.5, -0.08], 3));
+  geo.setAttribute('normal', new Float32BufferAttribute([0, 1, 0, 0, 0, -1, 0, 0, -1], 3));
+  const { hair, weights } = fixture(geo);
+  hair.environment(6, 0, 0);
+  for (let i = 0; i < 60; i++) hair.update(1 / 60);
+  expect(weights[6]).toBeGreaterThan(0);
+  expect(Math.abs(weights[7])).toBeGreaterThan(0);
+  const fan = geo.morphAttributes.position![6];
+  expect(fan.getX(1)).toBeCloseTo(-fan.getX(2));
+  expect(geo.morphAttributes.normal![1].getY(1)).toBeLessThan(0);
+  for (const normal of geo.morphAttributes.normal!) expect(normal.getY(0)).toEqual(0);
+  hair.environment(6, 1, 0);
+  for (let i = 0; i < 60; i++) hair.update(1 / 60);
+  expect(weights[6]).toBeLessThan(0);
+  hair.reset();
+  expect(weights).toEqual(Array(8).fill(0));
+});
+
+it('preserves the wet curl shape through wind, drying, pauses and shared geometry', () => {
+  const geo = new BufferGeometry();
+  geo.setAttribute('uv', new Float32BufferAttribute([25.5, 1, 25.5, 0, 61.2, 0], 2));
+  geo.setAttribute('normal', new Float32BufferAttribute([0, 1, 0, 0, 0, 1, 0, 0, -1], 3));
+  const shape = new Float32BufferAttribute([0, 0, 0, 0.01, -0.02, 0, 0, -0.01, 0], 3);
+  const tilt = new Float32BufferAttribute([0, 0, 0, 0.15, 0, 0, 0, 0.04, 0], 3);
+  geo.morphTargetsRelative = true;
+  geo.morphAttributes.position = [shape];
+  geo.morphAttributes.normal = [tilt];
+  const a = fixture(geo), b = fixture(geo);
+  expect(geo.morphAttributes.position).toHaveLength(9);
+  expect(geo.morphAttributes.position[8]).toBe(shape);
+  expect(geo.morphAttributes.normal[8]).toBe(tilt);
+  const bend = geo.morphAttributes.position[0];
+  expect(bend.getX(0)).toBe(0);
+  expect(bend.getX(1)).toBeGreaterThan(0);
+  expect(bend.getX(1)).toBeLessThan(bend.getX(2));
+
+  a.hair.update(0);
+  a.hair.environment(4, 1, 1);
+  a.hair.update(1 / 60);
+  expect(a.weights[8]).toBeGreaterThan(0);
+  expect(a.weights[8]).toBeLessThan(0.5);
+  for (let i = 0; i < 60; i++) a.hair.update(1 / 60);
+  expect(a.weights[8]).toBeCloseTo(1, 3);
+  expect(b.weights).toEqual(Array(9).fill(0));
+  a.hair.update(1);
+  expect(a.weights.slice(0, 8)).toEqual(Array(8).fill(0));
+  expect(a.weights[8]).toBe(1);
+  a.hair.environment(4, 0, 0);
+  for (let i = 0; i < 60; i++) a.hair.update(1 / 60);
+  expect(a.weights[8]).toBeCloseTo(0, 3);
+  expect(a.weights[1]).toBeGreaterThan(0);
+  a.hair.reset();
+  expect(a.weights).toEqual(Array(9).fill(0));
 });

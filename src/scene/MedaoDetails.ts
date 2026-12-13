@@ -1,4 +1,4 @@
-import { BufferGeometry, CanvasTexture, Float32BufferAttribute, Mesh, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace } from 'three';
+import { BufferGeometry, CanvasTexture, DataTexture, Float32BufferAttribute, LinearFilter, LinearMipmapLinearFilter, RedFormat, Mesh, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace } from 'three';
 import { BEACH_BOARD_SHAPE } from './board/beachBoardShape';
 
 /** One striped canvas gore. Fabric dips between the ribs and hangs below the rim. */
@@ -98,6 +98,7 @@ export function azulejos() {
 export function marramTuft() {
   const shape = new BufferGeometry();
   const vertices: number[] = [];
+  const bendWeights: number[] = [];
   const colors: number[] = [];
   const indices: number[] = [];
   for (let blade = 0; blade < 32; blade++) {
@@ -109,10 +110,11 @@ export function marramTuft() {
     const straw = blade % 5 === 0;
     for (let row = 0; row <= 3; row++) {
       const t = row / 3;
-      const r = spread * (0.32 + t * t);
+      const r = spread * (0.14 + 0.18 * t + t * t);
       const width = 0.018 * (1 - 0.97 * t);
       for (const sign of [-1, 1]) {
-        vertices.push(dx * r + sign * dz * width + 0.24 * t * t, height * t - 0.075 - bend * t ** 4, dz * r - sign * dx * width);
+        bendWeights.push(t * t);
+        vertices.push(dx * r + sign * dz * width + 0.055 * t * t, height * t - 0.075 - bend * t ** 4, dz * r - sign * dx * width);
         const light = 0.15 + 0.83 * t;
         colors.push(light * (straw ? 1 : 0.71), light, light * (straw ? 0.9 : 0.67));
       }
@@ -121,8 +123,55 @@ export function marramTuft() {
     }
   }
   shape.setAttribute('position', new Float32BufferAttribute(vertices, 3));
+  shape.setAttribute('bladeTip', new Float32BufferAttribute(bendWeights, 1));
   shape.setAttribute('color', new Float32BufferAttribute(colors, 3));
   shape.setIndex(indices);
   shape.computeVertexNormals();
   return shape;
+}
+
+/** Root density over the 6 × 240 m grass strip, from the actual instance
+ * transforms. One small, single-channel texture for the whole dune. */
+export function duneRoots(transforms: number[], start: number) {
+  const width = 64, height = 2048;
+  const bytes = new Uint8Array(width * height);
+  for (let i = 0; i < transforms.length; i += 16) {
+    const u = transforms[i + 12] - start, v = transforms[i + 14] + 120;
+    const r = 0.1 + 0.25 * transforms[i + 5];
+    const x0 = Math.max(0, Math.floor((u - r) * width / 6));
+    const y0 = Math.max(0, Math.floor((v - r) * height / 240));
+    const x1 = Math.min(width, Math.ceil((u + r) * width / 6));
+    const y1 = Math.min(height, Math.ceil((v + r) * height / 240));
+    for (let y = y0; y < y1; y++) {
+      for (let x = x0; x < x1; x++) {
+        const d2 = (((x + 0.5) * 6 / width - u) ** 2 + ((y + 0.5) * 240 / height - v) ** 2) / (r * r);
+        const k = x + width * y;
+        bytes[k] = Math.max(bytes[k], Math.round(255 * Math.max(0, 1 - d2) ** 2));
+      }
+    }
+  }
+  const map = new DataTexture(bytes, width, height, RedFormat);
+  map.magFilter = LinearFilter;
+  map.minFilter = LinearMipmapLinearFilter;
+  map.generateMipmaps = true;
+  map.needsUpdate = true;
+  return map;
+}
+
+
+/** Place each tuft on the triangle under its jittered centre. Dune columns
+ * are half a metre apart and rows run from -120 to 120 m along the beach. */
+export function plantMarram(transforms: number[], vertices: number[], columns: number, start: number) {
+  const lastRow = vertices.length / (3 * columns) - 1;
+  for (let i = 0; i < transforms.length; i += 16) {
+    const u = Math.max(0, Math.min(columns - 1, (transforms[i + 12] - start) * 2));
+    const v = Math.max(0, Math.min(lastRow, transforms[i + 14] + 120));
+    const col = Math.min(columns - 2, Math.floor(u)), row = Math.min(lastRow - 1, Math.floor(v));
+    const corner = 3 * (row * columns + col) + 1;
+    const a = vertices[corner], b = vertices[corner + 3];
+    const c = vertices[corner + 3 * columns], d = vertices[corner + 3 * columns + 3];
+    const du = u - col, dv = v - row;
+    const surface = du > dv ? a + du * (b - a) + dv * (d - b) : a + dv * (c - a) + du * (d - c);
+    transforms[i + 13] = surface - 0.045 * Math.hypot(transforms[i], transforms[i + 2]);
+  }
 }

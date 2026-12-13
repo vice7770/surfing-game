@@ -2,6 +2,7 @@ import { BufferAttribute, Group, Matrix4, Texture, Vector3, type Bone, type Mate
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import type { SprayPoints } from '../SprayPoints';
 import { SurferWetness, type OceanLevel } from './SurferWetness';
 import { HairMotion } from './HairMotion';
 import { PosedBody } from '../rig/posedBody';
@@ -127,7 +128,7 @@ export class SkinnedSurfer {
         mesh.material = dressMaterial(wetMaterial(source, 'skin', isKai), this.colors, eyeCentre, isKai);
         this.bodies.push(mesh);
       } else {
-        if (/^Human\.(braid01|ponytail01|locks|swept|short01|short04)$/.test(source.name)) {
+        if (/^Human\.(braid01|ponytail01|curls|locks|swept|short01|short04)$/.test(source.name)) {
           this.cuts.push(mesh);
           if (!source.name.includes('short')) looseHair.push(mesh);
         }
@@ -141,11 +142,15 @@ export class SkinnedSurfer {
     this.setOutfit(this.outfit);
   }
 
+  get runoff() {
+    return this.exposure?.runoff;
+  }
+
   /** Read the finished pose after the renderer has received this frame's sea. */
-  updateOcean(time: number, level: OceanLevel, wind: number): void {
+  updateOcean(time: number, level: OceanLevel, wind: number, spray?: readonly SprayPoints[], board?: Group): void {
     const exposure = this.exposure ??= new SurferWetness(this.bodies, this.cuts);
-    exposure.update(time, level, this.refreshPose);
-    this.hair?.environment(wind, exposure.hair?.moisture ?? 0, exposure.hair?.immersed ?? 0);
+    exposure.update(time, level, this.refreshPose, spray, board);
+    this.hair?.environment(wind, exposure.hair?.moisture ?? 0, exposure.hair?.immersed ?? 0, time);
   }
 
   resetOcean(): void {
@@ -167,7 +172,7 @@ export class SkinnedSurfer {
     this.hair?.atTime(state.clock);
     if (!cameraPosition) return;
     const far = cameraPosition.distanceTo(state.boardPosition) > this.lodDistance;
-    // Retain the textured underlayer when the individual locks become subpixel.
+    // Keep the curl silhouette and hide just the fine strands at a distance.
     if (this.locks) this.locks.visible = !far;
     for (const body of this.bodies) body.visible = body.name === 'LOD1' ? far : !far;
   }
@@ -193,5 +198,6 @@ export class SkinnedSurfer {
       geometry.setAttribute('outfitCoverage', new BufferAttribute(coverage, 4));
       setOutfitColors(body.material as never, shown);
     }
+    this.exposure?.body.bindRunoff();
   }
 }
