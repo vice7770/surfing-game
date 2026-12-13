@@ -1,4 +1,5 @@
 import { Color, Vector3, MeshPhysicalMaterial, RepeatWrapping, Texture, TextureLoader, type MeshStandardMaterial } from 'three';
+import { strandStyles } from './hairStyles';
 
 export interface OutfitColors {
   suit: Color;
@@ -46,11 +47,12 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, isK
     material.clearcoatNormalMap = source.normalMap;
     material.clearcoatNormalScale.setScalar(0.35);
   } else if (role === 'cards') {
-    if (source.name === 'Human.curls' || source.name === 'Human.locks') {
+    const style = strandStyles[source.name];
+    if (style) {
       // UVs authored in Blender run across each lock and down to its tip.
       material.anisotropy = 0.43;
       material.roughness = 0.48;
-      material.specularIntensity = 0.37;
+      material.specularIntensity = style.specular;
       material.clearcoat = 0.12;
       material.clearcoatRoughness = 0.35;
       material.onBeforeCompile = shader => {
@@ -64,9 +66,9 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, isK
           float px = fwidth(vStrand.x);
           float fibres = sin(55.0 * u + shade * 13.0) * (1.0 - smoothstep(0.018, 0.064, px))
                        + sin(153.0 * u) * (1.0 - smoothstep(0.007, 0.024, px));
-          float gold = clamp(0.045 + 0.54 * shade + 0.425 * tips + 0.08 * sin(15.0 * u + shade * 31.0)
+          float tint = clamp(0.045 + 0.54 * shade + 0.425 * tips + 0.08 * sin(15.0 * u + shade * 31.0)
                            + 0.10 * fibres, 0.0, 1.0);
-          diffuseColor.rgb = mix(vec3(0.058,0.024,0.011), vec3(0.88,0.51,0.237), gold * gold);
+          diffuseColor.rgb = mix(vec3(${style.root}), vec3(${style.tip}), tint * tint);
         `).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
           // Break up the reflection across individual fibres.
           #ifdef USE_ANISOTROPY
@@ -97,6 +99,16 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, isK
           diffuseColor.rgb = vec3(0.040,0.019,0.008) + strand * vec3(0.31,0.18,0.085);
         `);
       };
+    }
+    if (source.name === 'Human.short01' || source.name === 'Human.short04') {
+      // The short fitted cards sit in shadow between the locks and scalp.
+      material.specularIntensity = 0.16;
+      material.onBeforeCompile = shader => {
+        shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+          diffuseColor.rgb = vec3(0.005,0.003,0.002) + sqrt(max(diffuseColor.r, 0.0)) * vec3(0.04,0.022,0.013);
+        `);
+      };
+      return hairFinish(material, true);
     }
     if (!facialHair) return hairFinish(material, source.name === 'Human.swept');
     // The thin brow atlas loses most of its fractional coverage in the mip chain.
@@ -137,7 +149,7 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, isK
 
 /** Dry hair scatters light, saturated locks darken and catch narrow highlights.
  * The uniform volume follows the actual cut, including the moving tips. */
-function hairFinish(material: MeshPhysicalMaterial, curls: boolean) {
+function hairFinish(material: MeshPhysicalMaterial, layered: boolean) {
   const before = material.onBeforeCompile;
   material.customProgramCacheKey = () => 'surfer-hair-' + material.name;
   material.onBeforeCompile = (shader, renderer) => {
@@ -147,12 +159,12 @@ function hairFinish(material: MeshPhysicalMaterial, curls: boolean) {
         #ifdef OCEAN_CONTACT
           float soaked = smoothstep(0.0, 0.93, vMoisture);
           diffuseColor.rgb *= mix(vec3(1.09), vec3(0.43, 0.39, 0.36), soaked);
-          roughnessFactor = mix(min(0.74, roughnessFactor + 0.09), ${curls ? 0.39 : 0.28}, soaked);
+          roughnessFactor = mix(min(0.74, roughnessFactor + 0.09), ${layered ? 0.39 : 0.28}, soaked);
         #endif`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
         #if defined(OCEAN_CONTACT) && defined(USE_CLEARCOAT)
-          material.clearcoat = mix(0.025, ${curls ? 0.11 : 0.32}, soaked * soaked);
-          material.clearcoatRoughness = mix(0.48, ${curls ? 0.33 : 0.19}, soaked);
+          material.clearcoat = mix(0.025, ${layered ? 0.11 : 0.32}, soaked * soaked);
+          material.clearcoatRoughness = mix(0.48, ${layered ? 0.33 : 0.19}, soaked);
         #endif`);
   };
   return material;

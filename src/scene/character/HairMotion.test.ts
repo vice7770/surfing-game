@@ -3,13 +3,14 @@ import { expect, it } from 'vitest';
 import { BONES } from '../rig/humanoidBones';
 import { HairMotion } from './HairMotion';
 
-function fixture(geo = new BufferGeometry()) {
+function fixture(geo = new BufferGeometry(), materialName = '') {
   const head = new Bone();
   head.name = BONES.head;
   if (!geo.hasAttribute('position')) geo.setAttribute('position', new Float32BufferAttribute([
     0, 1.75, 0, 0, 1.56, 0.09, 0, 1.5, -0.07,
   ], 3));
   const mesh = new SkinnedMesh(geo);
+  if (!Array.isArray(mesh.material)) mesh.material.name = materialName;
   mesh.bind(new Skeleton([head]));
   const hair = new HairMotion([mesh], 1.64);
   return { mesh, head, hair, weights: mesh.morphTargetInfluences! };
@@ -148,4 +149,21 @@ it('preserves the wet curl shape through wind, drying, pauses and shared geometr
   expect(a.weights[1]).toBeGreaterThan(0);
   a.hair.reset();
   expect(a.weights).toEqual(Array(9).fill(0));
+});
+
+it('limits wind displacement for the shorter cuts and keeps each pair of layers together', () => {
+  function tip(name: string) {
+    const geo = new BufferGeometry();
+    geo.setAttribute('uv', new Float32BufferAttribute([1, 1, 1, 0.5, 1, 0], 2));
+    geo.morphTargetsRelative = true;
+    geo.morphAttributes.position = [new Float32BufferAttribute(new Float32Array(9), 3)];
+    fixture(geo, name);
+    return geo.morphAttributes.position[0].getX(2);
+  }
+  const short = tip('Human.coils'), long = tip('Human.sidesweep');
+  expect(short).toBeGreaterThan(0);
+  expect(short).toBeLessThan(long);
+  expect(long).toBeLessThan(tip('Human.curls'));
+  expect(short).toBe(tip('Human.coilsFine'));
+  expect(long).toBe(tip('Human.sidesweepFine'));
 });
