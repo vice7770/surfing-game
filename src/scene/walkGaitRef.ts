@@ -26,11 +26,13 @@ export function walkGaitMode(search?: string, enabled?: boolean): WalkGaitMode {
  */
 export const WALK_SMOOTH_TUNING = {
   landAhead: { female: 0.44, male: 0.44 } as Record<SurferSex, number>,
-  followFrom: 0.14,
-  followTo: 0.36,
-  contactKnee: 9 * Math.PI / 180,
-  /** The hips' planned vertical speed at contact, m/s. */
-  contactRate: 0.15,
+  /** Round 6 (round 5: 0.14 and 0.36): the planted leg carries the hips alone over this share of its stride. */
+  followFrom: 0.18,
+  followTo: 0.32,
+  /** The knee at contact (round 6: 10 deg; round 5: 9). */
+  contactKnee: 10 * Math.PI / 180,
+  /** The hips' planned vertical speed at contact, m/s (round 6: falling at 0.15; round 5: rising at 0.15). */
+  contactRate: -0.15,
   /** How much of round 4's landing-speed match the swing keeps (its stretch overreached the leg before contact). */
   landingMatch: 1,
   /**
@@ -46,12 +48,48 @@ export const WALK_SMOOTH_TUNING = {
   approachRate: 1,
   /** The hips' plan holds the contact as a waypoint only while it is further off than this (s); nearer, it plans to the end alone. */
   waypointFrom: 0.009,
-  /** Whether the heel rocker starts at the swing's own turn (1) or from rest (0). */
-  heelRoll: 1,
+  /** How fast the heel rocker starts, as a share of the swing's own turn (round 6: 3; round 5: 1; 0 from rest). */
+  heelRoll: 3,
   /** The share of a stance over which the planted leg's reach comes to cap the hips. */
   capFrom: 0.08,
-  /** Added to the run's landing pitch (+ toes down, rad): round 4 added 5 deg (the heel at 15 deg toes up). */
-  landPitch: 5 * Math.PI / 180,
+  /**
+   * Added to the run's landing pitch (+ toes down, rad): round 4 and 5 added 5 deg (the heel at 15 deg toes up); round 6
+   * takes off about 2.9 deg (the heel at about 23 deg toes up), so the heel rocker carries the ankle on further.
+   */
+  landPitch: -0.05,
+  /** Walk round 6: the trailing stance knee (deg) at the other leg's contact (50 %), where it starts to bend from, and at toe-off. */
+  trailKnee: 10,
+  trailFrom: 0.42,
+  toeOffKnee: 30,
+  /** Walk round 6: the hips' bridge as round 5's interpolating polynomial (0) or the path of least snap (1). */
+  planner: 1,
+  /** Walk round 6: the bridge is held (not re-planned) this close before the contact (s). */
+  contactHold: 0.06,
+  /** Walk round 6: whether the swinging foot lands where the leg meets the sand from the held bridge (1) or not (0). */
+  landMatch: 1,
+  /** Walk round 6: how far the landing may move to meet the leg (m), and whether only once the bridge is held (1). */
+  landShift: 0.04,
+  landHeld: 1,
+  /** Walk round 6: whether the swing's approach brings the ankle in about the hip joint (1) or straight (0). */
+  polar: 1,
+  /** Walk round 6: the straightest the polar approach brings the knee (deg), and how softly (m). */
+  polarKnee: 5,
+  polarWidth: 0.001,
+  /** Walk round 6: whether a leaving foot's speed leaves out the hips' planned rise (1) or not (0). */
+  leaveRise: 1,
+  /** Walk round 6: the share of the stride by which the landed foot comes flat (round 4 and 5: 0.08). */
+  flatAt: 0.11,
+  /** Walk round 6: how long the speed must have held before a bridge takes the path of least snap (s). */
+  steadyAfter: 0.3,
+  /**
+   * Walk round 6: off a steady walk, whether the swinging foot lands where the leg meets the sand from the hips as
+   * they are, coming down at `startSink` m/s (1), and how far it may land from the walk's landing (m).
+   */
+  startMeet: 1,
+  startSink: 0.3,
+  startShift: 0.12,
+  /** Walk round 6: off a steady walk, how fast the swinging leg's approach takes the hips to be coming down at contact (m/s). */
+  startRate: -0.4,
 };
 
 /** His choice: the free arm's swing range as a scale on the reference default (1). Only the stills tool changes it. */
@@ -160,9 +198,20 @@ export function curve(keys: readonly (readonly [number, number])[], startSlope?:
  */
 const STANCE_KNEE = curve([[0, 4], [0.12, 14], [0.3, 5.5], [0.42, 5], [0.5, 10], [0.62, 35]], 0, 220);
 
+let smoothStance: { key: string; curve: (x: number) => number } | undefined;
+/** Walk round 6 (`?walkGait=smooth`): the stance knee with the trailing leg's bend at the other's contact (`trailKnee`). */
+function smoothStanceCurve(): (x: number) => number {
+  const t = WALK_SMOOTH_TUNING;
+  const key = `${t.trailKnee},${t.trailFrom},${t.toeOffKnee}`;
+  if (smoothStance?.key !== key) {
+    smoothStance = { key, curve: curve([[0, 4], [0.12, 14], [0.3, 5.5], [t.trailFrom, 5], [0.5, t.trailKnee], [0.62, t.toeOffKnee]], 0, 220) };
+  }
+  return smoothStance.curve;
+}
+
 /** The stance knee, rad, with the loading bend scaled to `load` (rad) and to the walk's amplitude (0-1). */
-export function stanceKnee(share: number, load: number, amplitude: number): number {
-  const k = STANCE_KNEE(share) * DEG;
+export function stanceKnee(share: number, load: number, amplitude: number, smooth = false): number {
+  const k = (smooth ? smoothStanceCurve() : STANCE_KNEE)(share) * DEG;
   const base = 4 * DEG;
   return base + (k - base) * (load / (14 * DEG)) * amplitude;
 }

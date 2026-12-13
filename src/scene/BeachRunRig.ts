@@ -80,6 +80,10 @@ export interface SmoothHipPlan {
   aNow: number;
   /** The hips' planned speed at contact (m/s), or NaN for none. */
   vC: number;
+  /** Walk round 6: the leading leg's jerk at the bridge's end (m/s^3). */
+  jE: number;
+  /** Walk round 6: whether the walk has held its speed long enough for a bridge of least snap (else round 5's). */
+  steady: boolean;
   /** How much each foot is on the sand (0 in the air, coming in to 1 over the start of its stance). */
   planted: Record<Side, number>;
 }
@@ -87,7 +91,7 @@ export interface SmoothHipPlan {
 export function createRunPose(): BeachRunPose {
   return { hipSide: 0, hipHeight: 0, hipForward: 0, pelvisYaw: 0, lean: 0, roll: 0, chestYaw: 0, headYaw: 0, armSwing: 0, elbow: 0.35, trunkLine: 0, handRun: 0, gripDirection: new Vector3(1, 0, 0), dt: 1 / 60,
     ref: 0, kneeTarget: { left: 0, right: 0 }, kneeWeight: { left: 0, right: 0 }, pushSolve: { left: 0, right: 0 }, pelvisDrop: 0,
-    plan: { on: false, owner: 'left', bridge: false, tauC: -1, dC: 0, tauE: 0, dE: 0, vE: 0, aE: 0, vNow: 0, aNow: 0, vC: NaN, planted: { left: 0, right: 0 } } };
+    plan: { on: false, owner: 'left', bridge: false, tauC: -1, dC: 0, tauE: 0, dE: 0, vE: 0, aE: 0, vNow: 0, aNow: 0, vC: NaN, jE: 0, steady: false, planted: { left: 0, right: 0 } } };
 }
 
 const SIDES = ['left', 'right'] as const;
@@ -113,8 +117,12 @@ const KNEE_FLOOR = 2.5 * Math.PI / 180;
 /** Walk round 4: the furthest a leg counts its foot out for the hips (the squared share of its reach, 45 deg). */
 const ACROSS_CAP = 0.5;
 const PUSH_MAX = 66 * Math.PI / 180;
-/** Walk round 5: the swinging knee's soft reach limit, from and to (deg). */
-export const REACH_SMOOTH = [12, 4];
+/** Walk round 5: the swinging knee's soft reach limit, from and to (deg; round 6 from 8 to 3, round 5 from 12 to 4). */
+export const REACH_SMOOTH = [8, 3];
+/** Walk round 6: the same limit while the walk starts, stops or changes pace (round 5's), deg. */
+export const REACH_UNSTEADY = [12, 4];
+/** Walk round 6: how long the swinging knee's reach limit takes to ease between the two, s. */
+const STEADY_EASE = 0.25;
 
 function softplus(x: number, k: number): number {
   return x > 20 * k ? x : k * Math.log1p(Math.exp(x / k));
@@ -172,19 +180,34 @@ export class BeachRunRig {
   private planY = 0;
   private planV = 0;
   private planA = 0;
+  private planJ = 0;
   private planReady = false;
   /** Walk round 5: the owner's last two heights while the hips ride it (for its speed and acceleration). */
-  private readonly followed = { y1: 0, y2: 0, n: 0, dt: 0 };
+  private readonly followed = { y1: 0, y2: 0, y3: 0, n: 0, dt: 0 };
   /** Walk round 5: the gap left when the bridge hands the hips back to the owner, and how long it has been closing (s). */
   private readonly settle = { y: 0, v: 0, a: 0, t: Infinity };
   private wasBridge = false;
   /** Walk round 5: the bridge's polynomial (coefficients in time from a frame before it was planned) and the time along it. */
   private readonly poly: number[] = [];
+  private readonly snap: SnapPlan = { c1: [], c2: [], t1: 0, T: 0 };
   private polyT = 0;
   /** Walk round 5: how far the planned root rises over the next `dt` (m), 0 off the plan (the stepper's swing uses it). */
   planRise(dt: number): number {
     return this.planReady ? this.planV * dt + this.planA * dt * dt / 2 : 0;
   }
+  /**
+   * Walk round 6: how far the planned root rises from where it was last posed to `tau` s later (m), along the bridge of
+   * least snap as last planned (NaN off it, or with `held` until it is held): the stepper brings the swinging foot in
+   * to the hips as they will be.
+   */
+  planAhead(tau: number, held = false): number {
+    if (!this.planReady || !this.wasBridge || (held && !this.held) || this.snap.c1.length === 0 || this.polyT + tau > this.snap.T) return NaN;
+    return evalSnap(this.snap, this.polyT + tau).y - this.planY;
+  }
+  private held = false;
+  private snapMode = false;
+  /** Walk round 6: how steady the walk is for the swinging knee's reach limit (0 to 1, eased). */
+  private steadyW = 0;
   /** Walk round 5: the bridge's own peak jerk over its span as last planned (m/s^3), for measuring. */
   planJerk = 0;
   private readonly rotation = new Quaternion();
@@ -320,6 +343,7 @@ export class BeachRunRig {
     this.hips.position.copy(this.hips.parent!.worldToLocal(this.end.copy(this.target)));
     this.hips.updateMatrixWorld(true);
     if (!(pose.ref > 0) || !pose.plan.on) this.planReady = false;
+    if (pose.plan.on) this.steadyW += ((pose.plan.steady ? 1 : 0) - this.steadyW) * Math.min(1, Math.max(0, pose.dt) / STEADY_EASE);
     if (pose.ref > 0 && pose.plan.on) {
       // Walk round 5: the owner's height exactly in mid-stance, the planned bridge through a double support.
       const plan = pose.plan;
@@ -332,11 +356,13 @@ export class BeachRunRig {
         if (this.planReady && h.n >= 2 && Math.abs(pose.dt - h.dt) < 1e-9) {
           this.planV = (3 * own - 4 * h.y1 + h.y2) / (2 * dt);
           this.planA = (own - 2 * h.y1 + h.y2) / (dt * dt);
+          this.planJ = h.n >= 3 ? Math.max(-500, Math.min(500, (own - 3 * h.y1 + 3 * h.y2 - h.y3) / (dt * dt * dt))) : 0;
         } else {
+          this.planJ = 0;
           this.planV = plan.vNow;
           this.planA = plan.aNow;
         }
-        h.y2 = h.y1; h.y1 = own; h.n = this.planReady ? Math.min(2, h.n + 1) : 1; h.dt = pose.dt;
+        h.y3 = h.y2; h.y2 = h.y1; h.y1 = own; h.n = this.planReady ? Math.min(3, h.n + 1) : 1; h.dt = pose.dt;
         // Off the bridge onto the owner: the gap the bridge ended with (height, speed, acceleration) closes over
         // SETTLE_TIME on a quintic, rather than in a frame.
         const o = this.settle;
@@ -360,9 +386,29 @@ export class BeachRunRig {
       } else {
         this.followed.n = 0;
         this.settle.t = SETTLE_TIME;
-        if (!this.wasBridge) this.poly.length = 0;
+        if (!this.wasBridge) {
+          this.poly.length = 0;
+          this.snap.c1.length = 0;
+          // Walk round 6: a bridge entered at a steady walk follows the path of least snap to its end; one entered as
+          // the walk starts, stops or changes pace keeps round 5's (its contact moves as the stride does).
+          this.snapMode = WALK_SMOOTH_TUNING.planner === 1 && plan.steady;
+        }
         this.wasBridge = true;
         // Re-planned every frame until the last FREEZE_TIME, then held (a short horizon would magnify any change).
+        if (this.snapMode) {
+          // Walk round 6: the path of least snap, its jerk continuous from the hips' own.
+          // Re-planned every frame until the last FREEZE_TIME, then held.
+          const keep = this.snap.c1.length > 0 && (plan.tauE < FREEZE_TIME || (plan.tauC > 0 && plan.tauC < WALK_SMOOTH_TUNING.contactHold));
+          const next = keep ? evalSnap(this.snap, (this.polyT += dt))
+            : snapBridge(this.planY, this.planV, this.planA, this.planJ, dt, own + plan.dE, plan.vE, plan.aE, plan.jE, plan.tauE, plan.tauC, own + plan.dC, this.snap, plan.vC);
+          if (!keep) this.polyT = dt;
+          this.held = keep;
+          this.planY = next.y;
+          this.planV = next.v;
+          this.planA = next.a;
+          this.planJ = next.j;
+          this.planJerk = next.jerk;
+        } else {
         const frozen = this.poly.length > 0 && plan.tauE < FREEZE_TIME;
         const next = frozen ? evalPoly(this.poly, (this.polyT += dt))
           : bridgeStep(this.planY, this.planV, this.planA, dt, own + plan.dE, plan.vE, plan.aE, plan.tauE, plan.tauC > WALK_SMOOTH_TUNING.waypointFrom ? plan.tauC : -1, own + plan.dC, plan.vC, this.poly);
@@ -371,6 +417,7 @@ export class BeachRunRig {
         this.planV = next.v;
         this.planA = next.a;
         this.planJerk = next.jerk;
+        }
       }
       this.planReady = true;
       // A planted leg on its heel or flat cannot be straighter than CAP_SMOOTH's knee: the hips stay that much under it
@@ -576,8 +623,11 @@ export class BeachRunRig {
     const distance = this.direction.length();
     const length = (k: number) => Math.sqrt(leg.upperLength ** 2 + leg.lowerLength ** 2 + 2 * leg.upperLength * leg.lowerLength * Math.cos(k));
     // Walk round 5 keeps the landing knee off the straight (its plan lands it at the contact knee).
-    const soft = length((pose.plan.on ? REACH_SMOOTH[0] : 10) * Math.PI / 180);
-    const most = length((pose.plan.on ? REACH_SMOOTH[1] : 3) * Math.PI / 180);
+    // (Walk round 6: at a steady walk from REACH_SMOOTH's knees; starting, stopping or changing pace from round 5's,
+    // eased between them.)
+    const w = this.steadyW;
+    const soft = length((pose.plan.on ? REACH_UNSTEADY[0] + (REACH_SMOOTH[0] - REACH_UNSTEADY[0]) * w : 10) * Math.PI / 180);
+    const most = length((pose.plan.on ? REACH_UNSTEADY[1] + (REACH_SMOOTH[1] - REACH_UNSTEADY[1]) * w : 3) * Math.PI / 180);
     if (!(distance > soft)) return;
     const limited = soft + (most - soft) * Math.tanh((distance - soft) / (most - soft));
     const kept = distance + (limited - distance) * Math.min(1, pose.ref);
@@ -710,4 +760,90 @@ export function evalPoly(c: readonly number[], x: number): { y: number; v: numbe
     if (k >= 3) j += k * (k - 1) * (k - 2) * c[k] * x ** (k - 3);
   }
   return { y, v, a, jerk: Math.abs(j) };
+}
+
+/**
+ * Walk round 6: one frame along the hips' bridge as the path of least snap (the fourth derivative squared, summed over
+ * the span). It starts at the last frame (`dt` ago) with height `y`, speed `v`, acceleration `a` and jerk `j`, ends
+ * `tauE` s from now at `yE`, `vE`, `aE`, `jE`, and passes through `yC` at `tauC` if that is ahead (two septics joined
+ * with their first six derivatives continuous; one septic without it). So the hips' jerk is continuous at both ends
+ * and through the contact, and re-planning from the state it reaches gives back the same path. Returns the state now
+ * and the plan's largest jerk.
+ */
+export function snapBridge(y: number, v: number, a: number, j: number, dt: number, yE: number, vE: number, aE: number, jE: number, tauE: number, tauC: number, yC: number,
+  out?: SnapPlan, vC = NaN): { y: number; v: number; a: number; j: number; jerk: number } {
+  const T = tauE + dt;
+  if (out) out.c1.length = 0;
+  if (!(tauE > dt * 0.5)) return { y: yE, v: vE, a: aE, j: jE, jerk: 0 };
+  const waypoint = tauC > dt * 0.5 && tauC < tauE - dt * 0.5;
+  const t1 = waypoint ? tauC + dt : T;
+  const term = (x: number, k: number, d: number) => { if (k < d) return 0; let f = 1; for (let i = 0; i < d; i += 1) f *= k - i; return f * x ** (k - d); };
+  const head = [y, v, a / 2, j / 6];
+  // Unknowns: the first septic's a4..a7, then (with a waypoint) the second's b1..b7 (b0 = yC), or b1..b8 with the
+  // waypoint's speed set too (then b1 = vC, and the derivatives from the second on are continuous there).
+  const rate = waypoint && Number.isFinite(vC);
+  const ks2 = rate ? [1, 2, 3, 4, 5, 6, 7, 8] : [1, 2, 3, 4, 5, 6, 7];
+  const n = waypoint ? 4 + ks2.length : 4;
+  const m: number[][] = [];
+  const known1 = (x: number, d: number) => head.reduce((s, c, k) => s + c * term(x, k, d), 0);
+  const ends = [yE, vE, aE, jE];
+  if (!waypoint) {
+    for (let d = 0; d < 4; d += 1) m.push([...[4, 5, 6, 7].map((k) => term(T, k, d)), ends[d] - known1(T, d)]);
+  } else {
+    const S = T - t1;
+    const r = (cols1: number[], cols2: number[], value: number) => m.push([...cols1, ...cols2, value]);
+    const none = ks2.map(() => 0);
+    // Through the waypoint.
+    r([4, 5, 6, 7].map((k) => term(t1, k, 0)), none, yC - known1(t1, 0));
+    if (rate) {
+      r([4, 5, 6, 7].map((k) => term(t1, k, 1)), none, vC - known1(t1, 1));
+      r([0, 0, 0, 0], ks2.map((k) => term(0, k, 1)), vC);
+    }
+    // Continuous in its derivatives there: seg1^(d)(t1) - seg2^(d)(0) = 0.
+    for (let d = rate ? 2 : 1; d <= 6; d += 1) r([4, 5, 6, 7].map((k) => term(t1, k, d)), ks2.map((k) => -term(0, k, d)), -known1(t1, d));
+    // The end.
+    for (let d = 0; d < 4; d += 1) r([0, 0, 0, 0], ks2.map((k) => term(S, k, d)), ends[d] - yC * term(S, 0, d));
+  }
+  for (let col = 0; col < n; col += 1) {
+    let pivot = col;
+    for (let r = col + 1; r < n; r += 1) if (Math.abs(m[r][col]) > Math.abs(m[pivot][col])) pivot = r;
+    [m[col], m[pivot]] = [m[pivot], m[col]];
+    for (let r = col + 1; r < n; r += 1) {
+      const f = m[r][col] / m[col][col];
+      for (let k = col; k <= n; k += 1) m[r][k] -= f * m[col][k];
+    }
+  }
+  const x = new Array<number>(n).fill(0);
+  for (let r = n - 1; r >= 0; r -= 1) {
+    let sum = m[r][n];
+    for (let k = r + 1; k < n; k += 1) sum -= m[r][k] * x[k];
+    x[r] = sum / m[r][r];
+  }
+  const c1 = [...head, ...x.slice(0, 4)];
+  const c2 = waypoint ? [yC, ...x.slice(4)] : [];
+  if (out) { out.c1.push(...c1); out.c2.length = 0; out.c2.push(...c2); out.t1 = t1; out.T = T; }
+  const p = (t: number, d: number) => (t <= t1 || !waypoint ? c1.reduce((s, c, k) => s + c * term(t, k, d), 0) : c2.reduce((s, c, k) => s + c * term(t - t1, k, d), 0));
+  let jerk = 0;
+  for (let i = 0; i <= 24; i += 1) jerk = Math.max(jerk, Math.abs(p(T * i / 24, 3)));
+  return { y: p(dt, 0), v: p(dt, 1), a: p(dt, 2), j: p(dt, 3), jerk };
+}
+
+/** Walk round 6: a planned bridge kept for its last frames (the first septic up to `t1`, then the second). */
+export interface SnapPlan { c1: number[]; c2: number[]; t1: number; T: number }
+
+/** Walk round 6: a kept bridge's height, speed, acceleration and jerk at `t` (s from its start). */
+export function evalSnap(plan: SnapPlan, t: number): { y: number; v: number; a: number; j: number; jerk: number } {
+  const second = plan.c2.length > 0 && t > plan.t1;
+  const c = second ? plan.c2 : plan.c1;
+  const x = second ? t - plan.t1 : t;
+  const r = [0, 0, 0, 0];
+  for (let k = 0; k < c.length; k += 1) {
+    for (let d = 0; d < 4; d += 1) {
+      if (k < d) continue;
+      let f = 1;
+      for (let i = 0; i < d; i += 1) f *= k - i;
+      r[d] += c[k] * f * x ** (k - d);
+    }
+  }
+  return { y: r[0], v: r[1], a: r[2], j: r[3], jerk: Math.abs(r[3]) };
 }

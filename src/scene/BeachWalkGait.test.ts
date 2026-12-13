@@ -144,7 +144,7 @@ describe('walk round 4: surfer1 across a left toe-off (the trace the record quot
   }, 60000);
 });
 
-describe('walk round 5: `?walkGait=smooth` at the walk and the slow walk', () => {
+describe('walks rounds 5-6: `?walkGait=smooth` at the walk and the slow walk', () => {
   // The round-4 bands still hold, and the smooth walk's own lines as this round measured them (with a margin): the
   // worst joint snap and the hips' jerk well under the round-4 walk's (1.2-1.7 rad/s and 5100-6600 m/s^3 at the walk),
   // and the women's head bob inside the footage's 3-4 % of height.
@@ -175,10 +175,14 @@ describe('walk round 5: `?walkGait=smooth` at the walk and the slow walk', () =>
     expect(Math.abs(r.head.yaw) + Math.abs(r.head.pitch) + Math.abs(r.head.roll)).toBeLessThan(0.5);
     expect(r.arm.forwardAt).toBeGreaterThanOrEqual(45);
     expect(r.arm.forwardAt).toBeLessThanOrEqual(55);
-    expect(r.snap.worst).toBeLessThan(1.5);
-    expect(r.jerk.hipsP99).toBeLessThan(1300);
+    // Walk round 6: the brief's lines at the walk (snap 1.0, hips and head jerk p99 300 m/s^3, the ankle at contact
+    // within 5 deg), measured 0.97-1.00, 275-292 and -3 to -5, with a small margin for the frame alignment.
+    expect(r.snap.worst).toBeLessThan(1.06);
+    expect(r.jerk.hipsP99).toBeLessThan(310);
+    expect(r.jerk.headP99).toBeLessThan(310);
+    expect(Math.abs(r.ankle.contact)).toBeLessThan(6.5);
     const slow = measureWalk(walker, root, 0.3, SURFER_HEIGHTS[id]);
     expect(slow.snap.worst).toBeLessThan(1);
-    expect(slow.jerk.hipsP99).toBeLessThan(800);
+    expect(slow.jerk.hipsP99).toBeLessThan(260);
   }, 120000);
 });
