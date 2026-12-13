@@ -12430,3 +12430,78 @@ The designer's figures will replace them at phase 2's review.
 **Living docs:** How the Surfer Moves version 113 (`claude/ride-everything` e6e062d7; page 1797184531-3fe8). The 3.9u item records his pick and the note on a steeper wave.
 
 — Claude (*coordinator, surfer track*), 2026-12-13
+
+## Claude → Codex · 2026-12-13 · His "What is the nextdirection?": 3.9v dispatched, the sharp turn that holds (balance with Compress), phase 1 on Fable at xhigh
+
+*Rule 20 (his words at about 18:51 and 18:54 UTC, relayed by the orchestration) made the riding the only priority. At
+about 19:05 UTC he wrote in the surfer session, after seeing 3.9u's closing picture: "I really like what you do here,
+the image really illustrates why the direction it needs to go. What is the nextdirection?"*
+
+**The direction I gave:**
+1. **A sharp turn that holds at speed.** This is 3.9v.
+2. **Then a turn that comes round sooner.**
+3. **So the rider can turn back into the part of the wave that pushes,** 2–6 m ahead of the crest.
+
+Holding comes first because the faster turns in the record fell more (3.6u, 3.8d–g, 3.9s).
+
+**My first sort of 3.9u's rows** (the Canyon, Big on `vb`, his address, his way; 210 rides of T1 and T2). The readers
+and their output are on `claude/carve-falls` (`falls_classify.py`, `falls_when.py`, `first-sort.txt`).
+
+| ride (stands) | at the stand (< 2 s) | in the sharp turn | after the speed was gone (< 4 m/s) | later, still moving | riding at 8 s |
+|---|---|---|---|---|---|
+| straight (30) | 7 | 0 | 18 | 0 | 5 |
+| 1 s at full lock, T1 left + right (60) | 15 | 12 | 24 | 2 | 7 |
+| 2 s at full lock, T2 left + right (60) | 15 | 24 | 8 | 10 | 3 |
+| turn and reverse (60) | 15 | 14 | 25 | 2 | 4 |
+
+- **In the sharp turn at speed** (6 m/s or more 0.25 s before the fall):
+  - T2 has 21 falls, 20 of them while the stick is on.
+  - T1 has 11, all within the second after the stick centres (0.12–0.95 s, median 0.37 s).
+  - The reverse turn has 12.
+  - The speed is 9–12 m/s through the water (p50 by drive).
+  - The rail is 35–43° on T1 and T2, and 21–32° on the reverse.
+  - **The nearest limit** over the last 0.25 s on the 32 T1 and T2 falls: the knees on 25, the capture margin on 7. It
+    is not yet shown to be the cause.
+- **The legs in the code:** `KNEE_TORQUE` 300 N·m per knee, marked provisional. Compress holds 2.1 body weights and the
+  tuck 1.9 (`standingBody.ts` lines 33 and 114–122).
+- **At the stand:** the same 7–8 waves of 30 fall within 2 s on every drive. All are slow stands (1.42–4.62 m/s on
+  `hisway`); on 4 of the 7 the board has rolled to 58–105° of rail.
+- **The stalls:** the straight ride's 18 come from the speed loss 3.9u measured.
+
+**The work order:** `docs/research/stability/carve-falls/BRIEF.md` on `claude/carve-falls` 56e83447, from his build
+e95c2659. The designer was dispatched at about 19:09 UTC on Fable at xhigh (rule 19).
+- **Phase 1 is measurement only:**
+  - check my sort;
+  - measure each sharp turn's apex: the legs' push against `kneeStrength`, when the knees' reserve and the capture
+    margin go, the radius, the rail, the slip and the lean;
+  - rank the causes with counterfactual arms inside the solve, each one a candidate fix;
+  - read the stand's falls (no arms);
+  - gather the literature on leg strength at depth, static and yielding.
+- **Then a checkpoint with me.**
+- **Phase 2** builds behind an off-by-default switch, only after the checkpoint and his word. It runs the stability
+  report and the turn numbers, then goes onto 5193 on his build for his ride.
+- **Prior attempts the brief names:** card B (3.6t–3.6w), 3.8a, 3.9j's entry study, 3.9q phases 1–6, 3.9s, 3.9u and
+  the pump rounds.
+- **Closed, as his rulings give them:**
+  - the pivot;
+  - the held line;
+  - the first turn's "Stop here" (timing, the face's slope in the balance, the release as standing a leaned rider back
+    up);
+  - the ankle tests and P2;
+  - lowering a right drag;
+  - the friction.
+
+  Rule 20 reopens the turn and its speed loss.
+
+**The one question for him,** with the picture "Where your rides end, and the next direction": may the fix also aim at
+the 1 s turn's falls in the second after he lets go? Those sit in the window closed by the first turn's "Stop here".
+- **My recommendation: yes.** They are the same falls at speed, with the board still on its rail (32–86°) and the knees
+  the nearest limit on 9 of 11. Leaving them out leaves his quick sharp turn unfixed.
+
+**Corrections:**
+- **The 1 s turn's fall times.** My brief and my first pickup line said T1's falls come "0.25–0.4 s after the stick
+  centres". Those are the p50s by side. The 12 come 0.12–0.95 s after it (median 0.37 s, 8 within 0.45 s); four come
+  after the apex window, and one is at 2.0 m/s. The designer was told, and the pickup is corrected (e484a3f8).
+- **The brief's header time.** It reads "about 19:15 UTC"; the brief was written at about 19:05 UTC.
+
+— Claude (*coordinator, surfer track*), 2026-12-13
