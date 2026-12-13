@@ -84,6 +84,8 @@ export interface RiderPlacement {
 }
 
 export interface RideSessionOptions {
+  /** Check for a swamped board on the continuous peeling face. */
+  washOff?: boolean;
   stance?: StanceName;
   /** How the paddler's hands meet water outrunning them (`AttachedRiderOptions.stroke`; 'old': the `?stroke=old` dev switch). */
   stroke?: 'feather' | 'old';
@@ -289,6 +291,8 @@ export class RideSession {
   private readonly duckOld: boolean;
   /** 'off' (`?snap=off`): Snap's input is ignored. */
   private readonly snapOff: boolean;
+  private readonly washOff: boolean;
+  private swampedTime = 0;
   /** The fall body's linear momentum and centre of mass as it started, for continuity checks. */
   readonly started = { momentum: new Vector3(), center: new Vector3() };
   private field?: SurfWaterBodyField;
@@ -305,6 +309,7 @@ export class RideSession {
     });
     this.duckOld = options.duckBody === 'old';
     this.snapOff = options.snap === 'off';
+    this.washOff = options.washOff === true;
     this.rider = new AttachedRider(this.board.shape, {
       stance: options.stance, ...(options.stroke ? { stroke: options.stroke } : {}), ...(options.extension ? { extension: options.extension } : {}),
       ...(options.snapQuick ? { snapQuick: options.snapQuick } : {}), ...(options.snapPivot ? { snapPivot: options.snapPivot } : {}),
@@ -379,6 +384,7 @@ export class RideSession {
    * lying on it (spec L2). The rider mounts moving with the board.
    */
   place(placement: RiderPlacement, water: SurfWater): void {
+    this.swampedTime = 0;
     const at = new Vector3(placement.x, 0, placement.z);
     const { heading } = placement;
     // Put in moving water, a body drifts with it: the board starts with the surface water's velocity,
@@ -434,6 +440,24 @@ export class RideSession {
     if (this.board.reefStrikeAge <= REEF_STRIKE_WINDOW) this.rider.relabelSeparation('reef');
   }
 
+  /** Use the bulk water surface under the barrel. A buried rail, crouch or
+   * spray over the rider does not mean the board has gone under. */
+  private swamped(water: SurfWater): boolean {
+    if (this.phase !== 'standing') return false;
+    // A rider can go head first over a rail with the deck still dry. Include
+    // the upper body's lean and twist, which the rigid mass centres omit.
+    const chest = this.renderPoint(1, this.pelvis);
+    if (chest.y < water.surfaceAt(chest.x, chest.z)) {
+      const head = this.renderPoint(2, this.pelvis);
+      if (head.y < water.surfaceAt(head.x, head.z)) return true;
+    }
+    if (!this.rider.stalledAndAfloat) return false;
+    const hip = this.renderPoint(0, this.pelvis);
+    if (hip.y >= water.surfaceAt(hip.x, hip.z)) return false;
+    const deck = this.board.toWorld({ x: 0, y: deckHeight(this.board.shape, 0), z: 0 }, this.pelvis);
+    return deck.y < water.surfaceAt(deck.x, deck.z);
+  }
+
   step(dt: number, water: SurfWater, input: RideInput): void {
     const { rider, board, surfer } = this;
     this.time += dt;
@@ -462,6 +486,12 @@ export class RideSession {
     // climbs were calibrated on.
     board.plateAllowed = this.ducking;
     board.step(dt, water);
+    if (this.washOff) {
+      // Allow transient contact through chop. Release before the normal
+      // handoff so the swimmer and leash take over in this very step.
+      this.swampedTime = this.swamped(water) ? this.swampedTime + dt : 0;
+      if (this.swampedTime >= 0.05) this.separate('lost board');
+    }
     // The reserve drains while the rider sprint-paddles, and refills at anything else, on the board or off it.
     this.reserve.step(dt, sprinting);
     if (this.ducking) {

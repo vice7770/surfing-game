@@ -16,6 +16,7 @@ import { LocalSurfZone, type SurfZoneHost } from './SurfZoneHost';
 import { alongShoreOf, rideLineupAlong, rideLineupOffset, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { encodeSurfZoneState } from '../wave/surfZoneState';
 import { POOL_REF } from '../wave/pool';
+import { RIDER_SNAPSHOT } from '../wave/SurfZoneRunner';
 
 const quick = { alongShore: 40, dx: 2, fineSpacing: 2, coarseSpacing: 4, spinUpPeriods: 1, componentCount: 8 };
 
@@ -2131,6 +2132,42 @@ describe('PhysicalMode', () => {
     expect(gpuTier).toHaveBeenCalled();
     mode.stop();
   }, 60_000);
+
+  it.each(['peeling', 'training'] as const)('uses the correct rider clock after a late %s pool snapshot', async waves => {
+    const water = new WaterSurface(new FlatSurfaceSource());
+    const mode = new PhysicalMode(new Scene());
+    const draw = vi.spyOn(mode.surfer, 'update');
+    const settings = physicalSettingsFor('pool', {
+      waves, swell: 'big', tide: 'mid', wind: 'calm', time: 'midday',
+    }, { stage: 2, compute: 'cpu' });
+    try {
+      expect(await mode.start(settings, 1, water, quick)).toBe(true);
+      mode.update(1 / 60);
+      const oldPosition = mode.board.position.clone();
+      // Four simulation steps arrive together on a fast display.
+      mode.advance(4, { paddle: true, popUp: false, steer: 0 });
+      mode.update(1 / 120);
+      const { board, rider, status } = mode.host!.snapshot;
+      const latest = new Vector3().fromArray(board);
+      const drawn = draw.mock.lastCall![0];
+      expect(latest.distanceTo(oldPosition)).toBeGreaterThan(0);
+      if (waves === 'peeling') {
+        expect(drawn.clock).toBe(status.seaTime);
+        expect(mode.board.position).toEqual(latest);
+        expect(mode.board.quaternion.toArray()).toEqual(Array.from(board.slice(3, 7)));
+        drawn.points.forEach((point, i) => {
+          expect(point).toEqual(new Vector3().fromArray(rider, RIDER_SNAPSHOT.points + 3 * i));
+        });
+      } else {
+        expect(drawn.clock).toBeLessThan(status.seaTime);
+        expect(mode.board.position.distanceTo(latest)).toBeGreaterThan(0);
+      }
+    } finally {
+      draw.mockRestore();
+      mode.stop();
+      water.dispose();
+    }
+  });
 
   it('shows the physical sea on the shared water surface and frames its break', async () => {
     const scene = new Scene();

@@ -2602,6 +2602,12 @@ export class AttachedRider {
     return this.upright && this.phase === 'standing' && this.banked;
   }
 
+  /** The board has stalled and the water supports most of the rider's weight.
+   * The airborne lip contributes drag but no buoyancy. */
+  get stalledAndAfloat(): boolean {
+    return !this.planing && this.buoyancy.y > 0.5 * this.mass * WATER.gravity;
+  }
+
   /**
    * The new surfer standing (`rider: 'new'`, step 3.1): the body is free along the board too, its speed along its
    * forward axis the ninth unknown of the board's solve (`StandingBody`). Step 3.2: free across as well with no drive

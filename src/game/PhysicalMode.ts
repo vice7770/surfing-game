@@ -2122,7 +2122,6 @@ export class PhysicalMode {
   update(dt: number): void {
     const { host } = this;
     if (!host) return;
-    // The board, the rider and the camera's target are drawn between physics snapshots (the riding-body plan, step 1).
     const { status } = host.snapshot;
     const refreshVisuals = host !== this.visualHost || status !== this.visualStatus || this.visualsDirty
       || this.visualSprayLook !== this.spray.look || this.visualLipLook !== this.lipSheet.look;
@@ -2130,10 +2129,16 @@ export class PhysicalMode {
       this.track.reset();
       this.trackedHost = host;
     }
-    this.track.push(status.seaTime, host.snapshot.rider, host.snapshot.board);
-    const time = this.track.sample(dt, this.drawnRider, this.drawnBoard) ?? status.seaTime;
-    const pose = this.drawnBoard;
-    const rider = this.drawnRider;
+    // The peeling face and the moving lip both use the latest snapshot. Even
+    // one step of lag can draw the board and rider inside the steep face.
+    let time = status.seaTime;
+    let { board: pose, rider } = host.snapshot;
+    if (!this.poolWave) {
+      this.track.push(time, rider, pose);
+      time = this.track.sample(dt, this.drawnRider, this.drawnBoard) ?? time;
+      pose = this.drawnBoard;
+      rider = this.drawnRider;
+    }
     const riding = rider[RIDER_SNAPSHOT.present] > 0;
     // Follow the rider's body once it is in the water, the board while it rides.
     const fallen = riding && rider[RIDER_SNAPSHOT.phase] === RIDER_PHASES.indexOf('fallen');
