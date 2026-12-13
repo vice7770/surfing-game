@@ -5,6 +5,12 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 18:49 UTC (surfer track): his "dont do it, codex is still working no need to measure now". No turn measurement on the Peeling tube.**
+  - **The question it answers:** "Measure turns on the Peeling tube?" Before answering, he asked whether the tube reaches the Canyon or the other spots. It does not: it is Wave Pool only, and every change in 010a0e35 is gated on it.
+  - **What it means:**
+    - Nothing is dispatched, and the surfer track stays idle.
+    - The probe on the tube waits until Codex has finished the pool and he asks for it.
+    - It is not offered again unasked.
 - **Status, 2026-12-13, about 18:44 UTC (surfer track): he asked "any news on the playable part of the game? any turn balance improvements?". Turns and balance have no news; the Peeling tube is the steeper wave 3.9u's note waited for. The question goes to him.**
   - **Playable news today:**
     - the Wave Pool's Peeling tube (Codex, solo);
