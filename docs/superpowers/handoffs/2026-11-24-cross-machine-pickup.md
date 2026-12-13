@@ -21,7 +21,10 @@
     - **Phase 1:** why the sea slows to about 0.36 at his pulled-back camera on Ultra at full size, and why the G7 guard does not step there. It checks in after this phase.
     - **Phase 2:** a fix behind a switch, with the off path byte-identical.
     - **Pass lines:** 60 fps with the sea at 0.99 or better on Ultra, at three cameras. High is unchanged.
-    - **Merging it** into his build needs his word.
+    - **Merging it:** at about 00:42 he said "Yes, if it passes".
+      - If it passes my review, I merge it into his build and add its switch to his address.
+      - Passing means: Ultra at 60 fps with the sea at 0.99 or better at three cameras; High unchanged; the off path byte-identical.
+      - Otherwise it waits for him.
   - **Both builders share the GPU-timing lock.** G16 holds it at most about 20 minutes at a time.
 - **Status, 2026-12-12, about 20:32 UTC (look and beach tracks): two fixes in his build at his pre-authorization ("Yes, if it passes", about 19:20).**
   - **His ride build is `claude/ride-look-legs` 4e9b7f64,** served on 5193 since about 20:31. It adds two merges to 7522d3c3:
