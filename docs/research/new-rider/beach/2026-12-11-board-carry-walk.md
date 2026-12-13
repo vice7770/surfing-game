@@ -995,3 +995,32 @@ The sheets are made by `walk4/walk-sheet.html` (served by the dev server) throug
 - Default (switch off): BeachRun3 41, BeachWalkRun 32, BeachWalkSwitchOff 5, BeachWalkGaitOff 5, BeachWalkFull 28, BeachWalker 12, CanyonBar 3, BeachFootprints 2, BeachGround 3, Controls 49, SkinnedSurfer 7, HairMotion 5: all pass.
 - `BeachWalkGait.test.ts` (new): 17 pass. It holds the phase-1 measurement, the round-4 guards on every body and the surfer1 toe-off trace.
 - With `ref` forced on for the round-3 files: as in the pass table (two round-3 walk bands fail by design; every contact, route, sand, bar and board test passes).
+
+### Coordinator's review of walk round 4 (2026-12-13, 03:19 UTC)
+
+*Claude coordinator (Opus 5.5). The builder's text above stands as written.*
+
+- **The branch.** `claude/beach-walk-4` (`b79941e6`) is his build (`c70366fe`) plus the walk only, so it fast-forwards from his build.
+  - The code changes stay inside the beach walker: `BeachRunRig.ts`, `BeachRunStepper.ts` and `BeachWalker.ts`, plus the new `walkGaitRef.ts`, `beachGaitLab.ts` and their tests.
+  - No ride, wave or water file changed.
+  - The privacy grep of the branch's additions is clean.
+- **My re-run,** in a separate checkout, under the shared lock from 03:16 to 03:19 UTC:
+  - `tsc --noEmit` is clean.
+  - 14 files and 209 tests pass, among them `BeachWalkGaitOff` (with the switch off, the walk matches digests recorded on `bb2523f4` before any round-4 code) and `BeachWalkSwitchOff`.
+- **The sheets,** viewed beside the reference footage.
+  - With `?walkGait=ref` the walker lands heel first with the toes up, stands on a straight leg at mid-stance, and pushes off with a bent knee instead of today's locked one.
+  - The free arm swings with the elbow bent forward, as the reference man's does.
+  - Today's walk looks crouched beside it.
+  - At the default size the free arm reaches further forward than at ×0.6. The default is the reference's measured range.
+- **The lines,** accepted as reported, not as passed:
+  - The brief's snap line (1 rad/s per 1/240 s frame) and its jerk line (of the order of today's slow walk) are not met, though both improve four- to twentyfold.
+  - The women's head bob is 4.3–4.4 % H, against a band of 3–4.
+  - The ankle at contact reads −9 to −14°, against about 0.
+  - Board clearance drops 1–2 mm on surfer1–3 (surfer1 to 1 mm). That is still inside the test's line.
+  - The test file's snap and jerk bounds (2.5 rad/s, and a hips jerk p99 of 10 000 m/s³) guard this round's measured worst against regression. They are not the brief's lines.
+- **Frame rate.** From the builder's run with his full address, 03:02–03:06 UTC:
+  - Every row runs at 60 fps.
+  - At Ultra the sea runs at 0.982 walking and 0.987–0.988 running, whether the switch is on or off, so the walk code costs nothing.
+  - Whether 0.98 on the walk is inside the Ultra round's pass line has gone to that round.
+- **The hips' follow option,** which the builder measured and left out, existed only in a scratch file. It is kept here as `walk4/hips-follow-option.patch`, against this branch's `BeachRunRig.ts` at 14 Hz, so it is not lost. It is not applied.
+- **Status:** not merged. His word decides whether `?walkGait=ref` goes into his build, and he chooses the arm size and the hips' follow.

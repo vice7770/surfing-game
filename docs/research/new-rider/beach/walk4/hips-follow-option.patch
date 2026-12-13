@@ -1,0 +1,53 @@
+--- a/src/scene/BeachRunRig.ts
++++ b/src/scene/BeachRunRig.ts
+@@ -78,6 +78,8 @@
+ const HANDOVER = 0.1;
+ const KNEE_FLOOR = 2.5 * Math.PI / 180;
+ /** Walk round 4: the steepest a pushing foot rolls up on its ball, rad. */
++/** Walk round 4: how quickly the hips follow the legs' height (Hz). */
++const HIP_SETTLE = 14;
+ /** Walk round 4: the furthest a leg counts its foot out for the hips (the squared share of its reach, 45 deg). */
+ const ACROSS_CAP = 0.5;
+ const PUSH_MAX = 66 * Math.PI / 180;
+@@ -132,6 +134,9 @@
+   readonly thighLength: number;
+   readonly shinLength: number;
+   private hipDrop = 0;
++  /** Walk round 4: the hips' height off their offset, smoothed (a critically damped follow), and its rate. */
++  private hipSettle = NaN;
++  private hipSettleRate = 0;
+   private readonly rotation = new Quaternion();
+   private readonly parent = new Quaternion();
+   private readonly world = new Quaternion();
+@@ -264,6 +269,7 @@
+     this.avatar.localToWorld(this.target);
+     this.hips.position.copy(this.hips.parent!.worldToLocal(this.end.copy(this.target)));
+     this.hips.updateMatrixWorld(true);
++    if (!(pose.ref > 0)) this.hipSettle = NaN;
+     if (pose.ref > 0) {
+       // Walk round 4: the hips as high as the weighted legs' knee targets allow (a smooth minimum, so a leg that
+       // starts to count does not move them in a jump), blended with `hipHeight` by `ref`.
+@@ -289,7 +295,22 @@
+         any = true;
+       }
+       if (any && sum > 0) {
+-        const y = this.target.y - SOFT_MIN * Math.log(sum);
++        let lower = -SOFT_MIN * Math.log(sum);
++        // The legs' corners (a landing, a toe-off) reach the hips through a follow at HIP_SETTLE Hz, as a body's mass
++        // and soft joints carry them: the bob keeps its size, the jolt at each corner goes.
++        const dt = Math.max(0, pose.dt);
++        if (!Number.isFinite(this.hipSettle) || dt <= 0) { this.hipSettle = lower; this.hipSettleRate = 0; }
++        else {
++          const w = 2 * Math.PI * HIP_SETTLE;
++          const steps = Math.max(1, Math.ceil(dt * 480));
++          for (let i = 0; i < steps; i += 1) {
++            const h = dt / steps;
++            this.hipSettleRate += (w * w * (lower - this.hipSettle) - 2 * w * this.hipSettleRate) * h;
++            this.hipSettle += this.hipSettleRate * h;
++          }
++          lower = this.hipSettle;
++        }
++        const y = this.target.y + lower;
+         this.target.y += (y - this.target.y) * Math.min(1, pose.ref);
+         this.hips.position.copy(this.hips.parent!.worldToLocal(this.end.copy(this.target)));
+         this.hips.updateMatrixWorld(true);
