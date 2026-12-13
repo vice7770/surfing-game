@@ -104,14 +104,15 @@ export function marramTuft() {
     const angle = blade * 2.4;
     const dx = Math.cos(angle), dz = Math.sin(angle);
     const spread = 0.12 + 0.34 * ((blade * 13) % 31) / 31;
-    const height = 0.96 - spread + 0.14 * Math.sin(blade * 1.7);
+    const height = 0.93 - spread + 0.21 * Math.sin(blade * 1.7);
+    const bend = 0.08 + 0.21 * Math.sin(blade * 2.71);
     const straw = blade % 5 === 0;
     for (let row = 0; row <= 3; row++) {
       const t = row / 3;
-      const r = spread * (0.18 + t * t);
-      const width = 0.024 * (1 - 0.96 * t);
+      const r = spread * (0.32 + t * t);
+      const width = 0.018 * (1 - 0.97 * t);
       for (const sign of [-1, 1]) {
-        vertices.push(dx * r + sign * dz * width + 0.17 * t * t, height * t - 0.075, dz * r - sign * dx * width);
+        vertices.push(dx * r + sign * dz * width + 0.24 * t * t, height * t - 0.075 - bend * t ** 4, dz * r - sign * dx * width);
         const light = 0.15 + 0.83 * t;
         colors.push(light * (straw ? 1 : 0.71), light, light * (straw ? 0.9 : 0.67));
       }

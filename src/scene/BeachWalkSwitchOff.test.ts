@@ -40,6 +40,12 @@ const CODEX_DIGESTS: Record<string, { rig: string; walker: string; bar: string }
     walker: '9b16acacb527a6971b5f54da912c75b77d63aab7fe4bd73ec91bbcf64012b743',
     bar: '824ce93d574484c0224d9ba1a1c37094baac30f6cfd2129fa3aa27110c47d1c9',
   },
+  // First bind-pose baseline for the later Australian addition.
+  surfer5: {
+    rig: '4b55f151fbd62d44cf517434dac01f172ee17a2e14d5d614b25837c41c6e422f',
+    walker: '1707db6c39acab803525c3a2024b37addbe0f8b6f3a6e2d6ea80ade858a30a6c',
+    bar: '31075163c99e3257a052177925aa68facd4f226a79aa95baf992ba68790a6756',
+  },
 };
 
 function skeleton(id: SurferBody) {
@@ -139,7 +145,7 @@ async function barDigest(id: SurferBody): Promise<string> {
 
 afterEach(() => vi.restoreAllMocks());
 
-it.each(SURFER_BODIES.map(({ id }) => id))('poses %s exactly as today’s walk (de13c22b) with the switch off', async (id) => {
+it.each(SURFER_BODIES.map(({ id }) => id))('preserves the recorded walk for %s with the switch off', async (id) => {
   const rig = rigDigest(id);
   const walker = await walkerDigest(id);
   vi.restoreAllMocks();

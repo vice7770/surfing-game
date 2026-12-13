@@ -144,6 +144,7 @@ export const EN = {
   'surfer.sex.male': 'Man',
   'surfer.look.1': '1',
   'surfer.look.2': '2',
+  'surfer.look.3': 'Kai · AUS',
   'surfer.outfit.fullsuit': 'Full suit',
   'surfer.outfit.springsuit': 'Spring suit',
   'surfer.outfit.vestBikini': 'Vest and bikini',

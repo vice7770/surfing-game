@@ -22,6 +22,19 @@ describe('surfer materials', () => {
     expect(skin.transparent).toBe(false);
   });
 
+  it('preserves the skin normals under the film and gives neoprene its own reflected highlight', () => {
+    const normalMap = new Texture();
+    const source = new MeshStandardMaterial({ normalMap });
+    const body = dressMaterial(wetMaterial(source, 'skin'), DEFAULT_COLORS);
+    expect(body.clearcoatNormalMap).toBe(normalMap);
+    expect(body.clearcoatNormalScale.x).toBeLessThan(body.normalScale.x);
+    const shader = compile(body).fragmentShader;
+    expect(shader).toContain('material.clearcoat = mix(material.clearcoat, film, garmentA)');
+    expect(shader).toContain('material.clearcoatRoughness, clothRoughness, garmentB');
+    const lashes = wetMaterial(new MeshStandardMaterial({ name: 'eyelash' }), 'cards');
+    expect(lashes.clearcoat).toBe(0);
+  });
+
   it('cuts hair cards out by alpha instead of blending them', () => {
     const hair = wetMaterial(new MeshStandardMaterial({ color: '#806040', transparent: true }), 'cards');
     expect(hair.transparent).toBe(false);

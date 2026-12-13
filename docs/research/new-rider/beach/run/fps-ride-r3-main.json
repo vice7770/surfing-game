@@ -1,0 +1,390 @@
+{
+ "note": "Integration candidate claude/ride-r3-main at his full address, the 60 fps cap, under the shared GPU-timing lock (2026-12-13 01:14-01:19 UTC, on mains). Surf: the ride camera and his pulled-back camera (G15 driver, glow off). Beach: standing and running (round 2/3 driver).",
+ "surfHigh": {
+  "date": "2026-12-13T01:14:11.256Z",
+  "base": "http://127.0.0.1:5261/",
+  "his": "canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run",
+  "preset": "high",
+  "fit": {
+   "eye": [
+    -41.9,
+    120,
+    130
+   ],
+   "yaw": 158,
+   "pitch": -33.5
+  },
+  "swell": "Medium",
+  "window": "1512x982",
+  "browser": {
+   "dpr": 2,
+   "viewport": "1492x816",
+   "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+  },
+  "sampleSeconds": 10,
+  "settleSeconds": 3,
+  "rideWaitSeconds": 20,
+  "labWaitSeconds": 40,
+  "states": [
+   "off"
+  ],
+  "machineStart": {
+   "load": [
+    6.47,
+    3.91,
+    3.77
+   ],
+   "at": "2026-12-13T01:14:11.317Z"
+  },
+  "samples": [
+   {
+    "arm": "midday",
+    "round": 0,
+    "marker": "load",
+    "machine": {
+     "load": [
+      6.47,
+      3.91,
+      3.77
+     ],
+     "at": "2026-12-13T01:14:11.389Z"
+    }
+   },
+   {
+    "arm": "midday",
+    "camera": "ride",
+    "glow": false,
+    "round": 0,
+    "callbacks": 1200,
+    "drawnFrames": 600,
+    "drawnFps": 60,
+    "drawnGapP50": 16.7,
+    "drawnGapP95": 17.9,
+    "drawnGapMax": 18.5,
+    "longGaps": 0,
+    "displayIntervalP50": 8.3,
+    "cpuWorkP50": 1.8,
+    "cpuWorkP95": 2,
+    "drawsP50": 70,
+    "seaRate": 1,
+    "seaSamples": 600,
+    "seaTime": 87.597,
+    "canvas": "2611x1428",
+    "guard": {
+     "level": {
+      "cap60": false,
+      "scale": 1
+     },
+     "step": 0
+    },
+    "search": "midday",
+    "machine": {
+     "load": [
+      4.29,
+      3.68,
+      3.69
+     ]
+    }
+   },
+   {
+    "arm": "midday",
+    "camera": "his",
+    "glow": false,
+    "round": 0,
+    "callbacks": 1200,
+    "drawnFrames": 600,
+    "drawnFps": 60,
+    "drawnGapP50": 16.7,
+    "drawnGapP95": 17.9,
+    "drawnGapMax": 18.3,
+    "longGaps": 0,
+    "displayIntervalP50": 8.3,
+    "cpuWorkP50": 1.4,
+    "cpuWorkP95": 1.7,
+    "drawsP50": 34,
+    "seaRate": 1,
+    "seaSamples": 600,
+    "seaTime": 293.48,
+    "canvas": "2611x1428",
+    "guard": {
+     "level": {
+      "cap60": false,
+      "scale": 1
+     },
+     "step": 0
+    },
+    "search": "midday",
+    "machine": {
+     "load": [
+      3.55,
+      3.62,
+      3.66
+     ]
+    }
+   },
+   {
+    "arm": "midday",
+    "round": 0,
+    "marker": "lab",
+    "lab": "the default: the Canyon, practice"
+   }
+  ],
+  "machineEnd": {
+   "load": [
+    3.55,
+    3.62,
+    3.66
+   ],
+   "at": "2026-12-13T01:15:58.709Z"
+  }
+ },
+ "surfUltra": {
+  "date": "2026-12-13T01:16:01.187Z",
+  "base": "http://127.0.0.1:5261/",
+  "his": "canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run",
+  "preset": "ultra",
+  "fit": {
+   "eye": [
+    -41.9,
+    120,
+    130
+   ],
+   "yaw": 158,
+   "pitch": -33.5
+  },
+  "swell": "Medium",
+  "window": "1512x982",
+  "browser": {
+   "dpr": 2,
+   "viewport": "1492x816",
+   "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+  },
+  "sampleSeconds": 10,
+  "settleSeconds": 3,
+  "rideWaitSeconds": 20,
+  "labWaitSeconds": 40,
+  "states": [
+   "off"
+  ],
+  "machineStart": {
+   "load": [
+    5.83,
+    4.09,
+    3.83
+   ],
+   "at": "2026-12-13T01:16:01.246Z"
+  },
+  "samples": [
+   {
+    "arm": "midday",
+    "round": 0,
+    "marker": "load",
+    "machine": {
+     "load": [
+      5.83,
+      4.09,
+      3.83
+     ],
+     "at": "2026-12-13T01:16:01.332Z"
+    }
+   },
+   {
+    "arm": "midday",
+    "camera": "ride",
+    "glow": false,
+    "round": 0,
+    "callbacks": 1201,
+    "drawnFrames": 600,
+    "drawnFps": 60,
+    "drawnGapP50": 16.7,
+    "drawnGapP95": 17.5,
+    "drawnGapMax": 18.2,
+    "longGaps": 0,
+    "displayIntervalP50": 8.3,
+    "cpuWorkP50": 1.8,
+    "cpuWorkP95": 2.1,
+    "drawsP50": 70,
+    "seaRate": 1,
+    "seaSamples": 600,
+    "seaTime": 86.58,
+    "canvas": "3263x1785",
+    "guard": {
+     "level": {
+      "cap60": false,
+      "scale": 1
+     },
+     "step": 0
+    },
+    "search": "midday",
+    "machine": {
+     "load": [
+      4.21,
+      3.91,
+      3.78
+     ]
+    }
+   },
+   {
+    "arm": "midday",
+    "camera": "his",
+    "glow": false,
+    "round": 0,
+    "callbacks": 1163,
+    "drawnFrames": 582,
+    "drawnFps": 58.1,
+    "drawnGapP50": 16.7,
+    "drawnGapP95": 24.9,
+    "drawnGapMax": 26.1,
+    "longGaps": 14,
+    "displayIntervalP50": 8.3,
+    "cpuWorkP50": 1.1,
+    "cpuWorkP95": 2.7,
+    "drawsP50": 22,
+    "seaRate": 0.367,
+    "seaSamples": 220,
+    "seaTime": 285.03,
+    "canvas": "3263x1785",
+    "guard": {
+     "level": {
+      "cap60": false,
+      "scale": 1
+     },
+     "step": 0
+    },
+    "search": "midday",
+    "machine": {
+     "load": [
+      3.34,
+      3.71,
+      3.71
+     ]
+    }
+   },
+   {
+    "arm": "midday",
+    "round": 0,
+    "marker": "lab",
+    "lab": "the default: the Canyon, practice"
+   }
+  ],
+  "machineEnd": {
+   "load": [
+    3.34,
+    3.71,
+    3.71
+   ],
+   "at": "2026-12-13T01:17:47.594Z"
+  }
+ },
+ "beach": {
+  "date": "2026-12-13T01:17:49.991Z",
+  "his": "canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday",
+  "window": "1512x982",
+  "browser": {
+   "dpr": 2,
+   "viewport": "1492x816"
+  },
+  "samples": [
+   {
+    "preset": "high",
+    "state": "standing",
+    "drawnFps": 60,
+    "gapP50": 16.7,
+    "gapP95": 18.1,
+    "gapMax": 18.5,
+    "longGaps": 0,
+    "cpuP50": 2.3,
+    "cpuP95": 2.7,
+    "seaRate": 1,
+    "seaSamples": 600,
+    "canvas": "2611x1428",
+    "screen": "beach",
+    "stored": {
+     "preset": "high",
+     "renderScale": 1,
+     "beachDetail": "high"
+    },
+    "load": [
+     3.47,
+     3.72,
+     3.71
+    ]
+   },
+   {
+    "preset": "high",
+    "state": "running",
+    "drawnFps": 60,
+    "gapP50": 16.7,
+    "gapP95": 17.7,
+    "gapMax": 18.6,
+    "longGaps": 0,
+    "cpuP50": 2.5,
+    "cpuP95": 2.9,
+    "seaRate": 1,
+    "seaSamples": 601,
+    "canvas": "2611x1428",
+    "screen": "beach",
+    "stored": {
+     "preset": "high",
+     "renderScale": 1,
+     "beachDetail": "high"
+    },
+    "load": [
+     3.45,
+     3.7,
+     3.71
+    ]
+   },
+   {
+    "preset": "ultra",
+    "state": "standing",
+    "drawnFps": 60,
+    "gapP50": 16.7,
+    "gapP95": 17.7,
+    "gapMax": 18.5,
+    "longGaps": 0,
+    "cpuP50": 2.7,
+    "cpuP95": 3.1,
+    "seaRate": 1,
+    "seaSamples": 601,
+    "canvas": "3263x1785",
+    "screen": "beach",
+    "stored": {
+     "preset": "ultra",
+     "renderScale": 1.25,
+     "beachDetail": "ultra"
+    },
+    "load": [
+     3.54,
+     3.71,
+     3.71
+    ]
+   },
+   {
+    "preset": "ultra",
+    "state": "running",
+    "drawnFps": 60,
+    "gapP50": 16.7,
+    "gapP95": 17.9,
+    "gapMax": 18.5,
+    "longGaps": 0,
+    "cpuP50": 2.6,
+    "cpuP95": 3.1,
+    "seaRate": 1.002,
+    "seaSamples": 602,
+    "canvas": "3263x1785",
+    "screen": "beach",
+    "stored": {
+     "preset": "ultra",
+     "renderScale": 1.25,
+     "beachDetail": "ultra"
+    },
+    "load": [
+     3.37,
+     3.67,
+     3.7
+    ]
+   }
+  ]
+ }
+}

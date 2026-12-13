@@ -4,6 +4,7 @@ import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import { Matrix3, Vector3 } from 'three';
 
 const profiles = {
+  surfer5: { mouth: -70, chin: -103, cheek: 3.3, jaw: -1.6, bridge: 2.8, lid: 0.13, smile: 3.6, brow: 2.1 },
   surfer1: { mouth: -62, chin: -91, cheek: 3.8, jaw: -3.2, bridge: 1.8, lid: 0.19, smile: 2.5, brow: 1.2 },
   surfer2: { mouth: -63, chin: -90, cheek: 3.2, jaw: -2.0, bridge: -0.8, lid: 0.14, smile: 3.3, brow: 0.7 },
   surfer3: { mouth: -71, chin: -102, cheek: 4.2, jaw: -1.6, bridge: 2.2, lid: 0.16, smile: 1.8, brow: 2.6 },

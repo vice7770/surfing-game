@@ -4,7 +4,7 @@
 // Run: node scripts/assets/pack-surfers.mjs (after the Blender build; `npm run assets:surfers` runs both).
 import { shapeFaces } from './shape-faces.mjs';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 
 const BUILD = 'scripts/assets/.build';
 const OUT = 'public/assets/surfers';
@@ -27,11 +27,16 @@ function bodyHeight(path) {
 const manifest = JSON.parse(readFileSync(`${BUILD}/surfers.json`, 'utf8'));
 for (const surfer of manifest.surfers) {
   const out = `${OUT}/${surfer.id}.glb`;
+  // -kv retains the locks' strand UVs used by the game shader.
   // -kn/-km keep the named LOD nodes, bones and materials; -noq keeps float positions so the bind pose stays exact.
-  execFileSync('npx', ['gltfpack', '-i', `${BUILD}/${surfer.id}.glb`, '-o', out, '-cc', '-kn', '-km', '-noq'], { stdio: 'inherit' });
+  execFileSync('npx', ['gltfpack', '-i', `${BUILD}/${surfer.id}.glb`, '-o', out, '-cc', '-kv', '-kn', '-km', '-noq'], { stdio: 'inherit' });
   writeFileSync(out, await shapeFaces(readFileSync(out), surfer.id));
   surfer.height = bodyHeight(`${BUILD}/${surfer.id}.glb`);
   surfer.bytes = statSync(out).size;
 }
+// A first partial build on a fresh checkout has no raw GLBs for the other
+// surfers. Keep the existing packed entries in their original picker order.
+const previous = existsSync(`${OUT}/surfers.json`) ? JSON.parse(readFileSync(`${OUT}/surfers.json`, 'utf8')).surfers : [];
+manifest.surfers = [...new Map([...previous, ...manifest.surfers].map(s => [s.id, s])).values()];
 writeFileSync(`${OUT}/surfers.json`, `${JSON.stringify(manifest, null, 2)}\n`);
 for (const s of manifest.surfers) console.log(`${s.id}: ${s.sex}, ${s.height} m, ${(s.bytes / 1e6).toFixed(2)} MB`);
