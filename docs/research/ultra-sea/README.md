@@ -272,3 +272,144 @@ with the scale each reached. `sheet-1-ultra-before-after.jpg` is from the first 
   and sheets. Once at 01:32 I took the lock again right after releasing it, and gave it back at once.
 - The coordinator's tests ran 01:22–01:37 and vite restarted at 01:38. The two-guard and lag-step runs (01:20–01:47,
   intermediate builds) overlapped them; no row in tables 1–6 comes from that window.
+
+## G16b builder, Claude Opus 5.5 (2026-12-13, signed)
+
+The coordinator's review at 03:36 UTC did not pass G16 (a7f081f2), for three reasons:
+- with the switch on, the rides went softer for no gain in the sea;
+- High's lab guard stepped on a first visit;
+- his camera was marginal against the 0.99 line.
+
+This round answers its four asks, A to D. Builds and commits:
+- 1cd9206c: the rides' guard is G7's again, and the lab's lag step is gated on the GPU wait.
+- 71a76e59: the lab's guard holds a level that read far behind (it came out of C).
+- The tables below say which build each row is from.
+
+### A. The rides' guard is G7's again, with the switch on
+
+**The change.** With `?guardLab=on` the rides' guard is now built as `new SeaGuard(false)`, exactly G7's. Only the lab's
+guard takes the backoff, the settle and the lag step. [C: `main.ts`]
+
+**The check.** I ran an ABBA at the ride camera, switch on against off. Ultra, Canyon Big, 4 rounds, 12 s samples
+with glow off and on, 8 samples an arm. 03:39–03:49 UTC, load 2.0–5.2, `timing/g16b-ride-abba.json`, build 1cd9206c.
+
+| arm | n | sea median | sea min–max | wait ms p50 (median) | canvases |
+| --- | ---: | ---: | --- | ---: | --- |
+| off | 8 | 1.000 | 0.995–1.000 | 9.0 | 2774×1511 (glow off, rounds 0 and 2), else 2358×1284 |
+| on | 8 | 1.000 | 0.994–1.000 | 8.95 | the same, sample for sample |
+
+- All 16 samples ran at 60 fps, gap p95 17.3–17.9 ms.
+- Both arms took the same scale in the same rounds: 0.85 with the glow off in rounds 0 and 2, 0.72 otherwise.
+- Sheet 2's ride pair is from these consecutive loads: both at 2774×1511, sea 0.997 (off) and 0.999 (on).
+
+### B. The lab's lag step reads the GPU wait
+
+**The gate.** The game passes the worker's latest `pipelineMs.deviceMap` with each sample: the sea step's wait for the
+GPU's result. The lab's guard keeps those waits over its 20 s lag window. The lag step now fires only when their
+p95 is at least 10 ms (`SEA_GUARD.lagWaitP95Ms`, option `lagWaitGate`). With no waits reported, as on a CPU sea, it
+fires as in G16. [C]
+
+**Why 10 ms** [M: every his and face sample of G16, `timing/live-*.json`]:
+- Wait p95 with room on the GPU: 5.0–9.6 ms. That covers High and Ultra at every scale that keeps real time.
+- Wait p95 at his camera at 0.85 on Ultra, sea 0.985: 11.9 ms.
+- Wait p95 when the drawing holds the sea back: 14–150 ms.
+
+**High at his camera.** Three fresh loads, each lab → ride → lab → ride, 40 s a scene. 03:52–04:04 UTC, load 2.0–5.1,
+`timing/g16b-handover-high-{1,2,3}.json`.
+
+| load | lab | ride | lab | ride | guard events |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 1 | 0.997 | 0.999 | 0.988 | 0.997 | none |
+| 2 | 0.997 | 0.999 | 0.995 | 1.000 | none |
+| 3 | 0.997 | 0.999 | 0.985 | 0.999 | none |
+
+- **No step on High in any of the 12 scenes.** Every scene drew 2611×1422 throughout.
+- The second lab visits read 0.985–0.995 at full size, and the gate did not step on them. Under G16's ungated lag step
+  they would have stepped, as in `handover-high*.json`.
+- Those readings are the lab's own variation after a ride, not the drawing: the wait p95 stayed under 10 ms. [M; I]
+
+### D. What makes the ride's GPU wait 8–9 ms on Ultra
+
+**The run.** Ultra's ride camera, Canyon Big, glow off, the guard taken out of his address so each arm keeps its own
+scale. The order was U S B R H, then H R B S U. 12 s samples, 04:20–04:29 UTC, load 2.4–3.6,
+`timing/g16b-ride-extras.json`, build 1cd9206c.
+
+The arms:
+- **U:** Ultra.
+- **S:** Ultra without the soft rider shadow or the 20 m surfer detail (Custom, which takes High's surfer detail).
+- **B:** Ultra with High's beach bar instead of the 2K textures and pendant lights.
+- **R:** Ultra at render scale 1, not 1.25.
+- **H:** High.
+
+| arm | canvas | sea (2 samples) | wait ms p50 | wait ms p95 | share of waits ≥ 10 ms |
+| --- | --- | --- | ---: | ---: | ---: |
+| U | 3263×1778 | 0.689, 0.709 | 10.5–11.1 | 24.8–25.0 | 0.66 |
+| S | 3263×1778 | 0.676, 0.697 | 11.2–12.2 | 24.8 | 0.63–0.69 |
+| B | 3263×1778 | 0.678, 0.691 | 11.1–11.5 | 24.8–24.9 | 0.68–0.69 |
+| R | 2611×1422 | 1.000, 1.000 | 9.0 | 10.3–10.4 | 0.12–0.13 |
+| H | 2611×1422 | 0.999, 0.999 | 8.9 | 10.2–10.5 | 0.11–0.12 |
+
+**No Ultra extra makes the 8–9 ms.**
+- High waits 8.9 ms at the same ride at the same moments. Ultra at render scale 1 waits 9.0 ms, the same as High.
+- The 8–9 ms is the ride's own: the sea step waits that long in a ride on High too.
+- The soft shadow with the surfer detail (S), and the beach bar (B), change nothing measurable against U.
+
+**Ultra's render scale is the one extra that costs the ride.**
+- At 1.25 the wait goes to 11 ms p50 and 25 ms p95, and the sea runs at 0.68–0.71 without the guard.
+- This is why G7 steps every Ultra ride to 0.85 or 0.72, in today's game as with the switch. [M]
+
+### C. Ultra at his camera, re-timed
+
+**Setup.** Ultra, his camera, Canyon Big, a fresh load per arm. The lab ran 40 s at its own camera, then his camera,
+8 s to settle, then 15 s samples with the glow off, on, on, off, 2 loads an arm. The **pin** arm has no guard, at
+render scale 0.7675: 2003×1091, the 0.61 level, where the drawing is plainly not the bound.
+
+| run | build | time (UTC), load | n | fps | sea median | sea min–max | canvases | file |
+| --- | --- | --- | ---: | --- | ---: | --- | --- | --- |
+| guardLab | 1cd9206c | 04:07–04:17, 2.5–3.9 | 8 | 59.6–60 | 0.980 | 0.947–1.000 | 0.72, 0.85 | `g16b-his-ultra.json` |
+| pin (0.61, no guard) | 1cd9206c | 04:09–04:14, 2.8–3.6 | 8 | 60 | **1.000** | 1.000–1.000 | 2003×1091 | `g16b-his-ultra.json` |
+| guardLab | **71a76e59** | 04:32–04:38, 2.2–3.6 | 8 | 60.1 | **1.000** | 0.988–1.001 | 0.72 (4), 0.85 (4) | `g16b-his-ultra-hold.json` |
+
+- **The sea does not scatter by itself.** Pinned where the drawing is not the bound, it read 1.000 in all 8 samples,
+  with the GPU wait at 4.4–5.3 ms p50.
+- **That corrects my G16 reading.** G16's 0.985–0.989 at his camera were the guard's own transitions inside the
+  samples, not the sea's scatter. I withdraw the claim in G16's "Open" list that the 0.99 line sits inside the sea's
+  noise. [M]
+- **Where the 1cd9206c lows came from** (0.947–0.960 in 3 of 8 samples), from the guard's history:
+  - the step down when the camera moved there;
+  - a retry of full size 11 s later (read 0.36);
+  - a second retry of full size 70 s later (0.375).
+  
+  Each retry at full size costs about 1 s of sea.
+- **The fix (71a76e59, the lab's guard only, option `farBehindHold`).**
+  - A step down from a reading under 0.5 holds 60 s before any retry.
+  - A failed retry that read under 0.5 holds the longest backoff, 240 s, at once.
+  - At 0.85 his camera reads 0.989 with a GPU-wait p95 of 11.5–12.7 ms, so the gated lag step still takes it to 0.72.
+    That is why the camera alternates 0.72 and 0.85.
+- **Result on 71a76e59.**
+  - 60 fps in all 8 samples, sea median 1.000.
+  - **7 of 8 at 0.99 or better.** One sample read 0.988 at 0.72 with the GPU wait 4.6 ms p50 (5.6 p95); the guard did
+    nothing inside that sample.
+  - The guard's history per load: the fall at 62 s held to 122 s, the lag step to 0.72 at 84 s, and one retry of 0.85
+    at 122 s, which failed in load 0. In load 1 it held, and a retry of full size at 132 s failed and holds 240 s.
+- **High on 71a76e59.** One more lab → ride → lab → ride handover: no guard event, 2611×1422 throughout, sea
+  0.995–1.000 (`g16b-handover-high-4.json`, 04:38–04:41 UTC).
+
+### The pass lines after G16b
+
+- **Ultra, 60 fps at all three cameras:** met.
+- **Ultra, sea 0.99 or better:**
+  - his camera: median 1.000, 7 of 8 samples;
+  - face camera: 1.000 (G16, the lab's guard unchanged there apart from the gate and the hold);
+  - ride: the switch no longer touches it; on and off read the same, median 1.000 (A).
+- **High unchanged:** 16 scenes on 4 fresh loads with no guard step (B, and C's High handover).
+- **High's resolution:** never cost.
+- **Not re-timed:** the face camera on 1cd9206c or 71a76e59. The gate can only hold back a lag step there, and the hold
+  only lengthens waits after a fall far behind. G16's face rows read 1.000 at 0.72.
+
+### Machine notes (G16b)
+
+- **Lock holds:** 03:39–03:49, 03:52–04:04 (11.5 min), 04:07–04:17, 04:20–04:29, 04:32–04:41. All under 15 min, with
+  3 min between them.
+- **Port 5193:** checked before and after each hold, never connected.
+- **Ports 5251 and CDP 9431 only:** `dist` was rebuilt at 1cd9206c and at 71a76e59, after hold D ended.

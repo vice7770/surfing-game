@@ -1,0 +1,1649 @@
+{
+ "date": "2026-12-13T03:39:24.257Z",
+ "base": "http://127.0.0.1:5251/",
+ "his": "canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday",
+ "preset": "ultra",
+ "fit": {
+  "eye": [
+   -41.9,
+   120,
+   130
+  ],
+  "yaw": 158,
+  "pitch": -33.5
+ },
+ "faceBox": [
+  -150,
+  200,
+  -260,
+  -40
+ ],
+ "swell": "Big",
+ "lab": {
+  "physical": {
+   "spot": "canyon",
+   "source": "buoy",
+   "significantHeight": 2.4,
+   "peakPeriod": 14,
+   "spread": 0.2,
+   "directionDegrees": 0,
+   "lab": true
+  },
+  "water": "graphics",
+  "waterLook": "rich"
+ },
+ "window": "1512x982",
+ "browser": {
+  "dpr": 2,
+  "viewport": "1492x813",
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+ },
+ "sampleSeconds": 12,
+ "settleSeconds": 8,
+ "rideWaitSeconds": 15,
+ "labWaitSeconds": 40,
+ "states": [
+  "off",
+  "on"
+ ],
+ "machineStart": {
+  "at": "2026-12-13T03:39:24.310Z",
+  "load": [
+   2.97,
+   2.5,
+   2.66
+  ]
+ },
+ "samples": [
+  {
+   "arm": "off",
+   "round": 0,
+   "marker": "load",
+   "machine": {
+    "at": "2026-12-13T03:39:24.357Z",
+    "load": [
+     2.97,
+     2.5,
+     2.66
+    ]
+   }
+  },
+  {
+   "arm": "off",
+   "camera": "ride",
+   "glow": false,
+   "round": 0,
+   "aim": {
+    "cam": "ride"
+   },
+   "callbacks": 1441,
+   "drawnFrames": 721,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.5,
+   "drawnGapMax": 18.5,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.8,
+   "cpuWorkP95": 2.7,
+   "drawsP50": 71,
+   "seaRate": 0.997,
+   "seaSamples": 718,
+   "seaTime": 487.146,
+   "seaStepsPerS": 59.8,
+   "stepMsP50": 16.5,
+   "stepMsP95": 18.1,
+   "waitMsP50": 9,
+   "waitMsP95": 10.4,
+   "waitOver10": 0.16,
+   "canvas": "2774x1511",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.85
+    },
+    "step": 1,
+    "speed": 1
+   },
+   "guardLab": "off",
+   "machine": {
+    "load": [
+     2.47,
+     2.47,
+     2.64
+    ]
+   }
+  },
+  {
+   "arm": "off",
+   "camera": "ride",
+   "glow": true,
+   "round": 0,
+   "aim": {
+    "cam": "ride"
+   },
+   "callbacks": 1440,
+   "drawnFrames": 720,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.5,
+   "drawnGapMax": 18.5,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 2,
+   "cpuWorkP95": 2.8,
+   "drawsP50": 81,
+   "seaRate": 1,
+   "seaSamples": 720,
+   "seaTime": 507.063,
+   "seaStepsPerS": 60,
+   "stepMsP50": 16.5,
+   "stepMsP95": 18.1,
+   "waitMsP50": 9.2,
+   "waitMsP95": 10.8,
+   "waitOver10": 0.215,
+   "canvas": "2358x1284",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.7224999999999999
+    },
+    "step": 2,
+    "speed": 1
+   },
+   "guardLab": "off",
+   "machine": {
+    "load": [
+     3.19,
+     2.63,
+     2.69
+    ]
+   }
+  },
+  {
+   "arm": "off",
+   "round": 0,
+   "marker": "ride",
+   "history": {
+    "ride": [
+     {
+      "kind": "reset",
+      "wallMs": 0,
+      "t": 0
+     },
+     {
+      "kind": "sea",
+      "wallMs": 2739.2,
+      "t": 2.74
+     },
+     {
+      "kind": "gap",
+      "wallMs": 3114.3,
+      "t": 3.11
+     },
+     {
+      "kind": "sea",
+      "wallMs": 18272.4,
+      "t": 18.27
+     },
+     {
+      "kind": "gap",
+      "wallMs": 18730.7,
+      "t": 18.73
+     },
+     {
+      "kind": "down",
+      "wallMs": 24289.1,
+      "from": 0,
+      "to": 1,
+      "level": {
+       "cap60": false,
+       "scale": 0.85
+      },
+      "speed": 0.748,
+      "t": 24.29
+     },
+     {
+      "kind": "up",
+      "wallMs": 34289.2,
+      "from": 1,
+      "to": 0,
+      "level": {
+       "cap60": false,
+       "scale": 1
+      },
+      "speed": 0.998,
+      "t": 34.29
+     },
+     {
+      "kind": "hold",
+      "wallMs": 35322.3,
+      "until": 95322.3,
+      "t": 35.32
+     },
+     {
+      "kind": "down",
+      "wallMs": 35322.3,
+      "from": 0,
+      "to": 1,
+      "level": {
+       "cap60": false,
+       "scale": 0.85
+      },
+      "speed": 0.574,
+      "t": 35.32
+     },
+     {
+      "kind": "gap",
+      "wallMs": 54614.2,
+      "t": 54.61
+     },
+     {
+      "kind": "down",
+      "wallMs": 60497.3,
+      "from": 1,
+      "to": 2,
+      "level": {
+       "cap60": false,
+       "scale": 0.7224999999999999
+      },
+      "speed": 0.95,
+      "t": 60.5
+     }
+    ],
+    "lab": []
+   }
+  },
+  {
+   "arm": "lab",
+   "round": 0,
+   "marker": "load",
+   "machine": {
+    "at": "2026-12-13T03:40:39.512Z",
+    "load": [
+     3.19,
+     2.63,
+     2.69
+    ]
+   }
+  },
+  {
+   "arm": "lab",
+   "camera": "ride",
+   "glow": false,
+   "round": 0,
+   "aim": {
+    "cam": "ride"
+   },
+   "callbacks": 1440,
+   "drawnFrames": 720,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.6,
+   "drawnGapMax": 18.5,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.8,
+   "cpuWorkP95": 2.7,
+   "drawsP50": 71,
+   "seaRate": 0.999,
+   "seaSamples": 719,
+   "seaTime": 487.046,
+   "seaStepsPerS": 59.9,
+   "stepMsP50": 16.5,
+   "stepMsP95": 18.4,
+   "waitMsP50": 8.9,
+   "waitMsP95": 10.6,
+   "waitOver10": 0.17,
+   "canvas": "2774x1511",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.85
+    },
+    "step": 1,
+    "speed": 1
+   },
+   "guardLab": "on",
+   "machine": {
+    "load": [
+     5.16,
+     3.29,
+     2.93
+    ]
+   }
+  },
+  {
+   "arm": "lab",
+   "camera": "ride",
+   "glow": true,
+   "round": 0,
+   "aim": {
+    "cam": "ride"
+   },
+   "callbacks": 1440,
+   "drawnFrames": 720,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.6,
+   "drawnGapMax": 18.5,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.9,
+   "cpuWorkP95": 2.8,
+   "drawsP50": 81,
+   "seaRate": 1,
+   "seaSamples": 720,
+   "seaTime": 507.296,
+   "seaStepsPerS": 60,
+   "stepMsP50": 16.4,
+   "stepMsP95": 18.9,
+   "waitMsP50": 9.1,
+   "waitMsP95": 11.7,
+   "waitOver10": 0.26,
+   "canvas": "2358x1284",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.7224999999999999
+    },
+    "step": 2,
+    "speed": 1
+   },
+   "guardLab": "on",
+   "machine": {
+    "load": [
+     4.35,
+     3.22,
+     2.92
+    ]
+   }
+  },
+  {
+   "arm": "lab",
+   "round": 0,
+   "marker": "ride",
+   "history": {
+    "ride": [
+     {
+      "kind": "reset",
+      "wallMs": 0,
+      "t": 0
+     },
+     {
+      "kind": "sea",
+      "wallMs": 3025.5,
+      "t": 3.03
+     },
+     {
+      "kind": "gap",
+      "wallMs": 3342.5,
+      "t": 3.34
+     },
+     {
+      "kind": "sea",
+      "wallMs": 18274.5,
+      "t": 18.27
+     },
+     {
+      "kind": "gap",
+      "wallMs": 18617.4,
+      "t": 18.62
+     },
+     {
+      "kind": "down",
+      "wallMs": 24292.3,
+      "from": 0,
+      "to": 1,
+      "level": {
+       "cap60": false,
+       "scale": 0.85
+      },
+      "speed": 0.758,
+      "t": 24.29
+     },
+     {
+      "kind": "up",
+      "wallMs": 35442.3,
+      "from": 1,
+      "to": 0,
+      "level": {
+       "cap60": false,
+       "scale": 1
+      },
+      "speed": 1,
+      "t": 35.44
+     },
+     {
+      "kind": "hold",
+      "wallMs": 36459,
+      "until": 96459,
+      "t": 36.46
+     },
+     {
+      "kind": "down",
+      "wallMs": 36459,
+      "from": 0,
+      "to": 1,
+      "level": {
+       "cap60": false,
+       "scale": 0.85
+      },
+      "speed": 0.649,
+      "t": 36.46
+     },
+     {
+      "kind": "down",
+      "wallMs": 56108.9,
+      "from": 1,
+      "to": 2,
+      "level": {
+       "cap60": false,
+       "scale": 0.7224999999999999
+      },
+      "speed": 0.949,
+      "t": 56.11
+     }
+    ],
+    "lab": [
+     {
+      "kind": "reset",
+      "wallMs": 0,
+      "t": 0
+     }
+    ]
+   }
+  },
+  {
+   "arm": "lab",
+   "round": 1,
+   "marker": "load",
+   "machine": {
+    "at": "2026-12-13T03:41:54.225Z",
+    "load": [
+     4.16,
+     3.2,
+     2.91
+    ]
+   }
+  },
+  {
+   "arm": "lab",
+   "camera": "ride",
+   "glow": true,
+   "round": 1,
+   "aim": {
+    "cam": "ride"
+   },
+   "callbacks": 1440,
+   "drawnFrames": 720,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.8,
+   "drawnGapMax": 18.4,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.9,
+   "cpuWorkP95": 2.8,
+   "drawsP50": 82,
+   "seaRate": 0.996,
+   "seaSamples": 717,
+   "seaTime": 487.413,
+   "seaStepsPerS": 59.7,
+   "stepMsP50": 16.4,
+   "stepMsP95": 19.1,
+   "waitMsP50": 8.8,
+   "waitMsP95": 11.5,
+   "waitOver10": 0.237,
+   "canvas": "2358x1284",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.7224999999999999
+    },
+    "step": 2,
+    "speed": 1
+   },
+   "guardLab": "on",
+   "machine": {
+    "load": [
+     3.91,
+     3.29,
+     2.96
+    ]
+   }
+  },
+  {
+   "arm": "lab",
+   "camera": "ride",
+   "glow": false,
+   "round": 1,
+   "aim": {
+    "cam": "ride"
+   },
+   "callbacks": 1441,
+   "drawnFrames": 721,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.7,
+   "drawnGapMax": 18.7,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.9,
+   "cpuWorkP95": 2.8,
+   "drawsP50": 70,
+   "seaRate": 1,
+   "seaSamples": 720,
+   "seaTime": 507.73,
+   "seaStepsPerS": 60,
+   "stepMsP50": 16.4,
+   "stepMsP95": 19,
+   "waitMsP50": 9,
+   "waitMsP95": 11.4,
+   "waitOver10": 0.237,
+   "canvas": "2358x1284",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.7224999999999999
+    },
+    "step": 2,
+    "speed": 1
+   },
+   "guardLab": "on",
+   "machine": {
+    "load": [
+     3.4,
+     3.22,
+     2.94
+    ]
+   }
+  },
+  {
+   "arm": "lab",
+   "round": 1,
+   "marker": "ride",
+   "history": {
+    "ride": [
+     {
+      "kind": "reset",
+      "wallMs": 0,
+      "t": 0
+     },
+     {
+      "kind": "sea",
+      "wallMs": 3021.5,
+      "t": 3.02
+     },
+     {
+      "kind": "gap",
+      "wallMs": 3338.1,
+      "t": 3.34
+     },
+     {
+      "kind": "sea",
+      "wallMs": 18238,
+      "t": 18.24
+     },
+     {
+      "kind": "gap",
+      "wallMs": 18621.6,
+      "t": 18.62
+     },
+     {
+      "kind": "down",
+      "wallMs": 24263,
+      "from": 0,
+      "to": 1,
+      "level": {
+       "cap60": false,
+       "scale": 0.85
+      },
+      "speed": 0.775,
+      "t": 24.26
+     },
+     {
+      "kind": "down",
+      "wallMs": 35879.6,
+      "from": 1,
+      "to": 2,
+      "level": {
+       "cap60": false,
+       "scale": 0.7224999999999999
+      },
+      "speed": 0.967,
+      "t": 35.88
+     },
+     {
+      "kind": "up",
+      "wallMs": 45896.2,
+      "from": 2,
+      "to": 1,
+      "level": {
+       "cap60": false,
+       "scale": 0.85
+      },
+      "speed": 1,
+      "t": 45.9
+     },
+     {
+      "kind": "hold",
+      "wallMs": 46928.1,
+      "until": 106928.1,
+      "t": 46.93
+     },
+     {
+      "kind": "down",
+      "wallMs": 46928.1,
+      "from": 1,
+      "to": 2,
+      "level": {
+       "cap60": false,
+       "scale": 0.7224999999999999
+      },
+      "speed": 0.951,
+      "t": 46.93
+     }
+    ],
+    "lab": [
+     {
+      "kind": "reset",
+      "wallMs": 0,
+      "t": 0
+     }
+    ]
+   }
+  },
+  {
+   "arm": "off",
+   "round": 1,
+   "marker": "load",
+   "machine": {
+    "at": "2026-12-13T03:43:08.746Z",
+    "load": [
+     3.4,
+     3.22,
+     2.94
+    ]
+   }
+  },
+  {
+   "arm": "off",
+   "camera": "ride",
+   "glow": true,
+   "round": 1,
+   "aim": {
+    "cam": "ride"
+   },
+   "callbacks": 1440,
+   "drawnFrames": 720,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.8,
+   "drawnGapMax": 18.4,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.9,
+   "cpuWorkP95": 2.9,
+   "drawsP50": 82,
+   "seaRate": 0.996,
+   "seaSamples": 717,
+   "seaTime": 487.33,
+   "seaStepsPerS": 59.7,
+   "stepMsP50": 16.4,
+   "stepMsP95": 19.1,
+   "waitMsP50": 8.8,
+   "waitMsP95": 11.5,
+   "waitOver10": 0.229,
+   "canvas": "2358x1284",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.7224999999999999
+    },
+    "step": 2,
+    "speed": 1
+   },
+   "guardLab": "off",
+   "machine": {
+    "load": [
+     2.84,
+     3.11,
+     2.92
+    ]
+   }
+  },
+  {
+   "arm": "off",
+   "camera": "ride",
+   "glow": false,
+   "round": 1,
+   "aim": {
+    "cam": "ride"
+   },
+   "callbacks": 1440,
+   "drawnFrames": 720,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.5,
+   "drawnGapMax": 18.3,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.9,
+   "cpuWorkP95": 2.8,
+   "drawsP50": 70,
+   "seaRate": 1,
+   "seaSamples": 720,
+   "seaTime": 507.63,
+   "seaStepsPerS": 60,
+   "stepMsP50": 16.5,
+   "stepMsP95": 18.9,
+   "waitMsP50": 9.1,
+   "waitMsP95": 11.5,
+   "waitOver10": 0.231,
+   "canvas": "2358x1284",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.7224999999999999
+    },
+    "step": 2,
+    "speed": 1
+   },
+   "guardLab": "off",
+   "machine": {
+    "load": [
+     2.51,
+     3.01,
+     2.88
+    ]
+   }
+  },
+  {
+   "arm": "off",
+   "round": 1,
+   "marker": "ride",
+   "history": {
+    "ride": [
+     {
+      "kind": "reset",
+      "wallMs": 0,
+      "t": 0
+     },
+     {
+      "kind": "sea",
+      "wallMs": 3041.3,
+      "t": 3.04
+     },
+     {
+      "kind": "gap",
+      "wallMs": 3358.2,
+      "t": 3.36
+     },
+     {
+      "kind": "sea",
+      "wallMs": 19599.6,
+      "t": 19.6
+     },
+     {
+      "kind": "gap",
+      "wallMs": 19982.9,
+      "t": 19.98
+     },
+     {
+      "kind": "down",
+      "wallMs": 25599.6,
+      "from": 0,
+      "to": 1,
+      "level": {
+       "cap60": false,
+       "scale": 0.85
+      },
+      "speed": 0.773,
+      "t": 25.6
+     },
+     {
+      "kind": "down",
+      "wallMs": 37241.2,
+      "from": 1,
+      "to": 2,
+      "level": {
+       "cap60": false,
+       "scale": 0.7224999999999999
+      },
+      "speed": 0.958,
+      "t": 37.24
+     },
+     {
+      "kind": "up",
+      "wallMs": 47241.5,
+      "from": 2,
+      "to": 1,
+      "level": {
+       "cap60": false,
+       "scale": 0.85
+      },
+      "speed": 1.002,
+      "t": 47.24
+     },
+     {
+      "kind": "hold",
+      "wallMs": 48257.8,
+      "until": 108257.8,
+      "t": 48.26
+     },
+     {
+      "kind": "down",
+      "wallMs": 48257.8,
+      "from": 1,
+      "to": 2,
+      "level": {
+       "cap60": false,
+       "scale": 0.7224999999999999
+      },
+      "speed": 0.95,
+      "t": 48.26
+     }
+    ],
+    "lab": []
+   }
+  },
+  {
+   "arm": "off",
+   "round": 2,
+   "marker": "load",
+   "machine": {
+    "at": "2026-12-13T03:44:24.628Z",
+    "load": [
+     2.51,
+     3.01,
+     2.88
+    ]
+   }
+  },
+  {
+   "arm": "off",
+   "camera": "ride",
+   "glow": false,
+   "round": 2,
+   "aim": {
+    "cam": "ride"
+   },
+   "callbacks": 1440,
+   "drawnFrames": 720,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.3,
+   "drawnGapMax": 18.4,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.9,
+   "cpuWorkP95": 2.8,
+   "drawsP50": 71,
+   "seaRate": 0.999,
+   "seaSamples": 719,
+   "seaTime": 487.296,
+   "seaStepsPerS": 59.9,
+   "stepMsP50": 16.4,
+   "stepMsP95": 18.7,
+   "waitMsP50": 8.8,
+   "waitMsP95": 10.5,
+   "waitOver10": 0.134,
+   "canvas": "2774x1511",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.85
+    },
+    "step": 1,
+    "speed": 1
+   },
+   "guardLab": "off",
+   "machine": {
+    "load": [
+     3.22,
+     3.13,
+     2.93
+    ]
+   }
+  },
+  {
+   "arm": "off",
+   "camera": "ride",
+   "glow": true,
+   "round": 2,
+   "aim": {
+    "cam": "ride"
+   },
+   "callbacks": 1440,
+   "drawnFrames": 720,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.6,
+   "drawnGapMax": 18.5,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.9,
+   "cpuWorkP95": 2.8,
+   "drawsP50": 81,
+   "seaRate": 1,
+   "seaSamples": 720,
+   "seaTime": 507.296,
+   "seaStepsPerS": 60,
+   "stepMsP50": 16.4,
+   "stepMsP95": 19.2,
+   "waitMsP50": 9.1,
+   "waitMsP95": 12,
+   "waitOver10": 0.247,
+   "canvas": "2358x1284",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.7224999999999999
+    },
+    "step": 2,
+    "speed": 1
+   },
+   "guardLab": "off",
+   "machine": {
+    "load": [
+     2.96,
+     3.07,
+     2.92
+    ]
+   }
+  },
+  {
+   "arm": "off",
+   "round": 2,
+   "marker": "ride",
+   "history": {
+    "ride": [
+     {
+      "kind": "reset",
+      "wallMs": 0,
+      "t": 0
+     },
+     {
+      "kind": "sea",
+      "wallMs": 3150.8,
+      "t": 3.15
+     },
+     {
+      "kind": "gap",
+      "wallMs": 3434.4,
+      "t": 3.43
+     },
+     {
+      "kind": "sea",
+      "wallMs": 18025.3,
+      "t": 18.03
+     },
+     {
+      "kind": "gap",
+      "wallMs": 18425.9,
+      "t": 18.43
+     },
+     {
+      "kind": "down",
+      "wallMs": 24042.6,
+      "from": 0,
+      "to": 1,
+      "level": {
+       "cap60": false,
+       "scale": 0.85
+      },
+      "speed": 0.748,
+      "t": 24.04
+     },
+     {
+      "kind": "up",
+      "wallMs": 35192.9,
+      "from": 1,
+      "to": 0,
+      "level": {
+       "cap60": false,
+       "scale": 1
+      },
+      "speed": 1,
+      "t": 35.19
+     },
+     {
+      "kind": "hold",
+      "wallMs": 36209.2,
+      "until": 96209.2,
+      "t": 36.21
+     },
+     {
+      "kind": "down",
+      "wallMs": 36209.2,
+      "from": 0,
+      "to": 1,
+      "level": {
+       "cap60": false,
+       "scale": 0.85
+      },
+      "speed": 0.533,
+      "t": 36.21
+     },
+     {
+      "kind": "down",
+      "wallMs": 56009.1,
+      "from": 1,
+      "to": 2,
+      "level": {
+       "cap60": false,
+       "scale": 0.7224999999999999
+      },
+      "speed": 0.967,
+      "t": 56.01
+     }
+    ],
+    "lab": []
+   }
+  },
+  {
+   "arm": "lab",
+   "round": 2,
+   "marker": "load",
+   "machine": {
+    "at": "2026-12-13T03:45:38.944Z",
+    "load": [
+     2.96,
+     3.07,
+     2.92
+    ]
+   }
+  },
+  {
+   "arm": "lab",
+   "camera": "ride",
+   "glow": false,
+   "round": 2,
+   "aim": {
+    "cam": "ride"
+   },
+   "callbacks": 1440,
+   "drawnFrames": 720,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.7,
+   "drawnGapMax": 18.7,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.8,
+   "cpuWorkP95": 2.7,
+   "drawsP50": 71,
+   "seaRate": 1,
+   "seaSamples": 720,
+   "seaTime": 486.713,
+   "seaStepsPerS": 60,
+   "stepMsP50": 16.5,
+   "stepMsP95": 18.6,
+   "waitMsP50": 8.8,
+   "waitMsP95": 10.6,
+   "waitOver10": 0.147,
+   "canvas": "2774x1511",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.85
+    },
+    "step": 1,
+    "speed": 1
+   },
+   "guardLab": "on",
+   "machine": {
+    "load": [
+     3.28,
+     3.17,
+     2.96
+    ]
+   }
+  },
+  {
+   "arm": "lab",
+   "camera": "ride",
+   "glow": true,
+   "round": 2,
+   "aim": {
+    "cam": "ride"
+   },
+   "callbacks": 1441,
+   "drawnFrames": 721,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.9,
+   "drawnGapMax": 18.5,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.9,
+   "cpuWorkP95": 2.9,
+   "drawsP50": 81,
+   "seaRate": 0.999,
+   "seaSamples": 719,
+   "seaTime": 506.68,
+   "seaStepsPerS": 59.9,
+   "stepMsP50": 16.4,
+   "stepMsP95": 18.9,
+   "waitMsP50": 9,
+   "waitMsP95": 11.2,
+   "waitOver10": 0.195,
+   "canvas": "2358x1284",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.7224999999999999
+    },
+    "step": 2,
+    "speed": 1
+   },
+   "guardLab": "on",
+   "machine": {
+    "load": [
+     3.1,
+     3.14,
+     2.96
+    ]
+   }
+  },
+  {
+   "arm": "lab",
+   "round": 2,
+   "marker": "ride",
+   "history": {
+    "ride": [
+     {
+      "kind": "reset",
+      "wallMs": 0,
+      "t": 0
+     },
+     {
+      "kind": "sea",
+      "wallMs": 3018.3,
+      "t": 3.02
+     },
+     {
+      "kind": "gap",
+      "wallMs": 3335,
+      "t": 3.33
+     },
+     {
+      "kind": "sea",
+      "wallMs": 19651.5,
+      "t": 19.65
+     },
+     {
+      "kind": "gap",
+      "wallMs": 20000.7,
+      "t": 20
+     },
+     {
+      "kind": "down",
+      "wallMs": 25684.2,
+      "from": 0,
+      "to": 1,
+      "level": {
+       "cap60": false,
+       "scale": 0.85
+      },
+      "speed": 0.734,
+      "t": 25.68
+     },
+     {
+      "kind": "up",
+      "wallMs": 35684.9,
+      "from": 1,
+      "to": 0,
+      "level": {
+       "cap60": false,
+       "scale": 1
+      },
+      "speed": 0.998,
+      "t": 35.68
+     },
+     {
+      "kind": "hold",
+      "wallMs": 36701.5,
+      "until": 96701.5,
+      "t": 36.7
+     },
+     {
+      "kind": "down",
+      "wallMs": 36701.5,
+      "from": 0,
+      "to": 1,
+      "level": {
+       "cap60": false,
+       "scale": 0.85
+      },
+      "speed": 0.549,
+      "t": 36.7
+     },
+     {
+      "kind": "down",
+      "wallMs": 57218,
+      "from": 1,
+      "to": 2,
+      "level": {
+       "cap60": false,
+       "scale": 0.7224999999999999
+      },
+      "speed": 0.958,
+      "t": 57.22
+     }
+    ],
+    "lab": [
+     {
+      "kind": "reset",
+      "wallMs": 0,
+      "t": 0
+     }
+    ]
+   }
+  },
+  {
+   "arm": "lab",
+   "round": 3,
+   "marker": "load",
+   "machine": {
+    "at": "2026-12-13T03:46:54.485Z",
+    "load": [
+     3.1,
+     3.14,
+     2.96
+    ]
+   }
+  },
+  {
+   "arm": "lab",
+   "camera": "ride",
+   "glow": true,
+   "round": 3,
+   "aim": {
+    "cam": "ride"
+   },
+   "callbacks": 1440,
+   "drawnFrames": 720,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.9,
+   "drawnGapMax": 18.4,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.8,
+   "cpuWorkP95": 2.8,
+   "drawsP50": 82,
+   "seaRate": 0.994,
+   "seaSamples": 716,
+   "seaTime": 487.13,
+   "seaStepsPerS": 59.7,
+   "stepMsP50": 16.5,
+   "stepMsP95": 19,
+   "waitMsP50": 8.8,
+   "waitMsP95": 11.5,
+   "waitOver10": 0.204,
+   "canvas": "2358x1284",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.7224999999999999
+    },
+    "step": 2,
+    "speed": 1
+   },
+   "guardLab": "on",
+   "machine": {
+    "load": [
+     2.57,
+     3,
+     2.92
+    ]
+   }
+  },
+  {
+   "arm": "lab",
+   "camera": "ride",
+   "glow": false,
+   "round": 3,
+   "aim": {
+    "cam": "ride"
+   },
+   "callbacks": 1440,
+   "drawnFrames": 720,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.6,
+   "drawnGapMax": 18.5,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.8,
+   "cpuWorkP95": 2.7,
+   "drawsP50": 70,
+   "seaRate": 1,
+   "seaSamples": 720,
+   "seaTime": 507.446,
+   "seaStepsPerS": 60,
+   "stepMsP50": 16.5,
+   "stepMsP95": 18.7,
+   "waitMsP50": 9.1,
+   "waitMsP95": 11.3,
+   "waitOver10": 0.217,
+   "canvas": "2358x1284",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.7224999999999999
+    },
+    "step": 2,
+    "speed": 1
+   },
+   "guardLab": "on",
+   "machine": {
+    "load": [
+     2.37,
+     2.93,
+     2.89
+    ]
+   }
+  },
+  {
+   "arm": "lab",
+   "round": 3,
+   "marker": "ride",
+   "history": {
+    "ride": [
+     {
+      "kind": "reset",
+      "wallMs": 0,
+      "t": 0
+     },
+     {
+      "kind": "sea",
+      "wallMs": 3142.6,
+      "t": 3.14
+     },
+     {
+      "kind": "gap",
+      "wallMs": 3418.5,
+      "t": 3.42
+     },
+     {
+      "kind": "sea",
+      "wallMs": 19785,
+      "t": 19.79
+     },
+     {
+      "kind": "gap",
+      "wallMs": 20134.8,
+      "t": 20.13
+     },
+     {
+      "kind": "down",
+      "wallMs": 25785.2,
+      "from": 0,
+      "to": 1,
+      "level": {
+       "cap60": false,
+       "scale": 0.85
+      },
+      "speed": 0.798,
+      "t": 25.79
+     },
+     {
+      "kind": "down",
+      "wallMs": 37050.6,
+      "from": 1,
+      "to": 2,
+      "level": {
+       "cap60": false,
+       "scale": 0.7224999999999999
+      },
+      "speed": 0.967,
+      "t": 37.05
+     },
+     {
+      "kind": "up",
+      "wallMs": 47051.6,
+      "from": 2,
+      "to": 1,
+      "level": {
+       "cap60": false,
+       "scale": 0.85
+      },
+      "speed": 1,
+      "t": 47.05
+     },
+     {
+      "kind": "hold",
+      "wallMs": 48085,
+      "until": 108085,
+      "t": 48.09
+     },
+     {
+      "kind": "down",
+      "wallMs": 48085,
+      "from": 1,
+      "to": 2,
+      "level": {
+       "cap60": false,
+       "scale": 0.7224999999999999
+      },
+      "speed": 0.934,
+      "t": 48.09
+     }
+    ],
+    "lab": [
+     {
+      "kind": "reset",
+      "wallMs": 0,
+      "t": 0
+     }
+    ]
+   }
+  },
+  {
+   "arm": "off",
+   "round": 3,
+   "marker": "load",
+   "machine": {
+    "at": "2026-12-13T03:48:10.163Z",
+    "load": [
+     2.37,
+     2.93,
+     2.89
+    ]
+   }
+  },
+  {
+   "arm": "off",
+   "camera": "ride",
+   "glow": true,
+   "round": 3,
+   "aim": {
+    "cam": "ride"
+   },
+   "callbacks": 1440,
+   "drawnFrames": 720,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.8,
+   "drawnGapMax": 18.4,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.8,
+   "cpuWorkP95": 2.8,
+   "drawsP50": 82,
+   "seaRate": 0.995,
+   "seaSamples": 716,
+   "seaTime": 486.963,
+   "seaStepsPerS": 59.7,
+   "stepMsP50": 16.4,
+   "stepMsP95": 19.3,
+   "waitMsP50": 8.7,
+   "waitMsP95": 11.7,
+   "waitOver10": 0.19,
+   "canvas": "2358x1284",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.7224999999999999
+    },
+    "step": 2,
+    "speed": 1
+   },
+   "guardLab": "off",
+   "machine": {
+    "load": [
+     2,
+     2.75,
+     2.83
+    ]
+   }
+  },
+  {
+   "arm": "off",
+   "camera": "ride",
+   "glow": false,
+   "round": 3,
+   "aim": {
+    "cam": "ride"
+   },
+   "callbacks": 1441,
+   "drawnFrames": 721,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.7,
+   "drawnGapMax": 18.6,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.9,
+   "cpuWorkP95": 2.8,
+   "drawsP50": 70,
+   "seaRate": 1,
+   "seaSamples": 720,
+   "seaTime": 507.28,
+   "seaStepsPerS": 60,
+   "stepMsP50": 16.4,
+   "stepMsP95": 19.1,
+   "waitMsP50": 9,
+   "waitMsP95": 11.7,
+   "waitOver10": 0.222,
+   "canvas": "2358x1284",
+   "guard": {
+    "level": {
+     "cap60": false,
+     "scale": 0.7224999999999999
+    },
+    "step": 2,
+    "speed": 1
+   },
+   "guardLab": "off",
+   "machine": {
+    "load": [
+     2.26,
+     2.75,
+     2.83
+    ]
+   }
+  },
+  {
+   "arm": "off",
+   "round": 3,
+   "marker": "ride",
+   "history": {
+    "ride": [
+     {
+      "kind": "reset",
+      "wallMs": 0,
+      "t": 0
+     },
+     {
+      "kind": "sea",
+      "wallMs": 3132.6,
+      "t": 3.13
+     },
+     {
+      "kind": "gap",
+      "wallMs": 3416,
+      "t": 3.42
+     },
+     {
+      "kind": "sea",
+      "wallMs": 19774.3,
+      "t": 19.77
+     },
+     {
+      "kind": "gap",
+      "wallMs": 20115.8,
+      "t": 20.12
+     },
+     {
+      "kind": "down",
+      "wallMs": 25782.5,
+      "from": 0,
+      "to": 1,
+      "level": {
+       "cap60": false,
+       "scale": 0.85
+      },
+      "speed": 0.773,
+      "t": 25.78
+     },
+     {
+      "kind": "down",
+      "wallMs": 37049.2,
+      "from": 1,
+      "to": 2,
+      "level": {
+       "cap60": false,
+       "scale": 0.7224999999999999
+      },
+      "speed": 0.966,
+      "t": 37.05
+     },
+     {
+      "kind": "up",
+      "wallMs": 47065.7,
+      "from": 2,
+      "to": 1,
+      "level": {
+       "cap60": false,
+       "scale": 0.85
+      },
+      "speed": 1,
+      "t": 47.07
+     },
+     {
+      "kind": "hold",
+      "wallMs": 48099.3,
+      "until": 108099.3,
+      "t": 48.1
+     },
+     {
+      "kind": "down",
+      "wallMs": 48099.3,
+      "from": 1,
+      "to": 2,
+      "level": {
+       "cap60": false,
+       "scale": 0.7224999999999999
+      },
+      "speed": 0.951,
+      "t": 48.1
+     }
+    ],
+    "lab": []
+   }
+  }
+ ],
+ "armSpec": {},
+ "machineEnd": {
+  "at": "2026-12-13T03:49:25.834Z",
+  "load": [
+   2.26,
+   2.75,
+   2.83
+  ]
+ }
+}

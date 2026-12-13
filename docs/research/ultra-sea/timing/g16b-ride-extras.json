@@ -1,0 +1,718 @@
+{
+ "date": "2026-12-13T04:20:15.760Z",
+ "base": "http://127.0.0.1:5251/",
+ "his": "canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday",
+ "preset": "ultra",
+ "fit": {
+  "eye": [
+   -41.9,
+   120,
+   130
+  ],
+  "yaw": 158,
+  "pitch": -33.5
+ },
+ "faceBox": [
+  -150,
+  200,
+  -260,
+  -40
+ ],
+ "swell": "Big",
+ "lab": {
+  "physical": {
+   "spot": "canyon",
+   "source": "buoy",
+   "significantHeight": 2.4,
+   "peakPeriod": 14,
+   "spread": 0.2,
+   "directionDegrees": 0,
+   "lab": true
+  },
+  "water": "graphics",
+  "waterLook": "rich"
+ },
+ "window": "1512x982",
+ "browser": {
+  "dpr": 2,
+  "viewport": "1492x813",
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+ },
+ "sampleSeconds": 12,
+ "settleSeconds": 6,
+ "rideWaitSeconds": 15,
+ "labWaitSeconds": 40,
+ "states": [
+  "off"
+ ],
+ "machineStart": {
+  "at": "2026-12-13T04:20:15.815Z",
+  "load": [
+   1.85,
+   2.66,
+   2.88
+  ]
+ },
+ "samples": [
+  {
+   "arm": "U",
+   "round": 0,
+   "marker": "load",
+   "machine": {
+    "at": "2026-12-13T04:20:15.864Z",
+    "load": [
+     1.85,
+     2.66,
+     2.88
+    ]
+   }
+  },
+  {
+   "arm": "U",
+   "camera": "ride",
+   "glow": false,
+   "round": 0,
+   "aim": {
+    "cam": "ride"
+   },
+   "callbacks": 1440,
+   "drawnFrames": 720,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.7,
+   "drawnGapMax": 18.6,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.9,
+   "cpuWorkP95": 3,
+   "drawsP50": 71,
+   "seaRate": 0.709,
+   "seaSamples": 510,
+   "seaTime": 477.813,
+   "seaStepsPerS": 42.5,
+   "stepMsP50": 18.9,
+   "stepMsP95": 33,
+   "waitMsP50": 10.5,
+   "waitMsP95": 24.8,
+   "waitOver10": 0.61,
+   "canvas": "3263x1778",
+   "guard": null,
+   "guardLab": "off",
+   "machine": {
+    "load": [
+     2.44,
+     2.71,
+     2.89
+    ]
+   }
+  },
+  {
+   "arm": "U",
+   "round": 0,
+   "marker": "ride",
+   "history": {
+    "ride": [],
+    "lab": []
+   }
+  },
+  {
+   "arm": "S",
+   "round": 0,
+   "marker": "load",
+   "machine": {
+    "at": "2026-12-13T04:21:07.715Z",
+    "load": [
+     2.44,
+     2.71,
+     2.89
+    ]
+   }
+  },
+  {
+   "arm": "S",
+   "camera": "ride",
+   "glow": false,
+   "round": 0,
+   "aim": {
+    "cam": "ride"
+   },
+   "callbacks": 1441,
+   "drawnFrames": 720,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.6,
+   "drawnGapMax": 18.4,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.9,
+   "cpuWorkP95": 3.1,
+   "drawsP50": 71,
+   "seaRate": 0.697,
+   "seaSamples": 502,
+   "seaTime": 478.613,
+   "seaStepsPerS": 41.8,
+   "stepMsP50": 19.8,
+   "stepMsP95": 33.2,
+   "waitMsP50": 11.2,
+   "waitMsP95": 24.8,
+   "waitOver10": 0.627,
+   "canvas": "3263x1778",
+   "guard": null,
+   "guardLab": "off",
+   "machine": {
+    "load": [
+     2.65,
+     2.71,
+     2.88
+    ]
+   }
+  },
+  {
+   "arm": "S",
+   "round": 0,
+   "marker": "ride",
+   "history": {
+    "ride": [],
+    "lab": []
+   }
+  },
+  {
+   "arm": "B",
+   "round": 0,
+   "marker": "load",
+   "machine": {
+    "at": "2026-12-13T04:22:00.238Z",
+    "load": [
+     2.65,
+     2.71,
+     2.88
+    ]
+   }
+  },
+  {
+   "arm": "B",
+   "camera": "ride",
+   "glow": false,
+   "round": 0,
+   "aim": {
+    "cam": "ride"
+   },
+   "callbacks": 1440,
+   "drawnFrames": 720,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.5,
+   "drawnGapMax": 18.4,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.8,
+   "cpuWorkP95": 2.9,
+   "drawsP50": 71,
+   "seaRate": 0.678,
+   "seaSamples": 488,
+   "seaTime": 477.746,
+   "seaStepsPerS": 40.7,
+   "stepMsP50": 20.5,
+   "stepMsP95": 33.6,
+   "waitMsP50": 11.5,
+   "waitMsP95": 24.9,
+   "waitOver10": 0.686,
+   "canvas": "3263x1778",
+   "guard": null,
+   "guardLab": "off",
+   "machine": {
+    "load": [
+     2.98,
+     2.77,
+     2.89
+    ]
+   }
+  },
+  {
+   "arm": "B",
+   "round": 0,
+   "marker": "ride",
+   "history": {
+    "ride": [],
+    "lab": []
+   }
+  },
+  {
+   "arm": "R",
+   "round": 0,
+   "marker": "load",
+   "machine": {
+    "at": "2026-12-13T04:22:52.373Z",
+    "load": [
+     2.98,
+     2.77,
+     2.89
+    ]
+   }
+  },
+  {
+   "arm": "R",
+   "camera": "ride",
+   "glow": false,
+   "round": 0,
+   "aim": {
+    "cam": "ride"
+   },
+   "callbacks": 1441,
+   "drawnFrames": 720,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.5,
+   "drawnGapMax": 18.5,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.7,
+   "cpuWorkP95": 2.7,
+   "drawsP50": 71,
+   "seaRate": 1,
+   "seaSamples": 720,
+   "seaTime": 487.213,
+   "seaStepsPerS": 60,
+   "stepMsP50": 16.6,
+   "stepMsP95": 18,
+   "waitMsP50": 9,
+   "waitMsP95": 10.3,
+   "waitOver10": 0.132,
+   "canvas": "2611x1422",
+   "guard": null,
+   "guardLab": "off",
+   "machine": {
+    "load": [
+     3.19,
+     2.84,
+     2.9
+    ]
+   }
+  },
+  {
+   "arm": "R",
+   "round": 0,
+   "marker": "ride",
+   "history": {
+    "ride": [],
+    "lab": []
+   }
+  },
+  {
+   "arm": "H",
+   "round": 0,
+   "marker": "load",
+   "machine": {
+    "at": "2026-12-13T04:23:44.274Z",
+    "load": [
+     3.19,
+     2.84,
+     2.9
+    ]
+   }
+  },
+  {
+   "arm": "H",
+   "camera": "ride",
+   "glow": false,
+   "round": 0,
+   "aim": {
+    "cam": "ride"
+   },
+   "callbacks": 1440,
+   "drawnFrames": 720,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.6,
+   "drawnGapMax": 18.7,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.7,
+   "cpuWorkP95": 2.7,
+   "drawsP50": 71,
+   "seaRate": 0.999,
+   "seaSamples": 719,
+   "seaTime": 486.863,
+   "seaStepsPerS": 59.9,
+   "stepMsP50": 16.5,
+   "stepMsP95": 18.2,
+   "waitMsP50": 8.9,
+   "waitMsP95": 10.2,
+   "waitOver10": 0.11,
+   "canvas": "2611x1422",
+   "guard": null,
+   "guardLab": "off",
+   "machine": {
+    "load": [
+     3.57,
+     2.99,
+     2.95
+    ]
+   }
+  },
+  {
+   "arm": "H",
+   "round": 0,
+   "marker": "ride",
+   "history": {
+    "ride": [],
+    "lab": []
+   }
+  },
+  {
+   "arm": "H",
+   "round": 1,
+   "marker": "load",
+   "machine": {
+    "at": "2026-12-13T04:24:36.245Z",
+    "load": [
+     3.57,
+     2.99,
+     2.95
+    ]
+   }
+  },
+  {
+   "arm": "H",
+   "camera": "ride",
+   "glow": false,
+   "round": 1,
+   "aim": {
+    "cam": "ride"
+   },
+   "callbacks": 1440,
+   "drawnFrames": 720,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.6,
+   "drawnGapMax": 18.6,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.7,
+   "cpuWorkP95": 2.7,
+   "drawsP50": 71,
+   "seaRate": 0.999,
+   "seaSamples": 720,
+   "seaTime": 487.196,
+   "seaStepsPerS": 59.9,
+   "stepMsP50": 16.5,
+   "stepMsP95": 18,
+   "waitMsP50": 8.9,
+   "waitMsP95": 10.5,
+   "waitOver10": 0.124,
+   "canvas": "2611x1422",
+   "guard": null,
+   "guardLab": "off",
+   "machine": {
+    "load": [
+     3.1,
+     2.96,
+     2.94
+    ]
+   }
+  },
+  {
+   "arm": "H",
+   "round": 1,
+   "marker": "ride",
+   "history": {
+    "ride": [],
+    "lab": []
+   }
+  },
+  {
+   "arm": "R",
+   "round": 1,
+   "marker": "load",
+   "machine": {
+    "at": "2026-12-13T04:25:28.260Z",
+    "load": [
+     3.1,
+     2.96,
+     2.94
+    ]
+   }
+  },
+  {
+   "arm": "R",
+   "camera": "ride",
+   "glow": false,
+   "round": 1,
+   "aim": {
+    "cam": "ride"
+   },
+   "callbacks": 1440,
+   "drawnFrames": 720,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.4,
+   "drawnGapMax": 18.2,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.8,
+   "cpuWorkP95": 2.7,
+   "drawsP50": 71,
+   "seaRate": 1,
+   "seaSamples": 720,
+   "seaTime": 486.863,
+   "seaStepsPerS": 60,
+   "stepMsP50": 16.6,
+   "stepMsP95": 17.9,
+   "waitMsP50": 9,
+   "waitMsP95": 10.4,
+   "waitOver10": 0.122,
+   "canvas": "2611x1422",
+   "guard": null,
+   "guardLab": "off",
+   "machine": {
+    "load": [
+     2.66,
+     2.89,
+     2.92
+    ]
+   }
+  },
+  {
+   "arm": "R",
+   "round": 1,
+   "marker": "ride",
+   "history": {
+    "ride": [],
+    "lab": []
+   }
+  },
+  {
+   "arm": "B",
+   "round": 1,
+   "marker": "load",
+   "machine": {
+    "at": "2026-12-13T04:26:21.316Z",
+    "load": [
+     2.66,
+     2.89,
+     2.92
+    ]
+   }
+  },
+  {
+   "arm": "B",
+   "camera": "ride",
+   "glow": false,
+   "round": 1,
+   "aim": {
+    "cam": "ride"
+   },
+   "callbacks": 1440,
+   "drawnFrames": 720,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.4,
+   "drawnGapMax": 18.4,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.9,
+   "cpuWorkP95": 3,
+   "drawsP50": 71,
+   "seaRate": 0.691,
+   "seaSamples": 498,
+   "seaTime": 477.68,
+   "seaStepsPerS": 41.5,
+   "stepMsP50": 19.9,
+   "stepMsP95": 33,
+   "waitMsP50": 11.1,
+   "waitMsP95": 24.8,
+   "waitOver10": 0.675,
+   "canvas": "3263x1778",
+   "guard": null,
+   "guardLab": "off",
+   "machine": {
+    "load": [
+     2.76,
+     2.88,
+     2.91
+    ]
+   }
+  },
+  {
+   "arm": "B",
+   "round": 1,
+   "marker": "ride",
+   "history": {
+    "ride": [],
+    "lab": []
+   }
+  },
+  {
+   "arm": "S",
+   "round": 1,
+   "marker": "load",
+   "machine": {
+    "at": "2026-12-13T04:27:12.897Z",
+    "load": [
+     2.76,
+     2.88,
+     2.91
+    ]
+   }
+  },
+  {
+   "arm": "S",
+   "camera": "ride",
+   "glow": false,
+   "round": 1,
+   "aim": {
+    "cam": "ride"
+   },
+   "callbacks": 1440,
+   "drawnFrames": 720,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.5,
+   "drawnGapMax": 18.5,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.8,
+   "cpuWorkP95": 3.1,
+   "drawsP50": 71,
+   "seaRate": 0.676,
+   "seaSamples": 487,
+   "seaTime": 478.613,
+   "seaStepsPerS": 40.6,
+   "stepMsP50": 21.1,
+   "stepMsP95": 33.5,
+   "waitMsP50": 12.2,
+   "waitMsP95": 24.8,
+   "waitOver10": 0.692,
+   "canvas": "3263x1778",
+   "guard": null,
+   "guardLab": "off",
+   "machine": {
+    "load": [
+     3.35,
+     2.99,
+     2.95
+    ]
+   }
+  },
+  {
+   "arm": "S",
+   "round": 1,
+   "marker": "ride",
+   "history": {
+    "ride": [],
+    "lab": []
+   }
+  },
+  {
+   "arm": "U",
+   "round": 1,
+   "marker": "load",
+   "machine": {
+    "at": "2026-12-13T04:28:04.865Z",
+    "load": [
+     3.35,
+     2.99,
+     2.95
+    ]
+   }
+  },
+  {
+   "arm": "U",
+   "camera": "ride",
+   "glow": false,
+   "round": 1,
+   "aim": {
+    "cam": "ride"
+   },
+   "callbacks": 1441,
+   "drawnFrames": 720,
+   "drawnFps": 60,
+   "drawnGapP50": 16.7,
+   "drawnGapP95": 17.6,
+   "drawnGapMax": 18.4,
+   "longGaps": 0,
+   "displayIntervalP50": 8.3,
+   "cpuWorkP50": 1.8,
+   "cpuWorkP95": 3,
+   "drawsP50": 71,
+   "seaRate": 0.689,
+   "seaSamples": 496,
+   "seaTime": 477.746,
+   "seaStepsPerS": 41.3,
+   "stepMsP50": 19.6,
+   "stepMsP95": 33.5,
+   "waitMsP50": 11.1,
+   "waitMsP95": 25,
+   "waitOver10": 0.663,
+   "canvas": "3263x1778",
+   "guard": null,
+   "guardLab": "off",
+   "machine": {
+    "load": [
+     3.46,
+     3.06,
+     2.97
+    ]
+   }
+  },
+  {
+   "arm": "U",
+   "round": 1,
+   "marker": "ride",
+   "history": {
+    "ride": [],
+    "lab": []
+   }
+  }
+ ],
+ "armSpec": {
+  "U": {
+   "param": "",
+   "noGuard": true
+  },
+  "S": {
+   "param": "",
+   "noGuard": true,
+   "graphics": {
+    "preset": "custom"
+   },
+   "detected": "high"
+  },
+  "B": {
+   "param": "",
+   "noGuard": true,
+   "graphics": {
+    "preset": "custom",
+    "beachDetail": "high"
+   },
+   "detected": "ultra"
+  },
+  "R": {
+   "param": "",
+   "noGuard": true,
+   "graphics": {
+    "preset": "custom",
+    "renderScale": 1
+   },
+   "detected": "ultra"
+  },
+  "H": {
+   "param": "",
+   "noGuard": true,
+   "graphics": {
+    "preset": "high",
+    "beachDetail": "high",
+    "renderScale": 1
+   },
+   "detected": "high"
+  }
+ },
+ "machineEnd": {
+  "at": "2026-12-13T04:28:56.851Z",
+  "load": [
+   3.46,
+   3.06,
+   2.97
+  ]
+ }
+}
