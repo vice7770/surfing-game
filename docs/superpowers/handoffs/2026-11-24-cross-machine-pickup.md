@@ -5,6 +5,22 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 18:52 UTC (all tracks): his "I just want the surf balance work, it should be the priority for you. nothing else should be worked on". The balance is the only track; everything else holds.**
+  - **Recorded as standing rule 20** in the surfer and wave handoff.
+  - **Holding:**
+    - the look rounds (G16 was not merged);
+    - the wave rounds (the reef tube is the last stage anyway);
+    - the beach walk (7b done, nothing queued);
+    - frame-rate runs;
+    - the pool probe (his "dont do it").
+  - **Running at the time:** nothing of the coordinators'. The surfer track had been idle since 3.9u closed. 5193 serves main c7c7d5c6 for his test, and his build stays aside at e95c2659.
+  - **Relayed** to the surfer track, which is asked to propose the next balance round with a picture and one question for him.
+  - **The beach timing he asked for** ("Yes, after I play") ran 18:47–18:50 UTC. Settings: his build before the pull (8f7c26f4) against after (e95c2659), High and Ultra, standing and running.
+    - Every arm held 60 fps, with no frame over 25 ms.
+    - Per-frame CPU was 0.2–0.4 ms higher after: p50 2.5–2.8 ms before, 2.7–3.0 ms after.
+    - On Ultra the sea guard stepped down once in each build.
+    
+    The comparison servers on 5241 and 5242 are stopped.
 - **Status, 2026-12-13, about 18:49 UTC (surfer track): his "dont do it, codex is still working no need to measure now". No turn measurement on the Peeling tube.**
   - **The question it answers:** "Measure turns on the Peeling tube?" Before answering, he asked whether the tube reaches the Canyon or the other spots. It does not: it is Wave Pool only, and every change in 010a0e35 is gated on it.
   - **What it means:**

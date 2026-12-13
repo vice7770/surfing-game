@@ -232,6 +232,21 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      - The coordinators' own sessions stay as CLAUDE.md sets them for now. Moving the surfer track's session to Fable is
        his call, once Fable's weekly use is known.
 
+20. **The surf balance work is the only priority, and nothing else is worked on** (2026-12-13, about 18:51 UTC, direct in
+   the orchestration's session).
+   - **His words:** "I just want the surf balance work, it should be the priority for you. nothing else should be worked
+     on"
+   - **What it means (the coordinators' reading, not his words):**
+     - The surfer track's balance work is the one track that runs. It covers why and when the rider falls, and staying
+       up through turns. Under the main objective it is judged on stability and agility both.
+     - The coordinators start and offer no other work: no look, wave, beach-walk or frame-rate rounds, and no clip reads
+       unless the balance work needs them.
+     - Surfer-track items that are not balance wait, such as the duck dive and paddling.
+     - Serving his game, and pulls or merges he asks for, still happen at his word. They are service, not work.
+     - Codex's own work is his to direct. This rule is for the Claude side.
+     - It narrows the standing list of 2026-12-09 (movement on the new wave, paddling and in-ocean physics, graphics)
+       until he changes it.
+
 ## Surfer track — where it actually is
 
 **Every rider-side lever is measured and spent.** 360+ runs an arm, falls unchanged in all of them.
