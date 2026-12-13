@@ -5,6 +5,10 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 19:29 UTC (surfer track): his "go with the recommended". 3.9v's fix may also cover the falls just after he lets go of a quick sharp turn.**
+  - **The question it answers:** the surfer track's "Should the fix also cover the falls just after you let go of a quick sharp turn?", recommended yes. He saw it in the surfer session with `3.9v-falls.png`, and the orchestration quoted it to him with its recommendation. He answered in the orchestration's session.
+  - **What it means:** his word reopens, for 3.9v, the window that the first turn's "Stop here" (2026-12-12) had closed. The 1 s turn's falls in the second after release are in scope, with the board still on its rail: all 12 come in that second, 8 of them within half a second. The pass lines stay as registered.
+  - **Relayed** to the surfer track at about 19:30 UTC. Next comes the interim checkpoint when arms (a) and (b) are in, then "Ride X?" to him with the numbers and a picture.
 - **Status, 2026-12-13, about 19:12 UTC (service at his word): "looks like codex pushed the pool wave work again lets take a look". 5193 serves main ad09cf64.**
   - **New on main since c7c7d5c6:**
     - **The Canyon foam** (Codex): 28638d93, "Give Canyon breakers rolling whitewater and finer trailing foam", merged as bb0a8b2e and integrated as b2bb87d4. It is on by default for the Canyon (`canyonFoam: true` in its optics), not behind a switch, and it is not in his build.
