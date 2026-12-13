@@ -841,3 +841,157 @@ Accepted as resolved.
 **My re-run on dec7f4be:**
 - `tsc --noEmit` is clean.
 - 16 test files, each run alone under `nice -n 10`, pass 193 tests: keptUniforms 4, SpotSeabed 4, BeachRun3 41, BeachWalkSwitchOff 5, BeachWalkRun 32, CanyonBar 3, MedaoPavilion 2, beachRipples 3, BeachReflection 3, WaterSurface 24, textureUnits 4, faceLight 4, farWater 8, SkinnedSurfer 7, and Controls 49 across two files.
+
+## Walk round 4: a smooth walk mapped from real women and men, behind `?walkGait=ref` (Claude Opus 5.5, builder, 2026-12-13, signed)
+
+*Builder: Claude Opus 5.5, high effort, branch `claude/beach-walk-4` (from his build bb2523f4, merged with c70366fe). Written about 03:07 UTC.*
+
+**His question** (about 00:45 UTC): the surfer's beach walk "still off"; find a smooth walk of women and men and map it onto a better movement.
+
+**The reference.** The footage read on `claude/walk-ref` (7bd840ea), `docs/research/new-rider/beach/walk-ref/2026-12-13-smooth-walk-reference.md`: its timing, head bob and head sway, plus the gait-lab bands it cites for the joint angles. The real frames used in the comparison sheets stay in scratch and are not in the repository.
+
+### Phase 1: today's walk measured (on bb2523f4, accepted at the checkpoint)
+
+The gait lab (`src/scene/beachGaitLab.ts`, `BeachWalkGait.test.ts`) measures the walker's own bones every 1/240 s on flat firm sand. The table repeats the numbers on this branch (unchanged from bb2523f4; the off path is byte-identical).
+
+| At the keys' walk (1.35 m/s) | Reference | Today, women (surfer1/2) | Today, men (surfer3/4/5) |
+| --- | --- | --- | --- |
+| Cadence, step | 110-125 steps/min, 0.36-0.45 H | 115, 0.43 H | 115, 0.41 H |
+| Knee at contact / load / mid-stance | <=10 / 10-20 / about 5 deg | 11 / 26 / 12 | 11 / 22 / 14 |
+| Knee at toe-off | about 35-40 deg | **3 (the push-off lock)** | 32 |
+| Swing knee peak | 53-60 deg at 72-76 % | 66 at 81 % | 66 at 80 % |
+| Heel off | 45-50 % | 36 % | 36 % |
+| Swing clearance | about 1.5 cm | 5.7 cm | 6.0 cm |
+| Pelvic drop (swing side) | 3-5 deg | 0 | 0 |
+| Side sway, most over the stance foot | at about 30 % | at 56 % | at 56 % |
+| Free arm, elbow | 50 (women) / 60 (men) deg p-p; elbow 25-30 fwd, 7-10 back | 32 p-p; elbow 31 fixed | 32 p-p; elbow 31 fixed |
+| Head bob | 3-4 % H, high at mid-stance | 3.5 % H, high at 28 % | 3.3 % H, high at 28 % |
+| Worst snap (change of a joint's angular speed per 1/240 s frame) | <= 1 rad/s | 24.4 rad/s (surfer1) | 6.1 rad/s |
+| Hips jerk, rms / p99 | of the order of today's slow walk (rms 19, p99 27 m/s^3) | 16 891 / 107 778 | 5 152 / 26 720 |
+| Start, 4 s walk, stop: snap | | 24.7-25.4 rad/s | 24.7-25.2 rad/s |
+| Walk to jog and back: snap | | 99.7-100.7 rad/s | 90.4-97.6 rad/s |
+
+**Causes, ranked.**
+1. **The hips come from a sinusoid, not from the legs.** The knee takes the difference. So the stance knee stays bent (12-14 deg at mid-stance), the women's push-off locks the knee straight (36 -> 0.2 -> 22 deg across one toe-off) and the legs snap.
+2. **The swing is a straight-line slide with a sine arc**, not a leg's motion. The foot rises 5-6 cm, the knee peaks late (80 %) and the heel leaves at 36 %.
+3. **The pelvis has no frontal drop** and the side sway peaks at the wrong time (56 % instead of over the stance foot).
+4. **The free arm swings about half the reference's range**, with a fixed elbow.
+5. **Jog to walk re-plants a swinging foot** in mid-air (it lifts 7 cm, the ankle jumps 9 cm and the knee goes 0.2 -> 28.9 deg in one frame).
+
+### The switch
+
+`?walkGait=ref` (`src/scene/walkGaitRef.ts`). It acts only with `?beachWalk=run` and is off by default. With it off, the run's digests recorded on bb2523f4 (`BeachWalkGaitOff.test.ts`) and `BeachWalkSwitchOff` pass, so the default walk and run are unchanged. Its weight is `1 - gait.run`, so it fades out by the steady jog (2.7 m/s, weight 0): the jog and run are round 3's.
+
+### What `ref` changes (all in the beach walker)
+
+- **The walk's figures by sex** (`WALK_FIGURES`): cadence (122 women, 120 men at 1.35 m/s, growing with the square root of the speed), lean, pelvis and shoulder turn, pelvic drop, sway, arm range (50 / 60 deg), elbow, knee at load, landing reach.
+- **The hips come from the legs** (`BeachRunRig.update`): as high as the weighted legs' knee targets allow, a smooth minimum over the legs, each leg's weight handed over gradually. The stance knee follows the reference's curve (`STANCE_KNEE`: 4 deg at contact, about 14 at load, 5 at mid-stance, 35 at toe-off).
+- **The push**: the trailing foot rolls up onto its ball (to a soft cap of 66 deg) as far as its knee target asks. This replaces the locked knee.
+- **The swing is a leg's swing** (`BeachRunStepper.refSwing`): forward kinematics of the reference's thigh, knee and ankle curves (C2 splines) from the hip joint, blended into the toe-off and the landing with the foot's own speed at each end. The clearance is a soft floor at about 1.4 cm.
+- **The pelvis drops on the swing side**, the hips sway over the stance foot (most at about 30 %), the shoulders counter-turn the pelvis, and the free arm swings opposite its leg with the elbow bending more forward than back.
+- **A walk comes to rest over about two to three steps** (braking 2.6 m/s^2 at the walk).
+- **No re-plant**: a foot that has left the sand swings until its landing, even when the gait slows from a jog.
+- **Speeding up from a stand** (this phase's fix for the round-3 route): the steps quicken (up to twice the cadence, only while accelerating) when a planted foot behind nears the end of the leg's reach. A pushing foot the leg no longer reaches leaves the sand, and the hips let go of it over 0.12 s. Without this the hips fell to the sand on the slope route (0.7 m safety drop; planted ankles 87 mm off their target).
+
+### The pass table (worst over the five bodies, `walkGait=ref`, flat firm sand, 1/240 s)
+
+| Line | Pass line | Worst (`ref`) | Today | Verdict |
+| --- | --- | --- | --- | --- |
+| Cadence | 110-126 steps/min | 120-122 | 115 | pass |
+| Step length | 0.36-0.45 H | 0.39-0.40 H | 0.41-0.43 H | pass |
+| Knee at contact | <= 10 deg | 7-9 | 11 | pass |
+| Knee at mid-stance | about 5 deg | 4 | 12-14 | pass |
+| Knee under load | 10-20 deg | 14-15 at 14-15 % | 22-27 | pass |
+| Swing knee peak | 53-60 deg at 72-76 % | 60-61 at 74-76 % | 66 at 80-81 % | 1 deg over on four bodies |
+| Ankle at contact | about 0 deg | -9 to -14 (toes up 15 deg) | -5 to -7 | **fails** (the sole lands 15 deg toes up; the ankle reads plantarflexed against the shank) |
+| Ankle at toe-off | about 15 deg plantar | 16-20 | 9-20 | pass |
+| Heel off / toe-off | 45-50 % / 60-65 % | 49 % / 62 % | 36 % / 62 % | pass |
+| Pelvis turn | 8-12 deg p-p | 10 | 8 | pass |
+| Pelvic drop, swing side | 3-5 deg | 3.5-4 each side (7-8 p-p) | 0 | pass |
+| Sway over the stance foot | at about 30 % | most left at 27-31 % | 56 % | pass |
+| Trunk forward | 3-5 deg | 3.6-3.8 | 2.0 | pass |
+| Shoulders against pelvis | counter-turn | r = -1.00, 10 p-p | r = -1.00 | pass |
+| Head level, facing forward | | yaw, pitch, roll 0.0 p-p | 0.0 | pass |
+| Head bob | 3-4 % H, twice, high at mid-stance | men 3.7-4.1, **women 4.3-4.4** % H; twice; high at 30 % | 3.3-3.5 | women 0.4 % H over |
+| Head sway | once a stride | once | once | pass |
+| Free arm | opposite its leg, forward at the opposite heel contact; 60 / 50 deg | 60 men / 50 women p-p, forward at 50 % | 32 | pass |
+| Elbow | 25-30 fwd, 7-10 back | 28-29 / 9 | 31 / 31 | pass |
+| Snap, steady walk | <= 1 rad/s per 1/240 s frame | **1.19-1.67** | 6.1-24.4 | **fails** (closest to the line; 4-20x better than today) |
+| Snap, slow walk (0.94 m/s) | <= 1 | **0.94-1.60** | 4.0-6.2 | fails on four bodies |
+| Snap, start, 4 s walk, stop | <= 1 | **7.9-12.6** | 24.7-25.4 | **fails** (2-3x better) |
+| Snap, walk to jog and back | <= 1 | **20-31** | 90-101 | **fails** (3-5x better) |
+| Hips jerk at the walk, rms / p99 / peak | of the order of today's slow walk (19 / 27 m/s^3) | **1 285-1 664 / 5 134-6 584 / 5 543-6 730** | 5 152-16 891 / 26 720-107 778 | **fails** (4-16x better than today's walk, still about 70x today's slow walk) |
+| Head jerk at the walk | same | same as the hips | same | fails |
+| Planted-foot drift | <= 1 mm | 0.0 mm (all ten routes) | 0.0 | pass |
+| No foot through the sand | | lowest -0.1 cm (a swinging heel on the slope, as round 3) | -0.1 | pass |
+| Start | about two steps | 2 steps, 1.19-1.25 s (walk); 1 step at the slow walk | 1 step | pass |
+| Stop | about two steps | 3 steps, 1.43-1.62 s | 3 steps, 1.49 s | about |
+| Board clearance | no worse than round 3 on every body | at the walk, nearest part the right (carrying) upper arm: surfer1 **1**, surfer2 8, surfer3 33, surfer4 29, surfer5 30 mm; jog and run unchanged (weight 0): worst 8 mm | at the walk 3, 9, 34, 29, 30 mm | **fails by 1-2 mm** on surfer1-3 at the walk (surfer1 3 -> 1 mm; all stay above the test's -4 mm line and round 3's 8 mm worst is unchanged) |
+| Round 3 on all five bodies (`ref` forced on) | holds | BeachRun3 40/41, BeachWalkRun 31/32, BeachWalkFull 28, BeachWalker 12, CanyonBar 3, BeachFootprints 2, BeachGround 3 | | holds, apart from two bands that state round 3's walk: the forward lean 'the same on all bodies, about 2 deg at a walk' (spread 1.57 deg: `ref` leans 3.6 deg for women and 3.8 for men, by the reference) and the footprints 'a stride apart' at the walk (0.042 m off against 0.025: the test takes round 3's cadence; `ref` steps at 122/120 a minute, so its steps are 3-4 cm shorter) |
+| Off-path digests | pass | pass | | pass |
+
+**The surfer1 trace across one left toe-off** (every 1/240 s frame; knee angle in deg, hips height in m, ankle target error in mm):
+
+| | Today | `ref` |
+| --- | --- | --- |
+| Last stance frames | knee 25.2 -> 17.9 -> 11.5 (held 3 frames); hips 0.861 -> 0.865 -> 0.858 | knee 39.7 -> 36.1; hips 0.860 -> 0.869 |
+| Toe-off | knee 7.6 -> **0.2 (locked straight for 6 frames)** -> 6.4 -> 26.5 | knee 35.6, 35.7, 36.1 ... 52.6 |
+| Hips | 0.858 -> 0.871 in two frames (+13 mm) | +1.1-1.2 mm every frame |
+| Ankle error | 0.5, 3.0, 2.7, 2.1, 1.2 mm | 0.0 mm throughout |
+
+So today's women lock the knee at push-off and the hips jump; `ref` carries the knee and hips straight through.
+
+### An option measured and left out: the hips' follow
+
+A critically damped follow of the hips' height (9 Hz) cut the walk's hips jerk about five-fold (p99 1 087-1 324 m/s^3) and brought the women's head bob into the band (3.3-3.8 % H). But the legs then take the difference, and the steady walk's worst snap rose from 1.2-1.7 to 4.3-6.9 rad/s (14 Hz: jerk p99 1 739-2 145, snap 3.5-5.1). It is not in the switch. The jerk line and the snap line pull against each other here; which to favour is his and the coordinator's call.
+
+### Jog and run (unchanged, as asked)
+
+- `ref` has weight 0 from 2.2 m/s up, so the steady jog's numbers are round 3's (snap 10-15 rad/s, jerk rms 120, p99 169 m/s^3 on every body, today and `ref`).
+- **Push-off lock:** today's jog at pace 0.62 (2.0 m/s) and 0.78 (2.7 m/s) does not lock: the knee never goes under 33-40 deg around toe-off. At the full run (3.6 m/s) the knee reaches 10.5 deg and the planted ankle is up to 99 mm off its target, with a knee change of 19.6 deg in one 1/240 s frame: the run's leg runs out of reach near toe-off.
+- **Re-plant:** none in the steady jog or run. It happens today when slowing from a jog to a walk (cause 5). Under `ref` the no-re-plant rule removes it, but it stays in today's walk and in the off path.
+- Nothing in the jog or run was changed.
+
+### Frame rate (his full address, the 60 fps cap, under the shared lock)
+
+*03:02-03:06 UTC on b9a4a5a6. 1512x982 window, the walker walking (an arrow) or running (Shift and an arrow), turning every 2.5 s, 10 s per row. His server had no browser connected before or after.*
+
+| Preset | Beach | `walkGait` | fps | Frame gap p50 / p95 (max) | CPU per frame p50 / p95 | Sea speed |
+| --- | --- | --- | --- | --- | --- | --- |
+| High | walking | off (baseline) | 60 | 16.7 / 16.9 ms (17.5) | 2.6 / 3.6 ms | 1.000 |
+| High | running | off (baseline) | 60 | 16.7 / 17.0 ms (17.7) | 2.6 / 3.6 ms | 1.001 |
+| Ultra | walking | off (baseline) | 60 | 16.7 / 17.1 ms (18.3) | 2.9 / 3.8 ms | 0.982 |
+| Ultra | running | off (baseline) | 60 | 16.7 / 17.1 ms (18.7) | 2.7 / 3.7 ms | 0.987 |
+| High | walking | ref | 60 | 16.7 / 17.0 ms (17.5) | 2.7 / 3.8 ms | 1.000 |
+| High | running | ref | 60 | 16.7 / 16.8 ms (17.6) | 2.7 / 3.8 ms | 1.000 |
+| Ultra | walking | ref | 60 | 16.7 / 17.6 ms (17.7) | 3.0 / 3.9 ms | 0.982 |
+| Ultra | running | ref | 60 | 16.7 / 17.6 ms (17.7) | 2.6 / 3.7 ms | 0.988 |
+
+Every row holds 60 fps, with no frame gap over 25 ms. No baseline row is under 60. `ref` costs about 0.1 ms of CPU per frame. The timing files are `walk4/fps-walkgait-off.json` and `walk4/fps-walkgait-ref.json`.
+
+### Sheets
+
+Game only, in the repository (`docs/research/new-rider/beach/walk4/sheets/`):
+- `phase1-today-all-bodies.jpg`: today's walk on all five bodies at the gait events (side).
+- `p2-man-woman-today-vs-ref.jpg`: surfer3 and surfer1, today and `ref`, one stride at the gait's events (L heel contact, R toe-off, mid-stance, heel off, R contact, L toe-off, swing knee peak, late swing), side and his camera.
+- `p2-ref-all-bodies.jpg`: `ref` on all five bodies at the same events (side).
+- `p2-start-four-steps-stop.jpg`: a start from standing, four steps and the stop, every 0.25 s, side and his camera.
+- `p2-walk-to-jog-strip.jpg`: walk to jog and back, today and `ref`, side and his camera.
+- `p2-arm-default-vs-smaller.jpg`: the free arm at its forward and back peaks, default (x1: 60 deg men, 50 deg women) and smaller (x0.6: 36 / 30 deg), side and his camera.
+
+With the real frames (scratch only, never committed): the real man B beside surfer3 today and `ref`, and the real woman C beside surfer1 today and `ref`, at the same gait events.
+
+The sheets are made by `walk4/walk-sheet.html` (served by the dev server) through `walk4/sheet-driver.mjs`. The frame-rate driver is `walk4/walk-fps.mjs`.
+
+### His choices
+
+1. **The arm swing's size:** the reference's default (60 deg men, 50 deg women) or the smaller x0.6 (36 / 30 deg). `WALK_GAIT_TUNING.armSwing` in `walkGaitRef.ts`; the sheet shows both.
+2. **The hips' follow** (above): smoother hips (jerk) against crisper legs (snap).
+3. **Whether `ref` goes into his build** for him to walk: that needs his word.
+
+### Tests (each file alone, `nice -n 10`, from the repository root)
+
+- `tsc --noEmit` is clean.
+- Default (switch off): BeachRun3 41, BeachWalkRun 32, BeachWalkSwitchOff 5, BeachWalkGaitOff 5, BeachWalkFull 28, BeachWalker 12, CanyonBar 3, BeachFootprints 2, BeachGround 3, Controls 49, SkinnedSurfer 7, HairMotion 5: all pass.
+- `BeachWalkGait.test.ts` (new): 17 pass. It holds the phase-1 measurement, the round-4 guards on every body and the surfer1 toe-off trace.
+- With `ref` forced on for the round-3 files: as in the pass table (two round-3 walk bands fail by design; every contact, route, sand, bar and board test passes).
