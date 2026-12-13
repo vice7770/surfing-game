@@ -34,6 +34,10 @@ const WIDTH = 1512, HEIGHT = 982;
 // His full address, as the round's brief quotes it.
 const HIS = 'canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday';
 const ARM_PARAM = { off: '', lab: '&guardLab=on' };
+// G16b: arms of other settings, `--armSpec='{"name": {"param": "&x=y", "graphics": {...}, "detected": "high", "noGuard": true}}'`:
+// URL parameters added, graphics values over the preset's (preset 'custom' takes its surfer detail from `detected`), and
+// `noGuard` takes `seaGuard=on` out of his address so the scale stays where the settings put it.
+const ARM_SPEC = JSON.parse(args.armSpec ?? '{}');
 // G13's fit of his 23:24 frame.
 const FIT = JSON.parse(args.fit ?? '{"eye":[-41.9,120,130],"yaw":158,"pitch":-33.5}');
 const FACE_BOX = JSON.parse(args.faceBox ?? '[-150,200,-260,-40]');
@@ -76,6 +80,7 @@ const SUMMARY = `(() => {
     seaStepsPerS: sea.length > 1 ? +((sea.length - 1) / ((sea.at(-1)[0] - sea[0][0]) / 1000)).toFixed(1) : null,
     stepMsP50: r(q(P.step.map((s) => s[0]), 0.5)), stepMsP95: r(q(P.step.map((s) => s[0]), 0.95)),
     waitMsP50: r(q(P.step.map((s) => s[1]), 0.5)), waitMsP95: r(q(P.step.map((s) => s[1]), 0.95)),
+    waitOver10: P.step.length ? r(P.step.filter((s) => s[1] >= 10).length / P.step.length) : null,
     canvas: c ? c.width + 'x' + c.height : null,
     glow: !!window.breaklineDiagnostics.glow(),
     guard: g ? { level: g.level, step: g.step, speed: g.speed === undefined ? null : r(g.speed) } : null,
@@ -158,8 +163,11 @@ const onScreen = (name) => page.waitFor(`document.querySelector('#app')?.dataset
 try {
   for (let round = 0; round < ROUNDS; round += 1) {
     for (const arm of round % 2 ? [...ARMS].reverse() : ARMS) {
-      const settings = { graphics: SETTINGS, detected: { preset: PRESET_NAME, water: 'accurate', lowPerformance: false, adapter: 'x' }, gameplay: { showTelemetry: true }, seen: { rideHints: true, lowPerformanceNotice: true } };
-      const url = `${BASE}?diagnostics&${HIS}${ARM_PARAM[arm]}`;
+      const spec = ARM_SPEC[arm] ?? {};
+      const settings = { graphics: { ...SETTINGS, ...(spec.graphics ?? {}) }, detected: { preset: spec.detected ?? PRESET_NAME, water: 'accurate', lowPerformance: false, adapter: 'x' }, gameplay: { showTelemetry: true }, seen: { rideHints: true, lowPerformanceNotice: true } };
+      const his = spec.noGuard ? HIS.replace('&seaGuard=on', '') : HIS;
+      const url = `${BASE}?diagnostics&${his}${spec.param ?? ARM_PARAM[arm] ?? ''}`;
+      run.armSpec = ARM_SPEC;
       run.samples.push({ arm, round, marker: 'load', machine: machineNow() });
       await page.eval(`localStorage.setItem('breakline.settings.v1', ${JSON.stringify(JSON.stringify(settings))}); localStorage.setItem('breakline.wavelab.v1', ${JSON.stringify(JSON.stringify(LAB))}); location.href = ${JSON.stringify(url)}; true`);
       await sleep(1500);

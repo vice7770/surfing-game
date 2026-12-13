@@ -66,6 +66,12 @@ export const SEA_GUARD = {
    */
   lagFailedUpS: 25,
   /**
+   * Round G16b (`lagWaitGate`): the lag step fires only when the sea step's wait for the GPU's result, p95 over the lag
+   * window, is at least this, ms: the drawing is what delays the sea. With room on the GPU the wait is 4.5–6 ms (p95
+   * 5–9.6 ms, High and Ultra, every camera at real time); his camera at 0.85 on Ultra, 0.985, had p95 11.9 ms.
+   */
+  lagWaitP95Ms: 10,
+  /**
    * Round G16's backoff (with `?guardLab=on` only): each failed step up in a row doubles the hold, to this at most, s.
    * A step up that lasts `lagFailedUpS`, a new sea or new settings start the count again. G7's one retry a minute costs
    * about 0.6 s of sea a minute at a level that cannot rise, which alone takes the sea to 0.99.
@@ -88,6 +94,8 @@ export interface SeaGuardOptions {
   lagStep?: boolean;
   backoff?: boolean;
   downSettle?: boolean;
+  /** Round G16b: the lag step only when the GPU wait shows the drawing delays the sea (`SEA_GUARD.lagWaitP95Ms`). */
+  lagWaitGate?: boolean;
 }
 
 /** `?seaGuard=on`; anything else: off. */
@@ -139,6 +147,11 @@ export interface SeaGuardSample {
   wallMs: number;
   seaTime: number;
   sea: number;
+  /**
+   * Round G16b: the latest sea step's wait for the GPU's result, ms (the worker's `pipelineMs.deviceMap`), when it is
+   * known. Only the lab's gated lag step reads it.
+   */
+  gpuWaitMs?: number;
 }
 
 export type SeaGuardEvent =
@@ -184,6 +197,9 @@ export class SeaGuard {
   private readonly lagStep: boolean;
   private readonly backoff: boolean;
   private readonly downSettle: boolean;
+  private readonly lagWaitGate: boolean;
+  /** G16b: the sea steps' GPU waits over the lag window (wall ms, wait ms). */
+  private waits: { wall: number; ms: number }[] = [];
   /** Failed steps up in a row (G16's backoff). */
   private failures = 0;
   private holdUntil = -Infinity;
@@ -198,6 +214,7 @@ export class SeaGuard {
     this.lagStep = options.lagStep ?? false;
     this.backoff = options.backoff ?? false;
     this.downSettle = options.downSettle ?? false;
+    this.lagWaitGate = options.lagWaitGate ?? false;
   }
 
   /** The level in force. */
@@ -273,10 +290,14 @@ export class SeaGuard {
     if (wallMs < this.ignoreUntil) return false;
     if (this.windowFrom < this.ignoreUntil) this.windowFrom = wallMs;
     const last = this.points.at(-1);
-    if (!last || seaTime !== last.sea) this.points.push({ wall: wallMs, sea: seaTime });
+    if (!last || seaTime !== last.sea) {
+      this.points.push({ wall: wallMs, sea: seaTime });
+      if (this.lagWaitGate && sample.gpuWaitMs !== undefined && Number.isFinite(sample.gpuWaitMs)) this.waits.push({ wall: wallMs, ms: sample.gpuWaitMs });
+    }
     this.frames.push(wallMs);
     const keepFrom = wallMs - (this.lagStep ? Math.max(SEA_GUARD.goodForS, SEA_GUARD.lagWindowS) : SEA_GUARD.goodForS) * 1000;
     while (this.points.length > 2 && this.points[1].wall <= keepFrom) this.points.shift();
+    while (this.waits.length && this.waits[0].wall <= wallMs - SEA_GUARD.lagWindowS * 1000) this.waits.shift();
     while (this.frames.length && this.frames[0] <= wallMs - SEA_GUARD.windowS * 1000) this.frames.shift();
     return this.judge(wallMs, seaTime);
   }
@@ -315,7 +336,7 @@ export class SeaGuard {
     // G16: a level that keeps the sea a little behind for good (0.97–0.99) steps down on the slower reading.
     if (this.lagStep && this.index < this.ladder.length - 1 && sinceChange >= SEA_GUARD.lagWindowS) {
       const lag = this.speedOver(wallMs, seaTime, SEA_GUARD.lagWindowS, SEA_GUARD.lagWindowS - 0.05);
-      if (lag !== undefined && lag < SEA_GUARD.lagBelow) {
+      if (lag !== undefined && lag < SEA_GUARD.lagBelow && this.drawingDelays()) {
         this.stepDown(wallMs, lag, this.upFailedBy(wallMs));
         return true;
       }
@@ -328,6 +349,16 @@ export class SeaGuard {
     this.lastUpAt = wallMs;
     this.change('up', this.index - 1, wallMs, good);
     return true;
+  }
+
+  /**
+   * G16b: whether the GPU wait says the drawing delays the sea (p95 over the lag window at least `lagWaitP95Ms`).
+   * Always true without the gate, and with no waits reported (a CPU sea).
+   */
+  private drawingDelays(): boolean {
+    if (!this.lagWaitGate || this.waits.length < 10) return true;
+    const sorted = this.waits.map((w) => w.ms).sort((a, b) => a - b);
+    return sorted[Math.min(sorted.length - 1, Math.floor(0.95 * sorted.length))] >= SEA_GUARD.lagWaitP95Ms;
   }
 
   /** Whether a step down now means the last step up failed (G16: within `lagFailedUpS` of it). */

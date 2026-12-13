@@ -10,6 +10,8 @@ class Rig {
   wall = 1000;
   sim = 50;
   sea = 1;
+  /** Round G16b: the sea step's GPU wait each frame reports, ms (undefined: none reported). */
+  gpuWait?: (level: SeaGuardLevel) => number;
   /** The sea's clock as the main thread saw it last. */
   shown?: number;
   readonly changes: { t: number; to: number; level: SeaGuardLevel }[] = [];
@@ -34,7 +36,7 @@ class Rig {
       const late = lateSnapshots && frame % 7 === 0 && this.shown !== undefined;
       const seaTime = late ? this.shown! : this.seaTime;
       this.shown = seaTime;
-      if (this.guard.frame({ wallMs: this.wall, seaTime, sea: this.sea })) {
+      if (this.guard.frame({ wallMs: this.wall, seaTime, sea: this.sea, gpuWaitMs: this.gpuWait?.(this.guard.level) })) {
         this.changes.push({ t: this.wall / 1000, to: this.guard.step, level: { ...this.guard.level } });
       }
     }
@@ -483,10 +485,24 @@ describe('round G16: the slow lag step (lagStep, with ?guardLab=on)', () => {
     expect(make(true)).toBeCloseTo(0.85);
   });
 
-  it('the ride\'s guard (backoff and settle, no lag step) takes no step for a sea held at 0.98, as G7', () => {
-    const rig = new Rig(new SeaGuard(false, { backoff: true, downSettle: true }), 60);
-    rig.run(90, () => 0.98);
-    expect(rig.changes).toEqual([]);
+  it('G16b: the gated lag step takes no step for a sea at 0.98 while the GPU has room, and steps when the drawing delays it', () => {
+    const gated = () => new SeaGuard(false, { lagStep: true, backoff: true, downSettle: true, lagWaitGate: true });
+    // The sea's own scatter: 0.98 with the sea step's wait at 5 ms (p95 under 10): no step in 90 s.
+    const room = new Rig(gated(), 60);
+    room.gpuWait = () => 5;
+    room.run(90, () => 0.98);
+    expect(room.changes).toEqual([]);
+    // The drawing delays it: one step in four waits 14 ms (p95 over 10) at full size, none at 0.85.
+    const busy = new Rig(gated(), 60);
+    let n = 0;
+    busy.gpuWait = (level) => (level.scale > 0.9 && (n += 1) % 4 === 0 ? 14 : 5);
+    busy.run(33, (level) => (level.scale > 0.9 ? 0.98 : 1));
+    expect(busy.changes).toHaveLength(1);
+    expect(busy.changes[0].level.scale).toBeCloseTo(0.85);
+    // No waits reported (a CPU sea): the lag step as G16's.
+    const cpu = new Rig(gated(), 60);
+    cpu.run(33, (level) => (level.scale > 0.9 ? 0.98 : 1));
+    expect(cpu.changes).toHaveLength(1);
   });
 });
 

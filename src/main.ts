@@ -119,8 +119,8 @@ const lookStillsRequested = devFlag('lookStills');
 const seaGuardRequested = seaGuardSwitch();
 /**
  * `?guardLab=on` (round G16, docs/research/ultra-sea): the sea guard also reads the Wave Lab while its clock runs at full
- * speed, with a level of the lab's own that also steps down on a 20 s lag under 0.99; both guards back off their failed
- * retries and settle after a step down.
+ * speed, with a level of the lab's own that also steps down on a 20 s lag under 0.99 when the drawing delays the sea,
+ * backs off its failed retries and settles after a step down. The rides' guard stays G7's (round G16b).
  */
 const seaGuardLabRequested = seaGuardLabSwitch();
 /** `?frameCap=lock` (frame-gap round, docs/research/frame-gaps-2026-12-12): the frame cap counts the display's frames (`frameLimit.ts`). */
@@ -307,14 +307,15 @@ class SurfGame {
    * Round G7 (`?seaGuard=on`): lowers the frame cap, then the render scale, while the sea falls behind real time.
    * Drawing only; absent with the switch off, so every frame is drawn as before. Never runs online.
    */
-  private readonly seaGuard = seaGuardRequested ? new SeaGuard(false, { backoff: seaGuardLabRequested, downSettle: seaGuardLabRequested }) : undefined;
+  private readonly seaGuard = seaGuardRequested ? new SeaGuard(false) : undefined;
   /**
    * Round G16 (`?guardLab=on`, with `?seaGuard=on`): the Wave Lab's own guard, so the lab and the rides each keep the
-   * level that kept their sea at real time, and neither starts from the other's. Both guards back off failed retries
-   * (`SEA_GUARD.holdMaxS`) and settle after a step down (`downSettleS`); the lab's also takes the slow lag step
-   * (`lagBelow`): in a ride the worker's own step holds the sea near 0.99 whatever the drawing. Absent with the switch off.
+   * level that kept their sea at real time, and neither starts from the other's. Only the lab's guard changes how it judges
+   * (G16b): it backs off failed retries (`SEA_GUARD.holdMaxS`), settles after a step down (`downSettleS`) and takes the
+   * slow lag step (`lagBelow`) when the GPU wait shows the drawing delays the sea (`lagWaitP95Ms`). The rides' guard
+   * stays G7's: there the worker's own step holds the sea near 0.99 whatever the drawing. Absent with the switch off.
    */
-  private readonly labSeaGuard = seaGuardRequested && seaGuardLabRequested ? new SeaGuard(false, { lagStep: true, backoff: true, downSettle: true }) : undefined;
+  private readonly labSeaGuard = seaGuardRequested && seaGuardLabRequested ? new SeaGuard(false, { lagStep: true, backoff: true, downSettle: true, lagWaitGate: true }) : undefined;
   /** The guard whose level was drawn last, so a change of scene to a guard at another level redraws at its ratio. */
   private drawnGuard?: SeaGuard;
   /** A new number for each sea built, so the guard tells a new sea from the last. */
@@ -1026,7 +1027,8 @@ class SurfGame {
     const host = this.physicalMode.host;
     const lab = this.waveLab.active ? this.waveLab.clock : undefined;
     const stepping = seaGuardSees({ frozen: this.frozen, online: Boolean(this.online), hidden: document.hidden, timeScale: this.timeScale, lab, readsLab: seaGuardLabRequested });
-    const sample = host && stepping ? { wallMs: timestamp, seaTime: host.snapshot.status.seaTime, sea: this.seaCount } : undefined;
+    const status = host?.snapshot.status;
+    const sample = host && status && stepping ? { wallMs: timestamp, seaTime: status.seaTime, sea: this.seaCount, gpuWaitMs: status.pipelineMs?.deviceMap } : undefined;
     const guard = this.drawingGuard;
     // G16: the other scene's guard sees no frame (it holds its level, and restarts its window when its scene returns).
     if (guard !== this.seaGuard) this.seaGuard?.frame(undefined);
