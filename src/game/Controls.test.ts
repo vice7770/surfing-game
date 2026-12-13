@@ -46,6 +46,25 @@ describe('Controls', () => {
     expect(controls.input.paddle).toBe(false);
   });
 
+  it('tracks the DualSense in menus, reads the ride buttons and clears the connection on unplug', () => {
+    const { controls, setPads, handlers } = setup();
+    controls.enabled = false;
+    setPads([{ ...pad(), kind: 'dualsense' }]);
+    controls.poll();
+    expect(controls.connectedPadKind).toBe('dualsense');
+    controls.enabled = true;
+    setPads([{ ...pad([7, 0], -1), kind: 'dualsense' }]);
+    controls.poll();
+    expect(controls.input).toMatchObject({ paddle: true, steer: -1, getUp: true });
+    expect(controls.lastPadKind).toBe('dualsense');
+    setPads([{ ...pad([9]), kind: 'dualsense' }]);
+    controls.poll();
+    expect(handlers.pause).toHaveBeenCalledOnce();
+    setPads([]);
+    controls.poll();
+    expect(controls.connectedPadKind).toBeUndefined();
+  });
+
   it('lets go of paddle and steer when the gamepad is unplugged', () => {
     const { controls, setPads } = setup();
     setPads([pad([7], -1)]);

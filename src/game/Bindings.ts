@@ -96,8 +96,12 @@ export const DEFAULT_BINDINGS: Bindings = {
 const RESERVED_KEY = 'Escape';
 const RESERVED_BUTTON = 9;
 
-/** Which layout a pad's buttons are printed with: an Xbox-style pad, or the 2026 Steam Controller (spec C1). */
-export type PadKind = 'standard' | 'steam';
+/** Button names for controllers that share the standard Gamepad API layout. */
+export type PadKind = 'standard' | 'steam' | 'dualsense';
+
+// Chromium can expose only Sony's vendor and product IDs. Firefox often
+// includes both IDs before the name. The Edge uses a separate product ID.
+const DUALSENSE = /DualSense|054c(?:[-:]|\s+Product:\s*)(?:0ce6|0df2)\b/i;
 
 /** One gamepad's state, as plain values (tests build these directly): pressed buttons, how far each is pressed (0–1, for triggers), and the axes. */
 export interface PadState {
@@ -125,7 +129,8 @@ export function readPads(source: () => ArrayLike<Gamepad | null> = () => globalT
   const pads: PadState[] = [];
   for (const pad of Array.from(source())) {
     if (!pad || !pad.connected) continue;
-    pads.push({ id: `gamepad:${pad.index}`, kind: 'standard', buttons: pad.buttons.map((button) => button.pressed), values: pad.buttons.map((button) => button.value), axes: [...pad.axes] });
+    const kind = DUALSENSE.test(pad.id) ? 'dualsense' : 'standard';
+    pads.push({ id: `gamepad:${pad.index}`, kind, buttons: pad.buttons.map((button) => button.pressed), values: pad.buttons.map((button) => button.value), axes: [...pad.axes] });
   }
   for (const extra of padSources) pads.push(...extra());
   return pads;
@@ -207,8 +212,11 @@ const BUTTONS = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'Back', 'Start', 'L
 /** The Steam Controller's own names for the standard buttons it labels differently (spec C1). */
 const STEAM_NAMES: Record<number, string> = { 8: 'View', 9: 'Menu', 16: 'Steam' };
 
-/** A button index as printed on the pad: an Xbox-style pad's names, or the Steam Controller's; a dash for an empty slot. */
+const PS5_BUTTONS = ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Create', 'Options', 'L3', 'R3', 'D-pad↑', 'D-pad↓', 'D-pad←', 'D-pad→', 'PS', 'Touchpad'];
+
+/** Use the pad's own legends and a dash for absent buttons, including Steam-only rear paddles. */
 export function buttonLabel(index: number | undefined, kind: PadKind = 'standard'): string {
   if (index === undefined) return '—';
+  if (kind === 'dualsense') return PS5_BUTTONS[index] ?? '—';
   return (kind === 'steam' ? STEAM_NAMES[index] : undefined) ?? BUTTONS[index] ?? `Button ${index}`;
 }

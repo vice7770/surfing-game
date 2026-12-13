@@ -170,6 +170,7 @@ export function createSurfChoices(
 export function createSurfScreen(
   initial: SurfChoice, handlers: { change(choice: SurfChoice): void; paddleOut(): void; walkBeach?(): void; back(): void }, surfer?: Node,
   forecast?: (choice: SurfChoice) => string,
+  controllerStatus?: HTMLElement,
 ): HTMLElement {
   const beach = handlers.walkBeach ? el('button', { class: 'button-secondary', attrs: { type: 'button' }, dataset: { nav: '' }, text: t('surf.walkBeach'), on: { click: handlers.walkBeach } }) : undefined;
   if (beach) beach.hidden = initial.spot !== 'canyon';
@@ -184,6 +185,6 @@ export function createSurfScreen(
       }, forecast),
       surfer,
       el('footer', { class: 'panel-footer' },
-        beach,
+        controllerStatus, beach,
         el('button', { class: 'button-primary', attrs: { type: 'button' }, dataset: { nav: '', navDefault: '' }, text: t('surf.paddleOut'), on: { click: handlers.paddleOut } }))));
 }

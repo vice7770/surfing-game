@@ -177,6 +177,7 @@ export class App {
   private benchmark?: AutoBenchmark;
   private warmup = 0;
   private notice?: HTMLElement;
+  private readonly controllerStatus = el('span', { class: 'controller-status', attrs: { role: 'status', hidden: '' }, text: t('surf.dualsense') });
   private readonly loading = document.getElementById('loading')!;
   private readonly loadingText = document.getElementById('loading-text');
   private surfChoice: SurfChoice = { spot: DEFAULT_SPOT, conditions: { ...DEFAULT_CONDITIONS } };
@@ -339,6 +340,8 @@ export class App {
   /** Called by the game once per rendered frame: the gamepad, and the Auto benchmark while the menu's waves run. */
   frame(intervalMs: number, status?: SurfZoneStatus): void {
     this.menuInput.poll();
+    const dualsense = this.controls.connectedPadKind === 'dualsense';
+    if (this.controllerStatus.hidden === dualsense) this.controllerStatus.hidden = !dualsense;
     this.surf = status?.surf;
     const dt = intervalMs / 1000;
     this.sound.frame(this.game.soundFrame(dt, this.stack.stack.includes('pause')), this.game.listenerPose, dt);
@@ -514,7 +517,7 @@ export class App {
         paddleOut: () => void this.paddleOut(),
         walkBeach: () => void this.walkBeach(),
         back: () => this.back(),
-      }, card.root, (choice) => surfForecastText(choice, this.surfWords()))];
+      }, card.root, (choice) => surfForecastText(choice, this.surfWords()), this.controllerStatus)];
     }
     if (id === 'multiplayer') {
       this.askWebGpu();
@@ -539,7 +542,7 @@ export class App {
     if (id === 'settings') {
       const screen = createSettingsScreen({
         store: this.settings,
-        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.lastPadKind }),
+        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind }),
         onSteamConnect: () => void this.steam?.request(),
         ...(this.steam ? { external: (listener: () => void) => this.steam!.onChange(listener) } : {}),
         onBack: () => this.back(),

@@ -122,6 +122,7 @@ export const EN = {
   'lab.down': 'Down',
   'surf.title': 'Pick a break',
   'surf.paddleOut': 'Paddle out',
+  'surf.dualsense': 'DualSense connected',
   'surf.walkBeach': 'Walk the beach',
   'surf.back': 'Back',
   'beach.title': 'The beach',

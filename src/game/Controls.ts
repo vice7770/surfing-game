@@ -93,6 +93,8 @@ export class Controls {
   lastDevice: 'keyboard' | 'gamepad' = 'keyboard';
   /** Which pad was used last, so hints name its buttons as printed on it (spec C1). */
   lastPadKind: PadKind = 'standard';
+  /** Updated even in the menus, including when a controller disconnects. */
+  connectedPadKind?: PadKind;
   /** The pad whose sticks steer and trim: the one touched last (spec C1). */
   private driving?: string;
   private readonly stick: () => StickSettings;
@@ -273,15 +275,15 @@ export class Controls {
     const pads = this.pads();
     const now = heldActions(new Set(), pads, this.bindings());
     this.driving = drivingPad(pads, this.driving);
-    const used = pads.find(touched);
-    if (used) {
+    const pad = pads.find((pad, index) => padKey(pad, index) === this.driving);
+    this.connectedPadKind = pad?.kind;
+    if (pad && touched(pad)) {
       this.lastDevice = 'gamepad';
-      this.lastPadKind = used.kind ?? 'standard';
+      this.lastPadKind = pad.kind ?? 'standard';
     }
     if (this.active) {
       for (const action of now) if (!this.padPrevious.has(action)) this.press(action);
       this.padHeld = now;
-      const pad = pads.find((pad, index) => padKey(pad, index) === this.driving);
       const settings = this.stick();
       const sticks = padSticks(pad, settings);
       this.padSteerValue = sticks.steer;

@@ -99,6 +99,17 @@ describe('bindings', () => {
     expect(buttonLabel(undefined)).toBe('—');
   });
 
+  it.each(['DualSense Wireless Controller', 'Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)', '054c-0df2-Wireless Controller'])('recognizes %s and keeps standard buttons and analog travel', (id) => {
+    const buttons = Array.from({ length: 18 }, (_, i) => ({ pressed: i === 7, value: i === 7 ? 0.8 : 0 }));
+    const gamepad = { id, index: 1, connected: true, buttons, axes: [-0.75, 0, 0, 0.1] } as unknown as Gamepad;
+    const pads = readPads(() => [null, gamepad]);
+    expect(pads[0].kind).toBe('dualsense');
+    expect(pads[0].values?.[7]).toBe(0.8);
+    expect(pads[0].axes[0]).toBe(-0.75);
+    expect(heldActions(new Set(), pads, DEFAULT_BINDINGS)).toEqual(new Set(['paddle', 'compress']));
+    expect([0, 1, 2, 3, 5, 6, 7, 9, 18].map((i) => buttonLabel(i, pads[0].kind))).toEqual(['✕', '○', '□', '△', 'R1', 'L2', 'R2', 'Options', '—']);
+  });
+
   it('reads the Gamepad API as standard pads, then adds the Steam Controller’s (C1)', () => {
     const gamepad = { index: 2, connected: true, buttons: [{ pressed: true, value: 1 }], axes: [0.5] } as unknown as Gamepad;
     const steam: PadState = { id: 'steam:0', kind: 'steam', buttons: [], axes: [] };
