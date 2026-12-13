@@ -52,7 +52,8 @@ import type { SoundFrame } from './audio/soundMapping';
 import type { ListenerPose } from './audio/AudioEngine';
 import { WorkerSurfZone } from './game/WorkerSurfZone';
 import { Environment } from './scene/Environment';
-import { canyonBar } from './scene/CanyonBar';
+import { barLayout, canyonBar } from './scene/CanyonBar';
+import { barAsDrawn } from './scene/beachRunBar';
 import { BeachWalker, type BeachFootContact } from './scene/BeachWalker';
 import { BeachReflection } from './scene/BeachReflection';
 import { BeachSpray } from './scene/BeachSpray';
@@ -60,7 +61,7 @@ import { ShoreMist } from './scene/ShoreMist';
 import type { SprayPoints } from './scene/SprayPoints';
 import { WaterDrips } from './scene/WaterDrips';
 import { BeachFootprints } from './scene/BeachFootprints';
-import { WALK_PACE } from './scene/beachRunGait';
+import { beachFirmness, WALK_PACE } from './scene/beachRunGait';
 import { PhotoSky, sunElevationFromSlider } from './scene/PhotoSky';
 import { applyHorizonHaze, horizonHazeUniforms } from './scene/water/horizonHaze';
 import { setHazeLandLook } from './scene/water/hazeLand';
@@ -168,7 +169,7 @@ class SurfGame {
   private readonly walkSpray: readonly SprayPoints[];
   private beachReflection?: BeachReflection;
   private beachBar?: ReturnType<typeof canyonBar>;
-  private beachTerrain?: ReturnType<typeof beachGround>;
+  private beachTerrain?: ReturnType<typeof beachGround> & { firmnessAt?: (x: number, z: number) => number; obstacleAt?: (x: number, z: number) => boolean };
   private surferChoice = DEFAULT_SURFER;
   private reduceBeachCameraMotion = false;
   private readonly renderer: WebGLRenderer;
@@ -553,9 +554,17 @@ class SurfGame {
     bar.setSun(this.currentSunDirection());
     this.beachBar = bar;
     this.scene.add(bar.root);
+    // `?beachWalk=run`: the bar's walls as the pavilion draws them (its planters reach past the kiosk's clearance box).
+    const blocked = walker.mode === 'run' ? barAsDrawn(barLayout(terrain)) : bar.blocked;
     this.beachTerrain = {
       ...terrain,
-      canWalk: (x, z, from) => !bar.blocked(x, z) && terrain.canWalk(x, z, from),
+      canWalk: (x, z, from) => !blocked(x, z) && terrain.canWalk(x, z, from),
+      // `?beachWalk=run` (round 3): firm wet sand rides like round 2, soft dry sand slows and shortens the stride.
+      // The carried board stops at the bar's walls too (the walker stops when its nose reaches one).
+      ...(walker.mode === 'run' ? {
+        firmnessAt: (x: number, z: number) => beachFirmness(this.water.beachWetnessAt(x, z), this.water.beachDepthAt(x, z)),
+        obstacleAt: blocked,
+      } : {}),
     };
     this.water.setBeachShoreline('walk');
     this.configureBeachReflection();
