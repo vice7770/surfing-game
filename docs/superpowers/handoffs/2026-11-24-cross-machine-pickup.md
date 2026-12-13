@@ -5,6 +5,33 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 04:45 UTC: overnight work at his word ("keep working thro the night", then "continue").**
+  - **Walk round 5 is dispatched** on Opus high.
+    - **Branch:** `claude/beach-walk-5`, from his build `a0c5c102`.
+    - **Switch:** `?walkGait=smooth`. His `ref` walk stays byte-identical, with a digest test.
+    - **Lines:**
+      - snap at most 1 rad/s per 1/240 s frame at the walk, and at most 2.5 at starts, stops and the walk↔jog change;
+      - hips and head jerk p99 at most 300 m/s³;
+      - the women's head bob within 3–4 % H;
+      - the ankle at contact within ±5°;
+      - a stop within 2 steps;
+      - board clearance no worse than the old walk's;
+      - every round-4 pass kept;
+      - 60 fps.
+    - **Merging** needs his word.
+  - **G16b is back** (`claude/ultra-sea`, `4cb102f4`).
+    - **Rides:** the ride guard is plain G7 again. The ride ABBA with the switch on and off reads sea 1.000 against 1.000 at the same scales.
+    - **High:** the lab's lag step is gated on the GPU wait, so High shows no step over 4 fresh loads (16 scenes).
+    - **His camera on Ultra:** 60 fps, sea median 1.000, 7 of 8 samples at 0.99 or better (one at 0.988 with the guard idle).
+    - **The control:** held at 0.61, the sea read 1.000 in all 8 samples, so the sea does not scatter on its own.
+    - **The ride's 8–9 ms GPU wait is no Ultra extra.** High waits the same; only Ultra's 1.25 render scale costs the ride.
+  - **G16c, before the merge:** a last verification run (the face camera, 8 more samples at his camera, High at the face camera).
+    - **Acceptance, set before the data:**
+      - every row at 60 fps;
+      - the face camera's every sample at 0.99 or better;
+      - his camera's median at 0.99 or better, with at least 15 of 16 samples at 0.99 or better and any low one explained by a single hitch;
+      - no step on High.
+    - **If it passes,** it is merged into his build with `&guardLab=on`, under his 00:42 pre-authorization.
 - **Status, 2026-12-13, about 04:32 UTC (beach walk): his "Yes, add it". The new walk is in his build.**
   - **His build:** `claude/ride-look-legs` fast-forwarded from `c70366fe` to `a0c5c102` (walk round 4 plus its review). Served on 5193; no browser was connected at the swap.
   - **His address** gains `&walkGait=ref` at the end.
