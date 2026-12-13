@@ -5,6 +5,15 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 12:44 UTC (surfer track): his "Yes, design first" opens 3.9u, a fresh design for the speed lost through and after a turn.**
+  - **The work order:** `claude/turn-speed` 89a64dc0, from his build 8f7c26f4 (`docs/research/stability/turn-speed/BRIEF.md`).
+    - The designer was dispatched at 12:43 UTC on Fable at xhigh (rule 19).
+    - Design and probes only: his build is untouched, and nothing merges.
+  - **Phase 1** finds where the speed goes, by term and by place, against real surfing (movement map v5). Then a checkpoint with me.
+  - **Phase 2** offers two or three options. Each has its mechanism, the predicted speed kept, falls and turn speed, pass lines, cost, and the numbers its picture needs.
+  - **Closed, in any form:** the held line, the pivot, the first turn's timing, the duck dive, the ankle and P2, lowering a right drag, and the friction.
+  - **The design comes back to the orchestration** for review before it goes to him.
+  - **The probes:** under nice, at most 4 processes, with no browser, no server and nothing on 5193. Consult log b1c9057d.
 - **Status, 2026-12-13, about 12:44 UTC (all tracks): the quick stability report on his build (8f7c26f4) shows 0 regressions and 0 improvements against `baseline-quick`.**
   - **The groups:**
     - tw-catch: 11/11 balance falls, with compress:straight and hisway lasting 5 s;
