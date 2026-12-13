@@ -379,13 +379,13 @@ describe('round G16: the slow lag step (lagStep, with ?guardLab=on)', () => {
     expect(rig.changes).toEqual([]);
   });
 
-  it('with it, a sea held at 0.98 steps down once its 10 s reading is in, and a sea at real time never steps', () => {
+  it('with it, a sea held at 0.98 steps down once its 20 s reading is in, and a sea at real time never steps', () => {
     const lagging = new Rig(new SeaGuard(false, { lagStep: true }), 60);
-    lagging.run(14.5, (level) => (level.scale < 1 ? 1 : 0.98));
+    lagging.run(24.5, (level) => (level.scale < 1 ? 1 : 0.98));
     expect(lagging.changes).toHaveLength(1);
     expect(lagging.changes[0].level.scale).toBeCloseTo(0.85);
-    // The new sea's 3 s, then the 10 s reading.
-    expect(lagging.changes[0].t - 1).toBeGreaterThan(12.9);
+    // The new sea's 3 s, then the 20 s reading.
+    expect(lagging.changes[0].t - 1).toBeGreaterThan(22.9);
     const real = new Rig(new SeaGuard(false, { lagStep: true }), 60);
     real.run(120, steady(1));
     expect(real.changes).toEqual([]);
@@ -398,7 +398,7 @@ describe('round G16: the slow lag step (lagStep, with ?guardLab=on)', () => {
     expect(guard.level.scale).toBeCloseTo(0.7225);
     const ups = guard.history.filter((e) => e.kind === 'up');
     const holds = guard.history.filter((e) => e.kind === 'hold');
-    // Each try at 0.85 lags, steps back within 15 s and holds 60 s: at most one try a minute after the first.
+    // Each try at 0.85 lags, steps back within 25 s and holds 60 s: at most one try a minute after the first.
     expect(holds.length).toBeGreaterThanOrEqual(1);
     expect(ups.length).toBeLessThanOrEqual(3);
     const first = rig.changes.find((c) => c.level.scale < 0.75)!;
@@ -406,7 +406,7 @@ describe('round G16: the slow lag step (lagStep, with ?guardLab=on)', () => {
     const start = { wall: rig.wall, sim: rig.sim };
     rig.run(120, hisCamera);
     expect((rig.sim - start.sim) / ((rig.wall - start.wall) / 1000)).toBeGreaterThanOrEqual(0.99);
-    expect(first.t).toBeLessThan(1 + 20);
+    expect(first.t).toBeLessThan(1 + 30);
   });
 
   it('backs off: each failed step up in a row doubles the hold, to 240 s, and the sea keeps 0.99 over ten minutes', () => {
@@ -447,7 +447,7 @@ describe('round G16: the slow lag step (lagStep, with ?guardLab=on)', () => {
     expect(last && last.kind === 'hold' ? Math.round((last.until - last.wallMs) / 1000) : 0).toBe(60);
   });
 
-  it('a fall behind 5-15 s after a step up (past G7\'s trial) also counts as that step failing', () => {
+  it('a fall behind 5-25 s after a step up (past G7\'s trial) also counts as that step failing', () => {
     // A view whose cost shows only after a few seconds at the higher level: 1.0 for 7 s after each step up, then 0.5.
     const rig = new Rig(new SeaGuard(false, { lagStep: true, backoff: true, downSettle: true }), 60);
     let upAt = -Infinity;

@@ -54,13 +54,17 @@ export const SEA_GUARD = {
   /** At or under this frame rate, a 60 fps cap changes nothing, so the cap's step is passed over going down. */
   capUselessFps: 65,
   /**
-   * Round G16's slow lag (with `?guardLab=on` only): the sea's speed over this long, s, with no change in it…
+   * Round G16's slow lag (with `?guardLab=on` only): the sea's speed over this long, s, with no change in it… 20 s, not
+   * 10: on High at his camera a 10 s reading of 0.989 on the lab's first visit cost a step it did not need (0.995 over 20 s).
    */
-  lagWindowS: 10,
+  lagWindowS: 20,
   /** …under this steps down too. G7's 2 s reading under 0.97 misses a level that keeps the sea at 0.97–0.99 for good. */
   lagBelow: 0.99,
-  /** A lag step down within this long of a step up, s, means that step failed: the level it fell back to holds `holdS`. */
-  lagFailedUpS: 15,
+  /**
+   * A step down within this long of a step up, s, means that step failed: the level it fell back to holds `holdS`. Past
+   * `lagWindowS`, so a lag step's first reading after a step up still counts against it.
+   */
+  lagFailedUpS: 25,
   /**
    * Round G16's backoff (with `?guardLab=on` only): each failed step up in a row doubles the hold, to this at most, s.
    * A step up that lasts `lagFailedUpS`, a new sea or new settings start the count again. G7's one retry a minute costs
@@ -271,7 +275,7 @@ export class SeaGuard {
     const last = this.points.at(-1);
     if (!last || seaTime !== last.sea) this.points.push({ wall: wallMs, sea: seaTime });
     this.frames.push(wallMs);
-    const keepFrom = wallMs - SEA_GUARD.goodForS * 1000;
+    const keepFrom = wallMs - (this.lagStep ? Math.max(SEA_GUARD.goodForS, SEA_GUARD.lagWindowS) : SEA_GUARD.goodForS) * 1000;
     while (this.points.length > 2 && this.points[1].wall <= keepFrom) this.points.shift();
     while (this.frames.length && this.frames[0] <= wallMs - SEA_GUARD.windowS * 1000) this.frames.shift();
     return this.judge(wallMs, seaTime);

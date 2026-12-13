@@ -119,7 +119,7 @@ const lookStillsRequested = devFlag('lookStills');
 const seaGuardRequested = seaGuardSwitch();
 /**
  * `?guardLab=on` (round G16, docs/research/ultra-sea): the sea guard also reads the Wave Lab while its clock runs at full
- * speed, with a level of the lab's own that also steps down on a 10 s lag under 0.99; both guards back off their failed
+ * speed, with a level of the lab's own that also steps down on a 20 s lag under 0.99; both guards back off their failed
  * retries and settle after a step down.
  */
 const seaGuardLabRequested = seaGuardLabSwitch();
