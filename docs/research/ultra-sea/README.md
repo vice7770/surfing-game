@@ -413,3 +413,74 @@ render scale 0.7675: 2003×1091, the 0.61 level, where the drawing is plainly no
   3 min between them.
 - **Port 5193:** checked before and after each hold, never connected.
 - **Ports 5251 and CDP 9431 only:** `dist` was rebuilt at 1cd9206c and at 71a76e59, after hold D ended.
+
+## G16c builder, Claude Opus 5.5 (2026-12-13, signed)
+
+**What this round is.** A measurement only, on 4cb102f4 (`dist/build.json` says 4cb102f4). His full address plus
+`&guardLab=on`, Canyon Big, the 120 Hz display with the 60 fps cap.
+
+**The run.** One lock hold, 04:44–04:54 UTC, load 2.3–4.5.
+- Two fresh loads on Ultra. The lab ran 40 s at its own camera, then his camera, then the face camera. Each camera
+  took 4 samples of 12 s (glow off, on, on, off) after 8 s to settle.
+- Then one load on High at the face camera.
+
+**What the bench now records.** For each sample `g16-fps.mjs` adds the longest frame, the count of frames over 50 ms,
+and its span on the page's clock. That span shows whether a guard move fell inside the sample.
+
+Files: `timing/g16c-ultra.json`, `timing/g16c-high-face.json`.
+
+| preset | camera | load | glow | fps | sea | canvas (scale) | wait ms p50/p95 | longest frame ms | frames > 50 ms | guard moves in the sample |
+| --- | --- | ---: | --- | ---: | ---: | --- | --- | ---: | ---: | --- |
+| Ultra | his | 1 | off | 60.8 | 1.002 | 2358×1289 (0.72) | 5.3/8.5 | 25.0 | 0 | down to 0.72 at 69 s, as the sample began |
+| Ultra | his | 1 | on | 60 | 1.000 | 2358×1289 (0.72) | 5.5/6.3 | 17.7 | 0 | none |
+| Ultra | his | 1 | on | 60 | 0.998 | 2358×1289 (0.72) | 5.1/6.3 | 17.8 | 0 | none |
+| Ultra | his | 1 | off | 59.8 | **0.932** | 2774×1517 (0.85) | 4.7/14.0 | 33.3 | 0 | **up to full size at 134 s, fell at 135 s (0.346)** |
+| Ultra | face | 1 | off | 60 | 1.000 | 2774×1517 (0.85) | 4.7/5.8 | 18.7 | 0 | none |
+| Ultra | face | 1 | on | 60 | 0.999 | 2774×1517 (0.85) | 4.9/6.0 | 18.8 | 0 | none |
+| Ultra | face | 1 | on | 60 | 1.001 | 2774×1517 (0.85) | 5.0/6.2 | 18.7 | 0 | none |
+| Ultra | face | 1 | off | 60 | 1.000 | 2774×1517 (0.85) | 4.8/5.8 | 18.8 | 0 | none |
+| Ultra | his | 2 | off | 60 | 1.006 | 2358×1289 (0.72) | 5.6/7.9 | 18.7 | 0 | down to 0.72 at 68 s, as the sample began |
+| Ultra | his | 2 | on | 60 | 1.000 | 2358×1289 (0.72) | 5.3/5.9 | 18.7 | 0 | none |
+| Ultra | his | 2 | on | 60 | 0.999 | 2358×1289 (0.72) | 4.8/5.2 | 18.7 | 0 | none |
+| Ultra | his | 2 | off | 59.9 | **0.944** | 2774×1517 (0.85) | 4.4/20.5 | 24.9 | 0 | **up to full size at 132 s, fell at 133 s (0.392)** |
+| Ultra | face | 2 | off | 60 | 1.000 | 2774×1517 (0.85) | 4.6/4.8 | 18.8 | 0 | none |
+| Ultra | face | 2 | on | 60 | 1.000 | 2774×1517 (0.85) | 4.8/5.4 | 18.8 | 0 | none |
+| Ultra | face | 2 | on | 60 | 1.000 | 2774×1517 (0.85) | 4.8/5.2 | 18.7 | 0 | none |
+| Ultra | face | 2 | off | 60 | 1.000 | 2774×1517 (0.85) | 4.6/4.9 | 18.5 | 0 | none |
+| High | face | 1 | off | 60 | 1.000 | 2611×1428 (1.00) | 5.4/8.7 | 18.6 | 0 | none |
+| High | face | 1 | on | 60 | 1.000 | 2611×1428 (1.00) | 5.3/5.7 | 18.5 | 0 | none |
+| High | face | 1 | on | 60 | 1.000 | 2611×1428 (1.00) | 5.4/6.2 | 18.6 | 0 | none |
+| High | face | 1 | off | 60 | 1.000 | 2611×1428 (1.00) | 4.6/5.7 | 18.6 | 0 | none |
+
+### Against the coordinator's acceptance, set before the data
+
+- **Face camera, Ultra: met.** All 8 samples read 0.999–1.001 at 60 fps, at 0.85 (2774×1517), with the GPU wait at
+  4.6–5.0 ms p50 and 4.8–6.2 ms p95.
+- **High: met.** There was no guard event, and all 4 face samples read 1.000 at full size.
+- **His camera, Ultra: not met.**
+  - G16b gave 7 of 8 samples at 0.99 or better; these 8 give 6. That is **13 of 16** against the 15 asked for, though
+    the median is 1.000.
+  - **Both lows here are guard moves, not hitches.** Neither sample has a frame over 50 ms; the longest are 33.3 and
+    24.9 ms.
+  - In both loads the guard fell from full size at about 62 s, reading 0.30, far behind, and that held it 60 s.
+  - At about 122 s it stepped up to 0.85, which held.
+  - At 132–134 s it stepped up to full size again and fell within a second (0.35–0.39). After that it holds 240 s.
+  - That one failed retry costs about 0.7 s of sea, inside a 12 s sample.
+- **Every row at 60 fps: met, with a caveat.** The rows read 59.8–60.8 fps. The two rows at 59.8 and 59.9 are those
+  same two retries.
+
+**A fix I'd propose, not built (this round is measurement only).**
+- **The problem:** the far-behind hold in 71a76e59 holds *any* step up for 60 s. Once it ends, the guard climbs straight
+  back to the level that read 0.3.
+- **The proposal:** make it a ceiling. A level that read under 0.5 is not tried again for `holdMaxS` (240 s). The
+  levels under it may still climb back after the usual 10 s.
+- **What it would have changed in this run:** both lows were retries of full size. The 0.85 retries at 122 s held, and
+  would have come about 50 s sooner.
+- **The cost:** after a long look at an expensive view, a cheaper view stays one level below full size for up to 4
+  minutes. [I, from the histories in both files]
+
+### Machine notes (G16c)
+
+- **Lock hold:** 04:44–04:54 UTC, 10 min.
+- **Port 5193:** checked before and after the hold, never connected.
+- **Ports used:** 5251 and CDP 9431. The walk builder's ports 5261/5262 and CDP 9441 were not touched.

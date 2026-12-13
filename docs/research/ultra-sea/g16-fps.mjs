@@ -73,7 +73,7 @@ const SUMMARY = `(() => {
   return {
     callbacks: P.frames.length, drawnFrames: drawn.length,
     drawnFps: times.length > 1 ? +((times.length - 1) / ((times.at(-1) - times[0]) / 1000)).toFixed(1) : null,
-    drawnGapP50: r(q(gaps, 0.5)), drawnGapP95: r(q(gaps, 0.95)), drawnGapMax: r(q(gaps, 1)), longGaps: gaps.filter((g) => g > 25).length,
+    drawnGapP50: r(q(gaps, 0.5)), drawnGapP95: r(q(gaps, 0.95)), drawnGapMax: r(q(gaps, 1)), longGaps: gaps.filter((g) => g > 25).length, gapsOver50: gaps.filter((g) => g > 50).length,
     displayIntervalP50: r(q(P.intervals, 0.5)),
     cpuWorkP50: r(q(drawn.map((f) => f.work), 0.5)), cpuWorkP95: r(q(drawn.map((f) => f.work), 0.95)), drawsP50: q(drawn.map((f) => f.draws), 0.5),
     seaRate: sea.length > 1 ? +((sea.at(-1)[1] - sea[0][1]) / ((sea.at(-1)[0] - sea[0][0]) / 1000)).toFixed(3) : null, seaSamples: sea.length, seaTime: sea.length ? r(sea.at(-1)[1]) : null,
@@ -146,16 +146,17 @@ async function sampleStates(arm, camera, round) {
     await page.eval(`(() => { window.breaklineDiagnostics.setGlow(${state === 'on'}); return true; })()`);
     const aim = AIM[camera] ? await page.eval(AIM[camera]) : { cam: camera };
     await sleep(SETTLE_S * 1000);
-    await page.eval('window.__w4.start()');
+    // G16c: the sample's span on the page's clock (the guard's history `t`), to tell a dip from the guard's own move.
+    const span = { fromT: await page.eval('(() => { window.__w4.start(); return +(performance.now() / 1000).toFixed(2); })()') };
     await sleep(SAMPLE_S * 1000);
-    await page.eval('window.__w4.stop()');
+    span.toT = await page.eval('(() => { window.__w4.stop(); return +(performance.now() / 1000).toFixed(2); })()');
     await sleep(300);
     const s = await page.eval(SUMMARY);
     if (camera === 'face') aim.faceDegDuringSample = await page.eval('(window.__g16FaceLog ?? []).slice(-' + SAMPLE_S + ')');
-    run.samples.push({ arm, camera, glow: state, round, aim, ...s, machine: { load: loadavg().map((v) => +v.toFixed(2)) } });
+    run.samples.push({ arm, camera, glow: state, round, aim, ...s, span, machine: { load: loadavg().map((v) => +v.toFixed(2)) } });
     save();
     if (round === 0) await shot(`${PRESET_NAME}-${arm}-${camera}-glow${state}`);
-    console.log(`${arm.padEnd(4)} ${camera.padEnd(5)} glow ${state.padEnd(3)} r${round}  fps ${s.drawnFps}  gap p95 ${s.drawnGapP95} (${s.longGaps} >25)  sea ${s.seaRate} (${s.seaStepsPerS}/s, step ${s.stepMsP50}/${s.stepMsP95}, wait ${s.waitMsP50}/${s.waitMsP95})  ${s.canvas}  guard ${s.guard ? `${s.guard.step} x${s.guard.level.scale.toFixed(2)}${s.guard.level.cap60 ? ' cap' : ''}` : '-'}  load ${loadavg()[0].toFixed(1)}`);
+    console.log(`${arm.padEnd(4)} ${camera.padEnd(5)} glow ${state.padEnd(3)} r${round}  fps ${s.drawnFps}  gap p95 ${s.drawnGapP95} max ${s.drawnGapMax} (${s.longGaps} >25, ${s.gapsOver50} >50)  sea ${s.seaRate} (${s.seaStepsPerS}/s, step ${s.stepMsP50}/${s.stepMsP95}, wait ${s.waitMsP50}/${s.waitMsP95})  ${s.canvas}  guard ${s.guard ? `${s.guard.step} x${s.guard.level.scale.toFixed(2)}${s.guard.level.cap60 ? ' cap' : ''}` : '-'}  load ${loadavg()[0].toFixed(1)}`);
   }
 }
 
