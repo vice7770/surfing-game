@@ -16,7 +16,7 @@ const print = (...args: unknown[]) => { if (process.env.PRINT_WALK_GAIT) console
 const BODIES = SURFER_BODIES.map(({ id }) => id);
 afterEach(() => vi.restoreAllMocks());
 
-async function walkerFor(id: SurferBody, gait: 'today' | 'ref' = 'today') {
+async function walkerFor(id: SurferBody, gait: 'today' | 'ref' | 'smooth' = 'today') {
   const { root } = readGlbSkeleton(Uint8Array.from(readFileSync(`public/assets/surfers/${id}.glb`)).buffer);
   vi.spyOn(SkinnedSurfer, 'load').mockResolvedValue({ group: new Group().add(root), setOutfit() {} } as unknown as SkinnedSurfer);
   const walker = new (BeachWalker as unknown as new (mode: string, gait?: string) => BeachWalker)('run', gait);
@@ -42,7 +42,7 @@ export function row(r: GaitReport): string {
 
 describe('phase 1: the walk measured', () => {
   it.each(BODIES)('%s', async (id) => {
-    const gait = process.env.WALK_GAIT === 'ref' ? 'ref' : 'today';
+    const gait = process.env.WALK_GAIT === 'ref' || process.env.WALK_GAIT === 'smooth' ? process.env.WALK_GAIT : 'today';
     for (const [name, pace] of [['slow walk', 0.3], ['walk (keys, 1.35 m/s)', 0.45]] as const) {
       const { walker, root } = await walkerFor(id, gait);
       const r = measureWalk(walker, root, pace, SURFER_HEIGHTS[id]);
@@ -55,7 +55,7 @@ describe('phase 1: the walk measured', () => {
 
 describe('phase 1: starts, stops and the walk-to-jog change', () => {
   it.each(BODIES)('%s', async (id) => {
-    const gait = process.env.WALK_GAIT === 'ref' ? 'ref' : 'today';
+    const gait = process.env.WALK_GAIT === 'ref' || process.env.WALK_GAIT === 'smooth' ? process.env.WALK_GAIT : 'today';
     const { Vector3 } = await import('three');
     const drives: [string, (t: number) => InstanceType<typeof Vector3>, number][] = [
       ['start, 4 s walk, stop', (t) => new Vector3(0, 0, t < 4 ? 0.45 : 0), 6],

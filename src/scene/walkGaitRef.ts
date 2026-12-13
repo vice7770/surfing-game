@@ -8,11 +8,51 @@ import type { SurferSex } from '../game/SurferChoice';
  * round 4"). Off by default; it acts only with `?beachWalk=run`, and only at a walk: it fades out as the gait turns to
  * a jog (weight 1 - gait.run), so the jog and the run are round 3's. Read like the base's other URL switches.
  */
-export type WalkGaitMode = 'today' | 'ref';
+export type WalkGaitMode = 'today' | 'ref' | 'smooth';
 
+/**
+ * Walk round 5 adds `?walkGait=smooth`: round 4's walk with the hips carried through each double support on a planned
+ * smooth path, and the legs' rockers taking up the rest (see `BeachRunStepper.smoothPlan`). `ref` is unchanged.
+ */
 export function walkGaitMode(search?: string, enabled?: boolean): WalkGaitMode {
-  return devParam('walkGait', search, enabled)?.trim().toLowerCase() === 'ref' ? 'ref' : 'today';
+  const value = devParam('walkGait', search, enabled)?.trim().toLowerCase();
+  return value === 'ref' ? 'ref' : value === 'smooth' ? 'smooth' : 'today';
 }
+
+/**
+ * Walk round 5 (`?walkGait=smooth`): its figures. `landAhead` replaces round 4's per sex (where the heel lands ahead of
+ * the hips, as a share of the stance's ground); `followFrom`/`followTo` are where in its stride a planted leg carries
+ * the hips alone; `contactKnee` is the landing knee the hips' bridge plans for (rad).
+ */
+export const WALK_SMOOTH_TUNING = {
+  landAhead: { female: 0.44, male: 0.44 } as Record<SurferSex, number>,
+  followFrom: 0.14,
+  followTo: 0.36,
+  contactKnee: 9 * Math.PI / 180,
+  /** The hips' planned vertical speed at contact, m/s. */
+  contactRate: 0.15,
+  /** How much of round 4's landing-speed match the swing keeps (its stretch overreached the leg before contact). */
+  landingMatch: 1,
+  /**
+   * The share of the swing over which the foot goes from riding with the hips (round 4 let them go from 80 %) to its
+   * place on the sand.
+   */
+  landingFade: 0.001,
+  /** The share of the swing over which the ankle approaches its landing at the heel's own speed. */
+  approach: 0.25,
+  /** The share of the approach over which the drawn ankle hands over to it (a blend with no speed or acceleration of its own). */
+  approachBlend: 0.6,
+  /** The landing speed as a share of the planted heel's roll. */
+  approachRate: 1,
+  /** The hips' plan holds the contact as a waypoint only while it is further off than this (s); nearer, it plans to the end alone. */
+  waypointFrom: 0.009,
+  /** Whether the heel rocker starts at the swing's own turn (1) or from rest (0). */
+  heelRoll: 1,
+  /** The share of a stance over which the planted leg's reach comes to cap the hips. */
+  capFrom: 0.08,
+  /** Added to the run's landing pitch (+ toes down, rad): round 4 added 5 deg (the heel at 15 deg toes up). */
+  landPitch: 5 * Math.PI / 180,
+};
 
 /** His choice: the free arm's swing range as a scale on the reference default (1). Only the stills tool changes it. */
 export const WALK_GAIT_TUNING = { armSwing: 1 };
@@ -137,11 +177,20 @@ const SWING_THIGH = curve([[0.6, -12], [0.66, -6], [0.73, 6], [0.8, 17], [0.87, 
 const SWING_KNEE = curve([[0.6, 31], [0.66, 47], [0.715, 57], [0.79, 48], [0.87, 26], [0.94, 8], [1, 4], [1.06, 8]]);
 const SWING_ANKLE = curve([[0.6, -15], [0.66, -12], [0.74, -4], [0.82, 0], [1, 0], [1.06, -3]]);
 
+/**
+ * Walk round 5 (`?walkGait=smooth`): the late swing pulls the thigh back before contact (the swing leg's retraction, so
+ * the heel meets the sand nearly at rest instead of being stopped there), and the knee arrives at the contact knee.
+ */
+export const SMOOTH_SWING = {
+  thigh: curve([[0.6, -12], [0.66, -6], [0.73, 6], [0.8, 17], [0.85, 24], [0.9, 26.5], [0.95, 25], [1, 20], [1.06, 14]]),
+  knee: curve([[0.6, 31], [0.66, 47], [0.715, 57], [0.79, 48], [0.87, 26], [0.94, 9], [0.975, 5.5], [1, 6.5], [1.06, 12]]),
+};
+
 /** The swing leg's angles (rad) at a share of the stride, the knee's peak scaled to `peak` and the step's `amplitude`. */
-export function swingAngles(share: number, peak: number, amplitude: number, out: { thigh: number; knee: number; ankle: number }): { thigh: number; knee: number; ankle: number } {
+export function swingAngles(share: number, peak: number, amplitude: number, out: { thigh: number; knee: number; ankle: number }, smooth = false): { thigh: number; knee: number; ankle: number } {
   const a = Math.max(0, Math.min(1, amplitude));
-  out.thigh = SWING_THIGH(share) * DEG * a;
-  const k = SWING_KNEE(share) * DEG;
+  out.thigh = (smooth ? SMOOTH_SWING.thigh : SWING_THIGH)(share) * DEG * a;
+  const k = (smooth ? SMOOTH_SWING.knee : SWING_KNEE)(share) * DEG;
   const base = 4 * DEG;
   // A shorter step swings the knee less, but it still folds enough to clear the sand.
   out.knee = base + (k - base) * (peak / (57 * DEG)) * (0.55 + 0.45 * a);
