@@ -312,10 +312,11 @@ class SurfGame {
    * Round G16 (`?guardLab=on`, with `?seaGuard=on`): the Wave Lab's own guard, so the lab and the rides each keep the
    * level that kept their sea at real time, and neither starts from the other's. Only the lab's guard changes how it judges
    * (G16b): it backs off failed retries (`SEA_GUARD.holdMaxS`), settles after a step down (`downSettleS`) and takes the
-   * slow lag step (`lagBelow`) when the GPU wait shows the drawing delays the sea (`lagWaitP95Ms`). The rides' guard
+   * slow lag step (`lagBelow`) when the GPU wait shows the drawing delays the sea (`lagWaitP95Ms`), and holds a level
+   * whose retry fell far behind for the longest backoff at once (`farBehindBelow`). The rides' guard
    * stays G7's: there the worker's own step holds the sea near 0.99 whatever the drawing. Absent with the switch off.
    */
-  private readonly labSeaGuard = seaGuardRequested && seaGuardLabRequested ? new SeaGuard(false, { lagStep: true, backoff: true, downSettle: true, lagWaitGate: true }) : undefined;
+  private readonly labSeaGuard = seaGuardRequested && seaGuardLabRequested ? new SeaGuard(false, { lagStep: true, backoff: true, downSettle: true, lagWaitGate: true, farBehindHold: true }) : undefined;
   /** The guard whose level was drawn last, so a change of scene to a guard at another level redraws at its ratio. */
   private drawnGuard?: SeaGuard;
   /** A new number for each sea built, so the guard tells a new sea from the last. */

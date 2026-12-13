@@ -504,5 +504,17 @@ describe('round G16: the slow lag step (lagStep, with ?guardLab=on)', () => {
     cpu.run(33, (level) => (level.scale > 0.9 ? 0.98 : 1));
     expect(cpu.changes).toHaveLength(1);
   });
-});
 
+  it('G16b: a failed step up far behind holds the longest backoff at once (his camera: 0.85 keeps time, full size reads 0.3)', () => {
+    const his = (level: SeaGuardLevel) => (level.scale > 0.9 ? 0.3 : 1);
+    const run = (farBehindHold: boolean) => {
+      const rig = new Rig(new SeaGuard(false, { lagStep: true, backoff: true, downSettle: true, lagWaitGate: true, farBehindHold }), 60);
+      rig.run(300, his);
+      return rig.guard.history.filter((e) => e.kind === 'up' && e.level.scale > 0.9).length;
+    };
+    // G16's doubling retries full size 10 s after the first fall, then about 60 and 120 s after; the long hold at 60 s and
+    // then not for 240 s.
+    expect(run(false)).toBeGreaterThan(run(true));
+    expect(run(true)).toBeLessThanOrEqual(2);
+  });
+});

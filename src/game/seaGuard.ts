@@ -72,6 +72,13 @@ export const SEA_GUARD = {
    */
   lagWaitP95Ms: 10,
   /**
+   * Round G16b (`farBehindHold`): a step down from a reading under this holds `holdS` before any retry, and a failed step
+   * up from such a reading holds `holdMaxS` at once. Such a
+   * level is plainly too costly for the view (his camera at full size on Ultra reads 0.3), and each retry of it costs
+   * about 1 s of sea; G16's doubling (60, 120 s) still retried it twice in its first 2.5 minutes there.
+   */
+  farBehindBelow: 0.5,
+  /**
    * Round G16's backoff (with `?guardLab=on` only): each failed step up in a row doubles the hold, to this at most, s.
    * A step up that lasts `lagFailedUpS`, a new sea or new settings start the count again. G7's one retry a minute costs
    * about 0.6 s of sea a minute at a level that cannot rise, which alone takes the sea to 0.99.
@@ -96,6 +103,8 @@ export interface SeaGuardOptions {
   downSettle?: boolean;
   /** Round G16b: the lag step only when the GPU wait shows the drawing delays the sea (`SEA_GUARD.lagWaitP95Ms`). */
   lagWaitGate?: boolean;
+  /** Round G16b: a failed step up far behind (`SEA_GUARD.farBehindBelow`) holds the longest backoff at once. */
+  farBehindHold?: boolean;
 }
 
 /** `?seaGuard=on`; anything else: off. */
@@ -198,6 +207,7 @@ export class SeaGuard {
   private readonly backoff: boolean;
   private readonly downSettle: boolean;
   private readonly lagWaitGate: boolean;
+  private readonly farBehindHold: boolean;
   /** G16b: the sea steps' GPU waits over the lag window (wall ms, wait ms). */
   private waits: { wall: number; ms: number }[] = [];
   /** Failed steps up in a row (G16's backoff). */
@@ -215,6 +225,7 @@ export class SeaGuard {
     this.backoff = options.backoff ?? false;
     this.downSettle = options.downSettle ?? false;
     this.lagWaitGate = options.lagWaitGate ?? false;
+    this.farBehindHold = options.farBehindHold ?? false;
   }
 
   /** The level in force. */
@@ -372,9 +383,15 @@ export class SeaGuard {
     // A 60 fps cap changes nothing on frames already at 60 or under (a 60 Hz screen): pass over it to the scale.
     if (!this.level.cap60 && this.ladder[to].cap60 && this.ladder[to].scale === 1 && to < this.ladder.length - 1
       && this.frameRate(wallMs) <= SEA_GUARD.capUselessFps) to += 1;
+    if (!failedUp && this.farBehindHold && speed < SEA_GUARD.farBehindBelow && this.holdUntil < wallMs + SEA_GUARD.holdS * 1000) {
+      // G16b: a level that reads far behind is not retried for `holdS`, as after a failed retry.
+      this.holdUntil = wallMs + SEA_GUARD.holdS * 1000;
+      this.log({ kind: 'hold', wallMs, until: this.holdUntil });
+    }
     if (failedUp) {
       this.failures += 1;
-      const holdS = this.backoff ? Math.min(SEA_GUARD.holdMaxS, SEA_GUARD.holdS * 2 ** (this.failures - 1)) : SEA_GUARD.holdS;
+      const doubled = this.backoff ? Math.min(SEA_GUARD.holdMaxS, SEA_GUARD.holdS * 2 ** (this.failures - 1)) : SEA_GUARD.holdS;
+      const holdS = this.farBehindHold && speed < SEA_GUARD.farBehindBelow ? SEA_GUARD.holdMaxS : doubled;
       this.holdUntil = wallMs + holdS * 1000;
       this.log({ kind: 'hold', wallMs, until: this.holdUntil });
     }
