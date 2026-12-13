@@ -150,8 +150,15 @@ function route(t: number): Vector3 {
 }
 
 describe('contact: planted feet stay put, nothing goes into the sand, the board stays off the body', () => {
-  const slope = { heightAt: (x: number, z: number) => 0.06 * z + 0.02 * Math.sin(x), canWalk: () => true };
-  it.each(BODIES)('%s over a route with starts, runs, a reversal, stops and turns, on a slope', async (id) => {
+  // Round 2's slope, and round 3's beach: the Canyon's 6 % beach with swells of +-3 % on it (9 % at the steepest),
+  // soft dry sand and firm wet sand in bands 8 m apart.
+  const SLOPE = { heightAt: (x: number, z: number) => 0.06 * z + 0.02 * Math.sin(x), canWalk: () => true };
+  const DUNES = {
+    heightAt: (x: number, z: number) => 0.06 * z + 0.15 * Math.sin(z / 5) + 0.02 * Math.sin(x),
+    canWalk: () => true,
+    firmnessAt: (_x: number, z: number) => 0.5 + 0.5 * Math.cos(z / 2.6),
+  };
+  it.each(BODIES.flatMap((id) => [[id, 'a slope', SLOPE], [id, 'soft and firm sand on swells', DUNES]] as const))('%s over a route with starts, runs, a reversal, stops and turns, on %s', async (id, _name, slope) => {
     const { walker, root, bone } = await runner(id);
     walker.reset(new Vector3(0, slope.heightAt(0, 0), 0));
     const rig = (walker as unknown as { runRig: { ankleHeight: number; ballForward: number; heelBack: number } }).runRig;
@@ -164,7 +171,7 @@ describe('contact: planted feet stay put, nothing goes into the sand, the board 
     let jump = 0;
     let prints = 0;
     const prevAnkle: Record<string, Vector3> = {};
-    const worst = { reach: '', jump: '', slide: '' };
+    const worst = { reach: '', jump: '', slide: '', below: '' };
     for (let i = 0; i < 60 * 15; i += 1) {
       const t = i / 60;
       prints += walker.update(1 / 60, route(t), slope).length;
@@ -195,16 +202,20 @@ describe('contact: planted feet stay put, nothing goes into the sand, the board 
         } else {
           for (const k of Object.keys(last)) if (k.startsWith(side)) last[k] = undefined;
         }
-        below = Math.min(below, toe.y - ground(toe.x, toe.z), ankle.y - ground(ankle.x, ankle.z) - 0.04);
+        const low = (what: string, h: number) => { if (h < below) { below = h; worst.below = `${t.toFixed(2)} s ${side} ${what}${stance(walker)(side) ? ' planted' : ' swinging'}`; } };
+        low('ball', toe.y - ground(toe.x, toe.z));
+        low('ankle', ankle.y - ground(ankle.x, ankle.z) - 0.04);
         // The heel's bottom: behind the ankle along the foot, at the sole.
-        const heel = ankle.clone().addScaledVector(f, -rig.heelBack * Math.cos(foot.pitch)).setY(ankle.y - rig.ankleHeight * Math.cos(foot.pitch) + rig.heelBack * Math.sin(foot.pitch));
-        below = Math.min(below, heel.y - ground(heel.x, heel.z));
+        // (The rig lays the sole along the slope: its pitch adds to the stepper's.)
+        const sole = foot.pitch - Math.atan((ground(foot.x + f.x * 0.1, foot.z + f.z * 0.1) - ground(foot.x - f.x * 0.1, foot.z - f.z * 0.1)) / 0.2);
+        const heel = ankle.clone().addScaledVector(f, -rig.heelBack * Math.cos(sole) - rig.ankleHeight * Math.sin(sole)).setY(ankle.y - rig.ankleHeight * Math.cos(sole) + rig.heelBack * Math.sin(sole));
+        low('heel', heel.y - ground(heel.x, heel.z));
         if (prevAnkle[side] && ankle.distanceTo(prevAnkle[side]) > jump) { jump = ankle.distanceTo(prevAnkle[side]); worst.jump = `${t.toFixed(2)} s ${side}`; }
         prevAnkle[side] = ankle.clone();
       }
     }
-    print(id, `route: planted foot drifts at most ${(slide * 1000).toFixed(1)} mm from where it touched (${worst.slide}); a planted ankle is at most ${(reach * 1000).toFixed(1)} mm off its target; `
-      + `lowest point above the sand ${(below * 100).toFixed(1)} cm; fastest ankle ${(jump * 60).toFixed(1)} m/s; ${prints} footprints (worst reach at ${worst.reach}, fastest at ${worst.jump})`);
+    print(id, _name, `route: planted foot drifts at most ${(slide * 1000).toFixed(1)} mm from where it touched (${worst.slide}); a planted ankle is at most ${(reach * 1000).toFixed(1)} mm off its target; `
+      + `lowest point above the sand ${(below * 100).toFixed(1)} cm (${worst.below}); fastest ankle ${(jump * 60).toFixed(1)} m/s; ${prints} footprints (worst reach at ${worst.reach}, fastest at ${worst.jump})`);
     expect(slide).toBeLessThan(0.01);
     expect(reach).toBeLessThan(0.01);
     expect(below).toBeGreaterThan(-0.005);

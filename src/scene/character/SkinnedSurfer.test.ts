@@ -34,6 +34,18 @@ describe('skinned surfer', () => {
     expect(body.geometry.getAttribute('outfitCoverage').getX(1)).toBeLessThan(0);
   });
 
+  it('keeps the same outfit coverage after walking, turning and recolouring a suit', () => {
+    const surfer = SkinnedSurfer.fromScene(fakeGltfScene());
+    const coverage = () => ['LOD0', 'LOD1'].map(name =>
+      Array.from((surfer.group.getObjectByName(name) as SkinnedMesh).geometry.getAttribute('outfitCoverage').array));
+    const atRest = coverage();
+    surfer.group.position.set(75, 1.53, 25.5);
+    surfer.group.rotation.y = Math.PI * 0.81;
+    surfer.group.updateMatrixWorld(true);
+    surfer.setOutfit('fullsuit');
+    expect(coverage()).toEqual(atRest);
+  });
+
   it('poses the skeleton at the rider far from the origin and switches LOD with distance', () => {
     const surfer = SkinnedSurfer.fromScene(fakeGltfScene());
     const state = posturePoints('standing', 'regular', new Vector3(250, 0.2, -600), new Quaternion(), createRiderVisualState());

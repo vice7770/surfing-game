@@ -1,5 +1,6 @@
 import { keepCompiledUniforms } from './water/keptUniforms';
 import { BufferAttribute, BufferGeometry, Color, Mesh, MeshBasicMaterial } from 'three';
+import { beachReflectionPars, beachReflectionFragment, type BeachReflection } from './BeachReflection';
 import { causticLookupPars, causticSunPars, type CausticUniforms } from './CausticMap';
 import { lookSwitchState, onLookSwitchChange } from './water/lookSwitches';
 import { buildGridGeometry, type HoleRect } from './gridGeometry';
@@ -36,6 +37,14 @@ export class SpotSeabed {
   private readonly rock = new Color('#827863');
   private sandTextureEnabled = false;
   private readonly sandTide = { value: 0 };
+
+  private reflection?: BeachReflection['uniforms'];
+
+  useBeachReflection(reflection?: BeachReflection): void {
+    if (this.reflection === reflection?.uniforms) return;
+    this.reflection = reflection?.uniforms;
+    this.mesh.material.needsUpdate = true;
+  }
 
   /** Enable Canyon sand grain/variation. Call before or after `useCaustics`; it is intentionally opt-in. */
   useSandTexture(enabled = true, tide = 0): void {
@@ -110,6 +119,8 @@ export class SpotSeabed {
     material.onBeforeCompile = (shader) => {
       const sun = SpotSeabed.causticSun();
       Object.assign(shader.uniforms, caustics, { waterAttenuation: water.waterAttenuation, waterSunDirection: water.waterSunDirection }, wet);
+      const reflection = this.sandTextureEnabled && wet && this.reflection;
+      if (reflection) Object.assign(shader.uniforms, reflection);
       if (this.sandTextureEnabled) {
         shader.uniforms.sandTide = this.sandTide;
         shader.uniforms.canyonSandDetail = canyonSandDetailMap();
@@ -125,11 +136,12 @@ ${this.sandTextureEnabled ? 'vSeabedSand = seabedSand;' : ''}`);
         .replace('#include <common>', `#include <common>
 varying vec3 vSeabedWorld;
 ${this.sandTextureEnabled ? sandTexturePars : ''}
+${reflection ? beachReflectionPars : ''}
 uniform vec3 waterAttenuation;
 uniform vec3 waterSunDirection;
 ${causticLookupPars}${sun ? causticSunPars : ''}${wet ? `${waterHeightPars}${wetSandPars}` : ''}`)
         .replace('#include <color_fragment>', `#include <color_fragment>
-${this.sandTextureEnabled ? sandTextureFragment(Boolean(wet)) : ''}
+${this.sandTextureEnabled ? sandTextureFragment(Boolean(wet), reflection ? beachReflectionFragment : '') : ''}
 {
   float seabedSun = clamp( waterSunDirection.y, 0.05, 1.0 );
   float seabedCos = sqrt( 1.0 - ( 1.0 - seabedSun * seabedSun ) / ( ${WATER_IOR} * ${WATER_IOR} ) );
@@ -146,9 +158,10 @@ ${this.sandTextureEnabled ? sandTextureFragment(Boolean(wet)) : ''}
       if (wet && mapEdgeNatural()) shader.fragmentShader = withNaturalWetSand(shader.fragmentShader);
       SpotSeabed.haze(shader, true);
     };
-    // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
+    // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`): the wet-sand
+    // reflection's set (main's beach route, High and Ultra) is one of them.
     keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-spot-seabed-caustics${wet ? `-wet-sand${mapEdgeProgramKey()}` : ''}${this.sandTextureEnabled ? '-sand-texture' : ''}${SpotSeabed.hazeKey(true)}${SpotSeabed.causticSun() ? '-caustic-sun' : ''}`;
+    material.customProgramCacheKey = () => `breakline-spot-seabed-caustics${wet ? `-wet-sand${mapEdgeProgramKey()}` : ''}${this.sandTextureEnabled ? '-sand-texture' : ''}${this.reflection ? '-walker' : ''}${SpotSeabed.hazeKey(true)}${SpotSeabed.causticSun() ? '-caustic-sun' : ''}`;
     material.needsUpdate = true;
   }
 

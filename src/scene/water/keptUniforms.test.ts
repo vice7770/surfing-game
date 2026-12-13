@@ -3,9 +3,12 @@ import { MeshPhysicalMaterial, ShaderLib, type Material, type WebGLProgramParame
 import { afterEach, describe, expect, it } from 'vitest';
 import { EdgeBand } from '../EdgeBand';
 import { FarFieldOcean } from '../FarFieldOcean';
+import { BeachReflection } from '../BeachReflection';
+import { SpotSeabed } from '../SpotSeabed';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { setBedFade } from './bedFade';
 import { setFarWater } from './farWater';
+import { setMapEdge } from './mapEdge';
 import { keepCompiledUniforms } from './keptUniforms';
 import { applyLookSwitches, setLookSwitch } from './lookSwitches';
 
@@ -121,6 +124,46 @@ describe('keepCompiledUniforms (round uniform-keep): a cached program finds its 
     expect(missing(rich, classic)).toEqual([]);
     water.dispose();
     far.dispose();
+  });
+
+  // Main 61b39246's beach (merged into his build's candidate, 2026-12-13): the tank's footfall ripples under the beach
+  // route, and the sand's wet-sand reflection of the walker (the beach route, High and Ultra). Both sets are added only
+  // on that route, and both materials are wrapped already: their programs keep their own after a compile without them.
+  it('the beach route: the tank\'s footfall ripples and the seabed\'s walker reflection stay bound', () => {
+    const water = new WaterSurface(source);
+    water.setLook('rich');
+    water.setBeachShoreline(true);
+    const shore = compile(water.mesh.material);
+    expect(Object.keys(shore.uniforms)).toContain('beachSteps');
+    water.setBeachShoreline(false);
+    const sea = compile(water.mesh.material);
+    expect(sea.key).not.toBe(shore.key);
+    expect(missing(shore, sea)).toEqual([]);
+    water.setBeachShoreline(true);
+    expect(missing(shore, compile(water.mesh.material))).toEqual([]);
+
+    // His address: the caustic sun and the natural map edge on, the Canyon's sand texture over the wet sand.
+    setLookSwitch('causticSun', true);
+    setMapEdge('natural');
+    const seabed = new SpotSeabed();
+    seabed.setDepthOnGrid(() => 2, [0, 1], [0, 1], (x) => x);
+    seabed.useSandTexture(true, 0);
+    seabed.useCaustics(water.causticUniforms, water.causticSource as never);
+    const reflection = new BeachReflection(256, []);
+    seabed.useBeachReflection(reflection);
+    const walker = compile(seabed.mesh.material);
+    expect(walker.key).toContain('-walker');
+    expect(Object.keys(walker.uniforms)).toContain('beachMirror');
+    seabed.useBeachReflection(undefined);
+    const plain = compile(seabed.mesh.material);
+    expect(plain.key).not.toBe(walker.key);
+    expect(missing(walker, plain)).toEqual([]);
+    // Its samplers, all those declared (an upper bound on the active ones), within a unit budget of 16.
+    const samplers = new Set([...`${walker.vertex}\n${walker.fragment}`.matchAll(/\buniform\s+(?:\w+\s+)?sampler2D\s+(\w+)/g)].map((m) => m[1]));
+    expect(samplers.size).toBeLessThanOrEqual(16);
+    reflection.dispose();
+    setMapEdge('off');
+    water.dispose();
   });
 
   it('wraps every material whose compile adds uniforms under a switch', () => {

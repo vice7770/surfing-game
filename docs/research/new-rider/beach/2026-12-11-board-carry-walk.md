@@ -433,3 +433,379 @@ Soft sand costs walkers 1.6–2.5 times the energy of a firm surface (Lejeune et
 - **Stopping at the bar,** the run stops 26–42 cm short (the full walk stops within 2 cm). This is the braking look-ahead plus the 0.26 m front; his eye decides if that reads as hesitant.
 - **Turning into the bar** is not tested apart from the two straight approaches.
 - **His ride build:** the switch is on `claude/beach-run` only and is not merged.
+
+## Coordinator's review of beach run round 2 (Claude Opus 5.5, 2026-12-12, about 19:12 UTC, signed)
+
+I checked the hand-back against `claude/beach-run` e3d7cbb1 and reran the checks. The builder's section above stands as written.
+
+- **Switch off:** `BeachWalkSwitchOff`'s recorded digests pass (4), so the walk without the switch is unchanged. `?beachWalk=full` is untouched (`BeachWalkFull` 23).
+- **Checks:** `tsc` is clean, and `BeachWalkRun` 23 and `Controls` 33 pass. I reran them on e3d7cbb1, on his ride build after the merge, and on main after this merge.
+- **Committed images are the game only.** The real stills stayed outside the repo.
+- **The sheets agree with the phase-1 ranking:**
+  - the run has flight, a heel kick and a bent free elbow;
+  - the running carry holds the board on its rail by the hip, nose down;
+  - starts and stops take steps.
+- **Frame rate:** it was timed on main, which lacks his look switches, and on battery. The run is animation code with no GPU work, so the 60 fps on High and Ultra is enough for this change.
+- **His decisions:**
+  - "Yes, add it", about 18:25 UTC: in his ride build, with `&beachWalk=run` in his address;
+  - "merge the walk", about 19:10 UTC: this merge into main.
+- **Still open, from the hand-back:**
+  - soft sand doesn't change the stride;
+  - there is no lean on hills;
+  - the run leans only +4° on surfer1 and surfer2, against 5–10° in the footage;
+  - the free hand's fingers aren't posed;
+  - whether the stop 26–42 cm short of the bar reads as hesitant is for his eye.
+
+## Beach run round 3: soft sand, hills, the run's lean, the free hand and the bar (Claude Opus 5.5, builder, 2026-12-12, about 20:06 UTC, signed)
+
+Branch `claude/beach-run-3` from main 9cd801d8. Everything is behind `?beachWalk=run`.
+- **Switch off:** `BeachWalkSwitchOff`'s recorded digests pass (4), so the walk without the switch is unchanged.
+- **`?beachWalk=full`:** unchanged (`BeachWalkFull` 23).
+- **New tests:** `src/scene/BeachRun3.test.ts` (29). `BeachWalkRun` gained a dune route (27).
+
+### What changed
+
+1. **Soft sand.** `main.ts` gives the run a firmness: `beachFirmness(beachWetnessAt, beachDepthAt)` (`beachRunGait.ts`).
+   - It is 1 in drawn water or where the wash memory is above 0.3, and 0 below 0.02, with a smooth step between.
+   - The stepper eases the reading over 0.35 s.
+   - Soft sand lowers the speed the stick asks for, the cadence (−4 %) and the flight. It lengthens the ground contact and lets the hips sink 1.5 cm more.
+   - **Firmness follows what he sees.** Real damp sand stays firm far longer than the wash memory's roughly 2.5 minutes (memory below 0.02). The game follows the drawn wet sand on purpose, so the dark sand is the firm sand.
+   - The memory starts at 0 on a new sea, so all dry sand reads soft until waves have washed it.
+2. **Hills.** The stepper reads the grade along the heading over ±0.5 m.
+   - Uphill costs speed and shortens the step. Cadence rises at the same speed, flight shortens and contact lengthens.
+   - The trunk leans forward uphill and back downhill, more at a run.
+   - The sole lies along the slope.
+   - Downhill keeps the speed, with fewer and longer steps.
+3. **The run's lean.**
+   - **The cause:** the bodies' rest spines, not their bone axes (`setWorld` does not depend on the axes). At rest the hips-to-neck line leans −2.7° on surfer1, −2.6° on surfer2, −0.3° on surfer3 and −0.1° on surfer4, all backward. The same added spine turn therefore ended 2.5° apart. The spine segments also take the turn differently: the gain is 0.76 against 0.80.
+   - **The fix:** the gait now asks for the trunk line's angle. The rig solves each body's spine turn for it (forward kinematics and three Newton steps, `BeachRunRig.leanForLine`).
+   - The pose eases in from standing over the first 0.6 m/s, so a standing walker keeps its own rest pose.
+4. **The free hand.** The fingers and thumb curl about each joint's own axis (the left hand mirrors the right).
+   - At a walk they are relaxed and a little curled.
+   - At a jog and run they make a loose fist, curled into the palm with the thumb over them.
+   - The pose follows the running footage at the front of each swing (Pexels 7660363, 8–11 s). The first, looser pose was replaced after the real frames were set beside it.
+5. **The bar.** The stepper now measures the room ahead to the toes' tip.
+   - It casts three rays from the hips (the centre and ±0.13 m) to the first blocked point, then stops 1.5 cm short of it.
+   - Braking follows that room, so the run slows into the wall instead of stopping at a fixed look-ahead.
+   - A swinging foot whose toes would land inside is placed under the hips instead.
+   - Pushing the stick into the wall stands still.
+   - **The carried board stops at the wall too** (added after the coordinator's review).
+     - The walker sets the board's outline in its own frame each frame: 24 stations a side, deck and bottom.
+     - It sets it twice: as held now, and in the standing hold the board settles into after a stop. That hold's nose reaches further.
+     - The stepper reads ahead from the forward-most point in each 3 cm lane across the heading. The walker stops when the nose is 9 cm from a wall, as a person carrying a board does. The 9 cm cover the arm's sway after the stop and a 60° wall.
+     - A turn that would put more of the board inside a wall is held, so the walker goes on straight until the board clears.
+     - Only the bar (`obstacleAt`, from `bar.blocked`) stops the board. It may still reach over water or a dune.
+     - The board is not swung aside: stopping at the nose read right on the sheets.
+6. **A fix found on the hills: the hips rise at most 0.8 m/s.** Round 2's hips could rise in one frame when a leg let go after a long push-off, which made the ankle pop.
+   - Round 2's fastest ankle was 13.1 m/s; this round's is 10.4 m/s.
+   - The same pop reached 17 m/s on the dune route before this fix.
+
+### Numbers: game against references (surfer1; steady pace; probe `src/scene/beachGaitProbe.ts`)
+
+"Source" means the number or direction comes from the cited work. "Model" means it is this round's choice, made safe and left to his eye.
+
+| | Game | Reference | Kind |
+| --- | --- | --- | --- |
+| Walk speed, firm → soft | 1.35 → 1.22 m/s (−10 %) | Preferred walking speed on sand 1.21 against 1.34 m/s on stable ground (Jafarnezhadgero et al. 2019) | Source |
+| Jog speed, firm → soft | 2.70 → 2.34 m/s (−13 %) | No running speed on sand found; sand costs runners 1.6 times the energy of a hard surface (Lejeune et al. 1998), about 1.2 times (Zamparo et al. 1992) | Model |
+| Run speed, firm → soft | 3.60 → 3.06 m/s (−15 %) | As the jog | Model |
+| Walk step, firm → soft | 0.70 → 0.66 m (−6 %) | Slower on every sand, slowest where the foot sinks deepest; longer step time on dry sand than on wet sand or a hard floor (Grant et al. 2024) | Source for the direction; size is the model's |
+| Run step, firm → soft | 1.28 → 1.13 m (−11 %) | As above. A treadmill study found longer strides on sand (Zhu, Chen & Yi 2024), so the literature is mixed | Model |
+| Cadence, firm → soft | walk 1.92 → 1.84, run 2.82 → 2.70 steps/s (−4 %) | Grant et al. 2024 (longer cycle on dry sand) | Source for the direction |
+| Run flight, firm → soft | 29 → 19 % of the time | None found | Model |
+| Firmness thresholds | firm above wash memory 0.3, soft below 0.02 | The drawn wet sand | Model |
+| Wet to dry at a run | speed changes at most 1.05 m/s²; steps 1.27 → 1.13 m over about 6 steps | None | Model |
+| Run speed uphill | +6 %: 3.28 m/s (−9 %); +10 %: 3.06 m/s (−15 %) | The cost of running rises steeply with grade (Minetti et al. 2002) | Direction from the source, −1.5 % per % grade is the model's |
+| Run at 3.6 m/s, +7 % against level | cadence +4.5 %, step −4.3 %, flight −13.4 % | Cadence +4.5 %, stride −4.3 %, flight −13.7 % at 7 % and 4.17 m/s (Padulo et al. 2013, as cited by Lu et al. 2025) | Source |
+| Run step by grade | −10 %: 1.33 m; −6 %: 1.31; level: 1.28; +6 %: 1.14; +10 %: 1.05 | Uphill shorter, downhill longer (Lu et al. 2025) | Source for the direction |
+| Walk lean by grade | −10 %: −0.1°; −6 %: 0.7°; level: 2.0°; +6 %: 4.0°; +10 %: 5.2° | The trunk and pelvis tilt progressively forward uphill and backward downhill at 5 and 10 % (Leroux, Fung & Barbeau 2002) | Direction from the source, size is the model's |
+| Run lean by grade | −10 %: 4.5°; −6 %: 5.9°; level: 8.0°; +6 %: 11.0°; +10 %: 12.8° | As above | Model for the size |
+| Jog lean by grade | −10 %: 4.4° to +10 %: 11.5° | As above | Model for the size |
+| Trunk line (hips to neck), all four bodies | walk 2.0°, jog 7.3°, run 7.9–8.0° (round 2: surfer1 and 2 +4.1°, surfer3 and 4 +6.9–7.2° at the run) | Runners 5–10° (round 2's footage read; the side frames of Pexels 7660363 on the lean sheet) | Target from the footage; each pace's value is the model's |
+| Free hand, middle finger bent (knuckle to tip) | walk 44–45°, jog and run 112–113° | Loosely curled running hands (Pexels 7660363, 8–11 s) | Model, matched by eye |
+| Bar, straight, walk and run | the board's nearest point 4–6 cm from the wall, never inside; the toes stop 91–95 cm short, the root 113–116 cm | A person carrying a board stops when its nose reaches the wall | Brief and coordinator's review |
+| Bar, angled 20–60° from both sides, and a run turning 90° into it | the board's nearest point 0.5–8 cm from the wall, never inside; no foot point enters | As above | Brief and coordinator's review |
+
+**Sources** (each was opened for this round, unless marked):
+- Jafarnezhadgero A, Fatollahi A, Amirzadeh N, Siahkouhian M, Granacher U (2019). Ground reaction forces and muscle activity while walking on sand versus stable ground in individuals with pronated feet compared with healthy controls. *PLoS One* 14(9): e0223219. doi:10.1371/journal.pone.0223219.
+- Grant BF, Charles JP, D'Août K, et al. (2024). Human walking biomechanics on sand substrates of varying foot sinking depth. *J Exp Biol* 227(21): jeb246787. doi:10.1242/jeb.246787.
+- Lejeune TM, Willems PA, Heglund NC (1998). Mechanics and energetics of human locomotion on sand. *J Exp Biol* 201(13): 2071–2080. doi:10.1242/jeb.201.13.2071. The abstract was read through Europe PMC.
+- Zamparo P, Perini R, Orizio C, Sacher M, Ferretti G (1992). The energy cost of walking or running on sand. *Eur J Appl Physiol* 65(2): 183–187. doi:10.1007/BF00705078. The abstract was read through Europe PMC.
+- Minetti AE, Moia C, Roi GS, Susta D, Ferretti G (2002). Energy cost of walking and running at extreme uphill and downhill slopes. *J Appl Physiol* 93(3): 1039–1046. doi:10.1152/japplphysiol.01177.2001. The abstract was read through Europe PMC.
+- Leroux A, Fung J, Barbeau H (2002). Postural adaptation to walking on inclined surfaces: I. Normal strategies. *Gait Posture* 15(1): 64–74. doi:10.1016/S0966-6362(01)00181-3. The abstract was read through Europe PMC.
+- Lu Z, Suo B, Deng L, Wang J, Fu W, Zhong Y, Jin J (2025). A review of uphill and downhill running: biomechanics, physiology and modulating factors. *Front Bioeng Biotechnol* 13: 1690023. doi:10.3389/fbioe.2025.1690023.
+  - It gives the 7 % figures from Padulo et al. 2013, which was not opened.
+  - The brief named Vernillo et al. 2017, which was not opened either. Lu et al. cite it for the same direction: higher cadence, shorter stride and less flight uphill.
+- Zhu, Chen & Yi (2024), arXiv 2403.03105 (sand treadmill strides).
+- Footage, streamed into the sheet page and never saved: Pexels 7660363 (side view of runners at the water's edge, with free hands) and Pexels 7660618 (rear view, firm wet sand to dry soft sand).
+  - No uphill footage was found.
+  - The brief's Vernillo 2017 and the walk record's earlier citations were not reopened.
+
+### Checks (all four bodies)
+
+**Contact** (`BeachWalkRun`'s route on the 6 % slope and the new dune route: 6 % ± 3 % swells with patches of soft sand):
+- Planted feet drift 0.0 mm. Planted ankles are 0.0 mm off target on the slope and up to 1.8 mm on the swells.
+- The lowest point of a foot is about 0.0 cm into the sand. The planted heel now follows the sole's slope pitch, in the rig and in the test's model.
+- The fastest ankle moves 8.8–10.4 m/s.
+- Footprints alternate, one per step, within 2.5 cm of the stride.
+
+**Board against the body:**
+- The smallest gap is 3 mm, surfer1's right upper arm at the walk (round 2: 8 mm). Nothing passes through.
+- At the bar no board point enters the blocked area at any time in any drive below (48 drives and 12 drives away from the wall, all four bodies). Points are every 5th vertex of the board's meshes, checked every other frame.
+- **Before the board stop**, this branch's first hand-back let the nose 0.9 m into the kiosk.
+- **Round 2 in main today** does the same: main 61b39246 with `?beachWalk=run`, this test's drives, every 5th vertex, every other frame. The worst board point inside, the same on all five bodies (surfer5 included) to about 6 cm:
+  - straight walk: 68–69 cm;
+  - straight run: 78–84 cm;
+  - a run at 40° from the canopy side: 60–65 cm;
+  - a run turning 90° into the kiosk: 82–84 cm.
+  - So it is old, from round 2, and this branch fixes it.
+
+**The bar** (`BeachRun3`):
+- **Straight**, walk and run, at the kiosk and the canopy-side table, a 13 s drive:
+  - the board's nearest point stops 4–6 cm from the wall;
+  - the walker is still (0.0 mm) for the last 2 s.
+- **Angled** 20°, 40° and 60° from both sides. The start needs 1.1 m clear round the hips: one 60° start had the board's tail in a table from the first frame.
+- **A run** (3.3–3.6 m/s) turning 90° into the kiosk, from 3.05 m and 3.75 m off its face.
+- **Away from the wall:** stopped at the kiosk at a run, then the stick turned away (back out, or either way along the wall). The walker backs out 2 m or more, or goes 2.0–2.2 m along the wall in 4 s, the turn held until the board clears. It never gets stuck.
+- **No board point, ankle, ball, toe tip or footprint enters.**
+
+**Hills and sand** (`BeachRun3`), on all four bodies:
+- Soft against firm sand at the walk, jog and run.
+- Wet-to-dry crossing smoothness.
+- Hills at ±6 % and ±10 %: lean order, uphill step shorter.
+- The 7 % cadence, step and flight figures.
+
+**Lean** (`BeachRun3`):
+- Each pace is within ±0.5° of its target on every body.
+- The run is between 5 and 10°.
+- Standing keeps the rest trunk line.
+
+### Sheets (`run/sheets/`, game only; real frames kept outside the repo)
+
+- `round3-sand.jpg`: firm wet and soft dry sand, walk, jog and run.
+- `round3-hills.jpg`: +10 %, level and −10 %, walk and run.
+- `round3-lean.jpg`: all four bodies at the run, side and his camera.
+- `round3-hand.jpg`: the free hand, walk and run.
+- `round3-bar-straight.jpg` and `round3-bar-40deg.jpg`: the stop at the kiosk.
+- `round3-choice-hill-lean.jpg`, `round3-choice-soft-cut.jpg` and `round3-choice-fingers.jpg`: his three choices, round 2's look (×0) against this round's default (×1), side and his camera.
+  - The soft-cut ×0 rows keep soft sand's other effects, its cadence, flight and sink. Only the speed cut is removed.
+
+The sheet titles give the measured cadence (landings timed over 4 s) and the frame spacing. Round 2's titles printed the frame spacing as steps/s.
+
+Rendered by `run/game-sheet.html`:
+- `?mode=run&scene=stride|hand|bar&paces=…`
+- `&firm=1,0&grade=0.1,0,-0.1&bodies=…&approach=40&views=side,his%20camera&tune=hillLean:0,hillLean:1`
+
+The scales in `ROUND3_TUNING` (`beachRunGait.ts`) are set only by the sheet page; the game uses 1.
+
+### Frame rate
+
+Not timed this round. The shared GPU-timing lock was held by another builder for the whole window (checked 20:00 to 20:05 UTC; load averages 3.8–5.1, on mains). The changes are animation code on the CPU (gait numbers, one spine solve of three Newton steps, 15 finger bones, and three short rays a frame), with no GPU work. Round 2 measured 60 fps on High and Ultra with the switch on (`run/fps-beach-run.json`). Run `node docs/research/new-rider/beach/run/beach-fps.mjs <out.json> high,ultra` against this branch on 5261 under the lock before a merge.
+
+### His choices (safe defaults built, all behind the switch)
+
+- **Hill-lean size:** the run leans about the slope's own angle uphill and 0.6 of it downhill, and less at a walk.
+- **Soft-sand speed cut:** −10 % at a walk (from the source) and −15 % at a run (the model's).
+- **Finger curl:** a loose fist at a run, as in the footage.
+
+### Left open
+
+- **Corners:** a corner with walls ahead and beside could hold a turn until the walker goes straight. None of the tests got stuck.
+- **Main has moved since 9cd801d8.** Main 61b39246 adds surfer5 (Kai), hair motion and wet-sand reflections, and touches `BeachWalker.ts` and `main.ts`. A merge needs those joined, and this round's tests run on surfer5, which they have not run on. *(Done 2026-12-13: see "Beach run round 3 brought up to main 61b39246" below.)*
+- **Footprints** in dry sand are no deeper.
+- **No uphill footage** was found. The hill lean's size is the model's.
+- **New sea:** the wash memory is 0 on a new sea, so the dry sand reads soft until waves wash it.
+- **The full walk** (`?beachWalk=full`) is unchanged and does not feel the sand or hills.
+- **Not merged.** It is not in his ride build or main.
+
+## Coordinator's review of beach run round 3 (Claude Opus 5.5, 2026-12-12, about 20:29 UTC, signed)
+
+**Verdict: accepted in substance, behind `?beachWalk=run`. Merging into his build or main needs his word.**
+
+- **What it does:**
+  - soft dry sand slows and shortens the stride, read from the wash's memory, the same sand he sees darkened;
+  - hills lean the body and change the stride;
+  - one trunk line on all four bodies, where the cause was the rest spines, not the bone axes;
+  - a posed free hand;
+  - the stop at the bar.
+- **The checks I asked for are in:** full references, each number marked as from a source or the model's choice, and before-and-after stills for his three choices.
+- **The board at the bar.** The stop now ends at the carried board's nose, 9 cm out. In 60 drives no board point entered, the toes ending 91–95 cm back on a straight approach. Round 2's run, in his build and main today, puts the board 68–84 cm into the kiosk, and this round fixes that.
+- **Frame rate, timed by me under the shared lock, 20:25–20:27 UTC.**
+  - The setup: on mains, nobody connected to 5193 before or after, load 2.6–2.9. The branch at 0662f7c3 on the dev server on 5261, driven by `run/beach-fps.mjs` (his address of round 2 with `&beachWalk=run`, Canyon Medium, walking then running with turns).
+  - The result: 60 fps on High and Ultra, standing and running, with the sea at 1.00 and the CPU at 1.4–1.5 ms median and 1.7–1.8 ms p95.
+  - The gaps: the p95 frame gap is 25.1–25.2 ms (31–42 gaps over 25 ms in 10 s). That is the 60 fps cap's rigid-clock hitch, which this branch predates. His build carries the fix (`?frameCap=lock`).
+  - The data is in `run/fps-beach-run-3.json`.
+- **Still open:**
+  - his three choices: the hill-lean size, the soft-sand cut and the finger curl;
+  - a merge with main 61b39246, which adds surfer5 and touches `BeachWalker.ts` and `main.ts`, with the tests run on surfer5;
+  - dry-sand footprints;
+  - the full walk on sand and hills;
+  - a new sea reading all sand as soft.
+
+## Beach run round 3 brought up to main 61b39246 (Claude Opus 5.5, integration builder, 2026-12-13, about 00:55 UTC, signed)
+
+**The ask:** his "Yes, all three" (2026-12-13, about 00:40 UTC): round 3 and Codex's main into his game. This is step 1, round 3 on main, on `claude/beach-run-3`. Step 2, the candidate for his build, is recorded on `claude/ride-r3-main`.
+
+### The merge
+
+- `origin/main` 61b39246 merged into 4a099f8e with no textual conflicts. Both sides touched `main.ts` and `BeachWalker.ts` in different places.
+  - **`BeachWalker.ts`:** main's hair calls (`hair.reset()` in `reset`, `hair.update(dt)` after each pose) sit in both the walk's path and the run stepper's path, so Kai's hair moves with the run too.
+  - **`main.ts`:** main's ripples, spray and reflection sit beside round 3's soft-sand and bar wiring. Both read the same `beachTerrain`.
+- **Switch off:** main's own `BeachWalkSwitchOff` digests, including its new surfer5 row, pass: 5/5. The walk with `?beachWalk=run` off is main's.
+
+### The rebuilt bar
+
+- **What changed:** `CanyonBar.ts`'s `blocked` test is the same as before. On medium and up the game now draws the streamed Medão pavilion inside it, and on low the procedural kiosk as before.
+- **The pavilion against `blocked`,** sampled over every triangle every 5 cm, from the sand to 1.9 m (6.8 million points):
+  - **Outside it:** planters. Three stand along the inland wall, one at each front corner and one behind the surf rack. Their pots and leaves reach up to 0.40 m past the box, at 0.3–1.3 m, the height of the carried board. Round 3's walker would have put the board's nose into the inland planters and the front pots.
+  - **Inside it but empty:** 0.67 m between the box's front face and the counter, and 1.13 m behind the back wall. The old kiosk had the same margins. They are left as they are, because the walk with the switch off uses this box. If he wants the walker to come up to the counter, that is his call.
+- **The fix, behind `?beachWalk=run` only.** `src/scene/beachRunBar.ts` (`barAsDrawn`) is the box plus six rectangles round the planters, each 5 cm clear of the leaves. With the switch on, `main.ts` uses it for the feet (`canWalk`) and for the board (`obstacleAt`).
+  - **What it does not do:** with the switch off, the walk keeps `blocked` alone. On low the planters are not drawn but still stop the run.
+- **Checks** (`BeachRun3.test.ts`, the bar's tests now against `barAsDrawn`):
+  - **The drawn pavilion:** 0 of 6,775,534 sampled points lie outside the run's walls.
+  - **Approaches:** straight, at 20/40/60° from both sides, and turned in at 90° at a run, at the kiosk's face and now also at the inland planters and the inland front pot.
+    - **Result, on all five bodies:** no board point and no foot point entered.
+    - **Where they stopped:** the board's nose 2–11 cm from the wall, and standing still for the last 2 s.
+  - **One expectation changed:** "turns away along the wall". The root now passes a front pot 0.44 m proud of the face, so its nearest gap is 1.00–1.01 m. The test's floor moved from 1.10 to 0.95 m, with the board never in.
+- **The two bar sheets were re-rendered** (`round3-bar-straight.jpg`, `round3-bar-40deg.jpg`).
+  - Surfer1 and Kai, walk and run.
+  - They show the pavilion with the run's walls drawn faintly on the sand: the box in blue, the planters in red.
+  - `game-sheet.ts`'s bar scene now loads the pavilion and walks against `barAsDrawn`.
+
+### Kai (surfer5)
+
+Every round-3 test runs on all five bodies (`SURFER_BODIES`). Kai passes them all with no change to round 3. `BeachRun3` 41/41, `BeachWalkRun` 32/32.
+- **The trunk line:** 2.0° at a walk, 7.3° at a jog and 7.9° at a run. The targets are 2, 7.3 and 8, and the other four bodies read the same to 0.1°. His rest line is −0.3°.
+- **The fingers:** middle finger bent 45° at a walk and 111° at a jog and a run.
+- **Contact,** on both routes:
+  - a planted foot drifts 0.0 mm;
+  - the lowest point stays at the sand (−0.0 cm);
+  - 33 and 31 footprints.
+- **The board outline:** at the run, nose down 30°, with clearances of torso 90 mm, chest 82 mm and right upper arm 8 mm. It passes the round-2 limits.
+- **Soft sand:** −10 % at a walk and −15 % at a run, the same cuts as the others.
+- **The bar:** as above.
+
+### Tests (each file alone, `nice -n 10`)
+
+`BeachRun3` 41, `BeachWalkRun` 32, `BeachWalkSwitchOff` 5, `BeachWalkFull` 28, `BeachWalker` 12, `CanyonBar` 3, `MedaoPavilion` 2, all passing, and `tsc` clean.
+
+## Integration: round 3 and main 61b39246 into his build, the candidate `claude/ride-r3-main` (Claude Opus 5.5, integration builder, 2026-12-13, about 01:20 UTC, signed)
+
+**The ask:** his "Yes, all three" (about 00:40 UTC). The coordinator reviews this candidate, pushes his build and swaps his server. This branch is not his build.
+
+**The branch:** `claude/ride-r3-main`, from his ride build 4e9b7f64 merged with `claude/beach-run-3` at c0a98aba (round 3 on main 61b39246, above).
+
+### Conflicts
+
+- **`src/scene/SpotSeabed.ts`** was the only textual conflict.
+  - **Imports:** both sides kept, his build's caustic sun, look switches and `HoleRect` beside main's `BeachReflection`.
+  - **The material's cache key:** his build's key (the map edge's wet-sand key and `-caustic-sun`) plus main's `-walker` when the wet sand reflects the walker.
+  - **The `keepCompiledUniforms(material)` call** stays in place.
+- **Merged without a textual conflict:**
+  - **`WaterSurface.ts`:** main's ripples apply only on the beach route, and the tank's cache key already carries `-beach-shoreline`.
+  - **`main.ts`:** main's beach changes and round 3's.
+  - **`sandTexture.ts`, `CanyonBar.ts` and `BeachWalker.ts`.**
+- `tsc --noEmit` is clean.
+
+### The uniform-keep rule against main's new materials
+
+| Material | Uniforms added under a condition | Covered |
+| --- | --- | --- |
+| the tank (`WaterSurface`), and the band and fallback through its compile | the footfall ripples (`beachSteps`, `beachSoles`, `beachStepCount`), on the beach route | already wrapped |
+| `SpotSeabed` | the walker's reflection (`beachSky`, `beachSkyTurn`, `beachSkyGain`, `beachMirror`, `beachProjection`, `beachFeet` and the ripples), on the beach route at High and Ultra | already wrapped, and kept through the conflict |
+| `BeachReflection`'s shadow catcher (`ShadowMaterial`) | none: its compile changes text only | not needed |
+| the pavilion's materials and `BeachMaterials`' new `timber` | none of their own; the haze through `hazeMaterial` | already wrapped there |
+| `surferMaterial` (Kai's hair, eyes, outfit) | the same set at every compile of a material (a fixed key per material) | not needed |
+| `BeachSpray` | reads the ripple uniforms on the CPU; its points material is the game's existing one | not needed |
+
+So no new wrap was needed. `keptUniforms.test.ts` gains a beach-route test: shore, then sea, then shore again for the tank, and the walker reflection on then off for `SpotSeabed`, at his address's caustic sun and natural map edge.
+- It passes, 4/4.
+- With the helper made a no-op it fails, naming `beachStepCount`, `beachSteps` and `beachSoles`.
+- `SpotSeabed`'s program with the reflection declares 16 samplers or fewer, the budget the test checks.
+
+### Tests (each file alone, `nice -n 10`, from the repository root)
+
+All 35 files pass, 472 tests.
+- **Water:** `keptUniforms` 4, `faceLight` 4, `farWater` 8, `WaterSurface` 24, `EdgeBand` 11, `PhysicalMode` 134 (2 files), `textureUnits` 4, `lookSwitches` 6, `waterGlow` 5, `faceStreaks` 3, `rippleKeep` 9, `barEdge` 4, `bedFade` 15, `seeThrough` 10, `hazeLand` 10, `mapEdge` 6 (2 files), `SpotSeabed` 4, `beachRipples` 3.
+- **Beach:** `BeachRun3` 41, `BeachWalkRun` 32, `BeachWalkSwitchOff` 5, `BeachWalkFull` 28, `BeachWalker` 12, `CanyonBar` 3, `BeachFootprints` 2, `BeachGround` 3, `Controls` 49 (2 files), `BeachReflection` 3, `BeachSpray` 2, `MedaoPavilion` 2.
+- **Surfers:** `SkinnedSurfer` 7, `HairMotion` 3, `surferMaterial` 5, `SurferChoice` 5, `SurferCard` 6.
+
+### The water digest
+
+G15's digest covers the tank, band and far ocean: 192 programs over 64 settings, run from `docs/research/water-look-g15/g15-digest.test.ts.txt`, copied in for the run and removed. Both read `b757f7cd…278d4b78`, the same:
+- 4e9b7f64;
+- the candidate.
+
+Round 3 and main add no change to these programs. Main's water changes sit on the beach route, which the digest does not compile.
+
+### The ride is drawn only
+
+Main's and round 3's diffs touch none of the rider chain, the board, the balance or the controls' code.
+- **What reaches the ride:** Kai's body and hair. The hair follows `state.clock` in `SkinnedSurfer`, which is drawn only.
+- **What is not touched:** `Controls` and its tests are unchanged, and pass 49/49.
+
+So no stability run was needed.
+
+### His look: held stills against 4e9b7f64
+
+- **The setup:**
+  - the `lookStills` page at his full address, High;
+  - the Canyon, big, the sea held at 353.91 s, the midday sun;
+  - 1280×720;
+  - the frame's RGBA bytes hashed.
+  - The probe is uniform-keep's prep and held-hash probes run as one.
+- **The face camera (side) and the ride camera:** byte-identical to 4e9b7f64 (`3aecf67a…`, `8ac6260e…`).
+- **His pulled-back camera** differs: 16.4 % of the pixels, by at most 5 of 255. Every changed pixel is the dry sand above the wash, in the lower part of the frame.
+  - No water pixel changed, and no wet-sand pixel changed.
+  - **The cause:** main's efb57e84 adds broken wind ridges and mottling to the dry Canyon sand (`sandTextureFragment`, weighted by `dry`, which is 0 on wet sand).
+- **Files** in `run/sheets/integration/`:
+  - `held-high-base-his.jpg`;
+  - `held-high-cand-his.jpg`;
+  - `held-high-diff-his.jpg` (changed pixels coloured on the greyed frame);
+  - `held-high-cand-ride.jpg`;
+  - `held-high-cand-side.jpg`.
+
+### The beach, at his address, High, Kai (`&surfer=surfer5`)
+
+Files in `run/sheets/integration/`:
+- `beach-kai-wet-sand-reflection.jpg`: Kai standing in the wash. His reflection is in the wet sand, the dry sand sits beside the wet, and the pavilion is behind.
+- `beach-kai-into-the-wash.jpg`: walking into the wash.
+- `beach-kai-dry-sand.jpg`: running on the soft dry sand, his hair loose.
+- `beach-pavilion-kai.jpg`: Kai in front of the pavilion, its terrace and the dune crossing.
+
+### Frame rate (his full address, the 60 fps cap, under the shared lock, 01:14–01:19 UTC)
+
+- **Conditions:**
+  - on mains;
+  - nobody connected to 5193 before or after;
+  - load 3.3–4.3.
+- **The drivers:**
+  - the surf: G15's driver, 1512×982, glow off, Canyon Medium, the ride camera after 20 s, then his pulled-back camera in the Wave Lab;
+  - the beach: round 2's driver, standing and then running with turns.
+- **The data:** `run/fps-ride-r3-main.json`.
+
+| Preset | Where | fps | Frame gap p50/p95 (ms) | Gaps over 25 ms in 10 s | Main thread p50/p95 (ms) | Sea speed | Canvas |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| High | surf, ride camera | 60 | 16.7 / 17.9 | 0 | 1.8 / 2.0 | 1.00 | 2611×1428 |
+| High | surf, his pulled-back camera | 60 | 16.7 / 17.9 | 0 | 1.4 / 1.7 | 1.00 | 2611×1428 |
+| Ultra | surf, ride camera | 60 | 16.7 / 17.5 | 0 | 1.8 / 2.1 | 1.00 | 3263×1785 |
+| Ultra | surf, his pulled-back camera | 58.1 | 16.7 / 24.9 | 14 | 1.1 / 2.7 | **0.367** | 3263×1785 |
+| High | beach, standing | 60 | 16.7 / 18.1 | 0 | 2.3 / 2.7 | 1.00 | 2611×1428 |
+| High | beach, running | 60 | 16.7 / 17.7 | 0 | 2.5 / 2.9 | 1.00 | 2611×1428 |
+| Ultra | beach, standing | 60 | 16.7 / 17.7 | 0 | 2.7 / 3.1 | 1.00 | 3263×1785 |
+| Ultra | beach, running | 60 | 16.7 / 17.9 | 0 | 2.6 / 3.1 | 1.00 | 3263×1785 |
+
+- **Ultra at his pulled-back camera, at full size, is today's known slow case,** a separate round now running, and is not this merge's. Its sea speed reads 0.367 against about 0.36 before.
+- **Everything else holds 60 fps with the sea at 1.00.** That includes the beach on Ultra with main's wet-sand reflection pass and round 3.
+
+### For him to look at
+
+- **The new beach:**
+  - the pavilion;
+  - Kai and his hair;
+  - the footfall ripples and spray in the wash;
+  - his reflection in the wet sand at High and Ultra;
+  - the dry sand's new ridges, which also show from his pulled-back camera on the water.
+- **The run stops short of the pavilion's planters.** On low, where the plain kiosk is drawn without them, it still stops there.
+- **The walker still stops 0.67 m short of the counter,** at the old clearance box. Bringing it up to the counter would also change the walk with the switch off.
+- **His three round-3 choices** are still open: the hill-lean size, the soft-sand cut and the finger curl.

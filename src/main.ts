@@ -56,10 +56,13 @@ import type { SoundFrame } from './audio/soundMapping';
 import type { ListenerPose } from './audio/AudioEngine';
 import { WorkerSurfZone } from './game/WorkerSurfZone';
 import { Environment } from './scene/Environment';
-import { canyonBar } from './scene/CanyonBar';
+import { barLayout, canyonBar } from './scene/CanyonBar';
+import { barAsDrawn } from './scene/beachRunBar';
 import { BeachWalker, type BeachFootContact } from './scene/BeachWalker';
+import { BeachReflection } from './scene/BeachReflection';
+import { BeachSpray } from './scene/BeachSpray';
 import { BeachFootprints } from './scene/BeachFootprints';
-import { WALK_PACE } from './scene/beachRunGait';
+import { beachFirmness, WALK_PACE } from './scene/beachRunGait';
 import { PhotoSky, sunElevationFromSlider } from './scene/PhotoSky';
 import { applyHorizonHaze, horizonHazeUniforms } from './scene/water/horizonHaze';
 import { setHazeLandLook } from './scene/water/hazeLand';
@@ -170,8 +173,10 @@ class SurfGame {
   private readonly beachInput = new Vector3();
   private beachWalker?: BeachWalker;
   private beachFootprints?: BeachFootprints;
+  private beachSpray?: BeachSpray;
+  private beachReflection?: BeachReflection;
   private beachBar?: ReturnType<typeof canyonBar>;
-  private beachTerrain?: ReturnType<typeof beachGround>;
+  private beachTerrain?: ReturnType<typeof beachGround> & { firmnessAt?: (x: number, z: number) => number; obstacleAt?: (x: number, z: number) => boolean };
   private surferChoice = DEFAULT_SURFER;
   private reduceBeachCameraMotion = false;
   private readonly renderer: WebGLRenderer;
@@ -428,7 +433,7 @@ class SurfGame {
   }
 
   /** Apply the graphics settings (plan P8): resolution, frame limit, and what is drawn; water changes wait for the next wave. */
-  /** Ride as the player's surfer (G7 Part B); `?surfer=surfer1…4` still picks the body (dev flag). */
+  /** Ride as the player's surfer (G7 Part B); `?surfer=surfer1…5` still picks the body (dev flag). */
   setSurfer(choice: SurferSettings): void {
     const body = SURFER_BODIES.find((candidate) => candidate.id === devParam('surfer'))?.id;
     this.surferChoice = body ? { ...choice, body } : choice;
@@ -439,6 +444,7 @@ class SurfGame {
   applyGraphics(resolved: ResolvedGraphics): void {
     this.graphics = resolved;
     this.beachBar?.setDetail(resolved.beachDetail);
+    if (this.beachTerrain) this.configureBeachReflection();
     this.needsRender = true;
     // New settings: the guard starts again from the player's own.
     this.seaGuard?.setPlayer(resolved.frameInterval <= 0);
@@ -501,8 +507,10 @@ class SurfGame {
     this.beachBar?.dispose();
     this.beachBar = undefined;
     this.beachTerrain = undefined;
+    this.configureBeachReflection();
     this.beachWalker?.group.removeFromParent();
     this.beachFootprints?.object.removeFromParent();
+    this.beachSpray?.mesh.removeFromParent();
     this.water.setBeachShoreline(false);
     // The water light (ruling 25e): on in the 2 m pool, or as `?waterLight` says; a room pins the default. Rich only.
     this.waterLightWanted = waterLightLevel(this.physicalMode.config);
@@ -633,15 +641,39 @@ class SurfGame {
     bar.setSun(this.currentSunDirection());
     this.beachBar = bar;
     this.scene.add(bar.root);
+    // `?beachWalk=run`: the bar's walls as the pavilion draws them (its planters reach past the kiosk's clearance box).
+    const blocked = walker.mode === 'run' ? barAsDrawn(barLayout(terrain)) : bar.blocked;
     this.beachTerrain = {
       ...terrain,
-      canWalk: (x, z, from) => !bar.blocked(x, z) && terrain.canWalk(x, z, from),
+      canWalk: (x, z, from) => !blocked(x, z) && terrain.canWalk(x, z, from),
+      // `?beachWalk=run` (round 3): firm wet sand rides like round 2, soft dry sand slows and shortens the stride.
+      // The carried board stops at the bar's walls too (the walker stops when its nose reaches one).
+      ...(walker.mode === 'run' ? {
+        firmnessAt: (x: number, z: number) => beachFirmness(this.water.beachWetnessAt(x, z), this.water.beachDepthAt(x, z)),
+        obstacleAt: blocked,
+      } : {}),
     };
     this.water.setBeachShoreline(true);
+    this.configureBeachReflection();
     this.beachFootprints ??= new BeachFootprints();
-    this.scene.add(walker.group, this.beachFootprints.object);
+    this.beachSpray ??= new BeachSpray();
+    this.scene.add(walker.group, this.beachFootprints.object, this.beachSpray.mesh);
     this.resetBeachWalker();
     return true;
+  }
+
+  private configureBeachReflection(): void {
+    const detail = this.graphics?.beachDetail;
+    if (this.beachTerrain && (detail === 'high' || detail === 'ultra')) {
+      const size = detail === 'ultra' ? 384 : 256;
+      if (this.beachReflection) return this.beachReflection.setSize(size);
+      this.beachReflection = new BeachReflection(size, [this.sunlight, this.ambient, this.fill], this.water.beachRipples);
+      this.scene.add(this.beachReflection.shadow);
+    } else {
+      this.beachReflection?.dispose();
+      this.beachReflection = undefined;
+    }
+    this.physicalMode.seabed.useBeachReflection(this.beachReflection);
   }
 
   private resetBeachWalker(): void {
@@ -651,6 +683,8 @@ class SurfGame {
     const { x, z } = terrain.spawn;
     walker.reset(this.beachCameraTarget.set(x, terrain.heightAt(x, z), z));
     this.beachFootprints?.clear();
+    this.water.beachRipples.clear();
+    if (this.beachSpray) this.beachSpray.mesh.visible = false;
     this.updateBeachCamera(walker.position, 0);
     this.needsRender = true;
   }
@@ -1297,10 +1331,12 @@ class SurfGame {
   /** The water, sea and shadows around `view`, drawn from it (the physical camera, or a water sheet shot). */
   private drawPhysical(view: PerspectiveCamera, beachStep?: { elapsed: number; contacts: readonly BeachFootContact[] }): void {
     this.water.update();
-    if (beachStep && this.beachTerrain && this.beachFootprints) {
+    if (beachStep && this.beachTerrain && this.beachFootprints && this.beachWalker) {
+      this.water.beachRipples.advance(beachStep.elapsed, this.beachWalker.position);
       for (const contact of beachStep.contacts) {
         const wetness = this.water.beachWetnessAt(contact.x, contact.z);
         this.beachFootprints.stamp(contact, this.beachTerrain.heightAt, wetness);
+        this.water.beachRipples.stamp(contact, this.water.beachDepthAt(contact.x, contact.z));
       }
       this.beachFootprints.update(beachStep.elapsed, (x, z) => this.water.beachDepthAt(x, z));
     }
@@ -1330,9 +1366,16 @@ class SurfGame {
       const { position, heading } = this.beachWalker;
       const { x, z } = position;
       const { heightAt } = this.beachTerrain;
+      if (this.beachSpray) {
+        if (this.graphics?.sprayMist === false) this.beachSpray.mesh.visible = false;
+        else this.beachSpray.update(this.water, heightAt, this.graphics?.particles ?? 'medium');
+      }
       this.beachShadowNormal.set(heightAt(x - 0.5, z) - heightAt(x + 0.5, z), 1,
         heightAt(x, z - 0.5) - heightAt(x, z + 0.5)).normalize();
-      this.shadows.follow(position, this.currentSunDirection(), heightAt(x, z), heading, this.beachShadowNormal);
+      const sun = this.currentSunDirection();
+      this.shadows.follow(position, sun, heightAt(x, z), heading, this.beachShadowNormal);
+      this.beachReflection?.render(this.renderer, this.scene, view.position, this.beachWalker.group,
+        this.beachShadowNormal, this.water, this.physicalSettings.tide, sun.y);
     } else {
       const { board } = this.physicalMode;
       const nose = this.shadowNose.set(0, 0, 1).applyQuaternion(board.quaternion);
