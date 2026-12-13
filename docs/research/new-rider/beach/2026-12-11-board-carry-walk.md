@@ -1329,3 +1329,99 @@ Every row holds 60 fps with no gap over 25 ms. `smooth` costs at most 0.1 ms of 
 - **The verdict.** Round 6 removes the landing's cause, the near-straight leg's jolt. The steady walk now meets its lines to rounding. The starts and stops are what remain.
   - Not merged. Whether `?walkGait=smooth` goes into his build to walk beside `ref` is his word.
   - A round 7 for the start, the stop, the "no body worse" line and the men's toe-off knee follows on a branch of its own, so this one stays as reviewed.
+
+## Walk round 7: starts, stops and the walk-jog change, in `?walkGait=smooth` (Claude Opus 5.5, builder, 2026-12-13, signed)
+
+The brief, in order: the start (every body at or under `ref`'s, the aim 2.5), the stop (within 2 steps, every body at or under `ref`'s), walk-jog no worse than `ref` on any body, the steady walk cleanly under its lines, the men's toe-off knee if it fits, the swing knee peak optionally. Branch `claude/beach-walk-7` from the coordinator's review `ab36d9c3`; `claude/beach-walk-5` stays at round 6. `smooth` changed in place; `ref` and the default walk are byte-identical (the ten digests pass). No ride, wave, water or shader file changed; the steady jog and the carrying arm are untouched.
+
+### What the round found
+
+- **The start's worst snap was a first-frame launch, in both walks.** A walker setting off from a stand computes the leaving foot's speed from its last drawn place, which a stand never updates: for a fresh or reset walker that place is the origin, so the first foot left upward at the 3 m/s cap (lift 7.6 mm in the first frame, 22 mm by the third). That is the 0.00 s worst in every body's start, `ref`'s 7.9-12.6 included (`ref` keeps it: it must stay byte-identical). In game it happens on the first start after the walker is placed.
+- **Round 4's cadence hurry made the second step's snap.** Speeding up, the hurry doubles the cadence as the trailing leg nears its reach; it came on within a step.
+- **The stop's 9.5 and its third step:** the landing during a stop was planned for the speed of the moment, so the swing ran on past where the walker would stand, and once stood a step "in place" followed (the third step).
+- **The walk-jog worst (64-72 in the middle of this round, 15.8-24.9 in round 6) was the free arm.** Between the jog and the walk the gait's run share falls from 1 to 0 over 0.4 m/s of speed, and with it the walk's arm blend: the elbow went from 88 to 30 deg in 70 ms. Which step it landed on depended on the stride's phase, so the number swung with tiny changes (it is chaotic in `ref` as well: 20-73 over the release times below).
+- **The steady walk's worst snap is the foot's toes-down turn into the landing,** a smooth peak of angular acceleration at 97-98 % of the stride, not a kink. Spreading it out freed the heel's angle to bring the ankle at contact inside 5 deg.
+
+### What changed (all in `smooth`; `WALK_SMOOTH_TUNING` in `walkGaitRef.ts`, code in `BeachRunStepper.ts`)
+
+- **`standLast`**: setting off from a stand, each foot's last drawn place is where it stands, so the first foot leaves at rest.
+- **`hurryAbove` 1.5, `hurryBand` 0.5**: no hurry for a walk speeding up to a walk; eased in above an asked 1.5 m/s, so a jog or run start keeps it.
+- **`startLatch`**: each swing keeps the start or steady meeting (`meetLeg`) it set off with until it lands (the switch mid-swing jumped the landing 39 mm, a 7.9 snap). **`startOnlyUp`**: a swing set off as the stick is let go keeps the steady meeting.
+- **`stopPredict`, `stopDecel` 2, `stopBeside`**: slowing, the landing goes where the walker will be at the speed it will have (at the present deceleration until the asked speed, then at it), weighted in as the deceleration builds and by the walk's weight; stopping, beside where it will stand, and a step after standing lands beside the other foot. The prediction comes to the ordinary landing as the speed reaches the asked one, so nothing jumps when the slowing ends.
+- **`armTau` 0.1 s**: the free arm's swing size, offset, elbow and its blend into the walk's arm follow a new walk or jog critically damped. At a steady walk or jog the targets are constant and nothing changes.
+- **`pitchSpan` 0.8**: the foot's pitch rate comes to the landing's over the swing's last 80 % (round 4-6: 35 %); the swing's clearance keeps round 6's pitch, so only the foot changes. **`landPitch`** -0.065 rad (-0.05), **`contactKnee`** 0.185 rad (10 deg; measured 10.1-10.2 at contact, the round-4 band is under 11).
+- **The men's `landAhead`** 0.418 (0.44): the toe-off knee 46 -> 42.
+- Tried and not kept: lowering the hips over the first steps (`startDrop`, 6-16), a cadence lead while speeding up (worse starts and stops), hurry fully off (a slope route missed the planted ankle by 25 mm), a longer first share of the swing from a stand (2.6/2.4 before the real cause was found).
+
+### The pass table (1.35 m/s unless stated, flat firm sand, 1/240 s; per body surfer1-5, women surfer1-2)
+
+Snap to 3 decimals and angles to 0.1 deg where the line is close.
+
+| Line | Pass line | Round 6 `smooth` | Round 7 `smooth` | `ref` | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| Start snap (first 1.5 s) | aim 2.5; at or under `ref` | 7.7, 9.7, 8.6, 10.4, 9.4 | **2.1, 2.1, 1.7, 1.9, 1.8** | 8.2, 9.1, 7.9, 12.6, 10.3 | **pass**, the aim met |
+| Stop snap (after the 4 s release) | at or under `ref` | 2.8, 3.2, 6.7, 4.7, 5.7 | **3.3, 3.2, 2.3, 1.8, 1.9** | 7.4, 7.3, 5.1, 7.3, 5.0 | **pass** |
+| Stop steps | within 2 | 3 (1.43-1.61 s) | **2** (1.08 s surfer1, 1.21 s surfer3; slow walk 1-2) | 3 (1.43-1.57 s) | **pass** |
+| Start steps | within 2 | 2 | 1 | 2 | pass |
+| Walk to jog and back | no body worse than `ref` | 24.9, 22.7, 15.8, 22.6, 20.2 | **14.7, 14.6, 12.2, 12.9, 12.1** | 24.6, 31.4, 20.0, 20.2, 24.3 | **pass** |
+| Steady snap | <= 1.0 | 1.0003, 0.9992, 0.9686, 1.0011, 0.9680 | **0.886, 0.917, 0.876, 0.938, 0.963** | 1.674, 1.655, 1.194, 1.516, 1.194 | **pass** cleanly |
+| Hips jerk p99 | <= 300 | 274.8-291.7 | **296.7, 299.9, 278.6, 282.6, 275.3** | 5 134-6 584 | pass; surfer2 0.1 under |
+| Head jerk p99 | <= 300 | as the hips | 296.6, 299.8, 278.6, 282.6, 275.3 | as the hips | pass; surfer2 0.2 under |
+| Ankle at contact | +-5 deg | -5.1, -5.0, -4.6, -3.1, -3.7 | **-4.5, -4.1, -2.1, -1.7, -1.3** | -13.5 to -9.3 | **pass** cleanly |
+| Slow walk snap (0.3 pace) | <= 1.0 | 0.64-0.97 | 0.986, 0.954, 0.931, 0.665, 0.872 | 0.94-1.60 | pass; surfer1 0.014 under |
+| Slow walk hips p99 | (reported) | 176-224 | 184-223 | 2 825-3 329 | |
+| Knee at contact | round-4 band < 11 | 8.8-9.6 | 10.1-10.2 | 7.5-8.8 | pass the band |
+| Knee at toe-off | 35-40, or `ref`'s 42 | women 33.9-34.0, men 46.0-46.6 | women 33.4, 33.6; **men 42.0, 42.1, 41.9** | women 35.7, men 41.6, 41.8, 41.6 | men down 4.3 deg; 0.3-0.4 over `ref`; see below |
+| Swing knee peak | <= 60 (optional); men no worse than `ref` | 60.4-62.1 | 60.4, 60.7, 60.1, 61.3, 60.9 | 60.6, 60.9, 60.2, 61.3, 60.9 | fails 60 by up to 1.3; men within 0.01 of `ref` |
+| Head bob, women / men | 3-4 % H / round-4 band 2.8-5 cm | 3.18-3.24 / 3.34-3.78 | 3.21, 3.15 / 2.88, 3.24, 2.83 | 4.32-4.41 / 3.70-4.13 | pass; surfer5 0.03 over the band's floor |
+| Planted-foot drift and ankle reach, ten routes | 0.0 mm | 0.0 | 0.0, 0.0 | 0.0 | pass |
+| Lowest point, ten routes | at or above -0.5 cm | women -0.5, men -0.2 | women -0.26 to -0.43; men -0.23 to -0.49 | -0.1 | pass; the men's slope route at 14.50 s (a stop from 1.9 m/s, swinging heel) sits 0.1 mm over the line |
+| The bar | nothing into the kiosk or canopy | pass | pass | pass | pass |
+| `ref` and the default walk | byte-identical | pass | pass (ten digests) | | pass |
+
+**Robustness over the release time** (the stop's and walk-jog's worst move with the stride's phase at the release; the standard drives above release at 4.0 s and 5.0 s):
+- stop, released at 3.5-4.4 s every 0.1 s: round 7 worst 9.9, 10.0, 4.7, 6.1, 5.6; `ref` 25.0, 24.5, 27.2, 13.2, 23.1. The women's 8-10 come at 3.6-3.7 s and 4.1 s.
+- walk-jog, jog ending at 4.5-5.4 s: round 7 worst surfer1 40.6, surfer3 30.5, surfer4 31.6; `ref` 72.6, 71.8, 69.2 (the free arm in `ref`).
+
+**The men's toe-off knee.** It is set by how far ahead the foot lands, not by the stance knee's target (a 20 deg target leaves it at 46). Landing shorter (`landAhead`) lowers it about 1.9 deg per 0.01: 0.42 gives 42.4, 0.418 gives 42.0, 0.415 gives 41.4 (under `ref`), 0.40 gives 38.4 (in the band). But the shorter landing lifts the hips through the double support, and the men's head bob falls under the round-4 band's 2.8 cm (surfer5 2.77 at 0.415; surfer3 2.51 at 0.40), and at 0.40 the slow-walk snap passes 1.0 (1.28). 0.418 is the shortest landing that keeps every band; the 35-40 band does not fit without breaking a round-4 band.
+
+**The footprint test** (`BeachWalkRun` with `WALK_GAIT=smooth`, the round-3 spacing against round 3's cadence): fails as in round 6, 31 of 32. The steady steps are the same pair (0.653 and 0.675 m against round 3's 0.704); the first failing step differs, so the message reads 0.050 against round 6's 0.030.
+
+### Traces (surfer3, every 1/240 s; `_ct6` in the scratch folder)
+
+**Start** (stick 0.45 from 0 s): the first foot now leaves at rest; the largest snap in the first 1.25 s is 1.74 at 0.425 s (the left leg as it lands), then 1.24-1.51 at 0.90-0.94 s. `ref`: 6.6-7.9 at 0.025-0.029 s, the foot already 104 mm up.
+
+**Stop** (released at 4.0 s): the swinging foot lands about 4.47 s beside where the walker stands (snap 2.30, left thigh), the walker stands at about 4.52 s and nothing steps after; the largest snap after the release is 2.3. Round 6 (surfer1): 9.54 at the phase wrap at 4.46 s, then a third step from 4.72 s.
+
+### Frame rate (his full address with `&walkGait=smooth` / `&walkGait=ref`, the 60 fps cap, under the shared lock)
+
+*08:28-08:32 UTC on this round's code, this branch's dev server, window 1512x982, 10 s rows, walking or running and turning every 2.5 s. His server had no browser connected; 1-minute load 2.7-3.2.*
+
+| Preset | Beach | `walkGait` | fps | Frame gap p50 / p95 (max) | CPU per frame p50 / p95 | Sea speed |
+| --- | --- | --- | --- | --- | --- | --- |
+| High | walking | smooth | 60 | 16.7 / 17.8 ms (18.4) | 2.6 / 3.6 ms | 1.000 |
+| High | running | smooth | 60 | 16.7 / 17.3 ms (18.6) | 2.5 / 3.5 ms | 1.000 |
+| Ultra | walking | smooth | 60 | 16.7 / 17.4 ms (18.4) | 3.0 / 3.8 ms | 0.995 |
+| Ultra | running | smooth | 60 | 16.7 / 17.8 ms (18.4) | 2.7 / 3.7 ms | 1.005 |
+| High | walking | ref | 60 | 16.7 / 17.9 ms (18.5) | 2.7 / 3.6 ms | 1.000 |
+| High | running | ref | 60 | 16.7 / 17.9 ms (18.6) | 2.6 / 3.6 ms | 1.000 |
+| Ultra | walking | ref | 60 | 16.7 / 17.7 ms (18.4) | 2.9 / 3.8 ms | 0.988 |
+| Ultra | running | ref | 60 | 16.7 / 17.8 ms (18.6) | 2.8 / 3.8 ms | 0.998 |
+
+Every row holds 60 fps with no gap over 25 ms. Files: `walk7/fps-walkgait-smooth.json`, `walk7/fps-walkgait-ref.json`.
+
+### Sheets
+
+`docs/research/new-rider/beach/walk7/sheets/`, rendered 08:32 UTC under the lock with round 5's tools: `r7-man-woman-ref-vs-smooth.jpg`, `r7-smooth-all-bodies.jpg`, `r7-start-four-steps-stop.jpg`, `r7-walk-to-jog-strip.jpg`. In the start-four-steps-stop strip `smooth`'s first steps are shorter (its fourth landing comes at 1.91-1.94 s against `ref`'s 1.68-1.71 s) and stands still by the third frame after the release, the feet side by side. The real man B and woman C beside `ref` and `smooth` stay in the scratch folder.
+
+### Tests (each file alone, `nice -n 10`)
+
+- `tsc --noEmit` clean for the shipped files.
+- Default: BeachRun3, BeachWalkRun, BeachWalkSwitchOff, BeachWalkGaitOff (ten digests), BeachWalkGait, BeachWalkFull, BeachWalker, CanyonBar, BeachFootprints, BeachGround: 10 files, 164 tests pass.
+- `BeachWalkGait`'s `smooth` guards tighten to the brief's lines on every body: snap < 1, hips and head p99 < 300, ankle within 5 deg at the walk; slow walk snap < 1, p99 < 240 (round 6: 1.06, 310, 6.5; 1, 260). A new guard on every body: start < 2.5, start-walk-stop < 4, walk-jog < 19, stop within 2 steps.
+- `BeachWalkRun` with `WALK_GAIT=smooth`: 31 of 32 (the footprint spacing above).
+
+### His choices
+
+1. **Whether `smooth` goes into his build** beside `ref`: it now meets every line of the brief on every body except the men's toe-off knee (42.0 against 41.6-41.8) and the optional swing knee peak.
+2. **The first-start launch in `ref`** (and the default walk): the same one-line cause; fixing it there changes the digests, so it is his word.
