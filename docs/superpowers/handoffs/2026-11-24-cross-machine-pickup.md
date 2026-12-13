@@ -5,6 +5,24 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 08:45 UTC (overnight, continued).**
+  - **Walk round 7 is back.** It is on `claude/beach-walk-7` at `ccbf1cdd`, from `ab36d9c3`.
+    - **Its lines, on every body:** the start at 1.7–2.1 (the 2.5 aim is met; `ref` 7.9–12.6), the stop in 2 steps (`ref` 3), and walk↔jog at 12.1–14.7 (`ref` 20.0–31.4). The steady walk is cleanly under: snap 0.876–0.963, jerk p99 275–300, the ankle −1.3 to −4.5.
+    - **The men's toe-off knee** sits at `ref`'s 42 (41.8–42.1).
+    - **Thin margins:**
+      - surfer2's jerk p99 at 299.9;
+      - surfer5's head bob 0.03 cm above its floor;
+      - the slope route's heel at −0.49 cm.
+    - **The start's worst** was a first-frame launch in both walks. A placed walker's first foot leaves from a stale place at the 3 m/s cap. In the game this happens on the first step after each beach arrival, in `ref` and the default walk too. `smooth` fixes it.
+    - **My checks:**
+      - tsc and 225 tests pass;
+      - my precise read matches the builder's table;
+      - the digests are unchanged.
+  - **Defect found at review.** The game reuses one walker and resets it at each beach arrival (`main.ts` 635 and 687).
+    - **A walker reset after walking or jogging** snaps the leg in its first frames with `smooth`: 55–95 in round 7 and 16–58 in round 6, against `ref`'s usual 8. It snaps in the left upper or lower leg at 0.013 s.
+    - **After a stop** it is fine. The lab's fresh-walker tests could not see it.
+    - **So `smooth` (round 6 or 7) does not go into his build until it is fixed.**
+  - **Walk round 7b is dispatched,** due about 09:45 UTC. It clears `smooth`'s state on reset and adds a reused-walker test on every body. It also checks the walker's other game paths.
 - **Status, 2026-12-13, about 07:45 UTC (overnight, continued).**
   - **G16e back, not merged.** The work is on `claude/ultra-sea`: `b6dd3fa1` holds the code, `b84030c0` the record and `f6b5078d` my review.
     - **His camera:** 15 of 16 samples at 0.99 or better, with a median of 1.000.
