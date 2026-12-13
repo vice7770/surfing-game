@@ -1,10 +1,12 @@
-import { ShaderLib, type WebGLProgramParametersWithUniforms } from 'three';
+import { PerspectiveCamera, ShaderLib, type WebGLProgramParametersWithUniforms, type WebGLRenderer } from 'three';
 import { describe, expect, it } from 'vitest';
 import {
   PATCH_VERTICES, ROLLER_FRONT, ROLLER_TOE, RollerFrontMesh, buildFrontPatches, createFrontPatches, frontEnvelope, frontFresh, frontLump,
   rollerToeMode,
 } from './RollerFrontMesh';
 import { WaterSurface, type SurfaceSource } from './WaterSurface';
+import { SPOT_OPTICS } from './waterOptics';
+import type { createCanyonWhitewater } from './water/canyonWhitewater';
 import { BAND_LOOK_FIELD, BAND_LOOK_STRIDE } from '../wave/SpillingCurl';
 import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE } from '../wave/SpillingRoller';
 
@@ -101,6 +103,46 @@ describe('the roller front\'s look', () => {
 describe('the roller front\'s mesh', () => {
   const grid = { xMin: 0, zMin: 0, spacing: 1, nx: 8, nz: 8 };
   const source: SurfaceSource = { grid, time: 0, bedRevision: 0, cubic: true, write: () => {}, writeBed: () => {} };
+
+  it('shares the live patches and look with the spray only on detailed Rich Canyon water', () => {
+    const water = new WaterSurface({ ...source, writeFlow() {}, rollerColumns: COLUMNS, writeRoller: () => 0 });
+    const front = new RollerFrontMesh(water.materialUniforms);
+    const { mesh } = front;
+    const spray = mesh.getObjectByName('Canyon whitewater') as ReturnType<typeof createCanyonWhitewater>;
+    const { table, look } = run();
+    const before = { table: table.slice(), look: look.slice() };
+    const renderer = { getRenderTarget: () => ({ height: 720 }) } as WebGLRenderer;
+    const prepare = () => {
+      mesh.onBeforeRender(renderer, undefined as never, new PerspectiveCamera(), mesh.geometry, mesh.material, undefined as never);
+      return spray.geometry.instanceCount;
+    };
+    front.update(table, look, COLUMNS);
+    water.setOptics(SPOT_OPTICS.canyon);
+    expect(prepare()).toBe(0);
+    water.setLook('rich');
+    expect(prepare()).toBe(ROLLER_SLOTS * (COLUMNS - 1));
+    expect(spray.visible).toBe(true);
+    expect(spray.material.depthWrite).toBe(false);
+    expect(spray.renderOrder).toBeGreaterThan(mesh.renderOrder);
+    const patch = mesh.geometry.getAttribute('rfPatch');
+    const uniforms = spray.material.uniforms;
+    const texture = uniforms.rfLook.value;
+    expect(uniforms.waterRoller).toBe(water.materialUniforms.waterRoller);
+    expect(uniforms.waterChurnMap).toBe(water.materialUniforms.waterChurnMap);
+    front.update(table, look, COLUMNS);
+    expect(spray.geometry.getAttribute('rfPatch')).toBe(patch);
+    expect(uniforms.rfLook.value).toBe(texture);
+    expect({ table, look }).toEqual(before);
+    water.setFoamDetail(false);
+    expect(prepare()).toBe(0);
+    expect(spray.visible).toBe(false);
+    water.setFoamDetail(true);
+    expect(prepare()).toBe(mesh.geometry.instanceCount);
+    water.setOptics(SPOT_OPTICS.pool);
+    expect(prepare()).toBe(0);
+    front.dispose();
+    water.dispose();
+  });
 
   it('lays a patch on every slot and column pair once, half-metre sub-columns by 20 points across, and uploads only the look', () => {
     const front = new RollerFrontMesh(new WaterSurface(source).materialUniforms);

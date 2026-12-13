@@ -14,6 +14,7 @@ import { BAND_THROUGH, foamLookMode } from './water/foamLook';
 import { VIEW_TOWARD, hazeLandKey, hazeLandRoute, onHazeLandChange, withHazeLand } from './water/hazeLand';
 import { horizonHazeUniforms } from './water/horizonHaze';
 import { canyonFoamPars, canyonFrontColor, hasCanyonChurn } from './water/canyonFoam';
+import { createCanyonWhitewater } from './water/canyonWhitewater';
 import { waterRollerPars } from './water/rollerGlsl';
 import { ROLLER_LOOK } from './water/rollerLook';
 import { DEV_TOOLS, devParam } from '../devTools';
@@ -673,6 +674,7 @@ export const rollerFrontTune = { lumps: { value: new Vector4(1, 1, 1, 1) }, shad
 export class RollerFrontMesh {
   readonly mesh: Mesh<InstancedBufferGeometry, MeshStandardMaterial>;
   private readonly geometry: InstancedBufferGeometry;
+  private readonly whitewater: ReturnType<typeof createCanyonWhitewater>;
   /** The look beside the drawn table (since, H), one texel per slot and column, uploaded with each new table. */
   private lookData = new Float32Array(2);
   private lookTexture = new DataTexture(this.lookData, 1, 1, RGFormat, FloatType);
@@ -743,9 +745,16 @@ export class RollerFrontMesh {
     this.mesh.visible = false;
     // Drawn before the curl, which blends over it where it collapses into its landing.
     this.mesh.renderOrder = -1;
+    this.whitewater = createCanyonWhitewater({ ...uniforms, rfLook: this.look });
+    this.whitewater.visible = hasCanyonChurn(uniforms.waterChurnMap?.value) && !rollerToeMode.old;
+    this.mesh.add(this.whitewater);
     this.mesh.onBeforeRender = (renderer, _scene, camera) => {
       this.setView(camera, viewHeight(renderer));
       const canyonFoam = hasCanyonChurn(uniforms.waterChurnMap?.value);
+      // The transparent front draws first. Zero the instance count too, as
+      // the child may already be queued on the frame detail switches off.
+      this.whitewater.visible = canyonFoam && !rollerToeMode.old;
+      this.whitewater.geometry.instanceCount = this.whitewater.visible ? this.geometry.instanceCount : 0;
       if (rollerToeMode.old !== this.toeCompiled || this.canyonFoam !== canyonFoam) {
         this.canyonFoam = canyonFoam;
         this.toeCompiled = rollerToeMode.old;
@@ -779,7 +788,9 @@ export class RollerFrontMesh {
         patch[2 * k + 1] = slot;
       }
     }
-    this.geometry.setAttribute('rfPatch', new InstancedBufferAttribute(patch, 2));
+    const patchAttribute = new InstancedBufferAttribute(patch, 2);
+    this.geometry.setAttribute('rfPatch', patchAttribute);
+    this.whitewater.geometry.setAttribute('rfPatch', patchAttribute);
     this.geometry.instanceCount = ROLLER_SLOTS * pairs;
     this.lookData = new Float32Array(2 * ROLLER_SLOTS * Math.max(1, columns));
     this.lookTexture.dispose();
@@ -824,6 +835,8 @@ export class RollerFrontMesh {
   dispose(): void {
     this.mesh.geometry.dispose();
     this.mesh.material.dispose();
+    this.whitewater.geometry.dispose();
+    this.whitewater.material.dispose();
     this.lookTexture.dispose();
   }
 }

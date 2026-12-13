@@ -57,6 +57,7 @@ describe('Canyon breaking foam', () => {
     const fragment = program(material);
     expect(fragment.match(/vec3 canyonFroth\(/g)).toHaveLength(1);
     expect(fragment.includes('waterBandAlbedo *= foldLight')).toBe(roller);
+    expect(fragment.includes('float threads = waterLace')).toBe(roller);
     expect(fragment.includes('waterRollerCover = min( waterRollerCover, waterCover )')).toBe(roller);
     expect(fragment).toContain('canyonFroth( vWaterWorld.xz, vWaterFlow,');
     expect(fragment).toContain('textureGrad( waterChurnMap');
@@ -162,6 +163,7 @@ describe('Canyon breaking foam', () => {
       rollerToeMode.old = true;
       prepare();
       expect(program(front.mesh.material)).not.toContain('vRfToe');
+      expect(front.mesh.getObjectByName('Canyon whitewater')?.visible).toBe(false);
     } finally {
       rollerToeMode.old = previous;
     }
