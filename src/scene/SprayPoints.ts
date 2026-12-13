@@ -142,6 +142,20 @@ export class SprayPoints {
     return this.currentLook;
   }
 
+  /** Visit only airborne sprites in the current draw, in world metres. The
+   * packed drop positions already include wind. Kind 2 is a foam ball. */
+  forEachAirborne(visit: (x: number, y: number, z: number, width: number, opacity: number, mist: boolean) => void): void {
+    if (!this.mesh.visible) return;
+    const count = this.mesh.geometry.drawRange.count;
+    const p = this.positions.array, look = this.looks.array, kind = this.kinds.array;
+    for (let i = 0; i < count; i++) {
+      if (kind[i] === 2 || !(look[2 * i + 1] > 0) || !(look[2 * i] > 0)) continue;
+      const mist = kind[i] === 1 || kind[i] === 4;
+      const width = look[2 * i] * (mist && this.currentLook === 'rich' ? 1.6 : 1);
+      visit(p[3 * i], p[3 * i + 1], p[3 * i + 2], width, look[2 * i + 1], mist);
+    }
+  }
+
   /** Swept waves can use their surface foam without the opaque roller sprites; spray and tube bursts still draw. */
   update(spray: RenderableSpray, foamBalls = true): void {
     const positions = this.positions.array as Float32Array;

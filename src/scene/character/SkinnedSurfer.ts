@@ -2,6 +2,7 @@ import { BufferAttribute, Group, Matrix4, Texture, Vector3, type Bone, type Mate
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import type { SprayPoints } from '../SprayPoints';
 import { SurferWetness, type OceanLevel } from './SurferWetness';
 import { HairMotion } from './HairMotion';
 import { PosedBody } from '../rig/posedBody';
@@ -142,9 +143,9 @@ export class SkinnedSurfer {
   }
 
   /** Read the finished pose after the renderer has received this frame's sea. */
-  updateOcean(time: number, level: OceanLevel, wind: number): void {
+  updateOcean(time: number, level: OceanLevel, wind: number, spray?: readonly SprayPoints[]): void {
     const exposure = this.exposure ??= new SurferWetness(this.bodies, this.cuts);
-    exposure.update(time, level, this.refreshPose);
+    exposure.update(time, level, this.refreshPose, spray);
     this.hair?.environment(wind, exposure.hair?.moisture ?? 0, exposure.hair?.immersed ?? 0);
   }
 
