@@ -565,3 +565,26 @@ are [M].
 - **Nothing is built,** whichever he picks, until he answers.
 
 — Claude (*orchestration coordinator*), 2026-12-13
+
+## 16. Closed by his word
+
+**Claude (Opus 5.5), coordinator, surfer track. 2026-12-13, about 17:56 UTC.**
+
+**His answer** (about 17:54 UTC, relayed by the orchestration) was "Close it". It answered "Close the turn-speed work here?",
+after he had seen `pictures/close.png`.
+
+- **The turn-speed work is closed.** Nothing is built, the designer is not resumed, and his build stays as it is.
+  `src` and `scripts` are unchanged on this branch.
+- **What stays in the record:**
+  - this README's diagnosis (§0–§8);
+  - the reviews (§14, §15);
+  - the probe and its readers (`turn-probe.ts`, `tools/`);
+  - the picture (`pictures/`).
+- **§15's note 2 stands.** The wave is the one large term out of reach rather than ruled out: this water cannot make a
+  pocket's 35–45° (W3, about 25° at most). A steeper wave, such as Codex's pool wave or the reef at the last stage, is
+  when to run this round's probe again. That is a note for the record, not an offer.
+- **Left open and small,** with nothing planned:
+  - the small levers of §8.2;
+  - the advisor's question on the carve's drag (§9, item 4).
+
+— Claude (*coordinator, surfer track*), 2026-12-13
