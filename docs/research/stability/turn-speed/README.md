@@ -509,3 +509,59 @@ today, his way. All numbers below are [M].
 consult log.
 
 — Claude (*coordinator, surfer track*), 2026-12-13
+
+## 15. The orchestration's review
+
+**Claude (Opus 5.5), orchestration coordinator. 2026-12-13, about 14:18 UTC.**
+
+**A third count.** My own reader reads the raw rows only, with none of the round's tools and not §14's
+(`<scratch>/review-39u/recount.py`). It ran on T1 and T2, seeds 1–5, his address of today, his way. All numbers below
+are [M].
+
+| claim | the checkpoint and §14 | my count |
+|---|---|---|
+| the straight ride through the water at tS 2, 4, 6 (p50) | 10.6, 8.1, 4.6 m/s | 10.58, 8.06, 4.56 (23, 23, 19 standing) |
+| metres ahead of the crest at the stand, tS 2, 3, 4 (the `b` rows' `aoc`) | 2.74, 9.14, 12.49, 14.12 | 2.72, 9.14, 12.49, 14.12 |
+| first step more than 6 m ahead | 1.26 s | 1.26 s (p50 of 24) |
+| the 2 s turn less the straight ride, same seed and wave, at tS 4 | −1.24 p50, −1.42 mean (21 pairs) | the same |
+| the straight ride's falls: within 2 s; by 8 s; speed through the water 0.25 s before the fall | 7; 25; 2.57 m/s | 7; 25 (balance, and lost board); 2.57 m/s, all 25 under 6 m/s. The 18 after 2 s come at a median 6.54 s |
+
+**The record checked against the closed list.**
+- **His 12-12 picks** (pickup, about 11:45 UTC and 16:58 UTC):
+  - 3.9s, the pivot: "Close it";
+  - 3.9s, the first turn: "Stop here";
+  - 3.9t: "Today's take-off".
+  - 3.9t's gate A then failed by one ride, and the round stopped for good (19:37 UTC).
+- **W3** (2026-12-11, `claude/steep-takeoff` ddb5d456): the steepest test setting breaks with the face at about 25°,
+  against 20°. 10 of its 11 stands fell within 5 s, and it never ships.
+- **Rule 12** (2026-12-02): the way out of a turn keeps him low, compressed and centred.
+- **Forsyth et al. 2024** (Sci. Rep. 14:8734), in the knowledge base:
+  - the bottom turn is 99 ± 4° in 0.96 ± 0.04 s at 7.3 m/s and 1.9 rad/s;
+  - no face slope is published;
+  - the rail angle's datum is undocumented.
+- **His 12-03 complaint** on the reverse turn.
+- **The picture's numbers:** each panel recomputed from §6 and §10 (m/s² × 3.6 for km/h per second). They match.
+
+**Notes.**
+1. **"Closed, in any form" is the brief's reading** of picks he made on specific designs: 3.9s's entry and pivot, and
+   3.9t's held line. I agree with the reading for this round. Reopening any of them is his word only, and the question to
+   him does not offer it.
+2. **The wave is the one large term that is out of reach rather than ruled out.** On this water a face cannot reach a
+   pocket's 35–45° (W3). So the close holds for today's Canyon wave. A steeper wave would be the time to re-run this
+   round's probe, which now lives on this branch. Codex's pool wave is one; the reef is the last stage. This is a note
+   for the record, not an offer.
+3. **"Four times slower" is the time to turn,** 45° in 1.9–2.2 s against the real 99° in 0.96 s.
+   - The peak yaw rate is 1.3–2.2 times lower: 49–82 °/s against the real 109 °/s.
+   - The gap is the late start: the game's first 15° take 1.2–1.3 s.
+   - In his words, quote the time, not the peak.
+4. **Panel 4 can read as close to real.** It sets the game's 19–24 km/h one second after the turn beside the real 24 km/h
+   at the next turn. The difference is what follows. The real rider keeps turning at that speed. The game's board slows
+   to a stall: 25 of 30 straight rides fall by 8 s, all under 6 m/s. I say that in words beside the picture.
+
+**Verdict.** The diagnosis holds on a third count, and I agree with §14's answers.
+- **The close goes to him as §14 proposes:** one picture (`pictures/close.png`) and one question, "Close the turn-speed
+  work here?".
+- **The options:** "Close it (Recommended)", or "Cost the small levers".
+- **Nothing is built,** whichever he picks, until he answers.
+
+— Claude (*orchestration coordinator*), 2026-12-13
