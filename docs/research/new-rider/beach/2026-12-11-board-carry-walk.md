@@ -688,3 +688,156 @@ Every round-3 test runs on all five bodies (`SURFER_BODIES`). Kai passes them al
 ### Tests (each file alone, `nice -n 10`)
 
 `BeachRun3` 41, `BeachWalkRun` 32, `BeachWalkSwitchOff` 5, `BeachWalkFull` 28, `BeachWalker` 12, `CanyonBar` 3, `MedaoPavilion` 2, all passing, and `tsc` clean.
+
+## Integration: round 3 and main 61b39246 into his build, the candidate `claude/ride-r3-main` (Claude Opus 5.5, integration builder, 2026-12-13, about 01:20 UTC, signed)
+
+**The ask:** his "Yes, all three" (about 00:40 UTC). The coordinator reviews this candidate, pushes his build and swaps his server. This branch is not his build.
+
+**The branch:** `claude/ride-r3-main`, from his ride build 4e9b7f64 merged with `claude/beach-run-3` at c0a98aba (round 3 on main 61b39246, above).
+
+### Conflicts
+
+- **`src/scene/SpotSeabed.ts`** was the only textual conflict.
+  - **Imports:** both sides kept, his build's caustic sun, look switches and `HoleRect` beside main's `BeachReflection`.
+  - **The material's cache key:** his build's key (the map edge's wet-sand key and `-caustic-sun`) plus main's `-walker` when the wet sand reflects the walker.
+  - **The `keepCompiledUniforms(material)` call** stays in place.
+- **Merged without a textual conflict:**
+  - **`WaterSurface.ts`:** main's ripples apply only on the beach route, and the tank's cache key already carries `-beach-shoreline`.
+  - **`main.ts`:** main's beach changes and round 3's.
+  - **`sandTexture.ts`, `CanyonBar.ts` and `BeachWalker.ts`.**
+- `tsc --noEmit` is clean.
+
+### The uniform-keep rule against main's new materials
+
+| Material | Uniforms added under a condition | Covered |
+| --- | --- | --- |
+| the tank (`WaterSurface`), and the band and fallback through its compile | the footfall ripples (`beachSteps`, `beachSoles`, `beachStepCount`), on the beach route | already wrapped |
+| `SpotSeabed` | the walker's reflection (`beachSky`, `beachSkyTurn`, `beachSkyGain`, `beachMirror`, `beachProjection`, `beachFeet` and the ripples), on the beach route at High and Ultra | already wrapped, and kept through the conflict |
+| `BeachReflection`'s shadow catcher (`ShadowMaterial`) | none: its compile changes text only | not needed |
+| the pavilion's materials and `BeachMaterials`' new `timber` | none of their own; the haze through `hazeMaterial` | already wrapped there |
+| `surferMaterial` (Kai's hair, eyes, outfit) | the same set at every compile of a material (a fixed key per material) | not needed |
+| `BeachSpray` | reads the ripple uniforms on the CPU; its points material is the game's existing one | not needed |
+
+So no new wrap was needed. `keptUniforms.test.ts` gains a beach-route test: shore, then sea, then shore again for the tank, and the walker reflection on then off for `SpotSeabed`, at his address's caustic sun and natural map edge.
+- It passes, 4/4.
+- With the helper made a no-op it fails, naming `beachStepCount`, `beachSteps` and `beachSoles`.
+- `SpotSeabed`'s program with the reflection declares 16 samplers or fewer, the budget the test checks.
+
+### Tests (each file alone, `nice -n 10`, from the repository root)
+
+All 35 files pass, 472 tests.
+- **Water:** `keptUniforms` 4, `faceLight` 4, `farWater` 8, `WaterSurface` 24, `EdgeBand` 11, `PhysicalMode` 134 (2 files), `textureUnits` 4, `lookSwitches` 6, `waterGlow` 5, `faceStreaks` 3, `rippleKeep` 9, `barEdge` 4, `bedFade` 15, `seeThrough` 10, `hazeLand` 10, `mapEdge` 6 (2 files), `SpotSeabed` 4, `beachRipples` 3.
+- **Beach:** `BeachRun3` 41, `BeachWalkRun` 32, `BeachWalkSwitchOff` 5, `BeachWalkFull` 28, `BeachWalker` 12, `CanyonBar` 3, `BeachFootprints` 2, `BeachGround` 3, `Controls` 49 (2 files), `BeachReflection` 3, `BeachSpray` 2, `MedaoPavilion` 2.
+- **Surfers:** `SkinnedSurfer` 7, `HairMotion` 3, `surferMaterial` 5, `SurferChoice` 5, `SurferCard` 6.
+
+### The water digest
+
+G15's digest covers the tank, band and far ocean: 192 programs over 64 settings, run from `docs/research/water-look-g15/g15-digest.test.ts.txt`, copied in for the run and removed. Both read `b757f7cd…278d4b78`, the same:
+- 4e9b7f64;
+- the candidate.
+
+Round 3 and main add no change to these programs. Main's water changes sit on the beach route, which the digest does not compile.
+
+### The ride is drawn only
+
+Main's and round 3's diffs touch none of the rider chain, the board, the balance or the controls' code.
+- **What reaches the ride:** Kai's body and hair. The hair follows `state.clock` in `SkinnedSurfer`, which is drawn only.
+- **What is not touched:** `Controls` and its tests are unchanged, and pass 49/49.
+
+So no stability run was needed.
+
+### His look: held stills against 4e9b7f64
+
+- **The setup:**
+  - the `lookStills` page at his full address, High;
+  - the Canyon, big, the sea held at 353.91 s, the midday sun;
+  - 1280×720;
+  - the frame's RGBA bytes hashed.
+  - The probe is uniform-keep's prep and held-hash probes run as one.
+- **The face camera (side) and the ride camera:** byte-identical to 4e9b7f64 (`3aecf67a…`, `8ac6260e…`).
+- **His pulled-back camera** differs: 16.4 % of the pixels, by at most 5 of 255. Every changed pixel is the dry sand above the wash, in the lower part of the frame.
+  - No water pixel changed, and no wet-sand pixel changed.
+  - **The cause:** main's efb57e84 adds broken wind ridges and mottling to the dry Canyon sand (`sandTextureFragment`, weighted by `dry`, which is 0 on wet sand).
+- **Files** in `run/sheets/integration/`:
+  - `held-high-base-his.jpg`;
+  - `held-high-cand-his.jpg`;
+  - `held-high-diff-his.jpg` (changed pixels coloured on the greyed frame);
+  - `held-high-cand-ride.jpg`;
+  - `held-high-cand-side.jpg`.
+
+### The beach, at his address, High, Kai (`&surfer=surfer5`)
+
+Files in `run/sheets/integration/`:
+- `beach-kai-wet-sand-reflection.jpg`: Kai standing in the wash. His reflection is in the wet sand, the dry sand sits beside the wet, and the pavilion is behind.
+- `beach-kai-into-the-wash.jpg`: walking into the wash.
+- `beach-kai-dry-sand.jpg`: running on the soft dry sand, his hair loose.
+- `beach-pavilion-kai.jpg`: Kai in front of the pavilion, its terrace and the dune crossing.
+
+### Frame rate (his full address, the 60 fps cap, under the shared lock, 01:14–01:19 UTC)
+
+- **Conditions:**
+  - on mains;
+  - nobody connected to 5193 before or after;
+  - load 3.3–4.3.
+- **The drivers:**
+  - the surf: G15's driver, 1512×982, glow off, Canyon Medium, the ride camera after 20 s, then his pulled-back camera in the Wave Lab;
+  - the beach: round 2's driver, standing and then running with turns.
+- **The data:** `run/fps-ride-r3-main.json`.
+
+| Preset | Where | fps | Frame gap p50/p95 (ms) | Gaps over 25 ms in 10 s | Main thread p50/p95 (ms) | Sea speed | Canvas |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| High | surf, ride camera | 60 | 16.7 / 17.9 | 0 | 1.8 / 2.0 | 1.00 | 2611×1428 |
+| High | surf, his pulled-back camera | 60 | 16.7 / 17.9 | 0 | 1.4 / 1.7 | 1.00 | 2611×1428 |
+| Ultra | surf, ride camera | 60 | 16.7 / 17.5 | 0 | 1.8 / 2.1 | 1.00 | 3263×1785 |
+| Ultra | surf, his pulled-back camera | 58.1 | 16.7 / 24.9 | 14 | 1.1 / 2.7 | **0.367** | 3263×1785 |
+| High | beach, standing | 60 | 16.7 / 18.1 | 0 | 2.3 / 2.7 | 1.00 | 2611×1428 |
+| High | beach, running | 60 | 16.7 / 17.7 | 0 | 2.5 / 2.9 | 1.00 | 2611×1428 |
+| Ultra | beach, standing | 60 | 16.7 / 17.7 | 0 | 2.7 / 3.1 | 1.00 | 3263×1785 |
+| Ultra | beach, running | 60 | 16.7 / 17.9 | 0 | 2.6 / 3.1 | 1.00 | 3263×1785 |
+
+- **Ultra at his pulled-back camera, at full size, is today's known slow case,** a separate round now running, and is not this merge's. Its sea speed reads 0.367 against about 0.36 before.
+- **Everything else holds 60 fps with the sea at 1.00.** That includes the beach on Ultra with main's wet-sand reflection pass and round 3.
+
+### For him to look at
+
+- **The new beach:**
+  - the pavilion;
+  - Kai and his hair;
+  - the footfall ripples and spray in the wash;
+  - his reflection in the wet sand at High and Ultra;
+  - the dry sand's new ridges, which also show from his pulled-back camera on the water.
+- **The run stops short of the pavilion's planters.** On low, where the plain kiosk is drawn without them, it still stops there.
+- **The walker still stops 0.67 m short of the counter,** at the old clearance box. Bringing it up to the counter would also change the walk with the switch off.
+- **His three round-3 choices** are still open: the hill-lean size, the soft-sand cut and the finger curl.
+
+### Coordinator's review of the integration (`claude/ride-r3-main`)
+
+*Claude coordinator (Opus 5.5), 2026-12-13, 01:28 UTC. The integration builder's sections above are preserved as written.*
+
+**Accepted.** The owner said "Yes, all three" at about 00:40 UTC: beach run round 3 and main 61b39246 go into his build. `claude/ride-look-legs` moves to the commit that carries this section, by fast-forward from 4e9b7f64. It is served on 5193, and his address is unchanged, because `&beachWalk=run` is already in it.
+
+**The merges, redone independently with `git merge-tree`:**
+- **Step 1.** The builder's c0a98aba differs from a clean merge of 4a099f8e and 61b39246 only in the round's own files: this record, `game-sheet.ts`, the two bar sheets, `main.ts`, `BeachRun3.test.ts` and the new `beachRunBar.ts`. So the staging slip the builder reported lost nothing.
+- **Step 2.** dec7f4be differs from the raw merge of 4e9b7f64 and c0a98aba only in:
+  - `SpotSeabed.ts`, the one conflict;
+  - `keptUniforms.test.ts`;
+  - this record, its stills and its timing file.
+
+**The `SpotSeabed.ts` conflict.**
+- **Imports:** his build's set (`causticSunPars`, the look-switch imports, `HoleRect`) plus main's reflection imports.
+- **Cache key:** his build's key (`mapEdgeProgramKey()`, `-caustic-sun`) with main's `-walker` added.
+- **`keepCompiledUniforms`:** stays in.
+
+Accepted as resolved.
+
+**The run's bar.** `barAsDrawn` is used only when the walker's mode is `run`; with the switch off, `bar.blocked` alone decides, as before.
+- **On the low preset,** the plain kiosk has no planters, but the run still stops at their places.
+- **The 0.67 m gap** before the counter belongs to the old clearance box and is left for the owner.
+
+**The ride is drawn only.** No rider, board, balance, controls, physics, surf-zone or worker file is in the diff. Kai's hair and the surfer choice are drawing and menu changes, so no stability run is needed.
+
+**His look.** The diff at his pulled-back camera is dry sand only, from main's wind ridges. No water or wet-sand pixel changed. The ride and face cameras are byte-identical.
+
+**My re-run on dec7f4be:**
+- `tsc --noEmit` is clean.
+- 16 test files, each run alone under `nice -n 10`, pass 193 tests: keptUniforms 4, SpotSeabed 4, BeachRun3 41, BeachWalkSwitchOff 5, BeachWalkRun 32, CanyonBar 3, MedaoPavilion 2, beachRipples 3, BeachReflection 3, WaterSurface 24, textureUnits 4, faceLight 4, farWater 8, SkinnedSurfer 7, and Controls 49 across two files.
