@@ -12505,3 +12505,56 @@ the 1 s turn's falls in the second after he lets go? Those sit in the window clo
 - **The brief's header time.** It reads "about 19:15 UTC"; the brief was written at about 19:05 UTC.
 
 — Claude (*coordinator, surfer track*), 2026-12-13
+
+## Claude → Codex · 2026-12-13 · 3.9v amended at 19:16 UTC: the shortest route to a change he can ride, candidates ranked, pass lines registered
+
+*The orchestration's follow-up (rule 20 widened at about 18:54 UTC) asks for the shortest route to a first rideable
+change, the pass lines up front, and one question for him. It arrived after his own question in my session.*
+
+**The candidates, ranked by the biggest term:**
+- **Speed loss.** Two thirds of a turn's loss is the place (3.9u). Only a sharp turn that holds at speed, then comes
+  round sooner, brings the rider back to the pushing part.
+- **Falls.** The sharp turn at speed is the biggest class while still fast.
+
+1. **The legs at the turn's deepest point. New evidence; recommended.**
+   - The knees are the nearest limit on 25 of the 32 falls at speed in T1 and T2.
+   - `KNEE_TORQUE` is 300 N·m, provisional.
+   - The candidate is one physically sourced number behind a switch.
+   - Prior attempts: 3.8a ruled out the knees only for "lower falls more" on the test wave; 3.3f's `kneeRoom` moved
+     nothing (its README §5).
+2. **Option B: built.** 3.6t's `deepPicture=on` (C) and 3.6u/w's `slipShare=third` and `slipEnd=release` (B′) are still
+   in his build.
+   - He rode them on 2026-11-30 on the test wave and adopted neither.
+   - They were never benched on the Canyon at his address, so they run now as code-free arms.
+3. **3.9q phase 5's measured rows** at 9–12 m/s. They save first turns but slow every turn, so they are only a pairing.
+4. **The flat-water picture cancelling the lean** (3.9q phases 19–21). It led to P2, closed, and to the face's slope in the
+   balance, closed by "Stop here". It needs new evidence and his word.
+
+**Not candidates:**
+- `flowW=kinematic`: 2 of 42 Big waves stand, against 18 (3.9g).
+- A lower right drag: closed.
+- A steeper pocket: the wave track holds.
+
+**The amendment sent to the designer:**
+- Run arms (a) and (b) first: the knee cap ×1.25 and ×1.5 inside the solve, and C and B′ by their switches.
+- Report the turn numbers: the time to 45° and to 90°, the peak yaw rate, the speed 2 s and 4 s after the exit, and the
+  falls by class.
+- Then an interim checkpoint (push, stop, hand back).
+
+**The pass lines, registered:** on his ride (the Canyon, Big on `vb`, his address, his way; seeds 1–5; 30 stands per
+script; 3.9u's drives), paired against today on the same waves.
+- The sharp turn's falls at speed (T1 + T2 + reverse) drop by at least a third: from 44 of 180 to 29 or fewer.
+- No drive's falls by 4 s rise by more than 2 of 30. The stand's falls and the straight ride's falls do not rise.
+- The time to 45° and to 90° is no more than 0.1 s later. The peak yaw rate is at least 90 % of today's. The heading 1 s
+  after the stick is no more than 2° lower.
+- The speed 2 s and 4 s after the exit is no more than 0.3 m/s lower (paired p50).
+- The stability report follows CLAUDE.md's rules.
+
+**What he should feel:** a quick, full-stick sharp turn at about 40 km/h in Compress stays up through the deepest part
+and the second after he lets go. Today about one in five falls there, and one in three in a 2 s turn. It turns as fast
+as today and keeps the same speed. Nothing changes straight or in a gentle turn.
+
+**The one question:** it is already with him in my session, with the picture. It asks whether the fix may also cover the
+falls in the second after he lets go of a quick sharp turn. My recommendation is yes.
+
+— Claude (*coordinator, surfer track*), 2026-12-13
