@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { SEA_GUARD, SeaGuard, guardedFrameInterval, guardedPixelRatio, seaGuardLadder, seaGuardSwitch, type SeaGuardLevel } from './seaGuard';
+import { SEA_GUARD, SeaGuard, guardedFrameInterval, guardedPixelRatio, sameGuardLevel, seaGuardLabSwitch, seaGuardLadder, seaGuardSees, seaGuardSwitch, type SeaGuardLevel } from './seaGuard';
 
 /**
  * A stand-in for the game's frame loop: frames at the screen's rate (60 under the guard's cap), and a sea whose clock
@@ -325,5 +325,45 @@ describe('settings and online', () => {
     const plain = new Rig(new SeaGuard(false), 60);
     plain.run(9, () => 0.5);
     expect(plain.guard.describe(60)).toMatch(/^60 fps · scale 0\.85 · sea /);
+  });
+});
+
+describe('round G16: the guard in the Wave Lab (?guardLab=on)', () => {
+  const ride = { frozen: false, online: false, hidden: false, timeScale: 1, readsLab: false };
+
+  it('reads the switch: on only', () => {
+    expect(seaGuardLabSwitch('?seaGuard=on&guardLab=on')).toBe(true);
+    expect(seaGuardLabSwitch('?guardLab=ON')).toBe(true);
+    for (const search of ['', '?guardLab', '?guardLab=1', '?guardLab=off', '?guardlab=on', '?seaGuard=on']) expect(seaGuardLabSwitch(search), search).toBe(false);
+  });
+
+  it('without the switch, sees exactly what G7 saw: never the lab, never frozen, online, hidden or slow', () => {
+    for (const frozen of [false, true]) for (const online of [false, true]) for (const hidden of [false, true])
+      for (const timeScale of [1, 0.25]) for (const lab of [undefined, { paused: false, scale: 1 }, { paused: true, scale: 1 }, { paused: false, scale: 0.5 }]) {
+        const g7 = !frozen && !online && lab === undefined && timeScale === 1 && !hidden;
+        expect(seaGuardSees({ frozen, online, hidden, timeScale, lab, readsLab: false })).toBe(g7);
+      }
+  });
+
+  it('with the switch, sees the lab only while its clock runs at full speed', () => {
+    const on = { ...ride, readsLab: true };
+    expect(seaGuardSees({ ...on, lab: { paused: false, scale: 1 } })).toBe(true);
+    expect(seaGuardSees({ ...on, lab: { paused: true, scale: 1 } })).toBe(false);
+    for (const scale of [0.1, 0.25, 0.5]) expect(seaGuardSees({ ...on, lab: { paused: false, scale } })).toBe(false);
+    expect(seaGuardSees({ ...on, lab: { paused: false, scale: 1 }, hidden: true })).toBe(false);
+    expect(seaGuardSees({ ...on, lab: { paused: false, scale: 1 }, frozen: true })).toBe(false);
+    // A ride is seen as before.
+    expect(seaGuardSees(on)).toBe(true);
+  });
+
+  it('tells two guards apart by the level they draw, no guard drawing the player\'s own', () => {
+    const ride = new Rig(new SeaGuard(false), 60);
+    const lab = new SeaGuard(false);
+    expect(sameGuardLevel(ride.guard, lab)).toBe(true);
+    expect(sameGuardLevel(undefined, lab)).toBe(true);
+    ride.run(9, () => 0.5);
+    expect(ride.guard.level.scale).toBeCloseTo(0.85);
+    expect(sameGuardLevel(ride.guard, lab)).toBe(false);
+    expect(sameGuardLevel(ride.guard, undefined)).toBe(false);
   });
 });

@@ -60,6 +60,38 @@ export function seaGuardSwitch(search?: string): boolean {
   return devParam('seaGuard', search)?.trim().toLowerCase() === 'on';
 }
 
+/**
+ * `?guardLab=on` (round G16, docs/research/ultra-sea): with the guard on, it also reads the Wave Lab while the lab's
+ * clock runs at full speed (not paused, no slow motion). Without it the guard sees no frame in the lab, so the lab's
+ * pulled-back camera, the game's costliest view, kept whatever level the last ride left. Anything else: off.
+ */
+export function seaGuardLabSwitch(search?: string): boolean {
+  return devParam('guardLab', search)?.trim().toLowerCase() === 'on';
+}
+
+/** What decides whether the sea steps at real time on a frame, as the game's loop knows it. */
+export interface SeaGuardScene {
+  frozen: boolean;
+  online: boolean;
+  hidden: boolean;
+  /** The game's own time scale (slow motion below 1). */
+  timeScale: number;
+  /** The Wave Lab is the scene, with its clock: paused, and its slow-motion scale. */
+  lab?: { paused: boolean; scale: number };
+  /** `?guardLab=on`. */
+  readsLab: boolean;
+}
+
+/**
+ * Whether the guard sees this frame. Never frozen, online, hidden or in slow motion. The Wave Lab only with
+ * `?guardLab=on`, and only while its clock runs at full speed: then the sea's clock keeps the wall clock as on a ride.
+ */
+export function seaGuardSees(scene: SeaGuardScene): boolean {
+  if (scene.frozen || scene.online || scene.hidden || scene.timeScale !== 1) return false;
+  if (!scene.lab) return true;
+  return scene.readsLab && !scene.lab.paused && scene.lab.scale === 1;
+}
+
 /** How the frame is drawn: whether a screen cap is held to 60 fps, and the render scale on the player's own. */
 export interface SeaGuardLevel {
   cap60: boolean;
@@ -285,6 +317,13 @@ export class SeaGuard {
     if (this.held(wallMs)) parts.push('held');
     return parts.join(' · ');
   }
+}
+
+/** Whether two guards draw the same frame cap and render scale (no guard draws the player's own). */
+export function sameGuardLevel(a: SeaGuard | undefined, b: SeaGuard | undefined): boolean {
+  const left = a?.level ?? { cap60: false, scale: 1 };
+  const right = b?.level ?? { cap60: false, scale: 1 };
+  return left.cap60 === right.cap60 && left.scale === right.scale;
 }
 
 /** The frame cap in force, ms (0: the screen's): the player's, or 60 fps while the guard holds a screen cap down. */

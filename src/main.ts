@@ -20,7 +20,7 @@ import { beachGround } from './game/BeachGround';
 import { Controls, stanceHandoverSwitch } from './game/Controls';
 import { SteamControllerDriver } from './game/steam/SteamControllerDriver';
 import { LockedFrameCap, advanceFrameClock, frameCapSwitch, frameDue } from './game/frameLimit';
-import { SeaGuard, guardedFrameInterval, guardedPixelRatio, seaGuardSwitch } from './game/seaGuard';
+import { SeaGuard, guardedFrameInterval, guardedPixelRatio, sameGuardLevel, seaGuardLabSwitch, seaGuardSees, seaGuardSwitch } from './game/seaGuard';
 import { ownSurferDetail, PRESETS, resolveGraphics, withGlowOverride, withPreset, type ResolvedGraphics } from './game/Graphics';
 import { schoolPocketReflex, showsPocketReflex } from './game/pocketReflex';
 import type { StanceName } from './physics/riderPosture';
@@ -114,6 +114,8 @@ const duckDiveStripRequested = devFlag('duckDiveStrip');
 const lookStillsRequested = devFlag('lookStills');
 /** `?seaGuard=on` (round G7, docs/research/sea-guard): the drawing gives way when the sea falls behind real time (`seaGuard.ts`). */
 const seaGuardRequested = seaGuardSwitch();
+/** `?guardLab=on` (round G16, docs/research/ultra-sea): the sea guard also reads the Wave Lab while its clock runs at full speed. */
+const seaGuardLabRequested = seaGuardLabSwitch();
 /** `?frameCap=lock` (frame-gap round, docs/research/frame-gaps-2026-12-12): the frame cap counts the display's frames (`frameLimit.ts`). */
 const frameCapRequested = frameCapSwitch();
 /** `?waterSheet&compute=gpu` (or `auto`, and the same on `?record`): the sea steps in the worker, on the GPU as the game's does, even beside `inpage`. */
@@ -297,6 +299,13 @@ class SurfGame {
    * Drawing only; absent with the switch off, so every frame is drawn as before. Never runs online.
    */
   private readonly seaGuard = seaGuardRequested ? new SeaGuard() : undefined;
+  /**
+   * Round G16 (`?guardLab=on`, with `?seaGuard=on`): the Wave Lab's own guard, so the lab and the rides each keep the
+   * level that kept their sea at real time, and neither starts from the other's. Absent with the switch off.
+   */
+  private readonly labSeaGuard = seaGuardRequested && seaGuardLabRequested ? new SeaGuard() : undefined;
+  /** The guard whose level was drawn last, so a change of scene to a guard at another level redraws at its ratio. */
+  private drawnGuard?: SeaGuard;
   /** A new number for each sea built, so the guard tells a new sea from the last. */
   private seaCount = 0;
 
@@ -327,6 +336,7 @@ class SurfGame {
     if (DEV_TOOLS) (globalThis as unknown as { breaklineLab?: WaveLab }).breaklineLab = this.waveLab;
     // Dev tools: the sea guard's level and history, for the frame-rate survey.
     if (this.seaGuard) (globalThis as unknown as { breaklineSeaGuard?: SeaGuard }).breaklineSeaGuard = this.seaGuard;
+    if (this.labSeaGuard) (globalThis as unknown as { breaklineLabSeaGuard?: SeaGuard }).breaklineLabSeaGuard = this.labSeaGuard;
 
     this.scene.background = new Color('#b8e3e5');
     this.scene.add(this.environment.group);
@@ -442,6 +452,7 @@ class SurfGame {
     this.needsRender = true;
     // New settings: the guard starts again from the player's own.
     this.seaGuard?.setPlayer(resolved.frameInterval <= 0);
+    this.labSeaGuard?.setPlayer(resolved.frameInterval <= 0);
     this.resize();
     if (!resolved.caustics) this.caustics.disable();
     this.physicalMode.setSprayVisible(resolved.sprayMist);
@@ -688,9 +699,10 @@ class SurfGame {
   /** The physical surf zone's readout rows, for the dev-tools telemetry overlay (and the sea guard's, when on). */
   get readout(): ReadoutRow[] {
     const rows = this.physicalMode.readout();
-    if (!this.seaGuard) return rows;
+    const guard = this.drawingGuard;
+    if (!guard) return rows;
     const interval = this.graphics?.frameInterval ?? 0;
-    return [...rows, { label: 'SEA GUARD', value: this.seaGuard.describe(interval > 0 ? Math.round(1000 / interval) : 'screen') }];
+    return [...rows, { label: 'SEA GUARD', value: guard.describe(interval > 0 ? Math.round(1000 / interval) : 'screen') }];
   }
 
   /**
@@ -741,7 +753,8 @@ class SurfGame {
     });
     if (!started) return false;
     // The guard never runs online: the room's frames are drawn at the player's own settings.
-    if (this.seaGuard?.reset()) this.resize();
+    const labReset = this.labSeaGuard?.reset() ?? false;
+    if (this.seaGuard?.reset() || labReset) this.resize();
     if (this.online?.controller === controller) {
       this.online.play.restart();
       this.online.rebuilding = false;
@@ -927,12 +940,14 @@ class SurfGame {
     if (this.covered) {
       this.previousFrame = timestamp;
       this.seaGuard?.frame(undefined);
+      this.labSeaGuard?.frame(undefined);
       requestAnimationFrame(this.frame);
       return;
     }
     // Online the sea never pauses: the menu only takes the controls (spec N1).
     if (this.paused && !this.online) {
       this.seaGuard?.frame(undefined);
+      this.labSeaGuard?.frame(undefined);
       this.pausedRender(timestamp);
       requestAnimationFrame(this.frame);
       return;
@@ -956,18 +971,32 @@ class SurfGame {
 
   /** The frame cap in force, ms: the player's, or the sea guard's 60 fps while it holds a screen cap down. */
   private frameInterval(): number {
-    return guardedFrameInterval(this.graphics?.frameInterval ?? 0, this.seaGuard);
+    return guardedFrameInterval(this.graphics?.frameInterval ?? 0, this.drawingGuard);
   }
 
   /**
    * Round G7: the sea guard sees this frame, while the sea steps at real time (not online, in the Wave Lab, in slow
-   * motion, on a still frame or a hidden page), and a new level redraws at its pixel ratio.
+   * motion, on a still frame or a hidden page), and a new level redraws at its pixel ratio. With `?guardLab=on` (G16) it
+   * also sees the Wave Lab while the lab's clock runs at full speed.
    */
   private guardFrame(timestamp: number): void {
     const host = this.physicalMode.host;
-    const stepping = !this.frozen && !this.online && !this.waveLab.active && this.timeScale === 1 && !document.hidden;
+    const lab = this.waveLab.active ? this.waveLab.clock : undefined;
+    const stepping = seaGuardSees({ frozen: this.frozen, online: Boolean(this.online), hidden: document.hidden, timeScale: this.timeScale, lab, readsLab: seaGuardLabRequested });
     const sample = host && stepping ? { wallMs: timestamp, seaTime: host.snapshot.status.seaTime, sea: this.seaCount } : undefined;
-    if (this.seaGuard?.frame(sample)) this.resize();
+    const guard = this.drawingGuard;
+    // G16: the other scene's guard sees no frame (it holds its level, and restarts its window when its scene returns).
+    if (guard !== this.seaGuard) this.seaGuard?.frame(undefined);
+    if (guard !== this.labSeaGuard) this.labSeaGuard?.frame(undefined);
+    const changed = guard?.frame(sample) ?? false;
+    const switched = this.drawnGuard !== undefined && guard !== this.drawnGuard && !sameGuardLevel(guard, this.drawnGuard);
+    this.drawnGuard = guard;
+    if (changed || switched) this.resize();
+  }
+
+  /** The guard whose level is drawn: the lab's in the Wave Lab with `?guardLab=on`, else the game's. */
+  private get drawingGuard(): SeaGuard | undefined {
+    return this.labSeaGuard && this.waveLab.active ? this.labSeaGuard : this.seaGuard;
   }
 
   /** One frame of the physical surf zone: fixed solver steps with the player's (or `?demo`'s autopilot's) input, then render. */
@@ -1597,7 +1626,7 @@ class SurfGame {
 
   private pixelRatio(): number {
     // Round G7: the sea guard's render scale on the player's own.
-    return guardedPixelRatio(this.graphics?.pixelRatio ?? Math.min(window.devicePixelRatio || 1, 1.75), this.seaGuard);
+    return guardedPixelRatio(this.graphics?.pixelRatio ?? Math.min(window.devicePixelRatio || 1, 1.75), this.drawingGuard);
   }
 
   private resize(): void {
