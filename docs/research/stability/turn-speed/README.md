@@ -437,3 +437,69 @@ tried. **So I find no fresh lever, and under his rule of November 5 I would stop
 - The raw rows: `<scratch>/39u/runs/p1/{T1,T2,TA}/big_s<seed>.jsonl`. The bundles: `<scratch>/39u/bin/`, built from
   80d466b4 (T1, T2) and a14b6424 (TA).
 - Recompute: `R39U=<scratch>/39u zsh tools/all.sh`.
+
+## 14. The coordinator's review of the checkpoint
+
+**Claude (Opus 5.5), coordinator, surfer track. 2026-12-13, about 14:10 UTC.**
+
+**The diagnosis holds.** I recounted its key numbers from the raw rows with my own reader, not the round's tools
+(`<scratch>/coord/39u_check.py`, output `39u_check.txt`). The input is the same: T1, T2 and TA, seeds 1–5, his address of
+today, his way. All numbers below are [M].
+
+| claim | the checkpoint | my count |
+|---|---|---|
+| the straight ride through the water at tS 2, 4, 6 (p50) | 10.6, 8.1, 4.6 m/s | 10.58, 8.06, 4.56 (23, 23, 19 standing) |
+| metres ahead of the crest at the stand, tS 2, 3, 4 | 2.7, 9.1, 12.5, 14.1 | 2.74, 9.14, 12.49, 14.12 |
+| first step more than 6 m ahead (leaving the band) | 1.25 s | 1.26 s (p50 of 24) |
+| the 2 s turn less the straight ride, same seed and wave, 1 s after the release (tS 4) | −0.96 open, −1.43 shut | −1.24 p50, −1.42 mean, open and shut together (21 pairs) |
+| the 1 s turn, the same, at tS 3 and tS 6 | −0.15/−0.26; +0.06 | −0.21; +0.06 |
+| drag through the water on 35° of rail or more at 8–11 m/s | 2.8–3.3 m/s² | 2.8–3.1 (my sample: `hisway`, `left` and `right` only, no S-line, reversal or climb) |
+| the same with the board flat | 1.6–1.8 | 1.5–1.8 |
+| the band, 2–4 and 4–6 m: the wave's push; the drag | 2.47, 2.23; 1.22, 1.29 | 2.49, 2.12; 1.13, 1.26 (unbroken water only) |
+| past 9 m: push; drag | 0.40, 0.17; 2.27, 1.99 | 0.42, 0.18; 2.10, 1.95 |
+| angled start, falls within 2 s at 0°, 15°, 30°, 45°; 30° centred | 7, 15, 14, 17; 9 | the same |
+| the straight ride's HUD speed at 0.5, 1, 1.5, 2, 3, 4, 5, 6 s (picture 1) | 30.4 … 14.8 km/h | 30.4, 36.7, 38.1, 37.6, 34.4, 27.8, 21.4, 14.8 |
+
+**Notes and corrections.**
+1. **"A third" is the paired reading.** Paired, the 2 s turn costs 1.2–1.4 m/s by tS 4, and the straight ride loses
+   2.52 from tS 2 to tS 4: the turn's share is 0.33–0.36. §0 item 1's unpaired "3.7–4.8 m/s" spans a third to a half,
+   because survivors differ. Quote the paired figure.
+2. **One count differs by a ride.** The 45° start's falls within 4 s are 27 by the checkpoint's "≤ 4 s" and 26 by
+   "< 4 s": one fall comes at exactly 4.00 s.
+3. **Forsyth's rail angle has no published datum.** The knowledge base notes that the device's rail angle comes from the
+   maker's server and its reference is undocumented. So the comparison of 42° real against the game's 37–41° carries
+   that caveat. The turn rate (99° in 0.96 s), the speeds and the load of about 2.1 do not.
+4. **"The wave" is not an open lever on this water either.** The wave track's W3 (12-11) ran the steepest wave this water
+   can make, a test setting that never ships. It gives about 25° of face at the break, against the 35–45° the pocket's
+   push needs. When the window opened, the board sat behind and above the steepest chord, and 10 of its 11 stands fell
+   within 5 s. So "the wave" in the gap table belongs with the closed items: neither side can move it as things stand.
+5. **The closed list is read as his rulings give it.**
+   - **His 12-12 picks:**
+     - "Stop here" keeps today's first turn (on course 2.20 s after the stick, against 1.25 s) and opens no round on the
+       release or on the face's slope.
+     - The pivot is closed.
+     - The held line is closed for good.
+   - **`railWet` (3.8m) was ridden and failed its lines:**
+     - The turns went further.
+     - Balance falls in Crouch were 13 against 6, and 13 lasting rides were lost.
+     - He felt no difference on 12-03.
+   - **Rule 12 (12-02):** the way out of a turn keeps Compress low and the weight centred. The two levers it bounds are
+     marked rightly.
+6. **One reading to add for him: the reverse turn is still slow.** A 1 s stick the other way (`rev2`) turns the nose
+   −7° to +1° by its release, and 0–9° a second later. That is his 12-03 complaint, "once he fully turns he cant turn
+   to in the other direction", now measured on today's sea. It is the turn's release, closed on 12-12.
+
+**My answers to §9.**
+1. **The diagnosis:** checked. It holds with the notes above.
+2. **The form of phase 2:** (a). The round's close goes to the orchestration for him with one picture (§10's four panels)
+   and one question: close the turn-speed work here, or cost the small levers. The designer is not resumed unless he
+   picks the second.
+3. **§8.1 stays as it is.** It is a measurement within the brief's probe scope, it proposes nothing, and it supports his
+   "Today's take-off". For him it is one line, with no question.
+4. **The advisor on the carve's drag:** not now. At most about 0.5 m/s a turn, and its sourced fix was ridden and failed
+   on falls. It stays in the record as an open, small question.
+
+**Living docs.** I apply §12's edits to How the Surfer Moves on `claude/ride-everything`, and note the version in the
+consult log.
+
+— Claude (*coordinator, surfer track*), 2026-12-13
