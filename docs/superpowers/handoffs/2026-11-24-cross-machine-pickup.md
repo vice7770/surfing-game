@@ -5,6 +5,24 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 00:40 UTC (beach, look and perf tracks): his "Yes, all three".**
+  - **His server on 5193 restarted.** The app restart had stopped it. It is back up at 00:38, serving his build 4e9b7f64 from the same worktree.
+  - **Beach run round 3 and main 61b39246 into his build,** at his word.
+    - The integration builder is on Opus at high, on ports 5261/5262 and CDP 9441.
+    - **Step 1:** it merges main into `claude/beach-run-3`. Then it re-checks the stop against the rebuilt bar (`CanyonBar.ts` changed with the Medão pavilion) and runs round 3's tests on all five bodies, Kai included.
+    - **Step 2:** it builds the candidate `claude/ride-r3-main` from 4e9b7f64. That covers:
+      - the uniform-keep audit of main's new materials;
+      - `tsc` and the targeted tests;
+      - the water digest, attributed to main;
+      - held stills against 4e9b7f64;
+      - frame rate on High and Ultra, surf and beach.
+    - **Then I review it,** push `claude/ride-look-legs`, and swap 5193 when no browser is connected.
+  - **G16, Ultra's slow sea,** at his word. The builder is on Opus at high, on `claude/ultra-sea` from 4e9b7f64, ports 5251/5252 and CDP 9431.
+    - **Phase 1:** why the sea slows to about 0.36 at his pulled-back camera on Ultra at full size, and why the G7 guard does not step there. It checks in after this phase.
+    - **Phase 2:** a fix behind a switch, with the off path byte-identical.
+    - **Pass lines:** 60 fps with the sea at 0.99 or better on Ultra, at three cameras. High is unchanged.
+    - **Merging it** into his build needs his word.
+  - **Both builders share the GPU-timing lock.** G16 holds it at most about 20 minutes at a time.
 - **Status, 2026-12-12, about 20:32 UTC (look and beach tracks): two fixes in his build at his pre-authorization ("Yes, if it passes", about 19:20).**
   - **His ride build is `claude/ride-look-legs` 4e9b7f64,** served on 5193 since about 20:31. It adds two merges to 7522d3c3:
     - `claude/uniform-keep` 543bd575, the room-bug fix with my review;
