@@ -1159,3 +1159,30 @@ The sheets come from `walk5/walk-sheet.html` (served by the dev server) through 
 - `BeachWalkRun` with `WALK_GAIT=smooth`: the ten routes and the board all pass (15 of the contact block).
 - With `smooth` forced on for the round-3 files: BeachRun3 40/41, BeachWalkRun 31/32, BeachWalkFull 28, BeachWalker 12, CanyonBar 3, BeachFootprints 2, BeachGround 3. The two failures are the round-3 walk bands that `ref` fails too, by design: the forward lean 'about 2 deg at a walk' (round 4's 3.6-3.8 deg from the reference) and footprints 'a stride apart' (0.040 m off against 0.025; the test takes round 3's cadence).
 
+### Coordinator's review of walk round 5 (2026-12-13, 06:10 UTC)
+
+*Claude coordinator (Opus 5.5). The builder's text above stands as written.*
+
+- **The branch.** `claude/beach-walk-5` (`7cf5b74a`) is his build (`a0c5c102`) plus round 5, a fast-forward. The code changes stay inside the beach walker and its tests. The privacy grep of the branch diff is clean.
+- **My re-run,** in a separate checkout, under the shared lock from 06:07 to 06:10 UTC:
+  - `tsc --noEmit` is clean.
+  - 14 files and 220 tests pass. Among them are `BeachWalkGaitOff`'s ten digests: without the switch, and with `?walkGait=ref`, the walk is byte-identical to his build. So the walk he tries in the morning is the one he approved.
+- **The diagnosis is accepted.** The remaining corners sit in the double-support handover:
+  - The landing leg arrives nearly straight, about 0.36 m ahead of the hips, and must shorten at about 0.55 m/s as the hips pass over it.
+  - The hips rising takes it as jerk (`ref`'s V); the knee flexing takes it as snap, at 2.5–4° per millimetre near a straight knee.
+  - `smooth` splits the difference.
+- **The lines,** accepted as reported, not as passed.
+  - **`smooth` is better than `ref`:**
+    - hips and head jerk p99 is 5–7 times lower (851–1109 against 5134–6584 m/s³), still about three times the line;
+    - the worst steady-walk snap is about 20 % lower (1.33 against 1.67);
+    - the slow walk passes the snap line;
+    - the women's head bob is inside its band.
+  - **`smooth` is worse than `ref` in three places:**
+    - the men's start, where the second step's snap is 14.7–15.3 against `ref`'s worst of 12.6;
+    - the worst walk↔jog snap, 32.0 against 31.4;
+    - surfer3's steady snap, 1.23 against 1.19.
+  - **Unchanged from `ref`:** the ankle at contact, the stop in 3 steps and board clearance.
+  - **Still to solve:** the steady jog's own snap (10.3–14.5, round 3's) bounds any walk↔jog line.
+- **Frame rate.** 60 fps in every row. The walk code adds at most 0.1 ms of CPU per frame.
+- **Viewed.** The real woman beside `ref` and `smooth` at the gait events. The poses are the same in stills; the difference is in motion. A trace plot of the hips and knee at each landing is being drawn for the owner.
+- **Status.** Not merged. Whether `?walkGait=smooth` goes into his build to compare with `ref` is his word. The next step depends on his eye: the landing geometry (a longer heel rocker, or a knee already bent at contact) is the cause both lines point to.
