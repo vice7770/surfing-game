@@ -5,6 +5,22 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-13, about 19:10 UTC (surfer track): 3.9v dispatched, "the sharp turn that holds" (balance with Compress). It answers rule 20 and his question in the surfer session, about 19:05 UTC: "What is the nextdirection?"**
+  - **His words, direct in the surfer session,** after seeing 3.9u's closing picture: "I really like what you do here, the image really illustrates why the direction it needs to go. What is the nextdirection?"
+  - **The direction given:** a sharp turn that holds at speed first. Then a turn that comes round sooner, so the rider can turn back into the part of the wave that pushes (2–6 m ahead of the crest).
+  - **The coordinator's first sort of 3.9u's rows** (the Canyon, Big on `vb`, his address, his way; 210 rides):
+    - **The sharp turn at speed** falls at its deepest point:
+      - 21 of 60 in the 2 s turn, 20 of them while the stick is on;
+      - 11 of 60 in the 1 s turn, all 0.25–0.4 s after the stick centres;
+      - 12 of 60 in the turn and reverse.
+      - The speed before the fall is 9–12 m/s through the water. The knees are the nearest limit on 25 of the 32 T1 and T2 falls; that is not yet shown to be the cause.
+    - **The stand:** 7–8 of 30 fall within 2 s on every drive, all slow stands.
+    - **The stall:** 18 of 30 straight rides end in a stall at about 2.7 m/s, from the speed loss.
+  - **The work order:** `docs/research/stability/carve-falls/BRIEF.md` on `claude/carve-falls` 56e83447, from his build e95c2659.
+    - Phase 1 is measurement only, on Fable at xhigh (rule 19). It ranks the causes with counterfactual arms inside the solve; each arm is a candidate fix.
+    - A checkpoint follows phase 1.
+    - Phase 2 builds behind a switch only after the checkpoint and his word. Then it goes to the bench, and onto 5193 on his build for his ride.
+  - **One question for him** goes with a picture: may the fix also aim at the 1 s turn's falls just after he lets go? Those sit in the window closed by the first turn's "Stop here" of 2026-12-12.
 - **Status, 2026-12-13, about 18:54 UTC (all tracks): he widened rule 20: "not just balance, the sharp turn and the work you have been doing is the priority. Balance with compress turns, speed loss. This needs to be solved and tested by you and me".**
   - **Rule 20 now reads:** the surfer's riding is the only priority. It covers the balance with Compress, the sharp turn and the speed lost through turns. It is to be solved, with each change tested on the bench by the coordinator and then ridden by him on 5193.
   - **His word reopens** the turn and speed-loss problem that 3.9u closed.
