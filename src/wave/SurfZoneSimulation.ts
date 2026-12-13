@@ -638,6 +638,13 @@ export interface SurfZoneConfig {
    */
   slipEnd?: 'release';
   /**
+   * Step 3.9v phase 2 (`RideSessionOptions.fastRail`; `docs/research/stability/fast-rail/BRIEF.md`): the fast-turn hold —
+   * the new rider's balance reads its table of the board on its rail from 3.9q phase 4's measured rows above 11.0 m/s
+   * through the water (`on`) or above 10.5 m/s (`early`), today's table below. The `?fastRail` dev switch, opt-in, to
+   * ride; online rooms run the default.
+   */
+  fastRail?: 'on' | 'early';
+  /**
    * 'on': the pop-up cue the player is shown waits until the board can carry a stand, its speed through the water at
    * least `CUE_LATER_SPEED` while the shipped cue is lit (step 3.5u; `takeOffCue.ts` `playerCue`,
    * `docs/research/new-rider/3.5/cue-later.md`). The ride status's `cue` only: the rider's own cue (the paddle sprint)

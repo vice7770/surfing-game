@@ -734,6 +734,9 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     // `?deepPicture=on`: the balance's Compress and Crouch designs on the validated picture (3.6n's R1 riding straight,
     // fading to today's by the 12° cap), standing tall unchanged (step 3.6t), opt-in, to ride.
     ...deepPictureSwitch(),
+    // `?fastRail=on|early`: the fast-turn hold, the balance's rail table from 3.9q phase 4's measured rows above 11.0 m/s
+    // (`on`) or 10.5 m/s (`early`), today's below (step 3.9v phase 2), opt-in, to ride.
+    ...fastRailSwitch(),
     // `?slipAim=loose|game|both`: the balance's slip — its cost relaxed, its aim at the game's, or both (step 3.6s),
     // opt-in, to ride.
     ...slipAimSwitch(),
@@ -1978,6 +1981,18 @@ export function turnFirstSwitch(search?: string): { turnFirst?: 'aim' | 'on' } {
  */
 export function deepPictureSwitch(search?: string): { deepPicture?: 'on' } {
   return devParam('deepPicture', search)?.trim() === 'on' ? { deepPicture: 'on' } : {};
+}
+
+/**
+ * The `?fastRail=on|early` dev switch (`SurfZoneConfig.fastRail`, step 3.9v phase 2; `docs/research/stability/fast-rail/`,
+ * the evidence `docs/research/stability/carve-falls/README.md` §10): the fast-turn hold. The new rider's balance reads
+ * its table of the board on its rail (`DesignWeights.railRows`) from 3.9q phase 4's measured rows above 11.0 m/s through
+ * the water (`on`, the arm G12b) or above 10.5 m/s (`early`, G12); below, today's table. Only the two values, as written;
+ * anything else (absent, empty, another case, `off`), today's table. Nothing on the default rider.
+ */
+export function fastRailSwitch(search?: string): { fastRail?: 'on' | 'early' } {
+  const v = devParam('fastRail', search)?.trim();
+  return v === 'on' || v === 'early' ? { fastRail: v } : {};
 }
 
 /**

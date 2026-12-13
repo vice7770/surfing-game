@@ -19,7 +19,8 @@ import type { SurfWater, WaterSample } from './SurfWater';
 import { PLAN_SPAN, PlannedTurn } from './plannedTurn';
 import { choosePlan, checkPlanLibrary, createReactions, resetReactions, stepReactions, FLOW_ARM_REACH, FLOW_RAIL_CLEAR, FLOW_TILT_BAND, type PlanLibrary } from './threeFlow';
 import SHIPPED_PLAN_LIBRARY from './threeFlowLibrary.json';
-import { CONTROL_STEP, DEFAULT_WEIGHTS, PredictiveController, type CommandTuning, type EntryTuning, type TurnFirst, type SlipAim, type CalmTurn, SLIP_SHARE_THIRD, TWIST_DAMPING, TWIST_STIFFNESS, LEG_TWIST_CF8_DAMPING, costWeights, equivalentSpeed, railPull, stanceAt, type CaptureOmega, type DesignWeights, type PlantSpeed } from './predictiveBalance';
+import { CONTROL_STEP, DEFAULT_WEIGHTS, PredictiveController, type CommandTuning, type EntryTuning, type TurnFirst, type SlipAim, type CalmTurn, SLIP_SHARE_THIRD, TWIST_DAMPING, TWIST_STIFFNESS, LEG_TWIST_CF8_DAMPING, costWeights, equivalentSpeed, railPull, railTableFor, stanceAt, type CaptureOmega, type DesignWeights, type PlantSpeed, type RailTable } from './predictiveBalance';
+import type { RailRows } from './railRows';
 import type { StrokeSplash } from '../wave/SprayCloud';
 
 /**
@@ -2256,6 +2257,15 @@ export interface AttachedRiderOptions {
    * Nothing without `slipShare`. Opt-in, off by default, pinned off for online rooms; the new surfer only.
    */
   slipEnd?: 'release';
+  /**
+   * **The fast-turn hold** (step 3.9v phase 2, `?fastRail=on|early`; `docs/research/stability/fast-rail/BRIEF.md`, the
+   * evidence `docs/research/stability/carve-falls/README.md` §10): the balance's table of the board on its rail reads
+   * 3.9q phase 4's measured rows above 11.0 m/s through the water (`on`, `DesignWeights.railRows: 'G12b'`) or above
+   * 10.5 m/s (`early`, `'G12'`), today's table below. Every design's rail correction and the pull that sets the rail
+   * asked read it (`railTableFor`). The balance's weights, the delay, the muscles and every bound are unchanged. Opt-in,
+   * off by default, pinned off for online rooms; the new rider only.
+   */
+  fastRail?: 'on' | 'early';
 }
 
 /** The rider's phase: a posture, or lying back down after a failed pop-up. */
@@ -3049,6 +3059,8 @@ export class AttachedRider {
   private readonly leanPaceStance: boolean;
   /** Step 3.5w: the map the balance's water tables are read through (`plantSpeed`); undefined by default. */
   private readonly plantSpeedMap: PlantSpeed | undefined;
+  /** Step 3.9v phase 2: the rail table the balance's pull reads (`railTableFor` of its weights, `fastRail`); today's by default. */
+  private readonly railTable: RailTable;
   /**
    * Step 3.5s, read-only: the board's heading from the line `holdLine` latched, rad, this file's sign (+ the nose turned
    * to the board's left of it, as the world heading), NaN while no line is held. Written by `holdLine` for every rider;
@@ -3586,13 +3598,20 @@ export class AttachedRider {
     const ownPicture = scopedPicture ? undefined : pictureWeights;
     // Step 3.8c (`ankleLever: 'on'`): the picture's ankle by the body's law, by value, so an explicit one in `balance.weights` wins.
     const leverWeights: { ankleLever: true } | undefined = options.ankleLever === 'on' ? { ankleLever: true } : undefined;
-    const weights = options.balance?.weights || heelWeights || bodyWeights || costs || floorWeights || ladderWeights || faceWeights || holdWeights || speedWeights || ownPicture || twistWeights || leverWeights
-      ? { ...DEFAULT_WEIGHTS, ...heelWeights, ...bodyWeights, ...costs, ...floorWeights, ...ladderWeights, ...faceWeights, ...holdWeights, ...speedWeights, ...ownPicture, ...twistWeights, ...leverWeights, ...options.balance?.weights }
+    // Step 3.9v phase 2 (`fastRail`): the rail table with the measured rows, by value, so an explicit `railRows` in
+    // `balance.weights` wins. Named exhaustively: nothing but the two values reaches the design.
+    const railWeights: { railRows: RailRows } | undefined = options.fastRail === 'on' ? { railRows: 'G12b' }
+      : options.fastRail === 'early' ? { railRows: 'G12' } : undefined;
+    const weights = options.balance?.weights || heelWeights || bodyWeights || costs || floorWeights || ladderWeights || faceWeights || holdWeights || speedWeights || ownPicture || twistWeights || leverWeights || railWeights
+      ? { ...DEFAULT_WEIGHTS, ...heelWeights, ...bodyWeights, ...costs, ...floorWeights, ...ladderWeights, ...faceWeights, ...holdWeights, ...speedWeights, ...ownPicture, ...twistWeights, ...leverWeights, ...railWeights, ...options.balance?.weights }
       : undefined;
     const deepWeights: DesignWeights | undefined = scopedPicture
-      ? { ...DEFAULT_WEIGHTS, ...heelWeights, ...bodyWeights, ...costs, ...floorWeights, ...ladderWeights, ...faceWeights, ...holdWeights, ...speedWeights, ...scopedPicture, ...twistWeights, ...leverWeights, ...options.balance?.weights }
+      ? { ...DEFAULT_WEIGHTS, ...heelWeights, ...bodyWeights, ...costs, ...floorWeights, ...ladderWeights, ...faceWeights, ...holdWeights, ...speedWeights, ...scopedPicture, ...twistWeights, ...leverWeights, ...railWeights, ...options.balance?.weights }
       : undefined;
     this.plantSpeedMap = weights?.plantSpeed;
+    // Step 3.9v phase 2: the pull's table is the designs' own (`railTableFor` refuses `railRows` with `heaveSense`, here,
+    // as the rider is built). Today's without the switch.
+    this.railTable = railTableFor(weights);
     this.faceTrim = weights?.faceTrim !== undefined;
     this.holdLineRef = weights?.holdLine === 'ref';
     // Step 3.6b (`turnGains: 'firm'`): the same weights with `rho` at TURN_RHO, for the gains used while a lean is asked.
@@ -5063,7 +5082,8 @@ export class AttachedRider {
       let rail = Math.abs(this.leanAsked);
       // Step 3.5w (`plantSpeed`): the pull is the water's table's, read at the speed the design reads it at.
       const pullSpeed = this.plantSpeedMap !== undefined ? equivalentSpeed(speed, this.plantSpeedMap) : speed;
-      for (let k = 0; k < 2; k += 1) rail = Math.atan(Math.tan(Math.min(MAX_BANK, Math.abs(this.leanAsked))) / railPull(pullSpeed, rail));
+      // Step 3.9v phase 2 (`fastRail`): the pull of the balance's own rail table; today's by default.
+      for (let k = 0; k < 2; k += 1) rail = Math.atan(Math.tan(Math.min(MAX_BANK, Math.abs(this.leanAsked))) / railPull(pullSpeed, rail, this.railTable));
       rail = Math.min(this.railCap, rail);
       // Step 3.5s (`holdLine`): the board's heading from the latched line, in the model's sign (its y is the board's
       // right, the world heading's + is the nose to the left), and the lean cap the stick's own ask has now.

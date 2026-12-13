@@ -313,6 +313,8 @@ export interface RideSessionOptions {
   slipShare?: 'third';
   /** The share ends at the release (step 3.6w; `AttachedRiderOptions.slipEnd`) — the `?slipEnd` dev switch. */
   slipEnd?: 'release';
+  /** The fast-turn hold (step 3.9v phase 2; `AttachedRiderOptions.fastRail`) — the `?fastRail` dev switch. */
+  fastRail?: 'on' | 'early';
   /** Where the hydrostatic support points (step 3.3d; `BoardBodyOptions.buoyFrame`): 'hull' (the `?buoyFrame=hull` dev switch); by default the water-surface normal. */
   buoyFrame?: 'hull';
   /**
@@ -467,6 +469,7 @@ export class RideSession {
       ...(options.deepScope ? { deepScope: options.deepScope } : {}),
       ...(options.slipShare ? { slipShare: options.slipShare } : {}),
       ...(options.slipEnd ? { slipEnd: options.slipEnd } : {}),
+      ...(options.fastRail ? { fastRail: options.fastRail } : {}),
       ...(options.snapUpturn ? { snapUpturn: options.snapUpturn } : {}),
     });
     this.swimOld = options.swim === 'old';

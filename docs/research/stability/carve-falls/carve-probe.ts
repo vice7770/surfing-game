@@ -14,6 +14,10 @@
 //       drives), so one process carries the 1 s and the 2 s benches on one sea.
 //   (5) `&railRows=G12|G12b` (`rail-rows.ts`: 3.9q phase 4's measured rail rows, only above 10.5 or 11.0 m/s), and a
 //       process may carry several variants of one `railRows` arm (the 1 s and the 2 s sticks on one sea).
+//   (6) 3.9v phase 2 (`docs/research/stability/fast-rail/BRIEF.md`): `fastRail` added to `RIDER_KEYS`, so a variant's
+//       `&fastRail=on|early` (the game's own off-by-default switch, `src/physics/railRows.ts`) reaches the rider. It is
+//       chosen per rider, so one process may carry it on and off side by side. The rows and the table's build moved
+//       into `src` (`railRowsData.ts`, `railRows.ts`); `rail-rows.ts` keeps only the probe's push. Nothing else changes.
 // 3.9u (turn-speed/BRIEF.md, phase 1): a copy of 3.9h's `climb-probe.ts` (`claude/climb-back`, itself 3.9q's
 //   `sline-probe.ts` of `claude/held-line` 31718979 with the climb drive) with two changes and nothing else:
 //   (1) the three local imports point at this folder (`./rail-rows`, `./am-tap`, `./body-measure`, copied from
@@ -1587,6 +1591,8 @@ const RIDER_KEYS = [
   'deckHollow', 'snapUpturn', 'swing', 'faceTrim', 'holdLine', 'slowStand', 'leanPace', 'turnGains', 'pushAnkle', 'pushTwist', 'wobbleNotch', 'turnAim', 'turnPlan', 'notchScope', 'turnFirst', 'flows', 'legTwist', 'twistPicture', 'legTwistDamp', 'ankleLever', 'leanMetres', 'turnDip', 'rollEdge', 'boardFirst', 'reverseDip', 'entryPace', 'stanceFwd', 'carveRelease', 'exitEarly', 'upTurn', 'facePicture', 'frontPump', 'climbUnder',
   // 3.9v: option B's switches (3.6t, 3.6u, 3.6w).
   'deepPicture', 'deepScope', 'slipShare', 'slipEnd',
+  // 3.9v phase 2: the fast-turn hold.
+  'fastRail',
 ] as const;
 function organicMode(): void {
   const SEED = Number(process.env.SEED ?? 1);

@@ -17,46 +17,28 @@
 //         own missing-row rule). Held above 12, the schedule's top speed. RAIL_SPEEDS 5, 7, 9, 10.5, 11.5, 12.
 //   G12b: the same from 11.0 m/s: the 9 m/s rows copied as 11 (today's up to 11.0 m/s), then the same 11.5 and 12 m/s
 //         rows. RAIL_SPEEDS 5, 7, 9, 11, 11.5, 12.
-import { RAIL_ANGLES, RAIL_PLANT, RAIL_SPEEDS, type RailPlant } from '../../../../src/physics/predictiveBalance';
+// 3.9v phase 2 (`docs/research/stability/fast-rail/BRIEF.md`): the rows, `copy`, `mixRows` and the G12 and G12b build moved
+//   into the game unchanged (`src/physics/railRowsData.ts`, `src/physics/railRows.ts`), where the `?fastRail` switch
+//   builds each table as a new object, per rider. This file keeps the probe's push into the module's own table, now
+//   from the game's build: the same rows, written in the same order. The push as phase 1 ran it is this file at ed47fb5b.
+import { RAIL_ANGLES, RAIL_PLANT, RAIL_SPEEDS } from '../../../../src/physics/predictiveBalance';
+import { buildRailTable, copyRailRow } from '../../../../src/physics/railRows';
 import { MEASURED_RAIL_ROWS } from './rail-rows-data';
 
 export type RailArm = 'F9' | 'F11' | 'F13' | 'G12' | 'G12b';
 export const RAIL_ARMS: readonly RailArm[] = ['F9', 'F11', 'F13', 'G12', 'G12b'];
-
-const copy = (row: RailPlant): RailPlant => ({
-  roll: [...row.roll], slip: [...row.slip], yaw: [...row.yaw], rate: [...row.rate],
-  trimYaw: row.trimYaw, trimSlipDeg: row.trimSlipDeg, pull: row.pull,
-});
-
-/** 3.9v (G12): two rows mixed linearly, `f` of the way from `a` to `b`, field by field (a null pull, the 0 deg rows', stays null). */
-const mixRows = (a: RailPlant, b: RailPlant, f: number): RailPlant => {
-  const mix = (x: number[], y: number[]) => x.map((v, q) => v + f * (y[q] - v));
-  return {
-    roll: mix(a.roll, b.roll), slip: mix(a.slip, b.slip), yaw: mix(a.yaw, b.yaw), rate: mix(a.rate, b.rate),
-    trimYaw: a.trimYaw + f * (b.trimYaw - a.trimYaw), trimSlipDeg: a.trimSlipDeg + f * (b.trimSlipDeg - a.trimSlipDeg),
-    pull: a.pull === null || b.pull === null ? null : a.pull + f * (b.pull - a.pull),
-  };
-};
 
 /** Push one arm's rows. Throws unless the table is the shipped one (so a second push, or a push after another, fails). */
 export function pushRailRows(arm: RailArm): { speeds: number[]; keys: string[] } {
   if (RAIL_SPEEDS.join(',') !== '5,7,9') throw new Error(`pushRailRows(${arm}): RAIL_SPEEDS is ${RAIL_SPEEDS.join(',')}, not the shipped 5,7,9`);
   if (Object.keys(RAIL_PLANT).some((k) => !/^(5|7|9)\|/.test(k))) throw new Error(`pushRailRows(${arm}): RAIL_PLANT already has rows above 9 m/s`);
   if (arm === 'G12' || arm === 'G12b') {
-    // The speed up to which the table stays today's: the 9 m/s rows copied there.
-    const from = arm === 'G12' ? 10.5 : 11;
-    const keys: string[] = [];
-    for (const a of RAIL_ANGLES) {
-      const m11 = MEASURED_RAIL_ROWS[`11|${a}`];
-      const m13 = MEASURED_RAIL_ROWS[`13|${a}`] ?? MEASURED_RAIL_ROWS[`13|${a - 10}`];
-      if (!m11 || !m13) throw new Error(`pushRailRows(${arm}): no measured rows at ${a} deg`);
-      RAIL_PLANT[`${from}|${a}`] = copy(RAIL_PLANT[`9|${a}`]);
-      RAIL_PLANT[`11.5|${a}`] = mixRows(m11, m13, 0.25);
-      RAIL_PLANT[`12|${a}`] = mixRows(m11, m13, 0.5);
-      keys.push(`${from}|${a}`, `11.5|${a}`, `12|${a}`);
-    }
-    RAIL_SPEEDS.push(from, 11.5, 12);
-    return { speeds: [...RAIL_SPEEDS], keys };
+    // 3.9v phase 2: the game's own build (the speed up to which the table stays today's, the 9 m/s rows copied there,
+    // and the 11.5 and 12 m/s mixes), its added rows and speeds pushed into the module's table in its order.
+    const table = buildRailTable(arm, { speeds: RAIL_SPEEDS, plant: RAIL_PLANT }, RAIL_ANGLES);
+    for (const key of table.added) RAIL_PLANT[key] = table.plant[key];
+    RAIL_SPEEDS.push(...table.speeds.slice(RAIL_SPEEDS.length));
+    return { speeds: [...RAIL_SPEEDS], keys: [...table.added] };
   }
   const speeds = arm === 'F11' ? [11] : [11, 13];
   const keys: string[] = [];
@@ -64,14 +46,14 @@ export function pushRailRows(arm: RailArm): { speeds: number[]; keys: string[] }
     for (const a of RAIL_ANGLES) {
       const key = `${sp}|${a}`;
       if (arm === 'F9') {
-        RAIL_PLANT[key] = copy(RAIL_PLANT[`9|${a}`]);
+        RAIL_PLANT[key] = copyRailRow(RAIL_PLANT[`9|${a}`]);
       } else {
         const row = MEASURED_RAIL_ROWS[key];
         if (!row) {
           if (key !== '13|40') throw new Error(`pushRailRows(${arm}): no measured row ${key}`);
           continue;
         }
-        RAIL_PLANT[key] = copy(row);
+        RAIL_PLANT[key] = copyRailRow(row);
       }
       keys.push(key);
     }

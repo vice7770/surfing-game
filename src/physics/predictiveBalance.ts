@@ -22,6 +22,7 @@ import { HEAVE_AT, N_HEAVE, boardDerivatives, lateralCompliance, twistRows, twis
 import { WOBBLE } from './wobbleKnobs';
 import { MEASURED_PICTURE, MEASURED_WATER, measuredMultipliers, type MeasuredMultipliers } from './measuredPicture';
 import { deepPictureMultipliers } from './refitPicture';
+import { buildRailTable, type RailRows } from './railRows';
 
 export type Mat = number[][];
 export const zeros = (r: number, c: number): Mat => Array.from({ length: r }, () => new Array<number>(c).fill(0));
@@ -286,6 +287,36 @@ export const RAIL_PLANT: Record<string, RailPlant> = {
 };
 export const RAIL_SPEEDS = [5, 7, 9];
 export const RAIL_ANGLES = [0, 10, 15, 20, 30, 40];
+/**
+ * **A rail table** (step 3.9v phase 2): the speeds its rows are measured at (m/s, rising) and its rows (`RAIL_PLANT`'s
+ * keys and shape). `railCorrection` and `railPull` read the one they are given; the balance's is chosen per rider by
+ * `DesignWeights.railRows` (`railTableFor`, the `?fastRail` dev switch).
+ */
+export interface RailTable { readonly speeds: readonly number[]; readonly plant: Readonly<Record<string, RailPlant>> }
+/** Today's rail table: `RAIL_SPEEDS` and `RAIL_PLANT` themselves, which nothing in `src` writes. */
+export const TODAY_RAIL: RailTable = { speeds: RAIL_SPEEDS, plant: RAIL_PLANT };
+/** The tables of the measured rows, each built once on first use (`railTableFor`). */
+const railTables = new Map<RailRows, RailTable>();
+/**
+ * **The rail table a balance with these weights reads** (step 3.9v phase 2, `DesignWeights.railRows`, the `?fastRail`
+ * dev switch): today's (`TODAY_RAIL`) without `railRows`; otherwise `railRows.buildRailTable`'s table, built once and
+ * kept, so every design and every pull of that table reads the same object. Today's table is never written.
+ *
+ * `railRows` with `heaveSense` is refused: the held tables (`FROZEN_PLANT`, `HEAVE_PLANT`) have no rows above 9 m/s, so
+ * a balance on the held plant would read today's rows under a pull from the measured ones. The 3.9v probe refused the
+ * same pair (`assertNoSink`). No address sets `heaveSense`.
+ */
+export function railTableFor(weights?: Pick<DesignWeights, 'railRows' | 'heaveSense'>): RailTable {
+  const rows = weights?.railRows;
+  if (rows === undefined) return TODAY_RAIL;
+  if (weights?.heaveSense) throw new Error(`railRows ${rows} (?fastRail) does not combine with heaveSense: FROZEN_PLANT and HEAVE_PLANT have no rows above 9 m/s`);
+  let table = railTables.get(rows);
+  if (!table) {
+    table = buildRailTable(rows, TODAY_RAIL, RAIL_ANGLES);
+    railTables.set(rows, table);
+  }
+  return table;
+}
 /** The largest rail the table has at a speed, rad (5 m/s stalls above 20°). */
 export function railLimit(speed: number): number {
   const most = speed < 6 ? 20 + ((speed - 5) / 1) * 20 : 40;
@@ -295,9 +326,10 @@ export function railLimit(speed: number): number {
  * The rail's correction to the twelve derivatives at a speed, as differences from the same method's 0° row: the straight
  * table (`PLANT_SPEEDS`, all 17 speeds) is left exactly as it was, and the rail only adds. Linear in the rail between
  * the table's angles and in the speed between 5, 7 and 9 m/s, held outside.
+ * Step 3.9v phase 2: `table` is the rail table read (`railTableFor`); omitted, today's, bit for bit as before.
  */
-export function railCorrection(speed: number, rail: number): { roll: number[]; slip: number[]; yaw: number[]; rate: number[] } {
-  return correctionIn(RAIL_PLANT, speed, rail);
+export function railCorrection(speed: number, rail: number, table: RailTable = TODAY_RAIL): { roll: number[]; slip: number[]; yaw: number[]; rate: number[] } {
+  return correctionIn(table.plant, speed, rail, table.speeds);
 }
 /** The twelve derivatives a rail table carries, in the lab's axes (`railCorrection`'s and `frozenCorrection`'s shape). */
 type Twelve = { roll: number[]; slip: number[]; yaw: number[]; rate: number[] };
@@ -305,15 +337,16 @@ type Twelve = { roll: number[]; slip: number[]; yaw: number[]; rate: number[] };
  * `railCorrection`'s own body, over whichever table is given: the free one (`RAIL_PLANT`, the shipped ten-state plant)
  * or the held one (`FROZEN_PLANT`, the plant a controller that carries heave and pitch must read). The arithmetic is
  * unchanged, so the free path is bit-for-bit what it was.
+ * Step 3.9v phase 2: `speeds` are the table's own (`RailTable.speeds`); the held table reads today's, `RAIL_SPEEDS`.
  */
-function correctionIn<T extends Twelve>(table: Record<string, T>, speed: number, rail: number): Twelve {
+function correctionIn<T extends Twelve>(table: Readonly<Record<string, T>>, speed: number, rail: number, speeds: readonly number[]): Twelve {
   const deg = (Math.min(railLimit(speed), Math.abs(rail)) * 180) / Math.PI;
   const zero = { roll: [0, 0, 0], slip: [0, 0, 0], yaw: [0, 0, 0], rate: [0, 0, 0] };
   if (deg <= 0) return zero;
-  const v = Math.max(RAIL_SPEEDS[0], Math.min(RAIL_SPEEDS[RAIL_SPEEDS.length - 1], speed));
+  const v = Math.max(speeds[0], Math.min(speeds[speeds.length - 1], speed));
   let i = 0;
-  while (i < RAIL_SPEEDS.length - 2 && v > RAIL_SPEEDS[i + 1]) i += 1;
-  const fv = (v - RAIL_SPEEDS[i]) / (RAIL_SPEEDS[i + 1] - RAIL_SPEEDS[i]);
+  while (i < speeds.length - 2 && v > speeds[i + 1]) i += 1;
+  const fv = (v - speeds[i]) / (speeds[i + 1] - speeds[i]);
   let j = 0;
   while (j < RAIL_ANGLES.length - 2 && deg > RAIL_ANGLES[j + 1]) j += 1;
   const fa = (deg - RAIL_ANGLES[j]) / (RAIL_ANGLES[j + 1] - RAIL_ANGLES[j]);
@@ -330,29 +363,34 @@ function correctionIn<T extends Twelve>(table: Record<string, T>, speed: number,
     const mix = (k: 'roll' | 'slip' | 'yaw' | 'rate') => lo[k].map((x, q) => x + fa * (hi[k][q] - x) - base[k][q]);
     return { roll: mix('roll'), slip: mix('slip'), yaw: mix('yaw'), rate: mix('rate') };
   };
-  const a = at(RAIL_SPEEDS[i]);
-  const b = at(RAIL_SPEEDS[i + 1]);
+  const a = at(speeds[i]);
+  const b = at(speeds[i + 1]);
   const mix = (k: 'roll' | 'slip' | 'yaw' | 'rate') => a[k].map((x, q) => x + fv * (b[k][q] - x));
   return { roll: mix('roll'), slip: mix('slip'), yaw: mix('yaw'), rate: mix('rate') };
 }
-/** The turn's pull over what the rail's own lean would balance (`pull`), at a speed and rail: 1 at no rail. */
-export function railPull(speed: number, rail: number): number {
+/**
+ * The turn's pull over what the rail's own lean would balance (`pull`), at a speed and rail: 1 at no rail.
+ * Step 3.9v phase 2: `table` is the rail table read (the rider's, `railTableFor`); omitted, today's, bit for bit as before.
+ */
+export function railPull(speed: number, rail: number, table: RailTable = TODAY_RAIL): number {
   const deg = (Math.min(railLimit(speed), Math.abs(rail)) * 180) / Math.PI;
   if (deg <= 0) return 1;
-  const v = Math.max(RAIL_SPEEDS[0], Math.min(RAIL_SPEEDS[RAIL_SPEEDS.length - 1], speed));
+  const speeds = table.speeds;
+  const plant = table.plant;
+  const v = Math.max(speeds[0], Math.min(speeds[speeds.length - 1], speed));
   let i = 0;
-  while (i < RAIL_SPEEDS.length - 2 && v > RAIL_SPEEDS[i + 1]) i += 1;
-  const fv = (v - RAIL_SPEEDS[i]) / (RAIL_SPEEDS[i + 1] - RAIL_SPEEDS[i]);
+  while (i < speeds.length - 2 && v > speeds[i + 1]) i += 1;
+  const fv = (v - speeds[i]) / (speeds[i + 1] - speeds[i]);
   let j = 0;
   while (j < RAIL_ANGLES.length - 2 && deg > RAIL_ANGLES[j + 1]) j += 1;
   const fa = (deg - RAIL_ANGLES[j]) / (RAIL_ANGLES[j + 1] - RAIL_ANGLES[j]);
   const one = (sp: number, angle: number): number => {
     let a = Math.max(10, angle);
-    while (a > 10 && !RAIL_PLANT[`${sp}|${a}`]) a -= 10;
-    return RAIL_PLANT[`${sp}|${a}`]?.pull ?? 0.85;
+    while (a > 10 && !plant[`${sp}|${a}`]) a -= 10;
+    return plant[`${sp}|${a}`]?.pull ?? 0.85;
   };
-  const a = one(RAIL_SPEEDS[i], RAIL_ANGLES[j]) + fa * (one(RAIL_SPEEDS[i], RAIL_ANGLES[j + 1]) - one(RAIL_SPEEDS[i], RAIL_ANGLES[j]));
-  const b = one(RAIL_SPEEDS[i + 1], RAIL_ANGLES[j]) + fa * (one(RAIL_SPEEDS[i + 1], RAIL_ANGLES[j + 1]) - one(RAIL_SPEEDS[i + 1], RAIL_ANGLES[j]));
+  const a = one(speeds[i], RAIL_ANGLES[j]) + fa * (one(speeds[i], RAIL_ANGLES[j + 1]) - one(speeds[i], RAIL_ANGLES[j]));
+  const b = one(speeds[i + 1], RAIL_ANGLES[j]) + fa * (one(speeds[i + 1], RAIL_ANGLES[j + 1]) - one(speeds[i + 1], RAIL_ANGLES[j]));
   return a + fv * (b - a);
 }
 
@@ -496,9 +534,10 @@ export const HEAVE_PLANT: Record<string, HeaveRow> = {
  * the anchor at no rail and the rail only adds, so straight running is untouched whichever table is read. At no rail
  * the two tables agree to within 2 % on every one of the twelve (the biggest gap at 7 m/s is the roll moment per rad of
  * roll, −294.5 against −282.5), which is what makes one anchor legitimate for both.
+ * Step 3.9v phase 2: it stays on today's speeds (`RAIL_SPEEDS`); the measured rows above 9 m/s are the free table's only.
  */
 export function frozenCorrection(speed: number, rail: number): Twelve {
-  return correctionIn(FROZEN_PLANT, speed, rail);
+  return correctionIn(FROZEN_PLANT, speed, rail, RAIL_SPEEDS);
 }
 /** The reference rider and board the heave block's inertia is built from: 73 kg on a 2.54 kg board, 0.60 kg·m² in pitch. */
 const RIDER_MASS = 73;
@@ -750,7 +789,7 @@ const DRAG_AT_7 = Math.sin((11.01 * Math.PI) / 180);
  * 3.2c's plant at a speed and stance: `YawPlant` and `TwistPlant`. `scales` multiplies the water's twelve derivatives
  * (the robustness gate); `feetScale` the along-board force the feet carry (step 3.2e's errors by contributor).
  */
-export function plantAt(speed: number, depth: number, opts: { rollInertia?: number; yawInertia?: number; twistStiffness?: number; twistDamping?: number; scales?: number[]; feetScale?: number; rail?: number; heave?: HeavePlant; sink?: boolean; body?: boolean | number | RiderBody; plantFloor?: number; stanceDeep?: boolean; tableSpeed?: number; ankleLever?: boolean } = {}): { y: YawPlant; t: TwistPlant } {
+export function plantAt(speed: number, depth: number, opts: { rollInertia?: number; yawInertia?: number; twistStiffness?: number; twistDamping?: number; scales?: number[]; feetScale?: number; rail?: number; heave?: HeavePlant; sink?: boolean; body?: boolean | number | RiderBody; plantFloor?: number; stanceDeep?: boolean; tableSpeed?: number; ankleLever?: boolean; railTable?: RailTable } = {}): { y: YawPlant; t: TwistPlant } {
   // Step 3.4m (`?plantFloor`): the lowest row of `PLANT_SPEEDS` the water's twelve derivatives may be read at. Only
   // the table lookup moves — `speed` itself still enters the kinematic rows, the rail correction, the board's inertia
   // and the heave plant at its true value, as it always did.
@@ -764,7 +803,10 @@ export function plantAt(speed: number, depth: number, opts: { rollInertia?: numb
   // Step 3.2f: the rail's own correction (`railCorrection`), so the schedule covers carving as it covers speed and stance.
   // Step 3.2p: `sink` reads the HELD table instead (`frozenCorrection`) and carries the board's heave and pitch as four
   // more states, which is the only consistent pair: the free table has the re-trim folded in already.
-  const c = opts.sink ? frozenCorrection(water, opts.rail ?? 0) : railCorrection(water, opts.rail ?? 0);
+  // Step 3.9v phase 2 (`railTable`, `DesignWeights.railRows`, `?fastRail`): the free table's correction read from that
+  // rail table. Omitted, today's, bit for bit. The held table has no rows above 9 m/s, so the two are not combined.
+  if (opts.sink && opts.railTable !== undefined && opts.railTable !== TODAY_RAIL) throw new Error('plantAt: a rail table other than today\'s does not combine with sink (the held table has no rows above 9 m/s)');
+  const c = opts.sink ? frozenCorrection(water, opts.rail ?? 0) : railCorrection(water, opts.rail ?? 0, opts.railTable);
   const scaled = { roll: lab.roll.map((x, k) => (x + c.roll[k]) * s[k]), slip: lab.slip.map((x, k) => (x + c.slip[k]) * s[3 + k]), yaw: lab.yaw.map((x, k) => (x + c.yaw[k]) * s[6 + k]), rate: lab.rate.map((x, k) => (x + c.rate[k]) * s[9 + k]) };
   // Step 3.5b (shipped since 3.5c): the ladder reads the tuck's row too, so a depth past 0.30 m is no longer clamped
   // onto Compress's pendulum, inertia and bank limit. Omitted, the three rows and the 0.30 m clamp as they shipped.
@@ -800,7 +842,7 @@ export function plantAt(speed: number, depth: number, opts: { rollInertia?: numb
  * returns. `opts` are the shipped call's (the rider body, the floor, the ladder, the rail); with every multiplier 1 the
  * plant is that call's, bit for bit (`measuredPicture.test.ts`).
  */
-export function measuredPlantAt(speed: number, depth: number, opts: { rail?: number; body?: boolean | RiderBody; plantFloor?: number; stanceDeep?: boolean },
+export function measuredPlantAt(speed: number, depth: number, opts: { rail?: number; body?: boolean | RiderBody; plantFloor?: number; stanceDeep?: boolean; railTable?: RailTable },
   table: typeof MEASURED_PICTURE = MEASURED_PICTURE): { y: YawPlant; t: TwistPlant } {
   return multipliedPlantAt(speed, depth, measuredMultipliers(speed, depth, table), opts);
 }
@@ -810,7 +852,7 @@ export function measuredPlantAt(speed: number, depth: number, opts: { rail?: num
  * is the shipped call's, bit for bit.
  */
 export function multipliedPlantAt(speed: number, depth: number, m: Required<MeasuredMultipliers>,
-  opts: { rail?: number; body?: boolean | RiderBody; plantFloor?: number; stanceDeep?: boolean }): { y: YawPlant; t: TwistPlant } {
+  opts: { rail?: number; body?: boolean | RiderBody; plantFloor?: number; stanceDeep?: boolean; railTable?: RailTable }): { y: YawPlant; t: TwistPlant } {
   const deep = opts.stanceDeep ?? true;
   const st = stanceAt(depth, deep);
   const bi = boardInertiaAt(speed);
@@ -821,6 +863,8 @@ export function multipliedPlantAt(speed: number, depth: number, m: Required<Meas
   const { y, t } = plantAt(speed, depth, {
     rail: opts.rail ?? 0, ...(body !== undefined ? { body } : {}), ...(opts.plantFloor !== undefined ? { plantFloor: opts.plantFloor } : {}), stanceDeep: deep,
     scales, rollInertia: bi.roll * m.Ix, yawInertia: bi.yaw * m.Iz, twistStiffness: TWIST_STIFFNESS * m.kt, twistDamping: TWIST_DAMPING * m.ct,
+    // Step 3.9v phase 2: the rail table, only when one is given.
+    ...(opts.railTable !== undefined ? { railTable: opts.railTable } : {}),
   });
   y.riderYawInertia *= m.lower;
   t.inertia *= m.upper;
@@ -1124,6 +1168,16 @@ export interface DesignWeights {
    * height. A model correction that follows the body; no motor, bound, gain weight or sense changes. Omitted: today's.
    */
   ankleLever?: boolean;
+  /**
+   * **Step 3.9v phase 2: the rail table with the measured rows above 11.0 or 10.5 m/s** (`?fastRail=on|early`;
+   * `docs/research/stability/fast-rail/BRIEF.md`, the evidence `docs/research/stability/carve-falls/README.md` §10).
+   * Every design's rail correction (`plantAt`, through `scheduledDesign`) and the rider's pull (`railPull` in
+   * `AttachedRider`) read `railTableFor`'s table: `'G12b'` (`on`) today's up to 11.0 m/s and 3.9q phase 4's measured
+   * rows above it; `'G12'` (`early`) the same from 10.5 m/s (`railRows.ts`). The weights, the delay, the senses and every
+   * bound are unchanged. Omitted (and omitted by default): today's table, and the cache's key the shipped one. It is
+   * refused with `heaveSense`.
+   */
+  railRows?: RailRows;
 }
 /**
  * The two new senses' noise (step 3.2p):
@@ -1649,21 +1703,25 @@ export function scheduledDesign(speed: number, depth: number, rail = 0, weights?
     const twist: { twistStiffness: number; twistDamping: number } | undefined = legs ? { twistStiffness: legs.stiffness, twistDamping: legs.damping } : undefined;
     // Step 3.8c (`ankleLever`): the ankle by the body's law at each knot. Omitted, nothing is spread and the call is the shipped one.
     const lever: { ankleLever: true } | undefined = w.ankleLever ? { ankleLever: true } : undefined;
-    const { y, t } = w.picture === 'measured' ? measuredPlantAt(speed, depth, { rail, ...(body !== undefined ? { body } : {}), ...floor, ...ladder })
-      : deepM ? multipliedPlantAt(speed, depth, deepM, { rail, ...(body !== undefined ? { body } : {}), ...floor, ...ladder })
-      : plantAt(speed, depth, { rail, sink: w.heaveSense, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face, ...twist, ...lever });
+    // Step 3.9v phase 2 (`railRows`, `?fastRail`): the rail's correction read from that table (`railTableFor`) on every
+    // plant below, through the same weights the cache's key carries, so each table's designs are kept apart. Omitted,
+    // nothing is spread and every call is the shipped one.
+    const railT: { railTable: RailTable } | undefined = w.railRows !== undefined ? { railTable: railTableFor(w) } : undefined;
+    const { y, t } = w.picture === 'measured' ? measuredPlantAt(speed, depth, { rail, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...railT })
+      : deepM ? multipliedPlantAt(speed, depth, deepM, { rail, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...railT })
+      : plantAt(speed, depth, { rail, sink: w.heaveSense, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face, ...twist, ...lever, ...railT });
     // Step 3.6d (`designDelay`): the design built for that many ticks; at −1 the shipped call.
     d = WOBBLE.designDelay < 0 ? design(y, t, w) : design(y, t, w, WOBBLE.designDelay * CONTROL_STEP);
     // Step 3.8b (`twistLegsPart`, a diagnostic): one half of the design on the legs' picture, the other on today's twist.
     if (twist && w.twistLegsPart !== undefined) {
-      const today = plantAt(speed, depth, { rail, sink: w.heaveSense, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face });
+      const today = plantAt(speed, depth, { rail, sink: w.heaveSense, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face, ...railT });
       const other = WOBBLE.designDelay < 0 ? design(today.y, today.t, w) : design(today.y, today.t, w, WOBBLE.designDelay * CONTROL_STEP);
       d = w.twistLegsPart === 'estimate' ? { ...d, k: other.k } : { ...other, k: d.k };
     }
     if (w.heaveSense && (w.heaveGains ?? 'free') === 'free' && d.phi.length > N_STATE) {
       // The gains stay the shipped ones, designed on the free plant, with no gain on the four board states: the rider
       // feels and anticipates the board, and does not try to steer it. `DesignWeights.heaveGains` has the measurement.
-      const ten = plantAt(speed, depth, { rail, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face, ...twist, ...lever });
+      const ten = plantAt(speed, depth, { rail, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face, ...twist, ...lever, ...railT });
       const gains = WOBBLE.designDelay < 0 ? design(ten.y, ten.t, { ...w, heaveSense: false })
         : design(ten.y, ten.t, { ...w, heaveSense: false }, WOBBLE.designDelay * CONTROL_STEP);
       const pad = new Array<number>(d.phi.length - N_STATE).fill(0);
