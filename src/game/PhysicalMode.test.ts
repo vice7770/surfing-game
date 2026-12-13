@@ -2140,11 +2140,17 @@ describe('PhysicalMode', () => {
       waves: 'peeling', swell, tide: 'mid', wind: 'calm', time: 'midday',
     }, { stage: 2, compute: 'cpu' });
     mode.camera.resize(16 / 9);
+    const draw = vi.spyOn(mode.surfer, 'update');
     const launch = async (seed: number) => {
       expect(await mode.start(settings, seed, water, quick)).toBe(true);
       mode.update(0);
       const { camera } = mode.camera;
       camera.updateMatrixWorld();
+      // The playtest waits here without another advance. Its very first
+      // drawn pose must match its first snapshot, including the hands.
+      const posed = draw.mock.lastCall![0];
+      expect(posed).toMatchObject({ phase: 'prone', heading: 0, steer: 0, stroking: 0, yawRate: 0, speed: 0 });
+      expect(mode.camera.view).toBe('front');
       expect(mode.camera.swing).toBe(0);
       expect(mode.host!.snapshot.rider[RIDER_SNAPSHOT.heading]).toBeCloseTo(0, 9);
       expect(mode.screenSteer(1)).toBe(1);
@@ -2172,9 +2178,11 @@ describe('PhysicalMode', () => {
         mode.screenSteer(0);
         expect(mode.screenSteer(1)).toBe(-1);
         expect(mode.camera.swing).toBeGreaterThan(0);
+        mode.defaultView = seed === 1 ? 'side' : 'overview';
         expect(await launch(seed)).toEqual(first);
       }
     } finally {
+      draw.mockRestore();
       mode.stop();
       water.dispose();
     }

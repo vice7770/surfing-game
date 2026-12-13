@@ -201,6 +201,7 @@ export const EN = {
   'cond.time.dawn': 'Dawn',
   'cond.time.midday': 'Midday',
   'cond.time.sunset': 'Sunset',
+  'hud.prompt.startWave': '{height} · Hold {paddle} to start the wave',
   'hud.prompt.paddle': 'Hold {paddle} to paddle into a wave',
   'hud.prompt.timeTakeoff': 'Hold {paddle} + {popUp} to pop up on cue',
   'hud.prompt.holdTakeoff': 'Keep holding {paddle} + {popUp} until you stand',

@@ -2005,7 +2005,18 @@ export class PhysicalMode {
     // previous one. Its first pose has no velocity or steering history.
     this.followedAt.seaTime = Number.NaN;
     this.steerHeld = 0;
-    this.chosenView = this.defaultView;
+    if (this.poolWave) {
+      // The launch frame is held until the first paddle stroke. It has no
+      // advance() to overwrite the previous turn or finish the pose blend.
+      this.steerSent = 0;
+      this.paddling = this.asking = this.diving = false;
+      this.riderMotion.reset();
+      this.holds.reset();
+      this.surfer.skinned?.resetMotion();
+    }
+    // Side and Overview project the nose of a straight board to the right.
+    // Start the peeling pool in Front, leaving the saved view unchanged.
+    this.chosenView = this.poolWave ? 'front' : this.defaultView;
     this.camera.setView(this.homeView);
     return true;
   }

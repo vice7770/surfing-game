@@ -637,6 +637,11 @@ class SurfGame {
     this.beachCamera.updateMatrixWorld();
   }
 
+  /** The size of the wave waiting for the first stroke, in metres. */
+  get readyWaveHeight(): number | undefined {
+    return this.waitingForPaddle ? this.physicalMode.poolWave?.height : undefined;
+  }
+
   /** The physical ride's status, while a rider is on the water. */
   get rideStatus(): SurfZoneStatus['ride'] | undefined {
     return this.physicalMode.host?.snapshot.status.ride;
