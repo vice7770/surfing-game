@@ -23,6 +23,59 @@ describe('Peeling tube controls', () => {
   const approaching = { phase: 'prone', wave, cue: false };
   const standing = { phase: 'standing', wave, cue: false };
 
+  it('clears loaded ramps, held keys and a queued pop-up on a pool restart', () => {
+    const { controls, key } = setup();
+    for (const code of ['KeyD', 'KeyS', 'Space', 'Enter']) key('keydown', code);
+    expect(controls.rideRequest(0.3, false, approaching)).toMatchObject({ sprint: true, steer: 1, duckDive: 1 });
+    expect(controls.poolTakeoff).toBe('waiting');
+    expect(controls.rideRequest(1.1, true, standing)).toMatchObject({ steer: 1, trim: -1, compress: 1 });
+    controls.requestGetUp();
+    controls.resetPoolLineup();
+    key('keydown', 'KeyD', true);
+    expect(controls.lastRequest).toMatchObject({ steer: 0, trim: 0, compress: 0 });
+    expect(controls.rideRequest(1 / 60, false, approaching)).toMatchObject({
+      paddle: false, popUp: false, sprint: false, steer: 0, trim: 0, compress: 0, duckDive: 0,
+    });
+    for (const code of ['Space', 'Enter']) {
+      key('keyup', code);
+      key('keydown', code);
+    }
+    controls.rideRequest(1 / 60, false, approaching);
+    expect(controls.poolTakeoff).toBe('waiting');
+    expect(controls.rideRequest(1 / 60, false, { ...approaching, cue: true }).popUp).toBe(true);
+  });
+
+  it('ignores a held DualSense turn, camera and trigger until each is released or reversed', () => {
+    const { controls, setPads, target } = setup();
+    setPads([{ ...pad([7, 0, 15, 13]), kind: 'dualsense', axes: [1, 0, -1, 1] }]);
+    controls.enabled = false;
+    controls.poll();
+    controls.resetPoolLineup();
+    controls.enabled = true;
+    target.dispatchEvent(new Event('blur'));
+    controls.poll();
+    expect(controls.input).toEqual({ paddle: false, steer: 0, getUp: false });
+    expect(controls.cameraSwing).toBe(0);
+    expect(controls.rideRequest(0.1, false, approaching)).toMatchObject({ popUp: false, reel: false, steer: 0, duckDive: 0 });
+    expect(controls.rideRequest(0.2, true, standing)).toMatchObject({ trim: 0, compress: 0, steer: 0 });
+    setPads([{ ...pad([15]), axes: [-1, 0, -0.5, 0] }]);
+    controls.poll();
+    expect(controls.input.steer).toBe(-1);
+    expect(controls.cameraSwing).toBe(0);
+    setPads([pad([7, 0, 15])]);
+    controls.poll();
+    expect(controls.input).toEqual({ paddle: true, steer: 0, getUp: true });
+    controls.rideRequest(1 / 60, false, approaching);
+    expect(controls.poolTakeoff).toBe('waiting');
+    setPads([{ ...pad([14]), axes: [0, 0, -1, 0] }]);
+    controls.poll();
+    expect(controls.input.steer).toBe(-1);
+    expect(controls.cameraSwing).toBe(-1);
+    setPads([pad([15])]);
+    controls.poll();
+    expect(controls.input.steer).toBe(1);
+  });
+
   it('builds a held paddle into a sprint on approach and respects the reserve', () => {
     const { controls, key } = setup();
     key('keydown', 'Space');

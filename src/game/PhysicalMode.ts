@@ -2001,6 +2001,10 @@ export class PhysicalMode {
     this.edgeBand ??= new EdgeBand(water, this.farField);
     this.farField.attachRim(this.edgeBand.rimUniforms);
     this.edgeBand.setSpot(this.atPool ? undefined : { zone: tank.zoneInner - tank.offshore });
+    // A replacement sea can start at the same clock reading as the
+    // previous one. Its first pose has no velocity or steering history.
+    this.followedAt.seaTime = Number.NaN;
+    this.steerHeld = 0;
     this.chosenView = this.defaultView;
     this.camera.setView(this.homeView);
     return true;
@@ -2152,7 +2156,8 @@ export class PhysicalMode {
     this.follow.position.y = fallen ? rider[RIDER_SNAPSHOT.points + 1] : pose[1];
     this.follow.position.z = fallen ? rider[RIDER_SNAPSHOT.points + 2] : pose[2];
     this.follow.heading = riding ? rider[RIDER_SNAPSHOT.heading] : 0;
-    this.follow.peelingRide = !!this.poolWave && (status.ride?.phase === 'landing' || status.ride?.phase === 'standing');
+    this.follow.peelingPool = !!this.poolWave;
+    this.follow.peelingRide = this.follow.peelingPool && (status.ride?.phase === 'landing' || status.ride?.phase === 'standing');
     this.followMotion(host, time);
     this.camera.update(host, this.focus, dt, pose[7] > 0 ? this.follow : undefined);
     if (refreshVisuals) {

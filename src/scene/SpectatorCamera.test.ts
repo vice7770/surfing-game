@@ -5,6 +5,25 @@ import { SWING_EASE, SWING_RATE, SpectatorCamera, swingRate, type FollowTarget, 
 const scene = { heightAt: () => 0.2, bedAt: () => -3 };
 
 describe('SpectatorCamera', () => {
+  it('centres the peeling lineup even when the diagonal crest is off to one side', () => {
+    const view = new SpectatorCamera();
+    const position = { x: 80, y: 0, z: -213 };
+    const follow = { position, heading: 0, peelingPool: true, peelingRide: false,
+      crest: { x: 85, y: 1.8, z: -228 }, velocity: { x: 0.1, y: 0, z: 0 } };
+    view.resize(16 / 9);
+    view.setView('front');
+    view.update(scene, position, 0, follow);
+    view.camera.updateMatrixWorld();
+    for (const z of [-0.9, 0.9]) {
+      expect(new Vector3(position.x, 0, position.z + z).project(view.camera).x).toBeCloseTo(0, 9);
+    }
+    follow.peelingRide = true;
+    view.update(scene, position, 1 / 60, follow);
+    expect(Math.abs(view.camera.position.x - position.x)).toBeLessThan(0.1);
+    for (let i = 0; i < 180; i++) view.update(scene, position, 1 / 60, follow);
+    expect(view.camera.position.x).toBeLessThan(position.x - 5);
+  });
+
   it('eases closer on the peeling face and releases the lens for the next view', () => {
     const view = new SpectatorCamera();
     const target = { position: { x: 0, y: 0, z: 0 }, heading: 0, peelingRide: false };

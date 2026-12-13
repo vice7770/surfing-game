@@ -17,6 +17,8 @@ function isRideView(view: SpectatorView): view is RideView {
 
 /** What the ride view follows: the board's position and heading (radians from +z toward +x). */
 export interface FollowTarget {
+  /** In the peeling pool, sight straight up the board before moving out to the shoulder. */
+  peelingPool?: boolean;
   /** Popping up or riding the peeling pool face, as opposed to paddling or swimming. */
   peelingRide?: boolean;
   position: { x: number; y: number; z: number };
@@ -225,12 +227,16 @@ export class SpectatorCamera {
         // while riding (waves run toward +z). It leads a moving rider, holds its
         // height through drops, and tilts toward the crest.
         this.followHeight = this.settled ? this.followHeight + (p.y - this.followHeight) * (1 - Math.exp(-dt / FRONT_HEIGHT_TIME)) : p.y;
-        const x = p.x + (follow.velocity?.x ?? 0) * FRONT_LEAD;
+        // The usual three-quarter view makes a straight board point to the
+        // right. Keep the nose and tail centred at the pool start, then ease
+        // out to the open side with the lens as the rider plants their feet.
+        const frame = this.rideFrame;
+        const side = follow.peelingPool ? frame : 1;
+        const x = p.x + (follow.velocity?.x ?? 0) * FRONT_LEAD * side;
         const z = p.z + (follow.velocity?.z ?? 0) * FRONT_LEAD;
         pivotX = x;
         pivotZ = z;
-        const frame = this.rideFrame;
-        swingAbout(this.desired.set(x + FRONT_SIDE - 0.6 * frame, 0, z + FRONT_SHOREWARD - 1.1 * frame), x, z, swing);
+        swingAbout(this.desired.set(x + FRONT_SIDE * side - 0.6 * frame, 0, z + FRONT_SHOREWARD - 1.1 * frame), x, z, swing);
         this.desired.y = Math.max(scene.heightAt(this.desired.x, this.desired.z) + 1.5, this.followHeight + FRONT_HEIGHT - 1.8 * frame);
         swingAbout(this.target.set(x - 0.43 * frame, this.followHeight + 0.4 + 0.28 * frame, z - FRONT_LOOK_SEAWARD + 4.95 * frame), x, z, swing);
         // Waves run toward +z, so the crest is seaward of the rider by the rider's z less the crest's. The
@@ -239,6 +245,7 @@ export class SpectatorCamera {
         const { crest } = follow;
         if (crest) this.leanWanted.set(crest.x, crest.y, crest.z).sub(this.target).multiplyScalar((1 - 0.8 * frame) * crestLean(p.z - crest.z) * Math.max(0, Math.cos(swing)));
         else this.leanWanted.set(0, 0, 0);
+        this.leanWanted.x *= side;
         this.lean.lerp(this.leanWanted, this.settled ? 1 - Math.exp(-FOLLOW_RATE * dt) : 1);
         this.target.add(this.lean);
       } else if (view === 'behind') {

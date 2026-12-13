@@ -540,9 +540,10 @@ class SurfGame {
     this.physicalMode.defaultView = camera;
     const water = { stage: this.graphics?.stage ?? 2, compute: this.graphics?.compute ?? 'auto' } as const;
     const started = await this.startPhysical(seed, physicalSettingsFor(spot, conditions, water), { sun: TIMES[conditions.time], rider: true });
-    // Allow time to pick up the pad on a direct playtest link. Regular
-    // sessions, the lab, recordings and demos keep their live clock.
-    if (started && this.physicalMode.poolWave && demoMode === null && devFlag('physical') && devParam('peeling') === conditions.swell) {
+    // The solo peeling pool always launches on the first paddle stroke,
+    // whether reached from the menu, a playtest link or a retry.
+    if (started && this.physicalMode.poolWave && demoMode === null) {
+      controls.resetPoolLineup();
       this.waitingForPaddle = true;
       this.stillFrame.reset();
     }

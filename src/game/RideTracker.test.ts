@@ -22,6 +22,17 @@ function feed(tracker: RideTracker, sequence: RideFrame[]) {
 }
 
 describe('RideTracker', () => {
+  it('keeps a completed run once when a new worker replaces the wave on retry', () => {
+    const tracker = new RideTracker();
+    const riding = frames('standing', 2, 4, start);
+    feed(tracker, riding);
+    expect(tracker.endForRetry()).toMatchObject({ outcome: 'ended', reason: 'ride.reason.retry', topSpeed: 4 });
+    expect(tracker.endForRetry()).toBeUndefined();
+    tracker.reset();
+    expect(feed(tracker, [start, ...riding])).toHaveLength(0);
+    expect(tracker.endForRetry()?.seconds).toBeCloseTo(2, 1);
+  });
+
   it('measures a ride from standing until the lip knocks the rider off', () => {
     const tracker = new RideTracker();
     const paddling = frames('prone', 2, 1.5, start);

@@ -2133,6 +2133,53 @@ describe('PhysicalMode', () => {
     mode.stop();
   }, 60_000);
 
+  it.each(['big', 'small'] as const)('restarts the %s peeling wave straight after a hard right turn', async swell => {
+    const water = new WaterSurface(new FlatSurfaceSource());
+    const mode = new PhysicalMode(new Scene());
+    const settings = physicalSettingsFor('pool', {
+      waves: 'peeling', swell, tide: 'mid', wind: 'calm', time: 'midday',
+    }, { stage: 2, compute: 'cpu' });
+    mode.camera.resize(16 / 9);
+    const launch = async (seed: number) => {
+      expect(await mode.start(settings, seed, water, quick)).toBe(true);
+      mode.update(0);
+      const { camera } = mode.camera;
+      camera.updateMatrixWorld();
+      expect(mode.camera.swing).toBe(0);
+      expect(mode.host!.snapshot.rider[RIDER_SNAPSHOT.heading]).toBeCloseTo(0, 9);
+      expect(mode.screenSteer(1)).toBe(1);
+      // A straight board has both ends on the centre line of the Front view.
+      for (const z of [-0.9, 0.9]) {
+        const point = new Vector3(0, 0, z).applyQuaternion(mode.board.quaternion).add(mode.board.position);
+        expect(point.project(camera).x).toBeCloseTo(0, 6);
+      }
+      const start = [mode.host!.snapshot.status.seaTime, ...mode.board.position.toArray()];
+      mode.advance(60, { paddle: true, popUp: false, steer: 0 });
+      mode.update(1 / 60);
+      return [...start, ...mode.board.position.toArray(), mode.host!.snapshot.rider[RIDER_SNAPSHOT.heading]];
+    };
+    try {
+      const first = await launch(1);
+      for (const seed of [1, 2]) {
+        // Leave the previous session with right steer, a swung camera, and
+        // the opposite input mapping. Exercise both Replay and New wave.
+        mode.advance(105, { paddle: true, popUp: false, steer: 1 });
+        mode.setRideView('behind');
+        mode.update(1 / 60);
+        mode.camera.steerSwing(1, 0.2);
+        mode.update(1 / 60);
+        mode.camera.camera.updateMatrixWorld();
+        mode.screenSteer(0);
+        expect(mode.screenSteer(1)).toBe(-1);
+        expect(mode.camera.swing).toBeGreaterThan(0);
+        expect(await launch(seed)).toEqual(first);
+      }
+    } finally {
+      mode.stop();
+      water.dispose();
+    }
+  }, 30_000);
+
   it.each(['peeling', 'training'] as const)('uses the correct rider clock after a late %s pool snapshot', async waves => {
     const water = new WaterSurface(new FlatSurfaceSource());
     const mode = new PhysicalMode(new Scene());

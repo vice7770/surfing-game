@@ -450,10 +450,16 @@ export class App {
     if (current === 'ride' || current === 'beach' || current === 'wavelab' || (current === 'lesson' && !this.lessonOverlay)) this.go('pause');
   }
 
-  /** R: in the Surf School the same wave again; in Surf, paddle out again. */
+  /** R or Triangle restarts the same wave in Surf School and the solo peeling pool. */
   retry(): void {
     if (this.stack.base === 'lesson') {
       if (!this.lessonOverlay && this.lessonFlow?.retry()) void this.restartAttempt();
+      return;
+    }
+    // Relaunch the machine as well as the board. Dropping the rider on
+    // the moving face mid-cycle gives them the wrong current and heading.
+    if (!this.online && this.stack.base === 'ride' && this.surfChoice.spot === 'pool' && this.surfChoice.conditions.waves === 'peeling') {
+      void this.startSession('ride', true);
       return;
     }
     this.game.quickRetry();
@@ -714,10 +720,7 @@ export class App {
     if (!showsEndCard(result)) return;
     const scoring = score !== undefined ? { score, bestTwo: bestTwo(this.sessionScores) } : undefined;
     this.endCard = createRideEndCard(endCardModel(result, records, this.settings.value.gameplay.units, scoring), {
-      replay: () => {
-        this.game.quickRetry();
-        this.noteRetry();
-      },
+      replay: () => this.retry(),
       newWave: () => this.nextWave(),
       changeSpot: () => this.changeSpot(),
       menu: () => this.quitToMenu(),
@@ -867,7 +870,7 @@ export class App {
   private readonly walkBeach = () => this.startSession('beach');
 
   /** Only one Canyon beach or surf start can own the loading card at a time. */
-  private readonly startSession = oncePerFlight(async (scene: 'ride' | 'beach') => {
+  private readonly startSession = oncePerFlight(async (scene: 'ride' | 'beach', retry?: boolean) => {
     const { spot, conditions } = this.surfChoice;
     if (scene === 'beach' && spot !== 'canyon') return;
     this.ui.querySelector('.beach-load-error')?.remove();
@@ -885,6 +888,9 @@ export class App {
         }
         return;
       }
+      // A fresh worker has no reset counter from the preceding ride.
+      const ended = retry ? this.tracker.endForRetry() : undefined;
+      if (ended) this.finishRide(ended);
       this.hideEndCard();
       this.tracker.reset();
       this.scene = scene;

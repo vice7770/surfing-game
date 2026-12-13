@@ -68,6 +68,7 @@ const POOL_CATCH_SECONDS = 2.05;
 const POOL_TRIM_STEER = 0.28;
 const POOL_TURN_HOLD = 0.65;
 const POOL_PLANT_SECONDS = 0.2;
+const IDLE_RIDE: RideInput = { paddle: false, popUp: false, steer: 0, trim: 0, crouch: 0, compress: 0, snap: 0, hand: false, duckDive: 0, reel: false };
 const NO_INPUT: BoardInput = { paddle: false, steer: 0, getUp: false };
 
 /**
@@ -77,6 +78,8 @@ const NO_INPUT: BoardInput = { paddle: false, steer: 0, getUp: false };
  */
 export class Controls {
   private readonly held = new Set<string>();
+  private readonly lineupKeys = new Set<string>();
+  private readonly lineupHeld = new Map<string, { buttons: boolean[]; axes: number[] }>();
   private padHeld = new Set<Action>();
   private padPrevious = new Set<Action>();
   private padSteerValue = 0;
@@ -109,7 +112,7 @@ export class Controls {
   /** Keys held → the ride's axes, ramped (spec P9). */
   private readonly ramps = { steer: new AxisRamp(), trim: new AxisRamp(), crouch: new AxisRamp(), compress: new AxisRamp(), snap: new AxisRamp(), duckDive: new AxisRamp() };
   /** The latest ride request, for the hints to see what the player holds. */
-  lastRequest: RideInput = { paddle: false, popUp: false, steer: 0, trim: 0, crouch: 0, compress: 0, snap: 0, hand: false, duckDive: 0, reel: false };
+  lastRequest: RideInput = { ...IDLE_RIDE };
   private getUpRequested = false;
   private active = true;
   /** The device the player last pressed something on, so hints can name its keys or buttons. */
@@ -132,7 +135,9 @@ export class Controls {
     this.handover = environment.stanceHandover !== 'old';
     target.addEventListener('keydown', (event) => this.keyDown(event as KeyboardEvent));
     target.addEventListener('keyup', (event) => {
-      this.held.delete((event as KeyboardEvent).code);
+      const { code } = event as KeyboardEvent;
+      this.held.delete(code);
+      this.lineupKeys.delete(code);
     });
     target.addEventListener('blur', () => this.release());
     const page = environment.document ?? globalThis.document;
@@ -325,9 +330,53 @@ export class Controls {
   requestGetUp(): void { this.getUpRequested = true; }
   consumeGetUp(): void { this.getUpRequested = false; }
 
+  /** A solo pool restart discards the previous ride's inputs, even while the player is still holding them. */
+  resetPoolLineup(): void {
+    for (const code of this.held) this.lineupKeys.add(code);
+    this.release();
+    this.compressStale = false;
+    for (const ramp of Object.values(this.ramps)) ramp.reset();
+    this.lastRequest = { ...IDLE_RIDE };
+    this.lineupHeld.clear();
+    const settings = this.stick();
+    this.pads().forEach((pad, index) => {
+      const deadzone = pad.kind === 'steam' ? settings.deadzoneSteam : settings.deadzoneGamepad;
+      const axes = pad.axes.map(value => Math.abs(value) > deadzone ? Math.sign(value) : 0);
+      const buttons = pad.buttons.map((pressed, i) => pressed || (pad.values?.[i] ?? 0) >= TRIGGER_REST);
+      if (buttons.some(Boolean) || axes.some(Boolean)) this.lineupHeld.set(padKey(pad, index), { buttons, axes });
+    });
+  }
+
+  /** Accept other buttons immediately, and each old stick axis once it centres or reverses. */
+  private freshPads(pads: PadState[]): PadState[] {
+    if (!this.lineupHeld.size) return pads;
+    const settings = this.stick();
+    for (const key of this.lineupHeld.keys()) {
+      if (!pads.some((pad, index) => padKey(pad, index) === key)) this.lineupHeld.delete(key);
+    }
+    return pads.map((pad, index) => {
+      const key = padKey(pad, index);
+      const held = this.lineupHeld.get(key);
+      if (!held) return pad;
+      const deadzone = pad.kind === 'steam' ? settings.deadzoneSteam : settings.deadzoneGamepad;
+      const axes = pad.axes.map((value, i) => {
+        if (value * held.axes[i] > deadzone) return 0;
+        held.axes[i] = 0;
+        return value;
+      });
+      const buttons = pad.buttons.map((pressed, i) => {
+        if (!pressed && (pad.values?.[i] ?? 0) < TRIGGER_REST) held.buttons[i] = false;
+        return pressed && !held.buttons[i];
+      });
+      const values = pad.values?.map((value, i) => held.buttons[i] ? 0 : value);
+      if (!held.buttons.some(Boolean) && !held.axes.some(Boolean)) this.lineupHeld.delete(key);
+      return { ...pad, axes, buttons, values };
+    });
+  }
+
   /** Read the gamepads once a frame: new presses fire, held buttons are kept, and the pad touched last drives the sticks. */
   poll(): void {
-    const pads = this.pads();
+    const pads = this.freshPads(this.pads());
     const now = heldActions(new Set(), pads, this.bindings());
     this.driving = drivingPad(pads, this.driving);
     const pad = pads.find((pad, index) => padKey(pad, index) === this.driving);
@@ -367,6 +416,9 @@ export class Controls {
     if (!this.active) return;
     const actions = heldActions(new Set([event.code]), [], this.bindings());
     if (actions.size > 0 || event.code === 'Space') event.preventDefault();
+    // A held key can keep auto-repeating after its original press was cleared by a restart.
+    if (event.repeat && this.lineupKeys.has(event.code)) return;
+    this.lineupKeys.delete(event.code);
     if (!event.repeat && !this.held.has(event.code)) for (const action of actions) this.press(action);
     this.held.add(event.code);
   }
