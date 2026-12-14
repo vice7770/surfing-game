@@ -5,6 +5,24 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-14, about 00:40 UTC (surfer track): 3.9v phase 2 is reviewed by the orchestration and served for his ride. 5193 serves `claude/fast-rail` 0bc120bd.**
+  - **The branch:** his build e95c2659, plus 3.9v's docs and probe, plus the switch. The code is 68872c77 and the evidence 18fa7c16; the commits above them change only the review document.
+  - **The switch:** `fastRail`, off by default and pinned off in online rooms.
+    - `on` is G12b: 3.9q phase 4's measured rail rows above 11.0 m/s through the water, today's table below.
+    - `early` is G12: the same from 10.5 m/s.
+  - **His ride:** his address plus `&fastRail=on`. Without it, the same build rides as today.
+  - **The orchestration's review** is `docs/research/stability/fast-rail/orchestration-review.md`, with its own scripts.
+    - **The code** stays in scope.
+    - **The bench rows** are identical as text in every data kind: off equals phase 1's A0, `on` equals G12b and `early` equals G12. Only the process records differ.
+    - **The bench rides his address,** minus `mapEdge`.
+    - **Full stability with the switch on:** 4 regressions (two tall, two Snap, none in Compress) and 20 improvements. Big waves' balance falls are 42 against 52.
+    - **Every ride that departs from today's departs only above 11.0 m/s:** 38 of 227. The four regressions depart at 11.10–11.21 m/s.
+    - **Compress:** six rides saved, and a seventh falls later.
+    - **Build and tests:** `tsc -b` passes, and 141 of 141 tests pass.
+  - **Not done:** nothing is merged into `claude/ride-look-legs`; that is his word. 5193 no longer serves main 75e68495, Codex's pool.
+  - **Next:**
+    - His ride on 5193.
+    - Then, under rule 20, the stall a few seconds after a turn.
 - **Status, 2026-12-13, about 22:10 UTC (surfer track): 3.9v phase 2 dispatched at his "Yes, build it" (about 22:05 UTC, in the orchestration's session): the fast-turn hold (G12b) goes into `src` behind `?fastRail=on|early`, off by default.**
   - **What he chose:** "Build the fast-turn hold for you to ride?", recommended "Yes, G12b (from about 40 km/h)", with `3.9v-g12.png`.
     - Falls in sharp turns at speed: 44 → 13 of 180. No ride under 40 km/h changes.
