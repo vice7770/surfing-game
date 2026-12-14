@@ -58,10 +58,10 @@
       - the pop-up study: measure first, Opus at high effort, bench only, with the shorter pop-up as a probe knob.
     - The one he does not pick comes back to him after the reset.
     - Usage was 94 % weekly at 19:55 UTC, resetting on 2026-12-15 at 14:00 UTC, so probably only one round fits before then.
-    - Nothing is dispatched before his word.
+    - **His answer,** about 19:59 UTC: "Yes, build and test". The wave top runs first (the orchestration's 20:06 entry above). The pop-up study is not dispatched; it goes back to him after the reset.
     - If the pop-up study goes ahead, its brief cites a source for "real pop-ups take about 0.8 s". It judges by kept board, stand made and falls before 2 s, not by the 8 s count.
   - **Records:**
-    - How the Surfer Moves v124 (df5b5a60; page 1797278353-09ac);
+    - How the Surfer Moves v124 (df5b5a60; page 1797278353-09ac), and v125 (8b464cdf; page 1797278761-3a3d) with W5's measure of the top and his answer;
     - the consult log, `claude/the-record` da38065a, with the orchestration's signed review.
 - **Status, 2026-12-14, about 18:05 UTC (orchestration): his "Yes, start it" (18:02 UTC) opens W5, "the top of the wave gives speed", on the wave track. It measures first, starting with the water-physics advisor's read.**
   - **His words** (about 17:30 UTC): "one opinion about the lost of speed, the turn is getting close. The turn speed still needs speed. But the issue also is after the turn and staying at the top part of the wave there is no speed gain. I think you know this by the graphics you published". At 18:02 UTC he answered "Yes, start it" to "Start a round to make the top of the wave give speed?".
