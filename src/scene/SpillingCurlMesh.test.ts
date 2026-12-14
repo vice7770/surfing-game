@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { CURL_CAPACITY, CURL_FIELD, CURL_STRIDE, SPILLING_CURL, impactTime } from '../wave/SpillingCurl';
 import { CURL_POINTS, CURL_VERTICES, SpillingCurlMesh, buildCurlRibbon, createCurlRibbon, curlPixelScale, lipFlight, type CurlRibbon } from './SpillingCurlMesh';
 import { WaterSurface, type SurfaceSource } from './WaterSurface';
+import { SPOT_OPTICS } from './waterOptics';
+import type { CrestSpray } from './water/crestSpray';
 import { HAZE_ROUTES } from './water/hazeLand';
 
 const grid = { xMin: 0, zMin: 0, spacing: 1, nx: 8, nz: 8 };
@@ -230,6 +232,85 @@ describe('the spilling lip\'s mesh', () => {
     expect(lod(2, PEAK)[1]).toBeCloseTo(SPILLING_CURL.minLip * H, 6);
     // The front and the closing slice have left nothing to widen: they pinch to nothing.
     for (let k = PEAK; k <= TIP; k += 1) expect([lod(0, k)[0], lod(2, k)[0]]).toEqual([0, 0]);
+  });
+
+  it('lights the Canyon sheet only in Rich with foam detail and follows paused setting changes', () => {
+    const water = new WaterSurface({ ...source, cubic: true, writeFlow() {} });
+    const curl = new SpillingCurlMesh(water.materialUniforms);
+    const { mesh } = curl;
+    const renderer = { getRenderTarget: () => ({ height: 720 }) } as WebGLRenderer;
+    const prepare = () => {
+      mesh.onBeforeRender(renderer, new Scene(), new PerspectiveCamera(), mesh.geometry, mesh.material, null as never);
+      return compiled(mesh.material);
+    };
+    const spray = mesh.getObjectByName('Canyon crest spray') as CrestSpray['mesh'];
+    water.setOptics(SPOT_OPTICS.canyon);
+    water.setLook('rich');
+    curl.update(run(0.35), 5, face);
+    expect(prepare().fragment).not.toContain('lipThickness');
+    expect(spray.visible).toBe(false);
+    curl.setLook('rich');
+    const before = mesh.material.customProgramCacheKey();
+    const { vertex, fragment } = prepare();
+    expect(mesh.material.customProgramCacheKey()).not.toBe(before);
+    expect(vertex).toContain('transformed.y += max( bend');
+    expect(fragment).toContain('float sweptPath = lipThickness /');
+    expect(fragment).not.toContain('float sweptPath = vSweptSheet /');
+    expect(spray.visible).toBe(true);
+    expect(spray.material.depthWrite).toBe(false);
+    const version = mesh.material.version;
+    curl.setCrestSpray(-5, false);
+    expect(prepare().fragment).toBe(fragment);
+    expect(mesh.material.version).toBe(version);
+    expect(spray.visible).toBe(false);
+    expect(spray.geometry.instanceCount).toBe(0);
+    curl.setCrestSpray(-5, true);
+    expect(spray.geometry.instanceCount).toBeGreaterThan(0);
+    water.setFoamDetail(false);
+    expect(prepare().fragment).not.toContain('lipThickness');
+    expect(spray.geometry.instanceCount).toBe(0);
+    water.setFoamDetail(true);
+    expect(prepare().fragment).toBe(fragment);
+    expect(spray.visible).toBe(true);
+    water.setOptics(SPOT_OPTICS.pool);
+    expect(prepare().fragment).not.toContain('lipThickness');
+    expect(spray.visible).toBe(false);
+    curl.dispose();
+    water.dispose();
+  });
+
+  it('emits spray only on connected crest spans and leaves the input and ribbon unchanged across winds', () => {
+    const water = new WaterSurface({ ...source, cubic: true, writeFlow() {} });
+    water.setOptics(SPOT_OPTICS.canyon);
+    water.setLook('rich');
+    const curl = new SpillingCurlMesh(water.materialUniforms);
+    curl.setLook('rich');
+    const input = run(0.38);
+    input[4 * CURL_STRIDE + CURL_FIELD.x] = -20;
+    const before = input.slice();
+    const expected = buildCurlRibbon(before, 5, face, createCurlRibbon());
+    const spray = curl.mesh.getObjectByName('Canyon crest spray') as CrestSpray['mesh'];
+    const a = spray.geometry.getAttribute('crestA');
+    const b = spray.geometry.getAttribute('crestB');
+    for (const wind of [-5, 0, 6]) {
+      curl.setCrestSpray(wind, true);
+      curl.update(input, 5, face);
+      expect(spray.material.uniforms.crestWind.value).toBe(wind);
+      expect(spray.material.uniforms.waterTime).toBe(water.materialUniforms.waterTime);
+      expect(spray.geometry.getAttribute('crestA')).toBe(a);
+      expect(spray.geometry.instanceCount).toBe(expected.indexCount / (6 * (CURL_POINTS - 1)));
+      for (let i = 0; i < spray.geometry.instanceCount; i++) {
+        expect(Math.abs(a.getX(i) - b.getX(i))).toBeLessThanOrEqual(1);
+      }
+    }
+    expect(input).toEqual(before);
+    expect(curl.ribbon.positions).toEqual(expected.positions);
+    expect(curl.ribbon.foam).toEqual(expected.foam);
+    curl.update(input, 0, face);
+    expect(spray.geometry.instanceCount).toBe(0);
+    expect(spray.visible).toBe(false);
+    curl.dispose();
+    water.dispose();
   });
 
   it('measures a pixel for the view it is drawn in: none for an orthographic view', () => {
