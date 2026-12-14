@@ -5,6 +5,25 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-14, about 17:05 UTC (orchestration): his build draws the Wave Pool's water again and has an up-and-down camera. Both are in his build only.**
+  - **"wave pool is visually bugged":**
+    - **The bug:** with `tubeShade=on`, the peeling pool drew no water. Round G1's `withTubeShade` and Codex's `withPoolShade` both declare `tubeShadeTips`, `vTubeShade` and `vTubeMouth`, so the water's vertex shader failed to compile.
+    - **The fix:** 5e135703 leaves the pool's water to its own tube shade (`WaterSurface.ts`). A new test in `lookSwitches.test.ts` fails without the fix.
+    - **Where it came from:** main b2625340, merged into his build at about 12:10 UTC. That merge was checked on the Canyon, not in the pool with his address. Main has no look switches and never had the bug.
+    - **Not fixed:** the keptUniforms failure noted at 15:35 is the same name clash, seen through the pool's uniforms.
+  - **"the camera lost the ability to move up and down", then "make it work":**
+    - **Before:** no up-and-down camera control existed. The right stick's up and down are trim by default, and he trims with them at the stand.
+    - **The change:** b9a1e495 uses the existing setting. With Settings → Controls → Trim stick: Left stick, the right stick's up and down orbit the front, behind and side views up and down round the rider.
+      - Speed: 60°/s at full stick, eased like the swing.
+      - Framing: the look turns with the camera, so the rider keeps their place in the frame.
+      - Limits: elevation from −15° to 80°, and the camera stays at least 0.8 m over the water.
+    - **With the default trim stick,** nothing changes.
+    - **Tests:** 88 pass in the camera, stick and controls files, 53 in the strings, settings and HUD files, and `tsc -b` passes.
+    - **In the browser:** checked on the Canyon with his address and a stand-in pad. The camera rose from 3.4 m to 10.8 m and came down to 0.7 m over the water, with the rider in frame throughout and no console errors.
+  - **His build:** `claude/fast-rail-main` and `claude/ride-look-legs` are at b9a1e495, served on 5193. His address is unchanged, and main stays af4a893d.
+  - **Open with him:**
+    - whether he moves trim to the left stick to get the camera's up and down;
+    - whether his build's own work goes to main.
 - **Status, 2026-12-14, about 15:45 UTC (surfer track): his "Yes, stop here" closes 3.9w at gate 0. 3.9x, the falls just after a slow stand, is dispatched to measure first.**
   - **His answer,** about 15:37 UTC, relayed by the orchestration: "Yes, stop here" to "Stop the sooner turn here?", with `3.9w-gate0.png`.
     - 3.9w ends at gate 0, and nothing is built.
