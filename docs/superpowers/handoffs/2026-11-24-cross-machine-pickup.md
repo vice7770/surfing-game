@@ -5,6 +5,14 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-14, about 14:05 UTC (surfer track): 3.9w gate 0, checkpoint 1. Only the soft reading clears the line (19 against 9; strict 3), so the probe runs.**
+  - **The branch:** `claude/turn-sooner` 5fc11684. The registration (6e1ff2c2) came before the first run, and Amendment A (6d058615) before any ride row was read. Rows are in `<scratch>/39w/runs/`.
+  - **The sample:** 42 first climbs on each arm. Only 2 per arm stood 4 s from the label. The hold brings 37 of 42 to `tk`, against 24 off. None comes back at 8 m/s or more as measured.
+  - **The readings at 1.0 s, on the on arm with its own falls:** soft 19, strict 3, middle 3; with no falls, 32 and 5. At 0.6 s: soft 11, strict 0. All 19 soft arrivals are on rides that really fell within 4 s of the label.
+  - **The coordinator's recount:** 3.9h's unchanged reader and `replay()`, run independently, match every number. R0–R3 pass.
+  - **The orchestration** approved the work order (both choices, and Amendment A's four extra reports) and is recounting checkpoint 1 from the rows.
+  - **The probe** was given the go at about 14:00 UTC, after a read of its code (the yaw hand inside the solve through `coupleYaw`, never `applyImpulse`). It runs P1, P2 (dose 0) and doses 0.6 s and 1.0 s. If P2 fails, the doses are readings only. Checkpoint 2 comes next.
+  - **The consult log:** `claude/the-record` 26d6097e.
 - **Status, 2026-12-14, about 13:28 UTC (surfer track): 3.9w gate 0 started at his "Yes, check first", on Opus at high effort, from his build 1834de33.**
   - **The work order:** `claude/turn-sooner` 5e4dcd72, `docs/research/stability/turn-sooner/BRIEF.md`, from `claude/fast-rail-main` 1834de33, which is now his build. The builder runs on Opus at high effort: a measurement and a replay under fixed rules, and a probe if one is needed. It uses no Fable, and nothing in `src` changes.
   - **What it runs:** 3.9h's climb drives (`hisway:climb`, `hisway:climb1`) on Big waves at the Canyon with his address, seeds 1–5, with the hold on and off. Then 3.9h's reader and replay, with the turn 0.6 s and 1.0 s sooner, read soft, strict and, for the record only, middle.
