@@ -3,6 +3,7 @@ import {
 } from './Bathymetry';
 import { BoussinesqSolver, KENNEDY_END, madsenSorensenWaveNumber } from './BoussinesqSolver';
 import { BreakingModel, PeelTracker, aFrameEstimate, breakerDepthFor, type PeelEstimate } from './Breaking';
+import { CrestShape, type CrestShapeArm } from './CrestShape';
 import { GRAVITY, shallowWaterWaveNumber, shoalingCoefficient, waveKinematics } from './dispersion';
 import { SETS_OVER_TYPICAL, komarGaughan } from './surfForecast';
 import { AERATION, AerationField } from './AerationField';
@@ -854,6 +855,12 @@ export interface SurfZoneConfig {
    * default.
    */
   canyonMiddle?: CanyonMiddle;
+  /**
+   * W5's real-shaped top (`CrestShape`, claude/wave-top; the owner, 2026-12-14: "Yes, build and test"): each unbroken
+   * crest's top drawn and felt as a stream-function wave's of its depth and height; 'half' goes half way. The
+   * `?crestShape=ref|half` dev switch, off by default; online rooms always run the default.
+   */
+  crestShape?: CrestShapeArm;
   /**
    * How version C's bank passes its breaking age along its crests (`canyonJoin`, the water-physics advisor's second ruling,
    * 2026-11-04): 'bed', the default, keyed to the bed (rule A on its face, the reef's gate on its top, back and inside); 'zone',
@@ -1985,6 +1992,8 @@ export class SurfZoneSimulation {
    * Canyon roller lens, S3). It reads the water and the front, never writes them; the rider's water reads it.
    */
   readonly roller?: SpillingRoller;
+  /** W5's real-shaped top (`?crestShape`), over the surface that is drawn and felt; absent by default. */
+  readonly crestShape?: CrestShape;
   /**
    * The spilling lip's look, wherever the spilling front runs unless the config turns it off (the Canyon spilling lip):
    * it reads the front, the lenses and the water, and writes only what is drawn.
@@ -2380,6 +2389,7 @@ export class SurfZoneSimulation {
       this.solver.time = spinUp;
       this.poolWave.update(this.solver, this.breaking.strength, this.foam, this.lipImpacts, 0, this.aeration);
     }
+    if (config.crestShape && !this.poolWave) this.crestShape = new CrestShape(this.solver, config.peakPeriod, config.crestShape);
     if (start === 'spun-up') {
       while (this.spinUpLeft() > 0) this.step(this.spinUpStep());
     }
@@ -2629,6 +2639,8 @@ export class SurfZoneSimulation {
     if (this.roller) this.roller.update(this.solver.time, dt, this.spilling!, this.breaking.strength, this.breakerDepth());
     // The Barrel's after-tube lenses: born where its lips have touched down (the front's last step), then the water's.
     if (this.afterRoller && this.front) this.afterRoller.update(this.solver.time, dt, this.afterSeeds!.read(this.front.points), this.breaking.strength, this.breakerDepth());
+    // W5's real-shaped top (`?crestShape`): the crests on the water as it now stands, faded under this step's lenses.
+    this.crestShape?.update(this.breaking.strength, this.band);
     // The spilling lip's columns, after the lenses' step: what the next step's drawn whitewater and the snapshot read.
     if (this.curl) {
       this.markTubeColumns();
@@ -3328,7 +3340,15 @@ export class SurfZoneSimulation {
   /** Water surface elevation, m, with any roller lens's top (S3); on dry land this is the bed. */
   heightAt(x: number, z: number): number {
     if (this.poolWave) return Math.max(this.bedAt(x, z), this.poolWave.surfaceAt(x, z));
-    const surface = this.solver.sampleCentered(this.solver.h, x, z) + this.bedAt(x, z);
+    const { crestShape } = this;
+    let surface: number;
+    if (crestShape) {
+      const depth = this.solver.sampleCentered(this.solver.h, x, z);
+      surface = depth + this.bedAt(x, z);
+      if (depth > WET) surface = crestShape.shape(x, z, surface, depth);
+    } else {
+      surface = this.solver.sampleCentered(this.solver.h, x, z) + this.bedAt(x, z);
+    }
     return this.lip.carve(x, z, this.roller ? surface + this.roller.riseAt(x, z) : surface);
   }
 
@@ -3385,6 +3405,7 @@ export class SurfZoneSimulation {
     const cover = this.foamCover;
     const held = this.snapshotRows;
     const { curl } = this;
+    const crest = this.crestShape;
     // Row by row, so a cell's column is at hand (canyon-perf, 2026-10-29): the same arithmetic as before, without a call
     // or a remainder per cell, and each cell's foam cover (dense + lace) summed once for the nodes that read it. Each row
     // also notes whether it holds any foam (FOAMED) or any air or plume (AIRED): a node whose four cells hold none gets
@@ -3433,7 +3454,7 @@ export class SurfZoneSimulation {
         const depth = h[i] * w00 + h[i + 1] * w10 + h[j] * w01 + h[j + 1] * w11;
         const bottom = bed[i] * w00 + bed[i + 1] * w10 + bed[j] * w01 + bed[j + 1] * w11;
         if (depth > WET) {
-          surface[o] = depth + bottom;
+          surface[o] = crest ? crest.shape(grid.xMin + c * grid.spacing, grid.zMin + r * grid.spacing, depth + bottom, depth) : depth + bottom;
           surface[o + 1] = foamed ? cover[i] * w00 + cover[i + 1] * w10 + cover[j] * w01 + cover[j + 1] * w11 : 0;
           flow[o] = u[i] * w00 + u[i + 1] * w10 + u[j] * w01 + u[j + 1] * w11;
           flow[o + 1] = w[i] * w00 + w[i + 1] * w10 + w[j] * w01 + w[j + 1] * w11;
@@ -3475,6 +3496,7 @@ export class SurfZoneSimulation {
     const low = this.lensLow;
     const high = this.lensHigh!;
     const reach = { low: 0, high: 0 };
+    const crest = this.crestShape;
     for (let c = 0; c < nodes; c += 1) {
       roller.reachAt(grid.xMin + c * grid.spacing, reach);
       low[c] = reach.low;
@@ -3496,7 +3518,8 @@ export class SurfZoneSimulation {
         const depth = h[i] * w00 + h[i + 1] * w10 + h[i + nx] * w01 + h[i + nx + 1] * w11;
         if (!(depth > WET)) continue;
         const bottom = bed[i] * w00 + bed[i + 1] * w10 + bed[i + nx] * w01 + bed[i + nx + 1] * w11;
-        surface[(r * nodes + c) * 2] = depth + bottom + roller.riseAt(grid.xMin + c * grid.spacing, z);
+        const x = grid.xMin + c * grid.spacing;
+        surface[(r * nodes + c) * 2] = (crest ? crest.shape(x, z, depth + bottom, depth) : depth + bottom) + roller.riseAt(x, z);
       }
     }
   }
@@ -3558,6 +3581,7 @@ export class SurfZoneSimulation {
     }
     const roller = this.band;
     const lenses = this.rollerReach();
+    const crest = surface ? this.crestShape : undefined;
     for (let r = 0; r < grid.nz; r += 1) {
       const row = rows[r] * nx;
       const tz = rowWeights[r];
@@ -3574,8 +3598,13 @@ export class SurfZoneSimulation {
         const depth = surface || flow ? h[i] * w00 + h[i + 1] * w10 + h[i + nx] * w01 + h[i + nx + 1] * w11 : 0;
         if (surface) {
           const bottom = bed[i] * w00 + bed[i + 1] * w10 + bed[i + nx] * w01 + bed[i + nx + 1] * w11;
-          surface[o] = depth > WET ? depth + bottom : bottom - 0.05;
-          if (lensRow && depth > WET) surface[o] = depth + bottom + roller!.riseAt(grid.xMin + c * grid.spacing, z);
+          if (crest) {
+            const shaped = depth > WET ? crest.shape(grid.xMin + c * grid.spacing, z, depth + bottom, depth) : bottom - 0.05;
+            surface[o] = lensRow && depth > WET ? shaped + roller!.riseAt(grid.xMin + c * grid.spacing, z) : shaped;
+          } else {
+            surface[o] = depth > WET ? depth + bottom : bottom - 0.05;
+            if (lensRow && depth > WET) surface[o] = depth + bottom + roller!.riseAt(grid.xMin + c * grid.spacing, z);
+          }
           surface[o + 1] = depth > WET ? (dense[i] + residual[i]) * w00 + (dense[i + 1] + residual[i + 1]) * w10
             + (dense[i + nx] + residual[i + nx]) * w01 + (dense[i + nx + 1] + residual[i + nx + 1]) * w11 : 0;
         }

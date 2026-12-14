@@ -1,4 +1,5 @@
 import type { BedMaterial } from '../wave/Bathymetry';
+import type { CrestSurface } from '../wave/CrestShape';
 import { createContactHit, NEAREST, tubeState, type ContactHit, type SweptSurfaceQueries } from '../wave/barrel/sweptContact';
 import { waveNumber } from '../wave/dispersion';
 import type { ShallowWaterSolver } from '../wave/ShallowWaterSolver';
@@ -217,6 +218,11 @@ export interface PhysicalSurfWaterOptions {
    */
   roller?: RollerLens;
   /**
+   * W5's real-shaped top (`?crestShape`, `CrestShape`): each wet node's height remapped around the crests, before the
+   * roller's rise, the carve and the zone, as the snapshot draws it. Absent: the solver's surface, as before.
+   */
+  crest?: CrestSurface;
+  /**
    * C2 step 3's library zone (`?wave=library`, `ZoneSurface`): its heights over the sea's at the render nodes, the very
    * nodes the snapshot draws (drawn = felt). Within it the sea's rise through the bodies' step is weighed out (the
    * library's surface is held through the step, as the swept contact's is). Absent: the sea's nodes, as before.
@@ -296,7 +302,7 @@ class PlainHeightSurface {
   private readonly gathered = { gx: 0, gz: 0 };
 
   constructor(private readonly heightState: PlainHeightState, protected readonly spacing: number,
-    private readonly heightOptions: Pick<PhysicalSurfWaterOptions, 'carve' | 'roller' | 'plainHeight' | 'zone'> = {}, owned = false) {
+    private readonly heightOptions: Pick<PhysicalSurfWaterOptions, 'carve' | 'roller' | 'plainHeight' | 'zone' | 'crest'> = {}, owned = false) {
     this.surfaceCacheActive = owned;
     this.fastHeights = heightOptions.plainHeight !== 'old';
   }
@@ -372,7 +378,14 @@ class PlainHeightSurface {
     const { roller } = this.heightOptions;
     const depth = solver.sampleCentered(solver.h, x, z);
     const bottom = solver.sampleCentered(solver.bed, x, z);
-    const height = depth > WET ? (roller ? depth + bottom + roller.riseAt(x, z) : depth + bottom) : bottom - 0.05;
+    const { crest } = this.heightOptions;
+    let height: number;
+    if (crest && depth > WET) {
+      const shaped = crest.shape(x, z, depth + bottom, depth);
+      height = roller ? shaped + roller.riseAt(x, z) : shaped;
+    } else {
+      height = depth > WET ? (roller ? depth + bottom + roller.riseAt(x, z) : depth + bottom) : bottom - 0.05;
+    }
     const carved = this.heightOptions.carve ? this.heightOptions.carve(x, z, height) : height;
     const { zone } = this.heightOptions;
     if (!zone) return carved;
@@ -547,6 +560,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
         ...(swept ? { swept } : { carve: (x: number, z: number, surface: number) => lip.carve(x, z, surface) }),
         aeration: simulation.aeration, materialAt: simulation.spot.materialAt ? (x, z) => simulation.spot.materialAt!(x, z) : undefined,
         ...(roller ? { roller } : {}),
+        ...(simulation.crestShape ? { crest: simulation.crestShape } : {}),
         ...(simulation.config.surfaceMotion ? { surfaceMotion: simulation.config.surfaceMotion } : {}),
         ...(simulation.config.flowW ? { flowW: simulation.config.flowW } : {}),
         ...(simulation.config.plainHeight ? { plainHeight: simulation.config.plainHeight } : {}),
@@ -572,6 +586,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       ...(felt ? { aeration: simulation.aeration } : {}), materialAt: simulation.spot.materialAt ? (x, z) => simulation.spot.materialAt!(x, z) : undefined,
       ...(swept && simulation.tubeFace?.union && simulation.tubeFace.wallFlow && simulation.tubeFace.seam && simulation.tubeFace.dug ? { sweptDug: true } : {}),
       ...(roller && felt ? { roller } : {}),
+      ...(simulation.crestShape ? { crest: simulation.crestShape } : {}),
       ...(simulation.config.surfaceMotion ? { surfaceMotion: simulation.config.surfaceMotion } : {}),
       ...(simulation.config.flowW ? { flowW: simulation.config.flowW } : {}),
       ...(simulation.config.plainHeight ? { plainHeight: simulation.config.plainHeight } : {}),
@@ -602,8 +617,8 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
    * whether the update or a body's query first needs it.
    */
   createCachedPlainSurface(): { invalidate(): void; heightAt(x: number, z: number): number; bedAt(x: number, z: number): number } {
-    const { carve, roller, plainHeight, zone } = this.options;
-    const surface = new PlainHeightSurface(this.solver, this.spacing, { ...(carve ? { carve } : {}), ...(roller ? { roller } : {}), ...(plainHeight ? { plainHeight } : {}), ...(zone ? { zone } : {}) }, true);
+    const { carve, roller, plainHeight, zone, crest } = this.options;
+    const surface = new PlainHeightSurface(this.solver, this.spacing, { ...(carve ? { carve } : {}), ...(roller ? { roller } : {}), ...(plainHeight ? { plainHeight } : {}), ...(zone ? { zone } : {}), ...(crest ? { crest } : {}) }, true);
     // `bedAt`: the solver's bed under it (ruling 22's bed rule on the dug foot, `dugCap`); read only where the foot is dug.
     const { solver } = this;
     return Object.freeze({

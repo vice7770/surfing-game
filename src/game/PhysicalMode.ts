@@ -527,6 +527,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(settings.spot === 'canyon' ? canyonAgeJoinSwitch() : {}),
     // `?barBreak=vb|kennedy`: Canyon B's bars on a published breaking rule (canyon-bar-break W1), read on version B alone.
     ...(settings.spot === 'canyon' ? barBreakSwitch() : {}),
+    // `?crestShape=ref|half`: W5's real-shaped top over the surface that is drawn and felt (claude/wave-top).
+    ...crestShapeSwitch(),
     // `?canyonMiddle=shifted`: version B's middle peak (canyon-middle W4), read on version B alone.
     ...(settings.spot === 'canyon' ? canyonMiddleSwitch() : {}),
     // `?poolAgeJoin=<J>`: the Wave Pool's Barrel floor's breaking-age join (0: rule A, as its training floor), for A/Bs.
@@ -793,6 +795,17 @@ export function startOutSwitch(search?: string): { startOut?: number } {
  */
 export function canyonTubeSwitch(search?: string): { sweptBarrel?: true } {
   return devParam('canyonTube', search)?.trim().toLowerCase() === 'on' ? { sweptBarrel: true } : {};
+}
+
+/**
+ * The `?crestShape=ref|half` dev switch (`SurfZoneConfig.crestShape`, `CrestShape`; W5, claude/wave-top; the owner,
+ * 2026-12-14: "Yes, build and test"): each unbroken crest's top drawn and felt as a stream-function wave's of its depth
+ * and height ('ref'), or half way there ('half'). Off by default; every spot reads it, every water look shows it; anything
+ * else, nothing.
+ */
+export function crestShapeSwitch(search?: string): { crestShape?: 'ref' | 'half' } {
+  const arm = devParam('crestShape', search)?.trim().toLowerCase();
+  return arm === 'ref' || arm === 'half' ? { crestShape: arm } : {};
 }
 
 /**
