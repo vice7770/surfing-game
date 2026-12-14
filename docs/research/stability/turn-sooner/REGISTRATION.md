@@ -1,0 +1,111 @@
+# 3.9w gate 0: the registration
+
+*Surfer-track builder, Claude Opus 5.5, high effort. Written 2026-12-14 at about 13:30 UTC, before the first run and
+before any row of this round was read. Branch `claude/turn-sooner` from `claude/fast-rail-main` 1834de33 (work order
+5e4dcd72). The rules below are the work order's §3 ([BRIEF.md](BRIEF.md)), copied, with what this builder adds to make
+each rule mechanical marked **(added)**. Every rule here is fixed before the rows are read; 3.9h marked its dose and its
+check as added after its rows were read, and here both are fixed beforehand. A rule changed after any row is read is
+recorded below as a dated amendment.*
+
+## 1. The rides (BRIEF §3.1)
+
+- **The bench:** `docs/research/stability/carve-falls/carve-probe.ts` on this branch, bundled by
+  `carve-falls/tools/build.sh` (rolldown, as 3.9v phase 2 built it) into `<scratch>/39w/bin/carve-probe-39w.mjs`; run
+  by `carve-falls/tools/queue.py` unchanged, from [jobs-g0.txt](jobs-g0.txt).
+- **The jobs** follow `fast-rail/jobs-p2.txt`: the same full address (his address of today), Big waves, the Canyon with
+  `vb`, seeds 1–5, 12 periods, 8 s rides, the T1 setting (`@1,8`: the 1 s stick length and an 8 s hold), and the
+  environment `PITCH=on,PLACE=on`.
+  - **(added)** `BODYROW=on`, so the climb rides carry the `bd` rows `climbread.py` reads (3.9h's jobs set it too).
+  - **(added)** The drives in each process: `hisway:climb` and `hisway:climb1` (3.9h's climb drive as the bench carries
+    it, `carve-probe.ts` lines 571–574), and `hisway` as a bench control (R0 below). Every drive rides his way:
+    Compress from 0.2 s after the stand and the trim forward from the stand.
+- **The arms**, side by side in one process a seed: `on` = the address + `&fastRail=on`; `off` = the address alone.
+- **The rows.** The reader needs the `s`, `c`, `b`, `f`, `o`, `bd` and `lc` rows (and `summary`). If a field
+  `climbread.py` reads is missing, the reader is adapted, never the game, and the change is disclosed in the README.
+- **The sample** on each arm: the first climbs labelled by 3.9h's `tools/climbread.py` (copied unchanged from
+  `origin/claude/climb-back`): the first step below a fifth of the face, on the two climb drives, with a valid wave
+  frame at the label (the replay's own filter: `ser`, `aoc0`, `cs0` and `th0` present).
+
+## 2. The replay (BRIEF §3.2)
+
+- **The rule** is 3.9h's `tools/replay.py`, copied unchanged: a point on the wave's travel line from the label, with the
+  ride's own yaw rate and change of speed, 1/30 s steps. Arrived: back within 6 m of the crest after the farthest point,
+  before vW drops under 6 m/s, within 4 s of the label. Back with speed: arrived at 8 m/s or more.
+- **The doses:** 0.2, 0.4, 0.6, 0.8, 1.0 and 1.2 s for the picture; the gate reads 0.6 s and 1.0 s. Beside them each
+  way is also read with nothing changed (shift 0) and at each ride's own delay (3.9h's `delay`: the ledger's parts 1
+  and 2, the median of those with a ledger for a ride without one).
+- **The three ways** (every way moves the heading and the yaw rate earlier by the shift, as `delay` does):
+  - **soft:** `delay` with the fixed shift (`replay.py`'s `fixed`). The change of speed stays at its own time.
+  - **strict:** `delay` + `dvmoved` with the fixed shift. The change of speed moves earlier with the turn.
+  - **middle (reported only; it decides nothing):** only the carve's share of the change of speed moves with the
+    turn: the change of speed from the label to the ride's own `tk`. **(added) The fill:** at replay step i (1/30 s from
+    the label), shift s steps, own `tk` at step K: while i < K the change of speed is the one measured at step i + s
+    (as strict); from step K on it is the one measured at step i (as soft). So the frames between the shifted `tk`
+    (K − s) and the ride's own `tk` (K) take the ride's own change of speed of its first s steps after `tk`, the
+    post-turn loss brought forward with the turn; from K on the ride's own record runs at its own time (those first s
+    post-turn steps are therefore used twice). **(added)** A ride with no `tk` in its record is read as strict
+    throughout (the whole record is the carve's). Every other part of the step (heading, yaw rate, falls, the end
+    tests) is `replay.py`'s, by a copy of its `replay()` with only the change-of-speed line changed, in
+    `tools/dose.py`.
+- **Falls:** each reading with the arm's own falls (the decision), and with 3.9h's `nofall` as an upper bound
+  (reported only). **(added)** Under `replay.py`'s rule a fall comes `shift` sooner in replay time (the yaw record runs
+  out `shift` steps sooner); that is the rule unchanged, and it is disclosed.
+- **The check:** the replay with nothing changed against the measured rides (`replay.py`'s `measured()`), on each arm.
+  Two thirds called right is the bar. Also reported on the rides that stood 4 s after the label, since a fall is
+  "neither" by construction.
+
+## 3. The line (BRIEF §3.3)
+
+- A fifth of the on arm's labelled first climbs (the replay's sample), rounded up: ceil(n / 5); 9 if n is 42.
+- Read on the on arm, with its own falls, at 1.0 s.
+
+## 4. The decision, in this order (BRIEF §3.4)
+
+1. **Soft under the line:** stop. No design is needed for a sooner turn.
+2. **Strict at the line or over:** the design may follow.
+3. **Only soft at the line or over:** the probe (§5), after the coordinator's word at checkpoint 1.
+
+The 0.6 s readings say whether the plan's aim (0.6 s sooner) is enough; they decide nothing on their own.
+
+## 5. The probe (BRIEF §3.5; only if §4 calls for it, and only after the coordinator's word)
+
+- **The rides:** a second pass over the on arm's labelled first climbs: the same seeds and crests, `&fastRail=on`.
+- **The hand:** the bench's yaw hand inside the solve (`HANDS=yaw`, 3.9q phase 16): its moment enters the solve's
+  right-hand side through `AttachedRider.coupleYaw`, so the water's added mass and the rider share it. Never
+  `applyImpulse`. From the label it commands the ride's own yaw rate `shift` s later (read from the first pass) and
+  closes the gap to the ride's own heading `shift` s later, θ_own(t + shift); the first gap is closed over at most
+  0.2 s, and the gap at the label is reported. No hand acts on speed or roll, and no test hand acts on the rider.
+- **The doses:** 0.6 s and 1.0 s. **The count:** `replay.py`'s `measured()` rule on the probe's measured rows, at 8 m/s
+  or more; the same line and §4. A probe at 1.0 s under the line means stop. Also L1's form: within 6 m of the crest at
+  8 m/s or more, 4 s after the stand.
+- **The hand's report:** its moment about the world's up, p50 and p90, against the rider's own yaw push on the same
+  rides; the gap at the label. **The slip:** the slip angle through the forced turn against the ride's own at the same
+  phase of the turn; if the p50 is more than 3° over the ride's own, a second arm with the bank hand too
+  (`HANDS=yaw,bank`, target the ride's own rail angle `shift` s later); both arms reported.
+- **Controls:** P1, each probe ride equals its on-arm ride sample for sample until the hand starts. P2, dose 0 (the
+  hand follows the ride's own heading, no shift) reproduces the on arm's counts within one ride and its speeds within
+  0.2 m/s at 1, 2 and 3 s after the label.
+
+## 6. Controls for the runs (BRIEF §3.6)
+
+- **R0 (added):** the `hisway` rows of this round's off and on arms equal 3.9v phase 2's `off/T1` and `on/T1` rows of
+  the same seed as text (3.9v's `tools/rowcmp.py`): the bundle and the bench are 3.9v's.
+- **R1:** each on-arm ride equals its off-arm ride, sample for sample, until the hold first acts. **(added)** Read
+  mechanically: per ride (script and wave), the first data row that differs between the arms; it passes if that row
+  comes at or after the ride's first `f` row above 11.0 m/s through the water (the hold's onset), and a ride that never
+  passes 11.0 m/s is equal throughout. Reported: rides paired, rides equal throughout, the first difference's vW and
+  time, and any ride against the rule.
+- **R2:** the replay's check, §2.
+- **R3:** the off arm's measured arrivals and replay table beside 3.9h's published ones (README §3.7 of
+  `claude/climb-back`). A difference is expected (the waves changed: `canyonMiddle=shifted`, `climbUnder=on` and others
+  are in his address now); it is described.
+
+## 7. Besides the gate (BRIEF §4)
+
+- The time from full lock to `tk` (the ledger's three parts, as 3.9h §3.3), p50 on each arm; 3.9h's was 2.20 s.
+- Each arm's sample: rides labelled; stood the 4 s from the label; fell; stalled (the measured rule's "stalled", vW
+  under 6 m/s within 4 s; and, beside it, the falls that are balance falls under 6 m/s, climbread's `stall`).
+
+## Amendments
+
+*(none yet)*
