@@ -5,6 +5,18 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-14, about 15:35 UTC (orchestration): main has the Canyon's wind-blown lip and a muted start, and so does his build. Codex's Wave Pool branch is held back.**
+  - **"merge all to main", then "run tests once every good merge to main":**
+    - Main 320d24a9 merges `codex/canyon-windblown-lip` bfd1f99f: the lip and its crest spray, with no physics file. `tsc -b` passes, and the five lip test files pass 56 of 56.
+    - `codex/pool-surf-parity` 20f36ea6 is held back: its six `src/wave/pool/PoolRide.test.ts` rides fail on it. The big wave is not caught, and the stalled and under-lip lines end after 43–55 frames, against 60 and 300. All six pass on main b2625340. Nothing from it is merged.
+  - **"run the app by default muted because its annoying for testing":** main af4a893d. While the dev tools are on, the game starts muted. `?sound` starts it with sound, and M or the speaker toggle turns sound on. His build had it first, as 0a273fca.
+  - **His build:** `claude/fast-rail-main` and `claude/ride-look-legs` are at 28d77bf7, served on 5193. His address is unchanged.
+    - 28d77bf7 merges main af4a893d into 0a273fca. The one conflict, in `SpillingCurlMesh.ts`, keeps both sides.
+    - **Rides unchanged:** the lip merge's seed-1 bench (T1, T2) matches 1834de33 in every ride row.
+    - **Tests:** `tsc -b` passes, and 17 files pass 257 of 258. The one failure (keptUniforms, "on, off, on again": the tubeShade tank keeps `tubeShadeTips`) failed before the merge too.
+    - **In the browser:** the Canyon at High with his address shows no console errors.
+    - **Old, not from the merge:** on Rich water with `seeThrough=smooth`, the tank program asks for 17 texture units and the edge band for 18, of 16. The two extra are `waterSeeThrough` and `waterSeeThroughPath`. The same 53 warnings come in the same runs before and after the merge.
+  - **Open with him:** whether his build's own work goes to main too, and "Stop the sooner turn here?"
 - **Status, 2026-12-14, about 14:58 UTC (surfer track): 3.9w gate 0's checkpoint 2 is reviewed by the orchestration. The outcome holds, and the picture and the stop option's next step are with it for the question to him.**
   - **Its review** was made from the raw rows with its own scripts. It confirms every number, with two counts that differ only by definition.
   - **One correction, made on `claude/turn-sooner` be6061e6** (README §7a, `tools/probe.py`, regenerated `out/probe.md`):
