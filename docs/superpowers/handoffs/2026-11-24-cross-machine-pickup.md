@@ -5,6 +5,26 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-14, about 20:06 UTC (orchestration): his "Yes, build and test" (about 19:59 UTC) sends W5, "the top of the wave gives speed", to a builder. The pop-up study waits for tomorrow's usage reset.**
+  - **His answer:** "Yes, build and test".
+    - It answers the orchestration's question "Build a real-shaped top as a switch and test it on the bench?", sent at about 18:55 UTC with the picture of his wave's top against a real one.
+    - The orchestration had asked at 19:58 which round runs before the 2026-12-15 14:00 UTC usage reset. This answer makes it the wave top.
+    - 3.9y's proposed pop-up study goes back to him after the reset.
+  - **The builder:** dispatched at 20:03 UTC on Opus at xhigh (wave formation, with an open cause).
+    - Branch: `claude/wave-top` fce358dd, from e6d598b8 (his build b9a1e495 plus 3.9x's bench tools; src unchanged).
+    - Work order: `docs/research/water-physics/notes/w5-top-of-wave/BRIEF.md`.
+  - **This dispatch covers phase A only:** measuring today's water.
+    - First, the drag budget at the top, from 3.9w's `on` rows: is the slope's drive enough on a real-shaped top, or does the rail's drag beat it?
+    - Then the profile table on seeds 1–5, and a wave-only measure.
+    - It hands back at checkpoint 1. Phase B (the offline reference table) and phase C (the off-by-default `?crestShape=ref|half` switch and its bench) wait for the orchestration's go and the usage.
+  - **Phase C's pass lines:**
+    - angled boards 0–2 m ahead of the crest gain speed: a median of at least 0 km/h each second, with at least 10 rides in each bin;
+    - the top sits within ±2° of the reference;
+    - one water: felt equals drawn to 1 mm, CPU equals GPU, and the off arm is byte-identical;
+    - the take-off is no worse;
+    - no stability regression;
+    - 60 fps at the Canyon, timed by the orchestration.
+  - **Usage:** 94 % of the weekly limit at 19:55 UTC. It resets on 2026-12-15 at 14:00 UTC, and no new round starts past 99 %.
 - **Status, 2026-12-14, about 20:05 UTC (surfer track): 3.9y's `hisway` checkpoint is accepted. No later take-off cue passes. Each swaps the early falls for waves with no stand, and loses good stands, many of them in the pop-up. Whether to study the pop-up is with Vicente.**
   - **The checkpoint:** `claude/later-cue` 8df75417 (`docs/research/stability/later-cue/HISWAY.md`).
     - The registration d4bacdae was pushed before the first run (17:36:44 against 17:37:01 UTC). The nose-down threshold P = 8° came in B2 b972d72e, before the arms (18:30:13 against 18:30:24).
