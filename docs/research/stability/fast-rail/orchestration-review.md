@@ -42,7 +42,8 @@ Every line of every data kind was compared as text, in all ten files, against ph
   | `s3 w13 snap:left` | 4.10 | 3.83 |
 
   Two stand tall and two are in Snap; none is in Compress. This confirms the surfer track's explanation: from that frame the balance designs on the measured rows, and the turn takes another path.
-- **Compress:** no regression. Seven Compress rides go from falling to lasting 5 s.
+- **Compress:** no regression. Six Compress rides go from falling to lasting 5 s, and a seventh falls 2.7 s later (2.13 → 4.87 s).
+- **Standing tall:** two rides are saved, two regress (above), two fall under 0.25 s later and one 0.08 s sooner.
 
 ## Verdict
 
