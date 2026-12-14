@@ -1269,6 +1269,7 @@ class SurfGame {
     // The swept barrel lofts over the heights the water just uploaded (Padang Padang, Part B, PR 3).
     this.physicalMode.drawBarrel();
     // The spilling lip's curls sit on the same heights (the Canyon spilling lip).
+    this.physicalMode.curlMesh?.setCrestSpray(host?.config.windSpeed ?? 0, this.graphics?.sprayMist !== false);
     this.physicalMode.drawCurl();
     // The roller front's tumbling white lies on them too, over the band (the Canyon roller front; Rich).
     this.physicalMode.drawRollerFront();
