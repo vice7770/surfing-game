@@ -9,6 +9,9 @@ import { CLASSIC_ROUGHNESS, waterSpecularPars } from './water/specular';
 import { waterChopMomentPars, waterChopNormal } from './waterChop';
 import { RICH_SHEET_GLITTER, glitterProgramKey, onGlitterChange, richGlitterLights, waterGlitterPars } from './water/glitter';
 import { hazeLandKey, hazeLandRoute, onHazeLandChange, withHazeLand } from './water/hazeLand';
+import { CrestSpray } from './water/crestSpray';
+import { hasCanyonChurn } from './water/canyonFoam';
+import { canyonLipVertex, canyonLipEdge, canyonLipFoam, canyonLipLight } from './water/canyonLip';
 import { horizonHazeUniforms } from './water/horizonHaze';
 import { rockBedProgramKey, withRockBed } from './water/rockBed';
 import { CLASSIC_FOAM, WATER_IOR, waterBodyFragment } from './waterOptics';
@@ -546,11 +549,11 @@ const CURL_SHADE = `outgoingLight *= 1.0 - min( ${f(DISTANCE.maxShade)}, vCurlFl
  * At distance (`DISTANCE`): a pixel's size where the vertex lies (`curlPixelScale` × its depth), the lip's faces pushed
  * apart to `minPixels` thick at least, and how far the lip is drawn as a line (vCurlFar).
  */
-const curlBeginVertex = /* glsl */ `vec3 transformed = vec3( position );
+const curlBeginVertex = (detailed: boolean) => /* glsl */ `vec3 transformed = vec3( position );
 float curlPixel = curlPixelScale * max( 0.0, -( modelViewMatrix * vec4( position, 1.0 ) ).z );
 transformed += normal * ( 0.5 * curlLod.x * max( 0.0, ${f(DISTANCE.minPixels)} * curlPixel - curlSheet ) );
 vCurlFar = curlPixel > 0.0 ? 1.0 - smoothstep( ${f(DISTANCE.minPixels)}, ${f(DISTANCE.nearPixels)}, curlLod.y / curlPixel ) : 0.0;
-vWaterWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;`;
+${detailed ? canyonLipVertex : ''}vWaterWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;`;
 
 /**
  * World metres per screen pixel per metre of depth for a perspective camera, given the projection's [1][1] term
@@ -589,8 +592,11 @@ export class SpillingCurlMesh {
    */
   rockBed: () => boolean = () => false;
   private rockCompiled = false;
+  private canyonLip = false;
+  private readonly spray: CrestSpray;
+  private sprayEnabled = true;
 
-  constructor(uniforms: Record<string, { value: unknown }>) {
+  constructor(private readonly uniforms: Record<string, { value: unknown }>) {
     const geometry = new BufferGeometry();
     const make = (size: number) => new BufferAttribute(new Float32Array(size * CURL_VERTICES), size).setUsage(DynamicDrawUsage);
     this.attributes = [
@@ -618,22 +624,27 @@ export class SpillingCurlMesh {
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, uniforms, { curlPixelScale: this.pixelScale });
       const rich = this.look === 'rich';
+      const detailed = rich && this.canyonLip;
+      // `?waterGlow=on` (round G1): the sky's glow through the curl rides with the sheet's light, so the Canyon lip's
+      // thickness takes its place in both.
+      const transmission = RICH_SHEET_BODY + RICH_LIP_GLOW + (lookSwitchState.waterGlow ? CURL_SKY_GLOW : '');
+      const sheet = detailed ? transmission.replace(/\bvSweptSheet\b/g, 'lipThickness') : transmission;
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', `#include <common>\n${waterVertexPars}\n${curlVertexPars}`)
+        .replace('#include <common>', `#include <common>\n${waterVertexPars}\n${curlVertexPars}${detailed ? '\nuniform float waterTime;\nvarying float vLipHeight;' : ''}`)
         .replace('#include <beginnormal_vertex>', curlBeginNormal)
-        .replace('#include <begin_vertex>', curlBeginVertex);
+        .replace('#include <begin_vertex>', curlBeginVertex(detailed));
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', rich
-          ? `#include <common>\n${waterFragmentPars}\n${richFragmentPars}\n${waterRipplePars}\n${waterSpecularPars}\n${waterGlitterPars}\n${waterChopMomentPars}\n${richReflectionPars}\n${curlFragmentPars}`
+          ? `#include <common>\n${waterFragmentPars}\n${richFragmentPars}\n${waterRipplePars}\n${waterSpecularPars}\n${waterGlitterPars}\n${waterChopMomentPars}\n${richReflectionPars}\n${curlFragmentPars}${detailed ? '\nuniform sampler2D waterChurnMap;\nvarying float vLipHeight;' : ''}`
           : `#include <common>\n${waterFragmentPars}\n${curlFragmentPars}`)
         .replace('#include <normal_fragment_begin>', rich ? `${richFarNormal}${RICH_SHEET_GLITTER}` : waterChopNormal)
-        .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>${CURL_RAGGED_TIP}`)
+        .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>${detailed ? canyonLipEdge : CURL_RAGGED_TIP}`)
         .replace('#include <color_fragment>', 'diffuseColor.a *= vCurlAlpha;')
-        .replace('#include <emissivemap_fragment>', CURL_FOAM + (rich
-          ? waterBodyFragment(false, true, RICH_FAR_FOAM, RICH_SHEET_BODY + RICH_LIP_GLOW + (lookSwitchState.waterGlow ? CURL_SKY_GLOW : ''))
+        .replace('#include <emissivemap_fragment>', (detailed ? canyonLipFoam : CURL_FOAM) + (rich
+          ? waterBodyFragment(false, true, RICH_FAR_FOAM, sheet)
             .replace('vec3 waterN = normalize( ( vec4( normal, 0.0 ) * viewMatrix ).xyz );', RICH_SHEET_BODY_NORMAL)
-          : waterBodyFragment(false, true, CLASSIC_FOAM, SWEPT_SHEET_BODY)).replace(VIEW_COS, CURL_VIEW_COS).split('vWaterFoam').join('curlFoam') + CURL_STREAKS)
-        .replace('#include <opaque_fragment>', CURL_SHADE)
+          : waterBodyFragment(false, true, CLASSIC_FOAM, SWEPT_SHEET_BODY)).replace(VIEW_COS, CURL_VIEW_COS).split('vWaterFoam').join('curlFoam') + (detailed ? '' : CURL_STREAKS))
+        .replace('#include <opaque_fragment>', (detailed ? canyonLipLight : '') + CURL_SHADE)
         .replace('#include <lights_fragment_maps>', rich ? RICH_REFLECTION : '#include <lights_fragment_maps>')
         // The sun's glitter about the curl's own normal, from the screen-space term alone (web-ocean plan, item 5).
         .replace('#include <lights_physical_pars_fragment>', rich ? richGlitterLights(true) : '#include <lights_physical_pars_fragment>');
@@ -656,7 +667,7 @@ export class SpillingCurlMesh {
     };
     // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
     keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-spilling-curl-${this.look}${this.look === 'rich' ? `${glitterProgramKey()}${lookSwitchKey(['waterGlow', 'causticSun'])}${rippleKeepProgramKey()}` : ''}${hazeLandKey(hazeLandRoute('curl', this.look))}${rockBedProgramKey(this.rockCompiled)}`;
+    material.customProgramCacheKey = () => `breakline-spilling-curl-${this.look}${this.look === 'rich' ? `${glitterProgramKey()}${lookSwitchKey(['waterGlow', 'causticSun'])}${rippleKeepProgramKey()}` : ''}${hazeLandKey(hazeLandRoute('curl', this.look))}${rockBedProgramKey(this.rockCompiled)}${this.canyonLip ? '-canyon-lip' : ''}`;
     onGlitterChange(() => {
       if (this.look === 'rich') material.needsUpdate = true;
     });
@@ -670,13 +681,20 @@ export class SpillingCurlMesh {
       if (this.look === 'rich') material.needsUpdate = true;
     });
     this.mesh = new Mesh(geometry, material);
+    this.spray = new CrestSpray(uniforms, SLICES);
+    this.spray.mesh.visible = false;
+    this.mesh.add(this.spray.mesh);
     this.mesh.frustumCulled = false;
     this.mesh.visible = false;
     // A pixel's size for this render's camera and view (`DISTANCE`): set as the curl is drawn, in any view.
     this.mesh.onBeforeRender = (renderer, _scene, camera) => {
       this.setView(camera, viewHeight(renderer));
       const rock = this.rockBed();
-      if (rock !== this.rockCompiled) {
+      const detailed = this.detailedLip;
+      // Spot and detail switches can happen while the wave is paused.
+      if ((detailed && this.sprayEnabled) !== this.spray.mesh.visible) this.syncSpray();
+      if (rock !== this.rockCompiled || detailed !== this.canyonLip) {
+        this.canyonLip = detailed;
         this.rockCompiled = rock;
         this.mesh.material.needsUpdate = true;
       }
@@ -687,6 +705,25 @@ export class SpillingCurlMesh {
   setView(camera: Camera, heightPixels: number): void {
     const perspective = (camera as Camera & { isPerspectiveCamera?: boolean }).isPerspectiveCamera === true;
     this.pixelScale.value = perspective ? curlPixelScale(camera.projectionMatrix.elements[5], heightPixels) : 0;
+  }
+
+  private get detailedLip(): boolean {
+    return this.look === 'rich' && hasCanyonChurn(this.uniforms.waterChurnMap?.value);
+  }
+
+  private syncSpray(): void {
+    this.spray.mesh.visible = this.detailedLip && this.sprayEnabled;
+    if (this.spray.mesh.visible) this.spray.update(this.ribbon, CURL_POINTS);
+    // The transparent child may already be queued on the frame detail switches off.
+    else this.spray.mesh.geometry.instanceCount = 0;
+  }
+
+  /** Signed, shore-normal wind in m/s, read only by the spray shader. */
+  setCrestSpray(wind: number, enabled: boolean): void {
+    this.spray.wind.value = wind;
+    if (this.sprayEnabled === enabled) return;
+    this.sprayEnabled = enabled;
+    if (this.mesh.visible) this.syncSpray();
   }
 
   /** Graphics setting (G8): shaded as the Classic water, or the Rich. */
@@ -701,6 +738,8 @@ export class SpillingCurlMesh {
   update(slices: Float32Array, count: number, heightAt: (x: number, z: number) => number): void {
     const ribbon = count > 0 ? buildCurlRibbon(slices, count, heightAt, this.ribbon) : undefined;
     if (!ribbon || ribbon.indexCount === 0) {
+      this.spray.mesh.visible = false;
+      this.spray.mesh.geometry.instanceCount = 0;
       this.mesh.visible = false;
       this.mesh.geometry.setDrawRange(0, 0);
       return;
@@ -715,11 +754,13 @@ export class SpillingCurlMesh {
     this.index.clearUpdateRanges();
     this.index.addUpdateRange(0, ribbon.indexCount);
     this.index.needsUpdate = true;
+    this.syncSpray();
     this.mesh.geometry.setDrawRange(0, ribbon.indexCount);
     this.mesh.visible = true;
   }
 
   dispose(): void {
+    this.spray.dispose();
     this.mesh.geometry.dispose();
     this.mesh.material.dispose();
   }
