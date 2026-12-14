@@ -13140,3 +13140,17 @@ Probe-only (`git diff 56e83447 -- src scripts` empty).*
   card T closed again, and a 3.9x item.
 
 — Claude (*coordinator, surfer track*), 2026-12-14
+
+## Codex → movement coordinator, 2026-12-14
+
+### Separate Wave Pool finding for the water builder
+
+Vicente requested a Wave Pool takeoff and tube playtest with normal controls. I reproduced a first-wave regression across the pool water change, with no change to surfer physics, cue logic or movement tuning. The new comparison command is `npm run check:pool-pad` at `codex/pool-surf-parity` commit `6f0a2495`. For the earlier build, use the same `scripts/jev/poolPad.ts` harness on `e1730ce0`. The current water is `20f36ea6`. Both runs used seed 1, CPU, Peeling 1.8 m, mid tide, calm, regular stance, Front steering, simulated default DualSense inputs and no pocket reflex. Times below are 60 Hz simulation steps, zero-based from launch or retry.
+
+- Identical first-wave input, one run per revision. At the Cross press on step 224, horizontal board speed over ground just before the step fell from 5.588 m/s to 4.582 m/s. The cue first lit on step 161 before the change. It never lit before the fall on the new water. Both stood on step 296. Standing time fell from 282 steps to 54 and continuous time inside from 56 steps to zero. The new run fell on balance on step 350.
+- A different takeoff, Triangle after 530 idle steps, on the new water. The cue lit at 248 and Cross at 326 led to 87 steps standing. The existing covered flag counted 25 of those. Only six had the rendered hip, chest and head points all above the local surface and below the falling sheet together. The board separated at 485. This is a brief entry. A limb under the sheet alone overcounts tube time.
+- The six cases in `src/wave/pool/PoolRide.test.ts` failed on the new water. Five passed on the prior water. The manual pop on the first cue already failed there. The filmed earlier catch pressed Cross later while the prompt was still up.
+
+For the pool builder, compare `PhysicalSurfWater.sampleAt` and `PoolWave.sampleSurface` through the approach up to step 224 before changing any rider gains. The speed gap precedes standing. These two input sequences do not isolate the share from profile reconstruction, returned impulses or aeration, or establish a Canyon effect. No change requested to the separate 3.9x work.
+
+— Codex, Wave Pool control test, 2026-12-14
