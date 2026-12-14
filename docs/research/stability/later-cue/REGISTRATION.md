@@ -57,6 +57,17 @@ The orchestration's terms for 3.9y, agreed. They change the reporting only; no l
 - **The stability quick run** (`npm run report:stability`, against `baseline-quick.json`) runs once inside the
   4-process limit. Nothing in `src` changes, so it must read as the baseline does.
 
+## B2. Amendment of 2026-12-14, 18:31 UTC: P, fixed from the twin pass (§4.3, §C.2), before any arm runs
+
+- **The twin pass** (pass 1, `SCRIPTS=twin`, seeds 1–10, bundle built from `d4bacdae`) ran 17:37–18:29 UTC. Its twin
+  rows (`tw`, `tx`, summary) equal 3.9x's byte for byte on all ten seeds (R0 for the twin, [out/r0-twin.txt](out/r0-twin.txt)).
+- **P = 8°** [M] ([out/p-fit.txt](out/p-fit.txt), `tools/p.py`). On seeds 1–10, 44 `hisway` waves whose 3.9x stand
+  lasted; the twin's deepest nose-down within 1.0 s after the cue reaches 8° on 41 of them (0.932) and 9° on 32 (0.727).
+  The arm is `<drive>:drop8`. The test half, seeds 11–20, is read from the twins of pass 2.
+- **Passes 2 and 3** are added to [jobs.txt](jobs.txt) with `drop8`, unchanged otherwise. The bundle stays the one built
+  from `d4bacdae`: no bench line has changed since.
+- No 3.9y arm row exists at this time. The reporting amendment (A) was in this file from its first commit, before any run.
+
 ## C. Operational definitions, fixed now
 
 1. **"Today's cue" in §4.1–§4.3 and §4.7** (A0's pop, R3's "no arm pops before today's cue", P's "within 1.0 s after
