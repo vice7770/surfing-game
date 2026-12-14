@@ -129,3 +129,39 @@ process's header rows (`control`, `built`); no ride row had been written, and th
   among the probe rides that stood 4 s from the label.
 - **A.5, the decision stays as written:** the replay's rule on the measured rows, own falls, the line at 1.0 s. A.1–A.4
   explain it.
+
+### Amendment B (2026-12-14, 14:04 UTC; the probe's readings made mechanical)
+
+*Written by the builder at 14:04 UTC, after the coordinator's word to run the probe (about 14:00 UTC) and its two
+conditions, while the probe's processes were spinning up: no probe ride row had been written or read. It fixes how
+§5's readings are taken; nothing in §3–§5 changes.*
+
+- **The probe's sample:** the probe rides whose first-pass on-arm ride is in the on arm's sample (key: seed, drive,
+  wave). The probe ride's record is read by `climbread.py` unchanged; the count is `replay.py`'s `measured()` on it,
+  arrived at 8 m/s or more; the line is 9; the decision is d10's count on the yaw-hand arm.
+- **P1:** per ride, the rows in file order (all kinds but the hand's own `yh`), against the first pass's on-arm ride.
+  It passes if the first difference comes on a step after the label (k > k0; the hand's first command acts in step
+  k0 + 1), or never. The in-process `on` variant must equal the first pass throughout.
+- **P2 (d00 against the on arm):** the count within one ride; the speeds: at 1, 2 and 3 s after the label, over the
+  rides standing on both, the median of the paired difference in vW and the difference of the two medians, each
+  within 0.2 m/s. Also reported, deciding nothing: how many rides differ by more than 0.2 m/s at each time. If P2
+  fails, d06 and d10 are readings only (the coordinator's condition 1).
+- **The slip:** β = atan2(v·left, v·f), v the board's velocity through the water (`b` row: vb − w), f and up the
+  board's axes (`bf`, `bu`), left = up × f; |β| in degrees. "Through the forced turn": the probe's steps i = 0 … from
+  the label while the hand acts and i + S is at or before the ride's own `tk` (to the hand's lapse if the ride has no
+  `tk`), set against the first pass's own |β| at step i + S (the same phase of the turn). Per ride the median of each;
+  the condition fires if the median over rides of the probe's less the median over rides of the own is more than 3°.
+  If it fires, the bank arm (`HANDS=yaw,bank`, target the ride's own rail angle S later) is added and reported beside;
+  the decision stays on the yaw arm (the coordinator's condition 2).
+- **The hand's moment:** the `yh` row's `yy` (N m about the world's up, the step's mean) over the steps the hand acts,
+  |yy| p50 and p90; against the first pass's own `o` row `yRider` (the rider's yaw push in the board's yaw ledger) over
+  the same steps, |·| p50 and p90. In the probe's own rows the ledger's rider entry would hold the hand too, so the
+  rider's own push is read from the first pass.
+- **A.2:** the board's peak |yaw rate| (`f` row `yaw`, deg/s) over steps k0 + 1 … k0 + 12 (the closing window), against
+  the ride's own peak over the label to the earlier of its last standing step and 4 s in the first pass, and against
+  v / 4.0 m in deg/s at the probe's vW at the peak's step. Each ride over the carve's rate is flagged.
+- **A.3:** the split at the median |gap0| (the `yh` row's `gap0`, per dose), the count in each half.
+- **A.4:** "fell" = fell within 4 s of the label, "stood" = stood the 4 s; each change of class between the probe
+  ride and its on-arm ride listed with the fall's time from the label; and back with speed among the probe rides that
+  stood 4 s.
+- **L1's form:** at the step 4.0 s after the stand, standing, `b.aoc` ≤ 6 m and `f.vW` ≥ 8 m/s.
