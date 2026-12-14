@@ -1,3 +1,12 @@
+// 3.9x (stand-falls/REGISTRATION.md): one read-only key, `STANDROW=on`, and nothing else. Unset, nothing is read or
+//   written. Set, after every other row of a step:
+//   - every rider that has stood (not the twin), each attached standing step to tS 2.5 s: an `sx` row, the bottom's
+//     immersion on the centre line 5 cm in from the tail and from the nose (3.5z's `tail` and `nose`, `take-off-stall.ts`:
+//     the surface over the rocker's point less its height, m, + under), and on the tS 0 step the cue and pop times and the
+//     pop-up's own report (`dur`, `lp` landingPeak, `fs` frontShare, `ref` refusal);
+//   - the twin, each step from its todayAt - 0.5 s while it is stepped (attached or not): a `tx` row, its phase, speed
+//     through the water and wave frame (valid, metres ahead of the crest, face fraction and height, crest speed), and the
+//     bench's own arrival and passed times.
 // 3.9v (carve-falls/BRIEF.md and the coordinator's amendment of 2026-12-13, 19:16 UTC): a copy of 3.9u's `turn-probe.ts`
 //   (`claude/turn-speed` cf0abfe9) with these changes and nothing else. Read only except where an arm is named; nothing
 //   under `src/` or `scripts/` changes.
@@ -831,6 +840,11 @@ interface PushHand {
 }
 const pushHands = new WeakMap<object, PushHand>();
 const BODYROW = process.env.BODYROW === 'on';
+// 3.9x (stand-falls/REGISTRATION.md): the stand's rows (read only; header).
+const STANDROW = process.env.STANDROW === 'on';
+const STANDROW_UNTIL = 2.5;
+const sxLocal = new Vector3();
+const sxWorld = new Vector3();
 const LQTAP = process.env.LQTAP === 'on';
 const W_RAMP = process.env.PUSHRAMP !== undefined ? Number(process.env.PUSHRAMP) : 0.25;
 /** 3.9q phase 16 (amendment Y): which hands act inside the solve, and their pending angular impulses per board. */
@@ -2750,6 +2764,25 @@ function organicMode(): void {
     } else if (rider.script.push) {
       const ps = pushHands.get(session.board);
       if (ps) ps.armed = false;
+    }
+    // 3.9x (stand-falls/REGISTRATION.md): `STANDROW=on`, two read-only rows after every other row of the step.
+    if (STANDROW) {
+      if (rider.script.twin) {
+        if (rider.todayAt !== undefined && t >= rider.todayAt - 0.5) {
+          emit({ kind: 'tx', wave: trial.index, t: r(t), ph: session.phase, at: attached ? 1 : 0, vW: r(vThrough(board, water).vW, 3),
+            fv: frame.valid ? 1 : 0, aoc: r(frame.aheadOfCrest, 3), ff: r(frame.faceFraction, 4), fh: r(frame.faceHeight, 3), cs: r(frame.crestSpeed, 3),
+            arr: rider.arrival === undefined ? null : r(rider.arrival), pass: rider.passedAt === undefined ? null : r(rider.passedAt) });
+        }
+      } else if (rider.standAt !== undefined && attached && session.phase === 'standing' && t - rider.standAt <= STANDROW_UNTIL + 1e-9) {
+        const L = board.shape.length;
+        const imm = (z: number): number => {
+          const p = board.toWorld(sxLocal.set(0, board.shape.curves.rocker(z / L + 0.5), z), sxWorld);
+          return water.surfaceAt(p.x, p.z) - p.y;
+        };
+        const rep = (session.rider as Any).popUpReport;
+        emit({ kind: 'sx', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), tail: r(imm(-L / 2 + 0.05)), nose: r(imm(L / 2 - 0.05)),
+          ...(Math.abs(t - rider.standAt) < 1e-9 ? { cue: r(rider.cueAt), pop: r(rider.popAt), dur: r(rep.duration), lp: r(rep.landingPeak), fs: r(rep.frontShare), ref: rep.refusal ?? null } : {}) });
+      }
     }
     if (!attached && rider.fellAt === undefined) { rider.fellAt = t; rider.cause = session.separation ?? '?'; rider.done = true; }
     if (rider.passedAt === undefined && rider.arrival !== undefined && frame.valid && frame.aheadOfCrest < -1.5 && session.phase !== 'standing') rider.passedAt = t;
