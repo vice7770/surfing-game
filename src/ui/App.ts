@@ -260,7 +260,9 @@ export class App {
       if (change === 'accessibility' || change === 'gameplay' || change === 'controls') this.applyAccessibility();
     });
     this.sound = new GameSound(settings, () => refreshSoundToggles(this.ui, this.sound.muted));
-    if (devFlag('muted') && !this.sound.muted) this.sound.toggleMute();
+    // While the dev tools are on (`devTools.ts`), the game starts muted: the owner's ask of 2026-12-14, as its sound gets in the
+    // way of testing. `?sound` starts it with its sound; M or the speaker toggle turns it on at any time.
+    if (DEV_TOOLS && (devFlag('muted') || !devFlag('sound')) && !this.sound.muted) this.sound.toggleMute();
     game.lab.onAction = (action) => {
       if (action === 'menu') this.pause();
       else this.toggleLabUi();
