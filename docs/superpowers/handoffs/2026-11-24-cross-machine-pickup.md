@@ -5,6 +5,15 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-14, about 13:28 UTC (surfer track): 3.9w gate 0 started at his "Yes, check first", on Opus at high effort, from his build 1834de33.**
+  - **The work order:** `claude/turn-sooner` 5e4dcd72, `docs/research/stability/turn-sooner/BRIEF.md`, from `claude/fast-rail-main` 1834de33, which is now his build. The builder runs on Opus at high effort: a measurement and a replay under fixed rules, and a probe if one is needed. It uses no Fable, and nothing in `src` changes.
+  - **What it runs:** 3.9h's climb drives (`hisway:climb`, `hisway:climb1`) on Big waves at the Canyon with his address, seeds 1–5, with the hold on and off. Then 3.9h's reader and replay, with the turn 0.6 s and 1.0 s sooner, read soft, strict and, for the record only, middle.
+  - **The decision** is made on the hold's rides with their own falls, at 1.0 s. The line is a fifth of the labelled climbs.
+    - Soft under the line: stop.
+    - Strict at or over the line: a design may follow.
+    - Only soft at or over: the probe. The bench's yaw hand inside the solve brings the heading sooner, and the water decides the speed. Its controls check that the hand itself costs no speed, and that a skid is not counted as a sooner turn.
+  - **Checkpoints:** the builder stops after the replay, and the probe runs only at the coordinator's word. The gate's result goes to the orchestration for review before anything goes to Vicente, with the model question.
+  - **Reopened for this check, at his word:** "Stop here" (2026-12-12) and the ankle (2026-12-11). The design waits for the result and his choice of model.
 - **Status, 2026-12-14, about 13:30 UTC (orchestration): main merged into the fast-turn build, the hold added to his build, and the stall check started.**
   - **"can you also pull main":** `claude/fast-rail-main` 1834de33 merges GitHub main b2625340 into `claude/fast-rail` 0bc120bd.
     - Main brings the Canyon's rolling whitewater, spray and trailing foam, and the Peeling tube's restart and pose fixes.
