@@ -5,6 +5,27 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-14, about 13:30 UTC (orchestration): main merged into the fast-turn build, the hold added to his build, and the stall check started.**
+  - **"can you also pull main":** `claude/fast-rail-main` 1834de33 merges GitHub main b2625340 into `claude/fast-rail` 0bc120bd.
+    - Main brings the Canyon's rolling whitewater, spray and trailing foam, and the Peeling tube's restart and pose fixes.
+    - All 26 conflicts keep both sides. `tsc -b` passes, and the 40 touched test files pass (881 tests, plus 8 expected to fail).
+  - **Main leaves his ride unchanged:**
+    - The bench of seed 1 (T1 and T2, `&fastRail=on`) matches phase 2's `on` rows as raw text in every ride row.
+    - Main's control changes act only in the Peeling tube.
+    - The Canyon and the Peeling tube load with his full address and no console errors.
+  - **3.9w reviewed** with the orchestration's own reader on phase 2's raw rows. Every count is confirmed.
+    - Keeping pace with the crest at 3 s needs about 45–50° (45.8° by ground speed).
+    - 3.9s's figures match its record.
+  - **Gate 0 amended at review.** As written, it read only 3.9h's soft replay, which passes on the hold whatever the truth is: 17–33 of 42 at 1.0 s, against a line of 9. 3.9h's strict check gives 2 of 42, or 8 with no falls. Gate 0 now:
+    - reads both at 0.6 s and 1.0 s;
+    - stops if the soft reading is under 1 in 5;
+    - lets a design follow only if the strict reading clears it;
+    - if only the soft one does, first runs a probe with hands inside the solve that brings the turn 0.6 s and 1.0 s sooner.
+    - The result and the model choice go to him before any design. The surfer track accepted this.
+  - **His picks, about 13:25 UTC,** with both pictures:
+    - **"Yes, add it"** to "Add the fast-turn hold to your build?": `claude/ride-look-legs` is fast-forwarded e95c2659 → 1834de33, and his address gains `&fastRail=on`. 5193 serves 1834de33. The stability baseline does not move.
+    - **"Yes, check first"** to "Reopen the first turn's timing, to make the turn finish sooner on top of the hold?": relayed to the surfer track. Gate 0 runs on a fresh Opus from 1834de33. For this check it reopens "Stop here" (2026-12-12) and the ankle (2026-12-11).
+  - `codex/canyon-windblown-lip` is in neither main nor his build.
 - **Status, 2026-12-14, about 11:05 UTC (surfer track): Vicente's ride on the fast-turn hold, "Turns hold better", and the stall plan, 3.9w, proposed.**
   - **The ride:** about 10:41 UTC, on 5193 (`claude/fast-rail` 0bc120bd, the usual address plus `&fastRail=on`), relayed by the orchestration. It was the button answer to "How does the fast-turn hold ride?".
   - **Then "can you also pull main":** the orchestration merges GitHub main into the fast-rail build on `claude/fast-rail-main` and serves it on 5193 with `&fastRail=on`. `claude/ride-look-legs` is untouched, and "Add the fast-turn hold to your build?" goes to Vicente. The baseline does not move.
