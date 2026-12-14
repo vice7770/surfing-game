@@ -188,9 +188,14 @@ export class PoolWave {
     if (!s || !(jx || jz)) return;
     const i = s.cellIndex(x, z);
     const scale = 1 / (DENSITY * s.dx * s.dz[Math.floor(i / s.nx)]);
+    this.retainDischarge(i, jx * scale, jz * scale);
+  }
+
+  /** Keep only the extra discharge when the machine writes the next pulse. */
+  retainDischarge(i: number, x: number, z: number): void {
     const q = this.reactions.get(i) ?? { x: 0, z: 0 };
-    q.x += jx * scale;
-    q.z += jz * scale;
+    q.x += x;
+    q.z += z;
     this.reactions.set(i, q);
   }
 
@@ -216,16 +221,14 @@ export class PoolWave {
     return p.level(z - p.crest);
   }
 
-  sampleAt(x: number, y: number, z: number, out: WaterSample, time = this.time): WaterSample {
+  /** Exact surface and cover at a body substep. Return ∂η/∂t (m/s).
+   * PhysicalSurfWater reconstructs the flow from the same cells as the ocean. */
+  sampleSurface(x: number, y: number, z: number, out: WaterSample, time = this.time): number {
     const p = this.at(x, z, time);
     const d = z - p.crest;
     const surface = p.level(d);
     const slope = p.slope(d);
-    const foam = p.white(d);
-    // As the face steepens, some of the return flow reaches the surface.
-    // Read age before the finite differences below reuse the profile.
-    const mixed = 0.22 * smooth((p.age + 0.85) / 0.8);
-    const depression = p.depression * (1 - smooth((Math.abs(d) - SHOULDER) / (END - SHOULDER)));
+    out.breaking = p.white(d);
     const nearLip = p.age > 0 && p.age < 2.6 && d > -0.2 && d < 4.5 && y > surface;
     const eps = 0.002;
     const across = (this.surfaceAt(x + eps, z, time) - this.surfaceAt(x - eps, z, time)) / (2 * eps);
@@ -240,26 +243,8 @@ export class PoolWave {
     out.normalX = -across * scale;
     out.normalZ = -slope * scale;
     out.normalY = scale;
-    out.regime = !out.wet ? 'dry' : foam > 0.5 ? 'bore' : 'shallow';
-    out.breaking = foam;
-    out.voidFraction = 0.12 * foam;
-    out.turbulence = 0.5 * foam;
     out.covered = nearLip && this.curtain.covers(x, y, z);
-    // Depth-integrated discharge of a translating long wave, projected along
-    // its normal. Vertical velocity satisfies the moving free surface and bed.
-    const fraction = out.wet ? Math.min(1, Math.max(0, (y - out.bedY) / h)) : 0;
-    // The upper layer moves with the pulse on a 2.5 m reference depth. The
-    // return flow is strongest near the bed. Mixing the cubic with a
-    // uniform profile preserves discharge since both integrate to one.
-    const mean = SPEED * surface / (Math.max(0.7, h) * (1 + SKEW * SKEW));
-    const wave = SPEED * (surface + depression) / ((2.5 + surface + depression) * (1 + SKEW * SKEW));
-    const returnProfile = mixed + (1 - mixed) * 4 * (1 - fraction) ** 3;
-    const current = out.wet ? wave + (mean - wave) * returnProfile : 0;
-    out.flowX = -SKEW * current;
-    out.flowZ = current;
-    const bottom = -(out.bedNormalX * out.flowX + out.bedNormalZ * out.flowZ) / out.bedNormalY;
-    out.flowY = bottom + fraction * (rise + across * out.flowX + slope * out.flowZ - bottom);
-    return out;
+    return rise;
   }
 
   update(solver: ShallowWaterSolver, breaking: Float64Array, foam: FoamField, impacts: LipImpact[], dt: number, aeration: AerationField): void {
@@ -284,11 +269,16 @@ export class PoolWave {
         h[i] = Math.max(0, eta - bed[i]);
         qz[i] = h[i] > 0.01 ? SPEED * eta / (1 + SKEW * SKEW) : 0;
         qx[i] = -SKEW * qz[i];
-        const white = breaking[i] = foam.dense[i] = p.white(d);
-        // Entrained air at impact whitens the water below the lace. The same
-        // fraction is felt on the board and decays with the breaking band.
-        const depth = aeration.depth[i] = Math.min(h[i], 0.55 * this.height * white);
-        aeration.air[i] = 0.12 * white * depth;
+        const white = breaking[i] = p.white(d);
+        // Seed an already-running machine once. Subsequent foam, bubbles and
+        // turbulence travel with the flow between impacts, just as at sea.
+        if (!dt) {
+          foam.dense[i] = white;
+          foam.residual[i] = 0;
+          const depth = aeration.depth[i] = Math.min(h[i], 0.55 * this.height * white);
+          aeration.air[i] = 0.12 * white * depth;
+          aeration.turbulence[i] = 0;
+        }
       }
     }
     const relax = Math.exp(-dt / 0.65);
@@ -346,6 +336,8 @@ export class PoolWave {
     this.curtain.update(this.time, this.sections);
   }
 
+  /** The uniform snapshot arrives with transported foam in its second channel.
+   * The close-up patch supplies graded offsets and reads only the heights. */
   writeSurface(surface: Float32Array, grid: RenderGrid, offsets?: Float32Array): void {
     const p = this.profile;
     for (let ix = 0; ix < grid.nx; ix++) {
@@ -359,7 +351,16 @@ export class PoolWave {
           p.set(dx, this.time, id, this.height, this.front, this.focus.z);
           previous = id;
         }
-        surface[2 * (iz * grid.nx + ix)] = p.level(z - p.crest);
+        const k = 2 * (iz * grid.nx + ix);
+        const d = z - p.crest;
+        surface[k] = p.level(d);
+        // Keep the tumbling core attached to the exact face. Outside it
+        // only a little of the transported lace survives on the clean pool.
+        // Never feed that coverage back into the next advection step.
+        if (!offsets) {
+          const core = p.white(d);
+          surface[k + 1] = core + (1 - core) * 0.26 * surface[k + 1];
+        }
       }
     }
   }

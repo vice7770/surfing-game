@@ -3,7 +3,10 @@ import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
 import { PhysicalSurfWater } from '../../physics/PhysicalSurfWater';
 import { createWaterSample } from '../../physics/SurfWater';
-import { SurfZoneSimulation } from '../SurfZoneSimulation';
+import { AerationField } from '../AerationField';
+import { FoamField } from '../FoamField';
+import { ShallowWaterSolver, uniformEdges } from '../ShallowWaterSolver';
+import { FOAM_DECAY, SurfZoneSimulation } from '../SurfZoneSimulation';
 import { curlVolume, POOL_CURL_ROWS } from './PoolCurtain';
 import { PoolWave } from './PoolWave';
 
@@ -95,7 +98,7 @@ describe.each([1.5, 1.8])('Peeling tube at %s m', (height) => {
     let bore = -Infinity;
     for (let i = -150; i < 160; i++) {
       const z = middle + i * 0.1;
-      wave.sampleAt(0, 0, z, out, t);
+      wave.sampleSurface(0, 0, z, out, t);
       if (out.breaking > 0.5) bore = Math.max(bore, out.surfaceY);
       const dz = 1e-6;
       const slope = (wave.surfaceAt(0, z + dz, t) - wave.surfaceAt(0, z - dz, t)) / (2 * dz);
@@ -104,30 +107,83 @@ describe.each([1.5, 1.8])('Peeling tube at %s m', (height) => {
     expect(bore).toBeGreaterThan(-0.15);
   });
 
-  it('conserves discharge through the full water column as the face steepens', () => {
+  function channel() {
+    const solver = new ShallowWaterSolver({
+      nx: 9, xMin: -4.5, dx: 1, zEdges: uniformEdges(-230.5, -169.5, 61), xBoundary: 'open',
+    }, () => 3);
     const wave = new PoolWave(origin, height);
-    const out = { ...createWaterSample(), bedY: -3 };
-    // Two-point Gauss quadrature integrates the vertical cubic exactly.
+    const breaking = new Float64Array(solver.h.length);
+    const aeration = new AerationField(solver);
+    const foam = new FoamField(solver, FOAM_DECAY.pool);
+    const options = { peakPeriod: 10, breaking, aeration };
+    const water = new PhysicalSurfWater(solver, { ...options, poolWave: wave });
+    const update = (time: number, step = 0) => {
+      solver.time = time;
+      wave.update(solver, breaking, foam, [], step, aeration);
+    };
+    return { water, solver, update, aeration, ocean: new PhysicalSurfWater(solver, options) };
+  }
+
+  it('conserves the machine discharge and uses the ocean depth profile on the clean face', () => {
+    const { water, ocean, solver, update } = channel();
+    const out = createWaterSample();
     for (const age of [-1, -0.5, 0, 0.8, 1.5]) {
-      const t = 25 + lag + age;
+      update(25 + lag + age);
       for (let dz = -5; dz <= 10; dz++) {
-        const z = origin.z + 5 * (lag + age) + dz;
-        const surface = wave.surfaceAt(0, z, t);
-        const depth = surface - out.bedY;
-        let discharge = 0;
-        for (const sign of [-1, 1]) {
-          const y = out.bedY + depth * 0.5 * (1 + sign / Math.sqrt(3));
-          wave.sampleAt(0, y, z, out, t);
-          discharge += 0.5 * depth * (out.flowZ - 0.18 * out.flowX);
-        }
-        expect(discharge).toBeCloseTo(5 * surface, 8);
-        wave.sampleAt(0, out.bedY, z, out, t);
+        const z = Math.round(origin.z + 5 * (lag + age)) + dz;
+        const surface = water.surfaceAt(0, z);
+        const i = solver.cellIndex(0, z);
+        expect(solver.qz[i] - 0.18 * solver.qx[i]).toBeCloseTo(5 * surface, 8);
+        water.sampleAt(0, -3, z, out);
         expect(out.flowY).toBeCloseTo(0, 8);
+        if (out.regime !== 'profile') continue;
+        const ref = ocean.sampleAt(0, -3, z, createWaterSample());
+        expect(out.flowZ).toBeCloseTo(ref.flowZ, 9);
+        const depth = surface + 3;
+        let discharge = 0;
+        for (let k = 0; k < 64; k++) {
+          water.sampleAt(0, -3 + depth * (k + 0.5) / 64, z, out);
+          discharge += depth * (out.flowZ - 0.18 * out.flowX) / 64;
+        }
+        expect(discharge).toBeCloseTo(5 * surface, 4);
       }
     }
   });
 
-  it('returns to still water with no velocity jump between pulses', () => {
+  it('samples the same partial-depth plume as the ocean, including its clear water below', () => {
+    const { water, ocean, update, aeration } = channel();
+    update(20);
+    aeration.air.fill(0.06);
+    aeration.depth.fill(0.5);
+    aeration.turbulence.fill(0.3);
+    for (const y of [-0.1, -0.75, -3]) {
+      const pool = water.sampleAt(0, y, -200, createWaterSample());
+      const sea = ocean.sampleAt(0, y, -200, createWaterSample());
+      expect(pool.voidFraction).toBeCloseTo(y >= -0.5 ? 0.12 : 0, 9);
+      expect(pool.voidFraction).toBe(sea.voidFraction);
+      expect(pool.turbulence).toBe(sea.turbulence);
+    }
+  });
+
+  it('applies a board impulse to the four wet cells once and carries its decay through the next pulse update', () => {
+    const { water, solver, update } = channel();
+    update(20);
+    const x = 0.5, z = -200.5;
+    const velocity = () => water.sampleAt(x, 0, z, createWaterSample()).flowX;
+    expect(velocity()).toBeCloseTo(0, 9);
+    water.addReaction(x, z, 1025, 0, 0);
+    const changed = velocity();
+    expect(changed).toBeLessThan(0);
+    for (const across of [0, 1]) for (const along of [-201, -200]) {
+      expect(solver.qx[solver.cellIndex(across, along)]).toBeCloseTo(-0.25, 9);
+    }
+    update(20 + dt, dt);
+    expect(velocity()).toBeCloseTo(changed * Math.exp(-dt / 0.65), 9);
+    update(20);
+    expect(velocity()).toBeCloseTo(0, 9);
+  });
+
+  it('keeps phase and normal continuous between machine pulses', () => {
     const wave = new PoolWave(origin, height);
     const out = { ...createWaterSample(), bedY: -3 };
     for (let frame = 0; frame < 600; frame += 3) {
@@ -135,8 +191,8 @@ describe.each([1.5, 1.8])('Peeling tube at %s m', (height) => {
       for (const x of [-127, -54, 0, 12, 21]) {
         const seam = origin.z + x * 0.18 + (t - 20) * 5;
         for (const d of [-0.001, 0, 0.001]) {
-          wave.sampleAt(x, 0, seam + d, out, t);
-          expect(Math.abs(out.surfaceY) + Math.hypot(out.flowX, out.flowY, out.flowZ)).toBeLessThan(1e-8);
+          const rise = wave.sampleSurface(x, 0, seam + d, out, t);
+          expect(Math.abs(out.surfaceY) + Math.hypot(out.slopeX, rise, out.slopeZ)).toBeLessThan(1e-8);
         }
       }
     }
@@ -183,13 +239,31 @@ describe.each([1.5, 1.8])('Peeling tube at %s m', (height) => {
       expect(points[4 * tip + 2]).toBeCloseTo(impact.z, 4);
     }
     const hit = sim.lipImpacts[Math.floor(sim.lipImpacts.length / 2)];
+    // The white plume has a finite penetration. Drag and buoyancy sample
+    // the same advected bubbles as the renderer, with eddies fading downward.
+    const top = water.sampleAt(hit.x, water.surfaceAt(hit.x, hit.z) - 0.001, hit.z, createWaterSample());
+    const deep = water.sampleAt(hit.x, top.bedY, hit.z, createWaterSample());
+    expect(top.voidFraction).toBeGreaterThan(0);
+    // In shallow water the plunge can reach the floor.
+    expect(deep.voidFraction).toBeLessThanOrEqual(top.voidFraction!);
+    expect(top.turbulence).toBeGreaterThan(deep.turbulence!);
+    expect(sim.foam.residual.some(v => v > 0)).toBe(true);
     const grid = { xMin: hit.x, zMin: hit.z - 5, nx: 3, nz: 61, spacing: 0.1 };
     const displayed = new Float32Array(2 * grid.nx * grid.nz);
-    wave.writeSurface(displayed, grid);
+    sim.writeUniformSurface(displayed, grid);
+    const worker = new Float32Array(displayed.length);
+    sim.writeUniformSnapshot(worker, new Float32Array(worker.length), new Float32Array(worker.length), grid);
+    expect(worker).toEqual(displayed);
     for (let iz = 0; iz < grid.nz; iz++) {
       const z = grid.zMin + iz * grid.spacing;
       water.sampleAt(hit.x, 0, z, out);
       expect(out.surfaceY).toBeCloseTo(displayed[2 * iz * grid.nx], 5);
+      const cover = displayed[2 * iz * grid.nx + 1];
+      expect(cover).toBeGreaterThanOrEqual(out.breaking - 1e-6);
+      expect(cover).toBeLessThanOrEqual(1);
+      const atSurface = water.sampleAt(hit.x, out.surfaceY, z, createWaterSample());
+      const change = (wave.surfaceAt(hit.x, z, wave.time + 0.002) - wave.surfaceAt(hit.x, z, wave.time - 0.002)) / 0.004;
+      expect(atSurface.flowY - atSurface.slopeX * atSurface.flowX - atSurface.slopeZ * atSurface.flowZ).toBeCloseTo(change, 6);
       expect(out.surfaceY).toBeCloseTo(sim.heightAt(hit.x, z), 8);
       expect(Math.hypot(out.normalX, out.normalY, out.normalZ)).toBeCloseTo(1, 9);
       expect(Number.isFinite(out.flowY)).toBe(true);

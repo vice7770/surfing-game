@@ -37,7 +37,7 @@ describe('the peeling pool Rich patch', () => {
     write: () => {}, writeBed: () => {}, writeAeration: () => {}, cubic: true,
   };
 
-  it.each(['small', 'big'] as const)('meets the %s lip and follows the physics face to 3 cm', (swell) => {
+  it.each(['small', 'big'] as const)('meets the %s lip and follows the physics face to 2 cm', (swell) => {
     const settings = physicalSettingsFor('pool', {
       swell, waves: 'peeling', time: 'midday', tide: 'mid', wind: 'calm',
     }, { stage: 2, compute: 'cpu' });
@@ -47,7 +47,9 @@ describe('the peeling pool Rich patch', () => {
     const points = new Float32Array(8192 * 4);
     const triangles = new Uint32Array(16384 * 3);
     let roots = 0, samples = 0, low = Infinity, high = -Infinity, worst = 0;
-    for (let frame = 0; frame < 24; frame++) {
+    // Include the approach, full throw and collapse farther down the tank.
+    for (let frame = 0; frame < 42; frame++) {
+      if (frame >= 24 && frame % 6 === 0) sim.solver.time = 22 + (frame - 24) / 3;
       sim.step(1 / 60);
       const count = wave.curtain.writeSheet(points, triangles).points;
       // Focus on one open train, excluding the transition to distant water.
@@ -84,8 +86,8 @@ describe('the peeling pool Rich patch', () => {
     expect(samples).toBeGreaterThan(50_000);
     expect(roots).toBeGreaterThan(300);
     expect(low).toBeGreaterThan(0);
-    expect(high).toBeLessThan(0.03);
-    expect(worst).toBeLessThan(0.03);
+    expect(high).toBeLessThan(0.018);
+    expect(worst).toBeLessThan(0.02);
     patch.geometry.dispose();
   });
 
@@ -155,6 +157,8 @@ describe('the peeling pool Rich patch', () => {
     expect(fragment).toContain('directionalLightShadow.shadowIntensity * mix(');
     expect(fragment).toContain('poolScatter * waterFoamColor');
     expect(fragment).toContain('float poolWall =');
+    expect(fragment).toContain('mix( 1.0, causticLightAt( waterBedXZ )');
+    expect(initial[2]).not.toContain('mix( 1.0, causticLightAt( waterBedXZ )');
     expect(fragment).toContain('float poolScreen = vTubeShade.w');
     expect(fragment).toContain('float acrossGain =');
     expect(vertex).toContain('uniform vec4 poolRail[');

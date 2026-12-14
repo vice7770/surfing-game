@@ -56,14 +56,14 @@ export class PoolPatch {
         const k = (j + 1) * row + 2 * (i + 1);
         const v = j * SIDE + i;
         // A chord under a convex crest can leave daylight between the water and the lip.
-        // Overlap by a fraction of the local second difference, at most 21 mm. The trough
+        // Bound the chord error from the local second difference. The trough
         // and linear sections are unchanged. The normal follows the unpadded profile.
         const sx = (h[k + 2] - h[k - 2]) * invSpan[i];
         const sz = (h[k + row] - h[k - row]) * invSpan[j];
         // Remove the contribution of a straight slope across unequal steps.
         const dz = 2 * h[k] - h[k - row] - h[k + row] + sz * stepChange[j];
         const dx = 2 * h[k] - h[k - 2] - h[k + 2] + sx * stepChange[i];
-        const crown = Math.min(0.021, Math.max(0, 0.75 * dz + 0.35 * dx));
+        const crown = Math.min(0.016, Math.max(0, 0.37 * dz + 0.24 * dx));
         this.positions.setY(v, h[k] + crown);
         this.normals.setXYZ(v, -sx, 1, -sz);
       }
@@ -101,8 +101,8 @@ const poolFoam = /* glsl */ `
     vec2 bubbles = waterChurnTap( 4.2 * poolUV + vec2( 0.16, 0.68 ) * waterTime + 0.3 * poolFold );
     vec2 grain = waterChurnTap( 17.0 * poolUV );
     waterChurn = 0.49 * billow + 0.33 * bubbles + 0.18 * grain;
-    float froth = vWaterFoam + 0.90 * ( waterChurn.y - 0.37 ) + 0.72 * poolFold.x;
-    waterLace = mix( vWaterFoam, smoothstep( 0.08, 0.30, vWaterFoam ) * smoothstep( 0.16, 0.81, froth ), waterFoamPattern );
+    float froth = vWaterFoam + 1.30 * ( waterChurn.y - 0.43 ) + 1.20 * poolFold.x;
+    waterLace = mix( vWaterFoam, smoothstep( 0.09, 0.42, vWaterFoam ) * smoothstep( 0.19, 0.85, froth ), waterFoamPattern );
     float poolFroth = smoothstep( 0.04, 0.86, vPoolWake * ( 0.94 + 1.45 * poolFold.x + 0.46 * bubbles.y ) );
     waterLace = max( waterLace, poolFroth * ( 0.20 + 0.48 * grain.y ) );
   }`;
@@ -152,6 +152,11 @@ const poolRipples = /* glsl */ `
 /** Rich Peeling tube only, after the optional water looks have run. */
 export function withPoolWater(fragment: string): string {
   return fragment
+    // The projected bed caustic uses metre-spaced water. A steep face
+    // compresses it to a bright line at the toe. Let the moving water
+    // scatter that focus while retaining caustics on the level pool.
+    .replace('causticLightAt( waterBedXZ )', `mix( 1.0, causticLightAt( waterBedXZ ),
+      1.0 - 0.94 * smoothstep( 0.04, 0.30, max( -vWaterWorld.y, -waterSurfaceSlope.y ) ) )`)
     .replace(/float waterLace = [^;]*;\s*vec2 waterChurn = waterChurnAt\( vWaterWorld.xz, vWaterFlow \);/, poolFoam)
     .replace('float waterCrease = mix( 1.0, 0.88 + 0.12 * waterChurn.y, waterFresh );',
       'float waterCrease = mix( 1.0, 0.76 + 0.54 * waterChurn.y, waterCover );')
@@ -169,10 +174,14 @@ export function withPoolWater(fragment: string): string {
       roughnessFactor = max( roughnessFactor, 0.255 * toe );
       vec3 poolBeam = exp( -waterDiffuseAttenuation * mix( 8.0, 3.8, poolHeight ) );
       vec3 poolSun = max( 0.0, waterSunDirection.y ) * waterSunRadiance * RECIPROCAL_PI;
-      totalEmissiveRadiance += poolWall * ( 0.065 + 0.135 * poolHeight ) * ( 1.0 - 0.46 * poolScreen ) * poolBeam * poolSun;
+      totalEmissiveRadiance += poolWall * ( 0.068 + 0.19 * poolHeight ) * ( 1.0 - 0.46 * poolScreen ) * poolBeam * poolSun;
       // Fine entrained bubbles backscatter into the shade of the curl.
       float railAir = vPoolWake * clamp( 0.76 + 0.65 * waterChurn.y, 0.0, 1.0 );
-      float poolScatter = 0.80 * smoothstep( 0.12, 0.88, vWaterFoam ) * waterCover;
+      // A plunging crest lights its front even where the normal faces away
+      // from the sun. Follow the air actually entrained at the landing.
+      float impactAir = smoothstep( 0.015, 0.13, vWaterAir ) * smoothstep( 0.06, 0.44, vWaterFoam );
+      float poolScatter = max( 0.80 * smoothstep( 0.12, 0.88, vWaterFoam ) * waterCover,
+        impactAir * ( 0.16 + 0.60 * waterCover ) );
       if ( poolScatter > 0.0 || railAir > 0.0 ) {
         vec3 poolDaylight = getAmbientLightIrradiance( ambientLightColor );
         #if defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )

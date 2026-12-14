@@ -622,7 +622,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     if (this.outside(x, z)) return this.flatSea(out);
     const { h, bed, qx, qz } = solver;
     this.cellWeights(x, z);
-    const depth = this.blend(h);
+    let depth = this.blend(h);
     const bottom = this.blend(bed);
     out.outsideDomain = false;
     out.waterDepth = depth;
@@ -638,15 +638,17 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     out.bedMaterial = this.options.materialAt ? this.options.materialAt(x, z) : 'sand';
     out.stillDepth = Math.max(0, solver.restLevel - bottom);
     out.wet = depth > WET;
-    if (this.options.poolWave) {
+    const { poolWave } = this.options;
+    // The machine knows its exact moving surface between grid nodes. Keep
+    // that geometry through the shared current, roller and plume calculation.
+    let rise = Number.NaN;
+    if (poolWave) {
       this.clearLayers(out);
-      return this.options.poolWave.sampleAt(x, y, z, out, solver.time + this.sampleTime);
-    }
-    this.surface(x, z, out);
+      rise = poolWave.sampleSurface(x, y, z, out, solver.time + this.sampleTime);
+      depth = out.waterDepth;
+    } else this.surface(x, z, out);
     const contact = swept !== undefined && swept.query(x, y, z, this.hit);
     this.inWall = false;
-    // The surface's rise rate (continuity), m/s: found here when the sample's time needs it, else with the flow below.
-    let rise = Number.NaN;
     if (contact && this.options.sweptUnion) {
       // The solver's surface at the sample's time, as below without the contact.
       if (this.sampleTime !== 0 && out.wet) {
@@ -656,13 +658,13 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       this.unionContact(y, out);
       if (this.options.sweptNearest) this.cellWeights(x, z);
     } else if (contact) this.fromContact(y, out);
-    else if (this.sampleTime !== 0 && out.wet) {
+    else if (!poolWave && this.sampleTime !== 0 && out.wet) {
       rise = 0 - (this.gradient(qx, x, z, 'x') + this.gradient(qz, x, z, 'z'));
       out.surfaceY += rise * this.sampleTime * this.seaShare(x, z);
     }
     out.voidFraction = this.airAt(y, out.surfaceY);
     out.turbulence = this.turbulenceAt(y, out.surfaceY, this.blend(bed));
-    out.breaking = this.options.breaking ? this.blend(this.options.breaking) : 0;
+    if (!poolWave) out.breaking = this.options.breaking ? this.blend(this.options.breaking) : 0;
     if (!out.wet) {
       out.flowX = 0;
       out.flowY = 0;
@@ -705,6 +707,12 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     out.flowX = u * horizontal;
     out.flowZ = w * horizontal;
     out.flowY = rise * vertical;
+    if (poolWave) {
+      // The prescribed face steepens independently of the transport grid.
+      // Follow its material surface at the top and the sloped bed at the bottom.
+      const bedFlow = -(out.bedNormalX * out.flowX + out.bedNormalZ * out.flowZ) / out.bedNormalY;
+      out.flowY += vertical * (out.slopeX * out.flowX + out.slopeZ * out.flowZ) + (1 - vertical) * bedFlow;
+    }
     if (roller && roller.lensAt(x, z, this.lens)) applyLens(out, y, this.lens, roller.options.voidMean, u, w, this.options.froth !== 'old');
     if (contact && out.waterFloorY !== undefined) this.lipFlow(out);
     else if (this.inWall) this.wallFlow(out, y);
@@ -782,8 +790,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     tally.z += z * weight;
     tally.jx += impulseX;
     tally.jz += impulseZ;
-    if (this.options.poolWave) this.options.poolWave.receive(x, z, -impulseX, -impulseZ);
-    else this.push(x, z, impulseX, impulseZ);
+    this.push(x, z, impulseX, impulseZ);
   }
 
   /** Another player's board pushing on this water (spec N1): applied like a reaction, but not tallied as this player's own. */
@@ -819,8 +826,11 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       if (solver.h[i] <= WET || this.weights[c] === 0) continue;
       const mass = SEAWATER_DENSITY * solver.dx * solver.dz[Math.floor(i / solver.nx)];
       const share = this.weights[c] / wet;
-      solver.qx[i] -= (impulseX * share) / mass;
-      solver.qz[i] -= (impulseZ * share) / mass;
+      const dx = (impulseX * share) / mass;
+      const dz = (impulseZ * share) / mass;
+      solver.qx[i] -= dx;
+      solver.qz[i] -= dz;
+      this.options.poolWave?.retainDischarge(i, -dx, -dz);
       solver.markWater(i);
     }
   }
