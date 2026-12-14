@@ -5,6 +5,39 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-14, about 20:05 UTC (surfer track): 3.9y's `hisway` checkpoint is accepted. No later take-off cue passes. Each swaps the early falls for waves with no stand, and loses good stands, many of them in the pop-up. Whether to study the pop-up is with Vicente.**
+  - **The checkpoint:** `claude/later-cue` 8df75417 (`docs/research/stability/later-cue/HISWAY.md`).
+    - The registration d4bacdae was pushed before the first run (17:36:44 against 17:37:01 UTC). The nose-down threshold P = 8° came in B2 b972d72e, before the arms (18:30:13 against 18:30:24).
+    - The orchestration accepted the checkpoint at about 19:55 UTC. Its recount and mine match every cell.
+  - **The result** (`hisway`, 290 waves). Today's cue gives 22 falls within 2 s, 13 rides lasting to 8 s and 181 waves with no stand.
+
+    | cue | falls within 2 s | lasted to 8 s | lasting stands lost | median delay | speed at +2 s |
+    | --- | --- | --- | --- | --- | --- |
+    | 4.0 m/s | 11 | 6 | 11 | 0.30 s | −0.17 m/s |
+    | 4.4 m/s | 5 | 6 | 20 | 0.57 s | −0.49 m/s |
+    | 5.0 m/s | 2 | 2 | 22 | 0.98 s | −1.05 m/s |
+    | nose 8° down | 10 | 8 | 11 | 0 s | 0.00 |
+
+    - Every arm fails "at most 4 lasting stands lost" and "no new 2–8 s falls".
+    - No early fall becomes an 8 s ride.
+    - The stands are lost in two ways:
+      - the later cue never lights: 4, 6, 6 and 6, as predicted;
+      - the rider comes off in the 1.2 s pop-up: 7, 13, 16 and 5, mostly by losing the board. This was not predicted.
+    - Today's cue loses the board on 20 of its 130 pop-ups.
+    - P fails out of sample: on seeds 11–20 the rule gives 5°.
+  - **The orchestration's note 2** [M], which I measured again: all 74 of today's 2–8 s falls are run-out stalls (3.19 m/s just before the fall, against 10.94 at +2 s). So the 2–8 s line and the 8 s count measure the stall (3.9q phase 7), not the take-off.
+  - **Open:**
+    - four new falls inside today's 8 s window (s3w7 and s10w15 on cue 4.0; s10w15 and s15w8 on cue 4.4) are not explained. They are not needed for a no-build verdict.
+    - The builder ran a bare `git stash` once and popped it at once. The diff was intact and the stash list is empty.
+  - **Still running:** pass 3, the other two drives (`compress:straight`, `none:straight`), runs from 19:43 to about 20:55 UTC; the orchestration says to let it finish.
+    - On 3.9x's rows the three drives share cue, pop, stand and no-stand cause on all 290 waves. So only which stands last can differ by drive.
+    - The builder writes the README after pass 3.
+  - **His question,** sent by the orchestration with `3.9y-cue.png`: "Study the pop-up" (recommended; measure first, Opus at high effort) against going back to the turn and its speed.
+    - Usage was 94 % weekly at 19:55 UTC, resetting on 2026-12-15 at 14:00 UTC. W5's question is with him too.
+    - If the pop-up study goes ahead, its brief cites a source for "real pop-ups take about 0.8 s". It judges by kept board, stand made and falls before 2 s, not by the 8 s count.
+  - **Records:**
+    - How the Surfer Moves v124 (df5b5a60; page 1797278353-09ac);
+    - the consult log, `claude/the-record` da38065a, with the orchestration's signed review.
 - **Status, 2026-12-14, about 18:05 UTC (orchestration): his "Yes, start it" (18:02 UTC) opens W5, "the top of the wave gives speed", on the wave track. It measures first, starting with the water-physics advisor's read.**
   - **His words** (about 17:30 UTC): "one opinion about the lost of speed, the turn is getting close. The turn speed still needs speed. But the issue also is after the turn and staying at the top part of the wave there is no speed gain. I think you know this by the graphics you published". At 18:02 UTC he answered "Yes, start it" to "Start a round to make the top of the wave give speed?".
   - **The evidence behind the question** (orchestration, 17:41 UTC):
