@@ -494,6 +494,9 @@ export class WaterSurface {
         // vertex-normal path does (which draws all of it so, and takes no switch).
         const far = farWaterOn() && !this.vertexNormals;
         const slopePars = this.vertexNormals || far || this.poolPatch ? `\n${richVertexSlopePars}` : '';
+        // `?tubeShade=on` (round G1) everywhere but the peeling pool, whose water draws its own tube shade (`poolShade.ts`)
+        // under the same names: both at once redeclare them, the program fails and the pool draws no water.
+        const tubeShade = lookSwitchState.tubeShade && !this.poolPatch;
         // G8: the physics' Catmull-Rom surface, its normal per pixel.
         shader.vertexShader = shader.vertexShader
           .replace('#include <common>', `#include <common>\n${waterVertexPars}\n${richAerationVertexPars}\n${waterCubicPars}\n${this.barrelEnabled ? waterNoCarvePars : waterTubePars}\n${richPatchVertexPars}${slopePars}`)
@@ -507,7 +510,7 @@ export class WaterSurface {
           .replace('#include <normal_fragment_begin>', roller ? richRollerNormal(richNormal) : richNormal)
           .replace('#include <color_fragment>', '')
           .replace('#include <emissivemap_fragment>', roller ? rollerCrestLight(waterBodyFragment(true, true, richRollerFoam(richFoam) + wash)) : waterBodyFragment(true, true, richFoam + wash))
-          .replace('#include <lights_fragment_maps>', lookSwitchState.tubeShade ? RICH_REFLECTION + TUBE_SHADE_LIGHT : RICH_REFLECTION)
+          .replace('#include <lights_fragment_maps>', tubeShade ? RICH_REFLECTION + TUBE_SHADE_LIGHT : RICH_REFLECTION)
           // The sun's glitter (item 5): the direct lights' specular from the slopes' covariance.
           .replace('#include <lights_physical_pars_fragment>', richGlitterLights(false));
         // Round G1 (`lookSwitches.ts`), each opt-in: the glow through the face, and the streaks on clean water.
@@ -524,7 +527,7 @@ export class WaterSurface {
         // compile, so a cached program the switch brings back must find it there too.
         if (faceLightOn()) shader.fragmentShader = withFaceLight(shader.fragmentShader);
         // `?tubeShade=on`: the thrown lip's shade on the water under it (`tubeShade.ts`), its light above.
-        if (lookSwitchState.tubeShade) withTubeShade(shader);
+        if (tubeShade) withTubeShade(shader);
         // Dense foam churns as fresh whitewater does, its air gone or not (the foam look, item 4b).
         if (dense) shader.fragmentShader = withDenseChurn(shader.fragmentShader);
         // The light through foam kept to what the foam lets through (item 4b): after the dense churn, whose freshness

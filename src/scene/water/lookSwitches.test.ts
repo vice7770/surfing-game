@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
-import { ShaderLib, type Material, type WebGLProgramParametersWithUniforms } from 'three';
+import { PerspectiveCamera, ShaderLib, type Material, type WebGLProgramParametersWithUniforms } from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
 import { ROLLER_SLOTS, ROLLER_STRIDE } from '../../wave/SpillingRoller';
+import { PoolWave } from '../../wave/pool/PoolWave';
 import { LipSheetMesh } from '../LipSheetMesh';
 import { SpillingCurlMesh } from '../SpillingCurlMesh';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
@@ -34,6 +35,35 @@ describe("round G1's look switches", () => {
   afterEach(() => {
     applyLookSwitches(undefined);
     vi.unstubAllGlobals();
+  });
+
+  it("leave the peeling pool's water to the pool's own tube shade: one of each declaration, so the program compiles", () => {
+    // 2026-12-14: with `?tubeShade=on` the peeling pool's Rich water took both shades, this switch's (`tubeShade.ts`)
+    // and the pool's (`poolShade.ts`, the same names). The vertex shader failed on the redefinitions and drew no water.
+    setLookSwitch('tubeShade', true);
+    const declared = (glsl: string, name: string) => glsl.match(new RegExp(`\\b(?:uniform|varying)\\s+vec\\d\\s+${name}\\b`, 'g'))?.length ?? 0;
+    const compile = (water: WaterSurface) => {
+      const shader = { uniforms: {} as Record<string, unknown>, vertexShader: ShaderLib.physical.vertexShader, fragmentShader: ShaderLib.physical.fragmentShader };
+      water.mesh.material.onBeforeCompile(shader as unknown as WebGLProgramParametersWithUniforms, undefined as never);
+      return shader;
+    };
+    const water = new WaterSurface(cubic);
+    water.setLook('rich');
+    const camera = new PerspectiveCamera();
+    camera.position.set(0, 3, -120);
+    water.setPoolWave(new PoolWave({ x: 0, z: -130 }, 1.5), 26, camera);
+    const pool = compile(water);
+    for (const name of ['tubeShadeTips', 'vTubeShade', 'vTubeMouth']) expect(declared(pool.vertexShader, name), `pool vertex ${name}`).toBe(1);
+    for (const name of ['vTubeShade', 'vTubeMouth']) expect(declared(pool.fragmentShader, name), `pool fragment ${name}`).toBe(1);
+    expect(pool.fragmentShader).toContain('float poolShade =');
+    expect(pool.uniforms.tubeShadeTips).not.toBe(tubeShadeUniforms.tubeShadeTips);
+    // Off the pool, the switch's shade is as before.
+    water.setPoolWave(undefined);
+    const sea = compile(water);
+    for (const name of ['tubeShadeTips', 'vTubeShade', 'vTubeMouth']) expect(declared(sea.vertexShader, name), `sea vertex ${name}`).toBe(1);
+    expect(sea.fragmentShader).not.toContain('float poolShade =');
+    expect(sea.uniforms.tubeShadeTips).toBe(tubeShadeUniforms.tubeShadeTips);
+    water.dispose();
   });
 
   it('reads `?waterGlow=on`, `?faceStreaks=on`, `?tubeShade=on` and `?bedDetail=on`, and nothing else', () => {
