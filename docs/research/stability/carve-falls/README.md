@@ -352,7 +352,11 @@ your decision on what comes next turns on it.
 ## 9. Files, and what it cost
 
 - **This folder:** `BRIEF.md`, `REGISTRATION.md`, `README.md`; the probe `carve-probe.ts` (with `rail-rows.ts`,
-  `rail-rows-data.ts`, `am-tap.ts`, `body-measure.ts`, copied unchanged from `claude/turn-speed` cf0abfe9);
+  `rail-rows-data.ts`, `am-tap.ts`, `body-measure.ts`, copied unchanged from `claude/turn-speed` cf0abfe9; since 3.9v
+  phase 2, `claude/fast-rail` 68872c77, the measured rows and the G12 and G12b build live unchanged in
+  `src/physics/railRowsData.ts` and `src/physics/railRows.ts`: `rail-rows-data.ts` re-exports the rows, `rail-rows.ts`
+  pushes from the game's build, and the probe also takes `&fastRail=on|early`; both files as phase 1 ran them are at
+  ed47fb5b);
   `jobs-quick.txt`; `tools/` (`build.sh`, `queue.py`, `load.py`, `common.py`, `sort.py`, `arms.py`, `knees.py`,
   `same.py`, `trace.py`, `all.sh`); `out/` (`sort.txt`, `arms.md`, `knees.md`, `controls.txt`).
 - **The raw rows:** `<scratch>/39v/runs/p1/<arm>/{T1,T2}/big_s<seed>.jsonl`. The bundle: `<scratch>/39v/bin/`, built

@@ -1,0 +1,106 @@
+3.9v phase 2: the controls and the stability report (claude/fast-rail 68872c77; fast-rail/BRIEF.md). Run 2026-12-13
+22:37 to 2026-12-14 00:24 UTC.
+
+The switch: ?fastRail=on (G12b: today's rail table up to 11.0 m/s through the water, 3.9q phase 4's measured rows above)
+and ?fastRail=early (G12: the same from 10.5 m/s). Anything else, today's table. Off by default; online rooms pin it off.
+With heaveSense (the held plant, which has no rows above 9 m/s) the rows are refused with an error, as the probe refused
+them (assertNoSink); no address sets heaveSense.
+
+Rows: <scratch>/39v/runs/p2/{off,on,early}/{T1,T2}/big_s<seed>.jsonl, from the probe bundle carve-probe-p2 built from
+68872c77 (jobs-p2.txt; tools/drive.py ran it). Phase 1's: <scratch>/39v/runs/p1/{A0,G12b,G12}/{T1,T2}/. The stability
+reports: <scratch>/39v/runs/p2/stab/{quick-off,quick-on,full-off,full-on}/. Readers: tools/rowcmp.py (two files, every
+row as text, paired in file order within each kind, script and wave), tools/controls.py, tools/dose-check.ts,
+tools/stabcmp.py (the reports off against on, ride by ride) and tools/organic.py (the Canyon rides beside the baseline).
+
+== Controls 1 and 2: off is phase 1's today (A0), on is its G12b, early is its G12, row for row ==
+off against phase 1's A0 (10 files: T1 and T2, seeds 1-5): 422010 data rows paired, 422010 equal, 0 differ, 0 unpaired
+  built: 10 paired, 0 differ (-), 0 unpaired
+  control: 10 paired, 10 differ (spinUp, variant, variants), 0 unpaired
+  done: 10 paired, 10 differ (seconds), 0 unpaired
+  weights: 10 paired, 0 differ (-), 0 unpaired
+on against phase 1's G12b (10 files: T1 and T2, seeds 1-5): 484195 data rows paired, 484195 equal, 0 differ, 0 unpaired
+  built: 10 paired, 10 differ (switches), 0 unpaired
+  control: 10 paired, 10 differ (riderOptions, search, spinUp, variant, variants), 0 unpaired
+  done: 10 paired, 10 differ (seconds), 0 unpaired
+  weights: 10 paired, 10 differ (weights), 0 unpaired
+early against phase 1's G12 (10 files: T1 and T2, seeds 1-5): 496041 data rows paired, 496041 equal, 0 differ, 0 unpaired
+  built: 10 paired, 10 differ (switches), 0 unpaired
+  control: 10 paired, 10 differ (riderOptions, search, spinUp, variant, variants), 0 unpaired
+  done: 10 paired, 10 differ (seconds), 0 unpaired
+  weights: 10 paired, 10 differ (weights), 0 unpaired
+- The data rows are every kind but the four that describe the process, all compared as text. Not one differs.
+- weights: on and early add railRows ('G12b', 'G12') and nothing else; every other field is equal. off: equal.
+- built: on and early show fastRail asked on/early and built on/early (phase 1: railRows asked, not built, since the
+  probe pushed the table itself). control: the address, the rider's options, the variants and the sea's spin-up wall
+  time. done: the wall time.
+- No row differs, so the brief's recount of lines 1-4 (carve-falls/tools/arms.py, LINE3=stand) is not needed: they
+  are phase 1's numbers for G12b and G12.
+
+== The game's table against phase 1's recorded dose (tools/dose-check.ts) ==
+dose: 10 records (G12b and G12, seeds 1-5), 180 cells (9, 10, 11, 11.5, 12 and 13 m/s at 10, 12 and 15 deg: the
+twelve derivatives and the pull), 0 differences; the speeds and the 18 added keys equal.
+Below the onset the switch's table equals today's bit for bit: 10,575 cells for G12b (4-11.0 m/s) and 9,825 for G12
+(4-10.5 m/s) on a 0.05 m/s by 0.01 rad grid. Above it every cell on a rail differs. Today's RAIL_SPEEDS and
+RAIL_PLANT are untouched after both tables are built.
+
+== Control 3: the switch reaches the balance by the game's own path ==
+- PhysicalMode.test: fastRailSwitch reads on and early as written and nothing else (12 other searches give {}); the
+  config carries both; main.ts's online overrides pin fastRail: undefined; no switch leaves it undefined.
+- railRows.test (6 tests): the rows; the tables (the probe's copies and mixes, new objects, today's untouched); the
+  readers (today's bit for bit at and below the onset, other values above); a balance built with fastRail: 'on'
+  carries railRows G12b and nothing else new in its weights, and reads the G12b table: its designs at the schedule's
+  knots (8-12 m/s, two depths, four rails) equal today's up to 11.0 m/s and with no rail, and differ above 11.0 m/s on
+  a rail; its pull reads the same table; a flat-water ride from 8.5 m/s (Compress, then the full stick for 1 s) is
+  today's frame for frame, one from 13 m/s parts from today's when the stick asks for a rail (0.50 s, 11.6 m/s); the
+  refusal with heaveSense.
+- The stability report's riders take it from the address (the test-wave rides through SurfZoneRunner and RideSession,
+  the game's own path): in the on reports every weights row carries railRows G12b (26 of 26 quick, 32 of 32 full; the
+  twin's process writes none) and every built row shows fastRail asked on, built on (27 of 27, 33 of 33).
+- Control 5: npm run build passes (tsc -b and vite build, 6.5 s); vitest run PhysicalMode predictiveBalance railRows
+  stabilityGains twistPicture measuredPicture refitPicture plantSpeed ankleLever RideSession: 11 files, 254 tests pass.
+
+== Control 4: the stability report against the baseline (2026-12-02, &cueLater=on&plantFloor=6&legTwist=braced) ==
+quick, off: 26 rides, 13.5 min with 3 at once. Regressions 0, improvements 0.
+quick, on (--extra '&cueLater=on&plantFloor=6&legTwist=braced&fastRail=on'): 26 rides, 13.2 min with 3 at once.
+  Regressions 0, improvements 0. Every ride's frames equal off's: no test-wave ride passes 9.84 m/s through the water.
+full, off: 227 rides, 58.3 min with 2 at once. Regressions 0, improvements 0; every group's counts are the baseline's.
+full, on: 227 rides, 58.4 min with 2 at once. Regressions 4, improvements 20. Big: balance falls 42 (baseline 52),
+  rides that last 5 s 63 (53); med, tw-catch and tw-ride unchanged.
+  - The 26 test-wave rides and 163 of the 201 Canyon rides equal off's frame for frame. The other 38 leave off's frames
+    only once the board passes 11.0 m/s through the water: their first different frame is at 11.05-11.24 m/s,
+    1.18-2.68 s after the stand, and the most before it was 11.04-11.15 m/s. Five rides pass 11.0 m/s with no stick
+    (hisway) and stay off's frame for frame.
+  - The 20 improvements are on 15 rides: 11 falls become rides that last 5 s, 4 falls come 0.25 s or more later, and
+    5 of those rides' lowest reserves also rise by more than 0.10. All are Big rides with a stick turn.
+  - The 4 regressions. Each is a full-lock 1 s stick (1.0 to 2.0 s after the stand) on a Big wave, and the board passes
+    11.0 m/s in the turn. From there the balance designs on the measured rows, which is the switch's whole effect, so
+    the turn takes a new path. On these four the new path falls, or falls sooner. Three of them fall today too.
+    Times are after the stand; vW is through the water, horizontal; the course is the world heading of the board's
+    path (it grows as the board turns left); 'the turn' is the report's course10, the course gained in the stick's
+    direction over the 1 s stick. Every on fall ends with the reserve held down by the margin ('margin').
+    1. big:s1:w9:none:left (Big, seed 1, wave 9, standing tall, stick left): leaves today's ride at 1.28 s, 11.12 m/s.
+       Both reach a reserve of 0 at 1.9 s. Today's board swings back at the release (-113 deg/s at 2.0 s), its reserve
+       is 0.40 at 2.0 s, and the ride lasts. On's board keeps its turn: course +26.7 deg at 2.0 s against +15.9, the
+       turn 19.6 deg against 8.7. Its reserve is 0 from 1.88 to 2.02 s and from 2.15 s on (0.16 at 2.1 s), and its
+       feet leave the deck at 2.45 s ('lost board', which the report counts as a balance fall). A ride that lasted
+       its hold and now falls.
+    2. big:s1:w9:snap:right (Snap, stick right): leaves at 1.25 s, 11.14 m/s. On turns less in the stick: -43 deg/s
+       against -77 at 1.9 s, the turn 3.3 deg against 7.4. Both swing back left at the release. Today's carries on
+       left to +41 deg, swings right again and falls at 3.65 s. On's turns right again at 2.6 s (-46 deg/s, then -132
+       at 2.8 s) and falls at 2.80 s, 0.85 s sooner.
+    3. big:s3:w13:none:right (standing tall, stick right): leaves at 1.67 s, 11.21 m/s. On turns harder late in the
+       stick: -87 deg/s against -66 at 1.9 s, the turn 14.2 deg against 11.2. It swings back at the release
+       (+69 deg/s at 2.1 s); its reserve is 0.12 at 2.3 s and it falls at 2.33 s. Today's keeps turning right to
+       -43 deg and falls at 2.92 s. On falls 0.59 s sooner.
+    4. big:s3:w13:snap:left (Snap, stick left): leaves at 1.65 s, 11.10 m/s. On turns harder in the stick: +64 deg/s
+       against +40 at 1.9 s, the turn 13.4 deg against 8.6. It swings back at the release (-67 deg/s at 2.3 s), then
+       turns left on to +88 deg as the board slows to 4.7 m/s, and falls at 3.83 s. Today's reaches +64 deg, turns
+       back to +20 and falls at 4.10 s. On falls 0.27 s sooner.
+  - No lowest reserve fell by more than 0.10. The baseline did not move.
+
+== Cost ==
+tools/drive.py ran everything (logs: <scratch>/39v/runs/p2/logs/). The probe: 5 processes, one a seed, each riding
+off, on and early on T1 and T2: seeds 1-4 at once from 22:37:55, seed 5 from 22:54:10 to 23:11:54; 16.2, 19.9,
+18.6, 15.9 and 17.6 min. The stability reports: quick off (22:57:59-23:11:41) and then quick on (23:11:42-23:25:04),
+3 at once each (quick off beside the fifth probe); full off and on side by side, 2 at once each (23:25:05-00:23:37). At most 4
+game processes of mine at once throughout, all under nice -n 15. Wall time 1 h 46 min (22:37:54-00:23:37 UTC).
