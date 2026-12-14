@@ -14,6 +14,8 @@ import { waterCubicPars } from './water/cubicSurface';
 import { BAND_THROUGH, foamLookMode } from './water/foamLook';
 import { VIEW_TOWARD, hazeLandKey, hazeLandRoute, onHazeLandChange, withHazeLand } from './water/hazeLand';
 import { horizonHazeUniforms } from './water/horizonHaze';
+import { canyonFoamPars, canyonFrontColor, hasCanyonChurn } from './water/canyonFoam';
+import { createCanyonWhitewater } from './water/canyonWhitewater';
 import { waterRollerPars } from './water/rollerGlsl';
 import { ROLLER_LOOK } from './water/rollerLook';
 import { DEV_TOOLS, devParam } from '../devTools';
@@ -429,7 +431,7 @@ float rfToeLobes( float x, float time, float roughness ) {
  * The front's vertex (replaces `<beginnormal_vertex>`; `<begin_vertex>` takes `rfPosition`): its patch's columns mixed at
  * its sub-column, its point on the section, its lumps, and its normal from the section's and the lumps' slopes.
  */
-const frontBeginNormal = (old: boolean) => /* glsl */ `
+const frontBeginNormal = (old: boolean, canyon: boolean) => /* glsl */ `
 float rfTx = position.x;
 float rfK = position.y;
 // Its slot and columns i and i + 1 in the drawn table (the water's roller texture, as the band reads it) and the look
@@ -559,7 +561,12 @@ vRfAlong = vec4( normalize( vec3( 0.0, rfSlopeA, rfSlopeBz ) ), rfMature );
 vRfSection = vec4( rfX, rfS, ( ${f(F.creep)} + ${f(F.tumble - F.creep)} * rfWeightNose ) * rfCel, 1.0 - clamp( rfXi, 0.0, 1.0 ) );
 // Fades: into the band at its rear, at its run's ends (its scale), and in with the landing's flash. The lumps' share of
 // their height (creases), the fresh white's gain, the detail kept at distance, and how near the crest (the band's wrap).
-float rfAlpha = ${old ? 'smoothstep( 0.0, 0.5, rfG )' : 'rfFade'} * ( rfNose ? 1.0 : smoothstep( -${f(F.rear)}, ${f(F.rearFade)}, rfXi ) );
+float rfAlpha = ${old ? 'smoothstep( 0.0, 0.5, rfG )' : 'rfFade'} * ( rfNose ? 1.0 : smoothstep( -${f(F.rear)}, ${f(F.rearFade)}, rfXi ) );${canyon && !old ? `
+  // Let the water show between low clumps as the nose rolls into it.
+  // Use the surface height already sampled under this section, in metres.
+  float rfClearance = rfPosition.y - rfWater.x;
+  float rfContact = ( 1.0 - smoothstep( 0.0, 0.12, rfClearance ) ) * smoothstep( 0.50, 0.82, rfXi );
+  rfAlpha *= 1.0 - 0.74 * rfNear * rfContact;` : ''}
 vRfShade = vec4( rfAlpha, rfLift / max( 1e-3, min( rfSigma, rfCap ) ), exp( -max( 0.0, rfSince ) / ${f(F.freshDecay)} ),
   rfNear );${old ? '' : `
 // How far down the nose toward the water, 0 at its top … 1 from about 20° up its arc (where it meets the water) on.
@@ -668,6 +675,7 @@ export const rollerFrontTune = { lumps: { value: new Vector4(1, 1, 1, 1) }, shad
 export class RollerFrontMesh {
   readonly mesh: Mesh<InstancedBufferGeometry, MeshStandardMaterial>;
   private readonly geometry: InstancedBufferGeometry;
+  private readonly whitewater: ReturnType<typeof createCanyonWhitewater>;
   /** The look beside the drawn table (since, H), one texel per slot and column, uploaded with each new table. */
   private lookData = new Float32Array(2);
   private lookTexture = new DataTexture(this.lookData, 1, 1, RGFormat, FloatType);
@@ -715,11 +723,11 @@ export class RollerFrontMesh {
       const old = this.toeCompiled;
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', `#include <common>\n${frontVertexPars(old)}`)
-        .replace('#include <beginnormal_vertex>', frontBeginNormal(old))
+        .replace('#include <beginnormal_vertex>', frontBeginNormal(old, this.canyonFoam))
         .replace('#include <begin_vertex>', 'vec3 transformed = rfPosition;');
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', `#include <common>\n${frontFragmentPars(old)}`)
-        .replace('#include <color_fragment>', `#include <color_fragment>\n${frontColor(old)}`)
+        .replace('#include <common>', `#include <common>\n${frontFragmentPars(old)}${this.canyonFoam ? canyonFoamPars : ''}`)
+        .replace('#include <color_fragment>', `#include <color_fragment>\n${frontColor(old)}${this.canyonFoam ? canyonFrontColor(!old) : ''}`)
         .replace('#include <normal_fragment_maps>', FRONT_NORMAL)
         .replace('#include <emissivemap_fragment>', frontVolume(foamLookMode.warmth))
         .replace('#include <opaque_fragment>', FRONT_GAIN);
@@ -731,7 +739,7 @@ export class RollerFrontMesh {
     };
     // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
     keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-roller-front-${foamLookMode.warmth}${hazeLandKey(hazeLandRoute('front', 'rich'))}${this.toeCompiled ? '-toe-old' : ''}`;
+    material.customProgramCacheKey = () => `breakline-roller-front-${foamLookMode.warmth}${this.canyonFoam ? '-canyon-foam' : ''}${hazeLandKey(hazeLandRoute('front', 'rich'))}${this.toeCompiled ? '-toe-old' : ''}`;
     onHazeLandChange(() => {
       material.needsUpdate = true;
     });
@@ -740,10 +748,18 @@ export class RollerFrontMesh {
     this.mesh.visible = false;
     // Drawn before the curl, which blends over it where it collapses into its landing.
     this.mesh.renderOrder = -1;
+    this.whitewater = createCanyonWhitewater({ ...uniforms, rfLook: this.look });
+    this.whitewater.visible = hasCanyonChurn(uniforms.waterChurnMap?.value) && !rollerToeMode.old;
+    this.mesh.add(this.whitewater);
     this.mesh.onBeforeRender = (renderer, _scene, camera) => {
       this.setView(camera, viewHeight(renderer));
-      // The toe's A/B (`rollerToeMode`): the program follows.
-      if (rollerToeMode.old !== this.toeCompiled) {
+      const canyonFoam = hasCanyonChurn(uniforms.waterChurnMap?.value);
+      // The transparent front draws first. Zero the instance count too, as
+      // the child may already be queued on the frame detail switches off.
+      this.whitewater.visible = canyonFoam && !rollerToeMode.old;
+      this.whitewater.geometry.instanceCount = this.whitewater.visible ? this.geometry.instanceCount : 0;
+      if (rollerToeMode.old !== this.toeCompiled || this.canyonFoam !== canyonFoam) {
+        this.canyonFoam = canyonFoam;
         this.toeCompiled = rollerToeMode.old;
         material.needsUpdate = true;
       }
@@ -752,6 +768,7 @@ export class RollerFrontMesh {
 
   /** The toe the program was compiled for: the first build's (`?rollerToe=old`) or today's. */
   private toeCompiled = rollerToeMode.old;
+  private canyonFoam = false;
 
   /** The camera and view height (px) the front is drawn for next: an orthographic view keeps its detail. */
   setView(camera: Camera, heightPixels: number): void {
@@ -774,7 +791,9 @@ export class RollerFrontMesh {
         patch[2 * k + 1] = slot;
       }
     }
-    this.geometry.setAttribute('rfPatch', new InstancedBufferAttribute(patch, 2));
+    const patchAttribute = new InstancedBufferAttribute(patch, 2);
+    this.geometry.setAttribute('rfPatch', patchAttribute);
+    this.whitewater.geometry.setAttribute('rfPatch', patchAttribute);
     this.geometry.instanceCount = ROLLER_SLOTS * pairs;
     this.lookData = new Float32Array(2 * ROLLER_SLOTS * Math.max(1, columns));
     this.lookTexture.dispose();
@@ -819,6 +838,8 @@ export class RollerFrontMesh {
   dispose(): void {
     this.mesh.geometry.dispose();
     this.mesh.material.dispose();
+    this.whitewater.geometry.dispose();
+    this.whitewater.material.dispose();
     this.lookTexture.dispose();
   }
 }

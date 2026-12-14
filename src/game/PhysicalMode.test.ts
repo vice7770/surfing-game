@@ -17,6 +17,7 @@ import { LocalSurfZone, type SurfZoneHost } from './SurfZoneHost';
 import { alongShoreOf, rideLineupAlong, rideLineupOffset, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { encodeSurfZoneState } from '../wave/surfZoneState';
 import { POOL_REF } from '../wave/pool';
+import { RIDER_SNAPSHOT } from '../wave/SurfZoneRunner';
 
 const quick = { alongShore: 40, dx: 2, fineSpacing: 2, coarseSpacing: 4, spinUpPeriods: 1, componentCount: 8 };
 
@@ -2620,6 +2621,97 @@ describe('PhysicalMode', () => {
     expect(gpuTier).toHaveBeenCalled();
     mode.stop();
   }, 60_000);
+
+  it.each(['big', 'small'] as const)('restarts the %s peeling wave straight after a hard right turn', async swell => {
+    const water = new WaterSurface(new FlatSurfaceSource());
+    const mode = new PhysicalMode(new Scene());
+    const settings = physicalSettingsFor('pool', {
+      waves: 'peeling', swell, tide: 'mid', wind: 'calm', time: 'midday',
+    }, { stage: 2, compute: 'cpu' });
+    mode.camera.resize(16 / 9);
+    const draw = vi.spyOn(mode.surfer, 'update');
+    const launch = async (seed: number) => {
+      expect(await mode.start(settings, seed, water, quick)).toBe(true);
+      mode.update(0);
+      const { camera } = mode.camera;
+      camera.updateMatrixWorld();
+      // The playtest waits here without another advance. Its very first
+      // drawn pose must match its first snapshot, including the hands.
+      const posed = draw.mock.lastCall![0];
+      expect(posed).toMatchObject({ phase: 'prone', heading: 0, steer: 0, stroking: 0, yawRate: 0, speed: 0 });
+      expect(mode.camera.view).toBe('front');
+      expect(mode.camera.swing).toBe(0);
+      expect(mode.host!.snapshot.rider[RIDER_SNAPSHOT.heading]).toBeCloseTo(0, 9);
+      expect(mode.screenSteer(1)).toBe(1);
+      // A straight board has both ends on the centre line of the Front view.
+      for (const z of [-0.9, 0.9]) {
+        const point = new Vector3(0, 0, z).applyQuaternion(mode.board.quaternion).add(mode.board.position);
+        expect(point.project(camera).x).toBeCloseTo(0, 6);
+      }
+      const start = [mode.host!.snapshot.status.seaTime, ...mode.board.position.toArray()];
+      mode.advance(60, { paddle: true, popUp: false, steer: 0 });
+      mode.update(1 / 60);
+      return [...start, ...mode.board.position.toArray(), mode.host!.snapshot.rider[RIDER_SNAPSHOT.heading]];
+    };
+    try {
+      const first = await launch(1);
+      for (const seed of [1, 2]) {
+        // Leave the previous session with right steer, a swung camera, and
+        // the opposite input mapping. Exercise both Replay and New wave.
+        mode.advance(105, { paddle: true, popUp: false, steer: 1 });
+        mode.setRideView('behind');
+        mode.update(1 / 60);
+        mode.camera.steerSwing(1, 0.2);
+        mode.update(1 / 60);
+        mode.camera.camera.updateMatrixWorld();
+        mode.screenSteer(0);
+        expect(mode.screenSteer(1)).toBe(-1);
+        expect(mode.camera.swing).toBeGreaterThan(0);
+        mode.defaultView = seed === 1 ? 'side' : 'overview';
+        expect(await launch(seed)).toEqual(first);
+      }
+    } finally {
+      draw.mockRestore();
+      mode.stop();
+      water.dispose();
+    }
+  }, 30_000);
+
+  it.each(['peeling', 'training'] as const)('uses the correct rider clock after a late %s pool snapshot', async waves => {
+    const water = new WaterSurface(new FlatSurfaceSource());
+    const mode = new PhysicalMode(new Scene());
+    const draw = vi.spyOn(mode.surfer, 'update');
+    const settings = physicalSettingsFor('pool', {
+      waves, swell: 'big', tide: 'mid', wind: 'calm', time: 'midday',
+    }, { stage: 2, compute: 'cpu' });
+    try {
+      expect(await mode.start(settings, 1, water, quick)).toBe(true);
+      mode.update(1 / 60);
+      const oldPosition = mode.board.position.clone();
+      // Four simulation steps arrive together on a fast display.
+      mode.advance(4, { paddle: true, popUp: false, steer: 0 });
+      mode.update(1 / 120);
+      const { board, rider, status } = mode.host!.snapshot;
+      const latest = new Vector3().fromArray(board);
+      const drawn = draw.mock.lastCall![0];
+      expect(latest.distanceTo(oldPosition)).toBeGreaterThan(0);
+      if (waves === 'peeling') {
+        expect(drawn.clock).toBe(status.seaTime);
+        expect(mode.board.position).toEqual(latest);
+        expect(mode.board.quaternion.toArray()).toEqual(Array.from(board.slice(3, 7)));
+        drawn.points.forEach((point, i) => {
+          expect(point).toEqual(new Vector3().fromArray(rider, RIDER_SNAPSHOT.points + 3 * i));
+        });
+      } else {
+        expect(drawn.clock).toBeLessThan(status.seaTime);
+        expect(mode.board.position.distanceTo(latest)).toBeGreaterThan(0);
+      }
+    } finally {
+      draw.mockRestore();
+      mode.stop();
+      water.dispose();
+    }
+  });
 
   it('shows the physical sea on the shared water surface and frames its break', async () => {
     const scene = new Scene();

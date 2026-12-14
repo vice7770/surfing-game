@@ -1,9 +1,10 @@
 import { BufferAttribute, BufferGeometry, Color, DynamicDrawUsage, NormalBlending, PerspectiveCamera, Points, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
 import { BOARD_SPRAY_CAPACITY, SPRAY_CAPACITY, SPRAY_STRIDE, WHITEWATER_CAPACITY } from '../wave/SprayCloud';
+import { hasCanyonChurn } from './water/canyonFoam';
 import { churnTexture } from './water/churnTexture';
 import { hazeLandRoute, onHazeLandChange, withHazeLand } from './water/hazeLand';
 import { horizonHazeUniforms } from './water/horizonHaze';
-import { richSprayFragment, richSprayVertex } from './water/richSpray';
+import { richSprayShaders } from './water/richSpray';
 import type { WaterLook } from './water/waterLook';
 
 /** What the renderer needs from a spray cloud: packed x, y, z, size, opacity and kind per particle (`SPRAY_STRIDE`), and how many are live. */
@@ -50,6 +51,7 @@ export class SprayPoints {
   private readonly kinds: BufferAttribute;
   private readonly buffer = new Vector2();
   private currentLook: WaterLook = 'classic';
+  private canyonDrops = false;
 
   constructor(readonly capacity = SPRAY_CAPACITY + WHITEWATER_CAPACITY + BOARD_SPRAY_CAPACITY) {
     const geometry = new BufferGeometry();
@@ -92,10 +94,26 @@ export class SprayPoints {
     onHazeLandChange(() => this.refreshShaders());
     // Points are sized in metres: the screen's pixels per metre at unit distance come from the camera and viewport.
     this.mesh.onBeforeRender = (renderer, _scene, camera) => {
+      // Follow the same spot and foam setting as the water and raised front.
+      const drops = hasCanyonChurn(material.uniforms.waterChurnMap.value);
+      if (this.canyonDrops !== drops) {
+        this.canyonDrops = drops;
+        this.refreshShaders();
+      }
       const height = renderer.getDrawingBufferSize(this.buffer).y;
       const fov = camera instanceof PerspectiveCamera ? camera.fov : 50;
       material.uniforms.pixelsPerMetre.value = height / (2 * Math.tan((fov * Math.PI) / 360));
     };
+  }
+
+  /** Only the experimental pool has the dense, continuously impacting sheet. */
+  setPoolImpact(enabled: boolean): void {
+    const material = this.mesh.material;
+    if (!!material.defines.POOL_IMPACT === enabled) return;
+    if (enabled) material.defines.POOL_IMPACT = 1;
+    else delete material.defines.POOL_IMPACT;
+    this.refreshShaders();
+    material.needsUpdate = true;
   }
 
   /** Graphics setting (G8): the Classic spray, or the Rich look. */
@@ -112,7 +130,7 @@ export class SprayPoints {
   private refreshShaders(): void {
     const { material } = this.mesh;
     const rich = this.currentLook === 'rich';
-    const shader = { vertexShader: rich ? richSprayVertex : vertexShader, fragmentShader: rich ? richSprayFragment : fragmentShader };
+    const shader = rich ? richSprayShaders(!!material.defines.POOL_IMPACT, this.canyonDrops) : { vertexShader, fragmentShader };
     const haze = hazeLandRoute('spray', this.currentLook, false);
     if (haze) withHazeLand(shader, { route: haze, vertexAnchor: 'vSprayWorld = world;', vertexToward: 'world - cameraPosition' });
     if (shader.vertexShader === material.vertexShader && shader.fragmentShader === material.fragmentShader) return;
@@ -125,7 +143,7 @@ export class SprayPoints {
   useWater(uniforms: { waterSurface: { value: unknown }; waterGrid: { value: unknown }; waterGridSize: { value: unknown } }): void {
     const target = this.mesh.material.uniforms;
     const source = uniforms as unknown as Record<string, { value: unknown } | undefined>;
-    for (const name of ['waterSurface', 'waterGrid', 'waterGridSize', 'waterTubeMap', 'waterTubeColumns', 'waterTubeColumn0', 'waterTubeColumnWidth', 'waterTubeCount']) {
+    for (const name of ['waterSurface', 'waterGrid', 'waterGridSize', 'waterTubeMap', 'waterTubeColumns', 'waterTubeColumn0', 'waterTubeColumnWidth', 'waterTubeCount', 'waterChurnMap']) {
       const shared = source[name];
       if (shared) target[name] = shared;
     }

@@ -8,6 +8,7 @@ import { sampleCubicSurface } from '../scene/water/cubicSurface';
 import type { SpotName } from './Bathymetry';
 import { readBarrelCases } from './barrel/nodeBarrelCases';
 import { BubbleCloud } from './BubbleCloud';
+import { POOL_STRAIGHT_EDGE_HEIGHT } from './pool';
 import {
   LEASH_BITS, LIP_HIT_STRIDE, LIP_STRIDE, RIDER_PHASES, RIDER_SNAPSHOT, SWIM_BITS, ROAR_SECTORS, SOUND_EVENT_CAPACITY, STROKE_HIT_STRIDE, SURF_ZONE_STEP, SurfZoneRunner, surfZoneSea,
 } from './SurfZoneRunner';
@@ -366,6 +367,29 @@ describe('SurfZoneRunner with a rider', () => {
     expect(runner.status().ride!.cue).toBe(true);
     runner.session!.rider.phase = 'standing';
     expect(runner.status().ride!.cue).toBe(false);
+  });
+
+  it.each(['small', 'big'] as const)('waits for planing speed through the peeling %s face before prompting', size => {
+    const runner = new SurfZoneRunner({
+      ...config, spot: 'pool', poolWaves: 'barrel', peelingPool: true, alongShore: 280,
+      significantHeight: Math.SQRT2 * POOL_STRAIGHT_EDGE_HEIGHT[size],
+    }, { rider: true });
+    const { rider, board } = runner.session!;
+    const current = { ...createWaterSample(), wet: true, flowX: -0.3, flowZ: 1.5 };
+    vi.spyOn(runner.water, 'sampleAt').mockReturnValue(current);
+    const buffers = runner.createBuffers();
+    const check = (speed: number, ready: boolean) => {
+      board.velocity.set(current.flowX, 2, current.flowZ + speed);
+      expect(runner.status().ride!.cue).toBe(ready);
+      runner.fill(buffers);
+      expect(buffers.rider[RIDER_SNAPSHOT.cue]).toBe(Number(ready));
+    };
+    check(4.2, false); // Speed alone cannot start a pop-up prompt.
+    rider.popUpCue = true;
+    check(3.6, false);
+    expect(rider.popUpCue).toBe(true);
+    check(3.8, size === 'small');
+    check(4.2, true);
   });
 
   // The stances spec, Review Focus 4: Regular or Goofy from the session's start; a change takes effect on the next

@@ -31,6 +31,10 @@ export const WATER_LIGHT = { bodyGain: 1, exposure: 1.6 } as const;
  */
 export const WATER_LIGHT_HALF = { bodyGain: 2, exposure: 1.3 } as const;
 
+// Midway between ordinary water and the 2 m reference pool, as in the
+// approved Peeling tube replay. Only the solo peeling wave uses this pair.
+const PEELING_LIGHT = { bodyGain: 2, exposure: 1.3 } as const;
+
 /** The display exposure without the water light (`src/main.ts`, NeutralToneMapping). */
 export const DISPLAY_EXPOSURE = 1.05;
 
@@ -73,10 +77,13 @@ export interface WaterLightState {
   glowExposure: number;
 }
 
-/** The light in effect for a sea that wants it (`waterLightLevel`; `true` is 'on') and the look drawn: Rich alone. */
-export function waterLightState(wanted: boolean | WaterLightLevel, look: WaterLook | undefined): WaterLightState {
+/**
+ * The light in effect for a sea that wants it (`waterLightLevel`; `true` is 'on'; the solo Peeling tube's own, 'peeling')
+ * and the look drawn: Rich alone.
+ */
+export function waterLightState(wanted: boolean | WaterLightLevel | 'peeling', look: WaterLook | undefined): WaterLightState {
   const level = wanted === true ? 'on' : wanted === false ? 'off' : wanted;
-  const light = level === 'half' ? WATER_LIGHT_HALF : WATER_LIGHT;
+  const light = level === 'peeling' ? PEELING_LIGHT : level === 'half' ? WATER_LIGHT_HALF : WATER_LIGHT;
   const on = level !== 'off' && look === 'rich';
   return {
     on,
@@ -86,7 +93,7 @@ export function waterLightState(wanted: boolean | WaterLightLevel, look: WaterLo
   };
 }
 
-/** Set the water light's gain, `gain` while on (`WATER_LIGHT`'s by default; the caller sets the exposure). */
+/** Set the water light's gain, `gain` while on (`WATER_LIGHT`'s by default; the caller sets the exposure: `waterLightExposure`). */
 export function setWaterLight(on: boolean, gain: number = WATER_LIGHT.bodyGain): void {
   richBodyGain.value = on ? gain : RICH_WATER.bodyGain;
 }

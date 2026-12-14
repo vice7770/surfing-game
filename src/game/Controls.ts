@@ -1,4 +1,5 @@
 import type { RideInput } from '../physics/RideSession';
+import type { WaveFrame } from '../physics/waveFrame';
 import { heldActions, padValue, readPads, type Action, type Bindings, type PadKind, type PadState } from './Bindings';
 import { AxisRamp, SprintPress } from './InputAxes';
 import { DEFAULT_STICK, drivingPad, padKey, padSticks, shapeAxis, touched, type StickSettings } from './Sticks';
@@ -51,6 +52,23 @@ export function stanceHandoverSwitch(search?: string): { stanceHandover?: 'old' 
 const EDITABLE = new Set(['INPUT', 'BUTTON', 'SELECT', 'TEXTAREA']);
 /** A trigger's travel below this is at rest, not a press. */
 const TRIGGER_REST = 0.05;
+
+interface PeelingRide {
+  phase: string;
+  cue: boolean;
+  wave: Pick<WaveFrame, 'valid' | 'aheadOfCrest' | 'crestSpeed' | 'speedShoreward'>;
+  sprint?: { spent: boolean };
+}
+
+// Peeling tube has a short take-off window and a very steep face. A short
+// digital turn should match a gentle stick tilt, with full travel on a hold.
+// Allow one 20 Hz sample of margin on the two-second approach so that
+// crest-speed fluctuations don't delay the burst by a whole paddle stroke.
+const POOL_CATCH_SECONDS = 2.05;
+const POOL_TRIM_STEER = 0.28;
+const POOL_TURN_HOLD = 0.65;
+const POOL_PLANT_SECONDS = 0.2;
+const IDLE_RIDE: RideInput = { paddle: false, popUp: false, steer: 0, trim: 0, crouch: 0, compress: 0, snap: 0, hand: false, duckDive: 0, reel: false };
 const NO_INPUT: BoardInput = { paddle: false, steer: 0, getUp: false };
 
 /**
@@ -60,6 +78,8 @@ const NO_INPUT: BoardInput = { paddle: false, steer: 0, getUp: false };
  */
 export class Controls {
   private readonly held = new Set<string>();
+  private readonly lineupKeys = new Set<string>();
+  private readonly lineupHeld = new Map<string, { buttons: boolean[]; axes: number[] }>();
   private padHeld = new Set<Action>();
   private padPrevious = new Set<Action>();
   private padSteerValue = 0;
@@ -79,14 +99,20 @@ export class Controls {
   private touchCompress = false;
   private touchSnap = false;
   private readonly beachTouch = new Set<BeachDirection>();
-  /** Compress held since lying down (Space and RT paddle): it waits for a fresh press standing. */
+  /** Compress carried over from paddling on Space or RT. Usually waits for a new press. */
   private compressStale = false;
   /** The paddle double-pressed and held, on any device: the sprint paddle (`SprintPress`). */
   private readonly sprintPress = new SprintPress();
+  private poolSprint = false;
+  private takeoff?: 'available' | 'waiting';
+  get poolTakeoff() { return this.takeoff; }
+  private poolStandingTime = 0;
+  private poolTurnHeld = 0;
+  private readonly poolTurn = new AxisRamp();
   /** Keys held → the ride's axes, ramped (spec P9). */
   private readonly ramps = { steer: new AxisRamp(), trim: new AxisRamp(), crouch: new AxisRamp(), compress: new AxisRamp(), snap: new AxisRamp(), duckDive: new AxisRamp() };
   /** The latest ride request, for the hints to see what the player holds. */
-  lastRequest: RideInput = { paddle: false, popUp: false, steer: 0, trim: 0, crouch: 0, compress: 0, snap: 0, hand: false, duckDive: 0, reel: false };
+  lastRequest: RideInput = { ...IDLE_RIDE };
   private getUpRequested = false;
   /** Step 3.9o: the front pump pressed since the last ride request (taken standing only, `rideRequest`). */
   private frontPumpRequested = false;
@@ -95,6 +121,8 @@ export class Controls {
   lastDevice: 'keyboard' | 'gamepad' = 'keyboard';
   /** Which pad was used last, so hints name its buttons as printed on it (spec C1). */
   lastPadKind: PadKind = 'standard';
+  /** Updated even in the menus, including when a controller disconnects. */
+  connectedPadKind?: PadKind;
   /** The pad whose sticks steer and trim: the one touched last (spec C1). */
   private driving?: string;
   private readonly stick: () => StickSettings;
@@ -109,7 +137,9 @@ export class Controls {
     this.handover = environment.stanceHandover !== 'old';
     target.addEventListener('keydown', (event) => this.keyDown(event as KeyboardEvent));
     target.addEventListener('keyup', (event) => {
-      this.held.delete((event as KeyboardEvent).code);
+      const { code } = event as KeyboardEvent;
+      this.held.delete(code);
+      this.lineupKeys.delete(code);
     });
     target.addEventListener('blur', () => this.release());
     const page = environment.document ?? globalThis.document;
@@ -172,7 +202,7 @@ export class Controls {
    * (`cameraSwing`, the owner, 2026-10-22), so `rotate` stays undefined and the
    * body turns with the ride by itself.
    */
-  rideRequest(dt: number, standing: boolean): RideInput {
+  rideRequest(dt: number, standing: boolean, peeling?: PeelingRide): RideInput {
     const keys = this.active ? heldActions(this.held, [], this.bindings()) : new Set<Action>();
     const has = (action: Action) => this.active && (keys.has(action) || this.padHeld.has(action));
     const touch = (held: boolean) => this.active && held;
@@ -186,18 +216,31 @@ export class Controls {
      */
     const onKeys = (action: Action) => this.active && keys.has(action);
     const crouchKeys = standing && (onKeys('crouch') || touch(this.touchCrouch)) ? 1 : 0;
+    // On Peeling tube keeping the shared R2/Space down through take-off
+    // compresses once the feet have planted. Elsewhere it takes a fresh press.
+    this.poolStandingTime = peeling && standing ? this.poolStandingTime + dt : 0;
     // Compress takes a press made standing: the paddle's Space or RT held through the pop-up does not compress. The
     // pad's own press counts here (`has`), so a button bound to Compress goes stale through the pop-up like the trigger.
     const compressHeld = has('compress') || touch(this.touchCompress) || (this.active && this.padCompressValue > 0);
     if (!standing) this.compressStale = compressHeld;
-    else if (!compressHeld) this.compressStale = false;
+    else if (!compressHeld || this.poolStandingTime + 1e-9 >= POOL_PLANT_SECONDS) this.compressStale = false;
     const compressing = standing && !this.compressStale;
     const compressKeys = compressing && (onKeys('compress') || touch(this.touchCompress)) ? 1 : 0;
     // Snap (the snap stance): held standing; Q and RB do nothing lying down, so a press held through the pop-up counts.
     const snapKeys = standing && (onKeys('snap') || touch(this.touchSnap)) ? 1 : 0;
     // The keyboard's duck-dive ramps; a pad's buttons (L3 and the D-pad, at full; an analog trigger if rebound to one) pass straight through.
     const duckKeys = !standing && this.active && keys.has('duckDive') ? 1 : 0;
-    const steer = this.ramps.steer.update(steerKeys, dt);
+    let steer = this.ramps.steer.update(steerKeys, dt);
+    if (peeling && standing) {
+      this.poolTurnHeld = Math.sign(this.poolTurnHeld) === steerKeys
+        ? this.poolTurnHeld + steerKeys * dt : steerKeys * dt;
+      const hard = Math.abs(this.poolTurnHeld) > POOL_TURN_HOLD ? steerKeys : 0;
+      const extra = this.poolTurn.update(hard, hard ? dt * 0.5 : dt);
+      steer = POOL_TRIM_STEER * steer + (1 - POOL_TRIM_STEER) * extra;
+    } else {
+      this.poolTurnHeld = 0;
+      this.poolTurn.reset();
+    }
     const trim = this.ramps.trim.update(trimKeys, dt);
     // Switching from crouch starts Compress at the current input ramp, avoiding a delayed turn request.
     if (compressKeys) this.ramps.compress.raise(this.ramps.crouch.value);
@@ -226,9 +269,29 @@ export class Controls {
     // Step 3.9o: the front pump's press, once, standing only (L3 duck-dives lying down); the field only on a press.
     const frontPump = standing && this.active && this.frontPumpRequested;
     this.frontPumpRequested = false;
+    // Keep the burst through the catch even when the paddler reaches crest
+    // speed. Letting go, missing the wave or spending the reserve ends it.
+    if (paddle && peeling?.phase === 'prone' && !peeling.sprint?.spent && peeling.wave.valid && peeling.wave.aheadOfCrest > 0) {
+      const { crestSpeed, speedShoreward, aheadOfCrest } = peeling.wave;
+      const closing = crestSpeed - speedShoreward;
+      this.poolSprint ||= closing > 0.5 && aheadOfCrest <= closing * POOL_CATCH_SECONDS;
+    } else this.poolSprint = false;
+
+    // The player can hold both buttons in advance on the peeling wave.
+    // Wait for the worker's actual support cue, never a timer. Require a
+    // fresh press so reeling the leash in cannot also start a take-off.
+    const holding = has('popUp');
+    const waiting = this.takeoff === 'waiting' && holding;
+    this.takeoff = undefined;
+    if (paddle && peeling?.phase === 'prone') {
+      if (!peeling.cue) {
+        this.takeoff = waiting || (holding && this.getUpRequested) ? 'waiting' : 'available';
+        if (this.takeoff === 'waiting') this.getUpRequested = false;
+      } else if (waiting) this.getUpRequested = true;
+    }
     this.lastRequest = {
       paddle,
-      sprint: this.sprintPress.update(paddle, dt),
+      sprint: this.sprintPress.update(paddle, dt) || this.poolSprint,
       popUp: this.active && this.getUpRequested,
       steer: pad && this.padSteerValue !== 0 ? this.padSteerValue : steer,
       trim: standing && pad && this.padTrimValue !== 0 ? this.padTrimValue : trim,
@@ -239,7 +302,7 @@ export class Controls {
       snap: standing && pad && this.padSnapValue > 0 ? this.padSnapValue : snap,
       hand: standing && has('hand'),
       duckDive: standing ? 0 : pad && this.padDuckValue > 0 ? this.padDuckValue : duck,
-      reel: !standing && has('popUp'),
+      reel: !standing && holding && this.takeoff !== 'waiting',
       ...(frontPump ? { frontPump: true } : {}),
     };
     return this.lastRequest;
@@ -285,20 +348,64 @@ export class Controls {
   requestGetUp(): void { this.getUpRequested = true; }
   consumeGetUp(): void { this.getUpRequested = false; }
 
+  /** A solo pool restart discards the previous ride's inputs, even while the player is still holding them. */
+  resetPoolLineup(): void {
+    for (const code of this.held) this.lineupKeys.add(code);
+    this.release();
+    this.compressStale = false;
+    for (const ramp of Object.values(this.ramps)) ramp.reset();
+    this.lastRequest = { ...IDLE_RIDE };
+    this.lineupHeld.clear();
+    const settings = this.stick();
+    this.pads().forEach((pad, index) => {
+      const deadzone = pad.kind === 'steam' ? settings.deadzoneSteam : settings.deadzoneGamepad;
+      const axes = pad.axes.map(value => Math.abs(value) > deadzone ? Math.sign(value) : 0);
+      const buttons = pad.buttons.map((pressed, i) => pressed || (pad.values?.[i] ?? 0) >= TRIGGER_REST);
+      if (buttons.some(Boolean) || axes.some(Boolean)) this.lineupHeld.set(padKey(pad, index), { buttons, axes });
+    });
+  }
+
+  /** Accept other buttons immediately, and each old stick axis once it centres or reverses. */
+  private freshPads(pads: PadState[]): PadState[] {
+    if (!this.lineupHeld.size) return pads;
+    const settings = this.stick();
+    for (const key of this.lineupHeld.keys()) {
+      if (!pads.some((pad, index) => padKey(pad, index) === key)) this.lineupHeld.delete(key);
+    }
+    return pads.map((pad, index) => {
+      const key = padKey(pad, index);
+      const held = this.lineupHeld.get(key);
+      if (!held) return pad;
+      const deadzone = pad.kind === 'steam' ? settings.deadzoneSteam : settings.deadzoneGamepad;
+      const axes = pad.axes.map((value, i) => {
+        if (value * held.axes[i] > deadzone) return 0;
+        held.axes[i] = 0;
+        return value;
+      });
+      const buttons = pad.buttons.map((pressed, i) => {
+        if (!pressed && (pad.values?.[i] ?? 0) < TRIGGER_REST) held.buttons[i] = false;
+        return pressed && !held.buttons[i];
+      });
+      const values = pad.values?.map((value, i) => held.buttons[i] ? 0 : value);
+      if (!held.buttons.some(Boolean) && !held.axes.some(Boolean)) this.lineupHeld.delete(key);
+      return { ...pad, axes, buttons, values };
+    });
+  }
+
   /** Read the gamepads once a frame: new presses fire, held buttons are kept, and the pad touched last drives the sticks. */
   poll(): void {
-    const pads = this.pads();
+    const pads = this.freshPads(this.pads());
     const now = heldActions(new Set(), pads, this.bindings());
     this.driving = drivingPad(pads, this.driving);
-    const used = pads.find(touched);
-    if (used) {
+    const pad = pads.find((pad, index) => padKey(pad, index) === this.driving);
+    this.connectedPadKind = pad?.kind;
+    if (pad && touched(pad)) {
       this.lastDevice = 'gamepad';
-      this.lastPadKind = used.kind ?? 'standard';
+      this.lastPadKind = pad.kind ?? 'standard';
     }
     if (this.active) {
       for (const action of now) if (!this.padPrevious.has(action)) this.press(action);
       this.padHeld = now;
-      const pad = pads.find((pad, index) => padKey(pad, index) === this.driving);
       const settings = this.stick();
       const sticks = padSticks(pad, settings);
       this.padSteerValue = sticks.steer;
@@ -336,6 +443,9 @@ export class Controls {
     if (!this.active) return;
     const actions = heldActions(new Set([event.code]), [], this.bindings());
     if (actions.size > 0 || event.code === 'Space') event.preventDefault();
+    // A held key can keep auto-repeating after its original press was cleared by a restart.
+    if (event.repeat && this.lineupKeys.has(event.code)) return;
+    this.lineupKeys.delete(event.code);
     if (!event.repeat && !this.held.has(event.code)) for (const action of actions) this.press(action);
     this.held.add(event.code);
   }
@@ -353,6 +463,10 @@ export class Controls {
   private release(): void {
     this.held.clear();
     this.sprintPress.reset();
+    this.takeoff = undefined;
+    this.poolSprint = false;
+    this.poolStandingTime = this.poolTurnHeld = 0;
+    this.poolTurn.reset();
     this.padHeld = new Set();
     this.padSteerValue = 0;
     this.padTrimValue = 0;

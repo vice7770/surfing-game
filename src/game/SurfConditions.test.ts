@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { THROWN_LIP_CHOICE, TANK_SWELL_LIMITS, surfZoneConfigFor, swellFor, thrownSheetSwitch } from './PhysicalMode';
-import { thrownLipOn, tubeFaceWith } from '../wave/SurfZoneSimulation';
+import { sweptBarrelOn, thrownLipOn, tubeFaceWith } from '../wave/SurfZoneSimulation';
 import skyManifest from '../../public/assets/skies/skies.json';
 import { nearestSky, sunElevationFromSlider, type SkyEntry } from '../scene/PhotoSky';
 import {
@@ -187,6 +187,19 @@ describe('surf conditions', () => {
     const words = { units: 'metric' as const, scale: 'face' as const, surferHeight: 1.75 };
     expect(surfForecastText({ spot: 'pool', conditions: { ...conditions, waves: 'barrel' } }, words)).toContain('1.8');
     expect(surfForecastText({ spot: 'pool', conditions }, words)).toContain('1.5');
+  });
+
+  it('only activates a prescribed pulse on a solo Peeling tube selection', () => {
+    for (const swell of ['small', 'big'] as const) {
+      const conditions = { ...DEFAULT_CONDITIONS, swell, waves: 'peeling' as const };
+      const config = surfZoneConfigFor(physicalSettingsFor('pool', conditions, water), 1, false);
+      expect(config).toMatchObject({ spot: 'pool', peelingPool: true, poolWaves: 'barrel', startOut: 13, lipShade: 'slab' });
+      expect(sweptBarrelOn(config)).toBe(false);
+      expect(thrownLipOn(config)).toBe(false);
+      expect(config.wave).toBeUndefined();
+      expect(surfForecastFor('pool', swell, 'peeling')).toEqual(surfForecastFor('pool', swell, 'barrel'));
+      expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, water), 1, false).peelingPool).toBeUndefined();
+    }
   });
 
   // The owner, 2026-12-02: the thrown lip as the Waves row's third choice, experimental, set through the config alone.

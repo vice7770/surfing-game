@@ -1,7 +1,11 @@
-import { CustomBlending, OneFactor, OneMinusSrcAlphaFactor, ShaderChunk, ShaderLib } from 'three';
+import { CustomBlending, OneFactor, OneMinusSrcAlphaFactor, type Points, ShaderChunk, ShaderLib } from 'three';
 import { describe, expect, it } from 'vitest';
+import { POOL_CURL_ROWS, POOL_CURL_SPEED, PoolCurtain } from '../wave/pool/PoolCurtain';
 import { LIP_STRIDE } from '../wave/SurfZoneRunner';
 import { LipSheetMesh, buildLipSheet, lipShadeSwitch } from './LipSheetMesh';
+import { LIP_TILE_LENGTH } from './water/richLipEdge';
+import { foamAlbedoColour, foamAlbedoMode, setFoamAlbedo } from './water/foamAlbedo';
+import { rippleTexture } from './water/rippleTexture';
 import { setHazeLand } from './water/hazeLand';
 import { LIP_SUBDIVISIONS, buildRichLipSheet, lipSlabKept } from './water/richLip';
 import { SPOT_OPTICS } from './waterOptics';
@@ -199,3 +203,170 @@ describe('the thrown sheet as a slab (?lipShade=slab, the wedge round)', () => {
   });
 });
 
+
+describe('Wave Pool surf curl', () => {
+  it('carries the rim around each curl without moving any of the triangles the rider meets', () => {
+    const lip = new LipSheetMesh();
+    const rows = POOL_CURL_ROWS;
+    const points = new Float32Array(2 * rows * 4);
+    const triangles = new Uint32Array(6 * (rows - 1));
+    for (let i = 0; i < rows; i++) {
+      const t = i * Math.PI / (rows - 1);
+      for (let x = 0; x < 2; x++) points.set([x, Math.sin(t), Math.cos(t), 0.18], 4 * (x * rows + i));
+      if (i + 1 < rows) triangles.set([i, rows + i, i + 1, rows + i, rows + i + 1, i + 1], 6 * i);
+    }
+    const show = (time = 0) => lip.showTriangles(points, 2 * rows, 4, triangles, triangles.length / 3, time);
+    const geometry = lip.mesh.geometry;
+    lip.setLook('rich');
+    lip.setShade(true);
+    show();
+    const base = geometry.getAttribute('position').array;
+    expect(geometry.hasAttribute('lipEdge')).toBe(false);
+    lip.setShade(true, true);
+    show();
+    expect(geometry.getAttribute('position').array).toEqual(base);
+    expect(geometry.getIndex()!.array).toEqual(triangles);
+    const drops = lip.mesh.getObjectByName('lip-droplets') as Points;
+    expect(drops.visible).toBe(true);
+    const count = drops.geometry.drawRange.count;
+    expect(count).toBeGreaterThan(0);
+    const cloud = drops.geometry.getAttribute('position');
+    const before = cloud.getZ(0);
+    for (let i = 0; i < count; i++) {
+      expect(Math.abs(cloud.getX(i) - 0.5)).toBeLessThan(0.8);
+      expect(Math.abs(cloud.getY(i))).toBeLessThan(0.16);
+      expect(Math.abs(cloud.getZ(i) - 1)).toBeLessThan(0.35);
+    }
+    const distance = geometry.getAttribute('lipEdge');
+    for (const start of [0, rows]) {
+      expect(distance.getX(start)).toBe(0);
+      expect(distance.getX(start + rows - 1)).toBeCloseTo(Math.PI, 2);
+      expect(distance.getZ(start)).toBeCloseTo(Math.PI, 2);
+      expect(distance.getZ(start + rows - 1)).toBe(0);
+    }
+    // The same shape a quarter tile later: the free edge stays, the water moves.
+    show(0.25 * LIP_TILE_LENGTH / POOL_CURL_SPEED);
+    const moved = geometry.getAttribute('lipEdge');
+    expect(cloud.getZ(0)).not.toBe(before);
+    expect(moved.getX(0)).toBe(0);
+    expect(moved.getY(0) - distance.getY(0)).toBeCloseTo(-0.25, 6);
+    show();
+    expect(cloud.getZ(0)).toBe(before);
+    // A thinning, downward-turning root is still anchored. Only the tip sprays.
+    for (const index of [rows - 1, 2 * rows - 1]) {
+      points[index * 4 + 3] *= 0.16;
+      points[index * 4 + 1] = 0.22;
+    }
+    show();
+    expect(geometry.getAttribute('lipEdge').getZ(rows - 1)).toBe(0);
+    expect(drops.geometry.drawRange.count).toBe(count);
+    for (let i = 0; i < count; i++) expect(cloud.getZ(i)).toBeGreaterThan(0.65);
+    const calls: number[][] = [];
+    const wave = { closureAt(x: number, z: number, time: number) {
+      calls.push([x, z, time]);
+      return Math.min(1, time + x * 0.25);
+    } };
+    for (const look of ['classic', 'rich'] as const) {
+      lip.setLook(look);
+      calls.length = 0;
+      lip.showTriangles(points, 2 * rows, 4, triangles, triangles.length / 3, 0.5, wave);
+      expect(calls).toEqual([[0, -1, 0.5], [1, -1, 0.5]]);
+      const foam = geometry.getAttribute('foam');
+      for (let i = 0; i < rows; i++) {
+        expect(foam.getX(i)).toBe(0.5);
+        expect(foam.getX(i + rows)).toBe(0.75);
+      }
+    }
+    expect(drops.geometry.drawRange.count).toBeGreaterThan(count);
+    expect(geometry.getAttribute('position').getZ(rows - 1)).toBe(-1);
+    lip.showTriangles(points, 2 * rows, 4, triangles, triangles.length / 3, 1, wave);
+    expect(drops.visible).toBe(false);
+    expect(drops.geometry.drawRange.count).toBe(0);
+    lip.showTriangles(points, 0, 4, triangles, 0);
+    expect(drops.visible).toBe(false);
+    show();
+    lip.setShade(true);
+    show();
+    expect(drops.visible).toBe(false);
+    expect(geometry.hasAttribute('lipEdge')).toBe(false);
+    lip.dispose();
+  });
+
+  it('spreads foam through the interior of each closing sheet when concurrent waves fill the pool', () => {
+    const lip = new LipSheetMesh();
+    lip.setLook('rich');
+    lip.setShade(true, true);
+    // Interleave three sheets with 40 spans each. The finite budget needs
+    // to reach both the falling tip and the interior across all three waves.
+    const curtain = new PoolCurtain();
+    const sections = Array.from({ length: 41 * 3 }, (_, i) => ({
+      id: i % 3, x: Math.floor(i / 3) * 0.24, y: 1.35, z: (i % 3) * 50,
+      height: 1.8, age: 1.45, speed: 5,
+    }));
+    curtain.update(1.45, sections);
+    const points = new Float32Array(4 * sections.length * POOL_CURL_ROWS);
+    const triangles = new Uint32Array(6 * sections.length * (POOL_CURL_ROWS - 1));
+    const sheet = curtain.writeSheet(points, triangles);
+    lip.showTriangles(points, sheet.points, 4, triangles, sheet.triangles, 1.45, { closureAt: () => 0.58 });
+    const drops = (lip.mesh.getObjectByName('lip-droplets') as Points).geometry;
+    const cloud = drops.getAttribute('position');
+    const drop = drops.getAttribute('drop');
+    expect(drops.drawRange.count).toBeLessThanOrEqual(cloud.count);
+    const seen = new Set<string>();
+    for (let i = 0; i < drops.drawRange.count; i++) {
+      if (drop.getX(i) < 0.05 || drop.getY(i) < 0.1) continue;
+      const x = cloud.getX(i), y = cloud.getY(i);
+      if (x > 0.6 && x < 9) continue;
+      const wave = Math.round(cloud.getZ(i) / 50);
+      const side = x < 1 ? 'left' : 'right';
+      if (y < 0) seen.add(wave + side + 'tip');
+      const distance = cloud.getZ(i) - wave * 50;
+      if (distance > 0.55 && distance < 2.45) seen.add(wave + side + 'body');
+    }
+    for (const id of [0, 1, 2]) {
+      for (const side of ['left', 'right']) {
+        expect(seen).toContain(id + side + 'tip');
+        expect(seen).toContain(id + side + 'body');
+      }
+    }
+    lip.dispose();
+  });
+
+  it('shares the water’s foam level and filtered ripples only on the opt-in slab, including a cached switch back', () => {
+    const lip = new LipSheetMesh();
+    const before = foamAlbedoMode.value;
+    const key = () => lip.richSlabMaterial.customProgramCacheKey();
+    try {
+      const base = richProgram(lip, true).fragmentShader;
+      const baseKey = key();
+      lip.setShade(true, true);
+      const full = richProgram(lip, true);
+      expect(full.fragmentShader).toContain('mix( lipScatter, lipWhite, lipFroth )');
+      expect(full.fragmentShader).toContain('float lipDistance = vLipEdge.x;');
+      expect(full.fragmentShader).toContain('lipFroth = mix( lipFroth, lipBubbles, max( lipClosure, 0.86 * lipImpact ) )');
+      expect(full.fragmentShader).toContain('lipCoverage *= 1.0 - smoothstep( 0.48, 0.995, lipBlend )');
+      expect(full.fragmentShader).toContain('lipLine.z');
+      expect(full.fragmentShader).not.toContain('lipSlope.x +=');
+      expect(full.fragmentShader).toContain('gl_FragColor *= lipCoverage;');
+      expect(full.fragmentShader).toContain('waterGlitterCover = lipFroth;');
+      expect(full.fragmentShader).toContain('lipGlow = ( 1.0 - lipFroth )');
+      expect(full.fragmentShader).toContain('lipVariance');
+      expect(full.uniforms.waterRippleMap).toEqual({ value: rippleTexture() });
+      for (const enabled of [true, false]) {
+        setFoamAlbedo(enabled);
+        expect(full.uniforms.lipFreshFoam).toEqual({ value: foamAlbedoColour() });
+      }
+      const fullKey = key();
+      expect(fullKey).not.toBe(baseKey);
+      expect(richProgram(lip, false).fragmentShader).not.toContain('lipFroth');
+      lip.setShade(true);
+      const restored = richProgram(lip, true);
+      expect(key()).toBe(baseKey);
+      expect(restored.fragmentShader).toBe(base);
+      expect(restored.uniforms.lipFreshFoam).toBe(full.uniforms.lipFreshFoam);
+    } finally {
+      setFoamAlbedo(before);
+      lip.dispose();
+    }
+  });
+});

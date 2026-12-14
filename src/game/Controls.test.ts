@@ -19,6 +19,149 @@ function setup(stick?: StickSettings, stanceHandover?: 'old') {
   return { controls, handlers, key, target, setPads: (next: PadState[]) => { pads = next; } };
 }
 
+describe('Peeling tube controls', () => {
+  const wave = { valid: true, aheadOfCrest: 8, crestSpeed: 5, speedShoreward: 1 };
+  const approaching = { phase: 'prone', wave, cue: false };
+  const standing = { phase: 'standing', wave, cue: false };
+
+  it('clears loaded ramps, held keys and a queued pop-up on a pool restart', () => {
+    const { controls, key } = setup();
+    for (const code of ['KeyD', 'KeyS', 'Space', 'Enter']) key('keydown', code);
+    expect(controls.rideRequest(0.3, false, approaching)).toMatchObject({ sprint: true, steer: 1, duckDive: 1 });
+    expect(controls.poolTakeoff).toBe('waiting');
+    expect(controls.rideRequest(1.1, true, standing)).toMatchObject({ steer: 1, trim: -1, compress: 1 });
+    controls.requestGetUp();
+    controls.resetPoolLineup();
+    key('keydown', 'KeyD', true);
+    expect(controls.lastRequest).toMatchObject({ steer: 0, trim: 0, compress: 0 });
+    expect(controls.rideRequest(1 / 60, false, approaching)).toMatchObject({
+      paddle: false, popUp: false, sprint: false, steer: 0, trim: 0, compress: 0, duckDive: 0,
+    });
+    for (const code of ['Space', 'Enter']) {
+      key('keyup', code);
+      key('keydown', code);
+    }
+    controls.rideRequest(1 / 60, false, approaching);
+    expect(controls.poolTakeoff).toBe('waiting');
+    expect(controls.rideRequest(1 / 60, false, { ...approaching, cue: true }).popUp).toBe(true);
+  });
+
+  it('ignores a held DualSense turn, camera and trigger until each is released or reversed', () => {
+    const { controls, setPads, target } = setup();
+    setPads([{ ...pad([7, 0, 15, 13]), kind: 'dualsense', axes: [1, 0, -1, 1] }]);
+    controls.enabled = false;
+    controls.poll();
+    controls.resetPoolLineup();
+    controls.enabled = true;
+    target.dispatchEvent(new Event('blur'));
+    controls.poll();
+    expect(controls.input).toEqual({ paddle: false, steer: 0, getUp: false });
+    expect(controls.cameraSwing).toBe(0);
+    expect(controls.rideRequest(0.1, false, approaching)).toMatchObject({ popUp: false, reel: false, steer: 0, duckDive: 0 });
+    expect(controls.rideRequest(0.2, true, standing)).toMatchObject({ trim: 0, compress: 0, steer: 0 });
+    setPads([{ ...pad([15]), axes: [-1, 0, -0.5, 0] }]);
+    controls.poll();
+    expect(controls.input.steer).toBe(-1);
+    expect(controls.cameraSwing).toBe(0);
+    setPads([pad([7, 0, 15])]);
+    controls.poll();
+    expect(controls.input).toEqual({ paddle: true, steer: 0, getUp: true });
+    controls.rideRequest(1 / 60, false, approaching);
+    expect(controls.poolTakeoff).toBe('waiting');
+    setPads([{ ...pad([14]), axes: [0, 0, -1, 0] }]);
+    controls.poll();
+    expect(controls.input.steer).toBe(-1);
+    expect(controls.cameraSwing).toBe(-1);
+    setPads([pad([15])]);
+    controls.poll();
+    expect(controls.input.steer).toBe(1);
+  });
+
+  it('builds a held paddle into a sprint on approach and respects the reserve', () => {
+    const { controls, key } = setup();
+    key('keydown', 'Space');
+    const prone = (speedShoreward: number, spent = false) => controls.rideRequest(1 / 60, false, {
+      ...approaching, wave: { ...wave, speedShoreward }, sprint: { spent },
+    });
+    expect(prone(2)).toMatchObject({ paddle: true, sprint: false });
+    expect(prone(1)).toMatchObject({ paddle: true, sprint: true });
+    expect(prone(5).sprint).toBe(true);
+    expect(prone(1, true).sprint).toBe(false);
+    expect(prone(5).sprint).toBe(false);
+    expect(prone(1).sprint).toBe(true);
+    expect(controls.rideRequest(1 / 60, false).sprint).toBe(false);
+    key('keyup', 'Space');
+    expect(prone(1)).toMatchObject({ paddle: false, sprint: false });
+    key('keydown', 'Space');
+    expect(prone(5).sprint).toBe(true); // A manual double tap still works.
+  });
+
+  it('times a held DualSense take-off to the first supported frame, once', () => {
+    const { controls, setPads } = setup();
+    setPads([{ ...pad([7, 0]), kind: 'dualsense' }]);
+    controls.poll();
+    for (let i = 0; i < 45; i++) {
+      expect(controls.rideRequest(1 / 30, false, approaching)).toMatchObject({ paddle: true, popUp: false, reel: false });
+      expect(controls.poolTakeoff).toBe('waiting');
+    }
+    const ready = { ...approaching, cue: true };
+    expect(controls.rideRequest(1 / 30, false, ready).popUp).toBe(true);
+    controls.consumeGetUp();
+    expect(controls.rideRequest(1 / 30, false, ready).popUp).toBe(false);
+    expect(controls.rideRequest(1 / 30, true, standing).popUp).toBe(false);
+    expect(controls.poolTakeoff).toBeUndefined();
+  });
+
+  it.each(['Enter', 'Space'])('cancels the early pop-up if %s is released before the cue', code => {
+    const { controls, key } = setup();
+    key('keydown', 'Space');
+    controls.rideRequest(1 / 60, false, approaching);
+    expect(controls.poolTakeoff).toBe('available');
+    key('keydown', 'Enter');
+    expect(controls.rideRequest(1 / 60, false, approaching).popUp).toBe(false);
+    key('keyup', code);
+    expect(controls.rideRequest(1 / 60, false, { ...approaching, cue: true }).popUp).toBe(false);
+  });
+
+  it('keeps recovery immediate and never turns a held leash into a queued pop-up', () => {
+    const { controls, key } = setup();
+    key('keydown', 'Space');
+    key('keydown', 'Enter');
+    expect(controls.rideRequest(1 / 60, false, { ...approaching, phase: 'fallen' })).toMatchObject({ reel: true, popUp: true });
+    controls.consumeGetUp();
+    controls.rideRequest(1 / 60, false, approaching);
+    expect(controls.rideRequest(1 / 60, false, { ...approaching, cue: true }).popUp).toBe(false);
+  });
+
+  it('lets a held DualSense R2 compress after planting and keeps direct analog steering', () => {
+    const { controls, setPads } = setup();
+    setPads([{ ...pad([7, 0], -0.575), kind: 'dualsense' }]);
+    controls.poll();
+    expect(controls.rideRequest(0.1, false, { ...approaching, cue: true })).toMatchObject({ paddle: true, sprint: true, popUp: true });
+    controls.consumeGetUp();
+    expect(controls.rideRequest(0.1, true, standing).compress).toBe(0);
+    const ride = controls.rideRequest(0.1, true, standing);
+    expect(ride).toMatchObject({ paddle: false, sprint: false, compress: 1 });
+    expect(ride.steer).toBeCloseTo(-0.5);
+  });
+
+  it('gives a short key press a gentle arc and a deliberate hold full travel', () => {
+    const { controls, key } = setup();
+    key('keydown', 'KeyA');
+    const turn = () => controls.rideRequest(0.1, true, standing).steer;
+    expect(turn()).toBeCloseTo(-0.14);
+    for (let i = 0; i < 5; i++) expect(turn()).toBeCloseTo(-0.28);
+    for (let i = 0; i < 4; i++) turn();
+    expect(turn()).toBeCloseTo(-1);
+    key('keyup', 'KeyA');
+    turn();
+    expect(turn()).toBeCloseTo(0);
+    key('keydown', 'KeyD');
+    expect(turn()).toBeCloseTo(0.14);
+    expect(controls.rideRequest(0.2, true).steer).toBe(1);
+  });
+});
+
 describe('Controls', () => {
   it('shouts a surf call on its key, once per press (N1)', () => {
     const target = new EventTarget();
@@ -45,6 +188,25 @@ describe('Controls', () => {
     key('keyup', 'Space');
     controls.enabled = true;
     expect(controls.input.paddle).toBe(false);
+  });
+
+  it('tracks the DualSense in menus, reads the ride buttons and clears the connection on unplug', () => {
+    const { controls, setPads, handlers } = setup();
+    controls.enabled = false;
+    setPads([{ ...pad(), kind: 'dualsense' }]);
+    controls.poll();
+    expect(controls.connectedPadKind).toBe('dualsense');
+    controls.enabled = true;
+    setPads([{ ...pad([7, 0], -1), kind: 'dualsense' }]);
+    controls.poll();
+    expect(controls.input).toMatchObject({ paddle: true, steer: -1, getUp: true });
+    expect(controls.lastPadKind).toBe('dualsense');
+    setPads([{ ...pad([9]), kind: 'dualsense' }]);
+    controls.poll();
+    expect(handlers.pause).toHaveBeenCalledOnce();
+    setPads([]);
+    controls.poll();
+    expect(controls.connectedPadKind).toBeUndefined();
   });
 
   it('lets go of paddle and steer when the gamepad is unplugged', () => {

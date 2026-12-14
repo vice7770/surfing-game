@@ -59,6 +59,17 @@ describe('the water light (ruling 25e)', () => {
     expect(waterLightOn(surfZoneConfigFor(canyon, 5, false, { poolSize: undefined, waterLight: undefined }))).toBe(false);
   });
 
+  it('matches the peeling tube replay only while that wave is drawn Rich', () => {
+    const pool = waterLightState('peeling', 'rich');
+    expect(pool).toEqual({ on: true, gain: 2, exposure: 1.3, glowExposure: GLOW.exposure * (1.3 / DISPLAY_EXPOSURE) });
+    setWaterLight(pool.on, pool.gain);
+    expect(richBodyGain.value).toBe(2);
+    const classic = waterLightState('peeling', 'classic');
+    expect(classic).toEqual(waterLightState(false, 'classic'));
+    setWaterLight(classic.on, classic.gain);
+    expect(richBodyGain.value).toBe(RICH_WATER.bodyGain);
+  });
+
   it('gives every Rich water drawing one gain and the frame its exposure; off is exactly as before', () => {
     expect(richBodyGain.value).toBe(RICH_WATER.bodyGain);
     expect(waterLightExposure(false)).toBe(DISPLAY_EXPOSURE);

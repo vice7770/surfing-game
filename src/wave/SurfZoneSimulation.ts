@@ -31,6 +31,7 @@ import { planSetRun, warmStart, type SetRunPlan } from './warmStart';
 import { BreakingFront, type FrontOptions } from './barrel/BreakingFront';
 import { BARREL_SPOTS, barrelSpotOf, tubeFootMax, type PoolReachSwitch } from './barrel/barrelSpots';
 import { tubeFaceOf, type TubeFace } from './barrel/faceAnchor';
+import { PoolWave } from './pool/PoolWave';
 import { poolTubeCaseOf, type PoolTubeCase, type TubeShape } from './barrel/barrelLibrary';
 import type { HeldRule } from './barrel/heldJetStep';
 import { columnCrests, type CrestSample } from './barrel/crestOnset';
@@ -1022,6 +1023,8 @@ export interface SurfZoneConfig {
    * root's top corner is rounded (`cutJet`). Drawn and struck alike. Absent: as before. Online rooms pin it absent.
    */
   thrownSheet?: 'smooth';
+  /** Solo Peeling tube. The pool machine owns both the water and its overhead sheet. */
+  peelingPool?: true;
   /**
    * The thrown lip's sheet drawn as a slab of the spot's water (`?lipShade=slab`, off by default;
    * docs/research/thrown-lip/look, the wedge round; `LipSheetMesh.setShade`): what lies behind it shows through.
@@ -1935,6 +1938,8 @@ export class SurfZoneSimulation {
   readonly breaking: BreakingModel;
   /** Ballistic lip parcels thrown by plunging breakers (plan Q12). */
   readonly lip: PlungingLip;
+  /** Shared analytic wave and contact sheet for a solo Peeling tube ride. */
+  readonly poolWave?: PoolWave;
   /** Lip parcels that landed during the latest step: where spray splashes up (G6). */
   readonly lipImpacts: LipImpact[] = [];
   /** Foam carried by the flow (plan §2.4): made by bores and lip splashes. */
@@ -2369,6 +2374,12 @@ export class SurfZoneSimulation {
     }
     const takeOff = this.breakPoint();
     this.surf = new SurfMeter([{ xMin: takeOff.x - TAKE_OFF_BAND, xMax: takeOff.x + TAKE_OFF_BAND }], config.peakPeriod);
+    if (config.peelingPool && config.spot === 'pool' && poolFloorOf(config) === 'straight') {
+      this.seaTimeOffset = 0;
+      this.poolWave = PoolWave.forPool(takeOff, config.significantHeight);
+      this.solver.time = spinUp;
+      this.poolWave.update(this.solver, this.breaking.strength, this.foam, this.lipImpacts, 0, this.aeration);
+    }
     if (start === 'spun-up') {
       while (this.spinUpLeft() > 0) this.step(this.spinUpStep());
     }
@@ -2489,6 +2500,10 @@ export class SurfZoneSimulation {
     if (solver instanceof BoussinesqSolver) solver.invalidateDeviceLayout();
     // The library's slices come over exactly; a donor without them leaves this zone as it stands (fresh lanes).
     if (state.library) this.waveZone?.importState(state.library);
+    if (this.poolWave) {
+      this.lipImpacts.length = 0;
+      this.poolWave.update(solver, this.breaking.strength, this.foam, this.lipImpacts, 0, this.aeration);
+    }
   }
 
   get seaTime(): number {
@@ -2562,6 +2577,12 @@ export class SurfZoneSimulation {
   step(dt: number): void {
     const start = performance.now();
     this.lipImpacts.length = 0;
+    if (this.poolWave) {
+      this.solver.time += dt;
+      this.poolWave.update(this.solver, this.breaking.strength, this.foam, this.lipImpacts, dt, this.aeration);
+      this.lastStepMs = this.stepCosts.water = performance.now() - start;
+      return;
+    }
     this.solver.step(dt);
     this.afterWater(dt, start);
   }
@@ -3306,6 +3327,7 @@ export class SurfZoneSimulation {
 
   /** Water surface elevation, m, with any roller lens's top (S3); on dry land this is the bed. */
   heightAt(x: number, z: number): number {
+    if (this.poolWave) return Math.max(this.bedAt(x, z), this.poolWave.surfaceAt(x, z));
     const surface = this.solver.sampleCentered(this.solver.h, x, z) + this.bedAt(x, z);
     return this.lip.carve(x, z, this.roller ? surface + this.roller.riseAt(x, z) : surface);
   }
@@ -3336,6 +3358,7 @@ export class SurfZoneSimulation {
   writeUniformSurface(data: Float32Array, grid: RenderGrid, carve = true): void {
     this.writeUniformFields(grid, data);
     this.waveZone?.applySnapshot(data, undefined, grid);
+    this.poolWave?.writeSurface(data, grid);
     if (carve) carveGrid(data, grid, this.lip.tubeTable, this.lip.tubeCount, this.solver.dx);
   }
 
@@ -3431,6 +3454,7 @@ export class SurfZoneSimulation {
     }
     this.writeLensTops(surface, grid);
     this.waveZone?.applySnapshot(surface, aeration, grid);
+    this.poolWave?.writeSurface(surface, grid);
   }
 
   /**

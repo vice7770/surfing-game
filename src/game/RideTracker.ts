@@ -114,6 +114,11 @@ export class RideTracker {
     this.retryNoted = true;
   }
 
+  /** When a retry replaces the entire wave, finish the previous ride before dropping its clock. */
+  endForRetry(): RideResult | undefined {
+    return this.riding ? this.finish('ended', 'ride.reason.retry') : undefined;
+  }
+
   reset(): void {
     this.riding = false;
     this.retryNoted = false;
@@ -154,7 +159,7 @@ export class RideTracker {
       return this.finish(report.end === 'fell' ? 'wipeout' : 'complete', reason, reading);
     }
     if (restarted) {
-      return this.retryNoted ? this.finish('ended', 'ride.reason.retry') : this.finish('complete', 'ride.reason.outOfWave');
+      return this.retryNoted ? this.endForRetry() : this.finish('complete', 'ride.reason.outOfWave');
     }
     if (RIDING.has(frame.phase)) {
       this.distance += Math.hypot(frame.x - this.lastX, frame.z - this.lastZ);
@@ -171,7 +176,7 @@ export class RideTracker {
       this.lastTime = frame.seaTime;
       return this.finish('wipeout', FALL_REASONS[frame.separation ?? 'balance']);
     }
-    return this.finish('ended', 'ride.reason.retry');
+    return this.endForRetry();
   }
 
   /**

@@ -43,10 +43,11 @@ import { NameTags, type TagEntry } from './ui/NameTags';
 import { t } from './ui/strings';
 import { LocalSurfZone } from './game/SurfZoneHost';
 import { StillFrameGate } from './game/StillFrameGate';
-import { BACKDROP_TIME, TIMES, backdropSettings, physicalSettingsFor, ridesAsPractice, type SurfConditions, type SwellSize, type TimeOfDay } from './game/SurfConditions';
+import { BACKDROP_TIME, TIMES, backdropSettings, physicalSettingsFor, ridesAsPractice, soloPoolWave, type SurfConditions, type SwellSize, type TimeOfDay } from './game/SurfConditions';
 import type { WaterLook } from './scene/water/waterLook';
 import { setGlitterForGraphics } from './scene/water/glitter';
 import { DISPLAY_EXPOSURE, setWaterLight, waterLightLevel, waterLightState, type WaterLightLevel } from './scene/water/waterLight';
+import { foamAlbedoMode, setFoamAlbedo, type FoamAlbedoValue } from './scene/water/foamAlbedo';
 import { setFoamStreaksForGraphics } from './scene/water/foamFreshness';
 import type { RideView } from './scene/SpectatorCamera';
 import { RIDER_SNAPSHOT, SURF_ZONE_STEP, SWIM_BITS, type SurfZoneStatus } from './wave/SurfZoneRunner';
@@ -251,8 +252,10 @@ class SurfGame {
   /** The glow's MSAA samples, from the Graphics setting (2× or 4×). */
   private glowAntialias = 2;
   private drawnLook?: WaterLook;
-  /** How much water light the sea's config wants (ruling 25e; G10's 'half', `waterLightLevel`); in effect only while the water is drawn Rich. */
-  private waterLightWanted: WaterLightLevel = 'off';
+  /** How much water light the sea's config wants (ruling 25e; G10's 'half', `waterLightLevel`), or the solo Peeling tube's own
+   * ('peeling'); in effect only while the water is drawn Rich. */
+  private waterLightWanted: WaterLightLevel | 'peeling' = 'off';
+  private savedFoamAlbedo?: FoamAlbedoValue;
   private readonly skyColor = new Color('#b8e3e5');
   private readonly physicalMode: PhysicalMode;
   private physicalSettings: PhysicalSettings = { ...DEFAULT_PHYSICAL_SETTINGS };
@@ -269,6 +272,8 @@ class SurfGame {
 
   /** Paused by the menu: nothing steps; the scene stays drawn. */
   private paused = false;
+  /** A direct peeling playtest starts on the first paddle stroke. */
+  private waitingForPaddle = false;
   /** Paused offline, the scene is drawn again only when what shows has changed. */
   private readonly stillFrame = new StillFrameGate();
   /** Under the loading card: nothing drawn or stepped would show, and the next sea spins up without them. */
@@ -527,8 +532,10 @@ class SurfGame {
     this.shoreMist.spray.mesh.removeFromParent();
     const surfBeach = options.rider && (settings.spot === 'canyon' || settings.spot === 'beach');
     this.water.setBeachShoreline(surfBeach ? 'surf' : false);
+    this.waitingForPaddle = false;
     // The water light (ruling 25e): on in the 2 m pool, or as `?waterLight` says; a room pins the default. Rich only.
-    this.waterLightWanted = waterLightLevel(this.physicalMode.config);
+    // The solo Peeling tube has its own exposure.
+    this.waterLightWanted = this.physicalMode.poolWave ? 'peeling' : waterLightLevel(this.physicalMode.config);
     this.applyWaterLight();
     this.frozen = false;
     this.freezeIn = undefined;
@@ -573,7 +580,15 @@ class SurfGame {
     this.physicalMode.idleView = 'overview';
     this.physicalMode.defaultView = camera;
     const water = { stage: this.graphics?.stage ?? 2, compute: this.graphics?.compute ?? 'auto' } as const;
-    return this.startPhysical(seed, physicalSettingsFor(spot, conditions, water), { sun: TIMES[conditions.time], rider: true });
+    const started = await this.startPhysical(seed, physicalSettingsFor(spot, conditions, water), { sun: TIMES[conditions.time], rider: true });
+    // The solo peeling pool always launches on the first paddle stroke,
+    // whether reached from the menu, a playtest link or a retry.
+    if (started && this.physicalMode.poolWave && demoMode === null) {
+      controls.resetPoolLineup();
+      this.waitingForPaddle = true;
+      this.stillFrame.reset();
+    }
+    return started;
   }
 
   /**
@@ -726,6 +741,11 @@ class SurfGame {
     this.beachCamera.updateMatrixWorld();
   }
 
+  /** The size of the wave waiting for the first stroke, in metres. */
+  get readyWaveHeight(): number | undefined {
+    return this.waitingForPaddle ? this.physicalMode.poolWave?.height : undefined;
+  }
+
   /** The physical ride's status, while a rider is on the water. */
   get rideStatus(): SurfZoneStatus['ride'] | undefined {
     return this.physicalMode.host?.snapshot.status.ride;
@@ -758,9 +778,8 @@ class SurfGame {
     if (!room) return false;
     this.physicalMode.idleView = 'overview';
     this.physicalMode.defaultView = camera;
-    // A room never carries the Wave Pool's experimental Thrown lip (the protocol refuses it; its sheet is not in the sea's
-    // handover): were one to, it runs the Barrel.
-    const conditions = room.conditions.waves === 'thrown' ? { ...room.conditions, waves: 'barrel' as const } : room.conditions;
+    // The two solo lips have no sheet in a room's sea handover. Fall back to the shared Barrel.
+    const conditions = soloPoolWave(room.conditions.waves) ? { ...room.conditions, waves: 'barrel' as const } : room.conditions;
     const settings = physicalSettingsFor(room.spot, conditions, { stage: 2, compute: 'auto' });
     // 4–19 m beyond the solo start (`rideLineupOffset`: 15–30 m outside the break line, nearer at the Canyon's Big).
     const start = rideLineupOffset({ spot: room.spot, significantHeight: swellFor(settings).significantHeight, ...(settings.poolWaves ? { poolWaves: settings.poolWaves } : {}), ...startOutSwitch() });
@@ -786,7 +805,7 @@ class SurfGame {
     const overrides: Partial<SurfZoneConfig> = {
       stage: 2, compute: 'auto', componentCount: GPU_TIER_COMPONENTS, startSeaTime: controller.seaTimeNow(), ...(sea ? { spinUpPeriods: 0 } : {}),
       testWave: undefined, testFoam: undefined, canyonBed: 'reef', canyonJoin: undefined, canyonStart: undefined, canyonAgeJoin: undefined, barBreak: undefined, canyonMiddle: undefined, poolAgeJoin: undefined, poolBarrel: undefined, poolFloor: undefined, poolSize: undefined, canyonReefSeq: undefined, canyonBeachLook: undefined, onsetRule: undefined, tubeShape: 'basilisk',
-      sweptBarrel: undefined, sweptCrash: undefined, poolTubeCase: undefined, tubeFace: undefined, tubeFrom: undefined, tubeLag: undefined, tubeClock: undefined, tubeAnchor: undefined, tubeForm: undefined, tubeThrow: undefined, wallFlow: undefined, tubeContact: undefined, tubeCap: undefined, tubeMerge: undefined, tubeGuard: undefined, tubeTrack: undefined, tubeInertia: undefined, tubeRetire: undefined, tubeBuoy: undefined, tubeDrop: undefined, formClock: undefined, tubeSeam: undefined, seamTau: undefined, seamBand: undefined, wallBody: undefined, crestLine: undefined, anchorLine: undefined, loftMesh: undefined, wallFoot: undefined, afterTube: undefined, wave: undefined, thrownLip: undefined, thrownSheet: undefined, lipShade: undefined, waterLight: undefined, waterGlow: undefined, faceStreaks: undefined, tubeShade: undefined, bedDetail: undefined, causticSun: undefined, thinFoam: undefined, seeThrough: undefined, bedFade: undefined, rippleKeep: undefined, foamBody: undefined, mapEdge: undefined, farWater: undefined, barEdge: undefined, faceLight: undefined, bandReach: undefined, stroke: undefined, surfaceMotion: undefined, flowW: undefined, plainHeight: undefined, contactRows: undefined, deviceWater: undefined, launchWater: undefined, devicePlunge: undefined, barrelGpu: undefined, swim: undefined, froth: undefined, extension: undefined, snap: undefined, snapQuick: undefined, snapPivot: undefined, snapRecentre: undefined, snapUpturn: undefined, snapDepth: undefined, snapStamp: undefined, agile: undefined, legDrive: undefined, hull: undefined, railSuction: undefined, compressPull: undefined, carveFlex: undefined, snapLegs: undefined, snapCross: undefined, legPower: undefined, rider: undefined, feltFrame: undefined, kneeRoom: undefined, stanceReach: undefined, ankleLimit: undefined, ankleRange: undefined, bankClamp: undefined, bodyBank: undefined, askCap: undefined, stanceDeep: undefined, deepen: undefined, armCarry: undefined, flows: undefined, legTwist: undefined, twistPicture: undefined, legTwistDamp: undefined, ankleLever: undefined, leanMetres: undefined, turnDip: undefined, rollEdge: undefined, boardFirst: undefined, reverseDip: undefined, entryPace: undefined, stanceFwd: undefined, carveRelease: undefined, exitEarly: undefined, hipLead: undefined, climbUnder: undefined, frontPump: undefined, trunk: undefined, buoyFrame: undefined, waterHeel: undefined, mountAgree: undefined, riderBody: undefined, riderCost: undefined, plantFloor: undefined, plantSpeed: undefined, faceTrim: undefined, holdLine: undefined, leanPace: undefined, turnGains: undefined, pushAnkle: undefined, pushTwist: undefined, wobbleNotch: undefined, turnAim: undefined, turnPlan: undefined, notchScope: undefined, turnFirst: undefined, deepPicture: undefined, slipAim: undefined, deepScope: undefined, slipShare: undefined, slipEnd: undefined, fastRail: undefined, cueLater: undefined, deckHollow: undefined, snapFan: undefined, boardSpray: undefined, spraySheet: undefined, lipVeil: undefined, duckBody: undefined,
+      sweptBarrel: undefined, sweptCrash: undefined, peelingPool: undefined, poolTubeCase: undefined, tubeFace: undefined, tubeFrom: undefined, tubeLag: undefined, tubeClock: undefined, tubeAnchor: undefined, tubeForm: undefined, tubeThrow: undefined, wallFlow: undefined, tubeContact: undefined, tubeCap: undefined, tubeMerge: undefined, tubeGuard: undefined, tubeTrack: undefined, tubeInertia: undefined, tubeRetire: undefined, tubeBuoy: undefined, tubeDrop: undefined, formClock: undefined, tubeSeam: undefined, seamTau: undefined, seamBand: undefined, wallBody: undefined, crestLine: undefined, anchorLine: undefined, loftMesh: undefined, wallFoot: undefined, afterTube: undefined, wave: undefined, thrownLip: undefined, thrownSheet: undefined, lipShade: undefined, waterLight: undefined, waterGlow: undefined, faceStreaks: undefined, tubeShade: undefined, bedDetail: undefined, causticSun: undefined, thinFoam: undefined, seeThrough: undefined, bedFade: undefined, rippleKeep: undefined, foamBody: undefined, mapEdge: undefined, farWater: undefined, barEdge: undefined, faceLight: undefined, bandReach: undefined, stroke: undefined, surfaceMotion: undefined, flowW: undefined, plainHeight: undefined, contactRows: undefined, deviceWater: undefined, launchWater: undefined, devicePlunge: undefined, barrelGpu: undefined, swim: undefined, froth: undefined, extension: undefined, snap: undefined, snapQuick: undefined, snapPivot: undefined, snapRecentre: undefined, snapUpturn: undefined, snapDepth: undefined, snapStamp: undefined, agile: undefined, legDrive: undefined, hull: undefined, railSuction: undefined, compressPull: undefined, carveFlex: undefined, snapLegs: undefined, snapCross: undefined, legPower: undefined, rider: undefined, feltFrame: undefined, kneeRoom: undefined, stanceReach: undefined, ankleLimit: undefined, ankleRange: undefined, bankClamp: undefined, bodyBank: undefined, askCap: undefined, stanceDeep: undefined, deepen: undefined, armCarry: undefined, flows: undefined, legTwist: undefined, twistPicture: undefined, legTwistDamp: undefined, ankleLever: undefined, leanMetres: undefined, turnDip: undefined, rollEdge: undefined, boardFirst: undefined, reverseDip: undefined, entryPace: undefined, stanceFwd: undefined, carveRelease: undefined, exitEarly: undefined, hipLead: undefined, climbUnder: undefined, frontPump: undefined, trunk: undefined, buoyFrame: undefined, waterHeel: undefined, mountAgree: undefined, riderBody: undefined, riderCost: undefined, plantFloor: undefined, plantSpeed: undefined, faceTrim: undefined, holdLine: undefined, leanPace: undefined, turnGains: undefined, pushAnkle: undefined, pushTwist: undefined, wobbleNotch: undefined, turnAim: undefined, turnPlan: undefined, notchScope: undefined, turnFirst: undefined, deepPicture: undefined, slipAim: undefined, deepScope: undefined, slipShare: undefined, slipEnd: undefined, fastRail: undefined, cueLater: undefined, deckHollow: undefined, snapFan: undefined, boardSpray: undefined, spraySheet: undefined, lipVeil: undefined, duckBody: undefined,
     };
     const started = await this.startPhysical(room.seed, settings, {
       sun: TIMES[room.conditions.time], rider: true, factory: onlineSurfZoneFactory(spawn, sea, this.stance), overrides,
@@ -983,8 +1002,10 @@ class SurfGame {
       return;
     }
     // Online the sea never pauses: the menu only takes the controls (spec N1).
-    if (this.paused && !this.online) {
+    if (this.waitingForPaddle && !this.paused && controls.input.paddle) this.waitingForPaddle = false;
+    if ((this.paused || this.waitingForPaddle) && !this.online) {
       this.seaGuard?.frame(undefined);
+      if (this.waitingForPaddle) this.previousFrame = timestamp;
       this.pausedRender(timestamp);
       requestAnimationFrame(this.frame);
       return;
@@ -1061,8 +1082,8 @@ class SurfGame {
     }
     // The arrows steer toward the screen's left or right, whichever way the camera faces. Standing, the same
     // keys trim, crouch and reach for the water (P9); their ramps run on simulated time, like the physics.
-    const standing = this.physicalMode.host?.snapshot.status.ride?.phase === 'standing';
-    const request = controls.rideRequest(simElapsed, standing);
+    const ride = this.physicalMode.host?.snapshot.status.ride;
+    const request = controls.rideRequest(simElapsed, ride?.phase === 'standing', this.physicalMode.poolWave ? ride : undefined);
     const pocketReflex = this.schoolActive ? schoolPocketReflex(this.pocketReflex, this.schoolFreePractice)
       : showsPocketReflex(this.pocketReflex, this.surfSwell);
     this.physicalMode.advance(steps, { ...request, ...this.boardAxes(request), pocketReflex });
@@ -1348,8 +1369,9 @@ class SurfGame {
 
   /** The water, sea and shadows around `view`, drawn from it (the physical camera, or a water sheet shot). */
   private drawPhysical(view: PerspectiveCamera, beachStep?: { elapsed: number; contacts: readonly BeachFootContact[] }): void {
-    this.water.update();
     const host = this.physicalMode.host;
+    this.water.setPoolWave(this.physicalMode.poolWave, host?.snapshot.status.seaTime, view);
+    this.water.update();
     if (host && (host.config.spot === 'canyon' || host.config.spot === 'beach')) {
       const detail = this.graphics?.beachDetail;
       this.physicalMode.seabed.sandSky.update(this.scene, detail === 'high' || detail === 'ultra');
@@ -1479,6 +1501,16 @@ class SurfGame {
   private applyWaterLight(): void {
     const state = waterLightState(this.waterLightWanted, this.water.drawnLook);
     setWaterLight(state.on, state.gain);
+    if (this.photoSky.ready) this.applyPoolBounce();
+    // The splash and the face share the same fresh foam cap. Restore the
+    // previous material whenever the player leaves this break or switches to Classic.
+    if (this.waterLightWanted === 'peeling' && state.on) {
+      this.savedFoamAlbedo ??= foamAlbedoMode.value;
+      setFoamAlbedo('on');
+    } else if (this.savedFoamAlbedo !== undefined) {
+      setFoamAlbedo(this.savedFoamAlbedo);
+      this.savedFoamAlbedo = undefined;
+    }
     this.renderer.toneMappingExposure = state.exposure;
     this.water.refreshBodyGain();
     this.physicalMode.farField.refreshBodyGain();
@@ -1581,6 +1613,17 @@ class SurfGame {
       .catch((error) => console.warn('Photographed sky unavailable; keeping the painted sky.', error));
   }
 
+  private applyPoolBounce(): void {
+    // The environment map sees the sky, but misses the light bounced back
+    // onto the rider by the shallow pool and the pale deck on the shore side.
+    const pool = this.waterLightWanted === 'peeling' && this.water.drawnLook === 'rich';
+    const sun = Math.min(1, this.photoSky.sunIntensity / 2);
+    this.ambient.intensity = pool ? 0.32 * sun : 0;
+    this.fill.intensity = pool ? 0.95 * sun : 0;
+    if (pool) this.fill.position.set(-5, 1, 10);
+    else this.fill.position.set(8, 4, -10);
+  }
+
   private usePhotoSky(): void {
     this.environment.showSky(false);
     this.sunlight.color.copy(this.photoSky.sunColor);
@@ -1589,9 +1632,8 @@ class SurfGame {
     // `?causticSun=on` (round G4): the share of the bed's light that is direct sun, from the photo's measured sun and sky.
     const measured = this.photoSky.measuredLight;
     if (measured) this.caustics.setSkyLight(measured.sun, measured.sky);
-    // The environment lights the shade now.
-    this.ambient.intensity = 0;
-    this.fill.intensity = 0;
+    // The environment lights the shade now (the ambient and fill are off outside the solo Peeling tube: `applyPoolBounce`).
+    this.applyPoolBounce();
     this.reflectionMapTarget?.dispose();
     this.reflectionMapTarget = undefined;
     this.photoSky.applyTo(this.scene, [this.water.mesh.material, this.physicalMode.farField.mesh.material, this.physicalMode.lipSheet.richMaterial, this.physicalMode.lipSheet.richSlabMaterial]);

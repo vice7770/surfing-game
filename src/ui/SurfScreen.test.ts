@@ -21,11 +21,18 @@ describe('surfModel', () => {
     const model = surfModel({ spot: 'pool', conditions: DEFAULT_CONDITIONS });
     expect(model.rows.map((row) => row.id)).toEqual(['waves', 'swell', 'time']);
     expect(model.rows[0].label).toBe('cond.waves');
-    expect(model.rows[0].options.map((option) => option.value)).toEqual(['training', 'barrel', 'thrown']);
+    expect(model.rows[0].options.map((option) => option.value)).toEqual(['training', 'barrel', 'thrown', 'peeling']);
     expect(model.rows[0].options.find((option) => option.selected)?.value).toBe('training');
     expect(model.rows[1].label).toBe('cond.size');
     expect(model.rows[1].options.map((option) => option.value)).toEqual(['small', 'medium', 'big']);
     expect(model.rows[1].options.find((option) => option.selected)?.value).toBe('medium');
+  });
+
+  it('offers the peeling tube at both face heights only in solo play', () => {
+    const choice = { spot: 'pool', conditions: { ...DEFAULT_CONDITIONS, waves: 'peeling', swell: 'big' } } as const;
+    expect(surfModel(choice).rows[0].options.find(option => option.selected)?.label).toBe('cond.waves.peeling');
+    expect(surfModel(choice).rows[1].options.map(option => option.value)).toEqual(['small', 'big']);
+    expect(surfModel(choice, { online: true }).rows[0].options.map(option => option.value)).toEqual(['training', 'barrel']);
   });
 
   // The pool-barrel decisions (2026-10-31): Barrel's two sizes, 1.5 and 1.8 m; Big is 1.8 m, anything else 1.5 m.

@@ -1,6 +1,6 @@
-import type { BufferAttribute } from 'three';
+import type { BufferAttribute, Mesh, ShaderMaterial } from 'three';
 import { describe, expect, it } from 'vitest';
-import { createBoardSpraySheet, packBoardSheets } from '../physics/boardSpray';
+import { createBoardSpraySheet, packBoardSheets, SHEET_AT } from '../physics/boardSpray';
 import { FAN } from '../wave/boardFan';
 import { BoardFanMesh, CARVE_LINE } from './BoardFanMesh';
 
@@ -28,6 +28,64 @@ describe('the boards\' spray fan drawn (spray-rework)', () => {
     for (let n = 0; n <= 30; n += 1) low.update(n / 60, sheetAt(n / 60, 60), 1, undefined, flat);
     expect(low.thrown).toBeLessThan(0.35 * high);
     expect(low.live(30 / 60).streaks).toBeLessThanOrEqual(Math.floor(FAN.pool * 0.25));
+  });
+
+  it('follows a steep pool face at both edges of the wake', () => {
+    const fan = new BoardFanMesh();
+    fan.setPeelingPool(true);
+    const surface = (x: number, z: number) => 1.5 * x + 0.5 * z;
+    for (let n = 0; n <= 24; n++) fan.update(n / 60, sheetAt(n / 60, 60), 1, undefined, surface);
+    const geometry = (fan as unknown as { lineMesh: { geometry: { drawRange: { count: number }; getAttribute(name: string): BufferAttribute } } }).lineMesh.geometry;
+    const pos = geometry.getAttribute('position');
+    const line = geometry.getAttribute('line');
+    expect(geometry.drawRange.count).toBeGreaterThan(0);
+    for (let i = 0; i < geometry.drawRange.count / 3 + 2; i++) {
+      expect(pos.getY(i)).toBeCloseTo(surface(pos.getX(i), pos.getZ(i)) + CARVE_LINE.lift, 5);
+      // A face running across the path washes the old line out too.
+      expect(line.getZ(i)).toBe(0);
+    }
+    fan.update(24 / 60, sheetAt(24 / 60, 60), 1, undefined, flat);
+    expect(line.getZ(0)).toBeGreaterThan(0);
+  });
+
+  it('resolves a hard carve into finer drops without amplifying trim or a vertical splash', () => {
+    const throwRail = (lateral: number, level: 'low' | 'high' = 'high') => {
+      const fan = new BoardFanMesh();
+      fan.setPeelingPool(true);
+      fan.setLevel(level);
+      const packed = sheetAt(0, 60);
+      packed[SHEET_AT.vx] = lateral;
+      for (let i = 0; i <= 30; i++) fan.update(i / 60, packed, 1, undefined, flat);
+      const mass = fan.streaks.data[9] * fan.thrown;
+      fan.dispose();
+      return { mass, count: fan.thrown };
+    };
+    const trim = throwRail(1);
+    const vertical = throwRail(0);
+    const turn = throwRail(5);
+    expect(trim.count).toBe(vertical.count);
+    expect(turn.count).toBeGreaterThan(trim.count * 3);
+    expect(turn.mass / trim.mass).toBeCloseTo(1, 1);
+    expect(throwRail(5, 'low').count).toBeLessThan(turn.count / 3);
+  });
+
+  it('restores normal spray after leaving the peeling pool', () => {
+    const fan = new BoardFanMesh();
+    const { uniforms } = fan as unknown as { uniforms: { fanShutter: { value: number }; sprayColor: { value: { toArray(): number[] } } } };
+    const shaders = fan.group.children.map(mesh => (mesh as Mesh).material as ShaderMaterial);
+    const settings = () => [uniforms.fanShutter.value, ...uniforms.sprayColor.value.toArray(), ...shaders.map(shader => shader.vertexShader)];
+    const original = settings();
+    fan.setPeelingPool(true);
+    expect(settings()).not.toEqual(original);
+    const altered = shaders.filter(shader => !original.includes(shader.vertexShader)).map(shader => shader.vertexShader);
+    expect(altered).toHaveLength(2);
+    expect(altered.some(shader => shader.includes('clamp( px, 1.25, 2.5 )'))).toBe(true);
+    expect(altered.some(shader => shader.includes('smoothstep( 0.10, 0.55, age )'))).toBe(true);
+    const versions = shaders.map(shader => shader.version);
+    fan.setPeelingPool(true);
+    expect(shaders.map(shader => shader.version)).toEqual(versions);
+    fan.setPeelingPool(false);
+    expect(settings()).toEqual(original);
   });
 
   it('lays a carve line on the water behind a rail that throws enough, and starts a new one when the board jumps', () => {

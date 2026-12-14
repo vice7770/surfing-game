@@ -14,6 +14,7 @@ import { inTakeOffWindow, playerCue, speedThroughWater } from '../physics/takeOf
 import { WaveFrameGauge, type WaveFrame } from '../physics/waveFrame';
 import type { PeelEstimate } from './Breaking';
 import { BoussinesqSolver } from './BoussinesqSolver';
+import { GRAVITY } from './dispersion';
 import { deviceStepRefusal } from './gpu/GpuBoussinesq';
 import { BubbleCloud } from './BubbleCloud';
 import { BOARD_SPRAY_CAPACITY, SPRAY_CAPACITY, SPRAY_STRIDE, SprayCloud, WHITEWATER_CAPACITY, type BoardSpraySheet, type SprayLook } from './SprayCloud';
@@ -575,6 +576,7 @@ export class SurfZoneRunner {
       const direction = (config.directionDegrees * Math.PI) / 180;
       this.gauge = new WaveFrameGauge({ directionX: Math.sin(direction), directionZ: Math.cos(direction) });
       this.session = new RideSession({
+        washOff: !!this.simulation.poolWave,
         stance: options.stance, ...(config.stroke ? { stroke: config.stroke } : {}), ...(config.swim ? { swim: config.swim } : {}),
         ...(config.extension ? { extension: config.extension } : {}), ...(config.duckBody ? { duckBody: config.duckBody } : {}),
         ...(config.snap ? { snap: config.snap } : {}), ...(config.snapQuick ? { snapQuick: config.snapQuick } : {}),
@@ -619,7 +621,7 @@ export class SurfZoneRunner {
       solver: simulation.solver, foam: simulation.foam, lipImpacts: simulation.lipImpacts, drawnImpacts: simulation.drawnImpacts,
       rollerToes: () => simulation.rollerToes(),
       windSpeed: this.config.windSpeed ?? 0, strokes,
-      spits: simulation.lip.spits, eruptions: simulation.lip.eruptions, rollers: simulation.lip.rollers,
+      spits: simulation.lip.spits, eruptions: simulation.lip.eruptions, rollers: simulation.poolWave?.rollers ?? simulation.lip.rollers,
     };
   }
 
@@ -730,7 +732,7 @@ export class SurfZoneRunner {
     create: (solver: BoussinesqSolver) => Promise<SolverDevice | undefined>, waitMs = DEVICE_WAIT_MS,
   ): Promise<boolean> {
     const { solver } = this.simulation;
-    if (!(solver instanceof BoussinesqSolver)) return false;
+    if (this.simulation.poolWave || !(solver instanceof BoussinesqSolver)) return false;
     // `?barrelGpu=off`: the periodic sea on the CPU, as before barrel-gpu.
     if (this.config.barrelGpu === 'off' && solver.periodicAlongShore) {
       this.deviceNote = 'periodic along shore, kept on the CPU (?barrelGpu=off)';
@@ -831,7 +833,8 @@ export class SurfZoneRunner {
       // where nothing is drawn (the advisor's ruling 4).
       // The test wave's foam is drawn only (`foamFelt`): its lip's parcels do not strike the rider either, nor the thrown lip's sheet.
       if (foamFelt(this.config)) {
-        if (!this.contactQueries) session.strike(this.simulation.lip);
+        if (this.simulation.poolWave) session.strike(this.simulation.poolWave.curtain);
+        else if (!this.contactQueries) session.strike(this.simulation.lip);
         // The thrown lip owns the falling lip there (the swept contact keeps the root and the face): its sheet strikes.
         else if (this.simulation.crash?.thrown) session.strike(this.simulation.crash.thrown);
       }
@@ -959,7 +962,17 @@ export class SurfZoneRunner {
   get cue(): boolean {
     const { session } = this;
     if (!session || session.phase !== 'prone') return false;
-    return session.rider.popUpCue || (this.wave !== undefined && inTakeOffWindow(this.wave));
+    const caught = session.rider.popUpCue || (this.wave !== undefined && inTakeOffWindow(this.wave));
+    const pool = this.simulation.poolWave;
+    if (!caught || !pool) return caught;
+
+    // On the peeling face the current can carry the paddler into the window
+    // before the board can support a stand. Scale the prompt by face height
+    // (3.74 and 4.10 m/s through water). The rider's own cue still drives the sprint.
+    const { position, velocity } = session.board;
+    const here = this.water.sampleAt(position.x, position.y, position.z, this.rideSample);
+    return here.wet && !here.outsideDomain &&
+      Math.hypot(velocity.x - here.flowX, velocity.z - here.flowZ) >= 0.975 * Math.sqrt(GRAVITY * pool.height);
   }
 
   /**
@@ -1105,7 +1118,7 @@ export class SurfZoneRunner {
       curlCount: 0,
       zone: new Float32Array(this.simulation.waveZone ? this.simulation.waveZone.surface.curves.length : 0),
       zoneCount: 0,
-      ...(this.simulation.crash?.thrown ? {
+      ...(this.simulation.crash?.thrown || this.simulation.poolWave ? {
         thrownPoints: new Float32Array(THROWN_SHEET_CAPACITY.points * THROWN_SHEET_STRIDE), thrownPointCount: 0,
         thrownTriangles: new Uint32Array(THROWN_SHEET_CAPACITY.triangles * 3), thrownTriangleCount: 0,
       } : {}),
@@ -1156,7 +1169,7 @@ export class SurfZoneRunner {
       parcels += 1;
     });
     buffers.lipCount = parcels;
-    const thrown = simulation.crash?.thrown;
+    const thrown = simulation.poolWave?.curtain ?? simulation.crash?.thrown;
     if (thrown && buffers.thrownPoints && buffers.thrownTriangles) {
       const written = thrown.writeSheet(buffers.thrownPoints, buffers.thrownTriangles);
       buffers.thrownPointCount = written.points;

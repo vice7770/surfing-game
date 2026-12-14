@@ -174,6 +174,7 @@ export class RideHud {
   /** A brief callout of each manoeuvre (P9), and the one shown last. */
   private readonly callout = el('p', { class: 'hud-callout', attrs: { 'aria-live': 'polite' } });
   private calloutKey = '';
+  private showingManeuver = false;
   /** A one-time hint for a riding mechanic (P9). */
   private readonly coach = el('p', { class: 'hud-coach', attrs: { 'aria-live': 'polite' } });
   /** The breath after a wipeout, the screen's darkening edges, and the rescues told (the wipeout spec, Part B). */
@@ -262,7 +263,8 @@ export class RideHud {
     const prompt = promptOverride ?? ridePrompt(ride, keys);
     if (this.prompt.textContent !== prompt) this.prompt.textContent = prompt;
     this.prompt.hidden = prompt === '';
-    const callout = maneuverCallout(ride?.live, this.calloutKey);
+    const standing = ride?.phase === 'standing' || ride?.phase === 'recover';
+    const callout = maneuverCallout(standing ? ride.live : undefined, this.calloutKey);
     this.calloutKey = callout.key;
     // A rescue from a hold-down says so where the manoeuvres are called (the first status only counts them).
     const rescues = ride?.rescues ?? 0;
@@ -276,16 +278,21 @@ export class RideHud {
     if (edge.text) callout.text = edge.text;
     if (callout.text) {
       // Restart the fade for each new manoeuvre.
+      this.showingManeuver = !notice.text && !edge.text;
       this.callout.textContent = callout.text;
       this.callout.classList.remove('is-shown');
       void this.callout.offsetWidth;
       this.callout.classList.add('is-shown');
+    } else if (!standing && this.showingManeuver) {
+      // Cancel the fade on a wipeout without dismissing rescue or edge notices.
+      this.callout.classList.remove('is-shown');
+      this.callout.textContent = '';
+      this.showingManeuver = false;
     }
     // Written only when they change: the HUD updates every frame.
     const { value, unit } = speedParts(ride?.speed ?? 0, units);
     if (this.speedValue.textContent !== value) this.speedValue.textContent = value;
     if (this.speedUnit.textContent !== unit) this.speedUnit.textContent = unit;
-    const standing = ride?.phase === 'standing' || ride?.phase === 'recover';
     this.balance.hidden = !standing || !showBalance;
     if (standing) {
       const reserve = ride.balance;

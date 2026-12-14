@@ -41,7 +41,7 @@ import type { FlyInput, JumpPoint } from '../game/waveLab/FlyInput';
 import type { LabClock } from '../game/waveLab/labClock';
 import type { WaveInfo } from '../game/waveLab/waveInfo';
 import type { WaterLook } from '../scene/water/waterLook';
-import type { Units } from './units';
+import { formatHeight, type Units } from './units';
 import type { LessonStart } from '../game/school/lessonWave';
 import type { FlowFrame } from '../game/school/lessonFlow';
 import { OnlineHud, PlayersPanel, onlineHudModel, playersModel } from './OnlineHud';
@@ -120,6 +120,7 @@ export interface GameHost {
   showBackdrop(spot: SpotName): Promise<boolean>;
   startSurf(spot: SpotName, conditions: SurfConditions, seed: number, camera: RideView | 'overview'): Promise<boolean>;
   startBeach(conditions: SurfConditions, seed: number): Promise<boolean>;
+  readonly readyWaveHeight: number | undefined;
   readonly rideStatus: SurfZoneStatus['ride'] | undefined;
   /** Whether the running ride is the new surfer (`?rider=new`; never online): the balance bar's rule and tick. */
   readonly newRider?: boolean;
@@ -179,6 +180,7 @@ export class App {
   private benchmark?: AutoBenchmark;
   private warmup = 0;
   private notice?: HTMLElement;
+  private readonly controllerStatus = el('span', { class: 'controller-status', attrs: { role: 'status', hidden: '' }, text: t('surf.dualsense') });
   private readonly loading = document.getElementById('loading')!;
   private readonly loadingText = document.getElementById('loading-text');
   private surfChoice: SurfChoice = { spot: DEFAULT_SPOT, conditions: { ...DEFAULT_CONDITIONS } };
@@ -258,6 +260,7 @@ export class App {
       if (change === 'accessibility' || change === 'gameplay' || change === 'controls') this.applyAccessibility();
     });
     this.sound = new GameSound(settings, () => refreshSoundToggles(this.ui, this.sound.muted));
+    if (devFlag('muted') && !this.sound.muted) this.sound.toggleMute();
     game.lab.onAction = (action) => {
       if (action === 'menu') this.pause();
       else this.toggleLabUi();
@@ -289,7 +292,14 @@ export class App {
     this.steam = options.steam;
     this.steam?.onChange(() => this.steamChanged());
     this.show();
-    if (options.start === 'ride') void this.paddleOut();
+    if (options.start === 'ride') {
+      // Local playtest link. Keep saved preferences and the ordinary menu intact.
+      const size = devParam('peeling');
+      if (size === 'small' || size === 'big') {
+        this.surfChoice = { spot: 'pool', conditions: { ...DEFAULT_CONDITIONS, waves: 'peeling', swell: size } };
+      }
+      void this.paddleOut();
+    }
   }
 
   /** A Steam Controller came or went (spec C1): once one has connected, the menu's Connect button goes for good. */
@@ -341,6 +351,8 @@ export class App {
   /** Called by the game once per rendered frame: the gamepad, and the Auto benchmark while the menu's waves run. */
   frame(intervalMs: number, status?: SurfZoneStatus): void {
     this.menuInput.poll();
+    const dualsense = this.controls.connectedPadKind === 'dualsense';
+    if (this.controllerStatus.hidden === dualsense) this.controllerStatus.hidden = !dualsense;
     this.surf = status?.surf;
     const dt = intervalMs / 1000;
     this.sound.frame(this.game.soundFrame(dt, this.stack.stack.includes('pause')), this.game.listenerPose, dt);
@@ -383,8 +395,15 @@ export class App {
       }, (id) => this.hintText(id) !== '' && offersHint(id, this.practiceSwell));
       const newRider = this.game.newRider === true;
       const standingNow = ride?.phase === 'standing' || ride?.phase === 'recover';
-      this.rideHud.update(ride, gameplay.units, this.hintKeys(), !seen.rideHints,
-        showsBalanceMeter(gameplay.balanceMeter, this.practiceSwell, newRider, standingNow), hint ? this.hintText(hint) : '', undefined,
+      const keys = this.hintKeys();
+      const takeoff = ride?.phase === 'prone' && !ride.cue && !this.touchActive() ? this.controls.poolTakeoff : undefined;
+      const height = this.game.readyWaveHeight;
+      const prompt = height !== undefined
+        ? t('hud.prompt.startWave', { height: formatHeight(height, gameplay.units), paddle: keys.paddle })
+        : takeoff ? t(takeoff === 'waiting' ? 'hud.prompt.holdTakeoff' : 'hud.prompt.timeTakeoff',
+          { paddle: keys.paddle, popUp: keys.popUp }) : undefined;
+      this.rideHud.update(ride, gameplay.units, keys, !seen.rideHints,
+        showsBalanceMeter(gameplay.balanceMeter, this.practiceSwell, newRider, standingNow), hint ? this.hintText(hint) : '', prompt,
         showsBreathMeter(gameplay.breathMeter, this.practiceSwell), newRider);
       this.rideHud.updateStance(this.controls.lastRequest, ride?.phase === 'standing', gameplay.stanceReadout);
       this.trackRide();
@@ -440,10 +459,16 @@ export class App {
     if (current === 'ride' || current === 'beach' || current === 'wavelab' || (current === 'lesson' && !this.lessonOverlay)) this.go('pause');
   }
 
-  /** R: in the Surf School the same wave again; in Surf, paddle out again. */
+  /** R or Triangle restarts the same wave in Surf School and the solo peeling pool. */
   retry(): void {
     if (this.stack.base === 'lesson') {
       if (!this.lessonOverlay && this.lessonFlow?.retry()) void this.restartAttempt();
+      return;
+    }
+    // Relaunch the machine as well as the board. Dropping the rider on
+    // the moving face mid-cycle gives them the wrong current and heading.
+    if (!this.online && this.stack.base === 'ride' && this.surfChoice.spot === 'pool' && this.surfChoice.conditions.waves === 'peeling') {
+      void this.startSession('ride', true);
       return;
     }
     this.game.quickRetry();
@@ -518,7 +543,7 @@ export class App {
         paddleOut: () => void this.paddleOut(),
         walkBeach: () => void this.walkBeach(),
         back: () => this.back(),
-      }, card.root, (choice) => surfForecastText(choice, this.surfWords()))];
+      }, card.root, (choice) => surfForecastText(choice, this.surfWords()), this.controllerStatus)];
     }
     if (id === 'multiplayer') {
       this.askWebGpu();
@@ -543,7 +568,7 @@ export class App {
     if (id === 'settings') {
       const screen = createSettingsScreen({
         store: this.settings,
-        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.lastPadKind, frontPump: ['on', 'legs'].includes(devParam('frontPump')?.trim().toLowerCase() ?? '') }),
+        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, frontPump: ['on', 'legs'].includes(devParam('frontPump')?.trim().toLowerCase() ?? '') }),
         onSteamConnect: () => void this.steam?.request(),
         ...(this.steam ? { external: (listener: () => void) => this.steam!.onChange(listener) } : {}),
         onBack: () => this.back(),
@@ -704,10 +729,7 @@ export class App {
     if (!showsEndCard(result)) return;
     const scoring = score !== undefined ? { score, bestTwo: bestTwo(this.sessionScores) } : undefined;
     this.endCard = createRideEndCard(endCardModel(result, records, this.settings.value.gameplay.units, scoring), {
-      replay: () => {
-        this.game.quickRetry();
-        this.noteRetry();
-      },
+      replay: () => this.retry(),
       newWave: () => this.nextWave(),
       changeSpot: () => this.changeSpot(),
       menu: () => this.quitToMenu(),
@@ -857,7 +879,7 @@ export class App {
   private readonly walkBeach = () => this.startSession('beach');
 
   /** Only one Canyon beach or surf start can own the loading card at a time. */
-  private readonly startSession = oncePerFlight(async (scene: 'ride' | 'beach') => {
+  private readonly startSession = oncePerFlight(async (scene: 'ride' | 'beach', retry?: boolean) => {
     const { spot, conditions } = this.surfChoice;
     if (scene === 'beach' && spot !== 'canyon') return;
     this.ui.querySelector('.beach-load-error')?.remove();
@@ -875,6 +897,9 @@ export class App {
         }
         return;
       }
+      // A fresh worker has no reset counter from the preceding ride.
+      const ended = retry ? this.tracker.endForRetry() : undefined;
+      if (ended) this.finishRide(ended);
       this.hideEndCard();
       this.tracker.reset();
       this.scene = scene;

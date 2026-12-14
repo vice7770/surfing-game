@@ -21,6 +21,28 @@ describe('skinned surfer', () => {
     expect(meshes).toBe(3);
   });
 
+  it.each([
+    ['Human.coils', 'Human.coilsFine'],
+    ['Human.sidesweep', 'Human.sidesweepFine'],
+    ['Human.curls', 'Human.locks'],
+  ])('keeps the %s silhouette and drops only individual strands at a distance', (bulkName, detailName) => {
+    const scene = fakeGltfScene();
+    const bulk = scene.getObjectByName('Human.ponytail01') as SkinnedMesh;
+    const fine = bulk.clone();
+    for (const [layer, name] of [[bulk, bulkName], [fine, detailName]] as const) {
+      layer.material = new MeshStandardMaterial({ name });
+      layer.name = name.replace('.', '');
+    }
+    scene.add(fine);
+    const surfer = SkinnedSurfer.fromScene(scene);
+    const state = posturePoints('standing', 'regular', new Vector3(), new Quaternion(), createRiderVisualState());
+    surfer.update(state, new Vector3(30, 0, 0));
+    expect(fine.visible).toBe(false);
+    expect(bulk.visible).toBe(true);
+    surfer.update(state, new Vector3(2, 0, 0));
+    expect(fine.visible).toBe(true);
+  });
+
   it('dresses the body LODs and wets the hair', () => {
     const surfer = SkinnedSurfer.fromScene(fakeGltfScene());
     const body = surfer.group.getObjectByName('LOD0') as SkinnedMesh<BufferGeometry, MeshPhysicalMaterial>;

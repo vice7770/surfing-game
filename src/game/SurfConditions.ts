@@ -36,18 +36,22 @@ export function poolBarrelSize(swell: SwellSize): PoolBarrelSize {
 }
 
 /**
- * The Wave Pool's Waves row (its choices): its two kinds of wave (`PoolWaves`), and 'thrown', experimental (the owner,
- * 2026-12-02; docs/research/thrown-lip): the Barrel's waves at the Barrel's sizes, with the lip thrown live from the drawn
- * root (`PhysicalSettings.poolLip`). Solo only: online rooms never offer or run it (they run 'barrel').
+ * The Wave Pool's Waves row. Thrown lip and Peeling tube share the Barrel's
+ * straight floor and face sizes. They have separate solo wave models.
  */
-export type PoolWavesChoice = PoolWaves | 'thrown';
+export type PoolWavesChoice = PoolWaves | 'thrown' | 'peeling';
 
-/** Whether a Waves choice rides the Barrel's floor and sizes: 'barrel', and the experimental 'thrown' on it. */
-export function poolBarrelChoice(waves?: PoolWavesChoice): boolean {
-  return waves === 'barrel' || waves === 'thrown';
+/** Both curling sheets are solo-only. Multiplayer rooms share the original Barrel. */
+export function soloPoolWave(waves?: string): waves is 'thrown' | 'peeling' {
+  return waves === 'thrown' || waves === 'peeling';
 }
 
-/** The Wave Pool's face for a choice, m: its Training sizes, or its Barrel sizes when `waves` is 'barrel' (or 'thrown'). */
+/** Whether a Waves choice uses the Barrel's floor and sizes. */
+export function poolBarrelChoice(waves?: PoolWavesChoice): boolean {
+  return waves === 'barrel' || soloPoolWave(waves);
+}
+
+/** The Wave Pool's face height, in metres. */
 export function poolFace(swell: SwellSize, waves?: PoolWavesChoice): number {
   return poolBarrelChoice(waves) ? POOL_BARREL_FACES[poolBarrelSize(swell)] : POOL_FACES[poolSize(swell)];
 }
@@ -71,9 +75,8 @@ export interface SurfConditions {
   wind: WindKind;
   time: TimeOfDay;
   /**
-   * The Wave Pool's waves (its Waves row): 'training', its A-frame, or 'barrel', its tube wave, or 'thrown', the Barrel
-   * with the thrown lip (experimental, solo only: `PoolWavesChoice`). Missing means training, as in rooms and logbooks
-   * from before the Barrel mode; every other spot ignores it.
+   * Missing means Training, as in rooms and logbooks from before the Barrel mode.
+   * Every other spot ignores this setting.
    */
   waves?: PoolWavesChoice;
 }
@@ -211,8 +214,8 @@ export function physicalSettingsFor(spot: SpotName, conditions: SurfConditions, 
       ...DEFAULT_PHYSICAL_SETTINGS, spot, ...raisedWater(spot, water), source: 'buoy',
       significantHeight: regularSignificantHeight(height), peakPeriod: POOL.period,
       directionDegrees: 0, spread: 0, tide: 0, windSpeed: 0, ...(barrel ? { poolWaves: 'barrel' as const } : {}),
-      // The experimental Thrown lip choice: the Barrel's sea with the lip thrown live (`switchedConfigFor` sets what it needs).
-      ...(conditions.waves === 'thrown' ? { poolLip: 'thrown' as const } : {}),
+      // Only solo variants select an alternative to the default Barrel model.
+      ...(soloPoolWave(conditions.waves) ? { poolLip: conditions.waves } : {}),
     };
   }
   const swell = conditions.swell === 'practice' ? undefined : swellChoice(spot, conditions.swell);
