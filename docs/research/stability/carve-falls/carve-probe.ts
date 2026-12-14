@@ -18,6 +18,17 @@
 //       `&fastRail=on|early` (the game's own off-by-default switch, `src/physics/railRows.ts`) reaches the rider. It is
 //       chosen per rider, so one process may carry it on and off side by side. The rows and the table's build moved
 //       into `src` (`railRowsData.ts`, `railRows.ts`); `rail-rows.ts` keeps only the probe's push. Nothing else changes.
+//   (7) 3.9w gate 0 (`docs/research/stability/turn-sooner/REGISTRATION.md` §5 and amendment A): the sooner turn, a
+//       variant's own key `&sooner=S` (seconds, 0 to 1.5) with `HANDS=yaw` and `PLAN=<json>` (`turn-sooner/tools/plan.py`
+//       from the on arm's first pass: per seed, climb drive and wave, the label's frame k0 and the ride's own heading per
+//       1/60 s step from it to its last standing step). From the label, after each standing step, the yaw hand inside the
+//       solve (3.9q phase 16's: `coupleYaw`, so the water's added mass and the rider share it; never `applyImpulse`)
+//       is set to bring the board onto the own heading S later: target(i) = hdg(i + S) - gap0 max(0, 1 - i / 12), gap0 =
+//       hdg(S) - hdg(0) closed over 0.2 s; command = the target's own rate + 10/s x (target - heading), clamped at 5 rad/s.
+//       It lapses for good once hdg(i + 1 + S) is past the ride's own record or i + 1 > 240 (4 s), or once the rider is not
+//       standing. A `yh` row per held step: the target, the heading, the error, the command, the yaw rate and the hand's
+//       mean moment about the world's up over the step just run. No hand acts on speed or roll, nor on the rider. A
+//       variant without `sooner` is not touched.
 // 3.9u (turn-speed/BRIEF.md, phase 1): a copy of 3.9h's `climb-probe.ts` (`claude/climb-back`, itself 3.9q's
 //   `sline-probe.ts` of `claude/held-line` 31718979 with the climb drive) with two changes and nothing else:
 //   (1) the three local imports point at this folder (`./rail-rows`, `./am-tap`, `./body-measure`, copied from
@@ -1612,7 +1623,7 @@ function organicMode(): void {
   if (!OUT_DIR) throw new Error('OUT_DIR is required');
   const GROUP = SWELL === 'big' ? 'big' : 'med';
   const OUT_DIR_BODY = `${OUT_DIR}/body`, GROUP_BODY = GROUP, SEED_BODY = SEED;
-  interface Variant { name: string; search: string; config: Record<string, unknown>; opts: Record<string, unknown>; out: string; weights: boolean; turnFor: number; hold: number; paceK: number; railCap?: number; railRows?: RailArm; finToe?: number; kneeK?: number; kneeY?: number; only?: string[] }
+  interface Variant { name: string; search: string; config: Record<string, unknown>; opts: Record<string, unknown>; out: string; weights: boolean; turnFor: number; hold: number; paceK: number; railCap?: number; railRows?: RailArm; finToe?: number; kneeK?: number; kneeY?: number; only?: string[]; sooner?: number }
   const variants: Variant[] = (process.env.VARIANTS ?? 'base=').split(';').filter(Boolean).map((entry) => {
     // `name=extra@turnFor,hold`: the variant's own stick length and hold (the env's TURN_FOR and HOLD without the suffix),
     // so one sea carries the 2 s and the 1 s turns side by side; `name` may hold a slash (`b2/dry`), its folder.
@@ -1648,6 +1659,11 @@ function organicMode(): void {
     const onlyRaw = new URLSearchParams(vSearch).get('only');
     if (onlyRaw !== null && onlyRaw !== 'LR') throw new Error(`variant ${entry}: only=LR`);
     const only = onlyRaw === 'LR' ? ['hisway:left', 'hisway:right'] : undefined;
+    // 3.9w: the probe's own `&sooner=S` (header (7)).
+    const soonRaw = new URLSearchParams(vSearch).get('sooner');
+    const sooner = soonRaw === null ? undefined : Number(soonRaw);
+    if (sooner !== undefined && !(sooner >= 0 && sooner <= 1.5)) throw new Error(`variant ${entry}: sooner must be in [0, 1.5]`);
+    if (sooner !== undefined && !(HANDS.has('yaw') && process.env.PLAN)) throw new Error(`variant ${entry}: sooner needs HANDS=yaw and PLAN`);
     (globalThis as { location?: { search: string } }).location = { search: vSearch };
     const vConfig = { ...surfZoneConfigFor(settings, SEED, true), compute: 'cpu' } as Record<string, unknown>;
     for (const key of new Set([...Object.keys(config), ...Object.keys(vConfig)])) {
@@ -1659,7 +1675,7 @@ function organicMode(): void {
     const out = `${OUT_DIR}/${name}/${GROUP}_s${SEED}.jsonl`;
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, '');
-    return { name, search: vSearch, config: vConfig, opts: vOpts, out, weights: false, turnFor, hold, paceK, ...(railCap !== undefined ? { railCap } : {}), ...(railRows !== undefined ? { railRows } : {}), ...(finToe !== undefined ? { finToe } : {}), ...(kneeK !== undefined ? { kneeK } : {}), ...(kneeY !== undefined ? { kneeY } : {}), ...(only ? { only } : {}) };
+    return { name, search: vSearch, config: vConfig, opts: vOpts, out, weights: false, turnFor, hold, paceK, ...(railCap !== undefined ? { railCap } : {}), ...(railRows !== undefined ? { railRows } : {}), ...(finToe !== undefined ? { finToe } : {}), ...(kneeK !== undefined ? { kneeK } : {}), ...(kneeY !== undefined ? { kneeY } : {}), ...(only ? { only } : {}), ...(sooner !== undefined ? { sooner } : {}) };
   });
   // 3.9q phase 5: the push, before the sea, the sessions and any design. The cache's size comes from the probe bundle's
   // read-only accessor (`tools/build.sh p5` adds it); -1 if the bundle lacks it.
@@ -2056,6 +2072,47 @@ function organicMode(): void {
     P.tau = (2 * Q_LEVER * J) / STEP;
     board.applyImpulse(qImp.set(J * fz, 0, -J * fx), qPt.set(c.x + Q_LEVER * fx, c.y, c.z + Q_LEVER * fz));
     board.applyImpulse(qImp.set(-J * fz, 0, J * fx), qPt.set(c.x - Q_LEVER * fx, c.y, c.z - Q_LEVER * fz));
+  };
+  /** 3.9w gate 0 (header (7)): the sooner turn's yaw hand inside the solve, after a standing step; its `yh` row. */
+  const PLAN: Record<string, { k0: number; hdg: (number | null)[] }> = process.env.PLAN ? JSON.parse(readFileSync(process.env.PLAN, 'utf8')) : {};
+  const soonState = new WeakMap<object, { gap0: number; off: boolean }>();
+  const SOON_K = 10, SOON_WMAX = 5, SOON_CLOSE = 12;
+  const soonerHand = (rider: { v: { sooner?: number }; script: { name: string }; session: RideSession; standAt?: number }, t: number, wave: number): Record<string, unknown> | null => {
+    const S = rider.v.sooner;
+    if (S === undefined || rider.standAt === undefined) return null;
+    const plan = PLAN[`${SEED}|${rider.script.name}|${wave}`];
+    if (!plan) return null;
+    const session = rider.session;
+    const board = session.board;
+    const k = Math.round((t - rider.standAt) / STEP);
+    const i = k - plan.k0;
+    if (i < 0) return null;
+    let st = soonState.get(session);
+    if (st?.off) return null;
+    const sh = solveHand(board);
+    const yy = sh.yy / STEP;
+    sh.yy = 0; sh.yq = 0; sh.ym = 0;
+    const n = Math.round(S / STEP);
+    const H = plan.hdg;
+    const own = (j: number): number | null => (j < H.length ? H[j] : null);
+    const standing = session.rider.attached && session.phase === 'standing';
+    const t1 = own(i + 1 + n), t0 = own(i + n);
+    if (!standing || i + 1 > 240 || t1 === null || t0 === null || own(n) === null || own(0) === null) {
+      // the hand lapses for good: no command is set, so `coupleYaw` drops it after this step.
+      soonState.set(session, { gap0: st?.gap0 ?? NaN, off: true });
+      return { i, off: 1, yy: r(yy, 3), why: !standing ? 'standing' : i + 1 > 240 ? '4 s' : 'record' };
+    }
+    if (!st) { st = { gap0: wrapA(((own(n) as number) - (own(0) as number)) / DEG), off: false }; soonState.set(session, st); }
+    const D = (x: number) => x / DEG;
+    const tgt = (j: number, h: number) => D(h) - st!.gap0 * Math.max(0, 1 - j / SOON_CLOSE);
+    const now = headingOfBoard(board);
+    const err = wrapA(tgt(i, t0) - now);
+    const ff = wrapA(tgt(i + 1, t1) - tgt(i, t0)) / STEP;
+    const want = ff + SOON_K * err;
+    const cmd = Math.max(-SOON_WMAX, Math.min(SOON_WMAX, want));
+    sh.yawCmd = cmd;
+    sh.fresh = true;
+    return { i, gap0: r(st.gap0 * DEG, 3), tgt: r(tgt(i, t0) * DEG, 3), hdg: r(now * DEG, 3), err: r(err * DEG, 4), ff: r(ff, 5), cmd: r(cmd, 5), sat: Math.abs(want) > SOON_WMAX ? 1 : 0, om: r(board.angularVelocity.y, 5), yy: r(yy, 3) };
   };
   /** 3.9q phase 13: the slide's hold, after the step's last row of a `hisway:slip<N>` ride (amendment U); its `sh` row. */
   // 3.9q phase 13 (amendment U.7): `SLIPHOLD=sys` takes the slide and the path from the system's velocity (board and
@@ -2587,6 +2644,9 @@ function organicMode(): void {
     // 3.9q phase 9: the hold's yaw couple, after the step (only on `hisway:hold`, standing, attached).
     if (rider.script.band === 'hold' && standing && since >= 0 && session.rider.attached && session.phase === 'standing') holdYaw(session);
     const emit = (line: unknown): void => emitTo(rider.v, line);
+    // 3.9w gate 0: the sooner turn's hand (only on a variant with `sooner`), after the step; its row.
+    const yh = rider.v.sooner !== undefined ? soonerHand(rider, t, trial.index) : null;
+    if (yh) emit({ kind: 'yh', script: rider.script.name, wave: trial.index, tS: r(t - (rider.standAt as number)), ...yh });
     if (session.phase === 'standing' && rider.standAt === undefined) {
       rider.standAt = t;
       emit({ kind: 'stand', script: rider.script.name, wave: trial.index, t: r(t), sea: r(trial.placed + t), refusal: (session.rider as Any).popUpReport.refusal ?? null });

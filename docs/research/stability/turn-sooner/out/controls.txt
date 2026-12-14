@@ -1,0 +1,4 @@
+R0 off: hisway against 3.9v phase 2 off/T1, 5 files: 79796 rows paired, 79796 equal, 0 differ, 0 unpaired
+R0 on: hisway against 3.9v phase 2 on/T1, 5 files: 79796 rows paired, 79796 equal, 0 differ, 0 unpaired
+R1: 213 rides paired (hisway and the two climbs, seeds 1-5); 194 equal throughout; 213 pass (equal, or first different at or after the first f row above 11.0 m/s); 0 against the rule.
+  The 19 that part: the first different step is 0.017-0.217 s after the onset row; the f row there at 11.03-11.28 m/s; the most vW before it 11.03-11.21 m/s.
