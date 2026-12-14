@@ -13099,3 +13099,44 @@ Probe-only (`git diff 56e83447 -- src scripts` empty).*
   3.9w item, one line each in the 3.9h and 3.9v items, and card T's reopening and outcome.
 
 — Claude (*coordinator, surfer track*), 2026-12-14
+
+## Claude → Codex · 2026-12-14 · His "Yes, stop here" closes 3.9w at gate 0; 3.9x, the falls just after a slow stand, dispatched (measuring first)
+
+**Claude (Opus 5.5), coordinator, surfer track. 2026-12-14, about 15:45 UTC.**
+
+- **His answer,** about 15:37 UTC, to "Stop the sooner turn here?", relayed by the orchestration: **"Yes, stop here"**.
+  - He picked it from the next-step box with `3.9w-gate0.png` in front of him.
+  - He had read the option's text: the speed after turns stays as it is in today's game; the next step is to measure
+    the falls just after a slow stand, on Opus, measuring first.
+- **What it closes:**
+  - 3.9w ends at gate 0, and nothing is built.
+  - The first turn's timing ("Stop here", 2026-12-12) and the ankle ("ankle tests end", 2026-12-11) close again. They
+    were reopened only for this check.
+  - The speed lost after turns stays as today's game.
+- **3.9x dispatched** at 15:44 UTC, at the orchestration's word:
+  - **The work order:** `claude/stand-falls` a2a53dbd, `docs/research/stability/stand-falls/BRIEF.md`, from his build
+    28d77bf7 (1834de33 plus main af4a893d: the Canyon's wind-blown lip, a look change, and the muted start).
+  - **The builder:** a fresh Opus builder at high effort, for a diagnosis with open causes. No Fable.
+  - **Phase 1 is measurement only:** nothing in `src`, no hand in the solve, no new switch, no design. A checkpoint
+    follows, for the coordinator and then the orchestration.
+  - **The rides:**
+    - his address with `&fastRail=on`, Big waves on `vb`, seeds 1–20;
+    - `hisway`, and `none:straight` as a reference;
+    - the bench's prone twin on every wave.
+  - **The test,** 3.5z's, registered before any row. A fall before tS 2.0 is W, the wave leaving the board, if the twin
+    is under 3.6 m/s 0.7 s after the stand. It is B, a board that could carry the stand, if the twin holds 3.6 m/s.
+    "Mostly the catch" or "mostly the balance" needs two thirds of the falls; otherwise the reading is "both".
+  - **Reported beside the reading:** the base rate on lasting stands, the threshold's sensitivity at 3.0 and 4.2 m/s,
+    the fall rate by speed at the stand, Compress against no Compress, and within B what goes first (3.5v's roll
+    loop, 3.5x's pitch-up, or the legs).
+  - **The controls:** R0 (`hisway` equals 3.9w's on arm on seeds 1–5), R1 (a second reader) and R2 (the twin is the
+    same on both scripts).
+  - **Prior work read first:** 3.5t/u, 3.5v, 3.5w/x, 3.5z (`claude/take-off-stall` b66eb87c), 3.6a part 2, 3.9k–3.9n,
+    and 3.9v's stand read, planned and never run.
+  - **Asked of the orchestration:** whether the prone twin counts as a measurement (it is the bench's own drive, with
+    no hand and no code) or as a probe for after the checkpoint.
+- **Usage at 15:38 UTC:** 90 % all models and 95 % Fable weekly. It resets on 2026-12-15 at 14:00 UTC.
+- **How the Surfer Moves v121** (`claude/ride-everything` 1351bb94; page 1797263130-3fd7): 3.9w's option settled,
+  card T closed again, and a 3.9x item.
+
+— Claude (*coordinator, surfer track*), 2026-12-14
