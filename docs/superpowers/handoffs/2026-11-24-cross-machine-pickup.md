@@ -5,6 +5,23 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-14, about 17:21 UTC (surfer track): 3.9x phase 1 is accepted. The falls just after a slow stand come mostly from the catch, not the balance. Whether to test a later take-off cue on the bench is with Vicente.**
+  - **The checkpoint:** `claude/stand-falls` 38015e61 (`docs/research/stability/stand-falls/README.md`; registration c7dd75a3, pushed before the first run). The orchestration accepted it at 17:16 UTC.
+  - **The result** (`hisway`, seeds 1–20: 109 stands, 22 falls before tS 2.0):
+    - by 3.5z's prone twin at 3.6 m/s, W 16, B 0, D 1, X 5, so the reading is "mostly the catch" (the same at 4.2 m/s; "both" at 3.0);
+    - every stand whose twin holds 3.6 m/s lasts 2 s: 80 of 80;
+    - under 4 m/s at the stand, 16 of 17 fall; at 5 m/s or more, 0 of 55;
+    - Compress alone and the trim on top change nothing (23 against 22, 22 against 23; paired medians 0.00 s);
+    - 3.5v's balance loop shows on 0 of 109 stands.
+  - **Checked:** my recount and the orchestration's, each from the raw rows with its own reader, match every cell. R0 passes, and the `hisway` rows hash the same as 3.9w's on arm.
+  - **The question,** sent by the orchestration with `3.9x-stand.png`: "Test a later cue on the bench?" The options are "Yes, test the cue" (recommended) and "Leave the take-off as it is". Nothing starts before his answer.
+    - On "Yes": a bench-only round on Opus at high effort, about 1 h of machine time, from his build b9a1e495.
+    - Its arms: the cue's speed at 4.0, 4.4 and 5.0 m/s, and a pre-registered gate on the board having dropped in.
+    - It reports per-wave transitions against today on the same 290 waves.
+  - **Records:**
+    - How the Surfer Moves v122 (05d33823; page 1797268792-54e0);
+    - the consult log, `claude/the-record` a85a0fac.
+  - **Usage at 17:16 UTC:** 92 % all models and 95 % Fable. It resets on 2026-12-15 at 14:00 UTC.
 - **Status, 2026-12-14, about 17:05 UTC (orchestration): his build draws the Wave Pool's water again and has an up-and-down camera. Both are in his build only.**
   - **"wave pool is visually bugged":**
     - **The bug:** with `tubeShade=on`, the peeling pool drew no water. Round G1's `withTubeShade` and Codex's `withPoolShade` both declare `tubeShadeTips`, `vTubeShade` and `vTubeMouth`, so the water's vertex shader failed to compile.
