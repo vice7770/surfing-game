@@ -24,11 +24,11 @@ The line is 9.
 
 The count: on 0 at 8 m/s or more (0 arrived), d00 0 (0): within one ride. Stood 4 s: on 2, d00 0.
 
-| s after the label | standing on / d00 | vW p50 on | vW p50 d00 | difference of the medians | paired | paired difference p50 | p10 – p90 | rides over 0.2 m/s apart | 0.2 m/s |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | 40 / 38 | 10.49 | 10.41 | -0.08 | 38 | 0.011 | -0.045 – 0.088 | 2 | within |
-| 2 | 30 / 13 | 8.38 | 8.08 | -0.30 | 13 | -0.097 | -1.620 – 0.271 | 9 | OUT |
-| 3 | 15 / 0 | 5.71 | — | — | 0 | — | — – — | 0 | OUT |
+| s after the label | standing on / d00 | vW p50 on / d00, each arm's own standers | vW p50 on / d00, standing on both | difference of the medians (standing on both) | paired | paired difference p50 | p10 – p90 | rides over 0.2 m/s apart | 0.2 m/s |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 40 / 38 | 10.49 / 10.41 | 10.41 / 10.41 | -0.01 | 38 | 0.011 | -0.045 – 0.088 | 2 | within |
+| 2 | 30 / 13 | 8.38 / 8.08 | 8.11 / 8.08 | -0.03 | 13 | -0.097 | -1.620 – 0.271 | 9 | within |
+| 3 | 15 / 0 | 5.71 / — | — / — | — | 0 | — | — – — | 0 | OUT: no ride stands on both |
 
 **P2 FAILS.** By the coordinator's condition 1, d06 and d10 below are readings only, not a decision.
 

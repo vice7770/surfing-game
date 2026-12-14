@@ -8,9 +8,12 @@ Nothing under `src` is changed. Labels: [M] measured on the bench's rows, [C] co
 
 ## At checkpoint 2 (the probe)
 
-1. **P1 passes, and P2 fails.** At dose 0 the hand holds each board on the ride's own heading: the largest error is
-   p50 0.32°, and the moment p50 5.9 N m. Even so, the rail parts by 2° about 0.8 s after the label on 40 of 42 rides,
-   and riders fall sooner: 33 of 42 by 0.25 s or more, none later, p50 0.87 s.
+1. **P1 passes, and P2 fails.** At dose 0 the hand holds each board on the ride's own heading. Before the rail parts,
+   each ride's largest heading error is p50 0.32° and its largest moment p50 5.9 N m (over all held steps the moment
+   is p50 4.0 N m). Even so, the rail parts by 2° about 0.8 s after the label on 40 of 42 rides, and riders fall
+   sooner: 33 of 42 by 0.25 s or more, none later, p50 0.87 s. P2 fails on those one-sided falls and at 3 s, where
+   15 rides stand on the on arm and none on d00. At 1 s and 2 s the speeds are within 0.2 m/s by the registered
+   measure (§7.1, corrected at the orchestration's review, §7a).
    - By the coordinator's condition 1 the hand itself is an artefact.
    - So d06 and d10 are readings only, not a decision (§7).
 2. **The readings.** At 0.6 and 1.0 s sooner, no probe ride comes back within 6 m of the crest at 8 m/s or more (0 of
@@ -233,7 +236,7 @@ failure, deciding nothing). Every number here is [M] unless marked.*
 | control | result |
 | --- | --- |
 | P1: each probe ride equals its first-pass on-arm ride until the hand starts | PASS. `on` equals the first pass on all 42 rides, throughout. On d00, d06 and d10 every ride equals it to the label and parts on the step after it (the hand's first command acts in step k0 + 1). On d06 two rides, and on d10 four, are equal throughout: their own record is shorter than the shift (they fell within 0.6 or 1.0 s of the label), so the hand lapsed at the label without a command, as registered |
-| P2: d00 (the hand on the ride's own heading, no shift) reproduces the on arm | **FAILS.** The count passes only trivially: 0 at 8 m/s or more on both. The speeds are within 0.2 m/s at 1 s after the label (paired difference p50 +0.011 m/s; medians 10.49 and 10.41). They are not at 2 s (medians 8.38 against 8.08, −0.30 m/s; 30 rides standing on, 13 on d00) or at 3 s (15 rides standing on, none on d00). Stood 4 s: on 2, d00 0 |
+| P2: d00 (the hand on the ride's own heading, no shift) reproduces the on arm | **FAILS.** The count passes only trivially: 0 at 8 m/s or more on both. By amendment B's measure (over the rides standing on both), the speeds are within 0.2 m/s at 1 s after the label (38 paired; paired difference p50 +0.011 m/s; medians 10.41 and 10.41) and at 2 s (13 paired; medians 8.11 and 8.08, −0.03; paired p50 −0.097). They cannot be compared at 3 s: 15 rides stand on the on arm and none on d00. With the one-sided falls (A.4), that is where P2 fails. Stood 4 s: on 2, d00 0. *Corrected at the orchestration's review (§7a): the first reading at 2 s compared each arm's own standers (8.38 against 8.08, 30 against 13) and marked it out.* |
 
 **Why P2 fails** ([out/p2-why.md](out/p2-why.md)):
 - **The heading is held, the rail is not.** On d00 the hand holds the heading to the ride's own: the largest error
@@ -315,6 +318,39 @@ at either dose. The probe does not miss the line only in the large-gap half.
   shift: p50 0.87, 1.95 and 2.32 s sooner at 0, 0.6 and 1.0 s.
 - **What this does not show.** Read beside P2, the readings do not show that a sooner turn cannot keep its speed,
   because the hand alone costs riders. Separating the two needs a hand that does not cost riders at dose 0.
+
+## 7a. Notes on checkpoint 2, added at the orchestration's review
+
+*The orchestration reviewed checkpoint 2 on 2026-12-14, about 14:45 UTC, with its own scripts on the raw rows. These
+are `review-39w/probe/raw_probe.py` and `hand.py` in its scratch; they read `summary.fellAfterStand`, `f.vW`, `b.aoc`,
+`o.rail` and `yh`, and use neither the reader nor this round's tools. The coordinator added this section at its
+request. The coordinator's own recount (`<scratch>/coord/g0/probe_recount.py`, on the reader's files) also matches.*
+
+1. **Confirmed** [M]: P1; P2's falls (41 on both, 32 sooner by 0.25 s or more, none later, p50 −0.867 s; the two
+   rides that stood 4 s fall at 2.48 and 2.28 s); d06's and d10's falls; back with speed 0 on every arm; the hand's
+   hold (heading error p50 0.31°; the rail parts on 40 of 42 at p50 0.79 s); the hand's moment over held steps, p50 and
+   p90: d00 3.9 and 43.0 N m, d06 77.7 and 135.7, d10 96.2 and 158.9. Against the rider's own push, 3.8–4.6 times.
+2. **Counted differently, by definition only:**
+   - rides standing at 2 s on the on arm, 31 from the `f` rows against 30;
+   - the split of stalled and fell-first on the on arm, 29 and 13 when the frames are read up to the summary's fall,
+     against this table's 25 and 17.
+
+   Arrivals are 0 either way.
+3. **The causes of the falls** [M]:
+   - on: 41 balance falls, and one ride never falls;
+   - d00: 37 balance, 4 lost board, 1 impact;
+   - d06: 11 lost board;
+   - d10: 15 lost board.
+4. **The correction.** P2's speed line at 2 s first used the difference of each arm's own medians (8.38 against
+   8.08, 30 riders against 13), not amendment B's measure over the rides standing on both. That measure gives 8.11
+   against 8.08 (−0.03), with a paired p50 of −0.097, within 0.2.
+   - `tools/probe.py` now computes it, and `out/probe.md` was regenerated; nothing else in it changed.
+   - P2 still fails: at 3 s no ride stands on d00, so there is no speed to reproduce, and the falls are one-sided
+     (A.4).
+5. **The moment's two figures.** The 5.9 N m in §7.1 is each ride's largest moment before the rail parts. The 4.0 N m
+   in the table is the median over all held steps. They are named that way wherever they appear.
+6. **The outcome does not hinge on P2.** Had P2 passed, d10's 0 of 42 is under the line of 9, and §3.5 says a probe at
+   1.0 s under the line means stop. So "no design follows" holds either way.
 
 ## 8. How the Surfer Moves: the edits this round needs (listed, not made; it lives on `claude/ride-everything`)
 

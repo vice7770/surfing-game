@@ -179,6 +179,7 @@ def main():
         sp_ok = True
         for tu in (1.0, 2.0, 3.0):
             a, b, d = [], [], []
+            pa, pb = [], []  # amendment B: the medians over the rides standing on both (fixed at the orchestration's review)
             n_over = 0
             for r0, r1 in zip(res['on'], res['d00']):
                 if r0 is None or r1 is None:
@@ -191,15 +192,17 @@ def main():
                     b.append(x1['vW'])
                 if x0 and x1:
                     d.append(x1['vW'] - x0['vW'])
+                    pa.append(x0['vW'])
+                    pb.append(x1['vW'])
                     n_over += abs(x1['vW'] - x0['vW']) > 0.2
-            md, dm = med(d), (med(b) - med(a)) if a and b else None
+            md, dm = med(d), (med(pb) - med(pa)) if pa and pb else None
             ok = md is not None and abs(md) <= 0.2 and dm is not None and abs(dm) <= 0.2
             sp_ok = sp_ok and ok
-            rows.append(f'| {tu:g} | {len(a)} / {len(b)} | {f2(med(a))} | {f2(med(b))} | {f2(dm)} | {len(d)} | {f2(md, 3)} | {f2(q(d, 0.1), 3)} – {f2(q(d, 0.9), 3)} | {n_over} | {"within" if ok else "OUT"} |')
+            rows.append(f'| {tu:g} | {len(a)} / {len(b)} | {f2(med(a))} / {f2(med(b))} | {f2(med(pa))} / {f2(med(pb))} | {f2(dm)} | {len(d)} | {f2(md, 3)} | {f2(q(d, 0.1), 3)} – {f2(q(d, 0.9), 3)} | {n_over} | {"within" if ok else ("OUT: no ride stands on both" if not d else "OUT")} |')
         print(f'The count: on {C["on"]["a8"]} at 8 m/s or more ({C["on"]["arrived"]} arrived), d00 {C["d00"]["a8"]} ({C["d00"]["arrived"]}): {"within one ride" if cnt_ok else "MORE than one ride apart"}. '
               f'Stood 4 s: on {C["on"]["stood4"]}, d00 {C["d00"]["stood4"]}.\n')
-        print('| s after the label | standing on / d00 | vW p50 on | vW p50 d00 | difference of the medians | paired | paired difference p50 | p10 – p90 | rides over 0.2 m/s apart | 0.2 m/s |')
-        print('|---|---|---|---|---|---|---|---|---|---|')
+        print('| s after the label | standing on / d00 | vW p50 on / d00, each arm\'s own standers | vW p50 on / d00, standing on both | difference of the medians (standing on both) | paired | paired difference p50 | p10 – p90 | rides over 0.2 m/s apart | 0.2 m/s |')
+        print('|---|---|---|---|---|---|---|---|---|---|---|')
         print('\n'.join(rows))
         p2 = cnt_ok and sp_ok
         print(f'\n**P2 {"PASSES" if p2 else "FAILS"}.**' + ('' if p2 else ' By the coordinator\'s condition 1, d06 and d10 below are readings only, not a decision.') + '\n')
