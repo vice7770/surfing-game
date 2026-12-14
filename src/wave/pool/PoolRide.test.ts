@@ -60,7 +60,8 @@ function ride(line: 'crouch' | 'straight' | 'roll' | 'draw' | 'small') {
 }
 
 describe('riding the peeling pool', () => {
-  it('catches and rides the big wave with a manual sprint, pop-up on cue and fresh compression', () => {
+  it.each(['hold', 'exit'] as const)('rides the big wave with a manual sprint, pop-up on cue and fresh compression (%s)', line => {
+    const exit = line === 'exit';
     const runner = startPool(false);
     const buttons = Array<boolean>(17).fill(false);
     const axes = [0, 0, 0, 0];
@@ -70,12 +71,15 @@ describe('riding the peeling pool', () => {
     const face = runner.simulation.poolWave!;
     const point = new Vector3();
     let pops = 0, standing = 0, covered = 0, inside = 0, longest = 0;
-    for (let f = 0; f <= 640; f++) {
+    let exitZ = 0;
+    for (let f = 0; f <= (exit ? 820 : 640); f++) {
       const ride = runner.status().ride!;
       // Double press R2 for sprint. Release it to stand, then press again for compression.
-      buttons[7] = (ride.phase === 'prone' && f !== 35) || f >= 308;
+      buttons[7] = (ride.phase === 'prone' && f !== 35) || (f >= 308 && (!exit || f < 710));
       buttons[0] = ride.cue && pops === 0;
       axes[0] = f >= 308 && f < 341 ? -0.354 : f >= 405 && f < 497 ? -0.473 : f >= 497 && f < 531 ? 0.303 : 0;
+      // Turn back down the shoulder, centre the stick, then release R2.
+      if (exit && f >= 620 && f < 700) axes[0] = 0.45;
       controls.poll();
       const request = controls.rideRequest(1 / 60, ride.phase === 'standing');
       if (request.popUp) {
@@ -83,7 +87,7 @@ describe('riding the peeling pool', () => {
         pops++;
         controls.consumeGetUp();
       }
-      runner.advance(1, { ...request, retry: false, pocketReflex: true });
+      runner.advance(1, { ...request, retry: false, pocketReflex: !exit });
       const session = runner.session!;
       if (session.phase === 'standing') standing++;
       if (session.phase === 'standing' && session.rider.covered) covered++;
@@ -95,7 +99,17 @@ describe('riding the peeling pool', () => {
       });
       inside = tucked ? inside + 1 : 0;
       longest = Math.max(longest, inside);
+      if (exit && f >= 650) {
+        if (f === 650) exitZ = session.board.position.z;
+        expect(session.phase).toBe('standing');
+        expect(session.rider.covered).toBe(false);
+        expect(session.rider.balanceReserve).toBeGreaterThan(0.25);
+        expect(point.set(0, 1, 0).applyQuaternion(session.board.orientation).y).toBeGreaterThan(0.5);
+      }
     }
+    // The old loss of balance was at step 642. Verify real shoreward
+    // travel well past that point, including 110 steps with both inputs up.
+    if (exit) expect(runner.session!.board.position.z - exitZ).toBeGreaterThan(12);
     expect(pops).toBe(1);
     expect(standing).toBeGreaterThan(330);
     expect(covered).toBeGreaterThan(180);

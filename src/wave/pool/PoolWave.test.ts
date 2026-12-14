@@ -121,8 +121,39 @@ describe.each([1.5, 1.8])('Peeling tube at %s m', (height) => {
       solver.time = time;
       wave.update(solver, breaking, foam, [], step, aeration);
     };
-    return { water, solver, update, aeration, ocean: new PhysicalSurfWater(solver, options) };
+    return { wave, water, solver, update, aeration, ocean: new PhysicalSurfWater(solver, options) };
   }
+
+  it('balances the rendered exit sheet against the water missing from the face', () => {
+    const { wave, update } = channel();
+    const points = new Float32Array(8192 * 4);
+    const indices = new Uint32Array(16384 * 3);
+    const t = 25 + lag + 4.1;
+    update(t);
+    const count = wave.curtain.writeSheet(points, indices).points;
+    let checked = 0;
+    for (let k = 0; k < count; k += POOL_CURL_ROWS) {
+      const x = points[4 * k];
+      if (x < -18 || x > -14 || !points[4 * k + 3]) continue;
+      const tip = 4 * k;
+      expect(points[tip + 1]).toBeCloseTo(wave.surfaceAt(x, points[tip + 2]), 4);
+      let airborne = 0;
+      for (let j = k; j < k + POOL_CURL_ROWS - 1; j++) {
+        const i = 4 * j;
+        const arc = Math.hypot(points[i + 1] - points[i + 5], points[i + 2] - points[i + 6]);
+        airborne += arc * (points[i + 3] + points[i + 7]) / 2;
+      }
+      // Integrate a full 50 m period, independently of the feed calculation.
+      let displaced = 0;
+      for (let j = 0; j < 5000; j++) {
+        displaced += 0.01 * wave.surfaceAt(x, origin.z + 0.18 * x + 5 * (t - 30) + (j + 0.5) * 0.01);
+      }
+      expect(airborne).toBeGreaterThan(0);
+      expect(Math.abs(displaced + airborne)).toBeLessThan(0.00002);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(5);
+  });
 
   it('conserves the machine discharge and uses the ocean depth profile on the clean face', () => {
     const { water, ocean, solver, update } = channel();

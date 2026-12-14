@@ -21,6 +21,8 @@ export interface PoolSection {
   /** Distance to the start of the raised whitewater beyond the falling lip. */
   landing?: number;
   nominalHeight?: number;
+  /** Fraction of the machine's flux that is still feeding this sheet. */
+  feed?: number;
   speed: number;
 }
 
@@ -76,18 +78,18 @@ export function curlClosure(age: number, stop: number, flight: number): number {
 // As the feed drains, the last parcels thin over about a metre of sheet.
 // A narrow film remains until it falls into the impact foam.
 const DRAIN = 0.24;
-const FILM = 0.16;
+export const CURL_FILM = 0.16;
 
 export function curlFeed(remaining: number): number {
   const u = Math.min(1, Math.max(0, remaining / DRAIN));
-  return FILM + (1 - FILM) * u * u * (3 - 2 * u);
+  return CURL_FILM + (1 - CURL_FILM) * u * u * (3 - 2 * u);
 }
 
 // Integral of curlFeed from the end of release back towards the first parcel.
 function fedTime(remaining: number): number {
   const t = Math.max(0, remaining);
   const u = Math.min(1, t / DRAIN);
-  return t - (1 - FILM) * DRAIN * (u - u ** 3 * (1 - 0.5 * u));
+  return t - (1 - CURL_FILM) * DRAIN * (u - u ** 3 * (1 - 0.5 * u));
 }
 
 /** Seconds from launch to the first positive intersection with the underlying face. */
@@ -193,7 +195,7 @@ export class PoolCurtain implements LipParcelSource {
       const faceHeight = s.faceHeight ?? s.height;
       const front = s.front ?? 1.5;
       // Flux through the crest is prescribed independently of launch angle.
-      const flux = curlFlux(s.height);
+      const flux = (s.feed ?? 1) * curlFlux(s.height);
       // The rider remembers struck parcels across steps. Index by wave, station (cm)
       // and launch interval, so advancing rows or culling a strip cannot recycle IDs.
       // Lanes run from -123 to 29 m, with at most 414 intervals at the 1 cm cutoff.

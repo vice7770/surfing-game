@@ -6,7 +6,7 @@ import type { FoamField } from '../FoamField';
 import type { TubeRoller } from '../PlungingLip';
 import type { LipImpact } from '../SprayCloud';
 import { POOL, POOL_BARREL_FACES, POOL_STRAIGHT_EDGE_HEIGHT } from '../pool';
-import { PoolCurtain, curlClosure, curlFlight, curlLaunch, curlFeed, curlFlux, curlImpactY, curlVolume, curlSpeed, curlStop, type PoolSection } from './PoolCurtain';
+import { PoolCurtain, CURL_FILM, curlClosure, curlFlight, curlLaunch, curlFeed, curlFlux, curlImpactY, curlVolume, curlSpeed, curlStop, type PoolSection } from './PoolCurtain';
 
 const SPEED = 5;
 const PERIOD = POOL.period;
@@ -21,6 +21,14 @@ const lag = (height: number) => height === POOL_BARREL_FACES.big ? 1.1 : 1.6;
 // tracks the faster change in depth along the diagonal breaking line.
 const SHOAL_SPAN = 34; // metres along the crest per second of phase
 const SHOAL_TIME = 2.4;
+// The big pulse leaves the plunging section of the reef and runs out
+// onto a gentler shoulder. Times in seconds on the shoaling clock.
+const RUNOUT = 2.4;
+const RECOVERY = 2;
+const SHOULDER_RELIEF = 0.55;
+const RELIEF_TIME = 1.45;
+const FEED_LEAD = 0.1;
+const FEED_DRAIN = 0.55;
 // Integral of a speed change with smooth onset. Bound the total drift once the
 // broken wave is spent, keeping each pulse within its original 50 m period.
 function slowdown(age: number, start: number, ramp: number): number {
@@ -51,6 +59,7 @@ class Profile {
   front = 0;
   frontRate = 0;
   lip = 0;
+  feed = 1;
   foam = 0;
   landing = 0;
   spread = 0;
@@ -84,9 +93,10 @@ class Profile {
     const start = big ? 0.52 : 0.8;
     const ramp = big ? 0.8 : 0.6;
     const loss = big ? 2.8 : 1.6;
-    const delay = loss * (slowdown(phase, start, ramp) - slowdown(phase, 2.4, 1));
+    const recovery = big ? RECOVERY : 1;
+    const delay = loss * (slowdown(phase, start, ramp) - slowdown(phase, RUNOUT, recovery));
     this.crest = origin + SKEW * x + SPEED * pass + lead * smooth(advance) - delay;
-    this.speed = SPEED + lead * rate(advance) / SHOAL_TIME - loss * (smooth((phase - start) / ramp) - smooth(phase - 2.4));
+    this.speed = SPEED + lead * rate(advance) / SHOAL_TIME - loss * (smooth((phase - start) / ramp) - smooth((phase - RUNOUT) / recovery));
     // Fill the trough under the draining jet. Lengthening the front
     // shortens the back equally and leaves the section area unchanged.
     // Stay inside the shortest throw so the lip always meets the same toe.
@@ -96,11 +106,19 @@ class Profile {
     this.frontRate = closing > 0 && closing < 1 ? fill * rate((age - stop) / flight) / flight : 0;
     this.height = height * (0.72 + 0.28 * smooth((age + 7) / 4)) *
       (1 - 0.62 * spent) * (1 - smooth((age - 3) / 15)) * smooth((age + 45) / 10) * smooth((-this.crest - 45) / 35);
+    // The leading bore keeps travelling on the original throw. The
+    // following sheet thins first, then the wet face loses height as the
+    // pulse regains speed. Use the same flux for drawdown, mesh and impact.
+    // Blend back into the full-height peel over the next 16 m of reef
+    // so the takeoff shoulder doesn't weaken every downstream section.
+    const relief = big ? smooth((x + 44) / 16) : 0;
+    this.feed = 1 - relief * (1 - CURL_FILM) * smooth((phase - (RUNOUT - FEED_LEAD)) / FEED_DRAIN);
+    this.height *= 1 - relief * SHOULDER_RELIEF * smooth((phase - RUNOUT) / RELIEF_TIME);
     this.lip = this.height * open * (1 - spent);
     // Lower the entire wet section by the volume presently in the air. The
     // envelope integrates to END + SHOULDER, and stays inside the period
     // boundary even at the crest's largest forward displacement.
-    this.depression = this.height * TROUGH + curlVolume(this.lip, age, x, this.height, this.front, height) / (END + SHOULDER);
+    this.depression = this.height * TROUGH + this.feed * curlVolume(this.lip, age, x, this.height, this.front, height) / (END + SHOULDER);
     const since = age - flight;
     this.foam = open * smooth(since / 0.2) * (1 - smooth((since - 1) / 6));
     this.spread = smooth((since - 1.18) / 1.6);
@@ -222,7 +240,12 @@ export class PoolWave {
 
   /** Share the physical collapse clock with the sheet at snapshot time. */
   closureAt(x: number, z: number, time: number): number {
-    return this.at(x, z, time).closure;
+    const p = this.at(x, z, time);
+    if (p.feed === 1) return p.closure;
+    // The shorter sheet touches down before the original bore finishes
+    // filling the trough. Match the seal drawn by PoolCurtain.update.
+    const lane = x - this.focus.x;
+    return curlClosure(p.age, curlStop(this.height, lane), curlFlight(p.lip, lane, p.height, p.front));
   }
 
   surfaceAt(x: number, z: number, time = this.time): number {
@@ -367,6 +390,7 @@ export class PoolWave {
       const section: PoolSection = this.sections[count] ??= { id, x, y, z: p.crest, age: p.age, height: p.lip, speed: p.speed };
       section.nominalHeight = this.height;
       section.lane = dx;
+      section.feed = p.feed;
       section.faceHeight = p.height;
       section.front = p.front;
       section.frontRate = p.frontRate;
@@ -385,7 +409,14 @@ export class PoolWave {
       if (p.age < flight || remaining <= 0 || !(dt > 0)) continue;
       const forward = curlLaunch(curlSpeed(dx), flight, p.front, p.age - flight, stop);
       const reach = flight * forward;
-      const volume = curlFlux(p.lip) * curlFeed(remaining) * dt * SPAN;
+      const fluxShare = p.feed * curlFeed(remaining);
+      const volume = fluxShare * curlFlux(p.lip) * dt * SPAN;
+      if (p.feed < 1) {
+        // A shorter throw can touch down behind the leading bore. Stir
+        // that cell on contact, once even when two strips share a cell.
+        const cell = solver.cellIndex(x, p.crest + reach);
+        breaking[cell] = Math.max(breaking[cell], fluxShare * (1 - p.closure));
+      }
       impacts.push({ x, y: p.level(reach), z: p.crest + reach, volume, vx: 0,
         vy: curlImpactY(p.lip, dx, p.height, p.front) * (1 - p.closure), vz: p.speed + forward, height: p.lip });
     }

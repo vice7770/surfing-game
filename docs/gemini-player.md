@@ -6,16 +6,19 @@ On `codex/pool-surf-parity`, run `npm ci` in a fresh checkout, then `npm run che
 
 For a manual run, choose the 1.8 m Peeling wave, mid tide, calm wind, regular stance and Front camera. Double-press R2 and hold to sprint from the lineup. Press Cross when the pop-up prompt appears, release R2, then squeeze it again once standing. Steer gently left for about half a second, straighten, then draw a longer left turn at the bottom of the face. Ease the stick a little to the right as the lip comes overhead and return to neutral.
 
-The diagnostic replays four input sequences through the default DualSense bindings in `Controls.poll` and `rideRequest`. It uses the CPU and disables the pocket reflex.
+To ride out, watch for the lip to clear your head. Keep R2 down and move the left stick about halfway right for just over a second to point the nose toward shore. Centre the stick, then release R2 as the board straightens. Stay on the shoulder while there is speed left in the wave.
+
+The diagnostic replays five input sequences through the default DualSense bindings in `Controls.poll` and `rideRequest`. It uses the CPU and disables the pocket reflex.
 
 | Run | What it checks |
 | --- | --- |
-| `comparison` | Same inputs as the side-by-side video, with Cross at step 223 and fresh compression at step 308. |
+| `exit` | The ride-out video. Steer 45% right from step 620 to 699, centre the stick at 700, release R2 at 710 and coast until the board stalls. |
+| `comparison` | The earlier takeoff video, with Cross at step 223 and fresh compression at step 308. |
 | `delayed` | A 100 ms gap between R2 presses, Cross at step 234 and slightly gentler steering. |
 | `first` | The earlier first-wave recording, with a different second turn. |
 | `retry` | Historical runner-only retry after 530 steps with right-stick trim. This leaves the machine running. Solo Peeling in the app restarts the machine and board together, so use a fresh launch to reproduce the in-game retry. |
 
-Each frame is one 60 Hz simulation step starting at zero after any wait. The pop frame is fixed for a comparison across revisions. The `cue` column records whether the HUD was offering a pop-up on that step. `popSpeedMps` measures horizontal board speed over ground just before the press. `covered` includes partial cover while standing. `inside` requires all three rendered points (hips, chest and head) to be above the face with the sheet overhead on that same step. `longestSeconds` is the longest consecutive run of those steps. The camera and AI have no role in this diagnostic.
+Each frame is one 60 Hz simulation step starting at zero after any wait. The pop frame is fixed for a comparison across revisions. The `cue` column records whether the HUD was offering a pop-up on that step. `popSpeedMps` measures horizontal board speed over ground just before the press. `covered` counts standing steps with at least partial cover. `lastCover` is the final such step. `inside` requires all three rendered points (hips, chest and head) to be above the face with the sheet overhead on that same step. `longestSeconds` is the longest consecutive run of those steps. The camera and AI have no role in this diagnostic.
 
 ## Run the fast player
 
