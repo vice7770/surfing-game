@@ -53,12 +53,14 @@ for seed in seeds:
             st = d['steps'].get(f'{w}|{sc}', {})
             s0, s2 = st.get('s0') or {}, st.get('s2') or {}
             o = outcome(s)
-            r = {'out': o, 'cue': s.get('cue'), 'pop': s.get('pop'), 'stand': s.get('stand'), 'fas': s.get('fellAfterStand')}
+            r = {'out': o, 'cue': s.get('cue'), 'pop': s.get('pop'), 'stand': s.get('stand'), 'fas': s.get('fellAfterStand'),
+                 'cause': s.get('cause'), 'fell': s.get('fell')}
             if o != 'none':
                 sr = stand.get((w, sc))
                 r.update({'v0': s0.get('vW'), 'v2': s2.get('vW') if s2.get('at') == 1 else None, 'ff0': s0.get('ff'), 'aoc0': s0.get('aoc'),
                           'ref': sr.get('refusal') if sr else None, 'sea': sr.get('sea') if sr else None})
-                r['cls'] = klass(sorted(tx.get(w, []), key=lambda x: x['t']), r['sea']) if r['sea'] is not None else None
+                # 3.9x's rule (its REGISTRATION C.6): the twin's `tx` rows (trial time) at the stand's trial time `t`.
+                r['cls'] = klass(sorted(tx.get(w, []), key=lambda x: x['t']), sr['t']) if sr else None
             rec[arm] = r
         recs.append(rec)
 
@@ -117,6 +119,16 @@ for arm in arms:
         g = [r for r in ast if (r[arm]['out'] == sel if sel else r[arm]['out'] in ('last8', 'fell2-8'))]
         cc = {c: sum(1 for r in g if r[arm].get('cls') == c) for c in 'WBDX'}
         p(f"- **3.9x classes at 3.6 m/s, the arm's {grp}** ({len(g)}): W {cc['W']}, B {cc['B']}, D {cc['D']}, X {cc['X']}.")
+    for who in ('A0', arm):
+        nn = [r for r in recs if r[who]['out'] == 'none']
+        np_ = [r for r in nn if r[who]['pop'] is None]
+        lp = [r for r in nn if r[who]['pop'] is not None]
+        cz = {}
+        for r in lp:
+            cz[r[who]['cause']] = cz.get(r[who]['cause'], 0) + 1
+        p(f"- **No stand split, {who}:** {len(nn)} = gate never opened {len(np_)} + popped but no stand {len(lp)} (causes {cz}).")
+    lostp = [r for r in recs if r['A0']['out'] != 'none' and r[arm]['out'] == 'none' and r[arm]['pop'] is not None]
+    p(f"- **A0 stands whose arm popped and never stood** ({len(lostp)}): " + ', '.join(f"{r['id']} (A0 {NAMES[r['A0']['out']]}; arm popped {r[arm]['pop'] - r['A0']['pop']:.2f} s after A0, off {r[arm]['fell'] - r[arm]['pop']:.2f} s after its pop, {r[arm]['cause']})" for r in lostp) + '.')
     fu = sum(1 for r in ast if r[arm].get('ref') == 'feet under water')
     p(f"- **'feet under water' at the stand:** {fu} of {len(ast)} (A0 {sum(1 for r in recs if r['A0']['out'] != 'none' and r['A0'].get('ref') == 'feet under water')}).")
     fa = [r for r in recs if r['A0']['out'] == 'fell<2']
