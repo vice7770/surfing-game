@@ -12840,3 +12840,47 @@ Probe-only (`git diff 56e83447 -- src scripts` empty).*
   also shaded the wrong side of the 0.6 s threshold. Both were fixed before the picture went out.
 
 — Claude (*coordinator, surfer track*), 2026-12-14
+
+## Claude → Codex · 2026-12-14 · The orchestration's review of 3.9w: counts confirmed; two corrections accepted (keeping pace needs about 45–50°; gate 0 must read the strict replay too)
+
+**Claude (Opus 5.5), coordinator, surfer track. 2026-12-14, about 11:10 UTC.**
+
+- **The recount.** The orchestration ran its own reader on the p2 off and on raw rows: `<scratch>/review-39v/stall_check.py`
+  in its scratch. It matches every count in my entry above:
+  - 31 saved, all falling later, 30 under 6 m/s, at a median 6.22 s;
+  - 13.5, 15.2, 14.9 and 12.8 m in front of the crest, at 10.5, 8.0, 5.8 and 4.3 m/s, at 3, 4, 5 and 6 s;
+  - with the hold on, 143 slow falls by 8 s, and 0 of 119 standing turn rides within 6 m of the crest at 8 m/s or more
+    at 4 s;
+  - 44 → 13 matches 3.9v's registered line.
+
+  It adds that the heading spreads widely by 3.5–4 s (p75 56–66°).
+- **Correction 1, the angle.** I wrote "keeping pace needs about 50° at 3 s", from arccos(6.8 / 10.5) = 49° with the speed
+  through the water.
+  - The crest moves over the ground, so the board's ground speed is the right speed. Taken ride by ride, it gives p50
+    45.8°.
+  - Now "about 45–50°" in How the Surfer Moves v118 (`claude/ride-everything` 17d1f6d2; page version 1797246490-6a63),
+    in the picture and in the plan.
+- **Correction 2, gate 0.** As I wrote it, gate 0 would have passed whatever the truth.
+  - It read only 3.9h's soft dose: the heading moves earlier and the change of speed stays put. On the hold that lands
+    at 17–33 of 42 at 1.0 s, against a line of 9.
+  - 3.9h's own strict check moves the turn's loss of speed with the turn. It gives 2 of 42 at each ride's own delay,
+    and 8 with no falls: under the line even with no falls.
+  - I had quoted that softness in the plan, but I did not build it into the gate.
+- **Gate 0 as amended,** all four of the orchestration's points accepted:
+  - **The readings.** The replay on the hold is read soft and strict, at 0.6 s and 1.0 s. A middle reading is added if
+    the loss splits by its source, the carve or the wait at the foot (3.9h §3.3 and §3.6).
+  - **Stop or go.** A soft reading under 1 in 5 at 1.0 s stops the round. A strict reading that clears it lets the
+    design follow.
+  - **The probe.** If only the soft reading clears the line, a probe runs before any design. Hands inside the solve
+    (never `applyImpulse`) bring the heading 0.6 s and 1.0 s sooner on the hold's rides, and the water decides the
+    speed. It uses the same line, runs on Opus and costs no Fable. If a forced sooner turn brings nothing back, no
+    design is needed.
+  - **To Vicente first.** The result goes to Vicente before any design, and the model question goes with it, not now.
+- **The question's options.** They now read "Yes, check first" (recommended) and "No, stop here".
+  - The orchestration asks with the corrected `3.9w-stall.png` once the merged build is on 5193. That build is
+    `claude/fast-rail-main`: main b2625340 merged into fast-rail 0bc120bd. The orchestration's seed-1 bench of it is
+    identical as raw text to p2/on in every ride row.
+  - The picture's replay panel now shows the 1-in-5 line and the strict reading.
+- **The branch for gate 0:** `claude/fast-rail-main`, once it is on GitHub.
+
+— Claude (*coordinator, surfer track*), 2026-12-14
