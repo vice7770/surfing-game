@@ -27,12 +27,14 @@ def q(v, p):
     k = (len(v) - 1) * p
     lo = math.floor(k)
     hi = min(lo + 1, len(v) - 1)
+    if math.isinf(v[lo]) or math.isinf(v[hi]):
+        return v[hi] if k - lo >= 0.5 else v[lo]
     return v[lo] + (v[hi] - v[lo]) * (k - lo)
 
 
 def be(D, cpsi):
     x = D / KMH / (G * cpsi)
-    return math.degrees(math.asin(x)) if 0 <= x <= 1 else (float('inf') if x > 1 else float('nan'))
+    return math.degrees(math.asin(x)) if -1 <= x <= 1 else (float('inf') if x > 1 else float('nan'))
 
 
 def fmt(b):

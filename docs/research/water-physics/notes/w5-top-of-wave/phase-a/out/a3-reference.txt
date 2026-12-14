@@ -1,0 +1,7 @@
+| H/d | d m | H m | chord 0-1 m | chord 1-2 m | chord 0-2 m (A3) | source |
+|---|---|---|---|---|---|---|
+| 0.63 | 3.4 | 2.14 | 8.5 | 17.8 | 13.2 | streamfn-conv.txt N 128 |
+| 0.69 | 3.2 | 2.2 | 12.4 | 22.7 | 17.7 | streamfn-conv.txt N 128 |
+| 0.70 | 3.12 | 2.18 | 14.7 | 21.4 | 18.1 | answer.md section 2 |
+| 0.72 | 3.0 | 2.15 | 16.8 | 23.3 | 20.1 | streamfn-conv.txt N 128 |
+| 0.73 | 3.1 | 2.25 | 17.5 | 24.2 | 20.9 | answer.md section 2 |

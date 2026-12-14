@@ -173,6 +173,8 @@ def q(v, p):
     k = (len(v) - 1) * p
     lo = math.floor(k)
     hi = min(lo + 1, len(v) - 1)
+    if math.isinf(v[lo]) or math.isinf(v[hi]):
+        return v[hi] if k - lo >= 0.5 else v[lo]
     return v[lo] + (v[hi] - v[lo]) * (k - lo)
 
 
@@ -241,8 +243,8 @@ def breakeven(test, lo, hi, label):
         D = -sum(sum(s['G'][k] for k in GROUPS) for s in g) / len(g) / KMH
         cpsi = sum(s['cpsi'] for s in g) / len(g)
         x = D / (G * cpsi) if cpsi > 0 else float('inf')
-        be = math.degrees(math.asin(x)) if 0 <= x <= 1 else (float('inf') if x > 1 else float('nan'))
-        bt = math.degrees(math.atan(x)) if x >= 0 and math.isfinite(x) else float('nan')
+        be = math.degrees(math.asin(x)) if -1 <= x <= 1 else (float('inf') if x > 1 else float('nan'))
+        bt = math.degrees(math.atan(x)) if math.isfinite(x) else float('nan')
         out.append({'ride': ride, 'n': len(g), 'D': D * KMH, 'psi': math.degrees(math.acos(max(-1, min(1, cpsi)))), 'be': be, 'bt': bt,
                     'theta': statistics.median(s['theta'] for s in g), 'rail': statistics.median(s['rail'] for s in g),
                     'v': statistics.median(s['vG'] for s in g), 'net': sum(s['G']['meas'] for s in g) / len(g)})

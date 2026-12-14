@@ -43,7 +43,7 @@ psi >= 30, rail >= 10
 ## 2. An angled board's drag by rail, every place ahead of the crest (aoc >= 0), psi 30-90 deg, per ride (>= 5 steps)
    drag = -(hull + rail + fins + rider's water + other), HUD track, km/h each second; break-even asin(D / (g cos psi))
     rail rides  steps  km/h   psi drag p25    p50    p75 be45 p50 >25 at 45 be own p50  >25 own
-  0-5       11    157  21.8   53°      5.7    7.1    7.6     16.4    1/11          nan   6/11  
+  0-5       11    157  21.8   53°      5.7    7.1    7.6     16.4    1/11          >90   6/11  
   5-10      14    153  21.0   54°      6.0    6.4    8.8     14.9    2/14         37.0   8/14  
  10-20      19    254  21.9   69°      6.4    7.7    8.8     17.9    3/19         36.9  12/19  
  20-30      23    443  32.2   50°      6.6    7.5    8.4     17.6    2/23         25.7  12/23  

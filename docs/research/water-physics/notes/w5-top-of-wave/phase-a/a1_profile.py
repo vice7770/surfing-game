@@ -74,7 +74,12 @@ def per_section(sec, fh):
     f, raw = sec['f'], sec['raw']
     kf = (f[s.index(-1.0)] - 2 * f[i0] + f[s.index(1.0)]) / 1.0
     kr = (raw[s.index(-1.5)] - 2 * raw[i0] + raw[s.index(1.5)]) / 2.25
-    return out, {'smax': s[imax], 'gmax': g[imax], 'Rf': -1 / kf if kf < 0 else float('inf'),
+    # Chord bins: the mean slope over each bin from the heights at its ends (no point-sampling bias; the reference's
+    # bins are midpoint means every 0.05 m, which agree with chords to a few tenths of a degree).
+    ch = {}
+    for lo, hi in ((0, 1), (1, 2), (2, 4), (4, 6), (0, 2)):
+        ch[(lo, hi)] = math.degrees(math.atan(abs(f[s.index(float(lo))] - f[s.index(float(hi))]) / (hi - lo)))
+    return out, {'ch': ch, 'smax': s[imax], 'gmax': g[imax], 'Rf': -1 / kf if kf < 0 else float('inf'),
                  'Rr': -1 / kr if kr < 0 else float('inf'), 'd': sec['d'][i0], 'eta': f[i0], 'fh': fh,
                  'brk': max(sec['b'][i] for i in face) > 0.05}
 
@@ -124,6 +129,22 @@ print(f'\n## Breaking against unbroken faces, all offsets, all seeds')
 print(HEAD)
 print(table_rows('face breaking (b > 0.05 within 12 m)', [x for x in allsec if x[1]['brk']]))
 print(table_rows('face not breaking', [x for x in allsec if not x[1]['brk']]))
+
+print(f'\n## Chord bins (atan of the height drop over the bin), median, by seed and offset 0; all offsets pooled')
+print('| sections | n | chord 0-1 | chord 1-2 | chord 2-4 | chord 4-6 | chord 0-2 | point bins 0-1 / 1-2 (as above) |')
+print('|---|---|---|---|---|---|---|---|')
+def chord_row(label, secs):
+    m = [x for _, x in secs]
+    cs = ' | '.join(f'{st.median(x["ch"][k] for x in m):.1f}' for k in ((0, 1), (1, 2), (2, 4), (4, 6), (0, 2)))
+    return f'| {label} | {len(secs)} | {cs} | {st.median(b[(0, 1)] for b, _ in secs):.1f} / {st.median(b[(1, 2)] for b, _ in secs):.1f} |'
+for seed in sorted({r['seed'] for r in win}):
+    print(chord_row(f'seed {seed}', sections([r for r in win if r['seed'] == seed], '0')))
+print(chord_row('all seeds, offset 0', sections(win, '0')))
+print(chord_row('all offsets', allsec))
+print(chord_row('all offsets, breaking', [x for x in allsec if x[1]['brk']]))
+print(chord_row('all offsets, not breaking', [x for x in allsec if not x[1]['brk']]))
+for lo, hi in ((0.6, 0.7), (0.7, 0.75), (0.75, 0.8), (0.8, 0.9)):
+    print(chord_row(f'all offsets, H/d {lo:.2f}-{hi:.2f}', [x for x in allsec if lo <= x[1]['fh'] / x[1]['d'] < hi]))
 
 print(f'\n## Through the board, slope quartiles (p25/p50/p75), all seeds')
 secs0 = sections(win, '0')

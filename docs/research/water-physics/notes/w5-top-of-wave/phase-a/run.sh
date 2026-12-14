@@ -18,11 +18,16 @@ case "$1" in
   tracks) # the boards' tracks, rebuilt from the rows (identical to the advisor's `tracks_s*.json`)
         mkdir -p ${W5B:?W5B}/out; python3 -I $WT/$D/tracks.py ${ROWS:?ROWS} $W5B/out ;;
   profiles) # re-run the sea for the given seeds, at most 4 at a time, nice 15 (about 15-25 min each)
-        shift; cd ${W5B:?W5B}
-        printf '%s\n' "$@" | xargs -P 4 -I{} zsh -c 'SEARCH="$(sed -n 2p '$WT/$D'/../out/search.txt)" SEED={} TRACKS=out/tracks_s{}.json OUT=out/prof_s{}.jsonl EVERY=6 nice -n 15 node --max-old-space-size=3000 bin/profile-probe.mjs > logs/prof_s{}.log 2>&1; echo "seed {} done $(date -u +%H:%M:%S)"' ;;
+        shift; cd ${W5B:?W5B}; S="$(sed -n 2p $WT/$D/../out/search.txt)"
+        for s in "$@"; do
+          while [ $(pgrep -f "node --max-old-space-size=3000 bin/profile-probe.mjs" | wc -l) -ge 4 ]; do sleep 10; done
+          ( SEARCH="$S" SEED=$s TRACKS=out/tracks_s$s.json OUT=out/prof_s$s.jsonl EVERY=6 nice -n 15 node --max-old-space-size=3000 bin/profile-probe.mjs > logs/prof_s$s.log 2>&1; echo "seed $s exit $? at $(date -u +%H:%M:%S)" ) &
+        done
+        wait ;;
   a1)   python3 -I $WT/$D/a1_profile.py ${W5B:?W5B}/out 2 6 > $WT/$D/out/a1-profile-2-6s.txt
         python3 -I $WT/$D/a1_profile.py $W5B/out 0.5 8 > $WT/$D/out/a1-profile-0.5-8s.txt ;;
-  a3)   python3 -I $WT/$D/a3_chord.py ${W5B:?W5B}/out 2 6 > $WT/$D/out/a3-chord-2-6s.txt
+  a3)   python3 -I $WT/$D/a3_reference.py > $WT/$D/out/a3-reference.txt
+        python3 -I $WT/$D/a3_chord.py ${W5B:?W5B}/out 2 6 > $WT/$D/out/a3-chord-2-6s.txt
         python3 -I $WT/$D/a3_chord.py $W5B/out 0.5 8 > $WT/$D/out/a3-chord-0.5-8s.txt ;;
   *) echo "usage: run.sh a2|build|tracks|profiles <seed>...|a1|a3"; exit 1 ;;
 esac
