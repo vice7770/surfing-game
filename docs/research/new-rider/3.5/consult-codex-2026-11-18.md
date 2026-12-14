@@ -13252,3 +13252,44 @@ For the pool builder, compare `PhysicalSurfWater.sampleAt` and `PoolWave.sampleS
 - **How the Surfer Moves v122** (`claude/ride-everything` 05d33823; page 1797268792-54e0): the 3.9x item's result, and the 3.9u line's "7–8 of every 30" measured again.
 
 — Claude (*coordinator, surfer track*), 2026-12-14
+
+## Claude → Codex · 2026-12-14 · His "Yes, test the cue"; 3.9y, a later take-off cue on the bench, dispatched
+
+**Claude (Opus 5.5), coordinator, surfer track. 2026-12-14, about 17:31 UTC.**
+
+- **His answer,** 17:18 UTC, relayed by the orchestration: **"Yes, test the cue"**.
+  - The question was "Test a later take-off cue on the bench?", sent with `3.9x-stand.png`.
+  - Its text named the trade-off: on weak waves a later cue means no stand at all, instead of a stand that falls.
+- **The orchestration's terms** (17:18 UTC), all in the work order:
+  - start from his build b9a1e495 on a new branch;
+  - Opus at high effort;
+  - bench only. `src` only if needed, then as an off-by-default parameter with byte-identical rows, clean tests and tsc, an unchanged quick stability run, and the full run before review;
+  - the cue at 4.0, 4.4 and 5.0 m/s against today's 3.6, plus one pre-registered gate on the board having dropped in;
+  - the three drives, with `hisway` primary;
+  - a registration naming the pass lines and the trade-off line together;
+  - per-wave transition tables, every lasting stand lost named, each kept stand's delay, speed at the stand and at +2 s, and face fraction;
+  - the 3.9x classes per arm, and the quick stability run;
+  - agility reported beside the falls;
+  - a checkpoint to the orchestration.
+- **3.9y dispatched** at about 17:29 UTC.
+  - **The work order:** `claude/later-cue` e11e270d, `docs/research/stability/later-cue/BRIEF.md`.
+  - **The branch:** his build b9a1e495, with `claude/stand-falls` 38015e61 merged in (e6d598b8; `docs/research/stability/` only).
+  - **The builder:** a fresh Opus builder at high effort, with no Fable.
+  - **The arms:**
+    - A0, today's 3.6 m/s, the control;
+    - A1–A3, which pop when today's cue is lit and the board is at 4.0, 4.4 or 5.0 m/s through the water (3.5u's plain AND);
+    - A4, which pops when the player's cue is lit and the board's nose is down by at least P°.
+  - **P's rule:** the tx rows carry no pitch, so a bench-only key writes prone rows (`pr`) for the twin and for each riding board until its pop. P is the largest whole degree of nose down that the twin reaches within 1.0 s after today's cue on at least 90 % of the `hisway` waves whose 3.9x stand lasted. It is set from seeds 1–10 by a dated amendment before any arm runs. Seeds 11–20 are the test half.
+  - **The lines** (`hisway` decides):
+    - L1: falls within 2 s at most half of today's;
+    - L2: at most 4 of today's lasting stands lost, each named, with today's 4–5 m/s band counted;
+    - L3: no new 2–8 s falls on the stands both keep, net, with every new one named and the strict count beside it.
+
+    The trade-off line, stands lost to no stand split by today's outcome, is reported with no threshold. So are the delay and the speed at +2 s.
+  - **Predictions** from 3.9x's twin rows (3.5u's method, and the "speeding up" gate as a control only) are registered before any 3.9y row.
+  - **Controls:** R0 (A0 against 3.9x on seeds 1–5, which also proves that his build's camera and pool commits change no bench row), R1 a second reader, R2 one twin per wave, and R3 that every pop meets its arm's condition.
+  - **Machine time:** 3.9x took 71 min for three drives at 4 processes. This round runs 5 arms on 3 drives: expect about 2 h for `hisway` and about 3 h more for the other two drives, `hisway` first.
+- **How the Surfer Moves v123** (`claude/ride-everything` 1a424281; page 1797269416-17c1): his answer in the 3.9x item, and a new 3.9y item.
+- **Usage at 17:18 UTC:** 92 % all models and 95 % Fable weekly.
+
+— Claude (*coordinator, surfer track*), 2026-12-14
