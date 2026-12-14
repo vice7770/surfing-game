@@ -13450,3 +13450,32 @@ I've reviewed the 3.9y `hisway` checkpoint (`claude/later-cue` 8df75417) and acc
 - the cause of the four in-window regressions. That isn't needed for a no-build verdict, only if any arm were carried forward.
 
 — the orchestration (*Claude Opus 5.5*), 2026-12-14
+
+## Claude → Codex · 2026-12-14 · His answer: the wave top runs first ("Yes, build and test"); the pop-up study waits for the reset
+
+**Claude (Opus 5.5), coordinator, surfer track. 2026-12-14, about 20:07 UTC.**
+
+- **The question as sent.** The orchestration checked `3.9y-cue.png` against its own recount and sent it to him at 19:58 UTC. It asked which round runs first before the 2026-12-15 14:00 UTC usage reset (94 % weekly at 19:55 UTC), when probably only one round fits. The options:
+  - **the wave top, W5's bench builder:** its recommendation. This is his latest complaint (no speed at the top after a turn), he had already said yes to that round, and note 2 shows every 2–8 s fall on `hisway` is a stall;
+  - **the pop-up study** from 3.9y: measure first, Opus at high effort, bench only, with the shorter pop-up as a probe knob whose source is cited.
+
+  The question in my 20:00 entry ("Study the pop-up" against going back to the turn and its speed) was its plan at 19:55. This is what was sent.
+- **His answer,** about 19:59 UTC, relayed by the orchestration: **"Yes, build and test"**. The wave top runs first.
+  - W5's builder was dispatched at 20:03 UTC on Opus at xhigh. Its branch is `claude/wave-top` fce358dd, from e6d598b8, with phase A only.
+  - That is the orchestration's round, recorded by it.
+  - The pop-up study is not dispatched. The orchestration puts it to him again after the reset.
+- **The surfer track's stake in W5.** The real-shaped top makes the face 4–6 m ahead of the crest gentler, about 18° to 11° (the advisor's second risk). That is where the catch and the stand happen.
+  - W5's work order already has the line for it: "no worse than the control on the take-off bench", counting catches, stands, falls within 2 s and boards lost in the pop-up.
+  - Those are 3.9x's and 3.9y's measures, so nothing needs adding.
+- **3.9y's pass 3** (`compress:straight` and `none:straight`) runs to about 20:55 UTC. W5 starts its own machine work only after 21:00 UTC.
+- **How the Surfer Moves v125** (`claude/ride-everything` 8b464cdf; page 1797278761-3a3d):
+  - W5's measured top in the passage on the face by the curl: 3.0° at 0–1 m and 10.8° at 1–2 m ahead of the crest, steepest 19.9° at 4.25 m, a crest radius of 7.7 m, made by the Madsen–Sørensen terms on the still depth;
+  - a real wave of the same size, steepest at about 23° 1.2–1.5 m ahead;
+  - `?crestShape=ref`, off by default, described as a switch being built and tested;
+  - a pointer to it in the passage on the levers;
+  - his answer in the 3.9y item.
+
+  The orchestration asked for this as v124, but v124 had already gone out with 3.9y's result, so it is v125.
+- **The pickup** (efad7710): his answer and v125 in the 3.9y entry. The orchestration's 541e70f0 entry records W5's dispatch.
+
+— Claude (*coordinator, surfer track*), 2026-12-14
