@@ -240,11 +240,13 @@ export class PoolWave {
 
   /** Share the physical collapse clock with the sheet at snapshot time. */
   closureAt(x: number, z: number, time: number): number {
-    const p = this.at(x, z, time);
-    if (p.feed === 1) return p.closure;
+    return this.sheetClosure(this.at(x, z, time), x - this.focus.x);
+  }
+
+  private sheetClosure(p: Profile, lane: number): number {
+    if (p.feed === 1 || p.closure === 0) return p.closure;
     // The shorter sheet touches down before the original bore finishes
     // filling the trough. Match the seal drawn by PoolCurtain.update.
-    const lane = x - this.focus.x;
     return curlClosure(p.age, curlStop(this.height, lane), curlFlight(p.lip, lane, p.height, p.front));
   }
 
@@ -303,6 +305,9 @@ export class PoolWave {
     const slope = p.slope(d);
     out.breaking = p.white(d);
     const nearLip = p.age > 0 && p.age < 2.6 && d > -0.2 && d < 4.5 && y > surface;
+    // A flat triangle between stations can sit millimetres above the
+    // curved face even after the local pocket has fully closed.
+    out.covered = nearLip && this.curtain.covers(x, y, z) && this.sheetClosure(p, x - this.focus.x) < 1;
     // The machine draws down the whole section for volume balance. The
     // upper layer travels with the positive pulse until the lip mixes it.
     const h = Math.max(0, surface - out.bedY);
@@ -324,7 +329,6 @@ export class PoolWave {
     out.normalX = -across * scale;
     out.normalZ = -slope * scale;
     out.normalY = scale;
-    out.covered = nearLip && this.curtain.covers(x, y, z);
     return rise;
   }
 
@@ -409,16 +413,19 @@ export class PoolWave {
       if (p.age < flight || remaining <= 0 || !(dt > 0)) continue;
       const forward = curlLaunch(curlSpeed(dx), flight, p.front, p.age - flight, stop);
       const reach = flight * forward;
+      // The leading bore keeps its original clock. The impact and local
+      // stirring end with the actual sheet, just as in PoolCurtain.update.
+      const open = 1 - curlClosure(p.age, stop, flight);
       const fluxShare = p.feed * curlFeed(remaining);
       const volume = fluxShare * curlFlux(p.lip) * dt * SPAN;
       if (p.feed < 1) {
         // A shorter throw can touch down behind the leading bore. Stir
         // that cell on contact, once even when two strips share a cell.
         const cell = solver.cellIndex(x, p.crest + reach);
-        breaking[cell] = Math.max(breaking[cell], fluxShare * (1 - p.closure));
+        breaking[cell] = Math.max(breaking[cell], fluxShare * open);
       }
       impacts.push({ x, y: p.level(reach), z: p.crest + reach, volume, vx: 0,
-        vy: curlImpactY(p.lip, dx, p.height, p.front) * (1 - p.closure), vz: p.speed + forward, height: p.lip });
+        vy: curlImpactY(p.lip, dx, p.height, p.front) * open, vz: p.speed + forward, height: p.lip });
     }
     this.rollers.length = rollerCount;
     this.sections.length = count;

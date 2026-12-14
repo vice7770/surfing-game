@@ -205,16 +205,17 @@ export class PoolCurtain implements LipParcelSource {
       // still spans the whole face. Advancing its root with the last parcel
       // would open an air gap on the already broken side of the wave.
       const step = (last - first) / (ROWS - 1);
+      // A draining sheet can fall short of the leading bore. Stretching
+      // its wet seam out to the bore would bridge air over the curved face.
+      const seamSpeed = sealed && s.landing !== undefined
+        ? Math.min(s.landing / flight, curlLaunch(speed, flight, front, stop, stop)) : undefined;
       for (let j = 0; j < ROWS; j++) {
         const i = this.pointCount++;
         const fraction = (ROWS - 1 - j) / (ROWS - 1);
         const parcelTime = first + (last - first) * fraction;
         const t = last * fraction;
         this.parcelIds[i] = station + 2 * Math.floor((s.age - parcelTime + 0.5 * step) * intervals);
-        // The last lane can already have a lengthening face and an
-        // advancing bore. End its wet seam at the foot of the bore.
-        const forward = sealed && s.landing !== undefined
-          ? s.landing / flight : curlLaunch(speed, flight, s.front ?? 0, s.age - t, stop);
+        const forward = seamSpeed ?? curlLaunch(speed, flight, s.front ?? 0, s.age - t, stop);
         const d = forward * t;
         const rise = (launch - 0.5 * GRAVITY * t) * t;
         const u = Math.min(1, d / front);

@@ -1,3 +1,4 @@
+import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
@@ -5,6 +6,7 @@ import { PhysicalSurfWater } from '../../physics/PhysicalSurfWater';
 import { createWaterSample } from '../../physics/SurfWater';
 import { AerationField } from '../AerationField';
 import { FoamField } from '../FoamField';
+import type { LipImpact } from '../SprayCloud';
 import { ShallowWaterSolver, uniformEdges } from '../ShallowWaterSolver';
 import { FOAM_DECAY, SurfZoneSimulation } from '../SurfZoneSimulation';
 import { curlVolume, POOL_CURL_ROWS } from './PoolCurtain';
@@ -117,12 +119,60 @@ describe.each([1.5, 1.8])('Peeling tube at %s m', (height) => {
     const foam = new FoamField(solver, FOAM_DECAY.pool);
     const options = { peakPeriod: 10, breaking, aeration };
     const water = new PhysicalSurfWater(solver, { ...options, poolWave: wave });
+    const impacts: LipImpact[] = [];
     const update = (time: number, step = 0) => {
       solver.time = time;
-      wave.update(solver, breaking, foam, [], step, aeration);
+      impacts.length = 0;
+      wave.update(solver, breaking, foam, impacts, step, aeration);
     };
-    return { wave, water, solver, update, aeration, ocean: new PhysicalSurfWater(solver, options) };
+    return { wave, water, solver, update, aeration, impacts, ocean: new PhysicalSurfWater(solver, options) };
   }
+
+  it('lands the draining sheet at the vertical speed felt at its rim', () => {
+    const { wave, update, impacts } = channel();
+    update(25 + lag + 316 * dt, dt);
+    let checked = 0;
+    for (const hit of impacts) {
+      if (hit.x < -22 || hit.x > -19) continue;
+      const tip = new Vector3(hit.x, hit.y!, hit.z);
+      let matched = false;
+      wave.curtain.forEachContactNear(tip, 0.6, parcel => {
+        if (parcel.position.distanceTo(tip) > 0.00002) return;
+        expect(parcel.velocity.y).toBeCloseTo(hit.vy, 3);
+        matched = true;
+      });
+      expect(matched).toBe(true);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(2);
+  });
+
+  if (height === 1.8) it('keeps the last strip against the closed face as the bore runs ahead', () => {
+    const { wave, update } = channel();
+    const out = { ...createWaterSample(), bedY: -3 };
+    // Fixed point about 5 cm above the wet face at the instant of closure.
+    const x = -23.64, y = -0.135, z = -168.13488;
+    for (const t of [32 - 2 * dt, 32 - dt, 32]) {
+      update(t, dt);
+      wave.sampleSurface(x, y, z, out);
+      expect(out.surfaceY).toBeLessThan(y);
+      if (t >= 32 - dt) expect(wave.closureAt(x, z, t)).toBe(1);
+      expect(wave.curtain.covers(x, y, z)).toBe(false);
+      expect(out.covered).toBe(false);
+    }
+  });
+
+  it('ignores a sliver of air between the sealed triangles and the curved face', () => {
+    const { wave, update } = channel();
+    const [x, z, t] = height === 1.8
+      ? [-7.056, -175.628406, 29 + 17 * dt]
+      : [-14.472, -167.810588, 31 + 7 * dt];
+    update(t, dt);
+    const out = { ...createWaterSample(), bedY: -3 };
+    expect(wave.closureAt(x, z, t)).toBe(1);
+    wave.sampleSurface(x, wave.surfaceAt(x, z) + 0.002, z, out);
+    expect(out.covered).toBe(false);
+  });
 
   it('balances the rendered exit sheet against the water missing from the face', () => {
     const { wave, update } = channel();
