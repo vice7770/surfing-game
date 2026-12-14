@@ -5,6 +5,24 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-14, about 18:05 UTC (orchestration): his "Yes, start it" (18:02 UTC) opens W5, "the top of the wave gives speed", on the wave track. It measures first, starting with the water-physics advisor's read.**
+  - **His words** (about 17:30 UTC): "one opinion about the lost of speed, the turn is getting close. The turn speed still needs speed. But the issue also is after the turn and staying at the top part of the wave there is no speed gain. I think you know this by the graphics you published". At 18:02 UTC he answered "Yes, start it" to "Start a round to make the top of the wave give speed?".
+  - **The evidence behind the question** (orchestration, 17:41 UTC):
+    - *The rows:* 3.9w gate 0's: his build's physics with the fast-turn hold, his address, Big, the Canyon, seeds 1–5. That is 56 rides with a first turn up the face, standing steps from tS 0.5 s.
+    - *The slope under the board,* by metres in front of the crest: 2.4° over the crest, 4.1° at 0–1 m, 13.4° at 1–2 m, 18.2° at 2–4 m, 17.4° at 4–6 m, 9.4° at 6–9 m and 2.1° at 9–14 m.
+    - *Pointing down the wave,* a board gains about 7 km/h each second only in the 2–6 m band. In the top metre it loses 3.9 km/h each second.
+    - *After a turn,* boards angled along the wave sit mostly 6–14 m out, 89 % of them still on the rail, losing about 8 km/h each second. Only 2 rides reached the top 0–2 m angled.
+    - 3.9x's straight rides (seeds 1–20) give the same slope profile.
+  - **The round:**
+    1. The water-physics advisor reads first, on Opus at xhigh, since Fable is at 95 % this week. It covers:
+       - why the top 1–2 m is nearly flat, named in the code;
+       - how steep a real face is where a surfer rides, at this swell;
+       - the levers that would put this water's steepness at the top, with W3's levers re-read for riding (a later onset, a plunge-leaning peak, a peakier crest);
+       - the builder's measurement plan.
+    2. A builder then tests on the bench. The headline pass line is that boards angled along the top 0–2 m gain speed instead of losing it. The catch, the stability report and 60 fps must be no worse.
+  - **The limits:** this water's faces top out at about 20–25° (W3), so the aim is to move the steepness up, not to build a vertical wall. Nothing goes into his build or his address without his word.
+  - **Where it runs:** the advisor reads his build b9a1e495 read-only, alongside 3.9y. Its consult is committed after the orchestration's review.
+  - **Open:** the advisor's read.
 - **Status, 2026-12-14, about 17:31 UTC (surfer track): Vicente's "Yes, test the cue" (17:18 UTC). 3.9y, a later take-off cue on the bench, is dispatched.**
   - **The work order:** `claude/later-cue` e11e270d (`docs/research/stability/later-cue/BRIEF.md`). The branch is his build b9a1e495 with `claude/stand-falls` 38015e61 merged in (e6d598b8, docs and the bench only).
   - **The builder:** a fresh Opus builder at high effort, with no Fable. It is bench only, and nothing goes into his build or his address.
