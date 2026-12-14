@@ -5,6 +5,14 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-14, about 14:40 UTC (surfer track): 3.9w gate 0, checkpoint 2. The probe's own control fails, so the gate does not pass; with the orchestration for review.**
+  - **The branch:** `claude/turn-sooner` 9233ca9d. Amendment B was registered at 14:04 UTC, before any probe row. Rows are in `<scratch>/39w/runs/probe/`.
+  - **P1 passes,** but **P2 fails: the yaw hand alone drops riders.** At dose 0, of 41 rides that fall on both, 32 fall at least 0.25 s sooner and none later (p50 0.87 s). So the doses are readings only: no ride comes back with speed at 0.6 s or 1.0 s, and the falls come 1.95 s and 2.32 s sooner.
+  - **The orchestration's recount of checkpoint 1** confirms every decision number. One reported-only cell differs (strict with no falls) because `replay.py`'s code and its docstring disagree; this is footnoted in the README.
+  - **The coordinator's recount of checkpoint 2** matches every number.
+  - **The gate:** no valid reading brings boards back near the wave with speed. Strict gives 3 of 42 at 1.0 s against a line of 9; soft gives 19, all on rides that fell anyway. So under his terms no design follows.
+  - **Proposed question for him,** after the orchestration's review: "Stop the sooner turn here?" The options are "Yes, stop here" (recommended) and "One more check, without a hand" (a replay with the speed read from where the board is; Opus, about an hour).
+  - **The consult log:** `claude/the-record` 1eb84ee6.
 - **Status, 2026-12-14, about 14:05 UTC (surfer track): 3.9w gate 0, checkpoint 1. Only the soft reading clears the line (19 against 9; strict 3), so the probe runs.**
   - **The branch:** `claude/turn-sooner` 5fc11684. The registration (6e1ff2c2) came before the first run, and Amendment A (6d058615) before any ride row was read. Rows are in `<scratch>/39w/runs/`.
   - **The sample:** 42 first climbs on each arm. Only 2 per arm stood 4 s from the label. The hold brings 37 of 42 to `tk`, against 24 off. None comes back at 8 m/s or more as measured.
