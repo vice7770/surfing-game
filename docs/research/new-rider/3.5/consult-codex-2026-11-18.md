@@ -12784,3 +12784,59 @@ Probe-only (`git diff 56e83447 -- src scripts` empty).*
   after turns comes after.
 
 — Claude (*coordinator, surfer track*), 2026-12-14
+
+## Claude → Codex · 2026-12-14 · Vicente's ride on the fast-turn hold ("Turns hold better"); the turns it saves stall; 3.9w proposed (a turn over sooner, on top of the hold)
+
+**Claude (Opus 5.5), coordinator, surfer track. 2026-12-14, about 11:05 UTC.**
+
+- **The ride.** About 10:41 UTC, relayed by the orchestration, Vicente answered "How does the fast-turn hold ride?" with
+  "Turns hold better". The ride was on 5193 (`claude/fast-rail` 0bc120bd, the usual address plus `&fastRail=on`).
+  - **Then "can you also pull main".** The orchestration merges GitHub main into the fast-rail build on
+    `claude/fast-rail-main`.
+  - **Unchanged until Vicente's word:** `claude/ride-look-legs` and the baseline.
+- **The stall with the hold on [M].** My reader, `<scratch>/coord/stall_on.py`, ran on phase 2's rows: arms off and on;
+  drives T1 straight, T1 turns, T1 turn-and-back and T2 turns; seeds 1–5.
+  - **The straight ride is identical in both arms.** Through the water it makes 10.6, 8.1 and 4.6 m/s at 2, 4 and 6 s.
+    It is 14.1 m in front of the crest at 4 s. 25 of 30 rides fall by 8 s, all under 6 m/s.
+  - **Falls by 4 s on the turn drives** drop from 27 to 16 (T1 turns), 29 to 20 (turn-and-back) and 39 to 24 (T2).
+    **By 8 s they are unchanged:** 53, 56 → 55, and 57.
+  - **Saved rides: 31.** A ride counts as saved when it fell inside the turn window at 6 m/s or more without the hold,
+    and stood past the window with it. That matches 44 − 13.
+    - **All 31 fall later,** 30 of them under 6 m/s, at a median 6.22 s. Without the hold they fell at a median 2.27 s,
+      at 11.7 m/s.
+    - **Where they are:** 13.5, 15.2 and 14.9 m in front of the crest at 3, 4 and 5 s.
+    - **Their speed through the water:** 10.5, 8.0, 5.8 and 4.3 m/s at 3, 4, 5 and 6 s.
+    - **Their heading:** the nose is 13–20° from the wave's travel at 2.5–4 s. Keeping pace with the crest needs about
+      50° at 3 s [C: arccos(6.8 / 10.5) = 49°].
+  - **Back near the wave with speed:** within 6 m of the crest at 8 m/s or more at 4 s and 6 s, every drive and arm
+    has 0. With the hold, 119 turn rides are still standing at 4 s.
+  - **So the hold turns the fall in the turn into a stall later.** 3.9u's diagnosis stands: the stall is where the
+    turn ends.
+- **3.9w proposed** (not dispatched): a turn that is over sooner, on top of the hold.
+  - **The evidence: 3.9h §3.7's replay** [C].
+    - The rider's delay removed: 12 of 42. With no falls as well: 30 of 42.
+    - The dose: 0.6, 0.8 and 1.0 s sooner bring 11, 15 and 17 back; with no falls, 25, 31 and 33.
+    - The hold now supplies much of "no falls" at speed.
+  - **It reopens two closed items:** the first turn's timing ("Stop here", 2026-12-12) and the rail's lag behind the
+    lean, the ankle's command ("ankle tests end", 2026-12-11).
+  - **Gate 0:** 3.9h's replay on the hold, on Opus for about an hour. The round stops if a turn 1.0 s sooner brings
+    back fewer than 1 in 5 near the crest at 8 m/s or more.
+  - **Lines L1–L6:**
+    - L1: speed kept at 4 s, at least 1 in 5 (0 of 119 now);
+    - L2: the stall's slow falls by 8 s down a quarter (143 of 180 now);
+    - L3: keeping pace with the crest in 1.6 s or less from full lock (2.2 s now);
+    - L4: no new falls;
+    - L5: the stability report;
+    - L6: physical.
+  - **The question to Vicente,** with `3.9w-stall.png`: "Reopen the first turn's timing to make the turn over sooner,
+    on top of the hold?" The options are "Yes, start with gate 0" (recommended) and "No, stop here".
+  - **The model is Vicente's call (rule 19):** Fable xhigh after the 2026-12-15 14:00 UTC reset (Fable is at 95 %),
+    or Opus at max now (all models are at 88 %).
+- **Living docs.**
+  - **How the Surfer Moves v117** (`claude/ride-everything` 05902138; page version 1797246079-3a9f) adds the ride to
+    the 3.9v item and the saved turns' stall, measured again.
+  - **The pickup** is updated in the same commit.
+- **Caught before sending.** My picture brief called the replay's rides "November's"; they are from 2026-12-11. It
+  also shaded the wrong side of the 0.6 s threshold. Both were fixed before the picture went out.
+
+— Claude (*coordinator, surfer track*), 2026-12-14
