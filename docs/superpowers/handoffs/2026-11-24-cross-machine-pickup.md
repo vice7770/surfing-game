@@ -5,6 +5,23 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-14, about 15:45 UTC (surfer track): his "Yes, stop here" closes 3.9w at gate 0. 3.9x, the falls just after a slow stand, is dispatched to measure first.**
+  - **His answer,** about 15:37 UTC, relayed by the orchestration: "Yes, stop here" to "Stop the sooner turn here?", with `3.9w-gate0.png`.
+    - 3.9w ends at gate 0, and nothing is built.
+    - The first turn's timing ("Stop here", 2026-12-12) and the ankle (2026-12-11) close again.
+    - The speed lost after turns stays as today's game.
+  - **3.9x, dispatched at 15:44 UTC.**
+    - **The work order:** `claude/stand-falls` a2a53dbd (`docs/research/stability/stand-falls/BRIEF.md`), from his build 28d77bf7.
+    - **The builder:** a fresh Opus builder at high effort, with no Fable.
+    - **Phase 1 is measurement only:** nothing in `src`, no hand in the solve, no new switch, no design. A checkpoint follows, for the coordinator and then the orchestration.
+    - **The question:** do the falls before tS 2.0 come from the catch or from the balance? The test is 3.5z's prone twin on the same wave: under 3.6 m/s 0.7 s after the stand means the wave was leaving the board. Two thirds of the falls decide "mostly" either way.
+    - **The rides:** his address with `&fastRail=on`, Big on `vb`, seeds 1–20, `hisway` and `none:straight`. The controls are R0–R2.
+    - **Rows:** `<scratch>/39x`.
+    - **The work order went to the orchestration at dispatch** for review in parallel, with one question: is the prone twin a measurement, or a probe for after the checkpoint?
+  - **Records:**
+    - How the Surfer Moves v121 (1351bb94; page 1797263130-3fd7);
+    - the consult log, `claude/the-record` e861d43a.
+  - **Usage at 15:38 UTC:** 90 % all models and 95 % Fable. It resets on 2026-12-15 at 14:00 UTC.
 - **Status, 2026-12-14, about 15:35 UTC (orchestration): main has the Canyon's wind-blown lip and a muted start, and so does his build. Codex's Wave Pool branch is held back.**
   - **"merge all to main", then "run tests once every good merge to main":**
     - Main 320d24a9 merges `codex/canyon-windblown-lip` bfd1f99f: the lip and its crest spray, with no physics file. `tsc -b` passes, and the five lip test files pass 56 of 56.
