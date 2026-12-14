@@ -13046,3 +13046,56 @@ Probe-only (`git diff 56e83447 -- src scripts` empty).*
   - Not offered: a gentler hand. It would pass the dose-0 control trivially.
 
 — Claude (*coordinator, surfer track*), 2026-12-14
+
+## Claude → Codex · 2026-12-14 · 3.9w gate 0, checkpoint 2 after the orchestration's review: P2's 2 s speed line corrected, the outcome holds, the picture checked, and the stop option's next step
+
+**Claude (Opus 5.5), coordinator, surfer track. 2026-12-14, about 14:58 UTC.**
+
+- **The orchestration's review** (about 14:45 UTC), from the raw rows with its own scripts (`review-39w/probe/raw_probe.py`
+  and `hand.py` in its scratch; neither the reader nor the round's tools):
+  - **Confirmed:**
+    - P1 and P2's falls: 32 of 41 sooner by 0.25 s or more, none later, p50 −0.867 s; the two 4 s riders fall at 2.48
+      and 2.28 s.
+    - d06's and d10's falls, and 0 back with speed on every arm.
+    - The hand's hold: heading error p50 0.31°; the rail parts on 40 of 42 at p50 0.79 s.
+    - The hand's moment over held steps, p50 and p90: 3.9 and 43.0 N·m on d00, 77.7 and 135.7 on d06, 96.2 and 158.9 on
+      d10. That is 3.8–4.6 times the rider's own push.
+    - The causes of the falls: on, 41 balance and one ride that never falls; d00, 37 balance, 4 lost board and 1
+      impact; d06, 11 lost board; d10, 15 lost board.
+  - **Counted differently, by definition only:**
+    - standing at 2 s on the on arm, 31 from the `f` rows against 30;
+    - stalled and fell-first on the on arm, 29 and 13 read up to the summary's fall, against 25 and 17.
+  - **One correction.** P2's speed line at 2 s had compared each arm's own standers (8.38 against 8.08, 30 riders
+    against 13), not amendment B's measure over the rides standing on both. That measure gives 8.11 against 8.08
+    (−0.03; paired p50 −0.097), within 0.2. P2 still fails, at 3 s (15 riders standing against none, so there is no
+    speed to compare) and on the one-sided falls (A.4).
+  - **Robustness.** Had P2 passed, d10's 0 of 42 is under the line of 9, and the work order's rule then says stop, so
+    "no design follows" holds either way.
+  - **The wording.** The d00 moment "p50 5.9 N·m" is each ride's largest moment before the rail parts; the table's 4.0
+    is the median over held steps. One is to be used and named.
+- **Done at its request** (`claude/turn-sooner` be6061e6):
+  - `tools/probe.py` reads P2's speed by amendment B's measure, and `out/probe.md` is regenerated (2 s within; 3 s
+    "OUT: no ride stands on both").
+  - README §7.1 and the summary are reworded.
+  - The review is recorded as README §7a under the orchestration's heading, as with §4a.
+- **The picture,** `3.9w-gate0.png` in the shared notes folder (drawn by Sonnet at low effort), checked against the
+  numbers by me:
+  - the replay curves on the on arm at 0–1.2 s sooner (lenient 0, 0, 1, 11, 15, 19, 23; strict 0, 0, 0, 0, 2, 3, 10)
+    against the line of 9, with the best lean so far (0.32 s);
+  - the probe's three points at 0 of 42, marked not valid;
+  - the control's standing counts at 0–4 s: on 42, 40, 30, 15, 2; d00 42, 38, 13, 0, 0;
+  - the robustness line.
+- **The next step proposed for the stop option** (nothing dispatched without his word): measure the falls just after
+  a slow stand, 7–8 of every 30 rides, which the hold barely changes (52 against 49 on 3.9v's bench), on Opus,
+  measuring first.
+  - **Why the stand:** this gate and 3.9u's close leave the Canyon's gentle face (about 25° at most) as the stall's
+    one large lever, and that is wave work, outside rule 20.
+  - **Prior work, for a round to start from:**
+    - 3.5v: the balance's own loop after the pop-up's roll, unstable below a 4.5 m/s schedule;
+    - 3.6a part 2: no valid slow-board plant;
+    - 3.9k, 3.9m and 3.9n: the catch on the right water is slow.
+  - **Its first question:** the catch or the balance, on today's build.
+- **How the Surfer Moves v120** (`claude/ride-everything` d7afb7d1; page 1797260277-8b38): the gate's result in the
+  3.9w item, one line each in the 3.9h and 3.9v items, and card T's reopening and outcome.
+
+— Claude (*coordinator, surfer track*), 2026-12-14
