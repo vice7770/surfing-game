@@ -5,6 +5,18 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-14, about 11:05 UTC (surfer track): Vicente's ride on the fast-turn hold, "Turns hold better", and the stall plan, 3.9w, proposed.**
+  - **The ride:** about 10:41 UTC, on 5193 (`claude/fast-rail` 0bc120bd, the usual address plus `&fastRail=on`), relayed by the orchestration. It was the button answer to "How does the fast-turn hold ride?".
+  - **Then "can you also pull main":** the orchestration merges GitHub main into the fast-rail build on `claude/fast-rail-main` and serves it on 5193 with `&fastRail=on`. `claude/ride-look-legs` is untouched, and "Add the fast-turn hold to your build?" goes to Vicente. The baseline does not move.
+  - **The stall with the hold on** (the coordinator's reader on phase 2's rows, `<scratch>/coord/stall_on.py`):
+    - the 31 sharp turns the hold saves all fall later, 30 of them under 6 m/s, at a median 6.2 s (2.3 s without the hold), 13.5–15 m in front of the crest;
+    - no ride on any drive, hold on or off, is within 6 m of the crest at 8 m/s or more 4 s after the stand (0 of 119 turn rides standing then, with the hold).
+  - **Proposed: 3.9w, a turn that is over sooner, on top of the hold** (`3.9w-stall-plan.md` and `3.9w-stall.png` in the shared notes folder). 3.9h's replay found that only a turn that is over sooner brings boards back near the crest with speed. Its best pair, the delay removed with no falls, brought 30 of 42 back, and the hold now supplies much of "no falls" at speed.
+    - **What it reopens:** the first turn's timing ("Stop here", 2026-12-12) and the rail's lag behind the lean ("ankle tests end", 2026-12-11).
+    - **Gate 0 first:** 3.9h's replay on the hold (Opus, about an hour, no Fable). The round stops if a turn 1.0 s sooner brings back fewer than 1 in 5 near the crest at 8 m/s or more.
+    - **Lines L1–L6:** speed kept at 4 s; the stall's slow falls down a quarter; keeping pace in 1.6 s or less from full lock; no new falls; the stability report; physical.
+    - **The model is Vicente's call:** Fable xhigh after the 2026-12-15 14:00 UTC reset (Fable is at 95 %), or Opus at max now (all models at 88 %).
+  - **The question with Vicente:** "Reopen the first turn's timing to make the turn over sooner, on top of the hold?" The options are "Yes, start with gate 0" (recommended) and "No, stop here".
 - **Status, 2026-12-14, about 00:40 UTC (surfer track): 3.9v phase 2 is reviewed by the orchestration and served for his ride. 5193 serves `claude/fast-rail` 0bc120bd.**
   - **The branch:** his build e95c2659, plus 3.9v's docs and probe, plus the switch. The code is 68872c77 and the evidence 18fa7c16; the commits above them change only the review document.
   - **The switch:** `fastRail`, off by default and pinned off in online rooms.
