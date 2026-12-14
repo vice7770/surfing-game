@@ -108,4 +108,24 @@ The 0.6 s readings say whether the plan's aim (0.6 s sooner) is enough; they dec
 
 ## Amendments
 
-*(none yet)*
+### Amendment A (2026-12-14, about 13:32 UTC; reporting only)
+
+*From the coordinator, after the orchestration's review of BRIEF.md (about 13:32 UTC), which approved both of the
+brief's choices: the decision is read with the on arm's own falls, and the off arm is set beside 3.9h's counts, not
+expected to equal them. Added here at 13:33 UTC. By then the runs had started (13:31 UTC) and their files held only the
+process's header rows (`control`, `built`); no ride row had been written, and this builder had read none.*
+
+- **A.1, every replay reading:** for each dose, each way (soft, strict, middle) and each falls setting, the count is
+  also given among the rides that stood 4 s from the label, so a split between "fell" and "slow" can be seen.
+- **A.2, the probe's snap at the label (probe only):** `delay` starts at the label with the heading the ride had
+  `shift` s later, so the replay jumps there; the probe closes that gap in 0.2 s or less. Reported: the board's peak yaw
+  rate in the closing window, against the ride's own peak yaw rate on the on arm and against 3.9h's real carve at the
+  ride's speed (v / 4.0 m: 153°/s at 10.7 m/s). Every ride over the carve's rate is flagged.
+- **A.3, the gap's size (probe only):** the probe's results split at the median gap at the label, the gap being
+  θ_own(label + shift) − θ(label). If the probe misses the line only in the large-gap half, that is said before a stop
+  is called.
+- **A.4, new falls (probe only):** each probe ride that falls where its on-arm ride stood, and each on-arm ride that
+  fell where its probe ride stood, listed with the time from the label; beside the decision count, back-with-speed
+  among the probe rides that stood 4 s from the label.
+- **A.5, the decision stays as written:** the replay's rule on the measured rows, own falls, the line at 1.0 s. A.1–A.4
+  explain it.
