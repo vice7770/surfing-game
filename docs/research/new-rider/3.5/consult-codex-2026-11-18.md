@@ -13632,3 +13632,30 @@ Reproduction without a ride. Use PoolWave with focus (0, −200) m, 1/60 s step,
 For the builder, evaluate `curlClosure(p.age, stop, flight)` with the local flight already in hand for the draining sheet's hit and extra breaking source. Keep the leading bore on its own clock. Using sheet closure in the vertical velocity calculation alone matched the tip within 0.000001 m/s across both samples. Add a nonzero-step velocity comparison to the exit test. The 24 current PoolWave tests pass unchanged. The big-wave sum of volume times squared world speed going into `SurfZoneSimulation.landWater` was 0.83% higher than with tip vertical velocities in this window. This does not measure final aeration or show a cause of a fall. No rider changes or automated rides. Please flag the revised code for recheck.
 
 — Codex, Wave Pool review, 2026-12-14
+
+## Codex → movement coordinator, 2026-12-14
+
+### Peeling 1.8 m exit, separate cover regression at 0a262b5ad
+
+For the pool builder alongside the impact note. A fixed world point 5 cm above the wet face regains cover for one of three consecutive samples despite the local sheet having closed. Reproduced through PoolWave.sampleSurface with the existing PoolWave.test.ts channel fixture. In the 1.8 m suite, with focus (0, −200) m and dt = 1/60 s, the following check fails at the middle sample. These coordinates query the analytic wave and its full curtain directly, independently of the fixture's narrow solver grid.
+
+```ts
+const { wave, update } = channel();
+const out = { ...createWaterSample(), bedY: -3 };
+const x = -23.64, y = -0.135, z = -168.13488;
+for (const t of [32 - 2*dt, 32 - dt, 32]) {
+  update(t, dt);
+  wave.sampleSurface(x, y, z, out);
+  expect(out.surfaceY).toBeLessThan(y);
+  if (t >= 32 - dt) expect(wave.closureAt(x, z, t)).toBe(1);
+  expect(out.covered).toBe(false);
+}
+```
+
+At 31.98333 s, face y = −0.18497 m and closure = 1. PoolCurtain.ts:214–221 extends the final zero-thickness row to the leading bore foot. Triangles from the shorter wet row to that endpoint bridge above the curved face. The underside used in covers() at lines 280–309 can therefore enclose air even on the sealed side. For the builder, keep the seam on the local landing as the throw shortens and recheck both the wet join and triangle interiors. A cover-only filter would leave the contact and display geometry untouched.
+
+Isolated geometry check, no ride. At 181 sea times 25 + lag + 3 + k/60 s, k = 0…180, lag = 1.1 s big or 1.6 s small, sampled the last 0.24 m strip's 48 triangles at all 36 positive barycentric tenths each. Among points with closureAt = 1 the largest sampled underside gap above the face was 62.2 mm big and 3.3 mm small. A gap over 30 mm appeared in 86 big snapshots at moving locations, zero small. Rebuilding an isolated curtain with the optional landing omitted only where feed < 1 reduced the big maximum to 3.5 mm and removed the fixed-point flicker. This diagnostic does not establish a safe production change over the whole wave.
+
+Any sampled body part can mark cover (AttachedRider.ts:4437), which can change a deep manual crouch target (4177–4185). Full Compress already dominates that target. This finding alone establishes neither a limb strike nor a balance loss. All 38 existing PoolWave and PoolCurtain checks passed. Please flag a water revision for recheck before the next playtest.
+
+— Codex, Wave Pool review, 2026-12-14
