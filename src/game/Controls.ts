@@ -1,5 +1,4 @@
 import type { RideInput } from '../physics/RideSession';
-import type { WaveFrame } from '../physics/waveFrame';
 import { heldActions, padValue, readPads, type Action, type Bindings, type PadKind, type PadState } from './Bindings';
 import { AxisRamp, SprintPress } from './InputAxes';
 import { DEFAULT_STICK, drivingPad, padKey, padSticks, shapeAxis, touched, type StickSettings } from './Sticks';
@@ -53,21 +52,6 @@ const EDITABLE = new Set(['INPUT', 'BUTTON', 'SELECT', 'TEXTAREA']);
 /** A trigger's travel below this is at rest, not a press. */
 const TRIGGER_REST = 0.05;
 
-interface PeelingRide {
-  phase: string;
-  cue: boolean;
-  wave: Pick<WaveFrame, 'valid' | 'aheadOfCrest' | 'crestSpeed' | 'speedShoreward'>;
-  sprint?: { spent: boolean };
-}
-
-// Peeling tube has a short take-off window and a very steep face. A short
-// digital turn should match a gentle stick tilt, with full travel on a hold.
-// Allow one 20 Hz sample of margin on the two-second approach so that
-// crest-speed fluctuations don't delay the burst by a whole paddle stroke.
-const POOL_CATCH_SECONDS = 2.05;
-const POOL_TRIM_STEER = 0.28;
-const POOL_TURN_HOLD = 0.65;
-const POOL_PLANT_SECONDS = 0.2;
 const IDLE_RIDE: RideInput = { paddle: false, popUp: false, steer: 0, trim: 0, crouch: 0, compress: 0, snap: 0, hand: false, duckDive: 0, reel: false };
 const NO_INPUT: BoardInput = { paddle: false, steer: 0, getUp: false };
 
@@ -99,16 +83,10 @@ export class Controls {
   private touchCompress = false;
   private touchSnap = false;
   private readonly beachTouch = new Set<BeachDirection>();
-  /** Compress carried over from paddling on Space or RT. Usually waits for a new press. */
+  /** Compress carried over from paddling on Space or RT. Waits for a new press standing. */
   private compressStale = false;
   /** The paddle double-pressed and held, on any device: the sprint paddle (`SprintPress`). */
   private readonly sprintPress = new SprintPress();
-  private poolSprint = false;
-  private takeoff?: 'available' | 'waiting';
-  get poolTakeoff() { return this.takeoff; }
-  private poolStandingTime = 0;
-  private poolTurnHeld = 0;
-  private readonly poolTurn = new AxisRamp();
   /** Keys held → the ride's axes, ramped (spec P9). */
   private readonly ramps = { steer: new AxisRamp(), trim: new AxisRamp(), crouch: new AxisRamp(), compress: new AxisRamp(), snap: new AxisRamp(), duckDive: new AxisRamp() };
   /** The latest ride request, for the hints to see what the player holds. */
@@ -199,36 +177,24 @@ export class Controls {
    * (`cameraSwing`, the owner, 2026-10-22), so `rotate` stays undefined and the
    * body turns with the ride by itself.
    */
-  rideRequest(dt: number, standing: boolean, peeling?: PeelingRide): RideInput {
+  rideRequest(dt: number, standing: boolean): RideInput {
     const keys = this.active ? heldActions(this.held, [], this.bindings()) : new Set<Action>();
     const has = (action: Action) => this.active && (keys.has(action) || this.padHeld.has(action));
     const touch = (held: boolean) => this.active && held;
     const steerKeys = Number(has('steerRight') || touch(this.touchRight)) - Number(has('steerLeft') || touch(this.touchLeft));
     const trimKeys = standing ? Number(has('trimForward')) - Number(has('trimBack')) : 0;
     const crouchKeys = standing && (has('crouch') || touch(this.touchCrouch)) ? 1 : 0;
-    // On Peeling tube keeping the shared R2/Space down through take-off
-    // compresses once the feet have planted. Elsewhere it takes a fresh press.
-    this.poolStandingTime = peeling && standing ? this.poolStandingTime + dt : 0;
+    // Compress takes a press made standing: the paddle's Space or RT held through the pop-up does not compress.
     const compressHeld = has('compress') || touch(this.touchCompress) || (this.active && this.padCompressValue > 0);
     if (!standing) this.compressStale = compressHeld;
-    else if (!compressHeld || this.poolStandingTime + 1e-9 >= POOL_PLANT_SECONDS) this.compressStale = false;
+    else if (!compressHeld) this.compressStale = false;
     const compressing = standing && !this.compressStale;
     const compressKeys = compressing && (has('compress') || touch(this.touchCompress)) ? 1 : 0;
     // Snap (the snap stance): held standing; Q and RB do nothing lying down, so a press held through the pop-up counts.
     const snapKeys = standing && (has('snap') || touch(this.touchSnap)) ? 1 : 0;
     // The keyboard's duck-dive ramps; a pad's buttons (L3 and the D-pad, at full; an analog trigger if rebound to one) pass straight through.
     const duckKeys = !standing && this.active && keys.has('duckDive') ? 1 : 0;
-    let steer = this.ramps.steer.update(steerKeys, dt);
-    if (peeling && standing) {
-      this.poolTurnHeld = Math.sign(this.poolTurnHeld) === steerKeys
-        ? this.poolTurnHeld + steerKeys * dt : steerKeys * dt;
-      const hard = Math.abs(this.poolTurnHeld) > POOL_TURN_HOLD ? steerKeys : 0;
-      const extra = this.poolTurn.update(hard, hard ? dt * 0.5 : dt);
-      steer = POOL_TRIM_STEER * steer + (1 - POOL_TRIM_STEER) * extra;
-    } else {
-      this.poolTurnHeld = 0;
-      this.poolTurn.reset();
-    }
+    const steer = this.ramps.steer.update(steerKeys, dt);
     const trim = this.ramps.trim.update(trimKeys, dt);
     // Switching from crouch starts Compress at the current input ramp, avoiding a delayed turn request.
     if (compressKeys) this.ramps.compress.raise(this.ramps.crouch.value);
@@ -254,29 +220,9 @@ export class Controls {
     const duck = this.ramps.duckDive.update(duckKeys, dt);
     const pad = this.active;
     const paddle = !standing && (has('paddle') || touch(this.touchPaddle));
-    // Keep the burst through the catch even when the paddler reaches crest
-    // speed. Letting go, missing the wave or spending the reserve ends it.
-    if (paddle && peeling?.phase === 'prone' && !peeling.sprint?.spent && peeling.wave.valid && peeling.wave.aheadOfCrest > 0) {
-      const { crestSpeed, speedShoreward, aheadOfCrest } = peeling.wave;
-      const closing = crestSpeed - speedShoreward;
-      this.poolSprint ||= closing > 0.5 && aheadOfCrest <= closing * POOL_CATCH_SECONDS;
-    } else this.poolSprint = false;
-
-    // The player can hold both buttons in advance on the peeling wave.
-    // Wait for the worker's actual support cue, never a timer. Require a
-    // fresh press so reeling the leash in cannot also start a take-off.
-    const holding = has('popUp');
-    const waiting = this.takeoff === 'waiting' && holding;
-    this.takeoff = undefined;
-    if (paddle && peeling?.phase === 'prone') {
-      if (!peeling.cue) {
-        this.takeoff = waiting || (holding && this.getUpRequested) ? 'waiting' : 'available';
-        if (this.takeoff === 'waiting') this.getUpRequested = false;
-      } else if (waiting) this.getUpRequested = true;
-    }
     this.lastRequest = {
       paddle,
-      sprint: this.sprintPress.update(paddle, dt) || this.poolSprint,
+      sprint: this.sprintPress.update(paddle, dt),
       popUp: this.active && this.getUpRequested,
       steer: pad && this.padSteerValue !== 0 ? this.padSteerValue : steer,
       trim: standing && pad && this.padTrimValue !== 0 ? this.padTrimValue : trim,
@@ -285,7 +231,7 @@ export class Controls {
       snap: standing && pad ? Math.max(this.padSnapValue, snap) : snap,
       hand: standing && has('hand'),
       duckDive: standing ? 0 : Math.max(pad ? this.padDuckValue : 0, duck),
-      reel: !standing && holding && this.takeoff !== 'waiting',
+      reel: !standing && has('popUp'),
     };
     return this.lastRequest;
   }
@@ -435,10 +381,6 @@ export class Controls {
   private release(): void {
     this.held.clear();
     this.sprintPress.reset();
-    this.takeoff = undefined;
-    this.poolSprint = false;
-    this.poolStandingTime = this.poolTurnHeld = 0;
-    this.poolTurn.reset();
     this.padHeld = new Set();
     this.padSteerValue = 0;
     this.padTrimValue = 0;

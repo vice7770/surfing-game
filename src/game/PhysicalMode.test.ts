@@ -2146,19 +2146,14 @@ describe('PhysicalMode', () => {
       mode.update(0);
       const { camera } = mode.camera;
       camera.updateMatrixWorld();
-      // The playtest waits here without another advance. Its very first
-      // drawn pose must match its first snapshot, including the hands.
+      // The first pose must match the new snapshot, including the hands.
       const posed = draw.mock.lastCall![0];
       expect(posed).toMatchObject({ phase: 'prone', heading: 0, steer: 0, stroking: 0, yawRate: 0, speed: 0 });
-      expect(mode.camera.view).toBe('front');
+      expect(mode.camera.view).toBe(mode.defaultView);
+      expect(camera.zoom).toBe(1);
       expect(mode.camera.swing).toBe(0);
       expect(mode.host!.snapshot.rider[RIDER_SNAPSHOT.heading]).toBeCloseTo(0, 9);
-      expect(mode.screenSteer(1)).toBe(1);
-      // A straight board has both ends on the centre line of the Front view.
-      for (const z of [-0.9, 0.9]) {
-        const point = new Vector3(0, 0, z).applyQuaternion(mode.board.quaternion).add(mode.board.position);
-        expect(point.project(camera).x).toBeCloseTo(0, 6);
-      }
+      if (mode.defaultView === 'front') expect(mode.screenSteer(1)).toBe(1);
       const start = [mode.host!.snapshot.status.seaTime, ...mode.board.position.toArray()];
       mode.advance(60, { paddle: true, popUp: false, steer: 0 });
       mode.update(1 / 60);
@@ -2359,6 +2354,27 @@ describe('PhysicalMode', () => {
     mode.setParticleLevel('high');
     expect([host.runner.spray.level, host.runner.bubbles.level]).toEqual(['high', 'high']);
     expect((mode.lipSheet as unknown as { subdivisions: number }).subdivisions).toBe(PARTICLE_BUDGETS.high.lipSubdivisions);
+  });
+
+  it.each(['small', 'big'] as const)('opens the %s peeling tube in the saved view and cycles the regular surf cameras', async swell => {
+    const water = new WaterSurface(new FlatSurfaceSource());
+    const mode = new PhysicalMode(new Scene());
+    const settings = physicalSettingsFor('pool', {
+      waves: 'peeling', swell, tide: 'mid', wind: 'calm', time: 'midday',
+    }, { stage: 2, compute: 'cpu' });
+    try {
+      mode.defaultView = 'behind';
+      expect(await mode.start(settings, 1, water, quick)).toBe(true);
+      expect(mode.camera.view).toBe('behind');
+      for (const view of ['side', 'overview', 'front', 'behind']) {
+        expect(mode.nextView()).toBe(view);
+        mode.update(0);
+        expect(mode.camera.camera.zoom).toBe(1);
+      }
+    } finally {
+      mode.stop();
+      water.dispose();
+    }
   });
 
   it('frames a riderless sea from its idle view, and a ride from the default view', async () => {

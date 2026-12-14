@@ -253,8 +253,6 @@ class SurfGame {
 
   /** Paused by the menu: nothing steps; the scene stays drawn. */
   private paused = false;
-  /** A direct peeling playtest starts on the first paddle stroke. */
-  private waitingForPaddle = false;
   /** Paused offline, the scene is drawn again only when what shows has changed. */
   private readonly stillFrame = new StillFrameGate();
   /** Under the loading card: nothing drawn or stepped would show, and the next sea spins up without them. */
@@ -495,7 +493,6 @@ class SurfGame {
     this.shoreMist.spray.mesh.removeFromParent();
     const surfBeach = options.rider && (settings.spot === 'canyon' || settings.spot === 'beach');
     this.water.setBeachShoreline(surfBeach ? 'surf' : false);
-    this.waitingForPaddle = false;
     // The solo Peeling tube has its own exposure. All other seas use the existing light switch.
     this.waterLightWanted = this.physicalMode.poolWave ? 'peeling' : waterLightOn(this.physicalMode.config);
     this.applyWaterLight();
@@ -534,19 +531,12 @@ class SurfGame {
   /** A Surf session (plan P8): the physical surf zone with the player's rider, in the chosen conditions and camera. */
   async startSurf(spot: SpotName, conditions: SurfConditions, seed: number, camera: RideView | 'overview'): Promise<boolean> {
     this.leaveOnline();
-    // The Wave Pool rides as practice at every size (the movement-flow spec).
-    this.surfSwell = ridesAsPractice(spot, conditions.swell) ? 'practice' : conditions.swell;
+    this.surfSwell = ridesAsPractice(spot, conditions.swell, conditions.waves) ? 'practice' : conditions.swell;
     this.physicalMode.idleView = 'overview';
     this.physicalMode.defaultView = camera;
     const water = { stage: this.graphics?.stage ?? 2, compute: this.graphics?.compute ?? 'auto' } as const;
     const started = await this.startPhysical(seed, physicalSettingsFor(spot, conditions, water), { sun: TIMES[conditions.time], rider: true });
-    // The solo peeling pool always launches on the first paddle stroke,
-    // whether reached from the menu, a playtest link or a retry.
-    if (started && this.physicalMode.poolWave && demoMode === null) {
-      controls.resetPoolLineup();
-      this.waitingForPaddle = true;
-      this.stillFrame.reset();
-    }
+    if (started && this.physicalMode.poolWave && demoMode === null) controls.resetPoolLineup();
     return started;
   }
 
@@ -635,11 +625,6 @@ class SurfGame {
     this.beachCamera.position.y = this.beachCameraTarget.y + this.beachCameraOffset.y + (1 - reach) * 1.3;
     this.beachCamera.lookAt(this.beachInput.copy(this.beachCameraTarget).addScaledVector(this.beachCamera.up, 1));
     this.beachCamera.updateMatrixWorld();
-  }
-
-  /** The size of the wave waiting for the first stroke, in metres. */
-  get readyWaveHeight(): number | undefined {
-    return this.waitingForPaddle ? this.physicalMode.poolWave?.height : undefined;
   }
 
   /** The physical ride's status, while a rider is on the water. */
@@ -882,9 +867,7 @@ class SurfGame {
       return;
     }
     // Online the sea never pauses: the menu only takes the controls (spec N1).
-    if (this.waitingForPaddle && !this.paused && controls.input.paddle) this.waitingForPaddle = false;
-    if ((this.paused || this.waitingForPaddle) && !this.online) {
-      if (this.waitingForPaddle) this.previousFrame = timestamp;
+    if (this.paused && !this.online) {
       this.pausedRender(timestamp);
       requestAnimationFrame(this.frame);
       return;
@@ -945,7 +928,7 @@ class SurfGame {
     // The arrows steer toward the screen's left or right, whichever way the camera faces. Standing, the same
     // keys trim, crouch and reach for the water (P9); their ramps run on simulated time, like the physics.
     const ride = this.physicalMode.host?.snapshot.status.ride;
-    const request = controls.rideRequest(simElapsed, ride?.phase === 'standing', this.physicalMode.poolWave ? ride : undefined);
+    const request = controls.rideRequest(simElapsed, ride?.phase === 'standing');
     const pocketReflex = this.schoolActive ? schoolPocketReflex(this.pocketReflex, this.schoolFreePractice)
       : showsPocketReflex(this.pocketReflex, this.surfSwell);
     this.physicalMode.advance(steps, { ...request, ...this.boardAxes(request), pocketReflex });

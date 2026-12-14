@@ -60,7 +60,7 @@ function ride(line: 'crouch' | 'straight' | 'roll' | 'draw' | 'small') {
 }
 
 describe('riding the peeling pool', () => {
-  it('catches and rides the big wave with held pad buttons and three stick movements', () => {
+  it('catches and rides the big wave with a manual sprint, pop-up on cue and fresh compression', () => {
     const runner = startPool(false);
     const buttons = Array<boolean>(17).fill(false);
     const axes = [0, 0, 0, 0];
@@ -69,12 +69,13 @@ describe('riding the peeling pool', () => {
     });
     let pops = 0, standing = 0, covered = 0;
     for (let f = 0; f <= 640; f++) {
-      buttons[7] = true; // R2 throughout. Hold Cross well before the cue.
-      buttons[0] = f >= 30 && f < 260;
+      const ride = runner.status().ride!;
+      // Double press R2 for sprint. Release it to stand, then press again for compression.
+      buttons[7] = (ride.phase === 'prone' && f !== 35) || f >= 308;
+      buttons[0] = ride.cue && pops === 0;
       axes[0] = f >= 308 && f < 341 ? -0.354 : f >= 405 && f < 497 ? -0.473 : f >= 497 && f < 531 ? 0.303 : 0;
       controls.poll();
-      const ride = runner.status().ride!;
-      const request = controls.rideRequest(1 / 60, ride.phase === 'standing', ride);
+      const request = controls.rideRequest(1 / 60, ride.phase === 'standing');
       if (request.popUp) {
         expect(ride.cue).toBe(true);
         pops++;

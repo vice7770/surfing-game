@@ -14,7 +14,6 @@ import { inTakeOffWindow } from '../physics/takeOffCue';
 import { WaveFrameGauge, type WaveFrame } from '../physics/waveFrame';
 import type { PeelEstimate } from './Breaking';
 import { BoussinesqSolver } from './BoussinesqSolver';
-import { GRAVITY } from './dispersion';
 import { deviceStepRefusal } from './gpu/GpuBoussinesq';
 import { BubbleCloud } from './BubbleCloud';
 import { BOARD_SPRAY_CAPACITY, SPRAY_CAPACITY, SPRAY_STRIDE, SprayCloud, WHITEWATER_CAPACITY, type BoardSpraySheet, type SprayLook } from './SprayCloud';
@@ -928,17 +927,7 @@ export class SurfZoneRunner {
   get cue(): boolean {
     const { session } = this;
     if (!session || session.phase !== 'prone') return false;
-    const caught = session.rider.popUpCue || (this.wave !== undefined && inTakeOffWindow(this.wave));
-    const pool = this.simulation.poolWave;
-    if (!caught || !pool) return caught;
-
-    // On the peeling face the current can carry the paddler into the window
-    // before the board can support a stand. Scale the prompt by face height
-    // (3.74 and 4.10 m/s through water). The rider's own cue still drives the sprint.
-    const { position, velocity } = session.board;
-    const here = this.water.sampleAt(position.x, position.y, position.z, this.rideSample);
-    return here.wet && !here.outsideDomain &&
-      Math.hypot(velocity.x - here.flowX, velocity.z - here.flowZ) >= 0.975 * Math.sqrt(GRAVITY * pool.height);
+    return session.rider.popUpCue || (this.wave !== undefined && inTakeOffWindow(this.wave));
   }
 
   /** The rider (on the board, or fallen) against the wave under it. */

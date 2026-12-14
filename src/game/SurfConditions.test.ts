@@ -153,7 +153,7 @@ describe('surf conditions', () => {
     expect(DEFAULT_SPOT).toBe('pool');
   });
 
-  // The movement-flow spec: the pool's faces are its sizes, Practice rides Medium, and every size is practice.
+  // Training has three sizes. The tube waves use the selected surf assists.
   it('gives the Wave Pool its three sizes, one regular wave in still air, ridden as practice', () => {
     expect(surfForecastFor('pool', 'small')).toEqual({ typical: 1, sets: 1 });
     expect(surfForecastFor('pool', 'practice')).toEqual({ typical: 1.25, sets: 1.25 });
@@ -162,6 +162,11 @@ describe('surf conditions', () => {
     expect(settings).toMatchObject({ spot: 'pool', stage: 2, source: 'buoy', directionDegrees: 0, tide: 0, windSpeed: 0 });
     expect(settings.significantHeight).toBeGreaterThan(physicalSettingsFor('pool', { ...DEFAULT_CONDITIONS, swell: 'small' }, water).significantHeight);
     expect(ridesAsPractice('pool', 'big')).toBe(true);
+    for (const waves of ['barrel', 'thrown', 'peeling'] as const) {
+      for (const size of ['small', 'big', 'practice'] as const) {
+        expect(ridesAsPractice('pool', size, waves)).toBe(ridesAsPractice('canyon', size));
+      }
+    }
     expect(ridesAsPractice('beach', 'big')).toBe(false);
     expect(ridesAsPractice('beach', 'practice')).toBe(true);
   });
