@@ -42,6 +42,9 @@
     "deploy": "fly deploy --build-arg BUILD_ID=$(git rev-parse --short HEAD)",
     "report:body": "rolldown scripts/body-report.ts -o dist/scripts/body-report.mjs --format esm --platform node && node dist/scripts/body-report.mjs",
     "report:stances": "rolldown scripts/stance-report.ts -o dist/scripts/stance-report.mjs --format esm --platform node && node dist/scripts/stance-report.mjs",
+    "check:pool-pad": "rolldown scripts/jev/poolPad.ts -o dist/scripts/pool-pad.mjs --format esm --platform node && node dist/scripts/pool-pad.mjs",
+    "setup:gemini": "node scripts/jev/setupGemini.mjs",
+    "play:gemini": "rolldown scripts/jev/jevSurf.ts -o dist/scripts/fast-surf.mjs --format esm --platform node && node dist/scripts/fast-surf.mjs --pilot gemini",
     "play:jev": "rolldown scripts/jev/jevSurf.ts -o dist/scripts/jev-surf.mjs --format esm --platform node && node dist/scripts/jev-surf.mjs",
     "film:jev": "rolldown scripts/jev/jevBridge.ts -o dist/scripts/jev-bridge.mjs --format esm --platform node && node dist/scripts/jev-bridge.mjs"
   },

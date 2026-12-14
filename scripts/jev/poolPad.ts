@@ -1,0 +1,81 @@
+/** Reproduce the two filmed inputs from the regular lineup. The stick mapping
+ * here is Front, with the nose facing shore. No placement, assist or forced cue. */
+import { Vector3 } from 'three';
+import { DEFAULT_BINDINGS } from '../../src/game/Bindings';
+import { Controls } from '../../src/game/Controls';
+import { surfZoneConfigFor } from '../../src/game/PhysicalMode';
+import { physicalSettingsFor } from '../../src/game/SurfConditions';
+import { SURF_ZONE_STEP, SurfZoneRunner } from '../../src/wave/SurfZoneRunner';
+
+const settings = physicalSettingsFor('pool', {
+  swell: 'big', tide: 'mid', wind: 'calm', time: 'midday', waves: 'peeling',
+}, { stage: 2, compute: 'cpu' });
+
+function play(second: boolean) {
+  const config = surfZoneConfigFor(settings, 1, false, { stage: 2, compute: 'cpu' });
+  const runner = SurfZoneRunner.forWorker(config, { rider: true });
+  const session = runner.session!;
+  const face = runner.simulation.poolWave!;
+  const point = new Vector3();
+  const buttons = Array<boolean>(17).fill(false);
+  const axes = [0, 0, 0, 0];
+  let retry = false;
+  const controls = new Controls(() => DEFAULT_BINDINGS, {
+    retry() { retry = true; }, camera() {}, pause() {},
+  }, { target: new EventTarget(), pads: () => [{ kind: 'dualsense', buttons, axes }] });
+
+  // One observation per physics step, including the release between trigger presses.
+  const wait = second ? 530 : 0;
+  if (wait) runner.advance(wait);
+  const pop = second ? 326 : 224;
+  let cue = false, popSpeed = 0, standing = 0, covered = 0, inside = 0, consecutive = 0, longest = 0;
+  let firstCue: number | undefined, firstStand: number | undefined, fall: number | undefined;
+  for (let frame = 0; frame <= (second ? 524 : 606); frame++) {
+    if (runner.cue) firstCue ??= frame;
+    const sincePop = frame - pop;
+    buttons[3] = second && frame === 0;
+    buttons[7] = session.phase === 'prone' ? frame !== (second ? 4 : 35) : sincePop >= 84;
+    buttons[0] = frame === pop;
+    axes[0] = second && frame >= 5 && frame < 165 ? 0.65
+      : sincePop >= 84 && sincePop < 117 ? -0.354
+        : second && sincePop >= 181 ? -0.473
+          : !second && frame >= 394 ? (frame < 468 ? -0.47 : 0.28) : 0;
+    axes[3] = second && sincePop < 133 ? -0.52 : 0;
+
+    controls.poll();
+    const input = controls.rideRequest(SURF_ZONE_STEP, session.phase === 'standing');
+    if (input.popUp) {
+      cue = runner.cue;
+      const { x, z } = session.board.velocity;
+      popSpeed = Math.hypot(x, z);
+      controls.consumeGetUp();
+    }
+    runner.advance(1, { ...input, retry, pocketReflex: false });
+    retry = false;
+    if (session.phase === 'fallen') {
+      fall = frame;
+      break;
+    }
+    if (session.phase !== 'standing') continue;
+    firstStand ??= frame;
+    standing++;
+    if (session.rider.covered) covered++;
+    // One arm can trip rider.covered. Check the three drawn points against
+    // both surfaces before calling it a ride inside the air pocket.
+    const clear = session.rider.covered && [0, 1, 2].every(i => {
+      const { x, y, z } = session.renderPoint(i, point);
+      return y > face.surfaceAt(x, z) && face.curtain.covers(x, y, z);
+    });
+    if (clear) inside++;
+    consecutive = clear ? consecutive + 1 : 0;
+    longest = Math.max(longest, consecutive);
+  }
+  return {
+    wave: second ? 'retry' : 'first', wait, firstCue, pop, cue,
+    popSpeedMps: +popSpeed.toFixed(3), firstStand, fall, reason: session.separation,
+    standing, covered, inside, longest, longestSeconds: +(longest * SURF_ZONE_STEP).toFixed(3),
+  };
+}
+
+console.log('Wave Pool · 1.8 m · 60 Hz · Front · stock DualSense bindings · CPU');
+console.table([play(false), play(true)]);

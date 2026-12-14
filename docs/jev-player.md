@@ -1,5 +1,7 @@
 # Jev plays Breakline
 
+For a player with local reactions, a request budget and optional Google Decisions, see the [Gemini setup and Wave Pool control checks](gemini-player.md).
+
 A test player for the physical surf zone: [Jev](https://docs.typesafe.ai/introduction), TypeSafe's System One model, makes every decision a player makes (when to paddle, which way to point, when to pop up, what line to ride, where the weight goes, what to do after a fall) and the game's own code does everything else. It runs headless in Node as a test, and in the page as a film.
 
 Jev is not a chat model: it takes a state and a map of typed questions (Choice, Score, Noul) and returns typed answers with calibrated probabilities, in about 220–300 ms over the network. That is a human's visual reaction time, so it can play at a human's pace. The design follows TypeSafe's own advice and the [doom-war](https://github.com/rythmn1111/doom-war) demo: code reads the game state and does the arithmetic, the model only picks among options that exist.
