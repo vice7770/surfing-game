@@ -1,0 +1,5 @@
+no convergence at H 1.875 (residual NaN)
+PARTIAL d 2.5 H 1.875 T 10 N 96: H/d 0.75, L NaN m, c NaN m/s, crest NaN m over still (NaN H), crest radius NaN m
+  slope at m ahead 0.25:NaN 0.5:NaN 1:NaN 1.5:NaN 2:NaN 3:NaN 4:NaN 6:NaN; steepest 0.0° at 0.00 m
+  bins 0-1/1-2/2-4/4-6/6-9/9-14: NaN / NaN / NaN / NaN / NaN / NaN; face fraction 1:NaN 2:NaN 4:NaN 6:NaN 9:NaN
+JSON {"ok":false,"d":2.5,"H":1.875,"T":10,"N":96,"hd":0.75,"L":null,"c":null,"crestOverStill":null,"crestOverH":null,"radius":null,"steepest":0,"steepestAt":0,"chords":[null,null,null,null,null],"F":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]}
