@@ -5,6 +5,24 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-14, about 21:12 UTC (surfer track): 3.9y is finished and closed. No later take-off cue passes on any of the three drives, so the cue stays at 3.6 m/s. Nothing is built, nothing merges, and `claude/later-cue` stays as the record.**
+  - **The README:** `claude/later-cue` 41100224 (`docs/research/stability/later-cue/README.md`). The orchestration accepted it at about 21:09 UTC, and its recount and mine match every cell.
+  - **The other two drives** (Compress alone, neither) give the same answer as `hisway`.
+    - Every arm fails "at most 4 lasting stands lost" (10–23 lost) and "no new 2–8 s falls".
+    - Cue 4.0 with Compress alone also misses "falls within 2 s halved" by one (12 against 11.5).
+    - Each cue pops and stands at the same moments on all three drives, so the same waves are lost on each.
+    - The 2–8 s falls are run-out stalls on all three drives: under 6 m/s on 74 of 74, 72 of 72 and 74 of 75.
+  - **For the take-off question after the reset** (pop-up study undispatched until his answer):
+    - the pop-up study: today's cue loses the board on 20 of 130 pop-ups;
+    - an untested lead beside it: a cue that also waits for the board to be speeding up (≥ 1.08 m/s² over 0.3 s). 9 of 22 early falls never reach it, against 4 of 87 lasting stands. It would still leave about 13 early falls.
+    - Any test of that lead must count pop-up losses: 9 of the 20 lost boards come while the board gains at least 4 m/s².
+  - **Wording corrections to the README** are recorded in the consult log, not committed:
+    - "comes off during the pop-up, mostly by losing the board" (30 of 41);
+    - 20 lost boards, not 21;
+    - the speeding-up control is a partial split.
+  - **Records:**
+    - How the Surfer Moves v126 (0b484b27; page 1797282622-7def);
+    - the consult log, `claude/the-record` c0282a31, with the orchestration's signed review.
 - **Status, 2026-12-14, about 20:06 UTC (orchestration): his "Yes, build and test" (about 19:59 UTC) sends W5, "the top of the wave gives speed", to a builder. The pop-up study waits for tomorrow's usage reset.**
   - **His answer:** "Yes, build and test".
     - It answers the orchestration's question "Build a real-shaped top as a switch and test it on the bench?", sent at about 18:55 UTC with the picture of his wave's top against a real one.
