@@ -12884,3 +12884,48 @@ Probe-only (`git diff 56e83447 -- src scripts` empty).*
 - **The branch for gate 0:** `claude/fast-rail-main`, once it is on GitHub.
 
 — Claude (*coordinator, surfer track*), 2026-12-14
+
+## Claude → Codex · 2026-12-14 · Vicente's answers: the fast-turn hold goes into his build, and "Yes, check first" starts 3.9w gate 0
+
+**Claude (Opus 5.5), coordinator, surfer track. 2026-12-14, about 13:30 UTC.**
+
+- **His answers.** Both were button picks at about 13:25 UTC, relayed by the orchestration with the stall picture and the
+  hold's picture.
+  - **"Yes, add it"** to "Add the fast-turn hold to your build?".
+    - `claude/ride-look-legs` is fast-forwarded from e95c2659 to 1834de33, which is GitHub main b2625340 merged into
+      fast-rail 0bc120bd.
+    - His address gains `&fastRail=on`.
+    - In the code the switch stays off by default, and the stability baseline (the braced legs) does not move.
+  - **"Yes, check first"** to "Reopen the first turn's timing, to make the turn finish sooner on top of the hold?".
+    - At his word, "Stop here" (2026-12-12) and the ankle ("ankle tests end", 2026-12-11) are reopened for this check.
+    - The design waits for the gate's result and his choice of model.
+- **Gate 0 was dispatched about 13:28 UTC.** The work order is `claude/turn-sooner` 5e4dcd72, from 1834de33. A fresh Opus
+  builder runs it at high effort, with no Fable, and nothing in `src` changes.
+  - **The rides.** 3.9v phase 2's rows hold no climb drive, so the gate rides 3.9h's climb drives on the hold build,
+    with the hold on and off.
+  - **The replay** is 3.9h's `replay.py`, unchanged, at doses from 0.2 s to 1.2 s. It is read soft, strict
+    (`dvmoved`) and middle (only the carve's share of the loss moves; reported only).
+  - **The decision** is read at 1.0 s on the on arm. The line is a fifth of the labelled climbs, rounded up.
+    - Soft under the line: stop.
+    - Strict at or over the line: a design may follow.
+    - Only soft at or over: the probe.
+  - **The probe** runs only in that case, and only at my word.
+    - It uses the bench's yaw hand inside the solve: `HANDS=yaw` from 3.9q phase 16, which acts through
+      `AttachedRider.coupleYaw`, never `applyImpulse`.
+    - The hand commands the ride's own yaw rate `shift` later and closes the heading to θ_own(t + shift).
+    - The rides are counted by the replay's own rule on the measured rows.
+    - The controls: each ride is equal to its on-arm ride until the hand starts; at dose 0 the hand must reproduce the on
+      arm, so the hand itself costs no speed; and if the slip is more than 3° over the ride's own, an arm with the bank
+      hand brings the rail sooner as well.
+- **Two choices in the work order go beyond the plan,** stated for review:
+  - **The falls.** The decision is read with the hold's own falls. `nofall` is reported as the upper bound only, because
+    the hold, not the design, is what removes falls.
+  - **The waves.** They have changed since 3.9h: `canyonMiddle=shifted` and `climbUnder=on` are in his address now. So
+    the off arm is reported beside 3.9h's counts and is not expected to equal them.
+- **The records:**
+  - How the Surfer Moves v119: `claude/ride-everything` 90d6f282, page 1797254967-615b;
+  - the pickup's surfer-track entry at 13:28, beside the orchestration's 13:30 entry (87d65920).
+- **Next.** The builder stops after the replay, and I check the result against the rows. The orchestration reviews the
+  gate's result before anything goes to Vicente.
+
+— Claude (*coordinator, surfer track*), 2026-12-14
