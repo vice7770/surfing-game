@@ -83,6 +83,64 @@ export function swingRate(stick: number): number {
   return SWING_RATE * Math.min(1, Math.max(-1, Number.isFinite(stick) ? stick : 0));
 }
 
+/**
+ * The ride views' lift (the owner, 2026-12-14: "make it work"): with trim on the left stick, the pad's right stick up
+ * and down raises and lowers the camera round the rider at its own distance and bearing, at up to LIFT_RATE rad/s
+ * (60°/s at full stick), the rate easing in and out over SWING_EASE s as the swing's does; its look turns with it, so
+ * the rider keeps their place in the frame. It turns round a point LIFT_PIVOT m above the board (the front view's
+ * followed height, at its led point). Its elevation over that point stays between LIFT_LOWEST and LIFT_HIGHEST, and lowered it stays
+ * LIFT_CLEARANCE m over the water: at either stop the stick pushes no further, so it never winds up travel it must
+ * unwind. The lift holds until the view changes. With trim on the right stick, the default, the stick's up and down
+ * stay trim's and nothing here moves.
+ */
+export const LIFT_RATE = Math.PI / 3;
+export const LIFT_LOWEST = (-15 * Math.PI) / 180;
+export const LIFT_HIGHEST = (80 * Math.PI) / 180;
+export const LIFT_CLEARANCE = 0.8;
+export const LIFT_PIVOT = 0.5;
+
+/** The lift rate a stick pushed this far asks for, rad/s: −1 (down) to 1 (up), after the pad's dead zone and response. */
+export function liftRate(stick: number): number {
+  return LIFT_RATE * Math.min(1, Math.max(-1, Number.isFinite(stick) ? stick : 0));
+}
+
+/** The point's elevation over the pivot, rad: its angle above the level through the pivot. */
+function elevationOver(point: Vector3, pivot: Vector3): number {
+  return Math.atan2(point.y - pivot.y, Math.hypot(point.x - pivot.x, point.z - pivot.z));
+}
+
+/**
+ * Raise the point round `pivot` by `angle`, rad, keeping its distance and its bearing from the pivot: its elevation
+ * changes by `angle`, never past straight up or down. A point straight above, below or on the pivot stays.
+ */
+function liftAbout(point: Vector3, pivot: Vector3, angle: number): Vector3 {
+  if (angle === 0) return point;
+  const dx = point.x - pivot.x;
+  const dz = point.z - pivot.z;
+  const across = Math.hypot(dx, dz);
+  if (across < 1e-9) return point;
+  const distance = Math.hypot(across, point.y - pivot.y);
+  const limit = Math.PI / 2 - 1e-6;
+  const elevation = Math.min(limit, Math.max(-limit, Math.atan2(point.y - pivot.y, across) + angle));
+  const reach = distance * Math.cos(elevation);
+  return point.set(pivot.x + (dx / across) * reach, pivot.y + distance * Math.sin(elevation), pivot.z + (dz / across) * reach);
+}
+
+/**
+ * Turn the point round the level axis through `pivot` square to the unit bearing (bearingX, bearingZ) by `angle`, rad:
+ * points on the bearing's side rise and those beyond the pivot sink, as one rigid turn. The lift turns a view's look
+ * point so, with its camera, so the rider keeps their place in the frame.
+ */
+function tiltAbout(point: Vector3, pivot: Vector3, bearingX: number, bearingZ: number, angle: number): Vector3 {
+  if (angle === 0) return point;
+  const along = (point.x - pivot.x) * bearingX + (point.z - pivot.z) * bearingZ;
+  const up = point.y - pivot.y;
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  const shift = along * cos - up * sin - along;
+  return point.set(point.x + shift * bearingX, pivot.y + along * sin + up * cos, point.z + shift * bearingZ);
+}
+
 /** An angle wrapped to (−π, π]. */
 function wrapAngle(angle: number): number {
   const wrapped = angle - 2 * Math.PI * Math.floor((angle + Math.PI) / (2 * Math.PI));
@@ -149,6 +207,16 @@ export class SpectatorCamera {
   private appliedSwing = 0;
   /** Whether the last update followed a rider in a ride view: only then does the stick swing it. */
   private following = false;
+  /** How far the ride view is raised round the rider from its own framing, rad (positive: up). */
+  private liftAngle = 0;
+  /** The lift's rate now, rad/s, eased toward the stick's. */
+  private liftSpeed = 0;
+  /** The lift the camera's position already carries, so a change of lift moves it along the arc. */
+  private appliedLift = 0;
+  /** Whether the last update held the lift at a stop: −1 at the bottom (or the water), 1 at the top, 0 free. */
+  private liftStop: -1 | 0 | 1 = 0;
+  /** The point the lift turns round, this frame. */
+  private readonly liftPivot = new Vector3();
 
   get view(): SpectatorView {
     return this.currentView;
@@ -159,7 +227,12 @@ export class SpectatorCamera {
     return this.swingAngle;
   }
 
-  /** Change view and cut straight to it, so the camera never drifts through the surface; every view starts unswung. */
+  /** The ride view's lift round the rider from its own framing, rad: positive, the camera has moved up. */
+  get lift(): number {
+    return this.liftAngle;
+  }
+
+  /** Change view and cut straight to it, so the camera never drifts through the surface; every view starts unswung and unlifted. */
   setView(view: SpectatorView): void {
     this.currentView = view;
     this.setRideFrame(0);
@@ -167,6 +240,10 @@ export class SpectatorCamera {
     this.swingAngle = 0;
     this.swingSpeed = 0;
     this.appliedSwing = 0;
+    this.liftAngle = 0;
+    this.liftSpeed = 0;
+    this.appliedLift = 0;
+    this.liftStop = 0;
     this.following = false;
   }
 
@@ -184,6 +261,23 @@ export class SpectatorCamera {
     const gap = wanted - this.swingSpeed;
     this.swingSpeed = Math.abs(gap) <= ease ? wanted : this.swingSpeed + Math.sign(gap) * ease;
     if (this.swingSpeed !== 0) this.swingAngle = wrapAngle(this.swingAngle + this.swingSpeed * step);
+  }
+
+  /**
+   * Raise or lower the ride view round the rider (the owner, 2026-12-14): `stick` is the pad's right stick up and down
+   * with trim on the left stick, −1 to 1 after its dead zone and response, positive up; `dt` is real time, s. The rate
+   * eases toward the stick's over SWING_EASE, as the swing's does, and stops at once at the stop it pushes against,
+   * so the stick reverses straight away. The lift holds where it is left until the view changes. Other views, and a
+   * ride view with no rider to follow, ignore the stick.
+   */
+  steerLift(stick: number, dt: number): void {
+    const step = Math.max(0, dt);
+    const wanted = this.following ? liftRate(stick) : 0;
+    const ease = (LIFT_RATE / SWING_EASE) * step;
+    const gap = wanted - this.liftSpeed;
+    this.liftSpeed = Math.abs(gap) <= ease ? wanted : this.liftSpeed + Math.sign(gap) * ease;
+    if (this.liftStop !== 0 && Math.sign(this.liftSpeed) === this.liftStop) this.liftSpeed = 0;
+    if (this.liftSpeed !== 0) this.liftAngle += this.liftSpeed * step;
   }
 
   /** Accessibility (plan P8): the cinematic view holds still. */
@@ -221,6 +315,7 @@ export class SpectatorCamera {
       const swing = this.swingAngle;
       let pivotX = p.x;
       let pivotZ = p.z;
+      let pivotY = p.y + LIFT_PIVOT;
       if (view === 'front') {
         // The video brief's wide, elevated three-quarter view from the beach side,
         // looking back out to sea: the incoming wave while paddling, the face and lip
@@ -236,6 +331,7 @@ export class SpectatorCamera {
         const z = p.z + (follow.velocity?.z ?? 0) * FRONT_LEAD;
         pivotX = x;
         pivotZ = z;
+        pivotY = this.followHeight + LIFT_PIVOT;
         swingAbout(this.desired.set(x + FRONT_SIDE * side - 0.6 * frame, 0, z + FRONT_SHOREWARD - 1.1 * frame), x, z, swing);
         this.desired.y = Math.max(scene.heightAt(this.desired.x, this.desired.z) + 1.5, this.followHeight + FRONT_HEIGHT - 1.8 * frame);
         swingAbout(this.target.set(x - 0.43 * frame, this.followHeight + 0.4 + 0.28 * frame, z - FRONT_LOOK_SEAWARD + 4.95 * frame), x, z, swing);
@@ -264,6 +360,41 @@ export class SpectatorCamera {
       // left to the rider's own motion, so a swing neither lags nor cuts inside the circle.
       if (this.settled) swingAbout(this.camera.position, pivotX, pivotZ, wrapAngle(swing - this.appliedSwing));
       this.appliedSwing = swing;
+      // The lift turns the swung framing up or down round the rider at its own distance and bearing, its look point
+      // turning with it so the rider keeps their place in the frame. It is held between its stops here, where the stick
+      // then pushes no further; lowered, the camera stays clear of the water. Unlifted, nothing here moves anything.
+      const pivot = this.liftPivot.set(pivotX, pivotY, pivotZ);
+      const base = elevationOver(this.desired, pivot);
+      const across = Math.hypot(this.desired.x - pivot.x, this.desired.z - pivot.z);
+      const bearingX = across > 1e-9 ? (this.desired.x - pivot.x) / across : 0;
+      const bearingZ = across > 1e-9 ? (this.desired.z - pivot.z) / across : 0;
+      const highest = Math.max(0, LIFT_HIGHEST - base);
+      const lowest = Math.min(0, LIFT_LOWEST - base);
+      this.liftStop = 0;
+      if (this.liftAngle >= highest) {
+        this.liftAngle = highest;
+        this.liftStop = 1;
+      } else if (this.liftAngle <= lowest) {
+        this.liftAngle = lowest;
+        this.liftStop = -1;
+      }
+      const lift = this.liftAngle;
+      if (lift !== 0) {
+        liftAbout(this.desired, pivot, lift);
+        const floor = scene.heightAt(this.desired.x, this.desired.z) + LIFT_CLEARANCE;
+        if (this.desired.y < floor) {
+          this.desired.y = floor;
+          if (lift < 0) this.liftStop = -1;
+        }
+        // The look turns by the lift the camera got, the water's hold on a lowered one included.
+        tiltAbout(this.target, pivot, bearingX, bearingZ, elevationOver(this.desired, pivot) - base);
+      }
+      if (this.settled) {
+        liftAbout(this.camera.position, pivot, lift - this.appliedLift);
+        const camera = this.camera.position;
+        if (lift !== 0) camera.y = Math.max(camera.y, scene.heightAt(camera.x, camera.z) + LIFT_CLEARANCE);
+      }
+      this.appliedLift = lift;
     } else if (view === 'overview' || view === 'front' || view === 'behind' || view === 'side') {
       this.desired.set(focus.x + this.overviewSide * 70, 16, focus.z + 95);
       this.target.set(focus.x, 0, focus.z - 40);
@@ -279,7 +410,11 @@ export class SpectatorCamera {
       this.target.set(focus.x, surface - 0.2, focus.z - 60);
     }
     this.following = Boolean(follow) && isRideView(view);
-    if (!this.following) this.appliedSwing = this.swingAngle;
+    if (!this.following) {
+      this.appliedSwing = this.swingAngle;
+      this.appliedLift = this.liftAngle;
+      this.liftStop = 0;
+    }
     this.camera.position.lerp(this.desired, this.settled ? 1 - Math.exp(-3 * dt) : 1);
     this.settled = true;
     this.camera.lookAt(this.target);

@@ -24,7 +24,7 @@ describe('sticks (C1)', () => {
     expect(padSticks(pad, DEFAULT_STICK).steer).toBeCloseTo((0.5 - 0.15) / 0.85, 6);
     expect(padSticks(pad, DEFAULT_STICK).trim).toBeCloseTo((0.6 - 0.15) / 0.85, 6);
     expect(padSticks(pad, { ...DEFAULT_STICK, trimStick: 'left' }).trim).toBeCloseTo((0.9 - 0.15) / 0.85, 6);
-    expect(padSticks(undefined, DEFAULT_STICK)).toEqual({ steer: 0, trim: 0, swing: 0 });
+    expect(padSticks(undefined, DEFAULT_STICK)).toEqual({ steer: 0, trim: 0, swing: 0, lift: 0 });
   });
 
   // The owner, 2026-10-22: the right stick across swings the camera, positive right, whichever stick trims; a stick
@@ -37,9 +37,30 @@ describe('sticks (C1)', () => {
     expect(padSticks({ ...pad, kind: 'steam' }, DEFAULT_STICK).swing).toBeCloseTo((0.8 - 0.05) / 0.95, 6);
     expect(padSticks({ ...pad, axes: [0, 0, -0.1, 0] }, DEFAULT_STICK).swing).toBe(0);
     expect(padSticks({ ...pad, axes: [0, 0, -1, 0] }, DEFAULT_STICK).swing).toBe(-1);
-    // With trim on the left stick, the right stick's up and down do nothing, and its across still swings.
-    expect(padSticks({ ...pad, axes: [0, 0, 0, -0.9] }, { ...DEFAULT_STICK, trimStick: 'left' })).toEqual({ steer: 0, trim: 0, swing: 0 });
+    // With trim on the left stick, the right stick's up and down trim and swing nothing (they lift the camera, below),
+    // and its across still swings.
+    expect(padSticks({ ...pad, axes: [0, 0, 0, -0.9] }, { ...DEFAULT_STICK, trimStick: 'left' })).toMatchObject({ steer: 0, trim: 0, swing: 0 });
     expect(padSticks(pad, DEFAULT_STICK)).not.toHaveProperty('rotate');
+  });
+
+  // The owner, 2026-12-14 ("make it work"): the camera moves up and down too. With trim on the left stick the right
+  // stick's up and down are free, and raise and lower the camera, up positive. With trim on the right stick (the
+  // default) they stay trim's and lift nothing, so riding on the default sticks is unchanged.
+  it('lifts the camera with the right stick up and down when trim is on the left stick, and only then', () => {
+    const left = { ...DEFAULT_STICK, trimStick: 'left' as const };
+    const pad: PadState = { kind: 'standard', buttons: [], axes: [0, 0, 0, -0.8] };
+    expect(padSticks(pad, left).lift).toBeCloseTo((0.8 - 0.15) / 0.85, 6);
+    expect(padSticks({ ...pad, axes: [0, 0, 0, 1] }, left).lift).toBe(-1);
+    expect(padSticks({ ...pad, axes: [0, 0, 0, -0.1] }, left).lift).toBe(0);
+    expect(padSticks(pad, { ...left, stickResponse: 'precise' }).lift).toBeCloseTo(shapeAxis(0.8, 0.15, 'precise'), 9);
+    expect(padSticks({ ...pad, kind: 'steam' }, left).lift).toBeCloseTo((0.8 - 0.05) / 0.95, 6);
+    // Up and down on the right stick neither trim nor swing there; the left stick's up and down trim and lift nothing.
+    expect(padSticks(pad, left)).toMatchObject({ steer: 0, trim: 0, swing: 0 });
+    expect(padSticks({ ...pad, axes: [0, -0.8, 0, 0] }, left).lift).toBe(0);
+    expect(padSticks({ ...pad, axes: [0, -0.8, 0, 0] }, left).trim).toBeCloseTo((0.8 - 0.15) / 0.85, 6);
+    // Trim on the right stick, the default: its up and down trim, as before, and lift nothing.
+    expect(padSticks(pad, DEFAULT_STICK).lift).toBe(0);
+    expect(padSticks(pad, DEFAULT_STICK).trim).toBeCloseTo((0.8 - 0.15) / 0.85, 6);
   });
 
   it('gives the Steam Controller its own, smaller dead zone', () => {

@@ -88,6 +88,7 @@ export class Controls {
   /** The driving pad's left stick, raw (for the run switch's round dead zone). */
   private padStick: { x: number; y: number; kind?: PadKind } = { x: 0, y: 0 };
   private padSwingValue = 0;
+  private padLiftValue = 0;
   private padCrouchValue = 0;
   private padCompressValue = 0;
   private padSnapValue = 0;
@@ -318,6 +319,15 @@ export class Controls {
   }
 
   /**
+   * The camera's lift asked for this frame (the owner, 2026-12-14): the driving pad's right stick up and down with trim
+   * on the left stick, −1 to 1 after its dead zone and response, positive up; in every stage. Nothing with trim on the
+   * right stick (its up and down trim), while a menu is open, or on the keyboard and touch.
+   */
+  get cameraLift(): number {
+    return this.active ? this.padLiftValue : 0;
+  }
+
+  /**
    * `?beachWalk=run` (beach run round 2): the walk's direction and pace on land, as one vector whose length is the
    * pace (0-1). A pad's left stick gives it continuously, from its tilt past a round dead zone (the player's dead zone
    * and response, measured on the stick's whole tilt, so a diagonal is as fast as straight ahead): a slow walk, a walk,
@@ -414,6 +424,7 @@ export class Controls {
       this.padWalkForward = shapeAxis(-(pad?.axes[1] ?? 0), deadzone, settings.stickResponse);
       this.padStick = { x: pad?.axes[0] ?? 0, y: pad?.axes[1] ?? 0, kind: pad?.kind };
       this.padSwingValue = sticks.swing;
+      this.padLiftValue = sticks.lift;
       // LT by default: a trigger, so its travel is the depth asked for.
       this.padCrouchValue = this.padTravel(pads, 'crouch');
       this.padCompressValue = this.padTravel(pads, 'compress');
@@ -473,6 +484,7 @@ export class Controls {
     this.padWalkForward = 0;
     this.padStick = { x: 0, y: 0 };
     this.padSwingValue = 0;
+    this.padLiftValue = 0;
     this.padCrouchValue = 0;
     this.padCompressValue = 0;
     this.padSnapValue = 0;

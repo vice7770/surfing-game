@@ -515,6 +515,27 @@ describe('the ride request (P9)', () => {
     expect(left.controls.cameraSwing).toBeCloseTo((0.8 - 0.15) / 0.85, 6);
   });
 
+  // The owner, 2026-12-14 ("make it work"): with trim on the left stick, the right stick's up and down lift the camera,
+  // up positive, and trim nothing; with trim on the right stick, the default, they trim as before and lift nothing.
+  it('lifts the camera from the pad\'s right stick up and down when trim is on the left stick, and only then', () => {
+    const left = setup({ trimStick: 'left', stickResponse: 'linear', deadzoneSteam: 0.05, deadzoneGamepad: 0.15 });
+    left.setPads([{ buttons: Array.from({ length: 17 }, () => false), axes: [0, 0, 0, -0.8] }]);
+    left.controls.poll();
+    expect(left.controls.cameraLift).toBeCloseTo((0.8 - 0.15) / 0.85, 6);
+    expect(left.controls.rideRequest(1 / 60, true).trim).toBe(0);
+    left.controls.enabled = false;
+    expect(left.controls.cameraLift).toBe(0);
+    left.controls.enabled = true;
+    left.setPads([{ buttons: Array.from({ length: 17 }, () => false), axes: [0, 0, 0, 1] }]);
+    left.controls.poll();
+    expect(left.controls.cameraLift).toBe(-1);
+    const right = setup();
+    right.setPads([{ buttons: Array.from({ length: 17 }, () => false), axes: [0, 0, 0, -0.8] }]);
+    right.controls.poll();
+    expect(right.controls.cameraLift).toBe(0);
+    expect(right.controls.rideRequest(1 / 60, true).trim).toBeCloseTo((0.8 - 0.15) / 0.85, 6);
+  });
+
   it('ramps keys in over 0.2 s; opposite keys cancel, and unbound keys do nothing', () => {
     const { controls, key } = setup();
     key('keydown', 'KeyW');
