@@ -5,6 +5,25 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-14, about 17:31 UTC (surfer track): Vicente's "Yes, test the cue" (17:18 UTC). 3.9y, a later take-off cue on the bench, is dispatched.**
+  - **The work order:** `claude/later-cue` e11e270d (`docs/research/stability/later-cue/BRIEF.md`). The branch is his build b9a1e495 with `claude/stand-falls` 38015e61 merged in (e6d598b8, docs and the bench only).
+  - **The builder:** a fresh Opus builder at high effort, with no Fable. It is bench only, and nothing goes into his build or his address.
+  - **The arms:**
+    - today's 3.6 m/s cue as the control;
+    - the cue waiting for 4.0, 4.4 or 5.0 m/s through the water;
+    - a nose-down gate, whose threshold is set from the twin's new prone rows on seeds 1–10 and tested on seeds 11–20.
+
+    Each arm runs on the three drives, with `hisway` primary, on seeds 1–20.
+  - **The lines:**
+    - falls within 2 s at least halved;
+    - at most 4 lasting stands lost;
+    - no new 2–8 s falls.
+
+    Reported beside them: the stands lost to no stand (the trade-off), the delay, and the speed at +2 s.
+  - **Machine time:** about 2 h for `hisway`, then about 3 h for the other two drives. The checkpoint goes to the orchestration.
+  - **Records:**
+    - How the Surfer Moves v123 (1a424281; page 1797269416-17c1);
+    - the consult log, `claude/the-record` a2990115.
 - **Status, 2026-12-14, about 17:21 UTC (surfer track): 3.9x phase 1 is accepted. The falls just after a slow stand come mostly from the catch, not the balance. Whether to test a later take-off cue on the bench is with Vicente.**
   - **The checkpoint:** `claude/stand-falls` 38015e61 (`docs/research/stability/stand-falls/README.md`; registration c7dd75a3, pushed before the first run). The orchestration accepted it at 17:16 UTC.
   - **The result** (`hisway`, seeds 1–20: 109 stands, 22 falls before tS 2.0):
