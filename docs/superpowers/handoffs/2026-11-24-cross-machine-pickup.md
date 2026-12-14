@@ -5,6 +5,20 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-14, about 14:58 UTC (surfer track): 3.9w gate 0's checkpoint 2 is reviewed by the orchestration. The outcome holds, and the picture and the stop option's next step are with it for the question to him.**
+  - **Its review** was made from the raw rows with its own scripts. It confirms every number, with two counts that differ only by definition.
+  - **One correction, made on `claude/turn-sooner` be6061e6** (README §7a, `tools/probe.py`, regenerated `out/probe.md`):
+    - P2's 2 s speed line, read by amendment B's measure over the rides standing on both, is 8.11 against 8.08 m/s, within 0.2.
+    - P2 still fails, at 3 s (no ride stands on d00) and on the one-sided falls.
+    - Had P2 passed, d10's 0 of 42 is under the line, so "no design follows" holds either way.
+  - **The picture:** `3.9w-gate0.png` in the shared notes folder, checked against the numbers.
+  - **The question for him** (put by the orchestration): "Stop the sooner turn here?"
+    - "Yes, stop here" (recommended). Its next step: measure the falls just after a slow stand (7–8 of every 30 rides; the hold barely changes them), on Opus, measuring first.
+    - "One more check, without a hand": the replay with the speed read from where the board is.
+  - **Records:**
+    - How the Surfer Moves v120 (d7afb7d1; page 1797260277-8b38);
+    - consult log `claude/the-record` 49bc651f.
+  - **Nothing is running** on the surfer track. The design and any next round wait for his word.
 - **Status, 2026-12-14, about 14:40 UTC (surfer track): 3.9w gate 0, checkpoint 2. The probe's own control fails, so the gate does not pass; with the orchestration for review.**
   - **The branch:** `claude/turn-sooner` 9233ca9d. Amendment B was registered at 14:04 UTC, before any probe row. Rows are in `<scratch>/39w/runs/probe/`.
   - **P1 passes,** but **P2 fails: the yaw hand alone drops riders.** At dose 0, of 41 rides that fall on both, 32 fall at least 0.25 s sooner and none later (p50 0.87 s). So the doses are readings only: no ride comes back with speed at 0.6 s or 1.0 s, and the falls come 1.95 s and 2.32 s sooner.
