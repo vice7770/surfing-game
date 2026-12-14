@@ -22,7 +22,7 @@ Nothing under `src` is changed. Labels: [M] measured on the bench's rows, [C] co
    saves is the carve's own loss, kept at its own time [I].
 5. **The hold does what 3.9v found, and the turn is no sooner for it.** With the hold on, the climbs reach keep-pace
    (`tk`) on 37 of 42 against 24 off. The fall before `tk` drops from 18 to 4 [M]. The time from full lock to `tk`
-   is 2.38 s on against 2.22 s off [M], beside 3.9h's 2.20 s. The rider's delay, the ledger's parts 1 and 2, is
+   is 2.38 s on against 2.22 s off [M], beside 3.9h's 2.20 s. Those medians are over different rides; paired on the 24 rides that reach `tk` on both arms it is 2.22 s on each (§4a.4). The rider's delay, the ledger's parts 1 and 2, is
    0.98 s against 0.85 s.
 6. **The controls pass.**
    - R0: the bench is 3.9v phase 2's, row for row.
@@ -129,6 +129,39 @@ tables, with every arrival and its speed: [out/gate.md](out/gate.md).
   or more, on any way and either falls setting. At 1.2 s one does on soft. Every arrival counted above is on a ride
   whose measured record ends in a fall within 4 s of the label. The table by dose and way is in
   [out/gate.md](out/gate.md).
+
+## 4a. Notes on checkpoint 1, added at the orchestration's review
+
+*Added 2026-12-14 at 14:09 UTC, while the probe ran. The orchestration recounted checkpoint 1 from the rows with
+its own replay, written from `replay.py`'s documented rule, and confirmed every number the decision uses.*
+
+1. **Footnote: strict with no falls (cells reported only).** With `dvmoved` and `nofall` together, `replay.py`'s code
+   reads `S[min(j, n - 1)]['dv']` while i < n. So on the steps between a ride's own fall and the read-ahead
+   (i < n ≤ j), it holds the ride's last measured change of speed. Its docstring says the median of the standing rides
+   is used past the last standing frame.
+   - The cells above follow the code: strict with no falls, at 0.6, 1.0 and 1.2 s, is on 3, 5, 11 and off 2, 6, 10.
+   - Read by the docstring (the orchestration's replay), they are on 2, 4, 11 and off 3, 4, 9 [I].
+   - Nothing decides on these cells.
+   - 3.9h's published strict count with no falls (8 of 42) was made the same way, by the code: this round's `dose.py`
+     on 3.9h's rows gives the same 8.
+2. **Strict clears the line only at 1.2 s sooner:** 10 of 42 on and 5 off [I].
+   - With the on arm's 2.38 s p50 from full lock to `tk`, that is keeping pace about 1.2 s after full lock [C]. The
+     plan aimed at 0.6 s sooner, keeping pace at 1.6 s or less.
+   - 3.9s's own record ([snap-pivot README](https://github.com/vice7770/surfing-game/blob/claude/snap-pivot/docs/research/stability/snap-pivot/README.md),
+     §1 and its table) puts its sketch's board on course "1.24 to 1.46 s after the stick, against today's 2.20 s".
+   - On the strict reading, the turn would need to be over about as soon as 3.9s's fastest sketch (1.24 s, the full
+     50° lean with the weight eased back) [I].
+3. **Every lenient arrival is on a ride that fell anyway.** 40 of 42 climbs fall within 4 s of the label on both arms
+   [M]. The 19 soft arrivals at 1.0 s are all on those rides: the replay brings them back 0.00–1.87 s before their
+   shifted fall (the coordinator's recount). So the probe decides whether a forced sooner turn changes the falls as
+   well as the speed. Its A.4 (new falls both ways) is reported with the same prominence as its count.
+4. **A caution on 2.38 s against 2.22 s from full lock to `tk`.**
+   - The two medians come from different survivors: 37 rides on against 24 off, because the hold brings 13 more to `tk`.
+   - They do not show the hold slowing the turn. Paired on the 24 rides that reach `tk` on both arms, the time is
+     2.22 s on each, and the paired difference is 0.00 s p50 [M]. 22 of the 24 are equal to the frame: the hold does
+     not act before `tk` on them.
+   - The higher median on the on arm is the 13 climbs the hold carries to `tk`. Off, those fall before it, and they
+     come round later.
 
 ## 5. The line and the decision (§3.3, §3.4)
 
