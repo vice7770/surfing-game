@@ -32,8 +32,13 @@
   - **Still running:** pass 3, the other two drives (`compress:straight`, `none:straight`), runs from 19:43 to about 20:55 UTC; the orchestration says to let it finish.
     - On 3.9x's rows the three drives share cue, pop, stand and no-stand cause on all 290 waves. So only which stands last can differ by drive.
     - The builder writes the README after pass 3.
-  - **His question,** sent by the orchestration with `3.9y-cue.png`: "Study the pop-up" (recommended; measure first, Opus at high effort) against going back to the turn and its speed.
-    - Usage was 94 % weekly at 19:55 UTC, resetting on 2026-12-15 at 14:00 UTC. W5's question is with him too.
+  - **His question,** sent by the orchestration at 19:58 UTC with `3.9y-cue.png`, after it checked the picture: which round runs first.
+    - The options:
+      - the wave top, W5's bench builder: the orchestration's recommendation. It is his latest complaint (no speed at the top after a turn), he already said yes to that round, and note 2 shows every 2–8 s fall on `hisway` is a stall;
+      - the pop-up study: measure first, Opus at high effort, bench only, with the shorter pop-up as a probe knob.
+    - The one he does not pick comes back to him after the reset.
+    - Usage was 94 % weekly at 19:55 UTC, resetting on 2026-12-15 at 14:00 UTC, so probably only one round fits before then.
+    - Nothing is dispatched before his word.
     - If the pop-up study goes ahead, its brief cites a source for "real pop-ups take about 0.8 s". It judges by kept board, stand made and falls before 2 s, not by the 8 s count.
   - **Records:**
     - How the Surfer Moves v124 (df5b5a60; page 1797278353-09ac);
