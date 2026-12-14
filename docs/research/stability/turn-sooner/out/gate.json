@@ -299,7 +299,75 @@
  },
  "line": 9,
  "decision": "3. only soft at the line or over (soft 19 >= 9, strict 3 < 9): the probe, after the coordinator's word",
- "probe": null,
+ "probe": {
+  "arm": "yaw",
+  "line": 9,
+  "n": 42,
+  "P1": {
+   "on": {
+    "n": 42,
+    "equal": 42,
+    "pass": 42
+   },
+   "d00": {
+    "n": 42,
+    "equal": 0,
+    "pass": 42
+   },
+   "d06": {
+    "n": 42,
+    "equal": 2,
+    "pass": 42
+   },
+   "d10": {
+    "n": 42,
+    "equal": 4,
+    "pass": 42
+   }
+  },
+  "P2": false,
+  "points": {
+   "on": {
+    "shift": null,
+    "a8": 0,
+    "arrived": 0,
+    "stood4": 2,
+    "a8_stood4": 0,
+    "L1": 0
+   },
+   "d00": {
+    "shift": 0.0,
+    "a8": 0,
+    "arrived": 0,
+    "stood4": 0,
+    "a8_stood4": 0,
+    "L1": 0
+   },
+   "d06": {
+    "shift": 0.6,
+    "a8": 0,
+    "arrived": 0,
+    "stood4": 0,
+    "a8_stood4": 0,
+    "L1": 0
+   },
+   "d10": {
+    "shift": 1.0,
+    "a8": 0,
+    "arrived": 0,
+    "stood4": 0,
+    "a8_stood4": 0,
+    "L1": 0
+   }
+  },
+  "slip_fires": {
+   "d00": false,
+   "d06": false,
+   "d10": false
+  },
+  "decision": "P2 fails: d10's 0 is a reading only, not a decision",
+  "note": "measured on the probe's own rows by replay.py's measured() [M]; the forced sooner turn by the yaw hand inside the solve"
+ },
  "note": "3.9w gate 0: arrivals back within 6 m of the crest at 8 m/s or more, within 4 s of the label, of the climb drives' first climbs (replay [I]; 3.9h replay.py). curves[way][falls|nofall][shift s] (falls: the arm's own falls); \"0.0\" is nothing changed, \"own\" each ride's own delay.",
  "h39_A0": {
   "source": "3.9h's own rows (2026-12-11, A0, no hold), read by this round's dose.py [C]; 3.9h published soft 0, 2, 11, 15, 17, 20 and no fall 3, 11, 25, 31, 33, 32 at 0.2-1.2 s, which these equal",

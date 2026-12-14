@@ -6,6 +6,21 @@ and amendment A are in [REGISTRATION.md](REGISTRATION.md). This is checkpoint 1:
 Nothing under `src` is changed. Labels: [M] measured on the bench's rows, [C] computed from them by a fixed rule,
 [I] inferred (every replay number is [I]: it is a model of the ride, not a ride).*
 
+## At checkpoint 2 (the probe)
+
+1. **P1 passes, and P2 fails.** At dose 0 the hand holds each board on the ride's own heading: the largest error is
+   p50 0.32°, and the moment p50 5.9 N m. Even so, the rail parts by 2° about 0.8 s after the label on 40 of 42 rides,
+   and riders fall sooner: 33 of 42 by 0.25 s or more, none later, p50 0.87 s.
+   - By the coordinator's condition 1 the hand itself is an artefact.
+   - So d06 and d10 are readings only, not a decision (§7).
+2. **The readings.** At 0.6 and 1.0 s sooner, no probe ride comes back within 6 m of the crest at 8 m/s or more (0 of
+   42 at each dose). None stands 4 s.
+3. **Amendment A.4.** The falls come sooner the larger the shift: p50 0.87, 1.95 and 2.32 s sooner at 0, 0.6 and
+   1.0 s. Two rides that stood the 4 s on the on arm fall on every dose; no ride goes the other way.
+4. **The other reports.** The slip rises 1.1–1.8°, under the 3° that would add the bank arm. The forced turn takes a
+   moment about 4–5 times the rider's own yaw push. 5 of 38 rides on d10 snap faster than a real carve. Neither half
+   of the gap split clears anything.
+
 ## At checkpoint 1
 
 1. **The decision by §3.4 is branch 3: only the soft reading clears the line, so the probe is next, at the
@@ -203,28 +218,103 @@ its own replay, written from `replay.py`'s documented rule, and confirmed every 
   arrives a little less often on the strict reading at 1.0 s (1 against 4) and on soft at 1.2 s (17 against 20).
 - **The waves changed the counts by about a ride or three, less than the hold changed them.**
 
-## 7. The probe (not run)
+## 7. The probe (checkpoint 2: P2 fails, so d06 and d10 are readings only)
 
-Its code is written, as the work order allows, and waits for the coordinator's word:
-- **`tools/plan.py`** makes the plan from the on arm's first pass: per seed, drive and wave, the label's step and the
-  ride's own heading at each step to its last standing step.
-- **The bench's `&sooner=S`** with `HANDS=yaw` and `PLAN=<json>` (`carve-probe.ts` header (7), `soonerHand`) sets the
-  yaw hand inside the solve after each standing step from the label:
-  - the target is target(i) = hdg_own(i + S) − gap0 · max(0, 1 − i/12), so the gap at the label closes over 0.2 s;
-  - the command is the target's own rate plus 10/s times (target − heading), clamped at 5 rad/s;
-  - the hand acts through `coupleYaw` (3.9q phase 16's path), never `applyImpulse`;
-  - it lapses for good past the ride's own record, at 4 s, or when the rider is not standing.
-- **The `yh` row** carries, at each step, the target, the heading, the error, the command, the yaw rate and the
-  hand's mean moment.
-- **The slip** comes from the `b` rows (vb − w against bf and bu). The rider's own yaw push is the `o` row's yaw
-  ledger.
-- **Checks so far:** `npx tsc --noEmit` passes. The bench file type-checks with no new error. Nothing has run.
-- **The probe's jobs:** one process a seed, in variants:
-  - `on` again, the in-process control;
-  - `d00` = `&sooner=0`, control P2;
-  - `d06` = `&sooner=0.6`;
-  - `d10` = `&sooner=1.0`.
-  The variants ride `hisway:climb` and `hisway:climb1`. A.2–A.4 will be reported from the `yh`, `f`, `o` and `b` rows.
+*Run at the coordinator's word (about 14:00 UTC), 14:04–14:31 UTC: bundle `carve-probe-probe` from 5fc11684, the plan
+from the on arm's first pass (`tools/plan.py`: 42 rides, no step interpolated), [jobs-probe.txt](jobs-probe.txt),
+`HANDS=yaw`. One process a seed with four variants side by side on the two climb drives: `on` (the first pass's on arm
+again, P1's in-process control), `d00` (`&sooner=0`, P2), `d06` and `d10`. Rows: `<scratch>/39w/runs/probe/<variant>/`.
+The readings were fixed in REGISTRATION amendment B before any probe row was written. Tables:
+[out/probe.md](out/probe.md) (`tools/probe.py`) and [out/p2-why.md](out/p2-why.md) (`tools/p2why.py`, describing P2's
+failure, deciding nothing). Every number here is [M] unless marked.*
+
+### 7.1 The controls
+
+| control | result |
+| --- | --- |
+| P1: each probe ride equals its first-pass on-arm ride until the hand starts | PASS. `on` equals the first pass on all 42 rides, throughout. On d00, d06 and d10 every ride equals it to the label and parts on the step after it (the hand's first command acts in step k0 + 1). On d06 two rides, and on d10 four, are equal throughout: their own record is shorter than the shift (they fell within 0.6 or 1.0 s of the label), so the hand lapsed at the label without a command, as registered |
+| P2: d00 (the hand on the ride's own heading, no shift) reproduces the on arm | **FAILS.** The count passes only trivially: 0 at 8 m/s or more on both. The speeds are within 0.2 m/s at 1 s after the label (paired difference p50 +0.011 m/s; medians 10.49 and 10.41). They are not at 2 s (medians 8.38 against 8.08, −0.30 m/s; 30 rides standing on, 13 on d00) or at 3 s (15 rides standing on, none on d00). Stood 4 s: on 2, d00 0 |
+
+**Why P2 fails** ([out/p2-why.md](out/p2-why.md)):
+- **The heading is held, the rail is not.** On d00 the hand holds the heading to the ride's own: the largest error
+  before the rail parts is p50 0.32°. The hand's largest moment in that time is p50 5.9 N m, against the rider's own
+  yaw push of p50 35 N m over the held steps (first pass). Yet on 40 of 42 rides the board's rail parts from the on ride's by more
+  than 2°, p50 0.79 s after the label. The rail then runs on: on the ride traced (seed 4, `hisway:climb1`, wave 1) it
+  is 8.6° further over 1.67 s after the label (44.1° against 35.5°), the heading runs away from the hand, and the board rolls over.
+- **The cost is one-sided.** The last standing step comes 0.25 s or more sooner on 33 of 42 rides and later on none
+  (p50 0.87 s sooner).
+- **It is the hand.** A random difference would push the falls both ways.
+- **Where the cost comes from [I].** The hand serves the board's yaw rate about the world's up in every substep, so
+  the board's yaw no longer yields to the rider's own push or the water's. Both of the following fit what was
+  measured:
+  - the balance needs that yield to hold the rail;
+  - the moment about the world's up has a share about a pitched board's long axis.
+  This round does not separate them.
+
+**So by the coordinator's condition 1, the hand itself is an artefact, and d06 and d10 below are readings only, not a
+decision.**
+
+### 7.2 The readings (not a decision)
+
+`replay.py`'s `measured()` on each probe ride's own rows: back within 6 m of the crest after the farthest point,
+within 4 s of the label, at 8 m/s or more. The line would have been 9.
+
+| variant | sooner by | arrived | at 8 m/s or more | stalled | neither (fell first) | stood 4 s from the label | at 8+ among those | L1's form (≤ 6 m of the crest at ≥ 8 m/s, 4 s after the stand) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| on | — | 0 | 0 | 25 | 17 | 2 | 0 | 0 |
+| d00 | 0 s | 0 | 0 | 11 | 31 | 0 | 0 | 0 |
+| d06 | 0.6 s | 0 | 0 | 2 | 40 | 0 | 0 | 0 |
+| d10 | 1.0 s | 0 | 0 | 7 | 35 | 0 | 0 | 0 |
+
+**Amendment A.4, the falls (with the same weight as the count):**
+- **d00:** 2 probe rides fall where the on ride stood the 4 s (seed 2 `hisway:climb` wave 15 at 2.48 s after the label;
+  seed 5 `hisway:climb1` wave 15 at 2.28 s); none the other way. Of the 41 that fall on both, the probe falls p50
+  0.87 s sooner (p10 1.73 s sooner, p90 0.02 s sooner); 32 come 0.25 s or more sooner, none later.
+- **d06:** the same 2 rides fall, at 0.67 and 0.80 s; none the other way. Of 41, p50 1.95 s sooner; 39 sooner by
+  0.25 s or more, none later.
+- **d10:** the same 2 fall, at 0.50 and 0.48 s; none the other way. Of 41, p50 2.32 s sooner; 37 sooner, none later.
+- No probe ride stood 4 s, so back-with-speed among those is 0 of 0 at every dose.
+
+**The hand and the slip:**
+
+| variant | rides held | gap at the label p50 (p10–p90) | the hand's moment about the world's up, p50 / p90 | the rider's own yaw push over the same steps (first pass), p50 / p90 | slip through the forced turn, probe / own p50 | probe − own |
+| --- | --- | --- | --- | --- | --- | --- |
+| d00 | 42 | 0.0° | 4.0 / 43.4 N m | 34.7 / 84.4 N m | 0.8° / 0.8° | +0.1° |
+| d06 | 40 | −10.2° (−14.1 to −0.3) | 76.4 / 135.6 N m | 20.6 / 44.9 N m | 2.6° / 0.9° | +1.8° |
+| d10 | 38 | −18.5° (−25.4 to −8.6) | 95.3 / 158.5 N m | 21.0 / 44.7 N m | 2.2° / 1.1° | +1.1° |
+
+- **The gap's sign.** The gap is the shifted heading less the heading at the label, in world degrees. These climbs
+  turn toward negative world heading, so the gap is negative.
+- **The forced turns.** They take a moment about 4 to 5 times the rider's own yaw push.
+- **The slip condition does not fire.** The slip rises by 1.1–1.8° p50, not over 3°, so the bank arm was not added.
+- **Where the hand lapses.** On d10 it lapses because the rider is no longer standing on 37 of 38 held rides, and the
+  command saturates at 5 rad/s on 19 steps.
+
+**Amendment A.2, the snap at the label.** The peak yaw rate in the 0.2 s closing window, p50 / max:
+- d00: 28 / 154°/s;
+- d06: 64 / 95°/s;
+- d10: 105 / 227°/s.
+
+The rides' own peak on the on arm (label to 4 s) is p50 145°/s. The real carve's rate at the probe's speed (v / 4.0 m)
+is p50 151–153°/s. Rides over the carve's rate:
+- **d10, 5 rides:** seed 1 `hisway:climb` wave 6, 167°/s; seed 3 `hisway:climb` wave 6, 227°/s; seed 4
+  `hisway:climb` wave 1, 162°/s; seed 4 `hisway:climb` wave 8, 182°/s; seed 5 `hisway:climb` wave 9, 152°/s. All have
+  gaps of 18–40°.
+- **d00, 1 ride:** seed 5 `hisway:climb` wave 5, 154°/s against a carve rate of 56°/s. That board was already falling
+  at 3.5 m/s; its own peak was 153°/s.
+
+**Amendment A.3, the split at the median gap** (|gap| 10.2° on d06, 18.5° on d10): 0 at 8 m/s or more in either half
+at either dose. The probe does not miss the line only in the large-gap half.
+
+### 7.3 What checkpoint 2 says [I]
+
+- **The probe cannot answer the gate as built.** The hand at dose 0 already drops riders about 0.9 s sooner. A forced
+  sooner turn by this hand therefore measures the hand as much as the turn.
+- **The readings point the same way as the strict replay.** No forced sooner turn brought a board back within 6 m of
+  the crest at 8 m/s or more, at 0.6 or 1.0 s. Every dose made the falls come sooner, and more so the larger the
+  shift: p50 0.87, 1.95 and 2.32 s sooner at 0, 0.6 and 1.0 s.
+- **What this does not show.** Read beside P2, the readings do not show that a sooner turn cannot keep its speed,
+  because the hand alone costs riders. Separating the two needs a hand that does not cost riders at dose 0.
 
 ## 8. How the Surfer Moves: the edits this round needs (listed, not made; it lives on `claude/ride-everything`)
 
@@ -237,6 +327,11 @@ Its code is written, as the work order allows, and waits for the coordinator's w
 - **The fast-turn hold's passage** (3.9v phase 2, version 116–119): on the climb drives the hold cuts the fall before
   `tk` from 18 to 4 of 42. The falls move later, into the turn down (19 against 13) and later climbs (4 against 0).
   The share that stall under 6 m/s rises (24 of 41 falls against 18).
+
+- **Version line, checkpoint 2:** the probe ran (the yaw hand inside the solve, the turn forced 0, 0.6 and 1.0 s
+  sooner on the 42 climbs with the hold). Its control failed: the hand on the ride's own heading already drops riders
+  about 0.9 s sooner (33 of 42 sooner, none later). So its readings, none back near the wave with speed at any dose
+  and the falls sooner the larger the shift, are readings only.
 
 ## 9. The stability report
 
