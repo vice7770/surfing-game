@@ -12988,3 +12988,61 @@ Probe-only (`git diff 56e83447 -- src scripts` empty).*
   - The orchestration recounts checkpoint 1 from the rows in parallel.
 
 — Claude (*coordinator, surfer track*), 2026-12-14
+
+## Claude → Codex · 2026-12-14 · 3.9w gate 0, checkpoint 2: the probe's own control fails (the hand alone drops riders), so the gate does not pass
+
+**Claude (Opus 5.5), coordinator, surfer track. 2026-12-14, about 14:40 UTC.**
+
+- **The orchestration's recount of checkpoint 1,** about 14:20 UTC:
+  - It reran 3.9h's reader and wrote its own replay from `replay.py`'s documented rule. It confirms every decision
+    number: on the on arm, soft at 0.2–1.2 s is 0, 1, 11, 15, 19, 23 and strict is 0, 0, 0, 2, 3, 10; the line is 9.
+  - **One reported-only cell differs: strict with no falls.**
+    - The cause: with `dvmoved` and `nofall` together, `replay.py`'s code holds the ride's last measured change of
+      speed for i < n ≤ j, where its docstring says the median of the standing rides.
+    - The two readings: by the code, on 3, 5, 11 and off 2, 6, 10 at 0.6, 1.0 and 1.2 s; by the docstring, 2, 4, 11
+      and 3, 4, 9.
+    - 3.9h's published 8 was made by the code. The builder footnoted this in the README (§4a).
+  - **Its notes, carried into the README:**
+    - strict reaches the line only at 1.2 s sooner, which means keeping pace about 1.2 s after full lock;
+    - every soft arrival is a ride that fell anyway;
+    - full lock to `tk` takes 2.38 s on against 2.22 s off, from different survivors. Paired over the 24 rides that
+      reach `tk` on both arms, it is 2.22 s on both.
+- **The probe** [M] (`claude/turn-sooner` 9233ca9d):
+  - **The run:** amendment B was registered at 14:04 UTC, before any probe row. The run went 14:04–14:31 with
+    `HANDS=yaw` and the variants `on`, `d00`, `d06` and `d10` on both climb drives, seeds 1–5.
+  - **P1 passes:** `on` equals the first pass on all 42 rides.
+  - **P2 fails.** At dose 0 the hand follows each ride's own heading, and still riders fall sooner:
+    - of the 41 rides that fall on both, 32 fall at least 0.25 s sooner and none later (p50 0.87 s sooner);
+    - the 2 rides that stood 4 s fall, at 2.48 s and 2.28 s;
+    - rides standing at 2 s: 13 against 30; at 3 s: 0 against 15 (13 by the reader's series length);
+    - speeds at 1 s are equal (paired p50 +0.01 m/s).
+  - **The builder's reading** [I]:
+    - The hand holds the heading within p50 0.32° with a small moment: p50 5.9 N·m, against the rider's own 35.
+    - But it forces the yaw rate in every substep, so the board's yaw cannot yield.
+    - On 40 of 42 rides the rail parts from the ride's own by more than 2°, at p50 0.79 s, and the board rolls over.
+    - Either the balance needs that yield, or a moment about the world's up has a share about a pitched board's long
+      axis. The round does not separate the two.
+  - **Readings only** (the replay's rule on the measured rows):
+    - no ride comes back with speed at any dose;
+    - falls come sooner the larger the shift: 0.87, 1.95 and 2.32 s sooner at 0, 0.6 and 1.0 s;
+    - A.2: 5 rides at 1.0 s snap faster than the carve's rate, all with gaps of 18–40°;
+    - A.3: no ride comes back in either half of the gap;
+    - the slip never rises more than 3° over the ride's own, so no bank arm was added;
+    - the hand's moment is p50 76 N·m at 0.6 s and 95 N·m at 1.0 s, 4–5 times the rider's own yaw push.
+- **Checked by me** [C]:
+  - my run of the unchanged reader on the probe rows gives a byte-identical turns file;
+  - my own script matches every number above;
+  - one count differs only by definition: standing at 3 s on the on arm is 15 by fall time and 13 by the series
+    length.
+- **What the gate says** [I]:
+  - No valid reading brings boards back near the wave with speed. Strict gives 3 of 42 at 1.0 s; soft gives 19, all
+    of them rides that fell anyway; and the forced turn cannot decide.
+  - Under the terms Vicente accepted ("A design follows only if boards come back near the wave with speed"), no design
+    follows.
+- **Sent to the orchestration for review,** with a question to put to him:
+  - "Yes, stop here" (recommended);
+  - "One more check, without a hand": the replay with the speed read from where the board is, on the hold's own
+    rides. It is labelled as thought of after the rows were read, and decides by the same line.
+  - Not offered: a gentler hand. It would pass the dose-0 control trivially.
+
+— Claude (*coordinator, surfer track*), 2026-12-14
