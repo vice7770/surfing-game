@@ -1,10 +1,19 @@
 # Wave Pool controls and Gemini player
 
-## Reproduce the two gamepad runs
+## Test the Wave Pool on a gamepad
 
 On `codex/pool-surf-parity`, run `npm ci` in a fresh checkout, then `npm run check:pool-pad`. No API key is needed. This diagnostic can report a fall and still exit successfully. Use the existing `src/wave/pool/PoolRide.test.ts` suite for rideability assertions.
 
-The two input sequences use the default DualSense mapping through `Controls.poll` and `rideRequest`. They run on the CPU with the Front steering direction, a 1.8 m Peeling wave, mid tide, no wind, a regular stance and no pocket reflex. The first paddles from launch. The second lets 530 simulation steps pass and presses Triangle to retry from the normal lineup. Both double-press R2, press Cross, then press R2 again to compress. The retry also uses the right stick for trim.
+For a manual run, choose the 1.8 m Peeling wave, mid tide, calm wind, regular stance and Front camera. Double-press R2 and hold to sprint from the lineup. Press Cross when the pop-up prompt appears, release R2, then squeeze it again once standing. Steer gently left for about half a second, straighten, then draw a longer left turn at the bottom of the face. Ease the stick a little to the right as the lip comes overhead and return to neutral.
+
+The diagnostic replays four input sequences through the default DualSense bindings in `Controls.poll` and `rideRequest`. It uses the CPU and disables the pocket reflex.
+
+| Run | What it checks |
+| --- | --- |
+| `comparison` | Same inputs as the side-by-side video, with Cross at step 223 and fresh compression at step 308. |
+| `delayed` | A 100 ms gap between R2 presses, Cross at step 234 and slightly gentler steering. |
+| `first` | The earlier first-wave recording, with a different second turn. |
+| `retry` | Historical runner-only retry after 530 steps with right-stick trim. This leaves the machine running. Solo Peeling in the app restarts the machine and board together, so use a fresh launch to reproduce the in-game retry. |
 
 Each frame is one 60 Hz simulation step starting at zero after any wait. The pop frame is fixed for a comparison across revisions. The `cue` column records whether the HUD was offering a pop-up on that step. `popSpeedMps` measures horizontal board speed over ground just before the press. `covered` includes partial cover while standing. `inside` requires all three rendered points (hips, chest and head) to be above the face with the sheet overhead on that same step. `longestSeconds` is the longest consecutive run of those steps. The camera and AI have no role in this diagnostic.
 

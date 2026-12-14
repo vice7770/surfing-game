@@ -555,6 +555,7 @@ export class SurfZoneRunner {
         ...(config.snapDepth ? { snapDepth: config.snapDepth } : {}), ...(config.snapStamp ? { snapStamp: config.snapStamp } : {}), ...(config.agile ? { agile: config.agile } : {}), ...(config.legDrive ? { legDrive: config.legDrive } : {}), ...(config.hull ? { hull: config.hull } : {}), ...(config.railSuction ? { railSuction: config.railSuction } : {}), ...(config.compressPull ? { compressPull: config.compressPull } : {}), ...(config.carveFlex ? { carveFlex: config.carveFlex } : {}), ...(config.snapLegs ? { snapLegs: config.snapLegs } : {}), ...(config.snapCross ? { snapCross: config.snapCross } : {}), ...(config.legPower ? { legPower: config.legPower } : {}), ...(config.rider ? { rider: config.rider } : {}), ...(config.feltFrame ? { feltFrame: config.feltFrame } : {}), ...(config.kneeRoom ? { kneeRoom: config.kneeRoom } : {}), ...(config.stanceReach ? { stanceReach: config.stanceReach } : {}), ...(config.ankleLimit ? { ankleLimit: config.ankleLimit } : {}), ...(config.ankleRange ? { ankleRange: config.ankleRange } : {}), ...(config.bankClamp ? { bankClamp: config.bankClamp } : {}), ...(config.askCap ? { askCap: config.askCap } : {}), ...(config.stanceDeep ? { stanceDeep: config.stanceDeep } : {}), ...(config.deepen ? { deepen: config.deepen } : {}), ...(config.buoyFrame ? { buoyFrame: config.buoyFrame } : {}), ...(config.waterHeel ? { waterHeel: config.waterHeel } : {}), ...(config.mountAgree ? { mountAgree: config.mountAgree } : {}), ...(config.riderBody ? { riderBody: config.riderBody } : {}), ...(config.riderCost ? { riderCost: config.riderCost } : {}), ...(config.plantFloor ? { plantFloor: config.plantFloor } : {}), ...(config.deckHollow ? { deckHollow: config.deckHollow } : {}),
         ...(config.snapUpturn ? { snapUpturn: config.snapUpturn } : {}),
       });
+      if (this.simulation.poolWave) this.session.rider.resumeSprintLine = true;
       this.board = this.session.board;
     } else if (options.board) {
       this.board = new BoardBody(config.duckBody === 'old' ? { submerged: 'old' } : {});
@@ -927,6 +928,10 @@ export class SurfZoneRunner {
   get cue(): boolean {
     const { session } = this;
     if (!session || session.phase !== 'prone') return false;
+    const pool = this.simulation.poolWave;
+    // The ordinary planing cue can fire while still slower than the
+    // machine, or persist after the paddler has run down onto the flat.
+    if (pool) return !!this.wave && this.wave.speedShoreward >= pool.takeOffSpeed && inTakeOffWindow(this.wave);
     return session.rider.popUpCue || (this.wave !== undefined && inTakeOffWindow(this.wave));
   }
 

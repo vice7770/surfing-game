@@ -704,14 +704,19 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       horizontal = Math.min(MAX_PROFILE, (kh * Math.cosh(k * height)) / Math.sinh(kh));
       vertical = Math.sinh(k * height) / Math.sinh(kh);
     }
-    out.flowX = u * horizontal;
-    out.flowZ = w * horizontal;
-    out.flowY = rise * vertical;
     if (poolWave) {
+      const bedFactor = out.regime === 'profile' ? kh / Math.sinh(kh) : 1;
+      poolWave.sampleCurrent(out, height / depth, u, w, horizontal, bedFactor, this.cells, this.weights);
+      vertical = height / depth;
+      out.flowY = rise * vertical;
       // The prescribed face steepens independently of the transport grid.
       // Follow its material surface at the top and the sloped bed at the bottom.
       const bedFlow = -(out.bedNormalX * out.flowX + out.bedNormalZ * out.flowZ) / out.bedNormalY;
       out.flowY += vertical * (out.slopeX * out.flowX + out.slopeZ * out.flowZ) + (1 - vertical) * bedFlow;
+    } else {
+      out.flowX = u * horizontal;
+      out.flowZ = w * horizontal;
+      out.flowY = rise * vertical;
     }
     if (roller && roller.lensAt(x, z, this.lens)) applyLens(out, y, this.lens, roller.options.voidMean, u, w, this.options.froth !== 'old');
     if (contact && out.waterFloorY !== undefined) this.lipFlow(out);

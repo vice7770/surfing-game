@@ -150,6 +150,18 @@ describe.each([1.5, 1.8])('Peeling tube at %s m', (height) => {
     }
   });
 
+  it('carries the paddler shoreward above the return current on the approaching shoulder', () => {
+    const { water, solver, update } = channel();
+    update(23);
+    const out = createWaterSample();
+    const z = origin.z - 10 + 5;
+    const i = solver.cellIndex(0, z);
+    expect(solver.qz[i]).toBeLessThan(0);
+    water.sampleAt(0, water.surfaceAt(0, z), z, out);
+    expect(out.flowZ).toBeGreaterThan(0.1);
+    expect(out.flowX).toBeCloseTo(-0.18 * out.flowZ, 8);
+  });
+
   it('samples the same partial-depth plume as the ocean, including its clear water below', () => {
     const { water, ocean, update, aeration } = channel();
     update(20);
@@ -174,6 +186,13 @@ describe.each([1.5, 1.8])('Peeling tube at %s m', (height) => {
     water.addReaction(x, z, 1025, 0, 0);
     const changed = velocity();
     expect(changed).toBeLessThan(0);
+    // The wake mixes below the board. Its whole discharge is still there.
+    let discharge = 0;
+    for (let k = 0; k < 128; k++) {
+      const y = -3 + 3 * (k + 0.5) / 128;
+      discharge += 3 * water.sampleAt(x, y, z, createWaterSample()).flowX / 128;
+    }
+    expect(discharge).toBeCloseTo(-0.25, 4);
     for (const across of [0, 1]) for (const along of [-201, -200]) {
       expect(solver.qx[solver.cellIndex(across, along)]).toBeCloseTo(-0.25, 9);
     }

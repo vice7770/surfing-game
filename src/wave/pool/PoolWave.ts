@@ -125,7 +125,11 @@ class Profile {
       y += this.bore * (1 - smooth(Math.abs(q) / (q < 0 ? BORE_RISE : BORE_FALL))
         - RETURN_SHARE * (1 - smooth(Math.abs(d - RETURN_CENTER) / RETURN_RADIUS)));
     }
-    return y - this.depression * (1 - smooth((r - SHOULDER) / (END - SHOULDER)));
+    return y - this.drawdown(r);
+  }
+
+  drawdown(r: number): number {
+    return this.depression * (1 - smooth((r - SHOULDER) / (END - SHOULDER)));
   }
 
   slope(d: number): number {
@@ -177,7 +181,12 @@ export class PoolWave {
     return new PoolWave(focus, POOL_BARREL_FACES[size]);
   }
 
+  /** The machine overtakes a sub-crest-speed board during the push up.
+   * Keep the same speed relative to √(g H) on the taller setting. */
+  readonly takeOffSpeed: number;
+
   constructor(readonly focus: { x: number; z: number }, readonly height: number) {
+    this.takeOffSpeed = SPEED * Math.sqrt(height / POOL_BARREL_FACES.small);
     this.front = 1.5 * height / Math.tan(20 * Math.PI / 180);
     this.curtain = new PoolCurtain((x, z, jx, _jy, jz) => this.receive(x, z, jx, jz));
   }
@@ -221,8 +230,49 @@ export class PoolWave {
     return p.level(z - p.crest);
   }
 
-  /** Exact surface and cover at a body substep. Return ∂η/∂t (m/s).
-   * PhysicalSurfWater reconstructs the flow from the same cells as the ocean. */
+  /**
+   * Resolve the driven wave and return flow at height t (bed 0, surface 1).
+   * u,w are the solver's depth averages. The surface pulse is evaluated at
+   * the contact, so sampling across a steep face doesn't smear the crest.
+   */
+  sampleCurrent(
+    out: WaterSample, t: number, u: number, w: number, horizontal: number, bedFactor: number,
+    cells: ArrayLike<number>, weights: ArrayLike<number>,
+  ): void {
+    // Separate the body's retained discharge from the machine. It is already
+    // in u,w and must appear exactly once in the reconstructed column.
+    let wakeX = 0, wakeZ = 0;
+    if (this.solver && this.reactions.size) {
+      for (let k = 0; k < 4; k++) {
+        const i = cells[k];
+        const reaction = this.reactions.get(i);
+        if (!reaction || this.solver.h[i] <= 0.01) continue;
+        wakeX += weights[k] * reaction.x / this.solver.h[i];
+        wakeZ += weights[k] * reaction.z / this.solver.h[i];
+      }
+    }
+    u -= wakeX;
+    w -= wakeZ;
+
+    // The cubic shear has zero mean. Below mid-depth, join it to the ocean
+    // bed velocity without changing its integral. The lower-half bump has
+    // unit integral (∫ q²(1-q)² dt = 1/60) and vanishes at both ends.
+    const q = Math.max(0, 1 - 2 * t);
+    const bump = 60 * q * q * (1 - q) ** 2;
+    const base = smooth(q) - 0.25 * bump; // 1 at bed, zero mean
+    const shear = 1 - 4 * (1 - t) ** 3 + 3 * q * q - 0.5 * bump;
+    const mean = SPEED * out.surfaceY / (Math.max(0.7, out.waterDepth) * (1 + SKEW * SKEW));
+    const carrier = mean + (out.flowZ - mean) * shear;
+    const bed = (bedFactor - 1) * base;
+    // Keep the grid correction below the riding layer. A quarter of a
+    // board impulse follows the ocean profile, the rest mixes downwards.
+    const correction = base + bump;
+    const wake = 0.25 * horizontal + 0.75 * (1 - shear + bed);
+    out.flowX = -SKEW * carrier + (u + SKEW * mean) * correction + u * bed + wakeX * wake;
+    out.flowZ = carrier + (w - mean) * correction + w * bed + wakeZ * wake;
+  }
+
+  /** Exact surface, surface current and cover at a body substep. Return ∂η/∂t (m/s). */
   sampleSurface(x: number, y: number, z: number, out: WaterSample, time = this.time): number {
     const p = this.at(x, z, time);
     const d = z - p.crest;
@@ -230,10 +280,18 @@ export class PoolWave {
     const slope = p.slope(d);
     out.breaking = p.white(d);
     const nearLip = p.age > 0 && p.age < 2.6 && d > -0.2 && d < 4.5 && y > surface;
+    // The machine draws down the whole section for volume balance. The
+    // upper layer travels with the positive pulse until the lip mixes it.
+    const h = Math.max(0, surface - out.bedY);
+    const lift = surface + p.drawdown(Math.abs(d));
+    const pulse = SPEED * lift / ((POOL.terraceDepth + lift) * (1 + SKEW * SKEW));
+    const mean = SPEED * surface / (Math.max(0.7, h) * (1 + SKEW * SKEW));
+    const mixed = 0.22 * smooth((p.age + 0.85) / 0.8);
+    out.flowZ = pulse + (mean - pulse) * mixed;
+    out.flowX = -SKEW * out.flowZ;
     const eps = 0.002;
     const across = (this.surfaceAt(x + eps, z, time) - this.surfaceAt(x - eps, z, time)) / (2 * eps);
     const rise = (this.surfaceAt(x, z, time + eps) - this.surfaceAt(x, z, time - eps)) / (2 * eps);
-    const h = Math.max(0, surface - out.bedY);
     out.waterDepth = h;
     out.wet = h > 0.01;
     out.surfaceY = Math.max(surface, out.bedY);

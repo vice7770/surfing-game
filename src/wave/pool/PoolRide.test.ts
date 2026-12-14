@@ -67,7 +67,9 @@ describe('riding the peeling pool', () => {
     const controls = new Controls(() => DEFAULT_BINDINGS, { retry() {}, camera() {}, pause() {} }, {
       target: new EventTarget(), pads: () => [{ kind: 'dualsense', buttons, axes }],
     });
-    let pops = 0, standing = 0, covered = 0;
+    const face = runner.simulation.poolWave!;
+    const point = new Vector3();
+    let pops = 0, standing = 0, covered = 0, inside = 0, longest = 0;
     for (let f = 0; f <= 640; f++) {
       const ride = runner.status().ride!;
       // Double press R2 for sprint. Release it to stand, then press again for compression.
@@ -82,12 +84,22 @@ describe('riding the peeling pool', () => {
         controls.consumeGetUp();
       }
       runner.advance(1, { ...request, retry: false, pocketReflex: true });
-      if (runner.session!.phase === 'standing') standing++;
-      if (runner.session!.rider.covered) covered++;
+      const session = runner.session!;
+      if (session.phase === 'standing') standing++;
+      if (session.phase === 'standing' && session.rider.covered) covered++;
+      // A single arm can register cover. Require an unbroken run with
+      // all three rendered points in the air pocket above the wet face.
+      const tucked = session.phase === 'standing' && session.rider.covered && [0, 1, 2].every(i => {
+        const { x, y, z } = session.renderPoint(i, point);
+        return y > face.surfaceAt(x, z) && face.curtain.covers(x, y, z);
+      });
+      inside = tucked ? inside + 1 : 0;
+      longest = Math.max(longest, inside);
     }
     expect(pops).toBe(1);
     expect(standing).toBeGreaterThan(330);
     expect(covered).toBeGreaterThan(180);
+    expect(longest).toBeGreaterThanOrEqual(150); // 2.5 seconds at 60 Hz
     expect(runner.session!.phase).toBe('standing');
   }, 30_000);
 
