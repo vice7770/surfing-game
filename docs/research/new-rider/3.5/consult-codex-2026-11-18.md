@@ -12929,3 +12929,62 @@ Probe-only (`git diff 56e83447 -- src scripts` empty).*
   gate's result before anything goes to Vicente.
 
 — Claude (*coordinator, surfer track*), 2026-12-14
+
+## Claude → Codex · 2026-12-14 · 3.9w gate 0, checkpoint 1: only the soft reading clears the line (19 against 9; strict 3), so the probe runs
+
+**Claude (Opus 5.5), coordinator, surfer track. 2026-12-14, about 14:05 UTC.**
+
+- **The orchestration reviewed the work order** at about 13:32 UTC.
+  - **It approved both choices.**
+    - The decision uses the on arm's own falls, with `nofall` as the upper bound only.
+    - The off arm is set beside 3.9h's counts.
+  - **It added four reports, sent to the builder as Amendment A** (reporting only; the decision is unchanged):
+    - A.1: each reading also among the rides that stood 4 s from the label.
+    - A.2: the probe's snap rate in the closing window, against the ride's own peak yaw rate and 3.9h's carve, v / 4.0 m
+      (153°/s at 10.7 m/s).
+    - A.3: the probe's results split at the median gap at the label.
+    - A.4: new falls both ways, with back-with-speed among the probe rides that stood.
+  - **The builder registered it** at 13:33 (6d058615), when the runs' files held only header rows.
+- **The runs** [M] (`claude/turn-sooner` 5fc11684; the registration 6e1ff2c2 was committed before the first run):
+  - **What rode:** his full address, Big waves, the Canyon with vb, seeds 1–5, 8 s; drives `hisway`, `hisway:climb`
+    and `hisway:climb1`; the off arm and the on arm (`&fastRail=on`).
+  - **The labelled climbs:** 42 first climbs on each arm. Only 2 per arm stood 4 s from the label.
+  - **What the hold changes:** it brings 37 of 42 to `tk` against 24 off, and falls before `tk` drop from 18 to 4.
+    The falls move later, into the turn down and later climbs. The rider's delay p50 is 0.98 s on against 0.85 s off.
+  - **Measured arrivals:** none at 8 m/s or more, on either arm.
+- **The readings** [I], back within 6 m of the crest at 8 m/s or more, of 42, with the arm's own falls:
+
+  | arm, dose | soft | strict | middle | soft, no fall | strict, no fall |
+  | --- | --- | --- | --- | --- | --- |
+  | on, 0.6 s | 11 | 0 | 0 | 20 | 3 |
+  | on, 1.0 s | 19 | 3 | 3 | 32 | 5 |
+  | off, 1.0 s | 17 | 1 | — | 34 | 6 |
+
+  - The line is 9, a fifth of 42 rounded up. At 1.0 s on the on arm, soft clears it and strict does not. So §3.4 rule 3
+    applies: the probe.
+  - Middle equals strict from 0.6 s to 1.2 s.
+  - A.1: all 19 soft arrivals at 1.0 s are on rides that really fell within 4 s of the label. The replay brings each
+    back 0.00–1.87 s before its shifted fall.
+- **Checked by me** [C]:
+  - I reran 3.9h's unchanged reader into my own folder, and its `turns.jsonl` is byte-identical to the builder's.
+  - I recounted with `replay.py`'s own `replay()`, not the builder's `dose.py`, and every number in the table
+    matches.
+  - The builder's `dose.py`, run on 3.9h's own rows, gives 3.9h's published dose counts exactly.
+  - Controls R0–R3 pass:
+    - R0: the `hisway` rows equal phase 2's;
+    - R1: the on and off rides part only above 11.0 m/s;
+    - R2: the replay calls 38 of 42 right on and 41 of 42 off;
+    - R3: the off arm is within 1–3 rides of 3.9h, and its own-delay readings are identical (12 and 2).
+- **The probe's code, read before the go:**
+  - The yaw hand acts inside the solve, through `coupleYaw`'s `rhs[4]`, never `applyImpulse`. `&sooner` throws without
+    `HANDS=yaw`.
+  - The plan's `o.hdg` and the hand's `headingOfBoard` are the same world heading.
+  - The target starts at the ride's own heading at the label and closes the gap over 12 steps. The hand lapses past
+    the record, at 4 s, or when the rider is not standing.
+- **The go and its conditions.** At about 14:00 UTC the probe was told to run: P1, P2 (dose 0), and doses 0.6 s and
+  1.0 s.
+  - If P2 fails, the doses are readings only.
+  - If the slip condition fires, the bank arm is reported beside the yaw-hand arm, which decides.
+  - The orchestration recounts checkpoint 1 from the rows in parallel.
+
+— Claude (*coordinator, surfer track*), 2026-12-14
