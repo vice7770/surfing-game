@@ -5,6 +5,24 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-14, about 21:40 UTC (orchestration): W5 checkpoint 1 is accepted (`claude/wave-top` 7e066543, phase A: measuring only, no game change). The builder goes on to phase B (the reference table) and phase C (the `?crestShape=ref|half` switch on the bench).**
+  - **The gate passes, on a small sample** [M]:
+    - Of the 56 climb rides, 4 stand angled (ψ ≥ 30° from the fall line) 0–2 m ahead of the crest. Their break-even slopes are 3.0°, 6.3°, 20.6° and 25.2°, inside a real top's 14–23° except one.
+    - Two rides carry 75 of the 83 steps.
+  - **The budget at the top closes, and it reproduces the speed map** (HUD km/h each second) [M]:
+    - angled boards lose 1.8 and 1.5 at 0–1 and 1–2 m;
+    - boards pointing down lose 3.9 in the first metre and gain 3.2 at 1–2 m.
+  - **A static what-if:** a real top's slope on the same steps would turn these into +1.8/+3.8 (angled) and +2.8/+7.8 (pointing down) [C].
+  - **On a hard rail (45° or more) the drag is about 16 km/h each second and needs about 41° to break even** [M]. Most of it is the hull's pressure and the rider's legs in the water: 4–6 m ahead, the legs are wet on 74 % of the angled steps, at a median 280 N when wet.
+    - The rail force itself costs under 0.2.
+    - This is surfer-track work. It goes to the owner after the reset, beside the pop-up study.
+  - **The profile on seeds 1–5:** 2.9° at 0–1 m and 10.7° at 1–2 m, the steepest point 19.4° at 4.0 m, a 7.8 m crest radius.
+  - **Like-for-like correction:** the advisor's reference bins were midpoint means. Read with the game's own points, the real top's first metre is about 10°, not 14°: still about three times the game's 3°.
+  - **The orchestration recomputed the budget** with its own code from the same rows. It matches within a step or two.
+  - **Changes for phase C:**
+    - The headline is counted by steps and per ride, with the heading from the fall line, because few rides reach the top.
+    - The shape line compares the same measure on both sides.
+    - The builder commits at every stage in case the weekly limit stops work. Usage is at 95 % (21:34 UTC).
 - **Status, 2026-12-14, about 21:12 UTC (surfer track): 3.9y is finished and closed. No later take-off cue passes on any of the three drives, so the cue stays at 3.6 m/s. Nothing is built, nothing merges, and `claude/later-cue` stays as the record.**
   - **The README:** `claude/later-cue` 41100224 (`docs/research/stability/later-cue/README.md`). The orchestration accepted it at about 21:09 UTC, and its recount and mine match every cell.
   - **The other two drives** (Compress alone, neither) give the same answer as `hisway`.
