@@ -17,6 +17,13 @@
 //       revR), `lr` (left, right), `climbs`, `straight`, `inout`, `hand`, `pump` (all of `way:`), and `x39` (`none:straight`).
 //   (4) An `x` row after the `f` row on the `hand` and `pump` drives only: `hk` the hand key sent, `hs` the side the hand
 //       reaches for (`handSide`, 0 none), and the front pump's own read-out as 3.9p's `fp` object had it.
+//   (5) The let-go test (stance-table/LET-GO.md), after the merge of Vicente's build b4a0dd21:
+//       - the env's `OWNER_ADDRESS` replaces `OWNER` (unset, `OWNER` as it was), and `bothHeld` is in `RIDER_KEYS`;
+//       - the drives `lg:<arm>:<drive>`, Vicente's way with L2 (the crouch at 1) and R2 (Compress at 1) held from C_AT:
+//         `r2` R2 alone; `l2` L2 alone; `both` both; `tall` R2 alone, let go at TURN_AT; `crouch` both, R2 let go at TURN_AT;
+//         `xm1`, `x0`, `x1`, `x2` both, R2 let go 0.1 s before, with, 0.1 s and 0.2 s after the stick changes sides
+//         (TURN_AT + turnFor). <drive>: `left`, `right`, `rev`, `revR`, as `way:`'s;
+//       - `&only=letgo` takes them all; a `k` row after the `f` row on them only: `l2`, `r2` the two keys sent.
 // 3.9z phase 2 (rider-water/REGISTRATION-p2.md §5): one read-only key, `CAPROW=on`, and nothing else. Unset, nothing is
 //   read or written. Set, a wrapper of `AttachedRider.captureStep` calls the original with its own arguments, then reads
 //   (on the step's last call, so the last substep) the inputs the capture point read, in the board's axes (x across,
@@ -584,7 +591,7 @@ type Any = any;
 const DEG = 180 / Math.PI;
 const STEP = 1 / 60;
 const G = 9.81;
-const OWNER = '?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on';
+const OWNER = process.env.OWNER_ADDRESS ?? '?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on';
 const MODE = process.env.MODE ?? 'tw';
 const EXTRA = process.env.EXTRA ?? '&cueLater=on&plantFloor=6';
 const C_AT = Number(process.env.C_AT ?? 0.2);
@@ -623,7 +630,7 @@ const emit = (line: unknown): void => {
 // The scripts.
 // ---------------------------------------------------------------------------------------------------------------
 type Stance = 'none' | 'crouch' | 'compress' | 'snap';
-interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; gate?: { speed?: number; drop?: number }; letGo?: number; pattern?: 'rev' | 'long'; sline?: number; climb?: boolean; angleDeg?: number; free?: boolean; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; bankDeg?: number; bankBody?: number; leanDeg?: number; push?: { axis: 'rail' | 'nose'; M: number }; remount?: 'full' | 'board' | 'rider'; value?: number; inout?: boolean; act?: 'hand' | 'pump' }
+interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; gate?: { speed?: number; drop?: number }; letGo?: number; pattern?: 'rev' | 'long'; sline?: number; climb?: boolean; angleDeg?: number; free?: boolean; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; bankDeg?: number; bankBody?: number; leanDeg?: number; push?: { axis: 'rail' | 'nose'; M: number }; remount?: 'full' | 'board' | 'rider'; value?: number; inout?: boolean; act?: 'hand' | 'pump'; keys?: { l2: boolean; r2: boolean; off?: 'press' | number } }
 function parseScript(full: string): Script {
   // 3.6b amendment 0.11: `<script>~ramp|~in|~out`, the steer's shape (the keys' AxisRamp in and out, in only, out only).
   const [name, shape] = full.split('~');
@@ -654,6 +661,19 @@ function parseScriptBase(name: string): Omit<Script, 'shape'> {
       ...(dr === 'rev' || dr === 'revR' ? { pattern: 'rev' as const } : {}),
       ...(dr === 'climb' || dr === 'climb1' ? { sline: dr === 'climb1' ? 1.0 : 0.5, climb: true } : {}),
       ...(dr === 'inout' ? { inout: true } : {}), ...(dr === 'hand' || dr === 'pump' ? { act: dr } : {}),
+    };
+  }
+  // The let-go test (header (5)).
+  const lgMatch = /^lg:(r2|l2|both|tall|crouch|xm1|x0|x1|x2):(left|right|rev|revR)$/.exec(name);
+  if (lgMatch) {
+    const [, arm, dr] = lgMatch;
+    const cross: Record<string, number> = { xm1: -0.1, x0: 0, x1: 0.1, x2: 0.2 };
+    if (arm in cross && !dr.startsWith('rev')) throw new Error(`${name}: the crossing's arms ride the reversals`);
+    const off = arm === 'tall' || arm === 'crouch' ? ('press' as const) : cross[arm];
+    return {
+      name, stance: 'none', steer: dr === 'left' || dr === 'rev' ? 1 : -1, trim: 'release', twin: false,
+      ...(dr.startsWith('rev') ? { pattern: 'rev' as const } : {}),
+      keys: { l2: arm !== 'r2' && arm !== 'tall', r2: arm !== 'l2', ...(off !== undefined ? { off } : {}) },
     };
   }
   if (name === 'twin') return { name, stance: 'none', steer: 0, trim: 'none', twin: true };
@@ -709,6 +729,11 @@ function stanceInput(script: Script, standing: boolean, since: number, held = st
   const dipped = DIP > 0 && (script.stance === 'compress' || script.stance === 'crouch') && since >= TURN_AT - DIP && since < TURN_AT + DIP_BACK;
   if (script.stance !== 'none' && held && since >= C_AT && !(script.letGo !== undefined && since >= TURN_AT - script.letGo) && !dipped
     && !(script.inout && (since < IN_AT - 1e-9 || since >= OUT_AT - 1e-9))) out[script.stance] = script.value ?? 1;
+  if (script.keys && held && since >= C_AT) {
+    const { l2, r2, off } = script.keys;
+    if (l2) out.crouch = 1;
+    if (r2 && !(off !== undefined && since >= (off === 'press' ? TURN_AT : TURN_AT + turnFor + off))) out.compress = 1;
+  }
   const span = script.pattern ? 2 * turnFor : turnFor;
   const sign = script.pattern === 'rev' && since >= TURN_AT + turnFor ? -1 : 1;
   let target = script.steer !== 0 && standing && since >= TURN_AT && since < TURN_AT + span ? sign * script.steer : 0;
@@ -1857,6 +1882,8 @@ const RIDER_KEYS = [
   'deepPicture', 'deepScope', 'slipShare', 'slipEnd',
   // 3.9v phase 2: the fast-turn hold.
   'fastRail',
+  // The let-go test: both stances held, the deeper one counts.
+  'bothHeld',
 ] as const;
 function organicMode(): void {
   const SEED = Number(process.env.SEED ?? 1);
@@ -1912,7 +1939,7 @@ function organicMode(): void {
     const onlyRaw = new URLSearchParams(vSearch).get('only');
     const GROUPS: Record<string, RegExp> = {
       LR: /^hisway:(left|right)$/, rise: /^release0(:(left|right))?$/, turns: /^way:\w+:(left|right|rev|revR)$/, lr: /^way:\w+:(left|right)$/,
-      climbs: /^way:\w+:climb1?$/, straight: /^way:\w+:straight$/, inout: /^way:\w+:inout$/, hand: /^way:\w+:hand$/, pump: /^way:\w+:pump$/, x39: /^none:straight$/,
+      climbs: /^way:\w+:climb1?$/, straight: /^way:\w+:straight$/, inout: /^way:\w+:inout$/, hand: /^way:\w+:hand$/, pump: /^way:\w+:pump$/, x39: /^none:straight$/, letgo: /^lg:/,
     };
     if (onlyRaw !== null && !(onlyRaw in GROUPS)) throw new Error(`variant ${entry}: only=${Object.keys(GROUPS).join('|')}`);
     const only = onlyRaw !== null ? SCRIPTS.map((s) => s.name).filter((s) => GROUPS[onlyRaw].test(s)) : undefined;
@@ -2910,6 +2937,7 @@ function organicMode(): void {
       if (attached && rider.todayAt !== undefined && t >= rider.todayAt - 0.5) emit({ kind: 'tw', wave: trial.index, t: r(t), ph: session.phase, vW: r(vThrough(board, water).vW, 3) });
     } else if (rider.standAt !== undefined && (attached || rider.fellAt === undefined)) {
       emit({ kind: 'f', script: rider.script.name, wave: trial.index, t: r(t), tS: r(t - rider.standAt), ...frameRow(session, water, input as unknown as Record<string, unknown>) });
+      if (rider.script.keys) emit({ kind: 'k', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), l2: stance.crouch ?? 0, r2: stance.compress ?? 0 });
       if (rider.script.act) emit({ kind: 'x', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...actRow(session, input as unknown as Record<string, unknown>) });
       const o = onsetRow(session);
       if (o) emit({ kind: 'o', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...o });
