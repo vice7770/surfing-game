@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { appendFileSync } from 'node:fs';
-import { ShaderLib, type Material, type WebGLProgramParametersWithUniforms } from 'three';
+import { ShaderLib, ShaderMaterial, type Material, type Mesh, type WebGLProgramParametersWithUniforms } from 'three';
 import { describe, expect, it } from 'vitest';
 import { EdgeBand } from './EdgeBand';
 import { FarFieldOcean } from './FarFieldOcean';
@@ -18,9 +18,37 @@ import type { WaterLook } from './water/waterLook';
  * more. `PRINT_PROGRAMS=<file>` writes each off program's hash there, to compare with another revision's (run this file there).
  */
 function compiled(material: Material): { vertex: string; fragment: string; key: string } {
-  const shader = { uniforms: {}, vertexShader: ShaderLib.physical.vertexShader, fragmentShader: ShaderLib.physical.fragmentShader };
+  const whole = material instanceof ShaderMaterial ? material : ShaderLib.physical;
+  const shader = { uniforms: {}, vertexShader: whole.vertexShader, fragmentShader: whole.fragmentShader };
   material.onBeforeCompile(shader as unknown as WebGLProgramParametersWithUniforms, undefined as never);
   return { vertex: shader.vertexShader, fragment: shader.fragmentShader, key: material.customProgramCacheKey() };
+}
+
+/**
+ * The names starting as `ours` that a program uses where they are not declared: outside the block that declares them, or
+ * not at all. Vitest has no GPU, and a program that fails to compile leaves its mesh undrawn with only a console line.
+ */
+function undeclared(program: string, ours: RegExp): string[] {
+  const code = program.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, ' ');
+  const scopes = [new Set([...code.matchAll(/#define\s+(\w+)/g)].map((match) => match[1]))];
+  const missing = new Set<string>();
+  // What the parentheses before a block declare (a function's parameters, a loop's counter) belongs to that block.
+  let pending: string[] = [];
+  let depth = 0, declaring = -1, before = '';
+  for (const [token] of code.matchAll(/[A-Za-z_]\w*|\S/g)) {
+    const declares = /^(float|int|uint|bool|[iub]?vec[234]|mat[234]|[iu]?sampler\w+)$/.test(before) || (before === ',' && declaring === depth);
+    if (token === '{') { scopes.push(new Set(pending)); pending = []; declaring = -1; }
+    else if (token === '}') { scopes.pop(); declaring = -1; }
+    else if (token === '(') depth += 1;
+    else if (token === ')') depth -= 1;
+    else if (token === ';') { declaring = -1; if (depth === 0) pending = []; }
+    else if (/^[A-Za-z_]/.test(token) && before !== '.') {
+      if (declares) { if (depth > 0) pending.push(token); else scopes[scopes.length - 1].add(token); declaring = depth; }
+      else if (ours.test(token) && !pending.includes(token) && !scopes.some((scope) => scope.has(token))) missing.add(token);
+    }
+    before = token;
+  }
+  return [...missing];
 }
 
 const samplers = (program: { vertex: string; fragment: string }) =>
@@ -45,10 +73,13 @@ function programs(source: SurfaceSource): Record<string, { vertex: string; fragm
     out[`water ${look}`] = compiled(water.mesh.material);
     out[`edge band ${look}`] = compiled(new EdgeBand(water, far).mesh.material);
     if (look === 'rich') {
-      out['roller front'] = compiled(new RollerFrontMesh(water.materialUniforms).mesh.material as Material);
+      const front = new RollerFrontMesh(water.materialUniforms);
+      out['roller front'] = compiled(front.mesh.material as Material);
+      out['foam clumps'] = compiled((front.mesh.children[0] as Mesh).material as Material);
       const curl = new SpillingCurlMesh(water.materialUniforms);
       curl.setLook?.(look);
       out['curl'] = compiled(curl.mesh.material as Material);
+      out['lip mist'] = compiled((curl.mesh.children[0] as Mesh).material as Material);
     }
   }
   return out;
@@ -69,7 +100,8 @@ describe('the steep pocket in the water\'s programs', () => {
     pocketLook.on = true;
     try {
       const on = programs({ ...canyon, writePocket: (into) => into.fill(0) });
-      for (const name of ['water classic', 'water rich', 'edge band classic', 'edge band rich', 'roller front', 'curl']) {
+      expect(Object.keys(on).sort()).toEqual(['curl', 'edge band classic', 'edge band rich', 'foam clumps', 'lip mist', 'roller front', 'water classic', 'water rich']);
+      for (const name of Object.keys(on)) {
         expect(on[name].vertex, name).toContain('pocketShift(');
         expect(on[name].key, name).toContain('-pocket');
         expect(samplers(on[name]), name).toBe(samplers(off[name]));
@@ -79,10 +111,29 @@ describe('the steep pocket in the water\'s programs', () => {
       expect(rich.vertex).toContain('transformed.z += vPocketShift;');
       expect(rich.vertex.split('vec4 pocketAt = pocketShift( waterXZ );').length).toBe(2);
       expect(rich.fragment.split('waterSurfaceSample.yz = pocketSlope( pocketAt, waterSurfaceSample.yz );').length).toBe(2);
-      expect(on['roller front'].vertex).toContain('transformed.z += pocketShift( vec2( rfX, rfZ0 ) ).x;');
+      expect(on['roller front'].vertex).toContain('rfPocketShift = pocketShift( vec2( rfX, rfZ0 ) ).x;');
+      expect(on['roller front'].vertex).toContain('transformed.z += rfPocketShift;');
       expect(on['curl'].vertex).toContain('transformed.z += pocketShift( vWaterWorld.xz ).x;');
     } finally {
       pocketLook.on = false;
+    }
+  });
+
+  it('declares what it uses where it uses it, with the map and without', () => {
+    // As it was at the steep pocket's first checkpoint: the front's place, known only inside the block that builds a patch.
+    expect(undeclared('void main() { if ( on ) { float rfX = 1.0; } z += pocketShift( vec2( rfX ) ); }', /^(rf|pocket)/)).toEqual(['pocketShift', 'rfX']);
+    expect(undeclared('float rfAt( float rfX ) { for ( int rfN = 0; rfN < 4; rfN ++ ) { float rfA = 1.0, rfB = rfA; } return rfX; }', /^rf/)).toEqual([]);
+    const ours = /^(rf[A-Z]|vRf|pocket|vPocket)/;
+    for (const on of [false, true]) {
+      pocketLook.on = on;
+      try {
+        for (const [name, program] of Object.entries(programs(on ? { ...canyon, writePocket: (into) => into.fill(0) } : canyon))) {
+          expect(undeclared(program.vertex, ours), `${name} vertex, pocket ${on ? 'on' : 'off'}`).toEqual([]);
+          expect(undeclared(program.fragment, ours), `${name} fragment, pocket ${on ? 'on' : 'off'}`).toEqual([]);
+        }
+      } finally {
+        pocketLook.on = false;
+      }
     }
   });
 });

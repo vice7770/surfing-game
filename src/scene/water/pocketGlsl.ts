@@ -4,6 +4,7 @@
  * normal is the sea's own slope carried through the map. The lanes arrive as two uniform arrays (no texture: the Canyon's
  * water has no unit to spare). Programs built without the pocket are byte for byte what they were.
  */
+import type { ShaderMaterial } from 'three';
 import {
   AHEAD, BACK, EDGE_DOWN, EDGE_UP, POCKET_HEAD, POCKET_LANES, POCKET_LANE_SPACING, POCKET_LANE_STRIDE, POCKET_SLOTS, POCKET_SLOT_FLOATS,
   SMOOTH_FADE, SMOOTH_FROM, SMOOTH_HALF,
@@ -117,7 +118,25 @@ export function withPocketWater(shader: { vertexShader: string; fragmentShader: 
     .split(SLOPE_LINE).join(`vec4 pocketAt = pocketShift( vWaterWorld.xz );\n  ${smoothed('waterSurfaceSample', 'waterCarvedCubic', 'vWaterWorld.xz', 'pocketAt')}\n  waterSurfaceSample.yz = pocketSlope( pocketAt, waterSurfaceSample.yz );\n  ${SLOPE_LINE}`);
 }
 
-/** A mesh placed on the water (the roller's front, the curl): its vertex moved with the water whose place is `xz`. */
+/** A mesh placed on the water (the curl): its vertex moved with the water whose place is `xz`. */
 export function pocketVertexShift(xz: string): string {
   return `transformed.z += pocketShift( ${xz} ).x;`;
+}
+
+/** `added` put in after `line` of a program; none to be found is a fault here, not a mesh left undrawn in the browser. */
+export function afterLine(program: string, line: string, added: string): string {
+  if (!program.includes(line)) throw new Error(`The steep pocket needs this line of the program: ${line}`);
+  return program.replace(line, () => `${line}\n${added}`);
+}
+
+/**
+ * Sprites that ride on the water with a program wholly their own (the foam's clumps, the lip's mist): after `line`, which
+ * places one at `point`, it is moved across shore with the water whose place is `xz`.
+ */
+export function movePocketSprites(material: ShaderMaterial, name: string, { line, point, xz }: { line: string; point: string; xz: string }): void {
+  material.onBeforeCompile = (shader) => {
+    if (!pocketLook.on) return;
+    shader.vertexShader = afterLine(shader.vertexShader, line, `  ${point}.z += pocketShift( ${xz} ).x;`).replace('void main() {', () => `${pocketPars}\nvoid main() {`);
+  };
+  material.customProgramCacheKey = () => `breakline-${name}${pocketProgramKey()}`;
 }

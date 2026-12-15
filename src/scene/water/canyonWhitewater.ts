@@ -1,5 +1,6 @@
 import { BufferAttribute, InstancedBufferGeometry, Mesh, ShaderMaterial } from 'three';
 import { waterHeightPars } from '../WaterSurface';
+import { movePocketSprites } from './pocketGlsl';
 
 // Each roller patch carries overlapping whorls in three groups: the rolling
 // head, smaller clumps on the face and fine spray lofted at touchdown. All
@@ -157,6 +158,7 @@ export function createCanyonWhitewater(uniforms: Record<string, { value: unknown
     uniforms, vertexShader, fragmentShader, transparent: true, depthTest: true, depthWrite: false,
   }));
   mesh.name = 'Canyon whitewater';
+  movePocketSprites(mesh.material, 'canyon-whitewater', { line: 'vec3 centre = vec3( xz.x, waterHeightAt( xz ) + h * above, xz.y );', point: 'centre', xz: 'xz' });
   mesh.frustumCulled = false;
   return mesh;
 }

@@ -1,4 +1,4 @@
-import { pocketLook, pocketPars, pocketProgramKey, pocketVertexShift } from './water/pocketGlsl';
+import { afterLine, pocketLook, pocketPars, pocketProgramKey } from './water/pocketGlsl';
 import { keepCompiledUniforms } from './water/keptUniforms';
 import {
   BufferAttribute, DataTexture, FloatType, FrontSide, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, MeshStandardMaterial, RGFormat,
@@ -726,11 +726,13 @@ export class RollerFrontMesh {
         .replace('#include <common>', `#include <common>\n${frontVertexPars(old)}`)
         .replace('#include <beginnormal_vertex>', frontBeginNormal(old, this.canyonFoam))
         .replace('#include <begin_vertex>', 'vec3 transformed = rfPosition;');
-      // The steep pocket: the front moves across shore with the water it lies on.
+      // The steep pocket: the front moves across shore with the water it lies on. Its place on the water is known only in
+      // the block that builds a drawn patch, so the shift is taken there and kept outside it.
       if (pocketLook.on) {
-        shader.vertexShader = shader.vertexShader
-          .replace('#include <common>', `#include <common>\n${pocketPars}`)
-          .replace('vec3 transformed = rfPosition;', `vec3 transformed = rfPosition;\n${pocketVertexShift('vec2( rfX, rfZ0 )')}`);
+        shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n${pocketPars}`);
+        shader.vertexShader = afterLine(shader.vertexShader, 'vec3 rfPosition = vec3( 0.0, -1.0e4, 0.0 );', 'float rfPocketShift = 0.0;');
+        shader.vertexShader = afterLine(shader.vertexShader, 'float rfZ0 = rfCrest + rfXi * rfLen;', 'rfPocketShift = pocketShift( vec2( rfX, rfZ0 ) ).x;');
+        shader.vertexShader = afterLine(shader.vertexShader, 'vec3 transformed = rfPosition;', 'transformed.z += rfPocketShift;');
       }
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>\n${frontFragmentPars(old)}${this.canyonFoam ? canyonFoamPars : ''}`)

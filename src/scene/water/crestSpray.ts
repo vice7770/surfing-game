@@ -3,6 +3,7 @@ import {
   InterleavedBufferAttribute, Mesh, ShaderMaterial,
 } from 'three';
 import type { CurlRibbon } from '../SpillingCurlMesh';
+import { movePocketSprites } from './pocketGlsl';
 
 const FANS = 10;
 const vertexShader = /* glsl */ `
@@ -118,6 +119,7 @@ export class CrestSpray {
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 1;
     this.mesh.name = 'Canyon crest spray';
+    movePocketSprites(this.mesh.material, 'canyon-crest-spray', { line: 'if ( source.w < 0.015 ) return;', point: 'source', xz: 'source.xz' });
   }
 
   update(ribbon: CurlRibbon, points: number): void {
