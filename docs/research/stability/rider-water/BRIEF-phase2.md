@@ -6,7 +6,7 @@
   - *Why Opus:* rule 19 lets a running round finish on Opus.
 - **Branch:** `claude/rider-water`, from 1c742934. Phase 1, its review and the orchestration's review are all on this
   branch. Read `REVIEW.md` first, both signed sections; phase 2 builds on their corrections.
-- **Scope:** measuring only. Nothing in `src`, nothing in Vicente's build or his address, and nothing on 5193.
+- **Scope:** measuring only. Nothing in `src`, nothing in Vicente's build or game address, and nothing on 5193.
 
 ## 1. The owner's question and Vicente's word
 
