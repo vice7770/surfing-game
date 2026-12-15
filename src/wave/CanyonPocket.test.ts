@@ -71,6 +71,19 @@ describe('Canyon B pocket', () => {
     expect(pocket.delta(x, -102)).toBe(0);
   });
 
+  it('looks up the shared track by either id when a second fragment breaks on the same crest', () => {
+    const { solver, pocket, front, x, tick } = fixture();
+    for (let i = 0; i < 140; i++) tick();
+    const column = solver.cellIndex(-136, -105) % solver.nx;
+    front.observeOnset(column, solver.time, -105, 1);
+    front.waves[1].crest[column] = -105;
+    tick();
+    const first = pocket.read(x, -105, front.waves[0].id);
+    expect(first?.strength).toBe(1);
+    expect(pocket.read(x, -105, front.waves[1].id)).toBe(first);
+    expect(pocket.read(x, -105, 999)).toBeUndefined();
+  });
+
   it('draws the face the board samples and follows its motion at sub-node positions', () => {
     const { grid, solver, pocket, tick, swell, water } = fixture();
     for (let i = 0; i < 140; i++) tick();
@@ -130,6 +143,9 @@ describe('Canyon B pocket', () => {
       const settings = { ...DEFAULT_PHYSICAL_SETTINGS, spot: 'canyon' as const };
       expect(surfZoneConfigFor(settings, 1, false)).toMatchObject({ canyonBed: 'b', canyonPocket: 'on' });
       expect(surfZoneConfigFor(settings, 1, false, { canyonPocket: undefined }).canyonPocket).toBeUndefined();
+      vi.stubGlobal('location', { search: '?canyonWaves=a&canyonPocket=on' });
+      expect(surfZoneConfigFor(settings, 1, false).canyonPocket).toBeUndefined();
+      vi.stubGlobal('location', { search: '?canyonWaves=true&canyonPocket=on' });
       for (const spot of ['pool', 'reef'] as const) {
         expect(surfZoneConfigFor({ ...settings, spot }, 1, false).canyonPocket).toBeUndefined();
       }

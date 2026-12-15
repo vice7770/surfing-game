@@ -20,6 +20,8 @@ interface Run {
   z: number;
   seen: number;
   lanes: Map<number, number>;
+  fragments: Set<number>;
+  sections: Map<number, PocketReading>;
 }
 
 /** A read-only position on an active arm. World metres, slope in degrees. */
@@ -53,7 +55,6 @@ export class CanyonPocket {
   private readonly raw = new Float64Array(WIDTH);
   private readonly mapped = new Float64Array(WIDTH);
   private readonly moved = new Float64Array(WIDTH);
-  private readonly sections = new Map<number, PocketReading>();
   private dt = 0;
 
   constructor(private readonly grid: RenderGrid) {
@@ -77,7 +78,7 @@ export class CanyonPocket {
   private clear(): void {
     for (const i of this.active) this.offset[i] = this.forward[i] = this.exposure[i] = this.source[i] = 0;
     this.active.length = 0;
-    this.sections.clear();
+    for (const run of this.runs) run.sections.clear();
   }
 
   update(solver: ShallowWaterSolver, front: SpillingFront, roller: SpillingRoller | undefined, dt: number): void {
@@ -101,9 +102,10 @@ export class CanyonPocket {
         (a.id === wave.id || Math.abs(a.target - wave.frontX) < 14));
       if (!run) {
         run = { id: wave.id, group: wave.group, way, start: time, seen: time, z,
-          front: wave.frontX, target: wave.frontX, lanes: new Map() };
+          front: wave.frontX, target: wave.frontX, lanes: new Map(), fragments: new Set(), sections: new Map() };
         this.runs.push(run);
       }
+      run.fragments.add(wave.id);
       if ((wave.frontX - run.target) * way >= -0.5) {
         run.target = wave.frontX;
         run.seen = time;
@@ -192,7 +194,7 @@ export class CanyonPocket {
     let steepest = 0;
     for (let j = highest; j < WIDTH - 1; j++) steepest = Math.max(steepest, moved[j] - moved[j + 1]);
     const ahead = (x - a.target) * a.way;
-    this.sections.set(a.id * 1000 + c, { wave: a.id, group: a.group, frontX: a.target, pocketX: a.front + 2 * a.way,
+    a.sections.set(c, { wave: a.id, group: a.group, frontX: a.target, pocketX: a.front + 2 * a.way,
       ahead, crestZ: z0 + highest, strength, slope: Math.atan(steepest) * 180 / Math.PI });
   }
 
@@ -200,13 +202,14 @@ export class CanyonPocket {
     return smooth((d + 7) / 3) * smooth((-1 - d) / 3);
   }
 
-  /** Nearest one-metre section for the requested wave or nearest active crest. */
+  /** Nearest one-metre section. Accept any joined SpillingFront id
+   * and return the persistent id of its track. Omit it for the nearest crest. */
   read(x: number, z: number, wave?: number): Readonly<PocketReading> | undefined {
     const c = Math.round(x - this.grid.xMin);
     let best: PocketReading | undefined;
     for (const a of this.runs) {
-      if (wave !== undefined && wave !== a.id) continue;
-      const row = this.sections.get(a.id * 1000 + c);
+      if (wave !== undefined && !a.fragments.has(wave)) continue;
+      const row = a.sections.get(c);
       if (row && (!best || Math.abs(row.crestZ - z) < Math.abs(best.crestZ - z))) best = row;
     }
     return best;

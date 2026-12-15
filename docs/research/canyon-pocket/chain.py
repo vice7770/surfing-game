@@ -24,7 +24,7 @@ for path in sys.argv[1:]:
     owner = {}
     for t in sorted(by):
         for i, r in sorted(by[t].items()):
-            if i in owner: 
+            if i in owner:
                 run = owner[i]
             else:
                 run = None
@@ -59,7 +59,7 @@ for path in sys.argv[1:]:
         dist = (run['lead'][k] - run['lead'][0]) * run['way']; dur = run['t'][k] - run['t'][0]
         if dist < 10 or dur <= 0: continue
         # speed along the wave over each second; share of the distance run faster than 7.5 m/s, and jumps
-        sp = []; 
+        sp = [];
         for a in range(0, k - 4):
             sp.append((run['lead'][a + 5] - run['lead'][a]) * run['way'] / (run['t'][a + 5] - run['t'][a]))
         stall = sum(1 for s in sp if s < 1) / len(sp); fast = sum(1 for s in sp if s > 7.5) / len(sp)

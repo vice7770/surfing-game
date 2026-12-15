@@ -476,7 +476,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     // `?canyonWaves=true` (or `=b`): version B, the waves before version C; `?canyonWaves=a`: version A;
     // `?canyonRamp=half`: today's with its bank's edge ramp halved, with its own take-off and starts (the advisor's option (b)).
     ...canyonBedSwitch(),
-    ...(settings.spot === 'canyon' && devParam('canyonPocket') === 'on' ? { canyonPocket: 'on' as const } : {}),
+    ...(settings.spot === 'canyon' && devParam('canyonPocket') === 'on' && canyonBedSwitch().canyonBed === 'b' ? { canyonPocket: 'on' as const } : {}),
     // `?canyonJoin=zone`: version C's bank passing its breaking age by its take-off zone, as before the bed-keyed join.
     ...(settings.spot === 'canyon' ? canyonJoinSwitch() : {}),
     // `?canyonStart=old`: the Canyon's rider starting at its take-off, as before 2026-11-08 (now 10 m screen-left of it).
