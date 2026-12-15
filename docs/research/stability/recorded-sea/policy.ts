@@ -1,0 +1,108 @@
+/**
+ * The balance's own settings, changed for one rider of a probe (recorded-sea/README.md). Nothing under `src/` changes.
+ *
+ * A setting is a `Policy`, read by name from the JSON file `POL` and given to a variant with `&pol=<name>`:
+ *  - `weights`: the design's weights over today's (the costs, the filter's noises), as `AttachedRiderOptions.balance.weights`
+ *    would take them. The rider's controller is built again with them, with every other part of it as it was.
+ *  - `deep`: the balance with the board deep on its rail. It is mixed in by the board's roll as the balance believes it: none
+ *    of it under `from` degrees, all of it over `to`. The picture, the filter, the forecast and the aim are the main set's.
+ *    Two parts: `weights`, a second set of costs, whose gains take the main ones' place; `plus`, what is added to each gain, in
+ *    the gain's own units (the ankle's ten in rad, then the twist's ten in N·m, per rad, rad/s or N·m of the state). Both act
+ *    on what the balance already reads, its forecast less its aim: no push comes from outside the balance. With `whole`, the
+ *    second set's whole design is mixed in (its picture, filter, forecast and aim too), by the roll believed one tick before:
+ *    with `weights` {railRows: 'G12'} that is round B's `?fastRail=deep` (deep-turn/README.md, design B).
+ *  - `pace`: the lean asked moves `k` times as fast from `after` s after the stick leaves its deadband, until it reaches what
+ *    the stick asks (the shape of `?entryPace=late-compress`), while Compress is held.
+ * An empty policy is today's balance, row for row (checked: README).
+ */
+import { DEFAULT_WEIGHTS, PredictiveController, type DesignWeights } from '../../../../src/physics/predictiveBalance';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
+
+export interface Policy {
+  weights?: Partial<DesignWeights>;
+  deep?: { from: number; to: number; weights?: Partial<DesignWeights>; whole?: boolean; plus?: number[][] };
+  pace?: { k: number; after: number };
+}
+
+const DEG = 180 / Math.PI;
+/** 0 below `a`, 1 above `b`, smooth between. */
+const ramp = (x: number, a: number, b: number): number => {
+  const s = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return s * s * (3 - 2 * s);
+};
+
+/** Gives `rider` the policy, before its first step. */
+export function attachPolicy(rider: object, policy: Policy): void {
+  const rd = rider as Any;
+  const old = rd.predictor as Any;
+  if (!old) throw new Error('pol: this rider has no predictive balance');
+  if (old.ticks !== 0) throw new Error('pol: the balance already runs');
+  const own = (old.weights ?? DEFAULT_WEIGHTS) as DesignWeights;
+  const make = (patch: Partial<DesignWeights> | undefined): Any => {
+    const c = new PredictiveController({ ...own, ...patch }, old.turn, old.turnWeights, old.tuning, old.entry, old.turnFirst, old.slipAim, old.calm) as Any;
+    c.feltLean = old.feltLean;
+    c.keepDesign = old.keepDesign;
+    return c;
+  };
+  if (policy.weights) rd.predictor = make(policy.weights);
+  if (!policy.deep) return;
+  const { from, to, weights, whole, plus } = policy.deep;
+  const main = rd.predictor as Any;
+  const aux = weights ? make({ ...policy.weights, ...weights }) : undefined;
+  if (whole) {
+    const own = main.blend as (...args: unknown[]) => Any;
+    main.blend = function (this: Any, ...args: unknown[]): Any {
+      const out = own.apply(this, args);
+      // Only the plain design: the marks' own designs (`turning`, a slot) stay as they are.
+      if (args[3] || args[4] !== undefined) return out;
+      const s = ramp(Math.abs(this.predicted[0] ?? 0) * DEG, from, to);
+      if (s === 0) return out;
+      const two = aux.blend(...args);
+      const mix = (a: number[][], b: number[][]): void => { a.forEach((row, i) => { for (let j = 0; j < row.length; j += 1) row[j] += s * (b[i][j] - row[j]); }); };
+      for (const m of ['phi', 'gamma', 'k', 'phiE', 'gammaE', 'l', 'phiN']) mix(out[m], two[m]);
+      (out.pred as number[][][]).forEach((m, i) => mix(m, two.pred[i]));
+      return out;
+    };
+    if (!plus) return;
+  }
+  const tick = main.tick as (...args: unknown[]) => number[];
+  main.tick = function (this: Any, ...args: unknown[]): number[] {
+    this.keepDesign = true;
+    const u = tick.apply(this, args);
+    const x = this.predicted as number[];
+    const s = ramp(Math.abs(x[0]) * DEG, from, to);
+    if (s === 0) return u;
+    const [, speed, depth, , , , rail] = args as [unknown, number, number, number, number, unknown, number | undefined];
+    const deep = aux && !whole ? (aux.blend(speed, depth, rail ?? 0).k as number[][]) : undefined;
+    const { k, least, most, twist } = this.kept as { k: number[][]; least: number; most: number; twist: number };
+    const ref = this.reference.x as number[];
+    for (let q = 0; q < 2; q += 1) {
+      let add = 0;
+      for (let j = 0; j < k[q].length; j += 1) add -= ((deep ? deep[q][j] - k[q][j] : 0) + (plus ? plus[q][j] : 0)) * (x[j] - ref[j]);
+      this.raw[q] += s * add;
+      const sent = q === 0 ? Math.max(least, Math.min(most, this.raw[0])) : Math.max(-twist, Math.min(twist, this.raw[1]));
+      // The command the rider takes, and the copy the filter and the forecast read.
+      this.sent[q] = sent;
+      this.commands[this.commands.length - 1][q] = sent;
+    }
+    return this.sent as number[];
+  };
+}
+
+interface Clock { base: number; side: number; since: number; on: boolean }
+const clocks = new WeakMap<object, Clock>();
+/** The pace's clock, on each step before the rider's: `steer` the stick sent, `deep` whether Compress is held. */
+export function pacePolicy(rider: object, pace: { k: number; after: number }, steer: number, deep: boolean, step: number): void {
+  const rd = rider as Any;
+  let c = clocks.get(rider);
+  if (!c) { c = { base: rd.leanPace as number, side: 0, since: 0, on: false }; clocks.set(rider, c); }
+  const side = Math.abs(steer) > 0.05 ? Math.sign(steer) : 0;
+  if (side !== c.side) { c.side = side; c.since = 0; c.on = side !== 0; } else c.since += step;
+  if (c.on && c.since >= pace.after && Math.abs((rd.leanProbe?.want ?? 0)) > 0) {
+    const own = Math.max(-rd.leanProbe.cap, Math.min(rd.leanProbe.cap, rd.leanProbe.want));
+    if (c.since > pace.after + step && Math.abs(own - rd.leanAsked) < 1e-3) c.on = false;
+  }
+  rd.leanPace = c.on && deep && c.since >= pace.after - 1e-9 ? c.base * pace.k : c.base;
+}
