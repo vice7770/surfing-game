@@ -1,5 +1,5 @@
 """Amendments 2 and 3's table: the pump between Crouch and Compress beside the tall pump and no input, on the same waves.
-usage: python3 -I tools/crouch.py <full run's folder>      reads <folder>/C and D/s*.jsonl (and A's, for K6); writes crouch.md, crouch.jsonl"""
+usage: python3 -I tools/crouch.py <full run's folder>      reads <folder>/C and D/s*.jsonl (and A's, for K6); writes crouch.md, crouch.jsonl, crouch.svg"""
 import importlib.util
 import json
 import os
@@ -39,7 +39,8 @@ def pump(ride, up_line):
         a, b = ride.at(c, 'dp'), ride.at(t + P, 'dp')
         o['both'].append(int(a is not None and b is not None and a <= up_line and b >= MID))
         clock = [r['rk'] for r in ride.span(c, c + 0.1) if r.get('rk') is not None]
-        o['quick'].append(int(bool(clock) and max(clock) >= 0 and not any(r.get('rk', -1) >= 0 for r in ride.span(c - 0.05, c - 0.02))))
+        # Started here: the clock is set to nothing at the press. It may still be running from the pump before.
+        o['quick'].append(int(any(0 <= x <= 0.1 for x in clock)))
         o['turn_up'].append(ride.turned(t, c, 1))
         o['turn_down'].append(ride.turned(c, t + P, -1))
         o['first_up'].append(ride.first_turn(t, 1, t + P))
@@ -67,6 +68,37 @@ def words(v, unit):
     return f'{3.6 * v:+.1f} km/h' if unit == 'km/h' else show(v, unit)
 
 
+def picture(made, path):
+    """The legs' fold and where the board points, the middle of the rides still up, from the usual stand."""
+    ink, soft, grid, blue, orange = '#191919', '#666666', '#e4e4e4', '#257de0', '#f47230'
+    lines = [('pump', 'Tall pump', blue, ''), ('pumpcrouch', 'Crouch pump', orange, ''), ('slow', 'Crouch pump without the quicker turn back', orange, '5 4')]
+    W, X0, PW, PH = 860, 130, 690, 170
+    X = lambda t: X0 + PW * (t - 0.8) / 3.0
+    s = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} 520" font-family="system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="13" fill="{soft}">',
+         f'<rect width="100%" height="100%" fill="#ffffff"/><text x="{X0}" y="28" font-size="17" font-weight="600" fill="{ink}">The two pumps, from the usual stand</text>']
+    for x, (_, word, colour, dash) in zip((X0, X0 + 120, X0 + 260), lines):
+        s.append(f'<path d="M{x} 50h24" stroke="{colour}" stroke-width="2.5" stroke-dasharray="{dash}"/><text x="{x + 30}" y="54">{word}</text>')
+    panels = [(84, 'How far the legs are folded', lambda r, t: r.at(t, 'dp'), 0.42, -0.02, [(0, 'standing'), (CROUCH, 'Crouch'), (COMPRESS, 'Compress')]),
+              (308, 'Where the board points', lambda r, t: r.at(t, 'H'), -15, 15, [(-10, '10° to the foam'), (0, 'to the beach'), (10, '10° up the wave')])]
+    for y0, title, read, lo, hi, ticks in panels:
+        Y = lambda v: y0 + 12 + PH * (hi - v) / (hi - lo)
+        s.append(f'<text x="{X0}" y="{y0}" fill="{ink}" font-weight="600">{title}</text>')
+        for v, word in ticks:
+            s.append(f'<path d="M{X0} {Y(v):.1f}h{PW}" stroke="{grid}"/><text x="{X0 - 8}" y="{Y(v) + 4:.1f}" text-anchor="end">{word}</text>')
+        for t, word in ((1.0, 'R2 off'), (1.6, 'R2 on'), (1.0 + P, 'R2 off'), (1.6 + P, 'R2 on')):
+            s.append(f'<path d="M{X(t):.1f} {y0 + 12}v{PH}" stroke="{soft}" stroke-dasharray="2 3"/><text x="{X(t) + 4:.1f}" y="{y0 + 24}" font-size="11">{word}</text>')
+        for name, _, colour, dash in lines:
+            rides = [r for (m, _, _), r in made.items() if m == name and not (r.fell is not None and r.fell <= 1.0)]
+            pts = []
+            for i in range(48, 229, 2):
+                v = [z for z in (read(r, i / 60) for r in rides) if z is not None]
+                pts.append(f'{X(i / 60):.1f},{Y(med(v)):.1f}')
+            s.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{colour}" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="{dash}"/>')
+    for t in (1, 2, 3):
+        s.append(f'<text x="{X(t):.1f}" y="508" text-anchor="middle">{t} s</text>')
+    open(path, 'w').write('\n'.join(s + ['</svg>']))
+
+
 def main():
     folder = sys.argv[1]
     _, rides, runs = S.load(f'{folder}/C')
@@ -74,9 +106,10 @@ def main():
     _, other, _ = S.load(f'{folder}/D')
     made.update({(k[0].replace('pumpcrouch', 'slow'), *k[1:]): S.Ride(v['rows'], v['end']) for k, v in other.items() if 'end' in v and v['rows']})
     md = ['# The pump between Crouch and Compress, beside the tall pump', '',
-          f"Seeds {', '.join(str(r['seed']) for r in runs)}, {runs[0]['periods']} wave periods each, Big on the Canyon, the full run's waves. The address is the owner's of 2026-12-15, 18:50 UTC: `deepen=on` out, so L2 is the 0.195 m Crouch, and `bothHeld=deeper` in, so Compress's own pieces run with both held. Medians over both cycles of every ride that was up at the first input.", '',
+          f"Seeds {', '.join(str(r['seed']) for r in runs)}, {runs[0]['periods']} wave periods each, Big on the Canyon, the full run's waves. The address is the owner's of 2026-12-15, 18:50 UTC: `deepen=on` out, so L2 is the 0.195 m Crouch, and `bothHeld=deeper` in, so Compress's own pieces run with both held. Each cell is the first pump, then the second: medians over every ride that was up at the first input.", '',
           'The quicker turn back (`reverseDip`) starts only if R2 is already down on the step the stick crosses. Both pumps press R2 on the same step as the stick goes toward the beach, not before and not after. The row "the quicker turn back started" says how often that was enough. The last crouch column is the same pump without `bothHeld`, where it cannot start.', '',
           'The crouch pump does not rise to tall, by the owner\'s choice, so the clip\'s tall body is not a line it is held to. The two pumps are not ranked.', '']
+    picture(made, f'{folder}/crouch.svg')
     out = open(f'{folder}/crouch.jsonl', 'w')
     for tail, start in (('', 'From the usual stand, pointing at the beach'), ('50', 'Already riding along the wave')):
         got, fell = {}, {}
@@ -95,13 +128,20 @@ def main():
         names = ['pump', 'pumpcrouch', 'slow', 'straight']
         md += [f'## {start}', '', '| | Clip 43 | Tall pump | Crouch pump | Crouch less tall, ride by ride | Crouch pump without the quicker turn back | No input |', '|' + ' --- |' * 7]
         for key, unit, what, real in ROWS:
-            cells = [words(med([x for o in got[n].values() for x in o[key]]), unit) if n != 'straight' or key in ('furthest', 'climb', 'gain') else '-' for n in names]
-            d = [b - a for k in sorted(got['pump'].keys() & got['pumpcrouch'].keys()) for a, b in zip(got['pump'][k][key], got['pumpcrouch'][k][key]) if a is not None and b is not None and NEVER not in (a, b)]
-            diff = '-' if not d else (f'{3.6 * med(d):+.1f} km/h' if unit == 'km/h' else f'{med(d):+.2f} {unit}' if unit in ('s', 'm', 'of the face') else f'{med(d):+.0f}{unit}') + f' ({len(d)})'
+            cells = [', then '.join(words(med([o[key][i] for o in got[n].values()]), unit) for i in (0, 1)) if n != 'straight' or key in ('furthest', 'climb', 'gain') else '-' for n in names]
+            diffs = []
+            for i in (0, 1):
+                pairs = [(got['pump'][k][key][i], got['pumpcrouch'][k][key][i]) for k in sorted(got['pump'].keys() & got['pumpcrouch'].keys())]
+                d = [b - a for a, b in pairs if a is not None and b is not None and NEVER not in (a, b)]
+                diffs.append('-' if not d else (f'{3.6 * med(d):+.1f} km/h' if unit == 'km/h' else f'{med(d):+.2f} {unit}' if unit in ('s', 'm', 'of the face') else f'{med(d):+.0f}{unit}') + f' ({len(d)})')
+            diff = ', then '.join(diffs)
             md.append(f'| {what} | {real} | {cells[0]} | {cells[1]} | {diff} | {cells[2]} | {cells[3]} |')
-        both = [f"{sum(x for o in got[n].values() for x in o['both'])} of {2 * len(got[n])}" for n in names[:3]]
+        share = lambda n, key: ', then '.join(f"{sum(o[key][i] for o in got[n].values())}" for i in (0, 1)) + f' of {len(got[n])}'
+        both = [share(n, 'both') for n in names[:3]]
+        up = [', then '.join(f"{sum(o['gain'][i] is not None for o in got[n].values())}" for i in (0, 1)) + f' of {len(got[n])}' for n in names]
+        md.append(f'| still up at the end of each pump | all | {up[0]} | {up[1]} | - | {up[2]} | {up[3]} |')
         md.append(f'| pumps that reached both of their stances | tall, then low: 2 of 2 | {both[0]} | {both[1]} (Crouch, then Compress) | - | {both[2]} | - |')
-        quick = [f"{sum(x for o in got[n].values() for x in o['quick'])} of {2 * len(got[n])}" for n in names[:3]]
+        quick = [share(n, 'quick') for n in names[:3]]
         md.append(f'| the quicker turn back started | - | {quick[0]} | {quick[1]} | - | {quick[2]} | - |')
         kmh = lambda n, k: f"{3.6 * (med([o[k] for o in got[n].values()]) or 0):.0f}"
         md.append('| speed at the first input, and after both pumps | not readable | ' + ' | '.join(f"{kmh(n, 'v0')} to {kmh(n, 'v1')} km/h" for n in names[:2]) + f" | - | {kmh('slow', 'v0')} to {kmh('slow', 'v1')} km/h | {kmh('straight', 'v0')} to {kmh('straight', 'v1')} km/h |")

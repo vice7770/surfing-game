@@ -40,7 +40,7 @@ import { MOVES, R2_AT, padAt, type Move } from './moves';
 type Any = any;
 const DEG = 180 / Math.PI;
 const STEP = 1 / 60;
-const OWNER = '?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on';
+const OWNER = '?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep';
 const EXTRA = process.env.EXTRA ?? '';
 const SEED = Number(process.env.SEED ?? 1);
 const PERIODS = Number(process.env.PERIODS ?? 12);

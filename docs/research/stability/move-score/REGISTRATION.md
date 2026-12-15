@@ -172,3 +172,13 @@ been opened, apart from the quick run's two waves on seed 1.*
   (`rdClock`) in the first 0.1 s after the press.
 - **K6 is now:** the tall pump and the ride with no input, with `deepen` out and `bothHeld=deeper` in, equal the full run's
   on the same seeds, every row.
+
+## Corrections after the runs (2026-12-15, 21:12 UTC)
+
+- **"The quicker turn back started"** (amendment 3): the first print of the crouch table counted none on the second pump. My
+  code left out a start while the first pump's was still running, which the definition doesn't say. It now counts every
+  time the rider's clock is set to nothing in the first 0.1 s after the press. No ride was run again.
+- **The crouch table shows each pump apart,** first then second, as "each cycle" in amendment 2 says. The first print
+  pooled them, which hid that the two differ.
+- **The address in the repository is now the owner's of 18:50 UTC.** The first full score's is at the foot of its `score.md`.
+- No measure, range or filter of the score changed.

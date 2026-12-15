@@ -24,7 +24,11 @@ python3 -I docs/research/stability/move-score/tools/run.py --mode full  --out <f
 python3 -I docs/research/stability/move-score/tools/run.py --mode crouch --out <folder>
 ```
 
-It takes `deepen=on` out of the address, because with it a held L2 is deeper than Compress. It writes `crouch.md`.
+It writes `crouch.md`: the crouch pump beside the tall one, and beside itself without the quicker turn back.
+
+**The address** is `address.txt`, after the owner's base in `move-probe.ts`. It is his of 2026-12-15, 18:50 UTC, less
+`mapEdge`, which only draws. The first full score was run just before that change, with `deepen=on` and without
+`bothHeld`. Rides that never press L2 are the same in both (K6).
 
 To try a change, give its switch and a name. Both sides then stand side by side in the table:
 
@@ -38,6 +42,9 @@ python3 -I docs/research/stability/move-score/tools/run.py --mode full --out <fo
 
 **What comes out:** `score.md` (the table, then every measure), `moves.svg` (where the board points and how tall the body
 is, ours beside the clip's), `rides.jsonl` (one line a ride) and the raw rows, which stay out of the repository.
+
+`tools/timeline.py <folder> bottom,top` prints what the board and the body do after the input, step by step, to see why a
+move misses. [first-score/](first-score/full/score.md) holds the first score.
 
 ## How it works
 
