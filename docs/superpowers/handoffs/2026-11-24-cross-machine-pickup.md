@@ -18,7 +18,7 @@
       steps by 4.2 m between two neighbouring columns. The foam's speed limit alone shows it too.
     - On seed 3, two waves of seven that break in pieces lose the steep part for some seconds.
     - With the switch off, the joined copy gives the same sea, felt water and foam as his build, number for number, on the Canyon with his
-      address and with the shipped one, the pool and the reef (30 to 42 s each).
+      address and with the shipped one, the pool and the reef (600 steps, 10 s, each).
     - Not checked: the frame rate, Medium and Big, the whole test suite.
   - **The film** he has: today's wave above, the steep part below (`claude/surfer-film` 09edb619 has the tool).
   - **The builder's order** (`docs/research/canyon-pocket/checkpoint-2/ORDER.md`): the wall, then the straight wave's bed
