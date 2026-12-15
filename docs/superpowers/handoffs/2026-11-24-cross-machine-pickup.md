@@ -17,6 +17,8 @@
     - **The fault to fix next:** where a new piece of foam meets the old one, the foam ends in a wall for about a second. Its lower edge
       steps by 4.2 m between two neighbouring columns. The foam's speed limit alone shows it too.
     - On seed 3, two waves of seven that break in pieces lose the steep part for some seconds.
+    - With the switch off, the joined copy gives the same sea, felt water and foam as his build, number for number, on the Canyon with his
+      address and with the shipped one, the pool and the reef (30 to 42 s each).
     - Not checked: the frame rate, Medium and Big, the whole test suite.
   - **The film** he has: today's wave above, the steep part below (`claude/surfer-film` 09edb619 has the tool).
   - **The builder's order** (`docs/research/canyon-pocket/checkpoint-2/ORDER.md`): the wall, then the straight wave's bed
@@ -30,8 +32,11 @@
     the turn one second after the stick 7.3 to 11.4°. Rides that run out of speed go from 124 to 146. In the normal stance it falls more. The
     surfer track works on that now. Counted again by the orchestration on seas 1 to 4 in full.
   - **The straight wave's design** is being written up. Its draft picks one change: the two deep lanes at the map's sides go, the sandbars'
-    V stays. It is not reviewed yet.
-  - **Usage at 23:37 UTC:** 39 % of all models, 49 % of Fable.
+    V stays. That takes away about half of the arc. A fully straight wave doesn't peel under today's breaking rule. Before the owner is
+    asked, the advisor tests one more form: a level bar whose arms can't break until the foam arrives, beside his steep part. Not
+    reviewed yet.
+  - **Usage at 23:52 UTC:** 41 % of all models, 52 % of Fable, ten hours into the week. At this pace Fable's share ends around 07:00 and the
+    rest around midday UTC on 16 December; the next reset is 22 December, 14:00 UTC.
 - **Status, 2026-12-15, about 22:55 UTC (the orchestration): Codex's lip is back in his build, at his word ("Codex's lip back").
   `claude/ride-look-legs` 6d5a163c is served on 5193. His address is unchanged.**
   - **What changed:** the falling lip on the Canyon's wave, three files, drawing only. The rest of Codex's water stays reverted.
