@@ -1,0 +1,50 @@
+s3 climb1 wave 3: plain: fell first, the ride ends in a balance fall at 3.65 s; let go: came back, the ride ends in a stall fall at 4.73 s; F1: fell first, the ride ends in a balance fall at 3.95 s
+s4 climb1 wave 3: plain: fell first, the ride ends in a balance fall at 3.95 s; let go: came back, the ride ends in a balance fall at 5.23 s; F1: came back, the ride ends in a balance fall at 4.57 s
+s4 climb1 wave 8: plain: fell first, the ride ends in a balance fall at 3.73 s; let go: came back, the ride ends in a balance fall at 5.90 s; F1: fell first, the ride ends in a balance fall at 3.87 s
+s4 climb1 wave 11: plain: fell first, the ride ends in a balance fall at 4.10 s; let go: came back, the ride ends in a stall fall at 6.45 s; F1: fell first, the ride ends in a balance fall at 4.22 s
+s4 climb wave 3: plain: fell first, the ride ends in a balance fall at 3.77 s; let go: came back, the ride ends in a stall fall at 5.47 s; F1: came back, the ride ends in a balance fall at 3.90 s
+s4 climb wave 8: plain: fell first, the ride ends in a balance fall at 3.37 s; let go: fell first, the ride ends in a balance fall at 3.90 s; F1: fell first, the ride ends in a balance fall at 3.65 s
+s4 climb wave 11: plain: fell first, the ride ends in a balance fall at 3.65 s; let go: came back, the ride ends in a stall fall at 6.92 s; F1: fell first, the ride ends in a balance fall at 3.88 s
+
+Medians over the 7 leans, at the plain ride's z + t; (n) still riding then
+| t, s | ride | ankle sent, mrad | twist sent, N m | the lean asked, deg | lean, deg | its rate, deg/s | deck, deg |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| -0.1 | plain (7) | -34 | -45 | 50 | 35 | +41 | 24 |
+| -0.1 | let go (7) | -34 | -45 | 50 | 35 | +41 | 24 |
+| -0.1 | F1 (7) | -27 | -32 | 50 | 36 | +40 | 25 |
+| +0.0 | plain (7) | -51 | -45 | 50 | 39 | +60 | 30 |
+| +0.0 | let go (7) | -51 | -45 | 50 | 39 | +60 | 30 |
+| +0.0 | F1 (7) | -55 | -48 | 50 | 40 | +53 | 31 |
+| +0.1 | plain (7) | -59 | -39 | 50 | 45 | +49 | 35 |
+| +0.1 | let go (7) | -36 | -31 | 46 | 45 | +49 | 35 |
+| +0.1 | F1 (7) | -53 | -32 | 50 | 45 | +50 | 37 |
+| +0.2 | plain (7) | -64 | -33 | 50 | 50 | +49 | 41 |
+| +0.2 | let go (7) | -27 | -22 | 38 | 49 | +40 | 41 |
+| +0.2 | F1 (7) | -42 | -23 | 50 | 52 | +46 | 43 |
+| +0.3 | plain (7) | -34 | -17 | 50 | 54 | +54 | 45 |
+| +0.3 | let go (7) | +22 | -9 | 30 | 52 | +24 | 44 |
+| +0.3 | F1 (7) | -14 | -14 | 50 | 56 | +47 | 47 |
+| +0.4 | plain (7) | +12 | -13 | 50 | 59 | +62 | 48 |
+| +0.4 | let go (7) | +37 | +7 | 22 | 52 | +4 | 45 |
+| +0.4 | F1 (7) | +48 | -2 | 50 | 59 | +39 | 51 |
+| +0.5 | plain (7) | +36 | -1 | 47 | 65 | +6 | 56 |
+| +0.5 | let go (7) | +44 | -3 | 14 | 51 | -27 | 44 |
+| +0.5 | F1 (7) | +39 | -4 | 46 | 62 | +21 | 53 |
+
+The treated ride less the plain one, the same lean, medians of the pairs
+| t, s | ride | ankle, mrad | twist, N m | lean, deg | its rate, deg/s | deck, deg |
+| --- | --- | --- | --- | --- | --- | --- |
+| -0.1 | let go (7) | -0 | +0 | -0.0 | +0 | -0.0 |
+| -0.1 | F1 (7) | +2 | +1 | +1.0 | +0 | +1.2 |
+| +0.0 | let go (7) | -0 | +0 | -0.0 | +0 | -0.0 |
+| +0.0 | F1 (7) | -4 | -0 | +0.7 | -0 | +0.7 |
+| +0.1 | let go (7) | +22 | +8 | -0.0 | -0 | +0.0 |
+| +0.1 | F1 (7) | +15 | +6 | +0.9 | -1 | +0.5 |
+| +0.2 | let go (7) | +37 | +12 | -0.3 | -9 | +0.3 |
+| +0.2 | F1 (7) | +23 | +7 | +1.0 | -5 | +1.3 |
+| +0.3 | let go (7) | +46 | +12 | -2.1 | -28 | -0.7 |
+| +0.3 | F1 (7) | +16 | +3 | +0.2 | -7 | +0.9 |
+| +0.4 | let go (7) | +30 | +8 | -5.9 | -49 | -3.8 |
+| +0.4 | F1 (7) | +23 | +5 | -0.7 | -15 | -0.3 |
+| +0.5 | let go (7) | -3 | -4 | -11.3 | -55 | -10.4 |
+| +0.5 | F1 (7) | -6 | +1 | -1.8 | -8 | -2.6 |

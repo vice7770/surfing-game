@@ -1,0 +1,56 @@
+R0: the control against 3.9z phase 2's rows, as text (left out: the `lq` row, which is new, and the headers)
+  seed 1 T1: 52 rides, 45882 rows; EQUAL
+  seed 1 T2: 26 rides, 18489 rows; EQUAL
+  seed 1 C : 26 rides, 24167 rows; EQUAL
+  seed 2 T1: 64 rides, 97319 rows; EQUAL
+  seed 2 T2: 32 rides, 38094 rows; EQUAL
+  seed 2 C : 32 rides, 42743 rows; EQUAL
+  seed 3 T1: 52 rides, 77582 rows; EQUAL
+  seed 3 T2: 26 rides, 28843 rows; EQUAL
+  seed 3 C : 26 rides, 33244 rows; EQUAL
+  seed 4 T1: 56 rides, 59340 rows; EQUAL
+  seed 4 T2: 28 rides, 22929 rows; EQUAL
+  seed 4 C : 28 rides, 23304 rows; EQUAL
+  seed 5 T1: 60 rides, 46065 rows; EQUAL
+  seed 5 T2: 30 rides, 20326 rows; EQUAL
+  seed 5 C : 30 rides, 24573 rows; EQUAL
+R1: the three new switches with their weight at nothing against the control, as text, seed 1 (left out: `fl` in the `lq` row, `ep` in the `o` row)
+  F1 T1: 52 rides, 50971 rows; EQUAL; rows with the switch's own field 5089
+  F1 T2: 26 rides, 20540 rows; EQUAL; rows with the switch's own field 2051
+  F1 C : 26 rides, 26179 rows; EQUAL; rows with the switch's own field 2012
+  F2 T1: 52 rides, 50971 rows; EQUAL; rows with the switch's own field 5089
+  F2 T2: 26 rides, 20540 rows; EQUAL; rows with the switch's own field 2051
+  F2 C : 26 rides, 26179 rows; EQUAL; rows with the switch's own field 2012
+  P T1: 52 rides, 45882 rows; EQUAL; rows with the switch's own field 5089
+  P T2: 26 rides, 18489 rows; EQUAL; rows with the switch's own field 2051
+  P C : 26 rides, 24167 rows; EQUAL; rows with the switch's own field 2012
+R2: each arm against the control, as text, up to the first step it can act on
+  F1 seed 1: acts on 40 rides, never on 0; EQUAL before it acts and where it never does
+  F1 seed 2: acts on 56 rides, never on 8; EQUAL before it acts and where it never does
+  F1 seed 3: acts on 45 rides, never on 11; EQUAL before it acts and where it never does
+  F1 seed 4: acts on 32 rides, never on 0; EQUAL before it acts and where it never does
+  F1 seed 5: acts on 41 rides, never on 7; EQUAL before it acts and where it never does
+  F2 seed 1: acts on 40 rides, never on 0; EQUAL before it acts and where it never does
+  F2 seed 2: acts on 56 rides, never on 8; EQUAL before it acts and where it never does
+  F2 seed 3: acts on 48 rides, never on 8; EQUAL before it acts and where it never does; 8 of these differ on the step of the fall alone, which has no `lq` row: ('T1', ('hisway:left', 12), 'f', 27)
+  F2 seed 4: acts on 32 rides, never on 0; EQUAL before it acts and where it never does
+  F2 seed 5: acts on 48 rides, never on 0; EQUAL before it acts and where it never does
+  P  seed 1: acts on 40 rides, never on 0; EQUAL before it acts and where it never does; the quicker pace starts 0.25 to 0.25 s after the stick
+  P  seed 2: acts on 56 rides, never on 8; EQUAL before it acts and where it never does; the quicker pace starts 0.25 to 0.25 s after the stick
+  P  seed 3: acts on 48 rides, never on 8; EQUAL before it acts and where it never does; the quicker pace starts 0.25 to 0.25 s after the stick
+  P  seed 4: acts on 32 rides, never on 0; EQUAL before it acts and where it never does; the quicker pace starts 0.25 to 0.25 s after the stick
+  P  seed 5: acts on 26 rides, never on 22; EQUAL before it acts and where it never does; the quicker pace starts 0.25 to 0.25 s after the stick
+  E  seed 1: acts on 24 rides, never on 16; EQUAL before it acts and where it never does; the speed the balance reads on the step before the first difference: lowest 10.522 m/s
+  E  seed 2: acts on 42 rides, never on 22; EQUAL before it acts and where it never does; the speed the balance reads on the step before the first difference: lowest 10.513 m/s
+  E  seed 3: acts on 28 rides, never on 28; EQUAL before it acts and where it never does; the speed the balance reads on the step before the first difference: lowest 10.544 m/s
+  E  seed 4: acts on 31 rides, never on 1; EQUAL before it acts and where it never does; the speed the balance reads on the step before the first difference: lowest 10.523 m/s
+  E  seed 5: acts on 16 rides, never on 32; EQUAL before it acts and where it never does; the speed the balance reads on the step before the first difference: lowest 10.529 m/s
+  P0 seed 1: acts on 40 rides, never on 0; EQUAL before it acts and where it never does; the quicker pace starts 0.00 to 0.00 s after the stick
+  P0 seed 2: acts on 56 rides, never on 8; EQUAL before it acts and where it never does; the quicker pace starts 0.00 to 0.00 s after the stick
+  P0 seed 3: acts on 48 rides, never on 8; EQUAL before it acts and where it never does; the quicker pace starts 0.00 to 0.00 s after the stick
+  P0 seed 4: acts on 32 rides, never on 0; EQUAL before it acts and where it never does; the quicker pace starts 0.00 to 0.00 s after the stick
+  P0 seed 5: acts on 26 rides, never on 22; EQUAL before it acts and where it never does; the quicker pace starts 0.00 to 0.00 s after the stick
+The correction: the ankle's command before its limits, less the aim's part - the gains x (the forecast + the weight x the miss - the aim) - the bias
+  on: 62792 ticks, the weight over 0 on 0; largest difference 5.3e-05 rad with the correction, 5.3e-05 without it
+  F1: 63382 ticks, the weight over 0 on 13001; largest difference 6.7e-05 rad with the correction, 2.5e+00 without it
+  F2: 53002 ticks, the weight over 0 on 24480; largest difference 5.1e-05 rad with the correction, 2.1e+00 without it

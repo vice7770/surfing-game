@@ -1,0 +1,148 @@
+Seeds 1 to 5: 240 rides stood in the control (T1 120, T2 60, C 60).
+
+The control: 18 run-aways at 8 m/s or more (T2 7, the climbs 11); 1 more with the last crossing under 8 m/s
+The control: 28 deep leans that come back on T2 and the climbs, 21 that fell first
+The control's classes over the eight drives: lasting 16, take-off 54, stall 124, balance 46, other 0
+
+=== F1 ===
+1 run-aways: 16 of 18 (T2 5, climbs 11); new ones 3, gone 5; 1 more under 8 m/s -> FAILS
+2 falls: lasting 16 -> 17, take-off 54 -> 54, stall 124 -> 126, balance 46 -> 43, other 0 -> 0; postponed 7 -> FAILS: C climb: balance 12 -> 14
+     T1 left   lasting 3>3  take-off 8>8  stall 18>18  balance 1>1  other 0>0
+     T1 right  lasting 4>4  take-off 6>6  stall 20>20  balance 0>0  other 0>0
+     T1 rev    lasting 2>2  take-off 8>8  stall 18>18  balance 2>2  other 0>0
+     T1 revR   lasting 3>3  take-off 6>6  stall 20>20  balance 1>1  other 0>0
+     T2 left   lasting 0>1  take-off 8>8  stall 11>12  balance 11>9  other 0>0  (2 postponed)
+     T2 right  lasting 3>3  take-off 6>6  stall 14>18  balance 7>3  other 0>0  (4 postponed)
+     C climb   lasting 1>1  take-off 6>6  stall 11>9  balance 12>14  other 0>0  (1 postponed)
+     C climb1  lasting 0>0  take-off 6>6  stall 12>11  balance 12>13  other 0>0
+3 T1: h1.0 +0.00 (46, 4 up), h1.5 +0.27 (44, 31 up), hrel +0.26 (44, 32 up), v1.5 +0.00 (44, 25 up), peak -0.19 (44, 3 up)
+3 T2: h1.0 +0.00 (46, 4 up), h1.5 +0.13 (41, 25 up), hrel +4.96 (32, 23 up), v1.5 +0.01 (41, 25 up), peak +3.35 (32, 23 up)
+  climbs' first turn up: -0.017 s (36; 20 sooner, 5 later) -> passes
+4 good leans: 6 of 28 fall; heading at z + 1.0 s +3.11 (26), at z + 0.5 s +2.14 (28) -> FAILS: [('T2', (2, 'left', 6), 2.33, 4.0), ('C', (1, 'climb1', 6), 2.28, 3.95), ('C', (2, 'climb', 5), 1.95, 3.23), ('C', (3, 'climb', 9), 2.65, 4.0), ('C', (3, 'climb', 13), 2.92, 3.92), ('C', (3, 'climb1', 13), 3.05, 3.98)]
+5 the wrong-way swing: +0.00 deg deeper (24 pairs; the control's 1.93) -> passes
+6 the stick thrown across: the board starts back +0.000 s later (19 pairs; the control's 0.40 s) -> passes
+quicker: T1 5 deg +0.000 s sooner (control at 0.80 s), 0.07 s or more on 0 of 23 pairs; heading at +1.5 s +0.27 (21 pairs) -> FAILS; T2 +0.000 s, 0 of 23, +0.06
+   so far: steadier (1 to 6) FAILS; quicker (2 to 6 and the last) FAILS
+beside: 21 rides fall 0.25 s or more sooner, 30 later; moves between classes: {'lasting > balance': 1, 'balance > lasting': 2, 'stall > balance': 6, 'balance > stall': 8}
+        sooner, by drive: {'T1 left': 1, 'T1 rev': 1, 'T2 left': 7, 'T2 right': 3, 'C climb1': 5, 'C climb': 4}
+        the first second, arm less control toward the stick (T1; lean, deck, heading at +0.4, 0.6, 0.8, 1.0 s): bank +0.0 +0.0 +0.0 -0.0; roll +0.0 +0.0 -0.0 +0.0; hdg +0.0 +0.0 +0.0 -0.0
+        deep leans on T2 and the climbs by the speed through the water at the crossing (came back / fell first), the control | the arm:
+          under 8.25                                     0 / 2   |   0 / 6
+          8.75 to 9.25                                   3 / 1   |   9 / 1
+          9.25 to 9.75 (x 0.33 at 35 deg)                1 / 1   |   8 / 1
+          9.75 to 11.25                                 24 / 17  |  29 / 18
+
+=== F2 ===
+1 run-aways: 20 of 18 (T2 10, climbs 10); new ones 15, gone 13; 1 more under 8 m/s -> FAILS
+2 falls: lasting 16 -> 4, take-off 54 -> 67, stall 124 -> 104, balance 46 -> 64, other 0 -> 1; postponed 4 -> FAILS: T1 left: lasting 3 -> 1; T1 right: lasting 4 -> 2; T1 right: balance 0 -> 4; T1 rev: lasting 2 -> 0; T1 revR: lasting 3 -> 0; T1 revR: balance 1 -> 4; T2 left: balance 11 -> 15; T2 right: lasting 3 -> 1; T2 right: balance 7 -> 13; C climb: take-off 6 -> 19; C climb1: balance 12 -> 16; balance over all eight 46 -> 64
+     T1 left   lasting 3>1  take-off 8>8  stall 18>19  balance 1>2  other 0>0
+     T1 right  lasting 4>2  take-off 6>6  stall 20>18  balance 0>4  other 0>0
+     T1 rev    lasting 2>0  take-off 8>8  stall 18>18  balance 2>3  other 0>1  (1 postponed)
+     T1 revR   lasting 3>0  take-off 6>6  stall 20>20  balance 1>4  other 0>0
+     T2 left   lasting 0>0  take-off 8>8  stall 11>7  balance 11>15  other 0>0
+     T2 right  lasting 3>1  take-off 6>6  stall 14>10  balance 7>13  other 0>0  (2 postponed)
+     C climb   lasting 1>0  take-off 6>19  stall 11>4  balance 12>7  other 0>0  (1 postponed)
+     C climb1  lasting 0>0  take-off 6>6  stall 12>8  balance 12>16  other 0>0
+3 T1: h1.0 +0.33 (45, 32 up), h1.5 +4.22 (39, 36 up), hrel +5.62 (38, 38 up), v1.5 -0.01 (39, 17 up), peak +7.84 (38, 32 up)
+3 T2: h1.0 +0.33 (45, 32 up), h1.5 +5.34 (34, 34 up), hrel +27.27 (18, 16 up), v1.5 +0.02 (34, 21 up), peak +21.17 (18, 13 up)
+  climbs' first turn up: -0.150 s (21; 20 sooner, 1 later) -> passes
+4 good leans: 23 of 28 fall; heading at z + 1.0 s +31.72 (13), at z + 0.5 s +14.47 (16) -> FAILS: [('T2', (1, 'left', 9), 2.7, 3.57), ('T2', (1, 'right', 6), 2.3, 3.28), ('T2', (1, 'right', 9), 2.77, 2.3), ('T2', (2, 'left', 6), 2.33, 3.47), ('T2', (2, 'right', 6), 2.35, 3.57), ('T2', (2, 'right', 10), 3.12, 2.4), ('T2', (3, 'left', 13), 3.07, 2.87), ('T2', (3, 'right', 10), 2.68, 3.8), ('T2', (3, 'right', 13), 3.05, 3.03), ('T2', (4, 'left', 1), 2.72, 3.18), ('T2', (4, 'left', 3), 2.98, 4.37), ('T2', (4, 'left', 11), 2.93, 2.73), ('T2', (4, 'right', 3), 2.97, 2.78), ('C', (1, 'climb1', 6), 2.28, 3.23), ('C', (1, 'climb1', 9), 2.77, 2.3), ('C', (2, 'climb', 5), 1.95, 3.12), ('C', (2, 'climb', 16), 1.7, 2.88), ('C', (2, 'climb1', 6), 2.25, 3.55), ('C', (3, 'climb', 9), 2.65, 2.23), ('C', (3, 'climb', 13), 2.92, 1.93), ('C', (3, 'climb1', 13), 3.05, 3.03), ('C', (4, 'climb', 1), 2.88, 1.95), ('C', (5, 'climb', 15), 2.02, 3.07)]
+5 the wrong-way swing: +0.00 deg deeper (24 pairs; the control's 1.93) -> passes
+6 the stick thrown across: the board starts back +0.050 s later (19 pairs; the control's 0.40 s) -> FAILS
+quicker: T1 5 deg -0.010 s sooner (control at 0.80 s), 0.07 s or more on 0 of 22 pairs; heading at +1.5 s +4.26 (18 pairs) -> passes; T2 -0.010 s, 0 of 22, +5.49
+   so far: steadier (1 to 6) FAILS; quicker (2 to 6 and the last) FAILS
+beside: 87 rides fall 0.25 s or more sooner, 20 later; moves between classes: {'stall > balance': 24, 'lasting > stall': 2, 'lasting > other': 1, 'lasting > balance': 8, 'balance > take-off': 11, 'take-off > balance': 2, 'take-off > stall': 1, 'balance > stall': 5, 'stall > take-off': 4, 'lasting > take-off': 1}
+        sooner, by drive: {'T1 revR': 7, 'T1 right': 4, 'T1 left': 4, 'T1 rev': 7, 'T2 left': 16, 'T2 right': 15, 'C climb': 20, 'C climb1': 14}
+        the first second, arm less control toward the stick (T1; lean, deck, heading at +0.4, 0.6, 0.8, 1.0 s): bank -0.0 +0.2 +0.8 +4.4; roll -0.0 +0.2 -0.0 +4.5; hdg -0.0 -0.1 -0.3 +0.3
+        deep leans on T2 and the climbs by the speed through the water at the crossing (came back / fell first), the control | the arm:
+          under 8.25                                     0 / 2   |   0 / 2
+          8.75 to 9.25                                   3 / 1   |   0 / 0
+          9.25 to 9.75 (x 0.33 at 35 deg)                1 / 1   |   8 / 1
+          9.75 to 11.25                                 24 / 17  |  19 / 19
+
+=== P ===
+1 run-aways: 25 of 18 (T2 7, climbs 18); new ones 15, gone 8; 2 more under 8 m/s -> FAILS
+2 falls: lasting 16 -> 16, take-off 54 -> 63, stall 124 -> 111, balance 46 -> 50, other 0 -> 0; postponed 4 -> FAILS: T2 left: balance 11 -> 13; C climb: take-off 6 -> 8; C climb: balance 12 -> 15; balance over all eight 46 -> 50
+     T1 left   lasting 3>3  take-off 8>9  stall 18>18  balance 1>0  other 0>0
+     T1 right  lasting 4>4  take-off 6>7  stall 20>18  balance 0>1  other 0>0
+     T1 rev    lasting 2>2  take-off 8>9  stall 18>18  balance 2>1  other 0>0  (1 postponed)
+     T1 revR   lasting 3>4  take-off 6>7  stall 20>19  balance 1>0  other 0>0
+     T2 left   lasting 0>0  take-off 8>9  stall 11>8  balance 11>13  other 0>0
+     T2 right  lasting 3>2  take-off 6>7  stall 14>14  balance 7>7  other 0>0  (1 postponed)
+     C climb   lasting 1>1  take-off 6>8  stall 11>6  balance 12>15  other 0>0  (1 postponed)
+     C climb1  lasting 0>0  take-off 6>7  stall 12>10  balance 12>13  other 0>0  (1 postponed)
+3 T1: h1.0 +2.66 (44, 41 up), h1.5 +3.15 (42, 38 up), hrel +2.44 (41, 37 up), v1.5 +0.00 (42, 21 up), peak +10.19 (41, 34 up)
+3 T2: h1.0 +2.66 (44, 41 up), h1.5 +2.69 (39, 36 up), hrel +5.44 (29, 24 up), v1.5 -0.02 (39, 17 up), peak +3.50 (29, 18 up)
+  climbs' first turn up: -0.050 s (32; 20 sooner, 10 later) -> passes
+4 good leans: 14 of 28 fall; heading at z + 1.0 s +8.24 (19), at z + 0.5 s +4.12 (26) -> FAILS: [('T2', (1, 'left', 9), 2.7, 3.88), ('T2', (2, 'left', 6), 2.33, 3.22), ('T2', (2, 'left', 10), 3.12, 3.98), ('T2', (2, 'right', 6), 2.35, 3.42), ('T2', (3, 'right', 10), 2.68, 1.9), ('T2', (4, 'left', 1), 2.72, 4.27), ('C', (1, 'climb1', 9), 2.77, 3.93), ('C', (2, 'climb', 5), 1.95, 2.9), ('C', (2, 'climb', 16), 1.7, 2.67), ('C', (2, 'climb1', 6), 2.25, 3.45), ('C', (3, 'climb', 13), 2.92, 3.67), ('C', (3, 'climb1', 13), 3.05, 3.97), ('C', (4, 'climb', 1), 2.88, 1.32), ('C', (5, 'climb', 15), 2.02, 2.7)]
+5 the wrong-way swing: +0.46 deg deeper (24 pairs; the control's 1.93) -> passes
+6 the stick thrown across: the board starts back +0.000 s later (19 pairs; the control's 0.40 s) -> passes
+quicker: T1 5 deg +0.099 s sooner (control at 0.80 s), 0.07 s or more on 18 of 23 pairs; heading at +1.5 s +3.43 (20 pairs) -> passes; T2 +0.099 s, 18 of 23, +2.70
+   so far: steadier (1 to 6) FAILS; quicker (2 to 6 and the last) FAILS
+beside: 48 rides fall 0.25 s or more sooner, 21 later; moves between classes: {'stall > balance': 14, 'lasting > take-off': 1, 'balance > lasting': 2, 'balance > take-off': 5, 'balance > stall': 4, 'stall > take-off': 3, 'lasting > balance': 1}
+        sooner, by drive: {'T1 left': 4, 'T1 revR': 3, 'T1 rev': 3, 'T1 right': 2, 'T2 left': 11, 'T2 right': 7, 'C climb1': 9, 'C climb': 9}
+        the first second, arm less control toward the stick (T1; lean, deck, heading at +0.4, 0.6, 0.8, 1.0 s): bank +2.2 +5.5 +2.3 +3.0; roll +0.4 +6.5 +0.9 +2.4; hdg -1.4 +1.3 +2.4 +2.7
+        deep leans on T2 and the climbs by the speed through the water at the crossing (came back / fell first), the control | the arm:
+          under 8.25                                     0 / 2   |   0 / 3
+          8.25 to 8.75 (x 0.32 on paper at 30 deg)       0 / 0   |   0 / 1
+          8.75 to 9.25                                   3 / 1   |   2 / 0
+          9.25 to 9.75 (x 0.33 at 35 deg)                1 / 1   |   5 / 3
+          9.75 to 11.25                                 24 / 17  |  19 / 25
+
+=== E ===
+1 run-aways: 8 of 18 (T2 1, climbs 7); new ones 1, gone 11; 1 more under 8 m/s -> passes
+2 falls: lasting 16 -> 17, take-off 54 -> 51, stall 124 -> 140, balance 46 -> 32, other 0 -> 0; postponed 17 -> passes
+     T1 left   lasting 3>3  take-off 8>7  stall 18>18  balance 1>2  other 0>0
+     T1 right  lasting 4>4  take-off 6>6  stall 20>20  balance 0>0  other 0>0
+     T1 rev    lasting 2>2  take-off 8>7  stall 18>18  balance 2>3  other 0>0
+     T1 revR   lasting 3>4  take-off 6>6  stall 20>19  balance 1>1  other 0>0
+     T2 left   lasting 0>0  take-off 8>7  stall 11>17  balance 11>6  other 0>0  (6 postponed)
+     T2 right  lasting 3>3  take-off 6>6  stall 14>18  balance 7>3  other 0>0  (4 postponed)
+     C climb   lasting 1>1  take-off 6>6  stall 11>14  balance 12>9  other 0>0  (3 postponed)
+     C climb1  lasting 0>0  take-off 6>6  stall 12>16  balance 12>8  other 0>0  (4 postponed)
+3 T1: h1.0 +0.00 (46, 12 up), h1.5 -0.23 (44, 4 up), hrel -0.74 (44, 0 up), v1.5 +0.00 (44, 17 up), peak -0.19 (44, 6 up)
+3 T2: h1.0 +0.00 (46, 12 up), h1.5 -0.36 (41, 10 up), hrel -4.92 (35, 1 up), v1.5 +0.00 (41, 19 up), peak -1.27 (35, 10 up)
+  climbs' first turn up: +0.075 s (38; 1 sooner, 27 later) -> FAILS: T2 hrel -4.92; climbs +0.075 s
+4 good leans: 0 of 28 fall; heading at z + 1.0 s -20.29 (28), at z + 0.5 s -9.53 (28) -> FAILS
+5 the wrong-way swing: +0.00 deg deeper (24 pairs; the control's 1.93) -> passes
+6 the stick thrown across: the board starts back +0.000 s later (20 pairs; the control's 0.41 s) -> passes
+quicker: T1 5 deg +0.000 s sooner (control at 0.80 s), 0.07 s or more on 0 of 23 pairs; heading at +1.5 s -0.23 (21 pairs) -> FAILS; T2 +0.000 s, 0 of 23, -0.25
+   so far: steadier (1 to 6) FAILS; quicker (2 to 6 and the last) FAILS
+beside: 6 rides fall 0.25 s or more sooner, 40 later; moves between classes: {'take-off > balance': 3, 'stall > lasting': 1, 'balance > stall': 17}
+        sooner, by drive: {'T1 revR': 1, 'T1 left': 1, 'T2 right': 2, 'T2 left': 1, 'C climb1': 1}
+        the first second, arm less control toward the stick (T1; lean, deck, heading at +0.4, 0.6, 0.8, 1.0 s): bank -0.0 +0.0 -0.2 -0.1; roll -0.0 +0.0 -0.0 -0.0; hdg +0.0 +0.0 -0.0 -0.0
+        deep leans on T2 and the climbs by the speed through the water at the crossing (came back / fell first), the control | the arm:
+          under 8.25                                     0 / 2   |   0 / 3
+          8.75 to 9.25                                   3 / 1   |   4 / 1
+          9.25 to 9.75 (x 0.33 at 35 deg)                1 / 1   |   6 / 4
+          9.75 to 11.25                                 24 / 17  |  15 / 5
+          11.25 and more (x 0.41, x 0.20, unstable)      0 / 0   |   0 / 1
+
+=== P0 ===
+1 run-aways: 22 of 18 (T2 9, climbs 13); new ones 12, gone 8; 1 more under 8 m/s -> FAILS
+2 falls: lasting 16 -> 13, take-off 54 -> 58, stall 124 -> 111, balance 46 -> 58, other 0 -> 0; postponed 4 -> FAILS: T1 right: balance 0 -> 2; T2 left: balance 11 -> 13; T2 right: lasting 3 -> 1; T2 right: balance 7 -> 10; C climb: balance 12 -> 15; balance over all eight 46 -> 58
+     T1 left   lasting 3>3  take-off 8>8  stall 18>18  balance 1>1  other 0>0
+     T1 right  lasting 4>3  take-off 6>7  stall 20>18  balance 0>2  other 0>0
+     T1 rev    lasting 2>2  take-off 8>8  stall 18>18  balance 2>2  other 0>0  (1 postponed)
+     T1 revR   lasting 3>2  take-off 6>7  stall 20>19  balance 1>2  other 0>0
+     T2 left   lasting 0>0  take-off 8>8  stall 11>9  balance 11>13  other 0>0  (2 postponed)
+     T2 right  lasting 3>1  take-off 6>7  stall 14>12  balance 7>10  other 0>0
+     C climb   lasting 1>2  take-off 6>6  stall 11>7  balance 12>15  other 0>0  (1 postponed)
+     C climb1  lasting 0>0  take-off 6>7  stall 12>10  balance 12>13  other 0>0
+3 T1: h1.0 +4.20 (45, 42 up), h1.5 +4.63 (40, 40 up), hrel +4.06 (40, 39 up), v1.5 -0.06 (40, 5 up), peak +4.78 (40, 29 up)
+3 T2: h1.0 +4.20 (45, 42 up), h1.5 +4.44 (38, 37 up), hrel +7.17 (26, 20 up), v1.5 -0.04 (38, 14 up), peak -0.45 (26, 12 up)
+  climbs' first turn up: -0.050 s (33; 18 sooner, 15 later) -> passes
+4 good leans: 11 of 28 fall; heading at z + 1.0 s +7.99 (24), at z + 0.5 s +6.83 (27) -> FAILS: [('T2', (1, 'left', 9), 2.7, 3.6), ('T2', (1, 'right', 6), 2.3, 3.35), ('T2', (2, 'left', 6), 2.33, 3.23), ('T2', (2, 'left', 10), 3.12, 4.3), ('T2', (2, 'right', 6), 2.35, 3.38), ('T2', (3, 'right', 10), 2.68, 1.73), ('C', (1, 'climb1', 6), 2.28, 3.37), ('C', (2, 'climb', 16), 1.7, 2.82), ('C', (2, 'climb1', 6), 2.25, 3.42), ('C', (3, 'climb', 13), 2.92, 4.07), ('C', (5, 'climb', 15), 2.02, 2.83)]
+5 the wrong-way swing: +1.74 deg deeper (24 pairs; the control's 1.93) -> FAILS
+6 the stick thrown across: the board starts back +0.017 s later (19 pairs; the control's 0.40 s) -> passes
+quicker: T1 5 deg +0.156 s sooner (control at 0.80 s), 0.07 s or more on 22 of 23 pairs; heading at +1.5 s +4.50 (20 pairs) -> passes; T2 +0.156 s, 22 of 23, +4.55
+   so far: steadier (1 to 6) FAILS; quicker (2 to 6 and the last) FAILS
+beside: 56 rides fall 0.25 s or more sooner, 30 later; moves between classes: {'lasting > balance': 6, 'stall > lasting': 1, 'balance > lasting': 2, 'balance > stall': 4, 'stall > take-off': 2, 'stall > balance': 14, 'balance > take-off': 2}
+        sooner, by drive: {'T1 revR': 5, 'T1 left': 3, 'T1 rev': 5, 'T1 right': 4, 'T2 left': 11, 'T2 right': 10, 'C climb1': 12, 'C climb': 6}
+        the first second, arm less control toward the stick (T1; lean, deck, heading at +0.4, 0.6, 0.8, 1.0 s): bank +7.2 +6.0 +3.5 +3.9; roll +5.6 +5.3 +2.5 +3.3; hdg -0.1 +3.1 +4.2 +4.2
+        deep leans on T2 and the climbs by the speed through the water at the crossing (came back / fell first), the control | the arm:
+          under 8.25                                     0 / 2   |   0 / 5
+          8.75 to 9.25                                   3 / 1   |   4 / 0
+          9.25 to 9.75 (x 0.33 at 35 deg)                1 / 1   |   3 / 2
+          9.75 to 11.25                                 24 / 17  |  23 / 19
+

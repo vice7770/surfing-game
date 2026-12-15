@@ -1,0 +1,16 @@
+Seeds 1 to 5. Swings of the lean's rate by 40 deg/s or more in the first 1.2 s of the stick: rides with 4 or more, of all; the mean number;
+the median time from one swing's turning point to the next but one (the rocking's period), s
+| arm | under 9 m/s | 9 to 10.5 m/s | 10.5 to 11.5 m/s | 11.5 and more m/s | period |
+| --- | --- | --- | --- | --- | --- |
+| on | 32 of 106; 2.4 | 12 of 75; 2.1 | 0 of 21; 2.0 | 4 of 7; 3.7 | 0.37 |
+| F1 | 32 of 106; 2.4 | 12 of 75; 2.1 | 0 of 21; 2.0 | 4 of 7; 3.7 | 0.37 |
+| F2 | 61 of 106; 3.5 | 15 of 75; 2.5 | 11 of 21; 3.4 | 4 of 7; 4.1 | 0.33 |
+| P | 22 of 106; 2.4 | 14 of 75; 2.4 | 7 of 21; 2.7 | 5 of 7; 4.0 | 0.50 |
+| E | 32 of 106; 2.4 | 12 of 75; 2.2 | 7 of 21; 2.8 | 4 of 7; 3.7 | 0.37 |
+| P0 | 47 of 107; 2.9 | 18 of 75; 2.7 | 8 of 28; 3.2 | - | 0.38 |
+
+Falls before 2.0 s that the control does not have, on the climbs, from the stick to the fall: the medians; "span" = the ankle's most less its least command
+| arm | such falls | waves | the stick, s | the fall, s | speed, m/s | the deck's deepest, deg | the command's span, mrad | the control's, the same steps |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| F1 | 0 | | | | | | | |
+| F2 | 13 | 13 | 0.50 | 1.77 | 8.4 | 23 | 500 | 350 |

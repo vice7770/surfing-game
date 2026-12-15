@@ -85,7 +85,7 @@ if 'r2' in DO:
     print('R2: each arm against the control, as text, up to the first step it can act on')
     for arm in ('F1', 'F2', 'P', 'E', 'P0'):
         for s in SEEDS:
-            acts, still, wrong, starts, speeds, late = 0, 0, [], [], [], []
+            acts, still, wrong, starts, speeds, late, last = 0, 0, [], [], [], [], []
             for d in SETS:
                 skip = () if arm in ('F1', 'F2') else ('lq',)
                 a, c = rides(path(arm, d, s)), rides(path('on', d, s), skip)
@@ -115,6 +115,11 @@ if 'r2' in DO:
                     if k is None:
                         still += 1
                         diff = first_difference(C, A, clean=bare)
+                        # The step on which the ride falls has no `lq` row, so a weight that first passes 0 on that very
+                        # tick cannot be seen in the rows: a difference on that step alone is listed apart.
+                        end = max(step for kind, step, _ in A if kind == 'o')
+                        if diff and diff[1] is not None and diff[1] > end and first_difference(C, A, before=end + 1, clean=bare) is None:
+                            last.append((d, key, diff[0], diff[1])); diff = None
                     else:
                         acts += 1; starts.append(k)
                         diff = first_difference(C, A, before=k, clean=bare)
@@ -124,6 +129,7 @@ if 'r2' in DO:
                     if diff:
                         wrong.append((d, key, k, diff))
             extra = f'; the speed the balance reads on the step before the first difference: lowest {min(speeds):.3f} m/s' if speeds else ''
+            extra += f'; {len(last)} of these differ on the step of the fall alone, which has no `lq` row: {last[0]}' if last else ''
             extra += f'; the quicker pace starts {min(late) / 60:.2f} to {max(late) / 60:.2f} s after the stick' if late else ''
             print(f'  {arm:2s} seed {s}: acts on {acts} rides, never on {still}; {"EQUAL before it acts and where it never does" if not wrong else f"{len(wrong)} WRONG: {wrong[:2]}"}{extra}')
 

@@ -1,0 +1,8 @@
+Seeds 1 to 5, T2, 1 s after the release; medians, the arm less the control; waves with more, with less
+| arm | rides | heading, deg | waves: more, less | coin | speed, m/s (the control's) | waves: more, less | coin |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| F1 | 32 | +5.0 | 14, 4 | 0.031 | -0.20 (6.7) | 4, 14 | 0.031 |
+| F2 | 18 | +27.3 | 11, 1 | 0.006 | -1.09 (6.7) | 0, 12 | 0.000 |
+| P | 29 | +5.4 | 13, 4 | 0.049 | -0.14 (6.5) | 4, 12 | 0.077 |
+| E | 35 | -4.9 | 1, 16 | 0.000 | +0.21 (6.3) | 15, 1 | 0.001 |
+| P0 | 26 | +7.2 | 13, 2 | 0.007 | -0.22 (7.0) | 6, 9 | 0.607 |

@@ -1,0 +1,8 @@
+Seeds 1 to 5. The arm less the control on the control's run-aways, at the control's z + t; means; mrad, + stands the body up
+| arm, t | rides | the felt part | the lean | its rate | the deck's roll | its rate | slip, yaw, twist | the ankle's rest | aim and bias | **the command** | lean, deg | its rate, deg/s | deck, deg |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| F1, +0.0 s | 18 of 18 | +8 | +6 | -6 | -8 | -0 | -2 | -0 | -4 | **-7** | +0.9 | -3 | +0.8 |
+| F1, +0.1 s | 18 of 18 | +13 | -6 | -9 | +3 | -0 | +2 | +1 | -1 | **+2** | +0.3 | -8 | +0.1 |
+| F1, +0.2 s | 18 of 18 | +33 | -16 | -19 | +9 | -1 | +2 | +0 | +1 | **+9** | -0.7 | -12 | -0.8 |
+| F1, +0.3 s | 18 of 18 | +55 | -45 | -38 | +25 | -2 | +9 | -2 | +5 | **+8** | -2.2 | -19 | -1.9 |
+| F1, +0.4 s | 18 of 18 | +72 | -90 | -59 | +46 | -4 | +15 | +1 | +7 | **-11** | -4.4 | -25 | -3.6 |

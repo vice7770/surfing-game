@@ -1,0 +1,8 @@
+Seeds 1 to 5: the control's 18 run-aways in each arm (a ride that lasts counts as 8 s)
+| arm | the fall later by, s: median (least, most) | 0.25 s or more later | 0.25 s or more sooner | how they end |
+| --- | --- | --- | --- | --- |
+| F1 | +0.24 (-0.25, +0.75) | 9 | 1 | 17 balance, 1 stall |
+| F2 | -1.44 (-2.60, +0.48) | 3 | 12 | 11 balance, 6 take-off, 1 stall |
+| P | +0.02 (-1.87, +0.97) | 3 | 6 | 18 balance |
+| E | +1.21 (+0.00, +3.10) | 15 | 0 | 11 stall, 7 balance |
+| P0 | -0.07 (-1.28, +3.58) | 3 | 7 | 16 balance, 1 stall, 1 lasting |

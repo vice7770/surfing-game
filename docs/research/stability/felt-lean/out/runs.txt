@@ -1,0 +1,43 @@
+| drive | seed, wave | crossing, s | speed there, m/s | the control | F1 | F2 | P | E | P0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T2 left | 1, 6 | 2.15 | 10.6 | balance 3.10* | balance 3.35* | balance 3.22* | balance 2.82* | stall 4.12 | balance 2.95* |
+| T2 left | 1, 9 | new |  | stall 4.38 | stall 4.75 | balance 3.57* | balance 3.88* | stall 5.28 | balance 3.60* |
+| T2 left | 2, 6 | new |  | stall 4.62 | balance 4.00* | balance 3.47* | balance 3.22* | stall 5.20 | balance 3.23* |
+| T2 left | 2, 10 | new |  | balance 5.40 | stall 5.57 | balance 4.73 | balance 3.98* | stall 6.47 | balance 4.30* |
+| T2 left | 2, 15 | new |  | stall 7.58 | stall 7.07 | balance 4.07* | stall 7.48 | stall 7.70 | stall 7.65 |
+| T2 left | 3, 3 | 2.88 | 10.9 | balance 4.12* | balance 4.55 | balance 4.22* | balance 4.22* | stall 6.63 | balance 4.12* |
+| T2 left | 3, 9 | 5.50 | 9.7 | balance 6.42* | balance 7.17* | stall 4.05 | balance 4.55 | balance 6.42* | balance 6.15* |
+| T2 left | 4, 1 | new |  | balance 4.50 | stall 4.47 | balance 3.18* | balance 4.27 | balance 6.23 | stall 4.93 |
+| T2 left | 4, 8 | 2.60 | 10.9 | balance 4.08* | balance 3.83* | balance 2.43 | balance 4.30 | stall 6.20 | balance 4.02* |
+| T2 left | 5, 14 | new |  | stall 5.38 | stall 4.85 | balance 3.65* | stall 6.27 | stall 5.45 | stall 5.50 |
+| T2 right | 1, 6 | new |  | stall 4.23 | stall 4.02 | balance 3.28* | stall 4.35 | stall 4.48 | balance 3.35* |
+| T2 right | 2, 6 | new |  | stall 4.73 | stall 4.08 | balance 3.57* | balance 3.42* | stall 5.00 | balance 3.38* |
+| T2 right | 2, 7 | 2.60 | 10.4 | balance 3.62* | balance 3.67* | balance 2.45 | balance 2.37 | stall 5.00 | balance 2.33 |
+| T2 right | 3, 3 | 2.92 | 10.8 | balance 4.43* | stall 4.97 | balance 4.72 | balance 4.47 | stall 6.37 | balance 3.15 |
+| T2 right | 3, 6 | new |  | lasting - | lasting - | balance 2.37 | balance 3.57* | lasting - | balance 2.02 |
+| T2 right | 3, 10 | new |  | balance 4.78 | stall 6.27 | balance 3.80* | take-off 1.90 | stall 4.80 | take-off 1.73 |
+| T2 right | 4, 8 | 2.70 | 10.8 | balance 4.00* | balance 4.22 | balance 2.40 | balance 4.25 | stall 7.10 | balance 4.25 |
+| C climb | 1, 6 | 2.23 | 10.4 | balance 3.27* | balance 3.30* | balance 3.75* | balance 3.52* | balance 3.38* | stall 4.32 |
+| C climb | 1, 9 | 2.63 | 10.5 | balance 3.47* | balance 3.97* | take-off 1.77 | balance 3.70* | stall 5.40 | balance 3.42* |
+| C climb | 2, 5 | new |  | stall 3.82 | balance 3.23* | balance 3.12* | balance 2.90* | stall 4.18 | stall 4.15 |
+| C climb | 2, 7 | new |  | balance 2.30 | balance 2.28 | balance 2.23* | balance 2.37 | stall 4.57 | balance 2.47 |
+| C climb | 2, 10 | 3.22 | 10.4 | balance 3.87* | balance 3.97* | take-off 1.68 | balance 3.42 | balance 4.37* | balance 3.40 |
+| C climb | 2, 16 | new |  | stall 3.38 | stall 3.48 | balance 2.88* | balance 2.67* | stall 3.38 | balance 2.82* |
+| C climb | 3, 3 | new |  | balance 3.23 | balance 3.28 | balance 2.67* | balance 3.77* | balance 3.32 | balance 3.12 |
+| C climb | 3, 6 | 3.68 | 9.2 | balance 4.42* | balance 4.68 | take-off 1.82 | balance 5.38* | balance 4.42* | lasting - |
+| C climb | 3, 10 | new |  | balance 2.90 | balance 2.87 | take-off 1.77 | take-off 1.88 | balance 3.55 | balance 3.62* |
+| C climb | 3, 13 | new |  | stall 4.43 | balance 3.92 | take-off 1.93 | balance 3.67* | stall 5.48 | balance 4.07* |
+| C climb | 4, 3 | 2.67 | 11.0 | balance 3.77* | balance 3.90 | take-off 1.92 | balance 3.70* | balance 4.20* | balance 3.93* |
+| C climb | 4, 8 | 2.65 | 10.6 | balance 3.37* | balance 3.65* | take-off 1.82 | balance 2.75 | stall 5.35 | balance 3.30* |
+| C climb | 4, 11 | 2.78 | 10.8 | balance 3.65* | balance 3.88* | take-off 1.78 | balance 3.55* | balance 4.17* | balance 2.42* |
+| C climb | 5, 15 | new |  | stall 3.97 | stall 4.35 | balance 3.07* | balance 2.70* | stall 4.08 | balance 2.83* |
+| C climb1 | 1, 6 | new |  | stall 5.20 | stall 3.95 | balance 3.23* | stall 4.73 | stall 5.25 | balance 3.37* |
+| C climb1 | 1, 9 | new |  | stall 5.07 | stall 4.72 | balance 2.30 | balance 3.93* | stall 4.80 | stall 4.63 |
+| C climb1 | 2, 6 | new |  | stall 4.32 | stall 4.22 | balance 3.55* | balance 3.45* | stall 4.58 | balance 3.42* |
+| C climb1 | 2, 7 | 2.45 | 10.7 | balance 3.28* | balance 3.58* | balance 2.40 | balance 2.33 | stall 4.90 | balance 2.33 |
+| C climb1 | 2, 10 | new |  | balance 3.38 | balance 3.77* | balance 2.40 | balance 3.85* | balance 4.48* | balance 3.77* |
+| C climb1 | 3, 3 | 2.92 | 10.8 | balance 3.65* | balance 3.95* | balance 3.90* | balance 3.68* | balance 4.20* | balance 3.15 |
+| C climb1 | 3, 6 | new |  | balance 3.95 | balance 4.62 | balance 2.37 | balance 3.53* | balance 3.95 | balance 2.02 |
+| C climb1 | 3, 7 | new |  | balance 2.35 | balance 2.35 | balance 2.03 | balance 4.00* | balance 2.35 | balance 2.10 |
+| C climb1 | 4, 8 | 2.70 | 10.8 | balance 3.73* | balance 3.87* | balance 2.40 | balance 3.85* | stall 4.92 | balance 3.85* |
+| C climb1 | 4, 11 | 2.88 | 10.8 | balance 4.10* | balance 4.22* | balance 3.98* | balance 4.10* | stall 5.33 | balance 4.10* |

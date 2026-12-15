@@ -1,0 +1,22 @@
+Seeds 1 to 5, the control. The miss of the lean's rate, deg/s (rms), and what a late correction leaves of it; medians over the windows
+| window | windows | the miss | left with the whole weight | left with 0.75 | windows it would harm: whole, 0.75 |
+| --- | --- | --- | --- | --- | --- |
+| the stick's first 0.6 s | 210 | 14 | 1.34 | 1.19 | 169, 164 of 210 |
+| 0.6 to 1.2 s after the stick | 190 | 24 | 0.66 | 0.65 | 46, 40 of 190 |
+| deep leans that fell, z to 0.5 s after | 19 | 22 | 0.40 | 0.50 | 1, 0 of 19 |
+| deep leans that came back, the same | 28 | 7 | 0.72 | 0.70 | 4, 1 of 28 |
+
+The check, seed 1: the control read as above, then F1 with its weight at nothing, read from the balance's own record of each miss
+| window | windows | the miss | left with the whole weight | left with 0.75 | windows it would harm: whole, 0.75 |
+| --- | --- | --- | --- | --- | --- |
+| the stick's first 0.6 s | 40 | 14 | 1.22 | 1.11 | 23, 23 of 40 |
+| 0.6 to 1.2 s after the stick | 33 | 26 | 0.54 | 0.55 | 0, 0 of 33 |
+| deep leans that fell, z to 0.5 s after | 3 | 15 | 0.40 | 0.55 | 0, 0 of 3 |
+| deep leans that came back, the same | 5 | 6 | 0.66 | 0.65 | 1, 0 of 5 |
+
+| window | windows | the miss | left with the whole weight | left with 0.75 | windows it would harm: whole, 0.75 |
+| --- | --- | --- | --- | --- | --- |
+| the stick's first 0.6 s | 40 | 14 | 1.23 | 1.11 | 27, 23 of 40 |
+| 0.6 to 1.2 s after the stick | 33 | 26 | 0.54 | 0.55 | 0, 0 of 33 |
+| deep leans that fell, z to 0.5 s after | 3 | 15 | 0.41 | 0.55 | 0, 0 of 3 |
+| deep leans that came back, the same | 5 | 5 | 0.70 | 0.67 | 1, 1 of 5 |

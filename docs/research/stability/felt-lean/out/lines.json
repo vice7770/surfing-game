@@ -1,0 +1,2045 @@
+{
+ "arms": {
+  "E": {
+   "1": {
+    "C": 7,
+    "T2": 1,
+    "control": 18,
+    "n": 8,
+    "new": 1,
+    "ok": true,
+    "slow": 1
+   },
+   "2": {
+    "notes": [],
+    "ok": true,
+    "postponed": [
+     "T2 s1 left wave 6",
+     "T2 s2 left wave 7",
+     "T2 s2 left wave 10",
+     "T2 s3 left wave 3",
+     "T2 s3 left wave 13",
+     "T2 s4 left wave 8",
+     "T2 s2 right wave 7",
+     "T2 s3 right wave 3",
+     "T2 s3 right wave 10",
+     "T2 s4 right wave 8",
+     "C s1 climb wave 9",
+     "C s2 climb wave 7",
+     "C s4 climb wave 8",
+     "C s2 climb1 wave 7",
+     "C s3 climb1 wave 10",
+     "C s4 climb1 wave 8",
+     "C s4 climb1 wave 11"
+    ],
+    "sums": {
+     "balance": [
+      46,
+      32
+     ],
+     "lasting": [
+      16,
+      17
+     ],
+     "other": [
+      0,
+      0
+     ],
+     "stall": [
+      124,
+      140
+     ],
+     "take-off": [
+      54,
+      51
+     ]
+    },
+    "table": {
+     "C climb": [
+      [
+       1,
+       6,
+       11,
+       12,
+       0
+      ],
+      [
+       1,
+       6,
+       14,
+       9,
+       0
+      ],
+      3
+     ],
+     "C climb1": [
+      [
+       0,
+       6,
+       12,
+       12,
+       0
+      ],
+      [
+       0,
+       6,
+       16,
+       8,
+       0
+      ],
+      4
+     ],
+     "T1 left": [
+      [
+       3,
+       8,
+       18,
+       1,
+       0
+      ],
+      [
+       3,
+       7,
+       18,
+       2,
+       0
+      ],
+      0
+     ],
+     "T1 rev": [
+      [
+       2,
+       8,
+       18,
+       2,
+       0
+      ],
+      [
+       2,
+       7,
+       18,
+       3,
+       0
+      ],
+      0
+     ],
+     "T1 revR": [
+      [
+       3,
+       6,
+       20,
+       1,
+       0
+      ],
+      [
+       4,
+       6,
+       19,
+       1,
+       0
+      ],
+      0
+     ],
+     "T1 right": [
+      [
+       4,
+       6,
+       20,
+       0,
+       0
+      ],
+      [
+       4,
+       6,
+       20,
+       0,
+       0
+      ],
+      0
+     ],
+     "T2 left": [
+      [
+       0,
+       8,
+       11,
+       11,
+       0
+      ],
+      [
+       0,
+       7,
+       17,
+       6,
+       0
+      ],
+      6
+     ],
+     "T2 right": [
+      [
+       3,
+       6,
+       14,
+       7,
+       0
+      ],
+      [
+       3,
+       6,
+       18,
+       3,
+       0
+      ],
+      4
+     ]
+    }
+   },
+   "3": {
+    "C": [
+     38,
+     0.07500000000000018
+    ],
+    "T1": {
+     "h1.0": [
+      46,
+      0.0,
+      12
+     ],
+     "h1.5": [
+      44,
+      -0.23150000000001114,
+      4
+     ],
+     "hrel": [
+      44,
+      -0.7420000000000044,
+      0
+     ],
+     "peak": [
+      44,
+      -0.18849999999999767,
+      6
+     ],
+     "v1.5": [
+      44,
+      0.0,
+      17
+     ]
+    },
+    "T2": {
+     "h1.0": [
+      46,
+      0.0,
+      12
+     ],
+     "h1.5": [
+      41,
+      -0.36199999999999477,
+      10
+     ],
+     "hrel": [
+      35,
+      -4.920000000000016,
+      1
+     ],
+     "peak": [
+      35,
+      -1.274000000000001,
+      10
+     ],
+     "v1.5": [
+      41,
+      0.0,
+      19
+     ]
+    },
+    "ok": false
+   },
+   "4": {
+    "fell": 0,
+    "half": [
+     28,
+     -9.534999999999997
+    ],
+    "heading": [
+     28,
+     -20.289
+    ],
+    "n": 28,
+    "ok": false
+   },
+   "5": {
+    "control": 1.927749999999996,
+    "deeper": 0.0,
+    "n": 24,
+    "ok": true
+   },
+   "6": {
+    "control": 0.4083333333333333,
+    "later": 0.0,
+    "n": 20,
+    "ok": true
+   },
+   "beside": {
+    "later": 40,
+    "moves": {
+     "balance > stall": 17,
+     "stall > lasting": 1,
+     "take-off > balance": 3
+    },
+    "sooner": 6,
+    "soonerList": [
+     "T1 s1 revR wave 9 -0.55 s, stall > stall",
+     "T1 s4 left wave 8 -0.30 s, stall > stall",
+     "T2 s1 right wave 9 -0.28 s, stall > stall",
+     "T2 s2 left wave 5 -0.25 s, stall > stall",
+     "T2 s5 right wave 14 -0.30 s, stall > stall",
+     "C s1 climb1 wave 9 -0.27 s, stall > stall"
+    ]
+   },
+   "bySpeed": {
+    "11.25 and more (x 0.41, x 0.20, unstable)": {
+     "arm fell": 1
+    },
+    "8.75 to 9.25": {
+     "arm back": 4,
+     "arm fell": 1,
+     "control back": 3,
+     "control fell": 1
+    },
+    "9.25 to 9.75 (x 0.33 at 35 deg)": {
+     "arm back": 6,
+     "arm fell": 4,
+     "control back": 1,
+     "control fell": 1
+    },
+    "9.75 to 11.25": {
+     "arm back": 15,
+     "arm fell": 5,
+     "control back": 24,
+     "control fell": 17
+    },
+    "under 8.25": {
+     "arm fell": 3,
+     "control fell": 2
+    }
+   },
+   "early": {
+    "T1 bank 0.4": -0.0,
+    "T1 bank 0.6": 0.0,
+    "T1 bank 0.8": -0.22000000000000242,
+    "T1 bank 1.0": -0.07850000000000179,
+    "T1 hdg 0.4": 0.0,
+    "T1 hdg 0.6": 0.0,
+    "T1 hdg 0.8": -0.0,
+    "T1 hdg 1.0": -0.0,
+    "T1 roll 0.4": -0.0,
+    "T1 roll 0.6": 0.0,
+    "T1 roll 0.8": -0.0,
+    "T1 roll 1.0": -0.0389999999999997,
+    "T2 bank 0.4": -0.0,
+    "T2 bank 0.6": 0.0,
+    "T2 bank 0.8": -0.22000000000000242,
+    "T2 bank 1.0": -0.07800000000000118,
+    "T2 hdg 0.4": 0.0,
+    "T2 hdg 0.6": 0.0,
+    "T2 hdg 0.8": -0.0,
+    "T2 hdg 1.0": -0.0,
+    "T2 roll 0.4": -0.0,
+    "T2 roll 0.6": 0.0,
+    "T2 roll 0.8": -0.0,
+    "T2 roll 1.0": -0.03900000000000059
+   },
+   "quick": {
+    "T1": {
+     "control": 0.8004866180048651,
+     "median": 0.0,
+     "more": [
+      21,
+      -0.23150000000001114
+     ],
+     "n": 23,
+     "sooner": 0
+    },
+    "T2": {
+     "control": 0.8004866180048651,
+     "median": 0.0,
+     "more": [
+      19,
+      -0.2524999999999977
+     ],
+     "n": 23,
+     "sooner": 0
+    },
+    "ok": false
+   }
+  },
+  "F1": {
+   "1": {
+    "C": 11,
+    "T2": 5,
+    "control": 18,
+    "n": 16,
+    "new": 3,
+    "ok": false,
+    "slow": 1
+   },
+   "2": {
+    "notes": [
+     "C climb: balance 12 -> 14"
+    ],
+    "ok": false,
+    "postponed": [
+     "T2 s2 left wave 10",
+     "T2 s3 left wave 13",
+     "T2 s3 right wave 3",
+     "T2 s3 right wave 9",
+     "T2 s3 right wave 10",
+     "T2 s5 right wave 9",
+     "C s5 climb wave 9"
+    ],
+    "sums": {
+     "balance": [
+      46,
+      43
+     ],
+     "lasting": [
+      16,
+      17
+     ],
+     "other": [
+      0,
+      0
+     ],
+     "stall": [
+      124,
+      126
+     ],
+     "take-off": [
+      54,
+      54
+     ]
+    },
+    "table": {
+     "C climb": [
+      [
+       1,
+       6,
+       11,
+       12,
+       0
+      ],
+      [
+       1,
+       6,
+       9,
+       14,
+       0
+      ],
+      1
+     ],
+     "C climb1": [
+      [
+       0,
+       6,
+       12,
+       12,
+       0
+      ],
+      [
+       0,
+       6,
+       11,
+       13,
+       0
+      ],
+      0
+     ],
+     "T1 left": [
+      [
+       3,
+       8,
+       18,
+       1,
+       0
+      ],
+      [
+       3,
+       8,
+       18,
+       1,
+       0
+      ],
+      0
+     ],
+     "T1 rev": [
+      [
+       2,
+       8,
+       18,
+       2,
+       0
+      ],
+      [
+       2,
+       8,
+       18,
+       2,
+       0
+      ],
+      0
+     ],
+     "T1 revR": [
+      [
+       3,
+       6,
+       20,
+       1,
+       0
+      ],
+      [
+       3,
+       6,
+       20,
+       1,
+       0
+      ],
+      0
+     ],
+     "T1 right": [
+      [
+       4,
+       6,
+       20,
+       0,
+       0
+      ],
+      [
+       4,
+       6,
+       20,
+       0,
+       0
+      ],
+      0
+     ],
+     "T2 left": [
+      [
+       0,
+       8,
+       11,
+       11,
+       0
+      ],
+      [
+       1,
+       8,
+       12,
+       9,
+       0
+      ],
+      2
+     ],
+     "T2 right": [
+      [
+       3,
+       6,
+       14,
+       7,
+       0
+      ],
+      [
+       3,
+       6,
+       18,
+       3,
+       0
+      ],
+      4
+     ]
+    }
+   },
+   "3": {
+    "C": [
+     36,
+     -0.016666666666666607
+    ],
+    "T1": {
+     "h1.0": [
+      46,
+      0.0,
+      4
+     ],
+     "h1.5": [
+      44,
+      0.27249999999999375,
+      31
+     ],
+     "hrel": [
+      44,
+      0.2604999999999933,
+      32
+     ],
+     "peak": [
+      44,
+      -0.1875,
+      3
+     ],
+     "v1.5": [
+      44,
+      0.0039999999999995595,
+      25
+     ]
+    },
+    "T2": {
+     "h1.0": [
+      46,
+      0.0,
+      4
+     ],
+     "h1.5": [
+      41,
+      0.1290000000000191,
+      25
+     ],
+     "hrel": [
+      32,
+      4.9624999999999915,
+      23
+     ],
+     "peak": [
+      32,
+      3.353999999999999,
+      23
+     ],
+     "v1.5": [
+      41,
+      0.013999999999999346,
+      25
+     ]
+    },
+    "ok": true
+   },
+   "4": {
+    "fell": 6,
+    "half": [
+     28,
+     2.1355000000000075
+    ],
+    "heading": [
+     26,
+     3.1064999999999827
+    ],
+    "n": 28,
+    "ok": false
+   },
+   "5": {
+    "control": 1.927749999999996,
+    "deeper": 0.0,
+    "n": 24,
+    "ok": true
+   },
+   "6": {
+    "control": 0.4,
+    "later": 0.0,
+    "n": 19,
+    "ok": true
+   },
+   "beside": {
+    "later": 30,
+    "moves": {
+     "balance > lasting": 2,
+     "balance > stall": 8,
+     "lasting > balance": 1,
+     "stall > balance": 6
+    },
+    "sooner": 21,
+    "soonerList": [
+     "T1 s2 left wave 16 -0.28 s, stall > stall",
+     "T1 s2 rev wave 9 -5.13 s, lasting > balance",
+     "T2 s1 left wave 11 -0.40 s, stall > stall",
+     "T2 s1 right wave 9 -0.55 s, stall > stall",
+     "T2 s2 left wave 5 -0.42 s, stall > stall",
+     "T2 s2 left wave 6 -0.62 s, stall > balance",
+     "T2 s2 left wave 15 -0.52 s, stall > stall",
+     "T2 s2 right wave 6 -0.65 s, stall > stall",
+     "T2 s4 left wave 8 -0.25 s, balance > balance",
+     "T2 s5 left wave 9 -0.70 s, stall > stall",
+     "T2 s5 left wave 14 -0.53 s, stall > stall",
+     "T2 s5 right wave 14 -1.22 s, stall > stall",
+     "C s1 climb1 wave 6 -1.25 s, stall > stall",
+     "C s1 climb1 wave 9 -0.35 s, stall > stall",
+     "C s2 climb wave 5 -0.58 s, stall > balance",
+     "C s2 climb wave 9 -1.50 s, stall > balance",
+     "C s3 climb wave 9 -0.40 s, stall > stall",
+     "C s3 climb wave 13 -0.52 s, stall > balance",
+     "C s3 climb1 wave 9 -0.35 s, balance > balance",
+     "C s3 climb1 wave 13 -0.67 s, stall > balance",
+     "C s5 climb1 wave 15 -0.73 s, stall > stall"
+    ]
+   },
+   "bySpeed": {
+    "8.75 to 9.25": {
+     "arm back": 9,
+     "arm fell": 1,
+     "control back": 3,
+     "control fell": 1
+    },
+    "9.25 to 9.75 (x 0.33 at 35 deg)": {
+     "arm back": 8,
+     "arm fell": 1,
+     "control back": 1,
+     "control fell": 1
+    },
+    "9.75 to 11.25": {
+     "arm back": 29,
+     "arm fell": 18,
+     "control back": 24,
+     "control fell": 17
+    },
+    "under 8.25": {
+     "arm fell": 6,
+     "control fell": 2
+    }
+   },
+   "early": {
+    "T1 bank 0.4": 0.0,
+    "T1 bank 0.6": 0.0,
+    "T1 bank 0.8": 0.0,
+    "T1 bank 1.0": -0.0,
+    "T1 hdg 0.4": 0.0,
+    "T1 hdg 0.6": 0.0,
+    "T1 hdg 0.8": 0.0,
+    "T1 hdg 1.0": -0.0,
+    "T1 roll 0.4": 0.0,
+    "T1 roll 0.6": 0.0,
+    "T1 roll 0.8": -0.0,
+    "T1 roll 1.0": 0.0,
+    "T2 bank 0.4": 0.0,
+    "T2 bank 0.6": 0.0,
+    "T2 bank 0.8": 0.0,
+    "T2 bank 1.0": -0.0,
+    "T2 hdg 0.4": 0.0,
+    "T2 hdg 0.6": 0.0,
+    "T2 hdg 0.8": 0.0,
+    "T2 hdg 1.0": -0.0,
+    "T2 roll 0.4": 0.0,
+    "T2 roll 0.6": 0.0,
+    "T2 roll 0.8": -0.0,
+    "T2 roll 1.0": 0.0
+   },
+   "quick": {
+    "T1": {
+     "control": 0.8004866180048651,
+     "median": 0.0,
+     "more": [
+      21,
+      0.26849999999998886
+     ],
+     "n": 23,
+     "sooner": 0
+    },
+    "T2": {
+     "control": 0.8004866180048651,
+     "median": 0.0,
+     "more": [
+      19,
+      0.06450000000000955
+     ],
+     "n": 23,
+     "sooner": 0
+    },
+    "ok": false
+   }
+  },
+  "F2": {
+   "1": {
+    "C": 10,
+    "T2": 10,
+    "control": 18,
+    "n": 20,
+    "new": 15,
+    "ok": false,
+    "slow": 1
+   },
+   "2": {
+    "notes": [
+     "T1 left: lasting 3 -> 1",
+     "T1 right: lasting 4 -> 2",
+     "T1 right: balance 0 -> 4",
+     "T1 rev: lasting 2 -> 0",
+     "T1 revR: lasting 3 -> 0",
+     "T1 revR: balance 1 -> 4",
+     "T2 left: balance 11 -> 15",
+     "T2 right: lasting 3 -> 1",
+     "T2 right: balance 7 -> 13",
+     "C climb: take-off 6 -> 19",
+     "C climb1: balance 12 -> 16",
+     "balance over all eight 46 -> 64"
+    ],
+    "ok": false,
+    "postponed": [
+     "T1 s3 rev wave 10",
+     "T2 s3 right wave 9",
+     "T2 s5 right wave 9",
+     "C s5 climb wave 9"
+    ],
+    "sums": {
+     "balance": [
+      46,
+      64
+     ],
+     "lasting": [
+      16,
+      4
+     ],
+     "other": [
+      0,
+      1
+     ],
+     "stall": [
+      124,
+      104
+     ],
+     "take-off": [
+      54,
+      67
+     ]
+    },
+    "table": {
+     "C climb": [
+      [
+       1,
+       6,
+       11,
+       12,
+       0
+      ],
+      [
+       0,
+       19,
+       4,
+       7,
+       0
+      ],
+      1
+     ],
+     "C climb1": [
+      [
+       0,
+       6,
+       12,
+       12,
+       0
+      ],
+      [
+       0,
+       6,
+       8,
+       16,
+       0
+      ],
+      0
+     ],
+     "T1 left": [
+      [
+       3,
+       8,
+       18,
+       1,
+       0
+      ],
+      [
+       1,
+       8,
+       19,
+       2,
+       0
+      ],
+      0
+     ],
+     "T1 rev": [
+      [
+       2,
+       8,
+       18,
+       2,
+       0
+      ],
+      [
+       0,
+       8,
+       18,
+       3,
+       1
+      ],
+      1
+     ],
+     "T1 revR": [
+      [
+       3,
+       6,
+       20,
+       1,
+       0
+      ],
+      [
+       0,
+       6,
+       20,
+       4,
+       0
+      ],
+      0
+     ],
+     "T1 right": [
+      [
+       4,
+       6,
+       20,
+       0,
+       0
+      ],
+      [
+       2,
+       6,
+       18,
+       4,
+       0
+      ],
+      0
+     ],
+     "T2 left": [
+      [
+       0,
+       8,
+       11,
+       11,
+       0
+      ],
+      [
+       0,
+       8,
+       7,
+       15,
+       0
+      ],
+      0
+     ],
+     "T2 right": [
+      [
+       3,
+       6,
+       14,
+       7,
+       0
+      ],
+      [
+       1,
+       6,
+       10,
+       13,
+       0
+      ],
+      2
+     ]
+    }
+   },
+   "3": {
+    "C": [
+     21,
+     -0.1499999999999999
+    ],
+    "T1": {
+     "h1.0": [
+      45,
+      0.3329999999999984,
+      32
+     ],
+     "h1.5": [
+      39,
+      4.222000000000008,
+      36
+     ],
+     "hrel": [
+      38,
+      5.622,
+      38
+     ],
+     "peak": [
+      38,
+      7.836499999999997,
+      32
+     ],
+     "v1.5": [
+      39,
+      -0.008000000000000895,
+      17
+     ]
+    },
+    "T2": {
+     "h1.0": [
+      45,
+      0.3329999999999984,
+      32
+     ],
+     "h1.5": [
+      34,
+      5.340500000000006,
+      34
+     ],
+     "hrel": [
+      18,
+      27.270500000000013,
+      16
+     ],
+     "peak": [
+      18,
+      21.168999999999997,
+      13
+     ],
+     "v1.5": [
+      34,
+      0.01750000000000007,
+      21
+     ]
+    },
+    "ok": true
+   },
+   "4": {
+    "fell": 23,
+    "half": [
+     16,
+     14.471499999999992
+    ],
+    "heading": [
+     13,
+     31.721000000000004
+    ],
+    "n": 28,
+    "ok": false
+   },
+   "5": {
+    "control": 1.927749999999996,
+    "deeper": 0.0,
+    "n": 24,
+    "ok": true
+   },
+   "6": {
+    "control": 0.4,
+    "later": 0.04999999999999999,
+    "n": 19,
+    "ok": false
+   },
+   "beside": {
+    "later": 20,
+    "moves": {
+     "balance > stall": 5,
+     "balance > take-off": 11,
+     "lasting > balance": 8,
+     "lasting > other": 1,
+     "lasting > stall": 2,
+     "lasting > take-off": 1,
+     "stall > balance": 24,
+     "stall > take-off": 4,
+     "take-off > balance": 2,
+     "take-off > stall": 1
+    },
+    "sooner": 87,
+    "soonerList": [
+     "T1 s1 revR wave 9 -1.03 s, stall > stall",
+     "T1 s1 right wave 9 -3.82 s, stall > balance",
+     "T1 s2 left wave 9 -5.80 s, lasting > stall",
+     "T1 s2 rev wave 7 -0.77 s, stall > stall",
+     "T1 s2 rev wave 9 -5.53 s, lasting > other",
+     "T1 s2 rev wave 15 -4.58 s, stall > balance",
+     "T1 s2 revR wave 9 -4.53 s, lasting > stall",
+     "T1 s2 revR wave 10 -0.35 s, stall > stall",
+     "T1 s2 right wave 9 -5.48 s, lasting > balance",
+     "T1 s3 left wave 6 -5.77 s, lasting > balance",
+     "T1 s3 left wave 7 -0.47 s, balance > take-off",
+     "T1 s3 rev wave 6 -0.67 s, balance > balance",
+     "T1 s3 rev wave 7 -0.32 s, balance > take-off",
+     "T1 s3 rev wave 9 -4.38 s, lasting > balance",
+     "T1 s3 revR wave 6 -0.25 s, balance > balance",
+     "T1 s3 revR wave 7 -5.97 s, lasting > balance",
+     "T1 s3 revR wave 9 -4.40 s, lasting > balance",
+     "T1 s3 right wave 6 -5.52 s, lasting > balance",
+     "T1 s3 right wave 7 -4.08 s, stall > balance",
+     "T1 s4 rev wave 8 -0.65 s, stall > stall",
+     "T1 s4 revR wave 8 -3.33 s, stall > balance",
+     "T1 s5 left wave 9 -0.68 s, stall > stall",
+     "T2 s1 left wave 9 -0.82 s, stall > balance",
+     "T2 s1 left wave 11 -0.68 s, stall > stall",
+     "T2 s1 right wave 6 -0.95 s, stall > balance",
+     "T2 s1 right wave 9 -3.58 s, stall > balance",
+     "T2 s2 left wave 6 -1.15 s, stall > balance",
+     "T2 s2 left wave 9 -0.62 s, balance > stall",
+     "T2 s2 left wave 10 -0.67 s, balance > balance",
+     "T2 s2 left wave 15 -3.52 s, stall > balance",
+     "T2 s2 right wave 6 -1.17 s, stall > balance",
+     "T2 s2 right wave 7 -1.17 s, balance > balance",
+     "T2 s2 right wave 9 -5.28 s, lasting > balance",
+     "T2 s2 right wave 10 -3.60 s, stall > balance",
+     "T2 s3 left wave 7 -0.35 s, balance > take-off",
+     "T2 s3 left wave 9 -2.37 s, balance > stall",
+     "T2 s3 left wave 13 -2.45 s, balance > balance",
+     "T2 s3 right wave 6 -5.63 s, lasting > balance",
+     "T2 s3 right wave 7 -0.32 s, balance > balance",
+     "T2 s3 right wave 10 -0.98 s, balance > balance",
+     "T2 s3 right wave 13 -2.77 s, stall > balance",
+     "T2 s4 left wave 1 -1.32 s, balance > balance",
+     "T2 s4 left wave 3 -0.97 s, stall > balance",
+     "T2 s4 left wave 8 -1.65 s, balance > balance",
+     "T2 s4 left wave 11 -2.53 s, stall > balance",
+     "T2 s4 right wave 1 -0.43 s, stall > stall",
+     "T2 s4 right wave 3 -3.22 s, stall > balance",
+     "T2 s4 right wave 8 -1.60 s, balance > balance",
+     "T2 s4 right wave 11 -1.80 s, stall > stall",
+     "T2 s5 left wave 9 -0.97 s, stall > stall",
+     "T2 s5 left wave 14 -1.73 s, stall > balance",
+     "T2 s5 left wave 15 -0.47 s, stall > stall",
+     "T2 s5 right wave 14 -2.28 s, stall > stall",
+     "C s1 climb wave 9 -1.70 s, balance > take-off",
+     "C s1 climb wave 11 -0.33 s, stall > stall",
+     "C s1 climb1 wave 6 -1.97 s, stall > balance",
+     "C s1 climb1 wave 9 -2.77 s, stall > balance",
+     "C s2 climb wave 5 -0.70 s, stall > balance",
+     "C s2 climb wave 6 -0.45 s, stall > stall",
+     "C s2 climb wave 9 -2.25 s, stall > take-off",
+     "C s2 climb wave 10 -2.18 s, balance > take-off",
+     "C s2 climb wave 15 -6.28 s, lasting > take-off",
+     "C s2 climb wave 16 -0.50 s, stall > balance",
+     "C s2 climb1 wave 6 -0.77 s, stall > balance",
+     "C s2 climb1 wave 7 -0.88 s, balance > balance",
+     "C s2 climb1 wave 9 -0.92 s, balance > balance",
+     "C s2 climb1 wave 10 -0.98 s, balance > balance",
+     "C s2 climb1 wave 15 -0.52 s, balance > balance",
+     "C s3 climb wave 3 -0.57 s, balance > balance",
+     "C s3 climb wave 6 -2.60 s, balance > take-off",
+     "C s3 climb wave 7 -0.83 s, balance > take-off",
+     "C s3 climb wave 9 -2.17 s, stall > balance",
+     "C s3 climb wave 10 -1.13 s, balance > take-off",
+     "C s3 climb wave 13 -2.50 s, stall > take-off",
+     "C s3 climb1 wave 6 -1.58 s, balance > balance",
+     "C s3 climb1 wave 7 -0.32 s, balance > balance",
+     "C s3 climb1 wave 9 -0.32 s, balance > balance",
+     "C s3 climb1 wave 13 -1.62 s, stall > balance",
+     "C s4 climb wave 1 -2.75 s, stall > take-off",
+     "C s4 climb wave 3 -1.85 s, balance > take-off",
+     "C s4 climb wave 8 -1.55 s, balance > take-off",
+     "C s4 climb wave 11 -1.87 s, balance > take-off",
+     "C s4 climb1 wave 8 -1.33 s, balance > balance",
+     "C s5 climb wave 14 -3.13 s, stall > take-off",
+     "C s5 climb wave 15 -0.90 s, stall > balance",
+     "C s5 climb1 wave 14 -0.40 s, stall > stall",
+     "C s5 climb1 wave 15 -0.98 s, stall > stall"
+    ]
+   },
+   "bySpeed": {
+    "8.75 to 9.25": {
+     "control back": 3,
+     "control fell": 1
+    },
+    "9.25 to 9.75 (x 0.33 at 35 deg)": {
+     "arm back": 8,
+     "arm fell": 1,
+     "control back": 1,
+     "control fell": 1
+    },
+    "9.75 to 11.25": {
+     "arm back": 19,
+     "arm fell": 19,
+     "control back": 24,
+     "control fell": 17
+    },
+    "under 8.25": {
+     "arm fell": 2,
+     "control fell": 2
+    }
+   },
+   "early": {
+    "T1 bank 0.4": -0.0,
+    "T1 bank 0.6": 0.24650000000000016,
+    "T1 bank 0.8": 0.8074999999999992,
+    "T1 bank 1.0": 4.354000000000003,
+    "T1 hdg 0.4": -0.0,
+    "T1 hdg 0.6": -0.10350000000001103,
+    "T1 hdg 0.8": -0.3160000000000025,
+    "T1 hdg 1.0": 0.3329999999999984,
+    "T1 roll 0.4": -0.0,
+    "T1 roll 0.6": 0.21550000000000047,
+    "T1 roll 0.8": -0.023999999999999133,
+    "T1 roll 1.0": 4.459,
+    "T2 bank 0.4": -0.0,
+    "T2 bank 0.6": 0.24650000000000016,
+    "T2 bank 0.8": 0.8074999999999992,
+    "T2 bank 1.0": 4.3530000000000015,
+    "T2 hdg 0.4": -0.0,
+    "T2 hdg 0.6": -0.10350000000001103,
+    "T2 hdg 0.8": -0.3160000000000025,
+    "T2 hdg 1.0": 0.3329999999999984,
+    "T2 roll 0.4": -0.0,
+    "T2 roll 0.6": 0.21550000000000047,
+    "T2 roll 0.8": -0.023999999999999133,
+    "T2 roll 1.0": 4.459
+   },
+   "quick": {
+    "T1": {
+     "control": 0.7990535351467039,
+     "median": -0.010056139187727131,
+     "more": [
+      18,
+      4.2647500000000065
+     ],
+     "n": 22,
+     "sooner": 0
+    },
+    "T2": {
+     "control": 0.7990535351467039,
+     "median": -0.010056139187727131,
+     "more": [
+      15,
+      5.485500000000002
+     ],
+     "n": 22,
+     "sooner": 0
+    },
+    "ok": true
+   }
+  },
+  "P": {
+   "1": {
+    "C": 18,
+    "T2": 7,
+    "control": 18,
+    "n": 25,
+    "new": 15,
+    "ok": false,
+    "slow": 2
+   },
+   "2": {
+    "notes": [
+     "T2 left: balance 11 -> 13",
+     "C climb: take-off 6 -> 8",
+     "C climb: balance 12 -> 15",
+     "balance over all eight 46 -> 50"
+    ],
+    "ok": false,
+    "postponed": [
+     "T1 s3 rev wave 7",
+     "T2 s3 right wave 7",
+     "C s5 climb wave 9",
+     "C s3 climb1 wave 9"
+    ],
+    "sums": {
+     "balance": [
+      46,
+      50
+     ],
+     "lasting": [
+      16,
+      16
+     ],
+     "other": [
+      0,
+      0
+     ],
+     "stall": [
+      124,
+      111
+     ],
+     "take-off": [
+      54,
+      63
+     ]
+    },
+    "table": {
+     "C climb": [
+      [
+       1,
+       6,
+       11,
+       12,
+       0
+      ],
+      [
+       1,
+       8,
+       6,
+       15,
+       0
+      ],
+      1
+     ],
+     "C climb1": [
+      [
+       0,
+       6,
+       12,
+       12,
+       0
+      ],
+      [
+       0,
+       7,
+       10,
+       13,
+       0
+      ],
+      1
+     ],
+     "T1 left": [
+      [
+       3,
+       8,
+       18,
+       1,
+       0
+      ],
+      [
+       3,
+       9,
+       18,
+       0,
+       0
+      ],
+      0
+     ],
+     "T1 rev": [
+      [
+       2,
+       8,
+       18,
+       2,
+       0
+      ],
+      [
+       2,
+       9,
+       18,
+       1,
+       0
+      ],
+      1
+     ],
+     "T1 revR": [
+      [
+       3,
+       6,
+       20,
+       1,
+       0
+      ],
+      [
+       4,
+       7,
+       19,
+       0,
+       0
+      ],
+      0
+     ],
+     "T1 right": [
+      [
+       4,
+       6,
+       20,
+       0,
+       0
+      ],
+      [
+       4,
+       7,
+       18,
+       1,
+       0
+      ],
+      0
+     ],
+     "T2 left": [
+      [
+       0,
+       8,
+       11,
+       11,
+       0
+      ],
+      [
+       0,
+       9,
+       8,
+       13,
+       0
+      ],
+      0
+     ],
+     "T2 right": [
+      [
+       3,
+       6,
+       14,
+       7,
+       0
+      ],
+      [
+       2,
+       7,
+       14,
+       7,
+       0
+      ],
+      1
+     ]
+    }
+   },
+   "3": {
+    "C": [
+     32,
+     -0.050000000000000266
+    ],
+    "T1": {
+     "h1.0": [
+      44,
+      2.657500000000013,
+      41
+     ],
+     "h1.5": [
+      42,
+      3.152000000000001,
+      38
+     ],
+     "hrel": [
+      41,
+      2.4399999999999977,
+      37
+     ],
+     "peak": [
+      41,
+      10.194000000000003,
+      34
+     ],
+     "v1.5": [
+      42,
+      0.002000000000000224,
+      21
+     ]
+    },
+    "T2": {
+     "h1.0": [
+      44,
+      2.6580000000000155,
+      41
+     ],
+     "h1.5": [
+      39,
+      2.6850000000000023,
+      36
+     ],
+     "hrel": [
+      29,
+      5.442000000000007,
+      24
+     ],
+     "peak": [
+      29,
+      3.5049999999999955,
+      18
+     ],
+     "v1.5": [
+      39,
+      -0.018000000000000682,
+      17
+     ]
+    },
+    "ok": true
+   },
+   "4": {
+    "fell": 14,
+    "half": [
+     26,
+     4.123499999999993
+    ],
+    "heading": [
+     19,
+     8.241000000000014
+    ],
+    "n": 28,
+    "ok": false
+   },
+   "5": {
+    "control": 1.927749999999996,
+    "deeper": 0.4649999999999963,
+    "n": 24,
+    "ok": true
+   },
+   "6": {
+    "control": 0.4,
+    "later": 0.0,
+    "n": 19,
+    "ok": true
+   },
+   "beside": {
+    "later": 21,
+    "moves": {
+     "balance > lasting": 2,
+     "balance > stall": 4,
+     "balance > take-off": 5,
+     "lasting > balance": 1,
+     "lasting > take-off": 1,
+     "stall > balance": 14,
+     "stall > take-off": 3
+    },
+    "sooner": 48,
+    "soonerList": [
+     "T1 s1 left wave 6 -0.70 s, stall > stall",
+     "T1 s1 revR wave 9 -0.72 s, stall > stall",
+     "T1 s2 left wave 16 -0.28 s, stall > stall",
+     "T1 s2 rev wave 7 -4.83 s, stall > balance",
+     "T1 s2 rev wave 16 -0.33 s, stall > stall",
+     "T1 s2 revR wave 5 -0.25 s, stall > stall",
+     "T1 s3 left wave 6 -6.07 s, lasting > take-off",
+     "T1 s3 rev wave 6 -0.97 s, balance > take-off",
+     "T1 s3 revR wave 10 -4.30 s, stall > take-off",
+     "T1 s3 right wave 7 -3.13 s, stall > balance",
+     "T1 s3 right wave 10 -4.40 s, stall > take-off",
+     "T1 s5 left wave 9 -0.37 s, stall > stall",
+     "T2 s1 left wave 6 -0.28 s, balance > balance",
+     "T2 s1 left wave 9 -0.50 s, stall > balance",
+     "T2 s1 left wave 11 -0.28 s, stall > stall",
+     "T2 s1 right wave 9 -1.28 s, stall > stall",
+     "T2 s2 left wave 5 -0.40 s, stall > stall",
+     "T2 s2 left wave 6 -1.40 s, stall > balance",
+     "T2 s2 left wave 10 -1.42 s, balance > balance",
+     "T2 s2 right wave 6 -1.32 s, stall > balance",
+     "T2 s2 right wave 7 -1.25 s, balance > balance",
+     "T2 s3 left wave 6 -0.43 s, balance > take-off",
+     "T2 s3 left wave 9 -1.87 s, balance > balance",
+     "T2 s3 right wave 6 -4.43 s, lasting > balance",
+     "T2 s3 right wave 10 -2.88 s, balance > take-off",
+     "T2 s4 left wave 11 -0.67 s, stall > balance",
+     "T2 s5 left wave 9 -0.70 s, stall > stall",
+     "T2 s5 left wave 15 -0.30 s, stall > stall",
+     "T2 s5 right wave 14 -1.28 s, stall > stall",
+     "T2 s5 right wave 15 -0.37 s, stall > stall",
+     "C s1 climb1 wave 6 -0.47 s, stall > stall",
+     "C s1 climb1 wave 9 -1.13 s, stall > balance",
+     "C s2 climb wave 5 -0.92 s, stall > balance",
+     "C s2 climb wave 6 -0.28 s, stall > stall",
+     "C s2 climb wave 10 -0.45 s, balance > balance",
+     "C s2 climb wave 16 -0.72 s, stall > balance",
+     "C s2 climb1 wave 6 -0.87 s, stall > balance",
+     "C s2 climb1 wave 7 -0.95 s, balance > balance",
+     "C s2 climb1 wave 16 -0.43 s, stall > stall",
+     "C s3 climb wave 10 -1.02 s, balance > take-off",
+     "C s3 climb wave 13 -0.77 s, stall > balance",
+     "C s3 climb1 wave 6 -0.42 s, balance > balance",
+     "C s3 climb1 wave 10 -2.28 s, balance > take-off",
+     "C s3 climb1 wave 13 -0.68 s, stall > balance",
+     "C s4 climb wave 1 -3.38 s, stall > take-off",
+     "C s4 climb wave 8 -0.62 s, balance > balance",
+     "C s5 climb wave 15 -1.27 s, stall > balance",
+     "C s5 climb1 wave 15 -0.90 s, stall > stall"
+    ]
+   },
+   "bySpeed": {
+    "8.25 to 8.75 (x 0.32 on paper at 30 deg)": {
+     "arm fell": 1
+    },
+    "8.75 to 9.25": {
+     "arm back": 2,
+     "control back": 3,
+     "control fell": 1
+    },
+    "9.25 to 9.75 (x 0.33 at 35 deg)": {
+     "arm back": 5,
+     "arm fell": 3,
+     "control back": 1,
+     "control fell": 1
+    },
+    "9.75 to 11.25": {
+     "arm back": 19,
+     "arm fell": 25,
+     "control back": 24,
+     "control fell": 17
+    },
+    "under 8.25": {
+     "arm fell": 3,
+     "control fell": 2
+    }
+   },
+   "early": {
+    "T1 bank 0.4": 2.2430000000000003,
+    "T1 bank 0.6": 5.548,
+    "T1 bank 0.8": 2.3445,
+    "T1 bank 1.0": 2.963000000000001,
+    "T1 hdg 0.4": -1.3774999999999835,
+    "T1 hdg 0.6": 1.3170000000000073,
+    "T1 hdg 0.8": 2.3659999999999997,
+    "T1 hdg 1.0": 2.657500000000013,
+    "T1 roll 0.4": 0.3895000000000004,
+    "T1 roll 0.6": 6.485,
+    "T1 roll 0.8": 0.8559999999999999,
+    "T1 roll 1.0": 2.3985000000000003,
+    "T2 bank 0.4": 2.2430000000000003,
+    "T2 bank 0.6": 5.548,
+    "T2 bank 0.8": 2.3445,
+    "T2 bank 1.0": 2.9625000000000004,
+    "T2 hdg 0.4": -1.3774999999999835,
+    "T2 hdg 0.6": 1.3170000000000073,
+    "T2 hdg 0.8": 2.3659999999999997,
+    "T2 hdg 1.0": 2.6580000000000155,
+    "T2 roll 0.4": 0.3895000000000004,
+    "T2 roll 0.6": 6.485,
+    "T2 roll 0.8": 0.8559999999999999,
+    "T2 roll 1.0": 2.3979999999999997
+   },
+   "quick": {
+    "T1": {
+     "control": 0.8004866180048651,
+     "median": 0.09886784614231159,
+     "more": [
+      20,
+      3.431500000000007
+     ],
+     "n": 23,
+     "sooner": 18
+    },
+    "T2": {
+     "control": 0.8004866180048651,
+     "median": 0.09886784614231159,
+     "more": [
+      19,
+      2.6970000000000027
+     ],
+     "n": 23,
+     "sooner": 18
+    },
+    "ok": true
+   }
+  },
+  "P0": {
+   "1": {
+    "C": 13,
+    "T2": 9,
+    "control": 18,
+    "n": 22,
+    "new": 12,
+    "ok": false,
+    "slow": 1
+   },
+   "2": {
+    "notes": [
+     "T1 right: balance 0 -> 2",
+     "T2 left: balance 11 -> 13",
+     "T2 right: lasting 3 -> 1",
+     "T2 right: balance 7 -> 10",
+     "C climb: balance 12 -> 15",
+     "balance over all eight 46 -> 58"
+    ],
+    "ok": false,
+    "postponed": [
+     "T1 s3 rev wave 7",
+     "T2 s3 left wave 7",
+     "T2 s4 left wave 1",
+     "C s1 climb wave 6"
+    ],
+    "sums": {
+     "balance": [
+      46,
+      58
+     ],
+     "lasting": [
+      16,
+      13
+     ],
+     "other": [
+      0,
+      0
+     ],
+     "stall": [
+      124,
+      111
+     ],
+     "take-off": [
+      54,
+      58
+     ]
+    },
+    "table": {
+     "C climb": [
+      [
+       1,
+       6,
+       11,
+       12,
+       0
+      ],
+      [
+       2,
+       6,
+       7,
+       15,
+       0
+      ],
+      1
+     ],
+     "C climb1": [
+      [
+       0,
+       6,
+       12,
+       12,
+       0
+      ],
+      [
+       0,
+       7,
+       10,
+       13,
+       0
+      ],
+      0
+     ],
+     "T1 left": [
+      [
+       3,
+       8,
+       18,
+       1,
+       0
+      ],
+      [
+       3,
+       8,
+       18,
+       1,
+       0
+      ],
+      0
+     ],
+     "T1 rev": [
+      [
+       2,
+       8,
+       18,
+       2,
+       0
+      ],
+      [
+       2,
+       8,
+       18,
+       2,
+       0
+      ],
+      1
+     ],
+     "T1 revR": [
+      [
+       3,
+       6,
+       20,
+       1,
+       0
+      ],
+      [
+       2,
+       7,
+       19,
+       2,
+       0
+      ],
+      0
+     ],
+     "T1 right": [
+      [
+       4,
+       6,
+       20,
+       0,
+       0
+      ],
+      [
+       3,
+       7,
+       18,
+       2,
+       0
+      ],
+      0
+     ],
+     "T2 left": [
+      [
+       0,
+       8,
+       11,
+       11,
+       0
+      ],
+      [
+       0,
+       8,
+       9,
+       13,
+       0
+      ],
+      2
+     ],
+     "T2 right": [
+      [
+       3,
+       6,
+       14,
+       7,
+       0
+      ],
+      [
+       1,
+       7,
+       12,
+       10,
+       0
+      ],
+      0
+     ]
+    }
+   },
+   "3": {
+    "C": [
+     33,
+     -0.050000000000000266
+    ],
+    "T1": {
+     "h1.0": [
+      45,
+      4.195999999999998,
+      42
+     ],
+     "h1.5": [
+      40,
+      4.634500000000003,
+      40
+     ],
+     "hrel": [
+      40,
+      4.055999999999997,
+      39
+     ],
+     "peak": [
+      40,
+      4.778999999999996,
+      29
+     ],
+     "v1.5": [
+      40,
+      -0.06349999999999989,
+      5
+     ]
+    },
+    "T2": {
+     "h1.0": [
+      45,
+      4.195999999999998,
+      42
+     ],
+     "h1.5": [
+      38,
+      4.4405,
+      37
+     ],
+     "hrel": [
+      26,
+      7.165500000000023,
+      20
+     ],
+     "peak": [
+      26,
+      -0.4464999999999968,
+      12
+     ],
+     "v1.5": [
+      38,
+      -0.03900000000000059,
+      14
+     ]
+    },
+    "ok": true
+   },
+   "4": {
+    "fell": 11,
+    "half": [
+     27,
+     6.825999999999993
+    ],
+    "heading": [
+     24,
+     7.994
+    ],
+    "n": 28,
+    "ok": false
+   },
+   "5": {
+    "control": 1.927749999999996,
+    "deeper": 1.7419999999999973,
+    "n": 24,
+    "ok": false
+   },
+   "6": {
+    "control": 0.4,
+    "later": 0.016666666666666607,
+    "n": 19,
+    "ok": true
+   },
+   "beside": {
+    "later": 30,
+    "moves": {
+     "balance > lasting": 2,
+     "balance > stall": 4,
+     "balance > take-off": 2,
+     "lasting > balance": 6,
+     "stall > balance": 14,
+     "stall > lasting": 1,
+     "stall > take-off": 2
+    },
+    "sooner": 56,
+    "soonerList": [
+     "T1 s1 revR wave 9 -0.83 s, stall > stall",
+     "T1 s2 left wave 16 -0.30 s, stall > stall",
+     "T1 s2 rev wave 5 -0.32 s, stall > stall",
+     "T1 s2 rev wave 7 -1.00 s, stall > stall",
+     "T1 s2 rev wave 9 -5.22 s, lasting > balance",
+     "T1 s2 rev wave 16 -0.48 s, stall > stall",
+     "T1 s2 revR wave 5 -0.33 s, stall > stall",
+     "T1 s2 right wave 16 -0.68 s, stall > stall",
+     "T1 s3 left wave 6 -5.93 s, lasting > balance",
+     "T1 s3 rev wave 6 -0.83 s, balance > balance",
+     "T1 s3 revR wave 6 -0.73 s, balance > balance",
+     "T1 s3 revR wave 7 -5.90 s, lasting > balance",
+     "T1 s3 revR wave 10 -4.47 s, stall > take-off",
+     "T1 s3 right wave 6 -5.98 s, lasting > balance",
+     "T1 s3 right wave 7 -4.02 s, stall > balance",
+     "T1 s3 right wave 10 -4.57 s, stall > take-off",
+     "T1 s5 left wave 9 -0.52 s, stall > stall",
+     "T2 s1 left wave 9 -0.78 s, stall > balance",
+     "T2 s1 left wave 11 -0.47 s, stall > stall",
+     "T2 s1 right wave 6 -0.88 s, stall > balance",
+     "T2 s2 left wave 5 -0.30 s, stall > stall",
+     "T2 s2 left wave 6 -1.38 s, stall > balance",
+     "T2 s2 left wave 10 -1.10 s, balance > balance",
+     "T2 s2 right wave 6 -1.35 s, stall > balance",
+     "T2 s2 right wave 7 -1.28 s, balance > balance",
+     "T2 s2 right wave 9 -4.78 s, lasting > balance",
+     "T2 s3 left wave 6 -0.30 s, balance > balance",
+     "T2 s3 left wave 9 -0.27 s, balance > balance",
+     "T2 s3 right wave 3 -1.28 s, balance > balance",
+     "T2 s3 right wave 6 -5.98 s, lasting > balance",
+     "T2 s3 right wave 7 -0.25 s, balance > balance",
+     "T2 s3 right wave 10 -3.05 s, balance > take-off",
+     "T2 s4 left wave 3 -0.38 s, stall > balance",
+     "T2 s4 left wave 11 -0.62 s, stall > balance",
+     "T2 s5 left wave 9 -1.05 s, stall > stall",
+     "T2 s5 left wave 15 -0.55 s, stall > stall",
+     "T2 s5 right wave 14 -1.38 s, stall > stall",
+     "T2 s5 right wave 15 -0.28 s, stall > stall",
+     "C s1 climb1 wave 6 -1.83 s, stall > balance",
+     "C s1 climb1 wave 9 -0.43 s, stall > stall",
+     "C s1 climb1 wave 11 -0.25 s, stall > stall",
+     "C s2 climb wave 6 -0.33 s, stall > stall",
+     "C s2 climb wave 10 -0.47 s, balance > balance",
+     "C s2 climb wave 16 -0.57 s, stall > balance",
+     "C s2 climb1 wave 6 -0.90 s, stall > balance",
+     "C s2 climb1 wave 7 -0.95 s, balance > balance",
+     "C s2 climb1 wave 9 -0.63 s, balance > balance",
+     "C s2 climb1 wave 16 -0.42 s, stall > stall",
+     "C s3 climb wave 13 -0.37 s, stall > balance",
+     "C s3 climb1 wave 3 -0.50 s, balance > balance",
+     "C s3 climb1 wave 6 -1.93 s, balance > balance",
+     "C s3 climb1 wave 7 -0.25 s, balance > balance",
+     "C s3 climb1 wave 10 -2.45 s, balance > take-off",
+     "C s4 climb wave 11 -1.23 s, balance > balance",
+     "C s5 climb wave 15 -1.13 s, stall > balance",
+     "C s5 climb1 wave 15 -1.03 s, stall > stall"
+    ]
+   },
+   "bySpeed": {
+    "8.75 to 9.25": {
+     "arm back": 4,
+     "control back": 3,
+     "control fell": 1
+    },
+    "9.25 to 9.75 (x 0.33 at 35 deg)": {
+     "arm back": 3,
+     "arm fell": 2,
+     "control back": 1,
+     "control fell": 1
+    },
+    "9.75 to 11.25": {
+     "arm back": 23,
+     "arm fell": 19,
+     "control back": 24,
+     "control fell": 17
+    },
+    "under 8.25": {
+     "arm fell": 5,
+     "control fell": 2
+    }
+   },
+   "early": {
+    "T1 bank 0.4": 7.183,
+    "T1 bank 0.6": 6.0489999999999995,
+    "T1 bank 0.8": 3.4819999999999993,
+    "T1 bank 1.0": 3.9110000000000014,
+    "T1 hdg 0.4": -0.1075000000000017,
+    "T1 hdg 0.6": 3.099500000000006,
+    "T1 hdg 0.8": 4.217999999999989,
+    "T1 hdg 1.0": 4.195999999999998,
+    "T1 roll 0.4": 5.585000000000001,
+    "T1 roll 0.6": 5.308,
+    "T1 roll 0.8": 2.5265000000000013,
+    "T1 roll 1.0": 3.333000000000002,
+    "T2 bank 0.4": 7.183,
+    "T2 bank 0.6": 6.0489999999999995,
+    "T2 bank 0.8": 3.4819999999999993,
+    "T2 bank 1.0": 3.911999999999999,
+    "T2 hdg 0.4": -0.1075000000000017,
+    "T2 hdg 0.6": 3.099500000000006,
+    "T2 hdg 0.8": 4.217999999999989,
+    "T2 hdg 1.0": 4.195999999999998,
+    "T2 roll 0.4": 5.585000000000001,
+    "T2 roll 0.6": 5.308,
+    "T2 roll 0.8": 2.5265000000000013,
+    "T2 roll 1.0": 3.3329999999999984
+   },
+   "quick": {
+    "T1": {
+     "control": 0.8004866180048651,
+     "median": 0.15614495982457322,
+     "more": [
+      20,
+      4.501000000000005
+     ],
+     "n": 23,
+     "sooner": 22
+    },
+    "T2": {
+     "control": 0.8004866180048651,
+     "median": 0.15614495982457322,
+     "more": [
+      19,
+      4.547499999999999
+     ],
+     "n": 23,
+     "sooner": 22
+    },
+    "ok": true
+   }
+  }
+ },
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ]
+}

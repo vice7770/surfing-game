@@ -1,0 +1,17 @@
+Seeds 1 to 5. Deep leans by the lean's rate at the crossing, deg/s: fell first of all; the median rate
+| arm | rides standing at the stick | deep leans | under 30 | 30 to 40 | 40 to 50 | 50 and more | median rate: fell, came back | median speed at z, m/s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| on | 109 | 19 of 47 | 2 of 14 | 6 of 11 | 3 of 7 | 8 of 15 | 47, 35 | 10.5 |
+| F1 | 109 | 20 of 66 | 3 of 25 | 7 of 16 | 2 of 4 | 8 of 21 | 39, 31 | 10.4 |
+| F2 | 109 | 20 of 47 | 2 of 15 | 8 of 16 | 4 of 7 | 6 of 9 | 40, 30 | 10.4 |
+| P | 109 | 29 of 55 | 5 of 21 | 5 of 8 | 3 of 7 | 16 of 19 | 56, 21 | 10.5 |
+| E | 109 | 11 of 36 | 1 of 11 | 3 of 8 | 2 of 6 | 5 of 11 | 50, 34 | 9.9 |
+| P0 | 109 | 21 of 51 | 6 of 19 | 5 of 10 | 2 of 9 | 8 of 13 | 37, 35 | 10.4 |
+
+Had each arm kept the control's share of falls at each rate, its falls would be:
+  on: 19.0 expected, 19 seen
+  F1: 25.2 expected, 20 seen
+  F2: 18.7 expected, 20 seen
+  P: 20.5 expected, 29 seen
+  E: 14.4 expected, 11 seen
+  P0: 19.0 expected, 21 seen

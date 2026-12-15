@@ -3,7 +3,8 @@
 The ankle's command before its limits = the aim's part - the sum of gain x (the state read - the state aimed at) - the bias, from the
 balance's own row. Every number is toward standing the body up (+) or letting it lean further (-), mrad; the ankle can give 250.
 "The state read" is the forecast with the felt part on top (F1, F2). Medians over the deep leans on T2 and the climbs whose
-crossing of 30 deg (z) was at 8 m/s or more, by how they ended.
+crossing of 30 deg (z) was at 8 m/s or more, by how they ended. The arms' leans are not the same rides, so the differences between
+two arms here say nothing about a cause: `takeback.py` has the same rides side by side.
 
 usage: FL1=<session scratch>/fl1 python3 tools/terms.py <seeds: 1 | 1-5> [arm ...]
 """
@@ -24,16 +25,17 @@ def terms(q, side):
         for i in range(4):
             x[i] += q['fl'][0] * q['fl'][1 + i]
     out = [side * 1000 * -sum(q['k0'][i] * (x[i] - q['rx'][i]) for i in idx) for _, idx in GROUPS]
-    return out + [side * 1000 * q['ru'][0], side * 1000 * -q['b0'], side * 1000 * q['raw'], side * 1000 * q['sent']], x
+    felt = side * 1000 * -sum(q['k0'][i] * (x[i] - q['xh'][i]) for i in range(4))
+    return out + [side * 1000 * q['ru'][0], side * 1000 * -q['b0'], side * 1000 * q['raw'], side * 1000 * q['sent'], felt], x
 
 
 print(f'Seeds {SEEDS[0]} to {SEEDS[-1]}. Terms of the ankle\'s command, mrad, + stands the body up; (n) leans still riding then')
-print('| arm, ended | s after z | lean (aim) deg | deck (aim) deg | ' + ' | '.join(g for g, _ in GROUPS) + ' | the aim\'s part | the bias | asked | sent |')
-print('| --- | --- | --- | --- |' + ' --- |' * (len(GROUPS) + 4))
+print('| arm, ended | s after z | lean (aim) deg | deck (aim) deg | ' + ' | '.join(g for g, _ in GROUPS) + ' | the aim\'s part | the bias | asked | sent | of it the felt part |')
+print('| --- | --- | --- | --- |' + ' --- |' * (len(GROUPS) + 5))
 for arm in ARMS:
     R = {d: load(arm, d, SEEDS, with_lq=True) for d in ('T2', 'C')}
     for fell in (True, False):
-        for off in (0, 12, 24, 36):
+        for off in (0, 6, 12, 18, 24, 36):
             rows = []
             for d in R:
                 for r in R[d].values():
