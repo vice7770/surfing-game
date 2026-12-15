@@ -1,0 +1,7 @@
+{"kind":"start","crestShape":"ref","seed":1,"nx":401,"nz":511}
+{"kind":"h","step":100,"time":30.380610830918922,"h":"7a81a4b323c56108","qx":"8c94717ed01ce6b9","qz":"5ebedf2ebf3f67ac","drawn":"c4dc8a3e8c33f8f1","felt":"8d93260a60c50632","stats":{"crests":1482,"shaped":956,"capped":0,"liftMax":0.1575861753283317}}
+{"kind":"h","step":200,"time":32.34446822061916,"h":"6396559790240266","qx":"81c11c516743747d","qz":"f12419dd843b2671","drawn":"fb58a44a7126f5c3","felt":"430db12f25cf6899","stats":{"crests":1524,"shaped":1012,"capped":0,"liftMax":0.21473300300844997}}
+{"kind":"h","step":300,"time":35.84634521553762,"h":"5adaa6905e7a5b08","qx":"e90a634aaf2c0622","qz":"f286b52f6dec53fd","drawn":"6dce35c196ec867b","felt":"925733345cd6e6ff","stats":{"crests":1415,"shaped":1018,"capped":3,"liftMax":0.3}}
+{"kind":"h","step":400,"time":39.7907814822652,"h":"48944fb64e8e457e","qx":"f9942a24829b936f","qz":"e1b7647cea561e94","drawn":"987929d6a3eebd4c","felt":"72c7acc8cdc4ab43","stats":{"crests":1540,"shaped":1168,"capped":0,"liftMax":0.24028677447508254}}
+{"kind":"h","step":500,"time":43.7236834768591,"h":"809686a887660fc1","qx":"45ce5595a478b07a","qz":"12f9ecbd14e38ba8","drawn":"4dbee54b474aa4cb","felt":"4a142382da52a118","stats":{"crests":1785,"shaped":1221,"capped":0,"liftMax":0.2837798504820137}}
+{"kind":"h","step":600,"time":46.36781542097542,"h":"53298b378d32b48b","qx":"b604338e05058ce2","qz":"0a7af8930f45c648","drawn":"d7aeb44d6928b55b","felt":"0ec53b399ee1d91a","stats":{"crests":1730,"shaped":1185,"capped":0,"liftMax":0.25511633844031517}}
