@@ -36,3 +36,24 @@ for g in ('let go', 'held'):
         if not v: continue
         n = lambda k: sum(1 for r in v if r[k] is not None)
         print(f"  stick {g:6s}, {'came back' if out == 'back' else 'fell first'}: {len(v):2d} leans | heading gained by z + 0.5 s {med([r['h05'] for r in v if r['h05'] is not None])} deg (n {n('h05')}), by z + 1.0 s {med([r['h10'] for r in v if r['h10'] is not None])} (n {n('h10')}) | peak yaw rate to z + 1 s {med([r['pkyaw'] for r in v])} deg/s | peak lean {med([r['pklean'] for r in v])}, deck {med([r['pkdeck'] for r in v])} deg | speed at z {med([r['v0'] for r in v])}, at z + 1 s {med([r['v10'] for r in v if r['v10'] is not None])} m/s | the ride ends {med([r['end'] for r in v])} s after z")
+
+# Today's run-aways (R1) and the held sign: the deck's last upward crossing of 30 deg toward the fall's side within 2 s of
+# the end. Is it flagged, and is the stick at full there?
+cnt = {}; lines = []
+for name in ('T2', 'C'):
+    R = ld.load(src, name, seeds, kinds=('f', 'o'))
+    for key, e in sorted(R.items()):
+        c, t = ep.fall_class(e)
+        if c != 'balance': continue
+        o = e['o']; f = e['f']; ks = sorted(o); last = ks[-1]; sd = 1 if o[last]['bank'] > 0 else -1
+        if not (last - 30 in o and sd * o[last - 30]['bank'] >= 35): continue
+        hit = None
+        for z, sg in ep.crossings(e):
+            if sg != sd or z < last - 120 or z - 3 not in o or z + 3 not in o: continue
+            rate = sg * (o[z + 3]['bank'] - o[z - 3]['bank']) * 10
+            hit = (rate >= a and f[z]['vW'] >= b, sg * f[z]['st'] >= 0.95, rate, f[z]['vW'])
+        k = 'no crossing in the last 2 s' if hit is None else ('flagged, the stick at full' if hit[0] and hit[1] else 'flagged, the stick off' if hit[0] else 'not flagged')
+        cnt[k] = cnt.get(k, 0) + 1
+        if k != 'flagged, the stick at full': lines.append(f"     {name} s{key[1]} {key[2]} w{key[3]}: {k}" + ('' if hit is None else f" (lean rate {hit[2]:.0f} deg/s, speed {hit[3]:.2f} m/s)"))
+print(f'\ntoday\'s run-aways (R1), {sum(cnt.values())}, by the held sign at their last crossing: {cnt}')
+for l in lines: print(l)

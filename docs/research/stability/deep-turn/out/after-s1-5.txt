@@ -3,3 +3,8 @@ the flagged leans (lean rate at z at 28.57 deg/s or more, speed at 10.23 m/s or 
   stick let go, fell first:  3 leans | heading gained by z + 0.5 s 40.0 deg (n 3), by z + 1.0 s 83.8 (n 2) | peak yaw rate to z + 1 s 126.6 deg/s | peak lean 70, deck 64.6 deg | speed at z 10.8, at z + 1 s 6.7 m/s | the ride ends 1.2 s after z
   stick held  , came back:  2 leans | heading gained by z + 0.5 s 38.1 deg (n 2), by z + 1.0 s 82.3 (n 2) | peak yaw rate to z + 1 s 129.0 deg/s | peak lean 59.6, deck 54.2 deg | speed at z 10.5, at z + 1 s 6.3 m/s | the ride ends 1.8 s after z
   stick held  , fell first: 14 leans | heading gained by z + 0.5 s 33.7 deg (n 14), by z + 1.0 s 96.3 (n 7) | peak yaw rate to z + 1 s 215.6 deg/s | peak lean 70.0, deck 82.7 deg | speed at z 10.7, at z + 1 s 6.8 m/s | the ride ends 1.0 s after z
+
+today's run-aways (R1), 19, by the held sign at their last crossing: {'flagged, the stick at full': 16, 'not flagged': 3}
+     T2 s3 hisway:left w9: not flagged (lean rate 19 deg/s, speed 9.73 m/s)
+     C s3 hisway:climb w6: not flagged (lean rate 109 deg/s, speed 9.24 m/s)
+     C s5 hisway:climb w9: not flagged (lean rate 73 deg/s, speed 6.29 m/s)

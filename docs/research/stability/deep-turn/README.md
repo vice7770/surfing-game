@@ -60,14 +60,14 @@ world's vertical, toward the turn. z is the step at which the deck first passes 
     ([`carve-probe-dt.ts`](carve-probe-dt.ts); the shared bench is untouched);
   - probe P1's `:lg` drives (amendment A4), in `L` on seeds 3 to 5, and in `P` and `PT`.
 - **R0, the bench is today's** [M]: on seed 1 every row of all 8 drives equals 3.9z phase 2's as text
-  ([out/r0-s1.txt](out/r0-s1.txt)). On the probe copy, every row but `lq` equals them on the climbs of seeds 1 and 2
-  (4 of 4, [out/r0-L.txt](out/r0-L.txt)) and, with the `:lg` drives riding beside, on the climbs of seeds 3 and 4 (4 of 4,
+  ([out/r0-s1.txt](out/r0-s1.txt)). On the probe copy, every row but `lq` equals them on the climbs of seeds 1 and 2 (4
+  of 4, [out/r0-L.txt](out/r0-L.txt)) and, with the `:lg` drives riding beside, on the climbs of seeds 3 and 4 (4 of 4,
   [out/r0-G.txt](out/r0-G.txt)).
 - **A second reader** ([`tools/second.py`](tools/second.py), its own loader and episode code) gives the same falls by
   class, the same 49 deep leans (21 and 28), the same 30 held leans (15 and 15), the same hits of both signs, and the
   same run-aways by the registered wording ([out/second-s1-5.txt](out/second-s1-5.txt)).
-- **What was not registered** is named where it is used: the lead-up table, the stick after z, `fastRail=early` on 3.9v's
-  rows, and the balance's aim (amendment A3).
+- **What was not registered** is named where it is used: the lead-up table, the stick after z, `fastRail=early` on
+  3.9v's rows, the balance's aim, the replay and the sign on the balance's own estimate (amendments A3 and A5).
 - **One slip of mine** (amendment A1): the first two jobs ran with `LQTAP=on`, which writes no row on these drives. They
   are R0's rows and nothing else. I stopped the queue two minutes into the next two and made the probe copy.
 
@@ -110,8 +110,8 @@ By my own code ([`tools/recount.py`](tools/recount.py), [out/recount-s1-5.txt](o
 
 The ledger is [`tools/ledger.py`](tools/ledger.py), aligned on z ([out/ledger-s1-5.txt](out/ledger-s1-5.txt), the
 command's parts in [out/ledger-lq.txt](out/ledger-lq.txt)); the lever is [`tools/lever.py`](tools/lever.py)
-([out/lever-s1-5.txt](out/lever-s1-5.txt)). Of the five registered checks, M1 and M3 hold, M2 holds at speed and fails one of
-its two lines under 9 m/s, M4 fails, and M5 carried no expectation.
+([out/lever-s1-5.txt](out/lever-s1-5.txt)). Of the five registered checks, M1 and M3 hold, M2 holds at speed and fails
+one of its two lines under 9 m/s, M4 fails, and M5 carried no expectation.
 
 ### 3.1 The board is in balance in roll at every step (M1, holds) [M]
 
@@ -283,10 +283,10 @@ A lower rest presses the inside rail and stands the body up against the deck. Th
 **The same estimates under other pictures** [C] ([`replay.ts`](replay.ts), [out/replay-s1-5.txt](out/replay-s1-5.txt);
 the command law redone at the logged estimates; today's picture gives back the logged command within 0.0004 rad on all
 138 records). It says what each picture would ask on that tick, not how the ride would go on.
-- **`fastRail=early`'s picture** asks 0.05 to 0.06 rad less rest than today's at z − 0.1 s and at z on the falls (−0.025
-  and −0.023 against +0.039 and +0.031), 0.02 to 0.03 less at z + 0.1 and + 0.2 s, 0.01 less at z + 0.3 s, and the same
-  after, when the board is under 10.5 m/s. On the come-backs it asks 0.01 less at z − 0.1 s and z. So it stands the fast boards' riders up by
-  about 3° more of ankle just as the lean takes off.
+- **`fastRail=early`'s picture** asks 0.05 to 0.06 rad less rest than today's at z − 0.1 s and at z on the falls
+  (−0.025 and −0.023 against +0.039 and +0.031), 0.02 to 0.03 less at z + 0.1 and + 0.2 s, 0.01 less at z + 0.3 s, and
+  the same after, when the board is under 10.5 m/s. On the come-backs it asks 0.01 less at z − 0.1 s and z. So it
+  stands the fast boards' riders up by about 3° more of ankle just as the lean takes off.
 - **The picture read at the board's own rail** (no 12° cap) asks +0.3 to +1.4 rad, far past the ankle's range, the
   other way: its aim has the deck at 24 to 31°, flatter than the deck is, and it eases the push to get there. That is
   the raised rail caps of 3.9q phase 3 again, which fell more.
@@ -376,6 +376,9 @@ The held leans: the stick at 0.95 of full or more from z to z + 0.3 s. 15 that f
   release then brings back.
 - It flags none of the 22 shallow crossings with the stick held, and 2 of the 20 held leans of 45° that the episode
   rule leaves out. Both are balance falls: run-aways that fell within 0.4 s.
+- **Of today's 19 run-aways (R1), 16 pass the sign at their last crossing with the stick at full** (T2 6 of 7, the
+  climbs 10 of 12). The 3 it does not reach are at 9.7, 9.2 and 6.3 m/s ([out/after-s1-5.txt](out/after-s1-5.txt), not
+  registered).
 - Two thresholds on 30 leans can fit by luck. Seeds 6 to 10 are the check.
 
 ### 4.3 The test on seeds 6 to 10 [M]
@@ -418,15 +421,16 @@ climb rows with `early`):
 | T2: balance falls, of 60 | 18 | **9** |
 | T2: run-aways (R1) | 7 | **1** |
 | T2: stalls | 25 | 35 (10 of them rides `on` lost to the balance: postponed) |
-| T1: balance falls, of 150 | 4 | 6 (2 rides `on` lost at the stand) |
+| T1 (five drives): balance falls, of 150 | 4 | 6 (2 rides `on` lost at the stand) |
 | T2, paired, standing in both: heading 1.5 s after the press | 20.5° | 18.4° (median difference −0.4°, 41 pairs) |
 | T2: heading 1 s after the release | 66.4° | 52.8° (**−4.9°**, 35 pairs; lower on 29) |
 | T2: peak yaw rate | 98.5°/s | 84.3°/s (−1.3°/s, 35 pairs) |
 | T1: the same three, median differences | | −0.05°, −0.01°, 0.00°/s |
 
 - **The picture's rail rows at 10.5 to 11 m/s are part of the cause:** with the measured rows there, 6 of T2's 7
-  run-aways are gone. That fits §3.6: at 10.5 to 11 m/s today's picture has the board righting itself harder than
-  measured.
+  run-aways are gone. At the same estimate its picture asks about 3° more of the ankle against the lean just as it
+  takes off (§3.6). 3.9q phase 4 had measured the board at 11 m/s righting itself a fifth less than today's picture has
+  it (−154 against −194 N·m/rad; How the Surfer Moves, step 6a).
 - **It gives back turn:** 4.9° of heading a second after a 2 s turn. That is 3.9v's known trade ("below 11 m/s,
   slower turns"), read on this round's lines. It leans the rider in more gently on every turn above 10.5 m/s, the good
   ones too.
@@ -488,12 +492,13 @@ None is built. The switch names are proposals.
   - `upTurn=rail` (3.9q phase 2) also answered a fast lean-in, by capping the ankle's command, and never acted.
 - **What it will cost.** The saved lean is a ride that mostly stalls 1 to 3 s later: postponed (the brief's §8). 3 of
   13 leans let go still fell in the rows, and 1 of 7 in the probe. When the stick's ask comes back on a board at 6 to
-  7 m/s, the rider can roll over again (2 of the 6 saved in the probe): how the ask returns needs its own care. On a climb the
-  turn up is cut short on the flagged rides, which today fall.
+  7 m/s, the rider can roll over again (2 of the 6 saved in the probe): how the ask returns needs its own care. On a
+  climb the turn up is cut short on the flagged rides, which today fall.
 - **A detail for the build:** read with the game's own bank rate at z in place of the six-step difference, the sign
   flags the same 14 and 2 held leans. Read on the balance's own estimate (the tick its estimate of the deck passes 30°,
   0.03 s after the deck does, and its estimate of the bank's rate), it is weaker: on the climbs' 19 held leans it flags
-  9 of 11 falls and 3 of 8 come-backs, where the true rate flags 10 and 1 ([out/estsign-s1-5.txt](out/estsign-s1-5.txt)).
+  9 of 11 falls and 3 of 8 come-backs, where the true rate flags 10 and 1
+  ([out/estsign-s1-5.txt](out/estsign-s1-5.txt)).
 - **Against what is closed.** It uses today's release as it is and acts only while the stick is held. It does not
   change how a leaned rider is stood back up after the stick is let go, which the first turn's "Stop here" closed. If
   "its release" is read to cover any use of it, this arm is Vicente's call.
@@ -549,10 +554,10 @@ None is built. The switch names are proposals.
   `upTurn=speed` again (3.9q phase 2, the consult log's count: 18 and 18 first up turns of 42 fall against 21, 0.2 and
   0.5 s later, with 3.8 and 2.4° less heading by 1.2 s).
 - **The lean cut toward the body's own lean at a level of roll and moment:** `rollEdge=keep|ahead` (3.8e, 3.8g). The
-  level (22° and 65 N·m, or 27° and 60 N·m ahead) is the hull's ceiling at one body weight, which every deep turn
-  reaches (§3.2), so it could not tell the turns apart.
-- **The hip thrown from the capture point:** tried three times and left at 0 (`HIP_CAPTURE_GAIN`, 3.2x and 3.5i:
-  "the more the hip throws, the sooner he falls").
+  level (22° and 65 N·m, or 27° and 60 N·m ahead) is close to the hull's ceiling at one body weight, which every deep
+  turn reaches (§3.2), so it could not tell the turns apart.
+- **The hip thrown from the capture point:** tried three times and left at 0 (`HIP_CAPTURE_GAIN`, 3.2x and 3.5i: the
+  more the hip throws, the sooner the rider falls).
 - **The ankle** (its rest, its spring, its bite at 48° of rail): closed by Vicente's ruling. Two findings touch it and I
   stop at reporting them: the balance's two big ankle terms cancel through the run-away (§3.6), and the bite shuts the
   ankle from z + 0.4 s, when the rail passes 48°.
@@ -563,6 +568,9 @@ None is built. The switch names are proposals.
 
 - **B1's count.** By the registered wording today's run-aways are 19 (T2 7, C 12), so half is 9. By the coordinator's
   rule they are 21.
+- **B1 and the later roll-over.** A saved lean whose rider rolls over 2 s later, on a board at 6 to 7 m/s, is a
+  run-away again by R1: 2 of the probe's 5 (§5.2). If B1 is meant for the fast run-away, read it with the speed at the
+  crossing as well (16 of today's 19 pass 10.2 m/s there).
 - **B3's peak turn rate.** A run-away's last half second is the fastest turn of the ride (yaw 127°/s at z + 0.6 s on
   the falls, against 66 on the come-backs). An arm that stops it lowers that ride's peak by doing its job. Read on the
   rides standing in both arms 1 s after the release, this drops out; read on every ride, it will count against the arm.
