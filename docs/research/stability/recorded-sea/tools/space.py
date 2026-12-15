@@ -5,7 +5,8 @@ usage: space.py screen <out.json>       today's balance ('zero'); each gain alon
                                         twentieth of a unit away in every gain ('j1' to 'j3', how much a ride changes by itself);
                                         and the yardsticks: 'E' and 'P' (the switches), 'B' and 'Bk' (round B's design, whole and
                                         its gains alone), 'Pm' (a late pace twice today's), 'L25', 'L30', 'L35' (the lean asked
-                                        lands softly past that many degrees) and 'PL' (the late pace with a soft landing)
+                                        lands softly past that many degrees), 'PL' (the late pace with a soft landing), and the
+                                        late pace with each steadier arm: 'PE', 'PB', 'PLB'
 
 A unit of a gain is written for the state's usual distance from the balance's aim while the board is deep (the median of the
 felt-lean round's `lq` rows): at that distance one unit moves the ankle by 0.03 rad of its 0.25, or the twist by 15 N·m of its 100.
@@ -56,5 +57,9 @@ if __name__ == '__main__':
         out['L30'] = {'land': {'above': 30, 'k': 0.5}}
         out['L35'] = {'land': {'above': 35, 'k': 0.25}}
         out['PL'] = {'pace': {'k': 3, 'after': 0.25}, 'land': {'above': 30, 'k': 0.35}}
+        late = '&fastRail=on&entryPace=late-compress'
+        out['PE'] = {'search': '&fastRail=early&entryPace=late-compress'}
+        out['PB'] = {'search': late, 'deep': out['B']['deep']}
+        out['PLB'] = {**out['PL'], 'deep': out['B']['deep']}
         json.dump(out, open(sys.argv[2], 'w'), indent=1)
         print(len(out), 'policies')

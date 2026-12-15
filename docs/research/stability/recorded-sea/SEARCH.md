@@ -75,7 +75,10 @@ So 10° of turn on one ride, or 1 m/s, weighs as much as a fall. Both parts are 
    landing, `L25`, `L30`, `L35` (past that many degrees the lean asked goes on at half its pace, or at a quarter for `L35`, to the same lean) and
    `PL` (the late pace, then a landing at about today's pace from 30°). The body passes 30° of deck with its lean 13° behind the aim and
    falling in at 42°/s on the run-aways, 32°/s on the come-backs [C]: a softer end of the ask should take some of that rate away and leave the
-   turn's first half alone. It asks no less lean, only later.
+   turn's first half alone. It asks no less lean, only later. The nearest earlier arm is 3.9q's `P2` (2026-12-11), which slowed the whole lean
+   (54 to 38°/s) and paid for its saved falls in turn. *Added at 22:06 UTC, still before any ride:* the late pace with each steadier arm, `PE`
+   (`P` and `E`), `PB` (`P` and `B`) and `PLB` (`PL` and `B`). On seas 1 to 3 the late pace alone started the turn 0.1 s sooner and nearly
+   doubled the run-aways; a pair has to keep the first and take back the second.
 4. **The search, only on Vicente's word** (section 1). CMA-ES (`tools/cma.py`) on the gains that matter, the two angles of the mix, and the pace's factor and wait, on seas 1 to 5. It
    stops when its best has not moved by 2 falls in 8 generations, or at 40.
 5. **The check.** The best setting rides seas 6 to 10, which nothing here has read, once. It passes if it meets the felt-lean round's lines 1 to 6
