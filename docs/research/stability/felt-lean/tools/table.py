@@ -5,7 +5,7 @@ usage: python3 -I tools/table.py <lines.json>
 import json, sys
 
 R = json.load(open(sys.argv[1]))
-ARMS = list(R['arms'])
+ARMS = [a for a in ('F1', 'F2', 'P', 'E', 'P0') if a in R['arms']] + [a for a in R['arms'] if a not in ('F1', 'F2', 'P', 'E', 'P0')]
 sign = lambda v, d=1: '-' if v is None or v != v else f'{v:+.{d}f}'.replace('-', '−')
 ok = lambda b: 'passes' if b else '**fails**'
 A = R['arms']
