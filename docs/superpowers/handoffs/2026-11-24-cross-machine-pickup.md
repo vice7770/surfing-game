@@ -5,7 +5,7 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
-- **Status, 2026-12-15, about 20:25 UTC (surfer track): the three diagnoses are back and checked, and two fixes are being built
+- **Status, 2026-12-15, about 20:22 UTC (surfer track): the three diagnoses are back and checked, and two fixes are being built
   side by side.** Nothing in Vicente's build changes.
   - **Why a hard Compress turn runs away** (round B, `claude/deep-turn` 05e8b68f, my review 8629a4b7): accepted.
     - The hull can right the board only so far: its lever stops growing at about 25 to 30° of rail. The leans that fall reach
