@@ -345,7 +345,10 @@ describe('WaterSurface GPU displacement data', () => {
     expect(original).not.toContain('beachWaveAt');
     expect(beach).toContain('beachWaveAt(vWaterWorld.xz, beachWaterDepth)');
     expect(beach.indexOf('float beachClear')).toBeGreaterThan(beach.indexOf('float waterCover'));
-    expect(beach).toContain('diffuseColor.a *= beachFilm * ( 1.0 - beachTransmission * beachClear )');
+    // The wash is opaque from 7.5 cm (the shallows' clarity reverted); only the draining foam's gaps see through.
+    expect(beach).toContain('diffuseColor.a *= max( beachWash, 0.20 * beachCrest ) * ( 1.0 - beachTransmission * beachClear )');
+    expect(beach).toContain('float beachGaps = 0.85 * beachFoam * ( 1.0 - beachLace )');
+    expect(beach).not.toContain('vec3( 0.46, 0.78, 0.86 )');
     expect(material.customProgramCacheKey()).toContain('-beach-shoreline');
     surface.beachRipples.stamp({ x: 0, z: 0, heading: 0, side: 'left', length: 0.24 }, 0.05);
     expect(surface.beachRipples.uniforms.beachStepCount.value).toBe(1);

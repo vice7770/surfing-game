@@ -234,7 +234,7 @@ describe('the spilling lip\'s mesh', () => {
     for (let k = PEAK; k <= TIP; k += 1) expect([lod(0, k)[0], lod(2, k)[0]]).toEqual([0, 0]);
   });
 
-  it('lights the Canyon sheet only in Rich with foam detail and follows paused setting changes', () => {
+  it('draws the Canyon crest spray only in Rich with foam detail, on the plain lip, and follows paused setting changes', () => {
     const water = new WaterSurface({ ...source, cubic: true, writeFlow() {} });
     const curl = new SpillingCurlMesh(water.materialUniforms);
     const { mesh } = curl;
@@ -250,12 +250,11 @@ describe('the spilling lip\'s mesh', () => {
     expect(prepare().fragment).not.toContain('lipThickness');
     expect(spray.visible).toBe(false);
     curl.setLook('rich');
-    const before = mesh.material.customProgramCacheKey();
     const { vertex, fragment } = prepare();
-    expect(mesh.material.customProgramCacheKey()).not.toBe(before);
-    expect(vertex).toContain('transformed.y += max( bend');
-    expect(fragment).toContain('float sweptPath = lipThickness /');
-    expect(fragment).not.toContain('float sweptPath = vSweptSheet /');
+    // The feathered Canyon lip was reverted (the owner's 'revert the water work'): the sheet is the plain lip.
+    expect(vertex).not.toContain('transformed.y += max( bend');
+    expect(fragment).not.toContain('lipThickness');
+    expect(mesh.material.customProgramCacheKey()).not.toContain('canyon-lip');
     expect(spray.visible).toBe(true);
     expect(spray.material.depthWrite).toBe(false);
     const version = mesh.material.version;
@@ -267,13 +266,13 @@ describe('the spilling lip\'s mesh', () => {
     curl.setCrestSpray(-5, true);
     expect(spray.geometry.instanceCount).toBeGreaterThan(0);
     water.setFoamDetail(false);
-    expect(prepare().fragment).not.toContain('lipThickness');
+    expect(prepare().fragment).toBe(fragment);
     expect(spray.geometry.instanceCount).toBe(0);
     water.setFoamDetail(true);
     expect(prepare().fragment).toBe(fragment);
     expect(spray.visible).toBe(true);
     water.setOptics(SPOT_OPTICS.pool);
-    expect(prepare().fragment).not.toContain('lipThickness');
+    expect(prepare().fragment).toBe(fragment);
     expect(spray.visible).toBe(false);
     curl.dispose();
     water.dispose();
