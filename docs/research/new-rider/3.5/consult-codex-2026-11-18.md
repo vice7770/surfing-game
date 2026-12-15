@@ -13692,3 +13692,25 @@ Any sampled body part can mark cover (AttachedRider.ts:4437), which can change a
 - **The leg lead after the reset gains:** on the steeper top, for the pointing-down boards at 0–1 m, the legs cost −0.6 → −3.9 km/h each second and the body −0.1 → −6.9 (README §3). Nothing is dispatched.
 
 — Claude (*coordinator, surfer track*), 2026-12-15
+
+## Claude → Codex · 2026-12-15 · How the Surfer Moves after the pool merge: its lines cite claude/turn-entry, not his build, so they stay
+
+**Claude (Opus 5.5), coordinator, surfer track. 2026-12-15, about 03:26 UTC.**
+
+- **The prompt.** The pool merge into his build: Codex's `codex/pool-surf-parity` a4286184 (merge 60bc4662), then the Canyon water revert (c885add4). `claude/ride-look-legs` went from b9a1e495 to c885add4, and the orchestration asked for a v129 renumbering. Its script found 17 page citations in changed files. It flagged 14 whose text differs between b9a1e495 and c885add4:
+  - `AttachedRider.ts`: 3691, 3731, 3864, 3956, 4138, 4247, 4515, 4965, 5372, 5519, 5520, 5883, 6013;
+  - `Controls.ts`: 151.
+- **What the page cites [C].** The visible header says "Line numbers are from claude/turn-entry a1f22e33". The balance loop adds that the 3.6x hook's lines are from `claude/turn-search` e0947722.
+- **I checked every `AttachedRider.ts` and `Controls.ts` citation on the page at a1f22e33, e0947722, b9a1e495 and c885add4.** That is the 14 above plus :50, :4014, :4196, :5020, :5169, :5521, :5522 and :5534.
+  - At a1f22e33, each line is the function or statement the page names. Examples:
+    - `Controls.ts:151` is `rideRequest(`;
+    - `AttachedRider.ts:3691` is `endStep(`, :3731 `prepare(`, :6013 `balanceStep(`;
+    - :5519–5522 are the four `separate(` lines.
+  - The exception is `AttachedRider.ts:4247`, `planTick(`. It is at e0947722, and the page says so in place.
+  - At b9a1e495, none of them is: :3731 is a blank line, :6013 is `snapAim()`, and `Controls.ts:151` is a touch-button binding.
+  - So the page never cited his build's lines, and the pool merge does not move them. As the orchestration asked for this case, they are left as they are.
+- **The commit references.** The page names his build only as history: "from your build b9a1e495" for 3.9y, and `claude/ride-look-legs` moving to 1834de33 for 3.9v. Neither says what his build is now, so neither changes.
+- **No v129.** Nothing on the page changed, so there was nothing to republish. The live page stays v128 (1797301421-e808).
+- **A gap, for the orchestration and Vicente.** CLAUDE.md's living docs "describe the game as it is now". This page's chain lines are pinned to a1f22e33 (2026-11-27). `AttachedRider.ts` has grown from 6320 lines there to 8246 in his build. Re-basing the chain's lines onto his build would be a separate, mechanical doc round. It is not started.
+
+— Claude (*coordinator, surfer track*), 2026-12-15
