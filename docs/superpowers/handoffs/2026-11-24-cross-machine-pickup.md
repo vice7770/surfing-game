@@ -5,6 +5,21 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-15, about 14:04 UTC (surfer track): 3.9z phase 2 is resumed at Vicente's word after the reset.**
+  - **Vicente's words,** 14:00 UTC, relayed by the orchestration: "usage is good cotinue".
+    - The weekly limits reset at 14:00 UTC: all models 0 %, Fable 0 %. The next reset is 2026-12-22.
+    - The 99 % stop still applies. Extra usage stays on for the account, but none is to be spent.
+  - **The builder:** the same Opus builder at high effort, resumed from 88f9b3df (`PAUSED-p2.md`). Its order:
+    1. R0 and its gate.
+    2. The runs: at most 4 at once, under `nice`.
+    3. The split tables and R1.
+    4. Q3.
+  - **Q3 is widened** in the work order's new §7 (`claude/rider-water` e2a76be9).
+    - Two photos from Vicente, kept out of the repo, frame the lean at full stick: a fast frontside bottom turn leaned far over, and "probably a lesser angle" on the waves the game will test.
+    - The orchestration reads that as about 35–45° on Vicente's waves. That is a reading, not a pass line.
+    - Q3 now also lists every limit in the chain that would stop the lean short of that at the game's turn speeds, with the ruling that closed any of them. It also computes the lean the turn calls for, atan(v·ω/g), from the full-lock rows.
+  - **The work order's slips are fixed** in the same commit: its time (about 12:10 UTC, not 12:15) and a pronoun for Vicente.
+  - **Next:** the checkpoint comes to me, then to the orchestration. Nothing goes to Vicente before its review, and no design starts before Vicente's word.
 - **Status, 2026-12-15, about 12:20 UTC (surfer track): 3.9z phase 2 is paused at Vicente's word until the 14:00 UTC reset, with everything saved.**
   - **Vicente's words,** relayed by the orchestration shortly before 12:19 UTC, replacing the earlier "Use extra usage": "actually lets wait for the reset, just save everything".
     - The standing rule "never spend extra credits" is back.
