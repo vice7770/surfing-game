@@ -1,0 +1,57 @@
+the control: today's picture gives back the logged command: n 138, median gap 5.44e-05 rad, largest 3.47e-04
+
+  that fell first (12 leans): the rest asked, rad (+ toward the turn; a lower rest presses the inside rail and stands the body up against the deck)
+                                          -0.1    +0.0    +0.1    +0.2    +0.3    +0.4
+    n                                       12      12      12      12      12      12
+    today: the rest asked                0.039   0.031   0.039   0.048   0.028  -0.006
+    today: the steady turn               0.061   0.063   0.063   0.060   0.060   0.053
+    today: the board roll term          -0.195  -0.127  -0.048   0.027   0.091   0.147
+    today: the body bank term            0.181   0.089   0.004  -0.094  -0.184  -0.306
+    today: the turn term                -0.035  -0.024  -0.008   0.002   0.009   0.019
+    today: the aim: roll deg, yaw deg/s  37/38   37/38   37/37   37/38   38/40   39/43 
+    early: the rest asked               -0.025  -0.023   0.015   0.016   0.020  -0.006
+    early: the steady turn               0.034   0.037   0.041   0.053   0.058   0.053
+    early: the board roll term          -0.215  -0.141  -0.069   0.014   0.086   0.147
+    early: the body bank term            0.191   0.093   0.004  -0.094  -0.186  -0.306
+    early: the turn term                -0.044  -0.026  -0.015   0.001   0.009   0.019
+    early: the aim: roll deg, yaw deg/s  39/38   39/38   39/38   38/38   38/40   39/43 
+    rail: the rest asked                 0.316   0.620   0.958   1.251   1.348   1.364
+    rail: the steady turn                0.236   0.310   0.357   0.387   0.384   0.361
+    rail: the board roll term           -0.234   0.019   0.331   0.673   0.863   1.004
+    rail: the body bank term             0.223   0.112   0.007  -0.102  -0.207  -0.359
+    rail: the turn term                 -0.041  -0.034  -0.033  -0.033  -0.032  -0.025
+    rail: the aim: roll deg, yaw deg/s  31/47   28/50   26/53   24/53   25/55   26/58 
+    both: the rest asked                 0.173   0.532   0.849   1.050   1.318   1.364
+    both: the steady turn                0.174   0.262   0.322   0.347   0.379   0.361
+    both: the board roll term           -0.309  -0.045   0.284   0.574   0.839   1.004
+    both: the body bank term             0.273   0.123   0.010  -0.103  -0.211  -0.359
+    both: the turn term                 -0.046  -0.027  -0.020  -0.023  -0.027  -0.025
+    both: the aim: roll deg, yaw deg/s  34/47   30/49   27/52   26/53   25/55   26/58 
+
+  that came back (11 leans): the rest asked, rad (+ toward the turn; a lower rest presses the inside rail and stands the body up against the deck)
+                                          -0.1    +0.0    +0.1    +0.2    +0.3    +0.4
+    n                                       11      11      11      11      11      11
+    today: the rest asked                0.039   0.037   0.032   0.027   0.018   0.011
+    today: the steady turn               0.049   0.047   0.046   0.045   0.038   0.028
+    today: the board roll term          -0.168  -0.142  -0.100  -0.060  -0.027   0.019
+    today: the body bank term            0.177   0.118   0.103   0.029  -0.018  -0.019
+    today: the turn term                -0.039  -0.028  -0.027  -0.015  -0.020  -0.010
+    today: the aim: roll deg, yaw deg/s  38/40   39/41   40/45   40/46   40/45   40/45 
+    early: the rest asked                0.031   0.026   0.031   0.027   0.018   0.011
+    early: the steady turn               0.046   0.045   0.046   0.045   0.038   0.028
+    early: the board roll term          -0.179  -0.142  -0.100  -0.060  -0.027   0.019
+    early: the body bank term            0.177   0.121   0.103   0.029  -0.018  -0.019
+    early: the turn term                -0.039  -0.028  -0.027  -0.015  -0.020  -0.010
+    early: the aim: roll deg, yaw deg/s  38/40   39/41   40/45   40/46   40/45   40/45 
+    rail: the rest asked                 0.448   0.607   0.809   0.910   1.125   1.156
+    rail: the steady turn                0.256   0.293   0.313   0.313   0.319   0.278
+    rail: the board roll term           -0.118  -0.014   0.143   0.273   0.498   0.565
+    rail: the body bank term             0.227   0.154   0.132   0.047  -0.018  -0.021
+    rail: the turn term                 -0.035  -0.031  -0.029  -0.030   0.013   0.038
+    rail: the aim: roll deg, yaw deg/s  31/49   29/51   29/55   29/56   28/57   28/54 
+    both: the rest asked                 0.420   0.594   0.809   0.910   1.125   1.156
+    both: the steady turn                0.230   0.274   0.308   0.313   0.319   0.278
+    both: the board roll term           -0.189  -0.017   0.143   0.273   0.498   0.565
+    both: the body bank term             0.227   0.154   0.132   0.047  -0.018  -0.021
+    both: the turn term                 -0.034  -0.029  -0.029  -0.030   0.013   0.038
+    both: the aim: roll deg, yaw deg/s  32/49   29/51   29/55   29/56   28/57   28/54 

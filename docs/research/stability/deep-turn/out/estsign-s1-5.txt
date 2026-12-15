@@ -1,0 +1,5 @@
+the climbs, seeds 1 to 5, held leans: 19; thresholds 28.57 deg/s and 10.23 m/s
+  the sign (six steps around z)                flags 10 of 11 that fell first, 1 of 8 that came back
+  the game's bank rate at z                    flags 10 of 11 that fell first, 1 of 8 that came back
+  the balance's own estimate at its crossing   flags 9 of 11 that fell first, 3 of 8 that came back
+  the estimate passes 30 deg +0.033 s after the deck does (median; -0.100 to +0.067; found on 19 of 19)
