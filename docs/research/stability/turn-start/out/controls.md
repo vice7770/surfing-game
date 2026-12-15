@@ -1,0 +1,104 @@
+## R0: the control against 3.9z phase 2's rows, as text
+
+- Z seed 1: hisway:left 11540 rows EQUAL; hisway:right 11557 rows EQUAL
+- P seed 1: hisway:left 11540 rows EQUAL; hisway:right 11557 rows EQUAL
+- P seed 2: hisway:left 23989 rows EQUAL; hisway:right 24901 rows EQUAL
+- L seed 1: hisway:left 11540 rows EQUAL; hisway:right 11557 rows EQUAL
+- L seed 2: hisway:left 23989 rows EQUAL; hisway:right 24901 rows EQUAL
+- L seed 3: hisway:left 18367 rows EQUAL; hisway:right 22750 rows EQUAL
+- LT seed 1: none:left 9228 rows EQUAL; none:right 11145 rows EQUAL
+- LT seed 2: none:left 20561 rows EQUAL; none:right 21451 rows EQUAL
+- V seed 1: hisway:rev 11183 rows EQUAL; hisway:revR 11602 rows EQUAL
+- V seed 2: hisway:rev 24809 rows EQUAL; hisway:revR 23620 rows EQUAL
+- LR seed 1: hisway:rev 11183 rows EQUAL; hisway:revR 11602 rows EQUAL
+- LR seed 2: hisway:rev 24809 rows EQUAL; hisway:revR 23620 rows EQUAL
+
+## Z and the pairs: each variant against its job's control, as text (without `ts`)
+
+- Z seed 1 z-body: whole ride EQUAL; before tS 1.00 EQUAL; 2562 ts rows
+- Z seed 1 z-pace: whole ride EQUAL; before tS 1.00 EQUAL; 2562 ts rows
+- Z seed 1 z-roll: whole ride EQUAL; before tS 1.00 EQUAL; 2562 ts rows
+- Z seed 1 z-twist: whole ride EQUAL; before tS 1.00 EQUAL; 2562 ts rows
+- Z seed 1 z-yaw: whole ride EQUAL; before tS 1.00 EQUAL; 2562 ts rows
+- P seed 1 body100: whole ride differs; before tS 1.00 EQUAL; 2574 ts rows
+- P seed 1 body200: whole ride differs; before tS 1.00 EQUAL; 2581 ts rows
+- P seed 1 pace2: whole ride differs; before tS 1.00 EQUAL; 2614 ts rows
+- P seed 1 paceI: whole ride differs; before tS 1.00 EQUAL; 2412 ts rows
+- P seed 1 roll20: whole ride differs; before tS 1.00 EQUAL; 2602 ts rows
+- P seed 1 roll40: whole ride differs; before tS 1.00 EQUAL; 2553 ts rows
+- P seed 1 twist0: whole ride differs; before tS 1.00 EQUAL; 2559 ts rows
+- P seed 1 twist0b: whole ride differs; before tS 1.00 EQUAL; 2565 ts rows
+- P seed 1 yaw10: whole ride differs; before tS 1.00 EQUAL; 2559 ts rows
+- P seed 1 yaw5: whole ride differs; before tS 1.00 EQUAL; 2558 ts rows
+- P seed 2 body100: whole ride differs; before tS 1.00 EQUAL; 5422 ts rows
+- P seed 2 body200: whole ride differs; before tS 1.00 EQUAL; 5426 ts rows
+- P seed 2 pace2: whole ride differs; before tS 1.00 EQUAL; 5483 ts rows
+- P seed 2 paceI: whole ride differs; before tS 1.00 EQUAL; 4562 ts rows
+- P seed 2 roll20: whole ride differs; before tS 1.00 EQUAL; 4768 ts rows
+- P seed 2 roll40: whole ride differs; before tS 1.00 EQUAL; 4688 ts rows
+- P seed 2 twist0: whole ride differs; before tS 1.00 EQUAL; 5438 ts rows
+- P seed 2 twist0b: whole ride differs; before tS 1.00 EQUAL; 5475 ts rows
+- P seed 2 yaw10: whole ride differs; before tS 1.00 EQUAL; 5449 ts rows
+- P seed 2 yaw5: whole ride differs; before tS 1.00 EQUAL; 5428 ts rows
+- L seed 1 late2: whole ride differs; before tS 1.15 EQUAL; 2617 ts rows
+- L seed 1 late2b: whole ride differs; before tS 1.25 EQUAL; 2520 ts rows
+- L seed 1 late3: whole ride differs; before tS 1.15 EQUAL; 2503 ts rows
+- L seed 1 late4b: whole ride differs; before tS 1.25 EQUAL; 2544 ts rows
+- L seed 2 late2: whole ride differs; before tS 1.15 EQUAL; 5473 ts rows
+- L seed 2 late2b: whole ride differs; before tS 1.25 EQUAL; 5314 ts rows
+- L seed 2 late3: whole ride differs; before tS 1.15 EQUAL; 5455 ts rows
+- L seed 2 late4b: whole ride differs; before tS 1.25 EQUAL; 5433 ts rows
+- L seed 3 late2: whole ride differs; before tS 1.15 EQUAL; 3928 ts rows
+- L seed 3 late2b: whole ride differs; before tS 1.25 EQUAL; 4546 ts rows
+- L seed 3 late3: whole ride differs; before tS 1.15 EQUAL; 3662 ts rows
+- L seed 3 late4b: whole ride differs; before tS 1.25 EQUAL; 4266 ts rows
+- LT seed 1 late2b: whole ride differs; before tS 1.25 EQUAL; 2465 ts rows
+- LT seed 1 late4b: whole ride differs; before tS 1.25 EQUAL; 2144 ts rows
+- LT seed 2 late2b: whole ride differs; before tS 1.25 EQUAL; 3562 ts rows
+- LT seed 2 late4b: whole ride differs; before tS 1.25 EQUAL; 3105 ts rows
+- V seed 1 r-body200: whole ride differs; before tS 2.00 EQUAL; 2533 ts rows
+- V seed 1 r-paceI: whole ride differs; before tS 2.00 EQUAL; 1910 ts rows
+- V seed 1 r-roll40: whole ride differs; before tS 2.00 EQUAL; 2468 ts rows
+- V seed 1 r-rollm40: whole ride differs; before tS 2.00 EQUAL; 2462 ts rows
+- V seed 1 r-twist0: whole ride differs; before tS 2.00 EQUAL; 2489 ts rows
+- V seed 1 r-yaw10: whole ride differs; before tS 2.00 EQUAL; 2478 ts rows
+- V seed 2 r-body200: whole ride differs; before tS 2.00 EQUAL; 5155 ts rows
+- V seed 2 r-paceI: whole ride differs; before tS 2.00 EQUAL; 2489 ts rows
+- V seed 2 r-roll40: whole ride differs; before tS 2.00 EQUAL; 4390 ts rows
+- V seed 2 r-rollm40: whole ride differs; before tS 2.00 EQUAL; 4470 ts rows
+- V seed 2 r-twist0: whole ride differs; before tS 2.00 EQUAL; 5350 ts rows
+- V seed 2 r-yaw10: whole ride differs; before tS 2.00 EQUAL; 5183 ts rows
+- LR seed 1 r-late2: whole ride differs; before tS 2.15 EQUAL; 2455 ts rows
+- LR seed 1 r-late2b: whole ride differs; before tS 2.25 EQUAL; 2455 ts rows
+- LR seed 1 r-pace2: whole ride differs; before tS 2.00 EQUAL; 2432 ts rows
+- LR seed 2 r-late2: whole ride differs; before tS 2.15 EQUAL; 4513 ts rows
+- LR seed 2 r-late2b: whole ride differs; before tS 2.25 EQUAL; 4924 ts rows
+- LR seed 2 r-pace2: whole ride differs; before tS 2.00 EQUAL; 4832 ts rows
+
+## The hand's sign and size (arm less control 0.1 s into the hand's window, toward the stick; medians over rides)
+
+- P body100: 24 rides; o.bank +0.53 °, 24 of 24 up; ts then: side × stick +1, gain 1.00, roll moment toward +0.0 N·m, yaw moment toward +0.0 N·m, force toward +100.0 N (dose 100)
+- P body200: 24 rides; o.bank +1.05 °, 24 of 24 up; ts then: side × stick +1, gain 1.00, roll moment toward +0.0 N·m, yaw moment toward +0.0 N·m, force toward +200.0 N (dose 200)
+- P pace2: 24 rides; o.ask +9.36 °, 24 of 24 up; ts then: side × stick +1, gain 2.00, roll moment toward +0.0 N·m, yaw moment toward +0.0 N·m, force toward +0.0 N (dose 2)
+- P paceI: 24 rides; o.ask +35.79 °, 24 of 24 up; ts then: side × stick +1, gain 1000.00, roll moment toward +0.0 N·m, yaw moment toward +0.0 N·m, force toward +0.0 N (dose 1000)
+- P roll20: 24 rides; o.roll +1.40 °, 24 of 24 up; ts then: side × stick +1, gain 1.00, roll moment toward +20.0 N·m, yaw moment toward +2.9 N·m, force toward +0.0 N (dose 20)
+- P roll40: 24 rides; o.roll +2.90 °, 24 of 24 up; ts then: side × stick +1, gain 1.00, roll moment toward +40.0 N·m, yaw moment toward +5.6 N·m, force toward +0.0 N (dose 40)
+- P twist0: 24 rides; b.kLimT -100.00 N·m (the arm's own clamp), 0 of 24 up; ts then: side × stick +1, gain 0.00, roll moment toward +0.0 N·m, yaw moment toward +0.0 N·m, force toward +0.0 N (dose 0); clamp in the window 0.0 N·m
+- P twist0b: 24 rides; b.kLimT -100.00 N·m (the arm's own clamp), 0 of 24 up; ts then: side × stick +1, gain 0.00, roll moment toward +0.0 N·m, yaw moment toward +0.0 N·m, force toward +0.0 N (dose 0); clamp in the window 0.0 N·m
+- P yaw10: 24 rides; f.yaw +9.82 °/s, 24 of 24 up; ts then: side × stick +1, gain 1.00, roll moment toward +0.0 N·m, yaw moment toward +10.0 N·m, force toward +0.0 N (dose 10)
+- P yaw5: 24 rides; f.yaw +4.91 °/s, 24 of 24 up; ts then: side × stick +1, gain 1.00, roll moment toward +0.0 N·m, yaw moment toward +5.0 N·m, force toward +0.0 N (dose 5)
+- L late2: 36 rides; o.ask +9.36 °, 32 of 36 up; ts then: side × stick +1, gain 2.00, roll moment toward +0.0 N·m, yaw moment toward +0.0 N·m, force toward +0.0 N (dose 2)
+- L late2b: 36 rides; o.ask +9.36 °, 32 of 36 up; ts then: side × stick +1, gain 2.00, roll moment toward +0.0 N·m, yaw moment toward +0.0 N·m, force toward +0.0 N (dose 2)
+- L late3: 36 rides; o.ask +18.54 °, 32 of 36 up; ts then: side × stick +1, gain 3.00, roll moment toward +0.0 N·m, yaw moment toward +0.0 N·m, force toward +0.0 N (dose 3)
+- L late4b: 36 rides; o.ask +16.89 °, 32 of 36 up; ts then: side × stick +1, gain 4.00, roll moment toward +0.0 N·m, yaw moment toward +0.0 N·m, force toward +0.0 N (dose 4)
+- LT late2b: 24 rides; o.ask +9.36 °, 20 of 24 up; ts then: side × stick +1, gain 2.00, roll moment toward +0.0 N·m, yaw moment toward +0.0 N·m, force toward +0.0 N (dose 2)
+- LT late4b: 24 rides; o.ask +16.89 °, 20 of 24 up; ts then: side × stick +1, gain 4.00, roll moment toward +0.0 N·m, yaw moment toward +0.0 N·m, force toward +0.0 N (dose 4)
+- V r-body200: 21 rides; o.bank +1.37 °, 21 of 21 up; ts then: side × stick +1, gain 1.00, roll moment toward +0.0 N·m, yaw moment toward +0.0 N·m, force toward +200.0 N (dose 200)
+- V r-paceI: 21 rides; o.ask +71.59 °, 20 of 21 up; ts then: side × stick +1, gain 1000.00, roll moment toward +0.0 N·m, yaw moment toward +0.0 N·m, force toward +0.0 N (dose 1000)
+- V r-roll40: 21 rides; o.roll +3.61 °, 21 of 21 up; ts then: side × stick +1, gain 1.00, roll moment toward +40.0 N·m, yaw moment toward -2.9 N·m, force toward +0.0 N (dose 40)
+- V r-rollm40: 21 rides; o.roll -3.30 °, 0 of 21 up; ts then: side × stick +1, gain 0.40, roll moment toward -16.0 N·m, yaw moment toward +1.5 N·m, force toward +0.0 N (dose -40)
+- V r-twist0: 21 rides; b.kLimT -100.00 N·m (the arm's own clamp), 0 of 21 up; ts then: side × stick +1, gain 0.00, roll moment toward +0.0 N·m, yaw moment toward +0.0 N·m, force toward +0.0 N (dose 0); clamp in the window 0.0 N·m
+- V r-yaw10: 21 rides; f.yaw +10.21 °/s, 21 of 21 up; ts then: side × stick +1, gain 1.00, roll moment toward +0.0 N·m, yaw moment toward +10.0 N·m, force toward +0.0 N (dose 10)
+- LR r-late2: 21 rides; o.ask +18.72 °, 20 of 21 up; ts then: side × stick +1, gain 2.00, roll moment toward +0.0 N·m, yaw moment toward +0.0 N·m, force toward +0.0 N (dose 2)
+- LR r-late2b: 20 rides; o.ask +18.72 °, 20 of 20 up; ts then: side × stick +1, gain 2.00, roll moment toward +0.0 N·m, yaw moment toward +0.0 N·m, force toward +0.0 N (dose 2)
+- LR r-pace2: 21 rides; o.ask +18.72 °, 20 of 21 up; ts then: side × stick +1, gain 2.00, roll moment toward +0.0 N·m, yaw moment toward +0.0 N·m, force toward +0.0 N (dose 2)
