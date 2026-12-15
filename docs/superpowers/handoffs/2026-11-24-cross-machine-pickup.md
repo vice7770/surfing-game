@@ -5,6 +5,21 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-15, about 11:30 UTC (surfer track): 3.9z, why the rider's legs and body are in the water and what that costs in speed, is dispatched to measure first.**
+  - **His words,** about 11:15 UTC, relayed by the orchestration: "continue the riding work". He named no lead. The orchestration picked this one under rule 20 (the speed lost through turns).
+  - **3.9z, dispatched at about 11:24 UTC.**
+    - **The work order:** `claude/rider-water` cd812bce (`docs/research/stability/rider-water/BRIEF.md`). It starts from his build c885add4, with the bench from `claude/later-cue` 41100224 merged in (fdccb475, `docs/research/stability/` only).
+    - **The builder:** a fresh Opus builder at high effort, with no Fable (the orchestration's order: Fable at 95 %, all models at 97 %).
+    - **Phase 1 is measurement only,** from the 3.9w rows (seeds 1–5, the climb drives) and the 3.9x rows (seeds 1–20, the three drives). Nothing in `src`, no hand in the solve, no design. No new bench run before 14:00 UTC, unless the rows cannot answer and the run is small. A checkpoint follows, for the coordinator and then the orchestration.
+    - **The questions:**
+      - where and when the legs and body are wet, by phase: the stand, the first turn, the line, the up turn, the top and the run-out;
+      - why: the deck under the surface, the leg sphere below the deck's plane, face or lens water, or the surface's resolution;
+      - what it costs beside the hull's pressure drag, in the turns and in the 2–8 s stalls;
+      - whether the movement map v5 shows a real surfer's legs or body in the water there.
+    - **Rows, if any new:** `<scratch>/39z`.
+  - **Waiting for Vicente after the reset:** the pop-up study, the speeding-up cue and W5's ramped-weight arm.
+  - **Records:** the consult log, `claude/the-record` adbd28f0.
+  - **Usage at 11:18 UTC:** 97 % all models and 95 % Fable. Both reset on 2026-12-15 at 14:00 UTC.
 - **Status, 2026-12-15, about 11:15 UTC (orchestration): Codex's Canyon water is reverted on main too, at his word ("Yes, main too"). Main is 02280709 (branch `claude/main-water-revert`), a fast-forward from af4a893d.**
   - It is the same revert as his build's c885add4, cherry-picked. On main the curl has none of his build's look switches, so the one conflict was resolved to main's plain sheet, dropping only the `-canyon-lip` program key.
   - **Checks:**
