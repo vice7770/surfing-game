@@ -16,8 +16,22 @@ you to test more or develop more?".*
   is +0.03. A gain that is a little off changes the sign of what the feet do.
 - **A plan that keeps the rider up and turns further exists.** The 2026-11-29 search (`../turn-search/`) found one for 6 of 6 falling
   Compress turns, inside the body's limits. But it was a fixed plan for one ride, and "the plan must adapt to the wave". Gains adapt.
-- **No search has moved the balance's own gains and judged them by rides.** One sea took 25 minutes. A recorded sea
-  ([README.md](README.md)) should take one or two a setting.
+- **Testing a setting was slow.** One sea took 25 minutes. A recorded sea ([README.md](README.md)) should take one or two a setting.
+
+**The nearest earlier attempts, which I had missed when I wrote this** *(corrected at 22:05 UTC, before any ride)*. My first text said that no
+search had moved the balance's gains and judged them by rides. In substance one had:
+- **3.7b and 3.7c, the learned reflex** (2026-11-30, `claude/reflex`, `claude/reflex-turn`): a planned part and a linear feedback on the balance's
+  own estimate, at most 40 values, found by CMA-ES in the game's physics on two seas and judged on a third. 3.7b took the held-out falls from 8
+  to 0 by refusing the turn. 3.7c had to turn: 8 to 3, none lost, but 5° less on the turns that already worked. "It trades agility on the good
+  rides for stability on the bad ones."
+- **Vicente's ruling on it:** "those moves are more for realism and physics help. Itself should not fix the big 'stability and agility
+  issue'".
+- **What is new here:** today's game (the braced legs, the Canyon, the fast rail's rows), five seas and eight drives where 3.7c had 24 turns, and the
+  deep lean and the turn's start kept apart. What is not new: a linear correction on the same estimate.
+
+**So the order changes.** The screen (step 2) is a diagnosis: which of the balance's terms loses the turn. The search (step 4) does not follow
+by itself. It starts only if a gain takes falls away *and* loses no turn, and only on Vicente's word, because he has judged its like once. The
+designs that change the balance's picture or the lean's path (step 3) are the main use of this bench.
 
 **What this is not.** No push is added to the ankle from outside the balance (closed on 2026-12-11). What changes is how the balance weighs
 what it already reads. Nothing under `src/` changes here.
@@ -62,7 +76,7 @@ So 10° of turn on one ride, or 1 m/s, weighs as much as a fall. Both parts are 
    `PL` (the late pace, then a landing at about today's pace from 30°). The body passes 30° of deck with its lean 13° behind the aim and
    falling in at 42°/s on the run-aways, 32°/s on the come-backs [C]: a softer end of the ask should take some of that rate away and leave the
    turn's first half alone. It asks no less lean, only later.
-4. **The search.** CMA-ES (`tools/cma.py`) on the gains that matter, the two angles of the mix, and the pace's factor and wait, on seas 1 to 5. It
+4. **The search, only on Vicente's word** (section 1). CMA-ES (`tools/cma.py`) on the gains that matter, the two angles of the mix, and the pace's factor and wait, on seas 1 to 5. It
    stops when its best has not moved by 2 falls in 8 generations, or at 40.
 5. **The check.** The best setting rides seas 6 to 10, which nothing here has read, once. It passes if it meets the felt-lean round's lines 1 to 6
    there. A setting that passes only on seas 1 to 5 is called fitted, and goes no further.

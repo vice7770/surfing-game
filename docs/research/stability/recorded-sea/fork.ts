@@ -4,14 +4,14 @@
  * step the pop-up is asked each ride goes on from a copy of it.
  *
  * The copy is the whole object graph: own properties copied, prototypes kept, two references to one object still one object,
- * typed arrays over one buffer still over one buffer. Functions are shared; the copy is refused if an own property of the graph
- * is a function, because it could hold the original (`src/` has none today).
+ * typed arrays over one buffer still over one buffer. What is named in `shared` (the sea) stays the one object. The copy is refused
+ * if the graph holds a function of its own, because that could hold the original (`src/` has none today).
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-export function forkOf<T extends object>(root: T): T {
-  const made = new Map<object, object>();
+export function forkOf<T extends object>(root: T, shared: readonly object[] = []): T {
+  const made = new Map<object, object>(shared.map((s) => [s, s]));
   const copy = (v: Any, path: string): Any => {
     if (typeof v === 'function') throw new Error(`fork: a function at ${path}`);
     if (v === null || typeof v !== 'object') return v;
