@@ -1,7 +1,7 @@
 """Round T: the bench rows around the stick, as compact rides. Read only.
 A ride is one script on one wave of one seed. Its steps are kept from 0.25 s before the stick to 2.3 s after it, with the
-fields the budget reads, each under its row kind's letter (`f.yaw`, `o.hdg`, `w.yFin`, `b.kLean`, `p.N`). A pickle per
-file goes in <cache>.
+fields the budget reads, each under its row kind's letter (`f.yaw`, `o.hdg`, `w.yFin`, `b.kLean`, `p.N`, and a probe
+hand's `ts.qH`). A pickle per file goes in <cache>.
 
 Signs, as the probe writes them (carve-probe.ts `frameRow`, `onsetRow`, `wobbleRow`):
 - the stick `st` +1 is left; the heading `hdg` grows turning left, and `yaw` is its rate (deg/s);
@@ -24,8 +24,9 @@ W = ('yB', 'yP', 'yAm', 'yRad', 'yFr', 'yFin', 'yRail', 'yGy', 'yRid', 'yTot', '
 B = ('kLean', 'kRail', 'kSent', 'kRaw', 'kP', 'sl', 'Ffin', 'Fp', 'Fam', 'Frad', 'bf', 'bu', 'vb', 'vr', 'w', 'aoc', 'ff', 'fv',
      'wet', 'kLimA', 'kLimT')
 P = ('N', 'Nz', 'L', 'Lz', 'Cz', 'Gz', 'Sz', 'A', 'Lw', 'pit', 'hC')
-KINDS = {'f': F, 'o': O, 'w': W, 'b': B, 'p': P}
-HEADS = tuple(f'{{"kind":"{k}",' for k in ('f', 'o', 'w', 'b', 'p', 'summary', 'control'))
+T = ('n', 'd', 'k', 'tau', 'g', 'qH', 'yH', 'fH', 'lp', 'lt')
+KINDS = {'f': F, 'o': O, 'w': W, 'b': B, 'p': P, 'ts': T}
+HEADS = tuple(f'{{"kind":"{k}",' for k in ('f', 'o', 'w', 'b', 'p', 'ts', 'summary', 'control'))
 BEFORE, AFTER = 0.25, 2.3
 
 
