@@ -74,3 +74,17 @@ are evidence and two reads that compared notes first are one read.
 
 A reviewer has published its own blind reads of clips **11–16** at `codex/surf-motion-11-13` and
 `codex/surf-motion-14-16`. **Those are not substitutes for our reads and are not to be quoted into a brief.**
+
+## Photos: every still the owner sent, by number
+
+**The owner asked on 2026-12-15 for his photos to be recorded the way the clips are, so no image is read twice.** Photos are numbered P1, P2, and so on, apart from the clips.
+- **Key:** a still has no URL. Its key is the first 12 hex digits of the file's SHA-256, plus the caption burned into the image. A re-encoded copy changes the hash, so check the caption as well.
+- **Storage:** the images are third-party and stay out of the repo. The coordinator keeps the originals locally, named by number.
+- **Same rules as the clips:** a row is added when the photo is queued, and every read is written blind.
+
+| # | key | what it is | sent | document | state |
+| --- | --- | --- | --- | --- | --- |
+| P1 | `7b4bea2cc186` | one frame, a frontside bottom turn; no caption (1024×683) | 2026-12-15 12:48 UTC | — | queued 14:20 UTC |
+| P2 | `3aaf3b40875a` | one frame, a backside bottom turn under a breaking lip; no caption (600×397) | 2026-12-15 13:03 UTC | — | queued 14:20 UTC |
+| P3 | `7dae5da7aaf6` | four frames with a coach's arrows, captioned "Mick fanning / The bottom turn" (495×619) | 2026-12-15 14:18 UTC | — | queued 14:20 UTC |
+| P4 | — | four frames with a coach's arrows, captioned "Mikey february / The top turn" | 2026-12-15 about 14:19 UTC | — | waiting: the file did not save, so the owner was asked to send it again |
