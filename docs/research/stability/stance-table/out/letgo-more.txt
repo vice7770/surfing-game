@@ -1,0 +1,11 @@
+42 waves and sides with all four arms up at the press
+Falls by P + 2 s, by the speed through the water of `r2` as the stick centres (P + 1.0 s)
+  `r2` already down m/s: 6 (3 waves) | r2 6 | l2 6 | tall 6 | crouch 6
+  under 9 m/s: 4 (2 waves) | r2 1 | l2 0 | tall 2 | crouch 2
+  9 to 11 m/s: 16 (8 waves) | r2 0 | l2 0 | tall 0 | crouch 0
+  11 or more m/s: 16 (8 waves) | r2 0 | l2 0 | tall 7 | crouch 0
+The lowest bar, P to P + 1.5 s, against `r2` on the same wave and side (both up there)
+  l2: 36 pairs, 0.36 / 0.38, paired -0.02; lower by more than 0.10 on 3; under 0.3 (red) on 9, `r2` on 5
+  tall: 30 pairs, 0.16 / 0.39, paired -0.21; lower by more than 0.10 on 29; under 0.3 (red) on 30, `r2` on 4
+  crouch: 36 pairs, 0.29 / 0.38, paired -0.09; lower by more than 0.10 on 14; under 0.3 (red) on 24, `r2` on 5
+1 fall in 42: the exact 95 % interval reaches 13 %

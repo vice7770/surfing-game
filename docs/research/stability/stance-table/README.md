@@ -34,6 +34,9 @@ the 95 % interval holds 0. Every number below is [M] unless marked.
 9. **The limit on the rise holds on 51 of 54 rides.** It is lost on the three rides of one wave (seed 1, wave 8), and on none in
    seeds 2 and 3.
 
+**The let-go test** (seeds 4 to 8, registered) followed point 8 up: with L2 held the rider stops at Crouch and shows no extra falls, and
+standing up costs 8 in 42. The answer for Vicente's pump is in [LET-GO.md](LET-GO.md) §9.
+
 ## 2. The table
 
 Left and right together, 60 stands a drive (30 on each side). Normal's column is its own median. The others are the median

@@ -1,0 +1,52 @@
+s4 way:compress:left = lg:r2:left: old 15168 lines, new 15168, 0 differ; kinds the same; left out ['k'] -> EQUAL
+s4 way:compress:right = lg:r2:right: old 14879 lines, new 14879, 0 differ; kinds the same; left out ['k'] -> EQUAL
+s5 way:compress:left = lg:r2:left: old 11751 lines, new 11751, 0 differ; kinds the same; left out ['k'] -> EQUAL
+s5 way:compress:right = lg:r2:right: old 11922 lines, new 11922, 0 differ; kinds the same; left out ['k'] -> EQUAL
+R1, seeds 4,5,6,7,8: rows before R2 is let go against the arm that holds it, as text
+  crouch: 50 pairs, 22740 rows, 0 differ -> EQUAL
+  tall: 50 pairs, 22740 rows, 0 differ -> EQUAL
+  x0: 50 pairs, 41002 rows, 0 differ -> EQUAL
+  x1: 50 pairs, 42730 rows, 0 differ -> EQUAL
+  x2: 50 pairs, 44458 rows, 0 differ -> EQUAL
+  xm1: 50 pairs, 39274 rows, 0 differ -> EQUAL
+R2: (L2, R2) sent, before 0.2 s | held | the release step or its neighbours | after
+  both: [(0, 0), (1, 1)] | [(1, 1)] | [] | []
+  crouch: [(0, 0), (1, 1)] | [(1, 1)] | [(1, 0), (1, 1)] | [(1, 0)]
+  l2: [(0, 0), (1, 0)] | [(1, 0)] | [] | []
+  r2: [(0, 0), (0, 1)] | [(0, 1)] | [] | []
+  tall: [(0, 0), (0, 1)] | [(0, 1)] | [(0, 0), (0, 1)] | [(0, 0)]
+  x0: [(0, 0), (1, 1)] | [(1, 1)] | [(1, 0), (1, 1)] | [(1, 0)]
+  x1: [(0, 0), (1, 1)] | [(1, 1)] | [(1, 0), (1, 1)] | [(1, 0)]
+  x2: [(0, 0), (1, 1)] | [(1, 1)] | [(1, 0), (1, 1)] | [(1, 0)]
+  xm1: [(0, 0), (1, 1)] | [(1, 1)] | [(1, 0), (1, 1)] | [(1, 0)]
+R2: the depth asked (m) by the keys held, away from a dip; and the deepest during one
+  both (1, 1): median 0.3000, 0.3000 to 0.3000 (10848 steps); in a dip up to 0.3750 (2736)
+  crouch (1, 0): median 0.1950, 0.1950 to 0.1950 (11328 steps)
+  crouch (1, 1): median 0.3000, 0.3000 to 0.3000 (2158 steps)
+  l2 (1, 0): median 0.1950, 0.1950 to 0.1950 (13926 steps)
+  r2 (0, 1): median 0.3000, 0.3000 to 0.3000 (13865 steps)
+  tall (0, 0): median 0.0000, 0.0000 to 0.0000 (8805 steps)
+  tall (0, 1): median 0.3000, 0.3000 to 0.3000 (2158 steps)
+  x0 (1, 0): median 0.1950, 0.1950 to 0.1950 (9631 steps)
+  x0 (1, 1): median 0.3000, 0.3000 to 0.3000 (4438 steps)
+  x1 (1, 0): median 0.1950, 0.1950 to 0.1950 (6423 steps); in a dip up to 0.3750 (2547)
+  x1 (1, 1): median 0.3000, 0.3000 to 0.3000 (4438 steps); in a dip up to 0.3750 (216)
+  x2 (1, 0): median 0.1950, 0.1950 to 0.1950 (6422 steps); in a dip up to 0.3750 (2332)
+  x2 (1, 1): median 0.3000, 0.3000 to 0.3000 (4438 steps); in a dip up to 0.3750 (432)
+  xm1 (1, 0): median 0.1950, 0.1950 to 0.1950 (9813 steps)
+  xm1 (1, 1): median 0.3000, 0.3000 to 0.3000 (4222 steps)
+R2: the leg 1.5 to 2 s after R2 is let go (m below the riding stance): median of the rides, least, most
+  crouch: 0.235, 0.215 to 0.284 (36 rides)
+  tall: 0.105, 0.087 to 0.257 (30 rides)
+  x0: 0.230, 0.203 to 0.296 (36 rides)
+  x1: 0.217, 0.206 to 0.297 (34 rides)
+  x2: 0.215, 0.204 to 0.309 (34 rides)
+  xm1: 0.233, 0.201 to 0.328 (36 rides)
+R2: the quicker turn back starts at the crossing (rides up there)
+  both: 36 of 36, from tS 2.000 to 2.017
+  x0: 0 of 36
+  x1: 36 of 36, from tS 2.000 to 2.017
+  x2: 36 of 36, from tS 2.000 to 2.017
+  xm1: 0 of 36
+R3 (let-go): 450 rides; 595 numbers, 594 the same (the intervals to 1 deg), 1 not
+   ('B|tall|r2|left|1.5|lo', 7.255, 6.0219999999999985)
