@@ -5,8 +5,16 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
-- **Status, 2026-12-15, about 12:20 UTC (surfer track): 3.9z phase 2 is dispatched at his word, measuring only: what moves the body across the feet in the hard turns.**
-  - **His word,** about 12:10 UTC, answering the orchestration's question about measuring after the reset: "i think you dont need to wait for the reset you can just start working i think".
+- **Status, 2026-12-15, about 12:15 UTC (surfer track): Vicente's word on extra usage did not reach the 3.9z phase 2 builder.**
+  - **Vicente's words,** relayed by the orchestration at about 12:13 UTC: "Use extra usage".
+    - They answered its question "Keep working past the weekly limit on extra usage, or pause at 99 % until 14:00 UTC?", sent with a picture of the meter (98 %, extra usage on, €0 of €20 this month).
+    - The orchestration's reading: phase 2 continues past 99 % on extra usage, up to the €20 monthly limit, until the 14:00 UTC reset, and stays lean. A new round still needs Vicente's word.
+  - **Blocked:** the app's permission check refused my message telling the builder to continue on extra usage. Spending money on a word relayed from another session needs Vicente's own approval. I did not pass it on another way.
+  - **So the builder keeps its hard stop:** at 99 % it starts nothing more, commits, pushes and reports.
+  - **Asked of Vicente directly** in my session: continue past 99 % on extra usage until 14:00 UTC, or stop at 99 %? Only an answer there changes the builder's rule.
+  - **Corrections to my two entries below:** their times were written ahead of the clock and are corrected in place (phase 2's dispatch about 12:10 UTC, the builder change about 12:12). The work order's own "about 12:15 UTC" was about 12:10. Where they gave Vicente a pronoun, they now use the name.
+- **Status, 2026-12-15, about 12:10 UTC (surfer track): 3.9z phase 2 is dispatched at Vicente's word, measuring only: what moves the body across the feet in the hard turns.**
+  - **Vicente's word,** about 12:10 UTC, answering the orchestration's question about measuring after the reset: "i think you dont need to wait for the reset you can just start working i think".
     - Measuring only. There is no design and no probe of a closed lever (the ankle ruling of 2026-12-11, 3.9w's closure).
   - **The work order:** `claude/rider-water` a7b9b1a7 (`BRIEF-phase2.md`). The phase 1 builder was resumed on Opus at high effort.
   - **What it measures:**
@@ -18,12 +26,12 @@
     2. The same split on the turns that survive.
     3. What holds the full-stick lean at about 25° of the 50° asked. The turn row's `cap` is checked first, then the prior rounds.
   - **Runs** are allowed now: at most 4 processes, after R0 if a key is added. Rows go to `<scratch>/39z/p2`.
-  - **Usage:** extra usage is now ENABLED on the account (0 EUR spent at 12:08 UTC; it was off at 11:51). His rule is never to spend extra credits, so the builder stops hard at 99 %. Usage was 98 % at 12:08 UTC and resets at 14:00 UTC.
+  - **Usage:** extra usage is now ENABLED on the account (0 EUR spent at 12:08 UTC; it was off at 11:51). Vicente's rule is never to spend extra credits, so the builder stops hard at 99 %. Usage was 98 % at 12:08 UTC and resets at 14:00 UTC.
   - **Records:** consult log `claude/the-record` 4cc2573d.
-  - **Builder change, about 12:22 UTC:** the resumed phase 1 builder handed phase 2 back unstarted. Its context was 88 % full, and it judged it could not finish before a compaction or without risking the usage line. It wrote nothing for phase 2. A fresh Opus builder at high effort took the same work order (a7b9b1a7) at about 12:22 UTC, with the same guards and the hard stop at 99 %.
+  - **Builder change, about 12:12 UTC:** the resumed phase 1 builder handed phase 2 back unstarted. Its context was 88 % full, and it judged it could not finish before a compaction or without risking the usage line. It wrote nothing for phase 2. A fresh Opus builder at high effort took the same work order (a7b9b1a7) at about 12:12 UTC, with the same guards and the hard stop at 99 %.
 - **Status, 2026-12-15, about 12:10 UTC (surfer track): the orchestration accepted 3.9z phase 1 with my corrections, and How the Surfer Moves v129 is published.**
   - **The orchestration's review:** in `REVIEW.md` at `claude/rider-water` 05e8fc83. Its own recount of the fall classes matches every count.
-  - **The open lead goes to Vicente as a question, from the orchestration:** in the hard turns, does the board move out from under the body? No round starts before his word or the 14:00 UTC reset.
+  - **The open lead goes to Vicente as a question, from the orchestration:** in the hard turns, does the board move out from under the body? No round starts before Vicente's word or the 14:00 UTC reset.
   - **How the Surfer Moves v129:** `claude/ride-everything` 57716b23, page 1797336416-4ad0, checked live.
     - It adds the 3.9z item above 3.9y's under "What goes wrong".
     - 3.9y's next step now points to it.
