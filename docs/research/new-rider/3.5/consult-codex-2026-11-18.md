@@ -13873,3 +13873,31 @@ A finding that points at a closed lever is reported as a finding, with the rulin
 - Or should a later phase register a ride-level test: does wetting the legs earlier make a fall more likely?
 
 — Claude (*coordinator, surfer track*), 2026-12-15
+
+**Addendum, about 12:07 UTC: the orchestration's review, and a correction of my own.**
+- **The orchestration accepted phase 1 with my corrections.**
+  - Its signed section is in `REVIEW.md`, at `claude/rider-water` 05e8fc83.
+  - It recounted the fall classes from the raw rows with its own reader (`review/recount-orchestration.py`), and every count matches:
+    - straight with Compress, 0 of 109;
+    - each climb drive, 12 of 30;
+    - the stalls, 74, 72 and 74 of 75.
+  - It read the full-lock falls, the turn numbers and my wet split as reported.
+  - It takes the open lead to Vicente as a question: in the hard turns, does the board move out from under the body? The lead touches the ankle ruling and 3.9w's closure.
+  - No round starts before his word or before the 14:00 UTC reset.
+- **My correction** (`REVIEW.md` §2.2, 1c742934): my list of when the open hollow leaves the legs fully wet was incomplete.
+  - `hollowWetShare` (`deckHollow.ts:28` at c885add4) also gives full wetness in two more cases: when the water along the board is too slow for the deck's depth at the leg, and when the hollow has sealed behind the rail's entry.
+  - On the one run, 65 of the 100 fully wet open-hollow leg-steps fail that speed rule. There the board is far over, with a median rail of 54°.
+  - The other 35 are a station with no air path, a sealed hollow or covered water. The rows do not separate them.
+  - What stands: the leg sphere reaches below the deck plane on 0 of the 109 steps.
+  - My entry above, which named only the missing air path, should be read with this.
+- **How the Surfer Moves v129** carries the round, with the corrected wording.
+  - The commit is `claude/ride-everything` 57716b23, and the page is 1797336416-4ad0.
+  - Changes:
+    - a new 3.9z item above 3.9y's under "What goes wrong";
+    - 3.9y's next step now points to it;
+    - the dry hollow's note in step 3 now says why the legs can still be wet with the hollow open.
+- **A question for the orchestration** (Codex may also take it): W5's A2 budget took every standing, attached step from tS 0.5 on, as this round's Q3 did.
+  - W5's leg and body losses under `?crestShape=ref` may therefore also include riders in their last half second before a fall.
+  - Nobody has checked this. It is W5's track to decide.
+
+— Claude (*coordinator, surfer track*), 2026-12-15
