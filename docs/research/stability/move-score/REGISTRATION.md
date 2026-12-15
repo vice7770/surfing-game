@@ -152,3 +152,23 @@ rides was run and before any ride on seeds 1 to 5 was opened.*
 - **K6:** the tall pump and the ride with no input, with `deepen` taken out, equal the full run's on the same seeds, every
   row. That shows the switch changes nothing until L2 is pressed. If it fails, the tall pump beside the crouch one is
   still the one ridden without the switch, and the difference is reported.
+
+## Amendment 3 (2026-12-15, 19:18 UTC): the crouch pump on the owner's address of today
+
+*Asked for by the coordinator. Written before any crouch pump was ridden. The full run was on seed 3; none of its rides had
+been opened, apart from the quick run's two waves on seed 1.*
+
+- **What changed:** at 18:50 UTC the owner's build became b4a0dd21, which adds `?bothHeld=deeper`
+  (`../both-held/README.md`). In his address `deepen=on` is out and `bothHeld=deeper` is in. With L2 and R2 both held,
+  Compress's own pieces now run, the quicker turn back (`reverseDip`) among them. His build is merged here.
+- **The full run stands.** Rides without L2 are the same with both changes. K6 checks that below.
+- **The crouch pump rides today's address:** `deepen` out and `bothHeld=deeper` in. This replaces amendment 2's "what this
+  pump is ridden without". The tool's `--b` form now takes one switch out and adds another (`-deepen&bothHeld=deeper`).
+- **One more arm, the crouch pump only, on the same waves:** `deepen` out and no `bothHeld`, so the quicker turn back can't
+  start. It shows what that piece does for this pump.
+- **When R2 goes down:** the quicker turn back starts only if R2 is already down on the step the stick crosses (the goal
+  page's `press-order.txt`). Both pumps press R2 on the same step as the stick goes toward the beach, not before or after.
+  On flat water that was early enough. The table counts how often it started here, from the rider's own clock
+  (`rdClock`) in the first 0.1 s after the press.
+- **K6 is now:** the tall pump and the ride with no input, with `deepen` out and `bothHeld=deeper` in, equal the full run's
+  on the same seeds, every row.

@@ -13,9 +13,9 @@
  *   swell only.
  * - Riders read the water and never push it, so every move and every variant rides the same sea side by side.
  *
- * Env: SEED, PERIODS (12), OUT_DIR, EXTRA (the address after the owner's base), VARIANTS `name=&switch=..;name=..`, or `name=-switch` to take one out (only
+ * Env: SEED, PERIODS (12), OUT_DIR, EXTRA (the address after the owner's base), VARIANTS `name=&switch=..;name=..`, or `name=-switch&other=..` to take one out and add another (only
  * switches the rider reads; a switch that changes the sea needs its own process: `CHECK=1` prints which keys differ and
- * stops), MOVES (names, default all but the `asked` ones), BENCH=off (leave out `bench`, the no-input ride sent the benches' own way).
+ * stops), ONLY (`variant:move,move`: that variant rides only those), MOVES (names, default all but the `asked` ones), BENCH=off (leave out `bench`, the no-input ride sent the benches' own way).
  */
 import '../../../../scripts/stability-location';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -58,6 +58,8 @@ const RIDER_KEYS = [
   'feltFrame', 'kneeRoom', 'stanceReach', 'ankleLimit', 'ankleRange', 'bankClamp', 'bodyBank', 'askCap', 'stanceDeep',
   'deepen', 'armCarry', 'trunk', 'buoyFrame', 'waterHeel', 'mountAgree', 'riderBody', 'riderCost', 'plantFloor', 'plantSpeed',
   'deckHollow', 'snapUpturn', 'swing', 'faceTrim', 'holdLine', 'slowStand', 'leanPace', 'turnGains', 'pushAnkle', 'pushTwist', 'wobbleNotch', 'turnAim', 'turnPlan', 'notchScope', 'turnFirst', 'flows', 'legTwist', 'twistPicture', 'legTwistDamp', 'ankleLever', 'leanMetres', 'turnDip', 'rollEdge', 'boardFirst', 'reverseDip', 'entryPace', 'stanceFwd', 'carveRelease', 'exitEarly', 'upTurn', 'facePicture', 'frontPump', 'climbUnder',
+  // Both stances held, the deeper counts (`docs/research/stability/both-held/README.md`).
+  'bothHeld',
   // 3.9v: option B's switches (3.6t, 3.6u, 3.6w).
   'deepPicture', 'deepScope', 'slipShare', 'slipEnd',
   // 3.9v phase 2: the fast-turn hold.
@@ -99,9 +101,10 @@ const config = configOf(base);
 const entries = (process.env.VARIANTS ?? 'A=').split(';').filter(Boolean).map((entry) => {
   const cut = entry.indexOf('=');
   const name = cut < 0 ? entry : entry.slice(0, cut);
-  // `-key` takes that key out of the address; anything else is added after it.
-  const drop = cut >= 0 && entry[cut + 1] === '-' ? entry.slice(cut + 2) : '';
-  const search = drop ? base.replace(new RegExp(`(?<=[?&])${drop}=[^&]*&?`, 'g'), '') : `${base}${cut < 0 ? '' : entry.slice(cut + 1)}`;
+  // A leading `-key` takes that key out of the address; the rest is added after it (`-deepen&bothHeld=deeper` does both).
+  const given = cut < 0 ? '' : entry.slice(cut + 1);
+  const drop = /^-(\w+)/.exec(given)?.[1];
+  const search = `${drop ? base.replace(new RegExp(`(?<=[?&])${drop}=[^&]*&?`, 'g'), '').replace(/&$/, '') : base}${drop ? given.slice(drop.length + 1) : given}`;
   const own = configOf(search);
   const differs = [...new Set([...Object.keys(config), ...Object.keys(own)])].filter((key) => JSON.stringify(config[key]) !== JSON.stringify(own[key]));
   return { name, search, own, differs, sea: differs.filter((key) => !(RIDER_KEYS as readonly string[]).includes(key)) };
@@ -124,6 +127,7 @@ const variants: Variant[] = entries.map((e) => {
 const wanted = (process.env.MOVES ?? '').split(',').filter(Boolean);
 for (const name of wanted) if (!MOVES.some((m) => m.name === name)) throw new Error(`unknown move ${name}`);
 const moves = wanted.length > 0 ? MOVES.filter((m) => wanted.includes(m.name)) : MOVES.filter((m) => !m.asked);
+const only = new Map((process.env.ONLY ?? '').split(';').filter(Boolean).map((x) => [x.split(':')[0], x.split(':')[1].split(',')] as const));
 const BENCH = process.env.BENCH !== 'off';
 
 const emit = (v: Variant, line: unknown): void => appendFileSync(v.out, `${JSON.stringify(line)}\n`);
@@ -201,6 +205,8 @@ function rideRow(rider: Rider, frame: WaveFrame, t: number, pad: { stick: number
     row.la = r(Math.atan2(along, x.y - b.y) * DEG, 2);
     // How far the legs are folded, m: 0 standing, 0.195 in Crouch (L2 without `deepen`), 0.30 in Compress.
     row.dp = r(-rd.leg.rest, 4);
+    // The quicker turn back in Compress (`reverseDip`): seconds since it started, -1 while it isn't running.
+    row.rk = r(rd.rdClock, 4);
     row.res = r(rd.balanceReserve, 5);
     row.lim = rd.balanceLimits.limit;
   }
@@ -214,6 +220,7 @@ for (const v of variants) emit(v, { k: 'run', variant: v.name, search: v.search,
 const place = (index: number): Trial => {
   const trial: Trial = { placed: sim.solver.time, index, riders: [] };
   for (const v of variants) for (const move of BENCH ? [null, ...moves] : moves) {
+    if (only.has(v.name) && !only.get(v.name)?.includes(move?.name ?? 'bench')) continue;
     const session = new RideSession(v.opts as ConstructorParameters<typeof RideSession>[0]);
     session.place({ x: startX, z: startZ, heading: 0, speed: 0, phase: 'prone' }, water);
     trial.riders.push({ v, move, name: move?.name ?? 'bench', session, gauge: new WaveFrameGauge({ directionX: Math.sin(direction), directionZ: Math.cos(direction) }), pad: new Pad(), sprinting: false, seenBehind: false, done: false, trimmed: false });

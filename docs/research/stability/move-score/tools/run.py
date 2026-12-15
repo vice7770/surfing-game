@@ -68,8 +68,10 @@ def main():
         if b['sea']:
             groups = [(['A='], extra), ([f'{name}='], extra + add)]
     if crouch:
-        # The same sea: only `deepen`, which the rider alone reads, is taken out, so a full L2 is the Crouch of 0.195 m.
-        groups = [(['C=-deepen'], extra)]
+        # The owner's address of 2026-12-15, 18:50 UTC (amendment 3), on the full run's sea: the rider alone reads both
+        # switches. D is the same without `bothHeld`, the crouch pump only: what the quicker turn back does for it.
+        groups = [(['C=-deepen&bothHeld=deeper', 'D=-deepen'], extra)]
+        env['ONLY'] = 'D:pumpcrouch,pumpcrouch50'
         env['MOVES'] = 'straight,straight50,pump,pump50,pumpcrouch,pumpcrouch50'
     for seed in seeds:
         for variants, address in groups:
