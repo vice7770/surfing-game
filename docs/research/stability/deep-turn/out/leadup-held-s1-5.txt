@@ -39,3 +39,7 @@ held, old, seeds 1 to 5: 15 that fell first, 15 that came back
     metres ahead of the crest                 8.4    8.8    9.2    9.6    9.9   10.2   10.5   10.7   10.9   11.2   11.3
     water slope along the board, deg         -5.3   -4.2   -3.3   -2.2   -1.0    0.0    0.3    0.4    0.4    0.4    0.4
     knee reserve                            0.469  0.448  0.439  0.437  0.434  0.461  0.462  0.427  0.388  0.397  0.397
+
+each lean's own swing in the 0.8 s before z (medians over the leans):
+  that fell first (15): the feet's load swings by 0.43 bw (highest 1.34, lowest 0.94); its lowest comes -0.22 s from z, its highest -0.53 s; the yaw rate swings by 40 deg/s (lowest 0.5)
+  that came back (15): the feet's load swings by 0.31 bw (highest 1.29, lowest 1.00); its lowest comes -0.53 s from z, its highest -0.50 s; the yaw rate swings by 36 deg/s (lowest 0.4)

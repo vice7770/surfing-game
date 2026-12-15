@@ -16,6 +16,7 @@ a, b = (sys.argv[3] if len(sys.argv) > 3 else '1-5').split('-'); seeds = tuple(r
 med = lambda v: st.median(v) if v else float('nan')
 OFFS = (-36, -30, -24, -18, -12, -6, 0, 6, 12, 18, 24)
 G = {'fell': {}, 'back': {}}; n = {'fell': 0, 'back': 0}
+SW = {'fell': [], 'back': []}
 for name in (('C',) if sel == 'C' else ('T2', 'C')):
     R = ld.load(src, name, seeds, kinds=('f', 'o', 'w', 'p', 'b'))
     for key, e in sorted(R.items()):
@@ -26,6 +27,11 @@ for name in (('C',) if sel == 'C' else ('T2', 'C')):
             ease = next((q for q in ks if q >= z and abs(e['f'][q]['st']) < 0.95), None)
             if sel == 'held' and not (sg * e['f'][z]['st'] >= 0.95 and (ease is None or ease - z >= 18)): continue
             n[d['out']] += 1
+            # each lean's own swing in the 0.8 s before z: the feet's load (body weights) and the yaw rate (deg/s)
+            win = [k for k in range(z - 48, z + 1) if k in e['p'] and k in e['f']]
+            if len(win) >= 40:
+                N = [e['p'][k]['N'] / (73 * 9.81) for k in win]; Y = [sg * e['f'][k]['yaw'] for k in win]
+                SW[d['out']].append((max(N) - min(N), max(N), min(N), (win[N.index(min(N))] - z) / 60, (win[N.index(max(N))] - z) / 60, max(Y) - min(Y), min(Y)))
             for off in OFFS:
                 k = z + off
                 b_, p, r, f, w = e['b'].get(k), e['p'].get(k), o.get(k), e['f'].get(k), e['w'].get(k)
@@ -49,3 +55,9 @@ for lab in ('fell', 'back'):
         vals = [med([x[k] for x in G[lab].get(o, []) if x[k] == x[k]]) for o in OFFS]
         fmt = '{:7.3f}' if max(abs(v) for v in vals if v == v) < 3 else '{:7.1f}'
         print('    ' + f'{k:38s}' + ''.join(fmt.format(v) for v in vals))
+
+print('\neach lean\'s own swing in the 0.8 s before z (medians over the leans):')
+for lab in ('fell', 'back'):
+    v = SW[lab]
+    if not v: continue
+    print(f"  {'that fell first' if lab == 'fell' else 'that came back'} ({len(v)}): the feet's load swings by {med([x[0] for x in v]):.2f} bw (highest {med([x[1] for x in v]):.2f}, lowest {med([x[2] for x in v]):.2f}); its lowest comes {med([x[3] for x in v]):+.2f} s from z, its highest {med([x[4] for x in v]):+.2f} s; the yaw rate swings by {med([x[5] for x in v]):.0f} deg/s (lowest {med([x[6] for x in v]):.1f})")
