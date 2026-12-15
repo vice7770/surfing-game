@@ -123,7 +123,7 @@ def load(arm, kind, seeds, folder=os.environ.get('SET', 'A'), with_lq=False):
                 pickle.dump((VERSION, got), fh, protocol=4)
             os.replace(cache + '.tmp', cache)
         for (script, wave), ride in got.items():
-            if ':' not in script:
+            if script.count(':') != 1:          # saved rows also hold the drive without a turn, and round B's let-go twins
                 continue
             ride.key = (s, script.split(':')[1], wave)
             out[ride.key] = ride
