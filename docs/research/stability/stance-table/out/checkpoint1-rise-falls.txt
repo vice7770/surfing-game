@@ -1,0 +1,113 @@
+side, seed, wave: fall (tS) and class when let go | Compress held | normal
+  left s1 w8: 1.5 take-off | 1.55 take-off | 1.55 take-off
+  left s1 w9: 2.4667 balance | 6.2833 stall | 2.5 balance
+  left s1 w13: 2.0833 stall | 1.9333 take-off | 2.0167 stall
+  left s2 w9: 3.05 stall | None lasting | 2.3833 balance
+  left s2 w10: 2.3833 balance | 6.8667 stall | 6.85 stall
+  left s3 w3: 2.3167 balance | 7.0667 stall | 6.9667 stall
+  left s3 w7: 2.0333 balance | 2.4333 balance | 1.8 take-off
+  left s3 w10: 1.6667 take-off | 1.8667 take-off | 1.6833 take-off
+  right s1 w8: 1.65 take-off | 1.6 take-off | 1.55 take-off
+  right s1 w9: 2.4333 balance | 6.2667 stall | 6.2833 stall
+  right s1 w13: 2.3167 stall | 2.35 stall | 2.0167 stall
+  right s2 w15: 2.6667 balance | None lasting | None lasting
+  right s3 w3: 2.3333 balance | 6.9833 stall | 6.75 stall
+  right s3 w7: 1.7 take-off | 6.1167 stall | 1.75 take-off
+  right s3 w10: 1.8 take-off | 6.3 stall | 1.6833 take-off
+  right s3 w13: 2.3833 balance | 6.2 stall | 6.5667 stall
+against compress: both fall 6, only let go 9, only compress 0, neither 21
+against normal: both fall 9, only let go 6, only normal 1, neither 20
+left s1 w9, held, last standing step 6.267:  tS | lean | roll | speed | bar, its part | leg (m)
+    1.40 | 7 | 4 | 11.8 | 0.44 knee | -0.30
+    1.80 | 16 | 9 | 11.8 | 0.46 knee | -0.30
+    2.00 | 19 | 11 | 11.5 | 0.50 knee | -0.30
+    2.20 | 19 | 12 | 11.2 | 0.45 knee | -0.30
+    2.30 | 18 | 11 | 10.9 | 0.51 knee | -0.30
+    2.40 | 17 | 11 | 10.8 | 0.50 knee | -0.30
+left s1 w9, let go, last standing step 2.45:  tS | lean | roll | speed | bar, its part | leg (m)
+    1.40 | 7 | 5 | 11.6 | 0.63 margin | -0.08
+    1.80 | 17 | 14 | 12.1 | 0.70 knee | -0.06
+    2.00 | 7 | -4 | 11.7 | 0.38 knee | -0.18
+    2.20 | 29 | 21 | 10.8 | 0.00 margin | -0.17
+    2.30 | 52 | 23 | 9.7 | 0.00 margin | -0.10
+    2.40 | 68 | 3 | 9.1 | 0.00 margin | 0.07
+right s1 w9, held, last standing step 6.25:  tS | lean | roll | speed | bar, its part | leg (m)
+    1.40 | 9 | 7 | 11.9 | 0.42 knee | -0.30
+    1.80 | 16 | 11 | 11.8 | 0.42 knee | -0.30
+    2.00 | 20 | 11 | 11.4 | 0.56 knee | -0.30
+    2.20 | 19 | 14 | 11.2 | 0.38 knee | -0.31
+    2.30 | 17 | 9 | 10.8 | 0.50 knee | -0.31
+    2.40 | 17 | 10 | 10.7 | 0.56 knee | -0.31
+right s1 w9, let go, last standing step 2.417:  tS | lean | roll | speed | bar, its part | leg (m)
+    1.40 | 10 | 9 | 11.7 | 0.67 margin | -0.08
+    1.80 | 23 | 24 | 12.3 | 0.72 knee | -0.06
+    2.00 | 15 | 6 | 11.6 | 0.38 knee | -0.20
+    2.20 | 18 | 8 | 11.1 | 0.24 margin | -0.22
+    2.30 | 30 | 29 | 10.7 | 0.04 margin | -0.19
+    2.40 | 43 | 43 | 10.8 | 0.06 margin | -0.17
+left s2 w10, held, last standing step 6.85:  tS | lean | roll | speed | bar, its part | leg (m)
+    1.40 | 6 | 2 | 10.7 | 0.48 knee | -0.30
+    1.80 | 19 | 13 | 11.9 | 0.34 knee | -0.32
+    2.00 | 20 | 12 | 12.0 | 0.46 knee | -0.31
+    2.20 | 17 | 11 | 12.0 | 0.41 knee | -0.31
+    2.30 | 14 | 7 | 11.8 | 0.47 knee | -0.31
+    2.40 | 13 | 6 | 11.7 | 0.52 knee | -0.31
+left s2 w10, let go, last standing step 2.367:  tS | lean | roll | speed | bar, its part | leg (m)
+    1.40 | 7 | 4 | 10.6 | 0.65 margin | -0.08
+    1.80 | 20 | 18 | 12.4 | 0.54 knee | -0.11
+    2.00 | 16 | 5 | 12.1 | 0.13 knee | -0.24
+    2.20 | 26 | 22 | 11.6 | 0.33 margin | -0.20
+    2.30 | 33 | 32 | 12.0 | 0.38 margin | -0.16
+right s2 w15, held, last standing step 8:  tS | lean | roll | speed | bar, its part | leg (m)
+    1.40 | 7 | 4 | 9.3 | 0.51 knee | -0.30
+    1.80 | 17 | 10 | 10.1 | 0.48 knee | -0.30
+    2.00 | 20 | 13 | 10.4 | 0.46 knee | -0.31
+    2.20 | 21 | 14 | 10.5 | 0.41 knee | -0.31
+    2.30 | 18 | 12 | 10.4 | 0.44 knee | -0.30
+    2.40 | 16 | 10 | 10.4 | 0.49 knee | -0.30
+right s2 w15, let go, last standing step 2.65:  tS | lean | roll | speed | bar, its part | leg (m)
+    1.40 | 8 | 6 | 9.2 | 0.72 margin | -0.08
+    1.80 | 23 | 13 | 10.3 | 0.30 margin | -0.05
+    2.00 | 39 | 34 | 11.0 | 0.27 margin | -0.18
+    2.20 | 46 | 44 | 10.8 | 0.00 knee | -0.33
+    2.30 | 32 | 25 | 9.0 | 0.00 knee | -0.49
+    2.40 | 6 | 6 | 7.3 | 0.00 knee | -0.56
+left s3 w3, held, last standing step 7.05:  tS | lean | roll | speed | bar, its part | leg (m)
+    1.40 | 8 | 4 | 11.6 | 0.39 knee | -0.30
+    1.80 | 17 | 12 | 12.2 | 0.37 knee | -0.30
+    2.00 | 18 | 9 | 11.9 | 0.54 knee | -0.30
+    2.20 | 17 | 12 | 12.0 | 0.37 knee | -0.31
+    2.30 | 13 | 7 | 11.5 | 0.47 knee | -0.30
+    2.40 | 12 | 4 | 11.4 | 0.57 knee | -0.30
+left s3 w3, let go, last standing step 2.3:  tS | lean | roll | speed | bar, its part | leg (m)
+    1.40 | 9 | 6 | 11.5 | 0.60 margin | -0.08
+    1.80 | 21 | 17 | 12.4 | 0.54 knee | -0.08
+    2.00 | 15 | 9 | 12.1 | 0.37 knee | -0.17
+    2.20 | 10 | -1 | 11.4 | 0.34 margin | -0.17
+    2.30 | 23 | 11 | 11.2 | 0.00 margin | -0.14
+right s3 w3, held, last standing step 6.967:  tS | lean | roll | speed | bar, its part | leg (m)
+    1.40 | 11 | 7 | 11.6 | 0.40 knee | -0.30
+    1.80 | 18 | 12 | 12.1 | 0.41 knee | -0.30
+    2.00 | 17 | 9 | 11.9 | 0.52 knee | -0.30
+    2.20 | 17 | 12 | 11.9 | 0.40 knee | -0.30
+    2.30 | 13 | 8 | 11.5 | 0.48 knee | -0.30
+    2.40 | 12 | 5 | 11.4 | 0.57 knee | -0.30
+right s3 w3, let go, last standing step 2.317:  tS | lean | roll | speed | bar, its part | leg (m)
+    1.40 | 12 | 9 | 11.5 | 0.65 margin | -0.08
+    1.80 | 21 | 16 | 12.3 | 0.54 margin | -0.05
+    2.00 | 17 | 12 | 12.2 | 0.49 knee | -0.12
+    2.20 | 7 | -4 | 11.6 | 0.55 margin | -0.16
+    2.30 | 17 | 7 | 11.2 | 0.00 margin | -0.15
+right s3 w13, held, last standing step 6.183:  tS | lean | roll | speed | bar, its part | leg (m)
+    1.40 | 7 | 4 | 10.8 | 0.45 knee | -0.30
+    1.80 | 20 | 15 | 11.7 | 0.38 knee | -0.31
+    2.00 | 20 | 11 | 11.7 | 0.48 knee | -0.31
+    2.20 | 19 | 13 | 11.8 | 0.39 knee | -0.31
+    2.30 | 15 | 9 | 11.5 | 0.46 knee | -0.31
+    2.40 | 13 | 6 | 11.3 | 0.56 knee | -0.30
+right s3 w13, let go, last standing step 2.367:  tS | lean | roll | speed | bar, its part | leg (m)
+    1.40 | 8 | 6 | 10.7 | 0.67 knee | -0.08
+    1.80 | 20 | 19 | 12.1 | 0.63 knee | -0.09
+    2.00 | 17 | 8 | 12.0 | 0.15 knee | -0.23
+    2.20 | 23 | 17 | 11.3 | 0.34 margin | -0.20
+    2.30 | 31 | 29 | 11.4 | 0.36 margin | -0.17

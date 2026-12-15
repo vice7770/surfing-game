@@ -9,7 +9,7 @@ import random
 import statistics as st
 from collections import defaultdict
 
-STANCES = ['normal', 'medium', 'compress', 'tuck', 'snap']  # Vicente's three, then the tuck and Snap; `medium` is his Crouch
+STANCES = ['normal', 'medium', 'compress', 'tuck', 'snap']  # Vicente's three, then the tuck and Snap; `medium` is Vicente's Crouch
 CLASSES = ['take-off', 'stall', 'balance', 'other', 'lasting']
 GROUPS = ['R', 'T1', 'T2', 'C', 'S', 'I', 'H', 'P']
 F = ('st', 'sc', 'tr', 'vW', 'vG', 'yaw', 'crs', 'res', 'lim')

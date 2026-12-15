@@ -34,11 +34,11 @@ def grab(path):
             _, st, dr = m.group(1).split(':')
             if k == 'f' and r['ph'] == 'standing' and r['at'] == 1:
                 want = ASK[st][0] if (2.0 - 1e-6 <= ts < 4.0 - 1e-6 if dr == 'inout' else ts >= 0.2 - 1e-6) else 0
-                if any(abs(ts - e) < 0.001 for e in ((2.0, 4.0) if dr == 'inout' else (0.2,))):
-                    continue  # the step the key changes on: the clock's rounding puts it there or a step later
-                c = r2[(st, 'inout' if dr == 'inout' else 'held')]
-                c['steps'] += 1
-                c['bad key'] += r['sc'] != want
+                # the step the key changes on is left out of R2 only: the clock's rounding puts it there or a step later
+                if not any(abs(ts - e) < 0.001 for e in ((2.0, 4.0) if dr == 'inout' else (0.2,))):
+                    c = r2[(st, 'inout' if dr == 'inout' else 'held')]
+                    c['steps'] += 1
+                    c['bad key'] += r['sc'] != want
             if k == 'w' and ts >= 0.5 and dr != 'inout':
                 r2[(st, 'held')]['hd'].add(r['hd'])
         if ts <= 2.02:

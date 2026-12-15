@@ -191,3 +191,10 @@ was read.
 - **What I was told and had seen:** the coordinator had read seed 1 quickly, unregistered: the limit held on 12 of 15 rides (90 %
   at 0.50 s by the aim) and was lost on the 3 rides of wave 8 (0.33 s), which fall by 1.7 s whether Compress is let go or not. I
   had read seed 1's rise too, without this count. So seeds 2 and 3 are the test.
+
+**4. 2026-12-15, 19:56 UTC, after reading seeds 1 to 5** (checkpoint 1).
+- **A fault of mine in R1, mended.** Leaving the key-change step out of R2 (amendment 1) also dropped that row from R1's text, on
+  one side of two comparisons. They read NOT EQUAL for that one row. Mended in `tools/controls.py`: all eleven are equal.
+  No reading used that code.
+- **One reading added, not registered:** the falls within 2 s of letting Compress go with the stick over, set ride against ride
+  (`tools/rise_falls.py`). I added it because the registered table showed more of them than I expected. Treat it as a lead.

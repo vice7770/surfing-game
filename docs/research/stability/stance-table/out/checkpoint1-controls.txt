@@ -1,0 +1,69 @@
+s1 T1 hisway:left = way:compress:left: old 11540 lines, new 11540, 0 differ; kinds the same; left out none -> EQUAL
+s1 T1 hisway:right = way:compress:right: old 11557 lines, new 11557, 0 differ; kinds the same; left out none -> EQUAL
+s1 T1 hisway:rev = way:compress:rev: old 11183 lines, new 11183, 0 differ; kinds the same; left out none -> EQUAL
+s1 T1 hisway:revR = way:compress:revR: old 11602 lines, new 11602, 0 differ; kinds the same; left out none -> EQUAL
+s1 T2 hisway:left = way:compress:left: old 8564 lines, new 8564, 0 differ; kinds the same; left out none -> EQUAL
+s1 T2 hisway:right = way:compress:right: old 9925 lines, new 9925, 0 differ; kinds the same; left out none -> EQUAL
+s1 C  hisway:climb = way:compress:climb: old 10718 lines, new 10718, 0 differ; kinds the same; left out none -> EQUAL
+s1 C  hisway:climb1 = way:compress:climb1: old 13449 lines, new 13449, 0 differ; kinds the same; left out none -> EQUAL
+s1 S  hisway = way:compress:straight: old 10071 lines, new 10071, 0 differ; kinds the same; left out ['cp', 'sx'] -> EQUAL
+s1 X  none:straight = none:straight: old 10381 lines, new 10381, 0 differ; kinds the same; left out ['cp', 'sx'] -> EQUAL
+s2 T1 hisway:left = way:compress:left: old 23989 lines, new 23989, 0 differ; kinds the same; left out none -> EQUAL
+s2 T1 hisway:right = way:compress:right: old 24901 lines, new 24901, 0 differ; kinds the same; left out none -> EQUAL
+s2 T1 hisway:rev = way:compress:rev: old 24809 lines, new 24809, 0 differ; kinds the same; left out none -> EQUAL
+s2 T1 hisway:revR = way:compress:revR: old 23620 lines, new 23620, 0 differ; kinds the same; left out none -> EQUAL
+s2 T2 hisway:left = way:compress:left: old 17240 lines, new 17240, 0 differ; kinds the same; left out none -> EQUAL
+s2 T2 hisway:right = way:compress:right: old 20854 lines, new 20854, 0 differ; kinds the same; left out none -> EQUAL
+s2 C  hisway:climb = way:compress:climb: old 21887 lines, new 21887, 0 differ; kinds the same; left out none -> EQUAL
+s2 C  hisway:climb1 = way:compress:climb1: old 20856 lines, new 20856, 0 differ; kinds the same; left out none -> EQUAL
+s2 S  hisway = way:compress:straight: old 23974 lines, new 23974, 0 differ; kinds the same; left out ['cp', 'sx'] -> EQUAL
+s3 T1 hisway:left = way:compress:left: old 18367 lines, new 18367, 0 differ; kinds the same; left out none -> EQUAL
+s3 T1 hisway:right = way:compress:right: old 22750 lines, new 22750, 0 differ; kinds the same; left out none -> EQUAL
+s3 T1 hisway:rev = way:compress:rev: old 15578 lines, new 15578, 0 differ; kinds the same; left out none -> EQUAL
+s3 T1 hisway:revR = way:compress:revR: old 20887 lines, new 20887, 0 differ; kinds the same; left out none -> EQUAL
+s3 T2 hisway:left = way:compress:left: old 12366 lines, new 12366, 0 differ; kinds the same; left out none -> EQUAL
+s3 T2 hisway:right = way:compress:right: old 16477 lines, new 16477, 0 differ; kinds the same; left out none -> EQUAL
+s3 C  hisway:climb = way:compress:climb: old 16052 lines, new 16052, 0 differ; kinds the same; left out none -> EQUAL
+s3 C  hisway:climb1 = way:compress:climb1: old 17192 lines, new 17192, 0 differ; kinds the same; left out none -> EQUAL
+s3 S  hisway = way:compress:straight: old 21304 lines, new 21304, 0 differ; kinds the same; left out ['cp', 'sx'] -> EQUAL
+s4 T1 hisway:left = way:compress:left: old 15168 lines, new 15168, 0 differ; kinds the same; left out none -> EQUAL
+s4 T1 hisway:right = way:compress:right: old 14879 lines, new 14879, 0 differ; kinds the same; left out none -> EQUAL
+s4 T1 hisway:rev = way:compress:rev: old 14700 lines, new 14700, 0 differ; kinds the same; left out none -> EQUAL
+s4 T1 hisway:revR = way:compress:revR: old 14593 lines, new 14593, 0 differ; kinds the same; left out none -> EQUAL
+s4 T2 hisway:left = way:compress:left: old 10379 lines, new 10379, 0 differ; kinds the same; left out none -> EQUAL
+s4 T2 hisway:right = way:compress:right: old 12550 lines, new 12550, 0 differ; kinds the same; left out none -> EQUAL
+s4 C  hisway:climb = way:compress:climb: old 11166 lines, new 11166, 0 differ; kinds the same; left out none -> EQUAL
+s4 C  hisway:climb1 = way:compress:climb1: old 12138 lines, new 12138, 0 differ; kinds the same; left out none -> EQUAL
+s4 S  hisway = way:compress:straight: old 13770 lines, new 13770, 0 differ; kinds the same; left out ['cp', 'sx'] -> EQUAL
+s5 T1 hisway:left = way:compress:left: old 11751 lines, new 11751, 0 differ; kinds the same; left out none -> EQUAL
+s5 T1 hisway:right = way:compress:right: old 11922 lines, new 11922, 0 differ; kinds the same; left out none -> EQUAL
+s5 T1 hisway:rev = way:compress:rev: old 11421 lines, new 11421, 0 differ; kinds the same; left out none -> EQUAL
+s5 T1 hisway:revR = way:compress:revR: old 10971 lines, new 10971, 0 differ; kinds the same; left out none -> EQUAL
+s5 T2 hisway:left = way:compress:left: old 9967 lines, new 9967, 0 differ; kinds the same; left out none -> EQUAL
+s5 T2 hisway:right = way:compress:right: old 10359 lines, new 10359, 0 differ; kinds the same; left out none -> EQUAL
+s5 C  hisway:climb = way:compress:climb: old 11736 lines, new 11736, 0 differ; kinds the same; left out none -> EQUAL
+s5 C  hisway:climb1 = way:compress:climb1: old 12837 lines, new 12837, 0 differ; kinds the same; left out none -> EQUAL
+s5 S  hisway = way:compress:straight: old 10677 lines, new 10677, 0 differ; kinds the same; left out ['cp', 'sx'] -> EQUAL
+R1, seeds [1, 2, 3, 4, 5]: pairs of rides, rows compared, pairs that differ (the first different rows)
+  the five stances before tS 0.2: 1470 pairs, 160230 rows, 0 differ  -> EQUAL
+  T1 against the straight ride of its stance, before its own input: 600 pairs, 310736 rows, 0 differ  -> EQUAL
+  T2 against the straight ride of its stance, before its own input: 300 pairs, 155368 rows, 0 differ  -> EQUAL
+  C against the straight ride of its stance, before its own input: 300 pairs, 117867 rows, 0 differ  -> EQUAL
+  S against the straight ride of its stance, before its own input: 150 pairs, 77684 rows, 0 differ  -> EQUAL
+  H against the straight ride of its stance, before its own input: 60 pairs, 30576 rows, 0 differ  -> EQUAL
+  P against the straight ride of its stance, before its own input: 60 pairs, 30576 rows, 0 differ  -> EQUAL
+  T1 and the reversal before tS 2.0: 300 pairs, 290556 rows, 0 differ  -> EQUAL
+  T1 and T2 before tS 2.0: 300 pairs, 290556 rows, 0 differ  -> EQUAL
+  in and out against normal straight before tS 2.0: 80 pairs, 78680 rows, 0 differ  -> EQUAL
+  the rise against Compress straight before tS 1.0: 60 pairs, 30576 rows, 0 differ  -> EQUAL
+R2: standing steps, steps whose stance key is not the one asked, the depths asked from tS 0.5
+  compress (held): 86311 steps, 0 wrong, depth asked (0.3, 0.375, 67)
+  compress (inout): 6975 steps, 0 wrong, depth asked []
+  medium (held): 83585 steps, 0 wrong, depth asked [0.1955]
+  medium (inout): 6905 steps, 0 wrong, depth asked []
+  normal (held): 77221 steps, 0 wrong, depth asked [0]
+  snap (held): 49713 steps, 0 wrong, depth asked [0.3]
+  snap (inout): 6368 steps, 0 wrong, depth asked []
+  tuck (held): 75337 steps, 0 wrong, depth asked [0.45]
+  tuck (inout): 5179 steps, 0 wrong, depth asked []
+R3: 1110 rides; 1760 numbers in main-s1-5.json, 1760 the same, 0 not; 0 only here
