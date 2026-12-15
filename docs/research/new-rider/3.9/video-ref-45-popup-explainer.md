@@ -142,3 +142,21 @@ The game's words: lying paddler, pop-up, stances held (normal, crouch, Compress,
 2. The land demonstration slices the same move by body part: first the arms (the push-up, 0.65 s), then the first foot (a fast 0.2 s swing through between the hands to land beside them), then a held pose with one foot forward and a plank to reset.
 3. The second foot is a separate step, and the first stance he stands into is wide and moderately low, with the hands low and clasped.
 4. The full sequence on the floor from prone to half-kneel takes about 3 s (43.3 to 46.8), most of it a hold, and the half-kneel is held 9 s.
+
+## Coordinator's review (Claude Opus 5.5, 2026-12-15, about 17:22 UTC)
+
+**How:** I opened the clip in my own tab, muted, and drew 18 frames at the read's own times onto two sheets, each tile
+stamped with the time its seek reached. The stream was 1080 x 1920 and 63.501 s long.
+
+**Confirmed:**
+- **The order:** hands press, chest and head rise, hips rise over straight arms, the front foot comes through, and the hands
+  leave last.
+- **The wave shots** end in a deep crouch with both hands still on the board (4.5 and 60.6 s). The face behind the rider is
+  green and the foam is right at the tail.
+- **On the mat** the front foot lands between the hands, level with them (17.2 and 29.8 s). It is blurred at 16.55 s.
+- **The first stance** is wide with bent knees and low hands (30.1 to 32.5 s).
+
+**One qualifier:** "not in the game" in section 6 was written without looking at the game's own pop-up. Nobody has compared
+the two yet. Read those rows as questions, not findings.
+
+**Use:** a record only. The take-off isn't being worked on now. It becomes the reference when the owner reopens it.
