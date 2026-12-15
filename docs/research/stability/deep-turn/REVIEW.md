@@ -76,3 +76,52 @@ same correction may also deepen the turn.
    believes. Its gains, its aim and the ankle's range stay as they are, which is the kind of change `fastRail` was.
 
 **Round B closes here.** Its edits for How the Surfer Moves (README §8) are mine to make.
+
+## Added at 20:41 UTC: why the balance misreads the lean
+
+*Measured on the same saved climbs (seeds 1 to 5, 60 rides, 8,303 ticks), no ride. Reader:
+[coordinator-lean-cause.py](review/coordinator-lean-cause.py), with the balance's own picture from
+[coordinator-picture.ts](review/coordinator-picture.ts).*
+
+**The three pushes on the body are large and cancel almost exactly. The balance's picture cancels them too, up to about 35° of lean.
+Past that it adds a push that stands the body up, and the ride has none.**
+
+| The body's lean | The ride: gravity | the turn | the ankle | left over | The picture at the same moment, left over |
+| --- | --- | --- | --- | --- | --- |
+| 10–15° | +81 | −46 | −41 | −1 | −7 |
+| 20–25° | +155 | −100 | −59 | +1 | −1 |
+| 30–35° | +215 | −144 | −73 | 0 | −8 |
+| 35–40° | +237 | −163 | −74 | −1 | −15 |
+| 40–45° | +269 | −190 | −78 | −2 | −31 |
+| 45–50° | +276 | −192 | −84 | −3 | −36 |
+| 50–55° | +298 | −207 | −90 | −2 | −50 |
+
+*N·m about the body's own mass centre, + tips it further into the lean. Medians [M]; the picture's column is computed at the ride's true
+state [C].*
+
+- **The cause is the picture's simplified geometry.** It is built for small angles: it counts the turn's push at its whole lever however
+  far the body leans. At 45° the real lever is 30 % shorter.
+- **The same error counts almost twice as much in Compress.** 1 N·m held for the senses' 0.1 s changes the lean's rate by 0.74°/s with
+  the body at Compress's height and by 0.40°/s standing tall [C: the balance's own model, 9 to 10 m/s, 12° of rail]. The low body has
+  about half the inertia (4.6 against 8.7 kg·m²).
+- **So no table can be good enough.** To keep the misreading under 10°/s in Compress, the leftover must be right within about 13 N·m,
+  out of pushes of 100 to 300. That fits what 3.6t, 3.9q and 3.9v found: a better table helps in places [inferred].
+- **The exact geometry alone is not the answer either** [C: the filter and its forecast run again on the saved senses]:
+
+| The forecast | Leans that fell (12): the lean rate's miss, its mean size | Leans that came back (11) |
+| --- | --- | --- |
+| today's | 17.4°/s | 5.5°/s |
+| with the exact geometry | 10.5 | 11.6 |
+| with its last miss carried forward | 6.9 | 6.2 |
+| both | 11.4 | 11.5 |
+
+- **Carrying the last miss is the best of the four.** It needs no table, and it hardly touches the leans that come back. That is what
+  `claude/felt-lean` is building.
+- **In an ordinary turn it takes away the steady part of the miss** (11.2°/s to 0.5°/s) and not its size (18.0 to 17.6). So expect less
+  from it in the first second of a turn than past 30° of lean.
+- **Between 10 and 30° of lean** the balance believes its ankle is set 0.4 to 0.9° further into the turn than it is (6 to 13 N·m). Its slow
+  correction is holding the picture's leftovers. Nothing is proposed for it here.
+
+**A correction.** My third question to Codex in the consult log read the early miss as the picture's righting or its 12° cap. At the true
+state the picture's side force is 84 to 96 % of the ride's at 10 to 55° of deck roll, and its moments close within 8 N·m up to 35°. So
+neither of those is the cause.
