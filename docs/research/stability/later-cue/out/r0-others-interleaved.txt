@@ -1,0 +1,36 @@
+s1: rows 29228 (3.9x) / 29228 (3.9y); identical: False; first difference at row 1821:
+  {"kind":"stand","script":"none:straight","wave":6,"t":8.9,"sea":109.9,"refusal":"sinking"}
+  {"kind":"stand","script":"compress:straight","wave":6,"t":8.9,"sea":109.9,"refusal":"sinking"}
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s2: rows 57268 (3.9x) / 57268 (3.9y); identical: False; first difference at row 1114:
+  {"kind":"stand","script":"none:straight","wave":6,"t":7.65,"sea":89.55,"refusal":"sinking"}
+  {"kind":"stand","script":"compress:straight","wave":6,"t":7.65,"sea":89.55,"refusal":"sinking"}
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s3: rows 51831 (3.9x) / 51831 (3.9y); identical: False; first difference at row 186:
+  {"kind":"stand","script":"none:straight","wave":3,"t":7.2333,"sea":83.9667,"refusal":"strained"}
+  {"kind":"stand","script":"compress:straight","wave":3,"t":7.2333,"sea":83.9667,"refusal":"strained"}
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s4: rows 34723 (3.9x) / 34723 (3.9y); identical: False; first difference at row 186:
+  {"kind":"stand","script":"none:straight","wave":1,"t":7.6,"sea":47.2667,"refusal":"sinking"}
+  {"kind":"stand","script":"compress:straight","wave":1,"t":7.6,"sea":47.2667,"refusal":"sinking"}
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s5: rows 29617 (3.9x) / 29617 (3.9y); identical: False; first difference at row 824:
+  {"kind":"stand","script":"none:straight","wave":4,"t":7.4333,"sea":88.3333,"refusal":"sinking"}
+  {"kind":"stand","script":"compress:straight","wave":4,"t":7.4333,"sea":88.3333,"refusal":"sinking"}
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+R0 FAIL

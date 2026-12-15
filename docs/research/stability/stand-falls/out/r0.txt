@@ -1,0 +1,26 @@
+s1: hisway rows 10071 (3.9w) / 10071 (3.9x); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp', 'variants']
+   done: fields that differ: ['seconds']
+s2: hisway rows 23974 (3.9w) / 23974 (3.9x); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp', 'variants']
+   done: fields that differ: ['seconds']
+s3: hisway rows 21304 (3.9w) / 21304 (3.9x); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp', 'variants']
+   done: fields that differ: ['seconds']
+s4: hisway rows 13770 (3.9w) / 13770 (3.9x); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp', 'variants']
+   done: fields that differ: ['seconds']
+s5: hisway rows 10677 (3.9w) / 10677 (3.9x); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp', 'variants']
+   done: fields that differ: ['seconds']
+R0 PASS

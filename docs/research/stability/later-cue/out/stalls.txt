@@ -1,0 +1,18 @@
+hisway: 367 falls at 2-8 s over the five scripts; at 5.0-7.5 s: 302; at exactly 8.0: hisway s16w5, hisway:cue4.0 s7w1
+  hisway: n 74; vW 0.3-0.6 s before the fall median 3.20 (max 4.26); under 6 m/s 74; at tS 2.0 median 10.94; causes {'balance': 72, 'lost board': 2}; fall time median 6.66
+  hisway:cue4.0: n 79; vW 0.3-0.6 s before the fall median 3.04 (max 4.55); under 6 m/s 79; at tS 2.0 median 10.76; causes {'balance': 75, 'lost board': 4}; fall time median 6.48
+  hisway:cue4.4: n 71; vW 0.3-0.6 s before the fall median 3.11 (max 4.27); under 6 m/s 71; at tS 2.0 median 10.43; causes {'balance': 64, 'lost board': 7}; fall time median 6.18
+  hisway:cue5.0: n 74; vW 0.3-0.6 s before the fall median 3.01 (max 4.43); under 6 m/s 74; at tS 2.0 median 9.89; causes {'balance': 71, 'lost board': 3}; fall time median 5.90
+  hisway:drop8: n 69; vW 0.3-0.6 s before the fall median 3.20 (max 4.34); under 6 m/s 69; at tS 2.0 median 10.78; causes {'balance': 67, 'lost board': 2}; fall time median 6.53
+none:straight: 368 falls at 2-8 s over the five scripts; at 5.0-7.5 s: 302; at exactly 8.0: none:straight s15w12
+  none:straight: n 75; vW 0.3-0.6 s before the fall median 2.93 (max 7.72); under 6 m/s 74; at tS 2.0 median 10.91; causes {'balance': 74, 'lost board': 1}; fall time median 6.72
+  none:straight:cue4.0: n 77; vW 0.3-0.6 s before the fall median 2.89 (max 4.08); under 6 m/s 77; at tS 2.0 median 10.76; causes {'balance': 75, 'lost board': 2}; fall time median 6.48
+  none:straight:cue4.4: n 73; vW 0.3-0.6 s before the fall median 2.92 (max 3.67); under 6 m/s 73; at tS 2.0 median 10.40; causes {'balance': 72, 'lost board': 1}; fall time median 6.18
+  none:straight:cue5.0: n 75; vW 0.3-0.6 s before the fall median 2.88 (max 3.44); under 6 m/s 75; at tS 2.0 median 9.94; causes {'balance': 72, 'lost board': 3}; fall time median 5.90
+  none:straight:drop8: n 68; vW 0.3-0.6 s before the fall median 2.96 (max 3.67); under 6 m/s 68; at tS 2.0 median 10.80; causes {'balance': 67, 'lost board': 1}; fall time median 6.55
+compress:straight: 364 falls at 2-8 s over the five scripts; at 5.0-7.5 s: 302; at exactly 8.0: compress:straight s16w5, compress:straight:cue4.0 s7w1
+  compress:straight: n 72; vW 0.3-0.6 s before the fall median 3.21 (max 4.26); under 6 m/s 72; at tS 2.0 median 11.01; causes {'balance': 70, 'lost board': 2}; fall time median 6.66
+  compress:straight:cue4.0: n 78; vW 0.3-0.6 s before the fall median 3.03 (max 4.41); under 6 m/s 78; at tS 2.0 median 10.76; causes {'balance': 74, 'lost board': 4}; fall time median 6.52
+  compress:straight:cue4.4: n 71; vW 0.3-0.6 s before the fall median 3.11 (max 4.27); under 6 m/s 71; at tS 2.0 median 10.43; causes {'balance': 64, 'lost board': 7}; fall time median 6.18
+  compress:straight:cue5.0: n 74; vW 0.3-0.6 s before the fall median 3.01 (max 4.43); under 6 m/s 74; at tS 2.0 median 9.89; causes {'balance': 71, 'lost board': 3}; fall time median 5.90
+  compress:straight:drop8: n 69; vW 0.3-0.6 s before the fall median 3.20 (max 4.34); under 6 m/s 69; at tS 2.0 median 10.78; causes {'balance': 67, 'lost board': 2}; fall time median 6.53
