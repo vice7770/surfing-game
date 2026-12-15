@@ -1,0 +1,523 @@
+{
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "arms": {
+  "moment": {
+   "L2": {
+    "heading +1.5 s, °|T1 left": {
+     "n": 20,
+     "diff": 5.880499999999998
+    },
+    "heading +1.5 s, °|T1 right": {
+     "n": 20,
+     "diff": 3.8814999999999884
+    },
+    "heading +1.5 s, °|T2 left": {
+     "n": 19,
+     "diff": 5.415999999999997
+    },
+    "heading +1.5 s, °|T2 right": {
+     "n": 20,
+     "diff": 4.665500000000009
+    },
+    "peak turn rate, °/s|T1 left": {
+     "n": 20,
+     "diff": 8.541
+    },
+    "peak turn rate, °/s|T1 right": {
+     "n": 20,
+     "diff": 7.3735
+    },
+    "peak turn rate, °/s|T2 left": {
+     "n": 19,
+     "diff": 12.225999999999999
+    },
+    "peak turn rate, °/s|T2 right": {
+     "n": 20,
+     "diff": 10.6115
+    },
+    "body's lean +1.0 s, °|T1 left": {
+     "n": 22,
+     "diff": 4.829500000000001
+    },
+    "body's lean +1.0 s, °|T1 right": {
+     "n": 22,
+     "diff": 4.538500000000001
+    },
+    "body's lean +1.0 s, °|T2 left": {
+     "n": 22,
+     "diff": 4.829000000000002
+    },
+    "body's lean +1.0 s, °|T2 right": {
+     "n": 22,
+     "diff": 4.538
+    },
+    "speed +1.5 s, m/s|T1 left": {
+     "n": 20,
+     "diff": -0.02150000000000052
+    },
+    "speed +1.5 s, m/s|T1 right": {
+     "n": 20,
+     "diff": -0.059500000000000774
+    },
+    "speed +1.5 s, m/s|T2 left": {
+     "n": 19,
+     "diff": 0.02099999999999902
+    },
+    "speed +1.5 s, m/s|T2 right": {
+     "n": 20,
+     "diff": -0.011499999999999844
+    }
+   },
+   "classes": {
+    "T1 left": {
+     "balance": 2,
+     "take-off": 8,
+     "stall": 17,
+     "lasting": 3
+    },
+    "T1 right": {
+     "stall": 18,
+     "take-off": 8,
+     "balance": 1,
+     "lasting": 3
+    },
+    "T1 rev": {
+     "balance": 4,
+     "take-off": 8,
+     "stall": 17,
+     "lasting": 1
+    },
+    "T1 revR": {
+     "stall": 19,
+     "take-off": 8,
+     "lasting": 2,
+     "balance": 1
+    },
+    "T2 left": {
+     "balance": 21,
+     "take-off": 8,
+     "stall": 1
+    },
+    "T2 right": {
+     "balance": 16,
+     "take-off": 8,
+     "stall": 3,
+     "lasting": 2,
+     "other": 1
+    },
+    "C climb": {
+     "balance": 20,
+     "stall": 4,
+     "take-off": 6
+    },
+    "C climb1": {
+     "balance": 18,
+     "take-off": 8,
+     "stall": 4
+    }
+   },
+   "press": 19,
+   "L3": {
+    "a held +1.0": {
+     "n": 44,
+     "more": 43,
+     "diff": 1.9310000000000116
+    },
+    "b +1.5 T1": {
+     "n": 40,
+     "more": 39,
+     "diff": 4.927000000000007
+    },
+    "b +1.5 T2": {
+     "n": 39,
+     "more": 36,
+     "diff": 4.805000000000007
+    },
+    "c +1.5 T1+T2 pooled": {
+     "n": 41,
+     "more": 39,
+     "diff": 4.073999999999984
+    }
+   },
+   "L3all": {
+    "a held, T2|+0.5": {
+     "n": 50,
+     "more": 14,
+     "diff": -0.13700000000000045
+    },
+    "a held, T2|+1.0": {
+     "n": 44,
+     "more": 43,
+     "diff": 1.9310000000000116
+    },
+    "a, T1|+1.0": {
+     "n": 44,
+     "more": 43,
+     "diff": 1.9305000000000092
+    },
+    "b same waves, T1|+1.5": {
+     "n": 40,
+     "more": 39,
+     "diff": 4.927000000000007
+    },
+    "b same waves, T2|+1.5": {
+     "n": 39,
+     "more": 36,
+     "diff": 4.805000000000007
+    },
+    "c lasting, T1|+0.5": {
+     "n": 38,
+     "more": 8,
+     "diff": -0.15900000000000603
+    },
+    "c lasting, T1|+1.0": {
+     "n": 38,
+     "more": 37,
+     "diff": 1.930499999999995
+    },
+    "c lasting, T1|+1.5": {
+     "n": 38,
+     "more": 37,
+     "diff": 4.251500000000007
+    },
+    "c lasting, T1|release +1.0": {
+     "n": 38,
+     "more": 36,
+     "diff": 5.044499999999999
+    },
+    "c lasting, T2|+0.5": {
+     "n": 3,
+     "more": 1,
+     "diff": -0.1560000000000059
+    },
+    "c lasting, T2|+1.0": {
+     "n": 3,
+     "more": 3,
+     "diff": 0.17900000000000205
+    },
+    "c lasting, T2|+1.5": {
+     "n": 3,
+     "more": 2,
+     "diff": 0.5930000000000177
+    },
+    "c lasting, T2|release +1.0": {
+     "n": 3,
+     "more": 3,
+     "diff": 4.38300000000001
+    },
+    "b same waves, T1+T2|+1.5": {
+     "n": 79,
+     "more": 75,
+     "diff": 4.805000000000007
+    },
+    "c lasting, T1+T2|+1.5": {
+     "n": 41,
+     "more": 39,
+     "diff": 4.073999999999984
+    },
+    "b not lasting, T1|+1.5": {
+     "n": 2,
+     "more": 2,
+     "diff": 17.321499999999986
+    },
+    "b not lasting, T2|+1.5": {
+     "n": 36,
+     "more": 34,
+     "diff": 5.739999999999995
+    }
+   },
+   "verdict": {
+    "L1": false,
+    "L1b": false,
+    "L2": false,
+    "L3": true
+   }
+  },
+  "height": {
+   "L2": {
+    "heading +1.5 s, °|T1 left": {
+     "n": 15,
+     "diff": 20.629999999999995
+    },
+    "heading +1.5 s, °|T1 right": {
+     "n": 19,
+     "diff": 12.734999999999985
+    },
+    "heading +1.5 s, °|T2 left": {
+     "n": 13,
+     "diff": 19.236999999999995
+    },
+    "heading +1.5 s, °|T2 right": {
+     "n": 18,
+     "diff": 10.316999999999993
+    },
+    "peak turn rate, °/s|T1 left": {
+     "n": 15,
+     "diff": 54.336
+    },
+    "peak turn rate, °/s|T1 right": {
+     "n": 19,
+     "diff": 22.965000000000003
+    },
+    "peak turn rate, °/s|T2 left": {
+     "n": 13,
+     "diff": 32.094
+    },
+    "peak turn rate, °/s|T2 right": {
+     "n": 18,
+     "diff": 24.866999999999997
+    },
+    "body's lean +1.0 s, °|T1 left": {
+     "n": 21,
+     "diff": 10.343
+    },
+    "body's lean +1.0 s, °|T1 right": {
+     "n": 22,
+     "diff": 8.782000000000002
+    },
+    "body's lean +1.0 s, °|T2 left": {
+     "n": 21,
+     "diff": 10.343
+    },
+    "body's lean +1.0 s, °|T2 right": {
+     "n": 22,
+     "diff": 8.782000000000002
+    },
+    "speed +1.5 s, m/s|T1 left": {
+     "n": 15,
+     "diff": -0.10099999999999909
+    },
+    "speed +1.5 s, m/s|T1 right": {
+     "n": 19,
+     "diff": -0.054999999999999716
+    },
+    "speed +1.5 s, m/s|T2 left": {
+     "n": 13,
+     "diff": 0.05799999999999983
+    },
+    "speed +1.5 s, m/s|T2 right": {
+     "n": 18,
+     "diff": -0.15050000000000008
+    }
+   },
+   "classes": {
+    "T1 left": {
+     "balance": 10,
+     "take-off": 9,
+     "stall": 8,
+     "lasting": 3
+    },
+    "T1 right": {
+     "stall": 12,
+     "take-off": 8,
+     "balance": 6,
+     "lasting": 4
+    },
+    "T1 rev": {
+     "balance": 10,
+     "take-off": 9,
+     "stall": 10,
+     "lasting": 1
+    },
+    "T1 revR": {
+     "stall": 11,
+     "take-off": 8,
+     "balance": 9,
+     "lasting": 2
+    },
+    "T2 left": {
+     "balance": 21,
+     "take-off": 9
+    },
+    "T2 right": {
+     "balance": 17,
+     "take-off": 8,
+     "stall": 3,
+     "lasting": 2
+    },
+    "C climb": {
+     "balance": 20,
+     "stall": 2,
+     "take-off": 8
+    },
+    "C climb1": {
+     "balance": 19,
+     "take-off": 8,
+     "stall": 3
+    }
+   },
+   "press": 22,
+   "L3": {
+    "a held +1.0": {
+     "n": 43,
+     "more": 43,
+     "diff": 6.643999999999977
+    },
+    "b +1.5 T1": {
+     "n": 34,
+     "more": 33,
+     "diff": 13.155999999999992
+    },
+    "b +1.5 T2": {
+     "n": 31,
+     "more": 29,
+     "diff": 10.705999999999989
+    },
+    "c +1.5 T1+T2 pooled": {
+     "n": 25,
+     "more": 24,
+     "diff": 9.72199999999998
+    }
+   },
+   "L3all": {
+    "a held, T2|+0.5": {
+     "n": 50,
+     "more": 14,
+     "diff": -0.08199999999999363
+    },
+    "a held, T2|+1.0": {
+     "n": 43,
+     "more": 43,
+     "diff": 6.643999999999977
+    },
+    "a, T1|+1.0": {
+     "n": 43,
+     "more": 43,
+     "diff": 6.643999999999977
+    },
+    "b same waves, T1|+1.5": {
+     "n": 34,
+     "more": 33,
+     "diff": 13.155999999999992
+    },
+    "b same waves, T2|+1.5": {
+     "n": 31,
+     "more": 29,
+     "diff": 10.705999999999989
+    },
+    "c lasting, T1|+0.5": {
+     "n": 23,
+     "more": 6,
+     "diff": -0.24799999999999045
+    },
+    "c lasting, T1|+1.0": {
+     "n": 23,
+     "more": 23,
+     "diff": 4.673000000000002
+    },
+    "c lasting, T1|+1.5": {
+     "n": 23,
+     "more": 22,
+     "diff": 10.054000000000002
+    },
+    "c lasting, T1|release +1.0": {
+     "n": 23,
+     "more": 23,
+     "diff": 14.164999999999992
+    },
+    "c lasting, T2|+0.5": {
+     "n": 2,
+     "more": 1,
+     "diff": -0.024999999999991473
+    },
+    "c lasting, T2|+1.0": {
+     "n": 2,
+     "more": 2,
+     "diff": 1.649000000000001
+    },
+    "c lasting, T2|+1.5": {
+     "n": 2,
+     "more": 2,
+     "diff": 5.492000000000004
+    },
+    "c lasting, T2|release +1.0": {
+     "n": 2,
+     "more": 1,
+     "diff": 1.2834999999999894
+    },
+    "b same waves, T1+T2|+1.5": {
+     "n": 65,
+     "more": 62,
+     "diff": 12.734999999999985
+    },
+    "c lasting, T1+T2|+1.5": {
+     "n": 25,
+     "more": 24,
+     "diff": 9.72199999999998
+    },
+    "b not lasting, T1|+1.5": {
+     "n": 11,
+     "more": 11,
+     "diff": 40.893
+    },
+    "b not lasting, T2|+1.5": {
+     "n": 29,
+     "more": 27,
+     "diff": 11.658999999999992
+    }
+   },
+   "verdict": {
+    "L1": false,
+    "L1b": false,
+    "L2": false,
+    "L3": true
+   }
+  }
+ },
+ "control": {
+  "classes": {
+   "T1 left": {
+    "stall": 18,
+    "take-off": 8,
+    "lasting": 3,
+    "balance": 1
+   },
+   "T1 right": {
+    "stall": 20,
+    "take-off": 6,
+    "lasting": 4
+   },
+   "T1 rev": {
+    "stall": 18,
+    "take-off": 8,
+    "lasting": 2,
+    "balance": 2
+   },
+   "T1 revR": {
+    "stall": 20,
+    "take-off": 6,
+    "lasting": 3,
+    "balance": 1
+   },
+   "T2 left": {
+    "balance": 11,
+    "take-off": 8,
+    "stall": 11
+   },
+   "T2 right": {
+    "stall": 14,
+    "take-off": 6,
+    "balance": 7,
+    "lasting": 3
+   },
+   "C climb": {
+    "balance": 12,
+    "stall": 11,
+    "take-off": 6,
+    "lasting": 1
+   },
+   "C climb1": {
+    "stall": 12,
+    "take-off": 6,
+    "balance": 12
+   }
+  },
+  "press": 15
+ }
+}

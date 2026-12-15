@@ -1,0 +1,46 @@
+R1 s1 T1 moment: 20 stands, 10836 rows before the press, 0 differ
+R1 s1 T1 height: 20 stands, 10836 rows before the press, 0 differ
+R1 s1 T2 moment: 10 stands, 5418 rows before the press, 0 differ
+R1 s1 T2 height: 10 stands, 5418 rows before the press, 0 differ
+R1 s1 C moment: 10 stands, 5390 rows before the press, 0 differ
+R1 s1 C height: 10 stands, 5390 rows before the press, 0 differ
+one ride until tS 2.0, s1 on: 20616 rows, 0 differ
+one ride until tS 2.0, s1 moment: 20616 rows, 0 differ
+one ride until tS 2.0, s1 height: 20580 rows, 0 differ
+R1 s2 T1 moment: 32 stands, 16060 rows before the press, 0 differ
+R1 s2 T1 height: 32 stands, 16060 rows before the press, 0 differ
+R1 s2 T2 moment: 16 stands, 8030 rows before the press, 0 differ
+R1 s2 T2 height: 16 stands, 8030 rows before the press, 0 differ
+R1 s2 C moment: 16 stands, 8098 rows before the press, 0 differ
+R1 s2 C height: 16 stands, 8098 rows before the press, 0 differ
+one ride until tS 2.0, s2 on: 31072 rows, 0 differ
+one ride until tS 2.0, s2 moment: 31072 rows, 0 differ
+one ride until tS 2.0, s2 height: 31072 rows, 0 differ
+R1 s3 T1 moment: 28 stands, 13936 rows before the press, 0 differ
+R1 s3 T1 height: 28 stands, 13936 rows before the press, 0 differ
+R1 s3 T2 moment: 14 stands, 6968 rows before the press, 0 differ
+R1 s3 T2 height: 14 stands, 6968 rows before the press, 0 differ
+R1 s3 C moment: 14 stands, 7116 rows before the press, 0 differ
+R1 s3 C height: 14 stands, 7116 rows before the press, 0 differ
+one ride until tS 2.0, s3 on: 26754 rows, 0 differ
+one ride until tS 2.0, s3 moment: 26308 rows, 0 differ
+one ride until tS 2.0, s3 height: 26256 rows, 0 differ
+R1 s4 T1 moment: 16 stands, 8712 rows before the press, 0 differ
+R1 s4 T1 height: 16 stands, 8712 rows before the press, 0 differ
+R1 s4 T2 moment: 8 stands, 4356 rows before the press, 0 differ
+R1 s4 T2 height: 8 stands, 4356 rows before the press, 0 differ
+R1 s4 C moment: 8 stands, 4312 rows before the press, 0 differ
+R1 s4 C height: 8 stands, 4312 rows before the press, 0 differ
+one ride until tS 2.0, s4 on: 17280 rows, 0 differ
+one ride until tS 2.0, s4 moment: 17280 rows, 0 differ
+one ride until tS 2.0, s4 height: 17280 rows, 0 differ
+R1 s5 T1 moment: 24 stands, 12520 rows before the press, 0 differ
+R1 s5 T1 height: 24 stands, 12520 rows before the press, 0 differ
+R1 s5 T2 moment: 12 stands, 6260 rows before the press, 0 differ
+R1 s5 T2 height: 12 stands, 6260 rows before the press, 0 differ
+R1 s5 C moment: 12 stands, 6310 rows before the press, 0 differ
+R1 s5 C height: 12 stands, 6310 rows before the press, 0 differ
+one ride until tS 2.0, s5 on: 20280 rows, 0 differ
+one ride until tS 2.0, s5 moment: 20280 rows, 0 differ
+one ride until tS 2.0, s5 height: 20280 rows, 0 differ
+ALL EQUAL

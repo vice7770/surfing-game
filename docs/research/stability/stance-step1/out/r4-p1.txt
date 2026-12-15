@@ -1,0 +1,3 @@
+moment {'L1': False, 'L1b': False, 'L2': False, 'L3': True}
+height {'L1': False, 'L1b': False, 'L2': False, 'L3': True}
+R4: 120 numbers recounted, 0 differ

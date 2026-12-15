@@ -1,0 +1,26 @@
+## moment
+- T1 left, right: 5 added, 1 removed, of 60 rides. lean 50: no 5; roll at the release: 25° or more 2; roll at the release: under 25° 1; speed: 11.0 or under 2; speed: over 11.0 3; when: before the release 2; when: within 1.5 s of it 3
+  - added: left s1 w6, left s2 w7, right s2 w7, right s3 w7, right s3 w10. Removed: T1 left s3 w7
+  - rides down in both (53): the fall comes +0.00 s (median), sooner on 22, later on 13
+- the reversals: 4 added, 0 removed, of 60 rides. lean 50: no 3; lean 50: yes 1; roll at the release: under 25° 2; speed: 11.0 or under 3; speed: over 11.0 1; when: before the release 2; when: later 1; when: within 1.5 s of it 1
+  - added: rev s1 w6, rev s2 w9, revR s3 w7, revR s3 w10. Removed: none
+  - rides down in both (55): the fall comes -0.05 s (median), sooner on 35, later on 6
+- T2 left, right: 22 added, 1 removed, of 60 rides. lean 50: no 1; lean 50: yes 21; roll at the release: 25° or more 16; speed: 11.0 or under 11; speed: over 11.0 11; when: before the release 6; when: later 1; when: within 1.5 s of it 15
+  - added: left s1 w9, left s1 w11, left s2 w5, left s2 w6, left s2 w15, left s4 w3, left s4 w11, left s5 w9, left s5 w14, left s5 w15, right s1 w6, right s1 w9, right s1 w11, right s2 w5, right s2 w6, right s2 w15, right s3 w13, right s4 w1, right s4 w3, right s4 w11, right s5 w14, right s5 w15. Removed: T2 right s5 w9
+  - rides down in both (57): the fall comes -1.07 s (median), sooner on 39, later on 4
+- the climbs: 17 added, 1 removed, of 60 rides. not in a long up turn 11; up turn started at 10.7 or more 1; up turn started at under 10.7 5
+  - added: climb s1 w11, climb s2 w5, climb s2 w6, climb s2 w16, climb s3 w9, climb s3 w13, climb s4 w1, climb s5 w15, climb1 s1 w6, climb1 s1 w9, climb1 s1 w11, climb1 s2 w5, climb1 s2 w6, climb1 s3 w13, climb1 s4 w1, climb1 s5 w14, climb1 s5 w15. Removed: C climb1 s3 w9
+  - rides down in both (59): the fall comes -0.40 s (median), sooner on 40, later on 6
+## height
+- T1 left, right: 19 added, 1 removed, of 60 rides. lean 50: no 17; lean 50: yes 2; roll at the release: 25° or more 13; roll at the release: under 25° 3; speed: 11.0 or under 7; speed: over 11.0 12; when: before the release 3; when: within 1.5 s of it 16
+  - added: left s1 w6, left s1 w11, left s2 w5, left s2 w6, left s2 w7, left s3 w6, left s3 w13, left s4 w3, left s4 w8, left s5 w14, left s5 w15, right s1 w11, right s2 w5, right s2 w6, right s2 w7, right s3 w7, right s3 w10, right s4 w3, right s5 w15. Removed: T1 left s3 w7
+  - rides down in both (52): the fall comes -0.17 s (median), sooner on 33, later on 7
+- the reversals: 21 added, 2 removed, of 60 rides. lean 50: no 11; lean 50: yes 10; roll at the release: under 25° 3; speed: 11.0 or under 7; speed: over 11.0 14; when: before the release 18; when: within 1.5 s of it 3
+  - added: rev s1 w6, rev s1 w11, rev s2 w6, rev s2 w7, rev s2 w9, rev s2 w10, rev s3 w13, rev s4 w3, rev s4 w8, rev s5 w15, revR s1 w11, revR s2 w5, revR s2 w6, revR s2 w7, revR s2 w9, revR s2 w10, revR s3 w3, revR s3 w7, revR s3 w10, revR s4 w3, revR s5 w14. Removed: T1 rev s3 w7, T1 revR s3 w6
+  - rides down in both (54): the fall comes -0.25 s (median), sooner on 39, later on 4
+- T2 left, right: 24 added, 1 removed, of 60 rides. lean 50: no 4; lean 50: yes 20; roll at the release: 25° or more 3; speed: 11.0 or under 11; speed: over 11.0 13; when: before the release 21; when: within 1.5 s of it 3
+  - added: left s1 w9, left s1 w11, left s2 w5, left s2 w6, left s2 w15, left s2 w16, left s4 w3, left s4 w11, left s5 w9, left s5 w14, left s5 w15, right s1 w6, right s1 w9, right s1 w11, right s2 w5, right s2 w6, right s2 w10, right s2 w15, right s3 w13, right s4 w1, right s4 w3, right s4 w11, right s5 w14, right s5 w15. Removed: T2 right s5 w9
+  - rides down in both (57): the fall comes -1.38 s (median), sooner on 42, later on 4
+- the climbs: 19 added, 0 removed, of 60 rides. not in a long up turn 8; up turn started at 10.7 or more 2; up turn started at under 10.7 9
+  - added: climb s1 w11, climb s2 w5, climb s2 w6, climb s2 w15, climb s2 w16, climb s3 w9, climb s3 w13, climb s4 w1, climb s5 w14, climb s5 w15, climb1 s1 w6, climb1 s1 w9, climb1 s1 w11, climb1 s2 w5, climb1 s2 w6, climb1 s3 w13, climb1 s4 w1, climb1 s5 w14, climb1 s5 w15. Removed: none
+  - rides down in both (59): the fall comes -0.93 s (median), sooner on 43, later on 5
