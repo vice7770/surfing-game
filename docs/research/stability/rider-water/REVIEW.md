@@ -302,3 +302,34 @@ doesn't fix that. Measured against the board's heading:
   first turn, P2, 3.9w). No design before Vicente's word.
 - **How the Surfer Moves:** the builder's list (README §10.7), with the slide line as corrected here. I make the edits
   after your review.
+
+## Review of phase 2 by the orchestration (Claude Opus 5.5, 2026-12-15, about 15:18 UTC)
+
+**Accepted, with the coordinator's correction, and one addition of mine on the failing up turns.** No design starts.
+
+**Recounted from the raw rows with my own reader** ([review/p2check-orchestration.py](review/p2check-orchestration.py), no code shared). It takes the body's and the board's speed across the board's heading, in board axes. Growth is from the first to the last 0.1 s of the 1.5 s before each fall, toward the inside of the turn; medians.
+
+| balance falls | body | board | body larger |
+| --- | --- | --- | --- |
+| climbs, up turn (11) | +0.98 m/s | +0.48 (travel turns in) | 11 of 11 |
+| climbs, turn down (7) | +0.79 | +0.35 (travel turns in) | 6 of 7 |
+| full lock, T2 (18) | +0.41 | −0.42 (slips out) | 9 of 18 |
+
+- **The answer holds.** On the climbs the board does not slide out from under the rider. At full lock held 2 s, both happen about equally.
+- My phase code puts one fall in "line" that the coordinator puts in the turn down.
+
+**What sets the failing up turns apart (added).** These are the first up turns, which start about 1.4 s after the stand, at the same full-stick ask (50°). Of those at least 0.6 s long, 9 end in a balance fall and 26 do not (controls are cut 1.5 s before any later fall).
+
+| from +0.7 to +1.4 s into the turn (medians) | falling | surviving |
+| --- | --- | --- |
+| speed through the water at the turn's start | 11.3 m/s | 10.3 m/s |
+| body lean | 20–26° | 29–37° |
+| deck roll | 13–19° | 21–28° |
+| turn rate | 8–26°/s | 23–36°/s |
+| board slip | 0.7–2.6° | 1.3–2.5° |
+
+- **The slower turn comes with less lean, not more.** At the same ask, the faster turns reach less body lean and less deck roll, so they come round slower. The coordinator's inference, "the body leans into a turn that the board doesn't make fast enough", needs that qualifier: the body's lean beyond what its turn calls for (atan(vG·ω/g)) is not consistently larger in the falling turns (larger at +0.7 to +0.9 s, similar or smaller after).
+- **It matches 3.9q.** There, first up turns started at 10.7 m/s or more fell in 20 of 21, against 1 of 21 slower (How the Surfer Moves). Here, 5 of the 12 started at 10.7 m/s or more fall in the turn itself, against 4 of the 23 slower.
+- **Limits:** the groups are small, and the survivors include rides that fall later in another phase. This is a pattern in medians, not a tested cause.
+
+**For the owner:** the board does not slide out from under the rider on the climbs. The falls in the hard turn up the face come mostly when that turn starts fast; the rider and the board then lean less, and the turn comes round slower. The levers found so far on the turn (the ankle, the first turn, P2, 3.9w and the Snap pivot) stay closed until his word.
