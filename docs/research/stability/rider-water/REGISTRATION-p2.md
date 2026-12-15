@@ -185,4 +185,29 @@ From the existing `o` rows (3.9v phase 2 `on`, T1 and T2; the climbs' first turn
 
 ## 10. Amendments
 
-None yet.
+### A1 (2026-12-15, 14:04 UTC, before any Q3 count): Q3 widened by the brief's §7
+
+Written after the resume (the queue started at 14:03 UTC; no row of the new runs or of Q3 has been read).
+- **The lean the turn calls for [C]:** φ_turn = atan(v·ω/g), g = 9.81. v is `f.vW` (through the water) and, beside
+  it, `f.vG`; ω is the heading rate from `o.hdg` (central difference over consecutive standing steps, wrapped, in
+  rad/s, in the turn's sense k of phase 1's `turn()`). Sample: every T1 and T2 `on` ride with a lock (3.9v phase 2,
+  seeds 1–5), window [lock, lock + 1.5 s]. Reported as the median over turns of each turn's value at +0.5, +1.0 and
+  +1.5 s (±0.02 s), and of each turn's window median and window peak; T2 also over [lock, lock + 2.0 s] (its stick is
+  held to 2.0 s). The body's lean (`o.bank`) and the ask (`o.ask`) are given beside it.
+- **The chain's limits:** every bound between the stick and the body's lean, from the code at c885add4 (file, line,
+  value). For each, whether it binds on the full-lock rows, by a test fixed here:
+  - the stick's range (`RAIL_RANGE`): binds when |`o.want`| ≥ 50° − 0.5°;
+  - the speed's cap (`most`): |`o.ask`| ≥ `o.cap` − 0.5°;
+  - the pace (`LEAN_IN_RATE`): |`o.want` − `o.ask`| > 1° while the ask is not pinned to the cap;
+  - the metres switch's bound: only if `o.mK` ≠ 1 on any step;
+  - the schedule's rail (`sRail`): reported against `rail` and `ask`, no bind test (it is a plan, not a bound);
+  - the balance's reference (`rBank`): it "holds the lean short" when |`rBank`| < |`ask`| − 5°;
+  - the ankle's range and bite: `aSat` = 1;
+  - the hip's swing: |`sw`| ≥ `hip` − 0.02 rad;
+  - `MAX_BANK` on the body's bank: |`bank`| ≥ 69.5°.
+
+  Each is reported as the share of lock-window steps on which it binds, over T1 and T2 apart, with the ruling that
+  closed it if any (quoted from the consult log or How the Surfer Moves). The orchestration's 35–45° reading is a
+  reading of two photos, not a pass line or a measurement; it is quoted only as such, and no limit is named a fix.
+- **Who searches the prior rounds:** a read-only search agent lists the rounds and rulings for each limit; I check
+  each quote against its source before using it.
