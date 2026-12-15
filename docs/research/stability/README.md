@@ -14,24 +14,37 @@ than the new gain-lock test changes.
 
     npm run report:stability                      # quick: the test wave only
     npm run report:stability -- --mode full       # quick plus the Canyon rides
-    npm run report:stability -- --extra '&cueLater=on'      # another build (default '&cueLater=on&plantFloor=6&legTwist=braced', §12)
+    npm run report:stability -- --extra '&fastRail='        # the address with a switch changed, added or (an empty value) taken out
+    npm run report:stability -- --address <file>            # another address (default docs/research/stability/address.txt)
     npm run report:stability -- --update-baseline # write this run as the baseline (only when asked)
 
 Options: `--jobs <n>` (processes at once, default 4, at most 4), `--out <dir>` (where the per-ride files go, default
 `dist/stability/<mode>-<time>`), `--baseline <file>` (default `docs/research/stability/baseline-<mode>.json`),
-`--only <id prefix>` (a subset, for debugging; never compared as a whole run), `--reuse` (re-read the ride files already
-in `--out` instead of running them).
+`--only <id prefix>` (a subset, never compared as a whole run; several of them may share one `--out`), `--reuse` (re-read
+the ride files already in `--out` instead of running them).
 
 **Exit code:** 0 when no regression; 1 on a regression (§5); 2 when a ride was refused (its printed build is not the
 requested one) or a ride process failed.
 
 ## 2. The address and the build check
 
-His address, `?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on`, plus the ride
-build's switches, `--extra`, default `&cueLater=on&plantFloor=6&legTwist=braced` since 2026-12-02 (§12; before, `&cueLater=on&plantFloor=6`). Every ride process parses the address through the
-game's own `surfZoneConfigFor` and prints back, from the config it built, every requested switch (`canyonWaves=true` as
-`canyonBed: 'b'`), and from the rider's predictor its `plantFloor`, `plantSpeed` and whole weights. **The report refuses a
-ride whose printed switches are not the requested ones** (exit 2).
+**Since 2026-12-15 (§13) the report rides Vicente's whole address of today,** one line in
+[`address.txt`](address.txt). Both scripts read it through `scripts/stability-address.ts`. Before, the address was written in the
+ride script and `--extra` held the ride build's switches; that address is kept in
+[`address-2026-12-02.txt`](address-2026-12-02.txt).
+
+- **`--extra` adds to the address.** A switch that is already there is replaced in place, because the game reads the first value
+  only. An empty value (`&bothHeld=`) takes the switch out, for a branch that does not have it yet. Taking out a switch that is
+  not there is an error.
+- **The build check.** Every ride process parses the address through the game's own `surfZoneConfigFor` and prints back, from the
+  config it built, every requested switch (`canyonWaves=true` as `canyonBed: 'b'`), and from the rider's predictor its
+  `plantFloor`, `plantSpeed` and whole weights. **The report refuses a ride whose printed switches are not the requested ones**
+  (exit 2), and one whose files rode another address (`--reuse`).
+- **The exceptions** are the five switches that only the page reads, in `PAGE_ONLY` with the file that reads each: `seaGuard`,
+  `foamAlbedo`, `frameCap`, `beachWalk` and `walkGait`. Any other switch that is not built stops the report until somebody has
+  looked at it.
+- **When Vicente's address changes,** change `address.txt`. The baseline keeps the address it rode, and the report prints how the
+  run's address differs from it, switch by switch.
 
 *Note, wave track round W1b (2026-12-09, branch `claude/wave-hold`):* the print-back reads every key of the address, not a
 fixed list (`printedSwitches` in `scripts/stability-ride.ts`), so it already checks W1's water switch `barBreak`
@@ -45,7 +58,8 @@ different list; `barBreak` is not a rider option and was not added to it.
 **Times** are seconds after the ride's first `standing` frame (`tS`). Every ride runs until 5 s after that frame or
 until he separates. **The step** is the game's fixed 1/60 s.
 
-**Stances:** none; Crouch (`crouch` 1); Compress (`compress` 1); Snap (`snap` 1). Each is held from +0.2 s to the end.
+**Stances:** none; Crouch (`crouch` 1: 0.195 m down on today's address, Vicente's Crouch; before 2026-12-15 `deepen=on` made it
+the 0.45 m tuck); Compress (`compress` 1); Snap (`snap` 1). Each is held from +0.2 s to the end.
 **The steer:** the stick at full lock from +1.0 s for 1.0 s, then centred. **Left** is `steer` +1 and **right** is
 `steer` −1, in the session's own sign (`RideInput.steer`: +1 the board's left, its +x rail). This is 3.5x's `L` and `R`.
 In the game the arrow keys are mapped through the camera (`PhysicalMode.screenSteer`). On the test wave the
@@ -160,9 +174,11 @@ Against the committed baseline of the same mode (rides matched by id):
 | path | what |
 | --- | --- |
 | `scripts/stability-ride.ts` | one ride process: the drives, the build print-back, one row per frame from the stand, the summary |
+| `scripts/stability-address.ts` | reads the address, puts `--extra` on it, holds the page-only list |
+| `docs/research/stability/address.txt` | the address the report rides: Vicente's of today |
 | `scripts/stability-report.ts` | the queue, the metrics, the labels, the tables, the comparison and the exit code |
 | `package.json` `report:stability` | bundles both into `dist/scripts/` and runs the report |
-| `docs/research/stability/baseline-quick.json`, `baseline-full.json` | the committed baselines (one object per ride, with the run's build) |
+| `docs/research/stability/baseline-quick.json`, `baseline-full.json` | the committed baselines (one object per ride, with the run's address) |
 | `docs/research/stability/baseline-quick.md`, `baseline-full.md` | their Markdown tables |
 | `docs/research/stability/gains.md`, `gains.json` | the ride build's controller gains and the delay check's map (the gain lock's expected values) |
 | `src/physics/stabilityGains.test.ts` | the gain lock (`npx vitest run src/physics/stabilityGains`) |

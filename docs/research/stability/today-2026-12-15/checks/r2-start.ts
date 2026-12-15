@@ -5,6 +5,8 @@
  * board's x past the white's +x edge on the arm), `nearest` the distance to the nearest such cell, any way. Then the ride
  * with nothing pressed ('ride') or paddled and popped on the cue, then nothing ('catch'), every 0.1 s.
  *
+ * `SEA=1`: no ride, the arm's white water over the 10 s after the start (x from 10 m before the peak's tip to 60 m past it).
+ *
  *   env TW=ride|catch ADDRESS=<file> node --max-old-space-size=3200 <scratch>/sd1/bin/r2-start.mjs
  */
 import '../../../../../scripts/stability-location';
@@ -55,6 +57,25 @@ function face(): string {
   return `face ${((Math.atan(Math.hypot(sample.slopeX, sample.slopeZ)) * 180) / Math.PI).toFixed(1)} deg, breaking here ${sample.breaking.toFixed(2)}, air ${(sample.voidFraction ?? 0).toFixed(3)}`;
 }
 console.log(`${TW}, ${file}: barBreak ${String(config.barBreak)}, canyonMiddle ${String(config.canyonMiddle)}, sea time ${simulation.seaTime.toFixed(2)} s`);
+if (process.env.SEA) {
+  // The sea alone (nobody on it): where the arm's white water is for the 10 s after the start, seaward of the wave before.
+  const { solver } = simulation;
+  for (let step = 0; step <= 600; step += 1) {
+    if (step > 0) runner.advance(1);
+    if (step % 30 !== 0) continue;
+    const span = (hit: (cell: number) => boolean): string => {
+      let n = 0, x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+      for (let iz = 0; iz < solver.nz; iz += 1) for (let ix = 0; ix < solver.nx; ix += 1) {
+        const x = solver.xCenters[ix], z = solver.zCenters[iz];
+        if (x < tip - 10 || x > tip + 60 || z < -140 || z > -50 || !hit(iz * solver.nx + ix)) continue;
+        n += 1; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z);
+      }
+      return n ? `${n} cells, x ${x0.toFixed(0)} to ${x1.toFixed(0)}, z ${z0.toFixed(0)} to ${z1.toFixed(0)}` : 'none';
+    };
+    console.log(`  +${(step / 60).toFixed(1)} s: breaking ${span((c) => simulation.feltBreaking[c] >= 0.3)} | plume ${span((c) => simulation.aeration.voidFraction(c) >= 0.05)}`);
+  }
+  process.exit(0);
+}
 simulation.importState(start);
 runner.invalidateTubeApproach();
 session.place(TEST_WAVE_STARTS[TW].placement, runner.water);
