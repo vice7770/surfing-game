@@ -212,3 +212,43 @@ so the body is at 35° when 50° is asked. A balance that knows the board does n
 
 **What I expect in the game:** `Kc35` turns at least as far as today at +1.0 and +1.5 s (the game gave `K` about twice the paper's gain) with no more balance falls; `c35` falls least and turns at least 4° less at +1.5 s.
 If `Kc35` and `Kc30` still fall more than today on sea 1, the cause is not the ask but the table, and this line stops. **How:** sea 1, then seas 2 to 5 for what is not plainly worse; the felt-lean lines; seas 6 to 10 once for a pass.
+
+### What sea 1 said (40 rides a setting, read at 23:19 UTC)
+
+**The ask is not the cause, so this line stops, as written above.** Balance falls: today 3, `Kc40` 12, `Kc35` 8, `Kc30` 7, `Knc40` 3, `Knc35` 8; falls before 2 s: today 11, `Kc40`, `Kc35` and `Kc30` 18 each. Even asked for 30°
+the table's balance falls twice as often. `c40` and `c35` (today's balance asked for less) save nothing on this sea (4 and 4) and lose 7 to 9° at +1.5 s and 36 to 43° a second after the 2 s turn, so asking for less alone stays left out.
+
+## 9. Added at 23:22 UTC, before any of these rides was read: one law for what the picture misses, and gains that fit it
+
+**What was found** [M], on the one-step misses of 144 rides of today's balance (seas 1 to 3; the 1 s turn, the 2 s turn, the climbs) and 68 rides of `K` and `Kn`:
+- The table failed because the misses are not a matter of the roll alone. They also go with the roll's rate, the slip and the turning, and these answers change with the roll. A sum of 26 fixed terms of the balance's own ten states and the
+  speed (`terms` in `curved.ts`, fitted by `pause/law.mjs`) holds on rides it never saw. Fitted on seas 1 and 2, the size that 68 % of its misses of the lean's rate 0.1 s ahead stay under, °/s:
+
+| | the picture | the table | a straight line in the states | the law |
+| --- | --- | --- | --- | --- |
+| today's balance on sea 3, never seen | 27.7 | 21.2 | 19.9 | **11.5** |
+| `K` and `Kn` on sea 2, never seen | 28.7 | 29.3 | 21.4 | **10.9** |
+
+- So most of what is missing is the curve, not a better straight line. 3.6's fits were straight lines.
+- One part of it is a plain rule of the hull: the water's push to the side in these rides is 0.91 × the whole weight × the tangent of the board's roll, within about 10 % from 7 to 57° of roll.
+
+**On a paper board with the law in it** [C] (`pause/law-paper.ts`; no waves, no chance) today's balance leans in as it does in the game: 20° after 0.78 s and 30° after 1.25 s, the rides 0.72 and 1.23 s. Its heading is about half the rides'. There:
+
+| | 30° / 40° | the deepest lean | heading at +1.5, +2.0, +3.0 s |
+| --- | --- | --- | --- |
+| today, asked for 50° | 1.25 s / never | 32° | 12°, 22°, 31° |
+| knows the law, the picture's gains (`L`) | 0.77 / 0.88 | falls at 1.17 s | |
+| knows the law, the gains made again where the board is (`Gh`) | 0.62 / 0.72 | 55° | 31°, 48°, 69° |
+| the same, asked for 40° (`Gh40`), 35° (`Gh35`) | 0.62 / 0.78, 0.63 / never | 44°, 38° | 23°, 37°, 57°; 19°, 31°, 49° |
+| the gains made where the aim is (`Ga`); asked for 40° (`Ga40`), 35° (`Ga35`) | 0.85 / 1.07; 0.88, 0.98 / never | 47°; 39°, 34° | 19°, 35°, 50°; 16°, 29°, 44°; 14°, 25°, 41° |
+
+**So knowing the board is not enough: the gains have to fit it too.** The picture's gains are made for a board at 12° of rail at most, and on a deep board they let the lean run. `regain` in `curved.ts` makes them again each tick, by the balance's own rule
+and its own costs (nothing is tuned), for the picture plus the law's slope at the board's state.
+
+**The arms:** `L`, `Lc40`, `Lc35`, `Ln` (no new gains; launched at 23:18, not read yet) and `Gh`, `Gh40`, `Gh35`, `Ga`, `Ga40`, `Ga35`. All have the braced legs in the picture. Sea 1 first. Sea 1's rides are among those the law was fitted to; seas 4 and 5 are not.
+
+**What I expect:**
+1. `L` falls more than today, `Lc35` less than `L`.
+2. `Gh` reaches 30° at least 0.3 s sooner than today on the 2 s turn and stops within 8° of the ask in the median turn; the board is at least 10° further at +1.5 s.
+3. The first wrong-way swing of the board is deeper, by 1 to 3°.
+4. Falls: `Gh40` and `Ga40` fall no more than today (3 balance, 11 before 2 s) on sea 1. If every `G` arm falls clearly more, the law does not hold in the rides it makes, and it has to be fitted again on those rides before anything else is tried.
