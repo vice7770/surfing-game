@@ -1,0 +1,121 @@
+# Round T, phase 1: the registration
+
+*The builder (Claude Fable 5.2), 2026-12-15, 17:33 UTC. Written before any row of a probe hand exists. It fixes the
+readings, the probes, their doses and the controls. Nothing in `src` changes in phase 1.*
+
+## 1. What I had already seen
+
+- **The saved rides,** read with `tools/load.py` and two scratch readers: 3.9z phase 2's Compress turns
+  (`<scratch>/39z/p2/runs/T/on/T1`, seeds 1 to 5, 27 left and right pairs, 22 reversal pairs), paired by wave. The chain,
+  the yaw ledger and the twist, step by step over the first second, at the press and at the reversal.
+- **No row of any hand.** The probe copy was built once to see that it bundles. It has not been run.
+- **What those rows already suggest** (to be shown properly in the README, and it may be wrong):
+  - the heading at +0.8 s equals the sum of the turn the rail holds, g·tan(rail)/V, so the wait is the rail's;
+  - the rail follows the rider's roll moment at about 4 to 5.5 N·m per degree, and the moment follows the body's lean;
+  - the first wrong-way swing comes with the hips' twist: the balance turns the upper body toward the stick, and the
+    board and legs turn the other way.
+
+## 2. The frame and the pairing
+
+- **Time:** s after the stick's first step (`st` leaves 0), or after the reversal's first step (`st` changes sign).
+- **Toward the stick:** a left ride as read, a right ride negated. The roll ledger's moments are negated once more,
+  because its + lifts the left rail (`tools/load.py`, header).
+- **A pair** is the left and the right ride of one script family on one wave of one seed, both standing and attached at
+  the sample. Its value is half the difference of the two, so what is common to both cancels. For a reversal the pair is
+  `:revR` (new side left) with `:rev`.
+- **Across pairs:** the median, with the count. Marks (below) are taken on each pair's own series, then the median.
+- **An arm against the control:** the same pairs in both, the arm's value less the control's, pair by pair; the median of
+  those, and how many pairs are sooner (or higher).
+
+## 3. The budget's links and marks
+
+| Link | Row and field | Marks |
+| --- | --- | --- |
+| the stick | `f.st` | 0 by definition |
+| the lean asked | `o.ask` | first time at 10°, 25°, 45° |
+| the lean sent to the balance | `b.kLean` | the same |
+| the balance's commands | `o.uA` (ankle's rest), `o.uT` (twist torque), `w.twT` (the twist's torque on the board) | values at each 0.05 s |
+| the body's lean | `o.bank` | first time at 5°, 10°, 15° |
+| the rider's roll moment on the board | −`w.qRid`, less a roll hand's `qH` | first time at 25 and 55 N·m |
+| the deck's roll, and the rail | `o.roll`, `o.rail` | first time at 5°, 10°, 15° |
+| the yaw moment by term | `w.yFin`, `yP`, `yAm`, `yRad`, `yRail`, `yFr`, `yB`, `yGy`, `yRid` (less a hand's `yH`), `yTot`; `w.twT` beside them | means over 0 to 0.25 s and 0.25 to 0.5 s |
+| the yaw rate | `f.yaw` | the last time it crosses 0 toward the stick within 1 s; first time at 15°/s |
+| the heading | `o.hdg`, since the stick | the deepest wrong-way value in the first 0.6 s and its time; the time it is back at 0 for good; first time at 5° (**t5**) |
+
+- **First time at a level:** the first step at or past it, with a straight line between the two steps around it.
+- **The turn the rail holds:** the sum over time of g·tan(rail)/vW, in degrees. The heading less this sum is **the swing's
+  debt**: how far the nose is from where the rail alone would have put it.
+- **At the reversal:** the deepest old-way heading since the reversal and its time (the board starts back there), the
+  time the heading is back at its value at the reversal, the time the body's lean and the deck's roll cross 0.
+- **The stances:** standing tall (`none`), the crouch at full pull (`crouch`), Compress (`compress`, and his way,
+  `hisway`), Snap (`snap`).
+
+## 4. The probes: one link made immediate at a time
+
+`turn-probe.ts` is the shared bench's probe with one key added, `&tsHand=<name>,<dose>,<t0>,<t1>[,rev]` (its header has the
+exact law). The hands act inside the solve or on the rider's own clamps, never through `applyImpulse`.
+
+| Hand | What it makes immediate | Doses at the press | Why these sizes |
+| --- | --- | --- | --- |
+| `roll` | the deck's roll: a moment on the board about its long axis, toward the stick, in the solve | 20 and 40 N·m, 0 to 0.5 s | today the rider's moment is 25 to 36 N·m at +0.3 to +0.5 s; the hand takes the sum past 55 to 60 N·m from the first steps |
+| `body` | the body's lean: a force on the rider's centre of mass, across, toward the stick | 100 and 200 N, 0 to 0.15 s | 15 and 30 N·s on 73 kg at 0.55 m: 22 and 43°/s of lean, which today come at about +0.2 s and +0.55 s |
+| `yaw` | the swing cancelled from outside: a moment about the world's up, toward the stick, in the solve | 5 and 10 N·m, 0 to 0.25 s | the twist's torque on the board is 3 to 4.6 N·m the wrong way for 0.15 s |
+| `twist` | the swing cancelled inside the body: the balance's clamp on the hips' twist torque × 0 | 0 to 0.25 s, and 0 to 0.6 s | the first covers the first swing, the second the first two |
+| `pace` | the stick's ramp: the lean asked's pace × the factor | × 2 for 0.3 s; × 1000 for 0.7 s | the first is `entryPace`'s own link, as a yardstick; the second is the ask at once |
+
+At the reversal (the clock from the stick's change of sign): `roll` 40 N·m for 0.4 s toward the new side; `roll` −40 N·m
+for 0.12 s (the old rail pressed first, to see whether the old turn's pull carries the body over); `yaw` 10 N·m for 0.25 s;
+`body` 200 N for 0.15 s; `twist` × 0 for 0.25 s; `pace` × 1000 for 0.7 s (on top of the reverse dip's own × 2).
+
+**A hand from outside is a measuring tool.** It shows what a link is worth. It is not a design, and none of it is a force
+the rider could make. The two inside the body (`twist`, `pace`) change the rider's own clamps, and are still only probes.
+
+## 5. The runs (`jobs-p1.txt`)
+
+- **The address:** Vicente's, with `fastRail=on`, as step 1's control. Big on the Canyon, 8 s a ride, the stick from tS 1.0
+  for 1 s (a reversal: 1 s each way), seeds 1 to 5.
+- **P, the press:** `hisway:left` and `hisway:right`, the control and the ten doses side by side on one sea.
+- **V, the reversal:** `hisway:rev` and `hisway:revR`, the control and the six doses.
+- **S, the stances:** standing tall (left, right and both reversals), the crouch, Compress and Snap (left and right), with
+  no hand, every row kind. Standing tall rides without Compress and without the forward trim, as the stability report's.
+- **Z, the zero doses,** seed 1 only: the control beside each hand at a dose that does nothing (0, or a factor of 1).
+- **Order:** Z, S, P and V on seed 1, then seeds 2 to 5. At most 2 processes of mine.
+
+## 6. Controls, read before any dose
+
+- **R0, the bench is today's:** the control's rows on P and V equal 3.9z phase 2's `T/on/T1` rows as text, script by
+  script, on every seed (`../rider-water/tools/r0.py`). A mismatch stops the round.
+- **Z, a zero dose is today's:** each zero-dose variant's rows, without its `ts` rows, equal the control's as text.
+- **The pairs are pairs:** before the stick, every arm's rows equal the control's as text (without `ts`).
+- **The hand's sign and size,** from its own `ts` row and one field: `roll` the deck's roll at +0.1 s higher than the
+  control's; `body` the body's lean; `yaw` the yaw rate; `twist` the clamp in the `b` row (`kLimT`) at 0 inside the window
+  and as the control's outside; `pace` the lean asked. A hand with the wrong sign is void and is rerun.
+- **The moment's size:** the step's mean in `ts` (`qH`, `yH`, `fH`) equals the dose × the gain.
+
+## 7. What each probe is read for
+
+For each dose, against the control on the same pairs:
+1. **How much sooner the heading starts:** t5, the heading at +0.4, +0.6, +0.8 and +1.0 s, and the time it is back at 0.
+2. **The wrong-way swing:** the deepest wrong-way heading in the first 0.6 s.
+3. **The links downstream of the one touched:** the body's lean, the roll moment, the rail and the yaw rate at each 0.1 s.
+4. **Whether the rider stays on:** the rides that fall within 1.5 s of the stick (tS under 2.5) and by 8 s, against the
+   control's on the same waves, with the side of the fall (the body's lean toward or away from the stick on the last
+   step). A probe is too rough to judge a design by its falls: they are reported, and they decide nothing.
+5. **At the reversal:** the deepest old-way heading and its time, and the time back at the reversal's heading.
+
+**Two readings are written here before the rows, so they can fail:**
+- If the wait is the rail's (§1), then `roll` must bring t5 sooner by about as much as it brings the rail sooner, and
+  `yaw` and `twist` must change the deepest swing but not t5 by more than 0.05 s.
+- If the swing is the twist's reaction, `twist` × 0 for 0.25 s must take at least half of the deepest wrong-way heading
+  away. If the body's lean then comes later, the swing is what tips the body in.
+
+## 8. The board's step
+
+Read, with nothing run: which roll-ledger term balances the rider's moment as the rail grows (`w.qP`, `qB`, `qAm`, `qRad`,
+`qFin`, `qRail`), by rail bin and speed, from the saved rows and the S rows; the hull law's own lines in `src`; and what
+`docs/research/water-physics/` and its sources say of a planing board heeled under a rider. Nothing in the water changes.
+
+## 9. Not registered here
+
+The pass lines T1 to T6 belong to phase 2. They are registered with their readings before any arm's row is opened, with
+T3 as the work order's section 8 now puts it (both counts, and the moves between classes).
