@@ -147,7 +147,7 @@ The heading at +1.5 s against today on the 2 s turn: `PW` +10.5°, `Wg` +8.0°, 
 **What was found** [M], seas 1 to 3, 36 turns, with the push tool's world rows:
 - the lean's own miss comes from the board pushing the feet sideways. The wave face is not in it: after +0.9 s the water under the board slopes by 5° or less, and by 1 to 2° past +1.2 s;
 - as a plain force, the water pushes the board toward the turn with 162 N at 12° of roll, 284 at 22°, 424 at 33° and 628 at 42°. The picture has 118, 257, 382 and 516 at the same
-  states: 10 to 27 % less, about 17 to 20 % less for each degree of roll. The body's lean is what is left of three pushes that cancel, so 40 N is enough to stop it.
+  states, 10 to 27 % less; for each degree of roll the ride has 17 to 20 % more than the picture. The body's lean is what is left of three pushes that cancel, so 40 N is enough to stop it.
 
 **What the paper board says about knowing it** [C]. Today's balance, given the three misses as a table by the board's roll (`curved.ts`: in the filter's step, in the forecast and in the aim;
 the gains stay the picture's own), on the paper board that has them:
@@ -180,3 +180,35 @@ Seas 4 and 5 gave the table nothing. The felt-lean lines read them, as in §6. A
 4. `Kt` falls more than `K`; `Kl` turns less than today. If both hold, "all of them or none" holds in the game too.
 5. **Falls:** the paper board says nothing about them. A deeper lean sooner has cost falls in every round so far, so I expect `K` to fall more than today (46 on five seas), not less.
    The one thing that speaks for fewer is the deep end: its aim and its forecast know that the hull stops righting past 30°. If it falls no more than today, that is the finding.
+
+### What sea 1 said (40 rides a setting, read at 23:04 UTC)
+
+`K0` repeated today's 40 rides, row for row. The turn came as predicted, and more: on the 2 s turn `K` reaches 30° 0.35 s sooner and 40° 0.53 s sooner, and the board is 14° further at +1.0 s.
+The falls came as feared: 15 balance falls against 3 (`Kn` 8, `Ka` 7, `K6` 11, `PK` 15), and 18 falls before 2 s against 11. The stick asks for 50° and the body now gets there, runs past it to 62° and goes over.
+In `K`'s own rides the board moves faster than in the rides the table was read from, and the misses are not the same there: at 22° of roll the water turns the board twice as hard as the table has it. **So the table is a
+description of today's turn, not of the water, as the limits above said.** `K` at a full ask of 50° stops here; seas 2 to 5 are not ridden for it.
+
+## 8. Added at 23:09 UTC, after §7's sea 1 and before any of these rides was read: the same balance, asked for a lean the board can hold
+
+**Why.** The hull's righting lever stops growing past 25 to 30° of rail (about 10 cm; deep-turn §3), and the aim at 50° asks for 14 to 15 cm. Today's balance hides that: its wrong picture brakes the lean,
+so the body is at 35° when 50° is asked. A balance that knows the board does not brake, so it has to be asked for what the hull can carry. Asking for less was tried before on today's picture and left out: `upTurn=ceiling`
+(50° up to 9 m/s, 42° at 12 m/s; 3.9q phase 2) saved 3 falls of 21 and cost 3.8° of turn by 1.2 s. The pair of them has not been tried.
+
+**The arms** (`cap` in `policy.ts`: the most lean the balance is asked, the stick and its pace as they are): `Kc40`, `Kc35`, `Kc30` (`K` asked for 40, 35 and 30°); `Knc40`, `Knc35` (`Kn` the same); `c40`, `c35` (today's balance asked for the same).
+
+**What the paper board says** [C], now with chance in it (200 turns of 5 s, the same chances for every arm; their size is the spread between the rides' own misses):
+
+| | falls of 200 | by 2 s | heading at +1.5 s and +3.0 s against today |
+| --- | --- | --- | --- |
+| today (50°) | 42 | 26 | – |
+| `K` (50°) | 68 | 51 | +6.5°, +12.1° |
+| `Kc40` | 35 | 15 | +1.2°, +1.9° |
+| `Kc35` | 23 | 6 | +0.8°, +0.1° |
+| `Kc30` | 14 | 5 | −0.3°, −3.1° |
+| `Knc40` | 25 | 8 | +0.3°, −1.0° |
+| `Knc35` | 13 | 5 | −1.3°, −6.9° |
+| `c40` | 19 | 6 | −2.5°, −6.5° |
+| `c35` | 11 | 4 | −4.0°, −12.3° |
+
+**What I expect in the game:** `Kc35` turns at least as far as today at +1.0 and +1.5 s (the game gave `K` about twice the paper's gain) with no more balance falls; `c35` falls least and turns at least 4° less at +1.5 s.
+If `Kc35` and `Kc30` still fall more than today on sea 1, the cause is not the ask but the table, and this line stops. **How:** sea 1, then seas 2 to 5 for what is not plainly worse; the felt-lean lines; seas 6 to 10 once for a pass.

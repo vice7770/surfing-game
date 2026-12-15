@@ -17,6 +17,8 @@
  *  - `land`: past `above` degrees, and going deeper, the lean asked moves `k` times as fast, while Compress is held. The lean it
  *    ends at is the stick's own.
  *  - `curved`: what the balance's picture leaves out, by the board's roll (curved.ts). It goes on the main set, whose weights it keeps.
+ *  - `cap`: the most lean the balance is asked, in degrees; the stick's own ask, its pace and every other reader of it stay as they are.
+ *    At 30 degrees and over the rail the picture is read at does not change, which is at its own limit of 12 there.
  * Every added gain acts on what the balance already reads, its forecast less its aim: no push comes from outside the balance.
  * An empty policy is today's balance, row for row (checked: README).
  */
@@ -33,6 +35,7 @@ export interface Policy {
   pace?: { k: number; after: number };
   land?: { above: number; k: number };
   curved?: Curved;
+  cap?: number;
 }
 
 const DEG = 180 / Math.PI;
@@ -57,6 +60,13 @@ export function attachPolicy(rider: object, policy: Policy): void {
   };
   if (policy.weights) rd.predictor = make(policy.weights);
   if (policy.curved) attachCurved(rd.predictor, policy.curved);
+  if (policy.cap !== undefined) {
+    const most = policy.cap / DEG, inner = rd.predictor.tick as (...args: unknown[]) => number[];
+    rd.predictor.tick = function (this: Any, ...args: unknown[]): number[] {
+      args[3] = Math.max(-most, Math.min(most, args[3] as number));
+      return inner.apply(this, args);
+    };
+  }
   if (!policy.deep && !policy.turn) return;
   const main = rd.predictor as Any;
   const { from, to, weights, whole, plus } = policy.deep ?? { from: 12, to: 25 };
