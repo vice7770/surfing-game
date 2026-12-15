@@ -13,7 +13,7 @@ rm -rf $A/today/src $A/today/scripts $A/today/docs
 git archive b4a0dd21 src scripts package.json tsconfig.json | tar -x -C $A/today
 git archive HEAD $D/late-press/late-probe.ts $F | tar -x -C $A/today
 ln -sfn $WT/node_modules $A/today/node_modules
-for x in $WT:late $A/today:today; do
+for x in "${WT}:late" "${A}/today:today"; do
   cd ${x%:*}
   $WT/node_modules/.bin/rolldown $D/late-press/late-probe.ts -o $A/bin/${x##*:}-probe.mjs --format esm --platform node > $A/logs/build-${x##*:}.log 2>&1 || { echo "build failed"; tail -5 $A/logs/build-${x##*:}.log; exit 1; }
 done
