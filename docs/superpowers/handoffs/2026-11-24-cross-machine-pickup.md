@@ -10,6 +10,17 @@
   action. Nothing is built yet. Clip 43 (registry, `claude/the-record` 994e22d2) is being read blind on
   `claude/video-ref-43`, every movement with its duration. The photos P1–P3 are read and reviewed (`claude/photo-refs`
   99e042c9); P4, the top turn, waits for him to send it again.
+- **Status, 2026-12-15, about 15:15 UTC (surfer track): 3.9z phase 2 is back and reviewed. On the climbs the board doesn't slide out from under the rider; at full lock it does, about as much as the body moves in.**
+  - **The builder's results:** `claude/rider-water` a3ea26e4, README §10.
+    - 10 bench runs with a read-only key, `CAPROW`.
+    - R0 is equal, every old row is equal (40 of 40), and `src` is unchanged.
+  - **My review:** f7379589 (`REVIEW.md`, `review/p2rc.py`). Accepted, with one correction.
+    - The split, the falls, their sides and the onsets match my recount from the raw vectors.
+    - **The correction:** the registered shares leaked the pair's forward speed through the projection along the felt vertical. Against the board's heading, the body swings into the turn ahead of the board on 11 of 11 up-turn and 7 of 8 turn-down falls. At full lock (T2, 18 falls) both count about equally.
+    - From 0.8 s in, the failing up turns turn 8–14°/s slower than the surviving ones, with the same board slip. [I] The body leans into a turn the board doesn't make fast enough.
+  - **Q3, the lean at full stick:** the body stays about 8° over the deck's roll. The cap (59–68° at these speeds) and the body's own limits leave room. The turn itself calls for 12.6° (median) to 35.7° (peak) over the first 1.5 s [C].
+  - **Next:** the orchestration's review, then the How the Surfer Moves edits. Nothing goes to Vicente before that review, and no design starts before Vicente's word. The levers on the board's turn rate found so far are closed (the ankle, the first turn, P2, 3.9w).
+  - **Records:** consult log on `claude/the-record` (entry "3.9z phase 2 reviewed").
 - **Status, 2026-12-15, about 14:04 UTC (surfer track): 3.9z phase 2 is resumed at Vicente's word after the reset.**
   - **Vicente's words,** 14:00 UTC, relayed by the orchestration: "usage is good cotinue".
     - The weekly limits reset at 14:00 UTC: all models 0 %, Fable 0 %. The next reset is 2026-12-22.
