@@ -10,6 +10,18 @@
   action. Nothing is built yet. Clip 43 (registry, `claude/the-record` 994e22d2) is being read blind on
   `claude/video-ref-43`, every movement with its duration. The photos P1–P3 are read and reviewed (`claude/photo-refs`
   99e042c9); P4, the top turn, waits for him to send it again.
+- **Status, 2026-12-15, about 16:45 UTC (surfer track): the orchestration accepted the stance and action design, and step 1 is dispatched, the lean arms first.**
+  - **The orchestration's review:** `claude/stance-model` 724ae4c1. Accepted with my seven corrections and one qualifier of its own.
+    - In 3.8d the added turn and the added falls were largely the same rides. So closing Compress's gap once was not yet a faster turn that can be ridden.
+  - **Step 1, part 1** (measuring only, no `src` change): `claude/stance-step1` 4c3abb3b, `docs/research/stability/stance-step1/BRIEF.md`. An Opus builder at high effort, dispatched about 16:37 UTC.
+    - **The arms,** in Compress on Vicente's address with `fastRail=on`: the control, `leanMetres=moment`, `leanMetres=height`. Full stick for 1 s and 2 s, and both climb drives, seeds 1 to 5.
+    - **To pass:** the design's lines for falls and turn together, and a gain while the stick is held, at +1.5 s, and on the rides that last. Then seeds 6 to 10 have to confirm it.
+    - **Added by me:** the falls summed over all the drives may not rise, and the full stability report runs for both arms.
+    - **A limit known beforehand:** only 10 or 11 of the 27 full-stick turns on each drive pass 11.0 m/s before the release, where `fastRail` starts to act.
+  - **Part 2, the stance table** with Snap, waits for the checkpoint, which comes to me and then to the orchestration.
+  - **With Vicente now** (asked by the orchestration): whether an arm that passes may go into the build as a Compress-only switch. The crouch, the hand and the pump wait for the checkpoint; holding the rail and the game rule wait for all of step 1.
+  - **How the Surfer Moves v131:** the "next" line and option F's card.
+  - **Records:** consult log `claude/the-record` 4cb722a7.
 - **Status, 2026-12-15, about 16:20 UTC (surfer track): the stance and action design is back and reviewed. It is accepted with seven corrections and waits for the orchestration's review.**
   - **The design:** `claude/stance-model` 75dd245a, `docs/research/stance-model/DESIGN.md`, from the Fable builder. No code and no game runs.
     - Vicente's example is half true today. Compress falls less than standing tall in hard turns, but it turns about half as far for the same stick.
