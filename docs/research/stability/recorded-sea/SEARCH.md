@@ -53,7 +53,11 @@ So 10° of turn on one ride, or 1 m/s, weighs as much as a fall. Both parts are 
    - **If no gain matters,** the gains deep on the rail are not what loses these turns. The search stops, and I say so.
 3. **The yardsticks ride with it:** `E` (`?fastRail=early`), `P` (the late pace), `B` (round B's design: the early rail rows mixed in from 15° to 25°
    of believed roll), `Bk` (its gains alone), `Pm` (a late pace twice today's). They are read by the felt-lean round's lines
-   ([`../felt-lean/REGISTRATION.md`](../felt-lean/REGISTRATION.md) §7), not by the score.
+   ([`../felt-lean/REGISTRATION.md`](../felt-lean/REGISTRATION.md) §7), not by the score. *Added at 22:01 UTC, still before any ride:* the soft
+   landing, `L25`, `L30`, `L35` (past that many degrees the lean asked goes on at half its pace, or at a quarter for `L35`, to the same lean) and
+   `PL` (the late pace, then a landing at about today's pace from 30°). The body passes 30° of deck with its lean 13° behind the aim and
+   falling in at 42°/s on the run-aways, 32°/s on the come-backs [C]: a softer end of the ask should take some of that rate away and leave the
+   turn's first half alone. It asks no less lean, only later.
 4. **The search.** CMA-ES (`tools/cma.py`) on the gains that matter, the two angles of the mix, and the pace's factor and wait, on seas 1 to 5. It
    stops when its best has not moved by 2 falls in 8 generations, or at 40.
 5. **The check.** The best setting rides seas 6 to 10, which nothing here has read, once. It passes if it meets the felt-lean round's lines 1 to 6

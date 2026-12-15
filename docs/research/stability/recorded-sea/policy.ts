@@ -13,6 +13,8 @@
  *    with `weights` {railRows: 'G12'} that is round B's `?fastRail=deep` (deep-turn/README.md, design B).
  *  - `pace`: the lean asked moves `k` times as fast from `after` s after the stick leaves its deadband, until it reaches what
  *    the stick asks (the shape of `?entryPace=late-compress`), while Compress is held.
+ *  - `land`: past `above` degrees, and going deeper, the lean asked moves `k` times as fast, while Compress is held. The lean it
+ *    ends at is the stick's own.
  * An empty policy is today's balance, row for row (checked: README).
  */
 import { DEFAULT_WEIGHTS, PredictiveController, type DesignWeights } from '../../../../src/physics/predictiveBalance';
@@ -24,6 +26,7 @@ export interface Policy {
   weights?: Partial<DesignWeights>;
   deep?: { from: number; to: number; weights?: Partial<DesignWeights>; whole?: boolean; plus?: number[][] };
   pace?: { k: number; after: number };
+  land?: { above: number; k: number };
 }
 
 const DEG = 180 / Math.PI;
@@ -93,8 +96,8 @@ export function attachPolicy(rider: object, policy: Policy): void {
 
 interface Clock { base: number; side: number; since: number; on: boolean }
 const clocks = new WeakMap<object, Clock>();
-/** The pace's clock, on each step before the rider's: `steer` the stick sent, `deep` whether Compress is held. */
-export function pacePolicy(rider: object, pace: { k: number; after: number }, steer: number, deep: boolean, step: number): void {
+/** The lean's pace, set on each step before the rider's: `steer` the stick sent, `deep` whether Compress is held. */
+export function pacePolicy(rider: object, { pace = { k: 1, after: 0 }, land }: Policy, steer: number, deep: boolean, step: number): void {
   const rd = rider as Any;
   let c = clocks.get(rider);
   if (!c) { c = { base: rd.leanPace as number, side: 0, since: 0, on: false }; clocks.set(rider, c); }
@@ -104,5 +107,7 @@ export function pacePolicy(rider: object, pace: { k: number; after: number }, st
     const own = Math.max(-rd.leanProbe.cap, Math.min(rd.leanProbe.cap, rd.leanProbe.want));
     if (c.since > pace.after + step && Math.abs(own - rd.leanAsked) < 1e-3) c.on = false;
   }
-  rd.leanPace = c.on && deep && c.since >= pace.after - 1e-9 ? c.base * pace.k : c.base;
+  let k = c.on && deep && c.since >= pace.after - 1e-9 ? pace.k : 1;
+  if (land && deep && Math.abs(rd.leanAsked) * DEG > land.above && rd.leanAsked * (rd.leanProbe?.want ?? 0) > 0) k *= land.k;
+  rd.leanPace = c.base * k;
 }

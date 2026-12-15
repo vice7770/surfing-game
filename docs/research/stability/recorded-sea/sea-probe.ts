@@ -2977,7 +2977,7 @@ function organicMode(): void {
       const reversed = standing && since >= TURN_AT + rider.v.turnFor && since < TURN_AT + 2 * rider.v.turnFor;
       rd.leanPace = reversed ? base * rider.v.paceK : base;
     }
-    if (rider.v.pol?.pace && standing && session.rider.attached) pacePolicy(session.rider, rider.v.pol.pace, steer, (stance.compress ?? 0) > 0, STEP);
+    if ((rider.v.pol?.pace || rider.v.pol?.land) && standing && session.rider.attached) pacePolicy(session.rider, rider.v.pol, steer, (stance.compress ?? 0) > 0, STEP);
     session.step(STEP, water, input);
     // 3.9q phase 9: the hold's yaw couple, after the step (only on `hisway:hold`, standing, attached).
     if (rider.script.band === 'hold' && standing && since >= 0 && session.rider.attached && session.phase === 'standing') holdYaw(session);
