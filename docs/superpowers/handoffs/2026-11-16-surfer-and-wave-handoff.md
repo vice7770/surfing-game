@@ -70,6 +70,16 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
        release; on the 1 s turn the release is at tS 2.0.
      - A change that cuts the run-on makes the turn slower. 3.8k's `?hipsRelease=on` fails this line for that reason: on
        the 1 s turn, Compress's median is −1.9° (23 pairs, all three seeds; the coordinator's first check).
+   - **2026-12-15, about 19:15 UTC: "Yes, move it."** Asked whether the stability report should ride Vicente's game as it
+     is today, with a new baseline, Vicente chose it.
+     - The report then rides Vicente's whole address of 2026-12-15 (build b4a0dd21, with the new wave, the dry legs, the
+       quicker turn back, `fastRail` and `bothHeld`). Its crouch becomes Vicente's Crouch (19.5 cm), no longer the 45 cm
+       tuck. The old baseline is kept as `baseline-*-2026-12-02.json`.
+     - The work is on `claude/stability-today`. Until its baseline is reviewed, a report compares with the old one and
+       rides the old address.
+     - **The coordinator's reading, not Vicente's words:** "today" in the four lines above then means this address. The
+       first line's bar (9 or fewer of 36) was counted on the old waves, so it has to be counted again before it judges
+       anything on the new ones.
 
    Then his ride decides (rule 3). Line 1 stays the rule for small changes to today's balance.
 10. **A plan may shape the lean and twist the surfer goes for** (2026-11-29, about 21:15 UTC; the #215 boundary; he chose "Yes, stick sets the turn"). His stick says where and how hard to turn, and a planner may decide how the body leans and twists to make that turn.

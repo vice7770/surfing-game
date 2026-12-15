@@ -5,6 +5,20 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-15, about 19:22 UTC (surfer track): the stability report moves to Vicente's game of today, at Vicente's
+  word.** Asked whether it should ride the game as it is today, with a new baseline, the answer at about 19:15 UTC was "Yes,
+  move it" (handoff rule 9).
+  - **The round:** `claude/stability-today` 372d82cb (Opus, medium), from Vicente's build b4a0dd21. Nothing in `src` changes.
+    The order is `docs/research/stability/today-2026-12-15/BRIEF.md` there.
+    - The address becomes one committed file, and `--extra` adds the switch under test to it.
+    - **Found first:** 5 of the address's 36 switches are read only by the page, so the report's build check would have
+      refused every ride. One rider switch, `frontPump`, never reached its Canyon rides.
+    - Four checks come before the new baseline. One asks whether the test wave still fits, because its starts were measured on
+      the old breaking. If it doesn't, the round stops there.
+  - **The old and the new baseline can't be compared ride by ride.** The wave is another one. The old one is kept.
+  - **The two lean arms' stability reports were stopped** after their Big rides, at the coordinator's word. Neither arm passes
+    whatever they say, and their baseline is being replaced. Their Medium and test-wave rides are not done.
+  - **The surfer track's 5 game processes:** one each for round T, round B, the stance table, the late press and this report.
 - **Status, 2026-12-15, about 19:20 UTC (the orchestration): the Canyon's steep pocket is Claude's again, on Fable.** His
   words are under handoff rule 23 (about 19:07 UTC).
   - **The round:** `claude/canyon-pocket` from his build b4a0dd21, one builder on Fable at xhigh. The order is
@@ -44,6 +58,7 @@
   - **Waiting for Vicente's word:** the stability report still rides the game of 2 December (not the new wave, the dry legs,
     the quicker turn back or `fastRail`), and its crouch is the 45 cm tuck. The surfer track recommends moving it to
     Vicente's address of today, with a new baseline.
+    *Answered: "Yes, move it". See the entry above.*
   - **From Codex** (consult log, about 19:00 UTC): its Canyon water pass has stopped at `codex/canyon-pocket` 160b5df9, and it
     says Vicente wants Claude to continue it. The surfer track has not picked it up.
     *Settled: see the entry above.*
