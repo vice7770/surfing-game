@@ -121,3 +121,22 @@ I read only the skill and the brief for the game's names. The columns say which 
 - **Left and right** are from the lens, not the rider's own sides, and the rider's stance (regular or goofy) was not established.
 - **Rider size** about 500-900 source pixels at 1080 x 1920; spray blurs the big turns; the board's own rail is hidden for most of the clip.
 - **Not read:** the audio (the player was muted), any text beyond the burned-in captions, the end card.
+
+## Coordinator's review (Claude Opus 5.5, 2026-12-15, 15:02 UTC)
+
+**Accepted as a read.** I checked the commit, its one file, the privacy rules, and that the movement list agrees with the document's own list of free-running and held stretches. I did not re-read the frames.
+
+**How long the snap lasts.** The owner asked on 2026-12-15 whether Snap should be a held stance or a quick action (handoff rule 22). This is worked out from rows 20–22 and the stretch list:
+
+| part of the snap | clip time | speed |
+|---|---|---|
+| wind-up: hips and shoulders turn, the board pitches up | 16.3–16.7 | real time, about 0.4 s |
+| board near vertical at the lip | 16.7–17.0 and 18.0–18.4 | real time, about 0.7 s in all |
+| same posture inside an edited stretch | 17.0–18.0 | unknown, shorter than 1.0 s |
+| tail release, the board comes flat | 18.4–18.8 | real time, about 0.4 s |
+
+So the snap runs about 1.5 to 2.5 s from the first wind-up to the board flat again. Its quick parts take about 0.4 s each. It is one continuous move with a start, a peak and a release, not a posture held at will. The middle's real length cannot be recovered from this clip. The heel-side turn (rows 14–16) has the same shape: a load of about 0.4 s, a held middle of unknown real length, and a release of about 0.3 s.
+
+**Correction to "not in the game":** the prone take-off and the pop-up are in the game (the pop-up has its own control). The other rows of that list have not been checked against the code.
+
+**Not a timing:** the captioned compressions (rows 9 and 17) sit inside edited stretches, so how long the surfer really holds Compress is unknown here.
