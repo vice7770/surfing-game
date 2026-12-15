@@ -104,3 +104,9 @@ Stability (falls, balance reserve) and agility (turn speed, rides back to the to
 - any default or preset.
 
 Stills only if the repo's still tools run headless.
+
+## Addendum, 2026-12-15 (after the runs; nothing above changed)
+
+- **§3.1's what-if wording.** It reads "with that arm's measured slopes in place of the reference's". That was a slip. The what-if that was run is the one the orchestration asked for: phase A's §4, the reference top's drive (the advisor's d 3.2, H 2.2, T 14 slopes) in place of each step's measured drive, on each arm's own rows (`phase-c/headline.py`).
+- **R2's off arm.** It reuses phase A's profiles. R1's off climb rows (b, f and o) equal 3.9w's on rows byte for byte on all five seeds, so the tracks are the same.
+- **A diagnostic added after the results.** `phase-c/shape-jumps.ts` counts crests whose weight jumps within one step. It is not a pass line.
