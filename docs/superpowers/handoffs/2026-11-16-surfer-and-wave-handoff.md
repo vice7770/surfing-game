@@ -362,6 +362,11 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
        same hour. "Twitched" is "tweaked". "The angle" is the face's steepness, the number he reads on the HUD: it should rise
        smoothly along the wave, be steepest beside the foam, and hold still. He was told this reading.
      - The movement's rounds keep running beside it. The wave comes first for Fable's weekly share.
+   - **2026-12-15, about 20:38 UTC: "Yes, like this."** Shown the second pass's first film, the owner was asked "Is this the
+     shape you want beside the foam?".
+     - It approves the shape: about 40° beside the foam, 35° at 4 m, 28° at 6 m, fading smoothly toward the shoulder
+       (`claude/canyon-pocket` 1d4590b0, `film/pocket-front.mp4` and `film/pocket-shoulder.mp4` there).
+     - It is not a word to merge it or to put it in the owner's address.
 
 ## Surfer track — where it actually is
 

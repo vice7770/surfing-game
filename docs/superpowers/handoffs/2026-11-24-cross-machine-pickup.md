@@ -5,6 +5,25 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-15, about 20:40 UTC (the orchestration): the Canyon's second pass has its first film, and the owner
+  approves the shape beside the foam ("Yes, like this").** Handoff rule 23 has the words.
+  - **The commit:** `claude/canyon-pocket` 1d4590b0. The films, the stills and the report so far are in
+    `docs/research/canyon-pocket/second-pass/` there.
+  - **How it works now:** the pocket slides the water across shore through one smooth map that the board and the picture
+    share. No heights are kept on the one-metre nodes any more.
+  - **Checked by the orchestration** (its own reader, the owner's address plus `canyonPocket=on`, Practice seed 1, the
+    processor's sea, beside the leading piece of foam):
+    - In the film's seconds the angle is 41, 40, 35, 28, 24 and 20° at 0, 2, 4, 6, 8 and 10 m ahead. With the pocket off, the
+      owner's build has about 20° there.
+    - At 2 m it changes by 0.5° per 0.05 s (median; 1.5° at p95). With the pocket off: 0.4 and 0.8°.
+    - On the wave where the first pass trailed inside the foam, the face 2 m ahead is 39° (17° before).
+  - **Open, with the builder:**
+    - A patch of foam on the lip blinks on, off and on at sea 32.3 s. It isn't known yet whether today's game does it too.
+    - The white water's top edge is a hard straight line, and the same question stands.
+    - When a new piece of foam takes the lead, the steepest section is behind it for a moment: 13 % and 30 % of the samples on
+      the two waves read.
+    - Not measured: the volume, the long runs, the graphics card's sea, the frame rate. Nobody has ridden it.
+  - **Next:** the first checkpoint, the orchestration's review, then the sea that breaks ahead of the foam.
 - **Status, 2026-12-15, about 20:22 UTC (surfer track): the three diagnoses are back and checked, and two fixes are being built
   side by side.** Nothing in Vicente's build changes.
   - **Why a hard Compress turn runs away** (round B, `claude/deep-turn` 05e8b68f, my review 8629a4b7): accepted.
@@ -57,8 +76,8 @@
     - Over 120 s of that sea, all the moving foam of the start peak's right: 32, 31 and 26° at 2, 4 and 6 m (medians), against
       the 40, 35 and 28° asked. At 2 m the lowest tenth is 14° and the highest 39°.
     - **On one of the eight waves with 10 s or more of moving foam, the steep part sits 4 to 8 m behind the foam's front,**
-      inside the foam, for the whole wave (36 to 46 s). Ahead of the foam that face is 16°. The foam had started again 7 m further along the same crest, and the
-      pocket moves no faster than the foam, so it never catches up.
+      inside the foam, for the whole wave (36 to 46 s). Ahead of the foam that face is 16°. The foam had started again 7 m
+      further along the same crest, and the pocket moves no faster than the foam, so it never catches up.
   - **The lean arms:** the orchestration counted the rides again with its own reader: balance falls 46, 83 and 112 of 240, the
     heading gains 4.9° and 13.2°. The same as the surfer track's.
   - **The last nine tests of `?bothHeld`'s wider run were stopped** to free the machine: 622 of 631 passed and none failed. The
