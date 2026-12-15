@@ -92,7 +92,7 @@ before that answer.
 | --- | --- |
 | **T1, sooner** | the board has turned 5° toward the stick at least 0.15 s sooner (paired median; today about 0.8 s), with at least two thirds of the pairs sooner, in Compress on T1 left and right |
 | **T2, no wrong-way swing** | the deepest wrong-way heading in the first 0.6 s is at most 0.5° deeper than today's (paired median) |
-| **T3, falls** | step 1's L1 and L1b: no class of falls up by more than 1 ride on any of the eight drives, and the balance falls summed over all eight no higher |
+| **T3, falls** | step 1's L1 and L1b: no class of falls up by more than 1 ride on any of the eight drives, and the balance falls summed over all eight no higher. A ride the control lost earlier, to the catch or the balance, and that now stalls later is postponed, not worse: leave it out of the stall count and list it (amended, §8) |
 | **T4, the turn after it** | heading and speed at +1.5 s, and the peak turn rate, no lower (paired medians) |
 | **T5, the reversal** | the board starts back no later; give the gain |
 | **T6, the stability report** | 0 regressions against `<scratch>/39v/runs/p2/stab/full-on`; each one explained |
@@ -120,3 +120,16 @@ would also move the first turn's time, which Vicente has closed twice. So report
 
 **Hand back** a `README.md` (answers first, each number marked measured, computed or inferred), the registration, the
 readers, what you did not check, and the edits How the Surfer Moves will need.
+
+## 8. Amendment, 2026-12-15, 17:24 UTC (the coordinator's, before any arm exists)
+
+**T3 was badly put, and it is corrected above.** A turn that no longer falls on its balance often stalls a few seconds
+later, because the board has run out of speed. By the letter, that raises the stall count, so an arm that does its job would
+fail the line.
+- **The proof is `fastRail` itself,** which Vicente has ridden and has in the build. On 3.9v phase 2's rows, its stalls are
+  up by 2 to 6 on all six T drives. Every one of them is a ride that the control had lost earlier, to the balance or the
+  catch [M, my reader]. By the letter it fails on all six.
+- **Read it this way:** on each drive, the stalls less the postponed ones are at most the control's + 1. The take-off and
+  balance classes are at most the control's + 1, and the lasting rides at least the control's − 1. The sum line stays as it
+  is.
+- **Give both counts** for every arm, the letter's and this one, and how many rides moved from which class to which.
