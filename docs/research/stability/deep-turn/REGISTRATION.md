@@ -243,3 +243,20 @@ b0aefce4: the lean at 44.5° or more, read at z + 0.1 s) and is tested as regist
   2. the run-aways (R1) on the climbs' `:lg` rides are at most half of the plain rides';
   3. the heading gained by z + 0.5 s is within 5° of the plain twin's (the median of the paired differences);
   4. at most 1 `:lg` ride in 10 ends 0.25 s or more sooner than its plain twin.
+
+## Amendment A5, 2026-12-15, 18:39 UTC: what else was added without a registration
+
+*Written before any row of seeds 6 to 10 is read. Nothing here changes §2, §4, A2 or A4.*
+
+Each of these came out of seeds 1 to 5 and is named "not registered" where the README uses it:
+- `tools/leadup.py`: the 0.6 s before z, and each lean's own swing of load and yaw rate in the 0.8 s before z.
+- `tools/after.py`: the heading, speed and peaks after z on the flagged leans, the stick let go beside the stick held.
+- `tools/estsign.py`: the held sign read on the balance's own estimate (the `lq` rows) and on the game's own bank rate.
+- `replay.ts` with `tools/replay.py`: the ankle's command recomputed at the logged estimates under other pictures.
+- Two controls beside the registered checks: the feet's own edge beside the hull's lever (`tools/lever.py`,
+  `tools/ledger.py`), and the push against the ankle's torque and the feet's load × their centre of pressure
+  (`tools/ledger.py`).
+- The yaw side, the twist and the hand's force are read in the ledger though §3 did not list them.
+
+**Probe P1's first rows are read** (the climbs of seeds 3 and 4, 18:24 UTC): its registration (A4) was pushed at
+f1dd49a2, before its bundle was built.
