@@ -1,0 +1,36 @@
+== small H 1.5 curl at x -50 moves -5.5 4.01 m/s = 24.5 km/h over the ground
+   1 m ahead, mid-face: slope 55° speed through the water 21.8 km/h, heading off straight down 55° push 22.4 km/h/s, less flat drag 6.25 = 16.2
+   2 m ahead, mid-face: slope 52° speed through the water 21.8 km/h, heading off straight down 59° push 19.3 km/h/s, less flat drag 6.25 = 13.1
+   3 m ahead, mid-face: slope 47° speed through the water 21.8 km/h, heading off straight down 62° push 15.9 km/h/s, less flat drag 6.25 = 9.7
+   4 m ahead, mid-face: slope 42° speed through the water 21.8 km/h, heading off straight down 64° push 12.9 km/h/s, less flat drag 6.25 = 6.6
+   6 m ahead, mid-face: slope 33° speed through the water 21.7 km/h, heading off straight down 66° push 8.8 km/h/s, less flat drag 6.25 = 2.6
+   8 m ahead, mid-face: slope 26° speed through the water 21.7 km/h, heading off straight down 66° push 7.0 km/h/s, less flat drag 6.25 = 0.8
+  10 m ahead, mid-face: slope 22° speed through the water 21.7 km/h, heading off straight down 62° push 6.6 km/h/s, less flat drag 6.25 = 0.4
+  13 m ahead, mid-face: slope 20° speed through the water 21.7 km/h, heading off straight down 52° push 7.8 km/h/s, less flat drag 6.25 = 1.6
+== small H 1.5 curl at x -30 moves -5.5 4.01 m/s = 24.5 km/h over the ground
+   1 m ahead, mid-face: slope 55° speed through the water 21.8 km/h, heading off straight down 55° push 22.4 km/h/s, less flat drag 6.25 = 16.2
+   2 m ahead, mid-face: slope 52° speed through the water 21.8 km/h, heading off straight down 59° push 19.3 km/h/s, less flat drag 6.25 = 13.1
+   3 m ahead, mid-face: slope 47° speed through the water 21.8 km/h, heading off straight down 62° push 15.9 km/h/s, less flat drag 6.25 = 9.7
+   4 m ahead, mid-face: slope 42° speed through the water 21.8 km/h, heading off straight down 64° push 12.9 km/h/s, less flat drag 6.25 = 6.6
+   6 m ahead, mid-face: slope 33° speed through the water 21.7 km/h, heading off straight down 66° push 8.8 km/h/s, less flat drag 6.25 = 2.6
+   8 m ahead, mid-face: slope 26° speed through the water 21.7 km/h, heading off straight down 66° push 7.0 km/h/s, less flat drag 6.25 = 0.8
+  10 m ahead, mid-face: slope 22° speed through the water 21.7 km/h, heading off straight down 62° push 6.6 km/h/s, less flat drag 6.25 = 0.4
+  13 m ahead, mid-face: slope 20° speed through the water 21.7 km/h, heading off straight down 52° push 7.8 km/h/s, less flat drag 6.25 = 1.6
+== big H 1.8 curl at x -50 moves -5.5 4.01 m/s = 24.5 km/h over the ground
+   1 m ahead, mid-face: slope 59° speed through the water 21.4 km/h, heading off straight down 60° push 22.6 km/h/s, less flat drag 6.25 = 16.3
+   2 m ahead, mid-face: slope 53° speed through the water 21.4 km/h, heading off straight down 66° push 17.0 km/h/s, less flat drag 6.25 = 10.7
+   3 m ahead, mid-face: slope 47° speed through the water 21.4 km/h, heading off straight down 71° push 11.7 km/h/s, less flat drag 6.25 = 5.5
+   4 m ahead, mid-face: slope 40° speed through the water 21.4 km/h, heading off straight down 74° push 8.2 km/h/s, less flat drag 6.25 = 1.9
+   6 m ahead, mid-face: slope 30° speed through the water 21.4 km/h, heading off straight down 75° push 5.1 km/h/s, less flat drag 6.25 = -1.1
+   8 m ahead, mid-face: slope 23° speed through the water 21.4 km/h, heading off straight down 71° push 5.0 km/h/s, less flat drag 6.25 = -1.3
+  10 m ahead, mid-face: slope 20° speed through the water 21.4 km/h, heading off straight down 60° push 6.5 km/h/s, less flat drag 6.25 = 0.2
+  13 m ahead, mid-face: slope 20° speed through the water 21.4 km/h, heading off straight down 52° push 7.8 km/h/s, less flat drag 6.25 = 1.5
+== big H 1.8 curl at x -30 moves -5.5 3.88 m/s = 24.2 km/h over the ground
+   1 m ahead, mid-face: slope 40° speed through the water 22.4 km/h, heading off straight down 58° push 14.0 km/h/s, less flat drag 6.25 = 7.8
+   2 m ahead, mid-face: slope 36° speed through the water 22.2 km/h, heading off straight down 66° push 10.1 km/h/s, less flat drag 6.25 = 3.8
+   3 m ahead, mid-face: slope 32° speed through the water 22.0 km/h, heading off straight down 71° push 6.8 km/h/s, less flat drag 6.25 = 0.6
+   4 m ahead, mid-face: slope 28° speed through the water 21.8 km/h, heading off straight down 76° push 4.6 km/h/s, less flat drag 6.25 = -1.6
+   6 m ahead, mid-face: slope 23° speed through the water 21.5 km/h, heading off straight down 79° push 2.7 km/h/s, less flat drag 6.25 = -3.5
+   8 m ahead, mid-face: slope 20° speed through the water 21.1 km/h, heading off straight down 77° push 2.8 km/h/s, less flat drag 6.25 = -3.4
+  10 m ahead, mid-face: slope 19° speed through the water 20.8 km/h, heading off straight down 68° push 4.5 km/h/s, less flat drag 6.25 = -1.7
+  13 m ahead, mid-face: slope 20° speed through the water 20.5 km/h, heading off straight down 60° push 6.3 km/h/s, less flat drag 6.25 = 0.1

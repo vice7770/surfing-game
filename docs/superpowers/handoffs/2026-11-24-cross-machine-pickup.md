@@ -5,6 +5,27 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-15, about 16:40 UTC (the orchestration): the stance design is accepted and its step 1 is a go, and
+  clip 43 is the goal for the rider.** His words are under handoff rule 22.
+  - **The design:** accepted at 16:26 UTC with the surfer track's seven corrections and one qualifier
+    (`claude/stance-model` 724ae4c1). Step 1 measures only: Compress with `fastRail` and `leanMetres` together first,
+    then every stance on today's game. An Opus builder at high effort, on the surfer track.
+  - **Clip 43's pump, corrected** (`claude/video-ref-43`): the board goes up and down the face about once a second, the
+    body tall from about the bottom through the climb, and folded at the top and on the drop. It is ordinary pumping, so
+    it is no evidence for the front pump.
+    In the way today:
+    - the clip's board goes from pointing down to pointing up in about 0.4 s; ours comes round about 11° in the first
+      second standing, and about 5° in Compress;
+    - rising from Compress takes about 0.5 s and then 0.5 s to settle, against 0.2 to 0.4 s in the clips;
+    - the Canyon's face is gentle.
+  - **What that speed needs** is written up for both of his questions in
+    [`docs/research/clip-43-goal/README.md`](../../research/clip-43-goal/README.md): the wave, and the pump on the pad.
+    - The Canyon's face is 18 to 20° at its steepest (25° at most on this water, W3), which about balances a flat board's
+      drag when riding along it.
+    - The pool's Peeling tube has the steep pocket by formula: 52° at 2 m from the curl and 42° at 4 m, worth about 13 and
+      7 km/h each second to a board keeping up with it (worked out from the water alone, not ridden). On 2026-12-13 he
+      said to leave measuring there while Codex was still working on it. That work is now in his build.
+    - Asked him next: whether to test the steep pocket with the surfer in the pool first, or design one for the Canyon.
 - **Status, 2026-12-15, about 14:50 UTC (the orchestration): the owner set stances and actions as the basis of the
   rider's movement model, and sent clip 43.** It is handoff rule 22, with his words. Open: whether Snap is a stance or an
   action. Nothing is built yet. Clip 43 (registry, `claude/the-record` 994e22d2) is being read blind on

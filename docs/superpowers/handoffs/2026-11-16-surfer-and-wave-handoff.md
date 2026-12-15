@@ -291,6 +291,15 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      turn does not exist.
    - **Order (the coordinator's plan):** the turn and balance round first (3.9z phase 2), since a sharper turn and a
      stabler Compress rest on it. Clip 43's read gives the list of movements. Then the model.
+   - **Added 2026-12-15, about 16:26 UTC** (direct, after clip 43 was read and the model designed):
+     - "good , now we have a good goalpost defined for the rider."
+     - "the video I posted the wave is rather short but the surfer is able pull all tricks in the simple wave, the game
+       right now no wave can generate that type of acceleration. Do you understand what is needed?"
+     - "in the first 4 seconds of the video the surfer pumps to gain speed, how do you map that using the controller.
+       What movements are required to pump and gain speed in the wave"
+     - **The coordinator's reading:** clip 43 is the goal for the rider. Its first seconds are ordinary pumping, up and
+       down the face (corrected read, `claude/video-ref-43`), which he settled on 2026-12-09 as passive physics: the gain
+       comes from the timing and the moves, with no pump bonus. So it needs no new button.
 
 ## Surfer track — where it actually is
 
