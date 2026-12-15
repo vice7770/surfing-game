@@ -1,7 +1,7 @@
 # The Canyon's face beside the foam, today
 
 *Claude Opus 5.5 (the orchestration), 2026-12-15. The measurement behind the
-[work order for Codex](../../superpowers/handoffs/2026-12-15-work-order-canyon-pocket-codex.md). Codex's own record goes
+[work order for Codex](https://github.com/vice7770/surfing-game/blob/a5afb57504258c7d8dc412b261ca3388048b26d5/docs/superpowers/handoffs/2026-12-15-work-order-canyon-pocket-codex.md). Codex's own record goes
 beside this file, in `README.md`.*
 
 **In short:** the face is about 20° beside the foam and about 18° at 12 m from it, on every sea size. There is no steep
