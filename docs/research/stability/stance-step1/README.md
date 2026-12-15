@@ -16,7 +16,8 @@ Builder's read at the checkpoint, 2026-12-15. Order: `BRIEF.md`, part 1. Rules f
 - **`fastRail` does not save the extra lean.** Over 11.0 m/s, where it acts, the arms add as many falls as below.
 - **So it is a trade,** more turn for more falls, and by the work order a trade does not pass.
 
-L4 (the stability reports) was still running when this was committed. It can't change the answer.
+L4, the stability report, is read on its Big half only. It points the same way: against `fastRail` alone, Compress's balance
+falls go from 3 to 5 with `moment` and to 8 with `height`, of 36 rides. The rest was stopped unfinished (below).
 
 ## The table
 
@@ -56,7 +57,7 @@ registered.)
 | L1b balance falls | **miss**, 102 against 61 | **miss**, 134 against 61 |
 | L2 no turn loses | **miss**, speed only, by 0.01 to 0.06 m/s | **miss**, speed only, by 0.06 to 0.15 m/s |
 | L3 the turn | pass | pass |
-| L4 the stability report | running | running |
+| L4 the stability report | no verdict: Big half only, below | no verdict: Big half only, below |
 
 **L2's misses are small** [M]: water speed at +1.5 s, `moment` T1 left −0.022, T1 right −0.060, T2 right −0.011 m/s;
 `height` T1 left −0.101, T1 right −0.055, T2 right −0.151. Heading, peak turn rate and the body's lean gain in all four
@@ -138,9 +139,60 @@ at 19° (medians over the falling turns, +0.7 to +1.4 s). More ask does not cure
 - **The reversals** (heading to the new side, +1.0 to +2.5 s): `moment` +0.5° to the right (19 pairs, 11 further) and +8.7° to
   the left (19, 14); `height` +2.2° (10, 7) and +13.0° (12, 10). They decide nothing.
 
-## The stability reports (L4)
+## The stability reports (L4): the Big half only
 
-Running.
+**The Medium and test-wave rides were stopped unfinished, at the coordinator's word** (19:22 UTC). Neither arm passes whatever
+L4 says, and Vicente said yes at about 19:15 UTC to moving the report to today's address with a new baseline. The rest of
+these two reports would have been compared with a baseline that is being replaced. So this is what the Big half shows, and
+**no verdict on L4 as a whole**. The partial Medium files are not counted.
+
+Input: the report's address (`&cueLater=on&plantFloor=6&legTwist=braced`, plus `fastRail=on` and the arm), full stick from
+1.0 to 2.0 s after the stand, 5 s rides. This is not Vicente's address. The crouch there is the old 45 cm tuck. Sample: Big
+on the Canyon, seeds 1 to 3, 18 rides a drive, the same waves in every column. Read by the report's own reader (`--reuse
+--only big`), then compared by its own rule (`tools/stab_big.py`, `out/l4-big.md`). Each cell is **balance / wave /
+whitewater falls / rides that last 5 s** [M].
+
+| Drive | committed baseline | `fastRail` alone (3.9v) | `moment` | `height` |
+| --- | --- | --- | --- | --- |
+| His way (Compress, straight) | 1 / 6 / 0 / 11 | 1 / 6 / 0 / 11 | 1 / 6 / 0 / 11 | 1 / 6 / 0 / 11 |
+| Normal, left | 6 / 6 / 1 / 5 | 6 / 6 / 1 / 5 | 6 / 6 / 1 / 5 | 6 / 6 / 1 / 5 |
+| Normal, right | 7 / 6 / 1 / 4 | 6 / 6 / 1 / 5 | 6 / 6 / 1 / 5 | 6 / 6 / 1 / 5 |
+| Snap, left | 12 / 6 / 0 / 0 | 12 / 6 / 0 / 0 | 12 / 6 / 0 / 0 | 12 / 6 / 0 / 0 |
+| Snap, right | 11 / 6 / 1 / 0 | 11 / 6 / 1 / 0 | 11 / 6 / 1 / 0 | 11 / 6 / 1 / 0 |
+| Crouch, left | 3 / 6 / 0 / 9 | 1 / 6 / 0 / 11 | 4 / 6 / 0 / 8 | 5 / 6 / 1 / 6 |
+| Crouch, right | 3 / 6 / 0 / 9 | 2 / 6 / 0 / 10 | 4 / 6 / 0 / 8 | 4 / 6 / 0 / 8 |
+| Compress, left | 4 / 6 / 0 / 8 | 1 / 6 / 0 / 11 | 3 / 6 / 0 / 9 | 4 / 6 / 0 / 8 |
+| Compress, right | 5 / 6 / 0 / 7 | 2 / 6 / 0 / 10 | 2 / 6 / 0 / 10 | 4 / 6 / 0 / 8 |
+| **Compress, both (36)** | 9 / 12 / 0 / 15 | 3 / 12 / 0 / 21 | 5 / 12 / 0 / 19 | 8 / 12 / 0 / 16 |
+| **Crouch, both (36)** | 6 / 12 / 0 / 18 | 3 / 12 / 0 / 21 | 8 / 12 / 0 / 16 | 9 / 12 / 1 / 14 |
+| **All (162)** | 52 / 54 / 3 / 53 | 42 / 54 / 3 / 63 | 49 / 54 / 3 / 56 | 53 / 54 / 4 / 51 |
+
+**Only the steered crouch and Compress rides differ** [M]. His way, normal, Snap and the twin equal `fastRail` alone in
+both arms, every row as text (42 streams each) and every ride in the report (18 of 18 a drive). In the crouch and in Compress
+3 of 18 rides a side are equal too.
+
+**Regressions / improvements by the report's rule** (one ride can count twice: a fall and a lower reserve) [M]:
+
+| Against | Run | Normal and Snap | Crouch | Compress | All |
+| --- | --- | --- | --- | --- | --- |
+| **`fastRail` alone** (the fair one: only `leanMetres` differs) | `moment` | 0 / 0 | 7 / 0 | **6 / 0** | 13 / 0 |
+| | `height` | 0 / 0 | 10 / 1 | **16 / 2** | 26 / 3 |
+| the committed baseline | `fastRail` alone | 4 / 5 | 0 / 3 | 0 / 12 | 4 / 20 |
+| | `moment` | 4 / 5 | 7 / 3 | 4 / 11 | 15 / 19 |
+| | `height` | 4 / 5 | 10 / 3 | 11 / 9 | 25 / 17 |
+
+- **The 4 regressions in normal and Snap are `fastRail`'s own,** known since 3.9v. The arms add none there.
+- **The group's cause in one line:** the arm turns the board faster and deeper, and the rider loses it after the stick goes
+  off. Every new or sooner fall in the group comes after the release (2.0 s): at 2.3 to 5.0 s with `moment`, 2.2 to 4.4 s with
+  `height`. Most of these rides pass 10 m/s at the release [M]. That the deeper turn causes the fall is inferred from this
+  and from the bench above [I]. One ride (seed 1, wave 9, Compress) falls sooner on both sides without turning further by
+  +1.0 s.
+- **The turn** (course toward the steer 1.0 s after the stick, paired with `fastRail` alone, 28 pairs up in both): Compress
+  `moment` +0.6° (23 further) and `height` +2.5° (24); the crouch +1.2° (24) and +2.2° (25) [M].
+- **Against the committed baseline `moment` still looks like a gain in Compress** (9 balance falls to 5). That gain is
+  `fastRail`'s: alone it gives 3.
+
+Every regression ride by ride: `out/l4-big.md`.
 
 ## Controls
 
@@ -155,20 +207,26 @@ Running.
 
 - **Crouch, `rollEdge`, seeds 6 to 10:** not run.
 - **Two drives aren't independent.** T1, T2 and the reversals are the same ride until tS 2.0, and 30 stands carry all eight
-  drives. The take-off row's +2 on T1 right, T2 right, its reversal and (for `moment`) the second climb is the same two stands (seed 3, waves 7 and 10),
+  drives. The take-off row's +2 on T1 right, T2 right, the reversal from the right and the second climb is the same two stands (seed 3, waves 7 and 10),
   which fall before tS 2.0. Count them once.
 - **On T1 alone `moment`'s miss is thin:** 5 falls added, 1 removed, 60 rides. On that drive it could be noise. On T2 and
   the climbs (39 added, 2 removed) it can't.
 - **A bot steers.** Full stick for 2 s on Big is a hard input. How often Vicente holds it that long with Compress isn't
   measured here.
-- **Why 30° is a wall** was not looked into.
+- **Why 30° is a wall** was not looked into here. `REVIEW.md` gives the coordinator's reading (the hull's lever stops growing).
+- **One ride sits on the class border:** `moment`, T1 right, seed 2 wave 15 falls at exactly 8.0 s. The registered rule calls
+  it a stall; the coordinator's reader calls it lasting. No line moves.
+- **L4's Medium and test-wave rides,** and so L4 as a whole. The crouch there is the old 45 cm tuck, so its falls don't speak
+  for today's crouch.
+- **The turn at +1.0 s in the stability report** leaves out rides that are down by then, and 18 rides a drive share waves
+  across the drives.
 
 ## Edits How the Surfer Moves will need (not made)
 
 1. Option F (the lean asked in metres, 3.8d): today's result with `fastRail` on. Both arms turn further and fall far more
    on Big; closed again for Compress.
-2. The 3.8d numbers on the 1 s turn (`moment` 9 of 36 against 10, `height` 7 against 9) are without `fastRail`. Add the new
-   report's beside them.
+2. The 3.8d numbers on the 1 s turn (`moment` 9 of 36 against 10, `height` 7 against 9) are without `fastRail`. With it, on
+   the same Big waves: `moment` 5 and `height` 8, against 3.
 3. The "Next" line of 3.9z: this test is back, neither arm passes.
 4. The `fastRail` entry: its gain doesn't carry over to a deeper lean. Over 11.0 m/s the added falls are as many as below.
 
@@ -176,6 +234,7 @@ Running.
 
 - `out/tables-p1.md`: every table, left and right apart, course beside heading, dropouts ride by ride, the chain.
 - `out/rides-p1.jsonl`: one line per ride, 720 rides. `out/lines-p1.json`: the lines' numbers.
-- `out/added-p1.md`, `out/stab-moment.md`, `out/stab-height.md`.
-- `tools/`: `load.py`, `read.py`, `second.py`, `controls.py`, `added.py`, `stab.py`, `r0.sh`, `reports.sh`.
-- Raw rows: `<scratch>/ss1/runs/`.
+- `out/added-p1.md`: the added falls. `out/l4-big.md`: the Big half of L4.
+- `tools/`: `load.py`, `read.py`, `second.py`, `controls.py`, `added.py`, `stab_big.py`, `r0.sh`, `reports.sh`.
+  `stab.py` was written for the full reports and was not used.
+- Raw rows: `<scratch>/ss1/runs/`; the Big half's copy as read: `<scratch>/ss1/l4/`.
