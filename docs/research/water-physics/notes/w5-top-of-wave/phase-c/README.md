@@ -156,7 +156,40 @@ The reference at the same sections has a radius of 2.26 m, because these section
 
 ## 6. The falls (stability report)
 
-STABILITY
+`npm run report:stability`. Reports are in `out/stability/`; the baseline is the braced legs, 2026-12-02.
+
+- **[M] Switch off:**
+  - quick (2026-12-14 23:36 to 2026-12-15 00:15 UTC, 1 process): 0 regressions, 0 improvements;
+  - full (2026-12-15, 01:09–01:42 UTC): 0 regressions, 0 improvements.
+- **[M] Switch on** (`--extra '&cueLater=on&plantFloor=6&legTwist=braced&crestShape=ref'`, full, 01:42–02:15 UTC): 141 regressions and 33 improvements. Exit 1, as a switch-on run against the off baseline must.
+
+| group | balance falls (on / baseline) | wave | whitewater | lasted 5 s |
+|---|---|---|---|---|
+| tw-catch | 13 / 11 | 0 / 0 | 0 / 0 | 0 / 2 |
+| tw-ride | 5 / 13 | 0 / 0 | 0 / 0 | 8 / 0 |
+| med | 27 / 16 | 3 / 14 | 0 / 3 | 0 / 6 |
+| big | 95 / 52 | 45 / 54 | 0 / 3 | 13 / 53 |
+
+**The 141 regressions, by kind** (every line is in `out/stability/full-ref.md`):
+
+| group | falls sooner | lasted 5 s, now falls | no stand | lowest reserve down > 0.10 |
+|---|---|---|---|---|
+| big | 34 | 22 | 25 | 26 |
+| med | 11 | 3 | 3 | 1 |
+| tw-catch | 11 | 2 | 0 | 0 |
+| tw-ride | 2 | 0 | 0 | 1 |
+
+**The 33 improvements:**
+- tw-ride: 8 rides that fell now last 5 s, and 8 reserves are higher;
+- big: 6 now last 5 s, 4 fall later and 6 reserves are higher;
+- med: 1 falls later and 1 reserve is higher.
+
+**My explanation** [I]. The regressions are the same two things R1 shows, on the stability rides:
+- **No stand** (28 on the Canyon) is the boards lost in the pop-up (§5).
+- **Falls sooner,** mostly at +1.0 to +1.8 s, is the steer and the early ride on the new top. On the Canyon (big and med), almost every early fall comes sooner.
+- **The one place the switch helps is the test wave's placed rides** (tw-ride: 8 now last 5 s). That wave is one clean wave with no roller lens arriving on its crest. It fits the on-off jumps (§0) being part of the cause on the Canyon, but this run doesn't show it.
+
+No regression is explained ride by ride beyond this grouping.
 
 ## 7. The crest-keyed parts [C], with one measure [M]
 
