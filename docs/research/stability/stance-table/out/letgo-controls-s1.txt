@@ -1,0 +1,69 @@
+# LET-GO.md §6, seed 1, before any row of seeds 4 to 8 was read
+R0: the merged build, bothHeld absent, against the saved rows
+hisway:left = way:compress:left: old 11540 lines, new 11540, 0 differ; kinds the same; left out none -> EQUAL
+hisway:right = way:compress:right: old 11557 lines, new 11557, 0 differ; kinds the same; left out none -> EQUAL
+hisway:rev = way:compress:rev: old 11183 lines, new 11183, 0 differ; kinds the same; left out none -> EQUAL
+hisway:revR = way:compress:revR: old 11602 lines, new 11602, 0 differ; kinds the same; left out none -> EQUAL
+hisway:left = way:compress:left: old 8564 lines, new 8564, 0 differ; kinds the same; left out none -> EQUAL
+hisway:right = way:compress:right: old 9925 lines, new 9925, 0 differ; kinds the same; left out none -> EQUAL
+hisway:climb = way:compress:climb: old 10718 lines, new 10718, 0 differ; kinds the same; left out none -> EQUAL
+hisway:climb1 = way:compress:climb1: old 13449 lines, new 13449, 0 differ; kinds the same; left out none -> EQUAL
+hisway = way:compress:straight: old 10071 lines, new 10071, 0 differ; kinds the same; left out ['cp', 'sx'] -> EQUAL
+way:medium:left = way:medium:left: old 11548 lines, new 11548, 0 differ; kinds the same; left out none -> EQUAL
+way:medium:right = way:medium:right: old 11332 lines, new 11332, 0 differ; kinds the same; left out none -> EQUAL
+way:medium:rev = way:medium:rev: old 11629 lines, new 11629, 0 differ; kinds the same; left out none -> EQUAL
+way:medium:revR = way:medium:revR: old 11512 lines, new 11512, 0 differ; kinds the same; left out none -> EQUAL
+way:medium:left = way:medium:left: old 8173 lines, new 8173, 0 differ; kinds the same; left out none -> EQUAL
+way:medium:right = way:medium:right: old 9046 lines, new 9046, 0 differ; kinds the same; left out none -> EQUAL
+R1: both stances held against R2 alone, the new address (the k rows hold the keys sent, so they are left out)
+s1 lg:r2:left = lg:both:left: old 11540 lines, new 11540, 0 differ; kinds the same; left out ['k'] -> EQUAL
+s1 lg:r2:right = lg:both:right: old 11557 lines, new 11557, 0 differ; kinds the same; left out ['k'] -> EQUAL
+s1 lg:r2:rev = lg:both:rev: old 11183 lines, new 11183, 0 differ; kinds the same; left out ['k'] -> EQUAL
+s1 lg:r2:revR = lg:both:revR: old 11602 lines, new 11602, 0 differ; kinds the same; left out ['k'] -> EQUAL
+R1, seeds 1: rows before R2 is let go against the arm that holds it, as text
+  crouch: 10 pairs, 4810 rows, 0 differ -> EQUAL
+  tall: 10 pairs, 4810 rows, 0 differ -> EQUAL
+  x0: 10 pairs, 9173 rows, 0 differ -> EQUAL
+  x1: 10 pairs, 9509 rows, 0 differ -> EQUAL
+  x2: 10 pairs, 9845 rows, 0 differ -> EQUAL
+  xm1: 10 pairs, 8820 rows, 0 differ -> EQUAL
+R2: (L2, R2) sent, before 0.2 s | held | the release step or its neighbours | after
+  both: [(0, 0), (1, 1)] | [(1, 1)] | [] | []
+  crouch: [(0, 0), (1, 1)] | [(1, 1)] | [(1, 0), (1, 1)] | [(1, 0)]
+  l2: [(0, 0), (1, 0)] | [(1, 0)] | [] | []
+  r2: [(0, 0), (0, 1)] | [(0, 1)] | [] | []
+  tall: [(0, 0), (0, 1)] | [(0, 1)] | [(0, 0), (0, 1)] | [(0, 0)]
+  x0: [(0, 0), (1, 1)] | [(1, 1)] | [(1, 0), (1, 1)] | [(1, 0)]
+  x1: [(0, 0), (1, 1)] | [(1, 1)] | [(1, 0), (1, 1)] | [(1, 0)]
+  x2: [(0, 0), (1, 1)] | [(1, 1)] | [(1, 0), (1, 1)] | [(1, 0)]
+  xm1: [(0, 0), (1, 1)] | [(1, 1)] | [(1, 0), (1, 1)] | [(1, 0)]
+R2: the depth asked (m) by the keys held, away from a dip; and the deepest during one
+  both (1, 1): median 0.3000, 0.3000 to 0.3000 (4326 steps); in a dip up to 0.3750 (483)
+  crouch (1, 0): median 0.1950, 0.1950 to 0.1950 (1918 steps)
+  crouch (1, 1): median 0.3000, 0.3000 to 0.3000 (462 steps)
+  l2 (1, 0): median 0.1950, 0.1950 to 0.1950 (2378 steps)
+  r2 (0, 1): median 0.3000, 0.3000 to 0.3000 (4326 steps); in a dip up to 0.3750 (483)
+  tall (0, 0): median 0.0000, 0.0000 to 0.0000 (1445 steps)
+  tall (0, 1): median 0.3000, 0.3000 to 0.3000 (462 steps)
+  x0 (1, 0): median 0.1950, 0.1950 to 0.1950 (1411 steps)
+  x0 (1, 1): median 0.3000, 0.3000 to 0.3000 (1007 steps)
+  x1 (1, 0): median 0.1950, 0.1950 to 0.1950 (962 steps); in a dip up to 0.3750 (441)
+  x1 (1, 1): median 0.3000, 0.3000 to 0.3000 (1007 steps); in a dip up to 0.3750 (42)
+  x2 (1, 0): median 0.1950, 0.1950 to 0.1950 (962 steps); in a dip up to 0.3750 (399)
+  x2 (1, 1): median 0.3000, 0.3000 to 0.3000 (1007 steps); in a dip up to 0.3750 (84)
+  xm1 (1, 0): median 0.1950, 0.1950 to 0.1950 (1465 steps)
+  xm1 (1, 1): median 0.3000, 0.3000 to 0.3000 (963 steps)
+R2: the leg 1.5 to 2 s after R2 is let go (m below the riding stance): median of the rides, least, most
+  crouch: 0.220, 0.215 to 0.271 (6 rides)
+  tall: 0.104, 0.103 to 0.109 (4 rides)
+  x0: 0.236, 0.222 to 0.249 (6 rides)
+  x1: 0.218, 0.208 to 0.238 (6 rides)
+  x2: 0.216, 0.208 to 0.238 (6 rides)
+  xm1: 0.239, 0.230 to 0.261 (6 rides)
+R2: the quicker turn back starts at the crossing (rides up there)
+  both: 7 of 7, from tS 2.000 to 2.017
+  r2: 7 of 7, from tS 2.000 to 2.017
+  x0: 0 of 7
+  x1: 7 of 7, from tS 2.000 to 2.017
+  x2: 7 of 7, from tS 2.000 to 2.017
+  xm1: 0 of 7

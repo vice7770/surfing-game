@@ -16,6 +16,6 @@ r0)
   for d in left right rev revR; do python3 -I $P $O/T1/$f $N/T1/$f way:medium:$d way:medium:$d; done
   for d in left right; do python3 -I $P $O/T2/$f $N/T2/$f way:medium:$d way:medium:$d; done;;
 r0b) for s in ${@:2}; do for d in left right; do python3 -I $P $O/T1/big_s$s.jsonl $O/L/big_s$s.jsonl way:compress:$d lg:r2:$d k | sed "s/^/s$s /"; done; done;;
-r1) for d in left right rev revR; do python3 -I $P $O/L/big_s$2.jsonl $O/L/big_s$2.jsonl lg:r2:$d lg:both:$d | sed "s/^/s$2 /"; done;;
+r1) for d in left right rev revR; do python3 -I $P $O/L/big_s$2.jsonl $O/L/big_s$2.jsonl lg:r2:$d lg:both:$d k | sed "s/^/s$2 /"; done;;
 esac
 exit 0
