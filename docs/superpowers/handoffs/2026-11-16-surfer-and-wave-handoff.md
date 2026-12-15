@@ -279,6 +279,17 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
        - the wind-carried crest spray (`crestSpray.ts`);
        - the sand, wetness, footfalls, Medão and shore work.
      - Bringing either reverted piece back needs his word.
+   - **Added 2026-12-15, about 21:38 UTC** (direct, after the second pass's wave films):
+     - **His words:** "i want to see the surfer in the wave, also looks like the wave work on the water is missing something?
+       I ask you to revert the work on thw water but only the one that codex did. The one that claude did can stay, they
+       one on the wave shape and see thro water"
+     - **What it means (the coordinator's reading):** only Codex's water work goes. Claude's stays: the wave's shape and the
+       see-through water.
+     - **Checked the same evening** (`claude/surfer-film`, the look check): nothing of Claude's was taken out. The surfer
+       lying in the water shows through it the same in the build with Codex's water and in his build today, 16 of 16
+       stills byte for byte. What went is Codex's white, feathered lip and its clear water over the sand at the beach's edge.
+       The wave films had no surfer in them, so there was nobody to see through the water.
+     - He was shown the three pairs. Which piece looks missing to him is open.
 22. **Stances and actions are the basis of the rider's movement model** (2026-12-15, about 14:45 UTC, direct in the
    orchestration's session).
    - **His words:**
@@ -367,6 +378,16 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      - It approves the shape: about 40° beside the foam, 35° at 4 m, 28° at 6 m, fading smoothly toward the shoulder
        (`claude/canyon-pocket` 1d4590b0, `film/pocket-front.mp4` and `film/pocket-shoulder.mp4` there).
      - It is not a word to merge it or to put it in the owner's address.
+   - **2026-12-15, about 21:41 UTC: "give me a video of a surfer surfing the worked wave".** Two films were sent, made from
+     scripted inputs on one sea (`claude/surfer-film`). It is no word to merge the wave or to let him ride it.
+   - **2026-12-15, about 22:12 UTC, the wave has to be straight** (direct, after the two films):
+     - **His words:** "the wave is also not straight, now sure if this is the canyon beach default play or on wave mode but this
+       wave is not parellel to the beach its clearly arc. this needs to be fixed"
+     - **What it means (the coordinator's reading):** his rule of 2026-10-06 (waves form straight to the beach) holds for the Canyon
+       he plays, `canyonWaves=true`. The wave still has to peel and to spill.
+     - **Measured:** the sandbar bends it, not the new steep part. At 90 m from the waterline the far end of the wave is 20 m ahead
+       of the middle at Practice and 26 m at Medium. Order and numbers: `claude/straight-wave`,
+       `docs/research/canyon-straight-2026-12-15/BRIEF.md`.
 
 ## Surfer track — where it actually is
 

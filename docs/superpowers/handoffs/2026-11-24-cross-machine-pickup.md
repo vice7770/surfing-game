@@ -5,6 +5,28 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-15, about 22:28 UTC (the orchestration): the owner has films of the surfer on the Canyon's new wave, an answer
+  about the water, and a new order under way: the wave has to be straight.** Nothing in his build changes.
+  - **The straight wave** (his words in handoff rule 23): `claude/straight-wave` 2d09422e has the order, the measurements and the tool
+    that reads the wave's line from above.
+    - The sandbar's V bends it. The wave is straight at 200 m from the waterline. At 90 m its far end is 20 m ahead of the middle at
+      Practice, 26 m at Medium and 23 m at Big; at 50 m it is 37, 36 and 27 m. The new steep part moves the line by 1 m at most.
+    - Part 1, the design, runs now: the water-physics advisor on Fable, xhigh, one process. Part 2, the build, is the wave track's
+      builder's after checkpoint 1 of the steep part. The steep part's own part 3 (the sea breaking ahead of the foam) waits for it.
+  - **The films** (`claude/surfer-film` 0a6992f1, `docs/research/canyon-pocket/surfer-film/README.md`; the owner's address plus
+    `canyonPocket=on`, scripted inputs, one sea). Put standing 9 m ahead of the foam, he goes down the face, makes a bottom turn and
+    gets back to the top, where he falls at 4.4 s. Put 6 m ahead in Compress, he runs out onto the flat and falls at 2.8 s. Paddling
+    in by himself, he falls at 6.4 s.
+  - **What the rides say:**
+    - **The steep part throws him.** The same 384 standing starts last 1.6 to 1.7 s (median) on today's wave. With the steep part on
+      they last 0.3 s at 2 and 4 m from the foam, 0.5 s at 6 m and 1.3 s at 9 m. Compress makes no difference there.
+    - Paddling in, 64 rides on two waves: the new wave and today's give the same times (3.8 and 3.9 s against 3.6 and 4.1 s), and
+      every ride ends in a fall. He stands about 4 s before the steep part forms, drops to the foot of the wave, and it reaches him
+      from behind.
+    - So the steep part is no use to him until the surfer can hold a face of 35 to 41°. It goes to the surfer track as a target.
+  - **The water:** the owner thought something was missing and wants only Codex's water work gone. Nothing of Claude's was taken
+    out. Codex's white lip and its clear water at the beach's edge went. Handoff rule 21 has his words and the check.
+  - **Usage at 22:07 UTC:** 33 % of all models, 43 % of Fable.
 - **Status, 2026-12-15, about 21:38 UTC (the orchestration): the first movement score is in, and a fix for the second pump has
   started.** Nothing in the owner's build changes.
   - **The score** (`claude/move-score` 7160c746; run it from its README, my recount is in its REVIEW.md): clip 43's moves and
