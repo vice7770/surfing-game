@@ -60,6 +60,20 @@ the same moment of the same sea in the build with Codex's water (60bc4662) and i
   (0a273fca) has the same plain lip, apart from Codex's crest spray, which stayed.
 - **The edge of the beach** (the merge builder's stills): Codex's clear water over the sand is gone and the milky water is back.
 
+## The lip
+
+Asked which piece of the water looks missing, the owner answered "The lip" (2026-12-15, about 22:30 UTC). Checked the same evening:
+
+- **The lip is drawn on both waves, and it hardly shows.** It is about 1.3 m long from root to tip, 9 cm thick and clear water until it lands.
+- **How much of it there is** (`lip-length.ts`; Practice, seed 1, the films' wave on the start peak's right arm). On both waves it
+  starts about 20 m wide in pieces, 28.5 to 29 s into the sea. After that it is 5 to 7 m wide beside the foam on the new wave until 32.5 s, and 2 to 5 m on
+  today's. So the new wave did not lose it.
+- **It is the lip from before Codex's** (`SpillingCurlMesh.ts`: the only difference is Codex's crest spray, which stayed).
+- [The lip now and Codex's lip, on both waves](film/lip-now-and-codex.png). Codex's shows well. The plain one reads as a few clear, flat
+  pieces with straight edges.
+- A quick draft of a white edge on the plain lip was not good enough to show: its white came out as flat patches and stray strips.
+  A better lip needs work on its shape too, not only on its colour.
+
 ## The wave's line
 
 In these films the owner saw that the wave isn't straight. That is measured and ordered on `claude/straight-wave`
