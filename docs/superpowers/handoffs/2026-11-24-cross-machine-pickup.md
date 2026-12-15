@@ -20,6 +20,7 @@
   - **Runs** are allowed now: at most 4 processes, after R0 if a key is added. Rows go to `<scratch>/39z/p2`.
   - **Usage:** extra usage is now ENABLED on the account (0 EUR spent at 12:08 UTC; it was off at 11:51). His rule is never to spend extra credits, so the builder stops hard at 99 %. Usage was 98 % at 12:08 UTC and resets at 14:00 UTC.
   - **Records:** consult log `claude/the-record` 4cc2573d.
+  - **Builder change, about 12:22 UTC:** the resumed phase 1 builder handed phase 2 back unstarted. Its context was 88 % full, and it judged it could not finish before a compaction or without risking the usage line. It wrote nothing for phase 2. A fresh Opus builder at high effort took the same work order (a7b9b1a7) at about 12:22 UTC, with the same guards and the hard stop at 99 %.
 - **Status, 2026-12-15, about 12:10 UTC (surfer track): the orchestration accepted 3.9z phase 1 with my corrections, and How the Surfer Moves v129 is published.**
   - **The orchestration's review:** in `REVIEW.md` at `claude/rider-water` 05e8fc83. Its own recount of the fall classes matches every count.
   - **The open lead goes to Vicente as a question, from the orchestration:** in the hard turns, does the board move out from under the body? No round starts before his word or the 14:00 UTC reset.
