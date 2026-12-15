@@ -370,3 +370,19 @@ field, and Crouch gives `Ga35c`'s.
 - `V40` is `W40` with the law fitted again on 500 rides (seas 1 to 3, the new balance's own rides among them; `pause/law2.json`). On sea 4, which that fit has not seen, its miss of the lean's rate 0.3 s ahead is 28 °/s against 31.
   I expect no more than a third fewer balance falls than `W40`. If it is not at least 3 fewer over the two seas, the first law stays.
 
+## 10. Can the costs hold a deeper lean? (registered 23:59 UTC, before any of its rides)
+
+**The question.** `Ga40` turns 9 to 11° further at +1.5 s and goes on turning after a long stick, and falls about as often as today. `Ga35` halves the falls and gives up the end of a long turn. The
+costs the gains are made from (how dear an ankle, a trunk push, a lean, a nose swing are) were chosen when the picture was wrong. With the right picture another set may hold 40°.
+
+**A paper board was tried first and is not used.** It replayed each saved ride's pushes (what the picture plus the law do not say of the next state) under another balance. It gives a ride back to 2° of lean on its own balance.
+But it ranks the known balances wrongly: it calls `Lc40` worse than today, and shows no more falls at 40° than at 35°. The pushes belong to the lean they were measured at.
+
+**The arms.** `W40` with one thing changed at a time, all known numbers doubled or halved: `c1`, `c2` every push cheaper or dearer (rho 5, 20; it is 10). `c3`, `c4` the trunk's push cheaper, dearer (60, 15 N m; 30).
+`c5`, `c6` the ankle cheaper, dearer (0.18, 0.045 rad; 0.09). `c7` the nose's swing twice as dear (0.1 rad/s; 0.2). `c8` the lean's rate (0.125; 0.25). `c9` the slide (0.01; 0.02). `c10` the lean (0.025; 0.05).
+`c11` the roll's rate (0.25; 0.5). `c12` the filter told that everything moves twice as much.
+
+**What I expect:** the swing is what throws the deeper rides, so `c7` and `c3` should swing less and fall less.
+**What counts:** on seas 4 and 1 together, at most half of `W40`'s balance falls and run-aways, and its heading at +1.5 s kept within 2°. An arm that does that goes to seas 2, 3 and 5, with the lines of section 9.
+Thirteen arms are looked at, so one that only just gets there is luck until the other seas say otherwise.
+
