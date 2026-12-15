@@ -1,3 +1,13 @@
+// 3.9z phase 2 (rider-water/REGISTRATION-p2.md §5): one read-only key, `CAPROW=on`, and nothing else. Unset, nothing is
+//   read or written. Set, a wrapper of `AttachedRider.captureStep` calls the original with its own arguments, then reads
+//   (on the step's last call, so the last substep) the inputs the capture point read, in the board's axes (x across,
+//   y up, z along): `vB` the body's world velocity, `vC` the board's centre-of-mass velocity, `wB` the board's angular
+//   velocity, `rF` the feet's point less the board's centre of mass, `vR` the velocity `capture` was given, `n` the felt
+//   vertical's unit vector, `fz` 1 if `capture` was frozen (light feet). And a `cp` row after each `b` row (and `wr`)
+//   holds them with the split of the speed across: each part projected as `capture` projects the whole (u - (u.n) n),
+//   across (x*) and along (z*): `a` the body (vB), `s` the slide (-vC), `y` the yaw swing (-(wB.y y) x rF), `r` the roll
+//   swing (-(wB.z z) x rF), `p` the pitch swing (-(wB.x x) x rF); `xS` the state's own `speedAcross`, `xE` = xS less the
+//   parts' sum, `xV` / `zV` = the projected `vR` less the parts' sum. Nothing in the game reads any of it (R0).
 // 3.9z (rider-water/REGISTRATION.md §9): one read-only key, `WETROW=on`, and nothing else. Unset, nothing is read or
 //   written. Set, a `wr` row after each `b` row (standing, attached), rebuilt at the step's end with `waterForces`' own
 //   geometry (`partWorld`, `legFold`, `overHollow`'s deck plane, `applyWater`'s shares): `p` holds, for each body sphere
@@ -882,6 +892,8 @@ const sxLocal = new Vector3();
 const sxWorld = new Vector3();
 // 3.9z (rider-water/REGISTRATION.md §9): the spheres' water (read only; header).
 const WETROW = process.env.WETROW === 'on';
+// 3.9z phase 2 (rider-water/REGISTRATION-p2.md §5): the capture point's speed term by part (read only; header).
+const CAPROW = process.env.CAPROW === 'on';
 const wrSeen = new WeakSet<object>();
 // 3.9y (later-cue/REGISTRATION.md): the arms' pop gates and the prone `pr` rows (header).
 const CUEGATE = process.env.CUEGATE === 'on';
@@ -1377,6 +1389,54 @@ function hollowColumns(rd: Any, board: Any, water: SurfWater): Record<string, un
   };
 }
 
+
+// 3.9z phase 2 (rider-water/REGISTRATION-p2.md §5): the capture point's speed term by part, read only (`CAPROW=on`;
+// header). The wrapper reads after the original returns; it writes nothing the game reads.
+interface CapTap { vB: number[]; vC: number[]; wB: number[]; rF: number[]; vR: number[]; n: number[]; sa: number; fz: number; fresh: boolean }
+const capTaps = new WeakMap<object, CapTap>();
+const cpQ = new Quaternion();
+const cpV = new Vector3();
+if (CAPROW) {
+  const AR = AttachedRider.prototype as Any;
+  const captureStep = AR.captureStep;
+  AR.captureStep = function (this: Any, h: number, board: Any, load: number): unknown {
+    const out = captureStep.call(this, h, board, load);
+    const inv = cpQ.copy(board.orientation).invert();
+    const ax = (v: Vector3): number[] => { cpV.copy(v).applyQuaternion(inv); return [cpV.x, cpV.y, cpV.z]; };
+    const f = this.captureFelt as Vector3;
+    const g = Math.hypot(f.x, f.y, f.z);
+    const vr = this.captureVelocity as Vector3;
+    capTaps.set(this, {
+      vB: ax(this.velocity), vC: ax(board.velocity), wB: ax(board.angularVelocity),
+      rF: ax(new Vector3().subVectors(this.captureFeet, board.centerOfMass)), vR: [vr.x, vr.y, vr.z],
+      n: g > 1e-6 ? [f.x / g, f.y / g, f.z / g] : [0, 1, 0], sa: this.human.state.speedAcross, fz: this.human.frozen ? 1 : 0, fresh: true,
+    });
+    return out;
+  };
+}
+function capRow(rider: object): Record<string, unknown> | null {
+  const c = capTaps.get(rider);
+  if (!c || !c.fresh) return null;
+  c.fresh = false;
+  const [nx, ny, nz] = c.n;
+  const cross = (w: number[], q: number[]): number[] => [w[1] * q[2] - w[2] * q[1], w[2] * q[0] - w[0] * q[2], w[0] * q[1] - w[1] * q[0]];
+  const proj = (u: number[]): [number, number] => { const d = u[0] * nx + u[1] * ny + u[2] * nz; return [u[0] - d * nx, u[2] - d * nz]; };
+  const neg = (u: number[]): number[] => [-u[0], -u[1], -u[2]];
+  const a = proj(c.vB);
+  const sl = proj(neg(c.vC));
+  const yw = proj(neg(cross([0, c.wB[1], 0], c.rF)));
+  const rl = proj(neg(cross([0, 0, c.wB[2]], c.rF)));
+  const pt = proj(neg(cross([c.wB[0], 0, 0], c.rF)));
+  const v = proj(c.vR);
+  const sx = a[0] + sl[0] + yw[0] + rl[0] + pt[0];
+  const sz = a[1] + sl[1] + yw[1] + rl[1] + pt[1];
+  const k = (u: number[]): (number | null)[] => u.map((x) => r(x, 6));
+  return {
+    fz: c.fz, n: k(c.n), vB: k(c.vB), vC: k(c.vC), wB: k(c.wB), rF: k(c.rF), vR: k(c.vR),
+    xa: r(a[0], 6), xs: r(sl[0], 6), xy: r(yw[0], 6), xr: r(rl[0], 6), xp: r(pt[0], 6), xS: r(c.sa, 6), xE: r(c.sa - sx, 9), xV: r(v[0] - sx, 9),
+    za: r(a[1], 6), zs: r(sl[1], 6), zy: r(yw[1], 6), zr: r(rl[1], 6), zp: r(pt[1], 6), zV: r(v[1] - sz, 9),
+  };
+}
 
 // 3.9z (rider-water/REGISTRATION.md §9): every body sphere's water, read only (`WETROW=on`; header).
 const wrSample = createWaterSample();
@@ -2797,6 +2857,8 @@ function organicMode(): void {
       if (b) emit({ kind: 'b', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...b });
       // 3.9z: every body sphere's water (read only; `WETROW=on`).
       if (b && WETROW) emit({ kind: 'wr', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...wetRow(session.rider as Any, board, water) });
+      // 3.9z phase 2: the capture point's speed term by part (read only; `CAPROW=on`).
+      if (b && CAPROW) { const cp = capRow(session.rider); if (cp) emit({ kind: 'cp', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...cp }); }
       // 3.9v: the knees' tap (read only).
       const kv = kneeRow(session);
       if (kv) emit({ kind: 'kv', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...kv });
