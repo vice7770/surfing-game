@@ -5,6 +5,14 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-15, about 11:15 UTC (orchestration): Codex's Canyon water is reverted on main too, at his word ("Yes, main too"). Main is 02280709 (branch `claude/main-water-revert`), a fast-forward from af4a893d.**
+  - It is the same revert as his build's c885add4, cherry-picked. On main the curl has none of his build's look switches, so the one conflict was resolved to main's plain sheet, dropping only the `-canyon-lip` program key.
+  - **Checks:**
+    - tsc is clean.
+    - The water tests (SpillingCurlMesh, WaterSurface, canyonFoam, RollerFrontMesh, SpotSeabed, BeachReflection; 6 files on main) pass 61/61, before and after.
+    - A wider `vitest related` run of the three reverted files was stopped after 1 h 17 min at two full CPU cores, with no failures shown. It pulled in the heavy physics suites through imports.
+  - **The decision is recorded** as standing rule 21 in the surfer and wave handoff. Bringing the lip or the see-through shallows back needs his word.
+  - **Codex's pool branch** (`codex/pool-surf-parity`) does not touch the reverted files.
 - **Status, 2026-12-15, about 03:25 UTC (orchestration): the pool is in his build and Codex's Canyon water is reverted. `claude/ride-look-legs` c885add4 is served on 5193.**
   - **Commits:** merge 60bc4662 of `codex/pool-surf-parity` (a4286184), then the revert c885add4 (one commit, the water hunks only). It is a fast-forward from b9a1e495.
   - **Reverted:**

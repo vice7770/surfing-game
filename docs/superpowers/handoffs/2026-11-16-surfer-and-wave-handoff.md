@@ -253,6 +253,23 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      - Codex's own work is his to direct. This rule is for the Claude side.
      - It narrows the standing list of 2026-12-09 until he changes it.
 
+21. **Codex's Canyon water is reverted, in his build and on main; its foam and the rest stay** (2026-12-15, about 00:45
+   and 03:30 UTC, direct in the orchestration's session).
+   - **His words:**
+     - "good, merge everrything on the pool work. Also Canyon water work, I did not like it. Codex did a bad job with
+       the water, i would like to revert the water work, but the foam and the rest can stay"
+     - then, asked whether main too: "Yes, main too"
+   - **What it means (the coordinators' reading, not his words):**
+     - **Reverted** in his build (`claude/ride-look-legs` c885add4) and on main (02280709):
+       - the feathered, see-through breaking lip (bfd1f99f, `canyonLip.ts`);
+       - the see-through Canyon shallows and their sand tint (efeb9b45's clarity hunks in `WaterSurface.ts` and `sandTexture.ts`).
+     - **Kept:**
+       - the rolling whitewater and foam (28638d93, 2ab9598f, f6225926);
+       - the draining foam's bubbles and gaps;
+       - the wind-carried crest spray (`crestSpray.ts`);
+       - the sand, wetness, footfalls, Medão and shore work.
+     - Bringing either reverted piece back needs his word.
+
 ## Surfer track — where it actually is
 
 **Every rider-side lever is measured and spent.** 360+ runs an arm, falls unchanged in all of them.
