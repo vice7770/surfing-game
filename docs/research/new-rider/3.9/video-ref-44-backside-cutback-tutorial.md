@@ -184,6 +184,6 @@ were small, so angles below are rough, about ±15°.
 **For the game** (a cutback, which the map files under turns):
 - **What has to happen in order:** look back, fold, lie over the inside rail, push the legs out, then swing the arm and the
   shoulders for the turn back.
-- **The closest thing we have** is Compress, then letting go of it. The push at the end of the lean is the part to test: our
-  board loses its balance when the body rises while it leans.
+- **The closest thing we have** is Compress, then letting go of it. Letting go while the board still leans is the part to
+  test. I know of no measurement of it yet.
 - **Its speed can't be taken from this clip.** The moving parts are slowed by an unknown amount.
