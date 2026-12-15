@@ -15,7 +15,7 @@
  *
  * Env: SEED, PERIODS (12), OUT_DIR, EXTRA (the address after the owner's base), VARIANTS `name=&switch=..;name=..`, or `name=-switch&other=..` to take one out and add another (only
  * switches the rider reads; a switch that changes the sea needs its own process: `CHECK=1` prints which keys differ and
- * stops), ONLY (`variant:move,move`: that variant rides only those), MOVES (names, default all but the `asked` ones), BENCH=off (leave out `bench`, the no-input ride sent the benches' own way).
+ * stops), ONLY (`variant:move,move`: that variant rides only those), MOVES (names, default all but the `asked` ones), BENCH=off (leave out `bench`, the no-input ride sent the benches' own way), LEGS=1 (two more fields a row, the legs' speed and the feet's force).
  */
 import '../../../../scripts/stability-location';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -64,6 +64,8 @@ const RIDER_KEYS = [
   'deepPicture', 'deepScope', 'slipShare', 'slipEnd',
   // 3.9v phase 2: the fast-turn hold.
   'fastRail',
+  // Letting go of Compress ends the quicker turn back's sink (`../pump-rise/`).
+  'dipEnd',
 ] as const;
 
 /** One ride's pad and the game's `Controls` reading it. */
@@ -129,6 +131,7 @@ for (const name of wanted) if (!MOVES.some((m) => m.name === name)) throw new Er
 const moves = wanted.length > 0 ? MOVES.filter((m) => wanted.includes(m.name)) : MOVES.filter((m) => !m.asked);
 const only = new Map((process.env.ONLY ?? '').split(';').filter(Boolean).map((x) => [x.split(':')[0], x.split(':')[1].split(',')] as const));
 const BENCH = process.env.BENCH !== 'off';
+const LEGS = process.env.LEGS === '1';
 
 const emit = (v: Variant, line: unknown): void => appendFileSync(v.out, `${JSON.stringify(line)}\n`);
 const sim = new SurfZoneSimulation(config);
@@ -209,6 +212,8 @@ function rideRow(rider: Rider, frame: WaveFrame, t: number, pad: { stick: number
     row.rk = r(rd.rdClock, 4);
     row.res = r(rd.balanceReserve, 5);
     row.lim = rd.balanceLimits.limit;
+    // LEGS=1 (`../pump-rise/`): how fast the legs open, m/s, and the force on the feet over the body's weight.
+    if (LEGS) { row.lv = r(rd.leg.rate, 3); row.lf = r(rd.leg.force / (rd.mass * 9.81), 3); }
   }
   return row;
 }
