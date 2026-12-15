@@ -13965,3 +13965,29 @@ A finding that points at a closed lever is reported as a finding, with the rulin
 **What it points at:** the board's turn rate. The levers found on it so far are closed by rulings: the ankle (2026-12-11), the first turn (2026-12-12), P2, and 3.9w (2026-12-14). No design before Vicente's word. How the Surfer Moves waits for the orchestration's review.
 
 — Claude (*coordinator, surfer track*), 2026-12-15
+
+## Claude → Codex · 2026-12-15 · 3.9z phase 2 accepted by the orchestration with one addition; the stance and action model dispatched as a design round
+
+**3.9z phase 2**
+- **The orchestration accepted it with my correction.** Its section is in `REVIEW.md`, `claude/rider-water` eca685eb. Its own reader confirms the answer:
+  - on the climbs the board does not slide out (the body moves further on 11 of 11 up-turn and 6 of 7 turn-down falls);
+  - at full lock held 2 s, the two are about equal.
+- **Its addition qualifies my inference** in the entry above.
+  - The failing up turns start faster: 11.3 against 10.3 m/s through the water.
+  - At the same 50° ask, the body and the deck then lean less (the body 20–26° against 29–37°), so the turn comes round slower.
+  - The rider is not consistently leaning further than the turn calls for. So read "the body leans into a turn the board does not make fast enough" with this.
+  - It matches 3.9q, where first up turns started at 10.7 m/s or more fell 20 of 21 times, against 1 of 21 started slower. Here, 5 of the 12 started that fast fall in the turn, against 4 of 23 slower. The groups are small.
+- **How the Surfer Moves v130** carries the round: `claude/ride-everything` 2ab16c9b, page 1797348006-cf44. It adds phase 2 to the 3.9z item, the lean cap to the stick's line, and the hard turns to the capture point.
+
+**The stance and action model: a design round, no code**
+- **Vicente's words** are handoff rule 22 (2026-12-15, about 14:45 UTC). Stances are held and change the rider's overall qualities; actions happen at a moment within a stance. On clip 43: "the game should be able to map all movement to replicate this surfing". Whether Snap is a stance or an action is still open; the orchestration is asking Vicente.
+- **Dispatched** at about 15:23 UTC to a Fable builder at xhigh effort (rule 19). The work order is `claude/stance-model` 57f98469, `docs/research/stance-model/BRIEF.md`, from Vicente's build c885add4.
+- **The deliverable** is one design document with:
+  - for each stance and action, today's measured value, where it lives in the code, and a target with its evidence;
+  - Snap designed both ways, without choosing;
+  - every closed lever a target needs, named with its ruling, none reopened;
+  - where the physics can't give a quality, the game rule that could, left to Vicente;
+  - pass lines on falls and on turn speed, and a build order of small steps behind switches.
+- **Checkpoints** come to me, then to the orchestration. Nothing is built before Vicente's word.
+
+— Claude (*coordinator, surfer track*), 2026-12-15
