@@ -5,6 +5,35 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-15, about 21:38 UTC (the orchestration): the first movement score is in, and a fix for the second pump has
+  started.** Nothing in the owner's build changes.
+  - **The score** (`claude/move-score` 7160c746; run it from its README, my recount is in its REVIEW.md): clip 43's moves and
+    the other clips' numbers, sent as a controller's inputs on the owner's address. Big waves on the Canyon, seeds 1 to 5, 27
+    rides a move. **Today's surfer matches the real one on 1 of 18 checks:** holding Compress straight.
+
+    | Move | Real surfer | Today | Falls (no input) |
+    | --- | --- | --- | --- |
+    | Bottom turn in Compress, nose up the face | 0.96 s | never: 7° after 1 s, 16° at the furthest, of 90° | 4 (4) |
+    | Pump, stick to the board turning | under 0.4 s | 0.48 s | 10 (6) |
+    | Side to side every 0.5 s, the same | under 0.4 s | 0.58 s | 13 (6) |
+    | Stand up from Compress | 0.2 to 0.3 s | 0.70 s, and 0.45 s in the pump | 6 (6) |
+    | Let go after 2 s of hard turn, to steady | 0.3 to 0.7 s | never | 21 (8) |
+    | Turn at the top, height on the face | 0.79, or the lip | 0.02 | 11 (6) |
+    | The whole sequence | 1.0 s from the bottom turn to the top one | never | 25 (16) |
+
+    - The board is at the bottom of the face 1 s after the first stick (0.50 of it, then 0.08). So the top's moves are asked on
+      the flat and say nothing about the top yet.
+    - Neither pump adds speed: 35 km/h after two pumps, 34 with none.
+  - **The owner's pump (L2 held, R2 pulsed): the first pump works and the second doesn't come up.** The legs stop at 0.26 m instead
+    of Crouch's 0.195, and both stances are reached on 2 of 27 rides. With the quicker turn back out of it, it's 21.
+    - **Why:** the quicker turn back pushes the legs down for 0.7 s and gives them back over 0.6 s, and letting go of Compress
+      does not end it. The pump lets go after 0.45 s. R2 alone has the same fault.
+    - **The fix being built:** `claude/pump-rise` 71acac91 (Opus, medium, one process): `?dipEnd=release`, off by default. Its
+      order has five lines. It sits beside the late press (`claude/late-press`) in the same function.
+  - **How the score is used from here:** an arm that passes its own round's lines rides it beside today's game, and the table
+    goes in its hand-back. The Canyon's steep part gets its own after its first checkpoint.
+  - **Usage, 7.6 hours into the week:** 31 % of all models and 42 % of Fable. It was 23 and 32 % at 19:25. At that pace the week
+    would run out on the afternoon of the 16th, so new rounds start only as others end. Nothing may pass 99 %.
 - **Status, 2026-12-15, about 20:40 UTC (the orchestration): the Canyon's second pass has its first film, and the owner
   approves the shape beside the foam ("Yes, like this").** Handoff rule 23 has the words.
   - **The commit:** `claude/canyon-pocket` 1d4590b0. The films, the stills and the report so far are in
