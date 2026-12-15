@@ -1,0 +1,9 @@
+# W5 phase C shape line: sections through the board, tS 2.0-6.0 s; game / reference at the same points
+| arm, faces | sections | chord 0-1 m deg | chord 1-2 m deg | crest radius m | steepest deg at m | H/d |
+|---|---|---|---|---|---|---|
+| off, not breaking | 469 (22 rides) | 3.8 / 21.8 | 11.8 / 24.4 | 8.08 / 1.25 | 18.7 at 3.75 / 26.3 at 0.75 | 0.76 |
+| off, breaking | 499 (33 rides) | 3.8 / 22.1 | 11.6 / 25.3 | 7.73 / 1.23 | 19.8 at 4.50 / 26.8 at 0.75 | 0.77 |
+| ref, not breaking | 76 (9 rides) | 13.1 / 12.5 | 22.8 / 21.1 | 2.12 / 2.26 | 23.9 at 1.50 / 21.3 at 1.50 | 0.68 |
+| ref, breaking | 32 (2 rides) | 17.4 / 16.0 | 24.2 / 22.9 | 1.58 / 1.75 | 26.7 at 1.25 / 23.3 at 1.25 | 0.71 |
+| half, not breaking | 301 (16 rides) | 9.2 / 14.7 | 18.3 / 22.5 | 3.09 / 1.90 | 19.7 at 2.00 / 22.7 at 1.50 | 0.70 |
+| half, breaking | 441 (26 rides) | 11.2 / 21.6 | 18.8 / 24.6 | 2.56 / 1.26 | 20.0 at 1.75 / 26.2 at 0.75 | 0.75 |
