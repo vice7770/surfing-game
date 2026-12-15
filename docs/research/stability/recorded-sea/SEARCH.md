@@ -252,3 +252,34 @@ and its own costs (nothing is tuned), for the picture plus the law's slope at th
 2. `Gh` reaches 30° at least 0.3 s sooner than today on the 2 s turn and stops within 8° of the ask in the median turn; the board is at least 10° further at +1.5 s.
 3. The first wrong-way swing of the board is deeper, by 1 to 3°.
 4. Falls: `Gh40` and `Ga40` fall no more than today (3 balance, 11 before 2 s) on sea 1. If every `G` arm falls clearly more, the law does not hold in the rides it makes, and it has to be fitted again on those rides before anything else is tried.
+
+### What sea 1 said, and the lines for the other seas (written at 23:29 UTC; read by then: sea 1 for all ten arms, sea 4 for `Lc40` and `Lc35`)
+
+Sea 1, 40 rides an arm, run-aways / balance falls / stalls / falls before 2 s; then the 2 s turn against today: 30° sooner by, and further round by at +1.0, +1.5 and +3.0 s.
+
+| | falls | 30° sooner | +1.0 s | +1.5 s | +3.0 s |
+| --- | --- | --- | --- | --- | --- |
+| today | 3 / 3 / 26 / 11 | | | | |
+| `L` | 7 / 18 / 17 / 5 | 0.26 s | 8.2° | 27.0° | |
+| `Lc40` | 1 / 3 / 32 / 5 | 0.18 | 5.3 | 8.7 | −8.4° |
+| `Lc35` | 0 / 2 / 33 / 5 | 0.08 | 3.7 | 2.2 | −16.8 |
+| `Gh` | 3 / 20 / 5 / 14 | 0.50 | 16.2 | | |
+| `Gh40`, `Gh35` | 2 / 15 / 10 / 14, 6 / 14 / 13 / 12 | 0.40, 0.35 | 13.3, 9.5 | 16.8, 11.3 | , 6.3 |
+| `Ga` | 9 / 16 / 18 / 6 | 0.34 | 6.4 | 40.3 | |
+| **`Ga40`** | **1 / 2 / 33 / 5** | 0.29 | 5.0 | 10.6 | 26.6 |
+| **`Ga35`** | **0 / 0 / 35 / 5** | 0.18 | 3.7 | 2.7 | −9.3 |
+
+- **The falls before 2 s say little here:** 7 of the 11 are one wave (number 8), where the law's riders last 0.6 s longer and then stall at 2.2 s.
+- Gains made where the board is (`Gh`) fall far more. Gains made where the aim is (`Ga`) do not. Expectation 4 holds for `Ga40` and fails for `Gh40`.
+- Sea 4, which the law never saw: `Lc35` 0 / 1 against today's 7 / 9 of 32, `Lc40` 6 / 8.
+
+**Four arms go on: `Ga40`, `Ga35`, `Lc40`, `Lc35`, on seas 2 to 5.** Beside them today's balance asked for the same 40 and 35° (`c40`, `c35`), so that what the law does can be told from what the smaller ask does. The law was fitted to seas 1 to 3; seas 4 and 5 are its test.
+
+**An arm is worth building if, over seas 2 to 5 together,**
+1. its balance falls and its run-aways are each at most half of today's, with the falls before 2 s and the lasting rides no worse by more than 3;
+2. on the 2 s turn 30° comes at least 0.07 s sooner on two thirds of the pairs, and the heading at +1.0 and +1.5 s is no less than today's;
+3. it does better than today's balance asked for the same lean, on falls or on the turn, and no worse on the other;
+4. seas 4 and 5 alone do not turn any of these round.
+
+The heading after the stick is let go is read beside the lines and said first: an ask of 35° turns less there by its size alone, and Vicente has to choose that with eyes open.
+
