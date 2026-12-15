@@ -1,0 +1,34 @@
+
+== T1 (stick from tS 1.0 to 2.0), seeds 1 to 5
+  off   rides 150 {'balance': 22, 'lasting': 16, 'stall': 75, 'takeoff': 37} run-aways (R1) 5
+  on    rides 150 {'balance': 4, 'lasting': 17, 'stall': 94, 'takeoff': 35} run-aways (R1) 0
+  early rides 150 {'balance': 6, 'lasting': 18, 'stall': 93, 'takeoff': 33} run-aways (R1) 0
+  early against on, 150 rides in both; rides that change class:
+     stall -> lasting: 1
+     takeoff -> balance: 2
+     stalls that are postponed falls (the control lost the ride earlier, to the catch or the balance): 0
+  on's run-aways 0: in early they are {'balance': 0, 'lasting': 0, 'other': 0, 'stall': 0, 'takeoff': 0}; still a run-away 0
+  rides that fall 0.25 s or more sooner in early: 2 [(1, 'hisway:revR', 9, 7.1167, 6.5667), (4, 'hisway:left', 8, 7.15, 6.85)]
+  rides with the same end time in both: 102 of 150
+  the turn, paired (early; on; median of the paired differences; pairs; pairs where early is lower):
+     heading at +1.5 s, deg                 13.51;   15.78;  -0.05; 111; lower in 56 (by more than 2: 25)
+     heading 1 s after the release, deg      8.26;    9.68;  -0.01; 109; lower in 56 (by more than 2: 21)
+     peak yaw rate, deg/s                   44.27;   47.11;  +0.00; 109; lower in 44 (by more than 2: 28)
+     speed at +1.5 s, m/s                   10.18;   10.18;  +0.00; 111; lower in 21 (by more than 2: 0)
+
+== T2 (stick from tS 1.0 to 3.0), seeds 1 to 5
+  off   rides  60 {'balance': 25, 'lasting': 3, 'stall': 17, 'takeoff': 15} run-aways (R1) 4
+  on    rides  60 {'balance': 18, 'lasting': 3, 'stall': 25, 'takeoff': 14} run-aways (R1) 7
+  early rides  60 {'balance': 9, 'lasting': 3, 'stall': 35, 'takeoff': 13} run-aways (R1) 1
+  early against on, 60 rides in both; rides that change class:
+     balance -> stall: 10
+     takeoff -> balance: 1
+     stalls that are postponed falls (the control lost the ride earlier, to the catch or the balance): 10
+  on's run-aways 7: in early they are {'balance': 1, 'lasting': 0, 'other': 0, 'stall': 6, 'takeoff': 0}; still a run-away 1
+  rides that fall 0.25 s or more sooner in early: 3 [(1, 'hisway:right', 9, 5.8833, 5.6), (2, 'hisway:left', 5, 5.15, 4.9), (5, 'hisway:right', 14, 6.5833, 6.2833)]
+  rides with the same end time in both: 28 of 60
+  the turn, paired (early; on; median of the paired differences; pairs; pairs where early is lower):
+     heading at +1.5 s, deg                 18.42;   20.45;  -0.36;  41; lower in 22 (by more than 2: 12)
+     heading 1 s after the release, deg     52.81;   66.42;  -4.92;  35; lower in 29 (by more than 2: 23)
+     peak yaw rate, deg/s                   84.28;   98.47;  -1.27;  35; lower in 19 (by more than 2: 17)
+     speed at +1.5 s, m/s                   10.22;   10.20;  +0.00;  41; lower in 13 (by more than 2: 0)

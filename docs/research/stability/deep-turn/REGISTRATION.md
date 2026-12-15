@@ -189,3 +189,21 @@ b0aefce4: the lean at 44.5° or more, read at z + 0.1 s) and is tested as regist
   the last one); and a second pass of 30° inside a deep lean. This changes no count of §4.
 - **M4 has failed on seeds 1 to 5** (`tools/ledger.py`: the rest less δ\* over z to z + 0.3 s is −0.051 rad on the
   climbs' falls and −0.047 on their come-backs; 5 of 12 falls above the come-backs' median). It is reported as it is.
+
+## Amendment A3, 2026-12-15, 17:55 UTC: a wrong count in §2, and three readings that were not registered
+
+*Written before any row of seeds 6 to 10 is read.*
+
+- **R1's count in §2 was wrong.** I quoted 21 (T2 7, C 14), which is the coordinator's rule (the lean's size half a second
+  before the fall's time). By §2's own wording (the lean toward the side it has on the last standing step, 30 steps
+  before that step) it is **19 (T2 7, C 12)**. Both readers agree (`tools/recount.py`, `tools/second.py`). The two left
+  out: seed 2 `hisway:climb` wave 7 (34.9° at 30 steps before the last standing step, 35.2° one step later) and seed 4
+  `hisway:climb1` wave 3 (53.6° one way half a second before, and it falls on the other side). The wording stands. The
+  coordinator's count is given beside it everywhere.
+- **Not registered, and said so wherever they are used:**
+  - `tools/stick.py`: the deep leans by how soon the stick is let go after z, split by the held sign. It came out of
+    seeds 1 to 5. On seeds 6 to 10 it is read unchanged.
+  - `tools/early39v.py`: `fastRail=early` beside `fastRail=on` on 3.9v phase 2's saved rows (T1 and T2, seeds 1 to 5),
+    with this round's classes and R1.
+  - `aim.ts`: the balance's own steady turn at full stick on Vicente's address, computed from the design code with no
+    ride (3.8d's `steady-metres.ts` with this address's weights).

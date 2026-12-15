@@ -52,21 +52,25 @@ def episodes(e, end):
 tot = collections.Counter()
 for name in ('T1', 'T2', 'C'):
     R = load(src, name, seeds, kinds=('f', 'o'))
-    C = collections.Counter(); deep = []; shallow = []; ep = collections.Counter(); epr = []
+    C = collections.Counter(); deep = []; shallow = []; ep = collections.Counter(); epr = []; r1 = []
     for key, e in sorted(R.items()):
         c, t = fall_class(e); C[c] += 1
         end = t if t is not None else 8
         if c == 'balance':
             bk = val(e['o'], t - 0.5, 'bank')
             (deep if bk is not None and abs(bk) >= 35 else shallow).append((key, t, bk))
+            # R1, the registered wording: the lean toward the side it has on the last standing step, 30 steps before that step
+            ko = sorted(e['o']); last = ko[-1]; sd = 1 if e['o'][last]['bank'] > 0 else -1
+            if last - 30 in e['o'] and sd * e['o'][last - 30]['bank'] >= 35: r1.append(key)
         if name != 'T1':
             for t0, up, sg in episodes(e, end):
                 ep['back under 30' if up is not None else 'fell first'] += 1; epr.append((key, round(t0, 2), up, c, t))
     print(f'== {name}: {len(R)} rides', dict(C))
     print(f'   balance falls: lean of 35 deg or more half a second before {len(deep)}, under {len(shallow)}')
+    print(f'   run-aways by the registered wording (R1: toward the side of the last standing step, 30 steps before it): {len(r1)}; in the coordinator\'s count and not in R1: {sorted(k[1:] for k, t, b in deep if k not in r1)}; in R1 only: {sorted(k[1:] for k in r1 if k not in [d[0] for d in deep])}')
     if name != 'T1':
         print('   leans of 45+:', dict(ep))
-        tot['bal'] += C['balance']; tot['deep'] += len(deep); tot['shallow'] += len(shallow); tot['back'] += ep['back under 30']; tot['fell'] += ep['fell first']
+        tot['r1'] += len(r1); tot['bal'] += C['balance']; tot['deep'] += len(deep); tot['shallow'] += len(shallow); tot['back'] += ep['back under 30']; tot['fell'] += ep['fell first']
         fe = [x for x in epr if x[2] is None]
         print('   the leans that fell first, by the ride\'s class:', dict(collections.Counter(x[3] for x in fe)))
         dk = {k for k, t, b in deep}
