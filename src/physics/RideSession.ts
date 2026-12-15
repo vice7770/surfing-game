@@ -319,6 +319,8 @@ export interface RideSessionOptions {
   fastRail?: 'on' | 'early';
   /** Both stances held, the deeper one counts (`AttachedRiderOptions.bothHeld`) — the `?bothHeld` dev switch. */
   bothHeld?: 'deeper';
+  /** The turn back when Compress comes a moment late (`AttachedRiderOptions.lateDip`) — the `?lateDip` dev switch. */
+  lateDip?: 'on';
   /** Where the hydrostatic support points (step 3.3d; `BoardBodyOptions.buoyFrame`): 'hull' (the `?buoyFrame=hull` dev switch); by default the water-surface normal. */
   buoyFrame?: 'hull';
   /**
@@ -478,6 +480,7 @@ export class RideSession {
       ...(options.slipEnd ? { slipEnd: options.slipEnd } : {}),
       ...(options.fastRail ? { fastRail: options.fastRail } : {}),
       ...(options.bothHeld ? { bothHeld: options.bothHeld } : {}),
+      ...(options.lateDip ? { lateDip: options.lateDip } : {}),
       ...(options.snapUpturn ? { snapUpturn: options.snapUpturn } : {}),
     });
     this.swimOld = options.swim === 'old';

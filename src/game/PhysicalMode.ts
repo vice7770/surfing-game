@@ -746,6 +746,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...fastRailSwitch(),
     // `?bothHeld=deeper`: with the crouch and Compress both held, Compress's own pieces run while it is the deeper, opt-in, to ride.
     ...bothHeldSwitch(),
+    // `?lateDip=on`: the quicker turn back also starts when Compress comes up to 0.2 s after the stick crosses, opt-in, to ride.
+    ...lateDipSwitch(),
     // `?slipAim=loose|game|both`: the balance's slip — its cost relaxed, its aim at the game's, or both (step 3.6s),
     // opt-in, to ride.
     ...slipAimSwitch(),
@@ -2012,6 +2014,15 @@ export function fastRailSwitch(search?: string): { fastRail?: 'on' | 'early' } {
  */
 export function bothHeldSwitch(search?: string): { bothHeld?: 'deeper' } {
   return devParam('bothHeld', search)?.trim() === 'deeper' ? { bothHeld: 'deeper' } : {};
+}
+
+/**
+ * The `?lateDip=on` dev switch (`SurfZoneConfig.lateDip`; `docs/research/stability/late-press/`): with
+ * `?reverseDip=sink-pace-compress`, a reversal that finds Compress not held waits 0.2 s for it. Only the one value, as
+ * written; anything else, off: the turn back starts only with Compress down as the stick crosses, as today.
+ */
+export function lateDipSwitch(search?: string): { lateDip?: 'on' } {
+  return devParam('lateDip', search)?.trim() === 'on' ? { lateDip: 'on' } : {};
 }
 
 /**

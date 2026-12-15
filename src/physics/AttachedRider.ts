@@ -458,6 +458,8 @@ const BOARD_FIRST_DELAY = 6;
 const REVERSE_DIP_HALF = 0.5;
 const REVERSE_DIP_LOW = 0.7;
 const REVERSE_DIP_RETURN = 0.6;
+/** `lateDip`: how long a reversal that found Compress not held waits for it, s (the work order's 0.2 s). */
+export const LATE_DIP_WAIT = 0.2;
 const REVERSE_DIP_HOME = 0.005;
 /**
  * **Step 3.8u (`entryPace`): the turn's entry through the body** (`docs/research/stability/entry-pace/`, its REGISTRATION.md).
@@ -2276,6 +2278,15 @@ export interface AttachedRiderOptions {
    * Opt-in, off by default, pinned off for online rooms. Off, any crouch held turns those pieces off, as today.
    */
   bothHeld?: 'deeper';
+  /**
+   * **The turn back when Compress comes a moment late** (`?lateDip=on`; `docs/research/stability/late-press/`). It acts only
+   * with `reverseDip: 'sink-pace-compress'`. A reversal that finds Compress not held is remembered for LATE_DIP_WAIT s. If
+   * Compress becomes the stance held (`AttachedRider.compressHeld`) within that time, with the stick still past its deadband
+   * on the new side and Snap not held, the turn back starts on that step as if the stick had crossed then: the same clocks,
+   * sink and pace. Once a reversal; the stick leaving the new side, Snap or the time forgets it. No depth, pace or limit
+   * changes. Opt-in, off by default, pinned off for online rooms.
+   */
+  lateDip?: 'on';
 }
 
 /** The rider's phase: a posture, or lying back down after a failed pop-up. */
@@ -2863,12 +2874,17 @@ export class AttachedRider {
   private readonly rdSink: boolean = false;
   /** Step 3.8t (`'sink-pace-compress'`): V2 only at a reversal with Compress held (not the crouch). */
   private readonly rdCompressOnly: boolean = false;
+  /** `lateDip: 'on'`: a reversal the gate stopped may still start when Compress comes within LATE_DIP_WAIT. */
+  private readonly rdLateOn: boolean = false;
   private readonly rdPaced: boolean = false;
   private readonly rdUpOn: boolean = false;
   /** Step 3.8r: the stick's last side past the deadband, the time since it left it (s), the reversal's new side (0 none). */
   private rdLastSide = 0;
   private rdSinceOut = 0;
   private rdSide = 0;
+  /** `lateDip`: the side of the reversal remembered (0 none) and the time since it (s). */
+  private rdLateSide = 0;
+  private rdLateClock = 0;
   /** Step 3.8r: the pace doubled now; the let-go's clock (s since the reversal, −1 idle). */
   private rdPace = false;
   private rdUp = -1;
@@ -3508,6 +3524,7 @@ export class AttachedRider {
       this.rdUpOn = options.reverseDip === 'up-pace';
       // Step 3.8t: V2's parts (the sink and the doubled pace), gated at the reversal to Compress held.
       this.rdCompressOnly = options.reverseDip === 'sink-pace-compress';
+      this.rdLateOn = this.rdCompressOnly && options.lateDip === 'on';
     }
     // Step 3.8u: read only as its values; anything else leaves the entry as it ships. The probe-only knob
     // `entryNoPace` (`wobbleKnobs.ts`, read by no address) takes U1's pace away: U1's sink alone, 3.8q's E2 (the port control).
@@ -5299,7 +5316,8 @@ export class AttachedRider {
    * let go (`'up-pace'`). The stick leaving the new side starts the sink's return, ends the let-go and the doubled pace;
    * Snap ends all three at once. A new reversal during the return starts the sink again. With `'sink-pace-compress'`
    * (step 3.8t) a reversal without Compress held (not the crouch) on its frame is counted and does nothing else: no
-   * sink, no doubled pace, and a sink already running goes on as it was.
+   * sink, no doubled pace, and a sink already running goes on as it was. With `lateDip: 'on'` that reversal is remembered
+   * for LATE_DIP_WAIT, and Compress held within it starts the turn back on its own step, as if the stick had crossed then.
    */
   private reverseDipStick(h: number): void {
     const side = Math.abs(this.steer) > STEER_DEADBAND ? Math.sign(this.steer) : 0;
@@ -5317,6 +5335,16 @@ export class AttachedRider {
       this.rdLastSide = side;
       this.rdSinceOut = 0;
     }
+    // `lateDip`: the reversal remembered ages, is forgotten, or starts now. Off, the side stays 0 and nothing here runs.
+    let late = false;
+    if (this.rdLateSide !== 0) {
+      this.rdLateClock += h;
+      if (side !== this.rdLateSide || this.snapping > 0 || this.rdLateClock > LATE_DIP_WAIT + 1e-9) this.rdLateSide = 0;
+      else if (this.compressHeld) {
+        late = true;
+        this.rdLateSide = 0;
+      }
+    }
     if (this.snapping > 0) {
       this.rdClock = -1;
       this.rdReturnAt = -1;
@@ -5327,9 +5355,14 @@ export class AttachedRider {
       // Step 3.8t: the gate closed (standing tall or in the crouch): counted only; the clocks run on as without it.
       p.n += 1;
       if (this.rdClock >= 0) this.rdClock += h;
-    } else if (reversal) {
+      if (this.rdLateOn) {
+        this.rdLateSide = side;
+        this.rdLateClock = 0;
+      }
+    } else if (reversal || late) {
       this.rdSide = side;
-      p.n += 1;
+      // A late start was counted when the stick crossed.
+      if (reversal) p.n += 1;
       this.rdPace = this.rdPaced;
       if (this.rdUpOn && this.compressHeld) this.rdUp = 0;
       if (this.rdSink) {
@@ -5508,6 +5541,7 @@ export class AttachedRider {
     this.rdLastSide = 0;
     this.rdSinceOut = 0;
     this.rdSide = 0;
+    this.rdLateSide = 0;
     this.rdPace = false;
     this.rdUp = -1;
     this.rdClock = -1;

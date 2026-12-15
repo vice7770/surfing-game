@@ -252,6 +252,8 @@ const RIDER_KEYS = [
   'fastRail',
   // Both stances held, the deeper one counts (`?bothHeld=deeper`).
   'bothHeld',
+  // The turn back when Compress comes a moment late (`?lateDip=on`).
+  'lateDip',
 ] as const;
 function organicMode(): void {
   const SEED = Number(process.env.SEED ?? 1);

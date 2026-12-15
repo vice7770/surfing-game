@@ -652,6 +652,12 @@ export interface SurfZoneConfig {
    */
   bothHeld?: 'deeper';
   /**
+   * `RideSessionOptions.lateDip` (`docs/research/stability/late-press/`): with `reverseDip: 'sink-pace-compress'`, the turn
+   * back also starts when Compress comes up to 0.2 s after the stick crosses. The `?lateDip` dev switch, opt-in, to ride;
+   * online rooms run the default.
+   */
+  lateDip?: 'on';
+  /**
    * 'on': the pop-up cue the player is shown waits until the board can carry a stand, its speed through the water at
    * least `CUE_LATER_SPEED` while the shipped cue is lit (step 3.5u; `takeOffCue.ts` `playerCue`,
    * `docs/research/new-rider/3.5/cue-later.md`). The ride status's `cue` only: the rider's own cue (the paddle sprint)
