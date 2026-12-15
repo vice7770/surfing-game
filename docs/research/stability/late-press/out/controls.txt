@@ -1,0 +1,82 @@
+--- seed 1: 13 waves, 90 rides with a stand, an arm
+pass  s1 R2 off: bothHeld deeper, lateDip None, deepen None, reverseDip sink-pace-compress; asked but not in the config: {'seaGuard': None, 'foamAlbedo': None, 'frameCap': None, 'beachWalk': None, 'walkGait': None}
+pass  s1 R2 on: bothHeld deeper, lateDip on, deepen None, reverseDip sink-pace-compress; asked but not in the config: {'seaGuard': None, 'foamAlbedo': None, 'frameCap': None, 'beachWalk': None, 'walkGait': None}
+pass  s1 R0 off hisway:rev: 11183 rows against 3.9z phase 2, 0 differ
+pass  s1 R0 off hisway:revR: 11602 rows against 3.9z phase 2, 0 differ
+pass  s1 R0 on hisway:rev: 11183 rows against 3.9z phase 2, 0 differ
+pass  s1 R0 on hisway:revR: 11602 rows against 3.9z phase 2, 0 differ
+pass  s1 L3 on = off, the drives with R2 down before the crossing: 67906 rows, 0 differ
+pass  s1 L3 off = today (b4a0dd21), every drive: 210246 rows, 0 differ
+pass  s1 R1, R2 l2 m05: rides 10, up at the crossing 7, up at the press 7, pressed -4 steps 2, off starts 7, off starts 0 steps after the crossing 7, on starts 7, on starts 0 steps after the crossing 7, R1 rows 8190, R1 differ 0, fell before the crossing 3, pressed -3 steps 5; first row that differs, steps from the press: {'none': 7}
+pass  s1 R1, R2 l2 p05: rides 10, up at the crossing 7, up at the press 7, pressed 3 steps 7, on starts 7, on starts 3 steps after the crossing 7, R1 rows 8630, R1 differ 0, fell before the crossing 3; first row that differs, steps from the press: {0: 7}
+pass  s1 R1, R2 l2 p10: rides 10, up at the crossing 7, up at the press 7, pressed 6 steps 7, on starts 7, on starts 6 steps after the crossing 7, R1 rows 8840, R1 differ 0, fell before the crossing 3; first row that differs, steps from the press: {0: 7}
+pass  s1 R1, R2 l2 p20: rides 10, up at the crossing 7, up at the press 6, pressed 12 steps 6, on starts 6, on starts 12 steps after the crossing 6, R1 rows 7940, R1 differ 0, fell before the crossing 3, fell before the press 1; first row that differs, steps from the press: {0: 6}
+pass  s1 R1, R2 r2 m05: rides 10, up at the crossing 7, up at the press 7, pressed -4 steps 2, off starts 7, off starts 0 steps after the crossing 7, on starts 7, on starts 0 steps after the crossing 7, R1 rows 8190, R1 differ 0, fell before the crossing 3, pressed -3 steps 5; first row that differs, steps from the press: {'none': 7}
+pass  s1 R1, R2 r2 p05: rides 10, up at the crossing 7, up at the press 7, pressed 3 steps 7, on starts 7, on starts 3 steps after the crossing 7, R1 rows 8630, R1 differ 0, fell before the crossing 3; first row that differs, steps from the press: {0: 7}
+pass  s1 R1, R2 r2 p10: rides 10, up at the crossing 7, up at the press 7, pressed 6 steps 7, on starts 7, on starts 6 steps after the crossing 7, R1 rows 8840, R1 differ 0, fell before the crossing 3; first row that differs, steps from the press: {0: 7}
+pass  s1 R1, R2 r2 p20: rides 10, up at the crossing 7, up at the press 6, pressed 12 steps 6, on starts 6, on starts 12 steps after the crossing 6, R1 rows 7940, R1 differ 0, fell before the crossing 3, fell before the press 1; first row that differs, steps from the press: {0: 6}
+--- seed 2: 16 waves, 144 rides with a stand, an arm
+pass  s2 R2 off: bothHeld deeper, lateDip None, deepen None, reverseDip sink-pace-compress; asked but not in the config: {'seaGuard': None, 'foamAlbedo': None, 'frameCap': None, 'beachWalk': None, 'walkGait': None}
+pass  s2 R2 on: bothHeld deeper, lateDip on, deepen None, reverseDip sink-pace-compress; asked but not in the config: {'seaGuard': None, 'foamAlbedo': None, 'frameCap': None, 'beachWalk': None, 'walkGait': None}
+pass  s2 R0 off hisway:rev: 24809 rows against 3.9z phase 2, 0 differ
+pass  s2 R0 off hisway:revR: 23620 rows against 3.9z phase 2, 0 differ
+pass  s2 R0 on hisway:rev: 24809 rows against 3.9z phase 2, 0 differ
+pass  s2 R0 on hisway:revR: 23620 rows against 3.9z phase 2, 0 differ
+pass  s2 L3 on = off, the drives with R2 down before the crossing: 120877 rows, 0 differ
+pass  s2 R1, R2 l2 m05: rides 16, up at the crossing 14, up at the press 14, pressed -4 steps 4, off starts 14, off starts 0 steps after the crossing 14, on starts 14, on starts 0 steps after the crossing 14, R1 rows 16380, R1 differ 0, pressed -3 steps 10, fell before the crossing 2; first row that differs, steps from the press: {'none': 14}
+pass  s2 R1, R2 l2 p05: rides 16, up at the crossing 14, up at the press 14, pressed 3 steps 14, on starts 14, on starts 3 steps after the crossing 14, R1 rows 17260, R1 differ 0, fell before the crossing 2; first row that differs, steps from the press: {0: 14}
+pass  s2 R1, R2 l2 p10: rides 16, up at the crossing 14, up at the press 14, pressed 6 steps 14, on starts 14, on starts 6 steps after the crossing 14, R1 rows 17680, R1 differ 0, fell before the crossing 2; first row that differs, steps from the press: {0: 14}
+pass  s2 R1, R2 l2 p20: rides 16, up at the crossing 14, up at the press 14, pressed 12 steps 14, on starts 14, on starts 12 steps after the crossing 14, R1 rows 18520, R1 differ 0, fell before the crossing 2; first row that differs, steps from the press: {0: 14}
+pass  s2 R1, R2 r2 m05: rides 16, up at the crossing 14, up at the press 14, pressed -4 steps 4, off starts 14, off starts 0 steps after the crossing 14, on starts 14, on starts 0 steps after the crossing 14, R1 rows 16380, R1 differ 0, pressed -3 steps 10, fell before the crossing 2; first row that differs, steps from the press: {'none': 14}
+pass  s2 R1, R2 r2 p05: rides 16, up at the crossing 14, up at the press 14, pressed 3 steps 14, on starts 14, on starts 3 steps after the crossing 14, R1 rows 17260, R1 differ 0, fell before the crossing 2; first row that differs, steps from the press: {0: 14}
+pass  s2 R1, R2 r2 p10: rides 16, up at the crossing 14, up at the press 14, pressed 6 steps 14, on starts 14, on starts 6 steps after the crossing 14, R1 rows 17680, R1 differ 0, fell before the crossing 2; first row that differs, steps from the press: {0: 14}
+pass  s2 R1, R2 r2 p20: rides 16, up at the crossing 14, up at the press 12, pressed 12 steps 12, on starts 12, on starts 12 steps after the crossing 12, R1 rows 15880, R1 differ 0, fell before the crossing 2, fell before the press 2; first row that differs, steps from the press: {0: 12}
+--- seed 3: 13 waves, 126 rides with a stand, an arm
+pass  s3 R2 off: bothHeld deeper, lateDip None, deepen None, reverseDip sink-pace-compress; asked but not in the config: {'seaGuard': None, 'foamAlbedo': None, 'frameCap': None, 'beachWalk': None, 'walkGait': None}
+pass  s3 R2 on: bothHeld deeper, lateDip on, deepen None, reverseDip sink-pace-compress; asked but not in the config: {'seaGuard': None, 'foamAlbedo': None, 'frameCap': None, 'beachWalk': None, 'walkGait': None}
+pass  s3 R0 off hisway:rev: 15578 rows against 3.9z phase 2, 0 differ
+pass  s3 R0 off hisway:revR: 20887 rows against 3.9z phase 2, 0 differ
+pass  s3 R0 on hisway:rev: 15578 rows against 3.9z phase 2, 0 differ
+pass  s3 R0 on hisway:revR: 20887 rows against 3.9z phase 2, 0 differ
+pass  s3 L3 on = off, the drives with R2 down before the crossing: 96976 rows, 0 differ
+pass  s3 R1, R2 l2 m05: rides 14, up at the crossing 11, up at the press 11, pressed -3 steps 10, off starts 11, off starts 0 steps after the crossing 11, on starts 11, on starts 0 steps after the crossing 11, R1 rows 12870, R1 differ 0, fell before the crossing 3, pressed -4 steps 1; first row that differs, steps from the press: {'none': 11}
+pass  s3 R1, R2 l2 p05: rides 14, up at the crossing 11, up at the press 11, pressed 3 steps 11, on starts 11, on starts 3 steps after the crossing 11, R1 rows 13540, R1 differ 0, fell before the crossing 3; first row that differs, steps from the press: {0: 11}
+pass  s3 R1, R2 l2 p10: rides 14, up at the crossing 11, up at the press 11, pressed 6 steps 11, on starts 11, on starts 6 steps after the crossing 11, R1 rows 13870, R1 differ 0, fell before the crossing 3; first row that differs, steps from the press: {0: 11}
+pass  s3 R1, R2 l2 p20: rides 14, up at the crossing 11, up at the press 11, pressed 12 steps 11, on starts 11, on starts 12 steps after the crossing 11, R1 rows 14530, R1 differ 0, fell before the crossing 3; first row that differs, steps from the press: {0: 11}
+pass  s3 R1, R2 r2 m05: rides 14, up at the crossing 12, up at the press 12, pressed -3 steps 10, off starts 12, off starts 0 steps after the crossing 12, on starts 12, on starts 0 steps after the crossing 12, R1 rows 14040, R1 differ 0, pressed -4 steps 2, fell before the crossing 2; first row that differs, steps from the press: {'none': 12}
+pass  s3 R1, R2 r2 p05: rides 14, up at the crossing 12, up at the press 12, pressed 3 steps 12, on starts 12, on starts 3 steps after the crossing 12, R1 rows 14779, R1 differ 0, fell before the crossing 2; first row that differs, steps from the press: {0: 12}
+pass  s3 R1, R2 r2 p10: rides 14, up at the crossing 12, up at the press 12, pressed 6 steps 12, on starts 12, on starts 6 steps after the crossing 12, R1 rows 15137, R1 differ 0, fell before the crossing 2; first row that differs, steps from the press: {0: 12}
+pass  s3 R1, R2 r2 p20: rides 14, up at the crossing 12, up at the press 10, pressed 12 steps 10, on starts 10, on starts 12 steps after the crossing 10, R1 rows 13196, R1 differ 0, fell before the press 2, fell before the crossing 2; first row that differs, steps from the press: {0: 10}
+--- seed 4: 14 waves, 72 rides with a stand, an arm
+pass  s4 R2 off: bothHeld deeper, lateDip None, deepen None, reverseDip sink-pace-compress; asked but not in the config: {'seaGuard': None, 'foamAlbedo': None, 'frameCap': None, 'beachWalk': None, 'walkGait': None}
+pass  s4 R2 on: bothHeld deeper, lateDip on, deepen None, reverseDip sink-pace-compress; asked but not in the config: {'seaGuard': None, 'foamAlbedo': None, 'frameCap': None, 'beachWalk': None, 'walkGait': None}
+pass  s4 R0 off hisway:rev: 14700 rows against 3.9z phase 2, 0 differ
+pass  s4 R0 off hisway:revR: 14593 rows against 3.9z phase 2, 0 differ
+pass  s4 R0 on hisway:rev: 14700 rows against 3.9z phase 2, 0 differ
+pass  s4 R0 on hisway:revR: 14593 rows against 3.9z phase 2, 0 differ
+pass  s4 L3 on = off, the drives with R2 down before the crossing: 78910 rows, 0 differ
+pass  s4 R1, R2 l2 m05: rides 8, up at the crossing 8, up at the press 8, pressed -4 steps 4, off starts 8, off starts 0 steps after the crossing 8, on starts 8, on starts 0 steps after the crossing 8, R1 rows 9360, R1 differ 0, pressed -3 steps 4; first row that differs, steps from the press: {'none': 8}
+pass  s4 R1, R2 l2 p05: rides 8, up at the crossing 8, up at the press 8, pressed 3 steps 8, on starts 8, on starts 3 steps after the crossing 8, R1 rows 9880, R1 differ 0; first row that differs, steps from the press: {0: 8}
+pass  s4 R1, R2 l2 p10: rides 8, up at the crossing 8, up at the press 8, pressed 6 steps 8, on starts 8, on starts 6 steps after the crossing 8, R1 rows 10120, R1 differ 0; first row that differs, steps from the press: {0: 8}
+pass  s4 R1, R2 l2 p20: rides 8, up at the crossing 8, up at the press 8, pressed 12 steps 8, on starts 8, on starts 12 steps after the crossing 8, R1 rows 10600, R1 differ 0; first row that differs, steps from the press: {0: 8}
+pass  s4 R1, R2 r2 m05: rides 8, up at the crossing 8, up at the press 8, pressed -4 steps 4, off starts 8, off starts 0 steps after the crossing 8, on starts 8, on starts 0 steps after the crossing 8, R1 rows 9360, R1 differ 0, pressed -3 steps 4; first row that differs, steps from the press: {'none': 8}
+pass  s4 R1, R2 r2 p05: rides 8, up at the crossing 8, up at the press 8, pressed 3 steps 8, on starts 8, on starts 3 steps after the crossing 8, R1 rows 9880, R1 differ 0; first row that differs, steps from the press: {0: 8}
+pass  s4 R1, R2 r2 p10: rides 8, up at the crossing 8, up at the press 8, pressed 6 steps 8, on starts 8, on starts 6 steps after the crossing 8, R1 rows 10120, R1 differ 0; first row that differs, steps from the press: {0: 8}
+pass  s4 R1, R2 r2 p20: rides 8, up at the crossing 8, up at the press 7, pressed 12 steps 7, on starts 7, on starts 12 steps after the crossing 7, R1 rows 9280, R1 differ 0, fell before the press 1; first row that differs, steps from the press: {0: 7}
+--- seed 5: 15 waves, 108 rides with a stand, an arm
+pass  s5 R2 off: bothHeld deeper, lateDip None, deepen None, reverseDip sink-pace-compress; asked but not in the config: {'seaGuard': None, 'foamAlbedo': None, 'frameCap': None, 'beachWalk': None, 'walkGait': None}
+pass  s5 R2 on: bothHeld deeper, lateDip on, deepen None, reverseDip sink-pace-compress; asked but not in the config: {'seaGuard': None, 'foamAlbedo': None, 'frameCap': None, 'beachWalk': None, 'walkGait': None}
+pass  s5 R0 off hisway:rev: 11421 rows against 3.9z phase 2, 0 differ
+pass  s5 R0 off hisway:revR: 10971 rows against 3.9z phase 2, 0 differ
+pass  s5 R0 on hisway:rev: 11421 rows against 3.9z phase 2, 0 differ
+pass  s5 R0 on hisway:revR: 10971 rows against 3.9z phase 2, 0 differ
+pass  s5 L3 on = off, the drives with R2 down before the crossing: 67704 rows, 0 differ
+pass  s5 R1, R2 l2 m05: rides 12, fell before the crossing 6, up at the crossing 6, up at the press 6, pressed -3 steps 6, off starts 6, off starts 0 steps after the crossing 6, on starts 6, on starts 0 steps after the crossing 6, R1 rows 7020, R1 differ 0; first row that differs, steps from the press: {'none': 6}
+pass  s5 R1, R2 l2 p05: rides 12, fell before the crossing 6, up at the crossing 6, up at the press 6, pressed 3 steps 6, on starts 6, on starts 3 steps after the crossing 6, R1 rows 7380, R1 differ 0; first row that differs, steps from the press: {0: 6}
+pass  s5 R1, R2 l2 p10: rides 12, fell before the crossing 6, up at the crossing 6, up at the press 6, pressed 6 steps 6, on starts 6, on starts 6 steps after the crossing 6, R1 rows 7560, R1 differ 0; first row that differs, steps from the press: {0: 6}
+pass  s5 R1, R2 l2 p20: rides 12, fell before the crossing 6, up at the crossing 6, up at the press 6, pressed 12 steps 6, on starts 6, on starts 12 steps after the crossing 6, R1 rows 7920, R1 differ 0; first row that differs, steps from the press: {0: 6}
+pass  s5 R1, R2 r2 m05: rides 12, fell before the crossing 6, up at the crossing 6, up at the press 6, pressed -3 steps 6, off starts 6, off starts 0 steps after the crossing 6, on starts 6, on starts 0 steps after the crossing 6, R1 rows 7020, R1 differ 0; first row that differs, steps from the press: {'none': 6}
+pass  s5 R1, R2 r2 p05: rides 12, fell before the crossing 6, up at the crossing 6, up at the press 6, pressed 3 steps 6, on starts 6, on starts 3 steps after the crossing 6, R1 rows 7380, R1 differ 0; first row that differs, steps from the press: {0: 6}
+pass  s5 R1, R2 r2 p10: rides 12, fell before the crossing 6, up at the crossing 6, up at the press 6, pressed 6 steps 6, on starts 6, on starts 6 steps after the crossing 6, R1 rows 7560, R1 differ 0; first row that differs, steps from the press: {0: 6}
+pass  s5 R1, R2 r2 p20: rides 12, fell before the crossing 6, up at the crossing 6, up at the press 6, pressed 12 steps 6, on starts 6, on starts 12 steps after the crossing 6, R1 rows 7920, R1 differ 0; first row that differs, steps from the press: {0: 6}
+ALL CONTROLS PASS

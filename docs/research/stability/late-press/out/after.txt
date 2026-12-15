@@ -1,0 +1,26 @@
+L2 held, R2 at -0.05 s, off: balance 5, stall 37, lasting 4, before 14
+L2 held, R2 at +0.05 s, off: balance 4, stall 38, lasting 4, before 14
+L2 held, R2 at +0.05 s, on: balance 5, stall 37, lasting 4, before 14
+L2 held, R2 at +0.10 s, off: balance 6, stall 36, lasting 4, before 14
+L2 held, R2 at +0.10 s, on: balance 5, stall 37, lasting 4, before 14
+L2 held, R2 at +0.20 s, off: balance 3, stall 38, lasting 5, before 14
+L2 held, R2 at +0.20 s, on: balance 5, stall 36, lasting 5, before 14
+R2 alone, R2 at -0.05 s, off: balance 31, stall 16, lasting 0, before 13
+R2 alone, R2 at +0.05 s, off: balance 29, stall 18, lasting 0, before 13
+R2 alone, R2 at +0.05 s, on: balance 30, stall 17, lasting 0, before 13
+R2 alone, R2 at +0.10 s, off: balance 24, stall 23, lasting 0, before 13
+R2 alone, R2 at +0.10 s, on: balance 26, stall 21, lasting 0, before 13
+R2 alone, R2 at +0.20 s, off: balance 23, stall 24, lasting 0, before 13
+R2 alone, R2 at +0.20 s, on: balance 25, stall 22, lasting 0, before 13
+
+new balance falls: the ride | off | on | the same wave with R2 at -0.05 s (off)
+L2 held, +0.05, revR, s2 w9 | stall 2.23 s | balance 2.25 s | stall 2.23 s
+L2 held, +0.20, rev, s2 w9 | lasting | balance 2.65 s | balance 2.27 s
+L2 held, +0.20, revR, s3 w7 | stall 6.08 s | balance 4.37 s | balance 3.45 s
+R2 alone, +0.05, revR, s4 w11 | stall 6.60 s | balance 2.62 s | stall 6.55 s
+R2 alone, +0.10, revR, s3 w13 | stall 6.53 s | balance 2.60 s | balance 2.23 s
+R2 alone, +0.10, revR, s4 w11 | stall 6.78 s | balance 3.83 s | stall 6.55 s
+R2 alone, +0.20, revR, s2 w16 | stall 4.03 s | balance 3.27 s | balance 3.28 s
+R2 alone, +0.20, revR, s3 w13 | stall 6.23 s | balance 4.08 s | balance 2.23 s
+
+rides that stall in both arms, the stall 0.25 s or more sooner / later: {('l2', 'same'): 58, ('l2', 'sooner'): 36, ('r2', 'later'): 10, ('r2', 'same'): 30, ('l2', 'later'): 13, ('r2', 'sooner'): 20}
