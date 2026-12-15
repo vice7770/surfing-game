@@ -1,8 +1,10 @@
 {
   "about": "The real surfer's numbers and the range that counts as matched. Fixed before the first scored run (REGISTRATION.md). Clip 43's times are the corrected read's, to about 0.1 s.",
-  "order": ["straight", "legs", "pump", "sides", "bottom", "recover", "top", "snap", "ride"],
+  "order": ["straight", "legs", "legs50", "pump", "pump50", "sides", "bottom", "recover", "top", "snap", "ride", "straight50"],
+  "starts": { "legs50": "legs", "pump50": "pump", "straight50": "straight" },
+  "starts_about": "Amendment 1: the same move from a board already riding along the wave. Scored on the same checks and the same ranges as the move it copies; straight50 is the ride with no input those are read against, and is not scored.",
   "names": {
-    "straight": "Compress held straight, 2 s", "legs": "Stand up, then fold", "pump": "The pump, two cycles", "sides": "Side to side every 0.5 s",
+    "straight": "Compress held straight, 2 s", "legs": "Stand up, then fold", "legs50": "Stand up, then fold, already along the wave", "straight50": "No input, already along the wave", "pump50": "The pump, already along the wave", "pump": "The pump, two cycles", "sides": "Side to side every 0.5 s",
     "bottom": "Bottom turn in Compress", "recover": "Steady again after a hard turn", "top": "Turn at the top, back to the foam", "snap": "Snap at the top", "ride": "The whole sequence"
   },
   "checks": [
@@ -27,6 +29,14 @@
     { "move": "straight", "key": "height_spread", "unit": "%", "what": "how much the body's height moves, half the range (clip 17: 4 % over 0.67 s)" },
     { "move": "straight", "key": "false_turn", "unit": "s", "what": "the tool's check: a turn read where none was asked" },
     { "move": "straight", "key": "steady", "unit": "s", "what": "the tool's check: steady from the first look (0.00 is at once)" },
+    { "move": "straight50", "key": "false_turn", "unit": "s", "what": "a turn read where none was asked" },
+    { "move": "pump", "key": "from", "unit": "°", "what": "where the board points at the first input (90 is along the wave)" },
+    { "move": "pump50", "key": "from", "unit": "°", "what": "where the board points at the first input (90 is along the wave)" },
+    { "move": "pump", "key": "furthest", "unit": "°", "what": "the furthest toward up the face, each pump" },
+    { "move": "pump50", "key": "furthest", "unit": "°", "what": "the furthest toward up the face, each pump" },
+    { "move": "straight50", "key": "furthest", "unit": "°", "what": "the furthest toward up the face in the first pump's time, with no input" },
+    { "move": "pump", "key": "from_height", "unit": "of the face", "what": "where he is on the face at the first input" },
+    { "move": "pump50", "key": "from_height", "unit": "of the face", "what": "where he is on the face at the first input" },
     { "move": "legs", "key": "rise_m", "unit": "m", "what": "the rise" },
     { "move": "legs", "key": "fold_m", "unit": "m", "what": "the fold" },
     { "move": "sides", "key": "first_turn_from_centre", "unit": "s", "what": "the first press, from the centre, to the board turning" },

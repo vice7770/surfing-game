@@ -11,7 +11,8 @@ export interface PadNow { stick: number; r2: number; r1: number }
 interface Track { points: [number, number][] }
 /** A press, s since the stand: a presser's cue the scorer measures from. `at` the input's time, `kind` what it is. */
 export interface Cue { name: string; at: number; kind: 'stick' | 'fold' | 'rise'; way?: 1 | -1 }
-export interface Move { name: string; stick: Track; r2: [number, number][]; r1: [number, number][]; start: number; end: number; hold: number; cues: Cue[] }
+/** `like` and `along`: the same timeline from the second start (amendment 1), the board put `along` degrees from the wave's travel at the stand. */
+export interface Move { name: string; like?: string; along?: number; stick: Track; r2: [number, number][]; r1: [number, number][]; start: number; end: number; hold: number; cues: Cue[] }
 
 /** His way: Compress from this long after the stand (the benches' `C_AT`), and the moves' first input (their `TURN_AT`). */
 export const R2_AT = 0.2;
@@ -71,6 +72,10 @@ export const MOVES: Move[] = [
     { name: 'pump', at: P1, kind: 'stick', way: 1 }, { name: 'bottom', at: round(PE), kind: 'stick', way: 1 }, { name: 'top', at: round(PE + 1), kind: 'stick', way: -1 },
   ]),
 ];
+
+/** The second start (amendment 1): already riding along the wave, as the clip's surfer is. `straight50` is its ride with no input. */
+export const ALONG = 50;
+for (const name of ['straight', 'pump', 'legs']) MOVES.push({ ...(MOVES.find((m) => m.name === name) as Move), name: `${name}${ALONG}`, like: name, along: ALONG });
 
 /** The pad `t` s after the stand. */
 export function padAt(move: Move, t: number): PadNow {

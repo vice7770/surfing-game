@@ -97,3 +97,24 @@ K1 to K3 must hold, or the score is not run.
 
 No clip gives a speed, a turn in degrees, a lean, or a body's height in metres. Those columns are ours alone and are not
 scored. Nothing is made up for them.
+
+## Amendment 1 (2026-12-15, 17:35 UTC): a second start, already riding along the wave
+
+*Asked for by the coordinator at the review of this registration. Written before any of these rides was opened and before
+any ride on seeds 1 to 5 was run.*
+
+- **Why:** from a board pointing at the beach, the pump's "nose up the face" has 90° to go, so it mostly measures the
+  start. The clip's surfer already rides along the wave.
+- **The start:** the carve bench's `hisway:angle50` with no stick. On the first standing step, after it, the board is put
+  back where it is, at its own speed through the water, its nose 50° from the wave's travel toward the open side, the
+  rider upright. It is not a take-off a player can make.
+- **The moves:** the pump (`pump50`) and "stand up, then fold" (`legs50`), each with the same timeline from 1.0 s. They ride
+  the same waves as everything else.
+- **Their control:** the same start with no input (`straight50`). Their "falls with no input" and speeds are read against it.
+- **What counts as matched:** the same checks and the same ranges as the move each one copies. No range changes.
+- **How it is shown:** a row beside the normal start, never in its place. The normal start is how the owner's rides begin.
+- **Reported beside them, not scored:** where the board points and where it is on the face at the first input, for both
+  starts, and the furthest it points up the face with no input. The wave may turn the board before 1.0 s, so this says what
+  start the pump really got.
+- **K5:** `straight50` equals the carve probe's `hisway:angle50:c` on the same seed, as K3 does. It must hold too. K1 covers
+  the new rides.

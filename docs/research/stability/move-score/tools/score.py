@@ -1,6 +1,6 @@
 """The movement score (README.md, REGISTRATION.md): the probe's rows read against the real surfer's numbers.
 usage: python3 -I tools/score.py <runs folder> [--a A] [--b B] [--out <folder>] [--title <words>]
-Reads <runs>/<variant>/s<seed>.jsonl and ../real.json; writes score.md, score.json, rides.jsonl and moves.svg to --out,
+Reads <runs>/<variant>/s<seed>.jsonl and ../real.json; writes score.md, rides.jsonl and moves.svg to --out,
 and prints the table. Nothing is fitted or chosen here: every range is in real.json, fixed before the first run."""
 import argparse
 import glob
@@ -11,6 +11,16 @@ import statistics as st
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REAL = json.load(open(f'{HERE}/../real.json'))
+# The second start (amendment 1): the same checks, ranges and grey boxes as the move it copies. Its no-input ride isn't scored.
+LIKE = REAL['starts']
+REAL['checks'] += [dict(c, move=k) for k, v in LIKE.items() if v != 'straight' for c in REAL['checks'] if c['move'] == v]
+REAL['drawn'].update({k: REAL['drawn'][v] for k, v in LIKE.items() if v != 'straight'})
+
+
+def control(move):
+    return 'straight50' if move in LIKE else 'straight'
+
+
 NEVER = math.inf
 E = 1e-6
 # The definitions' own constants (REGISTRATION.md §3).
@@ -146,7 +156,10 @@ def measure(name, m, ride):
     cue = {c['name']: c for c in m['cues']}
     start, end = m['start'], m['end']
     watch = end + AFTER
-    o = {}
+    o = dict(zip(('from', 'from_height'), (ride.at(1.0, 'H'), ride.at(1.0, 'ff'))))
+    if name == 'straight50':
+        o['furthest'] = max([r['H'] for r in ride.span(1.0, 2.05)], default=None)
+    name = LIKE.get(name, name)
     if name == 'straight':
         o['low_held'] = min(ride.passes(start, end, lambda r: r['hb'] > LOW), (ride.rows[-1]['t'] if ride.fall(end) else end) - start)
         hb = [r['hb'] for r in ride.span(start, end)]
@@ -213,7 +226,7 @@ def score(folder):
             # A ride already lost before the first input (tS 1.0 s) never played the move.
             if mv != name or (ride.fell is not None and ride.fell <= 1.0) or not ride.span(1.0, 1.1):
                 continue
-            still = made.get(('straight', seed, w))
+            still = made.get((control(name), seed, w))
             until = m['end'] + AFTER
             fell = ride.fall(until)
             rows.append(dict(move=name, seed=seed, wave=w, fell=ride.fell if fell else None, before=bool(fell and ride.fell < m['start']), why=ride.why() if fell else None,
@@ -292,7 +305,7 @@ def detail(data, name):
         rows = data[move]['rows']
         ft = value(rows, 'first_turn')
         m = data[move]['move']
-        ref = med([v for r in rows for v in [data['_made'].get(('straight', r['seed'], r['wave'])) and data['_made'][('straight', r['seed'], r['wave'])].at(m['end'], 'vW')] if v is not None and r['v1'] is not None])
+        ref = med([v for r in rows for v in [(lambda s: s and s.at(m['end'], 'vW'))(data['_made'].get((control(move), r['seed'], r['wave'])))] if v is not None and r['v1'] is not None])
         f, n = falls(rows)
         kmh = lambda v: 'n/a' if v is None else f'{3.6 * v:.0f} km/h'
         low = med([r['res'] for r in rows])

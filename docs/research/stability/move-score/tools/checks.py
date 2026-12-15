@@ -1,4 +1,4 @@
-"""K1 to K3 (REGISTRATION.md §5) on checks.sh's folder. usage: python3 -I tools/checks.py <folder> <seed>"""
+"""K1 to K3 (REGISTRATION.md §5) and K5 (amendment 1) on checks.sh's folder. usage: python3 -I tools/checks.py <folder> <seed>"""
 import hashlib
 import json
 import sys
@@ -11,9 +11,9 @@ print(f"K1 {'holds' if one == two else 'FAILS'}: the same seed twice, {len(one.s
 rows, ends = {}, {}
 for line in one.splitlines():
     d = json.loads(line)
-    if d['k'] == 'm' and d['m'] in ('bench', 'straight'):
+    if d['k'] == 'm' and d['m'] in ('bench', 'straight', 'straight50'):
         rows[(d['m'], d['w'], d['t'])] = d
-    elif d['k'] == 'ride' and d['m'] in ('bench', 'straight') and d['stand'] is not None:
+    elif d['k'] == 'ride' and d['m'] in ('bench', 'straight', 'straight50') and d['stand'] is not None:
         ends[(d['m'], d['w'])] = d
 
 
@@ -34,21 +34,31 @@ ok = n > 0 and alone == 0 and not bad and same_end
 good &= ok
 print(f"K2 {'holds' if ok else 'FAILS'}: the pad's no-input ride against the benches' way, {n} rows of {len(keys)} values, {alone} rows on one side only, {len(bad)} values differ{'' if not bad else ', first ' + str(bad[0])}")
 
-carve, fell = {}, {}
-for line in open(f'{out}/carve/A/big_s{seed}.jsonl'):
-    if line.startswith('{"kind":"f"'):
+
+
+def against(label, move, script):
+    """One no-input ride of ours against the carve probe's script of the same ride."""
+    global good
+    carve, fell = {}, {}
+    for line in open(f'{out}/carve/A/big_s{seed}.jsonl'):
+        if not line.startswith(('{"kind":"f"', '{"kind":"summary"')):
+            continue
         d = json.loads(line)
-        if d['ph'] == 'standing' and d['at'] == 1 and d['tS'] > 0:
+        if d['script'] != script:
+            continue
+        if d['kind'] == 'f' and d['ph'] == 'standing' and d['at'] == 1 and d['tS'] > 0:
             carve[(d['wave'], d['tS'])] = d
-    elif line.startswith('{"kind":"summary"'):
-        d = json.loads(line)
-        if d['stand'] is not None:
+        elif d['kind'] == 'summary' and d['stand'] is not None:
             fell[d['wave']] = (d['stand'], d['fellAfterStand'], d['cause'])
-mine = {k: v for k, v in pad.items() if v['ph'] == 'standing'}
-n, alone, bad = compare(mine, carve, [('vW', 'vW'), ('vG', 'vG'), ('res', 'res')])
-turn = max((abs(abs(mine[k]['yr']) - abs(carve[k]['yaw'])) for k in mine.keys() & carve.keys()), default=9)
-ends2 = {w: (d['stand'], d['fell'], d['cause']) for (m, w), d in ends.items() if m == 'straight'}
-ok = n > 0 and alone == 0 and not bad and turn <= 0.0051 and ends2 == fell
-good &= ok
-print(f"K3 {'holds' if ok else 'FAILS'}: that ride against the carve probe's hisway, {n} rows, {alone} on one side only, {len(bad)} of the speeds and reserves differ, the yaw rate within {turn:.4f} deg/s, {len(fell)} rides' stands, falls and causes {'equal' if ends2 == fell else 'DIFFER'}{'' if not bad else ', first ' + str(bad[0])}")
+    mine = {k[1:]: v for k, v in rows.items() if k[0] == move and v['ph'] == 'standing'}
+    n, alone, bad = compare(mine, carve, [('vW', 'vW'), ('vG', 'vG'), ('res', 'res')])
+    turn = max((abs(abs(mine[k]['yr']) - abs(carve[k]['yaw'])) for k in mine.keys() & carve.keys()), default=9)
+    ours = {w: (d['stand'], d['fell'], d['cause']) for (m, w), d in ends.items() if m == move}
+    ok = n > 0 and alone == 0 and not bad and turn <= 0.0051 and ours == fell
+    good &= ok
+    print(f"{label} {'holds' if ok else 'FAILS'}: {move} against the carve probe's {script}, {n} rows, {alone} on one side only, {len(bad)} of the speeds and reserves differ, the yaw rate within {turn:.4f} deg/s, {len(fell)} rides' stands, falls and causes {'equal' if ours == fell else 'DIFFER'}{'' if not bad else ', first ' + str(bad[0])}")
+
+
+against('K3', 'straight', 'hisway')
+against('K5', 'straight50', 'hisway:angle50:c')
 sys.exit(0 if good else 1)

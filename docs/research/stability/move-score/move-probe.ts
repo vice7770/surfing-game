@@ -215,6 +215,18 @@ const place = (index: number): Trial => {
   }
   return trial;
 };
+/**
+ * The second start (REGISTRATION.md amendment 1), as the carve probe's `hisway:angle50` (`placeOnLine`): after its first
+ * standing step the board is put back where it is, at its own speed through the water, its nose `along` degrees from the
+ * wave's travel toward the open side, the rider plumb. Not a take-off.
+ */
+const putAlong = (rider: Rider, frame: WaveFrame, along: number): void => {
+  const { session } = rider;
+  const { x, z } = session.board.position;
+  rider.dir = openSide(x, z);
+  const heading = Math.atan2(frame.directionX, frame.directionZ) + (rider.dir * along * Math.PI) / 180;
+  session.place({ x, z, heading, speed: speedThroughWater(session.board, water, trimSample), phase: 'standing', followSurface: true, posture: 'plumb' }, water);
+};
 const stepRider = (rider: Rider, t: number, trial: Trial): void => {
   const { session } = rider;
   const board: BoardBody = session.board;
@@ -250,7 +262,10 @@ const stepRider = (rider: Rider, t: number, trial: Trial): void => {
     }
   } else input = { paddle: prone && !pop && rider.popAt === undefined, sprint: prone && rider.sprinting && !pop, popUp: pop, steer: 0 };
   session.step(STEP, water, input);
-  if (session.phase === 'standing' && rider.standAt === undefined) rider.standAt = t;
+  if (session.phase === 'standing' && rider.standAt === undefined) {
+    rider.standAt = t;
+    if (rider.move?.along !== undefined) putAlong(rider, frame, rider.move.along);
+  }
   const { attached } = session.rider;
   if (rider.standAt !== undefined && since >= 0 && attached) {
     const row = rideRow(rider, frame, t - rider.standAt, pad, input);
