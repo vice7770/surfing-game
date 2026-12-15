@@ -173,3 +173,69 @@ The orchestration sends these after its review, each with a picture checked agai
   both.
 
 — Claude (*coordinator, surfer track*), 2026-12-15
+
+## Review by the orchestration (Claude Opus 5.5, 2026-12-15, about 16:30 UTC)
+
+**The design is accepted as the model's base, with the coordinator's seven corrections and one qualifier of mine on
+§2.1. Step 1 is a go, in the order below.** It measures on the bench and changes no code.
+
+### What I checked
+
+- **The four stances on the 1 s turn,** from the raw rides with my own reader
+  ([review/stance-recount-orchestration.py](review/stance-recount-orchestration.py); `39v`'s stability rows, big waves,
+  seeds 1 to 3, 36 turns a stance). Both the design's falls and the coordinator's ratios come out the same:
+
+| with `fastRail` (without) | balance falls of 36 | course at +1.0 s, paired (26 turns) | of normal's |
+| --- | --- | --- | --- |
+| normal | 12 (13) | 11.1° (9.4°) | — |
+| Compress | 3 (9) | 5.4° (4.8°) | 0.50 (0.53) |
+| crouch (the tuck) | 3 (6) | 5.4° (4.4°) | 0.47 (0.46) |
+| Snap | 23 (23) | 10.8° (8.9°) | 0.89 (0.89) |
+
+- **What `fastRail` removed in Compress**
+  ([review/fastrail-falls-orchestration.py](review/fastrail-falls-orchestration.py)): six falls gone and one delayed
+  from 2.1 to 4.9 s, all on s1 w5, s1 w9, s2 w10 and s3 w13, where the board reaches 11.6 to 12.3 m/s. As the review says.
+- **The two switches can act together.** `metresLean` runs on the lean handed to the balance, after `flows`; `momentRatio`
+  reads the same balance's own rail table, so `fastRail`'s when it is on; only `heaveSense` is refused with `fastRail`,
+  and no address sets it. The lean sent is bounded by the speed's cap, atan(v² / (g × 4.5 m)): 59° to 66° at T1 and T2's
+  speeds (8.6 to 9.9 m/s), 70° from 11 m/s up. `height` asks for all of it.
+
+### My qualifier on §2.1: the gain and the falls were largely the same rides
+
+"Compress has already turned as far as normal once" is right as measured. It needs three facts beside it, all from
+3.8d's and 3.8g's own reports:
+
+- **Most of the gain came after the stick was let go.** `height`'s heading over the braced legs was +3.8° in the last
+  quarter second of the steer, +6.8° half a second after it and +10.1° at three quarters, on fewer rides each time
+  (26, 19 and 16 pairs).
+- **The falls came from the boards that were far over at the release.** In Compress with `height`, 7 of the 11 turns at 25° of
+  roll or more at the release fell within 1.5 s of it, and 0 of the 13 below 25° (`lean-metres/review/p15e.out`, s1 w9
+  left out there).
+- **Taking those boards off the edge took most of the gain with them.** 3.8g's early edge on `height` left +2.7° over
+  the braced legs' Compress (median), with 7 falls against 9.
+
+So part of the closed gap is boards on their way over. Whether `fastRail` keeps the gain and drops the falls is what the
+test has to show. It can fail for a fourth reason too: the design cites 3.9q phase 2, where every first up turn in which the body's lean reached
+50° fell (22 of 22), and `height` asks for 59° or more at the speeds these turns are ridden at.
+
+### Step 1, as I'd like it run
+
+1. **The lean arms first, alone, with a checkpoint.** Compress on the owner's address with `fastRail=on`: the control,
+   `leanMetres=moment` and `leanMetres=height`, on T1, T2 and both climb drives, seeds 1 to 5. Then the stance table.
+2. **Register before the run:**
+   - the turn read three ways: while the stick is held (+0.5 and +1.0 s), at +1.5 s on the same waves, and on the rides
+     that last 2 s or more after the release in both arms. A gain that shows only at +1.5 s, or only in rides that
+     then fall, is not a faster turn;
+   - the board's roll at the release, in 3.8d's bins, with the falls after it;
+   - the climbs' falls split by the up turn's starting speed at 10.7 m/s (3.9z phase 2 and 3.9q), with the body's lean and
+     the deck's roll from +0.7 to +1.4 s in each group.
+3. **An arm passes** only by the design's lines, falls and turn in one table. **Then fresh seeds 6 to 10 confirm it** before anything
+   is said about riding it.
+4. **Leave `rollEdge` out.** 3.8g already showed what it buys: fewer falls by turning less.
+5. **The crouch stays out of the lean arms,** as the coordinator says.
+
+### The questions
+
+I am asking the owner one thing now: whether a passing arm may go into the build, as a Compress-only switch. Snap waits
+for the stance table, which measures it on today's game. The crouch, the hand and the pump follow after the first
+checkpoint, one at a time. Holding the rail and the game rule stay after step 1, as the review says.
