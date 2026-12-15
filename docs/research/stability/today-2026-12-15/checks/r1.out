@@ -20,3 +20,4 @@ not built and not page only: 0
 ## an unknown switch, --extra '&newThing=on', one ride
 - refused: tw-ride:none:straight: newThing asked on, built null
 exit 2
+big: 13 of 14 the same (the ride's printed ones); differ: washOff (game false, report undefined)
