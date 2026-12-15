@@ -15,8 +15,8 @@
     3. The split tables and R1.
     4. Q3.
   - **Q3 is widened** in the work order's new §7 (`claude/rider-water` e2a76be9).
-    - Two photos from Vicente, kept out of the repo, frame the lean at full stick: a fast frontside bottom turn leaned far over, and "probably a lesser angle" on the waves the game will test.
-    - The orchestration reads that as about 35–45° on Vicente's waves. That is a reading, not a pass line.
+    - The target, about 35–45° of body lean at full stick, rests only on the game's own turn: atan(v·ω/g) at the full-lock turn's peak rates gives about 36–44° at 9.7 m/s. It is not a pass line.
+    - Corrected about 14:27 UTC (work order amended at 8f12ee4d): the by-eye readings of two photos from Vicente first given for the range are withdrawn by the orchestration. In both photos the lean points along the lens axis and cannot be measured (`claude/photo-refs` 99e042c9).
     - Q3 now also lists every limit in the chain that would stop the lean short of that at the game's turn speeds, with the ruling that closed any of them. It also computes the lean the turn calls for, atan(v·ω/g), from the full-lock rows.
   - **The work order's slips are fixed** in the same commit: its time (about 12:10 UTC, not 12:15) and a pronoun for Vicente.
   - **Next:** the checkpoint comes to me, then to the orchestration. Nothing goes to Vicente before its review, and no design starts before Vicente's word.
