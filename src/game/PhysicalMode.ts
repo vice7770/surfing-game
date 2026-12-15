@@ -682,6 +682,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...boardFirstSwitch(),
     // `?reverseDip=sink|sink-pace|up-pace|sink-pace-compress` (the last: `sink-pace` in Compress only, step 3.8t): at the stick's reversal the legs sink half a rung and come back (`sink`), with the lean's pace x2 for the reversal (`sink-pace`), or Compress let go for 0.25 s with the pace x2 (`up-pace`, a diagnostic) (step 3.8r, `docs/research/stability/reverse-dip/`); opt-in.
     ...reverseDipSwitch(),
+    // `?dipEnd=release`: letting go of Compress ends that turn's sink, opt-in, to ride.
+    ...dipEndSwitch(),
     // `?entryPace=sink-pace|compress|pace|pace-compress`: at the stick's onset from centre the legs sink half a rung (3.8q's E2) with the lean's pace x2 for the entry (`sink-pace`), the same only with Compress held (`compress`), or the doubled pace alone (`pace`, a diagnostic) (step 3.8u, `docs/research/stability/entry-pace/`), or the doubled pace alone only with Compress held (`pace-compress`, step 3.8v, `docs/research/stability/quick-lean/`), or in Compress the pace x3 from 0.25 s after the onset (`late-compress`, `docs/research/stability/felt-lean/`); opt-in.
     ...entryPaceSwitch(),
     // `?stanceFwd=5|10|15`: both feet, the stance point and the feet's pressure target sit 5, 10 or 15 cm further toward the nose (step 3.9b, `docs/research/stability/stance-forward/`); opt-in.
@@ -1612,6 +1614,15 @@ export function boardFirstSwitch(search?: string): { boardFirst?: 'hips' | 'feet
 export function reverseDipSwitch(search?: string): { reverseDip?: 'sink' | 'sink-pace' | 'up-pace' | 'sink-pace-compress' } {
   const v = devParam('reverseDip', search)?.trim().toLowerCase();
   return v === 'sink' || v === 'sink-pace' || v === 'up-pace' || v === 'sink-pace-compress' ? { reverseDip: v } : {};
+}
+
+/**
+ * The `?dipEnd=release` dev switch (`SurfZoneConfig.dipEnd`; `docs/research/stability/pump-rise/README.md`): with a
+ * `?reverseDip` that sinks, letting go of Compress ends the sink, so the legs rise to the stance still held. Only the one
+ * value, as written; anything else, off: the sink runs its whole time, as today.
+ */
+export function dipEndSwitch(search?: string): { dipEnd?: 'release' } {
+  return devParam('dipEnd', search)?.trim() === 'release' ? { dipEnd: 'release' } : {};
 }
 
 /**

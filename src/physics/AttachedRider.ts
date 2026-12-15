@@ -460,6 +460,11 @@ const REVERSE_DIP_LOW = 0.7;
 const REVERSE_DIP_RETURN = 0.6;
 const REVERSE_DIP_HOME = 0.005;
 /**
+ * `dipEnd: 'release'`, s: how long the sink takes to let go once Compress is let go. Ended at once, the feet went light on
+ * flat water at 13 m/s where today's do not, and the balance kept less (`docs/research/stability/pump-rise/README.md`).
+ */
+const DIP_END_EASE = 0.15;
+/**
  * **Step 3.8u (`entryPace`): the turn's entry through the body** (`docs/research/stability/entry-pace/`, its REGISTRATION.md).
  * At the stick's onset from centre (past the deadband from inside it, not a reversal by BOARD_FIRST_CROSS, Snap not held)
  * the legs' depth target sinks as 3.8q's E2 (`?turnDip=sink-half` on `claude/dip-order`): from the stance held toward
@@ -1864,6 +1869,16 @@ export interface AttachedRiderOptions {
    */
   reverseDip?: 'sink' | 'sink-pace' | 'up-pace' | 'sink-pace-compress';
   /**
+   * **Letting go of Compress ends the sink** (`?dipEnd=release`; `docs/research/stability/pump-rise/README.md`; the owner,
+   * 2026-12-15: "just unpress compress and press again"). It acts only with a `reverseDip` that sinks. On the step Compress
+   * stops being the stance held (`AttachedRider.compressHeld`) while the sink runs, its share is let out over DIP_END_EASE s
+   * (a smoothstep, under the sink's own return) and its clocks stop. The legs' own motor takes the body to the stance still
+   * held: the crouch, or standing. The doubled lean pace goes on as it was, to the stick's ask or until the stick leaves the
+   * new side. A new reversal starts the sink again. No depth, pace, limit, gain or sense changes. Opt-in, off by default,
+   * pinned off for online rooms. Off, the sink runs its 0.7 s and its 0.6 s return whether Compress is held or not, as today.
+   */
+  dipEnd?: 'release';
+  /**
    * **Step 3.8u: the turn's entry through the body** (`?entryPace=…`, opt-in, off by default and pinned off online;
    * `docs/research/stability/entry-pace/`). At the stick's onset from centre (past the deadband from inside it; not within
    * BOARD_FIRST_CROSS of leaving the other side, so never at a reversal; Snap not held), when the stance held has a rung
@@ -2904,6 +2919,10 @@ export class AttachedRider {
   private rdShare = 0;
   private rdStance = 0;
   private rdHome = false;
+  /** `dipEnd: 'release'`: Compress let go ends the sink; whether it was the stance held on the substep before; s since the let-go (−1 idle). */
+  private readonly rdEndOn: boolean = false;
+  private rdCompressWas = false;
+  private rdEndClock = -1;
   /**
    * Step 3.8r (read-only, for probes): `n` reversals so far, `sd` the last reversal's new side (the rider's sign, 0 once the
    * stick left it), `sh` the sink's share, `low` its low (m, 0 idle), `tg` the legs' target with it (m, ≥ 0 down), `up` 1
@@ -3529,6 +3548,7 @@ export class AttachedRider {
     if (options.reverseDip === 'sink' || options.reverseDip === 'sink-pace' || options.reverseDip === 'up-pace' || options.reverseDip === 'sink-pace-compress') {
       this.reverseDip = options.reverseDip;
       this.rdSink = options.reverseDip !== 'up-pace';
+      this.rdEndOn = this.rdSink && options.dipEnd === 'release';
       this.rdPaced = options.reverseDip !== 'sink';
       this.rdUpOn = options.reverseDip === 'up-pace';
       // Step 3.8t: V2's parts (the sink and the doubled pace), gated at the reversal to Compress held.
@@ -5393,10 +5413,30 @@ export class AttachedRider {
         }
       }
     }
+    if (this.rdEndOn) this.reverseDipRelease(h);
     p.sd = this.rdSide;
     p.sh = this.rdShare;
     p.low = this.rdClock >= 0 ? this.rdLow : 0;
     p.up = this.rdUp >= 0 ? 1 : 0;
+  }
+
+  /**
+   * `dipEnd: 'release'`, after the sink's own clocks: on the substep Compress stops being the stance held, the share starts
+   * to be let out over DIP_END_EASE, and then the clocks stop. A sink that started on this substep is a new one and runs.
+   */
+  private reverseDipRelease(h: number): void {
+    const held = this.compressHeld;
+    if (this.rdClock <= 0) this.rdEndClock = -1;
+    else if (this.rdCompressWas && !held) this.rdEndClock = 0;
+    else if (this.rdEndClock >= 0) this.rdEndClock += h;
+    this.rdCompressWas = held;
+    if (this.rdEndClock < 0) return;
+    const x = Math.min(1, this.rdEndClock / DIP_END_EASE);
+    this.rdShare = Math.min(this.rdShare, 1 - x * x * (3 - 2 * x));
+    if (x < 1) return;
+    this.rdClock = -1;
+    this.rdReturnAt = -1;
+    this.rdEndClock = -1;
   }
 
   /**
@@ -5544,6 +5584,8 @@ export class AttachedRider {
     this.rdReturnAt = -1;
     this.rdShare = 0;
     this.rdHome = false;
+    this.rdCompressWas = false;
+    this.rdEndClock = -1;
     const p = this.reverseDipProbe;
     p.sd = 0; p.sh = 0; p.low = 0; p.up = 0; p.pc = 0;
   }
