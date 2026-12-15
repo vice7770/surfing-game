@@ -646,6 +646,12 @@ export interface SurfZoneConfig {
    */
   fastRail?: 'on' | 'early';
   /**
+   * `RideSessionOptions.bothHeld` (`docs/research/stability/both-held/README.md`): with the crouch and Compress both held,
+   * the pieces that run only for Compress run while it is at least as deep as the crouch. The `?bothHeld` dev switch,
+   * opt-in, to ride; online rooms run the default.
+   */
+  bothHeld?: 'deeper';
+  /**
    * 'on': the pop-up cue the player is shown waits until the board can carry a stand, its speed through the water at
    * least `CUE_LATER_SPEED` while the shipped cue is lit (step 3.5u; `takeOffCue.ts` `playerCue`,
    * `docs/research/new-rider/3.5/cue-later.md`). The ride status's `cue` only: the rider's own cue (the paddle sprint)

@@ -744,6 +744,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     // `?fastRail=on|early`: the fast-turn hold, the balance's rail table from 3.9q phase 4's measured rows above 11.0 m/s
     // (`on`) or 10.5 m/s (`early`), today's below (step 3.9v phase 2), opt-in, to ride.
     ...fastRailSwitch(),
+    // `?bothHeld=deeper`: with the crouch and Compress both held, Compress's own pieces run while it is the deeper, opt-in, to ride.
+    ...bothHeldSwitch(),
     // `?slipAim=loose|game|both`: the balance's slip — its cost relaxed, its aim at the game's, or both (step 3.6s),
     // opt-in, to ride.
     ...slipAimSwitch(),
@@ -2000,6 +2002,16 @@ export function deepPictureSwitch(search?: string): { deepPicture?: 'on' } {
 export function fastRailSwitch(search?: string): { fastRail?: 'on' | 'early' } {
   const v = devParam('fastRail', search)?.trim();
   return v === 'on' || v === 'early' ? { fastRail: v } : {};
+}
+
+/**
+ * The `?bothHeld=deeper` dev switch (`SurfZoneConfig.bothHeld`; `docs/research/stability/both-held/README.md`; the owner,
+ * 2026-12-15: "the deeper stance gets priority"): with the crouch and Compress both held, the pieces that run only for
+ * Compress (the reverse dip in his address) run while Compress is at least as deep as the crouch. Only the one value, as
+ * written; anything else, off: any crouch held turns them off, as today. Nothing on the default rider.
+ */
+export function bothHeldSwitch(search?: string): { bothHeld?: 'deeper' } {
+  return devParam('bothHeld', search)?.trim() === 'deeper' ? { bothHeld: 'deeper' } : {};
 }
 
 /**

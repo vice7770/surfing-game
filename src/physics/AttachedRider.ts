@@ -2266,6 +2266,16 @@ export interface AttachedRiderOptions {
    * off by default, pinned off for online rooms; the new rider only.
    */
   fastRail?: 'on' | 'early';
+  /**
+   * **Both stances held: the deeper one counts** (`?bothHeld=deeper`; `docs/research/stability/both-held/README.md`; the
+   * owner, 2026-12-15: "the deeper stance gets priority so both buttons are pressed and just unpress compress and press
+   * again"). The pieces that run only for Compress (`reverseDip`'s gate and let-go, `turnDip`, `carveRelease`,
+   * `entryPace`'s gate, `hipLead`) also run with the crouch held, while Compress is at least as deep as the crouch share
+   * the legs use on that step (`AttachedRider.crouchShareAsked`). With `deepen: 'on'` the full crouch is the 0.45 m tuck,
+   * the deeper one, so there Compress does not count. Snap still wins over both. No depth and no other rule changes.
+   * Opt-in, off by default, pinned off for online rooms. Off, any crouch held turns those pieces off, as today.
+   */
+  bothHeld?: 'deeper';
 }
 
 /** The rider's phase: a posture, or lying back down after a failed pop-up. */
@@ -2788,6 +2798,8 @@ export class AttachedRider {
   private readonly stanceDeepRow: boolean;
   /** Step 3.5b: full manual crouch reaches the tube tuck's depth anywhere, not only under a curl (`deepen: 'on'`). */
   private readonly deepens: boolean;
+  /** The deeper of the crouch and Compress held counts for Compress's own pieces (`bothHeld: 'deeper'`). */
+  private readonly deeperCounts: boolean;
   /**
    * Step 3.5g: the arm carriage channel (`armCarry`), **drawing only**. `'rest'` holds the rest carriage whatever the
    * stick says. `carriage` is its state — how far into the pairing and **over which rail, in one signed number**, how
@@ -3473,6 +3485,7 @@ export class AttachedRider {
     // three-row ladder and its 0.30 m clamp. Matched as a string and never parsed — `Number(null) === 0`.
     this.stanceDeepRow = options.stanceDeep !== 'off';
     this.deepens = options.deepen === 'on';
+    this.deeperCounts = options.bothHeld === 'deeper';
     this.armCarry = options.armCarry === 'on' || options.armCarry === 'rest' ? options.armCarry : undefined;
     this.flows = options.flows === 'three';
     this.legChain = options.legTwist === 'chain' || options.legTwist === 'braced';
@@ -3750,6 +3763,26 @@ export class AttachedRider {
     // Step 3.8r (`reverseDip: 'up-pace'`, a diagnostic): Compress let go at the reversal. Off, the clock is −1.
     if (this.rdUp >= 0 && this.rdUp < TURN_DIP_RISE) return 0;
     return snap > 0 ? this.compress * (1 - snap) : this.compress;
+  }
+
+  /**
+   * The crouch's depth as the legs take it this step, a share of CROUCH_DEPTH (`prepareLeg`, `compressHeld`). Step 3.5b's
+   * deepen button (`deepen: 'on'`): the tuck's depth is reachable anywhere, and Compress does not fade it, so the crouch
+   * key deepens whatever stance is held. Off, the tuck is a tube's clearance only, as it ships.
+   */
+  private get crouchShareAsked(): number {
+    const crouch = this.crouchAsked;
+    return this.deepens ? manualCrouchShare(crouch, 0)
+      : this.covered ? manualCrouchShare(crouch, this.compressAsked) : CROUCH_SHARE * Math.max(0, Math.min(1, crouch));
+  }
+
+  /**
+   * Compress is the stance held, for the pieces that run only in it: held without the crouch or, with
+   * `bothHeld: 'deeper'`, at least as deep as the crouch held with it.
+   */
+  private get compressHeld(): boolean {
+    if (!(this.compress > 0)) return false;
+    return this.crouch <= 0 || (this.deeperCounts && Math.min(1, this.compressAsked) >= this.crouchShareAsked);
   }
 
   get stanceSign(): number {
@@ -4810,7 +4843,7 @@ export class AttachedRider {
     // (not the crouch, not Snap), and stops when the stick comes back inside it. Off, nothing here runs.
     if (this.dipOn) {
       const out = Math.abs(this.steer) > STEER_DEADBAND;
-      if (out && !this.dipSteerOut && this.compress > 0 && this.crouch <= 0 && this.snapping <= 0) this.dipClock = 0;
+      if (out && !this.dipSteerOut && this.compressHeld && this.snapping <= 0) this.dipClock = 0;
       else if (this.dipClock >= 0) this.dipClock = out ? this.dipClock + h : -1;
       this.dipSteerOut = out;
     }
@@ -5290,7 +5323,7 @@ export class AttachedRider {
       this.rdShare = 0;
       this.rdUp = -1;
       this.rdPace = false;
-    } else if (reversal && this.rdCompressOnly && !(this.compress > 0 && this.crouch <= 0)) {
+    } else if (reversal && this.rdCompressOnly && !this.compressHeld) {
       // Step 3.8t: the gate closed (standing tall or in the crouch): counted only; the clocks run on as without it.
       p.n += 1;
       if (this.rdClock >= 0) this.rdClock += h;
@@ -5298,7 +5331,7 @@ export class AttachedRider {
       this.rdSide = side;
       p.n += 1;
       this.rdPace = this.rdPaced;
-      if (this.rdUpOn && this.compress > 0 && this.crouch <= 0) this.rdUp = 0;
+      if (this.rdUpOn && this.compressHeld) this.rdUp = 0;
       if (this.rdSink) {
         const held = this.rdStance;
         const rung = held < CROUCH_DEPTH - 1e-6 ? CROUCH_DEPTH : MANUAL_CROUCH_DEPTH;
@@ -5347,7 +5380,7 @@ export class AttachedRider {
       return;
     }
     const side = Math.abs(this.steer) > STEER_DEADBAND ? Math.sign(this.steer) : 0;
-    const compressed = this.compress > 0 && this.crouch <= 0;
+    const compressed = this.compressHeld;
     const mag = Math.abs(this.steer);
     if (side !== 0 && side === this.crSide) {
       this.crHeld += h;
@@ -5513,7 +5546,7 @@ export class AttachedRider {
     }
     const held = this.epStance;
     const rung = held < CROUCH_DEPTH - 1e-6 ? CROUCH_DEPTH : MANUAL_CROUCH_DEPTH;
-    const gated = !this.epCompressOnly || (this.compress > 0 && this.crouch <= 0);
+    const gated = !this.epCompressOnly || this.compressHeld;
     if (this.snapping > 0) {
       this.epClock = -1;
       this.epReturnAt = -1;
@@ -5570,7 +5603,7 @@ export class AttachedRider {
     if (this.snapping > 0) {
       this.hlClock = -1;
       this.hlSide = 0;
-    } else if (onset && this.compress > 0 && this.crouch <= 0) {
+    } else if (onset && this.compressHeld) {
       p.n += 1;
       this.hlClock = 0;
       this.hlSide = side;
@@ -6349,10 +6382,7 @@ export class AttachedRider {
     // have to pull the body down, and unloaded feet lose their grip.
     // Under a tube's curl full manual crouch folds into the deep tuck; anywhere else it is the pumping crouch.
     const crouchAsked = this.crouchAsked;
-    // Step 3.5b's deepen button (`deepen: 'on'`): the tuck's depth is reachable anywhere, and Compress does not fade
-    // it, so the crouch key deepens whatever stance is held. Off, the tuck is a tube's clearance only, as it ships.
-    const crouch = this.deepens ? manualCrouchShare(crouchAsked, 0)
-      : this.covered ? manualCrouchShare(crouchAsked, this.compressAsked) : CROUCH_SHARE * Math.max(0, Math.min(1, crouchAsked));
+    const crouch = this.crouchShareAsked;
     const compress = Math.max(0, Math.min(1, this.compressAsked));
     const snap = this.snapping;
     // Snap's driving legs (`snapLegs: 'drive'`): its load let out as the board comes round (SNAP_DRIVE_DEPTH).
