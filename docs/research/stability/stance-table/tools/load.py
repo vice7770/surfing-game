@@ -15,12 +15,12 @@ GROUPS = ['R', 'T1', 'T2', 'C', 'S', 'I', 'H', 'P']
 F = ('st', 'sc', 'tr', 'vW', 'vG', 'yaw', 'crs', 'res', 'lim')
 O = ('hdg', 'roll', 'rail', 'bank', 'ask')
 W = ('hd', 'le', 'lr', 'lv', 'lf', 'cH')
-HEADS = tuple(f'{{"kind":"{k}",' for k in ('f', 'o', 'w', 'b', 's', 'c', 'x', 'summary'))
+HEADS = tuple(f'{{"kind":"{k}",' for k in ('f', 'o', 'w', 'b', 's', 'c', 'x', 'k', 'summary'))
 
 
 def name(script):
     p = script.split(':')
-    if p[0] == 'way':
+    if p[0] in ('way', 'lg'):  # `lg:<arm>:<drive>`: the let-go test (LET-GO.md), group L
         return p[1], p[2]
     if p[0] == 'release0':
         return 'let go', p[1] if len(p) > 1 else 'straight'
@@ -53,6 +53,8 @@ def read(path, group, seed):
                 s.update({x: r[x] for x in F})
         elif kind == 'o':
             s.update({x: r[x] for x in O})
+            if group == 'L':
+                s['rv'] = r['rv']
         elif kind == 'w':
             s.update({x: r[x] for x in W})
         elif kind == 'b':
@@ -61,6 +63,8 @@ def read(path, group, seed):
             s.update(sph=r['ph'], pH=r['pH'])
         elif kind == 'c':
             s.update(cm=r['m'])
+        elif kind == 'k':
+            s.update(l2=r['l2'], r2=r['r2'])
         elif kind == 'x':
             s.update(hk=r['hk'], hs=r['hs'], pp=r['pp'], fp=r['fp'])
     out = {}
@@ -79,6 +83,10 @@ def read(path, group, seed):
         P = next((t for t in s if s[t]['st'] != 0), None)
         on = next((t for t in s if s[t]['sc'] > 0), None)
         off = None if on is None else next((t for t in s if t > on and s[t]['sc'] == 0), None)
+        if group == 'L':  # L is R2's release; L2 may stay down
+            on = next((t for t in s if s[t]['l2'] or s[t]['r2']), None)
+            was = next((t for t in s if s[t]['r2'] > 0), None)
+            off = None if was is None else next((t for t in s if t > was and s[t]['r2'] == 0), None)
         hold = 2 if k[0] == 'T2' else 2 if k[2] in ('rev', 'revR') else 1
         out[k] = {'key': k, 'fa': fa, 'cause': cause, 'cls': cls, 'P': P, 'k': 0 if P is None else (1 if s[P]['st'] > 0 else -1),
                   'R': None if P is None or k[0] == 'C' else P + hold, 'I': on, 'L': off, 'st': s, 'ts': list(s)}
