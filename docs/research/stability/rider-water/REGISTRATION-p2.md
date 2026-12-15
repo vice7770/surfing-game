@@ -211,3 +211,10 @@ Written after the resume (the queue started at 14:03 UTC; no row of the new runs
   reading of two photos, not a pass line or a measurement; it is quoted only as such, and no limit is named a fix.
 - **Who searches the prior rounds:** a read-only search agent lists the rounds and rulings for each limit; I check
   each quote against its source before using it.
+
+### A2 (2026-12-15, 14:31 UTC): the 35–45° reading
+
+The brief's §7 was amended at 8f12ee4d. The orchestration withdrew its by-eye reading of the photos; the 35–45° now
+rests only on atan(v·ω/g) at the full-lock turn's peak rates. A1's sentence calling it "a reading of two photos" is
+superseded. My text quotes no angle from the photos, and reports its own atan(v·ω/g) from the rows. Nothing else in A1
+changes.
