@@ -5,6 +5,28 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-15, about 11:35 UTC (surfer track): 3.9z is re-aimed at his word, before any registration was committed. It now asks about the balance with Compress and the turn at full stick first. The rider's legs and body in the water are one candidate cause for both.**
+  - **His words,** about 11:20 UTC, with W5's chart, relayed by the orchestration: "are you under the idea that the speed and standing up on the board are related? The speed is one issue related to the wave speed that provides, balance needs to be worked on. As you know compress balance and turning speed need work. What are you doing and what are the next plans".
+  - **The orchestration's reading:**
+    - Forward speed is the wave's push, which belongs to the wave side (W5 is parked).
+    - The take-off is not his topic now.
+    - "Turning speed" is how fast the board turns at full stick, plus the speed it keeps through the turn.
+  - **The work order:** `claude/rider-water` cab804a8 (`docs/research/stability/rider-water/BRIEF.md`; re-aimed in 2128328a, its full-lock rows corrected in cab804a8). The builder, model, effort, start and guards are unchanged.
+  - **Phase 1's three questions:**
+    1. **The balance with Compress:** where and why riders fall on his ride, by phase. The falls tied to the take-off (3.9x) and the run-out stalls (3.9y) are kept apart from the falls where the balance gives out. For those, it gives which term drains the reserve.
+    2. **The turn rate at full stick in his first turn with Compress:**
+       - the heading rate over the first 1.5 s;
+       - the rail against the lean;
+       - the speed kept;
+       - the delay split.
+    3. **The rider's water, as one candidate cause for both:** first as a push on the balance, then as a torque against the turn, and only then as drag. It also checks whether Compress wets the legs more.
+  - **Rows:**
+    - 3.9w's climbs;
+    - 3.9x's three drives;
+    - 3.9y's stalls;
+    - 3.9v phase 2's full-lock turns with `?fastRail=on` (G12b), with off beside them.
+  - **Not repeated:** the brief lists what these rounds closed: 3.9h, 3.9q (with P2), 3.9s, 3.9t, 3.9u, 3.9v and 3.9w.
+  - **Records:** the consult log, `claude/the-record` be8f4ffa.
 - **Status, 2026-12-15, about 11:30 UTC (surfer track): 3.9z, why the rider's legs and body are in the water and what that costs in speed, is dispatched to measure first.**
   - **His words,** about 11:15 UTC, relayed by the orchestration: "continue the riding work". He named no lead. The orchestration picked this one under rule 20 (the speed lost through turns).
   - **3.9z, dispatched at about 11:24 UTC.**
