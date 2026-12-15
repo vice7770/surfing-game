@@ -165,6 +165,38 @@ const RIDER_KEYS = [
   // 3.9v phase 2: the fast-turn hold (`?fastRail=on|early`).
   'fastRail',
 ] as const;
+function readFace(water: PhysicalSurfWater, x: number, from: number) {
+  return water.withSurfaceNodeCache(() => {
+    let crest = -Infinity, z = from;
+    for (let j = -50; j <= 50; j++) {
+      const q = from + j / 10, y = water.surfaceAt(x, q);
+      if (y > crest) { crest = y; z = q; }
+    }
+    let low = crest, end = z;
+    for (let j = 1; j <= 100; j++) {
+      const q = z + j / 4, y = water.surfaceAt(x, q);
+      if (y < low) { low = y; end = q; }
+      if (y > low + 0.25) break;
+    }
+    if (crest - low < 1) return null;
+    const out = createWaterSample();
+    let half = NaN, max = 0, min = 90, bend = Infinity;
+    for (let q = z; q < end; q += 0.1) {
+      const y = water.surfaceAt(x, q), f = (y - low) / (crest - low);
+      water.sampleAt(x, y, q, out);
+      const angle = Math.atan(Math.hypot(out.slopeX, out.slopeZ)) * DEG;
+      if (f <= 0.5 && !Number.isFinite(half)) half = angle;
+      if (f <= 0.8 && f >= 0.25) min = Math.min(min, angle);
+      max = Math.max(max, angle);
+      if (f < 0.35) {
+        const a = water.surfaceAt(x, q - 0.5), b = water.surfaceAt(x, q + 0.5);
+        const curve = 4 * (a + b - 2 * y);
+        if (curve > 0) bend = Math.min(bend, (1 + (a - b) ** 2) ** 1.5 / curve);
+      }
+    }
+    return { half: r(half), min: r(min), max: r(max), bend: r(bend), crest: r(crest), low: r(low) };
+  });
+}
 function organicMode(): void {
   const SEED = Number(process.env.SEED ?? 1);
   const PERIODS = Number(process.env.PERIODS ?? 12);
@@ -249,7 +281,9 @@ function organicMode(): void {
     if (rider.script.twin) {
       if (attached && rider.todayAt !== undefined && t >= rider.todayAt - 0.5) emit({ kind: 'tw', wave: trial.index, t: r(t), ph: session.phase, vW: r(vThrough(board, water).vW, 3) });
     } else if (rider.standAt !== undefined && (attached || rider.fellAt === undefined)) {
-      emit({ kind: 'f', script: rider.script.name, wave: trial.index, t: r(t), tS: r(t - rider.standAt), ...frameRow(session, water, input as unknown as Record<string, unknown>) });
+      const position = board.position;
+      const pocket = sim.pocket?.read(position.x, position.z);
+      emit({ kind: 'f', ...(pocket ? { pocket } : {}), script: rider.script.name, wave: trial.index, t: r(t), tS: r(t - rider.standAt), ...frameRow(session, water, input as unknown as Record<string, unknown>) });
     }
     if (!attached && rider.fellAt === undefined) { rider.fellAt = t; rider.cause = session.separation ?? '?'; rider.done = true; }
     if (rider.passedAt === undefined && rider.arrival !== undefined && frame.valid && frame.aheadOfCrest < -1.5 && session.phase !== 'standing') rider.passedAt = t;
@@ -268,6 +302,25 @@ function organicMode(): void {
   while (sim.solver.time < end || active.length > 0) {
     sim.step(STEP);
     const t = sim.solver.time;
+    if (sim.pocket && Math.round(t / STEP) % 12 === 0) {
+      // Use the unmodified solver as the simultaneous control. These
+      // readings never enter the scripts or change a rider's behaviour.
+      const raw = new PhysicalSurfWater(sim.solver, { peakPeriod: config.peakPeriod, roller: sim.roller });
+      for (const w of sim.spilling!.waves) {
+        if (w.group !== 1 && w.group !== 4) continue;
+        const x = w.frontX + 2 * w.direction;
+        const near = sim.pocket.read(x, -110);
+        if (!near || Math.abs(near.frontX - w.frontX) > 1 || near.strength < 0.01) continue;
+        const profiles = [];
+        for (const d of [0, 2, 4, 6, 8, 12]) {
+          const at = w.frontX + w.direction * d;
+          const section = sim.pocket.read(at, near.crestZ, near.wave);
+          const z = section?.crestZ ?? near.crestZ;
+          profiles.push({ d, strength: section?.strength ?? 0, on: readFace(physical, at, z), off: readFace(raw, at, z) });
+        }
+        emit({ kind: 'face', t, near, profiles });
+      }
+    }
     if (t < end) {
       history.push(water.surfaceAt(startX, probeZ));
       if (history.length > span) history.shift();

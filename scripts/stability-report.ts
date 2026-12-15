@@ -7,7 +7,7 @@
  * 1 on a regression (2 on a refused build or a failed ride). Read only: nothing here reaches the physics.
  *
  *   --mode quick|full   (default quick)        --extra '&plantFloor=6' (the ride build, the default; braced from 2026-12-02)
- *   --jobs <1-4>        (default 4)             --out <dir> (default dist/stability/<mode>-<time>)
+ *   --jobs <1-4>        (default 2)             --out <dir> (default dist/stability/<mode>-<time>)
  *   --baseline <file>   (default docs/research/stability/baseline-<mode>.json)
  *   --update-baseline   write this run as the baseline (and its .md)      --only <id prefix>  a subset (no comparison)
  *   --reuse             read the rides already in --out instead of running them (re-read a run)
@@ -34,7 +34,7 @@ const FROTH_LINE = -0.1;
 const RESERVE_DROP = 0.1;
 const LATER = 0.25;
 const STANCES = ['none', 'crouch', 'compress', 'snap'] as const;
-const STEERS = ['straight', 'left', 'right'] as const;
+
 
 const argv = process.argv.slice(2);
 const option = (name: string): string | undefined => {
@@ -264,12 +264,12 @@ function collect(list: Job[]): { rides: Ride[]; check: Check } {
 // ---------------------------------------------------------------------------------------------------------------
 const f = (x: number | null | undefined, n = 2): string => (typeof x === 'number' ? x.toFixed(n) : '—');
 const GROUP_TITLE: Record<string, string> = {
-  'tw-catch': 'The test wave, lying down (`testWave=catch`)', 'tw-ride': 'The test wave, standing (`testWave=ride`)',
+  practice: 'Canyon B Practice, organic seed 1',
   med: 'Canyon B Medium, organic seeds 1–3', big: 'Canyon B at the Big swell (Hs 2.4 m, Tp 14 s), organic seeds 1–3',
 };
 function tables(rides: Ride[]): string {
   const out: string[] = [];
-  for (const group of ['tw-catch', 'tw-ride', 'med', 'big']) {
+  for (const group of ['practice', 'med', 'big']) {
     const g = rides.filter((r) => r.group === group);
     if (!g.length) continue;
     const falls = g.filter((r) => r.fell);
@@ -317,7 +317,7 @@ function compare(rides: Ride[], base: Baseline): { text: string; regressions: nu
   const lines: string[] = [`## Against the baseline (${base.mode}, build \`${base.extra}\`, ${base.created})\n`];
   if (base.extra !== EXTRA) lines.push(`**This run's build is \`${EXTRA}\`, not the baseline's.**\n`);
   lines.push('| group | balance falls (now / baseline) | wave | whitewater | lasted 5 s |', '| --- | --- | --- | --- | --- |');
-  for (const group of ['tw-catch', 'tw-ride', 'med', 'big']) {
+  for (const group of ['practice', 'med', 'big']) {
     const g = rides.filter((r) => r.group === group);
     const h = base.rides.filter((r) => r.group === group);
     if (!g.length && !h.length) continue;
