@@ -136,9 +136,8 @@ def fall_class(r):
         return 'lasting'
     if r.fell < 2.0:
         return 'take-off'
-    v = sorted(r.at('vW', k) for k in range(math.ceil((r.fell - 0.6) * 60 - 1e-6), math.floor((r.fell - 0.3) * 60 + 1e-6) + 1)
-               if r.at('vW', k) == r.at('vW', k))
-    if v and (v[len(v) // 2] if len(v) % 2 else (v[len(v) // 2 - 1] + v[len(v) // 2]) / 2) < 6:
+    # the 19 steps from 0.6 to 0.3 s before the fall, both ends in (the fall's time is rounded to 0.1 ms, so count in steps)
+    if median(r.at('vW', k) for k in range(r.end - 36, r.end - 17)) < 6:
         return 'stall'
     return 'balance' if r.cause == 'balance' else 'other'
 
