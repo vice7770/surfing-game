@@ -250,6 +250,8 @@ const RIDER_KEYS = [
   'deckHollow', 'snapUpturn', 'swing', 'faceTrim', 'holdLine', 'slowStand', 'leanPace', 'turnGains', 'pushAnkle', 'pushTwist', 'wobbleNotch', 'turnAim', 'turnPlan', 'notchScope', 'turnFirst', 'deepPicture', 'slipAim', 'deepScope', 'slipShare', 'slipEnd', 'flows', 'legTwist', 'twistPicture', 'legTwistDamp', 'ankleLever', 'leanMetres', 'turnDip', 'rollEdge', 'boardFirst', 'reverseDip', 'entryPace', 'stanceFwd', 'carveRelease', 'exitEarly', 'hipLead', 'climbUnder',
   // 3.9v phase 2: the fast-turn hold (`?fastRail=on|early`).
   'fastRail',
+  // Both stances held, the deeper one counts (`?bothHeld=deeper`).
+  'bothHeld',
 ] as const;
 function organicMode(): void {
   const SEED = Number(process.env.SEED ?? 1);
