@@ -318,6 +318,14 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
        [`docs/research/clip-43-goal/README.md`](../../research/clip-43-goal/README.md) section 2. The second is being
        fixed behind a switch (`claude/both-held`). The first is a change to his address, which needs his word: `deepen=on`
        was his ruling of 2026-11-17, the button that deepens a stance.
+   - **Added 2026-12-15, about 18:32 UTC** (direct):
+     - He was told what it would change: a full L2 stops at Crouch (20 cm), holding both buttons counts as full Compress,
+       and the 45 cm fold then happens only inside a tube. Asked "Set your build up for this pump?", he said "Yes, set it
+       up".
+     - **What that settles:** `deepen=on` is out of his address and `bothHeld=deeper` is in. The button that deepens a
+       stance (2026-11-17) stays in the code as a switch and is no longer part of his ride. The order of the stances is
+       normal, Crouch (19.5 cm), Compress (30 cm), everywhere but under a tube's curl.
+     - **Done at 18:50 UTC:** his build `claude/ride-look-legs` is b4a0dd21, served on 5193.
 
 23. **The Canyon gets a steep pocket, and Codex tries it; Claude's resources go to the movement, several tests at once**
    (2026-12-15, between about 16:45 and 17:00 UTC, direct in the orchestration's session).

@@ -75,15 +75,21 @@ crouch, the deeper stance gets priority so both buttons are pressed and just unp
 | Just before the top | toward the beach | held | press: fold to Compress | 0.6 s |
 | Just before the bottom again | toward the wave | held | let go | 1.0 to 1.1 s |
 
-What that does in his build (c885add4), read in the code and checked on flat water
+**His build is set up for it since 2026-12-15, 18:50 UTC** (b4a0dd21, at his word: "Yes, set it up"). `deepen=on` is out of
+his address and `bothHeld=deeper` is in. So a full L2 is Crouch (19.5 cm), and both buttons together ride exactly as R2 alone.
+- **At the top, press R2 just before the stick, or together with it.** The quicker turn back in Compress starts only if R2 is
+  already down when the stick crosses. Pressed 0.05 s late, it doesn't start, and a second later the board points 6 to 26°
+  less the new way (flat water, 10 to 13 m/s, [`press-order.ts`](press-order.ts), [its output](press-order.txt)).
+- **In a tube, let go of R2 to fold all the way down** (45 cm). With both held there, the legs stay at 30 cm.
+
+What it did in his build before that (c885add4), read in the code and checked on flat water
 ([`both-buttons.ts`](both-buttons.ts), [its output](both-buttons.txt)). It is one ride a speed with no wave, so it says
 nothing about the speed gained:
 - **With his address as it is, pulsing R2 does nothing.** `deepen=on` takes a full L2 to 45 cm of leg bend, deeper than
   Compress's 30 cm, and the deeper one wins. Without that switch Crouch is 19.5 cm and the pump works. The 45 cm fold then
-  happens only under a tube's curl. Taking the switch out is his to decide.
+  happens only under a tube's curl. Taking the switch out was his to decide, and he did (above).
 - **Holding L2 turns off the quicker turn back in Compress** (`reverseDip`), because that piece asks for the crouch button to
-  be up. One second after the stick is thrown over, the board has come round 8 to 23° less. The fix is being built as a
-  switch, off by default (`claude/both-held`, `?bothHeld=deeper`).
+  be up. One second after the stick is thrown over, the board has come round 8 to 23° less. Fixed by `?bothHeld=deeper`.
 - **It is the steadier of the two.** In the second after R2 is let go, with the board planing at 10 to 13 m/s, the balance
   reserve falls to 0.39 to 0.43 going up to Crouch and to 0.09 to 0.19 going up to standing. The bar turns red under 0.30.
   On the wave, going up to standing, it fell to 0.21 to 0.31 (the stance table's first seed, the three waves with the board

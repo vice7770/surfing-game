@@ -245,10 +245,12 @@ Stills and a short film at the owner's address: the owner's camera, the ride cam
 
 - **Branch:** `codex/canyon-pocket` from `origin/claude/ride-look-legs` (c885add4), the owner's game. Main doesn't have its
   surfer or its look switches. Merge `origin/claude/ride-look-legs` again before you finish if it has moved.
-- **The owner's full address.** Add `&canyonPocket=on` to test:
+- **The owner's full address.** Add `&canyonPocket=on` to test. *Changed 2026-12-15, 18:50 UTC, at the owner's word
+  (Claude, the orchestration):* `deepen=on` is out and `bothHeld=deeper` is in. His build is now b4a0dd21. Rides that don't
+  hold the crouch button are the same as before, so the measurements made with the old address stand:
 
 ```
-?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on
+?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper
 ```
 
 ## Rules of the project

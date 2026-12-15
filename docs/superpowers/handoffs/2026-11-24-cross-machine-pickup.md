@@ -5,8 +5,43 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-15, about 18:55 UTC (the orchestration): his build is set up for his own pump, at his word.**
+  `claude/ride-look-legs` b4a0dd21, served on 5193. His words, about 18:32 UTC: "Yes, set it up" (handoff rule 22).
+  - **The code:** `claude/both-held`, two commits on c885add4, so a fast-forward. `?bothHeld=deeper`, off by default: with
+    L2 and R2 both held, Compress's own pieces run while it is at least as deep as the crouch. In his address that is the
+    quicker turn back (`reverseDip`). Report: `docs/research/stability/both-held/README.md` on his build.
+  - **His address:** `deepen=on` is out, `bothHeld=deeper` is in:
+
+    ```
+    ?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper
+    ```
+
+  - **What changes for him:** only rides with L2 held. A full L2 is 19.5 cm of leg bend instead of 45 cm. L2 and R2
+    together are 30 cm and ride exactly as R2 alone. Rides without L2 are the same, frame for frame.
+  - **Checked by the orchestration:**
+    - 600 flat-water rides with every switch in his address, hashed frame for frame. With the switch off, all 600 equal
+      c885add4. With it on, L2 and R2 together equal R2 alone in 150 of 150 pairs.
+    - A pretend controller through the game's own controls, runner and Canyon water: 30, 19.5 and 30 cm.
+    - Types clean. The builder's 34 test files: 621 of 631 tests passed and none failed when this was written. The last
+      ten are the water solver's own (`SurfZoneSimulation.test.ts`), and the program that file runs is the same byte for
+      byte before and after.
+  - **Not checked:** no wave ride and no browser check. Neither pump has a result on waves yet.
+  - **In a tube with both buttons held, the legs stay at 30 cm.** The 45 cm fold there needs R2 let go, as it did before
+    `deepen=on`.
+  - **Found on the way, for the surfer track:** the quicker turn back starts only if Compress is already down on the frame
+    the stick crosses. Pressed 0.05 s after it, the piece doesn't run, and a second later the board points 6 to 26° less the
+    new way (flat water, 10 to 13 m/s, [`press-order.txt`](../../research/clip-43-goal/press-order.txt)). It is the same with
+    R2 alone today. In a pump the thumb and the trigger finger move together, so this will often miss. Letting the piece
+    start when R2 arrives a moment late is a small candidate. Nobody is building it.
+  - **The benches:** rounds already registered keep the address they have. New ones start from this one. The stability
+    report still carries `deepen=on` in its own address, so its "crouch" rides are the 45 cm tuck and not his Crouch.
+  - **The movement score's quick run is in** (`claude/move-score` db2343f0, 2 rides a move): too small to judge a pump by.
+    The full one is running.
+  - **Codex has pushed a first steep pocket** (`codex/canyon-pocket` 330b0750, from main, off by default). Its own report
+    says the surfer still falls in it. Not reviewed by Claude.
 - **Status, 2026-12-15, about 17:55 UTC (the orchestration): the owner's own pump, between Crouch and Compress with both
-  buttons held.** His words are under handoff rule 22 (about 17:31 UTC).
+  buttons held.** His words are under handoff rule 22 (about 17:31 UTC). *The build and the address have changed since: see
+  the entry above.*
   - **What his build does with both buttons today,** the pump's table and the flat-water numbers: section 2 of
     [`docs/research/clip-43-goal/README.md`](../../research/clip-43-goal/README.md).
   - **Being built:** `claude/both-held` from c885add4, an Opus builder at medium effort. The switch `?bothHeld=deeper`, off
