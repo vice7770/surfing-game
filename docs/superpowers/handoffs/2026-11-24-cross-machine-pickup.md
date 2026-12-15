@@ -10,6 +10,20 @@
   action. Nothing is built yet. Clip 43 (registry, `claude/the-record` 994e22d2) is being read blind on
   `claude/video-ref-43`, every movement with its duration. The photos P1–P3 are read and reviewed (`claude/photo-refs`
   99e042c9); P4, the top turn, waits for him to send it again.
+- **Status, 2026-12-15, about 15:25 UTC (surfer track): 3.9z phase 2 is accepted, and the stance and action model is dispatched as a design round.**
+  - **3.9z phase 2:** accepted by the orchestration with my correction (`claude/rider-water` eca685eb).
+    - **Its addition:** the failing up turns start faster (11.3 against 10.3 m/s) and, at the same full stick, the body and deck lean less, so they come round slower. The rider isn't consistently leaning further than the turn calls for.
+    - **How the Surfer Moves v130:** `claude/ride-everything` 2ab16c9b, page 1797348006-cf44, checked live.
+  - **The stance and action model** (handoff rule 22, Vicente's words of about 14:45 UTC):
+    - **The work order:** `claude/stance-model` 57f98469, `docs/research/stance-model/BRIEF.md`, from Vicente's build c885add4.
+    - **The builder:** Fable at xhigh effort (rule 19), dispatched about 15:23 UTC. No code and no game runs.
+    - **The deliverable:** one design document, `DESIGN.md`.
+      - Each stance and action, with today's measured value and a target with its evidence.
+      - Snap designed both ways. Whether it's a stance or an action is still Vicente's to settle; the orchestration is asking.
+      - Closed levers named, none reopened, with a game rule offered where the physics can't give a quality.
+      - Pass lines and a build order.
+    - **Checkpoints** come to me, then to the orchestration. Nothing is built before Vicente's word.
+  - **Records:** consult log `claude/the-record` 58758c85.
 - **Status, 2026-12-15, about 15:15 UTC (surfer track): 3.9z phase 2 is back and reviewed. On the climbs the board doesn't slide out from under the rider; at full lock it does, about as much as the body moves in.**
   - **The builder's results:** `claude/rider-water` a3ea26e4, README §10.
     - 10 bench runs with a read-only key, `CAPROW`.
