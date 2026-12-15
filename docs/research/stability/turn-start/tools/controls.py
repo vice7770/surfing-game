@@ -1,6 +1,7 @@
 """Round T: the controls of REGISTRATION.md §6, from the raw rows.
 usage: python3 -I controls.py <ts1 runs root> <3.9z phase 2 runs root> <seeds a-b> <cache dir>
-- R0: the control's rows on P and V against 3.9z phase 2's T/on/T1 rows, script by script, as text.
+- R0: the control's rows on Z, P, L, V and LR against 3.9z phase 2's T/on/T1 rows, script by script, as text
+  (LT's against this round's S rows of the same seed).
 - Z: each zero-dose variant's rows without `ts` against the control's of the same job, as text (seed 1).
 - The pairs are pairs: every arm's rows before the stick against the control's, as text (without `ts`).
 - The hand's sign and size: from the `ts` row and one field at +0.1 s (arm less control, toward the stick)."""
@@ -58,11 +59,13 @@ def done(path):
 
 print('## R0: the control against 3.9z phase 2\'s rows, as text\n')
 PRESS, REV = ('hisway:left', 'hisway:right'), ('hisway:rev', 'hisway:revR')
-JOBS = (('Z', PRESS), ('P', PRESS), ('L', PRESS), ('V', REV), ('LR', REV))
+TALL = ('none:left', 'none:right')
+JOBS = (('Z', PRESS), ('P', PRESS), ('L', PRESS), ('LT', TALL), ('V', REV), ('LR', REV))
 for job, scripts in JOBS:
     for s in SEEDS:
-        new, old = f'{ROOT}/{job}/on/big_s{s}.jsonl', f'{OLD}/T/on/T1/big_s{s}.jsonl'
-        if not done(new):
+        # Standing tall has no row of 3.9z's: its control is read against this round's own S rows of the same seed.
+        new, old = f'{ROOT}/{job}/on/big_s{s}.jsonl', f'{ROOT}/S/on/big_s{s}.jsonl' if job == 'LT' else f'{OLD}/T/on/T1/big_s{s}.jsonl'
+        if not done(new) or not done(old):
             continue
         res = []
         for sc in scripts:
@@ -86,11 +89,11 @@ for job, scripts in JOBS:
             cut = (2.0 if hand.get('on') == 'rev' else 1.0) + hand.get('t0', 0.0)
             early = all(same(lines(con, sc, before=cut), lines(path, sc, before=cut)) for sc in scripts)
             nts = sum(1 for line in open(path) if line.startswith('{"kind":"ts"'))
-            print(f'- {job} seed {s} {arm}: whole ride {"EQUAL" if whole else "differs"}; before tS {cut:.1f} {"EQUAL" if early else "NOT EQUAL"}; {nts} ts rows')
+            print(f'- {job} seed {s} {arm}: whole ride {"EQUAL" if whole else "differs"}; before tS {cut:.2f} {"EQUAL" if early else "NOT EQUAL"}; {nts} ts rows')
 
 print("\n## The hand's sign and size (arm less control 0.1 s into the hand's window, toward the stick; medians over rides)\n")
 FIELD = {'roll': ('o.roll', '°'), 'body': ('o.bank', '°'), 'yaw': ('f.yaw', '°/s'), 'twist': ('b.kLimT', 'N·m (the arm\'s own clamp)'), 'pace': ('o.ask', '°')}
-for job in ('P', 'L', 'V', 'LR'):
+for job in ('P', 'L', 'LT', 'V', 'LR'):
     arms = sorted({p.split('/')[-2] for p in glob.glob(f'{ROOT}/{job}/*/big_s*.jsonl')} - {'on'})
     for arm in arms:
         d, hand, clamp = [], [], []

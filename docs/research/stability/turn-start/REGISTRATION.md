@@ -47,7 +47,7 @@ readings, the probes, their doses and the controls. Nothing in `src` changes in 
   debt**: how far the nose is from where the rail alone would have put it.
 - **At the reversal:** the deepest old-way heading since the reversal and its time (the board starts back there), the
   time the heading is back at its value at the reversal, the time the body's lean and the deck's roll cross 0.
-- **The stances:** standing tall (`none`), the crouch at full pull (`crouch`), Compress (`compress`, and his way,
+- **The stances:** standing tall (`none`), the crouch at full pull (`crouch`), Compress (`compress`, and Vicente's way,
   `hisway`), Snap (`snap`).
 
 ## 4. The probes: one link made immediate at a time

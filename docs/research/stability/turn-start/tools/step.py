@@ -29,7 +29,8 @@ for (s, script, w), r in R.items():
             continue
         rows.append({'rail': k * x['o.rail'], 'v': x['f.vW'], 'M': k * -(x['w.qRid'] - x.get('ts.qH', 0.0)), 'N': x['w.lL'],
                      'rate': k * x.get('w.p', 0.0) * -57.2958, 'tot': k * -x['w.qTot'], **{n: k * -x[f] for n, f in TERMS}})
-print(f'## The roll moments by rail: {LABEL}, seeds {SPAN}, {len(rows)} steps\n')
+FOUND = ', '.join(str(x) for x in sorted({k[0] for k in R})) or 'none'
+print(f'## The roll moments by rail: {LABEL}, seeds {FOUND}, {len(rows)} steps\n')
 for lo, hi in SPEEDS:
     sub = [x for x in rows if lo <= x['v'] < hi]
     print(f'**vW {lo} to {hi} m/s** ({len(sub)} steps; N·m toward the stick, medians)\n')

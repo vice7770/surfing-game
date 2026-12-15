@@ -1,5 +1,5 @@
 """Round T: each probe hand against the control on the same pairs (REGISTRATION.md §7).
-usage: python3 -I probes.py <ts1 runs root> <job: P or L (the press), V or LR (the reversal)> <seeds a-b> <cache dir>
+usage: python3 -I probes.py <ts1 runs root> <job: P, L or LT (the press; LT standing tall), V or LR (the reversal)> <seeds a-b> <cache dir>
 Prints markdown: for each arm, the marks (control, arm, the paired difference), the chain's differences at each 0.1 s,
 and the falls."""
 import glob
@@ -15,7 +15,7 @@ ROOT, JOB, SPAN, CACHE = sys.argv[1:5]
 a, b = SPAN.split('-')
 SEEDS = range(int(a), int(b) + 1)
 EVENT = 'R' if JOB in ('V', 'LR') else 'P'
-LEFT, RIGHT = ('hisway:revR', 'hisway:rev') if EVENT == 'R' else ('hisway:left', 'hisway:right')
+LEFT, RIGHT = ('hisway:revR', 'hisway:rev') if EVENT == 'R' else ('none:left', 'none:right') if JOB == 'LT' else ('hisway:left', 'hisway:right')
 ARMS = sorted({p.split('/')[-2] for p in glob.glob(f'{ROOT}/{JOB}/*/big_s*.jsonl')} - {'on'})
 CON = rides(f'{ROOT}/{JOB}/on/big_s{{s}}.jsonl', SEEDS, CACHE)
 PC = {(s, w): (L, Rr) for s, w, L, Rr in pairs(CON, LEFT, RIGHT, EVENT)}
@@ -67,7 +67,8 @@ def falls(R):
 
 CHAIN = [("body's lean °", 'o.bank', 1), ('M N·m', 'M', 0), ('rail °', 'o.rail', 1), ('yaw rate °/s', 'f.yaw', 1), ('heading °', 'hdg', 2), ('twist on board N·m', 'w.twT', 1), ('lean asked °', 'o.ask', 1)]
 TS = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 1.0]
-print(f'# Round T: the probes at the {"reversal" if EVENT == "R" else "press"}, seeds {SPAN}; the control has {len(PC)} pairs\n')
+FOUND = ', '.join(str(x) for x in sorted({k[0] for k in CON})) or 'none'
+print(f'# Round T: job {JOB}, the probes at the {"reversal" if EVENT == "R" else "press"}, seeds {FOUND}; the control has {len(PC)} pairs\n')
 n, e, l, i = falls(CON)
 print(f'Control: {n} rides, {e} fall within 1.5 s of the event ({i} of them leaning toward the stick), {l} by 8 s.\n')
 for arm in ARMS:

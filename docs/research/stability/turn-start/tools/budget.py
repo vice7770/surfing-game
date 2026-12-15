@@ -18,7 +18,8 @@ TS = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.
 if EVENT == 'R':
     TS = [-0.1, 0.0] + TS
 
-print(f'## {LABEL}: {len(PR)} pairs, seeds {SPAN}, from the {"reversal" if EVENT == "R" else "stick"}\n')
+FOUND = ', '.join(str(x) for x in sorted({k[0] for k in R})) or 'none'
+print(f'## {LABEL}: {len(PR)} pairs, seeds {FOUND}, from the {"reversal" if EVENT == "R" else "stick"}\n')
 if not PR:
     sys.exit(0)
 
