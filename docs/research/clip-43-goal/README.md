@@ -72,3 +72,38 @@ front pump (L3), which the owner keeps as a separate move on a straight line.
     steady stance, and timed half a pump wrong 0.4 to 0.5 m/s slower;
   - on the old pool wave's gentle face, pumping kept the board planing for less time than holding the steepest line
     (median 3.4 s against 4.8 s, `src/dev/Autopilot.ts`), because the S takes the board off the steep part.
+
+## Reading: today's board at the pump's tempo
+
+*The surfer track's coordinator (Claude Opus 5.5), 2026-12-15. Read from rides already saved. Nothing new was ridden.*
+
+**In every stance, the board has not started to turn 0.4 s after the stick goes over.** Its own heading toward the stick,
+on big waves:
+
+| After full stick | Standing tall | Compress | Crouch, full pull | Snap |
+| --- | --- | --- | --- | --- |
+| 0.4 s | −0.6° | 0.2° | 0.1° | −0.5° |
+| 0.6 s | 1.3° | 1.0° | 1.9° | 2.6° |
+| 1.0 s | 17° | 10° | 8° | 15° |
+
+- On Vicente's address, Compress reads −0.6°, −0.2° and 7.7°.
+- **The 11° and 5° in section 2 are the path's turn after 1 s,** not the board's.
+- **With the stick thrown from one side to the other** (Compress, 44 rides), the board goes on turning the old way for
+  about 0.4 to 0.5 s, another 12 to 15°. It is back where it was after about 1.0 s.
+
+**What that means for the pump** (worked out, not ridden). The clip's pump changes sides about every half second. In that
+time our board has only just stopped turning the old way. So the first thing in the way is how late the turn starts, in
+every stance. How far it turns and how fast the legs rise come after that.
+- **Two quicker starts have been tried:** a faster lean (`entryPace`, 3.8u and 3.8v) and a throw of the hips (`hipLead`,
+  3.9l). Both brought the lean or the board over sooner, and both times the board first swung further the wrong way.
+- **The old surfer's S-turn gains in section 2 are for a slower rhythm:** one change of side a second, with a crouch at
+  each. The clip changes sides about twice a second and folds once for each up and down. The closer test is the pump
+  track in `src/physics/pumping.test.ts`: +0.29 m/s a pump timed right and −0.23 timed wrong (old surfer, still water).
+- **The slow rise from Compress is read from the code, not measured.** No saved ride lets Compress go. The bench has a
+  drive that does, and step 1's stance table will time it.
+
+*How it was read.* The table: the stability report's 1 s turns with `fastRail` (14 to 18 pairs of rides). The heading is
+summed from the board's yaw rate, which reads 1 to 2° high at 1.0 s. His address: 3.9z phase 2's 1 s turns, 22 to 26
+pairs, the heading read directly. Each figure is the median of half the difference between the left and the right turn on
+the same wave, so a drift common to both cancels. Rides that had already fallen are left out, so the 1.0 s row is the
+rides still up. A second reader gave the same.

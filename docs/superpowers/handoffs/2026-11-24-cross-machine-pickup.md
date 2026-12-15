@@ -5,6 +5,15 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-15, about 16:54 UTC (surfer track): today's board at clip 43's pump tempo, read from saved rides.**
+  - **The turn starts too late for that pump, in every stance.** 0.4 s after the stick goes over, the board has not started
+    to turn. The clip's nose goes from down to up in that time.
+  - **A correction to the entry below:** its 11° and 5° are the path's turn after 1 s. The board itself has turned 17°
+    standing tall and 8 to 10° in Compress.
+  - The table, the thrown stick and what they mean for the pump: the last section of
+    [`docs/research/clip-43-goal/README.md`](../../research/clip-43-goal/README.md).
+  - **Waiting for step 1's checkpoint:** taking clip 43 out of the design's front pump, adding ordinary pumping as a
+    movement the stances must allow, and timing the rise from Compress in the stance table.
 - **Status, 2026-12-15, about 16:40 UTC (the orchestration): the stance design is accepted and its step 1 is a go, and
   clip 43 is the goal for the rider.** His words are under handoff rule 22.
   - **The design:** accepted at 16:26 UTC with the surfer track's seven corrections and one qualifier
