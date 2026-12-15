@@ -1,6 +1,6 @@
 # 3.9z phase 2: what moves the body across the feet in the hard turns (measure)
 
-**Work order** by Claude (Opus 5.5), the surfer track's coordinator, 2026-12-15, at about 12:15 UTC.
+**Work order** by Claude (Opus 5.5), the surfer track's coordinator, 2026-12-15, at about 12:10 UTC.
 - **Builder:** the phase 1 builder, resumed. It runs on Opus 5.5 (`opus`) at high effort.
   - *Why high:* this is a diagnosis with open causes, and it only measures.
   - *Why Opus:* rule 19 lets a running round finish on Opus.
@@ -8,12 +8,12 @@
   branch. Read `REVIEW.md` first, both signed sections; phase 2 builds on their corrections.
 - **Scope:** measuring only. Nothing in `src`, nothing in Vicente's build or his address, and nothing on 5193.
 
-## 1. The owner's question and his word
+## 1. The owner's question and Vicente's word
 
 - **The question,** sent by the orchestration with the 3.9z chart: "After the 14:00 UTC reset, measure whether the board
   slides out from under the rider in hard turns?"
-- **His answer,** about 12:10 UTC: "i think you dont need to wait for the reset you can just start working i think"
-- **What his word covers:** measuring, starting now.
+- **Vicente's answer,** about 12:10 UTC: "i think you dont need to wait for the reset you can just start working i think"
+- **What the word covers:** measuring, starting now.
   - The lead touches the ankle ruling ("ankle tests end", 2026-12-11) and 3.9w's closure ("Yes, stop here",
     2026-12-14). So there is no design, and no probe of a closed lever.
   - If a finding points at a closed lever, report it as a finding and name the ruling that closed it.
@@ -75,7 +75,7 @@
   - Unset, it must leave every row byte-identical. Set, every old row kind must be unchanged.
   - R0 checks both on one seed of one drive before any other run.
   - Run `npx tsc --noEmit` after the change.
-- **Runs:** allowed now, at his word.
+- **Runs:** allowed now, at Vicente's word.
   - At most 4 game processes at once, under `nice -n 15`, in the background, and only after checking the load. Other
     sessions also run tests on this machine.
   - New rows go under `<scratch>/39z/p2/`.
@@ -108,3 +108,26 @@
 Phase 1's rules (BRIEF.md §10) hold unchanged: the worktree, staging only your own paths, the privacy grep before each
 commit, `<scratch>` instead of local paths, the push with `git ls-remote`, Python with `-I`, `"${r}:path"` in zsh,
 `date -u` before writing any time, and "the rider" and "Vicente"/"you" in new text.
+
+## 7. Resume after the reset (added 2026-12-15, about 14:03 UTC)
+
+- **Vicente's word,** 14:00 UTC, relayed by the orchestration: "usage is good cotinue". The weekly limits reset at
+  14:00 UTC (all models 0 %, Fable 0 %; the next reset is 2026-12-22).
+- **Resume from 88f9b3df** (`PAUSED-p2.md`), in its order: R0 and its gate first, then the runs (at most 4, under
+  `nice -n 15`, after checking the load), then the split tables, R1 and Q3.
+- **Usage:** the 99 % stop still applies. Extra usage stays switched on for the account, and Vicente's rule is never to
+  spend extra credits. The earlier "Use extra usage" was withdrawn at about 12:18 UTC.
+- **Q3, widened.** Two photos from Vicente, kept out of the repo, frame the lean at full stick. In one, a fast frontside
+  bottom turn, the surfer leans far over. Of the waves the game will test, Vicente said "probably a lesser angle".
+  - The orchestration reads that as a body lean of about 35–45° at full stick on Vicente's waves, more on faster ones.
+    It is a reading, not a pass line. Its angles were judged by eye, from one photo each, so never quote them as
+    measurements.
+  - Besides why the body stops near 25° of the 50° asked, list every limit in the chain, from the stick to the body,
+    that would stop the lean short of 35–45° at the game's turn speeds. For each, give:
+    - where it is in the code, by file and line at c885add4;
+    - the value it sets;
+    - whether it binds on the full-lock rows;
+    - the ruling that closed it, if one did.
+  - Compute the lean the turn itself calls for, atan(v·ω/g), from the full-lock rows' own speed v and heading rate ω.
+    State the sample and window, and mark it [C].
+  - This is still measuring only: name no limit as a fix, and probe none.
