@@ -4,13 +4,13 @@ Branch `codex/canyon-pocket`, from main `022807096` as requested. The order live
 
 ## Pick up
 
-Use `npm ci` if needed, then `npm run dev -- --port 5195 --strictPort`. Add this query for the solo Practice playtest. Remove `&canyonPocket=on` for the control. Main ignores the newer ride branch's unsupported switches.
+Use `npm ci` if needed, then `npm run dev -- --host 127.0.0.1 --port 5195 --strictPort`. Add this query for the solo Practice playtest. Remove `&canyonPocket=on` for the control. Main ignores the newer ride branch's unsupported switches.
 
 ```
-?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&canyonPocket=on&physical
+?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&canyonPocket=on&physical&spot=canyon
 ```
 
-For a work film run `npm run record:ride` and append `&record&inpage&components=64&graphics=high&spot=canyon&source=practice&pocketRide` to that address. Use Chrome with WebGL and WebCodecs. Keep the dev server unchanged until the receiver logs finished. Shot 0 begins prone. Numbered shots from 1 use a standing lesson start 45° to the right, 5.6 m/s relative to the water. Each has a JSON trace with board coordinates, speed over ground in km/h, angle of the local surface in degrees and the tracked section. Never count the standing placement as a catch.
+For a work film run `npm run record:ride` and append `&record&inpage&components=64&graphics=high&source=practice&pocketRide` to that address. Use Chrome with WebGL and WebCodecs. Keep the dev server unchanged until the receiver logs finished. Shot 0 begins prone. Numbered shots from 1 use a standing lesson start 45° to the right, 5.6 m/s relative to the water. Each has a JSON trace with board coordinates, speed over ground in km/h, angle of the local surface in degrees and the tracked section. Never count the standing placement as a catch.
 
 Use the probe commands in TODAY.md and the same query. Main lacks the synthetic test-wave code. The adapted organic bench uses the native prompt and five standing input sequences plus a prone twin per detected wave, Practice seed 1 for four periods. Run the pair sequentially.
 

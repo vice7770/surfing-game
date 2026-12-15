@@ -297,6 +297,8 @@ export class App {
       const size = devParam('peeling');
       if (size === 'small' || size === 'big') {
         this.surfChoice = { spot: 'pool', conditions: { ...DEFAULT_CONDITIONS, waves: 'peeling', swell: size } };
+      } else if (devParam('spot') === 'canyon') {
+        this.surfChoice = { spot: 'canyon', conditions: { ...DEFAULT_CONDITIONS } };
       }
       void this.paddleOut();
     }

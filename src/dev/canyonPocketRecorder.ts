@@ -1,5 +1,6 @@
 import { PerspectiveCamera } from 'three';
 import { LocalSurfZone } from '../game/SurfZoneHost';
+import { PhysicalSurfWater } from '../physics/PhysicalSurfWater';
 import { createWaterSample } from '../physics/SurfWater';
 import { breathe } from './devStepping';
 import { Clip, type RecordingHooks } from './rideRecorder';
@@ -31,6 +32,16 @@ export async function filmPocket(hooks: RecordingHooks, receiver: string): Promi
   picture.height = 720;
   const ctx = picture.getContext('2d')!;
   const step = 1 / 60;
+  const raw = new PhysicalSurfWater(sim.solver, { peakPeriod: sim.config.peakPeriod, roller: sim.roller });
+  const control = createWaterSample();
+  const profile = async (x: number, z: number, shot: number) => {
+    const heights = [];
+    for (let i = -150; i <= 150; i++) {
+      const q = z + i / 10;
+      heights.push([q, raw.surfaceAt(x, q), water.surfaceAt(x, q)]);
+    }
+    await post('/upload?name=profile-' + shot + '.json', JSON.stringify({ x, z, time: sim.solver.time, heights }));
+  };
   const idle = { paddle: false, popUp: false, steer: 0 };
   const side = new PerspectiveCamera(38, 16 / 9, 0.1, 2000);
   const ride = async (placed: boolean, start: number) => {
@@ -58,7 +69,10 @@ export async function filmPocket(hooks: RecordingHooks, receiver: string): Promi
         water.sampleAt(p.x, p.y, p.z, sample);
         const speed = Math.hypot(v.x, v.z) * 3.6;
         const slope = Math.atan(Math.hypot(sample.slopeX, sample.slopeZ)) * 180 / Math.PI;
-        trace.push({ t, phase: session.phase, speed, slope, x: p.x, z: p.z, row });
+        raw.sampleAt(p.x, p.y, p.z, control);
+        const original = Math.atan(Math.hypot(control.slopeX, control.slopeZ)) * 180 / Math.PI;
+        if (placed && frame === 0) await profile(p.x, p.z, start);
+        trace.push({ t, phase: session.phase, cause: session.separation, speed, slope, original, x: p.x, z: p.z, row });
         hooks.render(1 / 30);
         ctx.drawImage(canvas, 0, 0);
         ctx.fillStyle = 'rgba(5,24,34,0.78)';
@@ -87,7 +101,7 @@ export async function filmPocket(hooks: RecordingHooks, receiver: string): Promi
     clip.drop();
     await post('/upload?name=' + start + '.json', JSON.stringify(trace));
     await log({ start, placed, frames: clip.frames, up, fell });
-    return fell < 0 || fell > 150;
+    return up >= 0 && (fell < 0 || fell > 150);
   };
   await log({ ready: sim.solver.time, config: sim.config });
   const wait = async (steps: number) => {
@@ -96,7 +110,7 @@ export async function filmPocket(hooks: RecordingHooks, receiver: string): Promi
   };
   if (replay) {
     const [tick, x, z] = replay;
-    if (replay.length !== 3 || !replay.every(Number.isFinite) || tick < sim.solver.time / step || tick > 12000) {
+    if (!Number.isInteger(tick) || replay.length !== 3 || !replay.every(Number.isFinite) || tick < sim.solver.time / step || tick > 12000) {
       throw new Error('pocketStart requires a solver tick and two world coordinates');
     }
     while (Math.round(sim.solver.time / step) < tick) await wait(Math.min(12, tick - Math.round(sim.solver.time / step)));
@@ -106,6 +120,46 @@ export async function filmPocket(hooks: RecordingHooks, receiver: string): Promi
     return;
   }
   if (!pocket) return;
+  // A fixed comparison through the right arm, including the paddle-in.
+  // Leave the sea running between shots. Every start uses a normal lesson
+  // placement or a lineup retry. Nothing steers or resets a board mid-shot.
+  const sequence = params.get('pocketRide') === 'sequence';
+  if (sequence) {
+    while (Math.round(sim.solver.time / step) < 1494) await wait(1);
+    const x = -133;
+    const crest = pocket.read(x, -118)?.crestZ ?? -118;
+    let z = crest, steepest = 0;
+    for (let j = 0; j < 20; j++) {
+      const at = crest + 0.25 * j;
+      water.sampleAt(x, 0, at, sample);
+      if (sample.surfaceY > 0.1 && sample.surfaceY < 0.8 && -sample.slopeZ > steepest) {
+        z = at;
+        steepest = -sample.slopeZ;
+      }
+    }
+    await log({ tick: Math.round(sim.solver.time / step), x, z, steepest });
+    mode.place({ x, z, heading: -Math.PI / 4, speed: 5.6, phase: 'standing', followSurface: true });
+    const held = await ride(true, 1);
+    if (!held && sim.solver.time < 27.5) {
+      // The first crest can outrun the tracking window. Try its shoulder
+      // lower on the face, still in the live sea, as a separate shot.
+      const placeX = Math.round(x - 8 * (sim.solver.time - 24.9));
+      const row = pocket.read(placeX, -110);
+      if (row) {
+        const placeZ = row.crestZ + 3;
+        await log({ tick: Math.round(sim.solver.time / step), x: placeX, z: placeZ, row });
+        mode.place({ x: placeX, z: placeZ, heading: -Math.PI / 4, speed: 5.6, phase: 'standing', followSurface: true });
+        await ride(true, 2);
+      }
+    }
+    // If the previous shot ran long, put the next paddle-in on the following wave.
+    const launch = sim.solver.time > 29.5 ? 40.68 : 28.68;
+    while (sim.solver.time < launch) await wait(4);
+    mode.retry();
+    await ride(false, 0);
+    await log({ finished: true, sequence: true });
+    return;
+  }
   if (params.get('pocketRide') !== 'standing') {
     while (sim.solver.time < 28.68) await wait(1);
     mode.retry();
