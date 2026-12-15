@@ -5,7 +5,7 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
-- **Status, 2026-12-15, about 22:28 UTC (the orchestration): the owner has films of the surfer on the Canyon's new wave, an answer
+- **Status, 2026-12-15, about 22:26 UTC (the orchestration): the owner has films of the surfer on the Canyon's new wave, an answer
   about the water, and a new order under way: the wave has to be straight.** Nothing in his build changes.
   - **The straight wave** (his words in handoff rule 23): `claude/straight-wave` 2d09422e has the order, the measurements and the tool
     that reads the wave's line from above.
