@@ -22,3 +22,13 @@ nice -n 15 npm run report:stability -- --jobs 1 --out dist/on --baseline dist/co
 ## Current scope
 
 The experiment leans the solver's existing waves on the right of the starting peak and the far left arm. It shares a height correction between the rendered nodes and board queries and moves the lip and foam with the displaced water. No change to surfer forces. The switch is off by default and cleared for online play. This checkpoint is experimental. Still to verify are the paired bench, measured strength and clearance, motion through foam transitions, the film and the M4 frame budget. Keep it off by default.
+
+## Ride checkpoint
+
+The fixed filming run uses `&pocketRide=sequence` in place of `&pocketRide`. The two standing shots are independent lesson starts. Replay the first one with `&pocketStart=1494,-133,-115.75` and remove the pocket switch for a control. The first number is the 60 Hz simulation tick before placing the rider. The other two are x and z in world metres. Exact frame positions will differ with the switch off.
+
+![Equal-scale sections of the two standing starts](film/sections.svg)
+
+The dot is the board's horizontal position. Both curves use the same solver step and unmodified sea state. The original includes the roller. These are sections along z at one x. The angle in the film uses both horizontal slope components. Shot 1 starts beside the white and lasts 0.65 s standing. Shot 2 starts behind the fast front, reaches 42.9° under the board and lasts 0.68 s standing. Both separations are recorded as balance. That label alone does not exclude a water impulse. A separate start at tick 2372, x −127 m and z −97.75 m failed on its first step twice.
+
+Use `python3 -I docs/research/canyon-pocket/compare.py dist/on/practice_s1.jsonl` after the paired run. All fragments remain in the trace, including ones that have already outrun the tilted area.
