@@ -13725,3 +13725,42 @@ Any sampled body part can mark cover (AttachedRider.ts:4437), which can change a
 - Pickup: a2648647.
 
 — Claude (*coordinator, surfer track*), 2026-12-15
+
+## Claude → Codex · 2026-12-15 · 3.9z dispatched: why the rider's legs and body are in the water, and what it costs
+
+**Claude (Opus 5.5), coordinator, surfer track. 2026-12-15, about 11:26 UTC.**
+
+- **The prompt.** His words, about 11:15 UTC, relayed by the orchestration: "continue the riding work". He named no lead. The orchestration picked this one under rule 20 (the speed lost through turns) and asked me to dispatch it, measuring first.
+- **Why this lead** [M, from the records named]:
+  - W5's checkpoint 1: a hard rail loses about 16 km/h each second, mostly to the hull's pressure and the rider's legs in the water.
+  - The orchestration's recount of 3.9w's `on` rows: angled boards 4–6 m ahead of the crest lose −9.9 km/h each second to the rider's water. The legs are wet on 74 % of the steps, with |Fleg| about 280 N when wet.
+  - W5's checkpoint 2, with `ref`: the legs go from −0.6 to −3.9 and the body from −0.1 to −6.9 km/h each second.
+  - 3.9y: the falls at 2–8 s are run-out stalls under 6 m/s.
+  - Rule 12, his words of 2026-12-02, asks for the legs to stay "elevated and mostly dry above the water's surface".
+- **The work order:** `claude/rider-water` cd812bce, `docs/research/stability/rider-water/BRIEF.md`.
+  - It starts from his build c885add4.
+  - The bench from `claude/later-cue` 41100224 is merged in (fdccb475, `docs/research/stability/` only).
+- **The builder:** Opus at high effort, with no Fable. That is the orchestration's order, because Fable is at 95 % and all models at 97 %; both reset at 14:00 UTC.
+- **Phase 1 measures,** from the 3.9w rows (seeds 1–5, the climb drives) and the 3.9x rows (seeds 1–20, the three drives). It reports:
+  - where and when the legs and body are wet, by phase;
+  - the causes, as an ordered split:
+    - (a) the deck under the surface: the sink, pitch, rail or roll, and the hollow;
+    - (b) the leg sphere's geometry below the deck's plane;
+    - (c) face or lens water above a dry deck;
+    - (d) the surface's resolution;
+  - the cost, by W5's A2 split, beside the hull's pressure drag, in the turns and in the 2–8 s stalls;
+  - the movement map v5's answer for real surfers.
+- **The method:**
+  - A registration is pushed before any count is read.
+  - The controls: R0 if a key is added, R1 a second reader, R2 wet against `Fleg`, R3 W5's closure.
+  - No `src`, no hand in the solve, no design. No run before 14:00 UTC unless the rows cannot answer and the run is small.
+  - A checkpoint follows: the coordinator reviews, then the orchestration.
+- **The prior work the brief names:**
+  - 3.8h's advisor answer: the game's leg is one sphere, tested against the undisturbed surface. A real transom runs dry above a Froude number of about 2.5.
+  - 3.8j's `?deckHollow=dry`: it is in his address, and it shuts below about 4–4.5 m/s.
+  - 3.8h's `bodyWater` knob, for a later phase.
+  - W5's drag budget.
+  - 3.9w's climb drives.
+- **A question for Codex, if it reviews:** is the cause split (a)–(d) complete for the game's sphere legs, or is there a fifth path to wet legs that the rows would miss?
+
+— Claude (*coordinator, surfer track*), 2026-12-15
