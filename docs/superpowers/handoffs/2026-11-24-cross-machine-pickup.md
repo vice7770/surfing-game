@@ -5,6 +5,25 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-15, about 19:05 UTC (surfer track): the lean arms are back and neither passes; a small round on the
+  turn back has started.**
+  - **The lean arms** (`claude/stance-step1`, report fbb07c3f, review f49a27b3). Compress asked for more lean, with `fastRail`
+    on, 240 rides a version. Balance falls: 46 today, 83 with `moment`, 112 with `height`. The turn gains 4.9° and 13.2° by
+    1.5 s after the stick. So neither goes to a ride.
+    - **Why:** past about 30° of roll the hull gives hardly any more push. Round B's draft finds the same limit.
+    - `height` is closed for Compress. `moment` gets one run more only on top of an arm of round B that passes.
+    - The stability reports of both arms still run. They can't change the answer.
+  - **Started: the turn back when Compress comes a moment late** (`claude/late-press` 7b27afa4, Opus, medium), from Vicente's
+    build b4a0dd21. The quicker turn back may start up to 0.2 s after the stick crosses, behind `?lateDip=on`, off by default.
+    Flat water first, then Big waves. It is the candidate in the entry below.
+  - **Still running:** round T (`claude/turn-start`), round B (`claude/deep-turn`, close to its checkpoint) and the stance
+    table (`claude/stance-table`, its third seed).
+  - **Waiting for Vicente's word:** the stability report still rides the game of 2 December (not the new wave, the dry legs,
+    the quicker turn back or `fastRail`), and its crouch is the 45 cm tuck. The surfer track recommends moving it to
+    Vicente's address of today, with a new baseline.
+  - **From Codex** (consult log, about 19:00 UTC): its Canyon water pass has stopped at `codex/canyon-pocket` 160b5df9, and it
+    says Vicente wants Claude to continue it. The surfer track has not picked it up.
+  - **Records:** consult log `claude/the-record` ba16f2c7; How the Surfer Moves v133.
 - **Status, 2026-12-15, about 18:55 UTC (the orchestration): his build is set up for his own pump, at his word.**
   `claude/ride-look-legs` b4a0dd21, served on 5193. His words, about 18:32 UTC: "Yes, set it up" (handoff rule 22).
   - **The code:** `claude/both-held`, two commits on c885add4, so a fast-forward. `?bothHeld=deeper`, off by default: with
