@@ -1,0 +1,358 @@
+# A search over the balance's own gains, deep on the rail
+
+*The coordinator (Claude Opus 5.5), 2026-12-15. Written before any ride of this search exists, and before the recorded sea has been
+checked against the live one. Vicente's words that set it: "compress balance and turning speed need work" and "is it possible for
+you to test more or develop more?".*
+
+**[M]** measured in a ride, **[C]** computed from saved rows, no ride.
+
+## 1. Why
+
+- **The gains come from a picture that is wrong where the turns are lost.** The balance's two commands, the ankle and the trunk's
+  twist, are its gains times the forecast less the aim. The gains are the best ones for its picture of the board, at 12° of rail at
+  most. The turns that run away do it between 20° and 40°.
+- **The ankle's command is a small difference there** [C]. On the run-aways of the felt-lean round's control (seas 1 to 3), as the deck
+  passes 30°, the terms are −0.12 rad for the roll, +0.22 for the lean, −0.12 for the lean's rate and +0.05 for the twist, and the sum
+  is +0.03. A gain that is a little off changes the sign of what the feet do.
+- **A plan that keeps the rider up and turns further exists.** The 2026-11-29 search (`../turn-search/`) found one for 6 of 6 falling
+  Compress turns, inside the body's limits. But it was a fixed plan for one ride, and "the plan must adapt to the wave". Gains adapt.
+- **Testing a setting was slow.** One sea took 25 minutes. A recorded sea ([README.md](README.md)) should take one or two a setting.
+
+**The nearest earlier attempts, which I had missed when I wrote this** *(corrected at 22:05 UTC, before any ride)*. My first text said that no
+search had moved the balance's gains and judged them by rides. In substance one had:
+- **3.7b and 3.7c, the learned reflex** (2026-11-30, `claude/reflex`, `claude/reflex-turn`): a planned part and a linear feedback on the balance's
+  own estimate, at most 40 values, found by CMA-ES in the game's physics on two seas and judged on a third. 3.7b took the held-out falls from 8
+  to 0 by refusing the turn. 3.7c had to turn: 8 to 3, none lost, but 5° less on the turns that already worked. "It trades agility on the good
+  rides for stability on the bad ones."
+- **Vicente's ruling on it:** "those moves are more for realism and physics help. Itself should not fix the big 'stability and agility
+  issue'".
+- **What is new here:** today's game (the braced legs, the Canyon, the fast rail's rows), five seas and eight drives where 3.7c had 24 turns, and the
+  deep lean and the turn's start kept apart. What is not new: a linear correction on the same estimate.
+
+**So the order changes.** The screen (step 2) is a diagnosis: which of the balance's terms loses the turn. The search (step 4) does not follow
+by itself. It starts only if a gain takes falls away *and* loses no turn, and only on Vicente's word, because he has judged its like once. The
+designs that change the balance's picture or the lean's path (step 3) are the main use of this bench.
+
+**What this is not.** No push is added to the ankle from outside the balance (closed on 2026-12-11). What changes is how the balance weighs
+what it already reads. Nothing under `src/` changes here.
+
+## 2. The settings
+
+`policy.ts`: the gains are today's, plus a fixed change that comes in with the board's roll as the balance believes it, from 12° to 25°.
+Under 12° the balance is today's. The change has 16 parts: the ankle's and the twist's gains on the roll, its rate, the lean, its rate,
+the yaw, the slip, the twist and the twist's rate. One unit moves the ankle by 0.03 rad of its 0.25, or the twist by 15 N·m of its
+100, at the state's usual distance from the aim in a deep lean (`tools/space.py`).
+
+*Added at 22:03 UTC, still before any ride:* **the turn's start too.** A second set of the same 16 gains (`ea.`, `et.`) acts while a lean is
+asked and the board is not yet deep: its share is the lean asked over 10°, times what the deep set leaves. The 2026-11-29 plans turned 40 to 72°
+in the first 1.5 s where today's balance turns about 20° (the let-go test's control), so the time to win lies there as much as in the deep lean.
+
+## 3. How a setting is judged
+
+**The rides** are the felt-lean round's: the Canyon, Big, Vicente's address, Compress held from 0.2 s, 8 s. Full stick from 1.0 s for 1 s
+(left, right, and thrown across both ways), for 2 s (left, right), and the two climbs. The seas are 1 to 5.
+
+**The score** (`tools/score.py`) is in balance falls, against today's balance on the same ride:
+- a balance fall less (or any fall after the stick that is no stall): +1 up to 4 s after the stand, going down to +0.5 at 8 s;
+- the turn, the mean of the marks both rides reach (+1.0 s, +1.5 s, 1 s after the release; on a reversal 1 s after it): +1 for 10°,
+  at most 1 a ride;
+- the speed through the water 1.5 s after the stick: +1 for 1 m/s, at most 1 a ride.
+
+So 10° of turn on one ride, or 1 m/s, weighs as much as a fall. Both parts are always reported apart: neither may be traded in silence.
+
+## 4. The steps and what decides
+
+1. **The controls.** The recorded sea's rides equal the live ones, row for row. `zero` (the change at nothing) equals today's. If either fails,
+   nothing below is read.
+2. **The screen.** Each gain alone, one unit up and down, on the five seas (64 settings with the turn's start). Three points a twentieth of a unit away show how
+   much the score moves by itself.
+   - **A gain matters** if one of its two sides moves the score by more than twice the largest of those three, with the same sign on at least
+     four of the five seas.
+   - **If no gain matters,** the gains deep on the rail are not what loses these turns. The search stops, and I say so.
+3. **The yardsticks ride with it:** `E` (`?fastRail=early`), `P` (the late pace), `B` (round B's design: the early rail rows mixed in from 15° to 25°
+   of believed roll), `Bk` (its gains alone), `Pm` (a late pace twice today's). They are read by the felt-lean round's lines
+   ([`../felt-lean/REGISTRATION.md`](../felt-lean/REGISTRATION.md) §7), not by the score. *Added at 22:01 UTC, still before any ride:* the soft
+   landing, `L25`, `L30`, `L35` (past that many degrees the lean asked goes on at half its pace, or at a quarter for `L35`, to the same lean) and
+   `PL` (the late pace, then a landing at about today's pace from 30°). The body passes 30° of deck with its lean 13° behind the aim and
+   falling in at 42°/s on the run-aways, 32°/s on the come-backs [C]: a softer end of the ask should take some of that rate away and leave the
+   turn's first half alone. It asks no less lean, only later. The nearest earlier arm is 3.9q's `P2` (2026-12-11), which slowed the whole lean
+   (54 to 38°/s) and paid for its saved falls in turn. *Added at 22:06 UTC, still before any ride:* the late pace with each steadier arm, `PE`
+   (`P` and `E`), `PB` (`P` and `B`) and `PLB` (`PL` and `B`). On seas 1 to 3 the late pace alone started the turn 0.1 s sooner and nearly
+   doubled the run-aways; a pair has to keep the first and take back the second.
+4. **The search, only on Vicente's word** (section 1). CMA-ES (`tools/cma.py`) on the gains that matter, the two angles of the mix, and the pace's factor and wait, on seas 1 to 5. It
+   stops when its best has not moved by 2 falls in 8 generations, or at 40.
+5. **The check.** The best setting rides seas 6 to 10, which nothing here has read, once. It passes if it meets the felt-lean round's lines 1 to 6
+   there. A setting that passes only on seas 1 to 5 is called fitted, and goes no further.
+6. **Then, and only then,** it is built as a switch, off by default, with the stability report.
+
+## 5. What I expect
+
+1. The gains on the lean, its rate and the roll matter, the ankle's more than the twist's.
+2. No single gain takes away more than a third of the balance falls without losing turn.
+3. `B` saves fewer than `E` and keeps more of the turn.
+4. Less than half of what the search gains on seas 1 to 5 is left on seas 6 to 10.
+5. At the turn's start, less of the trunk's twist (its gains on the lean and the roll brought down) turns sooner: the one thing the 2026-11-29
+   plans had in common was the twist's command taken out early.
+
+## 6. Added at 22:42 UTC, before any ride of these settings: the braced legs in the balance's picture
+
+**What was found first** [M], with the push tool (`pulse.ts`, `PULSE=…`) on seas 1 and 2, 24 turns of 2 s. The numbers are in
+[`pause/README.md`](pause/README.md).
+- In today's turns the body stops at 20 to 34° of lean for about 0.75 s while the stick asks for 50°. On the balance's own picture it doesn't stop.
+- The picture has the hips' old twist: 20 N·m/rad and 3 N·m·s/rad. The game's legs have been braced since 2026-12-02, so in Compress they add about 35 N·m/rad
+  and 10 N·m·s/rad. In the pause the trunk is twisted 25 to 33° ahead of the board, and the legs turn the board in with up to 22 N·m the balance does not know of.
+- That one torque is the whole of what the picture misses in the trunk's turning (−562 to +16°/s² at +0.9 s) and in the board's turning over the
+  first second (505 to 10°/s²). Past 20° of roll there is a second miss in the board's turning, from the water: about 200°/s² at 20 to 25°, 970 at 40 to 45°.
+- The balance learns the legs' torque as a steady push of its own, late, and sends the trunk 20 to 37 N·m the other way.
+
+**The nearest earlier attempt: 3.8b** (2026-12-01, `claude/agile-compress`), which built exactly this picture behind `?twistPicture`. On that day's game and
+waves, Compress, 24 turns: the whole design turned 5° further than the braced legs alone with 11 balance falls for 9. The picture without its gains
+(`=estimate`) had 7 falls and the same turn. It was not followed because standing tall and Crouch turned 6 to 8° less. Since then came the fast rail's rows, the
+new breaking waves and the rest of Vicente's address, and nobody rode it on the 2 s turn or in the climbs.
+
+**The settings,** the same switches set as weights: `W` (the whole design on the braced legs), `We` (the picture, the filter, the forecast and the aim; today's gains),
+`Wg` (its gains alone, a diagnostic), and `PW`, `PWe` (the first two with the late pace), `EW`, `BW` (the first with `E`'s and `B`'s rows).
+
+**How they are read:** by the felt-lean round's lines (its §7), like the yardsticks, on seas 1 to 5. A setting that passes rides seas 6 to 10 once. All eight drives hold Compress, so
+nothing here says anything about standing tall or Crouch; a switch would change Compress alone.
+
+**What I expect:**
+1. What the balance learns as a steady push on the trunk falls from 16–25 N·m to under 8 in the pause, in `W` and `We`.
+2. `We` falls less than today (at most 40 balance falls for 46) and its turn is within 1° of today's at +1.5 s.
+3. `W` turns at least 3° further at +1.5 s on the 2 s turn and falls more than `We`.
+4. The pause gets shorter in `W`: the body reaches 40° at least 0.2 s sooner (today 1.81 s after the stick).
+5. Neither moves the run-aways by more than a quarter: the water's extra turning past 20° of roll is in neither picture.
+
+*Correction, 22:45 UTC, with sea 1 of these settings riding and nothing of it read:* **the braced legs' torque is not the pause by itself.** I put it on a paper board
+(`pause/paper.ts`: the picture's own board plus what the rides showed it misses) [C]. With the legs and the water's extra turning alone, today's balance still brings the body to 37° by
++1.2 s. It stops there as it does in the rides (26° at +1.0, 28° at +1.2, 40° at +1.73 s; the rides 25°, 28°, 1.81 s) only with the third piece: the misses in the roll's and the
+lean's own rates, out of the turn up to about 22° of roll and into it past that. The lean's own miss does most of it. With that piece in place the legs still cost 0.3 s of the way to 30°.
+
+**The paper board's own predictions for these settings,** written before any is read (30° and 40° of lean after the stick, and the heading at +1.5 s; today 1.32 s, 1.73 s, 7.5°):
+
+| | W | We | Wg | P | PW | E | EW |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 30° | 1.17 s | 1.47 s | 1.07 s | 0.98 s | 0.85 s | 1.48 s | 1.27 s |
+| 40° | 1.63 s | 1.93 s | 1.43 s | 1.43 s | 1.30 s | 1.87 s | 1.73 s |
+| heading at +1.5 s, against today | +2.6° | −0.9° | +5.0° | +7.8° | +13.0° | −1.5° | +1.1° |
+
+It has no waves and says nothing about falls. If the rides come in this order, the paper board is good enough to choose designs with before riding them.
+
+## 7. Added at 22:58 UTC, before any ride of these settings: a balance that knows what its picture misses
+
+**What was read before this was written:** the legs settings of §6 on sea 1 (40 rides each, one sea). Balance falls: today 3, `W` 3, `We` 3, `Wg` 6, `PW` 4, `PWe` 2, `EW` 3, `BW` 3.
+The heading at +1.5 s against today on the 2 s turn: `PW` +10.5°, `Wg` +8.0°, `W` +5.3°, `PWe` +4.9°, `EW` +2.3°, `We` −0.9°; `E` −0.4° on five seas. The paper board had
++13.0, +5.0, +2.6, –, +1.1, −0.9 and −1.5°: the same order. (`P` is the one out of place: +2.7° on five seas, +7.8° on paper.)
+
+**What was found** [M], seas 1 to 3, 36 turns, with the push tool's world rows:
+- the lean's own miss comes from the board pushing the feet sideways. The wave face is not in it: after +0.9 s the water under the board slopes by 5° or less, and by 1 to 2° past +1.2 s;
+- as a plain force, the water pushes the board toward the turn with 162 N at 12° of roll, 284 at 22°, 424 at 33° and 628 at 42°. The picture has 118, 257, 382 and 516 at the same
+  states, 10 to 27 % less; for each degree of roll the ride has 17 to 20 % more than the picture. The body's lean is what is left of three pushes that cancel, so 40 N is enough to stop it.
+
+**What the paper board says about knowing it** [C]. Today's balance, given the three misses as a table by the board's roll (`curved.ts`: in the filter's step, in the forecast and in the aim;
+the gains stay the picture's own), on the paper board that has them:
+
+| the balance knows | 30° | 40° | deepest | heading at +1.5 s against today |
+| --- | --- | --- | --- | --- |
+| nothing (today) | 1.32 s | 1.73 s | 45° | – |
+| the legs (`W`) | 1.17 | 1.63 | 44° | +2.6° |
+| the legs and all three misses (`K`) | 0.87 | 1.10 | 50° | +14.1° |
+| the same, not in the aim (`Kn`) | 0.92 | 1.23 | 46° | +11.6° |
+| the same, in the aim only (`Ka`) | 1.03 | 1.33 | 50° | +6.8° |
+| the legs and 0.6 of the misses (`K6`) | 0.93 | 1.20 | 49° | +11.1° |
+| `K` with the late pace (`PK`) | 0.68 | 0.87 | 50° | +21.0° |
+| the legs and the turn's miss only (`Kt`) | 0.80 | 0.98 | **74°** | +19.2° |
+| the legs and the lean's miss only (`Kl`) | never | never | 24° | −4.9° |
+
+So a picture that is right about one of them and wrong about the others is worse than today's, in the direction of the one it knows. That may be why the fitted and the partly
+corrected pictures of 3.6 to 3.8 failed one after another.
+
+**The limits, said now.** The table is the mean miss of today's own rides on seas 1 to 3 (2 s turns in Compress), by the board's roll alone. It is a description, not a law of the water.
+On other drives, deeper leans or other speeds it may be wrong, and the rides it makes will not be the rides it was read from. The paper board turns less than the rides do (7.5° at +1.5 s, the rides 20.8°).
+
+**How it is ridden:** `K0` (an empty table) has to repeat today's rides row for row. All settings ride sea 1 first, to find mistakes and to drop the ones that plainly fall. What is left rides seas 2 to 5 unchanged.
+Seas 4 and 5 gave the table nothing. The felt-lean lines read them, as in §6. A setting that passes rides seas 6 to 10 once. Compress alone.
+
+**What I expect:**
+1. `K0` repeats today's 40 rides.
+2. `K` brings the body to 30° at least 0.2 s sooner and to 40° at least 0.35 s sooner on the 2 s turn, and the board is at least 6° further at +1.5 s.
+3. What the balance learns as steady pushes gets smaller: the trunk's under 8 N·m in the pause (today 16 to 25).
+4. `Kt` falls more than `K`; `Kl` turns less than today. If both hold, "all of them or none" holds in the game too.
+5. **Falls:** the paper board says nothing about them. A deeper lean sooner has cost falls in every round so far, so I expect `K` to fall more than today (46 on five seas), not less.
+   The one thing that speaks for fewer is the deep end: its aim and its forecast know that the hull stops righting past 30°. If it falls no more than today, that is the finding.
+
+### What sea 1 said (40 rides a setting, read at 23:04 UTC)
+
+`K0` repeated today's 40 rides, row for row. The turn came as predicted, and more: on the 2 s turn `K` reaches 30° 0.35 s sooner and 40° 0.53 s sooner, and the board is 14° further at +1.0 s.
+The falls came as feared: 15 balance falls against 3 (`Kn` 8, `Ka` 7, `K6` 11, `PK` 15), and 18 falls before 2 s against 11. The stick asks for 50° and the body now gets there, runs past it to 62° and goes over.
+In `K`'s own rides the board moves faster than in the rides the table was read from, and the misses are not the same there: at 22° of roll the water turns the board twice as hard as the table has it. **So the table is a
+description of today's turn, not of the water, as the limits above said.** `K` at a full ask of 50° stops here; seas 2 to 5 are not ridden for it.
+
+## 8. Added at 23:09 UTC, after §7's sea 1 and before any of these rides was read: the same balance, asked for a lean the board can hold
+
+**Why.** The hull's righting lever stops growing past 25 to 30° of rail (about 10 cm; deep-turn §3), and the aim at 50° asks for 14 to 15 cm. Today's balance hides that: its wrong picture brakes the lean,
+so the body is at 35° when 50° is asked. A balance that knows the board does not brake, so it has to be asked for what the hull can carry. Asking for less was tried before on today's picture and left out: `upTurn=ceiling`
+(50° up to 9 m/s, 42° at 12 m/s; 3.9q phase 2) saved 3 falls of 21 and cost 3.8° of turn by 1.2 s. The pair of them has not been tried.
+
+**The arms** (`cap` in `policy.ts`: the most lean the balance is asked, the stick and its pace as they are): `Kc40`, `Kc35`, `Kc30` (`K` asked for 40, 35 and 30°); `Knc40`, `Knc35` (`Kn` the same); `c40`, `c35` (today's balance asked for the same).
+
+**What the paper board says** [C], now with chance in it (200 turns of 5 s, the same chances for every arm; their size is the spread between the rides' own misses):
+
+| | falls of 200 | by 2 s | heading at +1.5 s and +3.0 s against today |
+| --- | --- | --- | --- |
+| today (50°) | 42 | 26 | – |
+| `K` (50°) | 68 | 51 | +6.5°, +12.1° |
+| `Kc40` | 35 | 15 | +1.2°, +1.9° |
+| `Kc35` | 23 | 6 | +0.8°, +0.1° |
+| `Kc30` | 14 | 5 | −0.3°, −3.1° |
+| `Knc40` | 25 | 8 | +0.3°, −1.0° |
+| `Knc35` | 13 | 5 | −1.3°, −6.9° |
+| `c40` | 19 | 6 | −2.5°, −6.5° |
+| `c35` | 11 | 4 | −4.0°, −12.3° |
+
+**What I expect in the game:** `Kc35` turns at least as far as today at +1.0 and +1.5 s (the game gave `K` about twice the paper's gain) with no more balance falls; `c35` falls least and turns at least 4° less at +1.5 s.
+If `Kc35` and `Kc30` still fall more than today on sea 1, the cause is not the ask but the table, and this line stops. **How:** sea 1, then seas 2 to 5 for what is not plainly worse; the felt-lean lines; seas 6 to 10 once for a pass.
+
+### What sea 1 said (40 rides a setting, read at 23:19 UTC)
+
+**The ask is not the cause, so this line stops, as written above.** Balance falls: today 3, `Kc40` 12, `Kc35` 8, `Kc30` 7, `Knc40` 3, `Knc35` 8; falls before 2 s: today 11, `Kc40`, `Kc35` and `Kc30` 18 each. Even asked for 30°
+the table's balance falls twice as often. `c40` and `c35` (today's balance asked for less) save nothing on this sea (4 and 4) and lose 7 to 9° at +1.5 s and 36 to 43° a second after the 2 s turn, so asking for less alone stays left out.
+
+## 9. Added at 23:22 UTC, before any of these rides was read: one law for what the picture misses, and gains that fit it
+
+**What was found** [M], on the one-step misses of 144 rides of today's balance (seas 1 to 3; the 1 s turn, the 2 s turn, the climbs) and 68 rides of `K` and `Kn`:
+- The table failed because the misses are not a matter of the roll alone. They also go with the roll's rate, the slip and the turning, and these answers change with the roll. A sum of 26 fixed terms of the balance's own ten states and the
+  speed (`terms` in `curved.ts`, fitted by `pause/law.mjs`) holds on rides it never saw. Fitted on seas 1 and 2, the size that 68 % of its misses of the lean's rate 0.1 s ahead stay under, °/s:
+
+| | the picture | the table | a straight line in the states | the law |
+| --- | --- | --- | --- | --- |
+| today's balance on sea 3, never seen | 27.7 | 21.2 | 19.9 | **11.5** |
+| `K` and `Kn` on sea 2, never seen | 28.7 | 29.3 | 21.4 | **10.9** |
+
+- So most of what is missing is the curve, not a better straight line. 3.6's fits were straight lines.
+- One part of it is a plain rule of the hull: the water's push to the side in these rides is 0.91 × the whole weight × the tangent of the board's roll, within about 10 % from 7 to 57° of roll.
+
+**On a paper board with the law in it** [C] (`pause/law-paper.ts`; no waves, no chance) today's balance leans in as it does in the game: 20° after 0.78 s and 30° after 1.25 s, the rides 0.72 and 1.23 s. Its heading is about half the rides'. There:
+
+| | 30° / 40° | the deepest lean | heading at +1.5, +2.0, +3.0 s |
+| --- | --- | --- | --- |
+| today, asked for 50° | 1.25 s / never | 32° | 12°, 22°, 31° |
+| knows the law, the picture's gains (`L`) | 0.77 / 0.88 | falls at 1.17 s | |
+| knows the law, the gains made again where the board is (`Gh`) | 0.62 / 0.72 | 55° | 31°, 48°, 69° |
+| the same, asked for 40° (`Gh40`), 35° (`Gh35`) | 0.62 / 0.78, 0.63 / never | 44°, 38° | 23°, 37°, 57°; 19°, 31°, 49° |
+| the gains made where the aim is (`Ga`); asked for 40° (`Ga40`), 35° (`Ga35`) | 0.85 / 1.07; 0.88, 0.98 / never | 47°; 39°, 34° | 19°, 35°, 50°; 16°, 29°, 44°; 14°, 25°, 41° |
+
+**So knowing the board is not enough: the gains have to fit it too.** The picture's gains are made for a board at 12° of rail at most, and on a deep board they let the lean run. `regain` in `curved.ts` makes them again each tick, by the balance's own rule
+and its own costs (nothing is tuned), for the picture plus the law's slope at the board's state.
+
+**The arms:** `L`, `Lc40`, `Lc35`, `Ln` (no new gains; launched at 23:18, not read yet) and `Gh`, `Gh40`, `Gh35`, `Ga`, `Ga40`, `Ga35`. All have the braced legs in the picture. Sea 1 first. Sea 1's rides are among those the law was fitted to; seas 4 and 5 are not.
+
+**What I expect:**
+1. `L` falls more than today, `Lc35` less than `L`.
+2. `Gh` reaches 30° at least 0.3 s sooner than today on the 2 s turn and stops within 8° of the ask in the median turn; the board is at least 10° further at +1.5 s.
+3. The first wrong-way swing of the board is deeper, by 1 to 3°.
+4. Falls: `Gh40` and `Ga40` fall no more than today (3 balance, 11 before 2 s) on sea 1. If every `G` arm falls clearly more, the law does not hold in the rides it makes, and it has to be fitted again on those rides before anything else is tried.
+
+### What sea 1 said, and the lines for the other seas (written at 23:29 UTC; read by then: sea 1 for all ten arms, sea 4 for `Lc40` and `Lc35`)
+
+Sea 1, 40 rides an arm, run-aways / balance falls / stalls / falls before 2 s; then the 2 s turn against today: 30° sooner by, and further round by at +1.0, +1.5 and +3.0 s.
+
+| | falls | 30° sooner | +1.0 s | +1.5 s | +3.0 s |
+| --- | --- | --- | --- | --- | --- |
+| today | 3 / 3 / 26 / 11 | | | | |
+| `L` | 7 / 18 / 17 / 5 | 0.26 s | 8.2° | 27.0° | |
+| `Lc40` | 1 / 3 / 32 / 5 | 0.18 | 5.3 | 8.7 | −8.4° |
+| `Lc35` | 0 / 2 / 33 / 5 | 0.08 | 3.7 | 2.2 | −16.8 |
+| `Gh` | 3 / 20 / 5 / 14 | 0.50 | 16.2 | | |
+| `Gh40`, `Gh35` | 2 / 15 / 10 / 14, 6 / 14 / 13 / 12 | 0.40, 0.35 | 13.3, 9.5 | 16.8, 11.3 | , 6.3 |
+| `Ga` | 9 / 16 / 18 / 6 | 0.34 | 6.4 | 40.3 | |
+| **`Ga40`** | **1 / 2 / 33 / 5** | 0.29 | 5.0 | 10.6 | 26.6 |
+| **`Ga35`** | **0 / 0 / 35 / 5** | 0.18 | 3.7 | 2.7 | −9.3 |
+
+- **The falls before 2 s say little here:** 7 of the 11 are one wave (number 8), where the law's riders last 0.6 s longer and then stall at 2.2 s.
+- Gains made where the board is (`Gh`) fall far more. Gains made where the aim is (`Ga`) do not. Expectation 4 holds for `Ga40` and fails for `Gh40`.
+- Sea 4, which the law never saw: `Lc35` 0 / 1 against today's 7 / 9 of 32, `Lc40` 6 / 8.
+
+**Four arms go on: `Ga40`, `Ga35`, `Lc40`, `Lc35`, on seas 2 to 5.** Beside them today's balance asked for the same 40 and 35° (`c40`, `c35`), so that what the law does can be told from what the smaller ask does. The law was fitted to seas 1 to 3; seas 4 and 5 are its test.
+
+**An arm is worth building if, over seas 2 to 5 together,**
+1. its balance falls and its run-aways are each at most half of today's, with the falls before 2 s and the lasting rides no worse by more than 3;
+2. on the 2 s turn 30° comes at least 0.07 s sooner on two thirds of the pairs, and the heading at +1.0 and +1.5 s is no less than today's;
+3. it does better than today's balance asked for the same lean, on falls or on the turn, and no worse on the other;
+4. seas 4 and 5 alone do not turn any of these round.
+
+The heading after the stick is let go is read beside the lines and said first: an ask of 35° turns less there by its size alone, and Vicente has to choose that with eyes open.
+
+### Four more arms, written at 23:34 UTC before any of their rides (read by then: `Ga40` and `Ga35` on seas 1 and 4, `Lc40` and `Lc35` on seas 1 to 4)
+
+`Ga35` gives up the end of a long turn: a second after the stick is let go its board is 9 and 15° less round (seas 1 and 4), because the lean stays at 35° where today's runs on to 50 or 60. The law says why 35 is enough early and not late [C] (the steady turn it allows):
+at 11 m/s a 35° lean already asks 0.10 rad of the ankle and 50° asks 0.19 of its 0.25; at 9 to 10 m/s 50° asks 0.02 to 0.05. In the 2 s turn the board goes 10.7 m/s at +1.5 s and 9.9 m/s at +2.0 s. So the ask can go deeper as the board slows.
+
+- `Gs45`: at most 35° from 11 m/s up, 45° from 10 m/s down, straight between. `Gs42`: 37 and 42°. `Gs50`: 35° at 11 m/s, 50° at 9.5. `Ga38`: 38° at every speed, the plain middle.
+- **What I expect:** `Gs45` keeps `Ga35`'s falls within 2 balance falls a sea and gives back at least half of the turn it loses after the release. If it falls like `Ga40`, depth itself is the cost and Vicente has to choose the angle.
+
+### What seas 2 to 5 said (23:38 UTC)
+
+Every drive in Compress (1 s turns, 2 s turns, climbs), 240 rides an arm over the five seas, 200 over seas 2 to 5:
+
+| | run-aways | balance falls | falls before 2 s | stalls | lasts 8 s |
+| --- | --- | --- | --- | --- | --- |
+| today, seas 1 to 5 | 19 | 46 | 54 | 124 | 16 |
+| **`Ga35`** | **4** | **19** | 45 | 146 | **30** |
+| `Ga40` | 19 | 38 | 45 | 135 | 20 |
+| seas 4 and 5 only (never seen by the law): today / `Ga35` / `Ga40` | 8 / 2 / 8 | 11 / 3 / 11 | 24 / 17 / 17 | 45 / 55 / 52 | 0 / 5 / 0 |
+
+The turn against today, the median over the pairs still up, and how many pairs are further round:
+
+| | +1.0 s | +1.5 s | 1 s after the stick is let go | first 5° | speed |
+| --- | --- | --- | --- | --- | --- |
+| `Ga35`, 1 s turns | 3.8° (45 of 45) | 5.6° (37 of 43) | 5.9° (40 of 43) | 0.11 s sooner (23 of 23) | +0.04 m/s |
+| `Ga35`, 2 s turns | 3.8° (45 of 45) | 3.8° (36 of 40) | **−9.4° (5 of 34)** | | −0.13 |
+| `Ga40`, 1 s turns | 5.0° (45 of 45) | 10.8° (38 of 41) | 11.8° (40 of 41) | 0.09 s sooner (23 of 23) | −0.11 |
+| `Ga40`, 2 s turns | 5.0° (45 of 45) | 9.3° (35 of 37) | 9.6° (21 of 28) | | −0.21 |
+
+- **`Ga35` passes lines 1, 2 and 4.** Line 3 is met on seas 1 and 4 (today's balance asked for 35° falls 12 times there against 1, and turns less); seas 2 and 3 are riding.
+- **`Ga40` misses line 1:** it runs away as often as today. It turns 5 to 12° further for about the same falls.
+- What `Ga35` costs: the end of a long turn. After a 2 s stick its board is 9° less round a second later.
+- The recorded control of sea 5 was not ridden yet; the felt-lean round's live control stands in for it. On sea 4 the two were compared: 32 of 32 rides the same to the rounding.
+
+**In the normal stance it does harm** (sea 4, 8 rides: balance falls 5 against 1), and in Crouch it does not (0 against 0, 4 to 7° further). The law was measured in Compress only.
+
+### The stance, written before its rides are read
+
+`stance` in `policy.ts` runs today's balance and the new one side by side and mixes their commands by the body's depth. `Ga35c` is today's in the normal stance and the new one in Crouch and Compress; `Ga35p` is new in Compress only. `zeroZ` is today's balance twice and has to give today's rides row for row.
+**What I expect:** both keep the normal stance exactly as it is, and keep `Ga35`'s falls in Compress within 1 a sea.
+
+### What the four arms and the stance said (23:46 UTC)
+
+**The ask that deepens as the board slows does not pay.** My expectation is missed: `Gs45` was to keep `Ga35`'s falls within 2 a sea, and it falls 3 and 6 more.
+Balance falls on seas 1 and 4 (72 rides an arm), with the 2 s turn against today:
+
+| | today | `Ga35` | `Ga38` | `Gs42` | `Gs45` | `Ga40` | `Gs50` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| balance falls | 12 | **1** | 8 | 9 | 10 | 11 | 17 |
+| run-aways | 10 | **0** | 1 | 4 | 6 | 7 | 11 |
+| heading at +1.5 s | – | +3.8° | +7.2° | +7.5° | +5.9° | +8.7° | |
+| 1 s after the stick is let go | – | −12.1° | +1.8° | +1.3° | −1.0° | +13.3° | |
+
+Falls go with the depth, however it is asked. So the choice is one number: 35° is steady, 38 to 40° turns further at the end of a long turn and falls more.
+
+**Why deeper falls:** the nose swings from side to side about 2.4 times a second in every balance (`tools/wobble.py`: the turn's rate less its mean over 0.5 s, 2 s turns, seas 1 and 4): 13°/s today, 8
+with `Ga35`, 10 to 12 with the deeper ones, 18 with today's balance asked for 35°. At 37° of lean and 11.5 m/s one such swing takes the board's
+roll from 28 to 20° and the body falls in. A refit of the law with 192 rides of the new balance hardly helps: the size that 68 % of the misses of the
+lean's rate stay under goes from 7.3 to 6.9°/s at 35°, from 10.3 to 9.5 at 40°. What is left is the wave's own push [I]. **The law stays as it is** (`pause/law1.json`).
+
+**Today's balance asked for the same lean** (seas 1, 2 and 4, 136 rides): 23 balance falls at 35° and 14 at 40°, against `Ga35`'s 9, and it turns less than today
+where `Ga35` turns further. Line 3 holds there; sea 3 is riding.
+
+**The stance (sea 4).** `zeroZ`, today's balance run twice, gives today's rides in every field, 52 of 52. `Ga35c`:
+
+| | Compress, 32 rides | Normal, 8 | Crouch, 8 | Straight, 4 |
+| --- | --- | --- | --- | --- |
+| balance falls, today → `Ga35c` | 9 → 1 | 1 → 1 | 0 → 0 | 0 → 0 |
+| heading at +1.0 s, against today | +4.4° (2 s turns) | +0.1° | +4.4° | |
+
+**`Ga35c` is the design to build:** today's balance in the normal stance; in Crouch and Compress the braced legs in the picture, the law, the gains made
+again for where the aim is, and at most 35° asked. The order to its builder is `docs/research/stability/water-picture/BRIEF.md` on `claude/water-picture`.
+Seas 6 to 10 are kept for the built switch.
+
