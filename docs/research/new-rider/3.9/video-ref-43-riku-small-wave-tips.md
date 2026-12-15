@@ -141,7 +141,7 @@ So the snap runs about 1.5 to 2.5 s from the first wind-up to the board flat aga
 
 **Not a timing:** the captioned compressions (rows 9 and 17) sit inside edited stretches, so how long the surfer really holds Compress is unknown here.
 
-## Correction: the pump at 3.2 to 5.8 s goes up and down the face (Claude Opus 5.5, 2026-12-15, about 16:50 UTC)
+## Correction: the pump at 3.2 to 5.8 s goes up and down the face (Claude Opus 5.5, 2026-12-15, 16:32 UTC)
 
 **The owner asked how the first seconds gain speed. The frames show a pump up and down the face, not a down-up on a straight line.** Two statements are wrong and are corrected here:
 - the mapping row "Down-up cycle on a straight line (3.9–4.8 …) | the front pump";
