@@ -187,3 +187,38 @@ On the 11 leans that came back F1 would press by 0.01 to 0.02 rad, a third as mu
 
 So if F1 holds, `moment` with F1 is worth one more ride: it turned 4.9° further at 1.5 s, and most of what it lost is the kind of fall F1
 is for. Not before.
+
+## Added at 21:08 UTC: the other balance falls, and what the felt lean should not fix
+
+*Read on the same saved rides ([coordinator-falls.py](review/coordinator-falls.py); the belief and the pushes by a scratch replay). I had
+still opened no ride of the felt lean.*
+
+**19 of today's 46 balance falls are run-aways by the registered count. The other 27 are three more kinds** [M: the eight drives, seeds 1
+to 5]:
+
+| Kind | How I sorted it | Falls |
+| --- | --- | --- |
+| Run-away | the body leans 35° or more half a second before | 19 |
+| **Quick topple** | not a run-away, and the lean grows by 25° or more in the last half second | 10, on 6 waves (8 of the 10 on seed 3) |
+| Slow board | under 7.5 m/s through the water 0.2 s before | 10 |
+| The rest | a growing swing, or the board drops away from the feet | 7 |
+
+**The quick topple is the same misreading, only faster.** It comes at 8 to 10.7 m/s. On four climbs I followed step by step, the deck
+first rolls back from 16 to 24° down to 3 to 11° and the board turns the wrong way for a moment. Then the body falls in. On seven
+climbs, those four and three of the rest (medians) [M, C]:
+
+| Before the fall | Lean | Deck | Its rate, true | Believed | F1's push |
+| --- | --- | --- | --- | --- | --- |
+| −0.50 s | 22° | 12° | 25°/s | 20°/s | none |
+| −0.30 s | 28° | 20° | 72°/s | 57°/s | none |
+| −0.15 s | 39° | 35° | 109°/s | 53°/s | −0.044 rad |
+| −0.05 s | 50° | 42° | 129°/s | 72°/s | −0.072 rad |
+
+**So I add two predictions:**
+4. **F1 does not save the quick topples.** Its push starts about 0.15 s before the fall.
+5. **F2 may add some.** From 0.7 to 0.45 s before the fall it would ease the ankle by 0.02 to 0.08 rad, on top of the 0.05 to 0.12 rad the
+   balance already eases by.
+
+**A third idea closed on paper: the load under the feet.** The picture takes the rider's weight as constant, and in these turns the push
+under the feet swings between about 0.5 and 1.5 times it. I told the replay the measured load (on the body's weight, on the hull's push, and on
+both). The falling leans' miss goes from 17°/s to 35 to 77°/s. The ordinary turn gains a little from the hull's part (18.0 to 15.8°/s).
