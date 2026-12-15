@@ -1,0 +1,46 @@
+Input: round B's climbs with the balance's row, seeds 1 to 5 (60 rides, 23 deep leans); section 4 also 3.9z phase 2's control rows. Computed, no ride.
+Miss: the body less what the balance believes, toward the lean (+ the body leans faster than it believes).
+
+1. The lean's rate after the deck passes 30 deg, medians over the leans, deg/s: the body; what the balance believes; the same with the surprise carried whole
+   fell -0.1 s n 12: body   40.4 believes   38.3 corrected   41.0 | median miss    5.1 ->    5.0 | the rest asked -0.012 rad toward standing up
+   fell +0.0 s n 12: body   54.1 believes   40.6 corrected   46.5 | median miss   10.0 ->    5.4 | the rest asked +0.003 rad toward standing up
+   fell +0.1 s n 12: body   57.0 believes   41.1 corrected   51.5 | median miss   16.5 ->    5.3 | the rest asked +0.018 rad toward standing up
+   fell +0.2 s n 12: body   55.8 believes   33.5 corrected   50.1 | median miss   19.3 ->    4.5 | the rest asked +0.033 rad toward standing up
+   fell +0.3 s n 12: body   51.5 believes   29.5 corrected   47.5 | median miss   22.9 ->    4.2 | the rest asked +0.044 rad toward standing up
+   fell +0.4 s n 12: body   60.4 believes   29.2 corrected   51.7 | median miss   28.0 ->    3.4 | the rest asked +0.079 rad toward standing up
+   back -0.1 s n 11: body   33.1 believes   34.0 corrected   32.3 | median miss   -2.7 ->    2.3 | the rest asked -0.023 rad toward standing up
+   back +0.0 s n 11: body   30.8 believes   30.9 corrected   27.5 | median miss    4.3 ->   -0.4 | the rest asked -0.019 rad toward standing up
+   back +0.1 s n 11: body   40.2 believes   34.7 corrected   39.9 | median miss    4.6 ->    3.1 | the rest asked +0.004 rad toward standing up
+   back +0.2 s n 11: body   27.5 believes   24.9 corrected   29.5 | median miss    3.2 ->    1.3 | the rest asked +0.012 rad toward standing up
+   back +0.3 s n 11: body   23.9 believes   20.0 corrected   18.8 | median miss    7.0 ->    1.2 | the rest asked +0.008 rad toward standing up
+   back +0.4 s n 11: body   24.5 believes   16.0 corrected   24.8 | median miss    7.2 ->    2.6 | the rest asked +0.010 rad toward standing up
+
+2. The settings. The miss of the lean's rate, deg/s: (a) each lean's mean from 0.1 s before to 0.4 s after the crossing, the median over the leans (the mean |miss| in bars);
+   (b) each ride's mean over the first 1.5 s of the turn. Then the share of the steps at 8 m/s or more (from 0.5 s, to 0.2 s before the end) on which it acts, and at its whole weight
+   today                                  falls (12) +17.5 |17.5|  come-backs (11)  +5.1 | 5.9|  first 1.5 s (45) -11.4 |17.9|  acts   0 %, whole   0 %
+   whole, always                          falls (12)  +4.5 | 5.0|  come-backs (11)  +2.5 | 3.8|  first 1.5 s (45)  -0.6 |17.7|  acts 100 %, whole 100 %
+   deep 15-28 (the coordinator's)         falls (12)  +4.7 | 5.0|  come-backs (11)  +2.5 | 4.0|  first 1.5 s (45)  -9.3 |16.8|  acts  60 %, whole  26 %
+   deep 18-28                             falls (12)  +4.8 | 5.0|  come-backs (11)  +2.5 | 4.0|  first 1.5 s (45) -10.0 |17.0|  acts  50 %, whole  26 %
+   deep 20-30: F1 AS BUILT                falls (12)  +5.0 | 5.2|  come-backs (11)  +2.4 | 4.1|  first 1.5 s (45) -10.6 |18.2|  acts  45 %, whole  22 %
+   deep 22-32                             falls (12)  +5.3 | 5.5|  come-backs (11)  +2.1 | 3.8|  first 1.5 s (45) -10.7 |18.2|  acts  39 %, whole  20 %
+   deep 25-30                             falls (12)  +5.3 | 5.6|  come-backs (11)  +2.2 | 3.6|  first 1.5 s (45) -10.7 |18.2|  acts  32 %, whole  22 %
+   deep 20-30, at most 0.75               falls (12)  +8.4 | 8.5|  come-backs (11)  +2.3 | 3.9|  first 1.5 s (45) -10.7 |18.2|  acts  45 %, whole  22 %
+   deep 20-30, at most 0.5                falls (12) +11.5 |11.6|  come-backs (11)  +3.3 | 4.1|  first 1.5 s (45) -10.8 |18.2|  acts  45 %, whole  22 %
+   turn 8-16, at most 1                   falls (12)  +4.5 | 5.0|  come-backs (11)  +2.5 | 3.8|  first 1.5 s (45)  -1.3 |14.6|  acts  83 %, whole  73 %
+   turn 8-16, at most 0.75: F2 AS BUILT   falls (12)  +8.0 | 8.4|  come-backs (11)  +2.5 | 4.0|  first 1.5 s (45)  -4.4 |14.3|  acts  83 %, whole  73 %
+   turn 8-16, at most 0.6                 falls (12)  +9.9 |10.4|  come-backs (11)  +3.0 | 4.0|  first 1.5 s (45)  -6.1 |14.1|  acts  83 %, whole  73 %
+   turn 5-12, at most 1                   falls (12)  +4.5 | 5.0|  come-backs (11)  +2.5 | 3.8|  first 1.5 s (45)  -1.1 |15.2|  acts  88 %, whole  78 %
+
+3. The channels: the ankle asked wrongly because of the four states' misses, rad (each unit's mean size, the median over the units), the weight whole
+   nothing carried                      falls 0.049  come-backs 0.023  first 1.5 s 0.074
+   the rate                             falls 0.016  come-backs 0.010  first 1.5 s 0.065
+   the lean and its rate                falls 0.016  come-backs 0.014  first 1.5 s 0.078
+   the four                             falls 0.021  come-backs 0.014  first 1.5 s 0.071
+   the four less the deck's roll rate   falls 0.023  come-backs 0.014  first 1.5 s 0.069
+   the four less the deck's roll        falls 0.016  come-backs 0.015  first 1.5 s 0.080
+
+4. Where F1 would act on the saved rows (its weight at the logged forecast of the deck's roll), by the speed through the water
+   the paper check fails under about 8.75 m/s and over about 11.25 m/s (30 to 35 deg of rail)
+   steps on which it acts, T2 and the climbs, 120 rides: 0 to 8.75 m/s 39 % (3024, 2435 at half or more); 8.75 to 9.25 m/s 12 % (893, 813 at half or more); 9.25 to 10.25 m/s 24 % (1829, 1437 at half or more); 10.25 to 11.25 m/s 23 % (1775, 972 at half or more); 11.25 to 99 m/s 3 % (205, 26 at half or more)
+   the 49 deep leans by speed at the crossing of 30 deg: 0 to 8.75 m/s: 2 fell, 0 came back; 8.75 to 9.25 m/s: 1 fell, 3 came back; 9.25 to 10.25 m/s: 1 fell, 6 came back; 10.25 to 11.25 m/s: 17 fell, 19 came back; 11.25 to 99 m/s: 0 fell, 0 came back
+   the 49 deep leans by speed 0.3 s after it: 0 to 8.75 m/s: 2 fell, 2 came back; 8.75 to 9.25 m/s: 0 fell, 3 came back; 9.25 to 10.25 m/s: 9 fell, 17 came back; 10.25 to 11.25 m/s: 10 fell, 6 came back; 11.25 to 99 m/s: 0 fell, 0 came back
