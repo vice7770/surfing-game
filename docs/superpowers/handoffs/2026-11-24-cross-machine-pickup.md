@@ -5,6 +5,21 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-15, about 00:55 UTC (orchestration): the owner's decision on the pool and the Canyon water; a builder is merging and reverting on `claude/ride-pool` (from his build b9a1e495).**
+  - **His words, in reply to "Put Codex's pool into your build on 5193?":** "good, merge everrything on the pool work. Also Canyon water work, I did not like it. Codex did a bad job with the water, i would like to revert the water work, but the foam and the rest can stay".
+  - **The builder (Opus, high) does three things:**
+    - It merges `codex/pool-surf-parity` (a4286184) into his build.
+    - It reverts by hand only the water hunks of Codex's Canyon commits:
+      - bfd1f99f's lip feathering (its crest spray stays if it can stand alone);
+      - efeb9b45's see-through shallows (its softer draining foam stays);
+      - 28638d93's water-optics hunks, only if they change the water itself.
+    - It keeps all the foam and whitewater, the spray, the sand, the wetness and the shore.
+  - **Checks:** tsc, the touched tests, `npm run report:stability` quick (and full if under about 40 min), console checks on its own port, and before and after Canyon stills at his look switches.
+  - **5193 keeps b9a1e495 until the orchestration reviews.** fps runs are the orchestration's, in a quiet window.
+  - **Earlier tonight:**
+    - "pull main": nothing new; main af4a893d is already in his build.
+    - The pool trial is on 5195: Codex's branch with the muted start and the camera lift, local only.
+    - His "up and down dont work": by design, the camera lift needs Settings > Controls > Trim stick: Left stick, and his trim is on the right stick. He was sent the picture.
 - **Status, 2026-12-14, about 21:40 UTC (orchestration): W5 checkpoint 1 is accepted (`claude/wave-top` 7e066543, phase A: measuring only, no game change). The builder goes on to phase B (the reference table) and phase C (the `?crestShape=ref|half` switch on the bench).**
   - **The gate passes, on a small sample** [M]:
     - Of the 56 climb rides, 4 stand angled (ψ ≥ 30° from the fall line) 0–2 m ahead of the crest. Their break-even slopes are 3.0°, 6.3°, 20.6° and 25.2°, inside a real top's 14–23° except one.
