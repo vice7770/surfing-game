@@ -37,6 +37,25 @@ function setup(options: ConstructorParameters<typeof SpillingFront>[1] = {}) {
 }
 
 describe('SpillingFront', () => {
+  it.each([-1, 1] as const)('holds both felt and visible white behind a slower arm (%i)', direction => {
+    const groups = [{ direction, peelAngleDegrees: 20, lifetime: 20, upcoastMargin: Infinity, maxPeelSpeed: 3.8 }];
+    const { g, front, strength, out } = setup({ groups });
+    const felt = new Float64Array(out.length), drawn = new Float64Array(out.length);
+    for (let x = 0; x <= 16; x++) front.observeOnset(column(g, direction * x), 0, 0, 1);
+    breakBand(g, strength, -16, 16, 0, 1);
+    for (let k = 1; k <= 60; k++) front.update(k / 60, 1 / 60, 4.7, strength, out, felt, drawn);
+    expect(front.waves[0].tipX).toBe(direction * 16);
+    expect(front.waves[0].frontX).toBeCloseTo(direction * 3.8);
+    for (const field of [out, felt, drawn]) {
+      expect(sum(field, g, direction * 3)).toBeGreaterThan(0);
+      expect(sum(field, g, direction * 4)).toBe(0);
+    }
+    // Slow seas retain the natural cap, and the front never passes the break.
+    expect(front.speedCap(1, 1)).toBeCloseTo(1 / Math.sin(Math.PI / 9));
+    front.update(6, 5, 4.7, strength, out);
+    expect(front.waves[0].frontX).toBe(direction * 16);
+  });
+
   // canyon-beach-look (2026-10-28): an A-frame's arms as groups of waves, each peeling its own way from the tip.
   it('runs each group\'s waves its own way, joins onsets only within a group, and keeps the front\'s own as they were', () => {
     const arms = [

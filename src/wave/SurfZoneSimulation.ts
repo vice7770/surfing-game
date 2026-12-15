@@ -2011,15 +2011,17 @@ export class SurfZoneSimulation {
         })))
         : []);
       if (beachGroups.length) this.beachLook = canyonBars(canyon).map((bar) => bar.x);
+      if (config.spot === 'canyon' && config.canyonBed === 'b' && config.canyonPocket === 'on') {
+        this.pocket = new CanyonPocket(this.renderGrid(1));
+      }
+      const groups = this.pocket ? beachGroups.map((arm, i) => CanyonPocket.onArm(i + 1)
+        ? { ...arm, maxPeelSpeed: CanyonPocket.peelSpeed } : arm) : beachGroups;
       this.spilling = new SpillingFront(this.solver, {
         ...SPILLING_FRONT[config.spot],
         // Versions B and A's reef bowl and reef peel +x (canyon-b and before).
         ...(config.spot === 'canyon' && !canyonBankOn(canyon) ? { direction: 1 as const } : {}),
-        ...(config.drawnEdges === false ? { drawnEdges: false } : {}), ...(beachGroups.length ? { groups: beachGroups } : {}),
+        ...(config.drawnEdges === false ? { drawnEdges: false } : {}), ...(groups.length ? { groups } : {}),
       });
-      if (config.spot === 'canyon' && config.canyonBed === 'b' && config.canyonPocket === 'on') {
-        this.pocket = new CanyonPocket(this.renderGrid(1));
-      }
       this.whitewater = new Float64Array(this.solver.h.length);
       if (config.roller !== false) {
         const mask = config.rollerMask ?? 'front';

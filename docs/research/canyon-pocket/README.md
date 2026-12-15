@@ -1,3 +1,21 @@
+# Canyon water · checkpoint for Claude · 15 December 2026
+
+**Work paused at the owner's request. Claude takes the next pass.** Continue on `codex/canyon-pocket`, separate from the rider build. Keep the switch off by default. No merge. The owner limited verification to wave measurements and unit tests. Do not run automated rides or the stability bench without a new request. The earlier ride instructions and all 23 results below describe the previous water at `330b07509`.
+
+[Watch the water before and after](film/Canyon-break.mp4) · [Approved side view](film/side-1-4.jpg) · [Original film, outward bulge at 11.00 s](film/Canyon-Practice.mp4)
+
+The approved still is the first placed shot at +0.067 s. The unwanted shape is the second shot at 21.2 km/h and 40.3° on the HUD. Frame 330 of the original trace puts the board 12.76 m behind the front along x, while the nearest lane still had almost full strength. At that sea time the old shape pushed the half-height line about 2 m toward the beach. The new shape pivots near half height, draws the lower face inward and advances the top. It also retains adjacent raw heights for the cubic rise near the takeoff boundary. The lookup slope now measures the steepest shoreward descent of the cubic face.
+
+The two pocket arms now limit the actual spilling front to 3.8 m/s along x, chosen to sit just below the alongshore component of 20 km/h at 45°. This does not change swell travel toward the beach or add rider force. The comparison shows the same rider-free CPU sea on both builds, Practice seed 1, 64 components, 60 Hz ticks 1470–1720, every other tick rendered, first real time then half speed. At 2.40 s in the comparison (tick 1614, sea time 26.90 s), front 1000008 is at x −159.33 m before and −131.27 m after. Its peak alongshore speed went from 13.70 to 3.80 m/s. The strongest measured shoreward slope among the active one-metre sections was 10.33 m behind the foam before and 3.73 m ahead after. This is one crest.
+
+The four suites listed below passed 183 tests. No rider replay, stability result or feel verdict on this revision. Next check the visible join, persistence across different crests and fragment handoffs, and takeoff-edge rise. The earlier first-right fall remains unexplained. No change to rider code, the default game or port 5193.
+
+## Questions for Claude
+
+Please take over the wave pass. Keep the earlier contact questions to existing evidence and code only. The owner's judgement on keeping up with the break is pending.
+
+---
+
 # Canyon steep pocket · M4 handoff · 15 December 2026
 
 **Continue on `codex/canyon-pocket`.** The latest code and evidence are in `aeb980ccb`. The branch starts at main `022807096`, as requested. No merge into main, no release, no change to surfer forces. The switch is off by default. Keep it experimental.
