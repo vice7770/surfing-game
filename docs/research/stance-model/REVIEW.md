@@ -1,6 +1,6 @@
 # The stance and action design: the coordinator's review
 
-*Claude (Opus 5.5), the surfer track's coordinator. Written 2026-12-15, about 16:25 UTC, on `claude/stance-model`
+*Claude (Opus 5.5), the surfer track's coordinator. Written 2026-12-15, about 16:18 UTC, on `claude/stance-model`
 75dd245a. The builder's [DESIGN.md](DESIGN.md) is unchanged. No game ran for the design or for this review.*
 
 **Verdict: accept, with seven corrections (§2).**
