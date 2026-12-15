@@ -1,8 +1,8 @@
 /**
  * A balance whose picture knows what the rides showed it misses (recorded-sea/pause/README.md), for one rider of a probe. Nothing under `src/` changes.
  *
- * The picture stays the linear one it is. Beside it the balance is given three accelerations it leaves out, read from a table by the
- * board's roll as the balance believes it: the roll's, the lean's and the turn's. They enter the three places the picture is used: the
+ * The picture stays the linear one it is. Beside it the balance is given what it leaves out, read from a table by the board's roll as
+ * the balance believes it: accelerations of the roll, the lean and the turn, and a rate of the board's sideways slip. They enter the three places the picture is used: the
  * filter's step, the forecast over the 0.1 s the senses are late, and the steady turn the balance aims at. The gains are the
  * picture's own. With an empty table the balance is today's, number for number (the added terms are then differences of equal sums).
  */
@@ -12,8 +12,8 @@ import { steadyTurn, type PredictiveController } from '../../../../src/physics/p
 type Any = any;
 const DEG = 180 / Math.PI, STEP = 1 / 60;
 export interface Curved {
-  /** The board's roll, deg, then the accelerations at each, deg/s^2, toward the turn. Read between; held past the last. */
-  at: number[]; roll?: number[]; lean?: number[]; turn?: number[];
+  /** The board's roll, deg, then at each the accelerations, deg/s^2, and the slip's rate, deg/s, toward the turn. Read between; held past the last. */
+  at: number[]; roll?: number[]; lean?: number[]; turn?: number[]; slip?: number[];
   /** The places it is used: the filter's step, the forecast, the aim. All three unless given. */
   use?: ('filter' | 'forecast' | 'aim')[];
   /** Only at the leg's depths over this, m (Compress is 0.30): nothing under `depth - 0.05`, all of it from `depth`. */
@@ -28,7 +28,7 @@ const look = (at: number[], y: number[] | undefined, deg: number): number => {
 /** What the picture leaves out over one tick at a roll, rad, as additions to the ten states. */
 export function missing(c: Curved, roll: number, share: number): number[] {
   const z = new Array<number>(10).fill(0), k = (share * STEP) / DEG, deg = roll * DEG;
-  z[1] = k * look(c.at, c.roll, deg); z[3] = k * look(c.at, c.lean, deg); z[4] = k * look(c.at, c.turn, deg);
+  z[1] = k * look(c.at, c.roll, deg); z[3] = k * look(c.at, c.lean, deg); z[4] = k * look(c.at, c.turn, deg); z[5] = k * look(c.at, c.slip, deg);
   return z;
 }
 
@@ -83,7 +83,7 @@ export function attachCurved(controller: PredictiveController, c: Curved): void 
       // The aim with the missing part at its own roll (a few rounds settle it): the steady turn of the picture plus the table, at the lean asked itself.
       if (use.includes('aim') && share > 0) {
         let roll = ref.x[0];
-        for (let k = 0; k < 8; k += 1) { const t = steadyTurn(d.phi, d.gamma, bankAsked, twistAsked, missing(c, roll, share)); roll += 0.6 * (t.x[0] - roll); if (k === 7 && (c.roll || c.lean || c.turn)) ref = { x: ref.x.map((v, i) => v + share * (t.x[i] - v)), u: ref.u.map((v, i) => v + share * (t.u[i] - v)) }; }
+        for (let k = 0; k < 8; k += 1) { const t = steadyTurn(d.phi, d.gamma, bankAsked, twistAsked, missing(c, roll, share)); roll += 0.6 * (t.x[0] - roll); if (k === 7 && (c.roll || c.lean || c.turn || c.slip)) ref = { x: ref.x.map((v, i) => v + share * (t.x[i] - v)), u: ref.u.map((v, i) => v + share * (t.u[i] - v)) }; }
       }
     } else ref = steadyTurn(d.phi, d.gamma, bankAsked, twistAsked, undefined);
     for (let i = 0; i < n; i += 1) this.reference.x[i] = ref.x[i];

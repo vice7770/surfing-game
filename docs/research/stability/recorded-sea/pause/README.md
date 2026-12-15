@@ -54,7 +54,7 @@ The picture's twist was right until 2026-12-02, when Vicente's braced legs becam
 
 ## Which of them makes the pause [C] *(added at 22:45 UTC; it corrects my first reading, that the legs' torque is the pause)*
 
-`paper.ts` puts today's balance on the picture's own board plus the misses above, by the board's roll. The rides' medians: 20° at +0.7 s, 25° at +1.0, 31° at +1.5, 40° at +1.81.
+`paper.ts` puts today's balance on the picture's own board plus the misses above, by the board's roll. *(It has the lean's times right and the heading too small; see the limit further down.)* The rides' medians: 20° at +0.7 s, 25° at +1.0, 31° at +1.5, 40° at +1.81.
 
 | the paper board | 20° | 30° | 40° | deepest |
 | --- | --- | --- | --- | --- |
@@ -70,3 +70,39 @@ The picture's twist was right until 2026-12-02, when Vicente's braced legs becam
   past that (85 to 240); a push on the board's roll of the same shape (300 to 530°/s² out, then in); and the legs, which cost 0.3 s of the way to 30°.
 - The same change of sign is what sends the body on past 40° after the pause.
 - The water's extra turning is what holds the body up in a deep lean.
+
+## Where the lean's own miss comes from [M] *(added at 23:00 UTC; seas 1 to 3, 36 turns, with the world's own rows)*
+
+**The board pushes the feet sideways harder than the picture says.** The force toward the turn that the ride's own motion needs, against the picture's at the same true state
+(`side-force.ts`):
+
+| the board's roll | 7° | 12° | 17° | 22° | 27° | 33° | 37° | 42° | 48° |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| the ride | 97 N | 162 | 226 | 284 | 350 | 424 | 518 | 628 | 751 |
+| the picture | 74 N | 118 | 190 | 257 | 315 | 382 | 453 | 516 | 593 |
+
+- It is about 17 to 20 % more for each degree of roll up to 35°, and more than that past it. The body's lean is what is left of three pushes that cancel (its weight, the feet's push across, the
+  ankle), and the board under it is light, so 40 N stops it.
+- **It is not the wave's face.** The water under the board slopes by 5° at +0.9 s, 2° at +1.2 s and 1° at +1.5 s: by the time of the pause the rider is out in front of the steep part.
+- Past 35° of lean the picture's small angles work the other way: it counts the feet's push at the whole lever however far the body leans.
+
+**The board also slides less than the picture has it:** toward the turn the miss in the slip is +4°/s at 7° of roll, +10 at 12°, nothing at 22°, −11 at 33°, −13 at 42° and −28 at 48°.
+
+**All the misses as one table** (`table.py`), a mean by the board's roll with the braced legs known. The left and the right turns, read apart, agree.
+
+| roll | 2° | 7° | 12° | 17° | 22° | 27° | 33° | 38° | 42° | 48° | 55° |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| the roll's rate, °/s² | −291 | −697 | −813 | −362 | −6 | 472 | 571 | 282 | 475 | 540 | 1222 |
+| the lean's rate, °/s² | 76 | −49 | −175 | −68 | 12 | 86 | 193 | 171 | 283 | 399 | 556 |
+| the turn, °/s² | 73 | 103 | 117 | 176 | 227 | 354 | 494 | 776 | 1021 | 1066 | 908 |
+| the slip, °/s | −2 | 4 | 10 | 2 | −1 | −5 | −11 | −7 | −13 | −28 | −59 |
+
+The trunk's miss, 630 to 1200°/s² before, is under 80 with the legs known: nothing else is wrong there.
+
+**The paper board's limit.** It has the rides' lean right and their turn too small: 7.5° of heading at +1.5 s without the slide and 12.2° with it, against the rides' 20.8°.
+
+## What if the balance knew [C]
+
+`knowing.ts` gives today's balance that table (`../curved.ts`) on the paper board that has the misses. Knowing one piece without the others is worse than knowing none: with the legs and the turn's miss
+the body goes to 74° and more; with the legs and the lean's miss it never reaches 30°. With all of them it is at 30° after 0.82 s (today 1.20) and at 40° after 1.02 (today 1.70), and stops at the 50° asked.
+The rides that test it are registered in [`../SEARCH.md`](../SEARCH.md), section 7.
