@@ -18,8 +18,10 @@ each second (W5's rides):
 | 30° | +2.6 to +6.2 km/h |
 | 40° | +5.1 to +9.8 km/h |
 
-- **The Canyon:** 18 to 20° at its steepest, about 3° in the top metre (W5), and 25° at most on this water (W3). So
-  riding along it gains about nothing. After a turn our boards sit 6 to 14 m ahead of the crest, where it is near flat.
+- **The Canyon:** about 20° beside the foam and 18° at 12 m, on every sea size
+  ([measured since](../canyon-pocket/TODAY.md)), and about 3° in the top metre (W5). W3's steepest wave gave about 25°.
+  Single readings go higher: 33° on Practice, 41° on Big, on whole waves and not beside the foam. So riding along it gains
+  about nothing. After a turn our boards sit 6 to 14 m ahead of the crest, where it is near flat.
 - **Two tries at a steeper Canyon have failed:** W3 (the steepest wave this water makes) and W5 (a real wave's top drawn
   over ours).
 - **The pool's Peeling tube has the pocket, by formula** (`src/wave/pool/PoolWave.ts` at c885add4; `pool-pocket.ts` and
@@ -64,8 +66,8 @@ In one line: let go of R2 just before the bottom, press it just before the top. 
 front pump (L3), which the owner keeps as a separate move on a straight line.
 
 **What stops it today:**
-- **The turn:** the clip's board goes from pointing down to pointing up in about 0.4 s. Ours comes round about 11° in the
-  first second standing tall, and about 5° in Compress.
+- **The turn:** the clip's board goes from pointing down to pointing up in about 0.4 s. Our path comes round about 11° in
+  the first second standing tall, and about 5° in Compress. The board itself turns 17° and 10° (the last section).
 - **The legs:** rising from Compress takes about 0.5 s, then 0.5 s to settle. The clips show 0.2 to 0.4 s.
 - **The face:** the pump needs a steep one to move on. All of this is the old surfer's:
   - on a still 10 to 15° slope, full S-turns with the pump timed right ended 0.2 to 0.3 m/s a pump faster than the best
