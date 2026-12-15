@@ -150,3 +150,19 @@ on seeds 1 to 5. Nothing is re-chosen after seeds 6 to 10 are read. If it does n
 None is registered yet. If the rows leave a question the ledger cannot settle, the probe is registered here, in an
 amendment, before its rows are opened: a hand inside the solve, never `applyImpulse`; a zero dose equal to today's rows
 as text.
+
+## Amendment A1, 2026-12-15, 17:34 UTC: the `lq` row needs this round's own probe copy
+
+- **What went wrong:** `LQTAP=on` writes its `lq` row only on the held arms (`hisway:slip…`), not on the climbs or the
+  plain turns. Seed 1 of C and T ran with it and has no `lq` row. Its other rows are R0's: 8 of 8 drives equal 3.9z phase
+  2's as text (17:29 UTC). I stopped the queue two minutes into seeds 2 and 3 of C and removed their partial files.
+- **The change:** [`carve-probe-dt.ts`](carve-probe-dt.ts), a copy of the shared bench with one read-only key,
+  `LQALL=on`: the same `lq` row on every standing step of every ride that is not a held arm, with four rows of the
+  balance's own model for that tick. The shared bench is untouched. [jobs-p1.txt](jobs-p1.txt) now runs:
+  - `C`, `T`: the plain control on the shared bench's bundle, seed 1 (R0, done) and seeds 6 to 10 (the sign's test);
+  - `L`: the climbs of seeds 1 to 5 again with `LQALL=on`; `L2`: T2's two drives the same way, last.
+- **R0 for the copy:** on seeds 1 and 2 of `L`, every row but `lq` equals 3.9z phase 2's as text. It gates the rest.
+- **What this changes in §3:** the command's parts (and M5) are read on `L` and `L2`. Every other part of the ledger is
+  read on 3.9z phase 2's rows, as before. Nothing in §2 or §4 changes.
+- **What I had seen by now, beyond §0:** M1 and M2 on seeds 1 to 5 (`tools/lever.py`), and the sign's scan on seeds 1 to
+  5 (`tools/sign.py choose`), both run as registered. No row of seeds 6 to 10 has been read.
