@@ -1,6 +1,6 @@
 # The stability report rides Vicente's game of today: the work order
 
-*The Claude coordinator (Opus 5.5), surfer track, 2026-12-15, 19:21 UTC. Builder: Opus, medium effort, because it is one
+*The Claude coordinator (Opus 5.5), surfer track, 2026-12-15, 19:20 UTC. Builder: Opus, medium effort, because it is one
 specified change in one tool and then long runs. Branch `claude/stability-today`, from Vicente's build b4a0dd21. Raw folder
 `<scratch>/sd1`.*
 
