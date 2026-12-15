@@ -7,6 +7,10 @@ server ran. Three small readers of saved files are in [tools/](tools/).*
 **Status: checkpoint 2, the full design.** It goes to the coordinator's review, then the orchestration's. Nothing in
 it has gone to Vicente, and nothing is built before Vicente's word.
 
+*Amended by the surfer track's coordinator (Claude Opus 5.5), 2026-12-15, 17:58 UTC, with Vicente's answer on the crouch:
+the summary's crouch line, §5.4, step 7 in §11, and questions 1 and 2 in §12.2. The corrections in [REVIEW.md](REVIEW.md)
+still stand.*
+
 **How to read the marks.** Every number carries one of:
 - **[M]** measured, on the bench named beside it (§2.2 gives each bench's input, sample, time and frame);
 - **[C]** computed from the code's constants or from measured numbers, with the formula or the line;
@@ -50,8 +54,8 @@ Short names for files: **AR** = `src/physics/AttachedRider.ts`, **HB** = `src/ph
 - **Normal** stays as it is: the tall beat, the whole pump, the stance that may fall in a hard turn (§5.2).
 - **Compress** keeps what it has and gets a turn target: at least normal's heading on the same waves, with half
   today's hard-turn falls as the first line. The stance alone can't reach that with the levers still open (§5.3).
-- **The crouch** is two lows on one trigger in Vicente's build, and deeper than Compress at full pull. The design gives
-  each a role and asks Vicente which is meant. Its bar reads red while it is safe (§5.4).
+- **The crouch** is one middle stance, 0.195 m, between normal and Compress, by Vicente's answer of 2026-12-15. In the
+  build a full pull still goes to the 0.45 m tuck, deeper than Compress. The tuck's bar reads red while it is safe (§5.4).
 - **The hand in the wave** exists and almost never finds water: the fix is the key's reach and a capped drag (§6.1).
 - **Holding the rail** is the one physical route to Compress's turn that has not been tried on the new rider: the arm
   puts weight on the inside rail. One measurement supports it and one warns against it, so it starts with a probe
@@ -532,6 +536,23 @@ measures both.
 
 ### 5.4 Crouch
 
+**Settled by Vicente, 2026-12-15, about 17:31 UTC** (handoff rule 22): "remember that there are 3 stances where and i want
+to maybe the pump to be beetwen crouch -> compress -> crouch, the deeper stance gets priority so both buttons are pressed
+and just unpress compress and press again."
+- **Three stances, from tallest to deepest: normal, Crouch, Compress.** So the crouch is one middle stance, 0.195 m, and not
+  the two lows this design proposed.
+- **With both buttons held, the deeper stance counts, whole.** Letting go of it hands back to the other at once.
+- **The pump to try:** L2 held, R2 pulsed, beside the pump up to standing tall.
+- **Snap was not counted.** The orchestration reads it as an action from here, and has told Vicente so (§7).
+
+**What the build does instead** [the code at `c885add4`, and the orchestration's flat-water check in
+`docs/research/clip-43-goal` on `claude/ride-everything`]:
+- **`deepen=on` takes a full L2 to 0.45 m,** deeper than Compress. So with L2 held, pulsing R2 changes nothing. Without that
+  switch the crouch is 0.195 m, and the tuck comes only under a tube's curl. Taking it out changes Vicente's address, so it
+  is Vicente's call. It has been asked.
+- **Holding L2 turns off the quicker turn back in Compress** (`reverseDip`, AR:5293, which needs the crouch let go). The fix
+  is being built as a switch, off by default: `?bothHeld=deeper` on `claude/both-held`.
+
 **Today:** on Vicente's address the crouch key is two stances on one trigger: a medium crouch on a light pull and the
 tuck at full pull, which is deeper than Compress. Every bench drove the tuck.
 - It turns least: a course of 5.4° at +1.0 s, peak 36°/s [M, B14]; 21.7° by tS 3.0 on the long turn against 35.0° in
@@ -542,9 +563,10 @@ tuck at full pull, which is deeper than Compress. Every bench drove the tuck.
   "the knees' term never ends a ride" (3.9p's finding).
 - It has no front pump (room 0) and no rung below it to dip into.
 - Before the dry legs its legs met 215 N of water; with them, 0.5 N [M, 3.8j].
-- It has no rows on the ride address, held straight or turning. The medium crouch has no rows on any bench.
+- It had no rows on the ride address, held straight or turning, and the medium crouch had none on any bench. Both are being
+  measured now, in step 1's stance table (`claude/stance-table`).
 
-**Target.** Vicente's words leave the crouch open: "the crouch could be worked on to match the video to have a better
+**Target.** Before that answer, Vicente's words left the crouch open: "the crouch could be worked on to match the video to have a better
 system" (2026-11-17); "the turning is too slow for compress and croach" (2026-11-25); rule 5 lets it fall "maybe … if
 the turn is too sharp", which reads as a stance taller than Compress; rule 22 names it between normal and Compress.
 The footage shows two different lows:
@@ -554,9 +576,9 @@ The footage shows two different lows:
   seconds); clip 34, 355.0 s and 1046.5 to 1048.0 s (the rear knee deep, the front leg long); clip 41, 6.75 to 7.95 s
   (at least 1.2 s, the hips near the rear heel, the front hand trailing toward the face).
 
-**Proposed: keep both on the one trigger, and give each its role.**
+**The two lows and their roles.** The left column is now the Crouch. The right one is the tuck, for a tube's curl.
 
-| | Light pull (the medium crouch) | Full pull (the tuck) |
+| | Crouch (0.195 m) | The tuck (0.45 m) |
 | --- | --- | --- |
 | Role | trim and pumping low | hold a line; the tube |
 | Stability | between normal and Compress, as rule 5 has it | the steadiest on a held line |
@@ -564,8 +586,7 @@ The footage shows two different lows:
 | Actions | the front pump at 0.57; the hand in the wave | the hand in the wave (the tube stall); holding the rail without a further fold |
 | Evidence today | none: never measured | the 1 s turn only, on an older address |
 
-**Two things to settle first:**
-- **Which crouch does Vicente mean** in rule 22: the pair above, or one middle stance? (§12, question 2.)
+**One thing to settle first:**
 - **The bar in the deep stances.** A bar that is red through a safe tuck breaks the bar's own rule, "Shows red if close
   to fall" (Vicente, 2026-11-25, consult log 2922). The honest fix is to show the knees beside the bar, not in it. It
   is a display change to something Vicente designed, so it needs Vicente's word.
@@ -888,7 +909,7 @@ Small steps, each behind a switch that is off by default, each tested alone on t
 | **4. Holding the rail: the gate** | No `src` change. A probe hand inside the solve (never an impulse before it: the 2026-12-11 correction): a press on the inside rail with its reaction at the shoulder, at 0, 50, 100 and 200 N (about 0, 11, 22 and 44 N·m at 0.22 m [C]; phase 16's hand used 36 to 41), with the balance told and not told; on T2 and C | a probe key | the zero dose equals today's rows; then §10.3's lines on the probe | bench time; and a yes that the arm may become a working limb if the gate passes |
 | **5. Holding the rail: the build** | Only if step 4 passes. The action as §6.2: the trigger, the sink and fold, the hand's contact, the balance told | `?railHold=on` | §10.3; then Vicente's ride on 5193 | **a new motor** (rule 8); the button (§12, question 3) |
 | **6. The front pump, answered** | Vicente's four answers first (§12, question 5). Then the press sized to a net gain | `?frontPump=legs` (in the address); a new value for the sized push | §10.3 | the four answers; a nose-down press is a new motor |
-| **7. The crouch** | By Vicente's answer on which crouch (§12, question 2): the light pull's qualities measured and set; the bar's knees shown beside it | `?crouch=…`; `?bar=…` | step 1's rows; the report | the answer; the bar is Vicente's design |
+| **7. The crouch** | One middle stance, 0.195 m (§5.4): its qualities measured in step 1 and set between normal's and Compress's; both buttons held, the deeper one counts; the bar's knees shown beside it | `?bothHeld=deeper` (being built); `?crouch=…`; `?bar=…` | step 1's rows; the report | `deepen=on` out of the address; the bar is Vicente's design |
 | **8. Snap** | By Vicente's answer. **As a stance:** measure today's Snap below 7 m/s and `?snapPivot=lean` on the new rider (both in step 1's bench), then the reverse dip under Snap. **As an action:** D30 on flat water first | existing switches; `?snap=press` | §10.3 | **the stance or action answer; as an action it reopens "Close it"** |
 | **9. A game rule** | Only if Vicente picks one from §9. G1 first, sized by step 4's doses | `?stanceRule=…` | the same lines as the piece it stands in for | **an exception to rule 2**; G2 and G3 also set aside the pick of the physical body |
 
@@ -938,9 +959,12 @@ Few and short, each with a recommendation. The orchestration sends them after it
 1. **Snap: a held stance, or a quick press?** §7 gives both. **No recommendation, as asked.** What each costs in one
    line: held, it is cheap and can be given its own qualities at low speed, but it has no quick part; as a press, it is
    the move in the clips, and it reopens the pivot closed on 2026-12-12, with no measurement yet that it can be ridden.
+   *2026-12-15, 17:31 UTC: Vicente counted three stances and left Snap out. The orchestration takes it as an action unless
+   Vicente says otherwise. The pivot stays closed until Vicente opens it.*
 2. **The crouch: is it the two lows on one trigger as your build has it (a light pull for a medium crouch, a full pull
    for the tube tuck), or one middle stance between normal and Compress?** Recommendation: the two lows. It is what you
-   ride, the footage shows both, and each gets its own role and actions.
+   ride, the footage shows both, and each gets its own role and actions. *Answered 2026-12-15, 17:31 UTC: one middle stance
+   (§5.4).*
 3. **Holding the rail: may the rider's arm become a working limb, tested first by a probe that builds nothing? And
    which button?** Recommendation: yes, the probe first. For the button, the hand button pressed with the stick turned
    (hand in the wave with the stick centred), from the crouch or Compress.
