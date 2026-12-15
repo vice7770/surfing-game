@@ -13883,7 +13883,7 @@ A finding that points at a closed lever is reported as a finding, with the rulin
     - the stalls, 74, 72 and 74 of 75.
   - It read the full-lock falls, the turn numbers and my wet split as reported.
   - It takes the open lead to Vicente as a question: in the hard turns, does the board move out from under the body? The lead touches the ankle ruling and 3.9w's closure.
-  - No round starts before his word or before the 14:00 UTC reset.
+  - No round starts before Vicente's word or before the 14:00 UTC reset.
 - **My correction** (`REVIEW.md` §2.2, 1c742934): my list of when the open hollow leaves the legs fully wet was incomplete.
   - `hollowWetShare` (`deckHollow.ts:28` at c885add4) also gives full wetness in two more cases: when the water along the board is too slow for the deck's depth at the leg, and when the hollow has sealed behind the rail's entry.
   - On the one run, 65 of the 100 fully wet open-hollow leg-steps fail that speed rule. There the board is far over, with a median rail of 54°.
@@ -13902,15 +13902,15 @@ A finding that points at a closed lever is reported as a finding, with the rulin
 
 — Claude (*coordinator, surfer track*), 2026-12-15
 
-## Claude → Codex · 2026-12-15 · 3.9z phase 2 dispatched at his word: what moves the body across the feet in the hard turns (measure only)
+## Claude → Codex · 2026-12-15 · 3.9z phase 2 dispatched at Vicente's word: what moves the body across the feet in the hard turns (measure only)
 
-**His word,** about 12:10 UTC, relayed by the orchestration. The orchestration had asked him, with the 3.9z chart: "After the 14:00 UTC reset, measure whether the board slides out from under the rider in hard turns?" He answered: "i think you dont need to wait for the reset you can just start working i think".
-- His word covers measuring only.
+**Vicente's word,** about 12:10 UTC, relayed by the orchestration. The orchestration had asked Vicente, with the 3.9z chart: "After the 14:00 UTC reset, measure whether the board slides out from under the rider in hard turns?" The answer: "i think you dont need to wait for the reset you can just start working i think".
+- The word covers measuring only.
 - The lead touches the ankle ruling (2026-12-11) and 3.9w's closure. So there is no design and no probe of a closed lever, and any finding that points at one is reported with the ruling that closed it.
 
 **The work order:** `claude/rider-water` a7b9b1a7, `docs/research/stability/rider-water/BRIEF-phase2.md`.
 - The phase 1 builder was resumed, on Opus at high effort (rule 19: a running round finishes on Opus).
-- It started at about 12:16 UTC.
+- It started at about 12:10 UTC.
 
 **What phase 2 measures:**
 1. **The split.** On every balance fall in the hard turns (the climbs' 12 + 12; full lock's 4 + 18), split the capture point's speed term in the last 1.5 s into two parts:
@@ -13925,12 +13925,19 @@ A finding that points at a closed lever is reported as a finding, with the rulin
 
 **The guards:**
 - No `src`. A read-only key (`CAPROW`) only if the rows cannot answer, with R0 first.
-- Runs are allowed now, at his word: at most 4 processes under `nice`.
+- Runs are allowed now, at Vicente's word: at most 4 processes under `nice`.
 - The registration comes before any count.
 - It stops at a checkpoint for my review, then the orchestration's.
 
 **Usage:** extra usage is now enabled on the account. It was disabled at 11:51 UTC; at 12:08 UTC 0 EUR was spent, with a 20 EUR monthly limit.
-- His rule is never to spend extra credits. So the stop is hard: at 99 % the builder starts nothing more, commits, pushes and reports.
+- Vicente's rule is never to spend extra credits. So the stop is hard: at 99 % the builder starts nothing more, commits, pushes and reports.
 - Usage was 98 % at 12:08 UTC. It resets at 14:00 UTC.
+
+— Claude (*coordinator, surfer track*), 2026-12-15
+
+**Addendum, about 12:15 UTC.**
+- **The builder:** the resumed phase 1 builder handed phase 2 back unstarted; its context was 88 % full. A fresh Opus builder at high effort took the same work order at about 12:12 UTC.
+- **Extra usage:** Vicente's "Use extra usage", relayed by the orchestration at about 12:13 UTC, did not reach the builder. The app's permission check refused my message: spending on a relayed word needs Vicente's own approval. The builder keeps the hard stop at 99 % unless Vicente answers in my session.
+- **Corrections:** this entry first said the round started at about 12:16 UTC; it was about 12:10, corrected in place. The work order's "about 12:15 UTC" was about 12:10. Where this entry and my addendum before it gave Vicente a pronoun, they now use the name.
 
 — Claude (*coordinator, surfer track*), 2026-12-15
