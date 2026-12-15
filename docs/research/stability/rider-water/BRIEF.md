@@ -6,7 +6,8 @@
   - This version replaces the first one.
   - The first one asked mainly what the rider's water costs in speed. That question is now third, behind the balance and
     the turn.
-  - No registration or count was made under the first version.
+  - No registration was committed under the first version. The registration under this version (§6) says whether
+    the builder had seen any count before writing it.
 
 - **Builder:** Opus 5.5 (`opus`) at high effort.
   - *Why high:* this is a diagnosis with open causes, and it only measures. CLAUDE.md gives high for diagnosis.
@@ -99,9 +100,10 @@ reopens one by name. If a finding points at a closed lever, report it as a findi
   was built.
   - In sharp turns at speed, 21 of 60 two-second full-lock turns fall, and 11 of 60 one-second ones.
   - 18 of 30 straight rides end in a stall.
-- **3.9v** (`claude/fast-rail` 68872c77; `docs/research/stability/carve-falls/README.md`, also in this branch): the
-  sharp turn that holds.
-  - `?fastRail=on` is in his build and his address.
+- **3.9v** (`claude/fast-rail` 0bc120bd): the sharp turn that holds. Phase 1 is
+  `docs/research/stability/carve-falls/README.md`; phase 2 and the orchestration's review are in
+  `docs/research/stability/fast-rail/`. Both are in this branch.
+  - `?fastRail=on` (G12b, the rail picture measured above 11.0 m/s) is in his build and his address.
   - The balance bar is the least of three margins: the capture point inside the feet, the grip left and the knees'
     strength left.
   - In a sharp turn at speed, the knees are often the least until the last tenth of a second, while the capture point
@@ -187,11 +189,13 @@ before you read any fall, margin, heading rate or wet share by phase. Change it 
   `<scratch>/39x/runs/on/big_s1.jsonl` to `big_s20.jsonl`.
   - The drives: `hisway`, `compress:straight` and `none:straight`. All three carry `b` rows.
 - **The 2–8 s stalls:** 3.9y's classes, `<scratch>/39y/runs/` (A0 is today's cue).
-- **Full-lock turns with Compress:** 3.9v's rows, `<scratch>/39v/runs/p1/<arm>/{T1,T2}/big_s<seed>.jsonl`.
+- **Full-lock turns with Compress:** 3.9v phase 2's rows with the switch on, `<scratch>/39v/runs/p2/on/{T1,T2}/big_s1.jsonl`
+  to `big_s5.jsonl`. `on` is `?fastRail=on` (G12b), the switch in his address; `off` beside it is today's game
+  without the switch (phase 1's A0).
   - T1 is 1 s at full lock from 1 s after the stand (left, right, and the two reversals). T2 is 2 s at full lock.
   - The test riders press full lock in one step.
-  - Use the arm that is today's build, `fastRail` on (3.9v's G12). Say which build each set of rows comes from. Where
-    it is not today's, say whether a riding change lies between; the pickup records them.
+  - Say which build each set of rows comes from. Where it is not today's, say whether a riding change lies between;
+    the pickup records them.
 - **The steps:** standing and attached, with a valid wave frame where a frame is used, and the frame pairs at 1/60 s.
 
 ### 6.2 The phases
