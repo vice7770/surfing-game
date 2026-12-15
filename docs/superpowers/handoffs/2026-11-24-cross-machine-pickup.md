@@ -13,8 +13,9 @@
     this lip on 14 December, and 16 of 16 stills of the surfer in the water and the shallows equal the build before this change.
     The served game starts at his address with no new console error.
   - **Not checked:** the frame rate with the lip. It is the orchestration's to time, in a quiet window.
-  - **For the next merges:** main still has the plain lip. Merging main into his build deletes `canyonLip.ts` and conflicts in
-    `SpillingCurlMesh.ts`; keep his build's files. The steep part's branch conflicts with the lip in the same file, in two places.
+  - **Main has the lip too** since about 23:00 UTC, at his "Yes, main too": 5e7ee931, a fast-forward from 02280709. `tsc` is clean, the
+    water tests pass (37 files, 335 tests) and its game starts. Merging main into his build is clean and changes nothing.
+  - **For the next merges:** the steep part's branch conflicts with the lip in `SpillingCurlMesh.ts`, in two places.
   - **The steep part's checkpoint 1 is in** (`claude/canyon-pocket` 32d22e16, its README in `docs/research/canyon-pocket/second-pass/`).
     The orchestration's review is under way. Nothing of it is merged.
 - **Status, 2026-12-15, about 22:26 UTC (the orchestration): the owner has films of the surfer on the Canyon's new wave, an answer

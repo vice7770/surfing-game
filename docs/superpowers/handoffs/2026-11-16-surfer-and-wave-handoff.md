@@ -263,8 +263,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      - Codex's own work is his to direct. This rule is for the Claude side.
      - It narrows the standing list of 2026-12-09 until he changes it.
 
-21. **Codex's Canyon water is reverted, in his build and on main; its foam and the rest stay. Its lip is back in his build**
-   (2026-12-15, about 00:45 and 03:30 UTC; the lip at about 22:42 UTC; direct in the orchestration's session).
+21. **Codex's Canyon water is reverted, in his build and on main; its foam and the rest stay. Its lip is back in both**
+   (2026-12-15, about 00:45 and 03:30 UTC; the lip at about 22:42 and 22:57 UTC; direct in the orchestration's session).
    - **His words:**
      - "good, merge everrything on the pool work. Also Canyon water work, I did not like it. Codex did a bad job with
        the water, i would like to revert the water work, but the foam and the rest can stay"
@@ -297,8 +297,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      - **His build has it:** `claude/ride-look-legs` 6d5a163c, three files (`canyonLip.ts`, `SpillingCurlMesh.ts` and its test), the
        ones his build had before the revert. Drawing only, always on, no switch.
      - **Still reverted:** the see-through shallows and their sand tint.
-     - **Main still has the plain lip,** and its revert (02280709) is not in his build. A merge of main into his build deletes
-       `canyonLip.ts` without a word and conflicts in `SpillingCurlMesh.ts`: keep his build's three files.
+     - **Main has it too,** at his "Yes, main too" (about 22:57 UTC): 5e7ee931, the same three files. A merge of main into his build
+       is clean again and changes nothing (checked with `git merge-tree`).
      - A new lip by Claude was not chosen. If it comes up again, it is better made after the wave is straight, and it needs work
        on the lip's shape as well as its colour.
 22. **Stances and actions are the basis of the rider's movement model** (2026-12-15, about 14:45 UTC, direct in the
