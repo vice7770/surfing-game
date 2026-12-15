@@ -13,7 +13,7 @@ ROOT, CACHE, OUT, TAG = sys.argv[1:5]
 A = load(ROOT, ['S'], range(1, 11), CACHE)
 A.update(load(ROOT, ['T1', 'T2', 'C', 'I', 'H', 'P'], range(1, 6), CACHE))
 W, J = [], {}
-NAMES = {'normal': 'Normal', 'medium': 'Medium crouch', 'tuck': 'Tuck', 'compress': 'Compress', 'snap': 'Snap'}
+NAMES = {'normal': 'Normal', 'medium': 'Crouch', 'tuck': 'The tuck, for a tube', 'compress': 'Compress', 'snap': 'Snap'}
 
 
 def w(*x):

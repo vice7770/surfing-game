@@ -321,6 +321,25 @@ for drive in ('straight', 'left', 'right'):
             n = 60 + round(60 * sec)
             d = [r.fr[n]['vW'] - base[k].fr[n]['vW'] for k, r in mine.items() if k in base and n in r.fr and n in base[k].fr]
             got[f'rise vW|{drive}|{lab}|+{sec}'], got[f'rise vW|{drive}|{lab}|+{sec}|n'] = mid(d), len(d)
+pot = []
+for (group, who, drive, *wave), r in rides.items():
+    if group != 'R' or r.gone is None:
+        continue
+    g = r.gone
+    ns = [n for n in sorted(r.fr) if g <= n <= g + 60]
+    aim = [r.fr[n]['lr'] for n in ns]
+    quick = max([60 * (y - x) / (m - n) for n, m, x, y in zip(ns, ns[1:], aim, aim[1:])] or [0])
+    held = rides.get(('S' if drive == 'straight' else 'T1', 'compress', drive, *wave))
+    pot.append((drive, 'lost' if quick > 0.65 else 'held', next(((n - g) / 60 for n, x in zip(ns, aim) if x >= aim[0] / 10), BIG),
+                next(((n - g) / 60 for n in ns if r.fr[n]['le'] >= r.fr[g]['le'] / 10), BIG), min(r.fr[n]['lf'] / r.fr[n]['weight'] for n in ns),
+                r.fall is not None and 60 * r.fall <= g + 120.01, held is not None and held.fall is not None and held.fall <= 3))
+for drive in ('straight', 'left', 'right', 'all'):
+    for lab in ('held', 'lost'):
+        v = [x for x in pot if x[1] == lab and drive in (x[0], 'all')]
+        got[f'limit|{drive}|{lab}|n'] = len(v)
+        for i, nme in ((2, 'aim 90'), (3, 'leg 90'), (4, 'force')):
+            got[f'limit|{drive}|{lab}|{nme}'] = mid(x[i] for x in v)
+        got[f'limit|{drive}|{lab}|falls'], got[f'limit|{drive}|{lab}|held falls'] = sum(x[5] for x in v), sum(x[6] for x in v)
 READ = {**{f'hdg +{s}': after(s) for s in (0.4, 0.6, 1.0, 1.5)}, 'crs +1.0': after(1.0, 'crs'), 'five': first5, 'peak': top_rate, 'bank +1.0': level(1.0, 'bank'), 'roll +1.0': level(1.0, 'roll')}
 for key, fn in READ.items():
     for side, drives in SIDES.items():

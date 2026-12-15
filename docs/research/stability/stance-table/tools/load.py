@@ -9,7 +9,7 @@ import random
 import statistics as st
 from collections import defaultdict
 
-STANCES = ['normal', 'medium', 'tuck', 'compress', 'snap']
+STANCES = ['normal', 'medium', 'compress', 'tuck', 'snap']  # Vicente's three, then the tuck and Snap; `medium` is his Crouch
 CLASSES = ['take-off', 'stall', 'balance', 'other', 'lasting']
 GROUPS = ['R', 'T1', 'T2', 'C', 'S', 'I', 'H', 'P']
 F = ('st', 'sc', 'tr', 'vW', 'vG', 'yaw', 'crs', 'res', 'lim')
@@ -256,3 +256,16 @@ def rise(r):
         o['load max'] = max(x['lf'] / x['bw'] for _, x in s1)
         o['load min'] = min(x['lf'] / x['bw'] for _, x in s1)
     return o
+
+
+def aim_rise(r):
+    """Amendment 3: the legs' aim `w.lr` after Compress is let go: its fastest rise (m/s, step over step), the times to 90 % of
+    the way by the aim and by the leg, the least leg force, all from L to L + 1.0 s or the last standing step before it."""
+    L = r['L']
+    if L is None:
+        return None
+    s = steps(r, L, L + 1.0)
+    fast = max(((b[1]['lr'] - a[1]['lr']) / (b[0] - a[0]) for a, b in zip(s, s[1:])), default=0.0)
+    a0, d0 = s[0][1]['lr'], -s[0][1]['le']
+    return {'fast': fast, 'lost': fast > 0.65, 'aim 90': next((t - L for t, x in s if x['lr'] >= 0.1 * a0), INF), 'leg 90': next((t - L for t, x in s if -x['le'] <= 0.1 * d0), INF),
+            'force': min(x['lf'] / x['bw'] for _, x in s), 'falls': r['fa'] is not None and r['fa'] <= L + 2.0}

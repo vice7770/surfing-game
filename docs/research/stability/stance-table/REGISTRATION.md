@@ -171,3 +171,23 @@ the stance's depth (`w.hd` at I + 0.5 s). **The depth held:** the median d over 
 - **Compress's target goes under 0.30 m** for a moment on the reversals (down to 0.375). That is `reverseDip`, in Vicente's
   address, not an error.
 - **Paired differences with "not reached" on both sides** count as 0, and a set with any "not reached" gets no interval.
+
+**2. 2026-12-15, 17:57 UTC, names only.** Vicente settled the stances today: three, from tallest to deepest, normal, **Crouch**
+and Compress. Vicente's Crouch is the medium crouch of §1 (0.72 of the trigger, 0.1955 m), so the tables call it Crouch, between
+normal and Compress. The tuck keeps its own column, "the tuck, for a tube". Snap keeps its column, though Vicente did not count
+it as a stance. The drives' names in the rows stay as they are (`way:medium:…`).
+
+**3. 2026-12-15, 17:57 UTC, one count added to the rise (group R),** at the coordinator's request, before any row of seeds 2 and 3
+was read.
+- **Why** [C, checked in `prepareLeg`, `src/physics/AttachedRider.ts` at c885add4]: letting Compress go, the legs' aim rises no
+  faster than `projectionCatch`, g·√(m/k) = 0.59 m/s at the new rider's leg (20 kN/m), so that the feet stay loaded (lines 6432
+  to 6434). That limit holds only while `fromCompress` is true (line 6432), and line 6411 clears it as soon as anything asks the
+  legs down. For this rider that includes the balance's own knee bend (`human.knees`). Once cleared it does not come back until
+  Compress or Snap is held again. From then on the limit is 2.5 m/s, and the 4 cm rise over the riding stance is dropped too.
+- **The count:** on how many rides does `w.lr` rise faster than 0.65 m/s, step over step, in the second from L? For those rides
+  and for the others apart: the time to 90 % of the way by the aim and by the leg (d), the least leg force over body weight from
+  L to L + 1.0 s (or the ride's last standing step), and the falls within 2 s of L. Beside them, how many of the same waves fall
+  in those 2 s with Compress held.
+- **What I was told and had seen:** the coordinator had read seed 1 quickly, unregistered: the limit held on 12 of 15 rides (90 %
+  at 0.50 s by the aim) and was lost on the 3 rides of wave 8 (0.33 s), which fall by 1.7 s whether Compress is let go or not. I
+  had read seed 1's rise too, without this count. So seeds 2 and 3 are the test.

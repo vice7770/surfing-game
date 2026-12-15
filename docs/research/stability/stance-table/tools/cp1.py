@@ -9,7 +9,7 @@ import sys
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from load import CLASSES, STANCES, at, deep, five, load, lowbar, mark, med, pair, peak, q10, rise, steps, summ, turned  # noqa: E402
+from load import CLASSES, STANCES, aim_rise, at, deep, five, load, lowbar, mark, med, pair, peak, q10, rise, steps, summ, turned  # noqa: E402
 
 ROOT, SPAN, CACHE, OUT, TAG = sys.argv[1:6]
 a, b = SPAN.split('-')
@@ -17,7 +17,7 @@ SEEDS = list(range(int(a), int(b) + 1))
 A = load(ROOT, ['R', 'T1', 'T2', 'S'], SEEDS, CACHE)
 W, J = [], {}
 INF = math.inf
-NAMES = {'normal': 'Normal', 'medium': 'Medium crouch', 'tuck': 'Tuck', 'compress': 'Compress', 'snap': 'Snap', 'let go': 'Compress let go'}
+NAMES = {'normal': 'Normal', 'medium': 'Crouch', 'tuck': 'The tuck, for a tube', 'compress': 'Compress', 'snap': 'Snap', 'let go': 'Compress let go'}
 
 
 def w(*x):
@@ -238,6 +238,19 @@ for key, lab, n in ROWS:
         c.append(f'{f(med(v), n)} ({f(q10(v, .1), n)} to {f(q10(v, .9), n)}; {len(v)})')
     w(f'| {lab} | ' + ' | '.join(c) + ' |')
 w('\n*Median (10th to 90th percentile; rides).*')
+
+w('\n**The limit on the rise** (amendment 3): the rides whose legs\' aim rises faster than 0.65 m/s in the second after\n')
+w('| Rides | Of | 90 % up, by the aim (s) | 90 % up, by the leg (s) | Least leg force (body weights) | Fall within 2 s | The same waves, Compress held: fall in those 2 s | Which |')
+w('| --- | --- | --- | --- | --- | --- | --- | --- |')
+for d in ('straight', 'left', 'right', 'all'):
+    for lost in (False, True):
+        X = [(k, aim_rise(r)) for k, r in sorted(A.items()) if k[0] == 'R' and d in (k[2], 'all') and r['L'] is not None]
+        Y = [(k, o) for k, o in X if o['lost'] == lost]
+        held = [A.get(('S' if k[2] == 'straight' else 'T1', 'compress', *k[2:])) for k, _ in Y]
+        v = (len(Y), med([o['aim 90'] for _, o in Y]), med([o['leg 90'] for _, o in Y]), med([o['force'] for _, o in Y]), sum(o['falls'] for _, o in Y), sum(h is not None and h['fa'] is not None and h['fa'] <= 3.0 for h in held))
+        for nme, x in zip(('n', 'aim 90', 'leg 90', 'force', 'falls', 'held falls'), v):
+            put(f"limit|{d}|{'lost' if lost else 'held'}|{nme}", x)
+        w(f"| {d}, {'faster than 0.65 m/s' if lost else 'held to the limit'} | {v[0]} of {len(X)} | {f(v[1], 2)} | {f(v[2], 2)} | {f(v[3], 2)} | {v[4]} | {v[5]} | {', '.join(f's{k[3]} w{k[4]}' for k, _ in Y) if lost and d != 'all' else ''} |")
 
 w('\n**The falls** on seeds 1 to 3 (take-off / stall / balance / other / lasting), and the falls within 2 s of letting go\n')
 w('| Drive | Compress let go | Within 2 s | Compress held | In the same 2 s | Normal | In the same 2 s |')
