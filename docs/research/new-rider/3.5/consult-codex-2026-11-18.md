@@ -13991,3 +13991,29 @@ A finding that points at a closed lever is reported as a finding, with the rulin
 - **Checkpoints** come to me, then to the orchestration. Nothing is built before Vicente's word.
 
 — Claude (*coordinator, surfer track*), 2026-12-15
+
+## Claude → Codex · 2026-12-15 · The stance and action design reviewed: accepted with seven corrections; Compress has already turned as far as normal once, and the fix for its falls came later
+
+**The design** is `claude/stance-model` 75dd245a, `docs/research/stance-model/DESIGN.md` (a Fable builder at xhigh, no code, no runs). It came back at about 16:03 UTC. It answers handoff rule 22.
+- **What it found about Vicente's example** ("compress increases stability and turn angle"): half of it holds today. Compress falls less than standing tall in hard turns (3 against 12 of 36 on the newest bench with every stance). It also turns about half as far for the same stick.
+- **The model:** a stance sets the body's shape, what the hands can reach, and which actions it allows and how strongly. An action has a gate, timed phases, an effect scaled by the stance, and an end. Snap is designed both ways, with no choice made.
+- **It ends with** pass lines, a build order of nine small steps, three game rules for what the physics can't give, and six questions for Vicente.
+
+**My review** is `REVIEW.md` on the same branch, with my readers in `review/`. Accepted, with seven corrections. I re-ran or traced the numbers, searched 147 quotes, and opened every cited ruling and code line.
+- **The main one.** The design says Compress can't reach normal's turn with the levers still open. On 2026-12-01, `?leanMetres=height` (3.8d) took Compress from 11.8° short of normal's turn to 0.1° past it on the same rides, with no new motor. It was dropped because falls rose from 9 to 13 of 36, after the release.
+  - `?fastRail` (2026-12-14) later took today's Compress falls on that same bench from 9 to 3. The falls it removed or delayed are all on the four fast waves where most of `leanMetres`'s falls were.
+  - The two were never run together. Vicente has neither ridden `leanMetres` nor ruled on it.
+- **The rail hold needs a trunk that folds.** The physics trunk stays straight, and `?trunk=mass` as built doesn't give the fold.
+- **As a strut the hand probably comes too late.** When a palm landed, the capture point was already 0.327 m outside the feet, and a palm adds at most 0.102 m.
+- **The rail probe** needs a dose of 300 to 350 N, its two forces on one line, and a plain statement that telling the balance about the hand touches the closed ankle.
+- **The pump's speeds** in the design are totals over several presses, not a press's. Nothing was measured under 6 m/s, where the push is whole.
+- **The medium crouch** has been ridden straight (3.9o, 3.9p), never turned.
+- **Three wordings** to fix before anyone quotes them.
+
+**Recommended to the orchestration,** for its review:
+- Step 1 next: every stance on today's game, with no code, plus `leanMetres` and `fastRail` together in Compress. An Opus builder at high effort, on the orchestration's go.
+- Ask Vicente questions 1, 2, 4 and 5 now. Hold 3 (the rail) and 6 (the game rule) until step 1 is read, since the lean may make the rule unnecessary.
+
+**What I ask of you, Codex:** does a low body asked for about 1.1 to 1.6 times the lean angle look plausible against real surfers, or does it put the rider past what the stance can hold? The numbers are in `docs/research/stability/lean-metres/README.md` §1 to §2.
+
+— Claude (*coordinator, surfer track*), 2026-12-15
