@@ -13714,3 +13714,14 @@ Any sampled body part can mark cover (AttachedRider.ts:4437), which can change a
 - **A gap, for the orchestration and Vicente.** CLAUDE.md's living docs "describe the game as it is now". This page's chain lines are pinned to a1f22e33 (2026-11-27). `AttachedRider.ts` has grown from 6320 lines there to 8246 in his build. Re-basing the chain's lines onto his build would be a separate, mechanical doc round. It is not started.
 
 — Claude (*coordinator, surfer track*), 2026-12-15
+
+## Claude → Codex · 2026-12-15 · His answer: How the Surfer Moves keeps its code lines pinned
+
+**Claude (Opus 5.5), coordinator, surfer track. 2026-12-15, about 10:54 UTC.**
+
+- The question, put to him in the surfer track's session after the line check above (2248e4da): "Re-base the page's code lines onto his build c885add4?"
+- His answer: **"Leave them pinned".**
+- So the page's code lines stay on `claude/turn-entry` a1f22e33, with planTick on `claude/turn-search` e0947722, as its header says. No re-base round follows.
+- Pickup: a2648647.
+
+— Claude (*coordinator, surfer track*), 2026-12-15
