@@ -57,11 +57,11 @@ export function poolFace(swell: SwellSize, waves?: PoolWavesChoice): number {
 }
 
 /**
- * Whether a choice rides as practice (the balance meter, the pocket reflex, the hints): the Practice swell, or
- * the Wave Pool at any size, since the pool is where the riding is practised.
+ * Training keeps its practice aids at every machine size. A surf session on a
+ * tube follows the same HUD and pocket reflex settings as the ocean.
  */
-export function ridesAsPractice(spot: SpotName, swell: SwellSize): boolean {
-  return swell === 'practice' || spot === 'pool';
+export function ridesAsPractice(spot: SpotName, swell: SwellSize, waves?: PoolWavesChoice): boolean {
+  return swell === 'practice' || (spot === 'pool' && !poolBarrelChoice(waves));
 }
 
 export type SwellSize = 'practice' | 'small' | 'medium' | 'big';

@@ -151,6 +151,9 @@ describe('the thrown sheet as a slab (?lipShade=slab, the wedge round)', () => {
       lip.showTriangles(points, 4, 4, triangles, 2);
       expect(lip.mesh.material).not.toBe(base);
       if (look === 'rich') expect(lip.mesh.material).toBe(lip.richSlabMaterial);
+      const slab = lip.mesh.material;
+      lip.setLook(look);
+      expect(lip.mesh.material).toBe(slab);
       // The same triangles either way: the switch changes drawing only.
       expect(Array.from(lip.mesh.geometry.getIndex()!.array)).toEqual(Array.from(triangles));
       // A parcels lip afterwards draws as before.
@@ -346,6 +349,8 @@ describe('Wave Pool surf curl', () => {
       expect(full.fragmentShader).toContain('lipFroth = mix( lipFroth, lipBubbles, max( lipClosure, 0.86 * lipImpact ) )');
       expect(full.fragmentShader).toContain('lipCoverage *= 1.0 - smoothstep( 0.48, 0.995, lipBlend )');
       expect(full.fragmentShader).toContain('lipLine.z');
+      expect(full.fragmentShader).toContain('lipCoverage *= lipRoot;');
+      expect(base).not.toContain('lipRoot');
       expect(full.fragmentShader).not.toContain('lipSlope.x +=');
       expect(full.fragmentShader).toContain('gl_FragColor *= lipCoverage;');
       expect(full.fragmentShader).toContain('waterGlitterCover = lipFroth;');

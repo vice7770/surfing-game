@@ -2520,6 +2520,9 @@ export class AttachedRider {
   steer = 0;
   /** Lying down, the heading the paddler keeps (rad from +z toward +x), and the correction it asks of the strokes now. */
   private line: number | undefined;
+  /** A sprint double press can resume the same heading across the release. */
+  resumeSprintLine = false;
+  private releasedLine: number | undefined;
   private hold = 0;
   /** The heading error and yaw rate the line keeping reads, smoothed over the strokes (rad, rad/s). */
   private lineError = 0;
@@ -3914,6 +3917,7 @@ export class AttachedRider {
     this.kneeTrack.reset();
     this.sprint = 0;
     this.paddleSprintShare = 0;
+    this.releasedLine = undefined;
     this.strokeRoll = 0;
     this.waterCalm = 1;
     this.balance.set(0, 0, 0);
@@ -6523,6 +6527,18 @@ export class AttachedRider {
     if (this.upright && this.handSide !== 0 && !dryBody) this.standingHand(h, board, water);
     // The player's sprint comes in over SPRINT_PADDLE_TIME while paddling lying down, and goes as it stops.
     this.paddleSprintShare += ((this.sprintPaddling ? 1 : 0) - this.paddleSprintShare) * Math.min(1, h / SPRINT_PADDLE_TIME);
+    // The skewed pool pulse can yaw the board during the release between
+    // taps. Save only the paddler's heading. The hands still stop immediately.
+    if (this.resumeSprintLine) {
+      if (this.phase !== 'prone' || this.climbing || this.sweeping || this.duck.press > DUCK_BUSY) {
+        this.releasedLine = undefined;
+      } else if (this.paddle) {
+        if (this.sprintPaddling && this.releasedLine !== undefined) this.line = this.releasedLine;
+        this.releasedLine = undefined;
+      } else if (this.line !== undefined) {
+        this.releasedLine = this.line;
+      }
+    }
     if (this.phase !== 'prone' || this.climbing || (!this.paddle && !this.sweeping)) {
       this.line = undefined;
       this.hold = 0;

@@ -86,7 +86,15 @@ const edge = /* glsl */ `
   // Keep the landing continuous. Fade into the wet face over a narrow
   // band at the crest, then across the sheet as the last gap disappears.
   lipCoverage = mix( lipCoverage, 1.0, lipChurn );
-  lipCoverage *= smoothstep( 0.0, 0.12 + 0.25 * lipClosure, vLipEdge.z );
+  // Both surfaces share a crest. Ease from the water's reflection to the
+  // freely falling sheet over its first few thicknesses, following the folds.
+  // From below the curl is silhouetted against the sky. A long crossfade
+  // there would show the far side of the pool through the root.
+  float lipAbove = smoothstep( -0.02, 0.20, normalize( cameraPosition - vLipWorld ).y );
+  float lipJoin = mix( 0.085, max( 0.38, 4.5 * vLipThickness ), lipAbove );
+  float lipRoot = smoothstep( 0.0, lipJoin + 0.18 * lipClosure,
+    vLipEdge.z * ( 1.0 + 0.4 * lipSwirl ) );
+  lipCoverage *= lipRoot;
   lipCoverage *= 1.0 - smoothstep( 0.48, 0.995, lipBlend );
 `;
 
@@ -141,10 +149,14 @@ export const surfLipBody = buildLipSlabBody(/* glsl */ `
   float lipSkyRay = smoothstep( -0.30, 0.3, -lipV.y );
   float lipOpticalDepth = max( 1.5, 3.4 + 9.0 * lipPath - 4.0 * lipFold.y - 2.0 * lipRoll.x );
   vec3 lipThrough = exp( -waterDiffuseAttenuation * lipOpticalDepth );
-  float lipClear = lipKept * clamp( 0.53 - lipLace * 0.34, 0.10, 0.78 ) * ( 1.0 - 0.90 * lipSkyRay );
+  // In the thicker part of the curl the eye sees the shaded pool face.
+  // Leave the most transmission and highlights on the stretching rim.
+  float lipCore = smoothstep( 0.04, 0.15, vLipThickness ) * ( 1.0 - lipRim );
+  lipThrough *= mix( vec3( 1.0 ), vec3( 0.50, 0.69, 0.48 ), lipCore );
+  float lipClear = lipKept * clamp( 0.60 - lipLace * 0.28, 0.18, 0.80 ) * ( 1.0 - 0.90 * lipSkyRay );
   float lipLight = clamp( 0.48 + 0.19 * abs( lipN.y ) + 0.43 * lipFold.x + 0.28 * lipTear.y, 0.33, 0.88 );
   vec3 lipScatter = lipWhite * lipThrough * ( 1.0 - lipClear ) * lipLight;
-  totalEmissiveRadiance *= 0.32;
+  totalEmissiveRadiance *= 0.28 - 0.13 * lipCore;
   totalEmissiveRadiance += mix( lipScatter, lipWhite, lipFroth );
   diffuseColor.rgb *= 1.0 - lipFroth;
   diffuseColor.a = mix( 1.0 - lipClear, 0.98, lipFroth );

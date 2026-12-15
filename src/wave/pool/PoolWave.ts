@@ -6,7 +6,7 @@ import type { FoamField } from '../FoamField';
 import type { TubeRoller } from '../PlungingLip';
 import type { LipImpact } from '../SprayCloud';
 import { POOL, POOL_BARREL_FACES, POOL_STRAIGHT_EDGE_HEIGHT } from '../pool';
-import { PoolCurtain, curlClosure, curlFlight, curlLaunch, curlFeed, curlFlux, curlImpactY, curlVolume, curlSpeed, curlStop, type PoolSection } from './PoolCurtain';
+import { PoolCurtain, CURL_FILM, curlClosure, curlFlight, curlLaunch, curlFeed, curlFlux, curlImpactY, curlVolume, curlSpeed, curlStop, type PoolSection } from './PoolCurtain';
 
 const SPEED = 5;
 const PERIOD = POOL.period;
@@ -21,6 +21,14 @@ const lag = (height: number) => height === POOL_BARREL_FACES.big ? 1.1 : 1.6;
 // tracks the faster change in depth along the diagonal breaking line.
 const SHOAL_SPAN = 34; // metres along the crest per second of phase
 const SHOAL_TIME = 2.4;
+// The big pulse leaves the plunging section of the reef and runs out
+// onto a gentler shoulder. Times in seconds on the shoaling clock.
+const RUNOUT = 2.4;
+const RECOVERY = 2;
+const SHOULDER_RELIEF = 0.55;
+const RELIEF_TIME = 1.45;
+const FEED_LEAD = 0.1;
+const FEED_DRAIN = 0.55;
 // Integral of a speed change with smooth onset. Bound the total drift once the
 // broken wave is spent, keeping each pulse within its original 50 m period.
 function slowdown(age: number, start: number, ramp: number): number {
@@ -51,6 +59,7 @@ class Profile {
   front = 0;
   frontRate = 0;
   lip = 0;
+  feed = 1;
   foam = 0;
   landing = 0;
   spread = 0;
@@ -84,9 +93,10 @@ class Profile {
     const start = big ? 0.52 : 0.8;
     const ramp = big ? 0.8 : 0.6;
     const loss = big ? 2.8 : 1.6;
-    const delay = loss * (slowdown(phase, start, ramp) - slowdown(phase, 2.4, 1));
+    const recovery = big ? RECOVERY : 1;
+    const delay = loss * (slowdown(phase, start, ramp) - slowdown(phase, RUNOUT, recovery));
     this.crest = origin + SKEW * x + SPEED * pass + lead * smooth(advance) - delay;
-    this.speed = SPEED + lead * rate(advance) / SHOAL_TIME - loss * (smooth((phase - start) / ramp) - smooth(phase - 2.4));
+    this.speed = SPEED + lead * rate(advance) / SHOAL_TIME - loss * (smooth((phase - start) / ramp) - smooth((phase - RUNOUT) / recovery));
     // Fill the trough under the draining jet. Lengthening the front
     // shortens the back equally and leaves the section area unchanged.
     // Stay inside the shortest throw so the lip always meets the same toe.
@@ -96,11 +106,19 @@ class Profile {
     this.frontRate = closing > 0 && closing < 1 ? fill * rate((age - stop) / flight) / flight : 0;
     this.height = height * (0.72 + 0.28 * smooth((age + 7) / 4)) *
       (1 - 0.62 * spent) * (1 - smooth((age - 3) / 15)) * smooth((age + 45) / 10) * smooth((-this.crest - 45) / 35);
+    // The leading bore keeps travelling on the original throw. The
+    // following sheet thins first, then the wet face loses height as the
+    // pulse regains speed. Use the same flux for drawdown, mesh and impact.
+    // Blend back into the full-height peel over the next 16 m of reef
+    // so the takeoff shoulder doesn't weaken every downstream section.
+    const relief = big ? smooth((x + 44) / 16) : 0;
+    this.feed = 1 - relief * (1 - CURL_FILM) * smooth((phase - (RUNOUT - FEED_LEAD)) / FEED_DRAIN);
+    this.height *= 1 - relief * SHOULDER_RELIEF * smooth((phase - RUNOUT) / RELIEF_TIME);
     this.lip = this.height * open * (1 - spent);
     // Lower the entire wet section by the volume presently in the air. The
     // envelope integrates to END + SHOULDER, and stays inside the period
     // boundary even at the crest's largest forward displacement.
-    this.depression = this.height * TROUGH + curlVolume(this.lip, age, x, this.height, this.front, height) / (END + SHOULDER);
+    this.depression = this.height * TROUGH + this.feed * curlVolume(this.lip, age, x, this.height, this.front, height) / (END + SHOULDER);
     const since = age - flight;
     this.foam = open * smooth(since / 0.2) * (1 - smooth((since - 1) / 6));
     this.spread = smooth((since - 1.18) / 1.6);
@@ -125,7 +143,11 @@ class Profile {
       y += this.bore * (1 - smooth(Math.abs(q) / (q < 0 ? BORE_RISE : BORE_FALL))
         - RETURN_SHARE * (1 - smooth(Math.abs(d - RETURN_CENTER) / RETURN_RADIUS)));
     }
-    return y - this.depression * (1 - smooth((r - SHOULDER) / (END - SHOULDER)));
+    return y - this.drawdown(r);
+  }
+
+  drawdown(r: number): number {
+    return this.depression * (1 - smooth((r - SHOULDER) / (END - SHOULDER)));
   }
 
   slope(d: number): number {
@@ -177,7 +199,12 @@ export class PoolWave {
     return new PoolWave(focus, POOL_BARREL_FACES[size]);
   }
 
+  /** The machine overtakes a sub-crest-speed board during the push up.
+   * Keep the same speed relative to √(g H) on the taller setting. */
+  readonly takeOffSpeed: number;
+
   constructor(readonly focus: { x: number; z: number }, readonly height: number) {
+    this.takeOffSpeed = SPEED * Math.sqrt(height / POOL_BARREL_FACES.small);
     this.front = 1.5 * height / Math.tan(20 * Math.PI / 180);
     this.curtain = new PoolCurtain((x, z, jx, _jy, jz) => this.receive(x, z, jx, jz));
   }
@@ -188,9 +215,14 @@ export class PoolWave {
     if (!s || !(jx || jz)) return;
     const i = s.cellIndex(x, z);
     const scale = 1 / (DENSITY * s.dx * s.dz[Math.floor(i / s.nx)]);
+    this.retainDischarge(i, jx * scale, jz * scale);
+  }
+
+  /** Keep only the extra discharge when the machine writes the next pulse. */
+  retainDischarge(i: number, x: number, z: number): void {
     const q = this.reactions.get(i) ?? { x: 0, z: 0 };
-    q.x += jx * scale;
-    q.z += jz * scale;
+    q.x += x;
+    q.z += z;
     this.reactions.set(i, q);
   }
 
@@ -208,7 +240,14 @@ export class PoolWave {
 
   /** Share the physical collapse clock with the sheet at snapshot time. */
   closureAt(x: number, z: number, time: number): number {
-    return this.at(x, z, time).closure;
+    return this.sheetClosure(this.at(x, z, time), x - this.focus.x);
+  }
+
+  private sheetClosure(p: Profile, lane: number): number {
+    if (p.feed === 1 || p.closure === 0) return p.closure;
+    // The shorter sheet touches down before the original bore finishes
+    // filling the trough. Match the seal drawn by PoolCurtain.update.
+    return curlClosure(p.age, curlStop(this.height, lane), curlFlight(p.lip, lane, p.height, p.front));
   }
 
   surfaceAt(x: number, z: number, time = this.time): number {
@@ -216,21 +255,71 @@ export class PoolWave {
     return p.level(z - p.crest);
   }
 
-  sampleAt(x: number, y: number, z: number, out: WaterSample, time = this.time): WaterSample {
+  /**
+   * Resolve the driven wave and return flow at height t (bed 0, surface 1).
+   * u,w are the solver's depth averages. The surface pulse is evaluated at
+   * the contact, so sampling across a steep face doesn't smear the crest.
+   */
+  sampleCurrent(
+    out: WaterSample, t: number, u: number, w: number, horizontal: number, bedFactor: number,
+    cells: ArrayLike<number>, weights: ArrayLike<number>,
+  ): void {
+    // Separate the body's retained discharge from the machine. It is already
+    // in u,w and must appear exactly once in the reconstructed column.
+    let wakeX = 0, wakeZ = 0;
+    if (this.solver && this.reactions.size) {
+      for (let k = 0; k < 4; k++) {
+        const i = cells[k];
+        const reaction = this.reactions.get(i);
+        if (!reaction || this.solver.h[i] <= 0.01) continue;
+        wakeX += weights[k] * reaction.x / this.solver.h[i];
+        wakeZ += weights[k] * reaction.z / this.solver.h[i];
+      }
+    }
+    u -= wakeX;
+    w -= wakeZ;
+
+    // The cubic shear has zero mean. Below mid-depth, join it to the ocean
+    // bed velocity without changing its integral. The lower-half bump has
+    // unit integral (∫ q²(1-q)² dt = 1/60) and vanishes at both ends.
+    const q = Math.max(0, 1 - 2 * t);
+    const bump = 60 * q * q * (1 - q) ** 2;
+    const base = smooth(q) - 0.25 * bump; // 1 at bed, zero mean
+    const shear = 1 - 4 * (1 - t) ** 3 + 3 * q * q - 0.5 * bump;
+    const mean = SPEED * out.surfaceY / (Math.max(0.7, out.waterDepth) * (1 + SKEW * SKEW));
+    const carrier = mean + (out.flowZ - mean) * shear;
+    const bed = (bedFactor - 1) * base;
+    // Keep the grid correction below the riding layer. A quarter of a
+    // board impulse follows the ocean profile, the rest mixes downwards.
+    const correction = base + bump;
+    const wake = 0.25 * horizontal + 0.75 * (1 - shear + bed);
+    out.flowX = -SKEW * carrier + (u + SKEW * mean) * correction + u * bed + wakeX * wake;
+    out.flowZ = carrier + (w - mean) * correction + w * bed + wakeZ * wake;
+  }
+
+  /** Exact surface, surface current and cover at a body substep. Return ∂η/∂t (m/s). */
+  sampleSurface(x: number, y: number, z: number, out: WaterSample, time = this.time): number {
     const p = this.at(x, z, time);
     const d = z - p.crest;
     const surface = p.level(d);
     const slope = p.slope(d);
-    const foam = p.white(d);
-    // As the face steepens, some of the return flow reaches the surface.
-    // Read age before the finite differences below reuse the profile.
-    const mixed = 0.22 * smooth((p.age + 0.85) / 0.8);
-    const depression = p.depression * (1 - smooth((Math.abs(d) - SHOULDER) / (END - SHOULDER)));
+    out.breaking = p.white(d);
     const nearLip = p.age > 0 && p.age < 2.6 && d > -0.2 && d < 4.5 && y > surface;
+    // A flat triangle between stations can sit millimetres above the
+    // curved face even after the local pocket has fully closed.
+    out.covered = nearLip && this.curtain.covers(x, y, z) && this.sheetClosure(p, x - this.focus.x) < 1;
+    // The machine draws down the whole section for volume balance. The
+    // upper layer travels with the positive pulse until the lip mixes it.
+    const h = Math.max(0, surface - out.bedY);
+    const lift = surface + p.drawdown(Math.abs(d));
+    const pulse = SPEED * lift / ((POOL.terraceDepth + lift) * (1 + SKEW * SKEW));
+    const mean = SPEED * surface / (Math.max(0.7, h) * (1 + SKEW * SKEW));
+    const mixed = 0.22 * smooth((p.age + 0.85) / 0.8);
+    out.flowZ = pulse + (mean - pulse) * mixed;
+    out.flowX = -SKEW * out.flowZ;
     const eps = 0.002;
     const across = (this.surfaceAt(x + eps, z, time) - this.surfaceAt(x - eps, z, time)) / (2 * eps);
     const rise = (this.surfaceAt(x, z, time + eps) - this.surfaceAt(x, z, time - eps)) / (2 * eps);
-    const h = Math.max(0, surface - out.bedY);
     out.waterDepth = h;
     out.wet = h > 0.01;
     out.surfaceY = Math.max(surface, out.bedY);
@@ -240,26 +329,7 @@ export class PoolWave {
     out.normalX = -across * scale;
     out.normalZ = -slope * scale;
     out.normalY = scale;
-    out.regime = !out.wet ? 'dry' : foam > 0.5 ? 'bore' : 'shallow';
-    out.breaking = foam;
-    out.voidFraction = 0.12 * foam;
-    out.turbulence = 0.5 * foam;
-    out.covered = nearLip && this.curtain.covers(x, y, z);
-    // Depth-integrated discharge of a translating long wave, projected along
-    // its normal. Vertical velocity satisfies the moving free surface and bed.
-    const fraction = out.wet ? Math.min(1, Math.max(0, (y - out.bedY) / h)) : 0;
-    // The upper layer moves with the pulse on a 2.5 m reference depth. The
-    // return flow is strongest near the bed. Mixing the cubic with a
-    // uniform profile preserves discharge since both integrate to one.
-    const mean = SPEED * surface / (Math.max(0.7, h) * (1 + SKEW * SKEW));
-    const wave = SPEED * (surface + depression) / ((2.5 + surface + depression) * (1 + SKEW * SKEW));
-    const returnProfile = mixed + (1 - mixed) * 4 * (1 - fraction) ** 3;
-    const current = out.wet ? wave + (mean - wave) * returnProfile : 0;
-    out.flowX = -SKEW * current;
-    out.flowZ = current;
-    const bottom = -(out.bedNormalX * out.flowX + out.bedNormalZ * out.flowZ) / out.bedNormalY;
-    out.flowY = bottom + fraction * (rise + across * out.flowX + slope * out.flowZ - bottom);
-    return out;
+    return rise;
   }
 
   update(solver: ShallowWaterSolver, breaking: Float64Array, foam: FoamField, impacts: LipImpact[], dt: number, aeration: AerationField): void {
@@ -284,11 +354,16 @@ export class PoolWave {
         h[i] = Math.max(0, eta - bed[i]);
         qz[i] = h[i] > 0.01 ? SPEED * eta / (1 + SKEW * SKEW) : 0;
         qx[i] = -SKEW * qz[i];
-        const white = breaking[i] = foam.dense[i] = p.white(d);
-        // Entrained air at impact whitens the water below the lace. The same
-        // fraction is felt on the board and decays with the breaking band.
-        const depth = aeration.depth[i] = Math.min(h[i], 0.55 * this.height * white);
-        aeration.air[i] = 0.12 * white * depth;
+        const white = breaking[i] = p.white(d);
+        // Seed an already-running machine once. Subsequent foam, bubbles and
+        // turbulence travel with the flow between impacts, just as at sea.
+        if (!dt) {
+          foam.dense[i] = white;
+          foam.residual[i] = 0;
+          const depth = aeration.depth[i] = Math.min(h[i], 0.55 * this.height * white);
+          aeration.air[i] = 0.12 * white * depth;
+          aeration.turbulence[i] = 0;
+        }
       }
     }
     const relax = Math.exp(-dt / 0.65);
@@ -319,6 +394,7 @@ export class PoolWave {
       const section: PoolSection = this.sections[count] ??= { id, x, y, z: p.crest, age: p.age, height: p.lip, speed: p.speed };
       section.nominalHeight = this.height;
       section.lane = dx;
+      section.feed = p.feed;
       section.faceHeight = p.height;
       section.front = p.front;
       section.frontRate = p.frontRate;
@@ -337,15 +413,27 @@ export class PoolWave {
       if (p.age < flight || remaining <= 0 || !(dt > 0)) continue;
       const forward = curlLaunch(curlSpeed(dx), flight, p.front, p.age - flight, stop);
       const reach = flight * forward;
-      const volume = curlFlux(p.lip) * curlFeed(remaining) * dt * SPAN;
+      // The leading bore keeps its original clock. The impact and local
+      // stirring end with the actual sheet, just as in PoolCurtain.update.
+      const open = 1 - curlClosure(p.age, stop, flight);
+      const fluxShare = p.feed * curlFeed(remaining);
+      const volume = fluxShare * curlFlux(p.lip) * dt * SPAN;
+      if (p.feed < 1) {
+        // A shorter throw can touch down behind the leading bore. Stir
+        // that cell on contact, once even when two strips share a cell.
+        const cell = solver.cellIndex(x, p.crest + reach);
+        breaking[cell] = Math.max(breaking[cell], fluxShare * open);
+      }
       impacts.push({ x, y: p.level(reach), z: p.crest + reach, volume, vx: 0,
-        vy: curlImpactY(p.lip, dx, p.height, p.front) * (1 - p.closure), vz: p.speed + forward, height: p.lip });
+        vy: curlImpactY(p.lip, dx, p.height, p.front) * open, vz: p.speed + forward, height: p.lip });
     }
     this.rollers.length = rollerCount;
     this.sections.length = count;
     this.curtain.update(this.time, this.sections);
   }
 
+  /** The uniform snapshot arrives with transported foam in its second channel.
+   * The close-up patch supplies graded offsets and reads only the heights. */
   writeSurface(surface: Float32Array, grid: RenderGrid, offsets?: Float32Array): void {
     const p = this.profile;
     for (let ix = 0; ix < grid.nx; ix++) {
@@ -359,7 +447,16 @@ export class PoolWave {
           p.set(dx, this.time, id, this.height, this.front, this.focus.z);
           previous = id;
         }
-        surface[2 * (iz * grid.nx + ix)] = p.level(z - p.crest);
+        const k = 2 * (iz * grid.nx + ix);
+        const d = z - p.crest;
+        surface[k] = p.level(d);
+        // Keep the tumbling core attached to the exact face. Outside it
+        // only a little of the transported lace survives on the clean pool.
+        // Never feed that coverage back into the next advection step.
+        if (!offsets) {
+          const core = p.white(d);
+          surface[k + 1] = core + (1 - core) * 0.26 * surface[k + 1];
+        }
       }
     }
   }

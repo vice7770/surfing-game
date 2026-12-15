@@ -41,7 +41,7 @@ import type { FlyInput, JumpPoint } from '../game/waveLab/FlyInput';
 import type { LabClock } from '../game/waveLab/labClock';
 import type { WaveInfo } from '../game/waveLab/waveInfo';
 import type { WaterLook } from '../scene/water/waterLook';
-import { formatHeight, type Units } from './units';
+import type { Units } from './units';
 import type { LessonStart } from '../game/school/lessonWave';
 import type { FlowFrame } from '../game/school/lessonFlow';
 import { OnlineHud, PlayersPanel, onlineHudModel, playersModel } from './OnlineHud';
@@ -120,7 +120,6 @@ export interface GameHost {
   showBackdrop(spot: SpotName): Promise<boolean>;
   startSurf(spot: SpotName, conditions: SurfConditions, seed: number, camera: RideView | 'overview'): Promise<boolean>;
   startBeach(conditions: SurfConditions, seed: number): Promise<boolean>;
-  readonly readyWaveHeight: number | undefined;
   readonly rideStatus: SurfZoneStatus['ride'] | undefined;
   /** Whether the running ride is the new surfer (`?rider=new`; never online): the balance bar's rule and tick. */
   readonly newRider?: boolean;
@@ -398,14 +397,8 @@ export class App {
       const newRider = this.game.newRider === true;
       const standingNow = ride?.phase === 'standing' || ride?.phase === 'recover';
       const keys = this.hintKeys();
-      const takeoff = ride?.phase === 'prone' && !ride.cue && !this.touchActive() ? this.controls.poolTakeoff : undefined;
-      const height = this.game.readyWaveHeight;
-      const prompt = height !== undefined
-        ? t('hud.prompt.startWave', { height: formatHeight(height, gameplay.units), paddle: keys.paddle })
-        : takeoff ? t(takeoff === 'waiting' ? 'hud.prompt.holdTakeoff' : 'hud.prompt.timeTakeoff',
-          { paddle: keys.paddle, popUp: keys.popUp }) : undefined;
       this.rideHud.update(ride, gameplay.units, keys, !seen.rideHints,
-        showsBalanceMeter(gameplay.balanceMeter, this.practiceSwell, newRider, standingNow), hint ? this.hintText(hint) : '', prompt,
+        showsBalanceMeter(gameplay.balanceMeter, this.practiceSwell, newRider, standingNow), hint ? this.hintText(hint) : '', undefined,
         showsBreathMeter(gameplay.breathMeter, this.practiceSwell), newRider);
       this.rideHud.updateStance(this.controls.lastRequest, ride?.phase === 'standing', gameplay.stanceReadout);
       this.trackRide();
@@ -449,10 +442,10 @@ export class App {
     return this.benchmark !== undefined;
   }
 
-  /** The swell the ride's practice aids go by (the online room's, else the Surf choice's): Practice at the Wave Pool, whatever its size. */
+  /** The swell the ride's practice aids go by (the online room's, else the Surf choice's). */
   private get practiceSwell(): SwellSize {
     const choice = this.online?.room ?? this.surfChoice;
-    return ridesAsPractice(choice.spot, choice.conditions.swell) ? 'practice' : choice.conditions.swell;
+    return ridesAsPractice(choice.spot, choice.conditions.swell, choice.conditions.waves) ? 'practice' : choice.conditions.swell;
   }
 
   /** Esc, Start or the pause button, during a ride, a lesson or in the Wave Lab. */
@@ -888,9 +881,12 @@ export class App {
     this.setLoadingText(scene === 'beach' ? 'loading.walkBeach' : 'loading.paddleOut');
     this.showLoading(true);
     try {
+      const view = this.game.viewName;
+      const camera = retry && (view === 'front' || view === 'side' || view === 'behind' || view === 'overview')
+        ? view : this.settings.value.gameplay.defaultCamera;
       const started = scene === 'beach'
         ? await this.game.startBeach(conditions, this.seed)
-        : await this.game.startSurf(spot, conditions, this.seed, this.settings.value.gameplay.defaultCamera);
+        : await this.game.startSurf(spot, conditions, this.seed, camera);
       if (!started) {
         if (scene === 'beach' && this.stack.current === 'surf') {
           this.ui.querySelector('.panel-footer')?.before(el('p', {

@@ -13,6 +13,8 @@
  * own measured latency (about 220–300 ms, a human's visual reaction), the sea
  * stepping on meanwhile with the previous plan held (src/dev/jev/pilot.ts).
  *
+ *   npm run play:gemini -- --offline                  (local reactions, no HTTP)
+ *   npm run play:gemini -- --max-calls 10             (local reactions with Google Decisions)
  *   npm run play:jev                                   (Canyon, Practice swell, until a wave is caught or 3 min)
  *   npm run play:jev -- --spot point --seed 2 --minutes 5 --log /tmp/jev.jsonl
  *   npm run play:jev -- --reaction 250                 (a fixed 250 ms reaction, in simulated time)
@@ -36,6 +38,10 @@ import { DEFAULT_PHYSICAL_SETTINGS, swellFor } from '../../src/game/PhysicalMode
 import type { SpotName } from '../../src/wave/Bathymetry';
 import { SURF_ZONE_STEP, SurfZoneRunner, type RideRequest, type SurfZoneStatus } from '../../src/wave/SurfZoneRunner';
 import { JevClient } from './jevClient';
+import { GeminiClient } from './geminiClient';
+import { FastPilot } from './fastPilot';
+import { physicalSettingsFor } from '../../src/game/SurfConditions';
+import { surfZoneConfigFor } from '../../src/game/PhysicalMode';
 
 const option = (name: string): string | undefined => {
   const index = process.argv.indexOf(`--${name}`);
@@ -43,16 +49,20 @@ const option = (name: string): string | undefined => {
 };
 const flag = (name: string): boolean => process.argv.includes(`--${name}`);
 
-const spot = (option('spot') ?? 'canyon') as SpotName;
+const gemini = option('pilot') === 'gemini';
+const spot = (option('spot') ?? (gemini ? 'pool' : 'canyon')) as SpotName;
+const peeling = spot === 'pool' && (gemini || flag('peeling'));
 const seed = Number(option('seed') ?? 1);
-const minutes = Number(option('minutes') ?? 3);
+const minutes = Number(option('minutes') ?? (gemini ? 0.5 : 3));
 /** `--natural` rides the spot's default buoy swell; the Practice swell (narrow-band, regular sets) otherwise. */
-const practice = !flag('natural');
-const pilotName = option('pilot') === 'script' ? 'script' : 'jev';
+const practice = !peeling && !flag('natural');
+const pilotName = option('pilot') ?? 'jev';
+if (!['gemini', 'script', 'jev'].includes(pilotName)) throw new Error('Choose --pilot gemini, jev or script.');
+if (!(minutes > 0 && Number.isFinite(minutes))) throw new Error('Expected a positive --minutes duration.');
 /** `real` (the call's own latency), a fixed reaction in ms of simulated time, or 0 for lockstep. */
 const reactionOption = option('reaction') ?? 'real';
 const reaction = reactionOption === 'real' ? 'real' : Number(reactionOption);
-const hz = Number(option('hz') ?? 10);
+const hz = Number(option('hz') ?? (gemini ? 1 : 10));
 const minRide = Number(option('min-ride') ?? 3);
 const keepGoing = flag('keep-going');
 const verbose = flag('verbose');
@@ -72,10 +82,15 @@ const STATUS_STRIDE = 60;
 
 interface RideRecord { id: number; duration: number; distance: number; topSpeed: number; end: string; at: number }
 
-const settings = { ...DEFAULT_PHYSICAL_SETTINGS, spot, ...(practice ? { source: 'practice' as const } : {}) };
+const settings = peeling ? physicalSettingsFor('pool', {
+  swell: flag('small') ? 'small' : 'big', tide: 'mid', wind: 'calm', time: 'midday', waves: 'peeling',
+}, { stage: 2, compute: 'cpu' }) : { ...DEFAULT_PHYSICAL_SETTINGS, spot, ...(practice ? { source: 'practice' as const } : {}) };
 const swell = swellFor(settings);
 
 function buildRunner(): SurfZoneRunner {
+  if (peeling) {
+    return SurfZoneRunner.forWorker(surfZoneConfigFor(settings, seed, false, { stage: 2, compute: 'cpu' }), { rider: true });
+  }
   return new SurfZoneRunner({
     spot, seed,
     significantHeight: swell.significantHeight, heightAt: practice ? 'edge' : 'deep',
@@ -96,7 +111,12 @@ const quantile = (values: number[], q: number) => {
 const fixed = (value: number, digits = 0) => (Number.isFinite(value) ? value.toFixed(digits) : '—');
 
 async function main(): Promise<number> {
+  const limit = Number(option('max-calls') ?? 30);
+  if (gemini && flag('max-calls') && !option('max-calls')) throw new Error('Supply a value for --max-calls.');
+  const google = gemini && !flag('offline') && limit !== 0 ? new GeminiClient() : undefined;
   const client = pilotName === 'jev' ? new JevClient({ model }) : undefined;
+  const name = gemini ? google?.model ?? 'Local player' : pilotName === 'script' ? 'Script' : 'Jev';
+  const sea = peeling ? 'Peeling' : practice ? 'Practice' : 'buoy';
   if (client) {
     // The first call opens the connection (TLS and all, ~3 s); warm it before the sea starts.
     const warm = await client.decide({ you: 'warming up' }, { ok: { type: 'noul', instructions: 'Is this a test?' } });
@@ -109,7 +129,7 @@ async function main(): Promise<number> {
   const built = Date.now();
   const runner = buildRunner();
   const session = runner.session!;
-  console.error(`${spot}, ${practice ? 'Practice' : 'buoy'} swell Hs ${swell.significantHeight} m Tp ${swell.peakPeriod} s, seed ${seed}: sea spun up in ${((Date.now() - built) / 1000).toFixed(1)} s`);
+  console.error(`${spot}, ${sea} swell Hs ${swell.significantHeight} m Tp ${swell.peakPeriod} s, seed ${seed}: sea spun up in ${((Date.now() - built) / 1000).toFixed(1)} s`);
   if (logFile) writeFileSync(logFile, '');
 
   const start = runner.simulation.seaTime;
@@ -141,6 +161,17 @@ async function main(): Promise<number> {
     boardInReach: inReach(),
   });
 
+  const fast = gemini ? new FastPilot(google, {
+    hz, limit, pocketReflex: reflex,
+    onAnswer(t, obs, verdict) {
+      const answers = compactAnswers(verdict);
+      if (verbose || verdict.error) event(verdict.error ?? JSON.stringify(answers));
+      if (logFile) appendFileSync(logFile, JSON.stringify({
+        t: t - start, phase: obs.phase, state: obs.state, answers, ms: verdict.latencyMs,
+        tok: verdict.inputTokens, error: verdict.error,
+      }) + '\n');
+    },
+  }) : undefined;
   const pilot = client ? new JevPilot(client, { reaction, hz, pocketReflex: reflex }) : undefined;
   const autopilot = new Autopilot({ style: option('style') === 'turns' ? 'turns' : 'line' });
   if (traceFile) writeFileSync(traceFile, '');
@@ -171,6 +202,7 @@ async function main(): Promise<number> {
   const rides: RideRecord[] = [];
   let decisions = 0;
   let cueWindows = 0;
+  let covered = 0;
   let popUps = 0;
   let stands = 0;
   let falls = 0;
@@ -192,7 +224,13 @@ async function main(): Promise<number> {
   let step = 0;
   while (runner.simulation.seaTime < end && !(caught && !keepGoing)) {
     const t = runner.simulation.seaTime;
-    if (pilot) {
+    if (fast) {
+      request = fast.step(t, SURF_ZONE_STEP, sensesNow());
+      if (request.popUp && runner.cue && !cueTaken) {
+        cueTaken = true;
+        cuesTaken++;
+      }
+    } else if (pilot) {
       request = await pilot.step(t, SURF_ZONE_STEP, sensesNow, liveNow);
     } else if (step % SCRIPT_STRIDE === 0) {
       const b = session.board.position;
@@ -220,6 +258,7 @@ async function main(): Promise<number> {
 
     runner.advance(1, request);
     step += 1;
+    if (session.phase === 'standing' && session.rider.covered) covered++;
     if (traceFile && session.phase !== 'prone') {
       const { rider, board } = session;
       const wave = runner.waveFrame;
@@ -254,29 +293,33 @@ async function main(): Promise<number> {
       takeReport();
     }
     // Let the calls' answers in.
-    if (pilot) await new Promise((resolve) => setImmediate(resolve));
+    if (pilot || google) await new Promise((resolve) => setImmediate(resolve));
   }
   status = runner.status();
   takeReport();
   await pilot?.settle();
+  await fast?.settle();
   if (pilot) decisions = pilot.landed;
 
   const simSeconds = runner.simulation.seaTime - start;
   const wallSeconds = (performance.now() - wallStart) / 1000;
   const reactionText = reaction === 'real' ? "each call's own latency" : reaction === 0 ? 'lockstep' : `${reaction} ms`;
   const lines = [
-    `# Jev plays Breakline`,
+    `# ${name} plays Breakline`,
     ``,
-    `${spot}, ${practice ? 'Practice' : 'buoy'} swell (Hs ${swell.significantHeight} m, Tp ${swell.peakPeriod} s), seed ${seed}; pilot ${pilot ? `Jev (${model}), ${hz} looks/s, reaction ${reactionText}` : 'the dev autopilot (script)'}; pocket reflex ${reflex ? 'on' : 'off'}.`,
+    `${spot}, ${sea} swell (Hs ${swell.significantHeight} m, Tp ${swell.peakPeriod} s), seed ${seed}; pilot ${fast ? `${name}, local 60 Hz` : pilot ? `Jev (${model}), ${hz} looks/s, reaction ${reactionText}` : 'the dev autopilot (script)'}; pocket reflex ${reflex ? 'on' : 'off'}.`,
     ``,
     `- Result: ${caught ? `CAUGHT a wave at ${caught.at.toFixed(1)} s: rode ${caught.duration.toFixed(1)} s, ${caught.distance.toFixed(0)} m, top ${caught.topSpeed.toFixed(1)} m/s (${caught.end})` : `no wave caught (no ride of ${minRide} s or more)`}`,
     `- Session: ${simSeconds.toFixed(1)} s of sea in ${wallSeconds.toFixed(1)} s of wall time`,
+    fast ? `- Google: ${fast.calls} calls, ${fast.applied} accepted, ${fast.stale} stale, ${google?.failures ?? 0} failed, latency p50 ${fixed(quantile(fast.latencies, 0.5))} ms, ${google?.inputTokens ?? 0} reported input tokens, estimated $${(google?.spentUsd ?? 0).toFixed(6)}` :
     `- Decisions: ${decisions}${pilot ? `, latency p50 ${fixed(quantile(pilot.latencies, 0.5))} ms, p95 ${fixed(quantile(pilot.latencies, 0.95))} ms, ${fixed(quantile(pilot.tokens, 0.5))} input tokens each (p50), $${(client?.spentUsd ?? 0).toFixed(5)}, ${pilot.errors} failed, ${pilot.motor.missing} answers missing, ${pilot.stale} overtaken by a newer look` : ''}`,
     `- Cue windows (POP UP NOW): ${cueWindows}, taken ${cuesTaken}; pop-ups ${popUps}; stood ${stands}; falls ${falls}`,
+    `- Any body part covered while standing: ${(covered * SURF_ZONE_STEP).toFixed(2)} s total`,
     `- Rides: ${rides.length ? rides.map((r) => `${r.duration.toFixed(1)} s / ${r.distance.toFixed(0)} m / ${r.end}`).join('; ') : 'none'}`,
   ];
   console.log(lines.join('\n'));
   if (summaryFile) writeFileSync(summaryFile, `${lines.join('\n')}\n`);
+  if (google && google.calls > 0 && google.failures === google.calls) return 2;
   return caught ? 0 : 1;
 }
 

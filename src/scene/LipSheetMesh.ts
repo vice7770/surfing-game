@@ -356,6 +356,9 @@ export class LipSheetMesh {
 
   /** Graphics setting (G9): the Classic sheet, or the Rich lip. */
   setLook(look: WaterLook): void {
+    // Reapplying a graphics preset during a held snapshot must not replace
+    // the translucent sheet with the ordinary deep-water lip material.
+    if (look === this.currentLook) return;
     if (this.drops) this.drops.mesh.visible = false;
     this.currentLook = look;
     this.built.count = -1;

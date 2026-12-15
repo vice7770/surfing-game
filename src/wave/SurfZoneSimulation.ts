@@ -2221,7 +2221,6 @@ export class SurfZoneSimulation {
     this.foam = new FoamField(this.solver, config.foamDecay ?? (spillingCurlOn(config) ? SPILLING_CURL_FOAM_DECAY : FOAM_DECAY[config.spot]));
     this.aeration = new AerationField(this.solver, { period: config.peakPeriod });
     this.lip.onLand = (x, z, volume, vx, vy, vz, flight) => {
-      this.foam.addSplash(x, z, volume);
       // Its impact's energy drives air down in proportion to how far it fell (G9).
       const drop = flight ? Math.max(0.1, flight.launch.y - flight.y) : 1;
       // A swept barrel's pour lands under the solver's hump, where the drawn lip comes down: its spray rises from there (PR 5).
@@ -2231,7 +2230,7 @@ export class SurfZoneSimulation {
         height: flight && flight.waveHeight > 0 ? flight.waveHeight : drop,
         ...(flight?.swept ? { y: flight.y } : {}),
       });
-      this.aeration.addPlunge(x, z, 0.5 * WATER_DENSITY * volume * (vx * vx + vy * vy + vz * vz), AERATION.plungeDepth * drop);
+      this.landWater(x, z, volume, vx, vy, vz, drop);
       // Where it lands the water is an impact, not a dispersive wave: its wave's young roller is shallow water for a
       // while (a splash-up's short fall's zone lies inside its jet's), never back past where it left the crest.
       if (this.solver instanceof BoussinesqSolver) {
@@ -2580,7 +2579,11 @@ export class SurfZoneSimulation {
     if (this.poolWave) {
       this.solver.time += dt;
       this.poolWave.update(this.solver, this.breaking.strength, this.foam, this.lipImpacts, dt, this.aeration);
-      this.lastStepMs = this.stepCosts.water = performance.now() - start;
+      this.stepCosts.water = performance.now() - start;
+      for (const { x, z, volume, vx, vy, vz, height } of this.lipImpacts) {
+        this.landWater(x, z, volume, vx, vy, vz, height ?? this.poolWave.height);
+      }
+      this.updateWhitewater(dt, start, performance.now());
       return;
     }
     this.solver.step(dt);
@@ -2651,7 +2654,16 @@ export class SurfZoneSimulation {
     this.lip.step(dt);
     end = performance.now();
     this.stepCosts.lip = end - phase;
-    phase = end;
+    this.updateWhitewater(dt, start, end);
+  }
+
+  /** A falling parcel feeds the surface foam and drives air down by its impact energy. */
+  private landWater(x: number, z: number, volume: number, vx: number, vy: number, vz: number, drop: number): void {
+    this.foam.addSplash(x, z, volume);
+    this.aeration.addPlunge(x, z, 0.5 * WATER_DENSITY * volume * (vx * vx + vy * vy + vz * vz), AERATION.plungeDepth * drop);
+  }
+
+  private updateWhitewater(dt: number, start: number, phase: number): void {
     // The foam drawn: with the spilling lip, made only once each curl has landed and drifting shoreward on the surface;
     // its air's bores and the stencil the air rides stay the felt whitewater's and the current's.
     if (this.curl && this.driftX !== this.solver.xCenters[0]) {
@@ -2661,7 +2673,7 @@ export class SurfZoneSimulation {
     // Cleared of the last waves' lace, and made none, on each unbroken shoulder ahead of a front (drawn only, round 3).
     this.curl?.clearShoulder(this.foam, this.drawnWhitewater, this.spilling!, dt);
     this.foam.update(dt, this.whitewaterStrength, this.advectionStencil, this.drawnWhitewater);
-    end = performance.now();
+    let end = performance.now();
     this.stepCosts.foam = end - phase;
     phase = end;
     this.aerateBores(dt);
