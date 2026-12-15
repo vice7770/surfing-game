@@ -164,7 +164,7 @@ So the snap runs about 1.5 to 2.5 s from the first wind-up to the board flat aga
 | 5.4–5.8 | 0.42 to 0.39 | down | lowest, held |
 
 **What it shows:**
-- **The body rises as the board leaves the bottom and climbs, and folds at the top and on the drop.** The clip's own caption there is "Quick compression to extension", with an arrow that curves from along the wave to up the face.
+- **The body is tall from about the bottom through the climb, and folds at the top and on the drop.** In the first pump the rise starts at the bottom (3.4). In the second it starts on the last of the drop (4.4), and the body is tall at the bottom (4.6). The clip's own caption there is "Quick compression to extension", with an arrow that curves from along the wave to up the face.
 - **One pump takes about 1.0 to 1.1 s** (tall at 3.6, tall again at 4.6). The first climbs from about a third to about four fifths of the face in 0.6 s. The second is smaller, 0.39 to 0.57.
 - **The fold at the top is quick:** from standing to a deep crouch in about 0.2 s (4.85–5.05). The head comes down a little and the feet come up toward the hips, so the board is light there.
 - **The nose goes from down to up in about 0.4 s** (3.4 to 3.8), and back down in the next 0.4 s.
