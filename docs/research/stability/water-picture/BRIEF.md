@@ -28,7 +28,7 @@ Every round is judged on both, falls and turning. Nothing is traded in silence.
 **`?waterPicture=on`** (`AttachedRiderOptions.waterPicture?: 'on' | 'deep'`), off by default, wired as `fastRail` is (PhysicalMode, RideSession, SurfZoneRunner, SurfZoneSimulation, main's online pins). `on` asks for 35° at most,
 `deep` for 40°. Add the key to `RIDER_KEYS` in `scripts/stability-ride.ts`.
 
-The bench's own code is the definition: `../recorded-sea/policy.ts` (`stance`, `cap`) and `curved.ts` (`law`, `regain: 'aim'`), with the settings `Ga35c`:
+The bench's own code is the definition: `../recorded-sea/policy.ts` (`stance`, `cap`) and `curved.ts` (`law`, `regain: 'aim'`), with the settings `W35` (`Ga35c` with `held`):
 
 1. **A second controller beside today's,** with today's weights of this rider plus `twistLegs: 'braced'` (as `?twistPicture=on` gives).
 2. **The law** (`terms`, `missing`; the weights in [pause/law1.json](../recorded-sea/pause/law1.json)) is added to the second one's filter step, to its forecast over the six ticks, and to its aim (the steady turn under the law,
@@ -36,6 +36,9 @@ The bench's own code is the definition: `../recorded-sea/policy.ts` (`stance`, `
 3. **Its gains are made again** by the balance's own rule and costs for the picture plus the law's slope at the aim.
 4. **The lean it is asked is held to 35°** (`deep`: 40°), after the pace's easing. The stick's own map and the pace don't change.
 5. **Both run on every tick.** The command sent is today's up to 0.05 m of the body's depth, the new one's from 0.19 m, and between them a straight mix. Both are told the command that was sent.
+   **The share is over 0 only while a stance is held** (`heldDepth` over 0: Crouch, Compress, Snap), and after it is let go until the body is back over 0.05 m. *Corrected at 23:51 UTC:* in the normal stance the
+   knees give under load and pass 0.05 m for a moment, and the new balance then came in for a few steps in mid-turn; one wave fell at 1.6 s on both sides for it. This is `held` in `policy.ts`, and the settings to
+   equal are now **`W35`** (`Ga35c` with `held`).
 6. **Everything that reads the balance** (the bar, the felt lean, the edge look-ahead) goes on reading today's controller, whose forecast and raw command are mixed the same way while the share is over 0. Name in the hand-back
    every reader you found and what it sees.
 
@@ -49,7 +52,7 @@ no branch inside it that the switch doesn't need.
 | | Check | It passes if |
 | --- | --- | --- |
 | C0 | Switch off | the game's balance is today's byte for byte: the locked gains, the physics tests, and the 26 rides of the stability report's quick run equal the baseline's in every field |
-| C1 | The port against the bench | on recorded seas 1 and 4, T1, T2, C, N, K and S: the switch on gives `Ga35c`'s rides. Without any shortcut they must be equal in every field. With a shortcut (C2) the same end, cause and class on every ride, or every ride that differs named |
+| C1 | The port against the bench | on recorded seas 1 and 4, T1, T2, C, N, K and S: the switch on gives `W35`'s rides, and in the normal stance (N) today's, in every field. Without any shortcut they must be equal in every field. With a shortcut (C2) the same end, cause and class on every ride, or every ride that differs named |
 | C2 | The cost | the second controller, the law and the gains together add at most **0.10 ms** a tick (median) and 0.25 ms (95 %) on this machine, measured in the game's own loop. The bench's plain version adds about 0.5 ms. Ultra has about 0.3 ms left of its frame at 60 fps, so this is a hard line. The aim and the gains depend only on the speed, the depth, the lean and the twist asked: a solver that starts from its last answer, or a table filled as it is used, are both fine. Say what it costs at start-up too |
 | C3 | Left and right | the mirrored state gives the mirrored command to 1e-9 |
 | C4 | Nothing breaks | no NaN and no unbounded aim for any lean to 50°, any speed from 3 to 16 m/s, any depth to 0.45 m. Where the law has no steady turn, the picture's own aim, as in the bench |
@@ -66,7 +69,7 @@ Seas 6 to 10, never read by anyone, recorded for this. Arms: today, `on`, `deep`
 2. **The turn:** on 1 s turns the heading at +1.0 and +1.5 s and 1 s after the stick is let go no less than today's, and further on two thirds of the pairs. On 2 s turns the same at +1.0 and +1.5 s.
 3. **Told first beside the lines:** the heading 1 s after a 2 s turn. I expect 5 to 15° less with `on`, and 0 to 15° more with `deep`.
 4. **Speed:** the median within 0.2 m/s of today's at +2.0 and +3.0 s.
-5. **The normal stance:** no more than 1 extra balance fall, the heading within 2°. **Crouch:** no more than 1 extra fall.
+5. **The normal stance:** today's rides in every field. **Crouch:** no more than 1 extra fall.
 6. **`deep`** is for Vicente to compare. It passes nothing by itself: on the first five seas it ran away as often as today.
 
 Then the **stability report, full,** with the switch on against the baseline. Every regression by the report's rule is listed with its reason. Then the long suites `SurfZoneRunner`, `SurfZoneSimulation` and the physics folder.

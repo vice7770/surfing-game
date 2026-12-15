@@ -22,6 +22,8 @@
  *    A pair of pairs, `[[v1, deg1], [v2, deg2]]`, gives it by the speed through the water, m/s: straight between, held outside.
  *  - `stance`: `[from, to]`, the body's depth in metres (0 standing, 0.195 Crouch, 0.30 Compress). The rider keeps today's balance up to `from`, has the policy's from `to`, and between them the
  *    two commands are mixed. Both balances run all the time, and both are told the command that was sent.
+ *  - `held`: with `stance`, only while Crouch, Compress or Snap is held, or the body is still on its way up from one. In the normal stance the knees give under load and pass
+ *    `from` for a moment; without this the policy's balance then comes in for a few steps in the middle of a turn.
  * Every added gain acts on what the balance already reads, its forecast less its aim: no push comes from outside the balance.
  * An empty policy is today's balance, row for row (checked: README).
  */
@@ -40,6 +42,7 @@ export interface Policy {
   curved?: Curved;
   cap?: number | [[number, number], [number, number]];
   stance?: [number, number];
+  held?: boolean;
 }
 
 const DEG = 180 / Math.PI;
@@ -80,8 +83,10 @@ export function attachPolicy(rider: object, policy: Policy): void {
     const ownTick = old.tick as (...args: unknown[]) => number[], nextTick = next.tick as (...args: unknown[]) => number[];
     // The rider goes on reading its own balance, so under `from` every reader finds today's figures.
     rd.predictor = old;
+    let on = false;
     old.tick = function (...args: unknown[]): number[] {
-      const w = ramp(args[2] as number, low, full);
+      if ((rd.heldDepth as number) > 0) on = true; else if ((args[2] as number) < low) on = false;
+      const w = policy.held && !on ? 0 : ramp(args[2] as number, low, full);
       const a = ownTick.apply(old, args).slice(), b = nextTick.apply(next, args).slice();
       const u = w === 0 ? a : a.map((v, q) => v + w * (b[q] - v));
       for (const c of [old, next]) {
