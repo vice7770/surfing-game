@@ -2,7 +2,8 @@
 
 *Written by the Claude coordinator (Opus 5.5), 2026-12-15, at the owner's request. Codex owns this work from here. No
 Claude builder is on the waves; Claude's side works on the surfer. **Second version**, about 17:17 UTC: every objective
-now has a number, and the peaks' names are corrected. The first version named the wrong peak to start on.*
+now has a number, and the peaks' names are corrected. The first version named the wrong peak to start on. Today's values
+in objectives 2, 3 and 5 were completed at about 17:25 UTC; no target changed.*
 
 ## The goal
 
@@ -40,10 +41,10 @@ All of them have to be met, on Practice, Medium and Big, over at least 30 waves 
 | # | Objective | Target | Today |
 | --- | --- | --- | --- |
 | 1 | Steep beside the foam | Slope half-way up the face, median: 40° or more at 2 m ahead, 35° at 4 m, 28° at 6 m | 20°, 19°, 19° |
-| 2 | Steep from low to high | At 2 m and 4 m ahead, 30° or more everywhere between 25 % and 80 % of the face's height | 15° at 25 %, 17° at 80 % |
-| 3 | A smooth bottom | The face bends into the flat water over a radius of 2 m or more. A board is about 1.8 m long | About 9 m |
+| 2 | Steep from low to high | At 2 m and 4 m ahead, 30° or more everywhere between 25 % and 80 % of the face's height | About 15° at 25 %, 17 to 18° at 80 % |
+| 3 | A smooth bottom | The face bends into the flat water over a radius of 2 m or more. A board is about 1.8 m long | 9 to 11 m |
 | 4 | A gentler face further out | The slope falls off steadily from 6 m, and is within 2° of today's by 12 m | 18° at 12 m |
-| 5 | Never too steep | Never over 55°, never folding over. No tube and no thrown lip | 27° at most |
+| 5 | Never too steep | Never over 55°, never folding over. No tube and no thrown lip | Practice: under 28° in 99 % of readings, 33° at most. Big: 7 % of readings over 30°, 41° at most |
 
 **Where it is and how long it lives**
 
@@ -113,6 +114,10 @@ Big, 120 s of sea each.
 | Medium | 20.7° | 20.0° | 19.5° | 19.0° | 18.6° | 18.2° |
 | Big | 20.3° | 19.8° | 19.3° | 18.9° | 18.4° | 17.8° |
 
+**On Big, whole waves sometimes stand up.** About 7 % of the readings there are over 30°, up to 41°, and just as often 12 m
+from the foam as beside it. On Practice and Medium it is 0.1 %. So work out the lean from the slope that is missing, not as
+a fixed amount, or Big will go over objective 5's limit.
+
 **The foam's speed depends on the arm.** Right and left are the surfer's, facing the beach: right is −x, left is +x. The
 game starts the surfer at x −122, beside the start peak. "Too fast" is over 7.5 m/s along the wave, about 32 to 35 km/h over the
 ground.
@@ -137,7 +142,8 @@ ground.
 **Why the water has no pocket** (W5, `claude/wave-top`, `docs/research/water-physics/notes/w5-top-of-wave/answer.md`):
 - The sea is a grid with one height per cell. Its equations (Madsen–Sørensen, `src/wave/BoussinesqSolver.ts`) make a round
   crest and a face of about 20° on their own. Finer cells, the breaking rule and the wind don't change that.
-- The steepest wave any sandbar and breaking rule has given on this water is about 25 to 26°.
+- The steepest wave any sandbar and breaking rule has given on this water is about 25 to 26°. The moments over 30° on Big
+  (above) are whole waves, not a pocket.
 
 **The pool has one, by formula** (`src/wave/pool/PoolWave.ts`, your Peeling tube). On the 1.5 m wave:
 

@@ -12,7 +12,7 @@ ground, which a surfer can follow. On the same peak's left arm it races at 38 to
 | --- | --- |
 | `pocket-probe.ts` | Steps the owner's game's sea on the processor (the owner's address, 1/30 s steps, 120 s after the spin-up). Every 0.2 s, for each live piece of the foam's front, it follows the crest 0 to 12 m ahead and reads the felt surface: the face's height, its slope at 25, 33, 50, 75 and 80 % of the height and at its steepest, and how tightly it bends into the flat water |
 | `pool.py`, `slope-today.txt` | The slope half-way up by distance ahead of the front, while it moves, on faces of 1 m or more |
-| `face.py` | The same for the whole face: the order's objectives 1 to 5. `group=1` keeps one arm |
+| `face.py`, `face-today.txt` | The same for the whole face: the order's objectives 1 to 5. `group=1` keeps one arm, the start peak's right |
 | `chain.py`, `break-speed-today.txt` | The front's pieces on one crest linked into one run per crest and arm, with its length, time and speed |
 
 **How to run it,** from a checkout of `claude/ride-look-legs` or a branch from it:
@@ -24,9 +24,11 @@ python3 -I docs/research/canyon-pocket/face.py practice=<out>/practice-s1.jsonl
 python3 -I docs/research/canyon-pocket/chain.py <out>/practice-s1.jsonl
 ```
 
-**The runs:** Practice on seeds 1 and 2, Medium on seed 1, Big on seed 1, at c885add4. The order's values at 25 % and 80 %
-of the height, the bottom's radius and the steepest slope come from a second pass over the same four seas, read after its
-first 20 to 35 s.
+**The runs:** Practice on seeds 1 and 2, Medium on seed 1, Big on seed 1, at c885add4. A second pass over the
+same four seas added the slopes at 25, 33 and 80 % of the height and the bottom's radius. Everything both passes read came
+out identical. The steepest single readings are 33° on Practice and Medium and 41° on Big. Over 30°: 0.1 % of readings on
+Practice and Medium, and 7 % on Big, in the same share at every distance from 0 to 12 m. So those are whole waves standing
+up, not a pocket.
 
 **The arms.** `SpillingFront`'s groups follow `canyonBars`: the start peak (x −112), the far peak (x 121), then the middle
 peak (x 41), each with its −x arm before its +x arm. Group 0 is the bowl. For a surfer facing the beach, −x is right and
