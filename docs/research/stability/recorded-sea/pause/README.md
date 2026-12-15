@@ -86,7 +86,7 @@ The picture's twist was right until 2026-12-02, when Vicente's braced legs becam
 - **It is not the wave's face.** The water under the board slopes by 5° at +0.9 s, 2° at +1.2 s and 1° at +1.5 s: by the time of the pause the rider is out in front of the steep part.
 - Past 35° of lean the picture's small angles work the other way: it counts the feet's push at the whole lever however far the body leans.
 
-**The board also slides less than the picture has it:** toward the turn the miss in the slip is +4°/s at 7° of roll, +10 at 12°, nothing at 22°, −11 at 33°, −13 at 42° and −28 at 48°.
+**The board slides less than the picture has it up to about 20° of roll, and more past it** *(corrected at 23:26 UTC; the first version said less throughout)*: toward the turn the miss in the slip is +4°/s at 7° of roll, +10 at 12°, nothing at 22°, −11 at 33°, −13 at 42° and −28 at 48°.
 
 **All the misses as one table** (`table.py`), a mean by the board's roll with the braced legs known. The left and the right turns, read apart, agree.
 
@@ -97,12 +97,21 @@ The picture's twist was right until 2026-12-02, when Vicente's braced legs becam
 | the turn, °/s² | 73 | 103 | 117 | 176 | 227 | 354 | 494 | 776 | 1021 | 1066 | 908 |
 | the slip, °/s | −2 | 4 | 10 | 2 | −1 | −5 | −11 | −7 | −13 | −28 | −59 |
 
-The trunk's miss, 630 to 1200°/s² before, is under 80 with the legs known: nothing else is wrong there.
+The trunk's miss, about 150 to 730°/s² before up to 45° of roll, is under 80 with the legs known up to 48°: nothing else is wrong there. *(Corrected at 23:26 UTC: the first version said 630 to 1200.)*
 
 **The paper board's limit.** It has the rides' lean right and their turn too small: 7.5° of heading at +1.5 s without the slide and 12.2° with it, against the rides' 20.8°.
+
+**The side force has a plain rule [M]** *(added at 23:26 UTC)*: 0.91 × the whole weight (741 N) × the tangent of the board's roll, about 675 N × tan(roll). It is within about 10 % of the rides from 7 to 57° of roll and within 3 % from 22 to 48°. In the
+quicker rides of section 7's balance, with the board rolling in at 40 to 60°/s, the share is about 0.80.
 
 ## What if the balance knew [C]
 
 `knowing.ts` gives today's balance that table (`../curved.ts`) on the paper board that has the misses. Knowing one piece without the others is worse than knowing none: with the legs and the turn's miss
 the body goes to 74° and more; with the legs and the lean's miss it never reaches 30°. With all of them it is at 30° after 0.82 s (today 1.20) and at 40° after 1.02 (today 1.70), and stops at the 50° asked.
 The rides that test it are registered in [`../SEARCH.md`](../SEARCH.md), section 7.
+
+## What the table got wrong [M] *(added at 23:26 UTC)*
+
+**The table describes today's turn, not the water.** In the rides of the balance that knew it, the board moves faster and the misses are others: at 22° of roll the water turned the board twice as hard as the table says. On sea 1 those rides had 15 balance falls against
+today's 3 ([`../SEARCH.md`](../SEARCH.md), section 7). The misses go with the roll's rate, the slip and the turning as well as with the roll. One law of all the balance's own states (`terms` in `../curved.ts`, fitted by `law.mjs`) holds on rides it never saw, the quick ones included:
+SEARCH.md, section 9.

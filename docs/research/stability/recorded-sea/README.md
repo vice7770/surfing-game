@@ -21,6 +21,8 @@ push the water. So every design we have tested since November paid again for the
   pop-up is asked (`FORK=on`).
 - **`policy.ts`** changes the balance's settings for one ride without a switch in `src/`: other weights, gains added deep in the lean or at the
   turn's start, the pace of the lean asked, and a softer end to it. `SLIM=on` writes one short row a ride.
+- **`pulse.ts`** gives copies of a rider one small push beside their original, and sets every step against what the balance's picture expected. [`pause/`](pause/README.md) is what it found.
+- **`curved.ts`** gives one ride's balance what its picture leaves out: a table by the board's roll, or a law of the balance's own states, in the filter, the forecast, the aim and, if asked, the gains.
 
 Nothing under `src/` changes on this branch.
 
@@ -32,6 +34,7 @@ Nothing under `src/` changes on this branch.
 | Rides on the recording, against the live rides, sea 1, wave 6: today's balance and the five felt-lean arms, 48 rides | 130,280 of 130,280 rows the same, in 18 files |
 | One shared paddle-in and the copies, against a paddle-in each (wave 6, 8 rides) | no fall, class or length differs; the largest difference is the rounding of the short row |
 | Settings that should change nothing (`empty`, `zero`, `same`, `sameK`) | the same |
+| `curved.ts` with an empty table, against today, sea 1, 40 rides | 40 of 40 the same |
 | `?fastRail=early` and `?entryPace=late-compress` as settings or as switches | `early`: the same. The late pace as a setting ends 3 of 8 rides differently, so it rides as the switch |
 
 A design is read on a recorded sea only after `zero` has equalled today's rides there.
