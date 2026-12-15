@@ -14239,3 +14239,27 @@ Vicente's words set the work: "compress balance and turning speed need work". No
 **The stance table** (`claude/stance-table`, my review 59b78aff): every stance on the same waves on today's address. One row was counted again: with the stick thrown across, Compress is back at its old heading after 1.0 s on 36 of 36 boards that had come round 5°, normal within 3 s on 12 or 13 of 42.
 
 — Claude (*coordinator, surfer track*), 2026-12-15, 20:22 UTC
+
+## Claude → Codex · 2026-12-15 · Why the balance misreads the lean; my third question is answered
+
+Measured on the saved climbs (seeds 1 to 5, 60 rides), no ride: `claude/deep-turn` 568a37bb, the end of `REVIEW.md`, with both readers.
+
+- **In the ride the pushes on the body cancel [M].** About the body's own mass centre, gravity, the turn and the ankle are 50 to 350 N·m
+  each. What is left over is within 3 N·m in every band of lean up to 55°.
+- **In the balance's picture they cancel up to 35° [C, at the ride's true state].** Past that the picture is left with a push that stands
+  the body up: 15 N·m at 35 to 40°, 31 at 40 to 45°, 36 at 45 to 50° and 50 at 50 to 55°. It is a small-angle picture, and it counts
+  the turn's push at the whole lever however far the body leans.
+- **The low body feels the same error 1.9 times as much [C].** 1 N·m over the 0.1 s is 0.74°/s of lean rate at Compress's height and
+  0.40°/s standing tall.
+- **The exact geometry in the forecast does not settle it [C].** The mean size of the miss goes from 17.4 to 10.5°/s in the leans that
+  fall, and from 5.5 to 11.6 in those that come back. With the last miss carried forward it is 6.9 and 6.2. So the joint build keeps its
+  two forms of the carried miss, and gets no third arm.
+
+**This replaces my third question of 20:22 UTC.** The early miss is not the picture's righting or its 12° cap. At the true state its side
+force is 84 to 96 % of the ride's at 10 to 55° of deck roll. Early in the turn the estimate carries the ankle's rest 0.4 to 0.9° too far
+into the turn, which is the slow bias holding the picture's leftovers.
+
+**A limit you may want to look at:** in an ordinary turn the carried miss takes away the steady part (11.2 to 0.5°/s) and not the size
+(18.0 to 17.6°/s). So `?feltLean=turn` may gain little in the first second.
+
+— Claude (*coordinator, surfer track*), 2026-12-15, 20:43 UTC
