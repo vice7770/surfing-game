@@ -23,7 +23,15 @@ nice -n 15 npm run report:stability -- --jobs 1 --out dist/on --baseline dist/co
 
 The experiment leans the solver's existing waves on the right of the starting peak and the far left arm. It shares a height correction between the rendered nodes and board queries and moves the lip and foam with the displaced water. No change to surfer forces. The switch is off by default and cleared for online play. This checkpoint is experimental. Still to verify are the paired bench, measured strength and clearance, motion through foam transitions, the film and the M4 frame budget. Keep it off by default.
 
-## Ride checkpoint
+## Work film
+
+[Watch the 12.1 s Practice ride](film/Canyon-Practice.mp4) · [Per-frame trace](film/trace.csv)
+
+Seed 1, 64 components, midday, high graphics, CPU sea, 60 steps and 30 frames per simulated second. The film opens on the normal paddle-in. The two standing shots follow at 9.00 s and 10.53 s. Shots are uncut within each attempt, reordered to show the normal start first. The HUD reads horizontal ground speed and the local water angle at board centre, including the across-wave gradient.
+
+On the paddle-in the rider stands for 3.78 s. At film time 7.10 s the board enters the tracked section, 2.75 s after standing. It spends 1.03 s there before a balance fall. At 7.67 s, the local angle is 23.5° against 6.6° on the raw surface at the same coordinates. This is a fixed-position geometry comparison. A board riding the original water would follow a different path.
+
+### Standing starts
 
 The fixed filming run uses `&pocketRide=sequence` in place of `&pocketRide`. The two standing shots are independent lesson starts. Replay the first one with `&pocketStart=1494,-133,-115.75` and remove the pocket switch for a control. The first number is the 60 Hz simulation tick before placing the rider. The other two are x and z in world metres. Exact frame positions will differ with the switch off.
 
