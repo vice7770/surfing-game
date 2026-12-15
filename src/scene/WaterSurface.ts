@@ -175,16 +175,16 @@ const beachNormalFragment = /* glsl */ `
 
 // Applied after the active look has composed the drifting foam and breaking crest.
 const beachWashFragment = /* glsl */ `
-  // Ease the first film onto the wet sand. Deeper water obscures the bed
-  // gradually, with more reflection when looking across the surface.
-  float beachFilm = smoothstep( 0.0, 0.022, beachWaterDepth );
+  // Keep the visible wash close to the true waterline: the water is opaque from 7.5 cm, with a little of its crest's
+  // white over the last few centimetres (the shallows' see-through clarity was reverted at the owner's word).
+  float beachWash = smoothstep( 0.008, 0.075, beachWaterDepth );
+  float beachCrest = smoothstep( 0.18, 0.72, clamp( vWaterFoam, 0.0, 1.0 ) )
+    * smoothstep( 0.0, 0.025, beachWaterDepth )
+    * ( 1.0 - smoothstep( 0.055, 0.14, beachWaterDepth ) );
   float beachDepth = clamp( beachWaterDepth / 0.65, 0.0, 1.0 );
   float beachTransmission = ( 1.0 - beachDepth ) * ( 1.0 - beachDepth );
   float beachReflection = waterFresnel( waterViewCos );
-  // The actual sand shows through here. Reduce the water body's baked-in
-  // pale bed colour, leaving the sky reflection and existing foam alone.
   float beachOpen = 1.0 - clamp( waterCover, 0.0, 1.0 );
-  diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.46, 0.78, 0.86 ), beachOpen * ( 1.0 - beachDepth ) );
   // Drift fine bubbles with fast, shallow wash using the sea's foam texture.
   float beachRush = smoothstep( 0.15, 1.1, length( vWaterFlow ) ) * ( 1.0 - smoothstep( 0.035, 0.13, beachWaterDepth ) );
   float beachFoam = ( 1.0 - beachOpen ) * ( 1.0 - smoothstep( 0.10, 0.38, beachWaterDepth ) );
@@ -192,9 +192,9 @@ const beachWashFragment = /* glsl */ `
     0.14 * beachRush + 0.34 * beachFoam, waterTime, 3.0 * max( waterFootprint.x, waterFootprint.y ) );
   diffuseColor.rgb = mix( diffuseColor.rgb, waterFoamColor, 0.55 * beachLace * beachOpen );
   // Open gaps in dense foam as it drains, including on the simple water look.
-  float beachGaps = beachOpen + 0.85 * beachFoam * ( 1.0 - beachLace );
+  float beachGaps = 0.85 * beachFoam * ( 1.0 - beachLace );
   float beachClear = ( 1.0 - beachReflection ) * beachGaps * ( 1.0 - 0.55 * beachLace );
-  diffuseColor.a *= beachFilm * ( 1.0 - beachTransmission * beachClear );`;
+  diffuseColor.a *= max( beachWash, 0.20 * beachCrest ) * ( 1.0 - beachTransmission * beachClear );`;
 
 const beachImpactFragment = /* glsl */ `
   // A breaking little rim at impact. Keep the gaps in the foam and let
@@ -1037,6 +1037,8 @@ export class WaterSurface {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${beachDepthFragment}\n${walking ? beachNormalFragment : ''}`)
       .replace('#include <opaque_fragment>', `
         if ( diffuseColor.a <= 0.001 ) discard;
+        outgoingLight = mix( outgoingLight, waterFoamColor, 0.16 * smoothstep( 0.18, 0.72, clamp( vWaterFoam, 0.0, 1.0 ) )
+          * smoothstep( 0.0, 0.025, beachWaterDepth ) * ( 1.0 - smoothstep( 0.055, 0.14, beachWaterDepth ) ) );
         #include <opaque_fragment>
       `);
   }

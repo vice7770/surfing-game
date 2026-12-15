@@ -147,11 +147,11 @@ export function sandTextureFragment(water: boolean, reflection = ''): string {
   weights *= 1.0 - smoothstep(0.0, waterGrid.z, inland);
   float sandSwash = dot(weights, retained);
   // The wetness grid interpolates across the leading edge. Saturate the ground
-  // under the thin wash and keep the bed dark through the transparent shallows.
+  // under the thin wash before the beach water becomes opaque at 7.5 cm.
   float sandWash = smoothstep( 0.0, 0.009, sandWaterDepth );
-  float sandSurfaceDamp = max( sandSwash, sandWash ) * ( 1.0 - smoothstep( 0.40, 0.65, sandWaterDepth ) );
+  float sandSurfaceDamp = max( sandSwash, sandWash ) * ( 1.0 - smoothstep( 0.075, 0.14, sandWaterDepth ) );
   float sandWet = max( sandTideDamp, max( sandSwash, sandWash ) );
-  float sandExposed = 1.0 - smoothstep( 0.0, 0.022, sandWaterDepth );`
+  float sandExposed = 1.0 - smoothstep( 0.008, 0.075, sandWaterDepth );`
     : '  float sandSurfaceDamp = 0.0;\n  float sandWet = sandTideDamp;\n  float sandExposed = 1.0;';
   return /* glsl */ `
 {
