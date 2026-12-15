@@ -98,7 +98,7 @@ K1 to K3 must hold, or the score is not run.
 No clip gives a speed, a turn in degrees, a lean, or a body's height in metres. Those columns are ours alone and are not
 scored. Nothing is made up for them.
 
-## Amendment 1 (2026-12-15, 17:35 UTC): a second start, already riding along the wave
+## Amendment 1 (2026-12-15, 17:33 UTC): a second start, already riding along the wave
 
 *Asked for by the coordinator at the review of this registration. Written before any of these rides was opened and before
 any ride on seeds 1 to 5 was run.*
