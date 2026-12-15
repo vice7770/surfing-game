@@ -111,6 +111,7 @@ function catmullRomSlopes(t: number): [number, number, number, number] {
 
 export interface PhysicalSurfWaterOptions {
   poolWave?: SurfZoneSimulation['poolWave'];
+  pocket?: SurfZoneSimulation['pocket'];
   /** Peak period, s: sets k for the vertical profile at each local depth. */
   peakPeriod: number;
   /** Breaking strength per cell, if the water breaks. */
@@ -281,7 +282,7 @@ class PlainHeightSurface {
   private readonly gathered = { gx: 0, gz: 0 };
 
   constructor(private readonly heightState: PlainHeightState, protected readonly spacing: number,
-    private readonly heightOptions: Pick<PhysicalSurfWaterOptions, 'carve' | 'roller' | 'plainHeight' | 'zone'> = {}, owned = false) {
+    private readonly heightOptions: Pick<PhysicalSurfWaterOptions, 'carve' | 'roller' | 'plainHeight' | 'zone' | 'pocket'> = {}, owned = false) {
     this.surfaceCacheActive = owned;
     this.fastHeights = heightOptions.plainHeight !== 'old';
   }
@@ -358,7 +359,8 @@ class PlainHeightSurface {
     const depth = solver.sampleCentered(solver.h, x, z);
     const bottom = solver.sampleCentered(solver.bed, x, z);
     const height = depth > WET ? (roller ? depth + bottom + roller.riseAt(x, z) : depth + bottom) : bottom - 0.05;
-    const carved = this.heightOptions.carve ? this.heightOptions.carve(x, z, height) : height;
+    const shaped = this.heightOptions.pocket ? height + this.heightOptions.pocket.delta(x, z) : height;
+    const carved = this.heightOptions.carve ? this.heightOptions.carve(x, z, shaped) : shaped;
     const { zone } = this.heightOptions;
     if (!zone) return carved;
     const node = zone.nodeAt(x, z);
@@ -540,6 +542,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     return new PhysicalSurfWater(simulation.solver, {
       peakPeriod: simulation.config.peakPeriod, breaking: simulation.feltBreaking, nodeSpacing,
       ...(swept ? { swept } : { carve: (x: number, z: number, surface: number) => lip.carve(x, z, surface) }),
+      ...(simulation.pocket ? { pocket: simulation.pocket } : {}),
       ...(simulation.poolWave ? { poolWave: simulation.poolWave } : {}),
       ...(swept && simulation.tubeFace?.union ? { sweptUnion: true } : {}),
       ...(swept && simulation.tubeFace?.union && simulation.tubeFace.wallFlow ? { sweptWall: true } : {}),
@@ -582,8 +585,8 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
    * whether the update or a body's query first needs it.
    */
   createCachedPlainSurface(): { invalidate(): void; heightAt(x: number, z: number): number; bedAt(x: number, z: number): number } {
-    const { carve, roller, plainHeight, zone } = this.options;
-    const surface = new PlainHeightSurface(this.solver, this.spacing, { ...(carve ? { carve } : {}), ...(roller ? { roller } : {}), ...(plainHeight ? { plainHeight } : {}), ...(zone ? { zone } : {}) }, true);
+    const { carve, roller, plainHeight, zone, pocket } = this.options;
+    const surface = new PlainHeightSurface(this.solver, this.spacing, { ...(pocket ? { pocket } : {}), ...(carve ? { carve } : {}), ...(roller ? { roller } : {}), ...(plainHeight ? { plainHeight } : {}), ...(zone ? { zone } : {}) }, true);
     // `bedAt`: the solver's bed under it (ruling 22's bed rule on the dug foot, `dugCap`); read only where the foot is dug.
     const { solver } = this;
     return Object.freeze({
@@ -643,6 +646,9 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       return this.options.poolWave.sampleAt(x, y, z, out, solver.time + this.sampleTime);
     }
     this.surface(x, z, out);
+    const pocket = this.options.pocket;
+    const sourceZ = pocket ? pocket.sourceZ(x, z) : z;
+    const share = pocket ? pocket.share(x, z) : 0;
     const contact = swept !== undefined && swept.query(x, y, z, this.hit);
     this.inWall = false;
     // The surface's rise rate (continuity), m/s: found here when the sample's time needs it, else with the flow below.
@@ -656,7 +662,12 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       this.unionContact(y, out);
       if (this.options.sweptNearest) this.cellWeights(x, z);
     } else if (contact) this.fromContact(y, out);
-    else if (this.sampleTime !== 0 && out.wet) {
+    else if (pocket && share > 0) {
+      rise = pocket.rise(x, z, -this.gradient(qx, x, z, 'x') - this.gradient(qz, x, z, 'z'));
+      out.surfaceY += rise * this.sampleTime;
+      this.cellWeights(x, sourceZ);
+      out.waterDepth = out.surfaceY - bottom;
+    } else if (this.sampleTime !== 0 && out.wet) {
       rise = 0 - (this.gradient(qx, x, z, 'x') + this.gradient(qz, x, z, 'z'));
       out.surfaceY += rise * this.sampleTime * this.seaShare(x, z);
     }
@@ -678,7 +689,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       u += (this.weights[c] * qx[i]) / h[i];
       w += (this.weights[c] * qz[i]) / h[i];
     }
-    const height = Math.min(depth, Math.max(0, y - bottom));
+    const height = share > 0 ? depth * Math.min(1, Math.max(0, (y - bottom) / out.waterDepth)) : Math.min(depth, Math.max(0, y - bottom));
     if (rise !== rise) rise = 0 - (this.gradient(qx, x, z, 'x') + this.gradient(qz, x, z, 'z'));
     const kh = waveNumber(this.omega, depth) * depth;
     let horizontal = 1;
@@ -705,7 +716,10 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     out.flowX = u * horizontal;
     out.flowZ = w * horizontal;
     out.flowY = rise * vertical;
-    if (roller && roller.lensAt(x, z, this.lens)) applyLens(out, y, this.lens, roller.options.voidMean, u, w, this.options.froth !== 'old');
+    if (roller && roller.lensAt(x, sourceZ, this.lens)) applyLens(out, y, this.lens, roller.options.voidMean, u, w, this.options.froth !== 'old');
+    // Kinematic surface condition at the displaced face. Fade back to
+    // the solver's original profile on the edges of the lean.
+    if (share > 0) out.flowY += share * vertical * (out.flowX * out.slopeX + out.flowZ * out.slopeZ);
     if (contact && out.waterFloorY !== undefined) this.lipFlow(out);
     else if (this.inWall) this.wallFlow(out, y);
     this.zoneFlow(x, y, z, out);
@@ -741,7 +755,10 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     this.cellWeights(x, z);
     if (!(this.blend(this.solver.h) > WET)) return surface;
     const { qx, qz } = this.solver;
-    return surface + (0 - (this.gradient(qx, x, z, 'x') + this.gradient(qz, x, z, 'z'))) * this.sampleTime * this.seaShare(x, z);
+    const rise = 0 - (this.gradient(qx, x, z, 'x') + this.gradient(qz, x, z, 'z'));
+    const pocket = this.options.pocket;
+    if (pocket && pocket.share(x, z) > 0) return surface + pocket.rise(x, z, rise) * this.sampleTime;
+    return surface + rise * this.sampleTime * this.seaShare(x, z);
   }
 
   /**

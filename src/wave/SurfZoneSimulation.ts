@@ -45,7 +45,8 @@ import { BARREL_SLOPE } from './barrel/sweptLoft';
 import { SpillingFront, type SpillingFrontOptions } from './SpillingFront';
 import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE, SpillingRoller } from './SpillingRoller';
 import { frayBand } from './drawnEdges';
-import { BAND_LOOK_STRIDE, SpillingCurl } from './SpillingCurl';
+import { CanyonPocket } from './CanyonPocket';
+import { BAND_LOOK_STRIDE, CURL_FIELD, CURL_STRIDE, SpillingCurl } from './SpillingCurl';
 import { WaveZone } from './library/WaveZone';
 import type { WaveLibrary } from './library/WaveLibrary';
 
@@ -569,6 +570,8 @@ export interface SurfZoneConfig {
    * default.
    */
   canyonBed?: CanyonBed;
+  /** Optional offline steep shoulder on the two outer Canyon B arms. */
+  canyonPocket?: 'on';
   /**
    * The Wave Pool's kind of wave (the Surf screen's Waves row, the pool-barrel decisions of 2026-10-31): 'training', the
    * default, its A-frame for faces of 1.0–1.5 m (`POOL`); 'barrel', the same machine onto a floor that plunges a tube: the
@@ -1634,6 +1637,7 @@ export class SurfZoneSimulation {
   readonly lip: PlungingLip;
   /** Shared analytic wave and contact sheet for a solo Peeling tube ride. */
   readonly poolWave?: PoolWave;
+  readonly pocket?: CanyonPocket;
   /** Lip parcels that landed during the latest step: where spray splashes up (G6). */
   readonly lipImpacts: LipImpact[] = [];
   /** Foam carried by the flow (plan §2.4): made by bores and lip splashes. */
@@ -2013,6 +2017,9 @@ export class SurfZoneSimulation {
         ...(config.spot === 'canyon' && !canyonBankOn(canyon) ? { direction: 1 as const } : {}),
         ...(config.drawnEdges === false ? { drawnEdges: false } : {}), ...(beachGroups.length ? { groups: beachGroups } : {}),
       });
+      if (config.spot === 'canyon' && config.canyonBed === 'b' && config.canyonPocket === 'on') {
+        this.pocket = new CanyonPocket(this.renderGrid(1));
+      }
       this.whitewater = new Float64Array(this.solver.h.length);
       if (config.roller !== false) {
         const mask = config.rollerMask ?? 'front';
@@ -2177,6 +2184,7 @@ export class SurfZoneSimulation {
     }
     if (solver instanceof BoussinesqSolver) solver.invalidateDeviceLayout();
     // The library's slices come over exactly; a donor without them leaves this zone as it stands (fresh lanes).
+    this.pocket?.reset();
     if (state.library) this.waveZone?.importState(state.library);
     if (this.poolWave) {
       this.lipImpacts.length = 0;
@@ -2305,6 +2313,7 @@ export class SurfZoneSimulation {
     phase = end;
     // Its roller lenses (S3) read the water and the front, after the front's step.
     if (this.roller) this.roller.update(this.solver.time, dt, this.spilling!, this.breaking.strength, this.breakerDepth());
+    this.pocket?.update(this.solver, this.spilling!, this.roller, dt);
     // The Barrel's after-tube lenses: born where its lips have touched down (the front's last step), then the water's.
     if (this.afterRoller && this.front) this.afterRoller.update(this.solver.time, dt, this.afterSeeds!.read(this.front.points), this.breaking.strength, this.breakerDepth());
     // The spilling lip's columns, after the lenses' step: what the next step's drawn whitewater and the snapshot read.
@@ -2886,6 +2895,17 @@ export class SurfZoneSimulation {
             ...(this.spilling!.options.groups?.length ? { directions: this.curl.bandDirection } : {}) });
       }
     }
+    if (this.pocket) {
+      for (let i = 0; i < ROLLER_SLOTS * this.solver.nx; i++) {
+        const o = i * ROLLER_STRIDE;
+        if (!(into[o + ROLLER_FIELD.scale] > 0)) continue;
+        const x = this.solver.xCenters[i % this.solver.nx];
+        const z = into[o + ROLLER_FIELD.crest], length = into[o + ROLLER_FIELD.length];
+        const shift = this.pocket.shift(x, z);
+        into[o + ROLLER_FIELD.crest] += shift;
+        into[o + ROLLER_FIELD.length] += this.pocket.shift(x, z + length) - shift;
+      }
+    }
     return this.solver.nx;
   }
 
@@ -2922,7 +2942,16 @@ export class SurfZoneSimulation {
 
   /** The spilling lip's curls as drawn (`CURL_FIELD`), at most `CURL_CAPACITY`; returns how many (none without it). */
   writeCurls(into: Float32Array): number {
-    return this.curl ? this.curl.writeCurls(into, this.spilling!, this.drawnHeight) : 0;
+    const count = this.curl ? this.curl.writeCurls(into, this.spilling!, this.drawnHeight) : 0;
+    if (this.pocket) for (let j = 0; j < count; j++) {
+      const o = j * CURL_STRIDE;
+      const x = into[o + CURL_FIELD.x], z = into[o + CURL_FIELD.z];
+      const shift = this.pocket.shift(x, z);
+      if (!shift) continue;
+      into[o + CURL_FIELD.z] += shift;
+      into[o + CURL_FIELD.y] = this.heightAt(x, z + shift);
+    }
+    return count;
   }
 
   /** The surface as drawn, for the curls' crests. */
@@ -2931,7 +2960,7 @@ export class SurfZoneSimulation {
   /** Water surface elevation, m, with any roller lens's top (S3); on dry land this is the bed. */
   heightAt(x: number, z: number): number {
     if (this.poolWave) return Math.max(this.bedAt(x, z), this.poolWave.surfaceAt(x, z));
-    const surface = this.solver.sampleCentered(this.solver.h, x, z) + this.bedAt(x, z);
+    const surface = this.solver.sampleCentered(this.solver.h, x, z) + this.bedAt(x, z) + (this.pocket?.delta(x, z) ?? 0);
     return this.lip.carve(x, z, this.roller ? surface + this.roller.riseAt(x, z) : surface);
   }
 
@@ -2960,6 +2989,7 @@ export class SurfZoneSimulation {
    */
   writeUniformSurface(data: Float32Array, grid: RenderGrid, carve = true): void {
     this.writeUniformFields(grid, data);
+    this.pocket?.apply(data, grid);
     this.waveZone?.applySnapshot(data, undefined, grid);
     this.poolWave?.writeSurface(data, grid);
     if (carve) carveGrid(data, grid, this.lip.tubeTable, this.lip.tubeCount, this.solver.dx);
@@ -3056,6 +3086,7 @@ export class SurfZoneSimulation {
       }
     }
     this.writeLensTops(surface, grid);
+    this.pocket?.apply(surface, grid);
     this.waveZone?.applySnapshot(surface, aeration, grid);
     this.poolWave?.writeSurface(surface, grid);
   }

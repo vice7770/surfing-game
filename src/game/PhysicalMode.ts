@@ -1,3 +1,4 @@
+import { sampleCubicHeight } from '../scene/water/cubicSurface';
 import { DRY_SAND_COLOR } from '../scene/water/sandTexture';
 import { Color, Mesh, Vector3, type Material, type Scene } from 'three';
 import type { StandRefusal } from '../physics/AttachedRider';
@@ -475,6 +476,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     // `?canyonWaves=true` (or `=b`): version B, the waves before version C; `?canyonWaves=a`: version A;
     // `?canyonRamp=half`: today's with its bank's edge ramp halved, with its own take-off and starts (the advisor's option (b)).
     ...canyonBedSwitch(),
+    ...(settings.spot === 'canyon' && devParam('canyonPocket') === 'on' ? { canyonPocket: 'on' as const } : {}),
     // `?canyonJoin=zone`: version C's bank passing its breaking age by its take-off zone, as before the bed-keyed join.
     ...(settings.spot === 'canyon' ? canyonJoinSwitch() : {}),
     // `?canyonStart=old`: the Canyon's rider starting at its take-off, as before 2026-11-08 (now 10 m screen-left of it).
@@ -2295,7 +2297,8 @@ export class PhysicalMode {
     if (drawn && drawn.status === status && drawn.surface === water.surfaceRevision && drawn.look === look) return;
     mesh.setLook(look);
     const { grid, surfaceData } = water;
-    mesh.update(host.snapshot.curl, host.snapshot.curlCount, (x, z) => sampleSurfaceHeight(surfaceData, grid, x, z));
+    const sample = this.config?.canyonPocket && look === 'rich' ? sampleCubicHeight : sampleSurfaceHeight;
+    mesh.update(host.snapshot.curl, host.snapshot.curlCount, (x, z) => sample(surfaceData, grid, x, z));
     curl.drawn = { status, surface: water.surfaceRevision, look };
   }
 

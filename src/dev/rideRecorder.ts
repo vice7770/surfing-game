@@ -34,6 +34,7 @@ import { PoolStart, type PoolStartKind } from './poolStart';
 export interface RecordingHooks {
   start(settings: PhysicalSettings, overrides?: Partial<SurfZoneConfig>): Promise<void>;
   step(input: { paddle: boolean; popUp: boolean; steer: number }): void;
+  setTimeOfDay?(time: 'midday'): void;
   retry(): void;
   /** Render a frame, from `camera` when given, else the mode's own view. */
   render(seconds: number, camera?: PerspectiveCamera): void;
@@ -176,6 +177,10 @@ export async function recordRide(hooks: RecordingHooks): Promise<void> {
   await hooks.start(settings, COMPONENTS ? { componentCount: COMPONENTS } : undefined);
   hooks.resize(WIDTH, HEIGHT);
   if (VIEW) hooks.mode.setRideView(VIEW);
+  if (spot === 'canyon' && params.has('pocketRide')) {
+    hooks.setTimeOfDay?.('midday');
+    return (await import('./canyonPocketRecorder')).filmPocket(hooks, RECEIVER);
+  }
   const host = hooks.mode.host!;
   const composite = document.createElement('canvas');
   composite.width = WIDTH;
