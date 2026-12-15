@@ -3,10 +3,14 @@
 //   node picture.mjs plant <states.jsonl>            the picture's side force and its moment arm at given states
 //   node picture.mjs sens                            what 1 N m of unpictured moment does over the 0.1 s the senses are late
 //   node picture.mjs replay <rides.jsonl> <variants> the filter and the 0.1 s forecast run again on the saved senses, with a variant of the picture
+//   node picture.mjs own <beliefs.jsonl>             the command the same belief gives under settings made for the rail the board is believed to be on
+//   node picture.mjs loop                            the damping of the closed loop in Compress on a railed board, settings made at 12 deg and at that rail
 // Variants: {} today (the control: it must give back the logged belief); {"sur":true} the last miss carried forward, whole; {"geo":true} the body's exact
 // geometry in the model and the forecast; {"walk":[a,b]} the two slow corrections moved to a roll moment on the hull and a moment on the body (N m per root s).
 import { readFileSync } from 'node:fs';
-import { DEFAULT_WEIGHTS, SCHEDULE_DEPTHS_DEEP, SCHEDULE_RAILS, SCHEDULE_SPEEDS, discretise, kalman, plantAt, railLimit, railTableFor, scheduledDesign, steadyTurn, tableSpeedFor, type DesignWeights, type Mat } from '../../../../../src/physics/predictiveBalance';
+import { DEFAULT_WEIGHTS, TODAY_RAIL, closedLoop, continuousPlant, leastDamping, SCHEDULE_DEPTHS_DEEP, SCHEDULE_RAILS, SCHEDULE_SPEEDS, discretise, kalman, plantAt, railLimit, railTableFor, scheduledDesign, steadyTurn, tableSpeedFor, type DesignWeights, type Mat } from '../../../../../src/physics/predictiveBalance';
+import { eigenvalues } from '../../../../../src/physics/rollModel';
+import { MEASURED_RAIL_ROWS } from '../../../../../src/physics/railRowsData';
 const wts = { ...DEFAULT_WEIGHTS, heaveSense: false, stanceDeep: true, riderBody: 'two', plantFloor: 6, railRows: 'G12b' } as DesignWeights;
 const TABLE = railTableFor(wts); const dt = 1 / 60, N = 6;
 const mul = (a: Mat, b: Mat): Mat => a.map((r) => b[0].map((_, j) => r.reduce((s, x, k) => s + x * b[k][j], 0)));
@@ -92,6 +96,26 @@ if (MODE === 'sens') {
     const c = new Array(10).fill(0); c[1] = q[0][1]; c[3] = q[1][1]; c[4] = q[2][1]; c[5] = q[3][1] / y.speed; let x = new Array(10).fill(0);
     for (let i = 0; i < N; i++) x = d.phi.map((row, a) => row.reduce((s, z, j) => s + z * x[j], 0) + c[a] * dt);
     console.log(`${v} m/s, depth ${dep} m: the body's inertia ${y.body.inertia.toFixed(2)} kg m2; 1 N m on the body for 0.1 s moves the lean's rate ${(x[3] * 57.2958).toFixed(2)} deg/s`);
+  }
+  process.exit(0);
+}
+if (MODE === 'own') {
+  // The command the same belief gives under settings made for the rail the board is believed to be on (no 12 deg cap): whole, the gains alone, the aim alone.
+  const refOf = (d: D, bank: number, twist: number) => { const tb = Math.tan(bank), big = Math.abs(bank) > 1e-6, st = steadyTurn(d.phi, d.gamma, big ? tb : bank, twist), f = big ? bank / tb : 1; return { x: st.x.map((q, i) => (i === 0 || i === 2 || i === 8 ? q * f : q)), u: [st.u[0] * f, st.u[1]] }; };
+  const cmd = (k: Mat, xh: number[], ref: { x: number[]; u: number[] }, b0: number) => ref.u[0] - b0 - k[0].reduce((s, g, j) => s + g * (xh[j] - ref.x[j]), 0);
+  for (const line of readFileSync(process.argv[3], 'utf8').split('\n')) {
+    if (!line) continue; const t = JSON.parse(line); const now = blend(t.v, t.dep, t.rail), own = blend(t.v, t.dep, t.own), rn = refOf(now, t.bank, t.twist), ro = refOf(own, t.bank, t.twist);
+    console.log(JSON.stringify({ today: cmd(now.k, t.xh, rn, t.b0), whole: cmd(own.k, t.xh, ro, t.b0), gains: cmd(own.k, t.xh, rn, t.b0), aim: cmd(now.k, t.xh, ro, t.b0) }));
+  }
+  process.exit(0);
+}
+if (MODE === 'loop') {
+  // The damping of the closed loop in Compress with the board on the measured rows at a rail, for settings made at 12 deg (today) and at that rail.
+  const MEASURED: any = { speeds: [...TODAY_RAIL.speeds, 11, 13], plant: { ...TODAY_RAIL.plant, ...MEASURED_RAIL_ROWS } }; const RAD = Math.PI / 180;
+  for (const rail of [12, 20, 30, 40]) for (const v of [8, 9, 10, 11, 12]) {
+    const { y, t } = plantAt(v, 0.3, { rail: rail * RAD, body: true, plantFloor: 6, stanceDeep: true, railTable: MEASURED } as any), c = continuousPlant(y, t), b = discretise(c.a, c.b, dt);
+    const read = (at: number) => { const d = scheduledDesign(v, 0.3, at * RAD, wts); const z = eigenvalues(closedLoop(b.phi, b.gamma, d.steps, d), { balance: true, maxIterations: 600 }).filter((q) => Math.hypot(q.re, q.im) >= 0.5 && Math.abs(Math.atan2(q.im, q.re)) / dt / (2 * Math.PI) < 4); const l = leastDamping(z); return `${l.damping.toFixed(2)} at ${l.frequency.toFixed(1)} Hz`; };
+    console.log(`rail ${rail}, ${v} m/s: today's settings ${read(Math.min(12, rail))}; settings made at that rail ${read(rail)}`);
   }
   process.exit(0);
 }

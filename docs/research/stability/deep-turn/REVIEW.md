@@ -125,3 +125,65 @@ state [C].*
 **A correction.** My third question to Codex in the consult log read the early miss as the picture's righting or its 12° cap. At the true
 state the picture's side force is 84 to 96 % of the ride's at 10 to 55° of deck roll, and its moments close within 8 N·m up to 35°. So
 neither of those is the cause.
+
+## Added at 20:58 UTC: which push brings the lean back, and a prediction for the felt lean
+
+*Read on saved rides, no ride. The felt lean's own numbers below were worked out at 20:54 UTC, before any of its rides was on disk, and I had
+opened none of them when I wrote this. Readers:
+[coordinator-letgo.py](review/coordinator-letgo.py), [coordinator-arms.py](review/coordinator-arms.py), and two new modes of
+[coordinator-picture.ts](review/coordinator-picture.ts).*
+
+**Two small pushes brought the riders back when the bot let go of the stick (6 of 7, §5.2 of the README): about 2° of the ankle and about
+11 N·m of the trunk, for a quarter of a second. The felt lean would give almost the same two pushes at almost the same moment.**
+
+| After the let-go, less the plain twin [M] | Ankle's rest | Trunk | Lean | Heading, into the turn |
+| --- | --- | --- | --- | --- |
+| +0.05 s | −0.022 rad | +8 N·m | 0.0° | 0.0° |
+| +0.15 s | −0.036 | +12 | −0.5° | +0.7° |
+| +0.25 s | −0.034 | +12 | −2.5° | +1.8° |
+| +0.40 s | −0.019 | +2 | −9.0° | +1.0° |
+
+*A lower rest presses the inside rail and stands the body up against the deck. The let-go comes 0.07 s after z. Medians of 10 or 11 pairs.*
+
+| On the 12 climbs' leans that fell, from z [C] | F1 (`deep`): ankle, trunk | F2 (`turn`): ankle, trunk |
+| --- | --- | --- |
+| −0.20 s | 0.00 rad, −1 N·m | **+0.025**, −8 |
+| +0.10 s | −0.017, +5 | −0.013, +4 |
+| +0.20 s | −0.033, +12 | −0.025, +9 |
+| +0.30 s | −0.043, +17 | −0.033, +12 |
+| +0.40 s | −0.075, +23 | −0.056, +17 |
+
+*The last miss at each arm's own weight, through today's gains, on rides that did not have it. It is the first push, not the ride.*
+
+On the 11 leans that came back F1 would press by 0.01 to 0.02 rad, a third as much.
+
+**What I expect, so that it can be wrong:**
+1. **F1 takes away more than half of the run-aways** on T2 and the climbs. If it doesn't, the size of these two pushes is not what saves
+   the rider, and the let-go's other change is: it also stops asking for the lean.
+2. **F1's saved leans stay deep.** The stick is still held, so the body goes back toward the 50° asked and not under 30°. Some may run away
+   later in the same turn.
+3. **F2 turns sooner and saves less than F1.** Before z it eases the ankle by 0.02 to 0.06 rad, which lets the rider in faster. After z it
+   presses three quarters as hard.
+
+**Two other ideas, closed on paper:**
+- **Settings made for the rail the board is really on.** The balance's settings are made for at most 12° of rail. On paper, in Compress at
+  8 to 10 m/s, they leave a swing of 1.3 to 1.7 Hz almost undamped at 30° of rail (a damping of 0.00 to 0.20) and growing at 40° (−0.21 to
+  −0.04). Settings made at that rail damp it well at 8 and 9 m/s (0.65 to 0.74). But on the leans that fell they would ease the ankle
+  by 0.5 to 1.4 rad from z on, which is the wrong way: their aim holds the deck at 24 to 31° (README §3.6) where today's holds 37°. Their
+  gains alone press at first (−0.14 at z) and ease from z + 0.2 s. I read this as the reason the caps of 16° and 20° fell more (3.9q
+  phase 3) [inferred].
+- **Learning the missing push where it acts** (a moment on the hull and one on the body, in place of the ankle's slow correction, with the
+  aim moved to match). It reads the falling lean about as well as F1 (a miss of 4 to 9°/s against 17). On paper at 30° of rail it makes
+  the slow swing grow at 9 m/s and leaves a quarter of its damping at 10 m/s, where F1 keeps 0.8 to 0.9 of it (the builder's paper.txt).
+  This was a scratch tool and is not kept.
+
+**What it means for leaning further.** The two lean arms' extra falls are mostly run-aways [M: the eight drives, 240 rides an arm]:
+
+| | Balance falls | Of them run-aways |
+| --- | --- | --- |
+| today | 46 | 21 |
+| `moment` | 83 | 51 |
+| `height` | 112 | 76 |
+
+So if F1 holds, `moment` with F1 is worth one more ride: it turned 4.9° further at 1.5 s, and most of what it lost is the kind of fall F1
+is for. Not before.
