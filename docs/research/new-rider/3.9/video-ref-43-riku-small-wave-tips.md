@@ -140,3 +140,34 @@ So the snap runs about 1.5 to 2.5 s from the first wind-up to the board flat aga
 **Correction to "not in the game":** the prone take-off and the pop-up are in the game (the pop-up has its own control). The other rows of that list have not been checked against the code.
 
 **Not a timing:** the captioned compressions (rows 9 and 17) sit inside edited stretches, so how long the surfer really holds Compress is unknown here.
+
+## Correction: the pump at 3.2 to 5.8 s goes up and down the face (Claude Opus 5.5, 2026-12-15, about 16:50 UTC)
+
+**The owner asked how the first seconds gain speed. The frames show a pump up and down the face, not a down-up on a straight line.** Two statements are wrong and are corrected here:
+- the mapping row "Down-up cycle on a straight line (3.9–4.8 …) | the front pump";
+- the reader's later answer, from its own tiles, that the board runs "on one roughly level line".
+
+**How it was read.** I used the reader's saved full-frame tiles (every 0.2 s, plus the 0.05 s sheets at 3.40–3.60 and 4.85–5.05, which show one continuous shot). I read by eye, knowing the question, so this is not a blind read. Height is the feet's place between the water line in front (0) and the crest line behind (1), to about ±0.05. The nose is its tilt in the picture, not a heading.
+
+| time, s | height on the face | nose | body |
+|---|---|---|---|
+| 3.2–3.4 | 0.34 | slightly down | low, starting to rise |
+| 3.6 | 0.48 | up | tall |
+| 3.8 | 0.69 | up | tall |
+| 4.0 | 0.79 | level | folding |
+| 4.2 | 0.70 | down | low |
+| 4.4 | 0.46 | down | rising |
+| 4.6 | 0.39 | level | tall |
+| 4.8 | 0.46 | slightly up | tall |
+| 5.0 | 0.57 | level | low |
+| 5.2 | 0.48 | down | low |
+| 5.4–5.8 | 0.42 to 0.39 | down | lowest, held |
+
+**What it shows:**
+- **The body rises as the board leaves the bottom and climbs, and folds at the top and on the drop.** The clip's own caption there is "Quick compression to extension", with an arrow that curves from along the wave to up the face.
+- **One pump takes about 1.0 to 1.1 s** (tall at 3.6, tall again at 4.6). The first climbs from about a third to about four fifths of the face in 0.6 s. The second is smaller, 0.39 to 0.57.
+- **The fold at the top is quick:** from standing to a deep crouch in about 0.2 s (4.85–5.05). The head comes down a little and the feet come up toward the hips, so the board is light there.
+- **The nose goes from down to up in about 0.4 s** (3.4 to 3.8), and back down in the next 0.4 s.
+- **The foam stays right behind the tail all the way,** so the surfer is beside the breaking part the whole time.
+
+**For the game:** this is the owner's "pumping" (2026-12-09: passive, the gain comes from timing and moving the right way), not the front pump on its own button. Clip 43 is therefore no evidence for the front pump's depth or tempo.
