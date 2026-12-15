@@ -5,6 +5,33 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-15, about 23:50 UTC (the orchestration): the steep wave's checkpoint 1 is reviewed and the owner has its film;
+  its builder has the next order. The pump fix is not offered.** Nothing in his build changes (6d5a163c).
+  - **The steep wave** (`claude/canyon-pocket` 07082b0a; the review is
+    `docs/research/canyon-pocket/second-pass/REVIEW-2026-12-15.md`, with its picture):
+    - The shape holds on a third sea, read by the orchestration: 39, 34 and 28° at 2, 4 and 6 m ahead of the foam, against 18, 17 and
+      16° without it. On seeds 1 and 2 my count agrees with the builder's.
+    - **A fault fixed in review (d6c61f5e):** with the steep part on, the browser refused the raised foam's program, so his foam look was
+      drawn flat. No test compiled it. A test now checks every name in all eight programs. The same commit joins his build with
+      Codex's lip, and moves the lip's mist and the foam's clumps with the steep part.
+    - **The fault to fix next:** where a new piece of foam meets the old one, the foam ends in a wall for about a second. Its lower edge
+      steps by 4.2 m between two neighbouring columns. The foam's speed limit alone shows it too.
+    - On seed 3, two waves of seven that break in pieces lose the steep part for some seconds.
+    - Not checked: the frame rate, Medium and Big, the whole test suite.
+  - **The film** he has: today's wave above, the steep part below (`claude/surfer-film` 09edb619 has the tool).
+  - **The builder's order** (`docs/research/canyon-pocket/checkpoint-2/ORDER.md`): the wall, then the straight wave's bed
+    (`?canyonLine=straight`, once its design is reviewed), then the waves that break in pieces. Fable, xhigh.
+  - **The pump fix** (`?dipEnd=release`, `claude/pump-rise` 8aa9b773): with L2 held the second pump reaches both stances on 18 of 27
+    rides against 2, but the rise takes 0.48 s (asked 0.40), stops at 0.243 m (asked 0.21), and the median lowest balance reserve falls
+    from 0.100 to 0.068. Falls 8 to 7. Two of its five lines missed, recounted by the orchestration: off, merged nowhere. Try it again on
+    a balance that is less strained when R2 is let go.
+  - **The surfer track's first real gain, on the bench only:** a balance that knows how the water's push changes as the board rolls,
+    asked for at most 35° of lean (`Ga35`), five seas, 240 rides in Compress. Falls off balance 46 to 19, up at the end 16 to 30, and
+    the turn one second after the stick 7.3 to 11.4°. Rides that run out of speed go from 124 to 146. In the normal stance it falls more. The
+    surfer track works on that now. Counted again by the orchestration on seas 1 to 4 in full.
+  - **The straight wave's design** is being written up. Its draft picks one change: the two deep lanes at the map's sides go, the sandbars'
+    V stays. It is not reviewed yet.
+  - **Usage at 23:37 UTC:** 39 % of all models, 49 % of Fable.
 - **Status, 2026-12-15, about 22:55 UTC (the orchestration): Codex's lip is back in his build, at his word ("Codex's lip back").
   `claude/ride-look-legs` 6d5a163c is served on 5193. His address is unchanged.**
   - **What changed:** the falling lip on the Canyon's wave, three files, drawing only. The rest of Codex's water stays reverted.
