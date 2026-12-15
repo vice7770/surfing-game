@@ -33,11 +33,22 @@ to the beach the −x end is than the line's furthest-back point.
 Medians over 4 to 9 lines a row at Practice, 3 to 8 at Medium, 1 to 5 at Big. These are first readings on one seed.
 [The wave from above](today-from-above.png).
 
-- **It is the sandbar, not the swell and not the new steep part.**
-  - Past 200 m the waves of seed 1 come in straight, within about 7 m over 390 m. The one exception is the first wave, split in the
-    middle, with its +x half 35 m ahead. Seed 2 has waves bent 10 to 20 m out there already.
+- **Two causes: the sandbar always, and the swell itself on some seas. Not the new steep part.** *(Corrected at 22:28 UTC: this line
+  first said "not the swell". `swell.py` on 30 and 28 rows, x −195 to −75.)*
+
+  | Distance from the waterline | Seed 1: range over the 120 m, median (largest) | Seed 1: tilt of the fitted line | Seed 2: range | Seed 2: tilt |
+  | --- | --- | --- | --- | --- |
+  | 300 to 325 m | 4.0 m (4.0) | +2.1° | 5.5 m (6.5) | +1.7°, from −3.1 to +3.2 |
+  | 225 to 250 m | 2.0 m (2.5) | +0.9° | 7.2 m (15.0) | −3.6°, from −8.4 to +1.2 |
+  | 200 to 225 m | 1.0 m (1.0) | +0.1° | 8.8 m (15.0) | −5.0°, from −8.8 to +0.5 |
+  | 150 to 175 m | 4.0 m (6.0) | −2.0° | 13.8 m (20.0) | −6.6° |
+  | 100 to 125 m | 14.0 m (16.5) | −7.1° | 17.5 m (one line) | −6.6° |
+  | 75 to 100 m | 19.0 m (22.0) | −10.0° | 19.5 m (three lines) | −8.1° |
+
+  - The floor is the same all along the shore beyond 230 m, so what is bent out there is the swell's own spread of directions.
+  - Where the line is bent by the swell it is tilted but nearly straight (within 1 m of a straight line). Over the bar it curves.
   - With `canyonPocket=on` the line moves by 1 m at most.
-  - The standard Canyon (version C, with no bar on this side) stays within 2 m until 110 m from the waterline.
+  - The standard Canyon (version C, with no bar on this side) stays within 2 m until 110 m from the waterline, on seed 1.
 - **Why it bends.** The bars are Vs whose contours run back at 40° from a tip about 220 m out (4.5 m deep there), with a 5 m floor beside
   them. The wave is slower over the bar than beside it for 100 m and more before it breaks, and slower again once it has broken. By Snell on
   straight contours the turn at breaking depends on the two depths alone, not on the bar's slope: 40° contours, a 5 m floor and a break at
@@ -60,6 +71,8 @@ sweeps.
 3. **A shallower floor around the same Vs.** The October lesson stands against it: on a 3.6 m shelf Big broke on the shelf and closed out
    (2026-10-09). Say whether any depth serves all the sizes.
 4. **A swell higher at the peaks than between them**, on a straight bar.
+5. **The swell's own spread.** How much of the tilt it brings, over seeds 1 to 3, and what a narrower spread would cost: the waves' height along
+   shore, how irregular they look, and whether long crests then close out. It goes with any of the others.
 
 Read first: `docs/research/water-physics/` (README, `along-the-crest.md`, `breaking.md`, `consult-log.md`),
 `docs/research/canyon-beach-break-2026-10-23`, `canyon-b-2026-11-01`, `canyon-c-2026-11-03`, `canyon-middle-2026-12-12` and `canyon-bar-break`,
@@ -80,7 +93,7 @@ reported.
 
 - **L1, straight.** From the first foam until the crest is 50 m from the waterline, over the peak and its arms: each wave's line stays within
   4 m of a straight line, and that straight line within 4° of parallel to the beach (medians over the waves). No 15 m of it is more than
-  10° off.
+  10° off. Say whether the swell alone already breaks this line on some seas, and what it should then be.
 - **L2, it still peels.** The white starts at the peak and runs along the wave both ways. Its speed along the wave is within 15 % of
   today's, or inside 6 to 9 m/s. The share of waves that turn white over more than 60 m within one second is no larger than today's.
 - **L3, the same size.** The height at the peak and 40 m along the arm is within 10 % of today's.
