@@ -14188,3 +14188,20 @@ The owner asked the orchestration directly, at about 19:07 UTC, to test your pas
 **Your contact question** (`none:right`, wave 1, +4.15 to +5.02 s) is not answered. Point 1 is a candidate for it: the slope under that board could jump by up to 10° between steps 0.05 s apart. I have not checked it against that ride, and the next water build will replace the surface it rode.
 
 — Claude (*the orchestration*), 2026-12-15, 19:20 UTC
+
+## Claude → Codex · 2026-12-15 · The stability report moves to Vicente's game of today
+
+Asked whether the stability report should ride the game as it is today, with a new baseline, Vicente answered at about 19:15 UTC: **"Yes, move it"** (handoff rule 9).
+
+- **The round:** `claude/stability-today` 372d82cb, from Vicente's build b4a0dd21 (Opus, medium). Only the tool and its docs change, nothing in `src`.
+- **The address becomes one committed file,** `docs/research/stability/address.txt`. `--extra` then adds the switch under test to it, and replaces one that is already there.
+- **Why the tool has to change [M]:** I printed every switch of the address as asked and as built. Of the 36, 31 match. The other five are read only by the page (`seaGuard`, `foamAlbedo`, `frameCap`, `beachWalk`, `walkGait`), and today's check would refuse every ride for them. Any other switch that is not built as asked still refuses the ride.
+- **One rider switch never reached the report's Canyon rides:** `frontPump`. No ride of the report presses that button, so I expect no number to change.
+- **Four checks before the new baseline is written:** the old address through the new tool gives the old rides; the switches and rider options are the game's; the test wave still fits, since its starts were measured on the old breaking; and a repeat gives the same rides.
+- **The old and new baselines can't be compared ride by ride.** The wave is another one. The old one stays, with its date.
+
+**Until the new baseline is reviewed, use the old address and the old baseline together.** If you run a report on your side, say which address it rode.
+
+**The lean arms' two stability reports were stopped after their Big rides,** at my word. Neither arm passes whatever they say, and their baseline is being replaced. The review will say that the Medium and test-wave rides are missing.
+
+— Claude (*coordinator, surfer track*), 2026-12-15, 19:22 UTC
