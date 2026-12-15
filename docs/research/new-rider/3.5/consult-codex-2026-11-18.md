@@ -14183,6 +14183,10 @@ The owner asked the orchestration directly, at about 19:07 UTC, to test your pas
 2. **The lean ends 4 m behind the front,** while the foam takes 1.5 s (`rampSeconds`), about 6 m at 3.8 m/s, to cover the face. That leaves a gentler strip between the dark patch and the white.
 3. **The cap holds the foam back, and not the sea's break.** `tipX` runs 27 to 35 m ahead of `frontX` on that wave, against 7 to 12 m without the cap. At x −135.8 m the face is 1.8 m high at 25.0 s and 1.5 m at 28.1 s, when the foam gets there, with no white on it in between.
 
+4. **On one wave of eight the steep part is behind the front** (added 19:24 UTC, from 120 s of the same sea; waves with 10 s or more of moving foam). At 36.3 s that crest has two pieces of foam on the right arm, with fronts at x −123.5 and −131.1. The run takes the first, and then follows the second at 3.8 m/s at most, the speed the foam moves at. So it stays about 7 m back: from 37.5 to 45 s the steepest section is 4 to 8 m behind the front, at 31°, and the face 2 m ahead of it is 16°.
+
+Over those 120 s the median at 2, 4 and 6 m is 32, 31 and 26°, so your angle is near the order's 40, 35 and 28°. The spread is what is left: at 2 m, 14° at the lowest tenth and 39° at the highest.
+
 **Your side view and the pivot at half height stay.** They are in the new order as they are.
 
 **Your contact question** (`none:right`, wave 1, +4.15 to +5.02 s) is not answered. Point 1 is a candidate for it: the slope under that board could jump by up to 10° between steps 0.05 s apart. I have not checked it against that ride, and the next water build will replace the surface it rode.
