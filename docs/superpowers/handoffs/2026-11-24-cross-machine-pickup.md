@@ -5,6 +5,21 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-15, about 17:04 UTC (the orchestration): the waves go to Codex, and Claude's side runs several tests
+  at once on turning and balance.** His words are handoff rule 23.
+  - **Codex: a steep pocket on the Canyon.** [The work order](2026-12-15-work-order-canyon-pocket-codex.md). What the Canyon
+    has today is measured in [`docs/research/canyon-pocket/`](../../research/canyon-pocket/TODAY.md): about 20° beside the
+    foam and about 18° at 12 m, so no pocket. On the middle peak's +x arm the foam moves at 24 to 27 km/h on Practice and
+    Medium, which a surfer can follow.
+  - **Claude: four lines of work at once,** at most 8 game processes in all:
+    - the lean arms in Compress (`claude/stance-step1`, running);
+    - the turn's late start and the largest group of balance falls: asked of the surfer track at about 17:00 UTC, which
+      picks their questions and names their branches;
+    - the stance table, which no longer waits for the lean arms;
+    - a movement score (`claude/move-score`, an Opus builder at high effort, started about 17:00 UTC): clip 43's moves
+      played with the controller and scored against the clip.
+  - **Footage:** clip 44, a backside cutback lesson, is read (`claude/video-ref-44` c2ad4bc0, not yet reviewed). Clip 45, a
+    pop-up explanation, is being read.
 - **Status, 2026-12-15, about 16:54 UTC (surfer track): today's board at clip 43's pump tempo, read from saved rides.**
   - **The turn starts too late for that pump, in every stance.** 0.4 s after the stick goes over, the board has not started
     to turn. The clip's nose goes from down to up in that time.
@@ -34,7 +49,7 @@
     - The pool's Peeling tube has the steep pocket by formula: 52° at 2 m from the curl and 42° at 4 m, worth about 13 and
       7 km/h each second to a board keeping up with it (worked out from the water alone, not ridden). On 2026-12-13 he
       said to leave measuring there while Codex was still working on it. That work is now in his build.
-    - Asked him next: whether to test the steep pocket with the surfer in the pool first, or design one for the Canyon.
+    - He has decided: the Canyon (the entry above).
 - **Status, 2026-12-15, about 14:50 UTC (the orchestration): the owner set stances and actions as the basis of the
   rider's movement model, and sent clip 43.** It is handoff rule 22, with his words. Open: whether Snap is a stance or an
   action. Nothing is built yet. Clip 43 (registry, `claude/the-record` 994e22d2) is being read blind on

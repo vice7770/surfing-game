@@ -301,6 +301,22 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
        down the face (corrected read, `claude/video-ref-43`), which he settled on 2026-12-09 as passive physics: the gain
        comes from the timing and the moves, with no pump bonus. So it needs no new button.
 
+23. **The Canyon gets a steep pocket, and Codex tries it; Claude's resources go to the movement, several tests at once**
+   (2026-12-15, between about 16:45 and 17:00 UTC, direct in the orchestration's session).
+   - **His words:**
+     - on the orchestration's note that the Canyon's face gives close to no speed: "we have to code Canyon to support this"
+     - "can you give me a md document with the work planned, I want to give to codex a try for the waves"
+     - "I would like for you to take pull al resources to the movement, is there anything you can do to test more access
+       more the movement?"
+     - "turning and the balance need more resources, I feel like you are only testing once at the time, is it possible for
+       you to test more or develop more?"
+   - **What it means (the coordinator's reading, not his words):**
+     - The wave work is Codex's: [the work order](2026-12-15-work-order-canyon-pocket-codex.md). No Claude builder is on the
+       waves. Claude answers Codex's questions and reviews when he asks.
+     - Rule 20 stands for Claude's side, with more rounds running at once on turning and on balance. Rule 8's cap of 8 game
+       processes in all still holds.
+     - Both aims are reported for every round (falls and turn), and arms that pass alone are run together before he rides them.
+
 ## Surfer track — where it actually is
 
 **Every rider-side lever is measured and spent.** 360+ runs an arm, falls unchanged in all of them.
