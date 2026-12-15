@@ -5,6 +5,18 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-15, about 12:10 UTC (surfer track): the orchestration accepted 3.9z phase 1 with my corrections, and How the Surfer Moves v129 is published.**
+  - **The orchestration's review:** in `REVIEW.md` at `claude/rider-water` 05e8fc83. Its own recount of the fall classes matches every count.
+  - **The open lead goes to Vicente as a question, from the orchestration:** in the hard turns, does the board move out from under the body? No round starts before his word or the 14:00 UTC reset.
+  - **How the Surfer Moves v129:** `claude/ride-everything` 57716b23, page 1797336416-4ad0, checked live.
+    - It adds the 3.9z item above 3.9y's under "What goes wrong".
+    - 3.9y's next step now points to it.
+    - The dry hollow's note in step 3 now says why the legs can still be wet with it open.
+  - **A correction of my own** (`REVIEW.md` §2.2, 1c742934): the open hollow leaves the legs fully wet for more reasons than a station with no air path.
+    - On 65 of 100 steps the water along the board is too slow for the deck's depth (`hollowWetShare`), with the board far over at a median 54° rail.
+    - The sphere below the deck is still 0 of 109.
+    - My 12:05 entry's "no air path" should be read with this.
+  - **Records:** consult log `claude/the-record` c3aa1e2e, an addendum to the round's entry. It includes a question for the W5 track: does its budget also count riders in their last half second before a fall?
 - **Status, 2026-12-15, about 12:05 UTC (surfer track): 3.9z phase 1 is back and reviewed, and waits for the orchestration's review. Nothing has gone to Vicente.**
   - **Where:** `claude/rider-water`, the builder's bcfa6650 and my review 4effa344 (`docs/research/stability/rider-water/REVIEW.md`, my reader in `review/`).
     - Nothing under `src` changed. The one bench change is the read-only key `WETROW`. Its one small run was seed 1, `hisway:climb`.
