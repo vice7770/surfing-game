@@ -129,6 +129,20 @@ This check was not registered; it is mine. It splits each wet leg-step by how lo
 - **So §9's third question becomes:** should a board sunk to its deck on a steep rail leave a standing rider's legs
   wet, as the surface line says? For a board that is going over, that looks physically right.
 
+**Correction, 2026-12-15, about 12:07 UTC (the coordinator):** the list above of when `hollowWetAt` returns 1 was
+incomplete.
+- **What I missed:** through `hollowWetShare` (`deckHollow.ts:28` at c885add4), it also returns 1 when either of these
+  holds:
+  - the water along the board is too slow for the deck's depth there (speed < 1.5·√(g·depth));
+  - the hollow has sealed that far behind the rail's entry.
+- **The run:** on the one run, 100 of the 105 open-hollow (a) leg-steps are as wet as the surface line says.
+  - On 65 of them the speed rule fails. The board is far over, with a median rail of 54°, so the deck lies deep
+    under the surface at the leg.
+  - The other 35 are one of three cases: a station with no air path, a sealed hollow, or covered water. The rows do
+    not separate them.
+- **What stands:** the sphere below the deck plane is still 0 of 109.
+- **Where it is fixed:** How the Surfer Moves v129 uses this corrected wording.
+
 ### 2.3 Smaller points
 
 - **The climbs' phase code** (`tools/tables.py`, `phases_climb`) uses the S-line's phases (`s.ph` ±1, 2) only while
