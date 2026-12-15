@@ -57,7 +57,9 @@ def done(path):
 
 
 print('## R0: the control against 3.9z phase 2\'s rows, as text\n')
-for job, scripts in (('P', ('hisway:left', 'hisway:right')), ('V', ('hisway:rev', 'hisway:revR')), ('Z', ('hisway:left', 'hisway:right'))):
+PRESS, REV = ('hisway:left', 'hisway:right'), ('hisway:rev', 'hisway:revR')
+JOBS = (('Z', PRESS), ('P', PRESS), ('L', PRESS), ('V', REV), ('LR', REV))
+for job, scripts in JOBS:
     for s in SEEDS:
         new, old = f'{ROOT}/{job}/on/big_s{s}.jsonl', f'{OLD}/T/on/T1/big_s{s}.jsonl'
         if not done(new):
@@ -69,7 +71,7 @@ for job, scripts in (('P', ('hisway:left', 'hisway:right')), ('V', ('hisway:rev'
         print(f'- {job} seed {s}: ' + '; '.join(res))
 
 print('\n## Z and the pairs: each variant against its job\'s control, as text (without `ts`)\n')
-for job, scripts in (('Z', ('hisway:left', 'hisway:right')), ('P', ('hisway:left', 'hisway:right')), ('V', ('hisway:rev', 'hisway:revR'))):
+for job, scripts in JOBS:
     for s in SEEDS:
         con = f'{ROOT}/{job}/on/big_s{s}.jsonl'
         if not done(con):
@@ -80,14 +82,15 @@ for job, scripts in (('Z', ('hisway:left', 'hisway:right')), ('P', ('hisway:left
                 continue
             whole = all(same(lines(con, sc), lines(path, sc)) for sc in scripts)
             # Before the stick (tS 1.0), or before the reversal (tS 2.0) for a hand on the reversal's clock.
-            cut = 2.0 if arm.startswith('r-') else 1.0
+            hand = json.loads(open(path).readline()).get('tsHand', {})
+            cut = (2.0 if hand.get('on') == 'rev' else 1.0) + hand.get('t0', 0.0)
             early = all(same(lines(con, sc, before=cut), lines(path, sc, before=cut)) for sc in scripts)
             nts = sum(1 for line in open(path) if line.startswith('{"kind":"ts"'))
             print(f'- {job} seed {s} {arm}: whole ride {"EQUAL" if whole else "differs"}; before tS {cut:.1f} {"EQUAL" if early else "NOT EQUAL"}; {nts} ts rows')
 
-print('\n## The hand\'s sign and size (arm less control at +0.1 s, toward the stick; medians over rides)\n')
+print("\n## The hand's sign and size (arm less control 0.1 s into the hand's window, toward the stick; medians over rides)\n")
 FIELD = {'roll': ('o.roll', '°'), 'body': ('o.bank', '°'), 'yaw': ('f.yaw', '°/s'), 'twist': ('b.kLimT', 'N·m (the arm\'s own clamp)'), 'pace': ('o.ask', '°')}
-for job in ('P', 'V'):
+for job in ('P', 'L', 'V', 'LR'):
     arms = sorted({p.split('/')[-2] for p in glob.glob(f'{ROOT}/{job}/*/big_s*.jsonl')} - {'on'})
     for arm in arms:
         d, hand, clamp = [], [], []
@@ -101,7 +104,8 @@ for job in ('P', 'V'):
                 rc = C.get(key)
                 if rc is None or ra[ev] is None or rc[ev] is None:
                     continue
-                xa, xc = at(ra, ra[ev] + 0.1), at(rc, rc[ev] + 0.1)
+                t0 = json.loads(open(pa).readline()).get('tsHand', {}).get('t0', 0.0)
+                xa, xc = at(ra, ra[ev] + t0 + 0.1), at(rc, rc[ev] + t0 + 0.1)
                 if xa is None or xc is None or 'ts.n' not in xa:
                     continue
                 k = ra['k'] * (-1 if ev == 'R' else 1)
@@ -117,5 +121,5 @@ for job in ('P', 'V'):
             continue
         m = lambda i: st.median(h[i] for h in hand)
         print(f'- {job} {arm}: {len(d)} rides; {FIELD[name][0]} {st.median(d):+.2f} {FIELD[name][1]}, {sum(x > 0 for x in d)} of {len(d)} up; '
-              f'ts at +0.1 s: side × stick {m(0):+.0f}, gain {m(1):.2f}, roll moment toward {m(2):+.1f} N·m, yaw moment toward {m(3):+.1f} N·m, force toward {m(4):+.1f} N (dose {m(5):g})'
+              f'ts then: side × stick {m(0):+.0f}, gain {m(1):.2f}, roll moment toward {m(2):+.1f} N·m, yaw moment toward {m(3):+.1f} N·m, force toward {m(4):+.1f} N (dose {m(5):g})'
               + (f'; clamp in the window {st.median(clamp):.1f} N·m' if clamp else ''))

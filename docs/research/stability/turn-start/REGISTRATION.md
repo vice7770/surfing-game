@@ -159,3 +159,19 @@ that starts late, so the bundle is the same (ab8ddbf7).
 **Three seeds, not five, for P, V and S.** A job takes about 17 minutes and I have two processes. Seeds 1 to 3 give about
 15 pairs for each stance and each hand at the press, and about 10 at the reversal. L and LR run on seeds 1 to 3 as well.
 Seeds 4 and 5 run only if the checkpoint needs them, and the README says which seeds each number has.
+
+## 11. Amendment B, 2026-12-15, 18:50 UTC: the late pace standing tall, and its seeds
+
+*Written after reading seeds 1 and 2 of P and S (12 pairs each) and seed 1 of L (5 pairs), before any row below exists.*
+
+- **Seeds 1 and 2 of P confirm seed 1:** `roll` 20 and 40 N·m 0.10 and 0.26 s sooner (11 of 11 pairs each); `pace` × 2 and
+  at once 0.16 and 0.35 s sooner, with the swing 1.7 and 4.7° deeper (12 of 12); `twist` and `yaw` within 0.04 s.
+- **Seed 1 of L, the prediction of §10 as written, fails narrowly:** `late2` is 0.11 s sooner with the swing 0.6° deeper,
+  and `late3` 0.16 s sooner with 1.6°. The two arms that start at +0.25 s do what was hoped: `late2b` 0.08 s sooner with no
+  deeper swing, `late4b` 0.11 s sooner with 0.25°. Seeds 2 and 3 decide.
+- **So P and S stop at seeds 1 and 2,** where every sign is already 11 of 11 or 12 of 12, and their processes go to:
+  - **LT, the late pace standing tall** (`none:left`, `none:right`; the control, `late2b` and `late4b`), seeds 1 and 2.
+    The pump turns standing tall, and tall's first swing is the deepest of the stances (3.5°, 12 pairs).
+  - **L on seeds 4 and 5,** so the arm that may become a design has five seeds.
+- **Read as §7.** Nothing is predicted for LT.
+- **Order** (`jobs-p1c.txt`): L3, LR1, LT1, LR2, V3, LT2, L4, LR3, L5, behind what runs now.

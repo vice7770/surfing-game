@@ -27,4 +27,6 @@ NEW="$S/ts1/runs/S/on/big_s{s}.jsonl"
 } > $OUT/step.md
 python3 -I $T/probes.py $S/ts1/runs P $SPAN $C > $OUT/probes-press.md
 python3 -I $T/probes.py $S/ts1/runs V $SPAN $C > $OUT/probes-reversal.md
+python3 -I $T/probes.py $S/ts1/runs L $SPAN $C > $OUT/probes-late-press.md
+python3 -I $T/probes.py $S/ts1/runs LR $SPAN $C > $OUT/probes-late-reversal.md
 echo "tables written to $OUT"

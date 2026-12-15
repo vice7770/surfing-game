@@ -1,5 +1,5 @@
 """Round T: each probe hand against the control on the same pairs (REGISTRATION.md §7).
-usage: python3 -I probes.py <ts1 runs root> <job: P or V> <seeds a-b> <cache dir>
+usage: python3 -I probes.py <ts1 runs root> <job: P or L (the press), V or LR (the reversal)> <seeds a-b> <cache dir>
 Prints markdown: for each arm, the marks (control, arm, the paired difference), the chain's differences at each 0.1 s,
 and the falls."""
 import glob
@@ -14,8 +14,8 @@ from pairs import deepest, first_at, fmt, last_up, pairs, rides, series, value  
 ROOT, JOB, SPAN, CACHE = sys.argv[1:5]
 a, b = SPAN.split('-')
 SEEDS = range(int(a), int(b) + 1)
-EVENT = 'R' if JOB == 'V' else 'P'
-LEFT, RIGHT = ('hisway:revR', 'hisway:rev') if JOB == 'V' else ('hisway:left', 'hisway:right')
+EVENT = 'R' if JOB in ('V', 'LR') else 'P'
+LEFT, RIGHT = ('hisway:revR', 'hisway:rev') if EVENT == 'R' else ('hisway:left', 'hisway:right')
 ARMS = sorted({p.split('/')[-2] for p in glob.glob(f'{ROOT}/{JOB}/*/big_s*.jsonl')} - {'on'})
 CON = rides(f'{ROOT}/{JOB}/on/big_s{{s}}.jsonl', SEEDS, CACHE)
 PC = {(s, w): (L, Rr) for s, w, L, Rr in pairs(CON, LEFT, RIGHT, EVENT)}
