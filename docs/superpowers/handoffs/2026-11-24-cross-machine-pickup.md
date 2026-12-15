@@ -26,8 +26,12 @@
   at once on turning and balance.** His words are handoff rule 23.
   - **Codex: a steep pocket on the Canyon.** [The work order](2026-12-15-work-order-canyon-pocket-codex.md). What the Canyon
     has today is measured in [`docs/research/canyon-pocket/`](../../research/canyon-pocket/TODAY.md): about 20° beside the
-    foam and about 18° at 12 m, so no pocket. On the middle peak's +x arm the foam moves at 24 to 27 km/h on Practice and
-    Medium, which a surfer can follow.
+    foam and about 18° at 12 m, so no pocket. On the start peak's right arm (−x), where the game starts the surfer, the
+    foam moves at 23 to 28 km/h, which a surfer can follow.
+    - **Second version, about 17:18 UTC.** The first one mixed up the peaks' names and sent Codex to the far peak, 240 m
+      from where the surfer starts. This one begins at the start peak. It also has 23 numbered objectives, each with a
+      target and today's value where there is one. The owner's words, about 17:06 UTC: "codex will try to handle the wave
+      steep section, its important that the document has all of the objectives defined".
   - **Claude: four lines of work at once,** at most 8 game processes in all:
     - the lean arms in Compress (`claude/stance-step1`, running);
     - the turn's late start and the largest group of balance falls: asked of the surfer track at about 17:00 UTC, which
@@ -35,8 +39,8 @@
     - the stance table, which no longer waits for the lean arms;
     - a movement score (`claude/move-score`, an Opus builder at high effort, started about 17:00 UTC): clip 43's moves
       played with the controller and scored against the clip.
-  - **Footage:** clip 44, a backside cutback lesson, is read (`claude/video-ref-44` c2ad4bc0, not yet reviewed). Clip 45, a
-    pop-up explanation, is being read.
+  - **Footage:** clip 44, a backside cutback lesson (`claude/video-ref-44` c2ad4bc0), and clip 45, a pop-up explanation
+    (`claude/video-ref-45` 45d4262b), are read. Neither is reviewed yet.
 - **Status, 2026-12-15, about 16:54 UTC (surfer track): today's board at clip 43's pump tempo, read from saved rides.**
   - **The turn starts too late for that pump, in every stance.** 0.4 s after the stick goes over, the board has not started
     to turn. The clip's nose goes from down to up in that time.

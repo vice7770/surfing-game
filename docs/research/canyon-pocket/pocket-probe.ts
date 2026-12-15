@@ -2,7 +2,9 @@
  * The Canyon's face beside its breaking point, today (read-only; his address, the CPU sea, 1/30 s steps).
  * Every 0.2 s, for each live wave of the spilling front (each arm's group): where its front is along shore, its crest
  * there, and, at 0..12 m along the crest ahead of the front (the way it peels), the crest found by following the crest
- * line from the front's own column, the face's height, and the felt surface's slope half-way up and at its steepest.
+ * line from the front's own column, the face's height, the felt surface's slope half-way up and at its steepest, its
+ * slopes at 25, 33, 75 and 80 % of the height (`q25`, `q33`, `top`, `q80`), and how tightly the face bends into the flat
+ * water (`bend`: the least radius of the section, m, over 1 m chords, from 35 % of the height down to the trough).
  * One JSON line per front and sample.
  */
 import '../../../scripts/stability-location';
@@ -49,7 +51,7 @@ function face(x: number, crest: { z: number; y: number }) {
   const H = crest.y - ty;
   if (!(H > 0.3)) return null;
   let half = Number.NaN; let steep = 0; let steepAt = Number.NaN; let steepF = Number.NaN;
-  let top = Number.NaN;
+  let top = Number.NaN; let q80 = Number.NaN; let q33 = Number.NaN; let q25 = Number.NaN;
   for (let q = crest.z; q <= tz; q += 0.1) {
     const y = felt(x, q);
     physical.sampleAt(x, y, q, sample);
@@ -58,8 +60,19 @@ function face(x: number, crest: { z: number; y: number }) {
     if (s > steep) { steep = s; steepAt = q - crest.z; steepF = f; }
     if (Number.isNaN(top) && f <= 0.75) top = s;
     if (Number.isNaN(half) && f <= 0.5) half = s;
+    if (Number.isNaN(q80) && f <= 0.8) q80 = s;
+    if (Number.isNaN(q33) && f <= 1 / 3) q33 = s;
+    if (Number.isNaN(q25) && f <= 0.25) q25 = s;
   }
-  return { H: r(H), half: r(Math.atan(half) * DEG, 1), top: r(Math.atan(top) * DEG, 1), max: r(Math.atan(steep) * DEG, 1), at: r(steepAt, 1), f: r(steepF), len: r(tz - crest.z, 1) };
+  // The bottom's bend: the circle through three felt points 0.5 m apart across shore.
+  let bend = Infinity;
+  for (let q = crest.z; q <= tz; q += 0.1) {
+    if ((felt(x, q) - ty) / H > 0.35) continue;
+    const [a, b, c] = [felt(x, q - 0.5), felt(x, q), felt(x, q + 0.5)];
+    const curve = (a - 2 * b + c) / 0.25; const tilt = (c - a) / 1;
+    if (curve > 1e-6) bend = Math.min(bend, (1 + tilt * tilt) ** 1.5 / curve);
+  }
+  return { H: r(H), half: r(Math.atan(half) * DEG, 1), top: r(Math.atan(top) * DEG, 1), max: r(Math.atan(steep) * DEG, 1), at: r(steepAt, 1), f: r(steepF), len: r(tz - crest.z, 1), q80: r(Math.atan(q80) * DEG, 1), q33: r(Math.atan(q33) * DEG, 1), q25: r(Math.atan(q25) * DEG, 1), bend: r(bend, 1) };
 }
 
 const end = solver.time + SECONDS;

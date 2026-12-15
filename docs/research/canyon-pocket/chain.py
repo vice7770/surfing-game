@@ -9,7 +9,8 @@ def q(v, p):
     k = (len(v) - 1) * p; i = int(k); j = min(i + 1, len(v) - 1)
     return v[i] + (v[j] - v[i]) * (k - i)
 f = lambda v, n=1: 'nan' if v != v else f'{v:.{n}f}'
-names = {0: 'bowl', 1: 'up -x', 2: 'up +x', 3: 'mid -x', 4: 'mid +x', 5: 'right -x', 6: 'right +x'}
+# The groups follow `canyonBars`: the start peak (x -112), the far peak (x 121), then the middle peak (x 41), -x before +x.
+names = {0: 'bowl', 1: 'start -x', 2: 'start +x', 3: 'far -x', 4: 'far +x', 5: 'mid -x', 6: 'mid +x'}
 allruns = defaultdict(list)
 for path in sys.argv[1:]:
     by = defaultdict(dict); cfg = None

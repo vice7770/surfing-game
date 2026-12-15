@@ -306,6 +306,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **His words:**
      - on the orchestration's note that the Canyon's face gives close to no speed: "we have to code Canyon to support this"
      - "can you give me a md document with the work planned, I want to give to codex a try for the waves"
+     - "codex will try to handle the wave steep section, its important that the document has all of the objectives
+       defined" (about 17:06 UTC; the order's second version lists 23)
      - "I would like for you to take pull al resources to the movement, is there anything you can do to test more access
        more the movement?"
      - "turning and the balance need more resources, I feel like you are only testing once at the time, is it possible for

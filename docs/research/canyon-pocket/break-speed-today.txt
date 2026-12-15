@@ -1,21 +1,21 @@
 practice  bowl     crests  16  white runs 34.1 m (47.0) in 13.1 s  along 3.0 m/s (2.0-4.2)  over ground 24 km/h (22-27)  each second: stalled 27 %, too fast 0 %  crest 6.0 m/s  pieces 1.0  H 2.00
-practice  up -x    crests  23  white runs 47.0 m (59.2) in 13.2 s  along 3.9 m/s (2.8-5.7)  over ground 28 km/h (21-32)  each second: stalled 0 %, too fast 10 %  crest 6.7 m/s  pieces 5.0  H 1.81
-practice  up +x    crests  20  white runs 43.3 m (53.1) in 3.7 s  along 10.1 m/s (2.6-15.3)  over ground 45 km/h (21-62)  each second: stalled 0 %, too fast 84 %  crest 6.4 m/s  pieces 4.5  H 1.94
-practice  mid -x   crests  24  white runs 35.0 m (51.7) in 7.5 s  along 5.0 m/s (2.8-9.9)  over ground 27 km/h (19-40)  each second: stalled 22 %, too fast 25 %  crest 5.2 m/s  pieces 7.0  H 1.65
-practice  mid +x   crests  17  white runs 40.3 m (50.4) in 12.0 s  along 3.7 m/s (2.6-4.1)  over ground 24 km/h (21-28)  each second: stalled 7 %, too fast 7 %  crest 6.2 m/s  pieces 3.0  H 1.76
-practice  right -x crests  13  white runs 21.5 m (22.0) in 13.4 s  along 1.5 m/s (1.2-1.7)  over ground 22 km/h (19-22)  each second: stalled 47 %, too fast 0 %  crest 5.8 m/s  pieces 4.0  H 2.08
-practice  right +x crests  19  white runs 17.3 m (20.4) in 2.8 s  along 6.2 m/s (2.0-10.5)  over ground 28 km/h (20-41)  each second: stalled 0 %, too fast 31 %  crest 4.9 m/s  pieces 4.0  H 2.03
+practice  start -x crests  23  white runs 47.0 m (59.2) in 13.2 s  along 3.9 m/s (2.8-5.7)  over ground 28 km/h (21-32)  each second: stalled 0 %, too fast 10 %  crest 6.7 m/s  pieces 5.0  H 1.81
+practice  start +x crests  20  white runs 43.3 m (53.1) in 3.7 s  along 10.1 m/s (2.6-15.3)  over ground 45 km/h (21-62)  each second: stalled 0 %, too fast 84 %  crest 6.4 m/s  pieces 4.5  H 1.94
+practice  far -x   crests  24  white runs 35.0 m (51.7) in 7.5 s  along 5.0 m/s (2.8-9.9)  over ground 27 km/h (19-40)  each second: stalled 22 %, too fast 25 %  crest 5.2 m/s  pieces 7.0  H 1.65
+practice  far +x   crests  17  white runs 40.3 m (50.4) in 12.0 s  along 3.7 m/s (2.6-4.1)  over ground 24 km/h (21-28)  each second: stalled 7 %, too fast 7 %  crest 6.2 m/s  pieces 3.0  H 1.76
+practice  mid -x   crests  13  white runs 21.5 m (22.0) in 13.4 s  along 1.5 m/s (1.2-1.7)  over ground 22 km/h (19-22)  each second: stalled 47 %, too fast 0 %  crest 5.8 m/s  pieces 4.0  H 2.08
+practice  mid +x   crests  19  white runs 17.3 m (20.4) in 2.8 s  along 6.2 m/s (2.0-10.5)  over ground 28 km/h (20-41)  each second: stalled 0 %, too fast 31 %  crest 4.9 m/s  pieces 4.0  H 2.03
 medium    bowl     crests   6  white runs 39.5 m (45.4) in 11.3 s  along 4.0 m/s (2.9-6.1)  over ground 27 km/h (23-33)  each second: stalled 11 %, too fast 2 %  crest 6.2 m/s  pieces 1.5  H 1.83
-medium    up -x    crests  13  white runs 18.2 m (42.7) in 7.8 s  along 3.3 m/s (1.5-8.5)  over ground 23 km/h (19-39)  each second: stalled 4 %, too fast 7 %  crest 5.5 m/s  pieces 7.0  H 1.31
-medium    up +x    crests  13  white runs 26.5 m (46.7) in 3.0 s  along 8.8 m/s (2.9-13.6)  over ground 38 km/h (19-55)  each second: stalled 0 %, too fast 50 %  crest 5.4 m/s  pieces 4.0  H 1.28
-medium    mid -x   crests  21  white runs 22.7 m (51.1) in 5.2 s  along 6.5 m/s (2.3-11.1)  over ground 30 km/h (9-43)  each second: stalled 5 %, too fast 32 %  crest 4.9 m/s  pieces 5.0  H 1.62
-medium    mid +x   crests  10  white runs 44.8 m (54.6) in 11.2 s  along 4.2 m/s (2.9-4.9)  over ground 27 km/h (24-29)  each second: stalled 0 %, too fast 6 %  crest 6.3 m/s  pieces 4.0  H 1.86
-medium    right -x crests   6  white runs 18.0 m (21.3) in 13.7 s  along 1.3 m/s (1.2-1.6)  over ground 21 km/h (19-22)  each second: stalled 21 %, too fast 0 %  crest 5.8 m/s  pieces 4.0  H 2.10
-medium    right +x crests  11  white runs 16.0 m (21.1) in 2.6 s  along 6.2 m/s (2.6-10.5)  over ground 30 km/h (19-40)  each second: stalled 0 %, too fast 31 %  crest 4.4 m/s  pieces 3.0  H 1.91
+medium    start -x crests  13  white runs 18.2 m (42.7) in 7.8 s  along 3.3 m/s (1.5-8.5)  over ground 23 km/h (19-39)  each second: stalled 4 %, too fast 7 %  crest 5.5 m/s  pieces 7.0  H 1.31
+medium    start +x crests  13  white runs 26.5 m (46.7) in 3.0 s  along 8.8 m/s (2.9-13.6)  over ground 38 km/h (19-55)  each second: stalled 0 %, too fast 50 %  crest 5.4 m/s  pieces 4.0  H 1.28
+medium    far -x   crests  21  white runs 22.7 m (51.1) in 5.2 s  along 6.5 m/s (2.3-11.1)  over ground 30 km/h (9-43)  each second: stalled 5 %, too fast 32 %  crest 4.9 m/s  pieces 5.0  H 1.62
+medium    far +x   crests  10  white runs 44.8 m (54.6) in 11.2 s  along 4.2 m/s (2.9-4.9)  over ground 27 km/h (24-29)  each second: stalled 0 %, too fast 6 %  crest 6.3 m/s  pieces 4.0  H 1.86
+medium    mid -x   crests   6  white runs 18.0 m (21.3) in 13.7 s  along 1.3 m/s (1.2-1.6)  over ground 21 km/h (19-22)  each second: stalled 21 %, too fast 0 %  crest 5.8 m/s  pieces 4.0  H 2.10
+medium    mid +x   crests  11  white runs 16.0 m (21.1) in 2.6 s  along 6.2 m/s (2.6-10.5)  over ground 30 km/h (19-40)  each second: stalled 0 %, too fast 31 %  crest 4.4 m/s  pieces 3.0  H 1.91
 big       bowl     crests   7  white runs 37.0 m (46.4) in 8.0 s  along 3.8 m/s (2.8-6.2)  over ground 28 km/h (27-34)  each second: stalled 38 %, too fast 0 %  crest 6.9 m/s  pieces 1.0  H 2.12
-big       up -x    crests  11  white runs 36.0 m (61.4) in 9.4 s  along 4.1 m/s (2.8-7.6)  over ground 27 km/h (25-37)  each second: stalled 0 %, too fast 5 %  crest 6.6 m/s  pieces 3.0  H 1.80
-big       up +x    crests  16  white runs 22.7 m (49.6) in 2.5 s  along 9.0 m/s (3.4-14.7)  over ground 41 km/h (22-63)  each second: stalled 0 %, too fast 58 %  crest 7.3 m/s  pieces 3.0  H 2.00
-big       mid -x   crests  14  white runs 39.6 m (49.0) in 5.4 s  along 6.4 m/s (3.1-12.5)  over ground 35 km/h (24-50)  each second: stalled 30 %, too fast 38 %  crest 6.4 m/s  pieces 6.0  H 2.47
-big       mid +x   crests  12  white runs 49.5 m (55.3) in 7.9 s  along 5.4 m/s (1.2-11.0)  over ground 31 km/h (25-47)  each second: stalled 6 %, too fast 29 %  crest 7.2 m/s  pieces 3.0  H 2.73
-big       right -x crests   8  white runs 14.4 m (21.3) in 1.7 s  along 9.0 m/s (5.4-10.4)  over ground 41 km/h (30-44)  each second: stalled 0 %, too fast 78 %  crest 6.6 m/s  pieces 2.0  H 2.54
-big       right +x crests  11  white runs 19.0 m (20.9) in 1.4 s  along 13.0 m/s (4.5-15.3)  over ground 49 km/h (21-61)  each second: stalled 0 %, too fast 100 %  crest 5.6 m/s  pieces 3.0  H 2.20
+big       start -x crests  11  white runs 36.0 m (61.4) in 9.4 s  along 4.1 m/s (2.8-7.6)  over ground 27 km/h (25-37)  each second: stalled 0 %, too fast 5 %  crest 6.6 m/s  pieces 3.0  H 1.80
+big       start +x crests  16  white runs 22.7 m (49.6) in 2.5 s  along 9.0 m/s (3.4-14.7)  over ground 41 km/h (22-63)  each second: stalled 0 %, too fast 58 %  crest 7.3 m/s  pieces 3.0  H 2.00
+big       far -x   crests  14  white runs 39.6 m (49.0) in 5.4 s  along 6.4 m/s (3.1-12.5)  over ground 35 km/h (24-50)  each second: stalled 30 %, too fast 38 %  crest 6.4 m/s  pieces 6.0  H 2.47
+big       far +x   crests  12  white runs 49.5 m (55.3) in 7.9 s  along 5.4 m/s (1.2-11.0)  over ground 31 km/h (25-47)  each second: stalled 6 %, too fast 29 %  crest 7.2 m/s  pieces 3.0  H 2.73
+big       mid -x   crests   8  white runs 14.4 m (21.3) in 1.7 s  along 9.0 m/s (5.4-10.4)  over ground 41 km/h (30-44)  each second: stalled 0 %, too fast 78 %  crest 6.6 m/s  pieces 2.0  H 2.54
+big       mid +x   crests  11  white runs 19.0 m (20.9) in 1.4 s  along 13.0 m/s (4.5-15.3)  over ground 49 km/h (21-61)  each second: stalled 0 %, too fast 100 %  crest 5.6 m/s  pieces 3.0  H 2.20
