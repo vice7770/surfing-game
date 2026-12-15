@@ -283,3 +283,11 @@ Sea 1, 40 rides an arm, run-aways / balance falls / stalls / falls before 2 s; t
 
 The heading after the stick is let go is read beside the lines and said first: an ask of 35° turns less there by its size alone, and Vicente has to choose that with eyes open.
 
+### Four more arms, written at 23:34 UTC before any of their rides (read by then: `Ga40` and `Ga35` on seas 1 and 4, `Lc40` and `Lc35` on seas 1 to 4)
+
+`Ga35` gives up the end of a long turn: a second after the stick is let go its board is 9 and 15° less round (seas 1 and 4), because the lean stays at 35° where today's runs on to 50 or 60. The law says why 35 is enough early and not late [C] (the steady turn it allows):
+at 11 m/s a 35° lean already asks 0.10 rad of the ankle and 50° asks 0.19 of its 0.25; at 9 to 10 m/s 50° asks 0.02 to 0.05. In the 2 s turn the board goes 10.7 m/s at +1.5 s and 9.9 m/s at +2.0 s. So the ask can go deeper as the board slows.
+
+- `Gs45`: at most 35° from 11 m/s up, 45° from 10 m/s down, straight between. `Gs42`: 37 and 42°. `Gs50`: 35° at 11 m/s, 50° at 9.5. `Ga38`: 38° at every speed, the plain middle.
+- **What I expect:** `Gs45` keeps `Ga35`'s falls within 2 balance falls a sea and gives back at least half of the turn it loses after the release. If it falls like `Ga40`, depth itself is the cost and Vicente has to choose the angle.
+

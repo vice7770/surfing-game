@@ -3,7 +3,7 @@
 //       (`seaRecord.ts`); a wave on which nobody stands is dropped. The rides are the probe's own, unchanged.
 //   (2) `RIDE_SEA=<folder>`: no sea is stepped. The riders ride the recorded waves (`RIDE_WAVES=2,5` for some of them), on the
 //       game's own sampling code. A ride that reads water outside the recording is stopped and writes a `left` row.
-//   (3) `&only=` takes one more value, `S`: the straight ride (`hisway`).
+//   (3) `&only=` takes three more values: `S`, the straight ride (`hisway`); `N` and `K`, the 1 s stick left and right in the normal stance and in Crouch (`none:`, `crouch:`).
 //   (4) `&pol=<name>`, a variant's own key: that variant's riders take the balance settings of that name in the JSON file `POL`
 //       (`policy.ts`).
 //   (5) `SLIM=on`: no row per step. Each ride writes one `ride` row at the end: the stick, the heading, the board's roll, the
@@ -1972,8 +1972,8 @@ function organicMode(): void {
     if (kneeY !== undefined && !(kneeY > 0 && kneeY <= 1)) throw new Error(`variant ${entry}: kneeY must be in (0, 1]`);
     const onlyRaw = new URLSearchParams(vSearch).get('only');
     // The felt-lean round (header, 3): `TT` and `CL`.
-    const ONLY: Record<string, string[]> = { LR: ['hisway:left', 'hisway:right'], TT: ['hisway:left', 'hisway:right', 'hisway:rev', 'hisway:revR'], CL: ['hisway:climb', 'hisway:climb1'], S: ['hisway'] };
-    if (onlyRaw !== null && !(onlyRaw in ONLY)) throw new Error(`variant ${entry}: only=LR, TT, CL or S`);
+    const ONLY: Record<string, string[]> = { LR: ['hisway:left', 'hisway:right'], TT: ['hisway:left', 'hisway:right', 'hisway:rev', 'hisway:revR'], CL: ['hisway:climb', 'hisway:climb1'], S: ['hisway'], N: ['none:left', 'none:right'], K: ['crouch:left', 'crouch:right'] };
+    if (onlyRaw !== null && !(onlyRaw in ONLY)) throw new Error(`variant ${entry}: only=LR, TT, CL, S, N or K`);
     const only = onlyRaw === null ? undefined : ONLY[onlyRaw];
     // The felt-lean round (header, 4): `&lq=on`, this variant's `lq` row.
     const polRaw = new URLSearchParams(vSearch).get('pol');
