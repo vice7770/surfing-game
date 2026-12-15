@@ -131,8 +131,13 @@ every stance. How far it turns and how fast the legs rise come after that.
 - **The old surfer's S-turn gains in section 2 are for a slower rhythm:** one change of side a second, with a crouch at
   each. The clip changes sides about twice a second and folds once for each up and down. The closer test is the pump
   track in `src/physics/pumping.test.ts`: +0.29 m/s a pump timed right and −0.23 timed wrong (old surfer, still water).
-- **The slow rise from Compress was read from the code, not measured.** It has been timed on flat water since, and it is
-  not slow (section 2). No saved wave ride lets Compress go. Step 1's stance table will time it on waves.
+- **The rise from Compress takes about 0.5 s on the wave,** against the 0.36 s of section 2's flat water (added 2026-12-15,
+  17:56 UTC). This is my quick reading of the stance table's first seed: Compress let go at 1.0 s, 15 rides on 5 waves, and
+  the same 90 % of the way.
+  - On 12 of the 15 rides a limit in the code holds the rise to 0.59 m/s, so that the feet stay loaded.
+  - The balance switches that limit off when it bends the knees a little itself. That happens on flat water. On the wave it
+    happened on one wave of the five, in rides that fall within 1.7 s of the stand whether Compress is let go or not.
+  - The table's own count on three seeds will settle it.
 
 *How it was read.* The table: the stability report's 1 s turns with `fastRail` (14 to 18 pairs of rides). The heading is
 summed from the board's yaw rate, which reads 1 to 2° high at 1.0 s. His address: 3.9z phase 2's 1 s turns, 22 to 26
