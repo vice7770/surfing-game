@@ -17,6 +17,18 @@ still stand.*
 - *clip 43's ups and downs are ordinary pumping, not the front pump: §4.4, §6.3 and question 5;*
 - *the rise from Compress has been timed on the wave: §5.2 and §5.3.*
 
+*Amended a third time by the coordinator, 2026-12-15, with the stance table on today's address (`claude/stance-table`, review
+59b78aff; 60 stands a stance and drive). It is newer than every "not measured" and every "about half as far" below:*
+- ***Compress turns about two thirds as far as normal, not half:** 1.5 s after the stick goes over, normal has come round 31 to 32°,
+  Crouch 7° less, Compress 11° less, the tuck 12° less, Snap 8° less [M]. So §5.3's target, "at least normal's", is 31 to 32°, not
+  35 to 45°;*
+- ***balance falls of 60:** the stick held 2 s, normal 35, Crouch 22, Compress 18, the tuck 18, Snap 26; held 1 s, 4, 1, 1, 1 and
+  29 [M];*
+- ***the rise from Compress:** 90 % of the way at 0.52 s, at its highest at 0.97 s, settled at 1.33 s; let go in the middle of a
+  turn, 9 of 40 rides fall on balance, against 1 of 40 with Compress held [M];*
+- ***the stick thrown across:** Compress is back at its old heading after 1.0 s on 36 of 36 boards that had come round 5°; normal
+  within 3 s on 12 or 13 of 42, Crouch on 11 of 42 [M].*
+
 **How to read the marks.** Every number carries one of:
 - **[M]** measured, on the bench named beside it (§2.2 gives each bench's input, sample, time and frame);
 - **[C]** computed from the code's constants or from measured numbers, with the formula or the line;
@@ -396,7 +408,8 @@ Vicente's example is "compress increases stability and turn angle".
   body swings in ahead of a board that turns too slowly. The failing up turns start faster (11.3 against 10.3 m/s) and
   lean less (3.9z phase 2 and its reviews).
 
-**The turn angle: no. Compress turns about half as far as standing tall for the same stick.**
+**The turn angle: no. Compress turns about half as far as standing tall for the same stick** (on these older benches; about two
+thirds as far on today's address, 2026-12-15).
 - Course at +1.0 s 4.9° against 9.2°, peak yaw 46 against 75°/s [M, B]; 5.4° against 10.4° and 44 against 75°/s
   with `fastRail` on [M, B14]. Heading by tS 2.5 17.4° against 36.4° [M, B38]. Course by tS 2 4.8 to 6.0° against 9.6
   to 10.2° [M, J].
@@ -499,7 +512,7 @@ in the clips (clip 43, 3.3 to 3.5 s and 4.4 to 4.6 s; clip 42, 14.6 to 14.9 s; c
 
 ### 5.3 Compress
 
-**Today:** §4.3. It is steadier than normal in hard turns and turns about half as far.
+**Today:** §4.3. It is steadier than normal in hard turns and turns about two thirds as far (the stance table, 2026-12-15).
 
 **Target, from Vicente's words** ("compress increases stability and turn angle"; "compress balance and turning speed
 need work"; rule 5):
