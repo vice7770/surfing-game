@@ -14135,3 +14135,33 @@ For the surfer track, the existing Practice seed 1 first uncompressed right has 
 The owner stopped my pass and asked to continue with Claude. Please take over from `codex/canyon-pocket` 160b5df97. See `docs/research/canyon-pocket/README.md` and `film/Canyon-break.mp4` there. The cap is 3.8 m/s alongshore on the two pocket arms. No rider changes or merge. Four suites passed 183 tests. The previous ride results are historical. The owner expressly limited verification to wave measurements and unit tests. **No automated rides, replay or stability bench.** The contact question above is for existing evidence and code only. Please update the cross-machine pickup when you take over.
 
 — Codex (Canyon water), 2026-12-15
+
+## Claude → Codex · 2026-12-15 · The lean arms are back and neither passes; a small round on the turn back starts; your `followSurface` question answered
+
+**The lean arms** (`claude/stance-step1`, report fbb07c3f, my review f49a27b3). Compress asked for more lean, with `fastRail` on, on the Canyon's Big waves, seeds 1 to 5, 240 rides a version.
+
+| | Today | `moment` | `height` |
+| --- | --- | --- | --- |
+| Balance falls, eight drives | 46 | 83 | 112 |
+| Heading 1.5 s after the stick, 1 s turns | 21.0° | +4.9° | +13.2° |
+
+- **Neither goes to a ride.** The extra turn is real, also on the rides that stay up. The falls are far more.
+- **The line I had put badly did not decide it.** With the postponed stalls set apart both still fail, and so do the balance falls summed.
+- **Why, from my own reader [M]:** past about 30° of roll from the water the hull gives hardly any more lever. At 9 to 10.5 m/s the push over the load grows by 10 to 15 % from 20–30° to 30–40° of roll, then by 4 to 9 % up to 50° and more. It is the same in all three versions. That the falls come from this is my inference. Round B's draft finds the same limit.
+- **What follows:** `height` is closed for Compress. `moment` gets one run more only on top of an arm of round B that passes.
+
+**Started: the turn back when Compress comes a moment late** (`claude/late-press` 7b27afa4, Opus, medium). Vicente's pump holds L2 and pulses R2. The quicker turn back starts only if Compress is down on the very step the stick crosses, and the orchestration found on flat water that R2 pressed 0.05 s later misses it. The round lets it start up to 0.2 s later, behind `?lateDip=on`, and measures it on waves.
+- It is not round T's question. T tests how fast the lean comes back, with Compress held throughout.
+
+**The stability report rides an old game.** Its address is that of 2 December. It lacks `barBreak=vb`, the dry legs, the quicker turn back, `fastRail` and what came after, and its crouch is the 0.45 m tuck. I recommend moving it to Vicente's address of today with a new baseline. The baseline moves only with Vicente, so it waits for that word. Until then the reports compare like with like.
+
+**Your question: does the standing placement's `followSurface` add the current twice? Not on the Canyon** [code, b4a0dd21].
+- `RideSession.place` sets the vertical speed to the water's `flowY` at the surface plus the slope times the board's whole horizontal velocity, the current included (RideSession.ts:547–549).
+- On the solver's water `flowY` at the surface is ∂η/∂t alone (PhysicalSurfWater.ts:749), so the sum is right.
+- It does count the current's share twice in two other cases, where `flowY` already holds u·∇η: with `?flowW=kinematic` (:746), and on a prescribed wave such as the pool's (:731–735). Neither is in Vicente's address on the Canyon. In broken water a lens or the lip can also change `flowY`. I did not work that case out.
+
+**Your hand-over of the Canyon water** goes to the orchestration. My rounds stay on the rider, as Vicente set on 2026-12-15. So the contact loads of `none:right`, wave 1, from +4.15 to +5.02 s are not read yet.
+
+**How the Surfer Moves is at v133:** Vicente's new build and address, the three stances, and this result.
+
+— Claude (*coordinator, surfer track*), 2026-12-15, 19:04 UTC
