@@ -5,7 +5,8 @@
  * water has no unit to spare). Programs built without the pocket are byte for byte what they were.
  */
 import {
-  AHEAD, BACK_FAR, BACK_NEAR, EDGE_DOWN, EDGE_UP, POCKET_HEAD, POCKET_LANES, POCKET_LANE_SPACING, POCKET_LANE_STRIDE, POCKET_SLOTS, POCKET_SLOT_FLOATS,
+  AHEAD, BACK, EDGE_DOWN, EDGE_UP, POCKET_HEAD, POCKET_LANES, POCKET_LANE_SPACING, POCKET_LANE_STRIDE, POCKET_SLOTS, POCKET_SLOT_FLOATS,
+  SMOOTH_FADE, SMOOTH_FROM, SMOOTH_HALF,
 } from '../../wave/pocketMap';
 
 /** Whether this session's sea has the pocket: set when a session starts, read when its programs are built. */
@@ -13,7 +14,7 @@ export const pocketLook = { on: false };
 
 export const pocketProgramKey = (): string => (pocketLook.on ? '-pocket' : '');
 
-/** The lanes as the programs read them: every slot's head, then every lane (two vec4 each). */
+/** The lanes as the programs read them: every slot's head, then every lane (one vec4 each). */
 export function createPocketUniforms(): { pocketHead: { value: Float32Array }; pocketLane: { value: Float32Array } } {
   return {
     pocketHead: { value: new Float32Array(POCKET_SLOTS * 4) },
@@ -34,27 +35,28 @@ export function uploadPocket(uniforms: { pocketHead: { value: Float32Array }; po
 
 const f = (value: number): string => (Number.isInteger(value) ? value.toFixed(1) : String(value));
 
-/** `PocketMap.shiftAt` in GLSL: `pocketShift( xz )` is (s, ∂s/∂x, ∂s/∂z) for the water whose own place is xz. */
+/** `PocketMap.shiftAt` in GLSL: `pocketShift( xz )` is (s, ∂s/∂x, ∂s/∂z, the smoothing's share) for the water whose own place is xz. */
 export const pocketPars = /* glsl */ `
 uniform vec4 pocketHead[ ${POCKET_SLOTS} ];
-uniform vec4 pocketLane[ ${POCKET_SLOTS * POCKET_LANES * 2} ];
+uniform vec4 pocketLane[ ${POCKET_SLOTS * POCKET_LANES} ];
 float pocketSmooth( float t ) { t = clamp( t, 0.0, 1.0 ); return t * t * ( 3.0 - 2.0 * t ); }
 float pocketSmoothSlope( float t ) { return t <= 0.0 || t >= 1.0 ? 0.0 : 6.0 * t * ( 1.0 - t ); }
 float pocketRamp( float t ) { return t <= 0.0 ? 0.0 : ( t >= 1.0 ? t - 0.5 : t * t * t * ( 1.0 - 0.5 * t ) ); }
-vec2 pocketLaneShift( float u, float k, float up, float down, float beta ) {
+vec3 pocketLaneShift( float u, float k, float up, float down ) {
   float a = ( down - u ) / ${f(EDGE_DOWN)} + 0.5;
   float b = ( u + up ) / ${f(EDGE_UP)} + 0.5;
   float held = down - ${f(EDGE_DOWN)} * pocketRamp( a ) - up + ${f(EDGE_UP)} * pocketRamp( b ) - u;
   float window = pocketSmooth( a ) + pocketSmooth( b ) - 1.0;
   float behind = - up - u;
-  float back = beta * pocketSmooth( behind / ${f(BACK_NEAR)} ) + ( 1.0 - beta ) * pocketSmooth( behind / ${f(BACK_FAR)} );
-  float backSlope = - ( beta * pocketSmoothSlope( behind / ${f(BACK_NEAR)} ) / ${f(BACK_NEAR)} + ( 1.0 - beta ) * pocketSmoothSlope( behind / ${f(BACK_FAR)} ) / ${f(BACK_FAR)} );
+  float back = pocketSmooth( behind / ${f(BACK)} );
+  float backSlope = - pocketSmoothSlope( behind / ${f(BACK)} ) / ${f(BACK)};
   float front = pocketSmooth( ( u - down ) / ${f(AHEAD)} );
   float frontSlope = pocketSmoothSlope( ( u - down ) / ${f(AHEAD)} ) / ${f(AHEAD)};
-  return - k * vec2( held + up * back - down * front, window + up * backSlope - down * frontSlope );
+  float share = min( 1.0, k / ${f(SMOOTH_FROM)} ) * pocketSmooth( ( u + up + 1.0 + ${f(SMOOTH_FADE)} ) / ${f(SMOOTH_FADE)} ) * pocketSmooth( ( down + 2.0 + ${f(SMOOTH_FADE)} - u ) / ${f(SMOOTH_FADE)} );
+  return vec3( - k * ( held + up * back - down * front ), - k * ( window + up * backSlope - down * frontSlope ), share );
 }
-vec3 pocketShift( vec2 xz ) {
-  vec3 total = vec3( 0.0 );
+vec4 pocketShift( vec2 xz ) {
+  vec4 total = vec4( 0.0 );
   for ( int slot = 0; slot < ${POCKET_SLOTS}; slot ++ ) {
     vec4 head = pocketHead[ slot ];
     if ( head.y < 0.5 || xz.y < head.z || xz.y > head.w ) continue;
@@ -69,26 +71,30 @@ vec3 pocketShift( vec2 xz ) {
     for ( int n = 0; n < 4; n ++ ) {
       float lane = i - 1.0 + float( n );
       if ( lane < 0.0 || lane > head.y - 0.5 ) continue;
-      int o = ( slot * ${POCKET_LANES} + int( lane ) ) * 2;
-      vec4 p = pocketLane[ o ];
+      vec4 p = pocketLane[ slot * ${POCKET_LANES} + int( lane ) ];
       if ( p.y <= 0.0 ) continue;
-      vec2 s = pocketLaneShift( xz.y - p.x, p.y, p.z, p.w, pocketLane[ o + 1 ].x );
-      total += vec3( w[ n ] * s.x, dw[ n ] * s.x, w[ n ] * s.y );
+      vec3 s = pocketLaneShift( xz.y - p.x, p.y, p.z, p.w );
+      total += vec4( w[ n ] * s.x, dw[ n ] * s.x, w[ n ] * s.y, w[ n ] * s.z );
     }
   }
+  total.w = min( 1.0, total.w );
   return total;
 }
-/** The sea's own slope (∂η/∂x, ∂η/∂z) at xz, as it is where that water is drawn. */
-vec2 pocketSlope( vec2 xz, vec2 slope ) {
-  vec3 p = pocketShift( xz );
+/** The sea's own slope (∂η/∂x, ∂η/∂z) carried through the map p (a pocketShift): as it is where that water is drawn. */
+vec2 pocketSlope( vec4 p, vec2 slope ) {
   float across = slope.y / ( 1.0 + p.z );
   return vec2( slope.x - across * p.y, across );
 }
 `;
 
+/** GLSL: `sample` (a cubic's height and slopes at `xz`, read by `cubic`) smoothed by the map `p`'s share, as `PhysicalSurfWater` smooths it. */
+const smoothed = (sample: string, cubic: string, xz: string, p: string): string =>
+  `if ( ${p}.w > 0.0 ) ${sample} = mix( ${sample}, 0.5 * ( ${cubic}( ${xz} - vec2( 0.0, ${f(SMOOTH_HALF)} ) ) + ${cubic}( ${xz} + vec2( 0.0, ${f(SMOOTH_HALF)} ) ) ), ${p}.w );`;
+
 const SKIRT_LINE = 'vWaterSkirt = skirt;';
 const CLASSIC_WORLD_LINE = 'vWaterWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;';
 const SLOPE_LINE = 'waterSurfaceSlope = waterSurfaceSample.yz;';
+const HEIGHT_LINE = 'float waterHeight = waterCubicSample.x;';
 
 /**
  * The water's own programs with the pocket. `vWaterWorld` stays the water's own place, so its foam, its flow, its band
@@ -97,12 +103,18 @@ const SLOPE_LINE = 'waterSurfaceSlope = waterSurfaceSample.yz;';
 export function withPocketWater(shader: { vertexShader: string; fragmentShader: string }): void {
   const vertexLine = shader.vertexShader.includes(SKIRT_LINE) ? SKIRT_LINE : CLASSIC_WORLD_LINE;
   if (!shader.vertexShader.includes(vertexLine)) throw new Error('The water needs its vertex line for the pocket');
+  const rich = shader.vertexShader.includes(HEIGHT_LINE);
   shader.vertexShader = shader.vertexShader
     .replace('#include <common>', `#include <common>\n${pocketPars}\nvarying float vPocketShift;`)
-    .replace(vertexLine, `${vertexLine}\nvPocketShift = pocketShift( vWaterWorld.xz ).x;\ntransformed.z += vPocketShift;`);
+    .replace(vertexLine, `${vertexLine}\nvPocketShift = ${rich ? 'pocketAt.x' : 'pocketShift( vWaterWorld.xz ).x'};\ntransformed.z += vPocketShift;`);
+  // Rich: the height the vertex is lifted to is the smoothed one, as the board's is.
+  if (rich) {
+    shader.vertexShader = shader.vertexShader.replace(HEIGHT_LINE,
+      `vec4 pocketAt = pocketShift( waterXZ );\n${smoothed('waterCubicSample', 'waterCarvedCubic', 'waterXZ', 'pocketAt')}\n${HEIGHT_LINE}`);
+  }
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', `#include <common>\n${pocketPars}\nvarying float vPocketShift;`)
-    .split(SLOPE_LINE).join(`waterSurfaceSample.yz = pocketSlope( vWaterWorld.xz, waterSurfaceSample.yz );\n  ${SLOPE_LINE}`);
+    .split(SLOPE_LINE).join(`vec4 pocketAt = pocketShift( vWaterWorld.xz );\n  ${smoothed('waterSurfaceSample', 'waterCarvedCubic', 'vWaterWorld.xz', 'pocketAt')}\n  waterSurfaceSample.yz = pocketSlope( pocketAt, waterSurfaceSample.yz );\n  ${SLOPE_LINE}`);
 }
 
 /** A mesh placed on the water (the roller's front, the curl): its vertex moved with the water whose place is `xz`. */

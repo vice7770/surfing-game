@@ -13,7 +13,8 @@ import { PerspectiveCamera } from 'three';
 import type { PhysicalSettings } from '../game/PhysicalMode';
 import { LocalSurfZone } from '../game/SurfZoneHost';
 import type { SurfZoneConfig } from '../wave/SurfZoneSimulation';
-import { breathe } from './devStepping';
+import { POCKET_HEAD, POCKET_LANE_SPACING, POCKET_LANE_STRIDE, POCKET_SLOTS, POCKET_SLOT_FLOATS } from '../wave/pocketMap';
+import { advance, breathe } from './devStepping';
 import type { RecordingHooks } from './rideRecorder';
 
 const FPS = 30;
@@ -40,7 +41,35 @@ export async function filmPocket(hooks: RecordingHooks, settings: PhysicalSettin
     await (hooks.start as (s: PhysicalSettings, o?: Partial<SurfZoneConfig>, scene?: { rider?: boolean }) => Promise<void>)(settings, overrides, { rider: false });
     (hooks as unknown as { setTimeOfDay?: (time: string) => void }).setTimeOfDay?.('midday');
     const host = hooks.mode.host;
-    if (!(host instanceof LocalSurfZone)) throw new Error('Film with inpage and the processor\'s water');
+    if (!host) throw new Error('No sea');
+    // `&compute=gpu` (the sea in the game's worker, on the graphics card when it has one): no film, a check that the pocket
+    // is alive there, with one still.
+    if (!(host instanceof LocalSurfZone)) {
+      const until = Number(params.get('filmTo') ?? 1900);
+      hooks.resize(1280, 720);
+      while (Math.round(host.snapshot.status.seaTime / STEP) < until) await advance(hooks, 12, { paddle: false, popUp: false, steer: 0 });
+      const { status, pocket: lanes } = host.snapshot;
+      const slots: unknown[] = [];
+      for (let slot = 0; slot < POCKET_SLOTS; slot += 1) {
+        const head = slot * POCKET_SLOT_FLOATS, lanesIn = lanes[head + 1];
+        let most = 0, at = Number.NaN, pivot = Number.NaN;
+        for (let i = 0; i < lanesIn; i += 1) {
+          const o = head + POCKET_HEAD + i * POCKET_LANE_STRIDE;
+          if (lanes[o + 1] > most) { most = lanes[o + 1]; at = lanes[head] + i * POCKET_LANE_SPACING; pivot = lanes[o]; }
+        }
+        slots.push({ slot, lanes: lanesIn, most, at, pivot });
+      }
+      const time = status.seaTime, crestZ = -106.75 + 5.6 * (time - 27.5);
+      const camera = new PerspectiveCamera(52, 16 / 9, 0.1, 3000);
+      camera.position.set(-146, 10, crestZ + 46);
+      camera.lookAt(-146, 0, crestZ);
+      camera.updateMatrixWorld();
+      hooks.render(1 / FPS, camera);
+      const blob = await new Promise<Blob | null>((resolve) => hooks.canvas.toBlob(resolve, 'image/jpeg', 0.95));
+      if (blob) await post(`/upload?name=${name}-device-tick-${Math.round(time / STEP)}.jpg`, blob);
+      await log({ finished: true, device: true, compute: status.compute, note: status.deviceNote ?? null, time, lanesLength: lanes.length, slots });
+      return;
+    }
     const sim = host.runner.simulation;
     const solver = sim.solver;
     const tick = () => Math.round(solver.time / STEP);

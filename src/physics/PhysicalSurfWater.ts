@@ -1,3 +1,4 @@
+import { SMOOTH_HALF } from '../wave/pocketMap';
 import type { BedMaterial } from '../wave/Bathymetry';
 import { createContactHit, NEAREST, tubeState, type ContactHit, type SweptSurfaceQueries } from '../wave/barrel/sweptContact';
 import { waveNumber } from '../wave/dispersion';
@@ -693,8 +694,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       if (this.options.sweptNearest) this.cellWeights(x, z);
     } else if (contact) this.fromContact(y, out);
     else if (moved) {
-      // The sea's own rise where this water came from, and the map's own motion carried down the face's slope.
-      rise = 0 - (this.gradient(qx, x, source, 'x') + this.gradient(qz, x, source, 'z')) - out.slopeZ * this.options.pocket!.shiftRate(x, source);
+      rise = this.pocketRise(x, z, source, out.surfaceY);
       if (this.sampleTime !== 0 && out.wet) {
         out.surfaceY += rise * this.sampleTime;
         out.waterDepth = depth = Math.max(0, out.surfaceY - bottom);
@@ -812,9 +812,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
         if (this.sampleTime === 0) return moved.surfaceY;
         this.cellWeights(x, source);
         if (!(this.blend(this.solver.h) > WET)) return moved.surfaceY;
-        const { qx, qz } = this.solver;
-        const rise = 0 - (this.gradient(qx, x, source, 'x') + this.gradient(qz, x, source, 'z')) - moved.slopeZ * pocket.shiftRate(x, source);
-        return moved.surfaceY + rise * this.sampleTime;
+        return moved.surfaceY + this.pocketRise(x, z, source, moved.surfaceY) * this.sampleTime;
       }
     }
     const surface = this.plainSurfaceAt(x, z);
@@ -914,6 +912,34 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     const pocket = this.options.pocket;
     const source = pocket?.live ? pocket.map.sourceZ(x, z) : z;
     this.pocketZ = source;
+    // Where the pocket squeezes, the height is the sea's curve smoothed across shore (`SMOOTH_HALF`, pocketMap.ts).
+    const share = source !== z ? pocket!.map.shiftAt(x, source).w : 0;
+    if (share > 0) {
+      const shift = pocket!.map.shiftAt(x, source);
+      const sx = shift.sx, sz = shift.sz;
+      this.cubicAt(x, source - SMOOTH_HALF);
+      let value = this.cubic[0], slopeX = this.cubic[1], slopeZ = this.cubic[2];
+      this.cubicAt(x, source + SMOOTH_HALF);
+      value = 0.5 * (value + this.cubic[0]);
+      slopeX = 0.5 * (slopeX + this.cubic[1]);
+      slopeZ = 0.5 * (slopeZ + this.cubic[2]);
+      if (share < 1) {
+        this.cubicAt(x, source);
+        value = this.cubic[0] + share * (value - this.cubic[0]);
+        slopeX = this.cubic[1] + share * (slopeX - this.cubic[1]);
+        slopeZ = this.cubic[2] + share * (slopeZ - this.cubic[2]);
+      }
+      slopeZ /= 1 + sz;
+      slopeX -= slopeZ * sx;
+      const length = Math.hypot(slopeX, 1, slopeZ);
+      out.surfaceY = value;
+      out.slopeX = slopeX;
+      out.slopeZ = slopeZ;
+      out.normalX = -slopeX / length;
+      out.normalY = 1 / length;
+      out.normalZ = -slopeZ / length;
+      return;
+    }
     const { gx, gz } = this.gatherNodes(x, source);
     const tx = gx - Math.floor(gx);
     const tz = gz - Math.floor(gz);
@@ -948,6 +974,56 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     out.normalY = 1 / length;
     out.normalZ = -slopeZ / length;
   }
+
+  /**
+   * The steep pocket's surface's upward speed at (x, z), m/s, `height` being its height there now and `source` where that
+   * water is the sea's own from. One step ago the water here was the sea's own from `before` (the last step's lanes), so
+   * the height then is the sea's surface there now, rolled back by the sea's own rise; the speed is the difference over
+   * the step. The map moves its source a fifth of a metre a step down a curved face: a slope times a speed misses that.
+   */
+  private pocketRise(x: number, z: number, source: number, height: number): number {
+    const pocket = this.options.pocket!;
+    const { qx, qz } = this.solver;
+    const dt = pocket.step;
+    if (!(dt > 0)) return 0 - (this.gradient(qx, x, source, 'x') + this.gradient(qz, x, source, 'z'));
+    const before = pocket.sourceBefore(x, z);
+    const share = pocket.shareBefore;
+    this.cubicAt(x, before);
+    let was = this.cubic[0];
+    if (share > 0) {
+      this.cubicAt(x, before - SMOOTH_HALF);
+      const seaward = this.cubic[0];
+      this.cubicAt(x, before + SMOOTH_HALF);
+      was += share * (0.5 * (seaward + this.cubic[0]) - was);
+    }
+    return (height - was) / dt - (this.gradient(qx, x, before, 'x') + this.gradient(qz, x, before, 'z'));
+  }
+
+  /** The render nodes' cubic at (x, z): its height and its two slopes, in `cubic`. */
+  private cubicAt(x: number, z: number): void {
+    const { nodes, spacing, cubic } = this;
+    const { gx, gz } = this.gatherNodes(x, z);
+    const tx = gx - Math.floor(gx);
+    const tz = gz - Math.floor(gz);
+    const wx = catmullRomWeights(tx);
+    const wz = catmullRomWeights(tz);
+    const dx = catmullRomSlopes(tx);
+    const dz = catmullRomSlopes(tz);
+    let value = 0, slopeX = 0, slopeZ = 0;
+    for (let j = 0; j < 4; j += 1) {
+      for (let i = 0; i < 4; i += 1) {
+        const node = nodes[j * 4 + i];
+        value += wz[j] * wx[i] * node;
+        slopeX += wz[j] * dx[i] * node;
+        slopeZ += dz[j] * wx[i] * node;
+      }
+    }
+    cubic[0] = value;
+    cubic[1] = slopeX / spacing;
+    cubic[2] = slopeZ / spacing;
+  }
+
+  private readonly cubic = [0, 0, 0];
 
   /** The steep pocket: where the last `surface` call's water came from across shore (its own z without the pocket). */
   private pocketZ = 0;

@@ -1,7 +1,7 @@
 import type { ShallowWaterSolver } from './ShallowWaterSolver';
 import type { SpillingFront } from './SpillingFront';
 import {
-  AHEAD, BACK_FAR, BACK_NEAR, EDGE_DOWN, EDGE_UP, MAX_K, POCKET_FLOATS, POCKET_HEAD, POCKET_LANES, POCKET_LANE_SPACING, POCKET_LANE_STRIDE, POCKET_SLOTS,
+  EDGE_DOWN, EDGE_UP, MAX_K, POCKET_FLOATS, POCKET_HEAD, POCKET_LANES, POCKET_LANE_SPACING, POCKET_LANE_STRIDE, POCKET_SLOTS,
   POCKET_SLOT_FLOATS, PocketMap, laneReachAhead, laneReachBack,
 } from './pocketMap';
 
@@ -49,13 +49,38 @@ export function pocketAngle(ahead: number): number {
     + (-2 * t3 + 3 * t2) * POCKET_ANGLE[i + 1][1] + (t3 - t2) * span * ANGLE_SLOPE[i + 1];
 }
 
-/** How far behind and ahead of the front a run keeps lanes, m: the curve's reach and the spline's two spare lanes. */
-const LANES_BEHIND = 13;
+/**
+ * How far behind and ahead of the front a run keeps lanes, m: the curve's reach and the spline's two spare lanes. A lane
+ * squeezes only from `REACH_BEHIND` to `REACH_AHEAD` m, easing in over `REACH_EASE` m inside each end, so a lane enters and
+ * leaves the run with no squeeze whatever the sea's own slope is (on a gentle shoulder the curve's last knots would still ask
+ * for some). On a face of 17° or more, as the right arm's, the curve is under the sea's own there and nothing changes.
+ */
+const LANES_BEHIND = 15;
 const LANES_AHEAD = 19;
-/** The front the pocket sits on closes on the leading piece of foam no faster than this, m/s (the foam itself: 3.8). */
-const CHASE = 8;
-/** A lane's squeeze changes by no more than this a second (the order's 2 % of full strength a 1/60 s step). */
-const K_RATE = 0.7;
+const REACH_BEHIND = 11;
+const REACH_AHEAD = 15;
+const REACH_EASE = [2, 3] as const;
+/**
+ * A piece of foam up to this far ahead of a run's leader joins it, m, and the pocket slides to it. Further ahead it is a new
+ * section of the crest breaking: it starts its own run, whose pocket grows where it is (over `SECTION_RAMP` s, a first
+ * run's over `RUN_RAMP`), and the run behind keeps its own, ending where the new one begins, until the two fronts meet.
+ */
+const JOIN_AHEAD = 6;
+const RUN_RAMP = 1.6;
+const SECTION_RAMP = 1;
+/** Foam moving within this of the leading front keeps the pocket alive, m. */
+const NEAR_LEAD = 8;
+/**
+ * The front the pocket sits on closes on the leading piece of foam no faster than this, m/s (the foam itself: 3.8): a piece
+ * born 7 m ahead has the pocket within a metre in 0.75 s.
+ */
+const CHASE = 12;
+/**
+ * A lane's squeeze changes by no more than this a second: 0.9 % of full strength a 1/60 s step (the order allows 2 %), and
+ * the face's angle then changes by under a degree in 0.05 s, also while a pocket grows, fades or moves to a new leading piece.
+ * Beside foam peeling at its limit the curve asks for 0.33 a second at most, so this binds only in those moments.
+ */
+const K_RATE = 0.35;
 /** Levels (shares of the face's height) the squeeze reaches at full strength, and its cap on the steepest slope, degrees. */
 const LEVEL_UP = 0.86;
 const LEVEL_DOWN = 0.18;
@@ -63,11 +88,13 @@ const CAP_ANGLE = 52;
 /** The pocket needs a face: nothing under `FACE_FROM` m of height, all of it from `FACE_SPAN` m more. */
 const FACE_FROM = 0.7;
 const FACE_SPAN = 0.4;
-/** Seconds the lanes' slow numbers (levels, slope, reaches, the volume's mix) are smoothed over. */
+/** Nothing within `END_KEEP` m of an arm's far end, all of it from `END_FADE` m more (the wave runs out there). */
+const END_KEEP = 4;
+const END_FADE = 9;
+/** Seconds the lanes' slow numbers (levels, slope, reaches) are smoothed over. */
 const TAU_LEVEL = 0.15;
 const TAU_SLOPE = 0.2;
 const TAU_REACH = 0.25;
-const TAU_BETA = 0.4;
 /** Nodes read across shore in a lane: seaward of the crest and shoreward of it. */
 const NODES_BACK = 14;
 const NODES_AHEAD = 18;
@@ -85,7 +112,6 @@ interface Lane {
   pivot: number;
   up: number;
   down: number;
-  beta: number;
   k: number;
   live: boolean;
   stamp: number;
@@ -97,12 +123,18 @@ interface Run {
   way: 1 | -1;
   slot: number;
   start: number;
+  /** Seconds its pocket takes to grow in. */
+  ramp: number;
+  /** When foam last moved at its leading front (or within `NEAR_LEAD` m behind it), and when any of its foam last moved. */
   seen: number;
+  alive: number;
   /** The crest's z at the front, the leading piece's front, and the front the pocket sits on (it closes on `lead`). */
   z: number;
   lead: number;
   front: number;
   strength: number;
+  /** Taken into a run further along the same crest: its own pocket fades out, lane by lane, and then it goes. */
+  absorbed: boolean;
   lanes: Map<number, Lane>;
   fragments: Set<number>;
 }
@@ -147,9 +179,11 @@ export class CanyonPocket {
 
   /**
    * @param arms each arm's peak along shore, m, by group (1: the start peak's, 4: the far peak's)
+   * @param ends each arm's far end along shore, m, by group: the pocket fades out over the arm's last `END_FADE` m
    * @param sides the window's side edges along shore, m: the pocket fades out before them (the edge band mirrors the tank)
    */
-  constructor(private readonly arms: Readonly<Record<number, number>>, private readonly sides: readonly [number, number]) {}
+  constructor(private readonly arms: Readonly<Record<number, number>>, private readonly ends: Readonly<Record<number, number>>,
+    private readonly sides: readonly [number, number]) {}
 
   reset(): void {
     this.runs.length = 0;
@@ -179,44 +213,73 @@ export class CanyonPocket {
       piece.stamp = this.stamp;
       const moving = time - piece.moved < 0.25;
       const column = solver.cellIndex(wave.frontX, solver.zCenters[0]) % solver.nx;
-      let z = Number.NaN;
-      for (let j = 0; j < 10 && !Number.isFinite(z); j += 1) z = wave.crest[column - way * j];
+      // Its crest across shore at its front, or in the nearest column behind it that has one (`at`: where that is along shore).
+      let z = Number.NaN, at = wave.frontX;
+      for (let j = 0; j < 10 && !Number.isFinite(z); j += 1) { z = wave.crest[column - way * j]; at = wave.frontX - way * j; }
       if (!(z < -18 && z > -220)) continue;
-      let run = this.runs.find((a) => a.group === wave.group && (a.fragments.has(wave.id) || Math.abs(a.lead - wave.frontX) < 14)
-        && Math.abs(this.crestLine(a, wave.frontX) - z) < 5);
+      // Its crest's run: any piece behind the run's leading front, or up to `JOIN_AHEAD` m ahead of it, on the run's crest line.
+      // Foam trailing far behind the leader under the white never starts a pocket of its own.
+      let run = this.runs.find((a) => !a.absorbed && a.group === wave.group && (a.fragments.has(wave.id) || (wave.frontX - a.lead) * way < JOIN_AHEAD)
+        && this.onCrest(a, at, z));
       if (!run) {
         if (!moving) continue;
         let slot = -1;
         for (let n = 0; n < POCKET_SLOTS && slot < 0; n += 1) if (!this.runs.some((a) => a.slot === n)) slot = n;
         if (slot < 0) {
           // No slot: a run that has faded to nothing gives its own up.
-          const idle = this.runs.findIndex((a) => a.strength === 0 && time - a.start > 2);
+          const idle = this.runs.findIndex((a) => a.strength === 0 && time - a.start > 2 && !this.lanes[a.slot * POCKET_SLOT_FLOATS + 1]);
           if (idle < 0) continue;
           slot = this.runs[idle].slot;
           this.runs.splice(idle, 1);
         }
-        run = { id: wave.id, group: wave.group, way, slot, start: time, seen: time, z, lead: wave.frontX, front: wave.frontX, strength: 0, lanes: new Map(), fragments: new Set() };
+        const section = this.runs.some((a) => !a.absorbed && a.group === wave.group && this.onCrest(a, at, z));
+        run = { id: wave.id, group: wave.group, way, slot, start: time, ramp: section ? SECTION_RAMP : RUN_RAMP, seen: time, alive: time, z, lead: wave.frontX, front: wave.frontX, strength: 0, absorbed: false, lanes: new Map(), fragments: new Set() };
         this.runs.push(run);
       }
       run.fragments.add(wave.id);
+      if (moving) run.alive = time;
       if ((wave.frontX - run.lead) * way >= -0.5) {
         run.lead = wave.frontX;
-        if (moving) run.seen = time;
         run.z += limit(z - run.z, 10 * dt);
       }
+      // The pocket lives while foam moves at the leading front or close behind it (a leader that has stopped for a moment
+      // while the foam behind closes on it still leads).
+      if (moving && (wave.frontX - run.lead) * way >= -NEAR_LEAD) run.seen = time;
     }
     for (const [id, piece] of this.pieces) if (piece.stamp !== this.stamp) this.pieces.delete(id);
+    // Two runs on one crest whose fronts have met are one: the one further along keeps its pocket and takes the other's
+    // foam; the other's own pocket fades out lane by lane (nothing is dropped at once), and then it goes.
+    for (const b of this.runs) {
+      if (b.absorbed) continue;
+      const a = this.runs.find((other) => other !== b && !other.absorbed && other.group === b.group
+        && (other.lead - b.lead) * b.way >= 0 && (other.lead - b.lead) * b.way < JOIN_AHEAD && (other.lead !== b.lead || other.start < b.start)
+        && this.onCrest(other, b.lead, b.z));
+      if (!a) continue;
+      for (const id of b.fragments) a.fragments.add(id);
+      a.seen = Math.max(a.seen, b.seen);
+      a.alive = Math.max(a.alive, b.alive);
+      b.absorbed = true;
+    }
     this.lanes.fill(0);
     for (let n = this.runs.length - 1; n >= 0; n -= 1) {
       const run = this.runs[n];
       const missed = time - run.seen;
-      if (missed > 3.4) { this.runs.splice(n, 1); continue; }
+      if (run.absorbed) {
+        // Fading out: its lanes hold their place and lose their squeeze at the lanes' own pace.
+        run.strength = 0;
+        this.writeRun(solver, run, this.arms[run.group], dt);
+        if (!this.lanes[run.slot * POCKET_SLOT_FLOATS + 1]) this.runs.splice(n, 1);
+        continue;
+      }
+      // A run whose foam has all stopped goes; one with foam still moving far behind its leader stays, with no pocket,
+      // so that foam cannot start another.
+      if (missed > 3.4 && time - run.alive > 3.4 && !this.before[run.slot * POCKET_SLOT_FLOATS + 1]) { this.runs.splice(n, 1); continue; }
       if (missed > 0.25) run.z += 5 * dt;
       run.front += limit(run.lead - run.front, CHASE * dt);
       const arm = this.arms[run.group];
       // Nothing at the take-off (the first 10 m or so of the arm), nothing by the shore or far out, and a fade once the foam
       // has stopped moving along the wave or is lost.
-      run.strength = smooth((time - run.start) / 1.6) * smooth(((run.front - arm) * run.way - 4) / 7)
+      run.strength = smooth((time - run.start) / run.ramp) * smooth(((run.front - arm) * run.way - 4) / 7)
         * smooth((run.z + 220) / 15) * smooth((-run.z - 18) / 18) * (1 - smooth((missed - 0.8) / 1.6));
       this.writeRun(solver, run, arm, dt);
     }
@@ -232,11 +295,19 @@ export class CanyonPocket {
     // From the lane nearest the front outward, each lane's crest sought from its neighbour's.
     const nearest = Math.min(count - 1, Math.max(0, Math.round((run.front - first) / POCKET_LANE_SPACING)));
     let zMin = Infinity, zMax = -Infinity, seed = run.z;
+    // Another run further along the same crest (a section breaking more than `JOIN_AHEAD` m ahead): this one's pocket ends
+    // before that one's begins, so the two never squeeze the same water.
+    const others = this.runs.filter((other) => other !== run && !other.absorbed && other.group === run.group && (other.front - run.front) * way > 0 && this.onCrest(run, other.lead, other.z));
+    const clip = (x: number): number => {
+      let share = 1;
+      for (const other of others) share = Math.min(share, 1 - Math.min(1, 2 * other.strength) * (1 - smooth(((other.front - x) * way - REACH_BEHIND) / 3)));
+      return share;
+    };
     const write = (index: number): void => {
       const x = first + index * POCKET_LANE_SPACING;
       let lane = run.lanes.get(x);
       if (!lane) {
-        lane = { x, crestZ: Number.NaN, crest: 0, low: 0, slope: 0, steepest: 0, pivot: 0, up: 1, down: 1, beta: 0.5, k: 0, live: false, stamp: 0 };
+        lane = { x, crestZ: Number.NaN, crest: 0, low: 0, slope: 0, steepest: 0, pivot: 0, up: 1, down: 1, k: 0, live: false, stamp: 0 };
         run.lanes.set(x, lane);
       }
       lane.stamp = this.stamp;
@@ -244,7 +315,9 @@ export class CanyonPocket {
       if (lane.live) seed = lane.crestZ;
       const ahead = (x - run.front) * way;
       const inner = index >= 2 && index < count - 2;
-      const gate = run.strength * smooth((lane.crest - lane.low - FACE_FROM) / FACE_SPAN) * smooth(((x - arm) * way - 11) / 6) * smooth((x - this.sides[0] - 6) / 10) * smooth((this.sides[1] - 6 - x) / 10);
+      const gate = run.strength * clip(x) * smooth((ahead + REACH_BEHIND) / REACH_EASE[0]) * smooth((REACH_AHEAD - ahead) / REACH_EASE[1])
+        * smooth((lane.crest - lane.low - FACE_FROM) / FACE_SPAN) * smooth(((x - arm) * way - 11) / 6)
+        * smooth(((this.ends[run.group] - x) * way - END_KEEP) / END_FADE) * smooth((x - this.sides[0] - 6) / 10) * smooth((this.sides[1] - 6 - x) / 10);
       let want = 0;
       if (lane.live && gate > 0 && inner) {
         const target = Math.tan(pocketAngle(ahead) * RAD);
@@ -257,7 +330,6 @@ export class CanyonPocket {
       lanes[o + 1] = lane.k;
       lanes[o + 2] = lane.up;
       lanes[o + 3] = lane.down;
-      lanes[o + 4] = lane.beta;
       if (lane.k > 0) {
         zMin = Math.min(zMin, lane.pivot - laneReachBack(lane.up));
         zMax = Math.max(zMax, lane.pivot + laneReachAhead(lane.down));
@@ -339,43 +411,43 @@ export class CanyonPocket {
     lane.steepest += blend(TAU_SLOPE) * (steepest - lane.steepest);
     lane.up += blend(TAU_REACH) * (pivot - top + 0.5 * EDGE_UP - lane.up);
     lane.down += blend(TAU_REACH) * (bottom - pivot + 0.5 * EDGE_DOWN - lane.down);
-    // The mix of the two reaches behind that keeps the water's volume: ∫ η·∂s/∂z dz = 0, by parts ∫ ∂η/∂z · s dz = 0,
-    // summed over the node intervals with s's parts at their middles.
-    let held = 0, near = 0, far = 0, front = 0;
-    for (let j = 0; j < NODES - 1; j += 1) {
-      const u = zMin + j0 + j + 0.5 - pivot, rise = node[j + 1] - node[j];
-      const a = (lane.down - u) / EDGE_DOWN + 0.5, b = (u + lane.up) / EDGE_UP + 0.5;
-      const ramp = (t: number) => (t <= 0 ? 0 : t >= 1 ? t - 0.5 : t * t * t * (1 - 0.5 * t));
-      held += rise * (lane.down - EDGE_DOWN * ramp(a) - lane.up + EDGE_UP * ramp(b) - u);
-      near += rise * smooth((-lane.up - u) / BACK_NEAR);
-      far += rise * smooth((-lane.up - u) / BACK_FAR);
-      front += rise * smooth((u - lane.down) / AHEAD);
-    }
-    const span = lane.up * (near - far);
-    const beta = Math.abs(span) > 1e-6 ? Math.min(1, Math.max(0, -(held - lane.down * front + lane.up * far) / span)) : 0.5;
-    lane.beta += blend(TAU_BETA) * (beta - lane.beta);
     lane.live = true;
   }
 
   private crossSlope = 0;
 
-  /** A run's crest across shore at x, z: its nearest live lane's, else its crest at the front. */
-  private crestLine(run: Run, x: number): number {
-    let best = run.z, gap = 2.5 * POCKET_LANE_SPACING;
+  /**
+   * Whether a crest at (x, z) is the run's. The crest lies at an angle to the shore, so the run's crest at x is its nearest
+   * live lane's carried along the line through its lanes (about 0.3 m across per metre along before it has lanes): within
+   * 8 m of that, with 0.15 m more for each metre from the lane. Crests follow each other some 40 m apart.
+   */
+  private onCrest(run: Run, x: number, z: number): boolean {
+    let nearest: Lane | undefined, low: Lane | undefined, high: Lane | undefined;
     for (const lane of run.lanes.values()) {
-      if (!lane.live || !(Math.abs(lane.x - x) < gap)) continue;
-      gap = Math.abs(lane.x - x);
-      best = lane.crestZ;
+      if (!lane.live) continue;
+      if (!nearest || Math.abs(lane.x - x) < Math.abs(nearest.x - x)) nearest = lane;
+      if (!low || lane.x < low.x) low = lane;
+      if (!high || lane.x > high.x) high = lane;
     }
-    return best;
+    if (!nearest || !low || !high) return Math.abs(run.z + 0.3 * run.way * (x - run.lead) - z) < 8 + 0.15 * Math.abs(x - run.lead);
+    const slope = high.x - low.x >= 4 ? (high.crestZ - low.crestZ) / (high.x - low.x) : 0.3 * run.way;
+    return Math.abs(nearest.crestZ + slope * (x - nearest.x) - z) < 8 + 0.15 * Math.abs(x - nearest.x);
   }
 
-  /** The surface's own speed across shore at a source point, m/s: how fast the map moves the water drawn there. */
-  shiftRate(x: number, z: number): number {
-    if (!(this.dt > 0)) return 0;
-    const now = this.map.shiftAt(x, z).s;
-    return (now - this.mapBefore.shiftAt(x, z).s) / this.dt;
+  /** The last step's length, s (0 before the first). */
+  get step(): number { return this.dt; }
+
+  /**
+   * Where the water drawn at (x, z) one step ago came from across shore (the last step's lanes), for the surface's own
+   * speed there; `shareBefore` is that map's smoothing share at it.
+   */
+  sourceBefore(x: number, z: number): number {
+    const source = this.mapBefore.sourceZ(x, z);
+    this.shareBefore = source !== z ? this.mapBefore.shiftAt(x, source).w : 0;
+    return source;
   }
+
+  shareBefore = 0;
 
   /** The nearest lane of a live run at x (its crest nearest z), or none. Accepts any joined piece's id. */
   read(x: number, z: number, wave?: number): PocketReading | undefined {
@@ -383,7 +455,7 @@ export class CanyonPocket {
     for (const run of this.runs) {
       if (wave !== undefined && !run.fragments.has(wave)) continue;
       const lane = run.lanes.get(Math.round(x / POCKET_LANE_SPACING) * POCKET_LANE_SPACING);
-      if (!lane || !lane.live || !(Math.abs(lane.pivot - z) < gap)) continue;
+      if (!lane || !lane.live || run.absorbed || !(Math.abs(lane.pivot - z) < gap)) continue;
       gap = Math.abs(lane.pivot - z);
       const ahead = (x - run.front) * run.way;
       best = { wave: run.id, group: run.group, leadX: run.lead, frontX: run.front, ahead, pivotZ: lane.pivot, squeeze: lane.k, angle: pocketAngle(ahead) };

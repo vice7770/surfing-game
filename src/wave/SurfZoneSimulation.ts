@@ -784,8 +784,9 @@ export interface SurfZoneConfig {
    * 'on': the Canyon's steep pocket (`CanyonPocket`, the `?canyonPocket=on` dev switch; version B only, never online): on
    * the start peak's right arm and the far peak's left arm the foam peels no faster than `CanyonPocket.peelSpeed`, and the
    * face beside it is squeezed across shore by a smooth curve of angle against distance from the foam. Off by default.
+   * 'cap' (`?canyonPocket=cap`, for A/Bs): the foam's limit alone, the face left as the sea's own.
    */
-  canyonPocket?: 'on';
+  canyonPocket?: 'on' | 'cap';
   /**
    * The test wave (`?testWave=ride|catch`, the owner's request of 2026-11-20; `TEST_WAVE`): the sea is one regular train of
    * `significantHeight` m waves (the regular wave's height at the Canyon's 5 m swell depth, not an Hs), period
@@ -2344,12 +2345,13 @@ export class SurfZoneSimulation {
         : []);
       if (beachGroups.length) this.beachLook = canyonBars(canyon).map((bar) => bar.x);
       // The steep pocket (`canyonPocket`): version B's two outer arms, whose foam it holds to a speed a surfer can follow.
-      if (config.spot === 'canyon' && config.canyonBed === 'b' && config.canyonPocket === 'on' && !bankGroups && beachGroups.length >= 4) {
+      const pocketArms = config.spot === 'canyon' && config.canyonBed === 'b' && config.canyonPocket !== undefined && !bankGroups && beachGroups.length >= 4;
+      if (pocketArms && config.canyonPocket === 'on') {
         const bars = canyonBars(canyon);
         const width = this.solver.nx * this.solver.dx;
-        this.pocket = new CanyonPocket({ 1: bars[0].x, 4: bars[1].x }, [this.windowXMin, this.windowXMin + width]);
+        this.pocket = new CanyonPocket({ 1: bars[0].x, 4: bars[1].x }, { 1: beachGroups[0].span.from, 4: beachGroups[3].span.to }, [this.windowXMin, this.windowXMin + width]);
       }
-      const groups = this.pocket ? beachGroups.map((arm, i) => (CanyonPocket.onArm(i + 1) ? { ...arm, maxPeelSpeed: CanyonPocket.peelSpeed } : arm)) : beachGroups;
+      const groups = pocketArms ? beachGroups.map((arm, i) => (CanyonPocket.onArm(i + 1) ? { ...arm, maxPeelSpeed: CanyonPocket.peelSpeed } : arm)) : beachGroups;
       this.spilling = new SpillingFront(this.solver, {
         ...SPILLING_FRONT[config.spot],
         // Versions B and A's reef bowl and reef peel +x (canyon-b and before).
