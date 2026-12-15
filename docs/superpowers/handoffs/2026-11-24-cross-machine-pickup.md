@@ -5,6 +5,23 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-15, about 17:10 UTC (surfer track): three more rounds are running beside the lean arms.** Each has its
+  own branch, worktree and raw folder, and reports both falls and turn.
+  - **Round T, the turn's late start:** `claude/turn-start` 89f72a8e (Fable, xhigh). Where do the first 0.4 s go between
+    the stick and the board's yaw, in every stance? Which link would start the turn sooner without first swinging the board
+    the wrong way?
+  - **Round B, the deep turn that runs away:** `claude/deep-turn` f2465808 (Fable, xhigh). Why does a hard turn in Compress
+    sometimes roll on past 45° and fall, when other leans just as deep come back up?
+    - By my quick count that is 21 of the 42 balance falls on the 2 s turn and the climbs. The builder recounts it first.
+  - **The stance table:** `claude/stance-table` 2597e859 (Opus, high). Every stance on the same waves, the rise from
+    Compress first. Measuring only.
+  - **T and B stop at a checkpoint** after the diagnosis. Then up to three designs each, side by side, off by default.
+  - **Processes:** lean arms 2, T 2, B 2, the table 1, the movement score 1. That is the cap of 8.
+  - **Not covered:** the stalls, where the board runs out of speed. They end 124 of the 240 Compress rides I counted, more
+    than any other cause.
+  - **If a quicker start passes,** it also moves the first turn's time, which Vicente has closed twice. It would go to
+    Vicente with that said.
+  - **Records:** consult log `claude/the-record` 0f06e49c; How the Surfer Moves v132.
 - **Status, 2026-12-15, about 17:04 UTC (the orchestration): the waves go to Codex, and Claude's side runs several tests
   at once on turning and balance.** His words are handoff rule 23.
   - **Codex: a steep pocket on the Canyon.** [The work order](2026-12-15-work-order-canyon-pocket-codex.md). What the Canyon
