@@ -5,6 +5,31 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-15, about 03:25 UTC (orchestration): the pool is in his build and Codex's Canyon water is reverted. `claude/ride-look-legs` c885add4 is served on 5193.**
+  - **Commits:** merge 60bc4662 of `codex/pool-surf-parity` (a4286184), then the revert c885add4 (one commit, the water hunks only). It is a fast-forward from b9a1e495.
+  - **Reverted:**
+    - bfd1f99f's feathered lip: `canyonLip.ts` is deleted, and the curl is the plain ragged lip again.
+    - efeb9b45's see-through shallows: the wash is opaque from 7.5 cm again, the sand tint on open water is gone, and the bed under it darkens to 14 cm as before.
+  - **Kept:**
+    - the wind-carried crest spray (now gated by `canyonDetail`);
+    - the draining-foam bubbles and gaps (`beachLace`, and `beachGaps` limited to its foam term);
+    - every whitewater and foam commit (28638d93, 2ab9598f, f6225926);
+    - the sand, wetness, footfalls, Medão and shore work.
+  - **Merge choices:** Codex's first pool commit removes the pool's own controls, framing and prompts, which main had. Every conflict kept that removal, plus his build's lines: the camera lift's pivot, the per-key stance read, the front pump, the balance meter's arguments, the water-light level, the test wave and the sea guard. The orchestration's line check found none of his build's own lines dropped.
+  - **Checks:**
+    - tsc is clean.
+    - vitest: 387/387 after the merge.
+    - vitest after the revert: 64/65. The one failure, keptUniforms' `tubeShade tank`, fails the same way on b9a1e495 (re-run by the orchestration).
+    - AttachedRider, SurfZoneSimulation and SurfZoneRunner: 290 pass, 8 expected-fail, 2 fail. The 2 are SurfZoneRunner's peeling-pool cue tests, which fail identically on Codex's own tip: Codex rewrote the pool cue and did not update them. **For Codex.**
+    - Stability: quick 0 regressions; full 0 regressions and 0 improvements. The orchestration compared the full run's 231 ride rows with W5's switch-off full run on b9a1e495: byte-identical, so riding is unchanged.
+    - Console: the builder loaded the menu, the Wave Pool's Peeling tube paddle-out and the Canyon on the same commit with no errors. The orchestration checked that 5193 serves all 19 changed modules (HTTP 200) and that its menu loads at his address with no errors.
+  - **Before and after stills** of the Canyon curl and wash (same sea time, same cameras) went to him.
+  - **Open:**
+    - Main still carries Codex's Canyon water. Reverting it there is his word; he has been asked.
+    - If he still sees clear water in the draining foam's gaps, the next step is dropping `beachGaps`.
+    - Only 5193 is running.
+    - The merged build's fps is the orchestration's to time, in a quiet window.
+    - How the Surfer Moves' renumbering (14 cited lines moved in AttachedRider.ts and Controls.ts) is with the surfer track.
 - **Status, 2026-12-15, about 02:25 UTC (orchestration): W5 checkpoint 2 reviewed (`claude/wave-top` b4b099ba, review 5aebf571). The real-shaped top `?crestShape=ref|half` is built and NOT accepted; it stays off by default.**
   - **Shape:** it mostly matches (the chords pass; the crest radius, 2.12 m, is just over the 2 m line).
   - **Speed at the top:** boards there are slower. Pointing down at 0–1 m, they lose 9.8 against 3.9 km/h each second. The drive rises, but the rider's body and legs in the water, and the hull's pressure drag, rise more.
