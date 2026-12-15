@@ -39,14 +39,18 @@ changed. Nothing goes to Vicente's build or address.*
   - the rail lags the body: 16–19° at +1.0 s.
 - **The board's yaw moment:** the rider's yaw moment (+17 to +22 N·m) is almost cancelled by the hull's pressure
   (−13 to −20 N·m) and the fins (−0.4 to −6 N·m). The net is about 0 N·m.
-- **The rider's water** makes under 0.1 % of the deck's roll acceleration in the window. Its yaw moment is in §3.3.
+- **The rider's water** makes under 0.1 % of the deck's roll acceleration in the window.
+  - Its yaw moment (one run, §3.3) is zero on every step of the first turn's own phase.
+  - Over the whole lock window it averages +3.8 N·m with the turn, against the rider's +19.0. It helps the turn
+    rather than holds it back.
 - **The speed is kept:**
   - through the water, 8.6 → 9.6–9.9 m/s;
   - over the ground, 10.2 → 9.7–10.1 m/s.
 
 **Q3, the rider's water [M].**
 - **(1) A push on the balance:** about none (Q1).
-- **(2) A torque against the turn:** about none in roll; see §3.3 for yaw.
+- **(2) A torque against the turn:** none in roll; in yaw, zero in the first turn and +3.8 N·m with the turn over the
+  lock window (§3.3).
 - **(3) Drag on speed:** small where the turn and the balance happen. The legs are wet on:
   - 4–5 % of the first turn's steps and of the full-lock windows, and 1 % of the up turn's;
   - the turn down (33–38 %), the climbs' line (44–66 %, few steps) and the run-out (7–14 %).
@@ -81,8 +85,9 @@ The sections below give the sample, time and frame of each number. Every table i
   - rates in km/h each second along the HUD speed (W5's A2 split, its step logic copied);
   - angles in degrees, in the turn's sense;
   - times in s after the stand (tS) or after the lock.
-- **The run:** the bench ran once, at 11:35–(see §3.3) UTC, under `nice -n 15`, two processes, for R0 and the
-  `WETROW` rows. No other run was made.
+- **The run:** the bench ran once, 11:35:56–11:47:52 UTC, under `nice -n 15`, two processes side by side: R0's unset
+  run and the `WETROW` run. Both were `hisway:climb`, seed 1, `on`. The rows are in `<scratch>/39z/runs/r0{u,s}/on/`. No
+  other run was made.
 
 ## 2. Q1: the balance with Compress
 
@@ -212,9 +217,37 @@ Window means, in the turn's sense, N·m. These are medians over the turns.
 - **The water's share of the deck's roll acceleration** in the window (bank ledger `r.dk`): median 0.000–0.001 on every
   set.
 
-### 3.3 The water's yaw moment (the one `WETROW` run)
+### 3.3 The water's yaw moment (the one `WETROW` run) [C]
 
-(Filled from the run: see below.)
+**The sample:** `hisway:climb`, seed 1, `on` (his address + `&fastRail=on`), Big, the Canyon with `vb`. That is 13 rides
+and 892 standing steps with `wr` rows ([out/wetrow.md](out/wetrow.md)).
+
+**The measure:** each body sphere's mean water force over the step, with its moment about the board's centre of mass
+along the world up, summed over the seven spheres. The hands are not in it: their yaw is booked apart, as the ledger's
+`hand`.
+- The force acts on the body and reaches the board through the stance. So this moment is the water's lever about the
+  board, [C], not a ledger term.
+
+**In the turn's sense, over the first turns' lock windows** ([lock, lock + 1.5 s], 451 steps):
+- **the water's yaw:** mean +3.8 N·m, median 0;
+- **the rider's yaw** (`o.yRider`): mean +19.0 N·m;
+- **when it acts:** a sphere is wet on 66 of the 451 steps. On the other 385 the water's moment is exactly 0.
+
+**In the first turn's own phase** (130 steps), no sphere but one leg is wet, on 2 % of the steps. The water's yaw is 0.
+
+[C] **By phase, in the world's sign** (the means are set by the few wet steps):
+
+| phase | steps | water's yaw (mean) | rider's yaw (mean) |
+| --- | --- | --- | --- |
+| up turn | 381 | −12.3 | −65.6 |
+| turn down | 52 | −12.9 | −6.9 |
+| line | 41 | −57.1 | −11.7 |
+| top | 143 | −0.7 | −12.7 |
+
+[I] **So the water does not hold the first turn back.** In the first turn the body and legs are dry. Over the lock
+window the water's lever, where it acts, is with the turn.
+- In the turn down and the climbs' line, its lever is as large as the rider's own, or larger. That is where the legs
+  and body are wet (§4).
 
 ## 4. Q3: the rider's water
 
@@ -292,9 +325,46 @@ Set S, `hisway` and `compress:straight` against `none:straight`, paired by seed,
 - **The stalls are the same in number:** 74 and 72 against 74.
 - [I] **So the lower body wets the legs more, but on these rows that neither adds stalls nor slows the run-out.**
 
-### 4.4 Why the legs are wet, and which body sphere
+### 4.4 Why the legs are wet, and which body sphere (the one `WETROW` run) [M]
 
-(Filled from the run: see below.)
+**The sample** is §3.3's: 13 rides, `hisway:climb`, seed 1. The radii the run logged match the registration: the
+legs 0.1235 m, the pelvis 0.171 m, the torso 0.180 m, the head and arms 0.108 m.
+
+**Each sphere's share of standing steps wet** (`applyWater` share > 0.01):
+
+| phase | steps | pelvis | torso | head | arms (L/R) | legs (L/R) |
+| --- | --- | --- | --- | --- | --- | --- |
+| stand | 145 | 0.00 | 0.00 | 0.00 | 0.00 / 0.00 | 0.00 / 0.00 |
+| first turn | 130 | 0.00 | 0.00 | 0.00 | 0.00 / 0.00 | 0.00 / 0.02 |
+| line | 41 | 0.46 | 0.32 | 0.17 | 0.20 / 0.12 | 0.76 / 0.88 |
+| up turn | 381 | 0.03 | 0.03 | 0.00 | 0.01 / 0.02 | 0.01 / 0.02 |
+| turn down | 52 | 0.19 | 0.10 | 0.02 | 0.10 / 0.08 | 0.13 / 0.12 |
+| top | 143 | 0.01 | 0.00 | 0.00 | 0.00 / 0.00 | 0.01 / 0.22 |
+
+The body wet in the turn down and the line is the pelvis first, then the torso and the arms.
+
+**Why each wet leg-step is wet** (the registered ordered split, 125 wet leg-steps):
+
+| phase | wet leg-steps | (a) deck under, middle sunk, hollow open | (a) the same, hollow shut | (b) below a dry deck plane | (c) outside the planform | (c) face over a dry deck |
+| --- | --- | --- | --- | --- | --- | --- |
+| first turn | 2 | 2 | | | | |
+| line | 67 | 59 | | | 8 | |
+| up turn | 10 | 4 | | | 4 | 2 |
+| turn down | 13 | 7 | 4 | 2 | | |
+| top | 33 | 33 (5 of them on a rail under 10°) | | | | |
+
+All the (a) steps are (a-sink): the board's own deck is under water at its middle (`cg` > 0), not just at the leg's
+station by pitch. All but the top's 5 are on a rail of 10° or more.
+- [I] **So when a leg is wet, it is nearly always because the whole board has sunk to its deck on a railed turn.** The
+  leg sphere is then under the surface over a deck that is itself under. Most of these steps have the hollow open:
+  - the dry-legs hollow dries only the part of the sphere above the deck plane, by its share;
+  - the part of the sphere below the deck plane stays wet by `applyWater`'s rule. That part is inside the board's
+    volume.
+
+  This is a reading of the code (`applyWater`), not a separate count.
+- **(b), the leg's radius against its height,** is 2 of 125. **(c), face water over a dry deck,** is 2. **(c), the leg
+  outside the planform** (off the rail), is 12, on the line and in the up turn.
+- **(d), the surface's resolution:** not tested (§7).
 
 ## 5. Real surfers (the movement map v5, the-record fd01175b)
 
@@ -318,12 +388,12 @@ Set S, `hisway` and `compress:straight` against `none:straight`, paired by seed,
 
 ## 6. Controls
 
-(R0 from the run: see below.)
-
 | control | result |
 | --- | --- |
 | R1: `tools/r1.py`, its own loader and phase code, recounts the classes, the class (iii) least margin and water share, the turns' median yaw rate and 45° time, and the leg-wet steps by phase | **Match:** 120 cells, 0 differ ([out/r1.txt](out/r1.txt)). The first R1 had a window bug of its own: it took 18 steps where the rule's inclusive 0.3 s takes 19, and so moved two rides at the 6 m/s border. Fixed in R1 to the registered rule. The tables were not changed |
 | R2: a leg is wet (share > 0) exactly when `Fleg` ≠ 0 | **647 exceptions in 181,506 steps (0.36 %)** ([out/r2.txt](out/r2.txt)). There are 602 steps with force and no share at the step's end: all under 17 N but one of 102 N (T1 `:left` s5 w15 at 4.77 s). There are 45 steps with a share and no force, all shares ≤ 0.095. [I] The share is the step's end and `Fleg` is the step's mean over its substeps, so a leg entering or leaving the water within a step reads as one of these. The lip's branch, which forces without a share, may be the 102 N step; the rows cannot say. |
+| R0: the `WETROW` key unset, `hisway:climb` seed 1 `on`, against 3.9w's rows; then set | **Equal.** Unset: 9,826 lines of the script, 0 differ, byte for byte in file order. Set: the same 9,826 non-`wr` lines, 0 differ ([out/r0.txt](out/r0.txt)). So the 3.9w bench rows are today's on this seed, on this branch's `src` (c885add4) |
+| R2 on the `WETROW` run, per sphere (share > 0 exactly when its force ≠ 0) | 61 exceptions in 6,244 sphere-steps: 58 with force and no share, 3 with a share and no force ([out/wetrow.md](out/wetrow.md)). 46 are under 0.1 N. The large ones are on the last steps before a fall, with the share 0 and no lip at the step's end: a leg at 754 N (wave 9, 3.40 s), a leg at 740 N (wave 6, 3.22 s, a fall at 3.27 s) and a leg at 548 N (wave 11, 4.08 s, a fall at 4.12 s). [I] The force is the step's mean over its substeps, and the share is the step's end, so a sphere torn out of the water within the step reads this way. These steps are falls, not riding |
 | R3: the counts by drive against 3.9x and 3.9y | **Match.** Set S's take-off falls are 22, 23 and 22, with W/B/D/X as 3.9x's table. The 2–8 s falls are 74, 72 and 75 (`none:straight`: 74 stalls and the one 7.7 m/s balance fall, s2w9, that 3.9y names), as 3.9y's `stalls.txt` A0 lines |
 
 ## 7. What I did not check

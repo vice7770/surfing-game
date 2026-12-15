@@ -29,6 +29,7 @@ sphere = defaultdict(lambda: [0] + [0] * 7)
 yaw = defaultdict(lambda: [[], []])
 r2 = Counter()
 r2ex = []
+lockwin = []
 radii = None
 for wave, by_t in sorted(rides.items()):
     ph = T.phases_climb('hisway:climb', by_t)
@@ -55,9 +56,8 @@ for wave, by_t in sorted(rides.items()):
             yaw[p][0].append(sum(P[i][12] for i in range(7)))
             yaw[p][1].append(o['yRider'])
             if lock is not None and lock - 1e-9 <= t <= lock + 1.5 + 1e-9:
-                yaw['first-turn lock window'][0].append(sum(P[i][12] for i in range(7)))
-                yaw['first-turn lock window'][1].append(o['yRider'])
-                yaw['first-turn lock window'].append((d['f'].get('st') or 0))
+                kap = 1 if (by_t[lock]['f'].get('st') or 0) > 0 else -1
+                lockwin.append((kap * sum(P[i][12] for i in range(7)), kap * o['yRider'], any(P[i][0] > WET for i in range(7))))
         # The causes, per wet leg (slots 5, 6).
         rail = abs(o['rail']) if o and o.get('rail') is not None else 0
         for i in (5, 6):
@@ -98,12 +98,18 @@ for p in ORDER:
 print('\n## The water\'s yaw moment on the board against the rider\'s (N·m, about the board\'s centre, world up; medians and means)\n')
 print('| phase | steps | water yaw median | water yaw mean | yRider mean | mean |water| / mean |yRider| |')
 print('|---|---|---|---|---|---|')
-for p in ORDER + ['first-turn lock window']:
+for p in ORDER:
     if p in yaw and yaw[p][0]:
         a, b2 = yaw[p][0], yaw[p][1]
         ra = sum(abs(x) for x in a) / len(a)
         rb = sum(abs(x) for x in b2) / len(b2)
         print(f'| {p} | {len(a)} | {st.median(a):+.2f} | {sum(a) / len(a):+.2f} | {sum(b2) / len(b2):+.2f} | {ra / rb if rb else float("nan"):.3f} |')
+if lockwin:
+    wy = [x[0] for x in lockwin]
+    ry = [x[1] for x in lockwin]
+    print(f'\nFirst turns\' lock windows ([lock, lock + 1.5 s], {len(lockwin)} steps), in the turn\'s sense: water yaw mean {sum(wy) / len(wy):+.2f} N·m, '
+          f'median {st.median(wy):+.2f}; yRider mean {sum(ry) / len(ry):+.2f}; steps with any sphere wet {sum(1 for x in lockwin if x[2])}; '
+          f'water yaw mean over the dry-sphere steps {sum(x[0] for x in lockwin if not x[2]) / max(1, sum(1 for x in lockwin if not x[2])):+.2f}')
 print(f'\n## R2 per sphere: (share > 0, force != 0) cells {dict((str(k), v) for k, v in r2.items())}; exceptions {len(r2ex)}')
 for e in r2ex[:8]:
     print('  ', e)
