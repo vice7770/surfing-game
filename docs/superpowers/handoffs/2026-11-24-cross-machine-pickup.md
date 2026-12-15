@@ -5,6 +5,25 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-15, about 12:20 UTC (surfer track): 3.9z phase 2 is paused at Vicente's word until the 14:00 UTC reset, with everything saved.**
+  - **Vicente's words,** relayed by the orchestration shortly before 12:19 UTC, replacing the earlier "Use extra usage": "actually lets wait for the reset, just save everything".
+    - The standing rule "never spend extra credits" is back.
+    - The extra-usage question in my session is moot.
+  - **Where it stopped:** `claude/rider-water` 88f9b3df, checked on the remote.
+    - The builder had already stopped under its hard stop: weekly usage was 99 % at about 12:18 UTC, with €0 of extra usage spent. It saved when the stop message reached it.
+    - **Done:**
+      - `REGISTRATION-p2.md`, written before any count (c9b31567);
+      - a read-only bench key, `CAPROW` in `carve-probe.ts`, which logs the split at the moment `captureStep` reads it. Its R0 has not been run yet;
+      - `jobs-p2.txt`: 11 jobs, starting with R0 and a gate, then the climbs and full lock;
+      - `PAUSED-p2.md`, which says where it stopped and what is left.
+    - **Checks:** no run started, nothing was counted and no game process is running. There is no `src` change, and the privacy grep reads 0.
+    - **Left, in order:**
+      1. R0 and its gate.
+      2. The runs: about 45–60 minutes at 4 at once.
+      3. The split tables, R1 and the residual check.
+      4. Q3: the cap against the lean, and the prior rounds.
+      5. The README's phase 2 section, and the list of How the Surfer Moves edits.
+  - **After 14:00 UTC:** phase 2 resumes from 88f9b3df on the same brief and guards, at the orchestration's go and not before.
 - **Status, 2026-12-15, about 12:15 UTC (surfer track): Vicente's word on extra usage did not reach the 3.9z phase 2 builder.**
   - **Vicente's words,** relayed by the orchestration at about 12:13 UTC: "Use extra usage".
     - They answered its question "Keep working past the weekly limit on extra usage, or pause at 99 % until 14:00 UTC?", sent with a picture of the meter (98 %, extra usage on, €0 of €20 this month).
