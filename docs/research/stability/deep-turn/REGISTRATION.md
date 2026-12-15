@@ -260,3 +260,13 @@ Each of these came out of seeds 1 to 5 and is named "not registered" where the R
 
 **Probe P1's first rows are read** (the climbs of seeds 3 and 4, 18:24 UTC): its registration (A4) was pushed at
 f1dd49a2, before its bundle was built.
+
+## Amendment A6, 2026-12-15, 20:03 UTC: the test is read, and what was not run
+
+- **Seeds 6 to 10 were read at 20:01 UTC,** once, with the signs as committed (`out/sign-chosen.json`). Neither holds by
+  §4's line: the README's §4.3 has the counts. Nothing was re-chosen.
+- **One early look, said here:** at 19:05 UTC, with the climbs of seeds 6 to 10 complete and T2's still running, I ran
+  the same test on the climbs alone (5 of 18 and 0 of 12; held 10 of 16 and 2 of 11). It changed no threshold and no
+  rule. The counts in the README are the full set's.
+- **Not run:** probe P1's rows on the climbs of seeds 1 and 2 (`P`) and on T2 (`PT`). The machine was slow (a job took
+  30 minutes), so I stopped the queue when seeds 6 to 10 were in. P1's result is the climbs of seeds 3 to 5 alone.

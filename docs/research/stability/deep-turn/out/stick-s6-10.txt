@@ -1,0 +1,16 @@
+the held sign: the lean's rate at z at 28.57 deg/s or more and the speed through the water at 10.23 m/s or more
+the stick after z              leans | flagged: fell, came back | not flagged: fell, came back
+the stick already off at z         5 |  0:  0,  0           |  5:  5,  0
+eased within 0.15 s of z           4 |  4:  3,  1           |  0:  0,  0
+eased 0.15 to 0.3 s after z        5 |  3:  1,  2           |  2:  0,  2
+held 0.3 s or more                41 | 18: 12,  6           | 23:  6, 17
+flagged leans: the stick let go before z + 0.3 s: 3 of 7 came back; held: 6 of 18 came back
+
+the flagged leans whose stick was let go before z + 0.3 s:
+   T2 s6 hisway:left    w2  fell (balance) z at tS 2.90, stick eased after 0.12 s, lean rate 65 deg/s, speed 10.81 m/s
+   T2 s6 hisway:right   w2  fell (balance) z at tS 2.88, stick eased after 0.13 s, lean rate 68 deg/s, speed 10.78 m/s
+   T2 s7 hisway:left    w1  back (stall) z at tS 2.82, stick eased after 0.20 s, lean rate 29 deg/s, speed 10.59 m/s
+   T2 s7 hisway:right   w1  back (stall) z at tS 2.77, stick eased after 0.25 s, lean rate 29 deg/s, speed 10.64 m/s
+   T2 s7 hisway:right   w11 back (stall) z at tS 2.87, stick eased after 0.13 s, lean rate 57 deg/s, speed 10.74 m/s
+   T2 s10 hisway:left    w15 fell (balance) z at tS 2.88, stick eased after 0.12 s, lean rate 36 deg/s, speed 10.95 m/s
+   C  s8 hisway:climb   w6  fell (balance) z at tS 2.47, stick eased after 0.28 s, lean rate 35 deg/s, speed 10.80 m/s

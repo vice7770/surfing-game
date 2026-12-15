@@ -1,6 +1,6 @@
 # Round B, the deep turn that runs away: checkpoint 1
 
-*Builder: Claude (Fable 5.2), xhigh. 2026-12-15, written from 18:06 UTC, on `claude/deep-turn`. Phase 1 only: nothing
+*Builder: Claude (Fable 5.2), xhigh. 2026-12-15, written 18:06 to 20:03 UTC, on `claude/deep-turn`. Phase 1 only: nothing
 under `src` changed, nothing in Vicente's build or address, no server, no browser. Work order: [BRIEF.md](BRIEF.md)
 (2b1e0288, with its §8). Registration: [REGISTRATION.md](REGISTRATION.md), with amendments A1 to A4. No design is
 built. Marks: [M] measured on rows, [C] computed from the code or from measured numbers, [I] inferred.*
@@ -27,7 +27,10 @@ world's vertical, toward the turn. z is the step at which the deck first passes 
    balance can sense catches 12 of 21 and wrongly flags 2 of 28, and the lean's rate (the brief's candidate) catches 20
    and flags 16 [M]. What happens to the stick afterwards decides part of it. On the leans whose stick stays held, the
    lean's rate at 28.6°/s or more with the board at 10.2 m/s or more catches 14 of 15 and flags 2 of 15 [M].
-   PENDING-ANS-TEST
+   **On seeds 6 to 10 neither sign holds** by the line I registered. The first catches 7 of 27 and flags 1 of 28 (J
+   +0.22 against +0.50). The held sign catches 12 of 18 and flags 6 of 23 (J +0.41 against +0.80). The lean's rate
+   alone is the steadiest: 25 of 27 and 14 of 28 there. So a run-away can be caught at the crossing, but it cannot be
+   told from a lean that comes back: a third to a half of those are flagged with it [M].
 3. **What stops it without giving back the turn.** Two things in the rows bring these leans back. The stick let go
    within 0.3 s of the crossing: 10 of 13 flagged leans come back, against 2 of 16 held, and the board turns as far in
    the next half second either way [M]. When the bot lets go of the
@@ -36,8 +39,9 @@ world's vertical, toward the turn. z is the step at which the deck first passes 
    measured rail rows in the balance's picture from 10.5
    m/s (`fastRail=early`, already in `src`): T2's run-aways go from 7 to 1, but the heading a second after the release
    is 4.9° lower [M, 3.9v's rows]. Three candidate designs follow from them (§5.3): **A,** the lean asked is let go
-   when the sign fires; **B,** the measured rows only once the board is deep on its rail; **C,** the legs carry the
-   load through the foot of the wave. I would build A first.
+   when a fast deep lean starts; **B,** the measured rows only once the board is deep on its rail; **C,** the legs
+   carry the load through the foot of the wave. On seeds 6 to 10 the stick table is much weaker (3 of 7 against 6 of
+   18), and A's key flags good leans too, so I would build A and B side by side.
 4. **The brief's numbers hold:** 42 balance falls, 21 with a deep lean, 49 leans (21 and 28), and the table of the
    climbs. By the wording I registered, the run-aways are 19, not 21 (§2).
 5. **What failed or surprised.**
@@ -47,6 +51,7 @@ world's vertical, toward the turn. z is the step at which the deck first passes 
      That fits the raised rail caps falling more in 3.9q.
    - **The inside hand carries nothing** through a deep lean today (§3.6).
    - **A lean that comes back is not a ride that lasts:** 4 of 120 rides reach 8 s (§2).
+   - **Neither sign holds on seeds 6 to 10,** and the stick table is much weaker there (§4.3).
    - **My own slips:** `LQTAP` wrote no row on these drives (A1), and I quoted 21 for a count my wording makes 19 (A3).
 
 ## 1. What was read, and the controls
@@ -328,8 +333,8 @@ on T2 and C together (11 of 21). The two groups hold the ankle alike. What diffe
 5. [M] Through the run-away the balance's ankle command hardly moves (+0.02 to −0.04 rad in half a second): its answer
    to the body passing the lean asked is cancelled by its answer to the deck passing the roll it aims for. The second
    belongs to a board that rights itself when the push is eased.
-6. [M] Two things in the rows bring these leans back: the stick let go within 0.3 s of z (§4.4), and the measured rail
-   rows in the picture from 10.5 m/s (§5.1).
+6. [M] Two things in the rows bring these leans back: the stick let go within 0.3 s of z (§4.4; clear on seeds 1 to 5
+   and in the probe, weak on seeds 6 to 10), and the measured rail rows in the picture from 10.5 m/s (§5.1).
 
 ## 4. The sign (the brief's question 2)
 
@@ -383,7 +388,32 @@ The held leans: the stick at 0.95 of full or more from z to z + 0.3 s. 15 that f
 
 ### 4.3 The test on seeds 6 to 10 [M]
 
-PENDING-TEST
+**Neither sign holds.** [`tools/sign.py`](tools/sign.py) `test`, nothing re-chosen: [out/sign-s6-10.txt](out/sign-s6-10.txt),
+[out/leans-s6-10.jsonl](out/leans-s6-10.jsonl); the second reader agrees on every count
+([out/second-s6-10.txt](out/second-s6-10.txt)). Seeds 6 to 10 have 55 deep leans on T2 and C: 27 that fell first and 28
+that came back; 41 are held (18 and 23). The run-aways (R1) are 19 again (T2 5, the climbs 14).
+
+| Sign, unchanged | Seeds 1 to 5 | Seeds 6 to 10 | Holds (J no more than 0.20 under)? |
+| --- | --- | --- | --- |
+| §4.1's: the lean at 44.5° or more, 0.1 s after z | 12 of 21, 2 of 28 (J +0.50) | 7 of 27, 1 of 28 (J +0.22) | **no** |
+| §4.2's, on the held leans: lean rate 28.6°/s or more and 10.23 m/s or more, at z | 14 of 15, 2 of 15 (J +0.80) | 12 of 18, 6 of 23 (J +0.41) | **no** |
+| the same on every deep lean | 17 of 21, 12 of 28 | 16 of 27, 9 of 28 | |
+| the brief's: the lean's rate at 28.6°/s or more, at z | 20 of 21, 16 of 28 (J +0.38) | 25 of 27, 14 of 28 (J +0.43) | (not the chosen one) |
+| the feet's centre of pressure at 0.110 m or more, 0.1 s after z (not sensed) | 13 of 21, 3 of 28 | 12 of 27, 1 of 28 | |
+
+- **The speed does not carry over.** On the climbs of seeds 6 to 10 the held come-backs cross at 10.0 to 10.8 m/s and
+  the held falls at 10.1 to 11.0: the same boards. On seeds 1 to 5 the falls were the faster ones.
+- **The lean's rate does, in part:** it catches nearly every run-away on both sets (20 of 21, 25 of 27) and flags half
+  of the leans that come back (16 and 14 of 28). On the shallow crossings it flags 14 of 40 and 13 of 30.
+- **The stick after z does not repeat cleanly either** ([out/stick-s6-10.txt](out/stick-s6-10.txt)): of the leans the
+  held sign flags, 3 of 7 come back when the stick is let go before z + 0.3 s, and 6 of 18 when it is held. On seeds 1
+  to 5 it was 10 of 13 against 2 of 16 (§4.4). Together: 13 of 20 against 8 of 34.
+- **The mechanism's checks repeat** ([out/lever-s6-10.txt](out/lever-s6-10.txt),
+  [out/ledger-s6-10.txt](out/ledger-s6-10.txt)): the lever's ceiling is 0.063, 0.100 and 0.109 m in the three speed
+  bands (0.058, 0.097, 0.111 on seeds 1 to 5); M3's residual is +0.39°; and M4 fails again (the rest less δ\*: −0.048
+  on the falls, −0.045 on the come-backs; 12 of 27 above the come-backs' median).
+- **So the answer to the brief's question 2 is: not yet.** At the crossing the balance can know that a lean is coming
+  in fast. It cannot know, from what I tried, whether that lean will come back.
 
 ### 4.4 The stick after z [M, not registered]
 
@@ -398,7 +428,8 @@ rate at 28.6°/s or more and 10.23 m/s or more at z), by when the stick is let g
 | **let go before z + 0.3 s, in all** | **13** | **3** | **10** |
 | **held 0.3 s or more** | **16** | **14** | **2** |
 
-- **The same kind of lean comes back 10 times in 13 when the stick is let go, and 2 times in 16 when it is held.**
+- **The same kind of lean comes back 10 times in 13 when the stick is let go, and 2 times in 16 when it is held.** On
+  seeds 6 to 10 it is 3 of 7 against 6 of 18: much weaker (§4.3).
 - The let-go here is T2's own release at tS 3.0, or the climb drive easing its stick. It is not chosen by the sign.
   Probe P1 (§5.2) lets the stick go when the sign fires.
 - The 3 that still fall: two come in at 70 and 72°/s (seed 3 wave 3, both sides; let go 0.08 and 0.12 s after z).
@@ -466,7 +497,8 @@ after z, when the held sign fires, until the lean is back under 30°. Only the b
 - **The 6 rides it saves go on 1.1 to 3.3 s longer** and end as stalls (4) or in that later fall (2).
 - **What it does not show:** the sign's thresholds were chosen on these seeds, so this is not an out-of-sample test.
   The bot reads the true state 0.067 s late; a rule in the rider would read the balance's estimate. Seeds 1 and 2 and
-  T2's `:lg` drives were registered and are not run.
+  T2's `:lg` drives were registered and are not run: I stopped the queue when seeds 6 to 10 were in (20:01 UTC). The
+  probe was not run on seeds 6 to 10, where the stick table is weaker.
 
 ### 5.3 Three candidate designs
 
@@ -486,7 +518,10 @@ None is built. The switch names are proposals.
   half second either way.
 - **The nearest earlier arms** are `rollEdge=keep` and `=ahead` (3.8e, 3.8g). Two things differ.
   - *The key.* Theirs was a level of roll and moment, which every deep turn passes: 3.8g's "flags about half the rides
-    that would have lasted". This one is a rate at depth with a speed. PENDING-A-KEY
+    that would have lasted". This one is a rate at depth with a speed. On the held leans it flags
+    14 of 15 falls and 2 of 15 come-backs on seeds 1 to 5, but 12 of 18 and 6 of 23 on seeds 6 to 10: **it does not
+    hold** (§4.3). The lean's rate alone flags 25 of 27 and 14 of 28 there, so this arm would let go on half of the
+    good deep leans too.
   - *The action.* Theirs cut the lean toward the body's own lean. This one lets it go whole, which is what the release
     does.
   - `upTurn=rail` (3.9q phase 2) also answered a fast lean-in, by capping the ankle's command, and never acted.
@@ -542,8 +577,10 @@ None is built. The switch names are proposals.
 - **What I don't know.** This rests on an association only (§3.5). The load's swing may be the board's own ring, which
   the legs may not be able to take out. It is the weakest of the three.
 
-**My order:** A first (the most direct evidence, the smallest change), B second, C only if a third is wanted. Run
-`fastRail=early` beside whichever is built (§5.1).
+**My order, after seeds 6 to 10:** A and B together, C only if a third is wanted, and `fastRail=early` beside them
+(§5.1). A's action has the one direct test (the probe: 6 of 7), but its key did not hold on new seeds and the stick
+table did not repeat there, so it may let go on good turns. B needs no key. I had put A first before seeds 6 to 10
+were read.
 
 ### 5.4 Weighed and left out
 
