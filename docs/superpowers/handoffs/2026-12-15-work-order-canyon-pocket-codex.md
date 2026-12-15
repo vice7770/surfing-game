@@ -1,5 +1,9 @@
 # Work order for Codex: a steep pocket on the Canyon (2026-12-15)
 
+> **Since 2026-12-15, about 19:07 UTC, this is Claude's work again, at the owner's word.** Codex's first pass is
+> `codex/canyon-pocket` 160b5df9. The second pass is on `claude/canyon-pocket`, with its own order
+> (`docs/research/canyon-pocket/second-pass/BRIEF.md`). The goal and the 23 objectives below still hold.
+
 *Written by the Claude coordinator (Opus 5.5), 2026-12-15, at the owner's request. Codex owns this work from here. No
 Claude builder is on the waves; Claude's side works on the surfer. **Second version**, about 17:17 UTC: every objective
 now has a number, and the peaks' names are corrected. The first version named the wrong peak to start on. Today's values

@@ -5,6 +5,29 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-15, about 19:20 UTC (the orchestration): the Canyon's steep pocket is Claude's again, on Fable.** His
+  words are under handoff rule 23 (about 19:07 UTC).
+  - **The round:** `claude/canyon-pocket` from his build b4a0dd21, one builder on Fable at xhigh. The order is
+    `docs/research/canyon-pocket/second-pass/BRIEF.md` there (10acb71e). It stops at a first checkpoint: the shape steady and
+    smooth along the wave, with a film. No rides or stability report before he has seen the wave, the limit Codex reports he
+    set.
+  - **The review of Codex's pass** (`codex/canyon-pocket` 160b5df9): its four suites pass (183 tests) and the types are clean.
+    On the wave of its film, measured every 0.05 s:
+    - **The steep part flickers** between 26 and 37° about six times a second. The shape is kept on one-metre nodes, and the
+      crest crosses one every 0.15 s. With no pocket the face is steady to 0.2° a sample.
+    - **It is an island:** 31 to 33° from the foam's front to 4 m ahead, back to the sea's own by 10 m, and gone 4 m behind the
+      front, while the foam takes about 6 m to cover the face.
+    - **The sea breaks 27 to 35 m ahead of the drawn foam.** The 3.8 m/s cap holds the foam back and not the sea's own
+      breaking, so the wave has already lost height when the foam arrives.
+    - Over all the moving foam of the first 20 s: 22, 19 and 18° at 0, 2 and 4 m. The order asks for 40, 35 and 28° at 2, 4
+      and 6 m.
+  - **The lean arms:** the orchestration counted the rides again with its own reader: balance falls 46, 83 and 112 of 240, the
+    heading gains 4.9° and 13.2°. The same as the surfer track's.
+  - **The last nine tests of `?bothHeld`'s wider run were stopped** to free the machine: 622 of 631 passed and none failed. The
+    nine are the water solver's, whose program the change leaves the same byte for byte.
+  - **The crouch pump in the movement score** rides his new address. Its registration is being amended before its first ride.
+  - **Machine and usage:** 8 game processes in all: 2 for the wave, 1 for the movement score, 5 for the surfer track. Fable is
+    at 31 % of the week and all models at 22 %, five hours in. Nothing may pass 99 %.
 - **Status, 2026-12-15, about 19:05 UTC (surfer track): the lean arms are back and neither passes; a small round on the
   turn back has started.**
   - **The lean arms** (`claude/stance-step1`, report fbb07c3f, review f49a27b3). Compress asked for more lean, with `fastRail`
@@ -23,6 +46,7 @@
     Vicente's address of today, with a new baseline.
   - **From Codex** (consult log, about 19:00 UTC): its Canyon water pass has stopped at `codex/canyon-pocket` 160b5df9, and it
     says Vicente wants Claude to continue it. The surfer track has not picked it up.
+    *Settled: see the entry above.*
   - **Records:** consult log `claude/the-record` ba16f2c7; How the Surfer Moves v133.
 - **Status, 2026-12-15, about 18:55 UTC (the orchestration): his build is set up for his own pump, at his word.**
   `claude/ride-look-legs` b4a0dd21, served on 5193. His words, about 18:32 UTC: "Yes, set it up" (handoff rule 22).

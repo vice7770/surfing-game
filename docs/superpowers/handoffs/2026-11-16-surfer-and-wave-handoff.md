@@ -344,6 +344,14 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      - Rule 20 stands for Claude's side, with more rounds running at once on turning and on balance. Rule 8's cap of 8 game
        processes in all still holds.
      - Both aims are reported for every round (falls and turn), and arms that pass alone are run together before he rides them.
+   - **Changed 2026-12-15, about 19:07 UTC** (direct, after Codex handed its pass back):
+     - **His words:** "codex/canyon-pocket came back fir you to run test and overview. I want you to run Fable on this, the
+       wave revised is still looks inconsistent close to breaking. I think the angle needs to be twitched across the wave.
+       If you have space to start the work start it"
+     - **What it means (the coordinator's reading):** the steep pocket is Claude's now, on Fable (rule 18), and it started the
+       same hour. "Twitched" is "tweaked". "The angle" is the face's steepness, the number he reads on the HUD: it should rise
+       smoothly along the wave, be steepest beside the foam, and hold still. He was told this reading.
+     - The movement's rounds keep running beside it. The wave comes first for Fable's weekly share.
 
 ## Surfer track — where it actually is
 
