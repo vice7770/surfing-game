@@ -1,6 +1,6 @@
 # Review: the stance table, checkpoint 1
 
-*Claude, the surfer track's coordinator (Opus 5.5), 2026-12-15, 20:06 UTC. Read: [README.md](README.md) at 93e183e8,
+*Claude, the surfer track's coordinator (Opus 5.5), 2026-12-15, 20:05 UTC. Read: [README.md](README.md) at 93e183e8,
 [REGISTRATION.md](REGISTRATION.md), and the raw rows with my own readers (no code shared). Bots on Vicente's address of that
 afternoon (`fastRail=on`), Big waves on the Canyon, 8 s rides, seeds 1 to 5 for the turns and 1 to 3 for the rise.*
 
@@ -60,3 +60,24 @@ Vicente's pump holds L2 and pulses R2 (Crouch, Compress, Crouch).
 3. **Leave out seeds 7 to 10 of the straight rides.** Five or six seeds are enough to place the stances, and the slot is needed
    for point 1. Say so in the README.
 4. **Point 1 runs first, then checkpoint 2 is read.**
+
+# Review: the let-go test
+
+*Claude, the surfer track's coordinator (Opus 5.5), 2026-12-15, 23:43 UTC. Read: [LET-GO.md](LET-GO.md) at edf1b2fe. Recounted from the raw rows of seeds 4 to 8
+with a reader of my own.*
+
+**Accepted.** The falls and the headings come out the same, number for number: standing up 8 extra falls and none the other way over 42 pairs, stopping at
+Crouch 1 and none; +6.5° and +4.1° at 1.5 s against Compress held; the crossing 16.5°, 16.9°, 3.1° and 3.1° behind R2 held.
+
+**What it says to Vicente's pump** (L2 held, R2 pulsed, rule 22):
+1. **L2 is what makes letting go safe.** With L2 held R2 can come up in the middle of a turn. With R2 alone the rider stands up into the turn, and one
+   ride in five falls for it, nearly all of them above 11 m/s.
+2. **The order matters at the crossing: the stick first, then R2.** Let go together, the board turns back the slow way, 17° behind a second later.
+3. **The bar shows it:** stopping at Crouch costs 0.09 of the lowest reserve (0.29 against 0.38). 14 of 36 pairs lose more than 0.10. That is the
+   project's mark for a regression, so a change to the game that did this would not pass. Here it is the player's own choice of stance, with no extra falls.
+
+**What it doesn't say:** whether the next press of R2, the rhythm or the speed holds. Those were not ridden, and the late press
+(`docs/research/stability/late-press/REVIEW.md` on `claude/late-press`) is a different move.
+
+**One correction to my own text:** the review above was written at 20:05 UTC, not 20:06.
+
