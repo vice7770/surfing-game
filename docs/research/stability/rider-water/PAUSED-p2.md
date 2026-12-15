@@ -45,3 +45,5 @@ usage read 99 %. Resume only on the coordinator's go after the 14:00 UTC reset.*
 ## Partial rows
 
 None: no run was started.
+
+**Resumed 2026-12-15, 14:03 UTC, at Vicente's word; finished at the checkpoint. The results are README.md §10.**

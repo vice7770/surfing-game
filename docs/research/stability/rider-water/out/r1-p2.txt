@@ -1,0 +1,6 @@
+R1: falls by R1 46, by split.py 46; same set: True
+R1: largest difference of a part's window mean: 8.76e-07 m/s (pass < 1e-6); onset bins differing: 0
+R1: largest |sum of the parts rebuilt from the raw vectors - xS| over the windows' unfrozen steps: 3.09e-06 m/s
+R1 falls by set and drive: {('C', 'hisway:climb'): 12, ('C', 'hisway:climb1'): 12, ('T1', 'hisway:left'): 1, ('T1', 'hisway:rev'): 2, ('T1', 'hisway:revR'): 1, ('T2', 'hisway:left'): 11, ('T2', 'hisway:right'): 7}
+phase 1: 46 class (iii) falls; phase 2: 46; same rides: True
+fall time or phase differing: 0
