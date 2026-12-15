@@ -33,8 +33,11 @@
       front, while the foam takes about 6 m to cover the face.
     - **The sea breaks 27 to 35 m ahead of the drawn foam.** The 3.8 m/s cap holds the foam back and not the sea's own
       breaking, so the wave has already lost height when the foam arrives.
-    - Over all the moving foam of the first 20 s: 22, 19 and 18° at 0, 2 and 4 m. The order asks for 40, 35 and 28° at 2, 4
-      and 6 m.
+    - Over 120 s of that sea, all the moving foam of the start peak's right: 32, 31 and 26° at 2, 4 and 6 m (medians), against
+      the 40, 35 and 28° asked. At 2 m the lowest tenth is 14° and the highest 39°.
+    - **On one of the eight waves with 10 s or more of moving foam, the steep part sits 4 to 8 m behind the foam's front,**
+      inside the foam, for the whole wave (36 to 46 s). Ahead of the foam that face is 16°. The foam had started again 7 m further along the same crest, and the
+      pocket moves no faster than the foam, so it never catches up.
   - **The lean arms:** the orchestration counted the rides again with its own reader: balance falls 46, 83 and 112 of 240, the
     heading gains 4.9° and 13.2°. The same as the surfer track's.
   - **The last nine tests of `?bothHeld`'s wider run were stopped** to free the machine: 622 of 631 passed and none failed. The
