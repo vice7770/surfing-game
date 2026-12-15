@@ -117,11 +117,12 @@ commit, `<scratch>` instead of local paths, the push with `git ls-remote`, Pytho
   `nice -n 15`, after checking the load), then the split tables, R1 and Q3.
 - **Usage:** the 99 % stop still applies. Extra usage stays switched on for the account, and Vicente's rule is never to
   spend extra credits. The earlier "Use extra usage" was withdrawn at about 12:18 UTC.
-- **Q3, widened.** Two photos from Vicente, kept out of the repo, frame the lean at full stick. In one, a fast frontside
-  bottom turn, the surfer leans far over. Of the waves the game will test, Vicente said "probably a lesser angle".
-  - The orchestration reads that as a body lean of about 35–45° at full stick on Vicente's waves, more on faster ones.
-    It is a reading, not a pass line. Its angles were judged by eye, from one photo each, so never quote them as
-    measurements.
+- **Q3, widened.** The target is about 35–45° of body lean at full stick. It rests only on the game's own turn:
+  atan(v·ω/g) at the full-lock turn's peak rates (42–56°/s at about 9.7 m/s, phase 1's medians) gives about 36–44°.
+  That is a rough [C] figure, and it is not a pass line.
+  - Correction, about 14:27 UTC: an earlier version of this section rested the range on by-eye readings of two
+    photos from Vicente. The orchestration has withdrawn them, because in both photos the lean points along the lens
+    axis and cannot be measured (`claude/photo-refs` 99e042c9). Quote no angle from the photos.
   - Besides why the body stops near 25° of the 50° asked, list every limit in the chain, from the stick to the body,
     that would stop the lean short of 35–45° at the game's turn speeds. For each, give:
     - where it is in the code, by file and line at c885add4;
