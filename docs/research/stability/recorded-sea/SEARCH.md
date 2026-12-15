@@ -29,6 +29,10 @@ Under 12° the balance is today's. The change has 16 parts: the ankle's and the 
 the yaw, the slip, the twist and the twist's rate. One unit moves the ankle by 0.03 rad of its 0.25, or the twist by 15 N·m of its
 100, at the state's usual distance from the aim in a deep lean (`tools/space.py`).
 
+*Added at 22:03 UTC, still before any ride:* **the turn's start too.** A second set of the same 16 gains (`ea.`, `et.`) acts while a lean is
+asked and the board is not yet deep: its share is the lean asked over 10°, times what the deep set leaves. The 2026-11-29 plans turned 40 to 72°
+in the first 1.5 s where today's balance turns about 20° (the let-go test's control), so the time to win lies there as much as in the deep lean.
+
 ## 3. How a setting is judged
 
 **The rides** are the felt-lean round's: the Canyon, Big, Vicente's address, Compress held from 0.2 s, 8 s. Full stick from 1.0 s for 1 s
@@ -46,7 +50,7 @@ So 10° of turn on one ride, or 1 m/s, weighs as much as a fall. Both parts are 
 
 1. **The controls.** The recorded sea's rides equal the live ones, row for row. `zero` (the change at nothing) equals today's. If either fails,
    nothing below is read.
-2. **The screen.** Each gain alone, one unit up and down, on the five seas (32 settings). Three points a twentieth of a unit away show how
+2. **The screen.** Each gain alone, one unit up and down, on the five seas (64 settings with the turn's start). Three points a twentieth of a unit away show how
    much the score moves by itself.
    - **A gain matters** if one of its two sides moves the score by more than twice the largest of those three, with the same sign on at least
      four of the five seas.
@@ -70,3 +74,5 @@ So 10° of turn on one ride, or 1 m/s, weighs as much as a fall. Both parts are 
 2. No single gain takes away more than a third of the balance falls without losing turn.
 3. `B` saves fewer than `E` and keeps more of the turn.
 4. Less than half of what the search gains on seas 1 to 5 is left on seas 6 to 10.
+5. At the turn's start, less of the trunk's twist (its gains on the lean and the roll brought down) turns sooner: the one thing the 2026-11-29
+   plans had in common was the twist's command taken out early.

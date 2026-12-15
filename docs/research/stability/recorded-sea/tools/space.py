@@ -1,6 +1,7 @@
 """The settings a search moves, and how a point becomes a policy (`policy.ts`). Read only; writes JSON to the file named.
 
-usage: space.py screen <out.json>       today's balance ('zero'); each gain alone one unit up ('+') and down ('-'); three points a
+usage: space.py screen <out.json>       today's balance ('zero'); each gain alone one unit up ('+') and down ('-'), deep on the rail
+                                        ('a.lean', 't.lean') and at the turn's start ('ea.lean', 'et.lean'); three points a
                                         twentieth of a unit away in every gain ('j1' to 'j3', how much a ride changes by itself);
                                         and the yardsticks: 'E' and 'P' (the switches), 'B' and 'Bk' (round B's design, whole and
                                         its gains alone), 'Pm' (a late pace twice today's), 'L25', 'L30', 'L35' (the lean asked
@@ -15,7 +16,7 @@ STATES = ['roll', 'rollRate', 'lean', 'leanRate', 'yaw', 'slip', 'twist', 'upper
 # rad, rad/s, rad, rad/s, rad/s, rad, rad, rad/s
 DEV = {'roll': 0.2, 'rollRate': 0.6, 'lean': 0.25, 'leanRate': 0.6, 'yaw': 0.4, 'slip': 0.035, 'twist': 0.7, 'upper': 0.7}
 SIZE = {'a': 0.03, 't': 15.0}
-NAMES = [f'{q}.{s}' for q in ('a', 't') for s in DEV]
+NAMES = [f'{q}.{s}' for q in ('a', 't', 'ea', 'et') for s in DEV]
 FROM, TO = 12.0, 25.0
 
 
@@ -28,10 +29,12 @@ def plus(point):
     return m
 
 
-def policy(point, lo=FROM, hi=TO, pace=None):
-    p = {'deep': {'from': lo, 'to': hi, 'plus': plus(point)}}
-    if pace:
-        p['pace'] = {'k': pace[0], 'after': pace[1]}
+def policy(point, lo=FROM, hi=TO):
+    """The gains of `point`: deep on the rail, and those named with an 'e' at the turn's start."""
+    early = {k[1:]: v for k, v in point.items() if k[0] == 'e'}
+    p = {'deep': {'from': lo, 'to': hi, 'plus': plus({k: v for k, v in point.items() if k[0] != 'e'})}}
+    if early:
+        p['turn'] = {'plus': plus(early)}
     return p
 
 

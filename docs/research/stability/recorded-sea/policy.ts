@@ -7,14 +7,16 @@
  *  - `deep`: the balance with the board deep on its rail. It is mixed in by the board's roll as the balance believes it: none
  *    of it under `from` degrees, all of it over `to`. The picture, the filter, the forecast and the aim are the main set's.
  *    Two parts: `weights`, a second set of costs, whose gains take the main ones' place; `plus`, what is added to each gain, in
- *    the gain's own units (the ankle's ten in rad, then the twist's ten in N·m, per rad, rad/s or N·m of the state). Both act
- *    on what the balance already reads, its forecast less its aim: no push comes from outside the balance. With `whole`, the
- *    second set's whole design is mixed in (its picture, filter, forecast and aim too), by the roll believed one tick before:
- *    with `weights` {railRows: 'G12'} that is round B's `?fastRail=deep` (deep-turn/README.md, design B).
+ *    the gain's own units (the ankle's ten in rad, then the twist's ten in N·m, per rad, rad/s or N·m of the state). With
+ *    `whole`, the second set's whole design is mixed in (its picture, filter, forecast and aim too), by the roll believed one
+ *    tick before: with `weights` {railRows: 'G12'} that is round B's `?fastRail=deep` (deep-turn/README.md, design B).
+ *  - `turn`: what is added to each gain while a lean is asked and the board is not yet deep: its share is the lean asked over 10
+ *    degrees, at most 1, times what `deep` leaves (with no `deep`, its angles are 12 and 25 degrees).
  *  - `pace`: the lean asked moves `k` times as fast from `after` s after the stick leaves its deadband, until it reaches what
  *    the stick asks (the shape of `?entryPace=late-compress`), while Compress is held.
  *  - `land`: past `above` degrees, and going deeper, the lean asked moves `k` times as fast, while Compress is held. The lean it
  *    ends at is the stick's own.
+ * Every added gain acts on what the balance already reads, its forecast less its aim: no push comes from outside the balance.
  * An empty policy is today's balance, row for row (checked: README).
  */
 import { DEFAULT_WEIGHTS, PredictiveController, type DesignWeights } from '../../../../src/physics/predictiveBalance';
@@ -25,6 +27,7 @@ type Any = any;
 export interface Policy {
   weights?: Partial<DesignWeights>;
   deep?: { from: number; to: number; weights?: Partial<DesignWeights>; whole?: boolean; plus?: number[][] };
+  turn?: { plus: number[][] };
   pace?: { k: number; after: number };
   land?: { above: number; k: number };
 }
@@ -36,7 +39,7 @@ const ramp = (x: number, a: number, b: number): number => {
   return s * s * (3 - 2 * s);
 };
 
-/** Gives `rider` the policy, before its first step. */
+/** Gives `rider` the policy, before its balance first runs. */
 export function attachPolicy(rider: object, policy: Policy): void {
   const rd = rider as Any;
   const old = rd.predictor as Any;
@@ -50,14 +53,14 @@ export function attachPolicy(rider: object, policy: Policy): void {
     return c;
   };
   if (policy.weights) rd.predictor = make(policy.weights);
-  if (!policy.deep) return;
-  const { from, to, weights, whole, plus } = policy.deep;
+  if (!policy.deep && !policy.turn) return;
   const main = rd.predictor as Any;
+  const { from, to, weights, whole, plus } = policy.deep ?? { from: 12, to: 25 };
   const aux = weights ? make({ ...policy.weights, ...weights }) : undefined;
   if (whole) {
-    const own = main.blend as (...args: unknown[]) => Any;
+    const blend = main.blend as (...args: unknown[]) => Any;
     main.blend = function (this: Any, ...args: unknown[]): Any {
-      const out = own.apply(this, args);
+      const out = blend.apply(this, args);
       // Only the plain design: the marks' own designs (`turning`, a slot) stay as they are.
       if (args[3] || args[4] !== undefined) return out;
       const s = ramp(Math.abs(this.predicted[0] ?? 0) * DEG, from, to);
@@ -68,23 +71,29 @@ export function attachPolicy(rider: object, policy: Policy): void {
       (out.pred as number[][][]).forEach((m, i) => mix(m, two.pred[i]));
       return out;
     };
-    if (!plus) return;
   }
+  const gainsOnly = aux !== undefined && !whole;
+  if (!gainsOnly && !plus && !policy.turn) return;
   const tick = main.tick as (...args: unknown[]) => number[];
   main.tick = function (this: Any, ...args: unknown[]): number[] {
     this.keepDesign = true;
     const u = tick.apply(this, args);
+    const [, speed, depth, bank, , , rail] = args as [unknown, number, number, number, number, unknown, number | undefined];
     const x = this.predicted as number[];
     const s = ramp(Math.abs(x[0]) * DEG, from, to);
-    if (s === 0) return u;
-    const [, speed, depth, , , , rail] = args as [unknown, number, number, number, number, unknown, number | undefined];
-    const deep = aux && !whole ? (aux.blend(speed, depth, rail ?? 0).k as number[][]) : undefined;
+    const e = policy.turn ? (1 - s) * Math.min(1, (Math.abs(bank) * DEG) / 10) : 0;
+    if (s === 0 && e === 0) return u;
+    const deep = gainsOnly && s > 0 ? (aux.blend(speed, depth, rail ?? 0).k as number[][]) : undefined;
     const { k, least, most, twist } = this.kept as { k: number[][]; least: number; most: number; twist: number };
     const ref = this.reference.x as number[];
     for (let q = 0; q < 2; q += 1) {
       let add = 0;
-      for (let j = 0; j < k[q].length; j += 1) add -= ((deep ? deep[q][j] - k[q][j] : 0) + (plus ? plus[q][j] : 0)) * (x[j] - ref[j]);
-      this.raw[q] += s * add;
+      for (let j = 0; j < k[q].length; j += 1) {
+        const g = s * ((deep ? deep[q][j] - k[q][j] : 0) + (plus ? plus[q][j] : 0)) + (e > 0 ? e * policy.turn!.plus[q][j] : 0);
+        if (g !== 0) add -= g * (x[j] - ref[j]);
+      }
+      if (add === 0) continue;
+      this.raw[q] += add;
       const sent = q === 0 ? Math.max(least, Math.min(most, this.raw[0])) : Math.max(-twist, Math.min(twist, this.raw[1]));
       // The command the rider takes, and the copy the filter and the forecast read.
       this.sent[q] = sent;
