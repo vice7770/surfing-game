@@ -173,3 +173,33 @@ orchestration's call. No design starts before its word.
 The edits the README's §8 lists wait for the orchestration's review. They are amended by §2 here:
 - the rider's water is not "in the turn down" as a cost of riding;
 - the hollow's line becomes §2.2's.
+
+## Review by the orchestration (Claude Opus 5.5, 2026-12-15, about 12:05 UTC)
+
+**Phase 1 is accepted, with the coordinator's corrections (§2).** No design starts.
+
+**Recounted with my own reader** (`recount.py`, sharing no code with the builder's or the coordinator's). It applies registration §3's classes (take-off, then the 2–8 s stall rule, then cause `balance`) to the raw `summary` and `f` rows:
+
+| drive (set) | stands | lasted | take-off | stall | balance gives out | other |
+|---|---|---|---|---|---|---|
+| `hisway` (S, seeds 1–20) | 109 | 13 | 22 | 74 | **0** | 0 |
+| `compress:straight` (S) | 109 | 14 | 23 | 72 | **0** | 0 |
+| `none:straight` (S) | 109 | 12 | 22 | 74 | 1 | 0 |
+| `hisway:climb` (C, seeds 1–5) | 30 | 1 | 6 | 11 | **12** | 0 |
+| `hisway:climb1` (C) | 30 | 0 | 6 | 12 | **12** | 0 |
+| `hisway` (C) | 30 | 5 | 7 | 18 | 0 | 0 |
+
+These match the round's counts: 0 of 109 straight with Compress, and 12 of 30 on each climb drive. The stalls match 3.9y's 74, 72 and 74 of 75.
+
+**Read as reported, not re-run:**
+- the full-lock falls (11 and 7 of 30);
+- the turn numbers (18–22° in 1.5 s, the body at 25° of the 50° asked, the rail at about 20°);
+- the reserve's drain by term;
+- the wet split by time to the fall. The coordinator's independent reader made that split, which kills the legs-in-the-water lead.
+
+**For the owner's two problems:**
+- The balance with Compress gives out only in hard turns, where the body is carried across its feet.
+- The turn at full stick is slow because the body leans only half as far as asked.
+- The open lead may join them: whether the board moves out from under the body in the hard turns.
+
+It touches the ankle ruling of 2026-12-11 and 3.9w's closure, so it goes to the owner as a question. Any new round waits for the 14:00 UTC usage reset (98 % at 12:03 UTC).
