@@ -13,9 +13,9 @@
  *   swell only.
  * - Riders read the water and never push it, so every move and every variant rides the same sea side by side.
  *
- * Env: SEED, PERIODS (12), OUT_DIR, EXTRA (the address after the owner's base), VARIANTS `name=&switch=..;name=..` (only
+ * Env: SEED, PERIODS (12), OUT_DIR, EXTRA (the address after the owner's base), VARIANTS `name=&switch=..;name=..`, or `name=-switch` to take one out (only
  * switches the rider reads; a switch that changes the sea needs its own process: `CHECK=1` prints which keys differ and
- * stops), MOVES (names, default all), BENCH=off (leave out `bench`, the no-input ride sent the benches' own way).
+ * stops), MOVES (names, default all but the `asked` ones), BENCH=off (leave out `bench`, the no-input ride sent the benches' own way).
  */
 import '../../../../scripts/stability-location';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -69,12 +69,13 @@ class Pad {
   private readonly state = { id: 'bench', kind: 'standard' as const, buttons: Array.from({ length: 17 }, () => false), values: Array.from({ length: 17 }, () => 0), axes: [0, 0, 0, 0] };
   private readonly controls = new Controls(() => DEFAULT_BINDINGS, { retry: () => {}, camera: () => {}, pause: () => {} }, { target: new EventTarget(), pads: () => [this.state as PadState] });
   /** `steer` is the board's, +1 its left; the page's mapping is the camera's, here its default (the screen's right is the board's right: -1). */
-  read(steer: number, r2: number, r1: number, trim: number, standing: boolean): RideInput {
+  read(steer: number, r2: number, r1: number, l2: number, trim: number, standing: boolean): RideInput {
     const { state } = this;
     state.axes[0] = -steer;
     state.axes[3] = -trim;
     state.values[7] = r2; state.buttons[7] = r2 > 0;
     state.values[5] = r1; state.buttons[5] = r1 > 0;
+    state.values[6] = l2; state.buttons[6] = l2 > 0;
     this.controls.poll();
     const request = this.controls.rideRequest(STEP, standing);
     return { ...request, steer: request.steer === 0 ? 0 : -request.steer };
@@ -98,7 +99,9 @@ const config = configOf(base);
 const entries = (process.env.VARIANTS ?? 'A=').split(';').filter(Boolean).map((entry) => {
   const cut = entry.indexOf('=');
   const name = cut < 0 ? entry : entry.slice(0, cut);
-  const search = `${base}${cut < 0 ? '' : entry.slice(cut + 1)}`;
+  // `-key` takes that key out of the address; anything else is added after it.
+  const drop = cut >= 0 && entry[cut + 1] === '-' ? entry.slice(cut + 2) : '';
+  const search = drop ? base.replace(new RegExp(`(?<=[?&])${drop}=[^&]*&?`, 'g'), '') : `${base}${cut < 0 ? '' : entry.slice(cut + 1)}`;
   const own = configOf(search);
   const differs = [...new Set([...Object.keys(config), ...Object.keys(own)])].filter((key) => JSON.stringify(config[key]) !== JSON.stringify(own[key]));
   return { name, search, own, differs, sea: differs.filter((key) => !(RIDER_KEYS as readonly string[]).includes(key)) };
@@ -120,7 +123,7 @@ const variants: Variant[] = entries.map((e) => {
 (globalThis as { location?: { search: string } }).location = { search: base };
 const wanted = (process.env.MOVES ?? '').split(',').filter(Boolean);
 for (const name of wanted) if (!MOVES.some((m) => m.name === name)) throw new Error(`unknown move ${name}`);
-const moves = wanted.length > 0 ? MOVES.filter((m) => wanted.includes(m.name)) : MOVES;
+const moves = wanted.length > 0 ? MOVES.filter((m) => wanted.includes(m.name)) : MOVES.filter((m) => !m.asked);
 const BENCH = process.env.BENCH !== 'off';
 
 const emit = (v: Variant, line: unknown): void => appendFileSync(v.out, `${JSON.stringify(line)}\n`);
@@ -168,7 +171,7 @@ const openSide = (x: number, z: number): number => {
 
 const fwd = new Vector3(), up = new Vector3(), side = new Vector3();
 /** One step of a standing ride (README.md "The rows"). `frame` is the wave as it was before the step. */
-function rideRow(rider: Rider, frame: WaveFrame, t: number, pad: { stick: number; r2: number; r1: number }, input: RideInput): Record<string, unknown> {
+function rideRow(rider: Rider, frame: WaveFrame, t: number, pad: { stick: number; r2: number; r1: number; l2: number }, input: RideInput): Record<string, unknown> {
   const { session } = rider;
   const { board } = session;
   const rd = session.rider as Any;
@@ -181,7 +184,7 @@ function rideRow(rider: Rider, frame: WaveFrame, t: number, pad: { stick: number
   const travel = Math.atan2(frame.directionX, frame.directionZ);
   const row: Record<string, unknown> = {
     k: 'm', m: rider.name, w: 0, t: r(t), ph: session.phase, at: rd.attached ? 1 : 0,
-    px: r(pad.stick, 3), p2: pad.r2, p1: pad.r1, st: r(input.steer * dir, 4), co: r(input.compress ?? 0, 3), sn: r(input.snap ?? 0, 3), tr: r(input.trim ?? 0, 3),
+    px: r(pad.stick, 3), p2: pad.r2, p1: pad.r1, p3: pad.l2, cr: r(input.crouch ?? 0, 3), st: r(input.steer * dir, 4), co: r(input.compress ?? 0, 3), sn: r(input.snap ?? 0, 3), tr: r(input.trim ?? 0, 3),
     hd: r(Math.atan2(fwd.x, fwd.z) * DEG, 3), th: r(dir * wrap(Math.atan2(fwd.x, fwd.z) - travel) * DEG, 3), cg: r(dir * wrap(Math.atan2(board.velocity.x, board.velocity.z) - travel) * DEG, 3),
     yr: r(dir * board.angularVelocity.y * DEG, 2), pit: r(Math.asin(Math.max(-1, Math.min(1, fwd.y))) * DEG, 2), rl: r(-dir * Math.asin(Math.max(-1, Math.min(1, side.y))) * DEG, 2),
     vW: r(Math.hypot(board.velocity.x - wx, board.velocity.z - wz), 3), vG: r(Math.hypot(board.velocity.x, board.velocity.z), 3),
@@ -196,6 +199,8 @@ function rideRow(rider: Rider, frame: WaveFrame, t: number, pad: { stick: number
     row.hb = r(board.heightOf(x) - deckHeight(board.shape, (board as Any).alongOf(x)), 4);
     row.ln = r(dir * Math.atan2(across, x.y - b.y) * DEG, 2);
     row.la = r(Math.atan2(along, x.y - b.y) * DEG, 2);
+    // How far the legs are folded, m: 0 standing, 0.195 in Crouch (L2 without `deepen`), 0.30 in Compress.
+    row.dp = r(-rd.leg.rest, 4);
     row.res = r(rd.balanceReserve, 5);
     row.lim = rd.balanceLimits.limit;
   }
@@ -247,14 +252,14 @@ const stepRider = (rider: Rider, t: number, trial: Trial): void => {
   const since = rider.standAt === undefined ? -1 : t - rider.standAt;
   const standing = session.phase === 'standing';
   let input: RideInput;
-  let pad = { stick: 0, r2: 0, r1: 0 };
+  let pad = { stick: 0, r2: 0, r1: 0, l2: 0 };
   if (standing && since >= 0) {
     if (rider.dir === undefined) rider.dir = openSide(board.position.x, board.position.z);
     if (!rider.trimmed && speedThroughWater(board, water, trimSample) >= TRIM_SPEED) rider.trimmed = true;
     const trim = rider.trimmed ? 0 : 1;
     if (rider.move) {
       pad = padAt(rider.move, since);
-      input = rider.pad.read(pad.stick * rider.dir, pad.r2, pad.r1, trim, true);
+      input = rider.pad.read(pad.stick * rider.dir, pad.r2, pad.r1, pad.l2, trim, true);
     } else {
       // `bench`: the no-input ride exactly as the benches send `hisway`, round the pad (the check of the pad's path).
       pad.r2 = since >= R2_AT ? 1 : 0;

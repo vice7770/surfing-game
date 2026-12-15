@@ -118,3 +118,37 @@ any ride on seeds 1 to 5 was run.*
   start the pump really got.
 - **K5:** `straight50` equals the carve probe's `hisway:angle50:c` on the same seed, as K3 does. It must hold too. K1 covers
   the new rides.
+
+## Amendment 2 (2026-12-15, 17:42 UTC): the pump between Crouch and Compress
+
+*Asked for by the owner through the coordinator, after he saw the picture of the tall pump. Written before any of these
+rides was run and before any ride on seeds 1 to 5 was opened.*
+
+- **His words:** "remember that there are 3 stances [...] maybe the pump to be beetwen crouch -> compress -> crouch, the
+  deeper stance gets priority so both buttons are pressed and just unpress compress and press again."
+- **The moves:** `pumpcrouch` and `pumpcrouch50` (from along the wave). L2 is held from 0.2 s, with R2, to the end. The
+  stick and R2 are exactly the pump's: R2 let go for the first 0.6 s of each 1.05 s cycle.
+- **The address has `deepen=on` taken out.** With it, a full L2 is the 0.45 m tuck, deeper than Compress's 0.30 m, and the
+  deeper one wins, so letting go of R2 would change nothing. Without it, L2 is 0.195 m. Only the rider reads the switch, so
+  the sea is the full run's.
+- **What this pump is ridden without:** the quicker turn back in Compress (`reverseDip`), and the four other pieces the game
+  runs only with L2 up. With L2 held they never start. Nothing in `src` is changed for it.
+- **How it is shown:** in its own table, beside the tall pump and the ride with no input, on the same waves and the same
+  measures, with the difference ride by ride. **The two pumps are not ranked.**
+- **The clip's checks** are the pump's, with the same ranges: the board's first turn, the nose up the face, the climb.
+  **The body's row is not scored for this pump.** The clip's surfer rises to tall, and this one by the owner's choice
+  doesn't, so missing it is not a failure.
+- **How deep the legs are:** the leg's own fold (`leg.rest`), m: 0 standing, 0.195 in Crouch, 0.30 in Compress. The
+  balance can fold them further by itself. "The body is low" in §3 can't tell Crouch from Compress, so it isn't used here.
+- **More measures, for both pumps, each cycle:**
+  - the rise: from letting go of R2 to 90 % of the way to the least fold within 0.6 s;
+  - the fold: from pressing R2 to 90 % of the way to the deepest within 0.45 s;
+  - how often the legs reach both stances: at the press, over the half-way depth (0.098 m for the tall pump, 0.248 m for
+    the crouch one), and under 0.248 m by 0.45 s after it;
+  - the board's turn up (from the stick toward the wave, over 0.6 s) and down (from the stick toward the beach, over
+    0.45 s), and the time to the first turn each way;
+  - the speed through the water gained over the cycle, beside the same seconds with no input;
+  - falls, their causes and the lowest reserve, as in §4.
+- **K6:** the tall pump and the ride with no input, with `deepen` taken out, equal the full run's on the same seeds, every
+  row. That shows the switch changes nothing until L2 is pressed. If it fails, the tall pump beside the crouch one is
+  still the one ridden without the switch, and the difference is reported.

@@ -18,6 +18,14 @@ python3 -I docs/research/stability/move-score/tools/run.py --mode full  --out <f
 - **One game process at a time,** at low priority. It waits while 8 are already running. A stopped run carries on from the
   seeds it finished.
 
+**The pump between Crouch and Compress** (the owner's, amendment 2) is its own run, after a full one in the same folder:
+
+```
+python3 -I docs/research/stability/move-score/tools/run.py --mode crouch --out <folder>
+```
+
+It takes `deepen=on` out of the address, because with it a held L2 is deeper than Compress. It writes `crouch.md`.
+
 To try a change, give its switch and a name. Both sides then stand side by side in the table:
 
 ```

@@ -1,18 +1,18 @@
 /**
  * The moves as controller timelines (REGISTRATION.md §2). Each is what a player's thumbs and fingers do, in seconds since
- * the stand, on the pad's default layout: the left stick across, R2 (Compress) and R1 (Snap).
+ * the stand, on the pad's default layout: the left stick across, R2 (Compress), L2 (Crouch) and R1 (Snap).
  *
  * The stick is written as the way it sends the rider, because the open side of the wave changes from wave to wave:
  * +1 is full stick toward the wave (from straight down the face it turns the board toward the open side, then up the face),
  * -1 is full stick toward the beach (back down the face, then toward the foam). The probe turns it into the pad's axis.
  */
-export interface PadNow { stick: number; r2: number; r1: number }
+export interface PadNow { stick: number; r2: number; r1: number; l2: number }
 /** A stick timeline is points [time, value]; the value runs straight from one point to the next (two points at one time are a step). */
 interface Track { points: [number, number][] }
 /** A press, s since the stand: a presser's cue the scorer measures from. `at` the input's time, `kind` what it is. */
 export interface Cue { name: string; at: number; kind: 'stick' | 'fold' | 'rise'; way?: 1 | -1 }
 /** `like` and `along`: the same timeline from the second start (amendment 1), the board put `along` degrees from the wave's travel at the stand. */
-export interface Move { name: string; like?: string; along?: number; stick: Track; r2: [number, number][]; r1: [number, number][]; start: number; end: number; hold: number; cues: Cue[] }
+export interface Move { name: string; like?: string; along?: number; /** L2's presses (amendment 2); none, it is never touched. */ l2?: [number, number][]; /** Played only when MOVES names it. */ asked?: true; stick: Track; r2: [number, number][]; r1: [number, number][]; start: number; end: number; hold: number; cues: Cue[] }
 
 /** His way: Compress from this long after the stand (the benches' `C_AT`), and the moves' first input (their `TURN_AT`). */
 export const R2_AT = 0.2;
@@ -77,6 +77,10 @@ export const MOVES: Move[] = [
 export const ALONG = 50;
 for (const name of ['straight', 'pump', 'legs']) MOVES.push({ ...(MOVES.find((m) => m.name === name) as Move), name: `${name}${ALONG}`, like: name, along: ALONG });
 
+// Amendment 2: the pump between Crouch and Compress, L2 held with R2 from 0.2 s to the end; all else is the pump's. With his
+// address's `deepen=on` a full L2 is the 0.45 m tuck, under Compress, and R2 would change nothing: it needs `deepen` left out.
+for (const m of MOVES.filter((q) => q.name === 'pump' || q.name === `pump${ALONG}`)) MOVES.push({ ...m, name: m.name.replace('pump', 'pumpcrouch'), l2: [[R2_AT, FOREVER]], asked: true });
+
 /** The pad `t` s after the stand. */
 export function padAt(move: Move, t: number): PadNow {
   const on = (spans: [number, number][]) => (spans.some(([a, b]) => t >= a && t < b) ? 1 : 0);
@@ -86,5 +90,5 @@ export function padAt(move: Move, t: number): PadNow {
     const [a, va] = p[i], [b, vb] = p[i + 1];
     if (b > a && t >= a && t < b) stick = va + ((vb - va) * (t - a)) / (b - a);
   }
-  return { stick: Math.abs(stick) < 1e-9 ? 0 : stick, r2: on(move.r2), r1: on(move.r1) };
+  return { stick: Math.abs(stick) < 1e-9 ? 0 : stick, r2: on(move.r2), r1: on(move.r1), l2: on(move.l2 ?? []) };
 }
