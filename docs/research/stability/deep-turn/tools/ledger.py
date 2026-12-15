@@ -40,6 +40,7 @@ def step(e, k, sg, ell):
     x['water'] = sum(x[m] for m in WATER); x['push'] = -sg * w['qRid']; x['board'] = -sg * w['qTot']
     x['gap'] = x['push'] + x['water'] + x['qGy'] - x['board']
     N = p['N']; LB = p['L'] + p['B']
+    x['feet at their edge'] = f.get('m1', 0)
     x['load bw'] = N / BW; x['push lever'] = x['push'] / N if N > 50 else float('nan'); x['copX'] = sg * w['copX']
     x['hull lever'] = -x['water'] / LB if LB > 50 else float('nan')
     aT = sg * w['aT']; spring = K * math.radians(lean - deck) - K * rest
@@ -124,6 +125,9 @@ def checks(leans, title):
     print(f'  M1: |push + water| on the steps from z - 0.3 s to the end of the lean: n {len(gaps)}, median {med(gaps):.2f} N m, 90th percentile {gaps[int(0.9 * (len(gaps) - 1))]:.2f}, share under 5 N m {sum(g < 5 for g in gaps) / len(gaps):.3f}')
     d1 = sorted(s['push'] - s['ankle torque'] for s in allr); d2 = sorted(s['push'] - s['load bw'] * BW * s['copX'] for s in allr)
     print(f'      the push less the ankle\'s torque: median {med(d1):+.2f} N m (10th to 90th percentile {d1[int(0.1 * (len(d1) - 1))]:+.1f} to {d1[int(0.9 * (len(d1) - 1))]:+.1f}); the push less the feet\'s load x their centre of pressure: median {med(d2):+.2f} N m ({d2[int(0.1 * (len(d2) - 1))]:+.1f} to {d2[int(0.9 * (len(d2) - 1))]:+.1f})')
+    for lab in ('fell', 'back'):
+        g = [l for l in leans if l['out'] == lab]
+        print(f'      the feet\'s centre of pressure wanted at or past their own edge (0.13 m), leans {"that fell first" if lab == "fell" else "that came back"}, at each offset: ' + ', '.join(f'{sum(l["rows"][o]["feet at their edge"] for l in g if o in l["rows"])} of {sum(1 for l in g if o in l["rows"])}' for o in OFFS))
     deep = [s for s in allr if s['rail'] >= 30]
     res = sorted(s['m3 residual'] for s in deep)
     print(f'  M3: lean less deck less (rest + ankle torque / 800), steps with the rail at 30 deg or more: n {len(res)}, median {med(res):+.2f} deg, 10th to 90th percentile {res[int(0.1 * (len(res) - 1))]:+.2f} to {res[int(0.9 * (len(res) - 1))]:+.2f}; the damper\'s share of the torque, median {med([s["damper"] / s["ankle torque"] for s in deep if abs(s["ankle torque"]) > 1]):.3f}')

@@ -29,6 +29,7 @@ def band(v):
 
 
 B = collections.defaultdict(lambda: collections.defaultdict(list)); gap = []; dropped = 0; steps = 0
+edge = []
 for name in ('T2', 'C'):
     R = load(src, name, seeds, kinds=('f', 'o', 'w', 'p'))
     for key, e in R.items():
@@ -38,6 +39,7 @@ for name in ('T2', 'C'):
             if not w or not p or not f or k < 60 or k > end - 3: continue
             steps += 1
             gap.append(abs(-w['qRid'] - sum(w[m] for m in WATER) - w['qGy']) if False else abs(w['qTot']))
+            if abs(o['rail']) >= 30: edge.append((abs(w['copX']), w['cHalf'], f.get('m1', 0)))
             if abs(o['rail']) < 2: continue
             sg = 1 if o['rail'] > 0 else -1
             wat = sg * sum(w[m] for m in WATER); rid = -sg * w['qRid']; LB = p['L'] + p['B']; N = p['N']
@@ -47,6 +49,11 @@ for name in ('T2', 'C'):
 gap.sort()
 print(f'steps {steps}; M1: |the board\'s own roll impulse rate (qTot)| median {med(gap):.2f} N m, 90th percentile {gap[int(0.9 * (len(gap) - 1))]:.2f}, share under 5 N m {sum(1 for g in gap if g < 5) / len(gap):.3f}')
 print(f'guard {"on" if guard else "off"}: {dropped} steps left out of the lever')
+# A control added after the registration: is the ceiling the feet's own edge? The contact's centre of pressure is kept
+# inside the feet's support (half-width `cHalf`); `m1` marks a step on which it was wanted at or past that edge.
+c = sorted(x[0] for x in edge)
+if c:
+    print(f"the feet's edge, steps with the rail at 30 deg or more: n {len(c)}; the feet's half-width {med([x[1] for x in edge]):.3f} m; the centre of pressure across: median {med(c):.3f} m, 90th percentile {c[int(0.9 * (len(c) - 1))]:.3f}; wanted at or past the edge on {sum(x[2] for x in edge)} steps ({sum(x[2] for x in edge) / len(c):.3f})")
 res = {}
 for name, lo, hi in BANDS:
     print(f'== speed through the water {name} m/s')

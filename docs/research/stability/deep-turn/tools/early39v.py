@@ -95,3 +95,23 @@ for T, rel in (('T1', 2.0), ('T2', 3.0)):
             if a and b and a[mark] is not None and b[mark] is not None: pa.append((b[mark], a[mark]))
         d = [x - y for x, y in pa]
         print(f'     {name:36s} {med([x for x, y in pa]):7.2f}; {med([y for x, y in pa]):7.2f}; {med(d):+6.2f}; {len(pa):3d}; lower in {sum(1 for x in d if x < -1e-9)} (by more than 2: {sum(1 for x in d if x < -2)})')
+
+
+# on's T2 run-aways beside early's same rides: how far apart the two are before on's crossing of 30 deg (z: the deck's
+# last upward crossing toward the side of the fall). Lean and deck, on / early, deg; the speed is on's.
+on, early = load('on', 'T2'), load('early', 'T2')
+print("\n== on's T2 run-aways, ride by ride, beside the same ride with early")
+print("  ride | on fell; early ended (its class) | z | at z - 0.4 s: lean on/early, deck on/early, speed | at z - 0.2 s | at z | lean at z + 0.2 s")
+for k in sorted(on):
+    if k not in early or not runaway(*on[k]): continue
+    so, fo, oo = on[k]; se, fe, oe = early[k]
+    ks = sorted(oo); last = ks[-1]; sg = 1 if oo[last]['bank'] > 0 else -1; z = None
+    for a, b in zip(ks, ks[1:]):
+        if sg * oo[b]['roll'] >= 30 and sg * oo[a]['roll'] < 30: z = b
+    if z is None: continue
+    def at(off):
+        q = z + off
+        if q not in oo or q not in oe: return '--'
+        return f"{sg * oo[q]['bank']:5.1f}/{sg * oe[q]['bank']:5.1f} {sg * oo[q]['roll']:5.1f}/{sg * oe[q]['roll']:5.1f} {fo[q]['vW']:5.2f}"
+    q2 = z + 12
+    print(f"  s{k[0]} {k[1][7:]:5s} w{k[2]:<2d} | {so['fellAfterStand']:.2f}; {se['fellAfterStand']} ({klass(se, fe)}) | {z / 60:.2f} | {at(-24)} | {at(-12)} | {at(0)} | " + (f"{sg * oo[q2]['bank']:5.1f}/{sg * oe[q2]['bank']:5.1f}" if q2 in oo and q2 in oe else '--'))
