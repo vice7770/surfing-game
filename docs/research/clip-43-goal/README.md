@@ -65,10 +65,40 @@ finds the same timing is the best one.
 In one line: let go of R2 just before the bottom, press it just before the top. It needs no new button, and it is not the
 front pump (L3), which the owner keeps as a separate move on a straight line.
 
+**The owner's version, to try beside it: between Crouch and Compress, with both buttons** (2026-12-15, about 17:31 UTC).
+His words: "remember that there are 3 stances where and i want to maybe the pump to be beetwen crouch -> compress ->
+crouch, the deeper stance gets priority so both buttons are pressed and just unpress compress and press again."
+
+| Where | Stick | L2 (Crouch) | R2 (Compress) | About |
+| --- | --- | --- | --- | --- |
+| Just before the bottom | toward the wave | held | let go: rise to Crouch | 0.0 s |
+| Just before the top | toward the beach | held | press: fold to Compress | 0.6 s |
+| Just before the bottom again | toward the wave | held | let go | 1.0 to 1.1 s |
+
+What that does in his build (c885add4), read in the code and checked on flat water
+([`both-buttons.ts`](both-buttons.ts), [its output](both-buttons.txt)). It is one ride a speed with no wave, so it says
+nothing about the speed gained:
+- **With his address as it is, pulsing R2 does nothing.** `deepen=on` takes a full L2 to 45 cm of leg bend, deeper than
+  Compress's 30 cm, and the deeper one wins. Without that switch Crouch is 19.5 cm and the pump works. The 45 cm fold then
+  happens only under a tube's curl. Taking the switch out is his to decide.
+- **Holding L2 turns off the quicker turn back in Compress** (`reverseDip`), because that piece asks for the crouch button to
+  be up. One second after the stick is thrown over, the board has come round 8 to 23° less. The fix is being built as a
+  switch, off by default (`claude/both-held`, `?bothHeld=deeper`).
+- **It is the steadier of the two.** In the second after R2 is let go, with the board planing at 10 to 13 m/s, the balance
+  reserve falls to 0.39 to 0.43 going up to Crouch and to 0.09 to 0.19 going up to standing. The bar turns red under 0.30.
+- **It takes about the same time:** 0.33 to 0.35 s up, against 0.35 to 0.37 s.
+- **It moves the legs a third as far:** about 10 cm, against 30 cm. So each pump should put in less work, and gain less.
+  That part is worked out, not measured.
+- **Clip 43's surfer rises to tall,** so this is a different movement from the clip's, by his choice.
+
+Both pumps are in the movement score, on the same waves (`claude/move-score`, amendment 2).
+
 **What stops it today:**
 - **The turn:** the clip's board goes from pointing down to pointing up in about 0.4 s. Our path comes round about 11° in
   the first second standing tall, and about 5° in Compress. The board itself turns 17° and 10° (the last section).
-- **The legs:** rising from Compress takes about 0.5 s, then 0.5 s to settle. The clips show 0.2 to 0.4 s.
+- **The legs:** rising from Compress to standing takes about 0.36 s to 90 % of the way on flat water, inside the clips' 0.2
+  to 0.4 s. What it costs is balance (above). *Corrected 2026-12-15, 17:54 UTC:* this said about 0.5 s and then 0.5 s to
+  settle, read from the code and not measured.
 - **The face:** the pump needs a steep one to move on. All of this is the old surfer's:
   - on a still 10 to 15° slope, full S-turns with the pump timed right ended 0.2 to 0.3 m/s a pump faster than the best
     steady stance, and timed half a pump wrong 0.4 to 0.5 m/s slower;
@@ -101,8 +131,8 @@ every stance. How far it turns and how fast the legs rise come after that.
 - **The old surfer's S-turn gains in section 2 are for a slower rhythm:** one change of side a second, with a crouch at
   each. The clip changes sides about twice a second and folds once for each up and down. The closer test is the pump
   track in `src/physics/pumping.test.ts`: +0.29 m/s a pump timed right and −0.23 timed wrong (old surfer, still water).
-- **The slow rise from Compress is read from the code, not measured.** No saved ride lets Compress go. The bench has a
-  drive that does, and step 1's stance table will time it.
+- **The slow rise from Compress was read from the code, not measured.** It has been timed on flat water since, and it is
+  not slow (section 2). No saved wave ride lets Compress go. Step 1's stance table will time it on waves.
 
 *How it was read.* The table: the stability report's 1 s turns with `fastRail` (14 to 18 pairs of rides). The heading is
 summed from the board's yaw rate, which reads 1 to 2° high at 1.0 s. His address: 3.9z phase 2's 1 s turns, 22 to 26

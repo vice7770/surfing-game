@@ -5,6 +5,20 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-15, about 17:55 UTC (the orchestration): the owner's own pump, between Crouch and Compress with both
+  buttons held.** His words are under handoff rule 22 (about 17:31 UTC).
+  - **What his build does with both buttons today,** the pump's table and the flat-water numbers: section 2 of
+    [`docs/research/clip-43-goal/README.md`](../../research/clip-43-goal/README.md).
+  - **Being built:** `claude/both-held` from c885add4, an Opus builder at medium effort. The switch `?bothHeld=deeper`, off
+    by default: with L2 and R2 both held, Compress keeps its quicker turn back. Tests and flat water only.
+  - **Being ridden:** his pump beside the one up to standing, on the same waves, in the movement score
+    (`claude/move-score`, amendment 2). It rides the code as it is, without that fix.
+  - **Waiting for his word:** taking `deepen=on` out of his address, so a full L2 stops at Crouch. With it in, his pump does
+    nothing.
+  - **For the surfer track, found on the way:** the limit that keeps the feet loaded when Compress is let go
+    (`projectionCatch`) never acts on the new surfer, because the balance's small knee drop clears its flag on the first
+    substep. No cure has been tried.
+  - **Clips 44 and 45 are reviewed** (`claude/video-ref-44` 6620735e, `claude/video-ref-45` 0a36a995).
 - **Status, 2026-12-15, about 17:10 UTC (surfer track): three more rounds are running beside the lean arms.** Each has its
   own branch, worktree and raw folder, and reports both falls and turn.
   - **Round T, the turn's late start:** `claude/turn-start` 89f72a8e (Fable, xhigh). Where do the first 0.4 s go between
@@ -61,7 +75,8 @@
     In the way today:
     - the clip's board goes from pointing down to pointing up in about 0.4 s; ours comes round about 11° in the first
       second standing, and about 5° in Compress;
-    - rising from Compress takes about 0.5 s and then 0.5 s to settle, against 0.2 to 0.4 s in the clips;
+    - rising from Compress costs balance (this said it takes about 0.5 s and then 0.5 s to settle, which was read from the
+      code; on flat water it takes about 0.36 s, inside the clips' 0.2 to 0.4 s);
     - the Canyon's face is gentle.
   - **What that speed needs** is written up for both of his questions in
     [`docs/research/clip-43-goal/README.md`](../../research/clip-43-goal/README.md): the wave, and the pump on the pad.

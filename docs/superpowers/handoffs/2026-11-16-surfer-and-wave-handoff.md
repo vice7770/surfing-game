@@ -300,6 +300,24 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      - **The coordinator's reading:** clip 43 is the goal for the rider. Its first seconds are ordinary pumping, up and
        down the face (corrected read, `claude/video-ref-43`), which he settled on 2026-12-09 as passive physics: the gain
        comes from the timing and the moves, with no pump bonus. So it needs no new button.
+   - **Added 2026-12-15, about 17:31 UTC** (direct, on the picture of the pump between standing tall and Compress):
+     - "This image is great, also remember that there are 3 stances where and i want to maybe the pump to be beetwen
+       crouch -> compress -> crouch, the deeper stance gets priority so both buttons are pressed and just unpress compress
+       and press again."
+     - **The coordinator's reading:**
+       - There are three stances, from tallest to deepest: normal, crouch, Compress. This answers the stance design's
+         question 2 (`claude/stance-model`, DESIGN §12.2) with one middle crouch, against its recommendation of two lows
+         on one trigger.
+       - With two stance buttons held, the deeper stance counts, whole. Letting go of it hands back to the other at once.
+       - The pump to try is L2 held throughout and R2 pulsed, beside the one up to standing. "Maybe" means a test, not a
+         replacement.
+       - He did not count Snap among the stances, so it is read as an action from here. He was told so, and can say
+         otherwise.
+     - **What his build does instead** (c885add4): `deepen=on` makes a full L2 deeper than Compress (45 cm against 30 cm of
+       leg bend), and holding L2 turns off the quicker turn back in Compress. Numbers:
+       [`docs/research/clip-43-goal/README.md`](../../research/clip-43-goal/README.md) section 2. The second is being
+       fixed behind a switch (`claude/both-held`). The first is a change to his address, which needs his word: `deepen=on`
+       was his ruling of 2026-11-17, the button that deepens a stance.
 
 23. **The Canyon gets a steep pocket, and Codex tries it; Claude's resources go to the movement, several tests at once**
    (2026-12-15, between about 16:45 and 17:00 UTC, direct in the orchestration's session).
