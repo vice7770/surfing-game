@@ -1,5 +1,5 @@
 /**
- * **One ride process of the stability benchmark** (`docs/research/stability/README.md`; `npm run report:stability` runs it).
+ * **One ride process of the stability benchmark** (`docs/research/canyon-pocket/README.md`; `npm run report:stability` runs it).
  *
  * READ ONLY. Nothing here writes into the game's state: the drives send the game's own inputs, and the rows read the
  * session after each step. The drives are 3.5z's probe's (`docs/research/new-rider/3.5/take-off-stall.ts`) verbatim, its
@@ -214,6 +214,8 @@ function organicMode(): void {
   const wall = Date.now();
   const sim = new SurfZoneSimulation(config);
   const physical = PhysicalSurfWater.forSimulation(sim, undefined, 1);
+  const shaped = sim.pocket && PhysicalSurfWater.forSimulation(sim, undefined, 1);
+  const control = sim.pocket && new PhysicalSurfWater(sim.solver, { peakPeriod: config.peakPeriod, roller: sim.roller });
   const water: SurfWater = {
     sampleAt: (x, y, z, o) => physical.sampleAt(x, y, z, o), surfaceAt: (x, z) => physical.surfaceAt(x, z),
     addReaction: () => {}, setSampleTime: (offset: number) => physical.setSampleTime(offset),
@@ -302,23 +304,27 @@ function organicMode(): void {
   while (sim.solver.time < end || active.length > 0) {
     sim.step(STEP);
     const t = sim.solver.time;
-    if (sim.pocket && Math.round(t / STEP) % 12 === 0) {
+    if (sim.pocket && shaped && control && Math.round(t / STEP) % 12 === 0) {
       // Use the unmodified solver as the simultaneous control. These
       // readings never enter the scripts or change a rider's behaviour.
-      const raw = new PhysicalSurfWater(sim.solver, { peakPeriod: config.peakPeriod, roller: sim.roller });
+      // Include stationary and inactive fronts too. Each fragment has its
+      // own ID, even when two of them share the same tracked pocket.
       for (const w of sim.spilling!.waves) {
-        if (w.group !== 1 && w.group !== 4) continue;
-        const x = w.frontX + 2 * w.direction;
-        const near = sim.pocket.read(x, -110);
-        if (!near || Math.abs(near.frontX - w.frontX) > 1 || near.strength < 0.01) continue;
+        if ((w.group !== 1 && w.group !== 4) || !Number.isFinite(w.frontX)) continue;
+        const column = sim.solver.cellIndex(w.frontX, sim.solver.zCenters[0]) % sim.solver.nx;
+        let crest = NaN;
+        for (let k = 0; k < 12 && !Number.isFinite(crest); k++) crest = w.crest[column - k * w.direction];
+        if (!Number.isFinite(crest)) continue;
+        const near = sim.pocket.read(w.frontX + 2 * w.direction, crest);
+        const tracked = near && Math.abs(near.crestZ - crest) <= 9 ? near : undefined;
         const profiles = [];
         for (const d of [0, 2, 4, 6, 8, 12]) {
           const at = w.frontX + w.direction * d;
-          const section = sim.pocket.read(at, near.crestZ, near.wave);
-          const z = section?.crestZ ?? near.crestZ;
-          profiles.push({ d, strength: section?.strength ?? 0, on: readFace(physical, at, z), off: readFace(raw, at, z) });
+          const section = sim.pocket.read(at, crest);
+          const local = section && Math.abs(section.crestZ - crest) <= 9 ? section : undefined;
+          profiles.push({ d, strength: local?.strength ?? 0, on: readFace(shaped, at, local?.crestZ ?? crest), off: readFace(control, at, crest) });
         }
-        emit({ kind: 'face', t, near, profiles });
+        emit({ kind: 'face', t, id: w.id, group: w.group, front: w.frontX, direction: w.direction, crest, near: tracked, profiles });
       }
     }
     if (t < end) {

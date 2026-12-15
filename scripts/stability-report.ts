@@ -1,5 +1,5 @@
 /**
- * **The stability benchmark** (`docs/research/stability/README.md`): `npm run report:stability [-- --mode full]`.
+ * **The stability benchmark** (`docs/research/canyon-pocket/README.md`): `npm run report:stability [-- --mode full]`.
  *
  * Runs every ride of the mode, one process per ride (`scripts/stability-ride.ts`; on the Canyon one per sea and seed,
  * every script of it riding that sea), at most 4 at once from one queue; reads the game's `balanceReserve` on every frame; labels each fall's cause;
@@ -44,7 +44,6 @@ const option = (name: string): string | undefined => {
 const flag = (name: string): boolean => argv.includes(`--${name}`);
 const MODE = (option('mode') ?? 'quick') as 'quick' | 'full';
 if (MODE !== 'quick' && MODE !== 'full') throw new Error(`--mode quick|full, not ${MODE}`);
-// 2026-12-02, Vicente's ruling "Yes, braced is normal": the braced legs are the build every design is tested against.
 const EXTRA = option('extra') ?? '&plantFloor=6';
 const JOBS = Math.max(1, Math.min(4, Number(option('jobs') ?? 2)));
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
