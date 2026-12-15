@@ -207,3 +207,39 @@ b0aefce4: the lean at 44.5° or more, read at z + 0.1 s) and is tested as regist
     with this round's classes and R1.
   - `aim.ts`: the balance's own steady turn at full stick on Vicente's address, computed from the design code with no
     ride (3.8d's `steady-metres.ts` with this address's weights).
+
+## Amendment A4, 2026-12-15, 17:59 UTC: probe P1, the stick let go at the sign (a drive, no hand)
+
+*Registered before any of its rows exists. No row of seeds 6 to 10 has been read.*
+
+- **What the rows cannot settle.** On seeds 1 to 5 the leans the held sign flags come back when the stick is let go
+  within 0.3 s of z (10 of 13) and fall when it is held (14 of 16) (`out/stick-s1-5.txt`, not registered). But that
+  let-go is T2's scheduled release at tS 3.0, or the climb drive easing its own stick. It is not chosen by the sign,
+  and it falls on other leans than the ones that fall today. Would today's falls come back if the stick were let go
+  when the sign fires?
+- **The probe** ([`carve-probe-dt.ts`](carve-probe-dt.ts), header item 3): the drive suffix `:lg` with the key
+  `LETGO=<rate>:<speed>`. A `:lg` ride is its plain drive in every way but the stick the bot sends. On the step 4 steps
+  after the deck first passes 30° toward a full stick, if the lean came in at `<rate>` or more over the six steps
+  around the crossing and the speed through the water at the crossing was `<speed>` or more, the bot sends no steer
+  until the body's lean is back under 30°. Then the drive's own stick again. Only the bot's input changes: no hand
+  and nothing written into the game.
+- **The dose is fixed:** the held sign's thresholds, 28.575°/s and 10.2275 m/s (`out/sign-chosen.json`, 2c0cccc4). The
+  bot reads the true state with no delay; a rule in the rider would read the balance's own estimates. So the probe says
+  what the let-go can do, not what a build will do.
+- **The zero dose:** (a) the plain drives ride in the same process, and their rows must equal 3.9z phase 2's as text,
+  except `lq`; (b) a `:lg` ride with no let-go must equal its plain twin of the same process row for row, except the
+  script's name.
+- **The rows:** the climbs, `hisway:climb:lg` and `hisway:climb1:lg`, seeds 3 to 5 (in the `L` jobs) and then 1 and 2
+  (`P`); T2's `hisway:left:lg` and `hisway:right:lg`, seeds 1 to 5 (`PT`). [jobs-p1.txt](jobs-p1.txt).
+- **The readings,** each `:lg` ride beside its plain twin (`tools/letgo.py`):
+  1. the let-gos: how many, on which leans; the plain twin's lean (fell first, came back, or no deep lean) and whether
+     the `:lg` ride's lean came back under 30°; the run-aways (R1) and the falls by class on the plain rides and on the
+     `:lg` rides, with the rides that change class and the rides that end 0.25 s or more sooner;
+  2. the turn kept, paired on the rides standing in both: the heading gained from z to z + 0.5 s and to z + 1.0 s, the
+     peak yaw rate from z to z + 1.0 s, the speed at z + 1.0 s.
+- **What I expect:**
+  1. of the plain rides' deep leans that fell first and that the rule lets go, at least two thirds come back on the
+     `:lg` twin;
+  2. the run-aways (R1) on the climbs' `:lg` rides are at most half of the plain rides';
+  3. the heading gained by z + 0.5 s is within 5° of the plain twin's (the median of the paired differences);
+  4. at most 1 `:lg` ride in 10 ends 0.25 s or more sooner than its plain twin.

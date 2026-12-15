@@ -11,6 +11,16 @@
 //       rows (`ph4`, `g4`). The tick's wrapper already keeps
 //       the design (`keepDesign`, 3.8h) on every ride, so nothing the game reads is written and every other row is
 //       unchanged (R0: every row but `lq` equals 3.9z phase 2's as text).
+//   (3) Amendment A4 (probe P1, the stick let go): one key, `LETGO=<rate>,<speed>` (deg/s, m/s), and the drive suffix `:lg`
+//       (`hisway:climb:lg`, `hisway:left:lg`, ...; refused without the key). A `:lg` ride is its plain drive in every way
+//       but the stick the bot sends: on the step 4 steps after the deck first passes 30 deg toward a full stick (0.95 or
+//       more), if the body's lean over the six steps around that crossing came in at <rate> or more (the lean 3 steps
+//       after the crossing less the lean 3 steps before it, x 10) and the board's speed through the water at the crossing
+//       was <speed> or more, the bot sends no steer until the body's lean is back under 30 deg; then the drive's own
+//       stick again. The crossing is armed again only after the deck has been under 30 deg. The reads are the state
+//       after the last step (the `o` row's `roll` and `bank`, `vThrough`). Only the bot's own input changes: no hand,
+//       nothing written into the game. Each let-go and each return writes an `lg` row. A plain drive is untouched, and
+//       a `:lg` ride on which the rule never fires sends its plain drive's stick on every step (the zero dose).
 // 3.9z phase 2 (rider-water/REGISTRATION-p2.md §5): one read-only key, `CAPROW=on`, and nothing else. Unset, nothing is
 //   read or written. Set, a wrapper of `AttachedRider.captureStep` calls the original with its own arguments, then reads
 //   (on the step's last call, so the last substep) the inputs the capture point read, in the board's axes (x across,
@@ -611,7 +621,17 @@ const emit = (line: unknown): void => {
 // The scripts.
 // ---------------------------------------------------------------------------------------------------------------
 type Stance = 'none' | 'crouch' | 'compress' | 'snap';
-interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; gate?: { speed?: number; drop?: number }; letGo?: number; pattern?: 'rev' | 'long'; sline?: number; climb?: boolean; angleDeg?: number; free?: boolean; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; bankDeg?: number; bankBody?: number; leanDeg?: number; push?: { axis: 'rail' | 'nose'; M: number }; remount?: 'full' | 'board' | 'rider' }
+// Round B, amendment A4 (header): the let-go's rule, [the lean's rate deg/s, the speed m/s], or null (the suffix refused).
+const LETGO: [number, number] | null = (() => {
+  const raw = process.env.LETGO;
+  if (raw === undefined || raw === '') return null;
+  const [a, b] = raw.split(/[,:]/).map(Number);
+  if (!(a > 0) || !(b > 0)) throw new Error(`LETGO=${raw}: <rate deg/s>,<speed m/s>`);
+  return [a, b];
+})();
+interface LetGo { leans: number[]; rollPrev: number; since: number; side: number; vz: number; off: boolean; n: number; row: Record<string, unknown> | null }
+const letGos = new WeakMap<object, LetGo>();
+interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; gate?: { speed?: number; drop?: number }; letGo?: number; lg?: boolean; pattern?: 'rev' | 'long'; sline?: number; climb?: boolean; angleDeg?: number; free?: boolean; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; bankDeg?: number; bankBody?: number; leanDeg?: number; push?: { axis: 'rail' | 'nose'; M: number }; remount?: 'full' | 'board' | 'rider' }
 function parseScript(full: string): Script {
   // 3.6b amendment 0.11: `<script>~ramp|~in|~out`, the steer's shape (the keys' AxisRamp in and out, in only, out only).
   const [name, shape] = full.split('~');
@@ -623,6 +643,13 @@ function parseScript(full: string): Script {
     const gb = parseScriptBase(gm[1]);
     if (gb.twin) throw new Error(`${full}: the twin never pops`);
     return { ...gb, name: full, shape: (shape ?? 'step') as Script['shape'], gate: gm[2] === 'cue' ? { speed: Number(gm[3]) } : { drop: Number(gm[3]) } };
+  }
+  // Round B, amendment A4: `<script>:lg`, the stick let go by the rule (only with `LETGO=<rate>,<speed>`).
+  if (name.endsWith(':lg')) {
+    if (!LETGO) throw new Error(`${full}: the :lg suffix needs LETGO=<rate>,<speed>`);
+    const lb = parseScriptBase(name.slice(0, -3));
+    if (lb.twin) throw new Error(`${full}: the twin has no stick`);
+    return { ...lb, name: full, shape: (shape ?? 'step') as Script['shape'], lg: true };
   }
   const base = parseScriptBase(name);
   return { ...base, name: full, shape: (shape ?? 'step') as Script['shape'] };
@@ -1815,6 +1842,43 @@ const RIDER_KEYS = [
   // 3.9v phase 2: the fast-turn hold.
   'fastRail',
 ] as const;
+/**
+ * Round B, amendment A4 (header): the stick a `:lg` ride sends. `own` is its plain drive's stick for this step. The reads
+ * are the state after the last step: the deck's roll and the body's lean about the heading (the `o` row's `roll` and
+ * `bank`), the speed through the water (`vThrough`). Degrees.
+ */
+const lgSide = new Vector3();
+const lgUp = new Vector3();
+function letGoStick(session: RideSession, water: SurfWater, own: number, standing: boolean, since: number): number {
+  const rd = session.rider as Any;
+  const board = session.board as Any;
+  let st = letGos.get(session);
+  if (!st) { st = { leans: [], rollPrev: 0, since: -1, side: 0, vz: 0, off: false, n: 0, row: null }; letGos.set(session, st); }
+  if (!standing || since < 0 || !rd.attached) { st.leans.length = 0; st.since = -1; st.off = false; return own; }
+  lgSide.set(1, 0, 0).applyQuaternion(rd.heading);
+  lgUp.set(0, 1, 0).applyQuaternion(board.orientation);
+  const roll = Math.atan2(lgUp.dot(lgSide), lgUp.y) * DEG;
+  const lean = (rd.bank.angle as number) * DEG;
+  st.leans.push(lean);
+  if (st.leans.length > 7) st.leans.shift();
+  if (st.off) {
+    // Held off until the body's lean is back under 30 deg on the side it was let go.
+    if (st.side * lean < 30) { st.off = false; st.row = { on: 0, lean: r(st.side * lean, 2) }; }
+  } else if (st.since >= 0) {
+    st.since += 1;
+    if (st.since === 3) {
+      // The state after the step 3 steps past the crossing: the lean's rate over the six steps around it.
+      const rate = st.leans.length === 7 ? st.side * (st.leans[6] - st.leans[0]) * 10 : Number.NaN;
+      st.since = -1;
+      if (rate >= LETGO![0] && st.vz >= LETGO![1]) { st.off = true; st.n += 1; st.row = { on: 1, n: st.n, rate: r(rate, 2), v: r(st.vz, 3), lean: r(st.side * lean, 2), deck: r(st.side * roll, 2) }; }
+    }
+  } else {
+    const side = Math.abs(own) >= 0.95 ? Math.sign(own) : 0;
+    if (side !== 0 && side * roll >= 30 && side * st.rollPrev < 30 && st.leans.length > 1) { st.since = 0; st.side = side; st.vz = vThrough(board, water).vW; }
+  }
+  st.rollPrev = roll;
+  return st.off ? 0 : own;
+}
 function organicMode(): void {
   const SEED = Number(process.env.SEED ?? 1);
   const PERIODS = Number(process.env.PERIODS ?? 12);
@@ -2825,7 +2889,9 @@ function organicMode(): void {
     const lStick = rider.script.leanDeg !== undefined ? leanStick(session, since, standing, rider.script.leanDeg) : undefined;
     // 3.9h: the climb drive's stick (only on a climb ride, and only once the S-line's up turn has ended).
     const cStick = rider.script.climb ? climbStick(rider, since, standing, frame, sStick) : undefined;
-    const steer = lStick !== undefined ? lStick : cStick !== undefined ? cStick : sStick !== undefined ? sStick : pStick !== undefined ? pStick : stance.steer ?? 0;
+    const steerOwn = lStick !== undefined ? lStick : cStick !== undefined ? cStick : sStick !== undefined ? sStick : pStick !== undefined ? pStick : stance.steer ?? 0;
+    // Round B, amendment A4: the `:lg` drive's stick (the plain drive's own, or none while the rule holds it off).
+    const steer = rider.script.lg ? letGoStick(session, water, steerOwn, standing, since) : steerOwn;
     delete stance.steer;
     const trim = trimOf(rider.script, standing, since, session, water);
     const input = { paddle: prone && !pop && rider.popAt === undefined, sprint: prone && rider.sprinting && !pop, popUp: pop, steer, ...stance, ...(trim ? { trim } : {}) };
@@ -2898,6 +2964,11 @@ function organicMode(): void {
       // 3.9q phase 13 (amendment U): the rider's mean contact force over the step (read only).
       if (PROBE && attached && session.phase === 'standing') emit({ kind: 'lc', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), cf: v3((session.rider as Any).contact.force, 3) });
       if (PEEL && attached && session.phase === 'standing' && Math.round((t - rider.standAt) / STEP) % 15 === 0) emit({ kind: 'pl', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...peelRow(session, frame, t) });
+    }
+    // Round B, amendment A4: the let-go's row, on the step it begins and the step it ends.
+    if (rider.script.lg && rider.standAt !== undefined) {
+      const lgs = letGos.get(session);
+      if (lgs?.row) { emit({ kind: 'lg', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), ...lgs.row }); lgs.row = null; }
     }
     // Round B (header): the ankle command's terms on every standing step (read only; `LQALL=on`; not on a held arm or the twin).
     if (LQALL && PROBE && !rider.script.twin && rider.standAt !== undefined && attached && session.phase === 'standing' && rider.script.band !== 'slip') {
