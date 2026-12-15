@@ -269,6 +269,28 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
        - the wind-carried crest spray (`crestSpray.ts`);
        - the sand, wetness, footfalls, Medão and shore work.
      - Bringing either reverted piece back needs his word.
+22. **Stances and actions are the basis of the rider's movement model** (2026-12-15, about 14:45 UTC, direct in the
+   orchestration's session).
+   - **His words:**
+     - "I also want 4 stances, normal, crouch and compress and snap(maybe needs a better name). Idea on the stances and
+       how they work: Stances is something that can be hold for a long time and affects overall qualities around the
+       surfer, like compress increases stability and turn angle. Actions is something that can be done at any moment in a
+       stance, like putting arm on the wave when in a tube to slow down or holding the board when turning(probably only
+       possible when crouched or compressed). All of this need to be modelled but this should be the basis."
+     - "Not sure of snap should be an action as it is a very quick press of the board for sharp turns"
+     - on clip 43: "the game should be able to map all movement to replicate this surfing"
+   - **What it means (the coordinator's reading, not his words):**
+     - **Stances** are held, and change the surfer's qualities while held: normal, crouch, Compress. Compress raises the
+       stability and the turn angle.
+     - **Actions** happen at a moment, within a stance: a hand in the wave's face (to slow down in a tube), and holding
+       the rail in a turn (probably only from the crouch or Compress).
+     - **Open, his to settle:** whether Snap is a stance or an action, and its name. On 2026-11-03 he made it the fourth
+       stance, held (`docs/research/snap-stance-2026-11-03/README.md`).
+   - **What his build has today** (c885add4, `src/game/Bindings.ts`): the crouch (L2, Shift), Compress (R2, Space), Snap
+     held (R1, Q), the hand in the face (L1, E), and the front pump (L3, F; behind `?frontPump`). Holding the rail in a
+     turn does not exist.
+   - **Order (the coordinator's plan):** the turn and balance round first (3.9z phase 2), since a sharper turn and a
+     stabler Compress rest on it. Clip 43's read gives the list of movements. Then the model.
 
 ## Surfer track — where it actually is
 

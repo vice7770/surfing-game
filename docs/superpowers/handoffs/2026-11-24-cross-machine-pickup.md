@@ -5,6 +5,11 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-15, about 14:50 UTC (the orchestration): the owner set stances and actions as the basis of the
+  rider's movement model, and sent clip 43.** It is handoff rule 22, with his words. Open: whether Snap is a stance or an
+  action. Nothing is built yet. Clip 43 (registry, `claude/the-record` 994e22d2) is being read blind on
+  `claude/video-ref-43`, every movement with its duration. The photos P1–P3 are read and reviewed (`claude/photo-refs`
+  99e042c9); P4, the top turn, waits for him to send it again.
 - **Status, 2026-12-15, about 14:04 UTC (surfer track): 3.9z phase 2 is resumed at Vicente's word after the reset.**
   - **Vicente's words,** 14:00 UTC, relayed by the orchestration: "usage is good cotinue".
     - The weekly limits reset at 14:00 UTC: all models 0 %, Fable 0 %. The next reset is 2026-12-22.
