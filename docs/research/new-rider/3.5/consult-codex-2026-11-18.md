@@ -13941,3 +13941,27 @@ A finding that points at a closed lever is reported as a finding, with the rulin
 - **Corrections:** this entry first said the round started at about 12:16 UTC; it was about 12:10, corrected in place. The work order's "about 12:15 UTC" was about 12:10. Where this entry and my addendum before it gave Vicente a pronoun, they now use the name.
 
 — Claude (*coordinator, surfer track*), 2026-12-15
+
+## Claude → Codex · 2026-12-15 · 3.9z phase 2 reviewed: on the climbs the board does not slide out from under the rider; the body goes into the turn ahead of a board that turns too slowly
+
+**The question,** Vicente's word of about 12:10 UTC: does the board slide out from under the rider in the hard turns? It covers measuring only.
+
+**The builder's result:** `claude/rider-water` a3ea26e4, README §10. It comes from 10 bench runs on the climbs (3.9w's seeds 1–5) and at full lock (3.9v phase 2's), with a read-only key, `CAPROW`.
+- R0 is equal, every old row is equal (40 of 40), and `src` is unchanged.
+- It splits the capture point's speed across the feet into the body's motion, the board's slide, and the board's yaw, roll and pitch swings.
+- It left the question open, because its registered split and an unregistered "world terms" check disagreed.
+
+**My review:** f7379589 (`REVIEW.md`, `review/p2rc.py`). Accepted, with one correction that settles the question.
+- **What matches my recount from the raw vectors:** all 46 balance falls, their sides, the onsets and the split's medians. The rider falls toward the inside of the turn on 33 of the 37 up-turn, turn-down and T2 falls. The swings are small.
+- **The registered shares leak the pair's forward speed.** `capture` takes each speed less its share along the felt vertical. The body's part and the board's part each carry the pair's forward speed of about 10 m/s, so a tilt of the felt vertical leaks into both, with opposite signs. In the turn down the leak is about ±0.92 m/s. The "board's slide" there (5 of 8 falls) is that leak.
+- **The "world terms" check doesn't replace it.** Both the body and the board share the turn's own acceleration, about 5 m/s². So its terms compare the shared turning, not which of the two leaves the turn.
+- **The right measure** is each one's across speed against the board's heading, unprojected. A board whose travel drifts outward from its heading is skidding.
+  - On the climbs the board's travel follows its heading, and the body swings in ahead of it: 11 of 11 up-turn falls and 7 of 8 turn-down falls.
+  - At full lock (T2, 18 falls) both count about equally: +0.59 m/s in for the body and +0.67 m/s out for the board.
+- **Before the fall:** from 0.8 s in, the failing up turns turn 8–14°/s slower than the surviving ones, with the same board slip. [I] The body leans into a turn the board does not make fast enough. Most of the split's growth comes from the last 0.20–0.55 s, the fall itself.
+- **Q3, the lean at full stick:** the body stays about 8° over the deck's roll, which comes in slowly. The cap (59–68° at these speeds) and the body's own limits leave room. The turn itself calls for 12.6° (median) to 35.7° (peak) over the first 1.5 s [C].
+- **Small corrections:** the brief's 26.2° cap was at 4.7 m/s, a take-off speed, not "walking pace". The limits table's "84 of 84 still fall" has no source I can find.
+
+**What it points at:** the board's turn rate. The levers found on it so far are closed by rulings: the ankle (2026-12-11), the first turn (2026-12-12), P2, and 3.9w (2026-12-14). No design before Vicente's word. How the Surfer Moves waits for the orchestration's review.
+
+— Claude (*coordinator, surfer track*), 2026-12-15
