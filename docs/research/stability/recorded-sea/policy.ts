@@ -20,6 +20,8 @@
  *  - `cap`: the most lean the balance is asked, in degrees; the stick's own ask, its pace and every other reader of it stay as they are.
  *    At 30 degrees and over the rail the picture is read at does not change, which is at its own limit of 12 there.
  *    A pair of pairs, `[[v1, deg1], [v2, deg2]]`, gives it by the speed through the water, m/s: straight between, held outside.
+ *  - `stance`: `[from, to]`, the body's depth in metres (0 standing, 0.195 Crouch, 0.30 Compress). The rider keeps today's balance up to `from`, has the policy's from `to`, and between them the
+ *    two commands are mixed. Both balances run all the time, and both are told the command that was sent.
  * Every added gain acts on what the balance already reads, its forecast less its aim: no push comes from outside the balance.
  * An empty policy is today's balance, row for row (checked: README).
  */
@@ -37,6 +39,7 @@ export interface Policy {
   land?: { above: number; k: number };
   curved?: Curved;
   cap?: number | [[number, number], [number, number]];
+  stance?: [number, number];
 }
 
 const DEG = 180 / Math.PI;
@@ -69,6 +72,28 @@ export function attachPolicy(rider: object, policy: Policy): void {
       args[3] = Math.max(-most, Math.min(most, args[3] as number));
       return inner.apply(this, args);
     };
+  }
+  if (policy.stance) {
+    if (policy.deep || policy.turn) throw new Error('pol: stance goes with weights, curved and cap only');
+    const next = rd.predictor as Any, [low, full] = policy.stance;
+    if (next === old) throw new Error('pol: stance needs a balance of its own (weights)');
+    const ownTick = old.tick as (...args: unknown[]) => number[], nextTick = next.tick as (...args: unknown[]) => number[];
+    // The rider goes on reading its own balance, so under `from` every reader finds today's figures.
+    rd.predictor = old;
+    old.tick = function (...args: unknown[]): number[] {
+      const w = ramp(args[2] as number, low, full);
+      const a = ownTick.apply(old, args).slice(), b = nextTick.apply(next, args).slice();
+      const u = w === 0 ? a : a.map((v, q) => v + w * (b[q] - v));
+      for (const c of [old, next]) {
+        for (let q = 0; q < 2; q += 1) { c.commands[c.commands.length - 1][q] = u[q]; c.sent[q] = u[q]; }
+      }
+      if (w > 0) {
+        for (let i = 0; i < old.predicted.length; i += 1) old.predicted[i] += w * (next.predicted[i] - old.predicted[i]);
+        for (let q = 0; q < 2; q += 1) old.raw[q] += w * (next.raw[q] - old.raw[q]);
+      }
+      return old.sent as number[];
+    };
+    return;
   }
   if (!policy.deep && !policy.turn) return;
   const main = rd.predictor as Any;

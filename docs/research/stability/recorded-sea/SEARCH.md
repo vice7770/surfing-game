@@ -291,3 +291,35 @@ at 11 m/s a 35° lean already asks 0.10 rad of the ankle and 50° asks 0.19 of i
 - `Gs45`: at most 35° from 11 m/s up, 45° from 10 m/s down, straight between. `Gs42`: 37 and 42°. `Gs50`: 35° at 11 m/s, 50° at 9.5. `Ga38`: 38° at every speed, the plain middle.
 - **What I expect:** `Gs45` keeps `Ga35`'s falls within 2 balance falls a sea and gives back at least half of the turn it loses after the release. If it falls like `Ga40`, depth itself is the cost and Vicente has to choose the angle.
 
+### What seas 2 to 5 said (23:38 UTC)
+
+Every drive in Compress (1 s turns, 2 s turns, climbs), 240 rides an arm over the five seas, 200 over seas 2 to 5:
+
+| | run-aways | balance falls | falls before 2 s | stalls | lasts 8 s |
+| --- | --- | --- | --- | --- | --- |
+| today, seas 1 to 5 | 19 | 46 | 54 | 124 | 16 |
+| **`Ga35`** | **4** | **19** | 45 | 146 | **30** |
+| `Ga40` | 19 | 38 | 45 | 135 | 20 |
+| seas 4 and 5 only (never seen by the law): today / `Ga35` / `Ga40` | 8 / 2 / 8 | 11 / 3 / 11 | 24 / 17 / 17 | 45 / 55 / 52 | 0 / 5 / 0 |
+
+The turn against today, the median over the pairs still up, and how many pairs are further round:
+
+| | +1.0 s | +1.5 s | 1 s after the stick is let go | first 5° | speed |
+| --- | --- | --- | --- | --- | --- |
+| `Ga35`, 1 s turns | 3.8° (45 of 45) | 5.6° (37 of 43) | 5.9° (40 of 43) | 0.11 s sooner (23 of 23) | +0.04 m/s |
+| `Ga35`, 2 s turns | 3.8° (45 of 45) | 3.8° (36 of 40) | **−9.4° (5 of 34)** | | −0.13 |
+| `Ga40`, 1 s turns | 5.0° (45 of 45) | 10.8° (38 of 41) | 11.8° (40 of 41) | 0.09 s sooner (23 of 23) | −0.11 |
+| `Ga40`, 2 s turns | 5.0° (45 of 45) | 9.3° (35 of 37) | 9.6° (21 of 28) | | −0.21 |
+
+- **`Ga35` passes lines 1, 2 and 4.** Line 3 is met on seas 1 and 4 (today's balance asked for 35° falls 12 times there against 1, and turns less); seas 2 and 3 are riding.
+- **`Ga40` misses line 1:** it runs away as often as today. It turns 5 to 12° further for about the same falls.
+- What `Ga35` costs: the end of a long turn. After a 2 s stick its board is 9° less round a second later.
+- The recorded control of sea 5 was not ridden yet; the felt-lean round's live control stands in for it. On sea 4 the two were compared: 32 of 32 rides the same to the rounding.
+
+**In the normal stance it does harm** (sea 4, 8 rides: balance falls 5 against 1), and in Crouch it does not (0 against 0, 4 to 7° further). The law was measured in Compress only.
+
+### The stance, written before its rides are read
+
+`stance` in `policy.ts` runs today's balance and the new one side by side and mixes their commands by the body's depth. `Ga35c` is today's in the normal stance and the new one in Crouch and Compress; `Ga35p` is new in Compress only. `zeroZ` is today's balance twice and has to give today's rides row for row.
+**What I expect:** both keep the normal stance exactly as it is, and keep `Ga35`'s falls in Compress within 1 a sea.
+
