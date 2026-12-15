@@ -84,7 +84,7 @@ A reviewer has published its own blind reads of clips **11–16** at `codex/surf
 
 | # | key | what it is | sent | document | state |
 | --- | --- | --- | --- | --- | --- |
-| P1 | `7b4bea2cc186` | one frame, a frontside bottom turn; no caption (1024×683) | 2026-12-15 12:48 UTC | — | queued 14:20 UTC |
-| P2 | `3aaf3b40875a` | one frame, a backside bottom turn under a breaking lip; no caption (600×397) | 2026-12-15 13:03 UTC | — | queued 14:20 UTC |
-| P3 | `7dae5da7aaf6` | four frames with a coach's arrows, captioned "Mick fanning / The bottom turn" (495×619) | 2026-12-15 14:18 UTC | — | queued 14:20 UTC |
+| P1 | `7b4bea2cc186` | one frame, a frontside bottom turn; no caption (1024×683) | 2026-12-15 12:48 UTC | `3.9/photo-refs/photo-ref-P1.md` on `claude/photo-refs` | read 2026-12-15 (85a9705d), reviewed 99e042c9 (`REVIEW.md`) |
+| P2 | `3aaf3b40875a` | one frame, a backside bottom turn under a breaking lip; no caption (600×397) | 2026-12-15 13:03 UTC | `3.9/photo-refs/photo-ref-P2.md` on `claude/photo-refs` | read 2026-12-15 (85a9705d), reviewed 99e042c9 (`REVIEW.md`) |
+| P3 | `7dae5da7aaf6` | four frames with a coach's arrows, captioned "Mick fanning / The bottom turn" (495×619) | 2026-12-15 14:18 UTC | `3.9/photo-refs/photo-ref-P3.md` on `claude/photo-refs` | read 2026-12-15 (85a9705d), reviewed 99e042c9 (`REVIEW.md`) |
 | P4 | — | four frames with a coach's arrows, captioned "Mikey february / The top turn" | 2026-12-15 about 14:19 UTC | — | waiting: the file did not save, so the owner was asked to send it again |
