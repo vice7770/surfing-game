@@ -3,7 +3,7 @@ the falls beside the come-backs; and the checks M1, M3, M4, M5.
 
 usage: DT1=<round scratch> python3 -I ledger.py <lever.json> [--lq] [--set C|T2|both] [--seeds a-b] [--src old|new]
   default: 3.9z phase 2's rows (old), seeds 1 to 5, the climbs alone and then T2 and C together.
-  --lq: read this round's `L` (climbs) and `L2` (T2) rows instead, which carry the `lq` row, and add the command's parts.
+  --lq: read this round's `L` (climbs) and `PT` (T2) rows instead (the plain drives), which carry the `lq` row, and add the command's parts.
 Every angle, rate and moment is toward the turn (sg x the row's value); medians over the leans, n at every offset.
 """
 import json, math, os, statistics as st, sys, collections
@@ -76,7 +76,9 @@ def step(e, k, sg, ell):
         x['ref roll'] = t(math.degrees(q['rx'][0])); x['ref bank'] = t(math.degrees(q['rx'][2])); x['ref yaw rate'] = t(math.degrees(q['rx'][4]))
         x['est roll'] = t(math.degrees(q['xh'][0])); x['est bank'] = t(math.degrees(q['xh'][2])); x['est yaw rate'] = t(math.degrees(q['xh'][4]))
         x['gain roll'] = q['k0'][0]; x['gain bank'] = q['k0'][2]; x['gain yaw'] = q['k0'][4]
-        x['picture righting'] = q['ph1'][0] * 60 if 'ph1' in q else float('nan')
+        x['picture roll accel per rad of roll'] = q['ph1'][0] * 60 if 'ph1' in q else float('nan')
+        if 'k1' in q:
+            x['twist asked'] = t(q['raw1']); x['twist sent'] = t(q['sent1']); x['twist clamp'] = q['tl']
     return x
 
 
@@ -85,8 +87,7 @@ def gather(sets):
     for name in sets:
         key = name
         if use_lq:
-            ld.SETS['L'] = 'L/on'; ld.SETS['L2'] = 'L2/on/T2'
-            R = ld.load('new', 'L' if name == 'C' else 'L2', seeds)
+            R = ld.load('new', 'L' if name == 'C' else 'PT', seeds)
         else:
             R = ld.load(src, name, seeds)
         for rk, e in sorted(R.items()):
@@ -121,6 +122,8 @@ def checks(leans, title):
     allr = [s for l in leans for s in l['rows'].values()]
     gaps = sorted(abs(s['push'] + s['water']) for s in allr)
     print(f'  M1: |push + water| on the steps from z - 0.3 s to the end of the lean: n {len(gaps)}, median {med(gaps):.2f} N m, 90th percentile {gaps[int(0.9 * (len(gaps) - 1))]:.2f}, share under 5 N m {sum(g < 5 for g in gaps) / len(gaps):.3f}')
+    d1 = sorted(s['push'] - s['ankle torque'] for s in allr); d2 = sorted(s['push'] - s['load bw'] * BW * s['copX'] for s in allr)
+    print(f'      the push less the ankle\'s torque: median {med(d1):+.2f} N m (10th to 90th percentile {d1[int(0.1 * (len(d1) - 1))]:+.1f} to {d1[int(0.9 * (len(d1) - 1))]:+.1f}); the push less the feet\'s load x their centre of pressure: median {med(d2):+.2f} N m ({d2[int(0.1 * (len(d2) - 1))]:+.1f} to {d2[int(0.9 * (len(d2) - 1))]:+.1f})')
     deep = [s for s in allr if s['rail'] >= 30]
     res = sorted(s['m3 residual'] for s in deep)
     print(f'  M3: lean less deck less (rest + ankle torque / 800), steps with the rail at 30 deg or more: n {len(res)}, median {med(res):+.2f} deg, 10th to 90th percentile {res[int(0.1 * (len(res) - 1))]:+.2f} to {res[int(0.9 * (len(res) - 1))]:+.2f}; the damper\'s share of the torque, median {med([s["damper"] / s["ankle torque"] for s in deep if abs(s["ankle torque"]) > 1]):.3f}')
@@ -171,6 +174,6 @@ for sets, title in groups:
     table(L, 'the picture beside the board, deg and deg/s', ('picture roll less board', 'picture bank less body', 'picture yaw less board', 'ahead roll less board 0.25 s on', 'ahead bank less body 0.25 s on'))
     if use_lq:
         table(L, 'the rest asked by part, rad (+ toward the turn)', ('cmd steady turn', 'cmd bias', 'cmd board roll', 'cmd body bank', 'cmd turn', 'cmd other', 'cmd raw', 'cmd sum less raw'), '{:8.3f}')
-        table(L, 'the balance\'s aim and estimate, deg and deg/s', ('ref roll', 'est roll', 'ref bank', 'est bank', 'ref yaw rate', 'est yaw rate', 'picture righting'))
+        table(L, 'the balance\'s aim and estimate, deg and deg/s', ('ref roll', 'est roll', 'ref bank', 'est bank', 'ref yaw rate', 'est yaw rate', 'picture roll accel per rad of roll', 'twist asked', 'twist sent', 'twist clamp'))
         table(L, 'the ankle\'s gains (rad of rest per rad or rad/s)', ('gain roll', 'gain bank', 'gain yaw'), '{:8.3f}')
     checks(L, title)

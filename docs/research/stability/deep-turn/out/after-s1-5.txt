@@ -1,0 +1,5 @@
+the flagged leans (lean rate at z at 28.57 deg/s or more, speed at 10.23 m/s or more), old, seeds 1 to 5
+  stick let go, came back: 10 leans | heading gained by z + 0.5 s 33.5 deg (n 10), by z + 1.0 s 44.0 (n 10) | peak yaw rate to z + 1 s 92.4 deg/s | peak lean 49.5, deck 42.5 deg | speed at z 10.6, at z + 1 s 7.7 m/s | the ride ends 2.3 s after z
+  stick let go, fell first:  3 leans | heading gained by z + 0.5 s 40.0 deg (n 3), by z + 1.0 s 83.8 (n 2) | peak yaw rate to z + 1 s 126.6 deg/s | peak lean 70, deck 64.6 deg | speed at z 10.8, at z + 1 s 6.7 m/s | the ride ends 1.2 s after z
+  stick held  , came back:  2 leans | heading gained by z + 0.5 s 38.1 deg (n 2), by z + 1.0 s 82.3 (n 2) | peak yaw rate to z + 1 s 129.0 deg/s | peak lean 59.6, deck 54.2 deg | speed at z 10.5, at z + 1 s 6.3 m/s | the ride ends 1.8 s after z
+  stick held  , fell first: 14 leans | heading gained by z + 0.5 s 33.7 deg (n 14), by z + 1.0 s 96.3 (n 7) | peak yaw rate to z + 1 s 215.6 deg/s | peak lean 70.0, deck 82.7 deg | speed at z 10.7, at z + 1 s 6.8 m/s | the ride ends 1.0 s after z

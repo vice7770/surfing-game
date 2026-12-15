@@ -11,8 +11,11 @@ Source 'old' = 3.9z phase 2's rows (seeds 1 to 5); 'new' = this round's rows (LQ
 import glob, json, os, pickle, sys
 
 DT1 = os.environ.get('DT1', '').rstrip('/')
-KINDS = ('f', 'o', 'w', 'p', 'r', 'b', 'bd', 'lc', 'cp', 's', 'c', 'lq', 'kv')
-SETS = {'C': 'C/on', 'T1': 'T/on/T1', 'T2': 'T/on/T2'}
+KINDS = ('f', 'o', 'w', 'p', 'r', 'b', 'bd', 'lc', 'cp', 's', 'c', 'lq', 'kv', 'lg')
+SETS = {'C': 'C/on', 'T1': 'T/on/T1', 'T2': 'T/on/T2',
+        # this round's own (source 'new' only): the climbs with the `lq` row (seeds 3 to 5 also carry the :lg drives),
+        # the climbs of seeds 1 and 2 with the :lg drives, and T2's two drives with their :lg twins.
+        'L': 'L/on', 'P': 'P/on', 'PT': 'PT/on/T2'}
 
 
 def root(source):
@@ -45,8 +48,9 @@ def parse(path, kinds):
     return rides
 
 
-def load(source, name, seeds=(1, 2, 3, 4, 5), kinds=KINDS, stood=True):
-    """{(name, seed, script, wave): {'s_': summary, 'f': {step: row}, ...}} for the rides that stood."""
+def load(source, name, seeds=(1, 2, 3, 4, 5), kinds=KINDS, stood=True, lg=False):
+    """{(name, seed, script, wave): {'s_': summary, 'f': {step: row}, ...}} for the rides that stood.
+    The :lg rides (probe P1) are left out unless `lg` is true."""
     out = {}
     for seed in seeds:
         path = f'{root(source)}/{SETS[name]}/big_s{seed}.jsonl'
@@ -69,6 +73,8 @@ def load(source, name, seeds=(1, 2, 3, 4, 5), kinds=KINDS, stood=True):
             if e['s_'] is None:
                 continue
             if stood and e['s_'].get('stand') is None:
+                continue
+            if script.endswith(':lg') and not lg:
                 continue
             out[(name, seed, script, wave)] = e
     return out
