@@ -1,0 +1,51 @@
+s1: rows 7478 (3.9x) / 7478 (3.9y); identical: True
+   built: identical True
+   weights: present in 3.9x True, in 3.9y False (not compared)
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s2: rows 9185 (3.9x) / 9185 (3.9y); identical: True
+   built: identical True
+   weights: present in 3.9x True, in 3.9y False (not compared)
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s3: rows 6884 (3.9x) / 6884 (3.9y); identical: True
+   built: identical True
+   weights: present in 3.9x True, in 3.9y False (not compared)
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s4: rows 6203 (3.9x) / 6203 (3.9y); identical: True
+   built: identical True
+   weights: present in 3.9x True, in 3.9y False (not compared)
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s5: rows 6941 (3.9x) / 6941 (3.9y); identical: True
+   built: identical True
+   weights: present in 3.9x True, in 3.9y False (not compared)
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s6: rows 10611 (3.9x) / 10611 (3.9y); identical: True
+   built: identical True
+   weights: present in 3.9x True, in 3.9y False (not compared)
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s7: rows 5598 (3.9x) / 5598 (3.9y); identical: True
+   built: identical True
+   weights: present in 3.9x True, in 3.9y False (not compared)
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s8: rows 6024 (3.9x) / 6024 (3.9y); identical: True
+   built: identical True
+   weights: present in 3.9x True, in 3.9y False (not compared)
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s9: rows 8095 (3.9x) / 8095 (3.9y); identical: True
+   built: identical True
+   weights: present in 3.9x True, in 3.9y False (not compared)
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s10: rows 10105 (3.9x) / 10105 (3.9y); identical: True
+   built: identical True
+   weights: present in 3.9x True, in 3.9y False (not compared)
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+R0 PASS

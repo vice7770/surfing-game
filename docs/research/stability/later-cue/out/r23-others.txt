@@ -1,0 +1,10 @@
+R2: PASS (268476 pr rows compared with the twin)
+R3: PASS (866 arm pops checked); earlier rows meeting the gate: 8
+    s6w16 compress:straight:cue4.0 t 6.7667 (pop 6.7833)
+    s6w16 none:straight:cue4.0 t 6.7667 (pop 6.7833)
+    s7w2 compress:straight:cue5.0 t 6.4667 (pop 6.4833)
+    s7w2 none:straight:cue5.0 t 6.4667 (pop 6.4833)
+    s18w5 compress:straight:cue4.0 t 6.0333 (pop 6.15)
+    s18w5 none:straight:cue4.0 t 6.0333 (pop 6.15)
+    s19w3 compress:straight:cue4.4 t 6.8333 (pop 6.85)
+    s19w3 none:straight:cue4.4 t 6.8333 (pop 6.85)

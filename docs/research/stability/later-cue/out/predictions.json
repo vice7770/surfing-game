@@ -1,0 +1,9542 @@
+[
+{
+"seed": 1,
+"wave": 1,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 1,
+"wave": 2,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 1,
+"wave": 3,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 1,
+"wave": 4,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 1,
+"wave": 5,
+"cue": 5.6667,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": 5.6667,
+"pred": {
+"4.0": {
+"tX": 5.8167,
+"stand": 7.033366666666667,
+"v": 6.168,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.1167,
+"stand": 7.333366666666667,
+"v": 7.089,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.4667,
+"stand": 7.683366666666667,
+"v": 7.212,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.7333,
+"twinAtCue": 3.679
+},
+{
+"seed": 1,
+"wave": 6,
+"cue": 7.7,
+"a0": "fell2-8",
+"a0stand": 8.9,
+"a0v": 4.667,
+"twinCue": 7.7,
+"pred": {
+"4.0": {
+"tX": 8.1,
+"stand": 9.316666666666666,
+"v": 5.32,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 8.55,
+"stand": 9.766666666666667,
+"v": 6.164,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 9.1167,
+"stand": 10.333366666666667,
+"v": 7.136,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 8.1,
+"twinAtCue": 3.642
+},
+{
+"seed": 1,
+"wave": 7,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 1,
+"wave": 8,
+"cue": 6.4667,
+"a0": "fell<2",
+"a0stand": 7.6667,
+"a0v": 3.881,
+"twinCue": 6.4667,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+},
+"accAt": null,
+"twinAtCue": 3.64
+},
+{
+"seed": 1,
+"wave": 9,
+"cue": 5.8,
+"a0": "fell2-8",
+"a0stand": 7,
+"a0v": 6.392,
+"twinCue": 5.8,
+"pred": {
+"4.0": {
+"tX": 5.9333,
+"stand": 7.149966666666667,
+"v": 6.329,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.2167,
+"stand": 7.433366666666667,
+"v": 6.884,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.55,
+"stand": 7.766666666666667,
+"v": 7.853,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.8167,
+"twinAtCue": 3.707
+},
+{
+"seed": 1,
+"wave": 10,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 1,
+"wave": 11,
+"cue": 6.9,
+"a0": "fell2-8",
+"a0stand": 8.1,
+"a0v": 5.578,
+"twinCue": 6.9,
+"pred": {
+"4.0": {
+"tX": 7.25,
+"stand": 8.466666666666667,
+"v": 5.784,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 7.5167,
+"stand": 8.733366666666667,
+"v": 6.63,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 8.0333,
+"stand": 9.249966666666667,
+"v": 7.379,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 7.0333,
+"twinAtCue": 3.66
+},
+{
+"seed": 1,
+"wave": 12,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 1,
+"wave": 13,
+"cue": 6.8667,
+"a0": "fell<2",
+"a0stand": 8.0667,
+"a0v": 3.977,
+"twinCue": 6.8667,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+},
+"accAt": null,
+"twinAtCue": 3.64
+},
+{
+"seed": 2,
+"wave": 1,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 2,
+"wave": 2,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 2,
+"wave": 3,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 2,
+"wave": 4,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 2,
+"wave": 5,
+"cue": 17.5,
+"a0": "fell2-8",
+"a0stand": 18.7,
+"a0v": 6.684,
+"twinCue": 17.5,
+"pred": {
+"4.0": {
+"tX": 17.6667,
+"stand": 18.883366666666664,
+"v": 6.645,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 17.9333,
+"stand": 19.149966666666664,
+"v": null,
+"at": null,
+"out": "stand"
+},
+"5.0": {
+"tX": 18.25,
+"stand": 19.466666666666665,
+"v": null,
+"at": null,
+"out": "stand"
+}
+},
+"accAt": 17.5,
+"twinAtCue": 3.68
+},
+{
+"seed": 2,
+"wave": 6,
+"cue": 6.45,
+"a0": "fell2-8",
+"a0stand": 7.65,
+"a0v": 5.814,
+"twinCue": 6.45,
+"pred": {
+"4.0": {
+"tX": 6.7833,
+"stand": 7.9999666666666664,
+"v": 5.702,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 7.0667,
+"stand": 8.283366666666666,
+"v": 6.308,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.5333,
+"stand": 8.749966666666666,
+"v": 6.925,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.4833,
+"twinAtCue": 3.663
+},
+{
+"seed": 2,
+"wave": 7,
+"cue": 16.8833,
+"a0": "fell2-8",
+"a0stand": 18.0833,
+"a0v": 5.492,
+"twinCue": 16.8833,
+"pred": {
+"4.0": {
+"tX": 17.15,
+"stand": 18.366666666666664,
+"v": 5.639,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 17.45,
+"stand": 18.666666666666664,
+"v": 6.391,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 17.9,
+"stand": 19.116666666666664,
+"v": null,
+"at": null,
+"out": "stand"
+}
+},
+"accAt": 16.9667,
+"twinAtCue": 3.658
+},
+{
+"seed": 2,
+"wave": 8,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 2,
+"wave": 9,
+"cue": 6.5167,
+"a0": "last8",
+"a0stand": 7.7167,
+"a0v": 4.252,
+"twinCue": 6.5167,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+},
+"accAt": null,
+"twinAtCue": 3.642
+},
+{
+"seed": 2,
+"wave": 10,
+"cue": 6.0333,
+"a0": "fell2-8",
+"a0stand": 7.2333,
+"a0v": 5.587,
+"twinCue": 6.0333,
+"pred": {
+"4.0": {
+"tX": 6.3667,
+"stand": 7.583366666666667,
+"v": 5.336,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.7667,
+"stand": 7.983366666666667,
+"v": 6.013,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.2667,
+"stand": 8.483366666666667,
+"v": 7.102,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.0333,
+"twinAtCue": 3.67
+},
+{
+"seed": 2,
+"wave": 11,
+"cue": 17.5167,
+"a0": "fell<2",
+"a0stand": 18.7167,
+"a0v": 3.72,
+"twinCue": 17.5167,
+"pred": {
+"4.0": {
+"tX": 17.6667,
+"stand": 18.883366666666664,
+"v": 3.204,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 17.95,
+"stand": 19.166666666666664,
+"v": null,
+"at": null,
+"out": "stand"
+},
+"5.0": {
+"tX": 18.2667,
+"stand": 19.483366666666665,
+"v": null,
+"at": null,
+"out": "stand"
+}
+},
+"accAt": 17.5167,
+"twinAtCue": 3.705
+},
+{
+"seed": 2,
+"wave": 12,
+"cue": 5.9833,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": 5.9833,
+"pred": {
+"4.0": {
+"tX": 6.1333,
+"stand": 7.349966666666667,
+"v": 6.485,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.3333,
+"stand": 7.549966666666667,
+"v": 6.869,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.6167,
+"stand": 7.833366666666667,
+"v": 7.657,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.9833,
+"twinAtCue": 3.713
+},
+{
+"seed": 2,
+"wave": 13,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 2,
+"wave": 14,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 2,
+"wave": 15,
+"cue": 6.15,
+"a0": "fell2-8",
+"a0stand": 7.35,
+"a0v": 6.173,
+"twinCue": 6.15,
+"pred": {
+"4.0": {
+"tX": 6.4,
+"stand": 7.616666666666667,
+"v": 5.586,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.6667,
+"stand": 7.883366666666666,
+"v": 5.862,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.1833,
+"stand": 8.399966666666666,
+"v": 6.443,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.15,
+"twinAtCue": 3.681
+},
+{
+"seed": 2,
+"wave": 16,
+"cue": 13.5667,
+"a0": "last8",
+"a0stand": 14.7667,
+"a0v": 6.781,
+"twinCue": 13.5667,
+"pred": {
+"4.0": {
+"tX": 13.7333,
+"stand": 14.949966666666667,
+"v": 6.379,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 13.9333,
+"stand": 15.149966666666666,
+"v": 6.828,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 14.25,
+"stand": 15.466666666666667,
+"v": 7.679,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 13.6,
+"twinAtCue": 3.677
+},
+{
+"seed": 3,
+"wave": 1,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 3,
+"wave": 2,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 3,
+"wave": 3,
+"cue": 6.0333,
+"a0": "fell2-8",
+"a0stand": 7.2333,
+"a0v": 5.841,
+"twinCue": 6.0333,
+"pred": {
+"4.0": {
+"tX": 6.3333,
+"stand": 7.549966666666667,
+"v": 5.759,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.7167,
+"stand": 7.933366666666667,
+"v": 6.535,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.15,
+"stand": 8.366666666666667,
+"v": 7.276,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.0333,
+"twinAtCue": 3.659
+},
+{
+"seed": 3,
+"wave": 4,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 3,
+"wave": 5,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 3,
+"wave": 6,
+"cue": 6.6167,
+"a0": "last8",
+"a0stand": 7.8167,
+"a0v": 4.545,
+"twinCue": 6.6167,
+"pred": {
+"4.0": {
+"tX": 7.0667,
+"stand": 8.283366666666666,
+"v": 4.558,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 7.8833,
+"stand": 9.099966666666667,
+"v": 4.859,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 9.4,
+"stand": 10.616666666666667,
+"v": 5.917,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 10.45,
+"twinAtCue": 3.661
+},
+{
+"seed": 3,
+"wave": 7,
+"cue": 6.3833,
+"a0": "last8",
+"a0stand": 7.5833,
+"a0v": 4.321,
+"twinCue": 6.3833,
+"pred": {
+"4.0": {
+"tX": 7.2333,
+"stand": 8.449966666666667,
+"v": 3.683,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+},
+"accAt": 6.4667,
+"twinAtCue": 3.651
+},
+{
+"seed": 3,
+"wave": 8,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 3,
+"wave": 9,
+"cue": 6.45,
+"a0": "last8",
+"a0stand": 7.65,
+"a0v": 5.866,
+"twinCue": 6.45,
+"pred": {
+"4.0": {
+"tX": 6.6167,
+"stand": 7.833366666666667,
+"v": 5.558,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.9167,
+"stand": 8.133366666666666,
+"v": 5.805,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.3667,
+"stand": 8.583366666666667,
+"v": 6.153,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.45,
+"twinAtCue": 3.675
+},
+{
+"seed": 3,
+"wave": 10,
+"cue": 5.6,
+"a0": "fell2-8",
+"a0stand": 6.8,
+"a0v": 7.52,
+"twinCue": 5.6,
+"pred": {
+"4.0": {
+"tX": 5.7833,
+"stand": 6.9999666666666664,
+"v": 6.989,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 5.9,
+"stand": 7.116666666666667,
+"v": 6.854,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.1667,
+"stand": 7.383366666666666,
+"v": 6.993,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.6833,
+"twinAtCue": 3.678
+},
+{
+"seed": 3,
+"wave": 11,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 3,
+"wave": 12,
+"cue": 5.5667,
+"a0": "fell<2",
+"a0stand": 6.7667,
+"a0v": 4.617,
+"twinCue": 5.5667,
+"pred": {
+"4.0": {
+"tX": 5.8333,
+"stand": 7.049966666666667,
+"v": 3.071,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6,
+"stand": 7.216666666666667,
+"v": 2.354,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.4667,
+"stand": 8.683366666666666,
+"v": 1.855,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.5667,
+"twinAtCue": 3.627
+},
+{
+"seed": 3,
+"wave": 13,
+"cue": 5.75,
+"a0": "fell2-8",
+"a0stand": 6.95,
+"a0v": 5.9,
+"twinCue": 5.75,
+"pred": {
+"4.0": {
+"tX": 6.0167,
+"stand": 7.233366666666667,
+"v": 5.377,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.35,
+"stand": 7.566666666666666,
+"v": 6.144,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.9667,
+"stand": 8.183366666666666,
+"v": 7.232,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.8,
+"twinAtCue": 3.673
+},
+{
+"seed": 4,
+"wave": 1,
+"cue": 6.4,
+"a0": "fell2-8",
+"a0stand": 7.6,
+"a0v": 4.73,
+"twinCue": 6.4,
+"pred": {
+"4.0": {
+"tX": 6.7833,
+"stand": 7.9999666666666664,
+"v": 4.89,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 7.2833,
+"stand": 8.499966666666666,
+"v": 5.442,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 8.1333,
+"stand": 9.349966666666667,
+"v": 6.575,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 8.3667,
+"twinAtCue": 3.667
+},
+{
+"seed": 4,
+"wave": 2,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 4,
+"wave": 3,
+"cue": 6.2,
+"a0": "fell2-8",
+"a0stand": 7.4,
+"a0v": 4.973,
+"twinCue": 6.2,
+"pred": {
+"4.0": {
+"tX": 6.4167,
+"stand": 7.633366666666666,
+"v": 5.115,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 7.0667,
+"stand": 8.283366666666666,
+"v": 6.365,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.5833,
+"stand": 8.799966666666666,
+"v": 7.141,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.3333,
+"twinAtCue": 3.69
+},
+{
+"seed": 4,
+"wave": 4,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 4,
+"wave": 5,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 4,
+"wave": 6,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 4,
+"wave": 7,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 4,
+"wave": 8,
+"cue": 6.35,
+"a0": "fell2-8",
+"a0stand": 7.55,
+"a0v": 4.577,
+"twinCue": 6.35,
+"pred": {
+"4.0": {
+"tX": 6.65,
+"stand": 7.866666666666667,
+"v": 5.051,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 7.2,
+"stand": 8.416666666666666,
+"v": 5.692,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.8,
+"stand": 9.016666666666666,
+"v": 6.694,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.4667,
+"twinAtCue": 3.656
+},
+{
+"seed": 4,
+"wave": 9,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 4,
+"wave": 10,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 4,
+"wave": 11,
+"cue": 6,
+"a0": "fell2-8",
+"a0stand": 7.2,
+"a0v": 4.409,
+"twinCue": 6,
+"pred": {
+"4.0": {
+"tX": 6.4167,
+"stand": 7.633366666666666,
+"v": 5.049,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.8833,
+"stand": 8.099966666666667,
+"v": 5.809,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.6167,
+"stand": 8.833366666666667,
+"v": 7.003,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6,
+"twinAtCue": 3.662
+},
+{
+"seed": 4,
+"wave": 12,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 4,
+"wave": 13,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 4,
+"wave": 14,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 5,
+"wave": 1,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 5,
+"wave": 2,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 5,
+"wave": 3,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 5,
+"wave": 4,
+"cue": 6.2333,
+"a0": "fell<2",
+"a0stand": 7.4333,
+"a0v": 4.594,
+"twinCue": 6.2333,
+"pred": {
+"4.0": {
+"tX": 6.5833,
+"stand": 7.799966666666667,
+"v": 4.013,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 7.1833,
+"stand": 8.399966666666666,
+"v": 0.53,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+},
+"accAt": 6.2333,
+"twinAtCue": 3.65
+},
+{
+"seed": 5,
+"wave": 5,
+"cue": 15.8333,
+"a0": "fell<2",
+"a0stand": 17.0333,
+"a0v": 2.457,
+"twinCue": 15.8333,
+"pred": {
+"4.0": {
+"tX": 15.8333,
+"stand": 17.049966666666666,
+"v": null,
+"at": null,
+"out": "stand"
+},
+"4.4": {
+"tX": 15.8333,
+"stand": 17.049966666666666,
+"v": null,
+"at": null,
+"out": "stand"
+},
+"5.0": {
+"tX": 15.8333,
+"stand": 17.049966666666666,
+"v": null,
+"at": null,
+"out": "stand"
+}
+},
+"accAt": 15.8333,
+"twinAtCue": 6.042
+},
+{
+"seed": 5,
+"wave": 6,
+"cue": 8.9833,
+"a0": "fell<2",
+"a0stand": 10.1833,
+"a0v": 1.419,
+"twinCue": 8.9833,
+"pred": {
+"4.0": {
+"tX": 8.9833,
+"stand": 10.199966666666667,
+"v": 1.329,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 8.9833,
+"stand": 10.199966666666667,
+"v": 1.329,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 14.1833,
+"stand": 15.399966666666666,
+"v": 2.503,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 8.9833,
+"twinAtCue": 4.415
+},
+{
+"seed": 5,
+"wave": 7,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 5,
+"wave": 8,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 5,
+"wave": 9,
+"cue": 16.9667,
+"a0": "fell2-8",
+"a0stand": 18.1667,
+"a0v": 4.828,
+"twinCue": 16.9667,
+"pred": {
+"4.0": {
+"tX": 17.3667,
+"stand": 18.583366666666667,
+"v": 5.559,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 17.7667,
+"stand": 18.983366666666665,
+"v": 6.471,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 18.25,
+"stand": 19.466666666666665,
+"v": null,
+"at": null,
+"out": "stand"
+}
+},
+"accAt": 16.9667,
+"twinAtCue": 3.68
+},
+{
+"seed": 5,
+"wave": 10,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 5,
+"wave": 11,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 5,
+"wave": 12,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 5,
+"wave": 13,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 5,
+"wave": 14,
+"cue": 5.95,
+"a0": "fell2-8",
+"a0stand": 7.15,
+"a0v": 6.023,
+"twinCue": 5.95,
+"pred": {
+"4.0": {
+"tX": 6.2,
+"stand": 7.416666666666667,
+"v": 5.702,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.4667,
+"stand": 7.683366666666667,
+"v": 6.191,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.9,
+"stand": 8.116666666666667,
+"v": 6.887,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.0167,
+"twinAtCue": 3.674
+},
+{
+"seed": 5,
+"wave": 15,
+"cue": 5.8833,
+"a0": "fell2-8",
+"a0stand": 7.0833,
+"a0v": 7.341,
+"twinCue": 5.8833,
+"pred": {
+"4.0": {
+"tX": 6,
+"stand": 7.216666666666667,
+"v": 6.687,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.2,
+"stand": 7.416666666666667,
+"v": 7.033,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.4667,
+"stand": 7.683366666666667,
+"v": 7.616,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.8833,
+"twinAtCue": 3.717
+},
+{
+"seed": 6,
+"wave": 1,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 6,
+"wave": 2,
+"cue": 5.6333,
+"a0": "fell2-8",
+"a0stand": 6.8333,
+"a0v": 6.36,
+"twinCue": 5.6333,
+"pred": {
+"4.0": {
+"tX": 5.8,
+"stand": 7.016666666666667,
+"v": 5.755,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.1167,
+"stand": 7.333366666666667,
+"v": 6.374,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.5333,
+"stand": 7.7499666666666664,
+"v": 7.174,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.7,
+"twinAtCue": 3.69
+},
+{
+"seed": 6,
+"wave": 3,
+"cue": 5.9667,
+"a0": "fell2-8",
+"a0stand": 7.1667,
+"a0v": 7.144,
+"twinCue": 5.9667,
+"pred": {
+"4.0": {
+"tX": 6.1667,
+"stand": 7.383366666666666,
+"v": 6.745,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.3167,
+"stand": 7.533366666666667,
+"v": 6.954,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.5833,
+"stand": 7.799966666666667,
+"v": 7.301,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.9667,
+"twinAtCue": 3.696
+},
+{
+"seed": 6,
+"wave": 4,
+"cue": 5.7667,
+"a0": "fell<2",
+"a0stand": 6.9667,
+"a0v": 3.02,
+"twinCue": 5.7667,
+"pred": {
+"4.0": {
+"tX": 13.55,
+"stand": 14.766666666666667,
+"v": 5.19,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 13.65,
+"stand": 14.866666666666667,
+"v": 4.571,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 13.8167,
+"stand": 15.033366666666668,
+"v": 3.702,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.7667,
+"twinAtCue": 3.681
+},
+{
+"seed": 6,
+"wave": 5,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 6,
+"wave": 6,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 6,
+"wave": 7,
+"cue": 12.55,
+"a0": "last8",
+"a0stand": 13.75,
+"a0v": 7.405,
+"twinCue": 12.55,
+"pred": {
+"4.0": {
+"tX": 12.65,
+"stand": 13.866666666666667,
+"v": 6.634,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 12.8,
+"stand": 14.016666666666667,
+"v": 6.629,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 13.1,
+"stand": 14.316666666666666,
+"v": 6.347,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 12.55,
+"twinAtCue": 3.718
+},
+{
+"seed": 6,
+"wave": 8,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 6,
+"wave": 9,
+"cue": 8.3167,
+"a0": "fell<2",
+"a0stand": 9.5167,
+"a0v": 2.083,
+"twinCue": 8.3167,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+},
+"accAt": 8.4,
+"twinAtCue": 3.242
+},
+{
+"seed": 6,
+"wave": 10,
+"cue": 5.8833,
+"a0": "fell<2",
+"a0stand": 7.0833,
+"a0v": 4.728,
+"twinCue": 5.8833,
+"pred": {
+"4.0": {
+"tX": 6.0333,
+"stand": 7.2499666666666664,
+"v": 3.785,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.2167,
+"stand": 7.433366666666667,
+"v": 3.184,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 8.4667,
+"stand": 9.683366666666666,
+"v": null,
+"at": null,
+"out": "stand"
+}
+},
+"accAt": 5.9167,
+"twinAtCue": 3.696
+},
+{
+"seed": 6,
+"wave": 11,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 6,
+"wave": 12,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 6,
+"wave": 13,
+"cue": 16.5667,
+"a0": "fell2-8",
+"a0stand": 17.7667,
+"a0v": 6.912,
+"twinCue": 16.5667,
+"pred": {
+"4.0": {
+"tX": 16.7833,
+"stand": 17.999966666666666,
+"v": 6.786,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 16.9333,
+"stand": 18.149966666666664,
+"v": 6.858,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 17.2667,
+"stand": 18.483366666666665,
+"v": 7.761,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 16.5667,
+"twinAtCue": 3.668
+},
+{
+"seed": 6,
+"wave": 14,
+"cue": 5.85,
+"a0": "fell2-8",
+"a0stand": 7.05,
+"a0v": 6.482,
+"twinCue": 5.85,
+"pred": {
+"4.0": {
+"tX": 6.1833,
+"stand": 7.399966666666667,
+"v": 7.03,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.3167,
+"stand": 7.533366666666667,
+"v": 7.118,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.65,
+"stand": 7.866666666666667,
+"v": 7.569,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.9667,
+"twinAtCue": 3.715
+},
+{
+"seed": 6,
+"wave": 15,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 6,
+"wave": 16,
+"cue": 6.4,
+"a0": "fell2-8",
+"a0stand": 7.6,
+"a0v": 4.592,
+"twinCue": 6.4,
+"pred": {
+"4.0": {
+"tX": 6.7333,
+"stand": 7.949966666666667,
+"v": 5.175,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 7.1833,
+"stand": 8.399966666666666,
+"v": 5.716,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.8,
+"stand": 9.016666666666666,
+"v": 6.346,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.5667,
+"twinAtCue": 3.665
+},
+{
+"seed": 7,
+"wave": 1,
+"cue": 6.3,
+"a0": "last8",
+"a0stand": 7.5,
+"a0v": 5.521,
+"twinCue": 6.3,
+"pred": {
+"4.0": {
+"tX": 6.5167,
+"stand": 7.733366666666667,
+"v": 5.541,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.8667,
+"stand": 8.083366666666667,
+"v": 6.231,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.4667,
+"stand": 8.683366666666666,
+"v": 7.473,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.4,
+"twinAtCue": 3.662
+},
+{
+"seed": 7,
+"wave": 2,
+"cue": 5.6667,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": 5.6667,
+"pred": {
+"4.0": {
+"tX": 5.9333,
+"stand": 7.149966666666667,
+"v": 6.43,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.1333,
+"stand": 7.349966666666667,
+"v": 6.93,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.45,
+"stand": 7.666666666666667,
+"v": 7.138,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.6667,
+"twinAtCue": 3.618
+},
+{
+"seed": 7,
+"wave": 3,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 7,
+"wave": 4,
+"cue": 12.8,
+"a0": "fell<2",
+"a0stand": 14,
+"a0v": 4.942,
+"twinCue": 12.8,
+"pred": {
+"4.0": {
+"tX": 12.9667,
+"stand": 14.183366666666666,
+"v": 4,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 12.9833,
+"stand": 14.199966666666667,
+"v": 3.972,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 13,
+"stand": 14.216666666666667,
+"v": 3.944,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 12.8667,
+"twinAtCue": 0.392
+},
+{
+"seed": 7,
+"wave": 5,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 7,
+"wave": 6,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 7,
+"wave": 7,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 7,
+"wave": 8,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 7,
+"wave": 9,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 7,
+"wave": 10,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 7,
+"wave": 11,
+"cue": 5.8,
+"a0": "fell2-8",
+"a0stand": 7,
+"a0v": 4.479,
+"twinCue": 5.8,
+"pred": {
+"4.0": {
+"tX": 6.1667,
+"stand": 7.383366666666666,
+"v": 5.287,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.65,
+"stand": 7.866666666666667,
+"v": 6.161,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.1833,
+"stand": 8.399966666666666,
+"v": 7.428,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.9,
+"twinAtCue": 3.683
+},
+{
+"seed": 7,
+"wave": 12,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 7,
+"wave": 13,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 7,
+"wave": 14,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 7,
+"wave": 15,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 8,
+"wave": 1,
+"cue": 6.3333,
+"a0": "fell2-8",
+"a0stand": 7.5333,
+"a0v": 4.923,
+"twinCue": 6.3333,
+"pred": {
+"4.0": {
+"tX": 6.65,
+"stand": 7.866666666666667,
+"v": 6.043,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.9167,
+"stand": 8.133366666666666,
+"v": 6.445,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.3333,
+"stand": 8.549966666666666,
+"v": 7.044,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.55,
+"twinAtCue": 3.651
+},
+{
+"seed": 8,
+"wave": 2,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 8,
+"wave": 3,
+"cue": 5.9167,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": 5.9167,
+"pred": {
+"4.0": {
+"tX": 6.2667,
+"stand": 7.483366666666667,
+"v": 5.396,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.6833,
+"stand": 7.899966666666667,
+"v": 6.11,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.1667,
+"stand": 8.383366666666666,
+"v": 7.156,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.9167,
+"twinAtCue": 3.673
+},
+{
+"seed": 8,
+"wave": 4,
+"cue": 15.8667,
+"a0": "fell2-8",
+"a0stand": 17.0667,
+"a0v": 6.882,
+"twinCue": 15.8667,
+"pred": {
+"4.0": {
+"tX": 15.8667,
+"stand": 17.083366666666667,
+"v": 5.523,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 15.8667,
+"stand": 17.083366666666667,
+"v": 5.523,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 16.0333,
+"stand": 17.249966666666666,
+"v": 5.487,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 15.8667,
+"twinAtCue": 4.776
+},
+{
+"seed": 8,
+"wave": 5,
+"cue": 6,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": 6,
+"pred": {
+"4.0": {
+"tX": 6.1833,
+"stand": 7.399966666666667,
+"v": 5.92,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.4,
+"stand": 7.616666666666667,
+"v": 6.578,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.7333,
+"stand": 7.949966666666667,
+"v": 6.083,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.0667,
+"twinAtCue": 3.7
+},
+{
+"seed": 8,
+"wave": 6,
+"cue": 5.9667,
+"a0": "fell2-8",
+"a0stand": 7.1667,
+"a0v": 6.164,
+"twinCue": 5.9667,
+"pred": {
+"4.0": {
+"tX": 6.1833,
+"stand": 7.399966666666667,
+"v": 5.862,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.4333,
+"stand": 7.649966666666667,
+"v": 6.419,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.85,
+"stand": 8.066666666666666,
+"v": 7.252,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.9667,
+"twinAtCue": 3.694
+},
+{
+"seed": 8,
+"wave": 7,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 8,
+"wave": 8,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 8,
+"wave": 9,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 8,
+"wave": 10,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 8,
+"wave": 11,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 8,
+"wave": 12,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 8,
+"wave": 13,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 8,
+"wave": 14,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 9,
+"wave": 1,
+"cue": 5.8833,
+"a0": "fell2-8",
+"a0stand": 7.0833,
+"a0v": 6.468,
+"twinCue": 5.8833,
+"pred": {
+"4.0": {
+"tX": 6.2167,
+"stand": 7.433366666666667,
+"v": 5.85,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.4667,
+"stand": 7.683366666666667,
+"v": 6.411,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.9333,
+"stand": 8.149966666666666,
+"v": 7.501,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.8833,
+"twinAtCue": 3.658
+},
+{
+"seed": 9,
+"wave": 2,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 9,
+"wave": 3,
+"cue": 6.9,
+"a0": "fell<2",
+"a0stand": 8.1,
+"a0v": 3.473,
+"twinCue": 6.9,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+},
+"accAt": null,
+"twinAtCue": 3.633
+},
+{
+"seed": 9,
+"wave": 4,
+"cue": 16.75,
+"a0": "fell2-8",
+"a0stand": 17.95,
+"a0v": 6.716,
+"twinCue": 16.75,
+"pred": {
+"4.0": {
+"tX": 16.9333,
+"stand": 18.149966666666664,
+"v": 6.339,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 17.1333,
+"stand": 18.349966666666663,
+"v": 6.564,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 17.5,
+"stand": 18.716666666666665,
+"v": 7.082,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 16.75,
+"twinAtCue": 3.653
+},
+{
+"seed": 9,
+"wave": 5,
+"cue": 6.4667,
+"a0": "fell2-8",
+"a0stand": 7.6667,
+"a0v": 5.181,
+"twinCue": 6.4667,
+"pred": {
+"4.0": {
+"tX": 6.8167,
+"stand": 8.033366666666666,
+"v": 5.552,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 7.1833,
+"stand": 8.399966666666666,
+"v": 6.43,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.7,
+"stand": 8.916666666666666,
+"v": 7.145,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.5833,
+"twinAtCue": 3.673
+},
+{
+"seed": 9,
+"wave": 6,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 9,
+"wave": 7,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 9,
+"wave": 8,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 9,
+"wave": 9,
+"cue": 6,
+"a0": "fell2-8",
+"a0stand": 7.2,
+"a0v": 6.622,
+"twinCue": 6,
+"pred": {
+"4.0": {
+"tX": 6.25,
+"stand": 7.466666666666667,
+"v": 6.008,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.4667,
+"stand": 7.683366666666667,
+"v": 6.505,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.8667,
+"stand": 8.083366666666667,
+"v": 7.227,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6,
+"twinAtCue": 3.7
+},
+{
+"seed": 9,
+"wave": 10,
+"cue": 17.45,
+"a0": "fell2-8",
+"a0stand": 18.65,
+"a0v": 7.013,
+"twinCue": 17.45,
+"pred": {
+"4.0": {
+"tX": 17.6833,
+"stand": 18.899966666666664,
+"v": 6.895,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 17.8667,
+"stand": 19.083366666666667,
+"v": null,
+"at": null,
+"out": "stand"
+},
+"5.0": {
+"tX": 18.0833,
+"stand": 19.299966666666666,
+"v": null,
+"at": null,
+"out": "stand"
+}
+},
+"accAt": 17.4833,
+"twinAtCue": 3.669
+},
+{
+"seed": 9,
+"wave": 11,
+"cue": 6.2333,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": 6.2333,
+"pred": {
+"4.0": {
+"tX": 6.4667,
+"stand": 7.683366666666667,
+"v": 6.901,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.65,
+"stand": 7.866666666666667,
+"v": 7.465,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.9,
+"stand": 8.116666666666667,
+"v": 7.811,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.2833,
+"twinAtCue": 3.673
+},
+{
+"seed": 9,
+"wave": 12,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 10,
+"wave": 1,
+"cue": 5.85,
+"a0": "fell2-8",
+"a0stand": 7.05,
+"a0v": 6.845,
+"twinCue": 5.85,
+"pred": {
+"4.0": {
+"tX": 5.9667,
+"stand": 7.183366666666667,
+"v": 6.379,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.1667,
+"stand": 7.383366666666666,
+"v": 5.888,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.4667,
+"stand": 7.683366666666667,
+"v": 5.723,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.85,
+"twinAtCue": 3.674
+},
+{
+"seed": 10,
+"wave": 2,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 10,
+"wave": 3,
+"cue": 6.1167,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": 6.1167,
+"pred": {
+"4.0": {
+"tX": 6.3333,
+"stand": 7.549966666666667,
+"v": 0.509,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 7.0167,
+"stand": 8.233366666666667,
+"v": 0.352,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+},
+"accAt": 6.1167,
+"twinAtCue": 3.664
+},
+{
+"seed": 10,
+"wave": 4,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 10,
+"wave": 5,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 10,
+"wave": 6,
+"cue": 13.2667,
+"a0": "fell2-8",
+"a0stand": 14.4667,
+"a0v": 7.036,
+"twinCue": 13.2667,
+"pred": {
+"4.0": {
+"tX": 13.4,
+"stand": 14.616666666666667,
+"v": 6.367,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 13.6333,
+"stand": 14.849966666666667,
+"v": 6.704,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 13.9833,
+"stand": 15.199966666666667,
+"v": 7.61,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 13.2667,
+"twinAtCue": 3.697
+},
+{
+"seed": 10,
+"wave": 7,
+"cue": 6.7833,
+"a0": "fell2-8",
+"a0stand": 7.9833,
+"a0v": 6.18,
+"twinCue": 6.7833,
+"pred": {
+"4.0": {
+"tX": 6.9333,
+"stand": 8.149966666666666,
+"v": 6.171,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 7.1667,
+"stand": 8.383366666666666,
+"v": 6.591,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.5833,
+"stand": 8.799966666666666,
+"v": 7.361,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.7833,
+"twinAtCue": 3.677
+},
+{
+"seed": 10,
+"wave": 8,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 10,
+"wave": 9,
+"cue": 6.0833,
+"a0": "fell2-8",
+"a0stand": 7.2833,
+"a0v": 5.77,
+"twinCue": 6.0833,
+"pred": {
+"4.0": {
+"tX": 6.3833,
+"stand": 7.599966666666667,
+"v": 5.432,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.75,
+"stand": 7.966666666666667,
+"v": 6.027,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.2333,
+"stand": 8.449966666666667,
+"v": 6.815,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.1333,
+"twinAtCue": 3.63
+},
+{
+"seed": 10,
+"wave": 10,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 10,
+"wave": 11,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 10,
+"wave": 12,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 10,
+"wave": 13,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 10,
+"wave": 14,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 10,
+"wave": 15,
+"cue": 6.1667,
+"a0": "last8",
+"a0stand": 7.3667,
+"a0v": 4.554,
+"twinCue": 6.1667,
+"pred": {
+"4.0": {
+"tX": 6.55,
+"stand": 7.766666666666667,
+"v": 4.857,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 7.0333,
+"stand": 8.249966666666666,
+"v": 5.307,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.8833,
+"stand": 9.099966666666667,
+"v": 6.071,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 8.25,
+"twinAtCue": 3.661
+},
+{
+"seed": 10,
+"wave": 16,
+"cue": 6.0333,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": 6.0333,
+"pred": {
+"4.0": {
+"tX": 6.1667,
+"stand": 7.383366666666666,
+"v": 6.171,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.4333,
+"stand": 7.649966666666667,
+"v": 6.972,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.7167,
+"stand": 7.933366666666667,
+"v": 7.63,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.0333,
+"twinAtCue": 3.694
+},
+{
+"seed": 11,
+"wave": 1,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 11,
+"wave": 2,
+"cue": 5.9667,
+"a0": "fell2-8",
+"a0stand": 7.1667,
+"a0v": 5.31,
+"twinCue": 5.9667,
+"pred": {
+"4.0": {
+"tX": 6.2833,
+"stand": 7.4999666666666664,
+"v": 5.276,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.6667,
+"stand": 7.883366666666666,
+"v": 6.017,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.2,
+"stand": 8.416666666666666,
+"v": 6.686,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.9667,
+"twinAtCue": 3.668
+},
+{
+"seed": 11,
+"wave": 3,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 11,
+"wave": 4,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 11,
+"wave": 5,
+"cue": 6.3,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": 6.3,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+},
+"accAt": 7.8167,
+"twinAtCue": 3.639
+},
+{
+"seed": 11,
+"wave": 6,
+"cue": 13.9333,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": 13.9333,
+"pred": {
+"4.0": {
+"tX": 14.0167,
+"stand": 15.233366666666667,
+"v": null,
+"at": null,
+"out": "stand"
+},
+"4.4": {
+"tX": 14.0167,
+"stand": 15.233366666666667,
+"v": null,
+"at": null,
+"out": "stand"
+},
+"5.0": {
+"tX": 14.0167,
+"stand": 15.233366666666667,
+"v": null,
+"at": null,
+"out": "stand"
+}
+},
+"accAt": 13.9667,
+"twinAtCue": 0.784
+},
+{
+"seed": 11,
+"wave": 7,
+"cue": 16.9667,
+"a0": "fell<2",
+"a0stand": 18.1667,
+"a0v": 2.634,
+"twinCue": 16.9667,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+},
+"accAt": null,
+"twinAtCue": 3.643
+},
+{
+"seed": 11,
+"wave": 8,
+"cue": 6.1333,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": 6.1333,
+"pred": {
+"4.0": {
+"tX": 6.4833,
+"stand": 7.699966666666667,
+"v": 7.074,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.6333,
+"stand": 7.849966666666667,
+"v": 7.353,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.8667,
+"stand": 8.083366666666667,
+"v": 8.002,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.1333,
+"twinAtCue": 3.669
+},
+{
+"seed": 11,
+"wave": 9,
+"cue": 5.8667,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": 5.8667,
+"pred": {
+"4.0": {
+"tX": 6.35,
+"stand": 7.566666666666666,
+"v": 4.88,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 7.0667,
+"stand": 8.283366666666666,
+"v": 5.867,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.7167,
+"stand": 8.933366666666666,
+"v": 7.326,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 7.2,
+"twinAtCue": 3.654
+},
+{
+"seed": 11,
+"wave": 10,
+"cue": 6.2667,
+"a0": "fell2-8",
+"a0stand": 7.4667,
+"a0v": 4.197,
+"twinCue": 6.2667,
+"pred": {
+"4.0": {
+"tX": 7.15,
+"stand": 8.366666666666667,
+"v": 4.714,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 7.9833,
+"stand": 9.199966666666667,
+"v": 6.183,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 8.6167,
+"stand": 9.833366666666667,
+"v": 7.567,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 8.1833,
+"twinAtCue": 3.636
+},
+{
+"seed": 11,
+"wave": 11,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 11,
+"wave": 12,
+"cue": 6.2667,
+"a0": "fell2-8",
+"a0stand": 7.4667,
+"a0v": 6.006,
+"twinCue": 6.2667,
+"pred": {
+"4.0": {
+"tX": 6.4833,
+"stand": 7.699966666666667,
+"v": 5.537,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.8333,
+"stand": 8.049966666666666,
+"v": 6.107,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.2833,
+"stand": 8.499966666666666,
+"v": 6.819,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.3833,
+"twinAtCue": 3.656
+},
+{
+"seed": 11,
+"wave": 13,
+"cue": 6.15,
+"a0": "fell2-8",
+"a0stand": 7.35,
+"a0v": 6.598,
+"twinCue": 6.15,
+"pred": {
+"4.0": {
+"tX": 6.4167,
+"stand": 7.633366666666666,
+"v": 5.967,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.6833,
+"stand": 7.899966666666667,
+"v": 6.341,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.1333,
+"stand": 8.349966666666667,
+"v": 7.26,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.1667,
+"twinAtCue": 3.667
+},
+{
+"seed": 11,
+"wave": 14,
+"cue": 7.9333,
+"a0": "fell<2",
+"a0stand": 9.1333,
+"a0v": 3.597,
+"twinCue": 7.9333,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+},
+"accAt": null,
+"twinAtCue": 3.623
+},
+{
+"seed": 12,
+"wave": 1,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 12,
+"wave": 2,
+"cue": 5.7333,
+"a0": "fell2-8",
+"a0stand": 6.9333,
+"a0v": 4.206,
+"twinCue": 5.7333,
+"pred": {
+"4.0": {
+"tX": 6.5333,
+"stand": 7.7499666666666664,
+"v": 4.635,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 7.5,
+"stand": 8.716666666666667,
+"v": 6.176,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 8.0833,
+"stand": 9.299966666666666,
+"v": 7.362,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.8667,
+"twinAtCue": 3.659
+},
+{
+"seed": 12,
+"wave": 3,
+"cue": 5.6833,
+"a0": "fell2-8",
+"a0stand": 6.8833,
+"a0v": 6.684,
+"twinCue": 5.6833,
+"pred": {
+"4.0": {
+"tX": 5.8833,
+"stand": 7.099966666666667,
+"v": 5.716,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.15,
+"stand": 7.366666666666667,
+"v": 5.932,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.6167,
+"stand": 7.833366666666667,
+"v": 6.801,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.6833,
+"twinAtCue": 3.643
+},
+{
+"seed": 12,
+"wave": 4,
+"cue": 15.6667,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": 15.6667,
+"pred": {
+"4.0": {
+"tX": 15.6667,
+"stand": 16.883366666666667,
+"v": 1.637,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 15.6667,
+"stand": 16.883366666666667,
+"v": 1.637,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 15.6667,
+"stand": 16.883366666666667,
+"v": 1.637,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 15.6667,
+"twinAtCue": 5.204
+},
+{
+"seed": 12,
+"wave": 5,
+"cue": 6.7833,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": 6.7833,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+},
+"accAt": 6.7833,
+"twinAtCue": 3.799
+},
+{
+"seed": 12,
+"wave": 6,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 12,
+"wave": 7,
+"cue": 5.8833,
+"a0": "fell2-8",
+"a0stand": 7.0833,
+"a0v": 4.464,
+"twinCue": 5.8833,
+"pred": {
+"4.0": {
+"tX": 6.3333,
+"stand": 7.549966666666667,
+"v": 5.354,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.7833,
+"stand": 7.9999666666666664,
+"v": 6.416,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.25,
+"stand": 8.466666666666667,
+"v": 7.382,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.9667,
+"twinAtCue": 3.67
+},
+{
+"seed": 12,
+"wave": 8,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 12,
+"wave": 9,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 12,
+"wave": 10,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 12,
+"wave": 11,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 12,
+"wave": 12,
+"cue": 5.6333,
+"a0": "fell2-8",
+"a0stand": 6.8333,
+"a0v": 6.679,
+"twinCue": 5.6333,
+"pred": {
+"4.0": {
+"tX": 5.9,
+"stand": 7.116666666666667,
+"v": 5.946,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.1667,
+"stand": 7.383366666666666,
+"v": 6.261,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.6,
+"stand": 7.816666666666666,
+"v": 7.345,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.6333,
+"twinAtCue": 3.658
+},
+{
+"seed": 12,
+"wave": 13,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 12,
+"wave": 14,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 12,
+"wave": 15,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 13,
+"wave": 1,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 13,
+"wave": 2,
+"cue": 6.3167,
+"a0": "fell2-8",
+"a0stand": 7.5167,
+"a0v": 6.851,
+"twinCue": 6.3167,
+"pred": {
+"4.0": {
+"tX": 6.4833,
+"stand": 7.699966666666667,
+"v": 6.08,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.7333,
+"stand": 7.949966666666667,
+"v": 6.493,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.0667,
+"stand": 8.283366666666666,
+"v": 7.099,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.35,
+"twinAtCue": 3.673
+},
+{
+"seed": 13,
+"wave": 3,
+"cue": 6.5,
+"a0": "last8",
+"a0stand": 7.7,
+"a0v": 4.477,
+"twinCue": 6.5,
+"pred": {
+"4.0": {
+"tX": 6.9167,
+"stand": 8.133366666666666,
+"v": 4.477,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 7.8167,
+"stand": 9.033366666666666,
+"v": 5.084,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 8.9667,
+"stand": 10.183366666666666,
+"v": 6.758,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.6,
+"twinAtCue": 3.662
+},
+{
+"seed": 13,
+"wave": 4,
+"cue": 5.6833,
+"a0": "fell2-8",
+"a0stand": 6.8833,
+"a0v": 6.137,
+"twinCue": 5.6833,
+"pred": {
+"4.0": {
+"tX": 5.95,
+"stand": 7.166666666666667,
+"v": 5.665,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.2833,
+"stand": 7.4999666666666664,
+"v": 6.381,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.75,
+"stand": 7.966666666666667,
+"v": 7.008,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.6833,
+"twinAtCue": 3.637
+},
+{
+"seed": 13,
+"wave": 5,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 13,
+"wave": 6,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 13,
+"wave": 7,
+"cue": 6.1167,
+"a0": "fell<2",
+"a0stand": 7.3167,
+"a0v": 0.435,
+"twinCue": 6.1167,
+"pred": {
+"4.0": {
+"tX": 6.7,
+"stand": 7.916666666666667,
+"v": null,
+"at": null,
+"out": "stand"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+},
+"accAt": 6.1167,
+"twinAtCue": 3.632
+},
+{
+"seed": 13,
+"wave": 8,
+"cue": 5.6167,
+"a0": "fell2-8",
+"a0stand": 6.8167,
+"a0v": 5.058,
+"twinCue": 5.6167,
+"pred": {
+"4.0": {
+"tX": 5.9333,
+"stand": 7.149966666666667,
+"v": 5.349,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.35,
+"stand": 7.566666666666666,
+"v": 5.894,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.0167,
+"stand": 8.233366666666667,
+"v": 6.804,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.6167,
+"twinAtCue": 3.649
+},
+{
+"seed": 13,
+"wave": 9,
+"cue": 11.9667,
+"a0": "fell<2",
+"a0stand": 13.1667,
+"a0v": 4.232,
+"twinCue": 11.9667,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+},
+"accAt": null,
+"twinAtCue": 3.638
+},
+{
+"seed": 13,
+"wave": 10,
+"cue": 17.1,
+"a0": "fell2-8",
+"a0stand": 18.3,
+"a0v": 6.404,
+"twinCue": 17.1,
+"pred": {
+"4.0": {
+"tX": 17.2,
+"stand": 18.416666666666664,
+"v": 4.856,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 17.2,
+"stand": 18.416666666666664,
+"v": 4.856,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 17.2833,
+"stand": 18.499966666666666,
+"v": 4.637,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 17.1,
+"twinAtCue": 3.676
+},
+{
+"seed": 13,
+"wave": 11,
+"cue": 5.9667,
+"a0": "fell<2",
+"a0stand": 7.1667,
+"a0v": 4.932,
+"twinCue": 5.9667,
+"pred": {
+"4.0": {
+"tX": 6.1667,
+"stand": 7.383366666666666,
+"v": 4.146,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.3333,
+"stand": 7.549966666666667,
+"v": 3.681,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 8.45,
+"stand": 9.666666666666666,
+"v": null,
+"at": null,
+"out": "stand"
+}
+},
+"accAt": 5.9667,
+"twinAtCue": 3.681
+},
+{
+"seed": 13,
+"wave": 12,
+"cue": 13.4333,
+"a0": "fell2-8",
+"a0stand": 14.6333,
+"a0v": 5.781,
+"twinCue": 13.4333,
+"pred": {
+"4.0": {
+"tX": 13.6833,
+"stand": 14.899966666666666,
+"v": 5.514,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 13.9833,
+"stand": 15.199966666666667,
+"v": 6.094,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 14.5667,
+"stand": 15.783366666666668,
+"v": 6.897,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 13.5167,
+"twinAtCue": 3.684
+},
+{
+"seed": 13,
+"wave": 13,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 13,
+"wave": 14,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 14,
+"wave": 1,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 14,
+"wave": 2,
+"cue": 6.3833,
+"a0": "fell<2",
+"a0stand": 7.5833,
+"a0v": 3.908,
+"twinCue": 6.3833,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+},
+"accAt": null,
+"twinAtCue": 3.637
+},
+{
+"seed": 14,
+"wave": 3,
+"cue": 5.85,
+"a0": "fell2-8",
+"a0stand": 7.05,
+"a0v": 6.468,
+"twinCue": 5.85,
+"pred": {
+"4.0": {
+"tX": 5.9833,
+"stand": 7.199966666666667,
+"v": 6.19,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.2667,
+"stand": 7.483366666666667,
+"v": 6.759,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.6167,
+"stand": 7.833366666666667,
+"v": 7.435,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.85,
+"twinAtCue": 3.7
+},
+{
+"seed": 14,
+"wave": 4,
+"cue": 5.9167,
+"a0": "fell2-8",
+"a0stand": 7.1167,
+"a0v": 6.658,
+"twinCue": 5.9167,
+"pred": {
+"4.0": {
+"tX": 6.0667,
+"stand": 7.283366666666667,
+"v": 5.876,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.3667,
+"stand": 7.583366666666667,
+"v": 6.466,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.7833,
+"stand": 7.9999666666666664,
+"v": 7.169,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.9167,
+"twinAtCue": 3.701
+},
+{
+"seed": 14,
+"wave": 5,
+"cue": 5.3333,
+"a0": "fell2-8",
+"a0stand": 6.5333,
+"a0v": 6.729,
+"twinCue": 5.3333,
+"pred": {
+"4.0": {
+"tX": 5.5,
+"stand": 6.716666666666667,
+"v": 6.223,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 5.7833,
+"stand": 6.9999666666666664,
+"v": 6.845,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.1667,
+"stand": 7.383366666666666,
+"v": 7.619,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.3333,
+"twinAtCue": 3.692
+},
+{
+"seed": 14,
+"wave": 6,
+"cue": 15.4833,
+"a0": "fell2-8",
+"a0stand": 16.6833,
+"a0v": 7.062,
+"twinCue": 15.4833,
+"pred": {
+"4.0": {
+"tX": 15.65,
+"stand": 16.866666666666667,
+"v": 6.753,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 15.85,
+"stand": 17.066666666666666,
+"v": 6.983,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 16.1333,
+"stand": 17.349966666666663,
+"v": 7.693,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 15.6333,
+"twinAtCue": 3.676
+},
+{
+"seed": 14,
+"wave": 7,
+"cue": 7.05,
+"a0": "fell2-8",
+"a0stand": 8.25,
+"a0v": 4.587,
+"twinCue": 7.05,
+"pred": {
+"4.0": {
+"tX": 7.45,
+"stand": 8.666666666666666,
+"v": 5.549,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 7.8833,
+"stand": 9.099966666666667,
+"v": 6.382,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 8.35,
+"stand": 9.566666666666666,
+"v": 7.131,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 7.4833,
+"twinAtCue": 3.654
+},
+{
+"seed": 14,
+"wave": 8,
+"cue": 5.8,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": 5.8,
+"pred": {
+"4.0": {
+"tX": 5.95,
+"stand": 7.166666666666667,
+"v": 6.623,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.1167,
+"stand": 7.333366666666667,
+"v": 7.1,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.3667,
+"stand": 7.583366666666667,
+"v": 6.66,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.8,
+"twinAtCue": 3.664
+},
+{
+"seed": 14,
+"wave": 9,
+"cue": 6.4167,
+"a0": "fell2-8",
+"a0stand": 7.6167,
+"a0v": 4.644,
+"twinCue": 6.4167,
+"pred": {
+"4.0": {
+"tX": 6.8167,
+"stand": 8.033366666666666,
+"v": 5.155,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 7.2667,
+"stand": 8.483366666666667,
+"v": 5.873,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.8167,
+"stand": 9.033366666666666,
+"v": 6.861,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.9,
+"twinAtCue": 3.661
+},
+{
+"seed": 14,
+"wave": 10,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 14,
+"wave": 11,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 14,
+"wave": 12,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 14,
+"wave": 13,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 14,
+"wave": 14,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 14,
+"wave": 15,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 15,
+"wave": 1,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 15,
+"wave": 2,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 15,
+"wave": 3,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 15,
+"wave": 4,
+"cue": 6.2167,
+"a0": "fell2-8",
+"a0stand": 7.4167,
+"a0v": 4.614,
+"twinCue": 6.2167,
+"pred": {
+"4.0": {
+"tX": 6.4833,
+"stand": 7.699966666666667,
+"v": 5.044,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.9,
+"stand": 8.116666666666667,
+"v": 5.433,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.6833,
+"stand": 8.899966666666666,
+"v": 6.342,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.2167,
+"twinAtCue": 3.651
+},
+{
+"seed": 15,
+"wave": 5,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 15,
+"wave": 6,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 15,
+"wave": 7,
+"cue": 5.8833,
+"a0": "fell<2",
+"a0stand": 7.0833,
+"a0v": 3.75,
+"twinCue": 5.8833,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+},
+"accAt": null,
+"twinAtCue": 3.629
+},
+{
+"seed": 15,
+"wave": 8,
+"cue": 5.7833,
+"a0": "last8",
+"a0stand": 6.9833,
+"a0v": 6.398,
+"twinCue": 5.7833,
+"pred": {
+"4.0": {
+"tX": 5.9167,
+"stand": 7.133366666666666,
+"v": 5.985,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.1333,
+"stand": 7.349966666666667,
+"v": 6.306,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.55,
+"stand": 7.766666666666667,
+"v": 7.019,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.7833,
+"twinAtCue": 3.689
+},
+{
+"seed": 15,
+"wave": 9,
+"cue": 17.9833,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": 17.9833,
+"pred": {
+"4.0": {
+"tX": 17.9833,
+"stand": 19.199966666666665,
+"v": null,
+"at": null,
+"out": "stand"
+},
+"4.4": {
+"tX": 17.9833,
+"stand": 19.199966666666665,
+"v": null,
+"at": null,
+"out": "stand"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+},
+"accAt": 17.9833,
+"twinAtCue": 4.454
+},
+{
+"seed": 15,
+"wave": 10,
+"cue": 6.1833,
+"a0": "fell2-8",
+"a0stand": 7.3833,
+"a0v": 6.537,
+"twinCue": 6.1833,
+"pred": {
+"4.0": {
+"tX": 6.3167,
+"stand": 7.533366666666667,
+"v": 6.072,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.6333,
+"stand": 7.849966666666667,
+"v": 6.809,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.9167,
+"stand": 8.133366666666666,
+"v": 5.993,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.1833,
+"twinAtCue": 3.656
+},
+{
+"seed": 15,
+"wave": 11,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 15,
+"wave": 12,
+"cue": 6.25,
+"a0": "fell2-8",
+"a0stand": 7.45,
+"a0v": 4.251,
+"twinCue": 6.25,
+"pred": {
+"4.0": {
+"tX": 6.7333,
+"stand": 7.949966666666667,
+"v": 5.057,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 7.3,
+"stand": 8.516666666666666,
+"v": 6.258,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.9167,
+"stand": 9.133366666666666,
+"v": 7.664,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.4167,
+"twinAtCue": 3.674
+},
+{
+"seed": 15,
+"wave": 13,
+"cue": 6.5167,
+"a0": "fell2-8",
+"a0stand": 7.7167,
+"a0v": 4.673,
+"twinCue": 6.5167,
+"pred": {
+"4.0": {
+"tX": 6.8667,
+"stand": 8.083366666666667,
+"v": 5.064,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 7.2833,
+"stand": 8.499966666666666,
+"v": 5.444,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.8667,
+"stand": 9.083366666666667,
+"v": 6.271,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.5333,
+"twinAtCue": 3.664
+},
+{
+"seed": 15,
+"wave": 14,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 15,
+"wave": 15,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 15,
+"wave": 16,
+"cue": 5.7167,
+"a0": "fell2-8",
+"a0stand": 6.9167,
+"a0v": 6.138,
+"twinCue": 5.7167,
+"pred": {
+"4.0": {
+"tX": 5.9167,
+"stand": 7.133366666666666,
+"v": 5.59,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.2667,
+"stand": 7.483366666666667,
+"v": 6.121,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.7,
+"stand": 7.916666666666667,
+"v": 6.828,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.7167,
+"twinAtCue": 3.666
+},
+{
+"seed": 16,
+"wave": 1,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 16,
+"wave": 2,
+"cue": 6.9,
+"a0": "fell<2",
+"a0stand": 8.1,
+"a0v": 3.607,
+"twinCue": 6.9,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+},
+"accAt": 10.7,
+"twinAtCue": 3.634
+},
+{
+"seed": 16,
+"wave": 3,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 16,
+"wave": 4,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 16,
+"wave": 5,
+"cue": 5.9167,
+"a0": "fell2-8",
+"a0stand": 7.1167,
+"a0v": 4.69,
+"twinCue": 5.9167,
+"pred": {
+"4.0": {
+"tX": 6.3667,
+"stand": 7.583366666666667,
+"v": 5.527,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.8667,
+"stand": 8.083366666666667,
+"v": 6.593,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.3167,
+"stand": 8.533366666666666,
+"v": 7.909,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 7.1167,
+"twinAtCue": 3.634
+},
+{
+"seed": 16,
+"wave": 6,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 16,
+"wave": 7,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 16,
+"wave": 8,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 16,
+"wave": 9,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 16,
+"wave": 10,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 16,
+"wave": 11,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 16,
+"wave": 12,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 16,
+"wave": 13,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 16,
+"wave": 14,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 17,
+"wave": 1,
+"cue": 6.0167,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": 6.0167,
+"pred": {
+"4.0": {
+"tX": 6.3667,
+"stand": 7.583366666666667,
+"v": 5.26,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.7667,
+"stand": 7.983366666666667,
+"v": 5.733,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.2833,
+"stand": 8.499966666666666,
+"v": 6.647,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.0167,
+"twinAtCue": 3.658
+},
+{
+"seed": 17,
+"wave": 2,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 17,
+"wave": 3,
+"cue": 5.1833,
+"a0": "fell2-8",
+"a0stand": 6.3833,
+"a0v": 7.208,
+"twinCue": 5.1833,
+"pred": {
+"4.0": {
+"tX": 5.2833,
+"stand": 6.4999666666666664,
+"v": 5.738,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 5.5,
+"stand": 6.716666666666667,
+"v": 5.671,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 5.7833,
+"stand": 6.9999666666666664,
+"v": 5.304,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.1833,
+"twinAtCue": 3.741
+},
+{
+"seed": 17,
+"wave": 4,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 17,
+"wave": 5,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 17,
+"wave": 6,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 17,
+"wave": 7,
+"cue": 9.7833,
+"a0": "fell<2",
+"a0stand": 10.9833,
+"a0v": 0.178,
+"twinCue": 9.7833,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+},
+"accAt": 9.7833,
+"twinAtCue": 3.879
+},
+{
+"seed": 17,
+"wave": 8,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 17,
+"wave": 9,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 17,
+"wave": 10,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 17,
+"wave": 11,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 17,
+"wave": 12,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 17,
+"wave": 13,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 17,
+"wave": 14,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 18,
+"wave": 1,
+"cue": 6.45,
+"a0": "fell2-8",
+"a0stand": 7.65,
+"a0v": 4.132,
+"twinCue": 6.45,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+},
+"accAt": 11.2167,
+"twinAtCue": 3.654
+},
+{
+"seed": 18,
+"wave": 2,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 18,
+"wave": 3,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 18,
+"wave": 4,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 18,
+"wave": 5,
+"cue": 5.5667,
+"a0": "last8",
+"a0stand": 6.7667,
+"a0v": 4.773,
+"twinCue": 5.5667,
+"pred": {
+"4.0": {
+"tX": 5.95,
+"stand": 7.166666666666667,
+"v": 4.588,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.7167,
+"stand": 7.933366666666667,
+"v": 4.882,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 8.0167,
+"stand": 9.233366666666667,
+"v": 6.367,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.5667,
+"twinAtCue": 3.659
+},
+{
+"seed": 18,
+"wave": 6,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 18,
+"wave": 7,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 18,
+"wave": 8,
+"cue": 14.1167,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": 14.1167,
+"pred": {
+"4.0": {
+"tX": 14.35,
+"stand": 15.566666666666666,
+"v": 0.47,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+},
+"accAt": 14.25,
+"twinAtCue": 3.723
+},
+{
+"seed": 18,
+"wave": 9,
+"cue": 6.5167,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": 6.5167,
+"pred": {
+"4.0": {
+"tX": 6.5167,
+"stand": 7.733366666666667,
+"v": 0.163,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.5167,
+"stand": 7.733366666666667,
+"v": 0.163,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.95,
+"stand": 8.166666666666666,
+"v": 0.244,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.5167,
+"twinAtCue": 4.444
+},
+{
+"seed": 18,
+"wave": 10,
+"cue": 15.4667,
+"a0": "fell2-8",
+"a0stand": 16.6667,
+"a0v": 7.036,
+"twinCue": 15.4667,
+"pred": {
+"4.0": {
+"tX": 15.6667,
+"stand": 16.883366666666667,
+"v": 6.434,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 15.8167,
+"stand": 17.03336666666667,
+"v": 6.817,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 16.1,
+"stand": 17.316666666666666,
+"v": 7.359,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 15.4667,
+"twinAtCue": 3.675
+},
+{
+"seed": 18,
+"wave": 11,
+"cue": 6.45,
+"a0": "fell2-8",
+"a0stand": 7.65,
+"a0v": 7.915,
+"twinCue": 6.45,
+"pred": {
+"4.0": {
+"tX": 6.5667,
+"stand": 7.783366666666667,
+"v": 6.993,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.7333,
+"stand": 7.949966666666667,
+"v": 7.545,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.9833,
+"stand": 8.199966666666667,
+"v": 7.842,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.45,
+"twinAtCue": 3.68
+},
+{
+"seed": 18,
+"wave": 12,
+"cue": 15.6333,
+"a0": "fell2-8",
+"a0stand": 16.8333,
+"a0v": 6.112,
+"twinCue": 15.6333,
+"pred": {
+"4.0": {
+"tX": 15.8167,
+"stand": 17.03336666666667,
+"v": 5.7,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 16.1167,
+"stand": 17.333366666666667,
+"v": 6.415,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 16.3833,
+"stand": 17.599966666666663,
+"v": 6.687,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 15.7833,
+"twinAtCue": 3.691
+},
+{
+"seed": 18,
+"wave": 13,
+"cue": 6.5667,
+"a0": "fell2-8",
+"a0stand": 7.7667,
+"a0v": 4.389,
+"twinCue": 6.5667,
+"pred": {
+"4.0": {
+"tX": 7.3333,
+"stand": 8.549966666666666,
+"v": 4.046,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+},
+"accAt": null,
+"twinAtCue": 3.632
+},
+{
+"seed": 18,
+"wave": 14,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 18,
+"wave": 15,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 18,
+"wave": 16,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 18,
+"wave": 17,
+"cue": 6.5333,
+"a0": "fell<2",
+"a0stand": 7.7333,
+"a0v": 3.736,
+"twinCue": 6.5333,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+},
+"accAt": null,
+"twinAtCue": 3.622
+},
+{
+"seed": 18,
+"wave": 18,
+"cue": 6.35,
+"a0": "fell2-8",
+"a0stand": 7.55,
+"a0v": 5.833,
+"twinCue": 6.35,
+"pred": {
+"4.0": {
+"tX": 6.5333,
+"stand": 7.7499666666666664,
+"v": 5.693,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.8667,
+"stand": 8.083366666666667,
+"v": 6.283,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.3167,
+"stand": 8.533366666666666,
+"v": 7.044,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.45,
+"twinAtCue": 3.667
+},
+{
+"seed": 19,
+"wave": 1,
+"cue": 6.5833,
+"a0": "fell2-8",
+"a0stand": 7.7833,
+"a0v": 4.412,
+"twinCue": 6.5833,
+"pred": {
+"4.0": {
+"tX": 7.1667,
+"stand": 8.383366666666666,
+"v": 4.738,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 7.9667,
+"stand": 9.183366666666666,
+"v": 5.527,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 8.8167,
+"stand": 10.033366666666668,
+"v": 6.667,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 9.0333,
+"twinAtCue": 3.656
+},
+{
+"seed": 19,
+"wave": 2,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 19,
+"wave": 3,
+"cue": 6.05,
+"a0": "fell2-8",
+"a0stand": 7.25,
+"a0v": 5.361,
+"twinCue": 6.05,
+"pred": {
+"4.0": {
+"tX": 6.3833,
+"stand": 7.599966666666667,
+"v": 5.205,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.8,
+"stand": 8.016666666666666,
+"v": 5.905,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.3167,
+"stand": 8.533366666666666,
+"v": 6.95,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.05,
+"twinAtCue": 3.661
+},
+{
+"seed": 19,
+"wave": 4,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 19,
+"wave": 5,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 19,
+"wave": 6,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 19,
+"wave": 7,
+"cue": 6.4333,
+"a0": "fell2-8",
+"a0stand": 7.6333,
+"a0v": 4.272,
+"twinCue": 6.4333,
+"pred": {
+"4.0": {
+"tX": 7.2333,
+"stand": 8.449966666666667,
+"v": 4.282,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 8.8167,
+"stand": 10.033366666666668,
+"v": 5.175,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 9.7667,
+"stand": 10.983366666666667,
+"v": 6.613,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 9.85,
+"twinAtCue": 3.651
+},
+{
+"seed": 19,
+"wave": 8,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 19,
+"wave": 9,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 19,
+"wave": 10,
+"cue": 6.3833,
+"a0": "fell2-8",
+"a0stand": 7.5833,
+"a0v": 4.587,
+"twinCue": 6.3833,
+"pred": {
+"4.0": {
+"tX": 6.7833,
+"stand": 7.9999666666666664,
+"v": 5.221,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 7.2333,
+"stand": 8.449966666666667,
+"v": 5.903,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.75,
+"stand": 8.966666666666667,
+"v": 6.724,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.4667,
+"twinAtCue": 3.675
+},
+{
+"seed": 19,
+"wave": 11,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 19,
+"wave": 12,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 20,
+"wave": 1,
+"cue": 7.4,
+"a0": "fell2-8",
+"a0stand": 8.6,
+"a0v": 3.905,
+"twinCue": 7.4,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+},
+"accAt": null,
+"twinAtCue": 3.635
+},
+{
+"seed": 20,
+"wave": 2,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 20,
+"wave": 3,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 20,
+"wave": 4,
+"cue": 6.1167,
+"a0": "last8",
+"a0stand": 7.3167,
+"a0v": 6.647,
+"twinCue": 6.1167,
+"pred": {
+"4.0": {
+"tX": 6.3167,
+"stand": 7.533366666666667,
+"v": 6.509,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.5,
+"stand": 7.716666666666667,
+"v": 6.725,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.85,
+"stand": 8.066666666666666,
+"v": 7.262,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.1167,
+"twinAtCue": 3.659
+},
+{
+"seed": 20,
+"wave": 5,
+"cue": 17.4667,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": 17.4667,
+"pred": {
+"4.0": {
+"tX": 17.6333,
+"stand": 18.849966666666663,
+"v": 4.039,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 18.95,
+"stand": 20.166666666666664,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": 18.9667,
+"stand": 20.183366666666664,
+"v": null,
+"at": null,
+"out": "none"
+}
+},
+"accAt": 17.4667,
+"twinAtCue": 3.727
+},
+{
+"seed": 20,
+"wave": 6,
+"cue": 5.9667,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": 5.9667,
+"pred": {
+"4.0": {
+"tX": 6.1167,
+"stand": 7.333366666666667,
+"v": 6.357,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 6.3333,
+"stand": 7.549966666666667,
+"v": 6.904,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 6.6333,
+"stand": 7.849966666666667,
+"v": 7.76,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 5.9667,
+"twinAtCue": 3.687
+},
+{
+"seed": 20,
+"wave": 7,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 20,
+"wave": 8,
+"cue": 6.75,
+"a0": "last8",
+"a0stand": 7.95,
+"a0v": 4.346,
+"twinCue": 6.75,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+},
+"accAt": null,
+"twinAtCue": 3.657
+},
+{
+"seed": 20,
+"wave": 9,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 20,
+"wave": 10,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 20,
+"wave": 11,
+"cue": 6.2,
+"a0": "fell2-8",
+"a0stand": 7.4,
+"a0v": 4.383,
+"twinCue": 6.2,
+"pred": {
+"4.0": {
+"tX": 6.6,
+"stand": 7.816666666666666,
+"v": 5.093,
+"at": 1,
+"out": "stand"
+},
+"4.4": {
+"tX": 7.1667,
+"stand": 8.383366666666666,
+"v": 5.869,
+"at": 1,
+"out": "stand"
+},
+"5.0": {
+"tX": 7.75,
+"stand": 8.966666666666667,
+"v": 7.029,
+"at": 1,
+"out": "stand"
+}
+},
+"accAt": 6.2,
+"twinAtCue": 3.668
+},
+{
+"seed": 20,
+"wave": 12,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 20,
+"wave": 13,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+},
+{
+"seed": 20,
+"wave": 14,
+"cue": null,
+"a0": "none",
+"a0stand": null,
+"a0v": null,
+"twinCue": null,
+"pred": {
+"4.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"4.4": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+},
+"5.0": {
+"tX": null,
+"stand": null,
+"v": null,
+"at": null,
+"out": "none"
+}
+}
+}
+]

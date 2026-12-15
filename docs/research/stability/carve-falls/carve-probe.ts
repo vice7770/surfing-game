@@ -1,3 +1,26 @@
+// 3.9y (later-cue/REGISTRATION.md): one key, `CUEGATE=on`, and nothing else. Unset, nothing is read or written and a
+//   script with a gate suffix is refused. Set:
+//   - a script may carry a gate suffix, `<script>:cue<X>` or `<script>:drop<P>` (`hisway:cue4.0`, `none:straight:drop8`):
+//     that rider is `<script>` in every way except its pop. `:cue<X>` pops on the first frame on which today's cue (the
+//     shipped cue, `today`) is lit and the board's speed through the water (`speedThroughWater`, the cue's own measure)
+//     is at least X m/s, a plain AND with no latch; `:drop<P>` on the first frame on which the player's cue is lit and
+//     the board's pitch (world, + nose up, `placeOf`'s `pit`) is at most -P deg. Both are read before the step, from the
+//     same board state the cue reads. A rider whose gate never opens while it lies on the board never pops (no stand);
+//   - every board while it lies down writes a `pr` row each step from its todayAt - 0.5 s (rows before todayAt are held
+//     back until it is set): each riding board through its pop frame, the twin while the bench steps it. The row holds
+//     the values read before the step: `t`, `ph`, `at`, `vW` (speedThroughWater), `pit` (deg, + nose up), `sl` (the
+//     water's slope under the board, the `b` row's measure), `ff`, `aoc`, `fv` (the wave frame), `td` (today's cue lit),
+//     `pc` (the player's cue lit), `acc` (vW less vW 18 steps before, over 0.3 s; null before), `g` (1 on the pop frame).
+//   Riders never push the water, so every other rider's rows are unchanged (R0).
+// 3.9x (stand-falls/REGISTRATION.md): one read-only key, `STANDROW=on`, and nothing else. Unset, nothing is read or
+//   written. Set, after every other row of a step:
+//   - every rider that has stood (not the twin), each attached standing step to tS 2.5 s: an `sx` row, the bottom's
+//     immersion on the centre line 5 cm in from the tail and from the nose (3.5z's `tail` and `nose`, `take-off-stall.ts`:
+//     the surface over the rocker's point less its height, m, + under), and on the tS 0 step the cue and pop times and the
+//     pop-up's own report (`dur`, `lp` landingPeak, `fs` frontShare, `ref` refusal);
+//   - the twin, each step from its todayAt - 0.5 s while it is stepped (attached or not): a `tx` row, its phase, speed
+//     through the water and wave frame (valid, metres ahead of the crest, face fraction and height, crest speed), and the
+//     bench's own arrival and passed times.
 // 3.9v (carve-falls/BRIEF.md and the coordinator's amendment of 2026-12-13, 19:16 UTC): a copy of 3.9u's `turn-probe.ts`
 //   (`claude/turn-speed` cf0abfe9) with these changes and nothing else. Read only except where an arm is named; nothing
 //   under `src/` or `scripts/` changes.
@@ -552,11 +575,19 @@ const emit = (line: unknown): void => {
 // The scripts.
 // ---------------------------------------------------------------------------------------------------------------
 type Stance = 'none' | 'crouch' | 'compress' | 'snap';
-interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; letGo?: number; pattern?: 'rev' | 'long'; sline?: number; climb?: boolean; angleDeg?: number; free?: boolean; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; bankDeg?: number; bankBody?: number; leanDeg?: number; push?: { axis: 'rail' | 'nose'; M: number }; remount?: 'full' | 'board' | 'rider' }
+interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; gate?: { speed?: number; drop?: number }; letGo?: number; pattern?: 'rev' | 'long'; sline?: number; climb?: boolean; angleDeg?: number; free?: boolean; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; bankDeg?: number; bankBody?: number; leanDeg?: number; push?: { axis: 'rail' | 'nose'; M: number }; remount?: 'full' | 'board' | 'rider' }
 function parseScript(full: string): Script {
   // 3.6b amendment 0.11: `<script>~ramp|~in|~out`, the steer's shape (the keys' AxisRamp in and out, in only, out only).
   const [name, shape] = full.split('~');
   if (shape !== undefined && !['ramp', 'in', 'out'].includes(shape)) throw new Error(`unknown shape in ${full}`);
+  // 3.9y: `<script>:cue<X>` and `<script>:drop<P>`, the arms' pop gates (only with `CUEGATE=on`).
+  const gm = /^(.+):(cue|drop)(\d+(?:\.\d+)?)$/.exec(name);
+  if (gm) {
+    if (!CUEGATE) throw new Error(`${full}: a gate suffix needs CUEGATE=on`);
+    const gb = parseScriptBase(gm[1]);
+    if (gb.twin) throw new Error(`${full}: the twin never pops`);
+    return { ...gb, name: full, shape: (shape ?? 'step') as Script['shape'], gate: gm[2] === 'cue' ? { speed: Number(gm[3]) } : { drop: Number(gm[3]) } };
+  }
   const base = parseScriptBase(name);
   return { ...base, name: full, shape: (shape ?? 'step') as Script['shape'] };
 }
@@ -831,6 +862,18 @@ interface PushHand {
 }
 const pushHands = new WeakMap<object, PushHand>();
 const BODYROW = process.env.BODYROW === 'on';
+// 3.9x (stand-falls/REGISTRATION.md): the stand's rows (read only; header).
+const STANDROW = process.env.STANDROW === 'on';
+const STANDROW_UNTIL = 2.5;
+const sxLocal = new Vector3();
+const sxWorld = new Vector3();
+// 3.9y (later-cue/REGISTRATION.md): the arms' pop gates and the prone `pr` rows (header).
+const CUEGATE = process.env.CUEGATE === 'on';
+const CUEGATE_BACK = 0.5;
+const CUEGATE_ACC_STEPS = 18;
+const prSample = createWaterSample();
+const prSlope = createWaterSample();
+const prFwd = new Vector3();
 const LQTAP = process.env.LQTAP === 'on';
 const W_RAMP = process.env.PUSHRAMP !== undefined ? Number(process.env.PUSHRAMP) : 0.25;
 /** 3.9q phase 16 (amendment Y): which hands act inside the solve, and their pending angular impulses per board. */
@@ -2492,6 +2535,7 @@ function organicMode(): void {
   interface Rider {
     v: Variant; script: Script; session: RideSession; gauge: WaveFrameGauge; sprinting: boolean; seenBehind: boolean;
     cueAt?: number; todayAt?: number; popAt?: number; standAt?: number; fellAt?: number; cause?: string; passedAt?: number; arrival?: number; done: boolean;
+    prBuf?: Record<string, unknown>[]; vHist?: number[];
   }
   interface Trial { placed: number; riders: Rider[]; index: number }
   const trials: Trial[] = [];
@@ -2554,12 +2598,44 @@ function organicMode(): void {
     const cue = prone && playerCue(today, today && CUE_LATER ? speedThroughWater(board, water, cueSample) : 0, CUE_LATER);
     if (cue && rider.cueAt === undefined) rider.cueAt = t;
     if (today && rider.todayAt === undefined) rider.todayAt = t;
+    // 3.9y (later-cue/REGISTRATION.md): the values the gates and the `pr` row read, before the step (`CUEGATE=on` only).
+    const prWanted = CUEGATE && (rider.script.twin || rider.popAt === undefined);
+    let vNow = Number.NaN, pitNow = Number.NaN;
+    if (prWanted) {
+      vNow = speedThroughWater(board, water, prSample);
+      prFwd.set(0, 0, 1).applyQuaternion(board.orientation);
+      pitNow = Math.asin(Math.max(-1, Math.min(1, prFwd.y))) * DEG;
+    }
+    const gate = rider.script.gate;
+    const gateOpen = gate === undefined ? cue : gate.speed !== undefined ? today && vNow >= gate.speed : cue && pitNow <= -(gate.drop as number);
     let pop = false;
     if (prone && rider.popAt === undefined && rider.seenBehind) {
       if (!rider.sprinting && toCrest <= SPRINT) rider.sprinting = true;
-      if (cue && !rider.script.twin) pop = true;
+      if (gateOpen && !rider.script.twin) pop = true;
     }
     if (pop) rider.popAt = t;
+    if (prWanted) {
+      const hist = rider.vHist ?? (rider.vHist = []);
+      hist.push(vNow);
+      if (hist.length > CUEGATE_ACC_STEPS + 1) hist.shift();
+      const un = water.sampleAt(board.position.x, board.position.y, board.position.z, prSlope);
+      const row = {
+        kind: 'pr', script: rider.script.name, wave: trial.index, t: r(t), ph: session.phase, at: session.rider.attached ? 1 : 0, vW: r(vNow, 3), pit: r(pitNow, 3),
+        sl: [r(un.slopeX, 5), r(un.slopeZ, 5)], fv: frame.valid ? 1 : 0, ff: r(frame.faceFraction, 4), aoc: r(frame.aheadOfCrest, 3), td: today ? 1 : 0, pc: cue ? 1 : 0,
+        acc: hist.length > CUEGATE_ACC_STEPS ? r((vNow - hist[0]) / (CUEGATE_ACC_STEPS * STEP), 3) : null, g: pop ? 1 : 0,
+      };
+      if (rider.todayAt === undefined) {
+        const buf = rider.prBuf ?? (rider.prBuf = []);
+        buf.push(row);
+        while (buf.length > 0 && (buf[0].t as number) < t - CUEGATE_BACK - STEP / 2) buf.shift();
+      } else {
+        if (rider.prBuf) {
+          for (const b of rider.prBuf) if ((b.t as number) >= rider.todayAt - CUEGATE_BACK - STEP / 2) emitTo(rider.v, b);
+          rider.prBuf = undefined;
+        }
+        emitTo(rider.v, row);
+      }
+    }
     const since = rider.standAt === undefined ? -1 : t - rider.standAt;
     const standing = session.phase === 'standing';
     const stance = stanceInput(rider.script, standing, since, standing, session, rider.v.turnFor);
@@ -2750,6 +2826,25 @@ function organicMode(): void {
     } else if (rider.script.push) {
       const ps = pushHands.get(session.board);
       if (ps) ps.armed = false;
+    }
+    // 3.9x (stand-falls/REGISTRATION.md): `STANDROW=on`, two read-only rows after every other row of the step.
+    if (STANDROW) {
+      if (rider.script.twin) {
+        if (rider.todayAt !== undefined && t >= rider.todayAt - 0.5) {
+          emit({ kind: 'tx', wave: trial.index, t: r(t), ph: session.phase, at: attached ? 1 : 0, vW: r(vThrough(board, water).vW, 3),
+            fv: frame.valid ? 1 : 0, aoc: r(frame.aheadOfCrest, 3), ff: r(frame.faceFraction, 4), fh: r(frame.faceHeight, 3), cs: r(frame.crestSpeed, 3),
+            arr: rider.arrival === undefined ? null : r(rider.arrival), pass: rider.passedAt === undefined ? null : r(rider.passedAt) });
+        }
+      } else if (rider.standAt !== undefined && attached && session.phase === 'standing' && t - rider.standAt <= STANDROW_UNTIL + 1e-9) {
+        const L = board.shape.length;
+        const imm = (z: number): number => {
+          const p = board.toWorld(sxLocal.set(0, board.shape.curves.rocker(z / L + 0.5), z), sxWorld);
+          return water.surfaceAt(p.x, p.z) - p.y;
+        };
+        const rep = (session.rider as Any).popUpReport;
+        emit({ kind: 'sx', script: rider.script.name, wave: trial.index, tS: r(t - rider.standAt), tail: r(imm(-L / 2 + 0.05)), nose: r(imm(L / 2 - 0.05)),
+          ...(Math.abs(t - rider.standAt) < 1e-9 ? { cue: r(rider.cueAt), pop: r(rider.popAt), dur: r(rep.duration), lp: r(rep.landingPeak), fs: r(rep.frontShare), ref: rep.refusal ?? null } : {}) });
+      }
     }
     if (!attached && rider.fellAt === undefined) { rider.fellAt = t; rider.cause = session.separation ?? '?'; rider.done = true; }
     if (rider.passedAt === undefined && rider.arrival !== undefined && frame.valid && frame.aheadOfCrest < -1.5 && session.phase !== 'standing') rider.passedAt = t;
