@@ -5,6 +5,17 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-15, about 02:25 UTC (orchestration): W5 checkpoint 2 reviewed (`claude/wave-top` b4b099ba, review 5aebf571). The real-shaped top `?crestShape=ref|half` is built and NOT accepted; it stays off by default.**
+  - **Shape:** it mostly matches (the chords pass; the crest radius, 2.12 m, is just over the 2 m line).
+  - **Speed at the top:** boards there are slower. Pointing down at 0–1 m, they lose 9.8 against 3.9 km/h each second. The drive rises, but the rider's body and legs in the water, and the hull's pressure drag, rise more.
+  - **Take-off** (recounted by the orchestration from the raw summaries, an exact match):
+    - stands 25 against 30;
+    - boards lost in the pop-up 5 against 2;
+    - climb rides fall 1.13 and 1.67 s after the stand, against 3.47 and 3.95.
+  - **Stability full run** with `ref`: 141 regressions; switch off, 0.
+  - **Open, for the owner after the reset:** the shape switches on and off within one step, so a ramped-weight arm would separate that kick from the steeper top. This waits beside the surfer leads (pop-up study, speeding-up cue, legs in the water).
+  - **The pool merge and water revert** (`claude/ride-pool`) is still with its builder.
+  - **Ports:** 5194 and 5195 were stopped at his word (about 01:00 UTC). 5193 serves his build b9a1e495.
 - **Status, 2026-12-15, about 00:55 UTC (orchestration): the owner's decision on the pool and the Canyon water; a builder is merging and reverting on `claude/ride-pool` (from his build b9a1e495).**
   - **His words, in reply to "Put Codex's pool into your build on 5193?":** "good, merge everrything on the pool work. Also Canyon water work, I did not like it. Codex did a bad job with the water, i would like to revert the water work, but the foam and the rest can stay".
   - **The builder (Opus, high) does three things:**
