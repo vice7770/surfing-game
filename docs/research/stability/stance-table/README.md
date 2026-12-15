@@ -2,7 +2,7 @@
 
 *Builder: Claude (Opus 5.5), high effort. **Checkpoint 1**, 2026-12-15: the rise from Compress (seeds 1 to 3) and the turns (seeds
 1 to 5). Work order: [BRIEF.md](BRIEF.md). Registered before any new row was opened: [REGISTRATION.md](REGISTRATION.md), four
-amendments. Nothing under `src` changed. Bots ride Vicente's address with `fastRail=on`, Big on the Canyon, 8 s a ride.*
+amendments. The coordinator's review: [REVIEW.md](REVIEW.md). Nothing under `src` changed. Bots ride Vicente's address with `fastRail=on`, Big on the Canyon, 8 s a ride.*
 
 **Marks:** [M] measured, [C] read from the code, [I] inferred. **P** is the press of the stick. "No difference shown" means that
 the 95 % interval holds 0. Every number below is [M] unless marked.
@@ -17,9 +17,11 @@ the 95 % interval holds 0. Every number below is [M] unless marked.
 3. **Crouch lies between normal and Compress** on the turn and on those falls. On the bar it is close to Compress.
 4. **Snap held is the worst of the five for balance in a 1 s turn:** 29 balance falls of 60, against 4 for normal. No Snap ride of a
    turn lasts the 8 s. Its turn starts as fast as any, and falls behind after that.
-5. **Compress brings the board back soonest when the stick is thrown across.** It is back at its old heading on 44 of 46 rides,
-   1.0 s after. Normal gets back on 19 of 44, Crouch on 18 of 46. The quicker reversal in Vicente's address (`reverseDip`)
-   works from Compress [C]; this run has no arm without it.
+5. **Compress is far ahead when the stick is thrown across** (the coordinator's correction). On rides whose board had come round 5°
+   or more, all 36 Compress boards are back at that heading within 3 s, 1.0 s after the throw at the median. Normal gets back on
+   12 of 42, Crouch on 11 of 42. One second after the throw Compress points level with the old heading, and normal still points 20° the
+   old way. The quicker reversal in Vicente's address (`reverseDip`) works from Compress [C]; this run has no arm without it.
+   *My first count, 44 of 46 against 19 of 44, included boards that had hardly turned and wobbled straight back.*
 
 **The rise from Compress**
 
@@ -57,9 +59,12 @@ difference shown.
 | Body's lean at +1.0 s | 29.2° | −5.1 | −4.9 | n.d. | n.d. |
 | Deck's roll at +1.0 s | 21.8° | −6.1 | −4.4 | −3.8 | n.d. |
 | Rail at +1.0 s | 23.5° | −6.9 | −5.5 | −4.1 | n.d. |
-| **The stick thrown across** (own medians) | | | | | |
-| Goes on turning the old way for | 0.60 s | 0.60 s | 0.38 s | 0.63 s | 0.28 s |
-| Back at the old heading: rides, of those up | 19 of 44 | 18 of 46 | 44 of 46 | 18 of 47 | 35 of 45 |
+| **The stick thrown across,** boards that had come round 5° or more (own medians) | | | | | |
+| Goes on turning the old way for | 0.60 s | 0.60 s | 0.42 s | 0.63 s | 0.28 s |
+| Goes on the old way by | 20° | 17° | 14° | 14° | 20° |
+| Back at that heading within 3 s | 12 of 42 | 11 of 42 | 36 of 36 | 11 of 33 | 31 of 43 |
+| After | 1.22 s | 1.30 s | 1.00 s | 1.25 s | 1.23 s |
+| Where it points 1.0 s after the throw | 20° the old way | 15° | level (−0.2°) | 12° | 17° |
 | **Speed through the water,** stick for 1 s | | | | | |
 | At the press | 8.61 m/s | n.d. | −0.09 | −0.30 | +0.21 |
 | At +1.5 s | 9.93 m/s | +0.13 | +0.23 | +0.20 | n.d. |
@@ -71,6 +76,9 @@ difference shown.
 - **The knee sets the lowest bar** in most rides of every stance.
 - **All five first turn the wrong way.** At +0.4 s normal is 2.2° the other way, Compress 0.6°. No stance has gained 5° before
   about 0.8 s.
+- **The stick thrown across is the coordinator's reading** ([REVIEW.md](REVIEW.md)), which I counted again with my own reader
+  (`tools/across.py`, [out](out/checkpoint1-across.txt)). It replaces my row, which counted every board. "Back" needs the board to have gone more than
+  1° past first. My counts are one ride off the coordinator's for normal (12, not 13) and Snap (31, not 30). The rest agree.
 - **The marks count only rides still up,** so the turns that end in a fall before +1.5 s are missing. With the stick for 2 s, 37 of
   normal's 54 rides are up there, and 41 of Compress's 54.
 - **Speed 2 s after the 2 s turn can't be compared:** only 2 of normal's rides are still up.
@@ -120,15 +128,18 @@ Ride against ride on the same 36 waves and sides ([out/checkpoint1-rise-falls.tx
 - **R1: equal,** all eleven comparisons. Two first read NOT EQUAL through a fault in my reader, now mended (amendment 4).
 - **R2: 0 wrong** of about 400,000 standing steps. Every stance reaches its depth. Compress is asked 0.30 m, and up to 0.375 m on
   the reversals (`reverseDip`).
-- **R3: 1,760 of 1,760 numbers the same** from a second reader with no shared code. It covers §2 and §3, not §4.
+- **R3: 1,760 of 1,760 numbers the same** from a second reader with no shared code. It covers §2 and §3, not §4. The stick-thrown-across
+  rows of §2 were corrected later: there the coordinator's reader is the second one.
 - **Against DESIGN §10.1:** Compress's falls are the same on every turn. Its heading at +1.5 s reads 22.5° and 18.4° here, 20.7° and
   16.4° there. The rows are the same: that reading takes a fallen ride at its last step, and mine leaves it out. Read its way,
   mine gives 20.7° and 16.4°.
 
 ## 6. Not checked
 
-- The climbs, the 8 s straight rides on ten seeds, letting go of the other stances, the hand and the pump. They come at the
+- The climbs, the 8 s straight rides, letting go of the other stances, the hand and the pump. They come at the
   next checkpoints. Their first seeds are ridden. I have read only seed 1 of them, to try the readers.
+- **Seeds 7 to 10 of the straight rides are left out,** at the coordinator's word: the slot went to the let-go test. Six seeds are
+  ridden.
 - Why any of this happens. This is a measurement.
 - Stances mixed in one ride, other boards, other sizes, other spots, and Vicente's own hands.
 
@@ -140,7 +151,7 @@ Ride against ride on the same 36 waves and sides ([out/checkpoint1-rise-falls.tx
   (Crouch).
 - **"Compress turns 11 to 15° less than standing tall by 2.5 s after the stand":** today 11°, at the same moment.
 - **Reversing the stick:** it says that the surfer moves as if the stick had been let go, in every stance. Add that Compress is now
-  back at its heading on 44 of 46 rides, normal on 19 of 44.
+  back at its heading 1.0 s after on all 36 rides that had come round 5° or more, and normal on 12 of 42 within 3 s.
 - **The legs:** add the rise's times, and the limit on the rise that one bend of the knees clears.
 
 **DESIGN.md:** §5.2's rise is now measured. §5.3's "about half as far" is about two thirds on the ride address, and its turn target

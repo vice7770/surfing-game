@@ -1,0 +1,6 @@
+stance: rides up at X that had come round 5 deg | turns the old way for (s) | goes on by (deg) | back within 3 s | after (s), of those back | 1.0 s after the throw (deg past X, rides up)
+normal: 42 | 0.60 | 20.0 | 12 | 1.22 | 19.8 (38)
+medium: 42 | 0.60 | 16.6 | 11 | 1.30 | 15.4 (41)
+compress: 36 | 0.42 | 14.4 | 36 | 1.00 | -0.2 (35)
+tuck: 33 | 0.63 | 13.9 | 11 | 1.25 | 11.6 (33)
+snap: 43 | 0.28 | 19.5 | 31 | 1.23 | 17.2 (35)

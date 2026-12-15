@@ -198,3 +198,9 @@ was read.
   No reading used that code.
 - **One reading added, not registered:** the falls within 2 s of letting Compress go with the stick over, set ride against ride
   (`tools/rise_falls.py`). I added it because the registered table showed more of them than I expected. Treat it as a lead.
+
+**5. 2026-12-15, 20:09 UTC, after the coordinator's review.**
+- **The stick thrown across is read on boards that had come round 5° or more** by X (`tools/across.py`). "Back" needs the heading to have
+  gone more than 1° past X's first. My §5 rule counted boards that had hardly turned: the coordinator's correction.
+- **The straight rides stop at seed 6.** Seeds 7 to 10 are not ridden, at the coordinator's word.
+- **The let-go test** has its own registration, [LET-GO.md](LET-GO.md).
