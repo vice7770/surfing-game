@@ -53,6 +53,8 @@ tools/same.py    <live> <replayed> ...       full rows compared as text
 tools/rides.py   <root> <control> <arms> <seeds>     the felt-lean round's lines, from the short rows
 tools/rides.py   same <full>/<arm> <short>/<arm> <seeds>
 tools/score.py   <root> <control> <arms|all> <seeds>  falls, turn and speed, always apart
+tools/wobble.py  <seeds> <root>/<arm> ...   the nose's swing in the 2 s turn
+tools/stance.py  <root> <control> <arms> <seeds>   the normal stance, Crouch and straight rides (groups N, K, S)
 tools/space.py   screen <out.json>           the settings of SEARCH.md's screen and the registered designs
 ```
 

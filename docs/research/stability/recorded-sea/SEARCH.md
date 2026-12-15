@@ -323,3 +323,36 @@ The turn against today, the median over the pairs still up, and how many pairs a
 `stance` in `policy.ts` runs today's balance and the new one side by side and mixes their commands by the body's depth. `Ga35c` is today's in the normal stance and the new one in Crouch and Compress; `Ga35p` is new in Compress only. `zeroZ` is today's balance twice and has to give today's rides row for row.
 **What I expect:** both keep the normal stance exactly as it is, and keep `Ga35`'s falls in Compress within 1 a sea.
 
+### What the four arms and the stance said (23:46 UTC)
+
+**The ask that deepens as the board slows does not pay.** My expectation is missed: `Gs45` was to keep `Ga35`'s falls within 2 a sea, and it falls 3 and 6 more.
+Balance falls on seas 1 and 4 (72 rides an arm), with the 2 s turn against today:
+
+| | today | `Ga35` | `Ga38` | `Gs42` | `Gs45` | `Ga40` | `Gs50` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| balance falls | 12 | **1** | 8 | 9 | 10 | 11 | 17 |
+| run-aways | 10 | **0** | 1 | 4 | 6 | 7 | 11 |
+| heading at +1.5 s | – | +3.8° | +7.2° | +7.5° | +5.9° | +8.7° | |
+| 1 s after the stick is let go | – | −12.1° | +1.8° | +1.3° | −1.0° | +13.3° | |
+
+Falls go with the depth, however it is asked. So the choice is one number: 35° is steady, 38 to 40° turns further at the end of a long turn and falls more.
+
+**Why deeper falls:** the nose swings from side to side about 2.4 times a second in every balance (`tools/wobble.py`: the turn's rate less its mean over 0.5 s, 2 s turns, seas 1 and 4): 13°/s today, 8
+with `Ga35`, 10 to 12 with the deeper ones, 18 with today's balance asked for 35°. At 37° of lean and 11.5 m/s one such swing takes the board's
+roll from 28 to 20° and the body falls in. A refit of the law with 192 rides of the new balance hardly helps: the size that 68 % of the misses of the
+lean's rate stay under goes from 7.3 to 6.9°/s at 35°, from 10.3 to 9.5 at 40°. What is left is the wave's own push [I]. **The law stays as it is** (`pause/law1.json`).
+
+**Today's balance asked for the same lean** (seas 1, 2 and 4, 136 rides): 23 balance falls at 35° and 14 at 40°, against `Ga35`'s 9, and it turns less than today
+where `Ga35` turns further. Line 3 holds there; sea 3 is riding.
+
+**The stance (sea 4).** `zeroZ`, today's balance run twice, gives today's rides in every field, 52 of 52. `Ga35c`:
+
+| | Compress, 32 rides | Normal, 8 | Crouch, 8 | Straight, 4 |
+| --- | --- | --- | --- | --- |
+| balance falls, today → `Ga35c` | 9 → 1 | 1 → 1 | 0 → 0 | 0 → 0 |
+| heading at +1.0 s, against today | +4.4° (2 s turns) | +0.1° | +4.4° | |
+
+**`Ga35c` is the design to build:** today's balance in the normal stance; in Crouch and Compress the braced legs in the picture, the law, the gains made
+again for where the aim is, and at most 35° asked. The order to its builder is `docs/research/stability/water-picture/BRIEF.md` on `claude/water-picture`.
+Seas 6 to 10 are kept for the built switch.
+
