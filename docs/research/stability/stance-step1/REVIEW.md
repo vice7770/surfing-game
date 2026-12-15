@@ -58,7 +58,22 @@ turns and the climbs. It is the lever the hull gives the rider to push against, 
 3. **`moment` gets one more run only if an arm of round B passes,** on top of that arm. On the 1 s turn it is the near one:
    4.9° more heading for 5 added falls and 1 removed, of 60 rides. If the deep lean no longer runs away, that may change.
    Nothing is planned for it otherwise.
-4. **The stability reports (L4) are still running** and finish at about 20:30 UTC. They can't change the verdict, because L1
-   and L1b already fail. The builder adds them to the README.
+4. **The stability reports (L4) were stopped at 19:22 UTC, at my word, after their Big rides.** They could not change the
+   verdict, because L1 and L1b already fail, and their baseline is being replaced by one on Vicente's address of today
+   (`claude/stability-today`). **The Medium and test-wave rides are missing from this round's evidence.**
+
+## L4, the Big half (added 2026-12-15, 19:25 UTC)
+
+I counted it again from the raw rows with my own reader (705443a6's table). The rides that fall and the rides that last 5 s are
+the same on all nine drives and in all three columns.
+- **Only the steered Crouch and Compress rides change.** The others are the same rides, row for row.
+- **It says the same as the bench.** Balance falls in Compress, of 36: 3 with `fastRail` alone, 5 with `moment`, 8 with
+  `height`.
+- **Regressions by the report's rule:** 6 and 7 lines for `moment` in Compress and the crouch, as the builder has them. For
+  `height` I get 17 and 13 against the builder's 16 and 10, because my count takes a sooner fall of any cause and the rule
+  takes balance falls only.
+- **Its crouch is the 45 cm tuck,** so those rows say nothing about Vicente's Crouch.
+
+**The round is closed.**
 
 **Not checked by me:** the climbs' up turns by starting speed, the reversals' heading, and the chain table.
