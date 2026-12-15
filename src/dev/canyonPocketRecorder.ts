@@ -13,13 +13,15 @@ export async function filmPocket(hooks: RecordingHooks, receiver: string): Promi
   const { runner } = host;
   const { simulation: sim, session, water } = runner;
   const pocket = sim.pocket;
-  if (!session || !pocket) throw new Error('Use Canyon B, canyonPocket=on and a rider');
+  const params = new URLSearchParams(location.search);
+  const replay = params.get('pocketStart')?.split(',').map(Number);
+  if (!session || (!pocket && !replay)) throw new Error('Use Canyon B, canyonPocket=on and a rider');
   const post = async (path: string, body: BodyInit) => {
     const response = await fetch(receiver + path, { method: 'POST', body });
     if (!response.ok) throw new Error('Film receiver unavailable');
   };
-  const still = async (name: string) => {
-    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.94));
+  const still = async (name: string, source = canvas) => {
+    const blob = await new Promise<Blob | null>(resolve => source.toBlob(resolve, 'image/jpeg', 0.94));
     if (blob) await post('/upload?name=' + name + '.jpg', blob);
   };
   const log = (line: object) => post('/log', JSON.stringify(line));
@@ -52,7 +54,7 @@ export async function filmPocket(hooks: RecordingHooks, receiver: string): Promi
       if (session.phase === 'fallen' && fell < 0) fell = frame;
       if (frame % 2 === 0 && (placed || t >= 4)) {
         const { position: p, velocity: v } = session.board;
-        const row = pocket.read(p.x, p.z);
+        const row = pocket?.read(p.x, p.z);
         water.sampleAt(p.x, p.y, p.z, sample);
         const speed = Math.hypot(v.x, v.z) * 3.6;
         const slope = Math.atan(Math.hypot(sample.slopeX, sample.slopeZ)) * 180 / Math.PI;
@@ -67,9 +69,10 @@ export async function filmPocket(hooks: RecordingHooks, receiver: string): Promi
         ctx.fillStyle = 'white';
         ctx.font = '500 18px system-ui';
         ctx.fillText(speed.toFixed(1) + ' km/h    ·    ' + slope.toFixed(1) + '° at board    ·    ' + session.phase, 47, 83);
+        const snapshot = frame === (placed ? 4 : 510) || frame === (placed ? 60 : 600);
+        if (snapshot) await still('front-' + start + '-' + frame, picture);
         await clip.add(picture);
-        if (frame === (placed ? 4 : 510) || frame === (placed ? 60 : 600)) {
-          await still('front-' + start + '-' + frame);
+        if (snapshot) {
           side.position.set(p.x - 11, p.y + 1.4, p.z + 0.5);
           side.lookAt(p.x, p.y + 0.5, p.z);
           hooks.render(0, side);
@@ -91,22 +94,36 @@ export async function filmPocket(hooks: RecordingHooks, receiver: string): Promi
     mode.advance(steps, idle);
     await breathe();
   };
-  while (sim.solver.time < 28.68) await wait(1);
-  mode.retry();
-  await ride(false, 0);
+  if (replay) {
+    const [tick, x, z] = replay;
+    if (replay.length !== 3 || !replay.every(Number.isFinite) || tick < sim.solver.time / step || tick > 12000) {
+      throw new Error('pocketStart requires a solver tick and two world coordinates');
+    }
+    while (Math.round(sim.solver.time / step) < tick) await wait(Math.min(12, tick - Math.round(sim.solver.time / step)));
+    mode.place({ x, z, heading: -Math.PI / 4, speed: 5.6, phase: 'standing', followSurface: true });
+    await ride(true, 1);
+    await log({ finished: true, tick, x, z });
+    return;
+  }
+  if (!pocket) return;
+  if (params.get('pocketRide') !== 'standing') {
+    while (sim.solver.time < 28.68) await wait(1);
+    mode.retry();
+    await ride(false, 0);
+  }
   let attempt = 0;
-  const end = sim.solver.time + 65;
+  const end = sim.solver.time + 80;
   while (sim.solver.time < end && attempt < 3) {
     await wait(4);
     let found = false;
-    for (let x = -127; x >= -170; x--) {
+    for (let x = -125; x >= -170; x--) {
       const row = pocket.read(x, -110);
-      if (!row || row.group !== 1 || row.strength < 0.68 || row.ahead < 1.5 || row.ahead > 5.5 || row.crestZ > -55) continue;
+      if (!row || row.group !== 1 || row.strength < 0.68 || row.ahead < 1.5 || row.ahead > 5.5 || row.crestZ > -45) continue;
       for (let j = 0; j <= 16; j++) {
         const z = row.crestZ + 0.25 * j;
         water.sampleAt(x, 0, z, sample);
         if (!(sample.slopeZ < -0.55 && sample.surfaceY > 0.2 && sample.surfaceY < 1.2)) continue;
-        await log({ placedAt: sim.solver.time, x, z, row, slope: sample.slopeZ });
+        await log({ placedAt: sim.solver.time, tick: Math.round(sim.solver.time / step), x, z, row, slope: sample.slopeZ });
         mode.place({ x, z, heading: -Math.PI / 4, speed: 5.6, phase: 'standing', followSurface: true });
         found = true;
         break;

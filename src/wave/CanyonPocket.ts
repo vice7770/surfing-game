@@ -1,3 +1,4 @@
+import { catmullRomWeights } from '../physics/PhysicalSurfWater';
 import type { ShallowWaterSolver } from './ShallowWaterSolver';
 import type { SpillingFront } from './SpillingFront';
 import type { SpillingRoller } from './SpillingRoller';
@@ -114,9 +115,9 @@ export class CanyonPocket {
       const missed = time - a.seen;
       if (missed > 1.5) { this.runs.splice(k, 1); continue; }
       if (missed > 0) a.z += 5 * dt;
-      a.front += limit(a.target - a.front, 7 * dt);
+      a.front += limit(a.target - a.front, 8.8 * dt);
       const arm = a.group === 1 ? -112 : 121;
-      const ramp = smooth((time - a.start) / 2) * smooth(((a.front - arm) * a.way - 8) / 6)
+      const ramp = smooth((time - a.start) / 1.4) * smooth(((a.front - arm) * a.way - 4) / 7)
         * smooth((a.z + 220) / 15) * smooth((-a.z - 18) / 18) * (1 - smooth((missed - 0.1) / 1.1));
       for (let x = Math.floor(a.front) - 13; x <= a.front + 13; x++) {
         if (!a.lanes.has(x)) a.lanes.set(x, 0);
@@ -124,7 +125,7 @@ export class CanyonPocket {
       for (const [x, last] of a.lanes) {
         const d = (x - a.front) * a.way;
         const want = ramp * smooth((d + 6) / 7) * (1 - smooth((d - 3) / 9))
-          * smooth(((x - arm) * a.way - 11) / 6);
+          * smooth(((x - arm) * a.way - 11) / 4);
         const strength = last + limit(want - last, RATE * dt);
         if (strength <= 0) { a.lanes.delete(x); continue; }
         a.lanes.set(x, strength);
@@ -150,7 +151,7 @@ export class CanyonPocket {
     // one from the inverse face gradient. Leave room for cubic interpolation.
     let slope = 0;
     for (let j = peak; j < peak + 7; j++) slope = Math.max(slope, raw[j] - raw[j + 1]);
-    const lean = strength * Math.max(0, Math.min(2.6, 1 / Math.max(0.1, slope) - 1.06));
+    const lean = strength * Math.max(0, Math.min(3.0, 1 / Math.max(0.1, slope) - 1.06));
     const level = s.restLevel - 0.32;
     const centre = a.z - z0;
     const second = 2 * raw[peak] - raw[peak - 1] - raw[peak + 1];
@@ -227,8 +228,20 @@ export class CanyonPocket {
   share(x: number, z: number): number { return this.field(this.exposure, x, z); }
 
   rise(x: number, z: number, fallback: number): number {
-    const now = this.field(this.current, x, z), then = this.field(this.previous, x, z);
-    return this.dt > 0 && Number.isFinite(now - then) ? (now - then) / this.dt : fallback;
+    // Differentiate the same interpolant that the board rides. Linear
+    // interpolation of nodal velocities misses the moving crest between nodes.
+    const { nx, nz, xMin, zMin } = this.grid;
+    const u = x - xMin, v = z - zMin;
+    const ix = Math.floor(u), iz = Math.floor(v);
+    if (this.dt <= 0 || ix < 1 || ix >= nx - 2 || iz < 1 || iz >= nz - 2) return fallback;
+    const wx = catmullRomWeights(u - ix), wz = catmullRomWeights(v - iz);
+    let change = 0;
+    for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) {
+      const i = (iz - 1 + j) * nx + ix - 1 + k;
+      const weight = wz[j] * wx[k];
+      if (weight !== 0) change += weight * (this.current[i] - this.previous[i]);
+    }
+    return Number.isFinite(change) ? change / this.dt : fallback;
   }
 
   apply(surface: Float32Array, grid: RenderGrid): void {
