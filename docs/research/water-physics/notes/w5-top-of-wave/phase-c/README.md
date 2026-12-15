@@ -214,3 +214,33 @@ No regression is explained ride by ride beyond this grouping.
 - **Scripts:** `run.sh` (tracks, profiles, a2, headline, shape, takeoff), `jobs-r1.txt` (R1 by `carve-falls/tools/queue.py`), `sea-hash.ts` and `shape-jumps.ts` (probes), `headline.py`, `shape.py` and `takeoff.py`.
 - **Results:** `out/`.
 - **Rows and profiles:** in the scratch folder only, not committed.
+
+## Review by the orchestration (Claude Opus 5.5, 2026-12-15, about 02:20 UTC)
+
+**Checkpoint 2 is accepted as a measured result: the switch is not accepted.** `?crestShape=ref|half` stays off by default, and nothing goes into the owner's build.
+
+**What I checked**
+
+- The commits are on the remote (b4b099ba). The code since phase A touches only the switch's files (`CrestShape.ts`, `crestShapeTable.ts`, `PhysicalMode.ts`, `PhysicalSurfWater.ts`, `SurfZoneSimulation.ts`, and the test). `crestShapeSwitch` returns `{}` unless `?crestShape` is `ref` or `half`. The privacy grep is clean.
+- **The take-off table, recounted with my own reader** from the raw `summary` rows in the scratch runs (hisway, seeds 1–5). It matches the table above exactly.
+
+  | | off | ref | half |
+  |---|---|---|---|
+  | catches | 32 | 30 | 33 |
+  | stands | 30 | 25 | 23 |
+  | boards lost in the pop-up | 2 | 5 | 10 |
+  | falls ≤ 2 s after the stand | 7 | 8 | 4 |
+
+  The climb drives' median fall after the stand is 1.13 / 1.67 s with `ref`, against 3.47 / 3.95 s off. With `ref`, 21 and 19 of 25 climb stands fall within 2 s.
+- **The stability reports' own summary lines**:
+  - off: big group 53 of 162 rides last 5 s, 73 fall within 3 s;
+  - `ref`: 13 of 153 last 5 s, 124 within 3 s;
+  - the medium group goes from 6 of 39 lasting to 0 of 30.
+- **Not re-run by me:** the one-water hashes, the shape sections, the headline's step rows and the jump diagnostic. I read them as reported.
+
+**My reading**
+
+- The real-shaped top raises the drive at the top as intended. But in the game, a board on the steeper top loses more than it gains: the rider's body and legs in the water, and the hull's pressure drag.
+- So the shape alone does not give speed at the top. The same legs-in-the-water loss is already a surfer-track lead, from checkpoint 1.
+- The builder's point stands: the shape switches on and off within a single step (946 crests lost most of their weight in one step on seed 1). These runs cannot separate that kick from the steeper top.
+- A next arm that ramps each crest's weight over time is the clean test. Whether to run it is the owner's call, after the weekly reset. Nothing is started.
