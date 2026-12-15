@@ -217,3 +217,88 @@ These match the round's counts: 0 of 109 straight with Compress, and 12 of 30 on
 - The open lead may join them: whether the board moves out from under the body in the hard turns.
 
 It touches the ankle ruling of 2026-12-11 and 3.9w's closure, so it goes to the owner as a question. Any new round waits for the 14:00 UTC usage reset (98 % at 12:03 UTC).
+
+## Review of phase 2 by the coordinator (Claude Opus 5.5, 2026-12-15, about 15:12 UTC)
+
+**Verdict: accepted, with one correction that settles the open question.** The measurements hold. But the registered
+split's shares of "the body" and "the board's slide" partly measure something else, and the world-terms check (§10.4)
+doesn't fix that. Measured against the board's heading:
+- **on the climbs, the board doesn't slide out from under the rider;**
+- **at full lock held 2 s, it does, about as much as the body moves in.**
+
+### What holds (checked)
+
+- **The order.** The registration (c9b31567, 12:18 UTC) came before any run or count, and A1 before any Q3 count.
+  The world-terms check is disclosed as unregistered and added after the first read. `src` is unchanged from c885add4,
+  the privacy grep reads 0, and no run was left going.
+- **The split.** My own reader ([review/p2rc.py](review/p2rc.py)) rebuilds the parts from the logged vectors.
+  - They add up to the logged speed term within 3.1e-6 m/s (the vectors' rounding) on 62,138 unfrozen steps.
+  - It finds the same 46 falls, sides (up turn 9 of 11, turn down 8 of 8, T2 16 of 18 into the turn), onsets (0.40,
+    0.20 and 0.55 s before the fall) and window medians.
+  - It also finds the same largest-part counts (up turn body 11; turn down slide 5, body 3; T2 slide 12, body 6) and the
+    same up-turn control.
+- **The limits.** The constants and the cap's formula match the source at the lines given. The 3.9q quotes and the ankle
+  ruling are in the consult log.
+
+### The correction: who moves, the body or the board
+
+1. **The registered shares leak the pair's forward speed.**
+   - `capture` takes each speed less its share along the felt vertical: P(u) = u_x − (u·n̂)·n̂_x.
+   - For the body against the board this is small. But the body's part (a) and the board's part (b1) each carry the
+     pair's forward speed of about 10 m/s. A tilt of the felt vertical therefore leaks into both, with opposite signs.
+   - It cancels in their sum (a′), but not in their shares.
+   - In the turn down the leak is −0.92 m/s in (a) and +0.93 in (b1) (medians over the 1.5 s). **The "slide 5 of 8"
+     there is the leak.** At full lock it is −0.05 and +0.03.
+2. **The world-terms check doesn't replace it.** Its arithmetic is right. But in a turn the body and the board share
+   the turn's own acceleration (speed × turn rate, about 5 m/s² at 9.5 m/s and 30°/s). So both its terms are large and
+   alike, and its "largest" mostly compares the shared turning, not which of the two leaves the turn. That is why its
+   board term goes "toward the fall side too".
+3. **The measure the question asks for** is each one's across speed against the board's own heading, without the
+   projection. That equals its world acceleration less what the heading's turn needs. A board whose travel drifts
+   outward from its heading is skidding, and that is "the board slides out".
+
+   Growth over the window, medians over the falls, in m/s (T1's 4 falls are left out: their sides are unreliable):
+
+   | falls | body toward the fall, 1.5 s | board away from it, 1.5 s | body larger | body, last 0.5 s | board, last 0.5 s | body larger |
+   | --- | --- | --- | --- | --- | --- | --- |
+   | climbs, up turn (11) | +1.02 | −0.48 | 11 of 11 | +0.49 | −0.07 | 9 of 11 |
+   | climbs, turn down (8) | +0.83 | −0.29 | 7 of 8 | +0.10 | +0.12 | 3 of 8 |
+   | full lock, T2 (18) | +0.59 | +0.67 | 9 of 18 | +0.77 | +0.52 | 11 of 18 |
+
+   A negative "board" means its travel turns toward the fall side, with the body.
+4. **The answer:**
+   - **On the climbs, no.** The board's travel follows its heading and even turns in a little, while the body swings
+     into the turn ahead of it. The up turns that fail have the same board slip as the ones that survive (0.8 to 3.4°
+     against 1.1 to 3.3° from 0.8 to 1.4 s). What differs is the turn rate: they turn 8–14°/s slower. [I] So the body
+     leans into a turn that the board doesn't make fast enough.
+   - **At full lock held 2 s, partly.** The body moving in and the board slipping out count about equally.
+   - **Timing:** the capture point only grows steadily from the onset, 0.20–0.55 s before the fall. Most of this is the
+     fall itself. The earlier sign is the slower turn.
+
+### Smaller points
+
+- **The 26.2° cap was not "at walking pace"** (README §10.5). The formula gives 26.2° at 4.7 m/s, a take-off speed. At
+  walking pace it would be about 2–3°.
+- **"84 of 84 still fall"** (limits table, row 9) is not in the docs in that form. Every match I found counts equal rows.
+  Drop it, or cite its source. The builder flagged "3.8d not served" the same way.
+- **The literal phase count** differs on one fall (turn down 6 and line 2, where mine has 7 and 1). Either way, 19–21 of
+  the 24 climb falls come in the up turn or the turn down.
+
+### Q3
+
+- **It holds as measured:** the cap, the body's own limits and the balance's reference leave room at +1.0 s. The body
+  stops near 25° because it stays about 8° over the deck's roll, and the deck rolls slowly. That is a pattern in medians,
+  as the README says, not a tested cause.
+- **The turn itself calls for little of the 50°:** 12.6° over the first 1.5 s at full lock (median), peaking at 35.7°
+  [C]. So a body at 50° would lean well past what the board's turn balances. [I] This is Q1's finding again: the
+  board's turn rate is what falls short.
+- **The limits table is a finding, not a list of fixes.** Every closed ruling it names stands.
+
+### For the orchestration
+
+- **Vicente's question:** on the climbs, the board doesn't slide out from under the rider; the rider's body swings into
+  the turn ahead of a board that turns too slowly. At full stick held 2 s, both happen about equally.
+- **What it points at** is the board's turn rate. The levers found on it so far are closed by rulings (the ankle, the
+  first turn, P2, 3.9w). No design before Vicente's word.
+- **How the Surfer Moves:** the builder's list (README §10.7), with the slide line as corrected here. I make the edits
+  after your review.
