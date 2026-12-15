@@ -162,4 +162,12 @@ the stance's depth (`w.hd` at I + 0.5 s). **The depth held:** the median d over 
 
 ## 10. Amendments
 
-None yet.
+**1. 2026-12-15, 17:45 UTC, after reading seed 1 to try the readers** (R0 and R1 equal; nothing of seeds 2 to 10 read).
+- **The leg's depth holds no sag.** §2 said a tall rider reads about 0.02 m. The rows say otherwise: `w.le` is 0.000 at the
+  riding stance and −0.300 in Compress, so the code measures the leg from its loaded length. d needs no correction, and no
+  reading changes.
+- **R2 leaves out the step the key changes on.** The bench's clock puts tS 0.2 a hair under 0.2 on some waves, so the key goes
+  down on tS 0.2 or 0.2167. I is read from the row, so no reading changes.
+- **Compress's target goes under 0.30 m** for a moment on the reversals (down to 0.375). That is `reverseDip`, in Vicente's
+  address, not an error.
+- **Paired differences with "not reached" on both sides** count as 0, and a set with any "not reached" gets no interval.
