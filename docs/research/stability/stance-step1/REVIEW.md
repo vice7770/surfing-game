@@ -41,8 +41,9 @@ turns and the climbs. It is the lever the hull gives the rider to push against, 
 | 50° and more | 0.103 | 0.109 | 0.112 |
 
 - **The lever stops growing at about 30° of roll.** From the second row to the third it grows by 10 to 15 %. From the third
-  to the last, over 20° more roll, by 4 to 9 %. At 10.5 m/s and more it is the same shape, a little higher (0.104 to 0.114 at
-  30 to 40°).
+  to the last, over 20° more roll, by 4 to 9 %.
+- **At 10.5 m/s and more it is higher and flattens less sharply:** 0.094 to 0.097 m at 20 to 30°, 0.104 to 0.114 at 30 to
+  40°, and 0.116 to 0.125 at 40 to 50°, on far fewer steps (107 to 274).
 - **So there is a limit of the hull at the place the README calls a wall.** A board rolled past 30° pushes back hardly any
   harder, so the extra lean asked is not held there. That the falls follow from this is my inference. The README had left the
   30° open.
