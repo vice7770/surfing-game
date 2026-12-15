@@ -5,6 +5,27 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-15, about 20:25 UTC (surfer track): the three diagnoses are back and checked, and two fixes are being built
+  side by side.** Nothing in Vicente's build changes.
+  - **Why a hard Compress turn runs away** (round B, `claude/deep-turn` 05e8b68f, my review 8629a4b7): accepted.
+    - The hull can right the board only so far: its lever stops growing at about 25 to 30° of rail. The leans that fall reach
+      that point with the body still leaning in at 47 to 54°/s, against 26 to 31 in the leans that come back.
+    - **My check found something beside it:** in those falls the balance believes the lean is slowing (41 to 28°/s) while the body
+      still goes at 52 to 57°/s. In the good leans it is nearly right. Early in an ordinary turn it errs the other way and holds the
+      body back.
+    - None of the builder's three designs is built.
+  - **Why the turn starts late** (round T, `claude/turn-start` f8af0e1b, my review 98dcfd53): accepted. The body leans 0.4 s behind
+    the stick, in every stance and at every speed, and everything after it follows at once. A quicker lean from the first step
+    swings the board further the wrong way. From 0.25 s on it is almost free.
+  - **What every stance does** (`claude/stance-table` 93e183e8, my review 59b78aff): accepted, one row counted again. Balance falls
+    of 60 with the stick held 2 s: normal 35, Crouch 22, Compress 18, the tuck 18, Snap 26. Compress turns 11° less than normal
+    by 1.5 s. Only Compress comes back quickly when the stick is thrown across. A let-go test for the pump is running there.
+  - **The joint build** (`claude/felt-lean` e3f104c0, Opus at high effort, no Fable; order:
+    `docs/research/stability/felt-lean/BRIEF.md` there): `?feltLean=deep|turn` and `?entryPace=late-compress`, off by default, beside
+    `?fastRail=early` and `?entryPace=pace-compress` on the same waves. The sums are on saved rides. Nothing of it has been ridden.
+  - **Running:** the joint build, the let-go test, the late press (`claude/late-press`) and the stability report on today's game
+    (`claude/stability-today`, on its full run). The surfer track keeps to 5 game processes.
+  - **Fable:** both Fable rounds of the surfer track are closed. How the Surfer Moves is at version 134.
 - **Status, 2026-12-15, about 19:22 UTC (surfer track): the stability report moves to Vicente's game of today, at Vicente's
   word.** Asked whether it should ride the game as it is today, with a new baseline, the answer at about 19:15 UTC was "Yes,
   move it" (handoff rule 9).
