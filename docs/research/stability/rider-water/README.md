@@ -441,13 +441,18 @@ below is named as a fix, and none was probed.*
 
 ### 10.0 The answers
 
-1. **In the hard turns the body moves across its feet, into the turn; the board does not slide out from under it.**
+1. **In the hard turns the body gains speed against the board, into the turn. Whether the board "slides out" depends on
+   the frame and the window, and the two readings disagree.**
+   - **The registered five-part split** (the board's own axes) gives the board's slide (b1) as the largest growth over
+     the last 1.5 s on 12 of 18 T2 falls and 5 of 8 turn-down falls. On the up turn it is the body (a), 11 of 11.
    - On the 46 balance falls (climbs 24, full lock 22), the capture point leaves the feet toward the inside of the turn
      on 38. The yaw swing, roll swing and pitch swing of the board at the feet are small beside the body's speed
      against the board's centre (a′).
    - In the last 0.5 s, in world terms (an unregistered check, §10.4), the body accelerates toward the fall side by a
      median +1.9 to +2.7 m/s on the up turn, turn down and T2 falls. The board accelerates toward the same side, by 0.5
-     to 3.1 m/s. It turns with the rider; it does not slide away from them.
+     to 3.1 m/s, so over that window it does not slide away in world terms.
+   - **Against that reading:** from the onset (a median 0.20 s before the fall), the turn down is split evenly. The board
+     moves away by a median +0.298 m/s and is the larger term on 4 of 8. At full lock it is the larger on 5 of 18.
    - On full lock (T2) the speed term does not grow until a median 0.55 s before the fall.
 2. **The surviving turns:** in the up turn, from 0.8 s in, the turns that will fall yaw 8–14°/s slower than the ones
    that last. Their body moves into the turn against the board, where a surviving body holds still against it. At full
@@ -544,7 +549,8 @@ signs as §10.2.
   (τ, §10.1).
 - **What grows outward over the 1.5 s (T2, median Δσ, m/s) [M]/[C]:** (a) +0.585, (b1) +0.756, (a′) +1.115, the yaw
   swing −0.020, the roll swing −0.057, the pitch swing +0.010, against Δ`cSA` +1.144. (a′) is the largest of (a′) and
-  the swings on 18 of 18 falls (T1: 4 of 4).
+  the swings on 18 of 18 falls (T1: 4 of 4). Of the five registered parts, the slide (b1) is the largest on 12 of 18 and
+  the body (a) on 6; in the last 0.5 s, (a) on 10 and (b1) on 8.
 - **When:** the onset is a median 0.55 s before the fall on T2. Before it the speed term does not grow (Δ`cSA` −0.068
   m/s). In the last 0.5 s it grows by +1.169 m/s, almost all of it (a′), +1.252. The swings add −0.05 to +0.01.
 - **The control** (time since the lock, medians of τ·part; 22–27 surviving T2 turns against 13–18 falling ones) [M]:
@@ -563,6 +569,10 @@ signs as §10.2.
 
 ### 10.4 Who moves, in world terms (not registered)
 
+**How this check came about:** I wrote it after the registered split had pointed at the slide on the turn down and T2.
+Its first version had two terms that did not add up to the growth; the third ("turned in") was added after I saw that.
+It changes the reading of the registered result, so it needs its own review before anyone leans on it.
+
 **Why:** the registered (a) and (b1) are across velocities in axes that turn with the board, so their shares partly
 measure the board's heading. `tools/accel.py` takes that out. Along the board's across axis, over a window, the growth
 of the body's speed against the board's centre is exactly three terms (largest error 6.8e-15 m/s):
@@ -579,8 +589,8 @@ of the body's speed against the board's centre is exactly three terms (largest e
 | full lock T2 (18) | +1.582 | +1.956 | −0.525 | +0.239 | 15 / 3 / 0 |
 | full lock T1 (4) | +0.571 | +1.069 | −0.625 | +0.301 | 3 / 1 / 0 |
 
-- **A negative board term means the board goes toward the fall side too.** In every group's median it does. It does not
-  slide out from under the rider.
+- **A negative board term means the board goes toward the fall side too.** In these four groups' medians over the last
+  0.5 s it does. The two first-turn falls (+0.156) go the other way, and so does the turn down from the onset (+0.298).
 - At full lock it goes there much less than the body (−0.525 against +1.956). On the climbs it goes there about as much
   (−3.093 against +2.722 in the up turn). There, the body's lead is made by the turning of the board's axes
   (+0.70 to +0.75 m/s): the body's speed along and up the board becomes speed across as the board rolls and yaws under
@@ -653,19 +663,20 @@ over the window, per turn, then the median over turns:
 - This leaves out the face's slope: the felt vertical is the pair's own (Q3.5), and it sits on the deck.
 
 **Every limit in the chain, from the stick to the body** (src at c885add4; this branch's `src` equals it). The bind
-test is registration A1's. The share is of the lock window's steps: T1 8,831 steps, T2 4,388, first turns 4,228.
+test is registration A1's, except on rows 5 and 10: A1 set no bind test for them, and I added those after the
+first read. The share is of the lock window's steps: T1 8,831 steps, T2 4,388, first turns 4,228.
 
 | # | limit | file:line at c885add4 | value | binds on the full-lock rows | ruling |
 | --- | --- | --- | --- | --- | --- |
 | 1 | The stick's range | AttachedRider.ts:609 (`RAIL_RANGE`), :4760 | 50° at full stick | yes, by definition: T2 1.000, T1 0.840 (T1 releases at +1.0 s) | none. 3.9q phase 2: every first up turn whose lean reaches 50° falls (22 of 22) |
 | 2 | The speed's cap on the ask | :4748–4751, :4769; `TURN_RADIUS` :630; MAX_BANK :613 | min(70°, atan(v²/(g·4.5 m))), 0 off the plane; 59–68° here | rarely: 0.053 / 0.059 / 0.096 | none closed it. 3.5a's "cap the ask" (2026-11-17) authorised it |
 | 3 | The ask's pace | :742 (`LEAN_IN_RATE` 1.4 rad/s), :610–611, :4789 | the ask reaches 50° about 0.58 s after the lock | yes, early: 0.432 of T2's window, 0.076 from +0.6 s | closed with the first turn: "Stop here" (2026-12-12, 3.9s; E not built) and again "Yes, stop here" (2026-12-14, 3.9w) |
-| 4 | The metres lean's bound | :4930 (`metresLean`) | the larger of the lean and the cap | no: the switch is off (`mK` 1 on every step) | not served (3.8d); no ruling |
+| 4 | The metres lean's bound | :4930 (`metresLean`) | the larger of the lean and the cap | no: the switch is off (`mK` 1 on every step) | the search agent reports 3.8d as not served; I did not find that line in the log myself |
 | 5 | The schedule's rail cap | :788 (`SCHEDULE_RAIL_CAP` 12°), :3659, :5097 | the balance's planned rail ≤ 12° | yes: at 12° on 0.877 of T2's window, 0.982 from +0.6 s; the real rail is 18.7° at +1.0 s and 24.7° at +1.5 s | no ruling closed the cap. 3.9q phase 3: caps of 16° and 20° fell more (32 and 31 of 37, against 20 of 42 at 12°). `fastRail=on` is in Vicente's build ("Yes, add it", 2026-12-14) |
 | 6 | The balance's reference | predictiveBalance.ts:2360 (`freeReference`/`steadyTurn`) | follows the ask | no (0.000 by A1's test) | its picture of the lean: P2 closed (11:05 UTC, 2026-12-11, "P2 on the bench"); the face's slope closed by "Stop here" (2026-12-12) |
 | 7 | The ankle's range and bite | :533 (`ANKLE_REST_RANGE` 0.25 rad), :645–646 (`RAIL_BITE` 48°, `RAIL_EASE` 4°), :4879–4881, :5146 | ±14.3° of rest, less past a 48° rail | rarely: `aSat` 0.045; rest 0.065 rad at +1.0 s | closed: "P2 on the bench" (2026-12-11: "The ankle tests are closed"), again "Yes, stop here" (2026-12-14) |
 | 8 | The hip's swing | humanBalance.ts:162–167 (`hipRange` 1.2 rad here), AttachedRider.ts:660 (`SWING_TORQUE` 200 N·m), :4891, :5155 | ±1.2 rad, 200 N·m | no: 0.000; swing angle and torque 0 at +1.0 s | none |
-| 9 | MAX_BANK on the body's bank | :613, :3465, :7557 | 70° | no: 0.004 (falling steps) | none (3.4i: the clamp arrives after the fall is under way) |
+| 9 | MAX_BANK on the body's bank | :613, :3465, :7557 | 70° | no: 0.004 (falling steps) | none found (3.4i, clamp on against off: "84 of 84 still fall") |
 | 10 | The capture point's margin (the fall test) | humanBalance.ts:472–520 | margin = 1 − \|A\| / (half-width + reach) | not at +1.0 s (margin 0.72); it ends the 22 full-lock balance falls (§10.1) | none |
 
 [I] Of these, the only bounds that bind through the held stick are the stick's own 50° (by design) and the schedule's
@@ -676,6 +687,11 @@ named above. I name none of these as a fix, and probed none.
 
 ### 10.6 What phase 2 did not check
 
+- **T1 and T2 are not independent up to +1.0 s:** they are the same rides until the stick is released (the medians are
+  identical), so T1's 108 turns add nothing to T2's 54 there. The +1.5 and +2.0 s marks count only turns still standing
+  (41 and 40 of 54).
+- **Added after the first read:** Q3.5 (the body and the felt vertical against the deck), the 12° rail's bind test and
+  §10.4. The "deck's roll plus about 8°" reading rests on medians, not on a test of cause.
 - **The stand and the line falls:** the first-turn, line and run-out falls (5 of the 24) are in the tables but not
   described. They are too few.
 - **The turn down's control:** its surviving episodes are too short (the phase ends at 10° of the aim or 1.2 s). Only
@@ -691,8 +707,8 @@ named above. I name none of these as a fix, and probed none.
 ### 10.7 The edits How the Surfer Moves will need (listed, not made)
 
 - **The balance's fall test (the capture point's card):** in the hard turns, what carries it out is the body's speed
-  against the board's centre, into the turn. The swings at the feet are small. The board turns the same way, not out
-  from under the rider (§10.2–§10.4).
+  against the board's centre, into the turn. The swings at the feet are small. Leave the board's share open until §10.4 is reviewed:
+  the registered split and the world-terms check read it differently.
 - **The "rail lags the body" line from phase 1:** restate it as "the body rides about 8° over a deck that rolls slowly"
   (§10.5), with the coordinator's correction of 3.9q phase 1 (the balance's own ankle command holds the deck flatter).
 - **The lean cap:** say that it does not bind at the game's turn speeds (59–68°); the schedule's 12° rail does.
