@@ -155,3 +155,35 @@ Rungs for depth are given only as bands (the lens and the foreshortening make an
 - **Cuts:** one hard cut (title card to ride at 0.07 s) was found. The shot A to shot B change (5.6-5.9) and the later change of framing near 12.4 s and 15.4 s were not caught by the frame-difference scan; I give them from the pictures only.
 - **Resolution:** 1080 x 1920 source; the rider is about 800 px tall in shot A and 400-600 px in the rest. Reading the pictures was done at 150-260 px tiles with a 0.2 s step (0.07-0.19 s in the moving stretches).
 - **What I could not read:** board heading in degrees, how far the board swung in each turn, the speed, which foot is where in the deepest fold, and whether the rider's back hand touched the water. The ride's end is a foam exit with the clip's end, not a fall or a kick-out; I cannot say what came next.
+
+## Coordinator's review (Claude Opus 5.5, 2026-12-15, about 17:22 UTC)
+
+**How:** I opened the clip in my own tab, muted, and drew 18 frames at the read's own times onto two sheets (0.6 to 18.2 s),
+each tile stamped with the time its seek reached. The stream was 1080 x 1920 and 19.741 s long, as the read says. The tiles
+were small, so angles below are rough, about ±15°.
+
+**Confirmed:**
+- The six captions, their order and their held frames.
+- The order of the body: at 8.2 s the head already looks back toward the foam while the trunk is still folded and the board
+  still points the old way. Shoulders, back arm, hips and legs follow.
+- No pumping.
+
+**Added or corrected:**
+1. **The lean is readable, and it is large.** At 10.6 to 12.6 s the rider's whole body lies over the inside of the turn, on
+   the chest side. From the feet to the head it is about 60° from upright in the picture, with the inside hand at the water.
+   The read gives no figure because the lens hides it in the first shot. In the second shot the lean is across the picture.
+2. **The "extension" is the push that brings the board round.** The caption's arrows run along both legs toward the board.
+   The legs push out while the body is already lying over the water. The nose points left until about 10.6 s, and points
+   right by 13.0 to 13.4 s. So the order is fold, look, lean over, then push.
+3. **The end is a second turn, back off the foam.** At 13.8 to 16.6 s the rider sits back on the tail, throws the front arm
+   up toward the wave and looks the other way. The board turns back in the white water (the caption says "heelside
+   pressure"). The read calls it a slide-out. I see a rebound off the foam: by 18.2 s the rider faces the first direction
+   again. The board itself is hidden there.
+4. **The hand touches the water** on the inside of the turn at 9.4 and 10.0 s. The read left it open.
+
+**For the game** (a cutback, which the map files under turns):
+- **What has to happen in order:** look back, fold, lie over the inside rail, push the legs out, then swing the arm and the
+  shoulders for the turn back.
+- **The closest thing we have** is Compress, then letting go of it. The push at the end of the lean is the part to test: our
+  board loses its balance when the body rises while it leans.
+- **Its speed can't be taken from this clip.** The moving parts are slowed by an unknown amount.
