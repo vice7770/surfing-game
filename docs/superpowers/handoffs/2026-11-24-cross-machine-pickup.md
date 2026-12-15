@@ -10,6 +10,18 @@
   action. Nothing is built yet. Clip 43 (registry, `claude/the-record` 994e22d2) is being read blind on
   `claude/video-ref-43`, every movement with its duration. The photos P1–P3 are read and reviewed (`claude/photo-refs`
   99e042c9); P4, the top turn, waits for him to send it again.
+- **Status, 2026-12-15, about 16:20 UTC (surfer track): the stance and action design is back and reviewed. It is accepted with seven corrections and waits for the orchestration's review.**
+  - **The design:** `claude/stance-model` 75dd245a, `docs/research/stance-model/DESIGN.md`, from the Fable builder. No code and no game runs.
+    - Vicente's example is half true today. Compress falls less than standing tall in hard turns, but it turns about half as far for the same stick.
+    - It gives the stances, the actions (the hand in the wave, holding the rail, the front pump) and Snap both ways, with pass lines, a nine-step build order and six questions for Vicente.
+  - **My review:** `REVIEW.md` on the same branch, 73b17974.
+    - **The main correction:** Compress has already turned as far as normal once on the bench, with `?leanMetres=height` (3.8d, 2026-12-01). It was dropped because falls rose from 9 to 13 of 36 after the release. `?fastRail` (2026-12-14) later took today's Compress falls on that bench from 9 to 3. The two were never run together.
+    - Holding the rail needs a trunk that folds, which the physics doesn't have. The rail probe also needs a higher dose, its forces on one line, and the balance question stated.
+    - The design's pump speeds are totals over several presses, not a press's.
+  - **Recommended next:** the design's step 1, measuring only: every stance on today's game, plus those two switches together in Compress. An Opus builder at high effort, on the orchestration's go.
+  - **The questions for Vicente** go out after the orchestration's review, with pictures. I'd hold two until step 1 is read: holding the rail, and the game rule.
+  - **How the Surfer Moves** needs no edit yet: nothing it states is corrected. Its "Next" line changes with the orchestration's decision.
+  - **Records:** consult log `claude/the-record` 4b2ca084.
 - **Status, 2026-12-15, about 15:25 UTC (surfer track): 3.9z phase 2 is accepted, and the stance and action model is dispatched as a design round.**
   - **3.9z phase 2:** accepted by the orchestration with my correction (`claude/rider-water` eca685eb).
     - **Its addition:** the failing up turns start faster (11.3 against 10.3 m/s) and, at the same full stick, the body and deck lean less, so they come round slower. The rider isn't consistently leaning further than the turn calls for.
