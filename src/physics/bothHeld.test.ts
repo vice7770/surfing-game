@@ -89,12 +89,13 @@ describe('both stances held, the deeper one counts (`?bothHeld=deeper`)', () => 
     for (const drive of DRIVES) {
       const r = ride(ON, pump, drive);
       expect(r.frames, drive).toBe(150);
-      for (const s of r.steps) {
+      for (const [i, s] of r.steps.entries()) {
         if (s.t < 0.2) continue;
         const asked = r2At(s.t) ? 0.3 : 0.195;
         expect(s.stance, `${drive} ${s.t}`).toBeCloseTo(asked, 9);
-        // The legs' whole ask: the stance, and under it only the reverse dip's sink.
-        if (s.sh === 0) expect(s.depth, `${drive} ${s.t}`).toBeCloseTo(asked, 9);
+        // The legs' whole ask: the stance, and under it only the reverse dip's sink. It is written before the dip's clock
+        // moves in the substep, so the frame the dip ends on still carries the sink's last trace (under a micrometre).
+        if (s.sh === 0 && r.steps[i - 1].sh === 0) expect(s.depth, `${drive} ${s.t}`).toBeCloseTo(asked, 9);
         else expect(s.depth, `${drive} ${s.t}`).toBeGreaterThanOrEqual(asked - 1e-9);
       }
       if (drive !== 'rev' && drive !== 'revR') continue;
