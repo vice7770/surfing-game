@@ -166,3 +166,26 @@ as text.
   read on 3.9z phase 2's rows, as before. Nothing in §2 or §4 changes.
 - **What I had seen by now, beyond §0:** M1 and M2 on seeds 1 to 5 (`tools/lever.py`), and the sign's scan on seeds 1 to
   5 (`tools/sign.py choose`), both run as registered. No row of seeds 6 to 10 has been read.
+
+## Amendment A2, 2026-12-15, 17:45 UTC: a second reading of the sign, on the leans whose stick stays held
+
+*Written before any row of seeds 6 to 10 is read. The sign of §4 stands as chosen (`out/sign-chosen.json`, committed at
+b0aefce4: the lean at 44.5° or more, read at z + 0.1 s) and is tested as registered.*
+
+- **Why:** the first scan found no sensed sign above J 0.50. The stick after z decides part of it: on T2 many leans come
+  back because the stick is let go within 0.1 s of z. A rule of the rider's would act while the stick is held, so that
+  is the case to read apart.
+- **The held leans:** the stick at 0.95 of full or more at z and on every step to z + 0.3 s (or to the ride's end if
+  that comes first). On seeds 1 to 5: 15 that fell first and 15 that came back [M, seen].
+- **The reading:** the same 22 candidates, the same score and rule (§4), read at **z − 0.2 s**, z and z + 0.1 s, on the
+  held leans of seeds 1 to 5. The chosen one is tested unchanged on the held leans of seeds 6 to 10, and holds by the
+  same line (J no more than 0.20 under). Its counts on all the deep leans are given beside it.
+- **What I had seen of it:** an unregistered table of how well each of some twenty quantities ranks the falls above the
+  come-backs at seven offsets (`early.py` in the scratch): on the held leans the speed through the water ranks them
+  best at every offset from −0.4 s (0.84 to 0.90 of the pairs), and the lean itself at z + 0.1 s (0.92). No threshold
+  and no J of the held leans had been computed when this was written.
+- **The other crossings** are now listed by kind (`tools/sign.py`): shallow (the lean stays under 45° until the deck is
+  back under 30°); a lean of 45° that the episode rule leaves out (within 0.4 s of the ride's end, or within 0.5 s of
+  the last one); and a second pass of 30° inside a deep lean. This changes no count of §4.
+- **M4 has failed on seeds 1 to 5** (`tools/ledger.py`: the rest less δ\* over z to z + 0.3 s is −0.051 rad on the
+  climbs' falls and −0.047 on their come-backs; 5 of 12 falls above the come-backs' median). It is reported as it is.

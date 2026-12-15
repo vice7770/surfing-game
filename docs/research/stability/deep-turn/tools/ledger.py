@@ -54,6 +54,17 @@ def step(e, k, sg, ell):
     x['picture roll less board'] = sg * (r['pRoll'] - r['roll']); x['picture bank less body'] = sg * (r['pBank'] - r['bank']); x['picture yaw less board'] = sg * r['pYaw'] - sg * f['yaw']
     if b and b.get('kAt') and k + 15 in o:
         x['ahead roll less board 0.25 s on'] = sg * (b['kR'][3] - o[k + 15]['roll']); x['ahead bank less body 0.25 s on'] = sg * (b['kB'][3] - o[k + 15]['bank'])
+    # the yaw side (the yaw ledger, about the world's up; + turns the board into the turn), and the path's own turn rate
+    for m, nm in (('yRid', 'yaw: rider'), ('yFin', 'yaw: fins'), ('yP', 'yaw: pressure'), ('yRail', 'yaw: rails'), ('yAm', 'yaw: added mass'), ('yRad', 'yaw: radiation'), ('yFr', 'yaw: friction'), ('yTot', 'yaw: board')):
+        x[nm] = sg * w[m]
+    x['yaw: twist joint'] = sg * w['jTw'] * 60
+    x['twist torque sent'] = sg * r['uT'] * -1
+    x['twist angle'] = sg * math.degrees(r['twA'])
+    f0, f1 = e['f'].get(k - 3), e['f'].get(k + 3)
+    if f0 and f1:
+        x['course rate'] = sg * ((f1['crs'] - f0['crs'] + 180) % 360 - 180) * 10
+        x['path lean'] = math.degrees(math.atan(f['vG'] * math.radians(x['course rate']) / G))
+        x['lean less path lean'] = lean - x['path lean']
     q = e.get('lq', {}).get(k)
     if q:
         # the model's signs are the rider's reversed: the rest asked toward the turn = -sg x raw
@@ -153,6 +164,7 @@ for sets, title in groups:
     print(f'\n\n######## {title}: {len(L)} deep leans, {sum(l["out"] == "fell" for l in L)} fell first, {sum(l["out"] == "back" for l in L)} came back (seeds {seeds[0]} to {seeds[-1]}, {rows_label})')
     table(L, 'the turn', ('stick', 'ask', 'lean', 'deck', 'rail', 'schedule rail', 'lean rate', 'deck rate', 'yaw rate', 'speed'))
     table(L, 'the hull by term, N m (+ pushes the inside rail down)', WATER + ('qGy', 'water', 'push', 'board'))
+    table(L, 'the yaw side: moments on the board about the vertical, N m (+ into the turn)', ('yaw: rider', 'yaw: twist joint', 'twist torque sent', 'twist angle', 'yaw: fins', 'yaw: pressure', 'yaw: rails', 'yaw: added mass', 'yaw: radiation', 'yaw: friction', 'yaw: board', 'course rate', 'path lean', 'lean less path lean'))
     table(L, 'the push as load x lever, and the hull\'s lever', ('load bw', 'push lever', 'copX', 'hull lever', 'weight line', 'weight line less CoP', 'capture point', 'margin', 'leg'), '{:8.3f}')
     table(L, 'the ankle', ('ankle torque', 'spring', 'damper', 'lean less deck', 'felt tilt on deck'))
     table(L, 'the ankle\'s rest, rad', ('rest', 'rest asked', 'rest*', 'rest less rest*', 'room', 'bite', 'at range'), '{:8.3f}')

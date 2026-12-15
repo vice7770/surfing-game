@@ -1,0 +1,113 @@
+seeds 1 to 5: 49 deep leans, 21 fell first, 28 came back; twin pairs with one outcome 44, leans after counting each pair once 44; split pairs 1; shallow crossings 98
+   split pair: [('T2', 4, 'hisway:right', 11, 'back', 'stick eased after', 0.117), ('C', 4, 'hisway:climb1', 11, 'fell', 'stick eased after', 0.633)]
+
+the best five of all 22:
+   J +0.512  13/21 caught, 3/28 wrongly flagged  #9 feet centre of pressure, m at or above 0.1099, read at z+0.1 s
+   J +0.512  16/21 caught, 7/28 wrongly flagged  #8 weight line point, m at or above 0.1042, read at z+0.1 s
+   J +0.500  12/21 caught, 2/28 wrongly flagged  #4 lean, deg at or above 44.52, read at z+0.1 s
+   J +0.500  12/21 caught, 2/28 wrongly flagged  #9 feet centre of pressure, m at or above 0.1113, read at z+0.1 s
+   J +0.500  18/21 caught, 10/28 wrongly flagged  #18 forward run: bank 0.25 s ahead, deg at or above 45.73, read at z+0.1 s
+
+the best five the balance can sense:
+   J +0.500  12/21 caught, 2/28 wrongly flagged  #4 lean, deg at or above 44.52, read at z+0.1 s
+   J +0.500  18/21 caught, 10/28 wrongly flagged  #18 forward run: bank 0.25 s ahead, deg at or above 45.73, read at z+0.1 s
+   J +0.488  17/21 caught, 9/28 wrongly flagged  #18 forward run: bank 0.25 s ahead, deg at or above 46.14, read at z+0.1 s
+   J +0.464  12/21 caught, 3/28 wrongly flagged  #4 lean, deg at or above 44.41, read at z+0.1 s
+   J +0.464  18/21 caught, 11/28 wrongly flagged  #18 forward run: bank 0.25 s ahead, deg at or above 45.44, read at z+0.1 s
+
+the best of each candidate (either read, either direction):
+   J +0.405  19/21, 14/28  #1 lean rate, deg/s at or above 31.27, read at z+0.1 s
+   J +0.440  10/21, 1/28  #2 deck roll rate, deg/s at or above 59.74, read at z+0.1 s
+   J +0.381  11/21, 4/28  #3 speed through the water, m/s at or above 10.63, read at z
+   J +0.500  12/21, 2/28  #4 lean, deg at or above 44.52, read at z+0.1 s
+   J +0.262  16/21, 14/28  #5 lean less deck, deg at or above 7.609, read at z+0.1 s
+   J +0.429  12/21, 4/28  #6 capture point across, m at or above 0.1946, read at z+0.1 s   [not sensed]
+   J +0.417  14/21, 7/28  #7 its speed term, m/s at or above 0.3841, read at z+0.1 s   [not sensed]
+   J +0.512  16/21, 7/28  #8 weight line point, m at or above 0.1042, read at z+0.1 s   [not sensed]
+   J +0.512  13/21, 3/28  #9 feet centre of pressure, m at or above 0.1099, read at z+0.1 s   [not sensed]
+   J +0.238  5/21, 0/28  #10 yaw rate, deg/s at or under 18.47, read at z
+   J +0.262  10/21, 6/28  #11 lean less the turn's own lean, deg at or above 5.978, read at z+0.1 s
+   J +0.464  15/21, 7/28  #12 feet load, bw at or under 1.048, read at z   [not sensed]
+   J +0.274  8/21, 3/28  #13 feet load rate, bw/s at or under -0.4273, read at z   [not sensed]
+   J +0.214  15/21, 14/28  #14 ankle rest, rad at or above 0.0307, read at z+0.1 s
+   J +0.250  15/21, 13/28  #15 rest less rest*, rad at or under -0.05291, read at z   [not sensed]
+   J +0.429  15/21, 8/28  #16 lean 0.25 s on, deg at or above 55.57, read at z+0.1 s
+   J +0.429  15/21, 8/28  #17 time to 70 deg, s at or under 0.5841, read at z+0.1 s
+   J +0.500  18/21, 10/28  #18 forward run: bank 0.25 s ahead, deg at or above 45.73, read at z+0.1 s
+   J +0.238  20/21, 20/28  #19 forward run: roll 0.25 s ahead, deg at or under 36.19, read at z
+   J +0.179  12/21, 11/28  #20 rider push, N m at or under 83.81, read at z   [not sensed]
+   J +0.417  14/21, 7/28  #21 lean rate and speed: first at 25.63 or more and speed at 10.51 or more, read at z
+   J +0.417  14/21, 7/28  #22 capture point and speed: first at 0.1448 or more and speed at 10.51 or more, read at z   [not sensed]
+
+THE CHOSEN SIGN: #4 lean, deg at or above 44.52, read at z+0.1 s
+seeds 1 to 5: flags 12 of 21 that fell first, 2 of 28 that came back (J +0.500)
+   each twin pair once: 10 of 18, 2 of 26 (J +0.479); split pairs 1 (flagged in 0)
+   the climbs alone: 7 of 12, 0 of 11 (J +0.583)
+   without the stall-class leans that fell first: 11 of 19, 2 of 28 (J +0.508)
+   other crossings, shallow: 0 of 40 flagged
+   other crossings, a lean of 45 deg left out by the rule: 9 of 54 flagged; the flagged by the ride's class: {'balance': 5, 'stall': 4}
+   other crossings, inside a deep lean: 0 of 0 flagged
+
+the brief's first candidate at its best threshold: #1 lean rate, deg/s at or above 28.57, read at z
+seeds 1 to 5: flags 20 of 21 that fell first, 16 of 28 that came back (J +0.381)
+   each twin pair once: 17 of 18, 14 of 26 (J +0.406); split pairs 1 (flagged in 1)
+   the climbs alone: 12 of 12, 6 of 11 (J +0.455)
+   without the stall-class leans that fell first: 18 of 19, 16 of 28 (J +0.376)
+   other crossings, shallow: 14 of 40 flagged; the flagged by the ride's class: {'stall': 7, 'lasting': 3, 'balance': 3, 'takeoff': 1}
+   other crossings, a lean of 45 deg left out by the rule: 50 of 54 flagged; the flagged by the ride's class: {'takeoff': 3, 'stall': 37, 'balance': 9, 'lasting': 1}
+   other crossings, inside a deep lean: 0 of 0 flagged
+
+
+A2, the stick still held 0.3 s after z: 30 deep leans, 15 fell first, 15 came back
+the best five of all 22:
+   J +0.800  14/15 caught, 2/15 wrongly flagged  #21 lean rate and speed: first at 28.57 or more and speed at 10.23 or more, read at z
+   J +0.800  14/15 caught, 2/15 wrongly flagged  #21 lean rate and speed: first at 28.57 or more and speed at 10.34 or more, read at z
+   J +0.800  14/15 caught, 2/15 wrongly flagged  #21 lean rate and speed: first at 28.57 or more and speed at 10.36 or more, read at z
+   J +0.800  14/15 caught, 2/15 wrongly flagged  #21 lean rate and speed: first at 28.57 or more and speed at 10.38 or more, read at z
+   J +0.733  11/15 caught, 0/15 wrongly flagged  #3 speed through the water, m/s at or above 10.81, read at z-0.2 s
+the best five the balance can sense:
+   J +0.800  14/15 caught, 2/15 wrongly flagged  #21 lean rate and speed: first at 28.57 or more and speed at 10.23 or more, read at z
+   J +0.800  14/15 caught, 2/15 wrongly flagged  #21 lean rate and speed: first at 28.57 or more and speed at 10.34 or more, read at z
+   J +0.800  14/15 caught, 2/15 wrongly flagged  #21 lean rate and speed: first at 28.57 or more and speed at 10.36 or more, read at z
+   J +0.800  14/15 caught, 2/15 wrongly flagged  #21 lean rate and speed: first at 28.57 or more and speed at 10.38 or more, read at z
+   J +0.733  11/15 caught, 0/15 wrongly flagged  #3 speed through the water, m/s at or above 10.81, read at z-0.2 s
+the best of each candidate at each read:
+   #1  lean rate, deg/s                        z-0.2 s: J +0.20 (4/15, 1/15)  z: J +0.73 (15/15, 4/15)  z+0.1 s: J +0.67 (14/15, 4/15)
+   #2  deck roll rate, deg/s                   z-0.2 s: J +0.27 (11/15, 7/15)  z: J +0.73 (14/15, 3/15)  z+0.1 s: J +0.60 (10/15, 1/15)
+   #3  speed through the water, m/s            z-0.2 s: J +0.73 (11/15, 0/15)  z: J +0.67 (11/15, 1/15)  z+0.1 s: J +0.67 (11/15, 1/15)
+   #4  lean, deg                               z-0.2 s: J +0.20 (4/15, 1/15)  z: J +0.33 (7/15, 2/15)  z+0.1 s: J +0.73 (15/15, 4/15)
+   #5  lean less deck, deg                     z-0.2 s: J +0.53 (8/15, 0/15)  z: J +0.33 (5/15, 0/15)  z+0.1 s: J +0.27 (13/15, 9/15)
+   #6  capture point across, m                 z-0.2 s: J +0.47 (10/15, 3/15)  z: J +0.73 (14/15, 3/15)  z+0.1 s: J +0.67 (13/15, 3/15)   [not sensed]
+   #7  its speed term, m/s                     z-0.2 s: J +0.20 (4/15, 1/15)  z: J +0.67 (14/15, 4/15)  z+0.1 s: J +0.67 (15/15, 5/15)   [not sensed]
+   #8  weight line point, m                    z-0.2 s: J +0.60 (9/15, 0/15)  z: J +0.47 (7/15, 0/15)  z+0.1 s: J +0.53 (11/15, 3/15)   [not sensed]
+   #9  feet centre of pressure, m              z-0.2 s: J +0.40 (10/15, 4/15)  z: J +0.67 (10/15, 0/15)  z+0.1 s: J +0.73 (12/15, 1/15)   [not sensed]
+   #10 yaw rate, deg/s                         z-0.2 s: J +0.40 (8/15, 2/15)  z: J +0.47 (8/15, 1/15)  z+0.1 s: J +0.40 (10/15, 4/15)
+   #11 lean less the turn's own lean, deg      z-0.2 s: J +0.40 (8/15, 2/15)  z: J +0.40 (7/15, 1/15)  z+0.1 s: J +0.33 (8/15, 3/15)
+   #12 feet load, bw                           z-0.2 s: J +0.40 (7/15, 1/15)  z: J +0.67 (11/15, 1/15)  z+0.1 s: J +0.47 (7/15, 0/15)   [not sensed]
+   #13 feet load rate, bw/s                    z-0.2 s: J +0.40 (10/15, 4/15)  z: J +0.20 (4/15, 1/15)  z+0.1 s: J +0.47 (8/15, 1/15)   [not sensed]
+   #14 ankle rest, rad                         z-0.2 s: J +0.60 (10/15, 1/15)  z: J +0.20 (7/15, 4/15)  z+0.1 s: J +0.20 (10/15, 7/15)
+   #15 rest less rest*, rad                    z-0.2 s: J +0.40 (6/15, 0/15)  z: J +0.40 (10/15, 4/15)  z+0.1 s: J +0.40 (8/15, 2/15)   [not sensed]
+   #16 lean 0.25 s on, deg                     z-0.2 s: J +0.27 (5/15, 1/15)  z: J +0.73 (14/15, 3/15)  z+0.1 s: J +0.67 (15/15, 5/15)
+   #17 time to 70 deg, s                       z-0.2 s: J +0.20 (3/15, 0/15)  z: J +0.73 (15/15, 4/15)  z+0.1 s: J +0.67 (14/15, 4/15)
+   #18 forward run: bank 0.25 s ahead, deg     z-0.2 s: J +0.47 (10/15, 3/15)  z: J +0.67 (13/15, 3/15)  z+0.1 s: J +0.73 (15/15, 4/15)
+   #19 forward run: roll 0.25 s ahead, deg     z-0.2 s: J +0.60 (14/15, 5/15)  z: J +0.27 (14/15, 10/15)  z+0.1 s: J +0.20 (4/15, 1/15)
+   #20 rider push, N m                         z-0.2 s: J +0.13 (4/15, 2/15)  z: J +0.20 (10/15, 7/15)  z+0.1 s: J +0.33 (5/15, 0/15)   [not sensed]
+   #21 lean rate and speed                     z-0.2 s: J +0.67 (10/15, 0/15)  z: J +0.80 (14/15, 2/15)  z+0.1 s: J +0.73 (13/15, 2/15)
+   #22 capture point and speed                 z-0.2 s: J +0.73 (11/15, 0/15)  z: J +0.73 (11/15, 0/15)  z+0.1 s: J +0.73 (13/15, 2/15)   [not sensed]
+
+A2, THE CHOSEN SIGN ON THE HELD LEANS: #21 lean rate and speed: first at 28.57 or more and speed at 10.23 or more, read at z
+seeds 1 to 5, held: flags 14 of 15 that fell first, 2 of 15 that came back (J +0.800)
+   each twin pair once: 13 of 14, 2 of 15 (J +0.795); split pairs 0 (flagged in 0)
+   the climbs alone: 10 of 11, 1 of 8 (J +0.784)
+   without the stall-class leans that fell first: 14 of 15, 2 of 15 (J +0.800)
+   other crossings, shallow: 0 of 22 flagged
+   other crossings, a lean of 45 deg left out by the rule: 2 of 20 flagged; the flagged by the ride's class: {'balance': 2}
+   other crossings, inside a deep lean: 0 of 0 flagged
+   and on all the deep leans:
+seeds 1 to 5, all: flags 17 of 21 that fell first, 12 of 28 that came back (J +0.381)
+   each twin pair once: 14 of 18, 11 of 26 (J +0.355); split pairs 1 (flagged in 1)
+   the climbs alone: 11 of 12, 3 of 11 (J +0.644)
+   without the stall-class leans that fell first: 17 of 19, 12 of 28 (J +0.466)
+   other crossings, shallow: 0 of 40 flagged
+   other crossings, a lean of 45 deg left out by the rule: 2 of 54 flagged; the flagged by the ride's class: {'balance': 2}
+   other crossings, inside a deep lean: 0 of 0 flagged
