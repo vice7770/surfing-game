@@ -1,0 +1,152 @@
+# Round B, the deep turn: the registration of phase 1
+
+*Builder: Claude (Fable 5.2), xhigh. Written 2026-12-15, 17:28 UTC, on `claude/deep-turn`, before any systematic count
+of the sign and before any row of seeds 6 to 10 is opened. Work order: [BRIEF.md](BRIEF.md) (2b1e0288, with its §8).
+Measuring only: nothing under `src` changes in phase 1.*
+
+## 0. What I had already seen when I wrote this
+
+All of it on 3.9z phase 2's control rows, seeds 1 to 5 (`<scratch>/39z/p2/runs`):
+
+- **The recount of the brief's §1** (`tools/recount.py`): 42 balance falls on T2 and C (18 and 24); 21 with the body's
+  lean at 35° or more half a second before, 21 under; 49 leans of 45° or more, 28 back under 30° and 21 that fell
+  first. The two 21s are not the same rides: 19 leans that fell first end in one of the 21 deep balance falls, 2 are on
+  stall-class rides at 4.5 and 5.0 m/s with the stick centred, and 2 deep balance falls have no lean of 45°.
+- **Step-by-step traces of three rides** (one fall, two leans that came back).
+- **One table of the 49 leans at the deck's 30° crossing** (unregistered, `eps2.py` in the scratch): the stick, the speed,
+  the lean, the lean's and the deck's rate, the yaw rate, the capture point, the feet's centre of pressure and the peaks.
+  So I have seen the lean's rate, the capture point across and the speed at the crossing for every lean, by group.
+- **The hull's righting lever by rail and speed band** (one table), and one check that the rider's moment on the board
+  equals the feet's load times their centre of pressure and the ankle's spring and damper.
+- **Nothing of seeds 6 to 10:** their runs are in the queue; no row of theirs has been read.
+
+The readings below (§3, §4) were written after that. Where a check was shaped by what I saw, it says so.
+
+## 1. The rows and the controls
+
+- **Seeds 1 to 5, saved:** 3.9z phase 2's `C/on`, `T/on/T1`, `T/on/T2`. Read only.
+- **This round's rows** (`<scratch>/dt1/runs`, [jobs-p1.txt](jobs-p1.txt)): the same address, bundle source, drives and
+  env keys, with one read-only key added, `LQTAP=on` (the `lq` row: the balance's reference, estimate, ankle gains,
+  bias, raw and sent commands and clamps). Seeds 1 to 10. The bundle built from this branch is byte-equal to 3.9z phase
+  2's (`cmp`).
+- **R0:** on seeds 1 to 5 every row of this round's files except the `lq` rows equals 3.9z phase 2's, line for line
+  (`tools/r0.sh`). Seed 1 gates the rest. A mismatch stops the round.
+- **A second reader** (`tools/second.py`, its own loader and episode code) recounts the falls, the leans, the crossings
+  and the chosen sign's hits.
+- **Frames and signs:** tS is the time since the stand; a step is 1/60 s. Every angle, rate and moment is "toward the
+  turn": sg × the row's value, sg the side of the body's lean (+1 toward the board's +x). The deck's roll and the body's
+  lean are from the world's vertical about the heading (`o.roll`, `o.bank`); the rail is the deck's roll less the water's
+  tilt under the board (`o.rail`). Roll moments are the roll ledger's (`w.q*`, about the board's long axis, a step's
+  mean), given as + pushing the inside rail down.
+
+## 2. Definitions
+
+- **The fall classes** are 3.9z's at 8 s: lasting; take-off (fell before tS 2.0); stall (median speed through the water
+  under 6 m/s in [t − 0.6, t − 0.3] s); balance (the summary's cause); other.
+- **A deep lean** (the coordinator's rule, so its counts can be recounted; `tools/episodes.py`): it starts on the first
+  step with the body's lean at 45° or more that is 0.4 s or more before the ride's end and more than 0.5 s after the last
+  such step; a new one only after the lean has been under 30°. It **comes back** if the lean is under 30° on a later
+  step more than 0.2 s before the end. Otherwise it **fell first**.
+- **The crossing, z:** the first step with the deck at 30° or more toward the lean after its last step under 30° before
+  the lean reaches 45°.
+- **A run-away, the count B1 will use (R1):** a balance fall on T2 or C with the body's lean, toward the side it has on
+  its last standing step, at 35° or more half a second (30 steps) before that step. Today: 21 (T2 7, C 14) [M].
+  - *A second reading beside it (R2), deciding nothing:* a balance fall whose deck is rolled 62° or more toward the lean
+    on its last standing step. It also takes in the quick roll-overs of a slow board.
+- **Twins:** `hisway:climb1` is `hisway:left` or `:right` of the same wave until the climb's own stick differs, and T1
+  is T2 until tS 2.0. Two leans whose `f` and `o` rows are equal at z are one ride up to there. They are listed, and
+  every count of the sign is given both over all leans and with each twin pair counted once (a pair with two outcomes
+  is called **split**; no sign read at z can tell a split pair).
+- **A shallow crossing:** an upward crossing of 30° by the deck, from tS 1.0, that belongs to no deep lean. They are
+  counted beside the sign, because a rider's rule would see them too.
+
+## 3. The roll ledger (brief §4.2)
+
+Aligned on z, at −0.3, −0.2, −0.1, 0, +0.1, +0.2, +0.3, +0.4 and +0.6 s; a lean counts at an offset only while it is
+more than 0.1 s before its ride's end. Medians over the leans, the falls beside the come-backs, the climbs alone and T2
+and C together, with n at every offset. `tools/ledger.py`.
+
+| Part | Read as |
+| --- | --- |
+| The hull by term | −sg × `w.qB`, `qP`, `qAm`, `qRad`, `qFr`, `qFin`, `qRail`, `qSuc`, `qGy`; their sum is the water's moment |
+| The rider's push | −sg × `w.qRid` (the ledger's residual), split as **load × lever**: the feet's normal load `p.N` and the lever = the push / `p.N`, with the feet's centre of pressure across (`w.copX`) beside it |
+| The hull's lever | the water's righting moment / the water's normal load (`p.L` + `p.B`) |
+| The ankle | its torque `w.aT`; the spring's part 800 N·m/rad × (lean − deck − rest), the rest `o.aRest`; the damper's part = the torque less the spring's |
+| The command and its limits | the rest asked `o.aRaw`, its room and bite (`o.aRoom`, `o.aBite`, `o.aSat`); from the `lq` row the rest's parts: the steady turn's (`ru`), the bias, and −K × (estimate − reference) summed over the board's states (roll, roll rate), the body's (bank, bank rate), the turn's (yaw rate, slip) and the rest; all as rest toward the turn |
+| The picture beside the board | the balance's own prediction of now (`o.pRoll`, `pBank`, `pYaw`) less the board's; its forward run 0.25 s ahead (`b.kR[3]`, `kB[3]`) less the board 0.25 s later; the schedule's rail (`o.sRail`) beside the real rail |
+| The body | the lean, the lean less the deck, the felt vertical's tilt on the deck (`w.cTA`), the weight line's point on the deck (`w.cPA`), the capture point (`w.cA`), the margin |
+
+**The mechanism's checks.** After the three traces I expect this, and each line can fail:
+
+- **M1, the board is in balance in roll:** the rider's push equals the water's righting within 5 N·m on 90 % of the
+  steps from z − 0.3 s to the end of the lean.
+- **M2, the hull's lever has a ceiling:** the hull's lever against the rail, in 5° bins of rail and three speed bands
+  (under 9, 9 to 10.5, 10.5 m/s and more), on every standing step from tS 1.0 of T2 and C. It rises to about 25° and
+  then stops: the median lever at 30 to 45° of rail is within 0.015 m of the median at 45° and more, and its slope from
+  30 to 45° is under a quarter of its slope from 5 to 20°. *Shaped by the lever table I had seen.*
+- **M3, past the ceiling the deck follows the body:** on the steps of the deep leans with the rail at 30° or more, the
+  lean less the deck equals the rest + the ankle's torque / 800 within 1.5° at the median (the damper's part is the
+  rest of the torque).
+- **M4, what differs is the ankle's rest against the load:** with ℓ the hull's lever ceiling (the M2 median at 30 to
+  45° of rail in the lean's speed band), L the leg's length (`w.lLen`) and N the feet's load, the rest above which
+  the weight line lies inside the hull's centre of pressure is δ\* = asin(ℓ / L) − N ℓ / 800. From z to z + 0.3 s the
+  falls' rest less δ\* is higher than the come-backs' (the per-lean mean over that window; the medians of the two
+  groups, and how many falls lie above the come-backs' median). *Shaped by two traces; the group result is not seen.*
+- **M5, which part of the command moves the rest** (the `lq` rows): over the same window, the change of each part of
+  the rest since z − 0.1 s, falls beside come-backs. No expectation is registered.
+
+## 4. The sign (brief §4.3)
+
+**The universe:** the deep leans of T2 and C. On seeds 1 to 5 that is 21 that fell first and 28 that came back.
+
+**Read** at z and at z + 0.1 s (6 steps), toward the turn, from the rows as they are (the balance itself gets its senses
+0.1 s late; that is said beside the result, not folded in).
+
+**The candidates, fixed now:**
+
+| # | Candidate | From | Can the balance sense it? |
+| --- | --- | --- | --- |
+| 1 | the lean's rate, °/s (the lean 3 steps later less 3 steps earlier, × 10) | `o.bank` | yes (the bank's rate) |
+| 2 | the deck's roll rate, °/s (the same on the roll) | `o.roll` | yes (the bank's rate less the ankle's) |
+| 3 | the speed through the water, m/s | `f.vW` | given to it |
+| 4 | the lean, ° | `o.bank` | yes |
+| 5 | the lean less the deck (the ankle's angle), ° | `o.bank`, `o.roll` | yes |
+| 6 | the capture point across, m | `w.cA` | the game keeps it 0.1 s late for the knees and the hip |
+| 7 | its speed term, m/s | `w.cSA` | as 6 |
+| 8 | the weight line's point on the deck, m | `w.cPA` | as 6 |
+| 9 | the feet's centre of pressure across, m | `w.copX` | the soles; not one of the balance's seven senses today |
+| 10 | the yaw rate, °/s | `f.yaw` | yes |
+| 11 | the lean less the turn's own lean, atan(vG × yaw rate / g), ° | `o.bank`, `f.vG`, `f.yaw` | yes, with the speed |
+| 12 | the feet's load, body weights (`p.N` / (73 × 9.81)) | `p.N` | the load sense exists; the balance does not read it today |
+| 13 | its rate, body weights/s (3 steps later less 3 earlier, × 10) | `p.N` | as 12 |
+| 14 | the ankle's rest, rad | `o.aRest` | its own command |
+| 15 | the rest less δ\* (M4), rad | `o.aRest`, `p.N`, `w.lLen` | with 12 |
+| 16 | the lean 0.25 s on at its rate: lean + 0.25 × candidate 1, ° | `o.bank` | yes |
+| 17 | the time to 70° at its rate, s: (70 − lean) / candidate 1 (infinite at a rate of 0 or less) | `o.bank` | yes |
+| 18 | the balance's own forward run: the bank it predicts 0.25 s ahead, ° | `b.kB[3]` | its own |
+| 19 | the same for the board's roll, ° | `b.kR[3]` | its own |
+| 20 | the rider's push on the rail, N·m | `w.qRid` | no (candidate 9 × 12 is its sensed form) |
+| 21 | candidate 1 at a or more **and** candidate 3 at b or more | | yes |
+| 22 | candidate 6 at a or more **and** candidate 3 at b or more | | as 6 |
+
+**The choice, on seeds 1 to 5 only:**
+- A sign is one candidate, one read time, one direction (at or above, or at or under) and one threshold. Thresholds are
+  the midpoints between neighbouring values seen (for 21 and 22, every pair of them).
+- Its score is J = the share of the 21 it flags less the share of the 28 it flags.
+- The chosen sign is the highest J among those the balance can sense (the table's last column: 1 to 5, 10, 11, 14, 16
+  to 19, 21). Ties: a single candidate before a pair, then fewer wrong flags, then the earlier read.
+- Beside it: the best five of all 22, the brief's own first candidate (the lean's rate at z) at its best threshold, the
+  counts with each twin pair counted once, the counts on the climbs alone, the counts without the 2 stall-class leans,
+  and how many shallow crossings the chosen sign flags.
+- The stick after z is not a sign (the rider does not know it), but it is given beside every lean: the time from z to
+  the first step with the stick under 0.95 of full.
+
+**The test, on seeds 6 to 10:** the chosen sign, unchanged, on the deep leans of T2 and C there: how many of those that
+fell first it flags, and how many of those that came back. It **holds** if its J there is no more than 0.20 under its J
+on seeds 1 to 5. Nothing is re-chosen after seeds 6 to 10 are read. If it does not hold, that is the result.
+
+## 5. Probes
+
+None is registered yet. If the rows leave a question the ledger cannot settle, the probe is registered here, in an
+amendment, before its rows are opened: a hand inside the solve, never `applyImpulse`; a zero dose equal to today's rows
+as text.
