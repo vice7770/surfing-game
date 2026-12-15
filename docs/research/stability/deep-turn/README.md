@@ -281,13 +281,13 @@ A lower rest presses the inside rail and stands the body up against the deck. Th
 - The clamps are not in it: the rest asked stays within ±0.1 rad of a ±0.25 range until the bite shuts.
 
 **The same estimates under other pictures** [C] ([`replay.ts`](replay.ts), [out/replay-s1-5.txt](out/replay-s1-5.txt);
-the command law redone at the logged estimates; today's picture gives back the logged command within 0.0004 rad on all
-138 records). It says what each picture would ask on that tick, not how the ride would go on.
-- **`fastRail=early`'s picture** asks 0.05 to 0.06 rad less rest than today's at z − 0.1 s and at z on the falls
-  (−0.025 and −0.023 against +0.039 and +0.031), 0.02 to 0.03 less at z + 0.1 and + 0.2 s, 0.01 less at z + 0.3 s, and
-  the same after, when the board is under 10.5 m/s. On the come-backs it asks 0.01 less at z − 0.1 s and z. So it
-  stands the fast boards' riders up by about 3° more of ankle just as the lean takes off.
-- **The picture read at the board's own rail** (no 12° cap) asks +0.3 to +1.4 rad, far past the ankle's range, the
+the command law redone at the logged estimates, z − 0.4 s to z + 0.4 s; today's picture gives back the logged command
+within 0.0004 rad on all 207 records). It says what each picture would ask on that tick, not how the ride would go on.
+- **`fastRail=early`'s picture** asks 0.04 to 0.07 rad less rest than today's on the falls from z − 0.4 s to z + 0.1 s
+  (the medians of the differences: −0.054, −0.073, −0.066, −0.057, −0.043, −0.041), and the same from z + 0.2 s, when
+  the board is under 10.5 m/s. That is 2.5 to 4° more of the ankle against the lean through the half second in which
+  it takes off. On the come-backs it asks 0.04 to 0.05 less at z − 0.4 and − 0.3 s and the same after.
+- **The picture read at the board's own rail** (no 12° cap) asks +0.2 to +1.4 rad, far past the ankle's range, the
   other way: its aim has the deck at 24 to 31°, flatter than the deck is, and it eases the push to get there. That is
   the raised rail caps of 3.9q phase 3 again, which fell more.
 
@@ -428,9 +428,9 @@ climb rows with `early`):
 | T1: the same three, median differences | | −0.05°, −0.01°, 0.00°/s |
 
 - **The picture's rail rows at 10.5 to 11 m/s are part of the cause:** with the measured rows there, 6 of T2's 7
-  run-aways are gone. At the same estimate its picture asks about 3° more of the ankle against the lean just as it
-  takes off (§3.6). 3.9q phase 4 had measured the board at 11 m/s righting itself a fifth less than today's picture has
-  it (−154 against −194 N·m/rad; How the Surfer Moves, step 6a).
+  run-aways are gone. At the same estimate its picture asks 2.5 to 4° more of the ankle against the lean through the
+  half second in which it takes off (§3.6). 3.9q phase 4 had measured the board at 11 m/s righting itself a fifth less
+  than today's picture has it (−154 against −194 N·m/rad; How the Surfer Moves, step 6a).
 - **It gives back turn:** 4.9° of heading a second after a 2 s turn. That is 3.9v's known trade ("below 11 m/s,
   slower turns"), read on this round's lines. It leans the rider in more gently on every turn above 10.5 m/s, the good
   ones too.
@@ -514,7 +514,10 @@ None is built. The switch names are proposals.
   in more gently on every turn above 10.5 m/s, from the first degree. On 3 of the 6 run-aways it saves (seed 1 wave 6,
   and seed 3 wave 3 on both sides) the two rides are within 2.3° of lean until 0.2 s before z, with the deck at 17 to
   21°; at z `early`'s lean is 5 to 6° behind, and 0.2 s later 8 to 21° behind [M]. So about half of the saving is made
-  deep, where this arm keeps it.
+  deep, where this arm keeps it. Recomputed at the logged estimates (§3.6) [C], this arm
+  asks 0.02 to 0.04 rad less rest than today's on the falls from z − 0.4 s to z + 0.1 s: about half of `early`'s
+  difference before z − 0.1 s and all of it from there. On the come-backs it asks 0.01 to 0.02 less at z − 0.4 and
+  − 0.3 s, where `early` asks 0.04 to 0.05 less: it touches the good turns less.
 - **The nearest earlier arms:** `fastRail=early` (3.9v: the same rows, by speed alone) and `railCap` 16 and 20 (3.9q
   phase 3: the picture tilted by the lean asked, from the start of the turn). New here: the picture changes with the
   board's own rail, so the lean-in keeps today's pace. It is the brief's "measured rows used by rail rather than by

@@ -77,7 +77,7 @@ const recs = JSON.parse(readFileSync(process.argv[2], 'utf8')) as Rec[];
 for (const rec of recs) {
   const railOwn = Math.min((40 * Math.PI) / 180, Math.max(rec.railSched, rec.railReal));
   console.log(JSON.stringify({
-    id: rec.id, out: rec.out, off: rec.off, raw: -rec.sg * rec.raw,
+    id: rec.id, out: rec.out, off: rec.off, raw: -rec.sg * rec.raw, v: rec.v, roll: -rec.sg * rec.xh[0] * 57.29578,
     today: command(rec, W.on, rec.railSched), early: command(rec, W.early, rec.railSched), rail: command(rec, W.on, railOwn), both: command(rec, W.early, railOwn),
   }));
 }
