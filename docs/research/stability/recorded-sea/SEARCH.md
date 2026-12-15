@@ -356,3 +356,17 @@ where `Ga35` turns further. Line 3 holds there; sea 3 is riding.
 again for where the aim is, and at most 35° asked. The order to its builder is `docs/research/stability/water-picture/BRIEF.md` on `claude/water-picture`.
 Seas 6 to 10 are kept for the built switch.
 
+### The normal stance on sea 1, and the rule that mends it (23:51 UTC)
+
+`Ga35c` on sea 1: Compress 0 balance falls of 40 (today 3), 2 falls before 2 s (today 11), Crouch 0 and 4° further. **But in the normal stance wave 9 falls at 1.6 s on both sides,** where today's rider falls
+at 2.5 s on one side and rides 6.3 s on the other. The two rides are equal to today's up to 1.45 s. Then the knees give under load, the body passes 0.05 m for a few steps, the new balance comes in
+in the middle of the turn and the board's nose jumps from 11 to 23°/s.
+
+**The rule:** the new balance's share is over 0 only while a stance is held, and after it until the body is back up (`held` in `policy.ts`). Checked on that wave: the normal stance gives today's rides in every
+field, and Crouch gives `Ga35c`'s.
+
+**Registered now, before any of their rides is read:** on seas 4 and 1, all six groups.
+- `W35` is `Ga35c` with `held`; `W40` the same at 40°. I expect the normal stance to be today's in every field, and Compress within 1 fall a sea of `Ga35c`.
+- `V40` is `W40` with the law fitted again on 500 rides (seas 1 to 3, the new balance's own rides among them; `pause/law2.json`). On sea 4, which that fit has not seen, its miss of the lean's rate 0.3 s ahead is 28 °/s against 31.
+  I expect no more than a third fewer balance falls than `W40`. If it is not at least 3 fewer over the two seas, the first law stays.
+
