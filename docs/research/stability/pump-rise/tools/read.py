@@ -138,7 +138,10 @@ def main():
             same, total = same + s, total + max(n, m_)
         lines['R4 switch off, against the first score'] = (same == total, f'{same} of {total} rows equal')
         others = f'{a.folder}/others/R/s1.jsonl'
-        if os.path.exists(others):
+        done = lambda f: os.path.exists(f) and open(f).read().rstrip().splitlines()[-1].startswith('{"k":"done"')
+        if not (done(others) and done(f'{a.saved}/A/s1.jsonl')):
+            print('R4, the moves that hold R2 with the switch on: not run, or no saved rows to hold them against')
+        else:
             names = ['straight', 'sides', 'bottom', 'recover', 'top', 'snap']
             s, n, m_ = equal(rows(f'{a.saved}/A/s1.jsonl', names), rows(others, names), ('lv', 'lf'))
             lines['R4 switch on, the moves that hold R2'] = (s == n == m_ > 0, f'{s} of {max(n, m_)} rows equal')

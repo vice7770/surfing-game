@@ -1,0 +1,28 @@
+## pumpcrouch
+first rise, today  n 26 fold at let-go 0.296 deepest after it at +0.00 s; way up 0.100 m to 0.196; quickest 0.44 m/s; to 90% 0.32 s; lowest bar in the rise 0.349
+    fold at +0 .1 .2 .3 .4 .5 .6: 0.296 0.256 0.223 0.206 0.199 0.197 0.197 | bar 0.44 0.36 0.51 0.66 0.65 0.52 0.42 | lean -0 0 2 6 8 8 10
+    time to pass 0.30, 0.25, 0.22 m: 0.00 0.12 0.22
+second, today      n 23 fold at let-go 0.373 deepest after it at +0.05 s; way up 0.119 m to 0.259; quickest 0.31 m/s; to 90% 0.55 s; lowest bar in the rise 0.155
+    fold at +0 .1 .2 .3 .4 .5 .6: 0.373 0.377 0.367 0.344 0.315 0.284 0.259 | bar 0.22 0.23 0.45 0.58 0.53 0.45 0.49 | lean -10 -9 -4 1 4 6 7
+second, switch     n 23 fold at let-go 0.373 deepest after it at +0.02 s; way up 0.131 m to 0.243; quickest 0.43 m/s; to 90% 0.48 s; lowest bar in the rise 0.103
+    fold at +0 .1 .2 .3 .4 .5 .6: 0.373 0.365 0.325 0.288 0.266 0.252 0.245 | bar 0.22 0.15 0.32 0.65 0.69 0.61 0.47 | lean -10 -9 -5 -0 3 6 7
+    time to pass 0.30, 0.25, 0.22 m: 0.27 0.53 9.00
+first, no push     n 26 fold at let-go 0.296 deepest after it at +0.00 s; way up 0.100 m to 0.196; quickest 0.44 m/s; to 90% 0.32 s; lowest bar in the rise 0.349
+    fold at +0 .1 .2 .3 .4 .5 .6: 0.296 0.256 0.223 0.206 0.199 0.197 0.197 | bar 0.44 0.36 0.51 0.66 0.65 0.52 0.42 | lean -0 0 2 6 8 8 10
+    time to pass 0.30, 0.25, 0.22 m: 0.00 0.12 0.22
+second, no push    n 23 fold at let-go 0.297 deepest after it at +0.00 s; way up 0.095 m to 0.203; quickest 0.43 m/s; to 90% 0.30 s; lowest bar in the rise 0.239
+    fold at +0 .1 .2 .3 .4 .5 .6: 0.297 0.262 0.228 0.209 0.204 0.207 0.211 | bar 0.32 0.29 0.54 0.68 0.70 0.52 0.45 | lean -3 -3 -1 3 6 7 9
+    time to pass 0.30, 0.25, 0.22 m: 0.00 0.13 0.23
+paired 23 reserve change -0.047 lower by >.02: 18 | lowest at + 0.1 s | today bar there 0.155 already under .05 today: 0 zero today: 0 zero switch: 1 | peak 0.31 0.43
+   rides at or under .248 as 2nd press: 2 18  least..most fold then (switch) 0.219 0.256
+## pump
+first rise, today  n 25 fold at let-go 0.296 deepest after it at +0.00 s; way up 0.275 m to 0.021; quickest 0.59 m/s; to 90% 0.45 s; lowest bar in the rise 0.295
+    fold at +0 .1 .2 .3 .4 .5 .6: 0.296 0.241 0.182 0.122 0.066 0.033 0.023 | bar 0.43 0.30 0.43 0.61 0.66 0.70 0.67 | lean -0 0 2 6 8 9 10
+    time to pass 0.30, 0.25, 0.22 m: 0.00 0.10 0.15
+second, today      n 23 fold at let-go 0.292 deepest after it at +0.12 s; way up 0.169 m to 0.181; quickest 0.56 m/s; to 90% 0.58 s; lowest bar in the rise 0.102
+    fold at +0 .1 .2 .3 .4 .5 .6: 0.292 0.344 0.344 0.326 0.285 0.231 0.181 | bar 0.49 0.20 0.14 0.37 0.55 0.55 0.54 | lean -13 -10 -5 -1 3 6 6
+second, switch     n 22 fold at let-go 0.297 deepest after it at +0.07 s; way up 0.173 m to 0.161; quickest 0.45 m/s; to 90% 0.53 s; lowest bar in the rise 0.000
+    fold at +0 .1 .2 .3 .4 .5 .6: 0.297 0.328 0.298 0.254 0.215 0.182 0.161 | bar 0.48 0.10 0.05 0.39 0.63 0.61 0.59 | lean -13 -10 -5 -2 1 6 7
+    time to pass 0.30, 0.25, 0.22 m: 0.07 0.32 0.40
+paired 22 reserve change -0.082 lower by >.02: 19 | lowest at + 0.15 s | today bar there 0.099 already under .05 today: 7 zero today: 2 zero switch: 13 | peak 0.56 0.45
+   rides at or under .248 as 2nd press: 22 22  least..most fold then (switch) 0.07 0.2

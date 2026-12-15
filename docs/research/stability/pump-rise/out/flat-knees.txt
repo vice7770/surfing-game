@@ -1,0 +1,48 @@
+10 today 2.00 fold 0.366 asked by the stance and the push 0.375 knees share 0.10 bar 0.37
+10 today 2.08 fold 0.373 asked by the stance and the push 0.372 knees share 0.30 bar 0.42
+10 today 2.17 fold 0.374 asked by the stance and the push 0.353 knees share 0.29 bar 0.48
+10 today 2.25 fold 0.367 asked by the stance and the push 0.322 knees share 0.25 bar 0.51
+10 today 2.33 fold 0.350 asked by the stance and the push 0.285 knees share 0.23 bar 0.46
+10 today 2.42 fold 0.325 asked by the stance and the push 0.249 knees share 0.20 bar 0.48
+10 today 2.50 fold 0.298 asked by the stance and the push 0.218 knees share 0.18 bar 0.54
+10 today 2.58 fold 0.270 asked by the stance and the push 0.199 knees share 0.16 bar 0.52
+10 release 2.00 fold 0.366 asked by the stance and the push 0.375 knees share 0.10 bar 0.37
+10 release 2.08 fold 0.371 asked by the stance and the push 0.332 knees share 0.30 bar 0.40
+10 release 2.17 fold 0.350 asked by the stance and the push 0.203 knees share 0.29 bar 0.38
+10 release 2.25 fold 0.306 asked by the stance and the push 0.195 knees share 0.25 bar 0.42
+10 release 2.33 fold 0.270 asked by the stance and the push 0.195 knees share 0.22 bar 0.49
+10 release 2.42 fold 0.249 asked by the stance and the push 0.195 knees share 0.20 bar 0.57
+10 release 2.50 fold 0.236 asked by the stance and the push 0.195 knees share 0.17 bar 0.62
+10 release 2.58 fold 0.228 asked by the stance and the push 0.195 knees share 0.15 bar 0.58
+10 no push 2.00 fold 0.301 asked by the stance and the push 0.300 knees share 0.09 bar 0.35
+10 no push 2.08 fold 0.290 asked by the stance and the push 0.195 knees share 0.07 bar 0.36
+10 no push 2.17 fold 0.258 asked by the stance and the push 0.195 knees share 0.21 bar 0.41
+10 no push 2.25 fold 0.240 asked by the stance and the push 0.195 knees share 0.20 bar 0.55
+10 no push 2.33 fold 0.231 asked by the stance and the push 0.195 knees share 0.17 bar 0.61
+10 no push 2.42 fold 0.226 asked by the stance and the push 0.195 knees share 0.15 bar 0.61
+10 no push 2.50 fold 0.221 asked by the stance and the push 0.195 knees share 0.13 bar 0.60
+10 no push 2.58 fold 0.218 asked by the stance and the push 0.195 knees share 0.11 bar 0.57
+12 today 2.00 fold 0.374 asked by the stance and the push 0.375 knees share 0.90 bar 0.44
+12 today 2.08 fold 0.386 asked by the stance and the push 0.372 knees share 0.82 bar 0.38
+12 today 2.17 fold 0.387 asked by the stance and the push 0.353 knees share 0.72 bar 0.34
+12 today 2.25 fold 0.381 asked by the stance and the push 0.322 knees share 0.67 bar 0.34
+12 today 2.33 fold 0.365 asked by the stance and the push 0.285 knees share 0.58 bar 0.36
+12 today 2.42 fold 0.345 asked by the stance and the push 0.249 knees share 0.51 bar 0.48
+12 today 2.50 fold 0.322 asked by the stance and the push 0.218 knees share 0.46 bar 0.56
+12 today 2.58 fold 0.300 asked by the stance and the push 0.199 knees share 0.44 bar 0.61
+12 release 2.00 fold 0.374 asked by the stance and the push 0.375 knees share 0.90 bar 0.44
+12 release 2.08 fold 0.383 asked by the stance and the push 0.332 knees share 0.82 bar 0.36
+12 release 2.17 fold 0.369 asked by the stance and the push 0.203 knees share 0.72 bar 0.27
+12 release 2.25 fold 0.342 asked by the stance and the push 0.195 knees share 0.66 bar 0.30
+12 release 2.33 fold 0.318 asked by the stance and the push 0.195 knees share 0.58 bar 0.39
+12 release 2.42 fold 0.300 asked by the stance and the push 0.195 knees share 0.51 bar 0.54
+12 release 2.50 fold 0.285 asked by the stance and the push 0.195 knees share 0.45 bar 0.66
+12 release 2.58 fold 0.274 asked by the stance and the push 0.195 knees share 0.45 bar 0.67
+12 no push 2.00 fold 0.303 asked by the stance and the push 0.300 knees share 0.20 bar 0.49
+12 no push 2.08 fold 0.295 asked by the stance and the push 0.195 knees share 0.17 bar 0.40
+12 no push 2.17 fold 0.265 asked by the stance and the push 0.195 knees share 0.15 bar 0.36
+12 no push 2.25 fold 0.242 asked by the stance and the push 0.195 knees share 0.13 bar 0.46
+12 no push 2.33 fold 0.228 asked by the stance and the push 0.195 knees share 0.11 bar 0.55
+12 no push 2.42 fold 0.220 asked by the stance and the push 0.195 knees share 0.10 bar 0.64
+12 no push 2.50 fold 0.215 asked by the stance and the push 0.195 knees share 0.12 bar 0.63
+12 no push 2.58 fold 0.214 asked by the stance and the push 0.195 knees share 0.23 bar 0.65
