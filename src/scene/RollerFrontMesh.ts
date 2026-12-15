@@ -1,3 +1,4 @@
+import { pocketLook, pocketPars, pocketProgramKey, pocketVertexShift } from './water/pocketGlsl';
 import { keepCompiledUniforms } from './water/keptUniforms';
 import {
   BufferAttribute, DataTexture, FloatType, FrontSide, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, MeshStandardMaterial, RGFormat,
@@ -725,6 +726,12 @@ export class RollerFrontMesh {
         .replace('#include <common>', `#include <common>\n${frontVertexPars(old)}`)
         .replace('#include <beginnormal_vertex>', frontBeginNormal(old, this.canyonFoam))
         .replace('#include <begin_vertex>', 'vec3 transformed = rfPosition;');
+      // The steep pocket: the front moves across shore with the water it lies on.
+      if (pocketLook.on) {
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', `#include <common>\n${pocketPars}`)
+          .replace('vec3 transformed = rfPosition;', `vec3 transformed = rfPosition;\n${pocketVertexShift('vec2( rfX, rfZ0 )')}`);
+      }
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>\n${frontFragmentPars(old)}${this.canyonFoam ? canyonFoamPars : ''}`)
         .replace('#include <color_fragment>', `#include <color_fragment>\n${frontColor(old)}${this.canyonFoam ? canyonFrontColor(!old) : ''}`)
@@ -739,7 +746,7 @@ export class RollerFrontMesh {
     };
     // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
     keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-roller-front-${foamLookMode.warmth}${this.canyonFoam ? '-canyon-foam' : ''}${hazeLandKey(hazeLandRoute('front', 'rich'))}${this.toeCompiled ? '-toe-old' : ''}`;
+    material.customProgramCacheKey = () => `breakline-roller-front-${foamLookMode.warmth}${this.canyonFoam ? '-canyon-foam' : ''}${hazeLandKey(hazeLandRoute('front', 'rich'))}${this.toeCompiled ? '-toe-old' : ''}${pocketProgramKey()}`;
     onHazeLandChange(() => {
       material.needsUpdate = true;
     });

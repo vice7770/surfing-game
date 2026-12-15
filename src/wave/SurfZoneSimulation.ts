@@ -47,6 +47,7 @@ import { SpillingFront, type SpillingFrontOptions } from './SpillingFront';
 import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE, SpillingRoller } from './SpillingRoller';
 import { frayBand } from './drawnEdges';
 import { DRAWN_BAND, DrawnBandBuilder, applyClock, clipToWater, type DrawnBandCounts } from './drawnBand';
+import { CanyonPocket } from './CanyonPocket';
 import { BAND_LOOK_STRIDE, SpillingCurl } from './SpillingCurl';
 import { WaveZone } from './library/WaveZone';
 import type { WaveLibrary } from './library/WaveLibrary';
@@ -779,6 +780,12 @@ export interface SurfZoneConfig {
    * default.
    */
   canyonBed?: CanyonBed;
+  /**
+   * 'on': the Canyon's steep pocket (`CanyonPocket`, the `?canyonPocket=on` dev switch; version B only, never online): on
+   * the start peak's right arm and the far peak's left arm the foam peels no faster than `CanyonPocket.peelSpeed`, and the
+   * face beside it is squeezed across shore by a smooth curve of angle against distance from the foam. Off by default.
+   */
+  canyonPocket?: 'on';
   /**
    * The test wave (`?testWave=ride|catch`, the owner's request of 2026-11-20; `TEST_WAVE`): the sea is one regular train of
    * `significantHeight` m waves (the regular wave's height at the Canyon's 5 m swell depth, not an Hs), period
@@ -1946,6 +1953,8 @@ export class SurfZoneSimulation {
   readonly lip: PlungingLip;
   /** Shared analytic wave and contact sheet for a solo Peeling tube ride. */
   readonly poolWave?: PoolWave;
+  /** The Canyon's steep pocket (`SurfZoneConfig.canyonPocket`): the map the board and the picture both read. */
+  readonly pocket?: CanyonPocket;
   /** Lip parcels that landed during the latest step: where spray splashes up (G6). */
   readonly lipImpacts: LipImpact[] = [];
   /** Foam carried by the flow (plan §2.4): made by bores and lip splashes. */
@@ -2334,11 +2343,18 @@ export class SurfZoneSimulation {
         })))
         : []);
       if (beachGroups.length) this.beachLook = canyonBars(canyon).map((bar) => bar.x);
+      // The steep pocket (`canyonPocket`): version B's two outer arms, whose foam it holds to a speed a surfer can follow.
+      if (config.spot === 'canyon' && config.canyonBed === 'b' && config.canyonPocket === 'on' && !bankGroups && beachGroups.length >= 4) {
+        const bars = canyonBars(canyon);
+        const width = this.solver.nx * this.solver.dx;
+        this.pocket = new CanyonPocket({ 1: bars[0].x, 4: bars[1].x }, [this.windowXMin, this.windowXMin + width]);
+      }
+      const groups = this.pocket ? beachGroups.map((arm, i) => (CanyonPocket.onArm(i + 1) ? { ...arm, maxPeelSpeed: CanyonPocket.peelSpeed } : arm)) : beachGroups;
       this.spilling = new SpillingFront(this.solver, {
         ...SPILLING_FRONT[config.spot],
         // Versions B and A's reef bowl and reef peel +x (canyon-b and before).
         ...(config.spot === 'canyon' && !canyonBankOn(canyon) ? { direction: 1 as const } : {}),
-        ...(config.drawnEdges === false ? { drawnEdges: false } : {}), ...(beachGroups.length ? { groups: beachGroups } : {}),
+        ...(config.drawnEdges === false ? { drawnEdges: false } : {}), ...(groups.length ? { groups } : {}),
       });
       this.whitewater = new Float64Array(this.solver.h.length);
       if (config.roller !== false) {
@@ -2504,6 +2520,7 @@ export class SurfZoneSimulation {
     }
     if (solver instanceof BoussinesqSolver) solver.invalidateDeviceLayout();
     // The library's slices come over exactly; a donor without them leaves this zone as it stands (fresh lanes).
+    this.pocket?.reset();
     if (state.library) this.waveZone?.importState(state.library);
     if (this.poolWave) {
       this.lipImpacts.length = 0;
@@ -2636,6 +2653,8 @@ export class SurfZoneSimulation {
     phase = end;
     // Its roller lenses (S3) read the water and the front, after the front's step.
     if (this.roller) this.roller.update(this.solver.time, dt, this.spilling!, this.breaking.strength, this.breakerDepth());
+    // The steep pocket's lanes for this step, from the sea's own surface and the front (it writes nothing back).
+    this.pocket?.update(this.solver, this.spilling!, dt);
     // The Barrel's after-tube lenses: born where its lips have touched down (the front's last step), then the water's.
     if (this.afterRoller && this.front) this.afterRoller.update(this.solver.time, dt, this.afterSeeds!.read(this.front.points), this.breaking.strength, this.breakerDepth());
     // The spilling lip's columns, after the lenses' step: what the next step's drawn whitewater and the snapshot read.
@@ -3340,11 +3359,24 @@ export class SurfZoneSimulation {
     return this.curl ? this.curl.writeCurls(into, this.spilling!, this.drawnHeight) : 0;
   }
 
-  /** The surface as drawn, for the curls' crests. */
-  private readonly drawnHeight = (x: number, z: number): number => this.heightAt(x, z);
+  /** The steep pocket's lanes (`POCKET_FLOATS`, `PocketMap`) as drawn and felt now; all 0 without it. Every crest record (the
+   * roller's table, the curls) stays in the sea's own place: the page moves what it draws there by the same map. */
+  writePocket(into: Float32Array): void {
+    if (this.pocket) into.set(this.pocket.lanes);
+    else into.fill(0);
+  }
+
+  /** The sea's own surface, for the curls' crests (with the steep pocket the page moves them with their water, as it moves the water). */
+  private readonly drawnHeight = (x: number, z: number): number => this.seaHeightAt(x, z);
 
   /** Water surface elevation, m, with any roller lens's top (S3); on dry land this is the bed. */
   heightAt(x: number, z: number): number {
+    // The steep pocket: the water drawn and felt at (x, z) is the sea's own from across shore (`PocketMap`).
+    return this.seaHeightAt(x, this.pocket?.live ? this.pocket.map.sourceZ(x, z) : z);
+  }
+
+  /** `heightAt` on the sea's own surface, before the steep pocket's map. */
+  private seaHeightAt(x: number, z: number): number {
     if (this.poolWave) return Math.max(this.bedAt(x, z), this.poolWave.surfaceAt(x, z));
     const surface = this.solver.sampleCentered(this.solver.h, x, z) + this.bedAt(x, z);
     return this.lip.carve(x, z, this.roller ? surface + this.roller.riseAt(x, z) : surface);

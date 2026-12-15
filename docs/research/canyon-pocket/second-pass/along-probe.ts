@@ -61,7 +61,7 @@ while (solver.time < end) {
         if (d !== 0) { const next = crestNear(x, crest.z, 1.5); if (Math.abs(next.z - crest.z) > 1.45) break; crest = next; }
         const s = section(x, crest); if (!s) break;
         const i = solver.cellIndex(x, crest.z);
-        rows.push({ d, x: r(x), cz: r(crest.z), y: r(crest.y, 3), ...s, rl: roller ? r(roller.riseAt(x, crest.z + 1)) : 0, br: r(solver.breakingStrength[i]), p: pocket ? r(pocket.read(x, crest.z)?.strength ?? 0) : 0 });
+        rows.push({ d, x: r(x), cz: r(crest.z), y: r(crest.y, 3), ...s, rl: roller ? r(roller.riseAt(x, crest.z + 1)) : 0, br: r(solver.breakingStrength[i]), p: pocket ? r(pocket.read(x, crest.z)?.squeeze ?? 0) : 0 });
       }
     }
     rows.sort((a: Any, b: Any) => a.d - b.d);

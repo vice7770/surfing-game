@@ -54,8 +54,23 @@ The cap holds the *foam* back (`SpillingFront.speedCap`) and not the sea's own b
 (`tipX`) is 27 to 35 m ahead of the foam, against 7 to 12 m without the cap. The wave loses height there with no white water
 on it: 1.74 m at the foam at 25.0 s, 1.49 m at 28.1 s.
 
-**4. Over all the moving foam it is still gentle.** In the first 20 s of that sea, all pieces of the right arm: 22, 19 and 18°
-at 0, 2 and 4 m, against 15° without the pocket. The order asks for 40, 35 and 28° at 2, 4 and 6 m.
+**4. Over the whole run the angle is close, and its spread is the fault.** *(Corrected 2026-12-15 by the orchestration, once
+the 120 s runs had finished. The first version of this point quoted the first 20 s of sea only: 22, 19 and 18°.)* Over
+24.1 to 144 s of that sea (1218 samples on 17 pieces of foam, the start peak's right arm), the half-way angle's median at 0, 2,
+4, 6 and 8 m is 31, 32, 31, 26 and 20°. Without the pocket it is 13, 15, 14, 14 and 13° (435 samples). So the first pass is
+about 8° short of the target at 2 m, 4° at 4 m and 2° at 6 m. At 2 m the lowest tenth is 14° and the highest tenth 39°. The
+flicker over the whole run, per 0.1 s: median 2.1° and 7.0° in one sample of twenty at 2 m, against 0.2° and 0.8° without the
+pocket.
+
+**5. On some waves the steep part is behind the foam's front.** *(Added 2026-12-15 by the orchestration, from the same run.)*
+- At 36.3 s the start peak's crest has two pieces of foam on the right arm: 1000011 with its front at x −123.5, and 1000012
+  with its front at x −131.1, further along.
+- The pocket's run takes the first one. That front stops at −123.5, where it meets the second. The run then follows the
+  second at 3.8 m/s at most, the speed that foam itself moves at, so it never makes up the gap.
+- From 37.5 to 45 s the steepest part sits 4 to 8 m behind 1000012's front, inside the foam, at 31°. At 2 m ahead the face is
+  16°, as if there were no pocket.
+- So one of that run's eight waves with 10 s or more of moving foam has no steep part where the surfer rides.
+- Pieces of foam at x −168 and beyond are the arm's far end, and are not counted as waves the pocket missed.
 
 Codex's four test suites pass (183 tests) and the types are clean. None of them can see faults 1 to 4.
 
@@ -111,6 +126,7 @@ README before you read any result, with any line you add. Don't move one after s
 | S4 | The order's 1 to 5: 40, 35 and 28° at 2, 4 and 6 m; 30° or more from 25 to 80 % of the height at 2 and 4 m; a bottom radius of 2 m or more; within 2° of the sea's own by 15 m; never over 55° and never folding | about 20° over all the foam |
 | S5 | The order's 15 to 17: no kick (2 % of strength and 4 cm a step, seen from the crest), volume within 0.5 %, crest and trough within 2 cm, drawn and felt within 1 mm, the surface's upward speed within 0.1 m/s | not shown on live waves |
 | S6 | Off is byte-identical, in the state and in the drawing, on the Canyon, the pool and the reef | to be shown on this build |
+| S7 | The pocket leads: on every wave of the right arm with 5 s or more of moving foam, the steepest section is never more than 1 m behind the leading front for longer than 1 s *(added 2026-12-15 by the orchestration)* | one wave of eight has it 4 to 8 m behind for 7.5 s |
 
 Give S4 for the moving foam after its first 3 s as well as for all of it, since the pocket has to grow.
 

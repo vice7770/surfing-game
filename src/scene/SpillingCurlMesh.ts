@@ -1,3 +1,4 @@
+import { pocketLook, pocketPars, pocketProgramKey, pocketVertexShift } from './water/pocketGlsl';
 import { keepCompiledUniforms } from './water/keptUniforms';
 import { BufferAttribute, BufferGeometry, DoubleSide, DynamicDrawUsage, Mesh, MeshPhysicalMaterial, Vector2, type Camera, type WebGLRenderer } from 'three';
 import { CURL_CAPACITY, CURL_FIELD, CURL_STRIDE, SPILLING_CURL, impactTime } from '../wave/SpillingCurl';
@@ -628,6 +629,12 @@ export class SpillingCurlMesh {
         .replace('#include <common>', `#include <common>\n${waterVertexPars}\n${curlVertexPars}`)
         .replace('#include <beginnormal_vertex>', curlBeginNormal)
         .replace('#include <begin_vertex>', curlBeginVertex);
+      // The steep pocket: the curl moves across shore with the crest it stands on.
+      if (pocketLook.on) {
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', `#include <common>\n${pocketPars}`)
+          .replace(curlBeginVertex, `${curlBeginVertex}\n${pocketVertexShift('vWaterWorld.xz')}`);
+      }
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', rich
           ? `#include <common>\n${waterFragmentPars}\n${richFragmentPars}\n${waterRipplePars}\n${waterSpecularPars}\n${waterGlitterPars}\n${waterChopMomentPars}\n${richReflectionPars}\n${curlFragmentPars}`
@@ -662,7 +669,7 @@ export class SpillingCurlMesh {
     };
     // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
     keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-spilling-curl-${this.look}${this.look === 'rich' ? `${glitterProgramKey()}${lookSwitchKey(['waterGlow', 'causticSun'])}${rippleKeepProgramKey()}` : ''}${hazeLandKey(hazeLandRoute('curl', this.look))}${rockBedProgramKey(this.rockCompiled)}`;
+    material.customProgramCacheKey = () => `breakline-spilling-curl-${this.look}${this.look === 'rich' ? `${glitterProgramKey()}${lookSwitchKey(['waterGlow', 'causticSun'])}${rippleKeepProgramKey()}` : ''}${hazeLandKey(hazeLandRoute('curl', this.look))}${rockBedProgramKey(this.rockCompiled)}${pocketProgramKey()}`;
     onGlitterChange(() => {
       if (this.look === 'rich') material.needsUpdate = true;
     });

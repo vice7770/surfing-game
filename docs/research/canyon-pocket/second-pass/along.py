@@ -3,7 +3,7 @@
 usage: python3 -I along.py <rows.jsonl> [...]
 Only moving foam (0.5 m/s or more along the wave) on faces of 1 m or more at the foam's front. `half-way` is the HUD's
 angle (the two-axis gradient) half-way up the face.
-  rises again   going away from the foam, 0 to 8 m, the most the half-way angle climbs back (0 = it only falls)
+  rises again   going away from the foam, 0 to 12 m, the most the half-way angle climbs back (0 = it only falls)
   flicker       how much the half-way angle at a fixed distance from the foam changes between two samples 0.05 to 0.11 s apart
 """
 import collections, json, statistics as st, sys
@@ -62,7 +62,7 @@ for path in sys.argv[1:]:
             print(f'   flicker at {a} m, deg a sample: median {st.median(flick[a]):.1f}, p95 {q(flick[a], .95):.1f}')
     again = []
     for d in keep:
-        v = [d['R'][x]['hh'] for x in range(0, 9) if x in d['R'] and d['R'][x]['hh'] is not None]
+        v = [d['R'][x]['hh'] for x in range(0, 13) if x in d['R'] and d['R'][x]['hh'] is not None]
         low, most = v[0], 0.0
         for a in v:
             low = min(low, a)

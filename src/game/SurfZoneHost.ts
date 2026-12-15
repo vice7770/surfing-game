@@ -1,3 +1,4 @@
+import { PocketMap } from '../wave/pocketMap';
 import type { RenderableSurfZone } from '../scene/PhysicalSurfaceSource';
 import { sampleSurfaceBed, sampleSurfaceHeight, type SurfaceGrid } from '../scene/WaterSurface';
 import { SurfZoneRunner, type RideRequest, type SurfZoneBuffers, type SurfZoneRunnerOptions, type SurfZoneStatus } from '../wave/SurfZoneRunner';
@@ -58,8 +59,16 @@ export abstract class SnapshotSampler {
   abstract readonly init: SurfZoneInit;
   abstract readonly snapshot: SurfZoneSnapshot;
 
+  /** The steep pocket's map over the snapshot's lanes (`PocketMap`), made at the first lookup of a sea that has it. */
+  private pocketMap?: PocketMap;
+
   heightAt(x: number, z: number): number {
     const { snapshot } = this;
+    // The steep pocket: the water drawn at (x, z) is the sea's own from across shore.
+    if (snapshot.pocket.length > 0) {
+      if (this.pocketMap?.lanes !== snapshot.pocket) this.pocketMap = new PocketMap(snapshot.pocket);
+      z = this.pocketMap.sourceZ(x, z);
+    }
     return carveAt(snapshot.tubes, snapshot.tubeCount, this.init.dx, x, z, sampleSurfaceHeight(snapshot.surface, this.init.grid, x, z));
   }
 
@@ -207,6 +216,15 @@ export class SnapshotSurfZone implements RenderableSurfZone {
     const { roller, rollerCount } = this.host.snapshot;
     into.set(roller.subarray(0, Math.min(roller.length, into.length)));
     return rollerCount;
+  }
+
+  /** The steep pocket's lanes (`POCKET_FLOATS`); `pocketOn` only where the sea has the pocket. */
+  get pocketOn(): boolean {
+    return this.host.snapshot.pocket.length > 0;
+  }
+
+  writePocket(into: Float32Array): void {
+    into.set(this.host.snapshot.pocket);
   }
 
   writeUniformBed(data: Float32Array): void {
