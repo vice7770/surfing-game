@@ -65,8 +65,9 @@ export abstract class SnapshotSampler {
   heightAt(x: number, z: number): number {
     const { snapshot } = this;
     // The steep pocket: the water drawn at (x, z) is the sea's own from across shore.
-    if (snapshot.pocket.length > 0) {
-      if (this.pocketMap?.lanes !== snapshot.pocket) this.pocketMap = new PocketMap(snapshot.pocket);
+    const lanes = snapshot.pocket;
+    if (lanes && lanes.length > 0) {
+      if (this.pocketMap?.lanes !== lanes) this.pocketMap = new PocketMap(lanes);
       z = this.pocketMap.sourceZ(x, z);
     }
     return carveAt(snapshot.tubes, snapshot.tubeCount, this.init.dx, x, z, sampleSurfaceHeight(snapshot.surface, this.init.grid, x, z));
@@ -220,7 +221,7 @@ export class SnapshotSurfZone implements RenderableSurfZone {
 
   /** The steep pocket's lanes (`POCKET_FLOATS`); `pocketOn` only where the sea has the pocket. */
   get pocketOn(): boolean {
-    return this.host.snapshot.pocket.length > 0;
+    return (this.host.snapshot.pocket?.length ?? 0) > 0;
   }
 
   writePocket(into: Float32Array): void {

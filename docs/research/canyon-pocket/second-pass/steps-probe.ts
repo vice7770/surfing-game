@@ -2,7 +2,9 @@
  * The steep pocket step by step on live waves (read-only, the processor's sea, 1/60 s steps): the order's 15 to 17 (pass line S5).
  * For every lane that squeezes (k over 0.05) of every run, each step:
  *   kick      how much the lane's squeeze changed, as a share of the full squeeze (FULL)
- *   seen      how far the felt surface moved at points that keep their place from the lane's half-height point
+ *   seen      how far the felt surface moved at points that keep their place from the lane's half-height point (`seenOver4cm`: how
+ *             many such readings moved over 4 cm; `events`: the first thirty at the half-height point itself, with the lane's squeeze
+ *             and how far its half-height point moved across shore in that step beyond the crest's own travel)
  *   speed     the upward speed the board is told at the step's end against the height's change at a fixed place over the step
  * and every `EVERY` steps:
  *   volume    the moved section's water over its bed against the sea's own, over the map's reach
@@ -38,7 +40,8 @@ const OFFSETS = [-1, -0.5, 0, 0.5, 1];
 interface Mark { k: number; pivot: number; h: number[]; hp: number[]; fixed: number[]; fixedPlain: number[]; hFixed: number[]; hFixedPlain: number[] }
 let before = new Map<string, Mark>();
 const rise = (water: PhysicalSurfWater, x: number, z: number): number => { const y = water.surfaceAt(x, z); water.sampleAt(x, y, z, sample); return sample.flowY; };
-const end = solver.time + SECONDS; let n = 0, lanes = 0; const wall = Date.now();
+const end = solver.time + SECONDS; let n = 0, lanes = 0, over = 0; const wall = Date.now();
+const events: unknown[] = [];
 while (solver.time < end) {
   sim.step(DT); n += 1;
   const now = new Map<string, Mark>();
@@ -61,6 +64,11 @@ while (solver.time < end) {
       if (was) {
         lists.kick.push(Math.abs(k - was.k) / FULL);
         OFFSETS.forEach((_, j) => {
+          // A move of over 4 cm in one step: counted, and the first thirty kept with the lane's own numbers.
+          if (Math.abs(mark.h[j] - was.h[j]) > 0.04) {
+            over += 1;
+            if (events.length < 30 && j === 2) events.push({ t: Math.round(solver.time * 1000) / 1000, x, move: Math.round(1000 * (mark.h[j] - was.h[j])) / 1000, k: Math.round(k * 100) / 100, pivot: Math.round((pivot - was.pivot) * 1000) / 1000, plain: Math.round(1000 * (mark.hp[j] - was.hp[j])) / 1000 });
+          }
           lists.seen.push(Math.abs(mark.h[j] - was.h[j]));
           lists.seenPlain.push(Math.abs(mark.hp[j] - was.hp[j]));
           // The height's change at the place fixed one step ago, against the speed the board is told there now.
@@ -94,7 +102,7 @@ while (solver.time < end) {
 }
 const q = (v: number[], p: number) => (v.length ? [...v].sort((a, b) => a - b)[Math.min(v.length - 1, Math.floor(p * v.length))] : null);
 const r = (v: number | null) => (v === null ? null : Math.round(v * 1e5) / 1e5);
-const out: Record<string, unknown> = { seed: SEED, seconds: SECONDS, steps: n, laneSteps: lanes, wall: Math.round((Date.now() - wall) / 1000) };
+const out: Record<string, unknown> = { seed: SEED, seconds: SECONDS, steps: n, laneSteps: lanes, wall: Math.round((Date.now() - wall) / 1000), seenOver4cm: over, events };
 for (const [name, v] of Object.entries(lists)) {
   out[name] = { n: v.length, p50: r(q(v, 0.5)), p95: r(q(v, 0.95)), p99: r(q(v, 0.99)), max: r(q(v, 1)) };
   if (name === 'volume') (out[name] as Any).min = r(q(v, 0));

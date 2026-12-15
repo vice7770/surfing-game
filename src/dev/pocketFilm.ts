@@ -59,10 +59,13 @@ export async function filmPocket(hooks: RecordingHooks, settings: PhysicalSettin
         }
         slots.push({ slot, lanes: lanesIn, most, at, pivot });
       }
-      const time = status.seaTime, crestZ = -106.75 + 5.6 * (time - 27.5);
+      // The view: from the beach side onto the strongest lane of the right arm's run (or of any run).
+      const time = status.seaTime;
+      const strongest = (slots as { most: number; at: number; pivot: number }[]).filter((entry) => entry.most > 0).sort((a, b) => (a.at < 0 ? 0 : 1) - (b.at < 0 ? 0 : 1) || b.most - a.most)[0];
+      const aimX = strongest ? strongest.at + (strongest.at < 0 ? 8 : -8) : -146, aimZ = strongest ? strongest.pivot : -90;
       const camera = new PerspectiveCamera(52, 16 / 9, 0.1, 3000);
-      camera.position.set(-146, 10, crestZ + 46);
-      camera.lookAt(-146, 0, crestZ);
+      camera.position.set(aimX, 8, aimZ + 34);
+      camera.lookAt(aimX, 0, aimZ);
       camera.updateMatrixWorld();
       hooks.render(1 / FPS, camera);
       const blob = await new Promise<Blob | null>((resolve) => hooks.canvas.toBlob(resolve, 'image/jpeg', 0.95));

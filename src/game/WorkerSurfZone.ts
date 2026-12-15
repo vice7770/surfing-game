@@ -61,7 +61,7 @@ function emptyLike(snapshot: SurfZoneBuffers): SurfZoneBuffers {
     rollerLook: new Float32Array(snapshot.rollerLook.length),
     curl: new Float32Array(snapshot.curl.length),
     curlCount: 0,
-    pocket: new Float32Array(snapshot.pocket.length),
+    pocket: new Float32Array(snapshot.pocket?.length ?? 0),
     zone: new Float32Array(snapshot.zone.length),
     zoneCount: 0,
     ...(snapshot.thrownPoints && snapshot.thrownTriangles ? {
