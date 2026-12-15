@@ -5,6 +5,31 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-15, about 12:05 UTC (surfer track): 3.9z phase 1 is back and reviewed, and waits for the orchestration's review. Nothing has gone to Vicente.**
+  - **Where:** `claude/rider-water`, the builder's bcfa6650 and my review 4effa344 (`docs/research/stability/rider-water/REVIEW.md`, my reader in `review/`).
+    - Nothing under `src` changed. The one bench change is the read-only key `WETROW`. Its one small run was seed 1, `hisway:climb`.
+    - R0 holds: 3.9w's rows are today's game on that seed.
+  - **Answers, after my review:**
+    1. **Compress balance:**
+       - Held straight, it never gives out: 0 of 109 rides on each Compress drive.
+       - It gives out in the hard turns: the climbs' up turn and turn down (12 of 30 rides each), and a full lock held 2 s (11 and 7 of 30).
+       - The capture point leaves the feet, carried mostly by the body's speed across them, measured against the board at the feet.
+       - The water's push is at most 4 %.
+    2. **The turn at full stick:**
+       - 18–22° in 1.5 s, with peaks of 42–56°/s.
+       - The body reaches about half the 50° asked.
+       - The rider's yaw moment is matched by the hull's pressure and the fins.
+       - The speed is kept.
+       - This is 3.9h's chain and the first turn he closed with "Stop here" (3.9s).
+    3. **The legs in the water:** neither a push nor a torque. My correction: their drag is mostly the last half second of a fall. For example, 311 of 437 wet leg-steps in the turn down come within 0.5 s of the fall.
+  - **My corrections to the builder:**
+    - the wet legs are mostly the falling half second;
+    - with the hollow open, the legs are wet because there is no air path at their station, not because the sphere reaches below the deck plane (0 of 109);
+    - "mostly", not "only", in the hard turns;
+    - the hand-back's 113 should be 109.
+  - **The open lead,** the orchestration's call: in the hard turns, is the body's speed across the feet its own lean, or the board under it? It touches the ankle ruling and 3.9w's closure.
+  - **How the Surfer Moves:** its edits wait for the orchestration's review.
+  - **Records:** consult log `claude/the-record` 29036384.
 - **Status, 2026-12-15, about 11:35 UTC (surfer track): 3.9z is re-aimed at his word, before any registration was committed. It now asks about the balance with Compress and the turn at full stick first. The rider's legs and body in the water are one candidate cause for both.**
   - **His words,** about 11:20 UTC, with W5's chart, relayed by the orchestration: "are you under the idea that the speed and standing up on the board are related? The speed is one issue related to the wave speed that provides, balance needs to be worked on. As you know compress balance and turning speed need work. What are you doing and what are the next plans".
   - **The orchestration's reading:**
