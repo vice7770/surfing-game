@@ -1,0 +1,206 @@
+# W5 A2: 3444 steps from 50 rides; scripts ['hisway:climb', 'hisway:climb1']; tS >= 0.5; standing, attached, fv 1
+# closure |R|/Mg over all steps: p50 0.0011  p90 0.0026  max 0.0089
+# G: |res| km/h/s p50 0.015 p90 0.037; |f-row rate - b-row rate| p50 0.064 p90 0.145
+# W: |res| km/h/s p50 0.015 p90 0.038; |f-row rate - b-row rate| p50 0.063 p90 0.150
+
+## pointing down the fall line (psi < 30 deg) -- HUD speed over the ground (km/h each second; step means, median of the measured rate)
+ m ahead  steps rides  slope   psi  rail  km/h    med   mean  drive   hull   rail   fins  water  other  rider    res  sum-f
+-99-0        18     4   1.7°   14° 17.3°  13.6   +3.0   -1.3   +0.7   -4.4   -0.0   -0.1   -5.5   +0.0   +8.0   -0.0  -0.00
+  0-1       179    10  16.9°    6° 23.1°  14.0   -9.8   -9.1   +8.5   -5.6   -0.0   -0.1  -10.8   +0.0   -1.1   +0.0  -0.00
+  1-2       149    10  17.2°    4°  9.1°  16.8   -6.0   -6.3  +13.2  -11.1   -0.0   -0.0   -7.9   +0.0   -0.5   -0.0  +0.00
+  2-4       557    16  17.0°    3°  2.2°  25.5   -4.5   +4.6  +10.4   -6.7   -0.0   -0.3   -2.4   -0.0   +3.6   +0.0  +0.00
+  4-6      1034    32  11.5°    2°  1.3°  34.4   -4.6   +4.7   +6.9   -1.2   -0.0   -0.7   -0.1   +0.0   -0.3   -0.0  -0.00
+  6-9       578    23   6.6°    3°  2.1°  37.0   -3.1   +2.4   +3.8   -1.2   -0.0   -0.8   -0.0   +0.0   +0.8   +0.0  +0.00
+  9-14      200     5   1.4°    8° 19.6°  33.0   -4.3   -5.0   +1.1   -5.9   -0.0   -0.9   -0.1   +0.0   +0.8   -0.0  -0.00
+ 14-99        0
+
+## angled from the fall line (psi >= 30 deg) -- HUD speed over the ground (km/h each second; step means, median of the measured rate)
+ m ahead  steps rides  slope   psi  rail  km/h    med   mean  drive   hull   rail   fins  water  other  rider    res  sum-f
+-99-0       362    16  16.7°  164° 37.0°  11.7   -7.2   -4.9   -5.4   -1.5   -0.0   -0.3   -1.3   +0.0   +3.6   +0.0  -0.00
+  0-1         4     4   2.1°   57° 18.3°  13.2   -7.4   -7.4   -0.0   -3.5   -0.0   -0.2   -6.3   +0.0   +2.6   -0.0  +0.02
+  1-2         0
+  2-4         0
+  4-6        26     3  10.1°   91° 15.6°  11.6  -10.6  -12.2   +0.8   -5.7   -0.1   -0.6   -3.8   +0.0   -2.8   +0.0  +0.00
+  6-9        87     6   4.2°  119°  2.9°  20.9  -19.2  -11.2   -1.6   -3.7   -0.0   -0.7   -1.6   +0.0   -3.6   +0.0  +0.00
+  9-14      250     5   0.7°   96° 32.6°  30.1   -6.6   -9.7   -0.7   -6.0   -0.0   -0.5   -0.7   +0.0   -1.7   -0.0  +0.00
+ 14-99        0
+
+## angled, rail < 10 deg -- HUD speed over the ground (km/h each second; step means, median of the measured rate)
+ m ahead  steps rides  slope   psi  rail  km/h    med   mean  drive   hull   rail   fins  water  other  rider    res  sum-f
+-99-0        52     5  20.3°  156°  6.9°  11.4  -10.6   -9.3   -5.9   -0.7   -0.0   -0.2   +1.2   +0.0   -3.8   +0.0  -0.01
+  0-1         0
+  1-2         0
+  2-4         0
+  4-6         3     1   9.0°  110°  6.3°  11.1   +8.6  +10.3   -1.8   -8.9   -0.1   -0.2   -5.2   +0.0  +26.5   -0.0  +0.05
+  6-9        70     5   3.9°  158°  2.1°  36.9  -13.4   -6.9   -1.7   -2.6   -0.0   -0.9   -0.7   +0.0   -1.0   +0.0  +0.00
+  9-14       31     3   2.6°  178°  3.6°  31.7   -0.2   -0.3   -3.0   -1.7   -0.0   -0.7   +0.0   +0.0   +5.2   -0.0  -0.00
+ 14-99        0
+
+## angled, rail >= 10 deg -- HUD speed over the ground (km/h each second; step means, median of the measured rate)
+ m ahead  steps rides  slope   psi  rail  km/h    med   mean  drive   hull   rail   fins  water  other  rider    res  sum-f
+-99-0       310    16  15.9°  164° 42.4°  11.8   -6.1   -4.2   -5.3   -1.7   -0.0   -0.3   -1.8   +0.0   +4.9   +0.0  +0.00
+  0-1         4     4   2.1°   57° 18.3°  13.2   -7.4   -7.4   -0.0   -3.5   -0.0   -0.2   -6.3   +0.0   +2.6   -0.0  +0.02
+  1-2         0
+  2-4         0
+  4-6        23     3  10.3°   86° 15.9°  12.1  -13.7  -15.1   +1.1   -5.3   -0.1   -0.7   -3.6   +0.0   -6.6   +0.0  -0.00
+  6-9        17     3   4.8°  114° 22.4°  16.5  -29.5  -28.8   -0.9   -8.2   -0.0   -0.1   -5.4   +0.0  -14.1   +0.0  -0.00
+  9-14      219     4   0.6°   93° 36.1°  30.0   -6.9  -11.1   -0.4   -6.6   -0.0   -0.5   -0.8   +0.0   -2.7   -0.0  +0.00
+ 14-99        0
+
+## pointing down the fall line (psi < 30 deg) -- speed through the water (km/h each second; step means, median of the measured rate)
+ m ahead  steps rides  slope   psi  rail  km/h    med   mean  drive   hull   rail   fins  water  other  rider   flow    res  sum-f
+-99-0        18     4   1.7°   14° 17.3°   2.6   -0.7   -2.0   +0.7   -4.2   -0.0   -0.1   -5.0   +0.0   +7.4   -0.8   -0.0  -0.02
+  0-1       179    10  16.9°    6° 23.1°   3.5   -8.8   -9.0   +8.2   -5.4   -0.0   -0.1  -10.3   +0.0   -0.2   -1.2   +0.0  +0.00
+  1-2       149    10  17.2°    4°  9.1°   7.7   -8.0   -7.7  +12.6  -10.9   -0.0   -0.0   -7.8   +0.0   -0.3   -1.3   -0.0  +0.00
+  2-4       557    16  17.0°    3°  2.2°  18.7   -5.2   +5.2   +9.5   -6.4   +0.0   -0.2   -2.3   -0.0   +4.0   +0.6   +0.0  +0.00
+  4-6      1034    32  11.5°    2°  1.3°  29.5   +0.6   +9.2   +6.9   -1.1   -0.0   -0.6   -0.1   +0.0   -0.2   +4.3   -0.0  -0.00
+  6-9       578    23   6.6°    3°  2.1°  35.0   +1.6   +7.2   +3.7   -1.2   -0.0   -0.9   -0.0   +0.0   +0.8   +4.8   +0.0  +0.00
+  9-14      200     5   1.4°    8° 19.6°  35.9   -4.1   -5.1   +1.1   -6.7   -0.0   -0.9   -0.1   +0.0   +0.6   +0.8   -0.0  +0.00
+ 14-99        0
+
+## angled from the fall line (psi >= 30 deg) -- speed through the water (km/h each second; step means, median of the measured rate)
+ m ahead  steps rides  slope   psi  rail  km/h    med   mean  drive   hull   rail   fins  water  other  rider   flow    res  sum-f
+-99-0       362    16  16.7°  164° 37.0°   2.6   -1.6   -1.1   -2.4   -1.4   -0.1   -0.5   -1.9   +0.0   +5.1   -0.0   -0.0  +0.00
+  0-1         4     4   2.1°   57° 18.3°   3.3   -5.4   -5.4   +0.2   -3.4   -0.0   -0.3   -6.0   +0.0   +4.8   -0.7   -0.0  -0.00
+  1-2         0
+  2-4         0
+  4-6        26     3  10.1°   91° 15.6°  10.7   -9.3   -8.6   -0.6   -6.8   -0.1   -0.5   -4.0   +0.0   -0.5   +3.9   +0.0  +0.01
+  6-9        87     6   4.2°  119°  2.9°  19.5  -14.4   -8.6   -1.6   -3.8   -0.0   -0.8   -1.6   +0.0   -3.5   +2.8   +0.0  -0.00
+  9-14      250     5   0.7°   96° 32.6°  31.7   -8.9  -12.2   -0.7   -8.0   -0.0   -0.6   -0.7   +0.0   -2.0   -0.1   -0.0  +0.00
+ 14-99        0
+
+## angled, rail < 10 deg -- speed through the water (km/h each second; step means, median of the measured rate)
+ m ahead  steps rides  slope   psi  rail  km/h    med   mean  drive   hull   rail   fins  water  other  rider   flow    res  sum-f
+-99-0        52     5  20.3°  156°  6.9°   4.5   -0.2   -1.9   -2.3   -0.7   -0.1   -0.3   -0.5   +0.0   +2.0   +0.0   -0.0  -0.00
+  0-1         0
+  1-2         0
+  2-4         0
+  4-6         3     1   9.0°  110°  6.3°  10.5   +0.6   +0.9   -2.9   -9.6   -0.0   -0.1   -5.2   +0.0  +13.7   +5.1   -0.0  +0.01
+  6-9        70     5   3.9°  158°  2.1°  33.1  -11.1   -3.9   -1.8   -2.5   -0.0   -0.9   -0.7   +0.0   -0.7   +2.7   -0.0  -0.00
+  9-14       31     3   2.6°  178°  3.6°  33.4   +0.2   +0.0   -3.0   -1.7   -0.0   -0.8   +0.0   +0.0   +5.9   -0.3   -0.0  +0.00
+ 14-99        0
+
+## angled, rail >= 10 deg -- speed through the water (km/h each second; step means, median of the measured rate)
+ m ahead  steps rides  slope   psi  rail  km/h    med   mean  drive   hull   rail   fins  water  other  rider   flow    res  sum-f
+-99-0       310    16  15.9°  164° 42.4°   2.5   -2.0   -0.9   -2.4   -1.5   -0.0   -0.5   -2.2   +0.0   +5.7   -0.0   -0.0  +0.00
+  0-1         4     4   2.1°   57° 18.3°   3.3   -5.4   -5.4   +0.2   -3.4   -0.0   -0.3   -6.0   +0.0   +4.8   -0.7   -0.0  -0.00
+  1-2         0
+  2-4         0
+  4-6        23     3  10.3°   86° 15.9°  10.8  -10.2   -9.9   -0.3   -6.4   -0.1   -0.6   -3.8   +0.0   -2.3   +3.7   +0.0  +0.01
+  6-9        17     3   4.8°  114° 22.4°  15.2  -28.9  -27.8   -0.9   -9.1   -0.0   -0.2   -5.5   +0.0  -15.2   +3.3   +0.0  -0.00
+  9-14      219     4   0.6°   93° 36.1°  31.6   -9.1  -13.9   -0.4   -8.9   -0.0   -0.6   -0.8   +0.0   -3.1   -0.1   +0.0  +0.00
+ 14-99        0
+
+## speed map angle >= 30 deg (wave frame, as the orchestration binned) -- HUD speed over the ground (km/h each second; step means, median of the measured rate)
+ m ahead  steps rides  slope   psi  rail  km/h    med   mean  drive   hull   rail   fins  water  other  rider    res  sum-f
+-99-0         9     1  24.7°  146°  9.8°  12.9   -9.9  -12.4   -3.2   +0.2   -0.1   -0.6   +0.7   +0.0   -9.4   -0.0  +0.02
+  0-1         0
+  1-2         0
+  2-4         0
+  4-6        23     2  10.3°   97° 15.1°  11.1   -8.9  -14.0   +0.2   -6.0   -0.1   -0.6   -4.1   +0.0   -3.4   +0.0  +0.00
+  6-9        44     3   4.9°  108°  5.2°  16.3  -21.3  -18.2   -0.9   -7.8   -0.1   -0.6   -3.2   +0.0   -5.8   +0.0  +0.00
+  9-14      159     3   0.6°   68° 48.6°  28.2   -9.7  -12.4   +0.1   -7.5   -0.1   -0.4   -1.2   +0.0   -3.3   -0.0  -0.00
+ 14-99        0
+
+## speed map angle < 30 deg (wave frame) -- HUD speed over the ground (km/h each second; step means, median of the measured rate)
+ m ahead  steps rides  slope   psi  rail  km/h    med   mean  drive   hull   rail   fins  water  other  rider    res  sum-f
+-99-0       371    16  15.9°  163° 36.5°  11.8   -6.7   -4.5   -5.1   -1.7   -0.0   -0.3   -1.6   +0.0   +4.2   +0.0  -0.00
+  0-1       183    12  16.7°    6° 22.0°  13.9   -9.8   -9.1   +8.3   -5.6   -0.0   -0.1  -10.7   +0.0   -1.0   +0.0  -0.00
+  1-2       149    10  17.2°    4°  9.1°  16.8   -6.0   -6.3  +13.2  -11.1   -0.0   -0.0   -7.9   +0.0   -0.5   -0.0  +0.00
+  2-4       557    16  17.0°    3°  2.2°  25.5   -4.5   +4.6  +10.4   -6.7   -0.0   -0.3   -2.4   -0.0   +3.6   +0.0  +0.00
+  4-6      1037    32  11.5°    2°  1.4°  34.4   -4.6   +4.7   +6.9   -1.2   -0.0   -0.7   -0.1   +0.0   -0.3   -0.0  -0.00
+  6-9       621    23   6.4°    4°  2.1°  37.1   -3.4   +2.0   +3.3   -1.1   -0.0   -0.8   -0.0   +0.0   +0.6   +0.0  +0.00
+  9-14      291     6   1.5°   12° 19.8°  32.7   -4.5   -5.0   +0.1   -5.1   -0.0   -0.8   -0.0   +0.0   +0.9   -0.0  +0.00
+ 14-99        0
+
+## drive check (HUD): mean measured drive against g sin(theta) cos(psi), km/h each second
+-99-0    angled n   362  drive  -5.38  g sin cos  -8.69
+  0-1      down n   179  drive  +8.48  g sin cos  +9.92
+  1-2      down n   149  drive +13.19  g sin cos +12.06
+  2-4      down n   557  drive +10.40  g sin cos +10.49
+  4-6      down n  1034  drive  +6.91  g sin cos  +7.03
+  4-6    angled n    26  drive  +0.79  g sin cos  +0.42
+  6-9      down n   578  drive  +3.75  g sin cos  +3.86
+  6-9    angled n    87  drive  -1.59  g sin cos  -1.41
+  9-14     down n   200  drive  +1.09  g sin cos  +1.06
+  9-14   angled n   250  drive  -0.72  g sin cos  -0.75
+
+## break-even slope per ride: angled (psi >= 30 deg), 0-2 m ahead (4 rides)
+   seed         script wave steps  km/h   psi  rail  slope   drag    net   asin   atan
+ big_s2   hisway:climb    8     1  13.2   69° 16.9°   2.3°   10.3   -1.5   53.6   38.8
+ big_s2  hisway:climb1    8     1  13.2   69° 16.9°   2.3°   10.3   -1.5   53.6   38.8
+ big_s5   hisway:climb    1     1  13.2   45° 19.7°   2.0°    9.7  -13.4   22.7   21.1
+ big_s5  hisway:climb1    1     1  13.2   45° 19.7°   2.0°    9.7  -13.4   22.7   21.1
+   median 38.1 deg; 2 of 4 rides need more than 25 deg; median drag 10.0 km/h/s
+
+## break-even slope per ride: angled (psi >= 30 deg), 0-1 m ahead (4 rides)
+   seed         script wave steps  km/h   psi  rail  slope   drag    net   asin   atan
+ big_s2   hisway:climb    8     1  13.2   69° 16.9°   2.3°   10.3   -1.5   53.6   38.8
+ big_s2  hisway:climb1    8     1  13.2   69° 16.9°   2.3°   10.3   -1.5   53.6   38.8
+ big_s5   hisway:climb    1     1  13.2   45° 19.7°   2.0°    9.7  -13.4   22.7   21.1
+ big_s5  hisway:climb1    1     1  13.2   45° 19.7°   2.0°    9.7  -13.4   22.7   21.1
+   median 38.1 deg; 2 of 4 rides need more than 25 deg; median drag 10.0 km/h/s
+
+## break-even slope per ride: angled (psi >= 30 deg), 1-2 m ahead (0 rides)
+
+## break-even slope per ride: angled (psi >= 30 deg), 2-4 m ahead (0 rides)
+
+## break-even slope per ride: angled (psi >= 30 deg), 4-6 m ahead (3 rides)
+   seed         script wave steps  km/h   psi  rail  slope   drag    net   asin   atan
+ big_s2  hisway:climb1    5    19  11.0  100° 15.8°  10.9°   12.3  -17.9    >90    nan
+ big_s3   hisway:climb    6     5  28.9   31° 14.1°   9.9°    3.7  +11.0    7.0    7.0
+ big_s4   hisway:climb    1     2  29.6   30° 17.0°   9.8°    6.6  -16.0   12.5   12.2
+   median 12.5 deg; 1 of 3 rides need more than 25 deg; median drag 6.6 km/h/s
+
+## break-even slope per ride: angled (psi >= 30 deg), 6-9 m ahead (6 rides)
+   seed         script wave steps  km/h   psi  rail  slope   drag    net   asin   atan
+ big_s1  hisway:climb1   11     1  20.9  120° 79.5°   4.2°   58.8  -68.3    >90    nan
+ big_s2   hisway:climb   12    19  38.4  171°  2.7°   4.5°    0.1   +1.4    >90    nan
+ big_s2  hisway:climb1    5    24  15.0  112°  4.2°   5.3°   15.1  -19.8    >90    nan
+ big_s2  hisway:climb1   12     7  39.0  140°  6.3°   0.8°    0.4   -8.6    >90    nan
+ big_s2  hisway:climb1   13    17  37.5  139°  1.3°   3.2°    0.5   -7.8    >90    nan
+ big_s4  hisway:climb1    3    19  17.6   93°  5.2°   3.3°    4.8  -13.7    >90    nan
+   median inf deg; 6 of 6 rides need more than 25 deg; median drag 2.6 km/h/s
+
+## break-even slope per ride: angled (psi >= 30 deg), 9-14 m ahead (5 rides)
+   seed         script wave steps  km/h   psi  rail  slope   drag    net   asin   atan
+ big_s1  hisway:climb1    6    44  31.1  147° 16.9°   4.0°    4.5   -6.1    >90    nan
+ big_s1  hisway:climb1   11    35  28.0   77° 65.5°   0.5°   12.1  -14.3    >90   57.2
+ big_s2  hisway:climb1    5    51  28.8   75° 42.1°   0.4°    8.2  -14.8   62.7   41.6
+ big_s2  hisway:climb1   13    15  35.4  179°  1.8°   9.5°    0.5  -11.8    >90    nan
+ big_s4  hisway:climb1    3   105  30.4   86° 27.5°   0.6°    7.5   -7.0    >90   70.3
+   median inf deg; 5 of 5 rides need more than 25 deg; median drag 7.5 km/h/s
+
+## break-even slope per ride: angled, rail < 10 deg, 0-2 m ahead (0 rides)
+
+## break-even slope per ride: angled, rail >= 10 deg, 0-2 m ahead (4 rides)
+   seed         script wave steps  km/h   psi  rail  slope   drag    net   asin   atan
+ big_s2   hisway:climb    8     1  13.2   69° 16.9°   2.3°   10.3   -1.5   53.6   38.8
+ big_s2  hisway:climb1    8     1  13.2   69° 16.9°   2.3°   10.3   -1.5   53.6   38.8
+ big_s5   hisway:climb    1     1  13.2   45° 19.7°   2.0°    9.7  -13.4   22.7   21.1
+ big_s5  hisway:climb1    1     1  13.2   45° 19.7°   2.0°    9.7  -13.4   22.7   21.1
+   median 38.1 deg; 2 of 4 rides need more than 25 deg; median drag 10.0 km/h/s
+
+## break-even slope per ride: angled, rail < 10 deg, 2-4 m ahead (0 rides)
+
+## break-even slope per ride: angled, rail >= 10 deg, 2-4 m ahead (0 rides)
+
+## break-even slope per ride: angled, rail < 10 deg, 4-9 m ahead (5 rides)
+   seed         script wave steps  km/h   psi  rail  slope   drag    net   asin   atan
+ big_s2   hisway:climb   12    19  38.4  171°  2.7°   4.5°    0.1   +1.4    >90    nan
+ big_s2  hisway:climb1    5    17  13.2  109°  1.7°   6.9°   14.7  -12.1    >90    nan
+ big_s2  hisway:climb1   12     7  39.0  140°  6.3°   0.8°    0.4   -8.6    >90    nan
+ big_s2  hisway:climb1   13    17  37.5  139°  1.3°   3.2°    0.5   -7.8    >90    nan
+ big_s4  hisway:climb1    3    13  18.0   89°  3.8°   2.7°    5.5   -6.0    >90   81.4
+   median inf deg; 5 of 5 rides need more than 25 deg; median drag 0.5 km/h/s
+
+## break-even slope per ride: angled, rail >= 10 deg, 4-9 m ahead (5 rides)
+   seed         script wave steps  km/h   psi  rail  slope   drag    net   asin   atan
+ big_s1  hisway:climb1   11     1  20.9  120° 79.5°   4.2°   58.8  -68.3    >90    nan
+ big_s2  hisway:climb1    5    26  12.3  105° 16.4°  10.1°   13.3  -23.4    >90    nan
+ big_s3   hisway:climb    6     5  28.9   31° 14.1°   9.9°    3.7  +11.0    7.0    7.0
+ big_s4   hisway:climb    1     2  29.6   30° 17.0°   9.8°    6.6  -16.0   12.5   12.2
+ big_s4  hisway:climb1    3     6  15.8  102° 24.6°   5.9°    3.2  -30.5    >90    nan
+   median inf deg; 3 of 5 rides need more than 25 deg; median drag 6.6 km/h/s
+
+## break-even slope per ride: speed map angle >= 30 deg (wave frame), 0-2 m ahead (0 rides)

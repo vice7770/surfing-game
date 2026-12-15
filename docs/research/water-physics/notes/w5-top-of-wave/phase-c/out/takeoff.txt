@@ -1,0 +1,75 @@
+
+### hisway
+| count | off | ref | half |
+|---|---|---|---|
+| waves | 71 | 69 | 70 |
+| catches | 32 | 30 | 33 |
+| stands | 30 | 25 | 23 |
+| fall <= 2 s | 7 | 8 | 4 |
+| lost in pop-up | 2 | 5 | 10 |
+| falls after stand | 25 | 22 | 21 |
+| held 8 s | 5 | 3 | 2 |
+| cause balance | 24 | 21 | 18 |
+| cause foot slip | 0 | 3 | 1 |
+| cause impact | 0 | 0 | 1 |
+| cause lost board | 3 | 8 | 11 |
+
+### none:straight
+| count | off | ref | half |
+|---|---|---|---|
+| waves | 71 | 69 | 70 |
+| catches | 32 | 30 | 33 |
+| stands | 30 | 25 | 23 |
+| fall <= 2 s | 6 | 8 | 4 |
+| lost in pop-up | 2 | 5 | 10 |
+| falls after stand | 25 | 23 | 22 |
+| held 8 s | 5 | 2 | 1 |
+| cause balance | 25 | 21 | 20 |
+| cause foot slip | 0 | 3 | 1 |
+| cause impact | 0 | 0 | 1 |
+| cause lost board | 2 | 9 | 10 |
+
+### compress:straight
+| count | off | ref | half |
+|---|---|---|---|
+| waves | 71 | 69 | 70 |
+| catches | 32 | 30 | 33 |
+| stands | 30 | 25 | 23 |
+| fall <= 2 s | 7 | 8 | 4 |
+| lost in pop-up | 2 | 5 | 10 |
+| falls after stand | 25 | 22 | 21 |
+| held 8 s | 5 | 3 | 2 |
+| cause balance | 24 | 19 | 18 |
+| cause foot slip | 0 | 3 | 1 |
+| cause impact | 0 | 0 | 1 |
+| cause lost board | 3 | 10 | 11 |
+
+### hisway:climb
+| count | off | ref | half |
+|---|---|---|---|
+| waves | 71 | 69 | 70 |
+| catches | 32 | 30 | 33 |
+| stands | 30 | 25 | 23 |
+| fall <= 2 s | 6 | 21 | 5 |
+| lost in pop-up | 2 | 5 | 10 |
+| falls after stand | 29 | 25 | 23 |
+| held 8 s | 1 | 0 | 0 |
+| cause balance | 30 | 25 | 22 |
+| cause foot slip | 0 | 3 | 1 |
+| cause impact | 0 | 0 | 1 |
+| cause lost board | 1 | 7 | 9 |
+
+### hisway:climb1
+| count | off | ref | half |
+|---|---|---|---|
+| waves | 71 | 69 | 70 |
+| catches | 32 | 30 | 33 |
+| stands | 30 | 25 | 23 |
+| fall <= 2 s | 6 | 19 | 4 |
+| lost in pop-up | 2 | 5 | 10 |
+| falls after stand | 30 | 25 | 23 |
+| held 8 s | 0 | 0 | 0 |
+| cause balance | 31 | 24 | 21 |
+| cause foot slip | 0 | 3 | 1 |
+| cause impact | 0 | 0 | 1 |
+| cause lost board | 1 | 8 | 10 |

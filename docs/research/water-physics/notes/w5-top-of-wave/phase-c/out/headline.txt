@@ -1,0 +1,40 @@
+## Headline: angled boards (psi >= 30 deg), median HUD rate, km/h each second: by steps (n steps) / by rides (n rides)
+| bin | off | ref | half |
+|---|---|---|---|
+| 0-1 m | -1.8 (n 42) / -0.2 (n 4) | -7.4 (n 4) / -7.4 (n 4) | +1.2 (n 2) / +1.2 (n 2) |
+| 1-2 m | -1.5 (n 41) / -3.8 (n 2) | n 0 | n 0 |
+
+## Beside it: pointing-down boards (psi < 30 deg) at 0-1 and 1-2 m, same measure
+| bin | off | ref | half |
+|---|---|---|---|
+| 0-1 m | -3.9 (n 205) / -3.6 (n 6) | -9.8 (n 179) / -7.5 (n 10) | -9.5 (n 83) / -9.2 (n 4) |
+| 1-2 m | +3.2 (n 333) / +5.0 (n 7) | -6.0 (n 149) / -7.5 (n 10) | -3.6 (n 200) / -3.6 (n 6) |
+
+## The felt slope at the board (theta, deg, step median) and the drive (km/h each second), by bin and heading
+| bin | heading | off | ref | half |
+|---|---|---|---|---|
+| 0-1 m | psi < 30 | 4.1 deg, drive +2.4 | 16.9 deg, drive +8.0 | 9.1 deg, drive +4.6 |
+| 0-1 m | psi >= 30 | 3.5 deg, drive +1.3 | 2.1 deg, drive -0.0 | 4.0 deg, drive +2.4 |
+| 1-2 m | psi < 30 | 13.4 deg, drive +7.6 | 17.2 deg, drive +11.2 | 14.4 deg, drive +8.5 |
+| 1-2 m | psi >= 30 | 10.6 deg, drive +3.8 | - | - |
+| 2-4 m | psi < 30 | 18.2 deg, drive +9.3 | 17.0 deg, drive +11.0 | 18.1 deg, drive +10.6 |
+| 2-4 m | psi >= 30 | 17.5 deg, drive +5.8 | - | 18.1 deg, drive +4.9 |
+
+## The static what-if on each arm's own rows: the drive of the reference top (phase A §4, the advisor's d 3.2 H 2.2 T 14 slopes)
+## in place of the measured drive, every other term as measured; step medians, km/h each second
+| bin | heading | off measured / what-if | ref measured / what-if | half measured / what-if |
+|---|---|---|---|---|
+| 0-1 m | psi < 30 | -3.9 / +2.8 (n 205) | -9.8 / -10.5 (n 179) | -9.5 / -4.4 (n 83) |
+| 0-1 m | psi >= 30 | -1.8 / +1.8 (n 42) | -7.4 / -7.2 (n 4) | +1.2 / +1.0 (n 2) |
+| 1-2 m | psi < 30 | +3.2 / +7.8 (n 333) | -6.0 / -6.2 (n 149) | -3.6 / +0.8 (n 200) |
+| 1-2 m | psi >= 30 | -1.5 / +3.8 (n 41) | - | - |
+
+## Rides that come back to the top: a standing step 0-2 m ahead of the crest after the turn (tS >= 2.0)
+   off: 4 of 56 rides (4 of them angled there); steps at 0-2 m after the turn: 123
+   ref: 2 of 50 rides (0 of them angled there); steps at 0-2 m after the turn: 38
+   half: 0 of 46 rides (0 of them angled there); steps at 0-2 m after the turn: 0
+
+## The water on the rider (body + hands, of which legs), angled boards at 0-2 m, km/h each second (step means)
+   off: water -0.4, legs -0.3, hull -4.8, rail -0.0 (n 83)
+   ref: water -6.3, legs -3.4, hull -3.5, rail -0.0 (n 4)
+   half: water -12.2, legs -2.4, hull -1.8, rail -0.0 (n 2)
