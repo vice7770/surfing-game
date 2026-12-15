@@ -1,0 +1,53 @@
+# Why the body stops on the way into a turn
+
+*The coordinator (Claude Opus 5.5), 2026-12-15, 22:42 UTC. Vicente's words behind it: "compress balance and turning speed need work". A measurement: nothing under
+`src/` changes. Today's game: Vicente's address, the Canyon on Big, Compress held, full stick for 2 s from 1.0 s after the stand.*
+
+**[M]** measured in a ride, **[C]** computed from saved rows, no ride.
+
+## The pause [M]
+
+Seas 1 to 5, 46 turns, the felt-lean round's control. The stick's lean reaches 50° after 0.6 s. The body is at 20° at +0.7 s, 25° at +1.0 s, 28° at +1.2 s and
+31° at +1.5 s; it reaches 40° a median 1.81 s after the stick (36 of 46 rides). On the balance's own picture, with the same stick and speed, it is at 42° by +1.0 s [C]. The late pace
+(`?entryPace=late-compress`) puts the body 5 to 6° further at +0.5 s, and then it stops in the same place.
+
+## How it was measured
+
+`pulse.ts` (`PULSE=<json>`) does two things on a recorded sea.
+- **Test pushes.** A copy of a rider gets its original's own commands plus one small push for 0.1 s, and the balance's picture gets the same push beside it.
+  The two differ by the board's and the body's real answer and nothing else. The check: 318 copies with a push of nothing, none differs from its original in any figure.
+- **The picture's miss.** Each step of each original is compared with what the picture says that step should have done, from the rider's true state and the commands sent.
+
+`python3 -I pushes.py <runs/run> empty 1,2` and `python3 -I miss.py <runs/run> empty 1,2 time|roll|lean` print the tables; `pushes.json` is the plan that rode.
+
+## What the pushes say [M] (seas 1 and 2, 24 turns, 636 pairs of pushes)
+
+- **The feet are not weak in the pause.** An ankle push moves the real body about twice as far as the picture says: 0.04 rad for 0.1 s gives 5.4 to 7.8° of lean
+  after 0.5 s where the picture says 3.4 to 3.6°, at every lean from 0 to 43°. The first 0.1 s of it falls from 0.45° upright to 0.14° past 35°; the picture says 0.18° throughout.
+- The same push first turns the board out, as it should: in its first 0.1 s three times as fast as the picture says when the rider is upright, and 1.5 times past 25° of
+  lean. Past 35° the turning in that follows, 0.4 to 0.5 s on, is half of the picture's or less.
+- The trunk's push moves the lean 1.1 to 2.2 times as far as the picture says after 0.2 to 0.3 s.
+
+So the pause is not a lack of grip on the body. It is a steady push the balance does not know of.
+
+## What the picture misses [M] (the same turns)
+
+Toward the turn, a second; each row is the mean over 0.15 s from its time. "Legs known" takes out the torque the game's own braced legs make at that twist (`legTwistAt`: 35 N·m/rad and 10 N·m·s/rad in Compress, over the picture's 20 and 3).
+
+| after the stick | lean | roll | trunk ahead of the board | trunk's turning: missed → legs known | board's turning: missed → legs known | the legs' torque | what the balance had learned |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.45 s | 10° | 7° | 8° | −298 → +7°/s² | 275 → 19°/s² | 11 N·m | 4 N·m |
+| 0.75 s | 21° | 16° | 13° | −330 → +3 | 272 → −6 | 12 | 8 |
+| 0.90 s | 22° | 16° | 21° | −562 → +16 | 505 → 10 | 21 | 12 |
+| 1.05 s | 25° | 18° | 25° | −550 → −21 | 685 → 227 | 19 | 16 |
+| 1.35 s | 31° | 24° | 28° | −668 → −44 | 932 → 392 | 22 | 20 |
+| 1.65 s | 34° | 27° | 33° | −718 → −82 | 1011 → 452 | 23 | 24 |
+| 1.95 s | 41° | 37° | 29° | −481 → −96 | 1146 → 812 | 14 | 25 |
+| 2.25 s | 41° | 40° | 19° | −77 → +22 | 974 → 893 | 4 | 21 |
+
+- **The legs' torque is the whole miss in the trunk, all the way, and the whole miss in the board over the first second.**
+- **The second miss is the water's,** in the board's turning, and grows with its roll: about 110°/s² at 10 to 15° of roll, 210 at 20 to 25°, 425 at 30 to 35°, 970 at 40 to 45°.
+- The balance learns the first as a steady push on the trunk. It is 0.2 to 0.4 s late going in, and late again when the trunk comes back: at +2.25 s the legs make 4 N·m and it still believes 21.
+
+The picture's twist was right until 2026-12-02, when Vicente's braced legs became the game's. Round 3.8b had built the corrected picture on 2026-12-01 (`?twistPicture`); see
+[`../SEARCH.md`](../SEARCH.md) section 6 for what it gave then and for the settings that test it now.

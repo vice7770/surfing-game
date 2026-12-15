@@ -93,3 +93,32 @@ So 10° of turn on one ride, or 1 m/s, weighs as much as a fall. Both parts are 
 4. Less than half of what the search gains on seas 1 to 5 is left on seas 6 to 10.
 5. At the turn's start, less of the trunk's twist (its gains on the lean and the roll brought down) turns sooner: the one thing the 2026-11-29
    plans had in common was the twist's command taken out early.
+
+## 6. Added at 22:42 UTC, before any ride of these settings: the braced legs in the balance's picture
+
+**What was found first** [M], with the push tool (`pulse.ts`, `PULSE=…`) on seas 1 and 2, 24 turns of 2 s. The numbers are in
+[`pause/README.md`](pause/README.md).
+- In today's turns the body stops at 20 to 34° of lean for about 0.75 s while the stick asks for 50°. On the balance's own picture it doesn't stop.
+- The picture has the hips' old twist: 20 N·m/rad and 3 N·m·s/rad. The game's legs have been braced since 2026-12-02, so in Compress they add about 35 N·m/rad
+  and 10 N·m·s/rad. In the pause the trunk is twisted 25 to 33° ahead of the board, and the legs turn the board in with up to 22 N·m the balance does not know of.
+- That one torque is the whole of what the picture misses in the trunk's turning (−562 to +16°/s² at +0.9 s) and in the board's turning over the
+  first second (505 to 10°/s²). Past 20° of roll there is a second miss in the board's turning, from the water: about 200°/s² at 20 to 25°, 970 at 40 to 45°.
+- The balance learns the legs' torque as a steady push of its own, late, and sends the trunk 20 to 37 N·m the other way.
+
+**The nearest earlier attempt: 3.8b** (2026-12-01, `claude/agile-compress`), which built exactly this picture behind `?twistPicture`. On that day's game and
+waves, Compress, 24 turns: the whole design turned 5° further than the braced legs alone with 11 balance falls for 9. The picture without its gains
+(`=estimate`) had 7 falls and the same turn. It was not followed because standing tall and Crouch turned 6 to 8° less. Since then came the fast rail's rows, the
+new breaking waves and the rest of Vicente's address, and nobody rode it on the 2 s turn or in the climbs.
+
+**The settings,** the same switches set as weights: `W` (the whole design on the braced legs), `We` (the picture, the filter, the forecast and the aim; today's gains),
+`Wg` (its gains alone, a diagnostic), and `PW`, `PWe` (the first two with the late pace), `EW`, `BW` (the first with `E`'s and `B`'s rows).
+
+**How they are read:** by the felt-lean round's lines (its §7), like the yardsticks, on seas 1 to 5. A setting that passes rides seas 6 to 10 once. All eight drives hold Compress, so
+nothing here says anything about standing tall or Crouch; a switch would change Compress alone.
+
+**What I expect:**
+1. What the balance learns as a steady push on the trunk falls from 16–25 N·m to under 8 in the pause, in `W` and `We`.
+2. `We` falls less than today (at most 40 balance falls for 46) and its turn is within 1° of today's at +1.5 s.
+3. `W` turns at least 3° further at +1.5 s on the 2 s turn and falls more than `We`.
+4. The pause gets shorter in `W`: the body reaches 40° at least 0.2 s sooner (today 1.81 s after the stick).
+5. Neither moves the run-aways by more than a quarter: the water's extra turning past 20° of roll is in neither picture.

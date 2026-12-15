@@ -8,6 +8,7 @@
 //       (`policy.ts`).
 //   (5) `SLIM=on`: no row per step. Each ride writes one `ride` row at the end: the stick, the heading, the board's roll, the
 //       body's lean, the speed through the water and the reserve on every standing step (and the climb drive's phase and heading).
+//   (7) `PULSE=<json>` (with `RIDE_SEA`): test pushes on copies in the middle of a turn (`pulse.ts`).
 //   (6) `FORK=on` (with `RIDE_SEA`): one rider paddles in for every ride that takes the same switches, and each ride goes on from
 //       a copy of it made on the step the pop-up is asked (`fork.ts`). Nothing a drive or a setting changes comes before that.
 //   With none of these set, nothing is recorded or read and the probe is the felt-lean round's.
@@ -610,6 +611,7 @@ import { measurePoints } from '../../../../src/scene/rig/stanceGauge';
 import { RIDER_SNAPSHOT, writeRiderSnapshot } from '../../../../src/wave/SurfZoneRunner';
 import { SeaRecorder, SeaReplay, recordedWaves } from './seaRecord';
 import { attachPolicy, pacePolicy, type Policy } from './policy';
+import { Pulses, type PulsePlan } from './pulse';
 import { forkOf } from './fork';
 import { SURFER1_HEIGHT, behindFrame, behindLean, bodyMeasures, bodyRig, type BodyRig } from '../carve-falls/body-measure';
 
@@ -969,6 +971,7 @@ const CAPROW = process.env.CAPROW === 'on';
 const POLICIES: Record<string, Policy> = process.env.POL ? (JSON.parse(readFileSync(process.env.POL, 'utf8')) as Record<string, Policy>) : {};
 const SLIM = process.env.SLIM === 'on';
 const FORK = process.env.FORK === 'on';
+const PULSE = process.env.PULSE ? (JSON.parse(process.env.PULSE) as PulsePlan) : undefined;
 const wrSeen = new WeakSet<object>();
 // 3.9y (later-cue/REGISTRATION.md): the arms' pop gates and the prone `pr` rows (header).
 const CUEGATE = process.env.CUEGATE === 'on';
@@ -2899,6 +2902,8 @@ function organicMode(): void {
       x.ch.push(c ? (c.th as number) : 0);
     }
   };
+  // The test pushes (`pulse.ts`, `PULSE=<json>`), only on a recorded sea.
+  const pulses = PULSE && RIDE_SEA ? new Pulses(PULSE, STEP, [water, sim, sim.solver, config]) : undefined;
   // 3.8o amendment A1: each rider's own lean pace, read once before the knob first writes it.
   const basePace = new WeakMap<object, number>();
   const stepRider = (rider: Rider, t: number, trial: Trial): void => {
@@ -2978,7 +2983,9 @@ function organicMode(): void {
       rd.leanPace = reversed ? base * rider.v.paceK : base;
     }
     if ((rider.v.pol?.pace || rider.v.pol?.land) && standing && session.rider.attached) pacePolicy(session.rider, rider.v.pol, steer, (stance.compress ?? 0) > 0, STEP);
+    if (PULSE && standing) pulses?.before(rider, session);
     session.step(STEP, water, input);
+    if (PULSE && standing) pulses?.after(rider, session, input, steer, rider.script.name, trial.index, (row) => emitTo(rider.v, row));
     // 3.9q phase 9: the hold's yaw couple, after the step (only on `hisway:hold`, standing, attached).
     if (rider.script.band === 'hold' && standing && since >= 0 && session.rider.attached && session.phase === 'standing') holdYaw(session);
     const emit = (line: unknown): void => emitTo(rider.v, line);
@@ -3293,6 +3300,7 @@ function organicMode(): void {
             emitTo(rider.v, { kind: 'left', script: rider.script.name, wave: w, t: r(t - trial.placed), tS: rider.standAt === undefined ? null : r(t - trial.placed - rider.standAt), reads: outside });
           }
         }
+        if (pulses) { outside = 0; pulses.frame(water); if (outside > 0) throw new Error(`wave ${w}: a push's copy left the window`); }
         if (t - trial.placed >= TRIAL) for (const rider of trial.riders) if (rider.standAt === undefined) rider.done = true;
         if (scouts.size > 0) forkScouts(trial);
         rideMs += performance.now() - b;
@@ -3301,6 +3309,7 @@ function organicMode(): void {
       for (const rider of (trial as unknown as Trial).riders) if (!rider.done) emitTo(rider.v, { kind: 'left', script: rider.script.name, wave: w, t: null, tS: null, reads: 0 });
       replay.close();
       replay = undefined;
+      pulses?.clear();
       // Hundreds of riders a wave: once a slim ride's rows are kept, its rider is let go.
       if (SLIM) for (const rider of (trial as unknown as Trial).riders) (rider as Any).session = undefined;
     }

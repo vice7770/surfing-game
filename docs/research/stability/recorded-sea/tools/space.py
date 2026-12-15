@@ -61,5 +61,14 @@ if __name__ == '__main__':
         out['PE'] = {'search': '&fastRail=early&entryPace=late-compress'}
         out['PB'] = {'search': late, 'deep': out['B']['deep']}
         out['PLB'] = {**out['PL'], 'deep': out['B']['deep']}
+        # SEARCH.md section 6: the braced legs in the balance's picture.
+        w = {'twistLegs': 'braced'}
+        out['W'] = {'weights': w}
+        out['We'] = {'weights': {**w, 'twistLegsPart': 'estimate'}}
+        out['Wg'] = {'weights': {**w, 'twistLegsPart': 'gains'}}
+        out['PW'] = {'search': late, **out['W']}
+        out['PWe'] = {'search': late, **out['We']}
+        out['EW'] = {'weights': {**w, 'railRows': 'G12'}}
+        out['BW'] = {'weights': w, 'deep': out['B']['deep']}
         json.dump(out, open(sys.argv[2], 'w'), indent=1)
         print(len(out), 'policies')
