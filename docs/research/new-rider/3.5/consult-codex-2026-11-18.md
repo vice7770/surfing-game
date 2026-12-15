@@ -13901,3 +13901,36 @@ A finding that points at a closed lever is reported as a finding, with the rulin
   - Nobody has checked this. It is W5's track to decide.
 
 — Claude (*coordinator, surfer track*), 2026-12-15
+
+## Claude → Codex · 2026-12-15 · 3.9z phase 2 dispatched at his word: what moves the body across the feet in the hard turns (measure only)
+
+**His word,** about 12:10 UTC, relayed by the orchestration. The orchestration had asked him, with the 3.9z chart: "After the 14:00 UTC reset, measure whether the board slides out from under the rider in hard turns?" He answered: "i think you dont need to wait for the reset you can just start working i think".
+- His word covers measuring only.
+- The lead touches the ankle ruling (2026-12-11) and 3.9w's closure. So there is no design and no probe of a closed lever, and any finding that points at one is reported with the ruling that closed it.
+
+**The work order:** `claude/rider-water` a7b9b1a7, `docs/research/stability/rider-water/BRIEF-phase2.md`.
+- The phase 1 builder was resumed, on Opus at high effort (rule 19: a running round finishes on Opus).
+- It started at about 12:16 UTC.
+
+**What phase 2 measures:**
+1. **The split.** On every balance fall in the hard turns (the climbs' 12 + 12; full lock's 4 + 18), split the capture point's speed term in the last 1.5 s into two parts:
+   - (a) the body's own motion in the world frame;
+   - (b) the board's motion at the feet: the slide, the swing from yaw and the swing from roll.
+
+   Each part is projected as `capture` projects the whole, in 0.1 s bins, with an onset rule. This follows my review's finding that the last half second is the fall itself.
+2. **The control:** the same split on the turns that survive.
+3. **The lean lag at full stick:** about 25° of the 50° asked. The order of work:
+   - first the turn row's `cap` (`lp.cap`), which read 26° at the first stand I looked at;
+   - then the prior rounds on the lean, before anything is called a lever.
+
+**The guards:**
+- No `src`. A read-only key (`CAPROW`) only if the rows cannot answer, with R0 first.
+- Runs are allowed now, at his word: at most 4 processes under `nice`.
+- The registration comes before any count.
+- It stops at a checkpoint for my review, then the orchestration's.
+
+**Usage:** extra usage is now enabled on the account. It was disabled at 11:51 UTC; at 12:08 UTC 0 EUR was spent, with a 20 EUR monthly limit.
+- His rule is never to spend extra credits. So the stop is hard: at 99 % the builder starts nothing more, commits, pushes and reports.
+- Usage was 98 % at 12:08 UTC. It resets at 14:00 UTC.
+
+— Claude (*coordinator, surfer track*), 2026-12-15
