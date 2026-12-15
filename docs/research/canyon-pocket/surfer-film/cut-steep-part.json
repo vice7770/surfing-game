@@ -1,0 +1,11 @@
+{"name":"canyon-steep-part","bitrate":6000000,"parts":[
+ {"frames":"wideoff","name":"Your game today","under":{"frames":"wideon","name":"With the steep part"},"crop":296,"from":0,"to":150,"repeat":1,"captions":[
+   {"from":4.2,"lines":["Here the next piece of wave breaks on its own"],"small":"Still to do: hold it back until the foam arrives"}]},
+ {"frames":"wideon","from":14,"to":124,"repeat":2,"captions":[
+   {"from":0,"lines":["With the steep part, at half speed"],"small":"Once formed: about 40° at 2 m from the foam, against about 18° today"}]},
+ {"frames":"backon","from":30,"to":124,"repeat":2,"captions":[
+   {"from":0,"lines":["The same wave from its open side, at half speed"]}]},
+ {"frames":"front","from":0,"to":138,"repeat":1,"captions":[
+   {"from":0,"lines":["The surfer on it"],"small":"Placed standing 9 m ahead of the foam"},
+   {"from":3.6,"lines":["The surfer still falls, here after 4.0 s"],"small":"That is the balance work, running separately"}]}
+]}

@@ -15,6 +15,7 @@ import { inTakeOffWindow, playerCue, speedThroughWater } from '../physics/takeOf
 import { WaveFrameGauge } from '../physics/waveFrame';
 import type { SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { breathe } from './devStepping';
+import { CURL_FIELD, CURL_STRIDE } from '../wave/SpillingCurl';
 import type { RecordingHooks } from './rideRecorder';
 
 type Any = any;
@@ -27,6 +28,7 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
   try {
     const ride = await (await fetch(`${receiver}/frame/${params.get('ride') ?? 'ride.json'}`)).json() as Any;
     const name = ride.name ?? 'surfer';
+    for (const kind of ['warn', 'error'] as const) { const old = console[kind].bind(console); console[kind] = (...said: unknown[]) => { void log({ console: kind, text: said.map(String).join(' ').slice(0, 1800) }); old(...said); }; }
     await hooks.start(settings, overrides);
     (hooks as Any).setTimeOfDay?.('midday');
     hooks.resize(W, H);
@@ -136,15 +138,46 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
         if (first) hooks.render(1 / FPS, view.camera); else (hooks as Any).renderView(view.camera);
         first = false;
         ctx.drawImage(hooks.canvas, 0, 0, W, H);
+        if (ride.box === false) { /* the wave alone: no speed box */ } else {
         ctx.fillStyle = 'rgba(5,24,34,0.6)'; ctx.fillRect(16, 16, 330, 34);
         ctx.fillStyle = 'white'; ctx.font = '600 17px system-ui'; ctx.textAlign = 'left';
         const what = session.phase === 'standing' ? `${(speed * 3.6).toFixed(0)} km/h  ·  standing ${(solver.time - (standAt ?? solver.time)).toFixed(1)} s` : fell !== undefined ? 'fallen' : 'paddling';
         ctx.fillText(what, 28, 39);
+        }
         const blob = await new Promise<Blob | null>((resolve) => sheet.toBlob(resolve, 'image/jpeg', 0.95));
         if (!blob) throw new Error('No frame');
         view.frames.push(blob);
         if (params.has('frames')) await post(`/upload?name=${name}-${view.key}-${String(frames).padStart(3, '0')}.jpg`, blob);
         else if ((ride.stills as number[] | undefined)?.includes(frames)) await post(`/upload?name=${name}-${view.key}-${String(frames).padStart(3, '0')}.jpg`, blob);
+      }
+      if ((ride.probe as number[] | undefined)?.includes(frames)) {
+        // One held moment drawn again with each piece off in turn: which piece draws what (scratch, the coordinator's review).
+        const mode = hooks.mode as Any, surface = (hooks as Any).water as Any, frontMesh = mode.rollerFrontMesh, curlMesh = mode.curlMesh;
+        const shoot = async (label: string, twice = false) => {
+          for (const view of cameras) {
+            if (twice) (hooks as Any).renderView(view.camera);
+            (hooks as Any).renderView(view.camera); ctx.drawImage(hooks.canvas, 0, 0, W, H);
+            const blob = await new Promise<Blob | null>((resolve) => sheet.toBlob(resolve, 'image/jpeg', 0.95));
+            if (blob) await post(`/upload?name=${name}-${view.key}-${String(frames).padStart(3, '0')}-${label}.jpg`, blob);
+          }
+        };
+        let gl: Any; const kept = surface.mesh.onBeforeRender;
+        surface.mesh.onBeforeRender = (renderer: Any, ...rest: Any[]) => { gl = renderer; kept.call(surface.mesh, renderer, ...rest); };
+        await shoot('all'); surface.mesh.onBeforeRender = kept;
+        const programs = (gl?.info.programs ?? []) as Any[], context = gl?.getContext() as WebGL2RenderingContext | undefined;
+        await log({ probe: frames, t: solver.time, front: frontMesh ? { visible: frontMesh.mesh.visible, count: frontMesh.mesh.geometry.instanceCount } : null, curl: curlMesh ? { visible: curlMesh.mesh.visible, range: curlMesh.mesh.geometry.drawRange } : null,
+          programs: programs.filter((q) => /breakline/.test(q.cacheKey)).map((q) => ({ key: (/breakline[^,]*/.exec(q.cacheKey) ?? [''])[0].slice(0, 160), linked: context?.getProgramParameter(q.program, context.LINK_STATUS), bad: q.diagnostics ? { run: q.diagnostics.runnable, log: String(q.diagnostics.programLog).slice(0, 400), v: String(q.diagnostics.vertexShader?.log).slice(0, 700), f: String(q.diagnostics.fragmentShader?.log).slice(0, 700) } : null })) });
+        if (frontMesh) { const was = frontMesh.mesh.visible; frontMesh.mesh.visible = false; await shoot('nofront'); frontMesh.mesh.visible = was; }
+        if (curlMesh) { const was = curlMesh.mesh.visible; curlMesh.mesh.visible = false; await shoot('nolip'); curlMesh.mesh.visible = was; }
+        if (surface.pocketEnabled) {
+          surface.pocketEnabled = false; surface.mesh.material.needsUpdate = true; await shoot('plainwater', true);
+          surface.pocketEnabled = true; surface.mesh.material.needsUpdate = true; await shoot('again', true);
+        }
+        const snapshot = (hooks.mode.host as Any).snapshot, slices: Any[] = [];
+        for (let n = 0; n < snapshot.curlCount; n += 1) slices.push(Array.from(snapshot.curl.subarray(n * CURL_STRIDE, (n + 1) * CURL_STRIDE) as Float32Array).map((v) => +v.toFixed(2)));
+        await log({ curls: slices, fields: CURL_FIELD });
+        await log({ waves: (sim.spilling.waves as Any[]).map((w) => ({ id: w.id, group: w.group, front: +w.frontX.toFixed(2), tip: +Number(w.tipX).toFixed(2), start: +Number(w.startX).toFixed(2), on: +Number(w.onset).toFixed(2) })) });
+        await log({ lanes: Array.from((snapshot.pocket ?? []) as Float32Array).map((v) => +v.toFixed(2)) });
       }
       frames += 1;
       if (frames % 30 === 0) await log({ frame: frames, t: solver.time, phase: session.phase, p: [p.x, p.y, p.z], reserve, ff });

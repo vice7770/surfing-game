@@ -35,7 +35,21 @@ try {
       const response = await fetch(`${part.receiver ?? receiver}/frame/${part.frames}.${String(k).padStart(3, '0')}.jpg`);
       if (!response.ok) { await post('/log', `missing ${part.frames} ${k}`); continue; }
       const bitmap = await createImageBitmap(await response.blob());
-      ctx.drawImage(bitmap, 0, 0, W, H); bitmap.close();
+      if (part.under) {
+        // Two films of one moment, one above the other: the same strip of each (part.crop: its top, px of 720).
+        const other = await fetch(`${part.under.receiver ?? receiver}/frame/${part.under.frames}.${String(k).padStart(3, '0')}.jpg`);
+        if (!other.ok) { await post('/log', `missing ${part.under.frames} ${k}`); continue; }
+        const second = await createImageBitmap(await other.blob());
+        ctx.drawImage(bitmap, 0, part.crop, W, H / 2 - 2, 0, 0, W, H / 2 - 2);
+        ctx.drawImage(second, 0, part.crop, W, H / 2 - 2, 0, H / 2 + 2, W, H / 2 - 2);
+        ctx.fillStyle = 'white'; ctx.fillRect(0, H / 2 - 2, W, 4);
+        bitmap.close(); second.close();
+        for (const [text, top] of [[part.name, 0], [part.under.name, H / 2 + 2]] as [string, number][]) {
+          ctx.font = '700 25px system-ui'; ctx.textAlign = 'left';
+          ctx.fillStyle = 'rgba(5,24,34,0.72)'; ctx.fillRect(16, top + 14, ctx.measureText(text).width + 32, 42);
+          ctx.fillStyle = 'white'; ctx.fillText(text, 32, top + 44);
+        }
+      } else { ctx.drawImage(bitmap, 0, 0, W, H); bitmap.close(); }
       const at = (k - part.from) / FPS;
       const line = (part.captions as Any[]).filter((c) => at >= c.from).pop();
       if (line) caption(line.lines, line.small);

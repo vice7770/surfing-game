@@ -88,6 +88,18 @@ In these films the owner saw that the wave isn't straight. That is measured and 
 4. Link the frames as `<ride><view>.NNN.jpg` beside `cut.json`, serve that folder with a second receiver, and open
    `film-assemble.html?receiver=...`. It writes one captioned MP4.
 
+**The wave alone.** `rides/wavelip.json` films the start peak from two cameras that travel with the crest, with no speed box
+(`"box": false`) and the rider left out at sea. Run it once with `canyonPocket=on` and once without: the same sea, the same moments.
+`cut-steep-part.json` is the film made from the two on 15 December: in `cut.json`, a part's `under` puts a second film below the
+first, the same strip of each (`crop`, its top in px of 720).
+
+**Read the log, not only the pictures.** Every warning and error of the page is written to the receiver's log. A program the browser
+refuses leaves its mesh undrawn and nothing else: that is how the steep part's raised foam went missing until 15 December.
+
+**Which piece draws what.** `"probe": [102, 150]` in a ride file draws those frames again with the raised foam off (`-nofront`), the
+lip off (`-nolip`) and the water without the steep part (`-plainwater`), and logs which programs linked, the lip's slices and the
+foam's pieces.
+
 `ride-search.ts` (built with rolldown) is how the rides were chosen. The placed search:
 `PLACE='30@-87.5,43.2@-74.5' D=2,4,6,9 F=0.55,0.75 A=25,40,55 SPEED=6,7.5 PDRIVES=L30_c,L45_c,L30_n,L45_n ORGANIC='' END=50`.
 The paddled one: `ORGANIC=0,6,12,18,24 ODRIVES=L35_c_0.5_0.3,L50_c_0.5_0.3,L35_n_0.5_0.3,L50_n_0.5_0.3,L50_c_0.4_0,turn,straight,tall END=64`.
