@@ -119,3 +119,43 @@ Read, with nothing run: which roll-ledger term balances the rider's moment as th
 
 The pass lines T1 to T6 belong to phase 2. They are registered with their readings before any arm's row is opened, with
 T3 as the work order's section 8 now puts it (both counts, and the moves between classes).
+
+## 10. Amendment A, 2026-12-15, 18:16 UTC: the pace that comes in late, and three seeds for the first probes
+
+*Written after reading seed 1 of P, V, S and Z (5 pairs at the press, 3 at the reversal), and before any row of the probes
+below exists. The readers were committed before that read (94c98b42).*
+
+**What seed 1 showed** (arm less control, medians of 5 pairs; small, to be confirmed on seeds 2 and 3):
+
+| Hand | t5 | Deepest wrong-way heading | Read |
+| --- | --- | --- | --- |
+| `roll` 20 and 40 N·m | 0.11 and 0.27 s sooner | 0.1 and 0.7° deeper | the deck's roll buys the most, with almost no swing |
+| `body` 100 and 200 N | 0.04 and 0.17 s sooner | 0.9 and 1.3° shallower | the push turns the path itself; the body's lean comes no sooner |
+| `pace` × 2 and at once | 0.16 and 0.36 s sooner | 1.65 and 4.3° deeper | the turn follows the ask's pace, and the swing deepens with it |
+| `twist` × 0 for 0.25 and 0.6 s | within 0.04 s | 0.3° deeper and 0.3° shallower | the swing stays |
+| `yaw` 5 and 10 N·m | within 0.02 s | 0.2° shallower and 0.55° deeper | the balance takes it back |
+
+- **A prediction of §7 failed.** With the hips' twist held at 0 the swing is still there (1.6° at about +0.35 s, against 1.9°
+  at +0.27 s). The fins now make it (about −5 N·m at +0.1 to +0.2 s): the ankle pushes the body in, the board slides out
+  under the feet, and the nose swings about the tail the fins hold. So the swing comes with the lean itself.
+- **The other held:** `yaw` and `twist` leave t5 where it is.
+
+**The new probes.** The pace is what moves t5, and its price is the first swing. The question is whether the same pace,
+brought in only once the first swing has passed, buys the time without that price. The `pace` hand already takes a window
+that starts late, so the bundle is the same (ab8ddbf7).
+
+| Job | Drives | Arms |
+| --- | --- | --- |
+| L, the press | `hisway:left`, `hisway:right` | `late2` (× 2 from +0.15 to +0.45 s), `late3` (× 3, +0.15 to +0.45), `late2b` (× 2, +0.25 to +0.55), `late4b` (× 4, +0.25 to +0.45) |
+| LR, the reversal | `hisway:rev`, `hisway:revR` | `r-pace2` (× 2 from the reversal for 0.3 s, on top of the reverse dip's own × 2), `r-late2` (× 2, +0.15 to +0.45 s), `r-late2b` (× 2, +0.25 to +0.55) |
+
+- **Why these times:** today the deepest wrong-way heading comes at +0.27 s, and the rail is at 5° at +0.37 s. The first
+  pair of arms starts while the nose still swings out, the second once it has started back.
+- **Read as §7,** against the control on the same pairs. **Written before the rows, so it can fail:** `late2` or `late3`
+  brings t5 at least 0.10 s sooner with the deepest wrong-way heading of the first 0.6 s no more than 0.5° deeper.
+- **The controls** are §6's: the control's rows against 3.9z phase 2's as text, and every arm's rows before its window
+  starts against the control's.
+
+**Three seeds, not five, for P, V and S.** A job takes about 17 minutes and I have two processes. Seeds 1 to 3 give about
+15 pairs for each stance and each hand at the press, and about 10 at the reversal. L and LR run on seeds 1 to 3 as well.
+Seeds 4 and 5 run only if the checkpoint needs them, and the README says which seeds each number has.
