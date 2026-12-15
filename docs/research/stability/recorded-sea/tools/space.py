@@ -56,8 +56,8 @@ if __name__ == '__main__':
         out['L25'] = {'land': {'above': 25, 'k': 0.5}}
         out['L30'] = {'land': {'above': 30, 'k': 0.5}}
         out['L35'] = {'land': {'above': 35, 'k': 0.25}}
-        out['PL'] = {'pace': {'k': 3, 'after': 0.25}, 'land': {'above': 30, 'k': 0.35}}
         late = '&fastRail=on&entryPace=late-compress'
+        out['PL'] = {'search': late, 'land': {'above': 30, 'k': 0.35}}
         out['PE'] = {'search': '&fastRail=early&entryPace=late-compress'}
         out['PB'] = {'search': late, 'deep': out['B']['deep']}
         out['PLB'] = {**out['PL'], 'deep': out['B']['deep']}

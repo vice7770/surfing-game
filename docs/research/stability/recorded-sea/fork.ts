@@ -4,8 +4,9 @@
  * step the pop-up is asked each ride goes on from a copy of it.
  *
  * The copy is the whole object graph: own properties copied, prototypes kept, two references to one object still one object,
- * typed arrays over one buffer still over one buffer. What is named in `shared` (the sea) stays the one object. The copy is refused
- * if the graph holds a function of its own, because that could hold the original (`src/` has none today).
+ * typed arrays over one buffer still over one buffer. What is named in `shared` stays the one object: the sea, and the board's shape,
+ * which never changes and holds its outline as functions. The copy is refused if it meets a function anywhere else, because that could
+ * hold the original.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;

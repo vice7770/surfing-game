@@ -3254,9 +3254,9 @@ function organicMode(): void {
       if (scout.standAt !== undefined || scout.session.phase === 'standing') throw new Error(`wave ${trial.index}: the scout stood on the step it popped`);
       for (const v of group) for (const script of SCRIPTS) {
         if (v.only && !v.only.includes(script.name)) continue;
-        const session = forkOf(scout.session, [water, sim, sim.solver, config]);
+        const session = forkOf(scout.session, [water, sim, sim.solver, config, scout.session.board.shape]);
         if (v.pol) attachPolicy(session.rider, v.pol);
-        trial.riders.push({ ...scout, v, script, session, gauge: forkOf(scout.gauge, [water, sim, sim.solver, config]) });
+        trial.riders.push({ ...scout, v, script, session, gauge: forkOf(scout.gauge, [water, sim, sim.solver, config, scout.session.board.shape]) });
       }
       scouts.delete(scout);
       trial.riders.splice(trial.riders.indexOf(scout), 1);
