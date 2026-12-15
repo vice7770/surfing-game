@@ -24,6 +24,15 @@
       the two waves read.
     - Not measured: the volume, the long runs, the graphics card's sea, the frame rate. Nobody has ridden it.
   - **Next:** the first checkpoint, the orchestration's review, then the sea that breaks ahead of the foam.
+- **Status, 2026-12-15, about 20:43 UTC (surfer track): why the balance misreads the lean.** Measured on the saved climbs, no ride
+  (`claude/deep-turn` 568a37bb, the end of `REVIEW.md`). Nothing in Vicente's build changes.
+  - In the ride gravity, the turn and the ankle push the body with 50 to 350 N·m each and cancel to within 3 N·m, at every lean up to
+    55°. The balance's picture does the same up to 35°. Past that its small-angle geometry adds a push that stands the body up and
+    isn't there: 15 N·m at 35–40°, 31 at 40–45°, 50 at 50–55°.
+  - The same error moves the lean's rate 1.9 times as much with the body at Compress's height.
+  - The exact geometry alone does not fix it. Carrying the last miss forward does best, and `claude/felt-lean` is building that.
+  - **`claude/felt-lean` 3de9bf6d** has both switches in (`?feltLean=deep|turn`, `?entryPace=late-compress`), off by default. I read the
+    change and sent three notes. No ride yet.
 - **Status, 2026-12-15, about 20:22 UTC (surfer track): the three diagnoses are back and checked, and two fixes are being built
   side by side.** Nothing in Vicente's build changes.
   - **Why a hard Compress turn runs away** (round B, `claude/deep-turn` 05e8b68f, my review 8629a4b7): accepted.
