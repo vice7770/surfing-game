@@ -263,8 +263,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      - Codex's own work is his to direct. This rule is for the Claude side.
      - It narrows the standing list of 2026-12-09 until he changes it.
 
-21. **Codex's Canyon water is reverted, in his build and on main; its foam and the rest stay** (2026-12-15, about 00:45
-   and 03:30 UTC, direct in the orchestration's session).
+21. **Codex's Canyon water is reverted, in his build and on main; its foam and the rest stay. Its lip is back in his build**
+   (2026-12-15, about 00:45 and 03:30 UTC; the lip at about 22:42 UTC; direct in the orchestration's session).
    - **His words:**
      - "good, merge everrything on the pool work. Also Canyon water work, I did not like it. Codex did a bad job with
        the water, i would like to revert the water work, but the foam and the rest can stay"
@@ -292,7 +292,15 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      - He was shown the three pairs and asked which piece looks missing. **His answer, about 22:30 UTC: "The lip".**
      - **Checked:** the lip is still drawn on both waves, 9 cm thick and clear, so it hardly shows (`claude/surfer-film`,
        `docs/research/canyon-pocket/surfer-film/README.md`, The lip). He was sent the plain lip and Codex's side by side and asked
-       which he wants: Codex's lip back, or a new one by Claude. Until he answers, nothing changes.
+       which he wants: Codex's lip back, or a new one by Claude.
+   - **Added 2026-12-15, about 22:42 UTC: "Codex's lip back"** (direct, his answer to that question).
+     - **His build has it:** `claude/ride-look-legs` 6d5a163c, three files (`canyonLip.ts`, `SpillingCurlMesh.ts` and its test), the
+       ones his build had before the revert. Drawing only, always on, no switch.
+     - **Still reverted:** the see-through shallows and their sand tint.
+     - **Main still has the plain lip,** and its revert (02280709) is not in his build. A merge of main into his build deletes
+       `canyonLip.ts` without a word and conflicts in `SpillingCurlMesh.ts`: keep his build's three files.
+     - A new lip by Claude was not chosen. If it comes up again, it is better made after the wave is straight, and it needs work
+       on the lip's shape as well as its colour.
 22. **Stances and actions are the basis of the rider's movement model** (2026-12-15, about 14:45 UTC, direct in the
    orchestration's session).
    - **His words:**

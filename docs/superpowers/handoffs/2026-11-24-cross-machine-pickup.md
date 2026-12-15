@@ -5,6 +5,18 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-15, about 22:55 UTC (the orchestration): Codex's lip is back in his build, at his word ("Codex's lip back").
+  `claude/ride-look-legs` 6d5a163c is served on 5193. His address is unchanged.**
+  - **What changed:** the falling lip on the Canyon's wave, three files, drawing only. The rest of Codex's water stays reverted.
+  - **Checks:** `tsc` is clean. 48 of 49 test files pass (410 of 411 tests); the one failure is the old one (`keptUniforms`, the tube
+    shade on the tank), and it fails the same way without the lip. Filmed on one wave: 26 of 26 lip stills equal the build that had
+    this lip on 14 December, and 16 of 16 stills of the surfer in the water and the shallows equal the build before this change.
+    The served game starts at his address with no new console error.
+  - **Not checked:** the frame rate with the lip. It is the orchestration's to time, in a quiet window.
+  - **For the next merges:** main still has the plain lip. Merging main into his build deletes `canyonLip.ts` and conflicts in
+    `SpillingCurlMesh.ts`; keep his build's files. The steep part's branch conflicts with the lip in the same file, in two places.
+  - **The steep part's checkpoint 1 is in** (`claude/canyon-pocket` 32d22e16, its README in `docs/research/canyon-pocket/second-pass/`).
+    The orchestration's review is under way. Nothing of it is merged.
 - **Status, 2026-12-15, about 22:26 UTC (the orchestration): the owner has films of the surfer on the Canyon's new wave, an answer
   about the water, and a new order under way: the wave has to be straight.** Nothing in his build changes.
   - **The straight wave** (his words in handoff rule 23): `claude/straight-wave` 8d79a4f4 has the order, the measurements and the tool
