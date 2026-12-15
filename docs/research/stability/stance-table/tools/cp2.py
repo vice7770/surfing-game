@@ -49,7 +49,7 @@ w('# The stance table: the climbs, the straight rides, in and out, the hand and 
 w('## 1. The falls by class (take-off / stall / balance / other / lasting)\n')
 w('| Drive | Seeds | Stands | ' + ' | '.join(NAMES[s] for s in STANCES) + ' |')
 w('| --- | --- | --- |' + ' --- |' * 5)
-for g, d, sd in (('C', 'climb', '1 to 5'), ('C', 'climb1', '1 to 5'), ('S', 'straight', '1 to 10'), ('I', 'inout', '1 to 3'), ('H', 'hand', '1 to 3'), ('P', 'pump', '1 to 3')):
+for g, d, sd in (('C', 'climb', '1 to 5'), ('C', 'climb1', '1 to 5'), ('S', 'straight', '1 to 6'), ('I', 'inout', '1 to 3'), ('H', 'hand', '1 to 3'), ('P', 'pump', '1 to 3')):
     w(f"| {g} {d} | {sd} | {max(len(R(g, s, d)) for s in STANCES)} | " + ' | '.join(falls(g, d, s, 'falls') if R(g, s, d) else '–' for s in STANCES) + ' |')
 
 # ---------------------------------------------------------------------------------------------------- the climbs

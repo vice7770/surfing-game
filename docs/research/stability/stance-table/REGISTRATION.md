@@ -204,3 +204,16 @@ was read.
   gone more than 1° past X's first. My §5 rule counted boards that had hardly turned: the coordinator's correction.
 - **The straight rides stop at seed 6.** Seeds 7 to 10 are not ridden, at the coordinator's word.
 - **The let-go test** has its own registration, [LET-GO.md](LET-GO.md).
+
+**6. 2026-12-15, 23:44 UTC, checkpoint 2.** I had read cp2.py's tables on every seed when I wrote this. The coordinator asked for readings
+§3 to §7 do not have. They are added here before they are run, and marked "added" wherever they are quoted (`tools/rows.py`):
+- **Time to 30°,** by §5's rule for 5°. For both times, the paired difference on the pairs where both rides get there.
+- **The lowest bar and the speed for the moments** (the hand, the pump, letting go), each against the same stance held, on the same waves.
+  The bar is read over tS 1 to 5 s for the hand and the pump, and 4 to 6 s for letting go on the straight ride.
+- **The pump's height on the face:** the share of the face's height `b.ff` and the height itself, `b.ff` × `b.fh`, where the wave frame is
+  valid in both rides; and the net speed 1 s after each press by the press's number.
+- **Balance falls as a paired difference a ride,** with the waves resampled.
+- **The spread between seeds:** each seed's own median paired difference, and their standard deviation. **"No difference shown"** is now said
+  when the 95 % interval holds 0 (§7's rule), **or** when the difference is smaller than that standard deviation.
+- **How a ride ends** stays 3.9z's classes. The rows name no wave as a cause. Beside the stalls I count those whose rider is behind the crest,
+  or out of any wave frame, 0.5 s before the fall.

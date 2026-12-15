@@ -58,7 +58,7 @@ def read(path, group, seed):
         elif kind == 'w':
             s.update({x: r[x] for x in W})
         elif kind == 'b':
-            s.update(bw=r['mr'] * 9.81, fhd=math.sqrt(sum(x * x for x in r['Fhd'])), aoc=r.get('aoc'), fv=r.get('fv'))
+            s.update(bw=r['mr'] * 9.81, fhd=math.sqrt(sum(x * x for x in r['Fhd'])), aoc=r.get('aoc'), fv=r.get('fv'), ff=r.get('ff'), fh=r.get('fh'))
         elif kind == 's':
             s.update(sph=r['ph'], pH=r['pH'])
         elif kind == 'c':

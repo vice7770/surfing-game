@@ -1,0 +1,30 @@
+R0, seed 6 of the straight ride (seeds 1 to 5: checkpoint1-controls.txt)
+s6 S  hisway = way:compress:straight: old 21263 lines, new 21263, 0 differ; kinds the same; left out ['cp', 'sx'] -> EQUAL
+R1, seeds [1, 2, 3, 4, 5, 6]: pairs of rides, rows compared, pairs that differ (the first different rows)
+  the five stances before tS 0.2: 1515 pairs, 165135 rows, 0 differ  -> EQUAL
+  T1 against the straight ride of its stance, before its own input: 600 pairs, 310736 rows, 0 differ  -> EQUAL
+  T2 against the straight ride of its stance, before its own input: 300 pairs, 155368 rows, 0 differ  -> EQUAL
+  C against the straight ride of its stance, before its own input: 300 pairs, 117867 rows, 0 differ  -> EQUAL
+  S against the straight ride of its stance, before its own input: 195 pairs, 99227 rows, 0 differ  -> EQUAL
+  H against the straight ride of its stance, before its own input: 60 pairs, 30576 rows, 0 differ  -> EQUAL
+  P against the straight ride of its stance, before its own input: 60 pairs, 30576 rows, 0 differ  -> EQUAL
+  T1 and the reversal before tS 2.0: 300 pairs, 290556 rows, 0 differ  -> EQUAL
+  T1 and T2 before tS 2.0: 300 pairs, 290556 rows, 0 differ  -> EQUAL
+  in and out against normal straight before tS 2.0: 80 pairs, 78680 rows, 0 differ  -> EQUAL
+  the rise against Compress straight before tS 1.0: 60 pairs, 30576 rows, 0 differ  -> EQUAL
+R2: standing steps, steps whose stance key is not the one asked, the depths asked from tS 0.5
+  compress (held): 88956 steps, 0 wrong, depth asked (0.3, 0.375, 67)
+  compress (inout): 6975 steps, 0 wrong, depth asked []
+  medium (held): 86219 steps, 0 wrong, depth asked [0.1955]
+  medium (inout): 6905 steps, 0 wrong, depth asked []
+  normal (held): 79848 steps, 0 wrong, depth asked [0]
+  snap (held): 51765 steps, 0 wrong, depth asked [0.3]
+  snap (inout): 6368 steps, 0 wrong, depth asked []
+  tuck (held): 77748 steps, 0 wrong, depth asked [0.45]
+  tuck (inout): 5179 steps, 0 wrong, depth asked []
+R3: 1595 rides; 613 numbers in main-cp2.json, 613 the same, 0 not
+R3: 1859 numbers, 1791 the same, 64 interval ends within 15 % of the interval (another random draw), 4 not
+   ('The front pump|medium|lowest bar, 1 to 5 s|hi', -0.0527, -0.07156000000000001)
+   ('Let go, straight|medium|speed at 5 s|lo', -0.524, -0.7169999999999996)
+   ('pump|normal|share of the face|5|shown', 'no', 'yes')
+   ('pump|normal|height on the face (m)|5|shown', 'no', 'yes')
