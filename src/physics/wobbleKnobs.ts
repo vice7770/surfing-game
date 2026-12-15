@@ -100,6 +100,11 @@
  * - `frontPumpPeriod`: > 0, s, one press's period (−1, off: FRONT_PUMP_LEGS_PERIOD).
  * - `frontPumpGate`: 0 starts the dip at the press, without the gate (−1, off: the gate).
  */
+/**
+ * **The felt lean's one** (`docs/research/stability/felt-lean/`), the same rules (probes only, never served, identity by
+ * default, read only where `?feltLean` is on):
+ * - `feltWeight`: the weight the surprise is carried with × this; 0 takes it out, so the ride is the control's (1, off).
+ */
 export const WOBBLE = {
   knee: 1,
   ankleGain: 1,
@@ -130,6 +135,7 @@ export const WOBBLE = {
   frontPumpDepth: -1,
   frontPumpPeriod: -1,
   frontPumpGate: -1,
+  feltWeight: 1,
 };
 
 /** Whether every knob is at its identity (for probes to print). */
@@ -141,5 +147,6 @@ export function wobbleOff(): boolean {
     && WOBBLE.buoyColumn < 0 && WOBBLE.rollWet === 0 && WOBBLE.entryNoPace === 0
     && WOBBLE.buoyUngated === 0 && WOBBLE.hipLeadTorque < 0 && WOBBLE.hipLeadTime < 0
     && WOBBLE.frontPumpPush < 0 && WOBBLE.frontPumpDrop < 0
-    && WOBBLE.frontPumpDepth < 0 && WOBBLE.frontPumpPeriod < 0 && WOBBLE.frontPumpGate < 0;
+    && WOBBLE.frontPumpDepth < 0 && WOBBLE.frontPumpPeriod < 0 && WOBBLE.frontPumpGate < 0
+    && WOBBLE.feltWeight === 1;
 }

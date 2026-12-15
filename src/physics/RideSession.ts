@@ -212,8 +212,8 @@ export interface RideSessionOptions {
   boardFirst?: 'hips' | 'feet' | 'pace';
   /** Step 3.8r (`AttachedRiderOptions.reverseDip`): at the stick's reversal the reverse turn through the body (`?reverseDip=sink|sink-pace|up-pace`); by default today's rider. */
   reverseDip?: 'sink' | 'sink-pace' | 'up-pace' | 'sink-pace-compress';
-  /** Step 3.8u (`AttachedRiderOptions.entryPace`): at the stick's onset from centre the turn's entry through the body (`?entryPace=sink-pace|compress|pace|pace-compress`); by default today's rider. */
-  entryPace?: 'sink-pace' | 'compress' | 'pace' | 'pace-compress';
+  /** Step 3.8u (`AttachedRiderOptions.entryPace`): at the stick's onset from centre the turn's entry through the body (`?entryPace=sink-pace|compress|pace|pace-compress|late-compress`); by default today's rider. */
+  entryPace?: 'sink-pace' | 'compress' | 'pace' | 'pace-compress' | 'late-compress';
   /** Step 3.9b (`AttachedRiderOptions.stanceFwd`): the stance 5, 10 or 15 cm further forward (`?stanceFwd=5|10|15`); by default today's stance. */
   stanceFwd?: '5' | '10' | '15';
   /** Step 3.9d (`AttachedRiderOptions.carveRelease`): the exit, carve forward and release back (`?carveRelease=r1|r2|r3`); by default today's rider. */
@@ -319,6 +319,8 @@ export interface RideSessionOptions {
   fastRail?: 'on' | 'early';
   /** Both stances held, the deeper one counts (`AttachedRiderOptions.bothHeld`) — the `?bothHeld` dev switch. */
   bothHeld?: 'deeper';
+  /** The balance carries its last surprise forward (`AttachedRiderOptions.feltLean`) — the `?feltLean` dev switch. */
+  feltLean?: 'deep' | 'turn';
   /** Where the hydrostatic support points (step 3.3d; `BoardBodyOptions.buoyFrame`): 'hull' (the `?buoyFrame=hull` dev switch); by default the water-surface normal. */
   buoyFrame?: 'hull';
   /**
@@ -478,6 +480,7 @@ export class RideSession {
       ...(options.slipEnd ? { slipEnd: options.slipEnd } : {}),
       ...(options.fastRail ? { fastRail: options.fastRail } : {}),
       ...(options.bothHeld ? { bothHeld: options.bothHeld } : {}),
+      ...(options.feltLean ? { feltLean: options.feltLean } : {}),
       ...(options.snapUpturn ? { snapUpturn: options.snapUpturn } : {}),
     });
     this.swimOld = options.swim === 'old';

@@ -1982,6 +1982,33 @@ export interface TurnFirstInput { active: boolean; felt: number; tilt: number; r
 /** Step 3.6h: the design depth at and below which the tuning acts in full, m (Compress's 0.30 m). */
 export const DRIFT_FULL_DEPTH = 0.3;
 /**
+ * **The felt lean** (`PredictiveController.feltLean`, `AttachedRiderOptions.feltLean`, `?feltLean=deep|turn`;
+ * `docs/research/stability/felt-lean/`): the balance carries its last surprise forward.
+ *
+ * The senses are `steps` ticks (0.1 s) old, so the balance acts on a forecast of now. Where the real board does not do
+ * what the balance's picture says (deep on its rail, and in the first second of a turn), that forecast is wrong the same
+ * way tick after tick. When the sense of a moment arrives, the balance compares it with the forecast it had made for that
+ * moment, and adds the miss, times a weight, to the forecast its command reads now. Four states carry it, the ones the
+ * body feels: the lean, its rate, the deck's roll and its rate. The forecast compared is always the one before its
+ * correction, so it never feeds on itself. Nothing else moves: the filter, the bias, the gains, the aim and the limits.
+ *
+ * By form: `by`, the state whose forecast opens it (0 the deck's roll, 2 the lean); `from` and `to`, rad, where its weight
+ * starts and where it is whole; `most`, the whole weight.
+ * - `'deep'`: only with the board deep on its rail. The weight comes in from 20 to 30 deg of the deck's roll.
+ * - `'turn'`: through the whole turn. It comes in from 8 to 16 deg of the lean, to 0.75: on paper the whole weight takes
+ *   the damping of the loop's least damped mode under half of today's at 10 to 11 m/s and 12 deg of rail.
+ */
+export type FeltLean = 'deep' | 'turn';
+export const FELT_LEAN: Readonly<Record<FeltLean, Readonly<{ by: 0 | 2; from: number; to: number; most: number }>>> = {
+  deep: { by: 0, from: (20 * Math.PI) / 180, to: (30 * Math.PI) / 180, most: 1 },
+  turn: { by: 2, from: (8 * Math.PI) / 180, to: (16 * Math.PI) / 180, most: 0.75 },
+};
+/** The weight of a form at a state's forecast (rad, either side): 0 to `from`, rising straight to `most` at `to`. */
+export function feltLeanWeight(form: FeltLean, state: number): number {
+  const f = FELT_LEAN[form];
+  return f.most * Math.max(0, Math.min(1, (Math.abs(state) - f.from) / (f.to - f.from)));
+}
+/**
  * Step 3.6h: the deep swing's frequency at a design depth, Hz: 3.6c's measured peaks on Canyon Big's straight rides
  * (`docs/research/stability/wobble/README.md` §2.2, window 1): 2.31 Hz tall (0 m), 2.67 Compress (0.30 m), 2.90 the tuck
  * (0.45 m), linear between and held beyond.
@@ -2099,6 +2126,21 @@ export class PredictiveController {
    */
   keepDesign = false;
   private kept?: { phi: Mat; gamma: Mat; k: Mat; least: number; most: number; twist: number };
+  /**
+   * The felt lean (`FeltLean`): set by `AttachedRider` only with `?feltLean`. Undefined by default, and then `tick` keeps
+   * no line, and its command reads `predicted` itself, bit for bit. `predicted` is always the forecast before the correction.
+   */
+  feltLean?: FeltLean;
+  /** The felt lean: the last `steps` ticks' forecasts before their correction, [x̂₀, x̂₁, x̂₂, x̂₃] each (newest last). */
+  private readonly forecasts: number[][] = [];
+  /** The felt lean: the forecast the command reads, corrected (scratch). */
+  private readonly feltState = new Array<number>(N_STATE + N_HEAVE).fill(0);
+  /**
+   * The felt lean, for the probes: the miss that arrived on the last tick, [the deck's roll, its rate, the lean, its rate]
+   * (the sense less the forecast made for its moment; rad, this file's signs), and the weight it was added with.
+   */
+  readonly feltMiss = [0, 0, 0, 0];
+  feltWeight = 0;
 
   constructor(weights?: DesignWeights, turn: 'linear' | 'tan' = 'tan', turnWeights?: DesignWeights, tuning?: CommandTuning, entry?: EntryTuning, turnFirst?: TurnFirst, slipAim?: SlipAim, calm?: CalmTurn) {
     // Step 3.6s (`'loose'`, `'both'`): the designs' weights with the slip's cost relaxed; otherwise the caller's, as they ship.
@@ -2145,6 +2187,9 @@ export class PredictiveController {
     this.freeOn = false;
     this.planned[0] = 0; this.planned[1] = 0;
     this.held[0] = Number.NaN; this.held[1] = Number.NaN;
+    this.forecasts.length = 0;
+    this.feltMiss.fill(0);
+    this.feltWeight = 0;
   }
 
   /** The nearest designs blended at a speed, depth and rail (clamped to the table): step 3.2f makes it eight. */
@@ -2329,6 +2374,9 @@ export class PredictiveController {
     if (d.predD && this.weights?.waterHeel !== 'ref') for (let jj = 0; jj < N; jj += 1) for (let i = 0; i < n; i += 1) xh[i] += d.predD[jj][i][0] * tilt;
     // Step 3.5r: the face over the delay, held at its sensed value (the brain knows it only as of the senses' time).
     if (d.predF) for (let i = 0; i < n; i += 1) xh[i] += d.predF[i][0] * sensedFace;
+    // The felt lean (`feltLean`): the forecast the command reads below, with the miss that arrived on this tick added. Off,
+    // `x` is the forecast itself.
+    const x = this.feltLean === undefined ? xh : this.feltForecast(this.feltLean, xh, n, N, age);
     // Step 3.5s (`holdLine: 'ref'`): the line held. The heading rides the senses' line, so the brain knows it as it
     // was N ticks ago, brought forward over the delay by the mean of the estimate's yaw rate then and the prediction's
     // now; the turn rate back to the line, within ±HOLD_LINE_RATE, is asked as the bank of its coordinated turn within
@@ -2392,16 +2440,16 @@ export class PredictiveController {
     const scoped = this.tuning?.scope === 'stance' && !entryOn;
     if (scoped) for (const z of this.notchState) z.fill(0);
     if (this.tuning && !scoped) {
-      this.tunedCommand(u, ref, b0, b1, gains, xh, n, depth);
+      this.tunedCommand(u, ref, b0, b1, gains, x, n, depth);
     } else for (let q = 0; q < N_COMMAND; q += 1) {
       let s = ref.u[q] - (q === 0 ? b0 : b1);
       const row = gains[q];
       // Step 3.6c's diagnostic knobs (`wobbleKnobs.ts`, `ankleGain`, `twistGain`; 1 by default, read by no address).
       const g = q === 0 ? WOBBLE.ankleGain : WOBBLE.twistGain;
-      if (g === 1) for (let j = 0; j < n; j += 1) s -= row[j] * (xh[j] - ref.x[j]);
+      if (g === 1) for (let j = 0; j < n; j += 1) s -= row[j] * (x[j] - ref.x[j]);
       else {
         let fb = 0;
-        for (let j = 0; j < n; j += 1) fb += row[j] * (xh[j] - ref.x[j]);
+        for (let j = 0; j < n; j += 1) fb += row[j] * (x[j] - ref.x[j]);
         s -= g * fb;
       }
       u[q] = s;
@@ -2427,6 +2475,38 @@ export class PredictiveController {
     this.bias[0] = b0; this.bias[1] = b1;
     this.ticks += 1;
     return this.sent;
+  }
+
+  /**
+   * The felt lean (`FeltLean`): the forecast `xh` of this tick, with the miss of the moment whose sense arrived on it added
+   * to the four states the body feels. That moment's sense is the one the filter has just read (`age` ticks old, the
+   * senses' line), and its forecast the one made `N` ticks ago. Keeps this tick's forecast as it was before the correction.
+   * Returns `xh` itself where the weight is nothing, and until the first forecast is `N` ticks old.
+   */
+  private feltForecast(form: FeltLean, xh: readonly number[], n: number, N: number, age: number): readonly number[] {
+    const miss = this.feltMiss;
+    const line = this.forecasts;
+    let w = 0;
+    if (N > 0 && line.length >= N && this.senses.length > age) {
+      const y = this.senses[this.senses.length - 1 - age];
+      const f = line[line.length - N];
+      // The deck's roll and its rate reach the body through the ankle: the lean less the ankle's angle, and their rates.
+      miss[0] = y[0] - y[5] - f[0];
+      miss[1] = y[1] - y[6] - f[1];
+      miss[2] = y[0] - f[2];
+      miss[3] = y[1] - f[3];
+      w = feltLeanWeight(form, xh[FELT_LEAN[form].by]);
+      // A diagnostic knob (`wobbleKnobs.ts`, `feltWeight`; 1 by default, read by no address).
+      if (WOBBLE.feltWeight !== 1) w *= WOBBLE.feltWeight;
+    } else miss.fill(0);
+    line.push([xh[0], xh[1], xh[2], xh[3]]);
+    if (line.length > N) line.shift();
+    this.feltWeight = w;
+    if (w === 0) return xh;
+    const x = this.feltState;
+    for (let i = 0; i < n; i += 1) x[i] = xh[i];
+    for (let i = 0; i < 4; i += 1) x[i] += w * miss[i];
+    return x;
   }
 
   /**

@@ -19,7 +19,7 @@ import type { SurfWater, WaterSample } from './SurfWater';
 import { PLAN_SPAN, PlannedTurn } from './plannedTurn';
 import { choosePlan, checkPlanLibrary, createReactions, resetReactions, stepReactions, FLOW_ARM_REACH, FLOW_RAIL_CLEAR, FLOW_TILT_BAND, type PlanLibrary } from './threeFlow';
 import SHIPPED_PLAN_LIBRARY from './threeFlowLibrary.json';
-import { CONTROL_STEP, DEFAULT_WEIGHTS, PredictiveController, type CommandTuning, type EntryTuning, type TurnFirst, type SlipAim, type CalmTurn, SLIP_SHARE_THIRD, TWIST_DAMPING, TWIST_STIFFNESS, LEG_TWIST_CF8_DAMPING, costWeights, equivalentSpeed, railPull, railTableFor, stanceAt, type CaptureOmega, type DesignWeights, type PlantSpeed, type RailTable } from './predictiveBalance';
+import { CONTROL_STEP, DEFAULT_WEIGHTS, PredictiveController, type CommandTuning, type EntryTuning, type FeltLean, type TurnFirst, type SlipAim, type CalmTurn, SLIP_SHARE_THIRD, TWIST_DAMPING, TWIST_STIFFNESS, LEG_TWIST_CF8_DAMPING, costWeights, equivalentSpeed, railPull, railTableFor, stanceAt, type CaptureOmega, type DesignWeights, type PlantSpeed, type RailTable } from './predictiveBalance';
 import type { RailRows } from './railRows';
 import type { StrokeSplash } from '../wave/SprayCloud';
 
@@ -472,8 +472,16 @@ const ENTRY_SINK_HALF = 0.5;
 const ENTRY_SINK_LOW = 0.7;
 const ENTRY_SINK_RETURN = 0.6;
 const ENTRY_SINK_HOME = 0.005;
+/**
+ * **The late pace** (`entryPace: 'late-compress'`; `docs/research/stability/felt-lean/`, from round T,
+ * `docs/research/stability/turn-start/README.md` §0.6). The turn's first swing, the nose going the wrong way, is at its
+ * deepest 0.27 s after the stick leaves the middle, and a quicker lean deepens it. So the lean asked keeps today's pace for
+ * ENTRY_LATE_AFTER s from the onset and then comes in ENTRY_LATE_PACE times as fast until it reaches the stick's ask.
+ */
+export const ENTRY_LATE_AFTER = 0.25;
+export const ENTRY_LATE_PACE = 3;
 /** Step 3.8u: the arms of `?entryPace=…` (`AttachedRiderOptions.entryPace`). */
-export type EntryPace = 'sink-pace' | 'compress' | 'pace' | 'pace-compress';
+export type EntryPace = 'sink-pace' | 'compress' | 'pace' | 'pace-compress' | 'late-compress';
 /** Step 3.9b: the arms of `?stanceFwd=…` (`AttachedRiderOptions.stanceFwd`): cm toward the nose. */
 export type StanceFwd = '5' | '10' | '15';
 /** Step 3.9d (`?carveRelease`): the exit, carve forward and release back (see `AttachedRiderOptions.carveRelease`). */
@@ -1866,6 +1874,9 @@ export interface AttachedRiderOptions {
    * - `'pace'` (U3, a diagnostic): U1's doubled pace without the sink, on U1's onsets.
    * - `'pace-compress'` (step 3.8v, `docs/research/stability/quick-lean/`): U3's doubled pace with U2's gate (Compress held
    *   at the onset, not the crouch), no sink. Standing tall and crouched, today's entry.
+   * - `'late-compress'` (`docs/research/stability/felt-lean/`): no sink, and today's pace for the first ENTRY_LATE_AFTER s
+   *   after the onset, then ENTRY_LATE_PACE times it until the lean asked reaches the stick's ask or the stick leaves the
+   *   onset's side. Only while Compress is held: let go, the pace is today's again.
    * No motor, bound, gain, weight or sense changes. A straight ride, a reversal, a release and Snap are today's.
    */
   entryPace?: EntryPace;
@@ -2276,6 +2287,16 @@ export interface AttachedRiderOptions {
    * Opt-in, off by default, pinned off for online rooms. Off, any crouch held turns those pieces off, as today.
    */
   bothHeld?: 'deeper';
+  /**
+   * **The felt lean** (`?feltLean=deep|turn`; `docs/research/stability/felt-lean/`): the balance carries its last surprise
+   * forward. Its senses are 0.1 s old, so it acts on its own forecast of now. When the sense of a moment arrives, it
+   * compares it with the forecast it had made for that moment, and adds the miss to the forecast its command reads, for the
+   * four states the body feels: the lean, its rate, the deck's roll and its rate (`predictiveBalance.FeltLean`, which has
+   * the weights). `'deep'`: only with the board deep on its rail. `'turn'`: through the whole turn.
+   * The filter, the bias, the gains, the aim, the delay, the muscles and every bound are unchanged. Opt-in, off by default,
+   * pinned off for online rooms; the new rider only.
+   */
+  feltLean?: FeltLean;
 }
 
 /** The rider's phase: a posture, or lying back down after a failed pop-up. */
@@ -2969,6 +2990,9 @@ export class AttachedRider {
   private readonly epSink: boolean = false;
   private readonly epPaced: boolean = false;
   private readonly epCompressOnly: boolean = false;
+  /** The late pace (`entryPace: 'late-compress'`): on; s since the onset while the quicker pace is still to come (−1 none). */
+  private readonly epLate: boolean = false;
+  private epWait = -1;
   /** Step 3.8u: the stick past the deadband last substep; its last side past it and the time since it left it (s). */
   private epOut = false;
   private epLastSide = 0;
@@ -2989,7 +3013,8 @@ export class AttachedRider {
   private epHome = false;
   /**
    * Step 3.8u (read-only, for probes): `n` onsets the switch acted on so far, `sh` the sink's share, `low` its low (m, 0
-   * idle), `tg` the legs' target with it (m, ≥ 0 down), `pc` 1 while the pace is doubled.
+   * idle), `tg` the legs' target with it (m, ≥ 0 down), `pc` 1 while the pace is doubled (with `'late-compress'`, while it
+   * is ENTRY_LATE_PACE times today's).
    */
   readonly entryPaceProbe = { n: 0, sh: 0, low: 0, tg: 0, pc: 0 };
   /** Step 3.8g (`'ahead'`): the ticks the key is run forward by (−1: the key is `predicted`, as 3.8e's), and the run's scratch. */
@@ -3512,11 +3537,13 @@ export class AttachedRider {
     // Step 3.8u: read only as its values; anything else leaves the entry as it ships. The probe-only knob
     // `entryNoPace` (`wobbleKnobs.ts`, read by no address) takes U1's pace away: U1's sink alone, 3.8q's E2 (the port control).
     // Step 3.8v: `'pace-compress'` is U3's pace (no sink) with U2's gate.
-    if (options.entryPace === 'sink-pace' || options.entryPace === 'compress' || options.entryPace === 'pace' || options.entryPace === 'pace-compress') {
+    // The felt-lean round: `'late-compress'` is that with the pace brought in late (ENTRY_LATE_AFTER, ENTRY_LATE_PACE).
+    if (options.entryPace === 'sink-pace' || options.entryPace === 'compress' || options.entryPace === 'pace' || options.entryPace === 'pace-compress' || options.entryPace === 'late-compress') {
       this.entryPace = options.entryPace;
       this.epSink = options.entryPace === 'sink-pace' || options.entryPace === 'compress';
       this.epPaced = WOBBLE.entryNoPace === 0;
-      this.epCompressOnly = options.entryPace === 'compress' || options.entryPace === 'pace-compress';
+      this.epCompressOnly = options.entryPace === 'compress' || options.entryPace === 'pace-compress' || options.entryPace === 'late-compress';
+      this.epLate = options.entryPace === 'late-compress';
     }
     // Step 3.9l: read only as its value; anything else leaves the hip as it ships. The probe-only knobs (`wobbleKnobs.ts`,
     // read by no address) move the throw's torque (within SWING_TORQUE) and its window for the sweep.
@@ -3664,6 +3691,8 @@ export class AttachedRider {
       : new PredictiveController(weights, options.balance?.turn ?? 'tan', turnWeights);
     // Step 3.8g: the controller keeps its model, gains and clamps for `ahead` only with the key ahead or the read-out.
     if (this.edgeAheadSteps > 0 || WOBBLE.edgeReadout > 0) this.predictor.keepDesign = true;
+    // The felt lean (`feltLean`): read only as its two values; anything else leaves the balance's forecast as it ships.
+    if (options.feltLean === 'deep' || options.feltLean === 'turn') this.predictor.feltLean = options.feltLean;
     this.leanPace = options.balance?.leanRate ?? LEAN_IN_RATE;
     this.leanPaceStance = options.leanPace === 'stance';
     this.rateSense = options.balance?.rateSense ?? 'canal';
@@ -4818,7 +4847,8 @@ export class AttachedRider {
       if (this.entryPace) this.entryPaceStick(h);
       // Step 3.9l (`hipLead`): the onset's trigger and the throw's clock. Off, nothing is read or written.
       if (this.hipLead) this.hipLeadStick(h);
-      const pace = this.bfPace || this.rdPace || this.epPace ? 2 * paced : paced;
+      // The late pace (`'late-compress'`) is ENTRY_LATE_PACE times today's; every other switch's is doubled.
+      const pace = this.epPace && this.epLate ? ENTRY_LATE_PACE * paced : this.bfPace || this.rdPace || this.epPace ? 2 * paced : paced;
       this.leanAsked += Math.max(-pace * h, Math.min(pace * h, towardOwn));
       if (this.bfPace && Math.abs(own - this.leanAsked) < 1e-9) this.bfPace = false;
       if (this.rdPace && Math.abs(own - this.leanAsked) < 1e-9) this.rdPace = false;
@@ -5526,6 +5556,8 @@ export class AttachedRider {
    * (not with the knob `entryNoPace`) and, but for `'pace'`, the sink starts (E2's restart rule: idle or in its return).
    * The stick leaving the onset's side (back inside its deadband, as on a single turn, or straight over to the other side)
    * ends the doubled pace and starts the sink's return; Snap ends both at once.
+   * With `'late-compress'` the onset starts a clock instead, and the pace changes once it reaches ENTRY_LATE_AFTER, the
+   * stick still on the onset's side and Compress still held.
    */
   private entryPaceStick(h: number): void {
     const side = Math.abs(this.steer) > STEER_DEADBAND ? Math.sign(this.steer) : 0;
@@ -5543,6 +5575,7 @@ export class AttachedRider {
     if (left) {
       this.epSide = 0;
       this.epPace = false;
+      this.epWait = -1;
     }
     const held = this.epStance;
     const rung = held < CROUCH_DEPTH - 1e-6 ? CROUCH_DEPTH : MANUAL_CROUCH_DEPTH;
@@ -5553,10 +5586,12 @@ export class AttachedRider {
       this.epShare = 0;
       this.epPace = false;
       this.epSide = 0;
+      this.epWait = -1;
     } else if (onset && rung > held + 1e-6 && gated) {
       this.entryPaceProbe.n += 1;
       this.epSide = side;
-      this.epPace = this.epPaced;
+      this.epPace = this.epPaced && !this.epLate;
+      if (this.epLate) this.epWait = 0;
       if (this.epSink && (this.epClock < 0 || this.epReturnAt >= 0)) {
         this.epClock = 0;
         this.epReturnAt = -1;
@@ -5564,6 +5599,19 @@ export class AttachedRider {
         this.epHome = false;
       } else if (this.epClock >= 0) this.epClock += h;
     } else if (this.epClock >= 0) this.epClock += h;
+    // The late pace: its clock runs from the onset's own substep (0 there), and it is for Compress held only.
+    if (this.epLate && this.epSide !== 0) {
+      if (!this.compressHeld) {
+        this.epPace = false;
+        this.epWait = -1;
+      } else if (this.epWait >= 0) {
+        if (!onset) this.epWait += h;
+        if (this.epWait >= ENTRY_LATE_AFTER - 1e-9) {
+          this.epPace = this.epPaced;
+          this.epWait = -1;
+        }
+      }
+    }
     if (this.epClock < 0) this.epShare = 0;
     else {
       if (this.epReturnAt < 0 && (left || !out || this.epClock >= ENTRY_SINK_LOW)) this.epReturnAt = this.epClock;
@@ -5841,6 +5889,7 @@ export class AttachedRider {
     this.epSinceOut = Infinity;
     this.epPace = false;
     this.epSide = 0;
+    this.epWait = -1;
     this.epClock = -1;
     this.epReturnAt = -1;
     this.epShare = 0;

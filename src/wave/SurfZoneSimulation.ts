@@ -463,8 +463,8 @@ export interface SurfZoneConfig {
   boardFirst?: 'hips' | 'feet' | 'pace';
   /** Step 3.8r (`RideSessionOptions.reverseDip`; `docs/research/stability/reverse-dip/`): at the stick's reversal the legs sink half a rung (`sink`), with the lean's pace doubled (`sink-pace`), or Compress let go for 0.25 s with the pace doubled (`up-pace`, a diagnostic); `?reverseDip=sink|sink-pace|up-pace`, opt-in, pinned off in the online rooms. */
   reverseDip?: 'sink' | 'sink-pace' | 'up-pace' | 'sink-pace-compress';
-  /** Step 3.8u (`RideSessionOptions.entryPace`; `docs/research/stability/entry-pace/`): at the stick's onset from centre the legs sink half a rung with the lean's pace doubled (`sink-pace`), the same only with Compress held (`compress`), or the doubled pace alone (`pace`, a diagnostic), or that doubled pace only with Compress held (`pace-compress`, step 3.8v); `?entryPace=sink-pace|compress|pace|pace-compress`, opt-in, pinned off in the online rooms. */
-  entryPace?: 'sink-pace' | 'compress' | 'pace' | 'pace-compress';
+  /** Step 3.8u (`RideSessionOptions.entryPace`; `docs/research/stability/entry-pace/`): at the stick's onset from centre the legs sink half a rung with the lean's pace doubled (`sink-pace`), the same only with Compress held (`compress`), or the doubled pace alone (`pace`, a diagnostic), or that doubled pace only with Compress held (`pace-compress`, step 3.8v), or in Compress the pace three times as fast from 0.25 s after the onset (`late-compress`, `docs/research/stability/felt-lean/`); `?entryPace=sink-pace|compress|pace|pace-compress|late-compress`, opt-in, pinned off in the online rooms. */
+  entryPace?: 'sink-pace' | 'compress' | 'pace' | 'pace-compress' | 'late-compress';
   /** Step 3.9b (`RideSessionOptions.stanceFwd`; `docs/research/stability/stance-forward/`): both feet, the stance point and the feet's pressure target 5, 10 or 15 cm further toward the nose; `?stanceFwd=5|10|15`, opt-in, pinned off in the online rooms. */
   stanceFwd?: '5' | '10' | '15';
   /** Step 3.9d (`RideSessionOptions.carveRelease`; `docs/research/stability/carve-release/`): the exit, carve forward and release back; `?carveRelease=r1|r2|r3`, opt-in, pinned off in the online rooms. */
@@ -651,6 +651,12 @@ export interface SurfZoneConfig {
    * opt-in, to ride; online rooms run the default.
    */
   bothHeld?: 'deeper';
+  /**
+   * `RideSessionOptions.feltLean` (`docs/research/stability/felt-lean/`): the new rider's balance adds the miss of its last
+   * forecast to the one it acts on, with the board deep on its rail (`deep`) or through the whole turn (`turn`). The
+   * `?feltLean` dev switch, opt-in, to ride; online rooms run the default.
+   */
+  feltLean?: 'deep' | 'turn';
   /**
    * 'on': the pop-up cue the player is shown waits until the board can carry a stand, its speed through the water at
    * least `CUE_LATER_SPEED` while the shipped cue is lit (step 3.5u; `takeOffCue.ts` `playerCue`,

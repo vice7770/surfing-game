@@ -252,6 +252,8 @@ const RIDER_KEYS = [
   'fastRail',
   // Both stances held, the deeper one counts (`?bothHeld=deeper`).
   'bothHeld',
+  // The balance carries its last surprise forward (`?feltLean=deep|turn`).
+  'feltLean',
 ] as const;
 function organicMode(): void {
   const SEED = Number(process.env.SEED ?? 1);

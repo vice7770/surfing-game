@@ -682,7 +682,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...boardFirstSwitch(),
     // `?reverseDip=sink|sink-pace|up-pace|sink-pace-compress` (the last: `sink-pace` in Compress only, step 3.8t): at the stick's reversal the legs sink half a rung and come back (`sink`), with the lean's pace x2 for the reversal (`sink-pace`), or Compress let go for 0.25 s with the pace x2 (`up-pace`, a diagnostic) (step 3.8r, `docs/research/stability/reverse-dip/`); opt-in.
     ...reverseDipSwitch(),
-    // `?entryPace=sink-pace|compress|pace|pace-compress`: at the stick's onset from centre the legs sink half a rung (3.8q's E2) with the lean's pace x2 for the entry (`sink-pace`), the same only with Compress held (`compress`), or the doubled pace alone (`pace`, a diagnostic) (step 3.8u, `docs/research/stability/entry-pace/`), or the doubled pace alone only with Compress held (`pace-compress`, step 3.8v, `docs/research/stability/quick-lean/`); opt-in.
+    // `?entryPace=sink-pace|compress|pace|pace-compress`: at the stick's onset from centre the legs sink half a rung (3.8q's E2) with the lean's pace x2 for the entry (`sink-pace`), the same only with Compress held (`compress`), or the doubled pace alone (`pace`, a diagnostic) (step 3.8u, `docs/research/stability/entry-pace/`), or the doubled pace alone only with Compress held (`pace-compress`, step 3.8v, `docs/research/stability/quick-lean/`), or in Compress the pace x3 from 0.25 s after the onset (`late-compress`, `docs/research/stability/felt-lean/`); opt-in.
     ...entryPaceSwitch(),
     // `?stanceFwd=5|10|15`: both feet, the stance point and the feet's pressure target sit 5, 10 or 15 cm further toward the nose (step 3.9b, `docs/research/stability/stance-forward/`); opt-in.
     ...stanceFwdSwitch(),
@@ -746,6 +746,9 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...fastRailSwitch(),
     // `?bothHeld=deeper`: with the crouch and Compress both held, Compress's own pieces run while it is the deeper, opt-in, to ride.
     ...bothHeldSwitch(),
+    // `?feltLean=deep|turn`: the balance adds its last miss to the forecast it acts on, with the board deep on its rail
+    // (`deep`) or through the whole turn (`turn`) (`docs/research/stability/felt-lean/`), opt-in, to ride.
+    ...feltLeanSwitch(),
     // `?slipAim=loose|game|both`: the balance's slip — its cost relaxed, its aim at the game's, or both (step 3.6s),
     // opt-in, to ride.
     ...slipAimSwitch(),
@@ -1612,16 +1615,17 @@ export function reverseDipSwitch(search?: string): { reverseDip?: 'sink' | 'sink
 }
 
 /**
- * The `?entryPace=sink-pace|compress|pace` dev switch (`SurfZoneConfig.entryPace`, step 3.8u;
+ * The `?entryPace=sink-pace|compress|pace|pace-compress|late-compress` dev switch (`SurfZoneConfig.entryPace`, step 3.8u;
  * `docs/research/stability/entry-pace/`): opt-in. At the stick's onset from centre the legs' target sinks half a rung below
  * the stance held and comes back to it (3.8q's E2), with the lean asked's pace doubled for the entry (`sink-pace`); the same
  * only when Compress is held (`compress`); or the doubled pace without the sink (`pace`, a diagnostic); or that doubled pace
- * only when Compress is held (`pace-compress`, step 3.8v, `docs/research/stability/quick-lean/`)
- * (`AttachedRiderOptions.entryPace`). Anything else, and an online room, today's rider.
+ * only when Compress is held (`pace-compress`, step 3.8v, `docs/research/stability/quick-lean/`); or, only while Compress is
+ * held, today's pace for 0.25 s and then three times it until the stick's ask (`late-compress`,
+ * `docs/research/stability/felt-lean/`) (`AttachedRiderOptions.entryPace`). Anything else, and an online room, today's rider.
  */
-export function entryPaceSwitch(search?: string): { entryPace?: 'sink-pace' | 'compress' | 'pace' | 'pace-compress' } {
+export function entryPaceSwitch(search?: string): { entryPace?: 'sink-pace' | 'compress' | 'pace' | 'pace-compress' | 'late-compress' } {
   const v = devParam('entryPace', search)?.trim().toLowerCase();
-  return v === 'sink-pace' || v === 'compress' || v === 'pace' || v === 'pace-compress' ? { entryPace: v } : {};
+  return v === 'sink-pace' || v === 'compress' || v === 'pace' || v === 'pace-compress' || v === 'late-compress' ? { entryPace: v } : {};
 }
 
 /**
@@ -2012,6 +2016,18 @@ export function fastRailSwitch(search?: string): { fastRail?: 'on' | 'early' } {
  */
 export function bothHeldSwitch(search?: string): { bothHeld?: 'deeper' } {
   return devParam('bothHeld', search)?.trim() === 'deeper' ? { bothHeld: 'deeper' } : {};
+}
+
+/**
+ * The `?feltLean=deep|turn` dev switch (`SurfZoneConfig.feltLean`; `docs/research/stability/felt-lean/`): the felt lean.
+ * The new rider's balance compares each sense, 0.1 s old, with the forecast it had made for that moment, and adds the miss
+ * to the forecast its command reads now: only with the board deep on its rail (`deep`), or through the whole turn (`turn`)
+ * (`AttachedRiderOptions.feltLean`). Only the two values, as written; anything else, and an online room, today's forecast.
+ * Nothing on the default rider.
+ */
+export function feltLeanSwitch(search?: string): { feltLean?: 'deep' | 'turn' } {
+  const v = devParam('feltLean', search)?.trim();
+  return v === 'deep' || v === 'turn' ? { feltLean: v } : {};
 }
 
 /**
