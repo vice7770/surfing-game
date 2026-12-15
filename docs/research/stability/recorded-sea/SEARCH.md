@@ -137,3 +137,46 @@ lean's own rates, out of the turn up to about 22° of roll and into it past that
 | heading at +1.5 s, against today | +2.6° | −0.9° | +5.0° | +7.8° | +13.0° | −1.5° | +1.1° |
 
 It has no waves and says nothing about falls. If the rides come in this order, the paper board is good enough to choose designs with before riding them.
+
+## 7. Added at 22:58 UTC, before any ride of these settings: a balance that knows what its picture misses
+
+**What was read before this was written:** the legs settings of §6 on sea 1 (40 rides each, one sea). Balance falls: today 3, `W` 3, `We` 3, `Wg` 6, `PW` 4, `PWe` 2, `EW` 3, `BW` 3.
+The heading at +1.5 s against today on the 2 s turn: `PW` +10.5°, `Wg` +8.0°, `W` +5.3°, `PWe` +4.9°, `EW` +2.3°, `We` −0.9°; `E` −0.4° on five seas. The paper board had
++13.0, +5.0, +2.6, –, +1.1, −0.9 and −1.5°: the same order. (`P` is the one out of place: +2.7° on five seas, +7.8° on paper.)
+
+**What was found** [M], seas 1 to 3, 36 turns, with the push tool's world rows:
+- the lean's own miss comes from the board pushing the feet sideways. The wave face is not in it: after +0.9 s the water under the board slopes by 5° or less, and by 1 to 2° past +1.2 s;
+- as a plain force, the water pushes the board toward the turn with 162 N at 12° of roll, 284 at 22°, 424 at 33° and 628 at 42°. The picture has 118, 257, 382 and 516 at the same
+  states: 10 to 27 % less, about 17 to 20 % less for each degree of roll. The body's lean is what is left of three pushes that cancel, so 40 N is enough to stop it.
+
+**What the paper board says about knowing it** [C]. Today's balance, given the three misses as a table by the board's roll (`curved.ts`: in the filter's step, in the forecast and in the aim;
+the gains stay the picture's own), on the paper board that has them:
+
+| the balance knows | 30° | 40° | deepest | heading at +1.5 s against today |
+| --- | --- | --- | --- | --- |
+| nothing (today) | 1.32 s | 1.73 s | 45° | – |
+| the legs (`W`) | 1.17 | 1.63 | 44° | +2.6° |
+| the legs and all three misses (`K`) | 0.87 | 1.10 | 50° | +14.1° |
+| the same, not in the aim (`Kn`) | 0.92 | 1.23 | 46° | +11.6° |
+| the same, in the aim only (`Ka`) | 1.03 | 1.33 | 50° | +6.8° |
+| the legs and 0.6 of the misses (`K6`) | 0.93 | 1.20 | 49° | +11.1° |
+| `K` with the late pace (`PK`) | 0.68 | 0.87 | 50° | +21.0° |
+| the legs and the turn's miss only (`Kt`) | 0.80 | 0.98 | **74°** | +19.2° |
+| the legs and the lean's miss only (`Kl`) | never | never | 24° | −4.9° |
+
+So a picture that is right about one of them and wrong about the others is worse than today's, in the direction of the one it knows. That may be why the fitted and the partly
+corrected pictures of 3.6 to 3.8 failed one after another.
+
+**The limits, said now.** The table is the mean miss of today's own rides on seas 1 to 3 (2 s turns in Compress), by the board's roll alone. It is a description, not a law of the water.
+On other drives, deeper leans or other speeds it may be wrong, and the rides it makes will not be the rides it was read from. The paper board turns less than the rides do (7.5° at +1.5 s, the rides 20.8°).
+
+**How it is ridden:** `K0` (an empty table) has to repeat today's rides row for row. All settings ride sea 1 first, to find mistakes and to drop the ones that plainly fall. What is left rides seas 2 to 5 unchanged.
+Seas 4 and 5 gave the table nothing. The felt-lean lines read them, as in §6. A setting that passes rides seas 6 to 10 once. Compress alone.
+
+**What I expect:**
+1. `K0` repeats today's 40 rides.
+2. `K` brings the body to 30° at least 0.2 s sooner and to 40° at least 0.35 s sooner on the 2 s turn, and the board is at least 6° further at +1.5 s.
+3. What the balance learns as steady pushes gets smaller: the trunk's under 8 N·m in the pause (today 16 to 25).
+4. `Kt` falls more than `K`; `Kl` turns less than today. If both hold, "all of them or none" holds in the game too.
+5. **Falls:** the paper board says nothing about them. A deeper lean sooner has cost falls in every round so far, so I expect `K` to fall more than today (46 on five seas), not less.
+   The one thing that speaks for fewer is the deep end: its aim and its forecast know that the hull stops righting past 30°. If it falls no more than today, that is the finding.

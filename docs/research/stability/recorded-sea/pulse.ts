@@ -15,7 +15,9 @@
  *    also `x`, the change of the balance's ten states at the start of each step (the senses' true values, its own signs and order, rad), and
  *    `du`, the change of the two commands sent on that step.
  *  - `km`, one a step of each original from the stick on: the senses' true values at the tick, the slip and the two muscles' lags
- *    before it, what the balance believed, its aim, its commands and the picture's matrices.
+ *    before it, what the balance believed, its aim, its commands and the picture's matrices. With `"truth": true` also `w`, the world as the step
+ *    found it, in the world's own axes, m, m/s and N: the body's centre of mass and its velocity, the feet's point and the board's velocity, the
+ *    water's velocity and its surface's up, the leg's length and load, the ankle's torque and the heading, rad.
  */
 import { forkOf } from './fork';
 
@@ -24,7 +26,7 @@ type Any = any;
 const DEG = 180 / Math.PI;
 const sig = (v: number, n = 5): number => (v === 0 ? 0 : Number(v.toPrecision(n)));
 
-export interface PulsePlan { at: number[]; hold: number; run: number; push: [0 | 1, number][]; until?: number; matrices?: boolean; states?: boolean }
+export interface PulsePlan { at: number[]; hold: number; run: number; push: [0 | 1, number][]; until?: number; matrices?: boolean; states?: boolean; truth?: boolean }
 const CH = ['lean', 'roll', 'turn', 'head', 'twist', 'slip', 'v'] as const;
 type State = Record<(typeof CH)[number], number>;
 
@@ -57,8 +59,14 @@ const preOf = (session: Any): number[] => {
   return [-s.slip / DEG, -rd.ankleRest, -rd.twistBody.active, s.v];
 };
 
+/** The world as the rider has it, before a step. */
+function worldOf(session: Any): number[] {
+  const r = session.rider, t = (v: Any): number[] => [v.x, v.y, v.z], f = r.heading;
+  return [...t(r.position), ...t(r.velocity), ...t(r.baseWorld), ...t(r.boardVelocity), r.waterFlow.x, r.waterFlow.z, ...t(r.waterUp), r.legLength, r.legLoad, r.ankleTorque, 2 * Math.atan2(f.y, f.w)].map((q) => sig(q, 9));
+}
+
 interface Live { base: Base; session: Any; x: number[][]; du: number[][]; n0: number; ch: 0 | 1; size: number; k: number; dx: number[]; g: Record<string, number[]>; m: Record<string, number[]>; x0: Record<string, unknown>; gone: boolean }
-interface Base { session: Any; input: unknown; side: number; n: number; pre: number[]; ten: number[]; name: string; wave: number; done: boolean; emit: (row: unknown) => void; state: State }
+interface Base { session: Any; input: unknown; side: number; n: number; pre: number[]; world: number[]; ten: number[]; name: string; wave: number; done: boolean; emit: (row: unknown) => void; state: State }
 
 export class Pulses {
   private readonly bases = new Map<object, Base>();
@@ -72,12 +80,13 @@ export class Pulses {
     if (rd.predictor) rd.predictor.keepDesign = true;
     if (!b || b.side === 0) return;
     b.pre = preOf(session);
+    if (this.plan.truth) b.world = worldOf(session);
   }
 
   /** After an original's step. */
   after(rider: object, session: Any, input: unknown, steer: number, name: string, wave: number, emit: (row: unknown) => void): void {
     let b = this.bases.get(rider);
-    if (!b) { b = { session, input, side: 0, n: -1, pre: [], ten: [], name, wave, done: false, emit, state: stateOf(session) }; this.bases.set(rider, b); }
+    if (!b) { b = { session, input, side: 0, n: -1, pre: [], world: [], ten: [], name, wave, done: false, emit, state: stateOf(session) }; this.bases.set(rider, b); }
     b.input = input;
     if (b.side === 0) { if (Math.abs(steer) > 0.05) { b.side = Math.sign(steer); b.n = 0; } else return; } else b.n += 1;
     b.done = !session.rider.attached || session.phase !== 'standing';
@@ -90,6 +99,7 @@ export class Pulses {
     emit({
       kind: 'km', script: name, wave, n: b.n, s: b.side, v: sig(b.pre[3]), dep: sig(session.rider.yawDepth), x: x.map((q) => sig(q)), xh: (p.predicted as number[]).slice(0, 10).map((q) => sig(q)), rx: (p.reference.x as number[]).slice(0, 10).map((q) => sig(q)),
       ru: p.reference.u.map((q: number) => sig(q)), b: p.bias.map((q: number) => sig(q)), raw: p.raw.map((q: number) => sig(q, 7)), u: p.sent.map((q: number) => sig(q, 7)),
+      ...(this.plan.truth ? { w: b.world } : {}),
       ...(this.plan.matrices ? { phi: p.kept.phi.map((row: number[]) => row.map((q) => sig(q, 6))), gam: p.kept.gamma.map((row: number[]) => row.map((q) => sig(q, 6))), k: p.kept.k.map((row: number[]) => row.map((q) => sig(q, 6))) } : {}),
     });
   }

@@ -16,9 +16,11 @@
  *    the stick asks (the shape of `?entryPace=late-compress`), while Compress is held.
  *  - `land`: past `above` degrees, and going deeper, the lean asked moves `k` times as fast, while Compress is held. The lean it
  *    ends at is the stick's own.
+ *  - `curved`: what the balance's picture leaves out, by the board's roll (curved.ts). It goes on the main set, whose weights it keeps.
  * Every added gain acts on what the balance already reads, its forecast less its aim: no push comes from outside the balance.
  * An empty policy is today's balance, row for row (checked: README).
  */
+import { attachCurved, type Curved } from './curved';
 import { DEFAULT_WEIGHTS, PredictiveController, type DesignWeights } from '../../../../src/physics/predictiveBalance';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -30,6 +32,7 @@ export interface Policy {
   turn?: { plus: number[][] };
   pace?: { k: number; after: number };
   land?: { above: number; k: number };
+  curved?: Curved;
 }
 
 const DEG = 180 / Math.PI;
@@ -53,6 +56,7 @@ export function attachPolicy(rider: object, policy: Policy): void {
     return c;
   };
   if (policy.weights) rd.predictor = make(policy.weights);
+  if (policy.curved) attachCurved(rd.predictor, policy.curved);
   if (!policy.deep && !policy.turn) return;
   const main = rd.predictor as Any;
   const { from, to, weights, whole, plus } = policy.deep ?? { from: 12, to: 25 };
