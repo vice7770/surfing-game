@@ -1,6 +1,6 @@
 # Round T, checkpoint 1: why the turn starts late
 
-*The builder (Claude Fable 5.2), 2026-12-15. Phase 1 of [the work order](BRIEF.md): the diagnosis. Nothing in `src` changed
+*The builder (Claude Fable 5.2), 2026-12-15, written by 20:08 UTC. Phase 1 of [the work order](BRIEF.md): the diagnosis. Nothing in `src` changed
 and no design is built. Marks: **[M]** measured from rows, **[C]** computed from measured numbers, **[I]** inferred,
 **[L]** from a source. The frame, the pairing and every reading were fixed in [REGISTRATION.md](REGISTRATION.md) before the
 rows they read; its two amendments say what had been seen by then.*
@@ -126,11 +126,15 @@ The pace buys the time and the first swing is its price. So the same pace was br
   too few to judge, but it is the side `entryPace` fell on.
 - My own prediction of Amendment A (`late2` or `late3` at least 0.10 s sooner inside 0.5°) **fails as written:**
   `late2` is 0.11 s sooner with 0.66° (0.16° over the line), and `late3` 0.15 s sooner with 1.68°.
-- **Standing tall** (LT, seed 1: 5 pairs, 3 of them reach the mark): the same two arms from 0.25 s bring the mark 0.09 and
-  0.16 s sooner, with the swing 0.05 and 0.38° deeper, and 4 and 5 early falls against 4. LT-NOTE
-- **At the reversal** (LR, seed 1: 3 pairs), on top of the reverse dip's own doubled pace: × 2 more from the reversal for
-  0.3 s starts the board back 0.13 s sooner with the old-way swing 1.8° deeper; the two late windows gain 0.07 and 0.03 s
-  and deepen it by 2.6 and 2.0°. There the swing peaks at 0.3 to 0.4 s, so a late boost lands inside it. LR-NOTE
+- **Standing tall falls** (LT, seeds 1 and 2: 12 pairs). The same two arms from 0.25 s bring the mark 0.09 and 0.15 s
+  sooner (10 of 10 and 9 of 9), with the swing 0.1 and 1.1° deeper. But 9 and 11 of 24 rides fall within 1.5 s, against
+  the control's 5, and the added ones lean in. `entryPace` did the same standing tall (17 falls against 13 of 36, 3.8u).
+  So the late pace is for Compress, as `entryPace` was.
+- **At the reversal** (LR, seeds 1 and 2: 10 pairs), on top of the reverse dip's own doubled pace: × 2 more from the
+  reversal for 0.3 s starts the board back 0.09 s sooner (9 of 9) and has it back at the reversal's heading 0.33 s sooner,
+  with the old-way swing 2.3° deeper (10 of 10) and 4 early falls against 2 of 21. The two late windows start it back no
+  sooner (0.02 and 0.00 s) and deepen the swing by 3.1 and 2.1°: there the swing peaks at 0.3 to 0.4 s, so a late boost
+  lands inside it. So at the reversal the pace is the lever again, and the swing its price again.
 
 ### 0.7 The board's step: real, and it is a knee
 
@@ -163,15 +167,18 @@ The pace buys the time and the first swing is its price. So the same pace was br
 
 ### 0.9 The designs (nothing is built; section 5 has the table the work order asks for)
 
-- **A, the late pace:** from 0.25 s after the stick leaves the middle, the lean asked comes in twice as fast until it
-  reaches the stick's own ask (`late2b`'s law). Before that, and when the stick comes back, today's pace. A stronger
+- **A, the late pace, in Compress:** from 0.25 s after the stick leaves the middle, the lean asked comes in twice as fast
+  until it reaches the stick's own ask (`late2b`'s law). Before that, and when the stick comes back, today's pace. A stronger
   setting (× 4, `late4b`'s) is its second arm.
 - **B, the pace that follows the rail:** the same boost, switched on by the deck's roll toward the stick (from 2° to 5°)
-  and not by a clock. It then waits for the rail in every stance, at every speed, and at a reversal by itself.
+  and not by a clock. It then waits for the rail in every stance, at every speed, and at a reversal by itself. At a
+  reversal its gate would open only after the board has started back (the deck is level at 0.47 s). No LR arm tried a
+  window that late, so B at the reversal is not probed. Standing tall, where A already falls, would be B's hardest test.
 - **No third design.** Each other link I weighed is either closed, already tried, or shown here not to pay (section 5).
 - **What I expect, said plainly:** A and B should bring the 5° mark 0.07 to 0.11 s sooner, with the swing inside T2 at
-  the gentle setting and at its edge at the strong one. That is **short of T1's 0.15 s.** If 0.15 s is needed, the rows say it costs about 1.7° of swing (the pace from the first step,
-  which is `entryPace`'s law; with `fastRail` it has never been ridden).
+  the gentle setting and just past it at the strong one (0.56°). That is **short of T1's 0.15 s.** If 0.15 s is needed,
+  the rows say it costs about 1.7° of swing (the pace from the first step, which is `entryPace`'s law; with `fastRail`
+  it has never been ridden).
 
 ## 1. How it was measured
 
@@ -189,8 +196,7 @@ The pace buys the time and the first swing is its price. So the same pace was br
   - every arm equals the control as text before its window starts;
   - every hand has the sign and the size asked (for example `roll` 40 N·m: the deck 2.9° further at +0.1 s, 24 of 24
     rides).
-- **Pairs and seeds.** S and P: seeds 1 and 2, 12 pairs. V: seeds 1 and 2, 10 pairs. L: seeds 1 to 3, 18 pairs. LR and LT:
-  0.6. Amendment B says why P
+- **Pairs and seeds.** S, P and LT: seeds 1 and 2, 12 pairs. V and LR: seeds 1 and 2, 10 pairs. L: seeds 1 to 3, 18 pairs. Amendment B says why P
   and S stopped at two seeds: every sign was already 11 of 11 or 12 of 12.
 - **No stability report:** nothing in `src` changed.
 
@@ -295,7 +301,7 @@ marks, the yaw moment by term in six windows, and the heading beside the turn th
 | **The 5° mark I predict** | 0.07 to 0.11 s sooner | the same at the press |
 | **Where it acts** | `AttachedRider.prepareBank`, beside `rdPace` and `epPace`, on the onset clock `entryPace` already has | the same line, read from the predictor's roll |
 | **From the body, inside today's limits** | yes: the lean asked's own pace law with a factor; no new motor and no new limit | yes |
-| **Its main risk** | the lean ahead of the rail in the held turn, as `entryPace` on `vb` before `fastRail` (its falls came 0.5 to 1 s into the turn) | a loop (the pace feeds the lean, the lean the rail, the rail the pace); it ends at the stick's own ask |
+| **Its main risk** | the lean ahead of the rail: standing tall it already falls (9 and 11 of 24 against 5, 0.6), and in Compress `entryPace` fell 0.5 to 1 s into the held turn on `vb`, before `fastRail` | a loop (the pace feeds the lean, the lean the rail, the rail the pace); it ends at the stick's own ask |
 
 **Searched before proposing:** the consult log and the `*-study.md` files have no pace that starts late and none gated by
 the rail. The nearest reading is September's lean-in study on the old rider (`docs/research/lean-in-study.md`): a body that
@@ -338,7 +344,9 @@ its course (3.9h) [I]. Phase 2 would report it measured.
 - **Whether the 2.5-a-second ring is the balance's twist loop.** The timing says so; no probe isolates it.
 - **The yaw terms on a rolled board** (the world's up mixes in pitch), past 0.5 s.
 - **Standing tall's and the other stances' answer to the hands.** Every hand rode Vicente's way in Compress. Only the late
-  pace also rode standing tall.
+  pace also rode standing tall. The crouch and Snap rode no hand.
+- **Seeds 4 and 5 of L, and a third seed of V and LR.** My share of the machine went from two processes to one at about
+  19:40 UTC, so they did not run.
 - **The ankle's part** in the deck's roll, and the fore and aft place of the weight: read, not probed.
 
 ## 7. Edits How the Surfer Moves will need (listed, not made)

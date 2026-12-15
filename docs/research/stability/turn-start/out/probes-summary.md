@@ -30,14 +30,14 @@ Control: 36 rides, 6 fall within 1.5 s of the event (4 of them leaning toward th
 
 Each cell: the arm less the control, the median of the pairs, then (pairs lower / pairs higher of the pairs with both).
 
-**Round T: job LT, the probes at the press, seeds none; the control has 0 pairs**
+**Round T: job LT, the probes at the press, seeds 1, 2; the control has 12 pairs**
 
-Control: 0 rides, 0 fall within 1.5 s of the event (0 of them leaning toward the stick), 0 by 8 s.
+Control: 24 rides, 5 fall within 1.5 s of the event (3 of them leaning toward the stick), 23 by 8 s.
 
 | Arm | Pairs | t5 s | deepest wrong-way ° (to 0.6 s) | heading at 0.4 ° | heading at 0.6 ° | heading at 0.8 ° | heading at 1.0 ° | body 10° s | rail 10° s | Falls within 1.5 s (leaning in) / by 8 s |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| late2b | 0 | – | – | – | – | – | – | – | – | 0 (0 in) / 0 of 0 |
-| late4b | 0 | – | – | – | – | – | – | – | – | 0 (0 in) / 0 of 0 |
+| late2b | 12 | -0.09 (10/0 of 10) | -0.11 (10/0 of 12) | -0.92 (10/0 of 12) | -0.41 (8/2 of 12) | +5.43 (0/10 of 11) | +0.58 (3/7 of 11) | -0.02 (10/0 of 10) | -0.01 (9/1 of 10) | 9 (7 in) / 23 of 24 |
+| late4b | 12 | -0.15 (9/0 of 9) | -1.09 (10/0 of 12) | -2.21 (10/0 of 12) | +0.58 (1/9 of 12) | +7.69 (0/9 of 10) | +0.56 (3/6 of 10) | -0.03 (10/0 of 10) | -0.02 (10/0 of 10) | 11 (9 in) / 23 of 24 |
 
 Each cell: the arm less the control, the median of the pairs, then (pairs lower / pairs higher of the pairs with both).
 
@@ -56,15 +56,15 @@ Control: 21 rides, 2 fall within 1.5 s of the event (2 of them leaning toward th
 
 Each cell: the arm less the control, the median of the pairs, then (pairs lower / pairs higher of the pairs with both).
 
-**Round T: job LR, the probes at the reversal, seeds none; the control has 0 pairs**
+**Round T: job LR, the probes at the reversal, seeds 1, 2; the control has 10 pairs**
 
-Control: 0 rides, 0 fall within 1.5 s of the event (0 of them leaning toward the stick), 0 by 8 s.
+Control: 21 rides, 2 fall within 1.5 s of the event (2 of them leaning toward the stick), 19 by 8 s.
 
-| Arm | Pairs | t5 s | deepest wrong-way ° (to 0.6 s) | heading at 0.4 ° | heading at 0.6 ° | heading at 0.8 ° | heading at 1.0 ° | body 10° s | rail 10° s | Falls within 1.5 s (leaning in) / by 8 s |
+| Arm | Pairs | the board starts back s | deepest old-way ° | heading back at the reversal's s | heading at 0.5 ° | heading at 1.0 ° | body upright s | deck level s | rail 10° new side s | Falls within 1.5 s (leaning in) / by 8 s |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| r-late2 | 0 | – | – | – | – | – | – | – | – | 0 (0 in) / 0 of 0 |
-| r-late2b | 0 | – | – | – | – | – | – | – | – | 0 (0 in) / 0 of 0 |
-| r-pace2 | 0 | – | – | – | – | – | – | – | – | 0 (0 in) / 0 of 0 |
+| r-late2 | 10 | -0.02 (8/2 of 10) | -3.08 (10/0 of 10) | -0.18 (7/0 of 7) | -0.87 (8/1 of 9) | +4.65 (0/8 of 8) | -0.10 (10/0 of 10) | -0.05 (9/0 of 9) | -0.21 (9/0 of 9) | 5 (5 in) / 21 of 21 |
+| r-late2b | 10 | +0.00 (3/4 of 10) | -2.06 (9/1 of 10) | -0.10 (7/0 of 7) | -2.22 (10/0 of 10) | +4.23 (0/9 of 9) | -0.06 (10/0 of 10) | -0.02 (8/2 of 10) | -0.12 (10/0 of 10) | 3 (3 in) / 21 of 21 |
+| r-pace2 | 10 | -0.09 (9/0 of 10) | -2.30 (10/0 of 10) | -0.33 (7/0 of 7) | +5.74 (0/9 of 9) | +4.26 (0/8 of 8) | -0.17 (10/0 of 10) | -0.12 (9/0 of 9) | -0.28 (9/0 of 9) | 4 (4 in) / 20 of 21 |
 
 Each cell: the arm less the control, the median of the pairs, then (pairs lower / pairs higher of the pairs with both).
 

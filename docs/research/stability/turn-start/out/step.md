@@ -1,4 +1,4 @@
-## The roll moments by rail: Compress, his way, the 2 s stick (3.9z phase 2's rows), seeds 1, 2, 3, 4, 5, 6311 steps
+## The roll moments by rail: Compress, Vicente's way, the 2 s stick (3.9z phase 2's rows), seeds 1, 2, 3, 4, 5, 6311 steps
 
 **vW 0 to 8.5 m/s** (1292 steps; N·m toward the stick, medians)
 

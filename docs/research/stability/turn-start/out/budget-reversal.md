@@ -1,4 +1,4 @@
-## Compress, his way, the stick thrown across (3.9z phase 2's rows): 22 pairs, seeds 1, 2, 3, 4, 5, from the reversal
+## Compress, Vicente's way, the stick thrown across (3.9z phase 2's rows): 22 pairs, seeds 1, 2, 3, 4, 5, from the reversal
 
 | s | pairs | lean asked ° | lean sent ° | ankle's rest rad | twist torque on board N·m | body's lean ° | lean rate °/s | M N·m | deck's roll ° | rail ° | yaw rate °/s | heading ° | vW m/s | load N | reserve |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
