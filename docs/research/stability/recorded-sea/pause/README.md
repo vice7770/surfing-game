@@ -28,7 +28,7 @@ Seas 1 to 5, 46 turns, the felt-lean round's control. The stick's lean reaches 5
   lean. Past 35° the turning in that follows, 0.4 to 0.5 s on, is half of the picture's or less.
 - The trunk's push moves the lean 1.1 to 2.2 times as far as the picture says after 0.2 to 0.3 s.
 
-So the pause is not a lack of grip on the body. It is a steady push the balance does not know of.
+So the pause is not a lack of grip on the body. It comes from steady pushes the balance does not know of.
 
 ## What the picture misses [M] (the same turns)
 
@@ -51,3 +51,22 @@ Toward the turn, a second; each row is the mean over 0.15 s from its time. "Legs
 
 The picture's twist was right until 2026-12-02, when Vicente's braced legs became the game's. Round 3.8b had built the corrected picture on 2026-12-01 (`?twistPicture`); see
 [`../SEARCH.md`](../SEARCH.md) section 6 for what it gave then and for the settings that test it now.
+
+## Which of them makes the pause [C] *(added at 22:45 UTC; it corrects my first reading, that the legs' torque is the pause)*
+
+`paper.ts` puts today's balance on the picture's own board plus the misses above, by the board's roll. The rides' medians: 20° at +0.7 s, 25° at +1.0, 31° at +1.5, 40° at +1.81.
+
+| the paper board | 20° | 30° | 40° | deepest |
+| --- | --- | --- | --- | --- |
+| the picture itself | 0.62 s | 0.77 s | 0.97 s | 48° |
+| + the legs and the water's extra turning | 0.68 | 0.87 | never | 38° |
+| + the roll's miss too | 0.70 | 0.92 | never | 39° |
+| + the lean's miss instead | 0.72 | 1.10 | 1.53 | 45° |
+| **+ both: every miss measured** | **0.75** | **1.32** | **1.73** | 45° |
+| the same without the legs | 0.68 | 1.03 | 1.47 | 46° |
+| the same without the water's extra turning | 0.73 | 1.03 | 1.28 | 86°, a fall |
+
+- With every miss in, the paper board repeats the rides' pause. Three pieces make it: a push on the body's own lean, out of the turn up to about 22° of roll (about 60 to 160°/s²) and into it
+  past that (85 to 240); a push on the board's roll of the same shape (300 to 530°/s² out, then in); and the legs, which cost 0.3 s of the way to 30°.
+- The same change of sign is what sends the body on past 40° after the pause.
+- The water's extra turning is what holds the body up in a deep lean.

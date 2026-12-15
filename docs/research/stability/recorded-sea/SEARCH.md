@@ -122,3 +122,18 @@ nothing here says anything about standing tall or Crouch; a switch would change 
 3. `W` turns at least 3° further at +1.5 s on the 2 s turn and falls more than `We`.
 4. The pause gets shorter in `W`: the body reaches 40° at least 0.2 s sooner (today 1.81 s after the stick).
 5. Neither moves the run-aways by more than a quarter: the water's extra turning past 20° of roll is in neither picture.
+
+*Correction, 22:45 UTC, with sea 1 of these settings riding and nothing of it read:* **the braced legs' torque is not the pause by itself.** I put it on a paper board
+(`pause/paper.ts`: the picture's own board plus what the rides showed it misses) [C]. With the legs and the water's extra turning alone, today's balance still brings the body to 37° by
++1.2 s. It stops there as it does in the rides (26° at +1.0, 28° at +1.2, 40° at +1.73 s; the rides 25°, 28°, 1.81 s) only with the third piece: the misses in the roll's and the
+lean's own rates, out of the turn up to about 22° of roll and into it past that. The lean's own miss does most of it. With that piece in place the legs still cost 0.3 s of the way to 30°.
+
+**The paper board's own predictions for these settings,** written before any is read (30° and 40° of lean after the stick, and the heading at +1.5 s; today 1.32 s, 1.73 s, 7.5°):
+
+| | W | We | Wg | P | PW | E | EW |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 30° | 1.17 s | 1.47 s | 1.07 s | 0.98 s | 0.85 s | 1.48 s | 1.27 s |
+| 40° | 1.63 s | 1.93 s | 1.43 s | 1.43 s | 1.30 s | 1.87 s | 1.73 s |
+| heading at +1.5 s, against today | +2.6° | −0.9° | +5.0° | +7.8° | +13.0° | −1.5° | +1.1° |
+
+It has no waves and says nothing about falls. If the rides come in this order, the paper board is good enough to choose designs with before riding them.
