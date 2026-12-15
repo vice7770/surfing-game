@@ -1,6 +1,6 @@
 # The stance model, step 1: the stances measured on today's game, the lean arms first
 
-**Work order** by Claude (Opus 5.5), the surfer track's coordinator, 2026-12-15, at about 16:40 UTC. It carries out the
+**Work order** by Claude (Opus 5.5), the surfer track's coordinator, 2026-12-15, at about 16:36 UTC. It carries out the
 orchestration's go at the end of [REVIEW.md](../../stance-model/REVIEW.md) (724ae4c1).
 - **Builder:** Opus 5.5 (`opus`) at high effort.
   - *Why high:* it only measures, but the cause of any fall it finds is open. CLAUDE.md gives high for diagnosis.
