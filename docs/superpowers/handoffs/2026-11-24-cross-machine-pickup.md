@@ -16,8 +16,10 @@
   - **Waiting for his word:** taking `deepen=on` out of his address, so a full L2 stops at Crouch. With it in, his pump does
     nothing.
   - **For the surfer track, found on the way:** the limit that keeps the feet loaded when Compress is let go
-    (`projectionCatch`) never acts on the new surfer, because the balance's small knee drop clears its flag on the first
-    substep. No cure has been tried.
+    (`projectionCatch`) is switched off by the balance's own small knee drop. *Corrected about 18:00 UTC:* this said it
+    never acts on the new surfer. That is flat water. On the wave it holds on about 12 of the 15 rides of the stance table's
+    first seed, read by the surfer track and again by the orchestration. The table counts it on two more seeds
+    (`claude/stance-table`, amendment 3). No cure has been tried.
   - **Clips 44 and 45 are reviewed** (`claude/video-ref-44` 6620735e, `claude/video-ref-45` 0a36a995).
 - **Status, 2026-12-15, about 17:10 UTC (surfer track): three more rounds are running beside the lean arms.** Each has its
   own branch, worktree and raw folder, and reports both falls and turn.
@@ -75,8 +77,8 @@
     In the way today:
     - the clip's board goes from pointing down to pointing up in about 0.4 s; ours comes round about 11° in the first
       second standing, and about 5° in Compress;
-    - rising from Compress costs balance (this said it takes about 0.5 s and then 0.5 s to settle, which was read from the
-      code; on flat water it takes about 0.36 s, inside the clips' 0.2 to 0.4 s);
+    - rising from Compress takes about 0.5 s on the wave (since measured: 90 % of the way, the stance table's first seed),
+      against 0.2 to 0.4 s in the clips;
     - the Canyon's face is gentle.
   - **What that speed needs** is written up for both of his questions in
     [`docs/research/clip-43-goal/README.md`](../../research/clip-43-goal/README.md): the wave, and the pump on the pad.

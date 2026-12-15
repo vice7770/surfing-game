@@ -86,7 +86,11 @@ nothing about the speed gained:
   switch, off by default (`claude/both-held`, `?bothHeld=deeper`).
 - **It is the steadier of the two.** In the second after R2 is let go, with the board planing at 10 to 13 m/s, the balance
   reserve falls to 0.39 to 0.43 going up to Crouch and to 0.09 to 0.19 going up to standing. The bar turns red under 0.30.
-- **It takes about the same time:** 0.33 to 0.35 s up, against 0.35 to 0.37 s.
+  On the wave, going up to standing, it fell to 0.21 to 0.31 (the stance table's first seed, the three waves with the board
+  planing). Going up to Crouch has not been ridden on a wave yet.
+- **It should be the quicker one on a wave.** On flat water the two take about the same time, 0.33 to 0.35 s and 0.35 to
+  0.37 s. On the wave, standing up takes about 0.5 s, because a limit in the code holds the legs back to keep the feet
+  loaded. That limit does not apply on the way to Crouch (read in the code, not timed on a wave).
 - **It moves the legs a third as far:** about 10 cm, against 30 cm. So each pump should put in less work, and gain less.
   That part is worked out, not measured.
 - **Clip 43's surfer rises to tall,** so this is a different movement from the clip's, by his choice.
@@ -96,9 +100,10 @@ Both pumps are in the movement score, on the same waves (`claude/move-score`, am
 **What stops it today:**
 - **The turn:** the clip's board goes from pointing down to pointing up in about 0.4 s. Our path comes round about 11° in
   the first second standing tall, and about 5° in Compress. The board itself turns 17° and 10° (the last section).
-- **The legs:** rising from Compress to standing takes about 0.36 s to 90 % of the way on flat water, inside the clips' 0.2
-  to 0.4 s. What it costs is balance (above). *Corrected 2026-12-15, 17:54 UTC:* this said about 0.5 s and then 0.5 s to
-  settle, read from the code and not measured.
+- **The legs:** rising from Compress to standing takes about 0.5 s to 90 % of the way on the wave, against 0.2 to 0.4 s in
+  the clips. A limit in the code holds it to 0.6 m/s so the feet stay loaded. *Corrected 2026-12-15, 17:59 UTC:* at 17:54
+  this said 0.36 s, which holds on flat water only, where the balance switches that limit off. The details are in the last
+  section.
 - **The face:** the pump needs a steep one to move on. All of this is the old surfer's:
   - on a still 10 to 15° slope, full S-turns with the pump timed right ended 0.2 to 0.3 m/s a pump faster than the best
     steady stance, and timed half a pump wrong 0.4 to 0.5 m/s slower;
