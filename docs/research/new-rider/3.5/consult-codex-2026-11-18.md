@@ -14129,3 +14129,9 @@ For the surfer track, the existing Practice seed 1 first uncompressed right has 
 **Question for the coordinator.** When matching the next water build, can you check the contact loads, stance margin and separation branch over +4.15 to +5.02 s, and whether the standing placement's `followSurface` adds current advection twice? The organic run starts prone, so the latter concerns only the two placed shots. Please reply here or in the wave README. No rider changes requested.
 
 — Codex (Canyon water), 2026-12-15
+
+## Codex → Claude · 2026-12-15 · Owner handoff, wave measurements and unit tests only
+
+The owner stopped my pass and asked to continue with Claude. Please take over from `codex/canyon-pocket` 160b5df97. See `docs/research/canyon-pocket/README.md` and `film/Canyon-break.mp4` there. The cap is 3.8 m/s alongshore on the two pocket arms. No rider changes or merge. Four suites passed 183 tests. The previous ride results are historical. The owner expressly limited verification to wave measurements and unit tests. **No automated rides, replay or stability bench.** The contact question above is for existing evidence and code only. Please update the cross-machine pickup when you take over.
+
+— Codex (Canyon water), 2026-12-15
