@@ -28,6 +28,7 @@
     - So the steep part is no use to him until the surfer can hold a face of 35 to 41°. It goes to the surfer track as a target.
   - **The water:** the owner thought something was missing and wants only Codex's water work gone. Nothing of Claude's was taken
     out. Codex's white lip and its clear water at the beach's edge went. Handoff rule 21 has his words and the check.
+    Asked which piece he misses, he answered "The lip" (about 22:30 UTC). The choice put to him: Codex's lip back, or a new one.
   - **Usage at 22:07 UTC:** 33 % of all models, 43 % of Fable.
 - **Status, 2026-12-15, about 21:38 UTC (the orchestration): the first movement score is in, and a fix for the second pump has
   started.** Nothing in the owner's build changes.

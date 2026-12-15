@@ -289,7 +289,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
        lying in the water shows through it the same in the build with Codex's water and in his build today, 16 of 16
        stills byte for byte. What went is Codex's white, feathered lip and its clear water over the sand at the beach's edge.
        The wave films had no surfer in them, so there was nobody to see through the water.
-     - He was shown the three pairs. Which piece looks missing to him is open.
+     - He was shown the three pairs and asked which piece looks missing. **His answer, about 22:30 UTC: "The lip".**
+     - **Checked:** the lip is still drawn on both waves, 9 cm thick and clear, so it hardly shows (`claude/surfer-film`,
+       `docs/research/canyon-pocket/surfer-film/README.md`, The lip). He was sent the plain lip and Codex's side by side and asked
+       which he wants: Codex's lip back, or a new one by Claude. Until he answers, nothing changes.
 22. **Stances and actions are the basis of the rider's movement model** (2026-12-15, about 14:45 UTC, direct in the
    orchestration's session).
    - **His words:**
