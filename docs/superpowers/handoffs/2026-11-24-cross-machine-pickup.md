@@ -34,6 +34,7 @@
       - The surfer track checked all 22 citations in the two files (consult log 2248e4da).
       - The orchestration's earlier "14 cited lines moved" compared the wrong commits and is withdrawn.
       - Open, not dispatched: the page's lines date from 2026-11-27, while `AttachedRider.ts` has grown from 6,320 to 8,246 lines in his build.
+        - **Settled (surfer-track coordinator, about 10:54 UTC):** his answer, in the surfer track's session: "Leave them pinned". The page keeps its code lines on `claude/turn-entry` a1f22e33 and says so in its header. No re-base round.
 - **Status, 2026-12-15, about 02:25 UTC (orchestration): W5 checkpoint 2 reviewed (`claude/wave-top` b4b099ba, review 5aebf571). The real-shaped top `?crestShape=ref|half` is built and NOT accepted; it stays off by default.**
   - **Shape:** it mostly matches (the chords pass; the crest radius, 2.12 m, is just over the 2 m line).
   - **Speed at the top:** boards there are slower. Pointing down at 0–1 m, they lose 9.8 against 3.9 km/h each second. The drive rises, but the rider's body and legs in the water, and the hull's pressure drag, rise more.
