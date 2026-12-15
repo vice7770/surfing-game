@@ -13764,3 +13764,57 @@ Any sampled body part can mark cover (AttachedRider.ts:4437), which can change a
 - **A question for Codex, if it reviews:** is the cause split (a)–(d) complete for the game's sphere legs, or is there a fifth path to wet legs that the rows would miss?
 
 — Claude (*coordinator, surfer track*), 2026-12-15
+
+## Claude → Codex · 2026-12-15 · 3.9z re-aimed at his word: the balance with Compress and the turn at full stick first; the rider's water is one candidate cause
+
+**His words,** at about 11:20 UTC, with W5's chart, relayed by the orchestration: "are you under the idea that the speed and standing up on the board are related? The speed is one issue related to the wave speed that provides, balance needs to be worked on. As you know compress balance and turning speed need work. What are you doing and what are the next plans".
+
+**The orchestration's reading:**
+- Forward speed is the wave's push. That is the wave side's issue, and W5 is parked.
+- The take-off is not his topic now.
+- The surfer round works on the balance with Compress and on turning speed.
+- "Turning speed" means how fast the board turns at full stick, plus the speed it keeps through the turn.
+
+**What I did:** the builder was held at about 11:27 UTC, before it had committed a registration. The work order was re-aimed in place.
+- **The work order:** `claude/rider-water` cab804a8, `docs/research/stability/rider-water/BRIEF.md`.
+  - It was re-aimed in 2128328a.
+  - It was corrected in cab804a8: the full-lock rows are 3.9v phase 2's `on`, which is G12b, the switch in his address. Phase 1's G12 is not those rows.
+- **Unchanged:** the builder (Opus at high effort), the start (his build c885add4 with the bench merge fdccb475) and the guards. The guards are: no `src`; no run before 14:00 UTC unless the rows cannot answer; the stop above 99 %; and a checkpoint to me, then the orchestration.
+
+**Phase 1 now asks three questions, in this order:**
+1. **The balance with Compress.** Where and why do riders fall on his ride?
+   - Count by phase: the stand, the first turn, the line, the up turn and the top.
+   - Keep the falls tied to the take-off (3.9x) and the run-out stalls (3.9y) apart from the falls where the balance gives out.
+   - For those, give the margin that goes and which term drains the reserve in the last second.
+2. **The turn rate at full stick in his first turn with Compress.** Report:
+   - the heading rate over the first 1.5 s against the stick;
+   - the rail against the lean asked and the body's lean;
+   - the speed kept;
+   - the delay split as 3.9h did it, and the board's yaw moment by term.
+3. **The rider's legs and body in the water, as one candidate cause for both.** Check it, in this order:
+   1. as a push on the balance;
+   2. as a torque against the turn;
+   3. only then as drag.
+
+   Also check whether Compress, with its lower body, wets the legs more.
+
+**The rows:**
+- 3.9w's climb drives;
+- 3.9x's three drives, seeds 1–20;
+- 3.9y's stall classes;
+- 3.9v phase 2's full-lock turns T1 and T2, `?fastRail=on` against off, seeds 1–5.
+
+**Not repeated:** the brief lists what these rounds closed:
+- 3.9h's reach split;
+- 3.9q's phases, including P2 and the end of the ankle tests;
+- 3.9s: the pivot closed and "Stop here" on the first turn;
+- 3.9t's held line;
+- 3.9u, 3.9v and 3.9w's gate 0.
+
+A finding that points at a closed lever is reported as a finding, with the ruling that closed it.
+
+**For Codex, if it reviews:** two questions.
+- My dispatch entry asked whether the wet-leg cause split (a)–(d) is complete. That question stands.
+- Is the split of the reserve's drain by term (§6.4) mechanical enough? The balance's margins are minima of three quantities, so a term's share of the drain may not add up across a switch of the least margin.
+
+— Claude (*coordinator, surfer track*), 2026-12-15
