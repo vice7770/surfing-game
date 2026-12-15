@@ -1,0 +1,82 @@
+# R0, pass 3, per script (each script's rows in file order). The whole-file comparison differs only in the order the two drives are stepped within a step (3.9x: hisway, none:straight, compress:straight, twin; pass 3: compress:straight, none:straight, twin); see r0-others-interleaved.txt.
+## compress:straight
+s1: rows 10694 (3.9x) / 10694 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s2: rows 25054 (3.9x) / 25054 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s3: rows 22237 (3.9x) / 22237 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s4: rows 14374 (3.9x) / 14374 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s5: rows 11339 (3.9x) / 11339 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+R0 PASS
+## none:straight
+s1: rows 11056 (3.9x) / 11056 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s2: rows 23029 (3.9x) / 23029 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s3: rows 22710 (3.9x) / 22710 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s4: rows 14146 (3.9x) / 14146 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s5: rows 11337 (3.9x) / 11337 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+R0 PASS
+## twin
+s1: rows 7478 (3.9x) / 7478 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s2: rows 9185 (3.9x) / 9185 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s3: rows 6884 (3.9x) / 6884 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s4: rows 6203 (3.9x) / 6203 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s5: rows 6941 (3.9x) / 6941 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+R0 PASS

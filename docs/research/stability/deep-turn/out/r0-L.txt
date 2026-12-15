@@ -1,0 +1,4 @@
+s1 L  R0 hisway:climb skip=['lq']: old 10718 lines, new 10718 lines, 0 differ -> EQUAL
+s1 L  R0 hisway:climb1 skip=['lq']: old 13449 lines, new 13449 lines, 0 differ -> EQUAL
+s2 L  R0 hisway:climb skip=['lq']: old 21887 lines, new 21887 lines, 0 differ -> EQUAL
+s2 L  R0 hisway:climb1 skip=['lq']: old 20856 lines, new 20856 lines, 0 differ -> EQUAL

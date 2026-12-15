@@ -1,0 +1,42 @@
+cells (wet, force): {'False,False': 160624, 'False,True': 602, 'True,True': 20235, 'True,False': 45}
+exceptions: 647
+  ('C', 'hisway', 'line', 'force, dry') 1
+  ('C', 'hisway', 'line', 'wet, no force') 1
+  ('C', 'hisway', 'run-out', 'force, dry') 29
+  ('C', 'hisway:climb', 'first turn', 'wet, no force') 1
+  ('C', 'hisway:climb', 'line', 'force, dry') 5
+  ('C', 'hisway:climb', 'run-out', 'force, dry') 33
+  ('C', 'hisway:climb', 'turn down', 'force, dry') 56
+  ('C', 'hisway:climb', 'up turn', 'force, dry') 20
+  ('C', 'hisway:climb1', 'run-out', 'force, dry') 18
+  ('C', 'hisway:climb1', 'turn down', 'force, dry') 54
+  ('C', 'hisway:climb1', 'up turn', 'force, dry') 23
+  ('S', 'compress:straight', 'line', 'force, dry') 1
+  ('S', 'compress:straight', 'line', 'wet, no force') 2
+  ('S', 'compress:straight', 'run-out', 'force, dry') 74
+  ('S', 'compress:straight', 'run-out', 'wet, no force') 1
+  ('S', 'compress:straight', 'stand', 'force, dry') 1
+  ('S', 'compress:straight', 'stand', 'wet, no force') 4
+  ('S', 'hisway', 'line', 'force, dry') 2
+  ('S', 'hisway', 'line', 'wet, no force') 2
+  ('S', 'hisway', 'run-out', 'force, dry') 77
+  ('S', 'hisway', 'run-out', 'wet, no force') 1
+  ('S', 'hisway', 'stand', 'force, dry') 1
+  ('S', 'hisway', 'stand', 'wet, no force') 4
+  ('S', 'none:straight', 'line', 'wet, no force') 3
+  ('S', 'none:straight', 'run-out', 'wet, no force') 15
+  ('S', 'none:straight', 'stand', 'force, dry') 1
+  ('S', 'none:straight', 'stand', 'wet, no force') 5
+  ('T1', 'hisway:left', 'after', 'force, dry') 29
+  ('T1', 'hisway:left', 'lock', 'wet, no force') 1
+  ('T1', 'hisway:rev', 'after', 'force, dry') 29
+  ('T1', 'hisway:rev', 'lock', 'wet, no force') 1
+  ('T1', 'hisway:revR', 'after', 'force, dry') 27
+  ('T1', 'hisway:right', 'after', 'force, dry') 25
+  ('T2', 'hisway:left', 'after', 'force, dry') 43
+  ('T2', 'hisway:left', 'after', 'wet, no force') 2
+  ('T2', 'hisway:left', 'lock', 'wet, no force') 1
+  ('T2', 'hisway:right', 'after', 'force, dry') 53
+  ('T2', 'hisway:right', 'after', 'wet, no force') 1
+force, dry largest: [('T1', 'hisway:left', 5, 15, 4.7667, 0, 102.01), ('C', 'hisway:climb1', 4, 1, 4.7, 0, 16.87), ('T2', 'hisway:left', 2, 5, 4.05, 0, 0.16), ('C', 'hisway:climb1', 1, 11, 4.1167, 0, 0.14), ('C', 'hisway:climb', 5, 9, 4.0333, 0, 0.13)]
+wet, no force largest: [('C', 'hisway', 1, 13, 1.75, 0.0952, 0.0), ('S', 'hisway', 1, 13, 1.75, 0.0952, 0.0), ('S', 'none:straight', 2, 16, 7.95, 0.001, 0.0), ('S', 'none:straight', 8, 4, 7.0333, 0.0008, 0.0), ('C', 'hisway:climb', 5, 4, 0.9333, 0.0005, 0.0)]

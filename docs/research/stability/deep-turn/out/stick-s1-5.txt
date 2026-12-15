@@ -1,0 +1,22 @@
+the held sign: the lean's rate at z at 28.57 deg/s or more and the speed through the water at 10.23 m/s or more
+the stick after z              leans | flagged: fell, came back | not flagged: fell, came back
+the stick already off at z         7 |  4:  0,  4           |  3:  3,  0
+eased within 0.15 s of z           6 |  6:  2,  4           |  0:  0,  0
+eased 0.15 to 0.3 s after z        6 |  3:  1,  2           |  3:  0,  3
+held 0.3 s or more                30 | 16: 14,  2           | 14:  1, 13
+flagged leans: the stick let go before z + 0.3 s: 10 of 13 came back; held: 2 of 16 came back
+
+the flagged leans whose stick was let go before z + 0.3 s:
+   T2 s2 hisway:left    w10 back (balance) z at tS 3.12, stick eased after 0.00 s, lean rate 59 deg/s, speed 10.86 m/s
+   T2 s2 hisway:right   w10 back (stall) z at tS 3.12, stick eased after 0.00 s, lean rate 80 deg/s, speed 10.70 m/s
+   T2 s3 hisway:left    w3  fell (balance) z at tS 2.88, stick eased after 0.12 s, lean rate 70 deg/s, speed 10.88 m/s
+   T2 s3 hisway:left    w13 back (balance) z at tS 3.07, stick eased after 0.00 s, lean rate 63 deg/s, speed 10.61 m/s
+   T2 s3 hisway:right   w3  fell (balance) z at tS 2.92, stick eased after 0.08 s, lean rate 72 deg/s, speed 10.81 m/s
+   T2 s3 hisway:right   w13 back (stall) z at tS 3.05, stick eased after 0.00 s, lean rate 64 deg/s, speed 10.47 m/s
+   T2 s4 hisway:left    w3  back (stall) z at tS 2.98, stick eased after 0.03 s, lean rate 44 deg/s, speed 10.37 m/s
+   T2 s4 hisway:left    w11 back (stall) z at tS 2.93, stick eased after 0.07 s, lean rate 34 deg/s, speed 10.73 m/s
+   T2 s4 hisway:right   w3  back (stall) z at tS 2.97, stick eased after 0.05 s, lean rate 36 deg/s, speed 10.59 m/s
+   T2 s4 hisway:right   w11 back (stall) z at tS 2.88, stick eased after 0.12 s, lean rate 37 deg/s, speed 10.83 m/s
+   C  s3 hisway:climb   w13 back (stall) z at tS 2.92, stick eased after 0.23 s, lean rate 42 deg/s, speed 10.63 m/s
+   C  s3 hisway:climb1  w13 back (stall) z at tS 3.05, stick eased after 0.27 s, lean rate 66 deg/s, speed 10.46 m/s
+   C  s4 hisway:climb1  w3  fell (balance) z at tS 2.97, stick eased after 0.23 s, lean rate 36 deg/s, speed 10.60 m/s

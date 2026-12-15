@@ -1,0 +1,48 @@
+seeds 6 to 10: 55 deep leans, 27 fell first, 28 came back; shallow crossings 84
+THE CHOSEN SIGN, unchanged: #4 lean, deg at or above 44.52, read at z+0.1 s
+seeds 6 to 10: flags 7 of 27 that fell first, 1 of 28 that came back (J +0.224)
+   each twin pair once: 6 of 26, 0 of 25 (J +0.231); split pairs 1 (flagged in 1)
+   the climbs alone: 5 of 18, 0 of 12 (J +0.278)
+   without the stall-class leans that fell first: 6 of 20, 1 of 28 (J +0.264)
+   other crossings, shallow: 0 of 30 flagged
+   other crossings, a lean of 45 deg left out by the rule: 4 of 52 flagged; the flagged by the ride's class: {'stall': 3, 'balance': 1}
+   other crossings, inside a deep lean: 0 of 0 flagged
+   J on seeds 1 to 5 was +0.500; it DOES NOT HOLD (the line: no more than 0.20 under)
+
+beside it, also unchanged: the brief's first candidate: #1 lean rate, deg/s at or above 28.57, read at z
+seeds 6 to 10: flags 25 of 27 that fell first, 14 of 28 that came back (J +0.426)
+   each twin pair once: 24 of 26, 12 of 25 (J +0.443); split pairs 1 (flagged in 1)
+   the climbs alone: 16 of 18, 5 of 12 (J +0.472)
+   without the stall-class leans that fell first: 18 of 20, 14 of 28 (J +0.400)
+   other crossings, shallow: 13 of 30 flagged; the flagged by the ride's class: {'stall': 13}
+   other crossings, a lean of 45 deg left out by the rule: 50 of 52 flagged; the flagged by the ride's class: {'stall': 41, 'takeoff': 4, 'balance': 5}
+   other crossings, inside a deep lean: 0 of 0 flagged
+
+and the best of all 22 on seeds 1 to 5: #9 feet centre of pressure, m at or above 0.1099, read at z+0.1 s
+seeds 6 to 10: flags 12 of 27 that fell first, 1 of 28 that came back (J +0.409)
+   each twin pair once: 11 of 26, 0 of 25 (J +0.423); split pairs 1 (flagged in 1)
+   the climbs alone: 7 of 18, 0 of 12 (J +0.389)
+   without the stall-class leans that fell first: 10 of 20, 1 of 28 (J +0.464)
+   other crossings, shallow: 1 of 30 flagged; the flagged by the ride's class: {'stall': 1}
+   other crossings, a lean of 45 deg left out by the rule: 16 of 52 flagged; the flagged by the ride's class: {'stall': 13, 'balance': 3}
+   other crossings, inside a deep lean: 0 of 0 flagged
+
+
+A2, the stick still held 0.3 s after z: 41 deep leans, 18 fell first, 23 came back
+A2, THE CHOSEN SIGN ON THE HELD LEANS, unchanged: #21 lean rate and speed: first at 28.57 or more and speed at 10.23 or more, read at z
+seeds 6 to 10, held: flags 12 of 18 that fell first, 6 of 23 that came back (J +0.406)
+   each twin pair once: 12 of 18, 5 of 21 (J +0.429); split pairs 0 (flagged in 0)
+   the climbs alone: 10 of 16, 2 of 11 (J +0.443)
+   without the stall-class leans that fell first: 12 of 16, 6 of 23 (J +0.489)
+   other crossings, shallow: 0 of 21 flagged
+   other crossings, a lean of 45 deg left out by the rule: 3 of 20 flagged; the flagged by the ride's class: {'balance': 3}
+   other crossings, inside a deep lean: 0 of 0 flagged
+   J on seeds 1 to 5 was +0.800; it DOES NOT HOLD (the line: no more than 0.20 under)
+   and on all the deep leans:
+seeds 6 to 10, all: flags 16 of 27 that fell first, 9 of 28 that came back (J +0.271)
+   each twin pair once: 15 of 26, 7 of 25 (J +0.297); split pairs 1 (flagged in 1)
+   the climbs alone: 11 of 18, 2 of 12 (J +0.444)
+   without the stall-class leans that fell first: 16 of 20, 9 of 28 (J +0.479)
+   other crossings, shallow: 1 of 30 flagged; the flagged by the ride's class: {'stall': 1}
+   other crossings, a lean of 45 deg left out by the rule: 3 of 52 flagged; the flagged by the ride's class: {'balance': 3}
+   other crossings, inside a deep lean: 0 of 0 flagged

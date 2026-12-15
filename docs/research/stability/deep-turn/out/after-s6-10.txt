@@ -1,0 +1,11 @@
+the flagged leans (lean rate at z at 28.57 deg/s or more, speed at 10.23 m/s or more), new, seeds 6 to 10
+  stick let go, came back:  3 leans | heading gained by z + 0.5 s 29.9 deg (n 3), by z + 1.0 s 68.3 (n 3) | peak yaw rate to z + 1 s 108.1 deg/s | peak lean 57.6, deck 50.6 deg | speed at z 10.6, at z + 1 s 6.7 m/s | the ride ends 2.2 s after z
+  stick let go, fell first:  4 leans | heading gained by z + 0.5 s 34.4 deg (n 4), by z + 1.0 s 73.1 (n 4) | peak yaw rate to z + 1 s 118.8 deg/s | peak lean 62.7, deck 61.7 deg | speed at z 10.8, at z + 1 s 6.7 m/s | the ride ends 1.3 s after z
+  stick held  , came back:  6 leans | heading gained by z + 0.5 s 23.8 deg (n 6), by z + 1.0 s 65.4 (n 6) | peak yaw rate to z + 1 s 126.7 deg/s | peak lean 53.7, deck 51.7 deg | speed at z 10.4, at z + 1 s 7.8 m/s | the ride ends 2.7 s after z
+  stick held  , fell first: 12 leans | heading gained by z + 0.5 s 27.8 deg (n 12), by z + 1.0 s 88.7 (n 8) | peak yaw rate to z + 1 s 215.4 deg/s | peak lean 70.0, deck 82.3 deg | speed at z 10.7, at z + 1 s 8.1 m/s | the ride ends 1.1 s after z
+
+today's run-aways (R1), 19, by the held sign at their last crossing: {'flagged, the stick at full': 15, 'not flagged': 4}
+     C s7 hisway:climb1 w1: not flagged (lean rate 28 deg/s, speed 10.69 m/s)
+     C s10 hisway:climb w6: not flagged (lean rate 36 deg/s, speed 9.23 m/s)
+     C s10 hisway:climb w7: not flagged (lean rate 33 deg/s, speed 10.07 m/s)
+     C s10 hisway:climb w9: not flagged (lean rate 22 deg/s, speed 10.73 m/s)

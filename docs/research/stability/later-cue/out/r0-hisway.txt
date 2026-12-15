@@ -1,0 +1,102 @@
+s1: rows 18199 (3.9x) / 18199 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s2: rows 34239 (3.9x) / 34239 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s3: rows 29121 (3.9x) / 29121 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s4: rows 20577 (3.9x) / 20577 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s5: rows 18275 (3.9x) / 18275 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+R0 PASS
+s6: rows 32920 (3.9x) / 32920 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s7: rows 13256 (3.9x) / 13256 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s8: rows 15878 (3.9x) / 15878 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s9: rows 24687 (3.9x) / 24687 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s10: rows 24663 (3.9x) / 24663 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s11: rows 25229 (3.9x) / 25229 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s12: rows 19580 (3.9x) / 19580 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s13: rows 30049 (3.9x) / 30049 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s14: rows 27846 (3.9x) / 27846 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s15: rows 30447 (3.9x) / 30447 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s16: rows 7368 (3.9x) / 7368 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s17: rows 8623 (3.9x) / 8623 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s18: rows 28834 (3.9x) / 28834 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s19: rows 20740 (3.9x) / 20740 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+s20: rows 18622 (3.9x) / 18622 (3.9y); identical: True
+   built: identical True
+   weights: identical True
+   control: fields that differ: ['scripts', 'spinUp']
+   done: fields that differ: ['seconds']
+R0 PASS

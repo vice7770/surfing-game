@@ -1,0 +1,58 @@
+== T1: 120 rides {'stall': 76, 'takeoff': 28, 'lasting': 12, 'balance': 4}
+   balance falls: lean of 35 deg or more half a second before 0, under 4
+   run-aways by the registered wording (R1: toward the side of the last standing step, 30 steps before it): 0; in the coordinator's count and not in R1: []; in R1 only: []
+== T2: 60 rides {'balance': 18, 'takeoff': 14, 'stall': 25, 'lasting': 3}
+   balance falls: lean of 35 deg or more half a second before 7, under 11
+   run-aways by the registered wording (R1: toward the side of the last standing step, 30 steps before it): 7; in the coordinator's count and not in R1: []; in R1 only: []
+   leans of 45+: {'fell first': 9, 'back under 30': 17}
+   the leans that fell first, by the ride's class: {'balance': 7, 'stall': 2}
+   of them on a deep balance fall: 7 | deep balance falls with no 45+ episode: 0
+     deep (1, 'hisway:left', 6) fell 3.1 lean at -0.5 s 56.941
+     deep (2, 'hisway:right', 7) fell 3.6167 lean at -0.5 s -65.631
+     deep (3, 'hisway:left', 3) fell 4.1167 lean at -0.5 s 65.581
+     deep (3, 'hisway:left', 9) fell 6.4167 lean at -0.5 s -48.83
+     deep (3, 'hisway:right', 3) fell 4.4333 lean at -0.5 s -40.213
+     deep (4, 'hisway:left', 8) fell 4.0833 lean at -0.5 s 51.754
+     deep (4, 'hisway:right', 8) fell 4 lean at -0.5 s -60.108
+     shallow (2, 'hisway:left', 7) fell 2.4333 lean at -0.5 s 27.934
+     shallow (2, 'hisway:left', 9) fell 2.8 lean at -0.5 s 24.736
+     shallow (2, 'hisway:left', 10) fell 5.4 lean at -0.5 s 4.556
+     shallow (3, 'hisway:left', 6) fell 2.3667 lean at -0.5 s 11.733
+     shallow (3, 'hisway:left', 7) fell 2.3167 lean at -0.5 s 8.028
+     shallow (3, 'hisway:left', 13) fell 5.3167 lean at -0.5 s 6.476
+     shallow (3, 'hisway:right', 7) fell 2.35 lean at -0.5 s -10.126
+     shallow (3, 'hisway:right', 9) fell 4.6333 lean at -0.5 s 29.1
+     shallow (3, 'hisway:right', 10) fell 4.7833 lean at -0.5 s 8.873
+     shallow (4, 'hisway:left', 1) fell 4.5 lean at -0.5 s 20.084
+     shallow (5, 'hisway:right', 9) fell 4.5667 lean at -0.5 s 23.371
+== C: 60 rides {'balance': 24, 'stall': 23, 'takeoff': 12, 'lasting': 1}
+   balance falls: lean of 35 deg or more half a second before 14, under 10
+   run-aways by the registered wording (R1: toward the side of the last standing step, 30 steps before it): 12; in the coordinator's count and not in R1: [(2, 'hisway:climb', 7), (4, 'hisway:climb1', 3)]; in R1 only: []
+   leans of 45+: {'fell first': 12, 'back under 30': 11}
+   the leans that fell first, by the ride's class: {'balance': 12}
+   of them on a deep balance fall: 12 | deep balance falls with no 45+ episode: 2
+     deep (1, 'hisway:climb', 6) fell 3.2667 lean at -0.5 s -58.057
+     deep (1, 'hisway:climb', 9) fell 3.4667 lean at -0.5 s -60.301
+     deep (2, 'hisway:climb', 7) fell 2.3 lean at -0.5 s -35.226
+     deep (2, 'hisway:climb', 10) fell 3.8667 lean at -0.5 s -47.966
+     deep (2, 'hisway:climb1', 7) fell 3.2833 lean at -0.5 s -57.425
+     deep (3, 'hisway:climb', 6) fell 4.4167 lean at -0.5 s -55.33
+     deep (3, 'hisway:climb1', 3) fell 3.65 lean at -0.5 s -55.033
+     deep (4, 'hisway:climb', 3) fell 3.7667 lean at -0.5 s -69.114
+     deep (4, 'hisway:climb', 8) fell 3.3667 lean at -0.5 s -55.023
+     deep (4, 'hisway:climb', 11) fell 3.65 lean at -0.5 s -62.7
+     deep (4, 'hisway:climb1', 3) fell 3.95 lean at -0.5 s -53.641
+     deep (4, 'hisway:climb1', 8) fell 3.7333 lean at -0.5 s -63.52
+     deep (4, 'hisway:climb1', 11) fell 4.1 lean at -0.5 s -64.54
+     deep (5, 'hisway:climb', 9) fell 4.5833 lean at -0.5 s 38.325
+     shallow (2, 'hisway:climb1', 9) fell 3.8667 lean at -0.5 s -19.723
+     shallow (2, 'hisway:climb1', 10) fell 3.3833 lean at -0.5 s -22.744
+     shallow (2, 'hisway:climb1', 15) fell 5.6833 lean at -0.5 s -12.35
+     shallow (3, 'hisway:climb', 3) fell 3.2333 lean at -0.5 s -21.806
+     shallow (3, 'hisway:climb', 7) fell 2.4333 lean at -0.5 s -5.032
+     shallow (3, 'hisway:climb', 10) fell 2.9 lean at -0.5 s -12.638
+     shallow (3, 'hisway:climb1', 6) fell 3.95 lean at -0.5 s -24.624
+     shallow (3, 'hisway:climb1', 7) fell 2.35 lean at -0.5 s -10.126
+     shallow (3, 'hisway:climb1', 9) fell 4.6167 lean at -0.5 s 19.085
+     shallow (3, 'hisway:climb1', 10) fell 4.1833 lean at -0.5 s -2.207
+T2 + C: {'r1': 19, 'bal': 42, 'deep': 21, 'shallow': 21, 'back': 28, 'fell': 21}

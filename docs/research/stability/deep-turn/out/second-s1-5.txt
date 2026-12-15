@@ -1,0 +1,6 @@
+T1 {'balance': 4, 'lasting': 12, 'stall': 76, 'takeoff': 28} 
+T2 {'balance': 18, 'lasting': 3, 'stall': 25, 'takeoff': 14} run-aways (R1) 7
+C {'balance': 24, 'lasting': 1, 'stall': 23, 'takeoff': 12} run-aways (R1) 12
+T2 and C: run-aways (R1) 19; deep leans 49: fell first 21, came back 28; held: fell first 15, came back 15
+the sign of §4 (lean at z + 0.1 s at 44.52 deg or more): flags 12 of 21 that fell first, 2 of 28 that came back
+the sign of A2 (lean rate at z at 28.57 deg/s or more and speed at 10.23 m/s or more): held leans 14 of 15 and 2 of 15; all leans 17 of 21 and 12 of 28

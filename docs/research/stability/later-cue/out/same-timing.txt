@@ -1,0 +1,6 @@
+A0: 290 waves, the three drives differ on 0
+cue4.0: 290 waves, the three drives differ on 0
+cue4.4: 290 waves, the three drives differ on 0
+cue5.0: 290 waves, the three drives differ on 0
+drop8: 290 waves, the three drives differ on 0
+same timing: HOLDS
