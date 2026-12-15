@@ -385,7 +385,7 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
        wave is not parellel to the beach its clearly arc. this needs to be fixed"
      - **What it means (the coordinator's reading):** his rule of 2026-10-06 (waves form straight to the beach) holds for the Canyon
        he plays, `canyonWaves=true`. The wave still has to peel and to spill.
-     - **Measured:** the sandbar bends it, not the new steep part. At 90 m from the waterline the far end of the wave is 20 m ahead
+     - **Measured:** the sandbar bends it, and on some seas the swell already arrives tilted; the new steep part does neither. At 90 m from the waterline the far end of the wave is 20 m ahead
        of the middle at Practice and 26 m at Medium. Order and numbers: `claude/straight-wave`,
        `docs/research/canyon-straight-2026-12-15/BRIEF.md`.
 

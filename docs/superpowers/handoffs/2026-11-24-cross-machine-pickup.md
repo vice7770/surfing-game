@@ -7,10 +7,12 @@
   dark wedge fix (2026-12-03). There are no PRs.
 - **Status, 2026-12-15, about 22:26 UTC (the orchestration): the owner has films of the surfer on the Canyon's new wave, an answer
   about the water, and a new order under way: the wave has to be straight.** Nothing in his build changes.
-  - **The straight wave** (his words in handoff rule 23): `claude/straight-wave` 2d09422e has the order, the measurements and the tool
+  - **The straight wave** (his words in handoff rule 23): `claude/straight-wave` 8d79a4f4 has the order, the measurements and the tool
     that reads the wave's line from above.
-    - The sandbar's V bends it. The wave is straight at 200 m from the waterline. At 90 m its far end is 20 m ahead of the middle at
-      Practice, 26 m at Medium and 23 m at Big; at 50 m it is 37, 36 and 27 m. The new steep part moves the line by 1 m at most.
+    - The sandbar's V bends it. On seed 1 (the films' sea) the wave is straight at 200 m from the waterline. At 90 m its far end is
+      20 m ahead of the middle at Practice, 26 m at Medium and 23 m at Big; at 50 m it is 37, 36 and 27 m. The new steep part moves
+      the line by 1 m at most.
+    - The swell is a second cause on some seas: on seed 2 the waves are already tilted 5° (median, up to 9°) at 200 to 225 m out.
     - Part 1, the design, runs now: the water-physics advisor on Fable, xhigh, one process. Part 2, the build, is the wave track's
       builder's after checkpoint 1 of the steep part. The steep part's own part 3 (the sea breaking ahead of the foam) waits for it.
   - **The films** (`claude/surfer-film` 0a6992f1, `docs/research/canyon-pocket/surfer-film/README.md`; the owner's address plus
