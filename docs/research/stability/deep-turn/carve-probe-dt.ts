@@ -6,7 +6,9 @@
 //       row (the held arms keep writing their own with `LQTAP=on`): the balance's reference (`rx`, `ru`), its estimate
 //       brought over the delay (`xh`), the ankle's gains (`k0`), the bias (`b0`), the raw and sent commands, the clamps
 //       (`lo`, `hi`) and the tick count, with the model's own rows of this tick for the board's roll rate and the body's
-//       bank rate (`ph1`, `ph3` of its state matrix, `g1`, `g3` of its command matrix). The tick's wrapper already keeps
+//       bank rate (`ph1`, `ph3` of its state matrix, `g1`, `g3` of its command matrix), and the twist's side of the same
+//       tick: its gains (`k1`), bias (`b1`), raw and sent torque (`raw1`, `sent1`), clamp (`tl`) and the model's yaw-rate
+//       rows (`ph4`, `g4`). The tick's wrapper already keeps
 //       the design (`keepDesign`, 3.8h) on every ride, so nothing the game reads is written and every other row is
 //       unchanged (R0: every row but `lq` equals 3.9z phase 2's as text).
 // 3.9z phase 2 (rider-water/REGISTRATION-p2.md §5): one read-only key, `CAPROW=on`, and nothing else. Unset, nothing is
@@ -2910,6 +2912,7 @@ function organicMode(): void {
           xh: rr(pr.predicted.slice(0, n), 7), k0: rr(kept.k[0], 6), b0: r(pr.bias[0], 7),
           raw: r(pr.raw[0], 7), sent: r(pr.sent[0], 7), lo: r(kept.least, 6), hi: r(kept.most, 6),
           ph1: rr(kept.phi[1], 7), ph3: rr(kept.phi[3], 7), g1: rr(kept.gamma[1], 7), g3: rr(kept.gamma[3], 7),
+          k1: rr(kept.k[1], 5), b1: r(pr.bias[1], 5), raw1: r(pr.raw[1], 4), sent1: r(pr.sent[1], 4), tl: r(kept.twist, 4), ph4: rr(kept.phi[4], 7), g4: rr(kept.gamma[4], 7),
         });
       }
     }
