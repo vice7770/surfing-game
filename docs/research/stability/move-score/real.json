@@ -1,0 +1,55 @@
+{
+  "about": "The real surfer's numbers and the range that counts as matched. Fixed before the first scored run (REGISTRATION.md). Clip 43's times are the corrected read's, to about 0.1 s.",
+  "order": ["straight", "legs", "pump", "sides", "bottom", "recover", "top", "snap", "ride"],
+  "names": {
+    "straight": "Compress held straight, 2 s", "legs": "Stand up, then fold", "pump": "The pump, two cycles", "sides": "Side to side every 0.5 s",
+    "bottom": "Bottom turn in Compress", "recover": "Steady again after a hard turn", "top": "Turn at the top, back to the foam", "snap": "Snap at the top", "ride": "The whole sequence"
+  },
+  "checks": [
+    { "move": "straight", "key": "low_held", "unit": "s", "min": 1.75, "what": "how long he stays low", "real": "1.75 to 2.9 s", "source": "clip 5, 0.5-2.25 s (about 1.75 s) and 9.25-12.2 s (at least 2.9 s), samples 0.25-0.5 s apart, its slow motion not known; both are lows held in turns, since no clip holds one straight" },
+    { "move": "legs", "key": "rise", "unit": "s", "max": 0.4, "what": "letting go of R2 to standing", "real": "0.2 to 0.3 s", "source": "clip 43, 3.3-3.5 s, +/-0.1; clip 9, 14.97-15.23 s (0.27 s); clip 15, 10.16-10.72 s (about 0.16 s)" },
+    { "move": "legs", "key": "fold", "unit": "s", "max": 0.5, "what": "pressing R2 to low", "real": "0.2 to 0.4 s", "source": "clip 43, 4.85-5.05 s (0.2 s) and 3.9-4.4 s (0.4 s), +/-0.1; clip 9, 13.77-14.10 s (0.33 s); clip 15 (about 0.24 s)" },
+    { "move": "pump", "key": "first_turn", "unit": "s", "max": 0.4, "what": "stick to the board turning that way", "real": "under 0.4 s", "source": "clip 43, 3.4-3.8 and 3.8-4.2 s: the nose has gone all the way over by 0.4 s, so it starts before that, +/-0.1" },
+    { "move": "pump", "key": "nose_up", "unit": "s", "max": 0.5, "what": "stick to the nose pointing up the face", "real": "0.4 s", "near": { "key": "furthest", "words": "gets to # of 90°" }, "source": "clip 43, 3.4-3.8 s, the nose from down to up, +/-0.1" },
+    { "move": "pump", "key": "climb", "unit": "of the face", "min": 0.11, "what": "how far the feet climb each pump", "real": "0.45, then 0.18 of the face", "source": "clip 43, 3.4-4.0 s (0.34 to 0.79) and 4.6-5.0 s (0.39 to 0.57), +/-0.07" },
+    { "move": "pump", "key": "tall_then_low", "unit": " of 2", "min": 2, "what": "tall on the climb, low on the drop", "real": "2 of 2", "source": "clip 43, 3.4-5.4 s" },
+    { "move": "sides", "key": "first_turn", "unit": "s", "max": 0.4, "what": "change of side to the board turning the new way", "real": "under 0.4 s", "source": "clip 43, 3.4-3.8 and 3.8-4.2 s: the nose has gone all the way over by 0.4 s, so it starts before that, +/-0.1" },
+    { "move": "bottom", "key": "nose_up", "unit": "s", "max": 1.5, "what": "stick to the nose pointing up the face", "real": "0.96 s (0.4 to 1.4)", "near": { "key": "most_turned", "words": "gets to # of 90°" }, "source": "Forsyth et al. 2024, 835 bottom turns, 0.96 +/-0.04 s (quoted in read 8); clip 6 about 0.40 s; clip 12 0.58 s; clip 8, 4.70-6.10 s (1.4 s); +/-0.1. These are whole turns, so the nose is up within them" },
+    { "move": "recover", "key": "steady", "unit": "s", "max": 0.83, "what": "letting go of the stick to steady", "real": "0.3 to 0.7 s", "near": { "key": "lean_late", "words": "still leans # at 0.8 s" }, "source": "clip 43, 12.0-12.3 s (the release, 0.3 s); clips 22, 20, 21: lowest to standing 0.43, 0.48, 0.73 s; +/-0.1" },
+    { "move": "top", "key": "height", "unit": "of the face", "min": 0.74, "what": "where he is when he turns", "real": "0.79 of the face, or the lip", "source": "clip 43, 4.0 s (0.79, the pump's top, +/-0.05); 16.7-18.4 s (at and just under the lip)" },
+    { "move": "top", "key": "to_foam", "unit": "s", "max": 1.2, "what": "stick to pointing back to the foam", "real": "0.8 s (to 1.1)", "near": { "key": "back", "words": "comes back # by 1.2 s", "minus": "still # further the old way at 1.2 s" }, "source": "Shormann and In Het Panhuis 2020, 2060 cutbacks, 0.8 +/-0.03 s (quoted in read 8); clip 18, 2.10-2.90 s (0.80 s); clip 9, 8.00-9.10 s (1.10 s); +/-0.1" },
+    { "move": "snap", "key": "height", "unit": "of the face", "min": 0.74, "what": "where he is when he snaps", "real": "the lip", "source": "clip 43, 16.7-18.4 s, at and just under the lip; the same floor as the top turn" },
+    { "move": "snap", "key": "steepest", "unit": "°", "min": 54, "what": "how steep the board stands", "real": "about 62°", "source": "clip 19, 9.655 s (63.3 deg) and clip 24, 8.771 s (about 62 deg), in the picture, +/-8; clip 43, 16.3-16.7 s: near vertical in 0.4 s" },
+    { "move": "snap", "key": "to_foam", "unit": "s", "max": 0.77, "what": "stick to the board back round", "real": "0.35 to 0.67 s", "near": { "key": "back", "words": "comes back # by 0.8 s", "minus": "still # further the old way at 0.8 s" }, "source": "clip 8, 9.45-9.80 s (0.35 s); clip 19, 9.47-9.95 s (0.48 s); clip 18, 3.83-4.45 s (0.62 s); clip 22, onset to standing 0.667 +/-0.05 s; +/-0.1" },
+    { "move": "ride", "key": "round", "unit": "s", "max": 1.2, "what": "bottom turn, climb and top turn together", "real": "1.0 s (0.75 to 1.1)", "near": { "key": "furthest", "words": "gets to # of 90°" }, "source": "clip 8, 4.80-5.80 s (1.00 s); clip 12, 12.96-13.71 s (0.75 s); clip 11, 7.85-8.95 s (1.10 s); +/-0.1. Clip 43 is several waves cut together, so the whole ride has no time of its own" }
+  ],
+  "more": [
+    { "move": "straight", "key": "height_spread", "unit": "%", "what": "how much the body's height moves, half the range (clip 17: 4 % over 0.67 s)" },
+    { "move": "straight", "key": "false_turn", "unit": "s", "what": "the tool's check: a turn read where none was asked" },
+    { "move": "straight", "key": "steady", "unit": "s", "what": "the tool's check: steady from the first look (0.00 is at once)" },
+    { "move": "legs", "key": "rise_m", "unit": "m", "what": "the rise" },
+    { "move": "legs", "key": "fold_m", "unit": "m", "what": "the fold" },
+    { "move": "sides", "key": "first_turn_from_centre", "unit": "s", "what": "the first press, from the centre, to the board turning" },
+    { "move": "sides", "key": "swing", "unit": "°", "what": "how far the board swings the new way before the next change (minus: it went on the old way)" },
+    { "move": "bottom", "key": "turned_1s", "unit": "°", "what": "the board's turn after 1 s of full stick (not readable in the clips)" },
+    { "move": "bottom", "key": "most_turned", "unit": "°", "what": "the furthest it points from straight in, by 3 s after the stick (90 is along the wave)" },
+    { "move": "recover", "key": "lean_at_release", "unit": "°", "what": "the body's lean when the stick is let go" },
+    { "move": "recover", "key": "roll_at_release", "unit": "°", "what": "the board's tilt when the stick is let go" },
+    { "move": "top", "key": "pointing", "unit": "°", "what": "where the board points when the stick goes back (90 is along the wave)" },
+    { "move": "top", "key": "steepest", "unit": "°", "what": "the nose's steepest" },
+    { "move": "ride", "key": "rode", "unit": "s", "what": "how long he lasts of the 4.1 s" },
+    { "move": "ride", "key": "pump_up", "unit": "s", "what": "the pump's nose up the face" },
+    { "move": "ride", "key": "bottom_up", "unit": "s", "what": "the bottom turn's nose up the face" },
+    { "move": "ride", "key": "top_back", "unit": "s", "what": "the top turn's stick to pointing back to the foam" }
+  ],
+  "drawn_about": "The grey boxes of moves.svg: [from s, to s, low, high]. They say when, and on which side of the along-the-wave line or at which of the two heights; the clips give no degrees and no metres.",
+  "drawn": {
+    "straight": { "body": [[1.0, 3.0, 0.5, 0.6]] },
+    "legs": { "body": [[1.25, 2.0, 0.84, 0.94], [2.3, 3.0, 0.5, 0.6]] },
+    "pump": { "heading": [[1.2, 1.5, 90, 120], [1.75, 2.1, 50, 90], [2.3, 2.5, 90, 120], [2.75, 3.1, 50, 90]], "body": [[1.2, 1.5, 0.84, 0.94], [1.75, 1.95, 0.5, 0.6], [2.15, 2.45, 0.84, 0.94], [2.6, 3.1, 0.5, 0.6]] },
+    "bottom": { "heading": [[1.4, 2.4, 90, 120]], "body": [[1.0, 2.0, 0.5, 0.6]] },
+    "top": { "heading": [[3.3, 3.6, -60, 0]] },
+    "snap": { "heading": [[2.85, 3.17, -60, 0]] },
+    "ride": { "heading": [[1.2, 1.5, 90, 120], [1.75, 2.1, 50, 90], [2.3, 2.5, 90, 120], [2.75, 3.1, 50, 90], [3.5, 3.9, 90, 120], [3.95, 4.2, -60, 0]], "body": [[1.2, 1.5, 0.84, 0.94], [1.75, 1.95, 0.5, 0.6], [2.15, 2.45, 0.84, 0.94], [2.6, 3.1, 0.5, 0.6]] }
+  }
+}
