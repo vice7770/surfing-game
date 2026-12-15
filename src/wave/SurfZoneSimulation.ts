@@ -463,6 +463,11 @@ export interface SurfZoneConfig {
   boardFirst?: 'hips' | 'feet' | 'pace';
   /** Step 3.8r (`RideSessionOptions.reverseDip`; `docs/research/stability/reverse-dip/`): at the stick's reversal the legs sink half a rung (`sink`), with the lean's pace doubled (`sink-pace`), or Compress let go for 0.25 s with the pace doubled (`up-pace`, a diagnostic); `?reverseDip=sink|sink-pace|up-pace`, opt-in, pinned off in the online rooms. */
   reverseDip?: 'sink' | 'sink-pace' | 'up-pace' | 'sink-pace-compress';
+  /**
+   * `RideSessionOptions.dipEnd` (`docs/research/stability/pump-rise/README.md`): letting go of Compress ends `reverseDip`'s
+   * sink. The `?dipEnd` dev switch, opt-in, to ride; online rooms run the default.
+   */
+  dipEnd?: 'release';
   /** Step 3.8u (`RideSessionOptions.entryPace`; `docs/research/stability/entry-pace/`): at the stick's onset from centre the legs sink half a rung with the lean's pace doubled (`sink-pace`), the same only with Compress held (`compress`), or the doubled pace alone (`pace`, a diagnostic), or that doubled pace only with Compress held (`pace-compress`, step 3.8v); `?entryPace=sink-pace|compress|pace|pace-compress`, opt-in, pinned off in the online rooms. */
   entryPace?: 'sink-pace' | 'compress' | 'pace' | 'pace-compress';
   /** Step 3.9b (`RideSessionOptions.stanceFwd`; `docs/research/stability/stance-forward/`): both feet, the stance point and the feet's pressure target 5, 10 or 15 cm further toward the nose; `?stanceFwd=5|10|15`, opt-in, pinned off in the online rooms. */

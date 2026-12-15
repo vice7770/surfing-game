@@ -212,6 +212,8 @@ export interface RideSessionOptions {
   boardFirst?: 'hips' | 'feet' | 'pace';
   /** Step 3.8r (`AttachedRiderOptions.reverseDip`): at the stick's reversal the reverse turn through the body (`?reverseDip=sink|sink-pace|up-pace`); by default today's rider. */
   reverseDip?: 'sink' | 'sink-pace' | 'up-pace' | 'sink-pace-compress';
+  /** Letting go of Compress ends that turn's sink (`AttachedRiderOptions.dipEnd`) — the `?dipEnd` dev switch. */
+  dipEnd?: 'release';
   /** Step 3.8u (`AttachedRiderOptions.entryPace`): at the stick's onset from centre the turn's entry through the body (`?entryPace=sink-pace|compress|pace|pace-compress`); by default today's rider. */
   entryPace?: 'sink-pace' | 'compress' | 'pace' | 'pace-compress';
   /** Step 3.9b (`AttachedRiderOptions.stanceFwd`): the stance 5, 10 or 15 cm further forward (`?stanceFwd=5|10|15`); by default today's stance. */
@@ -447,6 +449,7 @@ export class RideSession {
       ...(options.rollEdge ? { rollEdge: options.rollEdge } : {}),
       ...(options.boardFirst ? { boardFirst: options.boardFirst } : {}),
       ...(options.reverseDip ? { reverseDip: options.reverseDip } : {}),
+      ...(options.dipEnd ? { dipEnd: options.dipEnd } : {}),
       ...(options.entryPace ? { entryPace: options.entryPace } : {}),
       ...(options.stanceFwd ? { stanceFwd: options.stanceFwd } : {}),
       ...(options.carveRelease ? { carveRelease: options.carveRelease } : {}),
