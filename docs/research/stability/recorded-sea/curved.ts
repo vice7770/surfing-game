@@ -114,9 +114,9 @@ export interface Curved {
    * `feet`: he leans in only as fast as his feet can press the rail. The plan goes deeper at its full pace while his weight presses less than the first distance, m, from the board's middle line on the side
    * he leans to, not at all from the second (the sole's edge is 0.13 m off), straight between; the felt place is the last step's (`press`, put on the controller before it runs). The way out is never slowed.
    * As an object: `from` and `to` the same two distances; `ahead`, s: the place is reckoned for feet that go on getting lighter as they do now for that long; `hold`: past `from` the plan also comes back toward
-   * where he is, by up to that share of the way a tick.
+   * where he is, by up to that share of the way a tick; `late`: he feels the place and the push that many ticks after they are so.
    */
-  plan?: { lean: number; cost: [number, number]; rate?: number; out?: 'own'; by?: [number, number]; after?: [number, number]; feet?: [number, number] | { from: number; to: number; ahead?: number; hold?: number } };
+  plan?: { lean: number; cost: [number, number]; rate?: number; out?: 'own'; by?: [number, number]; after?: [number, number]; feet?: [number, number] | { from: number; to: number; ahead?: number; hold?: number; late?: number } };
   /**
    * The senses are of now except for what the whitewater does to him: that reaches them 0.1 s late (`knock.ts`). `true`: what it did each tick, taken from two copies of the ride, with and without the
    * foam; `word`: while the foam is on the board, all that the balance's own picture did not foresee (the game could reckon this one by itself). Each is carried on by the picture until it is felt.
@@ -254,6 +254,7 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
   let way: number[] | undefined;
   /** For `plan.feet`: the push of his feet a tick ago, body weights, and how fast it changes, followed over four ticks. */
   let pushed: number | undefined, lighter = 0;
+  const felt: [number, number][] = [];
   const use = c.use ?? ['filter', 'forecast', 'aim'];
   // `knocks`: what the foam did in each of the last six ticks, newest last, and the picture's word for this tick's ten.
   const hits: number[][] = []; let word: number[] | undefined;
@@ -425,16 +426,18 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
         const m = missing(c, at, speed, share);
         way = (d.phi as number[][]).map((row, i) => { let s = d.gamma[i][0] * v[0] + d.gamma[i][1] * v[1] + m[i]; for (let j = 0; j < n; j += 1) s += row[j] * at[j]; return s; });
         if (given.plan.feet && wanted) {
-          const side = Math.sign(bankAsked), f = Array.isArray(given.plan.feet) ? { from: given.plan.feet[0], to: given.plan.feet[1] } as { from: number; to: number; ahead?: number; hold?: number } : given.plan.feet;
-          const load = Math.max(0.2, (this.push as number | undefined) ?? 1);
+          const side = Math.sign(bankAsked), f = Array.isArray(given.plan.feet) ? { from: given.plan.feet[0], to: given.plan.feet[1] } as { from: number; to: number; ahead?: number; hold?: number; late?: number } : given.plan.feet;
+          // `late`: he feels where his weight presses, and how hard, that many ticks after it is so.
+          felt.push([(this.press as number | undefined) ?? 0, (this.push as number | undefined) ?? 1]); while (felt.length > (f.late ?? 0) + 1) felt.shift();
+          const load = Math.max(0.2, felt[0][1]);
           lighter += ((load - (pushed ?? load)) / STEP - lighter) * 0.25; pushed = load;
-          const out = (side * PRESS_SIDE * ((this.press as number | undefined) ?? 0) * load) / Math.max(0.3, load + Math.min(0, lighter) * (f.ahead ?? 0));
+          const out = (side * PRESS_SIDE * felt[0][0] * load) / Math.max(0.3, load + Math.min(0, lighter) * (f.ahead ?? 0));
           const go = Math.max(0, Math.min(1, (f.to - out) / (f.to - f.from)));
           // Slower along the same way: the places move on by that share, and the two rates shown to the balance are that share of the plan's.
           if (go < 1 && side * (way[2] - at[2]) > 0) { way = way.map((z, i) => at[i] + go * (z - at[i])); ref.x[1] *= go; ref.x[3] *= go; }
           if (go < 1 && f.hold && side * (way[2] - xh[2]) > 0) { const come = f.hold * (1 - go); way = way.map((z, i) => z + come * (xh[i] - z)); }
           this.pace = go;
-        } else { pushed = undefined; lighter = 0; }
+        } else { pushed = undefined; lighter = 0; felt.length = 0; }
         if (!wanted && way.every((z, i) => Math.abs(z - steady.x[i]) < 1e-3)) way = undefined;
       }
     }
