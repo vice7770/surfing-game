@@ -1720,6 +1720,17 @@ The rest of these rides was taken out of the queue. So `B0ta` stays as it is. Wh
 
 At 15 and 35° round it is the same way (Compress, `B0ta`: +0.27 and +0.17 m/s); at 45° it is level (−0.08). So what the new balance loses at a set time (0.1 to 0.2 m/s in Compress) is the price of the further turn, and for the same turn it loses less than today's.
 
+**Corrected at 10:36 UTC, after Codex read it: the pairs were not fair.** They took in 1 s turns in which today's board gets 25° round only seconds later, when it has nearly stopped. With both there within 2 s of the stick (`athead.py … 2`):
+
+| round by | Compress, `B0ta`: pairs, sooner, speed there | Compress, `B0kta` | Crouch, seas 4 to 10, `B0ta` | Crouch, `B0kta` |
+| --- | --- | --- | --- | --- |
+| 15° | 148, 0.15 s, +0.23 m/s | 148, 0.22 s, +0.34 m/s | | |
+| **25°** | **90, 0.17 s, +0.28 m/s** | **90, 0.27 s, +0.41 m/s** | 66, 0.15 s, +0.23 m/s | 65, 0.25 s, +0.46 m/s |
+| 35° | 64, 0.13 s, +0.11 m/s | 64, 0.28 s, +0.34 m/s | | |
+| 45° | 32, 0.05 s, −0.20 m/s | 31, 0.17 s, +0.09 m/s | | |
+
+So the same turn costs less speed up to about 35° round, by about 1 km/h, and the calm setting has no gain left at 45°.
+
 ### The second set (registered 06:39 UTC, before any ride with these arms)
 
 All from `N35`: **`N30`** asks at most 30°; **`N35l`** 35° from 9.5 m/s and 25° at 7 and under; **`N35e`** comes in only with speed, none of it under 6.5 m/s and all of it from 8; **`N30k`** is `N30` with the quicker trunk (45 N m).
@@ -2001,10 +2012,11 @@ Handoff rule 9 (2026-11-29, "Half the falls") has four lines for a design that i
 | 1. Balance falls on the Big Compress turns down by half: the 2 s turns, 112 rides | 24 → 10 | 24 → 16 | `on` met, `quick` not |
 | … all turns and climbs, 448 | 76 → 19 | 76 → 34 | met |
 | 2. The heading by 2.5 s after the stand, pair by pair, median 0 or more: the 1 s turn, the 2 s turn | +9.2°, +8.2° | +13.7°, +13.7° | met |
-| 3. No ride that lasts today falls: 1,172 rides of the bench (Compress turns, climbs, straight and steering, Crouch, Medium, Practice), 44 last today | **3 fall**, 103 more last | **7 fall**, 111 more last | **missed** |
+| 3. No ride that lasts today falls: 1,172 rides of the bench (Compress turns, climbs, straight and steering, Crouch, Medium, Practice), 44 last today | **3 fall**, 118 more last | **7 fall**, 131 more last (of 1,289) | **missed** |
 | … the full stability report, 254 rides | **1 falls**, 9 more last | not run in full | **missed** |
 | 4. No group of the stability report gets more balance falls | none does, 95 → 87 in all | not run in full | `on` met |
 
+- **Corrected at 10:36 UTC (Codex's count):** the table said 103 and 111 more. That was Big in Compress alone, less the rides lost. Over every matched ride of the bench (`tools/lasting.py`, 1,289 rides, 44 last today): `on` loses 3 and wins 119, `quick` loses 7 and wins 131.
 - **The rides that are lost with `on`:** the stick thrown across from right to left on sea 3 wave 7 (at 5.75 s) and sea 6 wave 7 (2.83 s); the steering surfer on sea 9 wave 4 (7.27 s); in the report Big sea 3 wave 10, a right turn (1.73 s).
 - Line 3 cannot be met by any design that changes every ride from its first lean on: the rides part, and single ones move both ways. That is my reading and not a reason to call it met. Vicente chose the line, so it is said with the offer.
 - **Standing tall,** which is not offered: of the 2 turns that last today 1 falls and 11 more last (with the slower rise 1 and 7); of the 10 steering rides that last 5 fall and 16 more last.
@@ -2093,10 +2105,44 @@ On 12 of the 56 Big waves a surfer riding straight falls within 2 s too (section
 - **I take it for the whitewater catching the board from the side [I].** In the one recording that reaches that moment (sea 5, wave 15) the water under the board goes from 0.4 to 6.3 m/s toward the beach in 0.8 s. Short recordings of seas 2, 3, 4 and 10 are in the queue to say so or not. If it is, it's no fault of the balance: a real surfer points straight in before the foam arrives, or is thrown as well.
 
 **The outcome of the recordings (09:57 UTC): it is the whitewater [M].** 15 of the 16 falls are recorded step by step (`tools/foam.py`, `foamcount.py`, `fastfalls.py`, `shove.py`; sea 6, wave 13 isn't).
-- In 14 of the 15 the whitewater is under the board within the last second. The water there goes from still to 4 to 7 m/s across the board in 0.15 to 0.7 s, and the slope from 1 to 10–17° (sea 3, wave 10: 0 → 7.6 m/s in 0.15 s). In the 15th (sea 10, wave 1) the board runs out of the front of the foam: 4.8 → 0.1 m/s in 0.3 s.
+- In 14 of the 15 the whitewater is under the board within the last second. The water there goes from still to 4 to 7 m/s toward the beach in 0.15 to 0.7 s, and the slope from 1 to 10–17° (sea 3, wave 10: 0 → 7.6 m/s in 0.15 s). In the 15th (sea 10, wave 1) the board runs out of the front of the foam: 4.8 → 0.1 m/s in 0.3 s.
 - No ride in these recordings outlives a change of more than 3.0 m/s in 0.3 s.
 - With today's balance only 4 of the 35 falls on the same waves have 2 m/s or more of change in their last 0.8 s: there the surfer falls by himself first.
-- **The push,** the middle of 12 falls, 0.1 / 0.2 / 0.3 s after the water starts to move: the water +0.1 / +3.6 / +4.2 m/s across, the board −0.13 / +0.01 / +0.26, the body −0.10 / −0.16 / −0.18, the board along −0.13 / −0.37 / −0.54. In the sharpest hits the board gains 1.2 to 1.5 m/s sideways in 0.2 s, about 7 m/s² or 150 to 200 N [I]. The body stays where it is and the board leaves from under it.
+- **The push,** the middle of 12 falls, 0.1 / 0.2 / 0.3 s after the water starts to move: the water +0.1 / +3.6 / +4.2 m/s toward the beach, which is +0.1 / +3.3 / +3.8 across the board and 0.0 / +1.5 / +1.8 along it (the boards point 45 to 64° off straight in), the board −0.13 / +0.01 / +0.26, the body −0.10 / −0.16 / −0.18, the board along −0.13 / −0.37 / −0.54. In the sharpest hits the board gains 1.2 to 1.5 m/s sideways in 0.2 s, about 7 m/s² or 150 to 200 N [I]. The body stays where it is and the board leaves from under it. (Corrected 10:19 UTC: the water's speed stood here as "across" the board. It is the speed toward the beach. Codex saw it. The board's gain is also what is left after the feet hold it, so it doesn't give the water's own push.)
+
+**The side hold, tenth by tenth to the fall (10:28 UTC, after Codex asked for the momentum; `tools/sidelong.py`, `sidetip.py`).** The change of sideways momentum of board (2.54 kg) and surfer (73 kg) together is all that the water gives the two sideways; the push between feet and board cancels. The middle of the 12 falls; force + toward the beach, lean and roll + toward the wave; "clean water" is 0.91 × weight × tan(roll).
+
+| from the water's first move | rides | water across the board | side force on the two | clean water at that roll | roll | lean | the feet carry |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| −0.2 to −0.1 s | 12 | −0.2 m/s | −126 N | −107 N | 9° | 12° | 758 N |
+| 0 to 0.1 s | 12 | −0.1 | −74 | −61 | 5° | 7° | 756 |
+| 0.1 to 0.2 s | 12 | +3.0 | −44 | −46 | 4° | 6° | 765 |
+| 0.2 to 0.3 s | 12 | +3.6 | −10 | −68 | 6° | 8° | 741 |
+| 0.4 to 0.5 s | 9 | +4.1 | −22 | −193 | 16° | 16° | 677 |
+| 0.5 to 0.6 s | 8 | +4.2 | −35 | −278 | 22° | 20° | 676 |
+| 0.6 to 0.7 s | 6 | +4.2 | −45 | −396 | 30° | 17° | 701 |
+
+- So from 0.2 s on, the board gives about an eighth of the side hold that the same roll gives on clean water, while the water still carries 700 N. The board drifts toward the beach under the surfer, 0.5 m/s after 0.3 s and 1 m/s after 0.7 s.
+- In 11 of the 12 falls the surfer tips toward the wave: 10° as the water comes, 43° at the end, the middle ride 0.7 s later.
+- "The feet carry" is `legLoad`, a filtered reading of the stance point's acceleration (Codex saw it). What the water really holds up is in the next table.
+
+**Why the hold goes: the water's force on the board by source (10:45 UTC; `forces` in `pulse.ts`, `tools/forceparts.py`; the same 12 falls ridden again with the recorder on, 32 of 32 rides the same).** Along the board across at each moment, + toward the beach. The parts add up to the change of momentum within 2 to 25 N; the rest is the surfer's own touch of the water.
+
+| from the water's first move | speed through the water | held up by the hull's planing pressure / by buoyancy | the pressure leans by / the board rolls by | sideways: pressure | buoyancy, rails, radiation, friction | fins | all |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| −0.2 to −0.1 s | 8.1 m/s | 676 / 92 N | 10 / 9° | −112 N | +3 N | −9 N | −117 N |
+| 0 to 0.1 s | 7.7 | 701 / 102 | 6 / 5° | −70 | +7 | −11 | −70 |
+| 0.1 to 0.2 s | 7.3 | 649 / 105 | 5 / 4° | −42 | +16 | −16 | −40 |
+| 0.2 to 0.3 s | 5.7 | **467** / 118 | 5 / 6° | −32 | +31 | −19 | −10 |
+| 0.4 to 0.5 s | 5.5 | 422 / 130 | 13 / 16° | −88 | +47 | −10 | −32 |
+| 0.5 to 0.6 s | 5.2 | 412 / 129 | 22 / 22° | −124 | +54 | +7 | −56 |
+| 0.6 to 0.7 s | 5.4 | 342 / 129 | 28 / 30° | −159 | +61 | +41 | −71 |
+
+- **The hull does what it should:** its pressure turns with the board. But the foam's water runs along with the board, so the speed through the water drops from 8 to 5.5 m/s within a tenth of a second or two, and planing pressure falls with its square, from 700 to 470 N and then to 340 to 420.
+- **Buoyancy takes over only 30 N of it,** and it pushes up and a little toward the beach, whatever the roll. So board and surfer sink, and the side hold is half of what the roll gives on clean water.
+- **The rest pushes the other way,** 30 to 100 N toward the beach: the sloping surface, the rail's side, the water set moving, and at the end the fins.
+- **The fins are not the cause.** Codex worked out about 200 N toward the beach if all three were in the foam's flow. They give −19 to +41 N: they hang under the moving layer.
+- So nothing is wrong with the push, and there is no shove of 150 to 200 N. A surfer who leans 10 to 12° into the wave, as the way along it asks, loses in a tenth or two what that lean stood on. What would help is to stand over the board before the foam comes, which a surfer can see coming.
 
 ## 39. Left and right: the inside hand (found 10:07 UTC; the arms' lines written 10:13 UTC, before any of their rides is read)
 
@@ -2121,8 +2167,31 @@ With the other foot forward the weak side changes over, so on the small waves it
 
 **The arms** (`hand` in `policy.ts`; on `B0ta` and on today's balance): `_hd` the hand stays dry; `_he` it reaches straight out on both sides; `_hq` its push on the body stays and its twist doesn't.
 **The rides:** Practice 1 and 2, Medium 1 and 3 (T1, T2, C, S), then Big 4 and 6 for `_hd` and `_he`.
+**A fourth arm, `_ht`, registered 10:18 UTC before any of these rides is read: the hand's twist through the body.** The arm hangs on the upper body, and the new surfer's upper body turns on its legs (`twistBody`: its own inertia, the legs' spring and damper). The balance senses that twist. But the hand's moment is older than it (27 September, for the old surfer) and still goes straight to the board (`rhs[4] += … handYaw`), past the body.
+In `_ht` it turns the upper body, and the board feels it through the legs. **What I expect:** the two sides come within half of today's distance, and the run-aways drop nearly as far as with the hand dry.
+
 **What they are to say:**
 1. It is the hand if, on Practice and Medium together, the two thrown-across sides come within 0.3 s of each other in the mean with `_hd` (1.0 and 0.56 s apart now, `B0ta`).
 2. It costs falls if `_hd` has 6 or more fewer run-aways of the 42 thrown across than `B0ta`'s 19.
 3. An arm is worth a switch if it meets section 37's lines 1 to 4.
 **What I expect.** 1 met. 2 met, 19 → 12 or so, because the hand is half the reason on one side only. `_hq` does the same as `_hd`. `_he` touches on both sides and is as bad as today's weak side on both. The 2 s turn to the right gets shorter without the hand.
+
+**A fifth arm, `_hb`, registered 10:32 UTC before any of its rides is read: the hand trails 0.3 m toward the tail on both sides.** The first two sets (Practice 2 and Medium 1, 10 waves) say that the hand does not cost the falls on one side, it saves them on the other: thrown across, left first / right first, `B0ta` 4.86 / 3.90 s and 8 of 20 run away; with the hand dry 3.94 / 3.92 s and 13 of 20. On the weak side it reaches toward the nose and stays dry (I take the water to lie lower beside the nose [I]).
+**What I expect of `_hb`:** both sides at the strong side's 4.6 to 4.9 s, 4 to 6 of the 20 run away, and today's balance likewise. The same lines as the other arms (point 3 above).
+
+**A sixth arm, `_hw`, registered 10:45 UTC before any of its rides is read: the hand reaches further down at its own arm's place.** `_hb` is a test of the idea and no movement of a surfer's: facing away from the wave the inside hand is the leading arm and belongs beside the nose (the game's own note, after de Sousa 2022). In `_hw` each hand stays at its own arm's place and the upper body bends about 16° further over it, 0.15 m lower; it still touches rather than plunges.
+**What I expect:** the weak side comes within 0.3 s of the strong one if the hand hangs less than 0.15 m over the water there. How far it hangs is recorded first (Practice 2, waves 5 and 8).
+
+**What the rides say so far (10:46 UTC, `tools/handarms.py`).** Thrown across, left first / right first, mean seconds standing; run away. `B0ta` unless it says today.
+
+| | as it is | `_hd` dry | `_he` straight out | `_hq` push, no twist | `_ht` through the body | `_hb` trailing on both sides |
+| --- | --- | --- | --- | --- | --- | --- |
+| Practice 2, 6 waves | 4.79 / 3.73; 6 of 12 | 3.71 / 3.79; 9 | 3.88 / 3.98; 8 | 3.74 / 3.74; 10 | 4.14 / 3.62; 7 | 4.41 / 4.50; 4 |
+| Medium 1, 4 waves | 4.95 / 4.15; 2 of 8 | 4.28 / 4.10; 4 | | | 4.63 / 4.04; 3 | 4.90 / 4.87; 0 |
+| Practice 1, 5 waves | 4.38 / 3.50; 7 of 10 | 3.49 / 3.55; 10 | | | 3.79 / 3.45; 8 | riding |
+| Practice 2 and Medium 1, today's balance | 4.51 / 3.70; 10 of 20 | 4.06 / 4.05; 12 | | | 4.43 / 3.88; 10 | 4.14 / 4.15; 9 |
+
+- **Point 1 is met: it is the hand.** Without it the two sides are within 0.1 s of each other on every set.
+- **Point 2 is missed, and the other way round: the hand doesn't cost falls, it saves them on the side where it touches.** Dry, 23 of 30 run away; as it is, 15. My expectation was wrong.
+- It is the twist that saves them: with the push alone (`_hq`) the rides are as short as dry. Through the body (`_ht`) about a third of it is left.
+- **`_hb` does what I registered, with the new balance:** 4.61 / 4.65 s on the two sets and 4 of 20 run away (8 as it is), +0.25 s thrown across, the turn back 2.5° further, no other group shorter. With today's balance it only evens the sides.
