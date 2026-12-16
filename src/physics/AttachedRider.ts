@@ -2295,7 +2295,9 @@ export interface AttachedRiderOptions {
    * SETTLE_TIME_SLOW instead of SETTLE_TIME. It asks for no balance of its own, but it belongs with `waterPicture`: with today's balance it costs
    * 12 more early falls on 390 Compress rides (8 of them on the 120 where the surfer steers the whole time). The drawn body takes the same
    * time (`standRiseTime`). `gentle`: the same time by another law of motion (`gentleRise`): he pushes himself up in its first third and eases into
-   * the stance over the rest, so his feet are loaded when he leans into his first turn. Opt-in, off by default, pinned off for online rooms.
+   * the stance over the rest, so his feet are loaded when he leans into his first turn. That is the rise standing tall. A stance's fold is caught just as
+   * that push has ended, and the legs bounced with light feet as the lean came in (steering from 0.8 s in Crouch, 12 of 42 fell before 2 s, 6 by the
+   * game's own rise); so as the fold comes in, the rise goes over to the game's own law of SETTLE_TIME. Opt-in, off by default, pinned off for online rooms.
    */
   standRise?: 'slow' | 'gentle';
   /**
@@ -2347,7 +2349,12 @@ export const SETTLE_TIME_SLOW = 1.2;
 export const standRiseTime = (standRise?: 'slow' | 'gentle'): number => (standRise === 'slow' || standRise === 'gentle' ? SETTLE_TIME_SLOW : SETTLE_TIME);
 /** `?standRise=gentle`: the share of the rise's time in which he pushes himself up; over the rest he eases into the stance. */
 const RISE_PUSH = 0.3;
-/** `?standRise=gentle`: how far up he is, 0–1, at the share `u` of the rise's time. His speed rises over the push and falls over the rest, each as half a wave. */
+/** `?standRise=gentle`: the leg's fold, m, at which the rise goes wholly by the game's own law again (`updatePosture`). */
+const RISE_FOLD = 0.15;
+/**
+ * `?standRise=gentle`: how far up he is, 0–1, at the share `u` of the rise's time. His speed rises over the push and falls over the rest, each as half a wave.
+ * Standing tall it is the whole law; as a stance folds the legs the rise goes over to the game's own (`updatePosture`).
+ */
 export function gentleRise(u: number): number {
   return u < RISE_PUSH ? u - (RISE_PUSH / Math.PI) * Math.sin((Math.PI * u) / RISE_PUSH)
     : u + ((1 - RISE_PUSH) / Math.PI) * Math.sin((Math.PI * (u - RISE_PUSH)) / (1 - RISE_PUSH));
@@ -4037,6 +4044,11 @@ export class AttachedRider {
     // A new mount starts from the neutral stance, whatever the body was doing before (a relaunch mid-carve).
     this.lean.set(0, 0, 0);
     this.leanRate.set(0, 0, 0);
+    // `standRise: 'gentle'`: no transition left over from a ride that ended in the middle of one. A climb on from the water has just set its own (`climbFrom`).
+    if (this.riseGentle && !this.climbing) {
+      this.phaseTime = 0;
+      this.phaseDuration = 0;
+    }
     this.updatePosture();
     this.desiredCop.x = (this.support.xMin + this.support.xMax) / 2;
     this.desiredCop.z = (this.support.zMin + this.support.zMax) / 2;
@@ -7951,8 +7963,20 @@ export class AttachedRider {
       // A minimum-jerk path from where the transition began to the phase's pose (`standRise: 'gentle'`: the rise after the landing by its own law).
       const s = Math.min(1, this.phaseTime / this.phaseDuration);
       const gentle = this.riseGentle && this.phase === 'standing';
-      const blend = gentle ? gentleRise(s) : minimumJerk(s);
-      const rate = (gentle ? gentleRiseRate(s) : minimumJerkRate(s)) / this.phaseDuration;
+      let blend = gentle ? gentleRise(s) : minimumJerk(s);
+      let rate = (gentle ? gentleRiseRate(s) : minimumJerkRate(s)) / this.phaseDuration;
+      if (gentle) {
+        // By the game's own law on the same clock as far as a stance has folded the legs, all of it from RISE_FOLD: that law slows the body down just
+        // when the fold is caught, and the two cancel. The third part of the rate is the way from the one law to the other. No fold, `gentleRise` to the digit.
+        const fold = Math.min(1, Math.max(0, -this.leg.rest) / RISE_FOLD);
+        const w = fold * fold * (3 - 2 * fold);
+        const wRate = fold > 0 && fold < 1 ? (6 * fold * (1 - fold) * -this.restRate) / RISE_FOLD : 0;
+        const u = Math.min(1, this.phaseTime / SETTLE_TIME);
+        const own = minimumJerk(u);
+        const ownRate = u < 1 ? minimumJerkRate(u) / SETTLE_TIME : 0;
+        rate = (1 - w) * rate + w * ownRate + wRate * (own - blend);
+        blend = (1 - w) * blend + w * own;
+      }
       const from = postureCenter(this.fromParts, this.partMasses);
       const to = postureCenter(pose.parts, this.partMasses);
       this.postureRate.set((to.x - from.x) * rate, (to.y - from.y) * rate, (to.z - from.z) * rate);

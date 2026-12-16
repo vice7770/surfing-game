@@ -268,7 +268,8 @@ export class StageBlend {
     w.kickOut = s.kickOut.step(standing && this.kicking ? 1 : 0, dt, fresh, R.kickIn, R.kickOff);
     // The pop-up's landing, settling over the surfer's own rise once standing (none for a rider read fresh standing: it never landed).
     w.landing = s.landing.step(standing ? 0 : 1, dt, fresh, 1e-6, state.rise);
-    // Going by his own law where he has one (`?standRise=gentle`).
+    // Going by his own law where he has one (`?standRise=gentle`). In a stance the body goes over to the game's own law as the legs fold; the drawn state
+    // has no fold in it, so here it stays `gentleRise`: the landing's pose alone, at most 0.22 of its weight off for some 0.3 s.
     if (state.riseGentle) w.landing = 1 - gentleRise(1 - s.landing.linear);
     return w;
   }

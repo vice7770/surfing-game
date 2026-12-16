@@ -18,7 +18,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { Quaternion, Vector3 } from 'three';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { lawAt, missing, slope, smoothed, terms, type Curved } from '../../docs/research/stability/recorded-sea/curved';
 import { attachPolicy, type Policy } from '../../docs/research/stability/recorded-sea/policy';
 import { AttachedRider, SETTLE_TIME, SETTLE_TIME_SLOW, gentleRise, gentleRiseRate, standRiseTime, type AttachedRiderOptions } from './AttachedRider';
@@ -29,6 +29,7 @@ import { CONTROL_STEP, DEFAULT_WEIGHTS, PredictiveController, SCHEDULE_DEPTHS_DE
 import { flatGains } from './flatGains';
 import { LAW_STATES, LAW_WEIGHTS, lawTerms, waterLawAt, waterMiss, waterSlope } from './waterLaw';
 import { WATER_LAWS } from './waterLawData';
+import { riderPose } from './riderPosture';
 import { WaterPictureController, plannedLeanLimit, waterLeanLimit, waterShare } from './waterPicture';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -190,7 +191,7 @@ function ticks(count: number, side = 1, depthAt: (n: number) => number = () => 0
 }
 function run(c: PredictiveController, list: Tick[]): { sent: number[]; raw: number[]; predicted: number[] }[] {
   return list.map((k) => {
-    if (c instanceof WaterPictureController) { c.stanceHeld = k.held; c.snapping = k.snap ?? 0; c.pressPlace = k.place ?? 0; c.pressPush = k.push ?? 1; }
+    if ('stanceHeld' in c) Object.assign(c, { stanceHeld: k.held, snapping: k.snap ?? 0, pressPlace: k.place ?? 0, pressPush: k.push ?? 1 });
     c.tick(k.sense, k.speed, k.depth, k.bank, k.twist, LIMITS, k.rail);
     return { sent: digits(c.sent), raw: digits(c.raw), predicted: digits(c.predicted) };
   });
@@ -575,15 +576,67 @@ describe('the two balances side by side', () => {
     }
   });
 
-  it('can be made ready while the rider lies on the board, and that changes no number', () => {
+  it('can be made ready while the rider lies on the board, each kind by itself, and that changes no number', async () => {
     const list = ticks(90);
+    // A page of its own: what is ready is ready for the whole page.
+    vi.resetModules();
+    const page = await import('./waterPicture');
+    const plans = vi.spyOn(page.PlannedWaterBalance.prototype as Any, 'reference');
     for (const value of ['on', 'plan'] as const) {
       const first = run(new WaterPictureController(WEIGHTS, 'tan', value), list);
-      const c = new WaterPictureController(WEIGHTS, 'tan', value);
+      const c = new page.WaterPictureController(WEIGHTS, 'tan', value);
       for (let n = 0; n < 700; n += 1) c.getReady();
       expect((c.water as Any).ahead(1)).toBe(true);
-      expect(run(c, list)).toEqual(first);
+      // The planned balance has rehearsed too, after the other had.
+      expect(plans).toHaveBeenCalledTimes(value === 'plan' ? 400 : 0);
+      expect(run(c as Any, list)).toEqual(first);
+      plans.mockClear();
     }
+    plans.mockRestore();
+  });
+
+  it('`plan`: a tick whose senses aren\'t numbers costs it that tick alone, and nothing of it reaches today\'s balance', () => {
+    const bad = new Array<number>(9).fill(Number.NaN);
+    for (const depth of [0, 0.3]) for (const asked of [0, 30]) {
+      const name = `${depth} ${asked}`;
+      const c: Any = new WaterPictureController(WEIGHTS, 'tan', 'plan');
+      const today = new PredictiveController(WEIGHTS, 'tan');
+      c.stanceHeld = depth > 0;
+      const { water } = c;
+      const feel = water.feel.bind(water);
+      let now = -1;
+      // To the water's balance alone: today's has no such net of its own (a follow-up, and not this switch's).
+      water.feel = (sense: readonly number[], ...rest: [number, number, number]): void => feel(now === 40 ? bad : sense, ...rest);
+      for (now = 0; now < 161; now += 1) {
+        const lean = deg(asked) * Math.min(1, now / 30);
+        const sense = [0.8 * lean, 0, 0.3 * lean, 0, 0, 0, 0, 0, 0];
+        const sent = c.tick(sense, 10, depth, lean, 0, LIMITS);
+        expect([...sent, ...c.raw, ...c.predicted, ...water.sent, ...water.estimate, ...water.lags, ...c.commands.flat(), c.share].every(Number.isFinite), `${name} ${now}`).toBe(true);
+        if (now === 40) expect([[...water.sent], water.at, water.hits, water.spoken], name).toEqual([[0, 0], undefined, [], false]);
+        // With no share the command is today's to the digit.
+        const own = today.tick(sense, 10, depth, lean, 0, LIMITS);
+        if (asked === 0 && depth === 0) expect([c.share, ...sent], `${name} ${now}`).toEqual([0, ...own]);
+      }
+      expect(c.share > 0, name).toBe(asked > 0 || depth > 0);
+      expect(water.at !== undefined, name).toBe(asked > 0);
+    }
+  });
+
+  it('`plan`: a plan that runs off on a slow board is dropped, and the next one starts upright', () => {
+    // Standing tall at 3 m/s, the stick thrown over every 1.25 s.
+    const c: Any = new WaterPictureController(WEIGHTS, 'tan', 'plan');
+    let [bank, most, dropped] = [0, 0, 0];
+    for (let n = 0; n < 1200; n += 1) {
+      const want = deg(45) * (Math.floor(n / 75) % 2 ? -1 : 1);
+      bank += Math.max(-1.4 * STEP, Math.min(1.4 * STEP, want - bank));
+      const x = 0.8 * bank;
+      const had = c.water.at !== undefined;
+      c.tick([x, 0, 0.3 * x, 0.1 * x, 0, 0, 0, 0, 0], 3, 0, bank, 0, LIMITS, Math.min(0.2094, Math.abs(bank) * 1.2));
+      if (had && !c.water.at) dropped += 1;
+      if (c.water.at) most = Math.max(most, Math.abs(c.water.at[2]));
+    }
+    expect(dropped).toBeGreaterThan(0);
+    expect(most).toBeLessThanOrEqual(deg(70));
   });
 });
 
@@ -695,6 +748,46 @@ describe('the rise after the pop-up (`?standRise=slow|gentle`)', () => {
     expect(up(slow, 0.75)).toBeGreaterThan(up(slow, 0.25) + 0.1);
   });
 
+  it('`gentle`: goes over to the game\'s own law as a stance folds the legs, and its rate is the rate of its place', () => {
+    for (const stance of [{}, { crouch: 1 }, { compress: 1 }]) {
+      const board = new BoardBody();
+      board.place(new Vector3(0, board.shape.centerOfMass.y, 0), new Quaternion(), new Vector3(0, 0, 10));
+      const rider: Any = new AttachedRider(board.shape, { phase: 'prone', ...HIS, waterPicture: 'plan', standRise: 'gentle', balanceKnees: 'off' });
+      board.attach(rider);
+      const water = new PlaneWater();
+      rider.popUp();
+      let [seen, folded, apart] = [0, 0, 0];
+      const update = rider.updatePosture.bind(rider);
+      // Where the body's middle is on the way up, 0 to 1, at each update, beside the two laws.
+      let [from, to] = [0, 0];
+      rider.updatePosture = (): void => {
+        update();
+        if (rider.phase !== 'standing' || !(rider.phaseDuration > 0)) return;
+        const u = Math.min(1, rider.phaseTime / rider.phaseDuration);
+        const own = Math.min(1, rider.phaseTime / SETTLE_TIME);
+        const jerk = own ** 3 * (10 - 15 * own + 6 * own * own);
+        from = rider.fromParts[1];
+        to = riderPose(board.shape, 'standing', rider.stance, rider.stanceForward).parts[1];
+        const up = (rider.parts[1] - rider.balance.y - from) / (to - from);
+        const fold = Math.min(1, Math.max(0, -rider.leg.rest) / 0.15);
+        const w = fold * fold * (3 - 2 * fold);
+        expect(up, `${JSON.stringify(stance)} ${u}`).toBeCloseTo((1 - w) * gentleRise(u) + w * jerk, 5);
+        seen += 1;
+        folded = Math.max(folded, fold);
+        apart = Math.max(apart, Math.abs(up - gentleRise(u)));
+      };
+      for (let n = 0; n < 140 && rider.attached; n += 1) {
+        Object.assign(rider, { crouch: 0, compress: 0 }, rider.phase === 'standing' ? stance : {});
+        board.step(STEP, water);
+      }
+      expect(seen).toBeGreaterThan(60);
+      const held = Object.keys(stance).length > 0;
+      expect(folded > 0.5).toBe(held);
+      if (held) expect(apart).toBeGreaterThan(0.05);
+      else expect(apart).toBeLessThan(1e-6);
+    }
+  });
+
   it('`gentle`: pushes up over the first 0.3 of the same time and eases into the stance over the rest', () => {
     expect([0, 1].map(gentleRise)).toEqual([0, 1]);
     expect(gentleRise(0.3)).toBeCloseTo(0.3, 12);
@@ -768,33 +861,47 @@ describe('the rider with the switch', () => {
     expect(shares[64]).toBeGreaterThan(0.85);
   });
 
-  it('`plan`: rides the second time as with a balance nobody has ridden yet, whatever became of the first', () => {
+  it('`plan` and `gentle`: a ride after a fall in the middle of the rise is a new session\'s ride, every number', () => {
     const water = new PlaneWater();
-    const go = (session: RideSession, phase: 'standing' | 'prone', steps: number): string[] => {
-      session.place({ x: 0, z: 0, heading: 0, speed: 10, phase }, water);
-      return Array.from({ length: steps }, (_, n) => {
-        const stands = session.phase === 'standing';
-        session.step(STEP, water, { paddle: false, popUp: phase === 'prone' && n === 5, steer: !stands ? 0 : n % 80 < 50 ? 1 : -1, compress: stands && n > 10 ? 1 : 0 });
-        const rider: Any = session.rider;
-        const { predictor } = rider;
-        return JSON.stringify([session.board.position.toArray(), session.board.orientation.toArray(), rider.position.toArray(), rider.bank.angle, rider.attached,
-          ...(predictor.ticks > 0 ? [[...predictor.sent], [...predictor.predicted], [...predictor.water.word], predictor.water.at ? [...predictor.water.at] : null, predictor.water.feet] : [])]);
-      });
-    };
     const options = { ...HIS, waterPicture: 'plan', standRise: 'gentle', balanceKnees: 'off' } as const;
-    // Placed again in the middle of a plan, and after a fall.
-    for (const before of [60, 400]) for (const phase of ['standing', 'prone'] as const) {
-      const [a, b] = [0, 1].map((fresh) => {
-        const session = new RideSession(options);
-        go(session, 'standing', before);
-        const rider: Any = session.rider;
-        expect(rider.attached).toBe(before === 60);
-        expect(rider.predictor.water.at).toBeDefined();
-        if (fresh) { rider.waterBalance = new WaterPictureController(rider.predictor.weights, 'tan', 'plan', rider.legDampShare); rider.predictor = rider.waterBalance; }
-        return go(session, phase, 240);
-      });
-      expect(a).toEqual(b);
+    const place = (session: RideSession): void => session.place({ x: 0, z: 0, heading: 0, speed: 10, phase: 'prone' }, water);
+    const step = (session: RideSession, n: number): void => {
+      const stands = session.phase === 'standing';
+      session.step(STEP, water, { paddle: false, popUp: n === 5, steer: stands ? 0.6 : 0, compress: stands ? 1 : 0 });
+    };
+    const state = (session: RideSession): unknown => {
+      const rider: Any = session.rider;
+      const { predictor, contact, leg } = rider;
+      const { water: own } = predictor;
+      return [session.phase, rider.attached, session.board.position.toArray(), session.board.orientation.toArray(), session.board.velocity.toArray(), session.board.angularVelocity.toArray(),
+        rider.position.toArray(), rider.velocity.toArray(), rider.bank.angle, [...rider.parts], rider.phaseTime, rider.phaseDuration, rider.postureRate.toArray(), leg.rest, leg.extension, leg.rate,
+        contact.centreOfPressure.toArray(), contact.force.toArray(), contact.load,
+        predictor.ticks > 0 ? [[...predictor.sent], [...predictor.predicted], [...own.word], own.at ? [...own.at] : null, own.go, own.hits, own.feet, [...own.sent]] : null];
+    };
+    const used = new RideSession(options);
+    place(used);
+    let risen = 0;
+    for (let n = 0; risen < 18; n += 1) { step(used, n); if (used.phase === 'standing') risen += 1; }
+    const rider: Any = used.rider;
+    expect([rider.phaseTime, rider.phaseDuration]).toEqual([expect.closeTo(0.3, 2), SETTLE_TIME_SLOW]);
+    expect(rider.predictor.water.at).toBeDefined();
+    rider.separate('balance');
+    for (let n = 0; n < 30; n += 1) step(used, -1);
+    expect(rider.attached).toBe(false);
+    const fresh = new RideSession(options);
+    place(used);
+    place(fresh);
+    // The two clocks of the body's delays run on from ride to ride, in today's game too: only how a time is rounded hangs on them. Set alike, so that every digit can be compared.
+    for (const part of ['standingBody', 'human']) rider[part].clock = (fresh.rider as Any)[part].clock;
+    risen = 0;
+    for (let n = 0; risen < 60; n += 1) {
+      step(used, n);
+      step(fresh, n);
+      if (fresh.phase === 'standing') risen += 1;
+      expect(state(used), `step ${n}`).toEqual(state(fresh));
+      expect(n).toBeLessThan(200);
     }
+    expect((fresh.rider as Any).predictor.water.at).toBeDefined();
   });
 
   it('`plan`: takes his feet as the step before left them, and nothing of a ride before this one', () => {

@@ -50,6 +50,7 @@ import { WOBBLE } from './wobbleKnobs';
 const DEG = 180 / Math.PI;
 /** The water's balance's cost of its two commands with `?waterPicture=quick`: the ankle's as today, the trunk's at 45 N·m in place of 30. */
 export const QUICK_COMMAND_SCALE: readonly [number, number] = [0.09, 45];
+const finite = (x: ArrayLike<number>): boolean => { for (let i = 0; i < x.length; i += 1) if (!Number.isFinite(x[i])) return false; return true; };
 const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
 const part = (v: number, from: number, to: number): number => Math.max(0, Math.min(1, (v - from) / (to - from)));
 /**
@@ -110,6 +111,11 @@ const PLAN_MIX = 4;
 /** `plan`: upright again, the plan ends when every state is this near the aim's. */
 const PLAN_DONE = 1e-3;
 /**
+ * A plan that leans past this, degrees, is dropped, and the next one starts upright. Its own gains can't always bring it back on a slow board: standing
+ * tall at 3 to 4 m/s, with the stick thrown over every 1.25 s, it ran past this and never came back. In the rides the most was 52.5.
+ */
+const PLAN_LOST = 70;
+/**
  * `plan`: the plan goes deeper at its full pace while his weight presses less than PRESS_FREE m from the board's middle line on the side he
  * leans to, and not at all from PRESS_FULL (the sole's edge is 0.13 m off). Feet that push with less than PUSH_LEAST of his weight can't press the rail.
  */
@@ -166,8 +172,8 @@ const AHEAD = AHEAD_DEPTHS.flatMap((d) => AHEAD_SPEEDS.flatMap((v) => AHEAD_RAIL
 const AHEAD_A_STEP = 1;
 const REHEARSALS = 400;
 const REHEARSALS_A_STEP = 4;
-/** The ticks rehearsed on this page so far. */
-let rehearsed = 0;
+/** The ticks rehearsed on this page so far, the planned balance's apart: it runs code the other never reaches. */
+const rehearsed = { water: 0, planned: 0 };
 
 /** The steady turn's own equations (`steadyTurn`): the states it leaves free and the two commands, a column each. */
 const FREE = [0, 4, 5, 7, 8, 9];
@@ -581,6 +587,8 @@ export class PlannedWaterBalance extends WaterBalance {
   private readonly quickCost: number[];
   private readonly quickCommandCost: number[];
   private readonly held = { x: new Float64Array(N), u: new Float64Array(2) };
+  /** This tick's senses left no finite estimate: there is no command to give. */
+  private lost = false;
 
   constructor(weights: DesignWeights) {
     super(weights);
@@ -591,12 +599,21 @@ export class PlannedWaterBalance extends WaterBalance {
 
   override reset(): void {
     super.reset();
-    this.at = undefined;
+    this.again();
+    this.lost = false;
     this.go = 1;
+    this.feet.length = 0;
+  }
+  /** The estimate, the command, the plan, the surprises and the word from the start again. */
+  private again(): void {
+    this.estimate.fill(0);
+    this.predicted.fill(0);
+    this.raw.fill(0);
+    this.sent.fill(0);
+    this.at = undefined;
     this.hits.length = 0;
     this.spoken = false;
     this.lags.fill(0);
-    this.feet.length = 0;
   }
   protected override late(): number {
     return 0;
@@ -628,6 +645,14 @@ export class PlannedWaterBalance extends WaterBalance {
       this.lags[q] = design[PHI + i * N + i] * this.lags[q] + design[GAMMA + i * 2 + q] * (old ? old[q] : 0);
       e[i] = this.lags[q];
     }
+    this.lost = !finite(e);
+    if (this.lost) this.again();
+  }
+  /** With no finite command it gives none, 0 and 0, and starts again: nothing of it reaches today's balance, its history or the next tick. */
+  override decide(speed: number, bank: number, twist: number, limits: ControlLimits, planned: readonly number[], held: readonly number[]): void {
+    if (!this.lost) super.decide(speed, bank, twist, limits, planned, held);
+    if (!this.lost && finite(this.raw) && finite(this.predicted)) return;
+    this.again();
   }
   /** The tick's senses into `heard`, less what surprised him in the last SURPRISE_LATE ticks, carried on by the picture to now. */
   private surprise(s: readonly number[]): void {
@@ -661,7 +686,8 @@ export class PlannedWaterBalance extends WaterBalance {
     super.told(ankle, twist);
     const e = this.estimate;
     this.onward(tenOf(this.now, e[5], e[8], e[9]), ankle, twist, this.speed, this.word);
-    this.spoken = true;
+    // A tick whose senses weren't numbers has no word for the next.
+    this.spoken = finite(this.word);
   }
   /** One tick on from a state by the picture and its law, with two commands, into `out`. */
   private onward(x: ArrayLike<number>, u0: number, u1: number, speed: number, out: Float64Array): void {
@@ -717,6 +743,7 @@ export class PlannedWaterBalance extends WaterBalance {
     }
     at.set(next);
     if (!wanted && at.every((v, i) => Math.abs(v - aim.x[i]) < PLAN_DONE)) this.at = undefined;
+    if (Math.abs(at[2]) * DEG > PLAN_LOST) this.at = undefined;
     return held;
   }
 }
@@ -815,11 +842,12 @@ export class WaterPictureController extends PredictiveController {
    * on, so that the browser has the code ready. It changes no number of any ride. Once all is ready it does nothing.
    */
   getReady(): void {
-    if (!this.water.ahead(AHEAD_A_STEP) || rehearsed >= REHEARSALS) return;
+    const kind = this.planner ? 'planned' : 'water';
+    if (!this.water.ahead(AHEAD_A_STEP) || rehearsed[kind] >= REHEARSALS) return;
     const trial = (this.rehearsal ??= this.planner ? new PlannedWaterBalance(this.water.weights) : new WaterBalance(this.water.weights));
     for (let n = 0; n < REHEARSALS_A_STEP; n += 1) {
-      const t = rehearsed * CONTROL_STEP;
-      rehearsed += 1;
+      const t = rehearsed[kind] * CONTROL_STEP;
+      rehearsed[kind] += 1;
       const lean = 0.7 * Math.sin(2 * t);
       const speed = 9 + 2 * Math.sin(t);
       trial.feel([lean, 1.4 * Math.cos(2 * t), lean, 0, 0, 0, 0, 0, 0], speed, 0.2 + 0.1 * Math.sin(3 * t), Math.min(0.2, Math.abs(lean)));
