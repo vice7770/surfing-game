@@ -1,3 +1,4 @@
+import { SMOOTH_HALF } from '../wave/pocketMap';
 import type { BedMaterial } from '../wave/Bathymetry';
 import { createContactHit, NEAREST, tubeState, type ContactHit, type SweptSurfaceQueries } from '../wave/barrel/sweptContact';
 import { waveNumber } from '../wave/dispersion';
@@ -112,6 +113,11 @@ function catmullRomSlopes(t: number): [number, number, number, number] {
 
 export interface PhysicalSurfWaterOptions {
   poolWave?: SurfZoneSimulation['poolWave'];
+  /**
+   * The Canyon's steep pocket (`CanyonPocket`, `?canyonPocket=on`): the water at (x, z) is the sea's own from across shore
+   * (`PocketMap.sourceZ`), at its own height, with its slope, its rise and its flow carried through the map. Absent: none.
+   */
+  pocket?: SurfZoneSimulation['pocket'];
   /** Peak period, s: sets k for the vertical profile at each local depth. */
   peakPeriod: number;
   /**
@@ -559,6 +565,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       peakPeriod: simulation.config.peakPeriod, breaking: simulation.feltBreaking, nodeSpacing,
       ...(felt ? {} : { feltFoam: false as const }),
       ...(swept ? { swept } : { carve: (x: number, z: number, surface: number) => lip.carve(x, z, surface) }),
+      ...(simulation.pocket ? { pocket: simulation.pocket } : {}),
       ...(simulation.poolWave ? { poolWave: simulation.poolWave } : {}),
       ...(swept && simulation.tubeFace?.union ? { sweptUnion: true } : {}),
       ...(swept && simulation.tubeFace?.union && simulation.tubeFace.wallFlow ? { sweptWall: true } : {}),
@@ -667,6 +674,14 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       rise = poolWave.sampleSurface(x, y, z, out, solver.time + this.sampleTime);
       depth = out.waterDepth;
     } else this.surface(x, z, out);
+    // The steep pocket: this water is the sea's own from `source` across shore; its column stands on the bed here.
+    const source = poolWave ? z : this.pocketZ;
+    const moved = source !== z;
+    if (moved) {
+      depth = Math.max(0, out.surfaceY - bottom);
+      out.waterDepth = depth;
+      out.wet = depth > WET;
+    }
     const contact = swept !== undefined && swept.query(x, y, z, this.hit);
     this.inWall = false;
     if (contact && this.options.sweptUnion) {
@@ -678,7 +693,15 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       this.unionContact(y, out);
       if (this.options.sweptNearest) this.cellWeights(x, z);
     } else if (contact) this.fromContact(y, out);
-    else if (!poolWave && this.sampleTime !== 0 && out.wet) {
+    else if (moved) {
+      rise = this.pocketRise(x, z, source, out.surfaceY);
+      if (this.sampleTime !== 0 && out.wet) {
+        out.surfaceY += rise * this.sampleTime;
+        out.waterDepth = depth = Math.max(0, out.surfaceY - bottom);
+      }
+      // Its breaking, its air and its flow are the sea's own at the source.
+      this.cellWeights(x, source);
+    } else if (!poolWave && this.sampleTime !== 0 && out.wet) {
       rise = 0 - (this.gradient(qx, x, z, 'x') + this.gradient(qz, x, z, 'z'));
       out.surfaceY += rise * this.sampleTime * this.seaShare(x, z);
     }
@@ -748,7 +771,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
         out.flowY = atSurface * vertical + atBed * (1 - vertical);
       } else out.flowY = rise * vertical;
     }
-    if (roller && roller.lensAt(x, z, this.lens)) applyLens(out, y, this.lens, roller.options.voidMean, u, w, this.options.froth !== 'old');
+    if (roller && roller.lensAt(x, source, this.lens)) applyLens(out, y, this.lens, roller.options.voidMean, u, w, this.options.froth !== 'old');
     if (contact && out.waterFloorY !== undefined) this.lipFlow(out);
     else if (this.inWall) this.wallFlow(out, y);
     this.zoneFlow(x, y, z, out);
@@ -779,6 +802,19 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
 
   /** The render nodes' surface at (x, z), moved to the bodies' sample time at its rise rate (`setSampleTime`). */
   private plainAtSampleTime(x: number, z: number): number {
+    const pocket = this.options.pocket;
+    if (pocket?.live && !this.outside(x, z)) {
+      const source = pocket.map.sourceZ(x, z);
+      if (source !== z) {
+        // The steep pocket, as in `sampleAt`: the sea's own height from across shore, moved to the sample's time.
+        const moved = this.pocketSample;
+        this.surface(x, z, moved);
+        if (this.sampleTime === 0) return moved.surfaceY;
+        this.cellWeights(x, source);
+        if (!(this.blend(this.solver.h) > WET)) return moved.surfaceY;
+        return moved.surfaceY + this.pocketRise(x, z, source, moved.surfaceY) * this.sampleTime;
+      }
+    }
     const surface = this.plainSurfaceAt(x, z);
     if (this.sampleTime === 0 || this.outside(x, z)) return surface;
     this.cellWeights(x, z);
@@ -872,7 +908,39 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
 
   private surface(x: number, z: number, out: WaterSample): void {
     const { nodes, spacing } = this;
-    const { gx, gz } = this.gatherNodes(x, z);
+    // The steep pocket: read the sea's own surface where this water came from, then carry its slope through the map.
+    const pocket = this.options.pocket;
+    const source = pocket?.live ? pocket.map.sourceZ(x, z) : z;
+    this.pocketZ = source;
+    // Where the pocket squeezes, the height is the sea's curve smoothed across shore (`SMOOTH_HALF`, pocketMap.ts).
+    const share = source !== z ? pocket!.map.shiftAt(x, source).w : 0;
+    if (share > 0) {
+      const shift = pocket!.map.shiftAt(x, source);
+      const sx = shift.sx, sz = shift.sz;
+      this.cubicAt(x, source - SMOOTH_HALF);
+      let value = this.cubic[0], slopeX = this.cubic[1], slopeZ = this.cubic[2];
+      this.cubicAt(x, source + SMOOTH_HALF);
+      value = 0.5 * (value + this.cubic[0]);
+      slopeX = 0.5 * (slopeX + this.cubic[1]);
+      slopeZ = 0.5 * (slopeZ + this.cubic[2]);
+      if (share < 1) {
+        this.cubicAt(x, source);
+        value = this.cubic[0] + share * (value - this.cubic[0]);
+        slopeX = this.cubic[1] + share * (slopeX - this.cubic[1]);
+        slopeZ = this.cubic[2] + share * (slopeZ - this.cubic[2]);
+      }
+      slopeZ /= 1 + sz;
+      slopeX -= slopeZ * sx;
+      const length = Math.hypot(slopeX, 1, slopeZ);
+      out.surfaceY = value;
+      out.slopeX = slopeX;
+      out.slopeZ = slopeZ;
+      out.normalX = -slopeX / length;
+      out.normalY = 1 / length;
+      out.normalZ = -slopeZ / length;
+      return;
+    }
+    const { gx, gz } = this.gatherNodes(x, source);
     const tx = gx - Math.floor(gx);
     const tz = gz - Math.floor(gz);
     const wx = catmullRomWeights(tx);
@@ -892,6 +960,12 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     }
     slopeX /= spacing;
     slopeZ /= spacing;
+    if (source !== z) {
+      // z = source + s(x, source): ∂η/∂z = η_z / (1 + s_z), and along shore the map's own slope tilts it.
+      const shift = pocket!.map.shiftAt(x, source);
+      slopeZ /= 1 + shift.sz;
+      slopeX -= slopeZ * shift.sx;
+    }
     const length = Math.hypot(slopeX, 1, slopeZ);
     out.surfaceY = value;
     out.slopeX = slopeX;
@@ -900,6 +974,60 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     out.normalY = 1 / length;
     out.normalZ = -slopeZ / length;
   }
+
+  /**
+   * The steep pocket's surface's upward speed at (x, z), m/s, `height` being its height there now and `source` where that
+   * water is the sea's own from. One step ago the water here was the sea's own from `before` (the last step's lanes), so
+   * the height then is the sea's surface there now, rolled back by the sea's own rise; the speed is the difference over
+   * the step. The map moves its source a fifth of a metre a step down a curved face: a slope times a speed misses that.
+   */
+  private pocketRise(x: number, z: number, source: number, height: number): number {
+    const pocket = this.options.pocket!;
+    const { qx, qz } = this.solver;
+    const dt = pocket.step;
+    if (!(dt > 0)) return 0 - (this.gradient(qx, x, source, 'x') + this.gradient(qz, x, source, 'z'));
+    const before = pocket.sourceBefore(x, z);
+    const share = pocket.shareBefore;
+    this.cubicAt(x, before);
+    let was = this.cubic[0];
+    if (share > 0) {
+      this.cubicAt(x, before - SMOOTH_HALF);
+      const seaward = this.cubic[0];
+      this.cubicAt(x, before + SMOOTH_HALF);
+      was += share * (0.5 * (seaward + this.cubic[0]) - was);
+    }
+    return (height - was) / dt - (this.gradient(qx, x, before, 'x') + this.gradient(qz, x, before, 'z'));
+  }
+
+  /** The render nodes' cubic at (x, z): its height and its two slopes, in `cubic`. */
+  private cubicAt(x: number, z: number): void {
+    const { nodes, spacing, cubic } = this;
+    const { gx, gz } = this.gatherNodes(x, z);
+    const tx = gx - Math.floor(gx);
+    const tz = gz - Math.floor(gz);
+    const wx = catmullRomWeights(tx);
+    const wz = catmullRomWeights(tz);
+    const dx = catmullRomSlopes(tx);
+    const dz = catmullRomSlopes(tz);
+    let value = 0, slopeX = 0, slopeZ = 0;
+    for (let j = 0; j < 4; j += 1) {
+      for (let i = 0; i < 4; i += 1) {
+        const node = nodes[j * 4 + i];
+        value += wz[j] * wx[i] * node;
+        slopeX += wz[j] * dx[i] * node;
+        slopeZ += dz[j] * wx[i] * node;
+      }
+    }
+    cubic[0] = value;
+    cubic[1] = slopeX / spacing;
+    cubic[2] = slopeZ / spacing;
+  }
+
+  private readonly cubic = [0, 0, 0];
+
+  /** The steep pocket: where the last `surface` call's water came from across shore (its own z without the pocket). */
+  private pocketZ = 0;
+  private readonly pocketSample = { surfaceY: 0, slopeX: 0, slopeZ: 0, normalX: 0, normalY: 1, normalZ: 0 } as WaterSample;
 
   /** A reused sample leaves the swept layers of its last point behind: clear them. */
   private clearLayers(out: WaterSample): void {

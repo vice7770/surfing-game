@@ -22,6 +22,9 @@ export interface RenderableSurfZone {
   readonly rollerColumns?: number;
   readonly rollerColumn0?: number;
   readonly rollerColumnWidth?: number;
+  /** The Canyon's steep pocket: its lanes (`POCKET_FLOATS`, `PocketMap`), where `pocketOn`. */
+  writePocket?(into: Float32Array): void;
+  readonly pocketOn?: boolean;
   writeUniformBed(data: Float32Array, grid: SurfaceGrid): void;
   writeUniformFlow(data: Float32Array, grid: SurfaceGrid): void;
 }
@@ -45,6 +48,8 @@ export class PhysicalSurfaceSource implements SurfaceSource {
   readonly writeRoller?: (into: Float32Array) => number;
   readonly rollerColumns?: number;
   private readonly rollerSource?: RenderableSurfZone;
+  /** The Canyon's steep pocket: its lanes, when the sea has it, for the water to draw through the map. */
+  readonly writePocket?: (into: Float32Array) => void;
   /** A rock floor's cover of the bed per render node, when the spot draws one (`rockCoverFor`): a function of the world point. */
   readonly writeBedCover?: (data: Float32Array) => void;
 
@@ -69,6 +74,7 @@ export class PhysicalSurfaceSource implements SurfaceSource {
       this.rollerColumns = simulation.rollerColumns;
       this.rollerSource = simulation;
     }
+    if (simulation.writePocket && simulation.pocketOn) this.writePocket = (into) => simulation.writePocket!(into);
     if (simulation.writeUniformAeration) {
       this.writeAeration = (data) => {
         this.grid.xMin = simulation.windowXMin;

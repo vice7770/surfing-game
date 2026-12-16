@@ -20,6 +20,10 @@ export interface Curved {
   use?: ('filter' | 'forecast' | 'aim')[];
   /** The law, in the table's place: each term's weight on the roll's, the lean's and the turn's acceleration (rad/s^2) and the slip's rate (rad/s). */
   law?: number[][];
+  /** The law's second set, the same terms: added as the board slows, none of it from 9 m/s up and all of it at 6 (fitted with the first on whole rides; the first alone knew only their first 3 s). */
+  slow?: number[][];
+  /** A law of each stance's own, in order of the body's depth, m (0 standing, 0.195 Crouch, 0.30 Compress): straight between two of them, held outside. In place of `law` and `slow`. */
+  depths?: { at: number; law: number[][]; slow?: number[][] }[];
   /**
    * With the law: the gains are made again each tick, by the balance's own rule and its own costs, for the picture plus the law's slope at a
    * state: `here` where the forecast has the board, `aim` where the aim has it. Without it they are the picture's, made for a board at 12 degrees of rail at most.
@@ -32,8 +36,27 @@ export interface Curved {
    * measured one speed at a time, half a metre a second apart, and neighbours disagree by up to a third; the two fastest (11.5 and 12 m/s) are off by twice what the others are.
    */
   read?: 'smooth';
+  /**
+   * The water's own slope across the board. Floating things on a slope of water speed up down it with the water, so the flat-water picture and its law hold there with the
+   * roll and the lean measured from the water's normal instead of the vertical. `late`: the slope is sensed as the rest is, 0.1 s late, and carried forward by its rate.
+   * The lean asked stays the world's, so with no stick the aim is a body upright and a board railed just enough to hold its line across the slope.
+   */
+  slopeOf?: 'late';
   /** Asks no more lean than the deepest that has a steady turn under the law at this speed (`turnAt`), found by following the turn up from straight running. */
   safe?: boolean;
+}
+/** The law at a speed, m/s, and a depth of the body, m: its slow part let in, and the stances on either side mixed. */
+export function lawAt(c: Curved, v: number, depth: number): Curved {
+  const s = Math.max(0, Math.min(1, (9 - v) / 3));
+  const at = (law: number[][], slow?: number[][]): number[][] => (slow && s > 0 ? law.map((row, i) => row.map((z, j) => z + s * slow[i][j])) : law);
+  if (!c.depths) return c.law && c.slow ? { ...c, law: at(c.law, c.slow) } : c;
+  let k = 0;
+  while (k < c.depths.length - 1 && depth > c.depths[k + 1].at) k += 1;
+  const a = c.depths[k], b = c.depths[Math.min(k + 1, c.depths.length - 1)], g = b === a ? 0 : Math.max(0, Math.min(1, (depth - a.at) / (b.at - a.at)));
+  const x = at(a.law, a.slow);
+  if (g === 0) return { ...c, law: x };
+  const y = at(b.law, b.slow);
+  return { ...c, law: g === 1 ? y : x.map((row, i) => row.map((z, j) => z + g * (y[i][j] - z))) };
 }
 const READ: readonly (readonly [number, number])[] = [[-1.5, 1 / 16], [-1, 2 / 16], [-0.5, 3 / 16], [0, 4 / 16], [0.5, 3 / 16], [1, 2 / 16], [1.5, 1 / 16]], TOP = 11;
 /** The picture at a speed, averaged over its neighbours and held above `TOP`: the same fields as the controller's own `blend`, except the forecast's powers, which the caller makes itself. */
@@ -114,30 +137,47 @@ function gainsOn(d: Any, j: number[][], w: DesignWeights): number[][] {
 }
 
 /** Gives the controller the table. Its plain path only: every opt-in of the balance other than its weights has to be off. */
-export function attachCurved(controller: PredictiveController, c: Curved): void {
+export function attachCurved(controller: PredictiveController, given: Curved, slopeNow?: () => number): void {
+  let c = given;
+  if (given.slopeOf && !slopeNow) throw new Error('curved: no slope to read');
+  // The slope's line (newest last) and its rate, rad and rad/s, the model's sign.
+  const tilts: number[] = []; let tiltRate = 0;
+  const into = (x: readonly number[], t: number, td: number): number[] => x.map((v, i) => (i === 0 || i === 2 ? v - t : i === 1 || i === 3 ? v - td : v));
+  const outOf = (x: readonly number[], t: number, td: number): number[] => x.map((v, i) => (i === 0 || i === 2 ? v + t + td * STEP : i === 1 || i === 3 ? v + td : v));
   const p = controller as Any;
   for (const k of ['entry', 'turnFirst', 'tuning', 'calm', 'slipAim', 'turnWeights', 'feltLean']) if (p[k] !== undefined) throw new Error(`curved: the balance has ${k} on`);
   const use = c.use ?? ['filter', 'forecast', 'aim'];
   p.tick = function (this: Any, sense: readonly number[], speed: number, depth: number, bankAsked: number, twistAsked: number, limits: Any, rail = 0): number[] {
     const d = c.read ? smoothed((v) => this.blend(v, depth, rail), speed) : this.blend(speed, depth, rail);
+    c = lawAt(given, speed, depth);
     const n = d.phi.length as number, q = d.c.length as number, N = d.steps as number, ne = d.phiE.length as number;
     const share = c.depth === undefined ? 1 : Math.max(0, Math.min(1, (depth - c.depth + 0.05) / 0.05));
     if (this.estimate.length !== ne) this.estimate = new Array<number>(ne).fill(0);
     this.senses.push(sense.slice());
     if (this.senses.length > N + 1) this.senses.shift();
+    // The slope as it was when the estimate's state was: `N` ticks ago, and one tick before that for the filter's step.
+    let t0 = 0, t1 = 0;
+    if (given.slopeOf) {
+      if (tilts.length === 0) for (let i = 0; i < N + 5; i += 1) tilts.push(slopeNow!());
+      tilts.push(slopeNow!()); if (tilts.length > N + 6) tilts.shift();
+      const at = tilts.length - 1 - N; t0 = tilts[at]; t1 = tilts[at - 1];
+      tiltRate += 0.3 * ((tilts[at] - tilts[at - 3]) / (3 * STEP) - tiltRate);
+    }
     const e = this.estimate as number[];
     const back = (k: number): number[] => (this.commands.length >= k ? this.commands[this.commands.length - k] : [0, 0]);
     if (this.senses.length > N) {
       const yk = this.senses[this.senses.length - 1 - N] as number[];
       const old = this.commands.length > N ? this.commands[this.commands.length - 1 - N] : [0, 0];
-      const out = use.includes('filter') ? missing(c, e, speed, share) : undefined;
-      const pred = new Array<number>(ne);
+      const wet = given.slopeOf ? into(e, t1, tiltRate) : e;
+      const out = use.includes('filter') ? missing(c, wet, speed, share) : undefined;
+      let pred = new Array<number>(ne);
       for (let i = 0; i < ne; i += 1) {
         let s = d.gammaE[i][0] * old[0] + d.gammaE[i][1] * old[1];
-        for (let j = 0; j < ne; j += 1) s += d.phiE[i][j] * e[j];
+        for (let j = 0; j < ne; j += 1) s += d.phiE[i][j] * wet[j];
         if (out && i < n) s += out[i];
         pred[i] = s;
       }
+      if (given.slopeOf) pred = outOf(pred, t1, tiltRate);
       const innov = new Array<number>(q);
       for (let i = 0; i < q; i += 1) { let s = yk[i]; for (let j = 0; j < ne; j += 1) s -= d.cE[i][j] * pred[j]; innov[i] = s; }
       for (let i = 0; i < ne; i += 1) { let s = pred[i]; for (let j = 0; j < q; j += 1) s += d.l[i][j] * innov[j]; e[i] = s; }
@@ -150,14 +190,23 @@ export function attachCurved(controller: PredictiveController, c: Curved): void 
       // The forecast with the missing part, less the same forecast without it.
       let a = e.slice(0, n), z = e.slice(0, n);
       for (let jj = 0; jj < N; jj += 1) {
-        const uc = back(N - jj), m = missing(c, a, speed, share);
+        const t = t0 + tiltRate * STEP * jj, w = given.slopeOf ? into(a, t, tiltRate) : a;
+        const uc = back(N - jj), m = missing(c, w, speed, share);
         const on = (x: number[]): number[] => (d.phi as number[][]).map((row, i) => { let s = d.gamma[i][0] * (uc[0] + b0) + d.gamma[i][1] * (uc[1] + b1); for (let j = 0; j < n; j += 1) s += row[j] * x[j]; return s; });
-        a = on(a).map((v, i) => v + m[i]); z = on(z);
+        a = on(w).map((v, i) => v + m[i]); z = on(z);
+        if (given.slopeOf) a = outOf(a, t, tiltRate);
       }
       for (let i = 0; i < n; i += 1) xh[i] = c.read ? a[i] : xh[i] + a[i] - z[i];
     }
     let ref: { x: number[]; u: number[] };
-    if (Math.abs(bankAsked) > 1e-6) {
+    const tiltNow = given.slopeOf ? t0 + tiltRate * STEP * N : 0;
+    let aimed: number[] | undefined;
+    if (given.slopeOf) {
+      const lean = bankAsked - tiltNow;
+      const t = Math.abs(lean) > 1e-6 ? turnAt(c, d, lean, twistAsked, speed, share) : { ...steadyTurn(d.phi, d.gamma, 0, twistAsked, undefined), lean: 0 };
+      aimed = t.x;
+      ref = { x: t.x.map((v, i) => (i === 0 || i === 2 ? v + tiltNow : v)), u: t.u.slice() };
+    } else if (Math.abs(bankAsked) > 1e-6) {
       const f = bankAsked / Math.tan(bankAsked);
       const solve = (drive?: number[]): { x: number[]; u: number[] } => { const t = steadyTurn(d.phi, d.gamma, Math.tan(bankAsked), twistAsked, drive); return { x: t.x.map((v, i) => (i === 0 || i === 2 || i === 8 ? v * f : v)), u: [t.u[0] * f, t.u[1]] }; };
       ref = solve();
@@ -178,7 +227,7 @@ export function attachCurved(controller: PredictiveController, c: Curved): void 
     const u = [0, 0];
     let gains = d.k as number[][];
     if (c.law && c.regain && share > 0) {
-      const made = gainsOn(d, slope(c, c.regain === 'aim' ? ref.x : xh, speed, share), (this.weights ?? DEFAULT_WEIGHTS) as DesignWeights);
+      const made = gainsOn(d, slope(c, c.regain === 'aim' ? aimed ?? ref.x : xh, speed, share), (this.weights ?? DEFAULT_WEIGHTS) as DesignWeights);
       if (made.every((row) => row.every((z) => Number.isFinite(z)))) gains = made;
     }
     for (let k = 0; k < 2; k += 1) { let s = ref.u[k] - (k === 0 ? b0 : b1); for (let j = 0; j < n; j += 1) s -= gains[k][j] * (xh[j] - ref.x[j]); u[k] = s; }

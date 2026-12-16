@@ -72,6 +72,8 @@ export interface SpillingFrontOptions {
 export interface SpillingGroup {
   readonly direction: 1 | -1;
   readonly peelAngleDegrees: number;
+  /** Its front's own limit along shore, m/s, under the peel cap (the Canyon's steep pocket); the swell's travel toward the beach is untouched. */
+  readonly maxPeelSpeed?: number;
   readonly upcoastMargin: number;
   /** Seconds after its first onset each of its waves is dropped (`SpillingFrontOptions.lifetime` for the front's own). */
   readonly lifetime: number;
@@ -282,7 +284,9 @@ export class SpillingFront {
   /** Along-shore speed cap for a breaker celerity c_b, m/s: c_b / sin α (a group's own α for its waves). */
   speedCap(breakerCelerity: number, group = 0): number {
     const angle = group > 0 ? this.groupOf(group).peelAngleDegrees : this.options.peelAngleDegrees;
-    return breakerCelerity / seriesSine((angle * Math.PI) / 180);
+    const speed = breakerCelerity / seriesSine((angle * Math.PI) / 180);
+    const limit = group > 0 ? this.groupOf(group).maxPeelSpeed : undefined;
+    return limit === undefined ? speed : Math.min(speed, limit);
   }
 
   /** A group's peel: the front's own for 0, else `groups[group - 1]`. */

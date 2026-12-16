@@ -1,3 +1,4 @@
+import { pocketLook } from '../scene/water/pocketGlsl';
 import { DRY_SAND_COLOR } from '../scene/water/sandTexture';
 import { Color, Mesh, Vector3, type Material, type Scene } from 'three';
 import type { StandRefusal } from '../physics/AttachedRider';
@@ -515,6 +516,9 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     // `?canyonWaves=true` (or `=b`): version B, the waves before version C; `?canyonWaves=a`: version A;
     // `?canyonRamp=half`: today's with its bank's edge ramp halved, with its own take-off and starts (the advisor's option (b)).
     ...canyonBedSwitch(),
+    // `?canyonPocket=on`: the Canyon's steep pocket beside the foam (`CanyonPocket`), version B only; off by default.
+    // `=cap`: its limit on the foam's speed alone, for A/Bs.
+    ...(settings.spot === 'canyon' && canyonBedSwitch().canyonBed === 'b' ? canyonPocketSwitch() : {}),
     // `?canyonJoin=zone`: version C's bank passing its breaking age by its take-off zone, as before the bed-keyed join.
     ...(settings.spot === 'canyon' ? canyonJoinSwitch() : {}),
     // `?canyonStart=old`: the Canyon's rider starting at its take-off, as before 2026-11-08 (now 10 m screen-left of it).
@@ -2190,6 +2194,12 @@ export function tubeShapeSwitch(search?: string): { tubeShape?: 'bounded-C' } {
  * like an option like ?canyonwaves=true to allow me to use the previous waves"): 'true' (or 'b'), version B, the waves C
  * replaced; 'a' (or 'old'), version A; the name in either case. `?canyonBed` wins over it, and it over `?canyonRamp`.
  */
+/** The `?canyonPocket=on|cap` dev switch (`SurfZoneConfig.canyonPocket`); anything else is off. */
+export function canyonPocketSwitch(search?: string): { canyonPocket?: 'on' | 'cap' } {
+  const value = devParam('canyonPocket', search)?.trim().toLowerCase();
+  return value === 'on' || value === 'cap' ? { canyonPocket: value } : {};
+}
+
 export function canyonBedSwitch(search?: string): { canyonBed?: 'old' | 'b' | 'half' } {
   const bed = devParam('canyonBed', search)?.trim();
   if (bed === 'old' || bed === 'b') return { canyonBed: bed };
@@ -2528,6 +2538,8 @@ export class PhysicalMode {
     host.setParticleLevel(this.particleLevel);
     host.setSprayEnabled(this.sprayShown);
     this.config = config;
+    // `?canyonPocket=on`: the meshes on the crest are built to move with the steep pocket's water (`pocketGlsl.ts`).
+    pocketLook.on = config.canyonPocket === 'on';
     // `?trunk=mass` with `?rider=new` (step 3.5h): standing, the drawn trunk is the physics' folded one and the rig
     // adds no fold of its own (`RIG_SWITCHES.trunk`). **Read off the config that is actually in force, not off the
     // address**, because an online room's `overrides` clear `rider` and `trunk` for the physics (`main.ts`): taken
