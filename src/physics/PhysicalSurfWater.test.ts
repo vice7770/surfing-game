@@ -8,7 +8,9 @@ import { FRONT_FIELD, FRONT_STRIDE } from '../wave/barrel/frontRecords';
 import { ProfileLibrary } from '../wave/barrel/ProfileLibrary';
 import { createContactHit, SweptContact } from '../wave/barrel/sweptContact';
 import { tubeCase } from '../wave/barrel/toyCase';
-import { SEAWATER_DENSITY, PhysicalSurfWater, catmullRomWeights, lensFlowShare, lensVoidFraction } from './PhysicalSurfWater';
+import { LENS_DRAFT, SEAWATER_DENSITY, PhysicalSurfWater, catmullRomWeights, lensFill, lensFlowShare, lensVoidFraction } from './PhysicalSurfWater';
+import { REFERENCE_BOARD, REFERENCE_RIDER } from './boardReference';
+import { buildBoardShape } from './boardShape';
 import { createWaterSample } from './SurfWater';
 import { ROLLER_DEFAULTS, ROLLER_FIELD, ROLLER_STRIDE, SpillingRoller, createLensPoint, crestThickness } from '../wave/SpillingRoller';
 
@@ -635,7 +637,7 @@ describe('the swept contact through the water (Padang Padang, Part B, PR 4)', ()
  * The still 3 m channel with a roller lens along it (the Canyon roller lens, S3, Task 3): a hand-written table puts a
  * developed lens's crest at z = −2, 4 m long and 1.5 m high, its water moving at (0.5, 5) m/s, at scale `scale`.
  */
-function rollerChannel(scale = 1, current = 1) {
+function rollerChannel(scale = 1, current = 1, foamLayer?: 'steady') {
   const { solver, breaking } = channel(3, current);
   const roller = new SpillingRoller(solver, { edgeColumns: 0 });
   const thickness = crestThickness(1.5, 4, ROLLER_DEFAULTS);
@@ -650,7 +652,7 @@ function rollerChannel(scale = 1, current = 1) {
   }
   // A whitewater plume 0.6 m deep at a void fraction of 0.15 everywhere.
   const aeration = { voidFraction: () => 0.15, depth: new Float64Array(solver.h.length).fill(0.6) };
-  const water = new PhysicalSurfWater(solver, { peakPeriod: 10, breaking, roller, aeration });
+  const water = new PhysicalSurfWater(solver, { peakPeriod: 10, breaking, roller, aeration, ...(foamLayer ? { foamLayer } : {}) });
   const plain = new PhysicalSurfWater(solver, { peakPeriod: 10, breaking, aeration });
   return { solver, breaking, roller, water, plain, thickness };
 }
@@ -739,6 +741,52 @@ describe('PhysicalSurfWater with a roller lens (the Canyon roller lens, S3)', ()
       expect(lensFlowShare(0)).toBe(0);
       expect(lensFlowShare(0.3)).toBe(1);
     }
+  });
+
+  describe('with `foamLayer: \'steady\'`', () => {
+    it('counts a lens in full from the depth the board and its rider float at', () => {
+      const draft = (REFERENCE_RIDER.mass + REFERENCE_BOARD.mass) / (SEAWATER_DENSITY * buildBoardShape().planformArea);
+      expect(LENS_DRAFT).toBeCloseTo(draft, 2);
+      expect(lensFill(0)).toBe(0);
+      expect(lensFill(LENS_DRAFT / 2)).toBeCloseTo(0.25, 12);
+      expect(lensFill(LENS_DRAFT)).toBe(1);
+      expect(lensFill(1)).toBe(1);
+    });
+
+    it('is the same water, value for value, where the lens is as thick as that draft', () => {
+      const { roller, water } = rollerChannel(0.8);
+      const steady = rollerChannel(0.8, 1, 'steady').water;
+      const { lens, underside } = lensHere(water, roller, 0.3, -1);
+      expect(lens.thickness).toBeGreaterThan(LENS_DRAFT);
+      for (const zeta of [-1, 0.1, 0.2, 0.7, 1]) {
+        const a = water.sampleAt(0.3, underside + zeta * lens.thickness, -1, createWaterSample());
+        const b = steady.sampleAt(0.3, underside + zeta * lens.thickness, -1, createWaterSample());
+        for (const key of ['flowX', 'flowZ', 'voidFraction', 'lensScale', 'lensReach', 'lensFlowX', 'lensFlowZ', 'lensThickness', 'lensGrip', 'surfaceY'] as const) {
+          expect(b[key], `${key} at ${zeta}`).toBeCloseTo(a[key]!, 12);
+        }
+      }
+    });
+
+    it('goes over into the water without a lens at the thin end, evenly as the toe goes by', () => {
+      const { water } = rollerChannel(1, 1, 'steady');
+      const before = rollerChannel().water;
+      const { plain } = rollerChannel();
+      const at = (w: PhysicalSurfWater, z: number) => {
+        const surface = w.sampleAt(0.3, 5, z, createWaterSample()).surfaceY;
+        return w.sampleAt(0.3, surface - 0.01, z, createWaterSample());
+      };
+      // The lens's toe is at z = 2, its water 5 m/s shoreward over a current of none.
+      expect(at(water, 2 - 1e-6).flowZ).toBeCloseTo(at(plain, 2 + 1e-6).flowZ, 3);
+      expect(at(water, 2 - 1e-6).voidFraction!).toBeCloseTo(at(plain, 2 + 1e-6).voidFraction!, 3);
+      let most = 0;
+      let mostBefore = 0;
+      for (let z = 1; z < 2.1; z += 0.05) {
+        most = Math.max(most, Math.abs(at(water, z + 0.05).flowZ - at(water, z).flowZ));
+        mostBefore = Math.max(mostBefore, Math.abs(at(before, z + 0.05).flowZ - at(before, z).flowZ));
+      }
+      expect(mostBefore).toBeGreaterThan(2);
+      expect(most).toBeLessThan(mostBefore / 2);
+    });
   });
 
   it('carries no P11 roller push outside the lenses where the water has a roller', () => {

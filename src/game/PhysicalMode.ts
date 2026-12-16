@@ -617,6 +617,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...swimSwitch(),
     // `?froth=old`: a roller's froth dragging a board anywhere in its footprint, uncapped, as before bottom-stop, for A/Bs.
     ...frothSwitch(),
+    // `?foamLayer=steady`: the foam layer thin, it counts little, and it never changes between two steps faster than foam can.
+    ...(settings.spot === 'canyon' ? foamLayerSwitch() : {}),
     // `?extension=old`: the legs extending at their full pace letting Compress go, as before compress-exit, for A/Bs.
     ...extensionSwitch(),
     // `?snap=off`: the riders' Snap input ignored, as before the snap stance, for A/Bs.
@@ -1208,6 +1210,14 @@ export function flowWSwitch(search?: string): { flowW?: 'kinematic' } {
  */
 export function swimSwitch(search?: string): { swim?: 'old' } {
   return devParam('swim', search)?.trim().toLowerCase() === 'old' ? { swim: 'old' } : {};
+}
+
+/**
+ * The `?foamLayer=steady` dev switch (`SurfZoneConfig.foamLayer`, 2026-12-16): the Canyon's roller lenses counted by how
+ * thick they are, and changing from step to step no faster than foam is made and rises out. Off by default.
+ */
+export function foamLayerSwitch(search?: string): { foamLayer?: 'steady' } {
+  return devParam('foamLayer', search)?.trim().toLowerCase() === 'steady' ? { foamLayer: 'steady' } : {};
 }
 
 /**

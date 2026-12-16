@@ -192,6 +192,13 @@ export interface SurfZoneConfig {
    */
   froth?: 'old';
   /**
+   * The Canyon's foam layer held steady (`?foamLayer=steady`, dev, off by default; docs/research/foam-steps-2026-12-16):
+   * its roller lenses count by how thick they are (`PhysicalSurfWaterOptions.foamLayer`), and the table they are drawn and
+   * felt from changes between two steps no faster than foam is made and rises out (`RollerOptions.steady`). The water never
+   * feels it. Absent: as before. Online rooms pin it absent: the riders must meet the same foam on every client.
+   */
+  foamLayer?: 'steady';
+  /**
    * 'old': letting Compress go, the rider's legs extend at their full pace, as before compress-exit (2026-10-29); by
    * default no faster than the stance's spring can catch the body (`AttachedRiderOptions.extension`). Every spot. The
    * `?extension=old` dev switch, for A/Bs; online rooms run the default.
@@ -2431,7 +2438,7 @@ export class SurfZoneSimulation {
       }
       if (config.roller !== false) {
         const mask = config.rollerMask ?? 'front';
-        this.roller = new SpillingRoller(this.solver, { mask });
+        this.roller = new SpillingRoller(this.solver, { mask, ...(config.foamLayer === 'steady' ? { steady: true } : {}) });
         if (mask === 'front') this.felt = new Float64Array(this.solver.h.length);
       }
       if (config.spillingCurl !== false) {

@@ -16,42 +16,17 @@
  *
  * Its decision paths (thresholds, states and geometry) use only + − × ÷, √, floor, min and max (R3 §3.4), so every
  * client keeps the same lenses. Its table (`ROLLER_FIELD`) is what is drawn and felt, per slot and column: there each
- * wave's run of lenses along its crest lies in one slot, whatever slots its lenses are kept in.
+ * wave's run of lenses along its crest lies in one slot, whatever slots its lenses are kept in (with `steady`, each
+ * crest's run, whatever its wave numbers: `SteadyFoam`).
  */
 import { AERATION } from './AerationField';
 import { GRAVITY } from './dispersion';
 import { OPEN_EDGE_REACH } from './ShallowWaterSolver';
 import type { SpillingFront } from './SpillingFront';
+import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE } from './rollerTable';
+import { SteadyFoam } from './steadyFoam';
 
-/**
- * Lenses per column, and the table's slots. The plan's §2 gave two, one per wave in a row (the slot its id mod 2), but
- * the Canyon at Medium holds up to three broken crests' lenses in a column (measured 2026-10-09 with room for eight,
- * seed 1: three in 10 % of columns and four in 0.08 % on the 24-component sea; with four on the 64-component sea, seeds
- * 1–2: three in 0.8–3.6 %, four in under 0.3 %), and its front numbers a wave per onset, several per crest, so even two
- * crests often share a parity. With two, a wave breaking further out took the slot of a live lens inshore, under a
- * rider it was carrying (the owner's playtest of 2026-10-09): released at the bore's speed high on its face, the board
- * slid down it to 1.37 c. Four leaves room over the measured need (provisional).
- */
-export const ROLLER_SLOTS = 4;
-/** Values per slot and column in the table: two RGBA texels. */
-export const ROLLER_STRIDE = 8;
-/** Where each value sits in a table entry. An entry with no scale (0) is empty. */
-export const ROLLER_FIELD = {
-  /** The crest across shore, z_c, m. */
-  crest: 0,
-  /** The lens's extent across shore from its crest to its toe, L_eff / n̂_z, m. */
-  length: 1,
-  /** Its drawn-and-felt scale g_eff, 0–1. */
-  scale: 2,
-  /** Its thickness at the crest at full scale, t_c, m. */
-  thickness: 3,
-  /** Its water's velocity, c·n̂, m/s. */
-  flowX: 4,
-  flowZ: 5,
-  /** The trough's depth ahead of it, h₁, m, and its toe's roughness d′max, m (the look's, §4). */
-  troughDepth: 6,
-  roughness: 7,
-} as const;
+export { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE };
 
 /**
  * What a roller needs of a front to be born on it: its waves, and each one's crest per column (NaN where it has none).
@@ -141,6 +116,11 @@ export interface RollerOptions {
    * bore; ruling 12, after-tube 2026-11-11).
    */
   froudeBy: 'depths' | 'height';
+  /**
+   * The table laid along each crest whatever its wave numbers, and kept from step to step (`?foamLayer=steady`,
+   * `SteadyFoam`), in place of each number's own runs made afresh. Absent: as before.
+   */
+  steady?: boolean;
 }
 
 /** The Canyon's roller: the plan's §2 with the advisor's rulings (§9). */
@@ -682,6 +662,8 @@ export class SpillingRoller implements RollerLens {
   private readonly slotEnd = new Int32Array(ROLLER_SLOTS);
   private readonly reader = new SectionReader();
   private readonly section = createSection();
+  /** With `steady`: the layer kept along the crests. */
+  private readonly layer?: SteadyFoam;
   /** The lens `thicknessAt` picked: its scale and its water's velocity. */
   private pickG = 0;
   /** The picked lens's ξ at the point (`LensPoint.xi`). */
@@ -723,6 +705,7 @@ export class SpillingRoller implements RollerLens {
     this.runSlot = new Int32Array(size);
     this.openWaves = new Int32Array(size);
     this.openRuns = new Int32Array(size);
+    if (this.options.steady) this.layer = new SteadyFoam(grid.nx, grid.dx, this.options);
   }
 
   /**
@@ -800,7 +783,7 @@ export class SpillingRoller implements RollerLens {
         if (this.advance(lens, column, slot, time, step, breakerDepth)) this.shape(lens, step, breakerDepth);
       }
     }
-    this.writeTable(time, front, first, last);
+    this.writeTable(time, front, first, last, step, breakerDepth);
   }
 
   /**
@@ -811,6 +794,7 @@ export class SpillingRoller implements RollerLens {
     for (let lens = 0; lens < this.state.length; lens += 1) this.clearLens(lens);
     this.table.fill(0);
     this.tableWaves.fill(-1);
+    this.layer?.reset();
   }
 
   /** The live lenses as data, exact (see `SpillingRollerState`). */
@@ -1195,7 +1179,7 @@ export class SpillingRoller implements RollerLens {
    * two waves never meet in a slot; else in one whose last run ends just before it (they meet at a seam, where
    * `alongCrest` empties the older wave's column); else nowhere, undrawn and unfelt (`counts.crowded`).
    */
-  private writeTable(time: number, front: SpillingFront | RollerSeeds, first: number, last: number): void {
+  private writeTable(time: number, front: SpillingFront | RollerSeeds, first: number, last: number, step: number, breakerDepth: number): void {
     const { grid, options, table, drawnScale, drawnLength, lensRun, runStart, runEnd, runSlot, openWaves, openRuns, slotEnd } = this;
     const { nx, dx } = grid;
     for (let slot = 0; slot < ROLLER_SLOTS; slot += 1) {
@@ -1230,6 +1214,10 @@ export class SpillingRoller implements RollerLens {
         drawnScale[lens] = g;
         drawnLength[lens] = length;
       }
+    }
+    if (this.layer) {
+      this.writeSteady(this.layer, first, last, step, breakerDepth);
+      return;
     }
     // Each wave's runs, from the lowest column on: a lens joins its wave's latest run in the next column, or across a
     // gap alongCrest closes (under `gap`, its crest within crestJump of the run's last); else it starts a run.
@@ -1304,6 +1292,25 @@ export class SpillingRoller implements RollerLens {
     for (let slot = 0; slot < ROLLER_SLOTS; slot += 1) {
       alongCrest(table, slot * nx * ROLLER_STRIDE, this.tableWaves.subarray(slot * nx, (slot + 1) * nx), nx, grid.dx, options);
     }
+  }
+
+  /** `?foamLayer=steady`: the table from the layer kept along the crests (`SteadyFoam`), given this step's drawn lenses. */
+  private writeSteady(layer: SteadyFoam, first: number, last: number, step: number, breakerDepth: number): void {
+    const { options, drawnScale, drawnLength } = this;
+    const { nx } = this.grid;
+    layer.clear();
+    for (let column = first; column < last; column += 1) {
+      for (let slot = 0; slot < ROLLER_SLOTS; slot += 1) {
+        const lens = slot * nx + column;
+        if (!(drawnScale[lens] >= 0)) continue;
+        const speed = this.speed[lens];
+        const nz = this.normalZ[lens];
+        layer.add(column, this.wave[lens], this.crest[lens], drawnLength[lens] / nz, drawnScale[lens], crestThickness(this.height[lens], this.length[lens], options),
+          speed * this.normalX[lens], speed * nz, this.troughDepth[lens], toeRoughness(this.froude2[lens], this.troughDepth[lens]), speed / nz);
+      }
+    }
+    layer.write(step, Math.sqrt(GRAVITY * (breakerDepth > 0 ? breakerDepth : 0)), this.table, this.tableWaves);
+    this.counts.crowded += layer.crowded;
   }
 
   /**

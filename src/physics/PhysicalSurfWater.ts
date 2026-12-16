@@ -67,13 +67,37 @@ export function lensFlowShare(zeta: number): number {
 }
 
 /**
+ * With `?foamLayer=steady`: a roller lens this thick or thicker counts in full, m: the depth of water the standing board
+ * and its rider displace, 75.5 kg of sea water over the board's 0.6 m² of planform (`boardReference.ts`, `boardShape.ts`).
+ * A thinner lens cannot hold them alone: the rest of their draft is in the water under it.
+ */
+export const LENS_DRAFT = 0.12;
+/** The mean of `lensFlowShare` over a lens: 1 − 0.3 / 2. */
+const LENS_MEAN_SHARE = 1 - LENS_SHEAR / 2;
+
+/**
+ * With `?foamLayer=steady`: how much of a roller lens `thickness` m thick counts, 0–1: the square of the share of
+ * `LENS_DRAFT` it fills. A lens's thickness grows from its toe as the root of the distance (a quarter ellipse, upright
+ * at the toe), so the water changes evenly as a toe passes a point: over 0.6 m of a lens 0.3 m thick and 8 m long.
+ */
+export function lensFill(thickness: number): number {
+  if (!(thickness > 0)) return 0;
+  const share = Math.min(1, thickness / LENS_DRAFT);
+  return share * share;
+}
+
+/**
  * The water at height `y` in a column a roller lens covers (the Canyon roller lens, S3; R3 §3.2–3.3), on a sample
  * whose surface is the lens's top: the underside lies `lens.thickness` below it. The column is broken water, its flow
  * the depth-averaged current (u, w); inside the lens it is carried toward the lens's own, ū + S(ζ)·g·(c·n̂ − ū), and its
  * air is the more of the lens's and the plume's (they describe the same air; the lens's is better resolved). The
  * vertical flow is left as it is.
  */
-export function applyLens(out: WaterSample, y: number, lens: LensPoint, voidMean: number, u: number, w: number, thickness = true): void {
+export function applyLens(out: WaterSample, y: number, lens: LensPoint, voidMean: number, u: number, w: number, thickness = true, steady = false): void {
+  if (steady) {
+    applySteadyLens(out, y, lens, voidMean, u, w);
+    return;
+  }
   out.regime = 'bore';
   out.flowX = u;
   out.flowZ = w;
@@ -96,6 +120,36 @@ export function applyLens(out: WaterSample, y: number, lens: LensPoint, voidMean
   out.flowX = u + share * (lens.flowX - u);
   out.flowZ = w + share * (lens.flowZ - w);
   out.lensShare = share;
+}
+
+/**
+ * `applyLens` with `?foamLayer=steady`: the same water, but a lens thinner than the board's draft counts only in part
+ * (`lensFill`), in everything it does to the point: the flow, the air, and what the hull's entry and froth read. So the
+ * water goes over into the water without a lens at its thin end, where `applyLens` gives a lens of any thickness its full
+ * speed and nine tenths of air. And the thinner the lens, the more a point reads its mean over the height, not its value
+ * at `y`: a thin lens's shear layer is a centimetre or two, far less than the board is thick. `out` holds the water
+ * without the lens.
+ */
+function applySteadyLens(out: WaterSample, y: number, lens: LensPoint, voidMean: number, u: number, w: number): void {
+  const fill = lensFill(lens.thickness);
+  if (!(fill > 0)) return;
+  const plainX = out.flowX;
+  const plainZ = out.flowZ;
+  const plainAir = out.voidFraction ?? 0;
+  applyLens(out, y, lens, voidMean, u, w);
+  // The board's froth asks ξ ≤ g where its drag goes by g: both are scaled alike, so it reaches as far as it did.
+  const scale = fill * lens.g;
+  out.lensScale = scale;
+  out.lensReach = fill * lens.xi!;
+  out.lensFlowX = u + scale * (lens.flowX - u);
+  out.lensFlowZ = w + scale * (lens.flowZ - w);
+  const mean = (1 - fill) * LENS_MEAN_SHARE * lens.g;
+  const share = mean + fill * (out.lensShare ?? 0);
+  const air = Math.max(plainAir, (1 - fill) * voidMean + fill * (out.voidFraction ?? 0));
+  out.flowX = plainX + fill * (u + share * (lens.flowX - u) - plainX);
+  out.flowZ = plainZ + fill * (w + share * (lens.flowZ - w) - plainZ);
+  out.voidFraction = plainAir + fill * (air - plainAir);
+  out.lensShare = fill * share;
 }
 
 /** Catmull-Rom weights for nodes −1, 0, 1, 2 at fraction t of the way from node 0 to node 1. */
@@ -254,6 +308,11 @@ export interface PhysicalSurfWaterOptions {
    * the `?froth=old` dev switch, for A/Bs).
    */
   froth?: 'old';
+  /**
+   * 'steady' (the `?foamLayer=steady` dev switch, off by default): a roller lens counts by the share of a board's draft it
+   * fills (`lensFill`), so its water goes over into the water without one at its thin end. Absent: as before.
+   */
+  foamLayer?: 'steady';
 }
 
 /** The library zone's nodes as the plain surface reads them (`ZoneSurface`). */
@@ -557,6 +616,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
         ...(simulation.config.flowW ? { flowW: simulation.config.flowW } : {}),
         ...(simulation.config.plainHeight ? { plainHeight: simulation.config.plainHeight } : {}),
         ...(simulation.config.froth ? { froth: simulation.config.froth } : {}),
+        ...(simulation.config.foamLayer ? { foamLayer: simulation.config.foamLayer } : {}),
       });
     }
     // The test wave's foam is drawn only (`foamFelt`, `?testWave` without `?testFoam=on`): no lens, no plume air, no push.
@@ -583,6 +643,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
       ...(simulation.config.flowW ? { flowW: simulation.config.flowW } : {}),
       ...(simulation.config.plainHeight ? { plainHeight: simulation.config.plainHeight } : {}),
       ...(simulation.config.froth ? { froth: simulation.config.froth } : {}),
+      ...(simulation.config.foamLayer ? { foamLayer: simulation.config.foamLayer } : {}),
     });
   }
 
@@ -771,7 +832,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
         out.flowY = atSurface * vertical + atBed * (1 - vertical);
       } else out.flowY = rise * vertical;
     }
-    if (roller && roller.lensAt(x, source, this.lens)) applyLens(out, y, this.lens, roller.options.voidMean, u, w, this.options.froth !== 'old');
+    if (roller && roller.lensAt(x, source, this.lens)) applyLens(out, y, this.lens, roller.options.voidMean, u, w, this.options.froth !== 'old', this.options.foamLayer === 'steady');
     if (contact && out.waterFloorY !== undefined) this.lipFlow(out);
     else if (this.inWall) this.wallFlow(out, y);
     this.zoneFlow(x, y, z, out);

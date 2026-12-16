@@ -677,6 +677,33 @@ describe('SpillingRoller: the review focus', () => {
   });
 });
 
+describe('SpillingRoller: `steady`', () => {
+  it('lays a single wave as it does without, once the layer has come up', () => {
+    const runs = [false, true].map((steady) => {
+      const run = new Run({ nx: 31, roller: { steady } });
+      run.steps(6);
+      return run;
+    });
+    for (let column = 0; column < 31; column += 1) {
+      const [a, b] = runs.map((run) => [0, 1, 2, 3].map((slot) => run.entry(column, slot, ROLLER_FIELD.scale) * run.entry(column, slot, ROLLER_FIELD.thickness)).reduce((x, y) => Math.max(x, y)));
+      // Within a centimetre: its thickness follows the crest's height as that changes.
+      expect(Math.abs(b - a)).toBeLessThan(0.01);
+      if (column > 4 && column < 15) expect(b).toBeGreaterThan(0.1);
+    }
+  });
+
+  it('steps two runs on the same water to bitwise-equal tables', () => {
+    const tables = [0, 1].map(() => {
+      const run = new Run({ nx: 21, roller: { steady: true } });
+      run.skew = (column) => 0.15 * column;
+      run.steps(2.5);
+      return run.roller.table.slice();
+    });
+    expect(tables[0].some((value) => value !== 0)).toBe(true);
+    for (let i = 0; i < tables[0].length; i += 1) expect(Object.is(tables[0][i], tables[1][i])).toBe(true);
+  });
+});
+
 describe('SpillingRoller: online', () => {
   it('steps two runs on the same water to bitwise-equal tables', () => {
     const tables = [0, 1].map(() => {
@@ -690,7 +717,7 @@ describe('SpillingRoller: online', () => {
   });
 
   it('uses only + − × ÷, √, floor, min and max, in the roller and its front (R3 §3.4)', () => {
-    for (const file of ['src/wave/SpillingRoller.ts', 'src/wave/SpillingFront.ts']) {
+    for (const file of ['src/wave/SpillingRoller.ts', 'src/wave/steadyFoam.ts', 'src/wave/SpillingFront.ts']) {
       const code = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
       const used = new Set([...code.matchAll(/Math\.(\w+)/g)].map((match) => match[1]));
       for (const name of used) expect(['sqrt', 'floor', 'min', 'max', 'imul', 'PI']).toContain(name);
