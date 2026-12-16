@@ -613,6 +613,7 @@ import { amRow, installAmTap } from '../carve-falls/am-tap';
 import { RideSession, type RiderPlacement } from '../../../../src/physics/RideSession';
 import { createWaterSample, type SurfWater } from '../../../../src/physics/SurfWater';
 import { wettedShare } from '../../../../src/physics/hullForces';
+import { MEASURED_RAIL_ROWS } from '../../../../src/physics/railRowsData';
 import { deckHeight } from '../../../../src/physics/riderPosture';
 import { inTakeOffWindow, playerCue, speedThroughWater } from '../../../../src/physics/takeOffCue';
 import { WaveFrameGauge, type WaveFrame } from '../../../../src/physics/waveFrame';
@@ -627,6 +628,9 @@ import { POINT, createRiderVisualState, readRiderSnapshot, type RiderVisualState
 import { measurePoints } from '../../../../src/scene/rig/stanceGauge';
 import { RIDER_SNAPSHOT, writeRiderSnapshot } from '../../../../src/wave/SurfZoneRunner';
 import { SeaRecorder, SeaReplay, recordedWaves } from './seaRecord';
+import { Captive } from './captive';
+import { Linear, answered, preOf, rowOf } from './linear';
+import { Explore } from './explore';
 import { attachPolicy, pacePolicy, type Policy } from './policy';
 import { Pulses, type PulsePlan } from './pulse';
 import { forkOf } from './fork';
@@ -653,6 +657,17 @@ const DIP_BACK = Number(process.env.DIP_BACK ?? 0.2);
 const EASE = Number(process.env.EASE ?? 0);
 const OUT = process.env.OUT;
 if (OUT) writeFileSync(OUT, '');
+// The balance's table of the water's pushes with its roll column read again (`WATERFIX=<json>`: {straight: {speed: [roll, slip, yaw, rate]}, rail: {'speed|angle': the same}}, the lab's own
+// axes and units), put in place before any balance is made. Without it the table is the game's.
+if (process.env.WATERFIX) {
+  const fix = JSON.parse(readFileSync(process.env.WATERFIX, 'utf8')) as { straight?: Record<string, number[]>; rail?: Record<string, number[]> };
+  const put = (row: { roll: number[]; slip: number[]; yaw: number[]; rate: number[] } | undefined, k: number[], name: string): void => {
+    if (!row) throw new Error(`WATERFIX: no row ${name}`);
+    [row.roll[2], row.slip[2], row.yaw[2], row.rate[2]] = k;
+  };
+  for (const [v, k] of Object.entries(fix.straight ?? {})) put(PB.PLANT_SPEEDS[v], k, v);
+  for (const [at, k] of Object.entries(fix.rail ?? {})) put(PB.RAIL_PLANT[at] ?? MEASURED_RAIL_ROWS[at], k, at);
+}
 // 3.6c: the diagnostic knobs, set before anything is built.
 for (const pair of (process.env.KNOBS ?? '').split(',').filter(Boolean)) {
   const [k, v] = pair.split('=');
@@ -998,6 +1013,8 @@ const WETROW = process.env.WETROW === 'on';
 // 3.9z phase 2 (rider-water/REGISTRATION-p2.md §5): the capture point's speed term by part (read only; header).
 const CAPROW = process.env.CAPROW === 'on';
 /** The recorded sea (header, 4 and 5). */
+if (process.env.PHYSROW === 'on' || process.env.CAPTIVE) BoardBodyClass.rollLedger = true;
+if (process.env.CAPTIVE) { BoardBodyClass.yawLedger = true; BoardBodyClass.yawLedgerClosed = true; }
 const POLICIES: Record<string, Policy> = process.env.POL ? (JSON.parse(readFileSync(process.env.POL, 'utf8')) as Record<string, Policy>) : {};
 const SLIM = process.env.SLIM === 'on';
 const PLACEROW = process.env.PLACEROW === 'on';
@@ -2964,12 +2981,12 @@ function organicMode(): void {
   };
   /** `SLIM=on`: one standing step of a ride, the angles as the `o` row's, deg; the speed as the `f` row's, m/s. */
   const slims = new Map<Rider, Slim>();
-  interface Slim { st: (number | null)[]; h: (number | null)[]; r: (number | null)[]; b: (number | null)[]; v: (number | null)[]; q: (number | null)[]; cm?: number[]; ch?: number[]; ah?: (number | null)[]; sl?: (number | null)[]; px?: (number | null)[]; pz?: (number | null)[] }
+  interface Slim { st: (number | null)[]; h: (number | null)[]; r: (number | null)[]; b: (number | null)[]; v: (number | null)[]; q: (number | null)[]; cm?: number[]; ch?: number[]; ah?: (number | null)[]; sl?: (number | null)[]; px?: (number | null)[]; pz?: (number | null)[]; ld?: (number | null)[]; an?: (number | null)[]; tw?: (number | null)[]; as?: (number | null)[]; phys?: number[][] }
   const placeSample = createWaterSample();
   const slimStep = (rider: Rider, steer: number, frame: WaveFrame): void => {
     const rd = rider.session.rider as Any, board = rider.session.board;
     let x = slims.get(rider);
-    if (!x) { x = { st: [], h: [], r: [], b: [], v: [], q: [], ...(rider.script.climb || rider.script.surf || rider.script.line ? { cm: [], ch: [] } : {}), ...(PLACEROW ? { ah: [], sl: [], px: [], pz: [] } : {}) }; slims.set(rider, x); }
+    if (!x) { x = { st: [], h: [], r: [], b: [], v: [], q: [], ...(rider.script.climb || rider.script.surf || rider.script.line ? { cm: [], ch: [] } : {}), ...(PLACEROW ? { ah: [], sl: [], px: [], pz: [] } : {}), ...(process.env.LOADROW === 'on' ? { ld: [], an: [], tw: [], as: [] } : {}), ...(process.env.PHYSROW === 'on' ? { phys: [] } : {}) }; slims.set(rider, x); }
     const side = qa.set(1, 0, 0).applyQuaternion(rd.heading);
     const up = qb.set(0, 1, 0).applyQuaternion(board.orientation);
     x.r.push(r(Math.atan2(up.dot(side), up.y) * DEG, 2));
@@ -2987,6 +3004,24 @@ function organicMode(): void {
       x.px.push(r(p.x, 2));
       x.pz.push(r(p.z, 2));
     }
+    if (x.ld && x.an && x.tw && x.as) {
+      // `LOADROW=on`: the load through the feet over the step, in body weights along the body's up; the ankle's and the trunk's command as sent; the lean asked by the stick, deg.
+      const f = rd.contact.force, w = (rd.mass as number) * 9.81, sent = rd.predictor?.sent as number[] | undefined;
+      x.ld.push(r(Math.hypot(f.x, f.y, f.z) / w, 2));
+      x.an.push(sent ? r(-sent[0] * DEG, 1) : null);
+      x.tw.push(sent ? r(-sent[1], 0) : null);
+      x.as.push(r((rd.leanAsked as number) * DEG, 1));
+    }
+    if (x.phys) {
+      // `PHYSROW=on`: the water's roll moment on the board by source (N·m, the roll ledger's), beside what it should go with: the roll, its rate, the yaw rate, the slide, the water's slope across and along the board.
+      const q = board.roll as Any, w = board.angularVelocity, d = board.orientation;
+      const ax = qa.set(0, 0, 1).applyQuaternion(d).clone(), rt = qa.set(1, 0, 0).applyQuaternion(rd.heading).clone(), fw = qa.set(0, 0, 1).applyQuaternion(rd.heading).clone();
+      const at = board.centerOfMass, sm = water.sampleAt(at.x, at.y, at.z, placeSample), vt = vThrough(board, water);
+      const along = vt.ux * fw.x + vt.uz * fw.z, across = vt.ux * rt.x + vt.uz * rt.z;
+      x.phys.push([q.buoyancy + q.pressure, q.addedMass, q.radiation, q.friction + q.fins + q.rails + q.froth + q.suction, q.rider, q.total,
+        (w.x * ax.x + w.y * ax.y + w.z * ax.z) * DEG, w.y * DEG, Math.atan2(across, Math.max(0.5, along)) * DEG,
+        Math.atan(sm.slopeX * rt.x + sm.slopeZ * rt.z) * DEG, Math.atan(sm.slopeX * fw.x + sm.slopeZ * fw.z) * DEG, Math.asin(Math.max(-1, Math.min(1, ax.y))) * DEG, board.wettedArea].map((z) => r(z, 2) as number));
+    }
     if (x.cm && x.ch) {
       const U = rider.script.surf ? ustates.get(rider.session) : undefined;
       const L = rider.script.line ? lstates.get(rider.session) : undefined;
@@ -2996,6 +3031,9 @@ function organicMode(): void {
     }
   };
   // The test pushes (`pulse.ts`, `PULSE=<json>`), only on a recorded sea.
+  const linears = process.env.LINEAR && RIDE_SEA ? new Linear(Number(process.env.LINEAR), STEP, [water, sim, sim.solver, config]) : undefined;
+  const explores = process.env.EXPLORE && RIDE_SEA ? new Explore(Number(process.env.EXPLORE.split(',')[0]), Number(process.env.EXPLORE.split(',')[1] ?? 5), STEP, [water, sim, sim.solver, config]) : undefined;
+  const captives = process.env.CAPTIVE && RIDE_SEA ? new Captive(Number(process.env.CAPTIVE), STEP, [water, sim, sim.solver, config]) : undefined;
   const pulses = PULSE && RIDE_SEA ? new Pulses(PULSE, STEP, [water, sim, sim.solver, config]) : undefined;
   // 3.8o amendment A1: each rider's own lean pace, read once before the knob first writes it.
   const basePace = new WeakMap<object, number>();
@@ -3092,7 +3130,33 @@ function organicMode(): void {
         if (s.wet && !s.outsideDomain && s.normalY > 0) rd.slopeSoon = -Math.atan2(s.normalX * Math.cos(y) - s.normalZ * Math.sin(y), s.normalY);
       }
     }
+    if ((captives || linears || explores) && standing && session.rider.attached) {
+      const at = session.board.centerOfMass, w = water.sampleAt(at.x, at.y, at.z, createWaterSample()), hd = session.rider.heading as Any, y = 2 * Math.atan2(hd.y, hd.w), q = session.board.orientation as Any;
+      const sx = w.slopeX, sz = w.slopeZ, bv = session.board.velocity;
+      const about = (): Record<string, unknown> => ({
+        script: rider.script.name, wave: trial.index, t: r(since + TURN_AT), v: r(Math.hypot(bv.x - w.flowX, bv.z - w.flowZ), 2), vy: r(bv.y - w.flowY, 2), al: r(Math.atan(sx * Math.sin(y) + sz * Math.cos(y)) * DEG, 1), cs: r(-Math.atan(sx * Math.cos(y) - sz * Math.sin(y)) * DEG, 1),
+        sl: r(Math.atan(Math.hypot(sx, sz)) * DEG, 1), nose: r(Math.asin(Math.max(-1, Math.min(1, 2 * (q.y * q.z - q.w * q.x)))) * DEG, 1), ah: frame.valid ? r(frame.aheadOfCrest, 2) : null, wet: r(session.board.wettedArea, 3), b: r(-session.rider.bank.angle * DEG, 1), dep: r(session.rider.yawDepth, 3),
+      });
+      captives?.before(rider, session, input, water, { x: w.flowX, z: w.flowZ }, about(), (row) => emitTo(rider.v, row));
+      linears?.before(rider, session, input, water, about, (row) => emitTo(rider.v, row));
+      explores?.before(rider, session, input, water, about, (row) => emitTo(rider.v, row));
+    }
+    // A balance told the truth (`curved.told`): the ride's own answer and what its senses leave out, put on its controller before it runs.
+    const toldAs = rider.v.pol?.curved?.told, learner = (session.rider as Any).learner as Any;
+    if (toldAs && learner && standing && session.rider.attached) {
+      learner.before = preOf(session);
+      if ((toldAs.gains || toldAs.aim) && learner.ticks % (toldAs.every ?? 1) === 0) {
+        const q = answered(session, input, water, STEP, [water, sim, sim.solver, config]);
+        if (q) {
+          const all = Array.from({ length: 10 }, (_, o) => rowOf(q, o));
+          const phi = all.map((row) => row.slice(0, 10)), gamma = all.map((row) => row.slice(10, 12));
+          learner.told = { phi, gamma, off: q.base.x1.map((z, i) => z - phi[i].reduce((s, f, j) => s + f * q.base.x0[j], 0) - gamma[i][0] * q.base.u[0] - gamma[i][1] * q.base.u[1]) };
+        }
+      }
+    }
     session.step(STEP, water, input);
+    // What the balance took for the ten and what they were (`curved.told.log`): now, and at the moment its senses were read; then its gains, aim and command.
+    if (toldAs?.log && learner?.now && standing) { const z = (v: number[]): number[] => v.map((q) => (q === 0 ? 0 : Number(q.toPrecision(4)))); emitTo(rider.v, { kind: 'true', script: rider.script.name, wave: trial.index, t: r(since + TURN_AT), v: r(Math.hypot(session.board.velocity.x, session.board.velocity.z), 2), x: z(learner.now[0]), xh: z(learner.now[1]), ...(learner.then ? { x6: z(learner.then[0]), e6: z(learner.then[1]) } : {}), k: learner.used.k.map(z), ax: z(learner.used.x), au: z(learner.used.u), u: z(learner.used.sent), at: z(learner.used.at) }); learner.now = undefined; }
     if (PULSE && standing) pulses?.after(rider, session, input, steer, rider.script.name, trial.index, (row) => emitTo(rider.v, row));
     // 3.9q phase 9: the hold's yaw couple, after the step (only on `hisway:hold`, standing, attached).
     if (rider.script.band === 'hold' && standing && since >= 0 && session.rider.attached && session.phase === 'standing') holdYaw(session);
@@ -3420,6 +3484,8 @@ function organicMode(): void {
       replay.close();
       replay = undefined;
       pulses?.clear();
+      captives?.clear();
+      linears?.clear(); explores?.clear();
       // Hundreds of riders a wave: once a slim ride's rows are kept, its rider is let go.
       if (SLIM) for (const rider of (trial as unknown as Trial).riders) (rider as Any).session = undefined;
     }

@@ -115,6 +115,8 @@ export function attachPolicy(rider: object, policy: Policy): void {
     const q = rd.heading, up = rd.waterUp, y = 2 * Math.atan2(q.y, q.w); return Math.atan2(up.x * Math.sin(y) + up.z * Math.cos(y), up.y);
   };
   if (policy.curved) attachCurved(rd.predictor, policy.curved, slopeNow, downNow);
+  // The balance a probe may tell the truth to (`curved.told`), wherever a stance puts it.
+  if (policy.curved?.told) rd.learner = rd.predictor;
   if (policy.capBy) {
     const by = policy.capBy, inner = rd.predictor.tick as (...args: unknown[]) => number[];
     rd.predictor.tick = function (this: Any, ...args: unknown[]): number[] {
