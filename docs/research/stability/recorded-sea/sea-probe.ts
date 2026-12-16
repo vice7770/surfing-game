@@ -816,6 +816,18 @@ function stanceInput(script: Script, standing: boolean, since: number, held = st
 /** 3.5z's `cueCTv` trim (`take-off-stall.ts` `trimOf`), verbatim for that script. */
 const vSample = createWaterSample();
 const released = new WeakSet<object>();
+/** The water where the board is (`curved.told.log: 'water'`): its flow along the heading, up and across it (m/s), the slope along and across (deg), the nose and the board's own roll (deg), the wetted area (m^2), the board's fall through the water (m/s), metres ahead of the crest, the air in the water and the foam lens's share. */
+function waterUnder(session: Any, water: Any): Record<string, unknown> {
+  // The next step's ledgers: who turns the board about the world's up (N m, + right, as the balance counts).
+  BoardBodyClass.yawLedger = true; BoardBodyClass.yawLedgerClosed = true; BoardBodyClass.pitchLedger = true;
+  const b = session.board, led = (o: Any, s: number): Record<string, number> => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Number((s * (v as number)).toFixed(0))]).filter(([, v]) => v !== 0));
+  const ahead = (f: Any, yy: number): number => Number((f.x * Math.sin(yy) + f.z * Math.cos(yy)).toFixed(0));
+  const at = session.board.centerOfMass, w = water.sampleAt(at.x, at.y, at.z, createWaterSample()), hd = session.rider.heading as Any, y = 2 * Math.atan2(hd.y, hd.w), q = session.board.orientation as Any, n = (v: number, d = 2): number => Number(v.toFixed(d));
+  return { fa: n(w.flowX * Math.sin(y) + w.flowZ * Math.cos(y)), fy: n(w.flowY), fc: n(w.flowX * Math.cos(y) - w.flowZ * Math.sin(y)), al: n(Math.atan(w.slopeX * Math.sin(y) + w.slopeZ * Math.cos(y)) * DEG, 1), cs: n(-Math.atan(w.slopeX * Math.cos(y) - w.slopeZ * Math.sin(y)) * DEG, 1),
+    nose: n(Math.asin(Math.max(-1, Math.min(1, 2 * (q.y * q.z - q.w * q.x)))) * DEG, 1), wet: n(session.board.wettedArea, 3), vy: n(session.board.velocity.y - w.flowY), air: n(w.voidFraction ?? 0), lens: n(w.lensShare ?? 0), top: n(w.surfaceY - at.y, 3),
+    yaw: led(b.yaw, -1), pitch: led(b.pitch, 1), drag: Object.fromEntries(['pressure', 'friction', 'fins', 'addedMass', 'radiation', 'buoyancy', 'rails', 'suction'].map((k) => [k, ahead(b.forces[k], y)]).filter(([, v]) => v !== 0)), at: { liftAt: n(b.pitchCentres.liftAt), lift: n(b.pitchCentres.lift, 0), feetAt: n(b.pitchCentres.feetAt), feet: n(b.pitchCentres.feet, 0), aft: n(b.pitchCentres.wetAft), fore: n(b.pitchCentres.wetFore), attack: n(b.pitchCentres.attack, 1) } };
+}
+
 function trimOf(script: Script, standing: boolean, since: number, session: RideSession, water: SurfWater): number {
   if (!standing || since < 0 || script.trim !== 'release') return 0;
   if (released.has(session)) return 0;
@@ -3163,7 +3175,7 @@ function organicMode(): void {
     }
     session.step(STEP, water, input);
     // What the balance took for the ten and what they were (`curved.told.log`): now, and at the moment its senses were read; then its gains, aim and command.
-    if (toldAs?.log && learner?.now && standing) { const z = (v: number[]): number[] => v.map((q) => (q === 0 ? 0 : Number(q.toPrecision(4)))); emitTo(rider.v, { kind: 'true', load: r(session.rider.legLoad, 0), script: rider.script.name, wave: trial.index, t: r(since + TURN_AT), v: r(Math.hypot(session.board.velocity.x, session.board.velocity.z), 2), x: z(learner.now[0]), xh: z(learner.now[1]), ...(learner.then ? { x6: z(learner.then[0]), e6: z(learner.then[1]) } : {}), k: learner.used.k.map(z), ax: z(learner.used.x), au: z(learner.used.u), u: z(learner.used.sent), at: z(learner.used.at) }); learner.now = undefined; }
+    if (toldAs?.log && learner?.now && standing) { const z = (v: number[]): number[] => v.map((q) => (q === 0 ? 0 : Number(q.toPrecision(4)))); emitTo(rider.v, { kind: 'true', ...(toldAs.log === 'water' ? { w: waterUnder(session, water) } : {}), load: r(session.rider.legLoad, 0), script: rider.script.name, wave: trial.index, t: r(since + TURN_AT), v: r(Math.hypot(session.board.velocity.x, session.board.velocity.z), 2), x: z(learner.now[0]), xh: z(learner.now[1]), ...(learner.then ? { x6: z(learner.then[0]), e6: z(learner.then[1]) } : {}), k: learner.used.k.map(z), ax: z(learner.used.x), au: z(learner.used.u), u: z(learner.used.sent), at: z(learner.used.at) }); learner.now = undefined; }
     if (PULSE && standing) pulses?.after(rider, session, input, steer, rider.script.name, trial.index, (row) => emitTo(rider.v, row));
     // 3.9q phase 9: the hold's yaw couple, after the step (only on `hisway:hold`, standing, attached).
     if (rider.script.band === 'hold' && standing && since >= 0 && session.rider.attached && session.phase === 'standing') holdYaw(session);

@@ -1,5 +1,5 @@
 /** Teaches `net.ts` on the copies of `explore.ts` and the rides' own ticks, and checks it on a sea it has not seen, beside the formula.
- * usage: node nettrain.mjs <out.json | -> <train rows,...> <check rows,...>   env H=48,48 ROUNDS=60 MORE=vy,al,nose,wet CROSS=on DIFF=1 RIDE=0.3 FORM=<formula.json> LR=0.003 DECAY=1e-5 SEED=1 */
+ * usage: node nettrain.mjs <out.json | -> <train rows,...> <check rows,...>   env H=48,48 ROUNDS=60 MORE=vy,al,nose,wet CROSS=on DIFF=1 RIDE=0.3 FORM=<formula.json> LR=0.003 DECAY=1e-5 SEED=1 FROM=<net.json: go on from it, with its own layers; ROUNDS=0 only checks it> */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { foretell, foreBase } from '../foretell';
 import { netSays, pass, reads, OUT, type Net } from '../net';
@@ -17,7 +17,7 @@ function read(list: string, ride: number): { groups: Group[]; ticks: Group[] } {
     const rides = new Map<string, any[]>(), lines = readFileSync(f, 'utf8').split('\n'), at = new Map<string, number[]>();
     for (const l of lines) if (l.startsWith('{"kind":"true"')) { const d = JSON.parse(l); if (!d.at) continue; const k = `${d.script}|${d.wave}`; let q = rides.get(k); if (!q) rides.set(k, (q = [])); q.push(d); at.set(`${k}|${d.t.toFixed(2)}`, d.at); }
     for (const l of lines) if (l.startsWith('{"kind":"exp"')) {
-      const d = JSON.parse(l), look = { vy: d.vy, al: d.al, nose: d.nose, wet: d.wet, sl: d.sl, cs: d.cs }, k = `${d.script}|${d.wave}`, o = at.get(`${k}|${d.t.toFixed(2)}`), o2 = at.get(`${k}|${(d.t + 0.1).toFixed(2)}`);
+      const d = JSON.parse(l), look = { vy: d.vy, al: d.al, nose: d.nose, wet: d.wet, sl: d.sl, cs: d.cs }, k = `${d.script}|${d.wave}`, o = at.get(`${k}|${d.t.toFixed(2)}`), o2 = at.get(`${k}|${(d.t + 0.1).toFixed(2)}`); if (o) { (look as Record<string, number>).pr = o[8] * D; (look as Record<string, number>).lf = o[7]; } else if (MORE.includes('pr') || MORE.includes('lf')) continue;
       const one: One[] = d.c.filter((c: any) => fine([...c.x, ...c.y, ...c.a, ...c.b])).map((c: any) => ({ x: c.x, six: six(c.a, c.b), y: c.y, v: d.at[0], dep: d.at[1], load: d.load / 735.75, look, t: d.t, ch: o && o2 ? [o2[0] - o[0], o2[1] - o[1]] : undefined }));
       if (one.length > 1) groups.push({ one, w: 1 });
     }
@@ -31,7 +31,8 @@ const off = (o: One): number[] => { const m = (k: number, f: number, t: number):
 const all = A.groups.flatMap((g) => g.one.map(off)), s = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => Math.max(1e-4, 0.4 * pct(all.map((r) => r[i]), 0.68)));
 const odd = 12 + (CROSS ? 1 : 0), even = 3 + MORE.length, I = odd + even + 1, [H1, H2] = H;
 const fresh = (a: number, b: number, g: number): number[] => Array.from({ length: a * b }, () => g * gauss() / Math.sqrt(b));
-const net: Net = { odd, even, h: H, w1: fresh(H1, I, 0.8), w2: fresh(H2, H1 + 1, 1), w3: fresh(OUT, H2 + 1, 0.05), lin: new Array(OUT * odd).fill(0), s, more: MORE, cross: CROSS };
+const from: Net | undefined = E.FROM ? JSON.parse(readFileSync(E.FROM, 'utf8')) : undefined;
+const net: Net = from ?? { odd, even, h: H, w1: fresh(H1, I, 0.8), w2: fresh(H2, H1 + 1, 1), w3: fresh(OUT, H2 + 1, 0.05), lin: new Array(OUT * odd).fill(0), s, more: MORE, cross: CROSS };
 const P: number[][] = [net.w1, net.w2, net.w3, net.lin], G = P.map((p) => new Float64Array(p.length)), M1 = P.map((p) => new Float64Array(p.length)), M2 = P.map((p) => new Float64Array(p.length));
 interface Ready { a: Float64Array[]; b: Float64Array[]; y: number[][]; w: number }
 const ready = (g: Group): Ready => { const a: Float64Array[] = [], b: Float64Array[] = [], y: number[][] = []; for (const o of g.one) { const { z, c } = reads(o.x, o.six, o.v, o.dep, o.load, net, o.look), p = new Float64Array(I), q = new Float64Array(I); for (let j = 0; j < odd; j += 1) { p[j] = z[j]; q[j] = -z[j]; } for (let j = 0; j < even; j += 1) { p[odd + j] = c[j]; q[odd + j] = c[j]; } p[I - 1] = 1; q[I - 1] = 1; a.push(p); b.push(q); y.push(off(o).map((v, i) => v / s[i])); } return { a, b, y, w: g.w }; };

@@ -131,6 +131,70 @@ In every turn the heading's rate rises and falls about 2.4 times a second. The s
   (The swing: the heading's rate less its own mean over half a second, its middle size from 0.6 to 2 s after the stick.) So the board and the water allow a turn half as far again in the same time; what stands in the way is the
   guess. No balance of the game can be told the truth: these arms are a measure.
 
+## 8. The truth on four seas, quicker senses, and a guess that is taught
+
+Compress, Big seas 4, 6, 8 and 10, the six turns of 1 and 2 s (126 rides an arm). The first second, the 2 s turn and the swing as in sections 6 and 7.
+
+| | lasting | before 2 s | balance | out of speed | 1 / 1.5 / 2 s, 1 s turn | 2 s turn at 2 s | swing |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `B0ta` | 1 | 24 | 9 | 92 | 11.1 / 27.6 / 28.5° | 45.3° | 7.0°/s |
+| `PS`: plan and `sure` | 6 | 18 | 8 | 94 | 17.5 / 34.3 / 33.5° | 47.0° | 11.0 |
+| `Tt`: told the truth | 12 | 12 | 4 | 97 | 10.2 / 27.6 / 27.8° | 46.0° | 3.4 |
+| `Tt50p`: told, plan, leans to 50° | 15 | 12 | 25 | 73 | 21.2 / 44.3 / 41.8° | 78.3° | 5.8 |
+| `Q0`: the senses as they are now | 14 | 12 | 5 | 95 | 10.2 / 27.5 / 28.0° | 46.5° | 3.3 |
+| `Q3`: the senses 0.05 s late | 10 | 12 | 4 | 99 | 10.3 / 27.5 / 27.5° | 45.7° | 4.8 |
+| `Q0m`: now, plan, leans to 45° | 10 | 12 | 11 | 91 | 19.1 / 38.1 / 37.5° | 59.7° | 4.3 |
+| `Q3m`: 0.05 s late, plan, to 45° | 9 | 18 | 13 | 86 | 19.5 / 41.4 / 39.1° | 62.4° | 7.3 |
+| `Nb0`: the taught guess, 0.1 s late | 12 | 18 | 2 | 93 | 9.8 / 25.6 / 26.9° | 44.3° | 3.9 |
+| `Nb1`: taught, plan | 11 | 21 | 5 | 88 | 17.0 / 31.4 / 32.3° | 46.3° | 7.4 |
+| `Nb3`: taught, plan, to 45° | 15 | 24 | 12 | 75 | 18.2 / 37.3 / 37.6° | 60.7° | 8.4 |
+
+- **Twelve of the falls before 2 s are in every arm**: sea 6's waves 4, 9 and 10, where the board never reaches 4.5 m/s (*not caught*, under 4.5 m/s 0.6 s after the stand). Section 7's fall from 18 to 12 was in part the
+  same: rides on a wave that had not caught him, which only lasted longer. Of the waves that had him, `B0ta` loses 6 turns before 2 s (all on sea 10's wave 1, 11.8 m/s), `Nb1` 3, `Nb3` and `Q3m` 6, the rest none.
+- **Senses of now do what the truth does** (`Q0` beside `Tt`), though the slide is still guessed. So the slide need not be known, and what is missing is only the present.
+- **The taught guess** (`net.ts`, `nettrain.ts`): two layers of 48, the same for left and right by its build, from the ten states 0.1 s ago, the six commands since, the speed, the depth, the load, the board's fall through the
+  water, the slope along and across the board, the nose and the wetted area, to the ten of now. Taught on the copies of `explore.ts` on seas 1, 2, 3, 5, 7 and 9, whose sea goes on moving. With it, and the senses as
+  late as a person's, the balance rides about as with senses 0.05 s late.
+- **It is weakest in deep turns, where it had no lessons.** Copies from deep turns (`Nb3` and `Tt50p` with `EXPLORE`) on seas 1 and 2 take its mistake in the roll's rate there (sea 4, 1.8 s and later after the stand) from
+  16 to 9°/s.
+- Two more senses the game's surfer has, the nose's rate and the soles' load less what they are used to, make it no better.
+
+## 9. Where the speed goes after the drop
+
+`line0.8-50-4`, the surfer who steers for speed, on the waves that had him (35 or 36 rides an arm, the same four seas; the middle ride of those still up).
+
+| s after the stand | today: up, ahead of the crest, slope, speed | `B0ta` | `Nb3` |
+| --- | --- | --- | --- |
+| 1 | 35, 6.0 m, 15°, 8.6 m/s | 36, 5.8 m, 16°, 9.0 | 33, 5.8 m, 16°, 8.9 |
+| 2 | 28, 10.3 m, 5°, 10.9 | 28, 8.6 m, 5°, 9.9 | 28, 7.4 m, 8°, 9.1 |
+| 3 | 24, 11.2 m, 1°, 9.1 | 26, 10.0 m, 3°, 9.1 | 26, 7.8 m, 8°, 8.4 |
+| 4 | 18, 7.6 m, 10°, 6.1 | 26, 8.3 m, 7°, 7.2 | 24, 5.4 m, 17°, 7.2 |
+| 5 | 11, 4.4 m, 17°, 5.4 | 22, 5.0 m, 17°, 6.0 | 23, 4.5 m, 18°, 6.8 |
+| 7.9 | 3 | 21 | 21 |
+
+The face is steep (13 to 19°) from 1 to 6 m ahead of the crest, 9° at 7 m, 4° at 9 and nothing at 12. The crest runs at about 7 m/s and the board leaves the drop at 10 to 11, so a board that has not turned within about 1.5 s is out
+on the flat, loses 1.5 to 2 m/s every second, and waits there for the wave. A surfer who turns sooner and further stays on the slope: what is called *speed lost after a turn* is mostly the turn coming too late.
+
+## 10. Why he still falls at 50°, even told the truth
+
+Turns of 2 s with the senses of now or the truth (`Wt` = `Tt50p`, `Gd` = `Q0m` with leans to 50°), sea 4, with the water under the board and the board's own ledgers written down (`told.log: 'water'`).
+
+- **The falls come at the foot of the drop.** The slope under the board goes from 20° to 5° between 1.0 and 2.0 s after the stand, at 11 to 12 m/s, so the load through the feet rises to 1.5 to 1.65 times his weight at about
+  1.95 s and is back at 1.1 to 1.3 by 2.2 s. No foam is near; the water's own flow hardly changes.
+- **The board's nose swings there about three times a second** (its own turn 40, then 0, then 40°/s), and the trunk's and the ankle's commands swing with it (12 to 36 N·m, 0 to 11°). Who turns the board: the hips push
+  it into the turn, the fins hold it back; the hull's push and the feet's are a pair. The board itself is so light in this direction that it follows at once.
+- **The roll stops at 28 to 31° while the lean goes on to 45 to 48°.** A steady lean of 45° needs 37°. The plan allows the roll to trail, the ankle lets the board roll back to fall deeper, and when the load
+  drops under his weight the feet no longer hold the board: it rolls out at 100 to 300°/s within 0.1 s.
+- The same turns at 45° (`Q0m`) lose none on that sea. **A rule that the asked lean stays near the lean he has** (`near`) does no better than the lower cap: margins that stop the falls take the turn back as well
+  (27° instead of 37° in 1.5 s).
+
+| senses of now, sea 4, 24 turns | 1 / 1.5 / 2 s, 1 s turn | 2 s turn at 2 s | balance |
+| --- | --- | --- | --- |
+| `Q0m`: plan, to 45° | 20.2 / 37.0 / 34.7° | 56.3° | 0 |
+| `Gd`: plan, to 50° | 22.8 / 44.1 / 40.6° | 81.4° | 5 |
+| `Gb`: to 50°, margins 30 to 4° | 17.3 / 33.4 / 32.2° | 59.8° | 2 |
+| `Gc`: to 50°, margins 25 to 3° | 14.5 / 27.4 / 28.1° | 45.0° | 0 |
+
 ## Limits
 
 Sections 1 to 5: one sea, four waves a side, one drive, Compress only, and the same gains throughout, unless a line says otherwise. Not checked: standing tall, Crouch, Snap, under 5 m/s, Medium and Practice, the steep wave. The formula has only seen Compress. A ride with `LINEAR` or

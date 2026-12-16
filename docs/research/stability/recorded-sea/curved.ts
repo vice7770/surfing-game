@@ -10,11 +10,13 @@
  */
 import { DEFAULT_WEIGHTS, dlqr, steadyTurn, type DesignWeights, type PredictiveController } from '../../../../src/physics/predictiveBalance';
 import { foretell, type Foretold } from './foretell';
-import { netSays, type Net } from './net';
+import { blockGains, netSays, netSlope, netTurn, type Net, type Place } from './net';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 const DEG = 180 / Math.PI, STEP = 1 / 60;
+/** The water of a steady turn, for `net.level`: what `netTurn` is asked for when the moment's own water has no steady turn. */
+const LEVEL: Record<string, number> = { vy: -0.3, al: -2, cs: 0, sl: 2, nose: 0, wet: 0.22, pr: 0, lf: 0 };
 export interface Curved {
   /** The board's roll, deg, then at each the accelerations, deg/s^2, and the slip's rate, deg/s, toward the turn. Read between; held past the last. */
   at: number[]; roll?: number[]; lean?: number[]; turn?: number[]; slip?: number[];
@@ -56,7 +58,22 @@ export interface Curved {
    * The present from the state of 0.1 s ago by a small net (`net.ts`), in the formula's place. It may also read what else the rider feels and sees of that moment (the probe puts it on the controller as
    * `look`): the board's fall through the water, the slope under it, its nose, the wetted area. `slide` and `still` as the formula's.
    */
-  net?: Net & { slide?: number; still?: boolean };
+  /**
+   * The lean asked stays near the lean he has: never more than a margin above the lean the balance believes in, deg by deg ([lean, margin] pairs, read between, held past the last). Deep leans are then
+   * asked for a little at a time, so the board is not rolled back far (and its push lost) to fall further.
+   */
+  near?: [number, number][];
+  net?: Net & { slide?: number; still?: boolean;
+    /** `false`: the forecast stays the balance's own (or what `told` and `late` make of it); the net then serves only for `aim` and `gains`. */
+    guess?: boolean;
+    /** The aim is the steady turn the net knows at the lean asked (`netTurn`), in place of the law's; where it finds none the law's stays. */
+    aim?: boolean;
+    /** The aim and the gains are the net's on level water (a steady turn's: hardly falling, the nose level), not on the water of the moment: down the drop there is no steady turn to aim at. */
+    level?: boolean;
+    /** The gains are made each tick from the net's slope at the aim or at the present (`netSlope`, `blockGains`), by the balance's own costs. `quick`: the lean's scale times `lean`, and the costs of the two commands, in their place. */
+    gains?: 'aim' | 'now'; quick?: { lean?: number; rate?: number; cost?: [number, number] } };
+  /** How late the senses are, ticks, in place of the game's six (0.1 s): the filter, the forecast and the commands it carries all take this many. Needs `read`, whose forecast is made tick by tick. */
+  late?: number;
   /**
    * A balance told the truth, to find out what its own picture costs (no balance of the game could have it). `gains`: made from the ride's own one-tick answer at this moment (`linear.ts`, taken every
    * `every` steps by the probe) instead of any picture's; `state`: the ten as they are now in place of the filter's and its forecast; `aim`: the steady turn of that answer too.
@@ -66,8 +83,8 @@ export interface Curved {
     which?: number[];
     /** The ten as they were when the senses were read (0.1 s ago) in place of the filter's estimate of that moment; the forecast from there stays the balance's own. */
     then?: boolean;
-    /** Nothing is told: the true ten are kept beside the balance's, to be written down. */
-    log?: boolean };
+    /** Nothing is told: the true ten are kept beside the balance's, to be written down; with `'water'`, and what the water does under the board. */
+    log?: boolean | 'water' };
   /** Only at the leg's depths over this, m (Compress is 0.30): nothing under `depth - 0.05`, all of it from `depth`. */
   depth?: number;
   /**
@@ -217,12 +234,14 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
   const p = controller as Any;
   for (const k of ['entry', 'turnFirst', 'tuning', 'calm', 'slipAim', 'turnWeights', 'feltLean']) if (p[k] !== undefined) throw new Error(`curved: the balance has ${k} on`);
   if (given.plan && !(given.safe && (given.law || given.depths) && !given.slopeOf)) throw new Error('curved: a plan needs the law and the aim followed up');
+  /** `net.aim`, `net.gains`: the last answers, to go on from. */
+  let lastTurn: number[] | undefined, lastP: number[][] | undefined;
   /** The plan's place: the ten states it wants this tick. */
   let way: number[] | undefined;
   const use = c.use ?? ['filter', 'forecast', 'aim'];
   p.tick = function (this: Any, sense: readonly number[], speed: number, depth: number, bankAsked: number, twistAsked: number, limits: Any, rail = 0): number[] {
     const d = c.read ? smoothed((v) => this.blend(v, depth, rail), speed) : this.blend(speed, depth, rail);
-    const n = d.phi.length as number, q = d.c.length as number, N = d.steps as number, ne = d.phiE.length as number;
+    const n = d.phi.length as number, q = d.c.length as number, N = given.late ?? (d.steps as number), ne = d.phiE.length as number;
     if (given.down) { noses.push(downNow!()); while (noses.length > N + 1) noses.shift(); }
     c = lawAt(given, speed, depth, given.down ? Math.max(0, Math.min(1, noses[0] / given.down.full)) : 0);
     const share = c.depth === undefined ? 1 : Math.max(0, Math.min(1, (depth - c.depth + 0.05) / 0.05));
@@ -296,7 +315,8 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
       }
       fore6.push(xh.slice()); while (fore6.length > N + 1) fore6.shift();
     }
-    if (given.net) {
+    if (given.net && given.net.guess === false) { looks.push([speed, depth, ((this.loadNow as number | undefined) ?? 735.75) / 735.75, (this.look as Record<string, number> | undefined) ?? {}]); while (looks.length > N + 1) looks.shift(); }
+    else if (given.net) {
       looks.push([speed, depth, ((this.loadNow as number | undefined) ?? 735.75) / 735.75, (this.look as Record<string, number> | undefined) ?? {}]); while (looks.length > N + 1) looks.shift();
       if (this.senses.length > N && looks.length > N && this.commands.length >= N) {
         const was = e.slice(0, n), o = looks[0];
@@ -318,6 +338,12 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
       const now = trues[trues.length - 1];
       if (given.told.log) this.now = [now.slice(), xh.slice()];
       if (given.told.state) now.forEach((z, i) => { if (!given.told!.which || given.told!.which.includes(i)) xh[i] = z; });
+    }
+    if (given.near && Math.abs(bankAsked) > 1e-6) {
+      const side = Math.sign(bankAsked), has = side * xh[2] * DEG, T = given.near;
+      let k = 0; while (k < T.length - 1 && has > T[k + 1][0]) k += 1;
+      const b = T[Math.min(k + 1, T.length - 1)], f = b[0] > T[k][0] ? Math.max(0, Math.min(1, (has - T[k][0]) / (b[0] - T[k][0]))) : 0;
+      bankAsked = side * Math.max(1e-3, Math.min(Math.abs(bankAsked), (Math.max(0, has) + T[k][1] + f * (b[1] - T[k][1])) / DEG));
     }
     let ref: { x: number[]; u: number[] };
     const tiltNow = given.slopeOf ? t0 + tiltRate * STEP * N : 0;
@@ -344,6 +370,11 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
       }
     } else ref = steadyTurn(d.phi, d.gamma, bankAsked, twistAsked, undefined);
     if (given.told?.aim && told) { const z = steadyTurn(told.phi, told.gamma, bankAsked, twistAsked, told.off); if (z.x.every((v) => Number.isFinite(v)) && Math.abs(z.x[0]) < 1.3 && Math.abs(z.x[5]) < 0.35) ref = z; }
+    const spot = (lean: number): Place => { const o = looks[0]; return { v: speed, depth, load: Math.max(1, 1 / Math.cos(0.83 * Math.min(1.2, Math.abs(lean)))), look: given.net!.level ? LEVEL : o[3] }; };
+    if (given.net?.aim && looks.length > 0 && Math.abs(bankAsked) > 1e-6) {
+      const z = netTurn(given.net, bankAsked, twistAsked, spot(bankAsked), lastTurn && Math.sign(lastTurn[0]) === Math.sign(bankAsked) ? lastTurn : undefined, 5);
+      if (z.miss < 0.5 && Math.abs(z.p[0]) < 1.2 && Math.abs(z.p[2]) < 0.3 && Math.abs(z.p[3]) < 0.4) { ref = { x: z.x, u: z.u }; lastTurn = z.p; } else lastTurn = undefined;
+    }
     const steady = ref, [low, high] = typeof limits.ankle === 'number' ? [-limits.ankle, limits.ankle] : limits.ankle;
     if (given.plan) {
       const wanted = Math.abs(bankAsked) > 1e-6;
@@ -371,6 +402,12 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
     if (c.law && c.regain && share > 0) {
       const made = gainsOn(d, slope(c.gain ? { ...c, law: c.gain } : c, c.regain === 'aim' ? aimed ?? steady.x : xh, speed, share), (this.weights ?? DEFAULT_WEIGHTS) as DesignWeights);
       if (made.every((row) => row.every((z) => Number.isFinite(z)))) gains = made;
+    }
+    if (given.net?.gains && looks.length > 0) {
+      const w = (this.weights ?? DEFAULT_WEIGHTS) as DesignWeights, quick = given.net.quick, here = given.net.gains === 'now' ? xh : ref.x, near = given.net.gains === 'now' ? back(1) : ref.u;
+      const s = netSlope(given.net, here, near, spot(here[2])), scale = w.stateScale.map((z, i) => (i === 2 ? z * (quick?.lean ?? 1) : i === 3 ? z * (quick?.rate ?? 1) : z)), cost = quick?.cost ?? w.commandScale;
+      const g = blockGains(s.A, s.B, [...scale.slice(0, 8).map((z) => (6 * STEP) / (z * z)), 0, 0], [0, 1, 0, 1].map((q) => (w.rho * 3 * STEP) / cost[q] ** 2), lastP, lastP ? 12 : 200);
+      if (g.k.every((row) => row.every((z) => Number.isFinite(z))) && Math.max(...g.k[0].map(Math.abs)) < 60) { gains = [g.k[0], g.k[1]]; lastP = g.P; } else lastP = undefined;
     }
     if (given.told?.gains && told) {
       const made = gainsOn({ phi: told.phi, gamma: told.gamma }, told.phi.map((row) => row.map(() => 0)), (this.weights ?? DEFAULT_WEIGHTS) as DesignWeights);
