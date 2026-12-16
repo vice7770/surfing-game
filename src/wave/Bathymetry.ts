@@ -456,6 +456,8 @@ export const CANYON = {
   reefCrestGap: 20,
   /** The downcoast (+x) peak: a little steeper and shorter. */
   downPeakX: 121, downSlope: 1 / 44, downRounding: 12, downReach: 45, downCrestZ: -121, downCrestDepth: 2.75,
+  /** The downcoast peak's +x arm's own reach, m, where it differs from `downReach` (the straight line, `CANYON_B_STRAIGHT`); none: `downReach`. */
+  downPlusReach: undefined as number | undefined,
   /**
    * Version B (canyon-b, 2026-11-01, docs/research/canyon-b-2026-11-01; the owner: "the wave starts from the centre, is
    * surfable into the reef area and forms a tube … the most consistent, requires only wave work"). `reef` 1: the reef's
@@ -609,6 +611,14 @@ export type CanyonJoinRule = 'bed' | 'zone';
  */
 export type CanyonMiddle = 'shifted';
 
+/**
+ * Version B's straight line (`SurfZoneConfig.canyonLine`, the `?canyonLine` dev switch; the owner, 2026-12-15: "this wave is
+ * not parellel to the beach its clearly arc. this needs to be fixed"; docs/research/canyon-straight-2026-12-15): 'straight',
+ * the two outer arms run on to the map's edges and the two deep lanes there go (`CANYON_B_STRAIGHT`). Read on version B
+ * alone; every other layout ignores it.
+ */
+export type CanyonLine = 'straight';
+
 /** The Canyon's shape: `CANYON`, or a layout before it (`canyonShape`). */
 export type CanyonShape = typeof CANYON;
 
@@ -626,6 +636,25 @@ export const CANYON_B: CanyonShape = Object.freeze({ ...CANYON, bank: 0, takeOff
  * `CANYON_B`'s for x ≤ 18 and x ≥ 76.
  */
 export const CANYON_B_SHIFTED: CanyonShape = Object.freeze({ ...CANYON_B, middle: 1 });
+
+/**
+ * The straight line's two lengths (canyon-straight, 2026-12-15; the water-physics advisor's design, its build sheet): the
+ * upcoast peak's −x arm 95 m from its tip, on past the window's −x edge (88 m from the tip), and the downcoast peak's +x
+ * arm 85 m, on past the +x edge (79 m). Today both end 55 and 45 m out and fade over `barTaper` into a lane 5 m deep,
+ * which bends each wave's outer end toward the beach by half its arc or more. Each bar's other arm, the V's angle, the
+ * slopes, the bowl, its channel and the middle peak are as they were.
+ */
+export const CANYON_STRAIGHT_REACH = Object.freeze({ upReach: 95, downPlusReach: 85 });
+
+/**
+ * Version B with its middle peak and the straight line (the `?canyonLine=straight` dev switch, off by default):
+ * `CANYON_B_SHIFTED` with `CANYON_STRAIGHT_REACH`'s two lengths. The bed is `CANYON_B_SHIFTED`'s between the two outer
+ * arms' old ends (x −167 to 166). Taken when the module loads, as `CANYON_B`.
+ */
+export const CANYON_B_STRAIGHT: CanyonShape = Object.freeze({ ...CANYON_B_SHIFTED, ...CANYON_STRAIGHT_REACH });
+
+/** Version B without its middle peak, with the straight line: the same two lengths (not screened in the design: it ran with the middle peak). */
+export const CANYON_B_PLAIN_STRAIGHT: CanyonShape = Object.freeze({ ...CANYON_B, ...CANYON_STRAIGHT_REACH });
 
 /**
  * The Canyon's whole layout before canyon-b (2026-11-01), main's at 376d9cd4 (#158 canyon-beach-break and the work on it
@@ -648,11 +677,12 @@ export const CANYON_HALF_RAMP: CanyonShape = Object.freeze({ ...CANYON, bankEdge
 
 /**
  * The Canyon's shape for a layout: `CANYON` itself by default (so the design sweeps' changes hold), else
- * `CANYON_HALF_RAMP`, `CANYON_B` or `CANYON_BEACH`. `middle`: version B with its middle peak (`CANYON_B_SHIFTED`); every
- * other layout ignores it.
+ * `CANYON_HALF_RAMP`, `CANYON_B` or `CANYON_BEACH`. `middle`: version B with its middle peak (`CANYON_B_SHIFTED`); `line`:
+ * version B with its outer arms run on to the map's edges (`CANYON_B_STRAIGHT`); every other layout ignores both.
  */
-export function canyonShape(bed: CanyonBed = 'reef', middle?: CanyonMiddle): CanyonShape {
+export function canyonShape(bed: CanyonBed = 'reef', middle?: CanyonMiddle, line?: CanyonLine): CanyonShape {
   if (bed === 'b') {
+    if (line === 'straight') return middle === 'shifted' ? CANYON_B_STRAIGHT : CANYON_B_PLAIN_STRAIGHT;
     return middle === 'shifted' ? CANYON_B_SHIFTED : CANYON_B;
   }
   return bed === 'old' ? CANYON_BEACH : bed === 'half' ? CANYON_HALF_RAMP : CANYON;
@@ -1066,7 +1096,7 @@ export function canyonBars(c: CanyonShape = CANYON): CanyonBar[] {
     },
     {
       x: c.downPeakX, slope: c.downSlope, crestZ: c.downCrestZ, crestDepth: c.downCrestDepth, rounding: c.downRounding, reach: c.downReach,
-      plusReach: c.downReach, plusTaper: c.barTaper, minusTaper: c.barTaper, bowl: false, bank: false,
+      plusReach: c.downPlusReach ?? c.downReach, plusTaper: c.barTaper, minusTaper: c.barTaper, bowl: false, bank: false,
     },
   ];
   // Version B's middle peak (canyon-middle): planar from the waterline, so any point of its axis gives its top's slope
@@ -1333,14 +1363,15 @@ function canyon(c: CanyonShape): SurfSpot {
 
 /**
  * A spot's bed; `canyonBed` picks the Canyon's (the reef bed unless 'old'; `canyonMiddle`, version B's with its middle
- * peak), `poolWaves` the Wave Pool's (the training A-frame unless 'barrel'), and every other spot ignores them.
+ * peak; `canyonLine`, version B's with its straight line), `poolWaves` the Wave Pool's (the training A-frame unless
+ * 'barrel'), and every other spot ignores them.
  */
-export function createSpot(name: SpotName, seed: number, options: { canyonBed?: CanyonBed; canyonMiddle?: CanyonMiddle; poolWaves?: PoolWaves; poolBarrel?: PoolBarrelLayout; poolFloor?: PoolFloorFace; poolSize?: PoolSizeSwitch; poolWindow?: number; poolReef?: PoolReefSwitch } = {}): SurfSpot {
+export function createSpot(name: SpotName, seed: number, options: { canyonBed?: CanyonBed; canyonMiddle?: CanyonMiddle; canyonLine?: CanyonLine; poolWaves?: PoolWaves; poolBarrel?: PoolBarrelLayout; poolFloor?: PoolFloorFace; poolSize?: PoolSizeSwitch; poolWindow?: number; poolReef?: PoolReefSwitch } = {}): SurfSpot {
   switch (name) {
     case 'beach': return beach(seed);
     case 'point': return point();
     case 'reef': return reef();
-    case 'canyon': return canyon(canyonShape(options.canyonBed, options.canyonMiddle));
+    case 'canyon': return canyon(canyonShape(options.canyonBed, options.canyonMiddle, options.canyonLine));
     case 'padang': return padang();
     case 'pool': return poolSpot(options.poolWaves, options.poolBarrel, options.poolFloor, options.poolSize, options.poolWindow, options.poolReef);
   }

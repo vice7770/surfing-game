@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BAR_BREAK, BEACH_BAR, BEACH_OUTER, CANYON, CANYON_B, CANYON_B_SHIFTED, CANYON_BEACH, CANYON_HALF_RAMP, CANYON_MIDDLE, PADANG, canyonMiddleOn, canyonMiddleShare, canyonBankEdge, canyonBankEdgeZ, canyonBankFaceShare, canyonBankJoin, canyonShape, canyonArmAt, canyonPeelAt, canyonArmEndX, canyonBarAt, canyonBarDepth, canyonBars, canyonBreakLineZ, canyonEnd, canyonFloorDepth, canyonFootZ, canyonJoin, canyonOnset, canyonReefEndX, canyonReefSpan, canyonSandDepth, POINT_HEADLAND, POINT_OUTER, REEF, createSpot, deanDepth, padangBaseZ, padangCrestZ, padangFocusShape, padangForeFootZ, padangKneeZ, padangReefAt, padangSeaward, reefCrestZ, reefLedgeAt, smoothstep, type SurfSpot } from './Bathymetry';
+import { BAR_BREAK, BEACH_BAR, BEACH_OUTER, CANYON, CANYON_B, CANYON_B_PLAIN_STRAIGHT, CANYON_B_SHIFTED, CANYON_B_STRAIGHT, CANYON_BEACH, CANYON_STRAIGHT_REACH, CANYON_HALF_RAMP, CANYON_MIDDLE, PADANG, canyonMiddleOn, canyonMiddleShare, canyonBankEdge, canyonBankEdgeZ, canyonBankFaceShare, canyonBankJoin, canyonShape, canyonArmAt, canyonPeelAt, canyonArmEndX, canyonBarAt, canyonBarDepth, canyonBars, canyonBreakLineZ, canyonEnd, canyonFloorDepth, canyonFootZ, canyonJoin, canyonOnset, canyonReefEndX, canyonReefSpan, canyonSandDepth, POINT_HEADLAND, POINT_OUTER, REEF, createSpot, deanDepth, padangBaseZ, padangCrestZ, padangFocusShape, padangForeFootZ, padangKneeZ, padangReefAt, padangSeaward, reefCrestZ, reefLedgeAt, smoothstep, type SurfSpot } from './Bathymetry';
 import { seededRandom } from './random';
 import { PEEL_SKILL_MINIMUM, breakerDepthFor } from './Breaking';
 import { ledgePeel } from './ledgePeel';
@@ -681,6 +681,72 @@ describe('surf spot bathymetry', () => {
       expect([canyonJoin(76, -100, 0.5, S), canyonJoin(121, -100, 0.5, S), canyonJoin(m.x, -100, 0.5, B), canyonJoin(-112, -100, 0.5, S)]).toEqual([0, 0, 0, 0]);
     } finally {
       m.join = 0;
+    }
+  });
+
+  // canyon-straight (2026-12-15, docs/research/canyon-straight-2026-12-15; the `?canyonLine=straight` dev switch, off by
+  // default; the water-physics advisor's design, its build sheet): version B's two outer arms run on to the map's edges and
+  // the two deep lanes at its sides go. Two lengths. Without it, and on every other layout, the bed as it was.
+  it('runs version B\'s two outer arms on to the map\'s edges only with `canyonLine`: two lengths, the bed between the arms\' old ends value for value', () => {
+    const S = CANYON_B_SHIFTED, L = CANYON_B_STRAIGHT, P = CANYON_B_PLAIN_STRAIGHT;
+    // Off: versions B and B-shifted themselves.
+    expect(canyonShape('b')).toBe(B);
+    expect(canyonShape('b', 'shifted')).toBe(S);
+    expect(canyonShape('b', 'shifted', undefined)).toBe(S);
+    expect(canyonShape('b', 'shifted', 'straight')).toBe(L);
+    expect(canyonShape('b', undefined, 'straight')).toBe(P);
+    expect([Object.isFrozen(L), Object.isFrozen(P), Object.isFrozen(CANYON_STRAIGHT_REACH)]).toEqual([true, true, true]);
+    // The two lengths and nothing else.
+    expect(CANYON_STRAIGHT_REACH).toEqual({ upReach: 95, downPlusReach: 85 });
+    expect([S.upReach, S.downReach, S.downPlusReach, B.downPlusReach, CANYON.downPlusReach]).toEqual([55, 45, undefined, undefined, undefined]);
+    expect({ ...L, upReach: S.upReach, downPlusReach: S.downPlusReach }).toEqual({ ...S });
+    expect({ ...P, upReach: B.upReach, downPlusReach: B.downPlusReach }).toEqual({ ...B });
+    // Every other layout ignores it.
+    expect([canyonShape('reef', undefined, 'straight'), canyonShape(undefined, 'shifted', 'straight'), canyonShape('old', undefined, 'straight'), canyonShape('half', 'shifted', 'straight')]).toEqual([CANYON, CANYON, CANYON_BEACH, CANYON_HALF_RAMP]);
+    const today = createSpot('canyon', 1);
+    const old = createSpot('canyon', 1, { canyonBed: 'old' });
+    const withLine = [createSpot('canyon', 1, { canyonLine: 'straight' }), createSpot('canyon', 1, { canyonBed: 'old', canyonLine: 'straight' })];
+    for (let x = -200; x <= 200; x += 7) for (let z = -440; z < 0; z += 13) expect([withLine[0].depthAt(x, z), withLine[1].depthAt(x, z)]).toEqual([today.depthAt(x, z), old.depthAt(x, z)]);
+    // The bars: the upcoast peak's −x arm and the downcoast peak's +x arm, each on past its edge of the 400 m window (88 and
+    // 79 m from their tips); the bowl's arm, the downcoast peak's −x arm and the middle peak as they were.
+    const [up, down, middle] = canyonBars(L);
+    const [up0, down0, middle0] = canyonBars(S);
+    expect(up).toEqual({ ...up0, reach: 95 });
+    expect(down).toEqual({ ...down0, plusReach: 85 });
+    expect(middle).toEqual(middle0);
+    expect([up0.reach, down0.reach, down0.plusReach, down.reach]).toEqual([55, 45, 45, 45]);
+    // This layout is the stated exception to "every bar ends clear of its edge's levelling": its two outer arms meet the open
+    // edges, whose 20 m bands level the bed along shore (`OPEN_EDGE_RAMP`), so each edge copies a bar's slope, not plain floor.
+    expect(up.x - up.reach).toBeLessThan(-L.alongShore / 2);
+    expect(down.x + down.plusReach).toBeGreaterThan(L.alongShore / 2);
+    for (const bar of canyonBars(S).slice(0, 2)) expect(Math.abs(bar.x) + (bar.x < 0 ? bar.reach : bar.plusReach) + S.barTaper).toBeLessThanOrEqual(S.alongShore / 2 - OPEN_EDGE_RAMP);
+    expect([-L.alongShore / 2 - up.x, L.alongShore / 2 - down.x]).toEqual([-88, 79]);
+    expect(canyonBars(P)).toEqual([up, down]);
+    // The bed: version B-shifted's value for value between the two outer arms' old ends, and never deeper outside them.
+    const s = createSpot('canyon', 1, { canyonBed: 'b', canyonMiddle: 'shifted' });
+    const l = createSpot('canyon', 1, { canyonBed: 'b', canyonMiddle: 'shifted', canyonLine: 'straight' });
+    const [from, to] = [up0.x - up0.reach, down0.x + down0.plusReach];
+    expect([from, to]).toEqual([-167, 166]);
+    for (let z = -440; z < 0; z += 3) {
+      for (let x = from; x <= to; x += 1) expect(l.depthAt(x, z)).toBe(s.depthAt(x, z));
+      for (let x = -200; x < from; x += 1) expect(l.depthAt(x, z)).toBeLessThanOrEqual(s.depthAt(x, z));
+      for (let x = to + 1; x <= 200; x += 1) expect(l.depthAt(x, z)).toBeLessThanOrEqual(s.depthAt(x, z));
+    }
+    // The two lanes at the map's sides are gone: 100 m from the shore the floor's 5 m there is the bars' 3.0 to 3.6 m,
+    // deepening along each arm as it does inside its old end.
+    for (const x of [-199.5, -190, -180, 178, 190, 199.5]) {
+      expect(s.depthAt(x, -100)).toBe(5);
+      expect(l.depthAt(x, -100)).toBeGreaterThan(2.9);
+      expect(l.depthAt(x, -100)).toBeLessThan(3.6);
+    }
+    expect(l.depthAt(-190, -100)).toBeGreaterThan(l.depthAt(-170, -100));
+    expect(l.depthAt(190, -100)).toBeGreaterThan(l.depthAt(170, -100));
+    // Without the middle peak the same two arms on version B.
+    const b = createSpot('canyon', 1, { canyonBed: 'b' });
+    const p = createSpot('canyon', 1, { canyonBed: 'b', canyonLine: 'straight' });
+    for (let z = -440; z < 0; z += 11) {
+      for (let x = from; x <= to; x += 3) expect(p.depthAt(x, z)).toBe(b.depthAt(x, z));
+      for (const x of [-199.5, -185, -170, 170, 185, 199.5]) expect(p.depthAt(x, z)).toBe(l.depthAt(x, z));
     }
   });
 
