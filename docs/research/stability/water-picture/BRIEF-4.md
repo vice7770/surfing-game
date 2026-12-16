@@ -45,7 +45,7 @@ All three start at 0 and go back to 0 in `reset()`. Sums in this order, so that 
 
 ### B. `?standRise=slow` (`settle: 1.2`)
 
-The body rises from the landing crouch to the riding stance over 1.2 s instead of `SETTLE_TIME`, 0.8 s, on the same minimum-jerk path. It is the one call of `beginTransition('standing', …)` after the landing. `SETTLE_TIME` keeps its value; a second constant beside it has the 1.2 with its reason. It asks for no balance. Its comment says that it belongs with the new one: with today's balance it costs 8 more early falls on 240 Compress rides.
+The body rises from the landing crouch to the riding stance over 1.2 s instead of `SETTLE_TIME`, 0.8 s, on the same minimum-jerk path. It is the one call of `beginTransition('standing', …)` after the landing. `SETTLE_TIME` keeps its value; a second constant beside it has the 1.2 with its reason. It asks for no balance. Its comment says that it belongs with the new one: with today's balance it costs 12 more early falls on 390 Compress rides (8 of them on the 120 where the surfer steers the whole time).
 
 **The drawn body has to follow.** `stagePoses.ts` reads `SETTLE_TIME` for `TAKE_OFF.settle`, and `stageBlend.ts` lets the landing's pose go over it. With the switch the drawing takes the rider's own time. Look for anything else that counts those 0.8 s (the online state, the readouts) and say what you found. (`BeachRunRig.ts` has a `SETTLE_TIME` of its own, for the walk on the beach: leave it.)
 
