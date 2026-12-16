@@ -5,6 +5,38 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-16, about 06:40 UTC (the surfer track): the new balance is corrected. Today's balance rides Snap and a slow straight board again, and the switch
+  rides as on the bench.** Nothing in the owner's build changes (6d5a163c).
+  - **The switch:** `claude/water-picture` 068f8fc5, `?waterPicture=on` or `=quick`, off by default. It takes the place of the port on `claude/ride-water-picture` cf950c73, which has the old design.
+    - **Held against the bench** (the coordinator, from the raw rows): 794 rides a setting on Big, Medium and Practice, in Compress, Crouch and Snap; none differs in any field. Switched off, the quick stability run's 5,803 rows are the baseline's.
+    - **What changed since 3f49688b:** Snap and a surfer going straight under 8 m/s go back to today's balance, and the new one learns no steady push. That push let the surfer swing 13° over to the other side after a short turn on small waves.
+    - **The full stability run** (254 rides): one ride gets worse. Big sea 3, wave 10, a right turn in Compress falls at 1.73 s where it lasted, as the water's speed under the board jumps from 11.6 to 8.1 m/s in one step and back 0.2 s later. 23 readings get better. Every Snap ride and every ride standing tall is the baseline's in every step. On Medium 13 of 16 rides his way last 5 s (11 before).
+      On Big the run's Compress rides fall as often as before, 12 of 40: the gain there is on the ten recorded seas. The quick run with `quick`: none worse, 16 better. Cost 0.10 ms a step, right at the limit.
+  - **On the bench** (`claude/recorded-sea`, SEARCH.md sections 26 to 29):
+
+    | | today | `on` | `quick` |
+    | --- | --- | --- | --- |
+    | Compress, ten Big seas, 448 turns and climbs: balance falls | 76 | 19 | 34 |
+    | of those, 208 on the five seas it was not made on | 30 | 9 | 14 |
+    | Crouch, seven Big seas, 288: balance falls | 56 | 21 | 37 |
+    | Compress, heading 1.5 s after the stick (1 s turn) | 19° | 29° | 35° |
+    | Compress, speed 3 s after the stick | | −0.14 m/s | −0.31 |
+    | Compress, the board 25° round: sooner than today / speed there | | 0.25 s / +0.42 m/s | 0.36 s / +0.70 |
+    | Compress, falls before 2 s | 95 | 104 | 106 |
+    | the surfer who steers all the time, ten seas, 224: up after 8 s | 17 | 97 | 88 |
+    | waves of 56 ridden for 8 s by that surfer, on one side at least | 14 | 38 | 36 |
+
+    - The 9 more early falls are one wave (sea 10, wave 1, 8 rides) and one ride. The foam under the board ends there, and its speed jumps by 2.8 m/s in one step.
+    - Two Medium and two Practice seas: 2 s turns 1.2 and 0.6 s longer on Medium, half a second on Practice; straight as today.
+    - **The surfer who looks a second ahead** (`e1a4`, seas 1 to 5, 60 rides of 16 s): up after 8 s 3 today, 27 with `on`; all 27 are still up at 16 s. The plain one has 32. Both still run 10 m ahead of the crest in the first turn (10.5 today).
+  - **Tried and closed,** each by lines written beforehand: a smaller lean limit, a slower way into the lean, a limit on how fast the heard speed may change, the law with the trunk's pushes, the planned lean without the push. Since then also the hull's own mean speed (section 20), steeper lines along the wave (section 30) and the senses without the filter (section 32).
+    - **What the last one showed:** told the true state of now, the new balance falls 3 times before 2 s in 108 rides instead of 13, and turns no quicker. Told the state of 0.1 s ago it gains nothing. So a better forecast of the last 0.1 s (`claude/measured-answer`) is to be judged by the falls before 2 s.
+  - **The stability report has a new baseline,** the owner's game of today (`claude/stability-today` 630905501, at the owner's "Yes, move it"). It isn't in the owner's build; that needs a word of its own.
+  - **An idea for Snap, with numbers** (section 31): the planned way into the lean, as what a press does. The board is 19° round after 1 s (11 with `on`, 7 today), with 15 balance falls in the two plain turns where today has 20. It is 0.02 m/s over my speed line, and with the stick thrown across while it is held it falls 23 times of 112. Not built.
+  - **Being ridden now** (section 33): the new balance standing tall, in turns alone. Of the three stances that one falls most.
+  - **For the owner to ride when wanted:** the late press (`&lateDip=on`, `claude/late-press` 8ac0e3a6): 9 to 12° more turn back when Compress is pressed late, with L2 held.
+  - **For the wave side** (SEARCH.md section 20): the foam layer's speed jumps between two steps. At its end the top still counts 58 % of the roller's speed where it is 6 mm thick, and it is gone one step later (sea 3, wave 10: 11.6 to 8.2 m/s; sea 10, wave 1: 9.0 to 11.8). It can also change its
+    thickness in one step (sea 5, wave 4: 6 to 25 cm). 20 of today's 54 early falls (seas 1 to 5) come within 0.67 s of such a jump.
 - **Status, 2026-12-16, about 06:10 UTC (the orchestration): the balance falls and starts its turns late because it guesses the present wrongly,
   and a guess taught from the ride mends part of that. The straight, held wave is built and waits for the new balance.** Nothing in his build
   changes (6d5a163c).

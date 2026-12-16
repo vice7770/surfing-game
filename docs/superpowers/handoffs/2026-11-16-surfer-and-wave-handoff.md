@@ -75,8 +75,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      - The report then rides Vicente's whole address of 2026-12-15 (build b4a0dd21, with the new wave, the dry legs, the
        quicker turn back, `fastRail` and `bothHeld`). Its crouch becomes Vicente's Crouch (19.5 cm), no longer the 45 cm
        tuck. The old baseline is kept as `baseline-*-2026-12-02.json`.
-     - The work is on `claude/stability-today`. Until its baseline is reviewed, a report compares with the old one and
-       rides the old address.
+     - The work is on `claude/stability-today` 630905501. Its baseline was reviewed and accepted on 2026-12-15, and surfer
+       branches from then on start there. It is not in Vicente's build: that needs a word of its own.
      - **The coordinator's reading, not Vicente's words:** "today" in the four lines above then means this address. The
        first line's bar (9 or fewer of 36) was counted on the old waves, so it has to be counted again before it judges
        anything on the new ones.
