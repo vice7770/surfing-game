@@ -604,3 +604,31 @@ Fitting the law on whole rides helps the forecast where it has rows now: at 8 to
 
 **What I expect:** `F40` 13 to 18 balance falls where `M40` has 25, nearly all the difference after 4 s; the turn within 1°. `S40` 18 to 25. `FS40` the fewest.
 **What counts:** an arm takes `M40`'s place if it has at least 5 fewer balance falls, no more run-aways, no more than 3 more falls before 2 s and no fewer rides lasting, and turns no less than 1° behind `M40` at +1.0 and +1.5 s. With more than one, the fewest balance falls. If none does, `M40` is the design that goes on.
+
+### What the slope and the whole rides said (01:02 UTC)
+
+| 240 rides, five seas | today | `M35` | `M40` | `F40`, the slope | `S40`, whole rides | `FS40`, both |
+| --- | --- | --- | --- | --- | --- | --- |
+| run-aways | 19 | 2 | 9 | 10 | **3** | 3 |
+| balance falls (2 s turns, climbs, 1 s turns) | 46 (18, 24, 4) | 9 (2, 6, 1) | 25 (14, 8, 3) | 28 (15, 9, 4) | **10** (6, 4, 0) | 10 (3, 6, 1) |
+| falls before 2 s | 54 | 45 | 49 | **61** | 53 | 53 |
+| lasting 8 s | 16 | 30 | 29 | 24 | 32 | 20 |
+| 1 s turn, heading against today's at +1.0, +1.5 s | | +2.2, +3.5° | +3.4, +9.6 | +3.2, +9.4 | +2.4, **+4.9** | +2.1, +4.6 |
+| 1 s after release | | +3.1 | +9.1 | +9.8 | +5.5 | +5.2 |
+| 2 s turn, at +1.5 s and 1 s after release | | +2.0, −18.1 | +8.6, +3.5 | +8.9, +8.8 | +3.6, −6.2 | +3.4, −4.3 |
+| speed, 1 s and 2 s turns, m/s | | +0.08, −0.07 | −0.09, −0.14 | −0.08, −0.12 | **+0.04, −0.03** | +0.06, −0.03 |
+
+**The slope is not the cure, and my expectation was wrong.** `F40` has 28 balance falls where I said 13 to 18, as many after 4 s as `M40`, and 12 more falls before 2 s. The push is there [M, above], but knowing it changes nothing the balance can do with it. That closes the slope as a sense, for the third time in this project, now with the aim left in the world.
+Followed step by step (sea 5, wave 14), the late fall is decided half a second sooner than the slope's big part: coming up from a 2 s turn at 7 m/s the body rises at 68°/s with 21° of lean left, the balance believes 81, and it lays the board flat. From 21° a body needs about 80°/s to come upright by itself (its pendulum is 0.70 m [M]). It stops at 13° and goes back down.
+**Whole rides in the law are worth more than half of what was left:** 25 falls become 10, with no speed lost. But the same 40° asked turns 6.7° less than `M40` at +1.5 s on the same rides, so by the lines `S40` does not take `M40`'s place (and it is one early fall over). Against `M35` it is as steady and turns further everywhere.
+
+## 16. The whole-ride law, asked for more, and standing tall (registered 01:02 UTC, before any of these rides)
+
+**Why.** `S40` has falls to spare and speed to spare, and its turn is short. The first law let the board run past the lean asked; this one holds it there. So the ask can go up.
+The same fit for the rider standing tall: whole rides of today and of `P40`, seas 1 to 3 (418 rides, 63,606 steps). On `P40`'s unseen rides the miss falls by a third to a half: the lean's rate 0.1 s ahead 9.0 to 5.3°/s, the roll's 7.4 to 3.9, the turn 7.2 to 3.9; under 8 m/s late, 10.0 to 4.8, 18.7 to 7.7 and 8.0 to 5.0. Its first law had only seen today's rider.
+
+**The arms.** Compress, five seas (240 rides): `S45` and `S50`, as `S40` with 45 and 50° asked (50 is the stick's own), and `S45k`, with the trunk's cost at 45 N m, halfway to the cheap one. Standing tall, seas 4 and 5 (80 rides): `PS40`, `PS45`, `PS50`.
+
+**What I expect:** `S45` 14 to 20 balance falls, 1 to 2° short of `M40`'s turn at +1.5 s. `S50` 20 to 30, turning as far as `M40`. `S45k` 2 to 3° further than `S45` at +1.0 s with a few more early falls. Standing tall `PS45` at most 10 balance falls of 80 and the turn no less than today's.
+**What counts in Compress:** the design that goes on to the port is the one with the fewest balance falls among `M40`, `S40`, `S45`, `S50` and `S45k` that (1) turns at least 3° further than today at +1.0 s and 6° at +1.5 s, (2) is no less than 1° behind today 1 s after a 2 s turn's release, (3) has no more than 3 more falls before 2 s than today and no fewer rides lasting, (4) is within 0.2 m/s of today's speed.
+`M40` meets all four with 25 falls, so one of them will. **Standing tall:** section 12's lines.
