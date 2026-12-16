@@ -10,7 +10,7 @@ import { PARTICLE_BUDGETS } from '../wave/particleBudget';
 import {
   DEFAULT_PHYSICAL_SETTINGS, GPU_TIER_COMPONENTS, LAB_SPREADING_FLOOR, PADANG_PRACTICE_SWELL, PRACTICE_SWELL, PhysicalMode, REEF_PRACTICE_SWELL,
   REFRACTED_SPREADING, TANK_SWELL_LIMITS, chopForWind, balanceLimitRows, formatPhysicalReadout, labHeightLimit, labRawSea, labSpreadingFor, practiceSwell, spreadingFor,
-  barBreakSwitch, canyonLineSwitch, canyonMiddleSwitch, canyonAgeJoinSwitch, canyonBeachLookSwitch, poolHeldOld, poolReefShort, poolReachLong, canyonBedSwitch, canyonPocketSwitch, canyonJoinSwitch, canyonStartSwitch, canyonReefSeqSwitch, canyonTubeSwitch, onsetSwitch, startOutSwitch, strokeSwitch, surfaceMotionSwitch, flowWSwitch, swimSwitch, frothSwitch, extensionSwitch, snapSwitch, snapQuickSwitch, snapPivotSwitch, snapRecentreSwitch, snapUpturnSwitch, snapDepthSwitch, snapStampSwitch, agileSwitch, legDriveSwitch, hullSwitch, carveFlexSwitch, snapLegsSwitch, snapCrossSwitch, legPowerSwitch, waveSwitch, riderSwitch, feltFrameSwitch, kneeRoomSwitch, stanceReachSwitch, ankleLimitSwitch, ankleRangeSwitch, bankClampSwitch, bodyBankSwitch, askCapSwitch, stanceDeepSwitch, deepenSwitch, armCarrySwitch, buoyFrameSwitch, waterHeelSwitch, mountAgreeSwitch, riderBodySwitch, riderCostSwitch, plantFloorSwitch, plantSpeedSwitch, faceTrimSwitch, holdLineSwitch, leanPaceSwitch, turnGainsSwitch, driftSwitches, entrySwitches, turnFirstSwitch, deepPictureSwitch, fastRailSwitch, bothHeldSwitch, slipAimSwitch, calmTurnSwitches, cueLaterSwitch, deckHollowSwitch, snapArmsSwitch, snapFanSwitch, boardSpraySwitch, spraySheetSwitch, duckDrawnOld, poolTubeCaseSwitch, plainHeightSwitch, contactRowsSwitch, deviceTrafficSwitches, formatDevice, barrelGpuSwitch, poolFloorSwitch, poolSizeSwitch, poolWindowSwitch, poolRefConfig, barrelHeightOld, cameraWaterOld, barrelMeshOld, surfZoneConfigFor, tubeFaceSwitches, tubeShapeSwitch, swellFor, swellHeightLimit, type PhysicalSettings,
+  barBreakSwitch, canyonHoldSwitch, canyonLineSwitch, canyonMiddleSwitch, canyonAgeJoinSwitch, canyonBeachLookSwitch, poolHeldOld, poolReefShort, poolReachLong, canyonBedSwitch, canyonPocketSwitch, canyonJoinSwitch, canyonStartSwitch, canyonReefSeqSwitch, canyonTubeSwitch, onsetSwitch, startOutSwitch, strokeSwitch, surfaceMotionSwitch, flowWSwitch, swimSwitch, frothSwitch, extensionSwitch, snapSwitch, snapQuickSwitch, snapPivotSwitch, snapRecentreSwitch, snapUpturnSwitch, snapDepthSwitch, snapStampSwitch, agileSwitch, legDriveSwitch, hullSwitch, carveFlexSwitch, snapLegsSwitch, snapCrossSwitch, legPowerSwitch, waveSwitch, riderSwitch, feltFrameSwitch, kneeRoomSwitch, stanceReachSwitch, ankleLimitSwitch, ankleRangeSwitch, bankClampSwitch, bodyBankSwitch, askCapSwitch, stanceDeepSwitch, deepenSwitch, armCarrySwitch, buoyFrameSwitch, waterHeelSwitch, mountAgreeSwitch, riderBodySwitch, riderCostSwitch, plantFloorSwitch, plantSpeedSwitch, faceTrimSwitch, holdLineSwitch, leanPaceSwitch, turnGainsSwitch, driftSwitches, entrySwitches, turnFirstSwitch, deepPictureSwitch, fastRailSwitch, bothHeldSwitch, slipAimSwitch, calmTurnSwitches, cueLaterSwitch, deckHollowSwitch, snapArmsSwitch, snapFanSwitch, boardSpraySwitch, spraySheetSwitch, duckDrawnOld, poolTubeCaseSwitch, plainHeightSwitch, contactRowsSwitch, deviceTrafficSwitches, formatDevice, barrelGpuSwitch, poolFloorSwitch, poolSizeSwitch, poolWindowSwitch, poolRefConfig, barrelHeightOld, cameraWaterOld, barrelMeshOld, surfZoneConfigFor, tubeFaceSwitches, tubeShapeSwitch, swellFor, swellHeightLimit, type PhysicalSettings,
 } from './PhysicalMode';
 import { SURF_SPOTS, physicalSettingsFor, swellChoice } from './SurfConditions';
 import { LocalSurfZone, type SurfZoneHost } from './SurfZoneHost';
@@ -2401,6 +2401,31 @@ describe('PhysicalMode', () => {
       expect('canyonLine' in surfZoneConfigFor(medium, 5, false)).toBe(false);
       vi.stubGlobal('location', { search: '?canyonWaves=true&canyonLine=level' });
       expect('canyonLine' in surfZoneConfigFor(medium, 5, false)).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  // The `?canyonHold=on` dev switch (canyon-hold, 2026-12-16): version B's outer arms' waves wait for their own white, at
+  // one pace; carried in the config at the Canyon alone; online rooms pin it off.
+  it('carries the held break\'s pace from `?canyonHold=on` (5 m/s) or a number, a limit beside it, and nothing otherwise', () => {
+    expect(canyonHoldSwitch('?canyonHold=on')).toEqual({ canyonHold: 5 });
+    expect(canyonHoldSwitch('?canyonWaves=true&canyonLine=straight&canyonHold=%20ON%20')).toEqual({ canyonHold: 5 });
+    expect(canyonHoldSwitch('?canyonHold=3.8')).toEqual({ canyonHold: 3.8 });
+    expect(canyonHoldSwitch('?canyonHold=on&holdLimit=0.85')).toEqual({ canyonHold: 5, canyonHoldLimit: 0.85 });
+    expect(canyonHoldSwitch('?canyonHold=6&holdLimit=3')).toEqual({ canyonHold: 6 });
+    for (const search of ['', '?canyonHold', '?canyonHold=', '?canyonHold=off', '?canyonHold=true', '?canyonhold=on', '?canyonHold=1', '?canyonHold=40', '?holdLimit=0.85']) expect(canyonHoldSwitch(search), search).toEqual({});
+    const medium = physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    const beach = physicalSettingsFor('beach', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    try {
+      vi.stubGlobal('location', { search: '?canyonWaves=true&canyonMiddle=shifted&canyonLine=straight&canyonHold=on' });
+      expect(surfZoneConfigFor(medium, 5, false).canyonHold).toBe(5);
+      expect(surfZoneConfigFor(beach, 5, false).canyonHold).toBeUndefined();
+      // An online room's config fixes it: the default on every client.
+      expect(surfZoneConfigFor(medium, 5, false, { canyonBed: 'reef', canyonHold: undefined, canyonHoldLimit: undefined }).canyonHold).toBeUndefined();
+      // Without the switch the config has no such key: the sea's config is as it was.
+      vi.stubGlobal('location', { search: '?canyonWaves=true&canyonMiddle=shifted&canyonLine=straight' });
+      expect('canyonHold' in surfZoneConfigFor(medium, 5, false)).toBe(false);
     } finally {
       vi.unstubAllGlobals();
     }

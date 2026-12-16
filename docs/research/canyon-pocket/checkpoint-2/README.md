@@ -187,3 +187,52 @@ Practice, seed 1, 120 s (24 to 144 s), the start peak's right arm, the processor
   of sea when I read it. The whole run reads as above: 22.9 / 22.4 / 22.1 / 21.8° (I had said 22.9 / 22.2 / 21.8 / 21.6°), 88 % and
   67 % (86 % and 65 %), 14.1 and 34.8 m (12.5 and 38.0 m), 55 % (57 %). The finding stands.
 - **So the held break comes first,** on this bed, as the coordinator ordered on seeing these numbers. It follows this part.
+
+## The held break (`?canyonHold=on`), after checkpoint 2's parts A and B
+
+**What it is.** Along version B's two outer arms a wave may not start breaking ahead of its own white. The white then runs along the
+wave at one pace, 5 m/s (`CANYON_HOLD.pace` in `src/wave/CanyonHold.ts`, the one number), and the crest ahead of it stands unbroken
+until the white arrives. Once every fifth of a second, column by column outward from each arm's tip, a cell is free where white lies
+within 8 m across shore of it in its own column or in its neighbour on the peak's side; within 6 m of the tip and in water under 0.5 m
+deep every cell is free; every other cell of the arm is held. A held cell's onset is out of reach and no breaking age passes into it
+from the side: two per-cell fields the solver already reads, rewritten on the processor (`BoussinesqSolver.holdBreak`). A sea on the
+graphics card takes the changed cells before its next step.
+
+**Which switch carries it:** its own, `?canyonHold=on` (a number in its place, 2 to 12, is the pace, for A/Bs; `&holdLimit=<ratio>`
+adds a limit on a crest's height over its depth, off by default). It works with `canyonPocket` off and on, and with or without
+`canyonLine`. With the steep part on, the part's foam runs at the hold's pace in place of its own 3.8 m/s. Online rooms pin it off.
+
+**The reach I picked, and why.** One column (1 m) along the wave: the white has to arrive next door before a column may break, so
+nothing can start ahead of it. 8 m across shore: the face ahead of a crest is 5 to 8 m long and the crest line slants by a
+fraction of a metre a column, so the neighbour's white frees the whole face it is about to reach and no other crest (the next one is 60 m off).
+
+**The lines are the coordinator's, set before any run** (the messages after part 5). Written here after seed 1's first run had been
+read, so they are not mine to have registered first:
+
+| Line | What is read | Pass |
+| --- | --- | --- |
+| H1 | Every other combination of switches, bit for bit against the code before the hold | The same hashes |
+| H2 | The white's pace along the start peak's −x arm, the steep part off: Practice seeds 1, 2 and 3, and Big on one seed | 3.5 to 6.5 m/s on each; 5 is the aim |
+| H3 | Off the line, the tilt, and the −x end's lead, against the straight bed without the hold | No worse than 10 % |
+| H4 | The share of the crest that is white 60 to 80 m out, seeds 1 to 3, against the same bed with the break free | No more than 10 points lower on any seed |
+| H5 | The steep part on top: checkpoint 1's rows again (the angles, the squeeze, the pieces), seed 1, at 5 m/s and at 3.8 | Reported |
+
+Reported with them: the steepest unbroken face the hold leaves and its height over depth; where along the crest that face stands; the
+metres of white joined to the tip a second after the first break, on every sea.
+
+**The first run** (Practice, seed 1, 120 s, the steep part off, the straight bed without the hold beside it):
+
+| | Straight bed | Held at 5 m/s | |
+| --- | --- | --- | --- |
+| H2, the white along the start peak's −x arm | 9.6 m/s | **5.0 m/s** | Pass |
+| H3, off the line; tilt; the −x end ahead at 90 / 70 / 50 m out | 1.7 m; 3.5°; 7.5 / 7.0 / 7.0 m | 1.6 m; 3.5°; 7.5 / 7.0 / 7.0 m | Pass |
+| H4, white on the crest 60 to 80 m out | 99 % | 100 % | Pass |
+| The height at the peak and 40 m along | 1.92 / 1.84 m | 1.92 / 1.84 m | |
+| The steepest 15 m of the line | 7.6° | 9.5° | |
+| The steepest face where a column breaks | 22.4° | 28.3° | |
+
+The face the hold leaves unbroken, 5 m ahead of the white: 21.0° typically, over 27.6° one reading in ten, 31.1° at most, at a height
+of 0.80 of the still depth (0.96 one in ten, 1.03 at most). The steepest unbroken face anywhere on the arms: 31.7°. No cell went
+non-finite; the water's volume swings 1.6 %, as without it.
+
+Seeds 2 and 3, Big, the steep part on top, the films and H1 are running. They come in the next commit.
