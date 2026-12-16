@@ -925,3 +925,44 @@ The five variants are ridden on sea 4 as well as on sea 1, because sea 4 showed 
 
 With the other foot forward (`FOOT=right`, the game's setting `goofy`) the turns come out as before: 52 turns an arm on seas 1 and 2, the median turned within 1° at +1.0 and +1.5 s on each side, the stalls, stands and balance falls within two a cell. So what differs
 between left and right (`H1` over ten seas: 11.5° to the left and 9.5° to the right at +1.0 s, 13 balance falls against 2 of 56 in the 2 s turn) goes with the wave, and not with the surfer.
+
+## 23. Why the first turn after the stand starts slowly, and the steady push it learns (registered 03:00 UTC; the arms were queued at 02:52 and have been riding since 02:58, and none of their rows has been read)
+
+**The lean that is asked doesn't come** [M] (seas 1–5, stick hard over for more than 0.7 s, the lean moving at under 25°/s; `lr/droop.py`):
+
+| speed, m/s | 9.5–10.5 | 10.5–11 | 11–11.5 | 11.5–12 | 12–13 |
+| --- | --- | --- | --- | --- | --- |
+| today, long turns (50° asked) | 31° | 28° | 26° | 20° | 19° |
+| `H1`, long turns (43–45° asked) | 38° | 38° | 35.5° | 32° | 31° |
+| `H1k`, long turns | 43° | 42° | 40° | 38° | 36° |
+| `H1`, the steering surfer | 27° | 34° | 32° | 31° | 31° |
+| `H1k`, the steering surfer | 30° | 37° | 34° | 34° | 35° |
+
+**What happens in the steering surfer's first turn** [M] (`H1`, 52 rides, seas 1 and 2, every step's own numbers):
+
+- From 0.4 to 0.8 s after the stick the lean stays at 11–13° while 32–37° is asked. The board runs at 7–8 m/s and the legs are still going down (0.15 to 0.26 m).
+- In that stretch the water pushes the board's roll back by 820 and then 350°/s² more than the balance's picture and law together say.
+- The balance answers a push it can't explain with its **steady push**: one number on the ankle and one on the trunk that the filter learns and that are then subtracted from each command. By 0.6–1.25 s it holds 0.02–0.04 rad on the ankle and by 0.8–2.0 s 12–23 N·m on the trunk. The trunk's own equation is off by only 1–2 N·m then, so that push isn't there.
+- The lean is 23° at 1.1 s and 24° at 1.4 s, where 41–44° is asked.
+
+So the slow start has two parts: the law was never fitted on this second, and what it misses is then carried on for about another second.
+
+**The arms: how fast the steady push is learned.** All are `H1` in everything else. `bias` is the pair of noise sizes the filter allows the two pushes a step.
+
+| arm | `bias` | what it does |
+| --- | --- | --- |
+| `H1` | [0.01, 5] | as the game has it |
+| `Hb0` | none | no steady push at all |
+| `Hbs` | [0.003, 1.5] | learned about three times slower |
+| `Hbq` | [0.03, 15] | learned about three times faster, and let go as fast |
+
+**The rides:** seas 4 and 1, T1, T2, C (40 and 32 rides an arm) and the steering surfer (32 and 24), against the same waves with `H1`.
+
+**An arm goes on to the other seas only if** on the two seas together:
+1. it has at most 2 more balance falls than `H1` on T1, T2 and C, at most 2 more falls before 2 s, and no more run-aways than 1;
+2. with the steering surfer no fewer rides are up after 8 s than `H1` has, less 2;
+3. and it is quicker: the heading 1.0 s after the stick at least 2° further on T1, or the steering surfer's heading at 2 s at least 4° further.
+
+**What I expect:** `Hb0` starts quicker and then loses some long turns and climbs, because the push also covers true things the law misses late. `Hbs` lies between. `Hbq` does worse, as a faster learner takes the early miss for a push sooner. The old balance was helped by having no push (round 3.3, part 37: the ride three times as long). That was with a picture that was far more wrong than this one.
+
+**Also read, as the orchestration asked:** the second turns of T2 and of the steering surfer, since those start slowly too.
