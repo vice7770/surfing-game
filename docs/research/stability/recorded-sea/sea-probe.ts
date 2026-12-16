@@ -3185,6 +3185,8 @@ function organicMode(): void {
       learner.loadNow = session.rider.legLoad;
       learner.look = { vy: session.board.velocity.y - w.flowY, al: Math.atan(sx * Math.sin(y) + sz * Math.cos(y)) * DEG, cs: -Math.atan(sx * Math.cos(y) - sz * Math.sin(y)) * DEG, sl: Math.atan(Math.hypot(sx, sz)) * DEG, nose: Math.asin(Math.max(-1, Math.min(1, 2 * (q.y * q.z - q.w * q.x)))) * DEG, wet: session.board.wettedArea };
     }
+    // How far the body has risen from the landing (`curved.plan.after`), 0 to 1.
+    if (rider.v.pol?.curved?.plan?.after && learner) { const rd = session.rider as Any; learner.settled = standing && rd.phase === 'standing' ? Math.min(1, rd.phaseTime / Math.max(1e-6, rd.phaseDuration)) : 0; }
     if (toldAs && learner && standing && session.rider.attached) {
       learner.before = preOf(session); learner.loadNow = session.rider.legLoad;
       if ((toldAs.gains || toldAs.aim) && learner.ticks % (toldAs.every ?? 1) === 0) {

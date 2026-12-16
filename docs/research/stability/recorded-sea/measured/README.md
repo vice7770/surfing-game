@@ -195,6 +195,80 @@ Turns of 2 s with the senses of now or the truth (`Wt` = `Tt50p`, `Gd` = `Q0m` w
 | `Gb`: to 50°, margins 30 to 4° | 17.3 / 33.4 / 32.2° | 59.8° | 2 |
 | `Gc`: to 50°, margins 25 to 3° | 14.5 / 27.4 / 28.1° | 45.0° | 0 |
 
+## 11. Senses of now and a planned lean, in every stance
+
+Sections 4 to 8 leave one thing missing, the present. What was tried to get it from senses that stay 0.1 s late is closed: the net's own aim and gains follow the ride better on paper and ride no better; the taught guess
+rides as well as the true one on most waves and throws him on others, with nothing in its error to tell which. So the arm taken further is `Q0m`: the senses as they are now (`sure`, `late: 0`), a planned way into the lean
+(`plan`, driven with the costs lean 0.5, ankle 0.18 rad, trunk 60 N·m; the way out at the balance's own pace), and leans to 38° at 8.5 m/s and 45° at 10.5, by the legs' fold to 40° standing, 42° in Crouch and 45° in Compress.
+`Q0` has the senses alone.
+
+Rides on waves that had him (4.5 m/s or more 0.6 s after the stand), up at 8 s / down before 2 s / thrown by the balance, in brackets after more than 100° of turn / out of speed. `B0ta` is `?waterPicture=on`.
+
+| | rides | `B0ta` | `Q0m` |
+| --- | --- | --- | --- |
+| Compress, 1 s turns, ten Big seas | 176 | 11 / 12 / 3 / 150 | 27 / 8 / 6 / 134 |
+| Compress, 2 s turns, six seas | 52 | 6 / 4 / 2 [+2] / 38 | 4 / 4 / 4 [+11] / 28 |
+| Compress, climbs, eight seas | 70 | 12 / 6 / 3 [+1] / 48 | 5 / 5 / 5 [+1] / 54 |
+| Crouch, 1 s turns, seas 4 to 10 | 116 | 8 / 4 / 0 / 104 | 40 / 8 / 0 / 68 (`Q0`: 14 / 4 / 0 / 98) |
+| Crouch, 2 s turns | 58 | 4 / 2 / 2 [+7] / 42 | 2 / 4 / 3 [+25] / 22 (`Q0`: 3 / 2 / 4 / 49) |
+| Crouch, climbs | 58 | 0 / 5 / 2 [+10] / 41 | 0 / 8 / 5 [+15] / 27 (`Q0`: 0 / 2 / 4 [+8] / 43) |
+| Practice 1 and 2, 1 s turns | 44 | 0 / 0 / 6 / 38 | 0 / 0 / 5 / 39 (`Q0`: 0 / 0 / 0 / 44) |
+| Practice, 2 s turns and climbs | 44 | 0 / 4 / 3 / 37 | 0 / 3 / 8 [+6] / 27 |
+
+- **The turn.** 1.5 s after the stick the board has come round 38 to 41° in Compress (`B0ta` 28, today's balance 19), 47° in Crouch (32) and 50° on Practice (35). At the same 25° of heading, both up, 264 pairs, `Q0m` is
+  0.23 to 0.25 s sooner and 1.2 to 1.8 km/h faster than `B0ta`, and 0.65 to 0.70 s sooner and 3.5 to 3.8 km/h faster than today's. Straight rides on Medium and Practice do not change (5.45 and 5.53 s, 5.27 and 5.47 s).
+- **Steering.** A surfer who steers along the wave (three ways, seas 4, 5, 8 and 10, 108 rides) is up after 8 s in 35 rides with `B0ta` and in 52 with `Q0m`; the one who steers by the steep part (`surf0.8-60-4`) in 5 and 17 of 36.
+- **The falls it adds come after 100° of turn**, when a stick held for 2 s has pointed the board back up the wave: the turn got quicker and the drive's time did not.
+- **His bar** (the balance's reserve, the lowest in the 2 s after the stick, the middle ride): in Compress today's 0.35, `B0ta` 0.31, `Q0m` 0.26; in Crouch `B0ta` 0.31, `Q0m` 0.09. Section 12 says why Crouch runs it empty.
+- **Deeper or quicker in Compress throws him** (seas 4 and 10, 54 turns): `Q0m` is thrown 4 times, with leans to 48° 11, with a quicker way in 12, with both 16, and no more rides stay up when he steers.
+
+### Standing tall, and how fast he stands up
+
+The surfer track found that the fall a second after standing up is the rise itself: 0.8 s from the landing crouch throws the body light at its end. A rise of 1.2 s cures it (`?standRise=slow` in its order 4). The steering surfer
+standing tall from the start (seas 4, 5, 8 and 10): up after 8 s in 4 of 70 rides today, 12 of 72 with the slow rise and `?waterPicture=tall` (`F`), 26 of 72 with senses of now and the plan on top (`F0m`). But `F0m` goes down
+before 2 s in 10 of 80 turns and climbs, where today's and `F` lose 1.
+
+## 12. The knees bend by themselves at the edge of the feet, and that throws him
+
+The falls before 2 s that the plan adds have one cause. Sea 10, wave 15, Crouch, `Q0m`, all four 1 s turns, from 0.4 to 0.75 s after the stick (`LEGROW=on`):
+
+1. The point of balance goes past the feet's edge, as it must on a quick way into a lean.
+2. `HumanBalance.strategies` (`src/physics/humanBalance.ts`) answers by bending the knees: as much as the stance leaves, 0.30 m standing, 0.15 m in Crouch, 0.05 m in Compress.
+3. The fold goes from 0.20 to 0.29 m in 0.25 s. The legs' push goes from 0.82 to 0 body weights.
+4. With no weight on it, the board springs back from 19 to 8° of roll, while the lean goes on to 36°. He is down at 1.75 s.
+
+With that bend off (`ownDrop: 'off'`) the same four rides last 7.8 s or more, whichever way he rose. In Compress it hardly shows because only 0.05 m of it is left there. The surfer track's `own0` had found the same switch no cure for standing
+tall with today's rise: there the rise itself was the cause.
+
+`D0m` is `Q0m` with the slow rise, the bend off, and leans to 35° standing, 40° in Crouch and 45° in Compress, the plan on in all three. `E0` is the same with a rise paced by the stance he is in (below).
+Turns of 1 and 2 s and climbs on waves that had him (`table.py`): up at 8 s / down before 2 s / thrown by the balance [after more than 100° of turn] / out of speed; heading 1.5 s after the stick (1 s turn) and 2 s after it
+(2 s turn); the lowest his bar gets in the 2 s after the stick, the middle ride.
+
+| | rides | how they end | mean time up | 1.5 s | 2 s | bar |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Compress**, seas 4, 5, 8, 10: his game today | 128 | 0 / 8 / 10 [+13] / 97 | 5.0 s | 20° | 39° | 0.34 |
+| `B0ta`, the build on offer | 128 | 5 / 17 / 4 [+4] / 98 | 5.3 s | 30° | 47° | 0.30 |
+| `E0` | 128 | 9 / 1 / 5 [+5] / 108 | 5.5 s | 40° | 59° | 0.26 |
+| **Crouch**, seas 4 and 10: today | 72 | 0 / 0 / 8 [+17] / 47 | 5.0 s | 20° | 41° | 0.33 |
+| `B0ta` | 72 | 4 / 1 / 2 [+8] / 56 | 5.7 s | 32° | 48° | 0.30 |
+| `D0m` | 72 | 7 / 0 / 6 [+3] / 53 | 5.6 s | 38° | 53° | 0.28 |
+| `E0` | 72 | 8 / 3 / 8 [+2] / 48 | 5.3 s | 38° | 53° | 0.30 |
+| **Standing tall**, seas 4, 8, 10: today | 96 | 1 / 1 / 24 [+15] / 54 | 4.5 s | 31° | 74° | 0.17 |
+| `E0` (there the same as `D0m`) | 96 | 1 / 0 / 3 [+7] / 82 | 5.7 s | 33° | 46° | 0.16 |
+
+Standing tall and steering from 0.8 s after the stand (48 rides, the same seas): up after 8 s today 2, with order 4's two switches 9, with `E0` 21.
+
+**Leans deeper than these throw him.** In Compress (seas 4 and 10, 54 turns) the balance throws him 2 times at 45°, 8 at 48° and 11 at 52°. Standing tall at 42° he goes down before 2 s in 3 of 24 turns and climbs, at 46° in 12, at 35° in none.
+
+The arms are in `arms-now.json` (`Q0`, `Q0m`, `F0m`, `D0m`, `E0`, and `R1`, `R2` for the rise below); `sea-probe.ts` rides them like any other policy file (`POL=<the file>`, one `pol=<name>` a variant, on a recorded sea).
+
+### The rise again
+
+In Compress the slow rise throws him where today's does not: sea 4, wave 11, three rides at 1.3 s. With the rise paced by the legs' fold (`settleBy`: 1.2 s standing, 0.8 s folded) those three last 6 to 8 s, and no other of the 40 rides on
+that sea changes by more than a second. But in Crouch the paced rise throws him in climbs at 1.0 s (3 of 72) where neither constant rise does. The legs' push shows why: the end of the quickened rise takes the weight off his feet
+(0.02 to 0.3 body weights at 0.90 to 0.95 s) just as he leans in, and the board rolls back from 8 to 3°. The constant rises leave 0.55 or more there. So it is not the length of the rise that matters but that the feet stay loaded while he leans in.
+Being ridden now: a rise that pushes hard at its start and eases in (`rise`), which takes 1.0 s and leaves his feet as loaded at its end as the slow one.
+
 ## Limits
 
 Sections 1 to 5: one sea, four waves a side, one drive, Compress only, and the same gains throughout, unless a line says otherwise. Not checked: standing tall, Crouch, Snap, under 5 m/s, Medium and Practice, the steep wave. The formula has only seen Compress. A ride with `LINEAR` or

@@ -42,6 +42,9 @@
  *  - `heard`: with `stance`, m/s². The speed through the water the policy's balance is told, for its picture, its law and its limits, follows the reading at most this fast. The reading is
  *    one point at the very top of the water, and where the foam under the board begins or ends it jumps by up to 3 m/s in a step.
  *  - `settle`: the time, s, the body takes to rise from the landing crouch to the riding stance (`AttachedRider.ts`'s SETTLE_TIME, 0.8), for every surfer, whatever stance is held.
+ *  - `settleBy`: pairs [the legs' fold, m; the rise's time, s], read between them at the fold the legs have now: the rise goes at the pace of the stance he is in, and keeps the share already done when the pace changes.
+ *  - `rise`: `{ time, push }`: the same rise by another law of motion. He pushes himself up in the first share `push` of `time` s and eases into the stance over the rest (the speed rises and falls as half
+ *    a cosine), so that the feet stay loaded at its end, when he leans into his first turn. `at`: pairs [the legs' fold, m; the time, s] in place of one time.
  *  - `kneeFree`: s. For KNEE_RETURN_TIME after Compress is let go (until it is pressed again) the knees' bend the balance asked for by itself comes back over this time instead of KNEE_RETURN_TIME. What it asks for anew is untouched.
  *    Compress is read as the player holds it (Snap does not count as letting it go), and by steps of a tenth, so that a trigger held still with a shaking finger is neither a press nor a release.
  *  - `ownDrop`: the knees' bend the balance asks for by itself (`HumanBalance.strategies`). `'off'`: none. A number: the legs let the body fall no faster than leaves this share of its
@@ -77,6 +80,8 @@ export interface Policy {
   enter?: number;
   heard?: number;
   settle?: number;
+  settleBy?: [number, number][];
+  rise?: { time: number; push: number };
   ownDrop?: 'off' | number;
   kneeFree?: number;
 }
@@ -106,6 +111,45 @@ export function attachPolicy(rider: object, policy: Policy): void {
   if (policy.settle !== undefined) {
     const time = policy.settle, begin = rd.beginTransition as (...args: unknown[]) => void;
     rd.beginTransition = function (this: Any, phase: string, duration: number, board?: unknown): void { begin.call(this, phase, phase === 'standing' ? time : duration, board); };
+  }
+  if (policy.settleBy) {
+    const pairs = policy.settleBy, advance = rd.advancePhase as (...args: unknown[]) => void;
+    const timeAt = (fold: number): number => {
+      if (fold <= pairs[0][0]) return pairs[0][1];
+      for (let i = 1; i < pairs.length; i += 1) if (fold < pairs[i][0]) { const [x0, y0] = pairs[i - 1], [x1, y1] = pairs[i]; return y0 + (y1 - y0) * (fold - x0) / (x1 - x0); }
+      return pairs[pairs.length - 1][1];
+    };
+    rd.advancePhase = function (this: Any, h: number, board: unknown, water: unknown): void {
+      if (this.phase === 'standing' && this.phaseDuration > 0) {
+        const time = timeAt(Math.max(0, -this.leg.rest));
+        this.phaseTime *= time / this.phaseDuration;
+        this.phaseDuration = time;
+      }
+      advance.call(this, h, board, water);
+    };
+  }
+  if (policy.rise) {
+    const { time, push } = policy.rise, advance = rd.advancePhase as (...args: unknown[]) => void;
+    // How far up at the share u of the time, and the game's own clock share that stands for it (its minimum-jerk law turned round).
+    const way = (u: number): number => (u < push ? u - push / Math.PI * Math.sin(Math.PI * u / push)
+      : push + (u - push) + (1 - push) / Math.PI * Math.sin(Math.PI * (u - push) / (1 - push)));
+    const share = (u: number): number => {
+      const p = way(u); let a = 0, b = 1;
+      for (let i = 0; i < 40; i += 1) { const m = (a + b) / 2; if (m * m * m * (10 + m * (6 * m - 15)) < p) a = m; else b = m; }
+      return (a + b) / 2;
+    };
+    let t = -1;
+    rd.advancePhase = function (this: Any, h: number, board: unknown, water: unknown): void {
+      if (this.phase === 'standing' && this.phaseDuration > 0) {
+        t = t < 0 || this.phaseTime === 0 ? h : t + h;
+        if (t >= time) { this.phaseTime = this.phaseDuration; t = -1; } else {
+          const e = Math.min(0.5 * h, 0.5 * t, 0.5 * (time - t)), s = share(t / time), pace = (share((t + e) / time) - share((t - e) / time)) / (2 * e);
+          this.phaseDuration = 1 / pace;
+          this.phaseTime = s / pace - h;
+        }
+      } else t = -1;
+      advance.call(this, h, board, water);
+    };
   }
   if (policy.ownDrop === 'off') {
     const bend = rd.human.strategies as (...args: unknown[]) => void;
