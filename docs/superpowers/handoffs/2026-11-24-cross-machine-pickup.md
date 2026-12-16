@@ -5,6 +5,24 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-16, 15:24 UTC (the orchestration): the owner's clips 46 and 47 answered on the bench. The next balance rides the roundhouse cutback when the surfer climbs high on the face first.** Nothing in the owner's build changes
+  (6d5a163c). The question "Put the new balance and the straight wave in your game?" (07:07) is still open.
+  - **The owner's words since the last entry:** "review this video later", "is it possible to replica in the game once everything that was planned is finished" (14:24, clip 46, a roundhouse cutback lesson), "feel free to give this video to codex if you want to analyze" (about 14:35), "go for this after also with codex" (about
+    14:41, clip 47, "Rail Only"). Both are read, reviewed (`claude/video-ref-46` 2ef4648f, `claude/video-ref-47` 0a1a2b56), in the clip registry, and answered by Codex word for word in the consult log (`claude/the-record` 3f631a3c).
+  - **The cutback** (`claude/measured-answer` 5f88f45f, README sections 26 and 27; Compress, steady foam):
+
+    | begun … | tries | 60° back toward the foam: today / on offer / next | all the way round again |
+    | --- | --- | --- | --- |
+    | on the flat, 3 s after the stand, four Big sets | 44 | 4 / 24 / 34 | 0 / 1 / 4 |
+    | on the flat, 2 s after the stand, four Big sets | 32 | 14 / 26 / 29 | 0 / 4 / 7 |
+    | high on the face, the crest 5 m behind, the straight, held wave | 8 | 0 / 2 / 6 | 0 / 1 / 4 |
+
+    Against the clips it is about three times as slow (3.6 s for the first half, real 0.8 to 1.1 s), leans 42° (real 60 to 65°) and comes round on open water 7 to 9 m ahead of the crest. A quicker change of sides, Codex's first trial, doesn't bring more of them round.
+    Not planned by anybody yet: up into the foam and off it, and the palms on the deck through the landing.
+  - **Closed on the bench since the last entry** (README 22 to 25): the rule for his feet makes no difference on steady foam and stays as ordered; on the straight, held wave the next balance gains as on today's; the steep part beside the foam gives no longer rides, also to a surfer who steers at once (16 s rides:
+    11.5 s without it, 10.1 s with it), because he rides 4 to 10 m ahead of the crest and never reaches it.
+  - **Order 5** is built as three switches, off by default (`claude/planned-lean` 515b2768). The surfer track reviews it, and Codex reads the code on its own.
+  - **Riding now:** the cutback from high on the face on two sets of today's wave.
 - **Status, 2026-12-16, 13:22 UTC (the orchestration): the next balance is final on the bench and ordered as a switch. A surfer who steers as soon as he stands keeps the wave.** Nothing in the owner's build changes
   (6d5a163c). The question "Put the new balance and the straight wave in your game?" (07:07) is still open.
   - **The owner's words since the last entry:** "give me a recording of the turning in different speeds" (about 11:30; the film went out at 12:24, `claude/speed-film` ac13c2b8), "feel free to ping codex for advice" and "also ask codex for advice" (about 11:57; asked, checked and logged on
