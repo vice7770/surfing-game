@@ -8,7 +8,14 @@ Big, in Compress, with the line drive (stick 0.8 s after the stand, 50° along t
 ## Where it stands
 
 **The candidate for the game is the arm `R2p1f`, on the steady foam layer (`?foamLayer=steady`).** It is `B0ta`, the balance on offer, with a planned way into the lean (section 8) that goes no deeper while his weight presses near the edge of his feet (13), leans of 35° standing, 40° in Crouch and 45° in Compress (12),
-his own movements felt at once and every surprise 0.1 s late (14, 16), no knee bend of the balance's own (11) and a gentler rise after the pop-up (12). Its rides are in sections 16 to 21; six Big sets, 208 turns and climbs: 36° in 1.5 s for `B0ta`'s 27° and today's 17°, 1 fall within 2 s, 27 up after 8 s for 23 and 9.
+his own movements felt at once and every surprise 0.1 s late (14, 16), no knee bend of the balance's own (11) and a gentler rise after the pop-up (12). Order 5 (`claude/planned-lean`) puts it into the game as `?waterPicture=plan`, off by default.
+
+| Compress, the steady layer, every sense late | turns and climbs | still up after 8 s: today / `B0ta` / `R2p1f` | turned after 1.5 s | steering at once (0.2 s), still up after 8 s |
+| --- | --- | --- | --- | --- |
+| ten Big sets on today's wave (16, 17, 21) | 336 | 12 / 31 / 31 | 19 / 29 / 37° | 1 / 14 / 27 of 44 |
+| three Big sets on the straight, held wave (23) | 80 | 9 / 17 / 16 | 20 / 30 / 39° | 1 / 8 / 15 of 20 |
+
+It loses 3 of the 12 rides that last today on today's wave and 2 of the 9 on the straight one, and where the stick is held for 2 s it has come round so far that the board goes on into the wave by itself (24). What is left of the slow first turn is the hull, the wave and the width of his feet, not the balance (20, 22).
 The sections before are the way there, with the attempts that didn't stay.
 
 ## 1. Told the truth, the same balance turns two to three times as far in the first second
@@ -404,7 +411,17 @@ Big 1, 2, 7 and 9, none of them used to choose anything above, 128 turns and cli
 | `R2` | 7 / 1 / 4 [+4] / 111 | 5.6 s | 40° | 60° | 0.27 |
 | `R2p1` | 7 / 0 / 4 [+3] / 114 | 5.7 s | 39° | 58° | 0.28 |
 
-**The rides that last today.** Of all 448 turns and climbs on the ten sets 17 last with today's balance. `B0ta` adds 24 and loses 2, `R2p1` adds 28 and loses 4:
+**The final candidate, every sense late, the steady layer, the same four sets:**
+
+| | how they end | mean time up | 1.5 s | 2 s | bar | steering from 0.8 s (31 rides): up after 8 s / mean / down before 2 s |
+| --- | --- | --- | --- | --- | --- | --- |
+| today | 3 / 1 / 7 [+13] / 104 | 5.3 s | 21° | 45° | 0.34 | 4 / 5.0 s / 2 |
+| `B0ta` | 8 / 0 / 2 [+2] / 116 | 5.8 s | 30° | 49° | 0.33 | 18 / 6.7 s / 3 |
+| `R2p1f` | 4 / 0 / 5 [+8] / 111 | 5.6 s | 40° | 61° | 0.27 | **22 / 7.5 s / 0** |
+
+With a stick held for a fixed time it lasts a little less than `B0ta` on sets nobody tuned on, because it has turned further; a surfer who steers stays up longer with it. Of the 3 rides that last today it loses one (Big 2 wave 15, the climb, 6.3 s), `B0ta` none. All ten sets on the steady layer, 336 turns and climbs: 12 / 31 / 31 last, `B0ta` loses 2 of the 12 and `R2p1f` 3.
+
+**The rides that last today**, on the layer as it is. Of all 448 turns and climbs on the ten sets 17 last with today's balance. `B0ta` adds 24 and loses 2, `R2p1` adds 28 and loses 4:
 
 | | down at | turned, next against today | speed then, next against today |
 | --- | --- | --- | --- |
@@ -511,6 +528,64 @@ when he steers that early. `R2p1`'s two early falls are both on sea 3 wave 10, t
 One ride that lasts with `B0ta` ends sooner with it (Big 3 wave 9 left, 5.1 s), 29 the other way round.
 
 On the long recordings (16 s, seas 4 and 2) the same: from 0.2 s to 50° 12.4 and 9.9 s up with `R2p1`, 7.0 and 6.3 with `B0ta`, 3.5 and 4.3 today.
+
+## 22. The rule for his feet by looking ahead, and what the rule costs
+
+Codex's form of the rule (`plan.feet.see`): run the plan and the surfer forward by the picture for 9 ticks at full, half or no pace, then 6 more with nothing but upright asked, and take the fastest pace at which his weight stays on his soles all the way.
+
+**How well the picture sees his feet** (Big 4, sticks from 0.2 and 1 s, 6,400 ticks; `seefit.py`, the row `se` with `SEEROW=on`). The ankles' spring and damper give the moment of now to within 1.2 body weights times cm, with no correction from the contact. Three ticks on it is off by 2.9, and by 2.0 where his weight comes to press
+over 10 cm from the middle line; the place 6 ticks late is off by 1.6 there. In place it misses by 2.0 to 2.3 cm, 3 to 9 ticks on, and the whole band of the rule is 2.5 cm wide. Knowing the push that comes would not help: the moment is what it misses. In the steady part of a turn the place hardly moves (0.5 cm quick swing around 10.7 cm).
+
+**Ridden**, the stick from 0.2 s after the stand to 60° along the wave, Big 4 and 3, 20 rides each, steady layer, every sense late. Codex's score is the rides that have turned 45° by 2.5 s after the stand and are still up at 8 s:
+
+| | score | up after 8 s | down before 2 s | heading at 1.5 / 2 / 2.5 s | lean at 1.5 s |
+| --- | --- | --- | --- | --- | --- |
+| the rule we have, 0.10 to 0.125 m | 4 | 13 | 0 | 19 / 30 / 43° | 31° |
+| looking ahead, five paces and the stopping test (`see3`) | 3 | 13 | 0 | 19 / 30 / 43° | 32° |
+| looking ahead 9 ticks, no stopping test (`see4`) | 7 | 14 | 0 | 21 / 33 / 47° | 33° |
+| no rule at all (`fe99`) | 6 | 14 | 0 | 21 / 33 / 46° | 33° |
+
+With the lean-in to be over by the last tick as well (`see2`) six of eight fall within 2 s. `see4` takes the full pace on 96 % of the ticks, so it is no rule in all but name. From 1 s on the stopping test makes the turn slower (30° for 34° at 2.5 s).
+
+On all four sets of section 21 (44 starts from 0.2 s) the score is 13 with the rule, 7 with the stopping test and 18 without it; up after 8 s 27, 23 and 28.
+
+**The measurement that decides it** (Codex: a slightly faster plan at matched starts, and whether the board then rolls and the path bends more; `deciding.py`, the same 20 starts on Big 4 and 3, the middle of them):
+
+| after the stick | | lean | board's roll | turned | the path has bent | his weight presses at | push, body weights |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.2 s | the rule | 30.4° | 22.6° | 17.5° | 11.4° | | |
+| | no rule | 32.5° | 24.0° | 17.5° | 11.8° | 0.110 m | 1.16 |
+| 1.5 s | the rule | 31.9° | 22.6° | 24.0° | 18.9° | | |
+| | no rule | 33.1° | 23.6° | 25.3° | 20.0° | 0.109 m | 1.10 |
+| 2 s | the rule | 35.7° | 25.8° | 36.5° | 30.7° | | |
+| | no rule | 34.8° | 24.8° | 38.1° | 32.6° | 0.107 m | 1.17 |
+
+So looking ahead is no better than the rule, and **the rule itself costs 1 to 2° of the first two seconds and no more**: what is left of the slow first turn on the steep face is the hull, the wave and the width of his feet (section 20).
+
+## 23. On the straight, held wave
+
+The wave the owner has been offered with `B0ta` (`?canyonLine=straight&canyonHold=on`), with the steady layer, every sense late. Three recorded sets, 14 waves; the layer's own lenses were logged from the live sea and give today's rides back in every number (16, 16 and 20 of as many). Compress:
+
+| | turns and climbs (80): how they end | mean time up | 1.5 s | 2 s | bar | steering from 0.8 s (20): up after 8 s / mean | steering at once (20): the same |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| today | 9 / 0 / 8 [+11] / 52 | 5.4 s | 20° | 37° | 0.35 | 3 / 5.1 s | 1 / 3.9 s |
+| `B0ta` | 17 / 0 / 3 [+1] / 59 | 6.3 s | 30° | 47° | 0.32 | 13 / 6.4 s | 8 / 6.4 s |
+| `R2p1f` | 16 / 0 / 3 [+9] / 52 | 6.1 s | 39° | 59° | 0.27 | **15 / 7.1 s** | **15 / 7.2 s** |
+
+The same picture as on today's wave. Of the 9 rides that last today `B0ta` loses none and `R2p1f` two, both on Big 3 wave 9 with the stick held for 2 s: it has turned 139 and 178° by the end, back into the wave, where today's game turned 34 and 10°.
+
+## 24. Where the board goes once the stick is let go
+
+`after.py`, every turn left or right, the 13 Big sets of sections 16, 17 and 23. After the 1 s stick the board holds the line it has when he is upright again: half a second and two seconds after the release 17 and 16° today, 27 and 25° with `B0ta`, 35 and 32° with `R2p1f` (six sets). After the 2 s stick it depends on where it points by then, with every balance:
+
+| half a second after the release the board points | | rides | it turns on by itself in the next 0.5 / 1 / 1.5 s |
+| --- | --- | --- | --- |
+| 50 to 65° along the wave | today / `B0ta` / `R2p1f` | 21 / 37 / 9 | 3, 3, 14 / 0, 3, 6 / 0, −1, 0° |
+| 65 to 75° | | 22 / 40 / 12 | 2, −2, −1 / 3, 12, 17 / 6, 14, 39° |
+| 75 to 85° | | 14 / 9 / 31 | 7, 17, 14 / 10, 33, 16 / 9, 22, 43° |
+
+Up to about 65° along the wave a released board holds its line. From about 75° on it goes round into the wave by itself, whoever balances, and he loses it there. `R2p1f` is simply there sooner: the 2 s stick that brings today's board to 67° brings this one to 78 to 83°. That is where its falls after 100° come from, and both rides it loses on the straight wave.
+A surfer who lets go at 60° (section 21) doesn't meet it.
 
 ## Limits
 

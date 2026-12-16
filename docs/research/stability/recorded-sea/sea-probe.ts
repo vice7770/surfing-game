@@ -3032,7 +3032,7 @@ function organicMode(): void {
   };
   /** `SLIM=on`: one standing step of a ride, the angles as the `o` row's, deg; the speed as the `f` row's, m/s. */
   const slims = new Map<Rider, Slim>();
-  interface Slim { st: (number | null)[]; h: (number | null)[]; r: (number | null)[]; b: (number | null)[]; v: (number | null)[]; q: (number | null)[]; cm?: number[]; ch?: number[]; ah?: (number | null)[]; sl?: (number | null)[]; px?: (number | null)[]; pz?: (number | null)[]; ld?: (number | null)[]; an?: (number | null)[]; tw?: (number | null)[]; as?: (number | null)[]; cp?: (number | null)[][]; phys?: number[][]; lf?: (number | null)[]; fo?: (number | null)[]; rk?: (number | null)[]; kn?: (number | null)[]; kk?: (number | null)[][] }
+  interface Slim { st: (number | null)[]; h: (number | null)[]; r: (number | null)[]; b: (number | null)[]; v: (number | null)[]; q: (number | null)[]; cm?: number[]; ch?: number[]; se?: (number | null)[][]; ah?: (number | null)[]; sl?: (number | null)[]; px?: (number | null)[]; pz?: (number | null)[]; ld?: (number | null)[]; an?: (number | null)[]; tw?: (number | null)[]; as?: (number | null)[]; cp?: (number | null)[][]; phys?: number[][]; lf?: (number | null)[]; fo?: (number | null)[]; rk?: (number | null)[]; kn?: (number | null)[]; kk?: (number | null)[][] }
   const placeSample = createWaterSample();
   // The foam-steps round: the layer under the board each step (`LENSROW=on`), and at a jump both steps' lenses in the two columns beside it.
   const LENSROW = process.env.LENSROW === 'on';
@@ -3060,7 +3060,7 @@ function organicMode(): void {
   const slimStep = (rider: Rider, steer: number, frame: WaveFrame): void => {
     const rd = rider.session.rider as Any, board = rider.session.board;
     let x = slims.get(rider);
-    if (!x) { x = { st: [], h: [], r: [], b: [], v: [], q: [], ...(rider.script.climb || rider.script.surf || rider.script.line ? { cm: [], ch: [] } : {}), ...(PLACEROW ? { ah: [], sl: [], px: [], pz: [] } : {}), ...(process.env.LOADROW === 'on' ? { ld: [], an: [], tw: [], as: [], cp: [] } : {}), ...(process.env.PHYSROW === 'on' ? { phys: [] } : {}), ...(LEGROW ? { lf: [], fo: [], rk: [], kn: [] } : {}), ...(process.env.KNOCKROW === 'on' ? { kk: [] } : {}) }; slims.set(rider, x); }
+    if (!x) { x = { st: [], h: [], r: [], b: [], v: [], q: [], ...(rider.script.climb || rider.script.surf || rider.script.line ? { cm: [], ch: [] } : {}), ...(PLACEROW ? { ah: [], sl: [], px: [], pz: [] } : {}), ...(process.env.LOADROW === 'on' ? { ld: [], an: [], tw: [], as: [], cp: [] } : {}), ...(process.env.PHYSROW === 'on' ? { phys: [] } : {}), ...(LEGROW ? { lf: [], fo: [], rk: [], kn: [] } : {}), ...(process.env.KNOCKROW === 'on' ? { kk: [] } : {}), ...(process.env.SEEROW === 'on' ? { se: [] } : {}) }; slims.set(rider, x); }
     const side = qa.set(1, 0, 0).applyQuaternion(rd.heading);
     const up = qb.set(0, 1, 0).applyQuaternion(board.orientation);
     x.r.push(r(Math.atan2(up.dot(side), up.y) * DEG, 2));
@@ -3071,6 +3071,12 @@ function organicMode(): void {
     x.q.push(r(rd.balanceReserve, 3));
     x.st.push(r(steer, 3));
     if (LENSROW) lensRow(rider, x as Any, x.v[x.v.length - 1] as number);
+    if (x.se) {
+      // `SEEROW=on`: the look ahead of `plan.feet.see`: the pace it took (-1 none), the place, m, and the push now, the ankles' moment by the spring now, then the places it foresaw 3, 6 and 9 ticks on and at the end, at full pace and at the pace it took.
+      const s = (rd.learner as Any)?.seen as { now: number[]; full: number[]; kept: number[]; go: number } | undefined, at = (p: number[]): number[] => [2, 5, 8, p.length - 1].map((i) => p[i] ?? 0);
+      x.se.push(s ? [s.go, ...s.now, ...at(s.full), ...at(s.kept)].map((z) => r(z, 4)) : []);
+      if (rd.learner) (rd.learner as Any).seen = undefined;
+    }
     if (x.lf && x.fo && x.rk && x.kn) { x.lf.push(r(rd.leg.force / (rd.mass * G), 2)); x.fo.push(r(-rd.leg.rest, 4)); x.rk.push(r(rd.rdClock, 3)); x.kn.push(r(rd.human.knees, 3)); }
     // `KNOCKROW=on`: what the foam did in the step before to the roll's and the lean's rates, deg/s, and what of both the senses do not say yet.
     if (x.kk) { const l = rd.learner as Any, k = l?.knock as number[] | undefined, q = l?.hidden as number[] | undefined; x.kk.push([k ? r((k[1] ?? 0) * DEG, 1) : null, k ? r((k[3] ?? 0) * DEG, 1) : null, q ? r(q[1] * DEG, 1) : null, q ? r(q[3] * DEG, 1) : null, ...(l?.missed ? [1, 3, 4, 6].map((i) => r((l.missed as number[])[i] * DEG, 1)) : [])]); }
@@ -3240,6 +3246,9 @@ function organicMode(): void {
       const c = (session.rider as Any).contact, fc = c.force as { x: number; y: number; z: number };
       learner.press = standing ? c.centreOfPressure.x : 0;
       learner.push = standing ? Math.hypot(fc.x, fc.y, fc.z) / ((session.rider as Any).mass * 9.81) : 1;
+      // The part of that push square to the deck, and his weight, N, for a pace that looks ahead (`plan.feet.see`).
+      const up = qa.set(0, 1, 0).applyQuaternion(session.board.orientation);
+      learner.weight = (session.rider as Any).mass * 9.81; learner.normal = standing ? (fc.x * up.x + fc.y * up.y + fc.z * up.z) / learner.weight : 1;
     }
     if (rider.v.pol?.curved?.plan?.after && learner) { const rd = session.rider as Any; learner.settled = standing && rd.phase === 'standing' ? Math.min(1, rd.phaseTime / Math.max(1e-6, rd.phaseDuration)) : 0; }
     if (knocks && rider.v.pol?.curved?.knocks && learner && standing && session.rider.attached) {

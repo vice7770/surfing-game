@@ -19,6 +19,7 @@ const DEG = 180 / Math.PI, STEP = 1 / 60;
 const PRESS_SIDE = -1;
 /** The water of a steady turn, for `net.level`: what `netTurn` is asked for when the moment's own water has no steady turn. */
 const LEVEL: Record<string, number> = { vy: -0.3, al: -2, cs: 0, sl: 2, nose: 0, wet: 0.22, pr: 0, lf: 0 };
+export interface Feet { from: number; to: number; ahead?: number; hold?: number; late?: number; see?: { run: number; stop: number; most: number; paces?: number[]; fall?: boolean; brake?: boolean; /** Only written down: the pace stays the one of `from` and `to`. */ log?: boolean } }
 export interface Curved {
   /** The board's roll, deg, then at each the accelerations, deg/s^2, and the slip's rate, deg/s, toward the turn. Read between; held past the last. */
   at: number[]; roll?: number[]; lean?: number[]; turn?: number[]; slip?: number[];
@@ -115,8 +116,11 @@ export interface Curved {
    * he leans to, not at all from the second (the sole's edge is 0.13 m off), straight between; the felt place is the last step's (`press`, put on the controller before it runs). The way out is never slowed.
    * As an object: `from` and `to` the same two distances; `ahead`, s: the place is reckoned for feet that go on getting lighter as they do now for that long; `hold`: past `from` the plan also comes back toward
    * where he is, by up to that share of the way a tick; `late`: he feels the place and the push that many ticks after they are so.
+   * `see`: the pace by looking ahead (Codex's form of the rule), in place of `from` and `to`. For each of `paces`, the fastest first, the plan and the rider are run forward by the picture with its law: `run` ticks with
+   * the plan at that pace and the balance's own gains, then `stop` more with nothing but upright asked. The ankle's spring and damper give where his weight will press, from the last place and push he felt; the pace counts if that
+   * stays within `most` m of the middle line all the way and, with `brake`, he no longer leans in at the end. `fall`: the push he felt goes on changing as it did over the four ticks before (only downward). None counts: no deeper this tick.
    */
-  plan?: { lean: number; cost: [number, number]; rate?: number; out?: 'own'; by?: [number, number]; after?: [number, number]; feet?: [number, number] | { from: number; to: number; ahead?: number; hold?: number; late?: number } };
+  plan?: { lean: number; cost: [number, number]; rate?: number; out?: 'own'; by?: [number, number]; after?: [number, number]; feet?: [number, number] | Feet };
   /**
    * The senses are of now except for what the whitewater does to him: that reaches them 0.1 s late (`knock.ts`). `true`: what it did each tick, taken from two copies of the ride, with and without the
    * foam; `word`: while the foam is on the board, all that the balance's own picture did not foresee (the game could reckon this one by itself). Each is carried on by the picture until it is felt.
@@ -254,7 +258,7 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
   let way: number[] | undefined;
   /** For `plan.feet`: the push of his feet a tick ago, body weights, and how fast it changes, followed over four ticks. */
   let pushed: number | undefined, lighter = 0;
-  const felt: [number, number][] = [];
+  const felt: [number, number, number, number[]][] = [];
   const use = c.use ?? ['filter', 'forecast', 'aim'];
   // `knocks`: what the foam did in each of the last six ticks, newest last, and the picture's word for this tick's ten.
   const hits: number[][] = []; let word: ((sent: readonly number[]) => number[]) | undefined;
@@ -414,7 +418,7 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
     if (given.plan?.feet) {
       // `late`: he feels where his weight presses, and how hard, that many ticks after it is so, whether he leans or not.
       const late = Array.isArray(given.plan.feet) ? 0 : given.plan.feet.late ?? 0;
-      felt.push([(this.press as number | undefined) ?? 0, (this.push as number | undefined) ?? 1]); while (felt.length > late + 1) felt.shift();
+      felt.push([(this.press as number | undefined) ?? 0, (this.push as number | undefined) ?? 1, (this.normal as number | undefined) ?? 1, xh.slice(0, n)]); while (felt.length > late + 5) felt.shift();
     }
     if (given.plan) {
       const wanted = Math.abs(bankAsked) > 1e-6;
@@ -422,6 +426,43 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
       if (way) {
         const w = (this.weights ?? DEFAULT_WEIGHTS) as DesignWeights, at = way;
         const bend = slope(c, steady.x, speed, share), to = (k: number[][]): number[] => [0, 1].map((q) => { let s = steady.u[q]; for (let j = 0; j < n; j += 1) s -= k[q][j] * (at[j] - steady.x[j]); return s; });
+        // `plan.feet.see`: the plan and the rider run forward at each pace, the fastest that keeps his weight on his soles.
+        const ahead = (me: Any, see: NonNullable<Feet['see']>, side: number, from: readonly number[], now: readonly number[], then: [number, number, number, number[]], before: [number, number, number, number[]]): number => {
+          const W = (me.weight as number | undefined) ?? 716.13, plan = given.plan!, own = gainsOn(d, bend, w), fast = gainsOn(d, bend, { ...w, stateScale: w.stateScale.map((z, i) => (i === 2 ? z * plan.lean : i === 3 ? z * (plan.rate ?? 1) : z)), commandScale: plan.cost } as DesignWeights);
+          const in01 = (z: number): number => Math.max(0, Math.min(1, z)), clamp = (u: number[]): number[] => [Math.max(low, Math.min(high, u[0])), Math.max(-limits.twist, Math.min(limits.twist, u[1]))];
+          const step = (x: readonly number[], u: readonly number[]): number[] => { const m = missing(c, x, speed, share); return (d.phi as number[][]).map((row, i) => { let s = d.gamma[i][0] * u[0] + d.gamma[i][1] * u[1] + m[i]; for (let j = 0; j < n; j += 1) s += row[j] * x[j]; return s; }); };
+          const law = (k: number[][], x: readonly number[], r: readonly number[], u: readonly number[]): number[] => [0, 1].map((q) => { let s = u[q]; for (let j = 0; j < n; j += 1) s -= k[q][j] * (x[j] - r[j]); return s; });
+          const wants = (a: readonly number[]): number[] => {
+            const deep = side * a[2] * DEG, ask = side * steady.x[2] * DEG, part = plan.out === 'own' ? Math.min(in01((ask + 8 - deep) / 4), in01((deep + 5) / 4)) : 1;
+            const q = law(fast, a, steady.x, steady.u), o = part < 1 ? law(own, a, steady.x, steady.u) : q; return clamp(q.map((z, i) => o[i] + part * (z - o[i])));
+          };
+          // What the ankles press with, body weights times m, toward the side he leans to; the last felt place and push put it right.
+          const spring = (x: readonly number[]): number => (side * (800 * (x[2] - x[0] - x[8]) + 80 * (x[3] - x[1]))) / W;
+          const base = side * PRESS_SIDE * then[0] * then[2] - spring(then[3]), less = see.fall ? Math.min(0, (then[2] - before[2]) / 4) : 0, late = felt.length - 1 - felt.indexOf(then);
+          const part = (me.share as number | undefined) ?? 1, today = me.today as number[] | undefined, none = new Array<number>(n).fill(0);
+          let best = 0, said: number[] = [], kept: number[] = [], load: number[] = [], found = false;
+          for (const g of see.paces ?? [1, 0.5, 0]) {
+            let a = from.slice(), x = now.slice(), ok = true; const places: number[] = []; load = [];
+            for (let k = 1; k <= see.run + see.stop; k += 1) {
+              let u: number[];
+              if (k <= see.run) {
+                const v2 = wants(a), b = step(a, v2), r = a.slice();
+                if (g < 1 && side * (b[2] - a[2]) > 0) { for (let i = 0; i < n; i += 1) b[i] = a[i] + g * (b[i] - a[i]); r[1] *= g; r[3] *= g; }
+                u = law(own, x, r, v2); a = b;
+              } else u = law(own, x, none, [0, 0]);
+              u = clamp(u); if (today && part < 1) u = u.map((z, i) => today[i] + part * (z - today[i]));
+              x = step(x, u);
+              const N = Math.max(0.2, then[2] + less * (late + k)), place = (base + spring(x)) / N; places.push(place); load.push(spring(x));
+              if (Math.abs(place) > see.most) ok = false;
+            }
+            if (see.brake && side * x[3] > 0) ok = false;
+            if (g === 1) said = places;
+            kept = places;
+            if (ok) { best = g; found = true; break; }
+          }
+          me.seen = { now: [side * PRESS_SIDE * felt[felt.length - 1][0], felt[felt.length - 1][2], spring(now)], full: see.log ? load : said, kept, go: found ? best : -1 };
+          return best;
+        };
         const v = to(gainsOn(d, bend, { ...w, stateScale: w.stateScale.map((z, i) => (i === 2 ? z * given.plan!.lean : i === 3 ? z * (given.plan!.rate ?? 1) : z)), commandScale: given.plan.cost } as DesignWeights));
         if (given.plan.out === 'own' || given.plan.by || given.plan.after) {
           const side = Math.sign(bankAsked) || Math.sign(at[2]) || 1, in01 = (z: number): number => Math.max(0, Math.min(1, z)), deep = side * at[2] * DEG, ask = side * steady.x[2] * DEG, by = given.plan.by;
@@ -433,13 +474,17 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
         const m = missing(c, at, speed, share);
         way = (d.phi as number[][]).map((row, i) => { let s = d.gamma[i][0] * v[0] + d.gamma[i][1] * v[1] + m[i]; for (let j = 0; j < n; j += 1) s += row[j] * at[j]; return s; });
         if (given.plan.feet && wanted) {
-          const side = Math.sign(bankAsked), f = Array.isArray(given.plan.feet) ? { from: given.plan.feet[0], to: given.plan.feet[1] } as { from: number; to: number; ahead?: number; hold?: number; late?: number } : given.plan.feet;
-          const load = Math.max(0.2, felt[0][1]);
+          const side = Math.sign(bankAsked), f: Feet = Array.isArray(given.plan.feet) ? { from: given.plan.feet[0], to: given.plan.feet[1] } : given.plan.feet;
+          const then = felt[Math.max(0, felt.length - 1 - (f.late ?? 0))], load = Math.max(0.2, then[1]);
           lighter += ((load - (pushed ?? load)) / STEP - lighter) * 0.25; pushed = load;
-          let out = side * PRESS_SIDE * felt[0][0];
+          let out = side * PRESS_SIDE * then[0];
           if (f.ahead) out = (out * load) / Math.max(0.3, load + Math.min(0, lighter) * f.ahead);
           // Feet that carry less than a third of his weight can't press the rail, wherever it stands: no deeper (no ride has met it yet).
-          const go = felt[0][1] < 0.3 ? 0 : Math.max(0, Math.min(1, (f.to - out) / (f.to - f.from)));
+          let go = then[1] < 0.3 ? 0 : Math.max(0, Math.min(1, (f.to - out) / (f.to - f.from)));
+          if (f.see) {
+            const pace = ahead(this, f.see.log ? { ...f.see, paces: [go] } : f.see, side, at, xh, then, felt[Math.max(0, felt.length - 5 - (f.late ?? 0))]);
+            if (!f.see.log) go = then[1] < 0.3 ? 0 : pace;
+          }
           // Slower along the same way: the places move on by that share, and the two rates shown to the balance are that share of the plan's.
           if (go < 1 && side * (way[2] - at[2]) > 0) { way = way.map((z, i) => at[i] + go * (z - at[i])); ref.x[1] *= go; ref.x[3] *= go; }
           if (go < 1 && f.hold && side * (way[2] - xh[2]) > 0) { const come = f.hold * (1 - go); way = way.map((z, i) => z + come * (xh[i] - z)); }

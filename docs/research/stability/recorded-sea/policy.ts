@@ -345,6 +345,7 @@ export function attachPolicy(rider: object, policy: Policy): void {
         args[3] = asked;
       }
       if (policy.speedLate) { speeds.push(args[1] as number); while (speeds.length > policy.speedLate + 1) speeds.shift(); args[1] = speeds[0]; }
+      next.share = w; next.today = a;
       const b = nextTick.apply(next, args).slice();
       const u = w === 0 ? a : a.map((v, q) => v + w * (b[q] - v));
       for (const c of [old, next]) {
