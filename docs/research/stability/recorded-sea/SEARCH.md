@@ -2874,7 +2874,7 @@ If all three hold in Crouch, the pump in the owner's own hand does what the auto
 | Crouch: no press, with the stick, 0.3 s after | 12, 9, 12 | 5.62, 5.41, 5.68 | 0, 1, 0 | 31, 30, 34° |
 | tall: no press, with the stick, 0.3 s after | 7, 11, 15 | 5.33, 5.24, 5.42 | 3, 7, 8 | 30, 39, 46° |
 
-- **Crouch passes with the press 0.3 s after the stick**, line 1 exactly at its edge. But the sentence under the lines promised too much: the press brings back 6 of the 12 rides, not all of them. With the game's balance the same press gives nothing: the board turns only 3° further.
+- **Crouch passes with the press 0.3 s after the stick**, line 1 exactly at its edge. But the sentence under the lines promised too much: the press brings back 6 of the 12 rides, not all of them. The 6 are on 6 different waves of seeds 1, 4 and 5; 11 rides last at least 0.25 s longer and 5 shorter, 0.1 s longer on average. With the game's balance the same press gives nothing: the board turns only 3° further.
 - **Standing tall passes lines 1 and 3 and misses line 2:** 6 falls at speed where there was 1. The board is on the slope in 31 rides for 9, but fewer of them last from there (13 of 31, against 17 of 23 in Crouch).
 - So the knees stay still in a stance, as the order has them. What it costs in a short Crouch turn is 12 rides of 72, and half of that is in the owner's own hand. The other way to the same place is the stick: a surfer who steers to 40 or 50° along the wave keeps 37 of 72 in Crouch (section 47).
 
