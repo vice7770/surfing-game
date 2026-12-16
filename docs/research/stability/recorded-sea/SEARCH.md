@@ -1747,3 +1747,57 @@ Beside it, for what it tells of slow boards: today's and `N35` on Medium seas 1 
 **`N35h`** and **`N30kh`**: `N35` and `N30k` with the speed counting on the way in alone (none of it under 6.5 m/s, all of it from 8; what has come in stays until the turn is over; `tall.keep` in `policy.ts`). `N30h`, the same of `N30`, is told.
 The lines stay as they are. **What I expect:** 24 early falls, and 12 and 13 balance falls: both pass, `N30kh` with the further turn.
 **If one passes,** the fewest early and balance falls together go on; with a tie the further turn at 1.0 s. Today's on seas 7 to 10 is ridden in the meantime.
+
+### What the third set said (06:51 UTC): `N35h` passes step 1
+
+| 80 turns and climbs, seas 4 and 5, standing tall | today | **`N35h`** | `N30kh` | `N30h` | line |
+| --- | --- | --- | --- | --- | --- |
+| balance falls (run-aways) | 27 (19) | **11 (1)** | 17 (2) | 8 (0) | 13 (4) |
+| falls before 2 s | 24 | **24** | 24 | 24 | 26 |
+| stalls / up after 8 s | 27 / 1 | 38 / 6 | 32 / 7 | 45 / 2 | |
+| 1 s turn against today's at 1.0 / 1.5 / 2.0 s | | **−0.4 / +9.7 / +11.8°** | +1.9 / +12.3 / +14.0 | −2.2 / +6.2 / +6.2 | −1 / 0 |
+| 25° round: sooner by / speed there | | **0.18 s / +0.35** | 0.22 / +0.29 | 0.13 s / +0.25 m/s | not slower |
+| *told:* 2 s turn at 2.5 / 3.0 s | | −11 / −10° | −9 / −22 | −31 / −18 | |
+
+- **`N35h` meets every line** and goes on. `N30kh` has four more balance falls than `N30k`, all to the right, so I was wrong about it. `N30h` turns late.
+
+### Step 2's lines in numbers (written 06:51 UTC, before `N35h` rides these seas)
+
+Today's surfer standing tall on seas 6 to 10, 208 rides: 65 balance falls (41 run-aways), 52 falls before 2 s, 90 stalls, 1 up after 8 s. So `N35h` may have **at most 32 balance falls, 10 run-aways and 55 falls before 2 s,** with the turn's and the speed's lines as before.
+Beside it ride step 3 (Medium 1 and 3, Practice 1 and 2) and step 4 (the steering surfer in Compress, seas 1 to 5), and Snap on seas 4 and 5 (`Q`, `J`), which has to come out step for step as `B0ta`'s.
+
+### Steps 2 to 4 (06:58 UTC): `N35h` meets every line
+
+**Step 2, the five seas no arm standing tall had seen (6 to 10, 208 rides):**
+
+| standing tall | today | **`N35h`** | line |
+| --- | --- | --- | --- |
+| balance falls (run-aways) | 65 (41) | **22 (2)** | 32 (10) |
+| falls before 2 s | 52 | **51** | 55 |
+| stalls / up after 8 s | 90 / 1 | 127 / 6 | |
+| 1 s turn at 1.0 / 1.5 s; ride by ride at 1.0 / 1.5 / 2.0 s | 15.0 / 29.6° | 15.4 / 38.6°; **+0.1 / +8.0 / +8.1** | −1 / 0 |
+| 25° round: sooner by / speed there | | **0.17 s / +0.21 m/s** | not slower |
+| rides worse by the stability report's rule (stopped lasting / balance fall 0.25 s sooner) | | **0 / 0** | |
+| *told:* the middle ride lasts | 3.4 s | 4.6 s | |
+| *told:* 2 s turn at 1.5 / 2.0 / 2.5 / 3.0 s, pairs still up | | +8 / −12 / −20 / −21° | |
+
+- **What it costs:** the second half of a turn held for 2 s. Two seconds after the stick today's board is 73° round and `N35h`'s 55 (28 pairs). Today's gets there at 54° of lean, and 30 of its 64 long turns fall off balance (7 of `N35h`'s).
+
+**Step 3, smaller waves, the middle ride's length against today's (line: no group more than 0.15 s shorter):**
+
+| | 1 s turn | 2 s turn | climbs | balance falls, today / `N35h` |
+| --- | --- | --- | --- | --- |
+| Medium 1 | +0.31 s | +0.55 | +0.19 | 14 / **9** (both seas, 80 rides) |
+| Medium 3 | +0.39 | +0.25 | +0.04 | |
+| Practice 1 | +0.30 | +0.33 | −0.08 | 11 / 17 (both seas, 88 rides) |
+| Practice 2 | −0.10 | +0.07 | +0.42 | |
+
+- It passes. **On Practice there are 6 more balance falls,** and 9 rides fall off balance 0.25 s or more sooner. The boards there are at 4 to 7 m/s.
+
+**Step 4, the steering surfer in Compress (seas 1 to 5, 120 rides):** up after 8 s 57 with and without it, before 2 s 27 and 28, 106 of 120 rides end on the same step.
+**Snap** (`Q` and `J`, seas 4 and 5, 20 rides): every step is `B0ta`'s.
+
+### One more look, told and no line (registered 06:58 UTC): a surfer who steers the whole time, standing tall
+
+The turns above let go of the stick and never steer again. Neither `U` nor any other steering drive has been ridden standing tall, with any balance. So: the line drive (`line0.8-40-4`, `line0.8-50-4`, both sides) with no stance held, seas 1 to 10, 224 rides each, today's and `N35h`; and the same on Medium 1 and 3 and Practice 1 and 2.
+**What I expect:** today's is up after 8 s on fewer than 15 of 224, `N35h` on 40 to 60, with the same falls before 2 s. If `N35h` is not better here, it does not go into the game, whatever the turns say.

@@ -12,7 +12,7 @@
 //   (6) `FORK=on` (with `RIDE_SEA`): one rider paddles in for every ride that takes the same switches, and each ride goes on from
 //       a copy of it made on the step the pop-up is asked (`fork.ts`). Nothing a drive or a setting changes comes before that.
 //   (8) The stance table's drives, `way:normal:<drive>` and `way:medium:<drive>`: `hisway:<drive>` with no stance or with Crouch held. `&only=` `NL`, `NT`, `NC` are the normal stance's 2 s stick,
-//       1 s stick (four) and climbs; `KL`, `KT`, `KC` Crouch's.
+//       1 s stick (four) and climbs; `KL`, `KT`, `KC` Crouch's. The line and surf drives (10, 11) too, by their names in `SURF`: `way:normal:line0.8-50-4L`.
 //   (9) The steep wave (claude/steep-ride): `seaRecord.ts` keeps the steep part's lanes; `PLACEROW=on` (with `SLIM=on`) adds to the ride's row, for
 //       every standing step, the metres ahead of the crest (`ah`, null where the wave frame is not valid), the water's steepness under the
 //       board (`sl`, deg, the surface's whole slope at the board's centre of mass) and the board's place (`px`, `pz`, m). `&only=A` is the
@@ -751,7 +751,7 @@ function parseScriptBase(name: string): Omit<Script, 'shape'> {
   const rel = /^release(0|0\.2|0\.4|0\.6)(?::(left|right))?$/.exec(name);
   if (rel) return { name, stance: 'compress', steer: rel[2] === 'left' ? 1 : rel[2] === 'right' ? -1 : 0, trim: 'release', twin: false, letGo: Number(rel[1]) };
   // The recorded sea (header, 8): the stance table's drives, `hisway`'s trim and stick in the normal stance or in Crouch.
-  const wayMatch = /^way:(normal|medium):(left|right|rev|revR|climb|climb1)$/.exec(name);
+  const wayMatch = /^way:(normal|medium):(left|right|rev|revR|climb|climb1|(?:line|surf).+)$/.exec(name);
   if (wayMatch) return { ...parseScriptBase(`hisway:${wayMatch[2]}`), name, stance: wayMatch[1] === 'normal' ? 'none' : 'crouch' };
   // The recorded sea (header, 13): his way with Snap held in the middle of the turn, from t s after the stick for d s: `snapin0.3-0.5:left`.
   const snapMatch = /^snapin(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?):(left|right)$/.exec(name);
