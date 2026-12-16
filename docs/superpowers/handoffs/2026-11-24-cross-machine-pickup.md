@@ -5,6 +5,51 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-16, about 02:10 UTC (the orchestration): the riding has its first design that holds on every sea tried, on the test
+  bench; the straight wave is built behind a switch; the steep wave's foam wall is gone on five seas.** Nothing in his build changes
+  (6d5a163c). His words at about 00:19 UTC: "usage is good, continue".
+  - **The new balance, `H1`** (the surfer track, `claude/recorded-sea` 504da7b1, `docs/research/stability/recorded-sea/SEARCH.md`
+    sections 15 to 19). It knows how the water answers a rolled board, with one fitted law for each stance, and asks for at most 45° of
+    lean in Compress and 40° in Crouch, less as the board slows (35° at 8.5 m/s and under).
+    - Compress, five Big seas, 240 rides: balance falls 46 today, 10 with it. It turns 25° in the first 1.5 s against 21°, with no speed
+      lost. Crouch, 80 rides: 14 falls, 7 with it. Standing tall stays today's balance, ride for ride.
+    - `H1k` is the same with a quicker trunk: 25 falls, 31° in 1.5 s, 0.1 m/s slower after a turn. It is for the owner to compare.
+    - It rides five more seas now that nobody has used. The design is fixed whatever they say.
+    - Its place in the game is `?waterPicture` (`claude/water-picture` ec78c959, an earlier version; `H1` goes in next). He tries it on
+      5193 only at his word.
+  - **A test surfer who steers all the time** (the orchestration; `claude/steep-ride` 02fea75c,
+    `docs/research/stability/recorded-sea/line-drive/README.md`). The stick steers the board's path, at most 40 or 50° along the wave, so that he keeps pace with the
+    crest. Tuned on seas 1 and 4 only. The same 120 rides on five seas:
+
+    | | today | `H1` | `H1k` |
+    | --- | --- | --- | --- |
+    | still up after 8 s | 7 | 49 | 49 |
+    | get their speed back after the turn | 12 | 40 | 44 |
+    | fall between 2 and 8 s | 83 | 43 | 40 |
+    | fall before 2 s | 30 | 28 | 31 |
+
+    - Whole cycles come out of it: drop, turn along the wave, back up near the top, drop again and back to 9 to 10 m/s. On two seas recorded
+      for 16 s (48 rides each): the median time up is 4.7 s today, 7.7 with `H1`, 9.5 with `H1k`. A second drop on 7, 24 and 26 rides,
+      a third on 0, 4 and 8. To the open side alone, at most 50° along the wave, 12 waves: 4.3 s today, 12.8 with `H1`.
+    - The owner has the picture of one of these rides, today's beside the new one.
+    - Six waves of the 30 throw him right after he stands, with every balance. That is the stand, not the riding.
+    - **What fells him now:** with today's balance 20 falls come fast in the turn; with `H1` none. 34 of `H1`'s 43 are a board that has
+      slowed to 3 to 6 m/s on the flat, most of them as the wave catches it. He loses about 2 m/s each second out there. So the next
+      question is the speed, not the turn: less time on the flat, and a slow board that survives the wave's arrival.
+    - Tried and closed: leaning square to the water's slope when the board is slow (no gain, seas 1 and 4). A drive that steers the
+      nose instead of the path makes its own falls.
+  - **The straight wave** (`claude/straight-wave`, the build 950179ed): `?canyonLine=straight`, off by default. The two outer sandbars run on
+    to the map's edges and the deep lanes beside them go. It is two lengths in the bed. Off, the sea is his build's, number for number.
+    The design's review (0efab103) closed the flatter sandbar: the swell's own tilt stays in that wave, and its foam goes out halfway in.
+    The lines on five seas and the films are being made.
+  - **The steep wave, checkpoint 2, part A** (`claude/canyon-pocket` 2e0b4ff8): where two pieces of foam meet, the foam's lower edge no
+    longer stands as a wall. The largest step between two columns is 0.9 m, from 6.1 to 6.5 m, on the builder's three seas. The orchestration
+    read two more, seeds 4 and 5: 0.9 m on both. For a fifth of a second a new piece still shows as a flat sheet with a hard edge.
+    That goes to part C, where the sea waits to break until the foam is near.
+  - **The steep wave on the test bench:** on sea 1 it changes nothing for a rider who paddles in. He is 8 to 10 m ahead of it 2 s after he
+    stands.
+  - **Not checked:** the frame rate of the lip, the steep part and the straight bed; the new balance on Practice and Medium.
+  - **Usage at 01:54 UTC:** 50 % of all models, 64 % of Fable. The next reset is 22 December, 14:00 UTC.
 - **Status, 2026-12-15, about 23:50 UTC (the orchestration): the steep wave's checkpoint 1 is reviewed and the owner has its film;
   its builder has the next order. The pump fix is not offered.** Nothing in his build changes (6d5a163c).
   - **The steep wave** (`claude/canyon-pocket` 07082b0a; the review is
