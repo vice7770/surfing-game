@@ -2854,7 +2854,7 @@ It is the old finding again (section 30's and the orchestration's: the board com
 2. balance falls by rule 9 no more than without the press plus 2, and before 2 s no more plus 2;
 3. turned 1.5 s after the stick no less than without it.
 
-If all three hold in Crouch, a press in the owner's own hand gives back about half of what the still knees cost there. I expected 1 and 3 to hold in Crouch with `pressin0.3-0.7`; standing tall I didn't know (R2 takes the legs through 0.3 m and back).
+If all three hold in Crouch, the pump in the owner's own hand does what the automatic bend does, and the still knees cost nothing that can't be had back. I expect 1 and 3 to hold in Crouch with `pressin0.3-0.7`; standing tall I don't know (R2 takes the legs through 0.3 m and back).
 
 **What they said (20:29 UTC; 288 rides a balance, `tools/press48.py`):**
 
@@ -2874,8 +2874,8 @@ If all three hold in Crouch, a press in the owner's own hand gives back about ha
 | Crouch: no press, with the stick, 0.3 s after | 12, 9, 12 | 5.62, 5.41, 5.68 | 0, 1, 0 | 31, 30, 34° |
 | tall: no press, with the stick, 0.3 s after | 7, 11, 15 | 5.33, 5.24, 5.42 | 3, 7, 8 | 30, 39, 46° |
 
-- **Crouch passes with the press 0.3 s after the stick**, line 1 exactly at its edge. With the game's balance the same press gives nothing: the board turns only 3° further.
+- **Crouch passes with the press 0.3 s after the stick**, line 1 exactly at its edge. But the sentence under the lines promised too much: the press brings back 6 of the 12 rides, not all of them. With the game's balance the same press gives nothing: the board turns only 3° further.
 - **Standing tall passes lines 1 and 3 and misses line 2:** 6 falls at speed where there was 1. The board is on the slope in 31 rides for 9, but fewer of them last from there (13 of 31, against 17 of 23 in Crouch).
-- So the knees stay still in a stance, as the order has them. What it costs in a short Crouch turn is 12 rides of 72, and the owner's own press brings back 6. The other way to the same place is the stick: a surfer who steers to 40 or 50° along the wave keeps 37 of 72 in Crouch (section 47).
+- So the knees stay still in a stance, as the order has them. What it costs in a short Crouch turn is 12 rides of 72, and half of that is in the owner's own hand. The other way to the same place is the stick: a surfer who steers to 40 or 50° along the wave keeps 37 of 72 in Crouch (section 47).
 
 The bench's change (`HEAVEROW`, `pressin`) is kept as [`landing-press.patch`](landing-press.patch), to be laid on claude/planned-lean 6fa61c1fc, where these rides were made; that branch isn't touched.
