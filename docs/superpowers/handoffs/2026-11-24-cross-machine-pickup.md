@@ -7,7 +7,7 @@
   dark wedge fix (2026-12-03). There are no PRs.
 - **Status, 2026-12-16, 11:16 UTC (the surfer track): Codex has read the physics and ten open decisions, as the owner asked. The three extra pieces are built and checked: they can't go in together, and
   standing tall goes first.** Nothing in the owner's build changes (6d5a163c), and the offer of `?waterPicture=on` is as it was.
-  - **Codex, two rounds** (consult log, `claude/the-record` f4db8fed, with our checks and all three views beside each other). It would keep the new balance as the design to work on, and not make it the default before the 3 lost rides are back
+  - **Codex, two rounds** (consult log, `claude/the-record` 4f55bdc6, with our checks and all three views beside each other). It would keep the new balance as the design to work on, and not make it the default before the 3 lost rides are back
     unless the owner makes an exception. A quicker turn comes from planning the movement. The senses of now save falls: a surfer feels their own movements at once, only surprises stay 0.1 s late. Leave the balance's own knee bend out. Lean 35° standing tall, 40° in
     Crouch, 45° in Compress. Don't cut the water's drag. It found three mistakes of ours, all corrected.
   - **The three pieces** (`claude/water-picture` 41c1294e, each a switch, off by default): in the game 853 of 853 rides come out as on the bench, 1,433 tests pass, and with the switches off nothing changes. All three together in the stability report (254 rides): 52 readings
@@ -20,7 +20,8 @@
   - **The whitewater** (section 38): its water runs along with the board, so the push that holds the board up and to the side halves within 0.2 s. No shove, and right physics. It ends 14 of 176 steering rides with the new balance. The answer is a brace before the foam
     comes: the surfer track takes it, once `claude/foam-steps` is reviewed.
   - **The hand in the water** (section 39) saves rides on one side only, where it touches. On both sides it halves the run-aways on small waves (19 → 11 of 42) and makes the rides 0.2 s longer. No switch by itself.
-  - **Riding now:** the balance's forecast with each tick's own picture (section 40), for the early falls at the foam's edge.
+  - **Ridden and closed:** the balance's forecast with each tick's own picture (section 40). On ten Big seas it saves 4 of the 14 early falls at the foam's edge and loses 4 rides that lasted, so it misses two of its four lines.
+  - **Riding now:** where the foam's edge is at every step, and what separates the rides that survive it from those that don't. It is the first measurement for the brace.
   - **Corrected:** 118 rides newly last on the bench with `on`, not 103. At the same point of a turn `on` is 0.17 s sooner and 0.3 m/s faster than today, not 0.25 s and 0.4.
 - **Status, 2026-12-16, about 10:30 UTC (the orchestration): the build on offer is fully checked and still waits for the owner's answer. On the bench the next balance holds in all three
   stances. What threw the surfer out of a quick turn was a knee bend nobody asked for.** Nothing in the owner's build changes (6d5a163c), nor on main (5e7ee931).
