@@ -16,13 +16,13 @@
     | --- | --- | --- | --- |
     | turns and climbs, Compress, 208 rides: up after 8 s / down before 2 s / off balance later [past 100° of turn] / out of speed | 9 / 0 / 32 [+20] / 147 | 23 / 0 / 18 [+6] / 161 | 27 / 1 / 9 [+10] / 160 |
     | … heading 1.5 and 2 s after the stick | 17°, 37° | 27°, 43° | 36°, 55° |
-    | full stick along the wave from 0.2 / 1 / 2 s after the stand, 44 rides each: up after 8 s | 1 / 0 / 0 | 14 / 7 / 1 | 27 / 17 / 6 |
+    | full stick along the wave from 0.2 / 1 / 2 s after the stand, 44 rides each: up after 8 s | 1 / 0 / 0 | 14 / 6 / 1 | 27 / 17 / 6 |
     | the owner's pump (Crouch held, Compress pulsed), 22 rides: the second pump reaches both stances | 1 | 0 | 20 |
     | Crouch, 72, and standing tall, 48: middle time up | 5.0 and 4.7 s | 5.7 and 4.7 s | 5.8 and 6.1 s |
 
-    Known losses: of the 10 turns and climbs that last today it ends 3 sooner, the same 3 as the one on offer; two Snap rides of 30 end sooner by the gentler rise; on small waves it is at 45° 0.4 s sooner and rides 0.1 to 0.3 s less than the one on offer.
-  - **Order 5** (`claude/planned-lean` 989f3048, `docs/research/stability/water-picture/BRIEF-5.md`) ports it as `?waterPicture=plan`, `?standRise=gentle` and `?balanceKnees=off`, all off by default. The branch is `claude/foam-steps` 151acdee with `claude/water-picture` 41c1294e merged in, and the bench beside it.
-    The surfer track dispatches and reviews it.
+    Known losses: of the 9 turns and climbs that last today it ends 2 sooner, the same 2 as the one on offer (corrected 13:33 after Codex's review; 10 and 3 stood here); two Snap rides of 30 end sooner by the gentler rise; on small waves it is at 45° 0.4 s sooner and rides 0.1 to 0.3 s less than the one on offer.
+  - **Order 5** (`claude/planned-lean` 1f7923e9, `docs/research/stability/water-picture/BRIEF-5.md`, corrected after Codex read it against the bench) ports it as `?waterPicture=plan`, `?standRise=gentle` and `?balanceKnees=off`, all off by default. The branch is `claude/foam-steps` 151acdee with `claude/water-picture` 41c1294e merged in, and the bench beside it.
+    The surfer track dispatched it at 13:29 and reviews it.
   - **The lost speed.** The face is steep only from 1 to 6 m ahead of the crest. A surfer who hasn't turned by about 1.5 s after the stand is out on the flat, where the board loses 1.5 to 2 m/s every second, as a real one would. Codex agrees and would cut nothing from the drag.
     So slow turns and lost speed are one problem, and the sooner start is the cure (section 21). What holds the first turn back is the steep face itself: there his feet already press near their edge (section 20).
   - **`claude/foam-steps` is reviewed and accepted as a switch that stays off.** My own count equals the builder's: early falls 165 → 71 of 672, jumps 284 → 33. One of its seven lines fails (the drawn front edge). It isn't offered yet, because the stand-up signal lights at other moments on it. That is take-off
