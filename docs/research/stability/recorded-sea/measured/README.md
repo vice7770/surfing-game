@@ -507,6 +507,9 @@ Full stick from 0.2, 1 or 2 s after the stand until 60° along the wave, held, a
 Going straight for 2 s takes him 10 to 12 m ahead of the crest, onto the flat, where the board loses 1.6 to 1.8 m/s every second by honest drag. Steering at once he is 9 m ahead at most, the wave has him back on its slope by 4 to 5 s, and gives the speed back. Today's balance can't take it: it throws him
 when he steers that early. `R2p1`'s two early falls are both on sea 3 wave 10, the foam that jumps.
 
+**The final candidate on the steady layer, every sense late, the same 132 rides:** from 0.2, 1 and 2 s still up after 8 s: today 1 / 0 / 0, `B0ta` 14 / 7 / 1, `R2p1f` **27 / 17 / 6**; mean time up 3.5 / 4.1 / 5.3, 5.9 / 5.9 / 5.9 and 6.6 / 6.3 / 6.1 s; down before 2 s 4, 2 and **0** rides of the 132.
+One ride that lasts with `B0ta` ends sooner with it (Big 3 wave 9 left, 5.1 s), 29 the other way round.
+
 On the long recordings (16 s, seas 4 and 2) the same: from 0.2 s to 50° 12.4 and 9.9 s up with `R2p1`, 7.0 and 6.3 with `B0ta`, 3.5 and 4.3 today.
 
 ## Limits
