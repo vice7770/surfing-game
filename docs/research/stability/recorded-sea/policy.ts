@@ -66,7 +66,9 @@ export function attachPolicy(rider: object, policy: Policy): void {
     return c;
   };
   if (policy.weights) rd.predictor = make(policy.weights);
-  if (policy.curved) attachCurved(rd.predictor, policy.curved);
+  // The water's slope across the board, the angle its normal makes with the vertical across the heading, in the model's sign (its roll is the game's turned over).
+  const slopeNow = (): number => { const q = rd.heading, up = rd.waterUp, y = 2 * Math.atan2(q.y, q.w); return -Math.atan2(up.x * Math.cos(y) - up.z * Math.sin(y), up.y); };
+  if (policy.curved) attachCurved(rd.predictor, policy.curved, slopeNow);
   if (policy.cap !== undefined) {
     const cap = policy.cap, inner = rd.predictor.tick as (...args: unknown[]) => number[];
     const at = (v: number): number => (typeof cap === 'number' ? cap : cap[0][1] + Math.max(0, Math.min(1, (v - cap[0][0]) / (cap[1][0] - cap[0][0]))) * (cap[1][1] - cap[0][1])) / DEG;
