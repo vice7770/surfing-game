@@ -1,0 +1,151 @@
+/**
+ * Test pushes in the middle of a turn (recorded-sea/pause/README.md). Read only for the rides themselves.
+ *
+ * On a recorded sea, a copy of a rider that is given its original's own commands repeats the original's ride step for step. So a
+ * copy given those commands and one small extra push differs from the original by the board's and the body's answer to that push and by nothing else:
+ * no fit, no balance reacting to it, no other wave. Beside every copy the balance's own picture (the model its gains, its filter
+ * and its forecast come from, as it stood on each of those ticks) is given the same push.
+ *
+ * `PULSE=<json>`: {"at": [steps after the stick], "hold": steps a push lasts, "run": steps a copy rides, "push": [[channel, size], ...]}.
+ * Channel 0 is the ankle's command, rad; 1 the trunk's twist, N·m; + is toward the turn (the lean asked's own side). A size of 0
+ * is the check: that copy has to equal its original.
+ *
+ * Rows (angles deg, rates deg/s, + toward the turn):
+ *  - `pu`, one a push: the moment's own state, then what changed, step by step: `g` in the game, `m` in the picture. With `"states": true`
+ *    also `x`, the change of the balance's ten states at the start of each step (the senses' true values, its own signs and order, rad), and
+ *    `du`, the change of the two commands sent on that step.
+ *  - `km`, one a step of each original from the stick on: the senses' true values at the tick, the slip and the two muscles' lags
+ *    before it, what the balance believed, its aim, its commands and the picture's matrices. With `"truth": true` also `w`, the world as the step
+ *    found it, in the world's own axes, m, m/s and N: the body's centre of mass and its velocity, the feet's point and the board's velocity, the
+ *    water's velocity and its surface's up, the leg's length and load, the ankle's torque and the heading, rad.
+ */
+import { forkOf } from './fork';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
+const DEG = 180 / Math.PI;
+const sig = (v: number, n = 5): number => (v === 0 ? 0 : Number(v.toPrecision(n)));
+
+export interface PulsePlan { at: number[]; hold: number; run: number; push: [0 | 1, number][]; until?: number; matrices?: boolean; states?: boolean; truth?: boolean }
+const CH = ['lean', 'roll', 'turn', 'head', 'twist', 'slip', 'v'] as const;
+type State = Record<(typeof CH)[number], number>;
+
+/** The state as the rider has it now, the rider's own signs: deg, deg/s, m/s. */
+function stateOf(session: Any): State {
+  const rd = session.rider, board = session.board;
+  const q = board.orientation, h = rd.heading;
+  const rot = (o: Any, x: number, y: number, z: number): [number, number, number] => {
+    const ix = o.w * x + o.y * z - o.z * y, iy = o.w * y + o.z * x - o.x * z, iz = o.w * z + o.x * y - o.y * x, iw = -o.x * x - o.y * y - o.z * z;
+    return [ix * o.w - iw * o.x - iy * o.z + iz * o.y, iy * o.w - iw * o.y - iz * o.x + ix * o.z, iz * o.w - iw * o.z - ix * o.y + iy * o.x];
+  };
+  const side = rot(h, 1, 0, 0), up = rot(q, 0, 1, 0), fwd = rot(q, 0, 0, 1), hf = rot(h, 0, 0, 1);
+  const v = rd.boardVelocity, w = rd.waterFlow;
+  const lat = (v.x - w.x) * side[0] + (v.z - w.z) * side[2], along = (v.x - w.x) * hf[0] + (v.z - w.z) * hf[2];
+  return {
+    lean: rd.bank.angle * DEG, roll: Math.atan2(up[0] * side[0] + up[1] * side[1] + up[2] * side[2], up[1]) * DEG,
+    turn: rd.up.dot(rd.boardSpin) * DEG, head: Math.atan2(fwd[0], fwd[2]) * DEG, twist: rd.twistBody.angle * DEG, slip: Math.atan2(lat, along) * DEG, v: along,
+  };
+}
+const wrap = (a: number): number => ((a + 540) % 360) - 180;
+
+/** The ten states at the tick a step began with, in the balance's order and signs: from its own senses, and what it cannot sense from before the step. */
+function tenOf(session: Any, pre: readonly number[]): number[] {
+  const s = session.rider.senseScratch as number[];
+  // The board's roll, its rate, the lean, its rate, the yaw rate, the slip, the twist, the trunk's rate, the ankle's lag, the trunk's lag.
+  return [s[0] - s[5], s[1] - s[6], s[0], s[1], s[2] - s[4], pre[0], s[3], s[2], pre[1], pre[2]];
+}
+const preOf = (session: Any): number[] => {
+  const rd = session.rider, s = stateOf(session);
+  return [-s.slip / DEG, -rd.ankleRest, -rd.twistBody.active, s.v];
+};
+
+/** The world as the rider has it, before a step. */
+function worldOf(session: Any): number[] {
+  const r = session.rider, t = (v: Any): number[] => [v.x, v.y, v.z], f = r.heading;
+  return [...t(r.position), ...t(r.velocity), ...t(r.baseWorld), ...t(r.boardVelocity), r.waterFlow.x, r.waterFlow.z, ...t(r.waterUp), r.legLength, r.legLoad, r.ankleTorque, 2 * Math.atan2(f.y, f.w)].map((q) => sig(q, 9));
+}
+
+interface Live { base: Base; session: Any; x: number[][]; du: number[][]; n0: number; ch: 0 | 1; size: number; k: number; dx: number[]; g: Record<string, number[]>; m: Record<string, number[]>; x0: Record<string, unknown>; gone: boolean }
+interface Base { session: Any; input: unknown; side: number; n: number; pre: number[]; world: number[]; ten: number[]; name: string; wave: number; done: boolean; emit: (row: unknown) => void; state: State }
+
+export class Pulses {
+  private readonly bases = new Map<object, Base>();
+  private live: Live[] = [];
+  constructor(private readonly plan: PulsePlan, private readonly step: number, private readonly shared: readonly object[]) {}
+
+  /** Before an original's step: what the balance cannot sense, as it is at the tick this step begins with. */
+  before(rider: object, session: Any): void {
+    const b = this.bases.get(rider);
+    const rd = session.rider;
+    if (rd.predictor) rd.predictor.keepDesign = true;
+    if (!b || b.side === 0) return;
+    b.pre = preOf(session);
+    if (this.plan.truth) b.world = worldOf(session);
+  }
+
+  /** After an original's step. */
+  after(rider: object, session: Any, input: unknown, steer: number, name: string, wave: number, emit: (row: unknown) => void): void {
+    let b = this.bases.get(rider);
+    if (!b) { b = { session, input, side: 0, n: -1, pre: [], world: [], ten: [], name, wave, done: false, emit, state: stateOf(session) }; this.bases.set(rider, b); }
+    b.input = input;
+    if (b.side === 0) { if (Math.abs(steer) > 0.05) { b.side = Math.sign(steer); b.n = 0; } else return; } else b.n += 1;
+    b.done = !session.rider.attached || session.phase !== 'standing';
+    b.state = stateOf(session);
+    if (b.done || b.n > (this.plan.until ?? 150)) return;
+    const p = session.rider.predictor;
+    if (!p?.kept || b.pre.length === 0) return;
+    const x = tenOf(session, b.pre);
+    b.ten = x;
+    emit({
+      kind: 'km', script: name, wave, n: b.n, s: b.side, v: sig(b.pre[3]), dep: sig(session.rider.yawDepth), x: x.map((q) => sig(q)), xh: (p.predicted as number[]).slice(0, 10).map((q) => sig(q)), rx: (p.reference.x as number[]).slice(0, 10).map((q) => sig(q)),
+      ru: p.reference.u.map((q: number) => sig(q)), b: p.bias.map((q: number) => sig(q)), raw: p.raw.map((q: number) => sig(q, 7)), u: p.sent.map((q: number) => sig(q, 7)),
+      ...(this.plan.truth ? { w: b.world } : {}),
+      ...(this.plan.matrices ? { phi: p.kept.phi.map((row: number[]) => row.map((q) => sig(q, 6))), gam: p.kept.gamma.map((row: number[]) => row.map((q) => sig(q, 6))), k: p.kept.k.map((row: number[]) => row.map((q) => sig(q, 6))) } : {}),
+    });
+  }
+
+  /** After every original has stepped: the copies' own step, then the copies that start here. */
+  frame(water: object): void {
+    for (const c of this.live) {
+      const { base: b } = c;
+      if (b.done || c.gone) { c.gone = true; continue; }
+      const p = c.session.rider.predictor, q = b.session.rider.predictor;
+      const on = c.k < this.plan.hold ? -b.side * c.size : 0;
+      p.held[0] = q.raw[0] + (c.ch === 0 ? on : 0);
+      p.held[1] = q.raw[1] + (c.ch === 1 ? on : 0);
+      const pre = this.plan.states ? preOf(c.session) : [];
+      c.session.step(this.step, water, b.input);
+      // The picture: the same tick's matrices, the difference of the commands sent.
+      const { phi, gamma } = q.kept as { phi: number[][]; gamma: number[][] };
+      const du = [p.sent[0] - q.sent[0], p.sent[1] - q.sent[1]];
+      if (this.plan.states && b.ten.length === 10) { const t = tenOf(c.session, pre); c.x.push(t.map((v, i) => sig(v - b.ten[i], 7))); c.du.push(du.map((v) => sig(v, 7))); }
+      c.dx = phi.map((row, i) => row.reduce((s, v, j) => s + v * c.dx[j], 0) + gamma[i][0] * du[0] + gamma[i][1] * du[1]);
+      c.k += 1;
+      if (!c.session.rider.attached || c.session.phase !== 'standing') { c.gone = true; continue; }
+      const s = stateOf(c.session), o = b.state;
+      for (const k of CH) c.g[k].push(sig(k === 'v' ? s.v - o.v : b.side * (k === 'head' ? wrap(s.head - o.head) : s[k] - o[k]), 4));
+      const d = c.dx.map((v) => -b.side * v * DEG);
+      const last = c.m.head.length > 0 ? c.m.head[c.m.head.length - 1] : 0;
+      c.m.lean.push(sig(d[2], 4)); c.m.roll.push(sig(d[0], 4)); c.m.turn.push(sig(d[4], 4)); c.m.twist.push(sig(d[6], 4)); c.m.slip.push(sig(d[5], 4)); c.m.head.push(sig(last + d[4] * this.step, 4));
+    }
+    this.live = this.live.filter((c) => {
+      if (!c.gone && c.k < this.plan.run) return true;
+      c.base.emit({ kind: 'pu', script: c.base.name, wave: c.base.wave, s: c.base.side, n: c.n0, ch: c.ch, size: c.size, hold: this.plan.hold, ...c.x0, g: c.g, m: c.m, ...(this.plan.states ? { x: c.x, du: c.du } : {}) });
+      return false;
+    });
+    for (const b of this.bases.values()) {
+      if (b.done || b.side === 0 || !this.plan.at.includes(b.n)) continue;
+      const p = b.session.rider.predictor;
+      const t = b.state;
+      const x0 = {
+        lean: sig(b.side * t.lean), roll: sig(b.side * t.roll), turn: sig(b.side * t.turn), twist: sig(b.side * t.twist), slip: sig(b.side * t.slip), v: sig(t.v), ask: sig(b.side * b.session.rider.leanAsked * DEG),
+        u: [sig(-b.side * p.raw[0]), sig(-b.side * p.raw[1])], bel: [sig(-b.side * p.predicted[2] * DEG), sig(-b.side * p.predicted[0] * DEG), sig(-b.side * p.predicted[4] * DEG)],
+      };
+      for (const [ch, size] of this.plan.push) {
+        this.live.push({ base: b, session: forkOf(b.session, [...this.shared, b.session.board.shape]), x: [], du: [], n0: b.n, ch, size, k: 0, dx: new Array<number>(p.kept.phi.length).fill(0), g: Object.fromEntries(CH.map((k) => [k, []])), m: Object.fromEntries(CH.filter((k) => k !== 'v').map((k) => [k, []])), x0, gone: false });
+      }
+    }
+  }
+
+  clear(): void { this.bases.clear(); this.live = []; }
+}

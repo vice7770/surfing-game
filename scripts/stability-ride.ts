@@ -23,11 +23,14 @@
  * weights), `stand`, `f` (each frame from the stand while attached, and the first frame off), `tw` (the twin's speed through
  * the water each frame), `summary`, `done`.
  *
+ * The address is `ADDRESS` (a file, default `docs/research/stability/address.txt`) with `EXTRA` on top (`stability-address.ts`).
+ *
  *   ./node_modules/.bin/rolldown scripts/stability-ride.ts -o dist/scripts/stability-ride.mjs --format esm --platform node
- *   env MODE=tw TW=catch SCRIPT=compress:left EXTRA='&cueLater=on&plantFloor=6' OUT=<f> node --max-old-space-size=3200 dist/scripts/stability-ride.mjs
+ *   env MODE=tw TW=catch SCRIPT=compress:left EXTRA='&fastRail=' OUT=<f> node --max-old-space-size=3200 dist/scripts/stability-ride.mjs
  *   env MODE=organic SWELL=medium SEED=1 PERIODS=12 SCRIPTS=hisway EXTRA=… OUT=<f> node --max-old-space-size=3200 dist/scripts/stability-ride.mjs
  */
 import './stability-location';
+import { ADDRESS_FILE, readAddress, switchesOf, withExtra } from './stability-address';
 import { appendFileSync, writeFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { surfZoneConfigFor } from '../src/game/PhysicalMode';
@@ -49,9 +52,8 @@ type Any = any;
 const DEG = 180 / Math.PI;
 const STEP = 1 / 60;
 const G = 9.81;
-const OWNER = '?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on';
 const MODE = process.env.MODE ?? 'tw';
-const EXTRA = process.env.EXTRA ?? '&cueLater=on&plantFloor=6';
+const ADDRESS = readAddress(process.env.ADDRESS ?? ADDRESS_FILE, process.env.EXTRA ?? '');
 const C_AT = Number(process.env.C_AT ?? 0.2);
 const TURN_AT = Number(process.env.TURN_AT ?? 1.0);
 const TURN_FOR = Number(process.env.TURN_FOR ?? 1.0);
@@ -155,7 +157,7 @@ function frameRow(session: RideSession, water: SurfWater, input: Record<string, 
 /** The switches the address asks for, as the config built them (`canyonWaves=true` is `canyonBed: 'b'`). */
 function printedSwitches(search: string, config: Record<string, unknown>): Record<string, { asked: string; built: string | null }> {
   const out: Record<string, { asked: string; built: string | null }> = {};
-  for (const [k, v] of new URLSearchParams(search)) {
+  for (const [k, v] of switchesOf(search)) {
     const built = k === 'canyonWaves' ? (config.canyonBed === 'b' ? 'true' : String(config.canyonBed ?? null)) : config[k] === undefined || config[k] === null ? null : String(config[k]);
     out[k] = { asked: v, built };
   }
@@ -169,7 +171,7 @@ function testWaveMode(): void {
   const TW = (process.env.TW ?? 'catch') as TestWaveMode;
   const script = parseScript(process.env.SCRIPT ?? 'none:straight');
   const SECONDS = Number(process.env.SECONDS ?? (TW === 'catch' ? 12 : 8));
-  const search = `${OWNER}&testWave=${TW}${EXTRA}`;
+  const search = withExtra(ADDRESS, `&testWave=${TW}`);
   (globalThis as { location?: { search: string } }).location = { search };
   const settings = { ...physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' }), tide: 0, windSpeed: 0 };
   const config = surfZoneConfigFor(settings, TEST_WAVE.seed, false, testWaveOverrides(TW, undefined)) as SurfZoneConfig & Record<string, unknown>;
@@ -248,10 +250,14 @@ const RIDER_KEYS = [
   'feltFrame', 'kneeRoom', 'stanceReach', 'ankleLimit', 'ankleRange', 'bankClamp', 'bodyBank', 'askCap', 'stanceDeep',
   'deepen', 'armCarry', 'trunk', 'buoyFrame', 'waterHeel', 'mountAgree', 'riderBody', 'riderCost', 'plantFloor', 'plantSpeed',
   'deckHollow', 'snapUpturn', 'swing', 'faceTrim', 'holdLine', 'slowStand', 'leanPace', 'turnGains', 'pushAnkle', 'pushTwist', 'wobbleNotch', 'turnAim', 'turnPlan', 'notchScope', 'turnFirst', 'deepPicture', 'slipAim', 'deepScope', 'slipShare', 'slipEnd', 'flows', 'legTwist', 'twistPicture', 'legTwistDamp', 'ankleLever', 'leanMetres', 'turnDip', 'rollEdge', 'boardFirst', 'reverseDip', 'entryPace', 'stanceFwd', 'carveRelease', 'exitEarly', 'hipLead', 'climbUnder',
+  // The front pump on a button (`?frontPump=on|legs`).
+  'frontPump',
   // 3.9v phase 2: the fast-turn hold (`?fastRail=on|early`).
   'fastRail',
   // Both stances held, the deeper one counts (`?bothHeld=deeper`).
   'bothHeld',
+  // The balance that knows the water (`?waterPicture=on|quick`).
+  'waterPicture',
 ] as const;
 function organicMode(): void {
   const SEED = Number(process.env.SEED ?? 1);
@@ -261,7 +267,7 @@ function organicMode(): void {
   const SPRINT = 2;
   const CREST_PROBE = 36;
   const SCRIPTS = (process.env.SCRIPTS ?? 'hisway').split(',').filter(Boolean).map(parseScript);
-  const search = `${OWNER}${EXTRA}`;
+  const search = ADDRESS;
   (globalThis as { location?: { search: string } }).location = { search };
   const settings = physicalSettingsFor('canyon', { swell: SWELL, tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'auto' });
   const config = { ...surfZoneConfigFor(settings, SEED, true), compute: 'cpu' } as SurfZoneConfig & Record<string, unknown>;

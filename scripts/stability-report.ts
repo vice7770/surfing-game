@@ -6,16 +6,20 @@
  * prints a Markdown table per group and a JSON line per ride; compares the run against the committed baseline and exits
  * 1 on a regression (2 on a refused build or a failed ride). Read only: nothing here reaches the physics.
  *
- *   --mode quick|full   (default quick)        --extra '&cueLater=on&plantFloor=6&legTwist=braced' (the ride build, the default; braced from 2026-12-02)
+ *   --mode quick|full   (default quick)
+ *   --address <file>    the address to ride (default docs/research/stability/address.txt, Vicente's of today)
+ *   --extra '&a=b&c='   on top of the address: a switch already in it is replaced in place, an empty value takes it out
  *   --jobs <1-4>        (default 4)             --out <dir> (default dist/stability/<mode>-<time>)
  *   --baseline <file>   (default docs/research/stability/baseline-<mode>.json)
  *   --update-baseline   write this run as the baseline (and its .md)      --only <id prefix>  a subset (no comparison)
+ *                       (several --only runs may share one --out: read them together with --reuse)
  *   --reuse             read the rides already in --out instead of running them (re-read a run)
  */
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ADDRESS_BEFORE, ADDRESS_FILE, PAGE_ONLY, differences, readAddress, switchesOf, withExtra } from './stability-address';
 
 // ---------------------------------------------------------------------------------------------------------------
 // Fixed definitions (README §3–§5). Changing any of these changes the benchmark.
@@ -44,8 +48,10 @@ const option = (name: string): string | undefined => {
 const flag = (name: string): boolean => argv.includes(`--${name}`);
 const MODE = (option('mode') ?? 'quick') as 'quick' | 'full';
 if (MODE !== 'quick' && MODE !== 'full') throw new Error(`--mode quick|full, not ${MODE}`);
-// 2026-12-02, Vicente's ruling "Yes, braced is normal": the braced legs are the build every design is tested against.
-const EXTRA = option('extra') ?? '&cueLater=on&plantFloor=6&legTwist=braced';
+// 2026-12-15, Vicente's ruling "Yes, move it": the report rides Vicente's game as it is today, the whole address.
+const ADDRESS_FROM = option('address') ?? ADDRESS_FILE;
+const EXTRA = option('extra') ?? '';
+const ADDRESS = readAddress(ADDRESS_FROM, EXTRA);
 const JOBS = Math.max(1, Math.min(4, Number(option('jobs') ?? 4)));
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
 const OUT = option('out') ?? join('dist', 'stability', `${MODE}-${stamp}`);
@@ -91,7 +97,7 @@ async function runAll(list: Job[]): Promise<Map<string, { seconds: number; code:
         const started = Date.now();
         const log = openSync(job.file.replace(/\.jsonl$/, '.log'), 'w');
         const child = spawn(process.execPath, ['--max-old-space-size=3200', RIDE_BUNDLE], {
-          env: { ...process.env, ...job.env, EXTRA, HOLD: String(HOLD), TURN_AT: String(TURN_AT), TURN_FOR: String(TURN_FOR), OUT: job.file },
+          env: { ...process.env, ...job.env, ADDRESS: ADDRESS_FROM, EXTRA, HOLD: String(HOLD), TURN_AT: String(TURN_AT), TURN_FOR: String(TURN_FOR), OUT: job.file },
           stdio: ['ignore', log, log],
         });
         child.on('exit', (code) => {
@@ -207,17 +213,22 @@ interface Check { refused: string[]; failed: string[]; weights: unknown }
 function collect(list: Job[]): { rides: Ride[]; check: Check } {
   const rides: Ride[] = [];
   const check: Check = { refused: [], failed: [], weights: null };
-  const asked = new URLSearchParams(EXTRA);
+  const asked = switchesOf(ADDRESS);
   const byFile = new Map<string, Row[]>();
   for (const job of list) {
     const rows = read(job.file);
     byFile.set(job.id, rows);
     if (!rows.some((r) => r.kind === 'done')) { check.failed.push(job.id); continue; }
     const built = rows.find((r) => r.kind === 'built');
-    const bad = Object.entries((built?.switches ?? {}) as Record<string, { asked: string; built: string | null }>).filter(([, v]) => v.asked !== v.built);
+    const switches = (built?.switches ?? {}) as Record<string, { asked: string; built: string | null }>;
+    const bad = Object.entries(switches).filter(([k, v]) => v.asked !== v.built && !(k in PAGE_ONLY));
+    // The files must hold rides of this address (`--reuse` may name a folder that rode another one). `testWave` is the job's own.
+    const rode = `?${Object.entries(switches).filter(([k]) => k !== 'testWave').map(([k, v]) => `${k}=${v.asked}`).join('&')}`;
+    const other = differences(rode, ADDRESS).filter((d) => d.key !== 'testWave');
+    if (built && other.length) check.refused.push(`${job.id}: rode another address: ${other.map((d) => `${d.key} ${d.now}, asked ${d.before}`).join('; ')}`);
     if (!built || bad.length) check.refused.push(`${job.id}: ${bad.map(([k, v]) => `${k} asked ${v.asked}, built ${v.built}`).join('; ') || 'no build row'}`);
     for (const w of rows.filter((r) => r.kind === 'weights')) {
-      const pf = asked.get('plantFloor');
+      const pf = asked.get('plantFloor') ?? null;
       if ((pf === null && w.plantFloor !== null) || (pf !== null && w.plantFloor !== Number(pf))) check.refused.push(`${job.id}: predictor plantFloor ${w.plantFloor}, asked ${pf}`);
       const ps = asked.get('plantSpeed');
       if ((ps ?? null) !== (w.plantSpeed ?? null)) check.refused.push(`${job.id}: predictor plantSpeed ${w.plantSpeed}, asked ${ps}`);
@@ -290,7 +301,8 @@ function tables(rides: Ride[]): string {
   return out.join('\n');
 }
 
-interface Baseline { mode: string; extra: string; created: string; rides: Ride[] }
+/** `address` from 2026-12-15; a baseline before it stores only its `extra`. */
+interface Baseline { mode: string; address?: string; extra?: string; created: string; rides: Ride[] }
 function compare(rides: Ride[], base: Baseline): { text: string; regressions: number } {
   const now = new Map(rides.map((r) => [r.id, r]));
   const was = new Map(base.rides.map((r) => [r.id, r]));
@@ -315,8 +327,12 @@ function compare(rides: Ride[], base: Baseline): { text: string; regressions: nu
     if (b.fell && c.fell && b.cause !== c.cause) notes.push(`${b.id}: cause ${b.cause} → ${c.cause}`);
   }
   for (const c of rides) if (!was.has(c.id)) notes.push(`${c.id}: not in the baseline (${c.fell ? `falls at +${f(c.fellAt)} s, ${c.cause}` : 'lasts 5 s'})`);
-  const lines: string[] = [`## Against the baseline (${base.mode}, build \`${base.extra}\`, ${base.created})\n`];
-  if (base.extra !== EXTRA) lines.push(`**This run's build is \`${EXTRA}\`, not the baseline's.**\n`);
+  const lines: string[] = [`## Against the baseline (${base.mode}, ${base.created})\n`];
+  const differ = differences(ADDRESS, base.address ?? withExtra(ADDRESS_BEFORE, base.extra ?? ''));
+  if (differ.length) {
+    lines.push(`**This run's address is not the baseline's: ${differ.length} switches differ.**\n`, '| switch | this run | the baseline |', '| --- | --- | --- |');
+    lines.push(...differ.map((d) => `| ${d.key} | ${d.now ?? 'not set'} | ${d.before ?? 'not set'} |`), '');
+  } else lines.push('The address is the baseline\'s, switch by switch.\n');
   lines.push('| group | balance falls (now / baseline) | wave | whitewater | lasted 5 s |', '| --- | --- | --- | --- | --- |');
   for (const group of ['tw-catch', 'tw-ride', 'med', 'big']) {
     const g = rides.filter((r) => r.group === group);
@@ -335,16 +351,22 @@ async function main(): Promise<void> {
   mkdirSync(OUT, { recursive: true });
   const list = jobs();
   const wall = Date.now();
-  process.stderr.write(`stability ${MODE}: ${list.length} processes, ${JOBS} at once, build ${EXTRA}, into ${OUT}\n`);
+  process.stderr.write(`stability ${MODE}: ${list.length} processes, ${JOBS} at once, address ${ADDRESS}, into ${OUT}\n`);
   const times = REUSE ? new Map<string, { seconds: number; code: number | null }>() : await runAll(list);
   const timesFile = join(OUT, 'times.json');
   const ran = REUSE && existsSync(timesFile) ? (JSON.parse(readFileSync(timesFile, 'utf8')) as { seconds: number; jobs: number }) : undefined;
   const seconds = ran ? ran.seconds : (Date.now() - wall) / 1000;
   const { rides, check } = collect(list);
-  const head = [`# Stability ${MODE}: build \`${EXTRA}\``, '', `${rides.length} rides from ${list.length} processes, ${(seconds / 60).toFixed(1)} min with ${ran ? ran.jobs : JOBS} at once${REUSE ? ' (re-read from the run\'s files)' : ''}. Times are seconds after the first standing frame; reserve is \`balanceReserve\` (red below 0.3); vW is the speed through the water, horizontal, m/s.`, ''];
+  const head = [`# Stability ${MODE}`, '', `The address: \`${ADDRESS}\``, '', `${rides.length} rides from ${list.length} processes, ${(seconds / 60).toFixed(1)} min with ${ran ? ran.jobs : JOBS} at once${REUSE ? ' (re-read from the run\'s files)' : ''}. Times are seconds after the first standing frame; reserve is \`balanceReserve\` (red below 0.3); vW is the speed through the water, horizontal, m/s.`, ''];
   const md = [...head, tables(rides)].join('\n');
   writeFileSync(join(OUT, 'rides.jsonl'), rides.map((r) => JSON.stringify(r)).join('\n') + '\n');
-  if (!REUSE) writeFileSync(timesFile, JSON.stringify({ mode: MODE, jobs: JOBS, seconds, perJob: Object.fromEntries(times) }, null, 1));
+  if (!REUSE) {
+    // `--only` runs into one `--out` add up: the groups' own times, so the read of them together has the whole run's.
+    const before = ONLY && existsSync(timesFile) ? (JSON.parse(readFileSync(timesFile, 'utf8')) as { perJob: Record<string, { seconds: number; code: number | null }> }).perJob : {};
+    const perJob = { ...before, ...Object.fromEntries(times) };
+    const sum = Object.values(perJob).reduce((a, j) => a + j.seconds, 0) / JOBS;
+    writeFileSync(timesFile, JSON.stringify({ mode: MODE, jobs: JOBS, seconds: ONLY ? sum : seconds, perJob }, null, 1));
+  }
   for (const r of rides) process.stdout.write(`${JSON.stringify(r)}\n`);
   process.stdout.write(`\n${md}\n`);
   let code = 0;
@@ -354,7 +376,7 @@ async function main(): Promise<void> {
   }
   let comparison = '';
   if (UPDATE && code === 0 && !ONLY) {
-    const base: Baseline = { mode: MODE, extra: EXTRA, created: new Date().toISOString(), rides };
+    const base: Baseline = { mode: MODE, address: ADDRESS, created: new Date().toISOString(), rides };
     writeFileSync(BASELINE, `${JSON.stringify({ ...base, rides: undefined, weights: check.weights })}\n`.replace(/}\n$/, `,"rides":[\n${rides.map((r) => JSON.stringify(r)).join(',\n')}\n]}\n`));
     writeFileSync(BASELINE.replace(/\.json$/, '.md'), `${md}\n`);
     process.stdout.write(`\nBaseline written: ${BASELINE}\n`);

@@ -1,0 +1,122 @@
+## ride-old
+ride, docs/research/stability/address-2026-12-02.txt: barBreak undefined, canyonMiddle undefined, sea time 62.50 s
+  placed: face 14.5 deg, breaking here 0.00, air 0.000 | breaking: behind Infinity m, nearest 52.2 m (0.0, 52.2) | plume: behind Infinity m, nearest 46.8 m (8.0, 46.2)
+  0.02 s standing (STANDS): face 14.6 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.29 m, up 0.42, ahead 3.7 m | breaking: behind Infinity m, nearest 52.1 m (-0.1, 52.1) | plume: behind Infinity m, nearest 46.9 m (8.9, 46.1)
+  0.10 s standing: face 14.5 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.28 m, up 0.42, ahead 3.7 m | breaking: behind Infinity m, nearest 52.6 m (0.4, 52.6) | plume: behind Infinity m, nearest 46.9 m (5.4, 46.6)
+  0.20 s standing: face 14.6 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.28 m, up 0.41, ahead 3.7 m | breaking: behind Infinity m, nearest 52.1 m (-0.2, 52.1) | plume: behind Infinity m, nearest 46.6 m (6.8, 46.1)
+  0.30 s standing: face 14.6 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.27 m, up 0.43, ahead 3.6 m | breaking: behind Infinity m, nearest 51.6 m (0.2, 51.6) | plume: behind Infinity m, nearest 46.8 m (4.2, 46.6)
+  0.40 s standing: face 15.2 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.26 m, up 0.46, ahead 3.5 m | breaking: behind 20.4 m, nearest 20.5 m (-20.4, -0.8) | plume: behind Infinity m, nearest 46.5 m (5.6, 46.2)
+  0.50 s standing: face 15.8 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.26 m, up 0.49, ahead 3.3 m | breaking: behind 20.0 m, nearest 20.0 m (-20.0, -0.2) | plume: behind Infinity m, nearest 46.9 m (3.0, 46.8)
+  0.60 s standing: face 15.6 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.25 m, up 0.51, ahead 3.2 m | breaking: behind 16.5 m, nearest 16.5 m (-16.5, -0.7) | plume: behind Infinity m, nearest 46.5 m (4.5, 46.3)
+  0.70 s standing: face 16.3 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.25 m, up 0.52, ahead 3.1 m | breaking: behind 16.1 m, nearest 16.1 m (-16.1, -0.2) | plume: behind Infinity m, nearest 46.9 m (1.9, 46.8)
+  0.80 s standing: face 15.9 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.25 m, up 0.51, ahead 3.2 m | breaking: behind 16.7 m, nearest 16.7 m (-16.7, 0.2) | plume: behind Infinity m, nearest 46.4 m (3.3, 46.2)
+  0.90 s standing: face 16.1 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.26 m, up 0.50, ahead 3.2 m | breaking: behind 14.3 m, nearest 14.3 m (-14.3, -0.3) | plume: behind Infinity m, nearest 46.7 m (-0.3, 46.7)
+  1.00 s standing: face 16.2 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.26 m, up 0.49, ahead 3.2 m | breaking: behind 13.8 m, nearest 13.8 m (-13.8, 0.0) | plume: behind Infinity m, nearest 46.1 m (3.2, 46.0)
+  1.10 s standing: face 15.4 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.26 m, up 0.46, ahead 3.4 m | breaking: behind 13.3 m, nearest 13.3 m (-13.3, -0.6) | plume: behind Infinity m, nearest 46.4 m (-0.3, 46.4)
+  1.20 s standing: face 15.6 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.26 m, up 0.43, ahead 3.5 m | breaking: behind 12.7 m, nearest 12.7 m (-12.7, -0.3) | plume: behind 22.7 m, nearest 22.8 m (-22.7, -2.3)
+  1.30 s standing: face 15.3 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.26 m, up 0.41, ahead 3.5 m | breaking: behind 12.1 m, nearest 12.1 m (-12.1, -0.9) | plume: behind 23.1 m, nearest 23.2 m (-23.1, -1.9)
+  1.40 s standing: face 14.5 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.25 m, up 0.38, ahead 3.7 m | breaking: behind 11.5 m, nearest 11.5 m (-11.5, -0.6) | plume: behind 19.5 m, nearest 19.6 m (-19.5, -2.6)
+  1.50 s standing: face 14.1 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.25 m, up 0.34, ahead 3.9 m | breaking: behind 10.8 m, nearest 10.9 m (-10.8, -1.3) | plume: behind 16.8 m, nearest 17.2 m (-16.8, -3.3)
+
+## ride-today
+ride, docs/research/stability/address.txt: barBreak vb, canyonMiddle shifted, sea time 62.50 s
+  placed: face 14.2 deg, breaking here 0.00, air 0.000 | breaking: behind Infinity m, nearest 53.2 m (0.0, 53.2) | plume: behind Infinity m, nearest 51.9 m (9.0, 51.2)
+  0.02 s standing (STANDS): face 14.3 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.28 m, up 0.42, ahead 3.7 m | breaking: behind Infinity m, nearest 53.1 m (-0.1, 53.1) | plume: behind Infinity m, nearest 52.1 m (1.9, 52.1)
+  0.10 s standing: face 14.1 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.27 m, up 0.42, ahead 3.8 m | breaking: behind Infinity m, nearest 52.6 m (0.4, 52.6) | plume: behind Infinity m, nearest 51.7 m (3.4, 51.6)
+  0.20 s standing: face 14.3 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.27 m, up 0.41, ahead 3.8 m | breaking: behind Infinity m, nearest 53.0 m (-0.2, 53.0) | plume: behind Infinity m, nearest 51.4 m (5.8, 51.0)
+  0.30 s standing: face 14.1 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.27 m, up 0.42, ahead 3.7 m | breaking: behind Infinity m, nearest 52.5 m (0.1, 52.5) | plume: behind Infinity m, nearest 51.5 m (1.1, 51.5)
+  0.40 s standing: face 14.9 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.27 m, up 0.45, ahead 3.6 m | breaking: behind Infinity m, nearest 53.1 m (0.5, 53.1) | plume: behind Infinity m, nearest 51.3 m (4.5, 51.1)
+  0.50 s standing: face 15.4 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.27 m, up 0.48, ahead 3.4 m | breaking: behind Infinity m, nearest 52.7 m (-0.1, 52.7) | plume: behind Infinity m, nearest 51.7 m (0.9, 51.7)
+  0.60 s standing: face 15.5 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.26 m, up 0.51, ahead 3.3 m | breaking: behind Infinity m, nearest 53.3 m (0.4, 53.3) | plume: behind Infinity m, nearest 52.3 m (0.4, 52.3)
+  0.70 s standing: face 15.8 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.26 m, up 0.51, ahead 3.2 m | breaking: behind Infinity m, nearest 52.7 m (-0.2, 52.7) | plume: behind Infinity m, nearest 51.7 m (-0.2, 51.7)
+  0.80 s standing: face 15.8 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.26 m, up 0.50, ahead 3.3 m | breaking: behind Infinity m, nearest 53.1 m (0.2, 53.1) | plume: behind Infinity m, nearest 52.1 m (0.2, 52.1)
+  0.90 s standing: face 15.4 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.26 m, up 0.49, ahead 3.3 m | breaking: behind Infinity m, nearest 52.6 m (-0.4, 52.6) | plume: behind Infinity m, nearest 52.6 m (1.6, 52.6)
+  1.00 s standing: face 15.8 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.26 m, up 0.48, ahead 3.4 m | breaking: behind Infinity m, nearest 52.2 m (-5.0, 51.9) | plume: behind Infinity m, nearest 51.9 m (-0.0, 51.9)
+  1.10 s standing: face 15.2 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.26 m, up 0.45, ahead 3.5 m | breaking: behind Infinity m, nearest 52.2 m (0.5, 52.2) | plume: behind Infinity m, nearest 52.3 m (1.5, 52.2)
+  1.20 s standing: face 14.9 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.26 m, up 0.42, ahead 3.6 m | breaking: behind Infinity m, nearest 51.8 m (-5.0, 51.6) | plume: behind Infinity m, nearest 51.6 m (0.0, 51.6)
+  1.30 s standing: face 14.9 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.26 m, up 0.39, ahead 3.7 m | breaking: behind Infinity m, nearest 51.9 m (-0.4, 51.9) | plume: behind Infinity m, nearest 52.0 m (2.6, 51.9)
+  1.40 s standing: face 14.0 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.26 m, up 0.36, ahead 3.8 m | breaking: behind Infinity m, nearest 51.3 m (-3.9, 51.2) | plume: behind Infinity m, nearest 59.3 m (28.1, 52.2)
+  1.50 s standing: face 13.0 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.26 m, up 0.31, ahead 4.1 m | breaking: behind Infinity m, nearest 51.4 m (-0.3, 51.4) | plume: behind Infinity m, nearest 51.6 m (3.7, 51.4)
+
+## catch-old
+catch, docs/research/stability/address-2026-12-02.txt: barBreak undefined, canyonMiddle undefined, sea time 58.00 s
+  placed: face 0.3 deg, breaking here 0.00, air 0.000 | breaking: behind Infinity m, nearest 46.3 m (8.5, 45.5) | plume: behind Infinity m, nearest 39.6 m (2.5, 39.5)
+  0.50 s prone: face 0.1 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.29 m, up 0.00, ahead 11.4 m | breaking: behind Infinity m, nearest 48.1 m (2.5, 48.0) | plume: behind Infinity m, nearest 41.7 m (7.5, 41.0)
+  1.00 s prone: face 1.3 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.32 m, up 0.01, ahead 9.2 m | breaking: behind Infinity m, nearest 50.3 m (8.6, 49.5) | plume: behind Infinity m, nearest 43.7 m (3.6, 43.5)
+  1.50 s prone: face 4.3 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.34 m, up 0.07, ahead 7.0 m | breaking: behind Infinity m, nearest 52.0 m (0.6, 52.0) | plume: behind Infinity m, nearest 46.0 m (1.6, 46.0)
+  2.00 s prone: face 10.5 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.35 m, up 0.23, ahead 5.0 m | breaking: behind Infinity m, nearest 53.6 m (5.6, 53.3) | plume: behind Infinity m, nearest 49.1 m (8.6, 48.3)
+  2.50 s prone: face 16.2 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.37 m, up 0.48, ahead 3.5 m | breaking: behind Infinity m, nearest 55.2 m (-0.4, 55.2) | plume: behind Infinity m, nearest 51.1 m (9.6, 50.2)
+  3.00 s prone: face 17.1 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.38 m, up 0.68, ahead 2.4 m | breaking: behind Infinity m, nearest 55.6 m (2.7, 55.5) | plume: behind Infinity m, nearest 52.5 m (9.7, 51.5)
+  3.50 s prone: face 16.6 deg, breaking here 0.01, air 0.000, froth 0.0 N, wave face 1.39 m, up 0.78, ahead 2.0 m | breaking: behind Infinity m, nearest 55.7 m (5.7, 55.4) | plume: behind Infinity m, nearest 52.8 m (6.7, 52.4)
+  4.00 s push: face 17.1 deg, breaking here 0.17, air 0.000, froth 0.0 N, wave face 1.40 m, up 0.78, ahead 1.9 m | breaking: behind 4.2 m, nearest 4.3 m (-4.2, 0.9) | plume: behind Infinity m, nearest 52.9 m (-0.2, 52.9)
+  4.50 s landing: face 17.0 deg, breaking here 0.39, air 0.000, froth 0.0 N, wave face 1.37 m, up 0.74, ahead 2.2 m | breaking: behind -1.7 m, nearest 0.3 m (-0.3, 0.1) | plume: behind Infinity m, nearest 52.1 m (2.7, 52.1)
+  4.90 s standing (STANDS): face 16.1 deg, breaking here 0.70, air 0.000, froth 0.0 N, wave face 1.34 m, up 0.58, ahead 3.1 m | breaking: behind -5.9 m, nearest 0.2 m (-0.1, 0.2) | plume: behind 7.1 m, nearest 7.2 m (-7.1, -0.8)
+  5.00 s standing: face 15.5 deg, breaking here 0.77, air 0.000, froth 0.0 N, wave face 1.34 m, up 0.55, ahead 3.2 m | breaking: behind -6.9 m, nearest 0.5 m (-0.1, -0.5) | plume: behind -0.9 m, nearest 1.5 m (-0.1, -1.5)
+  5.50 s standing: face 13.3 deg, breaking here 0.89, air 0.000, froth 0.0 N, wave face 1.28 m, up 0.33, ahead 4.6 m | breaking: behind -13.0 m, nearest 0.4 m (0.0, -0.4) | plume: behind -7.0 m, nearest 2.4 m (0.0, -2.4)
+
+## catch-today
+catch, docs/research/stability/address.txt: barBreak vb, canyonMiddle shifted, sea time 58.00 s
+  placed: face 0.3 deg, breaking here 0.00, air 0.000 | breaking: behind Infinity m, nearest 46.5 m (-0.5, 46.5) | plume: behind Infinity m, nearest 45.8 m (5.5, 45.5)
+  0.50 s prone: face 0.2 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.30 m, up 0.00, ahead 11.5 m | breaking: behind Infinity m, nearest 48.6 m (7.5, 48.0) | plume: behind Infinity m, nearest 49.9 m (-9.5, 49.0)
+  1.00 s prone: face 1.3 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.31 m, up 0.01, ahead 9.2 m | breaking: behind Infinity m, nearest 50.5 m (1.6, 50.5) | plume: behind Infinity m, nearest 53.7 m (-15.4, 51.5)
+  1.50 s prone: face 4.2 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.32 m, up 0.07, ahead 7.0 m | breaking: behind Infinity m, nearest 52.4 m (6.5, 51.9) | plume: behind Infinity m, nearest 57.0 m (-18.5, 53.9)
+  2.00 s prone: face 10.3 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.34 m, up 0.23, ahead 5.1 m | breaking: behind Infinity m, nearest 54.2 m (-0.4, 54.2) | plume: behind Infinity m, nearest 55.8 m (16.6, 53.2)
+  2.50 s prone: face 16.1 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.35 m, up 0.47, ahead 3.5 m | breaking: behind Infinity m, nearest 55.3 m (4.5, 55.1) | plume: behind Infinity m, nearest 60.4 m (-19.5, 57.1)
+  3.00 s prone: face 16.7 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.36 m, up 0.67, ahead 2.5 m | breaking: behind Infinity m, nearest 56.5 m (-0.4, 56.5) | plume: behind Infinity m, nearest 58.2 m (17.6, 55.5)
+  3.50 s prone: face 16.9 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.36 m, up 0.77, ahead 2.1 m | breaking: behind Infinity m, nearest 56.3 m (1.5, 56.3) | plume: behind Infinity m, nearest 61.5 m (-19.5, 58.3)
+  4.00 s push: face 17.0 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.36 m, up 0.78, ahead 1.9 m | breaking: behind Infinity m, nearest 56.0 m (4.6, 55.8) | plume: behind Infinity m, nearest 62.6 m (-21.4, 58.8)
+  4.50 s landing: face 19.3 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.36 m, up 0.72, ahead 2.1 m | breaking: behind Infinity m, nearest 56.0 m (-0.4, 56.0) | plume: behind Infinity m, nearest 61.5 m (-20.4, 58.0)
+  4.83 s standing (STANDS): face 19.2 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.37 m, up 0.56, ahead 2.8 m | breaking: behind Infinity m, nearest 54.6 m (1.6, 54.6) | plume: behind Infinity m, nearest 76.7 m (50.6, 57.6)
+  5.00 s standing: face 18.2 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.37 m, up 0.47, ahead 3.1 m | breaking: behind Infinity m, nearest 54.4 m (-0.4, 54.4) | plume: behind Infinity m, nearest 76.5 m (50.6, 57.4)
+  5.50 s standing: face 11.2 deg, breaking here 0.00, air 0.000, froth 0.0 N, wave face 1.38 m, up 0.18, ahead 4.5 m | breaking: behind Infinity m, nearest 52.4 m (-0.3, 52.4) | plume: behind Infinity m, nearest 75.8 m (50.7, 56.4)
+
+## sea-old
+ride, docs/research/stability/address-2026-12-02.txt: barBreak undefined, canyonMiddle undefined, sea time 62.50 s
+  +0.0 s: breaking none | plume none
+  +0.5 s: breaking 17 cells, x -122 to -111, z -94 to -93 | plume none
+  +1.0 s: breaking 59 cells, x -122 to -102, z -92 to -89 | plume none
+  +1.5 s: breaking 94 cells, x -122 to -97, z -90 to -86 | plume 40 cells, x -122 to -103, z -90 to -88
+  +2.0 s: breaking 123 cells, x -122 to -92, z -87 to -83 | plume 87 cells, x -122 to -97, z -89 to -85
+  +2.5 s: breaking 144 cells, x -122 to -87, z -85 to -80 | plume 135 cells, x -122 to -92, z -88 to -83
+  +3.0 s: breaking 152 cells, x -122 to -83, z -82 to -77 | plume 178 cells, x -122 to -88, z -86 to -80
+  +3.5 s: breaking 168 cells, x -122 to -79, z -79 to -75 | plume 215 cells, x -122 to -83, z -84 to -77
+  +4.0 s: breaking 175 cells, x -122 to -75, z -77 to -72 | plume 256 cells, x -122 to -79, z -82 to -75
+  +4.5 s: breaking 212 cells, x -122 to -64, z -74 to -69 | plume 257 cells, x -122 to -76, z -79 to -72
+  +5.0 s: breaking 219 cells, x -122 to -59, z -72 to -65 | plume 273 cells, x -122 to -71, z -77 to -70
+  +5.5 s: breaking 243 cells, x -122 to -59, z -69 to -62 | plume 281 cells, x -122 to -60, z -74 to -65
+  +6.0 s: breaking 226 cells, x -122 to -56, z -67 to -59 | plume 302 cells, x -122 to -59, z -71 to -62
+  +6.5 s: breaking 252 cells, x -122 to -53, z -64 to -55 | plume 297 cells, x -122 to -56, z -69 to -59
+  +7.0 s: breaking 242 cells, x -122 to -53, z -62 to -53 | plume 308 cells, x -122 to -53, z -66 to -55
+  +7.5 s: breaking 229 cells, x -122 to -53, z -59 to -51 | plume 304 cells, x -122 to -53, z -63 to -53
+  +8.0 s: breaking 216 cells, x -122 to -55, z -57 to -51 | plume 285 cells, x -122 to -53, z -61 to -51
+  +8.5 s: breaking 172 cells, x -122 to -62, z -55 to -51 | plume 268 cells, x -122 to -53, z -58 to -51
+  +9.0 s: breaking 76 cells, x -116 to -73, z -52 to -51 | plume 209 cells, x -122 to -56, z -55 to -51
+  +9.5 s: breaking none | plume 94 cells, x -115 to -69, z -53 to -51
+  +10.0 s: breaking none | plume 6 cells, x -85 to -80, z -51 to -51
+
+## sea-today
+ride, docs/research/stability/address.txt: barBreak vb, canyonMiddle shifted, sea time 62.50 s
+  +0.0 s: breaking none | plume none
+  +0.5 s: breaking none | plume none
+  +1.0 s: breaking none | plume none
+  +1.5 s: breaking none | plume none
+  +2.0 s: breaking 1 cells, x -122 to -122, z -85 to -85 | plume none
+  +2.5 s: breaking 12 cells, x -122 to -112, z -83 to -82 | plume none
+  +3.0 s: breaking 12 cells, x -122 to -111, z -81 to -80 | plume none
+  +3.5 s: breaking 13 cells, x -122 to -112, z -78 to -77 | plume none
+  +4.0 s: breaking 19 cells, x -122 to -109, z -76 to -74 | plume none
+  +4.5 s: breaking 18 cells, x -122 to -109, z -73 to -72 | plume none
+  +5.0 s: breaking 25 cells, x -122 to -104, z -71 to -69 | plume none
+  +5.5 s: breaking 36 cells, x -122 to -59, z -68 to -62 | plume none
+  +6.0 s: breaking 47 cells, x -122 to -59, z -66 to -59 | plume none
+  +6.5 s: breaking 52 cells, x -122 to -59, z -63 to -57 | plume 1 cells, x -59 to -59, z -59 to -59
+  +7.0 s: breaking 70 cells, x -122 to -59, z -61 to -54 | plume 1 cells, x -59 to -59, z -57 to -57
+  +7.5 s: breaking 68 cells, x -122 to -59, z -58 to -52 | plume 2 cells, x -59 to -59, z -55 to -54
+  +8.0 s: breaking 77 cells, x -122 to -57, z -56 to -51 | plume 2 cells, x -59 to -59, z -53 to -52
+  +8.5 s: breaking 65 cells, x -122 to -70, z -54 to -51 | plume 1 cells, x -59 to -59, z -51 to -51
+  +9.0 s: breaking 30 cells, x -110 to -81, z -51 to -51 | plume none
+  +9.5 s: breaking none | plume none
+  +10.0 s: breaking none | plume none
+
+## tw-catch:hisway, today
+{"id":"tw-catch:hisway","group":"tw-catch","script":"hisway","stood":true,"standSea":62.8333,"standVW":4.963,"fell":false,"fellAt":null,"fellWithin3":false,"separation":null,"cause":null,"twinVW":null,"frothMin":null,"escapeAt":null,"lowest":0,"red":0.55,"warning":null,"recovery":null,"recoveryFell":null,"recoveryCensored":null,"course05":null,"course10":null,"course05World":null,"course10World":null,"yawPeak":null,"yawPeakWorld":null,"exposure":5,"cut":false}
