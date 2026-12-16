@@ -85,6 +85,12 @@ export function attachPolicy(rider: object, policy: Policy): void {
       own.call(this, board, flow ? { sampleAt: (x: number, y: number, z: number, out: Any): Any => { const s = water.sampleAt(x, y, z, out); s.flowX = flow.x; s.flowZ = flow.z; return s; } } : water);
     };
   }
+  // The deck's attitude as the rider's step finds it, for a balance that feels the board's nose.
+  let deck: { x: number; y: number; z: number; w: number } | undefined;
+  if (policy.curved?.down?.by === 'deck') {
+    const own = rd.planingStep as (board: Any, water: Any) => void;
+    rd.planingStep = function (this: Any, board: Any, water: Any): void { deck = board.orientation; own.call(this, board, water); };
+  }
   const old = rd.predictor as Any;
   if (!old) throw new Error('pol: this rider has no predictive balance');
   if (old.ticks !== 0) throw new Error('pol: the balance already runs');
@@ -98,7 +104,13 @@ export function attachPolicy(rider: object, policy: Policy): void {
   if (policy.weights) rd.predictor = make(policy.weights);
   // The water's slope across the board, the angle its normal makes with the vertical across the heading, in the model's sign (its roll is the game's turned over).
   const slopeNow = (): number => { const q = rd.heading, up = rd.waterUp, y = 2 * Math.atan2(q.y, q.w); return -Math.atan2(up.x * Math.cos(y) - up.z * Math.sin(y), up.y); };
-  if (policy.curved) attachCurved(rd.predictor, policy.curved, slopeNow);
+  // How far the board points down the face, rad: the water's slope along the heading, or the board's own nose below level.
+  const downNow = (): number => {
+    const down = policy.curved!.down!;
+    if (down.by === 'deck') return deck ? (down.trim ?? 0) - Math.asin(Math.max(-1, Math.min(1, 2 * (deck.y * deck.z - deck.w * deck.x)))) : 0;
+    const q = rd.heading, up = rd.waterUp, y = 2 * Math.atan2(q.y, q.w); return Math.atan2(up.x * Math.sin(y) + up.z * Math.cos(y), up.y);
+  };
+  if (policy.curved) attachCurved(rd.predictor, policy.curved, slopeNow, downNow);
   if (policy.capBy) {
     const by = policy.capBy, inner = rd.predictor.tick as (...args: unknown[]) => number[];
     rd.predictor.tick = function (this: Any, ...args: unknown[]): number[] {

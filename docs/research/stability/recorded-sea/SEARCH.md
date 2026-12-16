@@ -991,3 +991,44 @@ keeps the surfer near the wave, and that is worth knowing too.
 
 **What I expect.** Compress: 14 to 20 balance falls, +6 to 7° at +1.0 s and +4 to 5° at +1.5 s, and 3 to 6° less than `H1` after a 2 s turn. Crouch: 25 to 35 balance falls, so near its line, with the same gain in the first second. The steering surfer: 5 to 8° further round at 2 s and
 5 to 10 more rides up after 8 s.
+
+## 25. The board is heavier to roll when it points down the face (registered 03:11 UTC, before any ride with it)
+
+**What the balance misses just after the stand goes with how far the board points down the face [M].** Every step of the steering surfer's rides and of the turns, each step's real change beside the one the picture with its law foretells. Seven numbers (on the
+board's roll, its rate, the lean, its rate, the turn, the slide and the ankle's lag), times how far the board points down, fitted on some seas and judged on others:
+
+| share of the squared miss in the roll that the seven numbers take away, on seas they never saw | 0.1–0.4 s | 0.4–0.8 s | 0.8–1.5 s | 1.5–2.5 s |
+| --- | --- | --- | --- | --- |
+| the steering surfer, sea 3 (28 rides) | 66 % | **84 %** | 42 % | 22 % |
+
+| | first second | while it points down more than 8° |
+| --- | --- | --- |
+| the turns in Compress, seas 2 and 4 (88 rides) | 49 % | 38 % |
+| the turns in Crouch, seas 2 and 3 (104 rides) | 49 % | 54 % |
+
+Later in the ride, and on the flat, they change nothing.
+
+**The rider can feel it.** The board's own nose below level, plus the 5° that a planing board rides nose-up, does as well as the water's slope (85 % against 84, 40 against 42). So the balance gets what the feet feel, 0.1 s late like the rest.
+
+**What it is, in plain words [M, I].** Take the flat-water picture without any law, and take away a share of *all* of its roll's acceleration: 0.06, plus 0.52 as the board slows from 9 to 6 m/s, plus 0.62 as it points down to 19°. Those three numbers do as well as the fitted law in the
+slow and the downhill parts of a ride (81 % against 68 at 0.4 to 0.8 s after the stand; 68 against 47 late in the long turns), and much worse at speed (18 against 75 over 10.5 m/s). So there the board doesn't push back harder: it is heavier to roll, because more of its
+bottom is in the water and has to take the water along. The picture was measured on flat water, where a board at that speed rides higher.
+
+**The change.** A further set of the law's terms, let in by the board's nose (`down` in `curved.ts`, the weights in `pause/down.json`, fitted on 452 rides of seas 1 to 5). With it the estimate, the forecast, the aim and the gains know the heavier board.
+
+| arm | what it is |
+| --- | --- |
+| `Hd`, `Hdk` | `H1` and `H1k` with the set |
+| `P5o40d` | the planned lean with the set: the plan itself is then run on the heavier board |
+| `Hd0` | `Hd` without the steady push (section 23) |
+
+**The first rides:** sea 4 with the three groups and the steering surfer (48 rides an arm), then sea 1 (60). Their rides were in the fit, so this only picks an arm.
+
+**An arm goes on if,** against the arm it is built on (`H1`, `P5o40`), over the two seas:
+1. it has at most 2 more balance falls and 2 more falls before 2 s, and at most 1 more run-away;
+2. the steering surfer's heading 2 s after the stand is at least 4° further, with no more than 2 fewer rides up after 8 s;
+3. and the turns at +1.0 and +1.5 s are no less far round.
+
+Then seas 2, 3 and 5, Crouch, and seas 6 to 10, whose rides were not in the fit, with section 24's lines.
+
+**What I expect.** `Hd`: 4 to 6° further round at 2 s with the steering surfer, 1 to 3° in the turns' first second, falls as `H1`. `Hd0` a degree or two more. `P5o40d` the same turn as `P5o40` with fewer leans past what is asked.

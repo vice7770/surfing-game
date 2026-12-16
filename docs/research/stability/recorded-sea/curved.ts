@@ -53,9 +53,19 @@ export interface Curved {
    * or over 5 degrees out on the other side from it, it goes by the balance's own costs (mixed over the 4 degrees before).
    */
   plan?: { lean: number; cost: [number, number]; rate?: number; out?: 'own' };
+  /**
+   * A further set of the same terms, let in by how far the board points down the face: none of it level, all of it from `full` rad. Going down the face the hull rights itself harder than on the
+   * flat water the picture was measured on, most of all just after the stand. `slow`: its own second set, let in with the law's as the board slows. `by`: `water`, the water's slope along the
+   * heading; `deck`, what the feet feel, the board's nose below level, plus `trim` rad (a planing board rides that much nose-up on the water). Felt as late as the other senses.
+   */
+  down?: { law: number[][]; slow?: number[][]; full: number; by: 'water' | 'deck'; trim?: number };
 }
-/** The law at a speed, m/s, and a depth of the body, m: its slow part let in, and the stances on either side mixed. */
-export function lawAt(c: Curved, v: number, depth: number): Curved {
+/** The law at a speed, m/s, a depth of the body, m, and the board's share of pointing down the face: its slow part let in, and the stances on either side mixed. */
+export function lawAt(c: Curved, v: number, depth: number, down = 0): Curved {
+  if (c.down && down > 0) {
+    const s = Math.max(0, Math.min(1, (9 - v) / 3)), z = lawAt(c, v, depth), { law, slow } = c.down;
+    return { ...z, law: z.law!.map((row, i) => (law[i] ? row.map((q, j) => q + down * (law[i][j] + (slow ? s * slow[i][j] : 0))) : row)) };
+  }
   const s = Math.max(0, Math.min(1, (9 - v) / 3));
   const at = (law: number[][], slow?: number[][]): number[][] => (slow && s > 0 ? law.map((row, i) => row.map((z, j) => z + s * slow[i][j])) : law);
   if (!c.depths) return c.law && c.slow ? { ...c, law: at(c.law, c.slow) } : c;
@@ -146,8 +156,11 @@ function gainsOn(d: Any, j: number[][], w: DesignWeights): number[][] {
 }
 
 /** Gives the controller the table. Its plain path only: every opt-in of the balance other than its weights has to be off. */
-export function attachCurved(controller: PredictiveController, given: Curved, slopeNow?: () => number): void {
+export function attachCurved(controller: PredictiveController, given: Curved, slopeNow?: () => number, downNow?: () => number): void {
   let c = given;
+  if (given.down && !downNow) throw new Error('curved: no nose to feel');
+  // How far the board points down the face, rad, newest last.
+  const noses: number[] = [];
   if (given.slopeOf && !slopeNow) throw new Error('curved: no slope to read');
   // The slope's line (newest last) and its rate, rad and rad/s, the model's sign.
   const tilts: number[] = []; let tiltRate = 0;
@@ -161,8 +174,9 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
   const use = c.use ?? ['filter', 'forecast', 'aim'];
   p.tick = function (this: Any, sense: readonly number[], speed: number, depth: number, bankAsked: number, twistAsked: number, limits: Any, rail = 0): number[] {
     const d = c.read ? smoothed((v) => this.blend(v, depth, rail), speed) : this.blend(speed, depth, rail);
-    c = lawAt(given, speed, depth);
     const n = d.phi.length as number, q = d.c.length as number, N = d.steps as number, ne = d.phiE.length as number;
+    if (given.down) { noses.push(downNow!()); while (noses.length > N + 1) noses.shift(); }
+    c = lawAt(given, speed, depth, given.down ? Math.max(0, Math.min(1, noses[0] / given.down.full)) : 0);
     const share = c.depth === undefined ? 1 : Math.max(0, Math.min(1, (depth - c.depth + 0.05) / 0.05));
     if (this.estimate.length !== ne) this.estimate = new Array<number>(ne).fill(0);
     this.senses.push(sense.slice());

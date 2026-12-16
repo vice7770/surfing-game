@@ -17,7 +17,7 @@
  *  - `km`, one a step of each original from the stick on: the senses' true values at the tick, the slip and the two muscles' lags
  *    before it, what the balance believed, its aim, its commands and the picture's matrices. With `"truth": true` also `w`, the world as the step
  *    found it, in the world's own axes, m, m/s and N: the body's centre of mass and its velocity, the feet's point and the board's velocity, the
- *    water's velocity and its surface's up, the leg's length and load, the ankle's torque and the heading, rad.
+ *    water's velocity and its surface's up, the leg's length and load, the ankle's torque, the heading and the board's nose above level, rad.
  */
 import { forkOf } from './fork';
 
@@ -61,8 +61,8 @@ const preOf = (session: Any): number[] => {
 
 /** The world as the rider has it, before a step. */
 function worldOf(session: Any): number[] {
-  const r = session.rider, t = (v: Any): number[] => [v.x, v.y, v.z], f = r.heading;
-  return [...t(r.position), ...t(r.velocity), ...t(r.baseWorld), ...t(r.boardVelocity), r.waterFlow.x, r.waterFlow.z, ...t(r.waterUp), r.legLength, r.legLoad, r.ankleTorque, 2 * Math.atan2(f.y, f.w)].map((q) => sig(q, 9));
+  const r = session.rider, t = (v: Any): number[] => [v.x, v.y, v.z], f = r.heading, q = session.board.orientation, pitch = Math.asin(Math.max(-1, Math.min(1, 2 * (q.y * q.z - q.w * q.x))));
+  return [...t(r.position), ...t(r.velocity), ...t(r.baseWorld), ...t(r.boardVelocity), r.waterFlow.x, r.waterFlow.z, ...t(r.waterUp), r.legLength, r.legLoad, r.ankleTorque, 2 * Math.atan2(f.y, f.w), pitch].map((z) => sig(z, 9));
 }
 
 interface Live { base: Base; session: Any; x: number[][]; du: number[][]; n0: number; ch: 0 | 1; size: number; k: number; dx: number[]; g: Record<string, number[]>; m: Record<string, number[]>; x0: Record<string, unknown>; gone: boolean }
