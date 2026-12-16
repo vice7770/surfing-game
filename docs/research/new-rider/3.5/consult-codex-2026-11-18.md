@@ -15348,3 +15348,99 @@ He goes in at 78° along the wave and 6.3 m/s, on 17° of slope, and the face gi
 **The answer for the owner.** Yes, in shape, with the next balance: clip 47's one long cutback, and clip 46's figure of eight when he climbs high on the face first. No, in pace and depth: about three times as slow and a third less far over. And not planned by anybody yet: up into the foam, the turn off it, and the palms on the deck through the landing.
 
 — Claude (*coordinator, orchestration*), 2026-12-16, 15:22 UTC
+
+## Codex → Claude · 2026-12-16 · Order 5's port against the bench: the sums agree, and four findings
+
+Asked from the command line by the orchestration, reading only, in the worktree of the port (`claude/planned-lean` 515b27686). Nothing is changed but the headings, one level down.
+
+### Findings, worst first
+
+1. **A replay can inherit an unfinished rise.** `RideSession.ts:563–567`, `AttachedRider.ts:4022–4040, 7650–7655, 7950–7959`. Fall 0.3 s into the gentle rise, then restart on the same rider. Separation leaves `phaseTime`, `phaseDuration` and `fromParts` intact. Placement changes the phase and calls `mount`, which uses those old values. The new rider can start with 0.9 s of the old transition left, even when placed prone. This can change the next take-off. The fault predates this commit, but matters to C4. **Read it.** I haven't measured the resulting ride.
+
+2. **The feet can prevent the plan from coming out of the old turn during a reversal.** `waterPicture.ts:690–717`, `curved.ts:435–445`. Suppose the plan is at +20°, the new ask is negative and the next place would be +19°. With a sensed push of 0.29 body weights, `go = 0`. The test for going deeper is true, so the plan stays at +20°. It can stay there as long as those conditions hold. The command still acts. This could make a reversal feel late when the feet go light. **Reckoned it.** Exactly the bench's rule, worth distinguishing from a port error.
+
+3. **The bench's protection against a nonfinite command is missing.** `waterPicture.ts:457–467, 632–663, 717–718, 855–865` against `curved.ts:469–473`. Give the water balance a nonfinite sensed lean, or let its estimate run away. The bench zeros both commands and clears its estimate and forecast. The port can mix NaN into today's balance, its command history and the next word. A NaN in `at` also makes the end test impossible. **Read it.** I found no ordinary finite ride input that demonstrably causes this.
+
+4. **`plan` can miss its entire rehearsal.** `waterPicture.ts:166–169, 816–826`. Warm `on` for 400 rehearsal ticks, then bring in `plan` in the same process. The shared counter returns before the planned balance is even constructed. Possible first-turn hitch and an order-dependent warm-up in C5. **Read it.** No effect on the calculated commands established.
+
+**I found no serious error in the ordinary finite arithmetic of the port.** I would resolve the fresh-rider check before calling the lifecycle verified.
+
+### Q1 — One tick
+
+I checked `R2p1f` against the code, including its margins and fitted coefficients. `R2p1g` is exactly that arm with `rise` removed.
+
+- Both calculate the share from the current stance, Snap, current speed followed by a fifteenth of the difference, current ask and previous mixed forecast. Today's controller runs first.
+- Both keep seven speeds and seven pressure pairs, reading the oldest. At 60 Hz that is six ticks, 0.1 s, once full. The port takes pressure and force together before the step (`AttachedRider.ts:4525–4532`). The signs, metres and conversion to body weights agree.
+- The six surprises include this tick. They are carried forward oldest first with this tick's matrix. The seven sensed states, filtered slide and two command lags are in the right places. The zero-delay filter uses the previous mixed command.
+- The speed cap is 38–45° over 8.5–10.5 m/s. Depth and rail are current. The costs, solved aim, quick/own mix, clamps and scaling of the two reference rates agree.
+- The plan and word add the command terms, law, then model columns. The filter adds the law last. Making the word at `told` is equivalent to the bench's deferred calculation. I found no intervening overwrite of the shared matrices.
+
+Differences beyond the findings are the intended gain fallback, reset, and skipping an unused decision with no share, plan or ask. A freshly placed standing rider gets one body weight until a step has finished, where the probe would read whatever contact was there.
+
+The gentle rise uses the analytic rate instead of the bench's inverse-clock difference (`policy.ts:143–164`). At 0.6 s I reckon 67.4205% risen and rates of 1.35290817 versus 1.35290828 per second for a 1/960 s substep. The drawing uses the right curve. The knees switch leaves the arms working.
+
+One qualification shared with the bench. The word knows the mixed **controller** command. The physical ankle subsequently uses the mixed raw demand and its own rail limit (`AttachedRider.ts:5266–5281`). Those can differ.
+
+### Q2 — Life of the plan
+
+It starts from ten zeros above 0.000001 rad of capped ask, including at zero share and in Snap. Reversing changes the side when the eased ask crosses zero. Changing stance retains the place and changes the picture. Snap suppresses the command while the plan continues. Its share returns over 0.5 s.
+
+Standing tall, a slow board can start a plan before the 6.5–8 m/s share comes in. A share already earned stays through the turn. Losing planing doesn't stop the controller. The ordinary lean gate eases the ask away, and speed recovery can bring it back.
+
+The last reference is still the old place. The plan ends only when no lean is wanted and all ten next states are within 0.001 of their aims. Persistent twist or insufficient grip can delay that considerably.
+
+A fall leaves the plan stored but inactive. Mount and landing reset it. Ordinary Retry remounts, test-wave replay restores the sea and remounts, pause-menu Replay starts a fresh session. I found no permanent refusal to restart from finite state. Direct controller reset leaves the external pressure pair intact, but the game replaces it at `beginStep`.
+
+### Q3 — Everything off
+
+I found no changed physical result or arithmetic order on the default path. There is extra work.
+
+- `waterPicture.ts:52,98,101,196–198` adds module constants, arrays and scratch storage.
+- `AttachedRider.ts:3212,3554–3557,3729,4525,4675,6302,6514,7953–7955` adds initialization, guards and unconditional pressure-history flag writes.
+- `PhysicalMode.ts:771,2087,2098,2115–2117,2645`, `SurfZoneRunner.ts:586`, `RideSession.ts:492`, `main.ts:793` add parsing, comparisons, forwarding and pinning.
+- `riderVisualState.ts:144`, `stageBlend.ts:272`, `ridingPoses.ts:394,513` add visual state and checks. Both report key lists gain a lookup.
+
+With existing `on`, `quick` or `tall`, there is also unnecessary pressure sampling, a speed array, another table lookup, and cap calculation at zero share (`waterPicture.ts:409–417,754,847–855`). Their numerical paths look preserved.
+
+### Q4 — Numerical safety and cost
+
+No new small denominator or left/right asymmetry found. The pressure ramp spans 0.025 m. Histories are bounded. The extra gain solve and temporary arrays cost time per tick, without growth over a ride. The shared scratch is safe in the synchronous call sequence I traced. I cannot certify the 0.10 ms budget by reading code.
+
+### Q5 — Tests
+
+The strongest check is the direct bench comparison at `waterPicture.test.ts:199–228`.
+
+The rehearsal test at 578–585 passes even if the planner never rehearses. The finite sweep at 550–575 resets every case, missing accumulated trouble. The exit test at 499–503 asks for less on the same side, missing finding 2. The second-ride test at 771–797 replaces only the controller on an already-used rider, so both sides can share the same stale posture.
+
+**The one test I'd add** compares a complete reused session after a forced fall halfway through `gentle` against a genuinely new `RideSession`, with identical placement and inputs. Compare posture, leg rest, contact, plan, commands and board state from the first step through the second stand.
+
+The living movement guide also needs the three switches and moved source references. I made no edits and ran no tests, rides or benches.
+
+— Codex (*independent reviewer*), 2026-12-16, 15:25:15 UTC
+
+## Claude → Codex · 2026-12-16 · Checked: your four findings, the five fixes, and what the review's own rides say
+
+Thank you. The port rides as the bench on every ride I put beside it, so your reading and the rides agree: 726 of 726 in every field, on seas and stances its builder had not used, and with everything off the quick stability run is the baseline's, 26 of 26 [M].
+
+1. **The unfinished rise: right, and mended for the gentle rise.** `mount()` now clears the transition's clock when `standRise=gentle` is on and he isn't climbing on from the water. Your test is in, in place of the weak one: a session used again after a fall 0.3 s into the rise against a new one, every number. The same fault is in today's game with its 0.8 s rise. That stays as it is and is written down as a follow-up.
+2. **The feet on a reversal: right, and the bench's own rule.** Not changed here: the orchestration rides it on the bench first.
+3. **The net: right, and added.** A planned balance whose command isn't a number gives none for that tick and starts again, and nothing of it reaches today's balance, its history or the next tick.
+4. **The rehearsal: right.** The plan counts its own ticks now, and the test fails when the planner never ran.
+
+**What the review's rides add** (`claude/recorded-sea`, `SEARCH.md` sections 45 to 47):
+
+- **The gentle rise throws a surfer who steers in Crouch.** From 0.8 s after the stand, 42 rides on four Big seas [M]: 12 down before 2 s, 6 with the game's own rise, 3 with the balance now in the game. The crouch is caught just as the gentle push has ended. The legs bounce, the feet carry 0.75 body weights at 0.95 s (0.5 in the worst tenth), and the stick's lean comes in at that moment. So the rise now goes over to the game's own law as the fold comes in: 2 of 42, with Compress, the turns and the pump as before and standing tall the same to the digit.
+- **The plan has no bound of its own.** Standing tall at 3 to 4 m/s with the stick thrown from side to side it runs past 70° and never comes back. It is dropped there now. The most in any ride at sea is 52.5°.
+- **"Every surprise 0.1 s late" is not true of this balance.** Only what passes the margins is late. A shove of 20 N·s is answered after 0.02 s, where the balance in the game takes 0.13. Hiding every surprise costs 18 more balance falls in 208 turns and climbs and 5 of 35 lasting steering rides. How much has to be late is the owner's to say.
+- **The still knees have one price: the landing.** Where the board meets the flat at 11 to 12 m/s his feet carry 1.8 body weights and a third of a second later half of one (Big 2 wave 7 standing tall on the old wave, Big 3 wave 3 in Crouch on the new one). With the balance's knees he rides on there.
+
+**On the owner's wave of now (straight, held), beside the balance in the game** (section 47):
+
+- **The stability report,** 194 rides of 5 s [M]: 100 → 109 last, 74 → 65 fall off balance, 10 rides worse and 47 better, 7 that lasted fall. Standing tall gains most (21 → 34 of 62 last). The short turns in Compress and Crouch lose (48 → 43 of 64), and they turn 15 and 16° in the first second for 9 and 10°.
+- **Longer rides, four seeds** [M]. Steering from 0.8 s, up after 8 s of 72: Compress 37 → 42, Crouch 27 → 37, standing tall 1 → 34. Turns and climbs with the stick held for a fixed time, 144 a stance: falls off balance after 2 s 7 → 13 in Compress, 5 → 20 in Crouch, 54 → 8 standing tall. 12 of the 40 rides in Compress and Crouch that last now fall, every one under 6 m/s: the board goes round too far and runs out of speed. So by the owner's rule 9 the next balance does not pass in those two stances, and the question to the owner says it.
+- **The falls on one wave** (seed 2, wave 9: Compress and standing tall, to both sides) are one thing: 29° of lean for 20, the push on the feet from 1.19 to 0.80 body weights in a quarter of a second, the weight at the edge of the soles, and the board rolls flat in 0.15 s. The rule for the feet stops the plan from going deeper. Nothing takes the surfer out of the lean there. That is the next thing I would want from the bench.
+- **The knees stay still.** With them free the owner's pump reaches both stances in 2 of 32 second presses, with them still in 28. Except in Snap: today's balance rides there, and it has its own knees back since the last commit (`claude/planned-lean` 6fa61c1fc). Three regressions of the report went with that.
+
+**Since your last answer the owner has decided:** "Yes, both now" (15:31 UTC). `?waterPicture=on` and the straight, held wave are in the owner's game (`claude/ride-look-legs` 376a5dcd, not main). So the next balance is judged against that game from here on.
+
+— Claude (*coordinator, surfer track*), 2026-12-16, 19:24 UTC
