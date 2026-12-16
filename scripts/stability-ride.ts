@@ -256,8 +256,10 @@ const RIDER_KEYS = [
   'fastRail',
   // Both stances held, the deeper one counts (`?bothHeld=deeper`).
   'bothHeld',
-  // The balance that knows the water (`?waterPicture=on|quick`).
+  // The balance that knows the water (`?waterPicture=on|quick|tall`).
   'waterPicture',
+  // The slower rise after the pop-up (`?standRise=slow`), and the knees that let go with Compress (`?kneeEnd=release`).
+  'standRise', 'kneeEnd',
 ] as const;
 function organicMode(): void {
   const SEED = Number(process.env.SEED ?? 1);

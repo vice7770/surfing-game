@@ -1,8 +1,8 @@
 import { Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { LANDING_TIME, PUSH_TIME } from '../../physics/AttachedRider';
+import { LANDING_TIME, PUSH_TIME, standRiseTime } from '../../physics/AttachedRider';
 import { PlaneWater } from '../../physics/PlaneWater';
-import { RideSession, type RideInput } from '../../physics/RideSession';
+import { RideSession, type RideInput, type RideSessionOptions } from '../../physics/RideSession';
 import { RIDER_SNAPSHOT, writeRiderSnapshot } from '../../wave/SurfZoneRunner';
 import { BOARD_CENTRE, deckAt, railHalfWidth } from './boardDeck';
 import { BONES, type Side } from './humanoidBones';
@@ -132,10 +132,12 @@ describe('the water stages\' reader (the animation-realism plan, §6)', () => {
 });
 
 /** A ride session from rest, every step drawn as the page draws it (the snapshot, its motion, the clock) through `draw`. */
-function drawnSession(seconds: number, input: (time: number, session: RideSession) => Partial<RideInput>, draw: (state: RiderVisualState, time: number) => void, water = new PlaneWater()) {
-  const session = new RideSession();
+function drawnSession(seconds: number, input: (time: number, session: RideSession) => Partial<RideInput>, draw: (state: RiderVisualState, time: number) => void, water = new PlaneWater(), options: RideSessionOptions = {}) {
+  const session = new RideSession(options);
   session.place({ x: 0, z: 0, heading: 0, speed: 0, phase: 'prone' }, water);
   const state = createRiderVisualState();
+  // As the page sets it from the config in force (`PhysicalMode`).
+  state.rise = standRiseTime(options.standRise);
   const motion = new RiderMotion();
   const rider = new Float64Array(RIDER_SNAPSHOT.length);
   const board = new Float64Array(8);
@@ -264,5 +266,30 @@ describe('the drawn water stages (the animation-realism plan, phase 3)', () => {
     const settled = angles[angles.length - 1];
     expect(settled.front).toBeCloseTo(60, 0);
     expect(settled.rear).toBeCloseTo(80, 0);
+  });
+
+  it('has lost the landing\'s pose when the physics\' rise is over, and not before: in 0.8 s, and in 1.2 with `?standRise=slow`', () => {
+    for (const standRise of [undefined, 'slow'] as const) {
+      const { bones } = createTestHumanoid();
+      const body = new PosedBody(bones);
+      const rows: { rising: boolean; landing: number }[] = [];
+      let on: RideSession | undefined;
+      drawnSession(4, (time, session) => {
+        on = session;
+        return { popUp: Math.abs(time - 0.5) < STEP / 2 };
+      }, (state) => {
+        body.update(state);
+        if (state.phase !== 'standing') return;
+        rows.push({ rising: (on!.rider as unknown as { phaseDuration: number }).phaseDuration > 0, landing: body.rig.stageWeights.landing });
+      }, new PlaneWater(), { rider: 'new', ...(standRise ? { standRise } : {}) });
+      const name = standRise ?? 'as it ships';
+      const over = rows.findIndex((row) => !row.rising);
+      expect(Math.abs(over * STEP - standRiseTime(standRise)), name).toBeLessThanOrEqual(STEP + 1e-9);
+      const gone = rows.findIndex((row) => row.landing <= 1e-9);
+      expect(Math.abs(gone - over), name).toBeLessThanOrEqual(1);
+      // Halfway up, half of it.
+      expect(rows[Math.round(over / 2)].landing, name).toBeGreaterThan(0.4);
+      expect(rows[Math.round(over / 2)].landing, name).toBeLessThan(0.6);
+    }
   });
 });

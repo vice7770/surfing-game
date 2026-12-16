@@ -320,7 +320,11 @@ export interface RideSessionOptions {
   /** Both stances held, the deeper one counts (`AttachedRiderOptions.bothHeld`) — the `?bothHeld` dev switch. */
   bothHeld?: 'deeper';
   /** The balance that knows the water (`AttachedRiderOptions.waterPicture`) — the `?waterPicture` dev switch. */
-  waterPicture?: 'on' | 'quick';
+  waterPicture?: 'on' | 'quick' | 'tall';
+  /** The slower rise after the pop-up (`AttachedRiderOptions.standRise`) — the `?standRise` dev switch. */
+  standRise?: 'slow';
+  /** The knees let go with Compress (`AttachedRiderOptions.kneeEnd`) — the `?kneeEnd` dev switch. */
+  kneeEnd?: 'release';
   /** Where the hydrostatic support points (step 3.3d; `BoardBodyOptions.buoyFrame`): 'hull' (the `?buoyFrame=hull` dev switch); by default the water-surface normal. */
   buoyFrame?: 'hull';
   /**
@@ -481,6 +485,8 @@ export class RideSession {
       ...(options.fastRail ? { fastRail: options.fastRail } : {}),
       ...(options.bothHeld ? { bothHeld: options.bothHeld } : {}),
       ...(options.waterPicture ? { waterPicture: options.waterPicture } : {}),
+      ...(options.standRise ? { standRise: options.standRise } : {}),
+      ...(options.kneeEnd ? { kneeEnd: options.kneeEnd } : {}),
       ...(options.snapUpturn ? { snapUpturn: options.snapUpturn } : {}),
     });
     this.swimOld = options.swim === 'old';

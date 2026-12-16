@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BALANCE_DELAY, CAPTURE_LOAD, DelayLine, HumanBalance, rotorReach, RIDER_YAW_ARMS_OUT, SWING_INERTIA_ARMS, SWING_INERTIA_SET, riderYawInertia, rotorImpulse, stanceRoom } from './humanBalance';
+import { BALANCE_DELAY, CAPTURE_LOAD, DelayLine, HumanBalance, KNEE_RELEASE_TIME, KNEE_RETURN_TIME, KneeRelease, rotorReach, RIDER_YAW_ARMS_OUT, SWING_INERTIA_ARMS, SWING_INERTIA_SET, riderYawInertia, rotorImpulse, stanceRoom } from './humanBalance';
 import { boardDerivatives, humanReferenceGain, humanRollKick, humanRollModes, humanTwistKick, humanTwistModes, humanYawModes, twistRows, type RollParams, type TwistGains, type YawPlant } from './rollModel';
 
 // The new surfer's step 3.2 (`rider: 'new'`; docs/research/new-rider/3.2): the human balance's parts.
@@ -192,6 +192,56 @@ describe('HumanBalance', () => {
     for (let i = 0; i < 3000; i += 1) balance.strategies(1 / 960, 0, room);
     expect(balance.knees).toBeLessThan(0.1);
     expect(balance.kneeCause).toBe('none');
+  });
+
+  /** `?kneeEnd=release`: the substeps of 1/960 s, over a list of how far Compress is held, in which the knees come back quickly; and its whole list. */
+  const H = 1 / 960;
+  const quick = (list: number[], release = new KneeRelease()): boolean[] => list.map((held) => release.step(H, held) === KNEE_RELEASE_TIME);
+  const hold = (value: number, seconds: number): number[] => new Array(Math.round(seconds / H)).fill(value);
+  const count = (list: boolean[]): number => list.filter(Boolean).length;
+
+  it('lets the knees go for 0.6 s once Compress is let go, and ends that at once when it is pressed again', () => {
+    const still = quick([...hold(1, 0.5), ...hold(0, 1.5)]);
+    expect(still.indexOf(true)).toBe(480);
+    expect(Math.abs(count(still) - KNEE_RETURN_TIME / H)).toBeLessThanOrEqual(1);
+    const again = quick([...hold(1, 0.5), ...hold(0, 0.2), ...hold(1, 0.5), ...hold(0, 1)]);
+    expect(count(again.slice(480, 672))).toBe(192);
+    expect(count(again.slice(672, 1152))).toBe(0);
+    expect(Math.abs(count(again.slice(1152)) - KNEE_RETURN_TIME / H)).toBeLessThanOrEqual(1);
+    // Never pressed: never let go.
+    expect(count(quick(hold(0, 1)))).toBe(0);
+  });
+
+  it('takes a trigger that shakes by 0.05 as held, and one that comes up over five frames as one release', () => {
+    expect(count(quick([...hold(1, 0.3), ...hold(1, 2).map((v, n) => v - 0.05 * (1 + Math.sin(n / 7)) / 2), ...hold(0.95, 0.5)]))).toBe(0);
+    const up = [...hold(1, 0.3), ...[0.8, 0.6, 0.4, 0.2, 0].flatMap((v) => hold(v, 1 / 60)), ...hold(0, 1.5)];
+    const list = quick(up);
+    const first = list.indexOf(true);
+    expect(first).toBe(288);
+    // From its first step on, without a gap, until 0.6 s after its last.
+    const last = list.lastIndexOf(true);
+    expect(count(list)).toBe(last - first + 1);
+    expect(Math.abs(last - (288 + 4 * 16 + KNEE_RETURN_TIME / H))).toBeLessThanOrEqual(1);
+  });
+
+  it('brings the knees back four times as fast after a release, and bends them anew at their own pace', () => {
+    const room = stanceRoom(0);
+    const bent = (): HumanBalance => { const b = new HumanBalance(); for (let i = 0; i < 400; i += 1) b.strategies(H, room.hipRange, room); return b; };
+    const [plain, released, anew] = [bent(), bent(), bent()];
+    const from = plain.knees;
+    for (let i = 0; i < 144; i += 1) { plain.strategies(H, 0, room); released.strategies(H, 0, room, KNEE_RELEASE_TIME); }
+    expect(plain.knees / from).toBeCloseTo(Math.exp(-0.15 / KNEE_RETURN_TIME), 9);
+    expect(released.knees / from).toBeCloseTo(Math.exp(-1), 9);
+    // Asked again while they go back: down at the muscles' lag, whatever the release.
+    for (let i = 0; i < 144; i += 1) anew.strategies(H, 0, room, KNEE_RELEASE_TIME);
+    const other = bent();
+    other.knees = anew.knees;
+    for (let i = 0; i < 48; i += 1) {
+      anew.strategies(H, room.hipRange, room, KNEE_RELEASE_TIME);
+      other.strategies(H, room.hipRange, room);
+      expect(anew.knees).toBe(other.knees);
+    }
+    expect(anew.knees).toBeGreaterThan(released.knees);
   });
 
   it('gives a rotor\'s angular impulse to its range', () => {

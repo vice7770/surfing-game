@@ -15,7 +15,7 @@ import { SEAWATER_DENSITY as SEAWATER } from './PhysicalSurfWater';
 import { createWaterSample } from './SurfWater';
 import { RIDER_PARTS, deckHeight, duckPose, postureCenter, riderPartMasses, riderPartVolumes, riderPose, stanceFeet, type PosePhase, type StanceName, type SupportRegion } from './riderPosture';
 import { ANKLE_HEIGHT, HIP_PITCH_INERTIA, HIP_PITCH_TORQUE, KNEE_STIFFNESS, PITCH_DAMPING_TIME, StandingBody, kneeStrength } from './standingBody';
-import { HIP_SHARE, HUMAN_ANKLE_DAMPING, HUMAN_ANKLE_STIFFNESS, HUMAN_BANK_FORWARD, HUMAN_BANK_GAIN, HUMAN_BANK_RATE_GAIN, HumanBalance, MOTOR_LAG, rotorImpulse, stanceRoom } from './humanBalance';
+import { HIP_SHARE, HUMAN_ANKLE_DAMPING, HUMAN_ANKLE_STIFFNESS, HUMAN_BANK_FORWARD, HUMAN_BANK_GAIN, HUMAN_BANK_RATE_GAIN, HumanBalance, KneeRelease, MOTOR_LAG, rotorImpulse, stanceRoom } from './humanBalance';
 import type { SurfWater, WaterSample } from './SurfWater';
 import { PLAN_SPAN, PlannedTurn } from './plannedTurn';
 import { choosePlan, checkPlanLibrary, createReactions, resetReactions, stepReactions, FLOW_ARM_REACH, FLOW_RAIL_CLEAR, FLOW_TILT_BAND, type PlanLibrary } from './threeFlow';
@@ -2278,15 +2278,31 @@ export interface AttachedRiderOptions {
    */
   bothHeld?: 'deeper';
   /**
-   * **The balance that knows the water** (`?waterPicture=on|quick`; `docs/research/stability/water-picture/BRIEF-3.md`; made for
+   * **The balance that knows the water** (`?waterPicture=on|quick|tall`; `docs/research/stability/water-picture/BRIEF-3.md`, `BRIEF-4.md`; made for
    * the owner's "compress balance and turning speed need work", 2026-12-15): while a stance is held, a second balance beside
    * today's, which has the braced legs (`legTwist: 'braced'`) and the water's answer to a rolled board in its picture, its
    * gains made again for it, and at most 45° of lean asked of it, less in Crouch and as the board slows. `quick`: its trunk is
-   * cheaper, so it turns further and spends more speed. Standing tall, in Snap, and riding straight under 8 m/s the command is today's balance's alone
+   * cheaper, so it turns further and spends more speed. Standing tall, in Snap, and riding straight under 8 m/s the command is today's balance's alone.
+   * `tall`: as `on`, and standing tall too, in a turn that the stick began, at most 35° of lean asked
    * (`waterPicture.ts`, `WaterPictureController`). The stick, the lean's pace, the other costs, the filter's gains, the delay, the
    * muscles and every bound are unchanged. Opt-in, off by default, pinned off for online rooms; the new rider only.
    */
-  waterPicture?: 'on' | 'quick';
+  waterPicture?: 'on' | 'quick' | 'tall';
+  /**
+   * **A slower rise after the pop-up** (`?standRise=slow`; `docs/research/stability/water-picture/BRIEF-4.md`, part B; the owner's
+   * "the surfer stands 1 second in the board, falls down"): the body rises from the landing crouch to the riding stance over
+   * SETTLE_TIME_SLOW instead of SETTLE_TIME. It asks for no balance of its own, but it belongs with `waterPicture`: with today's balance it costs
+   * 12 more early falls on 390 Compress rides (8 of them on the 120 where the surfer steers the whole time). The drawn body takes the same
+   * time (`standRiseTime`). Opt-in, off by default, pinned off for online rooms.
+   */
+  standRise?: 'slow';
+  /**
+   * **The knees let go with Compress** (`?kneeEnd=release`; `docs/research/stability/water-picture/BRIEF-4.md`, part C; for the owner's pump, L2 held
+   * and R2 pulsed): once Compress is let go and until it is pressed again, the knee bend that the balance asked for by itself comes back
+   * over KNEE_RELEASE_TIME instead of KNEE_RETURN_TIME (`KneeRelease`). A bend it asks for anew counts as always, at its own pace. Opt-in,
+   * off by default, pinned off for online rooms; the new rider only.
+   */
+  kneeEnd?: 'release';
 }
 
 /** The rider's phase: a posture, or lying back down after a failed pop-up. */
@@ -2314,6 +2330,13 @@ export interface PopUpReport {
 export const PUSH_TIME = 0.72;
 export const LANDING_TIME = 0.48;
 export const SETTLE_TIME = 0.8;
+/**
+ * `?standRise=slow`: the rise from the landing crouch over this, s. Thrown up 0.28 m in SETTLE_TIME the body arrives light, the
+ * board springs up under feet that carry nothing, and a surfer who is leaning then is gone 0.2 s later. Over 1.2 s the feet stay loaded.
+ */
+export const SETTLE_TIME_SLOW = 1.2;
+/** How long a surfer with this `standRise` rises after the pop-up, s: for the physics and for whoever draws the surfer. */
+export const standRiseTime = (standRise?: 'slow'): number => (standRise === 'slow' ? SETTLE_TIME_SLOW : SETTLE_TIME);
 export const RECOVER_TIME = 0.6;
 /**
  * Climbing back on from the water (swim-back, 2026-10-29): the hands on the rails push the chest up out of the water
@@ -2811,6 +2834,10 @@ export class AttachedRider {
   private readonly deepens: boolean;
   /** The deeper of the crouch and Compress held counts for Compress's own pieces (`bothHeld: 'deeper'`). */
   private readonly deeperCounts: boolean;
+  /** The rise after the landing, s (`standRise`); the drawing reads it too. */
+  readonly riseTime: number;
+  /** Compress let go, for the knees (`kneeEnd: 'release'`); undefined by default. */
+  private readonly kneeRelease?: KneeRelease;
   /**
    * Step 3.5g: the arm carriage channel (`armCarry`), **drawing only**. `'rest'` holds the rest carriage whatever the
    * stick says. `carriage` is its state — how far into the pairing and **over which rail, in one signed number**, how
@@ -3499,6 +3526,8 @@ export class AttachedRider {
     this.stanceDeepRow = options.stanceDeep !== 'off';
     this.deepens = options.deepen === 'on';
     this.deeperCounts = options.bothHeld === 'deeper';
+    this.riseTime = standRiseTime(options.standRise);
+    if (options.kneeEnd === 'release') this.kneeRelease = new KneeRelease();
     this.armCarry = options.armCarry === 'on' || options.armCarry === 'rest' ? options.armCarry : undefined;
     this.flows = options.flows === 'three';
     this.legChain = options.legTwist === 'chain' || options.legTwist === 'braced';
@@ -3670,7 +3699,7 @@ export class AttachedRider {
     // Step 3.6s (`slipAim`): the controller's own design, only when asked; otherwise the constructors as they ship.
     const slipAim: SlipAim | undefined = options.slipAim === 'loose' || options.slipAim === 'game' || options.slipAim === 'both' ? options.slipAim : undefined;
     // The water's balance beside today's (`waterPicture`), only when asked; otherwise the constructors as they ship.
-    if (this.predictive && (options.waterPicture === 'on' || options.waterPicture === 'quick')) {
+    if (this.predictive && (options.waterPicture === 'on' || options.waterPicture === 'quick' || options.waterPicture === 'tall')) {
       for (const [name, on] of Object.entries({ turnGains: turnWeights, pushAnkle: tuning, turnAim: entry, turnFirst: this.turnFirstMode, slipAim, slipShare: calm })) {
         if (on) throw new Error(`waterPicture: the balance has ${name} on`);
       }
@@ -3900,7 +3929,7 @@ export class AttachedRider {
       // The rider stands whatever the board can carry (the playtest: laid back down on its own, it seemed a
       // fault); a stand without support is noted, and the physics decides what follows.
       this.popUpReport.refusal = this.standRefusal(board, water);
-      this.beginTransition('standing', SETTLE_TIME, board);
+      this.beginTransition('standing', this.riseTime, board);
       this.popUpReport.outcome = 'stood';
       this.popUpReport.duration = this.popUpTime;
     } else if (ended === 'recover') {
@@ -4013,6 +4042,7 @@ export class AttachedRider {
     if (this.newRider) {
       this.standingBody.reset();
       this.human.reset();
+      this.kneeRelease?.reset();
       this.yawCoupled = false;
       this.resetBalance();
       this.pairFresh = true;
@@ -4721,6 +4751,7 @@ export class AttachedRider {
       else if (this.newRider) {
         this.standingBody.idle();
         this.human.reset();
+        this.kneeRelease?.reset();
         this.swingLagged = 0;
         this.resetBalance();
       }
@@ -6443,7 +6474,8 @@ export class AttachedRider {
       // Step 3.8a's diagnostic knob (`travelTo`; off by default, read by no address): the knee drop's reach.
       if (WOBBLE.travelTo >= 0) room.kneeTravel = Math.max(0, WOBBLE.travelTo - this.heldDepth);
       // The hip near its range: across (the swing) or in pitch (`StandingBody`'s hip), whichever is nearer.
-      this.human.strategies(h, Math.max(Math.abs(this.swing.angle), Math.abs(this.standingBody.hip.angle)), room);
+      // `kneeEnd`: the time the bend comes back over, shorter once Compress is let go. Off, the one it ships with.
+      this.human.strategies(h, Math.max(Math.abs(this.swing.angle), Math.abs(this.standingBody.hip.angle)), room, this.kneeRelease?.step(h, this.compress));
       // `kneeRoom: 'achieved'` (step 3.3f, opt-in): the knees' travel left is read at the depth the leg has actually
       // reached, not at the one the player commands, so the balance's own drop spends the travel it is using and the
       // drop self-limits at about 0.17 m instead of reaching CROUCH_DEPTH itself. The hip's range and the arms above

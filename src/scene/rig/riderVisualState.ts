@@ -1,5 +1,5 @@
 import { Quaternion, Vector3 } from 'three';
-import type { RiderSeparation } from '../../physics/AttachedRider';
+import { SETTLE_TIME, type RiderSeparation } from '../../physics/AttachedRider';
 import type { StanceName } from '../../physics/riderPosture';
 import { LEASH_BITS, RIDER_PHASES, RIDER_SNAPSHOT, SWIM_BITS } from '../../wave/SurfZoneRunner';
 
@@ -102,6 +102,12 @@ export interface RiderVisualState {
    * local only: not in the snapshot nor on the wire); 0 without the switch. The page hands it to the rig's `turnLead` as `steer`.
    */
   look: number;
+  /**
+   * How long the surfer takes to rise from the landing crouch to the riding stance, s (`standRiseTime`, the `?standRise` dev switch): the
+   * drawn landing's pose goes over the same time (`StageBlend`). Not in the snapshot nor on the wire: whoever draws sets it once, and
+   * another player's is SETTLE_TIME (online rooms pin the switch off).
+   */
+  rise: number;
 }
 
 export function createRiderVisualState(): RiderVisualState {
@@ -132,6 +138,7 @@ export function createRiderVisualState(): RiderVisualState {
     weight: Number.NaN,
     snap: Number.NaN,
     look: 0,
+    rise: SETTLE_TIME,
   };
 }
 

@@ -1,6 +1,6 @@
 import { DRY_SAND_COLOR } from '../scene/water/sandTexture';
 import { Color, Mesh, Vector3, type Material, type Scene } from 'three';
-import type { StandRefusal } from '../physics/AttachedRider';
+import { standRiseTime, type StandRefusal } from '../physics/AttachedRider';
 import type { WaveFrame } from '../physics/waveFrame';
 import type { RiderPlacement } from '../physics/RideSession';
 import type { StanceName } from '../physics/riderPosture';
@@ -746,9 +746,13 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...fastRailSwitch(),
     // `?bothHeld=deeper`: with the crouch and Compress both held, Compress's own pieces run while it is the deeper, opt-in, to ride.
     ...bothHeldSwitch(),
-    // `?waterPicture=on|quick`: while Crouch or Compress is held, the balance that knows how the water answers a rolled board (`quick`: with a
-    // cheaper trunk, which turns further and spends more speed); today's in Snap and riding straight under 8 m/s. Opt-in, to ride.
+    // `?waterPicture=on|quick|tall`: while Crouch or Compress is held, the balance that knows how the water answers a rolled board (`quick`: with a
+    // cheaper trunk, which turns further and spends more speed); today's in Snap and riding straight under 8 m/s. `tall`: standing tall too, in a turn. Opt-in, to ride.
     ...waterPictureSwitch(),
+    // `?standRise=slow`: 1.2 s from the landing crouch to the riding stance instead of 0.8, opt-in, to ride.
+    ...standRiseSwitch(),
+    // `?kneeEnd=release`: the knees the balance bent by itself come back with Compress let go, opt-in, to ride.
+    ...kneeEndSwitch(),
     // `?slipAim=loose|game|both`: the balance's slip — its cost relaxed, its aim at the game's, or both (step 3.6s),
     // opt-in, to ride.
     ...slipAimSwitch(),
@@ -2018,15 +2022,33 @@ export function bothHeldSwitch(search?: string): { bothHeld?: 'deeper' } {
 }
 
 /**
- * The `?waterPicture=on|quick` dev switch (`SurfZoneConfig.waterPicture`; `docs/research/stability/water-picture/`): while
+ * The `?waterPicture=on|quick|tall` dev switch (`SurfZoneConfig.waterPicture`; `docs/research/stability/water-picture/`): while
  * Crouch or Compress is held, the new rider's balance is the one that knows how the water answers a rolled board, asked for at most
  * 45° of lean, less in Crouch and as the board slows; `quick` has a cheaper trunk, so it turns further and spends more speed. Standing tall, in Snap, and riding straight
- * under 8 m/s (mixed up to 10), today's. Only the two values, as written; anything else (absent,
+ * under 8 m/s (mixed up to 10), today's. `tall` is `on` and standing tall too, in a turn, asked for at most 35°. Only the three values, as written; anything else (absent,
  * empty, another case, `off`), today's balance. Nothing on the default rider.
  */
-export function waterPictureSwitch(search?: string): { waterPicture?: 'on' | 'quick' } {
+export function waterPictureSwitch(search?: string): { waterPicture?: 'on' | 'quick' | 'tall' } {
   const v = devParam('waterPicture', search)?.trim();
-  return v === 'on' || v === 'quick' ? { waterPicture: v } : {};
+  return v === 'on' || v === 'quick' || v === 'tall' ? { waterPicture: v } : {};
+}
+
+/**
+ * The `?standRise=slow` dev switch (`SurfZoneConfig.standRise`; `docs/research/stability/water-picture/BRIEF-4.md`, part B): after the
+ * pop-up the surfer rises to the riding stance over 1.2 s instead of 0.8, and is drawn so. It belongs with `?waterPicture`: with today's
+ * balance it costs early falls. Only the one value, as written; anything else, off.
+ */
+export function standRiseSwitch(search?: string): { standRise?: 'slow' } {
+  return devParam('standRise', search)?.trim() === 'slow' ? { standRise: 'slow' } : {};
+}
+
+/**
+ * The `?kneeEnd=release` dev switch (`SurfZoneConfig.kneeEnd`; `docs/research/stability/water-picture/BRIEF-4.md`, part C): once Compress is
+ * let go, the knee bend that the balance asked for by itself comes back over 0.15 s instead of 0.6, so a pump's second press starts from
+ * the top. Only the one value, as written; anything else, off. Nothing on the default rider.
+ */
+export function kneeEndSwitch(search?: string): { kneeEnd?: 'release' } {
+  return devParam('kneeEnd', search)?.trim() === 'release' ? { kneeEnd: 'release' } : {};
 }
 
 /**
@@ -2545,6 +2567,8 @@ export class PhysicalMode {
     // Read off the config in force, as `trunk` above: an online room's overrides clear `flows`, and then the rig's turning
     // body is the address's own `?turnBody` switches, exactly as without it.
     this.flowsThree = config.flows === 'three';
+    // `?standRise=slow`: the landing's pose goes over the rider's own rise; read off the config in force too.
+    this.riderState.rise = standRiseTime(config.standRise);
     Object.assign(RIG_SWITCHES, { turnTrunk: undefined, turnLead: undefined, cutbackHand: undefined }, turnBodySwitches(globalThis.location?.search ?? '', DEV_TOOLS),
       this.flowsThree ? { turnLead: 'on' as const, turnTrunk: 'into' as const } : {});
     this.storm = swell.storm;
