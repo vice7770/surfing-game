@@ -251,6 +251,8 @@ export class GpuBoussinesq {
   /** The water's fields and the plunge zone's, as `writeRuns` sends them. */
   private readonly waterFields: readonly { index: number; values: Float64Array }[];
   private readonly holdField: readonly { index: number; values: Float64Array }[];
+  /** The solver's held-break version the device's onset and join fields were last sent at (`BoussinesqSolver.breakHoldVersion`). */
+  private breakHoldVersion = 0;
 
   private constructor(readonly solver: BoussinesqSolver, readonly device: GPUDevice, module: GPUShaderModule) {
     const { nx, nz } = solver;
@@ -421,7 +423,7 @@ export class GpuBoussinesq {
       const started = performance.now();
       const { solver, device, n } = this;
       const layout = solver.deviceLayout();
-      const sourceTime = solver.time, sourceVersion = layout.version, sourcePlunge = solver.plungeVersion;
+      const sourceTime = solver.time, sourceVersion = layout.version, sourcePlunge = solver.plungeVersion, sourceBreak = solver.breakHoldVersion;
       const diagnostics = deferred ? { substeps: 0, pack: 0, cfl: 0, encode: 0, map: 0, unpack: 0 } : this.diagnostics;
       const transfer = emptyTransfer();
       this.counting = transfer;
@@ -444,6 +446,24 @@ export class GpuBoussinesq {
       }
       this.plungeVersion = solver.plungeVersion;
       solver.plungeHeld();
+      // The held break (canyon-hold): the onset and join of the cells the CPU held or freed since the device last took
+      // them, as runs; past the list's length, or after a whole layout, both fields whole.
+      if (solver.breakHoldVersion !== this.breakHoldVersion) {
+        const onsetFactor = layout.breaking?.onsetFactor;
+        const joinField = layout.breaking?.joinField;
+        if (onsetFactor && joinField) {
+          if (solver.breakChangedOverflow) {
+            this.field.set(onsetFactor);
+            this.write(this.fields, FIELD.ONSET * n * 4, this.field);
+            this.field.set(joinField);
+            this.write(this.fields, FIELD.JOIN * n * 4, this.field);
+          } else if (solver.breakChangedCount > 0) {
+            this.writeRuns(solver.breakChangedCells, [{ index: FIELD.ONSET, values: onsetFactor }, { index: FIELD.JOIN, values: joinField }], this.upload);
+          }
+        }
+        this.breakHoldVersion = solver.breakHoldVersion;
+        solver.breakHoldTaken();
+      }
       // The water: all of it when the device may hold other water, else the cells the CPU changed since it last held the
       // solver's (a board's push, a lip's landing), the same f32 values either way: a cell that came back from the device
       // goes up as the bits it came back as (canyon-perf, 2026-10-29).
@@ -565,7 +585,7 @@ export class GpuBoussinesq {
               this.privateUnusable = true; discard();
               throw new Error('Private water prefetch device no longer supports canonical readback');
             }
-            if (solver.time !== sourceTime || solver.deviceLayout().version !== sourceVersion || solver.plungeVersion !== sourcePlunge) {
+            if (solver.time !== sourceTime || solver.deviceLayout().version !== sourceVersion || solver.plungeVersion !== sourcePlunge || solver.breakHoldVersion !== sourceBreak) {
               discard(); return false;
             }
             const unpackStart = performance.now();

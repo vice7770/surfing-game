@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createSpot } from './Bathymetry';
-import { BoussinesqSolver, madsenSorensenCelerity, madsenSorensenWaveNumber } from './BoussinesqSolver';
+import { BoussinesqSolver, HELD_JOIN, HELD_ONSET, madsenSorensenCelerity, madsenSorensenWaveNumber } from './BoussinesqSolver';
 import { GRAVITY } from './dispersion';
 import { ShallowWaterSolver, uniformEdges, type WaterTarget } from './ShallowWaterSolver';
 import { calmTarget, longWaveTarget, meanLag, upCrossings } from './shallowWaterTestSupport';
@@ -504,6 +504,62 @@ describe('Boussinesq breaking', () => {
     expect(Array.from(same.solver.breakingStrength)).toEqual(Array.from(plain.solver.breakingStrength));
     const lower = run(() => 0.45);
     expect(lower.outer).toBeLessThan(plain.outer - 5);
+  }, 120_000);
+
+  // The held break (canyon-hold, 2026-12-16, `holdBreak`): a held cell's onset is out of reach and no breaking age passes
+  // into it from the side; freed, it is as it was. A device sends the changed cells' two fields.
+  it('holds a cell\'s break and frees it again: the two fields rewritten, the cells listed once for a device, nothing without the fields', () => {
+    const depthAt = () => 3;
+    const grid = { nx: 6, xMin: 0, dx: 1, zEdges: uniformEdges(0, 8, 8), xBoundary: 'periodic' as const };
+    const solver = new BoussinesqSolver(grid, depthAt, { breaking: { onset: 0.65, onsetAt: (x) => (x < 3 ? 0.65 : 0.4), joinAt: () => 0.5 } });
+    const fields = solver.deviceLayout().breaking!;
+    const onset = fields.onsetFactor!, join = fields.joinField!;
+    const before = [Array.from(onset), Array.from(join)];
+    expect([solver.breakHoldVersion, solver.breakChangedCount, solver.breakIsHeld(7)]).toEqual([0, 0, false]);
+    solver.holdBreak(7, true);
+    solver.holdBreak(10, true);
+    solver.holdBreak(7, true);
+    expect([solver.breakHoldVersion, Array.from(solver.breakChangedCells), solver.breakIsHeld(7), solver.breakIsHeld(8)]).toEqual([2, [7, 10], true, false]);
+    // Its onset 20 times its own, and no less than the solver's; its join past any rise.
+    expect([onset[7], onset[10], join[7], join[10]]).toEqual([HELD_ONSET, HELD_ONSET, HELD_JOIN, HELD_JOIN]);
+    expect(before[0][10]).toBeCloseTo(0.4 / 0.65, 12);
+    for (let i = 0; i < onset.length; i += 1) if (i !== 7 && i !== 10) expect([onset[i], join[i]]).toEqual([before[0][i], before[1][i]]);
+    // A device takes them: the list is empty, and a cell changed again is listed again.
+    solver.breakHoldTaken();
+    expect([solver.breakChangedCount, solver.breakChangedOverflow]).toEqual([0, false]);
+    solver.holdBreak(7, false);
+    solver.holdBreak(7, false);
+    expect([solver.breakHoldVersion, Array.from(solver.breakChangedCells), onset[7], join[7], solver.breakIsHeld(7)]).toEqual([3, [7], before[0][7], before[1][7], false]);
+    solver.holdBreak(10, false);
+    expect([Array.from(onset), Array.from(join)]).toEqual(before);
+    // A sea without the two fields has no cell to hold.
+    const plain = new BoussinesqSolver(grid, depthAt, { breaking: { onset: 0.65 } });
+    plain.holdBreak(7, true);
+    expect([plain.breakHoldVersion, plain.breakIsHeld(7)]).toEqual([0, false]);
+  });
+
+  it('keeps a held stretch of bed from breaking by itself, and breaks as before once it is freed', () => {
+    const depthAt = (_x: number, z: number) => (z < 60 ? 5 : 5 - (z - 60) / 40);
+    const solver = new BoussinesqSolver(
+      { nx: 2, xMin: 0, dx: 1, zEdges: uniformEdges(0, 280, 560), xBoundary: 'periodic' }, depthAt, { breaking: { onset: 0.65, onsetAt: () => 0.65, joinAt: () => 0.5 } },
+    );
+    solver.addRelaxationZone({ weights: solver.zoneWeightsAlongZ(50, 0), target: airyTarget(0.3, 10, 5) });
+    // Held from 60 m in to where the water is half a metre deep.
+    const hold = (held: boolean) => { for (let iz = 0; iz < solver.nz; iz += 1) if (solver.zCenters[iz] > 60 && depthAt(0, solver.zCenters[iz]) > 0.5) for (let ix = 0; ix < solver.nx; ix += 1) solver.holdBreak(iz * solver.nx + ix, held); };
+    const outer = (until: number) => {
+      let out = Infinity;
+      while (solver.time < until) {
+        solver.step(0.05);
+        for (let iz = 0; iz < solver.nz; iz += 1) if (solver.breakingStrength[iz * solver.nx] > 0.3 && solver.zCenters[iz] > 60 && depthAt(0, solver.zCenters[iz]) > 0.5) out = Math.min(out, solver.zCenters[iz]);
+      }
+      return out;
+    };
+    hold(true);
+    expect(outer(100)).toBe(Infinity);
+    hold(false);
+    const freed = outer(130);
+    expect(freed).toBeGreaterThan(60);
+    expect(freed).toBeLessThan(240);
   }, 120_000);
 
   // A long straight crest breaks along its whole length at once, oblique or not: its parents behind the face carry the

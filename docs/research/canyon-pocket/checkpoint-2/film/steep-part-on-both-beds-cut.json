@@ -1,0 +1,8 @@
+{"name":"steep-part-on-both-beds","bitrate":7000000,"parts":[
+ {"frames":"widetoday","name":"The steep part on today's bed","under":{"frames":"widestraight","name":"The steep part with the straight line"},"crop":300,"from":40,"to":80,"repeat":1,"captions":[
+   {"from":0,"lines":["The same wave beside its foam, on both beds"],"small":"Real speed"}]},
+ {"frames":"widetoday","name":"The steep part on today's bed","under":{"frames":"widestraight","name":"The steep part with the straight line"},"crop":300,"from":81,"to":192,"repeat":1,"captions":[]},
+ {"frames":"backtoday","name":"The steep part on today's bed","under":{"frames":"backstraight","name":"The steep part with the straight line"},"crop":150,"from":40,"to":70,"repeat":2,"captions":[
+   {"from":0,"lines":["From the wave's open side, at half speed"]}]},
+ {"frames":"backtoday","name":"The steep part on today's bed","under":{"frames":"backstraight","name":"The steep part with the straight line"},"crop":150,"from":71,"to":192,"repeat":2,"captions":[]}
+]}

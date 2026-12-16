@@ -1,0 +1,5 @@
+{"name":"straight-wave-from-above","bitrate":7000000,"parts":[
+ {"frames":"abovetoday","name":"Your game today","under":{"frames":"abovestraight","name":"With the straight line"},"crop":230,"from":0,"to":45,"repeat":1,"captions":[
+   {"from":0,"lines":["From above and behind the waves: the beach is at the top"],"small":"The same sea and the same waves. Real speed"}]},
+ {"frames":"abovetoday","name":"Your game today","under":{"frames":"abovestraight","name":"With the straight line"},"crop":230,"from":46,"to":494,"repeat":1,"captions":[]}
+]}

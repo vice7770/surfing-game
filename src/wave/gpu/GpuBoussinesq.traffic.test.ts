@@ -178,6 +178,45 @@ describe('the device gets only what the CPU changed (barrel-gpu)', () => {
     expect(gpu.water).toEqual([]);
   });
 
+  // canyon-hold (2026-12-16): the held break rewrites two per-cell fields the device reads (the onset and the join).
+  it('sends the onset and join of the cells whose break was held or freed, the device reading the solver\'s own two fields at every step', async () => {
+    const solver = new BoussinesqSolver({ nx: 48, xMin: 0, dx: 1, zEdges: uniformEdges(-60, 0, 60), xBoundary: 'open' }, () => 3, { breaking: { onset: 0.65, onsetAt: (x) => (x < 20 ? 0.65 : 0.4), joinAt: () => 0.5 } });
+    const n = solver.nx * solver.nz;
+    const gpu = memoryGpu(n);
+    const fields = solver.deviceLayout().breaking!;
+    let checked = 0;
+    gpu.onSubmit((device) => {
+      for (let i = 0; i < n; i += 1) {
+        expect(device[FIELD.ONSET * n + i], `onset ${i}`).toBe(Math.fround(fields.onsetFactor![i]));
+        expect(device[FIELD.JOIN * n + i], `join ${i}`).toBe(Math.fround(fields.joinField![i]));
+      }
+      checked += 1;
+    });
+    const host = await GpuBoussinesq.create(solver, gpu.gpu);
+    if (!host) throw new Error('adapter missing');
+    await host.step(dt);
+    expect(host.transfer.layouts).toBe(1);
+    let layouts = 0;
+    for (let k = 0; k < 60; k += 1) {
+      // A front of held cells moving a column every five steps, across four rows; every tenth step nothing changes.
+      if (k % 10 !== 9) for (let row = 20; row < 24; row += 1) { solver.holdBreak(row * solver.nx + 5 + Math.floor(k / 5), true); if (k >= 20) solver.holdBreak(row * solver.nx + 5 + Math.floor(k / 5) - 4, false); }
+      await host.step(dt);
+      layouts += host.transfer.layouts;
+      expect(solver.breakChangedCount).toBe(0);
+    }
+    // More cells than the list holds: both fields go whole, and the device still reads them.
+    for (let i = 0; i < n; i += 1) if (i % 3 === 0) solver.holdBreak(i, true);
+    expect(solver.breakChangedOverflow).toBe(n / 3 > WATER_LIST);
+    await host.step(dt);
+    layouts += host.transfer.layouts;
+    for (let i = 0; i < n; i += 1) solver.holdBreak(i, false);
+    await host.step(dt);
+    layouts += host.transfer.layouts;
+    expect(checked).toBe(63);
+    // No whole layout was sent for any of it.
+    expect(layouts).toBe(0);
+  });
+
   it('sends the cells that entered or left the plunge zone, the whole zone with devicePlunge old, the device reading the same holds', async () => {
     const solver = new BoussinesqSolver({ nx: 48, xMin: 0, dx: 1, zEdges: uniformEdges(-60, 0, 60), xBoundary: 'open' }, () => 3);
     const n = solver.nx * solver.nz;

@@ -1,0 +1,11 @@
+{"name":"foam-wall","bitrate":7000000,"parts":[
+ {"frames":"wideold","name":"The foam as it was","under":{"frames":"widenew","name":"With its pieces eased"},"crop":300,"from":70,"to":112,"repeat":1,"captions":[
+   {"from":0,"lines":["Where a new piece of foam meets the old one"],"small":"The steep part is on in both. Real speed"}]},
+ {"frames":"wideold","name":"The foam as it was","under":{"frames":"widenew","name":"With its pieces eased"},"crop":300,"from":113,"to":176,"repeat":1,"captions":[]},
+ {"frames":"wideold","name":"The foam as it was","under":{"frames":"widenew","name":"With its pieces eased"},"crop":340,"from":112,"to":120,"repeat":6,"captions":[
+   {"from":0,"lines":["The same moment, six times slower"],"small":"Above: the wall. Below: a low sheet for a third of a second, then no wall"}]},
+ {"frames":"wideold","name":"The foam as it was","under":{"frames":"widenew","name":"With its pieces eased"},"crop":340,"from":121,"to":160,"repeat":6,"captions":[]},
+ {"frames":"backold","name":"The foam as it was","under":{"frames":"backnew","name":"With its pieces eased"},"crop":150,"from":104,"to":112,"repeat":3,"captions":[
+   {"from":0,"lines":["From the wave's open side, three times slower"]}]},
+ {"frames":"backold","name":"The foam as it was","under":{"frames":"backnew","name":"With its pieces eased"},"crop":150,"from":113,"to":170,"repeat":3,"captions":[]}
+]}

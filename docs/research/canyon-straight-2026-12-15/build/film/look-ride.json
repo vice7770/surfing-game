@@ -1,0 +1,5 @@
+{"name":"look","box":false,"placed":24.05,"idle":true,"stand":24.2,"way":-1,"views":["play","above","along","edgeminus","edgeplus"],"cams":{},
+ "fixed":{"above":[0,190,-300,0,0,-75],"edgeminus":[-165,10,-40,-206,0,-84],"edgeplus":[165,10,-40,206,0,-84]},
+ "wave":{"along":[-60,4.0,-14,-190,0,6]},
+ "fov":{"above":50,"along":55,"edgeminus":55,"edgeplus":55},"stillViews":["edgeminus","edgeplus"],"stills":[300,345,390,435,480],
+ "lead":0.1,"seconds":7,"after":0,"until":40.6,"cut":[]}

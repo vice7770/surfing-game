@@ -50,6 +50,7 @@ import { SpillingCurlMesh } from '../scene/SpillingCurlMesh';
 import { RollerFrontMesh, rollerFrontMode } from '../scene/RollerFrontMesh';
 import type { WaterLook } from '../scene/water/waterLook';
 import { createSpot, smoothstep, type BarBreakRule, type CanyonLine, type CanyonMiddle, type SpotName } from '../wave/Bathymetry';
+import { CANYON_HOLD } from '../wave/CanyonHold';
 import { FarFieldProfile } from '../wave/FarFieldProfile';
 import { MIXED_PEAK_FIT, skillForPeel } from '../wave/Breaking';
 import { stormSwell, type StormSwell } from '../wave/StormSwell';
@@ -519,6 +520,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     // `?canyonPocket=on`: the Canyon's steep pocket beside the foam (`CanyonPocket`), version B only; off by default.
     // `=cap`: its limit on the foam's speed alone, for A/Bs.
     ...(settings.spot === 'canyon' && canyonBedSwitch().canyonBed === 'b' ? canyonPocketSwitch() : {}),
+    // `?pocketBand=old`: with the steep pocket, the drawn foam's lower edge left as today's, for A/Bs.
+    ...(devParam('pocketBand') === 'old' ? { pocketBand: 'old' as const } : {}),
     // `?canyonJoin=zone`: version C's bank passing its breaking age by its take-off zone, as before the bed-keyed join.
     ...(settings.spot === 'canyon' ? canyonJoinSwitch() : {}),
     // `?canyonStart=old`: the Canyon's rider starting at its take-off, as before 2026-11-08 (now 10 m screen-left of it).
@@ -535,6 +538,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(settings.spot === 'canyon' ? canyonMiddleSwitch() : {}),
     // `?canyonLine=straight`: version B's outer arms run on to the map's edges (canyon-straight), read on version B alone.
     ...(settings.spot === 'canyon' ? canyonLineSwitch() : {}),
+    // `?canyonHold=on`: version B's outer arms' waves wait for their own white (canyon-hold), read on version B alone.
+    ...(settings.spot === 'canyon' ? canyonHoldSwitch() : {}),
     // `?poolAgeJoin=<J>`: the Wave Pool's Barrel floor's breaking-age join (0: rule A, as its training floor), for A/Bs.
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? poolAgeJoinSwitch() : {}),
     // `?poolBarrel=aframe`: the Wave Pool's Barrel on step 1's A-frame (pool-barrel, merged 2026-11-01), for A/Bs.
@@ -838,6 +843,23 @@ export function canyonMiddleSwitch(search?: string): { canyonMiddle?: CanyonMidd
 export function canyonLineSwitch(search?: string): { canyonLine?: CanyonLine } {
   const line = devParam('canyonLine', search)?.trim().toLowerCase();
   return line === 'straight' ? { canyonLine: line } : {};
+}
+
+/**
+ * The `?canyonHold=on` dev switch (`SurfZoneConfig.canyonHold`, canyon-hold, 2026-12-16): along version B's two outer arms
+ * a wave may not start breaking ahead of its own white, which then runs along the wave at `CANYON_HOLD.pace` (5 m/s; on
+ * the straight line the sea's own break ran at up to 9.6). A number in its place, 2 to 12 m/s, is that pace, for A/Bs.
+ * `?holdLimit=<ratio>` beside it (0.5 to 1.5): a crest whose height over its still depth passes it breaks wherever its
+ * white is. Off by default; read on version B alone, with or without `?canyonLine` and `?canyonPocket`; anything else,
+ * nothing.
+ */
+export function canyonHoldSwitch(search?: string): { canyonHold?: number; canyonHoldLimit?: number } {
+  const hold = devParam('canyonHold', search)?.trim().toLowerCase();
+  if (hold === undefined || hold === '') return {};
+  const pace = hold === 'on' ? CANYON_HOLD.pace : Number(hold);
+  if (!(pace >= 2 && pace <= 12)) return {};
+  const limit = Number(devParam('holdLimit', search)?.trim() || Number.NaN);
+  return { canyonHold: pace, ...(limit >= 0.5 && limit <= 1.5 ? { canyonHoldLimit: limit } : {}) };
 }
 
 /**

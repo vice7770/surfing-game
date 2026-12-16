@@ -47,6 +47,8 @@ import { SpillingFront, type SpillingFrontOptions } from './SpillingFront';
 import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE, SpillingRoller } from './SpillingRoller';
 import { frayBand } from './drawnEdges';
 import { DRAWN_BAND, DrawnBandBuilder, applyClock, clipToWater, type DrawnBandCounts } from './drawnBand';
+import { PocketBand } from './pocketBand';
+import { CanyonHold } from './CanyonHold';
 import { CanyonPocket } from './CanyonPocket';
 import { BAND_LOOK_STRIDE, SpillingCurl } from './SpillingCurl';
 import { WaveZone } from './library/WaveZone';
@@ -794,6 +796,11 @@ export interface SurfZoneConfig {
    */
   canyonPocket?: 'on' | 'cap';
   /**
+   * 'old' (`?pocketBand=old`, for A/Bs): with the steep pocket on, the drawn foam as today's. By default the pocket eases
+   * it along its two arms (`PocketBand`), where pieces of foam held to a surfer's speed met in a wall.
+   */
+  pocketBand?: 'old';
+  /**
    * The test wave (`?testWave=ride|catch`, the owner's request of 2026-11-20; `TEST_WAVE`): the sea is one regular train of
    * `significantHeight` m waves (the regular wave's height at the Canyon's 5 m swell depth, not an Hs), period
    * `peakPeriod`, from `directionDegrees`, so every wave is the same one (`testWaveSea`); the host pins the rest (spot,
@@ -882,6 +889,16 @@ export interface SurfZoneConfig {
    * (`canyonBed` 'b'); every other layout and spot ignores it; online rooms always run the default.
    */
   canyonLine?: CanyonLine;
+  /**
+   * The held break (`CanyonHold`; canyon-hold, 2026-12-16): along version B's two outer arms a wave may not start breaking
+   * ahead of its own white, which then runs along the wave at this pace, m/s (`CANYON_HOLD.pace`, 5, from the
+   * `?canyonHold=on` dev switch; a number there for A/Bs). With the steep pocket on, its foam is held to the same pace in
+   * place of its own. Off by default. Read only on version B (`canyonBed` 'b'), with or without `canyonLine` and
+   * `canyonPocket`; every other layout and spot ignores it; online rooms always run the default.
+   */
+  canyonHold?: number;
+  /** With `canyonHold`: a crest whose height over its still depth passes this breaks wherever its white is (`?holdLimit`, for A/Bs); none by default. */
+  canyonHoldLimit?: number;
   /**
    * How version C's bank passes its breaking age along its crests (`canyonJoin`, the water-physics advisor's second ruling,
    * 2026-11-04): 'bed', the default, keyed to the bed (rule A on its face, the reef's gate on its top, back and inside); 'zone',
@@ -1970,6 +1987,11 @@ export class SurfZoneSimulation {
   readonly poolWave?: PoolWave;
   /** The Canyon's steep pocket (`SurfZoneConfig.canyonPocket`): the map the board and the picture both read. */
   readonly pocket?: CanyonPocket;
+  /** The Canyon's held break (`SurfZoneConfig.canyonHold`). */
+  readonly hold?: CanyonHold;
+  /** The steep pocket's two arms along shore (from, to, m, and the way their foam runs), where the drawn foam is eased (`PocketBand`); none with `pocketBand` 'old'. */
+  private readonly pocketArms?: (readonly [number, number, number])[];
+  private pocketBand?: PocketBand;
   /** Lip parcels that landed during the latest step: where spray splashes up (G6). */
   readonly lipImpacts: LipImpact[] = [];
   /** Foam carried by the flow (plan §2.4): made by bores and lip splashes. */
@@ -2363,9 +2385,23 @@ export class SurfZoneSimulation {
       if (pocketArms && config.canyonPocket === 'on') {
         const bars = canyonBars(canyon);
         const width = this.solver.nx * this.solver.dx;
-        this.pocket = new CanyonPocket({ 1: bars[0].x, 4: bars[1].x }, { 1: beachGroups[0].span.from, 4: beachGroups[3].span.to }, [this.windowXMin, this.windowXMin + width]);
+        // An arm that runs on past the window's side (the straight line, `canyonLine`) ends, for the pocket, where a rider's
+        // water does: a column inside the open edge's levelled band (`riderBounds`' side margin). Today's arms end there or
+        // a metre short of it, so they are as they were.
+        const inside = OPEN_EDGE_RAMP + this.solver.dx;
+        const ends = { 1: Math.max(beachGroups[0].span.from, this.windowXMin + inside), 4: Math.min(beachGroups[3].span.to, this.windowXMin + width - inside) };
+        this.pocket = new CanyonPocket({ 1: bars[0].x, 4: bars[1].x }, ends, [this.windowXMin, this.windowXMin + width]);
+        // Its two arms along shore, for the drawn foam's eased lower edge (`writeRoller`).
+        if (config.pocketBand !== 'old') this.pocketArms = [[beachGroups[0].span.from, beachGroups[0].span.to, -1], [beachGroups[3].span.from, beachGroups[3].span.to, 1]];
       }
-      const groups = pocketArms ? beachGroups.map((arm, i) => (CanyonPocket.onArm(i + 1) ? { ...arm, maxPeelSpeed: CanyonPocket.peelSpeed } : arm)) : beachGroups;
+      // The held break (`canyonHold`): the two outer arms' waves wait for their own white, at one pace; the pocket's foam
+      // then runs at that pace too, in place of its own limit.
+      const holdPace = config.spot === 'canyon' && config.canyonBed === 'b' && !bankGroups && beachGroups.length >= 4 ? config.canyonHold : undefined;
+      if (holdPace !== undefined && this.solver instanceof BoussinesqSolver) {
+        const [up, down] = canyonBars(canyon);
+        this.hold = new CanyonHold(this.solver, [{ tip: up.x, to: up.x - up.reach - up.minusTaper }, { tip: down.x, to: down.x + down.plusReach + down.plusTaper }], holdPace, tank.fineFrom, config.canyonHoldLimit);
+      }
+      const groups = pocketArms ? beachGroups.map((arm, i) => (CanyonPocket.onArm(i + 1) ? { ...arm, maxPeelSpeed: holdPace ?? CanyonPocket.peelSpeed } : arm)) : beachGroups;
       this.spilling = new SpillingFront(this.solver, {
         ...SPILLING_FRONT[config.spot],
         // Versions B and A's reef bowl and reef peel +x (canyon-b and before).
@@ -2537,6 +2573,8 @@ export class SurfZoneSimulation {
     if (solver instanceof BoussinesqSolver) solver.invalidateDeviceLayout();
     // The library's slices come over exactly; a donor without them leaves this zone as it stands (fresh lanes).
     this.pocket?.reset();
+    this.pocketBand?.reset();
+    this.hold?.reset(this.solver.time);
     if (state.library) this.waveZone?.importState(state.library);
     if (this.poolWave) {
       this.lipImpacts.length = 0;
@@ -2659,6 +2697,8 @@ export class SurfZoneSimulation {
   private afterWater(dt: number, start: number): void {
     let phase = performance.now();
     this.stepCosts.water = phase - start;
+    // The held break reads the sea as this step left it and sets which cells may break in the next.
+    this.hold?.update(this.solver.time);
     this.breaking.update(dt);
     this.markBreakingOnsets();
     // A spilling spot's whitewater follows its front (`SpillingFront`): it reads the breaking, never writes it. With the
@@ -3249,6 +3289,17 @@ export class SurfZoneSimulation {
    * curl landed and its wave's H, for the roller front (drawn only; left as it is without the lip).
    */
   writeRoller(into: Float32Array, look?: Float32Array): number {
+    const columns = this.writeRollerTable(into, look);
+    // The steep pocket: along its arms the drawn foam is eased where pieces of it meet (`PocketBand`; drawn only).
+    if (columns > 0 && this.pocketArms) {
+      const { xCenters, dx, nx } = this.solver;
+      const band = this.pocketBand ??= new PocketBand(nx, dx);
+      for (const [from, to, way] of this.pocketArms) band.apply(into, look && look.length > 0 ? look : undefined, Math.ceil((from - xCenters[0]) / dx), Math.floor((to - xCenters[0]) / dx), this.solver.time, way);
+    }
+    return columns;
+  }
+
+  private writeRollerTable(into: Float32Array, look?: Float32Array): number {
     if (!this.band) return 0;
     if (this.config.foamBody === 'band' && this.curl && this.roller) return this.writeRollerByCrest(into, look);
     into.set(this.band.table);

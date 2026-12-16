@@ -1,0 +1,15 @@
+# The page's log of this film, condensed: each console line once with its count, the saved frames counted, every other line as written.
+saved files: 387
+console lines: 1212, of them errors: 0
+808 {"console":"warn","text":"THREE.WebGLTextures: Trying to use 17 texture units while this GPU supports only 16"}
+404 {"console":"warn","text":"THREE.WebGLTextures: Trying to use 18 texture units while this GPU supports only 16"}
+starting canyon (practice)
+{"ready":24,"pocket":true,"seed":1,"components":64,"opts":46,"ride":"wavelip"}
+{"frame":30,"t":29.18333333333304,"phase":"prone","p":[59.76926727177439,-0.05301631205885184,-325.24198799666686],"reserve":0.9931572877823831,"ff":0.35955520659239665}
+{"frame":60,"t":30.183333333332982,"phase":"prone","p":[59.763109252964576,0.06901278107298368,-323.4315894626488],"reserve":0.9985066455739197,"ff":0.6069360287971705}
+{"frame":90,"t":31.183333333332925,"phase":"prone","p":[59.712894697031224,0.18459083456448339,-321.42512687532957],"reserve":0.995092880180722,"ff":0.8264601219098456}
+{"frame":120,"t":32.18333333333287,"phase":"prone","p":[59.74012425261734,0.27571057594139,-319.0475551187515],"reserve":0.9982381642556563,"ff":0.9749327334837019}
+{"frame":150,"t":33.18333333333281,"phase":"prone","p":[59.73452254573931,0.2784257122505518,-316.5306128124614],"reserve":0.9950086719119994,"ff":0.9865086437543743}
+{"frame":180,"t":34.183333333332754,"phase":"prone","p":[59.72666912927406,0.24284274881040818,-314.0301801947103],"reserve":0.9943422420561787,"ff":0.8799129006138983}
+{"ride":"wavelip","lasted":null,"cause":null,"frames":193}
+{"finished":true,"name":"wavelip","stills":true}

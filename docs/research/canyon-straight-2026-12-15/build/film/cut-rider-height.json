@@ -1,0 +1,5 @@
+{"name":"straight-wave-rider-height","bitrate":7000000,"parts":[
+ {"frames":"alongtoday","name":"Your game today","under":{"frames":"alongstraight","name":"With the straight line"},"crop":150,"from":60,"to":105,"repeat":1,"captions":[
+   {"from":0,"lines":["Travelling with the wave, 4 m above the water, looking along it"],"small":"The same wave on the same sea. Real speed"}]},
+ {"frames":"alongtoday","name":"Your game today","under":{"frames":"alongstraight","name":"With the straight line"},"crop":150,"from":106,"to":494,"repeat":1,"captions":[]}
+]}

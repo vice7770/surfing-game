@@ -4,7 +4,7 @@
  * to 26 m ahead of it, on the surface the board feels and the eye sees, and reads in each section: the crest's place, the face's height,
  * the slope half-way up and the steepest slope (cross-shore and as the HUD's two-axis gradient), the slopes at 25 and 80 % of the height,
  * the bottom's least radius of curvature, the roller's rise, the solver's own
- * breaking, and Codex's pocket strength there. One JSON line a piece and sample.
+ * breaking (at the crest and on the face), and the pocket's squeeze there. One JSON line a piece and sample.
  */
 import '../../../../scripts/stability-location';
 import { writeFileSync, appendFileSync } from 'node:fs';
@@ -72,7 +72,9 @@ while (solver.time < end) {
         if (d !== 0) { const next = crestNear(x, crest.z, 1.5); if (Math.abs(next.z - crest.z) > 1.45) break; crest = next; }
         const s = section(x, crest); if (!s) break;
         const i = solver.cellIndex(x, crest.z);
-        rows.push({ d, x: r(x), cz: r(crest.z), y: r(crest.y, 3), ...s, rl: roller ? r(roller.riseAt(x, crest.z + 1)) : 0, br: r(solver.breakingStrength[i]), p: pocket ? r(pocket.read(x, crest.z)?.squeeze ?? 0) : 0 });
+        // `bf`: the sea's own breaking on this section's face, its strongest from 3 m behind the crest to 9 m ahead of it (at the crest itself, `br`, it reads nothing).
+        let bf = 0; for (let q = crest.z - 3; q <= crest.z + 9; q += 1) { const b = solver.breakingStrength[solver.cellIndex(x, q)]; if (b > bf) bf = b; }
+        rows.push({ d, x: r(x), cz: r(crest.z), y: r(crest.y, 3), ...s, rl: roller ? r(roller.riseAt(x, crest.z + 1)) : 0, br: r(solver.breakingStrength[i]), bf: r(bf), p: pocket ? r(pocket.read(x, crest.z)?.squeeze ?? 0) : 0 });
       }
     }
     rows.sort((a: Any, b: Any) => a.d - b.d);

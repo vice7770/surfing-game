@@ -137,6 +137,12 @@ export const KENNEDY_END = 0.15;
 
 /** Thinner water does not break, m. */
 const BREAKING_DEPTH = 0.05;
+/**
+ * A held cell's break (`BoussinesqSolver.holdBreak`): its onset this many times its own (and no less than the solver's),
+ * which no rising surface reaches, and a diagonal join no rise passes, so no breaking age comes into it from the side.
+ */
+export const HELD_ONSET = 20;
+export const HELD_JOIN = 100;
 /** The eddy viscosity never exceeds this share of H √(gH): a mixing length of the depth at the long-wave speed. */
 const MAX_EDDY = 0.3;
 
@@ -198,6 +204,20 @@ export class BoussinesqSolver extends ShallowWaterSolver {
   /** Each cell's end where it varies over the bed (`KennedyOptions.endAt`). */
   private readonly endField?: Float64Array;
   private layoutVersion = 0;
+  /**
+   * The held break (`holdBreak`; canyon-hold, 2026-12-16): changes whenever a cell's break is held or freed, so a device
+   * sends those cells' onset and join again. The cells changed since a device last took them (`breakHoldTaken`), once
+   * each; past WATER_LIST of them, `breakChangedOverflow`: it sends the two fields whole.
+   */
+  breakHoldVersion = 0;
+  breakChangedCount = 0;
+  breakChangedOverflow = false;
+  private breakList?: Int32Array;
+  private breakListed?: Uint8Array;
+  /** 1 where a cell's break is held, and the two fields as they stand with nothing held. */
+  private breakHeld?: Uint8Array;
+  private freeOnset?: Float64Array;
+  private freeJoin?: Float64Array;
   /** Column solves, all columns at once row by row: the eliminated upper band and right side. */
   private readonly columnUpper: Float64Array;
   private readonly columnRight: Float64Array;
@@ -347,6 +367,57 @@ export class BoussinesqSolver extends ShallowWaterSolver {
     listed[cell] = 1;
     if (this.plungeChangedCount < WATER_LIST) (this.plungeList ??= new Int32Array(WATER_LIST))[this.plungeChangedCount++] = cell;
     else this.plungeChangedOverflow = true;
+  }
+
+  /**
+   * Hold cell `cell`'s break, or free it (canyon-hold: a wave ahead of its own foam waits for it). A held cell's onset is
+   * out of reach (`HELD_ONSET` times its own, at least the solver's) and no breaking age passes into it through its
+   * diagonals (`HELD_JOIN`), so it breaks neither by itself nor from the side; a break already running through it from
+   * behind runs on. Freed, it has its own onset and join back. Only a sea whose onset and join vary over the bed has the
+   * two fields (`KennedyOptions.onsetAt`, `joinAt`); without them, nothing.
+   */
+  holdBreak(cell: number, held: boolean): void {
+    const factor = this.onsetFactor;
+    const joins = this.joinField;
+    if (!factor || !joins) return;
+    this.refreshStillDepth();
+    const mask = (this.breakHeld ??= new Uint8Array(factor.length));
+    if ((mask[cell] === 1) === held) return;
+    if (!this.freeOnset || !this.freeJoin) {
+      this.freeOnset = Float64Array.from(factor);
+      this.freeJoin = Float64Array.from(joins);
+    }
+    mask[cell] = held ? 1 : 0;
+    factor[cell] = held ? HELD_ONSET * Math.max(1, this.freeOnset[cell]) : this.freeOnset[cell];
+    joins[cell] = held ? HELD_JOIN : this.freeJoin[cell];
+    this.breakHoldVersion += 1;
+    if (this.breakChangedOverflow) return;
+    const listed = (this.breakListed ??= new Uint8Array(this.nx * this.nz));
+    if (listed[cell]) return;
+    listed[cell] = 1;
+    if (this.breakChangedCount < WATER_LIST) (this.breakList ??= new Int32Array(WATER_LIST))[this.breakChangedCount++] = cell;
+    else this.breakChangedOverflow = true;
+  }
+
+  /** Whether cell `cell`'s break is held (`holdBreak`). */
+  breakIsHeld(cell: number): boolean {
+    return this.breakHeld?.[cell] === 1;
+  }
+
+  /** The cells whose break was held or freed since a device last took them (a view, not a copy). */
+  get breakChangedCells(): Int32Array {
+    return (this.breakList ?? NO_CELLS).subarray(0, this.breakChangedCount);
+  }
+
+  /** A device now holds the held cells' onset and join: whole, or the cells changed since. */
+  breakHoldTaken(): void {
+    const listed = this.breakListed;
+    if (listed) {
+      if (this.breakChangedOverflow) listed.fill(0);
+      else for (let k = 0; k < this.breakChangedCount; k += 1) listed[this.breakList![k]] = 0;
+    }
+    this.breakChangedCount = 0;
+    this.breakChangedOverflow = false;
   }
 
   /** The cells that entered or left the plunge zone since a device last took it (a view, not a copy). */
@@ -647,6 +718,19 @@ export class BoussinesqSolver extends ShallowWaterSolver {
         }
       }
     }
+    // The held break: the two fields were written afresh, so the held cells take their hold again (a device sends both whole).
+    const held = this.breakHeld;
+    if (held && factor && joinField && this.freeOnset && this.freeJoin) {
+      this.freeOnset.set(factor);
+      this.freeJoin.set(joinField);
+      for (let i = 0; i < held.length; i += 1) {
+        if (!held[i]) continue;
+        factor[i] = HELD_ONSET * Math.max(1, this.freeOnset[i]);
+        joinField[i] = HELD_JOIN;
+      }
+      this.breakHoldVersion += 1;
+      this.breakChangedOverflow = true;
+    }
     this.derivativeX(still, this.dX, false);
     this.derivativeZ(still, this.dZ, false);
     this.depthDirty = false;
@@ -698,6 +782,8 @@ export class BoussinesqSolver extends ShallowWaterSolver {
     super.shiftAlongShore(columns);
     this.depthDirty = true;
     this.layoutVersion += 1;
+    // The held break belongs to the bed's columns, not the water's: whoever holds it holds it again over the new window.
+    this.breakHeld?.fill(0);
     // The breaking bores, the plunge zone and the predictor's memory move with the water; new columns start quiet.
     const shift = Math.trunc(columns);
     if (shift === 0) return;
