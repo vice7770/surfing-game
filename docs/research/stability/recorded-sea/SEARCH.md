@@ -2054,6 +2054,10 @@ Handoff rule 9 (2026-11-29, "Half the falls") has four lines for a design that i
 
 **What I expect.** `B0v` meets 1 and 2 and misses 3 in the 2 s turn (5 to 8° less); `B0w` is the one with a chance at all of them.
 
+**A third arm, registered 08:58 UTC, before any of the three has a ride: the quicker turn back only with speed.** Read from the rides already there (`B0ta`, 40 rides): the body passes upright half a second after the throw, at 100 to 160°/s, with the board down to 6.7 to 7.7 m/s; the rides that run away are the slower ones (7.1 against 7.5 m/s on Practice, 6.7 against 7.7 on Medium) and look the same otherwise.
+The lean asked moves at 160°/s then, twice its usual pace (`?reverseDip=sink-pace-compress`, made and checked on Big at 10 m/s and more). **`B0r`** is `B0ta` with that pace let in by the speed: the usual 80°/s at 7 m/s and under, the doubled one from 9 (`cross` in `policy.ts`, bundle `policyP4`).
+It has the same lines as the other two. It is first a test of the cause: it may well miss line 3, since the quicker pace is worth about 15° of turn a second after the throw. **What I expect:** 8 of 42 run away, and the turn back is 5 to 8° less.
+
 ## 38. Where the rides still end, on the waves that carry the surfer (08:28 UTC, counted on rides already there)
 
 On 12 of the 56 Big waves a surfer riding straight falls within 2 s too (section 33's `goodwaves.py`). Without them, by the speed through the water half a second before the end (`tools/whatsleft.py`). Standing tall is `N35h` with the slower rise.

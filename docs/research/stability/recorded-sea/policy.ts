@@ -41,6 +41,8 @@
  *    rate until it meets the stick's own ask. With the stick at rest nothing changes. The stick's own ask moves at 1.4 rad/s.
  *  - `heard`: with `stance`, m/s². The speed through the water the policy's balance is told, for its picture, its law and its limits, follows the reading at most this fast. The reading is
  *    one point at the very top of the water, and where the foam under the board begins or ends it jumps by up to 3 m/s in a step.
+ *  - `cross`: with `stance` and `straight`. The lean the policy's balance is asked for moves at most at `slow` rad/s for a board at the first of the two `speed`s, m/s, or under, and at most at `fast` from the second on, straight between.
+ *    The game asks at 1.4 rad/s, and at 2.8 when the stick is thrown across with Compress held (`?reverseDip=sink-pace-compress`).
  *  - `settle`: the time, s, the body takes to rise from the landing crouch to the riding stance (`AttachedRider.ts`'s SETTLE_TIME, 0.8), for every surfer, whatever stance is held.
  *  - `kneeFree`: s. For KNEE_RETURN_TIME after Compress is let go (until it is pressed again) the knees' bend the balance asked for by itself comes back over this time instead of KNEE_RETURN_TIME. What it asks for anew is untouched.
  *    Compress is read as the player holds it (Snap does not count as letting it go), and by steps of a tenth, so that a trigger held still with a shaking finger is neither a press nor a release.
@@ -76,6 +78,7 @@ export interface Policy {
   tall?: boolean | { speed?: [number, number]; keep?: boolean; cap?: [number, number][] };
   enter?: number;
   heard?: number;
+  cross?: { speed: [number, number]; slow: number; fast: number };
   settle?: number;
   ownDrop?: 'off' | number;
   kneeFree?: number;
@@ -216,7 +219,8 @@ export function attachPolicy(rider: object, policy: Policy): void {
     // The rider goes on reading its own balance, so under `from` every reader finds today's figures.
     rd.predictor = old;
     let on = false, carve = 0, pace = Number.NaN, turning = policy.straight?.rest || policy.straight?.stand ? 1 : 0, still = 0, since = 0;
-    let from = Number.NaN, met = false, heard = Number.NaN, round = 0, calm = 0, inside = 0;
+    let from = Number.NaN, met = false, heard = Number.NaN, round = 0, calm = 0, inside = 0, asked = Number.NaN;
+    if (policy.cross && !policy.straight) throw new Error('pol: cross goes with straight');
     if (policy.tall && !policy.straight) throw new Error('pol: tall goes with straight');
     const between = (x: number, [a, b]: readonly [number, number]): number => Math.max(0, Math.min(1, (x - a) / (b - a)));
     old.tick = function (...args: unknown[]): number[] {
@@ -256,6 +260,11 @@ export function attachPolicy(rider: object, policy: Policy): void {
         const v = args[1] as number, most = policy.heard / 60;
         heard = Number.isNaN(heard) ? v : heard + Math.max(-most, Math.min(most, v - heard));
         args[1] = heard;
+      }
+      if (policy.cross) {
+        const want = args[3] as number, most = (policy.cross.slow + between(pace, policy.cross.speed) * (policy.cross.fast - policy.cross.slow)) / 60;
+        asked = Number.isNaN(asked) || w === 0 ? want : asked + Math.max(-most, Math.min(most, want - asked));
+        args[3] = asked;
       }
       const b = nextTick.apply(next, args).slice();
       const u = w === 0 ? a : a.map((v, q) => v + w * (b[q] - v));
