@@ -91,6 +91,44 @@ export function riderYawInertia(depth: number, arms = 0): number {
 export const ARMS_TIME = 0.15;
 /** Once the trigger is gone, the knees come back up over this, s. */
 export const KNEE_RETURN_TIME = 0.6;
+/**
+ * `?kneeEnd=release`: the knees come back over this, s, once Compress is let go (`KneeRelease`). At KNEE_RETURN_TIME the bend that the
+ * balance asked for while the surfer was down keeps him from standing up between two presses of a pump.
+ */
+export const KNEE_RELEASE_TIME = 0.15;
+/** How far Compress has to come up, or go down, to count as let go, or pressed: a finger that shakes on a held trigger is neither. */
+export const KNEE_RELEASE_STEP = 0.1;
+
+/**
+ * **Compress let go, for the knees** (the `?kneeEnd=release` dev switch; `docs/research/stability/water-picture/BRIEF-4.md`, part C).
+ * A mark follows how far it is held, by steps of KNEE_RELEASE_STEP: more than one under the mark it is let go, and KNEE_RETURN_TIME
+ * starts (again); more than one over it, it is pressed, and that time ends at once. A trigger on its way up therefore counts as one release.
+ */
+export class KneeRelease {
+  private mark = 0;
+  /** What is left of the time after a release, s. */
+  private left = 0;
+
+  /** Not standing: the next stand begins with Compress not held. */
+  reset(): void {
+    this.mark = 0;
+    this.left = 0;
+  }
+
+  /** A substep of `h` s with Compress held by `compress`, 0–1, as the player holds it: the time the knees come back over now, s. */
+  step(h: number, compress: number): number {
+    if (compress < this.mark - KNEE_RELEASE_STEP) {
+      this.left = KNEE_RETURN_TIME;
+      this.mark = compress;
+    } else if (compress > this.mark + KNEE_RELEASE_STEP) {
+      this.left = 0;
+      this.mark = compress;
+    }
+    if (this.left <= 0) return KNEE_RETURN_TIME;
+    this.left -= h;
+    return KNEE_RELEASE_TIME;
+  }
+}
 /** The knees go all the way down (the stance's travel) once the capture point is this far past the feet's edge, m; less, in proportion. */
 export const KNEE_PAST_FULL = 0.15;
 /**
@@ -436,14 +474,14 @@ export class HumanBalance {
    * The knees and arms (the design's steps 3 and 4): lower once the hip has used KNEE_SHARE of its `range` (`hipAngle`,
    * rad: how far past it, over the rest of the range), or the capture point was off the feet (how far past their edge,
    * over KNEE_PAST_FULL), as sensed BALANCE_DELAY ago; in proportion, through the motor lag, as far as the stance's
-   * travel. The arms go out with them. With neither, both come back over KNEE_RETURN_TIME and ARMS_TIME.
+   * travel. The arms go out with them. With neither, both come back over `back` s (KNEE_RETURN_TIME) and ARMS_TIME.
    */
-  strategies(h: number, hipAngle: number, room: StanceRoom): void {
+  strategies(h: number, hipAngle: number, room: StanceRoom, back = KNEE_RETURN_TIME): void {
     const hip = room.hipRange > 0 ? Math.max(0, Math.min(1, (Math.abs(hipAngle) / room.hipRange - KNEE_SHARE) / (1 - KNEE_SHARE))) : 0;
     const capture = Math.max(0, Math.min(1, this.sensedCapturePast / KNEE_PAST_FULL));
     this.kneeCause = capture > 0 && capture >= hip ? 'capture' : hip > 0 ? 'hip' : 'none';
     const asked = room.kneeTravel > 0 ? Math.max(hip, capture) : 0;
-    this.knees += (asked - this.knees) * (1 - Math.exp(-h / (asked > this.knees ? MOTOR_LAG : KNEE_RETURN_TIME)));
+    this.knees += (asked - this.knees) * (1 - Math.exp(-h / (asked > this.knees ? MOTOR_LAG : back)));
     const arms = Math.max(hip, capture) > 0 ? room.arms : 0;
     this.arms += (arms - this.arms) * (1 - Math.exp(-h / ARMS_TIME));
   }

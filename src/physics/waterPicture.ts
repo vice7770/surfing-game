@@ -1,6 +1,6 @@
 /**
- * **The balance that knows how the water answers a rolled board** (the `?waterPicture=on|quick` dev switch;
- * `docs/research/stability/water-picture/BRIEF-2.md` and `BRIEF-3.md`, the evidence `docs/research/stability/recorded-sea/SEARCH.md` sections 9 to 19, 26 and 29).
+ * **The balance that knows how the water answers a rolled board** (the `?waterPicture=on|quick|tall` dev switch;
+ * `docs/research/stability/water-picture/BRIEF-2.md` to `BRIEF-4.md`, the evidence `docs/research/stability/recorded-sea/SEARCH.md` sections 9 to 19, 26, 29, 33 and 35).
  *
  * Two balances run side by side on every tick:
  * - **today's**, the `PredictiveController` as it ships;
@@ -24,6 +24,11 @@
  *   leans 1 to 4 degrees there, which a slow board can't hold. A surfer counts as turning from the stand on and at any lean
  *   over TURN_FROM degrees, until STRAIGHT_AFTER s without one, and then less and less over STRAIGHT_OVER s.
  *
+ * `tall` is `on`, and standing tall too, in a turn alone (`inTurn`). There a second share begins with the lean asked, so with the stick
+ * and not with a body that leans: the stand and a surfer going straight keep today's balance at any speed. It ends as a turn
+ * ends above. It comes in from TALL_FROM m/s, all of it from TALL_FULL, and what has come in stays until the turn is over, however slow the
+ * board gets. The larger of the two shares counts, and Snap stays today's. The lean asked standing tall is 35 degrees at most.
+ *
  * Whoever reads the controller reads today's balance, with its forecast and its command before the clamps mixed by the same
  * share. Its aim, its gains, its bias and `ahead`'s model stay today's own.
  *
@@ -44,10 +49,11 @@ const part = (v: number, from: number, to: number): number => Math.max(0, Math.m
 /**
  * The most lean the water's balance is asked, rad, at a speed through the water, m/s, and a depth of the body, m. By the depth: 40
  * degrees down to Crouch, 45 from Compress. By the speed: 35 at 8.5 m/s and under, 45 at 10.5 and over, since a board that has slowed
- * in a turn can't bring the body up from as far over. The smaller of the two, each straight between.
+ * in a turn can't bring the body up from as far over. The smaller of the two, each straight between. With `tall`, 35 standing tall, up to Crouch's 40.
  */
-export function waterLeanLimit(speed: number, depth: number): number {
-  return Math.min((40 + part(depth, 0.195, 0.3) * 5) / DEG, (35 + part(speed, 8.5, 10.5) * 10) / DEG);
+export function waterLeanLimit(speed: number, depth: number, tall = false): number {
+  const deep = tall ? 35 + 5 * part(depth, 0, 0.195) + 5 * part(depth, 0.195, 0.3) : 40 + part(depth, 0.195, 0.3) * 5;
+  return Math.min(deep / DEG, (35 + part(speed, 8.5, 10.5) * 10) / DEG);
 }
 /** The body's depths below the riding stance, m, between which the water's balance takes over (Crouch is 0.195, Compress 0.30). */
 export const SHARE_FROM = 0.05;
@@ -69,6 +75,9 @@ const TURN_FULL = 12;
 /** The time without any turning until he begins to count as riding straight, and the time that takes, s. */
 const STRAIGHT_AFTER = 1;
 const STRAIGHT_OVER = 0.5;
+/** `tall`: the followed speeds, m/s, between which the water's balance takes over in a turn standing tall. */
+const TALL_FROM = 6.5;
+const TALL_FULL = 8;
 
 const N = N_STATE;
 /**
@@ -498,13 +507,17 @@ export class WaterPictureController extends PredictiveController {
   /** The time without any turning, s, and how far the surfer counts as turning, 0–1. */
   private still = 0;
   private turning = 1;
+  /** `tall`: how far a turn the stick began is under way, 0–1, the time since it last was, s, and how much of it the speed has let in, 0–1. */
+  private round = 0;
+  private quiet = 0;
+  private inside = 0;
   /** A balance like the water's that no rider has, for `getReady`. */
   private rehearsal?: WaterBalance;
 
   /**
    * `weights` are today's balance's own (`undefined` for the default), `value` the switch's, and `legDamp` the braced legs' damping share when the rider has one (`DesignWeights.twistLegDamp`).
    */
-  constructor(weights: DesignWeights | undefined, turn: 'linear' | 'tan', value: 'on' | 'quick', legDamp = 0) {
+  constructor(weights: DesignWeights | undefined, turn: 'linear' | 'tan', private readonly value: 'on' | 'quick' | 'tall', legDamp = 0) {
     super(weights, turn);
     const own = weights ?? DEFAULT_WEIGHTS;
     for (const k of NOT_WITH) if (own[k]) throw new Error(`waterPicture: the balance has ${k} on`);
@@ -520,6 +533,9 @@ export class WaterPictureController extends PredictiveController {
     this.pace = Number.NaN;
     this.still = 0;
     this.turning = 1;
+    this.round = 0;
+    this.quiet = 0;
+    this.inside = 0;
   }
 
   /** What Snap leaves of the water's share on this tick, 0–1. */
@@ -527,14 +543,25 @@ export class WaterPictureController extends PredictiveController {
     this.carve = Math.max(this.snapping, this.carve - CONTROL_STEP / SNAP_BACK);
     return 1 - this.carve;
   }
-  /** What riding straight leaves of it, at a speed through the water, m/s, and a lean asked, rad. It reads the last tick's forecast. */
-  private besideStraight(speed: number, bankAsked: number): number {
-    this.pace = Number.isNaN(this.pace) ? speed : this.pace + (speed - this.pace) / PACE_TICKS;
+  /** How far the surfer is turning now, 0–1, at a lean asked, rad: by that or by his own lean, the larger. It reads the last tick's forecast. */
+  private turningNow(bankAsked: number): number {
     const lean = this.ticks > 0 ? this.predicted[2] : 0;
-    const now = part(Math.max(Math.abs(bankAsked), Math.abs(lean)) * DEG, TURN_FROM, TURN_FULL);
+    return part(Math.max(Math.abs(bankAsked), Math.abs(lean)) * DEG, TURN_FROM, TURN_FULL);
+  }
+  /** What riding straight leaves of it, at a speed through the water, m/s, and `turningNow`. */
+  private besideStraight(speed: number, now: number): number {
+    this.pace = Number.isNaN(this.pace) ? speed : this.pace + (speed - this.pace) / PACE_TICKS;
     this.still = now > 0 ? 0 : this.still + CONTROL_STEP;
     this.turning = this.still < STRAIGHT_AFTER ? Math.max(this.turning, now) : Math.max(this.turning - CONTROL_STEP / STRAIGHT_OVER, now);
     return this.turning + (1 - this.turning) * part(this.pace, STRAIGHT_FROM, STRAIGHT_FULL);
+  }
+  /** `tall`: the share in a turn whatever the depth, at a lean asked, rad, and `turningNow`. After the other two, whose `carve` and `pace` it reads. */
+  private inTurn(bankAsked: number, now: number): number {
+    const go = this.round > 0 ? now : part(Math.abs(bankAsked) * DEG, TURN_FROM, TURN_FULL);
+    this.quiet = go > 0 ? 0 : this.quiet + CONTROL_STEP;
+    this.round = this.quiet < STRAIGHT_AFTER ? Math.max(this.round, go) : Math.max(this.round - CONTROL_STEP / STRAIGHT_OVER, go);
+    this.inside = this.round === 0 ? 0 : Math.max(this.inside, part(this.pace, TALL_FROM, TALL_FULL));
+    return this.round * (1 - this.carve) * this.inside;
   }
 
   /**
@@ -561,14 +588,16 @@ export class WaterPictureController extends PredictiveController {
     else if (depth < SHARE_FROM) this.down = false;
     let w = this.down ? waterShare(depth) : 0;
     w *= this.besideSnap();
-    w *= this.besideStraight(speed, bankAsked);
+    const now = this.turningNow(bankAsked);
+    w *= this.besideStraight(speed, now);
+    if (this.value === 'tall') w = Math.max(w, this.inTurn(bankAsked, now));
     this.share = w;
     super.tick(sense, speed, depth, bankAsked, twistAsked, limits, rail);
     const water = this.water;
     water.feel(sense, speed, depth, rail);
     // With no share its command would be thrown away, and nothing of it is kept for the next tick: only its filter runs.
     if (w > 0) {
-      const cap = waterLeanLimit(speed, depth);
+      const cap = waterLeanLimit(speed, depth, this.value === 'tall');
       water.decide(speed, Math.max(-cap, Math.min(cap, bankAsked)), twistAsked, limits, this.planned, this.held);
       const told = this.commands[this.commands.length - 1];
       for (let q = 0; q < 2; q += 1) {

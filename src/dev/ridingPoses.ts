@@ -385,11 +385,12 @@ export function pitchBoardToward(board: BoardBody, degrees: number, share: numbe
 /**
  * What the page draws a ride session's fallen surfer from beyond its snapshot
  * (`PhysicalMode`: the status's separation, the hold it reads), here straight
- * from the session: why the rider fell, and whether the swimmer holds the board.
+ * from the session: why the rider fell, whether the swimmer holds the board, and how long the surfer takes to rise.
  */
 export function sessionCues(session: RideSession, out: RiderVisualState): RiderVisualState {
   out.separation = session.separation;
   out.swim.holding = !session.rider.attached && session.recovery.state === 'holding';
+  out.rise = session.rider.riseTime;
   return out;
 }
 
@@ -508,7 +509,7 @@ function copyState(from: RiderVisualState, to: RiderVisualState): void {
   Object.assign(to, {
     phase: from.phase, heading: from.heading, stroking: from.stroking, cue: from.cue, yawRate: from.yawRate, leanRate: from.leanRate, speed: from.speed, climb: from.climb,
     uprightBlend: from.uprightBlend, standingBlend: from.standingBlend, duck: from.duck, clock: from.clock, breath: from.breath,
-    separation: from.separation, stance: from.stance, weight: from.weight, twist: from.twist, steer: from.steer,
+    separation: from.separation, stance: from.stance, weight: from.weight, twist: from.twist, steer: from.steer, rise: from.rise,
   });
   to.boardPosition.copy(from.boardPosition);
   to.boardQuaternion.copy(from.boardQuaternion);

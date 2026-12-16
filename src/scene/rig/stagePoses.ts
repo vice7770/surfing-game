@@ -1,5 +1,3 @@
-import { SETTLE_TIME } from '../../physics/AttachedRider';
-
 /**
  * The animation-realism plan's key poses (docs/superpowers/plans/2026-10-22-animation-realism.md,
  * §5): what the drawn rider's shape is at each stage, frontside and backside,
@@ -374,7 +372,7 @@ const KICK_OUT: StandingPose = {
  * the physics' landing pelvis sits 0.74 of the way to the front foot, drawn
  * back toward 0.62 only past it, so 0.68–0.73), the trunk hinged as in the drop,
  * the eyes forward, the arms low and forward. Standing, it settles into the
- * riding pose over `TAKE_OFF.settle` s, the feet turning to about 60° and 80°.
+ * riding pose over the surfer's own rise (`RiderVisualState.rise`), the feet turning to about 60° and 80°.
  */
 const LANDING: StandingPose = {
   ...structuredClone(DROP),
@@ -447,9 +445,9 @@ export const STAGE_POSES = {
  *   the swing, turning out to the stance's from `out` of it); the relaxed hands
  *   low and forward, `hands` m about the hips (± along the nose, toward the
  *   toes, up) until the knees they frame have planted, each coming there in a
- *   straight line from where the push left it over `armsIn` s;
- * - `settle`: standing, the landing's pose and feet settle into riding's over
- *   this, s (the physics' settle).
+ *   straight line from where the push left it over `armsIn` s.
+ * Standing, the landing's pose and feet settle into riding's over the physics'
+ * own rise (`RiderVisualState.rise`: SETTLE_TIME, or longer with `?standRise=slow`).
  */
 export const TAKE_OFF = {
   hand: { ribs: 0.4, apart: 0.46, inboard: 0.02, above: 0.03, place: 0.2, lift: 0.05 },
@@ -460,7 +458,6 @@ export const TAKE_OFF = {
   knee: { lay: 1, drive: 0.5, up: 0.4, out: 0.5 },
   hands: { nose: 0.15, toes: 0.25, up: -0.25 },
   armsIn: 0.3,
-  settle: SETTLE_TIME,
 };
 
 /**

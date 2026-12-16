@@ -23,6 +23,9 @@ push the water. So every design we have tested since November paid again for the
   turn's start, the pace of the lean asked, and a softer end to it. `SLIM=on` writes one short row a ride.
 - **`pulse.ts`** gives copies of a rider one small push beside their original, and sets every step against what the balance's picture expected. [`pause/`](pause/README.md) is what it found.
 - **`curved.ts`** gives one ride's balance what its picture leaves out: a table by the board's roll, or a law of the balance's own states, in the filter, the forecast, the aim and, if asked, the gains.
+  Its options `sure`, `told`, `mend` and `fore`, with `foretell.ts`, are the orchestration's (`claude/measured-answer` 4a66aa261, `measured/README.md` there). `told.ts` hands `told` what the senses leave out. A ride that is told the truth is a measure, never a candidate.
+- **The arms** of SEARCH.md sections 20 and 30 to 32 are `pause/final.json`'s with one key more: `Bf0ta` and `Bf0kta` have `"feel": "balance"`; `Sta`, `Skta`, `H1s` and `H1ks` have `"sure": true` inside `curved`, `Sfta` both; `Tta` and `Tkta` `"told": {"state": true}` and `Tthen` `"told": {"then": true}` inside `curved`;
+  `Q45` has `"plan": {"lean": 0.5, "cost": [0.18, 60], "out": "own"}` inside `curved`, and `Q40` that plan and `"cap": [[8.5, 33], [10.5, 40]]`.
 
 Nothing under `src/` changes on this branch.
 

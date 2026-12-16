@@ -3,7 +3,7 @@ import { BOARD_CENTRE, deckAt, railHalfWidth } from './boardDeck';
 import { STANDING_PELVIS, pelvisOverDeck } from './posturePoints';
 import { POINT, type RiderVisualState } from './riderVisualState';
 import { RIG_SWITCHES, snapShare, type StanceBlend } from './stanceBlend';
-import { TAKE_OFF, type StageWeights, type WaterWeights } from './stagePoses';
+import type { StageWeights, WaterWeights } from './stagePoses';
 
 /**
  * The stage reader (the animation-realism plan, §3.1, §3.3 and §6): how far the
@@ -265,8 +265,8 @@ export class StageBlend {
     w.cutback = s.cutback.step(low, dt, fresh, R.kindSwing);
     w.tube = s.tube.step(standing ? tube : 0, dt, fresh, R.tubeEase);
     w.kickOut = s.kickOut.step(standing && this.kicking ? 1 : 0, dt, fresh, R.kickIn, R.kickOff);
-    // The pop-up's landing, settling once standing (none for a rider read fresh standing: it never landed).
-    w.landing = s.landing.step(standing ? 0 : 1, dt, fresh, 1e-6, TAKE_OFF.settle);
+    // The pop-up's landing, settling over the surfer's own rise once standing (none for a rider read fresh standing: it never landed).
+    w.landing = s.landing.step(standing ? 0 : 1, dt, fresh, 1e-6, state.rise);
     return w;
   }
 }

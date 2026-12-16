@@ -1,5 +1,5 @@
 /**
- * **The balance that knows the water** (`?waterPicture=on|quick`; `docs/research/stability/water-picture/BRIEF-2.md`, `BRIEF-3.md`).
+ * **The balance that knows the water** (`?waterPicture=on|quick|tall`; `docs/research/stability/water-picture/BRIEF-2.md` to `BRIEF-4.md`).
  *
  * - C0: without the switch the rider's balance is the plain controller; with it, standing tall, the ride is today's in every digit.
  * - The law: its weights are the fit's, and at any speed and depth its weights, terms, sum and slope are the bench's (`recorded-sea/curved.ts`).
@@ -9,6 +9,8 @@
  * - The port: the pair of balances sends what the bench's pair (`recorded-sea/policy.ts`) sends, digit for digit.
  * - The share: at depths 0, 0.05, 0.12, 0.19 and 0.30 m, and only while a stance is held or the body is on its way up from one.
  * - Snap and riding straight: how each takes the share down and gives it back, and the first tick, and a reset in the middle.
+ * - `tall`: its own share in a turn that the stick began, the wait, the speed gate and its keep, and a reset in the middle.
+ * - The two switches beside it: the knees let go with Compress (`?kneeEnd=release`) and the slower rise (`?standRise=slow`), on the rider.
  * - C3: the mirrored state gives the mirrored command. C4: a finite, bounded aim everywhere the rider can be.
  */
 import { readFileSync } from 'node:fs';
@@ -16,7 +18,7 @@ import { Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { lawAt, missing, slope, smoothed, terms, type Curved } from '../../docs/research/stability/recorded-sea/curved';
 import { attachPolicy, type Policy } from '../../docs/research/stability/recorded-sea/policy';
-import { AttachedRider, type AttachedRiderOptions } from './AttachedRider';
+import { AttachedRider, SETTLE_TIME, SETTLE_TIME_SLOW, standRiseTime, type AttachedRiderOptions } from './AttachedRider';
 import { BoardBody } from './BoardBody';
 import { PlaneWater } from './PlaneWater';
 import { CONTROL_STEP, DEFAULT_WEIGHTS, PredictiveController, SCHEDULE_DEPTHS_DEEP, SCHEDULE_RAILS, dlqr, scheduledDesign, type DesignWeights } from './predictiveBalance';
@@ -38,8 +40,9 @@ const WEIGHTS = { ...DEFAULT_WEIGHTS, riderBody: 'two', plantFloor: 6, railRows:
 const LIMITS = { ankle: 0.25, twist: 40 };
 /** The bench's own two settings. */
 const ARMS = JSON.parse(readFileSync('docs/research/stability/recorded-sea/pause/final.json', 'utf8')) as Record<'B0ta' | 'B0kta', Policy & { curved: Curved }>;
-const ARM = { on: ARMS.B0ta, quick: ARMS.B0kta };
-const VALUES = ['on', 'quick'] as const;
+const ORDER4 = JSON.parse(readFileSync('docs/research/stability/recorded-sea/pause/order4.json', 'utf8')) as { N35h: Policy & { curved: Curved } };
+const ARM = { on: ARMS.B0ta, quick: ARMS.B0kta, tall: ORDER4.N35h };
+const VALUES = ['on', 'quick', 'tall'] as const;
 
 /** Numbers from a fixed seed, 0–1. */
 function numbers(seed: number): () => number {
@@ -98,6 +101,11 @@ describe('what the water\'s balance is asked and reads', () => {
     expect(most(8.5, 0.195)).toBeCloseTo(35, 9);
     expect(most(9.5, 0.2475)).toBeCloseTo(40, 9);
     expect(most(10, 0.195)).toBeCloseTo(40, 9);
+  });
+
+  it('is at most 35 degrees standing tall with `tall`, up to 40 in Crouch, and the same from there', () => {
+    for (const [depth, limit] of [[-0.01, 35], [0, 35], [0.0975, 37.5], [0.195, 40], [0.2475, 42.5], [0.3, 45], [0.45, 45]]) expect(waterLeanLimit(12, depth, true) / deg(1)).toBeCloseTo(limit, 9);
+    for (const speed of [5, 9.1, 12]) for (const depth of [0.195, 0.25, 0.4]) expect(waterLeanLimit(speed, depth, true)).toBe(waterLeanLimit(speed, depth));
   });
 
   it("is the picture averaged over the speeds near the board's, the bench's in every digit", () => {
@@ -187,7 +195,12 @@ describe('the two balances side by side', () => {
       const less = n < 180 ? 1 - n / 180 : n > 430 ? 0.6 : 0;
       return { ...k, sense: k.sense.map((v) => less * v), bank: less * k.bank, speed: 8.6 + 1.4 * Math.cos(n / 60), held: n >= 10 && n < 500, snap: n >= 60 && n < 75 ? 1 : n >= 250 && n < 290 ? 0.6 : 0 };
     });
-    for (const name of VALUES) for (const list of [press, calm]) {
+    // Standing tall: a turn, the stick let go, the board slow in the middle of it, straight, a body that leans without the stick, Snap, another turn.
+    const tall = ticks(700, -1, () => 0.02).map((k, n) => {
+      const less = n < 100 || n > 560 ? 1 : n > 400 && n < 450 ? 0.5 : 0.03;
+      return { ...k, sense: k.sense.map((v) => less * v), bank: n < 80 || n > 560 ? k.bank : 0, speed: 8 - 2.2 * Math.sin(n / 70), held: false, snap: n >= 600 && n < 620 ? 0.7 : 0 };
+    });
+    for (const name of VALUES) for (const list of [press, calm, tall]) {
       const rider: Any = { predictor: new PredictiveController(WEIGHTS), heldDepth: 0, snapping: 0 };
       attachPolicy(rider, ARM[name]);
       const bench = list.map((k: Tick) => {
@@ -294,6 +307,72 @@ describe('the two balances side by side', () => {
     expect(share(new WaterPictureController(WEIGHTS, 'tan', 'on'), 8, 0)).toBe(1);
   });
 
+  /** The same standing tall, with no stance held: the lean asked, deg, and the body's own lean as the senses have it. */
+  const upright = (c: WaterPictureController, speed: number, lean: number, snap = 0, body = 0): number => {
+    run(c, [{ sense: [0, 0, 0, 0, 0, deg(body), 0, 0, 0], speed, depth: 0, bank: deg(lean), twist: 0, rail: 0, held: false, snap }]);
+    return c.share;
+  };
+
+  it('`tall`: take a turn standing tall as the stick begins it, as far as the lean asked goes, and only with `tall`', () => {
+    for (const [lean, share] of [[0, 0], [4, 0], [8, 0.5], [-8, 0.5], [12, 1], [30, 1]]) {
+      expect(upright(new WaterPictureController(WEIGHTS, 'tan', 'tall'), 11, lean), `${lean} deg`).toBeCloseTo(share, 9);
+      for (const value of ['on', 'quick'] as const) expect(upright(new WaterPictureController(WEIGHTS, 'tan', value), 11, lean)).toBe(0);
+    }
+    // It grows with the lean asked and doesn't come back while that stays over 4 degrees.
+    const c = new WaterPictureController(WEIGHTS, 'tan', 'tall');
+    expect([5, 8, 10, 6].map((lean) => upright(c, 11, lean))).toEqual([expect.closeTo(0.125, 9), expect.closeTo(0.5, 9), expect.closeTo(0.75, 9), expect.closeTo(0.75, 9)]);
+  });
+
+  it("`tall`: leave a body that leans without the stick to today's balance, and count his lean once the stick has begun a turn", () => {
+    const leaning = (c: WaterPictureController): number => { (c as Any).predicted[2] = deg(20); return upright(c, 11, 0); };
+    const c = new WaterPictureController(WEIGHTS, 'tan', 'tall');
+    upright(c, 11, 0);
+    expect(times(90, () => leaning(c))).toEqual(new Array(90).fill(0));
+    expect(upright(c, 11, 20)).toBe(1);
+    expect(times(90, () => leaning(c))).toEqual(new Array(90).fill(1));
+  });
+
+  it("`tall`: wait a second after the turn, then give the command back over half a second", () => {
+    const c: Any = new WaterPictureController(WEIGHTS, 'tan', 'tall');
+    upright(c, 11, 20);
+    const after = times(95, () => { c.predicted.fill(0); return upright(c, 11, 0); });
+    const from = after.findIndex((w) => w < 1);
+    expect(from).toBeGreaterThanOrEqual(59);
+    expect(from).toBeLessThanOrEqual(60);
+    after.slice(from, from + 30).forEach((w, n) => expect(w).toBeCloseTo(1 - (n + 1) / 30, 9));
+    expect(after[94]).toBe(0);
+  });
+
+  it('`tall`: come in from 6.5 m/s, all of it from 8, and stay until the turn is over however slow the board gets', () => {
+    for (const [speed, share] of [[5, 0], [6.5, 0], [7.25, 0.5], [8, 1], [12, 1]]) expect(upright(new WaterPictureController(WEIGHTS, 'tan', 'tall'), speed, 20), `${speed} m/s`).toBeCloseTo(share, 9);
+    const c: Any = new WaterPictureController(WEIGHTS, 'tan', 'tall');
+    expect(upright(c, 8, 20)).toBe(1);
+    expect(times(120, () => upright(c, 4, 20))).toEqual(new Array(120).fill(1));
+    // The turn over, the next one begins at the speed the board has then.
+    times(100, () => { c.predicted.fill(0); return upright(c, 4, 0); });
+    expect(c.share).toBe(0);
+    expect(upright(c, 4, 20)).toBe(0);
+  });
+
+  it("`tall`: leave Snap to today's balance standing tall too, and forget the turn at a reset", () => {
+    const c: Any = new WaterPictureController(WEIGHTS, 'tan', 'tall');
+    expect(upright(c, 11, 20)).toBe(1);
+    expect(upright(c, 11, 20, 1)).toBe(0);
+    expect(upright(c, 11, 20)).toBeCloseTo(1 / 30, 9);
+    c.reset();
+    c.predicted.fill(0);
+    expect([c.round, c.quiet, c.inside]).toEqual([0, 0, 0]);
+    expect(upright(c, 11, 3)).toBe(0);
+    const turn = ticks(200, 1, () => 0).map((k) => ({ ...k, held: false }));
+    const first = run(new WaterPictureController(WEIGHTS, 'tan', 'tall'), turn);
+    for (const until of [30, 90, 200]) {
+      const again = new WaterPictureController(WEIGHTS, 'tan', 'tall');
+      run(again, turn.slice(0, until));
+      again.reset();
+      expect(run(again, turn)).toEqual(first);
+    }
+  });
+
   it('forget everything at a reset, in the middle of a turn, of Snap, of its way back, of the wait and of riding straight', () => {
     const list = ticks(90);
     const first = run(new WaterPictureController(WEIGHTS, 'tan', 'on'), list);
@@ -319,9 +398,9 @@ describe('the two balances side by side', () => {
   });
 
   it('C3: give the mirrored command for the mirrored ride, to 1e-9', () => {
-    for (const depth of [0.12, 0.195, 0.3, 0.45]) {
-      const left = run(new WaterPictureController(WEIGHTS, 'tan', 'on'), ticks(240, 1, () => depth));
-      const right = run(new WaterPictureController(WEIGHTS, 'tan', 'on'), ticks(240, -1, () => depth));
+    for (const value of ['on', 'tall'] as const) for (const depth of [0, 0.12, 0.195, 0.3, 0.45]) {
+      const left = run(new WaterPictureController(WEIGHTS, 'tan', value), ticks(240, 1, () => depth));
+      const right = run(new WaterPictureController(WEIGHTS, 'tan', value), ticks(240, -1, () => depth));
       let far = 0;
       left.forEach((a, n) => { for (const k of ['sent', 'raw', 'predicted'] as const) a[k].forEach((v, i) => { far = Math.max(far, Math.abs(v + right[n][k][i])); }); });
       expect(far).toBeLessThan(1e-9);
@@ -333,7 +412,7 @@ describe('the two balances side by side', () => {
       const c = new WaterPictureController(WEIGHTS, 'tan', value);
       c.stanceHeld = true;
       let roll = 0;
-      for (let speed = 3; speed <= 16; speed += 1) for (const depth of [0.06, 0.12, 0.195, 0.3, 0.45]) for (let lean = -50; lean <= 50; lean += 5) for (const twist of [-0.5, 0, 0.5]) {
+      for (let speed = 3; speed <= 16; speed += 1) for (const depth of [...(value === 'tall' ? [0] : []), 0.06, 0.12, 0.195, 0.3, 0.45]) for (let lean = -50; lean <= 50; lean += 5) for (const twist of [-0.5, 0, 0.5]) {
         const name = `${value} ${speed} ${depth} ${lean} ${twist}`;
         c.reset();
         const u = c.tick([deg(lean), 0, 0, 0, 0, 0, 0, 0, 0], speed, depth, deg(lean), twist, LIMITS, Math.min(deg(12), Math.abs(deg(lean))));
@@ -346,7 +425,7 @@ describe('the two balances side by side', () => {
           roll = Math.max(roll, Math.abs(x[0]));
         };
         expect([...u, ...c.raw, ...c.predicted].every(Number.isFinite), name).toBe(true);
-        sound(waterLeanLimit(speed, depth));
+        if (c.share > 0) sound(waterLeanLimit(speed, depth, value === 'tall'));
         // The aim by itself, past its limit.
         c.water.decide(speed, deg(lean), twist, LIMITS, [0, 0], [Number.NaN, Number.NaN]);
         sound(deg(50));
@@ -383,6 +462,72 @@ function ride(options: AttachedRiderOptions, stance: (t: number) => { crouch?: n
   return { frames, rider };
 }
 
+/** Compress held or let go by the frame on flat water, with the pump's knees or without: the quick way back, and the knees, at the end of each frame. */
+function pump(options: AttachedRiderOptions, stance: (n: number) => { compress?: number; snap?: number }, frames: number): { left: number; knees: number }[] {
+  const board = new BoardBody();
+  board.place(new Vector3(0, board.shape.centerOfMass.y, 0), new Quaternion(), new Vector3(0, 0, 11));
+  const rider: Any = new AttachedRider(board.shape, { phase: 'standing', ...HIS, ...options });
+  board.attach(rider);
+  const water = new PlaneWater();
+  return Array.from({ length: frames }, (_, n) => {
+    Object.assign(rider, { compress: 0, snap: 0, ...stance(n) });
+    board.step(STEP, water);
+    return { left: rider.kneeRelease?.left ?? 0, knees: rider.human.knees };
+  });
+}
+
+describe('the knees let go with Compress (`?kneeEnd=release`)', () => {
+  it('starts when Compress is let go and ends when it is pressed again', () => {
+    const rows = pump({ kneeEnd: 'release' }, (n) => ({ compress: (n >= 5 && n < 40) || n >= 60 ? 1 : 0 }), 80);
+    expect(rows.slice(0, 40).every((r) => r.left === 0)).toBe(true);
+    expect(rows[40].left).toBeCloseTo(0.6 - STEP, 9);
+    expect(rows[59].left).toBeGreaterThan(0);
+    expect(rows.slice(60).every((r) => r.left <= 0)).toBe(true);
+  });
+
+  it('does not take Snap pressed while Compress is held as letting go', () => {
+    const rows = pump({ kneeEnd: 'release' }, (n) => ({ compress: n >= 5 ? 1 : 0, snap: n >= 30 && n < 50 ? 1 : 0 }), 80);
+    expect(rows.every((r) => r.left === 0)).toBe(true);
+  });
+
+  it('changes nothing before the first release, and nothing without the switch', () => {
+    const stance = (t: number): object => ({ compress: t >= 0.2 && t < 1.2 ? 1 : 0 });
+    const off = ride(HIS, stance).frames;
+    expect(ride({ ...HIS, kneeEnd: 'other' as Any }, stance).frames).toEqual(off);
+    expect(ride({ ...HIS, kneeEnd: 'release' }, stance).frames.slice(0, 72)).toEqual(off.slice(0, 72));
+  });
+});
+
+describe('the rise after the pop-up (`?standRise=slow`)', () => {
+  /** From the landing's end on, the parts' places on each step while the body rises, in the body's own frame. */
+  const rise = (standRise?: 'slow'): { time: number; parts: number[][] } => {
+    const board = new BoardBody();
+    board.place(new Vector3(0, board.shape.centerOfMass.y, 0), new Quaternion(), new Vector3(0, 0, 9));
+    const rider: Any = new AttachedRider(board.shape, { phase: 'prone', ...HIS, ...(standRise ? { standRise } : {}) });
+    board.attach(rider);
+    const water = new PlaneWater();
+    const parts: number[][] = [];
+    for (let n = 0; n < 240; n += 1) {
+      if (n === 5) rider.popUp();
+      board.step(STEP, water);
+      if (rider.phase === 'standing' && rider.phaseDuration > 0) parts.push(Array.from(rider.parts as Float64Array));
+    }
+    return { time: rider.riseTime, parts };
+  };
+
+  it('takes 0.8 s without the switch and 1.2 s with it, along the same path', () => {
+    const [usual, slow] = [rise(), rise('slow')];
+    expect([usual.time, slow.time]).toEqual([SETTLE_TIME, SETTLE_TIME_SLOW]);
+    expect([standRiseTime(), standRiseTime('slow')]).toEqual([0.8, 1.2]);
+    expect(Math.abs(usual.parts.length * STEP - 0.8)).toBeLessThanOrEqual(STEP + 1e-9);
+    expect(Math.abs(slow.parts.length * STEP - 1.2)).toBeLessThanOrEqual(STEP + 1e-9);
+    // Halfway in time the body is halfway up in both.
+    const up = ({ parts }: { parts: number[][] }, at: number): number => parts[Math.round(at * parts.length)][1];
+    for (const at of [0.25, 0.5, 0.75]) expect(Math.abs(up(usual, at) - up(slow, at))).toBeLessThan(0.02);
+    expect(up(slow, 0.75)).toBeGreaterThan(up(slow, 0.25) + 0.1);
+  });
+});
+
 describe('the rider with the switch', () => {
   it("C0: has today's plain balance without it, and the pair only with one of its two values on the new rider", () => {
     const shape = new BoardBody().shape;
@@ -403,7 +548,8 @@ describe('the rider with the switch', () => {
     const off = ride(HIS, tall);
     expect(off.frames.length).toBeGreaterThan(60);
     for (const waterPicture of VALUES) {
-      expect(ride({ ...HIS, waterPicture }, tall).frames).toEqual(off.frames);
+      if (waterPicture === 'tall') expect(ride({ ...HIS, waterPicture }, tall).frames).not.toEqual(off.frames);
+      else expect(ride({ ...HIS, waterPicture }, tall).frames).toEqual(off.frames);
       expect(ride({ ...HIS, waterPicture }, deep).frames).not.toEqual(ride(HIS, deep).frames);
     }
   });
