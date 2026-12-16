@@ -27,7 +27,8 @@ type Any = any;
 const DEG = 180 / Math.PI;
 const sig = (v: number, n = 5): number => (v === 0 ? 0 : Number(v.toPrecision(n)));
 
-export interface PulsePlan { at: number[]; hold: number; run: number; push: [0 | 1, number][]; until?: number; matrices?: boolean; states?: boolean; truth?: boolean; all?: boolean }
+/** `yaw`: every row also has who twisted the board over the step, by source, N·m (`BoardBody.yaw`, + = the nose to the left; needs PROBE, on by itself). */
+export interface PulsePlan { at: number[]; hold: number; run: number; push: [0 | 1, number][]; until?: number; matrices?: boolean; states?: boolean; truth?: boolean; all?: boolean; yaw?: boolean }
 const CH = ['lean', 'roll', 'turn', 'head', 'twist', 'slip', 'v'] as const;
 type State = Record<(typeof CH)[number], number>;
 
@@ -117,6 +118,7 @@ export class Pulses {
       kind: 'km', script: name, wave, n: b.n, s: b.side, v: sig(b.pre[3]), dep: sig(session.rider.yawDepth), x: x.map((q) => sig(q)), xh: (p.predicted as number[]).slice(0, 10).map((q) => sig(q)), rx: (p.reference.x as number[]).slice(0, 10).map((q) => sig(q)),
       ru: p.reference.u.map((q: number) => sig(q)), b: p.bias.map((q: number) => sig(q)), raw: p.raw.map((q: number) => sig(q, 7)), u: p.sent.map((q: number) => sig(q, 7)),
       ...(this.plan.truth ? { w: b.world } : {}),
+      ...(this.plan.yaw ? { y: Object.fromEntries(Object.entries(session.board.yaw as Record<string, number>).map(([k, q]) => [k, sig(q)])), hand: [session.rider.handSide, sig(session.rider.handYaw), ...Array.from(session.rider.handLoad as ArrayLike<number>, (q) => sig(q)), sig(session.rider.compressAsked)] } : {}),
       ...(this.plan.matrices ? { phi: p.kept.phi.map((row: number[]) => row.map((q) => sig(q, 6))), gam: p.kept.gamma.map((row: number[]) => row.map((q) => sig(q, 6))), k: p.kept.k.map((row: number[]) => row.map((q) => sig(q, 6))) } : {}),
     });
   }

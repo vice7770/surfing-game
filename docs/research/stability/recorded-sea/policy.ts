@@ -48,6 +48,8 @@
  *    Compress is read as the player holds it (Snap does not count as letting it go), and by steps of a tenth, so that a trigger held still with a shaking finger is neither a press nor a release.
  *  - `ownDrop`: the knees' bend the balance asks for by itself (`HumanBalance.strategies`). `'off'`: none. A number: the legs let the body fall no faster than leaves this share of its
  *    weight on the feet, and what the rise from the landing crouch already takes off at its end counts. The game limits the bend alone, to 6 m/s² ("so the feet stay loaded").
+ *  - `hand`: the inside hand, which reaches for the water by itself with Compress held and 10 degrees of lean (`AttachedRider.standingHand`); the player's own hand in the wave is untouched. `'dry'`: it stays out.
+ *    `'even'`: it reaches straight out from the shoulder on both sides, in place of 0.3 m toward the tail on one and toward the nose on the other. `'quiet'`: its push on the body stays and its twist doesn't.
  * Every added gain acts on what the balance already reads, its forecast less its aim: no push comes from outside the balance.
  * An empty policy is today's balance, row for row (checked: README).
  */
@@ -82,6 +84,7 @@ export interface Policy {
   settle?: number;
   ownDrop?: 'off' | number;
   kneeFree?: number;
+  hand?: 'dry' | 'even' | 'quiet';
 }
 
 const DEG = 180 / Math.PI;
@@ -109,6 +112,17 @@ export function attachPolicy(rider: object, policy: Policy): void {
   if (policy.settle !== undefined) {
     const time = policy.settle, begin = rd.beginTransition as (...args: unknown[]) => void;
     rd.beginTransition = function (this: Any, phase: string, duration: number, board?: unknown): void { begin.call(this, phase, phase === 'standing' ? time : duration, board); };
+  }
+  if (policy.hand !== undefined) {
+    const how = policy.hand, reach = rd.standingHand as (...args: unknown[]) => void;
+    rd.standingHand = function (this: Any, ...args: unknown[]): void {
+      if (this.hand) { reach.apply(this, args); return; }
+      if (how === 'dry') return;
+      if (how === 'even') Object.defineProperty(this, 'stanceSign', { configurable: true, get: () => 0 });
+      reach.apply(this, args);
+      if (how === 'even') delete this.stanceSign;
+      if (how === 'quiet') this.handYaw = 0;
+    };
   }
   if (policy.ownDrop === 'off') {
     const bend = rd.human.strategies as (...args: unknown[]) => void;

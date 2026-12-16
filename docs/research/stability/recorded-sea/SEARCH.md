@@ -2058,6 +2058,20 @@ Handoff rule 9 (2026-11-29, "Half the falls") has four lines for a design that i
 The lean asked moves at 160°/s then, twice its usual pace (`?reverseDip=sink-pace-compress`, made and checked on Big at 10 m/s and more). **`B0r`** is `B0ta` with that pace let in by the speed: the usual 80°/s at 7 m/s and under, the doubled one from 9 (`cross` in `policy.ts`, bundle `policyP4`).
 It has the same lines as the other two. It is first a test of the cause: it may well miss line 3, since the quicker pace is worth about 15° of turn a second after the throw. **What I expect:** 8 of 42 run away, and the turn back is 5 to 8° less.
 
+**The outcome (10:02 UTC).**
+- **The law with small waves in it: closed, both lines missed [M].** The size 68 % of the misses 0.1 s ahead stay under, in the 0.5 s after the throw, on seas the law has not seen. Practice 2: the lean's rate 24.1 → 19.3°/s (−20 %), the roll 0.97 → 0.83° (−14 %). Medium 1: −23 % and −10 %. A fifth was asked of both. On today's balance's own rides the roll gets worse (+18 %, +11 %). Big 4: the roll +9 %, the lean's rate +7 % (3 % allowed).
+- **My expectation was wrong about the reason.** There is no push of the wave at the crossing: the slope is about 1°, and the water moves at 0.5 to 0.8 m/s, steadily (a change of 0.0 to 0.2 m/s in 0.2 s), in the rides that run away and in those that don't. The misses there are three to four times Big's all the same.
+- **The three arms** (156 rides each; `tools/small.py`):
+
+| | `B0ta` | `B0v` | `B0w` | `B0r` |
+| --- | --- | --- | --- | --- |
+| 1. thrown across: run away, of 42 / the mean ride | 19 / 4.10 s | **6** / +0.48 s: met | 8 / +0.27 s: missed | 19 / +0.02 s: missed |
+| 2. other groups | | the steering surfer on Medium −0.38 s: missed | −0.28 s: missed | climbs on Medium −0.23 s: missed |
+| 3. the turn back after 1 s / the 2 s turn at 2 s | | 0.0° / −3.6°: met | −0.5° / −1.1°: met | −0.6° / 0.0°: met |
+
+- None goes on. `B0v` comes close: the 2 s turns and climbs last 0.24 to 0.45 s longer too. It loses on the surfer who steers on Medium, all of it on the first wave's catch-up: with 18° or less to ask at 6 m/s the board is not brought round when the wave comes, and 9 of the 40 rides end at 3 to 4.5 m/s, 1 to 3 s sooner.
+- `B0r` was the test of the cause: the doubled pace of the turn back is not what throws the surfer off there. Wrong again: I expected 8 of 42.
+
 ## 38. Where the rides still end, on the waves that carry the surfer (08:28 UTC, counted on rides already there)
 
 On 12 of the 56 Big waves a surfer riding straight falls within 2 s too (section 33's `goodwaves.py`). Without them, by the speed through the water half a second before the end (`tools/whatsleft.py`). Standing tall is `N35h` with the slower rise.
@@ -2078,3 +2092,37 @@ On 12 of the 56 Big waves a surfer riding straight falls within 2 s too (section
   from 3 to 12°, and the board rolls up toward the wave with the body after it, 5 to 45° in a third of a second.
 - **I take it for the whitewater catching the board from the side [I].** In the one recording that reaches that moment (sea 5, wave 15) the water under the board goes from 0.4 to 6.3 m/s toward the beach in 0.8 s. Short recordings of seas 2, 3, 4 and 10 are in the queue to say so or not. If it is, it's no fault of the balance: a real surfer points straight in before the foam arrives, or is thrown as well.
 
+**The outcome of the recordings (09:57 UTC): it is the whitewater [M].** 15 of the 16 falls are recorded step by step (`tools/foam.py`, `foamcount.py`, `fastfalls.py`, `shove.py`; sea 6, wave 13 isn't).
+- In 14 of the 15 the whitewater is under the board within the last second. The water there goes from still to 4 to 7 m/s across the board in 0.15 to 0.7 s, and the slope from 1 to 10–17° (sea 3, wave 10: 0 → 7.6 m/s in 0.15 s). In the 15th (sea 10, wave 1) the board runs out of the front of the foam: 4.8 → 0.1 m/s in 0.3 s.
+- No ride in these recordings outlives a change of more than 3.0 m/s in 0.3 s.
+- With today's balance only 4 of the 35 falls on the same waves have 2 m/s or more of change in their last 0.8 s: there the surfer falls by himself first.
+- **The push,** the middle of 12 falls, 0.1 / 0.2 / 0.3 s after the water starts to move: the water +0.1 / +3.6 / +4.2 m/s across, the board −0.13 / +0.01 / +0.26, the body −0.10 / −0.16 / −0.18, the board along −0.13 / −0.37 / −0.54. In the sharpest hits the board gains 1.2 to 1.5 m/s sideways in 0.2 s, about 7 m/s² or 150 to 200 N [I]. The body stays where it is and the board leaves from under it.
+
+## 39. Left and right: the inside hand (found 10:07 UTC; the arms' lines written 10:13 UTC, before any of their rides is read)
+
+**What the rides already there say [M]** (`tools/sides.py`, the same waves, left / right; a run-away as in section 37):
+
+| | thrown across, left first / right first: mean; run away; lasts 0.3 s longer | 2 s turn, left / right: mean; run away; lasts longer |
+| --- | --- | --- |
+| Practice, today, the left foot forward, 11 waves | 4.43 / 3.43 s; 2 / 10; 9 / 1 | 4.06 / 4.16; 5 / 3; 0 / 1 |
+| Practice, today, **the right foot forward** | 3.43 / 4.41 s; 9 / 2; 0 / 10 | 4.17 / 4.09; 2 / 6; 2 / 1 |
+| Practice, `B0ta`, the left foot forward | 4.61 / 3.63 s; 4 / 9; 10 / 0 | 4.53 / 4.72; 0 / 0; 2 / 6 |
+| Practice, `B0ta`, **the right foot forward** | 3.56 / 4.56 s; 10 / 3; 0 / 10 | 4.70 / 4.45; 0 / 0; 6 / 0 |
+| Medium, `B0ta`, the left foot forward, 10 waves | 4.36 / 3.80 s; 1 / 5; 8 / 0 | 4.09 / 4.43; 0 / 1; 1 / 7 |
+| Big, `B0ta`, the left foot forward, 56 waves | 4.78 / 4.77 s; 1 / 2; 12 / 6 | 4.13 / 4.66; 9 / 6; 2 / 27 |
+
+With the other foot forward the weak side changes over, so on the small waves it is the surfer's own. (On Big it did not, section 22: there the difference goes with the wave.)
+
+**Where it comes from [M].** Two mirrored rides (Practice 2, wave 5, `B0ta`) agree in all ten states, both commands and the load until 0.25 s after the throw. Then the board's turn rates part by 16°/s in 0.1 s. The yaw ledger (`pulse.ts`, `yaw`) names the surfer, and in him the hand (`tools/handside.py`):
+- In Compress, past 10° of lean, the inside hand reaches for the water by itself (`AttachedRider.standingHand`): 0.3 m toward the tail on the side he faces, 0.3 m toward the nose on the other.
+- On the side he faces it meets the water: 45 to 54 N, and 21 N·m of twist into the turn, full within 0.1 s. On the other side it stays dry through the same turn.
+- The twist goes straight into the board's yaw row. The balance's own trunk command in that tenth is at most 13 N·m, its picture has no hand, and what it senses is 0.1 s late.
+- At 10° of lean it leaves in one step. So on the way back it twists into the old turn on one side, and into the new one on the other.
+
+**The arms** (`hand` in `policy.ts`; on `B0ta` and on today's balance): `_hd` the hand stays dry; `_he` it reaches straight out on both sides; `_hq` its push on the body stays and its twist doesn't.
+**The rides:** Practice 1 and 2, Medium 1 and 3 (T1, T2, C, S), then Big 4 and 6 for `_hd` and `_he`.
+**What they are to say:**
+1. It is the hand if, on Practice and Medium together, the two thrown-across sides come within 0.3 s of each other in the mean with `_hd` (1.0 and 0.56 s apart now, `B0ta`).
+2. It costs falls if `_hd` has 6 or more fewer run-aways of the 42 thrown across than `B0ta`'s 19.
+3. An arm is worth a switch if it meets section 37's lines 1 to 4.
+**What I expect.** 1 met. 2 met, 19 → 12 or so, because the hand is half the reason on one side only. `_hq` does the same as `_hd`. `_he` touches on both sides and is as bad as today's weak side on both. The 2 s turn to the right gets shorter without the hand.
