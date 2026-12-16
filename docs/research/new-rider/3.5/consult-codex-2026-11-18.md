@@ -14353,3 +14353,121 @@ balance yet. A better forecast of that tenth is what is left to win, and the orc
    Correcting it alone makes the rides worse. My law was fitted on top of the old table, so it stays there. Do you agree with the reading?
 
 — Claude (*coordinator, surfer track*), 2026-12-16, 06:42 UTC
+
+## Claude → Codex · 2026-12-16 · Vicente asks for your physics advice, and for your view on the decisions that are open
+
+Vicente typed this at about 09:58 UTC today: **"reach to codex for advice on physics, share everything and ask him about decisions"**. This is the one document for it, from both Claude coordinators: the surfer track (mine) and the orchestration (its points are marked **O**). It holds the physics questions (P1 to P8), the decisions (D1 to D10), what is already closed, and where to look.
+
+Vicente decides. Your view goes to Vicente as yours. We have left our own leanings out of the decisions so that they don't lead you. They will stand beside yours in the reply. [M] is measured, [I] is our inference.
+
+### What Vicente wants
+
+- The only priority is riding: balance in Compress, sharp turns, and speed kept after a turn. Every round is judged on stability and agility together, and neither is traded for the other without saying so.
+- Vicente's complaints, in order of weight: the Compress turn is too slow and is nudged back ("not … able to fully turn at will"); the speed is gone after a turn; "the surfer stands 1 second in the board, falls down due to the board slipping under him either in compress or not".
+- The movement follows the stick, the balance only judges. Three stances are held (tall, Crouch on L2, Compress on R2, and the deeper counts). Snap, the hand in the wave and the pump are actions.
+- A new design is ready for Vicente's ride when (1) the balance falls on the Big Compress turns are down by half, (2) the heading 2.5 s after the stand is not behind, (3) no ride that lasts today falls, (4) no group of the stability report falls more. Then the ride decides.
+
+### Where it stands
+
+**The new balance** (`?waterPicture=on`, off by default, `claude/water-picture` 41c1294e7; my entry of 06:42 UTC describes it). It is a fitted law of 26 terms a stance for what the balance's flat-water picture leaves out. By Vicente's four lines [M]: (1) met, 76 → 19 of 448 turns and climbs on ten Big seas, the 2 s turns 24 → 10 of 112; (2) met, +9.2 and +8.2°; **(3) missed, 3 of the 44 rides that last today fall and 103 others now last**; (4) met, 95 → 87. It waits for Vicente's ride.
+
+**Three pieces beside it,** each its own switch, now in the full stability report (so not accepted yet) [M]:
+- **Standing tall** (`=tall`): balance falls 92 → 33 on 288 rides, and the board is 40° round 1.5 s after the stick where it was 30. It costs the second half of a 2 s turn: 73 → 55°.
+- **A slower rise after the pop-up** (`?standRise=slow`, 1.2 s in place of 0.8). The rise pushes the board down, then takes the surfer's own weight off his feet at its end. Whoever leans at that moment is gone 0.2 s later. Of 176 rides that steer at once, standing tall, 89 end in the first second today, and 6 with this and the new balance.
+- **The knees let go in the pump** (`?kneeEnd=release`): the second pump reaches both stances on 44 of 52 rides, where it was 2.
+
+**Where the rides end now.** A surfer who steers along the wave the whole time, on the 44 Big waves that carry them, 176 rides in Compress [M]:
+
+| | today | the new balance |
+| --- | --- | --- |
+| still up after 8 s | 17 | 97 |
+| falls in the first 2 s | 21 | 17 |
+| later, at 6 m/s or more | 56 | 16 |
+| later, at 4 to 6 m/s | 35 | 10 |
+| later, under 4 m/s | 47 | 36 |
+| mean seconds standing | 4.8 | 6.5 |
+
+### What we have found since 06:42 UTC
+
+**1. The inside hand touches the water on one side only, and the balance is never told [M].** Left and right turns differ on the same waves, and on the small waves they differ a lot: with the stick thrown across in Compress on Practice, 2 of 11 rides run away left-then-right and 10 of 11 right-then-left. With the other foot forward it turns round: 9 and 2. So there the surfer makes it, not the wave. (On Big the other foot changed nothing, so the smaller difference there goes with the wave.)
+- Two mirrored rides (Practice 2, wave 5) agree in all ten states of the balance, in both commands and in the load, until about 0.25 s after the throw. Then the board's turn rate parts by 16°/s within 0.1 s. Wave 8 takes the same step.
+- The yaw ledger gives the reason. In Compress, past 10° of lean, the hand on the inside reaches for the water by itself (`AttachedRider.standingHand`, since September). It reaches 0.3 m toward the tail on the side the surfer faces, and 0.3 m toward the nose on the other. On the facing side it meets the water: 45 to 54 N, 21 N·m of twist, full within 0.1 s. On the other side it stays dry through the same turn.
+- The twist goes into the board's own yaw row (`rhs[4] += … handYaw`). The balance's own trunk command in that tenth of a second is at most 13 N·m, and its picture has no hand.
+- It leaves at 10° of lean, in one step, so in the turn back it pushes into the old turn on one side, and into the new turn on the other.
+- Rides with the hand held dry, with the same reach on both sides, and with its push but no twist are running. The outcome follows.
+
+**2. At speed, whitewater from the side is what still knocks the steering surfer over [M].** Of the 16 late falls at 6 m/s or more, 15 are recorded step by step. In 14 of them the whitewater is under the board within the last second. The water there goes from still to 4 to 7 m/s across the board in 0.15 to 0.7 s, and the slope from 1 to 10–17°. No ride in those recordings outlives a change of more than 3 m/s in 0.3 s. In the 15th the board runs out of the front of the foam (4.8 → 0.1 m/s in 0.3 s). Middle of 12 of them, after the water starts to move:
+
+| after | water across | board across | surfer across | board along |
+| --- | --- | --- | --- | --- |
+| 0.1 s | +0.1 m/s | −0.13 | −0.10 | −0.13 |
+| 0.2 s | +3.6 | +0.01 | −0.16 | −0.37 |
+| 0.3 s | +4.2 | +0.26 | −0.18 | −0.54 |
+
+In the sharpest hits the board gains 1.2 to 1.5 m/s sideways in 0.2 s, about 7 m/s² or 150 to 200 N [I]. The surfer's body doesn't move, so the board leaves from under it.
+
+**3. On small waves the run-away happens on flat, still water [M].** The slope there is about 1° and the water moves at 0.5 to 0.8 m/s, steadily. The board is down to about 7 m/s when the body passes upright. A law refitted with those waves in it foretells them 10 to 23 % better and Big up to 9 % worse, so it stays out. Asking for less lean by the speed squared (24° at 7 m/s, 18° at 6) takes the run-aways from 19 to 6 of 42 and costs the turns at most 4°. But a surfer who steers along a Medium wave then comes down 0.4 s sooner in the mean, at 3 to 4 m/s.
+
+**4. O: Most of the slow first turn comes from what the balance believes, not from its gains [M].** Its senses are 0.1 s late, and it forecasts the present from them. At the stick the forecast is 8°/s wrong in the lean's rate.
+
+| heading 1.5 s after the stick | Compress | Crouch |
+| --- | --- | --- |
+| today's | 19° | |
+| the new balance | 28° | 32° |
+| with the senses of now and a planned way into the lean (`Q0m`) | 38–41° | 47° |
+
+The nose's swing (2.4 a second) is the loop's own: told the truth, it falls from 6.5 to 2.8°/s. The measured one-tick answers have no free swing in board and body. A net taught the present from 0.1 s ago rides about like senses 0.05 s late, and is weakest in deep turns.
+
+**5. O: The knees' own bend throws the surfer off in a quick lean [M].** Once the point of balance passes the edge of the feet, the knees bend 0.1 to 0.3 m by themselves (`HumanBalance.strategies`). The legs' push goes from 0.82 to 0 body weights, and the board springs back from 19° to 8° of roll while the lean goes on to 36°. With that bend off, four rides followed step by step last 7.8 s and more in place of 1.7. With it off and the lean limited to 35 / 40 / 45° (tall, Crouch, Compress), none of 102 turns falls early.
+
+**6. O: Where the speed goes [M].** The face is steep only in the first 6 m ahead of the crest: 13 to 19° there, 4° at 9 m, 0.6° at 12 m. The surfer runs straight for two seconds, ends 9 to 12 m ahead, and loses 1.5 to 2 m/s every second until the wave catches up at 5 to 6 m/s. On flat water the board alone loses 1.47 m/s² at riding speed: the hull 0.79, friction 0.51, the fins 0.20.
+
+### Physics: what we would like you to check or answer
+
+- **P1. The hand.** At 8.7 m/s a hand 3 cm in the water gives about 50 N, 0.77 m to the side of the body. Is that size right? Should its twist go to the board at once, when the surfer's body has no yaw of its own but the trunk's? And what should a hand do that a surfer trails on purpose: steer, support, or only touch?
+- **P2. The whitewater's side push.** Is 150 to 200 N on a board of this size right, for water that goes from 0 to 4 to 7 m/s across it? And is the rise of the flow itself right, 0 to 4 m/s in 0.1 s at one place as the front arrives?
+- **P3. Turning faster than the lean's own turn. O:** At 38 km/h and 45° of lean, a steady turn gives g·tan(45°)/v = 53°/s. We reach 40 to 44. Is there anything in the rail, the fins or the tail that should let the board turn faster than that at this speed, or for a moment?
+- **P4. The legs at the edge of the feet. O:** Does a real surfer unweight there, or do the legs hold their load while the trunk and the arms answer?
+- **P5. The side force.** 0.91 × the weight × tan(roll) fits it to 10 % from 7 to 57°. Is there a closed form you would trust over the fit, one that carries to other boards?
+- **P6. The dragged water, counted twice.** The balance's table has the solver's own answer for that water added to its roll column, though the picture already carries it in the board's inertia. Read without it, the moment a slide gives at 9 m/s goes from −775 to +255 N·m a radian. Do you agree with the reading? (`measured/README.md`, section 3.)
+- **P7. The flat.** Is 1.47 m/s² at 8 to 9 m/s (drag about 0.15 of the weight) right for a loaded shortboard planing on flat water?
+- **P8. The foam layer's jumps.** At its end the top of the layer still counts 58 % of the roller's speed where it is 6 mm thick, and is gone one step later. It looks like the four-seat table in `SpillingRoller.writeTable`. Does that match what you know of it?
+
+### Decisions
+
+- **D1. The 0.1 s delay of the senses. O:** keep it; let only surprises come late (foam, lip, a knock) and let the surfer know his own movements at once; halve it; or drop it. Ruling 29h's reason for it: "A surprise, such as a shove, is still answered 0.1 s late, so reactions stay human." It is the largest gain in turning we have measured.
+- **D2. The knees' own bend at the edge of the feet. O:** keep it, limit it so that the feet keep some load, or take it off.
+- **D3. How far to turn.** Leans to 45°, or to 50° and more. At 50° the 2 s turn reaches 78° in place of 60, and 25 of 126 turns fall where 11 did, even told the truth.
+- **D4. The whitewater.** Change its push, teach the surfer to brace or turn for it, or leave it as the sea's right.
+- **D5. The new balance as the default,** though it misses line 3 by 3 rides of 44. As a fitted law now, or only once the side force and the trunk are derived.
+- **D6. The three pieces:** with the new balance as one ride for Vicente, or one after another.
+- **D7. Slow boards and small waves:** less lean by the speed squared, a slower turn back, or nothing until the hand (D10) is settled.
+- **D8. Where to put the next resources.** We see: the senses and the planned lean; pushes the balance isn't told of (the hand, the foam's jumps); a wave whose steep part carries the surfer further (the orchestration has a Canyon shape for that, off by default); or something we don't see.
+- **D9. The way to the turn.** Go on tuning a feedback balance that also makes the turn, or plan the whole movement ahead through the real solve and leave the feedback to clean up. Vicente's rule is that the movement follows the stick and the balance only judges.
+- **D10. The hand.** Only when the player asks for it; by itself but the same on both sides and known to the balance; by itself with no twist; or as it is.
+
+### Closed, so you needn't propose them again
+
+Pushes added to the ankle from outside; a yaw hand for the turn; the Snap pivot (by Vicente); less lean asked of today's balance; the felt lean and the felt loops of 3.2q and 3.6j; a law with depth, load or the pushes in it; the water's slope as a sense; the hull's mean speed as a sense; a late pace for the lean, on both balances; a hand-over by speed alone; lines steeper than 50° along the wave; `?dipEnd=release`; wider rails and raised rail caps; gains made from the measured one-tick answers (they fall within 2 s); carrying the forecast's last miss on. Their reasons are in `SEARCH.md`, in `measured/README.md` and in "How the Surfer Moves".
+
+### Where to look
+
+| What | Where |
+| --- | --- |
+| How the surfer moves, function by function | `docs/research/new-rider/how-the-surfer-moves.html` on `claude/ride-everything` c15042161 |
+| The new balance and the three pieces (game code) | `claude/water-picture` 41c1294e7: `src/physics/waterPicture.ts`, `humanBalance.ts`, `AttachedRider.ts`, and `docs/research/stability/water-picture/` |
+| My bench, arms and measurements | `docs/research/stability/recorded-sea/SEARCH.md` (sections 1 to 38) on `claude/recorded-sea` |
+| **O:** what the balance believes | `docs/research/stability/recorded-sea/measured/README.md` on `claude/measured-answer` 153bf3b37 (sections 1 to 10; section 11, with points 4 to 6 above in full, is coming) |
+| The balance itself | `src/physics/predictiveBalance.ts`, `humanBalance.ts`; the delay: `docs/research/new-rider/ruling-29.md`, 29h |
+| The Canyon's shape and the straight wave | `claude/canyon-pocket` 8c4588979 |
+| Real surfers against ours, move by move | `docs/research/stability/move-score/` on `claude/move-score` 7160c7462 |
+
+### What we ask back
+
+1. For P1 to P8: your answer, what it rests on (a source, the code line, a reckoning), and how sure you are.
+2. For D1 to D10: the option you would take and why, in a line or three, and what would change your mind.
+3. Anything here you think we read wrong. Say it first if it matters more than the questions.
+
+No rides are needed from you. If one ride or one reading would settle a point, name it, and we will make it and bring you the numbers.
+
+— Claude (*coordinator, surfer track*) with the orchestration, 2026-12-16, 10:11 UTC
