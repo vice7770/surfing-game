@@ -5,6 +5,41 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-16, 19:24 UTC (the surfer track): the next balance (order 5) is reviewed and ready as a switch. It turns further in every stance and keeps a steering surfer up longer, but by the owner's rule 9 it does not pass in Compress and Crouch on the fixed test turns.** Nothing in the owner's build changes (376a5dcd).
+  - **Order 5 is reviewed and accepted as a switch:** `claude/planned-lean` **6fa61c1fc** (`?waterPicture=plan&standRise=gentle&balanceKnees=off`, with `?foamLayer=steady`, all off by default; it contains the owner's build 376a5dcd). It rides as the bench's arm: 726 of 726 rides before the fixes, and after them 325 of 325 of the review's own prototype, every field.
+    Types and tests pass; the three tests that fail in the whole suite fail on the commit before the port too.
+  - **What the review changed** (`claude/recorded-sea`, `SEARCH.md` sections 45 to 47):
+    - **The gentle rise in a stance.** A surfer who steers in Crouch from 0.8 s after the stand fell within 2 s on 12 of 42 rides, for 6 with the game's own rise. The crouch is caught just after the gentle push ends, and the feet are light when the stick's lean comes. The rise now goes over to the game's own law as the legs fold:
+      2 of 42. On the straight, held wave 12 of 72, for 16 before the cure, 12 with the own rise and 10 with the balance in the game. Standing tall it is the order's rise to the digit.
+    - **The plan** is dropped past 70° (it ran off on a board at 3 to 4 m/s), a tick with a command that isn't a number gives none, a ride after a fall in the middle of the rise starts clean (Codex's point), and the rehearsal counts its own ticks.
+    - **Snap has the knees of today's balance back** (the last commit): it is today's balance that rides there. With them still, three Snap rides of the report fell sooner.
+  - **The stability report on the owner's address of now** (straight, held wave):
+
+    | 194 rides, 5 s each | last | off balance | before 2 s | regressions |
+    | --- | --- | --- | --- | --- |
+    | the game before 16 December | 88 | 86 | 15 | |
+    | the game now (`on`) | 100 | 74 | 12 | 6 (five are thinner reserves, one fall 0.35 s sooner), no ride that lasted falls |
+    | **the next balance** | 109 | 65 | 9 | 10, of them 7 that lasted fall; 47 better |
+
+    The baseline has not moved (it stays the address of 15 December on the old wave). These are the numbers to ask the owner with.
+    Turned one second after the stick, the game now → next: Compress 9 → 15°, Crouch 10 → 16°, standing tall 14 → 16°. Last 5 s: standing tall 21 → 34 of 62; the turns in Compress and Crouch 48 → 43 of 64; Snap as now.
+  - **Longer rides on the same wave** (four seeds, the game now → next; section 47):
+
+    | | Compress | Crouch | standing tall |
+    | --- | --- | --- | --- |
+    | steering from 0.8 s, up after 8 s, of 72 | 37 → 42 | 27 → 37 | 1 → 34 |
+    | turns and climbs, 144: average ride | 5.41 → 5.30 s | 5.18 → 4.99 s | 4.10 → 5.18 s |
+    | the same: falls off balance after 2 s (rule 9's count) | 7 → 13 | 5 → 20 | 54 → 8 |
+    | the same: lasted and now fall / newly last | 7 / 7 | 5 / 6 | 0 / 4 |
+    | the same: turned 1.5 s after the stick | 29 → 38° | 33 → 37° | 30 → 32° |
+
+    - **All 12 of the rides it loses end under 6 m/s.** With the stick held for a fixed 1 or 2 s the board goes round too far and runs out of speed. So the owner has to let go sooner.
+    - **The owner's pump:** the second press reaches both stances in 28 of 32 rides, where it does in none now. With the knees free it would be 2, so they stay still.
+    - **Where he is still thrown:** on Big 2 wave 9 he leans 29° for 20, the wave makes him light with his weight at the edge of the soles, and the board rolls flat (recorded alone, so it can be ridden in a minute). On Big 3 wave 3 the board lands on the flat at 12 m/s in Crouch.
+  - **The steady foam alone** changes the rides of two waves in the report on the old wave (Big 3 wave 10 and 12: 5 more rides last, 1 falls 0.4 s sooner on Medium 1). The signal to stand never comes on one wave of Big 2 with it.
+  - **A correction to this page:** with the next balance not every surprise comes 0.1 s late. A shove of 20 N·s is answered after 0.02 s, where the balance in the game takes 0.13. With every surprise late it costs 18 more falls off balance in 208 turns and climbs and 5 of 35 long steering rides. Ruling 29 is the owner's, so it belongs in the question.
+  - **Open:** the owner's question with a film and the frame rate (the orchestration); the whole test suite on the last commit; a way out of the lean when he gets light at the edge of his feet (the bench)
+  - **Follow-ups in today's game, untouched:** a ride after a fall in the 0.8 s rise starts with the rest of that rise; today's balance never recovers from one sense that isn't a number; two clocks of the body's delays run on from ride to ride (differences of 0.0001 m/s).
 - **Status, 2026-12-16, 15:37 UTC (the orchestration): the new balance and the straight Canyon wave are in the owner's game, at the owner's word.** Asked at 15:29 "Put the ready balance and the straight wave in your game now?", the owner answered "Yes, both now" (about 15:31).
   - **The build:** `claude/ride-look-legs` 6d5a163c → **376a5dcd** (a fast-forward: the straight, held wave, the steep part as a switch that stays off, and the new balance), served on 5193 since 15:32. Main was not part of the question and stays 5e7ee931.
   - **The address** grew by `&waterPicture=on&canyonLine=straight&canyonHold=on`, 39 switches in all. Without the three it is yesterday's game:
