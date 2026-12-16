@@ -42,6 +42,7 @@
  *  - `heard`: with `stance`, m/s². The speed through the water the policy's balance is told, for its picture, its law and its limits, follows the reading at most this fast. The reading is
  *    one point at the very top of the water, and where the foam under the board begins or ends it jumps by up to 3 m/s in a step.
  *  - `settle`: the time, s, the body takes to rise from the landing crouch to the riding stance (`AttachedRider.ts`'s SETTLE_TIME, 0.8), for every surfer, whatever stance is held.
+ *  - `kneeFree`: s. For KNEE_RETURN_TIME after Compress is let go (until it is pressed again) the knees' bend the balance asked for by itself comes back over this time instead of KNEE_RETURN_TIME. What it asks for anew is untouched.
  *  - `ownDrop`: the knees' bend the balance asks for by itself (`HumanBalance.strategies`). `'off'`: none. A number: the legs let the body fall no faster than leaves this share of its
  *    weight on the feet, and what the rise from the landing crouch already takes off at its end counts. The game limits the bend alone, to 6 m/s² ("so the feet stay loaded").
  * Every added gain acts on what the balance already reads, its forecast less its aim: no push comes from outside the balance.
@@ -49,6 +50,7 @@
  */
 import { attachCurved, type Curved } from './curved';
 import { wettedShare } from '../../../../src/physics/hullForces';
+import { KNEE_RETURN_TIME } from '../../../../src/physics/humanBalance';
 import { DEFAULT_WEIGHTS, PredictiveController, type DesignWeights } from '../../../../src/physics/predictiveBalance';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -75,6 +77,7 @@ export interface Policy {
   heard?: number;
   settle?: number;
   ownDrop?: 'off' | number;
+  kneeFree?: number;
 }
 
 const DEG = 180 / Math.PI;
@@ -120,6 +123,19 @@ export function attachPolicy(rider: object, policy: Policy): void {
       this.restRate = least;
       this.leg.rest = Math.min(0, rest + least * h);
       this.leg.force = this.legLoad - this.legStiffness * (this.leg.extension - this.leg.rest) - this.legDamping * this.leg.rate;
+    };
+  }
+  if (policy.kneeFree !== undefined) {
+    const quick = policy.kneeFree, bend = rd.human.strategies as (...args: unknown[]) => void;
+    let held = 0, free = 0;
+    rd.human.strategies = function (this: Any, h: number, hip: number, room: Any): void {
+      const now = rd.compressAsked as number, before = this.knees as number;
+      if (now < held) free = KNEE_RETURN_TIME; else if (now > held) free = 0;
+      held = now;
+      bend.call(this, h, hip, room);
+      if (free <= 0) return;
+      free -= h;
+      if (this.knees < before) { const asked = before + (this.knees - before) / (1 - Math.exp(-h / KNEE_RETURN_TIME)); this.knees = asked + (before - asked) * Math.exp(-h / quick); }
     };
   }
   let felt: { x: number; z: number } | undefined;
