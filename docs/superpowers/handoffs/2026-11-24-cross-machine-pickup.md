@@ -5,6 +5,49 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-16, about 07:05 UTC (the orchestration): the new balance and the straight, held wave have been ridden together, and the
+  question to the owner is ready. The nose's swing in every turn comes from the balance, not from the wave.** Nothing in his build changes
+  (6d5a163c).
+  - **The build to offer:** `claude/next-build` 376a5dcd: his build, the wave and the new balance, every new switch off by default. Type check
+    clean; the 14 test files it touches pass (352 tests); the whole suite is running. A film of the same Big wave ridden the same way in both
+    builds was sent to him at about 06:45: today's falls at 2.9 s, the new one at 11.9 s.
+  - **Both together, three Big seas (1, 3 and 5), the same 48 rides an arm, 8 s each, steered along the wave both ways:**
+
+    | wave and balance | up at 8 s | falls before 2 s | middle time up | seconds ridden per fall |
+    | --- | --- | --- | --- | --- |
+    | today's wave, today's balance (his game) | 3 | 5 | 4.6 s | 5.0 |
+    | today's wave, the new balance | 16 | 6 | 6.2 s | 8.6 |
+    | straight and held, today's balance | 3 | 5 | 4.0 s | 4.8 |
+    | straight and held, the new balance | 18 | 5 | 6.0 s | 9.2 |
+
+    The gain is the balance's. The straight wave costs it nothing.
+  - **Frame rate** (his address, High and Ultra, Big, two cameras, two rounds each, with up to nine test rides running beside it): both builds
+    draw 60 fps in every sample. The sea ran at 0.87 to 1.00 of its speed in today's build and 0.95 to 1.00 in the new one.
+  - **The foam layer's steps:** a builder is at work (`claude/foam-steps`, order in `docs/research/foam-steps-2026-12-16/ORDER.md`). Of 165 falls
+    before 2 s in 672 rides, 60 come within 0.67 s of a jump of 0.8 m/s or more in the foam's speed under the board.
+  - **A quicker way into the lean** (bench only, four seas the formula was not taught on, the surfer track's 168 turns and climbs an arm):
+
+    | | lasting | before 2 s | balance | out of speed | heading 1 / 1.5 / 2 s after the stick |
+    | --- | --- | --- | --- | --- | --- |
+    | `B0ta`, the switch | 5 | 33 | 13 | 116 | 11 / 28 / 29° |
+    | `Sta`, trusting the late senses | 7 | 21 | 10 | 129 | 11 / 28 / 29° |
+    | `P0`, the planned lean | 7 | 34 | 15 | 110 | 18 / 35 / 34° |
+    | `PS`, the planned lean and the trusted senses | 6 | 26 | 11 | 125 | 18 / 34 / 34° |
+    | `G4`, the trusted senses and the taught guess | 10 | 20 | 16 | 121 | 10 / 27 / 28° |
+    | `P4`, all three | 14 | 21 | 16 | 116 | 17 / 32 / 33° |
+
+    The planned lean gives the first second. The taught guess gives a few more rides to the end and is not needed for the start.
+    Not checked: Crouch, standing tall, Snap, Medium, Practice.
+  - **The nose's swing.** In every turn the board's heading rate rises and falls about 2.4 times a second, 7° a second in the middle with the new
+    balance and 12 with the planned lean. On 1,112 measured one-tick answers of the ride (sea 4) the board by itself does not swing: what it has is
+    damped to 0.94 or more. Put together with the balance's 0.1 s late senses, its own forecast and its gains, the whole has a swing of 2.3 to 2.7
+    a second with a damping of 0.20 to 0.31; with a forecast that is right it would be 0.55 to 0.80. The forecast's mistakes are largest in how
+    the roll and the lean of 0.1 s ago change the roll's and the lean's rates now: about 50° a second for a usual roll. Reckoned on frozen
+    moments, without the muscles' limits. It corrects SEARCH.md section 9's inference that the swing is the wave's own push.
+  - **Steering for speed** (the new balance, 42 rides a way of steering): holding 50° along the wave stays best (20 up after 8 s). Turning back
+    down when the wave is 6 m behind instead of 4 helps the up-and-down surfer (10 against 4).
+  - **Waiting for him:** whether both go into his build, or the balance alone. At his word: `claude/next-build` to `claude/ride-look-legs`, 5193
+    fast-forwarded, and `&waterPicture=on&canyonLine=straight&canyonHold=on` added to his address.
 - **Status, 2026-12-16, about 06:40 UTC (the surfer track): the new balance is corrected. Today's balance rides Snap and a slow straight board again, and the switch
   rides as on the bench.** Nothing in the owner's build changes (6d5a163c).
   - **The switch:** `claude/water-picture` 068f8fc5, `?waterPicture=on` or `=quick`, off by default. It takes the place of the port on `claude/ride-water-picture` cf950c73, which has the old design.
