@@ -5,6 +5,29 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-16, 13:22 UTC (the orchestration): the next balance is final on the bench and ordered as a switch. A surfer who steers as soon as he stands keeps the wave.** Nothing in the owner's build changes
+  (6d5a163c). The question "Put the new balance and the straight wave in your game?" (07:07) is still open.
+  - **The owner's words since the last entry:** "give me a recording of the turning in different speeds" (about 11:30; the film went out at 12:24, `claude/speed-film` ac13c2b8), "feel free to ping codex for advice" and "also ask codex for advice" (about 11:57; asked, checked and logged on
+    `claude/the-record` f40f0499).
+  - **The next balance** (bench arm `R2p1f`; `claude/measured-answer` 9fc95e36, README "Where it stands" and sections 16 to 21). It is the balance on offer with a planned way into the lean that goes no deeper while his weight presses near the edge of his feet, leans of 35°
+    standing, 40° in Crouch and 45° in Compress, no knee bend of the balance's own and a gentler rise after the pop-up. **Every surprise still reaches him 0.1 s late (ruling 29 stays whole).** That costs rides only where the foam jumps, so it needs `?foamLayer=steady`.
+
+    | Canyon, Big, steady foam | today | on offer (`on`) | next |
+    | --- | --- | --- | --- |
+    | turns and climbs, Compress, 208 rides: up after 8 s / down before 2 s / off balance later [past 100° of turn] / out of speed | 9 / 0 / 32 [+20] / 147 | 23 / 0 / 18 [+6] / 161 | 27 / 1 / 9 [+10] / 160 |
+    | … heading 1.5 and 2 s after the stick | 17°, 37° | 27°, 43° | 36°, 55° |
+    | full stick along the wave from 0.2 / 1 / 2 s after the stand, 44 rides each: up after 8 s | 1 / 0 / 0 | 14 / 7 / 1 | 27 / 17 / 6 |
+    | the owner's pump (Crouch held, Compress pulsed), 22 rides: the second pump reaches both stances | 1 | 0 | 20 |
+    | Crouch, 72, and standing tall, 48: middle time up | 5.0 and 4.7 s | 5.7 and 4.7 s | 5.8 and 6.1 s |
+
+    Known losses: of the 10 turns and climbs that last today it ends 3 sooner, the same 3 as the one on offer; two Snap rides of 30 end sooner by the gentler rise; on small waves it is at 45° 0.4 s sooner and rides 0.1 to 0.3 s less than the one on offer.
+  - **Order 5** (`claude/planned-lean` 989f3048, `docs/research/stability/water-picture/BRIEF-5.md`) ports it as `?waterPicture=plan`, `?standRise=gentle` and `?balanceKnees=off`, all off by default. The branch is `claude/foam-steps` 151acdee with `claude/water-picture` 41c1294e merged in, and the bench beside it.
+    The surfer track dispatches and reviews it.
+  - **The lost speed.** The face is steep only from 1 to 6 m ahead of the crest. A surfer who hasn't turned by about 1.5 s after the stand is out on the flat, where the board loses 1.5 to 2 m/s every second, as a real one would. Codex agrees and would cut nothing from the drag.
+    So slow turns and lost speed are one problem, and the sooner start is the cure (section 21). What holds the first turn back is the steep face itself: there his feet already press near their edge (section 20).
+  - **`claude/foam-steps` is reviewed and accepted as a switch that stays off.** My own count equals the builder's: early falls 165 → 71 of 672, jumps 284 → 33. One of its seven lines fails (the drawn front edge). It isn't offered yet, because the stand-up signal lights at other moments on it. That is take-off
+    work and waits for the owner's word (rule 20).
+  - **Riding now:** the next balance on the straight, held wave with steady foam, Big seeds 1, 3 and 5.
 - **Status, 2026-12-16, 13:08 UTC (the surfer track; Crouch added 13:21): on the straight, held wave the new balance gains as much as on today's wave, in Compress and in Crouch. No brace cures the
   whitewater; turning away early does.** Nothing in the owner's build changes (6d5a163c), and the question to the owner is as it was.
   - **The two things on offer together, in turns** (`?waterPicture=on&canyonLine=straight&canyonHold=on`; `claude/recorded-sea` 13547eda, SEARCH.md section 44). Only surfers who steer in Compress had been ridden on that wave. Now the turns and climbs too, and Crouch, 18 Big waves,
