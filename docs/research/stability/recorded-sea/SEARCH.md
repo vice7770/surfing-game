@@ -370,6 +370,26 @@ field, and Crouch gives `Ga35c`'s.
 - `V40` is `W40` with the law fitted again on 500 rides (seas 1 to 3, the new balance's own rides among them; `pause/law2.json`). On sea 4, which that fit has not seen, its miss of the lean's rate 0.3 s ahead is 28 °/s against 31.
   I expect no more than a third fewer balance falls than `W40`. If it is not at least 3 fewer over the two seas, the first law stays.
 
+### What they said (00:03 UTC, 16 December)
+
+**`W35` is the design.** On seas 1 and 4:
+- **The normal stance is today's in every field:** 10 of 10 rides and 8 of 8.
+- **Every ride with a stance held is `Ga35c`'s in every field:** 55 and 44 rides of the hard turns, the climbs, Crouch and the straight ride. So the rule costs nothing there.
+
+| 72 hard rides in Compress | today | `W35` | `W40` | `V40` |
+| --- | --- | --- | --- | --- |
+| balance falls | 12 | **1** | 8 | 8 |
+| run-aways | 10 | **0** | 5 | 4 |
+| falls before 2 s | 11 | 2 | 3 | 8 |
+| heading, 1 s turn, at +1.5 s | – | +5.3° | +10.9° | +8.1° |
+| heading, 2 s turn, 1 s after the stick is let go | – | −12.4° | +12.1° | +4.9° |
+
+- **Crouch** (18 one-second turns): `W35` turns 4.1° further at +1.0 s and 7.6° further 1 s after the stick is let go, with no balance fall. `W40` has 3.
+- **`V40` stays out.** It had to have at least 3 balance falls fewer than `W40`, and has as many. The first law stays.
+
+**The smaller ask, sea 3 added** (seas 1 to 4, 192 rides): today's balance asked for 35° has 41 balance falls, for 40° 28; today 44, `Ga35` 17. Both turn less than today, where `Ga35` turns further. So line 3 of this
+section holds on all four seas: the gain is the law's, not the smaller ask's.
+
 ## 10. Can the costs hold a deeper lean? (registered 23:59 UTC, before any of its rides)
 
 **The question.** `Ga40` turns 9 to 11° further at +1.5 s and goes on turning after a long stick, and falls about as often as today. `Ga35` halves the falls and gives up the end of a long turn. The
