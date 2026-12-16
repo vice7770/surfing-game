@@ -129,10 +129,12 @@ clock faces in the picture, about half an hour each way.
    piece, on one edge**, the heel edge, over about 3 s of video. It is a cutback. There is no turn back off the foam after it.
 2. **Where it starts:** high on the open face, still climbing. The body sinks at 0.5 to 0.9 s and sits back over the heels from 1.2 s.
 3. **How far the body lies over:** from the feet to the head about 60 to 65° from upright in the picture at 1.8 to 2.7 s, when the board
-   points near the lens and the lean goes across the picture. The hips hang about as low as the feet. The inside hand is just over
-   the water at 2.4 s and the front arm is up.
-4. **The front hand is on the board's near edge** beside the front foot from about 3.3 to 4.2 s, fingers over the edge, and then in
-   the water beside the board from 4.4 to 5.4 s. I can't tell a grip from a touch.
+   points near the lens and the lean goes across the picture. The hips hang about as low as the feet. The front (left) hand hangs
+   just over the water on the inside at 2.4 s, and the back arm is up.
+4. **The back (right) hand comes down across the body onto the board's near edge,** between the feet, from about 3.3 to 4.2 s, fingers
+   over the edge, and is then in the water beside the board from 4.4 to 5.4 s. The near edge is the toe edge, the one that stands out
+   of the water in this turn. I can't tell a grip from a touch. (Corrected at 15:00 UTC: I first wrote the front hand. Codex, reading
+   the same frames without knowing my answer, had it right.)
 
 **How fast:** the clip looks slowed, two to four times. The spray's drops fall at 400 to 900 picture points a second squared where
 about 3,900 would be real time at that size (about 380 points to the metre), and the water on the face goes past the surfer at about 2.5 m
