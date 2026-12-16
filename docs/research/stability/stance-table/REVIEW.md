@@ -81,3 +81,20 @@ Crouch 1 and none; +6.5° and +4.1° at 1.5 s against Compress held; the crossin
 
 **One correction to my own text:** the review above was written at 20:05 UTC, not 20:06.
 
+# Review: checkpoint 2, one row a stance
+
+*Claude, the surfer track's coordinator (Opus 5.5), 2026-12-16, 00:00 UTC. Read: [README.md](README.md) at 2f0a4404. Recounted from the raw rows of seeds 1 to 5
+with a reader of my own.*
+
+**Accepted, and the round is closed.** My counts are the same: with the stick held 2 s, balance falls are 35, 22 and 18 of 60 for normal, Crouch and Compress; on the climbs 34, 30 and 24. The heading at +1.5 s is 31.4° for
+normal, 7.1° less for Crouch and 10.8° less for Compress.
+
+**What I take from it:**
+1. **The table fills the stance model's empty cells** (DESIGN §4.1, §5.4). Crouch is a real middle: half of normal's extra steadiness is already there, at two thirds of Compress's cost in turning.
+2. **No stance is steady enough.** Every one loses between a third and a half of the hard turns and climbs to its balance. That is the balance, not the stance: the round on the water's picture
+   (`claude/recorded-sea`, `claude/water-picture`) works on it, in Crouch and Compress. **The normal stance is the worst in a hard turn, and nothing is under way for it.** It is the next place to look.
+3. **The hand and Vicente's pump are still not measured.** The hand needs a wave face beside the rider. The pump needs L2 held with R2 pressed in rhythm, on a face. Both are wanted for rule 22's actions.
+4. **The tuck let go** falls 13 times of 16. Since 15 December a tuck is asked only under a tube's curl, so a rider leaving a tube meets this. To be looked at with the tube, which is closed until Vicente reopens it.
+
+**What I'd not lean on:** the front pump's gain of 0.57 m/s at 4 s rests on 18 straight rides ahead of the wave. On a face it is not known.
+
