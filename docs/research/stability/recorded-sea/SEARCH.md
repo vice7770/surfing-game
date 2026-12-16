@@ -2443,7 +2443,7 @@ The owner is being asked whether the new balance and the straight, held wave (`?
 
 **The lines** are the first three of his rule, on the held wave: (1) balance falls on the Big Compress turns down by half; (2) the heading change by 2.5 s after the stand, pair by pair, median 0 or more; (3) no ride that lasts today falls. I expect 1 and 2 met and 3 missed by a few rides, as on today's wave (3 of 44).
 
-### What it said (13:07 UTC): the first three lines of his rule are met on that wave
+### What it said in Compress (13:07 UTC): the first three lines of his rule are met on that wave
 
 `policyF1`, both wave switches built (`canyonLine` straight, `canyonHold` 5 m/s); the 16 steering rides on seed 5 that the orchestration had ridden too come out equal to the last digit. Seeds 1, 3, 5 and 4, 18 waves [M]:
 
@@ -2472,4 +2472,24 @@ None of the 7 that last today falls; 30 newly last. On the same four seeds with 
 - **Line 3 is met here and is missed on today's wave (3 of 44).** It is a smaller sample: 9 rides and 7 last today on the held wave. I take it as "no worse than on today's wave", not as "better".
 - The swells are four of the ten the balance was made and checked on, but they break over another bed and at another pace, so this is also a check on waves it has not seen: the falls off balance go down by three quarters, as there (76 → 19).
 - Line 4, the stability report, was read on today's wave only (no group worse, 95 → 87).
+
+### Crouch, and standing tall (13:20 UTC)
+
+The same 18 waves and drives with Crouch held (`B0ta`, so what `?waterPicture=on` does there), and standing tall with `N35h` (`?waterPicture=tall`, which is not on offer; with `on` today's balance stands tall) [M]:
+
+| | | 2 s turns: falls off balance, of 36 | all turns and climbs: before 2 s / balance / out of speed / up, of 144 | mean ride | heading by 2.5 s after the stand | rides that last today: fall |
+| --- | --- | --- | --- | --- | --- | --- |
+| Crouch | today | 18 | 16 / 45 / 74 / 9 | 4.47 s | | |
+| | `B0ta` | 3 | 17 / **5** / 104 / 18 | 5.18 s | +10.3° (1 s), +8.6° (2 s) | 0 of 9, 9 newly last |
+| standing tall | today | 26 | 24 / 54 / 58 / 7 | 4.11 s | | |
+| | `N35h` | 8 | 24 / **11** / 89 / 17 | 4.96 s | +8.1°, +7.4° | 0 of 7, 10 newly last |
+
+| steering all the time, 72 rides | up after 8 s | before 2 s | mean ride | rides that last today: fall |
+| --- | --- | --- | --- | --- |
+| Crouch, today → `B0ta` | 4 → 27 | 19 → 10 | 3.37 → 5.71 s | **2 of 4**, 25 newly last |
+| standing tall, today → `N35h` | 0 → 11 | 42 → 43 | 2.00 → 2.72 s | none lasts today |
+
+- **In the turns and climbs the first three lines are met in every stance,** 25 lasting rides and none lost.
+- **The steering surfer in Crouch loses two.** Both are on seed 1's wave 11, 6.1 and 7.4 s after the stand, with the board down to 4.3 to 4.8 m/s and the body 20 to 36° over: out of speed first, off balance after. On the straight ride, the turns, the climbs and the steering in both stances together, 32 rides last today on this wave: 2 fall and 77 others last. So read strictly, line 3 is missed here too, by 2 of 32 (on today's wave 3 of 44).
+- Standing tall the price is the known one: the second half of a long turn, 62° for 67° at 2 s after the stick.
 
