@@ -9,7 +9,7 @@
   - **Order 5 is reviewed and accepted as a switch:** `claude/planned-lean` **6fa61c1fc** (`?waterPicture=plan&standRise=gentle&balanceKnees=off`, with `?foamLayer=steady`, all off by default; it contains the owner's build 376a5dcd). It rides as the bench's arm: 726 of 726 rides before the fixes, and after them 325 of 325 of the review's own prototype, every field.
     Types and tests pass; the three tests that fail in the whole suite fail on the commit before the port too.
   - **What the review changed** (`claude/recorded-sea`, `SEARCH.md` sections 45 to 47):
-    - **The gentle rise in a stance.** A surfer who steers in Crouch from 0.8 s after the stand fell within 2 s on 12 of 42 rides, for 6 with the game's own rise. The crouch is caught just after the gentle push ends, and the feet are light when the stick's lean comes. The rise now goes over to the game's own law as the legs fold:
+    - **The gentle rise in a stance.** A surfer who steers in Crouch from the stand fell within 2 s on 12 of 42 rides, for 6 with the game's own rise. The crouch is caught just after the gentle push ends, and the feet are light when the stick's lean comes. The rise now goes over to the game's own law as the legs fold:
       2 of 42. On the straight, held wave 12 of 72, for 16 before the cure, 12 with the own rise and 10 with the balance in the game. Standing tall it is the order's rise to the digit.
     - **The plan** is dropped past 70° (it ran off on a board at 3 to 4 m/s), a tick with a command that isn't a number gives none, a ride after a fall in the middle of the rise starts clean (Codex's point), and the rehearsal counts its own ticks.
     - **Snap has the knees of today's balance back** (the last commit): it is today's balance that rides there. With them still, three Snap rides of the report fell sooner.
@@ -27,7 +27,7 @@
 
     | | Compress | Crouch | standing tall |
     | --- | --- | --- | --- |
-    | steering from 0.8 s, up after 8 s, of 72 | 37 → 42 | 27 → 37 | 1 → 34 |
+    | steering along the wave from the stand, up after 8 s, of 72 | 37 → 42 | 27 → 37 | 1 → 34 |
     | turns and climbs, 144: average ride | 5.41 → 5.30 s | 5.18 → 4.99 s | 4.10 → 5.18 s |
     | the same: falls off balance after 2 s (rule 9's count) | 7 → 13 | 5 → 20 | 54 → 8 |
     | the same: lasted and now fall / newly last | 7 / 7 | 5 / 6 | 0 / 4 |
@@ -151,7 +151,7 @@
     | … heading 1.5 s after the stick | | 20° | 30° | 40° |
     | Crouch, seas 4, 10 | 72 | 0 / 0 / 8 [+17] / 47 | 4 / 1 / 2 [+8] / 56 | 7 / 0 / 6 [+3] / 53 (`D0m`) |
     | standing tall, seas 4, 8, 10 | 96 | 1 / 1 / 24 [+15] / 54 | as today | 1 / 0 / 3 [+7] / 82 |
-    | standing tall, steering from 0.8 s: up after 8 s | 48 | 2 | as today | 21 |
+    | standing tall, steering from the stand: up after 8 s | 48 | 2 | as today | 21 |
 
   - **The knee bend:** when the point of balance passes the edge of the feet, `HumanBalance.strategies` bends the knees by itself, up to 0.30 m standing, 0.15 in Crouch and 0.05 in Compress. In a quick lean that takes the weight off the board just when the water has to
     carry the turn: the feet carry under 0.3 of his weight, the board rolls back, he falls inward. Without it no turn in any stance fell before 2 s on sea 4. The end of a quick rise does the same. A rise that pushes hard first and eases in
