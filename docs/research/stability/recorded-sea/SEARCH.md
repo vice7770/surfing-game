@@ -2555,3 +2555,15 @@ The board first turns a little away from the turn, its path follows at once, and
 it takes the six-tick misses of the board's roll rate from 28 / 70 / 142°/s (middle, 90 and 99 in 100) to 10 / 27 / 61, of the turn's from 6.7 / 22 / 40 to 3.1 / 12 / 27, and of the lean's from 4.3 / 15 / 32 to 2.4 / 9.1 / 26. It does not catch the first eight ticks of the turn.
 `o0`: that word and no margins at all, the ruling to the letter. `oL`: no margin for the lean and its rate, the others as in `R2p1f`. `o25`: a quarter of every margin. Sea 4 first. It goes on to the other five seas with (b)'s lines only if both steering rides of wave 3 that `mL`, `m25` and `m0` lose are up at 8 s, and the 32 turns and climbs
 have no more falls before 2 s or off balance than `R2p1f` plus one. I expect the board's part to be enough for `o25` and not for `o0`.
+
+**Sea 4 of (d) (14:32 UTC): it doesn't cure it, and stops here by its own rule.** On the bench the word with his own movement in it misses as little as the fit said (the roll's six ticks 12°/s in the middle for 28, the turn's 3.8 for 6.7, the lean's 3.4 for 4.3).
+
+| | 32 turns and climbs | heading | steering: up of 8, before 2 s |
+| --- | --- | --- | --- |
+| `R2p1f` | 2 / 0 / 0 [+1] / 29 | 34°, 54° | 7, 0 |
+| `o0`, his own movement known, no margins | 0 / 1 / 2 [+2] / 27 | 34°, 53° | 4, 2 |
+| `oL`, the same, none for the lean alone | 2 / 2 / 0 [+1] / 27 | 34°, 53° | 5, 2 |
+| `o25`, the same, a quarter of every margin | 0 / 0 / 0 [+2] / 30 | 34°, 54° | 6, 1 |
+
+It gives the turn back that `m0` loses (34° for 32 after 1.5 s) and not the rides: wave 3's two steering rides still fall at 1.1 to 1.5 s. What the fit can't say is the lean of the first eight ticks, and that is what those two need at once. So a strict 0.1 s for every surprise costs about a quarter of the steering rides on this sea,
+whatever the surfer knows of himself. The choice left is how large a surprise must be to be late: (b)'s other five seas say what half the margin costs.
