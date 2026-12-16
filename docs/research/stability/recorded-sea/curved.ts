@@ -9,6 +9,7 @@
  * for number (the added terms are then differences of equal sums).
  */
 import { DEFAULT_WEIGHTS, dlqr, steadyTurn, type DesignWeights, type PredictiveController } from '../../../../src/physics/predictiveBalance';
+import { foretell, type Foretold } from './foretell';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -29,6 +30,38 @@ export interface Curved {
    * state: `here` where the forecast has the board, `aim` where the aim has it. Without it they are the picture's, made for a board at 12 degrees of rail at most.
    */
   regain?: 'here' | 'aim';
+  /**
+   * The gains' own law: its slope, and not the law's, is what the gains are made for (with `regain`). The law's weights were fitted to what one tick does beyond the picture along the rides, which settles
+   * its values there and not how they change with each state by itself; a law fitted to the measured slopes (`linear.ts`) knows that and not the values.
+   */
+  gain?: number[][];
+  /**
+   * The senses are exact, only late: the estimate of the moment they were read takes the seven they give as they are, and the two lags from the commands sent, which the balance knows.
+   * Only the slide, which nothing senses, stays the filter's.
+   */
+  sure?: boolean;
+  /**
+   * The forecast learns from its last mistake. What it said 0.1 s ago the present would be can be checked as the senses of that moment arrive; the mistake (`share` of it, for all of the first eight
+   * or one by one; followed at `pace` of what is left a tick, 1 at once) is taken off the new forecast.
+   */
+  mend?: { share: number | number[]; pace?: number };
+  /**
+   * The present from the state of 0.1 s ago by one fitted formula (`foretell.ts`), in place of running the picture forward: the ten then, the six commands sent since (the middle of the first three and
+   * of the last three), the speed and the depth as they were then. The two muscles' lags stay the commands' own. `slide`: the slide of 0.1 s ago is the formula's own word from that moment, followed up by what the
+   * formula has since got wrong in the turn (`slide` of it, rad a rad/s), in place of the filter's estimate.
+   */
+  fore?: Foretold & { slide?: number };
+  /**
+   * A balance told the truth, to find out what its own picture costs (no balance of the game could have it). `gains`: made from the ride's own one-tick answer at this moment (`linear.ts`, taken every
+   * `every` steps by the probe) instead of any picture's; `state`: the ten as they are now in place of the filter's and its forecast; `aim`: the steady turn of that answer too.
+   */
+  told?: { gains?: boolean; state?: boolean; aim?: boolean; every?: number;
+    /** With `state`: only these of the ten are the true ones. */
+    which?: number[];
+    /** The ten as they were when the senses were read (0.1 s ago) in place of the filter's estimate of that moment; the forecast from there stays the balance's own. */
+    then?: boolean;
+    /** Nothing is told: the true ten are kept beside the balance's, to be written down. */
+    log?: boolean };
   /** Only at the leg's depths over this, m (Compress is 0.30): nothing under `depth - 0.05`, all of it from `depth`. */
   depth?: number;
   /**
@@ -104,7 +137,9 @@ export function terms(x: readonly number[], v: number): number[] {
   const p = hold(x[0], 1.05), pd = hold(x[1], 3.5), t = hold(x[2], 1.1), td = hold(x[3], 2.5), r = hold(x[4], 2.5), b = hold(x[5], 0.35);
   const a = Math.abs(p), q = Math.abs(t), w = (hold(v - 10, 4)) / 5;
   const h = Math.max(0, Math.min(1, v - 11));
-  return [p, p * a, p * p * p, pd, pd * a, pd * p * p, b, b * a, b * p * p, r, r * a, r * p * p, t, t * q * q, td, td * q, p * w, p * a * w, b * w, r * w, pd * w, b * a * w, x[6], x[7], x[8], x[9] / 100, b * h, p * h, r * h];
+  return [p, p * a, p * p * p, pd, pd * a, pd * p * p, b, b * a, b * p * p, r, r * a, r * p * p, t, t * q * q, td, td * q, p * w, p * a * w, b * w, r * w, pd * w, b * a * w, x[6], x[7], x[8], x[9] / 100, b * h, p * h, r * h,
+    // From here on the law of the measured slopes alone (`linear.ts`): how the lean's, the ankle's and the trunk's columns change with the roll, the lean and the speed.
+    t * a, t * a * a, t * w, td * a, td * w, x[8] * a, x[8] * a * a, x[8] * w, b * q, r * q, pd * q, p * q, p * q * q, x[6] * a, x[7] * a, x[9] / 100 * a, t * a * w, b * p * p * w, td * a * a, x[8] * a * w];
 }
 /** What the picture leaves out over one tick at a state and a speed, as additions to the ten states. */
 export function missing(c: Curved, x: readonly number[], v: number, share: number): number[] {
@@ -158,6 +193,12 @@ function gainsOn(d: Any, j: number[][], w: DesignWeights): number[][] {
 /** Gives the controller the table. Its plain path only: every opt-in of the balance other than its weights has to be off. */
 export function attachCurved(controller: PredictiveController, given: Curved, slopeNow?: () => number, downNow?: () => number): void {
   let c = given;
+  // `sure`: the lags the commands sent have left; `mend`: the last forecasts as they were made, newest last, and the mistake taken off.
+  const lags = [0, 0], said: number[][] = [], off = new Array<number>(8).fill(0);
+  // The true ten at each tick, newest last (`told`).
+  const trues: number[][] = [];
+  // `fore`: the speed and the depth the balance was given, and what the formula said, newest last.
+  const given6: number[][] = [], fore6: number[][] = [];
   if (given.down && !downNow) throw new Error('curved: no nose to feel');
   // How far the board points down the face, rad, newest last.
   const noses: number[] = [];
@@ -208,6 +249,17 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
       for (let i = 0; i < q; i += 1) { let s = yk[i]; for (let j = 0; j < ne; j += 1) s -= d.cE[i][j] * pred[j]; innov[i] = s; }
       for (let i = 0; i < ne; i += 1) { let s = pred[i]; for (let j = 0; j < q; j += 1) s += d.l[i][j] * innov[j]; e[i] = s; }
     }
+    if (given.sure && this.senses.length > N) {
+      const y = this.senses[this.senses.length - 1 - N] as number[], old = this.commands.length > N ? this.commands[this.commands.length - 1 - N] : [0, 0];
+      e[0] = y[0] - y[5]; e[1] = y[1] - y[6]; e[2] = y[0]; e[3] = y[1]; e[4] = y[2] - y[4]; e[6] = y[3]; e[7] = y[2];
+      for (const i of [8, 9]) { lags[i - 8] = d.phi[i][i] * lags[i - 8] + d.gamma[i][i - 8] * old[i - 8]; e[i] = lags[i - 8]; }
+    }
+    const before = this.before as number[] | undefined;
+    if (given.told && before) {
+      const s = sense; trues.push([s[0] - s[5], s[1] - s[6], s[0], s[1], s[2] - s[4], before[0], s[3], s[2], before[1], before[2]]); while (trues.length > N + 1) trues.shift();
+      if (given.told.then && trues.length > N) for (let i = 0; i < n; i += 1) e[i] = trues[0][i];
+      if (given.told.log) this.then = trues.length > N ? [trues[0].slice(), e.slice(0, n)] : undefined;
+    }
     const b0 = d.bias ? e[n] : 0, b1 = d.bias ? e[n + 1] : 0;
     const xh = this.predicted as number[];
     for (let i = 0; i < n; i += 1) { let s = 0; for (let j = 0; j < n; j += 1) s += d.phiN[i][j] * e[j]; xh[i] = s; }
@@ -223,6 +275,30 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
         if (given.slopeOf) a = outOf(a, t, tiltRate);
       }
       for (let i = 0; i < n; i += 1) xh[i] = c.read ? a[i] : xh[i] + a[i] - z[i];
+    }
+    if (given.fore) {
+      given6.push([speed, depth]); while (given6.length > N + 1) given6.shift();
+      if (this.senses.length > N && given6.length > N && this.commands.length >= N) {
+        const mean = (a: number, b: number): number[] => [0, 1].map((q) => { let s = 0; for (let j = a; j < b; j += 1) s += back(N - j)[q]; return s / (b - a); });
+        const was = e.slice(0, n);
+        if (given.fore.slide !== undefined && fore6.length > N) was[5] = fore6[0][5] + given.fore.slide * (was[4] - fore6[0][4]);
+        const z = foretell(given.fore, was, mean(0, 3), mean(3, 6), given6[0][0], given6[0][1]).x;
+        for (let i = 0; i < 8; i += 1) xh[i] = z[i];
+      }
+      fore6.push(xh.slice()); while (fore6.length > N + 1) fore6.shift();
+    }
+    if (given.mend) {
+      said.push(xh.slice()); while (said.length > N + 1) said.shift();
+      if (said.length > N && this.senses.length > N) for (let i = 0; i < 8; i += 1) {
+        const share2 = typeof given.mend.share === 'number' ? given.mend.share : given.mend.share[i];
+        off[i] += (given.mend.pace ?? 1) * (e[i] - said[0][i] - off[i]); xh[i] += share2 * off[i];
+      }
+    }
+    const told = this.told as { phi: number[][]; gamma: number[][]; off: number[] } | undefined;
+    if (given.told && before && trues.length > 0) {
+      const now = trues[trues.length - 1];
+      if (given.told.log) this.now = [now.slice(), xh.slice()];
+      if (given.told.state) now.forEach((z, i) => { if (!given.told!.which || given.told!.which.includes(i)) xh[i] = z; });
     }
     let ref: { x: number[]; u: number[] };
     const tiltNow = given.slopeOf ? t0 + tiltRate * STEP * N : 0;
@@ -248,6 +324,7 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
         for (let k = 0; k < 8; k += 1) { const t = steadyTurn(d.phi, d.gamma, bankAsked, twistAsked, missing(c, [roll], speed, share)); roll += 0.6 * (t.x[0] - roll); if (k === 7 && (c.roll || c.lean || c.turn || c.slip)) ref = { x: ref.x.map((v, i) => v + share * (t.x[i] - v)), u: ref.u.map((v, i) => v + share * (t.u[i] - v)) }; }
       }
     } else ref = steadyTurn(d.phi, d.gamma, bankAsked, twistAsked, undefined);
+    if (given.told?.aim && told) { const z = steadyTurn(told.phi, told.gamma, bankAsked, twistAsked, told.off); if (z.x.every((v) => Number.isFinite(v)) && Math.abs(z.x[0]) < 1.3 && Math.abs(z.x[5]) < 0.35) ref = z; }
     const steady = ref, [low, high] = typeof limits.ankle === 'number' ? [-limits.ankle, limits.ankle] : limits.ankle;
     if (given.plan) {
       const wanted = Math.abs(bankAsked) > 1e-6;
@@ -273,16 +350,23 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
     const u = [0, 0];
     let gains = d.k as number[][];
     if (c.law && c.regain && share > 0) {
-      const made = gainsOn(d, slope(c, c.regain === 'aim' ? aimed ?? steady.x : xh, speed, share), (this.weights ?? DEFAULT_WEIGHTS) as DesignWeights);
+      const made = gainsOn(d, slope(c.gain ? { ...c, law: c.gain } : c, c.regain === 'aim' ? aimed ?? steady.x : xh, speed, share), (this.weights ?? DEFAULT_WEIGHTS) as DesignWeights);
+      if (made.every((row) => row.every((z) => Number.isFinite(z)))) gains = made;
+    }
+    if (given.told?.gains && told) {
+      const made = gainsOn({ phi: told.phi, gamma: told.gamma }, told.phi.map((row) => row.map(() => 0)), (this.weights ?? DEFAULT_WEIGHTS) as DesignWeights);
       if (made.every((row) => row.every((z) => Number.isFinite(z)))) gains = made;
     }
     for (let k = 0; k < 2; k += 1) { let s = ref.u[k] - (k === 0 ? b0 : b1); for (let j = 0; j < n; j += 1) s -= gains[k][j] * (xh[j] - ref.x[j]); u[k] = s; }
+    // A law whose filter runs off has no command to give: the rider gets none and the estimate starts again, so one lost balance does not stop the whole replay.
+    if (!Number.isFinite(u[0]) || !Number.isFinite(u[1])) { u[0] = 0; u[1] = 0; (this.estimate as number[]).fill(0); xh.fill(0); }
     if (!Number.isNaN(this.held[0])) u[0] = this.held[0];
     if (!Number.isNaN(this.held[1])) u[1] = this.held[1];
     this.raw[0] = u[0]; this.raw[1] = u[1];
     const [least, most] = typeof limits.ankle === 'number' ? [-limits.ankle, limits.ankle] : limits.ankle;
     u[0] = Math.max(least, Math.min(most, u[0])); u[1] = Math.max(-limits.twist, Math.min(limits.twist, u[1]));
     if (this.keepDesign) this.kept = { phi: d.phi.map((r: number[]) => r.slice()), gamma: d.gamma.map((r: number[]) => r.slice()), k: gains.map((r: number[]) => r.slice()), least, most, twist: limits.twist };
+    if (given.told?.log) this.used = { k: gains.map((r) => r.slice()), x: ref.x.slice(), u: ref.u.slice(), sent: u.slice(), at: [speed, depth, rail, bankAsked, twistAsked, b0, b1, sense[7] ?? 0, sense[8] ?? 0] };
     this.commands.push(u);
     if (this.commands.length > N + 1) this.commands.shift();
     this.sent[0] = u[0]; this.sent[1] = u[1]; this.bias[0] = b0; this.bias[1] = b1; this.ticks += 1;
