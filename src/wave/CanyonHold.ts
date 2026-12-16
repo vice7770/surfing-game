@@ -55,6 +55,12 @@ export class CanyonHold {
   private tick = Number.NaN;
   /** Cells held after the last tick (for probes and tests). */
   held = 0;
+  /**
+   * Told at every tick of each stretch of white in each arm column: the arm (its place in the constructor's list), the
+   * column and the stretch's most seaward row, z. The drawn foam's front takes its columns from this, so it follows the
+   * same white the hold releases by (the simulation's own onsets need a stronger break, and left the foam short of it).
+   */
+  onWhite?: (arm: number, column: number, z: number) => void;
 
   /**
    * @param from the hold starts at this distance across shore, z, m (the fine zone's seaward edge)
@@ -91,10 +97,13 @@ export class CanyonHold {
     const { solver, firstRow, band, rowsWhite: white, rowsBefore: before, rowsFree: free } = this;
     const { nx, nz, bed, restLevel } = solver;
     let held = 0;
-    for (const arm of this.arms) {
+    const { zCenters } = solver;
+    for (let index = 0; index < this.arms.length; index += 1) {
+      const arm = this.arms[index];
       this.whiteRows(arm.free, before);
       for (const column of arm.columns) {
         this.whiteRows(column, white);
+        if (this.onWhite) for (let row = firstRow; row < nz; row += 1) if (white[row] && !(row > firstRow && white[row - 1]) && !(row > firstRow + 1 && white[row - 2])) this.onWhite(index, column, zCenters[row]);
         free.fill(0);
         for (let row = firstRow; row < nz; row += 1) {
           if (!before[row] && !white[row]) continue;

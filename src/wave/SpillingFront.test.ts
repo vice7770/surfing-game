@@ -460,6 +460,41 @@ describe('SpillingFront for the roller (S3)', () => {
     expect(front.waves[0].frontX).toBe(direction * 16);
   });
 
+  // The held break's arm (canyon-hold, 2026-12-16, `SpillingGroup.sameBreak`): the white comes to each column once, so a
+  // report on a joined column's own crest is the same break; and a break off the bar joins the arm's foam or is dropped.
+  it.each([-1, 1] as const)('starts one wave a crest on a held arm, however often a joined column reports its own crest (%i), and joins a break off the bar without starting one', (direction) => {
+    const pieces = (sameBreak: boolean) => {
+      const groups = [{ direction, peelAngleDegrees: 20, lifetime: 20, upcoastMargin: Infinity, ...(sameBreak ? { sameBreak } : {}) }];
+      const { g, front, strength, out } = setup({ groups });
+      // The white walks out along the arm a column every 0.2 s, its crest running in at 5 m/s; column 3 reports again and again.
+      for (let k = 0; k <= 10; k += 1) {
+        const time = 0.2 * k;
+        front.observeOnset(column(g, direction * k), time, 5 * time, 1);
+        if (k >= 3) front.observeOnset(column(g, direction * 3), time, 5 * time, 1);
+        breakBand(g, strength, Math.min(0, direction * k), Math.max(0, direction * k), 5 * time, 5 * time + 1);
+        front.update(time, 0.2, 4.7, strength, out);
+      }
+      return front;
+    };
+    const free = pieces(false);
+    expect(free.waves.length).toBeGreaterThan(4);
+    const held = pieces(true);
+    expect(held.waves).toHaveLength(1);
+    expect([held.waves[0].startX, held.waves[0].tipX]).toEqual([0, direction * 10]);
+    const g = grid();
+    // A break off the bar: beside the wave's tip and on its crest it joins it; far from the wave it starts nothing.
+    held.observeOnset(column(g, direction * 11), 2.2, 11, 1, true);
+    expect(held.waves).toHaveLength(1);
+    expect(held.waves[0].tipX).toBe(direction * 11);
+    held.observeOnset(column(g, direction * -15), 2.2, 11, 1, true);
+    expect(held.waves).toHaveLength(1);
+    held.observeOnset(column(g, direction * -15), 2.2, 11, 1);
+    expect(held.waves).toHaveLength(2);
+    // The next crest, far seaward of the first in a column that one has joined, is another break: it starts its own wave.
+    held.observeOnset(column(g, 0), 12, -18, 1);
+    expect(held.waves).toHaveLength(3);
+  });
+
   it('caps the peel with a series sine that matches Math.sin to 1e-12 from 30° to 90°', () => {
     for (let degrees = 30; degrees <= 90; degrees += 0.25) {
       const radians = (degrees * Math.PI) / 180;

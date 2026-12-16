@@ -12,6 +12,7 @@ import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
 import { PerspectiveCamera } from 'three';
 import type { PhysicalSettings } from '../game/PhysicalMode';
 import { LocalSurfZone } from '../game/SurfZoneHost';
+import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE } from '../wave/SpillingRoller';
 import type { SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { POCKET_HEAD, POCKET_LANE_SPACING, POCKET_LANE_STRIDE, POCKET_SLOTS, POCKET_SLOT_FLOATS } from '../wave/pocketMap';
 import { advance, breathe } from './devStepping';
@@ -47,7 +48,41 @@ export async function filmPocket(hooks: RecordingHooks, settings: PhysicalSettin
     if (!(host instanceof LocalSurfZone)) {
       const until = Number(params.get('filmTo') ?? 1900);
       hooks.resize(1280, 720);
-      while (Math.round(host.snapshot.status.seaTime / STEP) < until) await advance(hooks, 12, { paddle: false, popUp: false, steer: 0 });
+      // `&filmReach=<x>`: every 0.2 s from `filmFrom`, how far the drawn foam of the newest crest has run toward −x from that x
+      // (a peak's tip), column by column along its crest line through gaps of up to 6 m, and that crest's place at the tip:
+      // the held break's pace, on whichever machine the sea runs. Crests further out than z −40.
+      const reachFrom = params.has('filmReach') ? Number(params.get('filmReach')) : undefined, reaches: number[][] = [];
+      const logFrom = Number(params.get('filmFrom') ?? until);
+      const reach = (): number[] => {
+        const { roller, rollerCount: columns } = host.snapshot;
+        const x0 = -columns / 2 + 0.5;
+        /** The white crest in the column at x nearest `near` (the most seaward one without it), or NaN. */
+        const crestAt = (x: number, near?: number) => {
+          const column = Math.round(x - x0);
+          let best = Number.NaN;
+          for (let slot = 0; slot < ROLLER_SLOTS; slot += 1) {
+            const o = (slot * columns + column) * ROLLER_STRIDE, z = roller[o + ROLLER_FIELD.crest];
+            if (!(roller[o + ROLLER_FIELD.scale] > 0) || !(z < -40)) continue;
+            if (near === undefined ? !(z >= best) : Math.abs(z - near) <= 4 && !(Math.abs(z - near) >= Math.abs(best - near))) best = z;
+          }
+          return best;
+        };
+        let start = Number.NaN, crest = Number.NaN;
+        for (let x = Math.floor(reachFrom!) + 6; x >= reachFrom! - 12 && !(crest === crest); x -= 1) { crest = crestAt(x); start = x; }
+        if (!(crest === crest)) return [0, Number.NaN];
+        const tip = crest;
+        let at = start;
+        for (let x = start - 1; x >= x0; x -= 1) {
+          const z = crestAt(x, crest);
+          if (z === z) { at = x; crest = z; } else if (at - x > 6) break;
+        }
+        return [Math.max(0, reachFrom! - at), Math.round(tip * 10) / 10];
+      };
+      while (Math.round(host.snapshot.status.seaTime / STEP) < until) {
+        await advance(hooks, 12, { paddle: false, popUp: false, steer: 0 });
+        if (reachFrom !== undefined && host.snapshot.status.seaTime >= logFrom * STEP && host.snapshot.rollerCount > 0) reaches.push([Math.round(host.snapshot.status.seaTime * 100) / 100, ...reach()]);
+      }
+      if (reachFrom !== undefined) await log({ reach: reaches, compute: host.snapshot.status.compute });
       const { status, pocket: lanes } = host.snapshot;
       const slots: unknown[] = [];
       for (let slot = 0; slot < POCKET_SLOTS; slot += 1) {
