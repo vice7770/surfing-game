@@ -26,6 +26,7 @@
 //       Nothing is written into the game but the stick, from the first standing step. He aims his path, not his board, at the course that keeps pace with the crest
 //       (the cosine of it is the crest's speed over his own), <per> deg (8) more for each metre over 4 m ahead of the crest and less under it, held to 0 to <most> deg (70); the stick is
 //       <gain> per rad of what is left plus a slow part (0.4 a second per rad, at most 0.5).
+//       With `e<lead>a<place>` after the side he aims for where he and his speed will be <lead> seconds on, and for <place> m ahead of the crest instead of 4 (the orchestration's, claude/steep-ride 20969ef73).
 //  (12) `FOOT=right`: the right foot forward (the game's setting `goofy`), to tell the rider's own left and right from the wave's.
 //  (13) Snap in the middle of a turn, `snapin<t>-<d>:left|right` (`&only=J`): his way with Compress, and Snap held too from <t> s after the stick for <d> s. `&only=Q`: the stability report's Snap, held from 0.2 s.
 //   With none of these set, nothing is recorded or read and the probe is the felt-lean round's.
@@ -681,7 +682,7 @@ const LETGO: [number, number] | null = (() => {
 })();
 interface LetGo { leans: number[]; rollPrev: number; since: number; side: number; vz: number; off: boolean; n: number; row: Record<string, unknown> | null }
 const letGos = new WeakMap<object, LetGo>();
-interface Script { snapIn?: [number, number]; name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; gate?: { speed?: number; drop?: number }; letGo?: number; lg?: boolean; pattern?: 'rev' | 'long'; sline?: number; climb?: boolean; angleDeg?: number; free?: boolean; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; bankDeg?: number; bankBody?: number; leanDeg?: number; push?: { axis: 'rail' | 'nose'; M: number }; remount?: 'full' | 'board' | 'rider'; surf?: { t0: number; th: number; near: number; side: number }; line?: { gain: number; side: number; most: number; per: number } }
+interface Script { snapIn?: [number, number]; name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; gate?: { speed?: number; drop?: number }; letGo?: number; lg?: boolean; pattern?: 'rev' | 'long'; sline?: number; climb?: boolean; angleDeg?: number; free?: boolean; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; bankDeg?: number; bankBody?: number; leanDeg?: number; push?: { axis: 'rail' | 'nose'; M: number }; remount?: 'full' | 'board' | 'rider'; surf?: { t0: number; th: number; near: number; side: number }; line?: { gain: number; side: number; most: number; per: number; early: number; at: number } }
 function parseScript(full: string): Script {
   // 3.6b amendment 0.11: `<script>~ramp|~in|~out`, the steer's shape (the keys' AxisRamp in and out, in only, out only).
   const [name, shape] = full.split('~');
@@ -711,8 +712,8 @@ function parseScriptBase(name: string): Omit<Script, 'shape'> {
   if (name === 'twin') return { name, stance: 'none', steer: 0, trim: 'none', twin: true };
   if (name === 'hisway') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false };
   // The recorded sea (header, 11): the line drive, from the take-off or put down at an angle.
-  const lineMatch = /^hisway(?::angle(0|10|15|20|25|30|35|40|45|50))?:line(\d+(?:\.\d+)?)(?:-(\d+)-(\d+(?:\.\d+)?))?([LR])?$/.exec(name);
-  if (lineMatch) return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, line: { gain: Number(lineMatch[2]), side: lineMatch[5] === 'L' ? 1 : lineMatch[5] === 'R' ? -1 : 0, most: Number(lineMatch[3] ?? 70), per: Number(lineMatch[4] ?? 8) }, ...(lineMatch[1] ? { placed: true, angleDeg: Number(lineMatch[1]), free: true } : {}) };
+  const lineMatch = /^hisway(?::angle(0|10|15|20|25|30|35|40|45|50))?:line(\d+(?:\.\d+)?)(?:-(\d+)-(\d+(?:\.\d+)?))?([LR])?(?:e(\d+(?:\.\d+)?)a(\d+(?:\.\d+)?))?$/.exec(name);
+  if (lineMatch) return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, line: { gain: Number(lineMatch[2]), side: lineMatch[5] === 'L' ? 1 : lineMatch[5] === 'R' ? -1 : 0, most: Number(lineMatch[3] ?? 70), per: Number(lineMatch[4] ?? 8), early: Number(lineMatch[6] ?? 0), at: Number(lineMatch[7] ?? 4) }, ...(lineMatch[1] ? { placed: true, angleDeg: Number(lineMatch[1]), free: true } : {}) };
   // The recorded sea (header, 10): the surf drive.
   const surfMatch = /^hisway:surf(\d+(?:\.\d+)?)-(\d+)-(\d+(?:\.\d+)?)([LR])?$/.exec(name);
   if (surfMatch) return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, surf: { t0: Number(surfMatch[1]), th: (Number(surfMatch[2]) * Math.PI) / 180, near: Number(surfMatch[3]), side: surfMatch[4] === 'L' ? 1 : surfMatch[4] === 'R' ? -1 : 0 } };
@@ -2267,7 +2268,7 @@ function organicMode(): void {
     return U.dir * Math.max(-cap, Math.min(cap, U_GAIN * ((U.mode === 2 ? U_DOWN : P.th) - soon)));
   };
   // The recorded sea (header, 11): the line drive. Nothing here writes into the game: it returns a stick.
-  interface LState { dir: number; slow: number; c: number; h: number; aim: number }
+  interface LState { dir: number; slow: number; c: number; h: number; aim: number; v?: number; acc?: number }
   const lstates = new WeakMap<object, LState>();
   const lineStick = (rider: { script: Script; session: RideSession }, since: number, standing: boolean, frame: WaveFrame): number | undefined => {
     const P = rider.script.line;
@@ -2277,7 +2278,11 @@ function organicMode(): void {
     if (!L) { L = { dir: P.side || openSide(p.x, p.z, fallAt(p.x, p.z)).dir, slow: 0, c: 7, h: 0, aim: 0 }; lstates.set(rider.session, L); }
     if (frame.valid && frame.crestSpeed > 2) L.c = frame.crestSpeed;
     const speed = Math.hypot(v.x, v.z), course = L.dir * wrapA(Math.atan2(v.x, v.z) - Math.atan2(frame.directionX, frame.directionZ));
-    const pace = Math.acos(Math.max(-1, Math.min(1, L.c / Math.max(0.1, speed)))), far = frame.valid ? (P.per / DEG) * (frame.aheadOfCrest - 4) : 0;
+    // `e<lead>a<place>`: he aims for where he and his speed will be <lead> seconds on (the speed by its change over the last 0.15 s), and for <place> m ahead of the crest instead of 4.
+    if (L.v === undefined) L.v = speed;
+    L.acc = (L.acc ?? 0) + ((speed - L.v) / STEP - (L.acc ?? 0)) * (1 - Math.exp(-STEP / 0.15)); L.v = speed;
+    const then = Math.max(0.1, speed + Math.max(-3, Math.min(5, L.acc)) * P.early), place = frame.valid ? frame.aheadOfCrest + (frame.speedShoreward - L.c) * P.early : P.at;
+    const pace = Math.acos(Math.max(-1, Math.min(1, L.c / then))), far = frame.valid ? (P.per / DEG) * (place - P.at) : 0;
     const aim = Math.max(0, Math.min(P.most / DEG, pace + Math.max(-40 / DEG, Math.min(40 / DEG, far))));
     L.h = course; L.aim = aim;
     L.slow = Math.max(-0.5, Math.min(0.5, L.slow + 0.4 * (aim - course) * STEP));
