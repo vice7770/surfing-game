@@ -22,6 +22,8 @@
 //       until the heading, carried on by its own rate over 0.4 s, reaches <deg> from the wave's travel; then it holds that heading. When the crest is <near> m
 //       behind, or will be within 0.5 s, it turns down to 15 deg; more than 7 m ahead, a second or more after that turn began, it turns up again. Holding and
 //       turning down the stick is 1.2 per rad of what is left, carried on the same way, and at most 0.6 (the turn down: 1).
+//       With `c<at>-<back>-<ret>` after the side it cuts back (clip 46's move): from <at> s after the stand the stick is held full the other way until the heading,
+//       carried on the same way, has gone through straight in to <back> deg on the other side; then full back again to <ret> deg on the first side, and held there. `c<at>n<m>-...` waits from <at> s on until the crest is <m> m behind: it starts high on the face.
 //  (11) The line drive, `hisway:line<gain>[-<most>-<per>][L|R]`, and `hisway:angle<D>:line<gain>...` (put down at D deg as `angle<D>` is): a surfer who keeps his way along the wave.
 //       Nothing is written into the game but the stick, from the first standing step. He aims his path, not his board, at the course that keeps pace with the crest
 //       (the cosine of it is the crest's speed over his own), <per> deg (8) more for each metre over 4 m ahead of the crest and less under it, held to 0 to <most> deg (70); the stick is
@@ -707,7 +709,7 @@ const LETGO: [number, number] | null = (() => {
 })();
 interface LetGo { leans: number[]; rollPrev: number; since: number; side: number; vz: number; off: boolean; n: number; row: Record<string, unknown> | null }
 const letGos = new WeakMap<object, LetGo>();
-interface Script { pump?: 'alone' | 'crouch'; snapIn?: [number, number]; name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; gate?: { speed?: number; drop?: number }; letGo?: number; lg?: boolean; pattern?: 'rev' | 'long'; sline?: number; climb?: boolean; angleDeg?: number; free?: boolean; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; bankDeg?: number; bankBody?: number; leanDeg?: number; push?: { axis: 'rail' | 'nose'; M: number }; remount?: 'full' | 'board' | 'rider'; surf?: { t0: number; th: number; near: number; side: number }; line?: { gain: number; side: number; most: number; per: number; early: number; at: number } }
+interface Script { pump?: 'alone' | 'crouch'; snapIn?: [number, number]; name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; gate?: { speed?: number; drop?: number }; letGo?: number; lg?: boolean; pattern?: 'rev' | 'long'; sline?: number; climb?: boolean; angleDeg?: number; free?: boolean; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; bankDeg?: number; bankBody?: number; leanDeg?: number; push?: { axis: 'rail' | 'nose'; M: number }; remount?: 'full' | 'board' | 'rider'; surf?: { t0: number; th: number; near: number; side: number; /** The cutback: from `at` s after the stand full stick the other way until `back` (rad) past straight in, then back to `ret`. */ cut?: { at: number; /** Not before the crest is this near behind, m (0: at once). */ high: number; back: number; ret: number } }; line?: { gain: number; side: number; most: number; per: number; early: number; at: number } }
 function parseScript(full: string): Script {
   // 3.6b amendment 0.11: `<script>~ramp|~in|~out`, the steer's shape (the keys' AxisRamp in and out, in only, out only).
   const [name, shape] = full.split('~');
@@ -740,8 +742,8 @@ function parseScriptBase(name: string): Omit<Script, 'shape'> {
   const lineMatch = /^hisway(?::angle(0|10|15|20|25|30|35|40|45|50))?:line(\d+(?:\.\d+)?)(?:-(\d+)-(\d+(?:\.\d+)?))?([LR])?(?:e(\d+(?:\.\d+)?)a(\d+(?:\.\d+)?))?$/.exec(name);
   if (lineMatch) return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, line: { gain: Number(lineMatch[2]), side: lineMatch[5] === 'L' ? 1 : lineMatch[5] === 'R' ? -1 : 0, most: Number(lineMatch[3] ?? 70), per: Number(lineMatch[4] ?? 8), early: Number(lineMatch[6] ?? 0), at: Number(lineMatch[7] ?? 4) }, ...(lineMatch[1] ? { placed: true, angleDeg: Number(lineMatch[1]), free: true } : {}) };
   // The recorded sea (header, 10): the surf drive.
-  const surfMatch = /^hisway:surf(\d+(?:\.\d+)?)-(\d+)-(\d+(?:\.\d+)?)([LR])?$/.exec(name);
-  if (surfMatch) return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, surf: { t0: Number(surfMatch[1]), th: (Number(surfMatch[2]) * Math.PI) / 180, near: Number(surfMatch[3]), side: surfMatch[4] === 'L' ? 1 : surfMatch[4] === 'R' ? -1 : 0 } };
+  const surfMatch = /^hisway:surf(\d+(?:\.\d+)?)-(\d+)-(\d+(?:\.\d+)?)([LR])?(?:c(\d+(?:\.\d+)?)(?:n(\d+(?:\.\d+)?))?-(\d+)-(\d+))?$/.exec(name);
+  if (surfMatch) return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, surf: { t0: Number(surfMatch[1]), th: (Number(surfMatch[2]) * Math.PI) / 180, near: Number(surfMatch[3]), side: surfMatch[4] === 'L' ? 1 : surfMatch[4] === 'R' ? -1 : 0, ...(surfMatch[5] ? { cut: { at: Number(surfMatch[5]), high: Number(surfMatch[6] ?? 0), back: (Number(surfMatch[7]) * Math.PI) / 180, ret: (Number(surfMatch[8]) * Math.PI) / 180 } } : {}) } };
   // 3.9q: the S-line from a real catch (the controller from tS 0.5 s, or 1.0 s).
   // 3.9h: the climb drive (the S-line until its up turn ends; then `climbStick`).
   // 3.9h amendment D: `hisway:sline0` and `hisway:climb0`, the same drives with the S-line's controller from tS 0 (the first standing step).
@@ -2311,8 +2313,8 @@ function organicMode(): void {
   };
   // The recorded sea (header, 10): the surf drive. Nothing here writes into the game: it returns a stick.
   const U_LEAD = 0.4, U_SOON = 0.5, U_FAR = 7, U_AGAIN = 1, U_GAIN = 1.2, U_HOLD = 0.6, U_DOWN = (15 * Math.PI) / 180;
-  /** mode 0 before the first turn, 1 turning up, 2 turning down, 3 holding. */
-  interface UState { dir: number; mode: 0 | 1 | 2 | 3; downAt: number; n: number; h: number; rate: number }
+  /** mode 0 before the first turn, 1 turning up, 2 turning down, 3 holding; 4 cutting back, 5 coming round again, 6 holding the way after it. */
+  interface UState { dir: number; mode: 0 | 1 | 2 | 3 | 4 | 5 | 6; downAt: number; n: number; h: number; rate: number }
   const ustates = new WeakMap<object, UState>();
   const surfStick = (rider: { script: Script; session: RideSession }, since: number, standing: boolean, frame: WaveFrame): number | undefined => {
     const P = rider.script.surf;
@@ -2326,6 +2328,12 @@ function organicMode(): void {
     const soon = h + U_LEAD * U.rate;
     const aoc = frame.valid ? frame.aheadOfCrest : Number.NaN, closing = frame.valid ? frame.crestSpeed - frame.speedShoreward : Number.NaN;
     const caught = aoc <= P.near || (closing > C_CLOSE && (aoc - P.near) / closing <= U_SOON);
+    if (P.cut && since >= P.cut.at - 1e-9 && (U.mode >= 4 || P.cut.high === 0 || aoc <= P.cut.high)) {
+      if (U.mode < 4) U.mode = 4;
+      if (U.mode === 4 && soon <= -P.cut.back) U.mode = 5;
+      if (U.mode === 5 && soon >= P.cut.ret) U.mode = 6;
+      return U.mode === 4 ? -U.dir : U.mode === 5 ? U.dir : U.dir * Math.max(-U_HOLD, Math.min(U_HOLD, U_GAIN * (P.cut.ret - soon)));
+    }
     if (U.mode === 0 && since >= P.t0 - 1e-9) { U.mode = 1; U.n = 1; }
     else if (U.mode === 2 && aoc > U_FAR && since - U.downAt >= U_AGAIN - 1e-9) { U.mode = 1; U.n += 1; }
     else if (U.mode === 1 && soon >= P.th) U.mode = 3;
@@ -3219,7 +3227,7 @@ function organicMode(): void {
       const reversed = standing && since >= TURN_AT + rider.v.turnFor && since < TURN_AT + 2 * rider.v.turnFor;
       rd.leanPace = reversed ? base * rider.v.paceK : base;
     }
-    if ((rider.v.pol?.pace || rider.v.pol?.land || rider.v.pol?.back !== undefined) && standing && session.rider.attached) pacePolicy(session.rider, rider.v.pol, steer, (stance.compress ?? 0) > 0, STEP);
+    if ((rider.v.pol?.pace || rider.v.pol?.land || rider.v.pol?.back !== undefined || rider.v.pol?.over !== undefined) && standing && session.rider.attached) pacePolicy(session.rider, rider.v.pol, steer, (stance.compress ?? 0) > 0, STEP);
     if (PULSE && standing) pulses?.before(rider, session);
     if ((captives || linears || explores) && standing && session.rider.attached) {
       const at = session.board.centerOfMass, w = water.sampleAt(at.x, at.y, at.z, createWaterSample()), hd = session.rider.heading as Any, y = 2 * Math.atan2(hd.y, hd.w), q = session.board.orientation as Any;

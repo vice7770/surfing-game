@@ -110,6 +110,7 @@ export interface Curved {
    * at straight running when a lean is first asked, and with no lean asked it runs on until it is back there. (3.6i's `turnPlan` was this on the flat-water picture.)
    * `rate` times the lean rate's acceptable error as well (under 1: a plan that swings in slower). `out: 'own'`: the quick costs only on the way in. While the plan is more than 8 degrees deeper than the lean asked,
    * or over 5 degrees out on the other side from it, it goes by the balance's own costs (mixed over the 4 degrees before).
+   * `out: 'over'`: as `'own'` when he comes up on one side; with the stick on the other side the quick costs hold all the way across.
    * `by`: the quick costs only with the legs folded: none of them at the first depth, m, all from the second. `after`: only once the body has risen from the landing: none of them while less than
    * the first share of that rise is done, all from the second (the rider's `settled`, 0 to 1, put on the controller before it runs).
    * `feet`: he leans in only as fast as his feet can press the rail. The plan goes deeper at its full pace while his weight presses less than the first distance, m, from the board's middle line on the side
@@ -120,7 +121,7 @@ export interface Curved {
    * the plan at that pace and the balance's own gains, then `stop` more with nothing but upright asked. The ankle's spring and damper give where his weight will press, from the last place and push he felt; the pace counts if that
    * stays within `most` m of the middle line all the way and, with `brake`, he no longer leans in at the end. `fall`: the push he felt goes on changing as it did over the four ticks before (only downward). None counts: no deeper this tick.
    */
-  plan?: { lean: number; cost: [number, number]; rate?: number; out?: 'own'; by?: [number, number]; after?: [number, number]; feet?: [number, number] | Feet };
+  plan?: { lean: number; cost: [number, number]; rate?: number; out?: 'own' | 'over'; by?: [number, number]; after?: [number, number]; feet?: [number, number] | Feet };
   /**
    * The senses are of now except for what the whitewater does to him: that reaches them 0.1 s late (`knock.ts`). `true`: what it did each tick, taken from two copies of the ride, with and without the
    * foam; `word`: while the foam is on the board, all that the balance's own picture did not foresee (the game could reckon this one by itself). Each is carried on by the picture until it is felt.
@@ -464,9 +465,9 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
           return best;
         };
         const v = to(gainsOn(d, bend, { ...w, stateScale: w.stateScale.map((z, i) => (i === 2 ? z * given.plan!.lean : i === 3 ? z * (given.plan!.rate ?? 1) : z)), commandScale: given.plan.cost } as DesignWeights));
-        if (given.plan.out === 'own' || given.plan.by || given.plan.after) {
+        if (given.plan.out || given.plan.by || given.plan.after) {
           const side = Math.sign(bankAsked) || Math.sign(at[2]) || 1, in01 = (z: number): number => Math.max(0, Math.min(1, z)), deep = side * at[2] * DEG, ask = side * steady.x[2] * DEG, by = given.plan.by;
-          const share2 = Math.min(given.plan.out === 'own' ? Math.min(in01((ask + 8 - deep) / 4), in01((deep + 5) / 4)) : 1, by ? in01((depth - by[0]) / (by[1] - by[0])) : 1, given.plan.after ? in01((((this.settled as number | undefined) ?? 1) - given.plan.after[0]) / (given.plan.after[1] - given.plan.after[0])) : 1);
+          const share2 = Math.min(given.plan.out ? Math.min(in01((ask + 8 - deep) / 4), given.plan.out === 'over' ? 1 : in01((deep + 5) / 4)) : 1, by ? in01((depth - by[0]) / (by[1] - by[0])) : 1, given.plan.after ? in01((((this.settled as number | undefined) ?? 1) - given.plan.after[0]) / (given.plan.after[1] - given.plan.after[0])) : 1);
           if (share2 < 1) { const calm = to(gainsOn(d, bend, w)); for (let q = 0; q < 2; q += 1) v[q] = calm[q] + share2 * (v[q] - calm[q]); }
         }
         v[0] = Math.max(low, Math.min(high, v[0])); v[1] = Math.max(-limits.twist, Math.min(limits.twist, v[1]));

@@ -536,31 +536,46 @@ Codex's form of the rule (`plan.feet.see`): run the plan and the surfer forward 
 **How well the picture sees his feet** (Big 4, sticks from 0.2 and 1 s, 6,400 ticks; `seefit.py`, the row `se` with `SEEROW=on`). The ankles' spring and damper give the moment of now to within 1.2 body weights times cm, with no correction from the contact. Three ticks on it is off by 2.9, and by 2.0 where his weight comes to press
 over 10 cm from the middle line; the place 6 ticks late is off by 1.6 there. In place it misses by 2.0 to 2.3 cm, 3 to 9 ticks on, and the whole band of the rule is 2.5 cm wide. Knowing the push that comes would not help: the moment is what it misses. In the steady part of a turn the place hardly moves (0.5 cm quick swing around 10.7 cm).
 
-**Ridden**, the stick from 0.2 s after the stand to 60° along the wave, Big 4 and 3, 20 rides each, steady layer, every sense late. Codex's score is the rides that have turned 45° by 2.5 s after the stand and are still up at 8 s:
+**Ridden**, the stick from 0.2 s after the stand to 60° along the wave, the four Big sets of section 21, 44 rides each, steady layer, every sense late. Codex's score is the rides that have turned 45° by 2.5 s after the stand and are still up at 8 s:
 
 | | score | up after 8 s | down before 2 s | heading at 1.5 / 2 / 2.5 s | lean at 1.5 s |
 | --- | --- | --- | --- | --- | --- |
-| the rule we have, 0.10 to 0.125 m | 4 | 13 | 0 | 19 / 30 / 43° | 31° |
-| looking ahead, five paces and the stopping test (`see3`) | 3 | 13 | 0 | 19 / 30 / 43° | 32° |
-| looking ahead 9 ticks, no stopping test (`see4`) | 7 | 14 | 0 | 21 / 33 / 47° | 33° |
-| no rule at all (`fe99`) | 6 | 14 | 0 | 21 / 33 / 46° | 33° |
+| the rule we have, 0.10 to 0.125 m | 13 | 27 | 0 | 22 / 33 / 45° | 33° |
+| looking ahead, five paces and the stopping test (`see3`) | 7 | 23 | 1 | 21 / 31 / 45° | 34° |
+| looking ahead 9 ticks, no stopping test (`see4`) | 18 | 28 | 0 | 23 / 35 / 48° | 36° |
+| a looser rule, 0.12 to 0.13 m (`fe12`) | 17 | 26 | 0 | 23 / 34 / 48° | 35° |
+| no rule at all (`fe99`) | 17 | 28 | 0 | 23 / 35 / 48° | 36° |
 
-With the lean-in to be over by the last tick as well (`see2`) six of eight fall within 2 s. `see4` takes the full pace on 96 % of the ticks, so it is no rule in all but name. From 1 s on the stopping test makes the turn slower (30° for 34° at 2.5 s).
+With the lean-in to be over by the last tick as well (`see2`) six of eight fall within 2 s. `see4` takes the full pace on 96 % of the ticks, so it is no rule in all but name. From 1 s on the stopping test makes the turn slower (29° for 35° at 2.5 s), the others are alike.
 
-On all four sets of section 21 (44 starts from 0.2 s) the score is 13 with the rule, 7 with the stopping test and 18 without it; up after 8 s 27, 23 and 28.
-
-**The measurement that decides it** (Codex: a slightly faster plan at matched starts, and whether the board then rolls and the path bends more; `deciding.py`, the same 20 starts on Big 4 and 3, the middle of them):
+**The measurement that decides it** (Codex: a slightly faster plan at matched starts, and whether the board then rolls and the path bends more; `deciding.py`, the same 44 starts, the middle of them):
 
 | after the stick | | lean | board's roll | turned | the path has bent | his weight presses at | push, body weights |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1.2 s | the rule | 30.4° | 22.6° | 17.5° | 11.4° | | |
-| | no rule | 32.5° | 24.0° | 17.5° | 11.8° | 0.110 m | 1.16 |
-| 1.5 s | the rule | 31.9° | 22.6° | 24.0° | 18.9° | | |
-| | no rule | 33.1° | 23.6° | 25.3° | 20.0° | 0.109 m | 1.10 |
-| 2 s | the rule | 35.7° | 25.8° | 36.5° | 30.7° | | |
-| | no rule | 34.8° | 24.8° | 38.1° | 32.6° | 0.107 m | 1.17 |
+| 1.2 s | the rule | 32.9° | 22.9° | 19.8° | 14.6° | | |
+| | no rule | 34.9° | 25.1° | 19.8° | 14.8° | 0.106 m | 1.23 |
+| 1.5 s | the rule | 34.5° | 24.4° | 26.2° | 20.5° | | |
+| | no rule | 35.7° | 27.2° | 27.8° | 22.9° | 0.109 m | 1.15 |
+| 2 s | the rule | 36.6° | 26.8° | 37.5° | 32.6° | | |
+| | no rule | 36.3° | 27.2° | 39.6° | 36.3° | 0.107 m | 1.16 |
 
-So looking ahead is no better than the rule, and **the rule itself costs 1 to 2° of the first two seconds and no more**: what is left of the slow first turn on the steep face is the hull, the wave and the width of his feet (section 20).
+So looking ahead is no better than the rule, and **the rule costs 2 to 4° of the first two seconds and no more**: what is left of the slow first turn on the steep face is the hull, the wave and the width of his feet (section 20).
+
+**Ridden on everything else**, steady layer, every sense late (`table.py`, `lost.py`; up after 8 s / down before 2 s / thrown [+ after 100°] / out of speed):
+
+| | the rule, 0.10 to 0.125 m | looser, 0.12 to 0.13 m | no rule | on offer (`B0ta`) |
+| --- | --- | --- | --- | --- |
+| six Big sets, 208 turns and climbs | 27 / 1 / 9 [+10] / 160 | 31 / 1 / 10 [+10] / 155 | 31 / 2 / 10 [+10] / 154 | 23 / 0 / 18 [+6] / 161 |
+| heading 1.5 / 2 s after the stick | 36 / 55° | 36 / 57° | 36 / 57° | 27 / 43° |
+| rides that last today, lost, of 9 | 2 | 2 | 2 | 2 |
+| steering from 0.8 s, 51 rides, up after 8 s | 35 | 35 | 35 | 32 |
+| four sets it was not chosen on (17), 128 | 4 / 0 / 5 [+8] / 111 | 4 / 0 / 5 [+9] / 110 | | 8 / 0 / 2 [+2] / 116 |
+| the same, rides lost of the 3 that last today | 1 | 2 | | |
+| Crouch, 72 | 6 / 1 / 1 [+7] / 55 | 3 / 1 / 1 [+8] / 56 | | 3 / 1 / 2 [+8] / 58 |
+| standing tall, 48 | 0 / 0 / 1 [+4] / 42 | 0 / 0 / 1 [+4] / 42 | | 1 / 1 / 15 [+8] / 22 |
+| the straight, held wave (23), 80 | 16 / 0 / 3 [+9] / 52 | 17 / 0 / 3 [+8] / 52 | | 17 / 0 / 3 [+1] / 59 |
+
+Nothing in it is worth a change of the order: looser gives 4 more of 208 and takes 3 of 72 in Crouch and one more of the rides that last today. On the steady layer the rule protects him from nothing we have met; it was made for the foam that jumps, and it stays as ordered for that.
 
 ## 23. On the straight, held wave
 
@@ -584,8 +599,69 @@ The same picture as on today's wave. Of the 9 rides that last today `B0ta` loses
 | 65 to 75° | | 22 / 40 / 12 | 2, −2, −1 / 3, 12, 17 / 6, 14, 39° |
 | 75 to 85° | | 14 / 9 / 31 | 7, 17, 14 / 10, 33, 16 / 9, 22, 43° |
 
-Up to about 65° along the wave a released board holds its line. From about 75° on it goes round into the wave by itself, whoever balances, and he loses it there. `R2p1f` is simply there sooner: the 2 s stick that brings today's board to 67° brings this one to 78 to 83°. That is where its falls after 100° come from, and both rides it loses on the straight wave.
-A surfer who lets go at 60° (section 21) doesn't meet it.
+Up to about 65° along the wave a released board holds its line. From about 75° on it goes round into the wave, whoever balances, and he loses it there. The middle of the rides with `R2p1f`, + toward the turn's side, which is the wave's:
+
+| after the release | | points | body leans | board rolled | speed | slope under the board | ahead of the crest |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 s | it pointed 70 to 88° at 0.5 s (41 rides) | 89° | 4° | −2° | 6.0 m/s | 10° | 7.3 m |
+| 1.5 s | | 96° | 11° | 14° | 5.5 | 18° | 4.7 |
+| 2 s | | 119° | 24° | 29° | 4.9 | 16° | 2.2 |
+| 1 s | 50 to 65° (9 rides) | 59° | 0° | −3° | 7.9 | 9° | 7.9 |
+| 2 s | | 59° | 0° | −2° | 7.1 | 17° | 5.4 |
+
+A board that points along the wave has hardly any way on toward the beach, and the crest does 7 to 8 m/s: within a second and a half the steep face is under it from the side, he is tipped toward the wave and the board goes with him. To stay where he is on the face his speed toward the beach has to be the crest's: at 10 m/s that is 40 to 45° along the wave.
+`R2p1f` is simply there sooner: the 2 s stick that brings today's board to 67° brings this one to 78 to 83°. That is where its falls after 100° come from, and both rides it loses on the straight wave. A surfer who lets go at 50 or 60° (section 21) doesn't meet it.
+
+## 25. Sixteen seconds on the straight, held wave, with and without the steep part
+
+Big 4, waves 1, 3, 8 and 11, recorded for 16 s after the stand on the straight, held line (`hold16`) and on the same line with the steep part beside the foam (`?canyonPocket=on`, `allon16`). 24 matched starts each, all steering: from 0.2 s to 50° or 60° along the wave, or from 0.8 s to 50°. Compress, steady layer, every sense late.
+
+| without / with the steep part | mean time up | whole 16 s | up after 8 s | down before 2 s |
+| --- | --- | --- | --- | --- |
+| today | 2.4 / 2.4 s | 0 / 0 | 0 / 0 | 14 / 14 |
+| `B0ta` | 10.2 / 8.9 s | 3 / 0 | 14 / 12 | 0 / 0 |
+| `R2p1f` | **11.5** / 10.1 s | **6** / 4 | **20** / 18 | 0 / 0 |
+
+**The steep part gives no longer rides, because he is never on it.** The slope under the board is the same with it and without it, within 1 to 2° at every second. It sits 2 to 3 m ahead of the crest beside the foam, and he rides 4 to 10 m ahead. The middle ride of `R2p1f`:
+
+| after the stand | speed through the water | slope | ahead of the crest |
+| --- | --- | --- | --- |
+| 2 s | 10.7 m/s | 10° | 7.4 m |
+| 4 s | 7.6 m/s | 10° | 7.4 m |
+| 6 s | 6.6 m/s | 17° | 4.2 m |
+| 8 s | 8.9 m/s | 9° | 6.6 m |
+| 10 s | 6.4 m/s | 7° | 7.1 m |
+| 12 s | 5.9 m/s | 15° | 4.8 m |
+
+So he rides out in front with the speed of the drop, loses it there, the wave catches up with him and gives some back, and it starts again: a round of about six seconds.
+
+**A limit:** both long seas were recorded with an earlier form of the hold than the one committed, and the foam's own lenses were logged with the committed one. Today's rides come back equal in every number in 9 and 11 of 20; the others part after 3.4 to 7 s, and 39 of 40 end at the same time. Both seas are alike in this, so the comparison holds better than the single numbers.
+
+## 26. A cutback
+
+The owner's clips 46 (a roundhouse cutback, as a lesson) and 47 (one cutback of about 200°) ask for a turn back toward the foam, and clip 46 for another off it. The drive (`sea-probe.ts`, header 10): steer at once to 50° along the wave; from 3.0 s full stick the other way until the board points 60° (or 30°) past straight in; then full stick back to 20° on the first side. 11 waves, both sides, two sizes: 44 starts of each size on Big 2, 3, 4 and 6. Compress, steady layer, every sense late. `cutback.py` reads it.
+
+| | in the turn at 3 s | turned in its first second | to 30° / 60° the other way | round again, 30° / 60° | up after 8 s, 30° / 60° |
+| --- | --- | --- | --- | --- | --- |
+| today | 30 of 44, at 38° and 8.7 m/s | 14° | 13 after 2.2 s / 4 after 2.5 s | 2 / 0 | 0 / 0 |
+| `B0ta` | 40, at 45° and 9.5 m/s | 16° | 31 after 2.3 s / 24 after 3.1 s | 11 / 1 | 3 / 2 |
+| `R2p1f` | 42, at 52° and 8.6 m/s | **42°** | **36 after 1.7 s / 34 after 2.3 s** | **19** / 4 | 7 / 5 |
+
+- **The first half is there with the next balance**, on 34 of 44 starts. It turns at 118° a second at its quickest; clip 47's turn, if the film is slowed 2.5 times, at about 200.
+- **The second half is a matter of speed** (Codex, from the rows of two sets; these are all four). The 4 that come round from 60° had 8.5 to 9.1 m/s when the stick was thrown over, the 30 that don't 5.3 to 7.7. Codex took the speed where the nose points furthest to the foam: 6.7 to 7.6 m/s for the 4, at most 5.8 for the 30.
+- **The change of sides eats it.** Once the stick is thrown over the nose goes on another 48° (37° in the small size) before it stops. In the small size the lean crosses upright after 0.65 s, from 38° the other way, and is 25° deep on the new side after 0.9 s.
+
+**Started high on the face** (16 s rides on the straight, held wave; from 2.5 s on, as soon as the crest is 6 or 4.5 m behind him), 8 starts each, `R2p1f`, 60° the other way:
+
+| | goes in at | gets to 60° the other way | with |
+| --- | --- | --- | --- |
+| from 3 s, on the flat | 9.1 m/s, slope 5° | 8 of 8 after 2.4 s | 5.6 m/s |
+| the crest 6 m behind | 6.0 m/s, slope 14° | 6 of 7 after 2.6 s | 6.5 m/s |
+| the crest 4.5 m behind | 6.2 m/s, slope 17° | 4 of 7 after 2.7 s | **7.5 m/s** |
+
+On the flat the turn costs him a third of his speed, high on the face it gives him some. That is what the lesson in the clip says too ("initiate turn high on wave"). He still doesn't come round again (0, 0 and 1), and he has to wait until 5 to 7 s for the wave to come that near. `B0ta` starts it from 6 m on 5 of 8 and from 4.5 m on 4, and gets there on 4 and 0; today's balance doesn't live long enough to try (1 and 1).
+
+Not measured: whether he touches the foam at the far end. The rows don't hold it.
 
 ## Limits
 
