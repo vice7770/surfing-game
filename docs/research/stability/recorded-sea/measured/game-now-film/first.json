@@ -1,0 +1,4 @@
+{"name":"your-game-now-1","bitrate":8000000,"parts":[
+{"kind":"full","ride":"now-a:w1r","title":"Your game now: right, along the wave","from":-2.0,"to":14.0,"after":1.5},
+{"kind":"strips","title":"The same wave, steered the same way","from":-0.4,"to":6.0,"strips":[{"ride":"old-a:w1r","name":"Old balance","ink":"#9cc5f5"},{"ride":"now-a:w1r","name":"Your game now","ink":"#ffb27d"}]}
+]}

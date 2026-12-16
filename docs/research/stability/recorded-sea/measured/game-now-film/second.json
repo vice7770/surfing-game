@@ -1,0 +1,144 @@
+{
+ "name": "your-game-now-2",
+ "bitrate": 6500000,
+ "parts": [
+  {
+   "kind": "full",
+   "ride": "now-b:w3l",
+   "title": "Your game now: left, along the wave",
+   "from": -1.0,
+   "to": 14.0,
+   "after": 1.5
+  },
+  {
+   "kind": "strips",
+   "title": "The same wave, steered the same way",
+   "from": -0.4,
+   "to": 7.6,
+   "strips": [
+    {
+     "ride": "old-b:w3l",
+     "name": "Old balance",
+     "ink": "#9cc5f5"
+    },
+    {
+     "ride": "now-b:w3l",
+     "name": "Your game now",
+     "ink": "#ffb27d"
+    }
+   ]
+  },
+  {
+   "kind": "full",
+   "ride": "now-a:w8r",
+   "title": "Your game now: up and down the face",
+   "from": -1.0,
+   "to": 14.0,
+   "after": 1.5
+  },
+  {
+   "kind": "strips",
+   "title": "The same wave, steered the same way",
+   "from": -0.4,
+   "to": 5.2,
+   "strips": [
+    {
+     "ride": "old-a:w8r",
+     "name": "Old balance",
+     "ink": "#9cc5f5"
+    },
+    {
+     "ride": "now-a:w8r",
+     "name": "Your game now",
+     "ink": "#ffb27d"
+    }
+   ]
+  },
+  {
+   "kind": "strips",
+   "title": "The cutback: out along the wave, back, and round again",
+   "from": 0.0,
+   "to": 14.6,
+   "strips": [
+    {
+     "ride": "old-c:c3r",
+     "name": "Old balance",
+     "ink": "#9cc5f5"
+    },
+    {
+     "ride": "now-c:c3r",
+     "name": "Your game now",
+     "ink": "#ffb27d"
+    },
+    {
+     "ride": "next-c:c3r",
+     "name": "Next, in testing",
+     "ink": "#7fe3c8"
+    }
+   ]
+  },
+  {
+   "kind": "card",
+   "title": "The rides in the two films",
+   "seconds": 9,
+   "cols": [
+    {
+     "name": "Seconds standing",
+     "x": 120,
+     "align": "left"
+    },
+    {
+     "name": "Old balance",
+     "x": 790,
+     "ink": "#9cc5f5"
+    },
+    {
+     "name": "Your game now",
+     "x": 1200,
+     "ink": "#ffb27d"
+    },
+    {
+     "name": "Next, in testing",
+     "x": 1640,
+     "ink": "#7fe3c8"
+    }
+   ],
+   "rows": [
+    [
+     "Right, along the wave",
+     "3.5",
+     "14+",
+     "not filmed"
+    ],
+    [
+     "Left, along the wave",
+     "6.2",
+     "12.4",
+     "not filmed"
+    ],
+    [
+     "Up and down the face",
+     "3.5",
+     "10.9",
+     "not filmed"
+    ],
+    [
+     "The cutback",
+     "2.4",
+     "7.6",
+     "14.1"
+    ],
+    [
+     "\u2026 how far it got",
+     "never began",
+     "never got across",
+     "back and round"
+    ]
+   ],
+   "notes": [
+    "Four rides are only examples. In 144 turns and climbs on 18 waves like these, with",
+    "Compress held, the old balance fell 28 times and the new one 7."
+   ]
+  }
+ ]
+}

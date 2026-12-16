@@ -81,6 +81,7 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
     let standAt: number | undefined = standing0 ? ride.placed : undefined, popAt: number | undefined, seen = false, sprint = false, trimmed = false, fell: number | undefined, ff = 0.5;
     const rows: Any[] = [];
     const way = ride.way ?? -1;
+    const surf: { mode: number; downAt: number; h?: number; rate: number } = { mode: 0, downAt: 0, rate: 0 };
     const lineState: { old?: number; rate: number } = { rate: 0 }, keep: { slow: number; c: number; v?: number; acc: number } = { slow: 0, c: 7, acc: 0 };
     /** The stick (the rider's way round, + along the wave's open side) and the stance at `t` s after standing. */
     const drive = (t: number): Any => {
@@ -99,6 +100,27 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
         const aim = Math.max(0, Math.min(most / DEG, pace + Math.max(-40 / DEG, Math.min(40 / DEG, far))));
         keep.slow = Math.max(-0.5, Math.min(0.5, keep.slow + 0.4 * (aim - course) * STEP));
         out.steer = Math.max(-1, Math.min(1, gain * (aim - course) + keep.slow));
+      } else if (ride.surf) {
+        // The bench's surf drive (`hisway:surf<t0>-<deg>-<near>c<at>n<high>-<back>-<ret>`): up to `deg` along the wave, down again when the crest is `near`, and the cutback from `at` s once the crest is `high` m behind.
+        const P = ride.surf as { t0: number; deg: number; near: number; cut?: { at: number; high: number; back: number; ret: number } }, frame = last.frame, rad = (d: number) => d / DEG, wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+        const nose = new Vector3(0, 0, 1).applyQuaternion(session.board.orientation), h = way * wrap(Math.atan2(nose.x, nose.z) - Math.atan2(frame.directionX, frame.directionZ));
+        if (surf.h !== undefined) surf.rate += (wrap(h - surf.h) / STEP - surf.rate) * (1 - Math.exp(-STEP / 0.1));
+        surf.h = h;
+        const soon = h + 0.4 * surf.rate, aoc = frame.valid ? frame.aheadOfCrest : Number.NaN, closing = frame.valid ? frame.crestSpeed - frame.speedShoreward : Number.NaN;
+        const caught = aoc <= P.near || (closing > 0.5 && (aoc - P.near) / closing <= 0.5);
+        if (P.cut && t >= P.cut.at - 1e-9 && (surf.mode >= 4 || P.cut.high === 0 || aoc <= P.cut.high)) {
+          if (surf.mode < 4) surf.mode = 4;
+          if (surf.mode === 4 && soon <= -rad(P.cut.back)) surf.mode = 5;
+          if (surf.mode === 5 && soon >= rad(P.cut.ret)) surf.mode = 6;
+          out.steer = surf.mode === 4 ? -1 : surf.mode === 5 ? 1 : Math.max(-0.6, Math.min(0.6, 1.2 * (rad(P.cut.ret) - soon)));
+        } else {
+          if (surf.mode === 0 && t >= P.t0 - 1e-9) surf.mode = 1;
+          else if (surf.mode === 2 && aoc > 7 && t - surf.downAt >= 1 - 1e-9) surf.mode = 1;
+          else if (surf.mode === 1 && soon >= rad(P.deg)) surf.mode = 3;
+          else if (surf.mode === 3 && caught) { surf.mode = 2; surf.downAt = t; }
+          const cap = surf.mode === 2 ? 1 : 0.6;
+          out.steer = surf.mode === 0 ? 0 : surf.mode === 1 ? 1 : Math.max(-cap, Math.min(cap, 1.2 * (rad(surf.mode === 2 ? 15 : P.deg) - soon)));
+        }
       } else if (ride.line) {
         // The search's line drive: hold a heading along the wave, more along it when low on the face, less when high.
         const nose = new Vector3(0, 0, 1).applyQuaternion(session.board.orientation), A = way * Math.atan2(nose.x, nose.z) * DEG;
