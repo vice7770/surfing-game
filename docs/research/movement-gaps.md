@@ -1,0 +1,175 @@
+# The movements the game is missing
+
+*Claude (Opus 5.5), coordinator, 2026-12-16, 22:07 UTC. For later work: nothing here is built. The owner's requirements for the new
+action (section 5) are being settled with them; until they say that we agree, nothing is started.*
+
+This is a living page. It says what a real surfer does, what the game does today, and what is missing between the two. Update it when a gap is closed,
+when a number is measured again or when the owner decides something new.
+
+## 1. What the owner decided
+
+On 2026-12-16, at about 21:35 UTC, after two lessons (clips 48 and 49):
+
+> "I think from this 2 videos we conclude our previous discussion. That the previous snap controller stance needs to be replaces by a action. I
+> think it should be called weight on the foot and this angle and speed will result in different movements.
+> in the previous video it was not well mapped, he applys presure on the fin(back side) and slides across the lip but never turns back, even tho
+> you mapped as turn back.
+> This precise movements are the gaps I want you to fin and capture for late work."
+
+At about 21:42 UTC came a third lesson (clip 50): "here is other video for you to process after. Still very good for our topic".
+
+So Snap (R1, Q) stops being a held stance. It becomes an action, **weight on the back foot**, and the board's angle and speed at the press decide which
+movement comes out. The three held stances stay: normal, Crouch, Compress.
+
+## 2. What the three lessons show
+
+They teach one chain with one press in the middle. What differs is how hard and how long the weight stays on the back foot.
+
+| Lesson | The press | The nose comes round | The surfer's own way over the water | How it ends |
+| --- | --- | --- | --- | --- |
+| **Top turn** (clip 50) | edge set first, then the back leg pushes the tail away | about 90° in the push, a rest along the wave, about 145° in all | on along the wave, slowest at the top | the front leg is pushed long, the nose goes down the face |
+| **Snap** (clip 49) | short and hard, shoulders thrown | 132° in 0.33 to 0.42 s | turns 60 to 75°, 4 to 5 m/s at the lip, 1 to 2 at the end | nose 45° down toward the beach, they drop with the lip and land low |
+| **Slide across the lip** (clip 48) | the weight stays back | about 225° in about a second, tail first at the end | on along the wave, about 3 m/s falling to 1.5 | low; weight to the front foot; the nose swings back about 135° |
+
+**In none of them does the surfer's own way turn back.** My first map of clip 48 called its top move a "turn back"; the owner found the mistake and the
+measurement agrees with them. Clips 46 and 47 were checked again: those two are true turns back, on the edge.
+
+How sure: the angles are read in the picture, about 10° either way. The times rest on the count of new pictures (clip 49) or on a guessed
+slow motion of 3.5 to 4 times (clip 48). Clip 50's slow motion is unknown. The documents: `claude/video-ref-48` 18490d8cf, `claude/video-ref-49` a64617548 and
+`claude/video-ref-50` 7524489bf, each with my review at the end.
+
+**Why angle and speed really decide** (a sketch of the game's own fins and hull, `claude/snap-pivot` 545b1a5c, README section 4.2; not a ride): the most the
+tail can slide under a surfer leaning 40° is 50° at 5 m/s, 36° at 6, 12° at 7, 8° at 8 and 6° at 9.4. So the same press slides the tail at the slow top of
+the wave and can only tighten the carve at speed, lower down.
+
+## 3. The chain on the controller
+
+Drawn for a wave on the surfer's left; mirror the stick for the other way. L2 is Crouch, R2 Compress, R1 the new action.
+
+| Step | Press | In the game today |
+| --- | --- | --- |
+| 1. Trim along the wave, or pump | L2 held, right stick a little up; pump: R2 pressed in pulses | the trim works; the pump gives no speed (G9) |
+| 2. Fold low, look up the wave | R2 held | yes; the eyes go up only once the surfer climbs (G8) |
+| 3. Deep bottom turn on the toe edge | left stick full toward the wave; L1 for the hand in the water | yes |
+| 4. Push the legs long and climb | let R2 go, ease the stick | **missing (G1)** |
+| 5. Nose straight up the wave at the lip | a short touch of the stick the other way | **missing (G1)** |
+| 6. Turn the shoulders, set the heel edge | left stick the other way, L2 or R2 held | drawn and steered, yes |
+| 7. **Weight on the back foot** | **R1**: short for a top turn or a Snap, longer for the slide | **missing (G2 to G6)** |
+| 8. Weight forward again | let R1 go; right stick up for more | the trim is there, the catch is untested (G7) |
+| 9. Look down the wave, fold, go on | R2 held, left stick toward the wave | yes |
+
+## 4. The gaps
+
+In the order I would close them. Code lines are the owner's game of 2026-12-16 (376a5dcdf) unless another is named. "Now" is that game, "next" is the next
+balance, a switch on `claude/planned-lean` 6fa61c1fc. Bench numbers are on the owner's straight, held Canyon wave at Big unless said otherwise.
+
+### G1. Standing up out of the bottom turn, so that the nose points up the wave at the lip
+
+- **The surfer:** all three lessons. They push both legs long while the hand is still in the water (clip 50, 12.4 to 14.8 s, "EXTEND") and stand nearly upright by the time
+  the nose points up the face (15.9 s; clip 49, 14.4 to 16.1 s). At the press the nose is 145 to 180° round from straight in (180 is straight up the wave; worked out from the angle in the picture for a face of about 45°).
+- **The game:** the rides that get through reach the top with the nose at 82 to 88°, along the wave, at 4.5 to 5.8 m/s (the line our bench steers: about 70°, held). Steered further up, the board does
+  go: of 72 rides 54 pass 100° and 38 pass 140°. **None is still up a second after 140°.** As they pass 100° the surfer still leans 39° into the wave, though the stick
+  is already the other way, and the board spins on by itself at 110 to 150° a second (next).
+- Letting R2 go on the way up makes it worse: 15 → 7 of 36 rides then still come round to the other side at the top (next). Out of Compress the legs rise at 0.6 m/s at most, so half a second.
+- **Missing:** taking the lean off while the nose still comes round, with legs that push long, so the surfer is over the board when it points up.
+- **The test:** nose past 140° within 5 m of the crest at 4 m/s or more, and still up two seconds later, in at least half of the starts; the same with R2 let go.
+
+### G2. The press itself: weight on the back foot, as an action
+
+- **The surfer:** the hips go back over the fins at once, the back knee bends, the front knee comes to the chest (clip 49, "WEIGHT ON BACK FOOT"; clip 50, "DRIVE THROUGH BACK FOOT").
+- **The game:** R1 is a stance, and it does five things at once: it asks for 85 % of the weight on the back foot (`AttachedRider.ts:1053`, `:8002`), takes the crouch, Compress and the
+  trim away (`:3775` to `:3788`), asks a tighter circle (`:4803`), turns the shoulders by itself toward straight up or down the face (`:6075`), and takes the new balance's hand off
+  until half a second after it is let go (`waterPicture.ts:61`, `:526`).
+- **And the weight comes late.** At the top of the wave (18 rides now, 20 next): 48 % on the back foot at the press, 50 % after 0.2 s, 60 % after 0.4 s, 70 % after 0.8 s. Only 10 of 18 and 7 of 20
+  rides reach 80 % within a second and a half. The order waits 0.10 s and the muscle 0.05 s (`standingBody.ts:71`), and the body has to be carried back first.
+- Inside a bottom turn R1 makes the board turn **less**: 8 / 21 / 23° after 1 / 1.5 / 2 s against 18 / 36 / 35° with R2 alone (32 matched pairs, next).
+- **Missing:** the weight alone, quick, on top of whatever stance is held, with the balance still in charge and knowing that the slide is wanted.
+- **The test:** 80 % on the back foot within 0.2 s of the press and back within 0.2 s of the release; the legs' depth unchanged by it; with the stick centred the board slows and does not turn.
+
+### G3. The stall
+
+- **The surfer:** weight back on a flat or slow board sinks the tail and brakes it. None of the three lessons shows it; it is what the press should do without an angle.
+- **The game:** the tail's drag is there (`hullForces.ts`). On a face R1 alone also turns the shoulders, so it isn't straight.
+- **The test:** a straight press slows the board and lets it run again, without a spin. It is the simplest case, so the action is built and checked here first.
+
+### G4. The top turn
+
+- **The surfer:** clip 50. Edge first, then the back leg: the nose goes from straight up the wave to along it, rests there, then down the face.
+- **The game:** at the top the nose comes round 50 to 80° in 2.5 s; 0.4 s after the stick it has turned 10 to 16°.
+- **The test:** 90° round with the surfer going on along the wave all the time, and still up four seconds later.
+
+### G5. The Snap
+
+- **The surfer:** clip 49: 132° in 0.33 to 0.42 s, so 320 to 400° a second; their own way turns about half of it.
+- **The game:** the quickest tenth of a second is 80 to 128° a second with R1. Holding R1 until the nose is down gets 12 of 20 rides round against 18 with R2 alone (next), and 7 against 15 are
+  up a second later.
+- **The test:** 120° inside half a second, the surfer's own way turning about half, and as many rides up four seconds later as with R2 alone.
+
+### G6. The slide across the lip
+
+- **The surfer:** clip 48: the tail lets go and slides along the lip, the nose comes round about 225° and the surfer goes on the first way.
+- **The game:** the tail never lets go. The largest slide in a turn at the top is 16 to 21° now and 7 to 16° next, and the fins let go at 18° (`finForces.ts:37`). It is past 18° for less than 0.1 s.
+- It was had once, by accident, on flat water with the old surfer (2026-11-03): the board pivoted about the rider at 200° a second, stopped, swung back and threw them.
+- The fins don't know about air in the water either: in foam they grip as in clean water (`finForces.ts` has no aeration).
+- **The test:** 180° or more round while the speed along the wave never passes zero, and up two seconds later.
+
+### G7. The way out: the fins catch again
+
+- **The surfer:** clip 48: low, then weight onto the front foot and long legs, and the nose swings back about 135°. Clip 50: "EXTEND FRONT LEG".
+- **The game:** can't be tried until there is a slide. The fins' law has no memory, so they grip as soon as the angle falls under 18°.
+- **The test:** from the slide, letting go brings the nose back to the first way with no dead stop and no whip.
+
+### G8. What is drawn
+
+Drawn only, no effect on the ride:
+- **Eyes on the lip before the climb.** The drawn head leads a turn, but it looks up only as much as the surfer is already climbing (`HumanoidRig.ts:2612`). The lessons look up while still low in the bottom turn.
+- **Two legs.** The physics has one leg for both (`AttachedRider.ts:6385`). In the lessons the back leg pushes while the front knee folds to the chest, then the front leg pushes long. In clip 48 the front foot leaves the deck for a moment; ours never does.
+- **The back hand in the water** at the end of the bottom turn while the legs push long, and the back arm over the head through the turn at the top (this one is drawn already).
+
+### G9. The pump
+
+- **The surfer:** clip 48, "LITTLE PUMP FOR SPEED".
+- **The game:** L2 held and R2 pulsed adds nothing: 0.0 to 0.12 m/s. And one quick pulse in the middle of a hard bottom turn now throws more surfers with the next balance: 16 of 31 down within 1.2 s against 3
+  without the pulse (5 of 31 now). Spreading that second press over 0.4 s or more brings it to 6.
+- **The test:** faster at the same height on the wave after three pulses, without L3.
+
+### G10. The foam's push
+
+- **The surfer:** at the end of clip 48 they come round in the foam and go on with it.
+- **The game:** in the rides of a steering surfer, strong foam from the side throws them in 18 of 21 hits. The wave's own roller pushes, the extra froth only brakes.
+- **The test:** first measure which way the foam pushes a board lying across it, then decide.
+
+## 5. Open: the owner's requirements
+
+Being asked on 2026-12-16; each line is my recommended answer. Codex recommends the same on 2 to 5 and 7; the others it wasn't asked.
+
+1. **Button and name:** "Back foot", on R1 and Q, where Snap is.
+2. **Tap or hold:** the weight stays back as long as R1 is held, for one second at most.
+3. **The stance:** L2 and R2 keep doing what they do while R1 is pressed.
+4. **The stick:** it picks the side and how hard. Without it the board only slows down.
+5. **Letting go:** the weight returns to where the right stick has it. Pushing the front foot is the player's, with the right stick.
+6. **Falls:** a short press near the lip should be safe. Pressed too fast or held too long it may throw the surfer. (On 2026-11-05: "If the sharper pivot can't be had without falls, don't force it.")
+7. **What comes first:** G1, then the press, the top turn and the Snap, then the slide.
+8. **Until then** R1 stays as it is, and the new action is a switch the owner tries.
+
+## 6. What was tried before
+
+Read these before building. Each was a sharper turn for Snap and each ended in a fall or a carve:
+- the old surfer: `docs/research/snap-stance-2026-11-03`, `snap-quick-2026-11-05`, `snap-fan-2026-11-05`, `snap-carve-2026-11-08`, `snap-stamp-2026-11-08`, `snap-upturn-2026-11-08`, `snap-legs-2026-11-10`, `snap-rail-change-2026-11-10`;
+- the new surfer: round 3.9r (today's Snap is a carve) and 3.9s, the pivot's design and its probe (`claude/snap-pivot` 545b1a5c), closed on 2026-12-12;
+- the stance design's section 7, Snap both ways (`claude/stance-model` d69825c19).
+
+**What is different now:**
+- the owner asks for the action itself, with the moves coming from angle and speed, and not for one quarter turn at every speed;
+- the Snap's split is measured: of 132° the surfer's own way takes 60 to 75, so about half is slide. The physics advisor had guessed half on 2026-12-11;
+- rides now reach the top at 4.5 to 5.8 m/s, where a slide can be stood on. Last week's Snaps were pressed at 8.6 to 9.2 m/s, where it can't;
+- G1 is new: nobody had looked at the nose's angle at the lip.
+
+**What the balance has to learn** (the advisor, `claude/snap-pivot`, advisor-read.md section 3.4): that the slide is wanted; the side force that is coming with it; that the feet go out from under the body on purpose; that weight back opens the slide and
+weight forward closes it; and that the force falls away at the end.
+
+## 7. Codex
+
+Codex read the three clips from frames, blind, and the code. Its answers stand word for word in the consult log (`claude/the-record`, 2026-12-16). It agrees on one back-foot action with the direction on the stick, the stance and the balance kept, and no
+forced turn. After clip 49 it wanted every press the same; after clip 50 it recommends that holding keeps the weight back, for about a second at most. Its warning: a long hold can sink the tail and stall the board instead of sliding it. Its order of work: the rise, the
+approach to the lip, the press, the stall, the top turn, the Snap, the slide, the way out, the drawing, the pump, the foam.

@@ -5,6 +5,15 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-16, 22:07 UTC (the orchestration): the held Snap is to become an action, "weight on the back foot", at the owner's word; what the game is missing is written down, and the owner is being asked for the requirements.** Nothing in the owner's build changes (376a5dcd), and nothing is built for it yet.
+  - **The decision** (about 21:35 UTC, direct) and the owner's words: handoff item 22. **The list:** [`docs/research/movement-gaps.md`](../../research/movement-gaps.md), a living page from now on.
+  - **Three lessons the owner sent, read by a blind reader, by Codex and by me:** clip 48, a twin-fin lesson (`claude/video-ref-48` 18490d8c, with a correction: its top move is a slide across the lip and not a turn back, found by the owner);
+    clip 49, a Snap (`claude/video-ref-49` a6461754); clip 50, a top turn (`claude/video-ref-50` 7524489b). They are one chain with one press on the back foot in the middle. How hard and how long it lasts makes the top turn, the Snap or the slide. In none of them does the surfer's own way turn back.
+  - **What the bench says about today's game** (the straight, held wave):
+    - R1 at the top: 48 % of the weight on the back foot at the press, 50 % after 0.2 s, 60 % after 0.4 s. The nose has turned 10 to 16° by then, for 132° in the clip. The tail never lets go.
+    - R1 inside a bottom turn makes the board turn less (after 1.5 s 21° against 36°).
+    - **The biggest gap comes before the press:** in the lessons the board points nearly straight up the wave at the lip. Steered that far, 38 of 72 rides pass 140° and none is still up a second later: the surfer still leans 39° into the wave when the board stands up on the face.
+  - **Open:** the owner's answers on the action's requirements, and on the next balance.
 - **Status, 2026-12-16, 20:31 UTC (the surfer track): the next balance runs as fast as the game now, the owner is being asked about it, and the landing it falls on is explained and left as it is.** Nothing in the owner's build changes (376a5dcd), and no switch changes (`claude/planned-lean` stays 6fa61c1fc).
   - **The frame rate** (the orchestration, 19:53 to 20:05): 60 a second at Low, Medium, High and Ultra, the same as the game now, two loads each with the ride camera; the sea at 0.994 to 1.006 of real time. **The question** "Put the next balance in your game?" went to the owner at about 20:07, with a film and a chart. Until the answer it stays a switch.
   - **How long to hold the stick with it** (the held wave, up after 8 s, the game now → next): 1 s of stick, 72 rides: Compress 9 → 13, Crouch 12 → 15. 2 s, 36 rides: 6 → 4 and 6 → 3. Climbs, 36 rides: 8 → 5 and 0 → 1. So what it loses is in the long holds.

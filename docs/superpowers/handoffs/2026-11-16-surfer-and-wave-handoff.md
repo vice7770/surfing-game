@@ -358,6 +358,16 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
        stance (2026-11-17) stays in the code as a switch and is no longer part of his ride. The order of the stances is
        normal, Crouch (19.5 cm), Compress (30 cm), everywhere but under a tube's curl.
      - **Done at 18:50 UTC:** his build `claude/ride-look-legs` is b4a0dd21, served on 5193.
+   - **Settled 2026-12-16, about 21:35 UTC** (direct, after the lessons in clips 48 and 49): **Snap stops being a held stance and becomes an
+     action, weight on the back foot.**
+     - Their words: "I think from this 2 videos we conclude our previous discussion. That the previous snap controller stance needs to be
+       replaces by a action. I think it should be called weight on the foot and this angle and speed will result in different movements."
+     - On the map of clip 48: "he applys presure on the fin(back side) and slides across the lip but never turns back, even tho you mapped as turn
+       back. This precise movements are the gaps I want you to fin and capture for late work. /grill-me for any requiements". Measured since: right.
+     - **The coordinator's reading:** one press on the back foot; the board's angle and speed decide what comes out (top turn, Snap, slide across the lip, a
+       tight carve, a stall). It opens the Snap pivot again, which was closed on 2026-12-12, in this new form and at their word.
+     - **Where it is kept:** [`docs/research/movement-gaps.md`](../../research/movement-gaps.md), the list of what is missing with a test for each. The requirements are being
+       settled with the owner. **Nothing is built before they say that we agree.**
 
 23. **The Canyon gets a steep pocket, and Codex tries it; Claude's resources go to the movement, several tests at once**
    (2026-12-15, between about 16:45 and 17:00 UTC, direct in the orchestration's session).
