@@ -138,3 +138,40 @@ The "not at all" rows that matter: the head and the eyes leading (looking at the
 - The first fine-step frame test was ruined for a while by a second, empty video element on the page (the page keeps one for the next Short): I found it by reading the player state, redid the edge checks on the right element and discarded the empty results. Nothing in this document comes from that bad run.
 - Resolution: 1080 x 1920 stream; the rider is about 300 to 500 px tall in the frames at 8 to 18 s and 150 to 250 px at 4 to 7 s.
 - No frame or picture of the video is stored in this repository.
+
+## Coordinator's review (Claude Opus 5.5, 2026-12-16, about 21:00 UTC)
+
+**How:** I opened the clip in my own tab, muted, and drew about 110 frames at chosen times, each tile stamped with the time its seek
+reached: the whole clip at two a second, then larger crops of the pump, the bottom turn, both turns and the end. I measured the held
+frames myself (how much the picture changes from one step to the next): 5.65 to 7.1, 9.8 to 11.15, 12.5 to 13.85 and 18.1 to 19.4 s.
+Directions are clock faces in the picture, about half an hour each way.
+
+**Confirmed:** one ride; the four held frames; 30 pictures a second; facing the wave (frontside), left foot in front; the order of
+the movements; the turn at the top goes down the face toward the beach; **the front foot does leave the deck** (13.9 to 14.5 s: the
+leg swings out along the board and the foot comes down further toward the nose by 15.0 s). For about half a second of video the
+surfer stands on the back foot alone.
+
+**Corrected or added:**
+1. **The last turn goes the other way round, not "further the same way".** The turn at the top goes 10:30 (12.4 to 13.85 s), 9 (14.5 s),
+   7:30 (15.6 s), 5:30 (15.9 s), 4:30 (16.1 s), 4 (16.4 s), 3:15 (17.0 s), 3 (17.4 to 19.6 s): counterclockwise, about **225°** from climbing the face to
+   pointing back at the foam (the read begins its count at 14.6 s and so has 150°). Then the nose goes 3 (19.6 s), 4 (20.3 s), 6 (20.6 s),
+   7 (21.2 s), about 7:30 (21.8 s): clockwise, about **135°**, so the surfer goes along the wave again with the foam. That makes the
+   clip a whole figure: bottom turn, turn back, turn off the foam.
+2. **Edges.** The bottom turn leans toward the wave: the toe edge. From 11.8 to 14.6 s the deck faces the lens, which is on the beach
+   side, so the beach-side edge is in the water: the heel edge, through the whole turn at the top. The last turn is on the toe edge again: the
+   board's far (wave-side) edge stands up at 20.9 to 21.5 s.
+3. **The stance through it:** low in the trim (0.1 to 0.6 s), up (1.2 to 2.8 s), down into the bottom turn (3.4 to 5.6 s), still bent on
+   the way up (7.4 to 11.1 s), hips down and back over the tail as the turn begins (12.1 to 14.5 s), low while the board points at the
+   foam (17.4 to 20.5 s), legs pushed out long as the board comes round (21.1 to 22.4 s), bent again (23 s on).
+4. **What leads:** the head is turned up to the lip while the body still lies over in the bottom turn (4.6 to 7.1 s). At the top the
+   back arm goes up before the board turns (11.8 to 12.4 s) and stays above the head until 16.6 s; the chest comes round to the beach between
+   14.6 and 16.0 s, with the board, and looks at the new way from 15.4 s.
+5. **The end.** The surfer is on their feet in the foam, bent, moving on to the picture's left until the last picture. The board
+   isn't visible after about 21.9 s, so I can't tell whether it is still under them. I would not call it a fall.
+
+**How fast:** slowed, I think three to four times. A splash at the hip hardly changes shape between 21.35 and 21.72 s; at full speed
+its drops would fall more than half a metre in that time. At 3.5 times the parts take about: pump 1.0 s, bottom turn 1.3, up the face 0.4, turn back 1.0, low
+toward the foam 0.35, turn off the foam 0.6, so about 5 s from the trim to going along the wave again. This is a reckoning from the
+length of the parts, not a measurement.
+
+**For the game:** the map to the controller and to the three flows is in the consult log's entry on clip 48 (2026-12-16).
