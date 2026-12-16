@@ -2670,3 +2670,22 @@ All 7 of the falls before 3 s with the knees still are wave 7's. On the 200 othe
 
 **(e) The plan has no bound of its own.** Standing tall on a board at 3 to 4 m/s with the full stick thrown from side to side every 1.25 s, the controller alone: the planned lean runs past 70° within seconds and never comes back while the ride lasts. In rides it all but never happens: of those that write the plan down the most at sea is 52.5° (Big 10), 43° in 48 rides of 16 s in three stances,
 and on flat water, pushed on purpose, one ride in 28 ran away and the surfer fell with it. A plan dropped once it passes 70° (`if (Math.abs(at[2]) > 70°) this.at = undefined`) cures the controller's case and can't touch any ride measured on the sea. Also a proposal.
+
+## 47. The port with the review's fixes, on the owner's new wave (registered 17:10 UTC, before any of the rides on that wave is read)
+
+Since 15:32 UTC the owner's game has `waterPicture=on` and the straight, held wave (`canyonLine=straight&canyonHold=on`). So the planned balance is judged against that game from here on, with the steady foam layer. The fixes ordered from the builder after section 46: the rise of (c), a plan dropped past 70°,
+no command and a fresh start on a tick whose command isn't a number, no rise left over from a ride that fell in the middle of one (Codex's point), and the rehearsal counted apart.
+
+Lines, written before the rides:
+
+1. **The same rides.** The fixed port gives (c)'s rides to the digit in every stance, and with its switches off the rides of before. Any difference has to be a ride one of the other fixes touches.
+2. **Crouch, steering from 0.8 s on the held wave**, 40° and 50° along it, four sets: down before 2 s no more than the own rise plus one, mean time up at least the gentle rise's, up after 8 s no fewer than `on`.
+3. **Turns and climbs on the held wave**, Crouch and Compress, the same four sets: balance falls no more than `on`'s 5 and 7 of 144 each, the paired heading at 2.5 s with a median of 0 or more, and at most 2 rides that last with `on` lost.
+4. **A stance pressed late**, 0.6 and 0.9 s after the stand, Big 4 and 10, turns and climbs: before 2 s no more than the own rise plus one. Not looked at in section 46.
+5. **The stability report on the owner's address** (`canyonHold=5`, since the tool starts its own sea): against `on` no ride that lasts falls and no group gets more balance falls (rule 9, lines 3 and 4).
+
+I expect 1 to 4 to hold, and 5 to miss its first half by some rides: on the old wave 112 → 128 lasted, and still some that lasted fell.
+
+**The steady foam alone, in the stability report on the old wave** (`&foamLayer=steady` on the address of 15 December, Big 1 to 3 and the test wave, 197 rides): 177 are the baseline's in every field, with 2 more that differ in the reserve alone. The other 18 are two waves of Big 3. On wave 10 five rides that fell at 1.7 to 1.9 s last
+(the foam's edge no longer jumps under the board), and on wave 12 all nine come off at half a second as before. On Big 2 wave 11 the signal to stand never comes with it, where all nine fell 0.4 s after the stand. So the foam layer causes no regression in the report, and 5 of the 16 rides that the four switches
+newly keep up there (112 → 128) are its work, not the balance's.
