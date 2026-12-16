@@ -219,7 +219,7 @@ export function attachPolicy(rider: object, policy: Policy): void {
   };
   if (policy.curved) attachCurved(rd.predictor, policy.curved, slopeNow, downNow);
   // The balance a probe may tell the truth to (`curved.told`), wherever a stance puts it.
-  if (policy.curved?.told) rd.learner = rd.predictor;
+  if (policy.curved?.told || policy.curved?.knocks || policy.curved?.plan?.after || policy.curved?.net) rd.learner = rd.predictor;
   if (policy.capBy) {
     const by = policy.capBy, inner = rd.predictor.tick as (...args: unknown[]) => number[];
     rd.predictor.tick = function (this: Any, ...args: unknown[]): number[] {

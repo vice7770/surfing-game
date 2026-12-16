@@ -112,6 +112,11 @@ export interface Curved {
    */
   plan?: { lean: number; cost: [number, number]; rate?: number; out?: 'own'; by?: [number, number]; after?: [number, number] };
   /**
+   * The senses are of now except for what the whitewater does to him: that reaches them 0.1 s late (`knock.ts`). `true`: what it did each tick, taken from two copies of the ride, with and without the
+   * foam; `word`: while the foam is on the board, all that the balance's own picture did not foresee (the game could reckon this one by itself). Each is carried on by the picture until it is felt.
+   */
+  knocks?: 'true' | 'word';
+  /**
    * A further set of the same terms, let in by how far the board points down the face: none of it level, all of it from `full` rad. Going down the face the hull rights itself harder than on the
    * flat water the picture was measured on, most of all just after the stand. `slow`: its own second set, let in with the law's as the board slows. `by`: `water`, the water's slope along the
    * heading; `deck`, what the feet feel, the board's nose below level, plus `trim` rad (a planing board rides that much nose-up on the water). Felt as late as the other senses.
@@ -241,12 +246,25 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
   /** The plan's place: the ten states it wants this tick. */
   let way: number[] | undefined;
   const use = c.use ?? ['filter', 'forecast', 'aim'];
-  p.tick = function (this: Any, sense: readonly number[], speed: number, depth: number, bankAsked: number, twistAsked: number, limits: Any, rail = 0): number[] {
+  // `knocks`: what the foam did in each of the last six ticks, newest last, and the picture's word for this tick's ten.
+  const hits: number[][] = []; let word: number[] | undefined;
+  p.tick = function (this: Any, senseNow: readonly number[], speed: number, depth: number, bankAsked: number, twistAsked: number, limits: Any, rail = 0): number[] {
+    let sense = senseNow;
     const d = c.read ? smoothed((v) => this.blend(v, depth, rail), speed) : this.blend(speed, depth, rail);
     const n = d.phi.length as number, q = d.c.length as number, N = given.late ?? (d.steps as number), ne = d.phiE.length as number;
     if (given.down) { noses.push(downNow!()); while (noses.length > N + 1) noses.shift(); }
     c = lawAt(given, speed, depth, given.down ? Math.max(0, Math.min(1, noses[0] / given.down.full)) : 0);
     const share = c.depth === undefined ? 1 : Math.max(0, Math.min(1, (depth - c.depth + 0.05) / 0.05));
+    const tenOf = (s: readonly number[], slide: number, l0: number, l1: number): number[] => [s[0] - s[5], s[1] - s[6], s[0], s[1], s[2] - s[4], slide, s[3], s[2], l0, l1];
+    if (given.knocks) {
+      const s = senseNow, has = tenOf(s, 0, 0, 0), hit = this.knock as number[] | undefined;
+      hits.push(hit ? (given.knocks === 'true' ? hit : word ? has.map((z, i) => (i === 5 || i > 7 ? 0 : z - word![i])) : new Array<number>(10).fill(0)) : new Array<number>(10).fill(0));
+      while (hits.length > 6) hits.shift();
+      let K = new Array<number>(10).fill(0);
+      for (const h of hits) { const was = K; K = h.map((z, i) => { let q = z; for (let j = 0; j < 10; j += 1) q += d.phi[i][j] * was[j]; return q; }); }
+      this.hidden = K;
+      sense = [s[0] - K[2], s[1] - K[3], s[2] - K[7], s[3] - K[6], s[4] - (K[7] - K[4]), s[5] - (K[2] - K[0]), s[6] - (K[3] - K[1]), ...s.slice(7)];
+    }
     if (this.estimate.length !== ne) this.estimate = new Array<number>(ne).fill(0);
     this.senses.push(sense.slice());
     if (this.senses.length > N + 1) this.senses.shift();
@@ -427,6 +445,10 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
     if (given.told?.log) this.used = { k: gains.map((r) => r.slice()), x: ref.x.slice(), u: ref.u.slice(), sent: u.slice(), at: [speed, depth, rail, bankAsked, twistAsked, b0, b1, sense[7] ?? 0, sense[8] ?? 0] };
     this.commands.push(u);
     if (this.commands.length > N + 1) this.commands.shift();
+    if (given.knocks === 'word') {
+      const act = tenOf(senseNow, e[5], e[8], e[9]), m = missing(c, act, speed, share);
+      word = (d.phi as number[][]).map((row, i) => { let s = d.gamma[i][0] * (u[0] + b0) + d.gamma[i][1] * (u[1] + b1) + m[i]; for (let j = 0; j < n; j += 1) s += row[j] * act[j]; return s; });
+    }
     this.sent[0] = u[0]; this.sent[1] = u[1]; this.bias[0] = b0; this.bias[1] = b1; this.ticks += 1;
     return this.sent;
   };

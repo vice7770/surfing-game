@@ -634,6 +634,7 @@ import { RIDER_SNAPSHOT, writeRiderSnapshot } from '../../../../src/wave/SurfZon
 import { SeaRecorder, SeaReplay, recordedWaves } from './seaRecord';
 import { Captive } from './captive';
 import { Linear, answered, preOf, rowOf } from './linear';
+import { Knocks } from './knock';
 import { Explore } from './explore';
 import { attachPolicy, pacePolicy, type Policy } from './policy';
 import { untold } from './told';
@@ -3016,12 +3017,12 @@ function organicMode(): void {
   };
   /** `SLIM=on`: one standing step of a ride, the angles as the `o` row's, deg; the speed as the `f` row's, m/s. */
   const slims = new Map<Rider, Slim>();
-  interface Slim { st: (number | null)[]; h: (number | null)[]; r: (number | null)[]; b: (number | null)[]; v: (number | null)[]; q: (number | null)[]; cm?: number[]; ch?: number[]; ah?: (number | null)[]; sl?: (number | null)[]; px?: (number | null)[]; pz?: (number | null)[]; ld?: (number | null)[]; an?: (number | null)[]; tw?: (number | null)[]; as?: (number | null)[]; phys?: number[][]; lf?: (number | null)[]; fo?: (number | null)[]; rk?: (number | null)[]; kn?: (number | null)[] }
+  interface Slim { st: (number | null)[]; h: (number | null)[]; r: (number | null)[]; b: (number | null)[]; v: (number | null)[]; q: (number | null)[]; cm?: number[]; ch?: number[]; ah?: (number | null)[]; sl?: (number | null)[]; px?: (number | null)[]; pz?: (number | null)[]; ld?: (number | null)[]; an?: (number | null)[]; tw?: (number | null)[]; as?: (number | null)[]; phys?: number[][]; lf?: (number | null)[]; fo?: (number | null)[]; rk?: (number | null)[]; kn?: (number | null)[]; kk?: (number | null)[][] }
   const placeSample = createWaterSample();
   const slimStep = (rider: Rider, steer: number, frame: WaveFrame): void => {
     const rd = rider.session.rider as Any, board = rider.session.board;
     let x = slims.get(rider);
-    if (!x) { x = { st: [], h: [], r: [], b: [], v: [], q: [], ...(rider.script.climb || rider.script.surf || rider.script.line ? { cm: [], ch: [] } : {}), ...(PLACEROW ? { ah: [], sl: [], px: [], pz: [] } : {}), ...(process.env.LOADROW === 'on' ? { ld: [], an: [], tw: [], as: [] } : {}), ...(process.env.PHYSROW === 'on' ? { phys: [] } : {}), ...(LEGROW ? { lf: [], fo: [], rk: [], kn: [] } : {}) }; slims.set(rider, x); }
+    if (!x) { x = { st: [], h: [], r: [], b: [], v: [], q: [], ...(rider.script.climb || rider.script.surf || rider.script.line ? { cm: [], ch: [] } : {}), ...(PLACEROW ? { ah: [], sl: [], px: [], pz: [] } : {}), ...(process.env.LOADROW === 'on' ? { ld: [], an: [], tw: [], as: [] } : {}), ...(process.env.PHYSROW === 'on' ? { phys: [] } : {}), ...(LEGROW ? { lf: [], fo: [], rk: [], kn: [] } : {}), ...(process.env.KNOCKROW === 'on' ? { kk: [] } : {}) }; slims.set(rider, x); }
     const side = qa.set(1, 0, 0).applyQuaternion(rd.heading);
     const up = qb.set(0, 1, 0).applyQuaternion(board.orientation);
     x.r.push(r(Math.atan2(up.dot(side), up.y) * DEG, 2));
@@ -3032,6 +3033,8 @@ function organicMode(): void {
     x.q.push(r(rd.balanceReserve, 3));
     x.st.push(r(steer, 3));
     if (x.lf && x.fo && x.rk && x.kn) { x.lf.push(r(rd.leg.force / (rd.mass * G), 2)); x.fo.push(r(-rd.leg.rest, 4)); x.rk.push(r(rd.rdClock, 3)); x.kn.push(r(rd.human.knees, 3)); }
+    // `KNOCKROW=on`: what the foam did in the step before to the roll's and the lean's rates, deg/s, and what of both the senses do not say yet.
+    if (x.kk) { const l = rd.learner as Any, k = l?.knock as number[] | undefined, q = l?.hidden as number[] | undefined; x.kk.push([k ? r((k[1] ?? 0) * DEG, 1) : null, k ? r((k[3] ?? 0) * DEG, 1) : null, q ? r(q[1] * DEG, 1) : null, q ? r(q[3] * DEG, 1) : null]); }
     if (x.ah && x.sl && x.px && x.pz) {
       const p = board.centerOfMass;
       const s = water.sampleAt(p.x, p.y, p.z, placeSample);
@@ -3068,6 +3071,10 @@ function organicMode(): void {
   };
   // The test pushes (`pulse.ts`, `PULSE=<json>`), only on a recorded sea.
   const linears = process.env.LINEAR && RIDE_SEA ? new Linear(Number(process.env.LINEAR), STEP, [water, sim, sim.solver, config]) : undefined;
+  // What the whitewater does to a rider each tick (`curved.knocks`), from the same water without its foam.
+  const clearWater = variants.some((v) => v.pol?.curved?.knocks) ? new PhysicalSurfWater(sim.solver, { ...(physical as Any).options, roller: undefined, aeration: undefined, feltFoam: false }) : undefined;
+  const knocks = clearWater ? new Knocks(clearWater, [water, physical, clearWater, sim, sim.solver, config]) : undefined;
+  const knocked = new Map<Rider, number[] | undefined>();
   const explores = process.env.EXPLORE && RIDE_SEA ? new Explore(Number(process.env.EXPLORE.split(',')[0]), Number(process.env.EXPLORE.split(',')[1] ?? 5), STEP, [water, sim, sim.solver, config]) : undefined;
   const captives = process.env.CAPTIVE && RIDE_SEA ? new Captive(Number(process.env.CAPTIVE), STEP, [water, sim, sim.solver, config]) : undefined;
   const pulses = PULSE && RIDE_SEA ? new Pulses(PULSE, STEP, [water, sim, sim.solver, config]) : undefined;
@@ -3187,6 +3194,10 @@ function organicMode(): void {
     }
     // How far the body has risen from the landing (`curved.plan.after`), 0 to 1.
     if (rider.v.pol?.curved?.plan?.after && learner) { const rd = session.rider as Any; learner.settled = standing && rd.phase === 'standing' ? Math.min(1, rd.phaseTime / Math.max(1e-6, rd.phaseDuration)) : 0; }
+    if (knocks && rider.v.pol?.curved?.knocks && learner && standing && session.rider.attached) {
+      learner.knock = knocked.get(rider);
+      knocked.set(rider, knocks.touches(session, water) ? (rider.v.pol.curved.knocks === 'true' ? knocks.of(session, input, water) : [1]) : undefined);
+    }
     if (toldAs && learner && standing && session.rider.attached) {
       learner.before = preOf(session); learner.loadNow = session.rider.legLoad;
       if ((toldAs.gains || toldAs.aim) && learner.ticks % (toldAs.every ?? 1) === 0) {
