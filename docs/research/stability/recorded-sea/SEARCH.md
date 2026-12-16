@@ -2264,3 +2264,27 @@ So as it is the hand hardly ever touches in a turn that goes well. It comes down
 4. no ride that lasts with `B0ta` falls, beyond 2.
 
 **What I expect:** line 2 and 3 easily, since the speed changes by about 0.15 m/s in 0.1 s on most rides. Line 1 is open: the aim and the gains still jump, and the foam really does take half the lift.
+
+### What the rides say (11:23 UTC; all ten seas, 448 rides, `tools/replay.py`, `tools/rule9.py`): two lines missed, it doesn't go on
+
+| line | asked | `B0ta` | `B0ta_rp` | |
+| --- | --- | --- | --- | --- |
+| 1. of the 14 rides that fall within 2 s with `B0ta` and not today, how many no longer do | 7 | – | **4** (and 1 new one) | **missed** |
+| 2. falls before 2 s + balance falls | no more than 123 | 104 + 19 | 101 + 20 = 121 | met |
+| 3. the heading by 2.5 s after the stand against today, 1 s and 2 s turns | no more than 1° behind `B0ta` | +9.2°, +8.2° | +8.3°, +8.2° | met, by that reading |
+| 4. rides that last with `B0ta` and fall with it | 2 at most | – | **4** (8 others newly last) | **missed** |
+
+- The edit itself changes nothing where it is switched off: 8 of 8 rides of sea 3 with `B0ta` on the new bundle are the same.
+- The 4 saved rides are all on sea 10 wave 1. On sea 3 wave 10 all five early falls stay, at the same moment to 0.03 s. There the foam takes the lift away and no forecast brings it back.
+- The middle of it is level: the mean ride 4.81 → 4.83 s, 29 rides longer by 0.3 s and 24 shorter. Balance falls in the 2 s turns go 10 → 7 of 112.
+- **So a forecast that remembers each tick is the right way to write it and no cure.** It can come along when the plan is rebuilt (section 7 of the consult log's table, D9). What is left at the foam's edge is the jump itself (`claude/foam-steps`) and the brace.
+
+## 41. The three pieces in the stability report, one by one (11:23 UTC)
+
+The port is `claude/water-picture` 41c1294e. All three together, 254 rides, against today's game: 52 readings better and 31 worse (`on` alone 17 and 1), balance falls 95 → 85 (87 with `on`), 16 rides newly last and 7 that last today fall. `tall` was then ridden by itself on the turns standing tall and in Crouch (Big 1 to 3, Medium 2 and 3, 104 rides that can be matched).
+
+- **Whose the 31 are:** the slower rise 23 (12 Snap, 5 Crouch, 3 standing tall on Medium, 3 straight on the test wave), `tall` 6, both together 1, and 1 was there with `on`.
+- **`tall` by itself,** 64 rides standing tall: 16 readings better and 9 worse, 6 rides newly last, 2 that last today fall (sea 2 wave 5, left and right, at 4.87 and 4.88 of the 5 s they are held), the mean ride 3.70 → 3.98 s. The 40 Crouch rides are the same in every reading.
+- **So the order is turned round:** `tall` can be offered by itself after `on`. The slower rise is held back: it saves the first second (section 34) and costs Snap. The orchestration's rule, the lean no deeper than the feet can hold, may take its place.
+- `?kneeEnd=release` doesn't show in this report, which has no pump in it.
+
