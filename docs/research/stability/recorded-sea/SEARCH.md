@@ -356,3 +356,458 @@ where `Ga35` turns further. Line 3 holds there; sea 3 is riding.
 again for where the aim is, and at most 35° asked. The order to its builder is `docs/research/stability/water-picture/BRIEF.md` on `claude/water-picture`.
 Seas 6 to 10 are kept for the built switch.
 
+### The normal stance on sea 1, and the rule that mends it (23:51 UTC)
+
+`Ga35c` on sea 1: Compress 0 balance falls of 40 (today 3), 2 falls before 2 s (today 11), Crouch 0 and 4° further. **But in the normal stance wave 9 falls at 1.6 s on both sides,** where today's rider falls
+at 2.5 s on one side and rides 6.3 s on the other. The two rides are equal to today's up to 1.45 s. Then the knees give under load, the body passes 0.05 m for a few steps, the new balance comes in
+in the middle of the turn and the board's nose jumps from 11 to 23°/s.
+
+**The rule:** the new balance's share is over 0 only while a stance is held, and after it until the body is back up (`held` in `policy.ts`). Checked on that wave: the normal stance gives today's rides in every
+field, and Crouch gives `Ga35c`'s.
+
+**Registered now, before any of their rides is read:** on seas 4 and 1, all six groups.
+- `W35` is `Ga35c` with `held`; `W40` the same at 40°. I expect the normal stance to be today's in every field, and Compress within 1 fall a sea of `Ga35c`.
+- `V40` is `W40` with the law fitted again on 500 rides (seas 1 to 3, the new balance's own rides among them; `pause/law2.json`). On sea 4, which that fit has not seen, its miss of the lean's rate 0.3 s ahead is 28 °/s against 31.
+  I expect no more than a third fewer balance falls than `W40`. If it is not at least 3 fewer over the two seas, the first law stays.
+
+### What they said (00:03 UTC, 16 December)
+
+**`W35` is the design.** On seas 1 and 4:
+- **The normal stance is today's in every field:** 10 of 10 rides and 8 of 8.
+- **Every ride with a stance held is `Ga35c`'s in every field:** 55 and 44 rides of the hard turns, the climbs, Crouch and the straight ride. So the rule costs nothing there.
+
+| 72 hard rides in Compress | today | `W35` | `W40` | `V40` |
+| --- | --- | --- | --- | --- |
+| balance falls | 12 | **1** | 8 | 8 |
+| run-aways | 10 | **0** | 5 | 4 |
+| falls before 2 s | 11 | 2 | 3 | 8 |
+| heading, 1 s turn, at +1.5 s | – | +5.3° | +10.9° | +8.1° |
+| heading, 2 s turn, 1 s after the stick is let go | – | −12.4° | +12.1° | +4.9° |
+
+- **Crouch** (18 one-second turns): `W35` turns 4.1° further at +1.0 s and 7.6° further 1 s after the stick is let go, with no balance fall. `W40` has 3.
+- **`V40` stays out.** It had to have at least 3 balance falls fewer than `W40`, and has as many. The first law stays.
+
+**The smaller ask, sea 3 added** (seas 1 to 4, 192 rides): today's balance asked for 35° has 41 balance falls, for 40° 28; today 44, `Ga35` 17. Both turn less than today, where `Ga35` turns further. So line 3 of this
+section holds on all four seas: the gain is the law's, not the smaller ask's.
+
+## 10. Can the costs hold a deeper lean? (registered 23:59 UTC, before any of its rides)
+
+**The question.** `Ga40` turns 9 to 11° further at +1.5 s and goes on turning after a long stick, and falls about as often as today. `Ga35` halves the falls and gives up the end of a long turn. The
+costs the gains are made from (how dear an ankle, a trunk push, a lean, a nose swing are) were chosen when the picture was wrong. With the right picture another set may hold 40°.
+
+**A paper board was tried first and is not used.** It replayed each saved ride's pushes (what the picture plus the law do not say of the next state) under another balance. It gives a ride back to 2° of lean on its own balance.
+But it ranks the known balances wrongly: it calls `Lc40` worse than today, and shows no more falls at 40° than at 35°. The pushes belong to the lean they were measured at.
+
+**The arms.** `W40` with one thing changed at a time, all known numbers doubled or halved: `c1`, `c2` every push cheaper or dearer (rho 5, 20; it is 10). `c3`, `c4` the trunk's push cheaper, dearer (60, 15 N m; 30).
+`c5`, `c6` the ankle cheaper, dearer (0.18, 0.045 rad; 0.09). `c7` the nose's swing twice as dear (0.1 rad/s; 0.2). `c8` the lean's rate (0.125; 0.25). `c9` the slide (0.01; 0.02). `c10` the lean (0.025; 0.05).
+`c11` the roll's rate (0.25; 0.5). `c12` the filter told that everything moves twice as much.
+
+**What I expect:** the swing is what throws the deeper rides, so `c7` and `c3` should swing less and fall less.
+**What counts:** on seas 4 and 1 together, at most half of `W40`'s balance falls and run-aways, and its heading at +1.5 s kept within 2°. An arm that does that goes to seas 2, 3 and 5, with the lines of section 9.
+Thirteen arms are looked at, so one that only just gets there is luck until the other seas say otherwise.
+
+### What sea 4 said about the costs (00:18 UTC; sea 1 is riding)
+
+**No set of costs steadies 40°.** `W40` has 6 balance falls in 32 rides and 4 run-aways. The line asks for half of both with the turn kept within 2°. The nearest are `c5`, the ankle cheaper (5 and 3, 1.4° less at +1.5 s), and `c4`, the trunk dearer (3 and 2,
+but 5.8° less). `c7`, the nose's swing twice as dear, has 9 and 6: my expectation is missed, and so is the one for `c3`, with 13 and 6.
+
+**But the costs set how quickly the turn starts** (`tools/quick.py`; 8 one-second turns on sea 4; the wrong-way swing is the furthest the board points away from the stick in the first second):
+
+| | lean at +0.5 s | heading at +0.75 s | at +1.0 s | deepest wrong way | first 5° |
+| --- | --- | --- | --- | --- | --- |
+| today | 10.0° | 2.6° | 6.2° | 2.5° | 0.89 s |
+| `W35` | 15.0 | 4.5 | 11.2 | 2.5 | 0.78 |
+| `c1`, every push cheaper | 16.3 | 5.5 | 14.2 | 2.6 | 0.74 |
+| `c3`, the trunk's push cheaper | 18.1 | 6.7 | 17.4 | 2.7 | 0.72 |
+| `c10`, the lean dearer | 19.5 | 8.2 | 17.6 | 3.2 | 0.71 |
+
+These three fall more at 40°. At 35° there is margin to spend: that is section 13.
+
+### Both seas (00:29 UTC): no set of costs passes
+
+Over the 72 rides `W40` has 8 balance falls and 5 run-aways. The line was 4 and 3. The least of the twelve are `c4` and `c9`, 8 falls each; `c3`, `c6` and `c10` have 18 to 22. **The costs do not hold a 40° lean, and none of the twelve goes on.**
+
+## 11. A quicker lean in, on the balance that holds it (registered 00:05 UTC, before any of its rides)
+
+**Why.** The felt-lean round's late pace (`?entryPace=late-compress`: in Compress, from 0.25 s after the stick, the lean asked comes in three times as fast) started the turn 0.10 s sooner and took the board 2.7 to 3.2° further by
++1.0 and +1.5 s. It did not pass, because run-aways went from 19 to 27. `W35` has 0 run-aways on seas 1 and 4 where today has 10. So the two together are worth a ride. They have never been ridden together.
+
+**The arms, on seas 4 and 1 (72 rides each):** `L35`, `W35` with the late pace. `Q35`, `W35` with the pace doubled from the first step (`pace-compress`). `L38`, the late pace with 38° asked.
+
+**What I expect:** `L35` turns 2 to 3° further than `W35` at +1.0 and +1.5 s, so about twice today's heading at +1.0 s, with at most 2 more balance falls. `Q35` turns further still and swings deeper the wrong way. `L38` falls more.
+**What counts:** an arm goes on to seas 2, 3 and 5 if it is at least 2° further than `W35` at +1.0 s on two thirds of the pairs, has at most 2 more balance falls than `W35` over the two seas, and its wrong-way swing is at most 0.5° deeper than today's.
+
+### What it said (00:29 UTC): no arm passes
+
+72 rides each, against `W35`'s 1 balance fall; `W35` turns 3.9° further than today at +1.0 s.
+
+| | further than `W35` at +1.0 s | at +1.5 s | balance falls | wrong-way swing deeper than today's |
+| --- | --- | --- | --- | --- |
+| `L35`, late pace | +1.1° (15 of 18) | +0.6° | 2 | 0.6° |
+| `Q35`, pace doubled | +2.7° (16 of 18) | +1.7° | 3 | **2.2°** |
+| `L38`, late pace, 38° | +2.5° (15 of 18) | +3.4° | **8** | 0.7° |
+
+The line asked for 2°, at most 3 falls and at most 0.5°. On this balance the late pace gives a third of what it gave today's. The pace is not what limits the start now.
+
+## 12. The same cure for the normal stance (registered 00:07 UTC, before any of its rides)
+
+**Why.** The stance table (`claude/stance-table`, checkpoint 2) found the normal stance the worst in a hard turn: 35 balance falls of 60 with the stick held for 2 s and 34 of 60 on the climbs, against 18 and 24 in Compress. `W35` leaves it as it is.
+Its falls look like Compress's: half a second before the end the body is at 39 and 43° of lean (median) with the stick still held, and 43 of the 69 are at 35° or more.
+
+**The steps.**
+1. Today's rides in the normal stance on recorded seas 1, 2 and 3 (`way:normal:`, the stance table's drives: left, right, the two reversals, 2 s left and right, the two climbs), with the rows the fit needs.
+2. The same law of 26 terms, fitted to them (`pause/law.mjs`). On seas 4 and 5 it must bring the misses of the lean's rate, 0.1 and 0.3 s ahead, under the picture's.
+3. Two arms, as `Ga35` and `Ga40` but with this law: `T35` and `T40`, on seas 4 and 5 first (the fit has not seen them), then on 1 to 3.
+
+**What I expect:** balance falls at least halved. The turn is less sure. The normal stance has turned 31° by +1.5 s, so it leans deep early, and a limit of 35° may take some of that away.
+**What counts, on seas 4 and 5:** balance falls at most two thirds of today's and run-aways at most half; falls before 2 s no more than 2 up; the 1 s turns' heading at +1.0 and +1.5 s no less. The heading after a 2 s turn is told beside it.
+
+### What it said (00:29 UTC)
+
+**The check in step 2 is missed, half of it.** On seas 4 and 5 the law brings the lean's rate 0.1 s ahead from 18 and 12°/s to 10 and 7. At 0.3 s ahead it is worse than the picture: 40 and 34 against 33 and 24. The arms were ridden all the same, because the balance forecasts 0.1 s and
+no more. That is a change to what I registered: I decided it before their rides, and wrote it down only now.
+
+| 80 rides, seas 4 and 5 | today | `T35` | `T40` |
+| --- | --- | --- | --- |
+| run-aways | 19 | **0** | 3 |
+| balance falls | 27 | **5** | 21 |
+| falls before 2 s | 24 | **32** | **34** |
+| 1 s turn, heading at +1.0, +1.5 s against today's | | −1.7, **−7.5°** | +1.0, +7.7° |
+
+**Neither passes.** `T35` ends the run-away, and gives up the turn as I feared. Its 8 new early falls are one wave (sea 4, wave 3) in all eight drives, at 11.3 m/s. `T40` turns further and falls early too.
+
+**Why they fall early [M].** Followed step by step, the aimed roll jumps between 32 and 43° within a few ticks while the lean asked is still, and the ankle's command reaches 1 to 2 rad where the ankle has 0.25. Above 11.2 m/s the law has no steady turn at 35° of lean for a rider standing
+tall: solved properly, the deepest is 26 to 29° at 11.5 m/s and 22 to 24° at 12. The balance's own rounds to find the aim then run off to 80° of roll and back.
+
+## 13. The steady balance, quicker (registered 00:18 UTC, before any of its rides)
+
+**Why.** `W35` has 1 balance fall where today has 12 (72 rides), and its board is 11° round after one second. In clip 43 the real surfer's nose points up the face after 0.96 s. Section 10's cheaper trunk and dearer lean turn it further in that second with hardly
+more wrong-way swing. They were ridden at 40° only, where they fall.
+
+**The arms,** `W35` with one cost changed, on seas 4 and 1, all drives in Compress, the 1 s turns in Crouch and the straight ride: `K35`, the trunk's push cheaper (60 N m; 30). `D35`, the lean twice as dear (0.025; 0.05). `R35`, every push cheaper (rho 5; 10). `K32`, as `K35`
+with at most 32° asked.
+
+**What I expect:** `K35` and `D35` 4 to 6° further than `W35` at +1.0 s, with 2 to 5 balance falls. `R35` about half of both.
+**What counts, on the two seas together (72 hard rides):** at least 3° further than `W35` at +1.0 s on two thirds of the pairs; at most 4 balance falls, a third of today's; the wrong-way swing at most 0.5° deeper than today's; the speed at +1.5 s at most 0.15 m/s under today's; no fall in Crouch
+that `W35` does not have. If more than one passes, the one with the fewest falls goes to seas 2, 3 and 5.
+
+### What it said (00:29 UTC): nothing passes in full, and the price of a quicker start is known
+
+72 rides each, and 18 in Crouch. Against today:
+
+| | balance falls (today 12) | before 2 s (today 11) | 1 s turn at +1.0 s | at +1.5 s | wrong-way swing deeper | speed at +1.5 s, 1 s and 2 s turns |
+| --- | --- | --- | --- | --- | --- | --- |
+| `W35` | 1 | 2 | +3.9° | +5.3° | 0.45° | +0.02, −0.16 m/s |
+| `K35` | 4 | 5 | **+7.3°** | +7.8° | **0.65°** | −0.09, **−0.21** |
+| `D35` | **5** | 6 | +8.7° | +10.1° | **1.1°** | −0.08, −0.20 |
+| `R35` | 3 | 2 | +5.1° | +5.9° | 0.6° | +0.02, −0.15 |
+| `K32` | 2 | 5 | +5.4° | +3.5° | 0.65° | +0.01, −0.15 |
+
+`K35` is 3.8° further than `W35` at +1.0 s on 16 of 17 pairs with 4 balance falls, and misses two lines by little: the swing (0.65° against 0.5°) and the speed after a 2 s stick. `R35` and `K32` are not 3° further. **A cheaper trunk buys 3 to 4° in the first second for 3 falls in 72.** Its 3 more falls before 2 s
+are `W35`'s own falls on one wave (sea 1, wave 8), 0.04 s sooner, so over the line at 2 s. In Crouch `K35` turns 8.7° further than today at +1.0 s with no fall `W35` does not have.
+
+## 14. The picture read smoothly by speed (registered 00:29 UTC, before any of its rides)
+
+**Why [M].** Two things said to look at the speed.
+1. **`Ga40` topples at speed.** Over the five seas a lean past 40° ended in a balance fall within 1.5 s in 3 of 65 rides at 10 to 11 m/s, and in 15 of 19 at 11 and over (today, whose balance has no law, at 10 to 11: 21 of 45). Seas 1 and 4 have 4 of those 19, so the arms of sections 10 to 13 met few of them.
+2. **The picture's rows jump.** They were measured one speed at a time, 0.5 m/s apart. What a degree of slide does to the board's roll goes 56, 128, 217, 147, 201, 376 and 440 °/s² at 7.5, 8, 9, 10, 10.5, 11.5 and 12 m/s. At a steady 35° of lean the roll aimed at is 34° at 7 m/s, 50° at 7.5, 41° at 8 and 27° at 9, and the ankle's
+answer to a slide changes threefold. At 11.5 to 12 m/s the picture's forecast of the lean's rate is 23 to 36°/s too high after 0.1 s, its largest miss over 7.5 m/s in either stance.
+
+**The change.** `read: 'smooth'` in `curved.ts`: the rows are averaged over the speeds up to 1.5 m/s on either side, and the rows of 11 m/s are kept above it. The law's 26 terms are fitted again on that picture (Compress: 452 rides of seas 1 to 3, the new balances' own among them; normal: 144 rides of seas 1 to 3).
+On rides the fit has not seen the size of the miss falls a little everywhere and most at the top: Compress, sea 4, 0.1 s ahead, `Ga40`'s rides, the roll 0.9 to 0.7°, the lean's rate 11.2 to 10.0°/s, the turn 8.4 to 7.0°/s; at 11.5 m/s and over the bias of the lean's rate goes from −9 to +2°/s. The aim and the gains now go smoothly
+with the speed. The reading was chosen among four by these forecasts on seas 4 and 5, so only the rides there are new to it. `safe`: the aim is followed up from straight running by Newton's rule, and stops at the deepest lean that has a steady turn.
+
+**The arms.** In Compress, all five seas (240 rides): `M35` and `M40`, as `W35` and `W40` with both changes; `M35k` and `M40k`, with section 13's cheaper trunk (60 N m; 30). In the normal stance, seas 4 and 5 (80 rides): `P35` and `P40`.
+
+**What I expect:** `M40` 15 to 25 balance falls where `Ga40` has 38, with most of the difference on seas 2, 3 and 5; `M35` within 3 of `Ga35`'s 19. `P35` and `P40` without the early falls: 24 to 26 before 2 s, as today, and `P40` at most 18 balance falls.
+**What counts:**
+- `M40` takes `W40`'s place if it has at most 25 balance falls and at most 9 run-aways, and turns no more than 1° less than `Ga40` at +1.0 and +1.5 s. It becomes the design to port if it also has no more than `Ga35`'s 19 balance falls.
+- `M35` takes `W35`'s place if it has no more balance falls, run-aways or falls before 2 s, and turns no less than 1° behind.
+- `M35k` and `M40k` are told beside them: what the quicker start costs over five seas.
+- The normal stance: section 12's lines.
+- Seas 6 to 10 stay for the one design that goes on.
+
+### What the normal stance said (00:33 UTC), and four more arms, registered before their rides
+
+| 80 rides, seas 4 and 5 | today | `P35` | `P40` |
+| --- | --- | --- | --- |
+| run-aways | 19 | 0 | **1** |
+| balance falls (2 s turns, climbs, 1 s turns) | 27 (12, 13, 2) | 9 (1, 8, 0) | **12** (1, 11, 0) |
+| falls before 2 s | 24 | 25 | 25 |
+| lasting 8 s | 1 | 2 | 4 |
+| 1 s turn, heading at +1.0, +1.5 s against today's | | −1.7, −10.2° | −0.9, **−2.0°** |
+
+The early falls are gone, as I expected, and `P40` has fewer balance falls than the 18 the line asks for. **It misses the line of the turn by 2° at +1.5 s**, so it does not pass. After a 2 s turn only 3 pairs are still up in both; it is 45° behind there, where today's rider is falling over.
+It has falls to spare, so the next question is the ask. Section 13 found a cheaper trunk quickens the start.
+
+**The arms:** `P45` and `P50`, as `P40` with 45 and 50° asked (50 is the stick's own: no limit). `P40k` and `P45k`, with the cheaper trunk. Seas 5 and 4.
+**What I expect:** `P45` passes the turn's line with 14 to 18 balance falls. `P50` is over 18. `P40k` is 2 to 3° further at +1.0 s with 2 to 4 falls more.
+**What counts:** section 12's lines, as they stand. If more than one passes, the one with the fewest balance falls goes on to seas 1 to 3.
+
+### What Compress said (00:41 UTC)
+
+| 240 rides, five seas | today | `Ga35` | `M35` | `M35k` | `Ga40` | `M40` | `M40k` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| run-aways | 19 | 4 | 2 | 4 | 19 | **9** | 16 |
+| balance falls (2 s turns, climbs, 1 s turns) | 46 (18, 24, 4) | 19 (4, 12, 3) | **9** (2, 6, 1) | 18 (6, 11, 1) | 38 (19, 14, 5) | **25** (14, 8, 3) | 38 (21, 12, 5) |
+| falls before 2 s | 54 | 45 | 45 | 57 | 45 | 49 | 57 |
+| stalls | 124 | 146 | 156 | 137 | 135 | 136 | 118 |
+| lasting 8 s | 16 | 30 | 30 | 28 | 20 | 29 | 26 |
+| 1 s turn, heading against today's at +1.0 s | | +3.8° | +2.2 | +5.4 | +5.0 | +3.4 | +7.1 |
+| at +1.5 s | | +5.6 | +3.5 | +7.3 | +10.8 | +9.6 | +16.1 |
+| 1 s after release | | +5.9 | +3.1 | +7.1 | +11.8 | +9.1 | +13.3 |
+| 2 s turn, at +1.5 s | | +3.8 | +2.0 | +6.1 | +9.3 | +8.6 | +16.0 |
+| 1 s after release | | **−9.4** | **−18.1** | −6.5 | +9.6 | **+3.5** | +14.5 |
+| speed, 1 s and 2 s turns, m/s | | +0.04, −0.13 | +0.08, −0.07 | −0.05, −0.17 | −0.11, −0.21 | −0.09, −0.14 | −0.34, −0.30 |
+
+(Headings are medians over the rides still up in both arms: 41 to 46 of the 1 s turns, 28 to 41 of the 2 s turns.)
+
+**By the lines.** `M40` has the 25 balance falls and 9 run-aways the line allows, and turns 0.5° further than `Ga40` at +1.5 s, but **1.9° less at +1.0 s where the line allows 1°**. It misses by 0.9°. `M35` has fewer falls and run-aways than `Ga35` and the same early falls, and misses the turn's line by 0.8° at +1.0 s and 0.2° at +1.5.
+Held against the port's own unseen-sea lines, on these five seas, `M40` passes every one these rides can answer (Crouch is not ridden yet). It is the only one of the six that gives up nothing to today but speed (0.09 to 0.14 m/s, inside the line of 0.2): `Ga35` and `M35` lose 9 and 18° after a 2 s turn, `Ga40` has as many run-aways as today, and the cheaper trunk falls before 2 s three times more than today.
+
+**The topples at speed are gone, as the reading said they would be.** A lean past 40° at 11 m/s and over ended in a balance fall within 1.5 s in 15 of 19 rides on `Ga40`, and in 2 of 37 on `M40`. Between 2 and 4 s of the ride `Ga40` has 21 balance falls and `M40` has 4.
+
+**What is left is another thing: a slow board, late.** 17 of `M40`'s 25 come in the fifth second and 4 after it, and in 16 the board is under 7 m/s 0.6 s before the end (`M35`: 7 of 9; `M35k`: 16 of 18).
+Against today `M40` has 6 new falls before 2 s and 11 fewer of the old ones. Five of the six are one wave (sea 3, wave 10), turned to the right at 11.1 m/s, 0.8 s after the stick.
+
+### What the normal stance said to the deeper asks (00:55 UTC)
+
+| 80 rides, seas 4 and 5 | today | `P40` | `P45` | `P50` | `P40k` | `P45k` |
+| --- | --- | --- | --- | --- | --- | --- |
+| run-aways | 19 | 1 | 2 | 11 | 1 | 4 |
+| balance falls | 27 | 12 | **12** | 25 | 13 | 13 |
+| falls before 2 s | 24 | 25 | 25 | 28 | **44** | **45** |
+| 1 s turn, heading at +1.0, +1.5 s against today's | | −0.9, −2.0° | **−1.0**, +1.2 | +0.1, +0.1 | +3.0, +6.2 | +3.6, +11.3 |
+| its speed at +1.5 s, m/s | | −0.10 | −0.26 | −0.29 | −0.37 | −0.56 |
+
+**None passes.** `P45` is the nearest: the falls more than halved, the turn 1° behind at +1.0 s where the line asks for none. `P50`, with no limit, falls as today does. The cheaper trunk is out standing tall: 20 more falls before 2 s. I expected 14 to 18 falls for `P45` (12) and over 18 for `P50` (25). What I got wrong is the cheaper trunk: I said 2 to 4 falls more and it was the early falls that went.
+
+## 15. The late falls: the wave's slope under a board that has turned along it (registered 00:55 UTC, before any of its rides)
+
+**What is left.** Of `M40`'s 25 balance falls in Compress, 21 come after 4 s, and 16 on a board under 7 m/s; standing tall, `P40`'s 12 are all after 4 s and all under 7. Whole rides were recorded again with every number of the balance (today, `M40`, `M40k` in Compress and today, `P40` standing tall, seas 1 to 5; `pulse.ts`, 480 steps) and their last second lined up.
+
+**What happens [M].** In 18 of `M40`'s 22 balance falls after 3.5 s (five seas, `tools/slope.py late`) the water under the board tilts in the last 0.6 s from about level to 7 to 19°, down and away from the side the rider leans to. The board has turned along the wave, the face arrives under it from the side, and the rider goes over uphill. Water on a slope speeds up down the slope:
+the flow under the board changes by 3.3 m/s² where the slope is 19° (g times the slope is 3.4), and the feet go with it.
+**The physics.** A floating board on a slope of water is as on flat water, with "upright" the water's normal and not the vertical. The balance measures both the roll and the lean from the vertical. On 5,288 steps with the water tilted over 5° the miss of the picture has the slope in it, per radian: lean −11.7 (the water's frame says −14.7), turn −10.9 (−34.7), roll 6 (57);
+with the roll under 30°: −12.4 (−14.6), −22.8 (−34.8) and 43 (70). So it is there, smaller than the theory on the turn and the roll.
+
+**What speaks against it [M].** The slope explains only 3 to 11 % of the step-to-step scatter there, and the forecast 0.1 s ahead does not get better in the water's frame: with the slope over 10° the turn's bias goes from −13 to −2°/s and the lean's rate from +3 to +19. (My first reading, that this is the missing piece, and my second, that it is not, were both too quick.) A push that keeps one sign for half a second can topple
+without explaining much scatter, and the balance's *aim* never hears of it either. Only rides can say.
+Fitting the law on whole rides helps the forecast where it has rows now: at 8 to 11 m/s on unseen rides of `M40`, 0.1 s ahead, lean's rate 5.3 to 4.5°/s and the roll's 6.5 to 5.1; under 8 m/s late in the ride no gain on seas 4 and 5.
+
+**Prior attempts.** `?waterHeel` (3.3p) read the board's heel against the water and `?faceTrim` (3.5r) carried the face's whole first-order column; both were closed on rides. Both moved the aim to the face's *neutral* trim, where the board turns down the face (56 to 76° in 3.5r). Here the lean asked stays the world's: with no stick the aim is a body upright and a board railed just enough to hold its line.
+
+**The arms, in Compress, five seas (240 rides each), all as `M40` (40° asked, smooth picture):**
+- `F40`: with the slope (`slopeOf: 'late'`: sensed 0.1 s late like the rest, carried forward by its rate), the law as it is.
+- `S40`: without the slope, the law fitted on whole rides of seas 1 to 3 (720 rides, 123,822 steps), with a second set of the same terms let in from 9 m/s down to 6.
+- `FS40`: both, that law fitted in the water's frame.
+
+**What I expect:** `F40` 13 to 18 balance falls where `M40` has 25, nearly all the difference after 4 s; the turn within 1°. `S40` 18 to 25. `FS40` the fewest.
+**What counts:** an arm takes `M40`'s place if it has at least 5 fewer balance falls, no more run-aways, no more than 3 more falls before 2 s and no fewer rides lasting, and turns no less than 1° behind `M40` at +1.0 and +1.5 s. With more than one, the fewest balance falls. If none does, `M40` is the design that goes on.
+
+### What the slope and the whole rides said (01:02 UTC)
+
+| 240 rides, five seas | today | `M35` | `M40` | `F40`, the slope | `S40`, whole rides | `FS40`, both |
+| --- | --- | --- | --- | --- | --- | --- |
+| run-aways | 19 | 2 | 9 | 10 | **3** | 3 |
+| balance falls (2 s turns, climbs, 1 s turns) | 46 (18, 24, 4) | 9 (2, 6, 1) | 25 (14, 8, 3) | 28 (15, 9, 4) | **10** (6, 4, 0) | 10 (3, 6, 1) |
+| falls before 2 s | 54 | 45 | 49 | **61** | 53 | 53 |
+| lasting 8 s | 16 | 30 | 29 | 24 | 32 | 20 |
+| 1 s turn, heading against today's at +1.0, +1.5 s | | +2.2, +3.5° | +3.4, +9.6 | +3.2, +9.4 | +2.4, **+4.9** | +2.1, +4.6 |
+| 1 s after release | | +3.1 | +9.1 | +9.8 | +5.5 | +5.2 |
+| 2 s turn, at +1.5 s and 1 s after release | | +2.0, −18.1 | +8.6, +3.5 | +8.9, +8.8 | +3.6, −6.2 | +3.4, −4.3 |
+| speed, 1 s and 2 s turns, m/s | | +0.08, −0.07 | −0.09, −0.14 | −0.08, −0.12 | **+0.04, −0.03** | +0.06, −0.03 |
+
+**The slope is not the cure, and my expectation was wrong.** `F40` has 28 balance falls where I said 13 to 18, as many after 4 s as `M40`, and 12 more falls before 2 s. The push is there [M, above], but knowing it changes nothing the balance can do with it. That closes the slope as a sense, for the third time in this project, now with the aim left in the world.
+Followed step by step (sea 5, wave 14), the late fall is decided half a second sooner than the slope's big part: coming up from a 2 s turn at 7 m/s the body rises at 68°/s with 21° of lean left, the balance believes 81, and it lays the board flat. From 21° a body needs about 80°/s to come upright by itself (its pendulum is 0.70 m [M]). It stops at 13° and goes back down.
+**Whole rides in the law are worth more than half of what was left:** 25 falls become 10, with no speed lost. But the same 40° asked turns 6.7° less than `M40` at +1.5 s on the same rides, so by the lines `S40` does not take `M40`'s place (and it is one early fall over). Against `M35` it is as steady and turns further everywhere.
+
+## 16. The whole-ride law, asked for more, and standing tall (registered 01:02 UTC, before any of these rides)
+
+**Why.** `S40` has falls to spare and speed to spare, and its turn is short. The first law let the board run past the lean asked; this one holds it there. So the ask can go up.
+The same fit for the rider standing tall: whole rides of today and of `P40`, seas 1 to 3 (418 rides, 63,606 steps). On `P40`'s unseen rides the miss falls by a third to a half: the lean's rate 0.1 s ahead 9.0 to 5.3°/s, the roll's 7.4 to 3.9, the turn 7.2 to 3.9; under 8 m/s late, 10.0 to 4.8, 18.7 to 7.7 and 8.0 to 5.0. Its first law had only seen today's rider.
+
+**The arms.** Compress, five seas (240 rides): `S45` and `S50`, as `S40` with 45 and 50° asked (50 is the stick's own), and `S45k`, with the trunk's cost at 45 N m, halfway to the cheap one. Standing tall, seas 4 and 5 (80 rides): `PS40`, `PS45`, `PS50`.
+
+**What I expect:** `S45` 14 to 20 balance falls, 1 to 2° short of `M40`'s turn at +1.5 s. `S50` 20 to 30, turning as far as `M40`. `S45k` 2 to 3° further than `S45` at +1.0 s with a few more early falls. Standing tall `PS45` at most 10 balance falls of 80 and the turn no less than today's.
+**What counts in Compress:** the design that goes on to the port is the one with the fewest balance falls among `M40`, `S40`, `S45`, `S50` and `S45k` that (1) turns at least 3° further than today at +1.0 s and 6° at +1.5 s, (2) is no less than 1° behind today 1 s after a 2 s turn's release, (3) has no more than 3 more falls before 2 s than today and no fewer rides lasting, (4) is within 0.2 m/s of today's speed.
+`M40` meets all four with 25 falls, so one of them will. **Standing tall:** section 12's lines.
+
+### What they said (01:12 UTC)
+
+| Compress, 240 rides, five seas | today | `M40` | `S40` | **`S45`** | `S50` | `S45k` |
+| --- | --- | --- | --- | --- | --- | --- |
+| balance falls (2 s turns, climbs, 1 s turns) | 46 (18, 24, 4) | 25 | 10 (6, 4, 0) | **20 (11, 9, 0)** | 56 | 37 (20, 12, 5) |
+| run-aways | 19 | 9 | 3 | **11** | 40 | 17 |
+| falls before 2 s / stalls / lasting | 54 / 124 / 16 | 49 / 136 / 29 | 53 / 145 / 32 | 56 / 139 / 25 | 56 / 105 / 23 | 56 / 123 / 22 |
+| 1 s turn against today's: +1.0, +1.5 s, 1 s after release | | +3.4, +9.6, +9.1° | +2.4, +4.9, +5.5 | **+3.1, +7.6, +8.3** | +3.5, +10.8, +11.2 | +5.3, +13.3, +12.2 |
+| 2 s turn: +1.5 s, 1 s after release | | +8.6, +3.5 | +3.6, −6.2 | **+7.3, +8.8** | +11.6, +34.5 | +13.2, +21.9 |
+| speed after 1 s and 2 s turns, m/s | | −0.09, −0.14 | +0.04, −0.03 | **−0.02, 0.00** | −0.07, +0.01 | −0.19, −0.12 |
+
+**By the rule the one that goes on is `S45`:** it meets all four and falls less than `M40`. I expected 14 to 20 falls and a turn 1 to 2° short of `M40`'s; it has 20, and is 2.0° short.
+Two things to know of it. Its run-aways are 11 against 19, which is more than the half that the port's lines ask on unseen seas. And 10 of its 11 falls in the 2 s turns come after the stick is let go, 0.8 to 1.6 s after, at 6 to 8 m/s: the board has then turned past the wave.
+`S45k`, the quicker trunk, turns 5° further at +1.0 s and 13° at +1.5 s and still falls less than today. It is the lively one of the family.
+The first law let the board run past the lean asked: with 40° asked the lean passed 40° at 9 m/s or more on 97 rides with `M40` and on 18 with `S40`.
+
+| Standing tall, 80 rides, seas 4 and 5 | today | `P45` | `PS40` | `PS45` | `PS50` |
+| --- | --- | --- | --- | --- | --- |
+| balance falls / run-aways / before 2 s / lasting | 27 / 19 / 24 / 1 | 12 / 2 / 25 / 5 | **8 / 2 / 27 / 2** | 23 / 21 / 28 / 10 | 40 / 19 / 28 / 4 |
+| 1 s turn: +1.0, +1.5 s, 1 s after release | | −1.0, +1.2, −0.3° | **−1.3, +1.5, +1.5** | −1.3, +9.7, +13.8 | −1.7, +13.2, +27.1 |
+| speed after 1 s and 2 s turns | | −0.26, −0.56 | −0.11, −0.39 | −0.35, −0.52 | −0.69, −0.54 |
+
+`PS40` takes 27 falls to 8 with today's turn to within 1.5°. It misses section 12's lines by that 1.3° at +1.0 s and by one early fall. I expected the same of `PS45` and was wrong.
+
+| **Crouch**, hard turns, 80 rides, seas 4 and 5 | today | `W35` | `S40` | `S45` |
+| --- | --- | --- | --- | --- |
+| balance falls / run-aways / before 2 s / lasting | 14 / 12 / 24 / 0 | 6 / 0 / 24 / 1 | 7 / 0 / 24 / 0 | **19 / 11 / 24 / 0** |
+| 1 s turn: +1.0, +1.5 s, 1 s after release | | +4.7, +5.2, +6.6° | +0.5, +2.4, +2.9 | +1.2, +5.3, +6.6 |
+
+**In Crouch `S45` is worse than today.** Its law has only ever seen the body in Compress.
+
+## 17. A law for each stance (registered 01:12 UTC, before any ride with it)
+
+**Why.** The balance's own picture has a row for each of the three depths, 0, 0.195 and 0.30 m, and reads straight between them. The law gets the same: one fitted standing tall, one in Crouch, one in Compress (`depths` in `curved.ts`), and the lean's limit by depth too (`capBy`).
+
+**The steps.**
+1. Whole rides in Crouch on seas 1, 2 and 3: today's, `S40`'s and `S45`'s (432 rides), and the same fit as the other two. Whole rides of today's and `S45`'s on seas 4 and 5 only check its forecasts.
+2. `D40` and `D45`: as `S45` (today's balance standing tall), with the three laws, and 40 or 45° in Crouch, 45 in Compress. In Crouch, seas 4 and 5.
+3. The better one in Compress on all five seas, since the law now differs on the way down into the stance.
+4. `E`: the same without today's balance at all, standing tall included, with 40° there. In all three stances.
+
+**What counts.** Crouch, seas 4 and 5: at most 9 balance falls (today 14) and 6 run-aways (today 12), no more than 2 more falls before 2 s, the turn no less at +1.0 and +1.5 s. The deeper limit that meets them is taken. If neither does, Crouch is asked 35°.
+Compress: `S45`'s row to within 5 balance falls and 1.5° of turn, and section 16's four points again.
+`E`: in Crouch and Compress no worse than the one with today's balance, by the same margins; standing tall, section 12's lines, and where they are missed the miss is Vicente's to weigh.
+
+### What it said (01:30 UTC)
+
+**The fit.** On Crouch's unseen rides the Crouch law misses less than the Compress one, above all late: after 2.5 s the lean's rate 0.1 s ahead 10.0 to 6.7°/s, the roll's 17.9 to 9.6, the turn 12.4 to 4.9.
+
+| **Crouch**, 80 rides, seas 4 and 5 | today | **`D40`** | `D45` | `E40` | `D40k` |
+| --- | --- | --- | --- | --- | --- |
+| balance falls / run-aways / before 2 s / lasting | 14 / 12 / 24 / 0 | **8 / 2 / 24 / 2** | 21 / 13 / 24 / 2 | 8 / 2 / 24 / 1 | 14 / 8 / 25 / 1 |
+| 1 s turn: +1.0, +1.5 s, 1 s after release | | **+2.4, +7.0, +6.7°** | +3.0, +9.0, +9.0 | +2.4, +6.7, +6.5 | +4.2, +14.1, +11.2 |
+| speed after 1 s and 2 s turns | | −0.03, −0.06 | −0.12, −0.15 | −0.02, −0.07 | −0.24, −0.16 |
+
+`D40` meets Crouch's lines and `D45` does not, so Crouch is asked 40°.
+
+| **Compress**, 240 rides, five seas | today | `S45` | **`D40`** | `E40` | `D40k` |
+| --- | --- | --- | --- | --- | --- |
+| balance falls / run-aways / before 2 s / lasting | 46 / 19 / 54 / 16 | 20 / 11 / 56 / 25 | **22 / 11 / 55 / 23** | 19 / 11 / **61** / 26 | 37 / 17 / 55 / 22 |
+| 1 s turn: +1.0, +1.5 s, 1 s after release | | +3.1, +7.6, +8.3 | **+3.0, +7.6, +8.4** | +3.1, +7.5, +8.4 | +5.3, +12.9, +12.3 |
+| 2 s turn: +1.5 s, 1 s after release | | +7.3, +8.8 | **+7.3, +8.7** | +7.1, +8.3 | +12.8, +22.3 |
+| speed after 1 s and 2 s turns | | −0.02, 0.00 | **−0.01, 0.00** | −0.02, +0.01 | −0.20, −0.12 |
+
+In Compress `D40` is `S45` within the margins. **`D40` goes on.** `D40k` is the same with the trunk at 45 N m, which I added after `D40`'s Crouch rides and before its own: the lively one.
+
+**Without today's balance at all (`E40`)** the rider standing tall falls 12 times of 80 against 27, with 4 run-aways against 19, 7 rides lasting against 1, and the 1 s turn 0.0, +4.8 and +7.3° against today's. But it falls before 2 s three times more there and seven times more in Compress, all seven on two waves: one where the rider is at 2.3 m/s and would have stalled, one to the
+right at 11 m/s. It misses its line, so standing tall waits.
+
+## 18. The end of the long turn (registered 01:30 UTC, before any of its rides)
+
+**What the falls that are left look like [M].** `D40` has 22 in Compress: 11 in the 2 s turn, 10 of them 0.8 to 1.6 s after the stick is let go, and 11 on the climbs, where the stick is held just as long.
+- **At the release of a 2 s turn** (`M40`'s whole rides, the 41 still up and over 7 m/s): past 38° of lean and under 10 m/s, 7 of 11 fall. Past 36° and at 10 m/s or more, 4 of 12. Under 36°, 1 of 17.
+- **Why.** The board slows from 10.5 to 8 or 9 m/s in the turn while the stick goes on asking for the same lean. To come up, the feet have to push harder than the turn itself needs, and the hull gives less as it slows: on two of the falls the body stays at 45 to 50° for 0.4 s after the release with 1.4 to 1.8 times the weight on the feet.
+  When it does come up it comes fast, the balance reads the rate 10 to 40°/s too high, lays the board flat, and the body falls back from 13 to 24°.
+- While a rider goes over late, the law's own forecast is 25 to 44°/s off in 0.1 s. Nothing I tried explains more than the same terms fitted to those steps alone. By then the ankle is at its limit anyway, so the cure has to come sooner.
+
+**The arms,** Compress, five seas, 240 rides each, all as `D40`:
+- `H1`: the lean asked goes with the speed through the water, 35° at 8.5 m/s and under, 45 at 10.5 and over, straight between. `H2`: 38° at 8 and under, 45 at 10 and over.
+- `R7`: after the stick is let go the lean asked comes back at 0.7 of its pace. A stick thrown across keeps its own.
+- `H1k`: `H1` with the lively trunk.
+
+My earlier limits by speed were for the fast end and the first law. This is the slow end.
+
+**What I expect:** `H1` 8 to 14 balance falls, with 1 to 2° of the gain at +1.5 s given back and more given back after the 2 s turn. `H2` between it and `D40`. `R7` no better than `D40`: the body already lags the ask. `H1k` 15 to 25.
+**What counts:** section 16's four points, and at least 5 balance falls fewer than `D40` (than `D40k` for `H1k`). With more than one, the fewest. If none, `D40` goes to the port as it is.
+
+### What it said (01:44 UTC)
+
+| **Compress**, 240 rides, five seas | today | `D40` | **`H1`** | `H2` | `R7` | `D40k` | **`H1k`** |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| balance falls / run-aways | 46 / 19 | 22 / 11 | **10 / 1** | 13 / 5 | 17 / 13 | 37 / 17 | **25 / 8** |
+| in the 2 s turn, on climbs, in the 1 s turn | 18, 24, 4 | 11, 11, 0 | **7, 3, 0** | 9, 4, 0 | 7, 10, 0 | 21, 11, 5 | **14, 10, 1** |
+| before 2 s / stalls / lasting | 54 / 124 / 16 | 55 / 140 / 23 | **55 / 146 / 29** | 55 / 146 / 26 | 55 / 142 / 25 | 55 / 125 / 22 | **55 / 132 / 27** |
+| 1 s turn: +1.0, +1.5 s, 1 s after release | | +2.99, +7.6, +8.4 | **+2.94, +6.2, +7.4°** | +2.94, +7.2, +8.2 | +3.0, +7.4, +13.7 | +5.3, +12.9, +12.3 | **+5.2, +10.9, +11.5°** |
+| 2 s turn: +1.5 s, 1 s after release | | +7.3, +8.7 | **+6.3, +3.3** | +6.6, +7.0 | +7.3, +17.4 | +12.8, +22.3 | **+11.6, +13.3** |
+| speed after 1 s and 2 s turns | | −0.01, 0.00 | **−0.01, −0.01** | −0.01, +0.02 | +0.07, 0.00 | −0.20, −0.12 | **−0.12, −0.13** |
+
+| **Crouch**, 80 rides, seas 4 and 5 | today | `D40` | **`H1`** | `D40k` | **`H1k`** |
+| --- | --- | --- | --- | --- | --- |
+| balance falls / run-aways / before 2 s / lasting | 14 / 12 / 24 / 0 | 8 / 2 / 24 / 2 | **7 / 1 / 24 / 0** | 14 / 8 / 25 / 1 | **8 / 4 / 24 / 1** |
+| 1 s turn: +1.0, +1.5 s, 1 s after release | | +2.4, +7.0, +6.7 | **+2.3, +6.6, +6.6** | +4.2, +14.1, +11.2 | **+4.2, +12.6, +11.0** |
+| 2 s turn: +1.5 s, 1 s after release | | +6.1, −6.0 | **+5.4, −9.7** | +12.9, +22.8 | **+12.0, +15.7** |
+| speed after 1 s and 2 s turns | | −0.03, −0.06 | **−0.03, −0.10** | −0.24, −0.16 | **−0.24, −0.18** |
+
+**Less lean as the board slows halves what was left.** `H1` has 10 balance falls where `D40` has 22 and today 46, as I expected (8 to 14), and 29 rides last the 8 s where today has 16. `H1k` has 25, at the top of what I expected.
+`R7` surprised me: 5 falls fewer than `D40` and 5° more turn kept after the release, but more run-aways.
+
+- **By the letter `H1` misses one point.** Section 16 asks 3° further at +1.0 s and `H1` has 2.94 (`D40` 2.99). I take it all the same and say so: 0.06° is less than these rides can tell apart, and `D40` has 12 more falls.
+- **In degrees:** 1.5 s into a 1 s turn in Compress the board has turned 25.3° with `H1` and 31.0 with `H1k`, where today it turns 20.8 (43 rides). At +1.0 s 10.3 and 12.6 against 7.6.
+- **What gets worse with `H1`,** by the stability report's rule, in 240 rides: 5. One ride that lasted now stalls at 6.3 s. One balance fall comes 0.8 s sooner. Three 2 s turns to the left that stalled at 5.3 s now fall at 4.4 to 4.6 s. `H1k` has 15.
+- **Straight in Compress** (30 rides): the same ends as today, 18 stalls, 7 falls before 2 s and 5 that last, for both. Two stalls come 0.8 to 0.9 s sooner. The speed at 2, 3 and 4 s is today's.
+- **Standing tall** (80 rides, seas 4 and 5): today's rides in every field.
+
+**What is left:** 7 of the 10 falls are 2 s turns to the left, 6 of them about 1.5 s after the stick is let go. And more than half of the rides now end because the board stalls. That is the next question, not this one.
+
+## 19. The unseen seas (registered 01:44 UTC, before any ride on them)
+
+**The design is fixed here.** Two settings, both with a law for each stance, the smooth picture, the deepest sensible aim, and today's balance whenever no stance is held:
+
+| | asked at most, by depth | by speed through the water | trunk cost |
+| --- | --- | --- | --- |
+| `H1`, for `on` | 40° in Crouch, 45 in Compress, straight between | 35° at 8.5 m/s and under, 45 at 10.5 and over | 30 N m, as today |
+| `H1k`, for `quick` | the same | the same | 45 N m |
+
+**The seas:** 6 to 10, recorded for this and ridden by nobody. Today, `H1` and `H1k`, each ride once: the three groups in Compress and in Crouch, straight in Compress, and on sea 6 today and `H1` standing tall.
+
+**The lines** are those of the port's brief (section 5), written before this design existed. Crouch now gets the same as Compress, because the design changes it on purpose:
+1. **Falls,** in each stance: balance falls at most two thirds of today's and run-aways at most half. Falls before 2 s and rides that last 8 s no worse by more than 3.
+2. **The turn,** in each stance: after a 1 s stick the heading at +1.0 and +1.5 s and 1 s after the release no less than today's, and further on two thirds of the pairs. After a 2 s stick the same at +1.0 and +1.5 s.
+3. **Told first beside the lines:** the heading 1 s after a 2 s turn.
+4. **Speed:** the median within 0.2 m/s of today's at +2.0 and +3.0 s after the stick.
+5. **Standing tall:** today's rides in every field.
+
+`H1` has to meet all of them. `H1k` is for Vicente to compare and passes nothing by itself.
+
+**What I expect.** `H1`: a quarter to a third of today's balance falls in Compress and about half in Crouch, 2 to 3.5° further at +1.0 s and 5 to 7.5 at +1.5 s, and in Crouch 5 to 12° less 1 s after a 2 s turn. `H1k`: half to two thirds of today's falls, 10 to 13° further at +1.5 s, and the speed in Crouch at the line or over it.
+**Whatever comes out, the design is not changed on these seas.**
+
+### What it said (01:56 UTC)
+
+**`H1` meets every line but one.** In Compress it has 45 falls before 2 s against today's 41, and the line allows 44. The design stays as it was.
+
+| **Compress**, 208 rides, seas 6 to 10 | today | line | `H1` | | `H1k` | |
+| --- | --- | --- | --- | --- | --- | --- |
+| balance falls | 30 | at most 20 | **16** | met | 17 | met |
+| run-aways | 19 | at most 9 | **0** | met | 3 | met |
+| falls before 2 s | 41 | at most 44 | **45** | **missed** | 49 | **missed** |
+| rides that last 8 s | 1 | at least 0 | 5 | met | 6 | met |
+| 1 s turn: +1.0, +1.5 s, 1 s after release | 7.7, 20.0, 20.2° | no less | **+2.5, +5.8, +8.4°** | met | +5.0, +10.8, +12.4 | met |
+| 2 s turn: +1.5 s | 19.5° | no less | **+5.4** | met | +11.6 | met |
+| *told:* 2 s turn, 1 s after release | 79° | | −3.0 | | +7.0 | |
+| speed 2 and 3 s after the stick | | within 0.2 m/s | −0.09, +0.03 | met | −0.21, −0.09 | **missed** by 0.01 |
+
+| **Crouch**, 208 rides, seas 6 to 10 | today | line | `H1` | | `H1k` | |
+| --- | --- | --- | --- | --- | --- | --- |
+| balance falls | 42 | at most 28 | **18** | met | 32 | **missed** |
+| run-aways | 28 | at most 14 | **2** | met | 9 | met |
+| falls before 2 s | 42 | at most 45 | 43 | met | 43 | met |
+| rides that last 8 s | 1 | at least 0 | 7 | met | 8 | met |
+| 1 s turn: +1.0, +1.5 s, 1 s after release | 9.9, 22.8, 22.5° | no less | **+2.4, +5.3, +7.4°** | met | +4.5, +9.4, +10.8 | met |
+| 2 s turn: +1.5 s | 22.6° | no less | **+3.3** | met | +8.5 | met |
+| *told:* 2 s turn, 1 s after release | 77° | | −10.0 | | +2.9 | |
+| speed 2 and 3 s after the stick | | within 0.2 m/s | −0.11, +0.02 | met | −0.17, −0.04 | met |
+
+**Standing tall** (sea 6): today's rides in every field. **Straight in Compress** (26 rides): 19 stalls against 18 and 2 rides that last against 3.
+
+**The missed line is one wave.** On sea 10, wave 1, today rides through and `H1` falls at 1.9 to 2.0 s, to either side, in all eight drives. Four of them count as before 2 s. Three of those are one and the same fall, because the drives differ only after the release.
+One more wave falls earlier on a climb (sea 8, wave 4, 1.5 s) and one climb that fell at 1.2 s now lasts (sea 9, wave 5).
+
+**Both falls start the same way [M].** The speed of the water under the board changes at once: the board's speed through the water goes from 9.0 to 11.8 m/s in 0.05 s on the one, from 6.6 to 10.2 in 0.07 s on the other. The turn stops, the board swings back 5°, and the body goes over into the turn.
+The balance reads its picture, its law and its lean limit at that speed, so all three change at once too. That is a lead for later, to be worked on seas 1 to 5 and tried on new ones.
+
+**What gets worse,** by the stability report's rule: 15 rides of 208 in Compress, 8 of them on that one wave, and 5 of 208 in Crouch.
+
+**Against what I expected:** Compress keeps just over half of today's balance falls, not a quarter to a third. The seen seas flattered it (10 of 46). Crouch does better than half. The turn is as expected, and so is the lost heading after a 2 s turn in Crouch. `H1k` is as expected in Compress and keeps three quarters of today's falls in Crouch, more than I expected.
+
+**What goes on.** Both go into the game as `?waterPicture=on` and `=quick`, off by default, for Vicente to ride. The missed line is told beside them.

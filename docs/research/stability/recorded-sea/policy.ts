@@ -16,10 +16,12 @@
  *    the stick asks (the shape of `?entryPace=late-compress`), while Compress is held.
  *  - `land`: past `above` degrees, and going deeper, the lean asked moves `k` times as fast, while Compress is held. The lean it
  *    ends at is the stick's own.
+ *  - `back`: after the stick is let go the lean asked comes back `back` times as fast, while Compress is held. Not when the stick crosses to the other side.
  *  - `curved`: what the balance's picture leaves out, by the board's roll (curved.ts). It goes on the main set, whose weights it keeps.
  *  - `cap`: the most lean the balance is asked, in degrees; the stick's own ask, its pace and every other reader of it stay as they are.
  *    At 30 degrees and over the rail the picture is read at does not change, which is at its own limit of 12 there.
  *    A pair of pairs, `[[v1, deg1], [v2, deg2]]`, gives it by the speed through the water, m/s: straight between, held outside.
+ *  - `capBy`: the same limit by the body's depth, `[[0, 40], [0.195, 45], …]`: straight between, held outside.
  *  - `stance`: `[from, to]`, the body's depth in metres (0 standing, 0.195 Crouch, 0.30 Compress). The rider keeps today's balance up to `from`, has the policy's from `to`, and between them the
  *    two commands are mixed. Both balances run all the time, and both are told the command that was sent.
  *  - `held`: with `stance`, only while Crouch, Compress or Snap is held, or the body is still on its way up from one. In the normal stance the knees give under load and pass
@@ -39,8 +41,10 @@ export interface Policy {
   turn?: { plus: number[][] };
   pace?: { k: number; after: number };
   land?: { above: number; k: number };
+  back?: number;
   curved?: Curved;
   cap?: number | [[number, number], [number, number]];
+  capBy?: [number, number][];
   stance?: [number, number];
   held?: boolean;
 }
@@ -66,7 +70,19 @@ export function attachPolicy(rider: object, policy: Policy): void {
     return c;
   };
   if (policy.weights) rd.predictor = make(policy.weights);
-  if (policy.curved) attachCurved(rd.predictor, policy.curved);
+  // The water's slope across the board, the angle its normal makes with the vertical across the heading, in the model's sign (its roll is the game's turned over).
+  const slopeNow = (): number => { const q = rd.heading, up = rd.waterUp, y = 2 * Math.atan2(q.y, q.w); return -Math.atan2(up.x * Math.cos(y) - up.z * Math.sin(y), up.y); };
+  if (policy.curved) attachCurved(rd.predictor, policy.curved, slopeNow);
+  if (policy.capBy) {
+    const by = policy.capBy, inner = rd.predictor.tick as (...args: unknown[]) => number[];
+    rd.predictor.tick = function (this: Any, ...args: unknown[]): number[] {
+      const d = args[2] as number; let k = 0;
+      while (k < by.length - 1 && d > by[k + 1][0]) k += 1;
+      const [d0, a0] = by[k], [d1, a1] = by[Math.min(k + 1, by.length - 1)], most = (a0 + (d1 > d0 ? Math.max(0, Math.min(1, (d - d0) / (d1 - d0))) * (a1 - a0) : 0)) / DEG;
+      args[3] = Math.max(-most, Math.min(most, args[3] as number));
+      return inner.apply(this, args);
+    };
+  }
   if (policy.cap !== undefined) {
     const cap = policy.cap, inner = rd.predictor.tick as (...args: unknown[]) => number[];
     const at = (v: number): number => (typeof cap === 'number' ? cap : cap[0][1] + Math.max(0, Math.min(1, (v - cap[0][0]) / (cap[1][0] - cap[0][0]))) * (cap[1][1] - cap[0][1])) / DEG;
@@ -153,7 +169,7 @@ export function attachPolicy(rider: object, policy: Policy): void {
 interface Clock { base: number; side: number; since: number; on: boolean }
 const clocks = new WeakMap<object, Clock>();
 /** The lean's pace, set on each step before the rider's: `steer` the stick sent, `deep` whether Compress is held. */
-export function pacePolicy(rider: object, { pace = { k: 1, after: 0 }, land }: Policy, steer: number, deep: boolean, step: number): void {
+export function pacePolicy(rider: object, { pace = { k: 1, after: 0 }, land, back }: Policy, steer: number, deep: boolean, step: number): void {
   const rd = rider as Any;
   let c = clocks.get(rider);
   if (!c) { c = { base: rd.leanPace as number, side: 0, since: 0, on: false }; clocks.set(rider, c); }
@@ -165,5 +181,6 @@ export function pacePolicy(rider: object, { pace = { k: 1, after: 0 }, land }: P
   }
   let k = c.on && deep && c.since >= pace.after - 1e-9 ? pace.k : 1;
   if (land && deep && Math.abs(rd.leanAsked) * DEG > land.above && rd.leanAsked * (rd.leanProbe?.want ?? 0) > 0) k *= land.k;
+  if (back !== undefined && deep && side === 0) k *= back;
   rd.leanPace = c.base * k;
 }

@@ -1,12 +1,14 @@
 /**
- * **The balance that knows how the water answers a rolled board** (the `?waterPicture=on|deep` dev switch;
- * `docs/research/stability/water-picture/BRIEF.md`, the evidence `docs/research/stability/recorded-sea/SEARCH.md` section 9).
+ * **The balance that knows how the water answers a rolled board** (the `?waterPicture=on|quick` dev switch;
+ * `docs/research/stability/water-picture/BRIEF-2.md`, the evidence `docs/research/stability/recorded-sea/SEARCH.md` sections 9 to 19).
  *
  * Two balances run side by side on every tick:
  * - **today's**, the `PredictiveController` as it ships;
  * - **the water's** (`WaterBalance`): the same weights, the braced legs in its picture, and what the picture leaves out of
- *   the water (`waterLaw.ts`) in its filter, its forecast and its aim. Its gains are made again on each tick, by the balance's
- *   own rule and costs, for the picture with the law's slope at the aim. The lean it is asked is held to `cap`.
+ *   the water (`waterLaw.ts`, a law for each stance) in its filter, its forecast and its aim. It reads its picture averaged over
+ *   the speeds near the board's. Its gains are made again on each tick, by the balance's own rule and costs, for the picture with
+ *   the law's slope at the aim. The lean it is asked is held to `waterLeanLimit`, less as the board slows.
+ *   `quick` is the same with a cheaper trunk (`QUICK_COMMAND_SCALE`): it turns further and spends more speed.
  *
  * The command sent is today's, the water's, or a mix of the two, by the body's depth: the water's share is nothing up to
  * SHARE_FROM and all of it from SHARE_FULL, smooth between. It is over nothing only while a stance is held (Crouch,
@@ -23,11 +25,21 @@ import {
   CONTROL_STEP, DEFAULT_WEIGHTS, N_SENSE, N_STATE, PredictiveController, SCHEDULE_DEPTHS, SCHEDULE_DEPTHS_DEEP, SCHEDULE_RAILS, SCHEDULE_SPEEDS, SCHEDULE_SPEEDS_FACE,
   railLimit, scheduledDesign, tableSpeedFor, type ControlLimits, type DesignWeights,
 } from './predictiveBalance';
-import { LAW_STATES, waterMiss, waterSlope } from './waterLaw';
+import { LAW_STATES, LAW_WEIGHTS, waterLawAt, waterMiss, waterSlope } from './waterLaw';
 import { WOBBLE } from './wobbleKnobs';
 
-/** The most lean the water's balance is asked, rad: `?waterPicture=on` and `deep`. */
-export const WATER_LEAN_CAP = { on: (35 * Math.PI) / 180, deep: (40 * Math.PI) / 180 } as const;
+const DEG = 180 / Math.PI;
+/** The water's balance's cost of its two commands with `?waterPicture=quick`: the ankle's as today, the trunk's at 45 N·m in place of 30. */
+export const QUICK_COMMAND_SCALE: readonly [number, number] = [0.09, 45];
+const part = (v: number, from: number, to: number): number => Math.max(0, Math.min(1, (v - from) / (to - from)));
+/**
+ * The most lean the water's balance is asked, rad, at a speed through the water, m/s, and a depth of the body, m. By the depth: 40
+ * degrees down to Crouch, 45 from Compress. By the speed: 35 at 8.5 m/s and under, 45 at 10.5 and over, since a board that has slowed
+ * in a turn can't bring the body up from as far over. The smaller of the two, each straight between.
+ */
+export function waterLeanLimit(speed: number, depth: number): number {
+  return Math.min((40 + part(depth, 0.195, 0.3) * 5) / DEG, (35 + part(speed, 8.5, 10.5) * 10) / DEG);
+}
 /** The body's depths below the riding stance, m, between which the water's balance takes over (Crouch is 0.195, Compress 0.30). */
 export const SHARE_FROM = 0.05;
 export const SHARE_FULL = 0.19;
@@ -40,37 +52,72 @@ export function waterShare(depth: number): number {
 const N = N_STATE;
 /** The estimate: the ten states and the two commands' slow bias. */
 const NE = N + 2;
-/** The aim's rounds and how far each goes, and the roll past which its answer is not one, rad. */
-const AIM_ROUNDS = 40;
-const AIM_STEP = 0.3;
-const AIM_ROLL = 1.3;
+/**
+ * The aim's way up from straight running: the lean goes on by at most AIM_BY, rad, and by half as much where that place can't be
+ * solved, down to AIM_LEAST. A place is solved when a round of Newton's rule moves no state by AIM_SETTLED (it stops at AIM_STOP, or
+ * after AIM_ROUNDS), the board's roll went on in proportion to the lean (AIM_RISE) and its slide is under AIM_SLIP, rad.
+ */
+const AIM_BY = 5 / DEG;
+const AIM_LEAST = 0.3 / DEG;
+const AIM_ROUNDS = 8;
+const AIM_STOP = 1e-6;
+const AIM_SETTLED = 1e-4;
+const AIM_RISE = [-0.5, 2.5] as const;
+const AIM_SLIP = 12 / DEG;
 
-/** A design's matrices one after the other, row after row, then the forecast's steps (20 numbers each). */
+/** The picture's average: the speeds on either side, m/s, and the weight of each, and the speed over which no row is read. */
+const NEAR = [-1.5, -1, -0.5, 0, 0.5, 1, 1.5];
+const NEAR_WEIGHT = [1 / 16, 2 / 16, 3 / 16, 4 / 16, 3 / 16, 2 / 16, 1 / 16];
+const READ_TOP = 11;
+
+/**
+ * What is read of a design on every tick, one matrix after the other, row after row: the model, its commands, the filter's gains, and a 1.
+ * The estimate's own matrices are these again (its ten states are the model's, and each bias acts as its command and
+ * stays as it is, by that 1, which the shares of a blend can leave a last digit off 1).
+ */
 const PHI = 0;
 const GAMMA = PHI + N * N;
-const GAINS = GAMMA + N * 2;
-const PHI_E = GAINS + 2 * N;
-const GAMMA_E = PHI_E + NE * NE;
-const FILTER = GAMMA_E + NE * 2;
-const PHI_N = FILTER + NE * N_SENSE;
-const PRED = PHI_N + N * N;
+const FILTER = GAMMA + N * 2;
+const STAYS = FILTER + NE * N_SENSE;
+const SIZE = STAYS + 1;
 
-/** The designs of a set of weights, by their place in the schedule, and the two things every one of them shares. */
-interface Table { made: (Float64Array | undefined)[]; steps: number; senses: Float64Array }
+/**
+ * The designs of a set of weights, by their place in the schedule, with their own gains apart (they are seldom read), the delay's steps and
+ * the senses, which every design shares, and how far `ahead` has come.
+ */
+interface Table { made: (Float64Array | undefined)[]; gains: Float64Array[]; steps: number; senses: Float64Array; ahead: number }
 const tables = new Map<string, Table>();
-const DEPTHS = SCHEDULE_DEPTHS_DEEP.length;
+/** The number in a table of a place of the schedule: its speed, m/s, and the numbers of its depth and its rail. */
+const place = (speed: number, depth: number, rail: number): number => (speed * 2 * SCHEDULE_DEPTHS_DEEP.length + depth) * SCHEDULE_RAILS.length + rail;
 
-/** The steady turn's own equations (`steadyTurn`), worked out once a tick and then solved for as many right-hand sides as the aim needs. */
+/**
+ * The order in which the designs are made while the rider lies on the board (`WaterPictureController.getReady`): the places of the
+ * schedule that a ride can read, the likely speeds and depths first. How many of them a step makes, how many ticks
+ * are rehearsed after them, and how many a step.
+ */
+const AHEAD_SPEEDS = [9, 9.5, 8.5, 10, 8, 10.5, 7.5, 11, 7, 6.5, 6, 5.5, 5, 4.5, 4];
+const AHEAD_DEPTHS = [2, 1, 0, 3];
+const AHEAD_RAILS = [0, 1, 2];
+const AHEAD = AHEAD_DEPTHS.flatMap((d) => AHEAD_SPEEDS.flatMap((v) => AHEAD_RAILS.map((r) => [v, d, r] as const)));
+const AHEAD_A_STEP = 1;
+const REHEARSALS = 400;
+const REHEARSALS_A_STEP = 4;
+/** The ticks rehearsed on this page so far. */
+let rehearsed = 0;
+
+/** The steady turn's own equations (`steadyTurn`): the states it leaves free and the two commands, a column each. */
 const FREE = [0, 4, 5, 7, 8, 9];
 const COLS = FREE.length + 2;
-const rows = new Float64Array(N * COLS);
+const columns = new Float64Array(N * COLS);
 const upper = new Float64Array(COLS * COLS);
-const factors = new Float64Array(COLS * COLS);
-const pivots = new Int32Array(COLS);
 const right = new Float64Array(N);
 const z = new Float64Array(COLS);
 /** Scratch, filled before it is read on every tick. */
-const design = new Float64Array(PRED + 20 * 60);
+const design = new Float64Array(SIZE);
+const oneDesign = new Float64Array(SIZE);
+const oneGains = new Float64Array(2 * N);
+const law = new Float64Array(LAW_WEIGHTS);
+/** The model the turn and the gains are worked out for: the picture's, or that with the law's slope. */
 const phi = new Float64Array(N * N);
 const gamma = new Float64Array(N * 2);
 const made = new Float64Array(2 * N);
@@ -79,45 +126,63 @@ const miss = new Float64Array(4);
 const drive = new Float64Array(4);
 const step = new Float64Array(NE);
 const innovation = new Float64Array(N_SENSE);
-const bent = new Float64Array(N);
-const straight = new Float64Array(N);
 const next = new Float64Array(N);
+const from = new Float64Array(N);
+const turn = { x: new Float64Array(N), u: new Float64Array(2) };
 
-/** `steadyTurn`'s least squares for `design`'s model, eliminated with `solveSmall`'s own steps. */
-function prepareTurn(): void {
+/**
+ * `steadyTurn`, for the model `phi` and `gamma` with `drive` added to the law's four states: the state into `x`, the commands into `u`,
+ * at a lean and a twist, rad. `solveSmall`'s own elimination.
+ */
+function steadyInto(x: Float64Array, u: Float64Array, bank: number, twist: number): void {
+  for (let c = 0; c < FREE.length; c += 1) {
+    const j = FREE[c];
+    for (let i = 0; i < N; i += 1) columns[c * N + i] = phi[i * N + j];
+    columns[c * N + j] -= 1;
+  }
   for (let i = 0; i < N; i += 1) {
-    for (let c = 0; c < FREE.length; c += 1) rows[i * COLS + c] = design[PHI + i * N + FREE[c]] - (i === FREE[c] ? 1 : 0);
-    rows[i * COLS + 6] = design[GAMMA + i * 2];
-    rows[i * COLS + 7] = design[GAMMA + i * 2 + 1];
+    columns[6 * N + i] = gamma[i * 2];
+    columns[7 * N + i] = gamma[i * 2 + 1];
+    right[i] = -((phi[i * N + 2] - (i === 2 ? 1 : 0)) * bank + (phi[i * N + 6] - (i === 6 ? 1 : 0)) * twist);
   }
+  for (let q = 0; q < 4; q += 1) right[LAW_STATES[q]] -= drive[q];
   for (let a = 0; a < COLS; a += 1) {
-    for (let b = 0; b < COLS; b += 1) { let s = 0; for (let i = 0; i < N; i += 1) s += rows[i * COLS + a] * rows[i * COLS + b]; upper[a * COLS + b] = s; }
+    const k = a * N;
+    const a0 = columns[k];
+    const a1 = columns[k + 1];
+    const a2 = columns[k + 2];
+    const a3 = columns[k + 3];
+    const a4 = columns[k + 4];
+    const a5 = columns[k + 5];
+    const a6 = columns[k + 6];
+    const a7 = columns[k + 7];
+    for (let b = a; b < COLS; b += 1) {
+      const l = b * N;
+      let s = a0 * columns[l] + a1 * columns[l + 1] + a2 * columns[l + 2] + a3 * columns[l + 3]
+        + a4 * columns[l + 4] + a5 * columns[l + 5] + a6 * columns[l + 6] + a7 * columns[l + 7];
+      // The last two rows are the two muscles' lags. Each has nothing but itself and its own command in it.
+      if ((a === 4 || a === 6) && (b === 4 || b === 6)) s += columns[k + 8] * columns[l + 8];
+      else if ((a === 5 || a === 7) && (b === 5 || b === 7)) s += columns[k + 9] * columns[l + 9];
+      upper[a * COLS + b] = s;
+      upper[b * COLS + a] = s;
+    }
+    z[a] = a0 * right[0] + a1 * right[1] + a2 * right[2] + a3 * right[3] + a4 * right[4] + a5 * right[5] + a6 * right[6] + a7 * right[7];
   }
-  factors.fill(0);
   for (let c = 0; c < COLS; c += 1) {
     let p = c;
     for (let r = c + 1; r < COLS; r += 1) if (Math.abs(upper[r * COLS + c]) > Math.abs(upper[p * COLS + c])) p = r;
-    pivots[c] = p;
-    if (p !== c) for (let j = 0; j < COLS; j += 1) { const t = upper[p * COLS + j]; upper[p * COLS + j] = upper[c * COLS + j]; upper[c * COLS + j] = t; }
+    if (p !== c) {
+      for (let j = 0; j < COLS; j += 1) { const t = upper[p * COLS + j]; upper[p * COLS + j] = upper[c * COLS + j]; upper[c * COLS + j] = t; }
+      const t = z[p]; z[p] = z[c]; z[c] = t;
+    }
     const pivot = upper[c * COLS + c];
     if (Math.abs(pivot) < 1e-14) continue;
     for (let r = c + 1; r < COLS; r += 1) {
       const f = upper[r * COLS + c] / pivot;
-      factors[c * COLS + r] = f;
       if (f === 0) continue;
       for (let k = c; k < COLS; k += 1) upper[r * COLS + k] -= f * upper[c * COLS + k];
+      z[r] -= f * z[c];
     }
-  }
-}
-/** The steady turn at a lean and a twist, rad, with `drive` added to the law's four states: the state into `x`, the commands into `u`. */
-function steadyInto(x: Float64Array, u: Float64Array, bank: number, twist: number): void {
-  for (let i = 0; i < N; i += 1) right[i] = -((design[PHI + i * N + 2] - (i === 2 ? 1 : 0)) * bank + (design[PHI + i * N + 6] - (i === 6 ? 1 : 0)) * twist);
-  for (let q = 0; q < 4; q += 1) right[LAW_STATES[q]] -= drive[q];
-  for (let a = 0; a < COLS; a += 1) { let s = 0; for (let i = 0; i < N; i += 1) s += rows[i * COLS + a] * right[i]; z[a] = s; }
-  for (let c = 0; c < COLS; c += 1) {
-    const p = pivots[c];
-    if (p !== c) { const t = z[p]; z[p] = z[c]; z[c] = t; }
-    for (let r = c + 1; r < COLS; r += 1) { const f = factors[c * COLS + r]; if (f !== 0) z[r] -= f * z[c]; }
   }
   for (let r = COLS - 1; r >= 0; r -= 1) {
     let s = z[r];
@@ -131,6 +196,11 @@ function steadyInto(x: Float64Array, u: Float64Array, bank: number, twist: numbe
   x[6] = twist;
   u[0] = z[6];
   u[1] = z[7];
+}
+/** The picture's model into `phi`, with the law's slope added when it is given. */
+function model(bent: boolean): void {
+  for (let i = 0; i < N * N; i += 1) phi[i] = design[PHI + i];
+  if (bent) for (let q = 0; q < 4; q += 1) for (let j = 0; j < N; j += 1) phi[LAW_STATES[q] * N + j] += slope[q * N + j];
 }
 
 /**
@@ -151,8 +221,11 @@ export class WaterBalance {
   private readonly stateCost: number[];
   private readonly commandCost: number[];
   private readonly key: string;
+  /** Where the last tick's picture was read. */
+  private depth = 0;
+  private rail = 0;
 
-  constructor(private readonly weights: DesignWeights) {
+  constructor(readonly weights: DesignWeights) {
     this.stateCost = weights.stateScale.map((s) => CONTROL_STEP / (s * s));
     while (this.stateCost.length < N) this.stateCost.push(0);
     this.commandCost = weights.commandScale.map((s) => (weights.rho * CONTROL_STEP) / s ** 2);
@@ -171,14 +244,14 @@ export class WaterBalance {
     let t = tables.get(key);
     if (!t) {
       const d = scheduledDesign(SCHEDULE_SPEEDS[0], 0, 0, this.weights);
-      t = { made: [], steps: d.steps, senses: Float64Array.from(d.cE.flat()) };
+      t = { made: [], gains: [], steps: d.steps, senses: Float64Array.from(d.cE.flat()), ahead: 0 };
       tables.set(key, t);
     }
     return t;
   }
 
-  /** `PredictiveController`'s own blend of the eight designs nearest to a speed, a depth and a rail, into `design`. */
-  private blend(t: Table, speed: number, depth: number, rail: number): void {
+  /** `PredictiveController`'s own blend of the eight designs nearest to a speed, a depth and a rail, into `out`: what a tick reads of them, or their `gains`. */
+  private blend(t: Table, speed: number, depth: number, rail: number, out: Float64Array, gains: boolean): void {
     const w = this.weights;
     const speeds = w.plantSpeed !== undefined ? SCHEDULE_SPEEDS_FACE : SCHEDULE_SPEEDS;
     const v = Math.max(speeds[0], Math.min(speeds[speeds.length - 1], speed));
@@ -193,30 +266,68 @@ export class WaterBalance {
     let kr = 0;
     while (kr < SCHEDULE_RAILS.length - 2 && a > SCHEDULE_RAILS[kr + 1]) kr += 1;
     const fr = Math.max(0, Math.min(1, (a - SCHEDULE_RAILS[kr]) / (SCHEDULE_RAILS[kr + 1] - SCHEDULE_RAILS[kr])));
-    const size = PRED + 20 * t.steps;
-    design.fill(0, 0, size);
+    out.fill(0);
     for (let q = 0; q < 8; q += 1) {
       const up = q & 1;
       const down = (q >> 1) & 1;
       const over = q >> 2;
       const share = (up ? fv : 1 - fv) * (down ? fd : 1 - fd) * (over ? fr : 1 - fr);
       if (share === 0) continue;
-      const at = ((v0 + 0.5 * up) * 2 * DEPTHS + kd + down) * SCHEDULE_RAILS.length + kr + over;
-      let m = t.made[at];
-      if (!m) {
-        const d = scheduledDesign(v0 + 0.5 * up, knots[kd + down], SCHEDULE_RAILS[kr + over], w);
-        m = Float64Array.from([d.phi, d.gamma, d.k, d.phiE, d.gammaE, d.l, d.phiN, ...d.pred].flat(2));
-        t.made[at] = m;
-      }
-      for (let i = 0; i < size; i += 1) design[i] += share * m[i];
+      const at = this.designAt(t, v0 + 0.5 * up, kd + down, kr + over);
+      const m = gains ? t.gains[at] : t.made[at]!;
+      for (let i = 0; i < out.length; i += 1) out[i] += share * m[i];
     }
+  }
+  /** The number in the table of a place of the schedule (`place`), its design made if this is the first time it is asked for. */
+  private designAt(t: Table, speed: number, depth: number, rail: number): number {
+    const at = place(speed, depth, rail);
+    if (!t.made[at]) {
+      const d = scheduledDesign(speed, SCHEDULE_DEPTHS_DEEP[depth], SCHEDULE_RAILS[rail], this.weights);
+      t.made[at] = Float64Array.from([...d.phi.flat(), ...d.gamma.flat(), ...d.l.flat(), 1]);
+      t.gains[at] = Float64Array.from(d.k.flat());
+    }
+    return at;
+  }
+  /**
+   * The picture at a speed, into `out`: averaged over the speeds near it and never read over READ_TOP. Its rows were measured one speed
+   * at a time, half a metre a second apart, and neighbours disagree by up to a third; the two over READ_TOP are off by twice what the others are.
+   * With `gains`, its own gains in the same way. (Public for the tests.)
+   */
+  smoothed(speed: number, depth: number, rail: number, out: Float64Array, gains = false): void {
+    const t = this.table();
+    const one = gains ? oneGains : oneDesign;
+    out.fill(0);
+    let read = Number.NaN;
+    for (let n = 0; n < NEAR.length; n += 1) {
+      const v = Math.min(READ_TOP, speed + NEAR[n]);
+      if (v !== read) this.blend(t, v, depth, rail, one, gains);
+      read = v;
+      const w = NEAR_WEIGHT[n];
+      for (let i = 0; i < out.length; i += 1) out[i] += w * one[i];
+    }
+  }
+  /** Makes the next of the designs a ride can need that are not there yet, at most `count`. Whether all of them were there. */
+  ahead(count: number): boolean {
+    const t = this.table();
+    let left = count;
+    for (; t.ahead < AHEAD.length; t.ahead += 1) {
+      if (left === 0) return false;
+      const [v, d, r] = AHEAD[t.ahead];
+      if (t.made[place(v, d, r)]) continue;
+      this.designAt(t, v, d, r);
+      left -= 1;
+    }
+    return left === count;
   }
 
   /** The senses now, at a speed through the water, m/s, the leg's depth, m, and the schedule's rail, rad: the estimate brought up to them. */
   feel(sense: readonly number[], speed: number, depth: number, rail: number): void {
     const t = this.table();
     const late = t.steps;
-    this.blend(t, speed, depth, rail);
+    this.smoothed(speed, depth, rail, design);
+    this.depth = depth;
+    this.rail = rail;
+    waterLawAt(speed, depth, law);
     this.senses.push(sense.slice());
     if (this.senses.length > late + 1) this.senses.shift();
     if (this.senses.length <= late) return;
@@ -225,12 +336,18 @@ export class WaterBalance {
     const old = this.commands.length > late ? this.commands[this.commands.length - 1 - late] : undefined;
     const u0 = old ? old[0] : 0;
     const u1 = old ? old[1] : 0;
-    waterMiss(e, speed, miss);
-    for (let i = 0; i < NE; i += 1) {
-      let s = design[GAMMA_E + i * 2] * u0 + design[GAMMA_E + i * 2 + 1] * u1;
-      for (let j = 0; j < NE; j += 1) s += design[PHI_E + i * NE + j] * e[j];
+    waterMiss(law, e, speed, miss);
+    for (let i = 0; i < N; i += 1) {
+      const g0 = design[GAMMA + i * 2];
+      const g1 = design[GAMMA + i * 2 + 1];
+      let s = g0 * u0 + g1 * u1;
+      for (let j = 0; j < N; j += 1) s += design[PHI + i * N + j] * e[j];
+      s += g0 * e[N];
+      s += g1 * e[N + 1];
       step[i] = s;
     }
+    step[N] = design[STAYS] * e[N];
+    step[N + 1] = design[STAYS] * e[N + 1];
     for (let q = 0; q < 4; q += 1) step[LAW_STATES[q]] += miss[q];
     for (let i = 0; i < N_SENSE; i += 1) {
       let s = sensed[i];
@@ -246,14 +363,13 @@ export class WaterBalance {
 
   /** The command for the tick just felt, for a lean and a twist asked, rad, within `limits`. `planned` and `held` are the `PredictiveController`'s. */
   decide(speed: number, bank: number, twist: number, limits: ControlLimits, planned: readonly number[], held: readonly number[]): void {
+    for (let i = 0; i < N * 2; i += 1) gamma[i] = design[GAMMA + i];
     this.forecast(speed);
     this.aimAt(speed, bank, twist);
     // The gains for the picture with the law's slope at the aim; the picture's own if the rule has no answer there.
-    waterSlope(this.aim.x, speed, slope);
-    for (let i = 0; i < N * N; i += 1) phi[i] = design[PHI + i];
-    for (let i = 0; i < N * 2; i += 1) gamma[i] = design[GAMMA + i];
-    for (let q = 0; q < 4; q += 1) for (let j = 0; j < N; j += 1) phi[LAW_STATES[q] * N + j] += slope[q * N + j];
-    if (!flatGains(phi, gamma, this.stateCost, this.commandCost, made)) for (let i = 0; i < 2 * N; i += 1) made[i] = design[GAINS + i];
+    waterSlope(law, this.aim.x, speed, slope, miss);
+    model(true);
+    if (!flatGains(phi, gamma, this.stateCost, this.commandCost, made)) this.smoothed(speed, this.depth, this.rail, made, true);
     for (let q = 0; q < 2; q += 1) {
       let s = this.aim.u[q] - this.estimate[N + q];
       for (let j = 0; j < N; j += 1) s -= made[q * N + j] * (this.predicted[j] - this.aim.x[j]);
@@ -273,59 +389,78 @@ export class WaterBalance {
     if (this.commands.length > this.table().steps + 1) this.commands.shift();
   }
 
-  /** The state now from the estimate and the commands on their way: the picture's forecast, and what the law adds to it step by step. */
+  /** The state now: the estimate taken on by the picture and the law, a tick at a time, with the commands on their way. */
   private forecast(speed: number): void {
     const late = this.table().steps;
     const e = this.estimate;
     const x = this.predicted;
     const b0 = e[N];
     const b1 = e[N + 1];
-    for (let i = 0; i < N; i += 1) { let s = 0; for (let j = 0; j < N; j += 1) s += design[PHI_N + i * N + j] * e[j]; x[i] = s; bent[i] = e[i]; straight[i] = e[i]; }
+    for (let i = 0; i < N; i += 1) x[i] = e[i];
     for (let k = 0; k < late; k += 1) {
       const c = this.commands.length >= late - k ? this.commands[this.commands.length - (late - k)] : undefined;
       const u0 = (c ? c[0] : 0) + b0;
       const u1 = (c ? c[1] : 0) + b1;
-      for (let i = 0; i < N; i += 1) x[i] += design[PRED + 20 * k + i * 2] * u0 + design[PRED + 20 * k + i * 2 + 1] * u1;
-      waterMiss(bent, speed, miss);
-      this.onward(bent, u0, u1);
-      for (let q = 0; q < 4; q += 1) bent[LAW_STATES[q]] += miss[q];
-      this.onward(straight, u0, u1);
+      waterMiss(law, x, speed, miss);
+      for (let i = 0; i < N; i += 1) {
+        let s = gamma[i * 2] * u0 + gamma[i * 2 + 1] * u1;
+        for (let j = 0; j < N; j += 1) s += design[PHI + i * N + j] * x[j];
+        next[i] = s;
+      }
+      for (let q = 0; q < 4; q += 1) next[LAW_STATES[q]] += miss[q];
+      x.set(next);
     }
-    for (let i = 0; i < N; i += 1) x[i] += bent[i] - straight[i];
-  }
-  /** One tick of the picture from `x`, in place. */
-  private onward(x: Float64Array, u0: number, u1: number): void {
-    for (let i = 0; i < N; i += 1) {
-      let s = design[GAMMA + i * 2] * u0 + design[GAMMA + i * 2 + 1] * u1;
-      for (let j = 0; j < N; j += 1) s += design[PHI + i * N + j] * x[j];
-      next[i] = s;
-    }
-    x.set(next);
   }
 
   /**
-   * The steady turn at the lean asked, with what the law leaves there: the law and the turn each taken from the other, a few
-   * rounds. Where they do not settle on a turn, and upright, the picture's own (`tick`'s, by the tangent of the lean).
+   * The steady turn of the picture with the law in it at the lean asked, or at the deepest lean under it that has one: followed up
+   * from straight running (AIM_BY and its neighbours). Upright, the picture's own.
    */
   private aimAt(speed: number, bank: number, twist: number): void {
     const { x, u } = this.aim;
-    prepareTurn();
     drive.fill(0);
-    steadyInto(x, u, bank, twist);
-    if (Math.abs(bank) <= 1e-6) return;
-    for (let k = 0; k < AIM_ROUNDS; k += 1) {
-      waterMiss(x, speed, miss);
-      for (let q = 0; q < 4; q += 1) drive[q] += AIM_STEP * (miss[q] - drive[q]);
+    if (Math.abs(bank) <= 1e-6) {
+      model(false);
       steadyInto(x, u, bank, twist);
+      return;
     }
-    if (x.every(Number.isFinite) && Math.abs(x[0]) < AIM_ROLL) return;
-    drive.fill(0);
-    steadyInto(x, u, Math.tan(bank), twist);
-    const f = bank / Math.tan(bank);
-    x[0] *= f;
-    x[2] *= f;
-    x[8] *= f;
-    u[0] *= f;
+    const side = Math.sign(bank);
+    const most = Math.abs(bank);
+    let lean = 0;
+    let by = AIM_BY;
+    x.fill(0);
+    u.fill(0);
+    while (lean < most - 1e-9 && by > AIM_LEAST) {
+      const go = Math.min(most, lean + by);
+      if (lean > 0) {
+        const w = go / lean;
+        for (let i = 0; i < N; i += 1) turn.x[i] = x[i] * w;
+      } else {
+        drive.fill(0);
+        model(false);
+        steadyInto(turn.x, turn.u, side * go, twist);
+      }
+      let off = 9;
+      for (let k = 0; k < AIM_ROUNDS && off > AIM_STOP; k += 1) {
+        from.set(turn.x);
+        waterSlope(law, from, speed, slope, miss, true);
+        model(true);
+        for (let q = 0; q < 4; q += 1) {
+          let s = miss[q];
+          for (let j = 0; j < N; j += 1) s -= slope[q * N + j] * from[j];
+          drive[q] = s;
+        }
+        steadyInto(turn.x, turn.u, side * go, twist);
+        off = 0;
+        for (let i = 0; i < N; i += 1) off = Math.max(off, Math.abs(turn.x[i] - from[i]));
+      }
+      const rise = (side * (turn.x[0] - x[0])) / (go - lean);
+      if (off < AIM_SETTLED && rise > AIM_RISE[0] && rise < AIM_RISE[1] && Math.abs(turn.x[5]) < AIM_SLIP) {
+        x.set(turn.x);
+        u.set(turn.u);
+        lean = go;
+      } else by /= 2;
+    }
   }
 }
 
@@ -342,17 +477,18 @@ export class WaterPictureController extends PredictiveController {
   share = 0;
   /** A stance is held, or the body is still on its way up from one. */
   private down = false;
+  /** A balance like the water's that no rider has, for `getReady`. */
+  private rehearsal?: WaterBalance;
 
   /**
-   * `weights` are today's balance's own (`undefined` for the default); `cap` the most lean the water's balance is asked, rad;
-   * `legDamp` the braced legs' damping share when the rider has one (`DesignWeights.twistLegDamp`).
+   * `weights` are today's balance's own (`undefined` for the default), `value` the switch's, and `legDamp` the braced legs' damping share when the rider has one (`DesignWeights.twistLegDamp`).
    */
-  constructor(weights: DesignWeights | undefined, turn: 'linear' | 'tan', private readonly cap: number, legDamp = 0) {
+  constructor(weights: DesignWeights | undefined, turn: 'linear' | 'tan', value: 'on' | 'quick', legDamp = 0) {
     super(weights, turn);
     const own = weights ?? DEFAULT_WEIGHTS;
     for (const k of NOT_WITH) if (own[k]) throw new Error(`waterPicture: the balance has ${k} on`);
     if (own.bias.length !== 2) throw new Error('waterPicture: the balance has no bias');
-    this.water = new WaterBalance({ ...own, twistLegs: 'braced', ...(legDamp > 0 ? { twistLegDamp: legDamp } : {}) });
+    this.water = new WaterBalance({ ...own, twistLegs: 'braced', ...(value === 'quick' ? { commandScale: [...QUICK_COMMAND_SCALE] } : {}), ...(legDamp > 0 ? { twistLegDamp: legDamp } : {}) });
   }
 
   override reset(): void {
@@ -360,6 +496,25 @@ export class WaterPictureController extends PredictiveController {
     this.water.reset();
     this.down = false;
     this.share = 0;
+  }
+
+  /**
+   * What the water's balance needs before its first ride on the page, a little on each step while the rider is not standing yet: the
+   * designs a ride can read (each takes about as long as ten ticks of the balance), then REHEARSALS ticks of a balance nobody rides
+   * on, so that the browser has the code ready. It changes no number of any ride. Once all is ready it does nothing.
+   */
+  getReady(): void {
+    if (!this.water.ahead(AHEAD_A_STEP) || rehearsed >= REHEARSALS) return;
+    const trial = (this.rehearsal ??= new WaterBalance(this.water.weights));
+    for (let n = 0; n < REHEARSALS_A_STEP; n += 1) {
+      const t = rehearsed * CONTROL_STEP;
+      rehearsed += 1;
+      const lean = 0.7 * Math.sin(2 * t);
+      const speed = 9 + 2 * Math.sin(t);
+      trial.feel([lean, 1.4 * Math.cos(2 * t), lean, 0, 0, 0, 0, 0, 0], speed, 0.2 + 0.1 * Math.sin(3 * t), Math.min(0.2, Math.abs(lean)));
+      trial.decide(speed, lean, 0, { ankle: 0.25, twist: 40 }, [0, 0], [Number.NaN, Number.NaN]);
+      trial.told(trial.sent[0], trial.sent[1]);
+    }
   }
 
   override tick(sense: readonly number[], speed: number, depth: number, bankAsked: number, twistAsked: number, limits: ControlLimits, rail = 0): readonly number[] {
@@ -372,7 +527,8 @@ export class WaterPictureController extends PredictiveController {
     water.feel(sense, speed, depth, rail);
     // With no share its command would be thrown away, and nothing of it is kept for the next tick: only its filter runs.
     if (w > 0) {
-      water.decide(speed, Math.max(-this.cap, Math.min(this.cap, bankAsked)), twistAsked, limits, this.planned, this.held);
+      const cap = waterLeanLimit(speed, depth);
+      water.decide(speed, Math.max(-cap, Math.min(cap, bankAsked)), twistAsked, limits, this.planned, this.held);
       const told = this.commands[this.commands.length - 1];
       for (let q = 0; q < 2; q += 1) {
         this.sent[q] += w * (water.sent[q] - this.sent[q]);

@@ -11,6 +11,8 @@
 //   (7) `PULSE=<json>` (with `RIDE_SEA`): test pushes on copies in the middle of a turn (`pulse.ts`).
 //   (6) `FORK=on` (with `RIDE_SEA`): one rider paddles in for every ride that takes the same switches, and each ride goes on from
 //       a copy of it made on the step the pop-up is asked (`fork.ts`). Nothing a drive or a setting changes comes before that.
+//   (8) The stance table's drives, `way:normal:<drive>` and `way:medium:<drive>`: `hisway:<drive>` with no stance or with Crouch held. `&only=` `NL`, `NT`, `NC` are the normal stance's 2 s stick,
+//       1 s stick (four) and climbs; `KL`, `KT`, `KC` Crouch's.
 //   With none of these set, nothing is recorded or read and the probe is the felt-lean round's.
 // The felt-lean round (felt-lean/REGISTRATION.md): a copy of `../deep-turn/carve-probe-dt.ts` (round B's, left untouched)
 //   with these changes and nothing else. Read only: no hand, nothing written into the game.
@@ -725,6 +727,9 @@ function parseScriptBase(name: string): Omit<Script, 'shape'> {
   // 3.6c (M7): his way with Compress let go `x` s before the steer (`release0.4:left`), or riding straight (`release0.4`).
   const rel = /^release(0|0\.2|0\.4|0\.6)(?::(left|right))?$/.exec(name);
   if (rel) return { name, stance: 'compress', steer: rel[2] === 'left' ? 1 : rel[2] === 'right' ? -1 : 0, trim: 'release', twin: false, letGo: Number(rel[1]) };
+  // The recorded sea (header, 8): the stance table's drives, `hisway`'s trim and stick in the normal stance or in Crouch.
+  const wayMatch = /^way:(normal|medium):(left|right|rev|revR|climb|climb1)$/.exec(name);
+  if (wayMatch) return { ...parseScriptBase(`hisway:${wayMatch[2]}`), name, stance: wayMatch[1] === 'normal' ? 'none' : 'crouch' };
   const [stance, way] = name.split(':');
   if (!['none', 'crouch', 'compress', 'snap'].includes(stance)) throw new Error(`unknown stance in ${name}`);
   // 3.6j: the reversal and the continued turn (left first), deciding nothing.
@@ -1972,8 +1977,9 @@ function organicMode(): void {
     if (kneeY !== undefined && !(kneeY > 0 && kneeY <= 1)) throw new Error(`variant ${entry}: kneeY must be in (0, 1]`);
     const onlyRaw = new URLSearchParams(vSearch).get('only');
     // The felt-lean round (header, 3): `TT` and `CL`.
-    const ONLY: Record<string, string[]> = { LR: ['hisway:left', 'hisway:right'], TT: ['hisway:left', 'hisway:right', 'hisway:rev', 'hisway:revR'], CL: ['hisway:climb', 'hisway:climb1'], S: ['hisway'], N: ['none:left', 'none:right'], K: ['crouch:left', 'crouch:right'] };
-    if (onlyRaw !== null && !(onlyRaw in ONLY)) throw new Error(`variant ${entry}: only=LR, TT, CL, S, N or K`);
+    const ONLY: Record<string, string[]> = { LR: ['hisway:left', 'hisway:right'], TT: ['hisway:left', 'hisway:right', 'hisway:rev', 'hisway:revR'], CL: ['hisway:climb', 'hisway:climb1'], S: ['hisway'], N: ['none:left', 'none:right'], K: ['crouch:left', 'crouch:right'],
+      ...Object.fromEntries((['normal', 'medium'] as const).flatMap((w) => { const k = w === 'normal' ? 'N' : 'K'; return [[`${k}L`, [`way:${w}:left`, `way:${w}:right`]], [`${k}T`, ['left', 'right', 'rev', 'revR'].map((d) => `way:${w}:${d}`)], [`${k}C`, [`way:${w}:climb`, `way:${w}:climb1`]]]; })) };
+    if (onlyRaw !== null && !(onlyRaw in ONLY)) throw new Error(`variant ${entry}: only=LR, TT, CL, S, N, K, or NL, NT, NC, KL, KT, KC`);
     const only = onlyRaw === null ? undefined : ONLY[onlyRaw];
     // The felt-lean round (header, 4): `&lq=on`, this variant's `lq` row.
     const polRaw = new URLSearchParams(vSearch).get('pol');
@@ -2982,7 +2988,7 @@ function organicMode(): void {
       const reversed = standing && since >= TURN_AT + rider.v.turnFor && since < TURN_AT + 2 * rider.v.turnFor;
       rd.leanPace = reversed ? base * rider.v.paceK : base;
     }
-    if ((rider.v.pol?.pace || rider.v.pol?.land) && standing && session.rider.attached) pacePolicy(session.rider, rider.v.pol, steer, (stance.compress ?? 0) > 0, STEP);
+    if ((rider.v.pol?.pace || rider.v.pol?.land || rider.v.pol?.back !== undefined) && standing && session.rider.attached) pacePolicy(session.rider, rider.v.pol, steer, (stance.compress ?? 0) > 0, STEP);
     if (PULSE && standing) pulses?.before(rider, session);
     session.step(STEP, water, input);
     if (PULSE && standing) pulses?.after(rider, session, input, steer, rider.script.name, trial.index, (row) => emitTo(rider.v, row));

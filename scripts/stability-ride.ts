@@ -256,7 +256,7 @@ const RIDER_KEYS = [
   'fastRail',
   // Both stances held, the deeper one counts (`?bothHeld=deeper`).
   'bothHeld',
-  // The balance that knows the water (`?waterPicture=on|deep`).
+  // The balance that knows the water (`?waterPicture=on|quick`).
   'waterPicture',
 ] as const;
 function organicMode(): void {

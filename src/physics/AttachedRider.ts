@@ -7,7 +7,7 @@ import { armCarriagePlace, createArmCarriage, resetArmCarriage, stepArmCarriage,
 import { bankLedger } from './bankLedger';
 import { WATER } from './hullForces';
 import { RIDER_LEG } from './legSpring';
-import { WATER_LEAN_CAP, WaterPictureController } from './waterPicture';
+import { WaterPictureController } from './waterPicture';
 import { WOBBLE } from './wobbleKnobs';
 import { FRONT_PUMP_ARM_BACK, FRONT_PUMP_ARM_LIFT, FRONT_PUMP_ARM_REACH, FRONT_PUMP_DOWN, FRONT_PUMP_DROP, FRONT_PUMP_GATE_RISE, FRONT_PUMP_GATE_WAIT, FRONT_PUMP_LEGS_DEPTH, FRONT_PUMP_LEGS_PERIOD, FRONT_PUMP_TIME, frontPumpDip, frontPumpFade, frontPumpForce, frontPumpPressForce, frontPumpProfile, frontPumpRoom, frontPumpShare, frontPumpStance, frontPumpSwing } from './frontPump';
 import { MinimumJerkTrack } from './MinimumJerkTrack';
@@ -2278,14 +2278,15 @@ export interface AttachedRiderOptions {
    */
   bothHeld?: 'deeper';
   /**
-   * **The balance that knows the water** (`?waterPicture=on|deep`; `docs/research/stability/water-picture/BRIEF.md`; made for
+   * **The balance that knows the water** (`?waterPicture=on|quick`; `docs/research/stability/water-picture/BRIEF-2.md`; made for
    * Vicente's "compress balance and turning speed need work", 2026-12-15): while a stance is held, a second balance beside
    * today's, which has the braced legs (`legTwist: 'braced'`) and the water's answer to a rolled board in its picture, its
-   * gains made again for it, and at most 35° of lean asked of it (`deep`: 40°). Standing tall the command is today's balance's alone
-   * (`waterPicture.ts`, `WaterPictureController`). The stick, the lean's pace, the costs, the filter's gains, the delay, the
+   * gains made again for it, and at most 45° of lean asked of it, less in Crouch and as the board slows. `quick`: its trunk is
+   * cheaper, so it turns further and spends more speed. Standing tall the command is today's balance's alone
+   * (`waterPicture.ts`, `WaterPictureController`). The stick, the lean's pace, the other costs, the filter's gains, the delay, the
    * muscles and every bound are unchanged. Opt-in, off by default, pinned off for online rooms; the new rider only.
    */
-  waterPicture?: 'on' | 'deep';
+  waterPicture?: 'on' | 'quick';
 }
 
 /** The rider's phase: a posture, or lying back down after a failed pop-up. */
@@ -3669,11 +3670,11 @@ export class AttachedRider {
     // Step 3.6s (`slipAim`): the controller's own design, only when asked; otherwise the constructors as they ship.
     const slipAim: SlipAim | undefined = options.slipAim === 'loose' || options.slipAim === 'game' || options.slipAim === 'both' ? options.slipAim : undefined;
     // The water's balance beside today's (`waterPicture`), only when asked; otherwise the constructors as they ship.
-    if (this.predictive && (options.waterPicture === 'on' || options.waterPicture === 'deep')) {
+    if (this.predictive && (options.waterPicture === 'on' || options.waterPicture === 'quick')) {
       for (const [name, on] of Object.entries({ turnGains: turnWeights, pushAnkle: tuning, turnAim: entry, turnFirst: this.turnFirstMode, slipAim, slipShare: calm })) {
         if (on) throw new Error(`waterPicture: the balance has ${name} on`);
       }
-      this.waterBalance = new WaterPictureController(weights, options.balance?.turn ?? 'tan', WATER_LEAN_CAP[options.waterPicture], this.legDampShare);
+      this.waterBalance = new WaterPictureController(weights, options.balance?.turn ?? 'tan', options.waterPicture, this.legDampShare);
     }
     this.predictor = this.waterBalance ? this.waterBalance
       : calm ? new PredictiveController(weights, options.balance?.turn ?? 'tan', turnWeights, tuning, entry, this.turnFirstMode, slipAim, calm)
@@ -4611,6 +4612,8 @@ export class AttachedRider {
       this.popUpReport.frontShare = this.contact.frontShare;
     }
     this.popUpCue = this.attached && this.phase === 'prone' && !this.climbing && this.cue(board, water);
+    // `waterPicture`: the water's balance is made ready while the rider lies on the board. No number of the ride depends on it.
+    if (this.waterBalance && this.phase !== 'standing') this.waterBalance.getReady();
     const { reaction, reactionAt } = this;
     for (let k = 0; k < RIDER_PARTS.length + 2; k += 1) {
       const jx = reaction[k * 3];

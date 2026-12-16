@@ -1911,18 +1911,18 @@ describe('PhysicalMode', () => {
     }
   });
 
-  // The `?waterPicture` dev switch (2026-12-16): opt-in; only `on` and `deep`, as written; online rooms pin it off.
-  it('reads the balance that knows the water with `?waterPicture=on` or `=deep` (an opt-in dev switch), and not otherwise', () => {
+  // The `?waterPicture` dev switch (2026-12-16): opt-in; only `on` and `quick`, as written; online rooms pin it off.
+  it('reads the balance that knows the water with `?waterPicture=on` or `=quick` (an opt-in dev switch), and not otherwise', () => {
     expect(waterPictureSwitch('?rider=new&waterPicture=on&fastRail=on')).toEqual({ waterPicture: 'on' });
-    expect(waterPictureSwitch('?waterPicture=deep')).toEqual({ waterPicture: 'deep' });
-    for (const search of ['', '?waterPicture', '?waterPicture=', '?waterPicture=On', '?waterPicture=Deep', '?waterPicture=off', '?waterPicture=1', '?deepPicture=on', '?twistPicture=on']) {
+    expect(waterPictureSwitch('?waterPicture=quick')).toEqual({ waterPicture: 'quick' });
+    for (const search of ['', '?waterPicture', '?waterPicture=', '?waterPicture=On', '?waterPicture=Quick', '?waterPicture=deep', '?waterPicture=off', '?waterPicture=1', '?deepPicture=on', '?twistPicture=on']) {
       expect(waterPictureSwitch(search), search).toEqual({});
     }
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     const config = () => surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false);
     try {
-      vi.stubGlobal('location', { search: '?rider=new&waterPicture=deep' });
-      expect(config().waterPicture).toBe('deep');
+      vi.stubGlobal('location', { search: '?rider=new&waterPicture=quick' });
+      expect(config().waterPicture).toBe('quick');
       const room = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
       const pinned = room.slice(room.indexOf('const overrides: Partial<SurfZoneConfig> = {'));
       expect(pinned.slice(0, pinned.indexOf('\n    };'))).toMatch(/\bwaterPicture: undefined\b/);

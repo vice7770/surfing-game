@@ -320,7 +320,7 @@ export interface RideSessionOptions {
   /** Both stances held, the deeper one counts (`AttachedRiderOptions.bothHeld`) — the `?bothHeld` dev switch. */
   bothHeld?: 'deeper';
   /** The balance that knows the water (`AttachedRiderOptions.waterPicture`) — the `?waterPicture` dev switch. */
-  waterPicture?: 'on' | 'deep';
+  waterPicture?: 'on' | 'quick';
   /** Where the hydrostatic support points (step 3.3d; `BoardBodyOptions.buoyFrame`): 'hull' (the `?buoyFrame=hull` dev switch); by default the water-surface normal. */
   buoyFrame?: 'hull';
   /**

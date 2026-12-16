@@ -746,8 +746,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...fastRailSwitch(),
     // `?bothHeld=deeper`: with the crouch and Compress both held, Compress's own pieces run while it is the deeper, opt-in, to ride.
     ...bothHeldSwitch(),
-    // `?waterPicture=on|deep`: while a stance is held, the balance that knows how the water answers a rolled board, asked for at
-    // most 35° of lean (`on`) or 40° (`deep`), opt-in, to ride.
+    // `?waterPicture=on|quick`: while a stance is held, the balance that knows how the water answers a rolled board (`quick`: with a
+    // cheaper trunk, which turns further and spends more speed), opt-in, to ride.
     ...waterPictureSwitch(),
     // `?slipAim=loose|game|both`: the balance's slip — its cost relaxed, its aim at the game's, or both (step 3.6s),
     // opt-in, to ride.
@@ -2018,14 +2018,14 @@ export function bothHeldSwitch(search?: string): { bothHeld?: 'deeper' } {
 }
 
 /**
- * The `?waterPicture=on|deep` dev switch (`SurfZoneConfig.waterPicture`; `docs/research/stability/water-picture/`): while
+ * The `?waterPicture=on|quick` dev switch (`SurfZoneConfig.waterPicture`; `docs/research/stability/water-picture/`): while
  * Crouch, Compress or Snap is held, the new rider's balance is the one that knows how the water answers a rolled board, asked for at most
- * 35° of lean (`on`) or 40° (`deep`); standing tall, today's. Only the two values, as written; anything else (absent,
+ * 45° of lean, less in Crouch and as the board slows; `quick` has a cheaper trunk, so it turns further and spends more speed. Standing tall, today's. Only the two values, as written; anything else (absent,
  * empty, another case, `off`), today's balance. Nothing on the default rider.
  */
-export function waterPictureSwitch(search?: string): { waterPicture?: 'on' | 'deep' } {
+export function waterPictureSwitch(search?: string): { waterPicture?: 'on' | 'quick' } {
   const v = devParam('waterPicture', search)?.trim();
-  return v === 'on' || v === 'deep' ? { waterPicture: v } : {};
+  return v === 'on' || v === 'quick' ? { waterPicture: v } : {};
 }
 
 /**

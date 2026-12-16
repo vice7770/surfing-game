@@ -653,10 +653,10 @@ export interface SurfZoneConfig {
   bothHeld?: 'deeper';
   /**
    * `RideSessionOptions.waterPicture` (`docs/research/stability/water-picture/`): while a stance is held, the new rider's
-   * balance knows how the water answers a rolled board, and is asked for at most 35° of lean (`deep`: 40°). The
+   * balance knows how the water answers a rolled board, and is asked for at most 45° of lean, less in Crouch and as it slows (`quick`: a cheaper trunk). The
    * `?waterPicture` dev switch, opt-in, to ride; online rooms pin it off.
    */
-  waterPicture?: 'on' | 'deep';
+  waterPicture?: 'on' | 'quick';
   /**
    * 'on': the pop-up cue the player is shown waits until the board can carry a stand, its speed through the water at
    * least `CUE_LATER_SPEED` while the shipped cue is lit (step 3.5u; `takeOffCue.ts` `playerCue`,
