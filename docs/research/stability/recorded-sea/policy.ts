@@ -41,6 +41,8 @@
  *    rate until it meets the stick's own ask. With the stick at rest nothing changes. The stick's own ask moves at 1.4 rad/s.
  *  - `heard`: with `stance`, m/s². The speed through the water the policy's balance is told, for its picture, its law and its limits, follows the reading at most this fast. The reading is
  *    one point at the very top of the water, and where the foam under the board begins or ends it jumps by up to 3 m/s in a step.
+ *  - `cross`: with `stance` and `straight`. The lean the policy's balance is asked for moves at most at `slow` rad/s for a board at the first of the two `speed`s, m/s, or under, and at most at `fast` from the second on, straight between.
+ *    The game asks at 1.4 rad/s, and at 2.8 when the stick is thrown across with Compress held (`?reverseDip=sink-pace-compress`).
  *  - `settle`: the time, s, the body takes to rise from the landing crouch to the riding stance (`AttachedRider.ts`'s SETTLE_TIME, 0.8), for every surfer, whatever stance is held.
  *  - `settleBy`: pairs [the legs' fold, m; the rise's time, s], read between them at the fold the legs have now: the rise goes at the pace of the stance he is in, and keeps the share already done when the pace changes.
  *  - `rise`: `{ time, push }`: the same rise by another law of motion. He pushes himself up in the first share `push` of `time` s and eases into the stance over the rest (the speed rises and falls as half
@@ -49,6 +51,8 @@
  *    Compress is read as the player holds it (Snap does not count as letting it go), and by steps of a tenth, so that a trigger held still with a shaking finger is neither a press nor a release.
  *  - `ownDrop`: the knees' bend the balance asks for by itself (`HumanBalance.strategies`). `'off'`: none. A number: the legs let the body fall no faster than leaves this share of its
  *    weight on the feet, and what the rise from the landing crouch already takes off at its end counts. The game limits the bend alone, to 6 m/s² ("so the feet stay loaded").
+ *  - `hand`: the inside hand, which reaches for the water by itself with Compress held and 10 degrees of lean (`AttachedRider.standingHand`); the player's own hand in the wave is untouched. `'dry'`: it stays out.
+ *    `'even'`: it reaches straight out from the shoulder on both sides, in place of 0.3 m toward the tail on one and toward the nose on the other. `'quiet'`: its push on the body stays and its twist doesn't.
  * Every added gain acts on what the balance already reads, its forecast less its aim: no push comes from outside the balance.
  * An empty policy is today's balance, row for row (checked: README).
  */
@@ -79,11 +83,13 @@ export interface Policy {
   tall?: boolean | { speed?: [number, number]; keep?: boolean; cap?: [number, number][] };
   enter?: number;
   heard?: number;
+  cross?: { speed: [number, number]; slow: number; fast: number };
   settle?: number;
   settleBy?: [number, number][];
   rise?: { time: number; push: number };
   ownDrop?: 'off' | number;
   kneeFree?: number;
+  hand?: 'dry' | 'even' | 'quiet';
 }
 
 const DEG = 180 / Math.PI;
@@ -149,6 +155,15 @@ export function attachPolicy(rider: object, policy: Policy): void {
         }
       } else t = -1;
       advance.call(this, h, board, water);
+  if (policy.hand !== undefined) {
+    const how = policy.hand, reach = rd.standingHand as (...args: unknown[]) => void;
+    rd.standingHand = function (this: Any, ...args: unknown[]): void {
+      if (this.hand) { reach.apply(this, args); return; }
+      if (how === 'dry') return;
+      if (how === 'even') Object.defineProperty(this, 'stanceSign', { configurable: true, get: () => 0 });
+      reach.apply(this, args);
+      if (how === 'even') delete this.stanceSign;
+      if (how === 'quiet') this.handYaw = 0;
     };
   }
   if (policy.ownDrop === 'off') {
@@ -260,7 +275,8 @@ export function attachPolicy(rider: object, policy: Policy): void {
     // The rider goes on reading its own balance, so under `from` every reader finds today's figures.
     rd.predictor = old;
     let on = false, carve = 0, pace = Number.NaN, turning = policy.straight?.rest || policy.straight?.stand ? 1 : 0, still = 0, since = 0;
-    let from = Number.NaN, met = false, heard = Number.NaN, round = 0, calm = 0, inside = 0;
+    let from = Number.NaN, met = false, heard = Number.NaN, round = 0, calm = 0, inside = 0, asked = Number.NaN;
+    if (policy.cross && !policy.straight) throw new Error('pol: cross goes with straight');
     if (policy.tall && !policy.straight) throw new Error('pol: tall goes with straight');
     const between = (x: number, [a, b]: readonly [number, number]): number => Math.max(0, Math.min(1, (x - a) / (b - a)));
     old.tick = function (...args: unknown[]): number[] {
@@ -300,6 +316,11 @@ export function attachPolicy(rider: object, policy: Policy): void {
         const v = args[1] as number, most = policy.heard / 60;
         heard = Number.isNaN(heard) ? v : heard + Math.max(-most, Math.min(most, v - heard));
         args[1] = heard;
+      }
+      if (policy.cross) {
+        const want = args[3] as number, most = (policy.cross.slow + between(pace, policy.cross.speed) * (policy.cross.fast - policy.cross.slow)) / 60;
+        asked = Number.isNaN(asked) || w === 0 ? want : asked + Math.max(-most, Math.min(most, want - asked));
+        args[3] = asked;
       }
       const b = nextTick.apply(next, args).slice();
       const u = w === 0 ? a : a.map((v, q) => v + w * (b[q] - v));
