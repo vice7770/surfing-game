@@ -5,6 +5,26 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-16, about 08:15 UTC (the surfer track): three more pieces for the new balance hold on the bench and are with the port's builder. One of them is the old
+  "the surfer stands 1 second in the board, falls down".** Nothing in the owner's build changes (6d5a163c), and the offer of `?waterPicture=on` is as it was.
+  - **The order:** `claude/water-picture` 6258ee8c, `BRIEF-4.md`: three switches of their own, each off by default. `on` and `quick` keep every number. The evidence is SEARCH.md sections 33 to 35 on `claude/recorded-sea` 2aba53fd.
+
+    | the switch | what it does | today | with it |
+    | --- | --- | --- | --- |
+    | `?waterPicture=tall` | the new balance standing tall too, in turns alone. 288 turns and climbs, seven Big seas: balance falls | 92 | 33 |
+    | | … heading 1.5 s after the stick (1 s turn) | 30° | 40° |
+    | `?standRise=slow`, with `tall` | the rise after the pop-up takes 1.2 s instead of 0.8. Steering from 0.1 s after the stand with no stance held, the 44 Big waves of 56 that carry the board, 176 rides: falls within 2 s | 117 (105 with `tall` alone) | 16 |
+    | | … the middle ride | 1.0 s (1.4) | 6.0 s |
+    | `?kneeEnd=release`, with `on` | the balance's own knee bend lets go with R2. The owner's pump (L2 held, R2 pulsed twice), 52 rides: the second pump reaches both stances | 3 | 44 |
+    | | … falls until 2 s after the pumps | 14 | 10 |
+
+  - **What the first second was:** the body is thrown up 0.28 m in 0.8 s and arrives light. The board springs up under feet that carry nothing, and a surfer who leans then is gone 0.2 s later. It is the rise and not the knees, which was my first reading.
+  - **Where else the slower rise was ridden:** Crouch, Snap, Medium and Practice, 853 rides against the same balance without it: falls before 2 s and balance falls 253 → 209, the turn level. With today's balance it costs 12 more early falls in 390 Compress rides (8 of them in the 120 where the surfer steers the whole time), so it belongs with the new one.
+  - **What misses my own lines:** the slower rise has 3 fewer rides up after 8 s of 104 on the unseen seas (21 → 34 on all ten) and 3 more balance falls of 288 in turns standing tall. The pump's second let-go still takes 0.57 s and stops 4 cm short of Crouch. Standing tall, a 2 s turn goes 55° round at 2 s where today's goes 73°.
+    Practice standing tall has 6 more balance falls of 88 with `tall`. And no footage shows how long a real surfer's rise takes on the water: real ones stay low, so 1.2 s is nearer, not proven.
+  - **`?dipEnd=release` stays off for good:** with the new balance it makes R2 alone worse, and together with the knees' release it throws 51 of 52.
+  - **Two kinds of wave:** on 12 of the 56 Big waves a surfer who rides straight falls within 2 s too, whatever the stick does. They are the slow catches of step 3.9x, physics by the owner's ruling. They are now counted apart (`tools/goodwaves.py`).
+  - **Deeper turns** are the orchestration's (`claude/measured-answer` 153bf3b3, sections 8 to 10): senses of now, or a taught guess of them.
 - **Status, 2026-12-16, about 07:05 UTC (the orchestration): the new balance and the straight, held wave have been ridden together, and the
   question to the owner is ready. The nose's swing in every turn comes from the balance, not from the wave.** Nothing in his build changes
   (6d5a163c).
