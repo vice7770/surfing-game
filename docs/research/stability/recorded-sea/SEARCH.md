@@ -406,3 +406,13 @@ But it ranks the known balances wrongly: it calls `Lc40` worse than today, and s
 **What counts:** on seas 4 and 1 together, at most half of `W40`'s balance falls and run-aways, and its heading at +1.5 s kept within 2°. An arm that does that goes to seas 2, 3 and 5, with the lines of section 9.
 Thirteen arms are looked at, so one that only just gets there is luck until the other seas say otherwise.
 
+## 11. A quicker lean in, on the balance that holds it (registered 00:05 UTC, before any of its rides)
+
+**Why.** The felt-lean round's late pace (`?entryPace=late-compress`: in Compress, from 0.25 s after the stick, the lean asked comes in three times as fast) started the turn 0.10 s sooner and took the board 2.7 to 3.2° further by
++1.0 and +1.5 s. It did not pass, because run-aways went from 19 to 27. `W35` has 0 run-aways on seas 1 and 4 where today has 10. So the two together are worth a ride. They have never been ridden together.
+
+**The arms, on seas 4 and 1 (72 rides each):** `L35`, `W35` with the late pace. `Q35`, `W35` with the pace doubled from the first step (`pace-compress`). `L38`, the late pace with 38° asked.
+
+**What I expect:** `L35` turns 2 to 3° further than `W35` at +1.0 and +1.5 s, so about twice today's heading at +1.0 s, with at most 2 more balance falls. `Q35` turns further still and swings deeper the wrong way. `L38` falls more.
+**What counts:** an arm goes on to seas 2, 3 and 5 if it is at least 2° further than `W35` at +1.0 s on two thirds of the pairs, has at most 2 more balance falls than `W35` over the two seas, and its wrong-way swing is at most 0.5° deeper than today's.
+
