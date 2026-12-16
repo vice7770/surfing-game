@@ -22,12 +22,14 @@
  *  - `curved`: what the balance's picture leaves out, by the board's roll (curved.ts). It goes on the main set, whose weights it keeps.
  *  - `cap`: the most lean the balance is asked, in degrees; the stick's own ask, its pace and every other reader of it stay as they are.
  *    At 30 degrees and over the rail the picture is read at does not change, which is at its own limit of 12 there.
- *    A pair of pairs, `[[v1, deg1], [v2, deg2]]`, gives it by the speed through the water, m/s: straight between, held outside.
+ *    Pairs, `[[v1, deg1], [v2, deg2], …]`, give it by the speed through the water, m/s: straight between, held outside.
  *  - `capBy`: the same limit by the body's depth, `[[0, 40], [0.195, 45], …]`: straight between, held outside.
  *  - `stance`: `[from, to]`, the body's depth in metres (0 standing, 0.195 Crouch, 0.30 Compress). The rider keeps today's balance up to `from`, has the policy's from `to`, and between them the
  *    two commands are mixed. Both balances run all the time, and both are told the command that was sent.
  *  - `held`: with `stance`, only while Crouch, Compress or Snap is held, or the body is still on its way up from one. In the normal stance the knees give under load and pass
  *    `from` for a moment; without this the policy's balance then comes in for a few steps in the middle of a turn.
+ *  - `carve: 'own'`: with `stance`, Snap is ridden by today's balance. The policy's goes out by Snap's own share at once, and comes back over half a second when Snap is let go.
+ *  - `fade`: `[v0, v1]`, with `stance`: today's balance under v0 m/s, the policy's from v1, straight between, by the speed through the water averaged over the last quarter second.
  * Every added gain acts on what the balance already reads, its forecast less its aim: no push comes from outside the balance.
  * An empty policy is today's balance, row for row (checked: README).
  */
@@ -47,10 +49,12 @@ export interface Policy {
   back?: number;
   feel?: 'hull' | 'balance';
   curved?: Curved;
-  cap?: number | [[number, number], [number, number]];
+  cap?: number | [number, number][];
   capBy?: [number, number][];
   stance?: [number, number];
   held?: boolean;
+  carve?: 'own';
+  fade?: [number, number];
 }
 
 const DEG = 180 / Math.PI;
@@ -123,7 +127,11 @@ export function attachPolicy(rider: object, policy: Policy): void {
   }
   if (policy.cap !== undefined) {
     const cap = policy.cap, inner = rd.predictor.tick as (...args: unknown[]) => number[];
-    const at = (v: number): number => (typeof cap === 'number' ? cap : cap[0][1] + Math.max(0, Math.min(1, (v - cap[0][0]) / (cap[1][0] - cap[0][0]))) * (cap[1][1] - cap[0][1])) / DEG;
+    const at = (v: number): number => {
+      if (typeof cap === 'number') return cap / DEG;
+      let k = 0; while (k < cap.length - 2 && v > cap[k + 1][0]) k += 1;
+      return (cap[k][1] + Math.max(0, Math.min(1, (v - cap[k][0]) / (cap[k + 1][0] - cap[k][0]))) * (cap[k + 1][1] - cap[k][1])) / DEG;
+    };
     rd.predictor.tick = function (this: Any, ...args: unknown[]): number[] {
       const most = at(args[1] as number);
       args[3] = Math.max(-most, Math.min(most, args[3] as number));
@@ -137,10 +145,12 @@ export function attachPolicy(rider: object, policy: Policy): void {
     const ownTick = old.tick as (...args: unknown[]) => number[], nextTick = next.tick as (...args: unknown[]) => number[];
     // The rider goes on reading its own balance, so under `from` every reader finds today's figures.
     rd.predictor = old;
-    let on = false;
+    let on = false, carve = 0, pace = Number.NaN;
     old.tick = function (...args: unknown[]): number[] {
       if ((rd.heldDepth as number) > 0) on = true; else if ((args[2] as number) < low) on = false;
-      const w = policy.held && !on ? 0 : ramp(args[2] as number, low, full);
+      let w = policy.held && !on ? 0 : ramp(args[2] as number, low, full);
+      if (policy.carve === 'own') { carve = Math.max(rd.snapping as number, carve - 1 / 30); w *= 1 - carve; }
+      if (policy.fade) { const v = args[1] as number; pace = Number.isNaN(pace) ? v : pace + (v - pace) / 15; w *= Math.max(0, Math.min(1, (pace - policy.fade[0]) / (policy.fade[1] - policy.fade[0]))); }
       const a = ownTick.apply(old, args).slice();
       if (policy.feel === 'balance' && felt) { const q = rd.heading, y = 2 * Math.atan2(q.y, q.w); args[1] = (args[1] as number) + (rd.waterFlow.x - felt.x) * Math.sin(y) + (rd.waterFlow.z - felt.z) * Math.cos(y); }
       const b = nextTick.apply(next, args).slice();

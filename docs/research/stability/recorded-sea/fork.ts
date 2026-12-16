@@ -11,7 +11,8 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-export function forkOf<T extends object>(root: T, shared: readonly object[] = []): T {
+/** `bare`: a function an object carries as its own (a policy's `tick` in place of the controller's) is left out of the copy, which then has its class's: for a copy that is told its commands. */
+export function forkOf<T extends object>(root: T, shared: readonly object[] = [], bare = false): T {
   const made = new Map<object, object>(shared.map((s) => [s, s]));
   const copy = (v: Any, path: string): Any => {
     if (typeof v === 'function') throw new Error(`fork: a function at ${path}`);
@@ -34,6 +35,7 @@ export function forkOf<T extends object>(root: T, shared: readonly object[] = []
       if (Array.isArray(v) && k === 'length') continue;
       const d = Object.getOwnPropertyDescriptor(v, k)!;
       if (d.get || d.set) throw new Error(`fork: an accessor at ${path}.${String(k)}`);
+      if (bare && typeof d.value === 'function') continue;
       if (d.writable && d.enumerable && d.configurable) o[k] = copy(d.value, `${path}.${String(k)}`);
       else Object.defineProperty(o, k, { ...d, value: copy(d.value, `${path}.${String(k)}`) });
     }
