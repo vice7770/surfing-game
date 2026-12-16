@@ -1991,3 +1991,21 @@ With R2 alone (`pump`), 52 rides, falls until 2 s after: today 17, `B0ta` 12, `B
 
 **What counts as letting Compress go (08:13 UTC, for the port).** As ridden above, any fall of what Compress asks started the quick way back. Two things do that without a release: a finger that shakes on a half-analogue trigger, and Snap, which takes Compress's ask away while it is held (7 of 8 rides with Snap in a turn were not the same any more, none longer or shorter by more than a step).
 `kneeFree` now reads Compress as the player holds it, by steps of a tenth. The pump's 16 rides on sea 4 come out the same in every field, and that is what the port builds.
+
+## 36. The new balance read by Vicente's own pass rule (08:17 UTC, counted on rides already there)
+
+Handoff rule 9 (2026-11-29, "Half the falls") has four lines for a design that is too different for "at most one ride worse". I had judged `on` (`B0ta`) by lines of my own and not by these. "Today" is Vicente's whole address. `tools/rule9.py`, `tools/rule9groups.py`.
+
+| the line | today → `on` | today → `quick` | |
+| --- | --- | --- | --- |
+| 1. Balance falls on the Big Compress turns down by half: the 2 s turns, 112 rides | 24 → 10 | 24 → 16 | `on` met, `quick` not |
+| … all turns and climbs, 448 | 76 → 19 | 76 → 34 | met |
+| 2. The heading by 2.5 s after the stand, pair by pair, median 0 or more: the 1 s turn, the 2 s turn | +9.2°, +8.2° | +13.7°, +13.7° | met |
+| 3. No ride that lasts today falls: 1,172 rides of the bench (Compress turns, climbs, straight and steering, Crouch, Medium, Practice), 44 last today | **3 fall**, 103 more last | **7 fall**, 111 more last | **missed** |
+| … the full stability report, 254 rides | **1 falls**, 9 more last | not run in full | **missed** |
+| 4. No group of the stability report gets more balance falls | none does, 95 → 87 in all | not run in full | `on` met |
+
+- **The rides that are lost with `on`:** the stick thrown across from right to left on sea 3 wave 7 (at 5.75 s) and sea 6 wave 7 (2.83 s); the steering surfer on sea 9 wave 4 (7.27 s); in the report Big sea 3 wave 10, a right turn (1.73 s).
+- Line 3 cannot be met by any design that changes every ride from its first lean on: the rides part, and single ones move both ways. That is my reading and not a reason to call it met. Vicente chose the line, so it is said with the offer.
+- **Standing tall,** which is not offered: of the 2 turns that last today 1 falls and 11 more last (with the slower rise 1 and 7); of the 10 steering rides that last 5 fall and 16 more last.
+
