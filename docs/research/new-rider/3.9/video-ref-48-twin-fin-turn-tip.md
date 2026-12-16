@@ -156,7 +156,8 @@ surfer stands on the back foot alone.
    7:30 (15.6 s), 5:30 (15.9 s), 4:30 (16.1 s), 4 (16.4 s), 3:15 (17.0 s), 3 (17.4 to 19.6 s): counterclockwise, about **225°** from climbing the face to
    pointing back at the foam (the read begins its count at 14.6 s and so has 150°). Then the nose goes 3 (19.6 s), 4 (20.3 s), 6 (20.6 s),
    7 (21.2 s), about 7:30 (21.8 s): clockwise, about **135°**, so the surfer goes along the wave again with the foam. That makes the
-   clip a whole figure: bottom turn, turn back, turn off the foam.
+   clip a whole figure: bottom turn, turn back, turn off the foam. (**"Turn back" is wrong: see the correction below.** The board comes
+   round that far; the surfer doesn't turn back.)
 2. **Edges.** The bottom turn leans toward the wave: the toe edge. From 11.8 to 14.6 s the deck faces the lens, which is on the beach
    side, so the beach-side edge is in the water: the heel edge, through the whole turn at the top. The last turn is on the toe edge again: the
    board's far (wave-side) edge stands up at 20.9 to 21.5 s.
@@ -175,3 +176,31 @@ toward the foam 0.35, turn off the foam 0.6, so about 5 s from the trim to going
 length of the parts, not a measurement.
 
 **For the game:** the map to the controller and to the three flows is in the consult log's entry on clip 48 (2026-12-16).
+
+## Correction (Claude Opus 5.5, coordinator, 2026-12-16, 21:56 UTC)
+
+**The move at the top (13.85 to 17.4 s) is a slide across the lip, not a turn back.** The owner found it: "he applys presure on the
+fin(back side) and slides across the lip but never turns back, even tho you mapped as turn back." I had followed the board's nose
+and not the surfer's way over the water. Checked since by following the surfer's trunk and the water's texture beside and below them,
+two pictures apart (source pixels a step, against the water, minus = to the picture's left, the first way):
+
+| Video time | The surfer against the water |
+|---|---|
+| 14.0 to 15.0 s | about -22 |
+| 15 to 16 s | -16 to -20 |
+| 16.5 to 17 s | -10 to -14 |
+| 17 to 18 s | -8 to -12 |
+| 19.6 s | -6 to -8 |
+| 20.0 to 20.5 s | about 0 |
+| 20.6 to 22.5 s | -6 to -12, and down the picture |
+
+So the surfer goes on along the wave the first way all the time, slower and slower (by the board's length about 3 m/s at first and half
+of that at the end, if the film is slowed about four times), while only the board comes round under them. From about 15.9 s the tail leads. The steps read right:
+
+1. **13.85 to 17.4 s: weight on the back foot, over the fins; the fins let go and the tail slides across the lip.** The nose comes round
+   about 225 degrees, the surfer's own way stays the first one. About one second at 3.5 times slow motion.
+2. **17.4 to 19.9 s: low, still sliding, the board pointing back at the foam.**
+3. **19.9 to 21.9 s: weight to the front foot, legs pushed long; the fins catch and the nose swings back** about 135 degrees to the first way.
+
+The game has nothing like this: see `docs/research/movement-gaps.md` on `claude/ride-everything`. Clips 46 and 47 were checked the same
+way and are right as they stand: there the surfer's own way does turn back.
