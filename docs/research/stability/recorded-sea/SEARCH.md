@@ -882,8 +882,29 @@ the first sea is read.
 
 **What I expect.** `P5` meets them with about 12 balance falls. `P25` turns further and falls more than 15 times, because its push is nearer the edge of what the law was measured on.
 
+**After sea 1** (02:40 UTC; 40 rides an arm). `P5` turns the board 23.6° in the first second and 41.5° in 1.5 s, where `H1` has 12.6° and 33.4° and today's balance 8.7° and 26.1°. Its balance falls are 5 against `H1`'s 0 and today's 3.
+`P25` turns still further and has 11 balance falls and 14 falls before 2 s, so it is dropped: it rode sea 1 only. `P5`'s five [M]:
+- three are drives that throw the stick straight from one side to the other. The plan swings the rider across at 200 to 260°/s, and he goes over on the far side;
+- two are 2 s turns in which the lean ran to 52 and 58° where 45° was asked. `P5` goes 5 to 13° past what is asked in most long turns. `H1` does it by 2 to 5°.
+
+So five variants are tried on sea 1, to choose one for the other seas. `P5` itself goes on over seas 2 to 5 as registered.
+
+**After seas 1, 3 and 4** (02:44 UTC; 128 rides an arm): **`P5` fails its line on falls, so seas 2 and 5 are not ridden.** It has 39 balance falls, where `H1` has 6, `H1k` 13 and today's balance 34. The line allowed 5 more than `H1` on 240 rides.
+It does turn further: 18.4° at +1.0 s and 30.9° at +1.5 s, against `H1`'s 9.4° and 23.0°. Where the falls are [M]:
+- 16 on the two drives that throw the stick across (of 32 rides; `H1` has none there), 0.6 to 0.8 s after the stick goes over, with the rider already 20 to 50° over on the far side;
+- 12 on the 2 s turns, against `H1`'s 4; 8 on the climbs, against 2; 3 on the plain 1 s turns, against none.
+
+The five variants are ridden on sea 4 as well as on sea 1, because sea 4 showed `P5`'s trouble best (15 of 32, against 4).
+
+| arm | what is different from `P5` |
+| --- | --- |
+| `P5o` | the plan is quick only on the way in. Coming out of a lean, and across to the other side until upright, it goes at the balance's own pace |
+| `P5oc` | the same, and the lean asked is held as if the board were 1 m/s slower: 35° up to 9.5 m/s and 45° from 11.5 |
+| `P5o40` | the same as `P5o`, and at most 40° is asked (33° up to 8.5 m/s) |
+| `P7o` | the same as `P5o`, with the lean's error × 0.7 and costs of 0.13 rad and 45 N·m |
+| `P5or` | the same as `P5o`, with the lean rate's acceptable error halved, so that the plan swings in slower |
+
 ## 22. Which foot is forward (a question of the orchestration's; two seas)
 
 With the other foot forward (`FOOT=right`, the game's setting `goofy`) the turns come out as before: 52 turns an arm on seas 1 and 2, the median turned within 1° at +1.0 and +1.5 s on each side, the stalls, stands and balance falls within two a cell. So what differs
 between left and right (`H1` over ten seas: 11.5° to the left and 9.5° to the right at +1.0 s, 13 balance falls against 2 of 56 in the 2 s turn) goes with the wave, and not with the surfer.
-

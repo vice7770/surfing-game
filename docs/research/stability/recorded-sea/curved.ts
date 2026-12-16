@@ -49,8 +49,10 @@ export interface Curved {
    * last tick's place in the plan and driven to the steady turn by the balance's own rule, with the lean's acceptable error times `lean` and the costs `cost` (the ankle's, rad, and the trunk's,
    * N·m) in place of its own, inside the same limits. The plan's command is the steady part of what is sent; the balance's own gains, unchanged, work on what the ride does differently. The plan starts
    * at straight running when a lean is first asked, and with no lean asked it runs on until it is back there. (3.6i's `turnPlan` was this on the flat-water picture.)
+   * `rate` times the lean rate's acceptable error as well (under 1: a plan that swings in slower). `out: 'own'`: the quick costs only on the way in. While the plan is more than 8 degrees deeper than the lean asked,
+   * or over 5 degrees out on the other side from it, it goes by the balance's own costs (mixed over the 4 degrees before).
    */
-  plan?: { lean: number; cost: [number, number] };
+  plan?: { lean: number; cost: [number, number]; rate?: number; out?: 'own' };
 }
 /** The law at a speed, m/s, and a depth of the body, m: its slow part let in, and the stances on either side mixed. */
 export function lawAt(c: Curved, v: number, depth: number): Curved {
@@ -238,8 +240,13 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
       if (wanted && !way) way = new Array<number>(n).fill(0);
       if (way) {
         const w = (this.weights ?? DEFAULT_WEIGHTS) as DesignWeights, at = way;
-        const quick = gainsOn(d, slope(c, steady.x, speed, share), { ...w, stateScale: w.stateScale.map((z, i) => (i === 2 ? z * given.plan!.lean : z)), commandScale: given.plan.cost } as DesignWeights);
-        const v = [0, 1].map((k) => { let s = steady.u[k]; for (let j = 0; j < n; j += 1) s -= quick[k][j] * (at[j] - steady.x[j]); return s; });
+        const bend = slope(c, steady.x, speed, share), to = (k: number[][]): number[] => [0, 1].map((q) => { let s = steady.u[q]; for (let j = 0; j < n; j += 1) s -= k[q][j] * (at[j] - steady.x[j]); return s; });
+        const v = to(gainsOn(d, bend, { ...w, stateScale: w.stateScale.map((z, i) => (i === 2 ? z * given.plan!.lean : i === 3 ? z * (given.plan!.rate ?? 1) : z)), commandScale: given.plan.cost } as DesignWeights));
+        if (given.plan.out === 'own') {
+          const side = Math.sign(bankAsked) || Math.sign(at[2]) || 1, in01 = (z: number): number => Math.max(0, Math.min(1, z)), deep = side * at[2] * DEG, ask = side * steady.x[2] * DEG;
+          const share2 = Math.min(in01((ask + 8 - deep) / 4), in01((deep + 5) / 4));
+          if (share2 < 1) { const calm = to(gainsOn(d, bend, w)); for (let q = 0; q < 2; q += 1) v[q] = calm[q] + share2 * (v[q] - calm[q]); }
+        }
         v[0] = Math.max(low, Math.min(high, v[0])); v[1] = Math.max(-limits.twist, Math.min(limits.twist, v[1]));
         ref = { x: at.slice(), u: v };
         const m = missing(c, at, speed, share);
