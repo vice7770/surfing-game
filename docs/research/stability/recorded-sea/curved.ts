@@ -44,9 +44,28 @@ export interface Curved {
   slopeOf?: 'late';
   /** Asks no more lean than the deepest that has a steady turn under the law at this speed (`turnAt`), found by following the turn up from straight running. */
   safe?: boolean;
+  /**
+   * A planned way into the turn and out of it. What the balance holds the rider to is no longer the steady turn at once but a movement toward it: the picture with its law, run forward from the
+   * last tick's place in the plan and driven to the steady turn by the balance's own rule, with the lean's acceptable error times `lean` and the costs `cost` (the ankle's, rad, and the trunk's,
+   * N·m) in place of its own, inside the same limits. The plan's command is the steady part of what is sent; the balance's own gains, unchanged, work on what the ride does differently. The plan starts
+   * at straight running when a lean is first asked, and with no lean asked it runs on until it is back there. (3.6i's `turnPlan` was this on the flat-water picture.)
+   * `rate` times the lean rate's acceptable error as well (under 1: a plan that swings in slower). `out: 'own'`: the quick costs only on the way in. While the plan is more than 8 degrees deeper than the lean asked,
+   * or over 5 degrees out on the other side from it, it goes by the balance's own costs (mixed over the 4 degrees before).
+   */
+  plan?: { lean: number; cost: [number, number]; rate?: number; out?: 'own' };
+  /**
+   * A further set of the same terms, let in by how far the board points down the face: none of it level, all of it from `full` rad. Going down the face the hull rights itself harder than on the
+   * flat water the picture was measured on, most of all just after the stand. `slow`: its own second set, let in with the law's as the board slows. `by`: `water`, the water's slope along the
+   * heading; `deck`, what the feet feel, the board's nose below level, plus `trim` rad (a planing board rides that much nose-up on the water). Felt as late as the other senses.
+   */
+  down?: { law: number[][]; slow?: number[][]; full: number; by: 'water' | 'deck'; trim?: number };
 }
-/** The law at a speed, m/s, and a depth of the body, m: its slow part let in, and the stances on either side mixed. */
-export function lawAt(c: Curved, v: number, depth: number): Curved {
+/** The law at a speed, m/s, a depth of the body, m, and the board's share of pointing down the face: its slow part let in, and the stances on either side mixed. */
+export function lawAt(c: Curved, v: number, depth: number, down = 0): Curved {
+  if (c.down && down > 0) {
+    const s = Math.max(0, Math.min(1, (9 - v) / 3)), z = lawAt(c, v, depth), { law, slow } = c.down;
+    return { ...z, law: z.law!.map((row, i) => (law[i] ? row.map((q, j) => q + down * (law[i][j] + (slow ? s * slow[i][j] : 0))) : row)) };
+  }
   const s = Math.max(0, Math.min(1, (9 - v) / 3));
   const at = (law: number[][], slow?: number[][]): number[][] => (slow && s > 0 ? law.map((row, i) => row.map((z, j) => z + s * slow[i][j])) : law);
   if (!c.depths) return c.law && c.slow ? { ...c, law: at(c.law, c.slow) } : c;
@@ -137,8 +156,11 @@ function gainsOn(d: Any, j: number[][], w: DesignWeights): number[][] {
 }
 
 /** Gives the controller the table. Its plain path only: every opt-in of the balance other than its weights has to be off. */
-export function attachCurved(controller: PredictiveController, given: Curved, slopeNow?: () => number): void {
+export function attachCurved(controller: PredictiveController, given: Curved, slopeNow?: () => number, downNow?: () => number): void {
   let c = given;
+  if (given.down && !downNow) throw new Error('curved: no nose to feel');
+  // How far the board points down the face, rad, newest last.
+  const noses: number[] = [];
   if (given.slopeOf && !slopeNow) throw new Error('curved: no slope to read');
   // The slope's line (newest last) and its rate, rad and rad/s, the model's sign.
   const tilts: number[] = []; let tiltRate = 0;
@@ -146,11 +168,15 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
   const outOf = (x: readonly number[], t: number, td: number): number[] => x.map((v, i) => (i === 0 || i === 2 ? v + t + td * STEP : i === 1 || i === 3 ? v + td : v));
   const p = controller as Any;
   for (const k of ['entry', 'turnFirst', 'tuning', 'calm', 'slipAim', 'turnWeights', 'feltLean']) if (p[k] !== undefined) throw new Error(`curved: the balance has ${k} on`);
+  if (given.plan && !(given.safe && (given.law || given.depths) && !given.slopeOf)) throw new Error('curved: a plan needs the law and the aim followed up');
+  /** The plan's place: the ten states it wants this tick. */
+  let way: number[] | undefined;
   const use = c.use ?? ['filter', 'forecast', 'aim'];
   p.tick = function (this: Any, sense: readonly number[], speed: number, depth: number, bankAsked: number, twistAsked: number, limits: Any, rail = 0): number[] {
     const d = c.read ? smoothed((v) => this.blend(v, depth, rail), speed) : this.blend(speed, depth, rail);
-    c = lawAt(given, speed, depth);
     const n = d.phi.length as number, q = d.c.length as number, N = d.steps as number, ne = d.phiE.length as number;
+    if (given.down) { noses.push(downNow!()); while (noses.length > N + 1) noses.shift(); }
+    c = lawAt(given, speed, depth, given.down ? Math.max(0, Math.min(1, noses[0] / given.down.full)) : 0);
     const share = c.depth === undefined ? 1 : Math.max(0, Math.min(1, (depth - c.depth + 0.05) / 0.05));
     if (this.estimate.length !== ne) this.estimate = new Array<number>(ne).fill(0);
     this.senses.push(sense.slice());
@@ -222,12 +248,32 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
         for (let k = 0; k < 8; k += 1) { const t = steadyTurn(d.phi, d.gamma, bankAsked, twistAsked, missing(c, [roll], speed, share)); roll += 0.6 * (t.x[0] - roll); if (k === 7 && (c.roll || c.lean || c.turn || c.slip)) ref = { x: ref.x.map((v, i) => v + share * (t.x[i] - v)), u: ref.u.map((v, i) => v + share * (t.u[i] - v)) }; }
       }
     } else ref = steadyTurn(d.phi, d.gamma, bankAsked, twistAsked, undefined);
+    const steady = ref, [low, high] = typeof limits.ankle === 'number' ? [-limits.ankle, limits.ankle] : limits.ankle;
+    if (given.plan) {
+      const wanted = Math.abs(bankAsked) > 1e-6;
+      if (wanted && !way) way = new Array<number>(n).fill(0);
+      if (way) {
+        const w = (this.weights ?? DEFAULT_WEIGHTS) as DesignWeights, at = way;
+        const bend = slope(c, steady.x, speed, share), to = (k: number[][]): number[] => [0, 1].map((q) => { let s = steady.u[q]; for (let j = 0; j < n; j += 1) s -= k[q][j] * (at[j] - steady.x[j]); return s; });
+        const v = to(gainsOn(d, bend, { ...w, stateScale: w.stateScale.map((z, i) => (i === 2 ? z * given.plan!.lean : i === 3 ? z * (given.plan!.rate ?? 1) : z)), commandScale: given.plan.cost } as DesignWeights));
+        if (given.plan.out === 'own') {
+          const side = Math.sign(bankAsked) || Math.sign(at[2]) || 1, in01 = (z: number): number => Math.max(0, Math.min(1, z)), deep = side * at[2] * DEG, ask = side * steady.x[2] * DEG;
+          const share2 = Math.min(in01((ask + 8 - deep) / 4), in01((deep + 5) / 4));
+          if (share2 < 1) { const calm = to(gainsOn(d, bend, w)); for (let q = 0; q < 2; q += 1) v[q] = calm[q] + share2 * (v[q] - calm[q]); }
+        }
+        v[0] = Math.max(low, Math.min(high, v[0])); v[1] = Math.max(-limits.twist, Math.min(limits.twist, v[1]));
+        ref = { x: at.slice(), u: v };
+        const m = missing(c, at, speed, share);
+        way = (d.phi as number[][]).map((row, i) => { let s = d.gamma[i][0] * v[0] + d.gamma[i][1] * v[1] + m[i]; for (let j = 0; j < n; j += 1) s += row[j] * at[j]; return s; });
+        if (!wanted && way.every((z, i) => Math.abs(z - steady.x[i]) < 1e-3)) way = undefined;
+      }
+    }
     for (let i = 0; i < n; i += 1) this.reference.x[i] = ref.x[i];
     this.reference.u[0] = ref.u[0]; this.reference.u[1] = ref.u[1];
     const u = [0, 0];
     let gains = d.k as number[][];
     if (c.law && c.regain && share > 0) {
-      const made = gainsOn(d, slope(c, c.regain === 'aim' ? aimed ?? ref.x : xh, speed, share), (this.weights ?? DEFAULT_WEIGHTS) as DesignWeights);
+      const made = gainsOn(d, slope(c, c.regain === 'aim' ? aimed ?? steady.x : xh, speed, share), (this.weights ?? DEFAULT_WEIGHTS) as DesignWeights);
       if (made.every((row) => row.every((z) => Number.isFinite(z)))) gains = made;
     }
     for (let k = 0; k < 2; k += 1) { let s = ref.u[k] - (k === 0 ? b0 : b1); for (let j = 0; j < n; j += 1) s -= gains[k][j] * (xh[j] - ref.x[j]); u[k] = s; }

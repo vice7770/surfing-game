@@ -7,6 +7,7 @@
  * and its forecast come from, as it stood on each of those ticks) is given the same push.
  *
  * `PULSE=<json>`: {"at": [steps after the stick], "hold": steps a push lasts, "run": steps a copy rides, "push": [[channel, size], ...]}.
+ * `"all": true`: the steps count from the stand and not from the stick, so that a ride straight on has rows too (its side is then +1).
  * Channel 0 is the ankle's command, rad; 1 the trunk's twist, N·m; + is toward the turn (the lean asked's own side). A size of 0
  * is the check: that copy has to equal its original.
  *
@@ -17,7 +18,7 @@
  *  - `km`, one a step of each original from the stick on: the senses' true values at the tick, the slip and the two muscles' lags
  *    before it, what the balance believed, its aim, its commands and the picture's matrices. With `"truth": true` also `w`, the world as the step
  *    found it, in the world's own axes, m, m/s and N: the body's centre of mass and its velocity, the feet's point and the board's velocity, the
- *    water's velocity and its surface's up, the leg's length and load, the ankle's torque and the heading, rad.
+ *    water's velocity and its surface's up, the leg's length and load, the ankle's torque, the heading and the board's nose above level, rad, then `rollWeight`.
  */
 import { forkOf } from './fork';
 
@@ -26,7 +27,7 @@ type Any = any;
 const DEG = 180 / Math.PI;
 const sig = (v: number, n = 5): number => (v === 0 ? 0 : Number(v.toPrecision(n)));
 
-export interface PulsePlan { at: number[]; hold: number; run: number; push: [0 | 1, number][]; until?: number; matrices?: boolean; states?: boolean; truth?: boolean }
+export interface PulsePlan { at: number[]; hold: number; run: number; push: [0 | 1, number][]; until?: number; matrices?: boolean; states?: boolean; truth?: boolean; all?: boolean }
 const CH = ['lean', 'roll', 'turn', 'head', 'twist', 'slip', 'v'] as const;
 type State = Record<(typeof CH)[number], number>;
 
@@ -59,10 +60,26 @@ const preOf = (session: Any): number[] => {
   return [-s.slip / DEG, -rd.ankleRest, -rd.twistBody.active, s.v];
 };
 
+/**
+ * How heavy the board is to roll, as its last substep had it: its own inertia about its long axis with the water its wetted patches take along (`BoardBody`'s added mass), kg·m²;
+ * the waves it makes doing so, N·m a rad/s; and the bottom that is wet, m².
+ */
+function rollWeight(board: Any): [number, number, number] {
+  const q = board.orientation, fx = 2 * (q.x * q.z + q.w * q.y), fy = 2 * (q.y * q.z - q.w * q.x), fz = 1 - 2 * (q.x * q.x + q.y * q.y), u = board.surfaceNormal as Float64Array;
+  let mass = board.bodyInertia[8] as number, damp = 0, wet = 0;
+  for (let k = 0; k < board.count; k += 1) {
+    const m = board.addedMass[k] as number, r = board.radiation[k] as number;
+    if (!(m > 0) && !(r > 0)) continue;
+    const x = board.arm[k * 3], y = board.arm[k * 3 + 1], z = board.arm[k * 3 + 2], a = u[k * 3], b = u[k * 3 + 1], d = u[k * 3 + 2];
+    const turn = fx * (y * d - z * b) + fy * (z * a - x * d) + fz * (x * b - y * a);
+    mass += m * turn * turn; damp += r * turn * turn; wet += m / (board.addedMassPerArea[k] as number);
+  }
+  return [mass, damp, wet];
+}
 /** The world as the rider has it, before a step. */
 function worldOf(session: Any): number[] {
-  const r = session.rider, t = (v: Any): number[] => [v.x, v.y, v.z], f = r.heading;
-  return [...t(r.position), ...t(r.velocity), ...t(r.baseWorld), ...t(r.boardVelocity), r.waterFlow.x, r.waterFlow.z, ...t(r.waterUp), r.legLength, r.legLoad, r.ankleTorque, 2 * Math.atan2(f.y, f.w)].map((q) => sig(q, 9));
+  const r = session.rider, t = (v: Any): number[] => [v.x, v.y, v.z], f = r.heading, q = session.board.orientation, pitch = Math.asin(Math.max(-1, Math.min(1, 2 * (q.y * q.z - q.w * q.x))));
+  return [...t(r.position), ...t(r.velocity), ...t(r.baseWorld), ...t(r.boardVelocity), r.waterFlow.x, r.waterFlow.z, ...t(r.waterUp), r.legLength, r.legLoad, r.ankleTorque, 2 * Math.atan2(f.y, f.w), pitch, ...rollWeight(session.board)].map((z) => sig(z, 9));
 }
 
 interface Live { base: Base; session: Any; x: number[][]; du: number[][]; n0: number; ch: 0 | 1; size: number; k: number; dx: number[]; g: Record<string, number[]>; m: Record<string, number[]>; x0: Record<string, unknown>; gone: boolean }
@@ -88,7 +105,7 @@ export class Pulses {
     let b = this.bases.get(rider);
     if (!b) { b = { session, input, side: 0, n: -1, pre: [], world: [], ten: [], name, wave, done: false, emit, state: stateOf(session) }; this.bases.set(rider, b); }
     b.input = input;
-    if (b.side === 0) { if (Math.abs(steer) > 0.05) { b.side = Math.sign(steer); b.n = 0; } else return; } else b.n += 1;
+    if (b.side === 0) { if (this.plan.all || Math.abs(steer) > 0.05) { b.side = Math.abs(steer) > 0.05 ? Math.sign(steer) : 1; b.n = 0; } else return; } else b.n += 1;
     b.done = !session.rider.attached || session.phase !== 'standing';
     b.state = stateOf(session);
     if (b.done || b.n > (this.plan.until ?? 150)) return;
@@ -111,8 +128,8 @@ export class Pulses {
       if (b.done || c.gone) { c.gone = true; continue; }
       const p = c.session.rider.predictor, q = b.session.rider.predictor;
       const on = c.k < this.plan.hold ? -b.side * c.size : 0;
-      p.held[0] = q.raw[0] + (c.ch === 0 ? on : 0);
-      p.held[1] = q.raw[1] + (c.ch === 1 ? on : 0);
+      p.held[0] = q.sent[0] + (c.ch === 0 ? on : 0);
+      p.held[1] = q.sent[1] + (c.ch === 1 ? on : 0);
       const pre = this.plan.states ? preOf(c.session) : [];
       c.session.step(this.step, water, b.input);
       // The picture: the same tick's matrices, the difference of the commands sent.
@@ -142,7 +159,7 @@ export class Pulses {
         u: [sig(-b.side * p.raw[0]), sig(-b.side * p.raw[1])], bel: [sig(-b.side * p.predicted[2] * DEG), sig(-b.side * p.predicted[0] * DEG), sig(-b.side * p.predicted[4] * DEG)],
       };
       for (const [ch, size] of this.plan.push) {
-        this.live.push({ base: b, session: forkOf(b.session, [...this.shared, b.session.board.shape]), x: [], du: [], n0: b.n, ch, size, k: 0, dx: new Array<number>(p.kept.phi.length).fill(0), g: Object.fromEntries(CH.map((k) => [k, []])), m: Object.fromEntries(CH.filter((k) => k !== 'v').map((k) => [k, []])), x0, gone: false });
+        this.live.push({ base: b, session: forkOf(b.session, [...this.shared, b.session.board.shape], true), x: [], du: [], n0: b.n, ch, size, k: 0, dx: new Array<number>(p.kept.phi.length).fill(0), g: Object.fromEntries(CH.map((k) => [k, []])), m: Object.fromEntries(CH.filter((k) => k !== 'v').map((k) => [k, []])), x0, gone: false });
       }
     }
   }
