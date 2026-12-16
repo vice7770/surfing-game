@@ -37,6 +37,50 @@ Sea 4 is the easy one (medians 5.1, 14.1 and 13.9 s), sea 2 the hard one (4.1, 6
 9 and **none** in the turn. Half a second before the wave's arrival fells him the board does 3.4 m/s on an 18 degree face that closes at 3 m/s. On the
 flat he loses about 2 m/s each second.
 
+**Five seas nobody had used** (6 to 10, 26 waves, 104 rides an arm). The design and the drive were fixed before them.
+
+| | today | `H1` | `H1k` |
+| --- | --- | --- | --- |
+| still up after 8 s | 10 | 37 | 40 |
+| speed back | 15 | 32 | 32 |
+| fall before 2 s | 35 | 30 | 30 |
+| fall from 2 to 8 s | 59 | 37 | 34 |
+| mean speed from 5 to 8 s, a fall counted as 0, m/s | 1.27 | 2.94 | 3.10 |
+
+Seven of the 26 waves throw today's rider within 2 s with every drive: that is the stand. On the others, 24 of 38 rides to the right last with `H1` and 13 of 38
+to the left (today 3 and 7).
+
+**The slow, caught board: it is the speed, not the balance.** Five of `H1`'s falls read step by step (`slow.py`): he goes over toward the wave, board and body
+together, with the board at 2.5 to 3.2 m/s on a 17 to 21 degree face. Under 3 m/s through the water the game asks for no lean at all until the board does 4 again
+(`AttachedRider.prepareBank`, the planing gate), and 58 of `H1`'s 80 falls after 2 s on the ten seas come with that gate shut (`gate.py`). But keeping the
+lean asked changes nothing (`&askCap=4.5`, the same radius and no gate; seas 1 to 5, 120 rides, `cmp.py`): 43 falls from 2 to 8 s with and without it, 49 rides last
+with and without it, 91 of the 120 end within 0.02 s of each other. With `&askCap=9`, 44 falls and 48 last. The owner's ruling of 2026-12-04 stands: a fall under about
+3.5 to 4 m/s is physics. What is left is that he gets that slow.
+
+**Turning sooner shows no gain** (`early.py`, `H1`, ten seas, the 158 rides of 2.5 s or more, in quarters by when the path first points 35 degrees along the wave): 38, 62,
+64 and 54 % last 8 s. Not a controlled test: the drive decides when he turns.
+
+**The steep wave does not help him yet** (`?canyonPocket=on` at 20f9e327c, seas 4 and 2 recorded again for 16 s, the same 48 rides an arm):
+
+| | today, plain | steep | `H1`, plain | steep | `H1k`, plain | steep |
+| --- | --- | --- | --- | --- | --- | --- |
+| median time up, s | 4.7 | 4.3 | 7.7 | 7.4 | 9.5 | 7.4 |
+| up at 8 s | 4 | 5 | 23 | 20 | 25 | 23 |
+| rides with a second drop | 7 | 7 | 24 | 23 | 26 | 22 |
+
+Ride for ride with `H1`: 34 of the 48 end within a quarter second, 4 last longer, 10 shorter. The steep few metres are not where he rides (`crests.ts`, `foam.py`,
+the foam read from the recorded water on his own crest, `H1` on the steep wave):
+
+| after the stand | 4 s | 5 s | 6 s | 8 s | 10 s |
+| --- | --- | --- | --- | --- | --- |
+| foam on his crest, on the side he comes from | 63 % | 76 % | 77 % | 100 % | 100 % |
+| its nearest edge, median | 5 m | 9 m | 20 m | 18 m | 17 m |
+| within 8 m of him | 35 % | 32 % | 27 % | 35 % | 37 % |
+| the steepest 2 m of face at his place | 19° | 19° | 18° | 18° | 17° |
+
+He goes along the wave at 5.5 m/s from 3 to 6 s and 4.0 from 6 to 10 (`along.py`, medians; 4.7 over the whole, quartiles 4.0 and 5.3). The foam is held to 3.8, so it falls behind. The wave's
+builder has that number now: the foam is to run at about 5 m/s.
+
 **Tried and closed:** asking for a lean square to the water's slope when the board is slow (seas 1 and 4, 36 rides an arm: 28 falls without it, 30 to 32 with).
 
 **Run it:** `launch.py rec <seed>` (with `SEA_TAG`, and for long rides `REC_WIDE=on REC_FOR=16`), then `l2.sh <out> <seeds> <arms> <drives> <bundle>`; `slot.sh` waits for a free place
