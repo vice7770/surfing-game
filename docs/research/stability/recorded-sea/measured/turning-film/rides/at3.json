@@ -1,0 +1,69 @@
+{
+ "sea": {
+  "seed": 4,
+  "swell": "big"
+ },
+ "placement": {
+  "x": -122,
+  "z": -183.5,
+  "heading": 0,
+  "speed": 0,
+  "phase": "prone"
+ },
+ "compress": [
+  [
+   0.2,
+   1
+  ]
+ ],
+ "trim": 1,
+ "size": [
+  640,
+  1080
+ ],
+ "rate": 60,
+ "box": false,
+ "views": [
+  "front"
+ ],
+ "cams": {
+  "front": [
+   0.6,
+   5.2,
+   9.2,
+   0,
+   0.35,
+   0.2
+  ]
+ },
+ "fov": {
+  "front": 36
+ },
+ "after": 1.2,
+ "cut": [
+  [
+   "front",
+   1
+  ]
+ ],
+ "rides": [
+  {
+   "name": "t3",
+   "placed": 57.5333,
+   "stand": 64.8,
+   "way": -1,
+   "steer": [
+    [
+     3,
+     1
+    ],
+    [
+     5,
+     0
+    ]
+   ],
+   "lead": -2.0,
+   "seconds": 6.6
+  }
+ ]
+}
