@@ -7,12 +7,12 @@ import { lawAt, missing, smoothed } from '../curved';
 const D = 180 / Math.PI;
 const [out, train, test] = process.argv.slice(2);
 const RIDGE = Number(process.env.RIDGE ?? 1e-3), DIFF = Number(process.env.DIFF ?? 1), LEVEL = Number(process.env.LEVEL ?? 1), RIDE = Number(process.env.RIDE ?? 0), SKIP = Number(process.env.SKIP ?? 3), MODS = (process.env.MODS ?? '1,a,aa,w,wa,ww,q,d').split(',');
-interface Row { g: number; moved: boolean; x: number[]; a: number[]; b: number[]; y: number[]; v: number; dep: number; rail: number; load: number; t: number; ride: string }
+interface Row { g: number; moved: boolean; x: number[]; a: number[]; b: number[]; y: number[]; v: number; dep: number; rail: number; six?: number[][]; load: number; t: number; ride: string }
 const read = (list: string): Row[] => { const rows: Row[] = []; let g = 0; for (const f of list.split(',')) for (const l of readFileSync(f, 'utf8').split('\n')) if (l.startsWith('{"kind":"exp"')) { const d = JSON.parse(l); g += 1; d.c.forEach((c: any, i: number) => { if ([...c.x, ...c.y, ...c.a, ...c.b].every(Number.isFinite)) rows.push({ g, moved: i > 0, x: c.x, a: c.a, b: c.b, y: c.y, v: d.at[0], dep: d.at[1], rail: d.at[2], load: d.load / (75 * 9.81), t: d.t, ride: `${f}|${d.script}|${d.wave}` }); }); } return rows; };
 /** The rides' own ticks, every `SKIP`th: the state of 0.1 s before, the six commands sent since, the state now. */
 const ticks = (list: string): Row[] => { const rows: Row[] = []; for (const f of list.split(',')) { const rides = new Map<string, any[]>(); for (const l of readFileSync(f, 'utf8').split('\n')) if (l.startsWith('{"kind":"true"')) { const d = JSON.parse(l); if (!d.at || !d.x6) continue; const k = `${f}|${d.script}|${d.wave}`; let q = rides.get(k); if (!q) rides.set(k, (q = [])); q.push(d); }
   for (const [ride, q] of rides) for (let i = 6; i < q.length; i += SKIP) { const d = q[i], o = q[i - 6]; if (Math.abs(d.t - o.t - 0.1) > 0.005) continue; const mean = (a: number, b: number, c: number): number => { let s = 0; for (let j = a; j < b; j += 1) s += q[i - 6 + j].u[c]; return s / (b - a); };
-    rows.push({ g: -1, moved: false, x: d.x6, a: [mean(0, 3, 0), mean(0, 3, 1)], b: [mean(3, 6, 0), mean(3, 6, 1)], y: d.x, v: o.at[0], dep: o.at[1], rail: o.at[2], load: 1, t: d.t, ride }); } } return rows; };
+    rows.push({ g: -1, moved: false, x: d.x6, a: [mean(0, 3, 0), mean(0, 3, 1)], b: [mean(3, 6, 0), mean(3, 6, 1)], y: d.x, six: [0, 1, 2, 3, 4, 5].map((j) => q[i - 6 + j].u), v: o.at[0], dep: o.at[1], rail: o.at[2], load: 1, t: d.t, ride }); } } return rows; };
 const A = read(train), B = read(test), T = RIDE > 0 ? ticks(train) : [];
 const W: any = { ...DEFAULT_WEIGHTS, plantFloor: 6, railRows: 'G12b', riderBody: 'two' };
 const H1 = JSON.parse(readFileSync(process.env.ARMS ?? 'arms_fix.json', 'utf8')).H1.curved;
@@ -21,9 +21,9 @@ const roll6 = (z: Row, law: boolean): number[] => { // the balance's own forecas
   const c = law ? lawAt(H1, z.v, z.dep) : undefined; let x = z.x.slice(0, 10);
   for (let k = 0; k < 6; k += 1) { const u = k < 3 ? z.a : z.b, m = c ? missing(c, x, z.v, 1) : undefined; x = d.phi.map((row: number[], i: number) => { let s = d.gamma[i][0] * u[0] + d.gamma[i][1] * u[1] + (m ? m[i] : 0); for (let j = 0; j < 10; j += 1) s += row[j] * x[j]; return s; }); }
   return x; };
-const LAW = process.env.BASE === 'law', STILL = Number(process.env.STILL ?? 1), kept = new Map<Row, number[]>();
+const HALVES = process.env.HALVES === 'on' ? { halves: true } : {}, LAW = process.env.BASE === 'law', STILL = Number(process.env.STILL ?? 1), kept = new Map<Row, number[]>();
 const base = (r: Row): number[] => { if (!LAW) return foreBase(r.x, r.a, r.b); let z = kept.get(r); if (!z) { z = roll6(r, true); kept.set(r, z); } return z; };
-const feat = (r: Row): number[] => foretell({ mods: MODS, w: [] }, r.x, r.a, r.b, r.v, r.dep, undefined, r.load).f;
+const feat = (r: Row): number[] => foretell({ mods: MODS, w: [], ...HALVES }, r.x, r.a, r.b, r.v, r.dep, undefined, r.load, r.six).f;
 function solve(M0: Float64Array[], b: number[][]): number[][] { const n = M0.length, m = b.length, M = M0.map((r, i) => { const z = new Float64Array(n + m); z.set(r); for (let k = 0; k < m; k += 1) z[n + k] = b[k][i]; return z; }); for (let c = 0; c < n; c += 1) { let p = c; for (let r = c + 1; r < n; r += 1) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r; [M[c], M[p]] = [M[p], M[c]]; for (let r = 0; r < n; r += 1) if (r !== c) { const f = M[r][c] / M[c][c]; if (f) for (let j = c; j < n + m; j += 1) M[r][j] -= f * M[c][j]; } } return b.map((_, k) => M.map((r, i) => r[n + k] / r[i])); }
 const pct = (a: number[], p: number): number => { const s = a.map(Math.abs).sort((x, y) => x - y); return s[Math.floor(p * (s.length - 1))]; };
 const f = A.map(feat), n = f[0].length, r = A.map((z) => { const q = base(z); return [0, 1, 2, 3, 4, 5, 6, 7].map((i) => z.y[i] - q[i]); });
@@ -34,8 +34,8 @@ const first = new Map<number, number>(); A.forEach((z, i) => { if (!z.moved) fir
 T.forEach((z) => { const q = base(z); add(feat(z), [0, 1, 2, 3, 4, 5, 6, 7].map((i) => z.y[i] - q[i]), RIDE); });
 A.forEach((z, i) => { add(f[i], r[i], LEVEL * (z.moved ? 1 : STILL)); const k = first.get(z.g); if (DIFF > 0 && z.moved && k !== undefined) add(f[i].map((q, j) => q - f[k][j]), r[i].map((q, j) => q - r[k][j]), DIFF); });
 for (let a = 0; a < n; a += 1) M[a][a] += RIDGE * M[a][a] + 1e-9;
-const w = solve(M, R), model: Foretold = { mods: MODS, w, ...(LAW ? { law: true } : {}) };
-const said = (z: Row): number[] => foretell(model, z.x, z.a, z.b, z.v, z.dep, LAW ? base(z) : undefined, z.load).x;
+const w = solve(M, R), model: Foretold = { mods: MODS, w, ...HALVES, ...(LAW ? { law: true } : {}) };
+const said = (z: Row): number[] => foretell(model, z.x, z.a, z.b, z.v, z.dep, LAW ? base(z) : undefined, z.load, z.six).x;
 const NAMES = ['roll', 'r.rate', 'lean', 'l.rate', 'turn', 'slide', 'twist', 'trunk'];
 const report = (title: string, rows: Row[]): void => {
   const at = new Map<number, number>(); rows.forEach((z, i) => { if (!z.moved) at.set(z.g, i); });
@@ -59,11 +59,11 @@ for (const file of (process.env.RIDES ?? '').split(',').filter(Boolean)) {
     const errs: Record<string, number[][]> = {}; const put = (k: string, e: number[]): void => { (errs[k] ??= []).push(e); };
     for (const q of rides.values()) for (let i = 6; i < q.length; i += 1) { const d = q[i]; if (d.t < lo || d.t >= hi || Math.abs(d.t - q[i - 6].t - 0.1) > 0.005) continue;
       const mean = (a: number, b: number, c: number): number => { let s = 0; for (let j = a; j < b; j += 1) s += q[i - 6 + j].u[c]; return s / (b - a); };
-      const a = [mean(0, 3, 0), mean(0, 3, 1)], b = [mean(3, 6, 0), mean(3, 6, 1)], bi = [d.at[5], d.at[6]], o = q[i - 6], z: any = { x: d.e6, a, b, v: o.at[0], dep: o.at[1], rail: o.at[2] };
+      const a = [mean(0, 3, 0), mean(0, 3, 1)], b = [mean(3, 6, 0), mean(3, 6, 1)], bi = [d.at[5], d.at[6]], o = q[i - 6], six = [0, 1, 2, 3, 4, 5].map((j) => q[i - 6 + j].u), z: any = { x: d.e6, a, b, v: o.at[0], dep: o.at[1], rail: o.at[2] };
       const zb = { ...z, a: [a[0] + bi[0], a[1] + bi[1]], b: [b[0] + bi[0], b[1] + bi[1]] };
       const e = (y: number[]): number[] => [0, 1, 2, 3, 4, 5, 6, 7].map((k) => d.x[k] - y[k]);
-      put('its own forecast', e(d.xh)); put('the fitted one', e(foretell(model, z.x, a, b, z.v, z.dep, LAW ? d.xh : undefined).x)); put('with its push', e(foretell(model, z.x, zb.a, zb.b, z.v, z.dep, LAW ? d.xh : undefined).x));
-      put('true state then', e(foretell(model, d.x6, a, b, z.v, z.dep, LAW ? d.xh : undefined).x)); }
+      put('its own forecast', e(d.xh)); put('the fitted one', e(foretell(model, z.x, a, b, z.v, z.dep, LAW ? d.xh : undefined, 1, six).x)); put('with its push', e(foretell(model, z.x, zb.a, zb.b, z.v, z.dep, LAW ? d.xh : undefined, 1, six).x));
+      put('true state then', e(foretell(model, d.x6, a, b, z.v, z.dep, LAW ? d.xh : undefined, 1, six).x)); }
     console.log(`== in the rides of ${file.split('/').slice(-4).join('/')}, ${lo} to ${hi} s: ${errs['the fitted one']?.length ?? 0} ticks. 68 % under | middle (${NAMES.join(' ')})`);
     for (const k of Object.keys(errs)) { const c = [0, 1, 2, 3, 4, 5, 6, 7].map((j) => errs[k].map((e) => e[j])); console.log(`${k.padEnd(17)} ${c.map((z) => (pct(z, 0.68) * D).toFixed(2).padStart(6)).join(' ')} | ${c.map((z) => (z.slice().sort((x, y) => x - y)[z.length >> 1] * D).toFixed(2).padStart(6)).join(' ')}`); }
   }

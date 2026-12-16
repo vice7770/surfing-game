@@ -284,7 +284,7 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
         const was = e.slice(0, n);
         if (given.fore.slide !== undefined && fore6.length > N) was[5] = fore6[0][5] + given.fore.slide * (was[4] - fore6[0][4]);
         const f1 = mean(0, 3), f2 = mean(3, 6); if (given.fore.bias) for (const f of [f1, f2]) { f[0] += b0; f[1] += b1; }
-        const z = foretell(given.fore, was, f1, f2, given6[0][0], given6[0][1], xh).x;
+        const z = foretell(given.fore, was, f1, f2, given6[0][0], given6[0][1], xh, 1, [0, 1, 2, 3, 4, 5].map((j) => { const u = back(N - j); return given.fore!.bias ? [u[0] + b0, u[1] + b1] : u; })).x;
         for (let i = 0; i < 8; i += 1) xh[i] = z[i];
       }
       fore6.push(xh.slice()); while (fore6.length > N + 1) fore6.shift();
