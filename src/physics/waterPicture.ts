@@ -1,6 +1,7 @@
 /**
- * **The balance that knows how the water answers a rolled board** (the `?waterPicture=on|quick|tall` dev switch;
- * `docs/research/stability/water-picture/BRIEF-2.md` to `BRIEF-4.md`, the evidence `docs/research/stability/recorded-sea/SEARCH.md` sections 9 to 19, 26, 29, 33 and 35).
+ * **The balance that knows how the water answers a rolled board** (the `?waterPicture=on|quick|tall|plan` dev switch;
+ * `docs/research/stability/water-picture/BRIEF-2.md` to `BRIEF-5.md`, the evidence `docs/research/stability/recorded-sea/SEARCH.md` sections 9 to 19, 26, 29, 33 and 35,
+ * and for `plan` `docs/research/stability/recorded-sea/measured/README.md` sections 8 to 21).
  *
  * Two balances run side by side on every tick:
  * - **today's**, the `PredictiveController` as it ships;
@@ -29,6 +30,9 @@
  * ends above. It comes in from TALL_FROM m/s, all of it from TALL_FULL, and what has come in stays until the turn is over, however slow the
  * board gets. The larger of the two shares counts, and Snap stays today's. The lean asked standing tall is 35 degrees at most.
  *
+ * `plan` is `tall` with another water's balance (`PlannedWaterBalance`): it leans the surfer in along a planned movement, no faster than his
+ * feet can press the rail, and knows at once what he does himself. Only what surprises him still reaches it 0.1 s late.
+ *
  * Whoever reads the controller reads today's balance, with its forecast and its command before the clamps mixed by the same
  * share. Its aim, its gains, its bias and `ahead`'s model stay today's own.
  *
@@ -45,6 +49,7 @@ import { WOBBLE } from './wobbleKnobs';
 const DEG = 180 / Math.PI;
 /** The water's balance's cost of its two commands with `?waterPicture=quick`: the ankle's as today, the trunk's at 45 N·m in place of 30. */
 export const QUICK_COMMAND_SCALE: readonly [number, number] = [0.09, 45];
+const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
 const part = (v: number, from: number, to: number): number => Math.max(0, Math.min(1, (v - from) / (to - from)));
 /**
  * The most lean the water's balance is asked, rad, at a speed through the water, m/s, and a depth of the body, m. By the depth: 40
@@ -54,6 +59,11 @@ const part = (v: number, from: number, to: number): number => Math.max(0, Math.m
 export function waterLeanLimit(speed: number, depth: number, tall = false): number {
   const deep = tall ? 35 + 5 * part(depth, 0, 0.195) + 5 * part(depth, 0.195, 0.3) : 40 + part(depth, 0.195, 0.3) * 5;
   return Math.min(deep / DEG, (35 + part(speed, 8.5, 10.5) * 10) / DEG);
+}
+/** The same with `plan`: `tall`'s by the depth, and by the speed 38 degrees at 8.5 m/s and under, since a planned way in spends less of it. */
+export function plannedLeanLimit(speed: number, depth: number): number {
+  const deep = 35 + 5 * part(depth, 0, 0.195) + 5 * part(depth, 0.195, 0.3);
+  return Math.min(deep / DEG, (38 + part(speed, 8.5, 10.5) * 7) / DEG);
 }
 /** The body's depths below the riding stance, m, between which the water's balance takes over (Crouch is 0.195, Compress 0.30). */
 export const SHARE_FROM = 0.05;
@@ -78,6 +88,33 @@ const STRAIGHT_OVER = 0.5;
 /** `tall`: the followed speeds, m/s, between which the water's balance takes over in a turn standing tall. */
 const TALL_FROM = 6.5;
 const TALL_FULL = 8;
+
+/** `plan`: how many ticks late the speed through the water, what a surprise does and where his feet press reach him: the 0.1 s of ruling 29. */
+const SURPRISE_LATE = 6;
+/**
+ * `plan`: how far a tick may go past the picture's word for it and still be felt at once, rad and rad/s, for each of the ten states. The slide and
+ * the two lags aren't sensed and have no miss at all; how fast his head turns has a margin that no ride reaches.
+ */
+const PAST: readonly number[] = [0.4 / DEG, 20 / DEG, 0.1 / DEG, 3.5 / DEG, 5.5 / DEG, 9, 0.2 / DEG, 9, 9, 9];
+/** `plan`: what the plan leans him in with: the lean's acceptable error times this, and these costs of the two commands, rad and N·m. */
+const PLAN_LEAN = 0.5;
+const PLAN_COMMAND_SCALE: readonly [number, number] = [0.18, 60];
+/**
+ * `plan`: past OVER_ASKED degrees deeper than the lean asked, or OTHER_SIDE degrees out on the other side from it, the plan goes by the
+ * balance's own costs; mixed over the PLAN_MIX degrees before.
+ */
+const OVER_ASKED = 8;
+const OTHER_SIDE = 5;
+const PLAN_MIX = 4;
+/** `plan`: upright again, the plan ends when every state is this near the aim's. */
+const PLAN_DONE = 1e-3;
+/**
+ * `plan`: the plan goes deeper at its full pace while his weight presses less than PRESS_FREE m from the board's middle line on the side he
+ * leans to, and not at all from PRESS_FULL (the sole's edge is 0.13 m off). Feet that push with less than PUSH_LEAST of his weight can't press the rail.
+ */
+const PRESS_FREE = 0.1;
+const PRESS_FULL = 0.125;
+const PUSH_LEAST = 0.3;
 
 const N = N_STATE;
 /**
@@ -155,6 +192,14 @@ const innovation = new Float64Array(N_SENSE);
 const next = new Float64Array(N);
 const from = new Float64Array(N);
 const turn = { x: new Float64Array(N), u: new Float64Array(2) };
+/** The plan's quick gains, and what a surprise still hidden from him has done by now. */
+const quick = new Float64Array(2 * N);
+const hidden = new Float64Array(N);
+const heard = new Array<number>(N_SENSE).fill(0);
+/** The ten states a tick's senses say, with the slide and the two lags as the balance believes them. */
+function tenOf(s: readonly number[], slide: number, ankle: number, twist: number): number[] {
+  return [s[0] - s[5], s[1] - s[6], s[0], s[1], s[2] - s[4], slide, s[3], s[2], ankle, twist];
+}
 
 /**
  * `steadyTurn`, for the model `phi` and `gamma` with `drive` added to the law's four states: the state into `x`, the commands into `u`,
@@ -240,14 +285,15 @@ export class WaterBalance {
   readonly aim = { x: new Float64Array(N), u: new Float64Array(2) };
   readonly raw = new Float64Array(2);
   readonly sent = new Float64Array(2);
-  private readonly estimate = new Float64Array(N);
+  protected readonly estimate = new Float64Array(N);
   /** The senses and the commands sent, newest last, at most the delay's steps and one of each. */
   private readonly senses: number[][] = [];
-  private readonly commands: number[][] = [];
-  private readonly stateCost: number[];
+  protected readonly commands: number[][] = [];
+  protected readonly stateCost: number[];
   private readonly commandCost: number[];
   private readonly key: string;
   /** Where the last tick's picture was read. */
+  protected speed = 0;
   private depth = 0;
   private rail = 0;
 
@@ -263,6 +309,11 @@ export class WaterBalance {
     this.estimate.fill(0);
     this.senses.length = 0;
     this.commands.length = 0;
+  }
+
+  /** How many ticks late the senses reach it: the delay its designs are made for. */
+  protected late(): number {
+    return this.table().steps;
   }
 
   /** The designs' table for these weights (shared by every rider of the page). */
@@ -349,12 +400,21 @@ export class WaterBalance {
 
   /** The senses now, at a speed through the water, m/s, the leg's depth, m, and the schedule's rail, rad: the estimate brought up to them. */
   feel(sense: readonly number[], speed: number, depth: number, rail: number): void {
-    const t = this.table();
-    const late = t.steps;
+    this.read(speed, depth, rail);
+    this.filter(sense, speed);
+  }
+  /** The tick's picture and its law, for everything it works out. */
+  protected read(speed: number, depth: number, rail: number): void {
     this.smoothed(speed, depth, rail, design);
+    this.speed = speed;
     this.depth = depth;
     this.rail = rail;
     waterLawAt(speed, depth, law);
+  }
+  /** The filter's step, with the senses and the command of `late` ticks ago. */
+  protected filter(sense: readonly number[], speed: number): void {
+    const t = this.table();
+    const late = this.late();
     this.senses.push(sense.slice());
     if (this.senses.length > late + 1) this.senses.shift();
     if (this.senses.length <= late) return;
@@ -393,9 +453,10 @@ export class WaterBalance {
     waterSlope(law, this.aim.x, speed, slope, miss);
     model(true);
     if (!flatGains(phi, gamma, this.stateCost, this.commandCost, made)) this.smoothed(speed, this.depth, this.rail, made, true);
+    const to = this.reference(speed, bank, limits);
     for (let q = 0; q < 2; q += 1) {
-      let s = this.aim.u[q];
-      for (let j = 0; j < N; j += 1) s -= made[q * N + j] * (this.predicted[j] - this.aim.x[j]);
+      let s = to.u[q];
+      for (let j = 0; j < N; j += 1) s -= made[q * N + j] * (this.predicted[j] - to.x[j]);
       if (planned[q] !== 0) s += planned[q];
       if (!Number.isNaN(held[q])) s = held[q];
       this.raw[q] = s;
@@ -406,15 +467,20 @@ export class WaterBalance {
     this.sent[1] = Math.max(-limits.twist, Math.min(limits.twist, this.raw[1]));
   }
 
+  /** What the command holds him to: the aim itself. Called with the tick's gains in `made` and the picture they were made for in `phi`. */
+  protected reference(_speed: number, _bank: number, _limits: ControlLimits): { readonly x: Float64Array; readonly u: Float64Array } {
+    return this.aim;
+  }
+
   /** The command that was sent on this tick. */
   told(ankle: number, twist: number): void {
     this.commands.push([ankle, twist]);
-    if (this.commands.length > this.table().steps + 1) this.commands.shift();
+    if (this.commands.length > this.late() + 1) this.commands.shift();
   }
 
   /** The state now: the estimate taken on by the picture and the law, a tick at a time, with the commands on their way. */
   private forecast(speed: number): void {
-    const late = this.table().steps;
+    const late = this.late();
     const e = this.estimate;
     const x = this.predicted;
     for (let i = 0; i < N; i += 1) x[i] = e[i];
@@ -485,6 +551,175 @@ export class WaterBalance {
   }
 }
 
+/**
+ * The water's balance with a planned way into the lean (`?waterPicture=plan`). What it changes:
+ * - **The senses come at once, except the surprises.** What a tick did past the picture's word for it, and past PAST, reaches him
+ *   SURPRISE_LATE ticks later: until then the picture carries it on, and it is taken off his senses (`surprise`).
+ * - **The estimate is the senses' own.** Seven of the ten states are read off them, the two muscles' lags are followed from the commands that were
+ *   sent, and only the slide, which nothing senses, stays the filter's. With no delay there is nothing to forecast.
+ * - **The plan.** The balance holds him to a movement toward the aim and not to the aim at once: the picture with its law, run on from
+ *   the plan's own place by quicker gains, starting upright when a lean is first asked. The balance's own gains work on what the ride
+ *   does differently from it.
+ * - **His feet.** The body went into the lean faster than the feet could press the rail, his weight reached the edge of his soles and the
+ *   board stayed behind. So the plan goes no deeper while his weight presses near that edge, as he felt it 0.1 s ago.
+ */
+export class PlannedWaterBalance extends WaterBalance {
+  /** The plan's place: the ten states it wants on this tick. Undefined while there is none. */
+  at: Float64Array | undefined;
+  /** How far the plan goes on at the last tick that reached his feet, 0–1. */
+  go = 1;
+  /** What each of the last ticks did past the picture's word and the margins, oldest first; the word for the tick to come; the two lags. */
+  private readonly hits: number[][] = [];
+  private readonly word = new Float64Array(N);
+  private spoken = false;
+  private readonly lags = [0, 0];
+  /** Where his weight pressed, m, and how hard, body weights, oldest first. */
+  private readonly feet: [number, number][] = [];
+  /** The tick's senses as they came in. */
+  private now: readonly number[] = [];
+  private readonly quickCost: number[];
+  private readonly quickCommandCost: number[];
+  private readonly held = { x: new Float64Array(N), u: new Float64Array(2) };
+
+  constructor(weights: DesignWeights) {
+    super(weights);
+    this.quickCost = weights.stateScale.map((s, i) => { const z = i === 2 ? s * PLAN_LEAN : s; return CONTROL_STEP / (z * z); });
+    while (this.quickCost.length < N) this.quickCost.push(0);
+    this.quickCommandCost = PLAN_COMMAND_SCALE.map((s) => (weights.rho * CONTROL_STEP) / s ** 2);
+  }
+
+  override reset(): void {
+    super.reset();
+    this.at = undefined;
+    this.go = 1;
+    this.hits.length = 0;
+    this.spoken = false;
+    this.lags.fill(0);
+    this.feet.length = 0;
+  }
+  protected override late(): number {
+    return 0;
+  }
+
+  /** Where his weight pressed on the deck over the step before, m toward the rider's +x, and how hard, body weights; before each tick's `feel`. */
+  pressed(place: number, push: number): void {
+    this.feet.push([place, push]);
+    if (this.feet.length > SURPRISE_LATE + 1) this.feet.shift();
+  }
+
+  override feel(sense: readonly number[], speed: number, depth: number, rail: number): void {
+    this.read(speed, depth, rail);
+    this.now = sense.slice();
+    this.surprise(sense);
+    const old = this.commands.length > 0 ? this.commands[this.commands.length - 1] : undefined;
+    this.filter(heard, speed);
+    const e = this.estimate;
+    const y = heard;
+    e[0] = y[0] - y[5];
+    e[1] = y[1] - y[6];
+    e[2] = y[0];
+    e[3] = y[1];
+    e[4] = y[2] - y[4];
+    e[6] = y[3];
+    e[7] = y[2];
+    for (let q = 0; q < 2; q += 1) {
+      const i = 8 + q;
+      this.lags[q] = design[PHI + i * N + i] * this.lags[q] + design[GAMMA + i * 2 + q] * (old ? old[q] : 0);
+      e[i] = this.lags[q];
+    }
+  }
+  /** The tick's senses into `heard`, less what surprised him in the last SURPRISE_LATE ticks, carried on by the picture to now. */
+  private surprise(s: readonly number[]): void {
+    const has = tenOf(s, 0, 0, 0);
+    this.hits.push(has.map((v, i) => {
+      const miss = !this.spoken || i === 5 || i > 7 ? 0 : v - this.word[i];
+      return Math.sign(miss) * Math.max(0, Math.abs(miss) - PAST[i]);
+    }));
+    if (this.hits.length > SURPRISE_LATE) this.hits.shift();
+    hidden.fill(0);
+    for (const hit of this.hits) {
+      for (let i = 0; i < N; i += 1) {
+        let v = hit[i];
+        for (let j = 0; j < N; j += 1) v += design[PHI + i * N + j] * hidden[j];
+        next[i] = v;
+      }
+      hidden.set(next);
+    }
+    const K = hidden;
+    heard[0] = s[0] - K[2];
+    heard[1] = s[1] - K[3];
+    heard[2] = s[2] - K[7];
+    heard[3] = s[3] - K[6];
+    heard[4] = s[4] - (K[7] - K[4]);
+    heard[5] = s[5] - (K[2] - K[0]);
+    heard[6] = s[6] - (K[3] - K[1]);
+  }
+
+  /** The command that was sent, and with it the picture's word for the next tick: from what he has now to what he should have then. */
+  override told(ankle: number, twist: number): void {
+    super.told(ankle, twist);
+    const e = this.estimate;
+    this.onward(tenOf(this.now, e[5], e[8], e[9]), ankle, twist, this.speed, this.word);
+    this.spoken = true;
+  }
+  /** One tick on from a state by the picture and its law, with two commands, into `out`. */
+  private onward(x: ArrayLike<number>, u0: number, u1: number, speed: number, out: Float64Array): void {
+    waterMiss(law, x, speed, miss);
+    for (let i = 0; i < N; i += 1) {
+      let s = design[GAMMA + i * 2] * u0 + design[GAMMA + i * 2 + 1] * u1;
+      for (let q = 0; q < 4; q += 1) if (LAW_STATES[q] === i) s += miss[q];
+      for (let j = 0; j < N; j += 1) s += design[PHI + i * N + j] * x[j];
+      out[i] = s;
+    }
+  }
+
+  /** The plan's command at its place by the gains `k`: the aim's, less the gains on how far the place is from it. */
+  private way(k: Float64Array, q: number, at: Float64Array): number {
+    let s = this.aim.u[q];
+    for (let j = 0; j < N; j += 1) s -= k[q * N + j] * (at[j] - this.aim.x[j]);
+    return s;
+  }
+  /** The plan's place and command on this tick, and the plan taken on to the next. With no plan, the aim. */
+  protected override reference(speed: number, bank: number, limits: ControlLimits): { readonly x: Float64Array; readonly u: Float64Array } {
+    const { aim, held } = this;
+    const wanted = Math.abs(bank) > 1e-6;
+    if (wanted && !this.at) this.at = new Float64Array(N);
+    const at = this.at;
+    if (!at) return aim;
+    // The quick gains on the way in alone. Where the rule has no answer for them, the balance's own.
+    const side = Math.sign(bank) || Math.sign(at[2]) || 1;
+    const deep = side * at[2] * DEG;
+    const ask = side * aim.x[2] * DEG;
+    const answered = flatGains(phi, gamma, this.quickCost, this.quickCommandCost, quick);
+    const share = answered ? Math.min(clamp01((ask + OVER_ASKED - deep) / PLAN_MIX), clamp01((deep + OTHER_SIDE) / PLAN_MIX)) : 0;
+    for (let q = 0; q < 2; q += 1) {
+      let v = share > 0 ? this.way(quick, q, at) : 0;
+      if (share < 1) { const own = this.way(made, q, at); v = own + share * (v - own); }
+      held.u[q] = v;
+    }
+    const least = typeof limits.ankle === 'number' ? -limits.ankle : limits.ankle[0];
+    const most = typeof limits.ankle === 'number' ? limits.ankle : limits.ankle[1];
+    held.u[0] = Math.max(least, Math.min(most, held.u[0]));
+    held.u[1] = Math.max(-limits.twist, Math.min(limits.twist, held.u[1]));
+    held.x.set(at);
+    this.onward(at, held.u[0], held.u[1], speed, next);
+    if (wanted) {
+      const [place, push] = this.feet.length > 0 ? this.feet[0] : [0, 1];
+      const out = -side * place;
+      this.go = push < PUSH_LEAST ? 0 : clamp01((PRESS_FULL - out) / (PRESS_FULL - PRESS_FREE));
+      // Slower along the same way: the place goes on by that share, and the two rates he is held to are that share of the plan's.
+      if (this.go < 1 && side * (next[2] - at[2]) > 0) {
+        for (let i = 0; i < N; i += 1) next[i] = at[i] + this.go * (next[i] - at[i]);
+        held.x[1] *= this.go;
+        held.x[3] *= this.go;
+      }
+    }
+    at.set(next);
+    if (!wanted && at.every((v, i) => Math.abs(v - aim.x[i]) < PLAN_DONE)) this.at = undefined;
+    return held;
+  }
+}
+
 /** The weights the water's balance has no part for: each changes the model, the costs or the senses in a way the law was not fitted with. */
 const NOT_WITH = ['heaveSense', 'faceTrim', 'waterHeel', 'holdLine', 'feetReach', 'captureScale', 'turnFree', 'twistLegsPart'] as const;
 
@@ -496,6 +731,9 @@ export class WaterPictureController extends PredictiveController {
   stanceHeld = false;
   /** How far Snap is held now, 0–1; the rider sets it with `stanceHeld`. */
   snapping = 0;
+  /** `plan`: where his weight pressed on the deck over the step before, m toward the rider's +x, and how hard, body weights; the rider sets them too. */
+  pressPlace = 0;
+  pressPush = 1;
   /** The water's share of the last tick's command, 0–1. */
   share = 0;
   /** A stance is held, or the body is still on its way up from one. */
@@ -511,17 +749,22 @@ export class WaterPictureController extends PredictiveController {
   private round = 0;
   private quiet = 0;
   private inside = 0;
+  /** `plan`: the same balance as `water`, and the last speeds through the water, oldest first, m/s. */
+  private readonly planner?: PlannedWaterBalance;
+  private readonly speeds: number[] = [];
   /** A balance like the water's that no rider has, for `getReady`. */
   private rehearsal?: WaterBalance;
 
   /**
    * `weights` are today's balance's own (`undefined` for the default), `value` the switch's, and `legDamp` the braced legs' damping share when the rider has one (`DesignWeights.twistLegDamp`).
    */
-  constructor(weights: DesignWeights | undefined, turn: 'linear' | 'tan', private readonly value: 'on' | 'quick' | 'tall', legDamp = 0) {
+  constructor(weights: DesignWeights | undefined, turn: 'linear' | 'tan', private readonly value: 'on' | 'quick' | 'tall' | 'plan', legDamp = 0) {
     super(weights, turn);
     const own = weights ?? DEFAULT_WEIGHTS;
     for (const k of NOT_WITH) if (own[k]) throw new Error(`waterPicture: the balance has ${k} on`);
-    this.water = new WaterBalance({ ...own, twistLegs: 'braced', bias: [], ...(value === 'quick' ? { commandScale: [...QUICK_COMMAND_SCALE] } : {}), ...(legDamp > 0 ? { twistLegDamp: legDamp } : {}) });
+    const its: DesignWeights = { ...own, twistLegs: 'braced', bias: [], ...(value === 'quick' ? { commandScale: [...QUICK_COMMAND_SCALE] } : {}), ...(legDamp > 0 ? { twistLegDamp: legDamp } : {}) };
+    if (value === 'plan') this.planner = new PlannedWaterBalance(its);
+    this.water = this.planner ?? new WaterBalance(its);
   }
 
   override reset(): void {
@@ -536,6 +779,7 @@ export class WaterPictureController extends PredictiveController {
     this.round = 0;
     this.quiet = 0;
     this.inside = 0;
+    this.speeds.length = 0;
   }
 
   /** What Snap leaves of the water's share on this tick, 0–1. */
@@ -571,7 +815,7 @@ export class WaterPictureController extends PredictiveController {
    */
   getReady(): void {
     if (!this.water.ahead(AHEAD_A_STEP) || rehearsed >= REHEARSALS) return;
-    const trial = (this.rehearsal ??= new WaterBalance(this.water.weights));
+    const trial = (this.rehearsal ??= this.planner ? new PlannedWaterBalance(this.water.weights) : new WaterBalance(this.water.weights));
     for (let n = 0; n < REHEARSALS_A_STEP; n += 1) {
       const t = rehearsed * CONTROL_STEP;
       rehearsed += 1;
@@ -583,6 +827,13 @@ export class WaterPictureController extends PredictiveController {
     }
   }
 
+  /** `plan`: the speed through the water as it reaches the water's balance, SURPRISE_LATE ticks late once there are as many. */
+  private speedFelt(speed: number): number {
+    this.speeds.push(speed);
+    if (this.speeds.length > SURPRISE_LATE + 1) this.speeds.shift();
+    return this.speeds[0];
+  }
+
   override tick(sense: readonly number[], speed: number, depth: number, bankAsked: number, twistAsked: number, limits: ControlLimits, rail = 0): readonly number[] {
     if (this.stanceHeld) this.down = true;
     else if (depth < SHARE_FROM) this.down = false;
@@ -590,15 +841,19 @@ export class WaterPictureController extends PredictiveController {
     w *= this.besideSnap();
     const now = this.turningNow(bankAsked);
     w *= this.besideStraight(speed, now);
-    if (this.value === 'tall') w = Math.max(w, this.inTurn(bankAsked, now));
+    if (this.value === 'tall' || this.planner) w = Math.max(w, this.inTurn(bankAsked, now));
     this.share = w;
     super.tick(sense, speed, depth, bankAsked, twistAsked, limits, rail);
-    const water = this.water;
-    water.feel(sense, speed, depth, rail);
-    // With no share its command would be thrown away, and nothing of it is kept for the next tick: only its filter runs.
+    const { water, planner } = this;
+    const v = planner ? this.speedFelt(speed) : speed;
+    if (planner) planner.pressed(this.pressPlace, this.pressPush);
+    water.feel(sense, v, depth, rail);
+    const cap = planner ? plannedLeanLimit(v, depth) : waterLeanLimit(v, depth, this.value === 'tall');
+    const bank = Math.max(-cap, Math.min(cap, bankAsked));
+    // With no share its command is thrown away, and nothing of it is kept for the next tick but a plan, which goes on with the ride: without one only
+    // its filter runs.
+    if (w > 0 || (planner && (planner.at || Math.abs(bank) > 1e-6))) water.decide(v, bank, twistAsked, limits, this.planned, this.held);
     if (w > 0) {
-      const cap = waterLeanLimit(speed, depth, this.value === 'tall');
-      water.decide(speed, Math.max(-cap, Math.min(cap, bankAsked)), twistAsked, limits, this.planned, this.held);
       const told = this.commands[this.commands.length - 1];
       for (let q = 0; q < 2; q += 1) {
         this.sent[q] += w * (water.sent[q] - this.sent[q]);

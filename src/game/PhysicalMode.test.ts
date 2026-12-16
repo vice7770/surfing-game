@@ -10,7 +10,7 @@ import { PARTICLE_BUDGETS } from '../wave/particleBudget';
 import {
   DEFAULT_PHYSICAL_SETTINGS, GPU_TIER_COMPONENTS, LAB_SPREADING_FLOOR, PADANG_PRACTICE_SWELL, PRACTICE_SWELL, PhysicalMode, REEF_PRACTICE_SWELL,
   REFRACTED_SPREADING, TANK_SWELL_LIMITS, chopForWind, balanceLimitRows, formatPhysicalReadout, labHeightLimit, labRawSea, labSpreadingFor, practiceSwell, spreadingFor,
-  barBreakSwitch, canyonHoldSwitch, canyonLineSwitch, canyonMiddleSwitch, canyonAgeJoinSwitch, canyonBeachLookSwitch, poolHeldOld, poolReefShort, poolReachLong, canyonBedSwitch, canyonPocketSwitch, canyonJoinSwitch, canyonStartSwitch, canyonReefSeqSwitch, canyonTubeSwitch, onsetSwitch, startOutSwitch, strokeSwitch, surfaceMotionSwitch, flowWSwitch, swimSwitch, frothSwitch, foamLayerSwitch, extensionSwitch, snapSwitch, snapQuickSwitch, snapPivotSwitch, snapRecentreSwitch, snapUpturnSwitch, snapDepthSwitch, snapStampSwitch, agileSwitch, legDriveSwitch, hullSwitch, carveFlexSwitch, snapLegsSwitch, snapCrossSwitch, legPowerSwitch, waveSwitch, riderSwitch, feltFrameSwitch, kneeRoomSwitch, stanceReachSwitch, ankleLimitSwitch, ankleRangeSwitch, bankClampSwitch, bodyBankSwitch, askCapSwitch, stanceDeepSwitch, deepenSwitch, armCarrySwitch, buoyFrameSwitch, waterHeelSwitch, mountAgreeSwitch, riderBodySwitch, riderCostSwitch, plantFloorSwitch, plantSpeedSwitch, faceTrimSwitch, holdLineSwitch, leanPaceSwitch, turnGainsSwitch, driftSwitches, entrySwitches, turnFirstSwitch, deepPictureSwitch, fastRailSwitch, bothHeldSwitch, waterPictureSwitch, standRiseSwitch, kneeEndSwitch, slipAimSwitch, calmTurnSwitches, cueLaterSwitch, deckHollowSwitch, snapArmsSwitch, snapFanSwitch, boardSpraySwitch, spraySheetSwitch, duckDrawnOld, poolTubeCaseSwitch, plainHeightSwitch, contactRowsSwitch, deviceTrafficSwitches, formatDevice, barrelGpuSwitch, poolFloorSwitch, poolSizeSwitch, poolWindowSwitch, poolRefConfig, barrelHeightOld, cameraWaterOld, barrelMeshOld, surfZoneConfigFor, tubeFaceSwitches, tubeShapeSwitch, swellFor, swellHeightLimit, type PhysicalSettings,
+  balanceKneesSwitch, barBreakSwitch, canyonHoldSwitch, canyonLineSwitch, canyonMiddleSwitch, canyonAgeJoinSwitch, canyonBeachLookSwitch, poolHeldOld, poolReefShort, poolReachLong, canyonBedSwitch, canyonPocketSwitch, canyonJoinSwitch, canyonStartSwitch, canyonReefSeqSwitch, canyonTubeSwitch, onsetSwitch, startOutSwitch, strokeSwitch, surfaceMotionSwitch, flowWSwitch, swimSwitch, frothSwitch, foamLayerSwitch, extensionSwitch, snapSwitch, snapQuickSwitch, snapPivotSwitch, snapRecentreSwitch, snapUpturnSwitch, snapDepthSwitch, snapStampSwitch, agileSwitch, legDriveSwitch, hullSwitch, carveFlexSwitch, snapLegsSwitch, snapCrossSwitch, legPowerSwitch, waveSwitch, riderSwitch, feltFrameSwitch, kneeRoomSwitch, stanceReachSwitch, ankleLimitSwitch, ankleRangeSwitch, bankClampSwitch, bodyBankSwitch, askCapSwitch, stanceDeepSwitch, deepenSwitch, armCarrySwitch, buoyFrameSwitch, waterHeelSwitch, mountAgreeSwitch, riderBodySwitch, riderCostSwitch, plantFloorSwitch, plantSpeedSwitch, faceTrimSwitch, holdLineSwitch, leanPaceSwitch, turnGainsSwitch, driftSwitches, entrySwitches, turnFirstSwitch, deepPictureSwitch, fastRailSwitch, bothHeldSwitch, waterPictureSwitch, standRiseSwitch, kneeEndSwitch, slipAimSwitch, calmTurnSwitches, cueLaterSwitch, deckHollowSwitch, snapArmsSwitch, snapFanSwitch, boardSpraySwitch, spraySheetSwitch, duckDrawnOld, poolTubeCaseSwitch, plainHeightSwitch, contactRowsSwitch, deviceTrafficSwitches, formatDevice, barrelGpuSwitch, poolFloorSwitch, poolSizeSwitch, poolWindowSwitch, poolRefConfig, barrelHeightOld, cameraWaterOld, barrelMeshOld, surfZoneConfigFor, tubeFaceSwitches, tubeShapeSwitch, swellFor, swellHeightLimit, type PhysicalSettings,
 } from './PhysicalMode';
 import { SURF_SPOTS, physicalSettingsFor, swellChoice } from './SurfConditions';
 import { LocalSurfZone, type SurfZoneHost } from './SurfZoneHost';
@@ -1937,12 +1937,13 @@ describe('PhysicalMode', () => {
     }
   });
 
-  // The `?waterPicture` dev switch (2026-12-16): opt-in; only `on`, `quick` and `tall`, as written; online rooms pin it off.
-  it('reads the balance that knows the water with `?waterPicture=on`, `=quick` or `=tall` (an opt-in dev switch), and not otherwise', () => {
+  // The `?waterPicture` dev switch (2026-12-16): opt-in; only `on`, `quick`, `tall` and `plan`, as written; online rooms pin it off.
+  it('reads the balance that knows the water with `?waterPicture=on`, `=quick`, `=tall` or `=plan` (an opt-in dev switch), and not otherwise', () => {
     expect(waterPictureSwitch('?rider=new&waterPicture=on&fastRail=on')).toEqual({ waterPicture: 'on' });
     expect(waterPictureSwitch('?waterPicture=quick')).toEqual({ waterPicture: 'quick' });
     expect(waterPictureSwitch('?waterPicture=tall&standRise=slow&kneeEnd=release')).toEqual({ waterPicture: 'tall' });
-    for (const search of ['', '?waterPicture', '?waterPicture=', '?waterPicture=On', '?waterPicture=Quick', '?waterPicture=Tall', '?waterPicture=deep', '?waterPicture=off', '?waterPicture=1', '?deepPicture=on', '?twistPicture=on']) {
+    expect(waterPictureSwitch('?waterPicture=plan&standRise=gentle&balanceKnees=off&foamLayer=steady')).toEqual({ waterPicture: 'plan' });
+    for (const search of ['', '?waterPicture', '?waterPicture=', '?waterPicture=On', '?waterPicture=Plan', '?waterPicture=Quick', '?waterPicture=Tall', '?waterPicture=deep', '?waterPicture=off', '?waterPicture=1', '?deepPicture=on', '?twistPicture=on']) {
       expect(waterPictureSwitch(search), search).toEqual({});
     }
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
@@ -1977,6 +1978,27 @@ describe('PhysicalMode', () => {
       vi.stubGlobal('location', { search: '' });
       expect(config().standRise).toBeUndefined();
       expect(config().kneeEnd).toBeUndefined();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  // `?standRise=gentle` and the `?balanceKnees` dev switch (2026-12-16): opt-in; only `gentle` and `off`, as written; online rooms pin them off.
+  it('reads the gentle rise with `?standRise=gentle` and a balance that leaves the knees alone with `?balanceKnees=off` (opt-in dev switches), each alone, and not otherwise', () => {
+    expect(standRiseSwitch('?rider=new&standRise=gentle&balanceKnees=off')).toEqual({ standRise: 'gentle' });
+    expect(balanceKneesSwitch('?rider=new&standRise=gentle&balanceKnees=off')).toEqual({ balanceKnees: 'off' });
+    expect(standRiseSwitch('?standRise=Gentle')).toEqual({});
+    for (const search of ['', '?balanceKnees', '?balanceKnees=', '?balanceKnees=Off', '?balanceKnees=on', '?balanceKnees=0', '?waterPicture=plan', '?kneeEnd=release']) expect(balanceKneesSwitch(search), search).toEqual({});
+    const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
+    const config = () => surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false);
+    try {
+      vi.stubGlobal('location', { search: '?rider=new&waterPicture=plan&standRise=gentle&balanceKnees=off' });
+      expect(config()).toMatchObject({ waterPicture: 'plan', standRise: 'gentle', balanceKnees: 'off' });
+      const room = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
+      const pinned = room.slice(room.indexOf('const overrides: Partial<SurfZoneConfig> = {'));
+      expect(pinned.slice(0, pinned.indexOf('\n    };'))).toMatch(/\bbalanceKnees: undefined\b/);
+      vi.stubGlobal('location', { search: '' });
+      expect(config().balanceKnees).toBeUndefined();
     } finally {
       vi.unstubAllGlobals();
     }

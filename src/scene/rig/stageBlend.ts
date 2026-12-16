@@ -1,4 +1,5 @@
 import { Quaternion, Vector3 } from 'three';
+import { gentleRise } from '../../physics/AttachedRider';
 import { BOARD_CENTRE, deckAt, railHalfWidth } from './boardDeck';
 import { STANDING_PELVIS, pelvisOverDeck } from './posturePoints';
 import { POINT, type RiderVisualState } from './riderVisualState';
@@ -267,6 +268,8 @@ export class StageBlend {
     w.kickOut = s.kickOut.step(standing && this.kicking ? 1 : 0, dt, fresh, R.kickIn, R.kickOff);
     // The pop-up's landing, settling over the surfer's own rise once standing (none for a rider read fresh standing: it never landed).
     w.landing = s.landing.step(standing ? 0 : 1, dt, fresh, 1e-6, state.rise);
+    // Going by his own law where he has one (`?standRise=gentle`).
+    if (state.riseGentle) w.landing = 1 - gentleRise(1 - s.landing.linear);
     return w;
   }
 }

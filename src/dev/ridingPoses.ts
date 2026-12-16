@@ -391,6 +391,7 @@ export function sessionCues(session: RideSession, out: RiderVisualState): RiderV
   out.separation = session.separation;
   out.swim.holding = !session.rider.attached && session.recovery.state === 'holding';
   out.rise = session.rider.riseTime;
+  out.riseGentle = session.rider.riseGentle;
   return out;
 }
 
@@ -509,7 +510,7 @@ function copyState(from: RiderVisualState, to: RiderVisualState): void {
   Object.assign(to, {
     phase: from.phase, heading: from.heading, stroking: from.stroking, cue: from.cue, yawRate: from.yawRate, leanRate: from.leanRate, speed: from.speed, climb: from.climb,
     uprightBlend: from.uprightBlend, standingBlend: from.standingBlend, duck: from.duck, clock: from.clock, breath: from.breath,
-    separation: from.separation, stance: from.stance, weight: from.weight, twist: from.twist, steer: from.steer, rise: from.rise,
+    separation: from.separation, stance: from.stance, weight: from.weight, twist: from.twist, steer: from.steer, rise: from.rise, riseGentle: from.riseGentle,
   });
   to.boardPosition.copy(from.boardPosition);
   to.boardQuaternion.copy(from.boardQuaternion);

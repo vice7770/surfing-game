@@ -108,6 +108,8 @@ export interface RiderVisualState {
    * another player's is SETTLE_TIME (online rooms pin the switch off).
    */
   rise: number;
+  /** That rise goes by `gentleRise` (`?standRise=gentle`), and the drawn landing's pose with it; set with `rise`. */
+  riseGentle: boolean;
 }
 
 export function createRiderVisualState(): RiderVisualState {
@@ -139,6 +141,7 @@ export function createRiderVisualState(): RiderVisualState {
     snap: Number.NaN,
     look: 0,
     rise: SETTLE_TIME,
+    riseGentle: false,
   };
 }
 

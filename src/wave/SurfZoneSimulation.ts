@@ -665,18 +665,24 @@ export interface SurfZoneConfig {
    * `RideSessionOptions.waterPicture` (`docs/research/stability/water-picture/`): while a stance is held, the new rider's
    * balance knows how the water answers a rolled board, and is asked for at most 45° of lean, less in Crouch and as it slows (`quick`: a cheaper trunk). Today's in Snap and riding straight under 8 m/s. The
    * `?waterPicture` dev switch, opt-in, to ride; online rooms pin it off. `tall`: as `on`, and standing tall too, in a turn, for at most 35°.
+   * `plan`: as `tall`, leaning in along a planned movement (`BRIEF-5.md`); it belongs with `foamLayer: 'steady'`.
    */
-  waterPicture?: 'on' | 'quick' | 'tall';
+  waterPicture?: 'on' | 'quick' | 'tall' | 'plan';
   /**
    * `RideSessionOptions.standRise` (`docs/research/stability/water-picture/BRIEF-4.md`): after the pop-up the surfer rises to the riding stance over
-   * 1.2 s instead of 0.8, in the physics and in the drawing. The `?standRise` dev switch, opt-in, to ride; online rooms pin it off.
+   * 1.2 s instead of 0.8, in the physics and in the drawing (`gentle`: pushing up first and then easing into it, `BRIEF-5.md`). The `?standRise` dev switch, opt-in, to ride; online rooms pin it off.
    */
-  standRise?: 'slow';
+  standRise?: 'slow' | 'gentle';
   /**
    * `RideSessionOptions.kneeEnd` (`docs/research/stability/water-picture/BRIEF-4.md`): the knee bend that the balance asked for by itself comes back
    * over 0.15 s once Compress is let go, instead of 0.6. The `?kneeEnd` dev switch, opt-in, to ride; online rooms pin it off.
    */
   kneeEnd?: 'release';
+  /**
+   * `RideSessionOptions.balanceKnees` (`docs/research/stability/water-picture/BRIEF-5.md`): the balance doesn't bend the knees by itself, so the
+   * player's Crouch and Compress have their whole way. The `?balanceKnees` dev switch, opt-in, to ride; online rooms pin it off.
+   */
+  balanceKnees?: 'off';
   /**
    * 'on': the pop-up cue the player is shown waits until the board can carry a stand, its speed through the water at
    * least `CUE_LATER_SPEED` while the shipped cue is lit (step 3.5u; `takeOffCue.ts` `playerCue`,

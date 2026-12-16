@@ -2278,24 +2278,26 @@ export interface AttachedRiderOptions {
    */
   bothHeld?: 'deeper';
   /**
-   * **The balance that knows the water** (`?waterPicture=on|quick|tall`; `docs/research/stability/water-picture/BRIEF-3.md`, `BRIEF-4.md`; made for
+   * **The balance that knows the water** (`?waterPicture=on|quick|tall|plan`; `docs/research/stability/water-picture/BRIEF-3.md` to `BRIEF-5.md`; made for
    * the owner's "compress balance and turning speed need work", 2026-12-15): while a stance is held, a second balance beside
    * today's, which has the braced legs (`legTwist: 'braced'`) and the water's answer to a rolled board in its picture, its
    * gains made again for it, and at most 45° of lean asked of it, less in Crouch and as the board slows. `quick`: its trunk is
    * cheaper, so it turns further and spends more speed. Standing tall, in Snap, and riding straight under 8 m/s the command is today's balance's alone.
-   * `tall`: as `on`, and standing tall too, in a turn that the stick began, at most 35° of lean asked
-   * (`waterPicture.ts`, `WaterPictureController`). The stick, the lean's pace, the other costs, the filter's gains, the delay, the
+   * `tall`: as `on`, and standing tall too, in a turn that the stick began, at most 35° of lean asked.
+   * `plan`: as `tall`, leaning in along a planned movement no faster than his feet can press the rail, and with only the surprises 0.1 s late; it
+   * belongs with `foamLayer: 'steady'`, since the foam's jumps throw him without it (`waterPicture.ts`, `WaterPictureController`). The stick, the lean's pace, the other costs, the filter's gains, the delay, the
    * muscles and every bound are unchanged. Opt-in, off by default, pinned off for online rooms; the new rider only.
    */
-  waterPicture?: 'on' | 'quick' | 'tall';
+  waterPicture?: 'on' | 'quick' | 'tall' | 'plan';
   /**
-   * **A slower rise after the pop-up** (`?standRise=slow`; `docs/research/stability/water-picture/BRIEF-4.md`, part B; the owner's
+   * **A slower rise after the pop-up** (`?standRise=slow|gentle`; `docs/research/stability/water-picture/BRIEF-4.md`, part B, and `BRIEF-5.md`, part B; the owner's
    * "the surfer stands 1 second in the board, falls down"): the body rises from the landing crouch to the riding stance over
    * SETTLE_TIME_SLOW instead of SETTLE_TIME. It asks for no balance of its own, but it belongs with `waterPicture`: with today's balance it costs
    * 12 more early falls on 390 Compress rides (8 of them on the 120 where the surfer steers the whole time). The drawn body takes the same
-   * time (`standRiseTime`). Opt-in, off by default, pinned off for online rooms.
+   * time (`standRiseTime`). `gentle`: the same time by another law of motion (`gentleRise`): he pushes himself up in its first third and eases into
+   * the stance over the rest, so his feet are loaded when he leans into his first turn. Opt-in, off by default, pinned off for online rooms.
    */
-  standRise?: 'slow';
+  standRise?: 'slow' | 'gentle';
   /**
    * **The knees let go with Compress** (`?kneeEnd=release`; `docs/research/stability/water-picture/BRIEF-4.md`, part C; for the owner's pump, L2 held
    * and R2 pulsed): once Compress is let go and until it is pressed again, the knee bend that the balance asked for by itself comes back
@@ -2303,6 +2305,12 @@ export interface AttachedRiderOptions {
    * off by default, pinned off for online rooms; the new rider only.
    */
   kneeEnd?: 'release';
+  /**
+   * **The balance doesn't bend the knees by itself** (`?balanceKnees=off`; `docs/research/stability/water-picture/BRIEF-5.md`, part C; for the owner's
+   * pump, L2 held and R2 pulsed): the bend it asks for takes up the way that the player's Crouch and Compress need, and with it the second
+   * pump never reaches both stances. The arms still go out. Opt-in, off by default, pinned off for online rooms; the new rider only.
+   */
+  balanceKnees?: 'off';
 }
 
 /** The rider's phase: a posture, or lying back down after a failed pop-up. */
@@ -2336,7 +2344,18 @@ export const SETTLE_TIME = 0.8;
  */
 export const SETTLE_TIME_SLOW = 1.2;
 /** How long a surfer with this `standRise` rises after the pop-up, s: for the physics and for whoever draws the surfer. */
-export const standRiseTime = (standRise?: 'slow'): number => (standRise === 'slow' ? SETTLE_TIME_SLOW : SETTLE_TIME);
+export const standRiseTime = (standRise?: 'slow' | 'gentle'): number => (standRise === 'slow' || standRise === 'gentle' ? SETTLE_TIME_SLOW : SETTLE_TIME);
+/** `?standRise=gentle`: the share of the rise's time in which he pushes himself up; over the rest he eases into the stance. */
+const RISE_PUSH = 0.3;
+/** `?standRise=gentle`: how far up he is, 0–1, at the share `u` of the rise's time. His speed rises over the push and falls over the rest, each as half a wave. */
+export function gentleRise(u: number): number {
+  return u < RISE_PUSH ? u - (RISE_PUSH / Math.PI) * Math.sin((Math.PI * u) / RISE_PUSH)
+    : u + ((1 - RISE_PUSH) / Math.PI) * Math.sin((Math.PI * (u - RISE_PUSH)) / (1 - RISE_PUSH));
+}
+/** `gentleRise`'s rate per unit `u`. */
+export function gentleRiseRate(u: number): number {
+  return u < RISE_PUSH ? 1 - Math.cos((Math.PI * u) / RISE_PUSH) : 1 + Math.cos((Math.PI * (u - RISE_PUSH)) / (1 - RISE_PUSH));
+}
 export const RECOVER_TIME = 0.6;
 /**
  * Climbing back on from the water (swim-back, 2026-10-29): the hands on the rails push the chest up out of the water
@@ -2836,8 +2855,12 @@ export class AttachedRider {
   private readonly deeperCounts: boolean;
   /** The rise after the landing, s (`standRise`); the drawing reads it too. */
   readonly riseTime: number;
+  /** He rises by `gentleRise` (`standRise: 'gentle'`); the drawing reads it too. */
+  readonly riseGentle: boolean;
   /** Compress let go, for the knees (`kneeEnd: 'release'`); undefined by default. */
   private readonly kneeRelease?: KneeRelease;
+  /** The balance bends no knees by itself (`balanceKnees: 'off'`). */
+  private readonly kneesOff: boolean;
   /**
    * Step 3.5g: the arm carriage channel (`armCarry`), **drawing only**. `'rest'` holds the rest carriage whatever the
    * stick says. `carriage` is its state — how far into the pairing and **over which rail, in one signed number**, how
@@ -3185,6 +3208,8 @@ export class AttachedRider {
   readonly predictor: PredictiveController;
   /** `waterPicture`: the same controller as `predictor`, told before each tick whether a stance is held, and Snap; undefined by default. */
   private readonly waterBalance?: WaterPictureController;
+  /** A step has ended since the balance last started afresh, so that `contact` is this ride's own. */
+  private pressedSince = false;
   private readonly leanPace: number;
   private readonly rateSense: 'canal' | 'difference';
   /** The legs' passive twist, N·m/rad and N·m·s/rad (TWIST_STIFFNESS, TWIST_DAMPING unless a probe braces or relaxes it). */
@@ -3527,7 +3552,9 @@ export class AttachedRider {
     this.deepens = options.deepen === 'on';
     this.deeperCounts = options.bothHeld === 'deeper';
     this.riseTime = standRiseTime(options.standRise);
+    this.riseGentle = options.standRise === 'gentle';
     if (options.kneeEnd === 'release') this.kneeRelease = new KneeRelease();
+    this.kneesOff = options.balanceKnees === 'off';
     this.armCarry = options.armCarry === 'on' || options.armCarry === 'rest' ? options.armCarry : undefined;
     this.flows = options.flows === 'three';
     this.legChain = options.legTwist === 'chain' || options.legTwist === 'braced';
@@ -3699,7 +3726,7 @@ export class AttachedRider {
     // Step 3.6s (`slipAim`): the controller's own design, only when asked; otherwise the constructors as they ship.
     const slipAim: SlipAim | undefined = options.slipAim === 'loose' || options.slipAim === 'game' || options.slipAim === 'both' ? options.slipAim : undefined;
     // The water's balance beside today's (`waterPicture`), only when asked; otherwise the constructors as they ship.
-    if (this.predictive && (options.waterPicture === 'on' || options.waterPicture === 'quick' || options.waterPicture === 'tall')) {
+    if (this.predictive && (options.waterPicture === 'on' || options.waterPicture === 'quick' || options.waterPicture === 'tall' || options.waterPicture === 'plan')) {
       for (const [name, on] of Object.entries({ turnGains: turnWeights, pushAnkle: tuning, turnAim: entry, turnFirst: this.turnFirstMode, slipAim, slipShare: calm })) {
         if (on) throw new Error(`waterPicture: the balance has ${name} on`);
       }
@@ -4495,6 +4522,14 @@ export class AttachedRider {
     this.stepImpulse.set(0, 0, 0);
     this.stepLoad = 0;
     this.contact.feasible = true;
+    if (this.waterBalance) {
+      // `waterPicture: 'plan'`: what his feet pressed over the step before, as that step left it: the two together, since inside a step the place is
+      // already the new one while the force is still the old. Not standing yet, or just placed on the board, the middle and his own weight.
+      const { centreOfPressure, force } = this.contact;
+      const stands = this.phase === 'standing' && this.pressedSince;
+      this.waterBalance.pressPlace = stands ? centreOfPressure.x : 0;
+      this.waterBalance.pressPush = stands ? Math.hypot(force.x, force.y, force.z) / (this.mass * WATER.gravity) : 1;
+    }
     // Step 3.3i: the ankle's ledger is per step, as the board's roll ledger is (`BoardBody.step`).
     if (AttachedRider.ankleLedger) for (const key of Object.keys(this.ankle) as (keyof AttachedRider['ankle'])[]) this.ankle[key] = 0;
   }
@@ -4637,6 +4672,7 @@ export class AttachedRider {
   endStep(dt: number, water: SurfWater, board: BoardBody): void {
     this.contact.force.copy(this.stepImpulse).divideScalar(dt);
     this.contact.load = this.stepLoad;
+    this.pressedSince = true;
     if ((this.phase === 'landing' || (this.phase === 'standing' && this.phaseDuration > 0)) && this.stepLoad > this.popUpReport.landingPeak) {
       this.popUpReport.landingPeak = this.stepLoad;
       this.popUpReport.frontShare = this.contact.frontShare;
@@ -6263,6 +6299,7 @@ export class AttachedRider {
   /** The new surfer's balance by prediction (step 3.2e): nothing sensed, nothing sent, the clock to tick at once. */
   private resetBalance(): void {
     this.predictor.reset();
+    this.pressedSince = false;
     this.controlDue = 0;
     this.heldAnkleRaw = 0;
     this.heldTwist = 0;
@@ -6473,6 +6510,8 @@ export class AttachedRider {
       const room = stanceRoom(this.heldDepth, this.stanceReach);
       // Step 3.8a's diagnostic knob (`travelTo`; off by default, read by no address): the knee drop's reach.
       if (WOBBLE.travelTo >= 0) room.kneeTravel = Math.max(0, WOBBLE.travelTo - this.heldDepth);
+      // `balanceKnees: 'off'`: no way for the balance to bend them.
+      if (this.kneesOff) room.kneeTravel = 0;
       // The hip near its range: across (the swing) or in pitch (`StandingBody`'s hip), whichever is nearer.
       // `kneeEnd`: the time the bend comes back over, shorter once Compress is let go. Off, the one it ships with.
       this.human.strategies(h, Math.max(Math.abs(this.swing.angle), Math.abs(this.standingBody.hip.angle)), room, this.kneeRelease?.step(h, this.compress));
@@ -7909,10 +7948,11 @@ export class AttachedRider {
         this.parts[k] = this.fromParts[k] + (pose.parts[k] - this.fromParts[k]) * (k % 3 === 1 ? rise : across);
       }
     } else if (this.phaseDuration > 0) {
-      // A minimum-jerk path from where the transition began to the phase's pose.
+      // A minimum-jerk path from where the transition began to the phase's pose (`standRise: 'gentle'`: the rise after the landing by its own law).
       const s = Math.min(1, this.phaseTime / this.phaseDuration);
-      const blend = minimumJerk(s);
-      const rate = minimumJerkRate(s) / this.phaseDuration;
+      const gentle = this.riseGentle && this.phase === 'standing';
+      const blend = gentle ? gentleRise(s) : minimumJerk(s);
+      const rate = (gentle ? gentleRiseRate(s) : minimumJerkRate(s)) / this.phaseDuration;
       const from = postureCenter(this.fromParts, this.partMasses);
       const to = postureCenter(pose.parts, this.partMasses);
       this.postureRate.set((to.x - from.x) * rate, (to.y - from.y) * rate, (to.z - from.z) * rate);

@@ -320,11 +320,13 @@ export interface RideSessionOptions {
   /** Both stances held, the deeper one counts (`AttachedRiderOptions.bothHeld`) — the `?bothHeld` dev switch. */
   bothHeld?: 'deeper';
   /** The balance that knows the water (`AttachedRiderOptions.waterPicture`) — the `?waterPicture` dev switch. */
-  waterPicture?: 'on' | 'quick' | 'tall';
+  waterPicture?: 'on' | 'quick' | 'tall' | 'plan';
   /** The slower rise after the pop-up (`AttachedRiderOptions.standRise`) — the `?standRise` dev switch. */
-  standRise?: 'slow';
+  standRise?: 'slow' | 'gentle';
   /** The knees let go with Compress (`AttachedRiderOptions.kneeEnd`) — the `?kneeEnd` dev switch. */
   kneeEnd?: 'release';
+  /** The balance bends no knees by itself (`AttachedRiderOptions.balanceKnees`) — the `?balanceKnees` dev switch. */
+  balanceKnees?: 'off';
   /** Where the hydrostatic support points (step 3.3d; `BoardBodyOptions.buoyFrame`): 'hull' (the `?buoyFrame=hull` dev switch); by default the water-surface normal. */
   buoyFrame?: 'hull';
   /**
@@ -487,6 +489,7 @@ export class RideSession {
       ...(options.waterPicture ? { waterPicture: options.waterPicture } : {}),
       ...(options.standRise ? { standRise: options.standRise } : {}),
       ...(options.kneeEnd ? { kneeEnd: options.kneeEnd } : {}),
+      ...(options.balanceKnees ? { balanceKnees: options.balanceKnees } : {}),
       ...(options.snapUpturn ? { snapUpturn: options.snapUpturn } : {}),
     });
     this.swimOld = options.swim === 'old';
