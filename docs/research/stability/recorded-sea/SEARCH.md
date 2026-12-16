@@ -2534,3 +2534,24 @@ So the order's sentence holds for a blow and for the foam's edge, and not for a 
 A shove on the body shows in the lean and its rate alone; what the board does under the feet shows in its roll. So the margin is taken away one sense at a time: `mL` none for the lean and its rate, `mB` none for the board's roll and its rate, `mY` none for the turn and the twist, the others as in `R2p1f`. Same seas, same lines as (b).
 If `mL` holds, a shove is wholly 0.1 s late and the ruling's own example stands, at no cost. I expect `mL` to hold and `mB` to fall.
 
+**Sea 4 of (b) and (c) (13:58 UTC):** how the 32 turns and climbs end (up at 8 s / before 2 s / off balance under 100° [past it] / out of speed), the heading after 1.5 and 2 s, and the eight steering rides.
+
+| | 32 turns and climbs | heading | steering: up of 8, before 2 s |
+| --- | --- | --- | --- |
+| `R2p1f` | 2 / 0 / 0 [+1] / 29 | 34°, 54° | 7, 0 |
+| `m50`, half the margins | 4 / 0 / 0 [+1] / 27 | 34°, 54° | 7, 0 |
+| `m25` | 5 / 0 / 0 [+1] / 26 | 34°, 53° | 5, **2** |
+| `m0` | 2 / 0 / 2 [+2] / 26 | 32°, 50° | 5, **2** |
+| `mL`, none for the lean | 2 / **2** / 0 [+1] / 27 | 33°, 51° | 5, **2** |
+| `mB`, none for the board's roll | 3 / 0 / 0 [+1] / 28 | 34°, 53° | 7, 0 |
+| `mY`, none for the turn and the twist | 5 / 0 / 0 [+1] / 26 | 32°, 51° | 7, 0 |
+
+**The other way round from what I expected:** the lean's surprises are the ones that must come at once, the sense that a shove shows in. The board's can be late for nothing.
+
+**Why the lean's surprises can't wait: part of them is his own movement (the misses of every tick written down on seas 1, 2, 4, 7 and 9, read by 14:22 UTC).** From the second to the seventh tick of every turn the picture misses 1 to 2°/s of the lean's rate a tick, toward the turn and nearly the same on every ride (sea 2, 45 rides: 0.8 to 2.0 in 80 of 100).
+The board first turns a little away from the turn, its path follows at once, and the body is tipped in; the picture lets the board slide first and expects less (section 27). Added up, a strict 0.1 s hides 8 to 10°/s of it from him while the lean's rate grows from 0 to 30. So the balance takes its own lean for a surprise.
+
+**(d) His own movement in the word (registered 14:22 UTC, before any of these rides).** The word alone, not the balance's picture or its gains, gets what the picture leaves out of his own movement: a law on his state, his speed, his two commands and his legs, 72 terms, fitted on the misses of seas 1, 2, 7 and 9. On sea 4, which it has not seen,
+it takes the six-tick misses of the board's roll rate from 28 / 70 / 142°/s (middle, 90 and 99 in 100) to 10 / 27 / 61, of the turn's from 6.7 / 22 / 40 to 3.1 / 12 / 27, and of the lean's from 4.3 / 15 / 32 to 2.4 / 9.1 / 26. It does not catch the first eight ticks of the turn.
+`o0`: that word and no margins at all, the ruling to the letter. `oL`: no margin for the lean and its rate, the others as in `R2p1f`. `o25`: a quarter of every margin. Sea 4 first. It goes on to the other five seas with (b)'s lines only if both steering rides of wave 3 that `mL`, `m25` and `m0` lose are up at 8 s, and the 32 turns and climbs
+have no more falls before 2 s or off balance than `R2p1f` plus one. I expect the board's part to be enough for `o25` and not for `o0`.
