@@ -81,7 +81,21 @@ the foam read from the recorded water on his own crest, `H1` on the steep wave):
 He goes along the wave at 5.5 m/s from 3 to 6 s and 4.0 from 6 to 10 (`along.py`, medians; 4.7 over the whole, quartiles 4.0 and 5.3). The foam is held to 3.8, so it falls behind. The wave's
 builder has that number now: the foam is to run at about 5 m/s.
 
+**The same switch in the game** (`?waterPicture`, `claude/water-picture` 3f49688b). `port.json`'s arms against the bench's policies, seas 2, 4 and 10: 68 rides an arm, the same in every saved number
+(`same.py`); switched off, sea 4's 16 rides are today's.
+
+**In the real game** (the film tool with `film/film-tool.patch` on `claude/canyon-pocket` 2e0b4ff8, the bench's sea by its seed, `film/sea4.json`; seed 4, Big, the owner's address, to the right, at most 50° along the wave, Compress held from 0.2 s):
+
+| wave | today | `waterPicture=on` |
+| --- | --- | --- |
+| 1 | falls after 5.9 s | up at 14.0 s, when the film ends; a second drop, 20 to 34 km/h |
+| 8 | falls after 6.4 s | up at 14.0 s; a second drop, 24 to 38 km/h |
+| 11 | falls after 6.7 s | up at 12.1 s, where the film was cut |
+
+Wave 3 was left out: it starts before wave 1's film ends. The lowest balance reserve after the first half second is 0.37 and 0.38 on waves 1 and 8, where today it runs to nothing. The page's rides are not
+the bench's step for step, but they go the same way. The owner has the film of waves 1 and 8.
+
 **Tried and closed:** asking for a lean square to the water's slope when the board is slow (seas 1 and 4, 36 rides an arm: 28 falls without it, 30 to 32 with).
 
 **Run it:** `launch.py rec <seed>` (with `SEA_TAG`, and for long rides `REC_WIDE=on REC_FOR=16`), then `l2.sh <out> <seeds> <arms> <drives> <bundle>`; `slot.sh` waits for a free place
-among the machine's eight. `SURFER_SCRATCH` is the folder with the surfer track's recorded seas.
+among the machine's eight. `SURFER_SCRATCH` is the folder with the surfer track's recorded seas. `launch_live.py` rides a switch of the game on a sea as it is stepped, also at Practice and Medium.

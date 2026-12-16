@@ -1,0 +1,171 @@
+diff --git a/src/dev/assembleFilm.ts b/src/dev/assembleFilm.ts
+index 5ee7feb31..dcbc5e33e 100644
+--- a/src/dev/assembleFilm.ts
++++ b/src/dev/assembleFilm.ts
+@@ -20,19 +20,19 @@ try {
+       while (encoder.encodeQueueSize > 8) await wait();
+     }
+   };
+-  const caption = (lines: string[], small?: string) => {
++  const caption = (lines: string[], small?: string, from = 0) => {
+     ctx.textAlign = 'left';
+     ctx.font = '700 25px system-ui'; let w = Math.max(...lines.map((l) => ctx.measureText(l).width));
+     ctx.font = '500 18px system-ui'; if (small) w = Math.max(w, ctx.measureText(small).width);
+     const h = 20 + 33 * lines.length + (small ? 26 : 0);
+-    ctx.fillStyle = 'rgba(5,24,34,0.72)'; ctx.fillRect(16, H - h - 16, w + 36, h);
++    ctx.fillStyle = 'rgba(5,24,34,0.72)'; ctx.fillRect(from + 16, H - h - 16, w + 36, h);
+     ctx.fillStyle = 'white'; ctx.font = '700 25px system-ui';
+-    lines.forEach((l, i) => ctx.fillText(l, 34, H - h - 16 + 35 + 33 * i));
+-    if (small) { ctx.fillStyle = '#b6f9e9'; ctx.font = '500 18px system-ui'; ctx.fillText(small, 34, H - 16 - 14); }
++    lines.forEach((l, i) => ctx.fillText(l, from + 34, H - h - 16 + 35 + 33 * i));
++    if (small) { ctx.fillStyle = '#b6f9e9'; ctx.font = '500 18px system-ui'; ctx.fillText(small, from + 34, H - 16 - 14); }
+   };
+   for (const part of cut.parts as Any[]) {
+     for (let k = part.from; k <= part.to; k += 1) {
+-      const response = await fetch(`${part.receiver ?? receiver}/frame/${part.frames}.${String(k).padStart(3, '0')}.jpg`);
++      const response = await fetch(`${part.receiver ?? receiver}/frame/${part.frames}.${String(Math.min(k, part.last ?? k)).padStart(3, '0')}.jpg`);
+       if (!response.ok) { await post('/log', `missing ${part.frames} ${k}`); continue; }
+       const bitmap = await createImageBitmap(await response.blob());
+       if (part.under) {
+@@ -49,10 +49,31 @@ try {
+           ctx.fillStyle = 'rgba(5,24,34,0.72)'; ctx.fillRect(16, top + 14, ctx.measureText(text).width + 32, 42);
+           ctx.fillStyle = 'white'; ctx.fillText(text, 32, top + 44);
+         }
++      } else if (part.beside) {
++        // Two films of one moment, side by side: a half-width strip of each (`left`: its left edge, px of 1280). A film that has ended (`last`) holds its last frame, darkened, with `ended` over it.
++        const half = W / 2 - 2, sides = [{ ...part, left: part.left }, { ...part.beside }] as Any[];
++        bitmap.close();
++        for (let n = 0; n < 2; n += 1) {
++          const side = sides[n], at = Math.min(k, side.last ?? part.to), x0 = n * (half + 4);
++          const answer = await fetch(`${receiver}/frame/${side.frames}.${String(at).padStart(3, '0')}.jpg`);
++          if (!answer.ok) { await post('/log', `missing ${side.frames} ${at}`); continue; }
++          const shot = await createImageBitmap(await answer.blob());
++          ctx.drawImage(shot, side.left ?? 240, 0, half, H, x0, 0, half, H);
++          // The film's own speed box, cut through by the strip's edge: sky from just below it goes over the piece, and the whole box is drawn again under the name.
++          ctx.drawImage(shot, side.left ?? 240, 58, 120, 40, x0, 14, 120, 40);
++          if (k > at) { ctx.fillStyle = 'rgba(5,24,34,0.45)'; ctx.fillRect(x0, 0, half, H); }
++          ctx.drawImage(shot, 16, 16, 330, 34, x0 + 16, 64, 330, 34);
++          shot.close();
++          ctx.font = '700 25px system-ui'; ctx.textAlign = 'left';
++          ctx.fillStyle = 'rgba(5,24,34,0.72)'; ctx.fillRect(x0 + 16, 14, ctx.measureText(side.name).width + 32, 42);
++          ctx.fillStyle = 'white'; ctx.fillText(side.name, x0 + 32, 44);
++          if (k > at && side.ended) { ctx.textAlign = 'center'; ctx.font = '700 34px system-ui'; ctx.fillText(side.ended, x0 + half / 2, H / 2 - 90); ctx.textAlign = 'left'; }
++        }
++        ctx.fillStyle = 'white'; ctx.fillRect(half, 0, 4, H);
+       } else { ctx.drawImage(bitmap, 0, 0, W, H); bitmap.close(); }
+       const at = (k - part.from) / FPS;
+       const line = (part.captions as Any[]).filter((c) => at >= c.from).pop();
+-      if (line) caption(line.lines, line.small);
++      if (line) caption(line.lines, line.small, line.right ? W / 2 : 0);
+       await put(part.repeat ?? 1);
+     }
+   }
+diff --git a/src/dev/surferFilm.ts b/src/dev/surferFilm.ts
+index 7872ba07b..baad902db 100644
+--- a/src/dev/surferFilm.ts
++++ b/src/dev/surferFilm.ts
+@@ -8,7 +8,8 @@
+  */
+ import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
+ import { PerspectiveCamera, Vector3 } from 'three';
+-import type { PhysicalSettings } from '../game/PhysicalMode';
++import { GPU_TIER_COMPONENTS, type PhysicalSettings } from '../game/PhysicalMode';
++import { physicalSettingsFor, type SwellSize } from '../game/SurfConditions';
+ import { LocalSurfZone } from '../game/SurfZoneHost';
+ import { createWaterSample } from '../physics/SurfWater';
+ import { inTakeOffWindow, playerCue, speedThroughWater } from '../physics/takeOffCue';
+@@ -26,10 +27,15 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
+   const post = async (path: string, body: BodyInit) => { await fetch(receiver + path, { method: 'POST', body }).catch(() => undefined); };
+   const log = (line: unknown) => post('/log', typeof line === 'string' ? line : JSON.stringify(line));
+   try {
+-    const ride = await (await fetch(`${receiver}/frame/${params.get('ride') ?? 'ride.json'}`)).json() as Any;
+-    const name = ride.name ?? 'surfer';
++    const file = await (await fetch(`${receiver}/frame/${params.get('ride') ?? 'ride.json'}`)).json() as Any;
++    // `"rides": [...]`: several rides on the one sea, one after the other, each with the file's own settings and its own over them (`name`, `placed`, `stand`, ...).
++    const list = (file.rides as Any[] | undefined)?.map((one) => ({ ...file, ...one })) ?? [file];
++    const ride0 = list[0];
+     for (const kind of ['warn', 'error'] as const) { const old = console[kind].bind(console); console[kind] = (...said: unknown[]) => { void log({ console: kind, text: said.map(String).join(' ').slice(0, 1800) }); old(...said); }; }
+-    await hooks.start(settings, overrides);
++    // `"sea": {"seed": 4, "swell": "big"}`: the recorded-sea bench's own sea (`sea-probe.ts`), so a ride found there is the ride filmed here.
++    const sea = ride0.sea as { seed: number; swell: SwellSize } | undefined;
++    if (sea) await hooks.start(physicalSettingsFor('canyon', { swell: sea.swell, tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' }), { componentCount: GPU_TIER_COMPONENTS, seed: sea.seed });
++    else await hooks.start(settings, overrides);
+     (hooks as Any).setTimeOfDay?.('midday');
+     hooks.resize(W, H);
+     const host = hooks.mode.host;
+@@ -39,7 +45,7 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
+     const direction = (config.directionDegrees * Math.PI) / 180;
+     const gauge = new WaveFrameGauge({ directionX: Math.sin(direction), directionZ: Math.cos(direction) });
+     const cueSample = createWaterSample(), trimSample = createWaterSample(), CUE = config.cueLater === 'on';
+-    await log({ ready: solver.time, pocket: Boolean(sim.pocket), seed: config.seed, components: config.componentCount, opts: Object.keys(config).length, ride: name });
++    await log({ ready: solver.time, pocket: Boolean(sim.pocket), seed: config.seed, components: config.componentCount, opts: Object.keys(config).length, ride: ride0.name ?? 'surfer' });
+     const felt = (x: number, z: number) => water.surfaceAt(x, z) as number;
+     const lead = (z: number): { x: number; z: number; way: number } | undefined => {
+       let best: { x: number; z: number; way: number } | undefined;
+@@ -54,7 +60,12 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
+       return best;
+     };
+     const tick = () => Math.round(solver.time / STEP);
+-    const placeTick = Math.round(ride.placed / STEP);
++    const sheet = document.createElement('canvas'); sheet.width = W; sheet.height = H;
++    const ctx = sheet.getContext('2d')!;
++    for (const ride of list) {
++    const name = ride.name ?? 'surfer';
++    // The bench puts the rider in after the step that ends at `placed`; the film's own searches did it a step sooner.
++    const placeTick = Math.round(ride.placed / STEP) + (sea ? 1 : 0);
+     const idle = { paddle: false, popUp: false, steer: 0 };
+     while (tick() < placeTick - 1) { hooks.mode.advance(Math.min(12, placeTick - 1 - tick()), idle as Any); await breathe(); }
+     // No `placement`: the rider stays where the game starts him. `"idle": true`: he lies there and does nothing (the wave alone, from the game's own camera).
+@@ -63,12 +74,21 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
+     let standAt: number | undefined = standing0 ? ride.placed : undefined, popAt: number | undefined, seen = false, sprint = false, trimmed = false, fell: number | undefined, ff = 0.5;
+     const rows: Any[] = [];
+     const way = ride.way ?? -1;
+-    const lineState: { old?: number; rate: number } = { rate: 0 };
++    const lineState: { old?: number; rate: number } = { rate: 0 }, keep = { slow: 0, c: 7 };
+     /** The stick (the rider's way round, + along the wave's open side) and the stance at `t` s after standing. */
+     const drive = (t: number): Any => {
+       const at = (list: [number, number][]) => { let v = 0; for (const [from, value] of list) if (t >= from) v = value; return v; };
+       const out: Any = { steer: 0 };
+-      if (ride.line) {
++      if (ride.keep) {
++        // The bench's line drive (`hisway:line<gain>-<most>-<per>`): the board's path steered to the angle along the wave that keeps pace with the crest.
++        const { gain, most, per } = ride.keep as { gain: number; most: number; per: number }, v = session.board.velocity, frame = last.frame;
++        if (frame.valid && frame.crestSpeed > 2) keep.c = frame.crestSpeed;
++        const turn = Math.atan2(v.x, v.z) - Math.atan2(frame.directionX, frame.directionZ), course = way * Math.atan2(Math.sin(turn), Math.cos(turn));
++        const pace = Math.acos(Math.max(-1, Math.min(1, keep.c / Math.max(0.1, Math.hypot(v.x, v.z))))), far = frame.valid ? (per / DEG) * (frame.aheadOfCrest - 4) : 0;
++        const aim = Math.max(0, Math.min(most / DEG, pace + Math.max(-40 / DEG, Math.min(40 / DEG, far))));
++        keep.slow = Math.max(-0.5, Math.min(0.5, keep.slow + 0.4 * (aim - course) * STEP));
++        out.steer = Math.max(-1, Math.min(1, gain * (aim - course) + keep.slow));
++      } else if (ride.line) {
+         // The search's line drive: hold a heading along the wave, more along it when low on the face, less when high.
+         const nose = new Vector3(0, 0, 1).applyQuaternion(session.board.orientation), A = way * Math.atan2(nose.x, nose.z) * DEG;
+         const raw = (A - (lineState.old ?? A)) / STEP; lineState.old = A; lineState.rate += 0.2 * (raw - lineState.rate);
+@@ -104,8 +124,6 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
+       if (standAt !== undefined && fell === undefined && !session.rider.attached) fell = solver.time;
+       return input;
+     };
+-    const sheet = document.createElement('canvas'); sheet.width = W; sheet.height = H;
+-    const ctx = sheet.getContext('2d')!;
+     const cameras: { key: string; camera: PerspectiveCamera; frames: Blob[] }[] = (ride.views as string[]).map((key) => ({ key, camera: new PerspectiveCamera(ride.fov?.[key] ?? 40, W / H, 0.1, 3000), frames: [] }));
+     const follow = new Vector3(), want = new Vector3(), p = new Vector3();
+     let started = false, frames = 0, filming = false, reserve = 1;
+@@ -194,7 +212,7 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
+     }
+     await post(`/upload?name=${name}-rows.json`, JSON.stringify({ stand: standAt, fell, pop: popAt, cause: session.separation ?? null, filmed: frames, rows }));
+     await log({ ride: name, stand: standAt, fell, lasted: standAt === undefined ? null : (fell ?? solver.time) - standAt, cause: session.separation ?? null, frames });
+-    if (params.has('noMovie')) { await log({ finished: true, name, stills: true }); return; }
++    if (params.has('noMovie')) continue;
+     const muxer = new Muxer({ target: new ArrayBufferTarget(), video: { codec: 'avc', width: W, height: H }, fastStart: 'in-memory' });
+     const encoder = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: (error) => void log(`encoder error ${error.message}`) });
+     encoder.configure({ codec: 'avc1.640028', width: W, height: H, bitrate: Number(params.get('bitrate') ?? 7_000_000), framerate: FPS });
+@@ -212,7 +230,9 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
+     for (const [key, repeat] of ride.cut as [string, number][]) for (const blob of cameras.find((v) => v.key === key)!.frames) await add(blob, repeat);
+     await encoder.flush(); muxer.finalize();
+     await post(`/upload?name=${name}.mp4`, muxer.target.buffer);
+-    await log({ finished: true, name, frames: written, way, deg: DEG });
++    await log({ movie: name, frames: written, way, deg: DEG });
++    }
++    await log({ finished: true, rides: list.length });
+   } catch (error) {
+     await log({ failed: String(error), stack: (error as Error)?.stack });
+   }

@@ -1,0 +1,68 @@
+{
+ "name": "new-balance-two-waves",
+ "bitrate": 8000000,
+ "parts": [
+  {
+   "frames": "olds4w1",
+   "last": 249,
+   "name": "Today",
+   "ended": "Fell after 5.9 s",
+   "left": 250,
+   "from": 0,
+   "to": 454,
+   "beside": {
+    "frames": "news4w1",
+    "name": "New balance",
+    "left": 250
+   },
+   "captions": [
+    {
+     "from": 0,
+     "lines": [
+      "Wave 1. Same wave, same steering, Compress held."
+     ],
+     "small": "The real game, Big waves. Not in your build yet."
+    },
+    {
+     "from": 7.4,
+     "lines": [
+      "A second drop: 20 km/h back up to 34."
+     ],
+     "small": "Still up after 14 s, when the film stops",
+     "right": true
+    }
+   ]
+  },
+  {
+   "frames": "olds4w8",
+   "last": 265,
+   "name": "Today",
+   "ended": "Fell after 6.4 s",
+   "left": 250,
+   "from": 0,
+   "to": 455,
+   "beside": {
+    "frames": "news4w8",
+    "name": "New balance",
+    "left": 250
+   },
+   "captions": [
+    {
+     "from": 0,
+     "lines": [
+      "Wave 2. Same wave, same steering, Compress held."
+     ],
+     "small": "The real game, Big waves. Not in your build yet."
+    },
+    {
+     "from": 6.4,
+     "lines": [
+      "A second drop: 24 km/h back up to 38."
+     ],
+     "small": "Still up after 14 s, when the film stops",
+     "right": true
+    }
+   ]
+  }
+ ]
+}
