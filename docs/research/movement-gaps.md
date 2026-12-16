@@ -101,8 +101,8 @@ balance, a switch on `claude/planned-lean` 6fa61c1fc. Bench numbers are on the o
 ### G5. The Snap
 
 - **The surfer:** clip 49: 132° in 0.33 to 0.42 s, so 320 to 400° a second; their own way turns about half of it.
-- **The game:** the quickest tenth of a second is 80 to 128° a second with R1. Holding R1 until the nose is down gets 12 of 20 rides round against 18 with R2 alone (next), and 7 against 15 are
-  up a second later.
+- **The game:** the quickest tenth of a second is 80 to 128° a second with R1. Holding R1 until the nose is down brings 12 of 20 rides round, against 18 with R2 alone (next). A second after the nose
+  is down 5 of them are still up, against 13.
 - **The test:** 120° inside half a second, the surfer's own way turning about half, and as many rides up four seconds later as with R2 alone.
 
 ### G6. The slide across the lip
