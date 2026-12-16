@@ -5,6 +5,27 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-16, 13:08 UTC (the surfer track): on the straight, held wave the new balance meets the first three lines of the owner's own pass rule. No brace cures the
+  whitewater; turning away early does.** Nothing in the owner's build changes (6d5a163c), and the question to the owner is as it was.
+  - **The two things on offer together, in turns** (`?waterPicture=on&canyonLine=straight&canyonHold=on`; `claude/recorded-sea` a186eb9a, SEARCH.md section 44). Only surfers who steer had been ridden on that wave. Now the turns and climbs too, Compress, 18 Big waves:
+
+    | | today's balance | the new one |
+    | --- | --- | --- |
+    | falls off balance after 2 s: 2 s turns, 36 rides | 8 | 3 |
+    | … all turns and climbs, 144 rides | 28 | 7 |
+    | heading by 2.5 s after the stand, pair by pair | | +9° to +10° |
+    | rides that last today and fall | | 0 of 9 (13 newly last) |
+    | a surfer who steers all the time, 72 rides: up after 8 s | 7 | 37, none of the 7 lost |
+
+    On today's wave the third line is missed (3 of 44). Nine rides are a small count: read it as no worse there. The fourth line, the stability report, was read on today's wave only.
+  - **The whitewater** (section 42). It is the biggest cause of falls left: 45 of the 79 falls of a surfer who steers, on waves that carry, have foam under the board in the last 1.6 s. The foam takes the light board toward the beach, the body stays behind and falls
+    toward the wave, and its own weight presses that edge under. What decides it is how hard the foam hits: 18 of 21 strong hits end the ride, with either balance.
+    - **No brace.** Six were ridden on the 25 waves where it comes. The best saves 3 of 18 falls (9 were asked) and loses 4 rides that last. A strong hit needs 15 to 18° of lean toward the beach, which on a board is a turn.
+    - **Turning toward the beach** from 5 m off saves 8 of 18 and needs about 1.4 s of warning; from 2 or 3 m 4. That is the stick's. Whether the surfer should do it unasked when the stick is at rest is a question for the owner, later.
+    - The planned way into the lean (`Q40`) gets away no sooner, and loses 15 lasting rides of a surfer who steers all the time. It stays for one pressed turn.
+  - **The steady foam layer** (`?foamLayer=steady`, `claude/foam-steps` 151acdee) under a surfer who steers (section 43): falls 75 → 79 with the new balance and 155 → 154 with today's, of 172 rides; the later falls with foam 38 → 43 and 34 → 41. It takes away the early falls at the foam's edge
+    (7 → 1) and nothing later. So it is to be judged by what its builder measured.
+  - **The page** How the Surfer Moves is at version 138. Corrected there: 118 rides newly last on the bench with `on`, not 119.
 - **Status, 2026-12-16, 11:16 UTC (the surfer track): Codex has read the physics and ten open decisions, as the owner asked. The three extra pieces are built and checked: they can't go in together, and
   standing tall goes first.** Nothing in the owner's build changes (6d5a163c), and the offer of `?waterPicture=on` is as it was.
   - **Codex, two rounds** (consult log, `claude/the-record` 4f55bdc6, with our checks and all three views beside each other). It would keep the new balance as the design to work on, and not make it the default before the 3 lost rides are back
