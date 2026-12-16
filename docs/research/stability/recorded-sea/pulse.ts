@@ -21,6 +21,8 @@
  *    water's velocity and its surface's up, the leg's length and load, the ankle's torque, the heading and the board's nose above level, rad, then `rollWeight`.
  */
 import { forkOf } from './fork';
+import { createWaterSample } from '../../../../src/physics/SurfWater';
+import { bankLedger } from '../../../../src/physics/bankLedger';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -29,7 +31,7 @@ const sig = (v: number, n = 5): number => (v === 0 ? 0 : Number(v.toPrecision(n)
 
 /** `forces`: every row also has the water's mean force on the board over the step, by source, N, world axes (`BoardBody.forces`). */
 /** `yaw`: every row also has who twisted the board over the step, by source, N·m (`BoardBody.yaw`, + = the nose to the left; needs PROBE, on by itself). */
-export interface PulsePlan { at: number[]; hold: number; run: number; push: [0 | 1, number][]; until?: number; matrices?: boolean; states?: boolean; truth?: boolean; all?: boolean; yaw?: boolean; forces?: boolean }
+export interface PulsePlan { at: number[]; hold: number; run: number; push: [0 | 1, number][]; until?: number; matrices?: boolean; states?: boolean; truth?: boolean; all?: boolean; yaw?: boolean; forces?: boolean; edge?: boolean; /** Who rolls the board, by source (`brd`, `dk`). */ roll?: boolean; }
 const CH = ['lean', 'roll', 'turn', 'head', 'twist', 'slip', 'v'] as const;
 type State = Record<(typeof CH)[number], number>;
 
@@ -84,6 +86,38 @@ function worldOf(session: Any): number[] {
   return [...t(r.position), ...t(r.velocity), ...t(r.baseWorld), ...t(r.boardVelocity), r.waterFlow.x, r.waterFlow.z, ...t(r.waterUp), r.legLength, r.legLoad, r.ankleTorque, 2 * Math.atan2(f.y, f.w), pitch, ...rollWeight(session.board)].map((z) => sig(z, 9));
 }
 
+/** The whitewater's layer counts from this thickness, m, and is looked for this far from the board's middle, m, in steps of a quarter metre and sixteen directions. */
+const EDGE = { thin: 0.03, far: 5, step: 0.25, ways: 16 } as const;
+const edgeSample = createWaterSample();
+/** The whitewater's layer along a line from the board, `bearing` rad in the world (0 straight in), every 0.25 m out to 8 m: its thickness m, its development (`lensScale`) and its water's run x, z m/s. */
+export function rayOf(session: Any, water: Any, bearing: number): number[][] {
+  const p = session.board.position, out: number[][] = [];
+  for (let r = 0; r <= 8; r += 0.25) {
+    const s = water.sampleAt(p.x + r * Math.sin(bearing), p.y, p.z + r * Math.cos(bearing), edgeSample) as Any;
+    out.push([s.lensThickness ?? 0, s.lensScale ?? 0, s.lensSpeedX ?? 0, s.lensSpeedZ ?? 0]);
+  }
+  return out;
+}
+/**
+ * Where the whitewater is (section 42): the nearest point round the board that a roller layer covers, as [distance from the board's middle, m (0 under it, 9 for none within `far`);
+ * its direction from the nose, deg, + to the surfer's left; the layer's thickness there, m; its water's own speed there, across shore and along it, m/s; the thickness and the
+ * scale under the board's middle]. It reads the water and changes nothing.
+ */
+export function edgeOf(session: Any, water: Any): number[] {
+  const p = session.board.position, q = session.board.orientation, yaw = Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y));
+  const at = (x: number, z: number): Any => water.sampleAt(x, p.y, z, edgeSample);
+  const own = (s: Any): number[] => [s.lensThickness ?? 0, s.lensSpeedX ?? s.lensFlowX ?? 0, s.lensSpeedZ ?? s.lensFlowZ ?? 0];
+  const c = at(p.x, p.z), here = own(c), scale = c.lensScale ?? 0;
+  if (here[0] > EDGE.thin) return [0, 0, ...here, here[0], scale];
+  for (let r = EDGE.step; r <= EDGE.far; r += EDGE.step) {
+    for (let k = 0; k < EDGE.ways; k += 1) {
+      const a = yaw + (k * 2 * Math.PI) / EDGE.ways, s = own(at(p.x + r * Math.sin(a), p.z + r * Math.cos(a)));
+      if (s[0] > EDGE.thin) return [r, wrap((k * 360) / EDGE.ways), ...s, here[0], scale];
+    }
+  }
+  return [9, 0, 0, 0, 0, here[0], scale];
+}
+
 interface Live { base: Base; session: Any; x: number[][]; du: number[][]; n0: number; ch: 0 | 1; size: number; k: number; dx: number[]; g: Record<string, number[]>; m: Record<string, number[]>; x0: Record<string, unknown>; gone: boolean }
 interface Base { session: Any; input: unknown; side: number; n: number; pre: number[]; world: number[]; ten: number[]; name: string; wave: number; done: boolean; emit: (row: unknown) => void; state: State }
 
@@ -120,9 +154,15 @@ export class Pulses {
       ru: p.reference.u.map((q: number) => sig(q)), b: p.bias.map((q: number) => sig(q)), raw: p.raw.map((q: number) => sig(q, 7)), u: p.sent.map((q: number) => sig(q, 7)),
       ...(this.plan.truth ? { w: b.world } : {}),
       ...(this.plan.yaw ? { y: Object.fromEntries(Object.entries(session.board.yaw as Record<string, number>).map(([k, q]) => [k, sig(q)])), hand: [session.rider.handSide, sig(session.rider.handYaw), ...Array.from(session.rider.handLoad as ArrayLike<number>, (q) => sig(q)), sig(session.rider.compressAsked), sig(session.rider.handGap ?? 9)] } : {}),
+      // Where the whitewater is, as `edgeOf` finds it, and how deep the stance is (0 standing, 0.30 m Compress).
+      ...(this.plan.edge ? { ed: edgeOf(session, this.shared[0]).map((q) => sig(q, 4)) } : {}),
+      // What the surfer's eyes add to the command for the whitewater still to come (`curved.ahead`): ankle rad, trunk N·m, and the slide's jump expected in all, rad.
+      ...(this.plan.edge && p.braced ? { br: [...p.braced.map((q: number) => sig(q, 4)), sig((session.rider.seen?.to ?? []).reduce((a: number, b: number) => a + b, 0), 4)] } : {}),
       // What the feet really press with: the contact's own push along the body this step, in body weights (the last substep's and the step's most), and where it presses, m from the board's middle line (+ the surfer's left) and along.
       ...(this.plan.forces ? { ct: [sig(session.rider.captureLoad), sig(session.rider.contact.load), sig(session.rider.contact.centreOfPressure.x), sig(session.rider.contact.centreOfPressure.z)] } : {}),
       ...(this.plan.forces ? { f: Object.fromEntries(Object.entries(session.board.forces as Record<string, { x: number; y: number; z: number }>).map(([k, q]) => [k, [sig(q.x), sig(q.y), sig(q.z)]])) } : {}),
+      // Who rolls the board (the bank ledger, `bankLedger.ts`, the step's means; + to the surfer's left): the moment by source about the heading's axis, N·m, and the roll's acceleration it makes, rad/s².
+      ...(this.plan.roll ? { brd: Object.fromEntries(Object.entries(bankLedger.boardMoment).filter(([, q]) => q !== 0).map(([k, q]) => [k, sig(q, 4)])), dk: Object.fromEntries(Object.entries(bankLedger.deck).filter(([, q]) => q !== 0).map(([k, q]) => [k, sig(q, 4)])) } : {}),
       ...(this.plan.matrices ? { phi: p.kept.phi.map((row: number[]) => row.map((q) => sig(q, 6))), gam: p.kept.gamma.map((row: number[]) => row.map((q) => sig(q, 6))), k: p.kept.k.map((row: number[]) => row.map((q) => sig(q, 6))) } : {}),
     });
   }

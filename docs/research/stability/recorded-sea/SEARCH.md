@@ -2277,7 +2277,7 @@ So as it is the hand hardly ever touches in a turn that goes well. It comes down
 - The edit itself changes nothing where it is switched off: 8 of 8 rides of sea 3 with `B0ta` on the new bundle are the same.
 - The 4 saved rides are all on sea 10 wave 1. On sea 3 wave 10 all five early falls stay, at the same moment to 0.03 s. There the foam takes the lift away and no forecast brings it back.
 - The middle of it is level: the mean ride 4.81 → 4.83 s, 29 rides longer by 0.3 s and 24 shorter. Balance falls in the 2 s turns go 10 → 7 of 112.
-- **So a forecast that remembers each tick is the right way to write it and no cure.** It can come along when the plan is rebuilt (section 7 of the consult log's table, D9). What is left at the foam's edge is the jump itself (`claude/foam-steps`) and the brace.
+- **So a forecast that remembers each tick is the right way to write it and no cure.** It can come along when the plan is rebuilt (D9 in the consult log). What is left at the foam's edge is the jump itself (`claude/foam-steps`) and the brace.
 
 ## 41. The three pieces in the stability report, one by one (11:23 UTC)
 
@@ -2287,4 +2287,90 @@ The port is `claude/water-picture` 41c1294e. All three together, 254 rides, agai
 - **`tall` by itself,** 64 rides standing tall: 16 readings better and 9 worse, 6 rides newly last, 2 that last today fall (sea 2 wave 5, left and right, at 4.87 and 4.88 of the 5 s they are held), the mean ride 3.70 → 3.98 s. The 40 Crouch rides are the same in every reading.
 - **So the order is turned round:** `tall` can be offered by itself after `on`. The slower rise is held back: it saves the first second (section 34) and costs Snap. The orchestration's rule, the lean no deeper than the feet can hold, may take its place.
 - `?kneeEnd=release` doesn't show in this report, which has no pump in it.
+
+## 42. The whitewater under the board: why it throws the surfer, and a brace (registered 12:14 UTC, before the arms' rides on the 25 waves are read)
+
+**Where it comes from.** Codex's decision 4 (2026-12-16): the brace before more lean. The orchestration asked for it the same morning. On the 176 steering rides on waves that carry the surfer, `B0ta` (the build on offer) still falls 79 times, and in 45 of
+those the whitewater was under the board in the last 1.6 s. Of the 39 falls after 2 s at 4.5 m/s or more, 26 are the foam's [M]. Nothing left over is as large.
+
+**The recorder** (`edge` in `pulse.ts`): how far the layer is from the board's middle, from which side, how thick, how developed, and its water's run. With it on, 4 of 4 rides of sea 10 wave 1 are the same. `roll`: who rolls the board, by source.
+
+**How often, and how it ends** (ten Big seas, 224 steering rides, `tools/foamhits.py`) [M]: 81 first touches with `B0ta`. 43 of them come from 2 s on at 4.5 m/s or more; 18 end the ride within 1.6 s (13 waves), 25 ride on. Of today's balance's 56 touches, 43 end the ride
+within a second.
+
+**What happens in the 18** (middle ride, + toward the wave, `tools/foamneed.py`, `foamride.py`):
+
+| s from the touch | lean | board's roll | board's speed across, toward the beach | body's | the lean that would go with the board |
+| --- | --- | --- | --- | --- | --- |
+| −0.4 | 13° | 9° | 0.2 m/s | 0.3 m/s | |
+| −0.1 | 6° | 4° | 0.3 | 0.6 | |
+| 0 | 4.5° | 2° | 0.5 | 0.65 | −10° (1.8 to 2.3 m/s² across) |
+| 0.2 | 9° | 6° | 0.8 | 0.5 | −10° |
+| 0.3 | 12° | 13° | 0.9 | 0.5 | −8° |
+| 0.4 | 15° | 23° | 1.0 | 0.6 | −8° |
+
+The surfer is coming out of a turn and still leans a little toward the wave. The foam's water runs to the beach and takes the light board along at 2 m/s² for 0.3 s; the body stays behind. Its weight now presses the wave-side rail (the bank ledger: the body's weight 24 → 94 N·m toward the wave
+in 0.3 s, the hull's pressure 10 → 32 against it), the pressing place runs out to the sole's edge, the ankle is at its 14° by 0.4 s, and the board goes over on that rail. **It is the body's lean at the touch, and no force of the water rolling the board.** In the 25 that ride on the lean is 0.7° the other way.
+
+**Knowing the slide is no help.** The slide is the one state nothing senses, and it jumps by 12° at the touch. A balance told the true slide at once (`B0ta_s5`), or all ten (`B0ta_tt`), still falls on sea 10 waves 1 and 15 (6 and 5 of 8 rides, against 6) [M]. It is too late by then, and the number itself misleads: it is measured
+against the foam's own water, which only the top of the hull is in.
+
+**What the hull takes of the foam's run** (`foampush.ts`, 59 touches of both balances, by what the lean does beyond the picture with the slide taken over the water under the foam) [M]:
+
+| s from the touch | those that end the ride | the rest | layer, cm | its development |
+| --- | --- | --- | --- | --- |
+| 0 | 0.03 | 0.01 | 3.2 / 3.2 | 0.37 / 0.22 |
+| 0.1 | 0.07 | 0.01 | 5.6 / 5.0 | 0.43 / 0.27 |
+| 0.2 | 0.13 | 0.03 | 7.6 / 5.5 | 0.48 / 0.31 |
+| 0.3 | 0.18 | 0.04 | 9.5 / 6.3 | 0.56 / 0.30 |
+| 0.5 | 0.39 | 0.08 | 12.1 / 7.5 | 0.66 / 0.36 |
+
+One rule fits both columns: 17 × (thickness in m × development)^1.5. So how hard it will push can be seen before it comes, by how thick and how grown the foam is.
+
+**Can it be seen coming?** (`foamsee.py`: the edge's distance over how fast it has come nearer in 0.1 s) Seen 0.1 to 0.2 s off, it comes within 1.5 s in 91 % of the steps, at 0.4 to 0.5 s in 74 %, at 0.6 to 0.8 s in 61 % [M].
+
+**The arms,** all on `B0ta`:
+
+- `b5`, `b10`: from 3 m off until 0.3 s after the layer has gone, 5° or 10° toward the beach on top of the lean asked, over 0.25 s. The simple brace.
+- `r1`: the foam seen along the line it comes from, its push worked out by the rule above and the pace it comes at, times how sure it is; the command gets the part that is best for a push still to come, by the same costs the gains are made with (`forSeen` in `curved.ts`). Nobody picks a lean.
+- `r1k`: the same, and what the hull has taken since the touch goes into the filter and the forecast.
+- `r2k`, `r3k`: twice and three times that command, because the picture's board gives way to the water sooner than the real one.
+
+I had seen eight rides each of `b5`, `b10` and of two earlier forms of `r1` on sea 10 waves 1 and 15 before writing this: none saved a ride there, `b10` fell 0.7 s later on wave 1.
+
+**One goes on if,** on the 224 steering rides (the screen: the 25 waves with such a touch):
+
+1. at least 9 of the 18 are still up 1.6 s after the moment `B0ta` falls;
+2. on the waves that carry, at least 8 more than `B0ta`'s 97 are up after 8 s, and no more than 4 that last with `B0ta` fall;
+3. falls before 2 s are no more than `B0ta`'s;
+4. in the 448 turns and climbs: no more than 2 more balance falls and 2 more falls before 2 s, the 1 s turn no more than 1° behind at 1.0 and 1.5 s, no more than 2 lasting rides lost;
+5. Snap, straight, Medium and Practice: no more than 1 new fall a set;
+6. the stick comes first: where the foam was expected and didn't come, the heading a second later is within 3° of `B0ta`'s in the middle ride.
+
+### What the braces do (12:28 UTC; the 25 waves with such a touch, 100 rides an arm, `tools/foamjudge.py`): none goes on
+
+| arm | of the 18: saved / 0.3 s later / sooner | up after 8 s (`B0ta` 53) | lasting rides lost | mean ride (6.70 s) | before 2 s (7) | lean at the touch in the 18 (4.5°) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `r1` | 0 / 3 / 1 | 48 | 5 | 6.65 s | 7 | 4.8° |
+| `r1k` | 1 / 1 / 3 | 48 | 7 | 6.58 | 6 | 4.8° |
+| `r2k` | 1 / 3 / 4 | 45 | 9 | 6.59 | 7 | 6.1° |
+| `r3k` | 2 / 4 / 2 | 48 | 7 | 6.57 | 7 | 6.8° |
+| `b5` | 0 / 3 / 0 | 49 | 4 | 6.74 | 7 | 1.2° |
+| `b10` | **3** / 4 / 1 | 54 | 4 | 6.82 | 6 | −2.2° |
+
+Line 1 asked for 9 saved and line 2 for 8 more up: every arm misses both, so the turns, the climbs and Snap weren't ridden.
+
+**Why the computed brace is no better than the plain one.** It leaves the lean for after the touch: the picture says the push builds up over half a second and a board rolled toward the wave brings the feet back under the body meanwhile. In the foam it doesn't. `r3k`'s lean is smaller than `B0ta`'s from 0.1 s on
+(7° for 12° after 0.2 s on sea 10 wave 15), and the board goes over all the same, 0.3 s later.
+
+**What decides it is how hard the foam hits** (`tools/foamstrong.py`: what the hull takes of the foam's run across the board by 0.4 s, m/s) [M]:
+
+| push | `B0ta` and today, 65 touches: down within 1.6 s | the six braces, 249 touches |
+| --- | --- | --- |
+| under 0.4 m/s | 4 of 31 | 10 of 100 |
+| 0.4 to 1.1 | 6 of 13 | 19 of 49 |
+| 1.1 or more | **18 of 21** | **88 of 100** |
+
+Of the 183 touches at 0.4 m/s or more, all but one come with the board 40° or more off straight in. Among the braces' 149 of them the lean at the touch changes the odds and doesn't turn them: 12 of 22 down with the body 3° or more toward the beach, 27 of 41 about upright, 68 of 86 leaning toward the wave. Of the strongest alone, 11 of 14 with the body 3° or more toward the beach and 54 of 58 toward the wave.
+To stand a push of 1 m/s the body needs its weight 0.3 m toward the beach of the feet, 15 to 18° of lean, and the soles give 0.13 m of it. On a board a lean like that is a turn toward the beach. **So a full brace and steering away from the foam are the same movement, and the stick's.**
 

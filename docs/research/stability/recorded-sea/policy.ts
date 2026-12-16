@@ -55,7 +55,7 @@
  * Every added gain acts on what the balance already reads, its forecast less its aim: no push comes from outside the balance.
  * An empty policy is today's balance, row for row (checked: README).
  */
-import { attachCurved, type Curved } from './curved';
+import { attachCurved, type Curved, type Seen } from './curved';
 import { wettedShare } from '../../../../src/physics/hullForces';
 import { KNEE_RETURN_TIME } from '../../../../src/physics/humanBalance';
 import { DEFAULT_WEIGHTS, PredictiveController, type DesignWeights } from '../../../../src/physics/predictiveBalance';
@@ -78,6 +78,13 @@ export interface Policy {
   held?: boolean;
   carve?: 'own';
   fade?: [number, number];
+  /**
+   * The whitewater is about to come under the board, or is there (section 42). From `near` m off (the layer's nearest point, `edgeOf` of pulse.ts) the lean asked is moved toward where the foam's water runs, which is
+   * the beach: by `lean` degrees times the share of its run that goes across the board. It comes in over `rise` s, stays until `after` s after the layer has gone, and goes out over `rise`. The stick's own ask is added to, never replaced.
+   */
+  brace?: { near: number; lean: number; rise: number; after: number;
+    /** The brace takes the stick's place instead of being added to it: what a player would do who steers toward the beach as the foam comes. A measurement, no candidate. */
+    take?: boolean };
   straight?: { speed: [number, number]; lean: [number, number]; rest?: [number, number]; ahead?: number; stand?: number };
   tall?: boolean | { speed?: [number, number]; keep?: boolean; cap?: [number, number][] };
   enter?: number;
@@ -202,7 +209,7 @@ export function attachPolicy(rider: object, policy: Policy): void {
     if (down.by === 'deck') return deck ? (down.trim ?? 0) - Math.asin(Math.max(-1, Math.min(1, 2 * (deck.y * deck.z - deck.w * deck.x)))) : 0;
     const q = rd.heading, up = rd.waterUp, y = 2 * Math.atan2(q.y, q.w); return Math.atan2(up.x * Math.sin(y) + up.z * Math.cos(y), up.y);
   };
-  if (policy.curved) attachCurved(rd.predictor, policy.curved, slopeNow, downNow);
+  if (policy.curved) attachCurved(rd.predictor, policy.curved, slopeNow, downNow, () => rd.seen as Seen | undefined);
   // The balance a probe may tell the truth to (`curved.told`), wherever a stance puts it.
   if (policy.curved?.told) rd.learner = rd.predictor;
   if (policy.capBy) {
@@ -250,6 +257,7 @@ export function attachPolicy(rider: object, policy: Policy): void {
     if (policy.tall && !policy.straight) throw new Error('pol: tall goes with straight');
     const between = (x: number, [a, b]: readonly [number, number]): number => Math.max(0, Math.min(1, (x - a) / (b - a)));
     old.tick = function (...args: unknown[]): number[] {
+      if (policy.brace && rd.braceShare) args[3] = (policy.brace.take ? 1 - (rd.braceShare as number) : 1) * (args[3] as number) + (rd.braceLean as number);
       if ((rd.heldDepth as number) > 0) on = true; else if ((args[2] as number) < low) on = false;
       let w = policy.held && !on ? 0 : ramp(args[2] as number, low, full);
       if (policy.carve === 'own') { carve = Math.max(rd.snapping as number, carve - 1 / 30); w *= 1 - carve; }
@@ -353,6 +361,78 @@ export function attachPolicy(rider: object, policy: Policy): void {
     }
     return this.sent as number[];
   };
+}
+
+const braces = new WeakMap<object, { share: number; gone: number; run: [number, number] }>();
+/**
+ * What the surfer expects of the whitewater (`curved.ahead`), from its nearest edge (`edgeOf`) alone. How soon: the distance over how fast it has come nearer in the last 0.1 s. How sure: as often as the recorded rides say
+ * it then comes (tools/foamsee.py: 92 % at 0.1 s, 70 % at half a second). How much: the share of its own water's run across the board that the water under the board takes on, from the first touch (`TAKES`, the same rides).
+ */
+const TAKES: readonly (readonly [number, number])[] = [[-0.04, 0], [0, 0.2], [0.05, 0.31], [0.2, 0.4], [0.5, 0.42]], SURE: readonly (readonly [number, number])[] = [[0, 0.95], [0.15, 0.91], [0.35, 0.84], [0.5, 0.71], [0.7, 0.6], [0.9, 0.5]];
+const onLine = (at: readonly (readonly [number, number])[], x: number): number => {
+  if (x <= at[0][0]) return at[0][1];
+  for (let i = 1; i < at.length; i += 1) if (x <= at[i][0]) return at[i - 1][1] + ((x - at[i - 1][0]) / (at[i][0] - at[i - 1][0])) * (at[i][1] - at[i - 1][1]);
+  return at[at.length - 1][1];
+};
+const eyes = new WeakMap<object, { d: number[]; under: number; flow: [number, number]; run: [number, number] }>();
+/**
+ * The same, by the size of the foam. The part of its water's run the hull takes goes with how much of the hull is in it: 17 × (thickness × development)^1.5, thickness in metres, as the lean's miss on 59 recorded first touches
+ * has it (`foampush.ts`: those that end the ride 0.03, 0.07, 0.13, 0.18 and 0.39 at 0, 0.1, 0.2, 0.3 and 0.5 s, the others 0.01 to 0.08). The foam is taken to come on as it is, at the pace its edge has come nearer, along the line
+ * to its nearest point.
+ */
+const rays = new WeakMap<object, { d: number[]; bearing: number; pace: number; flow: [number, number]; had: number; gone: number }>();
+function seeRay(rd: Any, edge: readonly number[], flow: readonly [number, number], yaw: number, speed: number, step: number, ray: (bearing: number) => number[][]): void {
+  let b = rays.get(rd);
+  if (!b) { b = { d: [], bearing: 0, pace: 0, flow: [flow[0], flow[1]], had: 0, gone: 9 }; rays.set(rd, b); }
+  b.d.push(edge[0]); if (b.d.length > 7) b.d.shift();
+  const under = edge[0] === 0, near = edge[0] > 0 && edge[0] <= 5, v = Math.max(4, speed);
+  if (near) { b.bearing = yaw + edge[1] / DEG; b.pace = b.d.length === 7 && b.d[0] <= 5 && b.d[0] > 0 ? (b.d[0] - edge[0]) / (6 * step) : 0; }
+  b.gone = under ? 0 : b.gone + step;
+  if (!under && b.gone > 0.1) b.flow = [b.flow[0] + 0.2 * (flow[0] - b.flow[0]), b.flow[1] + 0.2 * (flow[1] - b.flow[1])];
+  if (!(under || near) || b.pace < 0.5) {
+    const was = b.had; b.had = 0; rd.seen = was !== 0 ? { came: -was / v, to: [] } satisfies Seen : undefined; return;
+  }
+  const line = ray(b.bearing), side = (x: number, z: number): number => (x - b!.flow[0]) * Math.cos(yaw) - (z - b!.flow[1]) * Math.sin(yaw);
+  const taken = (r: number): number => {
+    const q = Math.min(line.length - 1.001, r / 0.25), i = Math.floor(q), m = [0, 1, 2, 3].map((k) => line[i][k] + (q - i) * (line[i + 1][k] - line[i][k]));
+    return m[0] > 0 ? Math.min(1, 17 * Math.pow(m[0] * m[1], 1.5)) * side(m[2], m[3]) : 0;
+  };
+  const now = under ? taken(0) : 0, soon = under ? 0 : edge[0] / b.pace, sure = under ? 1 : soon > 0.9 ? 0 : onLine(SURE, soon), most = Math.min(48, Math.floor((line.length - 2) * 0.25 / b.pace / step));
+  const to: number[] = []; let last = now;
+  for (let j = 1; j <= most; j += 1) { const u = taken(b.pace * j * step); to.push((sure * (u - last)) / v); last = u; }
+  rd.seen = { came: (now - b.had) / v, to } satisfies Seen; b.had = now;
+}
+export function seePolicy(rider: object, { curved }: Policy, edge: readonly number[], flow: readonly [number, number], yaw: number, speed: number, step: number, ray?: (bearing: number) => number[][]): void {
+  if (!curved?.ahead) return;
+  if (curved.ahead.ray) { seeRay(rider, edge, flow, yaw, speed, step, ray!); return; }
+  const rd = rider as Any;
+  let b = eyes.get(rider);
+  if (!b) { b = { d: [], under: -1, flow: [flow[0], flow[1]], run: [0, 0] }; eyes.set(rider, b); }
+  b.d.push(edge[0]); if (b.d.length > 7) b.d.shift();
+  if (edge[0] <= 5) b.run = [edge[3], edge[4]];
+  const v = Math.max(4, speed), across = (): number => ((b.run[0] - b.flow[0]) * Math.cos(yaw) - (b.run[1] - b.flow[1]) * Math.sin(yaw)) / v;
+  if (edge[0] === 0) {
+    const was = b.under; b.under = was < 0 ? 0 : was + step;
+    const t = b.under, a = across();
+    rd.seen = { came: a * (onLine(TAKES, t) - onLine(TAKES, t - step)), to: Array.from({ length: 36 }, (_, j) => a * (onLine(TAKES, t + (j + 1) * step) - onLine(TAKES, t + j * step))) } satisfies Seen;
+    return;
+  }
+  b.under = -1; b.flow = [b.flow[0] + 0.2 * (flow[0] - b.flow[0]), b.flow[1] + 0.2 * (flow[1] - b.flow[1])];
+  const pace = b.d.length === 7 && b.d[0] <= 5 ? (b.d[0] - edge[0]) / 0.1 : 0, soon = pace > 0.5 ? edge[0] / pace : 9;
+  if (soon > 0.9) { rd.seen = undefined; return; }
+  const a = across() * onLine(SURE, soon);
+  rd.seen = { came: 0, to: Array.from({ length: Math.ceil((soon + 0.5) / step) }, (_, j) => a * (onLine(TAKES, (j + 1) * step - soon) - onLine(TAKES, j * step - soon))) } satisfies Seen;
+}
+/** The brace's lean for the next tick (`Policy.brace`), in the balance's own sign: `edge` is `edgeOf`'s reading, `yaw` the board's heading (0 straight in), rad. */
+export function bracePolicy(rider: object, { brace }: Policy, edge: readonly number[], yaw: number, step: number): void {
+  if (!brace) return;
+  let b = braces.get(rider);
+  if (!b) { b = { share: 0, gone: 9, run: [0, 1] }; braces.set(rider, b); }
+  if (edge[0] <= brace.near) { b.gone = 0; b.run = [edge[3], edge[4]]; } else b.gone += step;
+  b.share = Math.max(0, Math.min(1, b.share + (b.gone < brace.after ? 1 : -1) * step / brace.rise));
+  const size = Math.hypot(b.run[0], b.run[1]) || 1, across = (b.run[0] * Math.cos(yaw) - b.run[1] * Math.sin(yaw)) / size;
+  (rider as Any).braceShare = b.share;
+  (rider as Any).braceLean = -(b.share * across * brace.lean) / DEG;
 }
 
 interface Clock { base: number; side: number; since: number; on: boolean }

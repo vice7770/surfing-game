@@ -631,9 +631,9 @@ import { POINT, createRiderVisualState, readRiderSnapshot, type RiderVisualState
 import { measurePoints } from '../../../../src/scene/rig/stanceGauge';
 import { RIDER_SNAPSHOT, writeRiderSnapshot } from '../../../../src/wave/SurfZoneRunner';
 import { SeaRecorder, SeaReplay, recordedWaves } from './seaRecord';
-import { attachPolicy, pacePolicy, type Policy } from './policy';
+import { attachPolicy, bracePolicy, pacePolicy, seePolicy, type Policy } from './policy';
 import { untold } from './told';
-import { Pulses, type PulsePlan } from './pulse';
+import { edgeOf, Pulses, rayOf, type PulsePlan } from './pulse';
 import { forkOf } from './fork';
 import { SURFER1_HEIGHT, behindFrame, behindLean, bodyMeasures, bodyRig, type BodyRig } from '../carve-falls/body-measure';
 
@@ -1030,6 +1030,7 @@ const CUEGATE = process.env.CUEGATE === 'on';
 const CUEGATE_BACK = 0.5;
 const CUEGATE_ACC_STEPS = 18;
 const prSample = createWaterSample();
+const seeSample = createWaterSample();
 const prSlope = createWaterSample();
 const prFwd = new Vector3();
 const LQTAP = process.env.LQTAP === 'on';
@@ -3099,6 +3100,11 @@ function organicMode(): void {
       if (base === undefined) { base = rd.leanPace as number; basePace.set(rd, base); }
       const reversed = standing && since >= TURN_AT + rider.v.turnFor && since < TURN_AT + 2 * rider.v.turnFor;
       rd.leanPace = reversed ? base * rider.v.paceK : base;
+    }
+    if (rider.v.pol?.brace && standing && session.rider.attached) { const q = session.board.orientation; bracePolicy(session.rider, rider.v.pol, edgeOf(session, water), Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y)), STEP); }
+    if (rider.v.pol?.curved?.ahead && standing && session.rider.attached) {
+      const q = session.board.orientation, p = session.board.position, w = water.sampleAt(p.x, p.y, p.z, seeSample);
+      seePolicy(session.rider, rider.v.pol, edgeOf(session, water), [w.flowX, w.flowZ], Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y)), Math.hypot(session.board.velocity.x - w.flowX, session.board.velocity.z - w.flowZ), STEP, (bearing) => rayOf(session, water, bearing));
     }
     if ((rider.v.pol?.pace || rider.v.pol?.land || rider.v.pol?.back !== undefined) && standing && session.rider.attached) pacePolicy(session.rider, rider.v.pol, steer, (stance.compress ?? 0) > 0, STEP);
     if (PULSE && standing) pulses?.before(rider, session);

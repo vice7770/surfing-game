@@ -8,7 +8,7 @@
  * late, and the steady turn the balance aims at. The gains are the picture's own. With an empty table the balance is today's, number
  * for number (the added terms are then differences of equal sums).
  */
-import { DEFAULT_WEIGHTS, dlqr, steadyTurn, type DesignWeights, type PredictiveController } from '../../../../src/physics/predictiveBalance';
+import { dare, DEFAULT_WEIGHTS, dlqr, inverse, mul, steadyTurn, type DesignWeights, type PredictiveController } from '../../../../src/physics/predictiveBalance';
 import { foretell, type Foretold } from './foretell';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -61,12 +61,20 @@ export interface Curved {
    * `every` steps by the probe) instead of any picture's; `state`: the ten as they are now in place of the filter's and its forecast; `aim`: the steady turn of that answer too.
    */
   told?: { gains?: boolean; state?: boolean; aim?: boolean; every?: number;
-    /** With `state`: only these of the ten are the true ones. */
+    /** With `state` or `then`: only these of the ten are the true ones. */
     which?: number[];
     /** The ten as they were when the senses were read (0.1 s ago) in place of the filter's estimate of that moment; the forecast from there stays the balance's own. */
     then?: boolean;
     /** Nothing is told: the true ten are kept beside the balance's, to be written down. */
     log?: boolean };
+  /**
+   * The whitewater is seen coming (section 42). Its water runs across under the board, which to the balance is a jump of the slide, the one state nothing senses. What the surfer expects of it (`Seen`, tick by tick
+   * from now on) goes into the command by the rule the gains themselves are made by: the best command for the costs the balance has, with a known push still to come. `size`: times what is expected. `know`: what has
+   * come since the layer is under the board goes into the filter's step and the forecast too.
+   */
+  ahead?: { size?: number; know?: boolean;
+    /** What the hull takes of the foam's run by the foam's own thickness and development, seen along the line it comes from, in place of one profile for every foam (`seePolicy`). */
+    ray?: boolean };
   /** Only at the leg's depths over this, m (Compress is 0.30): nothing under `depth - 0.05`, all of it from `depth`. */
   depth?: number;
   /**
@@ -190,13 +198,27 @@ export function turnAt(c: Curved, d: Any, bank: number, twist: number, v: number
   return { x, u, lean: side * lean };
 }
 /** The gains by the balance's own rule (`design`) on a picture with the law's slope in it. */
-function gainsOn(d: Any, j: number[][], w: DesignWeights): number[][] {
+export function gainsOn(d: Any, j: number[][], w: DesignWeights): number[][] {
   const n = 10, q = Array.from({ length: n }, (_, a) => Array.from({ length: n }, (_x, b) => (a === b && a < 8 ? STEP / (w.stateScale[a] * w.stateScale[a]) : 0)));
   return dlqr(d.phi.map((row: number[], a: number) => row.map((z, b) => z + j[a][b])), d.gamma, q, [[(w.rho * STEP) / w.commandScale[0] ** 2, 0], [0, (w.rho * STEP) / w.commandScale[1] ** 2]]);
 }
 
+/** What the surfer expects of the whitewater: `to[j]` the slide's jump over the step from j ticks from now to j + 1, rad (the model's sign); `came` the jump over the step that has just passed. */
+export interface Seen { to: number[]; came: number }
+/** The part of the command for what is still to come: with x' = Φx + Γu + w, u = −Kx − (R + ΓᵀPΓ)⁻¹Γᵀ Σ (Φcᵀ)ʲ P wⱼ, Φc = Φ − ΓK; P and K those of the gains. */
+export function forSeen(d: Any, j: number[][], w: DesignWeights, to: readonly number[]): number[] {
+  const n = 10, phi = (d.phi as number[][]).map((row, a) => row.slice(0, n).map((z, b) => z + j[a][b])), gamma = d.gamma as number[][], turn = (m: number[][]): number[][] => m[0].map((_z, b) => m.map((row) => row[b]));
+  const q = Array.from({ length: n }, (_, a) => Array.from({ length: n }, (_x, b) => (a === b && a < 8 ? STEP / (w.stateScale[a] * w.stateScale[a]) : 0))), r = [[(w.rho * STEP) / w.commandScale[0] ** 2, 0], [0, (w.rho * STEP) / w.commandScale[1] ** 2]];
+  const p = dare(phi, gamma, q, r), gt = turn(gamma), gp = mul(gt, p), most = mul(gp, gamma), inv = inverse(r.map((row, a) => row.map((z, b) => z + most[a][b]))), k = mul(mul(inv, gp), phi);
+  const closed = turn(phi.map((row, a) => row.map((z, b) => z - gamma[a][0] * k[0][b] - gamma[a][1] * k[1][b])));
+  let s = new Array<number>(n).fill(0);
+  for (let i = to.length - 1; i >= 0; i -= 1) s = closed.map((row, a) => { let z = p[a][5] * to[i]; for (let b = 0; b < n; b += 1) z += row[b] * s[b]; return z; });
+  const g = gt.map((row) => row.reduce((z, v, b) => z + v * s[b], 0));
+  return [-(inv[0][0] * g[0] + inv[0][1] * g[1]), -(inv[1][0] * g[0] + inv[1][1] * g[1])];
+}
+
 /** Gives the controller the table. Its plain path only: every opt-in of the balance other than its weights has to be off. */
-export function attachCurved(controller: PredictiveController, given: Curved, slopeNow?: () => number, downNow?: () => number): void {
+export function attachCurved(controller: PredictiveController, given: Curved, slopeNow?: () => number, downNow?: () => number, seenNow?: () => Seen | undefined): void {
   let c = given;
   // `sure`: the lags the commands sent have left; `mend`: the last forecasts as they were made, newest last, and the mistake taken off.
   const lags = [0, 0], said: number[][] = [], off = new Array<number>(8).fill(0);
@@ -207,6 +229,8 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
   if (given.down && !downNow) throw new Error('curved: no nose to feel');
   // How far the board points down the face, rad, newest last.
   const noses: number[] = [];
+  // `ahead`: what came over each tick, newest last.
+  const cames: number[] = [];
   if (given.slopeOf && !slopeNow) throw new Error('curved: no slope to read');
   // The slope's line (newest last) and its rate, rad and rad/s, the model's sign.
   const tilts: number[] = []; let tiltRate = 0;
@@ -236,6 +260,10 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
     /** The picture of `k` ticks ago, or this tick's. */
     const then = (k: number): Ran => (given.replay && ran.length > k ? ran[ran.length - 1 - k] : asNow);
     if (this.estimate.length !== ne) this.estimate = new Array<number>(ne).fill(0);
+    const seen = given.ahead ? seenNow!() : undefined;
+    if (given.ahead) { cames.push(given.ahead.know ? seen?.came ?? 0 : 0); while (cames.length > N + 1) cames.shift(); }
+    /** What came over the step that ended `k` ticks ago. */
+    const cameAt = (k: number): number => (cames.length > k ? cames[cames.length - 1 - k] : 0);
     this.senses.push(sense.slice());
     if (this.senses.length > N + 1) this.senses.shift();
     // The slope as it was when the estimate's state was: `N` ticks ago, and one tick before that for the filter's step.
@@ -258,6 +286,7 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
         let s = f.gammaE[i][0] * old[0] + f.gammaE[i][1] * old[1];
         for (let j = 0; j < ne; j += 1) s += f.phiE[i][j] * wet[j];
         if (out && i < n) s += out[i];
+        if (i === 5) s += cameAt(N);
         pred[i] = s;
       }
       if (given.slopeOf) pred = outOf(pred, t1, tiltRate);
@@ -273,7 +302,7 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
     const before = this.before as number[] | undefined;
     if (given.told && before) {
       const s = sense; trues.push([s[0] - s[5], s[1] - s[6], s[0], s[1], s[2] - s[4], before[0], s[3], s[2], before[1], before[2]]); while (trues.length > N + 1) trues.shift();
-      if (given.told.then && trues.length > N) for (let i = 0; i < n; i += 1) e[i] = trues[0][i];
+      if (given.told.then && trues.length > N) for (let i = 0; i < n; i += 1) if (!given.told.which || given.told.which.includes(i)) e[i] = trues[0][i];
       if (given.told.log) this.then = trues.length > N ? [trues[0].slice(), e.slice(0, n)] : undefined;
     }
     const b0 = d.bias ? e[n] : 0, b1 = d.bias ? e[n + 1] : 0;
@@ -287,7 +316,7 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
         const t = t0 + tiltRate * STEP * jj, w = given.slopeOf ? into(a, t, tiltRate) : a;
         const g = then(N - jj), uc = back(N - jj), m = missing(g.c, w, g.speed, g.share);
         const on = (x: number[]): number[] => g.phi.map((row, i) => { let s = g.gamma[i][0] * (uc[0] + b0) + g.gamma[i][1] * (uc[1] + b1); for (let j = 0; j < n; j += 1) s += row[j] * x[j]; return s; });
-        a = on(w).map((v, i) => v + m[i]); z = on(z);
+        a = on(w).map((v, i) => v + m[i] + (i === 5 ? cameAt(N - 1 - jj) : 0)); z = on(z);
         if (given.slopeOf) a = outOf(a, t, tiltRate);
       }
       for (let i = 0; i < n; i += 1) xh[i] = c.read ? a[i] : xh[i] + a[i] - z[i];
@@ -374,6 +403,10 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
       if (made.every((row) => row.every((z) => Number.isFinite(z)))) gains = made;
     }
     for (let k = 0; k < 2; k += 1) { let s = ref.u[k] - (k === 0 ? b0 : b1); for (let j = 0; j < n; j += 1) s -= gains[k][j] * (xh[j] - ref.x[j]); u[k] = s; }
+    if (given.ahead && seen && seen.to.length > 0) {
+      const add = forSeen(d, slope(c, aimed ?? steady.x, speed, share), (this.weights ?? DEFAULT_WEIGHTS) as DesignWeights, seen.to);
+      if (Number.isFinite(add[0]) && Number.isFinite(add[1])) { u[0] += (given.ahead.size ?? 1) * add[0]; u[1] += (given.ahead.size ?? 1) * add[1]; this.braced = add; }
+    } else this.braced = undefined;
     // A law whose filter runs off has no command to give: the rider gets none and the estimate starts again, so one lost balance does not stop the whole replay.
     if (!Number.isFinite(u[0]) || !Number.isFinite(u[1])) { u[0] = 0; u[1] = 0; (this.estimate as number[]).fill(0); xh.fill(0); }
     if (!Number.isNaN(this.held[0])) u[0] = this.held[0];
