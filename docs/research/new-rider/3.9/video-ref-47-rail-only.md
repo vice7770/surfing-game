@@ -119,7 +119,7 @@ The turn from heading left (8 o'clock) through nose-up (12) to heading right (3 
 stamped with the time its seek reached. The stream was 1080 x 1920 and 13.021 s long, as the read says. Directions below are
 clock faces in the picture, about half an hour each way.
 
-**Confirmed:** one shot, no text; he faces the wave (frontside); the parts and their times; he ends off the board in the foam.
+**Confirmed:** one shot, no text; the surfer faces the wave (frontside); the parts and their times; the end, off the board in the foam.
 
 **Corrected:**
 1. **The turn goes down the face, not up over the top.** The read takes the pointed end at 2.4 s for the tail and has the nose go
@@ -127,15 +127,15 @@ clock faces in the picture, about half an hour each way.
    3.3 s. So the nose goes 10 o'clock (0.1 to 1.2 s), 9 (1.5 s), 8 to 9 (1.8 s), 7 to 8 (2.1 s), 6 (2.4 s), 5 (3.0 s), 4 (3.6 s), 3 to 4
    (4.2 to 4.8 s): from climbing along the wave, down toward the beach, and back toward the foam. That is **about 200° in one
    piece, on one edge**, the heel edge, over about 3 s of video. It is a cutback. There is no turn back off the foam after it.
-2. **Where it starts:** high on the open face, still climbing. He sinks at 0.5 to 0.9 s and sits back over his heels from 1.2 s.
-3. **How far he lies over:** from the feet to the head about 60 to 65° from upright in the picture at 1.8 to 2.7 s, when the board
-   points near the lens and the lean goes across the picture. His hips hang about as low as his feet. The inside hand is just over
+2. **Where it starts:** high on the open face, still climbing. The body sinks at 0.5 to 0.9 s and sits back over the heels from 1.2 s.
+3. **How far the body lies over:** from the feet to the head about 60 to 65° from upright in the picture at 1.8 to 2.7 s, when the board
+   points near the lens and the lean goes across the picture. The hips hang about as low as the feet. The inside hand is just over
    the water at 2.4 s and the front arm is up.
 4. **The front hand is on the board's near edge** beside the front foot from about 3.3 to 4.2 s, fingers over the edge, and then in
    the water beside the board from 4.4 to 5.4 s. I can't tell a grip from a touch.
 
 **How fast:** the clip looks slowed, two to four times. The spray's drops fall at 400 to 900 picture points a second squared where
-about 3,900 would be real time at his size (about 380 points to the metre), and the water on the face goes past him at about 2.5 m
+about 3,900 would be real time at that size (about 380 points to the metre), and the water on the face goes past the surfer at about 2.5 m
 a video second where a surfer does 6 to 10. Film taken at 60 pictures a second and shown at 24 would be 2.5 times. At that, the 200° take about 1.2 s and the
 quickest part, 105° from 1.5 to 2.7 s, about half a second: near 200° a second. This is a reckoning, not a measurement.
 
