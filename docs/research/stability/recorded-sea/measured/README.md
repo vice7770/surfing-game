@@ -663,6 +663,51 @@ On the flat the turn costs him a third of his speed, high on the face it gives h
 
 Not measured: whether he touches the foam at the far end. The rows don't hold it.
 
+## 27. The same cutback the way the lesson does it: up the face first
+
+Clip 46 says it in a caption: "initiate turn high on wave". The cutbacks of section 26 begin on the flat. Three beginnings beside each other, `R2p1f`, the turn 30° or 60° past straight in and then round again to 20° on the first side:
+
+| the cutback begins | starts of each size | he goes in at | 60° the other way | round again, 30° / 60° | up after 8 s, 30° / 60° |
+| --- | --- | --- | --- | --- | --- |
+| at 3 s, on the flat (Big 2, 3, 4, 6) | 44 | 52°, 8.6 m/s | 34, at 5.8 m/s | 19 / 4 | 7 / 5 |
+| at 2 s, on the flat (the same sets) | 32 | 35°, 10.2 m/s | 29, at 6.2 m/s | 23 / 7 | 4 / 3 |
+| **high on the face** (Big 4, the straight, held wave) | 8 | 78°, 6.3 m/s | 6, at **8.3 m/s** | **5 / 4** | **7 / 6** |
+
+The last line is `surf0.2-70-1.5[LR]c2.5n5-…`: full stick at once until he points 70° along the wave, held there with a small stick while the board climbs, and from 2.5 s on the cutback as soon as the crest is 5 m behind him. That comes after 4 s, on 17° of slope.
+
+| the high line, 8 starts of each size | begins the cutback | 60° the other way | round again, 30° / 60° | up after 8 s, 30° / 60° |
+| --- | --- | --- | --- | --- |
+| today | 1 | 0 | 0 / 0 | 0 / 0 |
+| `B0ta` | 7 | 2 | 1 / 1 | 3 / 3 |
+| `R2p1f` | 7 | **6** | **5 / 4** | **7 / 6** |
+| … with the steep part beside the foam (`allon16`) | 7 | 4 | 4 / 2 | 5 / 4 |
+
+- **The face gives him the speed the flat takes.** He throws the stick over at 9.4 m/s in place of 5.3 to 7.7. Seen from above, moving with the wave, the path is the lesson's figure of eight.
+- **It is slow.** The first half takes 3.6 s (2.9 in the small size), the second 1.9 s. The owner's clips in real time have the turn back to the foam in 0.8 to 1.1 s. He leans 42°, the surfers in the clips 60 to 65°, and a carve turns at g·tan(lean) / speed.
+- **He comes round on open water,** 7 to 9 m ahead of the crest. The surfer in the lesson goes up into the foam and turns off it.
+- **Eight starts of one set are few.** The last two rows differ by one or two rides. The same line is riding on two sets of today's wave (`today16_s4`, `today16_s2`).
+
+**A quicker change of sides doesn't give the second half.** Codex, on clip 47: the lean asked unwinds at 2.8 rad/s, try 4.2 first. Ridden from the flat on Big 3 and 4, 20 starts of each size, with two new options of the bench: `over: 4` (`policy.ts`: the lean asked crosses four times as fast once the stick is thrown over with Compress held) and `plan.out: 'over'` (`curved.ts`: the plan keeps its quick costs all the way across, where `R2p1f` goes back to the balance's own):
+
+| | gets upright again, 30° / 60° | after | round again, 30° / 60° | up after 8 s, 30° / 60° |
+| --- | --- | --- | --- | --- |
+| `R2p1f` | 18 / 8 | 0.65 s | 12 / 3 | 5 / 3 |
+| `over: 4` (`swa`) | 15 / 7 | 0.44 s | 8 / 2 | 2 / 3 |
+| `plan.out: 'over'` (`swb`) | 18 / 9 | 0.55 s | 14 / 5 | 4 / 3 |
+| both (`swc`) | 18 / 10 | 0.4 s | 12 / 3 | 3 / 1 |
+
+He is upright a quarter of a second sooner, and as few come round. To come up, the board first has to steer further the old way: in 26 pairs the sooner throw-over leaves the nose 4.3° further back after 0.4 s, in every one.
+
+**Where the speed goes at the far end** (`R2p1f`, 60° from the flat at 3 s, the 37 starts that get as far as throwing the stick over; middle values):
+
+| | still up | the nose points | the board goes | over the ground | ahead of the crest |
+| --- | --- | --- | --- | --- | --- |
+| at once | 37 | 41° back | 34° | 6.4 m/s | 9.0 m |
+| 0.5 s later | 29 | 79° | 63° | 4.8 m/s | 7.2 m |
+| 0.7 s later | 22 | 81° | 60° | 3.6 m/s | 6.2 m |
+
+So the board skids 15 to 20° and points back at a wave that comes at 7 m/s. Those who live through the next half second get their speed back from the slope as the wave arrives, and come round.
+
 ## Limits
 
 Sections 1 to 5: one sea, four waves a side, one drive, Compress only, and the same gains throughout, unless a line says otherwise. Not checked: standing tall, Crouch, Snap, under 5 m/s, Medium and Practice, the steep wave. The formula has only seen Compress. A ride with `LINEAR` or
