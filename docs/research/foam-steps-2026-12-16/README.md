@@ -22,18 +22,18 @@ the one part of the lens that moved it most.
 
 | What moved it, ten Big seas, `B0ta`, 201,479 steps | Layer, ≥ 3 cm | Reading, ≥ 0.8 m/s | With the switch: layer | Reading |
 | --- | --- | --- | --- | --- |
-| `alongCrest`'s shoulder at a run's end moves along the crest | 79 | 74 | 0 | 0 |
+| `alongCrest`'s shoulder at a run's end moves along the crest | 79 | 73 | 0 | 0 |
 | The front edge (the toe) passes the board | 21 | 135 | 32 | 3 |
 | Four seats: the old run finds none for a step, or a lens comes or goes for want of one | 16 | 15 | 0 | 0 |
-| The front finds its crest up to 2 m away | 4 | 44 | 9 | 26 |
+| The front finds its crest up to 2 m away | 4 | 9 | 9 | 13 |
+| The layer hardly changes (under 1 cm): the reading point itself moves up or down in its lowest third, where all its speed change sits | 0 | 41 | 0 | 17 |
 | A lens starts, ends or is cut off (gone, other column, other lens) | 9 | 1 | 0 | 0 |
-| The lens's length | 3 | 1 | 0 | 0 |
+| The lens's length | 3 | 0 | 0 | 0 |
 | Another lens overtakes it | 2 | 6 | 0 | 0 |
-| The lens's own scale, or the wave's height | 0 | 4 | 0 | 4 |
 | Not from the layer | 0 | 4 | 0 | 0 |
 | **All** | **134** | **284** | **41** | **33** |
 
-Two things make nearly all of them.
+Two things make most of them.
 
 - **One crest carries several wave numbers.** The front starts a new wave wherever a crest breaks again. The table lays each
   number's lenses in a run of its own, with a 5 m shoulder at both ends, in one of four seats. So a crest that is broken from
@@ -170,7 +170,21 @@ not take its moment from where the foam happens to be thin. That is the surfer t
 
 ### Today's balance (`zero`), Medium and Practice: told, not judged
 
-Still riding; added when they are in.
+| Sea, balance | Take-offs kept | Falls before 2 s | Never stand, switch on | Jumps in 1,000 steps | Seconds standing (at most 5 a ride) |
+| --- | --- | --- | --- | --- | --- |
+| Big, ten seas, `B0ta` | 49 of 56 | 165, then 71 | 84 rides | 1.41, then 0.17 | 2,947, then 2,905 |
+| Big, ten seas, `zero` | 49 of 56 | 160, then 81 | 84 rides | 1.59, then 0.43 | 2,746, then 2,670 |
+| Medium, seas 1 and 3, `B0ta` | 10 of 10 | 12, then 12 | 0 | 0.54, then 0.24 | 544, then 538 |
+| Medium, seas 1 and 3, `zero` | 10 of 10 | 17, then 17 | 0 | 0.42, then 0.34 | 434, then 433 |
+| Practice, seas 1 and 2, `B0ta` | 11 of 11 | **20, then 5** | 0 | 4.98, then 1.92 | 538, then 575 |
+| Practice, seas 1 and 2, `zero` | 11 of 11 | 16, then 5 | 0 | 4.86, then 1.90 | 518, then 561 |
+
+On today's balance the seven waves go from 55 early falls to 0, with the same 60 rides that never stand, so 7 are true gains (seas 3 and 10).
+The rest of Big goes from 105 to 81, the 24 being the same two waves.
+
+**Practice gains most clearly:** 15 of 20 early falls go, and every take-off stays. But 1.9 jumps in 1,000 steps are left there. On sea 1, 35 of 44 are
+the board bobbing in a layer that hardly changes: the lens's speed change sits in its lowest third, 6 cm of a 20 cm layer. That is the lens's
+shape, not a change between two steps, and it was not touched.
 
 ## What I did not check
 
