@@ -719,3 +719,55 @@ My earlier limits by speed were for the fast end and the first law. This is the 
 
 **What I expect:** `H1` 8 to 14 balance falls, with 1 to 2° of the gain at +1.5 s given back and more given back after the 2 s turn. `H2` between it and `D40`. `R7` no better than `D40`: the body already lags the ask. `H1k` 15 to 25.
 **What counts:** section 16's four points, and at least 5 balance falls fewer than `D40` (than `D40k` for `H1k`). With more than one, the fewest. If none, `D40` goes to the port as it is.
+
+### What it said (01:44 UTC)
+
+| **Compress**, 240 rides, five seas | today | `D40` | **`H1`** | `H2` | `R7` | `D40k` | **`H1k`** |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| balance falls / run-aways | 46 / 19 | 22 / 11 | **10 / 1** | 13 / 5 | 17 / 13 | 37 / 17 | **25 / 8** |
+| in the 2 s turn, on climbs, in the 1 s turn | 18, 24, 4 | 11, 11, 0 | **7, 3, 0** | 9, 4, 0 | 7, 10, 0 | 21, 11, 5 | **14, 10, 1** |
+| before 2 s / stalls / lasting | 54 / 124 / 16 | 55 / 140 / 23 | **55 / 146 / 29** | 55 / 146 / 26 | 55 / 142 / 25 | 55 / 125 / 22 | **55 / 132 / 27** |
+| 1 s turn: +1.0, +1.5 s, 1 s after release | | +2.99, +7.6, +8.4 | **+2.94, +6.2, +7.4°** | +2.94, +7.2, +8.2 | +3.0, +7.4, +13.7 | +5.3, +12.9, +12.3 | **+5.2, +10.9, +11.5°** |
+| 2 s turn: +1.5 s, 1 s after release | | +7.3, +8.7 | **+6.3, +3.3** | +6.6, +7.0 | +7.3, +17.4 | +12.8, +22.3 | **+11.6, +13.3** |
+| speed after 1 s and 2 s turns | | −0.01, 0.00 | **−0.01, −0.01** | −0.01, +0.02 | +0.07, 0.00 | −0.20, −0.12 | **−0.12, −0.13** |
+
+| **Crouch**, 80 rides, seas 4 and 5 | today | `D40` | **`H1`** | `D40k` | **`H1k`** |
+| --- | --- | --- | --- | --- | --- |
+| balance falls / run-aways / before 2 s / lasting | 14 / 12 / 24 / 0 | 8 / 2 / 24 / 2 | **7 / 1 / 24 / 0** | 14 / 8 / 25 / 1 | **8 / 4 / 24 / 1** |
+| 1 s turn: +1.0, +1.5 s, 1 s after release | | +2.4, +7.0, +6.7 | **+2.3, +6.6, +6.6** | +4.2, +14.1, +11.2 | **+4.2, +12.6, +11.0** |
+| 2 s turn: +1.5 s, 1 s after release | | +6.1, −6.0 | **+5.4, −9.7** | +12.9, +22.8 | **+12.0, +15.7** |
+| speed after 1 s and 2 s turns | | −0.03, −0.06 | **−0.03, −0.10** | −0.24, −0.16 | **−0.24, −0.18** |
+
+**Less lean as the board slows halves what was left.** `H1` has 10 balance falls where `D40` has 22 and today 46, as I expected (8 to 14), and 29 rides last the 8 s where today has 16. `H1k` has 25, at the top of what I expected.
+`R7` surprised me: 5 falls fewer than `D40` and 5° more turn kept after the release, but more run-aways.
+
+- **By the letter `H1` misses one point.** Section 16 asks 3° further at +1.0 s and `H1` has 2.94 (`D40` 2.99). I take it all the same and say so: 0.06° is less than these rides can tell apart, and `D40` has 12 more falls.
+- **In degrees:** 1.5 s into a 1 s turn in Compress the board has turned 25.3° with `H1` and 31.0 with `H1k`, where today it turns 20.8 (43 rides). At +1.0 s 10.3 and 12.6 against 7.6.
+- **What gets worse with `H1`,** by the stability report's rule, in 240 rides: 5. One ride that lasted now stalls at 6.3 s. One balance fall comes 0.8 s sooner. Three 2 s turns to the left that stalled at 5.3 s now fall at 4.4 to 4.6 s. `H1k` has 15.
+- **Straight in Compress** (30 rides): the same ends as today, 18 stalls, 7 falls before 2 s and 5 that last, for both. Two stalls come 0.8 to 0.9 s sooner. The speed at 2, 3 and 4 s is today's.
+- **Standing tall** (80 rides, seas 4 and 5): today's rides in every field.
+
+**What is left:** 7 of the 10 falls are 2 s turns to the left, 6 of them about 1.5 s after the stick is let go. And more than half of the rides now end because the board stalls. That is the next question, not this one.
+
+## 19. The unseen seas (registered 01:44 UTC, before any ride on them)
+
+**The design is fixed here.** Two settings, both with a law for each stance, the smooth picture, the deepest sensible aim, and today's balance whenever no stance is held:
+
+| | asked at most, by depth | by speed through the water | trunk cost |
+| --- | --- | --- | --- |
+| `H1`, for `on` | 40° in Crouch, 45 in Compress, straight between | 35° at 8.5 m/s and under, 45 at 10.5 and over | 30 N m, as today |
+| `H1k`, for `quick` | the same | the same | 45 N m |
+
+**The seas:** 6 to 10, recorded for this and ridden by nobody. Today, `H1` and `H1k`, each ride once: the three groups in Compress and in Crouch, straight in Compress, and on sea 6 today and `H1` standing tall.
+
+**The lines** are those of the port's brief (section 5), written before this design existed. Crouch now gets the same as Compress, because the design changes it on purpose:
+1. **Falls,** in each stance: balance falls at most two thirds of today's and run-aways at most half. Falls before 2 s and rides that last 8 s no worse by more than 3.
+2. **The turn,** in each stance: after a 1 s stick the heading at +1.0 and +1.5 s and 1 s after the release no less than today's, and further on two thirds of the pairs. After a 2 s stick the same at +1.0 and +1.5 s.
+3. **Told first beside the lines:** the heading 1 s after a 2 s turn.
+4. **Speed:** the median within 0.2 m/s of today's at +2.0 and +3.0 s after the stick.
+5. **Standing tall:** today's rides in every field.
+
+`H1` has to meet all of them. `H1k` is for Vicente to compare and passes nothing by itself.
+
+**What I expect.** `H1`: a quarter to a third of today's balance falls in Compress and about half in Crouch, 2 to 3.5° further at +1.0 s and 5 to 7.5 at +1.5 s, and in Crouch 5 to 12° less 1 s after a 2 s turn. `H1k`: half to two thirds of today's falls, 10 to 13° further at +1.5 s, and the speed in Crouch at the line or over it.
+**Whatever comes out, the design is not changed on these seas.**
