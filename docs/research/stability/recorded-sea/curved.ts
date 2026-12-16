@@ -27,6 +27,28 @@ export interface Curved {
   regain?: 'here' | 'aim';
   /** Only at the leg's depths over this, m (Compress is 0.30): nothing under `depth - 0.05`, all of it from `depth`. */
   depth?: number;
+  /**
+   * How the picture is read by speed. `smooth`: averaged over the speeds up to 1.5 m/s on either side (`READ`), and the rows of 11 m/s kept above it. The rows were
+   * measured one speed at a time, half a metre a second apart, and neighbours disagree by up to a third; the two fastest (11.5 and 12 m/s) are off by twice what the others are.
+   */
+  read?: 'smooth';
+  /** Asks no more lean than the deepest that has a steady turn under the law at this speed (`turnAt`), found by following the turn up from straight running. */
+  safe?: boolean;
+}
+const READ: readonly (readonly [number, number])[] = [[-1.5, 1 / 16], [-1, 2 / 16], [-0.5, 3 / 16], [0, 4 / 16], [0.5, 3 / 16], [1, 2 / 16], [1.5, 1 / 16]], TOP = 11;
+/** The picture at a speed, averaged over its neighbours and held above `TOP`: the same fields as the controller's own `blend`, except the forecast's powers, which the caller makes itself. */
+export function smoothed(blend: (speed: number) => Any, speed: number): Any {
+  // `blend` hands out one object it fills again at every call, so each speed's rows are added up before the next is read.
+  const out: Any = {};
+  for (const [dv, w] of READ) {
+    const d = blend(Math.min(TOP, speed + dv));
+    for (const k of ['phi', 'gamma', 'phiE', 'gammaE', 'cE', 'l', 'k']) {
+      const from = d[k] as number[][], to = (out[k] ??= from.map((row) => row.map(() => 0))) as number[][];
+      for (let i = 0; i < from.length; i += 1) for (let j = 0; j < from[i].length; j += 1) to[i][j] += w * from[i][j];
+    }
+    if (dv === 0) { out.c = (d.c as number[][]).map((row) => row.slice()); out.steps = d.steps; out.bias = d.bias; out.phiN = (d.phiN as number[][]).map((row) => row.slice()); out.pred = (d.pred as number[][][]).map((m) => m.map((row) => row.slice())); }
+  }
+  return out;
 }
 const look = (at: number[], y: number[] | undefined, deg: number): number => {
   if (!y) return 0;
@@ -39,14 +61,15 @@ const hold = (v: number, most: number): number => Math.max(-most, Math.min(most,
 export function terms(x: readonly number[], v: number): number[] {
   const p = hold(x[0], 1.05), pd = hold(x[1], 3.5), t = hold(x[2], 1.1), td = hold(x[3], 2.5), r = hold(x[4], 2.5), b = hold(x[5], 0.35);
   const a = Math.abs(p), q = Math.abs(t), w = (hold(v - 10, 4)) / 5;
-  return [p, p * a, p * p * p, pd, pd * a, pd * p * p, b, b * a, b * p * p, r, r * a, r * p * p, t, t * q * q, td, td * q, p * w, p * a * w, b * w, r * w, pd * w, b * a * w, x[6], x[7], x[8], x[9] / 100];
+  const h = Math.max(0, Math.min(1, v - 11));
+  return [p, p * a, p * p * p, pd, pd * a, pd * p * p, b, b * a, b * p * p, r, r * a, r * p * p, t, t * q * q, td, td * q, p * w, p * a * w, b * w, r * w, pd * w, b * a * w, x[6], x[7], x[8], x[9] / 100, b * h, p * h, r * h];
 }
 /** What the picture leaves out over one tick at a state and a speed, as additions to the ten states. */
 export function missing(c: Curved, x: readonly number[], v: number, share: number): number[] {
   const z = new Array<number>(10).fill(0), k = (share * STEP) / DEG, deg = x[0] * DEG;
   if (c.law) {
     const f = terms(x, v), m = [0, 0, 0, 0];
-    for (let i = 0; i < f.length; i += 1) for (let j = 0; j < 4; j += 1) m[j] += c.law[i][j] * f[i];
+    for (let i = 0; i < c.law.length; i += 1) for (let j = 0; j < 4; j += 1) m[j] += c.law[i][j] * f[i];
     z[1] = share * STEP * m[0]; z[3] = share * STEP * m[1]; z[4] = share * STEP * m[2]; z[5] = share * STEP * m[3];
     return z;
   }
@@ -64,6 +87,26 @@ export function slope(c: Curved, x: readonly number[], v: number, share: number)
   }
   return m;
 }
+/**
+ * The steady turn of the picture plus the law at a lean, or at the deepest lean under it that has one: the turn is followed up from straight running, 5 degrees at a
+ * time and then by halves, each place solved by Newton's rule, and a step is taken while the board's roll keeps in proportion to the lean and its slide stays under 12 degrees.
+ */
+export function turnAt(c: Curved, d: Any, bank: number, twist: number, v: number, share: number): { x: number[]; u: number[]; lean: number } {
+  const side = Math.sign(bank), most = Math.abs(bank), n = d.phi.length as number;
+  let x = new Array<number>(n).fill(0), u = [0, 0], lean = 0, by = 5 / DEG;
+  while (lean < most - 1e-9 && by > 0.3 / DEG) {
+    const go = Math.min(most, lean + by), w = lean > 0 ? go / lean : 0;
+    let y = lean > 0 ? x.map((z) => z * w) : steadyTurn(d.phi, d.gamma, side * go, twist, undefined).x, t = { x: y, u: [0, 0] }, off = 9;
+    for (let k = 0; k < 8 && off > 1e-6; k += 1) {
+      const m = missing(c, y, v, share), s = slope(c, y, v, share);
+      t = steadyTurn((d.phi as number[][]).map((row, a) => row.map((z, b) => z + s[a][b])), d.gamma, side * go, twist, m.map((z, i) => { let q = z; for (let j = 0; j < n; j += 1) q -= s[i][j] * y[j]; return q; }));
+      off = Math.max(...t.x.map((z, i) => Math.abs(z - y[i]))); y = t.x;
+    }
+    const rise = (side * (t.x[0] - x[0])) / (go - lean);
+    if (off < 1e-4 && rise > -0.5 && rise < 2.5 && Math.abs(t.x[5]) < 12 / DEG) { x = t.x; u = t.u; lean = go; } else by /= 2;
+  }
+  return { x, u, lean: side * lean };
+}
 /** The gains by the balance's own rule (`design`) on a picture with the law's slope in it. */
 function gainsOn(d: Any, j: number[][], w: DesignWeights): number[][] {
   const n = 10, q = Array.from({ length: n }, (_, a) => Array.from({ length: n }, (_x, b) => (a === b && a < 8 ? STEP / (w.stateScale[a] * w.stateScale[a]) : 0)));
@@ -76,7 +119,7 @@ export function attachCurved(controller: PredictiveController, c: Curved): void 
   for (const k of ['entry', 'turnFirst', 'tuning', 'calm', 'slipAim', 'turnWeights', 'feltLean']) if (p[k] !== undefined) throw new Error(`curved: the balance has ${k} on`);
   const use = c.use ?? ['filter', 'forecast', 'aim'];
   p.tick = function (this: Any, sense: readonly number[], speed: number, depth: number, bankAsked: number, twistAsked: number, limits: Any, rail = 0): number[] {
-    const d = this.blend(speed, depth, rail);
+    const d = c.read ? smoothed((v) => this.blend(v, depth, rail), speed) : this.blend(speed, depth, rail);
     const n = d.phi.length as number, q = d.c.length as number, N = d.steps as number, ne = d.phiE.length as number;
     const share = c.depth === undefined ? 1 : Math.max(0, Math.min(1, (depth - c.depth + 0.05) / 0.05));
     if (this.estimate.length !== ne) this.estimate = new Array<number>(ne).fill(0);
@@ -111,7 +154,7 @@ export function attachCurved(controller: PredictiveController, c: Curved): void 
         const on = (x: number[]): number[] => (d.phi as number[][]).map((row, i) => { let s = d.gamma[i][0] * (uc[0] + b0) + d.gamma[i][1] * (uc[1] + b1); for (let j = 0; j < n; j += 1) s += row[j] * x[j]; return s; });
         a = on(a).map((v, i) => v + m[i]); z = on(z);
       }
-      for (let i = 0; i < n; i += 1) xh[i] += a[i] - z[i];
+      for (let i = 0; i < n; i += 1) xh[i] = c.read ? a[i] : xh[i] + a[i] - z[i];
     }
     let ref: { x: number[]; u: number[] };
     if (Math.abs(bankAsked) > 1e-6) {
@@ -119,7 +162,8 @@ export function attachCurved(controller: PredictiveController, c: Curved): void 
       const solve = (drive?: number[]): { x: number[]; u: number[] } => { const t = steadyTurn(d.phi, d.gamma, Math.tan(bankAsked), twistAsked, drive); return { x: t.x.map((v, i) => (i === 0 || i === 2 || i === 8 ? v * f : v)), u: [t.u[0] * f, t.u[1]] }; };
       ref = solve();
       // The aim with the missing part at its own state (a few rounds settle it): the steady turn of the picture plus the table or the law, at the lean asked itself.
-      if (use.includes('aim') && share > 0 && c.law) {
+      if (use.includes('aim') && share > 0 && c.law && c.safe) ref = turnAt(c, d, bankAsked, twistAsked, speed, share);
+      else if (use.includes('aim') && share > 0 && c.law) {
         let m = new Array<number>(n).fill(0), t = steadyTurn(d.phi, d.gamma, bankAsked, twistAsked, m);
         for (let k = 0; k < 40; k += 1) { const z = missing(c, t.x, speed, share); m = m.map((v, i) => v + 0.3 * (z[i] - v)); t = steadyTurn(d.phi, d.gamma, bankAsked, twistAsked, m); }
         // A lean with no steady turn under the law keeps the picture's own aim.

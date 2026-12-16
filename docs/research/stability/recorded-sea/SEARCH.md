@@ -423,6 +423,10 @@ but 5.8° less). `c7`, the nose's swing twice as dear, has 9 and 6: my expectati
 
 These three fall more at 40°. At 35° there is margin to spend: that is section 13.
 
+### Both seas (00:29 UTC): no set of costs passes
+
+Over the 72 rides `W40` has 8 balance falls and 5 run-aways. The line was 4 and 3. The least of the twelve are `c4` and `c9`, 8 falls each; `c3`, `c6` and `c10` have 18 to 22. **The costs do not hold a 40° lean, and none of the twelve goes on.**
+
 ## 11. A quicker lean in, on the balance that holds it (registered 00:05 UTC, before any of its rides)
 
 **Why.** The felt-lean round's late pace (`?entryPace=late-compress`: in Compress, from 0.25 s after the stick, the lean asked comes in three times as fast) started the turn 0.10 s sooner and took the board 2.7 to 3.2° further by
@@ -432,6 +436,18 @@ These three fall more at 40°. At 35° there is margin to spend: that is section
 
 **What I expect:** `L35` turns 2 to 3° further than `W35` at +1.0 and +1.5 s, so about twice today's heading at +1.0 s, with at most 2 more balance falls. `Q35` turns further still and swings deeper the wrong way. `L38` falls more.
 **What counts:** an arm goes on to seas 2, 3 and 5 if it is at least 2° further than `W35` at +1.0 s on two thirds of the pairs, has at most 2 more balance falls than `W35` over the two seas, and its wrong-way swing is at most 0.5° deeper than today's.
+
+### What it said (00:29 UTC): no arm passes
+
+72 rides each, against `W35`'s 1 balance fall; `W35` turns 3.9° further than today at +1.0 s.
+
+| | further than `W35` at +1.0 s | at +1.5 s | balance falls | wrong-way swing deeper than today's |
+| --- | --- | --- | --- | --- |
+| `L35`, late pace | +1.1° (15 of 18) | +0.6° | 2 | 0.6° |
+| `Q35`, pace doubled | +2.7° (16 of 18) | +1.7° | 3 | **2.2°** |
+| `L38`, late pace, 38° | +2.5° (15 of 18) | +3.4° | **8** | 0.7° |
+
+The line asked for 2°, at most 3 falls and at most 0.5°. On this balance the late pace gives a third of what it gave today's. The pace is not what limits the start now.
 
 ## 12. The same cure for the normal stance (registered 00:07 UTC, before any of its rides)
 
@@ -446,6 +462,23 @@ Its falls look like Compress's: half a second before the end the body is at 39 a
 **What I expect:** balance falls at least halved. The turn is less sure. The normal stance has turned 31° by +1.5 s, so it leans deep early, and a limit of 35° may take some of that away.
 **What counts, on seas 4 and 5:** balance falls at most two thirds of today's and run-aways at most half; falls before 2 s no more than 2 up; the 1 s turns' heading at +1.0 and +1.5 s no less. The heading after a 2 s turn is told beside it.
 
+### What it said (00:29 UTC)
+
+**The check in step 2 is missed, half of it.** On seas 4 and 5 the law brings the lean's rate 0.1 s ahead from 18 and 12°/s to 10 and 7. At 0.3 s ahead it is worse than the picture: 40 and 34 against 33 and 24. The arms were ridden all the same, because the balance forecasts 0.1 s and
+no more. That is a change to what I registered: I decided it before their rides, and wrote it down only now.
+
+| 80 rides, seas 4 and 5 | today | `T35` | `T40` |
+| --- | --- | --- | --- |
+| run-aways | 19 | **0** | 3 |
+| balance falls | 27 | **5** | 21 |
+| falls before 2 s | 24 | **32** | **34** |
+| 1 s turn, heading at +1.0, +1.5 s against today's | | −1.7, **−7.5°** | +1.0, +7.7° |
+
+**Neither passes.** `T35` ends the run-away, and gives up the turn as I feared. Its 8 new early falls are one wave (sea 4, wave 3) in all eight drives, at 11.3 m/s. `T40` turns further and falls early too.
+
+**Why they fall early [M].** Followed step by step, the aimed roll jumps between 32 and 43° within a few ticks while the lean asked is still, and the ankle's command reaches 1 to 2 rad where the ankle has 0.25. Above 11.2 m/s the law has no steady turn at 35° of lean for a rider standing
+tall: solved properly, the deepest is 26 to 29° at 11.5 m/s and 22 to 24° at 12. The balance's own rounds to find the aim then run off to 80° of roll and back.
+
 ## 13. The steady balance, quicker (registered 00:18 UTC, before any of its rides)
 
 **Why.** `W35` has 1 balance fall where today has 12 (72 rides), and its board is 11° round after one second. In clip 43 the real surfer's nose points up the face after 0.96 s. Section 10's cheaper trunk and dearer lean turn it further in that second with hardly
@@ -457,3 +490,39 @@ with at most 32° asked.
 **What I expect:** `K35` and `D35` 4 to 6° further than `W35` at +1.0 s, with 2 to 5 balance falls. `R35` about half of both.
 **What counts, on the two seas together (72 hard rides):** at least 3° further than `W35` at +1.0 s on two thirds of the pairs; at most 4 balance falls, a third of today's; the wrong-way swing at most 0.5° deeper than today's; the speed at +1.5 s at most 0.15 m/s under today's; no fall in Crouch
 that `W35` does not have. If more than one passes, the one with the fewest falls goes to seas 2, 3 and 5.
+
+### What it said (00:29 UTC): nothing passes in full, and the price of a quicker start is known
+
+72 rides each, and 18 in Crouch. Against today:
+
+| | balance falls (today 12) | before 2 s (today 11) | 1 s turn at +1.0 s | at +1.5 s | wrong-way swing deeper | speed at +1.5 s, 1 s and 2 s turns |
+| --- | --- | --- | --- | --- | --- | --- |
+| `W35` | 1 | 2 | +3.9° | +5.3° | 0.45° | +0.02, −0.16 m/s |
+| `K35` | 4 | 5 | **+7.3°** | +7.8° | **0.65°** | −0.09, **−0.21** |
+| `D35` | **5** | 6 | +8.7° | +10.1° | **1.1°** | −0.08, −0.20 |
+| `R35` | 3 | 2 | +5.1° | +5.9° | 0.6° | +0.02, −0.15 |
+| `K32` | 2 | 5 | +5.4° | +3.5° | 0.65° | +0.01, −0.15 |
+
+`K35` is 3.8° further than `W35` at +1.0 s on 16 of 17 pairs with 4 balance falls, and misses two lines by little: the swing (0.65° against 0.5°) and the speed after a 2 s stick. `R35` and `K32` are not 3° further. **A cheaper trunk buys 3 to 4° in the first second for 3 falls in 72.** Its 3 more falls before 2 s
+are `W35`'s own falls on one wave (sea 1, wave 8), 0.04 s sooner, so over the line at 2 s. In Crouch `K35` turns 8.7° further than today at +1.0 s with no fall `W35` does not have.
+
+## 14. The picture read smoothly by speed (registered 00:29 UTC, before any of its rides)
+
+**Why [M].** Two things said to look at the speed.
+1. **`Ga40` topples at speed.** Over the five seas a lean past 40° ended in a balance fall within 1.5 s in 3 of 65 rides at 10 to 11 m/s, and in 15 of 19 at 11 and over (today, whose balance has no law, at 10 to 11: 21 of 45). Seas 1 and 4 have 4 of those 19, so the arms of sections 10 to 13 met few of them.
+2. **The picture's rows jump.** They were measured one speed at a time, 0.5 m/s apart. What a degree of slide does to the board's roll goes 56, 128, 217, 147, 201, 376 and 440 °/s² at 7.5, 8, 9, 10, 10.5, 11.5 and 12 m/s. At a steady 35° of lean the roll aimed at is 34° at 7 m/s, 50° at 7.5, 41° at 8 and 27° at 9, and the ankle's
+answer to a slide changes threefold. At 11.5 to 12 m/s the picture's forecast of the lean's rate is 23 to 36°/s too high after 0.1 s, its largest miss over 7.5 m/s in either stance.
+
+**The change.** `read: 'smooth'` in `curved.ts`: the rows are averaged over the speeds up to 1.5 m/s on either side, and the rows of 11 m/s are kept above it. The law's 26 terms are fitted again on that picture (Compress: 452 rides of seas 1 to 3, the new balances' own among them; normal: 144 rides of seas 1 to 3).
+On rides the fit has not seen the size of the miss falls a little everywhere and most at the top: Compress, sea 4, 0.1 s ahead, `Ga40`'s rides, the roll 0.9 to 0.7°, the lean's rate 11.2 to 10.0°/s, the turn 8.4 to 7.0°/s; at 11.5 m/s and over the bias of the lean's rate goes from −9 to +2°/s. The aim and the gains now go smoothly
+with the speed. The reading was chosen among four by these forecasts on seas 4 and 5, so only the rides there are new to it. `safe`: the aim is followed up from straight running by Newton's rule, and stops at the deepest lean that has a steady turn.
+
+**The arms.** In Compress, all five seas (240 rides): `M35` and `M40`, as `W35` and `W40` with both changes; `M35k` and `M40k`, with section 13's cheaper trunk (60 N m; 30). In the normal stance, seas 4 and 5 (80 rides): `P35` and `P40`.
+
+**What I expect:** `M40` 15 to 25 balance falls where `Ga40` has 38, with most of the difference on seas 2, 3 and 5; `M35` within 3 of `Ga35`'s 19. `P35` and `P40` without the early falls: 24 to 26 before 2 s, as today, and `P40` at most 18 balance falls.
+**What counts:**
+- `M40` takes `W40`'s place if it has at most 25 balance falls and at most 9 run-aways, and turns no more than 1° less than `Ga40` at +1.0 and +1.5 s. It becomes the design to port if it also has no more than `Ga35`'s 19 balance falls.
+- `M35` takes `W35`'s place if it has no more balance falls, run-aways or falls before 2 s, and turns no less than 1° behind.
+- `M35k` and `M40k` are told beside them: what the quicker start costs over five seas.
+- The normal stance: section 12's lines.
+- Seas 6 to 10 stay for the one design that goes on.
