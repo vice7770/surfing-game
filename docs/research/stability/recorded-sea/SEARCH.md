@@ -1863,3 +1863,110 @@ So the game's own limit leaves out what the rise takes off. **This is one ride a
 
 **Step 2 as registered, and one more look that it needs, because the rise is everybody's:** the same seas 1 to 5 in Compress, turns, climbs, straight and steering, `Zset12` and `Bset12` (`B0ta` with it) against today's and `B0ta`. **There it has to do no harm:** falls before 2 s and balance falls together no more than 2 % of the rides more than without it, the turn no more than 1° behind at 1.0 and 1.5 s. If it does harm there, the slower rise goes to the surfer who holds no stance alone.
 
+### What step 2 said standing tall (07:33 UTC): it holds on the unseen seas, and it misses two of my lines by three rides each
+
+**Two kinds of wave have to be kept apart.** On 12 of the 56 waves a surfer who rides straight in Compress falls within 2 s too, whatever the stick does: the wave does not carry the board yet (he stands at 2 to 4 m/s; `docs/research/stability/stand-falls`), or the nose goes under. Nothing here changes those 48 rides, and by Vicente's ruling a fall under about 4 m/s is physics. **The other 44 waves carry him, and there a fall in the first two seconds is the game's** (`goodwaves.py`):
+
+| steering from 0.1 s, standing tall, the 44 waves that carry him, 176 rides | falls in the first second | from 1 to 2 s | up after 8 s | middle ride |
+| --- | --- | --- | --- | --- |
+| today's game | 89 | 28 | 10 | 0.96 s |
+| … with the rise in 1.2 s (`Zset12`) | 8 | 64 | 4 | 2.24 |
+| `N35h` | 85 | 20 | 21 | 1.43 |
+| **`N35h` with the rise in 1.2 s (`Nset12`)** | **6** | **10** | **34** | **5.99** |
+
+| the registered lines, `Nset12` against `N35h` | asked | got | |
+| --- | --- | --- | --- |
+| falls before 2 s, unseen seas 6 to 10, 104 rides | 42 or fewer | 63 → **28** | met |
+| balance falls after that | no more than 3 beyond its share | 5 of 41 → 4 of 76 | met |
+| up after 8 s on those seas | no fewer | 12 → 9 (all ten seas: 21 → 34) | **missed by 3** |
+| turns and climbs standing tall, 288 rides: falls before 2 s | no more | 75 → 73 | met |
+| … balance falls | no more | 33 → 36 | **missed by 3** |
+| … the turn at 1.0 and 1.5 s | no more than 1° behind | +0.1°, −0.3° | met |
+
+- The two misses are three rides each, on 104 and 288, where every ride changes a little from its first second on. I do not call them met. I take the arm on because what it cures is 89 rides of 176.
+- **With today's balance alone the slower rise is not the answer:** it moves the falls from the first second to the second (28 → 64) and fewer rides last. The rise stops the board from being left; today's balance then loses the lean. It belongs with the new balance.
+- **The turns from 1.0 s are the same with it,** as they should be: the surfer is up by then.
+
+### What it does in Compress (07:44 UTC, seas 1 to 5): no harm with the new balance, harm with today's
+
+| Compress | today | today + 1.2 s | `B0ta` | `B0ta` + 1.2 s |
+| --- | --- | --- | --- | --- |
+| turns and climbs, 240 rides: before 2 s / balance / stall / up | 54 / 46 / 124 / 16 | 58 / 45 / 120 / 16 | 55 / 10 / 141 / 34 | **48 / 12 / 147 / 33** |
+| … the 1 s turn at 1.0 / 1.5 s | 7.4 / 19.4° | 7.6 / 18.3 | 11.3 / 28.2 | 11.4 / 28.1 |
+| steering from 0.1 s, 120 rides: before 2 s / balance / stall / up | 30 / 33 / 50 / 7 | 38 / 37 / 36 / 7 | 28 / 10 / 24 / 57 | 25 / 8 / 35 / 52 |
+| straight, 30 rides: before 2 s | 7 | 7 | 7 | 6 |
+
+- **With `B0ta` both lines are met:** 65 falls of the two kinds become 60, and the turn is level. The steering surfer has 5 fewer rides up after 8 s and 11 more that run out of speed; no line asks about that, so it is told.
+- **With today's balance it costs** 8 more early falls and a degree of turn. So the switch is for the new balance.
+
+### Step 3, before any port (registered 07:40 UTC): Snap, Crouch and the small seas
+
+One arm, `Nset12` (in Compress it is `Bset12`), against the same balance without the slower rise on the same waves:
+
+| where | rides | against |
+| --- | --- | --- |
+| Crouch, turns and climbs, seas 4 to 10 | 288 | `B0ta` |
+| Snap held, and Snap in a turn (`Q`, `J`), seas 4 and 5 | 40 | `N35h` |
+| Medium and Practice in Compress: straight, turns, climbs, steering | 248 | `B0ta` |
+| Medium and Practice standing tall: turns and climbs, steering | 252 | `N35h` |
+
+**It has to do no harm in any of them:** falls before 2 s and balance falls together no more than 2 % of the rides more (and 2 rides where that is less), the turn no more than 1° behind at 1.0 and 1.5 s, the middle Snap ride no more than 0.10 s shorter.
+**If it passes,** it goes to the port's builder as a switch of its own (`?standRise=slow`), off by default, with the drawn body following the same time.
+
+## 35. Vicente's pump on the new balance (registered 07:26 UTC, before any ride with this drive)
+
+His pump (rule 22) holds L2 and pulses R2: Crouch, Compress, Crouch. In today's game the second pump stops halfway up. `claude/pump-rise` found why (letting R2 go does not end the push of the quicker turn back, and the strained balance holds the knees bent) and built the first half of a cure, `?dipEnd=release`, which missed its lines and stays off. Its last line of advice:
+"If the balance is less strained at the let-go, the knees hold less and the bar has room. This switch may then pass as it is." The new balance is less strained there, so this is that test.
+
+**The drive** (`&only=P`, header 14 of the bench): the movement score's two pumps, 1.05 s each from 1.0 s after the stand, to both sides of every wave. `pumpcrouch` has L2 held and counts; `pump` (R2 alone) is told. Seas 1 to 5, 30 waves, 60 rides an arm of each. The bench is built on `claude/pump-water`: this branch with the fix's commit on top.
+**Arms:** today's balance, `B0ta` and `B0kta` (the port's `on` and `quick`), each with and without `dipEnd=release` (`…D`).
+**The lines are that round's own,** for `pumpcrouch`, the second pump, over the rides still up at 1.0 s, medians, against today's game without the switch:
+
+1. R2 let go to 90 % of the way up in 0.40 s or less, the least fold 0.21 m or less, and both stances reached (up past 0.2475 m, then down past it) on two thirds of the rides;
+2. the board turns back after the stick is thrown at most 0.03 s later, on both pumps;
+3. falls until 2 s after the pumps no more than today's + 2 (that round had + 1 on half the rides), and the middle ride's lowest reserve no lower than today's.
+
+**If one arm meets all three** it goes to the port's order as an addition to the balance, and to Vicente as a ride. **What I expect:** `B0taD` meets 2 and 3 and reaches both stances. The time and the least fold I don't know: the knees' own bend comes back over 0.6 s whatever the balance is.
+
+### What the first two seas said, and a second set (registered 07:48 UTC, before any ride with these arms)
+
+Seas 4 and 5, 16 rides an arm, `pumpcrouch`: the new balance doubles the balance left in the pumps (the middle ride's lowest reserve 0.12 → 0.26), and it does not change how the legs come up. The second pump still stops at 0.26 m after 0.57 s, and with the fix at 0.24 m after 0.43 s, as with today's balance.
+**Why:** the new balance bends the knees by itself as much as today's does (0.50 and 0.60 of its travel, 0.15 m in Crouch) when the stick is thrown across, and that bend comes back over `KNEE_RETURN_TIME`, 0.6 s, whatever the player asks. At the second let-go a third to a half of it is still there.
+I expected less strain to mean less bend, and that is wrong: the bend follows the body's swing across the board, which every balance has here.
+
+**The second set,** on the same rides and lines: the fix, and with it the balance's own bend let out over 0.15 s too once Compress is let go, as the fix does with the turn's push (`kneeFree` in `policy.ts`; a bend the balance asks for anew counts as always). `zeroDK`, `B0taDK`, `B0ktaDK`, and `B0taK` without the fix.
+**What I expect:** `B0taDK` comes up to 0.21 m in 0.35 to 0.40 s. The risk is the light feet: the legs go up faster, and the feet's least push (told) already falls from 0.97 to 0.61 of the weight with the fix.
+
+### What both sets said over all five seas (08:00 UTC): letting the knees go is the cure, and the two together are dangerous
+
+`pumpcrouch`, his pump (L2 held, R2 pulsed), 52 rides an arm that were still up at the first pump, medians:
+
+| | second pump: 90 % of the way up | least fold (Crouch is 0.195 m) | both stances, of 52 | falls until 2 s after | lowest balance left | feet's least push | speed at the end |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| today's game | 0.57 s | 0.261 m | 3 | 14 | 0.13 | 0.79 | 34.9 km/h |
+| today's + the older fix | 0.47 | 0.239 | 39 | 14 | 0.09 | 0.51 | 35.2 |
+| `B0ta` (the port's `on`) | 0.57 | 0.262 | 2 | **10** | **0.27** | 0.96 | 35.0 |
+| `B0taD`: + the older fix | 0.43 | 0.245 | 23 | 11 | 0.25 | 0.59 | 34.6 |
+| **`B0taK`: + the knees let go** | 0.57 | 0.236 | **44** | **10** | 0.26 | **0.97** | 35.0 |
+| `B0taDK`: both | 0.42 | 0.214 | 44 | 11 | 0.23 | 0.51 | 33.9 |
+| `B0ktaDK` (`quick`, both) | 0.42 | 0.220 | 40 | 13 | 0.22 | 0.51 | 33.1 |
+
+With R2 alone (`pump`), 52 rides, falls until 2 s after: today 17, `B0ta` 12, `B0taD` 19, `B0taK` 14, **`B0taDK` 51, today's with both 47.** There the legs have 0.3 m to go: they throw the body up from 0.33 to 0.05 m in half a second, the feet carry almost nothing at the top (0.11 of the weight) and the surfer falls.
+
+**By the lines:**
+
+| | asked | `B0taK` | |
+| --- | --- | --- | --- |
+| both stances | 35 of 52 | 44 | met |
+| 90 % of the way up | 0.40 s | 0.57 | **missed** |
+| least fold | 0.21 m | 0.236 | **missed by 2.6 cm** |
+| the board turns back, against today's | 0.03 s later at most | 0.05 and 0.05 | **missed by 0.02**; `B0ta` alone has the same: it turns the board further up first |
+| falls until 2 s after, against today's 14 | 16 at most | 10 | met |
+| lowest balance left | no lower than 0.13 | 0.26 | met |
+
+- **No arm meets them all.** `B0taDK` comes within 0.02 s and 4 mm of the first two, and it is out because of what it does with R2 alone.
+- **`B0taK` is what I take on:** the second pump goes past the middle between Crouch and Compress on 44 of 52 rides where it went on 2, the feet stay loaded, and neither the speed, the falls nor the balance left pays for it. It stops 4 cm short of Crouch.
+- With R2 alone it has 2 falls more than `B0ta` and 3 fewer than today's game.
+- **The older fix `?dipEnd=release` stays off for good:** with the new balance it takes the R2-alone pump from 3 balance falls to 10.
+- **What the new balance itself does for the pump:** twice the balance left, 4 falls fewer with L2 held and 5 fewer without.
+
