@@ -5,19 +5,22 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
-- **Status, 2026-12-16, 13:08 UTC (the surfer track): on the straight, held wave the new balance meets the first three lines of the owner's own pass rule. No brace cures the
+- **Status, 2026-12-16, 13:08 UTC (the surfer track; Crouch added 13:21): on the straight, held wave the new balance gains as much as on today's wave, in Compress and in Crouch. No brace cures the
   whitewater; turning away early does.** Nothing in the owner's build changes (6d5a163c), and the question to the owner is as it was.
-  - **The two things on offer together, in turns** (`?waterPicture=on&canyonLine=straight&canyonHold=on`; `claude/recorded-sea` a186eb9a, SEARCH.md section 44). Only surfers who steer had been ridden on that wave. Now the turns and climbs too, Compress, 18 Big waves:
+  - **The two things on offer together, in turns** (`?waterPicture=on&canyonLine=straight&canyonHold=on`; `claude/recorded-sea` 13547eda, SEARCH.md section 44). Only surfers who steer in Compress had been ridden on that wave. Now the turns and climbs too, and Crouch, 18 Big waves,
+    today's balance → the new one:
 
-    | | today's balance | the new one |
+    | | Compress | Crouch |
     | --- | --- | --- |
-    | falls off balance after 2 s: 2 s turns, 36 rides | 8 | 3 |
-    | … all turns and climbs, 144 rides | 28 | 7 |
-    | heading by 2.5 s after the stand, pair by pair | | +9° to +10° |
-    | rides that last today and fall | | 0 of 9 (13 newly last) |
-    | a surfer who steers all the time, 72 rides: up after 8 s | 7 | 37, none of the 7 lost |
+    | falls off balance after 2 s: 2 s turns, 36 rides | 8 → 3 | 18 → 3 |
+    | … all turns and climbs, 144 rides | 28 → 7 | 45 → 5 |
+    | heading by 2.5 s after the stand, pair by pair | +9 to +10° | +9 to +10° |
+    | a surfer who steers all the time, 72 rides: up after 8 s | 7 → 37 | 4 → 27 |
+    | rides that last today and fall | 0 of 19 | 2 of 13 |
+    | rides that newly last | 43 | 34 |
 
-    On today's wave the third line is missed (3 of 44). Nine rides are a small count: read it as no worse there. The fourth line, the stability report, was read on today's wave only.
+    By the owner's rule: lines 1 and 2 met in both stances, line 3 met in Compress and missed in Crouch by two steering rides on one wave, 6 and 7 s in, with the board out of speed (4.5 m/s). On today's wave line 3 is missed by 3 of 44. Line 4, the stability report, is riding on this wave now.
+    Standing tall, with `?waterPicture=tall` (not on offer): 54 → 11 of 144, +7 to +8°, no lasting ride lost.
   - **The whitewater** (section 42). It is the biggest cause of falls left: 45 of the 79 falls of a surfer who steers, on waves that carry, have foam under the board in the last 1.6 s. The foam takes the light board toward the beach, the body stays behind and falls
     toward the wave, and its own weight presses that edge under. What decides it is how hard the foam hits: 18 of 21 strong hits end the ride, with either balance.
     - **No brace.** Six were ridden on the 25 waves where it comes. The best saves 3 of 18 falls (9 were asked) and loses 4 rides that last. A strong hit needs 15 to 18° of lean toward the beach, which on a board is a turn.
