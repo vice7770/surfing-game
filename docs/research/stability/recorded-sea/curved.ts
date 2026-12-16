@@ -1,0 +1,291 @@
+/**
+ * A balance whose picture knows what the rides showed it misses (recorded-sea/pause/README.md), for one rider of a probe. Nothing under `src/` changes.
+ *
+ * The picture stays the linear one it is. Beside it the balance is given what it leaves out: accelerations of the roll, the lean and
+ * the turn, and a rate of the board's sideways slip. They come from a table by the board's roll as the balance believes it, or from a
+ * law, a sum of fixed terms of the balance's own ten states and the speed (`terms`), with weights fitted to the rides' one-step misses
+ * (`pause/law.mjs`). They enter the three places the picture is used: the filter's step, the forecast over the 0.1 s the senses are
+ * late, and the steady turn the balance aims at. The gains are the picture's own. With an empty table the balance is today's, number
+ * for number (the added terms are then differences of equal sums).
+ */
+import { DEFAULT_WEIGHTS, dlqr, steadyTurn, type DesignWeights, type PredictiveController } from '../../../../src/physics/predictiveBalance';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
+const DEG = 180 / Math.PI, STEP = 1 / 60;
+export interface Curved {
+  /** The board's roll, deg, then at each the accelerations, deg/s^2, and the slip's rate, deg/s, toward the turn. Read between; held past the last. */
+  at: number[]; roll?: number[]; lean?: number[]; turn?: number[]; slip?: number[];
+  /** The places it is used: the filter's step, the forecast, the aim. All three unless given. */
+  use?: ('filter' | 'forecast' | 'aim')[];
+  /** The law, in the table's place: each term's weight on the roll's, the lean's and the turn's acceleration (rad/s^2) and the slip's rate (rad/s). */
+  law?: number[][];
+  /** The law's second set, the same terms: added as the board slows, none of it from 9 m/s up and all of it at 6 (fitted with the first on whole rides; the first alone knew only their first 3 s). */
+  slow?: number[][];
+  /** A law of each stance's own, in order of the body's depth, m (0 standing, 0.195 Crouch, 0.30 Compress): straight between two of them, held outside. In place of `law` and `slow`. */
+  depths?: { at: number; law: number[][]; slow?: number[][] }[];
+  /**
+   * With the law: the gains are made again each tick, by the balance's own rule and its own costs, for the picture plus the law's slope at a
+   * state: `here` where the forecast has the board, `aim` where the aim has it. Without it they are the picture's, made for a board at 12 degrees of rail at most.
+   */
+  regain?: 'here' | 'aim';
+  /** Only at the leg's depths over this, m (Compress is 0.30): nothing under `depth - 0.05`, all of it from `depth`. */
+  depth?: number;
+  /**
+   * How the picture is read by speed. `smooth`: averaged over the speeds up to 1.5 m/s on either side (`READ`), and the rows of 11 m/s kept above it. The rows were
+   * measured one speed at a time, half a metre a second apart, and neighbours disagree by up to a third; the two fastest (11.5 and 12 m/s) are off by twice what the others are.
+   */
+  read?: 'smooth';
+  /**
+   * The water's own slope across the board. Floating things on a slope of water speed up down it with the water, so the flat-water picture and its law hold there with the
+   * roll and the lean measured from the water's normal instead of the vertical. `late`: the slope is sensed as the rest is, 0.1 s late, and carried forward by its rate.
+   * The lean asked stays the world's, so with no stick the aim is a body upright and a board railed just enough to hold its line across the slope.
+   */
+  slopeOf?: 'late';
+  /** Asks no more lean than the deepest that has a steady turn under the law at this speed (`turnAt`), found by following the turn up from straight running. */
+  safe?: boolean;
+  /**
+   * A planned way into the turn and out of it. What the balance holds the rider to is no longer the steady turn at once but a movement toward it: the picture with its law, run forward from the
+   * last tick's place in the plan and driven to the steady turn by the balance's own rule, with the lean's acceptable error times `lean` and the costs `cost` (the ankle's, rad, and the trunk's,
+   * N·m) in place of its own, inside the same limits. The plan's command is the steady part of what is sent; the balance's own gains, unchanged, work on what the ride does differently. The plan starts
+   * at straight running when a lean is first asked, and with no lean asked it runs on until it is back there. (3.6i's `turnPlan` was this on the flat-water picture.)
+   * `rate` times the lean rate's acceptable error as well (under 1: a plan that swings in slower). `out: 'own'`: the quick costs only on the way in. While the plan is more than 8 degrees deeper than the lean asked,
+   * or over 5 degrees out on the other side from it, it goes by the balance's own costs (mixed over the 4 degrees before).
+   */
+  plan?: { lean: number; cost: [number, number]; rate?: number; out?: 'own' };
+  /**
+   * A further set of the same terms, let in by how far the board points down the face: none of it level, all of it from `full` rad. Going down the face the hull rights itself harder than on the
+   * flat water the picture was measured on, most of all just after the stand. `slow`: its own second set, let in with the law's as the board slows. `by`: `water`, the water's slope along the
+   * heading; `deck`, what the feet feel, the board's nose below level, plus `trim` rad (a planing board rides that much nose-up on the water). Felt as late as the other senses.
+   */
+  down?: { law: number[][]; slow?: number[][]; full: number; by: 'water' | 'deck'; trim?: number };
+}
+/** The law at a speed, m/s, a depth of the body, m, and the board's share of pointing down the face: its slow part let in, and the stances on either side mixed. */
+export function lawAt(c: Curved, v: number, depth: number, down = 0): Curved {
+  if (c.down && down > 0) {
+    const s = Math.max(0, Math.min(1, (9 - v) / 3)), z = lawAt(c, v, depth), { law, slow } = c.down;
+    return { ...z, law: z.law!.map((row, i) => (law[i] ? row.map((q, j) => q + down * (law[i][j] + (slow ? s * slow[i][j] : 0))) : row)) };
+  }
+  const s = Math.max(0, Math.min(1, (9 - v) / 3));
+  const at = (law: number[][], slow?: number[][]): number[][] => (slow && s > 0 ? law.map((row, i) => row.map((z, j) => z + s * slow[i][j])) : law);
+  if (!c.depths) return c.law && c.slow ? { ...c, law: at(c.law, c.slow) } : c;
+  let k = 0;
+  while (k < c.depths.length - 1 && depth > c.depths[k + 1].at) k += 1;
+  const a = c.depths[k], b = c.depths[Math.min(k + 1, c.depths.length - 1)], g = b === a ? 0 : Math.max(0, Math.min(1, (depth - a.at) / (b.at - a.at)));
+  const x = at(a.law, a.slow);
+  if (g === 0) return { ...c, law: x };
+  const y = at(b.law, b.slow);
+  return { ...c, law: g === 1 ? y : x.map((row, i) => row.map((z, j) => z + g * (y[i][j] - z))) };
+}
+const READ: readonly (readonly [number, number])[] = [[-1.5, 1 / 16], [-1, 2 / 16], [-0.5, 3 / 16], [0, 4 / 16], [0.5, 3 / 16], [1, 2 / 16], [1.5, 1 / 16]], TOP = 11;
+/** The picture at a speed, averaged over its neighbours and held above `TOP`: the same fields as the controller's own `blend`, except the forecast's powers, which the caller makes itself. */
+export function smoothed(blend: (speed: number) => Any, speed: number): Any {
+  // `blend` hands out one object it fills again at every call, so each speed's rows are added up before the next is read.
+  const out: Any = {};
+  for (const [dv, w] of READ) {
+    const d = blend(Math.min(TOP, speed + dv));
+    for (const k of ['phi', 'gamma', 'phiE', 'gammaE', 'cE', 'l', 'k']) {
+      const from = d[k] as number[][], to = (out[k] ??= from.map((row) => row.map(() => 0))) as number[][];
+      for (let i = 0; i < from.length; i += 1) for (let j = 0; j < from[i].length; j += 1) to[i][j] += w * from[i][j];
+    }
+    if (dv === 0) { out.c = (d.c as number[][]).map((row) => row.slice()); out.steps = d.steps; out.bias = d.bias; out.phiN = (d.phiN as number[][]).map((row) => row.slice()); out.pred = (d.pred as number[][][]).map((m) => m.map((row) => row.slice())); }
+  }
+  return out;
+}
+const look = (at: number[], y: number[] | undefined, deg: number): number => {
+  if (!y) return 0;
+  const a = Math.min(at[at.length - 1], Math.abs(deg)); let i = 0;
+  while (i < at.length - 2 && a > at[i + 1]) i += 1;
+  return Math.sign(deg) * (y[i] + ((a - at[i]) / (at[i + 1] - at[i])) * (y[i + 1] - y[i]));
+};
+const hold = (v: number, most: number): number => Math.max(-most, Math.min(most, v));
+/** The law's terms at a state (the model's signs) and a speed, m/s; every one turns over with the side. Held inside what the rides reached. */
+export function terms(x: readonly number[], v: number): number[] {
+  const p = hold(x[0], 1.05), pd = hold(x[1], 3.5), t = hold(x[2], 1.1), td = hold(x[3], 2.5), r = hold(x[4], 2.5), b = hold(x[5], 0.35);
+  const a = Math.abs(p), q = Math.abs(t), w = (hold(v - 10, 4)) / 5;
+  const h = Math.max(0, Math.min(1, v - 11));
+  return [p, p * a, p * p * p, pd, pd * a, pd * p * p, b, b * a, b * p * p, r, r * a, r * p * p, t, t * q * q, td, td * q, p * w, p * a * w, b * w, r * w, pd * w, b * a * w, x[6], x[7], x[8], x[9] / 100, b * h, p * h, r * h];
+}
+/** What the picture leaves out over one tick at a state and a speed, as additions to the ten states. */
+export function missing(c: Curved, x: readonly number[], v: number, share: number): number[] {
+  const z = new Array<number>(10).fill(0), k = (share * STEP) / DEG, deg = x[0] * DEG;
+  if (c.law) {
+    const f = terms(x, v), m = [0, 0, 0, 0];
+    for (let i = 0; i < c.law.length; i += 1) for (let j = 0; j < 4; j += 1) m[j] += c.law[i][j] * f[i];
+    z[1] = share * STEP * m[0]; z[3] = share * STEP * m[1]; z[4] = share * STEP * m[2]; z[5] = share * STEP * m[3];
+    return z;
+  }
+  z[1] = k * look(c.at, c.roll, deg); z[3] = k * look(c.at, c.lean, deg); z[4] = k * look(c.at, c.turn, deg); z[5] = k * look(c.at, c.slip, deg);
+  return z;
+}
+
+/** The law's slope at a state: how what is left out over one tick changes with each of the ten states. */
+export function slope(c: Curved, x: readonly number[], v: number, share: number): number[][] {
+  const m = Array.from({ length: 10 }, () => new Array<number>(10).fill(0)), size = [0.01, 0.1, 0.01, 0.1, 0.05, 0.005, 0.01, 0.1, 0.01, 1];
+  for (let j = 0; j < 10; j += 1) {
+    const up = x.slice(), dn = x.slice(); up[j] += size[j]; dn[j] -= size[j];
+    const a = missing(c, up, v, share), b = missing(c, dn, v, share);
+    for (const i of [1, 3, 4, 5]) m[i][j] = (a[i] - b[i]) / (2 * size[j]);
+  }
+  return m;
+}
+/**
+ * The steady turn of the picture plus the law at a lean, or at the deepest lean under it that has one: the turn is followed up from straight running, 5 degrees at a
+ * time and then by halves, each place solved by Newton's rule, and a step is taken while the board's roll keeps in proportion to the lean and its slide stays under 12 degrees.
+ */
+export function turnAt(c: Curved, d: Any, bank: number, twist: number, v: number, share: number): { x: number[]; u: number[]; lean: number } {
+  const side = Math.sign(bank), most = Math.abs(bank), n = d.phi.length as number;
+  let x = new Array<number>(n).fill(0), u = [0, 0], lean = 0, by = 5 / DEG;
+  while (lean < most - 1e-9 && by > 0.3 / DEG) {
+    const go = Math.min(most, lean + by), w = lean > 0 ? go / lean : 0;
+    let y = lean > 0 ? x.map((z) => z * w) : steadyTurn(d.phi, d.gamma, side * go, twist, undefined).x, t = { x: y, u: [0, 0] }, off = 9;
+    for (let k = 0; k < 8 && off > 1e-6; k += 1) {
+      const m = missing(c, y, v, share), s = slope(c, y, v, share);
+      t = steadyTurn((d.phi as number[][]).map((row, a) => row.map((z, b) => z + s[a][b])), d.gamma, side * go, twist, m.map((z, i) => { let q = z; for (let j = 0; j < n; j += 1) q -= s[i][j] * y[j]; return q; }));
+      off = Math.max(...t.x.map((z, i) => Math.abs(z - y[i]))); y = t.x;
+    }
+    const rise = (side * (t.x[0] - x[0])) / (go - lean);
+    if (off < 1e-4 && rise > -0.5 && rise < 2.5 && Math.abs(t.x[5]) < 12 / DEG) { x = t.x; u = t.u; lean = go; } else by /= 2;
+  }
+  return { x, u, lean: side * lean };
+}
+/** The gains by the balance's own rule (`design`) on a picture with the law's slope in it. */
+function gainsOn(d: Any, j: number[][], w: DesignWeights): number[][] {
+  const n = 10, q = Array.from({ length: n }, (_, a) => Array.from({ length: n }, (_x, b) => (a === b && a < 8 ? STEP / (w.stateScale[a] * w.stateScale[a]) : 0)));
+  return dlqr(d.phi.map((row: number[], a: number) => row.map((z, b) => z + j[a][b])), d.gamma, q, [[(w.rho * STEP) / w.commandScale[0] ** 2, 0], [0, (w.rho * STEP) / w.commandScale[1] ** 2]]);
+}
+
+/** Gives the controller the table. Its plain path only: every opt-in of the balance other than its weights has to be off. */
+export function attachCurved(controller: PredictiveController, given: Curved, slopeNow?: () => number, downNow?: () => number): void {
+  let c = given;
+  if (given.down && !downNow) throw new Error('curved: no nose to feel');
+  // How far the board points down the face, rad, newest last.
+  const noses: number[] = [];
+  if (given.slopeOf && !slopeNow) throw new Error('curved: no slope to read');
+  // The slope's line (newest last) and its rate, rad and rad/s, the model's sign.
+  const tilts: number[] = []; let tiltRate = 0;
+  const into = (x: readonly number[], t: number, td: number): number[] => x.map((v, i) => (i === 0 || i === 2 ? v - t : i === 1 || i === 3 ? v - td : v));
+  const outOf = (x: readonly number[], t: number, td: number): number[] => x.map((v, i) => (i === 0 || i === 2 ? v + t + td * STEP : i === 1 || i === 3 ? v + td : v));
+  const p = controller as Any;
+  for (const k of ['entry', 'turnFirst', 'tuning', 'calm', 'slipAim', 'turnWeights', 'feltLean']) if (p[k] !== undefined) throw new Error(`curved: the balance has ${k} on`);
+  if (given.plan && !(given.safe && (given.law || given.depths) && !given.slopeOf)) throw new Error('curved: a plan needs the law and the aim followed up');
+  /** The plan's place: the ten states it wants this tick. */
+  let way: number[] | undefined;
+  const use = c.use ?? ['filter', 'forecast', 'aim'];
+  p.tick = function (this: Any, sense: readonly number[], speed: number, depth: number, bankAsked: number, twistAsked: number, limits: Any, rail = 0): number[] {
+    const d = c.read ? smoothed((v) => this.blend(v, depth, rail), speed) : this.blend(speed, depth, rail);
+    const n = d.phi.length as number, q = d.c.length as number, N = d.steps as number, ne = d.phiE.length as number;
+    if (given.down) { noses.push(downNow!()); while (noses.length > N + 1) noses.shift(); }
+    c = lawAt(given, speed, depth, given.down ? Math.max(0, Math.min(1, noses[0] / given.down.full)) : 0);
+    const share = c.depth === undefined ? 1 : Math.max(0, Math.min(1, (depth - c.depth + 0.05) / 0.05));
+    if (this.estimate.length !== ne) this.estimate = new Array<number>(ne).fill(0);
+    this.senses.push(sense.slice());
+    if (this.senses.length > N + 1) this.senses.shift();
+    // The slope as it was when the estimate's state was: `N` ticks ago, and one tick before that for the filter's step.
+    let t0 = 0, t1 = 0;
+    if (given.slopeOf) {
+      if (tilts.length === 0) for (let i = 0; i < N + 5; i += 1) tilts.push(slopeNow!());
+      tilts.push(slopeNow!()); if (tilts.length > N + 6) tilts.shift();
+      const at = tilts.length - 1 - N; t0 = tilts[at]; t1 = tilts[at - 1];
+      tiltRate += 0.3 * ((tilts[at] - tilts[at - 3]) / (3 * STEP) - tiltRate);
+    }
+    const e = this.estimate as number[];
+    const back = (k: number): number[] => (this.commands.length >= k ? this.commands[this.commands.length - k] : [0, 0]);
+    if (this.senses.length > N) {
+      const yk = this.senses[this.senses.length - 1 - N] as number[];
+      const old = this.commands.length > N ? this.commands[this.commands.length - 1 - N] : [0, 0];
+      const wet = given.slopeOf ? into(e, t1, tiltRate) : e;
+      const out = use.includes('filter') ? missing(c, wet, speed, share) : undefined;
+      let pred = new Array<number>(ne);
+      for (let i = 0; i < ne; i += 1) {
+        let s = d.gammaE[i][0] * old[0] + d.gammaE[i][1] * old[1];
+        for (let j = 0; j < ne; j += 1) s += d.phiE[i][j] * wet[j];
+        if (out && i < n) s += out[i];
+        pred[i] = s;
+      }
+      if (given.slopeOf) pred = outOf(pred, t1, tiltRate);
+      const innov = new Array<number>(q);
+      for (let i = 0; i < q; i += 1) { let s = yk[i]; for (let j = 0; j < ne; j += 1) s -= d.cE[i][j] * pred[j]; innov[i] = s; }
+      for (let i = 0; i < ne; i += 1) { let s = pred[i]; for (let j = 0; j < q; j += 1) s += d.l[i][j] * innov[j]; e[i] = s; }
+    }
+    const b0 = d.bias ? e[n] : 0, b1 = d.bias ? e[n + 1] : 0;
+    const xh = this.predicted as number[];
+    for (let i = 0; i < n; i += 1) { let s = 0; for (let j = 0; j < n; j += 1) s += d.phiN[i][j] * e[j]; xh[i] = s; }
+    for (let jj = 0; jj < N; jj += 1) { const uc = back(N - jj); for (let i = 0; i < n; i += 1) xh[i] += d.pred[jj][i][0] * (uc[0] + b0) + d.pred[jj][i][1] * (uc[1] + b1); }
+    if (use.includes('forecast')) {
+      // The forecast with the missing part, less the same forecast without it.
+      let a = e.slice(0, n), z = e.slice(0, n);
+      for (let jj = 0; jj < N; jj += 1) {
+        const t = t0 + tiltRate * STEP * jj, w = given.slopeOf ? into(a, t, tiltRate) : a;
+        const uc = back(N - jj), m = missing(c, w, speed, share);
+        const on = (x: number[]): number[] => (d.phi as number[][]).map((row, i) => { let s = d.gamma[i][0] * (uc[0] + b0) + d.gamma[i][1] * (uc[1] + b1); for (let j = 0; j < n; j += 1) s += row[j] * x[j]; return s; });
+        a = on(w).map((v, i) => v + m[i]); z = on(z);
+        if (given.slopeOf) a = outOf(a, t, tiltRate);
+      }
+      for (let i = 0; i < n; i += 1) xh[i] = c.read ? a[i] : xh[i] + a[i] - z[i];
+    }
+    let ref: { x: number[]; u: number[] };
+    const tiltNow = given.slopeOf ? t0 + tiltRate * STEP * N : 0;
+    let aimed: number[] | undefined;
+    if (given.slopeOf) {
+      const lean = bankAsked - tiltNow;
+      const t = Math.abs(lean) > 1e-6 ? turnAt(c, d, lean, twistAsked, speed, share) : { ...steadyTurn(d.phi, d.gamma, 0, twistAsked, undefined), lean: 0 };
+      aimed = t.x;
+      ref = { x: t.x.map((v, i) => (i === 0 || i === 2 ? v + tiltNow : v)), u: t.u.slice() };
+    } else if (Math.abs(bankAsked) > 1e-6) {
+      const f = bankAsked / Math.tan(bankAsked);
+      const solve = (drive?: number[]): { x: number[]; u: number[] } => { const t = steadyTurn(d.phi, d.gamma, Math.tan(bankAsked), twistAsked, drive); return { x: t.x.map((v, i) => (i === 0 || i === 2 || i === 8 ? v * f : v)), u: [t.u[0] * f, t.u[1]] }; };
+      ref = solve();
+      // The aim with the missing part at its own state (a few rounds settle it): the steady turn of the picture plus the table or the law, at the lean asked itself.
+      if (use.includes('aim') && share > 0 && c.law && c.safe) ref = turnAt(c, d, bankAsked, twistAsked, speed, share);
+      else if (use.includes('aim') && share > 0 && c.law) {
+        let m = new Array<number>(n).fill(0), t = steadyTurn(d.phi, d.gamma, bankAsked, twistAsked, m);
+        for (let k = 0; k < 40; k += 1) { const z = missing(c, t.x, speed, share); m = m.map((v, i) => v + 0.3 * (z[i] - v)); t = steadyTurn(d.phi, d.gamma, bankAsked, twistAsked, m); }
+        // A lean with no steady turn under the law keeps the picture's own aim.
+        if (t.x.every((v) => Number.isFinite(v)) && Math.abs(t.x[0]) < 1.3) ref = t;
+      } else if (use.includes('aim') && share > 0) {
+        let roll = ref.x[0];
+        for (let k = 0; k < 8; k += 1) { const t = steadyTurn(d.phi, d.gamma, bankAsked, twistAsked, missing(c, [roll], speed, share)); roll += 0.6 * (t.x[0] - roll); if (k === 7 && (c.roll || c.lean || c.turn || c.slip)) ref = { x: ref.x.map((v, i) => v + share * (t.x[i] - v)), u: ref.u.map((v, i) => v + share * (t.u[i] - v)) }; }
+      }
+    } else ref = steadyTurn(d.phi, d.gamma, bankAsked, twistAsked, undefined);
+    const steady = ref, [low, high] = typeof limits.ankle === 'number' ? [-limits.ankle, limits.ankle] : limits.ankle;
+    if (given.plan) {
+      const wanted = Math.abs(bankAsked) > 1e-6;
+      if (wanted && !way) way = new Array<number>(n).fill(0);
+      if (way) {
+        const w = (this.weights ?? DEFAULT_WEIGHTS) as DesignWeights, at = way;
+        const bend = slope(c, steady.x, speed, share), to = (k: number[][]): number[] => [0, 1].map((q) => { let s = steady.u[q]; for (let j = 0; j < n; j += 1) s -= k[q][j] * (at[j] - steady.x[j]); return s; });
+        const v = to(gainsOn(d, bend, { ...w, stateScale: w.stateScale.map((z, i) => (i === 2 ? z * given.plan!.lean : i === 3 ? z * (given.plan!.rate ?? 1) : z)), commandScale: given.plan.cost } as DesignWeights));
+        if (given.plan.out === 'own') {
+          const side = Math.sign(bankAsked) || Math.sign(at[2]) || 1, in01 = (z: number): number => Math.max(0, Math.min(1, z)), deep = side * at[2] * DEG, ask = side * steady.x[2] * DEG;
+          const share2 = Math.min(in01((ask + 8 - deep) / 4), in01((deep + 5) / 4));
+          if (share2 < 1) { const calm = to(gainsOn(d, bend, w)); for (let q = 0; q < 2; q += 1) v[q] = calm[q] + share2 * (v[q] - calm[q]); }
+        }
+        v[0] = Math.max(low, Math.min(high, v[0])); v[1] = Math.max(-limits.twist, Math.min(limits.twist, v[1]));
+        ref = { x: at.slice(), u: v };
+        const m = missing(c, at, speed, share);
+        way = (d.phi as number[][]).map((row, i) => { let s = d.gamma[i][0] * v[0] + d.gamma[i][1] * v[1] + m[i]; for (let j = 0; j < n; j += 1) s += row[j] * at[j]; return s; });
+        if (!wanted && way.every((z, i) => Math.abs(z - steady.x[i]) < 1e-3)) way = undefined;
+      }
+    }
+    for (let i = 0; i < n; i += 1) this.reference.x[i] = ref.x[i];
+    this.reference.u[0] = ref.u[0]; this.reference.u[1] = ref.u[1];
+    const u = [0, 0];
+    let gains = d.k as number[][];
+    if (c.law && c.regain && share > 0) {
+      const made = gainsOn(d, slope(c, c.regain === 'aim' ? aimed ?? steady.x : xh, speed, share), (this.weights ?? DEFAULT_WEIGHTS) as DesignWeights);
+      if (made.every((row) => row.every((z) => Number.isFinite(z)))) gains = made;
+    }
+    for (let k = 0; k < 2; k += 1) { let s = ref.u[k] - (k === 0 ? b0 : b1); for (let j = 0; j < n; j += 1) s -= gains[k][j] * (xh[j] - ref.x[j]); u[k] = s; }
+    if (!Number.isNaN(this.held[0])) u[0] = this.held[0];
+    if (!Number.isNaN(this.held[1])) u[1] = this.held[1];
+    this.raw[0] = u[0]; this.raw[1] = u[1];
+    const [least, most] = typeof limits.ankle === 'number' ? [-limits.ankle, limits.ankle] : limits.ankle;
+    u[0] = Math.max(least, Math.min(most, u[0])); u[1] = Math.max(-limits.twist, Math.min(limits.twist, u[1]));
+    if (this.keepDesign) this.kept = { phi: d.phi.map((r: number[]) => r.slice()), gamma: d.gamma.map((r: number[]) => r.slice()), k: gains.map((r: number[]) => r.slice()), least, most, twist: limits.twist };
+    this.commands.push(u);
+    if (this.commands.length > N + 1) this.commands.shift();
+    this.sent[0] = u[0]; this.sent[1] = u[1]; this.bias[0] = b0; this.bias[1] = b1; this.ticks += 1;
+    return this.sent;
+  };
+}

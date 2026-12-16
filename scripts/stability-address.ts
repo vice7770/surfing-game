@@ -1,0 +1,58 @@
+/**
+ * The address the stability benchmark rides (`docs/research/stability/README.md` §2): one committed line of text, with
+ * `--extra` on top. Both the report and its ride process read it here, so they can't disagree.
+ */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+/** Vicente's whole address of today. */
+export const ADDRESS_FILE = join('docs', 'research', 'stability', 'address.txt');
+/** What every ride rode before 2026-12-15, with the run's `--extra` behind it: for a baseline that stores no address. */
+export const ADDRESS_BEFORE = '?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on';
+
+/**
+ * The switches only the page reads, each with the file that reads it. No ride is built with them, so they don't refuse
+ * one. Any other switch that the config does not carry refuses the ride, until somebody has looked at it.
+ */
+export const PAGE_ONLY: Record<string, string> = {
+  seaGuard: 'src/game/seaGuard.ts',
+  foamAlbedo: 'src/scene/water/foamAlbedo.ts',
+  frameCap: 'src/game/frameLimit.ts',
+  beachWalk: 'src/scene/beachWalkSwitch.ts',
+  walkGait: 'src/scene/walkGaitRef.ts',
+};
+
+/** The switches of an address in their order. A switch named twice is refused: the game reads the first one only. */
+export function switchesOf(address: string): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const part of address.trim().replace(/^[?&]/, '').split('&').filter(Boolean)) {
+    const at = part.indexOf('=');
+    if (at < 1) throw new Error(`"${part}" is not a switch=value pair`);
+    const key = part.slice(0, at);
+    if (out.has(key)) throw new Error(`${key} is in the address twice`);
+    out.set(key, part.slice(at + 1));
+  }
+  return out;
+}
+
+/** `--extra` on an address: a switch already there is replaced in place, a new one goes last, an empty value takes one out. */
+export function withExtra(address: string, extra: string): string {
+  const out = switchesOf(address);
+  for (const [key, value] of switchesOf(extra)) {
+    if (value !== '') out.set(key, value);
+    else if (!out.delete(key)) throw new Error(`--extra takes ${key} out, but the address does not have it`);
+  }
+  return `?${[...out].map(([key, value]) => `${key}=${value}`).join('&')}`;
+}
+
+/** The address in `file`, with `extra` on top. */
+export const readAddress = (file: string, extra: string): string => withExtra(readFileSync(file, 'utf8'), extra);
+
+/** Every switch that differs between two addresses (null: not in it), whatever their order. */
+export function differences(now: string, before: string): { key: string; now: string | null; before: string | null }[] {
+  const a = switchesOf(now);
+  const b = switchesOf(before);
+  return [...new Set([...a.keys(), ...b.keys()])]
+    .map((key) => ({ key, now: a.get(key) ?? null, before: b.get(key) ?? null }))
+    .filter((d) => d.now !== d.before);
+}

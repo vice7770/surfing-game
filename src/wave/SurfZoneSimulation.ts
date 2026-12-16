@@ -655,6 +655,12 @@ export interface SurfZoneConfig {
    */
   bothHeld?: 'deeper';
   /**
+   * `RideSessionOptions.waterPicture` (`docs/research/stability/water-picture/`): while a stance is held, the new rider's
+   * balance knows how the water answers a rolled board, and is asked for at most 45° of lean, less in Crouch and as it slows (`quick`: a cheaper trunk). Today's in Snap and riding straight under 8 m/s. The
+   * `?waterPicture` dev switch, opt-in, to ride; online rooms pin it off.
+   */
+  waterPicture?: 'on' | 'quick';
+  /**
    * 'on': the pop-up cue the player is shown waits until the board can carry a stand, its speed through the water at
    * least `CUE_LATER_SPEED` while the shipped cue is lit (step 3.5u; `takeOffCue.ts` `playerCue`,
    * `docs/research/new-rider/3.5/cue-later.md`). The ride status's `cue` only: the rider's own cue (the paddle sprint)

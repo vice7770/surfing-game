@@ -1,0 +1,23 @@
+keys: the game 76, the report 78; the game's that the report lacks: none; the report's that the game does not pass: swing slowStand
+big: seaGuard asked on, built null: page only (src/game/seaGuard.ts)
+big: foamAlbedo asked on, built null: page only (src/scene/water/foamAlbedo.ts)
+big: frameCap asked lock, built null: page only (src/game/frameLimit.ts)
+big: beachWalk asked run, built null: page only (src/scene/beachWalkSwitch.ts)
+big: walkGait asked smooth, built null: page only (src/scene/walkGaitRef.ts)
+big: 31 of 36 built as asked
+big: the game's rider options {"washOff":false,"rider":"new","feltFrame":"deck","stanceReach":"keep","flows":"three","legTwist":"braced","reverseDip":"sink-pace-compress","climbUnder":"on","frontPump":"legs","riderBody":"two","plantFloor":"6","fastRail":"on","bothHeld":"deeper","deckHollow":"dry"}
+big: 13 of 14 the same; differ: washOff (game false, report undefined)
+medium: seaGuard asked on, built null: page only (src/game/seaGuard.ts)
+medium: foamAlbedo asked on, built null: page only (src/scene/water/foamAlbedo.ts)
+medium: frameCap asked lock, built null: page only (src/game/frameLimit.ts)
+medium: beachWalk asked run, built null: page only (src/scene/beachWalkSwitch.ts)
+medium: walkGait asked smooth, built null: page only (src/scene/walkGaitRef.ts)
+medium: 31 of 36 built as asked
+medium: the game's rider options {"washOff":false,"rider":"new","feltFrame":"deck","stanceReach":"keep","flows":"three","legTwist":"braced","reverseDip":"sink-pace-compress","climbUnder":"on","frontPump":"legs","riderBody":"two","plantFloor":"6","fastRail":"on","bothHeld":"deeper","deckHollow":"dry"}
+medium: 13 of 14 the same; differ: washOff (game false, report undefined)
+not built and not page only: 0
+
+## an unknown switch, --extra '&newThing=on', one ride
+- refused: tw-ride:none:straight: newThing asked on, built null
+exit 2
+big: 13 of 14 the same (the ride's printed ones); differ: washOff (game false, report undefined)

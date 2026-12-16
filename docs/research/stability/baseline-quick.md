@@ -1,6 +1,8 @@
-# Stability quick: build `&cueLater=on&plantFloor=6&legTwist=braced`
+# Stability quick
 
-26 rides from 27 processes, 27.6 min with 2 at once. Times are seconds after the first standing frame; reserve is `balanceReserve` (red below 0.3); vW is the speed through the water, horizontal, m/s.
+The address: `?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper`
+
+26 rides from 27 processes, 49.9 min with 1 at once (re-read from the run's files). Times are seconds after the first standing frame; reserve is `balanceReserve` (red below 0.3); vW is the speed through the water, horizontal, m/s.
 
 ### The test wave, lying down (`testWave=catch`)
 
@@ -8,37 +10,37 @@
 
 | ride | stand vW (m/s) | fell at (s) | cause | twin vW +0.7 (m/s) | froth min (W) | lowest reserve | red (s) | warning (s) | recovery (s) | course +0.5 / +1.0 (deg, toward the steer) | peak yaw (deg/s, toward) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| tw-catch:none:straight | 5.21 | 4.67 | balance | 6.06 | 0.00 | 0.000 | 0.10 | 0.10 |  |  |  |
-| tw-catch:none:left | 5.21 | 3.82 | balance | 6.06 | 0.00 | 0.000 | 0.42 | 0.22 | 0.07 | -0.5 / 28.5 | 117.4 |
-| tw-catch:none:right | 5.21 | 3.60 | balance | 6.06 | 0.00 | 0.000 | 0.58 | 0.32 | 0.07 | -1.7 / 34.8 | 136.6 |
-| tw-catch:crouch:straight | 5.21 | 4.40 | balance | 6.06 | 0.00 | 0.003 | 0.37 | 0.00 |  |  |  |
-| tw-catch:crouch:left | 5.21 | 3.43 | balance | 6.06 | 0.00 | 0.051 | 0.38 | 0.10 | 0.00 | -2.4 / 9.9 | 60.6 |
-| tw-catch:crouch:right | 5.21 | 3.12 | balance | 6.06 | 0.00 | 0.049 | 0.40 | 0.15 | 0.00 | 2.7 / 9.8 | 67.4 |
-| tw-catch:compress:straight | 5.21 | > 5 |  | 6.06 |  | 0.000 | 0.47 |  |  |  |  |
-| tw-catch:compress:left | 5.21 | 3.67 | balance | 6.06 | 0.00 | 0.017 | 0.12 | 0.12 | 0.00 | -0.6 / 8.0 | 49.1 |
-| tw-catch:compress:right | 5.21 | 4.28 | balance | 6.06 | 0.00 | 0.000 | 0.12 | 0.12 | 0.00 | -2.0 / 8.5 | 67.0 |
-| tw-catch:snap:straight | 5.21 | 3.52 | balance | 6.06 | 0.00 | 0.000 | 0.10 | 0.10 |  |  |  |
-| tw-catch:snap:left | 5.21 | 3.17 | balance | 6.06 | 0.00 | 0.000 | 0.37 | 0.37 | 0.00 | -4.2 / 13.7 | 103.2 |
-| tw-catch:snap:right | 5.21 | 2.73 | balance | 6.06 | 0.00 | 0.000 | 0.23 | 0.23 | 0.00 | 7.5 / 13.9 | 69.8 |
-| tw-catch:hisway | 5.21 | > 5 |  | 6.06 |  | 0.000 | 0.47 |  |  |  |  |
+| tw-catch:none:straight | 4.96 | 4.43 | balance | 6.86 | 0.00 | 0.000 | 0.18 | 0.18 |  |  |  |
+| tw-catch:none:left | 4.96 | 3.50 | balance | 6.86 | 0.00 | 0.000 | 0.30 | 0.20 | 0.02 | -0.4 / 29.6 | 123.0 |
+| tw-catch:none:right | 4.96 | 3.35 | balance | 6.86 | 0.00 | 0.000 | 0.32 | 0.20 | 0.03 | -0.7 / 28.4 | 117.7 |
+| tw-catch:crouch:straight | 4.96 | 4.70 | balance | 6.86 | 0.00 | 0.000 | 0.12 | 0.12 |  |  |  |
+| tw-catch:crouch:left | 4.96 | 3.38 | balance | 6.86 | 0.00 | 0.000 | 0.13 | 0.13 | 0.00 | -0.1 / 12.0 | 69.5 |
+| tw-catch:crouch:right | 4.96 | 3.42 | balance | 6.86 | 0.00 | 0.000 | 0.15 | 0.15 | 0.00 | 0.4 / 12.1 | 70.5 |
+| tw-catch:compress:straight | 4.96 | > 5 |  | 6.86 |  | 0.000 | 0.55 |  |  |  |  |
+| tw-catch:compress:left | 4.96 | 3.50 | balance | 6.86 | 0.00 | 0.038 | 0.15 | 0.12 | 0.00 | -0.9 / 9.7 | 39.7 |
+| tw-catch:compress:right | 4.96 | 3.70 | balance | 6.86 | 0.00 | 0.027 | 0.15 | 0.12 | 0.00 | -0.6 / 10.5 | 37.4 |
+| tw-catch:snap:straight | 4.96 | 3.55 | balance | 6.86 | 0.00 | 0.000 | 0.12 | 0.12 |  |  |  |
+| tw-catch:snap:left | 4.96 | 2.88 | balance | 6.86 | 0.00 | 0.000 | 0.30 | 0.30 | 0.00 | 2.1 / 16.9 | 80.6 |
+| tw-catch:snap:right | 4.96 | 3.35 | balance | 6.86 | 0.00 | 0.027 | 0.13 | 0.13 | 0.00 | 1.6 / 10.6 | 40.8 |
+| tw-catch:hisway | 4.96 | > 5 |  | 6.86 |  | 0.000 | 0.55 |  |  |  |  |
 
 ### The test wave, standing (`testWave=ride`)
 
-13 rides; 0 lasted 5 s; 13 fell (balance 13, wave 0, whitewater 0).
+13 rides; 1 lasted 5 s; 12 fell (balance 12, wave 0, whitewater 0).
 
 | ride | stand vW (m/s) | fell at (s) | cause | twin vW +0.7 (m/s) | froth min (W) | lowest reserve | red (s) | warning (s) | recovery (s) | course +0.5 / +1.0 (deg, toward the steer) | peak yaw (deg/s, toward) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| tw-ride:none:straight | 7.53 | 2.57 | balance | — | 0.00 | 0.000 | 0.32 | 0.27 |  |  |  |
-| tw-ride:none:left | 7.53 | 4.03 | balance | — | 0.00 | 0.000 | 0.65 | 0.30 | 0.07 | -13.2 / -0.3 | 51.6 |
-| tw-ride:none:right | 7.53 | 2.42 | balance | — | 0.00 | 0.000 | 0.48 | 0.02 | 0.00 | 9.1 / 28.3 | 197.2 |
-| tw-ride:crouch:straight | 7.53 | 1.53 | balance | — | 0.00 | 0.068 | 0.13 | 0.03 |  |  |  |
-| tw-ride:crouch:left | 7.53 | 3.57 | balance | — | 0.00 | 0.000 | 0.45 | 0.28 | 0.00 | -31.6 / -16.1 | 79.6 |
-| tw-ride:crouch:right | 7.53 | 2.35 | balance | — | 0.00 | 0.000 | 0.32 | 0.02 | 0.00 | 35.4 / 44.9 | 161.1 |
-| tw-ride:compress:straight | 7.53 | 2.57 | balance | — | 0.00 | 0.117 | 0.25 | 0.05 |  |  |  |
-| tw-ride:compress:left | 7.53 | 1.62 | balance | — | 0.00 | 0.000 | 0.22 | 0.12 | fell | -28.2 / — | 84.4 |
-| tw-ride:compress:right | 7.53 | 4.82 | balance | — | 0.00 | 0.025 | 0.22 | 0.12 | 0.00 | 18.9 / 30.3 | 83.3 |
-| tw-ride:snap:straight | 7.53 | 1.30 | balance | — | 0.00 | 0.111 | 0.18 | 0.07 |  |  |  |
-| tw-ride:snap:left | 7.53 | 1.50 | balance | — | 0.00 | 0.000 | 0.27 | 0.15 | fell | — / — | -35.3 |
-| tw-ride:snap:right | 7.53 | 1.47 | balance | — | 0.00 | 0.000 | 0.23 | 0.12 | fell | — / — | 350.4 |
-| tw-ride:hisway | 7.53 | 2.57 | balance | — | 0.00 | 0.117 | 0.25 | 0.05 |  |  |  |
+| tw-ride:none:straight | 7.54 | 2.43 | balance | — | 0.00 | 0.000 | 0.32 | 0.28 |  |  |  |
+| tw-ride:none:left | 7.54 | 3.72 | balance | — | 0.00 | 0.000 | 0.78 | 0.25 | 0.08 | -15.6 / 3.4 | 57.5 |
+| tw-ride:none:right | 7.54 | 3.48 | balance | — | 0.00 | 0.000 | 0.78 | 0.35 | 0.00 | 7.5 / 18.3 | 113.8 |
+| tw-ride:crouch:straight | 7.54 | 2.48 | balance | — | 0.00 | 0.000 | 0.22 | 0.15 |  |  |  |
+| tw-ride:crouch:left | 7.54 | 1.58 | balance | — | 0.00 | 0.000 | 0.20 | 0.10 | fell | -26.3 / — | 83.3 |
+| tw-ride:crouch:right | 7.54 | 2.47 | balance | — | 0.00 | 0.000 | 0.60 | 0.43 | 0.00 | 15.7 / 29.4 | 340.9 |
+| tw-ride:compress:straight | 7.54 | 2.22 | balance | — | 0.00 | 0.063 | 0.18 | 0.12 |  |  |  |
+| tw-ride:compress:left | 7.54 | 1.62 | balance | — | 0.00 | 0.000 | 0.17 | 0.10 | fell | -23.5 / — | 98.3 |
+| tw-ride:compress:right | 7.54 | > 5 |  | — |  | 0.224 | 0.13 |  | 0.00 | 16.7 / 27.1 | 89.4 |
+| tw-ride:snap:straight | 7.54 | 1.32 | balance | — | 0.00 | 0.025 | 0.20 | 0.10 |  |  |  |
+| tw-ride:snap:left | 7.54 | 1.42 | balance | — | 0.00 | 0.015 | 0.15 | 0.05 | fell | — / — | -48.4 |
+| tw-ride:snap:right | 7.54 | 1.47 | balance | — | 0.00 | 0.000 | 0.22 | 0.12 | fell | — / — | 316.6 |
+| tw-ride:hisway | 7.54 | 2.22 | balance | — | 0.00 | 0.063 | 0.18 | 0.12 |  |  |  |
 

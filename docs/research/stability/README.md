@@ -14,24 +14,37 @@ than the new gain-lock test changes.
 
     npm run report:stability                      # quick: the test wave only
     npm run report:stability -- --mode full       # quick plus the Canyon rides
-    npm run report:stability -- --extra '&cueLater=on'      # another build (default '&cueLater=on&plantFloor=6&legTwist=braced', §12)
+    npm run report:stability -- --extra '&fastRail='        # the address with a switch changed, added or (an empty value) taken out
+    npm run report:stability -- --address <file>            # another address (default docs/research/stability/address.txt)
     npm run report:stability -- --update-baseline # write this run as the baseline (only when asked)
 
 Options: `--jobs <n>` (processes at once, default 4, at most 4), `--out <dir>` (where the per-ride files go, default
 `dist/stability/<mode>-<time>`), `--baseline <file>` (default `docs/research/stability/baseline-<mode>.json`),
-`--only <id prefix>` (a subset, for debugging; never compared as a whole run), `--reuse` (re-read the ride files already
-in `--out` instead of running them).
+`--only <id prefix>` (a subset, never compared as a whole run; several of them may share one `--out`), `--reuse` (re-read
+the ride files already in `--out` instead of running them).
 
 **Exit code:** 0 when no regression; 1 on a regression (§5); 2 when a ride was refused (its printed build is not the
 requested one) or a ride process failed.
 
 ## 2. The address and the build check
 
-His address, `?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&deepen=on`, plus the ride
-build's switches, `--extra`, default `&cueLater=on&plantFloor=6&legTwist=braced` since 2026-12-02 (§12; before, `&cueLater=on&plantFloor=6`). Every ride process parses the address through the
-game's own `surfZoneConfigFor` and prints back, from the config it built, every requested switch (`canyonWaves=true` as
-`canyonBed: 'b'`), and from the rider's predictor its `plantFloor`, `plantSpeed` and whole weights. **The report refuses a
-ride whose printed switches are not the requested ones** (exit 2).
+**Since 2026-12-15 (§13) the report rides Vicente's whole address of today,** one line in
+[`address.txt`](address.txt). Both scripts read it through `scripts/stability-address.ts`. Before, the address was written in the
+ride script and `--extra` held the ride build's switches; that address is kept in
+[`address-2026-12-02.txt`](address-2026-12-02.txt).
+
+- **`--extra` adds to the address.** A switch that is already there is replaced in place, because the game reads the first value
+  only. An empty value (`&bothHeld=`) takes the switch out, for a branch that does not have it yet. Taking out a switch that is
+  not there is an error.
+- **The build check.** Every ride process parses the address through the game's own `surfZoneConfigFor` and prints back, from the
+  config it built, every requested switch (`canyonWaves=true` as `canyonBed: 'b'`), and from the rider's predictor its
+  `plantFloor`, `plantSpeed` and whole weights. **The report refuses a ride whose printed switches are not the requested ones**
+  (exit 2), and one whose files rode another address (`--reuse`).
+- **The exceptions** are the five switches that only the page reads, in `PAGE_ONLY` with the file that reads each: `seaGuard`,
+  `foamAlbedo`, `frameCap`, `beachWalk` and `walkGait`. Any other switch that is not built stops the report until somebody has
+  looked at it.
+- **When Vicente's address changes,** change `address.txt`. The baseline keeps the address it rode, and the report prints how the
+  run's address differs from it, switch by switch.
 
 *Note, wave track round W1b (2026-12-09, branch `claude/wave-hold`):* the print-back reads every key of the address, not a
 fixed list (`printedSwitches` in `scripts/stability-ride.ts`), so it already checks W1's water switch `barBreak`
@@ -45,7 +58,8 @@ different list; `barBreak` is not a rider option and was not added to it.
 **Times** are seconds after the ride's first `standing` frame (`tS`). Every ride runs until 5 s after that frame or
 until he separates. **The step** is the game's fixed 1/60 s.
 
-**Stances:** none; Crouch (`crouch` 1); Compress (`compress` 1); Snap (`snap` 1). Each is held from +0.2 s to the end.
+**Stances:** none; Crouch (`crouch` 1: 0.195 m down on today's address, Vicente's Crouch; before 2026-12-15 `deepen=on` made it
+the 0.45 m tuck); Compress (`compress` 1); Snap (`snap` 1). Each is held from +0.2 s to the end.
 **The steer:** the stick at full lock from +1.0 s for 1.0 s, then centred. **Left** is `steer` +1 and **right** is
 `steer` −1, in the session's own sign (`RideInput.steer`: +1 the board's left, its +x rail). This is 3.5x's `L` and `R`.
 In the game the arrow keys are mapped through the camera (`PhysicalMode.screenSteer`). On the test wave the
@@ -160,9 +174,11 @@ Against the committed baseline of the same mode (rides matched by id):
 | path | what |
 | --- | --- |
 | `scripts/stability-ride.ts` | one ride process: the drives, the build print-back, one row per frame from the stand, the summary |
+| `scripts/stability-address.ts` | reads the address, puts `--extra` on it, holds the page-only list |
+| `docs/research/stability/address.txt` | the address the report rides: Vicente's of today |
 | `scripts/stability-report.ts` | the queue, the metrics, the labels, the tables, the comparison and the exit code |
 | `package.json` `report:stability` | bundles both into `dist/scripts/` and runs the report |
-| `docs/research/stability/baseline-quick.json`, `baseline-full.json` | the committed baselines (one object per ride, with the run's build) |
+| `docs/research/stability/baseline-quick.json`, `baseline-full.json` | the committed baselines (one object per ride, with the run's address) |
 | `docs/research/stability/baseline-quick.md`, `baseline-full.md` | their Markdown tables |
 | `docs/research/stability/gains.md`, `gains.json` | the ride build's controller gains and the delay check's map (the gain lock's expected values) |
 | `src/physics/stabilityGains.test.ts` | the gain lock (`npx vitest run src/physics/stabilityGains`) |
@@ -404,3 +420,67 @@ game's own ticks.
 | big | compress steer | 36 | 15 | 0 | 9 / 12 / 0 | 15 | 0.34 | 0.10 | 0.13 (0.03–0.55) | 0.00 (28 / 8 / 0) | -1.10 / 4.85 | 46.06 |
 | big | snap steer | 36 | 0 | 0 | 23 / 12 / 1 | 20 | — | 0.36 | 0.18 (0.02–0.68) | 0.00 (26 / 10 / 0) | -0.32 / 9.45 | 95.78 |
 | big | all | 162 | 53 | 0 | 52 / 54 / 3 | 73 | 0.24 | 0.23 | 0.17 (0.00–0.68) | 0.00 (108 / 36 / 0) | -0.43 / 7.64 | 59.22 |
+
+## 13. The baseline moves to Vicente's game of 2026-12-15
+
+*Surfer-track builder, Claude Opus 5.5, medium effort, 2026-12-15, about 23:15 UTC. Branch `claude/stability-today`, from
+Vicente's build b4a0dd21. The work order is [`today-2026-12-15/BRIEF.md`](today-2026-12-15/BRIEF.md).*
+
+- **Vicente's words** (2026-12-15, about 19:15 UTC). Asked "Should the stability report ride your game as it is today, with a
+  new baseline?", the answer was **"Yes, move it"**.
+- **Why:** the report still rode the game of 2 December. It lacked the new wave (`barBreak=vb`, `canyonMiddle=shifted`), the dry
+  legs, the quicker turn back, `flows`, `climbUnder`, `fastRail` and `bothHeld`, and its `crouch` rides were the tuck.
+- **The tool** (§2): the whole address in `address.txt`, `--address`, an `--extra` that adds to it, the page-only list, and
+  `frontPump` among the rider's options (the Canyon rides did not pass it). The baseline stores its address. No file in `src`
+  changed. The rides, the thresholds and the regression rule are the same.
+
+### 13.1 The two baselines can't be compared ride by ride
+
+**The wave is another one,** so `big:s1:w5` no longer names the same wave. The counts below show what Vicente rides now. They do
+not show that the rider got better or worse. The `crouch` rows also changed meaning: they are Vicente's Crouch (0.195 m) from now
+on, and were the tuck (0.45 m) before.
+
+| group | rides, old → new | lasted 5 s | balance falls | wave falls | whitewater falls |
+| --- | --- | --- | --- | --- | --- |
+| tw-catch | 13 → 13 | 2 → 2 | 11 → 11 | 0 → 0 | 0 → 0 |
+| tw-ride | 13 → 13 | 0 → 1 | 13 → 12 | 0 → 0 | 0 → 0 |
+| med | 39 → 48 | 6 → 14 | 16 → 29 | 14 → 5 | 3 → 0 |
+| big | 162 → 180 | 53 → 95 | 52 → 43 | 54 → 33 | 3 → 9 |
+| all | 227 → 254 | 61 → 112 | 92 → 95 | 68 → 38 | 6 → 9 |
+
+Old is 2026-12-02, new is 2026-12-15. No ride was cut short in either. The new baseline by drive is in
+[`today-2026-12-15/summary.md`](today-2026-12-15/summary.md).
+
+### 13.2 The checks (`today-2026-12-15/checks/`)
+
+| | result |
+| --- | --- |
+| R0, the new tool on the old address | 58 of 58 rides the same as the old baseline on every field: Big seed 1 (54) and the four test-wave rides (`r0.out`). |
+| R1, the address as built | 31 of the 36 switches are built as asked; the other five are the page-only ones. An unknown switch (`&newThing=on`) was refused, exit 2. The rider options a Canyon ride printed are the game's own on all 13 keys that carry a switch. The game also passes `washOff: false`, which the ride leaves out, and `RideSession` reads the two alike (`r1.out`). |
+| R2, the test wave's starts | Both still fit by the work order's rule (the table below, `r2.out`). **But the test wave now hardly breaks** (§13.3). |
+| R3, quick against full | 26 of 26 rides the same on every field, and 5 777 of 5 777 rows. The quick run was one whole run and the full run was ridden group by group, so this also shows that the groups read the same as a whole run. |
+
+| | face under the board at the placement | nearest breaking water at the placement | afterwards |
+| --- | --- | --- | --- |
+| `ride`, old address | 14.5 deg | 52.2 m (the wave before) | this wave's white 13.8 m behind at +1.0 s |
+| `ride`, today | 14.2 deg | 53.2 m (the wave before) | none of this wave within 50 m up to +1.5 s; no froth force on the board |
+| `catch`, old address | 0.3 deg | 46.3 m (the wave before) | stands at 4.90 s, in breaking water (0.70), face 16.1 deg |
+| `catch`, today | 0.3 deg | 46.5 m (the wave before) | stands at 4.83 s in unbroken water, face 19.2 deg; `tw-catch:hisway` lasts its 5 s |
+
+### 13.3 What the test wave no longer shows
+
+With `barBreak=vb` this small wave barely breaks on the arm. At 5 s after the `ride` start, 25 cells of the arm break, against 219
+on the old address, and no foam plume is drawn there, against 273 cells (`r2.out`, `sea-old` and `sea-today`). So the quick run
+now measures balance on an almost unbroken face. It can't show a whitewater fault. The full run's Big rides can.
+
+### 13.4 The runs, and how to ride against the old baseline
+
+- **The runs:** one process at a time on a machine shared with other rounds, 20:06–23:11 UTC. Full: 33 processes, 133.7 min of
+  riding. Quick: 27 processes, 49.9 min. Every one exited 0.
+- **The old baseline is kept** as `baseline-full-2026-12-02.json` and `baseline-quick-2026-12-02.json` (and their `.md`). To ride
+  against it: `--address docs/research/stability/address-2026-12-02.txt --baseline
+  docs/research/stability/baseline-full-2026-12-02.json`. For the baseline of 2026-11-25, use the same address with
+  `--extra '&legTwist='`; the commands in §12 are from before the address file.
+- **The gain lock did not move.** `stabilityGains.test.ts` still locks the balance of the old ride build, **without `fastRail`**.
+  The rides now run with the `fastRail` rows (`railRows` G12b in the baseline's weights), which the lock does not cover. It
+  passes, 5 of 5.

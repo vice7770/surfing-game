@@ -1,0 +1,51 @@
+{
+ "W": {
+  "weights": {
+   "twistLegs": "braced"
+  }
+ },
+ "We": {
+  "weights": {
+   "twistLegs": "braced",
+   "twistLegsPart": "estimate"
+  }
+ },
+ "Wg": {
+  "weights": {
+   "twistLegs": "braced",
+   "twistLegsPart": "gains"
+  }
+ },
+ "PW": {
+  "search": "&fastRail=on&entryPace=late-compress",
+  "weights": {
+   "twistLegs": "braced"
+  }
+ },
+ "PWe": {
+  "search": "&fastRail=on&entryPace=late-compress",
+  "weights": {
+   "twistLegs": "braced",
+   "twistLegsPart": "estimate"
+  }
+ },
+ "EW": {
+  "weights": {
+   "twistLegs": "braced",
+   "railRows": "G12"
+  }
+ },
+ "BW": {
+  "weights": {
+   "twistLegs": "braced"
+  },
+  "deep": {
+   "from": 15,
+   "to": 25,
+   "weights": {
+    "railRows": "G12"
+   },
+   "whole": true
+  }
+ }
+}

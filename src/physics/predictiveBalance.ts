@@ -1995,7 +1995,7 @@ export class PredictiveController {
   private readonly weights?: DesignWeights;
   /** The senses' line (newest last) and the commands sent (newest last), at most steps + 1 of each. */
   private readonly senses: number[][] = [];
-  private readonly commands: number[][] = [];
+  protected readonly commands: number[][] = [];
   /** The estimate of the state `steps` ticks ago (and the bias). */
   private estimate: number[] = [];
   /** Step 3.6z (read-only): the filter's estimate as the latest tick left it (the three-flow planner's features). */
