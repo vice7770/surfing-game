@@ -22,8 +22,8 @@ export interface Curved {
   law?: number[][];
   /** The law's second set, the same terms: added as the board slows, none of it from 9 m/s up and all of it at 6 (fitted with the first on whole rides; the first alone knew only their first 3 s). */
   slow?: number[][];
-  /** The law of the rider standing tall, the same two sets, in place of the stance's own from the depth `over[0]`, m, up, and mixed with it down to `over[1]`. */
-  tall?: { law: number[][]; slow?: number[][]; over: [number, number] };
+  /** A law of each stance's own, in order of the body's depth, m (0 standing, 0.195 Crouch, 0.30 Compress): straight between two of them, held outside. In place of `law` and `slow`. */
+  depths?: { at: number; law: number[][]; slow?: number[][] }[];
   /**
    * With the law: the gains are made again each tick, by the balance's own rule and its own costs, for the picture plus the law's slope at a
    * state: `here` where the forecast has the board, `aim` where the aim has it. Without it they are the picture's, made for a board at 12 degrees of rail at most.
@@ -45,17 +45,18 @@ export interface Curved {
   /** Asks no more lean than the deepest that has a steady turn under the law at this speed (`turnAt`), found by following the turn up from straight running. */
   safe?: boolean;
 }
-/** The law at a speed, m/s, and a depth of the knees, m: its slow part let in, and the tall rider's mixed in. */
+/** The law at a speed, m/s, and a depth of the body, m: its slow part let in, and the stances on either side mixed. */
 export function lawAt(c: Curved, v: number, depth: number): Curved {
-  if (!c.law || (!c.slow && !c.tall)) return c;
   const s = Math.max(0, Math.min(1, (9 - v) / 3));
   const at = (law: number[][], slow?: number[][]): number[][] => (slow && s > 0 ? law.map((row, i) => row.map((z, j) => z + s * slow[i][j])) : law);
-  let law = at(c.law, c.slow);
-  if (c.tall) {
-    const r = Math.max(0, Math.min(1, (depth - c.tall.over[0]) / (c.tall.over[1] - c.tall.over[0]))), g = r * r * (3 - 2 * r);
-    if (g < 1) { const t = at(c.tall.law, c.tall.slow); law = g > 0 ? law.map((row, i) => row.map((z, j) => g * z + (1 - g) * t[i][j])) : t; }
-  }
-  return { ...c, law };
+  if (!c.depths) return c.law && c.slow ? { ...c, law: at(c.law, c.slow) } : c;
+  let k = 0;
+  while (k < c.depths.length - 1 && depth > c.depths[k + 1].at) k += 1;
+  const a = c.depths[k], b = c.depths[Math.min(k + 1, c.depths.length - 1)], g = b === a ? 0 : Math.max(0, Math.min(1, (depth - a.at) / (b.at - a.at)));
+  const x = at(a.law, a.slow);
+  if (g === 0) return { ...c, law: x };
+  const y = at(b.law, b.slow);
+  return { ...c, law: g === 1 ? y : x.map((row, i) => row.map((z, j) => z + g * (y[i][j] - z))) };
 }
 const READ: readonly (readonly [number, number])[] = [[-1.5, 1 / 16], [-1, 2 / 16], [-0.5, 3 / 16], [0, 4 / 16], [0.5, 3 / 16], [1, 2 / 16], [1.5, 1 / 16]], TOP = 11;
 /** The picture at a speed, averaged over its neighbours and held above `TOP`: the same fields as the controller's own `blend`, except the forecast's powers, which the caller makes itself. */

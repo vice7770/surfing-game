@@ -632,3 +632,48 @@ The same fit for the rider standing tall: whole rides of today and of `P40`, sea
 **What I expect:** `S45` 14 to 20 balance falls, 1 to 2° short of `M40`'s turn at +1.5 s. `S50` 20 to 30, turning as far as `M40`. `S45k` 2 to 3° further than `S45` at +1.0 s with a few more early falls. Standing tall `PS45` at most 10 balance falls of 80 and the turn no less than today's.
 **What counts in Compress:** the design that goes on to the port is the one with the fewest balance falls among `M40`, `S40`, `S45`, `S50` and `S45k` that (1) turns at least 3° further than today at +1.0 s and 6° at +1.5 s, (2) is no less than 1° behind today 1 s after a 2 s turn's release, (3) has no more than 3 more falls before 2 s than today and no fewer rides lasting, (4) is within 0.2 m/s of today's speed.
 `M40` meets all four with 25 falls, so one of them will. **Standing tall:** section 12's lines.
+
+### What they said (01:12 UTC)
+
+| Compress, 240 rides, five seas | today | `M40` | `S40` | **`S45`** | `S50` | `S45k` |
+| --- | --- | --- | --- | --- | --- | --- |
+| balance falls (2 s turns, climbs, 1 s turns) | 46 (18, 24, 4) | 25 | 10 (6, 4, 0) | **20 (11, 9, 0)** | 56 | 37 (20, 12, 5) |
+| run-aways | 19 | 9 | 3 | **11** | 40 | 17 |
+| falls before 2 s / stalls / lasting | 54 / 124 / 16 | 49 / 136 / 29 | 53 / 145 / 32 | 56 / 139 / 25 | 56 / 105 / 23 | 56 / 123 / 22 |
+| 1 s turn against today's: +1.0, +1.5 s, 1 s after release | | +3.4, +9.6, +9.1° | +2.4, +4.9, +5.5 | **+3.1, +7.6, +8.3** | +3.5, +10.8, +11.2 | +5.3, +13.3, +12.2 |
+| 2 s turn: +1.5 s, 1 s after release | | +8.6, +3.5 | +3.6, −6.2 | **+7.3, +8.8** | +11.6, +34.5 | +13.2, +21.9 |
+| speed after 1 s and 2 s turns, m/s | | −0.09, −0.14 | +0.04, −0.03 | **−0.02, 0.00** | −0.07, +0.01 | −0.19, −0.12 |
+
+**By the rule the one that goes on is `S45`:** it meets all four and falls less than `M40`. I expected 14 to 20 falls and a turn 1 to 2° short of `M40`'s; it has 20, and is 2.0° short.
+Two things to know of it. Its run-aways are 11 against 19, which is more than the half that the port's lines ask on unseen seas. And 10 of its 11 falls in the 2 s turns come after the stick is let go, 0.8 to 1.6 s after, at 6 to 8 m/s: the board has then turned past the wave.
+`S45k`, the quicker trunk, turns 5° further at +1.0 s and 13° at +1.5 s and still falls less than today. It is the lively one of the family.
+The first law let the board run past the lean asked: with 40° asked the lean passed 40° at 9 m/s or more on 97 rides with `M40` and on 18 with `S40`.
+
+| Standing tall, 80 rides, seas 4 and 5 | today | `P45` | `PS40` | `PS45` | `PS50` |
+| --- | --- | --- | --- | --- | --- |
+| balance falls / run-aways / before 2 s / lasting | 27 / 19 / 24 / 1 | 12 / 2 / 25 / 5 | **8 / 2 / 27 / 2** | 23 / 21 / 28 / 10 | 40 / 19 / 28 / 4 |
+| 1 s turn: +1.0, +1.5 s, 1 s after release | | −1.0, +1.2, −0.3° | **−1.3, +1.5, +1.5** | −1.3, +9.7, +13.8 | −1.7, +13.2, +27.1 |
+| speed after 1 s and 2 s turns | | −0.26, −0.56 | −0.11, −0.39 | −0.35, −0.52 | −0.69, −0.54 |
+
+`PS40` takes 27 falls to 8 with today's turn to within 1.5°. It misses section 12's lines by that 1.3° at +1.0 s and by one early fall. I expected the same of `PS45` and was wrong.
+
+| **Crouch**, hard turns, 80 rides, seas 4 and 5 | today | `W35` | `S40` | `S45` |
+| --- | --- | --- | --- | --- |
+| balance falls / run-aways / before 2 s / lasting | 14 / 12 / 24 / 0 | 6 / 0 / 24 / 1 | 7 / 0 / 24 / 0 | **19 / 11 / 24 / 0** |
+| 1 s turn: +1.0, +1.5 s, 1 s after release | | +4.7, +5.2, +6.6° | +0.5, +2.4, +2.9 | +1.2, +5.3, +6.6 |
+
+**In Crouch `S45` is worse than today.** Its law has only ever seen the body in Compress.
+
+## 17. A law for each stance (registered 01:12 UTC, before any ride with it)
+
+**Why.** The balance's own picture has a row for each of the three depths, 0, 0.195 and 0.30 m, and reads straight between them. The law gets the same: one fitted standing tall, one in Crouch, one in Compress (`depths` in `curved.ts`), and the lean's limit by depth too (`capBy`).
+
+**The steps.**
+1. Whole rides in Crouch on seas 1, 2 and 3: today's, `S40`'s and `S45`'s (432 rides), and the same fit as the other two. Whole rides of today's and `S45`'s on seas 4 and 5 only check its forecasts.
+2. `D40` and `D45`: as `S45` (today's balance standing tall), with the three laws, and 40 or 45° in Crouch, 45 in Compress. In Crouch, seas 4 and 5.
+3. The better one in Compress on all five seas, since the law now differs on the way down into the stance.
+4. `E`: the same without today's balance at all, standing tall included, with 40° there. In all three stances.
+
+**What counts.** Crouch, seas 4 and 5: at most 9 balance falls (today 14) and 6 run-aways (today 12), no more than 2 more falls before 2 s, the turn no less at +1.0 and +1.5 s. The deeper limit that meets them is taken. If neither does, Crouch is asked 35°.
+Compress: `S45`'s row to within 5 balance falls and 1.5° of turn, and section 16's four points again.
+`E`: in Crouch and Compress no worse than the one with today's balance, by the same margins; standing tall, section 12's lines, and where they are missed the miss is Vicente's to weigh.
