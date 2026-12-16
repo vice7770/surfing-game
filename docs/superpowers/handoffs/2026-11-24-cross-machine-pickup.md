@@ -5,6 +5,37 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-16, about 02:55 UTC (the orchestration): the new balance is in the game's code, behind a switch, and rides there as it
+  does on the test bench. The owner has a film of it beside today's.** Nothing in his build changes (6d5a163c).
+  - **The new balance in the game** (`claude/water-picture` 3f49688b): `?waterPicture=on` is `H1`, `=quick` is `H1k` (a quicker trunk). Off by default.
+    - The builder's checks: switched off, the quick stability run's 5,803 rows are the baseline's. 196 rides an arm on seas 1, 4 and 7 equal the
+      bench's in every field. It costs 0.09 to 0.10 ms a tick at the median, 0.15 at 95 %.
+    - The orchestration's own rides, with the surfer who steers all the time: 68 an arm on seas 2, 4 and 10, the same as the bench in every saved
+      number. Switched off, sea 4 is today's.
+    - **Ready beside his build:** `claude/ride-water-picture` cf950c73 is his build with the switch added. `tsc` is clean, 223 tests pass in the
+      balance's and the switches' files.
+    - **In the real game,** three waves of one sea (seed 4, Big), his address, the same steering, Compress held: today he falls after 5.9, 6.4 and
+      6.7 s. With the new balance he is up at 14, 14 and 12 s, when the films end. His speed comes back on the second drop: 20 to
+      34 km/h and 24 to 38. He has the film of the first two.
+    - **Before he is asked whether he wants it on 5193:** the full stability run for both values with every regression explained (the builder's,
+      running), the movement score beside today's (the orchestration's, running), one Practice and one Medium sea.
+  - **Five seas nobody had used** (6 to 10), the surfer track's count, Compress, 208 rides: balance falls 30 today, 16 with `H1`; falls before 2 s 41 and 45, one over the
+    line set beforehand. The steering surfer, 104 rides: 10 last 8 s today, 37 with `H1`; 15 and 32 get their speed back.
+  - **The slow board is closed as a balance question.** Most of `H1`'s falls are a board under 4 m/s as the wave catches it, with the lean asked
+    cut to nothing. Keeping the lean asked changes none of it (120 rides). It is the lost speed. On flat water at 5 to 7 m/s the board
+    loses 1.5 m/s each second, two thirds of it the hull's own pressure with the nose 10° up.
+  - **A quicker way into the lean** (the surfer track, SEARCH.md section 21): 18° of turn after 1 s against 9, but 39 balance falls of 128 against 6. It misses its
+    line. Five gentler forms ride now.
+  - **The steep wave gives the test surfer nothing yet.** 16 s rides on two seas, 48 an arm: the median time up is 7.4 s on it, 7.7 without. He goes along
+    the wave at about 5 m/s. The foam is held to 3.8, so it and the steep part end up 15 to 20 m behind him.
+  - **The straight wave** (`claude/straight-wave` 950179ed, off). Practice, three seeds, the start peak's waves: off a straight line by 4.0 m today, 1.7 m with it; tilted 7.2 and 3.3°;
+    the worst 15 m 16.7 and 7.6°. The middle peak's wave does not change (9° beside the bowl's channel). Medium improves less (6.0 to 4.0 m).
+    - **The price:** along the side he rides the white runs at up to 9.6 m/s (4.4 today), and the steep part mostly stops forming.
+    - **So the next order is a held break** (`?canyonHold`, being built on `claude/canyon-pocket`): a wave may not break ahead of its own foam, which then runs along
+      it at one pace, 5 m/s, his own. It is a rule about where the break may start. It pushes nothing.
+    - The owner has a film from above of both beds. He hasn't been asked anything yet.
+  - **Corrected:** the orchestration told him it had "recounted the falls from the raw data" for the new balance. What it recounted is the falls
+    before 2 s and the rides that last; the falls by kind are the surfer track's count.
 - **Status, 2026-12-16, about 02:10 UTC (the orchestration): the riding has its first design that holds on every sea tried, on the test
   bench; the straight wave is built behind a switch; the steep wave's foam wall is gone on five seas.** Nothing in his build changes
   (6d5a163c). His words at about 00:19 UTC: "usage is good, continue".
