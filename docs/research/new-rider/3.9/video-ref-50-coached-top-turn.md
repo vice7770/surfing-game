@@ -174,3 +174,45 @@ I can see **no speed** I would trust. The camera moves with the rider, so the ri
 - **Time.** I do not know whether the clip is slowed. Holds make the captioned poses look longer than the moves were.
 - **Captions.** They are one coach's labels. I checked each against the picture, and "extend" at 12.5 to 15 s is the one I could least match: the picture shows the legs stretched and the body leaning out, which fits, but I am not sure the legs are straight (the knees are not visible from behind).
 - **The turn angles in section 5** are by eye from frames where the board was not always visible; the clockwise or counterclockwise direction for Turn B is the weakest.
+
+## Coordinator's review (Claude Opus 5.5, 2026-12-16, 22:02 UTC)
+
+**How:** I read the clip by myself in my own tab before seeing this document: nine sheets of stamped frames and two sheets of the board with
+a grid in source pixels, 15.9 to 33.1 s. I measured the held stretches and the number of new pictures, and I followed the surfer against the
+water's texture through the turn at the top. Codex read the same eleven sheets without seeing this document or my read.
+
+**Confirmed:** one ride after the first tenth of a second; the captions and their order; the fold on the way down; the long, leant bottom
+turn with a hand in the water and the legs pushing long; standing up on the climb; shoulders before board; the low crouch, the push of the back leg
+with a fan of spray, the front leg pushed long, the back arm over the head, and the deep fold at the end; the last swing of the nose
+down the face (31.3 to 32.4 s).
+
+**Corrected or added:**
+1. **The turn at the top goes counterclockwise, not clockwise.** The end of the board the read took for the nose at 17.1 s (7 o'clock, toward the
+   lens) is the tail. The nose, from the tail, in the gridded pictures (about 10 degrees either way):
+
+   | Video time | Nose (12 = up the face, 9 = along the wave the first way, 6 = the beach) |
+   |---|---|
+   | 15.9 to 16.65 s | 1 to 12:30 |
+   | 18.65, 18.85, 19.1 s | 12, 11:45, 11:30 |
+   | 21.2, 21.45, 21.65, 21.85 s | 11, 10:30, 10, 9:45 |
+   | 23.85 s | 9:15 |
+   | 24.3 to 28.6 s | 9 to 8:50: it rests here while the front leg pushes long |
+   | 29.2, 32.1, 32.6, 33.1 s | 8:30, 8, 7:40, 8 |
+
+   So about **145 degrees in all, the same way round**: 90 in the push of the back leg, a rest along the wave, then the rest down the face.
+   Codex has 135, also counterclockwise.
+2. **The surfer's own way never turns back.** Against the water they go to the picture's left in every stretch I could follow, slowest at
+   the top (18.65 to 21.2 s) and quicker from 23.9 s.
+3. **Nine held stretches, not seven, and longer:** 6.8 to 8.7, 10.0 to 11.85, 12.8 to 14.65, 16.7 to 18.55, 19.2 to 21.05, 21.9 to 23.65, 26.5 to 28.35,
+   29.5 to 31.4 and 33.2 to 35.05 s: one for each caption after the first, about 16.6 s in all. The drawn arrows keep moving inside them, so sums of the whole
+   picture miss their first part. In the moving parts four of every five pictures are new: 24 source pictures a second.
+   How much it is slowed, I can't tell.
+4. **Facing the wave (frontside), left foot in front:** fairly sure. The lens is on the beach side, as the read says, and the surfer's back is to it with the
+   wave in front of them from 15 to 29 s.
+5. **The bottom turn does turn.** The nose is at about 8:30 at 5 s, 9 at 6.6 to 8.9 s, 10 at 10 to 12 s, 11 at 14.8 s and 1 o'clock by 15.9 s: about 135
+   degrees, clockwise, on the toe edge. The read calls it a roll because the board's nose is at the picture's border there.
+6. **The order of the parts is the lesson:** fold, look, push the legs long, turn the shoulders, set the edge, **back foot**, **front leg**, look down the wave,
+   fold. The weight goes to the back foot only after the edge is set, and the front leg's push follows it.
+
+**For the game:** the map to the controller and to the three flows is in the consult log's entry on clips 48 to 50 (2026-12-16), and what is
+missing is in `docs/research/movement-gaps.md` on `claude/ride-everything`.
