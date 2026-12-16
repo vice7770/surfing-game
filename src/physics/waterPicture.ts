@@ -768,6 +768,8 @@ export class WaterPictureController extends PredictiveController {
   private down = false;
   /** What is left of Snap, 0–1. */
   private carve = 0;
+  /** What Snap has of the command on the last tick, 0–1: today's balance's part, all in Snap and gone SNAP_BACK after it (read by `balanceKnees: 'off'`). */
+  get snapLeft(): number { return this.carve; }
   /** The speed through the water, followed, m/s; NaN before the first tick. */
   private pace = Number.NaN;
   /** The time without any turning, s, and how far the surfer counts as turning, 0–1. */

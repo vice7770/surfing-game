@@ -2310,7 +2310,8 @@ export interface AttachedRiderOptions {
   /**
    * **The balance doesn't bend the knees by itself** (`?balanceKnees=off`; `docs/research/stability/water-picture/BRIEF-5.md`, part C; for the owner's
    * pump, L2 held and R2 pulsed): the bend it asks for takes up the way that the player's Crouch and Compress need, and with it the second
-   * pump never reaches both stances. The arms still go out. Opt-in, off by default, pinned off for online rooms; the new rider only.
+   * pump never reaches both stances. The arms still go out. In Snap the knees come back, as far as Snap has the command: it is today's balance that rides
+   * there, and it was made with them. Opt-in, off by default, pinned off for online rooms; the new rider only.
    */
   balanceKnees?: 'off';
 }
@@ -2866,7 +2867,7 @@ export class AttachedRider {
   readonly riseGentle: boolean;
   /** Compress let go, for the knees (`kneeEnd: 'release'`); undefined by default. */
   private readonly kneeRelease?: KneeRelease;
-  /** The balance bends no knees by itself (`balanceKnees: 'off'`). */
+  /** The balance bends no knees by itself, but in Snap (`balanceKnees: 'off'`). */
   private readonly kneesOff: boolean;
   /**
    * Step 3.5g: the arm carriage channel (`armCarry`), **drawing only**. `'rest'` holds the rest carriage whatever the
@@ -6522,8 +6523,9 @@ export class AttachedRider {
       const room = stanceRoom(this.heldDepth, this.stanceReach);
       // Step 3.8a's diagnostic knob (`travelTo`; off by default, read by no address): the knee drop's reach.
       if (WOBBLE.travelTo >= 0) room.kneeTravel = Math.max(0, WOBBLE.travelTo - this.heldDepth);
-      // `balanceKnees: 'off'`: no way for the balance to bend them.
-      if (this.kneesOff) room.kneeTravel = 0;
+      // `balanceKnees: 'off'`: no way for the balance to bend them, but in Snap, where today's balance rides with its own: what is left of Snap
+      // in the command, which with `waterPicture` fades out over the half second after it.
+      if (this.kneesOff) room.kneeTravel *= this.waterBalance ? this.waterBalance.snapLeft : snap;
       // The hip near its range: across (the swing) or in pitch (`StandingBody`'s hip), whichever is nearer.
       // `kneeEnd`: the time the bend comes back over, shorter once Compress is let go. Off, the one it ships with.
       this.human.strategies(h, Math.max(Math.abs(this.swing.angle), Math.abs(this.standingBody.hip.angle)), room, this.kneeRelease?.step(h, this.compress));

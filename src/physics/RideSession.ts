@@ -325,7 +325,7 @@ export interface RideSessionOptions {
   standRise?: 'slow' | 'gentle';
   /** The knees let go with Compress (`AttachedRiderOptions.kneeEnd`) — the `?kneeEnd` dev switch. */
   kneeEnd?: 'release';
-  /** The balance bends no knees by itself (`AttachedRiderOptions.balanceKnees`) — the `?balanceKnees` dev switch. */
+  /** The balance bends no knees by itself, but in Snap (`AttachedRiderOptions.balanceKnees`) — the `?balanceKnees` dev switch. */
   balanceKnees?: 'off';
   /** Where the hydrostatic support points (step 3.3d; `BoardBodyOptions.buoyFrame`): 'hull' (the `?buoyFrame=hull` dev switch); by default the water-surface normal. */
   buoyFrame?: 'hull';

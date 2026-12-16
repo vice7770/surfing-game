@@ -2109,7 +2109,7 @@ export function kneeEndSwitch(search?: string): { kneeEnd?: 'release' } {
 
 /**
  * The `?balanceKnees=off` dev switch (`SurfZoneConfig.balanceKnees`; `docs/research/stability/water-picture/BRIEF-5.md`, part C): the balance
- * doesn't bend the knees by itself, so a pump has the whole way of Crouch and Compress. The arms stay. Only the one value, as written;
+ * doesn't bend the knees by itself, so a pump has the whole way of Crouch and Compress. The arms stay, and so do the knees in Snap. Only the one value, as written;
  * anything else, the knees as they ship. Nothing on the default rider.
  */
 export function balanceKneesSwitch(search?: string): { balanceKnees?: 'off' } {

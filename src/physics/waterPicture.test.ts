@@ -713,6 +713,41 @@ describe('the knees the balance leaves alone (`?balanceKnees=off`)', () => {
     expect(hard('off').arms).toBeGreaterThan(0.3);
   });
 
+  it("have their way back in Snap, as far as Snap has the command, and none in the other stances", () => {
+    // Crouch, Compress, half a second of Snap, Compress again: the knees' way at the end of each frame.
+    const ways = (options: AttachedRiderOptions): number[] => {
+      const board = new BoardBody();
+      board.place(new Vector3(0, board.shape.centerOfMass.y, 0), new Quaternion(), new Vector3(0, 0, 11));
+      const rider: Any = new AttachedRider(board.shape, { phase: 'standing', ...HIS, ...options });
+      board.attach(rider);
+      const strategies = rider.human.strategies.bind(rider.human);
+      let way = Number.NaN;
+      rider.human.strategies = (h: number, hip: number, room: Any, back: number): void => { way = room.kneeTravel; strategies(h, hip, room, back); };
+      return Array.from({ length: 130 }, (_, n) => {
+        Object.assign(rider, { crouch: n < 20 ? 1 : 0, compress: n >= 20 && (n < 40 || n >= 70) ? 1 : 0, snap: n >= 40 && n < 70 ? 1 : 0 });
+        board.step(STEP, new PlaneWater());
+        expect(rider.attached).toBe(true);
+        return way;
+      });
+    };
+    for (const waterPicture of ['plan', 'on', undefined] as const) {
+      const its = { ...(waterPicture ? { waterPicture } : {}) };
+      const full = ways(its);
+      const off = ways({ ...its, balanceKnees: 'off' });
+      const left = off.map((w, n) => { expect(full[n]).toBeGreaterThan(0.01); return w / full[n]; });
+      const name = waterPicture ?? 'today alone';
+      expect(left.slice(0, 40), name).toEqual(new Array(40).fill(0));
+      // The frame Snap goes in or comes out may still have the last tick's.
+      expect(left.slice(41, 70), name).toEqual(new Array(29).fill(1));
+      if (waterPicture) {
+        expect(left[84], name).toBeGreaterThan(0.4);
+        expect(left[84], name).toBeLessThan(0.6);
+        for (let n = 71; n < 102; n += 1) expect(left[n], name).toBeLessThanOrEqual(left[n - 1]);
+        expect(left.slice(102), name).toEqual(new Array(28).fill(0));
+      } else expect(left.slice(71), name).toEqual(new Array(59).fill(0));
+    }
+  });
+
   it('are as they ship with any other value', () => {
     const stance = (t: number): object => ({ compress: t >= 0.2 && t < 1.2 ? 1 : 0 });
     expect(ride({ ...HIS, balanceKnees: 'on' as Any }, stance).frames).toEqual(ride(HIS, stance).frames);

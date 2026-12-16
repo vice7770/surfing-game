@@ -679,7 +679,7 @@ export interface SurfZoneConfig {
    */
   kneeEnd?: 'release';
   /**
-   * `RideSessionOptions.balanceKnees` (`docs/research/stability/water-picture/BRIEF-5.md`): the balance doesn't bend the knees by itself, so the
+   * `RideSessionOptions.balanceKnees` (`docs/research/stability/water-picture/BRIEF-5.md`): but in Snap, the balance doesn't bend the knees by itself, so the
    * player's Crouch and Compress have their whole way. The `?balanceKnees` dev switch, opt-in, to ride; online rooms pin it off.
    */
   balanceKnees?: 'off';
