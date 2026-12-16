@@ -17,6 +17,11 @@ const DEG = 180 / Math.PI, STEP = 1 / 60;
 export interface Curved {
   /** The board's roll, deg, then at each the accelerations, deg/s^2, and the slip's rate, deg/s, toward the turn. Read between; held past the last. */
   at: number[]; roll?: number[]; lean?: number[]; turn?: number[]; slip?: number[];
+  /**
+   * The six ticks between the senses and now are gone through again with each tick's own picture, law and speed, the filter's step too. Without it all of them take this tick's, so where the speed the
+   * board feels jumps (the foam's edge), the whole forecast jumps with it at once (Codex, 2026-12-16).
+   */
+  replay?: boolean;
   /** The places it is used: the filter's step, the forecast, the aim. All three unless given. */
   use?: ('filter' | 'forecast' | 'aim')[];
   /** The law, in the table's place: each term's weight on the roll's, the lean's and the turn's acceleration (rad/s^2) and the slip's rate (rad/s). */
@@ -210,6 +215,10 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
   const p = controller as Any;
   for (const k of ['entry', 'turnFirst', 'tuning', 'calm', 'slipAim', 'turnWeights', 'feltLean']) if (p[k] !== undefined) throw new Error(`curved: the balance has ${k} on`);
   if (given.plan && !(given.safe && (given.law || given.depths) && !given.slopeOf)) throw new Error('curved: a plan needs the law and the aim followed up');
+  // `replay`: each tick's picture, law and speed, newest last.
+  type Ran = { phi: number[][]; gamma: number[][]; phiE: number[][]; gammaE: number[][]; cE: number[][]; l: number[][]; c: Curved; speed: number; share: number };
+  const ran: Ran[] = [];
+  if (given.replay && (given.slopeOf || !given.read)) throw new Error('curved: the replay needs the smoothed picture and no slope');
   /** The plan's place: the ten states it wants this tick. */
   let way: number[] | undefined;
   const use = c.use ?? ['filter', 'forecast', 'aim'];
@@ -219,6 +228,13 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
     if (given.down) { noses.push(downNow!()); while (noses.length > N + 1) noses.shift(); }
     c = lawAt(given, speed, depth, given.down ? Math.max(0, Math.min(1, noses[0] / given.down.full)) : 0);
     const share = c.depth === undefined ? 1 : Math.max(0, Math.min(1, (depth - c.depth + 0.05) / 0.05));
+    const asNow: Ran = { phi: d.phi, gamma: d.gamma, phiE: d.phiE, gammaE: d.gammaE, cE: d.cE, l: d.l, c, speed, share };
+    if (given.replay) {
+      const copy = (m: number[][]): number[][] => m.map((row) => row.slice());
+      ran.push({ phi: copy(d.phi), gamma: copy(d.gamma), phiE: copy(d.phiE), gammaE: copy(d.gammaE), cE: copy(d.cE), l: copy(d.l), c, speed, share }); while (ran.length > N + 2) ran.shift();
+    }
+    /** The picture of `k` ticks ago, or this tick's. */
+    const then = (k: number): Ran => (given.replay && ran.length > k ? ran[ran.length - 1 - k] : asNow);
     if (this.estimate.length !== ne) this.estimate = new Array<number>(ne).fill(0);
     this.senses.push(sense.slice());
     if (this.senses.length > N + 1) this.senses.shift();
@@ -236,18 +252,18 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
       const yk = this.senses[this.senses.length - 1 - N] as number[];
       const old = this.commands.length > N ? this.commands[this.commands.length - 1 - N] : [0, 0];
       const wet = given.slopeOf ? into(e, t1, tiltRate) : e;
-      const out = use.includes('filter') ? missing(c, wet, speed, share) : undefined;
+      const f = then(N + 1), out = use.includes('filter') ? missing(f.c, wet, f.speed, f.share) : undefined;
       let pred = new Array<number>(ne);
       for (let i = 0; i < ne; i += 1) {
-        let s = d.gammaE[i][0] * old[0] + d.gammaE[i][1] * old[1];
-        for (let j = 0; j < ne; j += 1) s += d.phiE[i][j] * wet[j];
+        let s = f.gammaE[i][0] * old[0] + f.gammaE[i][1] * old[1];
+        for (let j = 0; j < ne; j += 1) s += f.phiE[i][j] * wet[j];
         if (out && i < n) s += out[i];
         pred[i] = s;
       }
       if (given.slopeOf) pred = outOf(pred, t1, tiltRate);
       const innov = new Array<number>(q);
-      for (let i = 0; i < q; i += 1) { let s = yk[i]; for (let j = 0; j < ne; j += 1) s -= d.cE[i][j] * pred[j]; innov[i] = s; }
-      for (let i = 0; i < ne; i += 1) { let s = pred[i]; for (let j = 0; j < q; j += 1) s += d.l[i][j] * innov[j]; e[i] = s; }
+      for (let i = 0; i < q; i += 1) { let s = yk[i]; for (let j = 0; j < ne; j += 1) s -= f.cE[i][j] * pred[j]; innov[i] = s; }
+      for (let i = 0; i < ne; i += 1) { let s = pred[i]; for (let j = 0; j < q; j += 1) s += f.l[i][j] * innov[j]; e[i] = s; }
     }
     if (given.sure && this.senses.length > N) {
       const y = this.senses[this.senses.length - 1 - N] as number[], old = this.commands.length > N ? this.commands[this.commands.length - 1 - N] : [0, 0];
@@ -269,8 +285,8 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
       let a = e.slice(0, n), z = e.slice(0, n);
       for (let jj = 0; jj < N; jj += 1) {
         const t = t0 + tiltRate * STEP * jj, w = given.slopeOf ? into(a, t, tiltRate) : a;
-        const uc = back(N - jj), m = missing(c, w, speed, share);
-        const on = (x: number[]): number[] => (d.phi as number[][]).map((row, i) => { let s = d.gamma[i][0] * (uc[0] + b0) + d.gamma[i][1] * (uc[1] + b1); for (let j = 0; j < n; j += 1) s += row[j] * x[j]; return s; });
+        const g = then(N - jj), uc = back(N - jj), m = missing(g.c, w, g.speed, g.share);
+        const on = (x: number[]): number[] => g.phi.map((row, i) => { let s = g.gamma[i][0] * (uc[0] + b0) + g.gamma[i][1] * (uc[1] + b1); for (let j = 0; j < n; j += 1) s += row[j] * x[j]; return s; });
         a = on(w).map((v, i) => v + m[i]); z = on(z);
         if (given.slopeOf) a = outOf(a, t, tiltRate);
       }

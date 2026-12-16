@@ -120,6 +120,8 @@ export class Pulses {
       ru: p.reference.u.map((q: number) => sig(q)), b: p.bias.map((q: number) => sig(q)), raw: p.raw.map((q: number) => sig(q, 7)), u: p.sent.map((q: number) => sig(q, 7)),
       ...(this.plan.truth ? { w: b.world } : {}),
       ...(this.plan.yaw ? { y: Object.fromEntries(Object.entries(session.board.yaw as Record<string, number>).map(([k, q]) => [k, sig(q)])), hand: [session.rider.handSide, sig(session.rider.handYaw), ...Array.from(session.rider.handLoad as ArrayLike<number>, (q) => sig(q)), sig(session.rider.compressAsked), sig(session.rider.handGap ?? 9)] } : {}),
+      // What the feet really press with: the contact's own push along the body this step, in body weights (the last substep's and the step's most), and where it presses, m from the board's middle line (+ the surfer's left) and along.
+      ...(this.plan.forces ? { ct: [sig(session.rider.captureLoad), sig(session.rider.contact.load), sig(session.rider.contact.centreOfPressure.x), sig(session.rider.contact.centreOfPressure.z)] } : {}),
       ...(this.plan.forces ? { f: Object.fromEntries(Object.entries(session.board.forces as Record<string, { x: number; y: number; z: number }>).map(([k, q]) => [k, [sig(q.x), sig(q.y), sig(q.z)]])) } : {}),
       ...(this.plan.matrices ? { phi: p.kept.phi.map((row: number[]) => row.map((q) => sig(q, 6))), gam: p.kept.gamma.map((row: number[]) => row.map((q) => sig(q, 6))), k: p.kept.k.map((row: number[]) => row.map((q) => sig(q, 6))) } : {}),
     });

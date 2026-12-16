@@ -1943,6 +1943,27 @@ One arm, `Nset12` (in Compress it is `Bset12`), against the same balance without
 - **Against today's game on Practice standing tall** (88 turns and climbs) the two changes together are level in falls, 30 → 29, and ride on longer, 3.45 → 3.94 s in the mean. Medium 23 → 15.
 - **It passes, so it goes to the port's builder** with the new balance standing tall (section 33) and the pump's knees (section 35): [order 4](../water-picture/BRIEF-4.md) on `claude/water-picture`, as three switches of their own, each off by default.
 
+### How light the feet really get (11:14 UTC): a correction of the two readings above
+
+**What was wrong.** The newtons above and "the two part" come from `LEGROW`, the leg's own spring before the step is solved. That is not what the feet press with. The orchestration found this on its own rides, and the recorder now writes the contact's own push along the body (`captureLoad`) and the place where it presses (`contact.centreOfPressure`), step by step (`ct` in `pulse.ts`, bundle `policyP14`, readers `feet.py` and `feetpair.py`).
+
+**The same rides side by side:** standing tall, steering from 0.1 s, seas 1 and 3, 48 rides an arm. 27 fall in the first second with today's game. 19 of them, on six waves, ride past 2 s with `Nset12`. The middle of those 19:
+
+| after the stand | today's rise: push, body weights | presses, cm from the board's middle line | the two multiplied | `Nset12`: push | presses | multiplied |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0.2 to 0.3 s | 1.31 | 1.5 | 2.1 | 1.17 | 1.8 | 2.2 |
+| 0.4 to 0.5 s | 0.91 | 5.4 | 4.9 | 0.97 | 6.4 | 6.2 |
+| 0.5 to 0.6 s | **0.56** | **10.2** | 5.7 | 0.89 | 8.0 | 6.9 |
+| 0.6 to 0.7 s | **0.28** | **13.0, the edge of the soles** | 3.5 | 0.81 | 9.2 | 7.4 |
+| 0.9 to 1.0 s | gone | | | 1.13 | 8.2 | 8.6 |
+
+- **The feet do get light, but not empty:** half the weight at half a second, a quarter a tenth later. I wrote "30 N" and "the feet carry almost nothing", and that is too strong.
+- **What ends the ride is the edge of the soles.** The roll moment the feet can make is the push times at most 0.13 m. A lean of 16° needs about 7 cm x body weight there (the right-hand columns). With half the weight the pressure has to go 10 to 13 cm out for it, and at the edge there is no more. In 23 of the 27 falls it is there in the last 0.2 s.
+- **The slower rise works for that reason:** the feet keep 0.8 to 0.9 of the weight through the same half second, and the pressure stays 8 to 10 cm out.
+- **Light feet alone don't throw anybody:** 15 rides go on with today's rise, and their feet get down to 0.27 to 0.69 of the weight too (middle ride 0.46). Those surfers aren't leaning yet.
+- The orchestration reads 0.56 to 0.74 at the least in its own rides. In these, standing tall, the least is lower with today's rise (0.18 in the tenth before the fall) and the same with the slower one (0.56 to 0.85 over the 34 rides that go on).
+- What stands: the tables of falls, the arms' verdicts, and that the knees' own bend is not the cause.
+
 ## 35. Vicente's pump on the new balance (registered 07:26 UTC, before any ride with this drive)
 
 His pump (rule 22) holds L2 and pulses R2: Crouch, Compress, Crouch. In today's game the second pump stops halfway up. `claude/pump-rise` found why (letting R2 go does not end the push of the quicker turn back, and the strained balance holds the knees bent) and built the first half of a cure, `?dipEnd=release`, which missed its lines and stays off. Its last line of advice:
@@ -2188,10 +2209,58 @@ In `_ht` it turns the upper body, and the board feels it through the legs. **Wha
 | --- | --- | --- | --- | --- | --- | --- |
 | Practice 2, 6 waves | 4.79 / 3.73; 6 of 12 | 3.71 / 3.79; 9 | 3.88 / 3.98; 8 | 3.74 / 3.74; 10 | 4.14 / 3.62; 7 | 4.41 / 4.50; 4 |
 | Medium 1, 4 waves | 4.95 / 4.15; 2 of 8 | 4.28 / 4.10; 4 | | | 4.63 / 4.04; 3 | 4.90 / 4.87; 0 |
-| Practice 1, 5 waves | 4.38 / 3.50; 7 of 10 | 3.49 / 3.55; 10 | | | 3.79 / 3.45; 8 | riding |
+| Practice 1, 5 waves | 4.38 / 3.50; 7 of 10 | 3.49 / 3.55; 10 | | | 3.79 / 3.45; 8 | 4.07 / 4.08; 4 |
 | Practice 2 and Medium 1, today's balance | 4.51 / 3.70; 10 of 20 | 4.06 / 4.05; 12 | | | 4.43 / 3.88; 10 | 4.14 / 4.15; 9 |
 
 - **Point 1 is met: it is the hand.** Without it the two sides are within 0.1 s of each other on every set.
 - **Point 2 is missed, and the other way round: the hand doesn't cost falls, it saves them on the side where it touches.** Dry, 23 of 30 run away; as it is, 15. My expectation was wrong.
 - It is the twist that saves them: with the push alone (`_hq`) the rides are as short as dry. Through the body (`_ht`) about a third of it is left.
 - **`_hb` does what I registered, with the new balance:** 4.61 / 4.65 s on the two sets and 4 of 20 run away (8 as it is), +0.25 s thrown across, the turn back 2.5° further, no other group shorter. With today's balance it only evens the sides.
+
+**How far the hand hangs over the water (10:50 UTC; Practice 2, waves 5 and 8, `B0ta`, `tools/handgap.py`; the rides with the recorder on are the same).** From the moment the hand reaches, at 10° of lean:
+
+| | over the water, the middle step (a tenth / nine tenths) | touches | twist, push in the mean |
+| --- | --- | --- | --- |
+| facing the wave, the rear arm | 5.2 cm (0 / 8.5) | 27 % of the time | 2.8 N·m, 7 N |
+| facing away, the leading arm | **12.7 cm** (5.2 / 13.9) | **6 %** | 0.2 N·m, 1 N |
+| `_hb`, facing away | 4.1 cm (0 / 7.4) | 30 % | 3.1 N·m, 8 N |
+| `_hw`, either side | 0 cm | 100 % | 25.9 N·m, 55 N |
+
+So as it is the hand hardly ever touches in a turn that goes well. It comes down when the lean gets too deep, and its drag then turns the board under the body. That is the whole of the weak side: the leading hand has 7.5 cm more to go.
+
+**`_hw` is out.** The hand is in the water from 10° of lean on. It holds the surfer up like a crutch, and the turn pays: thrown across 4.19 / 4.15 s on Practice 2 (4.79 / 3.73 as it is), 1 s turns 0.22 s shorter and 13° less round at 1.5 s, 2 s turns 18° less round at 2 s, climbs 0.36 s shorter.
+
+**A seventh arm, `_hl`, registered 10:50 UTC before any of its rides: the leading hand 7.5 cm lower,** at its own arm's place, so that it hangs as far over the water as the rear one does. The rear hand stays as it is. This is the version a surfer could do.
+**What I expect:** left first as `B0ta` (the rear hand is the same), right first within 0.3 s of it, 5 or fewer of 20 run away on Practice 2 and Medium 1 (8 as it is), and no turn more than 2° less round. If it holds, it goes on to the other sets and Big in place of `_hb`.
+
+**The answer on the small waves (11:03 UTC; Medium 1, Practice 1 and 2, 15 waves, 30 rides thrown across an arm, `B0ta`):**
+
+| | left first / right first | run away | thrown across, longer by | the turn back |
+| --- | --- | --- | --- | --- |
+| as it is | 4.70 / 3.77 s | 15 of 30 | | |
+| `_hd` dry | 3.79 / 3.79 | 23 | −0.44 s | −1.9° |
+| `_hb` trailing on both sides | 4.43 / 4.46 | **8** | +0.21 | +2.6 |
+| `_hl` the leading hand 7.5 cm lower | 4.37 / 4.16 | **10** | +0.03 | +1.5 |
+| as it is, today's balance | 4.47 / 3.57 | 15 | | |
+
+- **`_hl` does what I registered, but for one line:** right first comes within 0.21 s of left first, 5 of 20 run away on Practice 2 and Medium 1, no turn changes by more than 0.1°. But left first gets 0.33 s shorter, where I expected no change: the first of its two turns is the one with the leading hand, so the ride is another one by the time it is thrown across.
+- **A hand on both sides halves the run-aways and hardly lengthens the rides.** 29 of the 30 still end off balance with `_hb` and 28 with `_hl`, as 29 do with the hand as it is: some fall in another way. On the 1 s turns, the 2 s turns and the climbs it does nothing (0.07 s at most).
+- **Medium 3 (11:15 UTC, 6 waves more) says the same.** All four sets, 42 rides thrown across: 19 run away as it is, 29 dry, 11 with `_hb`; `_hb` is 0.20 s longer and 41 of 42 end off balance (40 as it is). With today's balance 20 run away as it is. The Big seas are not ridden with a hand arm: the question is answered without them.
+- **So the hand is not the cure for the small waves, and it gets no switch of its own.** What it shows is the cure's shape: a push that turns the board under the body when the lean gets too deep. The balance could make it itself, with the trunk, if it saw the run-away coming. The hand stays for later, as a part of the balance's plan that its forecast knows about (Codex's condition).
+
+## 40. The forecast gone through with each tick's own picture (registered 10:56 UTC, before any of its rides)
+
+**Where it comes from.** Codex (2026-12-16) read the port: the forecast over the 0.1 s the senses are late runs its six ticks with this tick's speed, picture and law for all six, the filter's step too. Where the speed the board feels jumps, as at the foam's edge, the whole forecast jumps with it at once, though five of those six ticks were ridden at the old speed. That is so in the bench too (`curved.ts`).
+
+**Where the new balance falls early and today's does not.** Of the 448 turns and climbs on ten Big seas, 14 rides fall within 2 s with `B0ta` and not with today's game, all on three waves: sea 3 wave 10 (5 rides), sea 8 wave 4 (1) and sea 10 wave 1 (8). The stability report's one lost ride with `on`, sea 3 wave 10 to the right in Compress, is there too. On them the foam's edge passes under the board in the first 2 s.
+
+**The arm, `B0ta_rp` (`replay` in `curved.ts`):** each tick keeps its picture, its law and its speed, and the filter's step and the forecast's six take their own. The aim and the gains stay this tick's. Nothing else changes.
+
+**It goes on if,** on the 448 turns and climbs in Compress (seas 1 to 10):
+
+1. at least 7 of those 14 rides no longer fall within 2 s;
+2. falls before 2 s and balance falls together are no more than `B0ta`'s 123;
+3. the 1 s turn is no more than 1° behind `B0ta`'s at 1.0 and 1.5 s after the stick;
+4. no ride that lasts with `B0ta` falls, beyond 2.
+
+**What I expect:** line 2 and 3 easily, since the speed changes by about 0.15 m/s in 0.1 s on most rides. Line 1 is open: the aim and the gains still jump, and the foam really does take half the lift.

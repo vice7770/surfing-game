@@ -49,7 +49,7 @@
  *  - `ownDrop`: the knees' bend the balance asks for by itself (`HumanBalance.strategies`). `'off'`: none. A number: the legs let the body fall no faster than leaves this share of its
  *    weight on the feet, and what the rise from the landing crouch already takes off at its end counts. The game limits the bend alone, to 6 m/s² ("so the feet stay loaded").
  *  - `hand`: the inside hand, which reaches for the water by itself with Compress held and 10 degrees of lean (`AttachedRider.standingHand`); the player's own hand in the wave is untouched. `'dry'`: it stays out.
- *    `'back'`: it trails 0.3 m toward the tail on both sides; `'down'`: at its own arm's place (the leading arm toward the nose, the rear one toward the tail) and 0.15 m lower; `'asis'`: nothing changes, for the recorder.
+ *    `'back'`: it trails 0.3 m toward the tail on both sides; `'down'`: at its own arm's place (the leading arm toward the nose, the rear one toward the tail) and 0.15 m lower; `'level'`: the leading arm's hand 0.075 m lower, so that both hang as far over the water; `'asis'`: nothing changes, for the recorder.
  *    `'even'`: it reaches straight out from the shoulder on both sides, in place of 0.3 m toward the tail on one and toward the nose on the other. `'quiet'`: its push on the body stays and its twist doesn't.
  *    `'trunk'`: its twist turns the upper body, which the arm hangs on, and reaches the board through the legs (`twistBody`); the game gives it straight to the board.
  * Every added gain acts on what the balance already reads, its forecast less its aim: no push comes from outside the balance.
@@ -86,7 +86,7 @@ export interface Policy {
   settle?: number;
   ownDrop?: 'off' | number;
   kneeFree?: number;
-  hand?: 'dry' | 'even' | 'back' | 'down' | 'asis' | 'quiet' | 'trunk';
+  hand?: 'dry' | 'even' | 'back' | 'down' | 'level' | 'asis' | 'quiet' | 'trunk';
 }
 
 const DEG = 180 / Math.PI;
@@ -122,10 +122,11 @@ export function attachPolicy(rider: object, policy: Policy): void {
       const body = this.twistBody;
       if (how === 'dry') return;
       if (how === 'even' || how === 'back') Object.defineProperty(this, 'stanceSign', { configurable: true, get: () => (how === 'even' ? 0 : -this.handSide) });
-      if (how === 'down') {
-        // The upper body bends further over (about 16°): the hand 0.15 m lower at its own arm's place; it still touches rather than plunges.
+      if (how === 'down' || (how === 'level' && this.handSide * this.stanceSign > 0)) {
+        // `'down'`: the upper body bends about 16° further over, either hand 0.15 m lower at its own arm's place. `'level'`: the leading hand alone, 0.075 m lower, so that
+        // it hangs as far over the water as the rear one does. Both still touch rather than plunge.
         const own = rd.partPosition as (...q: unknown[]) => Any;
-        this.partPosition = function (...q: unknown[]): Any { delete rd.partPosition; const at = own.apply(rd, q); at.y -= 0.15; return at; };
+        this.partPosition = function (...q: unknown[]): Any { delete rd.partPosition; const at = own.apply(rd, q); at.y -= how === 'level' ? 0.075 : 0.15; return at; };
       }
       reach.apply(this, args);
       // For the recorder: how far over the water the hand's own place is, m (0: it touches).

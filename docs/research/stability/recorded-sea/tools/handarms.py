@@ -1,4 +1,4 @@
-"""handarms.py <seas+…>: section 39's reading: each balance with the hand as it is, dry (_hd), even (_he), quiet (_hq), through the body (_ht), trailing on both sides (_hb), on the seas that are in."""
+"""handarms.py <seas+…>: section 39's reading: each balance with the hand as it is, dry (_hd), even (_he), quiet (_hq), through the body (_ht), trailing on both sides (_hb), further down at its own arm's place (_hw), the leading hand alone 7.5 cm lower (_hl), on the seas that are in."""
 import os,sys,statistics as st
 sys.dont_write_bytecode=True
 src=open('lr/harm.py').read().split("G=('T1','T2','C')")[0]
@@ -24,7 +24,7 @@ def get(roots,arm,seas,gs):
 def base(arm,seas): return get(['lsm','slm','slp','slb','nvm','nvp','sl','sfx'] if any(s>100 for s in seas) else ['slb','sl','luf','cal'],arm,seas,('T1','T2','C','S'))
 for b in ('zero','B0ta'):
     B=base(b,SEAS); print(f'== {b}: {len(B)} rides on seas {SEAS}')
-    for t,nm in ((None,'as it is'),('_hd','dry'),('_he','even'),('_hq','quiet'),('_ht','trunk'),('_hb','back')):
+    for t,nm in ((None,'as it is'),('_hd','dry'),('_he','even'),('_hq','quiet'),('_ht','trunk'),('_hb','back'),('_hw','down'),('_hl','level')):
         A=B if t is None else get(['hand'],b+t,SEAS,('T1','T2','C','S'))
         if not A: print('   ',nm,'not in'); continue
         ks=[k for k in A if k in B]; out=[]
