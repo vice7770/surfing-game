@@ -2009,3 +2009,50 @@ Handoff rule 9 (2026-11-29, "Half the falls") has four lines for a design that i
 - Line 3 cannot be met by any design that changes every ride from its first lean on: the rides part, and single ones move both ways. That is my reading and not a reason to call it met. Vicente chose the line, so it is said with the offer.
 - **Standing tall,** which is not offered: of the 2 turns that last today 1 falls and 11 more last (with the slower rise 1 and 7); of the 10 steering rides that last 5 fall and 16 more last.
 
+## 37. The stick thrown across on the small waves: the one place where the new balance still runs away at speed (registered 08:23 UTC, before the recordings are read)
+
+**What the rides already there say [M].** A run-away here: the lean passes 50° before the ride ends and last passed 35° at 5 m/s or more (under that the board has stopped). Compress, rides that run away (`tools/past50.py`):
+
+| | Big: today → `B0ta` | Medium 1, 3: today (sea 3 alone) → `B0ta` | Practice 1, 2: today (sea 2 alone) → `B0ta` |
+| --- | --- | --- | --- |
+| the stick thrown across (1 s one way, 1 s the other) | 3 → 3 of 112 | 5 of 12 → **6 of 20** | 7 of 12 → **13 of 22** |
+| 1 s turns | 2 → 1 of 112 | 3 of 12 → 0 of 20 | 0 of 12 → 0 of 22 |
+| 2 s turns | 29 → 15 of 112 | 6 of 12 → 1 of 20 | 5 of 12 → 0 of 22 |
+| climbs | 50 → 7 of 112 | 7 of 12 → 1 of 20 | 7 of 12 → 1 of 22 |
+
+- On the small waves the board is at 7 to 8 m/s when the body comes across. With `B0ta` the lean goes from −20 to +25° in 0.4 s and the roll only keeps up with it; 35° is asked, 38 to 50° come, and the body goes on.
+- **With senses of now** (the orchestration's `Q0`, read from its rides on Medium) none of the 20 run away and they last 5.07 s in the mean, `B0ta`'s 4.08. There the roll leads the lean by 5° as the body passes upright, and the lean slows from 110 to 40°/s.
+- So it is the guess of the present again, over the 0.1 s the senses are late, at a speed the laws have seen little of: they are fitted on the rides of Big seas 1 to 3.
+
+**The question.** Is the guess worse at the crossing on a small wave than on a Big one, and does a law that has seen small waves guess better?
+
+**What is recorded:** `B0ta` and today's balance, T1, T2 and C, Practice 1 and 2 and Medium 1 and 3, with every step's ten states, the picture's matrices and the commands (`pulse/long.json`).
+
+**How it is judged, offline first.** The size of the miss 0.1 s ahead, from the true state and the real commands (`jlaw.mjs`), in the 0.5 s after the stick is thrown across. The same terms and the same set for slow boards, fitted on the old rides with Practice 1 and Medium 3 beside them. It rides only if
+1. on Practice 2 and Medium 1, which it has not seen, the miss of the lean's rate and of the roll falls by a fifth or more at the crossing;
+2. on Big sea 4 no state's miss grows by more than 3 %.
+
+**Then the rides:** Practice 2 and Medium 1 first (the thrown-across rides that run away from 8 to 4 or fewer of 20: 6 of 12 and 2 of 8 now), then Big 4 and 6 to 10 with the lines of section 29.
+
+**What I expect.** The law alone takes a quarter to a third of the miss at the crossing away, and the run-aways drop by a third, not a half: the wave's own push in that tenth stays unknown.
+
+## 38. Where the rides still end, on the waves that carry the surfer (08:28 UTC, counted on rides already there)
+
+On 12 of the 56 Big waves a surfer riding straight falls within 2 s too (section 33's `goodwaves.py`). Without them, by the speed through the water half a second before the end (`tools/whatsleft.py`). Standing tall is `N35h` with the slower rise.
+
+| waves that carry, Big | rides | mean | before 1 s | 1 to 2 s | at 6 m/s or more | at 5 to 6 | at 4 to 5 | under 4 | up after 8 s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| the surfer who steers, Compress: today | 176 | 4.76 s | 4 | 17 | 56 | 14 | 21 | 47 | 17 (10 %) |
+| … `B0ta` | 176 | **6.51 s** | 2 | 15 | 16 | 4 | 6 | 36 | **97 (55 %)** |
+| … standing tall: today | 176 | 2.13 s | 89 | 28 | 32 | 4 | 3 | 10 | 10 (6 %) |
+| … standing tall: new | 176 | **5.70 s** | 6 | 10 | 14 | 31 | 25 | 56 | **34 (19 %)** |
+| turns and climbs, Compress: today | 352 | 5.28 s | 0 | 4 | 77 | 41 | 61 | 152 | 17 |
+| … `B0ta` | 352 | 5.82 s | 0 | 17 | 21 | 37 | 76 | 162 | 39 |
+| turns and climbs, standing tall, seas 4 to 10: today | 224 | 4.38 s | 8 | 4 | 94 | 18 | 24 | 74 | 2 |
+| … new | 224 | 5.23 s | 8 | 1 | 38 | 39 | 45 | 85 | 8 |
+
+- **Falls with speed under the board are the small part now.** The surfer who steers in Compress falls before 2 s or at 6 m/s and more on 19 % of these rides (44 % today). What ends most rides is the board running out of speed, and in the turns and climbs nobody steers after the turn, so the wave goes past by itself.
+- **The 16 falls at 6 m/s and more of the steering surfer come at the same moment with every balance [M].** Eight designs (`H1` to `Skta`) fall within half a second of each other on most of them. The surfer runs along the wave, 50 to 60° off straight in, nearly upright (4 to 10° of lean) with the stick at rest. Then the speed through the water drops by 2 to 3 m/s in half a second, the slope under the board goes
+  from 3 to 12°, and the board rolls up toward the wave with the body after it, 5 to 45° in a third of a second.
+- **I take it for the whitewater catching the board from the side [I].** In the one recording that reaches that moment (sea 5, wave 15) the water under the board goes from 0.4 to 6.3 m/s toward the beach in 0.8 s. Short recordings of seas 2, 3, 4 and 10 are in the queue to say so or not. If it is, it's no fault of the balance: a real surfer points straight in before the foam arrives, or is thrown as well.
+
