@@ -32,6 +32,9 @@
 //  (14) His pump, twice, `pump:left|right` (`&only=P`): R2 alone, R2 let go while the board goes up and pressed again as it goes down. `pumpcrouch:left|right`: the same with L2 held the whole ride, so the legs go from
 //       Crouch to Compress and back (the deeper stance counts, `bothHeld=deeper`). The stick and the triggers are the movement score's (`../move-score/moves.ts` on claude/move-score), from 1.0 s after the stand, 1.05 s a pump.
 //  (15) `waterPicture`, `standRise`, `kneeEnd` and `dipEnd` in `RIDER_KEYS`, so a variant's address brings them to the rider where the game has them (the port's check against this bench).
+//  (16) `LENS_FROM=<a log of the lenses>` lays the recorded sea's own foam lenses through the roller each step (`lensLog.ts`; `LENS_LOG` writes such a log from a live sea), so `?foamLayer=steady` (claude/foam-steps, which this bench needs for it)
+//       can be ridden on the recorded seas. `LENSROW=on` writes the layer under the board, `POP_AT=<wave>:<s>` presses stand-up at a time, `PRONEROW` prints the lying rider.
+//  (17) `TURN_TRIM=<-1..1>`: the trim held while the stick steers.
 //   With none of these set, nothing is recorded or read and the probe is the felt-lean round's.
 // The felt-lean round (felt-lean/REGISTRATION.md): a copy of `../deep-turn/carve-probe-dt.ts` (round B's, left untouched)
 //   with these changes and nothing else. Read only: no hand, nothing written into the game.
@@ -637,6 +640,8 @@ import { Linear, answered, preOf, rowOf } from './linear';
 import { Knocks } from './knock';
 import { Explore } from './explore';
 import { attachPolicy, pacePolicy, type Policy } from './policy';
+import { LensLogger, LensReplay } from './lensLog';
+import { readdirSync as lsLens } from 'node:fs';
 import { untold } from './told';
 import { Pulses, type PulsePlan } from './pulse';
 import { forkOf } from './fork';
@@ -846,6 +851,7 @@ function waterUnder(session: Any, water: Any): Record<string, unknown> {
     yaw: led(b.yaw, -1), pitch: led(b.pitch, 1), drag: Object.fromEntries(['pressure', 'friction', 'fins', 'addedMass', 'radiation', 'buoyancy', 'rails', 'suction'].map((k) => [k, ahead(b.forces[k], y)]).filter(([, v]) => v !== 0)), at: { liftAt: n(b.pitchCentres.liftAt), lift: n(b.pitchCentres.lift, 0), feetAt: n(b.pitchCentres.feetAt), feet: n(b.pitchCentres.feet, 0), aft: n(b.pitchCentres.wetAft), fore: n(b.pitchCentres.wetFore), attack: n(b.pitchCentres.attack, 1) } };
 }
 
+const TURN_TRIM = Number(process.env.TURN_TRIM ?? 0);
 function trimOf(script: Script, standing: boolean, since: number, session: RideSession, water: SurfWater): number {
   if (!standing || since < 0 || script.trim !== 'release') return 0;
   if (released.has(session)) return 0;
@@ -2105,6 +2111,16 @@ function organicMode(): void {
   const RIDE_SEA = process.env.RIDE_SEA;
   if (REC_SEA && RIDE_SEA) throw new Error('REC_SEA or RIDE_SEA, not both');
   const sim = new SurfZoneSimulation(config, RIDE_SEA ? 'warm' : 'spun-up');
+  if (process.env.LENS_LOG) {
+    const from = process.env.LENS_WINDOWS!;
+    const windows = lsLens(from).filter((f) => f.endsWith('.json')).map((f) => { const fr = JSON.parse(readFileSync(`${from}/${f}`, 'utf8')).frames; return [fr[0].t - 4, fr[fr.length - 1].t]; });
+    const log = new LensLogger(sim, process.env.LENS_LOG);
+    const stop = Math.max(...windows.map((w) => w[1]));
+    while (sim.solver.time < stop) { sim.step(STEP); const t = sim.solver.time; if (windows.some((w) => t >= w[0] - 1e-9 && t <= w[1] + 1e-9)) log.frame(); }
+    log.close();
+    process.stdout.write('lens log done\n');
+    return;
+  }
   const physical = PhysicalSurfWater.forSimulation(sim, undefined, 1);
   let replay: SeaReplay | undefined;
   let outside = 0;
@@ -3018,6 +3034,29 @@ function organicMode(): void {
   const slims = new Map<Rider, Slim>();
   interface Slim { st: (number | null)[]; h: (number | null)[]; r: (number | null)[]; b: (number | null)[]; v: (number | null)[]; q: (number | null)[]; cm?: number[]; ch?: number[]; ah?: (number | null)[]; sl?: (number | null)[]; px?: (number | null)[]; pz?: (number | null)[]; ld?: (number | null)[]; an?: (number | null)[]; tw?: (number | null)[]; as?: (number | null)[]; cp?: (number | null)[][]; phys?: number[][]; lf?: (number | null)[]; fo?: (number | null)[]; rk?: (number | null)[]; kn?: (number | null)[]; kk?: (number | null)[][] }
   const placeSample = createWaterSample();
+  // The foam-steps round: the layer under the board each step (`LENSROW=on`), and at a jump both steps' lenses in the two columns beside it.
+  const LENSROW = process.env.LENSROW === 'on';
+  const lensPoint: Any = { thickness: 0, rise: 0, g: 0, flowX: 0, flowZ: 0, xi: 0 };
+  const lensBefore = new WeakMap<object, Any>();
+  const R4 = (v: number) => (v === v ? Math.round(v * 1e4) / 1e4 : null);
+  const lensRow = (rider: Rider, x: Any, v: number): void => {
+    const ro = (sim as Any).roller, b = rider.session.board, nx = sim.solver.nx, p = b.position;
+    const has = ro.lensAt(p.x, p.z, lensPoint);
+    const t = has ? lensPoint.thickness : 0;
+    const gx = (p.x - sim.solver.xCenters[0]) / sim.solver.dx, i0 = Math.min(nx - 2, Math.max(0, Math.floor(gx)));
+    const lenses: Any[] = [], table: Any[] = [];
+    for (let c = i0; c < i0 + 2; c += 1) for (let sl = 0; sl < 4; sl += 1) {
+      const l = sl * nx + c, o = l * 8;
+      if (ro.state[l] !== 0) lenses.push({ c: c - i0, sl, id: ro.wave[l], st: ro.state[l], g: R4(ro.scale[l]), dg: R4(ro.drawnScale[l]), L: R4(ro.length[l]), dL: R4(ro.drawnLength[l]), z: R4(ro.crest[l]), H: R4(ro.height[l]), f: ro.found[l], F2: R4(ro.froude2[l]), B: R4(ro.strength[l]), nz: R4(ro.normalZ[l]), toe: R4(ro.toe[l]), b: R4(ro.birth[l]), tr: R4(ro.travel[l]), h1: R4(ro.troughDepth[l]), c_: R4(ro.speed[l]), seat: ro.drawnScale[l] >= 0 ? ro.runSlot[ro.lensRun[l]] : null });
+      if (ro.table[o + 2] > 0) table.push({ c: c - i0, s: sl, id: ro.tableWaves[l], z: R4(ro.table[o]), L: R4(ro.table[o + 1]), g: R4(ro.table[o + 2]), tc: R4(ro.table[o + 3]), vz: R4(ro.table[o + 5]), vx: R4(ro.table[o + 4]) });
+    }
+    const depth = ro.depthAt(p.x, p.z);
+    const now = { sea: R4(sim.solver.time), x: R4(p.x), z: R4(p.z), y: R4(p.y), su: R4(water.surfaceAt(p.x, p.z)), tx: R4(gx - i0), i0, t: R4(t), g: has ? R4(lensPoint.g) : 0, xi: has ? R4(lensPoint.xi) : null, d: R4(depth), v: R4(v), lenses, table };
+    (x.lt ??= []).push(R4(t)); (x.lg ??= []).push(has ? R4(lensPoint.g) : 0); (x.lx ??= []).push(has ? R4(lensPoint.xi) : null); (x.im ??= []).push(R4((now.su as number) - p.y));
+    const was = lensBefore.get(rider);
+    if (was && (Math.abs(t - (was.t ?? 0)) >= 0.02 || Math.abs(v - was.v) >= 0.4)) (x.jump ??= []).push({ k: x.v.length - 1, was, now });
+    lensBefore.set(rider, now);
+  };
   const slimStep = (rider: Rider, steer: number, frame: WaveFrame): void => {
     const rd = rider.session.rider as Any, board = rider.session.board;
     let x = slims.get(rider);
@@ -3031,6 +3070,7 @@ function organicMode(): void {
     x.v.push(r(vThrough(board, water).vW, 3));
     x.q.push(r(rd.balanceReserve, 3));
     x.st.push(r(steer, 3));
+    if (LENSROW) lensRow(rider, x as Any, x.v[x.v.length - 1] as number);
     if (x.lf && x.fo && x.rk && x.kn) { x.lf.push(r(rd.leg.force / (rd.mass * G), 2)); x.fo.push(r(-rd.leg.rest, 4)); x.rk.push(r(rd.rdClock, 3)); x.kn.push(r(rd.human.knees, 3)); }
     // `KNOCKROW=on`: what the foam did in the step before to the roll's and the lean's rates, deg/s, and what of both the senses do not say yet.
     if (x.kk) { const l = rd.learner as Any, k = l?.knock as number[] | undefined, q = l?.hidden as number[] | undefined; x.kk.push([k ? r((k[1] ?? 0) * DEG, 1) : null, k ? r((k[3] ?? 0) * DEG, 1) : null, q ? r(q[1] * DEG, 1) : null, q ? r(q[3] * DEG, 1) : null, ...(l?.missed ? [1, 3, 4, 6].map((i) => r((l.missed as number[])[i] * DEG, 1)) : [])]); }
@@ -3084,6 +3124,12 @@ function organicMode(): void {
   const stepRider = (rider: Rider, t: number, trial: Trial): void => {
     const { session } = rider;
     const board = session.board;
+    if (LENSROW) {
+      // The first step with a lens within 3 m of the board (its hull, its rider, the surface's four-node stencil), and on the wave gauge's line: -1 before the stand.
+      const ro = (sim as Any).roller, q = rider as Any, c = board.centerOfMass, n = slims.get(rider)?.v.length ?? 0;
+      if (q.nearK === undefined) for (let i = -3; i <= 3 && q.nearK === undefined; i += 0.5) for (let j = -3; j <= 3; j += 0.5) if (ro.riseAt(c.x + i, c.z + j) > 0) { q.nearK = rider.standAt === undefined ? -1 : n; break; }
+      if (q.lineK === undefined) for (let j = -56; j <= 56 && q.lineK === undefined; j += 0.5) for (let i = -20; i <= 20; i += 2) if (ro.riseAt(c.x + i, c.z + j) > 0) { q.lineK = rider.standAt === undefined ? -1 : n; break; }
+    }
     const frame: WaveFrame = rider.gauge.update(water, board.centerOfMass, board.velocity, STEP, 55);
     if (frame.valid && frame.aheadOfCrest > 3 && frame.crestSpeed > 2) rider.seenBehind = true;
     const closing = frame.crestSpeed - frame.speedShoreward;
@@ -3102,12 +3148,19 @@ function organicMode(): void {
       prFwd.set(0, 0, 1).applyQuaternion(board.orientation);
       pitNow = Math.asin(Math.max(-1, Math.min(1, prFwd.y))) * DEG;
     }
+    if (process.env.PRONEROW && (prone || rider.popAt !== undefined) && t < Number(process.env.PRONEROW)) {
+      const ro = (sim as Any).roller; const has = ro.lensAt(board.position.x, board.position.z, lensPoint);
+      console.log('PRONE ' + JSON.stringify([rider.script.name, trial.index, r(t), session.phase, frame.valid ? r(frame.aheadOfCrest, 2) : null, r(frame.faceFraction, 2), r(board.velocity.z, 2), r(vThrough(board, water).vW, 2), has ? r(lensPoint.thickness, 3) : 0, has ? r(lensPoint.xi, 2) : null, has ? r(lensPoint.g, 2) : 0, cue ? 1 : 0, today ? 1 : 0, session.rider.attached ? 1 : 0, r(board.position.x, 2), r(board.position.z, 2), r(water.surfaceAt(board.position.x, board.position.z) - board.position.y, 3)]));
+    }
     const gate = rider.script.gate;
     const gateOpen = gate === undefined ? cue : gate.speed !== undefined ? today && vNow >= gate.speed : cue && pitNow <= -(gate.drop as number);
     let pop = false;
     if (prone && rider.popAt === undefined && rider.seenBehind) {
       if (!rider.sprinting && toCrest <= SPRINT) rider.sprinting = true;
-      if (gateOpen && !rider.script.twin) pop = true;
+      // `POP_AT=<wave>:<s>,…`: the stand-up pressed at this time whatever the cue says.
+      const asked = process.env.POP_AT?.split(',').map((e) => e.split(':').map(Number)).find((e) => e[0] === trial.index)?.[1];
+      if (asked !== undefined) { if (t >= asked - 1e-3) pop = true; }
+      else if (gateOpen && !rider.script.twin) pop = true;
     }
     if (pop) rider.popAt = t;
     if (prWanted) {
@@ -3149,7 +3202,8 @@ function organicMode(): void {
     // Round B, amendment A4: the `:lg` drive's stick (the plain drive's own, or none while the rule holds it off).
     const steer = rider.script.lg ? letGoStick(session, water, steerOwn, standing, since) : steerOwn;
     delete stance.steer;
-    const trim = trimOf(rider.script, standing, since, session, water);
+    // `TURN_TRIM=<-1..1>`: the trim held while the stick steers (W/S with the turn; − is weight back), once the stand's own trim is let go.
+    const trim = trimOf(rider.script, standing, since, session, water) || (standing && steer !== 0 ? TURN_TRIM : 0);
     const input = { paddle: prone && !pop && rider.popAt === undefined, sprint: prone && rider.sprinting && !pop, popUp: pop, steer, ...stance, ...(trim ? { trim } : {}) };
     // 3.8o amendment A1: the reversal's lean pace (only with paceK ≠ 1, only on a reversal ride).
     if (rider.v.paceK !== 1 && rider.script.pattern === 'rev') {
@@ -3496,7 +3550,8 @@ function organicMode(): void {
   function rideRecorded(dir: string): number {
     const asked = process.env.RIDE_WAVES?.split(',').filter(Boolean).map(Number);
     const all = recordedWaves(dir).filter((w) => !asked || asked.includes(w));
-    let frameMs = 0, rideMs = 0, steps = 0;
+    let frameMs = 0, rideMs = 0, steps = 0, lensWrong = 0;
+    const lensFrom = process.env.LENS_FROM ? new LensReplay(process.env.LENS_FROM) : undefined;
     for (const w of all) {
       replay = new SeaReplay(sim, dir, w);
       const { head } = replay;
@@ -3505,6 +3560,13 @@ function organicMode(): void {
       for (let i = 0; i < head.frames.length; i += 1) {
         const a = performance.now();
         replay.apply(i);
+        if (lensFrom) {
+          const k = lensFrom.at(sim.solver.time), r = (sim as Any).roller, opts = (sim as Any).spilling.options, nx = sim.solver.nx;
+          const keep = process.env.LENS_CHECK === 'on' ? Float64Array.from(r.table as Float64Array) : undefined;
+          if (i === 0) { r.reset(); const warm = Math.max(0, Math.round(3 / STEP)); for (let j = Math.max(0, k - warm); j < k; j += 1) if (lensFrom.frames[k][0] - lensFrom.frames[j][0] < (k - j + 0.5) * STEP) lensFrom.apply(j, r, nx, opts, STEP, sim.breakerDepth()); }
+          lensFrom.apply(k, r, nx, opts, STEP, sim.breakerDepth());
+          if (keep) for (let j = 0; j < keep.length; j += 1) if (keep[j] !== r.table[j]) lensWrong += 1;
+        }
         const b = performance.now();
         frameMs += b - a;
         const t = sim.solver.time;
@@ -3538,6 +3600,7 @@ function organicMode(): void {
       // Hundreds of riders a wave: once a slim ride's rows are kept, its rider is let go.
       if (SLIM) for (const rider of (trial as unknown as Trial).riders) (rider as Any).session = undefined;
     }
+    if (lensFrom) process.stdout.write(`lens table values unlike the recording's: ${lensWrong}\n`);
     for (const v of variants) emitTo(v, { kind: 'replayed', dir: 'recorded', waves: all, frameMs: Math.round(frameMs), rideMs: Math.round(rideMs), riderSteps: steps });
     return all.length;
   }
@@ -3584,7 +3647,7 @@ function organicMode(): void {
   }
   for (const trial of trials) for (const rider of trial.riders) {
     const slim = slims.get(rider);
-    if (slim) emitTo(rider.v, { kind: 'ride', script: rider.script.name, wave: trial.index, ...slim });
+    if (slim) emitTo(rider.v, { kind: 'ride', script: rider.script.name, wave: trial.index, ...(LENSROW ? { nearK: (rider as Any).nearK ?? null, lineK: (rider as Any).lineK ?? null } : {}), ...slim });
     emitTo(rider.v, {
       kind: 'summary', mode: 'organic', swell: SWELL, seed: SEED, script: rider.script.name, wave: trial.index, placed: r(trial.placed), cue: r(rider.cueAt), pop: r(rider.popAt), stand: r(rider.standAt),
       standSea: rider.standAt === undefined ? null : r(trial.placed + rider.standAt), fell: r(rider.fellAt),
