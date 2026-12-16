@@ -5,6 +5,42 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-16, about 03:27 UTC (the orchestration): the new balance is not ready for the owner to try. The full stability run shows Snap
+  worse and the slow end no better; both are being cured. The held break works, and the foam drawn on it has to catch up.** Nothing in his build
+  changes (6d5a163c).
+  - **The full stability run with `?waterPicture=on`** (254 rides against the accepted baseline; the surfer track's report, counted again by the
+    orchestration from the raw rides):
+
+    | rides | up after 5 s, today | with it | |
+    | --- | --- | --- | --- |
+    | Big, Snap, 40 | 3 | 0 | median end 3.20 to 1.93 s; 25 worse, 4 better |
+    | Big, Compress, 40 | 28 | 27 | 3 worse, 3 better; turned 5.9 to 9.7° 1 s after the stick |
+    | Big, Crouch, 40 | 27 | 28 | none worse, 4 better |
+    | Medium, Compress held, no turn, 16 | 11 | 8 | 6 worse |
+    | standing tall, all 78 | | | every field equal |
+
+    - Snap got the new balance because the switch counts it as a held stance. Nobody had ridden Snap on the bench. It goes back to today's balance.
+    - The slow rides are boards at about 2.5 m/s. The new balance's picture of the water was never fitted under 5.2 m/s, so the slow end goes back to
+      today's too. Then the full run again, by the same builder.
+    - **So inside 5 s the new balance turns further and falls as often as today's.** Its gain is later in the ride: 8 s rides on ten Big seas, and the
+      steering surfer (entry below). Say it to the owner that way.
+  - **Practice** (the orchestration; seed 1 stepped live, the port off, on and quick, 65 rides an arm): no gain. Nobody is up after 8 s in turns, climbs or straight rides
+    with any balance. The steering surfer: 0, 2 and 3 of 20. The board is down to 2.5 to 4 m/s after 4 s there. Medium seed 1 runs.
+  - **A planned way into the lean, `P5o40`** (SEARCH.md sections 21 to 24): Compress, five seas, 240 rides: 17 balance falls (46 today, 10 with `H1`), 7.4° further than `H1` after
+    1 s and 6.2° after 1.5 s. Its line was 15 falls, so it misses by two. Seas 6 to 10, Crouch and the steering surfer are
+    registered and queued.
+  - **Why the first turn after the stand starts slowly** (section 25): the board is heavier to roll while its nose points down the face, because more of its bottom is in the water. Seven numbers for it take away
+    84 % of the squared miss 0.4 to 0.8 s after the stand, on a sea they never saw. The arms with it ride now.
+  - **The straight bed is accepted** (`claude/straight-wave` 54ff5752, off): three Practice seeds, start peak 4.0 to 1.7 m off the line, 7.2 to 3.3° of tilt, waves inside every limit 0 of 27 to 16 of 25.
+    With the switch off every hash is his build's. The middle peak's wave keeps its bend.
+  - **The held break is built** (`claude/canyon-pocket` b4547758: `?canyonHold=on`, 5 m/s, off; all three wave switches are on that branch). Practice, seeds 1 and 2: the white runs along his side at 5.0 m/s instead of 9.6 and 6.2, and the
+    line stays as straight. The orchestration's own reader, seed 1: 14, 20, 24, 30 m of white joined to the tip after 1 to 4 s, on every wave within 3 m, against 23, 29, 36, 49 without it. It is a rule, not sand.
+    Only the processor's sea is measured. The graphics card's is next.
+  - **In the real game** (his address, Big, sea 4, wave 1, straight bed, held break, new balance): the sea's foam stays 1 to 13 m beside him from 6 s on, and he is up at 14 s when the film ends.
+  - **A flaw found in that film: the foam drawn and felt trails the sea's own white by up to 14 m.** One crest makes 19 pieces of foam, each starting again near the peak; the drawn foam's own limit
+    equals the hold's pace, so it never catches up; and no column past the sandbar's end joins. The steep part sits on the drawn foam, so it stands behind the rider. The wave builder fixes it before the films and before
+    anyone rides that wave again.
+  - **Ready for later, local only:** his build with every switch of the two tracks joined, all off (tsc clean, 207 tests in six files). It is a trial copy, not a proposal.
 - **Status, 2026-12-16, about 02:55 UTC (the orchestration): the new balance is in the game's code, behind a switch, and rides there as it
   does on the test bench. The owner has a film of it beside today's.** Nothing in his build changes (6d5a163c).
   - **The new balance in the game** (`claude/water-picture` 3f49688b): `?waterPicture=on` is `H1`, `=quick` is `H1k` (a quicker trunk). Off by default.
