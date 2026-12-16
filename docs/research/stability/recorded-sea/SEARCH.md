@@ -904,6 +904,23 @@ The five variants are ridden on sea 4 as well as on sea 1, because sea 4 showed 
 | `P7o` | the same as `P5o`, with the lean's error × 0.7 and costs of 0.13 rad and 45 N·m |
 | `P5or` | the same as `P5o`, with the lean rate's acceptable error halved, so that the plan swings in slower |
 
+**The five variants on seas 1 and 4** (02:58 UTC; 72 rides an arm; heading by the stick's 1 s turn, then the 2 s turn) [M]:
+
+| | balance falls | before 2 s | +1.0 s | +1.5 s | 2 s turn, +2.0 s | +2.5 s | speed 1 s after the 2 s turn |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| today | 12 | 11 | 6.4° | 16.9° | 37.2° | 77.9° | 6.25 m/s |
+| `H1` | 4 | 7 | 10.4° | 24.7° | 42.2° | 68.6° | 6.67 |
+| `H1k` | 10 | 7 | 13.6° | 30.8° | 52.2° | 82.2° | 5.87 |
+| `P5o` | 19 | 9 | 19.3° | 37.6° | 63.7° | 84.5° | 6.4 |
+| `P5oc` | 11 | 9 | 17.7° | 31.8° | 49.3° | 69.5° | 7.04 |
+| **`P5o40`** | **5** | 8 | **16.5°** | **30.4°** | 47.4° | 66.2° | 6.81 |
+| `P7o` | 11 | 8 | 15.8° | 31.7° | 53.3° | 82.0° | 5.96 |
+| `P5or` | 10 | 8 | 16.4° | 31.5° | 53.8° | 83.7° | 6.12 |
+
+- **Quick in, but not deeper, is what can be had for nothing:** `P5o40` falls as rarely as `H1`, and on the same waves it is 7.4° further round after 1 s and 4.9° after 1.5 s. After that the two turn alike.
+- `P7o` and `P5or` do what `H1k` does, with 2 to 3° more in the first second.
+- `P5o40` is the one that goes on to seas 2, 3 and 5. §21's lines stay as they are, and they now judge it.
+
 ## 22. Which foot is forward (a question of the orchestration's; two seas)
 
 With the other foot forward (`FOOT=right`, the game's setting `goofy`) the turns come out as before: 52 turns an arm on seas 1 and 2, the median turned within 1° at +1.0 and +1.5 s on each side, the stalls, stands and balance falls within two a cell. So what differs
