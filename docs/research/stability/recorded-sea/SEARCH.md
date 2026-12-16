@@ -2879,3 +2879,25 @@ If all three hold in Crouch, the pump in the owner's own hand does what the auto
 - So the knees stay still in a stance, as the order has them. What it costs in a short Crouch turn is 12 rides of 72, and half of that is in the owner's own hand. The other way to the same place is the stick: a surfer who steers to 40 or 50° along the wave keeps 37 of 72 in Crouch (section 47).
 
 The bench's change (`HEAVEROW`, `pressin`) is kept as [`landing-press.patch`](landing-press.patch), to be laid on claude/planned-lean 6fa61c1fc, where these rides were made; that branch isn't touched.
+
+## 49. Today's Snap (R1) at the top of the wave, ride by ride (2026-12-16, 22:11 UTC; a count, no new rides)
+
+On 2026-12-16 the owner decided that the held Snap goes and becomes an action, weight on the back foot (`docs/research/movement-gaps.md` on claude/ride-everything). The orchestration rode today's R1 at the top of the straight, held wave for it: seeds 1, 3 and 4, Compress held, steered at 70° along the wave, and the stick put the other way 5 m ahead of the crest until the nose is down to 45°. Without R1, or with it for 0.25 s, for 0.5 s, or held from that moment on. Here its ride files are counted pair by pair (same sea, wave and side; a pair is one ride until the press) with [`tools/snap49.py`](tools/snap49.py).
+
+| | the weight on the back foot at the press, after 0.4 and 0.8 s (85 % asked) | further round than R2 alone after 0.4, 0.8 and 1.0 s | up after 2 s | up after 4 s (new, lost) |
+| --- | --- | --- | --- | --- |
+| **the game now**, 18 rides: R2 alone | 49, 51, 57 % | | 6 | 3 |
+| R1 for 0.25 s | 49, 60, 61 % | -3, -7, -11° | 8 | 5 (3, 1) |
+| R1 for 0.5 s | 49, 60, 69 % | -4, -5, 3° | 10 | 4 (2, 1) |
+| R1 held | 49, 60, 72 % | -4, -8, -2° | 5 | 3 (2, 2) |
+| **the next balance**, 20 rides: R2 alone | 47, 49, 56 % | | 17 | 13 |
+| R1 for 0.25 s | 47, 61, 60 % | -2, -2, -2° | 16 | 12 (0, 1) |
+| R1 for 0.5 s | 47, 59, 68 % | -1, 1, 3° | 7 | 6 (0, 7) |
+| R1 held | 47, 59, 68 % | -1, 0, 2° | 4 | 3 (0, 10) |
+
+- **R1 turns the board no sooner than R2 alone.** Side by side the medians look the other way (16° round after 0.4 s with R1, 13° without), but ride for ride it is 4° behind in the game now. Within the first second it is never more than 3° ahead.
+- **With the next balance it costs rides, and the longer it is held the more.** A quarter of a second costs 1 ride of 20, half a second 7, held 10. 10 of the 13 that are over within 2 s with half a second of it go off balance. With the game's balance R1 changes little either way.
+- R1 also hands the command back to the balance from before until half a second after it is let go (`waterPicture.ts`). Whether that is what costs these rides isn't tested: the weight gets further back too when it is held longer.
+- **For the new action** both belong in the first test: the weight alone, with the balance left in charge, pressed for 0.25 s, 0.5 s and held, against the same rides without it.
+
+Small numbers: 18 and 20 rides on 11 and 12 waves. The game now with its own foam, the next balance with the steady foam, so the two blocks aren't a comparison of the balances.
