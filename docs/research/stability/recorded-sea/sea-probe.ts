@@ -3144,8 +3144,14 @@ function organicMode(): void {
     }
     // A balance told the truth (`curved.told`): the ride's own answer and what its senses leave out, put on its controller before it runs.
     const toldAs = rider.v.pol?.curved?.told, learner = (session.rider as Any).learner as Any;
+    // What else a learned guess may read of the moment (`curved.net`): the board's fall through the water, the slope under it along and across its heading, its nose, the wetted area.
+    if (rider.v.pol?.curved?.net && learner && standing && session.rider.attached) {
+      const at = session.board.centerOfMass, w = water.sampleAt(at.x, at.y, at.z, createWaterSample()), hd = session.rider.heading as Any, y = 2 * Math.atan2(hd.y, hd.w), q = session.board.orientation as Any, sx = w.slopeX, sz = w.slopeZ;
+      learner.loadNow = session.rider.legLoad;
+      learner.look = { vy: session.board.velocity.y - w.flowY, al: Math.atan(sx * Math.sin(y) + sz * Math.cos(y)) * DEG, cs: -Math.atan(sx * Math.cos(y) - sz * Math.sin(y)) * DEG, sl: Math.atan(Math.hypot(sx, sz)) * DEG, nose: Math.asin(Math.max(-1, Math.min(1, 2 * (q.y * q.z - q.w * q.x)))) * DEG, wet: session.board.wettedArea };
+    }
     if (toldAs && learner && standing && session.rider.attached) {
-      learner.before = preOf(session);
+      learner.before = preOf(session); learner.loadNow = session.rider.legLoad;
       if ((toldAs.gains || toldAs.aim) && learner.ticks % (toldAs.every ?? 1) === 0) {
         const q = answered(session, input, water, STEP, [water, sim, sim.solver, config]);
         if (q) {

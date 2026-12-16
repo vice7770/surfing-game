@@ -10,6 +10,7 @@
  */
 import { DEFAULT_WEIGHTS, dlqr, steadyTurn, type DesignWeights, type PredictiveController } from '../../../../src/physics/predictiveBalance';
 import { foretell, type Foretold } from './foretell';
+import { netSays, type Net } from './net';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -51,6 +52,11 @@ export interface Curved {
    * formula has since got wrong in the turn (`slide` of it, rad a rad/s), in place of the filter's estimate.
    */
   fore?: Foretold & { slide?: number; /** No steady push: the filter's two bias states stay 0, in the forecast and in the command. */ still?: boolean };
+  /**
+   * The present from the state of 0.1 s ago by a small net (`net.ts`), in the formula's place. It may also read what else the rider feels and sees of that moment (the probe puts it on the controller as
+   * `look`): the board's fall through the water, the slope under it, its nose, the wetted area. `slide` and `still` as the formula's.
+   */
+  net?: Net & { slide?: number; still?: boolean };
   /**
    * A balance told the truth, to find out what its own picture costs (no balance of the game could have it). `gains`: made from the ride's own one-tick answer at this moment (`linear.ts`, taken every
    * `every` steps by the probe) instead of any picture's; `state`: the ten as they are now in place of the filter's and its forecast; `aim`: the steady turn of that answer too.
@@ -199,6 +205,7 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
   const trues: number[][] = [];
   // `fore`: the speed and the depth the balance was given, and what the formula said, newest last.
   const given6: number[][] = [], fore6: number[][] = [];
+  const looks: [number, number, number, Record<string, number>][] = [];
   if (given.down && !downNow) throw new Error('curved: no nose to feel');
   // How far the board points down the face, rad, newest last.
   const noses: number[] = [];
@@ -260,7 +267,7 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
       if (given.told.then && trues.length > N) for (let i = 0; i < n; i += 1) e[i] = trues[0][i];
       if (given.told.log) this.then = trues.length > N ? [trues[0].slice(), e.slice(0, n)] : undefined;
     }
-    if (given.fore?.still && d.bias) { e[n] = 0; e[n + 1] = 0; }
+    if ((given.fore?.still || given.net?.still) && d.bias) { e[n] = 0; e[n + 1] = 0; }
     const b0 = d.bias ? e[n] : 0, b1 = d.bias ? e[n + 1] : 0;
     const xh = this.predicted as number[];
     for (let i = 0; i < n; i += 1) { let s = 0; for (let j = 0; j < n; j += 1) s += d.phiN[i][j] * e[j]; xh[i] = s; }
@@ -278,13 +285,23 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
       for (let i = 0; i < n; i += 1) xh[i] = c.read ? a[i] : xh[i] + a[i] - z[i];
     }
     if (given.fore) {
-      given6.push([speed, depth]); while (given6.length > N + 1) given6.shift();
+      given6.push([speed, depth, ((this.loadNow as number | undefined) ?? 735.75) / 735.75]); while (given6.length > N + 1) given6.shift();
       if (this.senses.length > N && given6.length > N && this.commands.length >= N) {
         const mean = (a: number, b: number): number[] => [0, 1].map((q) => { let s = 0; for (let j = a; j < b; j += 1) s += back(N - j)[q]; return s / (b - a); });
         const was = e.slice(0, n);
         if (given.fore.slide !== undefined && fore6.length > N) was[5] = fore6[0][5] + given.fore.slide * (was[4] - fore6[0][4]);
         const f1 = mean(0, 3), f2 = mean(3, 6); if (given.fore.bias) for (const f of [f1, f2]) { f[0] += b0; f[1] += b1; }
-        const z = foretell(given.fore, was, f1, f2, given6[0][0], given6[0][1], xh, 1, [0, 1, 2, 3, 4, 5].map((j) => { const u = back(N - j); return given.fore!.bias ? [u[0] + b0, u[1] + b1] : u; })).x;
+        const z = foretell(given.fore, was, f1, f2, given6[0][0], given6[0][1], xh, given6[0][2], [0, 1, 2, 3, 4, 5].map((j) => { const u = back(N - j); return given.fore!.bias ? [u[0] + b0, u[1] + b1] : u; }), [speed - given6[0][0], depth - given6[0][1]]).x;
+        for (let i = 0; i < 8; i += 1) xh[i] = z[i];
+      }
+      fore6.push(xh.slice()); while (fore6.length > N + 1) fore6.shift();
+    }
+    if (given.net) {
+      looks.push([speed, depth, ((this.loadNow as number | undefined) ?? 735.75) / 735.75, (this.look as Record<string, number> | undefined) ?? {}]); while (looks.length > N + 1) looks.shift();
+      if (this.senses.length > N && looks.length > N && this.commands.length >= N) {
+        const was = e.slice(0, n), o = looks[0];
+        if (given.net.slide !== undefined && fore6.length > N) was[5] = fore6[0][5] + given.net.slide * (was[4] - fore6[0][4]);
+        const z = netSays(given.net, was, [0, 1, 2, 3, 4, 5].map((j) => { const u = back(N - j); return [u[0] + b0, u[1] + b1]; }), o[0], o[1], o[2], o[3]);
         for (let i = 0; i < 8; i += 1) xh[i] = z[i];
       }
       fore6.push(xh.slice()); while (fore6.length > N + 1) fore6.shift();
