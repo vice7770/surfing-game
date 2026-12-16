@@ -368,6 +368,15 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
        tight carve, a stall). It opens the Snap pivot again, which was closed on 2026-12-12, in this new form and at their word.
      - **Where it is kept:** [`docs/research/movement-gaps.md`](../../research/movement-gaps.md), the list of what is missing with a test for each. The requirements are being
        settled with the owner. **Nothing is built before they say that we agree.**
+   - **Settled 2026-12-16, about 22:32 UTC** (direct, the first round of eight questions about the action):
+     - Their words: "Q1: r1 is for stances probably a B or X is better. Because R1 is stance related, backfoot can be used at any stance", "Q2:
+       recommended, but not R1", "Q3: recommended mentioned on Q1, we are in agremment here", and "recommended" to Q4 to Q8.
+     - **So:** the action "Back foot" goes on B or X and not on R1, which is for stances; it works in any stance, and L2 and R2 keep doing what they do while it is
+       pressed; the weight stays back as long as it is held, one second at most; the left stick picks the side and how hard; let go, the weight returns to where the right
+       stick has it; a short press near the lip should be safe, too fast or too long may throw the surfer.
+     - **The order:** standing up tall with the nose up the wave first, then the press with the top turn and the Snap, then the slide. Until then R1 stays as it is, and the new
+       action is a switch they try first.
+     - **Open, the second round:** B or X, what R1 does then, the end of a long press, the slide's limit, the balance bar, the drawing of the legs, and the start.
 
 23. **The Canyon gets a steep pocket, and Codex tries it; Claude's resources go to the movement, several tests at once**
    (2026-12-15, between about 16:45 and 17:00 UTC, direct in the orchestration's session).

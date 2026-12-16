@@ -1,7 +1,7 @@
 # The movements the game is missing
 
-*Claude (Opus 5.5), coordinator, 2026-12-16, 22:07 UTC. For later work: nothing here is built. The owner's requirements for the new
-action (section 5) are being settled with them; until they say that we agree, nothing is started.*
+*Claude (Opus 5.5), coordinator, 2026-12-16, 22:07 UTC; the owner's first answers added at 22:35. For later work: nothing here is built. The owner's
+requirements for the new action (section 5) are nearly settled; until they say that we agree on all of it, nothing is started.*
 
 This is a living page. It says what a real surfer does, what the game does today, and what is missing between the two. Update it when a gap is closed,
 when a number is measured again or when the owner decides something new.
@@ -19,7 +19,7 @@ On 2026-12-16, at about 21:35 UTC, after two lessons (clips 48 and 49):
 At about 21:42 UTC came a third lesson (clip 50): "here is other video for you to process after. Still very good for our topic".
 
 So Snap (R1, Q) stops being a held stance. It becomes an action, **weight on the back foot**, and the board's angle and speed at the press decide which
-movement comes out. The three held stances stay: normal, Crouch, Compress.
+movement comes out. The three held stances stay: normal, Crouch, Compress. The action works in any of them.
 
 ## 2. What the three lessons show
 
@@ -44,7 +44,7 @@ the wave and can only tighten the carve at speed, lower down.
 
 ## 3. The chain on the controller
 
-Drawn for a wave on the surfer's left; mirror the stick for the other way. L2 is Crouch, R2 Compress, R1 the new action.
+Drawn for a wave on the surfer's left; mirror the stick for the other way. L2 is Crouch, R2 Compress, and **BF** the new action's button (B or X, section 5).
 
 | Step | Press | In the game today |
 | --- | --- | --- |
@@ -54,8 +54,8 @@ Drawn for a wave on the surfer's left; mirror the stick for the other way. L2 is
 | 4. Push the legs long and climb | let R2 go, ease the stick | **missing (G1)** |
 | 5. Nose straight up the wave at the lip | a short touch of the stick the other way | **missing (G1)** |
 | 6. Turn the shoulders, set the heel edge | left stick the other way, L2 or R2 held | drawn and steered, yes |
-| 7. **Weight on the back foot** | **R1**: short for a top turn or a Snap, longer for the slide | **missing (G2 to G6)** |
-| 8. Weight forward again | let R1 go; right stick up for more | the trim is there, the catch is untested (G7) |
+| 7. **Weight on the back foot** | **BF**: short for a top turn or a Snap, longer for the slide | **missing (G2 to G6)** |
+| 8. Weight forward again | let BF go; right stick up for more | the trim is there, the catch is untested (G7) |
 | 9. Look down the wave, fold, go on | R2 held, left stick toward the wave | yes |
 
 ## 4. The gaps
@@ -83,6 +83,8 @@ balance, a switch on `claude/planned-lean` 6fa61c1fc. Bench numbers are on the o
 - **And the weight comes late.** At the top of the wave (18 rides now, 20 next): 48 % on the back foot at the press, 50 % after 0.2 s, 60 % after 0.4 s, 70 % after 0.8 s. Only 10 of 18 and 7 of 20
   rides reach 80 % within a second and a half. The order waits 0.10 s and the muscle 0.05 s (`standingBody.ts:71`), and the body has to be carried back first.
 - Inside a bottom turn R1 makes the board turn **less**: 8 / 21 / 23° after 1 / 1.5 / 2 s against 18 / 36 / 35° with R2 alone (32 matched pairs, next).
+- **How long it is held decides who stays up** (counted by the surfer track, `claude/recorded-sea` SEARCH.md section 49, and again by me). Still up 4 s after the turn at the top begins: now, of 18 rides, 3 with R2 alone, 5 with R1 for 0.25 s, 4 for 0.5 s, 3 held until the
+  nose is down; next, of 20: **13, 12, 6, 3**. So a short tap costs about nothing and a hold costs most rides. Today's R1 also gives the surfer back to the old balance until half a second after it is let go; whether that is what throws them isn't tested.
 - **Missing:** the weight alone, quick, on top of whatever stance is held, with the balance still in charge and knowing that the slide is wanted.
 - **The test:** 80 % on the back foot within 0.2 s of the press and back within 0.2 s of the release; the legs' depth unchanged by it; with the stick centred the board slows and does not turn.
 
@@ -139,18 +141,28 @@ Drawn only, no effect on the ride:
 - **The game:** in the rides of a steering surfer, strong foam from the side throws them in 18 of 21 hits. The wave's own roller pushes, the extra froth only brakes.
 - **The test:** first measure which way the foam pushes a board lying across it, then decide.
 
-## 5. Open: the owner's requirements
+## 5. The owner's requirements
 
-Being asked on 2026-12-16; each line is my recommended answer. Codex recommends the same on 2 to 5 and 7; the others it wasn't asked.
+**Settled on 2026-12-16, at about 22:32 UTC**, the owner's answers to eight questions, in their words:
 
-1. **Button and name:** "Back foot", on R1 and Q, where Snap is.
-2. **Tap or hold:** the weight stays back as long as R1 is held, for one second at most.
-3. **The stance:** L2 and R2 keep doing what they do while R1 is pressed.
+> "Q1: r1 is for stances probably a B or X is better. Because R1 is stance related, backfoot can be used at any stance
+> Q2: recommended, but not R1
+> Q3: recommended mentioned on Q1, we are in agremment here
+> Q4: recommended [and the same for Q5 to Q8]"
+
+1. **Button and name:** "Back foot", on B or X and not on R1: R1 is for stances. Which of the two is asked in the second round.
+2. **Tap or hold:** the weight stays back as long as the button is held, for one second at most.
+3. **The stance:** the action works in any stance, and L2 and R2 keep doing what they do while it is pressed.
 4. **The stick:** it picks the side and how hard. Without it the board only slows down.
-5. **Letting go:** the weight returns to where the right stick has it. Pushing the front foot is the player's, with the right stick.
+5. **Letting go:** the weight returns to where the right stick has it. Pushing onto the front foot is the player's, with the right stick.
 6. **Falls:** a short press near the lip should be safe. Pressed too fast or held too long it may throw the surfer. (On 2026-11-05: "If the sharper pivot can't be had without falls, don't force it.")
 7. **What comes first:** G1, then the press, the top turn and the Snap, then the slide.
 8. **Until then** R1 stays as it is, and the new action is a switch the owner tries.
+
+**What B and X do today** (`src/game/Bindings.ts`): B sends "Nice one!" and X "Party wave!", both online only; riding alone they do nothing. They are on or off, so a press can be short or long but not light. The right thumb leaves the
+right stick to reach them; X is the nearer of the two. The owner's Steam Controller also has two grip buttons at the back that nothing uses (L5 and R5); R5 would leave the thumb on the stick.
+
+**Open, the second round:** B or X; what R1 does once Snap is gone; whether a held press ends by itself after the second; how far a slide may go; what the balance bar shows in a wanted slide; when the two legs are drawn apart; and the start.
 
 ## 6. What was tried before
 

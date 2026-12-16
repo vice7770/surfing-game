@@ -5,6 +5,12 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-16, 22:35 UTC (the orchestration): the owner has answered the first eight questions about "weight on the back foot"; a second, short round is out.** Nothing in the owner's build changes (376a5dcd), and nothing is built for it yet.
+  - **Settled** (about 22:32 UTC, direct; handoff item 22, [`movement-gaps.md`](../../research/movement-gaps.md) section 5): it goes on B or X, not on R1, which is for stances; it works in any stance; held it lasts a second at most; the stick gives the side and the force; letting go returns to the right
+    stick's trim; standing up tall with the nose up the wave is built first; R1 stays until the owner has tried the new action as a switch.
+  - **Clips 48 to 50 and Codex on them** are in the consult log and the registry (`claude/the-record` 4f52575d), with the map to the controller and the three flows.
+  - **Today's R1, tap against hold** (the surfer track's count, `claude/recorded-sea` SEARCH.md section 49; counted again and the same): still up 4 s after the turn at the top begins, next balance, of 20: 13 with R2 alone, 12 with R1 for 0.25 s, 6 for 0.5 s, 3 held. The game now, of 18: 3, 5, 4, 3.
+  - **The movement score** is being run on the owner's address of now, beside the next balance, since 22:14 UTC.
 - **Status, 2026-12-16, 22:07 UTC (the orchestration): the held Snap is to become an action, "weight on the back foot", at the owner's word; what the game is missing is written down, and the owner is being asked for the requirements.** Nothing in the owner's build changes (376a5dcd), and nothing is built for it yet.
   - **The decision** (about 21:35 UTC, direct) and the owner's words: handoff item 22. **The list:** [`docs/research/movement-gaps.md`](../../research/movement-gaps.md), a living page from now on.
   - **Three lessons the owner sent, read by a blind reader, by Codex and by me:** clip 48, a twin-fin lesson (`claude/video-ref-48` 18490d8c, with a correction: its top move is a slide across the lip and not a turn back, found by the owner);
