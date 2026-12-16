@@ -1,6 +1,6 @@
 /**
  * Off means off (pass line S6): with no `canyonPocket` in the address, the sea after `STEPS` 1/60 s steps as hashes of its
- * encoded state, of what the page is sent (the surface, flow and air per node, the roller's table, the curls) and of what a
+ * encoded state, of what the page is sent (the surface, flow and air per node, the roller's table and its look, the curls) and of what a
  * board is told (the felt water's height, slopes, flow and rise on a grid of points, half a step back in time), at the
  * Canyon on the owner's address, at today's Canyon, at the pool and at the reef. Run it on two revisions and compare the
  * lines: it uses nothing the pocket added.
@@ -45,5 +45,5 @@ for (const [name, spot, swell, search] of cases) {
     water.sampleAt(x, y, z, sample);
     told.push(y, sample.surfaceY, sample.slopeX, sample.slopeZ, sample.flowX, sample.flowY, sample.flowZ, sample.waterDepth);
   }
-  console.log(`${name}: t ${sim.solver.time.toFixed(3)} state ${hash(encodeSurfZoneState(sim.exportState()))} surface ${hash(surface)} flow ${hash(flow)} air ${hash(air)} roller ${hash(roller)} curls ${count} ${hash(curls)} felt ${told.length} ${hash(Float64Array.from(told))}`);
+  console.log(`${name}: t ${sim.solver.time.toFixed(3)} state ${hash(encodeSurfZoneState(sim.exportState()))} surface ${hash(surface)} flow ${hash(flow)} air ${hash(air)} roller ${hash(roller)} look ${hash(look)} curls ${count} ${hash(curls)} felt ${told.length} ${hash(Float64Array.from(told))}`);
 }

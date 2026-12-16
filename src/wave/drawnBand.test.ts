@@ -6,7 +6,7 @@ import { bandReachConfig, bandReachSwitch, foamBodyConfig, foamBodySwitch } from
 import { CANYON } from './Bathymetry';
 import { frayBand } from './drawnEdges';
 import { SurfZoneSimulation, type SurfZoneConfig } from './SurfZoneSimulation';
-import { DRAWN_BAND, DrawnBandBuilder, applyClock, clipToWater, rampRun, type BandPieceLook } from './drawnBand';
+import { DRAWN_BAND, DrawnBandBuilder, applyClock, clipToWater, easeToe, rampRun, type BandPieceLook } from './drawnBand';
 import { BAND_LOOK_FIELD, BAND_LOOK_OLD, BAND_LOOK_STRIDE } from './SpillingCurl';
 import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE } from './SpillingRoller';
 
@@ -408,5 +408,53 @@ describe('?foamBody=band in a Canyon sea', () => {
     vi.unstubAllGlobals();
     expect(readFileSync('src/main.ts', 'utf8')).toContain('foamBody: undefined');
     expect(readFileSync('src/main.ts', 'utf8')).toContain('bandReach: undefined');
+  });
+});
+
+describe('easeToe (the steep pocket\'s drawn foam, checkpoint 2)', () => {
+  const nx = 12;
+  /** One slot's entries: [column, crest, reach] with scale 1. */
+  const table = (slot: number, entries: number[][]): Float32Array => {
+    const out = new Float32Array(ROLLER_SLOTS * nx * ROLLER_STRIDE);
+    for (const [column, crest, reach] of entries) {
+      const o = (slot * nx + column) * ROLLER_STRIDE;
+      out[o + ROLLER_FIELD.crest] = crest;
+      out[o + ROLLER_FIELD.length] = reach;
+      out[o + ROLLER_FIELD.scale] = 1;
+      out[o + ROLLER_FIELD.thickness] = 0.3;
+    }
+    return out;
+  };
+  const reach = (t: Float32Array, slot: number, column: number) => t[(slot * nx + column) * ROLLER_STRIDE + ROLLER_FIELD.length];
+  const toe = (t: Float32Array, slot: number, column: number) => t[(slot * nx + column) * ROLLER_STRIDE + ROLLER_FIELD.crest] + reach(t, slot, column);
+
+  it('lets the lower edge step by no more than the step along a run, and ends a run in a slope, never lengthening a reach', () => {
+    // A new piece (columns 2 to 4, long reaches) beside the old foam's young front (5 to 8), the crest line at an angle.
+    const entries = [[2, -66.0, 3.5], [3, -66.3, 4.8], [4, -66.8, 5.9], [5, -66.5, 1.5], [6, -67.3, 2.7], [7, -67.7, 3.5], [8, -68.0, 4.2]];
+    const before = table(1, entries), eased = table(1, entries);
+    easeToe(eased, nx, 0, nx - 1, 0.9);
+    for (let column = 2; column < 8; column += 1) expect(Math.abs(toe(eased, 1, column + 1) - toe(eased, 1, column)), `columns ${column} and ${column + 1}`).toBeLessThanOrEqual(0.9 + 1e-5);
+    for (let column = 2; column <= 8; column += 1) expect(reach(eased, 1, column)).toBeLessThanOrEqual(reach(before, 1, column) + 1e-6);
+    // The run's two ends: a reach of the step at most, from the crest line.
+    expect(reach(eased, 1, 2)).toBeCloseTo(0.9, 5);
+    expect(reach(eased, 1, 8)).toBeCloseTo(0.9, 5);
+    // The young column the wall stood beside keeps its own reach, and nothing but reaches changed.
+    expect(reach(eased, 1, 5)).toBeCloseTo(1.5, 5);
+    for (let i = 0; i < eased.length; i += 1) if (i % ROLLER_STRIDE !== ROLLER_FIELD.length) expect(eased[i]).toBe(before[i]);
+  });
+
+  it('eases only its own stretch of columns, reading the column just outside as it stands', () => {
+    const entries = [[3, -60, 5], [4, -60, 5], [5, -60, 5], [6, -60, 5], [7, -60, 0.5]];
+    const eased = table(0, entries);
+    easeToe(eased, nx, 5, 6, 0.9);
+    // Columns 3 and 4 lie outside: untouched. Column 5 has a long neighbour outside, so only column 6's short one holds it.
+    expect([3, 4].map((column) => reach(eased, 0, column))).toEqual([5, 5]);
+    expect(reach(eased, 0, 6)).toBeCloseTo(1.4, 5);
+    expect(reach(eased, 0, 5)).toBeCloseTo(2.3, 5);
+    expect(reach(eased, 0, 7)).toBeCloseTo(0.5, 5);
+    // A table with no foam in the stretch is left as it is.
+    const empty = table(0, [[1, -60, 4]]), copy = Float32Array.from(empty);
+    easeToe(empty, nx, 5, 9, 0.9);
+    expect(Array.from(empty)).toEqual(Array.from(copy));
   });
 });

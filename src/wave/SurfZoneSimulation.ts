@@ -47,6 +47,7 @@ import { SpillingFront, type SpillingFrontOptions } from './SpillingFront';
 import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE, SpillingRoller } from './SpillingRoller';
 import { frayBand } from './drawnEdges';
 import { DRAWN_BAND, DrawnBandBuilder, applyClock, clipToWater, type DrawnBandCounts } from './drawnBand';
+import { PocketBand } from './pocketBand';
 import { CanyonPocket } from './CanyonPocket';
 import { BAND_LOOK_STRIDE, SpillingCurl } from './SpillingCurl';
 import { WaveZone } from './library/WaveZone';
@@ -787,6 +788,11 @@ export interface SurfZoneConfig {
    * 'cap' (`?canyonPocket=cap`, for A/Bs): the foam's limit alone, the face left as the sea's own.
    */
   canyonPocket?: 'on' | 'cap';
+  /**
+   * 'old' (`?pocketBand=old`, for A/Bs): with the steep pocket on, the drawn foam as today's. By default the pocket eases
+   * it along its two arms (`PocketBand`), where pieces of foam held to a surfer's speed met in a wall.
+   */
+  pocketBand?: 'old';
   /**
    * The test wave (`?testWave=ride|catch`, the owner's request of 2026-11-20; `TEST_WAVE`): the sea is one regular train of
    * `significantHeight` m waves (the regular wave's height at the Canyon's 5 m swell depth, not an Hs), period
@@ -1956,6 +1962,9 @@ export class SurfZoneSimulation {
   readonly poolWave?: PoolWave;
   /** The Canyon's steep pocket (`SurfZoneConfig.canyonPocket`): the map the board and the picture both read. */
   readonly pocket?: CanyonPocket;
+  /** The steep pocket's two arms along shore (from, to, m, and the way their foam runs), where the drawn foam is eased (`PocketBand`); none with `pocketBand` 'old'. */
+  private readonly pocketArms?: (readonly [number, number, number])[];
+  private pocketBand?: PocketBand;
   /** Lip parcels that landed during the latest step: where spray splashes up (G6). */
   readonly lipImpacts: LipImpact[] = [];
   /** Foam carried by the flow (plan §2.4): made by bores and lip splashes. */
@@ -2350,6 +2359,8 @@ export class SurfZoneSimulation {
         const bars = canyonBars(canyon);
         const width = this.solver.nx * this.solver.dx;
         this.pocket = new CanyonPocket({ 1: bars[0].x, 4: bars[1].x }, { 1: beachGroups[0].span.from, 4: beachGroups[3].span.to }, [this.windowXMin, this.windowXMin + width]);
+        // Its two arms along shore, for the drawn foam's eased lower edge (`writeRoller`).
+        if (config.pocketBand !== 'old') this.pocketArms = [[beachGroups[0].span.from, beachGroups[0].span.to, -1], [beachGroups[3].span.from, beachGroups[3].span.to, 1]];
       }
       const groups = pocketArms ? beachGroups.map((arm, i) => (CanyonPocket.onArm(i + 1) ? { ...arm, maxPeelSpeed: CanyonPocket.peelSpeed } : arm)) : beachGroups;
       this.spilling = new SpillingFront(this.solver, {
@@ -2523,6 +2534,7 @@ export class SurfZoneSimulation {
     if (solver instanceof BoussinesqSolver) solver.invalidateDeviceLayout();
     // The library's slices come over exactly; a donor without them leaves this zone as it stands (fresh lanes).
     this.pocket?.reset();
+    this.pocketBand?.reset();
     if (state.library) this.waveZone?.importState(state.library);
     if (this.poolWave) {
       this.lipImpacts.length = 0;
@@ -3235,6 +3247,17 @@ export class SurfZoneSimulation {
    * curl landed and its wave's H, for the roller front (drawn only; left as it is without the lip).
    */
   writeRoller(into: Float32Array, look?: Float32Array): number {
+    const columns = this.writeRollerTable(into, look);
+    // The steep pocket: along its arms the drawn foam is eased where pieces of it meet (`PocketBand`; drawn only).
+    if (columns > 0 && this.pocketArms) {
+      const { xCenters, dx, nx } = this.solver;
+      const band = this.pocketBand ??= new PocketBand(nx, dx);
+      for (const [from, to, way] of this.pocketArms) band.apply(into, look && look.length > 0 ? look : undefined, Math.ceil((from - xCenters[0]) / dx), Math.floor((to - xCenters[0]) / dx), this.solver.time, way);
+    }
+    return columns;
+  }
+
+  private writeRollerTable(into: Float32Array, look?: Float32Array): number {
     if (!this.band) return 0;
     if (this.config.foamBody === 'band' && this.curl && this.roller) return this.writeRollerByCrest(into, look);
     into.set(this.band.table);

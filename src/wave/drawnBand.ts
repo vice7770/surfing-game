@@ -598,6 +598,37 @@ export function rampRun(table: Float32Array, slot: number, nx: number, start: nu
 }
 
 /**
+ * The Canyon's steep pocket (checkpoint 2, the foam's wall): in each slot of the drawn `table`, from column `from` to `to`,
+ * the foam's lower edge (an entry's crest line plus its reach down the face) steps by at most `step` m from one column to
+ * the next, and a run's own end counts as the crest line itself, so a piece of foam ends in a slope and not in a wall.
+ *
+ * Each column's foam slides down the face on its own clock from the moment its lip lands. Where foam is held to a surfer's
+ * speed along the wave, a new piece that broke a second or two ago stands next to the column the old foam has only just
+ * reached, and the lower edge between them stepped by 4 m. Only the reach is cut, never lengthened, and no other field is
+ * touched; a column just outside `from`…`to` is read as it stands and left alone. Drawn only, as all of this table.
+ */
+export function easeToe(table: Float32Array, nx: number, from: number, to: number, step: number): void {
+  const first = Math.max(0, from), last = Math.min(nx - 1, to);
+  for (let slot = 0; slot < ROLLER_SLOTS; slot += 1) {
+    const at = (column: number) => (slot * nx + column) * ROLLER_STRIDE;
+    /** A column's lower edge, or NaN where it carries no foam (or lies off the table). */
+    const toe = (column: number) => (column >= 0 && column < nx && table[at(column) + ROLLER_FIELD.scale] > 0
+      ? table[at(column) + ROLLER_FIELD.crest] + table[at(column) + ROLLER_FIELD.length] : Number.NaN);
+    for (const way of [1, -1]) {
+      for (let column = way > 0 ? first : last; column >= first && column <= last; column += way) {
+        const o = at(column);
+        if (!(table[o + ROLLER_FIELD.scale] > 0)) continue;
+        const crest = table[o + ROLLER_FIELD.crest];
+        // The neighbour it has just passed: its lower edge, or, where it carries no foam, this column's own crest line.
+        const before = toe(column - way);
+        const most = (before === before ? before : crest) + step;
+        if (crest + table[o + ROLLER_FIELD.length] > most) table[o + ROLLER_FIELD.length] = Math.max(0, most - crest);
+      }
+    }
+  }
+}
+
+/**
  * A piece that took a remembered crest's clock (`DrawnBandBuilder.clock`), drawn at least as white and as far down the
  * face as that crest was: its entry at `o`, whose crest line before the cut was `base`. A piece the cut left undrawn
  * stays undrawn.

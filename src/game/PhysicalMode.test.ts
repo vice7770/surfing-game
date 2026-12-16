@@ -732,6 +732,12 @@ describe('PhysicalMode', () => {
       vi.stubGlobal('location', { search: '?canyonWaves=true&canyonPocket=on' });
       expect(surfZoneConfigFor(canyon, 1, true).canyonPocket).toBe('on');
       expect(surfZoneConfigFor(pool, 1, true).canyonPocket).toBeUndefined();
+      // `?pocketBand=old`: the drawn foam's lower edge left as today's, for A/Bs; a room's sea drops it too.
+      expect(surfZoneConfigFor(canyon, 1, true).pocketBand).toBeUndefined();
+      vi.stubGlobal('location', { search: '?canyonWaves=true&canyonPocket=on&pocketBand=old' });
+      expect(surfZoneConfigFor(canyon, 1, true).pocketBand).toBe('old');
+      expect(surfZoneConfigFor(canyon, 1, true, { canyonPocket: undefined, pocketBand: undefined }).pocketBand).toBeUndefined();
+      vi.stubGlobal('location', { search: '?canyonWaves=true&canyonPocket=on' });
       // A room's sea overrides it away, as it does every dev switch.
       expect(surfZoneConfigFor(canyon, 1, true, { canyonBed: 'reef', canyonPocket: undefined }).canyonPocket).toBeUndefined();
       // Today's Canyon (version C) has no such arms: the switch does nothing there.

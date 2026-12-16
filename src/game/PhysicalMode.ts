@@ -519,6 +519,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     // `?canyonPocket=on`: the Canyon's steep pocket beside the foam (`CanyonPocket`), version B only; off by default.
     // `=cap`: its limit on the foam's speed alone, for A/Bs.
     ...(settings.spot === 'canyon' && canyonBedSwitch().canyonBed === 'b' ? canyonPocketSwitch() : {}),
+    // `?pocketBand=old`: with the steep pocket, the drawn foam's lower edge left as today's, for A/Bs.
+    ...(devParam('pocketBand') === 'old' ? { pocketBand: 'old' as const } : {}),
     // `?canyonJoin=zone`: version C's bank passing its breaking age by its take-off zone, as before the bed-keyed join.
     ...(settings.spot === 'canyon' ? canyonJoinSwitch() : {}),
     // `?canyonStart=old`: the Canyon's rider starting at its take-off, as before 2026-11-08 (now 10 m screen-left of it).
