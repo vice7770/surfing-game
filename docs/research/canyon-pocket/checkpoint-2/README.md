@@ -277,7 +277,7 @@ arm, by its distance from the beach (the reader counts a breaking strength over 
 
 | | 140 to 120 m | 120 to 100 m | 100 to 80 m | 80 to 60 m | 60 to 40 m |
 | --- | --- | --- | --- | --- | --- |
-| Big 1: free → held | 92 → 99 % | 95 → 98 % | 97 → 97 % | 79 → 81 % | 81 → 78 % |
+| Big 1: free → held as first pushed → held with the rule | 92 → 99 → 100 % | 95 → 98 → 98 % | 97 → 97 → 96 % | 79 → 81 → 74 % | 81 → 78 → 79 % |
 | Big 2: free → held as first pushed → held with the rule | 96 → 98 → 98 % | 90 → 86 → 86 % | 90 → 78 → **78 %** | 76 → 61 → **77 %** | 78 → 65 → **75 %** |
 | Big 3: free → held as first pushed → held with the rule | 84 → 65 → **65 %** | 98 → 75 → **75 %** | 98 → 88 → 90 % | 89 → 85 → 85 % | 74 → 75 → 75 % |
 
@@ -293,9 +293,11 @@ arm, by its distance from the beach (the reader counts a breaking strength over 
   rule that would fit is to follow that crest itself, column by column, and keep it free for good. Not built.
 - **The two checks the coordinator asked for:**
   - *Nothing runs ahead of the pace.* The white joined to the tip after 1 to 8 s is the same with the rule as without it: Big 2
-    6, 15, 22, 26, 29, 32, 34, 37 m (36 at 8 s before), Big 3 0, 7, 20, 24, 28, 30, 31, 32 m (the same). Column to column, the steps
-    shorter than a tick go from 7 to 10 % on Big 2 and from 4 to 7 % on Big 3, and a column before its neighbour from 3 to 4 % and
-    3 to 3 % (`build/steps.py`).
+    6, 15, 22, 26, 29, 32, 34, 37 m (36 at 8 s before), Big 3 0, 7, 20, 24, 28, 30, 31, 32 m (the same), Big 1 5, 5, 8, 11, 12, 13,
+    14, 16 m (5, 5, 8, 10, 12, 12, 14, 17 before). Column to column, the steps shorter than a tick go from 13 to 20 % on Big 1, from
+    7 to 10 % on Big 2 and from 4 to 7 % on Big 3, and a column before its neighbour from 3 to 6 %, 3 to 4 % and 3 to 3 %
+    (`build/steps.py`). **So on Big seed 1 more columns break sooner than a tick with the rule than without it,** though the white
+    joined to the tip does not run ahead. The pace there reads 3.6 m/s over 6 waves (4.2 before, 5.6 free).
   - *The next crest.* Two crests 0.6 m high or more follow one another in an arm's column at 42 to 48 m at the median at Big, at
     18 to 21 m for one pair in ten, at 10 to 12 m for one in a hundred, and at 5.5 to 7.5 m at the least (`build/gaps.py`; Practice:
     69 to 74 m, least 14 m). The kept band moves in with its crest, so the next crest comes inside it only if it follows within
@@ -324,6 +326,25 @@ the surface, flow and air, the roller's table and its look, the curls, the felt 
 the Canyon on his address, at today's Canyon, at the pool and at the reef. With `canyonLine=straight` alone, `canyonPocket=on` alone,
 both together, and `canyonPocket=cap`, every hash at the Canyon on his address equals the code before the hold (8f502f10), on the
 final code.
+
+## The crest followed (the coordinator's rule 2)
+
+**The order** (the coordinator, 2026-12-16, after e67c8e589): once a column's crest has broken, that crest is free there until it has
+passed the beach, however long its white is gone; the next crest behind it is held from the start. It is followed by its own place in
+the column (the highest water near where it was, moving in), not by a time and a band. About an hour for it; if it is not sound by
+then, e67c8e589's rule stays and what stopped it is written down.
+
+**The lines, registered at 05:18 UTC before any run of it** (Big, seeds 1, 2 and 3, 120 s, the straight bed, the steep part off; the
+free sea and e67c8e589 beside it):
+- **F1.** The share of the time a broken crest stays white on the start peak's arm is no more than 5 points under the free sea's in
+  every row from 140 to 40 m from the beach (`persist.py`, its five rows 140 to 120, 120 to 100, 100 to 80, 80 to 60, 60 to 40 m).
+- **F2.** The white joined to the tip after 1 to 8 s is unchanged, within 2 m at every second, against the hold as first pushed
+  (`joined.py`, the medians).
+- **F3.** No crest is freed before its own white. Read in the probe at every tick of the hold: a crest 0.3 m or more over the trough
+  ahead of it that has never had white on it in that column, whose own cells are not held, with no white within 8 m of it in its own
+  column or its neighbour's on the peak's side (the hold's first rule), in water deeper than 0.5 m. The line is none; what is counted
+  is the crests and the crest-seconds.
+- Then the bit-for-bit check on no switch and on `canyonLine=straight` alone.
 
 ## The drawn foam under the hold
 
@@ -421,7 +442,7 @@ Practice.
 - With them, all passing: the device's four test files, `boussinesqWgsl`, `pocketBand`, `PhysicalMode` whole.
 
 **Not checked, or open:**
-- **The white at Big:** the miss above (seed 2 at 100 to 80 m, seed 3 from 140 to 100 m). Big seed 1 on the final code was running.
+- **The white at Big:** the miss above (seed 2 at 100 to 80 m, seed 3 from 140 to 100 m), and the early steps on Big seed 1.
 - The drawn-front line on the final code on the three seeds and Big; today's-bed gap; the steep part at 3.8 m/s; the processor's
   free sea in the worker; the films at Big. All queued, with their files named above.
 - Seeds 4 and 5 were not run or read. No ride. No frame rate: the hold walks two arms' columns five times a second and the device
