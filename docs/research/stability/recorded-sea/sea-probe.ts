@@ -631,6 +631,7 @@ import { POINT, createRiderVisualState, readRiderSnapshot, type RiderVisualState
 import { measurePoints } from '../../../../src/scene/rig/stanceGauge';
 import { RIDER_SNAPSHOT, writeRiderSnapshot } from '../../../../src/wave/SurfZoneRunner';
 import { SeaRecorder, SeaReplay, recordedWaves } from './seaRecord';
+import { LensReplay } from './lensLog';
 import { attachPolicy, bracePolicy, pacePolicy, seePolicy, type Policy } from './policy';
 import { untold } from './told';
 import { edgeOf, Pulses, rayOf, type PulsePlan } from './pulse';
@@ -3401,7 +3402,10 @@ function organicMode(): void {
   function rideRecorded(dir: string): number {
     const asked = process.env.RIDE_WAVES?.split(',').filter(Boolean).map(Number);
     const all = recordedWaves(dir).filter((w) => !asked || asked.includes(w));
-    let frameMs = 0, rideMs = 0, steps = 0;
+    let frameMs = 0, rideMs = 0, steps = 0, lensWrong = 0;
+    // `LENS_FROM=<log>` (the foam-steps builder's): the foam's table is made anew by the game's own code from the sea's recorded
+    // lenses, so a change to that code can be ridden (`ADD=&foamLayer=steady`). `LENS_CHECK=on` counts the values that differ.
+    const lensFrom = process.env.LENS_FROM ? new LensReplay(process.env.LENS_FROM) : undefined;
     for (const w of all) {
       replay = new SeaReplay(sim, dir, w);
       const { head } = replay;
@@ -3410,6 +3414,14 @@ function organicMode(): void {
       for (let i = 0; i < head.frames.length; i += 1) {
         const a = performance.now();
         replay.apply(i);
+        if (lensFrom) {
+          const k = lensFrom.at(sim.solver.time), ro = (sim as Any).roller, opts = (sim as Any).spilling.options, nx = sim.solver.nx;
+          const keep = process.env.LENS_CHECK === 'on' ? Float64Array.from(ro.table as Float64Array) : undefined;
+          // A wave starts with the three seconds before it, so a layer that is kept from step to step has its past.
+          if (i === 0) { ro.reset(); const warm = Math.max(0, Math.round(3 / STEP)); for (let j = Math.max(0, k - warm); j < k; j += 1) if (lensFrom.frames[k][0] - lensFrom.frames[j][0] < (k - j + 0.5) * STEP) lensFrom.apply(j, ro, nx, opts, STEP, sim.breakerDepth()); }
+          lensFrom.apply(k, ro, nx, opts, STEP, sim.breakerDepth());
+          if (keep) for (let j = 0; j < keep.length; j += 1) if (keep[j] !== ro.table[j]) lensWrong += 1;
+        }
         const b = performance.now();
         frameMs += b - a;
         const t = sim.solver.time;
@@ -3441,6 +3453,7 @@ function organicMode(): void {
       // Hundreds of riders a wave: once a slim ride's rows are kept, its rider is let go.
       if (SLIM) for (const rider of (trial as unknown as Trial).riders) (rider as Any).session = undefined;
     }
+    if (lensFrom && process.env.LENS_CHECK === 'on') process.stdout.write(`lens table values unlike the recording's: ${lensWrong}\n`);
     for (const v of variants) emitTo(v, { kind: 'replayed', dir: 'recorded', waves: all, frameMs: Math.round(frameMs), rideMs: Math.round(rideMs), riderSteps: steps });
     return all.length;
   }

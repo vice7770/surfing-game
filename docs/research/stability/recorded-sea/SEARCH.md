@@ -2408,3 +2408,68 @@ One fewer from 5 m and one more from 3 m: the line is missed. And for a surfer w
 1. **No brace.** Six forms, the best saves 3 of 18 and loses 4 rides that lasted. The balance can't do it, because the lean it would need is a turn.
 2. **What works is steering away early**, about 1.4 s before the foam comes: 8 of 18. A player can do that today; the surfer doesn't do it unasked, and shouldn't without the owner's word (the movement follows the stick).
 3. **What may help is the foam's own layer [I].** The hull takes the foam's run by (thickness x development) to the power 1.5. `?foamLayer=steady` (`claude/foam-steps` 151acdee) makes a layer thinner than 12 cm count by the square of the share it fills, and the fatal hits here come from 3 cm up to 12. Its builder counted the falls before 2 s; the later ones, which are these, were not counted. That is the next thing to ride.
+
+## 43. The steady foam layer under a surfer who steers (12:52 UTC, written before its rides are read)
+
+`?foamLayer=steady` (`claude/foam-steps` 151acdee, off by default, not reviewed yet) lets a foam layer thinner than 12 cm count by the square of the share it fills, and lets it change between two steps no faster than foam does. Its builder rode it for the falls before 2 s. Here is what section 42 leaves open: **does it take away the later falls?**
+
+**The rides.** My bench on that branch's game code (`policyF1`); the foam's table is made anew from each sea's recorded lenses by the game's own code (`lensLog.ts`, the builder's, and `LENS_FROM`). Switched off, it gives the recording's table value for value (0 differ on sea 10's waves 1 and 15) and the same eight falls to the last digit as section 42's rides. The same 224 steering rides on ten Big seas, with `B0ta` and with today's balance.
+
+**What counts as help,** on the waves that keep their take-off (stood within 0.1 s of the moment before) and carry the surfer:
+1. the falls with foam under the board in their last 1.6 s go down by a third or more with `B0ta`;
+2. all falls go down by at least half as many, so they don't come back under another name;
+3. the mean ride is not shorter, with either balance.
+The waves where the cue doesn't come any more are counted apart: that is the cue's matter, as the builder says.
+
+**It doesn't take them away** (13:00 UTC) [M]. `tools/foamsteady.py`, the 43 waves that carry the surfer and keep their take-off, 172 rides:
+
+| the layer as it is → steady | `B0ta` | today's balance |
+| --- | --- | --- |
+| up after 8 s | 97 → 93 | 17 → 18 |
+| falls | 75 → 79 | 155 → 154 |
+| … with foam under the board, before 2 s | 3 → 1 | 4 → 0 |
+| … with foam, later | **38 → 43** | 34 → 41 |
+| mean ride | 6.63 → 6.61 s | 4.77 → 4.90 s |
+| newly up / newly falling | 1 / 5 | 2 / 1 |
+
+- **All three lines are missed** for `B0ta`: the falls with foam don't go down by a third, they go from 41 to 44, and the ride is 0.02 s shorter. The five rides that newly fall all fall with foam under the board.
+- The layer that does it is thick: in the middle 11 cm under the board, 12 or more in 44 to 47 % of the steps, so the rule for a thin one seldom counts for long. What the switch takes away is the layer's jumps (3 cm or more in a step: 157 → 88) and the early falls at the foam's edge, 7 → 1 with the two balances together on these waves.
+- One wave that carries (sea 8, wave 4) gives no cue any more, and six of the slow catches don't either, as the builder found.
+- **So for a surfer who steers, the switch neither helps nor hurts.** It is to be judged by what its builder measured: the early falls, the steady reading and the look.
+
+## 44. The turns on the straight, held wave, with the two things on offer together (12:58 UTC, written before the rides are read)
+
+The owner is being asked whether the new balance and the straight, held wave (`?waterPicture=on&canyonLine=straight&canyonHold=on`) go into his game. The two were ridden together by surfers who steer all the time (48 rides an arm, three seas, the orchestration's). The turns and climbs that his own pass rule is about were not ridden on that wave. The recordings exist (the orchestration's: Big seeds 1, 3, 5 and 4, 18 waves), so this fills the gap: `zero` (today's balance) and `B0ta`, the 1 s and 2 s turns, the climbs, straight on, and the four steering drives, on those 18 waves.
+
+**The lines** are the first three of his rule, on the held wave: (1) balance falls on the Big Compress turns down by half; (2) the heading change by 2.5 s after the stand, pair by pair, median 0 or more; (3) no ride that lasts today falls. I expect 1 and 2 met and 3 missed by a few rides, as on today's wave (3 of 44).
+
+### What it said (13:07 UTC): the first three lines of his rule are met on that wave
+
+`policyF1`, both wave switches built (`canyonLine` straight, `canyonHold` 5 m/s); the 16 steering rides on seed 5 that the orchestration had ridden too come out equal to the last digit. Seeds 1, 3, 5 and 4, 18 waves [M]:
+
+| his rule, on the straight, held wave | today's balance | `B0ta` | |
+| --- | --- | --- | --- |
+| 1. falls off balance after 2 s: the 2 s turns, 36 rides | 8 | 3 | met |
+| … all turns and climbs, 144 rides | 28 | 7 | met |
+| 2. heading by 2.5 s after the stand, pair by pair | | +9.6° (1 s turn), +8.9° (2 s turn) | met |
+| 3. rides that last today and fall | | **0 of 9** (13 newly last) | met |
+
+| | rides | before 2 s / balance / out of speed / up | mean ride |
+| --- | --- | --- | --- |
+| turns and climbs, today's balance | 144 | 19 / 28 / 88 / 9 | 4.64 s |
+| turns and climbs, `B0ta` | 144 | 20 / 7 / 95 / 22 | 5.41 s |
+| straight on, today's balance and `B0ta` | 18 | 4 / 0 / 11 / 3 and the same | 5.57 and 5.65 s |
+
+Heading 1, 1.5 and 2 s after the stick, 2 s turn: 8, 19 and 34° with today's balance, 11, 29 and 48° with `B0ta`.
+
+| steering all the time, 72 rides | up after 8 s | before 2 s | later, with foam / without | mean ride |
+| --- | --- | --- | --- | --- |
+| today's balance | 7 | 22 | 5 / 38 | 4.03 s |
+| `B0ta` | **37** | 16 | 9 / 10 | 5.86 s |
+
+None of the 7 that last today falls; 30 newly last. On the same four seeds with today's wave it is 7 → 43 of 88.
+
+- **Line 3 is met here and is missed on today's wave (3 of 44).** It is a smaller sample: 9 rides and 7 last today on the held wave. I take it as "no worse than on today's wave", not as "better".
+- The swells are four of the ten the balance was made and checked on, but they break over another bed and at another pace, so this is also a check on waves it has not seen: the falls off balance go down by three quarters, as there (76 → 19).
+- Line 4, the stability report, was read on today's wave only (no group worse, 95 → 87).
+
