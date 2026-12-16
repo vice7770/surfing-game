@@ -17,7 +17,7 @@
 //   (1) Vicente's address of today (`address.txt` on `claude/stability-today`, 36 switches): `deepen=on` is out of `OWNER`,
 //       and the rest comes in `EXTRA` (the jobs file), but for `fastRail`, which every variant carries itself (`on`, or
 //       `early` in the arm E).
-//   (2) `bothHeld` and `feltLean` added to `RIDER_KEYS`, so the address's and the arms' reach the rider. `entryPace` was there.
+//   (2) `bothHeld`, `feltLean` and (2026-12-16) `waterPicture` added to `RIDER_KEYS`, so the address's and the arms' reach the rider. `entryPace` was there.
 //   (3) `&only=` takes two more values beside `LR` (the 2 s stick's two drives): `TT`, the 1 s stick's four (`hisway:left`,
 //       `:right`, `:rev`, `:revR`), and `CL`, the climbs (`hisway:climb`, `:climb1`). So one process carries all eight drives of
 //       every arm on one sea.
@@ -1880,7 +1880,7 @@ const RIDER_KEYS = [
   // 3.9v phase 2: the fast-turn hold.
   'fastRail',
   // The felt-lean round (header, 2): both stances held, the deeper counts; the balance's last surprise carried forward.
-  'bothHeld', 'feltLean',
+  'bothHeld', 'feltLean', 'waterPicture',
 ] as const;
 /**
  * Round B, amendment A4 (header): the stick a `:lg` ride sends. `own` is its plain drive's stick for this step. The reads
