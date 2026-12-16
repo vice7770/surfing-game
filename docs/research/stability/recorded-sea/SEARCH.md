@@ -956,7 +956,7 @@ So the slow start has two parts: the law was never fitted on this second, and wh
 | `Hbs` | [0.003, 1.5] | learned about three times slower |
 | `Hbq` | [0.03, 15] | learned about three times faster, and let go as fast |
 
-**The rides:** seas 4 and 1, T1, T2, C (40 and 32 rides an arm) and the steering surfer (32 and 24), against the same waves with `H1`.
+**The rides:** seas 4 and 1, T1, T2, C (32 and 40 rides an arm) and the steering surfer (16 and 20), against the same waves with `H1`.
 
 **An arm goes on to the other seas only if** on the two seas together:
 1. it has at most 2 more balance falls than `H1` on T1, T2 and C, at most 2 more falls before 2 s, and no more run-aways than 1;
@@ -966,3 +966,28 @@ So the slow start has two parts: the law was never fitted on this second, and wh
 **What I expect:** `Hb0` starts quicker and then loses some long turns and climbs, because the push also covers true things the law misses late. `Hbs` lies between. `Hbq` does worse, as a faster learner takes the early miss for a push sooner. The old balance was helped by having no push (round 3.3, part 37: the ride three times as long). That was with a picture that was far more wrong than this one.
 
 **Also read, as the orchestration asked:** the second turns of T2 and of the steering surfer, since those start slowly too.
+
+## 24. The planned lean on the seas it was not chosen on, in Crouch, and with a surfer who steers (registered 03:05 UTC, before any of these rides)
+
+`P5o40` was chosen among five on seas 1 and 4. Section 21's lines judge it on seas 1 to 5. If it meets them, the rides below decide whether it goes into the game as a value of the port's switch. They are asked for now, so that they can run while nobody waits.
+The setting is fixed: `P5o40` of `plan2.json`, which is `H1` with `plan` {lean 0.5, cost [0.18, 60], out own}, `cap` [[8.5, 33], [10.5, 40]] and at most 40° in both stances.
+
+**The rides:** Compress on seas 6 to 10 (208 rides), Crouch on seas 4 to 10 (288), and the steering surfer on all ten (224). Today, `H1` and `H1k` have ridden them all.
+
+**The lines,** on the same waves:
+
+| | Compress, seas 6–10 | Crouch, seas 4–10 |
+| --- | --- | --- |
+| balance falls | at most 20 (today 30, `H1` 16) | at most 30 (today 56, `H1` 25) |
+| run-aways | at most 3 (today 19, `H1` 0) | at most 6 (today 40, `H1` 3) |
+| falls before 2 s | at most 47 (`H1` 45) | at most 69 (`H1` 67) |
+| turned against `H1`, 1 s turn, pair by pair | at least +4° at +1.0 s, +3° at +1.5 s | at least +3° and +2° |
+| speed 2 and 3 s after the stick | within 0.2 m/s of today's | the same |
+
+**The steering surfer:** no fewer than 82 rides still up after 8 s (`H1` 86 of 224, today 17), and the heading 2 s after the stand at least 4° further than `H1`'s. If the heading comes and the rides still up don't grow, then a quicker first turn is not what
+keeps the surfer near the wave, and that is worth knowing too.
+
+**Told beside the lines:** the heading after the 2 s turns, where `P5o40` asks for 40° and `H1` for 45; the rides that get worse by the stability report's rule; left and right.
+
+**What I expect.** Compress: 14 to 20 balance falls, +6 to 7° at +1.0 s and +4 to 5° at +1.5 s, and 3 to 6° less than `H1` after a 2 s turn. Crouch: 25 to 35 balance falls, so near its line, with the same gain in the first second. The steering surfer: 5 to 8° further round at 2 s and
+5 to 10 more rides up after 8 s.
