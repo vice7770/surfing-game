@@ -34,6 +34,9 @@
  *    from v1. Turning is the larger of the lean asked and the lean expected now, in degrees: not at all under a0, wholly from a1. It comes in at once and goes out over at least a quarter second.
  *    With `rest: [after, over]` a surfer counts as turning from the stand on, and until `after` s without any turning; it then goes out over `over` s.
  *    With `ahead` s the lean he will have then, at the rate expected now, counts as well: a body that only passes upright is still turning. With `stand` s he counts as turning for that long after the stand.
+ *  - `tall`: with `stance` and `straight`, standing tall too, in a turn alone. It begins with the lean asked (by `straight.lean`'s two angles), so the stand and a surfer going straight keep today's balance at any speed;
+ *    from then on turning is measured, and ends, as `straight` does it. The larger of this share and the stance's own counts. Snap stays today's with `carve`.
+ *    `speed: [v0, v1]`: none of it under v0 m/s, all of it from v1. With `keep` the speed counts on the way in alone: what has come in stays until the turn is over, however slow the board gets. `cap`: a limit on the lean asked by the speed, as `cap`'s pairs, standing tall alone: whole up to 0.05 m of depth, gone by 0.19.
  *  - `enter`: with `stance`, rad/s. When the policy's balance comes in with the stick already over, the lean it is asked for starts from the lean the surfer has toward that side and follows at this
  *    rate until it meets the stick's own ask. With the stick at rest nothing changes. The stick's own ask moves at 1.4 rad/s.
  *  - `heard`: with `stance`, m/s². The speed through the water the policy's balance is told, for its picture, its law and its limits, follows the reading at most this fast. The reading is
@@ -64,6 +67,7 @@ export interface Policy {
   carve?: 'own';
   fade?: [number, number];
   straight?: { speed: [number, number]; lean: [number, number]; rest?: [number, number]; ahead?: number; stand?: number };
+  tall?: boolean | { speed?: [number, number]; keep?: boolean; cap?: [number, number][] };
   enter?: number;
   heard?: number;
 }
@@ -138,6 +142,15 @@ export function attachPolicy(rider: object, policy: Policy): void {
       return inner.apply(this, args);
     };
   }
+  if (typeof policy.tall === 'object' && policy.tall.cap) {
+    const by = policy.tall.cap, inner = rd.predictor.tick as (...args: unknown[]) => number[];
+    rd.predictor.tick = function (this: Any, ...args: unknown[]): number[] {
+      const v = args[1] as number; let k = 0; while (k < by.length - 2 && v > by[k + 1][0]) k += 1;
+      const most = (by[k][1] + Math.max(0, Math.min(1, (v - by[k][0]) / (by[k + 1][0] - by[k][0]))) * (by[k + 1][1] - by[k][1]) + 90 * Math.max(0, Math.min(1, ((args[2] as number) - 0.05) / 0.14))) / DEG;
+      args[3] = Math.max(-most, Math.min(most, args[3] as number));
+      return inner.apply(this, args);
+    };
+  }
   if (policy.cap !== undefined) {
     const cap = policy.cap, inner = rd.predictor.tick as (...args: unknown[]) => number[];
     const at = (v: number): number => {
@@ -159,7 +172,8 @@ export function attachPolicy(rider: object, policy: Policy): void {
     // The rider goes on reading its own balance, so under `from` every reader finds today's figures.
     rd.predictor = old;
     let on = false, carve = 0, pace = Number.NaN, turning = policy.straight?.rest || policy.straight?.stand ? 1 : 0, still = 0, since = 0;
-    let from = Number.NaN, met = false, heard = Number.NaN;
+    let from = Number.NaN, met = false, heard = Number.NaN, round = 0, calm = 0, inside = 0;
+    if (policy.tall && !policy.straight) throw new Error('pol: tall goes with straight');
     const between = (x: number, [a, b]: readonly [number, number]): number => Math.max(0, Math.min(1, (x - a) / (b - a)));
     old.tick = function (...args: unknown[]): number[] {
       if ((rd.heldDepth as number) > 0) on = true; else if ((args[2] as number) < low) on = false;
@@ -174,6 +188,14 @@ export function attachPolicy(rider: object, policy: Policy): void {
         since += 1 / 60;
         turning = since < (policy.straight.stand ?? 0) ? 1 : still < after ? Math.max(turning, now) : Math.max(turning - 1 / (60 * over), now);
         w *= turning + (1 - turning) * between(pace, policy.straight.speed);
+        if (policy.tall) {
+          const go = round > 0 ? now : between(Math.abs(args[3] as number) * DEG, policy.straight.lean);
+          calm = go > 0 ? 0 : calm + 1 / 60;
+          round = calm < after ? Math.max(round, go) : Math.max(round - 1 / (60 * over), go);
+          const gate = typeof policy.tall === 'object' ? policy.tall : {}, fast = gate.speed ? between(pace, gate.speed) : 1;
+          inside = round === 0 ? 0 : gate.keep ? Math.max(inside, fast) : fast;
+          w = Math.max(w, round * (1 - carve) * inside);
+        }
       }
       const a = ownTick.apply(old, args).slice();
       if (policy.feel === 'balance' && felt) { const q = rd.heading, y = 2 * Math.atan2(q.y, q.w); args[1] = (args[1] as number) + (rd.waterFlow.x - felt.x) * Math.sin(y) + (rd.waterFlow.z - felt.z) * Math.cos(y); }
