@@ -64,6 +64,8 @@ const RIDER_KEYS = [
   'deepPicture', 'deepScope', 'slipShare', 'slipEnd',
   // 3.9v phase 2: the fast-turn hold.
   'fastRail',
+  // The balances of 2026-12-16, with their rise and knees.
+  'waterPicture', 'standRise', 'balanceKnees', 'kneeEnd', 'dipEnd',
 ] as const;
 
 /** One ride's pad and the game's `Controls` reading it. */
@@ -98,13 +100,19 @@ const configOf = (search: string): SurfZoneConfig & Record<string, unknown> => {
 };
 const base = `${OWNER}${EXTRA}`;
 const config = configOf(base);
+/** The address with `add` behind it. A key that `add` gives is taken out of the address first: the game reads the first of two, so a second one would change nothing. */
+const joined = (address: string, add: string): string => {
+  let out = address;
+  for (const part of add.split('&').filter(Boolean)) out = out.replace(new RegExp(`(?<=[?&])${part.split('=')[0]}=[^&]*&?`, 'g'), '').replace(/&$/, '');
+  return `${out}${add}`;
+};
 const entries = (process.env.VARIANTS ?? 'A=').split(';').filter(Boolean).map((entry) => {
   const cut = entry.indexOf('=');
   const name = cut < 0 ? entry : entry.slice(0, cut);
   // A leading `-key` takes that key out of the address; the rest is added after it (`-deepen&bothHeld=deeper` does both).
   const given = cut < 0 ? '' : entry.slice(cut + 1);
   const drop = /^-(\w+)/.exec(given)?.[1];
-  const search = `${drop ? base.replace(new RegExp(`(?<=[?&])${drop}=[^&]*&?`, 'g'), '').replace(/&$/, '') : base}${drop ? given.slice(drop.length + 1) : given}`;
+  const search = joined(drop ? base.replace(new RegExp(`(?<=[?&])${drop}=[^&]*&?`, 'g'), '').replace(/&$/, '') : base, drop ? given.slice(drop.length + 1) : given);
   const own = configOf(search);
   const differs = [...new Set([...Object.keys(config), ...Object.keys(own)])].filter((key) => JSON.stringify(config[key]) !== JSON.stringify(own[key]));
   return { name, search, own, differs, sea: differs.filter((key) => !(RIDER_KEYS as readonly string[]).includes(key)) };

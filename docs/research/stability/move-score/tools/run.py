@@ -8,6 +8,7 @@ A seed that is finished is not run again, so a stopped run carries on. Nothing s
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -25,6 +26,13 @@ def say(*a):
 def busy():
     out = subprocess.run(['ps', 'ax', '-o', 'command'], capture_output=True, text=True).stdout
     return sum(1 for l in out.splitlines() if l.split(' ')[0].endswith('node') and 'max-old-space-size' in l)
+
+
+def joined(address, add):
+    """The address with `add` behind it. A key `add` gives is taken out of the address first: the game reads the first of two, so a second one would change nothing."""
+    for part in filter(None, add.split('&')):
+        address = re.sub(r'(?:(?<=[?&])|^)' + part.split('=')[0] + r'=[^&]*&?', '', address)
+    return address.rstrip('&') + add
 
 
 def finished(path):
@@ -54,7 +62,7 @@ def main():
     bundle = f'{out}/move-probe{"-crouch" if crouch else ""}.mjs'
     if not os.path.exists(bundle):
         subprocess.run([f'{ROOT}/node_modules/.bin/rolldown', f'{FOLDER}/move-probe.ts', '-o', bundle, '--format', 'esm', '--platform', 'node'], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
-    extra = open(f'{FOLDER}/address.txt').read().strip() + a.address
+    extra = joined(open(f'{FOLDER}/address.txt').read().strip(), a.address)
     sides = ['A='] + ([a.b] if a.b else [])
     env = dict(os.environ, EXTRA=extra, PERIODS=str(periods), OUT_DIR=out)
     groups = [(sides, extra)]
@@ -66,7 +74,7 @@ def main():
             raise SystemExit(f'{a.b}: the game reads no difference in that address')
         say(f'{name} changes {", ".join(b["differs"])}' + (f'; its own sea for {", ".join(b["sea"])}' if b['sea'] else '; on the same sea'))
         if b['sea']:
-            groups = [(['A='], extra), ([f'{name}='], extra + add)]
+            groups = [(['A='], extra), ([f'{name}='], joined(extra, add))]
     if crouch:
         # D is the address without `bothHeld`, the crouch pump only: what the quicker turn back does for it (amendment 3).
         groups = [(['C=', 'D=-bothHeld'], extra)]

@@ -26,9 +26,10 @@ python3 -I docs/research/stability/move-score/tools/run.py --mode crouch --out <
 
 It writes `crouch.md`: the crouch pump beside the tall one, and beside itself without the quicker turn back.
 
-**The address** is `address.txt`, after the owner's base in `move-probe.ts`. It is his of 2026-12-15, 18:50 UTC, less
-`mapEdge`, which only draws. The first full score was run just before that change, with `deepen=on` and without
-`bothHeld`. Rides that never press L2 are the same in both (K6).
+**The address** is `address.txt`, after the owner's base in `move-probe.ts`. It is the owner's of 2026-12-16, 15:32 UTC (the
+balance that knows the water and the straight, held wave), less `mapEdge`, which only draws. It needs the game of that
+moment or later: this branch's own game is older, so copy this folder into a checkout of the owner's build. Each score
+names its address at its foot.
 
 To try a change, give its switch and a name. Both sides then stand side by side in the table:
 
@@ -39,12 +40,40 @@ python3 -I docs/research/stability/move-score/tools/run.py --mode full --out <fo
 - A switch that only the rider reads rides the same waves in the same process as the game today.
 - A switch that changes the sea gets its own process and its own sea. The two sides then don't share their waves exactly.
 - `--address '&switch=..'` adds a switch to both sides.
+- A switch the address already has is put in its place. Until 2026-12-16 it was added behind it, and the game reads the
+  first of two: `--b 'next=&waterPicture=plan'` rode `waterPicture=on`.
 
 **What comes out:** `score.md` (the table, then every measure), `moves.svg` (where the board points and how tall the body
 is, ours beside the clip's), `rides.jsonl` (one line a ride) and the raw rows, which stay out of the repository.
 
 `tools/timeline.py <folder> bottom,top` prints what the board and the body do after the input, step by step, to see why a
-move misses. [first-score/](first-score/full/score.md) holds the first score.
+move misses.
+
+## The scores so far
+
+Full runs, seeds 1 to 5. The table compares 22 numbers (the review of the first score counted 18 of them, without the pump
+from the second start).
+
+| | [2026-12-15](first-score/full/score.md), the curved wave | [2026-12-16](second-score/score.md), the straight, held wave | the same, with the next balance (`waterPicture=plan&foamLayer=steady&standRise=gentle&balanceKnees=off`) |
+| --- | --- | --- | --- |
+| numbers that match the real surfer | 1 of 22 | 1 of 22 | 2 of 22: the pump stands tall on the climb and is low on the drop |
+| full stick in Compress, the nose's furthest from straight in (real: 90° after 0.96 s) | 16° | 25° | 38° |
+| the whole sequence, the same | 13° | 17° | 53° |
+| the turn back at the top, pointing at the foam again (real: 0.8 s) | never (6° by 1.2 s) | 1.45 s | 1.39 s |
+| standing up once R2 is let go (real: 0.2 to 0.3 s) | 0.70 s | 0.70 s | 0.71 s |
+| falls: a hard turn, then steady | 21 of 27 | 13 of 21 | 14 of 22 |
+| falls: side to side | 13 of 27 | 5 of 21 | 6 of 22 |
+| falls: the pump | 10 of 27 | 5 of 21 | 5 of 22 |
+| falls: Snap | 15 of 27 | 8 of 21 | 7 of 22 |
+| falls: the whole sequence | 25 of 27 | 19 of 21 | 21 of 22 |
+
+- **What got better between the first two is falls and turns.** Both the wave and the balance changed, so the score can't
+  say which did it. The sets of waves differ too.
+- **The next balance turns further.** It falls as often as the game now: move by move on the waves both ride, 1 to 3 rides
+  one way or the other.
+- **What hasn't moved is the place.** One second after the stand the board is at the foot of the face, so every move at the
+  top is still asked at 0.03 of the face's height, where a real surfer does it at 0.79 or at the lip. Reaching the top with
+  the nose up the wave comes first (the gaps page, `docs/research/movement-gaps.md` on `claude/ride-everything`).
 
 ## How it works
 
