@@ -10,10 +10,15 @@
  */
 import { DEFAULT_WEIGHTS, dlqr, steadyTurn, type DesignWeights, type PredictiveController } from '../../../../src/physics/predictiveBalance';
 import { foretell, type Foretold } from './foretell';
+import { blockGains, netSays, netSlope, netTurn, type Net, type Place } from './net';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 const DEG = 180 / Math.PI, STEP = 1 / 60;
+/** The side of the rider's +x a lean of the balance's own positive sign goes to. */
+const PRESS_SIDE = -1;
+/** The water of a steady turn, for `net.level`: what `netTurn` is asked for when the moment's own water has no steady turn. */
+const LEVEL: Record<string, number> = { vy: -0.3, al: -2, cs: 0, sl: 2, nose: 0, wet: 0.22, pr: 0, lf: 0 };
 export interface Curved {
   /** The board's roll, deg, then at each the accelerations, deg/s^2, and the slip's rate, deg/s, toward the turn. Read between; held past the last. */
   at: number[]; roll?: number[]; lean?: number[]; turn?: number[]; slip?: number[];
@@ -50,7 +55,27 @@ export interface Curved {
    * of the last three), the speed and the depth as they were then. The two muscles' lags stay the commands' own. `slide`: the slide of 0.1 s ago is the formula's own word from that moment, followed up by what the
    * formula has since got wrong in the turn (`slide` of it, rad a rad/s), in place of the filter's estimate.
    */
-  fore?: Foretold & { slide?: number };
+  fore?: Foretold & { slide?: number; /** No steady push: the filter's two bias states stay 0, in the forecast and in the command. */ still?: boolean };
+  /**
+   * The present from the state of 0.1 s ago by a small net (`net.ts`), in the formula's place. It may also read what else the rider feels and sees of that moment (the probe puts it on the controller as
+   * `look`): the board's fall through the water, the slope under it, its nose, the wetted area. `slide` and `still` as the formula's.
+   */
+  /**
+   * The lean asked stays near the lean he has: never more than a margin above the lean the balance believes in, deg by deg ([lean, margin] pairs, read between, held past the last). Deep leans are then
+   * asked for a little at a time, so the board is not rolled back far (and its push lost) to fall further.
+   */
+  near?: [number, number][];
+  net?: Net & { slide?: number; still?: boolean;
+    /** `false`: the forecast stays the balance's own (or what `told` and `late` make of it); the net then serves only for `aim` and `gains`. */
+    guess?: boolean;
+    /** The aim is the steady turn the net knows at the lean asked (`netTurn`), in place of the law's; where it finds none the law's stays. */
+    aim?: boolean;
+    /** The aim and the gains are the net's on level water (a steady turn's: hardly falling, the nose level), not on the water of the moment: down the drop there is no steady turn to aim at. */
+    level?: boolean;
+    /** The gains are made each tick from the net's slope at the aim or at the present (`netSlope`, `blockGains`), by the balance's own costs. `quick`: the lean's scale times `lean`, and the costs of the two commands, in their place. */
+    gains?: 'aim' | 'now'; quick?: { lean?: number; rate?: number; cost?: [number, number] } };
+  /** How late the senses are, ticks, in place of the game's six (0.1 s): the filter, the forecast and the commands it carries all take this many. Needs `read`, whose forecast is made tick by tick. */
+  late?: number;
   /**
    * A balance told the truth, to find out what its own picture costs (no balance of the game could have it). `gains`: made from the ride's own one-tick answer at this moment (`linear.ts`, taken every
    * `every` steps by the probe) instead of any picture's; `state`: the ten as they are now in place of the filter's and its forecast; `aim`: the steady turn of that answer too.
@@ -60,8 +85,8 @@ export interface Curved {
     which?: number[];
     /** The ten as they were when the senses were read (0.1 s ago) in place of the filter's estimate of that moment; the forecast from there stays the balance's own. */
     then?: boolean;
-    /** Nothing is told: the true ten are kept beside the balance's, to be written down. */
-    log?: boolean };
+    /** Nothing is told: the true ten are kept beside the balance's, to be written down; with `'water'`, and what the water does under the board. */
+    log?: boolean | 'water' };
   /** Only at the leg's depths over this, m (Compress is 0.30): nothing under `depth - 0.05`, all of it from `depth`. */
   depth?: number;
   /**
@@ -84,8 +109,20 @@ export interface Curved {
    * at straight running when a lean is first asked, and with no lean asked it runs on until it is back there. (3.6i's `turnPlan` was this on the flat-water picture.)
    * `rate` times the lean rate's acceptable error as well (under 1: a plan that swings in slower). `out: 'own'`: the quick costs only on the way in. While the plan is more than 8 degrees deeper than the lean asked,
    * or over 5 degrees out on the other side from it, it goes by the balance's own costs (mixed over the 4 degrees before).
+   * `by`: the quick costs only with the legs folded: none of them at the first depth, m, all from the second. `after`: only once the body has risen from the landing: none of them while less than
+   * the first share of that rise is done, all from the second (the rider's `settled`, 0 to 1, put on the controller before it runs).
+   * `feet`: he leans in only as fast as his feet can press the rail. The plan goes deeper at its full pace while his weight presses less than the first distance, m, from the board's middle line on the side
+   * he leans to, not at all from the second (the sole's edge is 0.13 m off), straight between; the felt place is the last step's (`press`, put on the controller before it runs). The way out is never slowed.
+   * As an object: `from` and `to` the same two distances; `ahead`, s: the place is reckoned for feet that go on getting lighter as they do now for that long; `hold`: past `from` the plan also comes back toward
+   * where he is, by up to that share of the way a tick; `late`: he feels the place and the push that many ticks after they are so.
    */
-  plan?: { lean: number; cost: [number, number]; rate?: number; out?: 'own' };
+  plan?: { lean: number; cost: [number, number]; rate?: number; out?: 'own'; by?: [number, number]; after?: [number, number]; feet?: [number, number] | { from: number; to: number; ahead?: number; hold?: number; late?: number } };
+  /**
+   * The senses are of now except for what the whitewater does to him: that reaches them 0.1 s late (`knock.ts`). `true`: what it did each tick, taken from two copies of the ride, with and without the
+   * foam; `word`: while the foam is on the board, all that the balance's own picture did not foresee (the game could reckon this one by itself). Each is carried on by the picture until it is felt.
+   * `past`: a surprise of any kind, foam or not: what a tick did beyond the picture's word for it and past these margins, one for each of the ten (rad, rad/s). What stays inside them he feels at once.
+   */
+  knocks?: 'true' | 'word' | { past: number[] };
   /**
    * A further set of the same terms, let in by how far the board points down the face: none of it level, all of it from `full` rad. Going down the face the hull rights itself harder than on the
    * flat water the picture was measured on, most of all just after the stand. `slow`: its own second set, let in with the law's as the board slows. `by`: `water`, the water's slope along the
@@ -199,6 +236,7 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
   const trues: number[][] = [];
   // `fore`: the speed and the depth the balance was given, and what the formula said, newest last.
   const given6: number[][] = [], fore6: number[][] = [];
+  const looks: [number, number, number, Record<string, number>][] = [];
   if (given.down && !downNow) throw new Error('curved: no nose to feel');
   // How far the board points down the face, rad, newest last.
   const noses: number[] = [];
@@ -210,15 +248,38 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
   const p = controller as Any;
   for (const k of ['entry', 'turnFirst', 'tuning', 'calm', 'slipAim', 'turnWeights', 'feltLean']) if (p[k] !== undefined) throw new Error(`curved: the balance has ${k} on`);
   if (given.plan && !(given.safe && (given.law || given.depths) && !given.slopeOf)) throw new Error('curved: a plan needs the law and the aim followed up');
+  /** `net.aim`, `net.gains`: the last answers, to go on from. */
+  let lastTurn: number[] | undefined, lastP: number[][] | undefined;
   /** The plan's place: the ten states it wants this tick. */
   let way: number[] | undefined;
+  /** For `plan.feet`: the push of his feet a tick ago, body weights, and how fast it changes, followed over four ticks. */
+  let pushed: number | undefined, lighter = 0;
+  const felt: [number, number][] = [];
   const use = c.use ?? ['filter', 'forecast', 'aim'];
-  p.tick = function (this: Any, sense: readonly number[], speed: number, depth: number, bankAsked: number, twistAsked: number, limits: Any, rail = 0): number[] {
+  // `knocks`: what the foam did in each of the last six ticks, newest last, and the picture's word for this tick's ten.
+  const hits: number[][] = []; let word: ((sent: readonly number[]) => number[]) | undefined;
+  p.tick = function (this: Any, senseNow: readonly number[], speed: number, depth: number, bankAsked: number, twistAsked: number, limits: Any, rail = 0): number[] {
+    let sense = senseNow;
     const d = c.read ? smoothed((v) => this.blend(v, depth, rail), speed) : this.blend(speed, depth, rail);
-    const n = d.phi.length as number, q = d.c.length as number, N = d.steps as number, ne = d.phiE.length as number;
+    const n = d.phi.length as number, q = d.c.length as number, N = given.late ?? (d.steps as number), ne = d.phiE.length as number;
     if (given.down) { noses.push(downNow!()); while (noses.length > N + 1) noses.shift(); }
     c = lawAt(given, speed, depth, given.down ? Math.max(0, Math.min(1, noses[0] / given.down.full)) : 0);
     const share = c.depth === undefined ? 1 : Math.max(0, Math.min(1, (depth - c.depth + 0.05) / 0.05));
+    const tenOf = (s: readonly number[], slide: number, l0: number, l1: number): number[] => [s[0] - s[5], s[1] - s[6], s[0], s[1], s[2] - s[4], slide, s[3], s[2], l0, l1];
+    if (given.knocks) {
+      const s = senseNow, has = tenOf(s, 0, 0, 0), hit = this.knock as number[] | undefined, how = given.knocks, none = new Array<number>(10).fill(0);
+      // What this tick did beyond the picture's word for it (the slide and the two lags are not sensed).
+      // The word is made with the command that was sent, which a mix of two balances has changed since the last tick.
+      const foretold = word && this.commands.length > 0 ? word(this.commands[this.commands.length - 1]) : undefined;
+      const miss = foretold ? has.map((z, i) => (i === 5 || i > 7 ? 0 : z - foretold[i])) : none;
+      this.missed = miss;
+      hits.push(typeof how === 'object' ? miss.map((z, i) => Math.sign(z) * Math.max(0, Math.abs(z) - how.past[i])) : !hit ? none : how === 'true' ? hit : miss);
+      while (hits.length > 6) hits.shift();
+      let K = new Array<number>(10).fill(0);
+      for (const h of hits) { const was = K; K = h.map((z, i) => { let q = z; for (let j = 0; j < 10; j += 1) q += d.phi[i][j] * was[j]; return q; }); }
+      this.hidden = K;
+      sense = [s[0] - K[2], s[1] - K[3], s[2] - K[7], s[3] - K[6], s[4] - (K[7] - K[4]), s[5] - (K[2] - K[0]), s[6] - (K[3] - K[1]), ...s.slice(7)];
+    }
     if (this.estimate.length !== ne) this.estimate = new Array<number>(ne).fill(0);
     this.senses.push(sense.slice());
     if (this.senses.length > N + 1) this.senses.shift();
@@ -260,6 +321,7 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
       if (given.told.then && trues.length > N) for (let i = 0; i < n; i += 1) e[i] = trues[0][i];
       if (given.told.log) this.then = trues.length > N ? [trues[0].slice(), e.slice(0, n)] : undefined;
     }
+    if ((given.fore?.still || given.net?.still) && d.bias) { e[n] = 0; e[n + 1] = 0; }
     const b0 = d.bias ? e[n] : 0, b1 = d.bias ? e[n + 1] : 0;
     const xh = this.predicted as number[];
     for (let i = 0; i < n; i += 1) { let s = 0; for (let j = 0; j < n; j += 1) s += d.phiN[i][j] * e[j]; xh[i] = s; }
@@ -277,12 +339,24 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
       for (let i = 0; i < n; i += 1) xh[i] = c.read ? a[i] : xh[i] + a[i] - z[i];
     }
     if (given.fore) {
-      given6.push([speed, depth]); while (given6.length > N + 1) given6.shift();
+      given6.push([speed, depth, ((this.loadNow as number | undefined) ?? 735.75) / 735.75]); while (given6.length > N + 1) given6.shift();
       if (this.senses.length > N && given6.length > N && this.commands.length >= N) {
         const mean = (a: number, b: number): number[] => [0, 1].map((q) => { let s = 0; for (let j = a; j < b; j += 1) s += back(N - j)[q]; return s / (b - a); });
         const was = e.slice(0, n);
         if (given.fore.slide !== undefined && fore6.length > N) was[5] = fore6[0][5] + given.fore.slide * (was[4] - fore6[0][4]);
-        const z = foretell(given.fore, was, mean(0, 3), mean(3, 6), given6[0][0], given6[0][1]).x;
+        const f1 = mean(0, 3), f2 = mean(3, 6); if (given.fore.bias) for (const f of [f1, f2]) { f[0] += b0; f[1] += b1; }
+        const z = foretell(given.fore, was, f1, f2, given6[0][0], given6[0][1], xh, given6[0][2], [0, 1, 2, 3, 4, 5].map((j) => { const u = back(N - j); return given.fore!.bias ? [u[0] + b0, u[1] + b1] : u; }), [speed - given6[0][0], depth - given6[0][1]]).x;
+        for (let i = 0; i < 8; i += 1) xh[i] = z[i];
+      }
+      fore6.push(xh.slice()); while (fore6.length > N + 1) fore6.shift();
+    }
+    if (given.net && given.net.guess === false) { looks.push([speed, depth, ((this.loadNow as number | undefined) ?? 735.75) / 735.75, (this.look as Record<string, number> | undefined) ?? {}]); while (looks.length > N + 1) looks.shift(); }
+    else if (given.net) {
+      looks.push([speed, depth, ((this.loadNow as number | undefined) ?? 735.75) / 735.75, (this.look as Record<string, number> | undefined) ?? {}]); while (looks.length > N + 1) looks.shift();
+      if (this.senses.length > N && looks.length > N && this.commands.length >= N) {
+        const was = e.slice(0, n), o = looks[0];
+        if (given.net.slide !== undefined && fore6.length > N) was[5] = fore6[0][5] + given.net.slide * (was[4] - fore6[0][4]);
+        const z = netSays(given.net, was, [0, 1, 2, 3, 4, 5].map((j) => { const u = back(N - j); return [u[0] + b0, u[1] + b1]; }), o[0], o[1], o[2], o[3]);
         for (let i = 0; i < 8; i += 1) xh[i] = z[i];
       }
       fore6.push(xh.slice()); while (fore6.length > N + 1) fore6.shift();
@@ -299,6 +373,12 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
       const now = trues[trues.length - 1];
       if (given.told.log) this.now = [now.slice(), xh.slice()];
       if (given.told.state) now.forEach((z, i) => { if (!given.told!.which || given.told!.which.includes(i)) xh[i] = z; });
+    }
+    if (given.near && Math.abs(bankAsked) > 1e-6) {
+      const side = Math.sign(bankAsked), has = side * xh[2] * DEG, T = given.near;
+      let k = 0; while (k < T.length - 1 && has > T[k + 1][0]) k += 1;
+      const b = T[Math.min(k + 1, T.length - 1)], f = b[0] > T[k][0] ? Math.max(0, Math.min(1, (has - T[k][0]) / (b[0] - T[k][0]))) : 0;
+      bankAsked = side * Math.max(1e-3, Math.min(Math.abs(bankAsked), (Math.max(0, has) + T[k][1] + f * (b[1] - T[k][1])) / DEG));
     }
     let ref: { x: number[]; u: number[] };
     const tiltNow = given.slopeOf ? t0 + tiltRate * STEP * N : 0;
@@ -325,7 +405,17 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
       }
     } else ref = steadyTurn(d.phi, d.gamma, bankAsked, twistAsked, undefined);
     if (given.told?.aim && told) { const z = steadyTurn(told.phi, told.gamma, bankAsked, twistAsked, told.off); if (z.x.every((v) => Number.isFinite(v)) && Math.abs(z.x[0]) < 1.3 && Math.abs(z.x[5]) < 0.35) ref = z; }
+    const spot = (lean: number): Place => { const o = looks[0]; return { v: speed, depth, load: Math.max(1, 1 / Math.cos(0.83 * Math.min(1.2, Math.abs(lean)))), look: given.net!.level ? LEVEL : o[3] }; };
+    if (given.net?.aim && looks.length > 0 && Math.abs(bankAsked) > 1e-6) {
+      const z = netTurn(given.net, bankAsked, twistAsked, spot(bankAsked), lastTurn && Math.sign(lastTurn[0]) === Math.sign(bankAsked) ? lastTurn : undefined, 5);
+      if (z.miss < 0.5 && Math.abs(z.p[0]) < 1.2 && Math.abs(z.p[2]) < 0.3 && Math.abs(z.p[3]) < 0.4) { ref = { x: z.x, u: z.u }; lastTurn = z.p; } else lastTurn = undefined;
+    }
     const steady = ref, [low, high] = typeof limits.ankle === 'number' ? [-limits.ankle, limits.ankle] : limits.ankle;
+    if (given.plan?.feet) {
+      // `late`: he feels where his weight presses, and how hard, that many ticks after it is so, whether he leans or not.
+      const late = Array.isArray(given.plan.feet) ? 0 : given.plan.feet.late ?? 0;
+      felt.push([(this.press as number | undefined) ?? 0, (this.push as number | undefined) ?? 1]); while (felt.length > late + 1) felt.shift();
+    }
     if (given.plan) {
       const wanted = Math.abs(bankAsked) > 1e-6;
       if (wanted && !way) way = new Array<number>(n).fill(0);
@@ -333,15 +423,28 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
         const w = (this.weights ?? DEFAULT_WEIGHTS) as DesignWeights, at = way;
         const bend = slope(c, steady.x, speed, share), to = (k: number[][]): number[] => [0, 1].map((q) => { let s = steady.u[q]; for (let j = 0; j < n; j += 1) s -= k[q][j] * (at[j] - steady.x[j]); return s; });
         const v = to(gainsOn(d, bend, { ...w, stateScale: w.stateScale.map((z, i) => (i === 2 ? z * given.plan!.lean : i === 3 ? z * (given.plan!.rate ?? 1) : z)), commandScale: given.plan.cost } as DesignWeights));
-        if (given.plan.out === 'own') {
-          const side = Math.sign(bankAsked) || Math.sign(at[2]) || 1, in01 = (z: number): number => Math.max(0, Math.min(1, z)), deep = side * at[2] * DEG, ask = side * steady.x[2] * DEG;
-          const share2 = Math.min(in01((ask + 8 - deep) / 4), in01((deep + 5) / 4));
+        if (given.plan.out === 'own' || given.plan.by || given.plan.after) {
+          const side = Math.sign(bankAsked) || Math.sign(at[2]) || 1, in01 = (z: number): number => Math.max(0, Math.min(1, z)), deep = side * at[2] * DEG, ask = side * steady.x[2] * DEG, by = given.plan.by;
+          const share2 = Math.min(given.plan.out === 'own' ? Math.min(in01((ask + 8 - deep) / 4), in01((deep + 5) / 4)) : 1, by ? in01((depth - by[0]) / (by[1] - by[0])) : 1, given.plan.after ? in01((((this.settled as number | undefined) ?? 1) - given.plan.after[0]) / (given.plan.after[1] - given.plan.after[0])) : 1);
           if (share2 < 1) { const calm = to(gainsOn(d, bend, w)); for (let q = 0; q < 2; q += 1) v[q] = calm[q] + share2 * (v[q] - calm[q]); }
         }
         v[0] = Math.max(low, Math.min(high, v[0])); v[1] = Math.max(-limits.twist, Math.min(limits.twist, v[1]));
         ref = { x: at.slice(), u: v };
         const m = missing(c, at, speed, share);
         way = (d.phi as number[][]).map((row, i) => { let s = d.gamma[i][0] * v[0] + d.gamma[i][1] * v[1] + m[i]; for (let j = 0; j < n; j += 1) s += row[j] * at[j]; return s; });
+        if (given.plan.feet && wanted) {
+          const side = Math.sign(bankAsked), f = Array.isArray(given.plan.feet) ? { from: given.plan.feet[0], to: given.plan.feet[1] } as { from: number; to: number; ahead?: number; hold?: number; late?: number } : given.plan.feet;
+          const load = Math.max(0.2, felt[0][1]);
+          lighter += ((load - (pushed ?? load)) / STEP - lighter) * 0.25; pushed = load;
+          let out = side * PRESS_SIDE * felt[0][0];
+          if (f.ahead) out = (out * load) / Math.max(0.3, load + Math.min(0, lighter) * f.ahead);
+          // Feet that carry less than a third of his weight can't press the rail, wherever it stands: no deeper (no ride has met it yet).
+          const go = felt[0][1] < 0.3 ? 0 : Math.max(0, Math.min(1, (f.to - out) / (f.to - f.from)));
+          // Slower along the same way: the places move on by that share, and the two rates shown to the balance are that share of the plan's.
+          if (go < 1 && side * (way[2] - at[2]) > 0) { way = way.map((z, i) => at[i] + go * (z - at[i])); ref.x[1] *= go; ref.x[3] *= go; }
+          if (go < 1 && f.hold && side * (way[2] - xh[2]) > 0) { const come = f.hold * (1 - go); way = way.map((z, i) => z + come * (xh[i] - z)); }
+          this.pace = go;
+        } else { pushed = undefined; lighter = 0; }
         if (!wanted && way.every((z, i) => Math.abs(z - steady.x[i]) < 1e-3)) way = undefined;
       }
     }
@@ -352,6 +455,12 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
     if (c.law && c.regain && share > 0) {
       const made = gainsOn(d, slope(c.gain ? { ...c, law: c.gain } : c, c.regain === 'aim' ? aimed ?? steady.x : xh, speed, share), (this.weights ?? DEFAULT_WEIGHTS) as DesignWeights);
       if (made.every((row) => row.every((z) => Number.isFinite(z)))) gains = made;
+    }
+    if (given.net?.gains && looks.length > 0) {
+      const w = (this.weights ?? DEFAULT_WEIGHTS) as DesignWeights, quick = given.net.quick, here = given.net.gains === 'now' ? xh : ref.x, near = given.net.gains === 'now' ? back(1) : ref.u;
+      const s = netSlope(given.net, here, near, spot(here[2])), scale = w.stateScale.map((z, i) => (i === 2 ? z * (quick?.lean ?? 1) : i === 3 ? z * (quick?.rate ?? 1) : z)), cost = quick?.cost ?? w.commandScale;
+      const g = blockGains(s.A, s.B, [...scale.slice(0, 8).map((z) => (6 * STEP) / (z * z)), 0, 0], [0, 1, 0, 1].map((q) => (w.rho * 3 * STEP) / cost[q] ** 2), lastP, lastP ? 12 : 200);
+      if (g.k.every((row) => row.every((z) => Number.isFinite(z))) && Math.max(...g.k[0].map(Math.abs)) < 60) { gains = [g.k[0], g.k[1]]; lastP = g.P; } else lastP = undefined;
     }
     if (given.told?.gains && told) {
       const made = gainsOn({ phi: told.phi, gamma: told.gamma }, told.phi.map((row) => row.map(() => 0)), (this.weights ?? DEFAULT_WEIGHTS) as DesignWeights);
@@ -369,6 +478,10 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
     if (given.told?.log) this.used = { k: gains.map((r) => r.slice()), x: ref.x.slice(), u: ref.u.slice(), sent: u.slice(), at: [speed, depth, rail, bankAsked, twistAsked, b0, b1, sense[7] ?? 0, sense[8] ?? 0] };
     this.commands.push(u);
     if (this.commands.length > N + 1) this.commands.shift();
+    if (given.knocks) {
+      const act = tenOf(senseNow, e[5], e[8], e[9]), m = missing(c, act, speed, share);
+      word = (sent) => (d.phi as number[][]).map((row, i) => { let s = d.gamma[i][0] * (sent[0] + b0) + d.gamma[i][1] * (sent[1] + b1) + m[i]; for (let j = 0; j < n; j += 1) s += row[j] * act[j]; return s; });
+    }
     this.sent[0] = u[0]; this.sent[1] = u[1]; this.bias[0] = b0; this.bias[1] = b1; this.ticks += 1;
     return this.sent;
   };

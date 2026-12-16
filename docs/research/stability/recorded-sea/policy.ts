@@ -41,17 +41,27 @@
  *    rate until it meets the stick's own ask. With the stick at rest nothing changes. The stick's own ask moves at 1.4 rad/s.
  *  - `heard`: with `stance`, m/s². The speed through the water the policy's balance is told, for its picture, its law and its limits, follows the reading at most this fast. The reading is
  *    one point at the very top of the water, and where the foam under the board begins or ends it jumps by up to 3 m/s in a step.
+ *  - `cross`: with `stance` and `straight`. The lean the policy's balance is asked for moves at most at `slow` rad/s for a board at the first of the two `speed`s, m/s, or under, and at most at `fast` from the second on, straight between.
+ *    The game asks at 1.4 rad/s, and at 2.8 when the stick is thrown across with Compress held (`?reverseDip=sink-pace-compress`).
  *  - `settle`: the time, s, the body takes to rise from the landing crouch to the riding stance (`AttachedRider.ts`'s SETTLE_TIME, 0.8), for every surfer, whatever stance is held.
+ *  - `settleBy`: pairs [the legs' fold, m; the rise's time, s], read between them at the fold the legs have now: the rise goes at the pace of the stance he is in, and keeps the share already done when the pace changes.
+ *  - `rise`: `{ time, push }`: the same rise by another law of motion. He pushes himself up in the first share `push` of `time` s and eases into the stance over the rest (the speed rises and falls as half
+ *    a cosine), so that the feet stay loaded at its end, when he leans into his first turn. `at`: pairs [the legs' fold, m; the time, s] in place of one time.
  *  - `kneeFree`: s. For KNEE_RETURN_TIME after Compress is let go (until it is pressed again) the knees' bend the balance asked for by itself comes back over this time instead of KNEE_RETURN_TIME. What it asks for anew is untouched.
  *    Compress is read as the player holds it (Snap does not count as letting it go), and by steps of a tenth, so that a trigger held still with a shaking finger is neither a press nor a release.
+ *  - `legs`: legs that take up a bump instead of springing back from it, once he stands. `stiff` and `damp` multiply the knees' stiffness (20 kN/m) and their share of the critical damping
+ *    (0.35); `load`, s: the push he carries himself with follows the load over this much longer time than the body's own 0.1 s.
  *  - `ownDrop`: the knees' bend the balance asks for by itself (`HumanBalance.strategies`). `'off'`: none. A number: the legs let the body fall no faster than leaves this share of its
  *    weight on the feet, and what the rise from the landing crouch already takes off at its end counts. The game limits the bend alone, to 6 m/s² ("so the feet stay loaded").
+ *  - `hand`: the inside hand, which reaches for the water by itself with Compress held and 10 degrees of lean (`AttachedRider.standingHand`); the player's own hand in the wave is untouched. `'dry'`: it stays out.
+ *    `'even'`: it reaches straight out from the shoulder on both sides, in place of 0.3 m toward the tail on one and toward the nose on the other. `'quiet'`: its push on the body stays and its twist doesn't.
  * Every added gain acts on what the balance already reads, its forecast less its aim: no push comes from outside the balance.
  * An empty policy is today's balance, row for row (checked: README).
  */
 import { attachCurved, type Curved } from './curved';
 import { wettedShare } from '../../../../src/physics/hullForces';
 import { KNEE_RETURN_TIME } from '../../../../src/physics/humanBalance';
+import { RIDER_LEG } from '../../../../src/physics/legSpring';
 import { DEFAULT_WEIGHTS, PredictiveController, type DesignWeights } from '../../../../src/physics/predictiveBalance';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -76,9 +86,16 @@ export interface Policy {
   tall?: boolean | { speed?: [number, number]; keep?: boolean; cap?: [number, number][] };
   enter?: number;
   heard?: number;
+  /** The speed through the water reaches the balance that many ticks late (6 is the 0.1 s of the other senses). The game's own balance has it at once. */
+  speedLate?: number;
+  cross?: { speed: [number, number]; slow: number; fast: number };
   settle?: number;
+  settleBy?: [number, number][];
+  rise?: { time: number; push: number };
   ownDrop?: 'off' | number;
   kneeFree?: number;
+  hand?: 'dry' | 'even' | 'quiet';
+  legs?: { stiff?: number; damp?: number; load?: number };
 }
 
 const DEG = 180 / Math.PI;
@@ -106,6 +123,69 @@ export function attachPolicy(rider: object, policy: Policy): void {
   if (policy.settle !== undefined) {
     const time = policy.settle, begin = rd.beginTransition as (...args: unknown[]) => void;
     rd.beginTransition = function (this: Any, phase: string, duration: number, board?: unknown): void { begin.call(this, phase, phase === 'standing' ? time : duration, board); };
+  }
+  if (policy.settleBy) {
+    const pairs = policy.settleBy, advance = rd.advancePhase as (...args: unknown[]) => void;
+    const timeAt = (fold: number): number => {
+      if (fold <= pairs[0][0]) return pairs[0][1];
+      for (let i = 1; i < pairs.length; i += 1) if (fold < pairs[i][0]) { const [x0, y0] = pairs[i - 1], [x1, y1] = pairs[i]; return y0 + (y1 - y0) * (fold - x0) / (x1 - x0); }
+      return pairs[pairs.length - 1][1];
+    };
+    rd.advancePhase = function (this: Any, h: number, board: unknown, water: unknown): void {
+      if (this.phase === 'standing' && this.phaseDuration > 0) {
+        const time = timeAt(Math.max(0, -this.leg.rest));
+        this.phaseTime *= time / this.phaseDuration;
+        this.phaseDuration = time;
+      }
+      advance.call(this, h, board, water);
+    };
+  }
+  if (policy.rise) {
+    const { time, push } = policy.rise, advance = rd.advancePhase as (...args: unknown[]) => void;
+    // How far up at the share u of the time, and the game's own clock share that stands for it (its minimum-jerk law turned round).
+    const way = (u: number): number => (u < push ? u - push / Math.PI * Math.sin(Math.PI * u / push)
+      : push + (u - push) + (1 - push) / Math.PI * Math.sin(Math.PI * (u - push) / (1 - push)));
+    const share = (u: number): number => {
+      const p = way(u); let a = 0, b = 1;
+      for (let i = 0; i < 40; i += 1) { const m = (a + b) / 2; if (m * m * m * (10 + m * (6 * m - 15)) < p) a = m; else b = m; }
+      return (a + b) / 2;
+    };
+    let t = -1;
+    rd.advancePhase = function (this: Any, h: number, board: unknown, water: unknown): void {
+      if (this.phase === 'standing' && this.phaseDuration > 0) {
+        t = t < 0 || this.phaseTime === 0 ? h : t + h;
+        if (t >= time) { this.phaseTime = this.phaseDuration; t = -1; } else {
+          const e = Math.min(0.5 * h, 0.5 * t, 0.5 * (time - t)), s = share(t / time), pace = (share((t + e) / time) - share((t - e) / time)) / (2 * e);
+          this.phaseDuration = 1 / pace;
+          this.phaseTime = s / pace - h;
+        }
+      } else t = -1;
+      advance.call(this, h, board, water);
+    };
+  }
+  if (policy.hand !== undefined) {
+    const how = policy.hand, reach = rd.standingHand as (...args: unknown[]) => void;
+    rd.standingHand = function (this: Any, ...args: unknown[]): void {
+      if (this.hand) { reach.apply(this, args); return; }
+      if (how === 'dry') return;
+      if (how === 'even') Object.defineProperty(this, 'stanceSign', { configurable: true, get: () => 0 });
+      reach.apply(this, args);
+      if (how === 'even') delete this.stanceSign;
+      if (how === 'quiet') this.handYaw = 0;
+    };
+  }
+  if (policy.legs) {
+    const { stiff = 1, damp = 1, load } = policy.legs, own = rd.prepareLeg as (...args: unknown[]) => void;
+    let slow: number | undefined;
+    rd.prepareLeg = function (this: Any, h: number, board: unknown, water: unknown): void {
+      own.call(this, h, board, water);
+      if (this.phase !== 'standing') { slow = undefined; return; }
+      const was = this.legLoad as number;
+      this.legStiffness *= stiff;
+      this.legDamping = 2 * RIDER_LEG.axialDamping * damp * Math.sqrt(this.legStiffness * this.mass);
+      slow = slow === undefined || load === undefined ? was : slow + (was - slow) * (1 - Math.exp(-h / load));
+      this.leg.force = slow - this.legStiffness * (this.leg.extension - this.leg.rest) - this.legDamping * this.leg.rate;
+    };
   }
   if (policy.ownDrop === 'off') {
     const bend = rd.human.strategies as (...args: unknown[]) => void;
@@ -175,7 +255,7 @@ export function attachPolicy(rider: object, policy: Policy): void {
   };
   if (policy.curved) attachCurved(rd.predictor, policy.curved, slopeNow, downNow);
   // The balance a probe may tell the truth to (`curved.told`), wherever a stance puts it.
-  if (policy.curved?.told) rd.learner = rd.predictor;
+  if (policy.curved?.told || policy.curved?.knocks || policy.curved?.plan?.after || policy.curved?.plan?.feet || policy.curved?.net) rd.learner = rd.predictor;
   if (policy.capBy) {
     const by = policy.capBy, inner = rd.predictor.tick as (...args: unknown[]) => number[];
     rd.predictor.tick = function (this: Any, ...args: unknown[]): number[] {
@@ -216,7 +296,9 @@ export function attachPolicy(rider: object, policy: Policy): void {
     // The rider goes on reading its own balance, so under `from` every reader finds today's figures.
     rd.predictor = old;
     let on = false, carve = 0, pace = Number.NaN, turning = policy.straight?.rest || policy.straight?.stand ? 1 : 0, still = 0, since = 0;
-    let from = Number.NaN, met = false, heard = Number.NaN, round = 0, calm = 0, inside = 0;
+    let from = Number.NaN, met = false, heard = Number.NaN, round = 0, calm = 0, inside = 0, asked = Number.NaN;
+    const speeds: number[] = [];
+    if (policy.cross && !policy.straight) throw new Error('pol: cross goes with straight');
     if (policy.tall && !policy.straight) throw new Error('pol: tall goes with straight');
     const between = (x: number, [a, b]: readonly [number, number]): number => Math.max(0, Math.min(1, (x - a) / (b - a)));
     old.tick = function (...args: unknown[]): number[] {
@@ -257,6 +339,12 @@ export function attachPolicy(rider: object, policy: Policy): void {
         heard = Number.isNaN(heard) ? v : heard + Math.max(-most, Math.min(most, v - heard));
         args[1] = heard;
       }
+      if (policy.cross) {
+        const want = args[3] as number, most = (policy.cross.slow + between(pace, policy.cross.speed) * (policy.cross.fast - policy.cross.slow)) / 60;
+        asked = Number.isNaN(asked) || w === 0 ? want : asked + Math.max(-most, Math.min(most, want - asked));
+        args[3] = asked;
+      }
+      if (policy.speedLate) { speeds.push(args[1] as number); while (speeds.length > policy.speedLate + 1) speeds.shift(); args[1] = speeds[0]; }
       const b = nextTick.apply(next, args).slice();
       const u = w === 0 ? a : a.map((v, q) => v + w * (b[q] - v));
       for (const c of [old, next]) {
