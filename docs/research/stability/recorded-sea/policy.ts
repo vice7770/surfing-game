@@ -30,6 +30,14 @@
  *    `from` for a moment; without this the policy's balance then comes in for a few steps in the middle of a turn.
  *  - `carve: 'own'`: with `stance`, Snap is ridden by today's balance. The policy's goes out by Snap's own share at once, and comes back over half a second when Snap is let go.
  *  - `fade`: `[v0, v1]`, with `stance`: today's balance under v0 m/s, the policy's from v1, straight between, by the speed through the water averaged over the last quarter second.
+ *  - `straight`: `{ speed: [v0, v1], lean: [a0, a1] }`, with `stance`: a surfer who isn't turning gets today's balance at higher speeds than `fade` does: under v0 m/s, and the policy's
+ *    from v1. Turning is the larger of the lean asked and the lean expected now, in degrees: not at all under a0, wholly from a1. It comes in at once and goes out over at least a quarter second.
+ *    With `rest: [after, over]` a surfer counts as turning from the stand on, and until `after` s without any turning; it then goes out over `over` s.
+ *    With `ahead` s the lean he will have then, at the rate expected now, counts as well: a body that only passes upright is still turning. With `stand` s he counts as turning for that long after the stand.
+ *  - `enter`: with `stance`, rad/s. When the policy's balance comes in with the stick already over, the lean it is asked for starts from the lean the surfer has toward that side and follows at this
+ *    rate until it meets the stick's own ask. With the stick at rest nothing changes. The stick's own ask moves at 1.4 rad/s.
+ *  - `heard`: with `stance`, m/s². The speed through the water the policy's balance is told, for its picture, its law and its limits, follows the reading at most this fast. The reading is
+ *    one point at the very top of the water, and where the foam under the board begins or ends it jumps by up to 3 m/s in a step.
  * Every added gain acts on what the balance already reads, its forecast less its aim: no push comes from outside the balance.
  * An empty policy is today's balance, row for row (checked: README).
  */
@@ -55,6 +63,9 @@ export interface Policy {
   held?: boolean;
   carve?: 'own';
   fade?: [number, number];
+  straight?: { speed: [number, number]; lean: [number, number]; rest?: [number, number]; ahead?: number; stand?: number };
+  enter?: number;
+  heard?: number;
 }
 
 const DEG = 180 / Math.PI;
@@ -147,14 +158,39 @@ export function attachPolicy(rider: object, policy: Policy): void {
     const ownTick = old.tick as (...args: unknown[]) => number[], nextTick = next.tick as (...args: unknown[]) => number[];
     // The rider goes on reading its own balance, so under `from` every reader finds today's figures.
     rd.predictor = old;
-    let on = false, carve = 0, pace = Number.NaN;
+    let on = false, carve = 0, pace = Number.NaN, turning = policy.straight?.rest || policy.straight?.stand ? 1 : 0, still = 0, since = 0;
+    let from = Number.NaN, met = false, heard = Number.NaN;
+    const between = (x: number, [a, b]: readonly [number, number]): number => Math.max(0, Math.min(1, (x - a) / (b - a)));
     old.tick = function (...args: unknown[]): number[] {
       if ((rd.heldDepth as number) > 0) on = true; else if ((args[2] as number) < low) on = false;
       let w = policy.held && !on ? 0 : ramp(args[2] as number, low, full);
       if (policy.carve === 'own') { carve = Math.max(rd.snapping as number, carve - 1 / 30); w *= 1 - carve; }
-      if (policy.fade) { const v = args[1] as number; pace = Number.isNaN(pace) ? v : pace + (v - pace) / 15; w *= Math.max(0, Math.min(1, (pace - policy.fade[0]) / (policy.fade[1] - policy.fade[0]))); }
+      if (policy.fade || policy.straight) { const v = args[1] as number; pace = Number.isNaN(pace) ? v : pace + (v - pace) / 15; }
+      if (policy.fade) w *= between(pace, policy.fade);
+      if (policy.straight) {
+        const lean = (old.predicted[2] as number) ?? 0, then = lean + (policy.straight.ahead ?? 0) * ((old.predicted[3] as number) ?? 0);
+        const now = between(Math.max(Math.abs(args[3] as number), Math.abs(lean), Math.abs(then)) * DEG, policy.straight.lean), [after, over] = policy.straight.rest ?? [0, 0.25];
+        still = now > 0 ? 0 : still + 1 / 60;
+        since += 1 / 60;
+        turning = since < (policy.straight.stand ?? 0) ? 1 : still < after ? Math.max(turning, now) : Math.max(turning - 1 / (60 * over), now);
+        w *= turning + (1 - turning) * between(pace, policy.straight.speed);
+      }
       const a = ownTick.apply(old, args).slice();
       if (policy.feel === 'balance' && felt) { const q = rd.heading, y = 2 * Math.atan2(q.y, q.w); args[1] = (args[1] as number) + (rd.waterFlow.x - felt.x) * Math.sin(y) + (rd.waterFlow.z - felt.z) * Math.cos(y); }
+      if (policy.enter !== undefined) {
+        if (w === 0) { from = Number.NaN; met = false; } else if (!met) {
+          const want = args[3] as number, most = policy.enter / 60;
+          if (Number.isNaN(from)) from = Math.max(Math.min(0, want), Math.min(Math.max(0, want), (old.predicted[2] as number) ?? 0));
+          from += Math.max(-most, Math.min(most, want - from));
+          if (Math.abs(want - from) < 1e-6) met = true;
+          args[3] = from;
+        }
+      }
+      if (policy.heard !== undefined) {
+        const v = args[1] as number, most = policy.heard / 60;
+        heard = Number.isNaN(heard) ? v : heard + Math.max(-most, Math.min(most, v - heard));
+        args[1] = heard;
+      }
       const b = nextTick.apply(next, args).slice();
       const u = w === 0 ? a : a.map((v, q) => v + w * (b[q] - v));
       for (const c of [old, next]) {

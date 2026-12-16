@@ -26,6 +26,7 @@
 //       Nothing is written into the game but the stick, from the first standing step. He aims his path, not his board, at the course that keeps pace with the crest
 //       (the cosine of it is the crest's speed over his own), <per> deg (8) more for each metre over 4 m ahead of the crest and less under it, held to 0 to <most> deg (70); the stick is
 //       <gain> per rad of what is left plus a slow part (0.4 a second per rad, at most 0.5).
+//       With `e<lead>a<place>` after the side he aims for where he and his speed will be <lead> seconds on, and for <place> m ahead of the crest instead of 4 (the orchestration's, claude/steep-ride 20969ef73).
 //  (12) `FOOT=right`: the right foot forward (the game's setting `goofy`), to tell the rider's own left and right from the wave's.
 //  (13) Snap in the middle of a turn, `snapin<t>-<d>:left|right` (`&only=J`): his way with Compress, and Snap held too from <t> s after the stick for <d> s. `&only=Q`: the stability report's Snap, held from 0.2 s.
 //   With none of these set, nothing is recorded or read and the probe is the felt-lean round's.
