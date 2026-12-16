@@ -12,7 +12,7 @@
 //   (6) `FORK=on` (with `RIDE_SEA`): one rider paddles in for every ride that takes the same switches, and each ride goes on from
 //       a copy of it made on the step the pop-up is asked (`fork.ts`). Nothing a drive or a setting changes comes before that.
 //   (8) The stance table's drives, `way:normal:<drive>` and `way:medium:<drive>`: `hisway:<drive>` with no stance or with Crouch held. `&only=` `NL`, `NT`, `NC` are the normal stance's 2 s stick,
-//       1 s stick (four) and climbs; `KL`, `KT`, `KC` Crouch's.
+//       1 s stick (four) and climbs; `KL`, `KT`, `KC` Crouch's. The line and surf drives (10, 11) too, by their names in `SURF`: `way:normal:line0.8-50-4L`.
 //   (9) The steep wave (claude/steep-ride): `seaRecord.ts` keeps the steep part's lanes; `PLACEROW=on` (with `SLIM=on`) adds to the ride's row, for
 //       every standing step, the metres ahead of the crest (`ah`, null where the wave frame is not valid), the water's steepness under the
 //       board (`sl`, deg, the surface's whole slope at the board's centre of mass) and the board's place (`px`, `pz`, m). `&only=A` is the
@@ -29,6 +29,9 @@
 //       With `e<lead>a<place>` after the side he aims for where he and his speed will be <lead> seconds on, and for <place> m ahead of the crest instead of 4 (the orchestration's, claude/steep-ride 20969ef73).
 //  (12) `FOOT=right`: the right foot forward (the game's setting `goofy`), to tell the rider's own left and right from the wave's.
 //  (13) Snap in the middle of a turn, `snapin<t>-<d>:left|right` (`&only=J`): his way with Compress, and Snap held too from <t> s after the stick for <d> s. `&only=Q`: the stability report's Snap, held from 0.2 s.
+//  (14) His pump, twice, `pump:left|right` (`&only=P`): R2 alone, R2 let go while the board goes up and pressed again as it goes down. `pumpcrouch:left|right`: the same with L2 held the whole ride, so the legs go from
+//       Crouch to Compress and back (the deeper stance counts, `bothHeld=deeper`). The stick and the triggers are the movement score's (`../move-score/moves.ts` on claude/move-score), from 1.0 s after the stand, 1.05 s a pump.
+//  (15) `waterPicture`, `standRise`, `kneeEnd` and `dipEnd` in `RIDER_KEYS`, so a variant's address brings them to the rider where the game has them (the port's check against this bench).
 //   With none of these set, nothing is recorded or read and the probe is the felt-lean round's.
 // The felt-lean round (felt-lean/REGISTRATION.md): a copy of `../deep-turn/carve-probe-dt.ts` (round B's, left untouched)
 //   with these changes and nothing else. Read only: no hand, nothing written into the game.
@@ -633,6 +636,7 @@ import { Captive } from './captive';
 import { Linear, answered, preOf, rowOf } from './linear';
 import { Explore } from './explore';
 import { attachPolicy, pacePolicy, type Policy } from './policy';
+import { untold } from './told';
 import { Pulses, type PulsePlan } from './pulse';
 import { forkOf } from './fork';
 import { SURFER1_HEIGHT, behindFrame, behindLean, bodyMeasures, bodyRig, type BodyRig } from '../carve-falls/body-measure';
@@ -697,7 +701,7 @@ const LETGO: [number, number] | null = (() => {
 })();
 interface LetGo { leans: number[]; rollPrev: number; since: number; side: number; vz: number; off: boolean; n: number; row: Record<string, unknown> | null }
 const letGos = new WeakMap<object, LetGo>();
-interface Script { snapIn?: [number, number]; name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; gate?: { speed?: number; drop?: number }; letGo?: number; lg?: boolean; pattern?: 'rev' | 'long'; sline?: number; climb?: boolean; angleDeg?: number; free?: boolean; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; bankDeg?: number; bankBody?: number; leanDeg?: number; push?: { axis: 'rail' | 'nose'; M: number }; remount?: 'full' | 'board' | 'rider'; surf?: { t0: number; th: number; near: number; side: number }; line?: { gain: number; side: number; most: number; per: number; early: number; at: number } }
+interface Script { pump?: 'alone' | 'crouch'; snapIn?: [number, number]; name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; gate?: { speed?: number; drop?: number }; letGo?: number; lg?: boolean; pattern?: 'rev' | 'long'; sline?: number; climb?: boolean; angleDeg?: number; free?: boolean; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; bankDeg?: number; bankBody?: number; leanDeg?: number; push?: { axis: 'rail' | 'nose'; M: number }; remount?: 'full' | 'board' | 'rider'; surf?: { t0: number; th: number; near: number; side: number }; line?: { gain: number; side: number; most: number; per: number; early: number; at: number } }
 function parseScript(full: string): Script {
   // 3.6b amendment 0.11: `<script>~ramp|~in|~out`, the steer's shape (the keys' AxisRamp in and out, in only, out only).
   const [name, shape] = full.split('~');
@@ -765,11 +769,13 @@ function parseScriptBase(name: string): Omit<Script, 'shape'> {
   const rel = /^release(0|0\.2|0\.4|0\.6)(?::(left|right))?$/.exec(name);
   if (rel) return { name, stance: 'compress', steer: rel[2] === 'left' ? 1 : rel[2] === 'right' ? -1 : 0, trim: 'release', twin: false, letGo: Number(rel[1]) };
   // The recorded sea (header, 8): the stance table's drives, `hisway`'s trim and stick in the normal stance or in Crouch.
-  const wayMatch = /^way:(normal|medium):(left|right|rev|revR|climb|climb1)$/.exec(name);
+  const wayMatch = /^way:(normal|medium):(left|right|rev|revR|climb|climb1|(?:line|surf).+)$/.exec(name);
   if (wayMatch) return { ...parseScriptBase(`hisway:${wayMatch[2]}`), name, stance: wayMatch[1] === 'normal' ? 'none' : 'crouch' };
   // The recorded sea (header, 13): his way with Snap held in the middle of the turn, from t s after the stick for d s: `snapin0.3-0.5:left`.
   const snapMatch = /^snapin(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?):(left|right)$/.exec(name);
   if (snapMatch) return { ...parseScriptBase(`hisway:${snapMatch[3]}`), name, snapIn: [Number(snapMatch[1]), Number(snapMatch[2])] };
+  const pumpMatch = /^pump(crouch)?:(left|right)$/.exec(name);
+  if (pumpMatch) return { name, stance: 'compress', steer: pumpMatch[2] === 'left' ? 1 : -1, trim: 'release', twin: false, pump: pumpMatch[1] ? 'crouch' : 'alone' };
   const [stance, way] = name.split(':');
   if (!['none', 'crouch', 'compress', 'snap'].includes(stance)) throw new Error(`unknown stance in ${name}`);
   // 3.6j: the reversal and the continued turn (left first), deciding nothing.
@@ -783,9 +789,20 @@ function parseScriptBase(name: string): Omit<Script, 'shape'> {
 /** The stance and steer fields a script sends now (only nonzero ones, as the probes send them). */
 /** The keys' ramp (`src/game/InputAxes.ts` AxisRamp, RAMP_TIME 0.2 s), per ride, for the shaped steers. */
 const RAMP_TIME = 0.2;
+/** One pump (header, 14), s. */
+const PUMP_TIME = 1.05;
 const ramps = new WeakMap<object, { v: number }>();
 function stanceInput(script: Script, standing: boolean, since: number, held = standing, key?: object, turnFor = TURN_FOR): Record<string, number> {
   const out: Record<string, number> = {};
+  if (script.pump) {
+    if (!standing || since < C_AT) return out;
+    const n = Math.floor((since - TURN_AT + 1e-6) / PUMP_TIME), u = since - TURN_AT - n * PUMP_TIME + 1e-6, on = n === 0 || n === 1;
+    if (script.pump === 'crouch') out.crouch = 1;
+    if (!(on && u < 0.6)) out.compress = 1;
+    const x = !on ? 0 : u < 0.3 ? 1 : u < 0.6 ? 1 - (u - 0.3) / 0.3 : u < 0.8 ? -1 : -1 + (u - 0.8) / (PUMP_TIME - 0.8);
+    if (Math.abs(x) > 1e-4) out.steer = script.steer * x;
+    return out;
+  }
   const dipped = DIP > 0 && (script.stance === 'compress' || script.stance === 'crouch') && since >= TURN_AT - DIP && since < TURN_AT + DIP_BACK;
   if (script.stance !== 'none' && held && since >= C_AT && !(script.letGo !== undefined && since >= TURN_AT - script.letGo) && !dipped) out[script.stance] = 1;
   if (script.snapIn && standing && since >= TURN_AT + script.snapIn[0] && since < TURN_AT + script.snapIn[0] + script.snapIn[1]) out.snap = 1;
@@ -1031,6 +1048,9 @@ if (process.env.CAPTIVE) { BoardBodyClass.yawLedger = true; BoardBodyClass.yawLe
 const POLICIES: Record<string, Policy> = process.env.POL ? (JSON.parse(readFileSync(process.env.POL, 'utf8')) as Record<string, Policy>) : {};
 const SLIM = process.env.SLIM === 'on';
 const PLACEROW = process.env.PLACEROW === 'on';
+// `LEGROW=on` (with `SLIM=on`): the legs' push on the feet, in body weights (`lf`), how far they are folded, m (`fo`: 0 standing, 0.195 Crouch, 0.30 Compress), the quicker turn back's clock, s (`rk`, -1 idle),
+// and the share of the knees' travel the balance itself uses (`kn`).
+const LEGROW = process.env.LEGROW === 'on';
 const FORK = process.env.FORK === 'on';
 const PULSE = process.env.PULSE ? (JSON.parse(process.env.PULSE) as PulsePlan) : undefined;
 const wrSeen = new WeakSet<object>();
@@ -1942,6 +1962,8 @@ const RIDER_KEYS = [
   'fastRail',
   // The felt-lean round (header, 2): both stances held, the deeper counts; the balance's last surprise carried forward.
   'bothHeld', 'feltLean',
+  // The water picture's switches (`../water-picture/`, orders 1 to 4) and the pump's (`claude/pump-water`). A game without one of them never sees it.
+  'waterPicture', 'standRise', 'kneeEnd', 'dipEnd',
 ] as const;
 /**
  * Round B, amendment A4 (header): the stick a `:lg` ride sends. `own` is its plain drive's stick for this step. The reads
@@ -2033,9 +2055,9 @@ function organicMode(): void {
     if (kneeY !== undefined && !(kneeY > 0 && kneeY <= 1)) throw new Error(`variant ${entry}: kneeY must be in (0, 1]`);
     const onlyRaw = new URLSearchParams(vSearch).get('only');
     // The felt-lean round (header, 3): `TT` and `CL`.
-    const ONLY: Record<string, string[]> = { LR: ['hisway:left', 'hisway:right'], TT: ['hisway:left', 'hisway:right', 'hisway:rev', 'hisway:revR'], CL: ['hisway:climb', 'hisway:climb1'], S: ['hisway'], A: [15, 30, 45].flatMap((d) => [`hisway:angle${d}`, `hisway:angle${d}:c`]), N: ['none:left', 'none:right'], K: ['crouch:left', 'crouch:right'], Q: ['snap:left', 'snap:right'], J: ['snapin0.3-0.5:left', 'snapin0.3-0.5:right'], U: (process.env.SURF ?? '').split(',').filter(Boolean),
+    const ONLY: Record<string, string[]> = { LR: ['hisway:left', 'hisway:right'], TT: ['hisway:left', 'hisway:right', 'hisway:rev', 'hisway:revR'], CL: ['hisway:climb', 'hisway:climb1'], S: ['hisway'], A: [15, 30, 45].flatMap((d) => [`hisway:angle${d}`, `hisway:angle${d}:c`]), N: ['none:left', 'none:right'], K: ['crouch:left', 'crouch:right'], Q: ['snap:left', 'snap:right'], J: ['snapin0.3-0.5:left', 'snapin0.3-0.5:right'], P: ['pump:left', 'pump:right', 'pumpcrouch:left', 'pumpcrouch:right'], U: (process.env.SURF ?? '').split(',').filter(Boolean),
       ...Object.fromEntries((['normal', 'medium'] as const).flatMap((w) => { const k = w === 'normal' ? 'N' : 'K'; return [[`${k}L`, [`way:${w}:left`, `way:${w}:right`]], [`${k}T`, ['left', 'right', 'rev', 'revR'].map((d) => `way:${w}:${d}`)], [`${k}C`, [`way:${w}:climb`, `way:${w}:climb1`]]]; })) };
-    if (onlyRaw !== null && !(onlyRaw in ONLY)) throw new Error(`variant ${entry}: only=LR, TT, CL, S, A, U, N, K, or NL, NT, NC, KL, KT, KC`);
+    if (onlyRaw !== null && !(onlyRaw in ONLY)) throw new Error(`variant ${entry}: only=LR, TT, CL, S, A, U, P, N, K, or NL, NT, NC, KL, KT, KC`);
     const only = onlyRaw === null ? undefined : ONLY[onlyRaw];
     // The felt-lean round (header, 4): `&lq=on`, this variant's `lq` row.
     const polRaw = new URLSearchParams(vSearch).get('pol');
@@ -2994,12 +3016,12 @@ function organicMode(): void {
   };
   /** `SLIM=on`: one standing step of a ride, the angles as the `o` row's, deg; the speed as the `f` row's, m/s. */
   const slims = new Map<Rider, Slim>();
-  interface Slim { st: (number | null)[]; h: (number | null)[]; r: (number | null)[]; b: (number | null)[]; v: (number | null)[]; q: (number | null)[]; cm?: number[]; ch?: number[]; ah?: (number | null)[]; sl?: (number | null)[]; px?: (number | null)[]; pz?: (number | null)[]; ld?: (number | null)[]; an?: (number | null)[]; tw?: (number | null)[]; as?: (number | null)[]; phys?: number[][] }
+  interface Slim { st: (number | null)[]; h: (number | null)[]; r: (number | null)[]; b: (number | null)[]; v: (number | null)[]; q: (number | null)[]; cm?: number[]; ch?: number[]; ah?: (number | null)[]; sl?: (number | null)[]; px?: (number | null)[]; pz?: (number | null)[]; ld?: (number | null)[]; an?: (number | null)[]; tw?: (number | null)[]; as?: (number | null)[]; phys?: number[][]; lf?: (number | null)[]; fo?: (number | null)[]; rk?: (number | null)[]; kn?: (number | null)[] }
   const placeSample = createWaterSample();
   const slimStep = (rider: Rider, steer: number, frame: WaveFrame): void => {
     const rd = rider.session.rider as Any, board = rider.session.board;
     let x = slims.get(rider);
-    if (!x) { x = { st: [], h: [], r: [], b: [], v: [], q: [], ...(rider.script.climb || rider.script.surf || rider.script.line ? { cm: [], ch: [] } : {}), ...(PLACEROW ? { ah: [], sl: [], px: [], pz: [] } : {}), ...(process.env.LOADROW === 'on' ? { ld: [], an: [], tw: [], as: [] } : {}), ...(process.env.PHYSROW === 'on' ? { phys: [] } : {}) }; slims.set(rider, x); }
+    if (!x) { x = { st: [], h: [], r: [], b: [], v: [], q: [], ...(rider.script.climb || rider.script.surf || rider.script.line ? { cm: [], ch: [] } : {}), ...(PLACEROW ? { ah: [], sl: [], px: [], pz: [] } : {}), ...(process.env.LOADROW === 'on' ? { ld: [], an: [], tw: [], as: [] } : {}), ...(process.env.PHYSROW === 'on' ? { phys: [] } : {}), ...(LEGROW ? { lf: [], fo: [], rk: [], kn: [] } : {}) }; slims.set(rider, x); }
     const side = qa.set(1, 0, 0).applyQuaternion(rd.heading);
     const up = qb.set(0, 1, 0).applyQuaternion(board.orientation);
     x.r.push(r(Math.atan2(up.dot(side), up.y) * DEG, 2));
@@ -3009,6 +3031,7 @@ function organicMode(): void {
     x.v.push(r(vThrough(board, water).vW, 3));
     x.q.push(r(rd.balanceReserve, 3));
     x.st.push(r(steer, 3));
+    if (x.lf && x.fo && x.rk && x.kn) { x.lf.push(r(rd.leg.force / (rd.mass * G), 2)); x.fo.push(r(-rd.leg.rest, 4)); x.rk.push(r(rd.rdClock, 3)); x.kn.push(r(rd.human.knees, 3)); }
     if (x.ah && x.sl && x.px && x.pz) {
       const p = board.centerOfMass;
       const s = water.sampleAt(p.x, p.y, p.z, placeSample);
