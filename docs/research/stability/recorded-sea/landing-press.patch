@@ -1,0 +1,76 @@
+diff --git a/docs/research/stability/recorded-sea/sea-probe.ts b/docs/research/stability/recorded-sea/sea-probe.ts
+index 88a151476..b2d0f3883 100644
+--- a/docs/research/stability/recorded-sea/sea-probe.ts
++++ b/docs/research/stability/recorded-sea/sea-probe.ts
+@@ -31,6 +31,7 @@
+ //  (13) Snap in the middle of a turn, `snapin<t>-<d>:left|right` (`&only=J`): his way with Compress, and Snap held too from <t> s after the stick for <d> s. `&only=Q`: the stability report's Snap, held from 0.2 s.
+ //  (14) His pump, twice, `pump:left|right` (`&only=P`): R2 alone, R2 let go while the board goes up and pressed again as it goes down. `pumpcrouch:left|right`: the same with L2 held the whole ride, so the legs go from
+ //       Crouch to Compress and back (the deeper stance counts, `bothHeld=deeper`). The stick and the triggers are the movement score's (`../move-score/moves.ts` on claude/move-score), from 1.0 s after the stand, 1.05 s a pump.
++//  (17) `pressin<t>-<d>:normal|medium:left|right|rev|revR` (`&only=X`, the names in `PRESSED`): R2 pressed inside the turn, t s after the stick, for d s.
+ //  (15) `waterPicture`, `standRise`, `kneeEnd`, `balanceKnees` and `dipEnd` in `RIDER_KEYS`, so a variant's address brings them to the rider where the game has them (the port's check against this bench).
+ //  (16) `LENS_FROM=<a log of the lenses>` lays the recorded sea's own foam lenses through the roller each step (`lensLog.ts`; `LENS_LOG` writes such a log from a live sea), so `?foamLayer=steady` (claude/foam-steps, which this bench needs for it)
+ //       can be ridden on the recorded seas. `LENSROW=on` writes the layer under the board, `POP_AT=<wave>:<s>` presses stand-up at a time, `PRONEROW` prints the lying rider.
+@@ -707,7 +708,7 @@ const LETGO: [number, number] | null = (() => {
+ })();
+ interface LetGo { leans: number[]; rollPrev: number; since: number; side: number; vz: number; off: boolean; n: number; row: Record<string, unknown> | null }
+ const letGos = new WeakMap<object, LetGo>();
+-interface Script { pump?: 'alone' | 'crouch'; snapIn?: [number, number]; name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; gate?: { speed?: number; drop?: number }; letGo?: number; lg?: boolean; pattern?: 'rev' | 'long'; sline?: number; climb?: boolean; angleDeg?: number; free?: boolean; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; bankDeg?: number; bankBody?: number; leanDeg?: number; push?: { axis: 'rail' | 'nose'; M: number }; remount?: 'full' | 'board' | 'rider'; surf?: { t0: number; th: number; near: number; side: number }; line?: { gain: number; side: number; most: number; per: number; early: number; at: number } }
++interface Script { pump?: 'alone' | 'crouch'; snapIn?: [number, number]; pressIn?: [number, number]; name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; gate?: { speed?: number; drop?: number }; letGo?: number; lg?: boolean; pattern?: 'rev' | 'long'; sline?: number; climb?: boolean; angleDeg?: number; free?: boolean; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; bankDeg?: number; bankBody?: number; leanDeg?: number; push?: { axis: 'rail' | 'nose'; M: number }; remount?: 'full' | 'board' | 'rider'; surf?: { t0: number; th: number; near: number; side: number }; line?: { gain: number; side: number; most: number; per: number; early: number; at: number } }
+ function parseScript(full: string): Script {
+   // 3.6b amendment 0.11: `<script>~ramp|~in|~out`, the steer's shape (the keys' AxisRamp in and out, in only, out only).
+   const [name, shape] = full.split('~');
+@@ -780,6 +781,9 @@ function parseScriptBase(name: string): Omit<Script, 'shape'> {
+   // The recorded sea (header, 13): his way with Snap held in the middle of the turn, from t s after the stick for d s: `snapin0.3-0.5:left`.
+   const snapMatch = /^snapin(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?):(left|right)$/.exec(name);
+   if (snapMatch) return { ...parseScriptBase(`hisway:${snapMatch[3]}`), name, snapIn: [Number(snapMatch[1]), Number(snapMatch[2])] };
++  // The recorded sea (header, 17): the stance table's drives with R2 pressed in the turn, from t s after the stick for d s, in every half of a turn that goes back: `pressin0-1:medium:left`.
++  const pressMatch = /^pressin(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?):(normal|medium):(left|right|rev|revR)$/.exec(name);
++  if (pressMatch) return { ...parseScriptBase(`way:${pressMatch[3]}:${pressMatch[4]}`), name, pressIn: [Number(pressMatch[1]), Number(pressMatch[2])] };
+   const pumpMatch = /^pump(crouch)?:(left|right)$/.exec(name);
+   if (pumpMatch) return { name, stance: 'compress', steer: pumpMatch[2] === 'left' ? 1 : -1, trim: 'release', twin: false, pump: pumpMatch[1] ? 'crouch' : 'alone' };
+   const [stance, way] = name.split(':');
+@@ -812,6 +816,10 @@ function stanceInput(script: Script, standing: boolean, since: number, held = st
+   const dipped = DIP > 0 && (script.stance === 'compress' || script.stance === 'crouch') && since >= TURN_AT - DIP && since < TURN_AT + DIP_BACK;
+   if (script.stance !== 'none' && held && since >= C_AT && !(script.letGo !== undefined && since >= TURN_AT - script.letGo) && !dipped) out[script.stance] = 1;
+   if (script.snapIn && standing && since >= TURN_AT + script.snapIn[0] && since < TURN_AT + script.snapIn[0] + script.snapIn[1]) out.snap = 1;
++  if (script.pressIn && standing) for (let k = 0; k < (script.pattern === 'rev' ? 2 : 1); k += 1) {
++    const t = since - TURN_AT - k * turnFor;
++    if (t >= script.pressIn[0] - 1e-6 && t < script.pressIn[0] + script.pressIn[1] - 1e-6) out.compress = 1;
++  }
+   const span = script.pattern ? 2 * turnFor : turnFor;
+   const sign = script.pattern === 'rev' && since >= TURN_AT + turnFor ? -1 : 1;
+   let target = script.steer !== 0 && standing && since >= TURN_AT && since < TURN_AT + span ? sign * script.steer : 0;
+@@ -2062,9 +2070,9 @@ function organicMode(): void {
+     if (kneeY !== undefined && !(kneeY > 0 && kneeY <= 1)) throw new Error(`variant ${entry}: kneeY must be in (0, 1]`);
+     const onlyRaw = new URLSearchParams(vSearch).get('only');
+     // The felt-lean round (header, 3): `TT` and `CL`.
+-    const ONLY: Record<string, string[]> = { LR: ['hisway:left', 'hisway:right'], TT: ['hisway:left', 'hisway:right', 'hisway:rev', 'hisway:revR'], CL: ['hisway:climb', 'hisway:climb1'], S: ['hisway'], A: [15, 30, 45].flatMap((d) => [`hisway:angle${d}`, `hisway:angle${d}:c`]), N: ['none:left', 'none:right'], K: ['crouch:left', 'crouch:right'], Q: ['snap:left', 'snap:right'], J: ['snapin0.3-0.5:left', 'snapin0.3-0.5:right'], P: ['pump:left', 'pump:right', 'pumpcrouch:left', 'pumpcrouch:right'], U: (process.env.SURF ?? '').split(',').filter(Boolean),
++    const ONLY: Record<string, string[]> = { LR: ['hisway:left', 'hisway:right'], TT: ['hisway:left', 'hisway:right', 'hisway:rev', 'hisway:revR'], CL: ['hisway:climb', 'hisway:climb1'], S: ['hisway'], A: [15, 30, 45].flatMap((d) => [`hisway:angle${d}`, `hisway:angle${d}:c`]), N: ['none:left', 'none:right'], K: ['crouch:left', 'crouch:right'], Q: ['snap:left', 'snap:right'], J: ['snapin0.3-0.5:left', 'snapin0.3-0.5:right'], P: ['pump:left', 'pump:right', 'pumpcrouch:left', 'pumpcrouch:right'], U: (process.env.SURF ?? '').split(',').filter(Boolean), X: (process.env.PRESSED ?? '').split(',').filter(Boolean),
+       ...Object.fromEntries((['normal', 'medium'] as const).flatMap((w) => { const k = w === 'normal' ? 'N' : 'K'; return [[`${k}L`, [`way:${w}:left`, `way:${w}:right`]], [`${k}T`, ['left', 'right', 'rev', 'revR'].map((d) => `way:${w}:${d}`)], [`${k}C`, [`way:${w}:climb`, `way:${w}:climb1`]]]; })) };
+-    if (onlyRaw !== null && !(onlyRaw in ONLY)) throw new Error(`variant ${entry}: only=LR, TT, CL, S, A, U, P, N, K, or NL, NT, NC, KL, KT, KC`);
++    if (onlyRaw !== null && !(onlyRaw in ONLY)) throw new Error(`variant ${entry}: only=LR, TT, CL, S, A, U, P, N, K, X, or NL, NT, NC, KL, KT, KC`);
+     const only = onlyRaw === null ? undefined : ONLY[onlyRaw];
+     // The felt-lean round (header, 4): `&lq=on`, this variant's `lq` row.
+     const polRaw = new URLSearchParams(vSearch).get('pol');
+@@ -3060,7 +3068,7 @@ function organicMode(): void {
+   const slimStep = (rider: Rider, steer: number, frame: WaveFrame): void => {
+     const rd = rider.session.rider as Any, board = rider.session.board;
+     let x = slims.get(rider);
+-    if (!x) { x = { st: [], h: [], r: [], b: [], v: [], q: [], ...(rider.script.climb || rider.script.surf || rider.script.line ? { cm: [], ch: [] } : {}), ...(PLACEROW ? { ah: [], sl: [], px: [], pz: [] } : {}), ...(process.env.LOADROW === 'on' ? { ld: [], an: [], tw: [], as: [], cp: [] } : {}), ...(process.env.PHYSROW === 'on' ? { phys: [] } : {}), ...(LEGROW ? { lf: [], fo: [], rk: [], kn: [] } : {}), ...(process.env.KNOCKROW === 'on' ? { kk: [] } : {}) }; slims.set(rider, x); }
++    if (!x) { x = { st: [], h: [], r: [], b: [], v: [], q: [], ...(rider.script.climb || rider.script.surf || rider.script.line ? { cm: [], ch: [] } : {}), ...(PLACEROW ? { ah: [], sl: [], px: [], pz: [] } : {}), ...(process.env.LOADROW === 'on' ? { ld: [], an: [], tw: [], as: [], cp: [] } : {}), ...(process.env.PHYSROW === 'on' ? { phys: [] } : {}), ...(LEGROW ? { lf: [], fo: [], rk: [], kn: [] } : {}), ...(process.env.KNOCKROW === 'on' ? { kk: [] } : {}), ...(process.env.HEAVEROW === 'on' ? { hv: [] } : {}) }; slims.set(rider, x); }
+     const side = qa.set(1, 0, 0).applyQuaternion(rd.heading);
+     const up = qb.set(0, 1, 0).applyQuaternion(board.orientation);
+     x.r.push(r(Math.atan2(up.dot(side), up.y) * DEG, 2));
+@@ -3071,6 +3079,12 @@ function organicMode(): void {
+     x.q.push(r(rd.balanceReserve, 3));
+     x.st.push(r(steer, 3));
+     if (LENSROW) lensRow(rider, x as Any, x.v[x.v.length - 1] as number);
++    // `HEAVEROW=on`: heights, m: the board's centre, the water's surface there, the body's centre; their vertical speeds, m/s (board, body); the leg's extension, rest and rate; the load along the leg, body weights; the board's pitch, deg; the wetted area; the board's up.y.
++    if ((x as Any).hv) {
++      const c = board.centerOfMass, bp = rd.position, bv = rd.velocity, vv = board.velocity, f = rd.contact.force, w = (rd.mass as number) * 9.81;
++      const nose = qa.set(0, 0, 1).applyQuaternion(board.orientation), up0 = qb.set(0, 1, 0).applyQuaternion(board.orientation);
++      (x as Any).hv.push([r(c.y, 4), r(water.surfaceAt(c.x, c.z), 4), r(bp.y, 4), r(vv.y, 3), r(bv.y, 3), r(rd.leg.extension, 4), r(rd.leg.rest, 4), r(rd.leg.rate, 3), r((f.x * rd.up.x + f.y * rd.up.y + f.z * rd.up.z) / w, 3), r(Math.asin(nose.y) * DEG, 2), r((board as Any).wettedArea, 3), r(up0.y, 4), r(f.y / w, 3), r(rd.legLoad / w, 3), ...((): (number | null)[] => { const pl = rd.predictor?.planner ?? rd.predictor?.water, at = pl?.at as Float64Array | undefined; return at ? [r(at[2] * DEG, 1), r(at[3] * DEG, 0), r(pl.go, 2), r(pl.aim?.x[2] * DEG, 1), r(at[0] * DEG, 1)] : [null, null, null, null, null]; })()]);
++    }
+     if (x.lf && x.fo && x.rk && x.kn) { x.lf.push(r(rd.leg.force / (rd.mass * G), 2)); x.fo.push(r(-rd.leg.rest, 4)); x.rk.push(r(rd.rdClock, 3)); x.kn.push(r(rd.human.knees, 3)); }
+     // `KNOCKROW=on`: what the foam did in the step before to the roll's and the lean's rates, deg/s, and what of both the senses do not say yet.
+     if (x.kk) { const l = rd.learner as Any, k = l?.knock as number[] | undefined, q = l?.hidden as number[] | undefined; x.kk.push([k ? r((k[1] ?? 0) * DEG, 1) : null, k ? r((k[3] ?? 0) * DEG, 1) : null, q ? r(q[1] * DEG, 1) : null, q ? r(q[3] * DEG, 1) : null, ...(l?.missed ? [1, 3, 4, 6].map((i) => r((l.missed as number[])[i] * DEG, 1)) : [])]); }

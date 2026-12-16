@@ -2791,3 +2791,91 @@ Built as `claude/planned-lean` **6fa61c1fc**: 68 of 68 Snap rides (Big 1, Medium
 **(c) read: the knees stay still.** The pump decides it, on this wave as on the old one: the second press reaches both stances in 28 of 32 rides with still knees, in 2 with free ones and in none with `on`. For the record, free against still, turns and climbs: Crouch up after 8 s 30 for 19 and 41 for 37° round 1.5 s after the stick, but 29 for 20 falls by rule 9 and 38 for 37 before 3 s; Compress the same within 1 to 2 rides; standing tall 27 for 8 falls, and 25 for 34 of 72 up when steering.
 
 **So:** the port (6fa61c1fc) is right and goes on as a switch. It turns further in every stance, makes standing tall a stance one can steer in, and keeps the steering surfer up longer. By the owner's rule it does not pass in Compress and Crouch: the fixed test turns go too far round, 12 of 40 lasting rides run out of speed, and the report has 5 fewer lasting turns of 64. The question to the owner says so.
+
+## 48. The light moment after a landing, and what the knees' own bend was worth (20:20, read at 20:29 UTC)
+
+What is left at speed with the next balance on the owner's wave is 41 balance falls in 432 turns and climbs (rule 9's count, section 47). One kind of them is a landing: Big 3 wave 3, Crouch to the right, 12 m/s off a 19° face onto the flat, 1.87 body weights on the feet and 0.45 a third of a second later. Do the legs cause it, or could they take it?
+A read-only row in the bench (`HEAVEROW=on`: the heights of the water, the board and the body, the leg, the wetted area, the plan) lets `tools/heave.py` split the push on the feet into the water's path, the board over the water, the leg and the lean. The four add up to the push measured within 0.05, and within 0.1 in the last steps of a fall.
+
+**(a) What makes the feet heavy and then light (Big 3 wave 3, Crouch, right, `plan` with the gentle rise, body weights over or under 1):**
+
+| s after the stand | push | path | board over the water | leg | lean |
+| --- | --- | --- | --- | --- | --- |
+| 1.67 | 1.29 | +0.17 | −0.01 | −0.16 | **+0.34** |
+| 1.80 | **1.64** | +0.25 | +0.05 | +0.07 | +0.24 |
+| 1.93 | 1.13 | +0.07 | +0.14 | −0.02 | −0.08 |
+| 2.07 | 0.69 | +0.08 | **−0.32** | +0.11 | −0.22 |
+| 2.13 | **0.44** | +0.01 | **−0.55** | +0.30 | −0.31 |
+
+- **Heavy:** the face flattens, and the planned lean comes to a stop at 34° in the same tenth of a second (64°/s to nothing in 0.15 s).
+- **Light:** the board, pressed down and let go, rises 2.6 cm over the water and drops from under the surfer. Then the surfer topples. Both take weight off the feet. The leg's spring isn't the cause: it helps (+0.30).
+- **The fall:** the weight is at the edge of the soles (0.13 m) at 2.05 s. At 0.7 body weights that gives 65 N·m, and the board at 23° of bank takes 90. So the board rolls back from 21 to 10° in 0.1 s and the lean goes on.
+- **The aim's dip is not it.** The lean the plan is after falls to 32° in the heavy moment and is back at 40° in the light one, because the board passes 12 m/s there and the picture has no steady turn deeper than that (it is measured to 11). The plan itself moves by 1° in that time.
+
+**(b) Not the same thing on the other waves (`tools/thrown48.py`).** 27 of the 41 have turned more than 100° from where the stick found them: turns held too long, 34 to 70° over at the fall in 26 of them, with 6 to 8 m/s half a second before. 14 have turned less:
+
+| | falls | how they end |
+| --- | --- | --- |
+| the landing above, Crouch | 5 | light feet after the heavy moment, the board rolls back flat at 110°/s |
+| Big 4 wave 11 (all three stances), Big 5 waves 14 and 15, Big 3 wave 3 (Crouch, the 2 s turn to the left) | 7 | the stick at rest for 1.2 to 5.9 s, the board rolled further over from the side at 110 to 190°/s; the feet are light because the surfer is already going over. What rolls the board wasn't measured here |
+| Big 3 wave 3, Compress, the 2 s turn to the left | 1 | light feet (1.47 → 0.45), the board rolls back flat at 85°/s |
+| Big 3 wave 13, standing tall, a climb | 1 | 100° round with the stick still full |
+
+**(c) Legs that give can't take it, by reckoning; no rides spent.** The game's leg carries the body's weight times the deck's own acceleration, smoothed over 0.1 s (`SPECIFIC_FORCE_TIME`), with a 2.6 Hz spring on top. So the body goes with every move of the deck whatever the spring (3.2h's softer springs only changed the second part). With that load smoothed over 0.2 to 0.5 s and a spring of 0.5 to 1.2 Hz, the same landing (1.25 body weights for 0.9 s and a swing of ±0.45) gives:
+
+| | heaviest | lightest | knee travel |
+| --- | --- | --- | --- |
+| the game's leg | 1.82 | 0.50 | 1 to 2 cm |
+| soft legs with all the travel they like | 1.70 to 1.81 | 0.33 to 0.66 | 6 to 19 cm |
+| the same with 10 cm of travel | 1.81 to 2.43 | **0.00 to 0.34** | 10 cm |
+
+A swing of about once a second is too slow for legs with 10 cm: a passive leg passes it on or makes it larger. A leg that takes it has to move by itself. The orchestration set that aside this morning (its note 14: an automatic knee move), and it is what kept the owner's pump from working. Compress rides this landing. **So the landing is explained and left as it is.**
+
+**(d) What the knees' own bend was worth: read from the rides of section 47(c), nothing new ridden.** Section 47 keeps the knees where the stance puts them, for the owner's pump. The 1 s turns on the held wave, 72 rides a stance, still knees against the balance's own bend:
+
+| | up after 8 s | turned 1.5 s after the stick | falls at speed |
+| --- | --- | --- | --- |
+| Crouch | 15 → **27** | 36 → 42° | 3 → 1 |
+| standing tall | 8 → **16** | 31 → 41° | 1 → 7 |
+| Compress | 13 → 13 | 38 → 39° | 1 → 1 |
+
+The bent knees look like a pump (12 cm of fold in Crouch from 1.4 to 1.8 s under a push of 0.9, and back over 1.5 s under 1.4), but the gain isn't the push. **It is where the turn ends** (`tools/place48.py`, 491 rides of nine arms and three stances still up 4 s after the stand, 2 s after the stick):
+
+| slope of the water under the board at 4 s | under 1° | 1 to 3° | 3 to 5° | 5 to 8° | over 8° |
+| --- | --- | --- | --- | --- | --- |
+| up after 8 s | 2 of 178 | 22 of 150 | 37 of 62 | 36 of 54 | 37 of 47 |
+
+Under 3° **24 of 328** last, from 3° on **110 of 163**. In Crouch the own bend puts 28 rides on 3° or more where the still knees put 15, and the share that lasts from there is about the same (22 of 28, 11 of 15). The 5 to 6° of extra turn keep the board 0.6 to 1.3 m nearer the crest from 3 s on (standing tall 1.5 to 2.3 m), and that is the slope.
+It is the old finding again (section 30's and the orchestration's: the board comes out of the first turn 10 m ahead of the crest, on water that is nearly flat), with a number that can be read 4 s after the stand: **the share of turns that are on 3° or more at 4 s.**
+
+**(e) The owner's own press in the turn (registered 20:20 UTC, before any of these rides).** The stick full for 1 s from 1.0 s, as T1, with L2 held all the ride (or nothing, standing tall) and R2 pressed in the turn: with the stick and let go with it (`pressin0-1`), or 0.3 s after the stick and let go with it (`pressin0.3-0.7`). In a turn that goes back, in both halves. The held wave, seeds 1, 3, 5 and 4, steady foam, the next balance with still knees (`plan3`) and the game now (`on`), beside the same turns without the press.
+
+1. Up after 8 s with the next balance, one of the two timings: in Crouch 21 of 72 or more (half of what the knees' own bend gives), standing tall 12 or more;
+2. balance falls by rule 9 no more than without the press plus 2, and before 2 s no more plus 2;
+3. turned 1.5 s after the stick no less than without it.
+
+If all three hold in Crouch, a press in the owner's own hand gives back about half of what the still knees cost there. I expected 1 and 3 to hold in Crouch with `pressin0.3-0.7`; standing tall I didn't know (R2 takes the legs through 0.3 m and back).
+
+**What they said (20:29 UTC; 288 rides a balance, `tools/press48.py`):**
+
+| the next balance, 72 rides each | up after 8 s | mean s | before 2 s | falls at speed (under, past 100°) | turned 1.5 s after the stick | on 3° or more at 4 s |
+| --- | --- | --- | --- | --- | --- | --- |
+| Crouch, no press | 15 | 5.65 | 8 | 3, 0 | 36° | 15 |
+| Crouch, R2 with the stick | 18 | 5.75 | 8 | 1, 0 | 40° | 18 |
+| **Crouch, R2 0.3 s after the stick** | **21** (6 new, 0 lost) | 5.75 | 8 | 3, 0 | 41° | 23 |
+| Crouch, the knees' own bend | 27 | 5.97 | 8 | 1, 0 | 42° | 28 |
+| tall, no press | 8 | 5.56 | 12 | 1, 0 | 31° | 9 |
+| tall, R2 with the stick | 13 | 5.20 | 12 | 6, 0 | 46° | 27 |
+| tall, R2 0.3 s after the stick | 13 (6 new, 1 lost) | 5.64 | 12 | 6, 0 | 45° | 31 |
+| tall, the knees' own bend | 16 | 5.45 | 12 | 7, 0 | 41° | 29 |
+
+| the game now, 72 rides each | up after 8 s | mean s | falls at speed | turned 1.5 s after the stick |
+| --- | --- | --- | --- | --- |
+| Crouch: no press, with the stick, 0.3 s after | 12, 9, 12 | 5.62, 5.41, 5.68 | 0, 1, 0 | 31, 30, 34° |
+| tall: no press, with the stick, 0.3 s after | 7, 11, 15 | 5.33, 5.24, 5.42 | 3, 7, 8 | 30, 39, 46° |
+
+- **Crouch passes with the press 0.3 s after the stick**, line 1 exactly at its edge. With the game's balance the same press gives nothing: the board turns only 3° further.
+- **Standing tall passes lines 1 and 3 and misses line 2:** 6 falls at speed where there was 1. The board is on the slope in 31 rides for 9, but fewer of them last from there (13 of 31, against 17 of 23 in Crouch).
+- So the knees stay still in a stance, as the order has them. What it costs in a short Crouch turn is 12 rides of 72, and the owner's own press brings back 6. The other way to the same place is the stick: a surfer who steers to 40 or 50° along the wave keeps 37 of 72 in Crouch (section 47).
+
+The bench's change (`HEAVEROW`, `pressin`) is kept as [`landing-press.patch`](landing-press.patch), to be laid on claude/planned-lean 6fa61c1fc, where these rides were made; that branch isn't touched.
