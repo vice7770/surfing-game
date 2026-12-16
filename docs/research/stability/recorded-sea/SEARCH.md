@@ -2374,3 +2374,37 @@ Line 1 asked for 9 saved and line 2 for 8 more up: every arm misses both, so the
 Of the 183 touches at 0.4 m/s or more, all but one come with the board 40° or more off straight in. Among the braces' 149 of them the lean at the touch changes the odds and doesn't turn them: 12 of 22 down with the body 3° or more toward the beach, 27 of 41 about upright, 68 of 86 leaning toward the wave. Of the strongest alone, 11 of 14 with the body 3° or more toward the beach and 54 of 58 toward the wave.
 To stand a push of 1 m/s the body needs its weight 0.3 m toward the beach of the feet, 15 to 18° of lean, and the soles give 0.13 m of it. On a board a lean like that is a turn toward the beach. **So a full brace and steering away from the foam are the same movement, and the stick's.**
 
+### Steering away from it (12:39 UTC; a measurement of what a player could do, no candidate)
+
+`t25n5`, `t25n3`, `t25n2`: from 5, 3 or 2 m off, the stick's lean is replaced by 25° toward the beach (less as the board comes straight in), over 0.15 s, until 0.3 s after the layer has gone; `t35n5` asks 35°. The same 100 rides [M]:
+
+| | of the 18: saved / 0.3 s later / sooner | up after 8 s (53) | lasting rides lost | mean ride (6.70 s) | from the cue to the touch: the saved / the rest |
+| --- | --- | --- | --- | --- | --- |
+| `t25n5` | **8** / 4 / 2 | 49 | 7 | 6.84 s | 1.4 / 0.8 s |
+| `t25n3` | 4 / 9 / 0 | 51 | 4 | 6.88 | 1.0 / 0.5 s |
+| `t25n2` | 4 / 8 / 0 | 52 | 4 | 6.88 | 0.7 / 0.3 s |
+| `t35n5` | 6 / 8 / 1 | 50 | 7 | 6.76 | |
+
+- Steering from 5 m off leaves 8 strong hits (1.1 m/s or more) in 200 rides, where the braces have 100 in 600 on the same waves. It works by not being there.
+- It takes about a second: at the cue the surfer leans 15 to 19° toward the wave and has to come through upright first. Under 0.8 s of warning the board is still 60° off straight in when the foam comes.
+- It costs rides too, where the foam would not have come: 7 that last.
+- **So the way past the foam is a turn begun a second before it, or a quicker one.** The foam is no separate fault of the balance: what ends these rides is the pace at which a lean can be changed.
+
+**Does a quicker balance get away sooner?** (registered before its rides are read) `Q40`, the planned way into the lean, on the same 100 rides by itself and with the same steering from 5 m and 3 m. It does if, with the steering, it saves at least 3 more of the 18 than `B0ta` with the same steering (8 and 4) at one of the two distances and no fewer at the other.
+
+**It doesn't** (12:48 UTC) [M]:
+
+| | of the 18: saved / 0.3 s later / sooner | up after 8 s (53) | lasting rides lost / won | mean ride (6.70 s) |
+| --- | --- | --- | --- | --- |
+| `Q40` | 2 / 0 / 5 | 42 | 15 / 4 | 6.28 s |
+| `Q40`, steering from 5 m off | 7 / 2 / 3 | 43 | 15 / 5 | 6.45 |
+| `Q40`, steering from 3 m off | 5 / 7 / 4 | 41 | 16 / 4 | 6.45 |
+
+One fewer from 5 m and one more from 3 m: the line is missed. And for a surfer who steers all the time `Q40` is the worse balance, whatever the foam does: it loses 15 rides that last with `B0ta` (4 in the first two seconds, 5 with foam under the board, 4 past 38° of lean) and wins 4.
+`Q40` stays what it was written for, the way into one pressed turn.
+
+### Where this leaves the whitewater
+
+1. **No brace.** Six forms, the best saves 3 of 18 and loses 4 rides that lasted. The balance can't do it, because the lean it would need is a turn.
+2. **What works is steering away early**, about 1.4 s before the foam comes: 8 of 18. A player can do that today; the surfer doesn't do it unasked, and shouldn't without the owner's word (the movement follows the stick).
+3. **What may help is the foam's own layer [I].** The hull takes the foam's run by (thickness x development) to the power 1.5. `?foamLayer=steady` (`claude/foam-steps` 151acdee) makes a layer thinner than 12 cm count by the square of the share it fills, and the fatal hits here come from 3 cm up to 12. Its builder counted the falls before 2 s; the later ones, which are these, were not counted. That is the next thing to ride.
