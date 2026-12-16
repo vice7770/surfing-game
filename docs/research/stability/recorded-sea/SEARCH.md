@@ -2036,6 +2036,24 @@ Handoff rule 9 (2026-11-29, "Half the falls") has four lines for a design that i
 
 **What I expect.** The law alone takes a quarter to a third of the miss at the crossing away, and the run-aways drop by a third, not a half: the wave's own push in that tenth stays unknown.
 
+**Two more arms, registered 08:30 UTC before any of their rides: less lean for a slow board.** Section 28 tried a limit that goes down with the speed squared, for the surfer who steers, and it did not help there. I closed it without reading the thrown-across rides. Read now on Medium 1: none of `H1v`'s 8 runs away and they last 5.11 s in the mean; `B0ta` 2 of 8 and 4.55 s. Its 2 s turns and climbs last longer too
+(5.11 and 5.25 s, `B0ta` 4.79 and 4.83). `H1v` differs from `B0ta` in more than the limit (the steady push, the hand-over), so it has to be ridden on `B0ta` itself.
+
+| arm | the most lean asked in Compress, at 5 / 6 / 7 / 8 / 8.5 / 10.5 m/s |
+| --- | --- |
+| `B0ta` | 35 / 35 / 35 / 35 / 35 / 45° |
+| `B0v` | 13 / 18 / 24 / 30 / 33 / 45° (the speed squared) |
+| `B0w` | 21 / 25 / 28 / 33 / 35 / 45° (half the way) |
+
+**The rides:** Medium 1 and 3, Practice 1 and 2, Compress, all groups (156 rides an arm); then Big 4 and 6 for an arm that passes.
+**An arm goes on if,** against `B0ta` on the same rides,
+1. thrown across, 9 or fewer of the 42 run away (19 now), and the mean ride is at least 0.3 s longer;
+2. no other group (1 s turns, 2 s turns, climbs, straight, steering) gets shorter by more than 0.05 s in the mean on either wave size;
+3. it stays as agile: pair by pair, the turn back 1 s after the stick is thrown across at most 3° less, and the 2 s turn at 2 s at most 5° less;
+4. on Big 4 and 6: at most one more balance fall, no fewer steering rides up than one, and the 1 s turn at +1.0 and +1.5 s at most 0.5° less.
+
+**What I expect.** `B0v` meets 1 and 2 and misses 3 in the 2 s turn (5 to 8° less); `B0w` is the one with a chance at all of them.
+
 ## 38. Where the rides still end, on the waves that carry the surfer (08:28 UTC, counted on rides already there)
 
 On 12 of the 56 Big waves a surfer riding straight falls within 2 s too (section 33's `goodwaves.py`). Without them, by the speed through the water half a second before the end (`tools/whatsleft.py`). Standing tall is `N35h` with the slower rise.
