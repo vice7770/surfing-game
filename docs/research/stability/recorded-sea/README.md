@@ -55,6 +55,7 @@ tools/rides.py   same <full>/<arm> <short>/<arm> <seeds>
 tools/score.py   <root> <control> <arms|all> <seeds>  falls, turn and speed, always apart
 tools/wobble.py  <seeds> <root>/<arm> ...   the nose's swing in the 2 s turn
 tools/stance.py  <root> <control> <arms> <seeds>   the normal stance, Crouch and straight rides (groups N, K, S)
+tools/quick.py   <seeds> <root>/<control> <root>/<arm> ...   how quickly the 1 s turn starts, and the wrong-way swing
 tools/space.py   screen <out.json>           the settings of SEARCH.md's screen and the registered designs
 ```
 

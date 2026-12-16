@@ -406,6 +406,23 @@ But it ranks the known balances wrongly: it calls `Lc40` worse than today, and s
 **What counts:** on seas 4 and 1 together, at most half of `W40`'s balance falls and run-aways, and its heading at +1.5 s kept within 2°. An arm that does that goes to seas 2, 3 and 5, with the lines of section 9.
 Thirteen arms are looked at, so one that only just gets there is luck until the other seas say otherwise.
 
+### What sea 4 said about the costs (00:18 UTC; sea 1 is riding)
+
+**No set of costs steadies 40°.** `W40` has 6 balance falls in 32 rides and 4 run-aways. The line asks for half of both with the turn kept within 2°. The nearest are `c5`, the ankle cheaper (5 and 3, 1.4° less at +1.5 s), and `c4`, the trunk dearer (3 and 2,
+but 5.8° less). `c7`, the nose's swing twice as dear, has 9 and 6: my expectation is missed, and so is the one for `c3`, with 13 and 6.
+
+**But the costs set how quickly the turn starts** (`tools/quick.py`; 8 one-second turns on sea 4; the wrong-way swing is the furthest the board points away from the stick in the first second):
+
+| | lean at +0.5 s | heading at +0.75 s | at +1.0 s | deepest wrong way | first 5° |
+| --- | --- | --- | --- | --- | --- |
+| today | 10.0° | 2.6° | 6.2° | 2.5° | 0.89 s |
+| `W35` | 15.0 | 4.5 | 11.2 | 2.5 | 0.78 |
+| `c1`, every push cheaper | 16.3 | 5.5 | 14.2 | 2.6 | 0.74 |
+| `c3`, the trunk's push cheaper | 18.1 | 6.7 | 17.4 | 2.7 | 0.72 |
+| `c10`, the lean dearer | 19.5 | 8.2 | 17.6 | 3.2 | 0.71 |
+
+These three fall more at 40°. At 35° there is margin to spend: that is section 13.
+
 ## 11. A quicker lean in, on the balance that holds it (registered 00:05 UTC, before any of its rides)
 
 **Why.** The felt-lean round's late pace (`?entryPace=late-compress`: in Compress, from 0.25 s after the stick, the lean asked comes in three times as fast) started the turn 0.10 s sooner and took the board 2.7 to 3.2° further by
@@ -429,3 +446,14 @@ Its falls look like Compress's: half a second before the end the body is at 39 a
 **What I expect:** balance falls at least halved. The turn is less sure. The normal stance has turned 31° by +1.5 s, so it leans deep early, and a limit of 35° may take some of that away.
 **What counts, on seas 4 and 5:** balance falls at most two thirds of today's and run-aways at most half; falls before 2 s no more than 2 up; the 1 s turns' heading at +1.0 and +1.5 s no less. The heading after a 2 s turn is told beside it.
 
+## 13. The steady balance, quicker (registered 00:18 UTC, before any of its rides)
+
+**Why.** `W35` has 1 balance fall where today has 12 (72 rides), and its board is 11° round after one second. In clip 43 the real surfer's nose points up the face after 0.96 s. Section 10's cheaper trunk and dearer lean turn it further in that second with hardly
+more wrong-way swing. They were ridden at 40° only, where they fall.
+
+**The arms,** `W35` with one cost changed, on seas 4 and 1, all drives in Compress, the 1 s turns in Crouch and the straight ride: `K35`, the trunk's push cheaper (60 N m; 30). `D35`, the lean twice as dear (0.025; 0.05). `R35`, every push cheaper (rho 5; 10). `K32`, as `K35`
+with at most 32° asked.
+
+**What I expect:** `K35` and `D35` 4 to 6° further than `W35` at +1.0 s, with 2 to 5 balance falls. `R35` about half of both.
+**What counts, on the two seas together (72 hard rides):** at least 3° further than `W35` at +1.0 s on two thirds of the pairs; at most 4 balance falls, a third of today's; the wrong-way swing at most 0.5° deeper than today's; the speed at +1.5 s at most 0.15 m/s under today's; no fall in Crouch
+that `W35` does not have. If more than one passes, the one with the fewest falls goes to seas 2, 3 and 5.
