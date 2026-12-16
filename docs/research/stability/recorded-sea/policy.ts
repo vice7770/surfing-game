@@ -19,6 +19,7 @@
  *  - `feel`: the water's speed as the hull feels it, the mean over the hull's own wet points, in place of one reading at the board's centre, at the very top of the water.
  *    `hull`: for everything the rider does with it. `balance`: for the policy's own balance alone (with `stance`), its picture, its law and its limits.
  *  - `back`: after the stick is let go the lean asked comes back `back` times as fast, while Compress is held. Not when the stick crosses to the other side.
+ *  - `over`: the stick thrown to the other side with Compress held: the lean asked crosses over `over` times as fast as the game's 2.8 rad/s (`reverseDip`'s own pace), until it is what the stick asks.
  *  - `curved`: what the balance's picture leaves out, by the board's roll (curved.ts). It goes on the main set, whose weights it keeps.
  *  - `cap`: the most lean the balance is asked, in degrees; the stick's own ask, its pace and every other reader of it stay as they are.
  *    At 30 degrees and over the rail the picture is read at does not change, which is at its own limit of 12 there.
@@ -74,6 +75,7 @@ export interface Policy {
   pace?: { k: number; after: number };
   land?: { above: number; k: number };
   back?: number;
+  over?: number;
   feel?: 'hull' | 'balance';
   curved?: Curved;
   cap?: number | [number, number][];
@@ -345,6 +347,7 @@ export function attachPolicy(rider: object, policy: Policy): void {
         args[3] = asked;
       }
       if (policy.speedLate) { speeds.push(args[1] as number); while (speeds.length > policy.speedLate + 1) speeds.shift(); args[1] = speeds[0]; }
+      next.share = w; next.today = a;
       const b = nextTick.apply(next, args).slice();
       const u = w === 0 ? a : a.map((v, q) => v + w * (b[q] - v));
       for (const c of [old, next]) {
@@ -411,7 +414,7 @@ export function attachPolicy(rider: object, policy: Policy): void {
 interface Clock { base: number; side: number; since: number; on: boolean }
 const clocks = new WeakMap<object, Clock>();
 /** The lean's pace, set on each step before the rider's: `steer` the stick sent, `deep` whether Compress is held. */
-export function pacePolicy(rider: object, { pace = { k: 1, after: 0 }, land, back }: Policy, steer: number, deep: boolean, step: number): void {
+export function pacePolicy(rider: object, { pace = { k: 1, after: 0 }, land, back, over }: Policy, steer: number, deep: boolean, step: number): void {
   const rd = rider as Any;
   let c = clocks.get(rider);
   if (!c) { c = { base: rd.leanPace as number, side: 0, since: 0, on: false }; clocks.set(rider, c); }
@@ -424,5 +427,6 @@ export function pacePolicy(rider: object, { pace = { k: 1, after: 0 }, land, bac
   let k = c.on && deep && c.since >= pace.after - 1e-9 ? pace.k : 1;
   if (land && deep && Math.abs(rd.leanAsked) * DEG > land.above && rd.leanAsked * (rd.leanProbe?.want ?? 0) > 0) k *= land.k;
   if (back !== undefined && deep && side === 0) k *= back;
+  if (over !== undefined && deep && rd.rdPace) k *= over;
   rd.leanPace = c.base * k;
 }

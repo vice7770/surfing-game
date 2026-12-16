@@ -8,7 +8,19 @@ Big, in Compress, with the line drive (stick 0.8 s after the stand, 50° along t
 ## Where it stands
 
 **The candidate for the game is the arm `R2p1f`, on the steady foam layer (`?foamLayer=steady`).** It is `B0ta`, the balance on offer, with a planned way into the lean (section 8) that goes no deeper while his weight presses near the edge of his feet (13), leans of 35° standing, 40° in Crouch and 45° in Compress (12),
-his own movements felt at once and every surprise 0.1 s late (14, 16), no knee bend of the balance's own (11) and a gentler rise after the pop-up (12). Its rides are in sections 16 to 21; six Big sets, 208 turns and climbs: 36° in 1.5 s for `B0ta`'s 27° and today's 17°, 1 fall within 2 s, 27 up after 8 s for 23 and 9.
+his own movements felt at once and every surprise 0.1 s late (14, 16), no knee bend of the balance's own (11) and a gentler rise after the pop-up (12). Order 5 (`claude/planned-lean`) puts it into the game as `?waterPicture=plan`, off by default.
+
+| Compress, the steady layer, every sense late | turns and climbs | still up after 8 s: today / `B0ta` / `R2p1f` | turned after 1.5 s | steering at once (0.2 s), still up after 8 s |
+| --- | --- | --- | --- | --- |
+| ten Big sets on today's wave (16, 17, 21) | 336 | 12 / 31 / 31 | 19 / 29 / 37° | 1 / 14 / 27 of 44 |
+| three Big sets on the straight, held wave (23) | 80 | 9 / 17 / 16 | 20 / 30 / 39° | 1 / 8 / 15 of 20 |
+
+**The slow turn back at the top has a cure, `lgi` (section 28).** The balance didn't know that the face tilts the water under the board. Where the board lies flatter than the water under it, a term fitted from rides speeds the lean, and the turn back begins twice as quickly: on five recordings of the straight, held
+wave (38 starts) the nose comes 37° round in the first second instead of 21° (`B0ta` 14°), and 7 fall off balance in it instead of 13. It doesn't come round more often, because more run out of speed, and the other rides stay as they are. Order 6 puts it into the game as `?waterPicture=face`.
+
+**Compress pressed or let go in the middle of a hard turn throws the surfer, and that has a cure too (section 30).** The legs fold and rise faster than the feet can bear. With legs that wait for the feet 24 of 494 rides are lost to it instead of 145, and the owner's pump is as it was. Order 6 puts it in as `?legPace=feet`.
+
+It loses 3 of the 12 rides that last today on today's wave and 2 of the 9 on the straight one, and where the stick is held for 2 s it has come round so far that the board goes on into the wave by itself (24). What is left of the slow first turn is the hull, the wave and the width of his feet, not the balance (20, 22).
 The sections before are the way there, with the attempts that didn't stay.
 
 ## 1. Told the truth, the same balance turns two to three times as far in the first second
@@ -266,7 +278,7 @@ Standing tall and steering from 0.8 s after the stand (48 rides, the same seas):
 
 **Leans deeper than these throw him.** In Compress (seas 4 and 10, 54 turns) the balance throws him 2 times at 45°, 8 at 48° and 11 at 52°. Standing tall at 42° he goes down before 2 s in 3 of 24 turns and climbs, at 46° in 12, at 35° in none.
 
-The arms are in `arms-now.json` (`Q0`, `Q0m`, `F0m`, `D0m`, `E0`; `R1`, `R2` for the rise below; `R2p1` to `R2p3`, `N0`, `N0e`, `Rf0`, `G2` for section 13; `R2t`, `R2w`, `R2p1t`, `R2p1k` for section 14; `R2p1e`, `R2p1v`, `R2p1f` for section 16; `R2p1g`, `R2p1h`, `Pa` and `Pb` for the check of the port); `sea-probe.ts` rides them like any other policy file (`POL=<the file>`, one `pol=<name>` a variant, on a recorded sea).
+The arms are in `arms-now.json` (`Q0`, `Q0m`, `F0m`, `D0m`, `E0`; `R1`, `R2` for the rise below; `R2p1` to `R2p3`, `N0`, `N0e`, `Rf0`, `G2` for section 13; `R2t`, `R2w`, `R2p1t`, `R2p1k` for section 14; `R2p1e`, `R2p1v`, `R2p1f` for section 16; `R2p1g`, `R2p1h`, `Pa` and `Pb` for the check of the port; `fcp`, `tm`, `fl1`, `lr`, `lgp`, `lgi` for section 28, and `lgig`, `lgi` without its gentler rise, for the check of its port); `sea-probe.ts` rides them like any other policy file (`POL=<the file>`, one `pol=<name>` a variant, on a recorded sea).
 
 ### The rise again
 
@@ -368,7 +380,7 @@ Compress, steering along the wave for up to 16 s on sea 4's four waves that had 
 
 All the early falls it adds are on sea 3 wave 10, and the other loss is on sea 10 wave 1: the two waves where the foam's layer changes its thickness from one step to the next under the board, by up to 4.4 m/s of sensed speed. On sea 4 nothing is lost.
 
-**On a layer held steady** (`?foamLayer=steady`, `claude/foam-steps` 151acdee0; the recorded seas' own lenses laid through it, `LENS_FROM`; with the switch off that bench gives this one's rides in every number) late senses cost nothing. Seas 3 and 10, 88 turns and climbs, the line being that `R2p1f` rides as well as `R2p1`:
+**On a layer held steady** (`?foamLayer=steady`, `claude/foam-steps` 151acdee0; the recorded seas' own lenses laid through it, `LENS_FROM`; with the switch off that bench gives this one's rides in every number) late senses cost next to nothing: one lasting ride of 88 and one fall within 2 s. Seas 3 and 10, 88 turns and climbs, the line being that `R2p1f` rides as well as `R2p1`:
 
 | | how they end | mean time up | 1.5 s | 2 s | bar | steering from 0.8 s: down before 2 s |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -385,7 +397,7 @@ Two small things came after that: he feels his feet six ticks late on every tick
 | `B0ta` | 23 / 0 / 18 [+6] / 161 | 6.1 s | 27° | 43° | 0.33 |
 | `R2p1f` | 27 / 1 / 9 [+10] / 160 | 6.0 s | 36° | 55° | 0.28 |
 
-Of the 10 that last today `B0ta` and `R2p1f` both lose the same 3 (Big 3 wave 7 and Big 6 wave 7, the reversals from the right, and Big 6 wave 7, the 1 s turn left); newly lasting: 20 and 25.
+Of the 9 that last today `B0ta` and `R2p1f` both lose the same 2 (Big 3 wave 7 and Big 6 wave 7, the reversals from the right); newly lasting: 16 and 20. (Corrected: 10, 3, 20 and 25 stood here first, with a limit of 7.9 s; Codex.) The 208th ride is a lost board (Big 10 wave 1, the short climb, 4.6 s). Of the 160 out of speed 135 end with the balance's own fall.
 
 A surfer who steers all the time (full stick from 0.8 s, to 50° and held, 51 rides that had him): 5 last 8 s today, 32 with `B0ta`, 35 with `R2p1f`; 5, 7 and 2 fall within 2 s; 4.7, 6.4 and 6.8 s up in the mean.
 
@@ -404,7 +416,17 @@ Big 1, 2, 7 and 9, none of them used to choose anything above, 128 turns and cli
 | `R2` | 7 / 1 / 4 [+4] / 111 | 5.6 s | 40° | 60° | 0.27 |
 | `R2p1` | 7 / 0 / 4 [+3] / 114 | 5.7 s | 39° | 58° | 0.28 |
 
-**The rides that last today.** Of all 448 turns and climbs on the ten sets 17 last with today's balance. `B0ta` adds 26 and loses 2, `R2p1` adds 28 and loses 4:
+**The final candidate, every sense late, the steady layer, the same four sets:**
+
+| | how they end | mean time up | 1.5 s | 2 s | bar | steering from 0.8 s (31 rides): up after 8 s / mean / down before 2 s |
+| --- | --- | --- | --- | --- | --- | --- |
+| today | 3 / 1 / 7 [+13] / 104 | 5.3 s | 21° | 45° | 0.34 | 4 / 5.0 s / 2 |
+| `B0ta` | 8 / 0 / 2 [+2] / 116 | 5.8 s | 30° | 49° | 0.33 | 18 / 6.7 s / 3 |
+| `R2p1f` | 4 / 0 / 5 [+8] / 111 | 5.6 s | 40° | 61° | 0.27 | **22 / 7.5 s / 0** |
+
+With a stick held for a fixed time it lasts a little less than `B0ta` on sets nobody tuned on, because it has turned further; a surfer who steers stays up longer with it. Of the 3 rides that last today it loses one (Big 2 wave 15, the climb, 6.3 s), `B0ta` none. All ten sets on the steady layer, 336 turns and climbs: 12 / 31 / 31 last, `B0ta` loses 2 of the 12 and `R2p1f` 3.
+
+**The rides that last today**, on the layer as it is. Of all 448 turns and climbs on the ten sets 17 last with today's balance. `B0ta` adds 24 and loses 2, `R2p1` adds 28 and loses 4:
 
 | | down at | turned, next against today | speed then, next against today |
 | --- | --- | --- | --- |
@@ -507,7 +529,459 @@ Full stick from 0.2, 1 or 2 s after the stand until 60° along the wave, held, a
 Going straight for 2 s takes him 10 to 12 m ahead of the crest, onto the flat, where the board loses 1.6 to 1.8 m/s every second by honest drag. Steering at once he is 9 m ahead at most, the wave has him back on its slope by 4 to 5 s, and gives the speed back. Today's balance can't take it: it throws him
 when he steers that early. `R2p1`'s two early falls are both on sea 3 wave 10, the foam that jumps.
 
+**The final candidate on the steady layer, every sense late, the same 132 rides:** from 0.2, 1 and 2 s still up after 8 s: today 1 / 0 / 0, `B0ta` 14 / 6 / 1, `R2p1f` **27 / 17 / 6**; mean time up 3.5 / 4.1 / 5.3, 5.9 / 5.9 / 5.9 and 6.6 / 6.3 / 6.1 s; down before 2 s 4, 2 and **0** rides of the 132.
+One ride that lasts with `B0ta` ends sooner with it (Big 3 wave 9 left, 5.1 s), 29 the other way round.
+
 On the long recordings (16 s, seas 4 and 2) the same: from 0.2 s to 50° 12.4 and 9.9 s up with `R2p1`, 7.0 and 6.3 with `B0ta`, 3.5 and 4.3 today.
+
+## 22. The rule for his feet by looking ahead, and what the rule costs
+
+Codex's form of the rule (`plan.feet.see`): run the plan and the surfer forward by the picture for 9 ticks at full, half or no pace, then 6 more with nothing but upright asked, and take the fastest pace at which his weight stays on his soles all the way.
+
+**How well the picture sees his feet** (Big 4, sticks from 0.2 and 1 s, 6,400 ticks; `seefit.py`, the row `se` with `SEEROW=on`). The ankles' spring and damper give the moment of now to within 1.2 body weights times cm, with no correction from the contact. Three ticks on it is off by 2.9, and by 2.0 where his weight comes to press
+over 10 cm from the middle line; the place 6 ticks late is off by 1.6 there. In place it misses by 2.0 to 2.3 cm, 3 to 9 ticks on, and the whole band of the rule is 2.5 cm wide. Knowing the push that comes would not help: the moment is what it misses. In the steady part of a turn the place hardly moves (0.5 cm quick swing around 10.7 cm).
+
+**Ridden**, the stick from 0.2 s after the stand to 60° along the wave, the four Big sets of section 21, 44 rides each, steady layer, every sense late. Codex's score is the rides that have turned 45° by 2.5 s after the stand and are still up at 8 s:
+
+| | score | up after 8 s | down before 2 s | heading at 1.5 / 2 / 2.5 s | lean at 1.5 s |
+| --- | --- | --- | --- | --- | --- |
+| the rule we have, 0.10 to 0.125 m | 13 | 27 | 0 | 22 / 33 / 45° | 33° |
+| looking ahead, five paces and the stopping test (`see3`) | 7 | 23 | 1 | 21 / 31 / 45° | 34° |
+| looking ahead 9 ticks, no stopping test (`see4`) | 18 | 28 | 0 | 23 / 35 / 48° | 36° |
+| a looser rule, 0.12 to 0.13 m (`fe12`) | 17 | 26 | 0 | 23 / 34 / 48° | 35° |
+| no rule at all (`fe99`) | 17 | 28 | 0 | 23 / 35 / 48° | 36° |
+
+With the lean-in to be over by the last tick as well (`see2`) six of eight fall within 2 s. `see4` takes the full pace on 96 % of the ticks, so it is no rule in all but name. From 1 s on the stopping test makes the turn slower (29° for 35° at 2.5 s), the others are alike.
+
+**The measurement that decides it** (Codex: a slightly faster plan at matched starts, and whether the board then rolls and the path bends more; `deciding.py`, the same 44 starts, the middle of them):
+
+| after the stick | | lean | board's roll | turned | the path has bent | his weight presses at | push, body weights |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.2 s | the rule | 32.9° | 22.9° | 19.8° | 14.6° | | |
+| | no rule | 34.9° | 25.1° | 19.8° | 14.8° | 0.106 m | 1.23 |
+| 1.5 s | the rule | 34.5° | 24.4° | 26.2° | 20.5° | | |
+| | no rule | 35.7° | 27.2° | 27.8° | 22.9° | 0.109 m | 1.15 |
+| 2 s | the rule | 36.6° | 26.8° | 37.5° | 32.6° | | |
+| | no rule | 36.3° | 27.2° | 39.6° | 36.3° | 0.107 m | 1.16 |
+
+So looking ahead is no better than the rule, and **the rule costs 2 to 4° of the first two seconds and no more**: what is left of the slow first turn on the steep face is the hull, the wave and the width of his feet (section 20).
+
+**Ridden on everything else**, steady layer, every sense late (`table.py`, `lost.py`; up after 8 s / down before 2 s / thrown [+ after 100°] / out of speed):
+
+| | the rule, 0.10 to 0.125 m | looser, 0.12 to 0.13 m | no rule | on offer (`B0ta`) |
+| --- | --- | --- | --- | --- |
+| six Big sets, 208 turns and climbs | 27 / 1 / 9 [+10] / 160 | 31 / 1 / 10 [+10] / 155 | 31 / 2 / 10 [+10] / 154 | 23 / 0 / 18 [+6] / 161 |
+| heading 1.5 / 2 s after the stick | 36 / 55° | 36 / 57° | 36 / 57° | 27 / 43° |
+| rides that last today, lost, of 9 | 2 | 2 | 2 | 2 |
+| steering from 0.8 s, 51 rides, up after 8 s | 35 | 35 | 35 | 32 |
+| four sets it was not chosen on (17), 128 | 4 / 0 / 5 [+8] / 111 | 4 / 0 / 5 [+9] / 110 | | 8 / 0 / 2 [+2] / 116 |
+| the same, rides lost of the 3 that last today | 1 | 2 | | |
+| Crouch, 72 | 6 / 1 / 1 [+7] / 55 | 3 / 1 / 1 [+8] / 56 | | 3 / 1 / 2 [+8] / 58 |
+| standing tall, 48 | 0 / 0 / 1 [+4] / 42 | 0 / 0 / 1 [+4] / 42 | | 1 / 1 / 15 [+8] / 22 |
+| the straight, held wave (23), 80 | 16 / 0 / 3 [+9] / 52 | 17 / 0 / 3 [+8] / 52 | | 17 / 0 / 3 [+1] / 59 |
+
+Nothing in it is worth a change of the order: looser gives 4 more of 208 and takes 3 of 72 in Crouch and one more of the rides that last today. On the steady layer the rule protects him from nothing we have met; it was made for the foam that jumps, and it stays as ordered for that.
+
+## 23. On the straight, held wave
+
+The wave the owner has been offered with `B0ta` (`?canyonLine=straight&canyonHold=on`), with the steady layer, every sense late. Three recorded sets, 14 waves; the layer's own lenses were logged from the live sea and give today's rides back in every number (16, 16 and 20 of as many). Compress:
+
+| | turns and climbs (80): how they end | mean time up | 1.5 s | 2 s | bar | steering from 0.8 s (20): up after 8 s / mean | steering at once (20): the same |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| today | 9 / 0 / 8 [+11] / 52 | 5.4 s | 20° | 37° | 0.35 | 3 / 5.1 s | 1 / 3.9 s |
+| `B0ta` | 17 / 0 / 3 [+1] / 59 | 6.3 s | 30° | 47° | 0.32 | 13 / 6.4 s | 8 / 6.4 s |
+| `R2p1f` | 16 / 0 / 3 [+9] / 52 | 6.1 s | 39° | 59° | 0.27 | **15 / 7.1 s** | **15 / 7.2 s** |
+
+The same picture as on today's wave. Of the 9 rides that last today `B0ta` loses none and `R2p1f` two, both on Big 3 wave 9 with the stick held for 2 s: it has turned 139 and 178° by the end, back into the wave, where today's game turned 34 and 10°.
+
+## 24. Where the board goes once the stick is let go
+
+`after.py`, every turn left or right, the 13 Big sets of sections 16, 17 and 23. After the 1 s stick the board holds the line it has when he is upright again: half a second and two seconds after the release 17 and 16° today, 27 and 25° with `B0ta`, 35 and 32° with `R2p1f` (six sets). After the 2 s stick it depends on where it points by then, with every balance:
+
+| half a second after the release the board points | | rides | it turns on by itself in the next 0.5 / 1 / 1.5 s |
+| --- | --- | --- | --- |
+| 50 to 65° along the wave | today / `B0ta` / `R2p1f` | 21 / 37 / 9 | 3, 3, 14 / 0, 3, 6 / 0, −1, 0° |
+| 65 to 75° | | 22 / 40 / 12 | 2, −2, −1 / 3, 12, 17 / 6, 14, 39° |
+| 75 to 85° | | 14 / 9 / 31 | 7, 17, 14 / 10, 33, 16 / 9, 22, 43° |
+
+Up to about 65° along the wave a released board holds its line. From about 75° on it goes round into the wave, whoever balances, and he loses it there. The middle of the rides with `R2p1f`, + toward the turn's side, which is the wave's:
+
+| after the release | | points | body leans | board rolled | speed | slope under the board | ahead of the crest |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 s | it pointed 70 to 88° at 0.5 s (41 rides) | 89° | 4° | −2° | 6.0 m/s | 10° | 7.3 m |
+| 1.5 s | | 96° | 11° | 14° | 5.5 | 18° | 4.7 |
+| 2 s | | 119° | 24° | 29° | 4.9 | 16° | 2.2 |
+| 1 s | 50 to 65° (9 rides) | 59° | 0° | −3° | 7.9 | 9° | 7.9 |
+| 2 s | | 59° | 0° | −2° | 7.1 | 17° | 5.4 |
+
+A board that points along the wave has hardly any way on toward the beach, and the crest does 7 to 8 m/s: within a second and a half the steep face is under it from the side, he is tipped toward the wave and the board goes with him. To stay where he is on the face his speed toward the beach has to be the crest's: at 10 m/s that is 40 to 45° along the wave.
+`R2p1f` is simply there sooner: the 2 s stick that brings today's board to 67° brings this one to 78 to 83°. That is where its falls after 100° come from, and both rides it loses on the straight wave. A surfer who lets go at 50 or 60° (section 21) doesn't meet it.
+
+## 25. Sixteen seconds on the straight, held wave, with and without the steep part
+
+Big 4, waves 1, 3, 8 and 11, recorded for 16 s after the stand on the straight, held line (`hold16`) and on the same line with the steep part beside the foam (`?canyonPocket=on`, `allon16`). 24 matched starts each, all steering: from 0.2 s to 50° or 60° along the wave, or from 0.8 s to 50°. Compress, steady layer, every sense late.
+
+| without / with the steep part | mean time up | whole 16 s | up after 8 s | down before 2 s |
+| --- | --- | --- | --- | --- |
+| today | 2.4 / 2.4 s | 0 / 0 | 0 / 0 | 14 / 14 |
+| `B0ta` | 10.2 / 8.9 s | 3 / 0 | 14 / 12 | 0 / 0 |
+| `R2p1f` | **11.5** / 10.1 s | **6** / 4 | **20** / 18 | 0 / 0 |
+
+**The steep part gives no longer rides, because he is never on it.** The slope under the board is the same with it and without it, within 1 to 2° at every second. It sits 2 to 3 m ahead of the crest beside the foam, and he rides 4 to 10 m ahead. The middle ride of `R2p1f`:
+
+| after the stand | speed through the water | slope | ahead of the crest |
+| --- | --- | --- | --- |
+| 2 s | 10.7 m/s | 10° | 7.4 m |
+| 4 s | 7.6 m/s | 10° | 7.4 m |
+| 6 s | 6.6 m/s | 17° | 4.2 m |
+| 8 s | 8.9 m/s | 9° | 6.6 m |
+| 10 s | 6.4 m/s | 7° | 7.1 m |
+| 12 s | 5.9 m/s | 15° | 4.8 m |
+
+So he rides out in front with the speed of the drop, loses it there, the wave catches up with him and gives some back, and it starts again: a round of about six seconds.
+
+**A limit:** both long seas were recorded with an earlier form of the hold than the one committed, and the foam's own lenses were logged with the committed one. Today's rides come back equal in every number in 9 and 11 of 20; the others part after 3.4 to 7 s, and 39 of 40 end at the same time. Both seas are alike in this, so the comparison holds better than the single numbers.
+
+## 26. A cutback
+
+The owner's clips 46 (a roundhouse cutback, as a lesson) and 47 (one cutback of about 200°) ask for a turn back toward the foam, and clip 46 for another off it. The drive (`sea-probe.ts`, header 10): steer at once to 50° along the wave; from 3.0 s full stick the other way until the board points 60° (or 30°) past straight in; then full stick back to 20° on the first side. 11 waves, both sides, two sizes: 44 starts of each size on Big 2, 3, 4 and 6. Compress, steady layer, every sense late. `cutback.py` reads it.
+
+| | in the turn at 3 s | turned in its first second | to 30° / 60° the other way | round again, 30° / 60° | up after 8 s, 30° / 60° |
+| --- | --- | --- | --- | --- | --- |
+| today | 30 of 44, at 38° and 8.7 m/s | 14° | 13 after 2.2 s / 4 after 2.5 s | 2 / 0 | 0 / 0 |
+| `B0ta` | 40, at 45° and 9.5 m/s | 16° | 31 after 2.3 s / 24 after 3.1 s | 11 / 1 | 3 / 2 |
+| `R2p1f` | 42, at 52° and 8.6 m/s | **42°** | **36 after 1.7 s / 34 after 2.3 s** | **19** / 4 | 7 / 5 |
+
+- **The first half is there with the next balance**, on 34 of 44 starts. It turns at 118° a second at its quickest; clip 47's turn, if the film is slowed 2.5 times, at about 200.
+- **The second half is a matter of speed** (Codex, from the rows of two sets; these are all four). The 4 that come round from 60° had 8.5 to 9.1 m/s when the stick was thrown over, the 30 that don't 5.3 to 7.7. Codex took the speed where the nose points furthest to the foam: 6.7 to 7.6 m/s for the 4, at most 5.8 for the 30.
+- **The change of sides eats it.** Once the stick is thrown over the nose goes on another 48° (37° in the small size) before it stops. In the small size the lean crosses upright after 0.65 s, from 38° the other way, and is 25° deep on the new side after 0.9 s.
+
+**Started high on the face** (16 s rides on the straight, held wave; from 2.5 s on, as soon as the crest is 6 or 4.5 m behind him), 8 starts each, `R2p1f`, 60° the other way:
+
+| | goes in at | gets to 60° the other way | with |
+| --- | --- | --- | --- |
+| from 3 s, on the flat | 9.1 m/s, slope 5° | 8 of 8 after 2.4 s | 5.6 m/s |
+| the crest 6 m behind | 6.0 m/s, slope 14° | 6 of 7 after 2.6 s | 6.5 m/s |
+| the crest 4.5 m behind | 6.2 m/s, slope 17° | 4 of 7 after 2.7 s | **7.5 m/s** |
+
+On the flat the turn costs him a third of his speed, high on the face it gives him some. That is what the lesson in the clip says too ("initiate turn high on wave"). He still doesn't come round again (0, 0 and 1), and he has to wait until 5 to 7 s for the wave to come that near. `B0ta` starts it from 6 m on 5 of 8 and from 4.5 m on 4, and gets there on 4 and 0; today's balance doesn't live long enough to try (1 and 1).
+
+Not measured: whether he touches the foam at the far end. The rows don't hold it.
+
+## 27. The same cutback the way the lesson does it: up the face first
+
+Clip 46 says it in a caption: "initiate turn high on wave". The cutbacks of section 26 begin on the flat. Three beginnings beside each other, `R2p1f`, the turn 30° or 60° past straight in and then round again to 20° on the first side:
+
+| the cutback begins | starts of each size | he goes in at | 60° the other way | round again, 30° / 60° | up after 8 s, 30° / 60° |
+| --- | --- | --- | --- | --- | --- |
+| at 3 s, on the flat (Big 2, 3, 4, 6) | 44 | 52°, 8.6 m/s | 34, at 5.8 m/s | 19 / 4 | 7 / 5 |
+| at 2 s, on the flat (the same sets) | 32 | 35°, 10.2 m/s | 29, at 6.2 m/s | 23 / 7 | 4 / 3 |
+| **high on the face** (Big 4, the straight, held wave) | 8 | 78°, 6.3 m/s | 6, at **8.3 m/s** | **5 / 4** | **7 / 6** |
+
+The last line is `surf0.2-70-1.5[LR]c2.5n5-…`: full stick at once until he points 70° along the wave, held there with a small stick while the board climbs, and from 2.5 s on the cutback as soon as the crest is 5 m behind him. That comes after 4 s, on 17° of slope.
+
+| the high line, 8 starts of each size | begins the cutback | 60° the other way | round again, 30° / 60° | up after 8 s, 30° / 60° |
+| --- | --- | --- | --- | --- |
+| today | 1 | 0 | 0 / 0 | 0 / 0 |
+| `B0ta` | 7 | 2 | 1 / 1 | 3 / 3 |
+| `R2p1f` | 7 | **6** | **5 / 4** | **7 / 6** |
+| … with the steep part beside the foam (`allon16`) | 7 | 4 | 4 / 2 | 5 / 4 |
+
+- **The face gives him the speed the flat takes.** He throws the stick over at 9.4 m/s in place of 5.3 to 7.7. Seen from above, moving with the wave, the path is the lesson's figure of eight.
+- **It is slow.** The first half takes 3.6 s (2.9 in the small size), the second 1.9 s. The owner's clips in real time have the turn back to the foam in 0.8 to 1.1 s. He leans 42°, the surfers in the clips 60 to 65°, and a carve turns at g·tan(lean) / speed.
+- **He comes round on open water,** 7 to 9 m ahead of the crest. The surfer in the lesson goes up into the foam and turns off it.
+- **Level with the foam.** He comes back 1 to 7 m along the crest from the foam's edge in all seven rides, and 3 to 11 m in front of the crest. So the way up into the foam is short; nobody asks him to take it.
+- **Eight starts of one set are few.** The last two rows differ by one or two rides. So the same line was ridden on two sets of today's wave (below).
+
+**On two sets of today's wave** (16 s recordings `today16_s4`, 8 starts of each size, and `today16_s2`, 12; steady foam; the small and the large size, 30° / 60°):
+
+| | begins the cutback | comes back that far | round again | up after 8 s |
+| --- | --- | --- | --- | --- |
+| Big 4, today | 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| … `B0ta` | 7 | 3 / 2 | 2 / 1 | 3 / 3 |
+| … `R2p1f` | 8 | 6 / 4 | **5 / 4** | 5 / 5 |
+| Big 2, today | 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| … `B0ta` | 10 | 3 / 3 | 1 / 1 | 2 / 2 |
+| … `R2p1f` | 11 | 3 / 2 | 2 / 0 | 2 / 2 |
+
+It holds on Big 4 and not on Big 2. There the board goes in at 5.8 m/s (6.6 on Big 4), turns 9° in the first second (25°), is down to 4 m/s, and in 5 of the 11 the crest has run past him before he is round (1 of 8 on Big 4). Over the three sets, 28 starts of each size: back 60° 0 / 7 / 12, round again 0 / 3 / 8.
+Section 28 says why a slow board turns back so slowly.
+
+**A quicker change of sides doesn't give the second half.** Codex, on clip 47: the lean asked unwinds at 2.8 rad/s, try 4.2 first. Ridden from the flat on Big 3 and 4, 20 starts of each size, with two new options of the bench: `over: 4` (`policy.ts`: the lean asked crosses four times as fast once the stick is thrown over with Compress held) and `plan.out: 'over'` (`curved.ts`: the plan keeps its quick costs all the way across, where `R2p1f` goes back to the balance's own):
+
+| | gets upright again, 30° / 60° | after | round again, 30° / 60° | up after 8 s, 30° / 60° |
+| --- | --- | --- | --- | --- |
+| `R2p1f` | 18 / 8 | 0.65 s | 12 / 3 | 5 / 3 |
+| `over: 4` (`swa`) | 15 / 7 | 0.44 s | 8 / 2 | 2 / 3 |
+| `plan.out: 'over'` (`swb`) | 18 / 9 | 0.55 s | 14 / 5 | 4 / 3 |
+| both (`swc`) | 18 / 10 | 0.4 s | 12 / 3 | 3 / 1 |
+
+He is upright a quarter of a second sooner, and as few come round. To come up, the board first has to steer further the old way: in 26 pairs the sooner throw-over leaves the nose 4.3° further back after 0.4 s, in every one.
+
+**Where the speed goes at the far end** (`R2p1f`, 60° from the flat at 3 s, the 37 starts that get as far as throwing the stick over; middle values):
+
+| | still up | the nose points | the board goes | over the ground | ahead of the crest |
+| --- | --- | --- | --- | --- | --- |
+| at once | 37 | 41° back | 34° | 6.4 m/s | 9.0 m |
+| 0.5 s later | 29 | 79° | 63° | 4.8 m/s | 7.2 m |
+| 0.7 s later | 22 | 81° | 60° | 3.6 m/s | 6.2 m |
+
+So the board skids 15 to 20° and points back at a wave that comes at 7 m/s. Those who live through the next half second get their speed back from the slope as the wave arrives, and come round.
+
+## 28. Why a slow board turns back so slowly: the balance doesn't know that the face tilts the water under the board
+
+**Where the lean stops.** In the cutback from high on the face (section 27), `R2p1f` on the straight, held wave, seven rides, middle values after the stick is thrown over (`aimwhy.py`):
+
+| after | the stick asks | the balance aims at | its plan is at | the body is at | the board's roll | the nose turns |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0.7 s | 43° | 38° | 34° | 27° | 23° | 34°/s |
+| 1.0 s | 43° | 38° | 36° | 30° | 24° | 33°/s |
+| 1.6 s | 50° | 38° | 37° | 30° | 27° | 33°/s |
+
+So the aim isn't in the way; the body stays 7 to 10° short of it for more than a second, on 17 to 18° of slope. **This corrects a first reading** (the steady turns of the picture under 7 m/s, worked out without the rider's own settings `plantFloor: 6`, `railRows: 'G12b'`, `riderBody: 'two'`): no limit of the balance's own is reached there. Crouch's law for a slow board (`slowAs`, `lwa`) makes it slower, 14° in the first second.
+
+**What the board rests on.** The water pushes a board back according to its roll against the water, as it must: over 104,025 moments in which the board is within 8° of the water, the roll moment goes by 4.9 N·m per degree of the roll and 5.3 per degree of the water's tilt at 8 m/s (5.2 and 5.9 at 9; `tiltfit.py`). The push his feet
+need to hold it (place times load) grows over the first 9° or so and then hardly any more up to 35 or 40° (`railpush.py`): 6 to 7 cm of his weight at 6 m/s, 8.5 at 7, 9.7 at 8, 12 at 10, 13 at 11. In the cutback the board is rolled 24° on an 18° face, so it lies 6 or 7° against the water, still on the rising part. The picture only knows the
+roll from the vertical and takes it to be well over on its rail. 17° of tilt is worth about 85 N·m, more than his feet can give (0.1 m of 736 N).
+
+**A first cure: the water's frame and a pull (`fcp`).** The picture can be read in the water's frame: the tilt is taken off the roll and off the lean. That was tried as a sense in September's form `F40` (`SEARCH.md`, sections 15 and 16) and closed, and it fails here too (`fcb`, `fcc`: the nose swings 77 to 108° in the first second and the surfer is thrown). Turning the frame turns gravity with it.
+The thought was that what is left out is the part of gravity that then lies along the water: g·sin(tilt) pulls the surfer and the board down the face. It pulls both alike, so it moves neither against the other; all it does in the picture is push the whole of him sideways, g·sin(tilt)/speed on the slide, 25°/s at 17° and 6.5 m/s. `face.pull` adds that one term, to the steady turn, to the plan's run and to the forecast (`curved.ts`). The tilt is felt 0.1 s late, like the rest, and the lean asked stays what it is today.
+
+**The steady turn needs care.** With the pull, upright is no rest, and the board's roll passes the water's own on the way to the lean, where the law has a corner. Newton's rule in eight rounds did not settle there at 5 to 6 m/s on a 20° face: the aim jumped between 35 and 18° from one tick to the next. All rides below are with a rule that halves its step until it
+gains (`settle`); over 1,296 tilts, speeds and leans every turn down the face then settles, and what stays short is a lean up the face at 5 m/s, held by the 12° of slide allowed (16 and 20° ride the same).
+
+**The same line with it**, straight, held wave, 8 starts of each size, steady foam:
+
+| 30° / 60° | begins | turned in the first second | comes back that far | after | round again | after |
+| --- | --- | --- | --- | --- | --- | --- |
+| `R2p1f` | 7 / 7 | 22° | 6 / 6 | 3.2 / 4.0 s | 5 / 4 | 4.3 / 6.0 s |
+| **`fcp`: with the frame and the pull** | 8 / 8 | **33°** | 7 / 7 | 2.7 / 3.5 s | **7 / 5** | 4.0 / 5.0 s |
+| `fcq`: and the cap by speed lifted to 45° | 7 / 7 | 55° | 4 / 5 | 1.8 / 2.9 s | 3 / 3 | 2.5 / 4.0 s |
+| `fcu`: and half the face's tilt added to the lean asked, 50° at most | 8 / 8 | 62° | 2 / 2 | 1.8 / 3.8 s | 1 / 1 | 3.8 / 4.4 s |
+| `fcr`: and the lean asked counted from the face, 60° at most | 8 / 8 | 81° | 2 / 0 | 1.0 s / - | 1 / 0 | 2.0 s / - |
+| `fcv`: less lean asked of a slow board, 25° at 5 m/s, 38° from 6.5 | 8 / 8 | 32° | 7 / 7 | 2.7 / 3.4 s | 7 / 4 | 3.9 / 4.7 s |
+| `fca`: the lean asked counted from the face, without the frame | 7 / 7 | 31° | 4 / 5 | 3.0 / 3.5 s | 2 / 3 | 4.5 / 5.1 s |
+
+The body now reaches 38 to 40° after 0.7 to 1.0 s, where the aim is. Deeper aims turn faster and throw him.
+
+**On three recordings** (the straight, held wave and two of the curved one), 28 starts of each size:
+
+| | begins | turned in the first second, by recording | comes back 30 / 60° | round again | up after 8 s |
+| --- | --- | --- | --- | --- | --- |
+| `R2p1f` | 26 / 26 | 22, 25, 9° | 15 / 12 | 12 / 8 | 14 / 13 |
+| **`fcp`** | 27 / 27 | 33, 36, 34° | 15 / **16** | 15 / **11** | 17 / 17 |
+
+On the wave with the steep part beside the foam (`?canyonPocket=on`, 8 starts of each size) 4 / 4 come back with `R2p1f` and 6 / 6 with `fcp`.
+ In ordinary turns it costs nothing and gives little: on Big 4, 10 and 3 (120 turns and climbs) 26 last where 21 do with `R2p1f`, falls out of balance 7 [+2] against 6 [+2], the same turns; on the straight, held wave (80) 20 against 16, falls 2 [+6] against 3 [+9].
+Steering all the time (40, the straight wave) 26 last against 30.
+
+**But that is not what the tilt does.** Codex, asked to look for mistakes, said to check it on the rides themselves, and found that the balance's guess of its slide gets neither the frame nor the pull. `R2p1f`, written tick by tick with the water under the board (`told.log: 'water'`), 24 rides on four waves, 14,833 ticks: the picture for level water says
+the next tick from the true ten and the command sent, and what it leaves out is fitted on its own answers to a roll and a lean counted from the surface, and on the pull (`tilteffect.ts`; 1 = the tilt does just that, 0 = it doesn't; in brackets wave by wave):
+
+| | the level picture leaves out, 68 % | counted from the surface | share of the roll's answer | of the lean's | of the pull |
+| --- | --- | --- | --- | --- | --- |
+| the nose turns | 264°/s² | **160** | 1.10 (1.0 to 1.3) | 0.71 (0.6 to 0.9) | |
+| the board slides | 10°/s | 9; **with the pull 15** | 0.68 | 0.62 | **0.00** (-0.0 to 0.1) |
+| the body leans | **121°/s²** | 180 | 0.29 (0.2 to 0.5) | 0.34 (0.2 to 0.6) | |
+| the board rolls | 528°/s² | 428 | 0.57 (0.5 to 0.7) | 0.44 (0.3 to 0.6) | |
+
+So the turn goes by the board's roll against the water, the lean mostly by the vertical, and **there is no pull on the slide**. `fcp` is wrong on the lean and on the slide, and the two mistakes cancel part-way. With the shares as measured (`face.by` 0.4, 0, 1, 1) the body stays at 22° in the cutback where the plan is at 37°, and the first second turns 22°, as without it. What holds him back there goes
+by the side: leaning down the face, with the board flat on it, the level picture leaves out 205°/s² of push against the lean; leaning up the face, 4 to 35 (0.1 s means, tilt 13 to 30°).
+
+**The slide he can't feel.** On a face tilted 12 to 30° the balance guesses its slide 2.4 to 3.4° off, always the same way. With the tilt's part in the turn and the slide it is 0.1 to 0.5° off, and 68 % of all guesses are within 0.98° in place of 1.33 (`slideguess.ts`: the same filter run again over the rides, the tilt felt 0.1 s late).
+
+**The law of the face, all of it.** So the tilt goes in as the rest of the picture did, from the rides: eight terms that turn over with the side (`faceTerms`: the tilt, its size on the side the board rolls to, each by speed, by size and by the roll against the water), fitted to what the level picture leaves out and judged on waves the fit hasn't seen (`facefit.ts`, 15,615 ticks, five waves, means over 0.2 s, 68 %):
+
+| | rolls | leans | turns | slides |
+| --- | --- | --- | --- | --- |
+| the level picture | 481°/s² | 93 | 248 | 7°/s |
+| all counted from the surface | 419 | 158 | 135 | 7 |
+| the tilt, by side and by speed | **330** | **86** | **135** | 7 |
+| all eight terms | 324 | 86 | 124 | 7 |
+
+It belongs in all five places: the guess of the slide, the aim, the plan, the gains and the word for the next tick (`face.law`). With `fcp` ten of 3,360 aims jump for 0.07 m/s of speed; with the tilt as measured none does.
+
+Ridden on the same line (straight, held wave, 8 starts of each size), the better picture turns the surfer back no quicker, rather slower: `fl1` (fitted on four waves), `fl2` (on 21 files, 13 different waves), `fl3` and `fl4` (`fl2` with 35 and 60 % of the tilt added to the lean asked, 45 and 50° at most) turn 16, 17, 19 and 19° in the first
+second, where `R2p1f` turns 22 and `fcp` 33, and 4 / 4, 3 / 4, 4 / 4 and 2 / 3 come back by 30 / 60° (6 / 6 and 7 / 7). So knowing more is not what makes `fcp` quicker.
+
+**What a turn back answers to (`jabs.py`).** From the drive's order to turn back on, something is added to the two commands (`curved.jab`): until then the ride is the same, so ride and ride can be compared. Seven of the eight starts get to the order, and nobody falls in the 2.2 s after it; + is toward the new side:
+
+| from the order on | turned after 0.5 / 1 / 1.5 / 2 s | lean after 0.5 / 1 / 1.5 / 2 s | lowest reserve |
+| --- | --- | --- | --- |
+| `R2p1f` | 8 / 22 / 41 / 54° | 26 / 30 / 30 / 31° | 0.40 |
+| the ankles 8° toward the new side, all the time | +1 / +7 / +20 / +27 | +5 / +9 / +11 / +6 | 0.43 |
+| the trunk 40 N·m against the turn, all the time | +1 / +9 / +21 / +35 | +7 / +10 / +13 / +10 | 0.39 |
+| both, 6° and 30 N·m | +1 / +17 / +44 / +55 | +9 / +18 / +18 / +11 | 0.28 |
+| both, 12° and 60 N·m | +68 after 1.5 s | +32 | 0.03 |
+
+A push of 0.15 to 0.2 s (5° or 40 N·m) gives 1 to 3° after 1.5 s whenever it comes, and as much less with the other sign: no moment counts more than another. What turns the board faster is a deeper lean sooner, about 2° of heading for each degree of it, and there are 7° of plan that aren't used.
+
+**The law's rows one at a time (`face.fromOrder`: `fl2`'s rows, from the order on only).**
+
+| the rows in the picture | turned after 0.5 / 1 / 1.5 / 2 s | lowest reserve |
+| --- | --- | --- |
+| **the lean's** | +1 / +5 / +14 / +17 | 0.43 |
+| the roll's | -2 / -1 / -10 / -7 | |
+| the turn's | 0 / -2 / -7 / -10 | |
+| the slide's | 0 | |
+| the roll's and the lean's | 0 / -8 / +2 / +8 | |
+| all but the lean's | -2 / -8 / -16 / -22 | |
+| all four | +1 / -10 / -5 / -4 | 0.40 |
+| `fcp` | +3 / +22 / +19 / +21 | 0.34 |
+| half the tilt added to the lean asked | +1 / +8 / +18 / +20 | |
+| the same, with the lean's row | 0 / +17 / +43 / +51 | 0.00 |
+
+**The lean's row is the cure.** While the board lies to the low side of the face, or flat on it, something pushes the body back up that the level picture doesn't know; while it is held on its high rail the push is small. The rides say how big (`facebins.ts`: what the level picture leaves out of the lean's change, the middle of means over
+0.2 s, deg/s², + = toward the low side of the face; first the waves it was fitted on, Big 3, 4 and 5; then 13 waves the fit never saw, Big 6 and 10; in round brackets the one number below; 6 to 8 m/s):
+
+| the water's tilt | on the low rail: fitted, unseen | flat on the water, within 3° | on the high rail |
+| --- | --- | --- | --- |
+| 5 to 10° | -104 (-79), -87 (-93) | -85 (-52), -38 (-45) | -8 (-4), -27 (-2) |
+| 10 to 15° | -188 (-142), -142 (-142) | -60 (-78), -38 (-58) | -17 (-5), -19 (-5) |
+| 15 to 20° | -302 (-189), -267 (-175) | -92 (-85), -89 (-72) | -17 (-18), -22 (-22) |
+
+So it holds on waves it wasn't made on, and past 15° on the low rail it says too little on both. Without it the body stops 7° short of the plan and the board stays flat on the water. `fcp` got there with two mistakes that cancel. With the roll's row the plan counts on the water to roll the board over, and goes slowly.
+
+*Why it is there is less sure than that it is there.* The likely reason is the one a slope gives: a board lying on a face is carried down it, the feet with it, and seen from the feet the body is pushed back up, at most by g·sin(tilt) over the body's height (80, 130 and 175°/s² for 0.9 m at 7.5, 12.5 and 17.5°). But that is a board sliding freely on a fixed
+slope, and this one does not: at 15 to 20° and 6 to 8 m/s it speeds up down the face by 5.2, 2.5 and 1.2 m/s² on the low rail, flat and on the high rail, where free sliding gives 2.5 to 3.4, and part of the low rail's 5.2 is the turn (found by Codex, checked here). So it is an empirical correction, and it should be measured again when the board or the water changes.
+(`SEARCH.md`, section 15, had it as one number before this: -11.7 rad/s² a radian of tilt, over both sides.)
+
+The whole ride with the lean's row (`lr` = `R2p1f` with `face {down 0, full 20, late 6, law [0, the lean's row, 0, 0]}`), written tick by tick, seven or eight turns back (`chain.py`). The plan goes to 37 or 38° in all four:
+
+| after the stick comes over | `R2p1f`: lean, roll on the water, turned | **`lr`** | `lr25`: and a quarter of the tilt added to the lean asked, 45° at most | `fcp` |
+| --- | --- | --- | --- | --- |
+| 0.4 s | 27°, 4°, -1° | 30, 9, 5 | 37, 13, 12 | 28, 7, -2 |
+| 0.6 s | 28, 7, 10 | 33, 13, 13 | 42, 21, 25 | 37, 23, 8 |
+| 0.8 s | 29, 7, 15 | 39, 20, 21 | 46, 30, 37 | 39, 26, 19 |
+| 1.0 s | 30, 12, 22 | **40, 23, 35** | 47, 36, 49 | 40, 27, 33 |
+| 1.2 s | 30, 14, 30 | 40, 29, 46 | 44, 36, 61 | 36, 28, 47 |
+| 1.6 s | 30, 21, 43 | **36, 29, 63** | 37, 33, 79 | 34, 25, 61 |
+
+**One number does as well.** Eight terms with the speed in them are only known up to 10 m/s, and a fast board on a steep face is where they would be carried on. With `law [0, [-6.4, -6.4, 0, 0, 0, 0, 0, 0], 0, 0]` the push is -6.4 · (tilt + |tilt| · s) rad/s², `s` going from -1 to 1 with the side the board lies on (half way over at 3° of roll on the
+water): -12.8 a radian of tilt on the low rail, 0 on the high one, -6.4 flat, at every speed. It turns back as quickly as the eight.
+
+**The aim, found three ways.** The push has a corner, where the board lies flat on the tilted water, and the steady turn the balance aims at has to be found across it. Two ways went wrong in the rides before one held:
+
+| | what it does | what went wrong |
+| --- | --- | --- |
+| followed up with careful rounds (`lg`) | goes past the lean where the law still has a steady turn | standing tall at 12 m/s it aimed at 35° where 25 to 30° can be held, and on Big 3's held wave 12 of 32 rides fell off balance, most about 2.2 s after the stand (`R2p1f`: 1) |
+| followed up as without the tilt, eight plain rounds (`lgp`) | stops in time | sometimes it sticks at the corner, at half the lean: 30° becomes 14° from one tick to the next and back again, at 4 to 6 m/s on 13 to 20° (205 ticks in 184 rides) |
+| **the turn of level water first, the push let in at that lean (`face.after`, `letIn`; `lgi`)** | the lean aimed at is always the one without the tilt; the push changes only the roll, the place on the deck and the two commands | nothing yet: of 3,000 states drawn at random, half of them where `lgp` sticks, none stops short and none goes deeper (`lgp` 28 short; careful rounds 133 of 1,500 deeper); the same time to work out |
+
+What is left in the rides are steps of 5 to 7° at about 3 m/s, in the last second before a ride ends, and `R2p1f` has those too: 19 ticks over 4° of 39,914 in the 92 rides below, `R2p1f` 12 of 31,285 in 76, all at 2.2 to 4.1 m/s.
+
+The tilt reaches the balance 0.1 s late and is carried on by how it has been changing. `face.ahead` holds what is carried on to 8°. In the rides that bound does nothing (95 % of it is under 1.7°, 99 % under 2.7; the error of the tilt stays 0.38° for 68 %, 1.11 for 95 %), but a tilt that jumps from 0 to 20° in one tick would otherwise be looked ahead as 46°.
+
+**Ridden (`lgi`: one number, the aim in two steps, 8° carried on at most).** The turn back of section 27 (`backpool.py`) on five 16 s recordings: the straight, held wave of Big 4, 3 and 1, the curved one of Big 4, and Big 4's straight one with the steep part beside the foam. 38 starts of each size, `B0ta` on the last three with the foam as it is in the game:
+
+| | begins it | turned in its first second | 30° / 60° the other way | after | round again, 30° / 60° | up after 8 s, 30° / 60° |
+| --- | --- | --- | --- | --- | --- | --- |
+| `B0ta`, the game now | 35 | 14° | 10 / 9 | 3.2 / 4.1 s | 5 / 2 | 12 / 12 |
+| `R2p1f` | 35 | 21° | 24 / 20 | 3.2 / 3.9 s | 18 / 13 | 23 / 21 |
+| **`lgi`** | 35 | **37°** | 22 / 24 | **2.5 / 3.4 s** | 15 / 11 | 22 / 22 |
+
+**It is quicker, and fewer fall off balance in it (7 of the 76 rides for 13). It is not surer to come round again:** that happens a little less often, and as many are up after 8 s, because more run out of speed (25 for 19) near the top of the wave, where the board does 4 to 6 m/s. Begun from near the foot (section 26's line, 5° of slope) there is little tilt and little
+to gain: 42 and 46° in the first second, 30° the other way 36 and 35 of 44 after 1.7 and 1.6 s, 60° 34 and 34, round again 19 and 20 of the first and 4 and 7 of the second. The share of short turns that end high enough on the face to last doesn't change either (on 3° of slope or more 4 s after the stand: 36 and 35 of 168; 21 and 21 of those last).
+
+Whole rides, waves that had the surfer. Up after 8 s / down before 2 s / off balance [and past 100°] / out of speed; mean time up; turned 1.5 s (1 s of stick) and 2 s (2 s of stick) after the stick:
+
+| | rides | `R2p1f` | `lgi` |
+| --- | --- | --- | --- |
+| Compress, Big 3, 4, 5, 6, 8, 10 | 208 | 27 / 1 / 9 [+10] / 160, 6.0 s, 36°, 55° | 29 / 1 / 10 [+10] / 157, 6.0 s, 36°, 55° |
+| Compress, Big 1, 2, 7, 9, which the push wasn't chosen on | 128 | 4 / 0 / 5 [+8] / 111, 5.6 s, 40°, 61° | 6 / 1 / 6 [+8] / 107, 5.5 s, 40°, 61° |
+| Compress, the straight, held wave of Big 1, 3, 5 | 80 | 16 / 0 / 3 [+9] / 52, 6.1 s, 39°, 59° | 19 / 0 / 2 [+8] / 51, 6.2 s, 39°, 59° |
+| Crouch, Big 4, 10 | 72 | 6 / 1 / 1 [+7] / 55, 5.8 s, 34°, 50° | 3 / 1 / 2 [+7] / 57, 5.7 s, 35°, 50° |
+| Crouch, the straight, held wave | 80 | 15 / 0 / 5 [+13] / 46, 5.8 s, 40°, 58° | 15 / 0 / 5 [+13] / 46, 5.7 s, 40°, 58° |
+| standing tall, Big 4, 8 | 48 | 0 / 0 / 1 [+4] / 42, 6.1 s, 31°, 43° | 0 / 0 / 1 [+5] / 41, 6.1 s, 31°, 43° |
+| standing tall, the straight, held wave | 80 | 11 / 0 / 2 [+5] / 61, 6.1 s, 34°, 47° | 11 / 0 / 2 [+7] / 60, 6.0 s, 34°, 47° |
+| Medium 1, Practice 1, 2 | 60 | 0 / 0 / 16 / 44, 4.2 s, 51° | 0 / 0 / 17 / 43, 4.2 s, 51° |
+
+Steering all the time, up after 8 s: 36 and 36 of 52 (Big), 22 and 22 of 31 (the four others), 15 and 14 of 20 (the straight, held wave). 16 s of steering there, 30 rides: 20 / 9 / 6 up after 8 / 12 / 16 s and 20 / 9 / 4. Straight rides, quick changes of side and Snap, 85 rides: 9 and 8 last. The pump is the same (the second press reaches both stances on 20 of 22). What got worse is Crouch on Big 4 and 10, where 3 of the 6 rides that
+lasted don't; one of them runs out of speed at 6.4 s after 170° of turning.
+
+**What Codex asked for before handing it over**, three rides:
+
+- **From a carve down the face back up it** (`reverse.py`, three recordings, 24 starts of each size). Nobody falls off balance in it: upright after 0.50 to 0.55 s, the lowest reserve 0.20 to 0.22, as with `R2p1f`. The five more that come back 60° all run out of speed before they come round.
+- **The stick let go and feathered across the middle on 10° of slope or more** (`feather.py`): the aim goes by 2.7° a tick at most, which is the pace it is given, and the ankles' command by 10.6°, in 74 crossings.
+- **A tilt that jumps:** the 8° above.
+
+**Tried before in this direction, and not this:** `?faceTrim=on` (step 3.5r) gave the balance a whole column for the tilt, the same on both rails, and moved the trim it holds; it lost the climbs. `?waterHeel` (3.3p) read the water's terms at the heel against the face. Here the trim asked for stays level and only the body's lean is told.
+
+Order 6 (`claude/face-push`) puts it into the game as `?waterPicture=face`, off by default.
+
+## 29. The lessons' lines: a slide across the lip, a Snap and a top turn (the owner's clips 48, 49 and 50)
+
+What the surfers in the three clips do, what is missing and the test that closes each gap is in [movement-gaps.md](https://github.com/vice7770/surfing-game/blob/claude/ride-everything/docs/research/movement-gaps.md). Here are the rides behind its numbers: the straight, held wave, 16 s recordings of Big 1, 3 and 4 (14 waves, both sides, 28 starts), the
+foam as it is in the game for `B0ta` and steady for the others. The line is section 27's.
+
+| of 28 starts | today's game (`B0ta`) | the next balance (`R2p1f`) |
+| --- | --- | --- |
+| along the wave at the foot | 26 | 26 |
+| up the face, the stick over 5 m ahead of the crest | 22 | 22 |
+| the nose through straight in | 8 | 17 |
+| 30° / 60° the other way | 5 / 5 | 14 / 12 |
+| round again, 30° / 60° | 2 / 0 | 9 / 7 |
+| up after 8 s, 30° / 60° | 6 / 6 | 13 / 12 |
+
+**R1 at the top (`…c2.5n<m>k45[s<d>]`, `BACKROW`, three seas).** The stick goes over 5 or 3 m ahead of the crest, with R2 held; R1 pressed with it for 0, 0.25 or 0.5 s or until the nose points 45° down.
+
+| from the moment the stick goes over | today's game, 18 rides | the next balance, 20 rides |
+| --- | --- | --- |
+| the nose round after 0.4 / 0.6 / 0.8 / 1.0 s, R2 alone | 13 / 23 / 30 / 27° | 11 / 18 / 22 / 25° |
+| the same with R1 held | 16 / 18 / 21 / 25° | 10 / 13 / 27 / 44° |
+| still up 4 s later: R2 alone, R1 0.25 s, 0.5 s, held | 3 / 5 / 4 / 3 | 13 / 12 / 6 / 3 |
+
+The clip turns its nose 132° in 0.33 to 0.42 s. R1 asks for 85 % of the weight on the back foot. It is 47 to 49 % when R1 is pressed, 50 after 0.2 s, 56 after 0.3 and 59 to 61 after 0.4, and only 7 to 10 of the 18 to 20 rides ever reach 80. The lean passes upright after 0.34 to 0.65 s. The nose is 0 to 6° off the board's way through the water and the centre fin 6 to
+9° off, where it lets go at 18. So in today's Snap the weight comes back too late and the tail never lets go: the board carves, slowly. Pressed inside a bottom turn (0.3 to 0.8 s after the stick, 32 matched pairs) R1 makes it turn less, 8 / 21 / 23° against 18 / 36 / 35° after 1 / 1.5 / 2 s.
+
+**Straight up the face.** The surfers stand tall with the nose up the wave (145 to 180° from straight in) before they turn at the top. Section 27's line gets there along the wave, at 82 to 87°. With the bottom turn begun at the foot and 100 to 110° asked (72 rides, `R2p1f`) the nose passes 100° in 54, 120° in 50 and 140° in 38, and one second after 140° none is up. As
+they pass 100° the body still leans 39° into the wave, the rail is at 40°, the board does 7.1 m/s, the stick is already the other way, and it spins on at 110 to 150° a second. So what is missing first is standing up out of the turn in time, not the turn at the top.
+
+## 30. Compress let go and pressed again in a hard turn: the legs moved faster than the feet could bear
+
+The owner's pump is L2 held and R2 pulsed. On clip 48's line (section 27's, `CLIP_L2`, `CLIP_PUMP`, `CLIP_GAP`; `pulsecount.py`; four recordings of the straight, held wave), R2 is let go for 0.3 s and pressed again, or let go and left off. Counted are the rides still up at the let-go, with it and without it, that are down
+within 1.2 s of it:
+
+| what the player does in the turn | at 1.2 s: today's legs | at 1.2 s: the rule | R2 left alone | at 2.0 s: today's legs | at 2.0 s: the rule | R2 left alone |
+| --- | --- | --- | --- | --- | --- | --- |
+| the next balance, Crouch held: Compress let go for 0.3 s and pressed again | 23 of 32 | 4 of 32 | 2 | 16 of 31 | 4 of 30 | 3 |
+| the same with the cure of section 28 (`lgi`) | 23 of 32 | 4 of 32 | 3 | 15 of 30 | 5 of 30 | 3 |
+| the next balance, standing tall in between | 29 of 32 | 6 of 32 | 2 | 16 of 31 | 5 of 30 | 3 |
+| let go and left off, down to Crouch | 7 of 32 | 5 of 32 | 2 | 6 of 31 | 4 of 30 | 3 |
+| let go and left off, up to standing tall | 7 of 32 | 6 of 32 | 2 | 5 of 31 | 4 of 30 | 3 |
+| Compress pressed for the first time, from Crouch | 10 of 29 | 4 of 29 | 4 | 3 of 27 | 3 of 27 | 3 |
+| Compress pressed for the first time, from standing tall | 14 of 33 | 6 of 33 | 6 | 6 of 28 | 3 of 28 | 2 |
+| the balance in the game now (`B0ta`), Crouch held: let go for 0.3 s and pressed again | 7 of 32 | 4 of 32 | 3 | 5 of 31 | 4 of 31 | 3 |
+
+So a hand on Compress in a hard turn costs 96 rides of 254 at 1.2 s and 49 of 240 at 2.0 s with today's legs, and 15 and 9 with the rule below.
+
+**Why (the rows tick by tick, `pulserows.py`).** In such a turn the body leans 38°, the rail lies at 30°, the feet carry 1.25 body weights and press at 0.11 m of the 0.13 m they reach. The moment they hold is that load times that place, so when the load falls the place moves out.
+
+- **Pressed again,** the legs fold at 0.6 g. The load falls to 0.5 to 0.6, the place is at the edge, the rail rolls flat (30 to 21°) and the body falls in about 0.2 s. The game has a hold for this (`CROUCH_HOLD`), but not while Compress is pressed.
+- **Let go,** the legs come up in 0.25 s (to Crouch, with L2 held) or 0.55 s (to standing tall, at the pace the leg's spring can just catch the body at with nothing asked of the feet: `projectionCatch`, 0.57 m/s). The load goes to 1.5 to 1.7 and swings back to 0.8 to 0.9 about 0.3 s later, the leg's own swing, and the same thing
+  happens, less often.
+- **Pressed again after that,** the two add up. And a first press of Compress in the middle of a turn does what a second one does.
+
+**The rule: the legs wait for the feet (`legpace.py`, a patch on the game's `prepareLeg`; `LEG_SPARE=0.15 LEG_DOWN=1 LEG_UP=0`).** The feet need `N · (1 − margin)` of load to stay off their edge, with `N` the load on them and `margin` how far the pressing place is from the edge (`rawMargin`), both of the substep before.
+
+- **Folding,** the legs speed up by at most `(load / m) · (margin − 0.15) / (1 − 0.15)`, on top of today's limits.
+- **Rising,** they go no faster than `2.5 m/s · (1 − need / load)`, and never faster than today. A rise that is already faster is braked by at most `max(1 m/s², (1 − need / load) · load / m)`.
+- With nothing asked of the feet both are today's. The front pump, the dips, the carve's flex and Snap keep their own laws.
+
+**The rest stays as it is.** On the owner's pump (24 rides on Big 4, 5 and 1) the crouches, their times, the board's way up and down and the speed are the same. So are the whole rides and the steering (`R2p1f` and `lgi`, Compress held, Big 4 and 10, 72 rides and 18 of them steering; Crouch, 72; the straight, held wave, 80 and 20): the counts of
+last, off balance and out of speed are equal but for one steering ride more that lasts. The pulse still does its work: when R2 comes back the legs have come up from 0.30 to 0.22 m (to 0.21 without the rule on the rise), and 1.2 s after the let-go speed, rail and place on the face are those of a ride with R2 held.
+
+**What it costs:** the way up takes longer in the hardest part of a turn: to Crouch 0.35 s after 0.25, to standing tall 0.72 s after 0.55. Riding straight it takes what it takes today. In the filmed bottom turns the legs stretch in 0.2 to 0.3 s, but late in the turn, as the board comes up the face.
+
+**Tried on the way, and not enough:** 
+
+- the press made softer by time (`SOFT`, over 0.15, 0.25 and 0.4 s: 15, 11 and 10 of 31 at 2.0 s, 18, 17 and 14 of 32 at 1.2 s); the second press spread over 0.4 to 1.5 s (`CLIP_RAMP`: 6 of 31);
+- the fold's rule with only 5 % of the edge kept (8 and 12) or with half and a quarter of its allowance (3 to 5 and 9 to 10, with the rise as today);
+- the fold's rule on the rise's end too: the legs then run on through Crouch to standing tall, though R2 is down again;
+- a slower rise while the feet are near their edge, with today's fold (`LEG_RISE`: 16 and 23, nothing);
+- the rise with 15 or 35 % of the edge kept, or at the caught pace times the share: one or two falls fewer, but 1.1 to 2.3 s to come up.
+
+Codex read the rule (the consult log, 2026-12-16): the cause and the fold are right; a rise that is too slow would save the rider by taking away the pump, which is why the pump, the pulse's fold and the speed after it are counted above; and the paths left out are its list.
 
 ## Limits
 
