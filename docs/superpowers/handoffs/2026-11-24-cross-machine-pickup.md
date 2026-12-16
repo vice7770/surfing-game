@@ -5,6 +5,34 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-16, about 06:10 UTC (the orchestration): the balance falls and starts its turns late because it guesses the present wrongly,
+  and a guess taught from the ride mends part of that. The straight, held wave is built and waits for the new balance.** Nothing in his build
+  changes (6d5a163c).
+  - **What the balance believes** (branch `claude/measured-answer`, `docs/research/stability/recorded-sea/measured/README.md`). Its senses come
+    0.1 s late and it works out the rest. Told the truth instead, with the same strength and aim, the first new balance turned 16 to 21 degrees in
+    the first second in place of 5 to 9, and today's own balance stayed up 13 s in place of 8 going right. Four rides a side on one Big sea.
+  - **A guess taught from the ride.** Copies of the rider are moved by chance in mid-ride and run on for 0.1 s with the moving sea; one formula is
+    fitted to what came of them. Learned on one sea and ridden on another it comes close to the truth's result. On top of the surfer track's final
+    design (`B0ta`), on a hard sea it has not seen, 36 rides: up to the end 7 to 8 in place of 4, seconds ridden per balance fall 7 to 8 in place
+    of 4.5, falls before 2 s 14 to 15 in place of 17, the turn about the same. More seas are being ridden. Bench only, no game code.
+  - **Closed:** trusting the late senses fully helps the falls but not the turn on `B0ta` (the surfer track's 128 rides); carrying the guess's last
+    mistake on throws him; gains made from the measured one-tick answer throw him within 2 s, even told the truth.
+  - **A fault in the balance's table of the water:** its roll column has the solver's own water-inertia answer added, though the picture already
+    carries that water. Read without it, a slide's moment at 9 m/s turns from -775 to +255 N m a radian. Correcting it alone makes the rides
+    worse, so it is recorded (`measured/kr.json`) and not changed. The balance also gives the body an inertia the game's rider does not have.
+  - **The surfer track's final design is ported** (`claude/water-picture` 068f8fc5, `?waterPicture=on`): today's balance in Snap, standing tall
+    and riding straight under 8 m/s, and no steady push learned. Its full stability run is under way.
+  - **The wave.** The straight bed and the held break are done (`claude/canyon-pocket` 7c5e7c78, the game code of e67c8e58): the crest waits for
+    its own white, which runs along the wave at 5 m/s. That pace is a rule, not sand. The start peak's wave is straight within the limits on most
+    waves; the middle peak's still leans 8 to 10 degrees toward the channel beside the bowl (a shallower channel is designed, not run). Two films
+    from above are made, not sent.
+  - **What costs him his seconds is the steep part.** The new balance going right, one fall each: today's wave 12 s, straight 32, straight and held
+    25, with the steep part 8. So the steep part stays off in what he is offered. With today's balance the held wave gave shorter rides in a small
+    sample, so the wave goes to him together with the new balance.
+  - **Next:** the port's full stability run reviewed, the joined build (`claude/next-build`, local: his build, the wave, the new balance) tested,
+    the straight wave recorded and ridden on the final rule, then one question to him with a film. After that the taught guess, if it holds on the
+    ten seas.
+  - Usage 63 % of the week (75 % of Fable's) at 05:54 UTC; it resets on 22 December at 14:00 UTC.
 - **Status, 2026-12-16, about 03:27 UTC (the orchestration): the new balance is not ready for the owner to try. The full stability run shows Snap
   worse and the slow end no better; both are being cured. The held break works, and the foam drawn on it has to catch up.** Nothing in his build
   changes (6d5a163c).
