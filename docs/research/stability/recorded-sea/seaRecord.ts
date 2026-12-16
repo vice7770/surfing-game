@@ -9,7 +9,9 @@
  *    air and depth and the turbulence (only the cells that are not 0);
  *  - over the whole grid: the solver's breaking strength (the probe's climb drive looks 80 m along the crest for it) and the
  *    foam rollers' table (only the values that are not 0);
- *  - the lip's tubes and the solver's clock.
+ *  - the lip's tubes and the solver's clock;
+ *  - with the steep wave (`?canyonPocket=on`), its lanes now and one step ago and the step's length (`PocketMap`: where each
+ *    piece of water is moved to across shore). Without it nothing more is kept, and the file is the same as before.
  * The bed, the grid and the materials come from the same config. `SeaReplay` writes the values into a sea built the same way
  * but never stepped, so the game's own sampling code runs on them unchanged.
  *
@@ -24,7 +26,7 @@ import { TUBE_STRIDE } from '../../../../src/wave/tubeTable';
 type Any = any;
 
 /** One step: the solver's clock, the window (first column and row, width, rows), the file offset, the sparse counts, the tubes. */
-export interface FrameHead { t: number; c0: number; r0: number; w: number; n: number; at: number; k: number[]; tubes: number }
+export interface FrameHead { t: number; c0: number; r0: number; w: number; n: number; at: number; k: number[]; tubes: number; pocket?: true }
 export interface WaveHead {
   version: 1; seed: number; wave: number; placed: number; startX: number; startZ: number; nx: number; nz: number;
   /** Seconds after the placement at which the recording's riders stood. */
@@ -50,6 +52,9 @@ const sparseOf = (sim: SurfZoneSimulation): { a: Float64Array; whole: boolean }[
     { a: s.roller ? s.roller.table : new Float64Array(0), whole: true },
   ];
 };
+
+/** The steep wave's lanes now and one step ago, or none. */
+const pocketOf = (sim: SurfZoneSimulation): { lanes: Float32Array; before: Float32Array; dt: number } | undefined => (sim as Any).pocket;
 
 export class SeaRecorder {
   private readonly fd: number;
@@ -92,7 +97,8 @@ export class SeaRecorder {
     });
     const lip = this.sim.lip as Any;
     const tubes = lip.tubeRows as number;
-    const bytes = 8 * (3 * w * n + counts.reduce((s, c) => s + c + Math.ceil(c / 2), 0) + tubes * TUBE_STRIDE);
+    const pocket = pocketOf(this.sim);
+    const bytes = 8 * (3 * w * n + counts.reduce((s, c) => s + c + Math.ceil(c / 2), 0) + tubes * TUBE_STRIDE + (pocket ? pocket.lanes.length + 1 : 0));
     if (this.buffer.byteLength < bytes) this.buffer = new ArrayBuffer(Math.ceil(bytes * 1.5 / 8) * 8);
     let o = 0;
     for (const a of dense) {
@@ -112,7 +118,15 @@ export class SeaRecorder {
       }
     });
     new Float64Array(this.buffer, o, tubes * TUBE_STRIDE).set((lip.tubes as Float64Array).subarray(0, tubes * TUBE_STRIDE));
-    this.head.frames.push({ t: solver.time, c0, r0, w, n, at: this.head.bytes, k: counts, tubes });
+    o += 8 * tubes * TUBE_STRIDE;
+    if (pocket) {
+      // Two sets of 32-bit lanes fill as many 64-bit places as one set has lanes; then the step's length.
+      const lanes = new Float32Array(this.buffer, o, 2 * pocket.lanes.length);
+      lanes.set(pocket.lanes);
+      lanes.set(pocket.before, pocket.lanes.length);
+      new Float64Array(this.buffer, o + 8 * pocket.lanes.length, 1)[0] = pocket.dt;
+    }
+    this.head.frames.push({ t: solver.time, c0, r0, w, n, at: this.head.bytes, k: counts, tubes, ...(pocket ? { pocket: true as const } : {}) });
     let left = bytes, from = 0;
     while (left > 0) {
       const wrote = writeSync(this.fd, new Uint8Array(this.buffer, from, left));
@@ -195,6 +209,15 @@ export class SeaReplay {
     if ((lip.tubes as Float64Array).length < f.tubes * TUBE_STRIDE) lip.tubes = new Float64Array(f.tubes * TUBE_STRIDE * 2);
     (lip.tubes as Float64Array).set(new Float64Array(this.buffer, o, f.tubes * TUBE_STRIDE));
     lip.tubeRows = f.tubes;
+    o += 8 * f.tubes * TUBE_STRIDE;
+    const pocket = pocketOf(this.sim);
+    if ((pocket !== undefined) !== (f.pocket === true)) throw new Error(`wave ${this.head.wave}: recorded ${f.pocket ? 'with' : 'without'} the steep wave, ridden ${pocket ? 'with' : 'without'} it`);
+    if (pocket) {
+      const lanes = new Float32Array(this.buffer, o, 2 * pocket.lanes.length);
+      pocket.lanes.set(lanes.subarray(0, pocket.lanes.length));
+      pocket.before.set(lanes.subarray(pocket.lanes.length));
+      pocket.dt = new Float64Array(this.buffer, o + 8 * pocket.lanes.length, 1)[0];
+    }
     (solver as Any).time = f.t;
     this.xLo = f.c0 === 0 ? -Infinity : xCenters[f.c0 + MARGIN];
     this.xHi = f.c0 + f.w === nx ? Infinity : xCenters[f.c0 + f.w - 1 - MARGIN];
@@ -204,7 +227,12 @@ export class SeaReplay {
 
   /** Whether everything a sample at (x, z) reads is in this step's window. */
   inside(x: number, z: number): boolean {
-    return x >= this.xLo && x <= this.xHi && z >= this.zLo && z <= this.zHi;
+    if (!(x >= this.xLo && x <= this.xHi && z >= this.zLo && z <= this.zHi)) return false;
+    // The steep wave: the water here is the sea's own from `source` across shore, now and one step ago.
+    const pocket = (this.sim as Any).pocket;
+    if (!pocket?.live) return true;
+    const now = pocket.map.sourceZ(x, z), then = pocket.sourceBefore(x, z);
+    return Math.min(now, then) - 1 >= this.zLo && Math.max(now, then) + 1 <= this.zHi;
   }
 
   close(): void {

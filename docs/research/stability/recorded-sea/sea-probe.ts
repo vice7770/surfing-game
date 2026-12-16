@@ -13,6 +13,20 @@
 //       a copy of it made on the step the pop-up is asked (`fork.ts`). Nothing a drive or a setting changes comes before that.
 //   (8) The stance table's drives, `way:normal:<drive>` and `way:medium:<drive>`: `hisway:<drive>` with no stance or with Crouch held. `&only=` `NL`, `NT`, `NC` are the normal stance's 2 s stick,
 //       1 s stick (four) and climbs; `KL`, `KT`, `KC` Crouch's.
+//   (9) The steep wave (claude/steep-ride): `seaRecord.ts` keeps the steep part's lanes; `PLACEROW=on` (with `SLIM=on`) adds to the ride's row, for
+//       every standing step, the metres ahead of the crest (`ah`, null where the wave frame is not valid), the water's steepness under the
+//       board (`sl`, deg, the surface's whole slope at the board's centre of mass) and the board's place (`px`, `pz`, m). `&only=A` is the
+//       angled start (3.9u): 15, 30 and 45 deg, each with the S-line's stick and with the stick centred (`:c`).
+//  (10) The surf drive, `hisway:surf<t0>-<deg>-<near>[L|R]` (`&only=U`, the names in `SURF`, comma separated): a surfer who steers by the wave. Nothing is
+//       written into the game but the stick. The side is the open one, or the one named. From <t0> s after the stand the stick is held full toward that side
+//       until the heading, carried on by its own rate over 0.4 s, reaches <deg> from the wave's travel; then it holds that heading. When the crest is <near> m
+//       behind, or will be within 0.5 s, it turns down to 15 deg; more than 7 m ahead, a second or more after that turn began, it turns up again. Holding and
+//       turning down the stick is 1.2 per rad of what is left, carried on the same way, and at most 0.6 (the turn down: 1).
+//  (11) The line drive, `hisway:line<gain>[-<most>-<per>][L|R]`, and `hisway:angle<D>:line<gain>...` (put down at D deg as `angle<D>` is): a surfer who keeps his way along the wave.
+//       Nothing is written into the game but the stick, from the first standing step. He aims his path, not his board, at the course that keeps pace with the crest
+//       (the cosine of it is the crest's speed over his own), <per> deg (8) more for each metre over 4 m ahead of the crest and less under it, held to 0 to <most> deg (70); the stick is
+//       <gain> per rad of what is left plus a slow part (0.4 a second per rad, at most 0.5).
+//  (12) `FOOT=right`: the right foot forward (the game's setting `goofy`), to tell the rider's own left and right from the wave's.
 //   With none of these set, nothing is recorded or read and the probe is the felt-lean round's.
 // The felt-lean round (felt-lean/REGISTRATION.md): a copy of `../deep-turn/carve-probe-dt.ts` (round B's, left untouched)
 //   with these changes and nothing else. Read only: no hand, nothing written into the game.
@@ -666,7 +680,7 @@ const LETGO: [number, number] | null = (() => {
 })();
 interface LetGo { leans: number[]; rollPrev: number; since: number; side: number; vz: number; off: boolean; n: number; row: Record<string, unknown> | null }
 const letGos = new WeakMap<object, LetGo>();
-interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; gate?: { speed?: number; drop?: number }; letGo?: number; lg?: boolean; pattern?: 'rev' | 'long'; sline?: number; climb?: boolean; angleDeg?: number; free?: boolean; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; bankDeg?: number; bankBody?: number; leanDeg?: number; push?: { axis: 'rail' | 'nose'; M: number }; remount?: 'full' | 'board' | 'rider' }
+interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; gate?: { speed?: number; drop?: number }; letGo?: number; lg?: boolean; pattern?: 'rev' | 'long'; sline?: number; climb?: boolean; angleDeg?: number; free?: boolean; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; bankDeg?: number; bankBody?: number; leanDeg?: number; push?: { axis: 'rail' | 'nose'; M: number }; remount?: 'full' | 'board' | 'rider'; surf?: { t0: number; th: number; near: number; side: number }; line?: { gain: number; side: number; most: number; per: number } }
 function parseScript(full: string): Script {
   // 3.6b amendment 0.11: `<script>~ramp|~in|~out`, the steer's shape (the keys' AxisRamp in and out, in only, out only).
   const [name, shape] = full.split('~');
@@ -695,6 +709,12 @@ function parseScriptBase(name: string): Omit<Script, 'shape'> {
   if (leanMatch) return { ...parseScriptBase(leanMatch[1] === 'hisway' ? 'hisway:slip0' : leanMatch[1]), name, leanDeg: Number(leanMatch[2]) };
   if (name === 'twin') return { name, stance: 'none', steer: 0, trim: 'none', twin: true };
   if (name === 'hisway') return { name, stance: 'compress', steer: 0, trim: 'release', twin: false };
+  // The recorded sea (header, 11): the line drive, from the take-off or put down at an angle.
+  const lineMatch = /^hisway(?::angle(0|10|15|20|25|30|35|40|45|50))?:line(\d+(?:\.\d+)?)(?:-(\d+)-(\d+(?:\.\d+)?))?([LR])?$/.exec(name);
+  if (lineMatch) return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, line: { gain: Number(lineMatch[2]), side: lineMatch[5] === 'L' ? 1 : lineMatch[5] === 'R' ? -1 : 0, most: Number(lineMatch[3] ?? 70), per: Number(lineMatch[4] ?? 8) }, ...(lineMatch[1] ? { placed: true, angleDeg: Number(lineMatch[1]), free: true } : {}) };
+  // The recorded sea (header, 10): the surf drive.
+  const surfMatch = /^hisway:surf(\d+(?:\.\d+)?)-(\d+)-(\d+(?:\.\d+)?)([LR])?$/.exec(name);
+  if (surfMatch) return { name, stance: 'compress', steer: 0, trim: 'release', twin: false, surf: { t0: Number(surfMatch[1]), th: (Number(surfMatch[2]) * Math.PI) / 180, near: Number(surfMatch[3]), side: surfMatch[4] === 'L' ? 1 : surfMatch[4] === 'R' ? -1 : 0 } };
   // 3.9q: the S-line from a real catch (the controller from tS 0.5 s, or 1.0 s).
   // 3.9h: the climb drive (the S-line until its up turn ends; then `climbStick`).
   // 3.9h amendment D: `hisway:sline0` and `hisway:climb0`, the same drives with the S-line's controller from tS 0 (the first standing step).
@@ -975,6 +995,7 @@ const CAPROW = process.env.CAPROW === 'on';
 /** The recorded sea (header, 4 and 5). */
 const POLICIES: Record<string, Policy> = process.env.POL ? (JSON.parse(readFileSync(process.env.POL, 'utf8')) as Record<string, Policy>) : {};
 const SLIM = process.env.SLIM === 'on';
+const PLACEROW = process.env.PLACEROW === 'on';
 const FORK = process.env.FORK === 'on';
 const PULSE = process.env.PULSE ? (JSON.parse(process.env.PULSE) as PulsePlan) : undefined;
 const wrSeen = new WeakSet<object>();
@@ -1977,9 +1998,9 @@ function organicMode(): void {
     if (kneeY !== undefined && !(kneeY > 0 && kneeY <= 1)) throw new Error(`variant ${entry}: kneeY must be in (0, 1]`);
     const onlyRaw = new URLSearchParams(vSearch).get('only');
     // The felt-lean round (header, 3): `TT` and `CL`.
-    const ONLY: Record<string, string[]> = { LR: ['hisway:left', 'hisway:right'], TT: ['hisway:left', 'hisway:right', 'hisway:rev', 'hisway:revR'], CL: ['hisway:climb', 'hisway:climb1'], S: ['hisway'], N: ['none:left', 'none:right'], K: ['crouch:left', 'crouch:right'],
+    const ONLY: Record<string, string[]> = { LR: ['hisway:left', 'hisway:right'], TT: ['hisway:left', 'hisway:right', 'hisway:rev', 'hisway:revR'], CL: ['hisway:climb', 'hisway:climb1'], S: ['hisway'], A: [15, 30, 45].flatMap((d) => [`hisway:angle${d}`, `hisway:angle${d}:c`]), N: ['none:left', 'none:right'], K: ['crouch:left', 'crouch:right'], U: (process.env.SURF ?? '').split(',').filter(Boolean),
       ...Object.fromEntries((['normal', 'medium'] as const).flatMap((w) => { const k = w === 'normal' ? 'N' : 'K'; return [[`${k}L`, [`way:${w}:left`, `way:${w}:right`]], [`${k}T`, ['left', 'right', 'rev', 'revR'].map((d) => `way:${w}:${d}`)], [`${k}C`, [`way:${w}:climb`, `way:${w}:climb1`]]]; })) };
-    if (onlyRaw !== null && !(onlyRaw in ONLY)) throw new Error(`variant ${entry}: only=LR, TT, CL, S, N, K, or NL, NT, NC, KL, KT, KC`);
+    if (onlyRaw !== null && !(onlyRaw in ONLY)) throw new Error(`variant ${entry}: only=LR, TT, CL, S, A, U, N, K, or NL, NT, NC, KL, KT, KC`);
     const only = onlyRaw === null ? undefined : ONLY[onlyRaw];
     // The felt-lean round (header, 4): `&lq=on`, this variant's `lq` row.
     const polRaw = new URLSearchParams(vSearch).get('pol');
@@ -1995,6 +2016,8 @@ function organicMode(): void {
     }
     const vOpts: Record<string, unknown> = {};
     for (const key of RIDER_KEYS) if (vConfig[key] !== undefined) vOpts[key] = vConfig[key];
+    // The recorded sea (header, 12): the right foot forward.
+    if (process.env.FOOT === 'right') vOpts.stance = 'goofy';
     const out = `${OUT_DIR}/${name}/${GROUP}_s${SEED}.jsonl`;
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, '');
@@ -2211,6 +2234,49 @@ function organicMode(): void {
       sh: fall ? r(share, 4) : null, fh: fall ? r(fall.heading * DEG, 3) : null, tv: r(travel * DEG, 3), vW: r(kp.vW, 3), fd: r(kp.fd, 3),
     };
     return C.mode === 0 ? undefined : stick;
+  };
+  // The recorded sea (header, 10): the surf drive. Nothing here writes into the game: it returns a stick.
+  const U_LEAD = 0.4, U_SOON = 0.5, U_FAR = 7, U_AGAIN = 1, U_GAIN = 1.2, U_HOLD = 0.6, U_DOWN = (15 * Math.PI) / 180;
+  /** mode 0 before the first turn, 1 turning up, 2 turning down, 3 holding. */
+  interface UState { dir: number; mode: 0 | 1 | 2 | 3; downAt: number; n: number; h: number; rate: number }
+  const ustates = new WeakMap<object, UState>();
+  const surfStick = (rider: { script: Script; session: RideSession }, since: number, standing: boolean, frame: WaveFrame): number | undefined => {
+    const P = rider.script.surf;
+    if (!P || !standing || since < 0) return undefined;
+    const board = rider.session.board, p = board.position;
+    let U = ustates.get(rider.session);
+    if (!U) { U = { dir: P.side || openSide(p.x, p.z, fallAt(p.x, p.z)).dir, mode: 0, downAt: Number.NaN, n: 0, h: Number.NaN, rate: 0 }; ustates.set(rider.session, U); }
+    const h = U.dir * wrapA(headingOfBoard(board) - Math.atan2(frame.directionX, frame.directionZ));
+    if (Number.isFinite(U.h)) U.rate += (wrapA(h - U.h) / STEP - U.rate) * (1 - Math.exp(-STEP / 0.1));
+    U.h = h;
+    const soon = h + U_LEAD * U.rate;
+    const aoc = frame.valid ? frame.aheadOfCrest : Number.NaN, closing = frame.valid ? frame.crestSpeed - frame.speedShoreward : Number.NaN;
+    const caught = aoc <= P.near || (closing > C_CLOSE && (aoc - P.near) / closing <= U_SOON);
+    if (U.mode === 0 && since >= P.t0 - 1e-9) { U.mode = 1; U.n = 1; }
+    else if (U.mode === 2 && aoc > U_FAR && since - U.downAt >= U_AGAIN - 1e-9) { U.mode = 1; U.n += 1; }
+    else if (U.mode === 1 && soon >= P.th) U.mode = 3;
+    else if (U.mode === 3 && caught) { U.mode = 2; U.downAt = since; }
+    if (U.mode === 0) return 0;
+    if (U.mode === 1) return U.dir;
+    const cap = U.mode === 2 ? 1 : U_HOLD;
+    return U.dir * Math.max(-cap, Math.min(cap, U_GAIN * ((U.mode === 2 ? U_DOWN : P.th) - soon)));
+  };
+  // The recorded sea (header, 11): the line drive. Nothing here writes into the game: it returns a stick.
+  interface LState { dir: number; slow: number; c: number; h: number; aim: number }
+  const lstates = new WeakMap<object, LState>();
+  const lineStick = (rider: { script: Script; session: RideSession }, since: number, standing: boolean, frame: WaveFrame): number | undefined => {
+    const P = rider.script.line;
+    if (!P || !standing || since < 0) return undefined;
+    const board = rider.session.board, p = board.position, v = board.velocity;
+    let L = lstates.get(rider.session);
+    if (!L) { L = { dir: P.side || openSide(p.x, p.z, fallAt(p.x, p.z)).dir, slow: 0, c: 7, h: 0, aim: 0 }; lstates.set(rider.session, L); }
+    if (frame.valid && frame.crestSpeed > 2) L.c = frame.crestSpeed;
+    const speed = Math.hypot(v.x, v.z), course = L.dir * wrapA(Math.atan2(v.x, v.z) - Math.atan2(frame.directionX, frame.directionZ));
+    const pace = Math.acos(Math.max(-1, Math.min(1, L.c / Math.max(0.1, speed)))), far = frame.valid ? (P.per / DEG) * (frame.aheadOfCrest - 4) : 0;
+    const aim = Math.max(0, Math.min(P.most / DEG, pace + Math.max(-40 / DEG, Math.min(40 / DEG, far))));
+    L.h = course; L.aim = aim;
+    L.slow = Math.max(-0.5, Math.min(0.5, L.slow + 0.4 * (aim - course) * STEP));
+    return L.dir * Math.max(-1, Math.min(1, P.gain * (aim - course) + L.slow));
   };
   /** On the first standing step of a placed ride, after the step: the board put on the keep-pace line (`pp` row). */
   const placeOnLine = (rider: { script: Script; session: RideSession; v: Variant }, frame: WaveFrame, wave: number): void => {
@@ -2888,11 +2954,12 @@ function organicMode(): void {
   };
   /** `SLIM=on`: one standing step of a ride, the angles as the `o` row's, deg; the speed as the `f` row's, m/s. */
   const slims = new Map<Rider, Slim>();
-  interface Slim { st: (number | null)[]; h: (number | null)[]; r: (number | null)[]; b: (number | null)[]; v: (number | null)[]; q: (number | null)[]; cm?: number[]; ch?: number[] }
-  const slimStep = (rider: Rider, steer: number): void => {
+  interface Slim { st: (number | null)[]; h: (number | null)[]; r: (number | null)[]; b: (number | null)[]; v: (number | null)[]; q: (number | null)[]; cm?: number[]; ch?: number[]; ah?: (number | null)[]; sl?: (number | null)[]; px?: (number | null)[]; pz?: (number | null)[] }
+  const placeSample = createWaterSample();
+  const slimStep = (rider: Rider, steer: number, frame: WaveFrame): void => {
     const rd = rider.session.rider as Any, board = rider.session.board;
     let x = slims.get(rider);
-    if (!x) { x = { st: [], h: [], r: [], b: [], v: [], q: [], ...(rider.script.climb ? { cm: [], ch: [] } : {}) }; slims.set(rider, x); }
+    if (!x) { x = { st: [], h: [], r: [], b: [], v: [], q: [], ...(rider.script.climb || rider.script.surf || rider.script.line ? { cm: [], ch: [] } : {}), ...(PLACEROW ? { ah: [], sl: [], px: [], pz: [] } : {}) }; slims.set(rider, x); }
     const side = qa.set(1, 0, 0).applyQuaternion(rd.heading);
     const up = qb.set(0, 1, 0).applyQuaternion(board.orientation);
     x.r.push(r(Math.atan2(up.dot(side), up.y) * DEG, 2));
@@ -2902,8 +2969,18 @@ function organicMode(): void {
     x.v.push(r(vThrough(board, water).vW, 3));
     x.q.push(r(rd.balanceReserve, 3));
     x.st.push(r(steer, 3));
+    if (x.ah && x.sl && x.px && x.pz) {
+      const p = board.centerOfMass;
+      const s = water.sampleAt(p.x, p.y, p.z, placeSample);
+      x.ah.push(frame.valid ? r(frame.aheadOfCrest, 2) : null);
+      x.sl.push(r(Math.atan(Math.hypot(s.slopeX, s.slopeZ)) * DEG, 1));
+      x.px.push(r(p.x, 2));
+      x.pz.push(r(p.z, 2));
+    }
     if (x.cm && x.ch) {
-      const c = cstates.get(rider.session)?.row;
+      const U = rider.script.surf ? ustates.get(rider.session) : undefined;
+      const L = rider.script.line ? lstates.get(rider.session) : undefined;
+      const c = L ? { m: Math.round(L.aim * DEG), n: 0, th: r(L.h * DEG, 2) } : U ? { m: U.mode, n: U.n, th: r(U.h * DEG, 2) } : cstates.get(rider.session)?.row;
       x.cm.push(c ? (c.m as number) + 10 * (c.n as number) : -1);
       x.ch.push(c ? (c.th as number) : 0);
     }
@@ -2974,7 +3051,9 @@ function organicMode(): void {
     const lStick = rider.script.leanDeg !== undefined ? leanStick(session, since, standing, rider.script.leanDeg) : undefined;
     // 3.9h: the climb drive's stick (only on a climb ride, and only once the S-line's up turn has ended).
     const cStick = rider.script.climb ? climbStick(rider, since, standing, frame, sStick) : undefined;
-    const steerOwn = lStick !== undefined ? lStick : cStick !== undefined ? cStick : sStick !== undefined ? sStick : pStick !== undefined ? pStick : stance.steer ?? 0;
+    const uStick = rider.script.surf ? surfStick(rider, since, standing, frame) : undefined;
+    const wStick = rider.script.line ? lineStick(rider, since, standing, frame) : undefined;
+    const steerOwn = wStick !== undefined ? wStick : uStick !== undefined ? uStick : lStick !== undefined ? lStick : cStick !== undefined ? cStick : sStick !== undefined ? sStick : pStick !== undefined ? pStick : stance.steer ?? 0;
     // Round B, amendment A4: the `:lg` drive's stick (the plain drive's own, or none while the rule holds it off).
     const steer = rider.script.lg ? letGoStick(session, water, steerOwn, standing, since) : steerOwn;
     delete stance.steer;
@@ -3016,7 +3095,7 @@ function organicMode(): void {
     if (rider.script.twin) {
       if (attached && rider.todayAt !== undefined && t >= rider.todayAt - 0.5) emit({ kind: 'tw', wave: trial.index, t: r(t), ph: session.phase, vW: r(vThrough(board, water).vW, 3) });
     } else if (SLIM) {
-      if (rider.standAt !== undefined && attached && session.phase === 'standing') slimStep(rider, steer);
+      if (rider.standAt !== undefined && attached && session.phase === 'standing') slimStep(rider, steer, frame);
     } else if (rider.standAt !== undefined && (attached || rider.fellAt === undefined)) {
       emit({ kind: 'f', script: rider.script.name, wave: trial.index, t: r(t), tS: r(t - rider.standAt), ...frameRow(session, water, input as unknown as Record<string, unknown>) });
       const o = onsetRow(session);
@@ -3233,7 +3312,9 @@ function organicMode(): void {
       const first = one.seen[0];
       one.v = t > first.t ? (z - first.z) / (t - first.t) : 0;
     } else { one.z0 += one.v * STEP; one.z1 += one.v * STEP; }
-    rec.frame(Math.min(startX - 100, one.x0 - 60), Math.max(startX + 100, one.x1 + 60), one.z0 - 62, one.z1 + 76);
+    // `REC_WIDE=on`: everything from behind the start to the beach, 140 m to each side, for rides longer than the recording's own riders last.
+    if (process.env.REC_WIDE === 'on') rec.frame(startX - 140, startX + 140, startZ - 62, 30);
+    else rec.frame(Math.min(startX - 100, one.x0 - 60), Math.max(startX + 100, one.x1 + 60), one.z0 - 62, one.z1 + 76);
     const stands = trial.riders.map((x) => x.standAt).filter((x): x is number => x !== undefined);
     const last = stands.length > 0 ? Math.max(...stands) : undefined;
     if (last !== undefined ? since < last + Math.max(...variants.map((v) => v.hold)) + 0.2 : trial.riders.some((x) => !x.done)) return true;

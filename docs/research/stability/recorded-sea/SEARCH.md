@@ -849,3 +849,41 @@ On sea 5 the stand itself goes wrong, or the hull feels the jump too. No reading
 5. fewer rides get worse by the stability report's rule.
 
 **What I expect.** In Compress 10 to 13 fewer falls before 2 s over the ten seas, nearly all of them on these three waves; 2 or 3 more balance falls, because the rides that go on can still fall; the turns the same to 0.5°. Crouch the same way and smaller. `H1kb` gains less than `H1b`. `Zh` gains 2 or 3 falls on today, and that tells whether today's balance is worth the change as well.
+
+## 21. A planned way into the lean (registered 02:36 UTC, before any ride with it is read)
+
+**Where the idea comes from [M].** The line drive's rides of `H1` on all ten seas (`claude/steep-ride`, `line-drive/`, 224 rides) go the same way whether they last or not. The surfer asks for a turn from the first
+tenth of a second, and the stick wants about 40° of lean. The board has 19° of lean after 1.0 s, 22° after 1.5 s and 29° after 2.0 s. It has turned 3°, 12° and 20°. By 3.0 s it is 10.7 m ahead of the crest on flat water, and it
+loses nearly half its speed there. In one ride followed step by step (sea 1, wave 9, `50-4R`) the stick is hard over from 0.8 to 1.8 s, 45° is wanted, and the lean stays at 28 to 32° with 0.02 to 0.12 rad of the ankle's 0.25 and
+13 to 37 of the trunk's 100 N·m in use.
+
+**Why it takes its time [C].** The balance holds the rider to the steady turn of the lean asked and lets its gains close the distance. Those gains are made to be calm. On its own picture (no waves, nothing unknown) `H1` takes 0.88 s to 30° and
+1.65 s to 40° at 10 m/s, with at most 0.07 rad of ankle and 33 N·m of trunk. `H1k` takes 0.83 and 1.48 s. So most of the push is never asked for.
+
+**The change.** The balance is held to a movement instead of its end: the picture with its law, run forward from straight running and driven to the steady turn by the same rule with the lean's acceptable error made smaller and
+the two pushes made cheaper (`plan` in `curved.ts`). The plan's own push is sent as it is. The gains that answer what the ride does differently are `H1`'s, unchanged, so the balance is no less calm about the waves. Letting the stick go is planned
+the same way. 3.6i tried this on the flat-water picture (`?turnPlan`): Compress turned 17.4° instead of 11.9° after 1.0 s and 37.5° instead of 25.4° after 1.5 s, with as many falls. It left with the rest of that round, whose other half held the turn back.
+
+| on paper, 10 m/s, 43° asked | 30° of lean | 40° | turned after 1.0 s | after 1.5 s | furthest the wrong way | most ankle | most trunk |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `H1` | 0.88 s | 1.65 s | 6° | 18° | 2.6° | 0.07 rad | 33 N·m |
+| `H1k` | 0.83 s | 1.48 s | 7° | 19° | 2.9° | 0.08 | 46 |
+| `P5`: lean's error × 0.5, costs 0.18 rad and 60 N·m | 0.65 s | 0.95 s | 11° | 23° | 3.7° | 0.07 | 39 |
+| `P25`: lean's error × 0.25, the same costs | 0.57 s | 0.75 s | 14° | 25° | 4.4° | 0.12 | 28 |
+
+**The rides.** Compress, seas 1 to 5, the eight drives (240 rides an arm), against `H1` and `H1k` on the same waves. If an arm meets the lines it goes on to seas 6 to 10, to Crouch, to the straight rides and to the line drive. The settings are not changed after
+the first sea is read.
+
+**What counts,** against `H1` (10 balance falls, 55 before 2 s; turned 10.3° at +1.0 s and 25.3° at +1.5 s):
+1. turned at least 3° further at +1.0 s and 5° further at +1.5 s, which is more than `H1k` gives;
+2. at most 15 balance falls (`H1k` has 25), and at most 57 falls before 2 s;
+3. the speed 1 s after the 2 s turn at most 0.2 m/s under today's;
+4. the board's start to the wrong side at most 1.5° more than today's.
+
+**What I expect.** `P5` meets them with about 12 balance falls. `P25` turns further and falls more than 15 times, because its push is nearer the edge of what the law was measured on.
+
+## 22. Which foot is forward (a question of the orchestration's; two seas)
+
+With the other foot forward (`FOOT=right`, the game's setting `goofy`) the turns come out as before: 52 turns an arm on seas 1 and 2, the median turned within 1° at +1.0 and +1.5 s on each side, the stalls, stands and balance falls within two a cell. So what differs
+between left and right (`H1` over ten seas: 11.5° to the left and 9.5° to the right at +1.0 s, 13 balance falls against 2 of 56 in the 2 s turn) goes with the wave, and not with the surfer.
+
