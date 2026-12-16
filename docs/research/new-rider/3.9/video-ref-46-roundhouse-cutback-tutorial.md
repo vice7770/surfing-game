@@ -152,8 +152,8 @@ are clock faces in the picture, about half an hour each way.
    (33.8 s), 6 (34.3 s), 7 (37.6 s) and 8 to 9 (38.3 to 38.6 s), in about 3.6 s of moving picture. The broken wave stands
    behind the board the whole time. Part of this is the board dropping down a steep face, so the real change of direction is
    less certain than the clock in the picture.
-4. **The hands have three jobs.** The inside hand hangs low from 17.5 s and is in the water at 22.0 to 22.6 s. The front hand
-   is in the wave's face at 33.9 s, as the board comes round. Then **both palms are flat on the deck beside the front foot**
+4. **The hands have three jobs.** The inside hand hangs low from 17.5 s and is in the water at 22.0 to 22.6 s. One hand (I can't
+   tell which) is in the wave's face at 33.9 s, as the board comes round. Then **both palms are flat on the deck beside the front foot**
    at 37.3 to 38.6 s, with the hips up and the back leg trailing: they prop themselves on the board through the landing. They
    hold no rail.
 
