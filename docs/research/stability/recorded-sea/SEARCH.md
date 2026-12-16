@@ -416,3 +416,16 @@ Thirteen arms are looked at, so one that only just gets there is luck until the 
 **What I expect:** `L35` turns 2 to 3° further than `W35` at +1.0 and +1.5 s, so about twice today's heading at +1.0 s, with at most 2 more balance falls. `Q35` turns further still and swings deeper the wrong way. `L38` falls more.
 **What counts:** an arm goes on to seas 2, 3 and 5 if it is at least 2° further than `W35` at +1.0 s on two thirds of the pairs, has at most 2 more balance falls than `W35` over the two seas, and its wrong-way swing is at most 0.5° deeper than today's.
 
+## 12. The same cure for the normal stance (registered 00:07 UTC, before any of its rides)
+
+**Why.** The stance table (`claude/stance-table`, checkpoint 2) found the normal stance the worst in a hard turn: 35 balance falls of 60 with the stick held for 2 s and 34 of 60 on the climbs, against 18 and 24 in Compress. `W35` leaves it as it is.
+Its falls look like Compress's: half a second before the end the body is at 39 and 43° of lean (median) with the stick still held, and 43 of the 69 are at 35° or more.
+
+**The steps.**
+1. Today's rides in the normal stance on recorded seas 1, 2 and 3 (`way:normal:`, the stance table's drives: left, right, the two reversals, 2 s left and right, the two climbs), with the rows the fit needs.
+2. The same law of 26 terms, fitted to them (`pause/law.mjs`). On seas 4 and 5 it must bring the misses of the lean's rate, 0.1 and 0.3 s ahead, under the picture's.
+3. Two arms, as `Ga35` and `Ga40` but with this law: `T35` and `T40`, on seas 4 and 5 first (the fit has not seen them), then on 1 to 3.
+
+**What I expect:** balance falls at least halved. The turn is less sure. The normal stance has turned 31° by +1.5 s, so it leans deep early, and a limit of 35° may take some of that away.
+**What counts, on seas 4 and 5:** balance falls at most two thirds of today's and run-aways at most half; falls before 2 s no more than 2 up; the 1 s turns' heading at +1.0 and +1.5 s no less. The heading after a 2 s turn is told beside it.
+
