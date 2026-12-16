@@ -127,3 +127,37 @@ No voice. The captions come in order: the title (at the start), "Shallow bottom 
 - **Cuts:** none found in the 1/30 s frame-difference scan other than the teaser frame at the start; I did not rule out a hidden cut between near-identical frames of a different take, but the poses continue across each freeze.
 - **Not seen:** the board in the last 2.5 s (foam), the rider's feet through most of the 22 to 34 s stretch, which rail is in during the re-entry, any hip-over-tail data in the close shots, the face of the wave behind her at the lip.
 - **Interpretation:** the freezes are an edit (the text is drawn onto a stopped frame); the rider does not pause.
+
+## Coordinator's review (Claude Opus 5.5, 2026-12-16, about 14:46 UTC)
+
+**How:** I opened the clip in my own tab, muted, and drew 44 frames at chosen times onto seven sheets (0.5 to 40.6 s), each
+tile stamped with the time its seek reached. The stream was 1080 x 1920 and 40.901 s long, as the read says. Directions below
+are clock faces in the picture, about half an hour each way.
+
+**Confirmed:**
+- The captions, their order and the held pictures. The poses go on across each held picture.
+- The order of the movements, and that the hips stay low from 12 s to about 25 s.
+- One ride. The read writes "the camera cuts in close" at 26 s. I see no cut there: the foam, the sea and the rider's fold go on.
+
+**Corrected:**
+1. **The rider faces the wave (frontside), and doesn't have the back to it.** She travels to the left of the picture with the
+   foam behind her. In the first big turn the hips hang out behind the heels, over the edge nearest the camera, and the nose
+   comes from the left of the picture round through the camera to the right. A left turn on the heel edge means the left foot
+   is in front. So at the start she faces the wave, and the heel edge is the one toward the beach, not "the backside rail on
+   the face".
+2. **The first turn is about 180°, and then it goes on.** The nose points to 9 o'clock at 12.6 s, 7 at 17.5 s, 5 at 18.6 s,
+   4 at 22.4 s and 3 at 23 to 24.6 s: along the wave, down to the beach, back toward the foam. That is about 5.2 s of moving
+   picture. From 25.4 s the nose climbs on, the same way round, to 1 o'clock at 26.1 to 29.2 s. By then the back is to the wave.
+3. **The second turn is as big, the other way round, off the foam.** The nose goes from 1 o'clock (29.6 s) to 4 or 5
+   (33.8 s), 6 (34.3 s), 7 (37.6 s) and 8 to 9 (38.3 to 38.6 s), in about 3.6 s of moving picture. The broken wave stands
+   behind the board the whole time. Part of this is the board dropping down a steep face, so the real change of direction is
+   less certain than the clock in the picture.
+4. **The hands have three jobs.** The inside hand hangs low from 17.5 s and is in the water at 22.0 to 22.6 s. The front hand
+   is in the wave's face at 33.9 s, as the board comes round. Then **both palms are flat on the deck beside the front foot**
+   at 37.3 to 38.6 s, with the hips up and the back leg trailing: she props herself on the board through the landing. She
+   holds no rail.
+
+**Its speed can't be taken from this clip** (slowed by an unknown amount). Our earlier clips in real time have the turn back to
+the foam in 0.8 to 1.1 s; against that, 5.2 s of picture means about five times slowed, inside the read's guess of four to six.
+
+**For the game:** see the consult log's entry on clips 46 and 47 (2026-12-16), with the same move ridden on the bench.
