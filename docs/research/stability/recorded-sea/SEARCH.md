@@ -771,3 +771,43 @@ My earlier limits by speed were for the fast end and the first law. This is the 
 
 **What I expect.** `H1`: a quarter to a third of today's balance falls in Compress and about half in Crouch, 2 to 3.5° further at +1.0 s and 5 to 7.5 at +1.5 s, and in Crouch 5 to 12° less 1 s after a 2 s turn. `H1k`: half to two thirds of today's falls, 10 to 13° further at +1.5 s, and the speed in Crouch at the line or over it.
 **Whatever comes out, the design is not changed on these seas.**
+
+### What it said (01:56 UTC)
+
+**`H1` meets every line but one.** In Compress it has 45 falls before 2 s against today's 41, and the line allows 44. The design stays as it was.
+
+| **Compress**, 208 rides, seas 6 to 10 | today | line | `H1` | | `H1k` | |
+| --- | --- | --- | --- | --- | --- | --- |
+| balance falls | 30 | at most 20 | **16** | met | 17 | met |
+| run-aways | 19 | at most 9 | **0** | met | 3 | met |
+| falls before 2 s | 41 | at most 44 | **45** | **missed** | 49 | **missed** |
+| rides that last 8 s | 1 | at least 0 | 5 | met | 6 | met |
+| 1 s turn: +1.0, +1.5 s, 1 s after release | 7.7, 20.0, 20.2° | no less | **+2.5, +5.8, +8.4°** | met | +5.0, +10.8, +12.4 | met |
+| 2 s turn: +1.5 s | 19.5° | no less | **+5.4** | met | +11.6 | met |
+| *told:* 2 s turn, 1 s after release | 79° | | −3.0 | | +7.0 | |
+| speed 2 and 3 s after the stick | | within 0.2 m/s | −0.09, +0.03 | met | −0.21, −0.09 | **missed** by 0.01 |
+
+| **Crouch**, 208 rides, seas 6 to 10 | today | line | `H1` | | `H1k` | |
+| --- | --- | --- | --- | --- | --- | --- |
+| balance falls | 42 | at most 28 | **18** | met | 32 | **missed** |
+| run-aways | 28 | at most 14 | **2** | met | 9 | met |
+| falls before 2 s | 42 | at most 45 | 43 | met | 43 | met |
+| rides that last 8 s | 1 | at least 0 | 7 | met | 8 | met |
+| 1 s turn: +1.0, +1.5 s, 1 s after release | 9.9, 22.8, 22.5° | no less | **+2.4, +5.3, +7.4°** | met | +4.5, +9.4, +10.8 | met |
+| 2 s turn: +1.5 s | 22.6° | no less | **+3.3** | met | +8.5 | met |
+| *told:* 2 s turn, 1 s after release | 77° | | −10.0 | | +2.9 | |
+| speed 2 and 3 s after the stick | | within 0.2 m/s | −0.11, +0.02 | met | −0.17, −0.04 | met |
+
+**Standing tall** (sea 6): today's rides in every field. **Straight in Compress** (26 rides): 19 stalls against 18 and 2 rides that last against 3.
+
+**The missed line is one wave.** On sea 10, wave 1, today rides through and `H1` falls at 1.9 to 2.0 s, to either side, in all eight drives. Four of them count as before 2 s. Three of those are one and the same fall, because the drives differ only after the release.
+One more wave falls earlier on a climb (sea 8, wave 4, 1.5 s) and one climb that fell at 1.2 s now lasts (sea 9, wave 5).
+
+**Both falls start the same way [M].** The speed of the water under the board changes at once: the board's speed through the water goes from 9.0 to 11.8 m/s in 0.05 s on the one, from 6.6 to 10.2 in 0.07 s on the other. The turn stops, the board swings back 5°, and the body goes over into the turn.
+The balance reads its picture, its law and its lean limit at that speed, so all three change at once too. That is a lead for later, to be worked on seas 1 to 5 and tried on new ones.
+
+**What gets worse,** by the stability report's rule: 15 rides of 208 in Compress, 8 of them on that one wave, and 5 of 208 in Crouch.
+
+**Against what I expected:** Compress keeps just over half of today's balance falls, not a quarter to a third. The seen seas flattered it (10 of 46). Crouch does better than half. The turn is as expected, and so is the lost heading after a 2 s turn in Crouch. `H1k` is as expected in Compress and keeps three quarters of today's falls in Crouch, more than I expected.
+
+**What goes on.** Both go into the game as `?waterPicture=on` and `=quick`, off by default, for Vicente to ride. The missed line is told beside them.
