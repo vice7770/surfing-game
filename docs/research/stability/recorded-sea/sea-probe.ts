@@ -26,6 +26,8 @@
 //       Nothing is written into the game but the stick, from the first standing step. He aims his path, not his board, at the course that keeps pace with the crest
 //       (the cosine of it is the crest's speed over his own), <per> deg (8) more for each metre over 4 m ahead of the crest and less under it, held to 0 to <most> deg (70); the stick is
 //       <gain> per rad of what is left plus a slow part (0.4 a second per rad, at most 0.5).
+//  (12) `FOOT=right`: the right foot forward (the game's setting `goofy`), to tell the rider's own left and right from the wave's.
+//  (13) Snap in the middle of a turn, `snapin<t>-<d>:left|right` (`&only=J`): his way with Compress, and Snap held too from <t> s after the stick for <d> s. `&only=Q`: the stability report's Snap, held from 0.2 s.
 //   With none of these set, nothing is recorded or read and the probe is the felt-lean round's.
 // The felt-lean round (felt-lean/REGISTRATION.md): a copy of `../deep-turn/carve-probe-dt.ts` (round B's, left untouched)
 //   with these changes and nothing else. Read only: no hand, nothing written into the game.
@@ -679,7 +681,7 @@ const LETGO: [number, number] | null = (() => {
 })();
 interface LetGo { leans: number[]; rollPrev: number; since: number; side: number; vz: number; off: boolean; n: number; row: Record<string, unknown> | null }
 const letGos = new WeakMap<object, LetGo>();
-interface Script { name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; gate?: { speed?: number; drop?: number }; letGo?: number; lg?: boolean; pattern?: 'rev' | 'long'; sline?: number; climb?: boolean; angleDeg?: number; free?: boolean; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; bankDeg?: number; bankBody?: number; leanDeg?: number; push?: { axis: 'rail' | 'nose'; M: number }; remount?: 'full' | 'board' | 'rider'; surf?: { t0: number; th: number; near: number; side: number }; line?: { gain: number; side: number; most: number; per: number; early: number; at: number } }
+interface Script { snapIn?: [number, number]; name: string; stance: Stance; steer: number; trim: 'none' | 'release'; twin: boolean; shape: 'step' | 'ramp' | 'in' | 'out'; gate?: { speed?: number; drop?: number }; letGo?: number; lg?: boolean; pattern?: 'rev' | 'long'; sline?: number; climb?: boolean; angleDeg?: number; free?: boolean; placed?: boolean; band?: 'gentle' | 'hold' | 'slip'; slipDeg?: number; bankDeg?: number; bankBody?: number; leanDeg?: number; push?: { axis: 'rail' | 'nose'; M: number }; remount?: 'full' | 'board' | 'rider'; surf?: { t0: number; th: number; near: number; side: number }; line?: { gain: number; side: number; most: number; per: number; early: number; at: number } }
 function parseScript(full: string): Script {
   // 3.6b amendment 0.11: `<script>~ramp|~in|~out`, the steer's shape (the keys' AxisRamp in and out, in only, out only).
   const [name, shape] = full.split('~');
@@ -749,6 +751,9 @@ function parseScriptBase(name: string): Omit<Script, 'shape'> {
   // The recorded sea (header, 8): the stance table's drives, `hisway`'s trim and stick in the normal stance or in Crouch.
   const wayMatch = /^way:(normal|medium):(left|right|rev|revR|climb|climb1)$/.exec(name);
   if (wayMatch) return { ...parseScriptBase(`hisway:${wayMatch[2]}`), name, stance: wayMatch[1] === 'normal' ? 'none' : 'crouch' };
+  // The recorded sea (header, 13): his way with Snap held in the middle of the turn, from t s after the stick for d s: `snapin0.3-0.5:left`.
+  const snapMatch = /^snapin(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?):(left|right)$/.exec(name);
+  if (snapMatch) return { ...parseScriptBase(`hisway:${snapMatch[3]}`), name, snapIn: [Number(snapMatch[1]), Number(snapMatch[2])] };
   const [stance, way] = name.split(':');
   if (!['none', 'crouch', 'compress', 'snap'].includes(stance)) throw new Error(`unknown stance in ${name}`);
   // 3.6j: the reversal and the continued turn (left first), deciding nothing.
@@ -767,6 +772,7 @@ function stanceInput(script: Script, standing: boolean, since: number, held = st
   const out: Record<string, number> = {};
   const dipped = DIP > 0 && (script.stance === 'compress' || script.stance === 'crouch') && since >= TURN_AT - DIP && since < TURN_AT + DIP_BACK;
   if (script.stance !== 'none' && held && since >= C_AT && !(script.letGo !== undefined && since >= TURN_AT - script.letGo) && !dipped) out[script.stance] = 1;
+  if (script.snapIn && standing && since >= TURN_AT + script.snapIn[0] && since < TURN_AT + script.snapIn[0] + script.snapIn[1]) out.snap = 1;
   const span = script.pattern ? 2 * turnFor : turnFor;
   const sign = script.pattern === 'rev' && since >= TURN_AT + turnFor ? -1 : 1;
   let target = script.steer !== 0 && standing && since >= TURN_AT && since < TURN_AT + span ? sign * script.steer : 0;
@@ -1997,7 +2003,7 @@ function organicMode(): void {
     if (kneeY !== undefined && !(kneeY > 0 && kneeY <= 1)) throw new Error(`variant ${entry}: kneeY must be in (0, 1]`);
     const onlyRaw = new URLSearchParams(vSearch).get('only');
     // The felt-lean round (header, 3): `TT` and `CL`.
-    const ONLY: Record<string, string[]> = { LR: ['hisway:left', 'hisway:right'], TT: ['hisway:left', 'hisway:right', 'hisway:rev', 'hisway:revR'], CL: ['hisway:climb', 'hisway:climb1'], S: ['hisway'], A: [15, 30, 45].flatMap((d) => [`hisway:angle${d}`, `hisway:angle${d}:c`]), N: ['none:left', 'none:right'], K: ['crouch:left', 'crouch:right'], U: (process.env.SURF ?? '').split(',').filter(Boolean),
+    const ONLY: Record<string, string[]> = { LR: ['hisway:left', 'hisway:right'], TT: ['hisway:left', 'hisway:right', 'hisway:rev', 'hisway:revR'], CL: ['hisway:climb', 'hisway:climb1'], S: ['hisway'], A: [15, 30, 45].flatMap((d) => [`hisway:angle${d}`, `hisway:angle${d}:c`]), N: ['none:left', 'none:right'], K: ['crouch:left', 'crouch:right'], Q: ['snap:left', 'snap:right'], J: ['snapin0.3-0.5:left', 'snapin0.3-0.5:right'], U: (process.env.SURF ?? '').split(',').filter(Boolean),
       ...Object.fromEntries((['normal', 'medium'] as const).flatMap((w) => { const k = w === 'normal' ? 'N' : 'K'; return [[`${k}L`, [`way:${w}:left`, `way:${w}:right`]], [`${k}T`, ['left', 'right', 'rev', 'revR'].map((d) => `way:${w}:${d}`)], [`${k}C`, [`way:${w}:climb`, `way:${w}:climb1`]]]; })) };
     if (onlyRaw !== null && !(onlyRaw in ONLY)) throw new Error(`variant ${entry}: only=LR, TT, CL, S, A, U, N, K, or NL, NT, NC, KL, KT, KC`);
     const only = onlyRaw === null ? undefined : ONLY[onlyRaw];
@@ -2015,6 +2021,8 @@ function organicMode(): void {
     }
     const vOpts: Record<string, unknown> = {};
     for (const key of RIDER_KEYS) if (vConfig[key] !== undefined) vOpts[key] = vConfig[key];
+    // The recorded sea (header, 12): the right foot forward.
+    if (process.env.FOOT === 'right') vOpts.stance = 'goofy';
     const out = `${OUT_DIR}/${name}/${GROUP}_s${SEED}.jsonl`;
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, '');
