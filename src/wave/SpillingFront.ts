@@ -74,6 +74,13 @@ export interface SpillingGroup {
   readonly peelAngleDegrees: number;
   /** Its front's own limit along shore, m/s, under the peel cap (the Canyon's steep pocket); the swell's travel toward the beach is untouched. */
   readonly maxPeelSpeed?: number;
+  /**
+   * The held break's arm (canyon-hold): the sea's white comes to each column once, in order, so a report in a column one
+   * of its live waves has already joined, on that wave's own crest there, is the same break and starts no wave (without
+   * it every such report starts a wave of its own, its front back at that column: 19 pieces on one crest, the foam drawn
+   * 8 to 10 m short of the sea's white).
+   */
+  readonly sameBreak?: boolean;
   readonly upcoastMargin: number;
   /** Seconds after its first onset each of its waves is dropped (`SpillingFrontOptions.lifetime` for the front's own). */
   readonly lifetime: number;
@@ -309,16 +316,21 @@ export class SpillingFront {
   /**
    * A new wave started breaking in `column` at `time`, its outermost breaking cell at `z` (the simulation's onset: that
    * cell jumped seaward). It joins the wave whose broken extent it touches, if that wave has not broken there yet;
-   * otherwise it starts a wave of its own, the front at its peak.
+   * otherwise it starts a wave of its own, the front at its peak. `joinOnly`: it starts none (a break off its bar, on a
+   * held arm: one of that arm's crests running on past the bar, or a stray).
    */
-  observeOnset(column: number, time: number, z: number, group = 0): void {
+  observeOnset(column: number, time: number, z: number, group = 0, joinOnly = false): void {
     const x = this.grid.xCenters[column];
     const { joinReach } = this.options;
-    const { direction } = this.groupOf(group);
+    const { direction, sameBreak } = this.groupOf(group);
     for (let k = this.waves.length - 1; k >= 0; k -= 1) {
       const wave = this.waves[k];
       if (wave.group !== group) continue;
-      if (!Number.isNaN(wave.joinedAt[column])) continue;
+      if (!Number.isNaN(wave.joinedAt[column])) {
+        // The held break: this wave's own crest in a column it has joined is the same break.
+        if (sameBreak && this.ownCrest(wave, column, time, z)) return;
+        continue;
+      }
       const low = Math.min(wave.backX, wave.tipX) - joinReach;
       const high = Math.max(wave.backX, wave.tipX) + joinReach;
       if (x < low || x > high) continue;
@@ -330,6 +342,7 @@ export class SpillingFront {
       if (this.ahead(wave.backX, x, direction)) wave.backX = x;
       return;
     }
+    if (joinOnly) return;
     // One crest breaking again further along, or spreading back, breaks where an older wave's crest has since run: it
     // keeps that crest's start for the upcoast gate. The next crest, a wavelength behind, does not: it starts its own.
     let crestX = x;

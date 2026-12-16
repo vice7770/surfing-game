@@ -1398,6 +1398,9 @@ export interface SolverDeviceTraffic {
   plunge?: 'cells' | 'whole';
 }
 
+/** Under the held break, the drawn front's pace over the hold's (`SurfZoneSimulation`'s groups): a fifth more. */
+export const HELD_FRONT_SLACK = 1.2;
+
 /** A surf zone built spun up (on the CPU, at once), or only warm-started, to spin up later on its device (`spinUp`). */
 export type SurfZoneStart = 'spun-up' | 'warm';
 
@@ -1989,6 +1992,7 @@ export class SurfZoneSimulation {
   readonly pocket?: CanyonPocket;
   /** The Canyon's held break (`SurfZoneConfig.canyonHold`). */
   readonly hold?: CanyonHold;
+
   /** The steep pocket's two arms along shore (from, to, m, and the way their foam runs), where the drawn foam is eased (`PocketBand`); none with `pocketBand` 'old'. */
   private readonly pocketArms?: (readonly [number, number, number])[];
   private pocketBand?: PocketBand;
@@ -2401,7 +2405,13 @@ export class SurfZoneSimulation {
         const [up, down] = canyonBars(canyon);
         this.hold = new CanyonHold(this.solver, [{ tip: up.x, to: up.x - up.reach - up.minusTaper }, { tip: down.x, to: down.x + down.plusReach + down.plusTaper }], holdPace, tank.fineFrom, config.canyonHoldLimit);
       }
-      const groups = pocketArms ? beachGroups.map((arm, i) => (CanyonPocket.onArm(i + 1) ? { ...arm, maxPeelSpeed: holdPace ?? CanyonPocket.peelSpeed } : arm)) : beachGroups;
+      // Under the hold the two outer arms' foam follows the sea's white, which the hold already paces: a report on a joined
+      // column's own crest starts no new piece (`sameBreak`), and the drawn front may run `HELD_FRONT_SLACK` over the pace,
+      // so it rolls on between the hold's ticks and makes up what it loses (held to the pace itself it never did). The
+      // hold tells the front where its white has come to (`CanyonHold.onWhite`, below): on the bar or past its end.
+      const held = holdPace !== undefined && this.hold !== undefined;
+      const groups = held ? beachGroups.map((arm, i) => (CanyonPocket.onArm(i + 1) ? { ...arm, sameBreak: true, maxPeelSpeed: HELD_FRONT_SLACK * holdPace } : arm))
+        : pocketArms ? beachGroups.map((arm, i) => (CanyonPocket.onArm(i + 1) ? { ...arm, maxPeelSpeed: CanyonPocket.peelSpeed } : arm)) : beachGroups;
       this.spilling = new SpillingFront(this.solver, {
         ...SPILLING_FRONT[config.spot],
         // Versions B and A's reef bowl and reef peel +x (canyon-b and before).
@@ -2409,6 +2419,12 @@ export class SurfZoneSimulation {
         ...(config.drawnEdges === false ? { drawnEdges: false } : {}), ...(groups.length ? { groups } : {}),
       });
       this.whitewater = new Float64Array(this.solver.h.length);
+      // The held arms' foam takes its columns from the hold's own white (the start peak's −x arm is group 1, the far
+      // peak's +x arm group 4): each joins the wave of that arm whose crest it lies on, and starts none.
+      if (held && this.hold) {
+        const front = this.spilling;
+        this.hold.onWhite = (arm, column, z) => front.observeOnset(column, this.solver.time, z, arm === 0 ? 1 : 4, true);
+      }
       if (config.roller !== false) {
         const mask = config.rollerMask ?? 'front';
         this.roller = new SpillingRoller(this.solver, { mask });

@@ -62,6 +62,23 @@ describe('CanyonHold (the Canyon\'s held break, canyon-hold)', () => {
     expect(slow.heldRows(14)).toEqual(range(0, 36));
   });
 
+  it('tells of each stretch of white in each arm column once a tick: the arm, the column and its most seaward row', () => {
+    const { solver, white } = sea();
+    const hold = new CanyonHold(solver, ARMS, 5, -40);
+    const told: number[][] = [];
+    hold.onWhite = (arm, column, z) => told.push([arm, column, z]);
+    hold.update(10);
+    expect(told).toEqual([]);
+    // Two stretches in column 13 (rows 18 to 20, and 30), one in column 30; the tip's own columns are not the hold's to tell of.
+    white(13, [18, 19, 20, 30]);
+    white(30, [12]);
+    white(20, [18]);
+    hold.update(10.1);
+    expect(told).toEqual([]);
+    hold.update(10.2);
+    expect(told).toEqual([[0, 13, solver.zCenters[18]], [0, 13, solver.zCenters[30]], [1, 30, solver.zCenters[12]]]);
+  });
+
   it('with a limit, frees a crest whose height has passed that share of its still depth, wherever its white is', () => {
     const steep = (limit?: number) => {
       const { solver, cell, heldRows } = sea();

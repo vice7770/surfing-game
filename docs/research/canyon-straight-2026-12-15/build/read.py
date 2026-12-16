@@ -111,6 +111,7 @@ def analyse(f,peakname,P,verbose=True):
         ev=sorted(byw.get(k,[]),key=lambda o:o['t'])
         fr_in=[f for f in rec['frames'] if rec['foam'] is not None and f['t']>=rec['foam'] and f['z']<=ZIN and 'off' in f]
         d=dict(t0=rec['t0'],hmax=rec['hmax'],foamZ=None,n=len(ev))
+        d['ev']=[(o['t'],o['x']) for o in ev]   # this wave's breaking columns, for joined.py
         if rec['foam'] is not None:
             f0=[f for f in rec['frames'] if f['t']==rec['foam']][0]; d['foamZ']=f0['z']
         if fr_in:
