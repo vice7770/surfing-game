@@ -526,3 +526,20 @@ with the speed. The reading was chosen among four by these forecasts on seas 4 a
 - `M35k` and `M40k` are told beside them: what the quicker start costs over five seas.
 - The normal stance: section 12's lines.
 - Seas 6 to 10 stay for the one design that goes on.
+
+### What the normal stance said (00:33 UTC), and four more arms, registered before their rides
+
+| 80 rides, seas 4 and 5 | today | `P35` | `P40` |
+| --- | --- | --- | --- |
+| run-aways | 19 | 0 | **1** |
+| balance falls (2 s turns, climbs, 1 s turns) | 27 (12, 13, 2) | 9 (1, 8, 0) | **12** (1, 11, 0) |
+| falls before 2 s | 24 | 25 | 25 |
+| lasting 8 s | 1 | 2 | 4 |
+| 1 s turn, heading at +1.0, +1.5 s against today's | | −1.7, −10.2° | −0.9, **−2.0°** |
+
+The early falls are gone, as I expected, and `P40` has fewer balance falls than the 18 the line asks for. **It misses the line of the turn by 2° at +1.5 s**, so it does not pass. After a 2 s turn only 3 pairs are still up in both; it is 45° behind there, where today's rider is falling over.
+It has falls to spare, so the next question is the ask. Section 13 found a cheaper trunk quickens the start.
+
+**The arms:** `P45` and `P50`, as `P40` with 45 and 50° asked (50 is the stick's own: no limit). `P40k` and `P45k`, with the cheaper trunk. Seas 5 and 4.
+**What I expect:** `P45` passes the turn's line with 14 to 18 balance falls. `P50` is over 18. `P40k` is 2 to 3° further at +1.0 s with 2 to 4 falls more.
+**What counts:** section 12's lines, as they stand. If more than one passes, the one with the fewest balance falls goes on to seas 1 to 3.
