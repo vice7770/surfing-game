@@ -5,6 +5,37 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-16, about 10:30 UTC (the orchestration): the build on offer is fully checked and still waits for the owner's answer. On the bench the next balance holds in all three
+  stances. What threw the surfer out of a quick turn was a knee bend nobody asked for.** Nothing in the owner's build changes (6d5a163c), nor on main (5e7ee931).
+  - **His word:** two pauses of 20 minutes (08:33 and 09:08 UTC), then "continue" (09:47). In the surfer track's session, about 09:57: "reach to codex for advice on physics, share everything and ask
+    him about decisions". The question "Put the new balance and the straight wave in your game?" (07:07, both films sent) is open.
+  - **The build on offer, `claude/next-build` 376a5dcd:** the whole suite has 4,680 tests passing and three that fail the same way in his game today (two of `SurfZoneRunner`, one of `keptUniforms`). Movement score on two wave sets: 1 of 18
+    moves, as his game; falls inside the moves 82 → 69 of 134. Both builds draw 60 fps on High and Ultra.
+  - **The next balance (bench only; `claude/measured-answer` b00b6074, sections 11 and 12).** On top of the new balance: the senses of now instead of 0.1 s ago, a planned way into the lean, leans to 35° standing tall, 40° in Crouch and 45° in
+    Compress, no knee bend of the balance's own, and a rise after the pop-up that keeps the feet loaded. Turns and climbs on waves that carry the surfer (up after 8 s / down before 2 s / thrown by the balance
+    [after more than 100° of turn] / out of speed):
+
+    | | rides | his game today | the offer | the next balance (`E0`) |
+    | --- | --- | --- | --- | --- |
+    | Compress, seas 4, 5, 8, 10 | 128 | 0 / 8 / 10 [+13] / 97 | 5 / 17 / 4 [+4] / 98 | 9 / 1 / 5 [+5] / 108 |
+    | … heading 1.5 s after the stick | | 20° | 30° | 40° |
+    | Crouch, seas 4, 10 | 72 | 0 / 0 / 8 [+17] / 47 | 4 / 1 / 2 [+8] / 56 | 7 / 0 / 6 [+3] / 53 (`D0m`) |
+    | standing tall, seas 4, 8, 10 | 96 | 1 / 1 / 24 [+15] / 54 | as today | 1 / 0 / 3 [+7] / 82 |
+    | standing tall, steering from 0.8 s: up after 8 s | 48 | 2 | as today | 21 |
+
+  - **The knee bend:** when the point of balance passes the edge of the feet, `HumanBalance.strategies` bends the knees by itself, up to 0.30 m standing, 0.15 in Crouch and 0.05 in Compress. In a quick lean that takes the weight off the board just when the water has to
+    carry the turn: the feet carry under 0.3 of his weight, the board rolls back, he falls inward. Without it no turn in any stance fell before 2 s on sea 4. The end of a quick rise does the same. A rise that pushes hard first and eases in
+    (`rise` in `policy.ts`, 1.2 s) keeps the feet loaded: 36 rides on the waves that threw him, none down before 2 s. It is being ridden everywhere now (arm `R2`).
+  - **Closed on the bench:** leans deeper than 45° in Compress, 40° in Crouch and 35° standing tall (they throw him early); the taught guess of the present (better on paper, not in rides); a rise paced by the legs' fold (costs Crouch its climbs).
+  - **Where the speed goes after a turn:** the steep face is only the first 6 m in front of the crest. He runs straight for 2 s, is 9 to 12 m ahead where the water is flat, and loses 1.5 to 2 m/s every second until the wave catches him at 5 to 6 m/s. A turn
+    that bites sooner keeps him on the face: slow turns and lost speed are one problem.
+  - **The steep part, with the straight and held wave** (sea 4, steered by the steep part, 8 rides an arm, up after 8 s): the offer 3 without the steep part and 0 with it, the next balance 7 and 7. It used to cost rides. It costs the next balance none, and it gives none yet. 16 s rides are running.
+  - **Waves that never carry him** (the board stands at 2.5 to 4 m/s and the wave passes: 14 of the 64 Big waves): about 100 of the 135 falls before 2 s on ten seas are on them. They are the owner's "below 3.5 to 4 m/s it is physics".
+    Of the 12 early falls that went away when the balance was told the truth, 6 were on one of them.
+  - **Codex's answer** (10:21 UTC; the surfer track has the whole of it for the consult log): a planned movement explains the quicker turn, and the senses of now the steadiness. Feel one's own movements at once, and surprises still 0.1 s late; leave the
+    automatic knee bend out; leans of 35/40/45°; don't touch the water's resistance or the Canyon's shape yet; no default before the lost rides are back or the owner makes an exception. The whole answer and the surfer track's check of it: the consult log, `claude/the-record` ebdbcf4f. The orchestration is testing the first of these now: copies of the ride with and without the foam tell the
+    whitewater's push from his own movement, and only the push arrives late (`knock.ts`, arms `R2t` and `R2w`). If that rides as well, ruling 29's "a surprise is still answered 0.1 s late" stays whole.
+  - **The foam's jumps:** the builder has `?foamLayer=steady` built and pushed (`claude/foam-steps` f7f7bc95, off by default) and is checking the look and the rides.
 - **Status, 2026-12-16, about 08:15 UTC (the surfer track): three more pieces for the new balance hold on the bench and are with the port's builder. One of them is the old
   "the surfer stands 1 second in the board, falls down".** Nothing in the owner's build changes (6d5a163c), and the offer of `?waterPicture=on` is as it was.
   - **The order:** `claude/water-picture` 6258ee8c, `BRIEF-4.md`: three switches of their own, each off by default. `on` and `quick` keep every number. The evidence is SEARCH.md sections 33 to 35 on `claude/recorded-sea` 2aba53fd.
