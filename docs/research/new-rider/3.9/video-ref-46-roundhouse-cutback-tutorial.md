@@ -140,10 +140,10 @@ are clock faces in the picture, about half an hour each way.
 - One ride. The read writes "the camera cuts in close" at 26 s. I see no cut there: the foam, the sea and the rider's fold go on.
 
 **Corrected:**
-1. **The rider faces the wave (frontside), and doesn't have the back to it.** She travels to the left of the picture with the
-   foam behind her. In the first big turn the hips hang out behind the heels, over the edge nearest the camera, and the nose
+1. **The rider faces the wave (frontside), and doesn't have the back to it.** The surfer travels to the left of the picture with the
+   foam behind. In the first big turn the hips hang out behind the heels, over the edge nearest the camera, and the nose
    comes from the left of the picture round through the camera to the right. A left turn on the heel edge means the left foot
-   is in front. So at the start she faces the wave, and the heel edge is the one toward the beach, not "the backside rail on
+   is in front. So at the start the surfer faces the wave, and the heel edge is the one toward the beach, not "the backside rail on
    the face".
 2. **The first turn is about 180°, and then it goes on.** The nose points to 9 o'clock at 12.6 s, 7 at 17.5 s, 5 at 18.6 s,
    4 at 22.4 s and 3 at 23 to 24.6 s: along the wave, down to the beach, back toward the foam. That is about 5.2 s of moving
@@ -154,8 +154,8 @@ are clock faces in the picture, about half an hour each way.
    less certain than the clock in the picture.
 4. **The hands have three jobs.** The inside hand hangs low from 17.5 s and is in the water at 22.0 to 22.6 s. The front hand
    is in the wave's face at 33.9 s, as the board comes round. Then **both palms are flat on the deck beside the front foot**
-   at 37.3 to 38.6 s, with the hips up and the back leg trailing: she props herself on the board through the landing. She
-   holds no rail.
+   at 37.3 to 38.6 s, with the hips up and the back leg trailing: they prop themselves on the board through the landing. They
+   hold no rail.
 
 **Its speed can't be taken from this clip** (slowed by an unknown amount). Our earlier clips in real time have the turn back to
 the foam in 0.8 to 1.1 s; against that, 5.2 s of picture means about five times slowed, inside the read's guess of four to six.
