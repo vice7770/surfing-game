@@ -58,3 +58,31 @@ To the wave track's builder (Fable, xhigh), after the foam's wall. The build she
 6. Not yours: the frame rate and the step's cost (L7). I time them in a quiet window. No rides. Nothing in the owner's build.
 
 **Hand back** the film, the stills and the lines. That is checkpoint 2, together with the foam's wall.
+
+## Added 2026-12-16, 01:05 UTC: the gentler sandbar is tested, and A stands
+
+**The question.** Can a level bar with the break held be both straight and full-sized if the sand under it rises more slowly? I had written above that I
+would screen it first. I did: a bar with a steep outer face and a gentle top from 165 to 85 m out ([terr.mjs](terr.mjs)), the break held at 6 m/s, Practice, 60 s a
+run. The numbers are read with my own readers (`recount.py`'s rule for the line, [persist.py](persist.py) for the foam) and the design's for the height [M].
+
+| | seed 1 | seed 2 | seed 3 |
+| --- | --- | --- | --- |
+| **Tilt of the line** 70 m out, side lanes filled (A) | 6.8° | 2.1° | 0.4° |
+| …level bar, top 1:80, held | 2.4° | **10.5°** | **5.3°** |
+| **Height 40 m along the arm,** A | 1.69 m | 1.52 m | 2.03 m |
+| …level bar, top 1:80, held | 1.67 m | 1.24 m | 1.95 m |
+| **Foam still on the wave** 60 to 80 m from the beach, A | 100 % | 96 % | 81 % |
+| …level bar, top 1:80, held | **55 %** | **28 %** | **35 %** |
+
+- **It is not straighter.** On seeds 2 and 3 the swell itself comes in tilted, and a level bar leaves that tilt as it is. The V takes most of it away.
+- **Its foam goes out halfway in.** Over a gentle bottom the broken wave falls under the height that keeps it breaking. With the top flatter still (1:130) the
+  foam is gone on two thirds of the wave by 80 to 100 m out. The Canyon has to spill all the way in.
+- **It does keep the size** on seed 1: 1.67, 1.42 and 1.23 m at 40, 60 and 80 m along, where the 1:50 level bar has 1.40, 1.06 and 0.84.
+
+**So A is the build, and there is no choice to put to the owner before he has its film.** Level sand (D) and this bar are closed, unless he asks for a
+narrower swell.
+
+**A correction to "What I settle", L2.** I wrote that with the steep part on the foam is held to 3.8 m/s anyway, so the fast white on the outer arm costs nothing. The
+limit holds the foam. It does not hold the sea's own breaking, which runs on ahead and leaves a lower wave in front of the foam. On the filled lanes the wave is
+straighter, so more of it can break at once. The held break (B) therefore matters more with the steep part on this bed than I said: count the pieces of foam on a crest,
+and how far the sea breaks ahead of the foam, with and without `?canyonLine=straight` (order, item 5).
