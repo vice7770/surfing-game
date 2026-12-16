@@ -185,3 +185,32 @@ The "not at all" rows that matter: **hands on the deck or the front shin while c
 - **The last stretch (28.77 to 29.24 s):** rider in navy shorts facing the camera; I cannot tie it to the rest.
 - **Camera side:** I assume the side-view camera of shot A is on the same side as the camera in the 14.6 to 16.2 s frames. No cut is seen between them (checked at 0.03 s around 15.0), but they could differ in height and distance.
 - **Source:** 1080 x 1920 stream; the rider is about 160 px tall in the side-on shot A, about 250 px near the lip crops. I did not use any automated tracer. All angles were read by eye from gridded frames.
+
+## Coordinator's review (Claude Opus 5.5, 2026-12-16, 21:56 UTC)
+
+**How:** I read the clip by myself in my own tab before seeing this document: thirteen sheets of stamped frames, the whole clip at two a
+second, then every new picture of the turn at the top with a grid. I measured the held stretches and the number of new pictures, and
+I followed the surfer's trunk against the water's texture through the Snap.
+
+**Confirmed:** facing the wave (frontside), left foot in front, going to the picture's left with the foam at the right; the order of the
+movements; a nose that goes straight up the face and then about 130 to 140 degrees round the other way (counterclockwise in the picture), ending
+down the face toward the beach; a tail that slides, with a fan of spray; hips over the tail.
+
+**Corrected or added:**
+1. **The captions, in order:** "Compress and engage toeside rail", "Look where you want to turn", "Deep bottom turn", "Initiate turn when nose
+   is here on the lip", "Upper body rotation", "Weight on back foot", "Point board back to the beach".
+2. **How much it is slowed, measured.** In the moving parts a new picture comes every 0.10 s up to 1.5 s, every 0.137 s from 4.8 to 26.6 s
+   and every 0.068 s from 26.6 s. If the camera made 24 to 30 pictures a second, the parts are slowed 2.4 to 3, 3.3 to 4.1 and 1.6 to 2 times.
+3. **The Snap, picture by picture** (the nose from the tail, counterclockwise from straight up, about 10 degrees either way): 10 (16.07 s), 11 (16.2), 24
+   (19.92), 36 (22.98), 48 (23.12), 63 (23.25), 83 (26.0), 99 (26.15), 112 (26.28), 121 (26.45), 131 (26.58), 143 (26.65), 144, then 135. That is
+   **132 degrees in ten pictures: 0.33 s at 30 pictures a second, 0.42 s at 24**, so 320 to 400 degrees a second, the quickest step about 20 degrees a picture.
+4. **The surfer's own way turns much less than the nose.** Against the water in front of them they go up and to the left all through the
+   swing, slower and slower: by the board's length about 4 to 5 m/s at the lip and 1 to 2 m/s at the end; their way turns about 60 to 75
+   degrees while the nose turns 132. So the tail is pushed out sideways under them, 50 to 60 degrees of slide at the end. Then they drop with
+   the falling lip (26.9 to 27.9 s), land low at the foot and ride on the first way.
+5. **The shoulders do lead in the game today**: Snap winds them first and every turn's drawing leads with the head. What is missing is
+   the size and the pace of the swing, the slide, and eyes that look up at the lip.
+6. **The last stretch (28.77 s on) is the same surfer**, I think: the framing changes, the shorts are wet in the light. Nothing rests on it.
+
+**For the game:** the map to the controller and to the three flows is in the consult log's entry on clips 48 to 50 (2026-12-16), and what is
+missing is in `docs/research/movement-gaps.md` on `claude/ride-everything`.
