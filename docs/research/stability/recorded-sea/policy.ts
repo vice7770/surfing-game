@@ -43,6 +43,7 @@
  *    one point at the very top of the water, and where the foam under the board begins or ends it jumps by up to 3 m/s in a step.
  *  - `settle`: the time, s, the body takes to rise from the landing crouch to the riding stance (`AttachedRider.ts`'s SETTLE_TIME, 0.8), for every surfer, whatever stance is held.
  *  - `kneeFree`: s. For KNEE_RETURN_TIME after Compress is let go (until it is pressed again) the knees' bend the balance asked for by itself comes back over this time instead of KNEE_RETURN_TIME. What it asks for anew is untouched.
+ *    Compress is read as the player holds it (Snap does not count as letting it go), and by steps of a tenth, so that a trigger held still with a shaking finger is neither a press nor a release.
  *  - `ownDrop`: the knees' bend the balance asks for by itself (`HumanBalance.strategies`). `'off'`: none. A number: the legs let the body fall no faster than leaves this share of its
  *    weight on the feet, and what the rise from the landing crouch already takes off at its end counts. The game limits the bend alone, to 6 m/s² ("so the feet stay loaded").
  * Every added gain acts on what the balance already reads, its forecast less its aim: no push comes from outside the balance.
@@ -129,9 +130,8 @@ export function attachPolicy(rider: object, policy: Policy): void {
     const quick = policy.kneeFree, bend = rd.human.strategies as (...args: unknown[]) => void;
     let held = 0, free = 0;
     rd.human.strategies = function (this: Any, h: number, hip: number, room: Any): void {
-      const now = rd.compressAsked as number, before = this.knees as number;
-      if (now < held) free = KNEE_RETURN_TIME; else if (now > held) free = 0;
-      held = now;
+      const now = rd.compress as number, before = this.knees as number;
+      if (now < held - 0.1) { free = KNEE_RETURN_TIME; held = now; } else if (now > held + 0.1) { free = 0; held = now; }
       bend.call(this, h, hip, room);
       if (free <= 0) return;
       free -= h;

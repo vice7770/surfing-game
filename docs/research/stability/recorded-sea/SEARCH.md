@@ -1989,3 +1989,5 @@ With R2 alone (`pump`), 52 rides, falls until 2 s after: today 17, `B0ta` 12, `B
 - **The older fix `?dipEnd=release` stays off for good:** with the new balance it takes the R2-alone pump from 3 balance falls to 10.
 - **What the new balance itself does for the pump:** twice the balance left, 4 falls fewer with L2 held and 5 fewer without.
 
+**What counts as letting Compress go (08:13 UTC, for the port).** As ridden above, any fall of what Compress asks started the quick way back. Two things do that without a release: a finger that shakes on a half-analogue trigger, and Snap, which takes Compress's ask away while it is held (7 of 8 rides with Snap in a turn were not the same any more, none longer or shorter by more than a step).
+`kneeFree` now reads Compress as the player holds it, by steps of a tenth. The pump's 16 rides on sea 4 come out the same in every field, and that is what the port builds.
