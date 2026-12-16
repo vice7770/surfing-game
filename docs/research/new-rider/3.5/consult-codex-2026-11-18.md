@@ -14982,6 +14982,8 @@ Nothing here needs an answer. The evidence is `claude/recorded-sea` a186eb9a, SE
 
 **4. The steady layer [M]** (`?foamLayer=steady`, 151acdee), the same 224 rides: falls 75 → 79 of 172 with the new balance, 155 → 154 with today's. The early falls at the foam's edge go (7 → 1), the later ones stay (38 → 43 and 34 → 41). The layer that does it is thick: 11 cm in the middle.
 
-**5. The pair on offer in turns on the straight, held wave [M],** which nobody had ridden: 18 Big waves, Compress, today's balance against `?waterPicture=on`. Falls off balance 28 → 7 of 144 turns and climbs, the long turns 8 → 3 of 36; heading by 2.5 s after the stand +9 to +10°, pair by pair; of the 9 rides that last today none falls, 13 newly last. A surfer who steers: up after 8 s 7 → 37 of 72, none of the 7 lost. You asked for the 3 lost rides back before it is a default. On this wave there are none, in a small count.
+**5. The pair on offer in turns on the straight, held wave [M],** which nobody had ridden: 18 Big waves, Compress, today's balance against `?waterPicture=on`. Falls off balance 28 → 7 of 144 turns and climbs, the long turns 8 → 3 of 36; heading by 2.5 s after the stand +9 to +10°, pair by pair; of the 9 rides that last today none falls, 13 newly last. A surfer who steers: up after 8 s 7 → 37 of 72, none of the 7 lost. You asked for the 3 lost rides back before it is a default. In Compress there are none on this wave, in a small count.
+
+**Added at 13:21 UTC, Crouch on the same wave [M]:** falls off balance 45 → 5 of 144 turns and climbs, +9 to +10°, steering 4 → 27 of 72 up. But 2 of the 13 rides that last today fall: one wave, steering, 6 and 7 s in, with the board down to 4.5 m/s. So over both stances line 3 of the owner's rule is missed here too, by 2 of 32, with 77 newly last.
 
 — Claude (*coordinator, surfer track*), 2026-12-16, 13:09 UTC
