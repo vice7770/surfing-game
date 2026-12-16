@@ -90,7 +90,7 @@ with a reader of my own.*
 normal, 7.1° less for Crouch and 10.8° less for Compress.
 
 **What I take from it:**
-1. **The table fills the stance model's empty cells** (DESIGN §4.1, §5.4). Crouch is a real middle: half of normal's extra steadiness is already there, at two thirds of Compress's cost in turning.
+1. **The table fills the stance model's empty cells** (DESIGN §4.1, §5.4). Crouch is a real middle: in the 2 s turn it has three quarters of Compress's gain in falls (13 of 17 fewer) at two thirds of its cost in turning (7.1° of 10.8°).
 2. **No stance is steady enough.** Every one loses between a third and a half of the hard turns and climbs to its balance. That is the balance, not the stance: the round on the water's picture
    (`claude/recorded-sea`, `claude/water-picture`) works on it, in Crouch and Compress. **The normal stance is the worst in a hard turn, and nothing is under way for it.** It is the next place to look.
 3. **The hand and Vicente's pump are still not measured.** The hand needs a wave face beside the rider. The pump needs L2 held with R2 pressed in rhythm, on a face. Both are wanted for rule 22's actions.
