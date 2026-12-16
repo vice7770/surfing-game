@@ -368,7 +368,7 @@ Compress, steering along the wave for up to 16 s on sea 4's four waves that had 
 
 All the early falls it adds are on sea 3 wave 10, and the other loss is on sea 10 wave 1: the two waves where the foam's layer changes its thickness from one step to the next under the board, by up to 4.4 m/s of sensed speed. On sea 4 nothing is lost.
 
-**On a layer held steady** (`?foamLayer=steady`, `claude/foam-steps` 151acdee0; the recorded seas' own lenses laid through it, `LENS_FROM`; with the switch off that bench gives this one's rides in every number) late senses cost nothing. Seas 3 and 10, 88 turns and climbs, the line being that `R2p1f` rides as well as `R2p1`:
+**On a layer held steady** (`?foamLayer=steady`, `claude/foam-steps` 151acdee0; the recorded seas' own lenses laid through it, `LENS_FROM`; with the switch off that bench gives this one's rides in every number) late senses cost next to nothing: one lasting ride of 88 and one fall within 2 s. Seas 3 and 10, 88 turns and climbs, the line being that `R2p1f` rides as well as `R2p1`:
 
 | | how they end | mean time up | 1.5 s | 2 s | bar | steering from 0.8 s: down before 2 s |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -385,7 +385,7 @@ Two small things came after that: he feels his feet six ticks late on every tick
 | `B0ta` | 23 / 0 / 18 [+6] / 161 | 6.1 s | 27° | 43° | 0.33 |
 | `R2p1f` | 27 / 1 / 9 [+10] / 160 | 6.0 s | 36° | 55° | 0.28 |
 
-Of the 10 that last today `B0ta` and `R2p1f` both lose the same 3 (Big 3 wave 7 and Big 6 wave 7, the reversals from the right, and Big 6 wave 7, the 1 s turn left); newly lasting: 20 and 25.
+Of the 9 that last today `B0ta` and `R2p1f` both lose the same 2 (Big 3 wave 7 and Big 6 wave 7, the reversals from the right); newly lasting: 16 and 20. (Corrected: 10, 3, 20 and 25 stood here first, with a limit of 7.9 s; Codex.) The 208th ride is a lost board (Big 10 wave 1, the short climb, 4.6 s). Of the 160 out of speed 135 end with the balance's own fall.
 
 A surfer who steers all the time (full stick from 0.8 s, to 50° and held, 51 rides that had him): 5 last 8 s today, 32 with `B0ta`, 35 with `R2p1f`; 5, 7 and 2 fall within 2 s; 4.7, 6.4 and 6.8 s up in the mean.
 
@@ -404,7 +404,7 @@ Big 1, 2, 7 and 9, none of them used to choose anything above, 128 turns and cli
 | `R2` | 7 / 1 / 4 [+4] / 111 | 5.6 s | 40° | 60° | 0.27 |
 | `R2p1` | 7 / 0 / 4 [+3] / 114 | 5.7 s | 39° | 58° | 0.28 |
 
-**The rides that last today.** Of all 448 turns and climbs on the ten sets 17 last with today's balance. `B0ta` adds 26 and loses 2, `R2p1` adds 28 and loses 4:
+**The rides that last today.** Of all 448 turns and climbs on the ten sets 17 last with today's balance. `B0ta` adds 24 and loses 2, `R2p1` adds 28 and loses 4:
 
 | | down at | turned, next against today | speed then, next against today |
 | --- | --- | --- | --- |
@@ -507,7 +507,7 @@ Full stick from 0.2, 1 or 2 s after the stand until 60° along the wave, held, a
 Going straight for 2 s takes him 10 to 12 m ahead of the crest, onto the flat, where the board loses 1.6 to 1.8 m/s every second by honest drag. Steering at once he is 9 m ahead at most, the wave has him back on its slope by 4 to 5 s, and gives the speed back. Today's balance can't take it: it throws him
 when he steers that early. `R2p1`'s two early falls are both on sea 3 wave 10, the foam that jumps.
 
-**The final candidate on the steady layer, every sense late, the same 132 rides:** from 0.2, 1 and 2 s still up after 8 s: today 1 / 0 / 0, `B0ta` 14 / 7 / 1, `R2p1f` **27 / 17 / 6**; mean time up 3.5 / 4.1 / 5.3, 5.9 / 5.9 / 5.9 and 6.6 / 6.3 / 6.1 s; down before 2 s 4, 2 and **0** rides of the 132.
+**The final candidate on the steady layer, every sense late, the same 132 rides:** from 0.2, 1 and 2 s still up after 8 s: today 1 / 0 / 0, `B0ta` 14 / 6 / 1, `R2p1f` **27 / 17 / 6**; mean time up 3.5 / 4.1 / 5.3, 5.9 / 5.9 / 5.9 and 6.6 / 6.3 / 6.1 s; down before 2 s 4, 2 and **0** rides of the 132.
 One ride that lasts with `B0ta` ends sooner with it (Big 3 wave 9 left, 5.1 s), 29 the other way round.
 
 On the long recordings (16 s, seas 4 and 2) the same: from 0.2 s to 50° 12.4 and 9.9 s up with `R2p1`, 7.0 and 6.3 with `B0ta`, 3.5 and 4.3 today.
