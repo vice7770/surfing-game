@@ -287,7 +287,9 @@ arm, by its distance from the beach (the reader counts a breaking strength over 
 - **It mends seed 2 from 80 m in** (61 → 77 % and 65 → 75 %, the free sea's 76 and 78 %). **It does not mend seed 2 at 100 to 80 m
   (78 % against 90 %) or seed 3 from 140 to 100 m (65 and 75 % against 84 and 98 %).** That is a miss of the "no more than 10 points"
   line at Big, where the owner rides. At Practice the line holds on all three seeds.
-- **What is left, as I read it [inferred, not tested]:** out wide at Big a first break often dies and the wave stands up again. Free,
+  **Corrected in "The crest followed" below: in those rows the white does not go out. The reader's line of 0.3 sits on a weak break
+  of 0.22 to 0.29 that is there in the free sea as well, and the coordinator withdrew this line for judging a keeping rule.**
+- **What is left, as I read it [inferred, not tested; wrong, see the correction above]:** out wide at Big a first break often dies and the wave stands up again. Free,
   it breaks again wherever it steepens. Held, every column is held again 2 s after its white went, so the wave can only break again
   from the tip, at the hold's pace. A longer wait in the same band would let the next crest in (the band widens 4 m a second). The
   rule that would fit is to follow that crest itself, column by column, and keep it free for good. Not built.
@@ -318,8 +320,8 @@ foam's run along the start peak's arm read from the snapshot every 0.2 s; the pa
   to the metre), and the white walks at 5.0 m/s: 5 m a second on each of the five waves.
 - **The read-back is not late.** The device takes the held cells before its next step and the step's result is copied back before the
   hold reads it; a step prepared before a change is thrown away and made again. The pace on the card is the processor's.
-- Free, the card's white runs 14 to 24 m in a second on that wave. The processor's free sea in the same worker was queued when this
-  was written (`pocket3/dev-cpu-free`), so "equal without the hold" is not shown yet.
+- Free, the card's white runs 14 to 24 m in a second on that wave. The processor's free sea in the same worker was not run
+  (the round closed first), so "equal without the hold" is not shown.
 
 **H1, every other combination of switches, bit for bit: pass.** With no switch at all, every hash of the off-probe (the sea's state,
 the surface, flow and air, the roller's table and its look, the curls, the felt water; 600 steps) equals the owner's build 6d5a163c at
@@ -402,9 +404,17 @@ loss was real the 2 s rule already mends it as well; the followed crest's free r
 sea it leaves 5 to 6 m more white joined to the tip late in the wave (F2). Nothing was gained over e67c8e589 for the lines, so its
 rule stays.
 
-**Not done:** the reader at the hold's own line of 0.15 on both seas (the rows hold only 0.3: six runs); rule 2 with less than 8 m
-ahead of a followed crest; the same F3 count on the 2 s rule (Big seed 2 was running when this was written, `rows/hold5k2-b2.jsonl`
-in the scratch folder).
+**The same F3 count on the 2 s rule** (Big seed 2, the same probe, 120 s): 76 crests and 65 crest-seconds, against the followed
+crest's 123 and 263. A flagged crest is free with no white near it for 0.6 s at the median and 2.0 s at the most, which is the rule's
+own limit: 31 of the 76 for 1 s or more, 7 for the whole 2 s. 17 of them are over 1 m high and 19 are within 40 m of the beach. The
+longest are the second top of the same wave on the far arm that the followed crest freed. Of the 464,000 crest-ticks the probe
+judged, 0.07 % are flagged. The probe's double counting is in this number as well. Not mended (the coordinator's word).
+
+**The coordinator's decision on these:** the 2 s rule is the held break; F1 is withdrawn as a line, and the drawn white on the same
+crests is the reading that counts.
+
+**Not done:** the reader at the hold's own line of 0.15 on both seas (the rows hold only 0.3; the coordinator does not need it);
+rule 2 with less than 8 m ahead of a followed crest.
 
 ## The drawn foam under the hold
 
@@ -434,11 +444,35 @@ front within 2 m of the drawn one):
 | …Practice 2, 45 s, with the start from the arm's first columns | **97 %**, never short by more than 2 m | **99 %** |
 | The steep part's front within 2 m of the drawn one | 100 % | 100 % |
 
-**Not measured on the final code:** the three seeds and Big for 100 s each were running when this was written (the tip's own columns
-and the kept-free rule came after the rows above). Their rows will be `pocket3/fronts-hold-p1.jsonl`, `-p2`, `-p3` and `-b1` in the
-scratch folder; `python3 -I checkpoint-2/front.py <rows>` reads them, with how often the steep part stands past the sea's white,
-where the white body starts behind the front, and the clear lip's slices. Today's game with the hold off (the same gap as a number)
-was queued behind them (`fronts-today-pocket-p1.jsonl`, `fronts-today-p1.jsonl`).
+**On the final code** (e67c8e589's rule, both switches, 100 s each; the share of readings with the drawn front within 2 m of the
+sea's white, a reading with no foam drawn counted against):
+
+| | Start peak's −x arm | Far peak's +x arm | |
+| --- | --- | --- | --- |
+| Practice 1 | 100 %; 0.4 m at the median, 1.9 m at most | 97 % | **Pass** |
+| Practice 2 | 96 % | 96 % | **Pass** |
+| Practice 3 | 100 % | 99 % | **Pass** |
+| Big 1 | 92 % | **82 %** | Start arm passes; **the far arm misses** |
+| The steep part's front within 2 m of the drawn one, all four seas | 100 % | 100 % | **Pass** |
+| The steep part beside water that is not white (its front past the sea's white by more than 2 m): Practice 1, 2, 3; Big 1 | 0, 2, 0 %; 5 % | 2, 4, 0 %; 11 % | |
+
+- **Big's far arm:** the drawn front is short of the white by more than 2 m in 1 % of readings, no foam is drawn in 4 %, and in 11 %
+  the drawn front is past the sea's white, by up to 52 m. It is mostly three of that arm's eight waves (at 44, 80 and 110 s); on the
+  start arm four of ten (6 % of readings). [Inferred, not read tick by tick: the weak break at Big (0.15 to 0.3) opens gaps of over 6 m in
+  the sea's white along the crest, where the probe stops following it, while the foam once drawn stays.] At Practice it is 0 to 3 %.
+- **Today's game, the hold off** (Practice 1, 100 s; nothing changed there): the drawn front is within 2 m of the sea's white 50 % of
+  the time on the start arm (2.0 m short at the median, 8.2 m for one reading in ten, 3 pieces a crest, 19 at most) and 64 % on the
+  far arm. With the steep part on, on today's bed: 22 % and 45 % (5.2 and 2.7 m short at the median). So the old case has the same
+  flaw, and under the hold it is gone at Practice.
+- **Where the white body starts behind the drawn front** (the drawn table, the median): under the hold with the steep part on, the
+  first foam 5 m back, half strength and the whole raised body 7 m back, on all four seas (Big's far arm 6 and 8 m). Today's game:
+  2 m and 4 m. Today's bed with the steep part on: 3 m, and 5 to 6 m. So measured, the body starts about a metre further back than on
+  today's wave with the steep part on, and 3 m further back than in today's game. (The lip's flight alone gave me 4.1 to 4.6 m
+  against 3.7 m; the steep part's own foam rules add the rest. The coordinator has left this.)
+- **The clear lip behind the drawn front** (its slices within 10 m of the front): under the hold at Practice it is missing in 0 to
+  2 % of readings (1.0 s at the longest); at Big seed 1 in 10 % on the start arm (1.7 s at the longest) and 6 % on the far arm
+  (2.4 s). Today's game at Practice: 3 % (1.0 s) and 10 % (2.4 s). So today's wave drops the lip as well, and Big drops it more. Which
+  condition drops it is not looked into (the coordinator: not now).
 
 ## The steep part on top of the hold
 
@@ -465,8 +499,9 @@ approved shape, foam at 3.8 m/s).
   and squeeze were not retuned: the curve is the approved one. It grows at the same rate a second while the foam passes it faster
   [inferred from the rule; not measured apart].
 - **A shape that looks different goes to the owner with a picture before it replaces the approved one** (the coordinator). The film
-  of this run was made before the last two rules (`pocket3/film-hold-pocket/`); stills of it are not on the branch yet.
-- **At 3.8 m/s on seed 1** (what the pace costs the shape): queued, not run when this was written (`pocket3/p6-hold38-s1.jsonl`).
+  of this run was made before the last two rules (`pocket3/film-hold-pocket/` in the scratch folder); no still of it is on the branch.
+- **At 3.8 m/s on seed 1** (what the pace costs the shape): not run. The coordinator put the steep part's own list after the
+  straight, held wave, and the round closed first.
 - The coordinator's rides (Big, sea 4) put the steep part after the straight, held wave: the surfer falls on 25° and more with today's
   balance. The shape stays as approved.
 
@@ -485,10 +520,40 @@ Practice.
   one tick would let one column rise as the last one finishes. Not built.
 - **The white body starts behind the drawn front by the lip's flight:** a column turns white 0.6 √H s after the front reaches it
   (0.83 s at 1.9 m, 0.93 s at 2.4 m). At 5 m/s that is 4.1 to 4.6 m; at today's 4.4 m/s it is 3.7 m. The coordinator has left it.
-- **The clear lip that goes and comes** (the coordinator's film, 10.4 to 11.6 s): not looked into. The probe now counts the lip's
-  slices behind the front (`curls`), and the queued runs carry it.
-- **The films from above at Big,** today's wave beside the straight, held one: queued when this was written (`pocket3/big-today`,
-  `pocket3/big-hold`).
+- **The clear lip that goes and comes** (the coordinator's film, 10.4 to 11.6 s): counted in "The drawn foam under the hold" above
+  (it is missing in up to 10 % of readings at Big, and on today's wave as well); which condition drops it is not looked into.
+- **The film from above at Big,** today's wave over the straight, held one, the same sea and waves at real speed, 22.5 s, the steep
+  part off: `pocket3/asmg-out/held-wave-from-above-big.mp4` in the scratch folder, [four moments of it](film/from-above-today-and-held-big.jpg),
+  its [recipe](film/lookbig-ride.json) and [cut](film/held-wave-from-above-big-cut.json). **It was filmed on e67c8e589's rule:** its
+  held half between 05:10 and 05:13 UTC on the code committed at 05:04, before rule 2 was begun at 05:18. Both pages' consoles: no
+  error. What the frames show: the crest lines are straighter on the held side, most clearly on the left peak, where today's V is
+  gone; the foam patches sit at the same places and are about as long. From 190 m up the way the white runs along the wave is hard
+  to tell apart. I read frames, not motion.
+
+## What a person would see at Big: today against `canyonLine=straight&canyonHold=on`
+
+Big, seed 1, 120 s, the steep part off, the 2 s rule (the only Big sea run on today's bed; the film above is this sea).
+
+| | Today | Straight, and the break held |
+| --- | --- | --- |
+| **The start peak's wave from above:** off a straight line, with its crest 90 / 70 / 50 m out | 3.2 / 4.5 / 5.0 m | **1.8 / 2.1 / 2.0 m** |
+| …its open end ahead of the peak (the V) | 11 / 13 / 14 m | **2 / 2 / 0 m** |
+| …its steepest 15 m against the beach | 21.8° | 16.7° |
+| **The far peak's wave:** off the line; tilt; steepest 15 m | 3.5 m; 6.0°; 18.4° | **2.5 m; 3.8°; 13.1°** |
+| **The middle peak's wave:** off the line; tilt; steepest 15 m | 3.1 m; 7.8°; 23.4° | 3.6 m; 5.8°; 21.8° |
+| **How the start peak's wave breaks toward the open side:** white joined to the tip after 1, 2, 3, 5 and 8 s | 10, 14, 34, 36, 36 m: 34 m of it goes white inside 3 s (36 m in the first second at the most), then it stops | 5, 5, 8, 12, 16 m: it walks, 14 m in the first second at the most. On seeds 2 and 3: 6, 15, 22, 29, 37 m and 0, 7, 20, 28, 32 m |
+| **The drawn white on a broken crest,** 140 to 40 m out in five rows of 20 m | 69, 68, 66, 58, 75 % of the time | 69, 87, 86, 68, 74 % |
+
+**Not good yet:**
+- **The middle peak is not straightened.** Nothing was changed there. On this sea it tilts 5.8° at the median and 22° over its worst
+  15 m; the design's reading is a lean of 8 to 10° toward the channel beside the bowl.
+- **On this sea the held white walks slowly,** 16 m in 8 s, because the wave breaks weakly there (a strength of 0.22 to 0.29). On
+  seeds 2 and 3 it walks 32 to 37 m in 8 s.
+- **The white's edge moves on in steps of about a metre at the hold's beat.** Seen in frames at Practice from 15 to 25 m; not judged
+  in motion, at Big, or beside a rider.
+- **The drawn foam on the far peak's arm** is within 2 m of the sea's white 82 % of the time, under its line of 90 %.
+- **The clear lip behind the front** is missing in up to 10 % of readings, for up to 2.4 s at a time.
+- The steep part is off in all of this.
 
 ## The held break: tests, and what is not checked
 
@@ -502,9 +567,12 @@ Practice.
 - With them, all passing: the device's four test files, `boussinesqWgsl`, `pocketBand`, `PhysicalMode` whole.
 
 **Not checked, or open:**
-- **The white at Big:** the miss above (seed 2 at 100 to 80 m, seed 3 from 140 to 100 m), and the early steps on Big seed 1.
-- The drawn-front line on the final code on the three seeds and Big; today's-bed gap; the steep part at 3.8 m/s; the processor's
-  free sea in the worker; the films at Big. All queued, with their files named above.
+- **At Big the drawn front misses its line on the far arm** (82 % on seed 1), and the 2 s rule frees a crest before its own white
+  for up to 2 s (76 crests in 120 s on seed 2). Neither is mended.
+- Not run: the steep part at 3.8 m/s; the processor's free sea in the worker beside the card's; the drawn front on Big seeds 2
+  and 3; today's game at Big for the drawn front and the lip.
+- Written down for later, at the coordinator's word: the middle peak's lean (the design's shallower channel, 0.8 m below the bars,
+  5 to 7° in the linear screen, never run in the solver), and which condition drops the clear lip behind the front.
 - Seeds 4 and 5 were not run or read. No ride. No frame rate: the hold walks two arms' columns five times a second and the device
   sends a few hundred cells each time.
 - The far peak's arm is in the numbers and not in a film. Medium was not run with the hold.
