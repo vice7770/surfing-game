@@ -2988,7 +2988,7 @@ function organicMode(): void {
       const reversed = standing && since >= TURN_AT + rider.v.turnFor && since < TURN_AT + 2 * rider.v.turnFor;
       rd.leanPace = reversed ? base * rider.v.paceK : base;
     }
-    if ((rider.v.pol?.pace || rider.v.pol?.land) && standing && session.rider.attached) pacePolicy(session.rider, rider.v.pol, steer, (stance.compress ?? 0) > 0, STEP);
+    if ((rider.v.pol?.pace || rider.v.pol?.land || rider.v.pol?.back !== undefined) && standing && session.rider.attached) pacePolicy(session.rider, rider.v.pol, steer, (stance.compress ?? 0) > 0, STEP);
     if (PULSE && standing) pulses?.before(rider, session);
     session.step(STEP, water, input);
     if (PULSE && standing) pulses?.after(rider, session, input, steer, rider.script.name, trial.index, (row) => emitTo(rider.v, row));

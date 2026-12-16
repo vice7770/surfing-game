@@ -677,3 +677,45 @@ The first law let the board run past the lean asked: with 40° asked the lean pa
 **What counts.** Crouch, seas 4 and 5: at most 9 balance falls (today 14) and 6 run-aways (today 12), no more than 2 more falls before 2 s, the turn no less at +1.0 and +1.5 s. The deeper limit that meets them is taken. If neither does, Crouch is asked 35°.
 Compress: `S45`'s row to within 5 balance falls and 1.5° of turn, and section 16's four points again.
 `E`: in Crouch and Compress no worse than the one with today's balance, by the same margins; standing tall, section 12's lines, and where they are missed the miss is Vicente's to weigh.
+
+### What it said (01:30 UTC)
+
+**The fit.** On Crouch's unseen rides the Crouch law misses less than the Compress one, above all late: after 2.5 s the lean's rate 0.1 s ahead 10.0 to 6.7°/s, the roll's 17.9 to 9.6, the turn 12.4 to 4.9.
+
+| **Crouch**, 80 rides, seas 4 and 5 | today | **`D40`** | `D45` | `E40` | `D40k` |
+| --- | --- | --- | --- | --- | --- |
+| balance falls / run-aways / before 2 s / lasting | 14 / 12 / 24 / 0 | **8 / 2 / 24 / 2** | 21 / 13 / 24 / 2 | 8 / 2 / 24 / 1 | 14 / 8 / 25 / 1 |
+| 1 s turn: +1.0, +1.5 s, 1 s after release | | **+2.4, +7.0, +6.7°** | +3.0, +9.0, +9.0 | +2.4, +6.7, +6.5 | +4.2, +14.1, +11.2 |
+| speed after 1 s and 2 s turns | | −0.03, −0.06 | −0.12, −0.15 | −0.02, −0.07 | −0.24, −0.16 |
+
+`D40` meets Crouch's lines and `D45` does not, so Crouch is asked 40°.
+
+| **Compress**, 240 rides, five seas | today | `S45` | **`D40`** | `E40` | `D40k` |
+| --- | --- | --- | --- | --- | --- |
+| balance falls / run-aways / before 2 s / lasting | 46 / 19 / 54 / 16 | 20 / 11 / 56 / 25 | **22 / 11 / 55 / 23** | 19 / 11 / **61** / 26 | 37 / 17 / 55 / 22 |
+| 1 s turn: +1.0, +1.5 s, 1 s after release | | +3.1, +7.6, +8.3 | **+3.0, +7.6, +8.4** | +3.1, +7.5, +8.4 | +5.3, +12.9, +12.3 |
+| 2 s turn: +1.5 s, 1 s after release | | +7.3, +8.8 | **+7.3, +8.7** | +7.1, +8.3 | +12.8, +22.3 |
+| speed after 1 s and 2 s turns | | −0.02, 0.00 | **−0.01, 0.00** | −0.02, +0.01 | −0.20, −0.12 |
+
+In Compress `D40` is `S45` within the margins. **`D40` goes on.** `D40k` is the same with the trunk at 45 N m, which I added after `D40`'s Crouch rides and before its own: the lively one.
+
+**Without today's balance at all (`E40`)** the rider standing tall falls 12 times of 80 against 27, with 4 run-aways against 19, 7 rides lasting against 1, and the 1 s turn 0.0, +4.8 and +7.3° against today's. But it falls before 2 s three times more there and seven times more in Compress, all seven on two waves: one where the rider is at 2.3 m/s and would have stalled, one to the
+right at 11 m/s. It misses its line, so standing tall waits.
+
+## 18. The end of the long turn (registered 01:30 UTC, before any of its rides)
+
+**What the falls that are left look like [M].** `D40` has 22 in Compress: 11 in the 2 s turn, 10 of them 0.8 to 1.6 s after the stick is let go, and 11 on the climbs, where the stick is held just as long.
+- **At the release of a 2 s turn** (`M40`'s whole rides, the 41 still up and over 7 m/s): past 38° of lean and under 10 m/s, 7 of 11 fall. Past 36° and at 10 m/s or more, 4 of 12. Under 36°, 1 of 17.
+- **Why.** The board slows from 10.5 to 8 or 9 m/s in the turn while the stick goes on asking for the same lean. To come up, the feet have to push harder than the turn itself needs, and the hull gives less as it slows: on two of the falls the body stays at 45 to 50° for 0.4 s after the release with 1.4 to 1.8 times the weight on the feet.
+  When it does come up it comes fast, the balance reads the rate 10 to 40°/s too high, lays the board flat, and the body falls back from 13 to 24°.
+- While a rider goes over late, the law's own forecast is 25 to 44°/s off in 0.1 s. Nothing I tried explains more than the same terms fitted to those steps alone. By then the ankle is at its limit anyway, so the cure has to come sooner.
+
+**The arms,** Compress, five seas, 240 rides each, all as `D40`:
+- `H1`: the lean asked goes with the speed through the water, 35° at 8.5 m/s and under, 45 at 10.5 and over, straight between. `H2`: 38° at 8 and under, 45 at 10 and over.
+- `R7`: after the stick is let go the lean asked comes back at 0.7 of its pace. A stick thrown across keeps its own.
+- `H1k`: `H1` with the lively trunk.
+
+My earlier limits by speed were for the fast end and the first law. This is the slow end.
+
+**What I expect:** `H1` 8 to 14 balance falls, with 1 to 2° of the gain at +1.5 s given back and more given back after the 2 s turn. `H2` between it and `D40`. `R7` no better than `D40`: the body already lags the ask. `H1k` 15 to 25.
+**What counts:** section 16's four points, and at least 5 balance falls fewer than `D40` (than `D40k` for `H1k`). With more than one, the fewest. If none, `D40` goes to the port as it is.
