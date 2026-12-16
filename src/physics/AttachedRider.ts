@@ -2279,7 +2279,7 @@ export interface AttachedRiderOptions {
   bothHeld?: 'deeper';
   /**
    * **The balance that knows the water** (`?waterPicture=on|quick`; `docs/research/stability/water-picture/BRIEF-2.md`; made for
-   * Vicente's "compress balance and turning speed need work", 2026-12-15): while a stance is held, a second balance beside
+   * the owner's "compress balance and turning speed need work", 2026-12-15): while a stance is held, a second balance beside
    * today's, which has the braced legs (`legTwist: 'braced'`) and the water's answer to a rolled board in its picture, its
    * gains made again for it, and at most 45° of lean asked of it, less in Crouch and as the board slows. `quick`: its trunk is
    * cheaper, so it turns further and spends more speed. Standing tall the command is today's balance's alone

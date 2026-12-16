@@ -28,7 +28,7 @@ import { WaterPictureController, waterLeanLimit, waterShare } from './waterPictu
 type Any = any;
 const STEP = 1 / 60;
 const deg = (a: number): number => (a * Math.PI) / 180;
-/** Vicente's address's rider options of 2026-12-15. */
+/** The owner's address's rider options of 2026-12-15. */
 const HIS: AttachedRiderOptions = {
   rider: 'new', feltFrame: 'deck', riderBody: 'two', stanceReach: 'keep', plantFloor: '6', flows: 'three', legTwist: 'braced',
   frontPump: 'legs', reverseDip: 'sink-pace-compress', fastRail: 'on', bothHeld: 'deeper',
