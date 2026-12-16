@@ -1897,7 +1897,7 @@ So the game's own limit leaves out what the rise takes off. **This is one ride a
 | straight, 30 rides: before 2 s | 7 | 7 | 7 | 6 |
 
 - **With `B0ta` both lines are met:** 65 falls of the two kinds become 60, and the turn is level. The steering surfer has 5 fewer rides up after 8 s and 11 more that run out of speed; no line asks about that, so it is told.
-- **With today's balance it costs** 8 more early falls and a degree of turn. So the switch is for the new balance.
+- **With today's balance it costs** 12 more early falls in the 390 rides (4 in the turns and climbs, 8 where the surfer steers) and a degree of turn. So the switch is for the new balance.
 
 ### Step 3, before any port (registered 07:40 UTC): Snap, Crouch and the small seas
 
