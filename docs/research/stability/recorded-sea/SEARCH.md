@@ -855,6 +855,19 @@ On sea 5 the stand itself goes wrong, or the hull feels the jump too. No reading
 **The rest is ridden with the design that goes forward** (section 29), because that is the one it would be built into: `Bf0ta` and `Bf0kta` are `B0ta` and `B0kta` with `"feel": "balance"`, on all ten Big seas with the steering surfer beside them. Against `B0ta` (10 and 9 balance falls, 55 and 49 before 2 s; steering 57 of 120 and 40 of 104 up, 28 and 33 before 2 s), over the ten seas (448 turns and climbs, 224 steering rides): at least 8 fewer falls before 2 s, at most 3 more
 balance falls, the turn within 1° and the speed within 0.1 m/s, no fewer steering rides up and no more of them down before 2 s. Then the small seas, Crouch and Snap, as for any change.
 
+**What it said (05:46 UTC; ten seas): it misses two of its lines narrowly, so it doesn't go into the port.**
+
+| | falls before 2 s | balance falls (run-aways) | stalls | up after 8 s | 1 s turn at 1.0 / 1.5 s | speed at 2 / 3 s, to today's | steering: up | before 2 s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `B0ta` | 104 | 19 (4) | 285 | 39 | 11.4 / 28.9° | −0.13 / −0.14 m/s | 97 of 224 | 61 |
+| `Bf0ta` | **90** | 23 (1) | 294 | 41 | 11.1 / 28.3° | −0.12 / −0.12 | 94 | 57 |
+| the line | ≤ 96 | ≤ 22, missed by 1 | | | within 1° | within 0.1 | ≥ 97, missed by 3 | ≤ 61 |
+| `B0kta` | 106 | 34 (10) | 264 | 43 | 14.0 / 34.5° | −0.23 / −0.31 | 88 | 71 |
+| `Bf0kta` | 100 | 47 (8) | 262 | 38 | 13.8 / 34.0° | −0.21 / −0.28 | 91 | 62 |
+
+Seven of the 23 balance falls are rides that were down before 2 s without it and now last 2.6 to 4.6 s, so nothing stands worse for it: 39 of the 448 rides last longer and 16 less long, and the mean is 4.94 s instead of 4.81. But all the gain is on the seas where the foam's speed jumps (3, 8 and 10: 25 falls before 2 s become 11),
+and on sea 5, where they jump most, it saves nobody. The steering surfer is no better off. The place to mend the jump is where it is made, in the layer of foam (above), and then neither today's balance nor the new one needs a second way of hearing the speed.
+
 ## 21. A planned way into the lean (registered 02:36 UTC, before any ride with it is read)
 
 **Where the idea comes from [M].** The line drive's rides of `H1` on all ten seas (`claude/steep-ride`, `line-drive/`, 224 rides) go the same way whether they last or not. The surfer asks for a turn from the first
@@ -1538,3 +1551,101 @@ The push was in every arm above, so what it did may have been blamed on somethin
 
 The three carry the older hand-over at 4 to 5 m/s, which by itself costs 4 falls before 2 s in the turns, so on that line they are held against `B0y` (11) and not `Hb0` (7): 12, 11 and 11. What stops them is the steering surfer, one ride fewer up each, and for `BJ` a turn that is hardly further. One ride is little, but there is nothing on the other side either:
 `BP`'s quicker start is gone by 1.5 s, where `B0kta` is as far round. `BJ` has the fewest balance falls of all, 2 against 5, and would be the one to look at again if the first turn's falls come back.
+
+## 30. Further along the wave (registered 05:31 UTC, before any ride with these lines)
+
+**Why.** The owner's third complaint is the speed. With the new balance most rides that end, end out of speed, and the steering surfer shows how: he is 10 m ahead of the crest at the end of the first turn, on water that is nearly flat, and loses about 1.5 m/s each second there until the wave is back.
+**He may only point 50° off the way the wave goes** (`line0.8-50-4`, the orchestration's, tuned on seas 1 and 4 with today's balance, which could not hold more). At 7 m/s that leaves 4.5 m/s toward the beach, so a wave at 7 m/s gains 2.5 m/s on him and needs 2.4 s for 6 m. At 70° it gains 4.6 and needs 1.3 s. A real surfer who has outrun the wave turns back to it.
+
+**The lines,** all with `B0ta`, nothing else changed: at most 60° with 6° for each metre past 4 m ahead, 70° with 6°, 70° with 9° and 80° with 9°. On seas 1 and 4 first (18 rides each, beside `50-4`'s 18). The one with the most rides up after 8 s, if it has at least 2 more than `50-4`, rides the other eight seas.
+**What counts,** on those eight seas (94 rides a line): at least 8 more rides up after 8 s than `50-4`, no more falls before 2 s and no more balance falls than 3 over it.
+
+**What I expect.** 70° is better than 50 and 80 is too much. Half of the rides that run out of speed on waves where the side is right are saved.
+This is how a surfer steers, not how he balances: it tells the owner what the new balance allows, and it changes nothing in the game.
+
+### What it said (05:38 UTC): none of the four is better, so none goes on
+
+| `B0ta`, seas 1 and 4, 18 rides a line | `40-4` | **`50-4`** | `60-6` | `70-6` | `70-9` | `80-9` |
+| --- | --- | --- | --- | --- | --- | --- |
+| up after 8 s | 9 | **10** | 8 | 5 | 3 | 3 |
+| of these to the left / right | | 5 / 5 | 3 / 5 | 0 / 5 | 0 / 3 | 0 / 3 |
+| farthest ahead of the crest in 5 s | 10.7 m | 10.0 | 10.0 | 10.0 | 10.0 | 10.0 |
+| lowest speed after 3 s (middle ride) | 4.4 m/s | 5.3 | 4.6 | 2.9 | 2.4 | 2.5 |
+
+What I expected was wrong: he is as far ahead with all of them, because the first turn is the balance's and not the line's, and pointing further along the wave afterwards loses the wave on its other side. The same five rides to the left, step by step [M]:
+- **`50-4`:** when the crest has come to within 5 m (3.8 to 5.2 s after the stand) the board points 62 to 80° off straight in and does 5.5 to 6.2 m/s. He points down again, to 30 to 42° two seconds later, stays 2.5 to 4.8 m ahead of the crest on 17 to 21° of slope, and **the speed comes
+back**: 7.2 to 8.7 m/s after those two seconds. On sea 1, wave 6, it is 10.4 m/s by 6.5 s.
+- **`70-6`:** he comes to the same place pointing 88 to 99° off straight in, at 5.1 to 6.1 m/s, doesn't get the board down again in time, and goes over the back of the wave 1.2 to 2.5 s later, with 2.3 to 5.2 m/s.
+
+So the speed that the first turn's end costs is not gone for good. It comes back where the rider meets the steep part with the board pointing a little down the wave, and stays there.
+
+## 31. The planned way in as an action (registered 05:33 UTC, before any ride with these two arms)
+
+**Why.** The planned lean (section 21) turns further in the first second than anything else here, and it failed as the way every turn starts: more falls with the stick thrown across, in Crouch and with the surfer who steers all the time. The owner's rule of 15 December makes that a smaller question: stances are held and change qualities, **actions happen at a moment,** and Snap is an action. Of Snap
+the owner asked for "a very quick press of the board for sharp turns" and "the ability to turn less or very sharply with snap". Today Snap adds nothing: pressed 0.3 s into a turn in Compress for half a second, the board is no further round than without it (22 pairs, seas 2 and 4, today's balance: median 18° with it and 21° without at +1.5 s, pair by pair -0.6°), and the pivot is closed by the owner's own word.
+So: the plain turn stays `B0ta`'s, and while the button is held in a stance the way into the lean is the planned one. A press at the start of a turn is then a turn of `Q40` or `Q45`; everything else is `B0ta`.
+
+**The arms:** `Q40` is `B0ta` with `P5o40`'s plan and its limits (40°, and 33° at 8.5 m/s and under); `Q45` is the same plan with `B0ta`'s own limits (45 and 35°).
+
+**The rides:** Compress, the 1 s and 2 s turns to both sides on all ten seas (112 of each), which is what a press with the stick does. The stick thrown across is ridden and told beside them: there the button would be up.
+
+**What counts,** against today's balance and against `B0ta`, for one of the two to be worth building:
+1. the 1 s turn at +1.0 s at least 5° further than `B0ta`'s and at least twice today's, and at +1.5 s at least 3° further than `B0ta`'s;
+2. no more balance falls in the two turns together than today's balance has;
+3. no more falls before 2 s than `B0ta` plus 3;
+4. the speed 2 s after the stick at most 0.4 m/s under today's. It is a button for a sharp turn, and a sharp turn costs speed.
+
+**What I expect.** `Q40`: 17 to 19° at +1.0 s (today 7, `B0ta` 11) and 33° at +1.5 s, with half of today's balance falls. `Q45`: 20 and 37°, with about as many falls as today.
+
+## 32. Senses taken as they come (registered 05:43 UTC, before any ride of these arms here)
+
+**Where it comes from.** The orchestration, `claude/measured-answer` 4a66aa261 (`measured/README.md` there). On four waves of its own recording of sea 4 the line drive's surfer turned 5.5° in the first second to the right and 9.3° to the left with `H1`, and 16.5 and 16.8° with the same gains and aim when the balance was told the true state of the moment.
+So what it believes about the present is what makes the start slow. Part of that is free to mend: the game's senses carry no noise, they are only 0.1 s late, and the filter still follows them only in part; and it corrects the two muscles' lags by what it senses, though they follow from commands the balance itself sent. `sure` (its change to `curved.ts`, taken over as it is)
+puts the seven sensed numbers in place of the estimate of the moment they were read, and the lags from the commands. Only the slide stays the filter's. There `H1` with it turned 11.1 and 12.1°, and stayed up as long.
+
+**The arms:** `Sta` and `Skta` are `B0ta` and `B0kta` with `sure`; `H1s` and `H1ks` are `H1` and `H1k` with it, as the orchestration asked.
+
+**The rides:** Compress, the turns and climbs and the steering surfer: `Sta` and `Skta` on all ten seas (448 and 224 rides), `H1s` and `H1ks` on seas 1 to 5. If `Sta` meets the lines: Medium and Practice, the straight rides, Crouch, and Snap pressed in a turn, as for any change.
+
+**What counts for `Sta`,** against `B0ta` on the same rides:
+1. the 1 s turn at least 3° further at +1.0 s and at least 3° at +1.5 s;
+2. at most 3 more balance falls and at most 3 more falls before 2 s, of 448;
+3. the steering surfer: at most 3 fewer rides up after 8 s and at most 3 more down before 2 s, of 224;
+4. the speed 2 and 3 s after the stick within 0.15 m/s of `B0ta`'s.
+
+For `Skta` against `B0kta` the same four.
+
+**What I expect.** 3 to 4° more at +1.0 s and 2 to 3° at +1.5 s. The falls are the open question: an estimate that follows every reading also follows every bump of the water, and the jumps of the foam's speed (section 20) reach the board's turn rate at once.
+
+**Beside them, how much there is to win (05:50 UTC).** Three measurements on seas 1 and 4, not candidates, because no balance of the game could have them: `Tthen`, `B0ta` told its ten states as they were 0.1 s ago, the slide too, with its own forecast from there; `Tta`, told them as they are now; `Tkta`, the same for `B0kta`. `Sta` beside `Tthen` says what the slide's estimate still costs, `Tthen` beside `Tta` what
+the forecast costs. If `Tta` is little better than `B0ta`, there is little left to win for this design by a better forecast.
+
+**What it said after nine of the ten seas (06:11 UTC; 400 turns and climbs, 200 steering rides; sea 9 is riding).** The first second is no sharper, so line 1 is missed and with it the reason I registered: 11.1° after 1.0 s where `B0ta` has 11.3, and 28.6° after 1.5 s where it has 28.4. But the falls come down: before 2 s 96 → 84, by balance 19 → 13, run-aways 4 → 0.
+Up after 8 s 37 → 35, the speed the same. The steering surfer: up 86 and 86, before 2 s 54 → 49. `Skta` against `B0kta`: before 2 s 97 → 85, balance 32 → 34, up 43 → 30, the steering surfer 77 → 76 up and 64 → 68 down before 2 s, so for the quicker setting it does nothing.
+
+**The truth as a measure (seas 1 and 4; 72 turns and climbs, 36 steering rides)** [M]:
+
+| | 1 s turn at 1.0 / 1.5 s | falls before 2 s: turns / steering | balance falls in the turns | steering rides up after 8 s |
+| --- | --- | --- | --- | --- |
+| `B0ta` | 11.7 / 28.4° | 7 / 6 | 5 | 19 |
+| `Sta` | 11.6 / 31.1° | 6 / 6 | 1 | 20 |
+| `Tthen`, told the ten of 0.1 s ago | 11.7 / 27.8° | 8 / 6 | 1 | 19 |
+| `Tta`, told the ten of now | 11.3 / 27.9° | **3 / 0** | **0** | **23** |
+| `B0kta` / `Tkta` | 15.2 / 34.6° and 13.7 / 30.1° | 7 / 8 and 3 / 0 | 5 and 0 | 19 and 24 |
+
+So the first second of the newer design is not held back by what it believes, as `H1`'s was in the orchestration's rides, but the falls before 2 s are: they go with what happens inside the last 0.1 s, which no sense has told yet. The slide's estimate costs nothing more (`Tthen` is no better than `Sta`).
+
+### As a calmer ride instead of a sharper turn (registered 06:11 UTC, before any ride it names)
+
+That is a new question, so it is judged on rides that nobody has made with it: Crouch on seas 4 to 10 (288), the two Medium and the two Practice seas, straight rides on Big, and Snap thrown into a turn (seas 2 and 4). Beside it rides **`Sfta`: `sure` and the hull's own speed reading (section 20) together**, on the ten Big seas too.
+
+`Sta` goes to the port, as a small order after the one that is being checked now, if against `B0ta`:
+1. in Crouch the falls before 2 s and the balance falls together are at least 6 fewer than 88 (67 and 21), neither of the two more than 2 higher, the turn within 1° and the speed within 0.1 m/s;
+2. on the four small seas no group's middle ride is more than 0.15 s shorter;
+3. straight on Big at most 1 more fall;
+4. Snap thrown into a turn: at most 2 of 32 rides end 0.25 s or more sooner.
+
+`Sfta` takes its place if on the ten Big seas it has at most 84 falls before 2 s (`B0ta` 104), at most 19 balance falls, at least 37 rides up after 8 s, the turn within 1° and the speed within 0.1 m/s, at least 94 steering rides up and at most 55 of them down before 2 s, and meets the same four lines.
+
+**What I expect.** `Sta` meets them: about 8 fewer falls in Crouch. `Sfta` saves about 22 falls before 2 s and has 3 or 4 balance falls more than `Sta`.
+

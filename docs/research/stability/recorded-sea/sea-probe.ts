@@ -629,6 +629,7 @@ import { measurePoints } from '../../../../src/scene/rig/stanceGauge';
 import { RIDER_SNAPSHOT, writeRiderSnapshot } from '../../../../src/wave/SurfZoneRunner';
 import { SeaRecorder, SeaReplay, recordedWaves } from './seaRecord';
 import { attachPolicy, pacePolicy, type Policy } from './policy';
+import { untold } from './told';
 import { Pulses, type PulsePlan } from './pulse';
 import { forkOf } from './fork';
 import { SURFER1_HEIGHT, behindFrame, behindLean, bodyMeasures, bodyRig, type BodyRig } from '../carve-falls/body-measure';
@@ -3079,6 +3080,8 @@ function organicMode(): void {
     }
     if ((rider.v.pol?.pace || rider.v.pol?.land || rider.v.pol?.back !== undefined) && standing && session.rider.attached) pacePolicy(session.rider, rider.v.pol, steer, (stance.compress ?? 0) > 0, STEP);
     if (PULSE && standing) pulses?.before(rider, session);
+    // A balance told the truth (`curved.told`): what its senses leave out, put on its controller before it runs.
+    if (rider.v.pol?.curved?.told && (session.rider as Any).learner && standing && session.rider.attached) (session.rider as Any).learner.before = untold(session);
     session.step(STEP, water, input);
     if (PULSE && standing) pulses?.after(rider, session, input, steer, rider.script.name, trial.index, (row) => emitTo(rider.v, row));
     // 3.9q phase 9: the hold's yaw couple, after the step (only on `hisway:hold`, standing, attached).
