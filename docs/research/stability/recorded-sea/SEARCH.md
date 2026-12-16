@@ -2689,3 +2689,101 @@ I expect 1 to 4 to hold, and 5 to miss its first half by some rides: on the old 
 **The steady foam alone, in the stability report on the old wave** (`&foamLayer=steady` on the address of 15 December, Big 1 to 3 and the test wave, 197 rides): 177 are the baseline's in every field, with 2 more that differ in the reserve alone. The other 18 are two waves of Big 3. On wave 10 five rides that fell at 1.7 to 1.9 s last
 (the foam's edge no longer jumps under the board), and on wave 12 all nine come off at half a second as before. On Big 2 wave 11 the signal to stand never comes with it, where all nine fell 0.4 s after the stand. So the foam layer causes no regression in the report, and 5 of the 16 rides that the four switches
 newly keep up there (112 → 128) are its work, not the balance's.
+
+**(a) Snap keeps its own knees? (registered 17:16 UTC, before its rides.)** With the switches of the order the stability report on the old wave has five Snap rides worse. On the bench three of them fall sooner because `balanceKnees=off` keeps the knees still in Snap as well, where today's balance has the command. On Big 3, seconds up:
+
+| | `on` | planned, own rise | planned, gentle | planned, gentle, the balance's knees everywhere | planned, the fixed rise |
+| --- | --- | --- | --- | --- | --- |
+| wave 6, Snap to the right | 3.43 | 2.47 | 2.83 | 3.43 | 2.48 |
+| wave 13, Snap to the left | 5.45 | 3.08 | 3.08 | 5.45 | 3.05 |
+| all 28 Snap rides, mean / before 3 s | 4.27 / 11 | 4.60 / 10 | 4.63 / 9 | 4.68 / 9 | 4.64 / 8 |
+
+The trial: in Snap the knees go with the balance that has the command (the bend's travel times what is left of Snap, the share the controller already counts: 1 in Snap, gone half a second after it). No other ride has Snap, so no other ride changes. Big 1, 2, 3 and 9, Medium 3 and Practice 2, group Q and J, against the fixed port:
+(1) of the rides that fall 0.25 s or more sooner than with `on` at most half are left; (2) no more falls before 3 s than the fixed port plus one; (3) the mean time no more than 0.05 s shorter. It is proposed if all three hold. I expect them to: Snap is today's balance's, and the two rides above come back with its knees.
+
+**What the rides say**
+
+**1. The same rides: holds.** `claude/planned-lean` 0c87b205f against (c)'s prototype, every field: the builder's 177 of 177 (Big 2 and 4, three stances, steering, Snap, the pump) and my own 148 of 148 on seas it had not used (Medium 3 with every group, Big 9 and steering on Big 10 in Crouch). `plan` alone, `on` and today 48 of 48 as before the fixes. The types and the 287 tests around the changed parts pass.
+
+**2. Crouch, steering from 0.8 s on the held wave: holds.** Seeds 1, 3, 5 and 4, the steady foam, 72 rides an arm (`on` was ridden there without it):
+
+| | up after 8 s | mean | before 2 s | before 3 s | lost / newly up beside `on` | heading 2.5 s after the stand |
+| --- | --- | --- | --- | --- | --- | --- |
+| `on`, the game now | 27 | 5.71 s | 10 | 19 | | |
+| planned, the game's own rise | 37 | 5.88 s | 12 | 16 | 3 / 13 | +4.8° |
+| planned, gentle | 35 | 5.48 s | 16 | 24 | 4 / 12 | +5.4° |
+| **planned, the fixed rise** | **37** | 5.86 s | 12 | 16 | 3 / 13 | +5.0° |
+
+The three rides lost to `on` fall 5.8 to 7.4 s after the stand, with either rise. Two run out of speed once the board has gone round to 87 and 94° along the wave (seed 3 wave 9 and seed 5 wave 14, 2.2 and 1.4 m/s at the end). One falls at 9.7 m/s on 19° of face (seed 3 wave 6).
+
+**(a) ridden (17:27 UTC): all three lines hold, and the gain is small.** Big 1, 2, 3 and 9, 100 Snap rides; Medium 3 and Practice 2, 24 more:
+
+| | mean | before 2 s | before 3 s | up | 0.25 s or more sooner than with `on` / later |
+| --- | --- | --- | --- | --- | --- |
+| `on`, the game now (Big) | 4.46 s | 15 | 31 | 7 | |
+| the fixed port (Big) | 4.60 s | 16 | 27 | 9 | 9 / 18 |
+| with Snap's own knees (Big) | 4.64 s | 16 | 28 | 9 | **4** / 16 |
+| the fixed port, all 124 | 4.28 s | 18 | 36 | 9 | |
+| with Snap's own knees, all 124 | 4.31 s | 18 | 37 | 9 | |
+
+14 of the 124 rides change by 0.25 s or more: 8 last longer and 6 shorter. So it makes Snap today's balance whole, knees and all, and it isn't a gain in itself.
+
+**(b) In the report (registered 17:27 UTC, before any ride of the report with the next balance is read).** The report's own 34 Snap rides, the owner's address with the next balance, once more with Snap's own knees. It goes to the builder if it takes away at least one Snap regression of the report and adds none (the tool's three rules, against `on`). Otherwise the port stays as it is.
+
+**(c) Knees still or free on the owner's wave (registered 19:02 UTC).** The order's `balanceKnees=off` keeps the knees out of the balance in every stance. That was settled on the old wave, for the pump's second press (0 → 20 of 22) and for the surfer who stands tall. The report on the owner's wave has one ride that it costs (Big 3 wave 3, Crouch to the right: the landing on the flat, below), so it is asked again there: the fixed port with the knees still against the fixed port with the balance's own knees, both with the gentle rise and the steady foam, seeds 1, 3, 5 and 4, every group. Read when this was written: only seed 1 in Compress, steering (10 of 20 up with either), and seed 1 in Crouch, turns and climbs (up after 8 s 1 still, 4 free; turned 41° and 51° 1.5 s after the stick).
+
+The knees are freed in a stance if all four seeds together show there: (1) falls before 3 s no more than with still knees; (2) up after 8 s at least 4 more of the 144 turns and climbs, or of the 72 steering rides; (3) no more rides lost beside the game now. The pump decides first: if its second press fails with free knees as it did on the old wave (fewer than half of the rides), the knees stay still in the pump, whatever else they do, and a rule that frees them only outside it would be a new piece of work, not part of this port.
+
+**What the rides say, the rest (read by 19:18 UTC)**
+
+**3. Turns and climbs on the held wave: the line fails in both stances.** The board goes further round and no more rides last. Seeds 1, 3, 5 and 4, the steady foam, 144 rides an arm, `on` → the fixed port:
+
+| | Compress | Crouch | standing tall (not in the line) |
+| --- | --- | --- | --- |
+| before 2 s | 20 → 16 | 17 → 16 | 24 → 23 |
+| thrown at speed, the board less than 100° round | 4 → 3 | 1 → 8 | 29 → 3 |
+| more than 100° round, then off | 3 → 10 | 4 → 12 | 25 → 5 |
+| **the two together, rule 9's count** (the line: 7 and 5) | 7 → **13** | 5 → **20** | 54 → 8 |
+| out of speed, under 6 m/s | 95 → 93 | 104 → 87 | 58 → 101 |
+| up after 8 s | 22 → 22 | 18 → 19 | 7 → 11 |
+| lasted with `on` and fall (the line: 2) / newly last | **7** / 7 | **5** / 6 | 0 / 4 |
+| mean | 5.41 → 5.30 s | 5.18 → 4.99 s | 4.10 → 5.18 s |
+| turned 1.5 s after the stick, 1 s of it / 2 s after, 2 s of it | 29 → 38° / 45 → 55° | 33 → 37° / 49 → 53° | 30 → 32° / 66 → 45° |
+| heading 2.5 s after the stand, pair by pair, 1 s turn / 2 s turn | +8.2 / +8.8° | +4.5 / +4.8° | +2.1 / −0.1° |
+
+- All 12 rides that last with `on` and fall now end under 6 m/s: they go further round and run out of speed. None is thrown at speed.
+- Of the 8 that are thrown in Crouch five are one landing (seed 3 wave 3, below; the 1 s turn, its reversal, the 2 s turn and a climb are the same ride up to there).
+- The stick is held for a fixed 1 or 2 s in these rides. The surfer who steers to a line and lets go gains: up after 8 s, of 72, from 0.8 s on, Compress 37 → 42 (5.86 → 5.91 s, 4 lost, 9 new), Crouch 27 → 37 (point 2), standing tall 1 → 34 (2.02 → 5.61 s). `?waterPicture=tall`, the switch that only adds standing tall to the balance in the game, keeps 11 of the 72 up and 17 of its 144 turns and climbs.
+
+**4. A stance pressed late: holds.** Down before 2 s of 54, the own rise → the fixed one: Crouch pressed at 0.6 s 6 → 4, at 0.9 s 9 → 10; Compress 0 → 1 and 2 → 2.
+
+**5. The stability report on the owner's address: the first half fails, the second holds.** 194 rides of 5 s that stand with both, the tool's own count (`on` → the next balance):
+
+| | last 5 s | fall off balance | turned 1 s after the stick |
+| --- | --- | --- | --- |
+| all 194 | 100 → 110 | 74 → 64 | 12 → 15° |
+| turns in Compress, 32 | 24 → 21 | 4 → 7 | 9 → 15° |
+| turns in Crouch, 32 | 24 → 22 | 4 → 6 | 10 → 16° |
+| straight in Compress, 32 / in Crouch, 2 | 27 → 29 / 2 → 1 | 3 → 1 / 0 → 1 | |
+| Snap, 34 | 2 → 3 | 28 → 27 | 11 → 12° |
+| standing tall, 62 | 21 → 34 | 35 → 22 | 14 → 16° |
+
+Before 2 s 12 → 9; 13 rides worse and 53 better; 17 newly last and 7 that lasted fall. By sea: Big 32 → 32 falls off balance, Medium 26 → 16, the test wave 10 → 10 and 6 → 6, so no group has more. The steady foam lets one more wave give the signal to stand (Big 3 wave 12); 8 of its 9 rides fall, 7 of them before 2 s. They are outside these counts.
+
+A first reading had 54 falls off balance: the lying board's job on the test wave was missing, and without it the tool calls every fall there the wave's.
+
+**Why the 13 are worse**
+
+- **Five on one wave, Big 2 wave 9** (Compress and standing tall to both sides, Snap left; 2.2 to 2.9 s). Recorded alone and ridden on the bench, which repeats the report's endings to 0.05 s. With the stick to the right in Compress he leans 29° where `on` leans 20°, at 8 m/s on 20° of face. Between 1.85 and 2.10 s the push on his feet falls from 1.19 to 0.80 body weights (`on` 1.03 → 0.90), and his weight reaches the edge of the soles (0.103 → 0.130 m). He can't hold the board on its rail with that: it rolls from 19° to flat in 0.15 s and he goes down on the inside. In Crouch the weight touches the same edge at 2.15 s, at 0.90 body weights, and the ride goes on to 8 s. In Compress neither the knees nor the rise change it; standing tall to the left the balance's own knees do (7.47 s), to the right hardly (2.57). The rule for his feet only keeps the plan from going deeper; nothing takes him out of the lean when he gets light at the edge.
+- **Big 3 wave 3, Crouch to the right** (2.18 s): the board runs off the face onto the flat at 12 m/s, the feet carry 1.85 body weights and a third of a second later 0.45, the weight goes to the edge of the soles and the board rolls back. With the balance's own knees the least is 0.92, and the 1 s turn lasts 7.07 s. With the one standing tall to the left on Big 2 wave 9 that makes two of the 13, outside Snap, that the still knees cost.
+- **Three Snap rides on the seas** (Big 2 wave 9 left, one of the five above; Big 3 wave 3 and 6 right): the knees that `balanceKnees=off` takes from today's balance, (b) below.
+- **Four on the test wave.** Compress and Crouch to the left turn to 77 and 89° along the wave and run out of speed; Crouch straight stands at 0.9 m/s at the end; Snap straight 3.67 for 4.07 s.
+- **Big 3 wave 13, standing tall to the left,** lasts as before, with 0.08 of reserve left for 0.25.
+
+**(b) ridden: it goes to the builder.** The report's 34 Snap rides with Snap's own knees, put into the report and judged by its tool: the three Snap regressions on the seas are gone, none comes (18 lines → 15, 13 rides → 10). Snap is then today's Snap: 3.38 s on average over the 28 on the seas, as with `on`, where still knees had 3.49; one ride fewer lasts (3 → 2), and over all 109 last, 65 fall off balance, Big 32 → 33. On the held seas 72 Snap rides: before 3 s `on` 19, still knees 21, free knees 19.
+
+Built as `claude/planned-lean` **6fa61c1fc**: 68 of 68 Snap rides (Big 1, Medium 3, Practice 2) are the prototype's in every field, and 180 of 180 turns, climbs and pumps in Compress with `on`, `plan` and `plan` with the gentle rise are those of 0c87b205f. Snap left on Big 2 wave 9 stays 0.25 s shorter (3.05 for 3.30 s); it loses the board there, so the tool doesn't count it.
+
+**(c) read: the knees stay still.** The pump decides it, on this wave as on the old one: the second press reaches both stances in 28 of 32 rides with still knees, in 2 with free ones and in none with `on`. For the record, free against still, turns and climbs: Crouch up after 8 s 30 for 19 and 41 for 37° round 1.5 s after the stick, but 29 for 20 falls by rule 9 and 38 for 37 before 3 s; Compress the same within 1 to 2 rides; standing tall 27 for 8 falls, and 25 for 34 of 72 up when steering.
+
+**So:** the port (6fa61c1fc) is right and goes on as a switch. It turns further in every stance, makes standing tall a stance one can steer in, and keeps the steering surfer up longer. By the owner's rule it does not pass in Compress and Crouch: the fixed test turns go too far round, 12 of 40 lasting rides run out of speed, and the report has 5 fewer lasting turns of 64. The question to the owner says so.
