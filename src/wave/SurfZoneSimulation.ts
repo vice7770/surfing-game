@@ -653,7 +653,7 @@ export interface SurfZoneConfig {
   bothHeld?: 'deeper';
   /**
    * `RideSessionOptions.waterPicture` (`docs/research/stability/water-picture/`): while a stance is held, the new rider's
-   * balance knows how the water answers a rolled board, and is asked for at most 45° of lean, less in Crouch and as it slows (`quick`: a cheaper trunk). The
+   * balance knows how the water answers a rolled board, and is asked for at most 45° of lean, less in Crouch and as it slows (`quick`: a cheaper trunk). Today's in Snap and riding straight under 8 m/s. The
    * `?waterPicture` dev switch, opt-in, to ride; online rooms pin it off.
    */
   waterPicture?: 'on' | 'quick';

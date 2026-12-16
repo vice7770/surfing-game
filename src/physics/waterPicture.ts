@@ -1,19 +1,28 @@
 /**
  * **The balance that knows how the water answers a rolled board** (the `?waterPicture=on|quick` dev switch;
- * `docs/research/stability/water-picture/BRIEF-2.md`, the evidence `docs/research/stability/recorded-sea/SEARCH.md` sections 9 to 19).
+ * `docs/research/stability/water-picture/BRIEF-2.md` and `BRIEF-3.md`, the evidence `docs/research/stability/recorded-sea/SEARCH.md` sections 9 to 19, 26 and 29).
  *
  * Two balances run side by side on every tick:
  * - **today's**, the `PredictiveController` as it ships;
- * - **the water's** (`WaterBalance`): the same weights, the braced legs in its picture, and what the picture leaves out of
+ * - **the water's** (`WaterBalance`): the same weights without the slow bias, the braced legs in its picture, and what the picture leaves out of
  *   the water (`waterLaw.ts`, a law for each stance) in its filter, its forecast and its aim. It reads its picture averaged over
  *   the speeds near the board's. Its gains are made again on each tick, by the balance's own rule and costs, for the picture with
  *   the law's slope at the aim. The lean it is asked is held to `waterLeanLimit`, less as the board slows.
  *   `quick` is the same with a cheaper trunk (`QUICK_COMMAND_SCALE`): it turns further and spends more speed.
+ *   It learns no bias: that push is there for what a balance can't explain, and it goes on for about a second after the miss that
+ *   taught it. On small waves it swung the surfer 13 degrees over to the other side after a 1 s turn.
  *
  * The command sent is today's, the water's, or a mix of the two, by the body's depth: the water's share is nothing up to
  * SHARE_FROM and all of it from SHARE_FULL, smooth between. It is over nothing only while a stance is held (Crouch,
  * Compress, Snap), and after one is let go until the body is back over SHARE_FROM: standing tall the knees give under load
  * and pass that depth for a moment, and the rider keeps today's balance there. Both balances are told the command that was sent.
+ *
+ * Two things take the water's share down again:
+ * - **Snap** is ridden by today's balance. It is an action, the board tilted and swung round with the legs, and no law was fitted to
+ *   it. Today's has the command as soon as Snap goes in, and the water's comes back over SNAP_BACK once it is let go.
+ * - **Riding straight**, today's balance has the command under STRAIGHT_FROM m/s and the water's from STRAIGHT_FULL: the water's
+ *   leans 1 to 4 degrees there, which a slow board can't hold. A surfer counts as turning from the stand on and at any lean
+ *   over TURN_FROM degrees, until STRAIGHT_AFTER s without one, and then less and less over STRAIGHT_OVER s.
  *
  * Whoever reads the controller reads today's balance, with its forecast and its command before the clamps mixed by the same
  * share. Its aim, its gains, its bias and `ahead`'s model stay today's own.
@@ -48,10 +57,20 @@ export function waterShare(depth: number): number {
   const s = Math.max(0, Math.min(1, (depth - SHARE_FROM) / (SHARE_FULL - SHARE_FROM)));
   return s * s * (3 - 2 * s);
 }
+/** The time after Snap is let go in which the water's balance comes back, s. */
+const SNAP_BACK = 0.5;
+/** Riding straight: the speeds through the water, m/s, between which the water's balance takes over; the speed is followed by a PACE_TICKS-th of the difference a tick. */
+const STRAIGHT_FROM = 8;
+const STRAIGHT_FULL = 10;
+const PACE_TICKS = 15;
+/** A surfer who leans, or is asked to, under TURN_FROM degrees isn't turning; from TURN_FULL he is wholly. */
+const TURN_FROM = 4;
+const TURN_FULL = 12;
+/** The time without any turning until he begins to count as riding straight, and the time that takes, s. */
+const STRAIGHT_AFTER = 1;
+const STRAIGHT_OVER = 0.5;
 
 const N = N_STATE;
-/** The estimate: the ten states and the two commands' slow bias. */
-const NE = N + 2;
 /**
  * The aim's way up from straight running: the lean goes on by at most AIM_BY, rad, and by half as much where that place can't be
  * solved, down to AIM_LEAST. A place is solved when a round of Newton's rule moves no state by AIM_SETTLED (it stops at AIM_STOP, or
@@ -71,15 +90,13 @@ const NEAR_WEIGHT = [1 / 16, 2 / 16, 3 / 16, 4 / 16, 3 / 16, 2 / 16, 1 / 16];
 const READ_TOP = 11;
 
 /**
- * What is read of a design on every tick, one matrix after the other, row after row: the model, its commands, the filter's gains, and a 1.
- * The estimate's own matrices are these again (its ten states are the model's, and each bias acts as its command and
- * stays as it is, by that 1, which the shares of a blend can leave a last digit off 1).
+ * What is read of a design on every tick, one matrix after the other, row after row: the model, its commands and the filter's gains.
+ * The estimate's own matrices are the model's: without a bias its ten states are all there is of it.
  */
 const PHI = 0;
 const GAMMA = PHI + N * N;
 const FILTER = GAMMA + N * 2;
-const STAYS = FILTER + NE * N_SENSE;
-const SIZE = STAYS + 1;
+const SIZE = FILTER + N * N_SENSE;
 
 /**
  * The designs of a set of weights, by their place in the schedule, with their own gains apart (they are seldom read), the delay's steps and
@@ -124,7 +141,7 @@ const made = new Float64Array(2 * N);
 const slope = new Float64Array(4 * N);
 const miss = new Float64Array(4);
 const drive = new Float64Array(4);
-const step = new Float64Array(NE);
+const step = new Float64Array(N);
 const innovation = new Float64Array(N_SENSE);
 const next = new Float64Array(N);
 const from = new Float64Array(N);
@@ -214,7 +231,7 @@ export class WaterBalance {
   readonly aim = { x: new Float64Array(N), u: new Float64Array(2) };
   readonly raw = new Float64Array(2);
   readonly sent = new Float64Array(2);
-  private readonly estimate = new Float64Array(NE);
+  private readonly estimate = new Float64Array(N);
   /** The senses and the commands sent, newest last, at most the delay's steps and one of each. */
   private readonly senses: number[][] = [];
   private readonly commands: number[][] = [];
@@ -226,6 +243,7 @@ export class WaterBalance {
   private rail = 0;
 
   constructor(readonly weights: DesignWeights) {
+    if (weights.bias.length > 0) throw new Error('waterPicture: the water\'s balance learns no bias');
     this.stateCost = weights.stateScale.map((s) => CONTROL_STEP / (s * s));
     while (this.stateCost.length < N) this.stateCost.push(0);
     this.commandCost = weights.commandScale.map((s) => (weights.rho * CONTROL_STEP) / s ** 2);
@@ -283,7 +301,7 @@ export class WaterBalance {
     const at = place(speed, depth, rail);
     if (!t.made[at]) {
       const d = scheduledDesign(speed, SCHEDULE_DEPTHS_DEEP[depth], SCHEDULE_RAILS[rail], this.weights);
-      t.made[at] = Float64Array.from([...d.phi.flat(), ...d.gamma.flat(), ...d.l.flat(), 1]);
+      t.made[at] = Float64Array.from([...d.phi.flat(), ...d.gamma.flat(), ...d.l.flat()]);
       t.gains[at] = Float64Array.from(d.k.flat());
     }
     return at;
@@ -342,19 +360,15 @@ export class WaterBalance {
       const g1 = design[GAMMA + i * 2 + 1];
       let s = g0 * u0 + g1 * u1;
       for (let j = 0; j < N; j += 1) s += design[PHI + i * N + j] * e[j];
-      s += g0 * e[N];
-      s += g1 * e[N + 1];
       step[i] = s;
     }
-    step[N] = design[STAYS] * e[N];
-    step[N + 1] = design[STAYS] * e[N + 1];
     for (let q = 0; q < 4; q += 1) step[LAW_STATES[q]] += miss[q];
     for (let i = 0; i < N_SENSE; i += 1) {
       let s = sensed[i];
-      for (let j = 0; j < NE; j += 1) s -= t.senses[i * NE + j] * step[j];
+      for (let j = 0; j < N; j += 1) s -= t.senses[i * N + j] * step[j];
       innovation[i] = s;
     }
-    for (let i = 0; i < NE; i += 1) {
+    for (let i = 0; i < N; i += 1) {
       let s = step[i];
       for (let j = 0; j < N_SENSE; j += 1) s += design[FILTER + i * N_SENSE + j] * innovation[j];
       e[i] = s;
@@ -371,7 +385,7 @@ export class WaterBalance {
     model(true);
     if (!flatGains(phi, gamma, this.stateCost, this.commandCost, made)) this.smoothed(speed, this.depth, this.rail, made, true);
     for (let q = 0; q < 2; q += 1) {
-      let s = this.aim.u[q] - this.estimate[N + q];
+      let s = this.aim.u[q];
       for (let j = 0; j < N; j += 1) s -= made[q * N + j] * (this.predicted[j] - this.aim.x[j]);
       if (planned[q] !== 0) s += planned[q];
       if (!Number.isNaN(held[q])) s = held[q];
@@ -394,13 +408,11 @@ export class WaterBalance {
     const late = this.table().steps;
     const e = this.estimate;
     const x = this.predicted;
-    const b0 = e[N];
-    const b1 = e[N + 1];
     for (let i = 0; i < N; i += 1) x[i] = e[i];
     for (let k = 0; k < late; k += 1) {
       const c = this.commands.length >= late - k ? this.commands[this.commands.length - (late - k)] : undefined;
-      const u0 = (c ? c[0] : 0) + b0;
-      const u1 = (c ? c[1] : 0) + b1;
+      const u0 = c ? c[0] : 0;
+      const u1 = c ? c[1] : 0;
       waterMiss(law, x, speed, miss);
       for (let i = 0; i < N; i += 1) {
         let s = gamma[i * 2] * u0 + gamma[i * 2 + 1] * u1;
@@ -473,10 +485,19 @@ export class WaterPictureController extends PredictiveController {
   readonly water: WaterBalance;
   /** Whether the player holds a stance (Crouch, Compress or Snap) now; the rider sets it before each tick. */
   stanceHeld = false;
+  /** How far Snap is held now, 0–1; the rider sets it with `stanceHeld`. */
+  snapping = 0;
   /** The water's share of the last tick's command, 0–1. */
   share = 0;
   /** A stance is held, or the body is still on its way up from one. */
   private down = false;
+  /** What is left of Snap, 0–1. */
+  private carve = 0;
+  /** The speed through the water, followed, m/s; NaN before the first tick. */
+  private pace = Number.NaN;
+  /** The time without any turning, s, and how far the surfer counts as turning, 0–1. */
+  private still = 0;
+  private turning = 1;
   /** A balance like the water's that no rider has, for `getReady`. */
   private rehearsal?: WaterBalance;
 
@@ -487,8 +508,7 @@ export class WaterPictureController extends PredictiveController {
     super(weights, turn);
     const own = weights ?? DEFAULT_WEIGHTS;
     for (const k of NOT_WITH) if (own[k]) throw new Error(`waterPicture: the balance has ${k} on`);
-    if (own.bias.length !== 2) throw new Error('waterPicture: the balance has no bias');
-    this.water = new WaterBalance({ ...own, twistLegs: 'braced', ...(value === 'quick' ? { commandScale: [...QUICK_COMMAND_SCALE] } : {}), ...(legDamp > 0 ? { twistLegDamp: legDamp } : {}) });
+    this.water = new WaterBalance({ ...own, twistLegs: 'braced', bias: [], ...(value === 'quick' ? { commandScale: [...QUICK_COMMAND_SCALE] } : {}), ...(legDamp > 0 ? { twistLegDamp: legDamp } : {}) });
   }
 
   override reset(): void {
@@ -496,6 +516,25 @@ export class WaterPictureController extends PredictiveController {
     this.water.reset();
     this.down = false;
     this.share = 0;
+    this.carve = 0;
+    this.pace = Number.NaN;
+    this.still = 0;
+    this.turning = 1;
+  }
+
+  /** What Snap leaves of the water's share on this tick, 0–1. */
+  private besideSnap(): number {
+    this.carve = Math.max(this.snapping, this.carve - CONTROL_STEP / SNAP_BACK);
+    return 1 - this.carve;
+  }
+  /** What riding straight leaves of it, at a speed through the water, m/s, and a lean asked, rad. It reads the last tick's forecast. */
+  private besideStraight(speed: number, bankAsked: number): number {
+    this.pace = Number.isNaN(this.pace) ? speed : this.pace + (speed - this.pace) / PACE_TICKS;
+    const lean = this.ticks > 0 ? this.predicted[2] : 0;
+    const now = part(Math.max(Math.abs(bankAsked), Math.abs(lean)) * DEG, TURN_FROM, TURN_FULL);
+    this.still = now > 0 ? 0 : this.still + CONTROL_STEP;
+    this.turning = this.still < STRAIGHT_AFTER ? Math.max(this.turning, now) : Math.max(this.turning - CONTROL_STEP / STRAIGHT_OVER, now);
+    return this.turning + (1 - this.turning) * part(this.pace, STRAIGHT_FROM, STRAIGHT_FULL);
   }
 
   /**
@@ -520,7 +559,9 @@ export class WaterPictureController extends PredictiveController {
   override tick(sense: readonly number[], speed: number, depth: number, bankAsked: number, twistAsked: number, limits: ControlLimits, rail = 0): readonly number[] {
     if (this.stanceHeld) this.down = true;
     else if (depth < SHARE_FROM) this.down = false;
-    const w = this.down ? waterShare(depth) : 0;
+    let w = this.down ? waterShare(depth) : 0;
+    w *= this.besideSnap();
+    w *= this.besideStraight(speed, bankAsked);
     this.share = w;
     super.tick(sense, speed, depth, bankAsked, twistAsked, limits, rail);
     const water = this.water;

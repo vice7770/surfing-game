@@ -2278,11 +2278,11 @@ export interface AttachedRiderOptions {
    */
   bothHeld?: 'deeper';
   /**
-   * **The balance that knows the water** (`?waterPicture=on|quick`; `docs/research/stability/water-picture/BRIEF-2.md`; made for
+   * **The balance that knows the water** (`?waterPicture=on|quick`; `docs/research/stability/water-picture/BRIEF-3.md`; made for
    * the owner's "compress balance and turning speed need work", 2026-12-15): while a stance is held, a second balance beside
    * today's, which has the braced legs (`legTwist: 'braced'`) and the water's answer to a rolled board in its picture, its
    * gains made again for it, and at most 45° of lean asked of it, less in Crouch and as the board slows. `quick`: its trunk is
-   * cheaper, so it turns further and spends more speed. Standing tall the command is today's balance's alone
+   * cheaper, so it turns further and spends more speed. Standing tall, in Snap, and riding straight under 8 m/s the command is today's balance's alone
    * (`waterPicture.ts`, `WaterPictureController`). The stick, the lean's pace, the other costs, the filter's gains, the delay, the
    * muscles and every bound are unchanged. Opt-in, off by default, pinned off for online rooms; the new rider only.
    */
@@ -3156,7 +3156,7 @@ export class AttachedRider {
    */
   private readonly predictive: boolean;
   readonly predictor: PredictiveController;
-  /** `waterPicture`: the same controller as `predictor`, told before each tick whether a stance is held; undefined by default. */
+  /** `waterPicture`: the same controller as `predictor`, told before each tick whether a stance is held, and Snap; undefined by default. */
   private readonly waterBalance?: WaterPictureController;
   private readonly leanPace: number;
   private readonly rateSense: 'canal' | 'difference';
@@ -5181,8 +5181,8 @@ export class AttachedRider {
       if (this.edgeLevels) leanIn = this.edgeLean(leanIn, twistIn);
       // Step 3.8p (`boardFirst`): inside the reversal's window, the hips' (and the feet's) commands held the new way.
       if (this.boardFirst) this.boardFirstTick(turn, roll, range, Math.min(TWIST_BODY_TORQUE, grip));
-      // `waterPicture`: whether a stance is held (Crouch, Compress, Snap), for its share of the command. Off, nothing runs here.
-      if (this.waterBalance) this.waterBalance.stanceHeld = this.heldDepth > 0;
+      // `waterPicture`: whether a stance is held (Crouch, Compress, Snap), and how far Snap is, for its share of the command. Off, nothing runs here.
+      if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; }
       const u =this.turnFirstMode !== undefined
         ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, firstOn && this.turnFirstMode === 'on' ? -(HAND_BEND * this.handBend * HOLD_BANK) : -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn,
           { active: firstOn, felt: -this.feltLean, tilt: -this.tiltAsked, railCap: this.railCap })

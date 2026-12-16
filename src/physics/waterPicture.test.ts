@@ -1,5 +1,5 @@
 /**
- * **The balance that knows the water** (`?waterPicture=on|quick`; `docs/research/stability/water-picture/BRIEF-2.md`).
+ * **The balance that knows the water** (`?waterPicture=on|quick`; `docs/research/stability/water-picture/BRIEF-2.md`, `BRIEF-3.md`).
  *
  * - C0: without the switch the rider's balance is the plain controller; with it, standing tall, the ride is today's in every digit.
  * - The law: its weights are the fit's, and at any speed and depth its weights, terms, sum and slope are the bench's (`recorded-sea/curved.ts`).
@@ -8,6 +8,7 @@
  * - The gains: `flatGains` is `dlqr`, digit for digit.
  * - The port: the pair of balances sends what the bench's pair (`recorded-sea/policy.ts`) sends, digit for digit.
  * - The share: at depths 0, 0.05, 0.12, 0.19 and 0.30 m, and only while a stance is held or the body is on its way up from one.
+ * - Snap and riding straight: how each takes the share down and gives it back, and the first tick, and a reset in the middle.
  * - C3: the mirrored state gives the mirrored command. C4: a finite, bounded aim everywhere the rider can be.
  */
 import { readFileSync } from 'node:fs';
@@ -36,8 +37,8 @@ const HIS: AttachedRiderOptions = {
 const WEIGHTS = { ...DEFAULT_WEIGHTS, riderBody: 'two', plantFloor: 6, railRows: 'G12b' } as DesignWeights;
 const LIMITS = { ankle: 0.25, twist: 40 };
 /** The bench's own two settings. */
-const ARMS = JSON.parse(readFileSync('docs/research/stability/recorded-sea/pause/final.json', 'utf8')) as Record<'H1' | 'H1k', Policy & { curved: Curved }>;
-const ARM = { on: ARMS.H1, quick: ARMS.H1k };
+const ARMS = JSON.parse(readFileSync('docs/research/stability/recorded-sea/pause/final.json', 'utf8')) as Record<'B0ta' | 'B0kta', Policy & { curved: Curved }>;
+const ARM = { on: ARMS.B0ta, quick: ARMS.B0kta };
 const VALUES = ['on', 'quick'] as const;
 
 /** Numbers from a fixed seed, 0–1. */
@@ -108,16 +109,16 @@ describe('what the water\'s balance is asked and reads', () => {
       for (const [speed, depth, rail] of [[3, 0.3, 12], [5.8, 0.3, 12], [7.3, 0.195, 5], [9, 0.25, 0], [10.2, 0.12, 12], [11.7, 0, 3], [15, 0.45, 12], [8.1234, 0.2711, 7.77]]) {
         const d = smoothed((s) => bench.blend(s, depth, deg(rail)), speed);
         const name = `${v} ${speed} ${depth} ${rail}`;
-        const out = new Float64Array(205);
+        const out = new Float64Array(190);
         own.smoothed(speed, depth, deg(rail), out);
-        expect(digits(out), name).toEqual(digits([d.phi, d.gamma, d.l, [[d.phiE[10][10]]]].flat(2)));
+        expect(digits(out), name).toEqual(digits([d.phi, d.gamma, d.l].flat(2)));
         const gains = new Float64Array(20);
         own.smoothed(speed, depth, deg(rail), gains, true);
         expect(digits(gains), name).toEqual(digits(d.k.flat()));
-        // The estimate's matrices are the model's again, with each bias acting as its command: the filter's step is worked out from that.
-        const held = [[...new Array(10).fill(0), out[204], 0], [...new Array(10).fill(0), 0, out[204]]];
-        expect(d.phiE).toEqual([...d.phi.map((row: number[], i: number) => [...row, ...d.gamma[i]]), ...held]);
-        expect(d.gammaE).toEqual([...d.gamma, [0, 0], [0, 0]]);
+        // The estimate's matrices are the model's again: the filter's step is worked out from that.
+        expect(d.phiE).toEqual(d.phi);
+        expect(d.gammaE).toEqual(d.gamma);
+        expect(d.bias).toBe(false);
       }
     }
   });
@@ -151,7 +152,7 @@ describe('the gains, quick', () => {
 });
 
 /** A tick's inputs: a rider that leans, turns and settles, the same for every balance it is given to. */
-interface Tick { sense: number[]; speed: number; depth: number; bank: number; twist: number; rail: number; held: boolean }
+interface Tick { sense: number[]; speed: number; depth: number; bank: number; twist: number; rail: number; held: boolean; snap?: number }
 function ticks(count: number, side = 1, depthAt: (n: number) => number = () => 0.3): Tick[] {
   const out: Tick[] = [];
   for (let n = 0; n < count; n += 1) {
@@ -169,7 +170,7 @@ function ticks(count: number, side = 1, depthAt: (n: number) => number = () => 0
 }
 function run(c: PredictiveController, list: Tick[]): { sent: number[]; raw: number[]; predicted: number[] }[] {
   return list.map((k) => {
-    if (c instanceof WaterPictureController) c.stanceHeld = k.held;
+    if (c instanceof WaterPictureController) { c.stanceHeld = k.held; c.snapping = k.snap ?? 0; }
     c.tick(k.sense, k.speed, k.depth, k.bank, k.twist, LIMITS, k.rail);
     return { sent: digits(c.sent), raw: digits(c.raw), predicted: digits(c.predicted) };
   });
@@ -179,11 +180,18 @@ describe('the two balances side by side', () => {
   it("send the bench's commands, forecast and raw commands in every digit, through a press and a let-go", () => {
     // Down from tall to Compress, held, let go, up again: the knees pass every depth while a stance is held and after.
     const depthAt = (n: number): number => 0.3 * Math.max(0, Math.min(1, (n - 20) / 15, (200 - n) / 25));
-    const list = ticks(260, 1, depthAt).map((k, n) => ({ ...k, held: n >= 20 && n < 175 }));
-    for (const name of VALUES) {
-      const rider: Any = { predictor: new PredictiveController(WEIGHTS), heldDepth: 0 };
+    const depthAt2 = (n: number): number => 0.3 * Math.max(0, Math.min(1, (n - 10) / 15, (520 - n) / 25));
+    const press: Tick[] = ticks(260, 1, depthAt).map((k, n) => ({ ...k, held: n >= 20 && n < 175 }));
+    // The same, slower and at less and less lean, upright from 3 s on, with Snap in and out: every part of the share moves.
+    const calm = ticks(520, 1, depthAt2).map((k, n) => {
+      const less = n < 180 ? 1 - n / 180 : n > 430 ? 0.6 : 0;
+      return { ...k, sense: k.sense.map((v) => less * v), bank: less * k.bank, speed: 8.6 + 1.4 * Math.cos(n / 60), held: n >= 10 && n < 500, snap: n >= 60 && n < 75 ? 1 : n >= 250 && n < 290 ? 0.6 : 0 };
+    });
+    for (const name of VALUES) for (const list of [press, calm]) {
+      const rider: Any = { predictor: new PredictiveController(WEIGHTS), heldDepth: 0, snapping: 0 };
       attachPolicy(rider, ARM[name]);
-      const bench = list.map((k) => {
+      const bench = list.map((k: Tick) => {
+        rider.snapping = k.snap ?? 0;
         rider.heldDepth = k.held ? 0.3 : 0;
         rider.predictor.tick(k.sense, k.speed, k.depth, k.bank, k.twist, LIMITS, k.rail);
         return { sent: digits(rider.predictor.sent), raw: digits(rider.predictor.raw), predicted: digits(rider.predictor.predicted) };
@@ -227,12 +235,77 @@ describe('the two balances side by side', () => {
     expect(s.slice(5)).toEqual([0, 0]);
   });
 
-  it('forget everything at a reset', () => {
-    const list = ticks(90);
+  /** A tick in Compress at a speed, m/s, a lean asked, deg, and Snap's share; the senses upright unless given. The share of the water's balance after it. */
+  const share = (c: WaterPictureController, speed: number, lean: number, snap = 0): number => {
+    run(c, [{ sense: new Array(9).fill(0), speed, depth: 0.3, bank: deg(lean), twist: 0, rail: 0, held: true, snap }]);
+    return c.share;
+  };
+  const times = <T>(count: number, what: (n: number) => T): T[] => Array.from({ length: count }, (_, n) => what(n));
+
+  it("leave Snap to today's balance at once, and give the water's back over half a second", () => {
     const c = new WaterPictureController(WEIGHTS, 'tan', 'on');
-    const first = run(c, list);
-    c.reset();
-    expect(run(c, list)).toEqual(first);
+    expect(times(5, () => share(c, 11, 20))).toEqual([1, 1, 1, 1, 1]);
+    expect(times(3, () => share(c, 11, 20, 1))).toEqual([0, 0, 0]);
+    const back = times(31, () => share(c, 11, 20));
+    back.slice(0, 30).forEach((w, n) => expect(w, `${n}`).toBeCloseTo((n + 1) / 30, 9));
+    expect(back[30]).toBe(1);
+    // Half of Snap leaves half; while it is on its way out, the larger of the two counts.
+    expect(share(c, 11, 20, 0.5)).toBeCloseTo(0.5, 12);
+    expect(share(c, 11, 20, 1)).toBe(0);
+    expect(share(c, 11, 20, 0.5)).toBeCloseTo(1 / 30, 12);
+  });
+
+  it("send today's command untouched while Snap is held", () => {
+    const c = new WaterPictureController(WEIGHTS, 'tan', 'on');
+    const list = ticks(120).map((k) => ({ ...k, snap: 1 }));
+    expect(run(c, list)).toEqual(run(new PredictiveController(WEIGHTS), list));
+  });
+
+  it('wait a second without any turning, then leave a slow board that rides straight to today\'s over half a second', () => {
+    for (const [speed, least] of [[6, 0], [8, 0], [9, 0.5], [10, 1], [13, 1]]) {
+      const c = new WaterPictureController(WEIGHTS, 'tan', 'on');
+      // The stand itself counts as a turn: the whole share from the first tick, at any speed.
+      const all = times(100, () => share(c, speed, 0));
+      const from = all.findIndex((w) => w < 1);
+      expect(from, `${speed} m/s`).toBe(least === 1 ? -1 : 59 + (all[59] === 1 ? 1 : 0));
+      if (least < 1) all.slice(from, from + 30).forEach((w, n) => expect(w).toBeCloseTo(1 - ((n + 1) / 30) * (1 - least), 9));
+      expect(all[99]).toBeCloseTo(least, 12);
+    }
+  });
+
+  it('count a lean over 4 degrees as turning, wholly from 12: no more of it than there is', () => {
+    for (const [lean, least] of [[3, 0], [4, 0], [8, 0.5], [12, 1], [20, 1], [-8, 0.5]]) {
+      const c = new WaterPictureController(WEIGHTS, 'tan', 'on');
+      times(120, () => share(c, 6, 0));
+      expect(c.share).toBe(0);
+      // From riding straight, a lean brings the water's balance in on that tick, as far as it goes.
+      expect(share(c, 6, lean), `${lean} deg`).toBeCloseTo(least, 9);
+      // Held, it stays there.
+      const held = times(90, () => share(c, 6, lean));
+      if (lean !== 3 && lean !== 4) for (const w of held) expect(w).toBeGreaterThanOrEqual(least - 1e-9);
+    }
+  });
+
+  it("follow the speed by a fifteenth of the difference a tick, from the first tick's own", () => {
+    const c = new WaterPictureController(WEIGHTS, 'tan', 'on');
+    times(120, () => share(c, 8, 0));
+    let pace = 8;
+    for (const w of times(20, () => share(c, 10, 0))) { pace += (10 - pace) / 15; expect(w).toBeCloseTo((pace - 8) / 2, 9); }
+    expect(share(new WaterPictureController(WEIGHTS, 'tan', 'on'), 8, 0)).toBe(1);
+  });
+
+  it('forget everything at a reset, in the middle of a turn, of Snap, of its way back, of the wait and of riding straight', () => {
+    const list = ticks(90);
+    const first = run(new WaterPictureController(WEIGHTS, 'tan', 'on'), list);
+    const calm = ticks(130).map((k) => ({ ...k, sense: k.sense.map(() => 0), bank: 0, speed: 6 }));
+    const calmFirst = run(new WaterPictureController(WEIGHTS, 'tan', 'on'), calm);
+    const before: Tick[][] = [list, [...list, { ...list[60], snap: 1 }], [...list, { ...list[60], snap: 1 }, ...list.slice(0, 8)], calm.slice(0, 40), calm];
+    for (const b of before) for (const [then, want] of [[list, first], [calm, calmFirst]] as const) {
+      const c = new WaterPictureController(WEIGHTS, 'tan', 'on');
+      run(c, b);
+      c.reset();
+      expect(run(c, then)).toEqual(want);
+    }
   });
 
   it('are refused with a part of the balance the law was not fitted with', () => {
@@ -319,7 +392,7 @@ describe('the rider with the switch', () => {
     const on: Any = balance({ waterPicture: 'on' });
     expect(on).toBeInstanceOf(WaterPictureController);
     expect(on.weights).toEqual((balance({}) as Any).weights);
-    expect(on.water.weights).toEqual((balance({ twistPicture: 'on' }) as Any).weights);
+    expect(on.water.weights).toEqual({ ...(balance({ twistPicture: 'on' }) as Any).weights, bias: [] });
     expect((balance({ waterPicture: 'quick' }) as Any).water.weights).toEqual({ ...on.water.weights, commandScale: [0.09, 45] });
     expect(new AttachedRider(shape, { phase: 'standing', waterPicture: 'on', rider: undefined }).predictor.constructor).toBe(PredictiveController);
   });
@@ -335,28 +408,28 @@ describe('the rider with the switch', () => {
     }
   });
 
-  it('gives Snap the water\'s balance, and at most its own limit of the lean Snap asks', () => {
-    const lean: number[] = [];
-    const share: number[] = [];
+  it("rides Snap with today's balance, in every digit, and gives the water's back after it", () => {
+    const snap = (t: number): object => ({ snap: t >= 0.5 && t < 1.2 ? 1 : 0 });
+    const off = ride(HIS, snap);
+    expect(off.frames.length).toBeGreaterThan(60);
+    for (const waterPicture of VALUES) expect(ride({ ...HIS, waterPicture }, snap).frames.slice(0, 72)).toEqual(off.frames.slice(0, 72));
+    // Snap in the middle of Compress: the share goes to nothing on that tick and comes back in half a second.
+    const shares: number[] = [];
     const board = new BoardBody();
     board.place(new Vector3(0, board.shape.centerOfMass.y, 0), new Quaternion(), new Vector3(0, 0, 11));
     const rider = new AttachedRider(board.shape, { phase: 'standing', ...HIS, waterPicture: 'on' });
-    const inner: Any = rider;
     board.attach(rider);
     const water = new PlaneWater();
-    for (let n = 0; n < 90 && rider.attached; n += 1) {
-      Object.assign(rider, { steer: n >= 30 ? 1 : 0, snap: n >= 30 ? 1 : 0 });
+    for (let n = 0; n < 75 && rider.attached; n += 1) {
+      Object.assign(rider, { compress: n >= 5 ? 1 : 0, snap: n >= 30 && n < 36 ? 1 : 0 });
       board.step(STEP, water);
-      share.push(inner.predictor.share);
-      lean.push(inner.leanAsked);
+      shares.push((rider as Any).predictor.share);
     }
-    expect(Math.max(...share.slice(0, 30))).toBe(0);
-    expect(Math.max(...share)).toBe(1);
-    // The stick's own ask still runs to 50 degrees; the water's balance is asked for 45 of them at most.
-    expect(Math.max(...lean.map(Math.abs))).toBeGreaterThan(deg(45));
-    const aim = Math.abs(inner.predictor.water.aim.x[2]);
-    expect(aim).toBeGreaterThan(deg(30));
-    expect(aim).toBeLessThanOrEqual(deg(45));
-    expect(Math.abs(inner.predictor.reference.x[2])).toBeGreaterThan(deg(45));
+    expect(shares[29]).toBeGreaterThan(0.5);
+    expect(shares.slice(30, 36)).toEqual(new Array(6).fill(0));
+    expect(shares[36]).toBeGreaterThan(0);
+    expect(shares[36]).toBeLessThan(0.1);
+    // All of it but what riding straight under 10 m/s has taken by then.
+    expect(shares[64]).toBeGreaterThan(0.85);
   });
 });
