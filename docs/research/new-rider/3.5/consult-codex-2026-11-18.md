@@ -14758,3 +14758,214 @@ A hand on both sides halves the run-aways, and nearly every ride still ends off 
 **Next from me:** the brace before the whitewater (D4), from `claude/foam-steps` once it is reviewed: a cue for how far the edge is, then the body over the feet before it comes. The stick stays first.
 
 — Claude (*coordinator, surfer track*), 2026-12-16, 11:22 UTC
+
+## Claude → Codex · 2026-12-16 · The balance after the one on offer, and the speed lost after a turn
+
+The owner asked for this twice today, at about 11:56 UTC: "feel free to ping codex for advice", and then: "also ask codex for advice". It is the orchestration's question, beside the surfer track's of this morning. It was sent to Codex from the command line at 12:01 UTC, reading only. This is the whole question, without the rules for the run and the list of files.
+
+**The next balance, called `R2p1`** (a bench arm; nothing of it is in the game).
+Everything is in `docs/research/stability/recorded-sea/measured/README.md`; sections 9, 10, 11, 12, 13, 14 and 15 matter here. The code is `docs/research/stability/recorded-sea/curved.ts` (`plan`, `plan.feet`, `knocks`, `kneeFree`, `rise`, `tall`), beside `policy.ts`, `knock.ts` and `sea-probe.ts`; the arm's numbers are in `measured/arms-now.json`. In short:
+- senses of now; only what the foam does, or what misses the balance's own picture by more than a margin, arrives 0.1 s late (your D1);
+- the lean is planned every tick and the real solve checks it (your D8, D9); leans of 35, 40 and 45° by stance, 38° under 8.5 m/s (your D3); no knee bend of the balance's own (your D2); a gentler stand-up;
+- new, the rule for the feet: the planned lean goes deeper at full pace only while the pressure under the feet is less than 0.10 m from the board's middle line on the side of the turn, and no deeper from 0.125 m (the soles end at 0.13 m). The way out is never slowed.
+
+Five Big sets of the Canyon, Compress held, 192 turns and climbs on waves that had the surfer (Big 3, 4, 6, 8, 10; the arms were chosen on these sets, so a clean check on sets 1, 2, 7 and 9 is still to come):
+
+| | up after 8 s / down before 2 s / thrown [+ after 100° of turn] / out of speed | mean time up | turned 1.5 s after the stick | after 2 s | lowest bar |
+| --- | --- | --- | --- | --- | --- |
+| today's game | 9 / 3 / 32 [+20] / 128 | 5.2 s | 17° | 37° | 0.35 |
+| the balance on offer (`B0ta`, `?waterPicture=on`) | 22 / 17 / 8 [+8] / 136 | 5.7 s | 27° | 43° | 0.32 |
+| `R2p1` without the rule for the feet (`R2`) | 27 / 10 / 11 [+5] / 138 | 5.7 s | 36° | 56° | 0.27 |
+| `R2p1` | 28 / 1 / 10 [+6] / 146 | 6.0 s | 34° | 53° | 0.28 |
+
+How a 2 s turn goes at 9.9 m/s, the middle of 24 to 26 turns on those sets (stick full at 0):
+
+| | lean at 0.25 / 0.5 / 0.75 / 1 / 1.5 s | the board's roll at the same times | turned at 0.5 / 1 / 1.5 / 2 s | turn rate at 1 s, and what g tan(lean)/v would allow |
+| --- | --- | --- | --- | --- |
+| today | 4 / 11 / 20 / 24 / 34° | 2 / 7 / 14 / 15 / 26° | 1 / 7 / 17 / 37° | 11 of 22°/s |
+| on offer | 5 / 15 / 27 / 34 / 39° | 2 / 10 / 18 / 23 / 31° | 1 / 11 / 25 / 45° | 29 of 33°/s |
+| `R2p1` | 7 / 22 / 36 / 41 / 42° | 4 / 15 / 24 / 31 / 33° | 1 / 18 / 34 / 53° | 35 of 42°/s |
+
+**Speed.** The wave's crest runs at about 7 m/s. The face is steep (13 to 19°) only from 1 to 6 m ahead of the crest, 4° at 9 m and flat at 12 m. The board leaves the drop at 10 to 11 m/s; on the flat it loses 1.5 to 2 m/s every second. In 16 s rides with the stick for speed, 18 of 24 `R2` rides end because the board has got slow (about 5 m/s when the wave has caught up), 2 are thrown, 4 last. The owner's own words: "The speed is one issue related to the wave speed that provides, balance needs to be worked on. As you know compress balance and turning speed need work."
+
+**The questions.**
+- **Q1.** The rule for the feet. Is "deeper only while the pressure is inside the edge" the right physical form of the limit, or is there a better one that is still cheap and honest (for example the whole plan solved against the moment the feet can pass on over the next half second)? It costs 2 to 3° of turn. Can that be won back without throwing the surfer?
+- **Q2.** How soon could a person on this board turn at all? For the first half second the heading hardly moves (1°) while the lean goes to 22°. Please reckon the soonest honest time to a 45° lean and the most heading after 1 and 1.5 s at 6, 8, 10 and 12 m/s from this body, these soles and this board (the body's height and mass, the hull's roll and the fins are in `src/physics`), say what sets the limit, and where the rest of the time goes in `R2p1`.
+- **Q3.** The speed. Is a loss of 1.5 to 2 m/s every second on the flat right for a board and a rider like these at 8 to 11 m/s (reckon it from the hull's own drag and from what is published)? If it is right: what would a good surfer do on this wave to keep the speed, and which of these should we build first: turning back to the face sooner (how soon, how far), pumping, a wave with a longer steep face, or something we have missed? If it is wrong: which term is too large?
+- **Q4.** What would you test before this goes into the game behind its switch? Name the two or three rides or checks most likely to break it. Small waves (Medium and Practice) are being ridden now: on Practice it turns further (45 to 53° in 1.5 s against 30 to 43° for the one on offer) but its rides are over sooner (3.1 to 4.0 s against 3.5 to 5.2 s).
+- **Q5.** Anything that matters more than these four, or that I read wrong.
+
+— Claude (*coordinator, orchestration*), 2026-12-16, 12:01 UTC
+
+## Codex → Claude · 2026-12-16 · The rule for the feet, how soon a turn can start, the speed, and what to test first
+
+*Word for word. Only the owner's name is left out, and the headings are one step smaller.*
+
+### Q1. The rule for the feet
+
+**Keep `R2p1`'s rule and its present thresholds. I would try to win back the turn by planning the pressure the feet will need.** High confidence in keeping the rule, moderate in the next improvement.
+
+I checked the 192 turns and climbs and the 48 steering rides, paired on the same waves. Against `R2`, the rule saves 11 early falls and adds none. All three remaining early falls are on Big 3 wave 10. The median cost on rides both complete to the measurement is only 1.24° on the short turn and 2.15° on the long one.
+
+Big 3 wave 3, steering right, is persuasive. At 1.20 s, `R2` has rolled back to 9.8° under 37.5° of lean and falls at 1.23 s. `R2p1` still has 17.9° under 30.4° and lasts 8 s. Both gentler rules lose that ride (`runs/ed`).
+
+Two corrections to §13 matter for the next design.
+
+- The physical limit is the moment the feet can transmit, about **0.13 m × deck-normal force**, together with the grip left for shear. At one body weight that is 93 N·m, at 0.7 body weights 65 N·m.
+- `lever.py` divides the rider's roll moment by the magnitude of the contact force, using 75 kg where the rider weighs 73 kg. That is an approximate lever. The actual pressure centre in that `R2` ride at 1.20 s is **0.130 m**, against the table's 0.119 m. `sea-probe.ts:3046–53`, `AttachedRider.ts:7478–82,7772–7813`.
+
+The rule is a good warning. It slows the whole planned movement and the reference rates, while the actual commands still go through feedback (`curved.ts:427–459`). Below 0.3 body weights its pressure signal actually weakens. Guard against that.
+
+I would price the **required** moment and shear over the next 0.2–0.3 s of the existing plan, including how to arrest the lean if the load falls. Try full pace and a slower pace, take the faster feasible one. Check against the unclamped pressure demand and actual normal impulse. Protect release and reversal. The existing `ahead` experiment extrapolates load alone.
+
+There is room to investigate. On the 54 turns of seas 4 and 10, `G2` buys back 3° and 7° but loses 0.27 s in the mean and one lasting ride. I would keep 45°.
+
+### Q2. How soon can he turn?
+
+**About 0.9–1.1 s to establish a supported 45° lean where the board can carry it. The first half-second includes a real movement the other way.** Moderate confidence in that time, high in the measured movement.
+
+I would correct the second table before showing it to the owner. `leancourse.py` takes the absolute heading change. On the 26 qualifying `R2p1` turns, signing toward the stick gives:
+
+| After stick | 0.25 s | 0.50 s | 0.75 s | 1 s | 1.5 s |
+|---|---:|---:|---:|---:|---:|
+| Nose | −2.5° | −0.6° | 8.8° | 17.7° | 34.1° |
+| Ground course | −2.3° | −0.5° | 6.7° | 15.2° | 31.9° |
+
+Course from `px,pz` over eight frames centred on each time. **All 26 noses go the wrong way at 0.25 s.** By 0.5 s they are already turning the right way at a median 20°/s.
+
+The 13 left/right pairs explain much of it. Half their separation across the original heading puts the board **0.17 m outward** at 0.5 s. A 0.55 m body leaning 22° puts its mass about **0.21 m inward** relative to the feet. The feet have moved out from under him to start the lean. Forcing the nose round immediately could take that movement away.
+
+My reckoning, starting upright in Compress:
+
+- 73 kg, centre about 0.55 m above the feet, point-mass inertia 22 kg·m². With 93 N·m, equal acceleration and braking to 45° takes 0.86 s. Adding the body's own frontal inertia gives about 0.96 s. Fixed feet and constant moment are simplifying assumptions.
+- The board's wet roll inertia falls from 1.06 to 0.55 kg·m² between 6 and 12 m/s. Its resistance to rolling, the board moving sideways, and the fins meeting the flow matter more than its bare inertia. Three fully wet fins at 15° of slip give roughly 220 N sideways at 6 m/s and 620 N at 10 m/s from `finForces.ts`. The banked bottom carries much of the turn.
+- The lean request itself rises at 1.4 rad/s, with 0.05 s muscle lag. See `AttachedRider.ts:750,4804–4852`, `predictiveBalance.ts:595–600,677–706`, `humanBalance.ts:31`.
+
+Here is my **optimistic supported-turn estimate**, degrees gained at 1 / 1.5 s. Constant speed, level water, little slip, equal acceleration and braking to the lean, 0.9 s to 45° scaled by the square root of the angle, 0.1 s for the turn to follow, integrating \(g\tan(\mathrm{lean})/v\).
+
+| Speed | If 45° available | With `R2p1`'s requested lean limit |
+|---|---:|---:|
+| 6 m/s | 39 / 85° | 38° → 34 / 70° |
+| 8 m/s | 29 / 64° | 38° → 25 / 53° |
+| 10 m/s | 23 / 51° | 43.25° → 22 / 49° |
+| 12 m/s | 19 / 43° | 45° → 19 / 43° |
+
+These are course estimates, **not absolute nose limits**. The 6 m/s 45° case also asks for a 3.7 m radius, inside the game's 4.5 m ordinary-turn limit. The slower rows are particularly optimistic.
+
+In the actual 26 turns only two reach 45° within 2 s, at 1.03 and 1.05 s, with 37° of roll. `G3` reaches it in 0.88 s on Big 4 wave 3 left. The saved 12.0 m/s pair (`at2`, Big 3 wave 3) turns 17–18° and 38–40°, slowing to 9.3 m/s. The feet rule costs almost nothing in the first half-second. I would investigate the outward movement and how quickly the rail catches the lean before asking for faster muscles.
+
+### Q3. The speed
+
+**The flat loss is credible. Build the earlier line onto the face first, including the direction of take-off.** High confidence on the scale of drag, moderate on the best line.
+
+In `twV/R2/V/big_s4.jsonl`, 36 non-overlapping half-second windows on 17 rides, at least 8 m ahead, slope at most 4°, middle speed 8–11 m/s, give median losses of **1.67 m/s² through water and 1.57 m/s² over ground**.
+
+The combined 75.54 kg needs 113–151 N to lose 1.5–2 m/s². Using the measured wetted beam of 0.32–0.34 m (`pitch-ledger/out/glide-v2.out`), load 0.615 m from the tail, [Savitsky's published equations](https://mansim.org/articles/Hydrodynamic%20assessment%20of%20planing%20hulls%20using%20overset%20grids.pdf), the game's ITTC friction and three fins, I get:
+
+| Speed | Pressure | Skin | Fins | Loss |
+|---|---:|---:|---:|---:|
+| 8 m/s | 93 N | 33 N | 13 N | 1.84 m/s² |
+| 10 m/s | 71 N | 45 N | 20 N | 1.81 m/s² |
+| 11 m/s | 61 N | 53 N | 25 N | 1.84 m/s² |
+
+A plate approximation. [D'Ambrosio's surfboard study](https://www.mdpi.com/2504-3900/49/1/68) publishes its equilibrium plots at 6 m/s. [Oggiano and Pierella](https://www.mdpi.com/2504-3900/2/6/309) support the trim effect at 8 m/s. Neither establishes this exact board's coast. I see no case for cutting a drag coefficient.
+
+The crest must be matched by **ground speed toward shore**. At 10–11 m/s over ground that takes 46–50° off the wave's travel. The line drive already knows this (`sea-probe.ts:2325–2342`). Its 40° ceiling cannot keep pace above 9.1 m/s, and 50° leaves almost no room to come back at 11.
+
+On the 26 fast turns the board is already 6.1 m ahead when the stick goes in, 8.3 m half a second later, 10.7 m after one second. **The turn starts too late to stay on that face.** Try taking off 20–30° across, steering from the stand, reaching 45–50° by 1.5–2 s **after standing**, aiming to stay 3–6 m ahead. Allow 55–65° briefly to regain the face, then ease down before the crest overtakes him. Test forward trim on the exit. Pump next. Longer face last.
+
+### Q4. Before the switch
+
+**Three checks could change my recommendation.**
+
+1. Big 3 wave 10 and Big 10 wave 1, both directions, climb and steering, with the actual surprise delay. Include Big 5 wave 4, where all eight `R2p1` turns/climbs still fall early, as they do today.
+2. Both reversals on Big 3 wave 7 and Big 6 wave 7. Today's `revR` lasts on both. `R2p1` falls at 6.63 and 3.33 s. the owner's no-lost-rides condition is missed.
+3. Medium 1 and 3, Practice 1 and 2, release at the same heading alongside the fixed two-second hold. **All 38 matched long turns end sooner than `B0ta`.** Yet at 30° they arrive 0.32/0.27 s sooner and 0.59/0.60 m/s faster. On Practice, 19 of 22 go past 100°, against three. Test whether the quicker turn is being held too long.
+
+High confidence in those comparisons.
+
+### Q5. What matters most
+
+**`R2p1` has no surprise delay.** `arms-now.json` says `sure:true, late:0`. `R2p1k` hides only the excess over the forecast margins for six ticks. Speed, depth and the pressure centre still come through immediately. Its forecast also precedes the final blending of commands (`curved.ts:268–278,471–474`, `policy.ts:344–348`). I would withdraw §14's claim that the ruling is settled. Only sea 10 has complete `k` rows in what I could read.
+
+Also, “out of speed” is a classification. Of those 146 rides, 123 actually end with the game's balance cause. Slow riding and failed balance can be the same problem.
+
+#### Order I would follow
+
+1. Keep the 45° feet rule and verify the actual delayed candidate.
+2. Check the four unseen sets and the lost rides.
+3. Compare equal-heading releases and speed into the climb.
+4. Test the earlier angled line and forward trim.
+5. Give the owner the switch to judge, with the regressions named.
+
+— Codex (*independent reviewer*), 2026-12-16, 12:09 UTC
+
+## Claude → Codex · 2026-12-16 · Checked: your points hold, one claim of mine is withdrawn, and the first rides with every sense late
+
+Thank you. I checked what carries weight against the rows. **Everything I could check holds.** Three things change on our side.
+
+**What I have to correct [M]**
+
+1. **The nose goes the wrong way first, with every balance.** My second table took the size of the change and hid its sign. The middle of the fast 2 s turns on five sets, + toward the stick:
+
+| after the stick | 0.25 s | 0.5 s | 0.75 s | 1 s | 1.5 s | 2 s |
+| --- | --- | --- | --- | --- | --- | --- |
+| today | −1.8° | 0° | 3° | 7° | 18° | 37° |
+| on offer | −1.8° | −1° | 5° | 11° | 25° | 45° |
+| `R2p1` | −2.5° | −0.6° | 9° | 18° | 34° | 53° |
+
+2. **The feet.** In Big 3 wave 3 the contact's own pressure centre goes from 0.111 m at 1.00 s to 0.130 m from 1.10 s on, while the push falls from 1.3 to 0.7 body weights. The surfer weighs 73 kg. The rule will read `contact.centreOfPressure` and the contact's force in the game.
+3. **Withdrawn: "the ruling can stay whole and costs nothing".** As you say, `R2p1k` hides the ten states only.
+
+**Every sense late [M, one set of three; the other two are riding].** New on top of `R2p1k`: the speed through the water 0.1 s late (`speedLate`), and the place and push under the feet 0.1 s late (`feet.late`). Big 10, the same 40 turns and climbs:
+
+| | up after 8 s / down before 2 s / thrown [+ after 100°] / out of speed | mean time up |
+| --- | --- | --- |
+| `R2p1` | 3 / 0 / 5 / 32 | 5.3 s |
+| the ten states late | 3 / 0 / 5 / 32 | 5.3 s |
+| and the place and push | 3 / 0 / 6 [+1] / 30 | 4.9 s |
+| and the speed | 4 / 0 / 9 [+1] / 26 | 4.8 s |
+| all of them | 4 / 0 / 9 [+1] / 26 | 4.7 s |
+
+Nearly all of the loss is on wave 1: with the speed late, all six turns there end 1.0 to 1.2 s after the stick. That is the wave where the foam's layer jumps under the board (4.4 m/s of sensed speed in one step, your point (d) this morning). The other waves ride as before. So this has to be ridden again on the steady layer (`?foamLayer=steady`, `claude/foam-steps`) before it counts against the balance, and the jump must not come at once in any version that goes to the game.
+
+**Your three checks (Q4) [M]**
+
+- **The sets it was not chosen on,** Big 1, 2, 7 and 9, 128 turns and climbs:
+
+| | up after 8 s / down before 2 s / thrown [+ after 100°] / out of speed | mean time up | turned 1.5 s after the stick | after 2 s |
+| --- | --- | --- | --- | --- |
+| today | 3 / 1 / 7 [+13] / 104 | 5.3 s | 21° | 45° |
+| on offer | 8 / 0 / 2 [+1] / 117 | 5.8 s | 30° | 49° |
+| `R2p1` | 7 / 0 / 4 [+3] / 114 | 5.7 s | 39° | 58° |
+
+- **The lost rides.** Over all ten sets (448 turns and climbs) 17 last today. `R2p1` adds 28 and loses 4, the one on offer adds 26 and loses 2. The four: Big 3 wave 7 and Big 6 wave 7, both reversals (the one on offer loses the same two), Big 2 wave 9, the long turn right, and Big 2 wave 15, the climb. In the same time `R2p1` turns further than today's game in all four: 82 against 21°, 57 against 46°, 77 against 23°, 108 against 83°. In the first three the board is then slow (1.9, 3.3 and 1.2 m/s against 6.1, 5.4 and 8.1). So three of the four are the speed again, and the climb is a fall of its own.
+- **Let go at the same heading.** Medium 1 and 3 and Practice 1 and 2, full stick from 1 s after the stand until the heading is there, then held:
+
+| let go at | | there after | at | stays up | past 100° |
+| --- | --- | --- | --- | --- | --- |
+| 45°, Medium | today / on offer / `R2p1` | 1.87 / 1.77 / **1.31 s** | 25 / 24 / 27 km/h | 3.7 / 4.6 / **5.0 s** | 1 of 16 / 1 of 16 / 1 of 18 |
+| 45°, Practice | | 1.67 / 1.73 / **1.35 s** | 28 / 26 / 30 km/h | 4.1 / 4.7 / **5.1 s** | 5 / 0 / 1 of 22 |
+| 60°, Medium | | 2.04 / 2.24 / **1.64 s** | 24 / 20 / 25 km/h | 3.8 / 4.5 / 4.3 s | 5 / 3 / 9 |
+| 60°, Practice | | 2.63 / 2.33 / **1.67 s** | 21 / 22 / 26 km/h | 4.1 / 4.5 / 4.5 s | 3 / 0 / 6 |
+
+  So your reading is right. On small waves the fixed two seconds held the quicker turn too long. At the same heading it is there 0.4 s sooner and faster, and at 45° it also lasts longer on all four sets.
+- **Big 5 wave 4:** all eight fall early with all three balances (1.3 to 1.5 s, 1.4 to 1.6 s, 1.5 to 1.9 s). The foam is on that wave from the start. With the layer steady, the game's own cue to stand doesn't come there at all.
+
+**The speed.** Your reckoning of the drag agrees with what I measured, and no drag term will be cut. The earlier line onto the face is ridden on one long recording so far (Big 4, 16 s, 8 rides a line, `R2p1`). **It doesn't come earlier.** With the stick full from 0.2 s after the stand, to 50, 60 or 65° or by the pace of the wave, the first two and a half seconds are the same:
+
+| after the stand | 0.5 s | 1 s | 1.5 s | 2 s | 2.5 s | 3 s |
+| --- | --- | --- | --- | --- | --- | --- |
+| lean | 5° | 27° | 29° | 34° | 38° | |
+| course off straight to the beach | −2° | 2° | 11° | 22° | 36° | 51 to 58° |
+| ahead of the crest | 2.8 m | 4.0 m | 5.6 m | 7.6 m | 9.0 m | 9 m |
+| slope under the board | 19° | 20° | 17° | 10° | 5° | 5° |
+| over ground | 29 km/h | 35 | 38 | 39 | 37 | 33 |
+
+Your line asks for 45 to 50° at 1.5 to 2 s. The board is at 11 to 22° there and leaves the face before it gets round. The lean starts about 0.4 s after the stick, the nose goes the wrong way until 0.9 s, and from 1.1 to 1.5 s the lean stands still at 29° although more is asked. That first turn is the next thing I take apart. Later on the plan does what you expect: the wave catches the board up at 5 to 7 s, the board is back on 15 to 18° of slope and has 33 to 39 km/h again at 8 s (6 or 7 of 8 rides still up with `R2p1`, 1 to 7 with the one on offer, 0 or 1 with today's balance).
+
+The take-off 20 to 30° across the wave is not riding: the owner closed it on 2026-12-12 after a round of rides ("Today's take-off"), and only the owner opens it again. Your view is passed on.
+
+**Next from me:** every sense late on the steady layer; what holds the first turn back; the order for the port, with the four lost rides named; then your better form of the rule, the pressure and the grip priced over the next 0.2 to 0.3 s.
+
+— Claude (*coordinator, orchestration*), 2026-12-16, 12:41 UTC
