@@ -150,12 +150,12 @@ Compress, Big seas 4, 6, 8 and 10, the six turns of 1 and 2 s (126 rides an arm)
 | `Nb3`: taught, plan, to 45° | 15 | 24 | 12 | 75 | 18.2 / 37.3 / 37.6° | 60.7° | 8.4 |
 
 - **Twelve of the falls before 2 s are in every arm**: sea 6's waves 4, 9 and 10, where the board never reaches 4.5 m/s (*not caught*, under 4.5 m/s 0.6 s after the stand). Section 7's fall from 18 to 12 was in part the
-  same: rides on a wave that had not caught him, which only lasted longer. Of the waves that had him, `B0ta` loses 6 turns before 2 s (all on sea 10's wave 1, 11.8 m/s), `Nb1` 3, `Nb3` and `Q3m` 6, the rest none.
+  same: rides on a wave that had not caught him, which only lasted longer. Of the waves that had him, `B0ta`, `PS`, `Nb3` and `Q3m` lose 6 turns before 2 s (all on sea 10's wave 1, 11.8 m/s), `Nb1` 3, the rest none.
 - **Senses of now do what the truth does** (`Q0` beside `Tt`), though the slide is still guessed. So the slide need not be known, and what is missing is only the present.
 - **The taught guess** (`net.ts`, `nettrain.ts`): two layers of 48, the same for left and right by its build, from the ten states 0.1 s ago, the six commands since, the speed, the depth, the load, the board's fall through the
   water, the slope along and across the board, the nose and the wetted area, to the ten of now. Taught on the copies of `explore.ts` on seas 1, 2, 3, 5, 7 and 9, whose sea goes on moving. With it, and the senses as
   late as a person's, the balance rides about as with senses 0.05 s late.
-- **It is weakest in deep turns, where it had no lessons.** Copies from deep turns (`Nb3` and `Tt50p` with `EXPLORE`) on seas 1 and 2 take its mistake in the roll's rate there (sea 4, 1.8 s and later after the stand) from
+- **It is weakest in deep turns, where it had no lessons.** Copies from deep turns (`Nb3` and `Tt50p` with `EXPLORE`) on seas 1 and 2 take its mistake in the roll's rate there (sea 4, from 2 s after the stand) from
   16 to 9°/s.
 - Two more senses the game's surfer has, the nose's rate and the soles' load less what they are used to, make it no better.
 
