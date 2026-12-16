@@ -119,3 +119,71 @@ arms blinks any more in these three minutes.
   seas; the look of the others is not seen.
 - The carry also holds a reach for about 0.1 s where a bore's foam is cut at the water's edge on the sand. I did not look at the
   beach's wash on the arms.
+
+## Part B, the straight wave's bed: the pass lines, written before any line run was read
+
+Registered 2026-12-16 01:47 UTC. Read by then: the bytes (L6), which passed, and the bed's depths in the unit test. No sea on the new
+bed had been read; the first two line runs were still running.
+
+The lines are the order's ([BRIEF.md](../../canyon-straight-2026-12-15/BRIEF.md)), as the review settled them
+([REVIEW.md](../../canyon-straight-2026-12-15/REVIEW.md)), read with the design's own probe and readers. Practice seeds 1, 2 and 3,
+120 s each; Medium and Big on seed 1 (Big is reported). Today's bed beside each, on the same sea.
+
+| Line | What is read | Pass |
+| --- | --- | --- |
+| L1, straight | From the first foam until the crest is 50 m from the waterline, each wave's worst reading, then the median over the waves: how far the crest is off a fitted straight line; that line's tilt; the steepest 15 m. Start peak x −167 to −72, far peak 76 to 166. The middle peak is reported | Off the line 4 m or less; the tilt 5° or less over the pooled waves of the three Practice seeds; the steepest 15 m 10° or less |
+| L2, it still peels | Waves whose white starts within 15 m of the tip; the white's pace along the wave; waves white over more than 60 m within a second | As many starts as today; the pace within 15 % of today's or inside 6 to 9 m/s; no more 60 m waves than today. The review accepts one miss ahead of the run: the outer arm's pace on Practice seed 1 |
+| L3, the same size | The height where the wave breaks, at the peak and 40 m along its arms | Within 10 % of today's |
+| L4, it still spills | ξb at the break; the steepest face | ξb no more than 0.05 above today's; the face no more than 3° above |
+| L5, one direction | Crest readings whose outer thirds lean opposite ways by more than 5° each | As written: none. Read beside today's count |
+| L6, off is today's | The off-probe's hashes against the owner's build 6d5a163c, the four places | Every hash the same |
+| L7, the cost | Not mine: the coordinator times it | |
+| The look | His whole address, the new bed beside today's, from above and from the rider's height, and each map edge | Nothing ends in a cut at an edge; no error in the page's console |
+
+Read beside them, not lines (the order's part 5 and the coordinator's note of 01:06): with the steep part on, on seed 1, with and
+without the straight line: the face's angle at 0, 2, 4 and 6 m ahead of the foam; how many pieces of foam a crest carries; how
+far the sea breaks ahead of the foam. If the last two get worse, that is said at the checkpoint.
+
+## Part B: the straight bed, built and measured
+
+**The build and its lines are written up on its own branch:** [BUILD.md](../../canyon-straight-2026-12-15/BUILD.md)
+(`claude/straight-wave` 54ff5752, merged here). In short:
+
+- One switch, `?canyonLine=straight`, two lengths in the bed. Off is today's game, hash for hash, on the four places (L6).
+- **L1 passes** on the start and far peaks (Practice, the three seeds pooled): the start peak is 1.7 m off a straight line (4.0 today),
+  tilted 3.3° (7.2°), its steepest 15 m at 7.6° (16.7°). The side he rode has its end 7.0, 3.5 and 2.8 m ahead at 70 m from the beach,
+  where it was 20.8, 14.9 and 14.0 m.
+- **L3 and L4 pass.** L5: two-sided crest readings fall from 81, 100 and 2 to 0, 17 and 0.
+- **The misses:** the white's pace on the outer arm on seed 1 (9.6 m/s, 4.4 today; accepted ahead of the run); the far peak's starts
+  on seed 3 (1 of 6 within 15 m of the tip, 3 of 6 today); the start peak at Medium is still outside L1; the middle peak is as today.
+- **The look:** no cut at either map edge, no error in the page's console. The owner's two films are in the scratch folder
+  (`pocket3/asmb-out/`), their stills and recipes on the branch.
+
+## Part B, the order's part 5: the steep part on the straight bed
+
+**With the straight line on, the steep part mostly does not form.** `canyonPocket=on`, with and without `canyonLine=straight`;
+Practice, seed 1, 120 s (24 to 144 s), the start peak's right arm, the processor's sea; checkpoint 1's probe and readers
+(`second-pass/along-probe.ts`, `lead.py`) and [pieces.py](pieces.py).
+
+| | Today's bed | Straight line |
+| --- | --- | --- |
+| The face beside the leading foam, 0 / 2 / 4 / 6 m ahead of it, after its first 3 s | 40.8 / 39.9 / 34.4 / 28.1° | **22.9 / 22.4 / 22.1 / 21.8°** |
+| The squeeze 2 m ahead of the leading foam: median, and the share of readings over 0.2 | 0.42, 63 % | **0.00, 31 %** |
+| A crest carries two or more pieces of foam | 63 % of readings | **88 %** |
+| …three or more | 24 % | **67 %** |
+| From the old foam to the leading piece, where there are two or more: median, 90th percentile | 2.2 m, 22.7 m | **14.1 m, 34.8 m** |
+| The sea itself breaking 6 m or more ahead of even the leading piece | 48 % | 55 % |
+
+- **Today's bed on the merged code gives checkpoint 1's rows again, number for number** (2,233 readings of a crest, the same angles),
+  so the merge changed nothing there.
+- **Why.** On the filled lane the sea's own break runs along the outer arm at 9.6 m/s (4.4 today) and the foam is held to 3.8. New
+  pieces keep starting 14 to 35 m ahead of the old foam. The steep part needs 1.5 to 3.4 s to form beside a piece and is cut short
+  wherever another piece lies further along, so it never gets going.
+- **The film** shows it ([stills](film/steep-part-on-both-beds.jpg); the film is in the scratch folder,
+  `pocket3/asmc-out/steep-part-on-both-beds.mp4`; console: no error): at the moment the steep part stands beside the foam on today's
+  bed, the same wave on the straight bed is dark, unbroken-looking water with its foam still back near the peak. The sea is breaking
+  there (the solver's break runs ahead), but the foam that is drawn and felt is held behind it.
+- **A correction to my word of 02:27 UTC to the coordinator.** I gave the straight bed's column as 120 s; the run had reached 102 s
+  of sea when I read it. The whole run reads as above: 22.9 / 22.4 / 22.1 / 21.8° (I had said 22.9 / 22.2 / 21.8 / 21.6°), 88 % and
+  67 % (86 % and 65 %), 14.1 and 34.8 m (12.5 and 38.0 m), 55 % (57 %). The finding stands.
+- **So the held break comes first,** on this bed, as the coordinator ordered on seeing these numbers. It follows this part.

@@ -25,7 +25,8 @@ const cases: [string, string, string, string][] = [
   ['pool', 'pool', 'medium', ''],
   ['reef', 'reef', 'medium', ''],
 ];
-for (const [name, spot, swell, search] of cases) {
+// `ONLY=<n>`: the first n places alone (with switches in `SEARCH`, the Canyon on that address: a combination of switches on two revisions).
+for (const [name, spot, swell, search] of cases.slice(0, Number(process.env.ONLY ?? cases.length))) {
   (globalThis as { location?: { search: string } }).location = { search };
   const settings = physicalSettingsFor(spot as Any, { swell, tide: 'mid', wind: 'calm', time: 'midday' } as Any, { stage: 2, compute: 'cpu' } as Any);
   const sim = new SurfZoneSimulation({ ...surfZoneConfigFor(settings as Any, 1, true), compute: 'cpu' } as SurfZoneConfig);

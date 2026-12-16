@@ -130,6 +130,11 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
       if (!started) { follow.copy(p); started = true; } else { want.copy(p); follow.lerp(want, 1 - Math.exp(-6 / FPS)); follow.x = p.x + Math.max(-1.2, Math.min(1.2, follow.x - p.x)); follow.z = p.z + Math.max(-1.2, Math.min(1.2, follow.z - p.z)); }
       let first = true;
       for (const view of cameras) {
+        // `"stillViews"`: views sent only at the `stills` frames, also with `&frames=1` (a still of each map edge beside a film).
+        const asStill = (ride.stills as number[] | undefined)?.includes(frames), every = params.has('frames') && !(ride.stillViews as string[] | undefined)?.includes(view.key);
+        // A frame nobody keeps is neither drawn (but for the first view, which moves the picture on) nor encoded.
+        const keep = !params.has('noMovie') || every || asStill;
+        if (!keep && !first) continue;
         // A view named `play` is the game's own camera (it must come first). `fixed`: a camera that stands still, [x, y, z, to x, to y, to z].
         const play = view.key === 'play', still = ride.fixed?.[view.key] as number[] | undefined;
         const held = (still ?? ride.wave?.[view.key]) as number[] | undefined, crestZ = still ? 0 : -106.75 + 5.6 * (solver.time - 27.5);
@@ -147,11 +152,11 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
         const what = session.phase === 'standing' ? `${(speed * 3.6).toFixed(0)} km/h  ·  standing ${(solver.time - (standAt ?? solver.time)).toFixed(1)} s` : fell !== undefined ? 'fallen' : 'paddling';
         ctx.fillText(what, 28, 39);
         }
+        if (!keep) continue;
         const blob = await new Promise<Blob | null>((resolve) => sheet.toBlob(resolve, 'image/jpeg', 0.95));
         if (!blob) throw new Error('No frame');
-        view.frames.push(blob);
-        if (params.has('frames')) await post(`/upload?name=${name}-${view.key}-${String(frames).padStart(3, '0')}.jpg`, blob);
-        else if ((ride.stills as number[] | undefined)?.includes(frames)) await post(`/upload?name=${name}-${view.key}-${String(frames).padStart(3, '0')}.jpg`, blob);
+        if (!params.has('noMovie')) view.frames.push(blob);
+        if (every || asStill) await post(`/upload?name=${name}-${view.key}-${String(frames).padStart(3, '0')}.jpg`, blob);
       }
       if ((ride.probe as number[] | undefined)?.includes(frames)) {
         // One held moment drawn again with each piece off in turn: which piece draws what (scratch, the coordinator's review).
