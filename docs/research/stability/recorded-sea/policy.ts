@@ -41,6 +41,9 @@
  *    rate until it meets the stick's own ask. With the stick at rest nothing changes. The stick's own ask moves at 1.4 rad/s.
  *  - `heard`: with `stance`, m/s². The speed through the water the policy's balance is told, for its picture, its law and its limits, follows the reading at most this fast. The reading is
  *    one point at the very top of the water, and where the foam under the board begins or ends it jumps by up to 3 m/s in a step.
+ *  - `settle`: the time, s, the body takes to rise from the landing crouch to the riding stance (`AttachedRider.ts`'s SETTLE_TIME, 0.8), for every surfer, whatever stance is held.
+ *  - `ownDrop`: the knees' bend the balance asks for by itself (`HumanBalance.strategies`). `'off'`: none. A number: the legs let the body fall no faster than leaves this share of its
+ *    weight on the feet, and what the rise from the landing crouch already takes off at its end counts. The game limits the bend alone, to 6 m/s² ("so the feet stay loaded").
  * Every added gain acts on what the balance already reads, its forecast less its aim: no push comes from outside the balance.
  * An empty policy is today's balance, row for row (checked: README).
  */
@@ -70,6 +73,8 @@ export interface Policy {
   tall?: boolean | { speed?: [number, number]; keep?: boolean; cap?: [number, number][] };
   enter?: number;
   heard?: number;
+  settle?: number;
+  ownDrop?: 'off' | number;
 }
 
 const DEG = 180 / Math.PI;
@@ -94,6 +99,29 @@ const ramp = (x: number, a: number, b: number): number => {
 /** Gives `rider` the policy, before its balance first runs. */
 export function attachPolicy(rider: object, policy: Policy): void {
   const rd = rider as Any;
+  if (policy.settle !== undefined) {
+    const time = policy.settle, begin = rd.beginTransition as (...args: unknown[]) => void;
+    rd.beginTransition = function (this: Any, phase: string, duration: number, board?: unknown): void { begin.call(this, phase, phase === 'standing' ? time : duration, board); };
+  }
+  if (policy.ownDrop === 'off') {
+    const bend = rd.human.strategies as (...args: unknown[]) => void;
+    rd.human.strategies = function (this: Any, h: number, hip: number, room: Any): void { bend.call(this, h, hip, { ...room, kneeTravel: 0 }); };
+  } else if (policy.ownDrop !== undefined) {
+    const share = policy.ownDrop, legs = rd.prepareLeg as (...args: unknown[]) => void;
+    let rise = Number.NaN;
+    rd.prepareLeg = function (this: Any, h: number, board: unknown, water: unknown): void {
+      const rest = this.leg.rest as number, rate = this.restRate as number, now = this.postureRate.y as number;
+      const easing = Number.isNaN(rise) ? 0 : Math.max(0, (rise - now) / h);
+      rise = now;
+      legs.call(this, h, board, water);
+      if (!(this.human.knees > 0) || this.compressAsked > 0 || this.crouchAsked > 0 || this.snapping > 0 || !(this.restRate < rate)) return;
+      const least = rate - Math.max(0, (1 - share) * (this.legLoad / this.mass) - easing) * h;
+      if (this.restRate >= least) return;
+      this.restRate = least;
+      this.leg.rest = Math.min(0, rest + least * h);
+      this.leg.force = this.legLoad - this.legStiffness * (this.leg.extension - this.leg.rest) - this.legDamping * this.leg.rate;
+    };
+  }
   let felt: { x: number; z: number } | undefined;
   if (policy.feel) {
     const own = rd.planingStep as (board: Any, water: Any) => void;

@@ -342,6 +342,9 @@ with `Ga35`, 10 to 12 with the deeper ones, 18 with today's balance asked for 35
 roll from 28 to 20° and the body falls in. A refit of the law with 192 rides of the new balance hardly helps: the size that 68 % of the misses of the
 lean's rate stay under goes from 7.3 to 6.9°/s at 35°, from 10.3 to 9.5 at 40°. What is left is the wave's own push [I]. **The law stays as it is** (`pause/law1.json`).
 
+**Corrected (07:12 UTC, 2026-12-16): most of that swing is the balance's own, not the wave's.** The orchestration worked it out from its measured answers (`measured/`, `claude/measured-answer`): the board and the body alone hardly swing, and the loop closed with senses a tenth of a second late and the balance's own forecast swings 2.3 to 2.7 times a second, weakly damped. My own rides agree [M]. The same reader on the
+14 pairs of 2 s turns of seas 1 and 4: today's balance 13.4°/s, `B0ta` 8.0, `B0ta` told its states as they were a tenth of a second ago 8.1, **told them as they are now 4.2** (worst tenth 13.9 → 6.2). So half of what was left goes away with a right reading of the present, and at most the other half is the wave's. The first second does not change by it: told the truth, `B0ta` turns no further (section 32).
+
 **Today's balance asked for the same lean** (seas 1, 2 and 4, 136 rides): 23 balance falls at 35° and 14 at 40°, against `Ga35`'s 9, and it turns less than today
 where `Ga35` turns further. Line 3 holds there; sea 3 is riding.
 
@@ -1801,3 +1804,62 @@ Beside it ride step 3 (Medium 1 and 3, Practice 1 and 2) and step 4 (the steerin
 
 The turns above let go of the stick and never steer again. Neither `U` nor any other steering drive has been ridden standing tall, with any balance. So: the line drive (`line0.8-40-4`, `line0.8-50-4`, both sides) with no stance held, seas 1 to 10, 224 rides each, today's and `N35h`; and the same on Medium 1 and 3 and Practice 1 and 2.
 **What I expect:** today's is up after 8 s on fewer than 15 of 224, `N35h` on 40 to 60, with the same falls before 2 s. If `N35h` is not better here, it does not go into the game, whatever the turns say.
+
+**What it said (07:04 UTC): `N35h` is better here too, and by less than I expected.**
+
+| the steering surfer, standing tall | Big, 10 seas, 224 rides: today | **`N35h`** | Medium, 40 rides: today | `N35h` | Practice, 44 rides: today | `N35h` |
+| --- | --- | --- | --- | --- | --- | --- |
+| up after 8 s | 10 | **21** | 0 | 3 | 0 | 0 |
+| falls before 2 s | 161 | **149** | 15 | 13 | 16 | 18 |
+| balance falls after 2 s | 28 | **10** | 13 | 1 | 9 | 4 |
+| stalls | 21 | 43 | 12 | 23 | 19 | 22 |
+| mean ride; over 6 m/s | 1.89 s; 1.33 | 2.43 s; 1.75 | 2.76; 1.81 | 3.57; 1.88 | 3.07; 2.46 | 3.08; 2.35 |
+| lasts longer / shorter by 0.25 s | | 53 / 24 | | 23 / 2 | | 16 / 10 |
+
+- By the rule written before the rides `N35h` may go into the game. I expected 40 to 60 up after 8 s and 21 are: **two thirds of these rides fall before 2 s with either balance,** and nothing `N35h` does is in by then.
+- In Compress the same drive falls before 2 s on 61 of 224. Most of the difference is in three tenths of a second: between 0.6 and 0.9 s after the stand 88 rides fall standing tall and 10 in Compress.
+
+## 34. Why a surfer who stands all the way up while steering falls within a second (registered 07:09 UTC, 2026-12-16)
+
+**What happens in such a ride** (sea 1 wave 6, `line0.8-40-4L`, today's balance, every step read):
+
+- The body rises from the landing crouch to the riding stance over 0.8 s (`SETTLE_TIME`), along a smooth path. The path slows down at its end, by up to 2.6 m/s² at 0.63 s.
+- At 0.5 s the surfer leans 12°, his point of balance passes the edge of his feet, and the balance bends his knees by itself (`HumanBalance.strategies`). The legs may drop at up to 6 m/s², "about 0.6 g, so the feet stay loaded" (`CROUCH_ACCELERATION`).
+- **The two add up to 0.9 g.** The legs push with 534 N at 0.50 s, 323 at 0.60, 144 at 0.63, 30 at 0.67 (the rider weighs 716 N). The water carries 180 of the 741 N of board and rider, the hull's wet part goes from 0.21 to 0.08 m² and the fins hold nothing. The board springs back from 17.7° of roll to 6.4° in 0.08 s and swings its nose at 43°/s, the body still leans 19°, and the fall test takes him at 0.73 s.
+- In Compress the knees go down while the body rises, the two cancel, and the balance has 0.05 m of knee bend left instead of 0.30.
+
+So the game's own limit leaves out what the rise takes off. **This is one ride and one other like it; the arms below are the test.**
+
+**Arms** (bench `policyN1`; each on today's balance, `Z…`, and on `N35h`, `N…`):
+
+- `own0`: the balance never bends the knees by itself. A measure: it takes the cause away and the help with it.
+- `own4`, `own6`: the legs let the body fall no faster than leaves 40 % (60 %) of its weight on the feet, and what the rise's end takes off counts. 40 % is what the game's own 0.6 g means to leave.
+- `set12`, `set16`: the rise takes 1.2 s or 1.6 s instead of 0.8. This one changes every ride, in Compress too.
+
+**Drives, step 1:** the same four steering drives standing tall, seas 1 to 5, 120 rides an arm. Today's falls before 2 s on 86 of them, `N35h` too.
+**An arm goes on if,** against the same balance without it, falls before 2 s are down by a third (57 or fewer), no more than 3 balance falls are added after 2 s beyond its share of the rides that got that far, and no fewer rides are up after 8 s.
+**Step 2, for one arm:** the same on seas 6 to 10 (the same lines: 63 falls before 2 s with `N35h`, so 42 or fewer), and the turns and climbs standing tall on seas 4 to 10 (288 rides): falls before 2 s and balance falls no more than without it, the turn no more than 1° behind at 1.0 and 1.5 s.
+**What I expect:** `own0` and `own4` take most of the falls at 0.6 to 0.9 s away. If `own0` does not, the reading above is wrong.
+
+### What the first five seas said (07:18 UTC; sea 2 not in, 88 of the 120 rides): it is the rise, not the knees
+
+| standing tall, steering from 0.1 s, 88 rides | falls in the first second | from 1 to 2 s | balance after 2 s | stalls | up after 8 s | middle ride | over 6 m/s |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| today's balance | 48 | 18 | 13 | 5 | 1 | 0.93 s | 1.03 s |
+| … `own0`: never bends the knees itself | 40 | 15 | 13 | 12 | 6 | 1.17 | 1.50 |
+| … `own4`, `own6` | 48, 49 | 16, 13 | 12, 11 | 6, 9 | 1, 2 | 0.93, 0.98 | 1.09, 1.19 |
+| … `set12`: the rise in 1.2 s | **9** | 25 | 30 | 12 | 2 | 2.36 | 2.07 |
+| … `set16`: in 1.6 s | 8 | 37 | 25 | 9 | 0 | 1.95 | 1.69 |
+| `N35h` | 44 | 22 | 3 | 10 | 8 | 0.99 | 1.46 |
+| … `own0` | 39 | 18 | 2 | 19 | 10 | 1.18 | 1.76 |
+| … `own4`, `own6` | 44, 46 | 18, 15 | 7, 2 | 9, 12 | 9, 10 | 0.99, 0.98 | 1.55, 1.66 |
+| **… `set12`** | **10** | 18 | 5 | 35 | **20** | **5.78** | **3.24** |
+| … `set16` | 8 | 18 | 5 | 42 | 15 | 5.91 | 3.27 |
+
+- **My reading was wrong about the knees:** I expected `own0` and `own4` to take most of these falls away, and they take almost none. The feet are still light before the fall (the least push in the last 0.2 s is under 0.4 of the weight in 46 of the 48 falls, with and without them).
+- **The rise alone does it.** Thrown up 0.28 m in 0.8 s the body leaves the board as it arrives: the feet push 1.3 times the weight at 0.2 s, the board goes down into the water and comes back up, and 0.4 s later the two part. In 1.2 s the easing at the end is 1.1 m/s² instead of 2.6 and the feet keep their load (1 and 2 falls with light feet are left, of 46 and 42).
+- The early falls that are left are on waves that throw the surfer in Compress too (sea 1 wave 8, sea 3 waves 10 and 12, sea 5 waves 4, 5 and 6).
+- **`set12` goes on,** with `N35h` and with today's balance: it has more rides up after 8 s than `set16`, and it is nearer to today's.
+
+**Step 2 as registered, and one more look that it needs, because the rise is everybody's:** the same seas 1 to 5 in Compress, turns, climbs, straight and steering, `Zset12` and `Bset12` (`B0ta` with it) against today's and `B0ta`. **There it has to do no harm:** falls before 2 s and balance falls together no more than 2 % of the rides more than without it, the turn no more than 1° behind at 1.0 and 1.5 s. If it does harm there, the slower rise goes to the surfer who holds no stance alone.
+
