@@ -1,6 +1,6 @@
 /** The law of the face: what the level picture leaves out of how the board's roll, the lean, the turn and the slide change, where the water under the board tilts across it. Fitted on every tick of rides written with
  * `told.log: 'water'`, in terms that turn over with the side; judged on waves the fit has not seen, on means over `WIN` ticks (what goes on for long is what moves him).
- * usage: node facefit.mjs <out.json | -> <arms file> <arm> <rows `true`...>   env WIN=12 RIDGE=1e-2 FROM=1 KEEP=<the set to write, all of them unless given> */
+ * usage: node facefit.mjs <out.json | -> <arms file> <arm> <rows `true`...>   env WIN=12 RIDGE=1e-2 FROM=1 SETS=<parts of the sets' names, all unless given> KEEP=<the set to write, the last unless given> */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { scheduledDesign, DEFAULT_WEIGHTS } from '../../../../../src/physics/predictiveBalance';
 import { lawAt, missing, smoothed, faceTerms } from '../curved';
@@ -39,7 +39,8 @@ console.log(`what is left out, the middle, 68 % and 90 %, means over ${WIN} tick
 say('the level picture', means((r, k) => r.y[k])); say('all counted from the surface', means((r, k) => r.surf[k]));
 const SETS: [string, number[]][] = [['the tilt', [0]], ['the tilt, by side', [0, 1]], ['... by speed', [0, 1, 2, 3]], ['... by its size', [0, 1, 4, 5]], ['... by the roll against the water', [0, 1, 6, 7]], ['all of them', [...Array(n).keys()]]];
 let best: number[][] = [];
-for (const [name, set] of SETS) {
+const ONLY = process.env.SETS?.split(',');
+for (const [name, set] of SETS.filter(([s]) => !ONLY || ONLY.some((o) => s.includes(o)))) {
   const use = Array.from({ length: n }, (_, i) => set.includes(i)), cs = new Map(waves.map((w) => [w, solve(ticks.filter((r) => r.wave !== w), use)]));
   say(name, means((r, k) => r.y[k] - cs.get(r.wave)![k].reduce((s, c, i) => s + c * r.f[i], 0)));
   best = solve(ticks, use); if (process.env.KEEP && name === process.env.KEEP) writeFileSync(out, JSON.stringify(best)); console.log('      ' + best.map((row, k) => ['roll', 'lean', 'turn', 'slide'][k] + ' ' + row.map((z) => (z === 0 ? '.' : z.toFixed(k === 3 ? 2 : 1))).join(' ')).join(' | '));

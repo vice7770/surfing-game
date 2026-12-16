@@ -17,7 +17,7 @@ def load(p):
 D = {n: load(p) for n, p in arms}
 keys = sorted(set.intersection(*[set(D[n][0]) for n in D]))
 for tag in sorted({re.search(r'c.*$', k[2].split('-', 2)[-1]).group(0) for k in keys}):
-    ks = [k for k in keys if k[2].endswith(tag)]; back, ret = (int(x) for x in tag.split('-')[1:])
+    ks = [k for k in keys if k[2].endswith(tag)]; back, ret = (int(x.split('s')[0]) for x in tag.split('-')[1:])
     print(f'== {tag}: {len(ks)} starts')
     for n in D:
         R, E = D[n]; a = {x: [] for x in ('h0', 'v0', 'sl', 'ah', 'one', 'tb', 'vb', 'on', 'vw', 'vm', 'tr', 'way', 'left')}; started = 0

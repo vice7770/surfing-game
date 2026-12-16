@@ -114,7 +114,7 @@ export interface Curved {
    * speeds up what floats on it just as the water): the steady turn, the plan's run, the gains and the word for the next tick.
    `pull`: with the frame, the water's
    * tilt also pulls the whole of him down the face, g·sin(tilt)/speed on the slide (without it the frame turns gravity with the water). */
-  face?: { down: number; up?: number; full: number; late?: number; most?: number; frame?: boolean; pull?: boolean; /** What the tilt does as rides show it (`measured/tilteffect.ts`), in place of `frame` and `pull`: which share of the picture's answer to a roll and a lean counted from the water belongs in how the board's roll, the lean, the turn and the slide change. In the filter, the aim, the plan, the gains and the word. */ by?: [number, number, number, number]; /** The law of the face in their place (`measured/facefit.ts`): how fast the board's roll, the lean, the turn and the slide change more than on level water, 1/s² (the slide 1/s), by `faceTerms`. */ law?: number[][]; /** The most the board may slide in the turn it aims at, degrees (12 unless given): a board held across a steep face always slides some. */ slide?: number };
+  face?: { /** The aim is the turn of level water, found as without the tilt, and the tilt's part is let in afterwards at that same lean (`letIn`): the lean aimed at is then always the one without the tilt, and there is no corner to stick at on the way up (with `plain` it stuck at half the lean for some moments at 4 to 6 m/s on 15 to 18°). */ after?: boolean; /** The most of the tilt that is carried on over the `late` ticks, degrees (any unless given): 0 to 20° in one tick is otherwise looked ahead as 32, 40 and 46°. */ ahead?: number; /** The aim is followed up as without the tilt (`turnAt`'s plain rounds), so it stops at the lean where the law itself has no steady turn any more: that is what holds a surfer standing tall at 25 to 30° where 35° are asked. */ plain?: boolean; /** Only to find out: all of this from the drive's order to turn back on, nothing before it (as `jab`). */ fromOrder?: boolean; down: number; up?: number; full: number; late?: number; most?: number; frame?: boolean; pull?: boolean; /** What the tilt does as rides show it (`measured/tilteffect.ts`), in place of `frame` and `pull`: which share of the picture's answer to a roll and a lean counted from the water belongs in how the board's roll, the lean, the turn and the slide change. In the filter, the aim, the plan, the gains and the word. */ by?: [number, number, number, number]; /** The law of the face in their place (`measured/facefit.ts`): how fast the board's roll, the lean, the turn and the slide change more than on level water, 1/s² (the slide 1/s), by `faceTerms`. */ law?: number[][]; /** The most the board may slide in the turn it aims at, degrees (12 unless given): a board held across a steep face always slides some. */ slide?: number };
   /**
    * A planned way into the turn and out of it. What the balance holds the rider to is no longer the steady turn at once but a movement toward it: the picture with its law, run forward from the
    * last tick's place in the plan and driven to the steady turn by the balance's own rule, with the lean's acceptable error times `lean` and the costs `cost` (the ankle's, rad, and the trunk's,
@@ -133,6 +133,11 @@ export interface Curved {
    * the plan at that pace and the balance's own gains, then `stop` more with nothing but upright asked. The ankle's spring and damper give where his weight will press, from the last place and push he felt; the pace counts if that
    * stays within `most` m of the middle line all the way and, with `brake`, he no longer leans in at the end. `fall`: the push he felt goes on changing as it did over the four ticks before (only downward). None counts: no deeper this tick.
    */
+  /**
+   * Only to find out what a turn answers to (`measured/jabs.py`): from the drive's order to turn back on (put on the controller as `order`: seconds since, and the new side, the balance's sign) these are added to
+   * the two commands, + toward the new side: from s, to s, the ankle's deg, the trunk's N·m.
+   */
+  jab?: [number, number, number, number][];
   plan?: { lean: number; cost: [number, number]; rate?: number; out?: 'own' | 'over'; by?: [number, number]; after?: [number, number]; feet?: [number, number] | Feet };
   /**
    * The senses are of now except for what the whitewater does to him: that reaches them 0.1 s late (`knock.ts`). `true`: what it did each tick, taken from two copies of the ride, with and without the
@@ -242,7 +247,7 @@ export function faced(law: readonly (readonly number[])[], x: readonly number[],
  * The steady turn of the picture plus the law at a lean, or at the deepest lean under it that has one: the turn is followed up from straight running, 5 degrees at a
  * time and then by halves, each place solved by Newton's rule, and a step is taken while the board's roll keeps in proportion to the lean and its slide stays under 12 degrees.
  */
-export function turnAt(c: Curved, d: Any, bank: number, twist: number, v: number, share: number, pull?: readonly number[], slide = 12, tilt?: (y: readonly number[]) => { z: number[]; s: number[][] }): { x: number[]; u: number[]; lean: number } {
+export function turnAt(c: Curved, d: Any, bank: number, twist: number, v: number, share: number, pull?: readonly number[], slide = 12, tilt?: (y: readonly number[]) => { z: number[]; s: number[][] }, plain = false): { x: number[]; u: number[]; lean: number } {
   const side = Math.sign(bank), most = Math.abs(bank), n = d.phi.length as number;
   let x = new Array<number>(n).fill(0), u = [0, 0], lean = 0, by = 5 / DEG;
   /** The steady turn of the picture with the law bent at `y`, and the next `y`. */
@@ -263,7 +268,7 @@ export function turnAt(c: Curved, d: Any, bank: number, twist: number, v: number
     }
     return { t, off };
   };
-  const leant = pull !== undefined || tilt !== undefined;
+  const leant = pull !== undefined || (tilt !== undefined && !plain);
   if (leant) { const s = settle(x, 0); x = s.t.x; u = s.t.u; }
   while (lean < most - 1e-9 && by > 0.3 / DEG) {
     const go = Math.min(most, lean + by), w = lean > 0 ? go / lean : 0;
@@ -277,6 +282,30 @@ export function turnAt(c: Curved, d: Any, bank: number, twist: number, v: number
     if (off < 1e-4 && rise > -0.5 && rise < 2.5 && Math.abs(t.x[5]) < slide / DEG) { x = t.x; u = t.u; lean = go; } else by /= 2;
   }
   return { x, u, lean: side * lean };
+}
+/**
+ * A steady turn of level water with the tilt's part let in at the same lean: whole if it settles, or else by halves, and as much of it as settles with the slide under 12 degrees. The rounds go half the way when a whole step brings them no
+ * nearer, so the corner where the board lies flat on the tilted water doesn't hold them up. Nothing to let in leaves the turn as it is, digit by digit.
+ */
+export function letIn(c: Curved, d: Any, from: { x: number[]; u: number[]; lean: number }, twist: number, v: number, share: number, tilt: (y: readonly number[]) => { z: number[]; s: number[][] }): { x: number[]; u: number[] } {
+  let x = from.x, u = from.u, part = 0, by = 1;
+  const n = d.phi.length as number, miss = (a: number[], b: number[]): number => Math.max(...a.map((z, i) => Math.abs(z - b[i])));
+  if (tilt(x).z.every((z) => z === 0)) return { x, u };
+  const at = (y: number[], f: number): { x: number[]; u: number[] } => {
+    const m = missing(c, y, v, share), s = slope(c, y, v, share), more = tilt(y);
+    for (let i = 0; i < n; i += 1) { m[i] += f * more.z[i]; for (let j = 0; j < n; j += 1) s[i][j] += f * more.s[i][j]; }
+    return steadyTurn((d.phi as number[][]).map((row, a) => row.map((z, b) => z + s[a][b])), d.gamma, from.lean, twist, m.map((z, i) => { let q = z; for (let j = 0; j < n; j += 1) q -= s[i][j] * y[j]; return q; }));
+  };
+  while (part < 1 && by > 0.1) {
+    const f = Math.min(1, part + by); let y = x, t = at(y, f), off = miss(t.x, y);
+    for (let k = 0; k < 10 && off > 1e-6; k += 1) {
+      let w = 1, z = t.x, s = at(z, f), o = miss(s.x, z);
+      while (o >= off && w > 0.2) { w /= 2; z = y.map((q, i) => q + w * (t.x[i] - q)); s = at(z, f); o = miss(s.x, z); }
+      y = z; t = s; off = o;
+    }
+    if (off < 1e-4 && Math.abs(t.x[5]) < 12 / DEG) { x = t.x; u = t.u; part = f; } else by /= 2;
+  }
+  return { x, u };
 }
 /** The gains by the balance's own rule (`design`) on a picture with the law's slope in it. */
 function gainsOn(d: Any, j: number[][], w: DesignWeights): number[][] {
@@ -350,14 +379,14 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
       if (tilts.length === 0) for (let i = 0; i < lag + 5; i += 1) tilts.push(slopeNow!());
       tilts.push(slopeNow!()); if (tilts.length > lag + 6) tilts.shift();
       const at = tilts.length - 1 - lag;
-      tiltRate += 0.3 * ((tilts[at] - tilts[at - 3]) / (3 * STEP) - tiltRate); tiltFace = tilts[at] + tiltRate * STEP * lag;
-      if (Math.abs(bankAsked) > 1e-6) {
+      tiltRate += 0.3 * ((tilts[at] - tilts[at - 3]) / (3 * STEP) - tiltRate); tiltFace = tilts[at] + (given.face.ahead === undefined ? tiltRate * STEP * lag : hold(tiltRate * STEP * lag, given.face.ahead / DEG));
+      if (Math.abs(bankAsked) > 1e-6 && (!given.face.fromOrder || this.order)) {
         const side = Math.sign(bankAsked), ask = Math.abs(bankAsked), with_ = side * tiltFace;
         const more = with_ > 0 ? given.face.down * with_ : (given.face.up ?? 0) * with_;
         bankAsked = side * Math.max(1e-3, Math.max(Math.min(ask, given.face.most ?? 9), Math.min(given.face.most ?? 9, ask + more * Math.min(1, ask / given.face.full))));
       }
     }
-    const inWater = given.face?.frame === true, by = given.face?.by, faceLaw = given.face?.law;
+    const faceOn = !given.face?.fromOrder || this.order !== undefined, inWater = faceOn && given.face?.frame === true, by = faceOn ? given.face?.by : undefined, faceLaw = faceOn ? given.face?.law : undefined;
     const tilt = faceLaw ? (x: readonly number[]): { z: number[]; s: number[][] } => faced(faceLaw, x, speed, share, tiltFace) : by ? (x: readonly number[]): { z: number[]; s: number[][] } => tilted(c, d, x, speed, share, tiltFace, by) : undefined;
     /** What the picture leaves out at a state, and its slope there, with the tilt's part when that is as measured. */
     const left = (x: readonly number[]): number[] => { const m = missing(c, x, speed, share); if (tilt) tilt(x).z.forEach((z, i) => { m[i] += z; }); return m; };
@@ -471,7 +500,8 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
       const solve = (drive?: number[]): { x: number[]; u: number[] } => { const t = steadyTurn(d.phi, d.gamma, Math.tan(bankAsked), twistAsked, drive); return { x: t.x.map((v, i) => (i === 0 || i === 2 || i === 8 ? v * f : v)), u: [t.u[0] * f, t.u[1]] }; };
       ref = solve();
       // The aim with the missing part at its own state (a few rounds settle it): the steady turn of the picture plus the table or the law, at the lean asked itself.
-      if (tilt) { const t = turnAt(c, d, bankAsked, twistAsked, speed, share, undefined, given.face!.slide, tilt); ref = { x: t.x, u: t.u }; }
+      if (tilt && given.face!.after) { const t = turnAt(c, d, bankAsked, twistAsked, speed, share); ref = letIn(c, d, t, twistAsked, speed, share, tilt); }
+      else if (tilt) { const t = turnAt(c, d, bankAsked, twistAsked, speed, share, undefined, given.face!.slide, tilt, given.face!.plain); ref = { x: t.x, u: t.u }; }
       else if (inWater && Math.abs(bankAsked - tiltFace) > 1e-6) { const t = turnAt(c, d, bankAsked - tiltFace, twistAsked, speed, share, pull, given.face!.slide); aimed = t.x; ref = { x: t.x.map((v, i) => (i === 0 || i === 2 ? v + tiltFace : v)), u: t.u.slice() }; }
       else if (use.includes('aim') && share > 0 && c.law && c.safe) ref = turnAt(c, d, bankAsked, twistAsked, speed, share);
       else if (use.includes('aim') && share > 0 && c.law) {
@@ -597,6 +627,8 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
     if (!Number.isFinite(u[0]) || !Number.isFinite(u[1])) { u[0] = 0; u[1] = 0; (this.estimate as number[]).fill(0); xh.fill(0); }
     if (!Number.isNaN(this.held[0])) u[0] = this.held[0];
     if (!Number.isNaN(this.held[1])) u[1] = this.held[1];
+    const order = this.order as { t: number; side: number } | undefined;
+    if (given.jab && order) for (const [a, b, an, tr] of given.jab) if (order.t >= a - 1e-9 && order.t < b - 1e-9) { u[0] += (order.side * an) / DEG; u[1] += order.side * tr; }
     this.raw[0] = u[0]; this.raw[1] = u[1];
     const [least, most] = typeof limits.ankle === 'number' ? [-limits.ankle, limits.ankle] : limits.ankle;
     u[0] = Math.max(least, Math.min(most, u[0])); u[1] = Math.max(-limits.twist, Math.min(limits.twist, u[1]));
