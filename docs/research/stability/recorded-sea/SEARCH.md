@@ -2493,3 +2493,22 @@ The same 18 waves and drives with Crouch held (`B0ta`, so what `?waterPicture=on
 - **The steering surfer in Crouch loses two.** Both are on seed 1's wave 11, 6.1 and 7.4 s after the stand, with the board down to 4.3 to 4.8 m/s and the body 20 to 36° over: out of speed first, off balance after. On the straight ride, the turns, the climbs and the steering in both stances together, 32 rides last today on this wave: 2 fall and 77 others last. So read strictly, line 3 is missed here too, by 2 of 32 (on today's wave 3 of 44).
 - Standing tall the price is the known one: the second half of a long turn, 62° for 67° at 2 s after the stick.
 
+## 45. Is every surprise still 0.1 s late in the next balance? (registered 13:33 UTC, before any of these rides)
+
+Order 5 (`claude/planned-lean` 989f3048c) ports the orchestration's `R2p1f`. It has its senses at once, except for what one tick did beyond the picture's word for it *and* past a margin (`knocks: { past }`): 20°/s of the board's roll rate, 3.5°/s of the lean's, 5.5°/s of the turn's. The margins are
+where 99 in 100 of the picture's own misses without foam stay inside. The order says of it: what surprises him still reaches him 0.1 s late, as the owner ruled ("A surprise, such as a shove, is still answered 0.1 s late, so reactions stay human"). Read in the code, what stays inside the margins isn't late at all.
+By arithmetic a push of up to about 250 N on the body does: over one tick it changes the lean's rate by less than 3.5°/s.
+
+**(a) A shove.** Full stick for 2 s from 1 s after the stand, Compress held; 0.8 s into it a push on the body's centre of mass, level and across the heading, in the solve with the water's own force (never `applyImpulse`): 50 to 1000 N for 0.1 s, 100 and 200 N for a quarter of a second, and one tick of 2400 N. Sea 4, the steady layer,
+`R2p1f` beside `B0ta`. Read: from which tick the commands differ from the same ride without the push.
+
+**(b) The same balance with smaller margins:** a half (`m50`), a quarter (`m25`) and none (`m0`). `m0` is the ruling to the letter: what his own commands do he knows at once, through the picture, and all the rest comes 0.1 s late. On the steady layer, the order's own six Big sets: 208 turns and climbs, 51 rides of the surfer who steers.
+An arm holds if against `R2p1f` (27 up, 1 down before 2 s, 9 off balance under 100° of turn, 36° after 1.5 s; steering 35 of 51 up):
+
+1. falls before 2 s and off balance under 100° together: at most 13 (it has 10);
+2. up after 8 s: 24 or more;
+3. the heading 1.5 s after the stick: 34° or more;
+4. steering: 32 or more of the 51 up.
+
+I expect the turn to stay in all three, since the plan makes it, `m50` to hold, and `m0` to fall more.
+
