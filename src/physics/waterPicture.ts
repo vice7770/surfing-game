@@ -31,7 +31,8 @@
  * board gets. The larger of the two shares counts, and Snap stays today's. The lean asked standing tall is 35 degrees at most.
  *
  * `plan` is `tall` with another water's balance (`PlannedWaterBalance`): it leans the surfer in along a planned movement, no faster than his
- * feet can press the rail, and knows at once what he does himself. Only what surprises him still reaches it 0.1 s late.
+ * feet can press the rail, and knows at once what he does himself. What surprises him past a margin (PAST) reaches it 0.1 s late; the part
+ * inside it, so a light push, is felt at once.
  *
  * Whoever reads the controller reads today's balance, with its forecast and its command before the clamps mixed by the same
  * share. Its aim, its gains, its bias and `ahead`'s model stay today's own.

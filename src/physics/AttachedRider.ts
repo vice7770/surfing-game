@@ -2284,8 +2284,8 @@ export interface AttachedRiderOptions {
    * gains made again for it, and at most 45° of lean asked of it, less in Crouch and as the board slows. `quick`: its trunk is
    * cheaper, so it turns further and spends more speed. Standing tall, in Snap, and riding straight under 8 m/s the command is today's balance's alone.
    * `tall`: as `on`, and standing tall too, in a turn that the stick began, at most 35° of lean asked.
-   * `plan`: as `tall`, leaning in along a planned movement no faster than his feet can press the rail, and with only the surprises 0.1 s late; it
-   * belongs with `foamLayer: 'steady'`, since the foam's jumps throw him without it (`waterPicture.ts`, `WaterPictureController`). The stick, the lean's pace, the other costs, the filter's gains, the delay, the
+   * `plan`: as `tall`, leaning in along a planned movement no faster than his feet can press the rail, and sensing at once; only what
+   * surprises him past a margin (`PAST`) reaches it 0.1 s late, and a light push is felt at once. It belongs with `foamLayer: 'steady'`, since the foam's jumps throw him without it (`waterPicture.ts`, `WaterPictureController`). The stick, the lean's pace, the other costs, the filter's gains, the delay, the
    * muscles and every bound are unchanged. Opt-in, off by default, pinned off for online rooms; the new rider only.
    */
   waterPicture?: 'on' | 'quick' | 'tall' | 'plan';
