@@ -19,7 +19,7 @@ const DEG = 180 / Math.PI, STEP = 1 / 60;
 const PRESS_SIDE = -1;
 /** The water of a steady turn, for `net.level`: what `netTurn` is asked for when the moment's own water has no steady turn. */
 const LEVEL: Record<string, number> = { vy: -0.3, al: -2, cs: 0, sl: 2, nose: 0, wet: 0.22, pr: 0, lf: 0 };
-export interface Feet { from: number; to: number; ahead?: number; hold?: number; late?: number; see?: { run: number; stop: number; most: number; paces?: number[]; fall?: boolean; brake?: boolean; /** Only written down: the pace stays the one of `from` and `to`. */ log?: boolean } }
+export interface Feet { from: number; to: number; ahead?: number; hold?: number; late?: number; cross?: boolean; see?: { run: number; stop: number; most: number; paces?: number[]; fall?: boolean; brake?: boolean; /** Only written down: the pace stays the one of `from` and `to`. */ log?: boolean } }
 export interface Curved {
   /** The board's roll, deg, then at each the accelerations, deg/s^2, and the slip's rate, deg/s, toward the turn. Read between; held past the last. */
   at: number[]; roll?: number[]; lean?: number[]; turn?: number[]; slip?: number[];
@@ -104,6 +104,18 @@ export interface Curved {
   /** Asks no more lean than the deepest that has a steady turn under the law at this speed (`turnAt`), found by following the turn up from straight running. */
   safe?: boolean;
   /**
+   * On a slow board the law is the one of a body no deeper than `depth`, m: all of it under the first speed, m/s, none of it from the second. The law of Compress was fitted on rides that hardly leaned when slow,
+   * and has no steady turn deeper than 22 degrees at 6 m/s and 30 at 6.5; the law of Crouch, and the picture itself, have one for every lean from 6 m/s up (`measured/README.md`, section 28).
+   */
+  slowAs?: { depth: number; speed: [number, number] };
+  /**
+   * The lean the stick asks is counted from the water under the board when he leans down the face: `down` of the face's tilt across the board is added to it (none at no lean asked, all from `full` rad), up to `most` rad from the
+   * vertical. Leaning up the face it loses `up` of the tilt (none unless given). The tilt is the one of `late` ticks ago, carried on by its rate. `frame`: the picture and its law are read in the water's frame too (a slope of water
+   * speeds up what floats on it just as the water): the steady turn, the plan's run, the gains and the word for the next tick.
+   `pull`: with the frame, the water's
+   * tilt also pulls the whole of him down the face, g·sin(tilt)/speed on the slide (without it the frame turns gravity with the water). */
+  face?: { down: number; up?: number; full: number; late?: number; most?: number; frame?: boolean; pull?: boolean; /** What the tilt does as rides show it (`measured/tilteffect.ts`), in place of `frame` and `pull`: which share of the picture's answer to a roll and a lean counted from the water belongs in how the board's roll, the lean, the turn and the slide change. In the filter, the aim, the plan, the gains and the word. */ by?: [number, number, number, number]; /** The law of the face in their place (`measured/facefit.ts`): how fast the board's roll, the lean, the turn and the slide change more than on level water, 1/s² (the slide 1/s), by `faceTerms`. */ law?: number[][]; /** The most the board may slide in the turn it aims at, degrees (12 unless given): a board held across a steep face always slides some. */ slide?: number };
+  /**
    * A planned way into the turn and out of it. What the balance holds the rider to is no longer the steady turn at once but a movement toward it: the picture with its law, run forward from the
    * last tick's place in the plan and driven to the steady turn by the balance's own rule, with the lean's acceptable error times `lean` and the costs `cost` (the ankle's, rad, and the trunk's,
    * N·m) in place of its own, inside the same limits. The plan's command is the steady part of what is sent; the balance's own gains, unchanged, work on what the ride does differently. The plan starts
@@ -116,7 +128,7 @@ export interface Curved {
    * `feet`: he leans in only as fast as his feet can press the rail. The plan goes deeper at its full pace while his weight presses less than the first distance, m, from the board's middle line on the side
    * he leans to, not at all from the second (the sole's edge is 0.13 m off), straight between; the felt place is the last step's (`press`, put on the controller before it runs). The way out is never slowed.
    * As an object: `from` and `to` the same two distances; `ahead`, s: the place is reckoned for feet that go on getting lighter as they do now for that long; `hold`: past `from` the plan also comes back toward
-   * where he is, by up to that share of the way a tick; `late`: he feels the place and the push that many ticks after they are so.
+   * where he is, by up to that share of the way a tick; `late`: he feels the place and the push that many ticks after they are so. `cross`: with the stick thrown over, coming up from the old side is no going deeper, so the rule holds only past upright.
    * `see`: the pace by looking ahead (Codex's form of the rule), in place of `from` and `to`. For each of `paces`, the fastest first, the plan and the rider are run forward by the picture with its law: `run` ticks with
    * the plan at that pace and the balance's own gains, then `stop` more with nothing but upright asked. The ankle's spring and damper give where his weight will press, from the last place and push he felt; the pace counts if that
    * stays within `most` m of the middle line all the way and, with `brake`, he no longer leans in at the end. `fall`: the push he felt goes on changing as it did over the four ticks before (only downward). None counts: no deeper this tick.
@@ -206,23 +218,63 @@ export function slope(c: Curved, x: readonly number[], v: number, share: number)
   }
   return m;
 }
+/** The terms of the law of the face at a state, the face's tilt across the board (the right side down, rad) and a speed: every one turns over with the side. `s` is the side the board rolls to against the water, eased in over 5 degrees. */
+export function faceTerms(x: readonly number[], tilt: number, v: number): number[] {
+  const rel = x[0] - tilt, s = rel / Math.sqrt(rel * rel + 0.0076), a = Math.abs(tilt), w = hold(v - 7, 3) / 3, r = hold(rel, 0.7);
+  return [tilt, a * s, tilt * w, a * s * w, tilt * a * 4, a * a * s * 4, tilt * Math.abs(r) * 2, a * r * 2];
+}
+/** What the face's tilt across the board adds in a tick at a state, and how that changes with the state: the picture's answer with the roll and the lean counted from the water less the one with them from the vertical, by its shares. */
+export function tilted(c: Curved, d: Any, x: readonly number[], v: number, share: number, tilt: number, by: readonly number[]): { z: number[]; s: number[][] } {
+  const w = x.slice(); w[0] -= tilt; w[2] -= tilt;
+  const a = missing(c, w, v, share), b = missing(c, x, v, share), p = slope(c, w, v, share), q = slope(c, x, v, share), z = new Array<number>(10).fill(0), s = Array.from({ length: 10 }, () => new Array<number>(10).fill(0));
+  [1, 3, 4, 5].forEach((k, i) => { z[k] = by[i] * (a[k] - b[k] - (d.phi[k][0] + d.phi[k][2]) * tilt); for (let j = 0; j < 10; j += 1) s[k][j] = by[i] * (p[k][j] - q[k][j]); });
+  return { z, s };
+}
+/** The same from the law of the face (`face.law`). */
+export function faced(law: readonly (readonly number[])[], x: readonly number[], v: number, share: number, tilt: number): { z: number[]; s: number[][] } {
+  const at = (a: readonly number[]): number[] => { const f = faceTerms(a, tilt, v); return law.map((row) => share * STEP * row.reduce((q, w, i) => q + w * f[i], 0)); };
+  const z = new Array<number>(10).fill(0), s = Array.from({ length: 10 }, () => new Array<number>(10).fill(0)), up = x.slice(), dn = x.slice(); up[0] += 0.01; dn[0] -= 0.01;
+  const now = at(x), a = at(up), b = at(dn);
+  [1, 3, 4, 5].forEach((k, i) => { z[k] = now[i]; s[k][0] = (a[i] - b[i]) / 0.02; });
+  return { z, s };
+}
 /**
  * The steady turn of the picture plus the law at a lean, or at the deepest lean under it that has one: the turn is followed up from straight running, 5 degrees at a
  * time and then by halves, each place solved by Newton's rule, and a step is taken while the board's roll keeps in proportion to the lean and its slide stays under 12 degrees.
  */
-export function turnAt(c: Curved, d: Any, bank: number, twist: number, v: number, share: number): { x: number[]; u: number[]; lean: number } {
+export function turnAt(c: Curved, d: Any, bank: number, twist: number, v: number, share: number, pull?: readonly number[], slide = 12, tilt?: (y: readonly number[]) => { z: number[]; s: number[][] }): { x: number[]; u: number[]; lean: number } {
   const side = Math.sign(bank), most = Math.abs(bank), n = d.phi.length as number;
   let x = new Array<number>(n).fill(0), u = [0, 0], lean = 0, by = 5 / DEG;
+  /** The steady turn of the picture with the law bent at `y`, and the next `y`. */
+  const at = (y: number[], go: number): { x: number[]; u: number[] } => {
+    const m = missing(c, y, v, share), s = slope(c, y, v, share), more = tilt?.(y);
+    if (more) for (let i = 0; i < n; i += 1) { m[i] += more.z[i]; for (let j = 0; j < n; j += 1) s[i][j] += more.s[i][j]; }
+    return steadyTurn((d.phi as number[][]).map((row, a) => row.map((z, b) => z + s[a][b])), d.gamma, side * go, twist, m.map((z, i) => { let q = z + (pull?.[i] ?? 0); for (let j = 0; j < n; j += 1) q -= s[i][j] * y[j]; return q; }));
+  };
+  // With a pull across him, upright is no rest: the turn is followed up from the one he is in there. On the way the board's roll passes the water's own, where the law's slope jumps and Newton's
+  // rule closes in slowly: it gets more rounds, and goes half the way when a whole step brings it no nearer.
+  const settle = (y0: number[], go: number): { t: { x: number[]; u: number[] }; off: number } => {
+    const miss = (a: number[], b: number[]): number => Math.max(...a.map((z, i) => Math.abs(z - b[i])));
+    let y = y0, t = at(y, go), off = miss(t.x, y);
+    for (let k = 0; k < 16 && off > 1e-6; k += 1) {
+      let w = 1, z = t.x, s = at(z, go), o = miss(s.x, z);
+      while (o >= off && w > 0.2) { w /= 2; z = y.map((q, i) => q + w * (t.x[i] - q)); s = at(z, go); o = miss(s.x, z); }
+      y = z; t = s; off = o;
+    }
+    return { t, off };
+  };
+  const leant = pull !== undefined || tilt !== undefined;
+  if (leant) { const s = settle(x, 0); x = s.t.x; u = s.t.u; }
   while (lean < most - 1e-9 && by > 0.3 / DEG) {
     const go = Math.min(most, lean + by), w = lean > 0 ? go / lean : 0;
-    let y = lean > 0 ? x.map((z) => z * w) : steadyTurn(d.phi, d.gamma, side * go, twist, undefined).x, t = { x: y, u: [0, 0] }, off = 9;
-    for (let k = 0; k < 8 && off > 1e-6; k += 1) {
-      const m = missing(c, y, v, share), s = slope(c, y, v, share);
-      t = steadyTurn((d.phi as number[][]).map((row, a) => row.map((z, b) => z + s[a][b])), d.gamma, side * go, twist, m.map((z, i) => { let q = z; for (let j = 0; j < n; j += 1) q -= s[i][j] * y[j]; return q; }));
+    let y = leant ? x.slice() : lean > 0 ? x.map((z) => z * w) : steadyTurn(d.phi, d.gamma, side * go, twist, undefined).x, t = { x: y, u: [0, 0] }, off = 9;
+    if (leant) ({ t, off } = settle(y, go));
+    else for (let k = 0; k < 8 && off > 1e-6; k += 1) {
+      t = at(y, go);
       off = Math.max(...t.x.map((z, i) => Math.abs(z - y[i]))); y = t.x;
     }
     const rise = (side * (t.x[0] - x[0])) / (go - lean);
-    if (off < 1e-4 && rise > -0.5 && rise < 2.5 && Math.abs(t.x[5]) < 12 / DEG) { x = t.x; u = t.u; lean = go; } else by /= 2;
+    if (off < 1e-4 && rise > -0.5 && rise < 2.5 && Math.abs(t.x[5]) < slide / DEG) { x = t.x; u = t.u; lean = go; } else by /= 2;
   }
   return { x, u, lean: side * lean };
 }
@@ -253,6 +305,8 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
   const p = controller as Any;
   for (const k of ['entry', 'turnFirst', 'tuning', 'calm', 'slipAim', 'turnWeights', 'feltLean']) if (p[k] !== undefined) throw new Error(`curved: the balance has ${k} on`);
   if (given.plan && !(given.safe && (given.law || given.depths) && !given.slopeOf)) throw new Error('curved: a plan needs the law and the aim followed up');
+  if ((given.face?.by || given.face?.law) && (given.face.frame || given.face.pull || (given.face.by && given.face.law))) throw new Error('curved: one of `face.frame` with `face.pull`, `face.by` and `face.law`');
+  if (given.face && (given.slopeOf || !given.safe || !slopeNow)) throw new Error('curved: the face needs `safe`, a slope to read and no `slopeOf`');
   /** `net.aim`, `net.gains`: the last answers, to go on from. */
   let lastTurn: number[] | undefined, lastP: number[][] | undefined;
   /** The plan's place: the ten states it wants this tick. */
@@ -268,7 +322,8 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
     const d = c.read ? smoothed((v) => this.blend(v, depth, rail), speed) : this.blend(speed, depth, rail);
     const n = d.phi.length as number, q = d.c.length as number, N = given.late ?? (d.steps as number), ne = d.phiE.length as number;
     if (given.down) { noses.push(downNow!()); while (noses.length > N + 1) noses.shift(); }
-    c = lawAt(given, speed, depth, given.down ? Math.max(0, Math.min(1, noses[0] / given.down.full)) : 0);
+    const slack = given.slowAs && depth > given.slowAs.depth ? 1 - Math.max(0, Math.min(1, (speed - given.slowAs.speed[0]) / (given.slowAs.speed[1] - given.slowAs.speed[0]))) : 0;
+    c = lawAt(given, speed, slack > 0 ? depth - slack * (depth - given.slowAs!.depth) : depth, given.down ? Math.max(0, Math.min(1, noses[0] / given.down.full)) : 0);
     const share = c.depth === undefined ? 1 : Math.max(0, Math.min(1, (depth - c.depth + 0.05) / 0.05));
     const tenOf = (s: readonly number[], slide: number, l0: number, l1: number): number[] => [s[0] - s[5], s[1] - s[6], s[0], s[1], s[2] - s[4], slide, s[3], s[2], l0, l1];
     if (given.knocks) {
@@ -289,7 +344,25 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
     this.senses.push(sense.slice());
     if (this.senses.length > N + 1) this.senses.shift();
     // The slope as it was when the estimate's state was: `N` ticks ago, and one tick before that for the filter's step.
-    let t0 = 0, t1 = 0;
+    let t0 = 0, t1 = 0, tiltFace = 0;
+    if (given.face) {
+      const lag = given.face.late ?? 0;
+      if (tilts.length === 0) for (let i = 0; i < lag + 5; i += 1) tilts.push(slopeNow!());
+      tilts.push(slopeNow!()); if (tilts.length > lag + 6) tilts.shift();
+      const at = tilts.length - 1 - lag;
+      tiltRate += 0.3 * ((tilts[at] - tilts[at - 3]) / (3 * STEP) - tiltRate); tiltFace = tilts[at] + tiltRate * STEP * lag;
+      if (Math.abs(bankAsked) > 1e-6) {
+        const side = Math.sign(bankAsked), ask = Math.abs(bankAsked), with_ = side * tiltFace;
+        const more = with_ > 0 ? given.face.down * with_ : (given.face.up ?? 0) * with_;
+        bankAsked = side * Math.max(1e-3, Math.max(Math.min(ask, given.face.most ?? 9), Math.min(given.face.most ?? 9, ask + more * Math.min(1, ask / given.face.full))));
+      }
+    }
+    const inWater = given.face?.frame === true, by = given.face?.by, faceLaw = given.face?.law;
+    const tilt = faceLaw ? (x: readonly number[]): { z: number[]; s: number[][] } => faced(faceLaw, x, speed, share, tiltFace) : by ? (x: readonly number[]): { z: number[]; s: number[][] } => tilted(c, d, x, speed, share, tiltFace, by) : undefined;
+    /** What the picture leaves out at a state, and its slope there, with the tilt's part when that is as measured. */
+    const left = (x: readonly number[]): number[] => { const m = missing(c, x, speed, share); if (tilt) tilt(x).z.forEach((z, i) => { m[i] += z; }); return m; };
+    // The pull down the face, a tick's worth on the slide.
+    const pull = inWater && given.face!.pull ? Array.from({ length: n }, (_, i) => (i === 5 ? (9.81 * Math.sin(tiltFace) * STEP) / Math.max(3, speed) : 0)) : undefined;
     if (given.slopeOf) {
       if (tilts.length === 0) for (let i = 0; i < N + 5; i += 1) tilts.push(slopeNow!());
       tilts.push(slopeNow!()); if (tilts.length > N + 6) tilts.shift();
@@ -302,7 +375,7 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
       const yk = this.senses[this.senses.length - 1 - N] as number[];
       const old = this.commands.length > N ? this.commands[this.commands.length - 1 - N] : [0, 0];
       const wet = given.slopeOf ? into(e, t1, tiltRate) : e;
-      const out = use.includes('filter') ? missing(c, wet, speed, share) : undefined;
+      const out = use.includes('filter') ? left(wet) : undefined;
       let pred = new Array<number>(ne);
       for (let i = 0; i < ne; i += 1) {
         let s = d.gammaE[i][0] * old[0] + d.gammaE[i][1] * old[1];
@@ -398,7 +471,9 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
       const solve = (drive?: number[]): { x: number[]; u: number[] } => { const t = steadyTurn(d.phi, d.gamma, Math.tan(bankAsked), twistAsked, drive); return { x: t.x.map((v, i) => (i === 0 || i === 2 || i === 8 ? v * f : v)), u: [t.u[0] * f, t.u[1]] }; };
       ref = solve();
       // The aim with the missing part at its own state (a few rounds settle it): the steady turn of the picture plus the table or the law, at the lean asked itself.
-      if (use.includes('aim') && share > 0 && c.law && c.safe) ref = turnAt(c, d, bankAsked, twistAsked, speed, share);
+      if (tilt) { const t = turnAt(c, d, bankAsked, twistAsked, speed, share, undefined, given.face!.slide, tilt); ref = { x: t.x, u: t.u }; }
+      else if (inWater && Math.abs(bankAsked - tiltFace) > 1e-6) { const t = turnAt(c, d, bankAsked - tiltFace, twistAsked, speed, share, pull, given.face!.slide); aimed = t.x; ref = { x: t.x.map((v, i) => (i === 0 || i === 2 ? v + tiltFace : v)), u: t.u.slice() }; }
+      else if (use.includes('aim') && share > 0 && c.law && c.safe) ref = turnAt(c, d, bankAsked, twistAsked, speed, share);
       else if (use.includes('aim') && share > 0 && c.law) {
         let m = new Array<number>(n).fill(0), t = steadyTurn(d.phi, d.gamma, bankAsked, twistAsked, m);
         for (let k = 0; k < 40; k += 1) { const z = missing(c, t.x, speed, share); m = m.map((v, i) => v + 0.3 * (z[i] - v)); t = steadyTurn(d.phi, d.gamma, bankAsked, twistAsked, m); }
@@ -426,7 +501,8 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
       if (wanted && !way) way = new Array<number>(n).fill(0);
       if (way) {
         const w = (this.weights ?? DEFAULT_WEIGHTS) as DesignWeights, at = way;
-        const bend = slope(c, steady.x, speed, share), to = (k: number[][]): number[] => [0, 1].map((q) => { let s = steady.u[q]; for (let j = 0; j < n; j += 1) s -= k[q][j] * (at[j] - steady.x[j]); return s; });
+        const bend = slope(c, aimed ?? steady.x, speed, share); if (tilt) tilt(steady.x).s.forEach((row, i) => row.forEach((z, j) => { bend[i][j] += z; }));
+        const to = (k: number[][]): number[] => [0, 1].map((q) => { let s = steady.u[q]; for (let j = 0; j < n; j += 1) s -= k[q][j] * (at[j] - steady.x[j]); return s; });
         // `plan.feet.see`: the plan and the rider run forward at each pace, the fastest that keeps his weight on his soles.
         const ahead = (me: Any, see: NonNullable<Feet['see']>, side: number, from: readonly number[], now: readonly number[], then: [number, number, number, number[]], before: [number, number, number, number[]]): number => {
           const W = (me.weight as number | undefined) ?? 716.13, plan = given.plan!, own = gainsOn(d, bend, w), fast = gainsOn(d, bend, { ...w, stateScale: w.stateScale.map((z, i) => (i === 2 ? z * plan.lean : i === 3 ? z * (plan.rate ?? 1) : z)), commandScale: plan.cost } as DesignWeights);
@@ -472,8 +548,9 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
         }
         v[0] = Math.max(low, Math.min(high, v[0])); v[1] = Math.max(-limits.twist, Math.min(limits.twist, v[1]));
         ref = { x: at.slice(), u: v };
-        const m = missing(c, at, speed, share);
-        way = (d.phi as number[][]).map((row, i) => { let s = d.gamma[i][0] * v[0] + d.gamma[i][1] * v[1] + m[i]; for (let j = 0; j < n; j += 1) s += row[j] * at[j]; return s; });
+        const on = inWater ? into(at, tiltFace, tiltRate) : at, m = pull ? missing(c, on, speed, share).map((z, i) => z + pull[i]) : left(on);
+        way = (d.phi as number[][]).map((row, i) => { let s = d.gamma[i][0] * v[0] + d.gamma[i][1] * v[1] + m[i]; for (let j = 0; j < n; j += 1) s += row[j] * on[j]; return s; });
+        if (inWater) way = outOf(way, tiltFace, tiltRate);
         if (given.plan.feet && wanted) {
           const side = Math.sign(bankAsked), f: Feet = Array.isArray(given.plan.feet) ? { from: given.plan.feet[0], to: given.plan.feet[1] } : given.plan.feet;
           const then = felt[Math.max(0, felt.length - 1 - (f.late ?? 0))], load = Math.max(0.2, then[1]);
@@ -487,19 +564,22 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
             if (!f.see.log) go = then[1] < 0.3 ? 0 : pace;
           }
           // Slower along the same way: the places move on by that share, and the two rates shown to the balance are that share of the plan's.
-          if (go < 1 && side * (way[2] - at[2]) > 0) { way = way.map((z, i) => at[i] + go * (z - at[i])); ref.x[1] *= go; ref.x[3] *= go; }
+          if (go < 1 && side * (way[2] - at[2]) > 0 && !(f.cross && side * at[2] < 0)) { way = way.map((z, i) => at[i] + go * (z - at[i])); ref.x[1] *= go; ref.x[3] *= go; }
           if (go < 1 && f.hold && side * (way[2] - xh[2]) > 0) { const come = f.hold * (1 - go); way = way.map((z, i) => z + come * (xh[i] - z)); }
           this.pace = go;
         } else { pushed = undefined; lighter = 0; }
         if (!wanted && way.every((z, i) => Math.abs(z - steady.x[i]) < 1e-3)) way = undefined;
       }
     }
+    // For the rows: the lean it aims at, the plan's, and the face's tilt across the board.
+    this.shown = [steady.x[2], ref.x[2], tiltFace];
     for (let i = 0; i < n; i += 1) this.reference.x[i] = ref.x[i];
     this.reference.u[0] = ref.u[0]; this.reference.u[1] = ref.u[1];
     const u = [0, 0];
     let gains = d.k as number[][];
     if (c.law && c.regain && share > 0) {
-      const made = gainsOn(d, slope(c.gain ? { ...c, law: c.gain } : c, c.regain === 'aim' ? aimed ?? steady.x : xh, speed, share), (this.weights ?? DEFAULT_WEIGHTS) as DesignWeights);
+      const where = c.regain === 'aim' ? aimed ?? steady.x : xh, bend = slope(c.gain ? { ...c, law: c.gain } : c, where, speed, share); if (tilt) tilt(where).s.forEach((row, i) => row.forEach((z, j) => { bend[i][j] += z; }));
+      const made = gainsOn(d, bend, (this.weights ?? DEFAULT_WEIGHTS) as DesignWeights);
       if (made.every((row) => row.every((z) => Number.isFinite(z)))) gains = made;
     }
     if (given.net?.gains && looks.length > 0) {
@@ -525,8 +605,8 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
     this.commands.push(u);
     if (this.commands.length > N + 1) this.commands.shift();
     if (given.knocks) {
-      const act = tenOf(senseNow, e[5], e[8], e[9]), m = missing(c, act, speed, share);
-      word = (sent) => (d.phi as number[][]).map((row, i) => { let s = d.gamma[i][0] * (sent[0] + b0) + d.gamma[i][1] * (sent[1] + b1) + m[i]; for (let j = 0; j < n; j += 1) s += row[j] * act[j]; return s; });
+      const has = tenOf(senseNow, e[5], e[8], e[9]), tiltThen = tiltFace, rateThen = tiltRate, act = inWater ? into(has, tiltThen, rateThen) : has, m = pull ? missing(c, act, speed, share).map((z, i) => z + pull[i]) : left(act);
+      word = (sent) => { const z = (d.phi as number[][]).map((row, i) => { let s = d.gamma[i][0] * (sent[0] + b0) + d.gamma[i][1] * (sent[1] + b1) + m[i]; for (let j = 0; j < n; j += 1) s += row[j] * act[j]; return s; }); return inWater ? outOf(z, tiltThen, rateThen) : z; };
     }
     this.sent[0] = u[0]; this.sent[1] = u[1]; this.bias[0] = b0; this.bias[1] = b1; this.ticks += 1;
     return this.sent;

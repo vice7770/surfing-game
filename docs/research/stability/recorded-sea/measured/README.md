@@ -685,7 +685,22 @@ The last line is `surf0.2-70-1.5[LR]c2.5n5-…`: full stick at once until he poi
 - **The face gives him the speed the flat takes.** He throws the stick over at 9.4 m/s in place of 5.3 to 7.7. Seen from above, moving with the wave, the path is the lesson's figure of eight.
 - **It is slow.** The first half takes 3.6 s (2.9 in the small size), the second 1.9 s. The owner's clips in real time have the turn back to the foam in 0.8 to 1.1 s. He leans 42°, the surfers in the clips 60 to 65°, and a carve turns at g·tan(lean) / speed.
 - **He comes round on open water,** 7 to 9 m ahead of the crest. The surfer in the lesson goes up into the foam and turns off it.
-- **Eight starts of one set are few.** The last two rows differ by one or two rides. The same line is riding on two sets of today's wave (`today16_s4`, `today16_s2`).
+- **Level with the foam.** He comes back 1 to 7 m along the crest from the foam's edge in all seven rides, and 3 to 11 m in front of the crest. So the way up into the foam is short; nobody asks him to take it.
+- **Eight starts of one set are few.** The last two rows differ by one or two rides. So the same line was ridden on two sets of today's wave (below).
+
+**On two sets of today's wave** (16 s recordings `today16_s4`, 8 starts of each size, and `today16_s2`, 12; steady foam; the small and the large size, 30° / 60°):
+
+| | begins the cutback | comes back that far | round again | up after 8 s |
+| --- | --- | --- | --- | --- |
+| Big 4, today | 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| … `B0ta` | 7 | 3 / 2 | 2 / 1 | 3 / 3 |
+| … `R2p1f` | 8 | 6 / 4 | **5 / 4** | 5 / 5 |
+| Big 2, today | 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| … `B0ta` | 10 | 3 / 3 | 1 / 1 | 2 / 2 |
+| … `R2p1f` | 11 | 3 / 2 | 2 / 0 | 2 / 2 |
+
+It holds on Big 4 and not on Big 2. There the board goes in at 5.8 m/s (6.6 on Big 4), turns 9° in the first second (25°), is down to 4 m/s, and in 5 of the 11 the crest has run past him before he is round (1 of 8 on Big 4). Over the three sets, 28 starts of each size: back 60° 0 / 7 / 12, round again 0 / 3 / 8.
+Section 28 says why a slow board turns back so slowly.
 
 **A quicker change of sides doesn't give the second half.** Codex, on clip 47: the lean asked unwinds at 2.8 rad/s, try 4.2 first. Ridden from the flat on Big 3 and 4, 20 starts of each size, with two new options of the bench: `over: 4` (`policy.ts`: the lean asked crosses four times as fast once the stick is thrown over with Compress held) and `plan.out: 'over'` (`curved.ts`: the plan keeps its quick costs all the way across, where `R2p1f` goes back to the balance's own):
 
@@ -707,6 +722,79 @@ He is upright a quarter of a second sooner, and as few come round. To come up, t
 | 0.7 s later | 22 | 81° | 60° | 3.6 m/s | 6.2 m |
 
 So the board skids 15 to 20° and points back at a wave that comes at 7 m/s. Those who live through the next half second get their speed back from the slope as the wave arrives, and come round.
+
+## 28. Why a slow board turns back so slowly: the balance doesn't know that the face tilts the water under the board
+
+**Where the lean stops.** In the cutback from high on the face (section 27), `R2p1f` on the straight, held wave, seven rides, middle values after the stick is thrown over (`aimwhy.py`):
+
+| after | the stick asks | the balance aims at | its plan is at | the body is at | the board's roll | the nose turns |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0.7 s | 43° | 38° | 34° | 27° | 23° | 34°/s |
+| 1.0 s | 43° | 38° | 36° | 30° | 24° | 33°/s |
+| 1.6 s | 50° | 38° | 37° | 30° | 27° | 33°/s |
+
+So the aim isn't in the way; the body stays 7 to 10° short of it for more than a second, on 17 to 18° of slope. **This corrects a first reading** (the steady turns of the picture under 7 m/s, worked out without the rider's own settings `plantFloor: 6`, `railRows: 'G12b'`, `riderBody: 'two'`): no limit of the balance's own is reached there. Crouch's law for a slow board (`slowAs`, `lwa`) makes it slower, 14° in the first second.
+
+**What the board rests on.** The water pushes a board back according to its roll against the water, as it must: over 104,025 moments in which the board is within 8° of the water, the roll moment goes by 4.9 N·m per degree of the roll and 5.3 per degree of the water's tilt at 8 m/s (5.2 and 5.9 at 9; `tiltfit.py`). The push his feet
+need to hold it (place times load) grows over the first 9° or so and then hardly any more up to 35 or 40° (`railpush.py`): 6 to 7 cm of his weight at 6 m/s, 8.5 at 7, 9.7 at 8, 12 at 10, 13 at 11. In the cutback the board is rolled 24° on an 18° face, so it lies 6 or 7° against the water, still on the rising part. The picture only knows the
+roll from the vertical and takes it to be well over on its rail. 17° of tilt is worth about 85 N·m, more than his feet can give (0.1 m of 736 N).
+
+**A first cure: the water's frame and a pull (`fcp`).** The picture can be read in the water's frame: the tilt is taken off the roll and off the lean. That was tried as a sense in September's form `F40` (`SEARCH.md`, sections 15 and 16) and closed, and it fails here too (`fcb`, `fcc`: the nose swings 77 to 108° in the first second and the surfer is thrown). Turning the frame turns gravity with it.
+The thought was that what is left out is the part of gravity that then lies along the water: g·sin(tilt) pulls the surfer and the board down the face. It pulls both alike, so it moves neither against the other; all it does in the picture is push the whole of him sideways, g·sin(tilt)/speed on the slide, 25°/s at 17° and 6.5 m/s. `face.pull` adds that one term, to the steady turn, to the plan's run and to the forecast (`curved.ts`). The tilt is felt 0.1 s late, like the rest, and the lean asked stays what it is today.
+
+**The steady turn needs care.** With the pull, upright is no rest, and the board's roll passes the water's own on the way to the lean, where the law has a corner. Newton's rule in eight rounds did not settle there at 5 to 6 m/s on a 20° face: the aim jumped between 35 and 18° from one tick to the next. All rides below are with a rule that halves its step until it
+gains (`settle`); over 1,296 tilts, speeds and leans every turn down the face then settles, and what stays short is a lean up the face at 5 m/s, held by the 12° of slide allowed (16 and 20° ride the same).
+
+**The same line with it**, straight, held wave, 8 starts of each size, steady foam:
+
+| 30° / 60° | begins | turned in the first second | comes back that far | after | round again | after |
+| --- | --- | --- | --- | --- | --- | --- |
+| `R2p1f` | 7 / 7 | 22° | 6 / 6 | 3.2 / 4.0 s | 5 / 4 | 4.3 / 6.0 s |
+| **`fcp`: with the frame and the pull** | 8 / 8 | **33°** | 7 / 7 | 2.7 / 3.5 s | **7 / 5** | 4.0 / 5.0 s |
+| `fcq`: and the cap by speed lifted to 45° | 7 / 7 | 55° | 4 / 5 | 1.8 / 2.9 s | 3 / 3 | 2.5 / 4.0 s |
+| `fcu`: and half the face's tilt added to the lean asked, 50° at most | 8 / 8 | 62° | 2 / 2 | 1.8 / 3.8 s | 1 / 1 | 3.8 / 4.4 s |
+| `fcr`: and the lean asked counted from the face, 60° at most | 8 / 8 | 81° | 2 / 0 | 1.0 s / - | 1 / 0 | 2.0 s / - |
+| `fcv`: less lean asked of a slow board, 25° at 5 m/s, 38° from 6.5 | 8 / 8 | 32° | 7 / 7 | 2.7 / 3.4 s | 7 / 4 | 3.9 / 4.7 s |
+| `fca`: the lean asked counted from the face, without the frame | 7 / 7 | 31° | 4 / 5 | 3.0 / 3.5 s | 2 / 3 | 4.5 / 5.1 s |
+
+The body now reaches 38 to 40° after 0.7 to 1.0 s, where the aim is. Deeper aims turn faster and throw him.
+
+**On three recordings** (the straight, held wave and two of the curved one), 28 starts of each size:
+
+| | begins | turned in the first second, by recording | comes back 30 / 60° | round again | up after 8 s |
+| --- | --- | --- | --- | --- | --- |
+| `R2p1f` | 26 / 26 | 22, 25, 9° | 15 / 12 | 12 / 8 | 14 / 13 |
+| **`fcp`** | 27 / 27 | 33, 36, 34° | 15 / **16** | 15 / **11** | 17 / 17 |
+
+On the wave with the steep part beside the foam (`?canyonPocket=on`, 8 starts of each size) 4 / 4 come back with `R2p1f` and 6 / 6 with `fcp`.
+ In ordinary turns it costs nothing and gives little: on Big 4, 10 and 3 (120 turns and climbs) 26 last where 21 do with `R2p1f`, falls out of balance 7 [+2] against 6 [+2], the same turns; on the straight, held wave (80) 20 against 16, falls 2 [+6] against 3 [+9].
+Steering all the time (40, the straight wave) 26 last against 30.
+
+**But that is not what the tilt does.** Codex, asked to look for mistakes, said to check it on the rides themselves, and found that the balance's guess of its slide gets neither the frame nor the pull. `R2p1f`, written tick by tick with the water under the board (`told.log: 'water'`), 24 rides on four waves, 14,833 ticks: the picture for level water says
+the next tick from the true ten and the command sent, and what it leaves out is fitted on its own answers to a roll and a lean counted from the surface, and on the pull (`tilteffect.ts`; 1 = the tilt does just that, 0 = it doesn't; in brackets wave by wave):
+
+| | the level picture leaves out, 68 % | counted from the surface | share of the roll's answer | of the lean's | of the pull |
+| --- | --- | --- | --- | --- | --- |
+| the nose turns | 264°/s² | **160** | 1.10 (1.0 to 1.3) | 0.71 (0.6 to 0.9) | |
+| the board slides | 10°/s | 9; **with the pull 15** | 0.68 | 0.62 | **0.00** (-0.0 to 0.1) |
+| the body leans | **121°/s²** | 180 | 0.29 (0.2 to 0.5) | 0.34 (0.2 to 0.6) | |
+| the board rolls | 528°/s² | 428 | 0.57 (0.5 to 0.7) | 0.44 (0.3 to 0.6) | |
+
+So the turn goes by the board's roll against the water, the lean mostly by the vertical, and **there is no pull on the slide**. `fcp` is wrong on the lean and on the slide, and the two mistakes cancel part-way. With the shares as measured (`face.by` 0.4, 0, 1, 1) the body stays at 22° in the cutback where the plan is at 37°, and the first second turns 22°, as without it. What holds him back there goes
+by the side: leaning down the face, with the board flat on it, the level picture leaves out 205°/s² of push against the lean; leaning up the face, 4 to 35 (0.1 s means, tilt 13 to 30°).
+
+**The slide he can't feel.** On a face tilted 12 to 30° the balance guesses its slide 2.4 to 3.4° off, always the same way. With the tilt's part in the turn and the slide it is 0.1 to 0.5° off, and 68 % of all guesses are within 0.98° in place of 1.33 (`slideguess.ts`: the same filter run again over the rides, the tilt felt 0.1 s late).
+
+**The law of the face (being ridden).** So the tilt goes in as the rest of the picture did, from the rides: eight terms that turn over with the side (`faceTerms`: the tilt, its size on the side the board rolls to, each by speed, by size and by the roll against the water), fitted to what the level picture leaves out and judged on waves the fit hasn't seen (`facefit.ts`, 15,615 ticks, five waves, means over 0.2 s, 68 %):
+
+| | rolls | leans | turns | slides |
+| --- | --- | --- | --- | --- |
+| the level picture | 481°/s² | 93 | 248 | 7°/s |
+| all counted from the surface | 419 | 158 | 135 | 7 |
+| the tilt, by side and by speed | **330** | **86** | **135** | 7 |
+| all eight terms | 324 | 86 | 124 | 7 |
+
+It belongs in all five places: the guess of the slide, the aim, the plan, the gains and the word for the next tick (`face.law`). With `fcp` ten of 3,360 aims jump for 0.07 m/s of speed; with the tilt as measured none does.
 
 ## Limits
 

@@ -36,7 +36,7 @@
 //  (15) `waterPicture`, `standRise`, `kneeEnd` and `dipEnd` in `RIDER_KEYS`, so a variant's address brings them to the rider where the game has them (the port's check against this bench).
 //  (16) `LENS_FROM=<a log of the lenses>` lays the recorded sea's own foam lenses through the roller each step (`lensLog.ts`; `LENS_LOG` writes such a log from a live sea), so `?foamLayer=steady` (claude/foam-steps, which this bench needs for it)
 //       can be ridden on the recorded seas. `LENSROW=on` writes the layer under the board, `POP_AT=<wave>:<s>` presses stand-up at a time, `PRONEROW` prints the lying rider.
-//  (17) `TURN_TRIM=<-1..1>`: the trim held while the stick steers.
+//  (17) `TURN_TRIM=<-1..1>`: the trim held while the stick steers. `SLOW_TRIM=<speed>[:<trim>]`: the trim while the board is slow, until it is 1 m/s over that speed again.
 //   With none of these set, nothing is recorded or read and the probe is the felt-lean round's.
 // The felt-lean round (felt-lean/REGISTRATION.md): a copy of `../deep-turn/carve-probe-dt.ts` (round B's, left untouched)
 //   with these changes and nothing else. Read only: no hand, nothing written into the game.
@@ -850,10 +850,12 @@ function waterUnder(session: Any, water: Any): Record<string, unknown> {
   const at = session.board.centerOfMass, w = water.sampleAt(at.x, at.y, at.z, createWaterSample()), hd = session.rider.heading as Any, y = 2 * Math.atan2(hd.y, hd.w), q = session.board.orientation as Any, n = (v: number, d = 2): number => Number(v.toFixed(d));
   return { fa: n(w.flowX * Math.sin(y) + w.flowZ * Math.cos(y)), fy: n(w.flowY), fc: n(w.flowX * Math.cos(y) - w.flowZ * Math.sin(y)), al: n(Math.atan(w.slopeX * Math.sin(y) + w.slopeZ * Math.cos(y)) * DEG, 1), cs: n(-Math.atan(w.slopeX * Math.cos(y) - w.slopeZ * Math.sin(y)) * DEG, 1),
     nose: n(Math.asin(Math.max(-1, Math.min(1, 2 * (q.y * q.z - q.w * q.x)))) * DEG, 1), wet: n(session.board.wettedArea, 3), vy: n(session.board.velocity.y - w.flowY), air: n(w.voidFraction ?? 0), lens: n(w.lensShare ?? 0), top: n(w.surfaceY - at.y, 3),
-    yaw: led(b.yaw, -1), pitch: led(b.pitch, 1), drag: Object.fromEntries(['pressure', 'friction', 'fins', 'addedMass', 'radiation', 'buoyancy', 'rails', 'suction'].map((k) => [k, ahead(b.forces[k], y)]).filter(([, v]) => v !== 0)), at: { liftAt: n(b.pitchCentres.liftAt), lift: n(b.pitchCentres.lift, 0), feetAt: n(b.pitchCentres.feetAt), feet: n(b.pitchCentres.feet, 0), aft: n(b.pitchCentres.wetAft), fore: n(b.pitchCentres.wetFore), attack: n(b.pitchCentres.attack, 1) } };
+    yaw: led(b.yaw, -1), pitch: led(b.pitch, 1), drag: Object.fromEntries(['pressure', 'friction', 'fins', 'addedMass', 'radiation', 'buoyancy', 'rails', 'suction', 'froth', 'bed'].map((k) => [k, ahead(b.forces[k], y)]).filter(([, v]) => v !== 0)), at: { liftAt: n(b.pitchCentres.liftAt), lift: n(b.pitchCentres.lift, 0), feetAt: n(b.pitchCentres.feetAt), feet: n(b.pitchCentres.feet, 0), aft: n(b.pitchCentres.wetAft), fore: n(b.pitchCentres.wetFore), attack: n(b.pitchCentres.attack, 1) } };
 }
 
 const TURN_TRIM = Number(process.env.TURN_TRIM ?? 0);
+// `SLOW_TRIM=<speed>[:<trim>]`: from 1 s after the stand the trim goes to <trim> (+1 unless given) once the board is under <speed>, m/s through the water, until it is 1 m/s over it again.
+const SLOW_TRIM = (process.env.SLOW_TRIM ?? '0').split(':').map(Number), bogged = new Set<unknown>();
 function trimOf(script: Script, standing: boolean, since: number, session: RideSession, water: SurfWater): number {
   if (!standing || since < 0 || script.trim !== 'release') return 0;
   if (released.has(session)) return 0;
@@ -3040,7 +3042,7 @@ function organicMode(): void {
   };
   /** `SLIM=on`: one standing step of a ride, the angles as the `o` row's, deg; the speed as the `f` row's, m/s. */
   const slims = new Map<Rider, Slim>();
-  interface Slim { st: (number | null)[]; h: (number | null)[]; r: (number | null)[]; b: (number | null)[]; v: (number | null)[]; q: (number | null)[]; cm?: number[]; ch?: number[]; se?: (number | null)[][]; ah?: (number | null)[]; sl?: (number | null)[]; px?: (number | null)[]; pz?: (number | null)[]; ld?: (number | null)[]; an?: (number | null)[]; tw?: (number | null)[]; as?: (number | null)[]; cp?: (number | null)[][]; phys?: number[][]; lf?: (number | null)[]; fo?: (number | null)[]; rk?: (number | null)[]; kn?: (number | null)[]; kk?: (number | null)[][] }
+  interface Slim { st: (number | null)[]; h: (number | null)[]; r: (number | null)[]; b: (number | null)[]; v: (number | null)[]; q: (number | null)[]; cm?: number[]; ch?: number[]; se?: (number | null)[][]; ah?: (number | null)[]; sl?: (number | null)[]; px?: (number | null)[]; pz?: (number | null)[]; ld?: (number | null)[]; an?: (number | null)[]; tw?: (number | null)[]; as?: (number | null)[]; cp?: (number | null)[][]; aim?: (number | null)[][]; phys?: number[][]; lf?: (number | null)[]; fo?: (number | null)[]; rk?: (number | null)[]; kn?: (number | null)[]; kk?: (number | null)[][] }
   const placeSample = createWaterSample();
   // The foam-steps round: the layer under the board each step (`LENSROW=on`), and at a jump both steps' lenses in the two columns beside it.
   const LENSROW = process.env.LENSROW === 'on';
@@ -3068,7 +3070,7 @@ function organicMode(): void {
   const slimStep = (rider: Rider, steer: number, frame: WaveFrame): void => {
     const rd = rider.session.rider as Any, board = rider.session.board;
     let x = slims.get(rider);
-    if (!x) { x = { st: [], h: [], r: [], b: [], v: [], q: [], ...(rider.script.climb || rider.script.surf || rider.script.line ? { cm: [], ch: [] } : {}), ...(PLACEROW ? { ah: [], sl: [], px: [], pz: [] } : {}), ...(process.env.LOADROW === 'on' ? { ld: [], an: [], tw: [], as: [], cp: [] } : {}), ...(process.env.PHYSROW === 'on' ? { phys: [] } : {}), ...(LEGROW ? { lf: [], fo: [], rk: [], kn: [] } : {}), ...(process.env.KNOCKROW === 'on' ? { kk: [] } : {}), ...(process.env.SEEROW === 'on' ? { se: [] } : {}) }; slims.set(rider, x); }
+    if (!x) { x = { st: [], h: [], r: [], b: [], v: [], q: [], ...(rider.script.climb || rider.script.surf || rider.script.line ? { cm: [], ch: [] } : {}), ...(PLACEROW ? { ah: [], sl: [], px: [], pz: [] } : {}), ...(process.env.LOADROW === 'on' ? { ld: [], an: [], tw: [], as: [], cp: [], aim: [] } : {}), ...(process.env.PHYSROW === 'on' ? { phys: [] } : {}), ...(LEGROW ? { lf: [], fo: [], rk: [], kn: [] } : {}), ...(process.env.KNOCKROW === 'on' ? { kk: [] } : {}), ...(process.env.SEEROW === 'on' ? { se: [] } : {}) }; slims.set(rider, x); }
     const side = qa.set(1, 0, 0).applyQuaternion(rd.heading);
     const up = qb.set(0, 1, 0).applyQuaternion(board.orientation);
     x.r.push(r(Math.atan2(up.dot(side), up.y) * DEG, 2));
@@ -3105,6 +3107,10 @@ function organicMode(): void {
       x.as.push(r((rd.leanAsked as number) * DEG, 1));
       // `cp`: where the weight presses on the deck, m off the board's middle line toward the side he leans to, and how near the feet are to their edge, their grip or a lift (1 none, 0 there).
       x.cp?.push([r(rd.contact.centreOfPressure.x * (rd.bank.angle >= 0 ? 1 : -1), 3), r(rd.rawMargin, 2)]);
+      // `aim`: the lean the bench's balance aims at, the one its plan is at, and the face's tilt across the board, deg, in the sign of `b` (empty while today's balance rides).
+      const shown = (rd.learner as Any)?.shown as number[] | undefined;
+      x.aim?.push(shown ? shown.map((z) => r(-z * DEG, 1)) : []);
+      if (shown) (rd.learner as Any).shown = undefined;
     }
     if (x.phys) {
       // `PHYSROW=on`: the water's roll moment on the board by source (N·m, the roll ledger's), beside what it should go with: the roll, its rate, the yaw rate, the slide, the water's slope across and along the board.
@@ -3217,7 +3223,8 @@ function organicMode(): void {
     const steer = rider.script.lg ? letGoStick(session, water, steerOwn, standing, since) : steerOwn;
     delete stance.steer;
     // `TURN_TRIM=<-1..1>`: the trim held while the stick steers (W/S with the turn; − is weight back), once the stand's own trim is let go.
-    const trim = trimOf(rider.script, standing, since, session, water) || (standing && steer !== 0 ? TURN_TRIM : 0);
+    if (SLOW_TRIM[0] > 0 && standing && since >= 1) { const v = speedThroughWater(session.board, water, vSample); if (v < SLOW_TRIM[0]) bogged.add(session); else if (v > SLOW_TRIM[0] + 1) bogged.delete(session); }
+    const trim = trimOf(rider.script, standing, since, session, water) || (standing && bogged.has(session) ? SLOW_TRIM[1] ?? 1 : 0) || (standing && steer !== 0 ? TURN_TRIM : 0);
     const input = { paddle: prone && !pop && rider.popAt === undefined, sprint: prone && rider.sprinting && !pop, popUp: pop, steer, ...stance, ...(trim ? { trim } : {}) };
     // 3.8o amendment A1: the reversal's lean pace (only with paceK ≠ 1, only on a reversal ride).
     if (rider.v.paceK !== 1 && rider.script.pattern === 'rev') {
