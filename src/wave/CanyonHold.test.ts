@@ -19,7 +19,7 @@ describe('CanyonHold (the Canyon\'s held break, canyon-hold)', () => {
   it('holds an arm\'s water until the white has reached the column beside it, a column a tick, and leaves the tip and the shallows free', () => {
     const { solver, white, heldRows } = sea();
     const hold = new CanyonHold(solver, ARMS, 5, -40);
-    expect(CANYON_HOLD).toMatchObject({ pace: 5, tip: 6, across: 8, white: 0.15, shallow: 0.5, behind: 2, crest: 2, reach: 2, lost: 3, face: 12 });
+    expect(CANYON_HOLD).toMatchObject({ pace: 5, tip: 6, across: 8, white: 0.15, shallow: 0.5, keep: 2, slow: 4, run: 8, behind: 2 });
     hold.update(10);
     // No white anywhere: every arm column is held down to the shallows (the last three rows); the tip's 6 m either side is free.
     for (const column of [0, 5, 13, 14, 26, 27, 39]) expect(heldRows(column), `column ${column}`).toEqual(range(0, 36));
@@ -40,17 +40,16 @@ describe('CanyonHold (the Canyon\'s held break, canyon-hold)', () => {
     expect(heldRows(14)).toEqual([...range(0, 10), ...range(30, 36)]);
     expect(heldRows(13)).toEqual([...range(0, 10), ...range(30, 36)]);
     expect(heldRows(12)).toEqual(range(0, 36));
-    // The white gone from column 14, on flat water: with no crest to follow there its place is carried on at the wave's
-    // speed (5.4 m/s in 3 m of water) for three ticks and then let go. Column 13, which the white never came to, is
-    // held again at once.
+    // The white gone from column 14: it stays free for that crest, over where the crest can be by then (it was last seen
+    // on row 19; it runs in at 4 to 8 m/s; 2 m of slack behind it and 8 m ahead), for 2 s. Column 13, which the white
+    // never came to, is held again at once.
     white(14, [19, 20, 21], false);
     hold.update(10.6);
     expect(heldRows(14)).toEqual([...range(0, 17), ...range(29, 36)]);
     expect(heldRows(13)).toEqual(range(0, 36));
-    hold.update(11.0);
-    expect(heldRows(14)).toEqual([...range(0, 19), ...range(31, 36)]);
-    hold.update(11.2);
     hold.update(11.4);
+    expect(heldRows(14)).toEqual([...range(0, 20), 36]);
+    hold.update(12.6);
     for (const column of [12, 13, 14]) expect(heldRows(column)).toEqual(range(0, 36));
     // The pace is the tick: at 3.8 m/s the same 0.2 s is not yet a tick.
     const slow = sea();
@@ -68,61 +67,6 @@ describe('CanyonHold (the Canyon\'s held break, canyon-hold)', () => {
     expect(slow.heldRows(14)).toEqual([...range(0, 9), ...range(29, 36)]);
     slower.update(20.3);
     expect(slow.heldRows(14)).toEqual(range(0, 36));
-  });
-
-  it('follows a crest that has broken in a column and keeps it free until it has passed the beach, and holds the crest behind it', () => {
-    const { solver, cell, white, heldRows } = sea();
-    const hold = new CanyonHold(solver, ARMS, 5, -40);
-    /** Column 14's water: a crest 1 m high on each of `rows` (none: flat). */
-    const crests = (...rows: number[]) => {
-      for (let row = 0; row <= 36; row += 1) solver.h[cell(14, row)] = 3 + Math.max(0, ...rows.map((at) => 1 - Math.abs(row - at) / 4));
-    };
-    // A crest on row 20, its white on rows 22 to 24 (the face ahead of its top), and a crest behind it on row 8 that has not broken.
-    crests(8, 20);
-    hold.update(10);
-    white(15, [22, 23, 24]);
-    hold.update(10.2);
-    white(14, [22, 23, 24]);
-    white(15, [22, 23, 24], false);
-    hold.update(10.4);
-    expect(hold.followed).toBe(1);
-    // Its white gone: the crest is followed by its own place, a row a tick, and its rows stay free (2 m behind it, 8 m ahead).
-    white(14, [22, 23, 24], false);
-    crests(9, 21);
-    hold.update(10.6);
-    expect(heldRows(14)).toEqual([...range(0, 18), ...range(30, 36)]);
-    crests(10, 22);
-    hold.update(10.8);
-    expect(heldRows(14)).toEqual([...range(0, 19), ...range(31, 36)]);
-    // However long the white is gone: 20 s later it is still free where it stands, and the crest behind it is held as it was.
-    crests(14, 24);
-    hold.update(30.8);
-    expect(heldRows(14)).toEqual([...range(0, 21), ...range(33, 36)]);
-    expect(hold.followed).toBe(1);
-    // It runs in (10 m in 1.6 s) to the shallows' edge and is let go there: the column is held again from end to end.
-    crests(18, 34);
-    hold.update(32.4);
-    expect(heldRows(14)).toEqual(range(0, 31));
-    crests(19, 36);
-    hold.update(32.6);
-    expect(heldRows(14)).toEqual(range(0, 33));
-    crests(22);
-    hold.update(32.8);
-    expect(heldRows(14)).toEqual(range(0, 36));
-    expect(hold.followed).toBe(0);
-    // Restored: no crest is followed.
-    crests(20);
-    white(15, [22, 23, 24]);
-    hold.update(33);
-    white(14, [22, 23, 24]);
-    hold.update(33.2);
-    expect(hold.followed).toBe(1);
-    hold.reset(33.21);
-    white(14, [22, 23, 24], false);
-    white(15, [22, 23, 24], false);
-    hold.update(33.4);
-    expect(hold.followed).toBe(0);
-    expect(heldRows(14)).toEqual(range(0, 36));
   });
 
   it('tells of each stretch of white in each arm column once a tick: the arm, the column and its most seaward row', () => {

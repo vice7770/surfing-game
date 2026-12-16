@@ -346,6 +346,66 @@ free sea and e67c8e589 beside it):
   is the crests and the crest-seconds.
 - Then the bit-for-bit check on no switch and on `canyonLine=straight` alone.
 
+**The result: it does not pass, and the game's code is back on e67c8e589's rule (free for 2 s after the white was last seen).** The
+build and its test are in 87113b213 (`CanyonHold.follow`: up to eight crests a column, each moved in at every tick to the highest
+crest from where it was to as far as it can have run, never seaward; let go in the shallows or after three ticks with no crest).
+Big, 120 s, the straight bed, the steep part off; free / the hold as first pushed / the 2 s rule / the crest followed:
+
+| F1, the sea's white on a broken crest (`persist.py`, strength over 0.3) | 140 to 120 m | 120 to 100 m | 100 to 80 m | 80 to 60 m | 60 to 40 m | |
+| --- | --- | --- | --- | --- | --- | --- |
+| Big 1 | 92 / 99 / 100 / 100 % | 95 / 98 / 98 / 98 % | 97 / 97 / 96 / 96 % | 79 / 81 / 74 / 74 % | 81 / 78 / 79 / 79 % | Pass, at the line (5 under at 80 to 60 m) |
+| Big 2 | 96 / 98 / 98 / 98 % | 90 / 86 / 86 / 86 % | 90 / 78 / 78 / **78 %** | 76 / 61 / 77 / 77 % | 78 / 65 / 75 / 76 % | **Miss** (12 under at 100 to 80 m) |
+| Big 3 | 84 / 65 / 65 / **69 %** | 98 / 75 / 75 / **81 %** | 98 / 88 / 90 / **90 %** | 89 / 85 / 85 / 85 % | 74 / 75 / 75 / 75 % | **Miss** (15, 17 and 8 under) |
+
+- **F2, the white joined to the tip after 1 to 8 s, against the hold as first pushed:** Big 2 within 1 m, Big 3 the same. **Big 1
+  misses at 7 and 8 s:** 5, 5, 8, 12, 13, 14, 20, 22 m against 5, 5, 8, 10, 12, 12, 14, 17 m. That is more of the crest staying
+  white, not white ahead of the pace: the free sea reads 0, 0, 16, 18, 22, 26, 26, 26 m there, and 5 m/s allows 35 m by 7 s.
+- **F3, crests freed before their own white: not none.** Big 1: 50 crests, 27 crest-seconds; Big 2: 123 and 263; Big 3: 29 and 13
+  (of about 14,000 crests the probe follows a run, crests it loses and finds again counted twice).
+  - One case read tick by tick (Big 2, the far arm, 99 to 102 s; `build/dbg.py`): one crest with two tops 6 to 8 m apart. The rear
+    top had broken and was followed; its free rows reach 8 m ahead of it and covered the front top for 0.8 s before the front top's
+    own white. **That is a real case: the 8 m ahead of a followed crest reaches a second top.** Then the probe lost the rear top for
+    0.6 s and counted it again as a crest never white, for 10 s: that part is the probe's fault, and most of that case's seconds.
+  - So the counts are an upper bound, and I have not separated the rest.
+
+**What the F1 reading measures, which no rule of this kind can pass.** Drawn as a map (`build/whitemap.py`: a line a reading, a letter a
+column of the arm), the readings that lower the share are columns ahead of the solid white that read white once and never again. One
+of them read row by row, Big seed 2, 20 m off the tip, the wave first seen at 28 s (`FREEDEBUG` and `DEBUG` of `build/probe-hold.ts`):
+- **Free:** the crest there breaks from 46.2 s on at a strength of 0.22 to 0.29, steadily, for the 4 s read. The reader's line is
+  0.3, so it says the column has not broken until 50.5 s, and does not count it.
+- **Held:** the column is released at 46.8 s and breaks at 0.34 for one tick, then at 0.26 to 0.28, steadily. The reader sees one
+  white reading, starts its count there, and counts every reading after it as "no white".
+- **So in those rows the white does not go out: the crest breaks as hard as in the free sea, a little under the reader's line.** The
+  hold's release gives it one stronger tick, which starts the count. I showed it on one column of one wave; the maps of Big seed 3's
+  waves at 39 and 72 s and Big seed 2's at 28 s have the same pattern (single white readings running out along the arm at the
+  hold's pace, ahead of the solid white). [The cause for the other waves is inferred from the pattern, not read row by row.]
+- **What was real is mended by either rule:** Big seed 2 from 80 m in, 61 → 77 % and 65 → 75 % (76 with the crest followed), where
+  a broken crest was held again.
+- **This also corrects what I wrote above** for e67c8e589 ("it does not mend seed 2 at 100 to 80 m or seed 3 from 140 to 100 m",
+  and my reading that a first break dies out wide and can only restart from the tip): those rows are this reading, not a break that
+  died.
+
+**The drawn white on the same crests and moments** (what is seen and felt; `build/persist-drawn.py`, the drawn whitewater over 0.3),
+free / first pushed / the 2 s rule / the crest followed:
+
+| | 140 to 120 m | 120 to 100 m | 100 to 80 m | 80 to 60 m | 60 to 40 m |
+| --- | --- | --- | --- | --- | --- |
+| Big 1 | 67 / 61 / 69 / 69 % | 63 / 73 / 87 / 85 % | 78 / 78 / 86 / 86 % | 68 / 70 / 68 / 69 % | 65 / 65 / 74 / 75 % |
+| Big 2 | 37 / 42 / 54 / 54 % | 50 / 55 / 59 / 59 % | 66 / 56 / 58 / 58 % | 60 / 54 / 72 / 73 % | 64 / 63 / 70 / 70 % |
+| Big 3 | 32 / 41 / 42 / 46 % | 49 / 54 / 58 / 63 % | 64 / 73 / 77 / 77 % | 59 / 69 / 70 / 70 % | 62 / 59 / 57 / 56 % |
+
+With the 2 s rule the drawn white is on the crest as much as in the free sea or more in 13 of the 15 rows; it is under it on Big 2
+at 100 to 80 m (58 against 66 %) and on Big 3 at 60 to 40 m (57 against 62 %).
+
+**What stopped rule 2,** in short: its line F1 measures a weak break against a line of 0.3, which no keeping rule changes; where the
+loss was real the 2 s rule already mends it as well; the followed crest's free rows reach a second top 8 m ahead (F3); and on one
+sea it leaves 5 to 6 m more white joined to the tip late in the wave (F2). Nothing was gained over e67c8e589 for the lines, so its
+rule stays.
+
+**Not done:** the reader at the hold's own line of 0.15 on both seas (the rows hold only 0.3: six runs); rule 2 with less than 8 m
+ahead of a followed crest; the same F3 count on the 2 s rule (Big seed 2 was running when this was written, `rows/hold5k2-b2.jsonl`
+in the scratch folder).
+
 ## The drawn foam under the hold
 
 **The coordinator's finding** (the real game, Big): under the hold the sea's white ran at 5 m/s and the drawn foam at about 3, so the

@@ -14,9 +14,8 @@
  *   it, in its own column (its own bore running on) or in its neighbour on the peak's side (the white has reached it);
  * - within `tip` m of the tip, and in water shallower than `shallow` m, every cell is free: the peak breaks by the sea's
  *   own rule, and so does the shore break;
- * - a crest that has broken in a column is **followed** there, by its own place in the column (the highest water near
- *   where it was, moving in), and stays free until it has passed the beach, however long its white is gone: a broken
- *   crest whose white dies breaks again by the sea's own rule. The next crest behind it is held from the start;
+ * - a column the white has come to stays free for that crest, `keep` s after its own white was last seen, where the crest
+ *   can be by then (a broken crest whose white dips for a moment breaks again by the sea's own rule);
  * - with a `limit`: a crest whose height over the still depth has passed it is free wherever it stands (a wave that steep
  *   breaks whether its white is near or not);
  * - every other cell of the arm is **held** (`BoussinesqSolver.holdBreak`): it breaks neither by itself nor from the side.
@@ -27,7 +26,6 @@
  * the graphics card takes the changed cells before its next step. Nothing is drawn or felt apart from the sea's own water.
  */
 import type { BoussinesqSolver } from './BoussinesqSolver';
-import { GRAVITY } from './dispersion';
 
 export const CANYON_HOLD = {
   /** The white's pace along the wave, m/s: the one number (the coordinator, 2026-12-16: 4.5 to 5.5, measured on the bench's rides). */
@@ -41,25 +39,21 @@ export const CANYON_HOLD = {
   /** Water no deeper than this at rest is never held, m. */
   shallow: 0.5,
   /**
-   * A crest that has broken in a column is followed there and stays free, from `behind` m on its seaward side to
-   * `across` m ahead of it, until it has passed the beach (the coordinator's rule, 2026-12-16). Without it a broken crest
-   * whose white dipped under `white` was held again and could not break again until its neighbour's white freed it: at
-   * Big the crest was white 15 to 23 points less of the time in places (seeds 2 and 3). A rule by time (free for 2 s
-   * after the white was last seen, e67c8e589) mended half of it and let the next crest in for one pair in a hundred.
+   * A column the white has come to stays free for that crest: for `keep` s after its own white was last seen, over where
+   * the crest can be by then (it runs in at `slow` to `run` m/s; `behind` m of slack on its seaward side, `across` on the
+   * other). Without it a broken crest whose white dipped under `white` for a moment was held again and could not break
+   * again until its neighbour's white freed it: at Big the crest was white 15 to 23 points less of the time in places
+   * (seeds 2 and 3). The band moves in with the crest, so the next crest comes inside it only if it follows within
+   * `behind` + (`run` − `slow`) × `keep` = 10 m: one pair of crests in a hundred at Big, none at Practice.
    */
+  keep: 2,
+  slow: 4,
+  run: 8,
   behind: 2,
-  /** It is a crest while no water within `crest` m either side of it is higher. */
-  crest: 2,
-  /** At each tick it is looked for from where it was to as far as it has run since at √(g × depth), and `reach` m more. */
-  reach: 2,
-  /** With no crest found there it is carried on at that speed for this many ticks, then let go. */
-  lost: 3,
-  /** A white stretch's crest is looked for up the face from its seaward edge, this far at most, m. */
-  face: 12,
 } as const;
 
-/** Crests followed a column at once. */
-const FOLLOWED = 8;
+/** Crests remembered a column (`CANYON_HOLD.keep`). */
+const KEPT = 3;
 
 /** The arm's columns beside the tip whose white may start a crest's foam (`CanyonHold.onWhite`). */
 const START_COLUMNS = 3;
@@ -79,15 +73,11 @@ export class CanyonHold {
   private readonly rowsBefore: Uint8Array;
   private readonly rowsFree: Uint8Array;
   private tick = Number.NaN;
-  private last = Number.NaN;
-  /** The fine rows' spacing across shore, m. */
-  private readonly rowStep: number;
-  /** Per column, up to `FOLLOWED` crests that have broken there: each one's row now (−1: none) and its ticks with no crest found. */
-  private readonly crestRows: Int32Array;
-  private readonly crestLost: Uint8Array;
-  /** Cells held after the last tick, and crests followed (for probes and tests). */
+  /** Per column, up to `KEPT` crests whose white was seen there: where (z) and when (s; −Infinity: none). */
+  private readonly keptZ: Float64Array;
+  private readonly keptAt: Float64Array;
+  /** Cells held after the last tick (for probes and tests). */
   held = 0;
-  followed = 0;
   /**
    * Told at every tick of each stretch of white in each arm column: the arm (its place in the constructor's list), the
    * column, the stretch's most seaward row, z, and whether the column is one of the tip's own on that arm's side or
@@ -115,20 +105,18 @@ export class CanyonHold {
     let first = 0;
     while (first < nz - 1 && zCenters[first] < from) first += 1;
     this.firstRow = first;
-    this.rowStep = Math.max(1e-6, zCenters[Math.min(nz - 1, first + 1)] - zCenters[first]);
-    this.band = Math.max(1, Math.round(CANYON_HOLD.across / this.rowStep));
+    this.band = Math.max(1, Math.round(CANYON_HOLD.across / Math.max(1e-6, zCenters[Math.min(nz - 1, first + 1)] - zCenters[first])));
     this.rowsWhite = new Uint8Array(nz);
     this.rowsBefore = new Uint8Array(nz);
     this.rowsFree = new Uint8Array(nz);
-    this.crestRows = new Int32Array(nx * FOLLOWED).fill(-1);
-    this.crestLost = new Uint8Array(nx * FOLLOWED);
+    this.keptZ = new Float64Array(nx * KEPT);
+    this.keptAt = new Float64Array(nx * KEPT).fill(Number.NEGATIVE_INFINITY);
   }
 
-  /** The sea was taken over or restored: the next tick is the next whole one from `time`, and no crest is followed. */
+  /** The sea was taken over or restored: the next tick is the next whole one from `time`. */
   reset(time: number): void {
     this.tick = Math.floor(time * this.pace + 1e-9);
-    this.last = time;
-    this.crestRows.fill(-1);
+    this.keptAt.fill(Number.NEGATIVE_INFINITY);
   }
 
   /** After a step of the sea at `time`, s: once every 1 / `pace` s, hold and free the arms' cells. */
@@ -136,13 +124,9 @@ export class CanyonHold {
     const tick = Math.floor(time * this.pace + 1e-9);
     if (tick === this.tick) return;
     this.tick = tick;
-    const since = time - this.last;
-    const dt = since > 0 && since < 5 ? since : 1 / this.pace;
-    this.last = time;
     const { solver, firstRow, band, rowsWhite: white, rowsBefore: before, rowsFree: free } = this;
     const { nx, nz, bed, restLevel } = solver;
     let held = 0;
-    this.followed = 0;
     for (let index = 0; index < this.arms.length; index += 1) {
       const arm = this.arms[index];
       // The tip's own columns on this arm's side are never held; their white is where a crest's foam starts.
@@ -156,7 +140,7 @@ export class CanyonHold {
           if (!before[row] && !white[row]) continue;
           for (let k = Math.max(firstRow, row - band), to = Math.min(nz - 1, row + band); k <= to; k += 1) free[k] = 1;
         }
-        this.follow(column, white, free, dt);
+        this.keepFree(column, white, free, time);
         if (this.limit !== undefined) this.freeSteep(column, free);
         for (let row = firstRow; row < nz; row += 1) {
           const cell = row * nx + column;
@@ -171,75 +155,37 @@ export class CanyonHold {
   }
 
   /**
-   * The crests that have broken in `column` (`CANYON_HOLD.behind`): each is moved in with the water, to the highest crest
-   * from where it was to as far as it can have run in `dt` s (never seaward, so it cannot fall back onto the crest behind);
-   * each stretch of white whose crest is not yet followed starts one, at the top of the face its seaward edge lies on;
-   * and each one's rows, `behind` m on its seaward side to `across` m ahead, are free. A crest is let go in the shallows,
-   * where it runs dry, or after `lost` ticks with no crest to be found.
+   * A column the white has come to stays free for that crest (`CANYON_HOLD.keep`): each stretch of its own white is
+   * remembered by its most seaward row, and for `keep` s after it was last seen the rows where that crest can be by now
+   * are free.
    */
-  private follow(column: number, white: Uint8Array, free: Uint8Array, dt: number): void {
-    const { firstRow, band, rowStep, crestRows, crestLost } = this;
-    const { nx, nz, h, bed, restLevel } = this.solver;
-    const base = column * FOLLOWED;
-    const eta = (row: number) => h[row * nx + column] + bed[row * nx + column] - restLevel;
-    const span = Math.max(1, Math.round(CANYON_HOLD.crest / rowStep));
-    const behind = Math.max(1, Math.round(CANYON_HOLD.behind / rowStep));
-    const isCrest = (row: number) => {
-      if (row - span < firstRow || row + span >= nz || !(h[row * nx + column] > 0.05)) return false;
-      const top = eta(row);
-      let over = false;
-      for (let k = 1; k <= span; k += 1) {
-        const before = eta(row - k), after = eta(row + k);
-        if (before > top || after > top) return false;
-        if (before < top || after < top) over = true;
-      }
-      return over;
-    };
-    // Each followed crest moves in with the water.
-    for (let k = 0; k < FOLLOWED; k += 1) {
-      const row = crestRows[base + k];
-      if (row < 0) continue;
-      const run = Math.sqrt(GRAVITY * Math.max(restLevel - bed[row * nx + column], CANYON_HOLD.shallow)) * dt;
-      const to = Math.min(nz - 1, row + Math.ceil((run + CANYON_HOLD.reach) / rowStep));
-      let best = -1, top = Number.NEGATIVE_INFINITY;
-      for (let r = row; r <= to; r += 1) if (isCrest(r) && eta(r) > top) { best = r; top = eta(r); }
-      let next = best;
-      if (best >= 0) crestLost[base + k] = 0;
-      else { next = Math.min(nz - 1, row + Math.round(run / rowStep)); crestLost[base + k] += 1; }
-      const cell = next * nx + column;
-      const gone = crestLost[base + k] > CANYON_HOLD.lost || next + span >= nz || !(h[cell] > 0.05) || !(restLevel - bed[cell] > CANYON_HOLD.shallow);
-      crestRows[base + k] = gone ? -1 : next;
-    }
-    // Each stretch of white: its crest is followed from now on.
-    const face = Math.max(1, Math.round(CANYON_HOLD.face / rowStep));
+  private keepFree(column: number, white: Uint8Array, free: Uint8Array, time: number): void {
+    const { firstRow, keptZ, keptAt } = this;
+    const { nz, zCenters } = this.solver;
+    const base = column * KEPT;
     for (let row = firstRow; row < nz; row += 1) {
       if (!white[row] || (row > firstRow && white[row - 1]) || (row > firstRow + 1 && white[row - 2])) continue;
-      let end = row;
-      while (end + 1 < nz && (white[end + 1] || (end + 2 < nz && white[end + 2]))) end += 1;
-      // Its crest: up the face from the white's seaward edge, or on into the white where the edge lies behind the top.
-      let crest = row;
-      while (crest > firstRow && row - crest < face && eta(crest - 1) > eta(crest)) crest -= 1;
-      if (crest === row) while (crest < end && eta(crest + 1) > eta(crest)) crest += 1;
-      let seat = -1, spare = -1, inmost = 0;
-      for (let k = 0; k < FOLLOWED; k += 1) {
-        const at = crestRows[base + k];
-        if (at < 0) { if (spare < 0) spare = k; continue; }
-        if (at >= crest - span - 1 && at <= end + 1) seat = k;
-        if (at > crestRows[base + inmost]) inmost = k;
+      const z = zCenters[row];
+      // The crest it belongs to: one remembered here that can have run to z since; else the seat last written longest ago.
+      let seat = -1, oldest = 0;
+      for (let k = 0; k < KEPT; k += 1) {
+        const since = time - keptAt[base + k];
+        if (since <= CANYON_HOLD.keep && z >= keptZ[base + k] + CANYON_HOLD.slow * since - CANYON_HOLD.across && z <= keptZ[base + k] + CANYON_HOLD.run * since + CANYON_HOLD.across) seat = k;
+        if (keptAt[base + k] < keptAt[base + oldest]) oldest = k;
       }
-      if (seat >= 0) continue;
-      // No seat to spare: the crest nearest the beach gives up its own.
-      const k = spare >= 0 ? spare : inmost;
-      crestRows[base + k] = crest;
-      crestLost[base + k] = 0;
+      if (seat < 0) seat = oldest;
+      keptZ[base + seat] = z;
+      keptAt[base + seat] = time;
     }
-    // Two seats on one crest are one; each crest's own rows are free.
-    for (let k = 0; k < FOLLOWED; k += 1) {
-      const at = crestRows[base + k];
-      if (at < 0) continue;
-      for (let j = k + 1; j < FOLLOWED; j += 1) if (crestRows[base + j] >= 0 && Math.abs(crestRows[base + j] - at) <= span) crestRows[base + j] = -1;
-      this.followed += 1;
-      for (let row = Math.max(firstRow, at - behind), to = Math.min(nz - 1, at + band); row <= to; row += 1) free[row] = 1;
+    for (let k = 0; k < KEPT; k += 1) {
+      const since = time - keptAt[base + k];
+      if (!(since > 0 && since <= CANYON_HOLD.keep)) continue;
+      const from = keptZ[base + k] + CANYON_HOLD.slow * since - CANYON_HOLD.behind, to = keptZ[base + k] + CANYON_HOLD.run * since + CANYON_HOLD.across;
+      for (let row = firstRow; row < nz; row += 1) {
+        if (zCenters[row] < from) continue;
+        if (zCenters[row] > to) break;
+        free[row] = 1;
+      }
     }
   }
 
