@@ -2567,3 +2567,18 @@ have no more falls before 2 s or off balance than `R2p1f` plus one. I expect the
 
 It gives the turn back that `m0` loses (34° for 32 after 1.5 s) and not the rides: wave 3's two steering rides still fall at 1.1 to 1.5 s. What the fit can't say is the lean of the first eight ticks, and that is what those two need at once. So a strict 0.1 s for every surprise costs about a quarter of the steering rides on this sea,
 whatever the surfer knows of himself. The choice left is how large a surprise must be to be late: (b)'s other five seas say what half the margin costs.
+
+**(b) ridden on all six seas (15:08 UTC): half the margins hold with room, a quarter just hold, none at all fails three of the four lines.** The 51 rides are the ones that had him with every balance, today's too. The last two columns are the shove of (a), ridden again with each (8 rides each, sea 4):
+
+| | 208 turns and climbs | mean time up | heading after 1.5 / 2 s | steering, 51 rides: up after 8 s / mean / before 2 s | a shove of 20 N·s: a third of the answer is there after | of 60 N·s |
+| --- | --- | --- | --- | --- | --- | --- |
+| `B0ta`, on offer | 23 / 0 / 18 [+6] / 161 | 6.1 s | 27° / 43° | 32 / 6.4 s / 7 | 0.13 s | 0.13 s |
+| `R2p1f`, the order's margins | 27 / 1 / 9 [+10] / 160 | 6.0 s | 36° / 55° | 35 / 6.8 s / 2 | **0.02 s** | **0.02 s** |
+| `m50`, half of them | 26 / 2 / 10 [+9] / 159 | 5.9 s | 35° / 55° | 34 / 6.6 s / 3 | 0.02 s | 0.09 s |
+| `m25`, a quarter | 29 / 2 / 11 [+11] / 154 | 5.8 s | 35° / 55° | 32 / 6.4 s / 5 | 0.03 s, and as much again after 0.12 | 0.12 s |
+| `m0`, none | 23 / 1 / **27** [+13] / 143 | 5.3 s | 34° / 53° | **30** / 6.2 s / 8 | 0.12 s | 0.12 s |
+
+- **Every surprise 0.1 s late, to the letter (`m0`),** costs 18 more falls off balance in 208 turns and climbs and 5 of the 35 lasting rides of a surfer who steers. It still turns further than the balance on offer (34° for 27°) and falls off balance more often than it (27 for 18).
+- **A quarter of the margins** has a hard shove wholly late and a light one by half. It meets lines 1 and 4 with nothing to spare (13 falls for at most 13, 32 rides for at least 32).
+- **So the sentence of the order is wrong for a shove and the cost of making it true is known.** What the margins leave him is that a push he can hardly tell from the sea under his feet is felt at once, and a blow is not. How much of a surprise has to be late is the owner's to say (ruling 29),
+  with the next balance, and not before the open question is answered.
