@@ -1400,6 +1400,8 @@ export interface SolverDeviceTraffic {
 
 /** Under the held break, the drawn front's pace over the hold's (`SurfZoneSimulation`'s groups): a fifth more. */
 export const HELD_FRONT_SLACK = 1.2;
+/** Under the held break, white beside a held arm's tip starts that arm's foam only further out than this, z, m (the shore break and old bores start none). */
+export const HELD_START_Z = -40;
 
 /** A surf zone built spun up (on the CPU, at once), or only warm-started, to spin up later on its device (`spinUp`). */
 export type SurfZoneStart = 'spun-up' | 'warm';
@@ -2420,10 +2422,12 @@ export class SurfZoneSimulation {
       });
       this.whitewater = new Float64Array(this.solver.h.length);
       // The held arms' foam takes its columns from the hold's own white (the start peak's −x arm is group 1, the far
-      // peak's +x arm group 4): each joins the wave of that arm whose crest it lies on, and starts none.
+      // peak's +x arm group 4): each joins the wave of that arm whose crest it lies on. Only white stepping onto the arm
+      // beside the tip, further out than `HELD_START_Z`, may start a wave (a crest whose tip broke too weakly for the
+      // simulation's own onset had no foam at all until a stronger column far along the arm started it).
       if (held && this.hold) {
         const front = this.spilling;
-        this.hold.onWhite = (arm, column, z) => front.observeOnset(column, this.solver.time, z, arm === 0 ? 1 : 4, true);
+        this.hold.onWhite = (arm, column, z, first) => front.observeOnset(column, this.solver.time, z, arm === 0 ? 1 : 4, !(first && z < HELD_START_Z));
       }
       if (config.roller !== false) {
         const mask = config.rollerMask ?? 'front';

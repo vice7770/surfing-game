@@ -19,7 +19,7 @@ describe('CanyonHold (the Canyon\'s held break, canyon-hold)', () => {
   it('holds an arm\'s water until the white has reached the column beside it, a column a tick, and leaves the tip and the shallows free', () => {
     const { solver, white, heldRows } = sea();
     const hold = new CanyonHold(solver, ARMS, 5, -40);
-    expect(CANYON_HOLD).toMatchObject({ pace: 5, tip: 6, across: 8, white: 0.15, shallow: 0.5 });
+    expect(CANYON_HOLD).toMatchObject({ pace: 5, tip: 6, across: 8, white: 0.15, shallow: 0.5, keep: 2, slow: 4, run: 8, behind: 2 });
     hold.update(10);
     // No white anywhere: every arm column is held down to the shallows (the last three rows); the tip's 6 m either side is free.
     for (const column of [0, 5, 13, 14, 26, 27, 39]) expect(heldRows(column), `column ${column}`).toEqual(range(0, 36));
@@ -40,9 +40,16 @@ describe('CanyonHold (the Canyon\'s held break, canyon-hold)', () => {
     expect(heldRows(14)).toEqual([...range(0, 10), ...range(30, 36)]);
     expect(heldRows(13)).toEqual([...range(0, 10), ...range(30, 36)]);
     expect(heldRows(12)).toEqual(range(0, 36));
-    // The white gone: held again.
+    // The white gone from column 14: it stays free for that crest, over where the crest can be by then (it was last seen
+    // on row 19; it runs in at 4 to 8 m/s; 2 m of slack behind it and 8 m ahead), for 2 s. Column 13, which the white
+    // never came to, is held again at once.
     white(14, [19, 20, 21], false);
     hold.update(10.6);
+    expect(heldRows(14)).toEqual([...range(0, 17), ...range(29, 36)]);
+    expect(heldRows(13)).toEqual(range(0, 36));
+    hold.update(11.4);
+    expect(heldRows(14)).toEqual([...range(0, 20), 36]);
+    hold.update(12.6);
     for (const column of [12, 13, 14]) expect(heldRows(column)).toEqual(range(0, 36));
     // The pace is the tick: at 3.8 m/s the same 0.2 s is not yet a tick.
     const slow = sea();
@@ -65,18 +72,19 @@ describe('CanyonHold (the Canyon\'s held break, canyon-hold)', () => {
   it('tells of each stretch of white in each arm column once a tick: the arm, the column and its most seaward row', () => {
     const { solver, white } = sea();
     const hold = new CanyonHold(solver, ARMS, 5, -40);
-    const told: number[][] = [];
-    hold.onWhite = (arm, column, z) => told.push([arm, column, z]);
+    const told: (number | boolean)[][] = [];
+    hold.onWhite = (arm, column, z, first) => told.push([arm, column, z, first]);
     hold.update(10);
     expect(told).toEqual([]);
-    // Two stretches in column 13 (rows 18 to 20, and 30), one in column 30; the tip's own columns are not the hold's to tell of.
+    // Two stretches in column 13 (rows 18 to 20, and 30), one in column 30, one in the tip's own column 17 (the −x arm's side).
     white(13, [18, 19, 20, 30]);
     white(30, [12]);
-    white(20, [18]);
+    white(17, [18]);
     hold.update(10.1);
     expect(told).toEqual([]);
     hold.update(10.2);
-    expect(told).toEqual([[0, 13, solver.zCenters[18]], [0, 13, solver.zCenters[30]], [1, 30, solver.zCenters[12]]]);
+    // The tip's own columns and the arm's first three beside it (14, 13, 12) may start a crest's foam; column 30 is the other arm's fifth.
+    expect(told).toEqual([[0, 17, solver.zCenters[18], true], [0, 13, solver.zCenters[18], true], [0, 13, solver.zCenters[30], true], [1, 30, solver.zCenters[12], false]]);
   });
 
   it('with a limit, frees a crest whose height has passed that share of its still depth, wherever its white is', () => {
