@@ -16,6 +16,8 @@
  *    the stick asks (the shape of `?entryPace=late-compress`), while Compress is held.
  *  - `land`: past `above` degrees, and going deeper, the lean asked moves `k` times as fast, while Compress is held. The lean it
  *    ends at is the stick's own.
+ *  - `feel`: the water's speed as the hull feels it, the mean over the hull's own wet points, in place of one reading at the board's centre, at the very top of the water.
+ *    `hull`: for everything the rider does with it. `balance`: for the policy's own balance alone (with `stance`), its picture, its law and its limits.
  *  - `back`: after the stick is let go the lean asked comes back `back` times as fast, while Compress is held. Not when the stick crosses to the other side.
  *  - `curved`: what the balance's picture leaves out, by the board's roll (curved.ts). It goes on the main set, whose weights it keeps.
  *  - `cap`: the most lean the balance is asked, in degrees; the stick's own ask, its pace and every other reader of it stay as they are.
@@ -30,6 +32,7 @@
  * An empty policy is today's balance, row for row (checked: README).
  */
 import { attachCurved, type Curved } from './curved';
+import { wettedShare } from '../../../../src/physics/hullForces';
 import { DEFAULT_WEIGHTS, PredictiveController, type DesignWeights } from '../../../../src/physics/predictiveBalance';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -42,6 +45,7 @@ export interface Policy {
   pace?: { k: number; after: number };
   land?: { above: number; k: number };
   back?: number;
+  feel?: 'hull' | 'balance';
   curved?: Curved;
   cap?: number | [[number, number], [number, number]];
   capBy?: [number, number][];
@@ -50,6 +54,18 @@ export interface Policy {
 }
 
 const DEG = 180 / Math.PI;
+/** The water's mean flow over the hull's wet points, as the hull's last step sampled them, each by its wetted share (`BoardBody.placePressure`); undefined with the hull dry. */
+export function hullFlow(board: object): { x: number; z: number } | undefined {
+  const b = board as Any; let sum = 0, x = 0, z = 0;
+  for (let k = 0; k < b.count; k += 1) {
+    const p = b.samples[k];
+    if (!p || !p.wet || p.outsideDomain) continue;
+    const share = wettedShare(p.surfaceY - b.point[k * 3 + 1] + (b.lifting ? b.wetLift[k] : 0));
+    if (!(share > 0)) continue;
+    sum += share; x += share * p.flowX; z += share * p.flowZ;
+  }
+  return sum > 0 ? { x: x / sum, z: z / sum } : undefined;
+}
 /** 0 below `a`, 1 above `b`, smooth between. */
 const ramp = (x: number, a: number, b: number): number => {
   const s = Math.max(0, Math.min(1, (x - a) / (b - a)));
@@ -59,6 +75,16 @@ const ramp = (x: number, a: number, b: number): number => {
 /** Gives `rider` the policy, before its balance first runs. */
 export function attachPolicy(rider: object, policy: Policy): void {
   const rd = rider as Any;
+  let felt: { x: number; z: number } | undefined;
+  if (policy.feel) {
+    const own = rd.planingStep as (board: Any, water: Any) => void;
+    rd.planingStep = function (this: Any, board: Any, water: Any): void {
+      const flow = this.freeBody ? hullFlow(board) : undefined;
+      felt = flow;
+      if (policy.feel === 'balance') { own.call(this, board, water); return; }
+      own.call(this, board, flow ? { sampleAt: (x: number, y: number, z: number, out: Any): Any => { const s = water.sampleAt(x, y, z, out); s.flowX = flow.x; s.flowZ = flow.z; return s; } } : water);
+    };
+  }
   const old = rd.predictor as Any;
   if (!old) throw new Error('pol: this rider has no predictive balance');
   if (old.ticks !== 0) throw new Error('pol: the balance already runs');
@@ -103,7 +129,9 @@ export function attachPolicy(rider: object, policy: Policy): void {
     old.tick = function (...args: unknown[]): number[] {
       if ((rd.heldDepth as number) > 0) on = true; else if ((args[2] as number) < low) on = false;
       const w = policy.held && !on ? 0 : ramp(args[2] as number, low, full);
-      const a = ownTick.apply(old, args).slice(), b = nextTick.apply(next, args).slice();
+      const a = ownTick.apply(old, args).slice();
+      if (policy.feel === 'balance' && felt) { const q = rd.heading, y = 2 * Math.atan2(q.y, q.w); args[1] = (args[1] as number) + (rd.waterFlow.x - felt.x) * Math.sin(y) + (rd.waterFlow.z - felt.z) * Math.cos(y); }
+      const b = nextTick.apply(next, args).slice();
       const u = w === 0 ? a : a.map((v, q) => v + w * (b[q] - v));
       for (const c of [old, next]) {
         for (let q = 0; q < 2; q += 1) { c.commands[c.commands.length - 1][q] = u[q]; c.sent[q] = u[q]; }

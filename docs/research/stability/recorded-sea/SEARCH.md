@@ -811,3 +811,41 @@ The balance reads its picture, its law and its lean limit at that speed, so all 
 **Against what I expected:** Compress keeps just over half of today's balance falls, not a quarter to a third. The seen seas flattered it (10 of 46). Crouch does better than half. The turn is as expected, and so is the lost heading after a 2 s turn in Crouch. `H1k` is as expected in Compress and keeps three quarters of today's falls in Crouch, more than I expected.
 
 **What goes on.** Both go into the game as `?waterPicture=on` and `=quick`, off by default, for Vicente to ride. The missed line is told beside them.
+
+## 20. The speed the balance hears (registered 02:15 UTC, before the seas are ridden with it; seven waves were tried first and are told below)
+
+**What section 19 left open [M, S].** The falls that `H1` adds start at a moment when the water's speed under the board changes at once. The board does not feel that change. The rider reads the water at one point, the board's centre, at the very top of the water (`AttachedRider.planingStep`, `sampleAt`). Broken water carries a layer of foam that moves with the wave (the roller's lens, `PhysicalSurfWater.applyLens`), and that one point sits at the top of it, or just past its end:
+- **At the layer's end** the top of it still counts with 58 % of the foam's speed where it is 6 mm thick. One step later it is gone. On sea 3, wave 10, the reading goes from 11.64 to 8.15 m/s in one step, and the ground speed stays.
+- **The layer changes shape between two steps.** On sea 5, wave 4, it goes from 6 to 25 cm thick under the board in one step. There the hull feels the change too, and the board loses its planing.
+
+**How often [M].** A jump of 1.5 m/s or more within 0.08 s. Only 2 to 3 % of the riding lies within 0.67 s after one. Yet 20 of today's 54 falls before 2 s come there, and 10 of its 46 balance falls (seas 1 to 5).
+
+**The hull has its own reading.** It samples the water at every point of its bottom, each at its own depth, and planes on their mean. Out of the foam that mean and the rider's one point agree (median 0.02 to 0.06 m/s, at most 0.26). In the foam they differ by up to 4 m/s.
+
+**The arms.** The mean over the hull's wet points, each by its wetted share, takes the place of the one point:
+- `H1b`, `H1kb`: for the new balance alone, its picture, its law and its lean limit. Everything else in the rider stays.
+- `Zh`, `H1h`: for everything the rider does with the water's speed, with today's balance and with `H1`.
+
+The policies are those of `pause/final.json` with `"feel": "balance"` or `"feel": "hull"` added.
+
+**Tried already,** to see whether it is worth the rides: seven waves with such a jump, eight drives each.
+
+| falls before 2 s of 8 | today | `Zh` | `H1` | `H1h` | `H1b` | `H1kb` |
+| --- | --- | --- | --- | --- | --- | --- |
+| sea 3, wave 10 | 3 | 1 | 8 | 1 | 1 | 8 |
+| sea 10, wave 1 | 0 | 0 | 4, and 4 at 2.0 s | 0, and 1 at 2.0 s | 0, and 1 at 2.0 s | 1, and 3 at 2.0 s |
+| sea 8, wave 4 | 0 | 0 | 1 | 0 | 0 | 1 |
+| sea 5, waves 4, 5 and 6 | 24 of 24 | 24 | 24 | 24 | 24 | 24 |
+
+On sea 5 the stand itself goes wrong, or the hull feels the jump too. No reading cures that.
+
+**The rides:** the three groups in Compress on seas 1 to 10 and in Crouch on seas 4 to 10, and straight in Compress on all ten. All of them have been ridden before, so this is not an unseen test. New seas would be needed for one.
+
+**What counts.** `H1b` takes `H1`'s place if, against `H1` over all seas of a stance:
+1. the falls before 2 s come down by 5 or more in Compress, and in no stance go up;
+2. the balance falls go up by no more than 3;
+3. the turn at +1.0 and +1.5 s stays within 1° and the speed within 0.1 m/s;
+4. on seas 6 to 10 it then meets section 19's missed line (at most 44 falls before 2 s in Compress) and keeps the others;
+5. fewer rides get worse by the stability report's rule.
+
+**What I expect.** In Compress 10 to 13 fewer falls before 2 s over the ten seas, nearly all of them on these three waves; 2 or 3 more balance falls, because the rides that go on can still fall; the turns the same to 0.5°. Crouch the same way and smaller. `H1kb` gains less than `H1b`. `Zh` gains 2 or 3 falls on today, and that tells whether today's balance is worth the change as well.
