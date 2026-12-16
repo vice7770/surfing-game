@@ -7,12 +7,12 @@ import { lawAt, missing, smoothed } from '../curved';
 const D = 180 / Math.PI;
 const [out, train, test] = process.argv.slice(2);
 const RIDGE = Number(process.env.RIDGE ?? 1e-3), DIFF = Number(process.env.DIFF ?? 1), LEVEL = Number(process.env.LEVEL ?? 1), RIDE = Number(process.env.RIDE ?? 0), SKIP = Number(process.env.SKIP ?? 3), MODS = (process.env.MODS ?? '1,a,aa,w,wa,ww,q,d').split(',');
-interface Row { g: number; moved: boolean; x: number[]; a: number[]; b: number[]; y: number[]; v: number; dep: number; rail: number; six?: number[][]; load: number; t: number; ride: string }
-const read = (list: string): Row[] => { const rows: Row[] = []; let g = 0; for (const f of list.split(',')) for (const l of readFileSync(f, 'utf8').split('\n')) if (l.startsWith('{"kind":"exp"')) { const d = JSON.parse(l); g += 1; d.c.forEach((c: any, i: number) => { if ([...c.x, ...c.y, ...c.a, ...c.b].every(Number.isFinite)) rows.push({ g, moved: i > 0, x: c.x, a: c.a, b: c.b, y: c.y, v: d.at[0], dep: d.at[1], rail: d.at[2], load: d.load / (75 * 9.81), t: d.t, ride: `${f}|${d.script}|${d.wave}` }); }); } return rows; };
+interface Row { g: number; moved: boolean; x: number[]; a: number[]; b: number[]; y: number[]; v: number; dep: number; rail: number; six?: number[][]; load: number; ch?: number[]; t: number; ride: string }
+const read = (list: string): Row[] => { const rows: Row[] = []; let g = 0; for (const f of list.split(',')) { const all = readFileSync(f, 'utf8').split('\n'), at = new Map<string, number[]>(); for (const l of all) if (l.startsWith('{"kind":"true"')) { const d = JSON.parse(l); if (d.at) at.set(`${d.script}|${d.wave}|${d.t.toFixed(2)}`, d.at); } for (const l of all) if (l.startsWith('{"kind":"exp"')) { const d = JSON.parse(l); g += 1; const o = at.get(`${d.script}|${d.wave}|${d.t.toFixed(2)}`), o2 = at.get(`${d.script}|${d.wave}|${(d.t + 0.1).toFixed(2)}`), ch = o && o2 ? [o2[0] - o[0], o2[1] - o[1]] : undefined; if (process.env.NEED && !ch) continue; d.c.forEach((c: any, i: number) => { if ([...c.x, ...c.y, ...c.a, ...c.b].every(Number.isFinite)) rows.push({ g, moved: i > 0, x: c.x, a: c.a, b: c.b, y: c.y, v: d.at[0], dep: d.at[1], rail: d.at[2], load: d.load / (75 * 9.81), ch, t: d.t, ride: `${f}|${d.script}|${d.wave}` }); }); } } return rows; };
 /** The rides' own ticks, every `SKIP`th: the state of 0.1 s before, the six commands sent since, the state now. */
 const ticks = (list: string): Row[] => { const rows: Row[] = []; for (const f of list.split(',')) { const rides = new Map<string, any[]>(); for (const l of readFileSync(f, 'utf8').split('\n')) if (l.startsWith('{"kind":"true"')) { const d = JSON.parse(l); if (!d.at || !d.x6) continue; const k = `${f}|${d.script}|${d.wave}`; let q = rides.get(k); if (!q) rides.set(k, (q = [])); q.push(d); }
   for (const [ride, q] of rides) for (let i = 6; i < q.length; i += SKIP) { const d = q[i], o = q[i - 6]; if (Math.abs(d.t - o.t - 0.1) > 0.005) continue; const mean = (a: number, b: number, c: number): number => { let s = 0; for (let j = a; j < b; j += 1) s += q[i - 6 + j].u[c]; return s / (b - a); };
-    rows.push({ g: -1, moved: false, x: d.x6, a: [mean(0, 3, 0), mean(0, 3, 1)], b: [mean(3, 6, 0), mean(3, 6, 1)], y: d.x, six: [0, 1, 2, 3, 4, 5].map((j) => q[i - 6 + j].u), v: o.at[0], dep: o.at[1], rail: o.at[2], load: 1, t: d.t, ride }); } } return rows; };
+    rows.push({ g: -1, moved: false, x: d.x6, a: [mean(0, 3, 0), mean(0, 3, 1)], b: [mean(3, 6, 0), mean(3, 6, 1)], y: d.x, six: [0, 1, 2, 3, 4, 5].map((j) => q[i - 6 + j].u), v: o.at[0], dep: o.at[1], rail: o.at[2], load: (o.load ?? 735.75) / (75 * 9.81), ch: [d.at[0] - o.at[0], d.at[1] - o.at[1]], t: d.t, ride }); } } return rows; };
 const A = read(train), B = read(test), T = RIDE > 0 ? ticks(train) : [];
 const W: any = { ...DEFAULT_WEIGHTS, plantFloor: 6, railRows: 'G12b', riderBody: 'two' };
 const H1 = JSON.parse(readFileSync(process.env.ARMS ?? 'arms_fix.json', 'utf8')).H1.curved;
@@ -23,7 +23,7 @@ const roll6 = (z: Row, law: boolean): number[] => { // the balance's own forecas
   return x; };
 const HALVES = process.env.HALVES === 'on' ? { halves: true } : {}, LAW = process.env.BASE === 'law', STILL = Number(process.env.STILL ?? 1), kept = new Map<Row, number[]>();
 const base = (r: Row): number[] => { if (!LAW) return foreBase(r.x, r.a, r.b); let z = kept.get(r); if (!z) { z = roll6(r, true); kept.set(r, z); } return z; };
-const feat = (r: Row): number[] => foretell({ mods: MODS, w: [], ...HALVES }, r.x, r.a, r.b, r.v, r.dep, undefined, r.load, r.six).f;
+const feat = (r: Row): number[] => foretell({ mods: MODS, w: [], ...HALVES }, r.x, r.a, r.b, r.v, r.dep, undefined, r.load, r.six, r.ch).f;
 function solve(M0: Float64Array[], b: number[][]): number[][] { const n = M0.length, m = b.length, M = M0.map((r, i) => { const z = new Float64Array(n + m); z.set(r); for (let k = 0; k < m; k += 1) z[n + k] = b[k][i]; return z; }); for (let c = 0; c < n; c += 1) { let p = c; for (let r = c + 1; r < n; r += 1) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r; [M[c], M[p]] = [M[p], M[c]]; for (let r = 0; r < n; r += 1) if (r !== c) { const f = M[r][c] / M[c][c]; if (f) for (let j = c; j < n + m; j += 1) M[r][j] -= f * M[c][j]; } } return b.map((_, k) => M.map((r, i) => r[n + k] / r[i])); }
 const pct = (a: number[], p: number): number => { const s = a.map(Math.abs).sort((x, y) => x - y); return s[Math.floor(p * (s.length - 1))]; };
 const f = A.map(feat), n = f[0].length, r = A.map((z) => { const q = base(z); return [0, 1, 2, 3, 4, 5, 6, 7].map((i) => z.y[i] - q[i]); });
@@ -34,8 +34,23 @@ const first = new Map<number, number>(); A.forEach((z, i) => { if (!z.moved) fir
 T.forEach((z) => { const q = base(z); add(feat(z), [0, 1, 2, 3, 4, 5, 6, 7].map((i) => z.y[i] - q[i]), RIDE); });
 A.forEach((z, i) => { add(f[i], r[i], LEVEL * (z.moved ? 1 : STILL)); const k = first.get(z.g); if (DIFF > 0 && z.moved && k !== undefined) add(f[i].map((q, j) => q - f[k][j]), r[i].map((q, j) => q - r[k][j]), DIFF); });
 for (let a = 0; a < n; a += 1) M[a][a] += RIDGE * M[a][a] + 1e-9;
-const w = solve(M, R), model: Foretold = { mods: MODS, w, ...HALVES, ...(LAW ? { law: true } : {}) };
-const said = (z: Row): number[] => foretell(model, z.x, z.a, z.b, z.v, z.dep, LAW ? base(z) : undefined, z.load, z.six).x;
+let w = solve(M, R);
+// Rows that nothing could foretell (a fin out of the water, a lip on the deck) pull a plain fit toward themselves: each is let count less the further it is off, over again (`ROBUST` rounds).
+const ROBUST = Number(process.env.ROBUST ?? 0), KNEE = Number(process.env.KNEE ?? 1);
+if (ROBUST > 0) {
+  const S: { z: number[]; y: number[]; w: number }[] = [];
+  T.forEach((z) => { const q = base(z); S.push({ z: feat(z), y: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => z.y[i] - q[i]), w: RIDE }); });
+  A.forEach((z, i) => { S.push({ z: f[i], y: r[i], w: LEVEL * (z.moved ? 1 : STILL) }); const k = first.get(z.g); if (DIFF > 0 && z.moved && k !== undefined) S.push({ z: f[i].map((q, j) => q - f[k][j]), y: r[i].map((q, j) => q - r[k][j]), w: DIFF }); });
+  for (let round = 0; round < ROBUST; round += 1) w = w.map((row, i) => {
+    const e = S.map((s) => { let v = s.y[i]; for (let j = 0; j < n; j += 1) v -= row[j] * s.z[j]; return Math.abs(v); }), knee = KNEE * pct(e, 0.68);
+    const N2 = Array.from({ length: n }, () => new Float64Array(n)), B2 = new Array<number>(n).fill(0);
+    S.forEach((s, k) => { const u = s.w / Math.sqrt(1 + (e[k] / knee) ** 2), z = s.z; for (let a = 0; a < n; a += 1) if (z[a]) { const za = u * z[a], to = N2[a]; for (let c = 0; c < n; c += 1) to[c] += za * z[c]; B2[a] += za * s.y[i]; } });
+    for (let a = 0; a < n; a += 1) N2[a][a] += RIDGE * N2[a][a] + 1e-9;
+    return solve(N2, [B2])[0];
+  });
+}
+const model: Foretold = { mods: MODS, w, ...HALVES, ...(LAW ? { law: true } : {}) };
+const said = (z: Row): number[] => foretell(model, z.x, z.a, z.b, z.v, z.dep, LAW ? base(z) : undefined, z.load, z.six, z.ch).x;
 const NAMES = ['roll', 'r.rate', 'lean', 'l.rate', 'turn', 'slide', 'twist', 'trunk'];
 const report = (title: string, rows: Row[]): void => {
   const at = new Map<number, number>(); rows.forEach((z, i) => { if (!z.moved) at.set(z.g, i); });
@@ -62,8 +77,8 @@ for (const file of (process.env.RIDES ?? '').split(',').filter(Boolean)) {
       const a = [mean(0, 3, 0), mean(0, 3, 1)], b = [mean(3, 6, 0), mean(3, 6, 1)], bi = [d.at[5], d.at[6]], o = q[i - 6], six = [0, 1, 2, 3, 4, 5].map((j) => q[i - 6 + j].u), z: any = { x: d.e6, a, b, v: o.at[0], dep: o.at[1], rail: o.at[2] };
       const zb = { ...z, a: [a[0] + bi[0], a[1] + bi[1]], b: [b[0] + bi[0], b[1] + bi[1]] };
       const e = (y: number[]): number[] => [0, 1, 2, 3, 4, 5, 6, 7].map((k) => d.x[k] - y[k]);
-      put('its own forecast', e(d.xh)); put('the fitted one', e(foretell(model, z.x, a, b, z.v, z.dep, LAW ? d.xh : undefined, 1, six).x)); put('with its push', e(foretell(model, z.x, zb.a, zb.b, z.v, z.dep, LAW ? d.xh : undefined, 1, six).x));
-      put('true state then', e(foretell(model, d.x6, a, b, z.v, z.dep, LAW ? d.xh : undefined, 1, six).x)); }
+      put('its own forecast', e(d.xh)); put('the fitted one', e(foretell(model, z.x, a, b, z.v, z.dep, LAW ? d.xh : undefined, (o.load ?? 735.75) / (75 * 9.81), six, [d.at[0] - o.at[0], d.at[1] - o.at[1]]).x)); put('with its push', e(foretell(model, z.x, zb.a, zb.b, z.v, z.dep, LAW ? d.xh : undefined, (o.load ?? 735.75) / (75 * 9.81), six, [d.at[0] - o.at[0], d.at[1] - o.at[1]]).x));
+      put('true state then', e(foretell(model, d.x6, a, b, z.v, z.dep, LAW ? d.xh : undefined, (o.load ?? 735.75) / (75 * 9.81), six, [d.at[0] - o.at[0], d.at[1] - o.at[1]]).x)); }
     console.log(`== in the rides of ${file.split('/').slice(-4).join('/')}, ${lo} to ${hi} s: ${errs['the fitted one']?.length ?? 0} ticks. 68 % under | middle (${NAMES.join(' ')})`);
     for (const k of Object.keys(errs)) { const c = [0, 1, 2, 3, 4, 5, 6, 7].map((j) => errs[k].map((e) => e[j])); console.log(`${k.padEnd(17)} ${c.map((z) => (pct(z, 0.68) * D).toFixed(2).padStart(6)).join(' ')} | ${c.map((z) => (z.slice().sort((x, y) => x - y)[z.length >> 1] * D).toFixed(2).padStart(6)).join(' ')}`); }
   }
