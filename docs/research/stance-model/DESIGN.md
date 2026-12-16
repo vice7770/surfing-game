@@ -29,6 +29,10 @@ still stand.*
 - ***the stick thrown across:** Compress is back at its old heading after 1.0 s on 36 of 36 boards that had come round 5°; normal
   within 3 s on 12 or 13 of 42, Crouch on 11 of 42 [M].*
 
+*Amended a fourth time by the coordinator, 2026-12-16: the stance table's last rows (§4.1, §4.2's new table, §5.2 to §5.4, §6.3, §10.1),
+letting go of R2 with L2 held (§5.4), the late press (§5.4), and what a balance that knows how the water answers a rolled board does to
+Compress's two targets, on the bench (§5.3).*
+
 **How to read the marks.** Every number carries one of:
 - **[M]** measured, on the bench named beside it (§2.2 gives each bench's input, sample, time and frame);
 - **[C]** computed from the code's constants or from measured numbers, with the formula or the line;
@@ -61,9 +65,9 @@ Short names for files: **AR** = `src/physics/AttachedRider.ts`, **HB** = `src/ph
 
 - **Today a stance is one thing in the physics: how deep the legs are.** Nothing between the stick and the lean reads
   the stance (§4.1). The only action built as an action is the front pump.
-- **Vicente's example is half true today.** Compress is steadier than standing tall in hard turns (3 against 12 balance
-  falls of 36 on the newest bench with every stance) and no different held straight (0 and 1 of 109). It turns about
-  half as far for the same stick, on every bench that drove both (§4.3).
+- **Vicente's example is half true today.** Compress is steadier than standing tall in hard turns (18 against 35 balance
+  falls of 60 with the stick held 2 s, on today's game) and no different held straight (0 and 1 of 109). It turns about
+  two thirds as far for the same stick (§4.2, §4.3).
 - **The cause is measured:** from a lower body the same lean puts less weight on the rail, 4 to 16 N·m short of tall's
   push. Every way tried of asking the low body for more turned more and then fell more after the release.
 - **The model:** a stance sets the body's shape, what the hands can reach, and which actions it allows and how
@@ -71,7 +75,8 @@ Short names for files: **AR** = `src/physics/AttachedRider.ts`, **HB** = `src/ph
   front pump's code already has that shape (§5.1).
 - **Normal** stays as it is: the tall beat, the whole pump, the stance that may fall in a hard turn (§5.2).
 - **Compress** keeps what it has and gets a turn target: at least normal's heading on the same waves, with half
-  today's hard-turn falls as the first line. The stance alone can't reach that with the levers still open (§5.3).
+  today's hard-turn falls as the first line. The stance alone can't reach that with the levers still open. A balance that
+  knows how the water answers a rolled board does most of it on the bench (§5.3).
 - **The crouch** is one middle stance, 0.195 m, between normal and Compress, by Vicente's answer of 2026-12-15. Vicente's
   build has it since 18:50 UTC that day (b4a0dd21). The 0.45 m tuck is left for a tube's curl, and its bar reads red while
   it is safe (§5.4).
@@ -79,12 +84,13 @@ Short names for files: **AR** = `src/physics/AttachedRider.ts`, **HB** = `src/ph
 - **Holding the rail** is the one physical route to Compress's turn that has not been tried on the new rider: the arm
   puts weight on the inside rail. One measurement supports it and one warns against it, so it starts with a probe
   that builds nothing (§6.2).
-- **The front pump** in the build gives no net speed. It is the player's only tool against the stall that ends most
-  straight rides, and its speed has to be the set rule Vicente's words already allow (§6.3).
+- **The front pump** in the build gives 0.57 m/s after 4 s of pumping from normal, and nothing is left of it at 6 s. It is the
+  player's only tool against the stall that ends most straight rides, and its speed has to be the set rule Vicente's words
+  already allow (§6.3).
 - **Snap** is given both ways with no choice (§7): as a held stance it adds almost nothing over Compress at the speeds
   it is pressed, and the reason is computed; as a quick press it is the pivot closed on 2026-12-12.
 - **Three game rules** are named for what the physics can't give, with what each costs in honesty (§9).
-- **The build order** starts with a bench that drives all four stances on today's game, which does not exist (§11).
+- **The build order** started with a bench that drives every stance on today's game. It was run on 2026-12-15 (§4.2, §11).
 
 ## 1. Vicente's words, and what they fix
 
@@ -329,7 +335,8 @@ the chain from the stick to the lean reads the stance.
 | The twist asked | by the balance | by the balance | by the balance | wound up to 45° toward the turn's end (AR:6017) |
 
 - **The old Compress's turn aid does not act.** `compressAssist` returns at once for the new rider (AR:6049).
-- **Getting in and out** [C, from the limits; not measured on today's game]: the legs go down at most 1.5 m/s and
+- **Getting in and out,** to 90 % of the way, held straight on today's game [M, the stance table]: Crouch 0.37 s in and 0.33 s out, Compress
+  0.52 and 0.52, the tuck 0.47 and 0.37, Snap 0.53 and 0.52. The limits behind it [C]: the legs go down at most 1.5 m/s and
   6 m/s² (more under load); they rise out of Compress or Snap at most 0.59 m/s, so 0.30 m takes at least about 0.5 s,
   then settle over 0.5 s. Keys ramp over 0.2 s; the triggers pass their travel straight through.
   [M, O] 3.6c measured about 0.4 to 0.6 s to leave Compress, with the balance in its Compress setting until the legs
@@ -355,8 +362,8 @@ the chain from the stick to the lean reads the stance.
 ### 4.2 The qualities, by stance, as measured
 
 Rows marked "ride address" are today's game. The others are older benches (§2.2) and are there because nothing newer
-exists for that stance. Every cell marked "not measured" is measured by §11's step 1: the same drives (S, T1, T2, C)
-run for that stance on the ride address.
+exists for that stance. Every cell marked "not measured" was measured on 2026-12-15, on the same drives (S, T1, T2, C): the answers are in
+the second table.
 
 | Quality | Normal | Crouch (the 0.45 m tuck) | Compress | Snap (held) |
 | --- | --- | --- | --- | --- |
@@ -387,6 +394,22 @@ run for that stance on the ride address.
 | **Water on the legs, held straight,** ride address [M, S, tS 1 to 3 s] | 0 N at the median and at the 90th percentile | not measured | 0 N at the median and at the 90th percentile | not measured |
 | Legs wet in the run-out, paired waves, ride address [M, S, 23,625 steps] | 5 % of steps, 42 to 45 N when wet | not measured | 14 % of steps, 82 to 84 N when wet; the stalls are the same in number | not measured |
 | Lowest reserve on rides that last [M, B; B14 is within 0.01] | 0.16 | 0.05 | 0.34 | none lasts |
+
+**Every stance on today's address** [M, the stance table, `claude/stance-table`; 60 stands a drive, 39 straight]. Normal's row is its own
+median; the others are the difference on the same waves with both riders up, and "n.d." means that no difference is shown. Here Crouch is
+0.195 m, and the tuck (0.45 m) is only for a tube.
+
+| | Balance falls: stick 1 s / 2 s / climbs / straight | Stalls on the climbs | Heading +1.0 s | +1.5 s | Peak rate | 1.0 s after the stick is thrown across | Speed 2 s after a 1 s turn | Lowest bar in that turn | Straight |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Normal** | 4 / 35 / 34 / 0 | 9 | 15.3° | 31.4° | 76°/s | 20° past | 7.60 m/s | 0.21 | 0.59 |
+| **Crouch** | 1 / 22 / 30 / 0 | 16 | −5.8° | −7.1° | −24°/s | −6° | n.d. | +0.13 | −0.12 |
+| **Compress** | 1 / 18 / 24 / 0 | 23 | −7.2° | −10.8° | −36°/s | −24° (level) | +0.27 | +0.16 | −0.17 |
+| The tuck | 1 / 18 / 33 / 0 | 12 | −8.1° | −12.1° | −34°/s | −11° | +0.29 | +0.11 | −0.22 |
+| Snap, held | 29 / 26 / 24 / 1 | 9 | −2.6° | −8.1° | −19°/s | −5° | n.d. | n.d. | −0.18 |
+
+- **Between Crouch and Compress no difference in falls is shown on any drive.** Crouch turns 3° further by +1.5 s. Compress comes back far
+  quicker when the stick is thrown across.
+- **Straight, the three stances ride alike:** no balance fall, about 60 % stall, at 6.7 s at the median.
 
 ### 4.3 Does Compress raise stability and the turn angle today?
 
@@ -491,7 +514,8 @@ goes on judging the physical body through them.
 **Today** (§4.1, §4.2): the tallest body (0.84 m), the most knee travel (0.30 m), the whole front pump. It turns furthest
 for the same stick: a course of 10.4° at +1.0 s and a peak of 75°/s, against 5.4° and 44°/s in Compress [M, B14]. It
 falls most in hard turns after Snap: 12 of 36 [M, B14], and 33 and 43 of 44 on a held line [M, HL]. Held straight it
-does not lose its balance (1 of 109 [M, S]). On the ride address its turns have never been measured.
+does not lose its balance (1 of 109 [M, S]). On today's address it turns 15.3° by +1.0 s and 31.4° by +1.5 s, with a peak of 76°/s, and
+falls on balance on 35 of 60 rides with the stick held 2 s and on 34 of 60 climbs [M, the stance table].
 
 **Target: leave it as it is.**
 - It is the tall beat between lows that the footage shows: clip 31, 4.0 to 4.2 s and 5.0 s (tall, the arms out, about
@@ -504,7 +528,7 @@ reach on 0 of 2,481 tall frames [M, the save window]); the least tolerance for l
 reserve by more than 0.10 on 14 of 15 tall rides, against 2 of 15 in Compress [M, P]).
 
 **In and out:** it is where the legs return to. Rising to it from Compress takes about 0.5 s to 90 % of the way on the wave
-[M, the stance table's first seed, read by the coordinator; the count on three seeds is still to come], against 0.2 to 0.4 s
+[M, the stance table: 0.52 s], against 0.2 to 0.4 s
 in the clips (clip 43, 3.3 to 3.5 s and 4.4 to 4.6 s; clip 42, 14.6 to 14.9 s; clip 38, about 0.4 s).
 - A limit in the code (`projectionCatch`) holds the rise to 0.59 m/s so the feet stay loaded. It acts on the way to standing.
 - On flat water the rise takes 0.35 to 0.37 s, because the balance's own knee drop switches that limit off there [M].
@@ -523,7 +547,7 @@ need work"; rule 5):
 | Balance falls on the climbs | 12 and 12 of 30 [M, C] | 6 or fewer on each drive as the first line; none is the bar | rule 5 ("not compress"); rule 9's "Half the falls" as the way a new design passes |
 | Balance falls, full lock held 2 s | 11 and 7 of 30 [M, T2] | 5 and 3 or fewer; none is the bar | the same |
 | Balance falls, full lock for 1 s | 1 / 0 / 2 / 1 of 30 [M, T1] | no more | — |
-| Heading 1.5 s after full lock | 16 to 22° [M, T1 and T2] | **at least normal's on the same waves** (first line). Normal's is not measured on the ride address; on B14 and B38 it is about twice Compress's, which would put the line near 35 to 45° [I] | "increases … turn angle". A real bottom turn is over in 0.4 to 1.4 s (clips 6, 8, 12); clip 31's turn takes about 0.8 s (4.2 to 5.0 s); the wave gives the first turn 1.25 s where the game takes 2.20 s [M, 3.9h]; cutbacks 152° in 0.96 s on a 75° rail, bottom turns on a 42° rail [L, Forsyth 2024, as 3.9u and the Snap study quote it] |
+| Heading 1.5 s after full lock | 16 to 22° [M, T1 and T2] | **at least normal's on the same waves** (first line). Normal's is 31.4°, and Compress is 10.8° behind it on the same waves [M, the stance table] | "increases … turn angle". A real bottom turn is over in 0.4 to 1.4 s (clips 6, 8, 12); clip 31's turn takes about 0.8 s (4.2 to 5.0 s); the wave gives the first turn 1.25 s where the game takes 2.20 s [M, 3.9h]; cutbacks 152° in 0.96 s on a 75° rail, bottom turns on a 42° rail [L, Forsyth 2024, as 3.9u and the Snap study quote it] |
 | Lean at +1 s of 50° asked | 24.7° [M, T2] | what the turn then calls for, with the body no further ahead of the deck than today's 8° | the falls come when the body leans into a turn the board does not make (3.9z phase 2). A lean of 50° that the turn does not balance is a fall: every first up turn whose lean reached 50° fell, 22 of 22 [M, 3.9q phase 2] |
 | Speed through the turn | 8.6 → 9.6 to 9.9 m/s [M] | no less | Vicente's speed complaint (12074) |
 | Speed held straight | 10.28 against 10.23 m/s tall [M, S] | no less than tall | 3.9f |
@@ -546,6 +570,27 @@ It was run on today's game with `fastRail` on, Big waves, seeds 1 to 5, the same
 - So the next sentence, which the review had held back, now stands for this lever too. `moment` gets one more run only if
   the round on deep turns that run away (`claude/deep-turn`) finds a way to stop them.
 
+**A balance that knows how the water answers a rolled board** (added by the coordinator, 2026-12-16; `claude/recorded-sea`, SEARCH.md
+§12 to §19). The balance in the game reckons with a board on flat water. The new one does the same job with a picture fitted to how the
+wave's water pushes a rolled board, one picture for each stance. It acts while a stance is held. Standing tall, today's balance stays. It
+has two settings, a calm one and a quick one. The same 30 stands on the same eight drives, Compress held [M, the bench]:
+
+| | Today | The calm setting | The quick setting | This design's target |
+| --- | --- | --- | --- | --- |
+| Balance falls on the two climbs, of 30 each | 12, 12 | 3, 0 | 5, 5 | 6 or fewer each |
+| Balance falls, stick held 2 s, left and right | 11, 7 | 7, 0 | 10, 4 | 5 and 3 or fewer |
+| Balance falls, stick held 1 s, four drives | 1, 0, 2, 1 | 0, 0, 0, 0 | 0, 0, 0, 1 | no more |
+| Heading 1.5 s after full lock | 20.8° | 25.2° | 31.1° | at least normal's, 31.4° |
+| Lean 1 s after full lock | 24.7° | 31.1° | 35.9° | — |
+| Speed 2 s after full lock, 1 s turn | 9.34 m/s | 9.46 m/s | 9.41 m/s | no less |
+
+- **On five seas that had not been used to make it,** 208 rides a stance: in Compress, balance falls go from 30 to 16 (calm) and 17
+  (quick), and the heading 1.5 s after full lock from 20.0° to 26.2° and 31.5°. In Crouch, falls go from 42 to 18 and 32, and the heading
+  from 22.8° to 27.4° and 32.3°.
+- **So the calm setting meets the lines for falls on seven of the eight drives** (the 2 s turn to the left is the one it misses) and is 6°
+  short of the turn target. The quick one meets the turn target and is short on both 2 s turns.
+- **It is not in the game yet.** A switch, `?waterPicture=on|quick`, off by default, is being built on `claude/water-picture`.
+
 **What the stance alone can't reach, said plainly.** The turn target can't be met by anything the stance changes today
 with the levers that are still open:
 - the cause is the low body's smaller push on the rail (§4.3), and "No change to the body alone closes it" (How the
@@ -553,7 +598,8 @@ with the levers that are still open:
 - every way of asking the low body for more turned more and then fell more after the release (§3.1);
 - the levers on the board's roll and the lean's timing are closed: the ankle, the first turn, 3.9w (§8).
 
-So the design gives Compress its turn through three routes, in this order, and Vicente picks:
+So the design gives Compress its turn through three routes, in this order, and Vicente picks. (Since 2026-12-16 the new balance above
+comes before all three: it is physical, and it has been ridden on the bench. The three are for what it leaves open.)
 1. **Holding the rail** (§6.2): an action from Compress or the crouch that puts weight on the inside rail through the
    arm. It is physical, new, and untested on the new rider.
 2. **A stated game rule** (§9, G1): Compress presses the rail by a set moment, as the old rider's Compress did.
@@ -566,14 +612,14 @@ So the design gives Compress its turn through three routes, in this order, and V
 - the front pump at a third (room 0.33);
 - 0.05 m of knee travel left, so drops and bumps are not absorbed by the knees;
 - the bar reads lower held straight (0.50 against 0.65), from the knees' term;
-- the legs are wet more often in the run-out (14 % of steps against 5 %), with the same number of stalls [M, S];
+- the legs are wet more often in the run-out (14 % of steps against 5 %), with the same number of stalls held straight [M, S]. On the
+  climbs Compress stalls on 23 of 60 rides and normal on 9 [M, the stance table];
 - leaving it is slow: about 0.5 s to rise on the wave [M, §5.2], and the turn started just as it is let go fell 15 of 36 times
   against 12 held [M, O]. Vicente: "I let go of R2 before turning made nothing" (3449);
 - no speed cost held straight [M, S; 3.9f].
 
-**In and out:** in at the legs' limits, about 0.3 to 0.45 s [C]; the clips go down in 0.4 to 0.6 s (clip 31, about
-0.4 s; clip 43, 3.9 to 4.4 s and 4.8 to 5.4 s). Out: about 0.5 s on the wave (§5.2). The way in is in the stance table's rows
-and not counted yet.
+**In and out:** in 0.52 s to 90 % of the way [M, the stance table]; the clips go down in 0.4 to 0.6 s (clip 31, about
+0.4 s; clip 43, 3.9 to 4.4 s and 4.8 to 5.4 s). Out: 0.52 s on the wave (§5.2).
 
 ### 5.4 Crouch
 
@@ -592,7 +638,12 @@ and just unpress compress and press again."
   that rides exactly as R2 alone, 150 of 150 pairs [M, the orchestration].
 - **One thing left:** the quicker turn back starts only if R2 is already down when the stick crosses. Pressed 0.05 s later it
   does not start, and a second later the board points 6 to 26° less the new way [M, flat water, the orchestration]. A
-  switch that lets it start up to 0.2 s late is being tested (`?lateDip=on`, `claude/late-press`).
+  switch that lets it start up to 0.2 s late was tested on five seas (`?lateDip=on`, `claude/late-press`): with L2 held, the board comes 9 to
+  12° further back on every one of 138 pairs, and balance falls go from 13 to 15 [M]. That is as many as a press in time
+  costs today. By its registered line on falls it doesn't pass, so it stays off. It can be ridden.
+- **Letting R2 go, L2 held** [M, the let-go test, 42 rides a cell]: into a turn, stopping at Crouch costs 1 extra fall of 42, and standing
+  up costs 8 of 42 (9 of 36 on the first three seas). At the crossing the board turns back the quick way only if R2 is let go after the stick
+  has crossed. So the beat is: the stick first, then R2, with L2 held throughout.
 
 **Before that,** the crouch key was two stances on one trigger: a medium crouch on a light pull and the tuck at full pull,
 which is deeper than Compress. Every bench drove the tuck. So these rows are the tuck's:
@@ -604,8 +655,9 @@ which is deeper than Compress. Every bench drove the tuck. So these rows are the
   "the knees' term never ends a ride" (3.9p's finding).
 - It has no front pump (room 0) and no rung below it to dip into.
 - Before the dry legs its legs met 215 N of water; with them, 0.5 N [M, 3.8j].
-- It had no rows on the ride address, held straight or turning, and the medium crouch had none on any bench. Both are being
-  measured now, in step 1's stance table (`claude/stance-table`).
+- It had no rows on the ride address, held straight or turning, and the medium crouch had none on any bench. Both have now (§4.2).
+- **Let go straight, the tuck falls on 13 of 16 rides** within 2 s that don't fall with it held [M, the stance table]. Crouch let go: 1 of 16.
+  Compress: none.
 
 **Target.** Before that answer, Vicente's words left the crouch open: "the crouch could be worked on to match the video to have a better
 system" (2026-11-17); "the turning is too slow for compress and croach" (2026-11-25); rule 5 lets it fall "maybe … if
@@ -625,7 +677,7 @@ The footage shows two different lows:
 | Stability | between normal and Compress, as rule 5 has it | the steadiest on a held line |
 | Turn | between normal and Compress | the least, accepted |
 | Actions | the front pump at 0.57; the hand in the wave | the hand in the wave (the tube stall); holding the rail without a further fold |
-| Evidence today | none: never measured | the 1 s turn only, on an older address |
+| Evidence today | as steady as Compress, 3° further by +1.5 s, slower when the stick is thrown across (§4.2) | as steady as Compress with the stick held, 33 of 60 balance falls on the climbs; falls when let go |
 
 **One thing to settle first:**
 - **The bar in the deep stances.** A bar that is red through a safe tuck breaks the bar's own rule, "Shows red if close
@@ -717,7 +769,7 @@ by legs"; and, of ordinary pumping: "a passive event".
 | **Body sequence** | the legs go down and come up, each in about 0.2 s (clips 14 and 15). Which part leads, the legs or the trunk, is not settled: the reads disagree (§4.4). *The sequence given here before came from clip 43, which is ordinary pumping* |
 | **Allowed from, and how strong** | by the legs' room: normal 1.0, the medium crouch 0.57, Compress 0.33, the tuck and Snap 0 (FP:131) |
 | **Physical effect, as built** | a dip of 0.05 m × the room; on the way up a forward force of 0.6 N·s/J × the feet's load × the legs' extension rate, whole below 6 m/s and gone by 10 m/s. The force is "a set rule, not the legs' own physics" (FP:9 to 12) |
-| **Measured** | [M, P] no ride lost with the gate. The reserve drops by more than 0.10 on 14 / 11 / 2 of 15 rides (normal / medium crouch / Compress). **No net speed:** −0.069 m/s a press, normal. The nose rises 4.25° a press, because the feet load the board behind its middle. The earlier push alone gave +0.19 to +0.21 m/s a press, and by tS 5.0 a net +0.87 / +0.68 / +0.42 / +0.32 m/s (normal / medium crouch / Compress / tuck) |
+| **Measured** | *On today's address, pressed once a second on a straight ride from normal: +0.57 m/s at 4 s and nothing by 6 s, with the lowest bar 0.19 lower; from Crouch +0.29 at 4 s and from Compress +0.13 [M, the stance table]. Before that:* [M, P] no ride lost with the gate. The reserve drops by more than 0.10 on 14 / 11 / 2 of 15 rides (normal / medium crouch / Compress). **No net speed:** −0.069 m/s a press, normal. The nose rises 4.25° a press, because the feet load the board behind its middle. The earlier push alone gave +0.19 to +0.21 m/s a press, and by tS 5.0 a net +0.87 / +0.68 / +0.42 / +0.32 m/s (normal / medium crouch / Compress / tuck) |
 | **Vicente's verdicts** | the push alone: "The surfer just moves his torso back and forth doesnt even push the board down" (9358). The leg version: chosen to ride ("Ride legs version"); no verdict is recorded |
 | **Target** | a press that looks like the legs pushing the board down, and that gives speed in the slow end. In numbers: a net +0.2 m/s or more a press in normal below 6 m/s, scaled by the stance's room (the push alone's measured size); no ride lost; the nose within 1° of its line |
 | **Its cost** | the balance: tall is where a leg move costs most (14 of 15). Nothing in Compress or the tuck, where it also gives least |
@@ -725,7 +777,7 @@ by legs"; and, of ordinary pumping: "a passive event".
 
 **Why it matters for the riding.** The straight rides end in stalls, not balance falls: 72 to 74 of 109 stall in the
 run-out under 6 m/s [M, S]. The pump's push is whole exactly there. It is the player's one tool against the stall, and
-today it gives no net speed.
+today its gain is gone by 6 s.
 
 **Where the physics stops** (§9): a vertical leg press makes no speed on this board [M], and passive pumping on a held
 line cost 0.74 m/s [M, 3.9o's brief]. The speed has to be the set rule, which Vicente's words allow ("it is not related
@@ -909,9 +961,8 @@ The turn at full stick, Compress, medians over the turns with a lock [M, T2; T1'
 | Lean at +1 s (of 50° asked); rail | 25.6°; 19.1° | 23.8°; 18.4° |
 | Speed through the water, lock → +1.5 s | 8.64 → 9.87 m/s | 8.64 → 9.67 m/s |
 
-**Not yet measured, and needed before the lines for those cells can be set:** every cell for normal, the crouch (both
-depths) and Snap; the hand held; the pump pressed on these drives. §11's step 1 measures them. Until then a step that
-changes one of those stances is judged against its own control run.
+**Normal, Crouch, the tuck and Snap on these drives** are in §4.2's second table, the pump's presses in §6.3 [M, the stance table]. Still not
+measured: the hand held with a face beside the rider (on a straight ride it touched water on 2 of 54).
 
 ### 10.2 Lines every step must hold
 
@@ -950,7 +1001,7 @@ Small steps, each behind a switch that is off by default, each tested alone on t
 
 | Step | What | Switch | Tested by | Needs Vicente's word for |
 | --- | --- | --- | --- | --- |
-| **1. The stance table on one bench** | No `src` change. Drive normal, the crouch at a light pull and at full, Compress and Snap on the ride address at today's game: held straight (S's job line), full lock for 1 s and 2 s (T1, T2), and the climbs (C). Add the time into and out of each stance, the hand held, and a pump press each second. Register the counts first. *Part 1, the lean arms, is back: neither passes (§5.3). Part 2, the table, is running on `claude/stance-table`, with the crouch at 0.195 m as its own column* | none | the rows; R0 against 3.9x's seed 1 | bench time only |
+| **1. The stance table on one bench** | No `src` change. Drive normal, the crouch at a light pull and at full, Compress and Snap on the ride address at today's game: held straight (S's job line), full lock for 1 s and 2 s (T1, T2), and the climbs (C). Add the time into and out of each stance, the hand held, and a pump press each second. Register the counts first. *Done, 2026-12-15. Part 1, the lean arms: neither passes (§5.3). Part 2, the table: §4.2* | none | the rows; R0 against 3.9x's seed 1 | bench time only |
 | **2. The registry** | One table of stances and actions that the code reads its existing constants from: depth, knee room, pump room, allowed actions. No number changes | none needed; behaviour is identical | line 1 on S, C and T2 | — |
 | **3. The hand in the wave** | a. The key reaches the water from the crouch and Compress, and no longer turns off Compress's touch. b. The drag capped near 0.1 body weights. c. Only if b unsettles the rider: the hand's moment on the body, and the balance told | `?hand=wave` (a, b); `?hand=moment` (c) | §10.3 | the 3.5i defect is "the owner's to rule on" and was never ruled; c touches the balance |
 | **4. Holding the rail: the gate** | No `src` change. A probe hand inside the solve (never an impulse before it: the 2026-12-11 correction): a press on the inside rail with its reaction at the shoulder, at 0, 50, 100 and 200 N (about 0, 11, 22 and 44 N·m at 0.22 m [C]; phase 16's hand used 36 to 41), with the balance told and not told; on T2 and C. *Let go before 30° of roll in half the runs (§6.2)* | a probe key | the zero dose equals today's rows; then §10.3's lines on the probe | bench time; and a yes that the arm may become a working limb if the gate passes |
@@ -980,12 +1031,12 @@ and are tested one at a time; two are combined only after each has passed alone.
   did not re-read the rounds' numbers in the log myself, and the readers did not open most branch reports beyond the
   log's reviews (3.5x to 3.5z, 3.6e to 3.6g, 3.6i to 3.6y, 3.9t, 3.9u, 3.9x, 3.9y, and most of 3.8 and 3.9's report
   bodies). The log's lines 11926 to 11962 were read by headings only.
-- **Rows on the ride address for normal, the crouch and Snap do not exist.** §4.2 marks each cell.
+- **Rows on the ride address for normal, the crouch and Snap** did not exist when this was written. They do now (§4.2's second table).
 - **The stance comparisons are on older benches.** B and B14 are the stability tool's address (no dry legs, reverse dip,
   pump or climb switch, and the sea before `vb`); B38 and O are older still. B14 is the newest with all four stances
   (2026-12-14, `fastRail=on`).
-- **Transition times** into and out of each stance are computed from limits, or measured on older builds. *The rise from
-  Compress to standing has been timed since: about 0.5 s on the wave (§5.2).*
+- **Transition times** into and out of each stance are computed from limits, or measured on older builds. *They have been timed since, on the wave
+  (§4.1).*
 - **The board's half-width at the hand,** and the shoulder's height in Compress on today's game, are inferred. §6.2's
   moments are sized from them.
 - **The front pump's ride verdict** for the leg version is not recorded anywhere I or the readers found.
