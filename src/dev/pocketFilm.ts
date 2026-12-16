@@ -46,13 +46,14 @@ export async function filmPocket(hooks: RecordingHooks, settings: PhysicalSettin
     // `&compute=gpu` (the sea in the game's worker, on the graphics card when it has one): no film, a check that the pocket
     // is alive there, with one still.
     if (!(host instanceof LocalSurfZone)) {
-      const until = Number(params.get('filmTo') ?? 1900);
+      // `&filmSpan=<ticks>`: that many steps from where the worker's sea stands (its clock is not the page's own sea's).
+      const until = params.has('filmSpan') ? Math.round(host.snapshot.status.seaTime / STEP) + Number(params.get('filmSpan')) : Number(params.get('filmTo') ?? 1900);
       hooks.resize(1280, 720);
       // `&filmReach=<x>`: every 0.2 s from `filmFrom`, how far the drawn foam of the newest crest has run toward −x from that x
       // (a peak's tip), column by column along its crest line through gaps of up to 6 m, and that crest's place at the tip:
       // the held break's pace, on whichever machine the sea runs. Crests further out than z −40.
       const reachFrom = params.has('filmReach') ? Number(params.get('filmReach')) : undefined, reaches: number[][] = [];
-      const logFrom = Number(params.get('filmFrom') ?? until);
+      const logFrom = params.has('filmSpan') ? 0 : Number(params.get('filmFrom') ?? until);
       const reach = (): number[] => {
         const { roller, rollerCount: columns } = host.snapshot;
         const x0 = -columns / 2 + 0.5;

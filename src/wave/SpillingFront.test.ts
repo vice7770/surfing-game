@@ -481,6 +481,11 @@ describe('SpillingFront for the roller (S3)', () => {
     const held = pieces(true);
     expect(held.waves).toHaveLength(1);
     expect([held.waves[0].startX, held.waves[0].tipX]).toEqual([0, direction * 10]);
+    // Its front closes on its tip faster the further behind it is: 10 m behind, it has made up most of it in a second.
+    held.waves[0].frontX = 0;
+    for (let k = 1; k <= 60; k += 1) held.update(2 + k / 60, 1 / 60, 0.5, new Float64Array(41 * 41), new Float64Array(41 * 41));
+    expect(Math.abs(held.waves[0].frontX)).toBeGreaterThan(6);
+    expect(Math.abs(held.waves[0].frontX)).toBeLessThanOrEqual(10);
     const g = grid();
     // A break off the bar: beside the wave's tip and on its crest it joins it; far from the wave it starts nothing.
     held.observeOnset(column(g, direction * 11), 2.2, 11, 1, true);

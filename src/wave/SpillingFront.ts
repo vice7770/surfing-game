@@ -78,7 +78,7 @@ export interface SpillingGroup {
    * The held break's arm (canyon-hold): the sea's white comes to each column once, in order, so a report in a column one
    * of its live waves has already joined, on that wave's own crest there, is the same break and starts no wave (without
    * it every such report starts a wave of its own, its front back at that column: 19 pieces on one crest, the foam drawn
-   * 8 to 10 m short of the sea's white).
+   * 8 to 10 m short of the sea's white). Its front also closes a gap to its tip faster the wider the gap (`update`).
    */
   readonly sameBreak?: boolean;
   readonly upcoastMargin: number;
@@ -463,7 +463,10 @@ export class SpillingFront {
       const { upcoastMargin } = group > 0 ? this.groupOf(group) : options;
       const cap = this.speedCap(breakerCelerity, group);
       const room = way * (wave.tipX - wave.frontX);
-      if (room > 0) wave.frontX += way * Math.min(room, cap * Math.max(0, dt));
+      // A held arm's front (`sameBreak`) makes up a gap of over a metre the faster the wider it is, 1 m/s more for each
+      // metre: its white is paced by the hold, so a front left behind (a wave whose foam started late) closes in a second or two.
+      const speed = group > 0 && this.groupOf(group).sameBreak ? cap + Math.max(0, room - 1) : cap;
+      if (room > 0) wave.frontX += way * Math.min(room, speed * Math.max(0, dt));
       for (let column = 0; column < nx; column += 1) {
         if (!Number.isNaN(wave.reached[column])) continue;
         const x = xCenters[column];
