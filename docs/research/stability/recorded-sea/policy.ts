@@ -49,6 +49,8 @@
  *    a cosine), so that the feet stay loaded at its end, when he leans into his first turn. `at`: pairs [the legs' fold, m; the time, s] in place of one time.
  *  - `kneeFree`: s. For KNEE_RETURN_TIME after Compress is let go (until it is pressed again) the knees' bend the balance asked for by itself comes back over this time instead of KNEE_RETURN_TIME. What it asks for anew is untouched.
  *    Compress is read as the player holds it (Snap does not count as letting it go), and by steps of a tenth, so that a trigger held still with a shaking finger is neither a press nor a release.
+ *  - `legs`: legs that take up a bump instead of springing back from it, once he stands. `stiff` and `damp` multiply the knees' stiffness (20 kN/m) and their share of the critical damping
+ *    (0.35); `load`, s: the push he carries himself with follows the load over this much longer time than the body's own 0.1 s.
  *  - `ownDrop`: the knees' bend the balance asks for by itself (`HumanBalance.strategies`). `'off'`: none. A number: the legs let the body fall no faster than leaves this share of its
  *    weight on the feet, and what the rise from the landing crouch already takes off at its end counts. The game limits the bend alone, to 6 m/s² ("so the feet stay loaded").
  *  - `hand`: the inside hand, which reaches for the water by itself with Compress held and 10 degrees of lean (`AttachedRider.standingHand`); the player's own hand in the wave is untouched. `'dry'`: it stays out.
@@ -59,6 +61,7 @@
 import { attachCurved, type Curved } from './curved';
 import { wettedShare } from '../../../../src/physics/hullForces';
 import { KNEE_RETURN_TIME } from '../../../../src/physics/humanBalance';
+import { RIDER_LEG } from '../../../../src/physics/legSpring';
 import { DEFAULT_WEIGHTS, PredictiveController, type DesignWeights } from '../../../../src/physics/predictiveBalance';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -90,6 +93,7 @@ export interface Policy {
   ownDrop?: 'off' | number;
   kneeFree?: number;
   hand?: 'dry' | 'even' | 'quiet';
+  legs?: { stiff?: number; damp?: number; load?: number };
 }
 
 const DEG = 180 / Math.PI;
@@ -155,6 +159,8 @@ export function attachPolicy(rider: object, policy: Policy): void {
         }
       } else t = -1;
       advance.call(this, h, board, water);
+    };
+  }
   if (policy.hand !== undefined) {
     const how = policy.hand, reach = rd.standingHand as (...args: unknown[]) => void;
     rd.standingHand = function (this: Any, ...args: unknown[]): void {
@@ -164,6 +170,19 @@ export function attachPolicy(rider: object, policy: Policy): void {
       reach.apply(this, args);
       if (how === 'even') delete this.stanceSign;
       if (how === 'quiet') this.handYaw = 0;
+    };
+  }
+  if (policy.legs) {
+    const { stiff = 1, damp = 1, load } = policy.legs, own = rd.prepareLeg as (...args: unknown[]) => void;
+    let slow: number | undefined;
+    rd.prepareLeg = function (this: Any, h: number, board: unknown, water: unknown): void {
+      own.call(this, h, board, water);
+      if (this.phase !== 'standing') { slow = undefined; return; }
+      const was = this.legLoad as number;
+      this.legStiffness *= stiff;
+      this.legDamping = 2 * RIDER_LEG.axialDamping * damp * Math.sqrt(this.legStiffness * this.mass);
+      slow = slow === undefined || load === undefined ? was : slow + (was - slow) * (1 - Math.exp(-h / load));
+      this.leg.force = slow - this.legStiffness * (this.leg.extension - this.leg.rest) - this.legDamping * this.leg.rate;
     };
   }
   if (policy.ownDrop === 'off') {
@@ -234,7 +253,7 @@ export function attachPolicy(rider: object, policy: Policy): void {
   };
   if (policy.curved) attachCurved(rd.predictor, policy.curved, slopeNow, downNow);
   // The balance a probe may tell the truth to (`curved.told`), wherever a stance puts it.
-  if (policy.curved?.told || policy.curved?.knocks || policy.curved?.plan?.after || policy.curved?.net) rd.learner = rd.predictor;
+  if (policy.curved?.told || policy.curved?.knocks || policy.curved?.plan?.after || policy.curved?.plan?.feet || policy.curved?.net) rd.learner = rd.predictor;
   if (policy.capBy) {
     const by = policy.capBy, inner = rd.predictor.tick as (...args: unknown[]) => number[];
     rd.predictor.tick = function (this: Any, ...args: unknown[]): number[] {

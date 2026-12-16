@@ -234,10 +234,10 @@ The falls before 2 s that the plan adds have one cause. Sea 10, wave 15, Crouch,
 
 1. The point of balance goes past the feet's edge, as it must on a quick way into a lean.
 2. `HumanBalance.strategies` (`src/physics/humanBalance.ts`) answers by bending the knees: as much as the stance leaves, 0.30 m standing, 0.15 m in Crouch, 0.05 m in Compress.
-3. The fold goes from 0.20 to 0.29 m in 0.25 s. The legs' push goes from 0.82 to 0 body weights.
-4. With no weight on it, the board springs back from 19 to 8° of roll, while the lean goes on to 36°. He is down at 1.75 s.
+3. The fold goes from 0.20 to 0.29 m in 0.35 s. The real push of his feet (`LOADROW=on`) goes from 0.83 to 0.57 body weights, and his weight presses 0.128 m from the board's middle line, at the edge of his soles (section 13).
+4. So light, his feet can't hold the rail: the board rolls back from 19 to 8° while the lean goes on to 36°. He is down at 1.75 s.
 
-With that bend off (`ownDrop: 'off'`) the same four rides last 7.8 s or more, whichever way he rose. In Compress it hardly shows because only 0.05 m of it is left there. The surfer track's `own0` had found the same switch no cure for standing
+With that bend off (`ownDrop: 'off'`) the push stays at 0.82 or more, his weight presses at 0.122 m at most, the rail goes on to 25°, and the same four rides last 7.8 s or more, whichever way he rose. In Compress it hardly shows because only 0.05 m of it is left there. The surfer track's `own0` had found the same switch no cure for standing
 tall with today's rise: there the rise itself was the cause.
 
 `D0m` is `Q0m` with the slow rise, the bend off, and leans to 35° standing, 40° in Crouch and 45° in Compress, the plan on in all three. `E0` is the same with a rise paced by the stance he is in (below).
@@ -260,14 +260,91 @@ Standing tall and steering from 0.8 s after the stand (48 rides, the same seas):
 
 **Leans deeper than these throw him.** In Compress (seas 4 and 10, 54 turns) the balance throws him 2 times at 45°, 8 at 48° and 11 at 52°. Standing tall at 42° he goes down before 2 s in 3 of 24 turns and climbs, at 46° in 12, at 35° in none.
 
-The arms are in `arms-now.json` (`Q0`, `Q0m`, `F0m`, `D0m`, `E0`, and `R1`, `R2` for the rise below); `sea-probe.ts` rides them like any other policy file (`POL=<the file>`, one `pol=<name>` a variant, on a recorded sea).
+The arms are in `arms-now.json` (`Q0`, `Q0m`, `F0m`, `D0m`, `E0`; `R1`, `R2` for the rise below; `R2p1` to `R2p3`, `N0`, `N0e`, `Rf0`, `G2` for section 13; `R2t`, `R2w`, `R2p1t`, `R2p1k` for section 14); `sea-probe.ts` rides them like any other policy file (`POL=<the file>`, one `pol=<name>` a variant, on a recorded sea).
 
 ### The rise again
 
 In Compress the slow rise throws him where today's does not: sea 4, wave 11, three rides at 1.3 s. With the rise paced by the legs' fold (`settleBy`: 1.2 s standing, 0.8 s folded) those three last 6 to 8 s, and no other of the 40 rides on
-that sea changes by more than a second. But in Crouch the paced rise throws him in climbs at 1.0 s (3 of 72) where neither constant rise does. The legs' push shows why: the end of the quickened rise takes the weight off his feet
-(0.02 to 0.3 body weights at 0.90 to 0.95 s) just as he leans in, and the board rolls back from 8 to 3°. The constant rises leave 0.55 or more there. So it is not the length of the rise that matters but that the feet stay loaded while he leans in.
-Being ridden now: a rise that pushes hard at its start and eases in (`rise`), which takes 1.0 s and leaves his feet as loaded at its end as the slow one.
+that sea changes by more than a second. But in Crouch the paced rise throws him in climbs at 1.0 s (3 of 72) where neither constant rise does. `R2` has one rise for every stance, 1.2 s with most of its push in the first 0.36 s (`rise`),
+and throws him in neither. Nine Big seas (2 to 10) in Compress, 328 rides on waves that had him, the same columns as above:
+
+| | how they end | mean time up | 1.5 s | 2 s | bar |
+| --- | --- | --- | --- | --- | --- |
+| his game today | 12 / 12 / 41 [+30] / 233 | 5.2 s | 19° | 40° | 0.35 |
+| `B0ta`, the build on offer | 31 / 25 / 10 [+9] / 252 | 5.7 s | 29° | 47° | 0.32 |
+| `R2` | 35 / 19 / 14 [+11] / 247 | 5.6 s | 38° | 57° | 0.27 |
+
+In Crouch (seas 4, 5, 8, 10, 128 rides) `R2` ends 11 / 8 / 6 [+10] / 88 where today has 0 / 8 / 10 [+21] / 89 and `B0ta` 5 / 10 / 2 [+11] / 99, and turns 38° for 20° and 32°. Standing tall (seas 4, 8, 10, 96 rides) it ends 1 / 1 / 3 [+8] / 81
+where today has 1 / 1 / 24 [+15] / 54. Snap (20 rides) and straight rides (13) do not change.
+
+**A correction.** This section first said the rise takes the weight off his feet. The row it read (`LEGROW`, `lf`) is the legs' spring before the solve, not the push of his feet (found by Codex and the surfer track). The real push is the
+contact's impulse over the step (`LOADROW`, `ld`). Its least from 0.4 to 1.4 s after the stand, sea 4, the middle of 18 rides, in body weights: Compress `D0m` 0.68, `E0` 0.68, `R2` 0.65; Crouch 0.55, 0.37, 0.50. No rise leaves him weightless.
+
+## 13. At the edge of his feet
+
+What ends the early rides that are left is neither the rise nor his hand (dry, or without its twist, he falls at the same moment). It is how hard he can press the rail. His roll push on the board over the real push of his feet says how far
+from the board's middle line his weight presses, and the soles end at 0.13 m. In a good turn it presses at 0.10 to 0.11 m. Compress, seas 3, 6 and 9, 1 s turns and steering from 0.8 s, `R2` and `B0ta`, 84 rides on waves that had him:
+
+| how the ride ends | rides | his weight was past 0.12 m for three steps or more in the last 0.8 s |
+| --- | --- | --- |
+| before 2 s | 19 | 18 |
+| later, at 6 m/s or more a second before | 5 | 3 |
+| later and slower | 47 | 1 |
+
+There are 38 such spells in all, and 24 of them end the ride within 0.8 s. Sea 3, wave 3, steering right, `R2`, goes like this:
+
+| s after the stand | push, body weights | his weight presses at | his push on the rail | rail | lean |
+| --- | --- | --- | --- | --- | --- |
+| 0.93 | 1.37 | 0.104 m | 105 N·m | 21° | 33° |
+| 1.07 | 1.09 | 0.119 m | 96 N·m | 23° | 35° |
+| 1.13 | 0.89 | 0.127 m | 83 N·m | 21° | 36° |
+| 1.20 | 0.69 | 0.119 m | 60 N·m | 10° | 38° |
+
+His feet's push swings about once a second in every turn, from 0.7 or 0.8 to 1.5 body weights. The water wants the same push on the rail all the while. When the feet are light they can't give it, the board rolls back flat and the lean goes on.
+
+**The rule** (`plan.feet`, `R2p1`): he leans in only as fast as his feet can press the rail. The planned lean goes deeper at its full pace while his weight presses less than 0.10 m from the middle line on the side he leans to, and not at
+all from 0.125 m; the way out is never slowed. The felt place is the last step's (`contact.centreOfPressure`). Five Big seas (3, 4, 6, 8, 10) in Compress, 192 turns and climbs on waves that had him:
+
+| | how they end | mean time up | 1.5 s | 2 s | bar | before 2 s, with 48 rides of steering from the stand |
+| --- | --- | --- | --- | --- | --- | --- |
+| his game today | 9 / 3 / 32 [+20] / 128 | 5.2 s | 17° | 37° | 0.35 | |
+| `B0ta`, the build on offer | 22 / 17 / 8 [+8] / 136 | 5.7 s | 27° | 43° | 0.32 | 26 of 240 |
+| `R2` | 27 / 10 / 11 [+5] / 138 | 5.7 s | 36° | 56° | 0.27 | 14 |
+| `R2p1` | 28 / 1 / 10 [+6] / 146 | 6.0 s | 34° | 53° | 0.28 | 3 |
+
+It costs 2 or 3° of turn. It also cures most falls on sea 3 wave 10 and sea 10 wave 1, where the foam's edge passes under the board and the sensed speed jumps: the three left are on the first of them.
+
+- **A gentler rule** (0.11 to 0.128 m, `R2p2`; 0.115 to 0.125, `R2p3`) cures the same falls but one (sea 3, wave 3, steering right: 1.28 and 1.23 s, `R2p1` 8.02 s).
+- **The gentle rise is still worth its place.** With the rule the game's own rise (0.8 s, `N0e`, `Rf0`) rides as well in Compress on seas 4 and 10 and in Crouch, ride for ride. But who steers hard while he is still standing up (the same ride) falls at
+  0.83 s: for 0.35 s his feet press with 0.6 body weights.
+- **Reckoning ahead** for feet that get lighter (`ahead`) changes nothing, and pulling the plan back to where he is (`hold`) throws him again.
+- **Deeper leans** threw him without the rule (48°: section 12). With it 50° in Compress (`G2`) holds on sea 4: 37° after 1.5 s and 60° after 2 s, none thrown before 100° of turn. A quicker way in turns no further and runs the bar down to 0.18.
+
+## 14. Only a surprise is felt late
+
+Ruling 29 gives the rider a person's 0.1 s. Senses of now break it. Codex's condition: his own movement he may know at once, a surprise stays 0.1 s late. On the bench the surprise can be told apart (`knock.ts`): before each tick two copies of the
+rider are stepped once, one in the water as it is and one in the same water without its foam, and what their states differ by is what the foam did. `R2t` is `R2` with that part felt 0.1 s late. Seas 4, 8 and 10 in Compress, 96 turns and climbs:
+
+| | how they end | mean time up | 1.5 s | 2 s | bar |
+| --- | --- | --- | --- | --- | --- |
+| `R2`, all at once | 7 / 0 / 7 [+3] / 79 | 5.6 s | 38° | 58° | 0.26 |
+| `R2t`, the foam's part 0.1 s late | 8 / 1 / 5 [+5] / 77 | 5.6 s | 38° | 59° | 0.26 |
+| `R2w`, all his picture did not foresee while foam is on the board, 0.1 s late | 6 / 9 / 4 [+4] / 72 | 5.2 s | 37° | 57° | 0.25 |
+
+So the ruling can stay whole and costs nothing. Stepping two copies is too dear for the game; `R2w` is cheap, but it loses the two waves where the foam's edge passes under the board. What his picture misses in a tick, sea 4, with no foam on the board:
+the roll's rate by 5.3°/s (the middle tick) to 19°/s (99 in 100), the lean's by 0.7 to 3.4, the turn's by 1.1 to 5.2. With foam the same three reach 36, 6 and 16. A margin there (`knocks: { past }`) makes only the real knocks late.
+
+## 15. Longer rides, and the steep part
+
+Compress, steering along the wave for up to 16 s on sea 4's four waves that had him, 24 rides an arm, mean and middle time up:
+
+| | today's wave | the straight wave | straight, with the steep part beside the foam |
+| --- | --- | --- | --- |
+| his game today | 5.1 / 4.2 s | 3.8 / 3.5 s | 3.8 / 3.5 s |
+| `B0ta` | 11.2 / 11.8 s | 11.6 / 12.3 s | 9.1 / 7.8 s |
+| `R2` | 12.9 / 14.0 s | 11.6 / 11.9 s | 11.1 / 11.9 s |
+
+`R2`'s rides end by speed, not by balance: on today's wave 18 slow, 2 thrown, 4 up at the end. He runs 8 to 12 m ahead of the crest, where the face is flat, loses speed there, and is at about 5 m/s when the wave has caught him up. The steep part gives no longer rides yet.
 
 ## Limits
 

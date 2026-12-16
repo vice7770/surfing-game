@@ -1,5 +1,5 @@
 /**
- * What the whitewater does to a rider in one tick (recorded-sea/measured/README.md, section 13). Read only for the ride itself.
+ * What the whitewater does to a rider in one tick (recorded-sea/measured/README.md, section 14). Read only for the ride itself.
  *
  * A rider may know his own board and the wave he can see at once and still be surprised by the whitewater (ruling 29, point 2: a surprise is answered 0.1 s late). So the two have to be told
  * apart. Before a step, two copies of the rider are stepped once, told the command sent last: one in the water as it is, one in the same water without its foam (no lens, no air, no push of its

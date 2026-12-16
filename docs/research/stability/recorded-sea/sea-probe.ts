@@ -2246,7 +2246,6 @@ function organicMode(): void {
   interface CState { mode: 0 | 1 | 2; label: number; downAt: number; n: number; c: number; k: number; at: number; row: Record<string, unknown> }
   const cstates = new WeakMap<object, CState>();
   const cSample = createWaterSample();
-  const eyeSample = createWaterSample();
   /** The climb drive's stick for this step (before the step); `undefined` while it is the S-line, and on any other ride. */
   const climbStick = (rider: { script: Script; session: RideSession }, since: number, standing: boolean, frame: WaveFrame, sStick: number | undefined): number | undefined => {
     if (!rider.script.climb || sStick === undefined || !standing || since < 0) return undefined;
@@ -3017,12 +3016,12 @@ function organicMode(): void {
   };
   /** `SLIM=on`: one standing step of a ride, the angles as the `o` row's, deg; the speed as the `f` row's, m/s. */
   const slims = new Map<Rider, Slim>();
-  interface Slim { st: (number | null)[]; h: (number | null)[]; r: (number | null)[]; b: (number | null)[]; v: (number | null)[]; q: (number | null)[]; cm?: number[]; ch?: number[]; ah?: (number | null)[]; sl?: (number | null)[]; px?: (number | null)[]; pz?: (number | null)[]; ld?: (number | null)[]; an?: (number | null)[]; tw?: (number | null)[]; as?: (number | null)[]; phys?: number[][]; lf?: (number | null)[]; fo?: (number | null)[]; rk?: (number | null)[]; kn?: (number | null)[]; kk?: (number | null)[][] }
+  interface Slim { st: (number | null)[]; h: (number | null)[]; r: (number | null)[]; b: (number | null)[]; v: (number | null)[]; q: (number | null)[]; cm?: number[]; ch?: number[]; ah?: (number | null)[]; sl?: (number | null)[]; px?: (number | null)[]; pz?: (number | null)[]; ld?: (number | null)[]; an?: (number | null)[]; tw?: (number | null)[]; as?: (number | null)[]; cp?: (number | null)[][]; phys?: number[][]; lf?: (number | null)[]; fo?: (number | null)[]; rk?: (number | null)[]; kn?: (number | null)[]; kk?: (number | null)[][] }
   const placeSample = createWaterSample();
   const slimStep = (rider: Rider, steer: number, frame: WaveFrame): void => {
     const rd = rider.session.rider as Any, board = rider.session.board;
     let x = slims.get(rider);
-    if (!x) { x = { st: [], h: [], r: [], b: [], v: [], q: [], ...(rider.script.climb || rider.script.surf || rider.script.line ? { cm: [], ch: [] } : {}), ...(PLACEROW ? { ah: [], sl: [], px: [], pz: [] } : {}), ...(process.env.LOADROW === 'on' ? { ld: [], an: [], tw: [], as: [] } : {}), ...(process.env.PHYSROW === 'on' ? { phys: [] } : {}), ...(LEGROW ? { lf: [], fo: [], rk: [], kn: [] } : {}), ...(process.env.KNOCKROW === 'on' ? { kk: [] } : {}) }; slims.set(rider, x); }
+    if (!x) { x = { st: [], h: [], r: [], b: [], v: [], q: [], ...(rider.script.climb || rider.script.surf || rider.script.line ? { cm: [], ch: [] } : {}), ...(PLACEROW ? { ah: [], sl: [], px: [], pz: [] } : {}), ...(process.env.LOADROW === 'on' ? { ld: [], an: [], tw: [], as: [], cp: [] } : {}), ...(process.env.PHYSROW === 'on' ? { phys: [] } : {}), ...(LEGROW ? { lf: [], fo: [], rk: [], kn: [] } : {}), ...(process.env.KNOCKROW === 'on' ? { kk: [] } : {}) }; slims.set(rider, x); }
     const side = qa.set(1, 0, 0).applyQuaternion(rd.heading);
     const up = qb.set(0, 1, 0).applyQuaternion(board.orientation);
     x.r.push(r(Math.atan2(up.dot(side), up.y) * DEG, 2));
@@ -3034,7 +3033,7 @@ function organicMode(): void {
     x.st.push(r(steer, 3));
     if (x.lf && x.fo && x.rk && x.kn) { x.lf.push(r(rd.leg.force / (rd.mass * G), 2)); x.fo.push(r(-rd.leg.rest, 4)); x.rk.push(r(rd.rdClock, 3)); x.kn.push(r(rd.human.knees, 3)); }
     // `KNOCKROW=on`: what the foam did in the step before to the roll's and the lean's rates, deg/s, and what of both the senses do not say yet.
-    if (x.kk) { const l = rd.learner as Any, k = l?.knock as number[] | undefined, q = l?.hidden as number[] | undefined; x.kk.push([k ? r((k[1] ?? 0) * DEG, 1) : null, k ? r((k[3] ?? 0) * DEG, 1) : null, q ? r(q[1] * DEG, 1) : null, q ? r(q[3] * DEG, 1) : null]); }
+    if (x.kk) { const l = rd.learner as Any, k = l?.knock as number[] | undefined, q = l?.hidden as number[] | undefined; x.kk.push([k ? r((k[1] ?? 0) * DEG, 1) : null, k ? r((k[3] ?? 0) * DEG, 1) : null, q ? r(q[1] * DEG, 1) : null, q ? r(q[3] * DEG, 1) : null, ...(l?.missed ? [1, 3, 4, 6].map((i) => r((l.missed as number[])[i] * DEG, 1)) : [])]); }
     if (x.ah && x.sl && x.px && x.pz) {
       const p = board.centerOfMass;
       const s = water.sampleAt(p.x, p.y, p.z, placeSample);
@@ -3050,6 +3049,8 @@ function organicMode(): void {
       x.an.push(sent ? r(-sent[0] * DEG, 1) : null);
       x.tw.push(sent ? r(-sent[1], 0) : null);
       x.as.push(r((rd.leanAsked as number) * DEG, 1));
+      // `cp`: where the weight presses on the deck, m off the board's middle line toward the side he leans to, and how near the feet are to their edge, their grip or a lift (1 none, 0 there).
+      x.cp?.push([r(rd.contact.centreOfPressure.x * (rd.bank.angle >= 0 ? 1 : -1), 3), r(rd.rawMargin, 2)]);
     }
     if (x.phys) {
       // `PHYSROW=on`: the water's roll moment on the board by source (N·m, the roll ledger's), beside what it should go with: the roll, its rate, the yaw rate, the slide, the water's slope across and along the board.
@@ -3072,7 +3073,7 @@ function organicMode(): void {
   // The test pushes (`pulse.ts`, `PULSE=<json>`), only on a recorded sea.
   const linears = process.env.LINEAR && RIDE_SEA ? new Linear(Number(process.env.LINEAR), STEP, [water, sim, sim.solver, config]) : undefined;
   // What the whitewater does to a rider each tick (`curved.knocks`), from the same water without its foam.
-  const clearWater = variants.some((v) => v.pol?.curved?.knocks) ? new PhysicalSurfWater(sim.solver, { ...(physical as Any).options, roller: undefined, aeration: undefined, feltFoam: false }) : undefined;
+  const clearWater = variants.some((v) => typeof v.pol?.curved?.knocks === 'string') ? new PhysicalSurfWater(sim.solver, { ...(physical as Any).options, roller: undefined, aeration: undefined, feltFoam: false }) : undefined;
   const knocks = clearWater ? new Knocks(clearWater, [water, physical, clearWater, sim, sim.solver, config]) : undefined;
   const knocked = new Map<Rider, number[] | undefined>();
   const explores = process.env.EXPLORE && RIDE_SEA ? new Explore(Number(process.env.EXPLORE.split(',')[0]), Number(process.env.EXPLORE.split(',')[1] ?? 5), STEP, [water, sim, sim.solver, config]) : undefined;
@@ -3160,19 +3161,6 @@ function organicMode(): void {
     }
     if ((rider.v.pol?.pace || rider.v.pol?.land || rider.v.pol?.back !== undefined) && standing && session.rider.attached) pacePolicy(session.rider, rider.v.pol, steer, (stance.compress ?? 0) > 0, STEP);
     if (PULSE && standing) pulses?.before(rider, session);
-    // The recorded sea: the slope that will be under the board in `ahead` s (`curved.ts`, `give`), read from the water where that part of the wave is now.
-    const eyes = rider.v.pol?.curved?.give ? rider.v.pol.curved.ahead ?? 0 : undefined;
-    if (eyes !== undefined) {
-      const rd = session.rider as Any;
-      rd.slopeSoon = undefined;
-      if (standing && eyes > 0 && session.rider.attached) {
-        const bp = board.position, bv = board.velocity, c = frame.valid && frame.crestSpeed > 2 ? frame.crestSpeed : 9;
-        const dx = Number.isFinite(frame.directionX) ? frame.directionX : 0, dz = Number.isFinite(frame.directionZ) ? frame.directionZ : 1;
-        const s = water.sampleAt(bp.x + eyes * (bv.x - c * dx), bp.y, bp.z + eyes * (bv.z - c * dz), eyeSample);
-        const q = rd.heading, y = 2 * Math.atan2(q.y, q.w);
-        if (s.wet && !s.outsideDomain && s.normalY > 0) rd.slopeSoon = -Math.atan2(s.normalX * Math.cos(y) - s.normalZ * Math.sin(y), s.normalY);
-      }
-    }
     if ((captives || linears || explores) && standing && session.rider.attached) {
       const at = session.board.centerOfMass, w = water.sampleAt(at.x, at.y, at.z, createWaterSample()), hd = session.rider.heading as Any, y = 2 * Math.atan2(hd.y, hd.w), q = session.board.orientation as Any;
       const sx = w.slopeX, sz = w.slopeZ, bv = session.board.velocity;
@@ -3193,6 +3181,12 @@ function organicMode(): void {
       learner.look = { vy: session.board.velocity.y - w.flowY, al: Math.atan(sx * Math.sin(y) + sz * Math.cos(y)) * DEG, cs: -Math.atan(sx * Math.cos(y) - sz * Math.sin(y)) * DEG, sl: Math.atan(Math.hypot(sx, sz)) * DEG, nose: Math.asin(Math.max(-1, Math.min(1, 2 * (q.y * q.z - q.w * q.x)))) * DEG, wet: session.board.wettedArea };
     }
     // How far the body has risen from the landing (`curved.plan.after`), 0 to 1.
+    // Where the weight pressed on the deck in the step before, m toward the rider's +x side (`plan.feet`).
+    if (rider.v.pol?.curved?.plan?.feet && learner) {
+      const c = (session.rider as Any).contact, fc = c.force as { x: number; y: number; z: number };
+      learner.press = standing ? c.centreOfPressure.x : 0;
+      learner.push = standing ? Math.hypot(fc.x, fc.y, fc.z) / ((session.rider as Any).mass * 9.81) : 1;
+    }
     if (rider.v.pol?.curved?.plan?.after && learner) { const rd = session.rider as Any; learner.settled = standing && rd.phase === 'standing' ? Math.min(1, rd.phaseTime / Math.max(1e-6, rd.phaseDuration)) : 0; }
     if (knocks && rider.v.pol?.curved?.knocks && learner && standing && session.rider.attached) {
       learner.knock = knocked.get(rider);
