@@ -2512,3 +2512,25 @@ An arm holds if against `R2p1f` (27 up, 1 down before 2 s, 9 off balance under 1
 
 I expect the turn to stay in all three, since the plan makes it, `m50` to hold, and `m0` to fall more.
 
+**(a) ridden (13:49 UTC): no. A shove of the ruling's own size is answered after one tick.** Eight rides each (the 2 s turns on sea 4's four waves, both ways). The ankle's command against the same ride without the push, the middle ride, degrees:
+
+| the push | balance | after 1 / 3 / 6 / 7 / 8 / 10 ticks of 1/60 s | a third of its answer is there after |
+| --- | --- | --- | --- |
+| 200 N for 0.1 s: 20 N·s, the shove that ruling 29i rides | `B0ta` | 0 / 0 / 0 / 0.7 / 1.4 / 2.1 | 0.13 s |
+| | `R2p1f` | 0.9 / 1.5 / 0.6 / 0.3 / 0.5 / 0.8 | **0.02 s** |
+| 600 N for 0.1 s: 60 N·s | `B0ta` | 0 / 0.1 / 0.1 / 2.1 / 4.0 / 6.5 | 0.13 s |
+| | `R2p1f` | 1.1 / 1.8 / 1.6 / 2.0 / 2.7 / 2.3 | 0.02 s |
+| 1000 N for 0.1 s: 100 N·s | `B0ta` | 0 / 0.2 / 0.2 / 3.7 / 6.9 / 10.6 | 0.13 s |
+| | `R2p1f` | 1.3 / 1.8 / 1.5 / 3.2 / 4.6 / 5.7 | 0.05 s |
+| 2400 N in one tick: 40 N·s at a blow | `B0ta` | 0.1 / 0.2 / 0.6 / 8.9 / 7.3 / 2.5 | 0.12 s |
+| | `R2p1f` | 1.9 / 0.7 / 0.9 / 7.4 / 4.9 / 2.4 | 0.12 s |
+
+Of the pushes up to 300 N nothing, or 2°/s at most, is hidden from the lean's rate. Only a blow is late, and of a hard push the part inside the margins is still felt at once.
+So the order's sentence holds for a blow and for the foam's edge, and not for a shove. What it buys is in (b).
+
+**Why a shove is hard to tell from the sea.** On the same rides without any push the picture's own misses of the lean's rate add up, over six ticks, to 3°/s in the middle and 12°/s on one tick in ten. A push of 20 N·s adds up to 15°/s. So the balance can't know it for a surprise by its size alone.
+
+**(c) Whose surprises must come at once? (registered 13:50 UTC, after sea 4 of (b) and before any of these rides.)** On sea 4 `m25` and `m0` ride the turns and climbs as `R2p1f` does, and both lose the two rides that steer from 0.8 s on wave 3: the roll swings from 23° to 11° and back while the lean goes on, a loop that answers late.
+A shove on the body shows in the lean and its rate alone; what the board does under the feet shows in its roll. So the margin is taken away one sense at a time: `mL` none for the lean and its rate, `mB` none for the board's roll and its rate, `mY` none for the turn and the twist, the others as in `R2p1f`. Same seas, same lines as (b).
+If `mL` holds, a shove is wholly 0.1 s late and the ruling's own example stands, at no cost. I expect `mL` to hold and `mB` to fall.
+
