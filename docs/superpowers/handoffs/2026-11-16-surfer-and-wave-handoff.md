@@ -400,6 +400,15 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
        of the middle at Practice and 26 m at Medium. Order and numbers: `claude/straight-wave`,
        `docs/research/canyon-straight-2026-12-15/BRIEF.md`.
 
+24. **The new balance and the straight Canyon wave are in the owner's game** (2026-12-16, about 15:31 UTC, direct in the
+   orchestration's session).
+   - **The question and the answer:** "Put the ready balance and the straight wave in your game now?", "Yes, both now".
+   - **What it settles:** the owner's address carries `waterPicture=on`, `canyonLine=straight` and `canyonHold=on`. The build is
+     `claude/ride-look-legs` 376a5dcd, served on 5193. That carries out the order of 2026-12-15 that the wave has to be straight
+     (rule 23).
+   - **What it doesn't settle:** main (not asked), the steep part beside the foam (`canyonPocket=on` stays off), and the next
+     balance (`waterPicture=plan`), which gets its own question.
+
 ## Surfer track — where it actually is
 
 **Every rider-side lever is measured and spent.** 360+ runs an arm, falls unchanged in all of them.

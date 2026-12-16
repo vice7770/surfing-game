@@ -5,6 +5,18 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-16, 15:37 UTC (the orchestration): the new balance and the straight Canyon wave are in the owner's game, at the owner's word.** Asked at 15:29 "Put the ready balance and the straight wave in your game now?", the owner answered "Yes, both now" (about 15:31).
+  - **The build:** `claude/ride-look-legs` 6d5a163c → **376a5dcd** (a fast-forward: the straight, held wave, the steep part as a switch that stays off, and the new balance), served on 5193 since 15:32. Main was not part of the question and stays 5e7ee931.
+  - **The address** grew by `&waterPicture=on&canyonLine=straight&canyonHold=on`, 39 switches in all. Without the three it is yesterday's game:
+
+    ```
+    http://localhost:5193/?canyonWaves=true&rider=new&feltFrame=deck&riderBody=two&stanceReach=keep&cueLater=on&plantFloor=6&flows=three&legTwist=braced&deckHollow=dry&barBreak=vb&seeThrough=smooth&bedDetail=on&causticSun=on&thinFoam=on&faceStreaks=on&waterGlow=on&tubeShade=on&seaGuard=on&bedFade=flat&frontPump=legs&reverseDip=sink-pace-compress&foamAlbedo=on&waterLight=half&foamBody=band&mapEdge=natural&canyonMiddle=shifted&bandReach=lens&climbUnder=on&barEdge=soft&frameCap=lock&beachWalk=run&faceLight=midday&walkGait=smooth&fastRail=on&bothHeld=deeper&waterPicture=on&canyonLine=straight&canyonHold=on
+    ```
+  - **Checked:** the Canyon at Big paddles out in the served game with `canyonLine` straight, `canyonHold` on, `waterPicture` on and no errors. This build had its whole test run on this day (4,680 tests; the three that fail also fail in the build before it) and holds 60 fps on High and Ultra.
+  - **What the owner was told it changes:** on ten Big seas balance falls in Compress go from 76 to 19 of 448 and the board turns 29° instead of 19° in the first 1.5 s; on the straight, held wave balance falls go 28 → 7 (Compress) and 45 → 5 (Crouch) of 144. Two of 32 lasting rides there are lost, both in Crouch on one wave, out of speed.
+    Snap, standing tall, and Compress or Crouch held straight under 8 m/s keep the balance from before.
+  - **The next balance** (order 5, `claude/planned-lean` 515b2768, three switches, off) contains this build already. The owner asked when it comes (15:28, "you mention the next one in the graphs, when are you implementing it?") and was told: it is written, in test, and can be ridden in about three hours if its tests pass.
+    Codex's reading of its code gave four points, all checked; the surfer track has them.
 - **Status, 2026-12-16, 15:24 UTC (the orchestration): the owner's clips 46 and 47 answered on the bench. The next balance rides the roundhouse cutback when the surfer climbs high on the face first.** Nothing in the owner's build changes
   (6d5a163c). The question "Put the new balance and the straight wave in your game?" (07:07) is still open.
   - **The owner's words since the last entry:** "review this video later", "is it possible to replica in the game once everything that was planned is finished" (14:24, clip 46, a roundhouse cutback lesson), "feel free to give this video to codex if you want to analyze" (about 14:35), "go for this after also with codex" (about
