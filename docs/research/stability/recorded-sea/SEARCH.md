@@ -608,6 +608,8 @@ Fitting the law on whole rides helps the forecast where it has rows now: at 8 to
 **What I expect:** `F40` 13 to 18 balance falls where `M40` has 25, nearly all the difference after 4 s; the turn within 1°. `S40` 18 to 25. `FS40` the fewest.
 **What counts:** an arm takes `M40`'s place if it has at least 5 fewer balance falls, no more run-aways, no more than 3 more falls before 2 s and no fewer rides lasting, and turns no less than 1° behind `M40` at +1.0 and +1.5 s. With more than one, the fewest balance falls. If none does, `M40` is the design that goes on.
 
+**Added 19:59 UTC:** the lean's number above, alone, was not ridden here: the arms below turn the whole picture into the water's frame, with the roll's and the turn's answers, which came out far smaller than the frame says. At 17° of slope −11.7 per radian is a push of 199°/s² on the body. The orchestration finds 205 for a body leaning down the face, next to nothing for one leaning up it, and rides that row alone (`lr`, `measured/README.md`).
+
 ### What the slope and the whole rides said (01:02 UTC)
 
 | 240 rides, five seas | today | `M35` | `M40` | `F40`, the slope | `S40`, whole rides | `FS40`, both |
@@ -2530,7 +2532,7 @@ So the order's sentence holds for a blow and for the foam's edge, and not for a 
 
 **Why a shove is hard to tell from the sea.** On the same rides without any push the picture's own misses of the lean's rate add up, over six ticks, to 3°/s in the middle and 12°/s on one tick in ten. A push of 20 N·s adds up to 15°/s. So the balance can't know it for a surprise by its size alone.
 
-**(c) Whose surprises must come at once? (registered 13:50 UTC, after sea 4 of (b) and before any of these rides.)** On sea 4 `m25` and `m0` ride the turns and climbs as `R2p1f` does, and both lose the two rides that steer from 0.8 s on wave 3: the roll swings from 23° to 11° and back while the lean goes on, a loop that answers late.
+**(c) Whose surprises must come at once? (registered 13:50 UTC, after sea 4 of (b) and before any of these rides.)** On sea 4 `m25` and `m0` ride the turns and climbs as `R2p1f` does, and both lose the two rides that steer from the stand on wave 3: the roll swings from 23° to 11° and back while the lean goes on, a loop that answers late.
 A shove on the body shows in the lean and its rate alone; what the board does under the feet shows in its roll. So the margin is taken away one sense at a time: `mL` none for the lean and its rate, `mB` none for the board's roll and its rate, `mY` none for the turn and the twist, the others as in `R2p1f`. Same seas, same lines as (b).
 If `mL` holds, a shove is wholly 0.1 s late and the ruling's own example stands, at no cost. I expect `mL` to hold and `mB` to fall.
 
@@ -2585,6 +2587,8 @@ whatever the surfer knows of himself. The choice left is how large a surprise mu
 
 ## 46. Order 5's port reviewed: the same rides as the bench, and what the rides say about the rise, the knees and the plan (16:52 UTC)
 
+**Corrected 19:59 UTC, words only (the orchestration saw it):** sections 45 to 47 first said "steering from 0.8 s". In the drive's name, `line0.8-40-4L`, the 0.8 is how much stick the surfer gives for each radian left to turn. This surfer steers from the first standing step. The rides and the counts are the same.
+
 **The port is the bench's arm.** `claude/planned-lean` 515b27686, read in full against the order and the bench's code, and ridden on seas and stances its builder had not used for it:
 
 | check | result |
@@ -2595,7 +2599,7 @@ whatever the surfer knows of himself. The choice left is how large a surprise mu
 | the quick stability run with everything off against the baseline | 26 of 26 rides, all 28 fields |
 | the whole test suite | 4,723 pass; 3 fail, the same three with the same errors on the commit before the port |
 
-**(a) In Crouch the gentler rise makes his legs bounce, and they are light just when the stick's lean needs them.** Steering from 0.8 s, 50° along the wave, the steady layer, seas 2, 3, 4 and 10, waves that had him with every arm.
+**(a) In Crouch the gentler rise makes his legs bounce, and they are light just when the stick's lean needs them.** Steering from the stand, 50° along the wave, the steady layer, seas 2, 3, 4 and 10, waves that had him with every arm.
 
 | | Crouch, 42 rides: up after 8 s / mean / before 2 s | standing tall, 40 rides: the same |
 | --- | --- | --- |
@@ -2618,7 +2622,7 @@ lean comes in at that moment, his weight goes to the edge of his soles (0.13 m),
 
 **(c) One rise for every stance (registered 16:26 UTC, before any of these rides).** `standRise=gentle` standing tall, going over to the game's own law on the same clock as the stance's fold comes in (the share is a smooth step of the fold over 0.15 m). Standing tall nothing changes, to the digit. On the steady layer, against the port's `plan3` (gentle) and `plan` (own rise):
 
-1. Crouch, steering from 0.8 s, seas 2, 3, 4 and 10, the 32 rides of (a): at most 5 down before 2 s (own 4, gentle 10), mean time up at least the gentle rise's;
+1. Crouch, steering from the stand, seas 2, 3, 4 and 10, the 32 rides of (a): at most 5 down before 2 s (own 4, gentle 10), mean time up at least the gentle rise's;
 2. Compress, the same seas, steering 40° and 50° along the wave: no more falls before 2 s than the better of the two rises plus one;
 3. Crouch, turns and climbs with the stick from 1 s, seas 4, 9 and 10, 112 rides: before 3 s at most 3 (own 2, gentle 5), mean time up 5.5 s or more;
 4. Compress, turns and climbs on the same seas: no more falls before 3 s than the gentle rise plus one, and the heading after 1.5 s within 1°.
@@ -2630,7 +2634,7 @@ I expect 1 and 3 to pass, since the crouched body then rises as with the game's 
 
 | | the game's own rise | gentle | **gentle, going over with the fold** | `on`, on offer |
 | --- | --- | --- | --- | --- |
-| 1. Crouch, steering from 0.8 s, 42: up after 8 s / mean / before 2 s | 15 / 6.2 s / 6 | 14 / 5.3 s / 12 | **17 / 6.4 s / 2** | 14 / 6.1 s / 3 |
+| 1. Crouch, steering from the stand, 42: up after 8 s / mean / before 2 s | 15 / 6.2 s / 6 | 14 / 5.3 s / 12 | **17 / 6.4 s / 2** | 14 / 6.1 s / 3 |
 | 2. Compress, steering 40° and 50°, 84 | 48 / 6.6 s / 4 | 48 / 6.6 s / 3 | 47 / 6.5 s / 4 (before 3 s 6, for 4 and 3) | 44 / 6.8 s / 2 |
 | 3. Crouch, turns and climbs, 112: mean / before 3 s | 5.6 s / 2 | 5.5 s / 5 | 5.6 s / **1** | |
 | 4. Compress, turns and climbs, 112: mean / before 3 s | 5.8 s / 2 | 5.8 s / 1 | 5.8 s / 2 | |
@@ -2663,7 +2667,7 @@ and 0.3 s later 0.3 to 0.7, with the stick just let go at 30° of lean. With the
 
 | standing tall | knees still (the order) | the balance's own bend | still while he rises or holds a stance, free once he stands tall |
 | --- | --- | --- | --- |
-| steering from 0.8 s, 40 rides: up after 8 s / mean / before 2 s | 7 / 6.0 s / **1** | 6 / 5.2 s / 10 | 9 / 6.0 s / 1 |
+| steering from the stand, 40 rides: up after 8 s / mean / before 2 s | 7 / 6.0 s / **1** | 6 / 5.2 s / 10 | 9 / 6.0 s / 1 |
 | turns and climbs, seas 2, 3, 4, 8, 9 and 10, 208 rides: mean / before 2 s / before 3 s | **5.6 s** / 0 / 7 | 5.0 s / 12 / 16 | 5.2 s / 1 / 7 |
 
 All 7 of the falls before 3 s with the knees still are wave 7's. On the 200 other rides the bend makes 31 shorter by a second or more and 3 longer, 12 of them thrown before 2 s. I had meant to propose the third column, and it isn't better. So `balanceKnees=off` stays as ordered, for every stance, and wave 7 is its price. In Snap it makes no difference (28 rides).
@@ -2679,7 +2683,7 @@ no command and a fresh start on a tick whose command isn't a number, no rise lef
 Lines, written before the rides:
 
 1. **The same rides.** The fixed port gives (c)'s rides to the digit in every stance, and with its switches off the rides of before. Any difference has to be a ride one of the other fixes touches.
-2. **Crouch, steering from 0.8 s on the held wave**, 40° and 50° along it, four sets: down before 2 s no more than the own rise plus one, mean time up at least the gentle rise's, up after 8 s no fewer than `on`.
+2. **Crouch, steering from the stand on the held wave**, 40° and 50° along it, four sets: down before 2 s no more than the own rise plus one, mean time up at least the gentle rise's, up after 8 s no fewer than `on`.
 3. **Turns and climbs on the held wave**, Crouch and Compress, the same four sets: balance falls no more than `on`'s 5 and 7 of 144 each, the paired heading at 2.5 s with a median of 0 or more, and at most 2 rides that last with `on` lost.
 4. **A stance pressed late**, 0.6 and 0.9 s after the stand, Big 4 and 10, turns and climbs: before 2 s no more than the own rise plus one. Not looked at in section 46.
 5. **The stability report on the owner's address** (`canyonHold=5`, since the tool starts its own sea): against `on` no ride that lasts falls and no group gets more balance falls (rule 9, lines 3 and 4).
@@ -2705,7 +2709,7 @@ The trial: in Snap the knees go with the balance that has the command (the bend'
 
 **1. The same rides: holds.** `claude/planned-lean` 0c87b205f against (c)'s prototype, every field: the builder's 177 of 177 (Big 2 and 4, three stances, steering, Snap, the pump) and my own 148 of 148 on seas it had not used (Medium 3 with every group, Big 9 and steering on Big 10 in Crouch). `plan` alone, `on` and today 48 of 48 as before the fixes. The types and the 287 tests around the changed parts pass.
 
-**2. Crouch, steering from 0.8 s on the held wave: holds.** Seeds 1, 3, 5 and 4, the steady foam, 72 rides an arm (`on` was ridden there without it):
+**2. Crouch, steering from the stand on the held wave: holds.** Seeds 1, 3, 5 and 4, the steady foam, 72 rides an arm (`on` was ridden there without it):
 
 | | up after 8 s | mean | before 2 s | before 3 s | lost / newly up beside `on` | heading 2.5 s after the stand |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -2751,9 +2755,9 @@ The knees are freed in a stance if all four seeds together show there: (1) falls
 | turned 1.5 s after the stick, 1 s of it / 2 s after, 2 s of it | 29 → 38° / 45 → 55° | 33 → 37° / 49 → 53° | 30 → 32° / 66 → 45° |
 | heading 2.5 s after the stand, pair by pair, 1 s turn / 2 s turn | +8.2 / +8.8° | +4.5 / +4.8° | +2.1 / −0.1° |
 
-- All 12 rides that last with `on` and fall now end under 6 m/s: they go further round and run out of speed. None is thrown at speed.
+- All 12 rides that last with `on` and fall now end under 6 m/s. None is thrown at speed. Eleven of them go round to 88 to 190° (90° is along the wave), are 0.3 to 3.3 m/s slower than `on` after 4 s, and fall at 4.5 to 7.7 s. The twelfth (seed 4 wave 1, Crouch, the 1 s turn) falls at 7.7 s, at 3 m/s.
 - Of the 8 that are thrown in Crouch five are one landing (seed 3 wave 3, below; the 1 s turn, its reversal, the 2 s turn and a climb are the same ride up to there).
-- The stick is held for a fixed 1 or 2 s in these rides. The surfer who steers to a line and lets go gains: up after 8 s, of 72, from 0.8 s on, Compress 37 → 42 (5.86 → 5.91 s, 4 lost, 9 new), Crouch 27 → 37 (point 2), standing tall 1 → 34 (2.02 → 5.61 s). `?waterPicture=tall`, the switch that only adds standing tall to the balance in the game, keeps 11 of the 72 up and 17 of its 144 turns and climbs.
+- The stick is held for a fixed 1 or 2 s in these rides. The surfer who steers to a line and lets go gains: up after 8 s, of 72, steering from the stand, Compress 37 → 42 (5.86 → 5.91 s, 4 lost, 9 new), Crouch 27 → 37 (point 2), standing tall 1 → 34 (2.02 → 5.61 s). `?waterPicture=tall`, the switch that only adds standing tall to the balance in the game, keeps 11 of the 72 up and 17 of its 144 turns and climbs.
 
 **4. A stance pressed late: holds.** Down before 2 s of 54, the own rise → the fixed one: Crouch pressed at 0.6 s 6 → 4, at 0.9 s 9 → 10; Compress 0 → 1 and 2 → 2.
 
