@@ -79,7 +79,7 @@ balance, a switch on `claude/planned-lean` 6fa61c1fc. Bench numbers are on the o
   Let go with the nose 62° round, 18 of 25 are still up 1.1 s later, against 10. The thumbs may be 0.15 s apart. The stick may go the other way at once: 11 of 14 are then still up two seconds later, against 2 (next). It costs 0.9 to 1.5 m/s half a second after the let-go. With the stance held nothing changes.
 - **What it doesn't give:** the nose well up the wave. Upright with the nose past 80° in 21 of 25 starts (next 15 of 25, now 6 of 26), past 100° in 7 (next 6, now 4). This wave is 2.2 m high and 19 to 20° at its steepest. A board that only follows its rail can come back with it from about 120° at most, so the lessons' 145 to 180° have to come from the press (G2 to G5).
 - **The test, restated on 2026-12-17:** with the stick and the stance let go when the nose is about 60° round, the surfer is within 15° of upright with the nose past 80°, at 4.5 m/s or more and 1.5 m or more ahead of the crest, within 1.2 s, in three of four starts. **Passed on the bench, 21 of 25.** The old test (nose past 140°, still up two seconds later) asked for the press as well.
-- **Next:** order 7, the switch `?comeUp=quick` (`claude/measured-answer`, `docs/research/stability/water-picture/BRIEF-7.md`), after order 6.
+- **Next:** order 7, the switch `?comeUp=quick`, with its builder since 2026-12-17, 03:38 UTC (`claude/come-up`, `docs/research/stability/water-picture/BRIEF-7.md`).
 
 ### G2. The press itself: weight on the back foot, as an action
 
