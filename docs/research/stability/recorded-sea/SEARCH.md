@@ -3291,9 +3291,9 @@ The weight and the plan's free prices throw the surfer between them, on top of t
 
 **Asked of the orchestration** (answered the same day, section 56): the rule for Crouch and standing tall. Whatever it becomes, its checks need a first turn in all three stances.
 
-## 56. The press without the free prices, its weight limited by the speed: safe in a first turn up to 11 m/s (2026-12-17, 17:35 UTC)
+## 56. The press without the free prices, its weight limited by the speed: the first turns hold, except on a few fast boards (2026-12-17, 17:35 UTC)
 
-*Claude, the surfer track's coordinator (Opus 5.5).* The orchestration's cure, order 8c: `claude/back-foot-8c` 635a2a962, one commit on the build of section 55, off unless asked. **It misses two of the lines below, and I recommend the film all the same.** What is left is one thing: the quick lean on a board that does 11 m/s or more. On the owner's straight wave that is 1 new fall in 98 first turns, and the owner's own requirement allows it ("Pressed too fast or held too long, it may throw the surfer", as the orchestration put it to them and they agreed to).
+*Claude, the surfer track's coordinator (Opus 5.5).* The orchestration's cure, order 8c: `claude/back-foot-8c` 635a2a962, one commit on the build of section 55, off unless asked. **By the letter it misses three of the five lines below (1, 2 and 4). I recommend the film all the same; that is a judgment, not a pass.** Most of what is left is the quick lean on a board that passes 11 m/s within 0.6 s of the stick. On the owner's straight wave that is 1 new fall in 98 first turns, and the owner's own requirement allows it ("Pressed too fast or held too long, it may throw the surfer", as the orchestration put it to them and they agreed to).
 
 **What changed in the rule** (read in the source):
 
@@ -3331,6 +3331,8 @@ The nose on today's wave, 0.6 and 1 s after the stick, nothing pressed → press
 | 8 to 11 m/s | 118 | **0** |
 | 11 m/s and more | 102 | **7** |
 
+I made this split after seeing which rides were lost, and all nine are on four waves (Big 10 wave 1, Big 3 wave 3, Big 6 waves 3 and 7). With the speed of the ride with nothing pressed it is the same (7 of 97). The speed *as the stick goes over* does not separate them: the seven do 9.4 to 10.8 m/s there, 7 of 76 are lost at 9 to 11 m/s, none of 66 at 8 to 9 and none of 20 above 11.
+
 The seven went down about 1 s after the stick, and the feet carried up to 1.4 to 2.1 body weights before it (1.3 to 1.8 without the press). In none of them had the weight gone back. Foam doesn't separate them: 5 of the 7 were in it, and so were 66 of the 102.
 
 **2. Whole rides**, pressed rides only; down by 3 s after the stand and the mean time up (8 s at most), nothing pressed → pressed:
@@ -3344,7 +3346,7 @@ The seven went down about 1 s after the stick, and the feet carried up to 1.4 to
 | on leaving the water, 0.4 s | 0 → 0 of 6, the same | 0 → 0 of 9, the same | 0 → 0 of 5, the same |
 | on landing, 0.4 s | 0 → 0 of 4, the same | 0 → 0 of 6, the same | 0 → 0 of 5, the same |
 
-The foam rows miss line 2, and all their losses are one wave: Big 10 wave 1, where the first turn itself starts in the foam, at 10 m/s. The same start is in the set seven times in Crouch and four times in Compress. A press in foam anywhere else loses nobody. The thrown stick standing tall misses the mean time by 0.04 s (below).
+The foam rows miss line 2 in Crouch (7 more down by 3 s, 1.44 s shorter) and in Compress (0.38 s shorter), and all their losses are one wave: Big 10 wave 1, where the first turn itself starts in the foam, at 10 m/s. The same start is in the set seven times in Crouch and four times in Compress. A press in foam anywhere else loses nobody. In foam the press came on in all 74 rides and changed 48; on landing in all 15, and it changed 8. **On leaving the water it never came on in any of the 20**, so that row says only that the button does nothing there. The thrown stick standing tall misses the mean time by 0.04 s (below).
 
 **3. The pump.** Pressed in each pulse: 8 → 8 of 36 down by 3 s, 12 → 12 by 6 s.
 
@@ -3356,9 +3358,11 @@ The foam rows miss line 2, and all their losses are one wave: Big 10 wave 1, whe
 
 **What it still costs, and which part does it:**
 
-- **A first turn at 11 m/s or more**, the table above: the quick lean.
+- **A first turn whose board passes 11 m/s within 0.6 s of the stick**, the table above: the quick lean.
 - **Standing tall, the stick thrown across at speed.** Big 4 wave 3 at 11.5 m/s goes 4 s sooner, to the left and to the right (6.7 → 2.7 s after the stand; 6.9 → 2.7). The weight didn't move there, so it is the quick lean alone: the body goes from 25° on one side to 12° on the other in 0.4 s, and the feet go light. The same cause again.
 - **Standing tall, a first turn 3 s after the stand.** All 14 rides there end within 4 s of the stick either way, but 7 of them go at least 0.25 s sooner with the press (the mean time up is 6.08 s without it and 5.52 s with it). This one is the quick way up: a stick let go within a second after a press brings the surfer up from 33° in half a second, and on a board that is down to 5 m/s they tip over to the other side. With that quick way up only while the press is on, or not at all, 2 of 14 go sooner (5.86 s).
 - **Compress on Practice**, the orchestration's count of turns back: 22 → 18 and 17 of 46 up after 2 s.
 
 **For the quick lean in every turn, without a button** (the orchestration's next step): it needs these fast boards in its checks, because there the player hasn't asked for anything. Big 10 wave 1 and Big 3 wave 3 in a first turn in Crouch, Big 6 wave 3 in Crouch and standing tall, and Big 4 wave 3 with the stick thrown across standing tall. An earlier quick way in (`Q40`, section 31) also failed with the stick thrown across: 23 falls of 112 against 3.
+
+**Corrected, 17:39 UTC the same day.** As first pushed (d941bb596) this section said "safe up to 11 m/s" in its title without saying that this is the speed 0.6 s after the stick, counted two missed lines where there are three, and gave the rides on leaving the water as if the press had been on.
