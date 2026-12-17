@@ -36,7 +36,7 @@ def collect(seed,wave,scans):
                 seconds=points[-1]['age'],peak=best['slope'] if forward else None,maxAny=max(r['slope'] for r in points),
                 maxMapped=m['slope'] if m else None,**event))
     return result
-late=[script(t,g,'R') for t in (1.1,1.7,2.3,2.9,3.5,4.1,4.7) for g in (55,70,85,100)]
+late=[script(t,g,'R') for t in (2.3,2.9,3.5,4.1) for g in (70,90)]
 def later(seed,wave):
     return grade(seed,wave,'late','pocket',late,SCAN='seek')
 def show(seed,wave,scans):
@@ -48,3 +48,15 @@ def show(seed,wave,scans):
             for r in sorted([r for r in q if d in r['script']],key=lambda r:r['slope'],reverse=True)[:3]:
                 print(r['script'][11:23],r['event'],*[None if r[k]==None else round(r[k],2) for k in ('age','x','z','slope','aoc','theta','foam','k','maxMapped','maxAny')])
 if __name__=='__main__':show(int(sys.argv[1]),int(sys.argv[2]),sys.argv[3:])
+gentle=[script(t,g,'R') for t in (2.7,3.0,3.3,3.6) for g in (40,50,60)]
+def soften(seed,wave):
+    return grade(seed,wave,'gentle','pocket',gentle,SCAN='seek')
+inside=[script(0.2,g,'R') for g in (55,65,75,85,95)]
+offset=dict(PLACE_TICK='192',EXTRA_Z='20')
+def move(seed,wave):
+    return grade(seed,wave,'forward','pocket',inside,SCAN='seek',**offset)
+# Third lineup. Move 3 m towards +X to meet the same foam at a smaller offset.
+align=[script(0.2,g,'R') for g in (55,65,75)]
+more=dict(**offset,EXTRA_X='3')
+def align_wave(seed,wave):
+    return grade(seed,wave,'aligned','pocket',align,SCAN='seek',**more)

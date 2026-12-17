@@ -62,6 +62,8 @@ def script(t,g,side):
 baseline=[script(0.2,g,d) for g in (60,70,80) for d in 'LR']
 grid=[script(t,g,d) for t in (0.2,0.5,0.8) for g in (60,70,80,90,100) for d in 'LR']
 
+focused=[script(t,g,'R') for t,g in [(0.2,60),(0.2,70),(0.2,80),(2.7,50),(2.9,70),(3.3,60)]]
+
 def discovery(seed,wave):
     key=f'{seed}-{wave}'
     mode='replay-'+key
@@ -76,7 +78,7 @@ def discovery(seed,wave):
     assert "lens table values unlike the recording's: 0\n" in log, log[-240:]
     save(b/'logs'/f'parity-{key}.csv',counts)
     print(key,'parity',sum(r['rows'] for r in counts),flush=True)
-    for scan,scripts in [('normal',baseline),('lip34',baseline),('lip24',baseline),('seek',grid)]:
+    for scan,scripts in [('normal',baseline),('lip34',baseline),('lip24',baseline),('seek',grid if seed==4 and wave in (1,3) else focused)]:
         path=grade(seed,wave,scan,'pocket',scripts,SCAN=scan,CLIP_NEAR={'lip34':'3.4','lip24':'2.4'}.get(scan,'0'))
         points=list(records(path,'site'))
         climbing=[r for r in points if qualifies(r)]

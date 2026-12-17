@@ -88,3 +88,12 @@ patch('        const b = performance.now();\n        frameMs += b - a;', '''
         const b = performance.now();
         frameMs += b - a;''')
 patch('        if (trial.riders.every((rider) => rider.done)) break;', '        if (!surveyRows && trial.riders.every((rider) => rider.done)) break;')
+# Optional paddle-in further in, still from rest and with the organic cue and stand.
+patch('  const placeScouts = (index: number): Trial => {','''  const delay=Number(process.env.PLACE_TICK||0);
+  const placeScouts = (index: number): Trial => {''')
+# The replay call precedes the declaration of delay if added after rideRecorded, so keep it beside placeScouts.
+patch('      const session = new RideSession(g[0].opts as ConstructorParameters<typeof RideSession>[0]);\n      session.place({ x: startX, z: startZ,', '''      const session = new RideSession(g[0].opts as ConstructorParameters<typeof RideSession>[0]);
+      session.place({ x: startX+Number(process.env.EXTRA_X||0), z: startZ+Number(process.env.EXTRA_Z||0),''')
+patch('          trial = FORK ? placeScouts(w) : place(w);','''          if (i<delay) continue;
+          trial = FORK ? placeScouts(w) : place(w);''')
+patch('          if (trial.placed !== head.placed) throw','          if (trial.placed !== head.frames[delay].t) throw')
