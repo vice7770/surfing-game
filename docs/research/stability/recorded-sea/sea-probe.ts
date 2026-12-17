@@ -657,6 +657,7 @@ import { readdirSync as lsLens } from 'node:fs';
 import { untold } from './told';
 import { Pulses, type PulsePlan } from './pulse';
 import { forkOf } from './fork';
+import { Seen } from './seen';
 import { AT as PRESS_AT, at as pressAt, pressOn, pressRide, pressRow, pressStick, pressZero, type Press, type PressRide } from './press';
 import { SURFER1_HEIGHT, behindFrame, behindLean, bodyMeasures, bodyRig, type BodyRig } from '../carve-falls/body-measure';
 
@@ -3181,6 +3182,7 @@ function organicMode(): void {
     }
   };
   // The test pushes (`pulse.ts`, `PULSE=<json>`), only on a recorded sea.
+  const seen = process.env.PRESS_SEEN && RIDE_SEA ? new Seen(process.env.PRESS_SEEN.split(',').map(Number), [water, sim, sim.solver, config]) : undefined;
   const linears = process.env.LINEAR && RIDE_SEA ? new Linear(Number(process.env.LINEAR), STEP, [water, sim, sim.solver, config]) : undefined;
   // What the whitewater does to a rider each tick (`curved.knocks`), from the same water without its foam.
   const clearWater = variants.some((v) => typeof v.pol?.curved?.knocks === 'string') ? new PhysicalSurfWater(sim.solver, { ...(physical as Any).options, roller: undefined, aeration: undefined, feltFoam: false }) : undefined;
@@ -3272,7 +3274,8 @@ function organicMode(): void {
       const U = ustates.get(session)!, legs = rider.press.press.legs;
       uStick = pressStick(rider.press, since, U.h * DEG, U.rate * DEG);
       if (legs) { delete stance.crouch; stance.compress = pressAt(legs, since - rider.press.from); if (!(stance.compress > 0)) delete stance.compress; }
-      pressOn(rider.press, session, since);
+      const under = session.board.centerOfMass;
+      pressOn(rider.press, session, since, water.sampleAt(under.x, under.y, under.z, placeSample));
     }
     // `s<d>` after the cutback (header, 10): Snap held too, from the order to turn back, for d s (clip 48's weight over the fins).
     if (rider.script.surf?.cut?.snap && standing) { const U = ustates.get(session); if (U && U.mode >= 4) { U.cutAt ??= since; if (since - U.cutAt < rider.script.surf.cut.snap && !(rider.script.surf.cut.down && U.mode !== 4)) stance.snap = 1; } }
@@ -3326,6 +3329,8 @@ function organicMode(): void {
     }
     if ((rider.v.pol?.pace || rider.v.pol?.land || rider.v.pol?.back !== undefined || rider.v.pol?.up !== undefined || rider.v.pol?.over !== undefined) && standing && session.rider.attached) pacePolicy(session.rider, rider.v.pol, steer, (stance.compress ?? 0) > 0, STEP);
     if (PULSE && standing) pulses?.before(rider, session);
+    // `PRESS_SEEN=<s,…>` (seen.ts): how well the balance's picture foretells a press's copy.
+    if (seen && rider.press && standing && session.rider.attached) seen.before(rider.press, session, input, water, since - rider.press.from, () => ({ id: rider.press!.press.id, script: rider.script.name, wave: trial.index }), (row) => emitTo(rider.v, row));
     if ((captives || linears || explores) && standing && session.rider.attached) {
       const at = session.board.centerOfMass, w = water.sampleAt(at.x, at.y, at.z, createWaterSample()), hd = session.rider.heading as Any, y = 2 * Math.atan2(hd.y, hd.w), q = session.board.orientation as Any;
       const sx = w.slopeX, sz = w.slopeZ, bv = session.board.velocity;
@@ -3406,6 +3411,7 @@ function organicMode(): void {
     } else if (SLIM) {
       if (rider.standAt !== undefined && attached && session.phase === 'standing') {
         if (!rider.press || PRESS_ROWS) slimStep(rider, steer, frame);
+        if (seen && rider.press) seen.after(rider.press, session, t - rider.standAt - rider.press.from, () => ({ id: rider.press!.press.id, script: rider.script.name, wave: trial.index }), (row) => emitTo(rider.v, row));
         if (rider.press) { const p = session.board.centerOfMass, w = water.sampleAt(p.x, p.y, p.z, placeSample); pressRow(rider.press, session, t - rider.standAt, { x: w.flowX, y: w.flowY, z: w.flowZ }, Math.atan2(frame.directionX, frame.directionZ), (session.rider as Any).balanceReserve, frame.valid ? frame.aheadOfCrest : Number.NaN); }
       }
     } else if (rider.standAt !== undefined && (attached || rider.fellAt === undefined)) {

@@ -26,12 +26,12 @@ function slip(session: Any): number {
   return -Math.atan2(x * left.x + z * left.z, x * hf.x + z * hf.z);
 }
 /** The ten at the tick a step began with: its senses, and what they leave out from before the step. */
-function ten(session: Any, pre: number[]): number[] {
+export function tenOf(session: Any, pre: number[]): number[] {
   const s = session.rider.senseScratch as number[];
   return [s[0] - s[5], s[1] - s[6], s[0], s[1], s[2] - s[4], pre[0], s[3], s[2], pre[1], pre[2]];
 }
 /** Where the body's weight sits from the board's centre of mass, m: along the heading's level line (+ forward), to the right of it, up; and the feet's point the same way; then the board's nose down, deg. */
-function body(session: Any): number[] {
+export function body(session: Any): number[] {
   const rd = session.rider, b = session.board, f = new Vector3(0, 0, 1).applyQuaternion(rd.heading), l = new Vector3(1, 0, 0).applyQuaternion(rd.heading);
   const at = (p: Any): number[] => { const d = new Vector3().subVectors(p, b.centerOfMass); return [d.dot(f), -d.dot(l), d.y]; };
   const nose = new Vector3(0, 0, 1).applyQuaternion(b.orientation as Quaternion);
@@ -75,10 +75,10 @@ export function answered(session: Any, input: unknown, water: object, step: numb
     const first = pre0 ?? (() => { const q = rd.boardVelocity.clone(); rd.boardVelocity.copy(b.velocity); const z = [slip(s), -rd.ankleRest, -rd.twistBody.active]; rd.boardVelocity.copy(q); return z; })();
     s.step(step, water, input);
     if (!rd.attached || s.phase !== 'standing') return undefined;
-    const x0 = ten(s, first), pre1 = [slip(s), -rd.ankleRest, -rd.twistBody.active];
+    const x0 = tenOf(s, first), pre1 = [slip(s), -rd.ankleRest, -rd.twistBody.active];
     s.step(step, water, input);
     if (!rd.attached || s.phase !== 'standing') return undefined;
-    return { x0, x1: ten(s, pre1), u };
+    return { x0, x1: tenOf(s, pre1), u };
   };
   const base = go(-1, 0); if (!base) return undefined;
   const rows: { i: number[]; o: number[] }[] = [];
