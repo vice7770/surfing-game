@@ -1037,8 +1037,9 @@ In Crouch it is the same (two recordings, 14 starts a size): after 0.5 s 32 → 
 | the same after 0.3 s | 14, 10, 0 → 14, 14, 1 | 13, 1, 0 → 13, 3, 1 |
 | Compress pressed again after 0.1 s | 14, 14, 13 → 14, 14, 13 | 13, 9, 5 → 14, 12, 9 |
 | the stick thrown to the other side after 0.1 s | 14, 14, 14 → 14, 14, 13 | 13, 6, 2 → 14, 14, 11 |
+| the same after 0.3 s | 14, 14, 14 → 14, 14, 13 | 13, 6, 2 → 14, 13, 7 |
 
-No case is worse by more than a ride. The last one is the turn at the top: a second after the let-go the surfer leans 12 to 18° to the new side, where the next balance still leans 2 to 24° into the wave.
+No case is worse by more than a ride. The last two are the turn at the top: a second after the let-go the surfer leans 10 to 21° to the new side, where the next balance still leans 2 to 24° into the wave.
 
 **Why only when the stance is let go too.** The quick way up on every let-go of the stick (arm `upf`) was ridden through all the ordinary rides. They last a little longer (Compress on six Big sets 260 pairs, +0.09 s, 22 later and 11 sooner by half a second, 63 up after 8 s both times; the straight, held wave 120, +0.05 s, 46 → 46; Crouch 72, +0.13 s;
 standing tall 48, +0.09 s; small seas 120, +0.29 s; balance falls in the turns and climbs in Compress 31 → 22 of 288). But every turn then ends sooner. One second after the let-go a turn of 1 s has come 25° round instead of 35°, and one of 2 s 68° instead of 84° (`runon.py`). Turning is what the owner asks for, so with Compress held the ride is the next
