@@ -107,7 +107,8 @@ The answer first: what passed, what did not, the counts, and the living docs' ed
 
    Hold your port against these rows, not against the table of section 1. Two things in them aren't yours. Six starts with Compress (Big 1 wave 9 left, Big 3 waves 3 and 13, Big 4 wave 3 right) are over at 1.3 to 1.8 s, with the switch and without: that is the rise after the pop-up under Compress (SEARCH.md section 50 (d) on `claude/recorded-sea`). A small rule for it is proposed. If it is agreed I send you its text, as a commit of its own after your checks and before the stability report. Don't wait for it. And on Big 3, wave 6, the board never comes round far enough, so nothing is ever let go.
 
-6. **Both triggers without `?bothHeld=deeper`:** the legs are then as deep as Crouch, while `asked` is Compress's depth. By the second line of the text (`fold ≤ asked + 0.01`) it comes out right. Make it a unit test: R2 let go with L2 held starts nothing, and both let go starts from the Crouch's depth.
+6. **Both triggers held** *(corrected 2026-12-17: this note said that without `?bothHeld=deeper` the legs are then only as deep as Crouch; they go to Compress's depth, 0.30 m, with that switch and without it)*. So R2 let go with L2 held, in a lean, does start the coming up, and the legs then rise to Crouch's depth;
+   C4's "Compress let go to a held Crouch" is the check for it. It starts nothing only while the legs are no deeper than Crouch. Both let go starts from the depth the legs have. The unit test says both.
 
 **Gaps in the bench's rides, filled.** Section 31 has the straight wave only. The same drives with 60 and 80° on the curved Big 4 and 10, Medium 1 and 3 and Practice 1 and 2 (the steady foam, 102 starts), the next balance and this order:
 
