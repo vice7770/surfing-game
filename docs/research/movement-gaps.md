@@ -1,7 +1,7 @@
 # The movements the game is missing
 
 *Claude (Opus 5.5), coordinator, 2026-12-16, 22:07 UTC; the owner's first answers added at 22:35; the pump's press and the movement score on 2026-12-17, 00:02. The owner agreed to
-all of the requirements (section 5) on 2026-12-17, at about 00:06. The first step, G1, works on the bench since 01:47 that day and is ordered as a switch. The legs that wait for the feet (G9) are built
+all of the requirements (section 5) on 2026-12-17, at about 00:06. The first step, G1, is built as a switch and reviewed since 06:47 that day. The legs that wait for the feet (G9) are built
 as a switch since 02:41. The press itself (G2) works on the bench since 05:15: it starts a turn sooner, and it isn't a Snap or a stall yet. Nothing of the action is in the game.*
 
 This is a living page. It says what a real surfer does, what the game does today, and what is missing between the two. Update it when a gap is closed,
@@ -52,8 +52,8 @@ Drawn for a wave on the surfer's left; mirror the stick for the other way. L2 is
 | 1. Trim along the wave, or pump | L2 held, right stick a little up; pump: R2 pressed in pulses | the trim works; the pump gives no speed (G9) |
 | 2. Fold low, look up the wave | R2 held | yes; the eyes go up only once the surfer climbs (G8) |
 | 3. Deep bottom turn on the toe edge | left stick full toward the wave; L1 for the hand in the water | yes |
-| 4. Push the legs long and climb | let R2 and the stick go, together | **works on the bench, not in the game (G1)** |
-| 5. Nose straight up the wave at the lip | the turn itself brings the nose along the wave or a little above it; the rest comes with the press | along the wave on the bench (G1); **further up is missing (G4)** |
+| 4. Push the legs long and climb | let R2 and the stick go, together | **built as a switch, `?comeUp=quick`, not in the game (G1)** |
+| 5. Nose straight up the wave at the lip | the turn itself brings the nose along the wave or a little above it; the rest comes with the press | along the wave with that switch (G1); **further up is missing (G4)** |
 | 6. Turn the shoulders, set the heel edge | left stick the other way, L2 or R2 held | drawn and steered, yes |
 | 7. **Weight on the back foot** | **BF**: short for a top turn or a Snap, longer for the slide | **short: works on the bench, a turn begins sooner (G2)**; the Snap, the top turn and the slide are **missing (G4 to G6)** |
 | 8. Weight forward again | let BF go; right stick up for more | the trim is there, the catch is untested (G7) |
@@ -76,10 +76,13 @@ balance, a switch on `claude/planned-lean` 6fa61c1fc. Bench numbers are on the o
   fewer lost to it. So the quick push has to come as the board climbs and the feet have load to spare, not earlier.
 - **Why** (measured on 2026-12-17, `recorded-sea/measured/README.md`, section 31, on `claude/measured-answer`): with the stick and R2 let go, the legs come up while the body still leans 40°. The body gets half as long again, gravity pulls it down harder, and the push that should stand it up turns it less than half as fast.
 - **Built on the bench, on top of the next balance and G9's legs:** letting the stick and the stance go together stands the surfer up. The lean comes back first, and the legs come up once it is 12° or less. Of 112 starts 83 get upright, after 0.4 to 0.6 s. With the next balance it is 30, after about 1.2 s, and in the game now 22.
-  Let go with the nose 62° round, 18 of 25 are still up 1.1 s later, against 10. The thumbs may be 0.15 s apart. The stick may go the other way at once: 11 of 14 are then still up two seconds later, against 2 (next). It costs 0.9 to 1.5 m/s half a second after the let-go. With the stance held nothing changes.
+  Let go with the nose 62° round, 18 of 25 are still up 1.1 s later, against 10. The thumbs may be 0.15 s apart. The stick may go the other way at once: 11 of 14 are then still up two seconds later, against 2 (next). With the stance held nothing changes.
+- **The price in speed** (corrected on 2026-12-17; this page gave 0.9 to 1.5 m/s, which is what the *board* loses as it comes in under the surfer): the surfer is 0.2 m/s slower half a second after the let-go, level at 0.6 s and 1 m/s faster after a second (56 starts, `claude/recorded-sea` SEARCH.md section 52).
 - **What it doesn't give:** the nose well up the wave. Upright with the nose past 80° in 21 of 25 starts (next 15 of 25, now 6 of 26), past 100° in 7 (next 6, now 4). This wave is 2.2 m high and 19 to 20° at its steepest. A board that only follows its rail can come back with it from about 120° at most, so the lessons' 145 to 180° have to come from a steeper face or a tail that lets go (G4 to G6): the press by itself doesn't give them (G2).
-- **The test, restated on 2026-12-17:** with the stick and the stance let go when the nose is about 60° round, the surfer is within 15° of upright with the nose past 80°, at 4.5 m/s or more and 1.5 m or more ahead of the crest, within 1.2 s, in three of four starts. **Passed on the bench, 21 of 25.** The old test (nose past 140°, still up two seconds later) asked for the press as well.
-- **Next:** order 7, the switch `?comeUp=quick`, with its builder since 2026-12-17, 03:38 UTC (`claude/come-up`, `docs/research/stability/water-picture/BRIEF-7.md`).
+- **The test, restated on 2026-12-17:** with the stick and the stance let go when the nose is about 60° round, the surfer is within 15° of upright with the nose past 80°, at 4.5 m/s or more and 1.5 m or more ahead of the crest, within 1.2 s, in three of four starts. **Passed, on the bench and by the built switch, 21 of 25** (2 of 25 without it). The old test (nose past 140°, still up two seconds later) asked for the press as well.
+- **Built as the switch `?comeUp=quick`** (`claude/come-up` 43aae5e1, off unless asked, only with the next balance), reviewed and accepted on 2026-12-17 (`claude/recorded-sea` SEARCH.md section 52). It rides as the bench does (384 of 384 rides). With the package of the next balance 72 of 100 starts are upright within 0.6 s (0 without it) and 65 still up after two seconds (28).
+  It also ends the turn: let go at 46, 53, 62 or 70° the nose goes on to 62, 74, 94 or 119° and the board keeps that line; 23, 20, 17 and 5 of 25 are then up after two seconds with nobody steering. So the later the let-go, the sooner the next move has to come.
+- **The movement score can't see it:** none of its moves lets go of the stick and the stance together in a turn. It needs a move for the lessons' fourth step.
 
 ### G2. The press itself: weight on the back foot, as an action
 
