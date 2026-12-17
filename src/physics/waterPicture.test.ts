@@ -1185,8 +1185,11 @@ describe('the rise after the pop-up (`?standRise=slow|gentle`)', () => {
     expect(up(slow, 0.75)).toBeGreaterThan(up(slow, 0.25) + 0.1);
   });
 
-  it('`gentle`: goes over to the game\'s own law as a stance folds the legs, and its rate is the rate of its place', () => {
-    for (const stance of [{}, { crouch: 1 }, { compress: 1 }]) {
+  it('`gentle`: goes over to the game\'s own law as a stance folds the legs, but as far as Compress is held during the push', () => {
+    // The stance by the time since the stand, and how much of `gentleRise` it keeps at the end of the push.
+    const late = (t: number): object => ({ compress: t >= 0.38 ? 1 : 0 });
+    for (const [stance, keeps] of [[() => ({}), 0], [() => ({ crouch: 1 }), 0], [() => ({ compress: 0.65 }), 0], [late, 0], [(t: number) => ({ compress: t < 0.2 ? 1 : 0, crouch: 1 }), 0],
+      [(t: number) => ({ compress: t < 0.5 ? 1 : 0, crouch: 1 }), 1], [() => ({ compress: 0.825 }), 0.5], [() => ({ compress: 1 }), 1], [() => ({ compress: 1, crouch: 1 }), 1]] as [(t: number) => { crouch?: number; compress?: number }, number][]) {
       const board = new BoardBody();
       board.place(new Vector3(0, board.shape.centerOfMass.y, 0), new Quaternion(), new Vector3(0, 0, 10));
       const rider: Any = new AttachedRider(board.shape, { phase: 'prone', ...HIS, waterPicture: 'plan', standRise: 'gentle', balanceKnees: 'off' });
@@ -1207,22 +1210,69 @@ describe('the rise after the pop-up (`?standRise=slow|gentle`)', () => {
         to = riderPose(board.shape, 'standing', rider.stance, rider.stanceForward).parts[1];
         const up = (rider.parts[1] - rider.balance.y - from) / (to - from);
         const fold = Math.min(1, Math.max(0, -rider.leg.rest) / 0.15);
-        const w = fold * fold * (3 - 2 * fold);
-        expect(up, `${JSON.stringify(stance)} ${u}`).toBeCloseTo((1 - w) * gentleRise(u) + w * jerk, 5);
+        const w = fold * fold * (3 - 2 * fold) * (1 - rider.riseDeep);
+        expect(up, `${JSON.stringify(stance(0))} ${u}`).toBeCloseTo((1 - w) * gentleRise(u) + w * jerk, 5);
+        if (u >= 0.3) expect(rider.riseDeep).toBeCloseTo(keeps, 9);
+        if (u === 0) expect(rider.riseDeep).toBe(0);
         seen += 1;
         folded = Math.max(folded, fold);
         apart = Math.max(apart, Math.abs(up - gentleRise(u)));
       };
       for (let n = 0; n < 140 && rider.attached; n += 1) {
-        Object.assign(rider, { crouch: 0, compress: 0 }, rider.phase === 'standing' ? stance : {});
+        Object.assign(rider, { crouch: 0, compress: 0 }, rider.phase === 'standing' ? stance(rider.phaseDuration > 0 ? rider.phaseTime : 9) : {});
         board.step(STEP, water);
       }
       expect(seen).toBeGreaterThan(60);
-      const held = Object.keys(stance).length > 0;
+      const held = Object.keys(stance(9)).length > 0;
       expect(folded > 0.5).toBe(held);
-      if (held) expect(apart).toBeGreaterThan(0.05);
-      else expect(apart).toBeLessThan(1e-6);
+      if (held && keeps < 1) expect(apart).toBeGreaterThan(0.05);
+      else if (!held) expect(apart).toBeLessThan(1e-6);
+      else expect(apart).toBeLessThan(0.05);
     }
+  });
+
+  it('`gentle`: its rate is the rate of its place, with Compress pressed, let go and pressed half way during the push', () => {
+    for (const stance of [(t: number) => (t < 0.05 ? 0 : 1), (t: number) => (t < 0.2 ? 1 : 0), (t: number) => (t < 0.15 ? 0 : 0.8)]) {
+      const rider: Any = new AttachedRider(new BoardBody().shape, { phase: 'standing', ...HIS, standRise: 'gentle' });
+      rider.beginTransition('standing', SETTLE_TIME_SLOW);
+      rider.fromParts.forEach((_: number, k: number) => { if (k % 3 === 1) rider.fromParts[k] -= 0.3; });
+      const h = STEP / 64;
+      let place = Number.NaN;
+      for (let t = h; t < 1.1; t += h) {
+        // The legs fold at a steady pace from 0.1 s to 0.4 s.
+        const fold = Math.min(0.14, Math.max(0, 0.5 * (t - 0.1)));
+        Object.assign(rider, { compress: stance(t), restRate: fold > 0 && fold < 0.14 ? -0.5 : 0, phaseTime: t, phaseStep: h });
+        rider.leg.rest = -fold;
+        rider.updatePosture();
+        const now = rider.localCenter.y as number;
+        if (!Number.isNaN(place)) expect((now - place) / h, `${t}`).toBeCloseTo(rider.postureRate.y, 1);
+        place = now;
+      }
+    }
+  });
+
+  it('`gentle`: what Compress kept of one rise is gone with the next, after a fall, lying down and at a new mount', () => {
+    const water = new PlaneWater();
+    const session = new RideSession({ ...HIS, waterPicture: 'plan', standRise: 'gentle', balanceKnees: 'off' });
+    const rider: Any = session.rider;
+    const go = (n: number, asks: { popUp?: boolean; compress?: number }): void => { for (let k = 0; k < n; k += 1) session.step(STEP, water, { paddle: false, steer: 0, popUp: k === 0 && (asks.popUp ?? false), compress: rider.phase === 'standing' ? asks.compress ?? 0 : 0 }); };
+    const stand = (asks: { compress?: number }): void => { go(1, { popUp: true, ...asks }); let n = 0; while (rider.phase !== 'standing' && n < 120) { go(1, asks); n += 1; } expect(rider.phase).toBe('standing'); };
+    for (const end of ['fall', 'mount'] as const) {
+      session.place({ x: 0, z: 0, heading: 0, speed: 10, phase: 'prone' }, water);
+      stand({ compress: 1 });
+      go(15, { compress: 1 });
+      expect(rider.riseDeep).toBe(1);
+      if (end === 'fall') { rider.separate('balance'); go(20, {}); }
+      session.place({ x: 0, z: 0, heading: 0, speed: 10, phase: 'prone' }, water);
+      expect(rider.riseDeep).toBe(0);
+      stand({});
+      expect(rider.riseDeep).toBe(0);
+      go(40, {});
+      expect(rider.riseDeep).toBe(0);
+    }
+    rider.riseDeep = 1;
+    rider.beginTransition('standing', SETTLE_TIME_SLOW);
+    expect(rider.riseDeep).toBe(0);
   });
 
   it('`gentle`: pushes up over the first 0.3 of the same time and eases into the stance over the rest', () => {

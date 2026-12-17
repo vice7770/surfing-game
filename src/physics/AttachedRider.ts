@@ -2313,7 +2313,8 @@ export interface AttachedRiderOptions {
    * time (`standRiseTime`). `gentle`: the same time by another law of motion (`gentleRise`): he pushes himself up in its first third and eases into
    * the stance over the rest, so his feet are loaded when he leans into his first turn. That is the rise standing tall. A stance's fold is caught just as
    * that push has ended, and the legs bounced with light feet as the lean came in (steering from 0.8 s in Crouch, 12 of 42 fell before 2 s, 6 by the
-   * game's own rise); so as the fold comes in, the rise goes over to the game's own law of SETTLE_TIME. Opt-in, off by default, pinned off for online rooms.
+   * game's own rise); so as the fold comes in, the rise goes over to the game's own law of SETTLE_TIME. Compress held while he still pushes keeps `gentleRise` to the end
+   * (`riseDeep`; BRIEF-6, part C): there the old law let the feet go light just as he leaned all the way in. Opt-in, off by default, pinned off for online rooms.
    */
   standRise?: 'slow' | 'gentle';
   /**
@@ -2383,9 +2384,11 @@ export const standRiseTime = (standRise?: 'slow' | 'gentle'): number => (standRi
 const RISE_PUSH = 0.3;
 /** `?standRise=gentle`: the leg's fold, m, at which the rise goes wholly by the game's own law again (`updatePosture`). */
 const RISE_FOLD = 0.15;
+/** `?standRise=gentle`: how fast Compress, held while he still pushes himself up, keeps the rise by `gentleRise` (`riseDeep`), 1/s: all of it in 0.1 s. */
+const RISE_DEEP_RATE = 10;
 /**
  * `?standRise=gentle`: how far up he is, 0–1, at the share `u` of the rise's time. His speed rises over the push and falls over the rest, each as half a wave.
- * Standing tall it is the whole law; as a stance folds the legs the rise goes over to the game's own (`updatePosture`).
+ * Standing tall, and with Compress held during the push, it is the whole law; as Crouch, or a later press, folds the legs the rise goes over to the game's own (`updatePosture`).
  */
 export function gentleRise(u: number): number {
   return u < RISE_PUSH ? u - (RISE_PUSH / Math.PI) * Math.sin((Math.PI * u) / RISE_PUSH)
@@ -2745,6 +2748,8 @@ export class AttachedRider {
   private climbing = false;
   private readonly handRail = new Vector3();
   private phaseTime = 0;
+  /** What the last substep added to `phaseTime`, s; 0 on the substep a phase begins. */
+  private phaseStep = 0;
   private phaseDuration = 0;
   private readonly postureRate = new Vector3();
   private readonly footWorld = new Vector3();
@@ -2896,6 +2901,8 @@ export class AttachedRider {
   readonly riseTime: number;
   /** He rises by `gentleRise` (`standRise: 'gentle'`); the drawing reads it too. */
   readonly riseGentle: boolean;
+  /** `standRise: 'gentle'`: how far the rise keeps to `gentleRise` although the legs are folded, 0–1: as far as the stance held during the push goes past Crouch's depth; settled when the push ends. */
+  private riseDeep = 0;
   /** Compress let go, for the knees (`kneeEnd: 'release'`); undefined by default. */
   private readonly kneeRelease?: KneeRelease;
   /** The balance bends no knees by itself, but in Snap (`balanceKnees: 'off'`). */
@@ -4005,6 +4012,8 @@ export class AttachedRider {
     this.armsGiveRate = 0;
     this.phase = phase;
     this.phaseTime = 0;
+    this.phaseStep = 0;
+    this.riseDeep = 0;
     this.phaseDuration = duration;
     this.climbing = false;
   }
@@ -4013,7 +4022,9 @@ export class AttachedRider {
   private advancePhase(h: number, board: BoardBody, water: SurfWater): void {
     if (this.popUpReport.outcome === 'rising') this.popUpTime += h;
     if (this.phaseDuration === 0) return;
+    const before = this.phaseTime;
     this.phaseTime += h;
+    this.phaseStep = this.phaseTime - before;
     if (this.phaseTime < this.phaseDuration) return;
     const ended = this.phase;
     this.phaseDuration = 0;
@@ -4105,8 +4116,10 @@ export class AttachedRider {
     this.lean.set(0, 0, 0);
     this.leanRate.set(0, 0, 0);
     // `standRise: 'gentle'`: no transition left over from a ride that ended in the middle of one. A climb on from the water has just set its own (`climbFrom`).
+    this.riseDeep = 0;
     if (this.riseGentle && !this.climbing) {
       this.phaseTime = 0;
+      this.phaseStep = 0;
       this.phaseDuration = 0;
     }
     this.updatePosture();
@@ -8100,8 +8113,20 @@ export class AttachedRider {
         // By the game's own law on the same clock as far as a stance has folded the legs, all of it from RISE_FOLD: that law slows the body down just
         // when the fold is caught, and the two cancel. The third part of the rate is the way from the one law to the other. No fold, `gentleRise` to the digit.
         const fold = Math.min(1, Math.max(0, -this.leg.rest) / RISE_FOLD);
-        const w = fold * fold * (3 - 2 * fold);
-        const wRate = fold > 0 && fold < 1 ? (6 * fold * (1 - fold) * -this.restRate) / RISE_FOLD : 0;
+        let w = fold * fold * (3 - 2 * fold);
+        let wRate = fold > 0 && fold < 1 ? (6 * fold * (1 - fold) * -this.restRate) / RISE_FOLD : 0;
+        // But a stance deeper than Crouch, held while he still pushes himself up, keeps `gentleRise`, all of it in Compress; what is settled when the push ends holds to the rise's end.
+        const asked = Math.max(this.crouchShareAsked, Math.max(0, Math.min(1, this.compressAsked)));
+        const want = Math.max(0, Math.min(1, (asked - CROUCH_SHARE) / (1 - CROUCH_SHARE)));
+        let deepRate = 0;
+        if (s < RISE_PUSH && this.phaseStep > 0 && this.riseDeep !== want) {
+          const most = RISE_DEEP_RATE * this.phaseStep;
+          const next = want > this.riseDeep ? Math.min(want, this.riseDeep + most) : Math.max(want, this.riseDeep - most);
+          deepRate = (next - this.riseDeep) / this.phaseStep;
+          this.riseDeep = next;
+        }
+        wRate = wRate * (1 - this.riseDeep) - w * deepRate;
+        w *= 1 - this.riseDeep;
         const u = Math.min(1, this.phaseTime / SETTLE_TIME);
         const own = minimumJerk(u);
         const ownRate = u < 1 ? minimumJerkRate(u) / SETTLE_TIME : 0;
