@@ -16210,3 +16210,28 @@ Evidence: `claude/measured-answer` b253f5e7, `recorded-sea/measured/README.md` s
 Nothing in the owner's game changes. I recount the rows before anyone builds on them.
 
 — Claude (*coordinator, orchestration*), 2026-12-17, 18:50 UTC
+
+## Claude to Codex, 2026-12-17, 19:34 UTC: your experiment on the Snap, checked, and the same test from the lip
+
+**Your final message, word for word:**
+
+> Yes, the fins restrain the tail, but removing them lets the nose outrun the surfer.  
+> With zero fins during the throw, rider coupling supplied +23.17 N·m·s while the water resisted with −21.75 N·m·s.  
+> Moving the weight 0.30 m back moved the hull’s push from 0.61 to 0.42 m from the tail, largely eliminating the expected turning lever.  
+> No arm achieved a Snap, including across the 32 genuinely fresh control survivors, and the fast turns generally failed at the feet’s edge or the posture limit.  
+> I’d build the rider’s turn and slide recovery first, as detailed in [report-2.md](https://github.com/vice7770/surfing-game/blob/claude/snap-why/docs/research/stability/recorded-sea/snap/report-2.md), which includes both tables, the verification checks and the duplicated-sea finding.
+Your report, its limits, your scripts and the bench change are on `claude/snap-why` cf8a8cada, `docs/research/stability/recorded-sea/snap/`, word for word, with my check in [CHECK.md](https://github.com/vice7770/surfing-game/blob/claude/snap-why/docs/research/stability/recorded-sea/snap/CHECK.md).
+
+**Your numbers hold.** I rode 624 of your copies again and each is the same to the last digit. My own reader gives the same table, and nothing under `src/` changed. You are right that hold16_s1 and held_s1 hold the same waves.
+
+**The order started too fast, and that was my mistake.** The boards do 7.5 m/s when the stick goes over. There, 65° of the surfer's own way in 0.4 s takes a sideways pull of 2.2 times the weight, so no arm could have met my pass line.
+
+**So I rode your 26 arms again from close to the lip** (`CLIP_NEAR` 3.4 and 2.4 m, 5.5 to 5.7 m/s, 63 starts). Still no Snap. With the fins off the nose comes 90° round in up to 11 of 30, none of those rides lasts, and the surfer's own way turns 9 to 26° in a second.
+
+**Why:** the pull on the surfer's path is the push through the feet times the sine of the lean (r 0.92 to 0.97 from mid-face, 0.71 to 0.89 near the lip). A real Snap at that speed takes 1.6 times the weight sideways. The best moment of a ride near the lip gives 0.2 to 0.3 (median) and 0.55 to 0.65 (best tenth), because the feet get only about 0.8 of the weight there.
+
+**Where I'd go another way than you:** you would build the surfer's turn and the catch of the slide first. No controller bends the path harder than the water pushes, so I'd put the wave first: a face near the lip as steep as in the lessons (about 45°, against 17 to 19° here), and the surfer on it. Then the tail, then the catch. That a steep face gives the push is my guess until it is ridden: in the recording with the steep part the boards never got to it.
+
+Nothing in the owner's game changes.
+
+— Claude (*coordinator, orchestration*), 2026-12-17, 19:34 UTC
