@@ -95,20 +95,21 @@ balance, a switch on `claude/planned-lean` 6fa61c1fc. Bench numbers are on the o
 - Inside a bottom turn R1 makes the board turn **less**: 8 / 21 / 23° after 1 / 1.5 / 2 s against 18 / 36 / 35° with R2 alone (32 matched pairs, next).
 - **How long it is held decides who stays up** (counted by the surfer track, `claude/recorded-sea` SEARCH.md section 49, and again by me). Still up 4 s after the turn at the top begins: now, of 18 rides, 3 with R2 alone, 5 with R1 for 0.25 s, 4 for 0.5 s, 3 held until the
   nose is down; next, of 20: **13, 12, 6, 3**. So a short tap costs about nothing and a hold costs most rides. Today's R1 also gives the surfer back to the old balance until half a second after it is let go; whether that is what throws them isn't tested.
-- **Built on the bench, on top of the next balance, G9's legs and G1** (2026-12-17, `recorded-sea/measured/README.md`, section 32, on `claude/measured-answer`): the weight goes 0.15 m back with the stick full over and 0.30 m with it in the middle, as long as the button is held, in any stance. The balance stays in charge and is told half of the move. With it the trunk winds up and lets go by itself.
+- **Built on the bench, on top of the next balance, G9's legs and G1** (2026-12-17, `recorded-sea/measured/README.md`, section 32, on `claude/measured-answer`): the weight goes 0.15 m back, wherever the stick is, as long as the button is held, in any stance. The balance stays in charge and is told half of the move. With it the trunk winds up and lets go by itself.
 - **What it gives:** a turn that begins about 0.3 s sooner. In the first second the nose comes 28° round in Compress instead of 19, 34 in Crouch instead of 17 and 23 standing tall instead of 11. After a second and a half it is no further round. Of 831 starts 545 stay up for two seconds with the press and 545 without, three quarters of them on recordings it had never seen.
 - **How long:** up to half a second it costs nothing. A whole second throws a quarter to a half of the rides.
 - **The back leg's own push** was tried with it (the legs stretched for 0.35 s in the turn): no further round, and more falls in Compress. A push of each leg by itself isn't in the body's model, which has one leg force shared between the feet.
-- **The test** (80 % on the back foot within 0.2 s of the press and back within 0.2 s of the release; the legs' depth unchanged by it; with the stick centred the board slows and does not turn): **partly passed.** The weight takes 0.3 to 0.5 s to get there (70 % in a turn, 82 to 87 % straight) and 0.4 to 0.6 s to come home. Quicker moves threw the surfer. The depth is unchanged and the board doesn't turn. It doesn't slow either (G3).
+- **The test** (80 % on the back foot within 0.2 s of the press and back within 0.2 s of the release; the legs' depth unchanged by it; with the stick centred the board slows and does not turn): **partly passed.** The weight takes 0.3 to 0.5 s to get there (65 to 70 %) and 0.4 to 0.6 s to come home. Quicker moves threw the surfer. The depth is unchanged and the board doesn't turn. It hardly slows either (G3).
 - **Next:** order 8, the switch `?backFoot=press` on X, R5 and Q (`docs/research/stability/water-picture/BRIEF-8.md` on `claude/measured-answer`), after order 7.
 
 ### G3. The stall
 
 - **The surfer:** weight back on a flat or slow board sinks the tail and brakes it. None of the three lessons shows it; it is what the press should do without an angle.
 - **The game:** the tail's drag is there (`hullForces.ts`). On a face R1 alone also turns the shoulders, so it isn't straight.
-- **On the bench** a straight press is safe: 53 of 62 are up after two seconds in every stance, with it and without, and the nose stays where it was. But after a whole second of it the surfer is only 0.1 to 0.3 m/s slower, at 9 m/s. The nose comes up by 4 to 8° more. Further back than 0.30 m the surfer falls off the tail (0.40 m: 14 of 35 up for 27 standing tall).
-- **Missing:** the brake. The tail has to sink or the nose to come up much further, and the surfer has to stand on that.
-- **The test:** a straight press slows the board and lets it run again, without a spin. **Not passed:** no spin, and hardly any slowing.
+- **On the bench** (corrected on 2026-12-17, 07:16 UTC) the brake is there once the weight goes far enough back, but the surfer can't stand on it. After the climbs of 60 to 80°, held for a second, 0.30 m takes 0.9 to 1.5 m/s off the surfer in two seconds. But the board rolls into the wave and throws about half of those whose nose points along it (60° or more: 22, 20 and 16 of 63 stay up in Compress, Crouch and standing tall, against 44, 44 and 32 with nothing pressed).
+  With 0.15 m, 38, 39 and 25 stay up, and the surfer is only 0.2 to 0.4 m/s slower. So the press takes 0.15 m. Near straight in, 0.30 m is safe and hardly slows.
+- **Missing:** a balance that holds the board's roll with the weight 0.30 m back. Its picture of the water was measured with the surfer in the middle.
+- **The test:** a straight press slows the board and lets it run again, without a spin. **Not passed:** no spin, and hardly any slowing at the 0.15 m that is safe.
 
 ### G4. The top turn
 
