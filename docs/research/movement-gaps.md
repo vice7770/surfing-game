@@ -2,7 +2,7 @@
 
 *Claude (Opus 5.5), coordinator, 2026-12-16, 22:07 UTC; the owner's first answers added at 22:35; the pump's press and the movement score on 2026-12-17, 00:02. The owner agreed to
 all of the requirements (section 5) on 2026-12-17, at about 00:06. The first step, G1, works on the bench since 01:47 that day and is ordered as a switch. The legs that wait for the feet (G9) are built
-as a switch since 02:41. Nothing of the action is in the game.*
+as a switch since 02:41. The press itself (G2) works on the bench since 05:15: it starts a turn sooner, and it isn't a Snap or a stall yet. Nothing of the action is in the game.*
 
 This is a living page. It says what a real surfer does, what the game does today, and what is missing between the two. Update it when a gap is closed,
 when a number is measured again or when the owner decides something new.
@@ -45,7 +45,7 @@ the wave and can only tighten the carve at speed, lower down.
 
 ## 3. The chain on the controller
 
-Drawn for a wave on the surfer's left; mirror the stick for the other way. L2 is Crouch, R2 Compress, and **BF** the new action's button (B or X, section 5).
+Drawn for a wave on the surfer's left; mirror the stick for the other way. L2 is Crouch, R2 Compress, and **BF** the new action's button (X; R5 and Q do the same, section 5).
 
 | Step | Press | In the game today |
 | --- | --- | --- |
@@ -53,9 +53,9 @@ Drawn for a wave on the surfer's left; mirror the stick for the other way. L2 is
 | 2. Fold low, look up the wave | R2 held | yes; the eyes go up only once the surfer climbs (G8) |
 | 3. Deep bottom turn on the toe edge | left stick full toward the wave; L1 for the hand in the water | yes |
 | 4. Push the legs long and climb | let R2 and the stick go, together | **works on the bench, not in the game (G1)** |
-| 5. Nose straight up the wave at the lip | the turn itself brings the nose along the wave or a little above it; the rest comes with the press | along the wave on the bench (G1); **further up is missing (G2)** |
+| 5. Nose straight up the wave at the lip | the turn itself brings the nose along the wave or a little above it; the rest comes with the press | along the wave on the bench (G1); **further up is missing (G4)** |
 | 6. Turn the shoulders, set the heel edge | left stick the other way, L2 or R2 held | drawn and steered, yes |
-| 7. **Weight on the back foot** | **BF**: short for a top turn or a Snap, longer for the slide | **missing (G2 to G6)** |
+| 7. **Weight on the back foot** | **BF**: short for a top turn or a Snap, longer for the slide | **short: works on the bench, a turn begins sooner (G2)**; the Snap, the top turn and the slide are **missing (G4 to G6)** |
 | 8. Weight forward again | let BF go; right stick up for more | the trim is there, the catch is untested (G7) |
 | 9. Look down the wave, fold, go on | R2 held, left stick toward the wave | yes |
 
@@ -77,7 +77,7 @@ balance, a switch on `claude/planned-lean` 6fa61c1fc. Bench numbers are on the o
 - **Why** (measured on 2026-12-17, `recorded-sea/measured/README.md`, section 31, on `claude/measured-answer`): with the stick and R2 let go, the legs come up while the body still leans 40°. The body gets half as long again, gravity pulls it down harder, and the push that should stand it up turns it less than half as fast.
 - **Built on the bench, on top of the next balance and G9's legs:** letting the stick and the stance go together stands the surfer up. The lean comes back first, and the legs come up once it is 12° or less. Of 112 starts 83 get upright, after 0.4 to 0.6 s. With the next balance it is 30, after about 1.2 s, and in the game now 22.
   Let go with the nose 62° round, 18 of 25 are still up 1.1 s later, against 10. The thumbs may be 0.15 s apart. The stick may go the other way at once: 11 of 14 are then still up two seconds later, against 2 (next). It costs 0.9 to 1.5 m/s half a second after the let-go. With the stance held nothing changes.
-- **What it doesn't give:** the nose well up the wave. Upright with the nose past 80° in 21 of 25 starts (next 15 of 25, now 6 of 26), past 100° in 7 (next 6, now 4). This wave is 2.2 m high and 19 to 20° at its steepest. A board that only follows its rail can come back with it from about 120° at most, so the lessons' 145 to 180° have to come from the press (G2 to G5).
+- **What it doesn't give:** the nose well up the wave. Upright with the nose past 80° in 21 of 25 starts (next 15 of 25, now 6 of 26), past 100° in 7 (next 6, now 4). This wave is 2.2 m high and 19 to 20° at its steepest. A board that only follows its rail can come back with it from about 120° at most, so the lessons' 145 to 180° have to come from a steeper face or a tail that lets go (G4 to G6): the press by itself doesn't give them (G2).
 - **The test, restated on 2026-12-17:** with the stick and the stance let go when the nose is about 60° round, the surfer is within 15° of upright with the nose past 80°, at 4.5 m/s or more and 1.5 m or more ahead of the crest, within 1.2 s, in three of four starts. **Passed on the bench, 21 of 25.** The old test (nose past 140°, still up two seconds later) asked for the press as well.
 - **Next:** order 7, the switch `?comeUp=quick`, with its builder since 2026-12-17, 03:38 UTC (`claude/come-up`, `docs/research/stability/water-picture/BRIEF-7.md`).
 
@@ -92,19 +92,27 @@ balance, a switch on `claude/planned-lean` 6fa61c1fc. Bench numbers are on the o
 - Inside a bottom turn R1 makes the board turn **less**: 8 / 21 / 23° after 1 / 1.5 / 2 s against 18 / 36 / 35° with R2 alone (32 matched pairs, next).
 - **How long it is held decides who stays up** (counted by the surfer track, `claude/recorded-sea` SEARCH.md section 49, and again by me). Still up 4 s after the turn at the top begins: now, of 18 rides, 3 with R2 alone, 5 with R1 for 0.25 s, 4 for 0.5 s, 3 held until the
   nose is down; next, of 20: **13, 12, 6, 3**. So a short tap costs about nothing and a hold costs most rides. Today's R1 also gives the surfer back to the old balance until half a second after it is let go; whether that is what throws them isn't tested.
-- **Missing:** the weight alone, quick, on top of whatever stance is held, with the balance still in charge and knowing that the slide is wanted.
-- **The test:** 80 % on the back foot within 0.2 s of the press and back within 0.2 s of the release; the legs' depth unchanged by it; with the stick centred the board slows and does not turn.
+- **Built on the bench, on top of the next balance, G9's legs and G1** (2026-12-17, `recorded-sea/measured/README.md`, section 32, on `claude/measured-answer`): the weight goes 0.15 m back with the stick full over and 0.30 m with it in the middle, as long as the button is held, in any stance. The balance stays in charge and is told half of the move. With it the trunk winds up and lets go by itself.
+- **What it gives:** a turn that begins about 0.3 s sooner. In the first second the nose comes 28° round in Compress instead of 19, 34 in Crouch instead of 17 and 23 standing tall instead of 11. After a second and a half it is no further round. Of 831 starts 545 stay up for two seconds with the press and 545 without, three quarters of them on recordings it had never seen.
+- **How long:** up to half a second it costs nothing. A whole second throws a quarter to a half of the rides.
+- **The back leg's own push** was tried with it (the legs stretched for 0.35 s in the turn): no further round, and more falls in Compress. A push of each leg by itself isn't in the body's model, which has one leg force shared between the feet.
+- **The test** (80 % on the back foot within 0.2 s of the press and back within 0.2 s of the release; the legs' depth unchanged by it; with the stick centred the board slows and does not turn): **partly passed.** The weight takes 0.3 to 0.5 s to get there (70 % in a turn, 82 to 87 % straight) and 0.4 to 0.6 s to come home. Quicker moves threw the surfer. The depth is unchanged and the board doesn't turn. It doesn't slow either (G3).
+- **Next:** order 8, the switch `?backFoot=press` on X, R5 and Q (`docs/research/stability/water-picture/BRIEF-8.md` on `claude/measured-answer`), after order 7.
 
 ### G3. The stall
 
 - **The surfer:** weight back on a flat or slow board sinks the tail and brakes it. None of the three lessons shows it; it is what the press should do without an angle.
 - **The game:** the tail's drag is there (`hullForces.ts`). On a face R1 alone also turns the shoulders, so it isn't straight.
-- **The test:** a straight press slows the board and lets it run again, without a spin. It is the simplest case, so the action is built and checked here first.
+- **On the bench** a straight press is safe: 53 of 62 are up after two seconds in every stance, with it and without, and the nose stays where it was. But after a whole second of it the surfer is only 0.1 to 0.3 m/s slower, at 9 m/s. The nose comes up by 4 to 8° more. Further back than 0.30 m the surfer falls off the tail (0.40 m: 14 of 35 up for 27 standing tall).
+- **Missing:** the brake. The tail has to sink or the nose to come up much further, and the surfer has to stand on that.
+- **The test:** a straight press slows the board and lets it run again, without a spin. **Not passed:** no spin, and hardly any slowing.
 
 ### G4. The top turn
 
 - **The surfer:** clip 50. Edge first, then the back leg: the nose goes from straight up the wave to along it, rests there, then down the face.
 - **The game:** at the top the nose comes round 50 to 80° in 2.5 s; 0.4 s after the stick it has turned 10 to 16°.
+- **Why the press alone doesn't do it** (section 32): the surfer's own way turns only as fast as the lean allows, 59° a second at 35° of lean and 6.7 m/s, after 0.3 to 0.5 s to cross over. More lean or more weight back brings the way round at 80° a second in some rides, and those don't come up again. The order has to come about 5 m ahead of the crest: at 3.4 m an ordinary turn back already falls in 14 of 24.
+- **What it needs:** a steeper face, such as the steep part beside the foam (the lessons' faces are about 45°, this one 19 to 20°), or a tail that lets go (G6).
 - **The test:** 90° round with the surfer going on along the wave all the time, and still up four seconds later.
 
 ### G5. The Snap
@@ -112,6 +120,7 @@ balance, a switch on `claude/planned-lean` 6fa61c1fc. Bench numbers are on the o
 - **The surfer:** clip 49: 132° in 0.33 to 0.42 s, so 320 to 400° a second; their own way turns about half of it.
 - **The game:** the quickest tenth of a second is 80 to 128° a second with R1. Holding R1 until the nose is down brings 12 of 20 rides round, against 18 with R2 alone (next). A second after the nose
   is down 5 of them are still up, against 13.
+- **A thrown trunk isn't one** (section 32): the shoulders thrown round with all the strength turn the nose 37 to 65° by 0.6 to 0.8 s, and it swings back to 25 to 30°. The fins never let go and nearly all fall.
 - **The test:** 120° inside half a second, the surfer's own way turning about half, and as many rides up four seconds later as with R2 alone.
 
 ### G6. The slide across the lip
@@ -176,7 +185,7 @@ A quicker turn back is built as a switch since 2026-12-17 (`?waterPicture=face`,
 7. **What comes first:** G1, then the press, the top turn and the Snap, then the slide.
 8. **Until then** R1 stays as it is, and the new action is a switch the owner tries. **Once Snap is gone R1 does nothing** until the owner has a stance for it.
 9. **The balance bar** shows only how close the surfer is to falling. A sliding tail alone doesn't turn it red.
-10. **The back leg pushes on its own** (today one leg force serves both feet): built in the same step as the press.
+10. **The back leg pushes on its own** (today one leg force serves both feet): built in the same step as the press. (Tried on the bench on 2026-12-17 as the legs stretching in the press: no gain, see G2.)
 11. **The start:** G1 now, on the bench, as a switch on top of the next balance. The owner's game doesn't change by it.
 
 **What B and X do today** (`src/game/Bindings.ts`): B sends "Nice one!" and X "Party wave!", both online only; riding alone they do nothing. They are on or off, so a press can be short or long but not light. The right thumb leaves the
