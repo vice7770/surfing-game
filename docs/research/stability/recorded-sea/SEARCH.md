@@ -2901,3 +2901,96 @@ On 2026-12-16 the owner decided that the held Snap goes and becomes an action, w
 - **For the new action** both belong in the first test: the weight alone, with the balance left in charge, pressed for 0.25 s, 0.5 s and held, against the same rides without it.
 
 Small numbers: 18 and 20 rides on 11 and 12 waves. The game now with its own foam, the next balance with the steady foam, so the two blocks aren't a comparison of the balances.
+
+## 50. Order 6's port reviewed: the turn back, the legs that wait for the feet, and the first second under Compress (2026-12-17, 03:34 UTC)
+
+Order 6 (`docs/research/stability/water-picture/BRIEF-6.md` on `claude/face-push`) built two switches, both off unless asked: **`?waterPicture=face`** (132d41634), the next balance with the push of the wave's slope, and **`?legPace=feet`** (c951ecc11), legs that fold and rise only as fast as the feet can bear. "The next balance" below is `plan` with `standRise=gentle`, `balanceKnees=off` and the steady foam. All rides on the finished build.
+
+**The port is the bench's arm.** Read in full against the order and the bench's code. The programs that rode were rebuilt from the two commits and are the same byte for byte. What I rode or counted myself, beside the builder's own checks:
+
+| check | result |
+| --- | --- |
+| both switches off, the quick stability run against the branch before | 26 of 26 rides; of 123,813 values only the two clocks of the run differ |
+| `face` against `lgigG`, `legPace` against the patched bench with today's balance, `plan` and `face` | the same in every field |
+| `on`, `quick`, `tall`, `plan` before and after | the same in every field |
+| the new unit tests | 59 of 59 |
+
+Two things of the builder's are worth keeping. On three recordings 3 of 104 rides part from the bench: a plan past 70° is dropped in the game (section 46 (e)) and not on the bench. And with the front pump and Compress together the leg gets 0.456 m short, for 0.447 m today, so the line "no leg outside today's range" is missed by 9 mm.
+
+**(a) The press in a hard turn is cured.** The owner's pump on the straight, held wave, four recordings: L2 held, R2 from 0.2 s after the stand, let go at 1.2 s and pressed again 0.3 s later. Over within 1.2 s of letting go:
+
+| | starts | R2 left alone | pulsed, today's legs | pulsed, the new legs |
+| --- | --- | --- | --- | --- |
+| the game now | 32 | 3 | 7 | 4 |
+| the next balance | 32 | 8 | 23 | 9 |
+| `face` | 32 | 7 | 23 | 8 |
+| **of the starts that stay up with R2 left alone:** the game now | 29 | | 4 | **1** |
+| the next balance | 24 | | 15 | **1** |
+| `face` | 25 | | 16 | **1** |
+
+So what is left with the next balance isn't the press. Six of its 8 starts that go with R2 left alone are (d)'s. The other two (Big 1 wave 13) are at 3.5 m/s and go in the game now too.
+
+**(b) What else the legs change.** In the full stability report:
+
+| | rides | worse | better | falls | off balance | before 2 s |
+| --- | --- | --- | --- | --- | --- | --- |
+| the game now → with the legs | 254 | 1 | 12 | 134 → 130 | 87 → 83 | 46 → 43 |
+| `face` → with the legs | 245 | 0 | 0 | 116 → 116 | 77 → 77 | 27 → 27 |
+
+- The 12 are 11 standing tall and one in Crouch. The balance in the game now bends the knees by itself when the weight nears the edge of the feet, and that is when the rule lets nothing fold.
+- The one that is worse: Medium 3 wave 2, the owner's way, lasted the 5 s and now falls at 4.95 s. The board is at 1.4 m/s and the reserve is 0 in both.
+- Riding straight a press of Compress takes as long as today (0.48 s from standing tall to 90 % of the depth), and so does the pump. The report has no second press in a turn, so (a) is the evidence there.
+
+**(c) `face`: the turn back is quicker, not surer.** The straight wave, Compress held, steering from the stand, the stick thrown to the other side near the crest. The same starts, the next balance → `face`:
+
+| | |
+| --- | --- |
+| the nose in the first second, 20 starts | 29° → 38°; ride for ride +9°, further in 16 |
+| 30° and 60° back | 0.44 and 0.35 s sooner |
+| reach 60° back, of 21 | 15 → 14 |
+| over within 2 s of the order | 3 → 5 |
+| up at 7.9 s | 13 → 12 |
+
+In ordinary turns nothing changes (189 rides: the nose within 0.2°, no lasting ride lost, 4 gained). In the full report (245 rides) 10 rides are worse and 14 better than with the next balance, 1 both; falls 117 → 116, off balance 78 → 77. Outside Snap the worse are three stalls on Big 2 wave 16 that end 0.5 to 0.7 s sooner, and Big 3 wave 3, Crouch right, which lasted and now falls at 2.28 s.
+
+**(d) The first second under Compress on the straight wave.** The rides of (a) showed it: steering at once with R2 down 0.2 s after the stand, 6 of 28 starts are over 1.3 to 1.8 s after the stand with the next balance, whatever the legs do, and none in the game now. The cause is the rise after the pop-up. Since section 46 (c) `standRise=gentle` goes over to the old, 0.8 s rise as a stance folds the legs. That was found in Crouch. In Compress it made no difference on the curved seas, where I had tested it with 40 and 50° of steering, and on the straight wave I had ridden only Crouch.
+
+What happens is a swing of the push. The old rise slows the body down from 0.4 to 0.8 s while the legs still fold, so the feet carry only about 0.6 body weights at 0.5 to 0.7 s. The push comes back to 1.2 at 1.0 s and swings down again at 1.2 to 1.4 s. By then the harder lean of the next balance is in, the board drops down the face at 10 m/s and the pressing place sits at the edge of the foot (13 cm). If the second dip is deep, the board lets go and the surfer is over. With R2 from 0.2 s, 5 of the 6 starts that are lost dip below half a body weight the second time, and none of the other 22 does.
+
+*Four questions, each with its line written down before its rides (notes of 02:00, 02:38, 02:45 and 03:16 UTC).* Over before 2.4 s, of the starts that do 4.5 m/s at 0.6 s; two surfers who steer along the wave from the stand, with the full stick toward 70° and with a softer one toward 50°; the new legs.
+
+1. **Gentle all the way, in every stance?** The line: a third fewer in Compress (7 or less), Crouch one more at most, no sea two more. **It fails:** Compress 11 → 8 of 104, Crouch 7 → 16 of 68, Practice 2 two more. On the straight wave alone, Compress: 6 → 1 of 28.
+2. **By the stance: gentle while Compress is held, going over in Crouch as now?** On ten curved seas the first question didn't have. The line: no more than now, no sea two more, no more lasting rides lost than won. **It holds,** 166 starts on 42 waves: 14 → 6 (the game now 20), no sea with more, up at 7.9 s 74 → 78 (lost 4, won 8; the game now 55), the nose after 1.5 s 25.3 → 24.5° (the game now 21.1°).
+3. **As a rule in the code,** since R2 may come down, go up or follow L2 while the surfer still rises. The line, for L2 held with R2 from 0.2 s, 32 starts: R2 held 4 thrown or fewer (8 now), pulsed 6 or fewer (9 now), and no more than one lasting ride lost on balance over the two. **The first two hold, the third is missed by one:** 8 → 3 and 9 → 4, the game now's own numbers; up at 7.9 s 13 → 16 and 12 → 12; lost 2, the same start both times (Big 1 wave 11 right, 6.2 s), won 5.
+
+   In its last form what counts is how deep the stance asked for is, not which button is down:
+
+```ts
+// updatePosture, `standRise: 'gentle'`, after w and wRate (section 46 (c)); `deep` starts every rise at 0
+const asked = Math.max(this.crouchShareAsked, clamp01(this.compressAsked));              // the deeper stance, a share of CROUCH_DEPTH; 0 in Snap
+const want = clamp01((asked - CROUCH_SHARE) / (1 - CROUCH_SHARE));                       // 0 at Crouch's depth, 1 at full Compress
+if (s < RISE_PUSH) deep goes toward want at 10 a second;                                 // while he pushes himself up (0.36 s); afterwards it stays
+wRate = wRate * (1 - deep) - w * deepRate;  w *= 1 - deep;                               // deepRate: what `deep` moved by this step, per second
+```
+
+4. **R2 at other moments?** Everything above has R2 down at 0.2 s. The owner's is 0.1 to 0.3 s. The line: over before 2.4 s, no more than 2 with the rule at 0.1, 0.2 and 0.3 s, and fewer than without it wherever that loses more than 2; at 0.4 and 0.6 s no more than one more than without it. Compress alone, the full stick toward 70° from the stand, the straight wave's four recordings:
+
+| R2 down at | starts | over before 2.4 s: next, with the rule, the game now | up at 7.9 s: the same |
+| --- | --- | --- | --- |
+| 0.1 s | 28 | 3, 0, 0 | 17, 17, 10 |
+| 0.2 s | 28 | 6, 1, 0 | 13, 16, 10 |
+| 0.3 s | 26 | 2, 3, 3 | 13, 14, 7 |
+| the owner's three | 82 | 11, 4, 3 | 43, 47, 27 |
+| 0.4 s | 24 | 6, 6, 7 | 9, 9, 6 |
+| 0.6 s | 28 | 1, 1, 21 | 14, 14, 3 |
+| all five | 134 | 18, 11, 31 | 66, 70, 36 |
+
+   **It holds at 0.1, 0.2, 0.4 and 0.6 s and is missed by one ride at 0.3 s.** There the rise's law makes no difference: gentle all the way loses 3 of the 26 as well (a line of its own, 03:29 UTC: had it been 1 or none, the rule would have been made to finish what it began). At 0.4 and 0.6 s the rule never acts, and all 144 rows are the same with it and without.
+
+   Light feet at 0.5 to 0.7 s alone don't throw anyone: at 0.3 s they get lightest (0.43) and few are lost. The second dip is what the lost rides share: 8 of the 9 lost at 0.1 and 0.2 s, none of the other 47.
+
+   **The last row is news about the game now.** Steer at once and press R2 at 0.6 s, and it loses 21 of 28 starts. That is section 34's old fall of the surfer who stands tall and steers at once: at 0.6 s the rise has let go of the feet. The next balance has `gentle` for it and loses 1.
+
+**What I make of it.** Both switches are sound, and neither touches the game while it is off. The legs are worth having with either balance. In the first 2.4 seconds under Compress on the straight wave the next balance loses 11 rides of 82 for the game now's 3 when R2 comes down within 0.3 s, and 7 of 52 for 28 when it comes later. It keeps more to the end either way. (d)'s rule takes most of those early falls away (4) and keeps more rides to the end than it costs, so I'd build it into `standRise=gentle`. It's a change of the orchestration's design, so it went there as a question at 03:20 UTC. Not answered yet at 03:34.
+
+Not covered: the pump later than 1.2 s after the stand with today's legs on the finished build; R2 pressed half way; the rule in the full stability report; the drawn rise, which has no fold in it and needs no change.
