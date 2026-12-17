@@ -49,4 +49,24 @@ surfer, and every wave of any seed. The recordings on the straight wave hold a f
      edge of the soles (0.13 m), and the board, at 19 deg, rolls flat in 0.15 s. Nothing in the plan takes the surfer out of the lean when they get light there.
      The load was not logged in the live rides, so that the cause is the same is likely, not shown.
    - About 270 falls on four other recorded seas hold none of it.
-   - Next: look for the cure on the recording of Big 2 wave 9, then ride it here on these two waves.
+   - A push of the legs at that moment was tried on the recording and doesn't pass (below).
+
+## A push of the legs when the surfer gets light: closed
+
+The idea: while the body leans and the feet press near the edge of the soles, the legs push a little when the load falls, so that the feet can go on holding
+the board on its rail. `lightleg.py` is the patch (bench only). Big 2 wave 9 has eight rides of the owner's game in Compress; seven fall at about 2.2 s.
+
+| On Big 2 wave 9 | Of the seven falls, those that now pass 3 s |
+| --- | --- |
+| 0.3 g, felt at once, stretch kept to 8 cm (under 1.2 body weights / under 1.05) | 2 / 4 |
+| 0.45 g, felt at once, 14 cm, under 1.05 body weights | 5 |
+| The same, felt 0.05 s late | 2 |
+| The legs only go on pushing as they did (no reaction needed) | 0 to 1 |
+| Felt 0.1 s late, as ruling 29 has it, and carried on by its rate (first version, see below) | 2 |
+
+- **It costs more than it gives on the other waves.** On four straight, held seas (288 rides of the owner's drives), against the game now: the first setting
+  for light feet only (0.3 g, 8 cm, 1.05) makes 2 rides at least 0.5 s longer and 10 shorter; the stronger one 3 and 15. Two more rides fall before 2 s.
+- **Why:** a surfer on the way into a turn is light at the edge of the soles as well, and gets over it alone. The push comes then too, takes the lean deeper,
+  and the end of the stretch takes the load away again. At the moment it has to begin, the two can't be told apart by what the feet feel.
+- **A first version looked better than it was** (all seven saved). Its stretch had no limit: the rule that lets the legs fold no faster than the body falls took
+  the stretch for the stance, and the surfer stood up out of Compress with the button held. On the other seas it made 3 rides longer and 30 shorter.
