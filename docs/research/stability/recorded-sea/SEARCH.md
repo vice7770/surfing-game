@@ -3289,4 +3289,76 @@ The weight and the plan's free prices throw the surfer between them, on top of t
 
 **Two small gaps, closed in 4b026c8c5.** A surfer put on the board already standing could never press, and a press let go while it was still waiting was given 0° for the nose. The second is in quick taps: of 1,566 tapped copies 789 were the same as the bench's and 954 are now (906 of 918 with the bench's clock). It hardly changes the falls: within 2 s 373 by the rule, 377 before the fix and 377 after it.
 
-**Asked of the orchestration:** the rule for Crouch and standing tall. Whatever it becomes, its checks need a first turn in all three stances.
+**Asked of the orchestration** (answered the same day, section 56): the rule for Crouch and standing tall. Whatever it becomes, its checks need a first turn in all three stances.
+
+## 56. The press without the free prices, its weight limited by the speed: safe in a first turn up to 11 m/s (2026-12-17, 17:35 UTC)
+
+*Claude, the surfer track's coordinator (Opus 5.5).* The orchestration's cure, order 8c: `claude/back-foot-8c` 635a2a962, one commit on the build of section 55, off unless asked. **It misses two of the lines below, and I recommend the film all the same.** What is left is one thing: the quick lean on a board that does 11 m/s or more. On the owner's straight wave that is 1 new fall in 98 first turns, and the owner's own requirement allows it ("Pressed too fast or held too long, it may throw the surfer", as the orchestration put it to them and they agreed to).
+
+**What changed in the rule** (read in the source):
+
+1. The plan's prices on the board's turning stay its own. The share of 0.06 is gone, in first turns and in all others.
+2. The weight goes back only as far as the nose *and the speed* allow: the smaller of the nose's share and (9 − speed) / 2, in m/s through the water. All of the way up to 7 m/s, none from 9 on.
+3. The 32° limit on the lean in Compress is gone.
+
+**What counts** (written 16:29 UTC, 2026-12-17, after the first turns on Big 4 and 1 were read and before any whole ride with the cured press, any copy or any ride in foam, on leaving the water or on landing):
+1. *A first turn.* In each stance, pressed with the stick or just before it, 0.4 s or a whole second, at most 2 more surfers of a set are down within 2 s of the stick than with nothing pressed.
+2. *A whole ride.* Pressed for 0.4 s at every change of the stick, 0.1 to 0.6 s after the stand, five times a second, in foam, on leaving the water and on landing: in each stance at most 4 more of a set are down 3 s after the stand than with nothing pressed, and the mean time up is at most 0.2 s shorter.
+3. *The pump.* Pressed in each pulse, no ride more falls.
+4. *The build is the rule.* Of copied first turns and copied turns back, at least 98 of 100 are the same in every row by the bench's rule and by the game's button, and the number of falls differs by at most 1 in 100.
+5. *Nothing pressed.* With the switch on and the button never touched, every ride is the same in every number as with the switch off.
+
+**1. A first turn.** The stick goes full over for a second. Down within 2 s of it, nothing pressed / section 55's build / now:
+
+| the stick after the stand, the press | Crouch | standing tall | Compress |
+| --- | --- | --- | --- |
+| 1 s, with the stick, 0.4 s; today's wave (Big 4, 1) | 4 / 13 / **4** of 18 | 4 / 12 / **4** of 18 | 8 / 8 / 8 of 36 |
+| the same on the straight wave, four recordings | 5 / 19 / **5** of 32 | 6 / 15 / **7** of 34 | 8 / 8 / 8 of 64 |
+| 1 s, with the stick, a whole second; today's wave | 4 / 16 / **4** of 18 | 4 / 12 / **4** of 18 | 8 / 8 / 8 of 36 |
+| 1 s, 0.2 s before the stick, 0.4 s; today's wave | 4 / 16 / **4** of 18 | 4 / 16 / **4** of 18 | 8 / − / 8 of 36 |
+| 2 s, with the stick, 0.4 s; today's wave | 2 / 11 / **2** of 16 | 2 / 7 / **2** of 16 | 4 / 4 / 4 of 32 |
+| 3 s, with the stick, 0.4 s; today's wave | 2 / 4 / **2** of 14 | 2 / 7 / **4** of 14 | 4 / 4 / 4 of 28 |
+
+The nose on today's wave, 0.6 and 1 s after the stick, nothing pressed → pressed: Crouch 0 → 9°, 18 → 24°; standing tall 0 → 7°, 15 → 19°; Compress 0 → 7°, 18 → 23°. These agree with the orchestration's own count of the finished code (whole second, both waves: 9 → 9 of 50, 10 → 11 of 52, 16 → 16 of 100).
+
+**On the four other seas of the curved wave it isn't free** (Big 3, 5, 6 and 10, added after the foam rides below pointed there; one ride a wave and side). With Big 4 and 1, down within 2 s of the stick: Compress 6 → 8 of 60, Crouch 7 → **11** of 60, standing tall 7 → 9 of 60. By the four new seas alone Crouch has 4 more, so line 1 is missed there.
+
+**What the lost ones have in common is the speed.** Of 278 first turns on both waves 243 are up 2 s after the stick with nothing pressed, and 9 of those are lost with the press:
+
+| the board 0.6 s after the stick | turns | lost |
+| --- | --- | --- |
+| under 8 m/s | 23 | 2 (both went down at 3.0 and 3.3 s anyway) |
+| 8 to 11 m/s | 118 | **0** |
+| 11 m/s and more | 102 | **7** |
+
+The seven went down about 1 s after the stick, and the feet carried up to 1.4 to 2.1 body weights before it (1.3 to 1.8 without the press). In none of them had the weight gone back. Foam doesn't separate them: 5 of the 7 were in it, and so were 66 of the 102.
+
+**2. Whole rides**, pressed rides only; down by 3 s after the stand and the mean time up (8 s at most), nothing pressed → pressed:
+
+| pressed | Compress | Crouch | standing tall |
+| --- | --- | --- | --- |
+| 0.4 s as the stick is thrown across | 12 → 12 of 62, 5.17 → 5.27 s | 4 → 4 of 32, 5.29 → 5.42 s | 4 → 6 of 32, **5.35 → 5.11 s** |
+| 0.1 to 0.6 s after the stand | 24 → 24 of 108 (the orchestration's) | 16 → 16 of 72, 5.07 → 5.07 s | 16 → 16 of 72, 5.04 → 5.04 s |
+| five times a second | 24 → 24 of 108 (the orchestration's) | 16 → 16 of 72, 5.07 → 5.33 s | 16 → 16 of 72, 5.04 → 5.11 s |
+| in foam, 0.4 s | 6 → 10 of 38, 5.21 → **4.83 s** | 1 → **8** of 19, 5.51 → **4.07 s** | 0 → 0 of 17, 5.49 → 5.46 s |
+| on leaving the water, 0.4 s | 0 → 0 of 6, the same | 0 → 0 of 9, the same | 0 → 0 of 5, the same |
+| on landing, 0.4 s | 0 → 0 of 4, the same | 0 → 0 of 6, the same | 0 → 0 of 5, the same |
+
+The foam rows miss line 2, and all their losses are one wave: Big 10 wave 1, where the first turn itself starts in the foam, at 10 m/s. The same start is in the set seven times in Crouch and four times in Compress. A press in foam anywhere else loses nobody. The thrown stick standing tall misses the mean time by 0.04 s (below).
+
+**3. The pump.** Pressed in each pulse: 8 → 8 of 36 down by 3 s, 12 → 12 by 6 s.
+
+**4. The build is the rule.** 624 copied first turns (the straight wave, three recordings): all 104 with nothing pressed and 511 of the 520 pressed ones are the same in every row, and every fall is the same. Of 2,871 copied turns back (Big 1 and 4 on the straight wave, Big 6 on the curved one) the 1,044 with nothing pressed are all the same. Of the 1,827 pressed ones 1,570 are the same in every row and 1,798 in the fall; 516 are down within 2 s by the rule and 516 by the game. The rest is the known step between the bench's clock and the button's: with the bench's clock in the game 561 of 567 are the same on Big 1 (511 without). So line 4 is met with that clock, and by the letter only for the first turns.
+
+**5. Nothing pressed.** 48 rows of rides and ends, base against switch on, and base against the rides of the build before: no value differs. The 22 tests of the press pass.
+
+**What the rule no longer does: move the weight in a fast turn.** A first turn here goes at 8 to 11 m/s. The weight goes back less than 2 cm in 61 of the 72 presses on today's wave and 82 of the 130 on the straight one (section 55's build: 5.8 to 6.8 cm at the middle ride). So in a first turn the button is a quicker lean and little else. In a turn back the boards do 6.7 m/s at the middle ride (`measured/README.md`, section 34), and there the speed lets all of it go.
+
+**What it still costs, and which part does it:**
+
+- **A first turn at 11 m/s or more**, the table above: the quick lean.
+- **Standing tall, the stick thrown across at speed.** Big 4 wave 3 at 11.5 m/s goes 4 s sooner, to the left and to the right (6.7 → 2.7 s after the stand; 6.9 → 2.7). The weight didn't move there, so it is the quick lean alone: the body goes from 25° on one side to 12° on the other in 0.4 s, and the feet go light. The same cause again.
+- **Standing tall, a first turn 3 s after the stand.** All 14 rides there end within 4 s of the stick either way, but 7 of them go at least 0.25 s sooner with the press (the mean time up is 6.08 s without it and 5.52 s with it). This one is the quick way up: a stick let go within a second after a press brings the surfer up from 33° in half a second, and on a board that is down to 5 m/s they tip over to the other side. With that quick way up only while the press is on, or not at all, 2 of 14 go sooner (5.86 s).
+- **Compress on Practice**, the orchestration's count of turns back: 22 → 18 and 17 of 46 up after 2 s.
+
+**For the quick lean in every turn, without a button** (the orchestration's next step): it needs these fast boards in its checks, because there the player hasn't asked for anything. Big 10 wave 1 and Big 3 wave 3 in a first turn in Crouch, Big 6 wave 3 in Crouch and standing tall, and Big 4 wave 3 with the stick thrown across standing tall. An earlier quick way in (`Q40`, section 31) also failed with the stick thrown across: 23 falls of 112 against 3.
