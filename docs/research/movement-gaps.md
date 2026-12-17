@@ -163,7 +163,7 @@ Drawn only, no effect on the ride:
 The movement score (`claude/move-score` 7a51321e, 2026-12-16) rides the real moves and compares 22 numbers: 1 matches in the game now, 2 with the next balance. Its largest gaps are the ones above: a full-stick bottom turn in Compress brings the nose to 25° now and 38° next (real 90°), the turn
 back at the top takes 1.4 s (real 0.8), and the moves at the top still begin at the foot of the face.
 
-A quicker turn back is built as a switch since 2026-12-17 (`?waterPicture=face`, `claude/face-push` 132d4163, off unless asked): on the same 20 starts the nose comes back 38° in the first second, with the next balance 29°. The score hasn't ridden it yet.
+A quicker turn back is built as a switch since 2026-12-17 (`?waterPicture=face`, `claude/face-push` 132d4163, off unless asked): on the same 20 starts the nose comes back 38° in the first second, with the next balance 29°. On 82 other starts it finishes 53 turns back, the next balance 42 and the game now 18 (`claude/recorded-sea`, SEARCH.md section 51). The score hasn't ridden it yet.
 
 ## 5. The owner's requirements
 
