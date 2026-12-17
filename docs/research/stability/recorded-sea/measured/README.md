@@ -20,7 +20,10 @@ wave (38 starts) the nose comes 37° round in the first second instead of 21° (
 
 **Compress pressed or let go in the middle of a hard turn throws the surfer, and that has a cure too (section 30).** The legs fold and rise faster than the feet can bear. With legs that wait for the feet 24 of 494 rides are lost to it instead of 145, and the owner's pump is as it was. Order 6 puts it in as `?legPace=feet`.
 
-It loses 3 of the 12 rides that last today on today's wave and 2 of the 9 on the straight one, and where the stick is held for 2 s it has come round so far that the board goes on into the wave by itself (24). What is left of the slow first turn is the hull, the wave and the width of his feet, not the balance (20, 22).
+**Letting go of the stick and the stance together now stands the surfer up (section 31, `upr`).** The lean comes back first and the legs come after, so the surfer is upright in 0.4 to 0.6 s instead of about 1.2, in 83 of 112 starts instead of 30. With the stance held every ride is the next balance's in every digit. It is the first step of the back-foot action. Order 7 puts it into the game as
+`?comeUp=quick`.
+
+`R2p1f` loses 3 of the 12 rides that last today on today's wave and 2 of the 9 on the straight one, and where the stick is held for 2 s it has come round so far that the board goes on into the wave by itself (24). What is left of the slow first turn is the hull, the wave and the width of his feet, not the balance (20, 22).
 The sections before are the way there, with the attempts that didn't stay.
 
 ## 1. Told the truth, the same balance turns two to three times as far in the first second
@@ -982,6 +985,85 @@ last, off balance and out of speed are equal but for one steering ride more that
 - the rise with 15 or 35 % of the edge kept, or at the caught pace times the share: one or two falls fewer, but 1.1 to 2.3 s to come up.
 
 Codex read the rule (the consult log, 2026-12-16): the cause and the fold are right; a rise that is too slow would save the rider by taking away the pump, which is why the pump, the pulse's fold and the speed after it are counted above; and the paths left out are its list.
+
+## 31. Standing up out of the bottom turn: the lean comes back first, the legs after (step G1 of the back-foot action)
+
+The owner's order of 2026-12-17: the first step of the back-foot action is the surfer standing up tall out of the bottom turn with the nose up the wave (`docs/research/movement-gaps.md`, G1, on `claude/ride-everything`). It is a switch on top of the next balance, and the owner's game doesn't change by it.
+
+**The rides.** `hisway:surf0.2-<deg>-1.5[LR]c1.5n4-60-20` with `LIP_HOLD=0`: full stick and Compress from 0.2 s after the stand, both let go (`CLIP_REST=0.01`), and the turn back ordered when the crest is 4 m behind. The drive lets go 0.4 s of its turn early: with 60, 70, 80 and 90 the nose is then 46, 53, 62 and 70° round. Four recordings of
+the straight, held wave, 28 starts a size, 25 or 26 of them still up when the stick is let go, and the foam held steady. `standup.py`, `standcount.py` and `standnose.py` read them.
+
+**Upright (10° of lean or less) after the let-go, of 28 starts, and the median time it takes:**
+
+| | nose 46° round | 53° | 62° | 70° | all |
+| --- | --- | --- | --- | --- | --- |
+| the game now (`B0ta`, today's legs) | 10, 1.04 s | 3, 0.72 s | 5, 0.82 s | 4, 0.78 s | 22 of 112 |
+| the next balance and section 30's legs (`R2p1f`) | 15, 1.02 s | 10, 1.27 s | 5, 1.33 s | 0 | 30 |
+| the same with Compress kept held | 23, 0.77 s | 20, 0.83 s | 12, 1.02 s | 2, 0.98 s | 57 |
+| **coming up: the lean first, the legs after (`upr`)** | **25, 0.40 s** | **23, 0.40 s** | **20, 0.47 s** | **15, 0.63 s** | **83** |
+
+**The same rides at fixed times after the let-go, medians (the next balance → `upr`):**
+
+| nose at the let-go | lean after 0.3 s | after 0.5 s | after 0.8 s | nose after 0.5 s | still up after 0.8 s, of 25 | after 1.1 s |
+| --- | --- | --- | --- | --- | --- | --- |
+| 46° | 40 → 20° | 34 → 5° | 17 → 3° | 70 → 60° | 25 → 25 | 25 → 25 |
+| 53° | 41 → 22° | 35 → 6° | 22 → 4° | 82 → 71° | 24 → 25 | 23 → 23 |
+| 62° | 40 → 22° | 37 → 9° | 35 → 10° | 95 → 86° | 21 → 25 | 10 → 18 |
+| 70° | 41 → 27° | 42 → 17° | 48 → 13° | 110 → 105° | 8 → 23 | 3 → 19 |
+
+In Crouch it is the same (two recordings, 14 starts a size): after 0.5 s 32 → 6, 33 → 8 and 36 → 12° of lean at 46, 53 and 62°. After a short turn (27° round at the let-go) 26 of 28 are upright after 0.37 s. In clip 48 the owner's surfer takes about 0.4 s up the face.
+
+**Why the surfer didn't come up (`LEANROW`, the game's own books of the lean; `leanbook.py`).**
+
+- The tail never lets go: the centre fin meets the water at 3 to 10° throughout, and the board's own way turns with its nose.
+- In the steady turn the body leans 40°. Gravity turns it further down with 250 N·m about the feet, the ankles hold 80 to 95 of it, and the feet's own movement inward under the body the rest. With stick and Compress let go together the legs come up first. The body over the feet goes from 0.55 to 0.85 m long while it still leans 40°, so
+  gravity's moment grows to 300 to 370 N·m, and the same push of ankles, hips or feet now turns a body with 2.2 times the moment of inertia. The feet's movement takes 270 to 330 N·m. That only just matches gravity, and the lean stays.
+- The way back was slow on top of that. The lean asked comes back at 1.4 rad/s, and since `out: 'own'` (section 8) the plan leaves a turn by the balance's own careful costs.
+
+**What "coming up" is.** It begins when a stance is let go, by 5 cm of fold or more, with the stick free (`|steer| ≤ 0.05`) while the body leans more than 20° (`COME_FROM=20`). It ends when the stick steers or a stance is pressed again.
+
+1. **The legs stay as they are** until the lean is back to 12°, and only then rise, at section 30's pace (`comeup.py`, `COME_UP=12`). It is the stance itself that is kept, as deep as the legs are folded. A rule on the legs' rise alone (`LEG_WAIT`) leaves the hips with the standing stance's room while the body is still folded, and did worse in the two
+   latest climbs (lean after 0.3 s 33 and 36° against 28 and 32°).
+2. **The lean asked comes back four times as fast** (`COME_PACE=4`).
+3. **The plan keeps its quick costs on the way up** (`plan.out: 'free'` in `curved.ts`, with `let: true` in `policy.ts`). A stick thrown to the other side keeps the balance's own: the quick ones were what threw the surfer there ([SEARCH.md](../SEARCH.md), section 21).
+
+**The two thumbs don't have to let go together.** With Compress let go 0.15 s before the stick or 0.15 s after it, 14 starts a size (seas 4 and 1), still up after 1.1 s at 53 / 62 / 70°: together 13 / 10 / 11, early 13 / 12 / 8, late 13 / 13 / 9. Without the first rule, and Compress 0.15 s early, the latest climbs keep 3 of 14.
+
+**The player may change their mind** (`CLIP_MIND`, seas 4 and 1, 14 starts a size, let go with the nose 46 or 62° round; still up 0.8 / 1.2 / 2 s after the let-go, the next balance → `upr`):
+
+| after the let-go | nose 46° round | 62° round |
+| --- | --- | --- |
+| the stick full to the same side again after 0.1 s, and held | 14, 10, 0 → 14, 12, 0 | 11, 1, 0 → 12, 1, 0 |
+| the same after 0.3 s | 14, 10, 0 → 14, 14, 1 | 13, 1, 0 → 13, 3, 1 |
+| Compress pressed again after 0.1 s | 14, 14, 13 → 14, 14, 13 | 13, 9, 5 → 14, 12, 9 |
+| the stick thrown to the other side after 0.1 s | 14, 14, 14 → 14, 14, 13 | 13, 6, 2 → 14, 14, 11 |
+| the same after 0.3 s | 14, 14, 14 → 14, 14, 13 | 13, 6, 2 → 14, 13, 7 |
+
+No case is worse by more than a ride. The last two are the turn at the top: a second after the let-go the surfer leans 10 to 21° to the new side, where the next balance still leans 2 to 24° into the wave.
+
+**Why only when the stance is let go too.** The quick way up on every let-go of the stick (arm `upf`) was ridden through all the ordinary rides. They last a little longer (Compress on six Big sets 260 pairs, +0.09 s, 22 later and 11 sooner by half a second, 63 up after 8 s both times; the straight, held wave 120, +0.05 s, 46 → 46; Crouch 72, +0.13 s;
+standing tall 48, +0.09 s; small seas 120, +0.29 s; balance falls in the turns and climbs in Compress 31 → 22 of 288). But every turn then ends sooner. One second after the let-go a turn of 1 s has come 25° round instead of 35°, and one of 2 s 68° instead of 84° (`runon.py`). Turning is what the owner asks for, so with Compress held the ride is the next
+balance's, row by row, and letting both go is the player's way of saying "stand up".
+
+**With the stance held nothing changes.** 138 rides with the rule in the rider and Compress held, or pumped with the stick in the middle (T1, T2, C and U on Big 4 and 10, the pump on Big 4, 5 and 1), are the next balance's in every row of every field. A first form of the rule began whenever the legs were folded deeper than asked. It switched itself on in 49 of 88 such rides,
+because a bump folds the legs a little too, and it isn't used.
+
+**What it costs.** Half a second after the let-go the board is 0.9 to 1.5 m/s slower, since the rail digs in for a moment. In the two earlier climbs that is level again by 0.8 s; in the two later ones it is 0.6 and 2.0 m/s then, but the next balance's surfers are falling there. From 0.3 s on the nose stays where it is (20° further in the latest climb), where the next balance's runs on by 30 to 45°.
+
+**How far up the wave the nose can point.** Nearly upright (15° or less for a tenth of a second, at 4.5 m/s or more, 1.5 m or more ahead of the crest, within 1.2 s of the let-go), the best size of each: nose past 80° in 6 of 26 (now), 15 of 25 (next) and 21 of 25 (`upr`); past 100° in 4, 6 and 7; past 110° in 3, 4 and 3. So the surfer is now reliably up
+with the nose along the wave or a little above it, and no more often than before with the nose well up it.
+
+The wave sets that limit. A point that loses speed as the board does and can only change its lean so fast (`pointrider.py`) comes back with this wave (2.2 m, 19 to 20° at its steepest, the crest at 7 m/s) after a course of at most 118° from straight in if the lean changes by 60° a second, 128° at 100, 138° at 160 and 145° at 250, with the bottom turn begun 13 to
+14 m ahead of the crest. The lessons' 145 to 180° are on faces of about 45°, and there the press throws the board round. The gap's first test (nose past 140° within 5 m of the crest, and still up two seconds later) asked for more than standing up can give on this wave. So it is split: standing up belongs here, the rest of the turn to the press.
+
+**Tried on the way, and not the cause** (the same starts):
+
+- **the rail's bite** (`RAIL_BITE`: past 48° of rail on the water the feet can't dig it further): off altogether 4 → 6, 1 → 3 and 0 → 0 of 8 upright; at 60° only while coming up 5 → 9, 3 → 5 and 0 → 0 of 14, and nothing on top of the quick way up. The steep rail is mostly what a fall looks like;
+- **the ankle's range** (`?ankleRange=wide`, 14 → 28.6°): 9 / 5 / 3 / 0 → 10 / 7 / 3 / 0 of 14, and 13 / 9 / 3 / 2 → 13 / 9 / 4 / 1 on top of the quick way up, so the ruling of 2026-12-11 (the ankle tests end) needs no reopening;
+- **the turn back ordered earlier** (the crest 6 or 8 m behind): the crest is there before the bottom turn is done;
+- **the quick costs only once the lean asked is back at nothing** (`out: 'stand'`): 8 to 10° more lean after 0.3 s;
+- **the legs rising from 20° of lean** instead of 12: as good in the three earlier climbs, 12 of 19 against 16 still up after 1.1 s in the latest;
+- **the push of the face known as well** (section 28's `face`): the same.
 
 ## Limits
 
