@@ -45,7 +45,7 @@ export function createSettingsScreen(options: SettingsScreenOptions): { root: HT
         el('button', { class: 'button-secondary', attrs: { type: 'button' }, dataset: { nav: '' }, text: t('settings.reset'), on: { click: () => store.resetTab(tab) } }))));
 
   const apply = (id: string, value: string | number | boolean) => {
-    const change = applyRow(store.value, id, value);
+    const change = applyRow(store.value, id, value, options.context());
     if (!change) {
       status.textContent = t('settings.cantBind');
       render();

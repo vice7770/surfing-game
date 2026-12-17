@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ACTIONS, ACTION_CONTEXT, DEFAULT_BINDINGS, REBINDABLE, addPadSource, buttonLabel, heldActions, keyLabel, readPads, rebind, type PadState } from './Bindings';
+import { ACTIONS, ACTION_CONTEXT, DEFAULT_BINDINGS, REBINDABLE, addPadSource, buttonLabel, heldActions, keyLabel, overlap, readPads, rebind, type PadState } from './Bindings';
 
 const pad = (buttons: number[] = [], x = 0): PadState => ({
   buttons: Array.from({ length: 22 }, (_, i) => buttons.includes(i)), axes: [x, 0, 0, 0],
@@ -62,7 +62,8 @@ describe('bindings', () => {
     expect(DEFAULT_BINDINGS.keyboard.snap).toEqual(['KeyQ']);
     expect(DEFAULT_BINDINGS.gamepad.snap).toEqual([5]);
     expect(DEFAULT_BINDINGS.gamepad.camera).toEqual([11]);
-    expect(heldActions(new Set(['KeyQ']), [], DEFAULT_BINDINGS)).toEqual(new Set(['snap']));
+    // Q is the back foot's too (`?backFoot=press`): the one that counts is settled in `Controls`.
+    expect(heldActions(new Set(['KeyQ']), [], DEFAULT_BINDINGS)).toEqual(new Set(['snap', 'backFoot']));
     expect(heldActions(new Set(), [pad([5])], DEFAULT_BINDINGS)).toEqual(new Set(['snap']));
     expect(REBINDABLE).toContain('snap');
     const onE = rebind(DEFAULT_BINDINGS, 'keyboard', 'snap', 0, 'KeyE');
@@ -81,11 +82,12 @@ describe('bindings', () => {
   });
 
   // C1: the right thumb trims, so the hand moves to LB; the Steam Controller's grips keep the thumbs on the sticks.
-  it('reaches for the water with LB or L4, pops up with A or R4, and leaves L5 and R5 free', () => {
+  it('reaches for the water with LB or L4, pops up with A or R4, and leaves L5 free and R5 to the back foot', () => {
     expect(heldActions(new Set(), [pad([4])], DEFAULT_BINDINGS)).toEqual(new Set(['hand']));
     expect(heldActions(new Set(), [pad([17])], DEFAULT_BINDINGS)).toEqual(new Set(['hand']));
     expect(heldActions(new Set(), [pad([18])], DEFAULT_BINDINGS)).toEqual(new Set(['popUp']));
-    expect(heldActions(new Set(), [pad([19]), pad([20])], DEFAULT_BINDINGS).size).toBe(0);
+    expect(heldActions(new Set(), [pad([19])], DEFAULT_BINDINGS).size).toBe(0);
+    expect(heldActions(new Set(), [pad([20])], DEFAULT_BINDINGS)).toEqual(new Set(['backFoot']));
   });
 
   it('names nothing bound with a dash', () => {
@@ -124,7 +126,9 @@ describe('bindings', () => {
   it('shouts the four surf calls on 1–4, the party and nice calls also on X and B, clashing with nothing', () => {
     expect(heldActions(new Set(['Digit1', 'Digit2', 'Digit3', 'Digit4']), [], DEFAULT_BINDINGS))
       .toEqual(new Set(['callLeft', 'callRight', 'callParty', 'callNice']));
-    expect(heldActions(new Set(), [pad([2, 1])], DEFAULT_BINDINGS)).toEqual(new Set(['callParty', 'callNice']));
+    // X is the back foot's too (`?backFoot=press`): the one that counts is settled in `Controls`.
+    expect(heldActions(new Set(), [pad([2, 1])], DEFAULT_BINDINGS)).toEqual(new Set(['callParty', 'callNice', 'backFoot']));
+    expect(heldActions(new Set(), [pad([2, 1])], DEFAULT_BINDINGS, new Set([2]))).toEqual(new Set(['callNice', 'backFoot']));
     expect(DEFAULT_BINDINGS.gamepad.callLeft).toEqual([]);
     expect(DEFAULT_BINDINGS.gamepad.callRight).toEqual([]);
     // R3 left the calls (duck-dive-l3) and is the camera's since the snap stance.
@@ -139,7 +143,8 @@ describe('bindings', () => {
     for (const a of ACTIONS) {
       for (const b of ACTIONS) {
         const live = ACTION_CONTEXT[a] === 'always' || ACTION_CONTEXT[b] === 'always' || ACTION_CONTEXT[a] === ACTION_CONTEXT[b];
-        if (a === b || !live) continue;
+        // The press of the back foot and the call share X on purpose (`overlap`): standing, with the press live, it is the press's alone.
+        if (a === b || !live || !overlap(a, b)) continue;
         const shared = DEFAULT_BINDINGS.gamepad[a].filter((button) => DEFAULT_BINDINGS.gamepad[b].includes(button));
         expect(shared, `${a} and ${b}`).toEqual([]);
       }

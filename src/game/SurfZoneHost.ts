@@ -98,7 +98,7 @@ export class LocalSurfZone extends SnapshotSampler implements SurfZoneHost {
     this.refresh();
   }
 
-  private pendingPress: { popUp: boolean; retry: boolean; place?: RideRequest['place']; frontPump?: boolean } = { popUp: false, retry: false };
+  private pendingPress: { popUp: boolean; retry: boolean; place?: RideRequest['place']; frontPump?: boolean; backFoot?: boolean } = { popUp: false, retry: false };
   /** Other boards' pushes waiting for the next step (spec N1). */
   private pendingReactions: number[] = [];
   readonly outstandingSteps = 0;
@@ -110,6 +110,8 @@ export class LocalSurfZone extends SnapshotSampler implements SurfZoneHost {
       this.pendingPress.place = input.place ?? this.pendingPress.place;
       // Step 3.9o: the front pump's press waits for a step like the pop-up's (only set once pressed, so a request without it is unchanged).
       if (input.frontPump || this.pendingPress.frontPump) this.pendingPress.frontPump = true;
+      // The back foot's button is held, but a press let go before a step has carried it waits for one too.
+      if (input.backFoot) this.pendingPress.backFoot = true;
     }
     if (reactions) for (let i = 0; i < reactions.length; i += 1) this.pendingReactions.push(reactions[i]);
     if (steps <= 0) return;

@@ -774,6 +774,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...legPaceSwitch(),
     // `?comeUp=quick`: letting go of the stick and the stance in a turn stands the surfer up, opt-in, to ride.
     ...comeUpSwitch(),
+    // `?backFoot=press`: the press of the back foot on a button (X and R5, Q), opt-in, to ride.
+    ...backFootSwitch(),
     // `?slipAim=loose|game|both`: the balance's slip — its cost relaxed, its aim at the game's, or both (step 3.6s),
     // opt-in, to ride.
     ...slipAimSwitch(),
@@ -2138,6 +2140,20 @@ export function legPaceSwitch(search?: string): { legPace?: 'feet' } {
  */
 export function comeUpSwitch(search?: string): { comeUp?: 'quick' } {
   return devParam('comeUp', search)?.trim() === 'quick' ? { comeUp: 'quick' } : {};
+}
+
+/**
+ * The `?backFoot=press` dev switch (`SurfZoneConfig.backFoot`; `docs/research/stability/water-picture/BRIEF-8.md`): the press of the back foot on a button (pad X and R5,
+ * key Q), held up to a second, starts a turn about 0.3 s sooner, and its row is on the Controls screen. Only the one value, as written; anything else, no such button.
+ * Nothing without `?comeUp=quick` and `?waterPicture=plan|face`, and nothing on the default rider.
+ */
+export function backFootSwitch(search?: string): { backFoot?: 'press' } {
+  return devParam('backFoot', search)?.trim() === 'press' ? { backFoot: 'press' } : {};
+}
+
+/** Whether the press of the back foot does anything in a sea of this config (as `AttachedRider` asks for it): then its buttons are its own while the surfer stands. Online rooms pin it off. */
+export function backFootLive(config: Pick<SurfZoneConfig, 'backFoot' | 'comeUp' | 'waterPicture' | 'rider'> | undefined): boolean {
+  return config?.backFoot === 'press' && config.comeUp === 'quick' && (config.waterPicture === 'plan' || config.waterPicture === 'face') && config.rider === 'new';
 }
 
 /**

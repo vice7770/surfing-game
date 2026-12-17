@@ -1,4 +1,4 @@
-import { buttonLabel, keyLabel, type Action } from '../game/Bindings';
+import { buttonLabel, keyLabel, shownInputs, type Action } from '../game/Bindings';
 import type { Controls } from '../game/Controls';
 import type { SteamControllerDriver } from '../game/steam/SteamControllerDriver';
 import { stickOf } from '../game/Sticks';
@@ -58,7 +58,7 @@ import { createBeachScreen } from './BeachScreen';
 import { createSurferCard } from './SurferCard';
 import { SurferPreview } from '../scene/character/SurferPreview';
 import { oncePerFlight } from './oncePerFlight';
-import { webGpuAvailable } from '../game/PhysicalMode';
+import { backFootSwitch, webGpuAvailable } from '../game/PhysicalMode';
 import { onlineUrl } from '../net/NetClient';
 import { OnlineController, type OnlineIntent } from '../net/OnlineController';
 import type { OnlinePhase } from '../game/OnlinePlay';
@@ -123,6 +123,8 @@ export interface GameHost {
   readonly rideStatus: SurfZoneStatus['ride'] | undefined;
   /** Whether the running ride is the new surfer (`?rider=new`; never online): the balance bar's rule and tick. */
   readonly newRider?: boolean;
+  /** Whether the press of the back foot is live on the running ride (`?backFoot=press`). */
+  readonly backFootLive?: boolean;
   readonly rideFrame: RideFrame | undefined;
   readonly viewName: string;
   setPaused(paused: boolean): void;
@@ -563,7 +565,7 @@ export class App {
     if (id === 'settings') {
       const screen = createSettingsScreen({
         store: this.settings,
-        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, frontPump: ['on', 'legs'].includes(devParam('frontPump')?.trim().toLowerCase() ?? '') }),
+        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, frontPump: ['on', 'legs'].includes(devParam('frontPump')?.trim().toLowerCase() ?? ''), backFoot: backFootSwitch().backFoot !== undefined }),
         onSteamConnect: () => void this.steam?.request(),
         ...(this.steam ? { external: (listener: () => void) => this.steam!.onChange(listener) } : {}),
         onBack: () => this.back(),
@@ -932,7 +934,9 @@ export class App {
     const { bindings } = this.settings.value.controls;
     const pad = this.controls.lastDevice === 'gamepad';
     const kind = this.controls.lastPadKind;
-    const label = (action: Action) => (pad ? buttonLabel(bindings.gamepad[action][0], kind) : keyLabel(bindings.keyboard[action][0]));
+    // With the press of the back foot live, Snap has no word for the key they share (`shownInputs`).
+    const first = (device: 'keyboard' | 'gamepad', action: Action) => shownInputs(bindings, device, action, this.game.backFootLive === true)[0];
+    const label = (action: Action) => (pad ? buttonLabel(first('gamepad', action) as number | undefined, kind) : keyLabel(first('keyboard', action) as string | undefined));
     const trimStick = t(stickOf('trimForward', this.settings.value.controls) === 'right' ? 'hud.rightStick' : 'hud.stick');
     const keys = id === 'lean' ? (pad ? t('hud.stick') : `${label('steerLeft')} ${label('steerRight')}`)
       : id === 'trim' ? (pad ? trimStick : `${label('trimForward')} ${label('trimBack')}`)
@@ -953,7 +957,7 @@ export class App {
       return key ? t(key) : '—';
     }
     const { bindings } = this.settings.value.controls;
-    if (this.controls.lastDevice !== 'gamepad') return keyLabel(bindings.keyboard[action][0]);
+    if (this.controls.lastDevice !== 'gamepad') return keyLabel(shownInputs(bindings, 'keyboard', action, this.game.backFootLive === true)[0] as string | undefined);
     const stick = stickOf(action, this.settings.value.controls);
     if (stick) return t(stick === 'right' ? 'hud.rightStick' : 'hud.stick');
     return buttonLabel(bindings.gamepad[action][0], this.controls.lastPadKind);

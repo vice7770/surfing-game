@@ -4,7 +4,7 @@
  * standard mapping. Escape and Start always pause and cannot be rebound.
  */
 export const ACTIONS = [
-  'paddle', 'popUp', 'steerLeft', 'steerRight', 'trimForward', 'trimBack', 'crouch', 'compress', 'snap', 'hand', 'duckDive', 'frontPump', 'retry', 'camera', 'mute',
+  'paddle', 'popUp', 'steerLeft', 'steerRight', 'trimForward', 'trimBack', 'crouch', 'compress', 'snap', 'hand', 'duckDive', 'frontPump', 'backFoot', 'retry', 'camera', 'mute',
   'callLeft', 'callRight', 'callParty', 'callNice', 'pause',
 ] as const;
 export type Action = (typeof ACTIONS)[number];
@@ -19,16 +19,35 @@ export type Action = (typeof ACTIONS)[number];
 export type ActionContext = 'prone' | 'standing' | 'always';
 export const ACTION_CONTEXT: Record<Action, ActionContext> = {
   paddle: 'prone', popUp: 'always', steerLeft: 'always', steerRight: 'always',
-  trimForward: 'standing', trimBack: 'standing', crouch: 'standing', compress: 'standing', snap: 'standing', hand: 'standing', duckDive: 'prone', frontPump: 'standing',
+  trimForward: 'standing', trimBack: 'standing', crouch: 'standing', compress: 'standing', snap: 'standing', hand: 'standing', duckDive: 'prone', frontPump: 'standing', backFoot: 'standing',
   retry: 'always', camera: 'always', mute: 'always', pause: 'always',
   callLeft: 'always', callRight: 'always', callParty: 'always', callNice: 'always',
 };
 
+/**
+ * The press of the back foot (`?backFoot=press`; `docs/research/stability/water-picture/BRIEF-8.md`) shares inputs with these two: while it is live and the surfer stands, an input of
+ * its own does nothing else (`heldActions`' `taken`). X calls "Party wave!" lying down and waiting; Q is Snap's whenever the press isn't live, so no save changes with the switch.
+ */
+const sharesWithBackFoot = (a: Action, b: Action): boolean => {
+  const other = a === 'backFoot' ? b : b === 'backFoot' ? a : undefined;
+  return other === 'callParty' || other === 'snap';
+};
+
 /** Whether two actions can be live at once, and so must not share an input. */
 export function overlap(a: Action, b: Action): boolean {
+  if (sharesWithBackFoot(a, b)) return false;
   const first = ACTION_CONTEXT[a];
   const second = ACTION_CONTEXT[b];
   return first === 'always' || second === 'always' || first === second;
+}
+
+/** The one input Snap and the back foot share; any other that Snap has is the player's own choice for it, and stays Snap's alone. */
+const SHARED_WITH_SNAP = 'KeyQ';
+
+/** Whether `input` can't be bound to both actions. */
+function clash(a: Action, b: Action, input: string | number): boolean {
+  if (overlap(a, b)) return true;
+  return input !== SHARED_WITH_SNAP && ((a === 'backFoot' && b === 'snap') || (a === 'snap' && b === 'backFoot'));
 }
 
 /** Actions the player may rebind: all but pause. */
@@ -57,6 +76,8 @@ export const DEFAULT_BINDINGS: Bindings = {
     duckDive: ['KeyS', 'ArrowDown'],
     // The front pump (step 3.9o, `?frontPump=on`): F was free. It does nothing without the switch.
     frontPump: ['KeyF'],
+    // The press of the back foot (`?backFoot=press`), held, on Snap's Q: Snap's without the switch, the press's alone with it (`overlap`).
+    backFoot: ['KeyQ'],
     retry: ['KeyR'],
     camera: ['KeyC'],
     mute: ['KeyM'],
@@ -85,6 +106,8 @@ export const DEFAULT_BINDINGS: Bindings = {
     duckDive: [10, 13],
     // The front pump (step 3.9o, `?frontPump=on`; his "Yes, L3", 2026-12-09): L3 standing, as it duck-dives lying down. Nothing without the switch.
     frontPump: [10],
+    // The press of the back foot (`?backFoot=press`; the owner, 2026-12-17): X, the party call's whenever he isn't standing, and R5. Nothing without the switch.
+    backFoot: [2, 20],
     retry: [3],
     camera: [11],
     mute: [8],
@@ -140,12 +163,13 @@ export function readPads(source: () => ArrayLike<Gamepad | null> = () => globalT
   return pads;
 }
 
-/** The actions held down on the keyboard and on any gamepad. */
-export function heldActions(keys: ReadonlySet<string>, pads: readonly PadState[], bindings: Bindings): Set<Action> {
+/** The actions held down on the keyboard and on any gamepad. An input in `taken` is the back foot's alone and holds no other action (`Controls`). */
+export function heldActions(keys: ReadonlySet<string>, pads: readonly PadState[], bindings: Bindings, taken?: ReadonlySet<string | number>): Set<Action> {
   const held = new Set<Action>();
   for (const action of ACTIONS) {
-    if (bindings.keyboard[action].some((code) => keys.has(code))
-      || pads.some((pad) => bindings.gamepad[action].some((button) => pad.buttons[button]))) {
+    const free = (input: string | number) => !taken?.has(input) || action === 'backFoot';
+    if (bindings.keyboard[action].some((code) => keys.has(code) && free(code))
+      || pads.some((pad) => bindings.gamepad[action].some((button) => pad.buttons[button] && free(button)))) {
       held.add(action);
     }
   }
@@ -160,40 +184,72 @@ export function padValue(pads: readonly PadState[], button: number | undefined):
   return Math.min(1, Math.max(0, value));
 }
 
+/** `action`'s inputs on `device` less those another action live in the same context holds (an action new to a saved table). */
+export function freeInputs(bindings: Bindings, device: 'keyboard' | 'gamepad', action: Action): (string | number)[] {
+  const table = bindings[device] as Record<Action, (string | number)[]>;
+  return table[action].filter((input) => !ACTIONS.some((other) => other !== action && clash(action, other, input) && table[other].includes(input)));
+}
+
+/** `action`'s inputs as the player sees them. With the press of the back foot on (`backFoot`), a key that Snap shares with it shows as the press's alone; its slot stays empty. */
+export function shownInputs(bindings: Bindings, device: 'keyboard' | 'gamepad', action: Action, backFoot: boolean): (string | number | undefined)[] {
+  const table = bindings[device] as Record<Action, (string | number)[]>;
+  if (!backFoot || action !== 'snap') return table[action];
+  return table.snap.map((input) => (table.backFoot.includes(input) ? undefined : input));
+}
+
 /**
  * Bind `input` to `action`'s `slot`. An input another action live in the same
  * context holds is swapped: that action gets this slot's previous input in its
  * place, so no input does two things at once. Refused (the same object returned)
  * for pause, Escape and Start, and when the swap would leave the other action with
- * nothing bound.
+ * nothing bound. `backFoot`: the press of the back foot is on, so the player sees its inputs; without it, what the back foot
+ * holds gives way to any other action and stops none.
  */
-/** `action`'s inputs on `device` less those another action live in the same context holds (an action new to a saved table). */
-export function freeInputs(bindings: Bindings, device: 'keyboard' | 'gamepad', action: Action): (string | number)[] {
-  const table = bindings[device] as Record<Action, (string | number)[]>;
-  return table[action].filter((input) => !ACTIONS.some((other) => other !== action && overlap(action, other) && table[other].includes(input)));
-}
-
-export function rebind(bindings: Bindings, device: 'keyboard' | 'gamepad', action: Action, slot: 0 | 1, input: string | number): Bindings {
+export function rebind(bindings: Bindings, device: 'keyboard' | 'gamepad', action: Action, slot: 0 | 1, input: string | number, backFoot = false): Bindings {
   if (action === 'pause' || input === (device === 'keyboard' ? RESERVED_KEY : RESERVED_BUTTON)) return bindings;
   const table = bindings[device] as Record<Action, (string | number)[]>;
+  // With the press on, an input of Snap's that the back foot has too shows as the back foot's alone: Snap can take it from there, and has none to give in its place.
+  const takesBack = backFoot && action === 'snap' && table.backFoot.includes(input);
   const previous = table[action][slot];
-  if (previous === input) return bindings;
+  if (previous === input && !takesBack) return bindings;
+  const given = backFoot && action === 'snap' && table.backFoot.includes(previous) ? undefined : previous;
   const next: Record<Action, (string | number)[]> = { ...table };
   const own = [...table[action]];
   const ownIndex = own.indexOf(input);
   if (ownIndex >= 0) own[ownIndex] = previous as string | number;
   own[slot] = input;
   next[action] = own.filter((value) => value !== undefined);
-  const holder = ACTIONS.find((other) => other !== action && overlap(action, other) && table[other].includes(input));
+  const others = ACTIONS.filter((other) => other !== action && other !== 'backFoot');
+  const holder = others.find((other) => clash(action, other, input) && table[other].includes(input));
   if (holder) {
     const theirs = [...table[holder]];
     const index = theirs.indexOf(input);
-    if (previous !== undefined) theirs[index] = previous;
+    // What the back foot gives away may still be the call's or Snap's, and then it isn't free for another.
+    const kept = action === 'backFoot' && others.some((other) => other !== holder && next[other].includes(given as string | number) && clash(holder, other, given as string | number));
+    if (given !== undefined && !kept) theirs[index] = given;
     else theirs.splice(index, 1);
     if (theirs.length === 0) return bindings;
     next[holder] = theirs;
   }
+  if (action !== 'backFoot') {
+    const feet = footFollows(table, next, action, input, previous, given, takesBack);
+    if (backFoot && feet.length === 0 && table.backFoot.length > 0) return bindings;
+    if (feet !== table.backFoot) next.backFoot = feet;
+  }
   return { ...bindings, [device]: next };
+}
+
+/** The back foot's inputs after another action took `input` and gave `given` away (`previous` is what its slot held): it gives way, and goes along where the call or Snap, which shared the input with it, went. */
+function footFollows(table: Record<Action, (string | number)[]>, next: Record<Action, (string | number)[]>, action: Action, input: string | number, previous: string | number | undefined, given: string | number | undefined, takesBack: boolean): (string | number)[] {
+  const feet = table.backFoot;
+  const shared = feet.includes(input) && table.snap.includes(input);
+  const taken = (value: string | number) => ACTIONS.some((other) => other !== 'backFoot' && next[other].includes(value) && clash('backFoot', other, value) && !(other === 'snap' && shared && action !== 'snap'));
+  if (feet.includes(input) && (takesBack || clash(action, 'backFoot', input))) {
+    const instead = given === undefined || given === input || feet.includes(given) || taken(given) ? [] : [given];
+    return feet.flatMap((own) => (own === input ? instead : [own]));
+  }
+  // What the action gave away went to an action that can't share it with the back foot.
+  return previous !== undefined && feet.includes(previous) && taken(previous) ? feet.filter((own) => own !== previous) : feet;
 }
 
 const ARROWS: Record<string, string> = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' };

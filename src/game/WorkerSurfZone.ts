@@ -90,6 +90,9 @@ export class WorkerSurfZone extends SnapshotSampler implements SurfZoneHost {
   private readonly maxBatchSteps: number;
   /** Held controls from the latest request; presses (pop-up, retry) kept until an advance carries them. */
   private input: RideRequest = { paddle: false, popUp: false, steer: 0, retry: false };
+  /** The back foot's button: down on the latest request, and pressed since the last advance. */
+  private footDown = false;
+  private footPressed = false;
   private disposed = false;
   private exports = 0;
   private readonly exporting = new Map<number, (sea: { bytes: Uint8Array; deflated: boolean }) => void>();
@@ -144,6 +147,10 @@ export class WorkerSurfZone extends SnapshotSampler implements SurfZoneHost {
       // Step 3.9o: the front pump's press is kept until an advance carries it, as the pop-up's (the field only when pressed).
       const frontPump = Boolean(this.input.frontPump || input.frontPump);
       this.input = { ...input, popUp: this.input.popUp || input.popUp, retry: this.input.retry || input.retry, place: input.place ?? this.input.place, ...(frontPump ? { frontPump } : {}) };
+      // The back foot's button is held: the latest word counts, but a press let go before an advance has carried it goes with the next one.
+      this.footDown = Boolean(input.backFoot);
+      this.footPressed ||= this.footDown;
+      if (this.footPressed) this.input.backFoot = true;
     }
     if (steps <= 0 || this.disposed) return;
     this.pending = Math.min(this.maxQueuedSteps, this.pending + steps);
@@ -198,8 +205,9 @@ export class WorkerSurfZone extends SnapshotSampler implements SurfZoneHost {
     const reactions = this.pendingReactions.length ? Float32Array.from(this.pendingReactions) : undefined;
     this.pendingReactions = [];
     const input = this.input;
-    const { frontPump: _sent, ...held } = input;
-    this.input = { ...held, popUp: false, retry: false, place: undefined };
+    const { frontPump: _sent, backFoot: _pressed, ...held } = input;
+    this.footPressed = this.footDown;
+    this.input = { ...held, popUp: false, retry: false, place: undefined, ...(this.footDown ? { backFoot: true } : {}) };
     this.port.postMessage({ type: 'advance', steps, buffers, input, ...(reactions ? { reactions } : {}) }, transferables(buffers));
   }
 }

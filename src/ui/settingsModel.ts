@@ -1,4 +1,4 @@
-import { REBINDABLE, buttonLabel, keyLabel, rebind, type Action, type PadKind } from '../game/Bindings';
+import { REBINDABLE, buttonLabel, keyLabel, rebind, shownInputs, type Action, type PadKind } from '../game/Bindings';
 import { NEXT_WAVE_FIELDS, withAdvanced, withPreset } from '../game/Graphics';
 import type { AdvancedGraphics, GameSettings, GraphicsPreset, SettingsTab } from '../game/Settings';
 import { MAX_DEADZONE } from '../game/Sticks';
@@ -25,6 +25,8 @@ export interface SettingsContext {
   padKind?: PadKind;
   /** Step 3.9o (`?frontPump=on`, or step 3.9p's `legs`): the front pump's rows are shown; without the switch the move does nothing and is not listed. */
   frontPump?: boolean;
+  /** `?backFoot=press`: the rows of the press of the back foot are shown, and a key that Snap shares with it shows there alone; without the switch it does nothing and is not listed. */
+  backFoot?: boolean;
 }
 
 const options = (prefix: string, values: readonly string[]): Option[] =>
@@ -91,16 +93,19 @@ function controlRows(settings: GameSettings, context: SettingsContext): Row[] {
   ];
   for (const action of REBINDABLE) {
     if (action === 'frontPump' && !context.frontPump) continue;
+    if (action === 'backFoot' && !context.backFoot) continue;
+    const keys = shownInputs(bindings, 'keyboard', action, context.backFoot ?? false) as (string | undefined)[];
+    const buttons = shownInputs(bindings, 'gamepad', action, context.backFoot ?? false) as (number | undefined)[];
     const label = t(`action.${action}` as StringKey);
     // The standing actions (P9) say what they do, as the key card; the camera, its stick swing.
     const helpKey = `action.${action}.help`;
     const help = helpKey in EN ? { help: t(helpKey as StringKey) } : {};
     for (const slot of [0, 1] as const) {
-      const code = bindings.keyboard[action][slot];
+      const code = keys[slot];
       rows.push({ kind: 'binding', id: `bind:keyboard:${action}:${slot}`, label, ...help, device: 'keyboard', action, slot, value: code ? keyLabel(code) : '—' });
     }
     for (const slot of [0, 1] as const) {
-      rows.push({ kind: 'binding', id: `bind:gamepad:${action}:${slot}`, label, ...help, device: 'gamepad', action, slot, value: buttonLabel(bindings.gamepad[action][slot], kind) });
+      rows.push({ kind: 'binding', id: `bind:gamepad:${action}:${slot}`, label, ...help, device: 'gamepad', action, slot, value: buttonLabel(buttons[slot], kind) });
     }
   }
   rows.push({ kind: 'choice', id: 'handedness', label: t('settings.handedness'), value: handedness, options: options('settings.hand', ['right', 'left']) });
@@ -153,7 +158,7 @@ const AUDIO = new Set(['master', 'sea', 'board', 'ui', 'muteInBackground']);
 const CONTROLS = new Set(['handedness', 'trimStick', 'stickResponse', 'deadzoneSteam', 'deadzoneGamepad']);
 
 /** The store update a row's new value makes, or undefined when refused (a reserved key) or not a setting (Re-detect). */
-export function applyRow(settings: GameSettings, id: string, value: string | number | boolean): { tab: SettingsTab; patch: object } | undefined {
+export function applyRow(settings: GameSettings, id: string, value: string | number | boolean, context: Pick<SettingsContext, 'backFoot'> = {}): { tab: SettingsTab; patch: object } | undefined {
   if (GAMEPLAY.has(id)) return { tab: 'gameplay', patch: { [id]: value } };
   if (ACCESSIBILITY.has(id)) return { tab: 'accessibility', patch: { [id]: value } };
   if (AUDIO.has(id)) return { tab: 'audio', patch: { [id]: value } };
@@ -170,7 +175,7 @@ export function applyRow(settings: GameSettings, id: string, value: string | num
   if (binding) {
     const [, device, action, slot] = binding;
     const current = settings.controls.bindings;
-    const next = rebind(current, device as 'keyboard' | 'gamepad', action as Action, Number(slot) as 0 | 1, value as string | number);
+    const next = rebind(current, device as 'keyboard' | 'gamepad', action as Action, Number(slot) as 0 | 1, value as string | number, context.backFoot);
     return next === current ? undefined : { tab: 'controls', patch: { bindings: next } };
   }
   return undefined;

@@ -37,6 +37,8 @@ export interface ControlEnvironment {
   stick?: () => StickSettings;
   /** 'old': the stance keys' ramps cross-fade when one takes over from another, as before stance-handover (`stanceHandoverSwitch`). */
   stanceHandover?: 'old';
+  /** Whether the press of the back foot is live on this ride (`?backFoot=press`, `backFootLive`); never without. */
+  backFoot?: () => boolean;
 }
 
 /**
@@ -95,6 +97,14 @@ export class Controls {
   private getUpRequested = false;
   /** Step 3.9o: the front pump pressed since the last ride request (taken standing only, `rideRequest`). */
   private frontPumpRequested = false;
+  /** `?backFoot=press`: the surfer stands, as the latest ride request said, so the back foot's inputs do nothing else (`takeFootInputs`). */
+  private footStands = false;
+  /** Its inputs pressed while they were its own. Each stays its own until it is let go, so one held through a fall isn't a call. */
+  private readonly footInputs = new Set<string | number>();
+  /** Pressed since the last ride request (a tap between two frames still counts); and held over from lying down, where X called: waits for a new press, as `compressStale`. */
+  private footTapped = false;
+  private footStale = false;
+  private readonly footLive: () => boolean;
   private active = true;
   /** The device the player last pressed something on, so hints can name its keys or buttons. */
   lastDevice: 'keyboard' | 'gamepad' = 'keyboard';
@@ -114,10 +124,12 @@ export class Controls {
     this.pads = environment.pads ?? (() => readPads());
     this.stick = environment.stick ?? (() => DEFAULT_STICK);
     this.handover = environment.stanceHandover !== 'old';
+    this.footLive = environment.backFoot ?? (() => false);
     target.addEventListener('keydown', (event) => this.keyDown(event as KeyboardEvent));
     target.addEventListener('keyup', (event) => {
       const { code } = event as KeyboardEvent;
       this.held.delete(code);
+      this.footInputs.delete(code);
       this.lineupKeys.delete(code);
     });
     target.addEventListener('blur', () => this.release());
@@ -182,7 +194,10 @@ export class Controls {
    * body turns with the ride by itself.
    */
   rideRequest(dt: number, standing: boolean): RideInput {
-    const keys = this.active ? heldActions(this.held, [], this.bindings()) : new Set<Action>();
+    const footLive = this.footLive();
+    this.footStands = standing && footLive;
+    this.takeFootInputs(this.held);
+    const keys = this.active ? heldActions(this.held, [], this.bindings(), this.footInputs) : new Set<Action>();
     const has = (action: Action) => this.active && (keys.has(action) || this.padHeld.has(action));
     const touch = (held: boolean) => this.active && held;
     const steerKeys = Number(has('steerRight') || touch(this.touchRight)) - Number(has('steerLeft') || touch(this.touchLeft));
@@ -235,6 +250,12 @@ export class Controls {
     // Step 3.9o: the front pump's press, once, standing only (L3 duck-dives lying down); the field only on a press.
     const frontPump = standing && this.active && this.frontPumpRequested;
     this.frontPumpRequested = false;
+    // `?backFoot=press`: held, from a press made standing; the field only with it.
+    const footHeld = has('backFoot');
+    if (!standing) this.footStale = footHeld;
+    else if (!footHeld) this.footStale = false;
+    const backFoot = this.footStands && this.active && !this.footStale && (footHeld || this.footTapped);
+    this.footTapped = false;
     this.lastRequest = {
       paddle,
       sprint: this.sprintPress.update(paddle, dt),
@@ -250,6 +271,7 @@ export class Controls {
       duckDive: standing ? 0 : pad && this.padDuckValue > 0 ? this.padDuckValue : duck,
       reel: !standing && has('popUp'),
       ...(frontPump ? { frontPump: true } : {}),
+      ...(backFoot ? { backFoot: true } : {}),
     };
     return this.lastRequest;
   }
@@ -350,7 +372,9 @@ export class Controls {
   /** Read the gamepads once a frame: new presses fire, held buttons are kept, and the pad touched last drives the sticks. */
   poll(): void {
     const pads = this.freshPads(this.pads());
-    const now = heldActions(new Set(), pads, this.bindings());
+    for (const input of this.footInputs) if (typeof input === 'number' && !pads.some((pad) => pad.buttons[input])) this.footInputs.delete(input);
+    this.takeFootInputs(undefined, pads);
+    const now = heldActions(new Set(), pads, this.bindings(), this.footInputs);
     this.driving = drivingPad(pads, this.driving);
     const pad = pads.find((pad, index) => padKey(pad, index) === this.driving);
     this.connectedPadKind = pad?.kind;
@@ -360,6 +384,8 @@ export class Controls {
     }
     if (this.active) {
       for (const action of now) if (!this.padPrevious.has(action)) this.press(action);
+      // Whoever just called with the back foot's button, and stands by the time the ride asks, hasn't pressed the back foot.
+      if (now.has('callParty') && !this.padPrevious.has('callParty') && now.has('backFoot')) this.footStale = true;
       this.padHeld = now;
       const settings = this.stick();
       const sticks = padSticks(pad, settings);
@@ -387,7 +413,7 @@ export class Controls {
    * counts as nothing (the Steam Controller reports raw travel, and a few hundredths once compressed a little).
    */
   private padTravel(pads: readonly PadState[], action: Action): number {
-    const value = Math.max(0, ...this.bindings().gamepad[action].map((button) => padValue(pads, button)));
+    const value = Math.max(0, ...this.bindings().gamepad[action].map((button) => (action !== 'backFoot' && this.footInputs.has(button) ? 0 : padValue(pads, button))));
     return value < TRIGGER_REST ? 0 : value;
   }
 
@@ -397,7 +423,8 @@ export class Controls {
     if (tag && EDITABLE.has(tag) && !this.bindings().keyboard.pause.includes(event.code)) return;
     this.lastDevice = 'keyboard';
     if (!this.active) return;
-    const actions = heldActions(new Set([event.code]), [], this.bindings());
+    this.takeFootInputs(new Set([event.code]));
+    const actions = heldActions(new Set([event.code]), [], this.bindings(), this.footInputs);
     if (actions.size > 0 || event.code === 'Space') event.preventDefault();
     // A held key can keep auto-repeating after its original press was cleared by a restart.
     if (event.repeat && this.lineupKeys.has(event.code)) return;
@@ -406,9 +433,21 @@ export class Controls {
     this.held.add(event.code);
   }
 
+  /** `?backFoot=press`: while the surfer stands, an input of the back foot's that is down is the back foot's alone until it is let go. Without the press live, nothing. */
+  private takeFootInputs(codes?: ReadonlySet<string>, pads: readonly PadState[] = []): void {
+    if (!this.footStands) return;
+    const { keyboard, gamepad } = this.bindings();
+    for (const code of keyboard.backFoot) if (codes?.has(code)) this.footInputs.add(code);
+    for (const button of gamepad.backFoot) if (pads.some((pad) => pad.buttons[button])) this.footInputs.add(button);
+  }
+
   private press(action: Action): void {
     if (action === 'popUp') this.getUpRequested = true;
     else if (action === 'frontPump') this.frontPumpRequested = true;
+    else if (action === 'backFoot') {
+      this.footTapped = this.footStands;
+      if (this.footStands) this.footStale = false;
+    }
     else if (action === 'retry') this.handlers.retry();
     else if (action === 'camera') this.handlers.camera();
     else if (action === 'pause') this.handlers.pause();
@@ -439,6 +478,9 @@ export class Controls {
     this.beachTouch.clear();
     this.getUpRequested = false;
     this.frontPumpRequested = false;
+    this.footTapped = false;
+    // Keys come back with a new press; a pad's buttons are read every frame (`poll`).
+    for (const input of this.footInputs) if (typeof input === 'string') this.footInputs.delete(input);
   }
 
   private bindTouchButton(page: Document, id: string, setHeld: (held: boolean) => void): void {

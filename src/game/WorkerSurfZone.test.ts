@@ -545,6 +545,53 @@ describe('step 3.9o: the front pump\'s press on its way to the ride', () => {
     expect(runs.mock.calls[1][1]?.frontPump).toBeUndefined();
   });
 
+  // `?backFoot=press`: the button is held, so a press that begins and ends between two steps has to wait for one; a longer one goes with the button.
+  it('keeps a press of the back foot until a step carries it, and no longer', async () => {
+    const port = new ControlledPort();
+    const host = new WorkerSurfZone(config, port, { rider: true }, { maxBatchSteps: 2 });
+    port.deliverReady();
+    await host.ready;
+    const advances = () => port.requests.filter((request) => request.type === 'advance');
+    host.advance(1, idle);
+    host.advance(1, { ...idle, backFoot: true });
+    host.advance(0, { ...idle, steer: 0.4 });
+    port.completeAdvance();
+    expect(advances()[1].input).toMatchObject({ steer: 0.4, backFoot: true });
+    port.completeAdvance();
+    host.advance(1, idle);
+    expect(advances()[2].input?.backFoot).toBeFalsy();
+    port.completeAdvance();
+    for (let k = 0; k < 3; k += 1) {
+      host.advance(1, { ...idle, backFoot: true });
+      port.completeAdvance();
+    }
+    expect(advances().slice(3).map((request) => request.input?.backFoot)).toEqual([true, true, true]);
+    host.dispose();
+    const local = new LocalSurfZone(config, { rider: true });
+    await local.ready;
+    const runs = vi.spyOn(local.runner, 'advance');
+    local.advance(0, { ...idle, backFoot: true });
+    local.advance(1, idle);
+    local.advance(1, idle);
+    expect(runs.mock.calls.map(([, input]) => input?.backFoot ?? false)).toEqual([true, false]);
+  });
+
+  it('a batch holds the back foot down on every one of its steps', async () => {
+    const replies: SurfZoneReply[] = [];
+    const core = new SurfZoneWorkerCore((reply) => replies.push(reply));
+    await core.handle({ type: 'start', config, options: { rider: true } });
+    const ready = replies[0];
+    if (ready.type !== 'ready') throw new Error('expected ready');
+    const runner = (core as unknown as { runner: SurfZoneRunner }).runner;
+    const steps = vi.spyOn(runner.session!, 'step');
+    const { status: _status, ...buffers } = ready.snapshot;
+    await core.handle({ type: 'advance', steps: 3, buffers, input: { ...idle, backFoot: true } });
+    expect(steps.mock.calls.map(([, , request]) => request.backFoot)).toEqual([true, true, true]);
+    steps.mockClear();
+    await core.handle({ type: 'advance', steps: 2, buffers, input: idle });
+    expect(steps.mock.calls.map(([, , request]) => 'backFoot' in request)).toEqual([false, false]);
+  });
+
   it('a batch carries the press to the ride on its first step only, as the pop-up', async () => {
     const replies: SurfZoneReply[] = [];
     const core = new SurfZoneWorkerCore((reply) => replies.push(reply));
