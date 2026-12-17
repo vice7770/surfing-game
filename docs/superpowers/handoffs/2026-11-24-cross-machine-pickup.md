@@ -5,6 +5,15 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-17, 00:02 UTC (the orchestration): two cures are ready on the bench and ordered as switches, the quicker turn back and legs that wait for the feet.** Nothing in the owner's build changes (376a5dcd).
+  - **Order 6** (`claude/face-push` f21e4aa5, `docs/research/stability/water-picture/BRIEF-6.md`, Opus high) is with the surfer track. A, `?waterPicture=face`: the next balance plus the push of the face. B, `?legPace=feet`: the legs fold and rise no faster than the feet can bear. Each is off by default and stands
+    alone. The evidence is `claude/measured-answer` 7b9d3316, measured/README.md sections 28 to 30.
+  - **The turn back on the face** (38 starts on five recordings): the body turns 37° in its first second instead of 21, 7 of 76 rides fall off balance in it instead of 13. It doesn't come round more often, because more run out of speed near the top. The other rides stay as they are.
+  - **Compress pressed or let go in a hard turn throws the surfer, and the next balance made it worse.** Crouch held, R2 let go for 0.3 s and pressed again early in the turn: 7 of 32 down within 1.2 s in the game now, 23 of 32 with the next balance, 4 of 32 in both with the new legs (3 and 2 without touching R2). The
+    owner's pump and the ordinary rides stay the same; standing up in the hardest part of a turn takes 0.72 s instead of 0.55.
+  - **So the advice on the next balance has changed:** wait for B before it goes into the owner's game. The question of 20:07 is still open, and the owner decides.
+  - **The movement score, second run** (`claude/move-score` 7a51321e): 1 of 22 numbers match the real surfer in the game now, 2 of 22 with the next balance.
+  - **Open with the owner:** the second round on the back-foot action (seven answers of mine to agree with, sent at 22:39), and the next balance. Codex on the legs, word for word, is in the consult log (`claude/the-record` 610b9eb1).
 - **Status, 2026-12-16, 22:35 UTC (the orchestration): the owner has answered the first eight questions about "weight on the back foot"; a second, short round is out.** Nothing in the owner's build changes (376a5dcd), and nothing is built for it yet.
   - **Settled** (about 22:32 UTC, direct; handoff item 22, [`movement-gaps.md`](../../research/movement-gaps.md) section 5): it goes on B or X, not on R1, which is for stances; it works in any stance; held it lasts a second at most; the stick gives the side and the force; letting go returns to the right
     stick's trim; standing up tall with the nose up the wave is built first; R1 stays until the owner has tried the new action as a switch.

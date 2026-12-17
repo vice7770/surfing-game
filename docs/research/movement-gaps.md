@@ -1,6 +1,6 @@
 # The movements the game is missing
 
-*Claude (Opus 5.5), coordinator, 2026-12-16, 22:07 UTC; the owner's first answers added at 22:35. For later work: nothing here is built. The owner's
+*Claude (Opus 5.5), coordinator, 2026-12-16, 22:07 UTC; the owner's first answers added at 22:35; the pump's press and the movement score on 2026-12-17, 00:02. For later work: nothing of the action is built. The owner's
 requirements for the new action (section 5) are nearly settled; until they say that we agree on all of it, nothing is started.*
 
 This is a living page. It says what a real surfer does, what the game does today, and what is missing between the two. Update it when a gap is closed,
@@ -71,6 +71,8 @@ balance, a switch on `claude/planned-lean` 6fa61c1fc. Bench numbers are on the o
   go: of 72 rides 54 pass 100° and 38 pass 140°. **None is still up a second after 140°.** As they pass 100° the surfer still leans 39° into the wave, though the stick
   is already the other way, and the board spins on by itself at 110 to 150° a second (next).
 - Letting R2 go on the way up makes it worse: 15 → 7 of 36 rides then still come round to the other side at the top (next). Out of Compress the legs rise at 0.6 m/s at most, so half a second.
+- **Standing up in the middle of a hard turn** is slower than the real thing: 0.55 s from Compress to tall (the movement score: 0.70 s), in the filmed turns 0.2 to 0.3 s, and late in the turn. With the legs' rule of G9 it is 0.72 s there, with a ride or two
+  fewer lost to it. So the quick push has to come as the board climbs and the feet have load to spare, not earlier.
 - **Missing:** taking the lean off while the nose still comes round, with legs that push long, so the surfer is over the board when it points up.
 - **The test:** nose past 140° within 5 m of the crest at 4 m/s or more, and still up two seconds later, in at least half of the starts; the same with R2 let go.
 
@@ -131,8 +133,9 @@ Drawn only, no effect on the ride:
 ### G9. The pump
 
 - **The surfer:** clip 48, "LITTLE PUMP FOR SPEED".
-- **The game:** L2 held and R2 pulsed adds nothing: 0.0 to 0.12 m/s. And one quick pulse in the middle of a hard bottom turn now throws more surfers with the next balance: 16 of 31 down within 1.2 s against 3
-  without the pulse (5 of 31 now). Spreading that second press over 0.4 s or more brings it to 6.
+- **The game:** L2 held and R2 pulsed adds nothing: 0.0 to 0.12 m/s. And one quick pulse in the middle of a hard bottom turn throws the surfer, early in it most: 23 of 32 down within 1.2 s with the next balance, 7 of 32 now, 2 and 3 without the pulse.
+- **The cause of the throws is known and cured on the bench** (`claude/measured-answer` 7b9d3316, measured/README.md section 30). The legs fold and rise faster than the feet can bear, so the board's edge is let go. With legs that wait for the feet it is 4 of 32 both times, and the pump riding
+  straight is as it was. It is ordered as a switch (`?legPace=feet`, `claude/face-push`), not built yet. Why the pump gives no speed is still open.
 - **The test:** faster at the same height on the wave after three pulses, without L3.
 
 ### G10. The foam's push
@@ -140,6 +143,11 @@ Drawn only, no effect on the ride:
 - **The surfer:** at the end of clip 48 they come round in the foam and go on with it.
 - **The game:** in the rides of a steering surfer, strong foam from the side throws them in 18 of 21 hits. The wave's own roller pushes, the extra froth only brakes.
 - **The test:** first measure which way the foam pushes a board lying across it, then decide.
+
+### How far the whole game is from the real surfer
+
+The movement score (`claude/move-score` 7a51321e, 2026-12-16) rides the real moves and compares 22 numbers: 1 matches in the game now, 2 with the next balance. Its largest gaps are the ones above: a full-stick bottom turn in Compress brings the nose to 25° now and 38° next (real 90°), the turn
+back at the top takes 1.4 s (real 0.8), and the moves at the top still begin at the foot of the face.
 
 ## 5. The owner's requirements
 
