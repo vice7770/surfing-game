@@ -2,7 +2,7 @@
 
 *Claude (Opus 5.5), coordinator, 2026-12-16, 22:07 UTC; the owner's first answers added at 22:35; the pump's press and the movement score on 2026-12-17, 00:02. The owner agreed to
 all of the requirements (section 5) on 2026-12-17, at about 00:06. The first step, G1, is built as a switch and reviewed since 06:47 that day. The legs that wait for the feet (G9) are built
-as a switch since 02:41. The press itself (G2) is built as a switch since 08:34 and can be held for a whole second on the bench since 10:37: it starts a turn sooner, and it isn't a Snap or a stall yet. G1 and G9's legs are in the owner's game since 2026-12-17, about 10:41 ("Yes, both"); the press isn't.*
+as a switch since 02:41. The press itself (G2) is built as a switch since 08:34, with the nose rule since 12:26: it starts a turn sooner, and it isn't a Snap or a stall yet. It isn't ready for the owner: in Crouch and standing tall it throws the surfer when a turn down the wave starts with it (13:30 UTC). G1 and G9's legs are in the owner's game since 2026-12-17, about 10:41 ("Yes, both"); the press isn't.*
 
 This is a living page. It says what a real surfer does, what the game does today, and what is missing between the two. Update it when a gap is closed,
 when a number is measured again or when the owner decides something new.
@@ -102,7 +102,8 @@ balance, a switch on `claude/planned-lean` 6fa61c1fc. The owner's game of 2026-1
 - **At awkward moments** it cost rides as built, and doesn't with this rule (down three seconds after the stand, nothing pressed / as built / now): in each pulse of the owner's pump 8 / 36 / 8 of 36, right after the stand 24 / 41 / 24 of 108, five times a second 24 / 44 / 24 of 108. In the first 0.8 s after the stand the button does nothing yet; held on, it starts then. What is left: standing tall a press in the middle of a turn costs 5 to 7 of 54 rides, in Crouch one that begins 0.4 s before the stick 9 of 50.
 - **The back leg's own push** was tried with it (the legs stretched for 0.35 s in the turn): no further round, and more falls in Compress. A push of each leg by itself isn't in the body's model, which has one leg force shared between the feet.
 - **The test** (80 % on the back foot within 0.2 s of the press and back within 0.2 s of the release; the legs' depth unchanged by it; with the stick centred the board slows and does not turn): **partly passed.** The weight takes 0.3 to 0.5 s to get there (65 to 70 %) and 0.4 to 0.6 s to come home. Quicker moves threw the surfer. The depth is unchanged and the board doesn't turn. It hardly slows either (G3).
-- **Next:** order 8, the switch `?backFoot=press` on X, R5 and Q, is built (`claude/back-foot` b882689b). The nose rule goes in as order 8b (`docs/research/stability/water-picture/BRIEF-8b.md` on `claude/measured-answer`), and then it is shown to the owner.
+- **What is still wrong** (the surfer track, 2026-12-17, 13:30 UTC; `claude/recorded-sea` SEARCH.md section 55): all of the starts above are turns back after a climb. In a first turn, with the board straight down the wave, a press that comes with the stick throws the surfer in Crouch and standing tall. Down within 2 s: Crouch 9 → 32 of 50, standing tall 10 → 27 of 52, Compress 16 → 16 of 100. It does it 1, 1.5, 2 and 3 s after the stand, and 0.2 s before the stick is worse. From 0.6 s after the stick it costs nothing. The weight and the plan's free prices do it on top of the quick lean; the quick lean alone loses nobody there.
+- **Next:** the switch `?backFoot=press` on X, R5 and Q is built with the nose rule (`claude/back-foot` 4b026c8c5), and it rides as the bench does. It needs a rule for Crouch and standing tall before it is shown to the owner.
 
 ### G3. The stall
 
