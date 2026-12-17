@@ -209,3 +209,45 @@ balance in the game now and with `plan`. The first press takes as long as today,
 | B4 | A press of Compress riding straight, and the pump (S, T1 and P on Big 4 and 10, `on` and `plan`) | the time from standing tall and from Crouch to 90 % of the depth is today's within 0.05 s, every first press |
 | B5 | In the air | Compress pressed in a flight, and a landing with it held: what the legs do with the rule and without it, in a line. A foot in the air has a margin of 0, so the rule starts no fold there |
 | 5.1b | The full stability report a third time, `&waterPicture=on&legPace=feet`, beside `&waterPicture=on` | counted and explained as the other two. The balance in the game now bends the knees itself when his weight nears the edge of his feet, which is when the rule allows no fold; nobody has ridden the two together but for the pulse, and the owner may take the legs' rule alone |
+
+## 8. Part C: one rule more, for `?standRise=gentle` (added 03:48 UTC, 2026-12-17)
+
+*Claude, the surfer track's coordinator (Opus 5.5). Parts A and B are accepted as they are at c951ecc1. The orchestration agreed to this part at 03:46 UTC; the next question to the owner waits for it.*
+
+**Why.** In order 5 `gentle` got the change-over to the old, 0.8 s rise as a stance folds the legs (`RISE_FOLD`). That was found and tested in Crouch. Under Compress on the straight, held wave it costs rides. Steering at once, with R2 down 0.1 to 0.3 s after the stand (the owner's own range), the next balance loses 11 of 82 starts in the first 2.4 s, and the game now 3. The push of the feet swings, and its second dip, 1.2 to 1.4 s after the stand, meets the full lean. With the gentle rise kept under Compress it is 4 of 82, and on ten other seas 14 → 6 of 166. `claude/recorded-sea`, SEARCH.md section 50 (d), has the rides.
+
+**The rule.** The gentle rise is kept as far as the stance asked for goes deeper than Crouch, and that is settled while the surfer still pushes up.
+
+```ts
+// updatePosture, the `gentle` branch, after w and wRate (both `let`); `riseDeep` is 0 when a rise begins
+const asked = Math.max(this.crouchShareAsked, clamp01(this.compressAsked));   // the deeper stance, a share of CROUCH_DEPTH; 0 in Snap
+const want = clamp01((asked - CROUCH_SHARE) / (1 - CROUCH_SHARE));            // 0 at Crouch's depth, 1 at full Compress
+let deepRate = 0;
+if (s < RISE_PUSH && this.riseDeep !== want) {                                // the first 0.36 s; afterwards it stays as it is
+  const next = riseDeep moved toward want by at most 10 a second (a named constant) times the step;
+  deepRate = (next - this.riseDeep) / step;
+  this.riseDeep = next;
+}
+wRate = wRate * (1 - this.riseDeep) - w * deepRate;
+w *= 1 - this.riseDeep;
+```
+
+- No switch of its own: it belongs to `?standRise=gentle`, which is off unless asked and in nobody's game. `slow` and today's rise stay as they are.
+- `riseDeep` goes to 0 where a rise begins and in `reset`, beside the phase's clock. My trial finds that out from the clock running back (`riseClock`); do it properly.
+- The drawn rise has no fold in it and needs no change.
+
+**The checks.**
+
+| | Check | It passes if |
+| --- | --- | --- |
+| R0 | No `standRise`, and `standRise=slow`: a few turns in Compress, Crouch and standing tall on Big 4 with the game's own arms | every ride as before, in every field |
+| R1 | The port beside the trial, R2 down at 0.1, 0.2, 0.3, 0.4 and 0.6 s on the four recordings of the straight wave with `plan`, and at 0.1, 0.2, 0.3 and 0.6 s with `face` | the same in every field. This is also the table the orchestration asks for on the finished code |
+| R2 | Crouch, standing tall and Snap with `plan` and `face`, before and after | the same in every field |
+| R3 | Mirrored feet; and during the rise: R2 five times a second, L2 and R2 in the same step, R1 with R2, R2 half way, a fall and a new stand in the middle of it | mirrored as C2; no bad number; the body's height without a jump (its speed from one step to the next within what `gentle` has today); a new stand begins at 0 |
+| R4 | One job of the full stability report with the package, `med:s2` | every ride the same in every field as in the coordinator's run by the trial's program, so that run stands for the finished code |
+
+**The package** the owner will be asked about: `&waterPicture=face&legPace=feet&standRise=gentle&balanceKnees=off&foamLayer=steady`.
+
+Unit tests for the Crouch's depth, for a press after the push and for the reset between two rises. Type-check, the physics folder's suite and `PhysicalMode`. A commit of its own on `claude/face-push`.
+
+**Don't tune anything.** If a check fails, stop and say so.
