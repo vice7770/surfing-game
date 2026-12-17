@@ -439,6 +439,14 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      light shove is answered at once (ruling 29 says 0.1 s late).
    - **What it doesn't settle:** main (not asked), the press of the back foot (`?backFoot=press`, still being built) and the
      steep part beside the foam.
+26. **The quicker lean into a turn is in the owner's game** (2026-12-17, about 18:51 UTC, direct in the orchestration's session).
+   - **The question and the answer:** "Put the quicker lean in your game?", "Yes, put it in", after a film of it beside the game.
+   - **What it settles:** the owner's address carries `leanIn=quick` (45 switches). The build is `claude/ride-look-legs` 3358c96f6,
+     served on 5193. In Compress the lean goes out twice as fast, in Crouch one and a half times, and standing tall as before.
+   - **What the owner was told with it:** the gain (Compress 79 instead of 45 of 376 turns up after 8 s, Crouch 47 instead of 33
+     of 188) and the cost (a two-second hold stalls sooner, the pump 33 instead of 36 of 268, two of the 70 fastest Crouch turns
+     thrown, the bar red for under a tenth of a second).
+   - **What it doesn't settle:** main (not asked), and the press of the back foot, which is in the build but switched off.
 
 ## Surfer track — where it actually is
 
