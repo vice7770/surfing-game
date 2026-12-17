@@ -23,7 +23,7 @@
  *           with it in the middle and between the two in between, in one smooth move of `pace` s (0.35); it starts once he leans `over` deg (2) to the stick's side, or, with the stick in the middle, once he leans less than `calm` deg (12).
  *           Let go, it comes back in `back` s (0.42 in a turn, 0.6 if the stick has stayed in the middle); a move begun is finished first. A press let go before it could start still makes the move, if it can within `late` s (0.4). While pressed or on its way: the picture is told `know` (0.5) of his place, the plan's quick
  *           prices on the board's turning are `loose` (0.06) of theirs, and the lean asked follows the stick `fast` times (3) as quickly
- *           (`lean`: at once, this many deg at full stick). `out`: with the stick let go while it is on, or within this many seconds after, he comes up out of the lean the quick way of section 31, whatever the stance.
+ *           (`most`: and goes no further than this, deg; `lean`: at once, this many deg at full stick). `out`: with the stick let go while it is on, or within this many seconds after, he comes up out of the lean the quick way of section 31, whatever the stance.
  *           `bent`: the whole move if he leans no more than the first when it begins, none from the second on, deg. `home`: in a turn the weight comes back by itself once the stick is let go
  * With `wait` the stick stays in the middle for that many seconds first, and the rows and `fell` count from then (99: a straight press, the stick never goes over; they count from the copy's first step).
  * The stick is full over from the copy's first step, or from `wait` on, until the nose, seen LOOK s ahead, is `until` deg off straight in; then it is let go for good.
@@ -70,7 +70,7 @@ export const smooth = (c: Curve | undefined, t: number): [number, number] => {
   return [c[c.length - 1][1], 0];
 };
 
-export interface Foot { at?: number; hold: number; far?: number; free?: number; pace?: number; over?: number; calm?: number; back?: number; late?: number; know?: number; loose?: number; fast?: number; out?: number; lean?: number; bent?: [number, number]; home?: boolean }
+export interface Foot { at?: number; hold: number; far?: number; free?: number; pace?: number; over?: number; calm?: number; back?: number; late?: number; know?: number; loose?: number; fast?: number; out?: number; lean?: number; bent?: [number, number]; home?: boolean; most?: number }
 /** The weight's move under `foot`: whether it has begun, whether the stick has been over in it, how much of it he makes, when it began, when the action was last on, where it is, m (− back), its pace and its push, where it goes, since when and for how long, and the polynomial that takes it there. */
 interface Shift { went: boolean; turned: boolean; share: number; began: number; last: number; x: number; v: number; a: number; goal: number; from: number; takes: number; c: number[] }
 export interface PressRide { press: Press; from: number; side: number; gone: boolean; rows: (number[] | null)[]; next: number; fell: number | null; moves?: number; stick: number; shift: Shift }
@@ -134,6 +134,7 @@ export function pressOn(p: PressRide, session: Any, since: number): void {
   if (c.water) c.water.loose = q.loose && t < (q.looseFor ?? 1) ? q.loose : undefined;
   if (c.water && foot) { const k = q.foot!.loose ?? 0.06; c.water.loose = [1, 1, 1, 1, k, k, k, k, 1, 1]; }
   rd.pressPace = foot ? q.foot!.fast ?? 3 : 1;
+  rd.pressMost = foot && q.foot!.most !== undefined ? q.foot!.most / D : undefined;
   if (foot) p.shift.last = t;
   rd.pressOut = q.foot?.out !== undefined && p.shift.last >= 0 && t <= p.shift.last + q.foot.out;
   if (c.water) {
