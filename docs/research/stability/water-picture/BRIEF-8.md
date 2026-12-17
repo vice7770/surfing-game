@@ -17,7 +17,7 @@ The owner wants one action in place of the held Snap: the weight goes to the bac
 | Crouch | 17 → 34° | 178 → 181 of 277 |
 | standing tall | 11 → 23° | 172 → 174 of 277 |
 
-The turn begins about 0.3 s sooner and goes no further. It isn't a Snap, and a straight press doesn't brake the board. Half a second is safe; held a whole second it throws a quarter to a half of the rides, and the owner knows ("held too long it may throw the surfer").
+The turn begins about 0.3 s sooner and goes no further. It isn't a Snap, and a straight press hardly slows the surfer. Half a second is safe; held a whole second it throws a quarter to a half of the rides, and the owner knows ("held too long it may throw the surfer").
 
 ## 2. What to build
 
@@ -31,10 +31,9 @@ held  = down and t < 1 s                       // a second at most; then the but
 over  = min(1, |steer|),  side = sign(steer),  lean = bank.angle toward that side, deg
 can   = over > 0.05 ?  lean ≥ 2  :  |lean| ≤ 12
 if not went and (held or t < 0.4) and can:     went = true; began = t; share = clamp((40 − |lean|)/30, 0, 1)
-goal  = went and (held or t < began + 0.35) ?  share · (0.30·(over − 1) − 0.15·over)  :  0        // m, − toward the tail
+goal  = went and (held or t < began + 0.35) ?  −0.15·share  :  0        // m, − toward the tail; the same wherever the stick is (section 5, note 7)
 if trim < 0: goal = min(0, goal − trim)                              // trim: where the right stick has the weight, m (− back, 0.063 at most); held back it adds nothing
 if over > 0.05: turned = true
-else if turned and goal < 0 and |lean| > 12:   goal = path.goal                                    // the stick let go in a turn: no further back yet
 if |goal − path.goal| > 0.02:                  a quintic from (x, v, a) to the goal at rest, in 0.35 s going back, in 0.42 s coming home if turned, else 0.6
 on    = held or path.goal < 0 or |x| > 0.005
 ```
@@ -99,6 +98,9 @@ The answer first: what passed, what did not, the counts, and the living docs' ed
    - A press of the back foot still held when the surfer falls isn't a call. `poll()` fires what is new against the frame before, so a call that comes alive with X down would fire.
 5. **Q without moving a saved layout.** Nothing has to go into the table of moves: `backFoot` is new to every save, so `sanitizeBindings` gives it X and R5 where they're free, once `overlap()` has its exception. Snap holds Q in every save, though. If the switch moved Q, a save made with it on could leave Snap without a key when it's off. So let the rule for X count for Q too: both actions hold Q in the table, and while the press is live, a key or button of the back foot's does nothing else as long as the surfer stands. Then no save changes with the switch. While the switch is on, the Controls screen shows Q for the back foot alone, and a player who binds Snap to a key of the back foot's gets it as today (the two swap). If that turns out worse in the code, do it your way and say why.
 6. **The base of the stability report is there:** order 7's full run with the package (`&comeUp=quick` on). You only ride the one with `&backFoot=press`.
+
+7. **A straight press takes 0.15 m, not 0.30** (2026-12-17, 07:16 UTC; the orchestration's decision, [measured/README.md](../recorded-sea/measured/README.md), section 32). Sections 1 and 2 above are changed for it. At 0.30 m the press throws surfers whose board already points along the wave: after climbs of 60 to 80°, held 0.4 s, 45, 39 and 34 of 77 are up two seconds later in Compress, Crouch and standing tall, against 58, 58 and 46 with nothing pressed. With 0.15 m it's 54, 54 and 46, and 52, 53 and 39 held for a second. ([SEARCH.md](https://github.com/vice7770/surfing-game/blob/claude/recorded-sea/docs/research/stability/recorded-sea/SEARCH.md), section 53.)
+   With one distance, the line that kept the weight where it was when the stick was let go in a turn has nothing left to do, so it's gone from the rule. `press.ts` here has the new rule as it stands; `"free": 0.3` in a press gives the old one.
 
 **One check more:**
 

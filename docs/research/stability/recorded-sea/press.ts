@@ -20,7 +20,7 @@
  *  - `lean` the lean asked, deg toward that side, in place of the stick's
  *  - `legs` how deep Compress is asked, 0–1, in place of the drive's
  *  - `trim` the right stick from the order on, −1 (full back, 0.063 m) to 1, in place of the drive's
- *  - `foot` the action as a rule instead of curves, as a button would give it: pressed `at` seconds (0) after the order and held for `hold` seconds (1 at most). His weight goes back `far` m (0.15) with the stick full over, `free` m (0.3)
+ *  - `foot` the action as a rule instead of curves, as a button would give it: pressed `at` seconds (0) after the order and held for `hold` seconds (1 at most). The weight goes back `far` m (0.15) with the stick full over, `free` m (0.15; until 2026-12-17, 07:16 UTC, 0.3)
  *           with it in the middle and between the two in between, in one smooth move of `pace` s (0.35); it starts once he leans `over` deg (2) to the stick's side, or, with the stick in the middle, once he leans less than `calm` deg (12).
  *           Let go, it comes back in `back` s (0.42 in a turn, 0.6 if the stick has stayed in the middle); a move begun is finished first. A press let go before it could start still makes the move, if it can within `late` s (0.4). While pressed or on its way: the picture is told `know` (0.5) of his place, the plan's quick
  *           prices on the board's turning are `loose` (0.06) of theirs, and the lean asked follows the stick `fast` times (3) as quickly
@@ -97,11 +97,11 @@ function footStep(p: PressRide, f: Foot, t: number, lean: number, trimmed = 0): 
   if (!w.went && on >= -1e-9 && on < Math.max(Math.min(1, f.hold), f.late ?? 0.4) && can) { w.went = true; w.began = t; }
   if (w.went && w.began === t && f.bent) w.share = Math.max(0, Math.min(1, (f.bent[1] - Math.abs(lean) * D) / (f.bent[1] - f.bent[0])));
   // A move begun is finished before it turns back.
-  let goal = w.went && (held || t < w.began + pace) ? w.share * ((f.free ?? 0.3) * (over - 1) - (f.far ?? 0.15) * over) : 0;
+  let goal = w.went && (held || t < w.began + pace) ? w.share * ((f.free ?? 0.15) * (over - 1) - (f.far ?? 0.15) * over) : 0;
   if (f.stay && trimmed < 0) goal = Math.min(0, goal - trimmed);
-  // The stick let go in the middle of a turn: he stays where he is until he is nearly upright, or comes home at once.
+  // With another distance for the stick in the middle (`free`): let go in a turn, the weight stays where it is until the surfer is nearly upright. `home`: it comes home at once.
   if (over > 0.05) w.turned = true;
-  else if (w.turned && goal < 0 && (f.home || Math.abs(lean) * D > (f.calm ?? 12))) goal = f.home ? 0 : w.goal;
+  else if (w.turned && goal < 0 && (f.home || (f.free !== undefined && Math.abs(lean) * D > (f.calm ?? 12)))) goal = f.home ? 0 : w.goal;
   if (w.went && Math.abs(goal - w.goal) > 0.02) {
     const T = goal < w.goal ? pace : f.back ?? (w.turned ? 0.42 : 0.6), d = goal - w.x - w.v * T - (w.a / 2) * T * T, dv = -w.v - w.a * T, da = -w.a;
     w.c = [w.x, w.v, w.a / 2, (10 * d) / T ** 3 - (4 * dv) / T ** 2 + da / (2 * T), (-15 * d) / T ** 4 + (7 * dv) / T ** 3 - da / T ** 2, (6 * d) / T ** 5 - (3 * dv) / T ** 4 + da / (2 * T ** 3)];
