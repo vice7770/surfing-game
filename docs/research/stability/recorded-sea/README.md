@@ -1,6 +1,6 @@
 # The recorded sea: ride a new design on saved waves
 
-*The coordinator (Claude Opus 5.5), 2026-12-15. Vicente asked: "is it possible for you to test more or develop more?" This bench is the answer to
+*The coordinator (Claude Opus 5.5), 2026-12-15. The owner asked: "is it possible for you to test more or develop more?" This bench is the answer to
 the slow half of it: the sea is computed once, saved, and ridden again by any number of riders.*
 
 **[M]** measured in a ride, **[C]** computed from saved rows.
