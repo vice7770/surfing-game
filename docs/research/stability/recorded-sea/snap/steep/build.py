@@ -1,0 +1,67 @@
+"""Build the measurement-only probe. No changes to the game or original probe."""
+from pathlib import Path
+import subprocess
+here = Path(__file__).resolve().parent
+sea = here.parents[1]
+b = Path('for-codex')
+for sub in ['bin','logs','runs','lens','sea']:
+    (b/sub).mkdir(parents=True,exist_ok=True)
+(b/'arms.json').write_bytes((here.parent/'arms.json').read_bytes())
+src = (sea/'sea-probe.ts').read_text()
+def patch(old, new):
+    global src
+    assert src.count(old)==(2 if 'v.only' in old else 1), (old,src.count(old))
+    src=src.replace(old,new,1)
+patch('  const physical = PhysicalSurfWater.forSimulation(sim, undefined, 1);', '''
+  const shaped = PhysicalSurfWater.forSimulation(sim, undefined, 1);
+  const plain = PhysicalSurfWater.forSimulation(Object.create(sim,{pocket:{value:undefined}}), undefined, 1);
+  const view = (name:string) => name.startsWith('plain/') ? plain : shaped;
+  let physical = view(variants[0].name);
+  if (!sim.pocket || !(shaped as Any).options.pocket || (plain as Any).options.pocket) throw Error('missing paired views');
+''')
+patch('      if (v.only && !v.only.includes(script.name)) continue;', '''      if (v.only && !v.only.includes(script.name)) continue;
+      physical = view(v.name);''')
+patch('  const stepRider = (rider: Rider, t: number, trial: Trial): void => {','''  const stepRider = (rider: Rider, t: number, trial: Trial): void => {
+    physical = view(rider.v.name);''')
+patch("import { LensLogger, LensReplay }", "import { statfsSync, renameSync } from 'node:fs';\nimport { LensLogger, LensReplay }")
+start = '  if (RIDE_SEA) waves = rideRecorded(RIDE_SEA);'
+patch(start,(here/'map.ts').read_text()+'\n'+start)
+patch('  const recordings: Recording[] = [];','''
+  const recordings: Recording[] = [];
+  const lensPath = REC_SEA?.replace('/sea/', '/lens/');
+  const logger = lensPath ? new LensLogger(sim,lensPath) : undefined;
+  let ticks = 0;''')
+patch('    const t = sim.solver.time;\n    if (t < end) {','''    const t = sim.solver.time;
+    physical = shaped;
+    if (logger) {
+      logger.frame();
+      if (!(ticks++ % 60)) {
+        const a = statfsSync(REC_SEA!.replace(/[/][^/]+$/, ''));
+        console.log('record', t.toFixed(2), waves, a.bavail*a.bsize/1e9);
+        while(statfsSync(lensPath!.replace(/[/][^/]+$/, '')).bavail * a.bsize < Number(process.env.MIN_BYTES ?? 3.2e9))
+          Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,2000);
+      }
+    }
+    if (t < end) {
+      if (plain.surfaceAt(startX,probeZ)!==shaped.surfaceAt(startX,probeZ)) throw Error('placement signal differs');''')
+patch('    const since = t - trial.placed;\n    const riding', '''    const since = t - trial.placed;
+    mapStep(trial.index,rec.frames,t);
+    const riding''')
+patch('    rec.close(last === undefined', '''    if (logger) {
+      writeFileSync(lensPath+'.part',JSON.stringify({nx:sim.solver.nx, frames:(logger as Any).frames}));
+      renameSync(lensPath+'.part',lensPath+'.json');
+    }
+    rec.close(last === undefined''')
+patch('  for (const trial of trials) for (const rider of trial.riders) {\n    const slim', '''  logger?.close();
+  for (const trial of trials) for (const rider of trial.riders) {
+    const slim''')
+if (here/'drive.inc.py').exists():
+    exec((here/'drive.inc.py').read_text())
+tmp = sea/'steep-probe-temp.ts'
+with tmp.open('x') as out:
+    out.write(src)
+try:
+    with (b/'logs/build.log').open('w') as log:
+        subprocess.run(['./node_modules/.bin/rolldown',str(tmp),'--platform','node','-f','esm','-o',str(b/'bin/steep.mjs')],stdout=log,stderr=log,check=True)
+finally:
+    tmp.unlink()
