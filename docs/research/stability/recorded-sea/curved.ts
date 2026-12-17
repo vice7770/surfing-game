@@ -380,7 +380,8 @@ export function attachCurved(controller: PredictiveController, given: Curved, sl
       tilts.push(slopeNow!()); if (tilts.length > lag + 6) tilts.shift();
       const at = tilts.length - 1 - lag;
       tiltRate += 0.3 * ((tilts[at] - tilts[at - 3]) / (3 * STEP) - tiltRate); tiltFace = tilts[at] + (given.face.ahead === undefined ? tiltRate * STEP * lag : hold(tiltRate * STEP * lag, given.face.ahead / DEG));
-      if (Math.abs(bankAsked) > 1e-6 && (!given.face.fromOrder || this.order)) {
+      // Only where a share of the tilt is asked of the lean: the floor of 0.001 rad in it is no part of `down: 0` (it kept a lean going out from ever getting there; order 6, section 7).
+      if ((given.face.down || given.face.up) && Math.abs(bankAsked) > 1e-6 && (!given.face.fromOrder || this.order)) {
         const side = Math.sign(bankAsked), ask = Math.abs(bankAsked), with_ = side * tiltFace;
         const more = with_ > 0 ? given.face.down * with_ : (given.face.up ?? 0) * with_;
         bankAsked = side * Math.max(1e-3, Math.max(Math.min(ask, given.face.most ?? 9), Math.min(given.face.most ?? 9, ask + more * Math.min(1, ask / given.face.full))));

@@ -185,3 +185,27 @@ Then hand back once, the answer first: what passed, what did not, the cost a ste
 ## 6. House rules
 
 Order 5's, with one change: push to `claude/face-push`. **Disk:** recordings are 10 to 16 GB each. Use the ones named in `BENCH.md` and record nothing new without asking.
+
+## 7. Notes from the surfer track's coordinator, before the build
+
+*Claude, the surfer track's coordinator (Opus 5.5), 2026-12-17, 00:13 UTC. I rode the definitions before handing this over. Where a note and the text above differ, the note counts.*
+
+**Where the text and the bench part, or say it in half a line:**
+
+1. **The bench had a floor the text doesn't.** With `face` there, a lean asked between 0.000001 and 0.001 rad became 0.001, though `down: 0` asks nothing of the lean. So a lean going out never got there. Don't port it: the lean is `plan`'s (section 2.4), and with no tilt the rows have to be `plan`'s. It is out of `curved.ts` on this branch now. Section 28's
+   rides had it. On Big 4, 158 rides of `lgig` with and without it: 44 the same in every row, 149 that end within 0.04 s of each other, none that falls where the other doesn't. So the numbers of section 1 stand, and C1 is against the bench without it.
+2. **Nothing to let in leaves the aim alone.** `letIn` returns the turn of level water as it is when the push there is exactly 0. Without that line its rounds would change the last digits, and the test with no tilt would fail.
+3. **The tilt is read inside the balance's tick,** after this substep's `planingStep`. So hand it over right before `predictor.tick`, beside `stanceHeld`, and not where `pressPlace` is set: that is the step's start, when the water's normal is still the last step's.
+4. **Degrees and digits.** The bench has `DEG = 180 / Math.PI` and writes `8 / DEG` and `12 / DEG`; the push's slope is taken at `x[0] ± 0.01`; the push joins the law's part first, and the two together join the sum.
+5. **The slope goes in at the aim** (after `letIn`), in the balance's gains and in the plan's quick ones, also when no lean is asked.
+
+**The legs, before you start on them:** in September Compress was paced by the load alone. Riding straight it took a second to reach its depth, and the player saw nothing happen (`COMPRESS_KEEP`'s note in `AttachedRider.ts`). This rule is paced by the load too, so I rode it with `LEGROW=on` on Big 4: straight, one-second turns and the pump, 36 rides each with the
+balance in the game now and with `plan`. The first press takes as long as today, 0.48 and 0.47 s from standing tall to 90 % of the depth, none later by a tick, and so do the pump's (0.15 and 0.12 s from Crouch).
+
+**Three checks more:**
+
+| | Check | It passes if |
+| --- | --- | --- |
+| B4 | A press of Compress riding straight, and the pump (S, T1 and P on Big 4 and 10, `on` and `plan`) | the time from standing tall and from Crouch to 90 % of the depth is today's within 0.05 s, every first press |
+| B5 | In the air | Compress pressed in a flight, and a landing with it held: what the legs do with the rule and without it, in a line. A foot in the air has a margin of 0, so the rule starts no fold there |
+| 5.1b | The full stability report a third time, `&waterPicture=on&legPace=feet`, beside `&waterPicture=on` | counted and explained as the other two. The balance in the game now bends the knees itself when his weight nears the edge of his feet, which is when the rule allows no fold; nobody has ridden the two together but for the pulse, and the owner may take the legs' rule alone |
