@@ -65,11 +65,12 @@ def grid_wave(seed,wave,writer):
         heights.append({k:round(v,4) if type(v)==float else v for k,v in rec.items()})
     return heights
 
-def atlas():
+def atlas(waves):
     series=[]
     with gzip.GzipFile(filename=str(here/'map.csv.gz'),mode='wb',mtime=0) as f,io.TextIOWrapper(f) as stream:
         writer=csv.writer(stream,lineterminator='\n')
         writer.writerow(['seed','wave','tick','sea_s','fromStand_s','run','view','foamX','pocketX','dFoamX','dArc','x','crestZ','edge']+[f'{j/4:.2f}' for j in range(33)])
-        for seed,wave in cohort():series+=grid_wave(seed,wave,writer)
+        for seed,wave in waves:series+=grid_wave(seed,wave,writer)
     save(here/'extent.csv',series)
-if __name__=='__main__':atlas()
+    return series
+if __name__=='__main__':atlas(cohort())

@@ -37,6 +37,9 @@ def finish(seed,wave):
         arms(seed,wave,[scan])
     scans=['seek']
     if (seed,wave)==(4,1):
+        test=source(label(seed,wave,'inside'),seed,'pocket')
+        if not test.exists() or not list(records(test,'done')):
+            grade(seed,wave,'inside','pocket',inside,SCAN='seek',PLACE_TICK='240',EXTRA_Z='26')
         for name,fn in [('late',later),('gentle',soften)]:
             p=source(label(seed,wave,name),seed,'pocket')
             if not p.exists() or not list(records(p,'done')):fn(seed,wave)
