@@ -16,7 +16,7 @@ def nose(g,i):
 T=[('straight Big 1, 3, 4, 5',''),('curved Big 2, 6, 8, 10','c'),('Medium 1, 3','m'),('Practice 1, 2','p')]
 A=0; tot={}
 for name,k in T:
-    a,b=load(['ps45'+k]),load(['ps41'+k]); K=[x for x in a if x in b]
+    a,b=load(['ps48'+k]),load(['ps41'+k]); K=[x for x in a if x in b]
     same=sum(a[x][s+'0']['rows']==b[x][s+'0']['rows'] for x in K for s in 'Ckt' if s+'0' in a[x] and s+'0' in b[x])
     print(name,len(a),len(b),'common',len(K),'the same unpressed rides',same,'of',3*len(K))
     for s,n in (('C','Compress'),('k','Crouch'),('t','standing tall')):

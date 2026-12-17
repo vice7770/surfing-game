@@ -1190,9 +1190,10 @@ With the weight back a lean turns the nose toward the lean, as the leg then push
 
 1. **The nose's height** is the board's pitch above the water's slope along it, at the board's centre of mass, in degrees; its rate is smoothed (0.3 of the new one each step, from nothing when the button goes down). It is read 0.15 s ahead: `seen = up + 0.15 × rate`.
 2. **How far back**: the press's place times `(8 − seen) / 6`, between none and all. So the whole way with the nose at 2° or less, none from 8° on.
-3. **The place** is 0.15 m with the stick over and 0.30 m with it in the middle, in between in proportion (`0.15 + 0.15 × (1 − |stick|)`).
+3. **The place** is 0.15 m, wherever the stick is (`far` and `free` 0.15).
 4. **The travel** is a spring without a swing, 9 rad/s, to that place: `a = 81 × (place − x) − 18 × v`. It replaces the timed moves there and home.
 5. **With the stick let go in a turn** the weight comes home until the surfer leans less than 12°, and goes back again if the button is still held.
+6. **No press does anything in the first 0.8 s after the stand**, while the surfer is still getting up. A button still down starts it then. (Not in `press.ts`, whose copies begin later than that.)
 
 The rest of section 32's rule stays: when it starts, less in a deep lean, a move begun lasts 0.35 s, a right stick held back adds nothing, what the balance is told, the way out.
 
@@ -1211,7 +1212,7 @@ The rest of section 32's rule stays: when it starts, less in a deep lean, a move
 | | standing tall | 53 | 18 | 21 | 14 | 20 | 18 (2, 2) | 2 / 14 / 11° |
 | Practice 1, 2, never seen | Compress | 46 | 22 | 21 | 19 | 21 | 25 (2, 5) | 20 / 28 / 22° |
 | | Crouch | 46 | 18 | 19 | 10 | 18 | 18 (1, 1) | 20 / 40 / 37° |
-| | standing tall | 46 | 19 | 19 | 12 | 22 | 20 (3, 4) | 11 / 29 / 25° |
+| | standing tall | 46 | 19 | 19 | 12 | 22 | 20 (3, 4) | 11 / 29 / 27° |
 | **all** | | **831** | **545** | **545** | **387** | **559** | **550 (18, 23)** | |
 
 Start by start, where both are still up after the second, the nose is a median 8° further round in Compress, 14° in Crouch and 12° standing tall than with nothing pressed, and 20° round 0.20 to 0.25 s sooner (section 32's rule 0.3 s).
@@ -1220,7 +1221,7 @@ Start by start, where both are still up after the second, the nose is a median 8
 
 | | nothing pressed | pressed 0.3 s into the turn: `32` / this rule | 0.6 s: `32` / this rule | the right stick back: alone / and `32` / and this rule |
 | --- | --- | --- | --- | --- |
-| Compress | 61 | 49 / 61 | 57 / 60 | 60 / 53 / 62 |
+| Compress | 61 | 49 / 61 | 57 / 60 | 60 / 53 / 61 |
 | Crouch | 57 | 40 / 55 | 45 / 56 | 56 / 50 / 58 |
 | standing tall | 54 | 15 / 47 | 31 / 49 | 50 / 28 / 44 |
 
@@ -1230,17 +1231,37 @@ Standing tall it still costs something there: 5 to 7 of 54 when the turn is unde
 **The range.** 2 to 8° loses nobody in a whole second on Big 1 and 4 (43 starts). 4 to 12° loses 1 in Compress and 5 standing tall for 2° more turn, and 0.30 m in a turn with 0 to 8° loses 1, 2 and 3 for 1 to 3° more.
 **The weight's way home with the stick let go** (line 5) is for standing tall: pressed 0.3 or 0.6 s into a turn and held a second, 41 and 43 stay up without it. In Compress and Crouch it changes nothing.
 
-**Straight on**, 72 starts, the stick free, held a second. The surfer's own speed is against the same start with nothing pressed, two seconds after the press:
+**Pressed just before the stick goes over**, held a second, the same starts; up two seconds after the stick:
+
+| | 0.2 s before: without the press / with it | 0.4 s before |
+| --- | --- | --- |
+| Compress | 51 / 54 | 46 / 45 |
+| Crouch | 53 / 52 | 50 / 41 |
+| standing tall | 48 / 49 | 41 / 38 |
+
+With the weight 0.30 m back while the stick is free, as this section first had it, a press 0.2 s before the stick threw 21 of 54 surfers in their first turn. The weight was that far back when the quick lean and the freer plan began. With 0.15 m, with the lean at its own pace or with the plan as it was, none of them fell. Hence line 3.
+
+**Straight on**, 72 starts, the stick free, held a second: how many are up two seconds after the press, and the surfer's own speed then against the same start with nothing pressed:
 
 | | Compress | Crouch | standing tall |
 | --- | --- | --- | --- |
 | nothing pressed, up | 49 | 52 | 44 |
 | section 32's rule, 0.15 m | 47, −0.30 m/s | 48, −0.29 m/s | 42, −0.24 m/s |
-| the nose rule with 0.15 m | 51, −0.13 | 49, −0.09 | 43, −0.04 |
-| **the nose rule with 0.30 m** | **48, −0.31** | **49, −0.29** | **43, −0.12** |
-| the same, held 0.4 s | 48, −0.11 | 50, −0.13 | 43, −0.06 |
+| **this rule** | **51, −0.13** | **49, −0.09** | **43, −0.04** |
+| the nose rule with 0.30 m | 48, −0.31 | 49, −0.29 | 43, −0.12 |
 
-So with the nose low 0.30 m brakes as much as section 32's 0.15 m and throws no more. More brake needs a higher nose, and that costs rides: 4 to 12° 47 / 46 / 43 up and 0.3 to 0.4 m/s off, 6 to 14° 44 / 46 / 40 and about 0.5.
+So a straight press is safe and hardly brakes. More brake needs the weight further back or a higher nose, and both cost rides: 0.30 m with 4 to 12° 47 / 46 / 43 up and 0.3 to 0.4 m/s off, with 6 to 14° 44 / 46 / 40 and about 0.5. The stall stays a step of its own.
+
+**At the moments where the built press threw the surfer.** The surfer track found two: in each pulse of the owner's pump, and right after the stand. With this rule written into a copy of the built press (`claude/back-foot` b882689b), Big 4 and 1, down by 3 s:
+
+| | rides | nothing pressed | as built | this rule |
+| --- | --- | --- | --- | --- |
+| in each pulse of the pump (L2 held, R2 pulsed) | 36 | 8 | 36 | 8 |
+| 0.1 to 0.6 s after the stand | 108 | 24 | 41 | 24 |
+| 0.4 to 0.9 s, 0.7 to 1.2 s, 0.8 to 1.3 s, 0.3 to 1.3 s | 108 each | 24 | | 24 each |
+| five times a second, all ride long | 108 | 24 | 44 | 24 |
+
+Without line 6 a press 0.4 to 0.9 s after the stand still threw 12 of the 108, and one at 0.1 to 0.6 s 5.
 
 **What it takes away.** The weight is less far back: in a turn 53 to 59 % of it is on the back foot after 0.6 s in Compress and Crouch, where section 32's rule has 67 to 71 and nothing pressed 45 to 48. The nose is up to 4° less far round after a second on Big than with section 32's rule, and 3 to 10° less on Medium and Practice.
 It is no Snap, no slide and no stall either. Those need the nose up and the board on its tail, which is where this balance loses the surfer.
