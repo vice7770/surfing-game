@@ -888,7 +888,7 @@ const CLIP_OFF = Number(process.env.CLIP_OFF ?? 0);
 /** When the back foot is pressed on any drive, and the front pump (header, 26). */
 const FOOT = (process.env.FOOT ?? '').split(',').filter(Boolean).map((e) => { const m = /^([a-z]*)([\d.]+)?(?:-([\d.]+))?$/.exec(e); if (!m) throw new Error(`FOOT: ${e}`); return { what: m[1], from: Number(m[2] ?? 0), to: Number(m[3] ?? m[2] ?? 0) }; });
 const FOOT_PUMP = process.env.FOOT_PUMP ? Number(process.env.FOOT_PUMP) : undefined, FOOT_WATCH = process.env.FOOT !== undefined || process.env.FOOT_WATCH === 'on';
-interface FootWatch { since: Record<string, number>; was: Record<string, boolean>; side: number; on: number; far: number; bad: number; left: number | null; past: number; over: number; pressed: number; down: boolean }
+interface FootWatch { since: Record<string, number>; was: Record<string, boolean>; side: number; on: number; far: number; bad: number; left: number | null; past: number; over: number; jump: number; placed: number; pressed: number; down: boolean }
 const footWatches = new WeakMap<object, FootWatch>();
 /** Whether the player has the back foot down on this step. */
 function footDown(w: FootWatch, session: RideSession, since: number, steer: number, compress: number, air: number): boolean {
@@ -912,6 +912,8 @@ function footLook(w: FootWatch, session: RideSession): void {
   const rd = session.rider as Any, b = session.board, p = rd.press, o = b.orientation;
   const all = [b.position.x, b.position.y, b.position.z, b.velocity.x, b.velocity.y, b.velocity.z, o.x, o.y, o.z, o.w, rd.position.x, rd.position.y, rd.position.z, rd.velocity.x, rd.velocity.y, rd.velocity.z, rd.ankleTorque, p?.place ?? 0, p?.pace ?? 0];
   if (!all.every(Number.isFinite)) w.bad += 1;
+  // The furthest the weight's place goes in one step while he stands, m.
+  if (rd.attached && p) { w.jump = Math.max(w.jump, Math.abs(p.place - w.placed)); w.placed = p.place; }
   if (!rd.attached) { w.left = p ? Math.abs(p.place) + Math.abs(rd.standingBody?.goPlace ?? 0) + (p.on ? 1 : 0) : 0; return; }
   const a = new Vector3(0, 0, 1).applyQuaternion(o as Any), c = b.centerOfMass, z = (rd.position.x - c.x) * a.x + (rd.position.y - c.y) * a.y + (rd.position.z - c.z) * a.z;
   const past = Math.max(rd.feet.rear - z, z - rd.feet.front);
@@ -1142,7 +1144,7 @@ const SLIM = process.env.SLIM === 'on';
 const PLACEROW = process.env.PLACEROW === 'on';
 // `LEGROW=on` (with `SLIM=on`): the legs' push on the feet, in body weights (`lf`), how far they are folded, m (`fo`: 0 standing, 0.195 Crouch, 0.30 Compress), the quicker turn back's clock, s (`rk`, -1 idle),
 // the share of the knees' travel the balance itself uses (`kn`), and whether the surfer is coming up with the stick and the stance let go, `?comeUp=quick` (`cu`, 0 or 1),
-// and with `?backFoot=press` whether a press of the back foot is on and where it has the surfer's weight, cm (`foot`, − toward the tail).
+// and with `?backFoot=press` whether a press of the back foot is on and where it has the surfer's weight, cm (`foot`, − toward the tail); while it is on, the nose above the water, deg, and the share of the way it lets the weight go.
 const LEGROW = process.env.LEGROW === 'on';
 const FORK = process.env.FORK === 'on';
 const PULSE = process.env.PULSE ? (JSON.parse(process.env.PULSE) as PulsePlan) : undefined;
@@ -3175,7 +3177,7 @@ function organicMode(): void {
       x.se.push(s ? [s.go, ...s.now, ...at(s.full), ...at(s.kept)].map((z) => r(z, 4)) : []);
       if (rd.learner) (rd.learner as Any).seen = undefined;
     }
-    if (x.lf && x.fo && x.rk && x.kn) { x.lf.push(r(rd.leg.force / (rd.mass * G), 2)); x.fo.push(r(-rd.leg.rest, 4)); x.rk.push(r(rd.rdClock, 3)); x.kn.push(r(rd.human.knees, 3)); x.cu?.push(rd.comingUp ? 1 : 0); if (rd.press) (x.foot ??= []).push([rd.press.on ? 1 : 0, r(rd.press.place * 100, 1)]); }
+    if (x.lf && x.fo && x.rk && x.kn) { x.lf.push(r(rd.leg.force / (rd.mass * G), 2)); x.fo.push(r(-rd.leg.rest, 4)); x.rk.push(r(rd.rdClock, 3)); x.kn.push(r(rd.human.knees, 3)); x.cu?.push(rd.comingUp ? 1 : 0); if (rd.press) (x.foot ??= []).push([rd.press.on ? 1 : 0, r(rd.press.place * 100, 1), ...(rd.press.on ? [r(rd.press.nose, 1), r(rd.press.lets, 2)] : [])]); }
     // `KNOCKROW=on`: what the foam did in the step before to the roll's and the lean's rates, deg/s, and what of both the senses do not say yet.
     if (x.kk) { const l = rd.learner as Any, k = l?.knock as number[] | undefined, q = l?.hidden as number[] | undefined; x.kk.push([k ? r((k[1] ?? 0) * DEG, 1) : null, k ? r((k[3] ?? 0) * DEG, 1) : null, q ? r(q[1] * DEG, 1) : null, q ? r(q[3] * DEG, 1) : null, ...(l?.missed ? [1, 3, 4, 6].map((i) => r((l.missed as number[])[i] * DEG, 1)) : [])]); }
     if (x.ah && x.sl && x.px && x.pz) {
@@ -3391,7 +3393,7 @@ function organicMode(): void {
     let foot: FootWatch | undefined;
     if (FOOT_WATCH && standing && since >= 0) {
       foot = footWatches.get(rider);
-      if (!foot) footWatches.set(rider, foot = { since: {}, was: {}, side: 0, on: 0, far: 0, bad: 0, left: null, past: -1, over: -1, pressed: 0, down: false });
+      if (!foot) footWatches.set(rider, foot = { since: {}, was: {}, side: 0, on: 0, far: 0, bad: 0, left: null, past: -1, over: -1, jump: 0, placed: 0, pressed: 0, down: false });
       const c = session.board.centerOfMass, down = footDown(foot, session, since, steer, stance.compress ?? 0, water.sampleAt(c.x, c.y, c.z, createWaterSample()).voidFraction ?? 0);
       if (down && !foot.down) foot.pressed += 1;
       foot.down = down;
@@ -3872,7 +3874,7 @@ function organicMode(): void {
   for (const trial of trials) for (const rider of trial.riders) {
     const slim = slims.get(rider);
     const watched = footWatches.get(rider);
-    if (watched) emitTo(rider.v, { kind: 'footwatch', ...(rider.press ? { id: rider.press.press.id } : {}), script: rider.script.name, wave: trial.index, pressed: watched.pressed, on: watched.on, far: r(watched.far, 4), bad: watched.bad, left: watched.left, past: r(watched.past, 3), over: r(watched.over, 3), fell: rider.fellAt === undefined || rider.standAt === undefined ? null : r(rider.fellAt - rider.standAt, 3), cause: rider.cause ?? null });
+    if (watched) emitTo(rider.v, { kind: 'footwatch', ...(rider.press ? { id: rider.press.press.id } : {}), script: rider.script.name, wave: trial.index, pressed: watched.pressed, on: watched.on, far: r(watched.far, 4), bad: watched.bad, left: watched.left, past: r(watched.past, 3), over: r(watched.over, 3), jump: r(watched.jump, 4), fell: rider.fellAt === undefined || rider.standAt === undefined ? null : r(rider.fellAt - rider.standAt, 3), cause: rider.cause ?? null });
     if (rider.press) emitTo(rider.v, { kind: 'press', id: rider.press.press.id, script: rider.script.name, wave: trial.index, from: r(rider.press.from, 3), side: rider.press.side, fell: r(rider.press.fell ?? undefined, 3), cause: rider.cause ?? null, rows: rider.press.rows });
     if (slim) emitTo(rider.v, { kind: 'ride', ...(rider.press ? { press: rider.press.press.id } : {}), script: rider.script.name, wave: trial.index, ...(LENSROW ? { nearK: (rider as Any).nearK ?? null, lineK: (rider as Any).lineK ?? null } : {}), ...slim });
     if (!rider.press) emitTo(rider.v, {

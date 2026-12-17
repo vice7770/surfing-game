@@ -1241,6 +1241,8 @@ const PRESS_MOST = 40;
 const PRESS_LESS = 8;
 const PRESS_AFTER = 1 + 1e-9;
 const PRESS_UP_FROM = 0.07;
+/** No press starts before he has been standing this long, s: he is still getting up. A button still down starts it then. */
+const PRESS_READY = 0.8 - 1e-9;
 /**
  * The projection's catch (compress-exit, 2026-10-29), m/s: letting Compress go, the legs extend no faster than the
  * stance's spring can catch the body, g·√(m/k): 0.40 at the riding stance's 44 kN/m, 0.57 at Compress's softened 22 kN/m
@@ -2360,7 +2362,7 @@ export interface AttachedRiderOptions {
   comeUp?: 'quick';
   /**
    * **The press of the back foot** (`?backFoot=press`; `docs/research/stability/water-picture/BRIEF-8.md`; the second step of the owner's weight on the back foot):
-   * while a button is held (`footDown`), a second at most, the weight goes 0.15 m toward the tail and the plan may turn the board freely, so a turn begins about 0.3 s
+   * while a button is held (`footDown`), a second at most, the weight goes up to 0.15 m toward the tail, as far as the nose stays low, and the plan may turn the board freely, so a turn begins about 0.2 s
    * sooner (`backFootStep`, `BackFootPress`). Its way out is `comeUp`'s, so it needs that switch and a planned balance; without either the button does nothing. Opt-in, off by default,
    * pinned off for online rooms; the new rider only.
    */
@@ -4674,12 +4676,13 @@ export class AttachedRider {
    * along the board, its plan may turn the board freely, the lean asked follows the stick three times as fast and goes less far out of a deep stance, and with the stick let go he
    * comes up the quick way whatever the stance, which stays as it is asked.
    */
-  private backFootStep(press: BackFootPress, dt: number, board: BoardBody): void {
+  private backFootStep(press: BackFootPress, dt: number, board: BoardBody, water: SurfWater): void {
     if (this.phase !== 'standing' || !this.freeBody) { this.endPress(this.footDown); return; }
     const pumps = this.fpPending || this.fpClock >= 0 || this.fpWait >= 0;
     press.step(dt, {
-      down: this.footDown, able: this.snap <= 0 && !pumps && board.wettedArea > 0, steer: this.steer, lean: this.bank.angle,
+      down: this.footDown, able: this.snap <= 0 && !pumps && board.wettedArea > 0, ready: this.phaseTime >= PRESS_READY, steer: this.steer, lean: this.bank.angle,
       trimmed: (Math.max(-1, Math.min(1, this.trim)) * TRIM_PRESSURE * (this.feet.front - this.feet.rear)) / 2,
+      nose: this.footDown || press.on ? this.noseAbove(board, water) : 0,
     });
     this.standingBody.goPlace = press.place;
     this.standingBody.goPace = press.pace;
@@ -4701,6 +4704,15 @@ export class AttachedRider {
     }
   }
 
+  /** The nose above the water under the board's middle, along the board, deg. */
+  private noseAbove(board: BoardBody, water: SurfWater): number {
+    const { centerOfMass: at } = board;
+    const sample = water.sampleAt(at.x, at.y, at.z, this.sample);
+    const along = this.scratch.set(0, 0, 1).applyQuaternion(board.orientation);
+    const level = Math.hypot(along.x, along.z) || 1;
+    return (Math.asin(Math.max(-1, Math.min(1, along.y))) - Math.atan((sample.slopeX * along.x + sample.slopeZ * along.z) / level)) * 57.29577951308232;
+  }
+
   /** The press is over at once, and nothing of it is left: the surfer doesn't stand. `down`: the button still is, which is no new press. */
   private endPress(down = false): void {
     if (!this.press) return;
@@ -4713,9 +4725,9 @@ export class AttachedRider {
   }
 
   /** Called by the board at the start of each step, `dt` s long. */
-  beginStep(dt: number, board: BoardBody): void {
+  beginStep(dt: number, board: BoardBody, water: SurfWater): void {
     if (this.comesUp) this.comeUpStep();
-    if (this.press) this.backFootStep(this.press, dt, board);
+    if (this.press) this.backFootStep(this.press, dt, board, water);
     this.markParts();
     this.lastLipImpulse.set(0, 0, 0);
     this.reaction.fill(0);

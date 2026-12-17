@@ -1,7 +1,7 @@
 /**
  * **The press of the back foot** (`AttachedRiderOptions.backFoot: 'press'`, the `?backFoot=press` dev switch;
- * `docs/research/stability/water-picture/BRIEF-8.md`): a button held for up to a second takes the surfer's weight toward the tail, and a turn
- * begins about 0.3 s sooner. This is the rule of the weight's place alone; what else a press asks of the rider is `AttachedRider.backFootStep`.
+ * `docs/research/stability/water-picture/BRIEF-8.md` and `BRIEF-8b.md`): a button held for up to a second takes the surfer's weight toward the tail, as far as
+ * the nose stays low, and a turn begins about 0.2 s sooner. This is the rule of the weight's place alone; what else a press asks of the rider is `AttachedRider.backFootStep`.
  *
  * The rule is the bench's, sum for sum (`footStep` of `recorded-sea/press.ts`), so the rides are the bench's in every digit. Its clock runs from the
  * press in steps of the ride, so its ends are read with a tolerance.
@@ -13,19 +13,23 @@ const BACK = 0.15;
 const HOLD = 1;
 /** A press that can't start yet may start within this time, s, let go or not. */
 const WAIT = 0.4;
-/** The times of the way back, and of the way home: once the stick has been over in this press, and if it hasn't, s. */
+/** A press begun takes the weight back for at least this long, s. */
 const GOES = 0.35;
-const HOME_TURNING = 0.42;
-const HOME = 0.6;
-/** It starts once he leans this far to the stick's side, or, with the stick in the middle, less than CALM, deg. */
+/** The weight goes only as far back as the nose stays low: all of the way with the nose NOSE_FREE above the water or less, none from NOSE_MOST on, deg, as it will stand AHEAD s from now. Its rate is smoothed, SMOOTH of the new one a step. */
+const NOSE_FREE = 2;
+const NOSE_MOST = 8;
+const AHEAD = 0.15;
+const SMOOTH = 0.3;
+/** The weight follows as a spring without a swing, there and home, 1/s. */
+const FOLLOWS = 9;
+/** It starts once he leans this far to the stick's side, or, with the stick in the middle, less than CALM, deg. With the stick let go in a turn the weight comes home until he leans less than CALM. */
 const LEANS = 2;
 const CALM = 12;
 /** The share of the way at the lean it starts from: all of it up to 10 deg, none from 40. */
 const NONE_FROM = 40;
 const ALL_UNDER = 30;
-/** The stick counts as over from here; a goal this near the one he goes to starts no new move, m; nearer home than HOME_AT, m, the press is over. */
+/** The stick counts as over from here; nearer home than HOME_AT, m, the press is over. */
 const OVER = 0.05;
-const SAME = 0.02;
 const HOME_AT = 0.005;
 const EPS = 1e-9;
 
@@ -34,12 +38,16 @@ export interface BackFootInput {
   down: boolean;
   /** The surfer can make the move: he stands on the board on the water, with neither Snap nor the front pump. Without it the press ends and the weight comes home. */
   able: boolean;
+  /** He has come up from the pop-up's landing: before that a press does nothing, and a button still down starts it then. */
+  ready: boolean;
   /** The stick, −1 to 1. */
   steer: number;
   /** His lean, rad, + to the same side as the stick. */
   lean: number;
   /** Where the right stick has his weight, m from the middle of the feet (− back). */
   trimmed: number;
+  /** The nose above the water under the board, along it, deg. */
+  nose: number;
 }
 
 export class BackFootPress {
@@ -50,7 +58,6 @@ export class BackFootPress {
   on = false;
   /** The time since it was last on, s. */
   since = Number.POSITIVE_INFINITY;
-  private acceleration = 0;
   private down = false;
   /** The time since the press, s, and when the move began. */
   private t = 0;
@@ -60,86 +67,60 @@ export class BackFootPress {
   /** The stick has been over since the press. */
   private turned = false;
   private share = 1;
-  /** The move under way: where to, m, when it began and how long it takes, s, and its polynomial. */
-  private goal = 0;
-  private from = 0;
-  private takes = 0;
-  private readonly path = new Float64Array(6);
+  /** The nose on the last step, deg, none before the press's first; and its rate, deg/s. */
+  nose = Number.NaN;
+  private rise = 0;
+  /** The share of the way the nose lets the weight go on this step, 0–1. */
+  lets = 1;
 
   /** The surfer doesn't stand: the weight is home at once, and a button still down is an old press. */
   clear(down = false): void {
     this.place = 0;
     this.pace = 0;
-    this.acceleration = 0;
     this.on = false;
     this.since = Number.POSITIVE_INFINITY;
     this.down = down;
     this.went = false;
     this.ended = true;
-    this.goal = 0;
-    this.takes = 0;
   }
 
-  step(dt: number, { down, able, steer, lean, trimmed }: BackFootInput): void {
+  step(dt: number, { down, able, ready, steer, lean, trimmed, nose }: BackFootInput): void {
     if (down && !this.down) {
-      // The move under way goes on from where it is; its clock starts again with the press.
-      this.from -= this.t;
+      // The weight goes on from where it is; its clock and the nose's reading start again with the press.
       this.t = 0;
       this.went = false;
       this.turned = false;
       this.share = 1;
       this.ended = false;
+      this.nose = Number.NaN;
     } else this.t += dt;
     this.down = down;
     if (!able) this.ended = true;
     const { t } = this;
-    const held = down && !this.ended && t < HOLD - EPS;
-    const over = Math.abs(steer) > OVER;
-    const can = over ? Math.sign(steer) * lean * DEG >= LEANS : Math.abs(lean) * DEG <= CALM;
-    if (!this.went && !this.ended && (held || t < WAIT - EPS) && can) {
+    const held = down && ready && !this.ended && t < HOLD - EPS;
+    const turns = Math.abs(steer) > OVER;
+    const leans = Math.abs(lean) * DEG;
+    const can = turns ? Math.sign(steer) * lean * DEG >= LEANS : leans <= CALM;
+    if (!this.went && !this.ended && (held || t < WAIT - EPS) && can && ready) {
       this.went = true;
       this.began = t;
-      this.share = Math.max(0, Math.min(1, (NONE_FROM - Math.abs(lean) * DEG) / ALL_UNDER));
+      this.share = Math.max(0, Math.min(1, (NONE_FROM - leans) / ALL_UNDER));
     }
     // A move begun is finished before it turns back. Held back, the right stick adds nothing to the press.
     let goal = this.went && !this.ended && (held || t < this.began + GOES - EPS) ? -BACK * this.share : 0;
     if (trimmed < 0) goal = Math.min(0, goal - trimmed);
-    if (over) this.turned = true;
-    if (Math.abs(goal - this.goal) > SAME) this.moveTo(goal, goal < this.goal ? GOES : this.turned ? HOME_TURNING : HOME);
-    if (this.takes > 0) this.along();
-    this.on = held || this.goal < 0 || Math.abs(this.place) > HOME_AT;
+    if (turns) this.turned = true;
+    else if (this.turned && leans > CALM) goal = Math.max(0, goal);
+    // He keeps the nose low with his weight.
+    const rate = Math.round(1 / dt);
+    const up = Number.isFinite(nose) ? nose : Number.isFinite(this.nose) ? this.nose : 0;
+    this.rise = Number.isFinite(this.nose) ? this.rise + SMOOTH * ((up - this.nose) * rate - this.rise) : 0;
+    this.nose = up;
+    this.lets = Math.max(0, Math.min(1, (NOSE_MOST - (up + AHEAD * this.rise)) / (NOSE_MOST - NOSE_FREE)));
+    const to = goal < 0 ? goal * this.lets : goal;
+    this.pace += (FOLLOWS * FOLLOWS * (to - this.place) - 2 * FOLLOWS * this.pace) / rate;
+    this.place += this.pace / rate;
+    this.on = held || goal < 0 || Math.abs(this.place) > HOME_AT;
     this.since = this.on ? 0 : this.since + dt;
-  }
-
-  /** One smooth move from where the weight is, as fast as it is, to `goal` at rest in `T` s. */
-  private moveTo(goal: number, T: number): void {
-    const { place: x, pace: v, acceleration: a, path } = this;
-    const d = goal - x - v * T - (a / 2) * T * T;
-    const dv = -v - a * T;
-    const da = -a;
-    path[0] = x;
-    path[1] = v;
-    path[2] = a / 2;
-    path[3] = (10 * d) / T ** 3 - (4 * dv) / T ** 2 + da / (2 * T);
-    path[4] = (-15 * d) / T ** 4 + (7 * dv) / T ** 3 - da / T ** 2;
-    path[5] = (6 * d) / T ** 5 - (3 * dv) / T ** 4 + da / (2 * T ** 3);
-    this.goal = goal;
-    this.from = this.t;
-    this.takes = T;
-  }
-
-  private along(): void {
-    const c = this.path;
-    const gone = this.t - this.from;
-    const u = Math.min(this.takes, gone);
-    if (gone >= this.takes - EPS) {
-      this.place = this.goal;
-      this.pace = 0;
-      this.acceleration = 0;
-      return;
-    }
-    this.place = c[0] + u * (c[1] + u * (c[2] + u * (c[3] + u * (c[4] + u * c[5]))));
-    this.pace = c[1] + u * (2 * c[2] + u * (3 * c[3] + u * (4 * c[4] + u * 5 * c[5])));
-    this.acceleration = 2 * c[2] + u * (6 * c[3] + u * (12 * c[4] + u * 20 * c[5]));
   }
 }

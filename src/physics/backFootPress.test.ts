@@ -1,5 +1,5 @@
 /**
- * The press of the back foot (`?backFoot=press`; `docs/research/stability/water-picture/BRIEF-8.md`): the rule of the weight's place, and the rider under it on flat water.
+ * The press of the back foot (`?backFoot=press`; `docs/research/stability/water-picture/BRIEF-8.md` and `BRIEF-8b.md`): the rule of the weight's place, and the rider under it on flat water.
  */
 import { describe, expect, it } from 'vitest';
 import type { AttachedRiderOptions } from './AttachedRider';
@@ -16,76 +16,148 @@ const deg = (a: number): number => (a * Math.PI) / 180;
 const n = (t: number): number => Math.round(t / STEP);
 
 describe('where a press has the weight', () => {
-  interface Moment { down?: boolean; able?: boolean; steer?: number; lean?: number; trimmed?: number }
-  /** The place, cm, and whether the press is on, step by step. */
-  const run = (time: number, at: (t: number) => Moment): { place: number; on: boolean }[] => {
+  interface Moment { down?: boolean; able?: boolean; ready?: boolean; steer?: number; lean?: number; trimmed?: number; nose?: number }
+  /** The place, cm, and the rest of the press, step by step. */
+  const run = (time: number, at: (t: number) => Moment): { place: number; on: boolean; lets: number }[] => {
     const press = new BackFootPress();
     return Array.from({ length: n(time) }, (_, k) => {
-      const { down = false, able = true, steer = 0, lean = 0, trimmed = 0 } = at(k * STEP + 1e-6);
-      press.step(STEP, { down, able, steer, lean: deg(lean), trimmed });
-      return { place: press.place * 100, on: press.on };
+      const { down = false, able = true, ready = true, steer = 0, lean = 0, trimmed = 0, nose = 0 } = at(k * STEP + 1e-6);
+      press.step(STEP, { down, able, ready, steer, lean: deg(lean), trimmed, nose });
+      return { place: press.place * 100, on: press.on, lets: press.lets };
     });
   };
   const held = (from: number, to: number) => (t: number): boolean => t >= from && t < to;
 
-  it('goes 15 cm back in 0.35 s and comes home in 0.6, or in 0.42 in a turn, and is on all the way', () => {
-    for (const [steer, lean, home] of [[0, 0, 0.6], [1, 5, 0.42], [-1, -5, 0.42]] as const) {
-      const rows = run(2, (t) => ({ down: held(0, 0.5)(t), steer, lean }));
-      expect(rows[0]).toEqual({ place: expect.closeTo(0, 9), on: true });
-      expect(rows[n(0.35) - 1].place).toBeGreaterThan(-15);
-      for (const k of [0.35, 0.4, 0.5]) expect(rows[n(k)].place).toBeCloseTo(-15, 9);
-      expect(rows[n(0.5 + home) + 1].place).toBeCloseTo(0, 9);
-      expect(rows[n(0.5 + home) - 6].place).toBeLessThan(0);
-      expect(rows[n(0.5 + home) + 1].on).toBe(false);
-      for (let k = 1; k < rows.length; k += 1) expect(Math.abs(rows[k].place - rows[k - 1].place)).toBeLessThan(1.4);
+  it('does nothing before he is ready: a button still down starts it then, a tap let go more than 0.4 s before does not', () => {
+    const ready = (t: number): boolean => t >= 0.8;
+    const still = run(2, (t) => ({ down: held(0.1, 1)(t), ready: ready(t) }));
+    for (const r of still.slice(0, n(0.8))) expect(r).toMatchObject({ place: 0, on: false });
+    expect(still[n(0.8)]).toMatchObject({ on: true });
+    expect(still[n(1.1)].place).toBeLessThan(-10);
+    // A tap within 0.4 s of it still makes the move, an older one doesn't.
+    expect(run(1.2, (t) => ({ down: held(0.5, 0.52)(t), ready: ready(t) }))[n(1.1)].place).toBeLessThan(-10);
+    for (const r of run(2, (t) => ({ down: held(0.3, 0.32)(t), ready: ready(t) }))) expect(r).toMatchObject({ place: 0, on: false });
+  });
+
+  it('goes 15 cm back and comes home as a spring without a swing, 9 times a second, and is on all the way', () => {
+    const rows = run(2.5, (t) => ({ down: held(0, 0.9)(t) }));
+    // The spring's own sum, step by step.
+    let [x, v] = [0, 0];
+    for (const [k, r] of rows.entries()) {
+      v += (81 * ((k * STEP < 0.9 - 1e-6 ? -15 : 0) - x) - 18 * v) / 60;
+      x += v / 60;
+      expect(r.place, `${k}`).toBeCloseTo(x, 9);
+      expect(r.on).toBe(k * STEP < 0.9 - 1e-6 || Math.abs(x) > 0.5);
+    }
+    expect(rows[n(0.2)].place).toBeLessThan(-8);
+    expect(rows[n(0.89)].place).toBeLessThan(-14.9);
+    expect(rows[n(1.8)].on).toBe(false);
+  });
+
+  it('never goes past 15 cm or past home, whatever the button, the stick and the nose do', () => {
+    let seed = 7;
+    const next = (): number => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
+    for (let ride = 0; ride < 60; ride += 1) {
+      const every = 2 + Math.floor(next() * 20);
+      let now: Moment = {};
+      let last = 0;
+      const rows = run(6, () => {
+        if (next() < 1 / every) now = { down: next() < 0.6, able: next() < 0.95, steer: next() < 0.4 ? 0 : next() * 2 - 1, lean: 60 * next() - 30, nose: 16 * next() - 4, trimmed: next() < 0.3 ? 0.12 * next() - 0.06 : 0 };
+        return now;
+      });
+      for (const r of rows) {
+        expect(r.place).toBeGreaterThanOrEqual(-15 - 1e-9);
+        expect(r.place).toBeLessThanOrEqual(1e-9);
+        expect(Math.abs(r.place - last)).toBeLessThan(1);
+        last = r.place;
+      }
     }
   });
 
-  it('counts for a second, and for one press however long the button is down', () => {
-    const rows = run(4, (t) => ({ down: held(0, 3)(t) || held(3.2, 3.5)(t) }));
-    expect(rows[n(1) - 1].place).toBeCloseTo(-15, 9);
-    expect(rows[n(1.6)]).toEqual({ place: expect.closeTo(0, 9), on: false });
-    for (const r of rows.slice(n(1.6), n(3.2))) expect(r.on).toBe(false);
-    expect(rows[n(3.55) - 1].place).toBeLessThan(-14);
+  it('goes all of the way with the nose at 2 degrees or less, half at 5, none from 8 on', () => {
+    for (const [nose, cm] of [[-10, 15], [2, 15], [5, 7.5], [8, 0], [20, 0]] as const) {
+      const rows = run(0.95, () => ({ down: true, nose }));
+      expect(rows[n(0.9)].place, `${nose}`).toBeCloseTo(-cm, 0);
+      expect(rows[n(0.9)].lets).toBeCloseTo(cm / 15, 12);
+      expect(rows[n(0.9)].on).toBe(true);
+    }
   });
 
-  it('waits for the lean to the stick, 0.4 s at most once it is let go, and finishes a move begun', () => {
-    // Still leaning to the old side until 0.3 s.
+  it('counts a nose on its way up 0.15 s ahead, and reads it afresh with each press', () => {
+    // 10 degrees a second from 0: at 0.5 s it stands at 5 and counts as 6.5.
+    const rising = run(0.8, (t) => ({ down: true, nose: 10 * t }));
+    expect(rising[n(0.5)].lets).toBeCloseTo((8 - 6.5) / 6, 4);
+    expect(run(0.8, (t) => ({ down: true, nose: 10 - 10 * t }))[n(0.5)].lets).toBeCloseTo((8 - 3.5) / 6, 4);
+    // The first step has no rate yet, also in a second press after the nose has come up by 5 degrees.
+    const twice = run(1, (t) => ({ down: held(0, 0.2)(t) || held(0.5, 1)(t), nose: t < 0.5 ? 0 : 5 }));
+    expect(twice[0].lets).toBe(1);
+    expect(twice[n(0.5)].lets).toBeCloseTo(0.5, 12);
+    expect(twice[n(0.5) + 1].lets).toBeCloseTo(0.5, 12);
+    // A jump while the button is down is a rate: 5 degrees in a step count 0.3 of it, then less.
+    const once = run(1, (t) => ({ down: true, nose: t < 0.5 ? 0 : 5 }));
+    expect(once[n(0.5)].lets).toBe(0);
+    expect(once[n(0.9)].lets).toBeCloseTo(0.5, 3);
+    // Water that gives no number leaves the nose where it was.
+    expect(run(0.5, (t) => ({ down: true, nose: t < 0.2 ? 5 : Number.NaN }))[n(0.4)]).toMatchObject({ lets: expect.closeTo(0.5, 12) });
+  });
+
+  it('brings the weight home with the stick let go in a turn until he leans under 12 degrees, and back again with the button still down', () => {
+    const lean = (t: number): number => (t < 0.6 ? 20 : 11);
+    const rows = run(1, (t) => ({ down: true, steer: t < 0.35 ? 1 : 0, lean: lean(t) }));
+    const share = 2 / 3;
+    expect(rows[n(0.34)].place).toBeLessThan(-8 * share);
+    for (let k = n(0.4); k < n(0.6); k += 1) expect(rows[k].place).toBeGreaterThan(rows[k - 1].place);
+    for (let k = n(0.65); k < n(0.95); k += 1) expect(rows[k].place).toBeLessThan(rows[k - 1].place);
+    expect(rows[n(0.5)].on).toBe(true);
+    expect(rows[n(0.95)].place).toBeLessThan(-8 * share);
+    // With the stick in the middle from the start, the lean brings nothing home.
+    const straight = run(0.9, (t) => ({ down: true, lean: t < 0.3 ? 5 : 20 }));
+    for (let k = 1; k < straight.length; k += 1) expect(straight[k].place).toBeLessThan(straight[k - 1].place);
+  });
+
+  it('counts for a second, and for one press however long the button is down', () => {
+    const rows = run(5, (t) => ({ down: held(0, 3)(t) || held(3.2, 3.7)(t) }));
+    expect(rows[n(1) - 1].place).toBeLessThan(-14.9);
+    for (const r of rows.slice(n(1.8), n(3.2))) expect(r.on).toBe(false);
+    expect(rows[n(3.7) - 1].place).toBeLessThan(-13);
+  });
+
+  it('waits for the lean to the stick, 0.4 s at most once it is let go, and goes back for 0.35 s at least', () => {
     const late = run(1.5, (t) => ({ down: held(0, STEP)(t), steer: 1, lean: t < 0.3 ? -10 : 5 }));
-    expect(late[n(0.3)].place).toBeCloseTo(0, 9);
-    expect(late[n(0.65)].place).toBeCloseTo(-15, 1);
-    expect(late[n(1.1)].on).toBe(false);
-    const never = run(1.5, (t) => ({ down: held(0, STEP)(t), steer: 1, lean: t < 0.45 ? -10 : 5 }));
-    for (const r of never) expect(r.place).toBe(0);
-    // Held longer, it still can.
-    expect(run(1, (t) => ({ down: held(0, 0.9)(t), steer: 1, lean: t < 0.45 ? -10 : 5 }))[n(0.85)].place).toBeCloseTo(-15, 9);
-    // With the stick in the middle, under 12 degrees.
-    expect(run(0.5, () => ({ down: true, lean: 11 }))[n(0.4)].place).toBeCloseTo((-15 * 29) / 30, 9);
+    expect(late[n(0.3) - 1].place).toBe(0);
+    for (let k = n(0.3); k < n(0.65); k += 1) expect(late[k].place).toBeLessThan(late[k - 1].place);
+    expect(late[n(0.65) + 2].place).toBeGreaterThan(late[n(0.65)].place);
+    for (const r of run(1.5, (t) => ({ down: held(0, STEP)(t), steer: 1, lean: t < 0.45 ? -10 : 5 }))) expect(r.place).toBe(0);
+    // Held longer, it still can. With the stick in the middle, under 12 degrees.
+    expect(run(1, (t) => ({ down: true, steer: 1, lean: t < 0.45 ? -10 : 5 }))[n(0.85)].place).toBeLessThan(-12);
+    expect(run(0.5, () => ({ down: true, lean: 11 }))[n(0.4)].place).toBeLessThan(-12);
     expect(run(0.5, () => ({ down: true, lean: 13 }))[n(0.4)].place).toBe(0);
   });
 
   it('goes less far in a deep lean: all of it at 10 degrees, half at 25, none from 40', () => {
-    for (const [lean, cm] of [[10, 15], [25, 7.5], [40, 0], [60, 0]] as const) expect(run(0.5, () => ({ down: true, steer: 1, lean }))[n(0.4)].place).toBeCloseTo(-cm, 9);
+    const all = run(0.5, () => ({ down: true, steer: 1, lean: 10 }))[n(0.4)].place;
+    for (const [lean, share] of [[25, 0.5], [40, 0], [60, 0]] as const) expect(run(0.5, () => ({ down: true, steer: 1, lean }))[n(0.4)].place).toBeCloseTo(share * all, 9);
   });
 
   it('adds nothing to a right stick held back, and goes its own way from one held forward', () => {
-    expect(run(0.5, () => ({ down: true, trimmed: -0.063 }))[n(0.4)].place).toBeCloseTo(-8.7, 9);
-    expect(run(0.5, () => ({ down: true, trimmed: 0.063 }))[n(0.4)].place).toBeCloseTo(-15, 9);
+    const at = (trimmed: number): number => run(0.95, () => ({ down: true, trimmed }))[n(0.9)].place;
+    expect(at(-0.063)).toBeCloseTo((at(0) * 8.7) / 15, 9);
+    expect(at(0.063)).toBe(at(0));
   });
 
   it('comes home once the surfer can make no such move, and needs a new press after it', () => {
-    const rows = run(2.5, (t) => ({ down: held(0, 0.9)(t) || held(1.5, 2)(t), able: t < 0.4 || t >= 0.5 }));
-    expect(rows[n(0.39)].place).toBeCloseTo(-15, 9);
-    expect(rows[n(1.05)]).toEqual({ place: expect.closeTo(0, 9), on: false });
-    expect(rows[n(1.45)].place).toBeCloseTo(0, 9);
-    expect(rows[n(1.9)].place).toBeCloseTo(-15, 9);
+    const rows = run(3, (t) => ({ down: held(0, 0.9)(t) || held(1.8, 2.5)(t), able: t < 0.4 || t >= 0.5 }));
+    expect(rows[n(0.39)].place).toBeLessThan(-12);
+    expect(rows[n(1.2)].on).toBe(false);
+    expect(rows[n(1.75)].place).toBeCloseTo(0, 2);
+    expect(rows[n(2.4)].place).toBeLessThan(-14);
     // Pressed while he can't: nothing, also after.
-    for (const r of run(1.5, (t) => ({ down: held(0, 0.9)(t), able: t >= 0.2 }))) expect(r).toEqual({ place: 0, on: false });
+    for (const r of run(1.5, (t) => ({ down: held(0, 0.9)(t), able: t >= 0.2 }))) expect(r).toMatchObject({ place: 0, on: false });
   });
 
   it('is gone at once with `clear`, and a button still down is an old press', () => {
     const press = new BackFootPress();
-    const step = (down: boolean): void => press.step(STEP, { down, able: true, steer: 0, lean: 0, trimmed: 0 });
+    const step = (down: boolean): void => press.step(STEP, { down, able: true, ready: true, steer: 0, lean: 0, trimmed: 0, nose: 0 });
     for (let k = 0; k < 15; k += 1) step(true);
     expect(press.place).toBeLessThan(-0.05);
     press.clear(true);
@@ -93,8 +165,8 @@ describe('where a press has the weight', () => {
     step(true);
     expect([press.place, press.on]).toEqual([0, false]);
     step(false);
-    for (let k = 0; k < 30; k += 1) step(true);
-    expect(press.place).toBeCloseTo(-0.15, 9);
+    for (let k = 0; k < 50; k += 1) step(true);
+    expect(press.place).toBeLessThan(-0.145);
   });
 });
 
@@ -148,6 +220,8 @@ describe('the rider who presses the back foot (`?backFoot=press`)', () => {
     const water = new PlaneWater();
     session.place({ x: 0, z: 0, heading: 0, speed: 10, phase: 'standing' }, water);
     const rider: Any = session.rider;
+    // Put on the board standing, he has no pop-up behind him, and the press asks for 0.8 s since one.
+    rider.phaseTime = 2;
     const rows: { lean: number; nose: number; place: number; on: boolean; up: boolean; legs: number; body: number[]; state: number[] }[] = [];
     for (let k = 0; k < n(time); k += 1) {
       session.step(STEP, water, { paddle: false, popUp: false, steer: 0, ...at(k * STEP + 1e-6) });
@@ -169,7 +243,7 @@ describe('the rider who presses the back foot (`?backFoot=press`)', () => {
       const turn = (press: boolean) => ride(2, (t) => ({ steer: t >= 1 ? 1 : 0, ...stance, backFoot: press && between(t, 1, 1.4) })).rows;
       const [alone, pressed] = [turn(false), turn(true)];
       expect(pressed.slice(0, n(1))).toEqual(alone.slice(0, n(1)));
-      expect(Math.abs(pressed[n(1.8)].nose)).toBeGreaterThan(Math.abs(alone[n(1.8)].nose) + 2);
+      expect(Math.abs(pressed[n(1.8)].nose)).toBeGreaterThan(Math.abs(alone[n(1.8)].nose) + 1);
     }
   });
 
@@ -218,10 +292,12 @@ describe('the rider who presses the back foot (`?backFoot=press`)', () => {
 
   it('ends under Snap and for the front pump, and leaves nothing of itself after a fall, the pop-up or a new mount', () => {
     const snapped = ride(2, (t) => ({ backFoot: between(t, 0.5, 1.3), snap: between(t, 0.9, 1.1) ? 1 : 0 })).rows;
-    expect(snapped[n(0.88)].place).toBeCloseTo(-15, 6);
-    expect(snapped[n(1.55)]).toMatchObject({ place: expect.closeTo(0, 6), on: false });
+    expect(snapped[n(0.88)].on).toBe(true);
+    expect(Math.min(...snapped.map((row) => row.place))).toBeLessThan(-4);
+    for (const row of snapped.slice(n(1.75))) expect(row.on).toBe(false);
+    expect(snapped[199 - 80].place).toBeCloseTo(0, 1);
     const pumped = ride(2, (t) => ({ backFoot: between(t, 0.5, 1.3), frontPump: Math.round(t / STEP) === n(0.9) })).rows;
-    expect(pumped[n(1.55)].place).toBeCloseTo(0, 6);
+    expect(pumped[n(1.95)].place).toBeCloseTo(0, 1);
     const { session, rider } = ride(0.5, (t) => ({ backFoot: t >= 0.1, steer: 1 }));
     expect(rider.press.on).toBe(true);
     session.separate();
@@ -235,5 +311,18 @@ describe('the rider who presses the back foot (`?backFoot=press`)', () => {
       expect((prone.rider as Any).press.on).toBe(false);
     }
     expect(prone.phase).toBe('standing');
+    // Pressed while he still gets up and held, it starts 0.8 s after the pop-up's landing.
+    const early = new RideSession(HIS as Any);
+    early.place({ x: 0, z: 0, heading: 0, speed: 9, phase: 'prone' }, water);
+    const on: number[] = [];
+    let stood = -1;
+    for (let k = 0; k < n(3); k += 1) {
+      const standing: boolean = early.phase === 'standing';
+      if (standing && stood < 0) stood = k;
+      early.step(STEP, water, { paddle: false, popUp: k === n(0.5), steer: 0, backFoot: standing && k >= stood + 6 });
+      if ((early.rider as Any).press.on) on.push(k - stood);
+    }
+    expect(on[0]).toBeGreaterThanOrEqual(n(0.8) - 1);
+    expect(on[0]).toBeLessThanOrEqual(n(0.8) + 1);
   });
 });
