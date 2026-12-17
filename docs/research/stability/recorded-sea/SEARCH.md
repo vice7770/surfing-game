@@ -2941,7 +2941,7 @@ So what is left with the next balance isn't the press. Six of its 8 starts that 
 - The one that is worse: Medium 3 wave 2, the owner's way, lasted the 5 s and now falls at 4.95 s. The board is at 1.4 m/s and the reserve is 0 in both.
 - Riding straight a press of Compress takes as long as today (0.48 s from standing tall to 90 % of the depth), and so does the pump. The report has no second press in a turn, so (a) is the evidence there.
 
-**(c) `face`: the turn back is quicker, not surer.** The straight wave, Compress held, steering from the stand, the stick thrown to the other side near the crest. The same starts, the next balance → `face`:
+**(c) `face`: the turn back is quicker, not surer.** (On 82 starts, and by what becomes of each turn: section 51 (c).) The straight wave, Compress held, steering from the stand, the stick thrown to the other side near the crest. The same starts, the next balance → `face`:
 
 | | |
 | --- | --- |
@@ -2991,6 +2991,73 @@ wRate = wRate * (1 - deep) - w * deepRate;  w *= 1 - deep;                      
 
    **The last row is news about the game now.** Steer at once and press R2 at 0.6 s, and it loses 21 of 28 starts. That is section 34's old fall of the surfer who stands tall and steers at once: at 0.6 s the rise has let go of the feet. The next balance has `gentle` for it and loses 1.
 
-**What I make of it.** Both switches are sound, and neither touches the game while it is off. The legs are worth having with either balance. In the first 2.4 seconds under Compress on the straight wave the next balance loses 11 rides of 82 for the game now's 3 when R2 comes down within 0.3 s, and 7 of 52 for 28 when it comes later. It keeps more to the end either way. (d)'s rule takes most of those early falls away (4) and keeps more rides to the end than it costs, so I'd build it into `standRise=gentle`. It's a change of the orchestration's design, so it went there as a question at 03:20 UTC. Not answered yet at 03:34.
+**What I make of it.** Both switches are sound, and neither touches the game while it is off. The legs are worth having with either balance. In the first 2.4 seconds under Compress on the straight wave the next balance loses 11 rides of 82 for the game now's 3 when R2 comes down within 0.3 s, and 7 of 52 for 28 when it comes later. It keeps more to the end either way. (d)'s rule takes most of those early falls away (4) and keeps more rides to the end than it costs, so I'd build it into `standRise=gentle`. It's a change of the orchestration's design, so it went there as a question at 03:20 UTC. (Answered at 03:46 UTC: yes. It's built, section 51.)
 
 Not covered: the pump later than 1.2 s after the stand with today's legs on the finished build; R2 pressed half way; the rule in the full stability report; the drawn rise, which has no fold in it and needs no change.
+
+## 51. The rise under Compress is built, and the five switches as one package (2026-12-17, 05:48 UTC)
+
+*Claude, the surfer track's coordinator (Opus 5.5).* The orchestration agreed to section 50 (d)'s rule at 03:46 UTC and will ask the owner about one package:
+
+`&waterPicture=face&legPace=feet&standRise=gentle&balanceKnees=off&foamLayer=steady`
+
+**(a) The rule is in `?standRise=gentle`** (`claude/face-push` d1bfbb0c; its order is section 8 of `BRIEF-6.md` there). The gentle rise is kept as far as the stance held during its first 0.36 s goes deeper than Crouch. No switch of its own; off unless `standRise=gentle` is asked, so nothing in the owner's game changes. I read the change and compared the rows again myself, in every field they have (two rows a ride):
+
+| | Rows | The same |
+| --- | --- | --- |
+| No `standRise`, and `standRise=slow`, before and after | 372 | 372 |
+| Crouch, standing tall and Snap with `plan` and `face`, before and after | 368 | 368 |
+| R2 down at 0.1, 0.2, 0.3, 0.4 and 0.6 s, beside the trial of section 50 | 648 | 648 |
+| One job of the stability report with the package, beside the trial's program | 9,180 | 9,178, and two clocks |
+
+On flat water: mirrored feet mirror the ride, no bad number in 13 ways of pressing the triggers during the rise, and the body's height changes its speed by no more in a step than before (0.294 against 0.309 m/s). The height *asked for* jumps more than before when L2 is held and R2 pulsed five times a second (0.49 against 0.07 m/s a step; R2 pressed alone has 0.32 today). The legs take it up. I let that stand: on the wave the pulsed presses lose fewer rides with the rule than without (section 50 (d)). The physics folder and `PhysicalMode` pass (1,084, and the 21 that are expected to fail).
+
+**(b) The package by the moment R2 comes down.** The straight wave, Compress alone, the full stick toward 70° from the stand, the same starts for all. Lines set before the rides: over before 2.4 s in no more than 6 of the 82 and 3 of the 28, and no fewer up at 7.9 s than the game now at every moment. **All hold.**
+
+| R2 down at | Starts | Over before 2.4 s: now, `plan` with the rule, the package | Up at 7.9 s: the same order |
+| --- | --- | --- | --- |
+| 0.1 s | 28 | 0, 0, 0 | 10, 17, 12 |
+| 0.2 s | 28 | 0, 1, 1 | 10, 16, 13 |
+| 0.3 s | 26 | 3, 3, 2 | 7, 14, 12 |
+| the owner's range | 82 | 3, 4, 3 | 27, 47, 37 |
+| 0.6 s | 28 | 21, 1, 1 | 3, 14, 12 |
+
+**(c) `face` keeps fewer of these rides up than `plan`, and why that isn't the turn.** I hadn't expected it: section 50 (c)'s 20 starts showed 12 against 13. No line was set for it, so this is a reading, not a test. The same 82 starts, what becomes of the turn back:
+
+| | The game now | `plan` | `face` |
+| --- | --- | --- | --- |
+| turns back begun | 69 | 71 | 74 |
+| round in the first second | 26° | 28° | 35° |
+| finished (round to 60° on the other side) | 18 | 42 | 53 |
+| fell in the turn | 39 | 16 | 21 |
+| fell after it | 3 | 8 | 16 |
+| still turning when the recording ends | 12 | 13 | 0 |
+
+In the turn the two are about as safe: by how far the board has come round, 60° is reached by 64 and 68 rides, 100° by 55 and 56, 140° by 28 and 37. `plan` takes half a second longer for it, and 13 of its rides are cut off by the end of the recording while they still turn. What `face` loses, it loses after the turn, when the drive throws the stick right back the other way: 16 rides against 8, every one of them under 6 m/s. So: quicker, more turns finished, and no surer.
+
+**(d) The stability report for the package, on the owner's straight wave** (`&canyonLine=straight&canyonHold=5`, the finished code, the 194 rides of 5 s that stand in all three). Each cell: the game now, `plan`, the package. `plan`'s Snap rides are section 47 (b)'s, with Snap's own knees, so that Snap is held against its like.
+
+| | Rides | Last | Off balance | Before 2 s | Last now, fall here: `plan`, the package |
+| --- | --- | --- | --- | --- | --- |
+| standing tall | 62 | 21, 34, 34 | 35, 22, 22 | 3, 2, 2 | 1, 1 |
+| Crouch | 34 | 26, 23, 24 | 4, 7, 6 | 0, 0, 0 | 3, 2 |
+| Compress | 34 | 26, 23, 23 | 4, 7, 7 | 0, 0, 0 | 3, 3 |
+| the owner's way | 30 | 25, 27, 27 | 3, 1, 1 | 2, 0, 0 | 0, 0 |
+| Snap | 34 | 2, 2, 2 | 28, 28, 28 | 7, 7, 7 | 0, 0 |
+| all | 194 | 100, 109, 110 | 74, 65, 64 | 12, 9, 9 | 7, 6 |
+
+Against the game now 49 rides are better and 11 worse, and 16 that fall now last. One second after the stick Compress has turned 15° for 11, Crouch 16° for 10, standing tall 17° for 14.
+
+The lines I had set before these rides: more rides last than now, **holds**; fewer fall off balance, **holds**; no stance with more than one balance fall more than `plan`, **holds**; no more rides worse than better against `plan`, **missed**, 3 worse and 1 better. Two of the three are Compress on the test wave, both ways: they end half a second sooner, at about 3.4 m/s. The third lasts with less reserve.
+
+The six lasting rides it loses, `plan` loses too, and section 47 has them: three on Big 2 wave 9 at 2.2 to 2.4 s and 9.5 to 9.8 m/s (Compress both ways, standing tall left), Big 3 wave 3 in Crouch at 2.2 s and 12 m/s, and Compress and Crouch to the left on the test wave at 3.4 and 5.4 m/s.
+
+**On the old, curved wave** (245 rides, against the game now): last 120 → 128, off balance 87 → 78, before 2 s 37 → 27; 55 better and 25 worse, 19 newly last and 11 that lasted fall. All 25 are worse with `plan`, or with `face` without the rule, as well. Against the same switches without the rule 3 are better and 1 worse, and one more falls off balance (the owner's way on Medium 3 wave 2, at 5.02 s and 2.5 m/s). My line allowed none, so **it's missed by that ride**.
+
+A first reading of the straight wave had 55 falls off balance. The lying board's job on the test wave was missing, and without it the tool calls every fall there the wave's. It's section 47's mistake, made again: a run split into jobs needs `tw-catch:twin`.
+
+**What I make of it.** The rule belongs in: it takes the early falls under Compress from 11 to 3 or 4 of 82 and costs one slow ride in the reports. `face` is the better half of the question: the same counts as `plan`, the board round half a second sooner, 53 turns back finished for 42.
+
+For the owner the package is two things at once. Steered right after the stand it keeps 37 of 82 rides up to 7.9 s where the game now keeps 27, and finishes 53 turns back where it finishes 18. Standing tall, 34 of 62 rides of the report last for 21. In the report's fixed turns of one second it loses rides that last today, three in Compress and two in Crouch of 34 each, so by rule 9 it doesn't pass there, and `plan` didn't either. The orchestration asks the owner, with that in the question.
+
+Not covered: the frame rate with `face` and the legs (a step costs 0.007 ms more of 0.18, so I don't expect any); the movement score; R2 pressed half way, on the wave.
