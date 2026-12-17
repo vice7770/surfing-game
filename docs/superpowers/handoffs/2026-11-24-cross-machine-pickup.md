@@ -5,6 +5,11 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-17, 19:35 UTC (the orchestration): why there is no Snap yet is answered, and the wave comes first.** Nothing in the owner's build changes. Codex's experiment (below, 18:50) is done and checked: 624 of its copies ridden again are the same to the last digit.
+  - **What it shows:** the fins do hold the tail, but taking them away gives no Snap. The surfer's own way bends only as hard as the water pushes through the feet, and near this wave's lip that push is about a third of what a real Snap takes at 45° of lean.
+  - **My order started too fast** (7.5 m/s), so I rode the same 26 arms again from 2.3 and 3.4 m ahead of the crest. No Snap there either.
+  - **Where:** `claude/snap-why` cf8a8cada, `docs/research/stability/recorded-sea/snap/` (Codex's report, its scripts, the bench change, and `CHECK.md`); the consult log, `claude/the-record` 3b3835f3d (19:34 UTC); [G5 and G6](../../research/movement-gaps.md).
+  - **Next, after the reset on 2026-12-22:** bring the steep part beside the foam and the surfer together (`claude/canyon-pocket`; in the recording the boards never got to it), and ride this same test there before any work on the tail. It is a guess until then that a steep face gives the push.
 - **Status, 2026-12-17, 18:58 UTC (the orchestration): the quicker lean is in the owner's game, at their "Yes, put it in" (about 18:51).** `claude/ride-look-legs` is **3358c96f6** now (43aae5e1 before, a fast-forward: order 8 with 8b and 8c, and order 9), served on 5193. Main wasn't asked and stays 5e7ee931.
   - **The address** (45 switches) has `&leanIn=quick` at its end. Without it the game rides as before (300 of 300 test rides the same).
   - **The press of the back foot came along, switched off** (`?backFoot=press` isn't in the address): R1 is still Snap, X is still the party wave call, and R5 does nothing.

@@ -131,6 +131,9 @@ balance, a switch on `claude/planned-lean` 6fa61c1fc. The owner's game of 2026-1
 - **The game:** the quickest tenth of a second is 80 to 128° a second with R1. Holding R1 until the nose is down brings 12 of 20 rides round, against 18 with R2 alone (next). A second after the nose
   is down 5 of them are still up, against 13.
 - **A thrown trunk isn't one** (section 32): the shoulders thrown round with all the strength turn the nose 37 to 65° by 0.6 to 0.8 s, and it swings back to 25 to 30°. The fins never let go and nearly all fall.
+- **Why not yet** (2026-12-17, 19:35 UTC; `claude/snap-why`, [`recorded-sea/snap/CHECK.md`](https://github.com/vice7770/surfing-game/blob/claude/snap-why/docs/research/stability/recorded-sea/snap/CHECK.md); Codex's experiment, checked): the surfer's own way bends only as hard as the water pushes through the feet (push times the sine of the lean). At 5.5 m/s, 65° in 0.4 s takes a sideways pull of 1.6 times the weight. Near the lip a ride's best moment gives 0.2 to 0.3, the best tenth of the rides 0.55 to 0.65, because the feet get only about 0.8 of the weight there.
+  With the fins taken away the nose does come 90° round, but the surfer doesn't follow and is down within two seconds. No arm of 26 gave a Snap, from mid-face (7.5 m/s) or from 2.3 to 3.4 m ahead of the crest.
+- **What it needs, in this order:** a face near the lip as steep as in the lessons (about 45°, against 17 to 19° here) with the surfer on it, then a tail that lets go (G6), then a balance that catches the slide. That the steep face gives the push is a guess until it is ridden.
 - **The test:** 120° inside half a second, the surfer's own way turning about half, and as many rides up four seconds later as with R2 alone.
 
 ### G6. The slide across the lip
@@ -139,6 +142,7 @@ balance, a switch on `claude/planned-lean` 6fa61c1fc. The owner's game of 2026-1
 - **The game:** the tail never lets go. The largest slide in a turn at the top is 16 to 21° now and 7 to 16° next, and the fins let go at 18° (`finForces.ts:37`). It is past 18° for less than 0.1 s.
 - It was had once, by accident, on flat water with the old surfer (2026-11-03): the board pivoted about the rider at 200° a second, stopped, swung back and threw them.
 - The fins don't know about air in the water either: in foam they grip as in clean water (`finForces.ts` has no aeration).
+- **With the fins taken away** (2026-12-17, on the bench only) the tail does slide, for about 0.2 s past 18°, but the nose runs ahead of the surfer. While it slides with the weight 0.30 m back, the hull's push sits 0.42 m from the tail, right under the surfer, so the hull doesn't turn the board by itself.
 - **The test:** 180° or more round while the speed along the wave never passes zero, and up two seconds later.
 
 ### G7. The way out: the fins catch again
