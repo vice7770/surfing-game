@@ -1238,8 +1238,8 @@ const PRESS_PACE = 3;
 const PRESS_KNOWN = 0.5;
 const PRESS_AFTER = 1 + 1e-9;
 const PRESS_UP_FROM = 0.07;
-/** No press starts before he has been standing this long, s: he is still getting up. A button still down starts it then. */
-const PRESS_READY = 0.8 - 1e-9;
+/** No back foot press or quicker lean before he has stood this long, s. He is still getting up. */
+const STAND_READY = 0.8 - 1e-9;
 /**
  * The projection's catch (compress-exit, 2026-10-29), m/s: letting Compress go, the legs extend no faster than the
  * stance's spring can catch the body, g·√(m/k): 0.40 at the riding stance's 44 kN/m, 0.57 at Compress's softened 22 kN/m
@@ -2358,6 +2358,12 @@ export interface AttachedRiderOptions {
    */
   comeUp?: 'quick';
   /**
+   * **The lean follows the stick twice as fast on its way out** (`?leanIn=quick`; `docs/research/stability/water-picture/BRIEF-9.md`), or over to the other side, so a turn begins
+   * about 0.13 s sooner. Only once he has stood for 0.8 s, and only while his legs keep their length. The way back keeps its pace. Only with a planned balance
+   * (`waterPicture: 'plan' | 'face'`). Opt-in, off by default, pinned off for online rooms; the new rider only.
+   */
+  leanIn?: 'quick';
+  /**
    * **The press of the back foot** (`?backFoot=press`; `docs/research/stability/water-picture/BRIEF-8.md`; the second step of the owner's weight on the back foot):
    * while a button is held (`footDown`), a second at most, the weight goes up to 0.15 m toward the tail, as far as the nose stays low and the speed allows, and the lean follows the stick three times as
    * fast, so a turn begins about 0.15 s sooner (`backFootStep`, `BackFootPress`). Its way out is `comeUp`'s, so it needs that switch and a planned balance; without either the button does nothing. Opt-in, off by default,
@@ -2929,6 +2935,8 @@ export class AttachedRider {
   private readonly legsWait: boolean;
   /** Letting go of the stick and the stance in a lean stands him up (`comeUp: 'quick'`, with a planned balance). */
   private readonly comesUp: boolean;
+  /** The legs' rest on the last substep, m, for the quicker lean (`leanIn: 'quick'`, with a planned balance); without it, undefined. */
+  private readonly leanIn?: { rest: number };
   /** The press of the back foot (`backFoot: 'press'`, with `comeUp` and a planned balance); without it, undefined. */
   readonly press?: BackFootPress;
   /** The button of the back foot is down on this step; the session sets it. */
@@ -3642,7 +3650,9 @@ export class AttachedRider {
     if (options.kneeEnd === 'release') this.kneeRelease = new KneeRelease();
     this.kneesOff = options.balanceKnees === 'off';
     this.legsWait = this.newRider && options.legPace === 'feet';
-    this.comesUp = this.newRider && options.comeUp === 'quick' && (options.waterPicture === 'plan' || options.waterPicture === 'face');
+    const planned = this.newRider && (options.waterPicture === 'plan' || options.waterPicture === 'face');
+    this.comesUp = planned && options.comeUp === 'quick';
+    if (planned && options.leanIn === 'quick') this.leanIn = { rest: 0 };
     if (this.comesUp && options.backFoot === 'press') this.press = new BackFootPress();
     this.armCarry = options.armCarry === 'on' || options.armCarry === 'rest' ? options.armCarry : undefined;
     this.flows = options.flows === 'three';
@@ -4666,6 +4676,10 @@ export class AttachedRider {
     this.comeHeld = 0;
   }
 
+  private frontPumpBusy(): boolean {
+    return this.fpPending || this.fpClock >= 0 || this.fpWait >= 0;
+  }
+
   /**
    * `backFoot: 'press'`, after `comeUpStep`: where the press has his weight on this step, and what goes with it while it is on. The balance is told half of the way his body has gone
    * along the board, the lean asked follows the stick three times as fast, and with the stick let go he comes up the quick way whatever the stance, which
@@ -4673,10 +4687,10 @@ export class AttachedRider {
    */
   private backFootStep(press: BackFootPress, dt: number, board: BoardBody, water: SurfWater): void {
     if (this.phase !== 'standing' || !this.freeBody) { this.endPress(this.footDown); return; }
-    const pumps = this.fpPending || this.fpClock >= 0 || this.fpWait >= 0;
+    const pumps = this.frontPumpBusy();
     const { nose, speed } = this.footDown || press.live ? this.overWater(board, water) : { nose: 0, speed: 0 };
     press.step(dt, {
-      down: this.footDown, able: this.snap <= 0 && !pumps && board.wettedArea > 0, ready: this.phaseDuration === 0 || this.phaseTime >= PRESS_READY, steer: this.steer, lean: this.bank.angle,
+      down: this.footDown, able: this.snap <= 0 && !pumps && board.wettedArea > 0, ready: this.phaseDuration === 0 || this.phaseTime >= STAND_READY, steer: this.steer, lean: this.bank.angle,
       trimmed: (Math.max(-1, Math.min(1, this.trim)) * TRIM_PRESSURE * (this.feet.front - this.feet.rear)) / 2,
       nose, speed,
     });
@@ -5119,7 +5133,16 @@ export class AttachedRider {
       if (this.hipLead) this.hipLeadStick(h);
       const turned = this.bfPace || this.rdPace || this.epPace ? 2 * paced : paced;
       // How many times as fast the lean asked goes now: 1, but for a surfer who comes up (`comeUpStep`) or presses the back foot (`backFootStep`).
-      const pace = this.askedPace * turned;
+      let pace = this.askedPace * turned;
+      if (this.leanIn) {
+        const out = own * this.leanAsked < 0 || Math.abs(own) > Math.abs(this.leanAsked) + 1e-9;
+        const up = this.phaseDuration === 0 || this.phaseTime >= STAND_READY;
+        // While the legs fold or come up the load under the feet swings. Wait until they move less than 0.15 m/s.
+        const still = Math.abs(this.leg.rest - this.leanIn.rest) < 0.15 * h;
+        this.leanIn.rest = this.leg.rest;
+        const quick = out && up && still && this.snap <= 0 && !this.frontPumpBusy();
+        pace = Math.max(pace, quick ? 2 * paced : 0);
+      }
       this.leanAsked += Math.max(-pace * h, Math.min(pace * h, towardOwn));
       if (this.bfPace && Math.abs(own - this.leanAsked) < 1e-9) this.bfPace = false;
       if (this.rdPace && Math.abs(own - this.leanAsked) < 1e-9) this.rdPace = false;
@@ -6523,6 +6546,7 @@ export class AttachedRider {
     this.pitchRateSense = 0;
     this.twistAsked = 0;
     this.leanAsked = 0;
+    if (this.leanIn) this.leanIn.rest = 0;
     // Step 3.8p: the reversal forgotten (the controller's held commands are cleared by its own reset).
     if (this.boardFirst) this.boardFirstReset(5);
     // Step 3.8r: the reversal forgotten.

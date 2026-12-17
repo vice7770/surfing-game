@@ -15,7 +15,7 @@
  * - `face`: the port again, on a tilting face; the push and its slope; the tilt carried on; the aim, whose lean stays `plan`'s; the word; and `plan` to the digit on level water.
  * - The switches beside it: the knees let go with Compress (`?kneeEnd=release`), the knees the balance leaves alone (`?balanceKnees=off`) and the
  *   slower rises (`?standRise=slow|gentle`), on the rider; the legs that wait for the feet (`?legPace=feet`);
- *   and the surfer who stands up as the stick and the stance are let go (`?comeUp=quick`).
+ *   the quicker lean into a turn (`?leanIn=quick`) and the surfer who stands up as the stick and the stance are let go (`?comeUp=quick`).
  * - C3: the mirrored state gives the mirrored command. C4: a finite, bounded aim everywhere the rider can be.
  */
 import { readFileSync } from 'node:fs';
@@ -26,7 +26,7 @@ import { attachPolicy, type Policy } from '../../docs/research/stability/recorde
 import { AttachedRider, SETTLE_TIME, SETTLE_TIME_SLOW, gentleRise, gentleRiseRate, standRiseTime, type AttachedRiderOptions } from './AttachedRider';
 import { BoardBody } from './BoardBody';
 import { PlaneWater } from './PlaneWater';
-import { RideSession } from './RideSession';
+import { RideSession, type RideInput, type RideSessionOptions } from './RideSession';
 import { CONTROL_STEP, DEFAULT_WEIGHTS, PredictiveController, SCHEDULE_DEPTHS_DEEP, SCHEDULE_RAILS, dlqr, scheduledDesign, type DesignWeights } from './predictiveBalance';
 import { flatGains } from './flatGains';
 import { LAW_STATES, LAW_WEIGHTS, lawTerms, waterLawAt, waterMiss, waterSlope } from './waterLaw';
@@ -989,6 +989,131 @@ describe('the legs that wait for the feet (`?legPace=feet`)', () => {
     const old = { phase: 'standing' as const, get legPace(): 'feet' { throw new Error('read'); } };
     const rider: Any = new AttachedRider(new BoardBody().shape, old);
     expect(rider.legsWait).toBe(false);
+  });
+});
+
+describe('the quicker lean into a turn (`?leanIn=quick`)', () => {
+  const quick = { leanIn: 'quick' } as const;
+  const stances = [{ compress: 1 }, { crouch: 1 }, {}];
+  const turn = (options: RideSessionOptions, stance: Partial<RideInput>, frames: number, input: (n: number) => Partial<RideInput>, popUp = false) => {
+    const session = new RideSession({ ...HIS, waterPicture: 'plan', standRise: 'gentle', balanceKnees: 'off', legPace: 'feet', ...options });
+    const water = new PlaneWater();
+    session.place({ x: 0, z: 0, heading: 0, speed: 11, phase: popUp ? 'prone' : 'standing' }, water);
+    const { board, rider } = session;
+    const step = (asks: Partial<RideInput>) => session.step(STEP, water, { paddle: false, popUp: false, steer: 0, ...asks });
+    if (popUp) {
+      for (let n = 0; n < 120 && session.phase !== 'standing'; n += 1) step({ popUp: n === 5 });
+    } else {
+      for (let n = 0; n < 60; n += 1) step(stance);
+    }
+    expect(session.phase).toBe('standing');
+    return Array.from({ length: frames }, (_, n) => {
+      step({ ...stance, ...input(n) });
+      return {
+        ...rider.leanProbe, rest: rider.leg.rest, pump: rider.frontPumpProbe.on,
+        state: [...board.position.toArray(), ...board.orientation.toArray(), ...board.velocity.toArray(), ...board.angularVelocity.toArray(),
+          ...rider.position.toArray(), ...rider.velocity.toArray(), ...rider.parts, rider.bank.angle],
+      };
+    });
+  };
+
+  it('doubles the pace out to either side until the lean eases into the ask', () => {
+    for (const waterPicture of ['plan', 'face'] as const) for (const stance of stances) {
+      const full = (steer: number, options: RideSessionOptions) => turn({ waterPicture, ...options }, stance, 24, () => ({ steer }));
+      const usual = full(1, {});
+      const left = full(1, quick);
+      const right = full(-1, quick);
+      for (let n = 0; n < left.length; n += 1) {
+        expect(left[n].ask).toBeCloseTo(-right[n].ask, 12);
+        const delta = left[n].ask - (left[n - 1]?.ask ?? 0);
+        const twice = 2 * (usual[n].ask - (usual[n - 1]?.ask ?? 0));
+        // Inside 0.05 s of travel at 2.8 rad/s the easing can ask for less than the pace allows.
+        if (Math.min(left[n].want, left[n].cap) - left[n].ask > 0.05 * 2.8) expect(delta).toBeCloseTo(twice, 12);
+      }
+      expect(left[0].ask).toBeCloseTo(2.8 * STEP, 12);
+    }
+  });
+
+  it('keeps every row while he gets up for 0.8 s after the pop-up', () => {
+    for (const stance of stances) for (const steer of [-1, 1]) {
+      // The landing ends partway through a frame. The next 47 whole frames are still inside the rise.
+      const rise = (options: RideSessionOptions) => turn(options, stance, 49, n => ({ steer: n >= 39 ? steer : 0 }), true);
+      const rows = rise(quick);
+      expect(rows.slice(0, 47)).toEqual(rise({}).slice(0, 47));
+      expect(steer * (rows[48].ask - rows[47].ask)).toBeCloseTo(2.8 * STEP, 12);
+    }
+  });
+
+  it('keeps the old pace while the legs fold and doubles it when they settle', () => {
+    // Crouch held, Compress and the stick together. The fold crosses 0.15 m/s partway through frames 2 and 18.
+    for (const steer of [-1, 1]) {
+      const fold = (options: RideSessionOptions) => turn(options, { crouch: 1 }, 23, () => ({ steer, compress: 1 }));
+      const usual = fold({});
+      const rows = fold(quick);
+      expect(rows[0].ask).toBeCloseTo(2 * usual[0].ask, 12);
+      for (let n = 1; n < rows.length; n += 1) {
+        const speed = (rows[n - 1].rest - rows[n].rest) / STEP;
+        const change = rows[n].ask - rows[n - 1].ask;
+        const before = usual[n].ask - usual[n - 1].ask;
+        if (n === 1 || n === 17) {
+          expect(steer * change).toBeGreaterThan(steer * before);
+          expect(steer * change).toBeLessThan(2 * steer * before);
+        } else if (n < 17) {
+          expect(speed).toBeGreaterThan(0.15);
+          expect(change).toBeCloseTo(before, 12);
+        } else {
+          expect(speed).toBeLessThan(0.15);
+          expect(change).toBeCloseTo(2 * before, 12);
+        }
+      }
+    }
+  });
+
+  it('comes back at the old pace with the stick let go or eased, and crosses to the other side quickly', () => {
+    for (const stance of stances) for (const steer of [-1, 1]) {
+      // The other side asks less than the lean he already has. Leave the separate reversal aid off.
+      const rows = turn({ ...quick, reverseDip: undefined }, stance, 11, n => ({
+        steer: steer * (n < 8 ? 1 : n === 8 ? 0 : n === 9 ? 0.1 : -0.1),
+      }));
+      const change = (n: number) => steer * (rows[n].ask - rows[n - 1].ask) / STEP;
+      expect(change(8)).toBeCloseTo(-1.4, 12);
+      expect(change(9)).toBeCloseTo(-1.4, 12);
+      expect(change(10)).toBeCloseTo(-2.8, 12);
+    }
+  });
+
+  it('keeps every row under Snap', () => {
+    for (const stance of stances) for (const steer of [-1, 1]) {
+      const snap = (options: RideSessionOptions) => turn(options, stance, 18, () => ({ steer, snap: 1 }));
+      expect(snap(quick)).toEqual(snap({}));
+    }
+  });
+
+  it('keeps every row during a front pump', () => {
+    for (const stance of stances) for (const steer of [-1, 1]) {
+      const pump = (options: RideSessionOptions) => turn(options, stance, 36, n => ({ steer, frontPump: n === 0 }));
+      const rows = pump(quick);
+      expect(rows.every(r => r.pump === 1)).toBe(true);
+      expect(rows).toEqual(pump({}));
+    }
+  });
+
+  it('keeps the faster pace of a back foot press', () => {
+    const press = (options: RideSessionOptions) => turn({ comeUp: 'quick', backFoot: 'press', ...options }, {}, 8, () => ({ steer: 1, backFoot: true }));
+    const rows = press(quick);
+    expect(rows[0].ask).toBeCloseTo(3 * 1.4 * STEP, 12);
+    expect(rows).toEqual(press({}));
+  });
+
+  it.each(stances)('keeps every row with the switch off or without a planned balance in %j', stance => {
+    const rows = (options: RideSessionOptions) => turn(options, stance, 30, n => ({ steer: n < 15 ? 1 : -1 }));
+    const off = rows({});
+    expect(off[0].ask).toBeCloseTo(1.4 * STEP, 12);
+    expect(rows({ leanIn: undefined })).toEqual(off);
+    expect(rows({ leanIn: 'on' as Any })).toEqual(off);
+    for (const options of [{ waterPicture: 'on' }, { waterPicture: 'quick' }, { waterPicture: 'tall' }, { waterPicture: undefined }, { rider: undefined }] as const) {
+      expect(rows({ ...options, ...quick })).toEqual(rows(options));
+    }
   });
 });
 

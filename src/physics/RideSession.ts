@@ -336,6 +336,8 @@ export interface RideSessionOptions {
   legPace?: 'feet';
   /** Letting go of the stick and the stance in a lean stands the surfer up (`AttachedRiderOptions.comeUp`) — the `?comeUp` dev switch. */
   comeUp?: 'quick';
+  /** The quicker lean into a turn (`AttachedRiderOptions.leanIn`), with a planned balance. */
+  leanIn?: 'quick';
   /** The press of the back foot on a button (`AttachedRiderOptions.backFoot`): the `?backFoot` dev switch. Only with `comeUp` and a planned balance. */
   backFoot?: 'press';
   /** Where the hydrostatic support points (step 3.3d; `BoardBodyOptions.buoyFrame`): 'hull' (the `?buoyFrame=hull` dev switch); by default the water-surface normal. */
@@ -503,6 +505,7 @@ export class RideSession {
       ...(options.balanceKnees ? { balanceKnees: options.balanceKnees } : {}),
       ...(options.legPace ? { legPace: options.legPace } : {}),
       ...(options.comeUp ? { comeUp: options.comeUp } : {}),
+      ...(options.leanIn ? { leanIn: options.leanIn } : {}),
       ...(options.backFoot ? { backFoot: options.backFoot } : {}),
       ...(options.snapUpturn ? { snapUpturn: options.snapUpturn } : {}),
     });

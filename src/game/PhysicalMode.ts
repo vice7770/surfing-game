@@ -774,6 +774,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...legPaceSwitch(),
     // `?comeUp=quick`: letting go of the stick and the stance in a turn stands the surfer up, opt-in, to ride.
     ...comeUpSwitch(),
+    // `?leanIn=quick`: the lean follows the stick twice as fast on its way into a turn, opt-in, to ride.
+    ...leanInSwitch(),
     // `?backFoot=press`: the press of the back foot on a button (X and R5, Q), opt-in, to ride.
     ...backFootSwitch(),
     // `?slipAim=loose|game|both`: the balance's slip — its cost relaxed, its aim at the game's, or both (step 3.6s),
@@ -2140,6 +2142,14 @@ export function legPaceSwitch(search?: string): { legPace?: 'feet' } {
  */
 export function comeUpSwitch(search?: string): { comeUp?: 'quick' } {
   return devParam('comeUp', search)?.trim() === 'quick' ? { comeUp: 'quick' } : {};
+}
+
+/**
+ * The `?leanIn=quick` dev switch (`SurfZoneConfig.leanIn`; `docs/research/stability/water-picture/BRIEF-9.md`): the lean follows the stick twice as fast on its way into a turn.
+ * Only the one value, as written; anything else, the pace as it ships. Nothing without `?waterPicture=plan|face`, and nothing on the default rider.
+ */
+export function leanInSwitch(search?: string): { leanIn?: 'quick' } {
+  return devParam('leanIn', search) === 'quick' ? { leanIn: 'quick' } : {};
 }
 
 /**
