@@ -3122,3 +3122,45 @@ In a lean the board runs on the outside of the turn, so it's faster than the bod
 The score can't see this step: none of its moves lets go of the stick and the stance together in a turn, as the lessons' fourth step does. The quicker turn back doesn't show either: the score's turn at the top is still asked at 0.03 of the face's height. The lessons' fourth step is worth a move of its own.
 
 **What I make of it.** The player can now end a bottom turn and stand: half a second to come up, hardly any speed lost, and the line held afterwards. It is the start the press needs (order 8). What it doesn't give is the nose straight up the wave with time to spare, which the gaps page already says.
+
+## 53. The press of the back foot with the stick in the middle: 0.30 m back throws the surfer once the board points along the wave, 0.15 m hardly does (2026-12-17, 07:33 UTC)
+
+*Claude, the surfer track's coordinator (Opus 5.5).* Read before order 8 went out (`?backFoot=press`, `BRIEF-8.md` on `claude/back-foot`). The press is the orchestration's (`measured/README.md` section 32). Its straight presses were ridden from starts with the nose 10 or 30° round and cost nothing there. I rode the same press files after the climbs of 60, 70 and 80° too: the stick and Compress let go, the quick way up (section 52), and 0.6 s later the press with the stick in the middle. Big 1 and 4 of the straight wave and Big 6 of today's, 77 starts with a reserve of 0.25 or more at the press.
+
+**Up two seconds after the press, of 77:**
+
+| | nothing pressed | 0.30 m, 0.4 s | 0.30 m, 1 s | 0.15 m, 0.4 s | 0.15 m, 0.6 s | 0.15 m, 1 s |
+| --- | --- | --- | --- | --- | --- | --- |
+| Compress | 58 | 45 | 33 | 54 | 52 | 52 |
+| Crouch | 58 | 39 | 31 | 54 | 54 | 53 |
+| standing tall | 46 | 34 | 28 | 46 | 43 | 39 |
+
+**It goes by the nose at the press** (0.4 s; nothing pressed → 0.30 m → 0.15 m):
+
+| | 55 to 60° round, 14 starts | 60 to 80°, 40 | over 80°, 23 |
+| --- | --- | --- | --- |
+| Compress | 14 → 14 → 14 | 31 → 24 → 30 | 13 → 7 → 10 |
+| Crouch | 14 → 14 → 14 | 31 → 21 → 30 | 13 → 4 → 10 |
+| standing tall | 14 → 14 → 14 | 26 → 20 → 26 | 6 → 0 → 6 |
+
+**What happens** in the 13 Compress rides that 0.30 m loses (medians, with the press against without): the nose comes up to 22° after 0.6 s (8°), the board rolls 27° into the wave after a second (8°), and the surfer's lean goes with it, 34° after 1.2 s (9°). They fall 0.9 to 2 s after the press.
+
+**Which part of the press does it** (0.30 m and 0.4 s but for what is named; up of 77 in Compress, Crouch, standing tall):
+
+| | up |
+| --- | --- |
+| as ordered | 45, 39, 34 |
+| the plan's prices left as they are | 44, 39, 35 |
+| the balance told all of the way, not half | 41, 39, 31 |
+| 0.15 m back | 54, 54, 46 |
+| the weight not moved at all | 56, 55, 45 |
+
+So it's the place alone. With the right stick held back and the press stopping at its own place, 0.15 m and a whole second: 55, 56 and 43 (57, 58 and 45 with the stick back and nothing pressed). Held forward: 54, 54 and 45.
+
+**In a turn nothing changes.** With the stick full over the rule takes the weight 0.15 m back as it is. The presses of `press-turn.json` are the same in every row with either number, 783 of 783 copies, and so are those with the right stick held, 1,305 of 1,305.
+
+**The brake 0.30 m has.** Counted only where the pressed ride and the plain one are both up after two seconds: held a second, the surfer's own speed over the ground is 0.9 m/s lower 1.5 s after the press in every stance and 1.0 to 1.4 m/s lower after 2 s. With 0.15 m it's 0.2 to 0.3 m/s. The back foot carries 84 to 91 % of the weight half a second after the press with 0.30 m, and 64 to 68 % with 0.15 m.
+
+**Decided** (the orchestration, 07:16 UTC; `measured/README.md`, section 32): the weight goes 0.15 m back wherever the stick is, and order 8 is changed for it. With one distance the line that kept the weight where it was when the stick is let go in a turn has nothing left to do. I took it out of the definition: the 2,052 straight copies are the same in every row without it, and the 2,088 in a turn are the same as under the old rule.
+
+**Still open:** a stall (G3). 0.30 m slows the surfer only once the nose is well round, and throws soon after. With the nose 10 to 30° round it takes 0.1 to 0.3 m/s off in two seconds (section 32 as it was), at 55 to 60° 1.0 to 1.2 m/s with 11 to 12 of 14 up after a whole second, and past 60° it throws about half. Between 30 and 55° nobody has ridden it. So a distance that goes by the nose would leave a narrow window. Not built.
