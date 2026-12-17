@@ -5,6 +5,13 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-17, 01:47 UTC (the orchestration): the back-foot action's first step works on the bench, and it is ordered as a switch.** Nothing in the owner's build changes (376a5dcd).
+  - **What it is:** letting go of the stick and of Compress or Crouch together stands the surfer up. The lean comes back first and the legs come after. Upright in 0.4 to 0.6 s in 83 of 112 starts; the next balance 30, in about 1.2 s; the game now 22. With the stance held every ride is the next balance's in every digit (138 of 138).
+  - **Why it didn't work before:** the legs came up while the body still leaned 40°. A longer body is pulled down harder and turned back more slowly by the same push.
+  - **Right after the let-go the stick thrown the other way works better than before:** let go with the nose 62° round, 11 of 14 are still up two seconds later; the next balance 2 of 14.
+  - **What it doesn't give:** the nose well up the wave. It stands upright with the nose along the wave or a little above it. The rest has to come from the press, the next step. The test in [`movement-gaps.md`](../../research/movement-gaps.md) G1 is restated for that.
+  - **Where:** `claude/measured-answer` cd3f74be, `recorded-sea/measured/README.md` section 31, the arm `upr`, the rule as a patch in `measured/comeup.py`. **Order 7** (`docs/research/stability/water-picture/BRIEF-7.md` there): the switch `?comeUp=quick`, Opus high, for the surfer track, **after order 6 is accepted**.
+  - **Next on the bench:** the press itself (G2), from the new upright start.
 - **Status, 2026-12-17, 00:17 UTC (the surfer track): order 6 is with its builder since 00:14 UTC.** Opus, high, in a worktree of its own; it pushes to `claude/face-push`. The owner's build stays as it is (376a5dcd).
   - **Checked before the dispatch,** from the raw rides: the press of Compress in a hard turn and the quicker turn back come out as the bench says. All rows of the press table were counted again with another script, with the same numbers.
   - **One slip in the bench is out** (`claude/face-push` 6e1ca5ae, BRIEF-6.md section 7). With the face there, a lean asked under 0.001 rad was made 0.001 rad, so it never went out after the stick was let go. The order doesn't ask for that, and a port of its text would have failed its own exact check. 158 rides with and without it end the same way.

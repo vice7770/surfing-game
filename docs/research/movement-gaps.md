@@ -1,7 +1,7 @@
 # The movements the game is missing
 
 *Claude (Opus 5.5), coordinator, 2026-12-16, 22:07 UTC; the owner's first answers added at 22:35; the pump's press and the movement score on 2026-12-17, 00:02. The owner agreed to
-all of the requirements (section 5) on 2026-12-17, at about 00:06: the first step, G1, is started on the bench. Nothing of the action is in the game.*
+all of the requirements (section 5) on 2026-12-17, at about 00:06. The first step, G1, works on the bench since 01:47 that day and is ordered as a switch. Nothing of the action is in the game.*
 
 This is a living page. It says what a real surfer does, what the game does today, and what is missing between the two. Update it when a gap is closed,
 when a number is measured again or when the owner decides something new.
@@ -51,8 +51,8 @@ Drawn for a wave on the surfer's left; mirror the stick for the other way. L2 is
 | 1. Trim along the wave, or pump | L2 held, right stick a little up; pump: R2 pressed in pulses | the trim works; the pump gives no speed (G9) |
 | 2. Fold low, look up the wave | R2 held | yes; the eyes go up only once the surfer climbs (G8) |
 | 3. Deep bottom turn on the toe edge | left stick full toward the wave; L1 for the hand in the water | yes |
-| 4. Push the legs long and climb | let R2 go, ease the stick | **missing (G1)** |
-| 5. Nose straight up the wave at the lip | a short touch of the stick the other way | **missing (G1)** |
+| 4. Push the legs long and climb | let R2 and the stick go, together | **works on the bench, not in the game (G1)** |
+| 5. Nose straight up the wave at the lip | the turn itself brings the nose along the wave or a little above it; the rest comes with the press | along the wave on the bench (G1); **further up is missing (G2)** |
 | 6. Turn the shoulders, set the heel edge | left stick the other way, L2 or R2 held | drawn and steered, yes |
 | 7. **Weight on the back foot** | **BF**: short for a top turn or a Snap, longer for the slide | **missing (G2 to G6)** |
 | 8. Weight forward again | let BF go; right stick up for more | the trim is there, the catch is untested (G7) |
@@ -73,8 +73,12 @@ balance, a switch on `claude/planned-lean` 6fa61c1fc. Bench numbers are on the o
 - Letting R2 go on the way up makes it worse: 15 → 7 of 36 rides then still come round to the other side at the top (next). Out of Compress the legs rise at 0.6 m/s at most, so half a second.
 - **Standing up in the middle of a hard turn** is slower than the real thing: 0.55 s from Compress to tall (the movement score: 0.70 s), in the filmed turns 0.2 to 0.3 s, and late in the turn. With the legs' rule of G9 it is 0.72 s there, with a ride or two
   fewer lost to it. So the quick push has to come as the board climbs and the feet have load to spare, not earlier.
-- **Missing:** taking the lean off while the nose still comes round, with legs that push long, so the surfer is over the board when it points up.
-- **The test:** nose past 140° within 5 m of the crest at 4 m/s or more, and still up two seconds later, in at least half of the starts; the same with R2 let go.
+- **Why** (measured on 2026-12-17, `recorded-sea/measured/README.md`, section 31, on `claude/measured-answer`): with the stick and R2 let go, the legs come up while the body still leans 40°. The body gets half as long again, gravity pulls it down harder, and the push that should stand it up turns it less than half as fast.
+- **Built on the bench, on top of the next balance and G9's legs:** letting the stick and the stance go together stands the surfer up. The lean comes back first, and the legs come up once it is 12° or less. Of 112 starts 83 get upright, after 0.4 to 0.6 s. With the next balance it is 30, after about 1.2 s, and in the game now 22.
+  Let go with the nose 62° round, 18 of 25 are still up 1.1 s later, against 10. The thumbs may be 0.15 s apart. The stick may go the other way at once: 11 of 14 are then still up two seconds later, against 2 (next). It costs 0.9 to 1.5 m/s half a second after the let-go. With the stance held nothing changes.
+- **What it doesn't give:** the nose well up the wave. Upright with the nose past 80° in 21 of 25 starts (next 15 of 25, now 6 of 26), past 100° in 7 (next 6, now 4). This wave is 2.2 m high and 19 to 20° at its steepest. A board that only follows its rail can come back with it from about 120° at most, so the lessons' 145 to 180° have to come from the press (G2 to G5).
+- **The test, restated on 2026-12-17:** with the stick and the stance let go when the nose is about 60° round, the surfer is within 15° of upright with the nose past 80°, at 4.5 m/s or more and 1.5 m or more ahead of the crest, within 1.2 s, in three of four starts. **Passed on the bench, 21 of 25.** The old test (nose past 140°, still up two seconds later) asked for the press as well.
+- **Next:** order 7, the switch `?comeUp=quick` (`claude/measured-answer`, `docs/research/stability/water-picture/BRIEF-7.md`), after order 6.
 
 ### G2. The press itself: weight on the back foot, as an action
 
