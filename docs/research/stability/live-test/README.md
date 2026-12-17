@@ -38,14 +38,15 @@ surfer, and every wave of any seed. The recordings on the straight wave hold a f
 | Nose turned in the first second of the stick (median) | 10 deg | 18 deg |
 
    Of 81 pairs on a caught wave, 15 last at least 0.5 s longer now, 9 shorter and 57 about the same.
-4. **A fall that needs work: the board rolls flat under a hard lean.** Six of those nine end alike at about 2 s, on two waves: seed 2720's wave 5 (about 70 s
-   into the sea) and seed 4's wave 22 (about 264 s).
+4. **A known fall, now seen in the live game: the board rolls flat under a hard lean.** Six of those nine end alike at about 2 s, on two waves: seed 2720's
+   wave 5 (about 70 s into the sea) and seed 4's wave 22 (about 264 s).
    - In 0.13 to 0.38 s the board rolls from 19 to 26 deg to within 6 deg of flat, while the body leans 28 to 34 deg. Nothing holds the body, and it falls.
    - In the same moment the nose sinks, from 5 to 10 deg down to 12 to 17 deg down.
    - With the balance before, the nose sinks there too and the board goes as flat (0 to 8 deg at the lowest), but the body leans only 12 to 26 deg. Two of the same
      six rides still fell at about 2.6 s; four lasted 7.7 s or more.
    - Without the push on the water it comes back (5 of 74 falls), and with surfers 16 m apart too (2 of 16).
-   - None of about 270 falls on the recordings ends this way; they hold neither wave.
-   - **The cause is not proven.** On seed 2720's wave 5 the face steepens under two of the three surfers (from 10 to 12 deg up to 19 deg in 0.3 s) but stays at 13 to
-     15 deg under the third. The load under the feet was not logged. A loss of load, as when R2 is pressed again in a hard turn, is a guess.
-   - Next: record seed 2720's wave 5, log the load and the hull's forces, and look for the cure there.
+   - **It is the fall of Big 2 wave 9** (`recorded-sea/SEARCH.md`, section 47): the push on the feet drops from 1.19 to 0.80 body weights, the weight reaches the
+     edge of the soles (0.13 m), and the board, at 19 deg, rolls flat in 0.15 s. Nothing in the plan takes the surfer out of the lean when they get light there.
+     The load was not logged in the live rides, so that the cause is the same is likely, not shown.
+   - About 270 falls on four other recorded seas hold none of it.
+   - Next: look for the cure on the recording of Big 2 wave 9, then ride it here on these two waves.
