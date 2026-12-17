@@ -259,8 +259,8 @@ const RIDER_KEYS = [
   // The balance that knows the water (`?waterPicture=on|quick|tall|plan|face`).
   'waterPicture',
   // The slower rise after the pop-up (`?standRise=slow|gentle`), the knees that let go with Compress (`?kneeEnd=release`), and a balance that
-  // doesn't bend them by itself (`?balanceKnees=off`).
-  'standRise', 'kneeEnd', 'balanceKnees',
+  // doesn't bend them by itself (`?balanceKnees=off`); and legs that wait for the feet (`?legPace=feet`).
+  'standRise', 'kneeEnd', 'balanceKnees', 'legPace',
 ] as const;
 function organicMode(): void {
   const SEED = Number(process.env.SEED ?? 1);

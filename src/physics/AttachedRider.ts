@@ -1215,6 +1215,12 @@ const CROUCH_ACCELERATION = 6;
 const CROUCH_SPEED = 1.5;
 const EXTEND_ACCELERATION = 15;
 /**
+ * `legPace: 'feet'`: the share of the way to the feet's edge, or to their grip's end, that the legs leave them: folding, they speed up by no more than the load times what is
+ * left of it. And how hard a rise that is under way is braked at least, m/s², when the feet need the load: stopped at once it would take the load with it.
+ */
+const LEG_PACE_KEEP = 0.15;
+const LEG_PACE_BRAKE = 1;
+/**
  * The projection's catch (compress-exit, 2026-10-29), m/s: letting Compress go, the legs extend no faster than the
  * stance's spring can catch the body, g·√(m/k): 0.40 at the riding stance's 44 kN/m, 0.57 at Compress's softened 22 kN/m
  * (the reference rider's 73 kg).
@@ -2315,6 +2321,14 @@ export interface AttachedRiderOptions {
    * there, and it was made with them. Opt-in, off by default, pinned off for online rooms; the new rider only.
    */
   balanceKnees?: 'off';
+  /**
+   * **The legs wait for the feet** (`?legPace=feet`; `docs/research/stability/water-picture/BRIEF-6.md`, part B; for the owner's pump, L2 held and R2
+   * pulsed, in a turn): in a hard turn the feet hold the board on its edge with nearly all the load they carry. Legs that fold take that load away, and legs that
+   * come up take it away a moment later, as they stop: the board rolls flat and the body falls. So the legs fold, and come up, only as fast as the feet can spare the
+   * load (`prepareLeg`). Riding straight that is as fast as without it. Not in a dip, the front pump's press, the carve's flex or Snap. Opt-in, off by default,
+   * pinned off for online rooms; the new rider only.
+   */
+  legPace?: 'feet';
 }
 
 /** The rider's phase: a posture, or lying back down after a failed pop-up. */
@@ -2870,6 +2884,8 @@ export class AttachedRider {
   private readonly kneeRelease?: KneeRelease;
   /** The balance bends no knees by itself, but in Snap (`balanceKnees: 'off'`). */
   private readonly kneesOff: boolean;
+  /** The legs fold and rise only as fast as the feet can bear (`legPace: 'feet'`, the new rider). */
+  private readonly legsWait: boolean;
   /**
    * Step 3.5g: the arm carriage channel (`armCarry`), **drawing only**. `'rest'` holds the rest carriage whatever the
    * stick says. `carriage` is its state — how far into the pairing and **over which rail, in one signed number**, how
@@ -3346,6 +3362,8 @@ export class AttachedRider {
    */
   balanceMargin = 1;
   private rawMargin = 1;
+  /** `legPace`: the load the deck carried on the last substep, N; 0 where the feet had no contact. */
+  private feetLoad = 0;
   /**
    * Standing, the body's bank on its ankles (the turn redesign): its angle from
    * the vertical toward the board's +x side, rad, and its rate, rad/s; 0 in any
@@ -3564,6 +3582,7 @@ export class AttachedRider {
     this.riseGentle = options.standRise === 'gentle';
     if (options.kneeEnd === 'release') this.kneeRelease = new KneeRelease();
     this.kneesOff = options.balanceKnees === 'off';
+    this.legsWait = this.newRider && options.legPace === 'feet';
     this.armCarry = options.armCarry === 'on' || options.armCarry === 'rest' ? options.armCarry : undefined;
     this.flows = options.flows === 'three';
     this.legChain = options.legTwist === 'chain' || options.legTwist === 'braced';
@@ -4147,6 +4166,7 @@ export class AttachedRider {
     this.legRateAfter = 0;
     this.balanceMargin = 1;
     this.rawMargin = 1;
+    this.feetLoad = 0;
     // Step 3.5g: a new mount starts with the arms at rest and no rail chosen (drawing only).
     resetArmCarriage(this.carriage);
     // Step 3.6z: no reactions and no planner's plan carried over (drawing only, and the planner's latch).
@@ -6580,14 +6600,25 @@ export class AttachedRider {
     // Letting Compress go, the legs rise no faster than the stance's spring can catch the body (`projectionCatch`).
     const caught = (this.catches && !down && this.fromCompress) || (!down && this.fromFlex) || (!down && dipping) || (!down && fpPress)
       ? projectionCatch(this.mass, this.legStiffness) : Infinity;
-    const speedLimit = down ? CROUCH_SPEED : Math.min(MAX_LEG_SPEED, caught);
+    let speedLimit = down ? CROUCH_SPEED : Math.min(MAX_LEG_SPEED, caught);
     // While the feet brake the body's bank near their edges, the crouch's legs hold rather than drop (CROUCH_HOLD).
     const hold = this.banking && !compressing
       ? Math.max(0, Math.min(1, (Math.abs(this.ankleRest) / ANKLE_REST_RANGE - CROUCH_HOLD) / (1 - CROUCH_HOLD))) : 0;
+    let foldLimit = accelerationLimit * (1 - hold);
+    // `legPace: 'feet'`: what the feet need of the load to hold the board on its edge is what they carry times how near its edge they press, both as the last
+    // substep left them (`project`). Folding takes load away now, so the fold speeds up by no more than the feet can spare. A rise takes it away as it stops, so the legs come
+    // up no faster than the share of the load the feet don't need, and a rise under way is braked, not stopped. The braking at a rise's end stays as it is.
+    if (this.legsWait && this.phase === 'standing' && this.freeBody && !fpPress && !dipping && !flexing && snap === 0) {
+      if (down) foldLimit = Math.min(foldLimit, (this.legLoad / this.mass) * Math.max(0, Math.min(1, (this.rawMargin - LEG_PACE_KEEP) / (1 - LEG_PACE_KEEP))));
+      else {
+        const left = Math.max(0, Math.min(1, 1 - (this.feetLoad * (1 - this.rawMargin)) / Math.max(1, this.legLoad)));
+        speedLimit = Math.max(Math.min(caught, MAX_LEG_SPEED * left), this.restRate - Math.max(LEG_PACE_BRAKE, (left * this.legLoad) / this.mass) * h);
+      }
+    }
     const acceleration = fpPress
-      ? Math.max(-accelerationLimit * (1 - hold), Math.min(accelerationLimit,
+      ? Math.max(-foldLimit, Math.min(accelerationLimit,
         LEG_FREQUENCY * LEG_FREQUENCY * (rest - this.leg.rest) + 2 * LEG_FREQUENCY * (-this.fpDipRate - this.restRate) - this.fpDipAcc))
-      : Math.max(-accelerationLimit * (1 - hold), Math.min(accelerationLimit,
+      : Math.max(-foldLimit, Math.min(accelerationLimit,
         LEG_FREQUENCY * LEG_FREQUENCY * (rest - this.leg.rest) - 2 * LEG_FREQUENCY * this.restRate));
     this.restRate = Math.max(-speedLimit * (1 - hold), Math.min(speedLimit, this.restRate + acceleration * h));
     // Compress keeps its old stop; a deeper manual target opens more travel. A released tuck
@@ -7798,6 +7829,7 @@ export class AttachedRider {
     if (!(j.y > 0) || !(height > 0)) {
       // Step 3.9p (`frontPump: 'legs'`): no contact, no feet's load.
       if (this.fpLegs) this.fpFeet = 0;
+      this.feetLoad = 0;
       this.frictionUsed = 0;
       this.kneeUsed = 0;
       this.contact.centreOfPressure.set(local.x, local.y - height, local.z);
@@ -7815,6 +7847,7 @@ export class AttachedRider {
     const normal = Math.min(j.y, cap);
     // Step 3.9p (`frontPump: 'legs'`): the feet's load (N) for the press's drive.
     if (this.fpLegs) this.fpFeet = normal / h;
+    if (this.legsWait) this.feetLoad = normal / h;
     let limit: ContactLimit = j.y > cap ? 'impact' : 'none';
     // Centre of pressure where the line of action meets the deck, kept inside the support.
     const support = this.support;

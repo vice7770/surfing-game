@@ -685,6 +685,11 @@ export interface SurfZoneConfig {
    */
   balanceKnees?: 'off';
   /**
+   * `RideSessionOptions.legPace` (`docs/research/stability/water-picture/BRIEF-6.md`, part B): the legs fold and come up only as fast as the feet can bear, so pressing
+   * Compress or letting it go in a hard turn doesn't throw the surfer. The `?legPace` dev switch, opt-in, to ride; online rooms pin it off.
+   */
+  legPace?: 'feet';
+  /**
    * 'on': the pop-up cue the player is shown waits until the board can carry a stand, its speed through the water at
    * least `CUE_LATER_SPEED` while the shipped cue is lit (step 3.5u; `takeOffCue.ts` `playerCue`,
    * `docs/research/new-rider/3.5/cue-later.md`). The ride status's `cue` only: the rider's own cue (the paddle sprint)

@@ -14,7 +14,7 @@
  *   end, also with no share; how his feet slow it; and a reset in the middle.
  * - `face`: the port again, on a tilting face; the push and its slope; the tilt carried on; the aim, whose lean stays `plan`'s; the word; and `plan` to the digit on level water.
  * - The switches beside it: the knees let go with Compress (`?kneeEnd=release`), the knees the balance leaves alone (`?balanceKnees=off`) and the
- *   slower rises (`?standRise=slow|gentle`), on the rider.
+ *   slower rises (`?standRise=slow|gentle`), on the rider; and the legs that wait for the feet (`?legPace=feet`).
  * - C3: the mirrored state gives the mirrored command. C4: a finite, bounded aim everywhere the rider can be.
  */
 import { readFileSync } from 'node:fs';
@@ -889,6 +889,81 @@ describe('the knees the balance leaves alone (`?balanceKnees=off`)', () => {
   it('are as they ship with any other value', () => {
     const stance = (t: number): object => ({ compress: t >= 0.2 && t < 1.2 ? 1 : 0 });
     expect(ride({ ...HIS, balanceKnees: 'on' as Any }, stance).frames).toEqual(ride(HIS, stance).frames);
+  });
+});
+
+describe('the legs that wait for the feet (`?legPace=feet`)', () => {
+  /** A rider on flat water whose feet are set before each substep of the legs: how near their edge they press (1 the middle, 0 the edge), and their load over the legs'. The fold at the end of each frame, m. */
+  const legs = (options: AttachedRiderOptions, stance: (n: number) => { crouch?: number; compress?: number }, feet: (n: number) => { margin: number; load: number } | undefined, frames = 60): { rider: Any; fold: number[]; rate: number[][] } => {
+    const board = new BoardBody();
+    board.place(new Vector3(0, board.shape.centerOfMass.y, 0), new Quaternion(), new Vector3(0, 0, 11));
+    const rider: Any = new AttachedRider(board.shape, { phase: 'standing', ...HIS, ...options });
+    board.attach(rider);
+    const prepare = rider.prepareLeg.bind(rider);
+    const rate: number[][] = [];
+    let n = 0;
+    rider.prepareLeg = (h: number, ...rest: unknown[]): void => {
+      const set = feet(n);
+      if (set) { rider.rawMargin = set.margin; rider.feetLoad = set.load * Math.max(1, rider.legLoad); }
+      const was = rider.restRate;
+      prepare(h, ...rest);
+      rate.push([was, rider.restRate, h]);
+    };
+    const fold: number[] = [];
+    for (; n < frames; n += 1) {
+      Object.assign(rider, { crouch: 0, compress: 0, ...stance(n) });
+      board.step(STEP, new PlaneWater());
+      fold.push(-rider.leg.rest);
+    }
+    return { rider, fold, rate };
+  };
+  const press = (n: number): object => ({ compress: n >= 5 && n < 35 ? 1 : 0 });
+
+  it("fold and come up as today's with the feet's place in the middle and the load at the body's weight", () => {
+    // From 0.6 s on: until then the load the legs feel is still on its way to the body's weight.
+    const from = 36;
+    const held = (n: number, a: number, b: number): number => (n >= from + a && n < from + b ? 1 : 0);
+    for (const stance of [(n: number): object => ({ compress: held(n, 0, 30) }), (n: number): object => ({ crouch: held(n, 0, 30) }), (n: number): object => ({ crouch: held(n, 0, 60), compress: held(n, 20, 35) })]) {
+      const middle = (): { margin: number; load: number } => ({ margin: 1, load: 1 });
+      const today = legs({}, stance, middle, 110);
+      expect(Math.max(...today.fold)).toBeGreaterThan(0.18);
+      expect(legs({ legPace: 'feet' }, stance, middle, 110).fold).toEqual(today.fold);
+    }
+  });
+
+  it('start no fold with the place at 85 % of the way to the edge, and a slower one before it', () => {
+    const deep = (margin: number): number => Math.max(...legs({ legPace: 'feet' }, press, () => ({ margin, load: 1 }), 12).fold);
+    expect(deep(0.15)).toBeLessThan(1e-9);
+    expect(deep(0)).toBeLessThan(1e-9);
+    expect(deep(0.4)).toBeGreaterThan(0.005);
+    expect(deep(0.4)).toBeLessThan(0.8 * deep(1));
+    // Without the switch the feet make no difference.
+    expect(legs({}, press, () => ({ margin: 0, load: 1 }), 12).fold).toEqual(legs({}, press, () => ({ margin: 1, load: 1 }), 12).fold);
+  });
+
+  it('start no rise while the feet need all of the load, and brake one under way at 1 m/s²', () => {
+    const held = legs({ legPace: 'feet' }, press, (n) => (n < 35 ? { margin: 1, load: 1 } : { margin: 0, load: 1 }), 50);
+    expect(held.fold[34]).toBeGreaterThan(0.25);
+    for (const f of held.fold.slice(36)) expect(Math.abs(f - held.fold[35])).toBeLessThan(1e-3);
+    expect(legs({}, press, () => ({ margin: 0, load: 1 }), 50).fold[49]).toBeLessThan(0.2);
+    // Let go, and the feet at the edge from the fifth frame of the rise on.
+    const under = legs({ legPace: 'feet' }, press, (n) => (n < 40 ? { margin: 1, load: 1 } : { margin: 0, load: 1 }), 50);
+    const substeps = under.rate.length / 50;
+    const braked = under.rate.slice(40 * substeps, 50 * substeps).filter(([was]) => was > 0.05);
+    expect(braked.length).toBeGreaterThan(20);
+    for (const [was, now, h] of braked) expect((now - was) / h).toBeCloseTo(-1, 6);
+  });
+
+  it('are as they ship in Snap, in a dip and with any other value, and an old surfer never reads the switch', () => {
+    const snap = (t: number): object => ({ snap: t >= 0.2 && t < 1 ? 1 : 0 });
+    const frames = (o: AttachedRiderOptions, s: (t: number) => object): number[][] => ride({ ...HIS, ...o }, s).frames;
+    expect(frames({ legPace: 'feet' }, snap).slice(0, 60)).toEqual(frames({}, snap).slice(0, 60));
+    const deep = (t: number): object => ({ compress: t >= 0.2 && t < 1.2 ? 1 : 0 });
+    expect(frames({ legPace: 'on' as Any }, deep)).toEqual(frames({}, deep));
+    expect(frames({ legPace: 'feet' }, deep)).not.toEqual(frames({}, deep));
+    const old = { phase: 'standing' as const, get legPace(): 'feet' { throw new Error('read'); } };
+    const rider: Any = new AttachedRider(new BoardBody().shape, old);
+    expect(rider.legsWait).toBe(false);
   });
 });
 

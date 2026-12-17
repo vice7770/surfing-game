@@ -327,6 +327,8 @@ export interface RideSessionOptions {
   kneeEnd?: 'release';
   /** The balance bends no knees by itself, but in Snap (`AttachedRiderOptions.balanceKnees`) — the `?balanceKnees` dev switch. */
   balanceKnees?: 'off';
+  /** The legs fold and rise only as fast as the feet can bear (`AttachedRiderOptions.legPace`) — the `?legPace` dev switch. */
+  legPace?: 'feet';
   /** Where the hydrostatic support points (step 3.3d; `BoardBodyOptions.buoyFrame`): 'hull' (the `?buoyFrame=hull` dev switch); by default the water-surface normal. */
   buoyFrame?: 'hull';
   /**
@@ -490,6 +492,7 @@ export class RideSession {
       ...(options.standRise ? { standRise: options.standRise } : {}),
       ...(options.kneeEnd ? { kneeEnd: options.kneeEnd } : {}),
       ...(options.balanceKnees ? { balanceKnees: options.balanceKnees } : {}),
+      ...(options.legPace ? { legPace: options.legPace } : {}),
       ...(options.snapUpturn ? { snapUpturn: options.snapUpturn } : {}),
     });
     this.swimOld = options.swim === 'old';
