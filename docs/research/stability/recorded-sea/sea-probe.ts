@@ -3314,7 +3314,7 @@ function organicMode(): void {
     }
     // `TURN_TRIM=<-1..1>`: the trim held while the stick steers (W/S with the turn; − is weight back), once the stand's own trim is let go.
     if (SLOW_TRIM[0] > 0 && standing && since >= 1) { const v = speedThroughWater(session.board, water, vSample); if (v < SLOW_TRIM[0]) bogged.add(session); else if (v > SLOW_TRIM[0] + 1) bogged.delete(session); }
-    const trim = trimOf(rider.script, standing, since, session, water) || (standing && bogged.has(session) ? SLOW_TRIM[1] ?? 1 : 0) || (standing && steer !== 0 ? TURN_TRIM : 0) || clipTrim;
+    const trim = rider.press?.press.trim && standing ? pressAt(rider.press.press.trim, since - rider.press.from) : trimOf(rider.script, standing, since, session, water) || (standing && bogged.has(session) ? SLOW_TRIM[1] ?? 1 : 0) || (standing && steer !== 0 ? TURN_TRIM : 0) || clipTrim;
     const input = { paddle: prone && !pop && rider.popAt === undefined, sprint: prone && rider.sprinting && !pop, popUp: pop, steer, ...stance, ...(trim ? { trim } : {}) };
     // 3.8o amendment A1: the reversal's lean pace (only with paceK ≠ 1, only on a reversal ride).
     if (rider.v.paceK !== 1 && rider.script.pattern === 'rev') {

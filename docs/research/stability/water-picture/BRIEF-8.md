@@ -32,6 +32,7 @@ over  = min(1, |steer|),  side = sign(steer),  lean = bank.angle toward that sid
 can   = over > 0.05 ?  lean ≥ 2  :  |lean| ≤ 12
 if not went and (held or t < 0.4) and can:     went = true; began = t; share = clamp((40 − |lean|)/30, 0, 1)
 goal  = went and (held or t < began + 0.35) ?  share · (0.30·(over − 1) − 0.15·over)  :  0        // m, − toward the tail
+if trim < 0: goal = min(0, goal − trim)                              // trim: where the right stick has the weight, m (− back, 0.063 at most); held back it adds nothing
 if over > 0.05: turned = true
 else if turned and goal < 0 and |lean| > 12:   goal = path.goal                                    // the stick let go in a turn: no further back yet
 if |goal − path.goal| > 0.02:                  a quintic from (x, v, a) to the goal at rest, in 0.35 s going back, in 0.42 s coming home if turned, else 0.6
@@ -39,7 +40,7 @@ on    = held or path.goal < 0 or |x| > 0.005
 ```
 
 While it is **on**:
-1. `standingBody.goPlace = x`, `goPace = v` (pressbody.py): the surfer takes the middle of the body there on purpose. It adds to the right stick's trim.
+1. `standingBody.goPlace = x`, `goPace = v` (pressbody.py): the surfer takes the middle of the body there on purpose, counted from where the right stick has it. A stick held back adds nothing to the press (the line with `trim`), because on top of it up to 7 of 62 more fall; one held forward takes its own way off it.
 2. The picture's place is half of the way from the middle of the feet to where the body really is, along the board (pressplace.py). The second set of designs, 0.30 m further back, is made where the first one is: never on the first press. Say what it costs in time and memory.
 3. The plan's quick prices on the board's yaw rate, its slide, the twist and the trunk's yaw rate are 0.06 of theirs; the gains that hold the ride to the plan keep their own.
 4. The lean asked follows the stick three times as fast. Its most is 32° in Compress and the stance's own up to Crouch, in between in proportion to the depth asked (the bench ran 32° at full Compress and 36° at 0.82 of it).
@@ -49,7 +50,8 @@ It starts only while the surfer stands, on the new body. A fall, the air, the po
 
 **Part B, the button.** An action `backFoot`, "Back foot", wired the way `frontPump` is (shown on the Controls screen and alive only with the switch), but held, not pressed once:
 - pad: X (2) and R5 (20); keyboard: Q. With the switch on, Q presses the back foot and no longer Snap; R1 keeps Snap. With the switch off both are as they are.
-- X is today the "Party wave!" call, alive always. With the switch on that call works only while the surfer isn't standing, so that `overlap()` still lets no two live actions share a button.
+- X is today the "Party wave!" call, alive always. While the press is live, a button or key that is also the back foot's makes no call as long as the surfer stands. **The call's other key, 3, goes on calling**: the owner settled this for X alone. `Controls` calls for the pad in `poll()` and for the keys in `keyDown()`, so the two can be told apart. `overlap()` gets one exception, for this pair of actions, so that X can be bound to both.
+  Online the press is off and X calls as it does today, standing too; so the rule goes by whether the press is live, not by the address alone.
 - The saved layout: a save from before gets X and R5 for it where they are free by the rule above, through the table of moves in `Settings.ts`. A save made with the switch on has to load with it off, and the other way round, without losing a button the player chose.
 - The whole way of the input: the ride's request, the worker, the replay, the online pin (off online, as `frontPump`), the touch page untouched.
 - Help: "Standing: hold it for up to half a second to start a turn sooner, with the stick toward the turn".
@@ -63,7 +65,7 @@ The base of all of them is `&waterPicture=face&legPace=feet&comeUp=quick&foamLay
 | | Check | It passes if |
 | --- | --- | --- |
 | C0 | The switch off | every row of the quick stability run is the baseline's |
-| C1 | The port against the bench, every field: a press in `press.ts` that gives the game's own button (add `button: [from, to]`), for every press in `press-turn.json` and `press-straight.json`, on the straight, held wave of Big 4 and 1 and on Big 6 | every `press` row equals the rule's in the bench's bundle |
+| C1 | The port against the bench, every field: a press in `press.ts` that gives the game's own button (add `button: [from, to]`), for every press in `press-turn.json` and `press-straight.json`, and for those with the right stick held in `press-trim.json` and `press-trim-straight.json` (the ids with `bs` and `fx`), on the straight, held wave of Big 4 and 1 and on Big 6 | every `press` row equals the rule's in the bench's bundle |
 | C2 | The switch on and the button never pressed | T1, T2, C, U and P on Big 4 and 10 are the base's in every row |
 | C3 | Left and right | as in order 1 |
 | C4 | Pressed at bad moments: 0.1 and 0.2 s after the stand, while still leaning to the old side, in the whitewater, in the air and at a landing, during Snap and the front pump, five times a second, with L2 or R2 pressed or let go in the middle of it, with the right stick full forward and full back | no NaN, no place kept after a fall, no body past the feet; the falls against the same ride without the press, counted, not judged |

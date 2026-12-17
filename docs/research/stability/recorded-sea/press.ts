@@ -19,12 +19,14 @@
  *  - `know` how much of the way his body is from the middle of his feet the balance's picture is told, 0–1 (pressplace.py)
  *  - `lean` the lean asked, deg toward that side, in place of the stick's
  *  - `legs` how deep Compress is asked, 0–1, in place of the drive's
+ *  - `trim` the right stick from the order on, −1 (full back, 0.063 m) to 1, in place of the drive's
  *  - `foot` the action as a rule instead of curves, as a button would give it: pressed `at` seconds (0) after the order and held for `hold` seconds (1 at most). His weight goes back `far` m (0.15) with the stick full over, `free` m (0.3)
  *           with it in the middle and between the two in between, in one smooth move of `pace` s (0.35); it starts once he leans `over` deg (2) to the stick's side, or, with the stick in the middle, once he leans less than `calm` deg (12).
  *           Let go, it comes back in `back` s (0.42 in a turn, 0.6 if the stick has stayed in the middle); a move begun is finished first. A press let go before it could start still makes the move, if it can within `late` s (0.4). While pressed or on its way: the picture is told `know` (0.5) of his place, the plan's quick
  *           prices on the board's turning are `loose` (0.06) of theirs, and the lean asked follows the stick `fast` times (3) as quickly
  *           (`most`: and goes no further than this, deg; `lean`: at once, this many deg at full stick). `out`: with the stick let go while it is on, or within this many seconds after, he comes up out of the lean the quick way of section 31, whatever the stance.
- *           `bent`: the whole move if he leans no more than the first when it begins, none from the second on, deg. `home`: in a turn the weight comes back by itself once the stick is let go
+ *           `bent`: the whole move if he leans no more than the first when it begins, none from the second on, deg. `home`: in a turn the weight comes back by itself once the stick is let go.
+ *           `stay`: with the right stick held back the weight goes to the press's own place and no further, instead of that far from where the stick has it
  * With `wait` the stick stays in the middle for that many seconds first, and the rows and `fell` count from then (99: a straight press, the stick never goes over; they count from the copy's first step).
  * The stick is full over from the copy's first step, or from `wait` on, until the nose, seen LOOK s ahead, is `until` deg off straight in; then it is let go for good.
  *
@@ -37,7 +39,7 @@ type Any = any;
 const D = 180 / Math.PI;
 export type Curve = [number, number][];
 export interface Press {
-  id: string; an?: Curve; tw?: Curve; hold?: number; holdFrom?: number; cop?: Curve; body?: Curve; over?: number; hip?: Curve; rest?: Curve; ease?: Curve; quick?: Curve; loose?: number[]; looseFor?: number; know?: number; lean?: Curve; legs?: Curve; foot?: Foot; until?: number; wait?: number;
+  id: string; an?: Curve; tw?: Curve; hold?: number; holdFrom?: number; cop?: Curve; body?: Curve; over?: number; hip?: Curve; rest?: Curve; ease?: Curve; quick?: Curve; loose?: number[]; looseFor?: number; know?: number; lean?: Curve; legs?: Curve; trim?: Curve; foot?: Foot; until?: number; wait?: number;
 }
 export const AT = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.2, 1.5, 2, 2.5];
 /**
@@ -70,7 +72,7 @@ export const smooth = (c: Curve | undefined, t: number): [number, number] => {
   return [c[c.length - 1][1], 0];
 };
 
-export interface Foot { at?: number; hold: number; far?: number; free?: number; pace?: number; over?: number; calm?: number; back?: number; late?: number; know?: number; loose?: number; fast?: number; out?: number; lean?: number; bent?: [number, number]; home?: boolean; most?: number }
+export interface Foot { at?: number; hold: number; far?: number; free?: number; pace?: number; over?: number; calm?: number; back?: number; late?: number; know?: number; loose?: number; fast?: number; out?: number; lean?: number; bent?: [number, number]; home?: boolean; most?: number; stay?: boolean }
 /** The weight's move under `foot`: whether it has begun, whether the stick has been over in it, how much of it he makes, when it began, when the action was last on, where it is, m (− back), its pace and its push, where it goes, since when and for how long, and the polynomial that takes it there. */
 interface Shift { went: boolean; turned: boolean; share: number; began: number; last: number; x: number; v: number; a: number; goal: number; from: number; takes: number; c: number[] }
 export interface PressRide { press: Press; from: number; side: number; gone: boolean; rows: (number[] | null)[]; next: number; fell: number | null; moves?: number; stick: number; shift: Shift }
@@ -88,14 +90,15 @@ export function pressStick(p: PressRide, since: number, h: number, rate: number)
   return (p.stick = p.gone ? 0 : p.side);
 }
 
-/** `foot` on this step, `t` s after the order: whether the action is on, and the weight's move (place, m, and pace, m/s) in `p.shift`. `lean` his lean, rad, + to the same side as the stick. */
-function footStep(p: PressRide, f: Foot, t: number, lean: number): boolean {
+/** `foot` on this step, `t` s after the order: whether the action is on, and the weight's move (place, m, and pace, m/s) in `p.shift`. `lean` his lean, rad, + to the same side as the stick; `trimmed` where the right stick has his weight, m (− back). */
+function footStep(p: PressRide, f: Foot, t: number, lean: number, trimmed = 0): boolean {
   const w = p.shift, on = t - (f.at ?? 0), held = on >= -1e-9 && on < Math.min(1, f.hold), stick = p.stick, over = Math.min(1, Math.abs(stick)), pace = f.pace ?? 0.35;
   const can = over > 0.05 ? Math.sign(stick) * lean * D >= (f.over ?? 2) : Math.abs(lean) * D <= (f.calm ?? 12);
   if (!w.went && on >= -1e-9 && on < Math.max(Math.min(1, f.hold), f.late ?? 0.4) && can) { w.went = true; w.began = t; }
   if (w.went && w.began === t && f.bent) w.share = Math.max(0, Math.min(1, (f.bent[1] - Math.abs(lean) * D) / (f.bent[1] - f.bent[0])));
   // A move begun is finished before it turns back.
   let goal = w.went && (held || t < w.began + pace) ? w.share * ((f.free ?? 0.3) * (over - 1) - (f.far ?? 0.15) * over) : 0;
+  if (f.stay && trimmed < 0) goal = Math.min(0, goal - trimmed);
   // The stick let go in the middle of a turn: he stays where he is until he is nearly upright, or comes home at once.
   if (over > 0.05) w.turned = true;
   else if (w.turned && goal < 0 && (f.home || Math.abs(lean) * D > (f.calm ?? 12))) goal = f.home ? 0 : w.goal;
@@ -123,7 +126,7 @@ export function pressOn(p: PressRide, session: Any, since: number): void {
   rd.copShift = at(q.cop, t);
   if (p.moves === undefined && (q.over === undefined || s * rd.bank.angle * D >= q.over)) p.moves = t;
   [rd.standingBody.goPlace, rd.standingBody.goPace] = p.moves === undefined ? [0, 0] : smooth(q.body, t - p.moves);
-  const foot = q.foot ? footStep(p, q.foot, t, rd.bank.angle) : false;
+  const foot = q.foot ? footStep(p, q.foot, t, rd.bank.angle, (at(q.trim, t) * 0.2 * (rd.feet.front - rd.feet.rear)) / 2) : false;
   if (q.foot) { rd.standingBody.goPlace = p.shift.x; rd.standingBody.goPace = p.shift.v; }
   rd.standingBody.hipAsk = at(q.hip, t);
   rd.standingBody.restAsk = at(q.rest, t);

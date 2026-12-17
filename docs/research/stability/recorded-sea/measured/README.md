@@ -1050,7 +1050,8 @@ balance's, row by row, and letting both go is the player's way of saying "stand 
 **With the stance held nothing changes.** 138 rides with the rule in the rider and Compress held, or pumped with the stick in the middle (T1, T2, C and U on Big 4 and 10, the pump on Big 4, 5 and 1), are the next balance's in every row of every field. A first form of the rule began whenever the legs were folded deeper than asked. It switched itself on in 49 of 88 such rides,
 because a bump folds the legs a little too, and it isn't used.
 
-**What it costs.** Half a second after the let-go the board is 0.9 to 1.5 m/s slower, since the rail digs in for a moment. In the two earlier climbs that is level again by 0.8 s; in the two later ones it is 0.6 and 2.0 m/s then, but the next balance's surfers are falling there. From 0.3 s on the nose stays where it is (20° further in the latest climb), where the next balance's runs on by 30 to 45°.
+**What it costs: the surfer almost nothing** (corrected on 2026-12-17). Half a second after the let-go the *board* is 0.9 to 1.5 m/s slower, and this paragraph used to give that as the price, with the rail digging in as its cause. Both were wrong. The surfer track logged the surfer's own speed beside the board's on 56 starts of Big 1 and 4 (`face`, `claude/recorded-sea` SEARCH.md section 52), and I read the raw rows again:
+at half a second the board does 7.1 m/s instead of 8.3, the surfer 7.4 instead of 7.6. On the same start the surfer is 0.15 m/s slower then (0.66 at the worst), level at 0.6 s and 0.9 m/s faster after a second. In a lean the board runs on the outside of the turn, ahead of the surfer, and it loses that lead as the lean comes back. The water takes no more from the two together than without the quick way up. From 0.3 s on the nose stays where it is (20° further in the latest climb), where the next balance's runs on by 30 to 45°.
 
 **How far up the wave the nose can point.** Nearly upright (15° or less for a tenth of a second, at 4.5 m/s or more, 1.5 m or more ahead of the crest, within 1.2 s of the let-go), the best size of each: nose past 80° in 6 of 26 (now), 15 of 25 (next) and 21 of 25 (`upr`); past 100° in 4, 6 and 7; past 110° in 3, 4 and 3. So the surfer is now reliably up
 with the nose along the wave or a little above it, and no more often than before with the nose well up it.
@@ -1077,7 +1078,7 @@ Pressed or not, the stick is full over until the nose is 40° off straight in.
 
 **The press as a rule** (`foot` in `press.ts`; `press-turn.json` and `press-straight.json` are the presses of the tables):
 
-1. **Where the weight goes.** 0.15 m back with the stick full over, 0.30 m with it in the middle, in one smooth move of 0.35 s.
+1. **Where the weight goes.** 0.15 m back with the stick full over, 0.30 m with it in the middle, in one smooth move of 0.35 s. A right stick held back adds nothing to that: the weight goes to the press's own place and no further (below).
 2. **When it starts.** Once the surfer leans 2° to the stick's side, or, with the stick in the middle, less than 12°. A press given too early waits. One let go before it could start still makes the move, if it can within 0.4 s of the press.
 3. **Less in a deep lean.** The whole way if the surfer leans 10° or less when it starts, none of it from 40°.
 4. **How it comes home.** On the let-go, or after a second: in 0.42 s in a turn and 0.6 s from a straight press. A move begun is finished first. With the stick let go in the middle of a turn, the weight goes no further back until the lean is under 12°.
@@ -1106,6 +1107,22 @@ Pressed or not, the stick is full over until the nose is 40° off straight in.
 **A straight press is safe, and it doesn't brake** (62 starts, the stick never over, the order 0.6 s after the let-go; `pressstraight.py`). 53 are up after 2 s in every stance, with nothing pressed and held 0.4 or 1 s. The nose stays within 3 to 5° of where it was, and the back foot carries 70 to 83 % after 0.3 s and 82 to 87 % after 0.5 s.
 After a whole second's press the surfer is 0.1 (tall), 0.3 (Crouch) and 0.3 m/s (Compress) slower over the ground at 2 s, at about 9 m/s, and 0.1 to 0.4 m nearer the crest. The board reads up to 1.7 m/s faster through the water while the weight goes back and as much slower while it comes home. That is the body moving along the board, not the water braking it.
 The nose comes up by only 4 to 8° more. Further back it isn't safe: 35 starts, 27 up with nothing pressed, 27 with 0.30 m, 23 with 0.35, 14 with 0.40 and 3 with 0.45 standing tall (27, 27, 26, 25 and 20 in Compress). With the weight home in 0.42 s and a press of 0.4 s, 10 more fell in Crouch: the nose is on its way down then, and the feet carry 0.38 of the surfer's weight.
+
+**With the right stick held back or forward** (`press-trim.json`, `press-trim-straight.json`, `presstrim.py`; added 2026-12-17, 06:31 UTC). The right stick moves the weight by up to 0.063 m, so a press on top of a stick held full back takes it to 0.21 m in a turn and 0.36 m straight. Either way it costs rides. If the press stops at its own place instead, it costs none. The straight wave, the stick held from the order on, up after 2 s:
+
+| | nothing pressed | pressed | right stick back, nothing pressed | pressed on top of it | pressed, stopping at its own place |
+| --- | --- | --- | --- | --- | --- |
+| **in a turn, 73 starts, held 0.4 / 0.6 s** | | | | | |
+| Compress | 61 | 59 / 58 | 60 | 59 / 56 | 63 / 62 |
+| Crouch | 57 | 59 / 58 | 56 | 56 / 55 | 59 / 57 |
+| standing tall | 54 | 53 / 46 | 50 | 49 / 40 | 54 / 47 |
+| **straight, 62 starts, held 0.4 / 1 s** | | | | | |
+| Compress | 53 | 52 / 52 | 53 | 51 / 51 | 53 / 53 |
+| Crouch | 53 | 53 / 53 | 53 | 51 / 51 | 53 / 53 |
+| standing tall | 53 | 52 / 51 | 53 | 48 / 46 | 53 / 53 |
+
+The nose comes as far round with the stop as with the press alone (27, 29 and 21° after a second; 28, 31 and 21). A limit of 0.30 m for the two together would not do: in a turn they only reach 0.21 m. Held forward, the stick takes its own 0.063 m off the press, and that costs nothing (62, 60 and 57 of 73 in a turn, 53 of 62 straight).
+The straight presses here come 0.5 s after the let-go and those above at 0.6 s, so they aren't the same starts: a press by itself loses 0 to 2 of 62 here and none there.
 
 **What does the work.** Mostly the trunk and the sooner lean, not the weight. Nose after a second with the stick alone / pressed without moving the weight / with it: Crouch 15 / 24 / 31°, standing tall 10 / 19 / 21°. The surfer's own way: 16 / 21 / 23 and 15 / 20 / 20°.
 
