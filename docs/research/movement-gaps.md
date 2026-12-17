@@ -2,7 +2,7 @@
 
 *Claude (Opus 5.5), coordinator, 2026-12-16, 22:07 UTC; the owner's first answers added at 22:35; the pump's press and the movement score on 2026-12-17, 00:02. The owner agreed to
 all of the requirements (section 5) on 2026-12-17, at about 00:06. The first step, G1, is built as a switch and reviewed since 06:47 that day. The legs that wait for the feet (G9) are built
-as a switch since 02:41. The press itself (G2) is built as a switch since 08:34 and can be held for a whole second on the bench since 10:37: it starts a turn sooner, and it isn't a Snap or a stall yet. Nothing of the action is in the owner's game.*
+as a switch since 02:41. The press itself (G2) is built as a switch since 08:34 and can be held for a whole second on the bench since 10:37: it starts a turn sooner, and it isn't a Snap or a stall yet. G1 and G9's legs are in the owner's game since 2026-12-17, about 10:41 ("Yes, both"); the press isn't.*
 
 This is a living page. It says what a real surfer does, what the game does today, and what is missing between the two. Update it when a gap is closed,
 when a number is measured again or when the owner decides something new.
@@ -52,7 +52,7 @@ Drawn for a wave on the surfer's left; mirror the stick for the other way. L2 is
 | 1. Trim along the wave, or pump | L2 held, right stick a little up; pump: R2 pressed in pulses | the trim works; the pump gives no speed (G9) |
 | 2. Fold low, look up the wave | R2 held | yes; the eyes go up only once the surfer climbs (G8) |
 | 3. Deep bottom turn on the toe edge | left stick full toward the wave; L1 for the hand in the water | yes |
-| 4. Push the legs long and climb | let R2 and the stick go, together | **built as a switch, `?comeUp=quick`, not in the game (G1)** |
+| 4. Push the legs long and climb | let R2 and the stick go, together | yes, since 2026-12-17 (`?comeUp=quick`, G1) |
 | 5. Nose straight up the wave at the lip | the turn itself brings the nose along the wave or a little above it; the rest comes with the press | along the wave with that switch (G1); **further up is missing (G4)** |
 | 6. Turn the shoulders, set the heel edge | left stick the other way, L2 or R2 held | drawn and steered, yes |
 | 7. **Weight on the back foot** | **BF**: short for a top turn or a Snap, longer for the slide | **short: works on the bench, a turn begins sooner (G2)**; the Snap, the top turn and the slide are **missing (G4 to G6)** |
@@ -62,7 +62,7 @@ Drawn for a wave on the surfer's left; mirror the stick for the other way. L2 is
 ## 4. The gaps
 
 In the order I would close them. Code lines are the owner's game of 2026-12-16 (376a5dcdf) unless another is named. "Now" is that game, "next" is the next
-balance, a switch on `claude/planned-lean` 6fa61c1fc. Bench numbers are on the owner's straight, held Canyon wave at Big unless said otherwise.
+balance, a switch on `claude/planned-lean` 6fa61c1fc. The owner's game of 2026-12-17 (43aae5e1) is that next balance with a quicker turn back, legs that wait for the feet and G1. Bench numbers are on the owner's straight, held Canyon wave at Big unless said otherwise.
 
 ### G1. Standing up out of the bottom turn, so that the nose points up the wave at the lip
 

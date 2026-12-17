@@ -430,6 +430,15 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      (rule 23).
    - **What it doesn't settle:** main (not asked), the steep part beside the foam (`canyonPocket=on` stays off), and the next
      balance (`waterPicture=plan`), which gets its own question.
+25. **The next balance and the quick rise are in the owner's game** (2026-12-17, about 10:41 UTC, direct in the
+   orchestration's session).
+   - **The question and the answer:** "Put the next balance in, with the quick rise?", "Yes, both".
+   - **What it settles:** the owner's address carries `waterPicture=face` (in place of `on`), `legPace=feet`, `standRise=gentle`,
+     `balanceKnees=off`, `foamLayer=steady` and `comeUp=quick`. The build is `claude/ride-look-legs` 43aae5e1, served on 5193.
+   - **What the owner was told with it:** 110 of 194 rides last instead of 100, Crouch and Compress each lose 2 or 3 of 34, and a
+     light shove is answered at once (ruling 29 says 0.1 s late).
+   - **What it doesn't settle:** main (not asked), the press of the back foot (`?backFoot=press`, still being built) and the
+     steep part beside the foam.
 
 ## Surfer track — where it actually is
 

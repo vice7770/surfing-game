@@ -5,6 +5,11 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-17, 11:03 UTC (the orchestration): the next balance and the quick rise are in the owner's game, at their "Yes, both" (about 10:41).** `claude/ride-look-legs` is **43aae5e1** now (376a5dcd before, a fast-forward: order 5's plan, order 6's `face` and legs, the rule for the rise, order 7), served on 5193. Main wasn't asked and stays 5e7ee931.
+  - **The address** (44 switches) has `waterPicture=face` in place of `on`, and `legPace=feet&standRise=gentle&balanceKnees=off&foamLayer=steady&comeUp=quick` at its end.
+  - **Checked in a browser:** the page reads all of the switches, the Canyon loads as fast as before, a surfer paddles, catches a wave and stands, no new error or warning.
+  - **Open:** rides by keyboard in the live page fall sooner than the same rides on the recorded seas, with the old address too. Being looked into.
+  - **New surfer branches** start from 43aae5e1 or later; order 8 (`claude/back-foot`) already does.
 - **Status, 2026-12-17, 10:37 UTC (the orchestration): both presses that threw the surfer are cured on the bench; order 8b is ready for the builder.** Nothing in the owner's build changes (376a5dcd). `claude/measured-answer` 7c297886: the order `docs/research/stability/water-picture/BRIEF-8b.md` with the ready patch `order-8b.patch` on `claude/back-foot` b882689b, the evidence in `recorded-sea/measured/README.md`, section 33.
   - **The rule:** the weight goes 0.15 m back only as far as the nose stays low, and nothing happens in the first 0.8 s after the stand. A press of a whole second is as safe as none (550 and 545 of 831 up after two seconds; 387 as built). In each pulse of the owner's pump, right after the stand and five times a second no ride is lost by 3 s.
   - **Then:** a film of the press for the owner. The question "Put the next balance in, with the quick rise?" is still with them (asked 05:50, with the quick rise since 08:47).
