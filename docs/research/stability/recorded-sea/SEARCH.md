@@ -3167,6 +3167,8 @@ So it's the place alone. With the right stick held back and the press stopping a
 
 ## 54. The press of the back foot as a switch: the port holds, and two presses throw the surfer (2026-12-17, 09:54 UTC)
 
+**Corrected at 13:28 UTC:** every ride in this section is under Compress or in the pump, and it doesn't say so. "Pressed as the turn starts above 8 m/s, none of 48 falls" is true of Compress only. In Crouch and standing tall that press throws the surfer (section 55).
+
 *Claude, the surfer track's coordinator (Opus 5.5).* Order 8, `?backFoot=press` on X, R5 and Q, `claude/back-foot` b882689b, off unless asked. **Accepted as a port of the rule as it was ordered. Not ready for the owner:** pressed right after the stand, or in each pulse of the owner's pump, it throws the surfer. The second has a cure of one line, below.
 
 **The port** (counted from the raw files):
@@ -3212,3 +3214,78 @@ So it's the place alone. With the right stick held back and the press stopping a
 - **For the slow board** the orchestration's rule that lets the weight go back only as far as the nose stays low may be the cure. It hasn't been ridden there.
 
 **Asked of the orchestration:** whether both go to the same builder as one addition.
+
+## 55. The press with the nose rule: safe under Compress, but pressed with the stick it throws the surfer in Crouch and standing tall (2026-12-17, 13:28 UTC)
+
+*Claude, the surfer track's coordinator (Opus 5.5).* Order 8b and two small fixes, `claude/back-foot` 4b026c8c5, off unless asked. **The port is right. The press is not ready for the owner.** I had named order 8b's head (a242ac44b) for a film and took that back at about 13:09 UTC: until then I had ridden this press in a first turn under Compress only.
+
+**What the nose rule cured**, all under Compress or in the pump (Big 4 and 1 of today's wave; down with nothing pressed / as section 54 had it / now):
+
+| pressed | rides | by 1.5 s | by 2 s | by 3 s | by 8 s |
+| --- | --- | --- | --- | --- | --- |
+| 0.1 to 0.6 s after the stand | 108 | 0 / 31 / 0 | 13 / 41 / 13 | 24 / 41 / 24 | 94 / 100 / 94 |
+| five times a second | 108 | 0 / 25 / 0 | 13 / 34 / 11 | 24 / 44 / 24 | 94 / 99 / 98 |
+| in each pulse of the pump | 36 | 0 / 0 / 0 | 4 / 4 / 4 | 8 / 36 / 8 | 36 / 36 / 36 |
+
+A button held from 0.1, 0.4 or 0.7 s on for a second or more, through the 0.8 s in which nothing happens, loses nobody by 4 s either (27 without, 24 to 26 with it, of 108). So the one line for the pump that section 54 asked for isn't needed.
+
+**What it doesn't cure: a turn that starts with the press.** The stick goes full over for a second, 1.0 s after the stand, and the press comes with it for 0.4 s. Down after the stick, nothing pressed → pressed:
+
+| | up at the stick | within 1 s | within 2 s |
+| --- | --- | --- | --- |
+| today's wave (Big 4, 1), Crouch | 18 | 2 → **11** | 4 → **13** |
+| standing tall | 18 | 2 → **7** | 4 → **12** |
+| Compress | 36 | 4 → 4 | 8 → 8 |
+| the straight wave, four recordings, Crouch | 32 | 0 → **12** | 5 → **19** |
+| standing tall | 34 | 4 → **11** | 6 → **15** |
+| Compress | 64 | 0 → 0 | 8 → 8 |
+
+Ride against ride, 40 of the 108 in Crouch and standing tall are lost within 3 s of the stand and none is won. Held for a whole second it is worse: 16 and 12 of 18 down within 2 s on today's wave.
+
+**Waiting longer after the stand doesn't help.** Today's wave, the stick and the press 1.5, 2 or 3 s after the stand, down within 3 s of it: Crouch 4 → 11 of 18, 3 → 14 of 16, 4 → 11 of 14. Standing tall 4 → 10, 3 → 8, 4 → 13. Compress 9 → 9 of 36, 9 → 8 of 32, 16 → 17 of 28.
+
+**The stick first does help.** Down within 2 s of the stick, of 18 in Crouch / of 18 standing tall, the press 0.4 s long (4 / 4 with nothing pressed):
+
+| the press starts | 0.2 s before the stick | with it | 0.2 s after | 0.4 s after | 0.6 s after | 0.8 s after |
+| --- | --- | --- | --- | --- | --- | --- |
+| down | 16 / 16 | 13 / 12 | 11 / 6 | 6 / 4 | 4 / 4 | 4 / 4 |
+
+**It is the rule, not the port.** I had the bench copy a ride at its first stick instead of at its order to turn back, and pressed the copies both ways, by section 33's rule and by the finished button: 396 copies on the four recordings, 394 the same in every row and all 396 the same in the fall.
+
+**Which part does it** (today's wave, 18 rides a stance, one part off at a time; down within 1 s and 2 s of the stick, and the nose after half a second and a second):
+
+| | Crouch, down | nose | standing tall, down | nose |
+| --- | --- | --- | --- | --- |
+| nothing pressed | 2, 4 | −3, 18° | 2, 4 | −3, 15° |
+| as built | 11, 13 | 15, 36° | 7, 12 | 8, 21° |
+| the weight not moved | 7, 12 | 12, 26° | 3, 6 | 8, 16° |
+| the plan's prices left as they are | 3, 6 | 6, 25° | 2, 5 | 3, 21° |
+| the lean at its own pace | 2, 6 | −2, 22° | 2, 6 | −4, 20° |
+| **neither the weight nor the prices** | **2, 4** | **6, 23°** | **2, 4** | **4, 18°** |
+
+The weight and the plan's free prices throw the surfer between them, on top of the quick lean. In Crouch the prices do most of it. The quick lean alone loses nobody here. It keeps about half of the head start after half a second (9° of 18 in Crouch, 7° of 11 standing tall) and less after a second (5° of 18, 3° of 6).
+
+**How the surfer goes** (the 39 thrown within 1.5 s of the stick, both waves, Crouch / standing tall, medians against the same rides with nothing pressed):
+
+- 0.3 s after the stick the lean is 27 / 22° (9 / 8) and the board has rolled 26 / 20° (5 / 5).
+- From 0.4 to 0.5 s the nose swings 12 / 7° (1 / 1), and the feet push with 1.96 / 1.69 body weights (1.01 / 1.05). Two tenths later they carry 0.99 / 0.94.
+- Seven fall 0.3 to 0.5 s after the stick, the other 32 mostly 0.75 to 1.2 s after it. All are balance falls. Without the press the same rides last 7.0 / 6.4 s.
+- Standing tall the faster boards throw: 9.6 m/s at the stick against 7.8 for those who stay. In Crouch speed doesn't separate them (8.2 and 8.6).
+- Under Compress the press holds the lean to 32°. In Crouch and standing tall it doesn't. I haven't ridden whether that is the reason.
+
+**Why nobody had seen it.** The 831 starts of section 33 are turns back after a climb. There the board runs along the wave, and in Crouch and standing tall as many stay up as with nothing pressed. A first turn starts with the board straight down the face. My own checks of the first turn (section 54 and the first table here) had Compress held.
+
+**The port** (counted from the raw files):
+
+| | |
+| --- | --- |
+| The press files against the bench, 2,259 copies | 1,990 the same; 2,237 with the bench's clock; the other 22 once presses no longer end in the air |
+| The switch off, the quick stability run | 5,722 of 5,722 rows the same |
+| On and never pressed | 6,901 of 6,901 rows the same as order 8's code |
+| Eleven button cases in a turn back, 638 pairs, down within 2.5 s | 253 with nothing pressed, 260 with order 8, 225 now |
+| The whole test suite (a242ac44b) | 4,785 pass; the 3 that fail failed before |
+| The tests around the press (4b026c8c5) | 301 pass |
+
+**Two small gaps, closed in 4b026c8c5.** A surfer put on the board already standing could never press, and a press let go while it was still waiting was given 0° for the nose. The second is in quick taps: of 1,566 tapped copies 789 were the same as the bench's and 954 are now (906 of 918 with the bench's clock). It hardly changes the falls: within 2 s 373 by the rule, 377 before the fix and 377 after it.
+
+**Asked of the orchestration:** the rule for Crouch and standing tall. Whatever it becomes, its checks need a first turn in all three stances.
