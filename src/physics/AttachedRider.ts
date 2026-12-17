@@ -1241,10 +1241,11 @@ const PRESS_UP_FROM = 0.07;
 /** No back foot press or quicker lean before he has stood this long, s. He is still getting up. */
 const STAND_READY = 0.8 - 1e-9;
 /**
- * `leanIn: 'quick'`: how far his legs are folded, m, for the lean to go out twice as fast (Crouch is 0.195); less fold, less of it, and none of it standing tall. On straight legs the load
- * swings back harder after a quick lean: a fast board then rolled flat under light feet, and the turn hardly gained.
+ * `leanIn: 'quick'`: the lean goes out quicker the further his legs are folded, m: no quicker up to the first, twice as fast from the second on. So Compress (0.3) has twice the pace, Crouch
+ * (0.195) one and a half times and standing tall the old one. On straighter legs the load swings back harder after a quick lean: at twice the pace the balance bar went red at the start of
+ * three Crouch turns in four, and standing tall a fast board rolled flat under light feet for hardly any gain.
  */
-const LEAN_IN_FOLD = 0.18;
+const LEAN_IN_FROM = 0.1, LEAN_IN_FULL = 0.29;
 /** The same: only while the legs keep their length to this, m/s. While they fold or come up the load under the feet swings. */
 const LEAN_IN_STILL = 0.15;
 /**
@@ -2365,8 +2366,8 @@ export interface AttachedRiderOptions {
    */
   comeUp?: 'quick';
   /**
-   * **In Crouch and Compress the lean follows the stick twice as fast on its way out** (`?leanIn=quick`; `docs/research/stability/water-picture/BRIEF-9.md`), or over to the other side, so a
-   * turn begins about 0.13 s sooner. Only once he has stood for 0.8 s, and only while his legs keep their length. The way back keeps its pace, and so does a surfer who stands tall. Only with
+   * **On bent legs the lean follows the stick quicker on its way out** (`?leanIn=quick`; `docs/research/stability/water-picture/BRIEF-9.md`), twice as fast in Compress and one and a half times
+   * in Crouch, or over to the other side, so a turn begins about 0.13 s sooner. Only once he has stood for 0.8 s, and only while his legs keep their length. The way back keeps its pace, and so does a surfer who stands tall. Only with
    * a planned balance (`waterPicture: 'plan' | 'face'`). Opt-in, off by default, pinned off for online rooms; the new rider only.
    */
   leanIn?: 'quick';
@@ -5147,7 +5148,7 @@ export class AttachedRider {
         const still = Math.abs(this.leg.rest - this.leanIn.rest) < LEAN_IN_STILL * h;
         this.leanIn.rest = this.leg.rest;
         const quick = out && up && still && this.snap <= 0 && !this.frontPumpBusy();
-        if (quick) pace = Math.max(pace, (1 + Math.max(0, Math.min(1, -this.leg.rest / LEAN_IN_FOLD))) * paced);
+        if (quick) pace = Math.max(pace, (1 + Math.max(0, Math.min(1, (-this.leg.rest - LEAN_IN_FROM) / (LEAN_IN_FULL - LEAN_IN_FROM)))) * paced);
       }
       this.leanAsked += Math.max(-pace * h, Math.min(pace * h, towardOwn));
       if (this.bfPace && Math.abs(own - this.leanAsked) < 1e-9) this.bfPace = false;

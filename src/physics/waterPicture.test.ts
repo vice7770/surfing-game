@@ -996,6 +996,8 @@ describe('the quicker lean into a turn (`?leanIn=quick`)', () => {
   const quick = { leanIn: 'quick' } as const;
   const bent = [{ compress: 1 }, { crouch: 1 }];
   const stances = [...bent, {}];
+  /** How many times the old pace the lean goes out at, by the fold of the legs: none up to 0.1 m, twice from 0.29 m on. */
+  const times = (rest: number) => 1 + Math.max(0, Math.min(1, (-rest - 0.1) / 0.19));
   const turn = (options: RideSessionOptions, stance: Partial<RideInput>, frames: number, input: (n: number) => Partial<RideInput>, popUp = false) => {
     const session = new RideSession({ ...HIS, waterPicture: 'plan', standRise: 'gentle', balanceKnees: 'off', legPace: 'feet', ...options });
     const water = new PlaneWater();
@@ -1018,20 +1020,22 @@ describe('the quicker lean into a turn (`?leanIn=quick`)', () => {
     });
   };
 
-  it('doubles the pace out to either side on bent legs, until the lean eases into the ask', () => {
+  it('goes out twice as fast in Compress and one and a half times in Crouch, to either side, until the lean eases into the ask', () => {
     for (const waterPicture of ['plan', 'face'] as const) for (const stance of bent) {
       const full = (steer: number, options: RideSessionOptions) => turn({ waterPicture, ...options }, stance, 24, () => ({ steer }));
       const usual = full(1, {});
       const left = full(1, quick);
       const right = full(-1, quick);
+      const pace = 'compress' in stance ? 2 : 1.5;
+      expect(times(left[0].rest)).toBeCloseTo(pace, 3);
       for (let n = 0; n < left.length; n += 1) {
         expect(left[n].ask).toBeCloseTo(-right[n].ask, 12);
         const delta = left[n].ask - (left[n - 1]?.ask ?? 0);
-        const twice = 2 * (usual[n].ask - (usual[n - 1]?.ask ?? 0));
+        const quicker = pace * (usual[n].ask - (usual[n - 1]?.ask ?? 0));
         // Inside 0.05 s of travel at 2.8 rad/s the easing can ask for less than the pace allows.
-        if (Math.min(left[n].want, left[n].cap) - left[n].ask > 0.05 * 2.8) expect(delta).toBeCloseTo(twice, 12);
+        if (Math.min(left[n].want, left[n].cap) - left[n].ask > 0.05 * 2.8) expect(delta).toBeCloseTo(quicker, 4);
       }
-      expect(left[0].ask).toBeCloseTo(2.8 * STEP, 12);
+      expect(left[0].ask).toBeCloseTo(pace * 1.4 * STEP, 4);
     }
   });
 
@@ -1041,17 +1045,18 @@ describe('the quicker lean into a turn (`?leanIn=quick`)', () => {
       const rise = (options: RideSessionOptions) => turn(options, stance, 49, n => ({ steer: n >= 39 ? steer : 0 }), true);
       const rows = rise(quick);
       expect(rows.slice(0, 47)).toEqual(rise({}).slice(0, 47));
-      expect(steer * (rows[48].ask - rows[47].ask)).toBeCloseTo(2.8 * STEP, 12);
+      expect(steer * (rows[48].ask - rows[47].ask)).toBeCloseTo(times(rows[48].rest) * 1.4 * STEP, 5);
+      expect(times(rows[48].rest)).toBeGreaterThan(1.45);
     }
   });
 
-  it('keeps the old pace while the legs fold and doubles it when they settle', () => {
+  it('keeps the old pace while the legs fold and goes quicker when they settle', () => {
     // Crouch held, Compress and the stick together. The fold crosses 0.15 m/s partway through frames 2 and 18.
     for (const steer of [-1, 1]) {
       const fold = (options: RideSessionOptions) => turn(options, { crouch: 1 }, 23, () => ({ steer, compress: 1 }));
       const usual = fold({});
       const rows = fold(quick);
-      expect(rows[0].ask).toBeCloseTo(2 * usual[0].ask, 12);
+      expect(rows[0].ask).toBeCloseTo(1.5 * usual[0].ask, 4);
       for (let n = 1; n < rows.length; n += 1) {
         const speed = (rows[n - 1].rest - rows[n].rest) / STEP;
         const change = rows[n].ask - rows[n - 1].ask;
@@ -1064,7 +1069,8 @@ describe('the quicker lean into a turn (`?leanIn=quick`)', () => {
           expect(change).toBeCloseTo(before, 12);
         } else {
           expect(speed).toBeLessThan(0.15);
-          expect(change).toBeCloseTo(2 * before, 12);
+          expect(change).toBeCloseTo(times(rows[n].rest) * before, 3);
+          expect(times(rows[n].rest)).toBeGreaterThan(1.9);
         }
       }
     }
@@ -1079,19 +1085,20 @@ describe('the quicker lean into a turn (`?leanIn=quick`)', () => {
       const change = (n: number) => steer * (rows[n].ask - rows[n - 1].ask) / STEP;
       expect(change(8)).toBeCloseTo(-1.4, 12);
       expect(change(9)).toBeCloseTo(-1.4, 12);
-      expect(change(10)).toBeCloseTo(-2.8, 12);
+      expect(change(10)).toBeCloseTo(-1.4 * times(rows[10].rest), 4);
     }
   });
 
   it('keeps every row standing tall, and gives as much of the pace as the legs are folded', () => {
     const asks = (options: RideSessionOptions, stance: Partial<RideInput>) => turn(options, stance, 24, n => ({ steer: n < 14 ? 1 : -1 }));
     expect(asks(quick, {})).toEqual(asks({}, {}));
-    for (const crouch of [0.25, 0.5, 0.75]) {
+    // A light Crouch folds the legs less than 0.1 m and keeps the old pace as well.
+    expect(asks(quick, { crouch: 0.4 }).map(row => row.ask)).toEqual(asks({}, { crouch: 0.4 }).map(row => row.ask));
+    for (const [crouch, least, most] of [[0.75, 1.1, 1.4], [1, 1.45, 1.55]]) {
       const rows = asks(quick, { crouch });
-      const share = -rows[0].rest / 0.18;
-      expect(share).toBeGreaterThan(0.8 * crouch);
-      expect(share).toBeLessThan(1);
-      expect(rows[0].ask).toBeCloseTo((1 + share) * 1.4 * STEP, 5);
+      expect(times(rows[0].rest)).toBeGreaterThan(least);
+      expect(times(rows[0].rest)).toBeLessThan(most);
+      expect(rows[0].ask).toBeCloseTo(times(rows[0].rest) * 1.4 * STEP, 5);
     }
   });
 
