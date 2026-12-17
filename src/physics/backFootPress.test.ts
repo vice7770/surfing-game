@@ -1,5 +1,5 @@
 /**
- * The press of the back foot (`?backFoot=press`; `docs/research/stability/water-picture/BRIEF-8.md` and `BRIEF-8b.md`): the rule of the weight's place, and the rider under it on flat water.
+ * The press of the back foot (`?backFoot=press`; `docs/research/stability/water-picture/BRIEF-8.md`, `BRIEF-8b.md` and `BRIEF-8c.md`): the rule of the weight's place, and the rider under it on flat water.
  */
 import { describe, expect, it } from 'vitest';
 import type { AttachedRiderOptions } from './AttachedRider';
@@ -16,13 +16,13 @@ const deg = (a: number): number => (a * Math.PI) / 180;
 const n = (t: number): number => Math.round(t / STEP);
 
 describe('where a press has the weight', () => {
-  interface Moment { down?: boolean; able?: boolean; ready?: boolean; steer?: number; lean?: number; trimmed?: number; nose?: number }
+  interface Moment { down?: boolean; able?: boolean; ready?: boolean; steer?: number; lean?: number; trimmed?: number; nose?: number; speed?: number }
   /** The place, cm, and the rest of the press, step by step. */
   const run = (time: number, at: (t: number) => Moment): { place: number; on: boolean; lets: number }[] => {
     const press = new BackFootPress();
     return Array.from({ length: n(time) }, (_, k) => {
-      const { down = false, able = true, ready = true, steer = 0, lean = 0, trimmed = 0, nose = 0 } = at(k * STEP + 1e-6);
-      press.step(STEP, { down, able, ready, steer, lean: deg(lean), trimmed, nose });
+      const { down = false, able = true, ready = true, steer = 0, lean = 0, trimmed = 0, nose = 0, speed = 6 } = at(k * STEP + 1e-6);
+      press.step(STEP, { down, able, ready, steer, lean: deg(lean), trimmed, nose, speed });
       return { place: press.place * 100, on: press.on, lets: press.lets };
     });
   };
@@ -62,7 +62,7 @@ describe('where a press has the weight', () => {
       let now: Moment = {};
       let last = 0;
       const rows = run(6, () => {
-        if (next() < 1 / every) now = { down: next() < 0.6, able: next() < 0.95, steer: next() < 0.4 ? 0 : next() * 2 - 1, lean: 60 * next() - 30, nose: 16 * next() - 4, trimmed: next() < 0.3 ? 0.12 * next() - 0.06 : 0 };
+        if (next() < 1 / every) now = { down: next() < 0.6, able: next() < 0.95, steer: next() < 0.4 ? 0 : next() * 2 - 1, lean: 60 * next() - 30, nose: 16 * next() - 4, speed: 5 + 6 * next(), trimmed: next() < 0.3 ? 0.12 * next() - 0.06 : 0 };
         return now;
       });
       for (const r of rows) {
@@ -81,6 +81,25 @@ describe('where a press has the weight', () => {
       expect(rows[n(0.9)].lets).toBeCloseTo(cm / 15, 12);
       expect(rows[n(0.9)].on).toBe(true);
     }
+  });
+
+  it('goes all of the way up to 7 m/s through the water, half at 8, none from 9 on, and never further than the nose lets it', () => {
+    for (const [speed, cm] of [[0, 15], [7, 15], [8, 7.5], [9, 0], [12, 0]] as const) {
+      const rows = run(0.95, () => ({ down: true, speed }));
+      expect(rows[n(0.9)].place, `${speed}`).toBeCloseTo(-cm, 0);
+      expect(rows[n(0.9)].lets).toBeCloseTo(cm / 15, 12);
+      expect(rows[n(0.9)].on).toBe(true);
+    }
+    // The smaller of the two shares.
+    expect(run(0.5, () => ({ down: true, speed: 8, nose: 3.5 }))[n(0.4)].lets).toBeCloseTo(0.5, 12);
+    expect(run(0.5, () => ({ down: true, speed: 7.5, nose: 5 }))[n(0.4)].lets).toBeCloseTo(0.5, 12);
+    // The weight comes home while the board gains speed, and goes back as it slows down.
+    const faster = run(0.95, (t) => ({ down: true, speed: t < 0.4 ? 6 : 10 }));
+    expect(faster[n(0.39)].place).toBeLessThan(-12);
+    expect(faster[n(0.9)].place).toBeGreaterThan(-1);
+    expect(faster[n(0.9)].on).toBe(true);
+    // Water that gives no number leaves the speed as it was.
+    expect(run(0.5, (t) => ({ down: true, speed: t < 0.2 ? 8 : Number.NaN }))[n(0.4)]).toMatchObject({ lets: expect.closeTo(0.5, 12) });
   });
 
   it('counts a nose on its way up 0.15 s ahead, and reads it afresh with each press', () => {
@@ -157,7 +176,7 @@ describe('where a press has the weight', () => {
 
   it('is gone at once with `clear`, and a button still down is an old press', () => {
     const press = new BackFootPress();
-    const step = (down: boolean): void => press.step(STEP, { down, able: true, ready: true, steer: 0, lean: 0, trimmed: 0, nose: 0 });
+    const step = (down: boolean): void => press.step(STEP, { down, able: true, ready: true, steer: 0, lean: 0, trimmed: 0, nose: 0, speed: 6 });
     for (let k = 0; k < 15; k += 1) step(true);
     expect(press.place).toBeLessThan(-0.05);
     press.clear(true);
@@ -176,7 +195,7 @@ describe('the balance under a press', () => {
     const c = new WaterPictureController({ ...DEFAULT_WEIGHTS, bias: [], twistLegs: 'braced' } as Any, 'tan', 'face');
     return Array.from({ length: 300 }, (_, k) => {
       const on = press && k % 60 >= 30;
-      Object.assign(c, { turnFree: on, station: on ? -0.06 : 0, waterTilt: side * deg(10) * Math.sin(k / 40) });
+      Object.assign(c, { station: on ? -0.06 : 0, waterTilt: side * deg(10) * Math.sin(k / 40) });
       const s = (f: number, a: number): number => side * deg(a) * Math.sin(k / f);
       return [...c.tick([s(20, 10), 0, s(25, 25), 0, s(30, 20), s(15, 4), 0, 0, 0], 8 + Math.sin(k / 50), 0.15, s(35, 30), 0, { ankle: 0.25, twist: 60 }, 0.1), ...c.predicted];
     });
@@ -203,7 +222,7 @@ describe('the balance under a press', () => {
     // No place between 4 and 11 m/s that a press reads is left to make.
     for (let k = 0; k < 400; k += 1) {
       const at = (f: number): number => (k * f) % 1;
-      Object.assign(c, { turnFree: true, station: -0.1 * at(0.618) });
+      Object.assign(c, { station: -0.1 * at(0.618) });
       c.tick([0, 0, 0.3, 0, 0, 0, 0, 0, 0], 4 + 7 * at(0.414), 0.3 * at(0.732), 0.3, 0, { ankle: 0.25, twist: 60 }, 0.2 * at(0.236));
     }
     expect(made(c)).toBe(180);
@@ -215,10 +234,10 @@ describe('the rider who presses the back foot (`?backFoot=press`)', () => {
     rider: 'new', feltFrame: 'deck', riderBody: 'two', stanceReach: 'keep', plantFloor: '6', flows: 'three', legTwist: 'braced', frontPump: 'legs', reverseDip: 'sink-pace-compress',
     fastRail: 'on', bothHeld: 'deeper', waterPicture: 'face', standRise: 'gentle', balanceKnees: 'off', legPace: 'feet', comeUp: 'quick', backFoot: 'press',
   } as const;
-  const ride = (time: number, at: (t: number) => Partial<RideInput>, options: Partial<Record<keyof AttachedRiderOptions, unknown>> = {}) => {
+  const ride = (time: number, at: (t: number) => Partial<RideInput>, options: Partial<Record<keyof AttachedRiderOptions, unknown>> = {}, speed = 10) => {
     const session = new RideSession({ ...HIS, ...options } as Any);
     const water = new PlaneWater();
-    session.place({ x: 0, z: 0, heading: 0, speed: 10, phase: 'standing' }, water);
+    session.place({ x: 0, z: 0, heading: 0, speed, phase: 'standing' }, water);
     const rider: Any = session.rider;
     const rows: { lean: number; nose: number; place: number; on: boolean; up: boolean; legs: number; body: number[]; state: number[] }[] = [];
     for (let k = 0; k < n(time); k += 1) {
@@ -245,7 +264,14 @@ describe('the rider who presses the back foot (`?backFoot=press`)', () => {
     }
   });
 
-  it('reads the nose on every step of a press that waits for the lean with the button already up', () => {
+  it('has the weight back at 8 m/s and not at 10', () => {
+    // The board placed on flat water at 10 m/s does 8 at the press, the one placed at 12 does 10.
+    const furthest = (speed: number): number => Math.min(...ride(1.6, (t) => ({ steer: t >= 1 ? 1 : 0, backFoot: between(t, 1, 1.4) }), {}, speed).rows.map((row) => row.place));
+    expect(furthest(10)).toBeLessThan(-3);
+    expect(furthest(12)).toBeGreaterThan(-0.5);
+  });
+
+  it('reads the nose and the speed on every step of a press that waits for the lean with the button already up', () => {
     const session = new RideSession(HIS as Any);
     const water = new PlaneWater();
     session.place({ x: 0, z: 0, heading: 0, speed: 10, phase: 'standing' }, water);
@@ -257,9 +283,9 @@ describe('the rider who presses the back foot (`?backFoot=press`)', () => {
     for (let k = 0; k < n(2); k += 1) {
       const down = k >= from && k < up;
       const steer = k >= from ? 1 : 0;
-      const nose: number = rider.noseAbove(session.board, water);
+      const { nose, speed } = rider.overWater(session.board, water) as { nose: number; speed: number };
       // The right stick stays in the middle.
-      rule.step(STEP, { down, able: true, ready: true, steer, lean: rider.bank.angle, trimmed: 0, nose });
+      rule.step(STEP, { down, able: true, ready: true, steer, lean: rider.bank.angle, trimmed: 0, nose, speed });
       session.step(STEP, water, { paddle: false, popUp: false, steer, backFoot: down });
       expect(Math.abs(rider.press.place - rule.place), `${k}`).toBeLessThan(1e-9);
       if (began < 0 && rider.press.place < 0) {
@@ -270,7 +296,7 @@ describe('the rider who presses the back foot (`?backFoot=press`)', () => {
       least = Math.min(least, rider.press.place);
     }
     expect(began).toBeGreaterThan(up);
-    expect(least).toBeLessThan(-0.02);
+    expect(least).toBeLessThan(-0.01);
     expect(rider.press.on).toBe(false);
   });
 
@@ -318,17 +344,17 @@ describe('the rider who presses the back foot (`?backFoot=press`)', () => {
   });
 
   it('ends under Snap and for the front pump, and leaves nothing of itself after a fall, the pop-up or a new mount', () => {
-    const snapped = ride(2, (t) => ({ backFoot: between(t, 0.5, 1.3), snap: between(t, 0.9, 1.1) ? 1 : 0 })).rows;
+    const snapped = ride(2, (t) => ({ backFoot: between(t, 0.5, 1.3), snap: between(t, 0.9, 1.1) ? 1 : 0 }), {}, 9).rows;
     expect(snapped[n(0.88)].on).toBe(true);
     expect(Math.min(...snapped.map((row) => row.place))).toBeLessThan(-4);
     for (const row of snapped.slice(n(1.75))) expect(row.on).toBe(false);
     expect(snapped[199 - 80].place).toBeCloseTo(0, 1);
-    const pumped = ride(2, (t) => ({ backFoot: between(t, 0.5, 1.3), frontPump: Math.round(t / STEP) === n(0.9) })).rows;
+    const pumped = ride(2, (t) => ({ backFoot: between(t, 0.5, 1.3), frontPump: Math.round(t / STEP) === n(0.9) }), {}, 9).rows;
     expect(pumped[n(1.95)].place).toBeCloseTo(0, 1);
     const { session, rider } = ride(0.5, (t) => ({ backFoot: t >= 0.1, steer: 1 }));
     expect(rider.press.on).toBe(true);
     session.separate();
-    expect([rider.press.place, rider.press.on, rider.standingBody.goPlace, rider.standingBody.goPace, rider.waterBalance.station, rider.waterBalance.turnFree]).toEqual([0, false, 0, 0, 0, false]);
+    expect([rider.press.place, rider.press.on, rider.standingBody.goPlace, rider.standingBody.goPace, rider.waterBalance.station]).toEqual([0, false, 0, 0, 0]);
     // Pressed lying down and held through the pop-up, it is no press.
     const water = new PlaneWater();
     const prone = new RideSession(HIS as Any);

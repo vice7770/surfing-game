@@ -1,7 +1,7 @@
 /**
  * **The press of the back foot** (`AttachedRiderOptions.backFoot: 'press'`, the `?backFoot=press` dev switch;
- * `docs/research/stability/water-picture/BRIEF-8.md` and `BRIEF-8b.md`): a button held for up to a second takes the surfer's weight toward the tail, as far as
- * the nose stays low, and a turn begins about 0.2 s sooner. This is the rule of the weight's place alone; what else a press asks of the rider is `AttachedRider.backFootStep`.
+ * `docs/research/stability/water-picture/BRIEF-8.md`, `BRIEF-8b.md` and `BRIEF-8c.md`): a button held for up to a second takes the surfer's weight toward the tail, as far as
+ * the nose stays low and the speed allows, and a turn begins about 0.15 s sooner. This is the rule of the weight's place alone; what else a press asks of the rider is `AttachedRider.backFootStep`.
  *
  * The rule is the bench's, sum for sum (`footStep` of `recorded-sea/press.ts`), so the rides are the bench's in every digit. Its clock runs from the
  * press in steps of the ride, so its ends are read with a tolerance.
@@ -20,6 +20,12 @@ const NOSE_FREE = 2;
 const NOSE_MOST = 8;
 const AHEAD = 0.15;
 const SMOOTH = 0.3;
+/**
+ * And only as far as the speed allows: all of the way up to FAST_FREE through the water, none from FAST_MOST on, m/s. With the weight back a fast board comes round faster
+ * than his lean can hold: in a first turn at 9 to 11 m/s the feet carried twice his weight and he was thrown.
+ */
+const FAST_FREE = 7;
+const FAST_MOST = 9;
 /** The weight follows as a spring without a swing, there and home, 1/s. */
 const FOLLOWS = 9;
 /** It starts once he leans this far to the stick's side, or, with the stick in the middle, less than CALM, deg. With the stick let go in a turn the weight comes home until he leans less than CALM. */
@@ -48,6 +54,8 @@ export interface BackFootInput {
   trimmed: number;
   /** The nose above the water under the board, along it, deg. */
   nose: number;
+  /** The board's speed through the water, m/s. */
+  speed: number;
 }
 
 export class BackFootPress {
@@ -70,7 +78,9 @@ export class BackFootPress {
   /** The nose on the last step, deg, none before the press's first; and its rate, deg/s. */
   nose = Number.NaN;
   private rise = 0;
-  /** The share of the way the nose lets the weight go on this step, 0–1. */
+  /** The speed on the last step, m/s. */
+  private speed = 0;
+  /** The share of the way the nose and the speed let the weight go on this step, 0–1. */
   lets = 1;
 
   /** The weight is away, or a press let go may still take it: the nose is read on every step of it. */
@@ -89,7 +99,7 @@ export class BackFootPress {
     this.ended = true;
   }
 
-  step(dt: number, { down, able, ready, steer, lean, trimmed, nose }: BackFootInput): void {
+  step(dt: number, { down, able, ready, steer, lean, trimmed, nose, speed }: BackFootInput): void {
     if (down && !this.down) {
       // The weight goes on from where it is; its clock and the nose's reading start again with the press.
       this.t = 0;
@@ -121,7 +131,9 @@ export class BackFootPress {
     const up = Number.isFinite(nose) ? nose : Number.isFinite(this.nose) ? this.nose : 0;
     this.rise = Number.isFinite(this.nose) ? this.rise + SMOOTH * ((up - this.nose) * rate - this.rise) : 0;
     this.nose = up;
-    this.lets = Math.max(0, Math.min(1, (NOSE_MOST - (up + AHEAD * this.rise)) / (NOSE_MOST - NOSE_FREE)));
+    // Without a reading of the water the last speed stands, as the last nose does.
+    if (Number.isFinite(speed)) this.speed = speed;
+    this.lets = Math.max(0, Math.min(1, (NOSE_MOST - (up + AHEAD * this.rise)) / (NOSE_MOST - NOSE_FREE), (FAST_MOST - this.speed) / (FAST_MOST - FAST_FREE)));
     const to = goal < 0 ? goal * this.lets : goal;
     this.pace += (FOLLOWS * FOLLOWS * (to - this.place) - 2 * FOLLOWS * this.pace) / rate;
     this.place += this.pace / rate;

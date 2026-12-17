@@ -1232,13 +1232,10 @@ const COME_LET_GO = 0.05;
 const COME_SAME = 0.01;
 /**
  * `backFoot: 'press'`, while a press is on (`BackFootPress`): the lean asked follows the stick PRESS_PACE times as fast; the balance is told PRESS_KNOWN of the way his body
- * has gone along the board; and the most lean asked comes down from PRESS_MOST, deg, the stance's own in Crouch, by PRESS_LESS in Compress. With the stick let go while it is on, or
- * within PRESS_AFTER, s, he comes up the quick way from any lean over PRESS_UP_FROM, rad.
+ * has gone along the board. With the stick let go while it is on, or within PRESS_AFTER, s, he comes up the quick way from any lean over PRESS_UP_FROM, rad.
  */
 const PRESS_PACE = 3;
 const PRESS_KNOWN = 0.5;
-const PRESS_MOST = 40;
-const PRESS_LESS = 8;
 const PRESS_AFTER = 1 + 1e-9;
 const PRESS_UP_FROM = 0.07;
 /** No press starts before he has been standing this long, s: he is still getting up. A button still down starts it then. */
@@ -2362,8 +2359,8 @@ export interface AttachedRiderOptions {
   comeUp?: 'quick';
   /**
    * **The press of the back foot** (`?backFoot=press`; `docs/research/stability/water-picture/BRIEF-8.md`; the second step of the owner's weight on the back foot):
-   * while a button is held (`footDown`), a second at most, the weight goes up to 0.15 m toward the tail, as far as the nose stays low, and the plan may turn the board freely, so a turn begins about 0.2 s
-   * sooner (`backFootStep`, `BackFootPress`). Its way out is `comeUp`'s, so it needs that switch and a planned balance; without either the button does nothing. Opt-in, off by default,
+   * while a button is held (`footDown`), a second at most, the weight goes up to 0.15 m toward the tail, as far as the nose stays low and the speed allows, and the lean follows the stick three times as
+   * fast, so a turn begins about 0.15 s sooner (`backFootStep`, `BackFootPress`). Its way out is `comeUp`'s, so it needs that switch and a planned balance; without either the button does nothing. Opt-in, off by default,
    * pinned off for online rooms; the new rider only.
    */
   backFoot?: 'press';
@@ -2936,8 +2933,6 @@ export class AttachedRider {
   readonly press?: BackFootPress;
   /** The button of the back foot is down on this step; the session sets it. */
   footDown = false;
-  /** The most lean asked on this step beside the board's speed, rad (no limit but in a press out of a deep stance). */
-  private leanMost = Number.POSITIVE_INFINITY;
   /**
    * Step 3.5g: the arm carriage channel (`armCarry`), **drawing only**. `'rest'` holds the rest carriage whatever the
    * stick says. `carriage` is its state — how far into the pairing and **over which rail, in one signed number**, how
@@ -4673,16 +4668,17 @@ export class AttachedRider {
 
   /**
    * `backFoot: 'press'`, after `comeUpStep`: where the press has his weight on this step, and what goes with it while it is on. The balance is told half of the way his body has gone
-   * along the board, its plan may turn the board freely, the lean asked follows the stick three times as fast and goes less far out of a deep stance, and with the stick let go he
-   * comes up the quick way whatever the stance, which stays as it is asked.
+   * along the board, the lean asked follows the stick three times as fast, and with the stick let go he comes up the quick way whatever the stance, which
+   * stays as it is asked.
    */
   private backFootStep(press: BackFootPress, dt: number, board: BoardBody, water: SurfWater): void {
     if (this.phase !== 'standing' || !this.freeBody) { this.endPress(this.footDown); return; }
     const pumps = this.fpPending || this.fpClock >= 0 || this.fpWait >= 0;
+    const { nose, speed } = this.footDown || press.live ? this.overWater(board, water) : { nose: 0, speed: 0 };
     press.step(dt, {
       down: this.footDown, able: this.snap <= 0 && !pumps && board.wettedArea > 0, ready: this.phaseDuration === 0 || this.phaseTime >= PRESS_READY, steer: this.steer, lean: this.bank.angle,
       trimmed: (Math.max(-1, Math.min(1, this.trim)) * TRIM_PRESSURE * (this.feet.front - this.feet.rear)) / 2,
-      nose: this.footDown || press.live ? this.noseAbove(board, water) : 0,
+      nose, speed,
     });
     this.standingBody.goPlace = press.place;
     this.standingBody.goPace = press.pace;
@@ -4691,10 +4687,7 @@ export class AttachedRider {
       this.quickLeast = 1;
     }
     this.askedPace = this.comingUp ? COME_PACE : press.on ? PRESS_PACE : 1;
-    const deep = (Math.max(Math.min(1, this.compress), CROUCH_SHARE * Math.min(1, this.crouch)) - CROUCH_SHARE) / (1 - CROUCH_SHARE);
-    this.leanMost = press.on && deep > 0 ? (PRESS_MOST - PRESS_LESS * deep) / 57.29577951308232 : Number.POSITIVE_INFINITY;
     const balance = this.waterBalance!;
-    balance.turnFree = press.on;
     balance.station = 0;
     if (press.on) {
       const along = this.scratch.set(0, 0, 1).applyQuaternion(board.orientation);
@@ -4704,13 +4697,16 @@ export class AttachedRider {
     }
   }
 
-  /** The nose above the water under the board's middle, along the board, deg. */
-  private noseAbove(board: BoardBody, water: SurfWater): number {
-    const { centerOfMass: at } = board;
+  /** The nose above the water under the board's middle, along the board, deg, and the board's speed through that water, m/s. */
+  private overWater(board: BoardBody, water: SurfWater): { nose: number; speed: number } {
+    const { centerOfMass: at, velocity: v } = board;
     const sample = water.sampleAt(at.x, at.y, at.z, this.sample);
     const along = this.scratch.set(0, 0, 1).applyQuaternion(board.orientation);
     const level = Math.hypot(along.x, along.z) || 1;
-    return (Math.asin(Math.max(-1, Math.min(1, along.y))) - Math.atan((sample.slopeX * along.x + sample.slopeZ * along.z) / level)) * 57.29577951308232;
+    return {
+      nose: (Math.asin(Math.max(-1, Math.min(1, along.y))) - Math.atan((sample.slopeX * along.x + sample.slopeZ * along.z) / level)) * 57.29577951308232,
+      speed: Math.hypot(v.x - sample.flowX, v.z - sample.flowZ),
+    };
   }
 
   /** The press is over at once, and nothing of it is left: the surfer doesn't stand. `down`: the button still is, which is no new press. */
@@ -4719,8 +4715,6 @@ export class AttachedRider {
     this.press.clear(down);
     this.standingBody.goPlace = 0;
     this.standingBody.goPace = 0;
-    this.leanMost = Number.POSITIVE_INFINITY;
-    this.waterBalance!.turnFree = false;
     this.waterBalance!.station = 0;
   }
 
@@ -5104,8 +5098,7 @@ export class AttachedRider {
       // The new surfer's balance by prediction (step 3.2e): the lean the player asks (the steer, the hand) is its
       // reference, eased as the bank's. The line held on its own (`holdLine`, a heading loop of the old rider's) is left
       // out: as a reference it rang with the board's yaw and grew (docs/research/new-rider/3.2 Part 5).
-      const mostOwn = Math.min(most, this.leanMost);
-      const own = Math.max(-mostOwn, Math.min(mostOwn, wantOwn));
+      const own = Math.max(-most, Math.min(most, wantOwn));
       // Step 3.8d (`leanMetres`): the stick's own ask now, for the return; read only by that switch.
       if (this.metresMode) { this.metresStickAsk = own; this.metresStickWant = wantOwn; }
       // Step 3.2q's lean hold was applied here and is gone (see `leanHeld`'s note): the lean the player asks for is

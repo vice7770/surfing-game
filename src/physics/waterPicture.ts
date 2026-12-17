@@ -191,8 +191,6 @@ const SIZE = FILTER + N * N_SENSE;
  */
 const PLACE_BACK = 0.3;
 const STATION_PAST = 1.2;
-/** While a press of the back foot is on, the plan's quick prices on the board's yaw rate, its slide, the twist and the trunk's yaw rate are this share of theirs. */
-const TURN_FREE = 0.06;
 
 /**
  * The designs of a set of weights, by their place in the schedule, with their own gains apart (they are seldom read), the delay's steps and
@@ -720,9 +718,6 @@ export class PlannedWaterBalance extends WaterBalance {
   /** The tick's senses as they came in. */
   private now: readonly number[] = [];
   private readonly quickCost: number[];
-  /** The same with the board's turning nearly free (TURN_FREE), and whether this tick's plan has it. */
-  private readonly turnCost: number[];
-  turnFree = false;
   private readonly quickCommandCost: number[];
   private readonly held = { x: new Float64Array(N), u: new Float64Array(2) };
   /** This tick's senses left no finite estimate: there is no command to give. */
@@ -732,7 +727,6 @@ export class PlannedWaterBalance extends WaterBalance {
     super(weights);
     this.quickCost = weights.stateScale.map((s, i) => { const z = i === 2 ? s * PLAN_LEAN : s; return CONTROL_STEP / (z * z); });
     while (this.quickCost.length < N) this.quickCost.push(0);
-    this.turnCost = this.quickCost.map((z, i) => (i >= 4 && i <= 7 ? z * TURN_FREE : z));
     this.quickCommandCost = PLAN_COMMAND_SCALE.map((s) => (weights.rho * CONTROL_STEP) / s ** 2);
   }
 
@@ -877,7 +871,7 @@ export class PlannedWaterBalance extends WaterBalance {
     const side = Math.sign(bank) || Math.sign(at[2]) || 1;
     const deep = side * at[2] * DEG;
     const ask = side * aim.x[2] * DEG;
-    const answered = flatGains(phi, gamma, this.turnFree ? this.turnCost : this.quickCost, this.quickCommandCost, quick);
+    const answered = flatGains(phi, gamma, this.quickCost, this.quickCommandCost, quick);
     const share = answered ? Math.max(this.quickLeast, Math.min(clamp01((ask + OVER_ASKED - deep) / PLAN_MIX), clamp01((deep + OTHER_SIDE) / PLAN_MIX))) : 0;
     for (let q = 0; q < 2; q += 1) {
       let v = share > 0 ? this.way(quick, q, at) : 0;
@@ -923,8 +917,7 @@ export class WaterPictureController extends PredictiveController {
   quickLeast = 0;
   /** `backFoot: 'press'`, `plan` and `face`: a press can come, so `getReady` makes the second set of designs too; the rider says so as it is made. */
   presses = false;
-  /** The same: the press is on now (`PlannedWaterBalance.turnFree`), and where his push works on the board, m (`WaterBalance.station`); the rider sets them before each step. */
-  turnFree = false;
+  /** The same: where his push works on the board, m (`WaterBalance.station`); the rider sets it before each step. */
   station = 0;
   /** `plan`: where his weight pressed on the deck over the step before, m toward the rider's +x, and how hard, body weights; the rider sets them too. */
   pressPlace = 0;
@@ -1023,7 +1016,7 @@ export class WaterPictureController extends PredictiveController {
       const which = pressed ? 'press' : kind;
       const t = rehearsed[which] * CONTROL_STEP;
       rehearsed[which] += 1;
-      if (pressed) { (trial as PlannedWaterBalance).turnFree = true; trial.station = -0.06; }
+      if (pressed) trial.station = -0.06;
       const lean = 0.7 * Math.sin(2 * t);
       const speed = 9 + 2 * Math.sin(t);
       if (kind === 'face') (trial as PlannedWaterBalance).sloped(0.3 * Math.sin(1.3 * t));
@@ -1053,7 +1046,7 @@ export class WaterPictureController extends PredictiveController {
     const { water, planner } = this;
     const v = planner ? this.speedFelt(speed) : speed;
     if (planner) planner.pressed(this.pressPlace, this.pressPush);
-    if (planner) { planner.quickLeast = this.quickLeast; planner.turnFree = this.turnFree; planner.station = this.station; }
+    if (planner) { planner.quickLeast = this.quickLeast; planner.station = this.station; }
     if (planner && this.value === 'face') planner.sloped(this.waterTilt);
     water.feel(sense, v, depth, rail);
     const cap = planner ? plannedLeanLimit(v, depth) : waterLeanLimit(v, depth, this.value === 'tall');
