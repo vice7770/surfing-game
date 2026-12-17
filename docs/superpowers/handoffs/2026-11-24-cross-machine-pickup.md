@@ -5,6 +5,11 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-17, 00:17 UTC (the surfer track): order 6 is with its builder since 00:14 UTC.** Opus, high, in a worktree of its own; it pushes to `claude/face-push`. The owner's build stays as it is (376a5dcd).
+  - **Checked before the dispatch,** from the raw rides: the press of Compress in a hard turn and the quicker turn back come out as the bench says. All rows of the press table were counted again with another script, with the same numbers.
+  - **One slip in the bench is out** (`claude/face-push` 6e1ca5ae, BRIEF-6.md section 7). With the face there, a lean asked under 0.001 rad was made 0.001 rad, so it never went out after the stick was let go. The order doesn't ask for that, and a port of its text would have failed its own exact check. 158 rides with and without it end the same way.
+  - **September's lesson holds:** a press of Compress riding straight takes as long with the new legs as today (0.48 s from standing tall to 90 % of the depth), and so do the pump's.
+  - **Added to the order:** the full stability report for the new legs with the balance in the game now, since the owner may take the legs alone.
 - **Status, 2026-12-17, 00:08 UTC (the orchestration): the back-foot action's requirements are settled, and its first step is started on the bench.** The owner, at about 00:06 UTC, to the seven answers of the second round: "Yes, all" (handoff item 22,
   [`movement-gaps.md`](../../research/movement-gaps.md) section 5). X, R5 and Q press it. First comes G1, standing up tall with the nose up the wave; nothing changes in the owner's build (376a5dcd). The question about the next balance was taken back at 00:04: it is asked again when the new legs (order 6, B) are built.
 - **Status, 2026-12-17, 00:02 UTC (the orchestration): two cures are ready on the bench and ordered as switches, the quicker turn back and legs that wait for the feet.** Nothing in the owner's build changes (376a5dcd).
