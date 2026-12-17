@@ -220,8 +220,6 @@ describe('the rider who presses the back foot (`?backFoot=press`)', () => {
     const water = new PlaneWater();
     session.place({ x: 0, z: 0, heading: 0, speed: 10, phase: 'standing' }, water);
     const rider: Any = session.rider;
-    // Put on the board standing, he has no pop-up behind him, and the press asks for 0.8 s since one.
-    rider.phaseTime = 2;
     const rows: { lean: number; nose: number; place: number; on: boolean; up: boolean; legs: number; body: number[]; state: number[] }[] = [];
     for (let k = 0; k < n(time); k += 1) {
       session.step(STEP, water, { paddle: false, popUp: false, steer: 0, ...at(k * STEP + 1e-6) });
@@ -245,6 +243,35 @@ describe('the rider who presses the back foot (`?backFoot=press`)', () => {
       expect(pressed.slice(0, n(1))).toEqual(alone.slice(0, n(1)));
       expect(Math.abs(pressed[n(1.8)].nose)).toBeGreaterThan(Math.abs(alone[n(1.8)].nose) + 1);
     }
+  });
+
+  it('reads the nose on every step of a press that waits for the lean with the button already up', () => {
+    const session = new RideSession(HIS as Any);
+    const water = new PlaneWater();
+    session.place({ x: 0, z: 0, heading: 0, speed: 10, phase: 'standing' }, water);
+    const rider: Any = session.rider;
+    const rule = new BackFootPress();
+    const [from, up] = [n(0.5), n(0.6)];
+    let began = -1;
+    let least = 0;
+    for (let k = 0; k < n(2); k += 1) {
+      const down = k >= from && k < up;
+      const steer = k >= from ? 1 : 0;
+      const nose: number = rider.noseAbove(session.board, water);
+      // The right stick stays in the middle.
+      rule.step(STEP, { down, able: true, ready: true, steer, lean: rider.bank.angle, trimmed: 0, nose });
+      session.step(STEP, water, { paddle: false, popUp: false, steer, backFoot: down });
+      expect(Math.abs(rider.press.place - rule.place), `${k}`).toBeLessThan(1e-9);
+      if (began < 0 && rider.press.place < 0) {
+        began = k;
+        // With the nose at 0 a step that isn't read would look the same.
+        expect(Math.abs(nose)).toBeGreaterThan(0.5);
+      }
+      least = Math.min(least, rider.press.place);
+    }
+    expect(began).toBeGreaterThan(up);
+    expect(least).toBeLessThan(-0.02);
+    expect(rider.press.on).toBe(false);
   });
 
   it('is the same to the left and to the right', () => {
@@ -272,7 +299,7 @@ describe('the rider who presses the back foot (`?backFoot=press`)', () => {
   it('stands him up with Compress held, with the stick let go during the press or 0.5 s after it, not 1.1 s after', () => {
     const at = 0.6;
     const path = (after: number) => {
-      // The move of a short press: 0.35 s there, 0.42 s home, on until the weight is half a centimetre from home.
+      // The move of a short press: the weight goes back for 0.35 s and then comes home as a spring, and the press is on until it is half a centimetre from home.
       const first = ride(3, (t) => ({ steer: 1, compress: 1, backFoot: between(t, at, at + 0.2) })).rows;
       const last = first.map((r) => r.on).lastIndexOf(true) * STEP;
       const free = after < 0 ? at + 0.3 : last + after;

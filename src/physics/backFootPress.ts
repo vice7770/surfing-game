@@ -73,6 +73,11 @@ export class BackFootPress {
   /** The share of the way the nose lets the weight go on this step, 0–1. */
   lets = 1;
 
+  /** The weight is away, or a press let go may still take it: the nose is read on every step of it. */
+  get live(): boolean {
+    return this.on || (!this.ended && this.t < HOLD);
+  }
+
   /** The surfer doesn't stand: the weight is home at once, and a button still down is an old press. */
   clear(down = false): void {
     this.place = 0;

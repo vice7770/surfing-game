@@ -4680,9 +4680,9 @@ export class AttachedRider {
     if (this.phase !== 'standing' || !this.freeBody) { this.endPress(this.footDown); return; }
     const pumps = this.fpPending || this.fpClock >= 0 || this.fpWait >= 0;
     press.step(dt, {
-      down: this.footDown, able: this.snap <= 0 && !pumps && board.wettedArea > 0, ready: this.phaseTime >= PRESS_READY, steer: this.steer, lean: this.bank.angle,
+      down: this.footDown, able: this.snap <= 0 && !pumps && board.wettedArea > 0, ready: this.phaseDuration === 0 || this.phaseTime >= PRESS_READY, steer: this.steer, lean: this.bank.angle,
       trimmed: (Math.max(-1, Math.min(1, this.trim)) * TRIM_PRESSURE * (this.feet.front - this.feet.rear)) / 2,
-      nose: this.footDown || press.on ? this.noseAbove(board, water) : 0,
+      nose: this.footDown || press.live ? this.noseAbove(board, water) : 0,
     });
     this.standingBody.goPlace = press.place;
     this.standingBody.goPace = press.pace;
