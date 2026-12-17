@@ -690,6 +690,11 @@ export interface SurfZoneConfig {
    */
   legPace?: 'feet';
   /**
+   * `RideSessionOptions.comeUp` (`docs/research/stability/water-picture/BRIEF-7.md`): letting go of the stick and the stance together in a turn stands the surfer up in about
+   * half a second. Only with a planned balance (`waterPicture: 'plan' | 'face'`). The `?comeUp` dev switch, opt-in, to ride; online rooms pin it off.
+   */
+  comeUp?: 'quick';
+  /**
    * 'on': the pop-up cue the player is shown waits until the board can carry a stand, its speed through the water at
    * least `CUE_LATER_SPEED` while the shipped cue is lit (step 3.5u; `takeOffCue.ts` `playerCue`,
    * `docs/research/new-rider/3.5/cue-later.md`). The ride status's `cue` only: the rider's own cue (the paddle sprint)

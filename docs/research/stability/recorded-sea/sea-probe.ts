@@ -35,7 +35,7 @@
 //  (13) Snap in the middle of a turn, `snapin<t>-<d>:left|right` (`&only=J`): his way with Compress, and Snap held too from <t> s after the stick for <d> s. `&only=Q`: the stability report's Snap, held from 0.2 s.
 //  (14) His pump, twice, `pump:left|right` (`&only=P`): R2 alone, R2 let go while the board goes up and pressed again as it goes down. `pumpcrouch:left|right`: the same with L2 held the whole ride, so the legs go from
 //       Crouch to Compress and back (the deeper stance counts, `bothHeld=deeper`). The stick and the triggers are the movement score's (`../move-score/moves.ts` on claude/move-score), from 1.0 s after the stand, 1.05 s a pump.
-//  (15) `waterPicture`, `standRise`, `kneeEnd`, `balanceKnees`, `legPace` and `dipEnd` in `RIDER_KEYS`, so a variant's address brings them to the rider where the game has them (the port's check against this bench).
+//  (15) `waterPicture`, `standRise`, `kneeEnd`, `balanceKnees`, `legPace`, `comeUp` and `dipEnd` in `RIDER_KEYS`, so a variant's address brings them to the rider where the game has them (the port's check against this bench).
 //  (16) `LENS_FROM=<a log of the lenses>` lays the recorded sea's own foam lenses through the roller each step (`lensLog.ts`; `LENS_LOG` writes such a log from a live sea), so `?foamLayer=steady` (claude/foam-steps, which this bench needs for it)
 //       can be ridden on the recorded seas. `LENSROW=on` writes the layer under the board, `POP_AT=<wave>:<s>` presses stand-up at a time, `PRONEROW` prints the lying rider.
 //  (17) `TURN_TRIM=<-1..1>`: the trim held while the stick steers. `SLOW_TRIM=<speed>[:<trim>]`: the trim while the board is slow, until it is 1 m/s over that speed again.
@@ -46,6 +46,8 @@
 //  (21) `SOFT=<s>`: Compress pressed while the surfer leans `SOFT_LEAN` degrees or more (10) and the stick steers goes down from where the legs are, Crouch's share of the depth to all of it in that many seconds; pressed upright, or with the stick in the middle, at once.
 //  (22) `LIP_HOLD=<0..1>`: after the first turn of the surf drive the stick goes no further than this to hold its way (0.6); 0 lets the stick go, so the nose comes round as far as it runs by itself (standing up out of the bottom turn, gap G1).
 //  (23) `LEANROW=on` (with `SLIM=on`): `lg`, the game's own books of the body's lean, the step's means: the moments on the body about the feet by source (N·m, + = toward the board's left, the sign of `b`), what the feet's own movement under the body takes, the lean's acceleration and its two halves (deg/s²), and the moments on the board about its long axis by source (N·m).
+//  (24) `CLIP_THEN=<s>:<what>[:<for>],...`, on a surf drive: what the player does from <s> s after the stick is let go, for <for> s (to the end). `free` the stick and both stances let go, `stick<x>` the stick at <x> toward the turn's side,
+//       `ease<x>` Compress at <x>, `shake<x>` Compress let go and back to <x> ten times a second, `quiver<x>` Compress held and eased by <x> ten times a second, `crouch<x>`, `snap`, `hand`, and `pump`, one press of the front pump. `CLIP_OFF=<s>` lets go that long after the stand, wherever the turn is. (Order 7's checks.)
 //   With none of these set, nothing is recorded or read and the probe is the felt-lean round's.
 // The felt-lean round (felt-lean/REGISTRATION.md): a copy of `../deep-turn/carve-probe-dt.ts` (round B's, left untouched)
 //   with these changes and nothing else. Read only: no hand, nothing written into the game.
@@ -870,6 +872,9 @@ const SOFT = Number(process.env.SOFT ?? 0), SOFT_LEAN = Number(process.env.SOFT_
 const LIP_HOLD = Number(process.env.LIP_HOLD ?? 0.6);
 const CLIP_TOP = Number(process.env.CLIP_TOP ?? 0);
 const MIND = ((t: string[]) => ({ after: t.length > 1 ? Number(t[0]) : -1, what: t[1] }))((process.env.CLIP_MIND ?? '').split(','));
+/** Header, 24. */
+const THEN = (process.env.CLIP_THEN ?? '').split(',').filter(Boolean).map((e) => { const [from, what, span] = e.split(':'); const m = /^([a-z]+)(-?[\d.]+)?$/.exec(what)!; return { from: Number(from), what: m[1], x: Number(m[2] ?? 0), span: Number(span ?? 1e9) }; });
+const CLIP_OFF = Number(process.env.CLIP_OFF ?? 0);
 const CLIP = { l2: process.env.CLIP_L2 === 'on', rest: Number(process.env.CLIP_REST ?? 0), lean: Number(process.env.CLIP_REST_LEAN ?? 0), lead: Number(process.env.CLIP_LEAD ?? 0), keep: process.env.CLIP_KEEP === 'fold', late: Number(process.env.CLIP_LATE ?? 0), back: Number(process.env.CLIP_BACK ?? 0), up: Number(process.env.CLIP_UP ?? 0), pump: Number(process.env.CLIP_PUMP ?? 0), gap: Number(process.env.CLIP_GAP ?? 0.3), ramp: Number(process.env.CLIP_RAMP ?? 0) };
 // `SLOW_TRIM=<speed>[:<trim>]`: from 1 s after the stand the trim goes to <trim> (+1 unless given) once the board is under <speed>, m/s through the water, until it is 1 m/s over it again.
 const SLOW_TRIM = (process.env.SLOW_TRIM ?? '0').split(':').map(Number), bogged = new Set<unknown>();
@@ -1090,7 +1095,7 @@ const POLICIES: Record<string, Policy> = process.env.POL ? (JSON.parse(readFileS
 const SLIM = process.env.SLIM === 'on';
 const PLACEROW = process.env.PLACEROW === 'on';
 // `LEGROW=on` (with `SLIM=on`): the legs' push on the feet, in body weights (`lf`), how far they are folded, m (`fo`: 0 standing, 0.195 Crouch, 0.30 Compress), the quicker turn back's clock, s (`rk`, -1 idle),
-// and the share of the knees' travel the balance itself uses (`kn`).
+// the share of the knees' travel the balance itself uses (`kn`), and whether the surfer is coming up with the stick and the stance let go, `?comeUp=quick` (`cu`, 0 or 1).
 const LEGROW = process.env.LEGROW === 'on';
 const FORK = process.env.FORK === 'on';
 const PULSE = process.env.PULSE ? (JSON.parse(process.env.PULSE) as PulsePlan) : undefined;
@@ -2003,8 +2008,8 @@ const RIDER_KEYS = [
   'fastRail',
   // The felt-lean round (header, 2): both stances held, the deeper counts; the balance's last surprise carried forward.
   'bothHeld', 'feltLean',
-  // The water picture's switches (`../water-picture/`, orders 1 to 6) and the pump's (`claude/pump-water`). A game without one of them never sees it.
-  'waterPicture', 'standRise', 'kneeEnd', 'balanceKnees', 'legPace', 'dipEnd',
+  // The water picture's switches (`../water-picture/`, orders 1 to 7) and the pump's (`claude/pump-water`). A game without one of them never sees it.
+  'waterPicture', 'standRise', 'kneeEnd', 'balanceKnees', 'legPace', 'comeUp', 'dipEnd',
 ] as const;
 /**
  * Round B, amendment A4 (header): the stick a `:lg` ride sends. `own` is its plain drive's stick for this step. The reads
@@ -2354,6 +2359,7 @@ function organicMode(): void {
     const board = rider.session.board, p = board.position;
     let U = ustates.get(rider.session);
     if (!U) { U = { dir: P.side || openSide(p.x, p.z, fallAt(p.x, p.z)).dir, mode: 0, downAt: Number.NaN, n: 0, h: Number.NaN, rate: 0 }; ustates.set(rider.session, U); }
+    if (CLIP_OFF > 0 && since >= CLIP_OFF - 1e-9) U.leftAt ??= since;
     const h = U.dir * wrapA(headingOfBoard(board) - Math.atan2(frame.directionX, frame.directionZ));
     if (Number.isFinite(U.h)) U.rate += (wrapA(h - U.h) / STEP - U.rate) * (1 - Math.exp(-STEP / 0.1));
     U.h = h;
@@ -3074,7 +3080,7 @@ function organicMode(): void {
   };
   /** `SLIM=on`: one standing step of a ride, the angles as the `o` row's, deg; the speed as the `f` row's, m/s. */
   const slims = new Map<Rider, Slim>();
-  interface Slim { st: (number | null)[]; h: (number | null)[]; r: (number | null)[]; b: (number | null)[]; v: (number | null)[]; q: (number | null)[]; cm?: number[]; ch?: number[]; se?: (number | null)[][]; ah?: (number | null)[]; sl?: (number | null)[]; px?: (number | null)[]; pz?: (number | null)[]; ld?: (number | null)[]; an?: (number | null)[]; tw?: (number | null)[]; as?: (number | null)[]; cp?: (number | null)[][]; aim?: (number | null)[][]; phys?: number[][]; bk?: number[][]; lf?: (number | null)[]; fo?: (number | null)[]; rk?: (number | null)[]; kn?: (number | null)[]; kk?: (number | null)[][] }
+  interface Slim { st: (number | null)[]; h: (number | null)[]; r: (number | null)[]; b: (number | null)[]; v: (number | null)[]; q: (number | null)[]; cm?: number[]; ch?: number[]; se?: (number | null)[][]; ah?: (number | null)[]; sl?: (number | null)[]; px?: (number | null)[]; pz?: (number | null)[]; ld?: (number | null)[]; an?: (number | null)[]; tw?: (number | null)[]; as?: (number | null)[]; cp?: (number | null)[][]; aim?: (number | null)[][]; phys?: number[][]; bk?: number[][]; lf?: (number | null)[]; fo?: (number | null)[]; rk?: (number | null)[]; kn?: (number | null)[]; cu?: number[]; kk?: (number | null)[][] }
   const placeSample = createWaterSample();
   // The foam-steps round: the layer under the board each step (`LENSROW=on`), and at a jump both steps' lenses in the two columns beside it.
   const LENSROW = process.env.LENSROW === 'on';
@@ -3102,7 +3108,7 @@ function organicMode(): void {
   const slimStep = (rider: Rider, steer: number, frame: WaveFrame): void => {
     const rd = rider.session.rider as Any, board = rider.session.board;
     let x = slims.get(rider);
-    if (!x) { x = { st: [], h: [], r: [], b: [], v: [], q: [], ...(rider.script.climb || rider.script.surf || rider.script.line ? { cm: [], ch: [] } : {}), ...(PLACEROW ? { ah: [], sl: [], px: [], pz: [] } : {}), ...(process.env.LOADROW === 'on' ? { ld: [], an: [], tw: [], as: [], cp: [], aim: [] } : {}), ...(process.env.PHYSROW === 'on' ? { phys: [] } : {}), ...(process.env.BACKROW === 'on' ? { bk: [] } : {}), ...(LEANROW ? { lg: [] } : {}), ...(LEGROW ? { lf: [], fo: [], rk: [], kn: [] } : {}), ...(process.env.KNOCKROW === 'on' ? { kk: [] } : {}), ...(process.env.SEEROW === 'on' ? { se: [] } : {}) }; slims.set(rider, x); }
+    if (!x) { x = { st: [], h: [], r: [], b: [], v: [], q: [], ...(rider.script.climb || rider.script.surf || rider.script.line ? { cm: [], ch: [] } : {}), ...(PLACEROW ? { ah: [], sl: [], px: [], pz: [] } : {}), ...(process.env.LOADROW === 'on' ? { ld: [], an: [], tw: [], as: [], cp: [], aim: [] } : {}), ...(process.env.PHYSROW === 'on' ? { phys: [] } : {}), ...(process.env.BACKROW === 'on' ? { bk: [] } : {}), ...(LEANROW ? { lg: [] } : {}), ...(LEGROW ? { lf: [], fo: [], rk: [], kn: [], cu: [] } : {}), ...(process.env.KNOCKROW === 'on' ? { kk: [] } : {}), ...(process.env.SEEROW === 'on' ? { se: [] } : {}) }; slims.set(rider, x); }
     const side = qa.set(1, 0, 0).applyQuaternion(rd.heading);
     const up = qb.set(0, 1, 0).applyQuaternion(board.orientation);
     x.r.push(r(Math.atan2(up.dot(side), up.y) * DEG, 2));
@@ -3120,7 +3126,7 @@ function organicMode(): void {
       x.se.push(s ? [s.go, ...s.now, ...at(s.full), ...at(s.kept)].map((z) => r(z, 4)) : []);
       if (rd.learner) (rd.learner as Any).seen = undefined;
     }
-    if (x.lf && x.fo && x.rk && x.kn) { x.lf.push(r(rd.leg.force / (rd.mass * G), 2)); x.fo.push(r(-rd.leg.rest, 4)); x.rk.push(r(rd.rdClock, 3)); x.kn.push(r(rd.human.knees, 3)); }
+    if (x.lf && x.fo && x.rk && x.kn) { x.lf.push(r(rd.leg.force / (rd.mass * G), 2)); x.fo.push(r(-rd.leg.rest, 4)); x.rk.push(r(rd.rdClock, 3)); x.kn.push(r(rd.human.knees, 3)); x.cu?.push(rd.comingUp ? 1 : 0); }
     // `KNOCKROW=on`: what the foam did in the step before to the roll's and the lean's rates, deg/s, and what of both the senses do not say yet.
     if (x.kk) { const l = rd.learner as Any, k = l?.knock as number[] | undefined, q = l?.hidden as number[] | undefined; x.kk.push([k ? r((k[1] ?? 0) * DEG, 1) : null, k ? r((k[3] ?? 0) * DEG, 1) : null, q ? r(q[1] * DEG, 1) : null, q ? r(q[3] * DEG, 1) : null, ...(l?.missed ? [1, 3, 4, 6].map((i) => r((l.missed as number[])[i] * DEG, 1)) : [])]); }
     if (x.ah && x.sl && x.px && x.pz) {
@@ -3291,7 +3297,23 @@ function organicMode(): void {
     const wStick = rider.script.line ? lineStick(rider, since, standing, frame) : undefined;
     const steerOwn = wStick !== undefined ? wStick : uStick !== undefined ? uStick : lStick !== undefined ? lStick : cStick !== undefined ? cStick : sStick !== undefined ? sStick : pStick !== undefined ? pStick : stance.steer ?? 0;
     // Round B, amendment A4: the `:lg` drive's stick (the plain drive's own, or none while the rule holds it off).
-    const steer = rider.script.lg ? letGoStick(session, water, steerOwn, standing, since) : steerOwn;
+    let steer = rider.script.lg ? letGoStick(session, water, steerOwn, standing, since) : steerOwn;
+    // What the player does after the let-go (header, 24).
+    if (THEN.length > 0 && rider.script.surf && standing) {
+      const U = ustates.get(session), past = U?.leftAt === undefined ? -1 : since - U.leftAt;
+      if (U && past >= 0) for (const e of THEN) {
+        if (past < e.from - 1e-9 || past >= e.from + e.span - 1e-9) continue;
+        if (e.what === 'free') { steer = 0; delete stance.compress; delete stance.crouch; }
+        else if (e.what === 'stick') steer = e.x * U.dir;
+        else if (e.what === 'ease') stance.compress = e.x;
+        else if (e.what === 'shake') stance.compress = Math.floor((past - e.from) * 20 + 1e-6) % 2 === 0 ? 0 : e.x;
+        else if (e.what === 'quiver') stance.compress = Math.floor((past - e.from) * 20 + 1e-6) % 2 === 0 ? 1 : 1 - e.x;
+        else if (e.what === 'crouch') stance.crouch = e.x;
+        else if (e.what === 'snap') stance.snap = 1;
+        else if (e.what === 'hand') (stance as Any).hand = true;
+        else if (e.what === 'pump' && past < e.from + STEP - 1e-6) (stance as Any).frontPump = true;
+      }
+    }
     delete stance.steer;
     // Compress pressed in a lean goes down softly (header, 21): from where the legs are, Crouch's share of the depth to all of it in SOFT seconds.
     if (SOFT > 0 && standing) {

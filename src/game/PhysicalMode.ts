@@ -772,6 +772,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...balanceKneesSwitch(),
     // `?legPace=feet`: the legs fold and come up only as fast as the feet can bear, opt-in, to ride.
     ...legPaceSwitch(),
+    // `?comeUp=quick`: letting go of the stick and the stance in a turn stands the surfer up, opt-in, to ride.
+    ...comeUpSwitch(),
     // `?slipAim=loose|game|both`: the balance's slip — its cost relaxed, its aim at the game's, or both (step 3.6s),
     // opt-in, to ride.
     ...slipAimSwitch(),
@@ -2127,6 +2129,15 @@ export function balanceKneesSwitch(search?: string): { balanceKnees?: 'off' } {
  */
 export function legPaceSwitch(search?: string): { legPace?: 'feet' } {
   return devParam('legPace', search)?.trim() === 'feet' ? { legPace: 'feet' } : {};
+}
+
+/**
+ * The `?comeUp=quick` dev switch (`SurfZoneConfig.comeUp`; `docs/research/stability/water-picture/BRIEF-7.md`): letting go of the stick and the stance together in a turn
+ * stands the surfer up in about half a second. Only the one value, as written; anything else, the way up as it ships. Nothing without `?waterPicture=plan|face`, and nothing
+ * on the default rider.
+ */
+export function comeUpSwitch(search?: string): { comeUp?: 'quick' } {
+  return devParam('comeUp', search)?.trim() === 'quick' ? { comeUp: 'quick' } : {};
 }
 
 /**

@@ -329,6 +329,8 @@ export interface RideSessionOptions {
   balanceKnees?: 'off';
   /** The legs fold and rise only as fast as the feet can bear (`AttachedRiderOptions.legPace`) — the `?legPace` dev switch. */
   legPace?: 'feet';
+  /** Letting go of the stick and the stance in a lean stands the surfer up (`AttachedRiderOptions.comeUp`) — the `?comeUp` dev switch. */
+  comeUp?: 'quick';
   /** Where the hydrostatic support points (step 3.3d; `BoardBodyOptions.buoyFrame`): 'hull' (the `?buoyFrame=hull` dev switch); by default the water-surface normal. */
   buoyFrame?: 'hull';
   /**
@@ -493,6 +495,7 @@ export class RideSession {
       ...(options.kneeEnd ? { kneeEnd: options.kneeEnd } : {}),
       ...(options.balanceKnees ? { balanceKnees: options.balanceKnees } : {}),
       ...(options.legPace ? { legPace: options.legPace } : {}),
+      ...(options.comeUp ? { comeUp: options.comeUp } : {}),
       ...(options.snapUpturn ? { snapUpturn: options.snapUpturn } : {}),
     });
     this.swimOld = options.swim === 'old';

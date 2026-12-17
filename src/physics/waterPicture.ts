@@ -841,6 +841,8 @@ export class PlannedWaterBalance extends WaterBalance {
     for (let j = 0; j < N; j += 1) s -= k[q * N + j] * (at[j] - this.aim.x[j]);
     return s;
   }
+  /** The least share the quick gains have of the plan's command, 0–1, wherever the plan is; the rider's word for this tick (0: on the way in alone). */
+  quickLeast = 0;
   /** The plan's place and command on this tick, and the plan taken on to the next. With no plan, the aim. */
   protected override reference(speed: number, bank: number, limits: ControlLimits): { readonly x: Float64Array; readonly u: Float64Array } {
     const { aim, held } = this;
@@ -848,12 +850,12 @@ export class PlannedWaterBalance extends WaterBalance {
     if (wanted && !this.at) this.at = new Float64Array(N);
     const at = this.at;
     if (!at) return aim;
-    // The quick gains on the way in alone. Where the rule has no answer for them, the balance's own.
+    // The quick gains on the way in alone, and past it as far as the rider asks (`quickLeast`). Where the rule has no answer for them, the balance's own.
     const side = Math.sign(bank) || Math.sign(at[2]) || 1;
     const deep = side * at[2] * DEG;
     const ask = side * aim.x[2] * DEG;
     const answered = flatGains(phi, gamma, this.quickCost, this.quickCommandCost, quick);
-    const share = answered ? Math.min(clamp01((ask + OVER_ASKED - deep) / PLAN_MIX), clamp01((deep + OTHER_SIDE) / PLAN_MIX)) : 0;
+    const share = answered ? Math.max(this.quickLeast, Math.min(clamp01((ask + OVER_ASKED - deep) / PLAN_MIX), clamp01((deep + OTHER_SIDE) / PLAN_MIX))) : 0;
     for (let q = 0; q < 2; q += 1) {
       let v = share > 0 ? this.way(quick, q, at) : 0;
       if (share < 1) { const own = this.way(made, q, at); v = own + share * (v - own); }
@@ -894,6 +896,8 @@ export class WaterPictureController extends PredictiveController {
   stanceHeld = false;
   /** How far Snap is held now, 0–1; the rider sets it with `stanceHeld`. */
   snapping = 0;
+  /** `plan` and `face`: the least share of the plan's quick gains, 0–1 (`PlannedWaterBalance.quickLeast`); the rider sets it with `stanceHeld`. */
+  quickLeast = 0;
   /** `plan`: where his weight pressed on the deck over the step before, m toward the rider's +x, and how hard, body weights; the rider sets them too. */
   pressPlace = 0;
   pressPush = 1;
@@ -1016,6 +1020,7 @@ export class WaterPictureController extends PredictiveController {
     const { water, planner } = this;
     const v = planner ? this.speedFelt(speed) : speed;
     if (planner) planner.pressed(this.pressPlace, this.pressPush);
+    if (planner) planner.quickLeast = this.quickLeast;
     if (planner && this.value === 'face') planner.sloped(this.waterTilt);
     water.feel(sense, v, depth, rail);
     const cap = planner ? plannedLeanLimit(v, depth) : waterLeanLimit(v, depth, this.value === 'tall');

@@ -14,7 +14,8 @@
  *   end, also with no share; how his feet slow it; and a reset in the middle.
  * - `face`: the port again, on a tilting face; the push and its slope; the tilt carried on; the aim, whose lean stays `plan`'s; the word; and `plan` to the digit on level water.
  * - The switches beside it: the knees let go with Compress (`?kneeEnd=release`), the knees the balance leaves alone (`?balanceKnees=off`) and the
- *   slower rises (`?standRise=slow|gentle`), on the rider; and the legs that wait for the feet (`?legPace=feet`).
+ *   slower rises (`?standRise=slow|gentle`), on the rider; the legs that wait for the feet (`?legPace=feet`);
+ *   and the surfer who stands up as the stick and the stance are let go (`?comeUp=quick`).
  * - C3: the mirrored state gives the mirrored command. C4: a finite, bounded aim everywhere the rider can be.
  */
 import { readFileSync } from 'node:fs';
@@ -174,7 +175,7 @@ describe('the gains, quick', () => {
 });
 
 /** A tick's inputs: a rider that leans, turns and settles, the same for every balance it is given to. */
-interface Tick { sense: number[]; speed: number; depth: number; bank: number; twist: number; rail: number; held: boolean; snap?: number; place?: number; push?: number; tilt?: number }
+interface Tick { sense: number[]; speed: number; depth: number; bank: number; twist: number; rail: number; held: boolean; snap?: number; place?: number; push?: number; tilt?: number; up?: boolean }
 /** The water's tilt across a board that points along +z, from the water's normal, as the rider and the bench read it. */
 const upOf = (tilt: number): { x: number; y: number; z: number } => ({ x: -Math.sin(tilt), y: Math.cos(tilt), z: 0 });
 const tiltOf = (up: { x: number; y: number }): number => -Math.atan2(up.x, up.y);
@@ -195,7 +196,7 @@ function ticks(count: number, side = 1, depthAt: (n: number) => number = () => 0
 }
 function run(c: PredictiveController, list: Tick[]): { sent: number[]; raw: number[]; predicted: number[] }[] {
   return list.map((k) => {
-    if ('stanceHeld' in c) Object.assign(c, { stanceHeld: k.held, snapping: k.snap ?? 0, pressPlace: k.place ?? 0, pressPush: k.push ?? 1, waterTilt: tiltOf(upOf(k.tilt ?? 0)) });
+    if ('stanceHeld' in c) Object.assign(c, { stanceHeld: k.held, snapping: k.snap ?? 0, pressPlace: k.place ?? 0, pressPush: k.push ?? 1, waterTilt: tiltOf(upOf(k.tilt ?? 0)), quickLeast: k.up ? 1 : 0 });
     c.tick(k.sense, k.speed, k.depth, k.bank, k.twist, LIMITS, k.rail);
     return { sent: digits(c.sent), raw: digits(c.raw), predicted: digits(c.predicted) };
   });
@@ -234,6 +235,30 @@ describe('the two balances side by side', () => {
         return { sent: digits(rider.predictor.sent), raw: digits(rider.predictor.raw), predicted: digits(rider.predictor.predicted) };
       });
       expect(run(new WaterPictureController(WEIGHTS, 'tan', name), list), name).toEqual(bench);
+    }
+  });
+
+  it("`plan` and `face`: keep the quick gains all the way up while the surfer comes up, the bench's in every digit, and only then", () => {
+    // A turn each way, the lean asked gone in the middle of it, and the surfer coming up for the first part of the way back.
+    const back = (up: boolean): Tick[] => ticks(400).map((k, n) => ({ ...k, bank: n % 200 < 90 ? (n < 200 ? 0.7 : -0.7) : 0, held: n % 200 < 120, up: up && n % 200 >= 90 && n % 200 < 150, tilt: deg(12) * Math.sin(n / 31) }));
+    for (const name of ['plan', 'face'] as const) {
+      const rider: Any = { predictor: new PredictiveController(WEIGHTS), heldDepth: 0, snapping: 0, steer: 0, comingUp: false, heading: { x: 0, y: 0, z: 0, w: 1 }, waterUp: upOf(0) };
+      const arm: Any = ARM[name];
+      attachPolicy(rider, { ...arm, let: true, curved: { ...arm.curved, plan: { ...arm.curved.plan, out: 'free' } } });
+      const bench = back(true).map((k) => {
+        rider.learner.press = 0;
+        rider.learner.push = 1;
+        rider.heldDepth = k.held ? 0.3 : 0;
+        rider.comingUp = k.up;
+        rider.waterUp = upOf(k.tilt ?? 0);
+        rider.predictor.tick(k.sense, k.speed, k.depth, k.bank, k.twist, LIMITS, k.rail);
+        return { sent: digits(rider.predictor.sent), raw: digits(rider.predictor.raw), predicted: digits(rider.predictor.predicted) };
+      });
+      const own = run(new WaterPictureController(WEIGHTS, 'tan', name), back(true));
+      expect(own, name).toEqual(bench);
+      const without = run(new WaterPictureController(WEIGHTS, 'tan', name), back(false));
+      expect(own.slice(0, 90), name).toEqual(without.slice(0, 90));
+      expect(own.slice(90, 150), name).not.toEqual(without.slice(90, 150));
     }
   });
 
@@ -671,7 +696,7 @@ describe('the two balances side by side', () => {
 
   it('C3: give the mirrored command for the mirrored ride, to 1e-9', () => {
     for (const value of ['on', 'tall', 'plan', 'face'] as const) for (const depth of [0, 0.12, 0.195, 0.3, 0.45]) {
-      const onFace = (side: number): Tick[] => ticks(240, side, () => depth).map((k, n) => ({ ...k, tilt: side * deg(20) * Math.sin(n / 40 + 1) }));
+      const onFace = (side: number): Tick[] => ticks(240, side, () => depth).map((k, n) => ({ ...k, tilt: side * deg(20) * Math.sin(n / 40 + 1), up: n % 80 >= 40 }));
       const left = run(new WaterPictureController(WEIGHTS, 'tan', value), onFace(1));
       const right = run(new WaterPictureController(WEIGHTS, 'tan', value), onFace(-1));
       let far = 0;
@@ -964,6 +989,170 @@ describe('the legs that wait for the feet (`?legPace=feet`)', () => {
     const old = { phase: 'standing' as const, get legPace(): 'feet' { throw new Error('read'); } };
     const rider: Any = new AttachedRider(new BoardBody().shape, old);
     expect(rider.legsWait).toBe(false);
+  });
+});
+
+describe('the stick and the stance let go (`?comeUp=quick`)', () => {
+  const UP = { waterPicture: 'plan', standRise: 'gentle', balanceKnees: 'off', legPace: 'feet', comeUp: 'quick' } as const;
+  interface Moment { lean: number; fold: number; steer?: number; compress?: number; crouch?: number; snap?: number }
+  /** A standing rider whose lean, deg, and legs' fold, m, are set before each step's beginning: whether he is coming up then, and how deep the stance kept for him is, m (0: none). */
+  const told = (options: AttachedRiderOptions = {}): { rider: Any; at: (m: Moment) => [boolean, number] } => {
+    const board = new BoardBody();
+    const rider: Any = new AttachedRider(board.shape, { phase: 'standing', ...HIS, ...UP, ...options });
+    board.place(new Vector3(0, board.shape.centerOfMass.y, 0), new Quaternion(), new Vector3(0, 0, 11));
+    board.attach(rider);
+    rider.mount(board);
+    return { rider, at: ({ lean, fold, ...asks }) => {
+      Object.assign(rider, { steer: 0, compress: 0, crouch: 0, snap: 0, ...asks });
+      if (rider.compress > 0) rider.fromCompress = true;
+      else if (rider.crouch > 0) rider.fromCompress = false;
+      rider.bank.angle = deg(lean);
+      rider.leg.rest = -fold;
+      rider.beginStep();
+      return [rider.comingUp, rider.comeHeld * (rider.comeBy === 'compress' ? 0.3 : 0.195)];
+    } };
+  };
+  const DOWN = { fold: 0.3, steer: 1, compress: 1 };
+
+  it('starts nothing while a stance is held, however the board shakes the legs, nor with the stick alone let go', () => {
+    const next = numbers(7);
+    for (const asks of [{ compress: 1 }, { crouch: 1 }, { compress: 0.6 }, { crouch: 1, compress: 1 }]) {
+      const { at } = told();
+      for (let n = 0; n < 400; n += 1) expect(at({ ...asks, steer: n < 60 ? 1 : 0, lean: 40, fold: 0.45 * next() })).toEqual([false, 0]);
+    }
+  });
+
+  it('starts as a stance is let go at 25 degrees, not at 15, and keeps the legs folded until 12', () => {
+    const low = told();
+    low.at({ ...DOWN, lean: 15 });
+    for (let n = 0; n < 40; n += 1) expect(low.at({ lean: 15, fold: 0.3 - n * 0.0075 })).toEqual([false, 0]);
+    // The legs are up: the stance was left long ago.
+    expect(low.at({ lean: 35, fold: 0 })).toEqual([false, 0]);
+    for (const lean of [25, -25]) {
+      const { rider, at } = told();
+      at({ ...DOWN, lean });
+      expect(at({ lean, fold: 0.28 })).toEqual([true, expect.closeTo(0.28, 12)]);
+      expect([rider.compress, rider.crouch]).toEqual([0, 0]);
+      expect(rider.compressAsked).toBeCloseTo(0.28 / 0.3, 12);
+      // As deep as it was, whatever the legs do meanwhile.
+      expect(at({ lean: (lean / 25) * 12.1, fold: 0.26 })).toEqual([true, expect.closeTo(0.28, 12)]);
+      expect(at({ lean: (lean / 25) * 11.9, fold: 0.28 })).toEqual([true, 0]);
+      expect(rider.compressAsked).toBe(0);
+      // The legs are free from then on, also when he leans again.
+      expect(at({ lean, fold: 0.2 })).toEqual([true, 0]);
+    }
+    const crouched = told();
+    crouched.at({ lean: 30, fold: 0.195, steer: 1, crouch: 1 });
+    expect(crouched.at({ lean: 30, fold: 0.18 })).toEqual([true, expect.closeTo(0.18, 12)]);
+    expect([crouched.rider.crouch, crouched.rider.compressAsked]).toEqual([0, 0]);
+    expect(crouched.rider.crouchAsked).toBeCloseTo(0.18 / 0.195, 12);
+  });
+
+  it('ends on the step that a stance is pressed again, the stick steers or Snap is pressed', () => {
+    for (const asks of [{ compress: 0.2 }, { crouch: 0.2 }, { steer: 0.06 }, { steer: -1 }, { snap: 1 }]) {
+      const { at } = told();
+      at({ ...DOWN, lean: 30 });
+      expect(at({ lean: 30, fold: 0.3 })[0]).toBe(true);
+      expect(at({ lean: 30, fold: 0.3, ...asks }), JSON.stringify(asks)).toEqual([false, 0]);
+    }
+    // A trigger still on its way up doesn't; one let go to a held Crouch starts it, with Compress's depth kept.
+    const { at } = told();
+    at({ ...DOWN, lean: 30 });
+    for (const compress of [0.9, 0.8]) at({ lean: 30, fold: 0.3, compress });
+    for (const compress of [0.5, 0.3, 0.303, 0]) expect(at({ lean: 30, fold: 0.29, compress })[0]).toBe(true);
+    const held = told();
+    held.at({ ...DOWN, lean: 30, crouch: 1 });
+    expect(held.at({ lean: 30, fold: 0.3, crouch: 1 })[0]).toBe(true);
+  });
+
+  it('is cleared lying down, at a fall and at a new mount, and nobody else has it', () => {
+    const start = (options: AttachedRiderOptions = {}): { rider: Any; at: (m: Moment) => [boolean, number] } => {
+      const t = told(options);
+      t.at({ ...DOWN, lean: 30 });
+      t.at({ lean: 30, fold: 0.3 });
+      return t;
+    };
+    const lying = start();
+    expect(lying.rider.comingUp).toBe(true);
+    lying.rider.phase = 'prone';
+    expect(lying.at({ lean: 30, fold: 0.3 })).toEqual([false, 0]);
+    expect(lying.rider.comeTop).toBe(0);
+    const fallen = start();
+    fallen.rider.separate('balance');
+    expect([fallen.rider.comingUp, fallen.rider.comeFold, fallen.rider.comeHeld, fallen.rider.compressAsked]).toEqual([false, 0, 0, 0]);
+    const again = start();
+    again.rider.mount(again.rider.board ?? new BoardBody());
+    expect([again.rider.comingUp, again.rider.comeTop, again.rider.comeFold, again.rider.comeHeld, again.rider.comeAsked]).toEqual([false, 0, 0, 0, 0]);
+    expect(start({ waterPicture: 'face' }).rider.comingUp).toBe(true);
+    for (const options of [{ comeUp: undefined }, { comeUp: 'on' as Any }, { waterPicture: 'on' }, { waterPicture: undefined }, { rider: undefined, waterPicture: undefined }, { rider: undefined }] as AttachedRiderOptions[]) {
+      expect(start(options).rider.comingUp, JSON.stringify(options)).toBe(false);
+    }
+  });
+
+  /** A turn on flat water: full stick and the stances from 0.5 s on, let go as asked. */
+  const turn = (options: AttachedRiderOptions, until: { steer: number; compress?: number; crouch?: number }): { session: RideSession; rows: { up: boolean; fold: number; lean: number; state: number[] }[] } => {
+    const session = new RideSession({ ...HIS, ...UP, ...options } as Any);
+    const water = new PlaneWater();
+    session.place({ x: 0, z: 0, heading: 0, speed: 11, phase: 'standing' }, water);
+    const rows = [];
+    for (let n = 0; n < 150; n += 1) {
+      const t = n * STEP;
+      const input = { paddle: false, popUp: false, steer: t >= 0.5 && t < until.steer ? 1 : 0, compress: t >= 0.5 && t < (until.compress ?? 0) ? 1 : 0, crouch: t >= 0.5 && t < (until.crouch ?? 0) ? 1 : 0 };
+      session.step(STEP, water, input);
+      const rider: Any = session.rider;
+      // Nobody outside sees the stance that is kept for him.
+      expect([rider.compress, rider.crouch], `${n}`).toEqual([input.compress, input.crouch]);
+      const { board } = session;
+      rows.push({ up: rider.comingUp as boolean, fold: -rider.leg.rest, lean: rider.bank.angle / deg(1), state: [...board.position.toArray(), ...board.orientation.toArray(), ...board.velocity.toArray(), ...rider.position.toArray(), ...rider.velocity.toArray(), ...rider.parts, rider.bank.angle] });
+    }
+    return { session, rows };
+  };
+
+  it('stands him up sooner, the lean first and the legs after, and changes nothing before', () => {
+    const at = Math.round(1.3 / STEP);
+    for (const stance of [{ compress: 1.3 }, { crouch: 1.3 }]) {
+      const today = turn({ comeUp: undefined }, { steer: 1.3, ...stance }).rows;
+      const { rows } = turn({}, { steer: 1.3, ...stance });
+      expect(Math.abs(rows[at - 1].lean)).toBeGreaterThan(20);
+      expect(rows.slice(0, at)).toEqual(today.slice(0, at));
+      expect(rows[at].up).toBe(true);
+      const upright = (list: typeof rows): number => list.findIndex((r, n) => n > at && Math.abs(r.lean) <= 10);
+      expect(upright(rows)).toBeGreaterThan(at);
+      expect(upright(rows)).toBeLessThan(upright(today) < 0 ? Infinity : upright(today));
+      for (const r of rows.slice(at, rows.findIndex((r, n) => n > at && Math.abs(r.lean) <= 12))) expect(Math.abs(r.fold - rows[at - 1].fold)).toBeLessThan(0.02);
+      expect(rows[149].fold).toBeLessThan(0.05);
+    }
+  });
+
+  it('changes no digit with the stance held, or with the stick alone let go', () => {
+    for (const until of [{ steer: 9, compress: 9 }, { steer: 1.3, compress: 9 }, { steer: 1.3, crouch: 9 }, { steer: 1.3 }]) {
+      expect(turn({}, until).rows, JSON.stringify(until)).toEqual(turn({ comeUp: undefined }, until).rows);
+    }
+  });
+
+  it("with both triggers, with `bothHeld` and without, goes by the legs' own depth: R2 let go with L2 held starts nothing while they are no deeper than Crouch", () => {
+    const at = Math.round(1.3 / STEP);
+    for (const bothHeld of ['deeper', undefined] as const) {
+      const { at: step } = told({ bothHeld });
+      step({ lean: 30, fold: 0.195, steer: 1, crouch: 1, compress: 1 });
+      expect(step({ lean: 30, fold: 0.195, crouch: 1 })).toEqual([false, 0]);
+      expect(step({ lean: 30, fold: 0.195 })).toEqual([true, expect.closeTo(0.195, 12)]);
+      const shallow = told({ bothHeld });
+      shallow.at({ lean: 30, fold: 0.195, steer: 1, crouch: 1, compress: 1 });
+      expect(shallow.at({ lean: 30, fold: 0.195 })).toEqual([true, expect.closeTo(0.195, 12)]);
+      // In a ride the legs go to Compress's depth with both held, so there R2 let go starts it, and L2 takes the legs from 12 degrees on.
+      const { rows } = turn({ bothHeld }, { steer: 1.3, compress: 1.3, crouch: 9 });
+      expect(rows[at - 1].fold).toBeGreaterThan(0.29);
+      expect([rows[at - 1].up, rows[at].up]).toEqual([false, true]);
+      expect(rows[149].fold).toBeCloseTo(0.195, 2);
+    }
+  });
+
+  it('gives the same bits on another machine with the same stick and triggers', () => {
+    const until = { steer: 1.3, compress: 1.2 };
+    const once = turn({}, until);
+    expect(once.rows.some((r) => r.up)).toBe(true);
+    expect(turn({}, until).rows).toEqual(once.rows);
   });
 });
 

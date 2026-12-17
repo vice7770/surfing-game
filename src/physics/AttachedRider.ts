@@ -1221,6 +1221,15 @@ const EXTEND_ACCELERATION = 15;
 const LEG_PACE_KEEP = 0.15;
 const LEG_PACE_BRAKE = 1;
 /**
+ * `comeUp: 'quick'`: the surfer comes up out of a turn once a stance is let go by COME_LET_GO, m, with the stick free, while he leans more than COME_FROM, rad. The legs
+ * keep their fold until the lean is back to COME_UPRIGHT, rad, and the lean asked comes back COME_PACE times as fast. COME_SAME, m: two depths closer than this are one.
+ */
+const COME_FROM = 20 / 57.29577951308232;
+const COME_UPRIGHT = 12 / 57.29577951308232;
+const COME_PACE = 4;
+const COME_LET_GO = 0.05;
+const COME_SAME = 0.01;
+/**
  * The projection's catch (compress-exit, 2026-10-29), m/s: letting Compress go, the legs extend no faster than the
  * stance's spring can catch the body, g·√(m/k): 0.40 at the riding stance's 44 kN/m, 0.57 at Compress's softened 22 kN/m
  * (the reference rider's 73 kg).
@@ -2329,6 +2338,13 @@ export interface AttachedRiderOptions {
    * pinned off for online rooms; the new rider only.
    */
   legPace?: 'feet';
+  /**
+   * **Letting go of the stick and the stance stands the surfer up** (`?comeUp=quick`; `docs/research/stability/water-picture/BRIEF-7.md`; the first step of the
+   * owner's weight on the back foot): legs that come up first make the body longer while it still leans, and the lean stays. So the stance is kept until the body is nearly
+   * upright, the lean asked comes back four times as fast, and the plan's quick gains stay on all the way (`comeUpStep`). Letting go of the stick alone changes nothing. Only
+   * with a planned balance (`waterPicture: 'plan' | 'face'`). Opt-in, off by default, pinned off for online rooms; the new rider only.
+   */
+  comeUp?: 'quick';
 }
 
 /** The rider's phase: a posture, or lying back down after a failed pop-up. */
@@ -2886,6 +2902,8 @@ export class AttachedRider {
   private readonly kneesOff: boolean;
   /** The legs fold and rise only as fast as the feet can bear (`legPace: 'feet'`, the new rider). */
   private readonly legsWait: boolean;
+  /** Letting go of the stick and the stance in a lean stands him up (`comeUp: 'quick'`, with a planned balance). */
+  private readonly comesUp: boolean;
   /**
    * Step 3.5g: the arm carriage channel (`armCarry`), **drawing only**. `'rest'` holds the rest carriage whatever the
    * stick says. `carriage` is its state — how far into the pairing and **over which rail, in one signed number**, how
@@ -3364,6 +3382,18 @@ export class AttachedRider {
   private rawMargin = 1;
   /** `legPace`: the load the deck carried on the last substep, N; 0 where the feet had no contact. */
   private feetLoad = 0;
+  /** `comeUp`: he is coming up out of a turn, the stick and the stance let go while he leans (`comeUpStep`). */
+  comingUp = false;
+  /** What this step asks of the lean and the balance beside the stick: how many times as fast the lean asked goes, and the least share of the plan's quick gains (1 and 0 but for `comeUpStep`). */
+  private askedPace = 1;
+  private quickLeast = 0;
+  /** `comeUp`: the deepest stance asked while the legs still come up from it, m; how deep the legs stay for it, m (0: not any more); and the least depth asked since it began, m. */
+  private comeTop = 0;
+  private comeFold = 0;
+  private comeAsked = 0;
+  /** `comeUp`: the stance that keeps the legs there, and how far it is held for them on this step, 0–1 (0: the player's own). */
+  private comeBy: 'compress' | 'crouch' = 'compress';
+  private comeHeld = 0;
   /**
    * Standing, the body's bank on its ankles (the turn redesign): its angle from
    * the vertical toward the board's +x side, rad, and its rate, rad/s; 0 in any
@@ -3583,6 +3613,7 @@ export class AttachedRider {
     if (options.kneeEnd === 'release') this.kneeRelease = new KneeRelease();
     this.kneesOff = options.balanceKnees === 'off';
     this.legsWait = this.newRider && options.legPace === 'feet';
+    this.comesUp = this.newRider && options.comeUp === 'quick' && (options.waterPicture === 'plan' || options.waterPicture === 'face');
     this.armCarry = options.armCarry === 'on' || options.armCarry === 'rest' ? options.armCarry : undefined;
     this.flows = options.flows === 'three';
     this.legChain = options.legTwist === 'chain' || options.legTwist === 'braced';
@@ -3855,10 +3886,18 @@ export class AttachedRider {
     return this.upright && this.phase === 'standing' && this.snap > 0 ? Math.min(1, this.snap) : 0;
   }
 
+  /** The crouch and Compress held on this step: the player's own, or with `comeUp` what keeps the legs folded on the way up (`comeUpStep`). `crouch` and `compress` stay what the player asks. */
+  private get crouchKept(): number {
+    return this.comeHeld > 0 && this.comeBy === 'crouch' ? Math.max(this.crouch, this.comeHeld) : this.crouch;
+  }
+  private get compressKept(): number {
+    return this.comeHeld > 0 && this.comeBy === 'compress' ? Math.max(this.compress, this.comeHeld) : this.compress;
+  }
+
   /** The crouch and Compress asked for, as the stance takes them: Snap held wins over both. */
   private get crouchAsked(): number {
     const snap = this.snapping;
-    return snap > 0 ? this.crouch * (1 - snap) : this.crouch;
+    return snap > 0 ? this.crouchKept * (1 - snap) : this.crouchKept;
   }
 
   private get compressAsked(): number {
@@ -3867,7 +3906,7 @@ export class AttachedRider {
     if (this.dipClock >= 0 && this.dipClock < TURN_DIP_RISE) return 0;
     // Step 3.8r (`reverseDip: 'up-pace'`, a diagnostic): Compress let go at the reversal. Off, the clock is −1.
     if (this.rdUp >= 0 && this.rdUp < TURN_DIP_RISE) return 0;
-    return snap > 0 ? this.compress * (1 - snap) : this.compress;
+    return snap > 0 ? this.compressKept * (1 - snap) : this.compressKept;
   }
 
   /**
@@ -3886,8 +3925,8 @@ export class AttachedRider {
    * `bothHeld: 'deeper'`, at least as deep as the crouch held with it.
    */
   private get compressHeld(): boolean {
-    if (!(this.compress > 0)) return false;
-    return this.crouch <= 0 || (this.deeperCounts && Math.min(1, this.compressAsked) >= this.crouchShareAsked);
+    if (!(this.compressKept > 0)) return false;
+    return this.crouchKept <= 0 || (this.deeperCounts && Math.min(1, this.compressAsked) >= this.crouchShareAsked);
   }
 
   get stanceSign(): number {
@@ -4167,6 +4206,10 @@ export class AttachedRider {
     this.balanceMargin = 1;
     this.rawMargin = 1;
     this.feetLoad = 0;
+    this.endComeUp();
+    this.comeTop = 0;
+    this.comeAsked = 0;
+    this.comeBy = 'compress';
     // Step 3.5g: a new mount starts with the arms at rest and no rail chosen (drawing only).
     resetArmCarriage(this.carriage);
     // Step 3.6z: no reactions and no planner's plan carried over (drawing only, and the planner's latch).
@@ -4545,8 +4588,49 @@ export class AttachedRider {
     return -this.leg.extension / 2;
   }
 
+  /**
+   * `comeUp: 'quick'`: whether the surfer is coming up out of a turn on this step, and how far the stance he let go is still held for him. He starts as a stance is let go with the
+   * stick free while he leans, and goes on until the stick steers, a stance is pressed again or Snap is. A stance counts as let go only from the depth that the legs still come up
+   * from, so a stance left long ago starts nothing.
+   */
+  private comeUpStep(): void {
+    this.comeHeld = 0;
+    if (this.phase !== 'standing' || !this.freeBody || this.snap > 0) {
+      this.endComeUp();
+      this.comeTop = 0;
+      return;
+    }
+    const asked = CROUCH_DEPTH * Math.max(Math.min(1, this.compress), CROUCH_SHARE * Math.min(1, this.crouch));
+    const fold = -this.leg.rest;
+    if (asked >= this.comeTop || fold <= asked + COME_SAME) this.comeTop = asked;
+    if (Math.abs(this.steer) > STEER_DEADBAND) { this.endComeUp(); return; }
+    const lean = Math.abs(this.bank.angle);
+    if (!this.comingUp) {
+      if (lean <= COME_FROM || asked > this.comeTop - COME_LET_GO) return;
+      this.comingUp = true;
+      this.askedPace = COME_PACE;
+      this.quickLeast = 1;
+      this.comeFold = Math.min(fold, this.comeTop);
+      this.comeBy = this.fromCompress ? 'compress' : 'crouch';
+      this.comeAsked = asked;
+    } else if (asked > this.comeAsked + COME_SAME) { this.endComeUp(); return; }
+    this.comeAsked = Math.min(this.comeAsked, asked);
+    // Upright enough: the legs come up, at `legPace`'s pace.
+    if (lean <= COME_UPRIGHT) this.comeFold = 0;
+    if (this.comeFold > 0) this.comeHeld = Math.min(1, this.comeFold / (this.comeBy === 'compress' ? CROUCH_DEPTH : CROUCH_DEPTH * CROUCH_SHARE));
+  }
+
+  private endComeUp(): void {
+    this.comingUp = false;
+    this.askedPace = 1;
+    this.quickLeast = 0;
+    this.comeFold = 0;
+    this.comeHeld = 0;
+  }
+
   /** Called by the board at the start of each step. */
   beginStep(): void {
+    if (this.comesUp) this.comeUpStep();
     this.markParts();
     this.lastLipImpulse.set(0, 0, 0);
     this.reaction.fill(0);
@@ -4942,7 +5026,9 @@ export class AttachedRider {
       if (this.entryPace) this.entryPaceStick(h);
       // Step 3.9l (`hipLead`): the onset's trigger and the throw's clock. Off, nothing is read or written.
       if (this.hipLead) this.hipLeadStick(h);
-      const pace = this.bfPace || this.rdPace || this.epPace ? 2 * paced : paced;
+      const turned = this.bfPace || this.rdPace || this.epPace ? 2 * paced : paced;
+      // How many times as fast the lean asked goes now: 1, but for a surfer who comes up (`comeUpStep`).
+      const pace = this.askedPace * turned;
       this.leanAsked += Math.max(-pace * h, Math.min(pace * h, towardOwn));
       if (this.bfPace && Math.abs(own - this.leanAsked) < 1e-9) this.bfPace = false;
       if (this.rdPace && Math.abs(own - this.leanAsked) < 1e-9) this.rdPace = false;
@@ -5282,9 +5368,9 @@ export class AttachedRider {
       if (this.edgeLevels) leanIn = this.edgeLean(leanIn, twistIn);
       // Step 3.8p (`boardFirst`): inside the reversal's window, the hips' (and the feet's) commands held the new way.
       if (this.boardFirst) this.boardFirstTick(turn, roll, range, Math.min(TWIST_BODY_TORQUE, grip));
-      // `waterPicture`: whether a stance is held (Crouch, Compress, Snap), and how far Snap is, for its share of the command; and the water's tilt
+      // `waterPicture`: whether a stance is held (Crouch, Compress, Snap), and how far Snap is, for its share of the command; the least share of the plan's quick gains; and the water's tilt
       // across the board as this substep's `planingStep` found it, which `face` reads. Off, nothing runs here.
-      if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.waterTilt = this.waterTiltAcross(); }
+      if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.quickLeast = this.quickLeast; this.waterBalance.waterTilt = this.waterTiltAcross(); }
       const u =this.turnFirstMode !== undefined
         ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, firstOn && this.turnFirstMode === 'on' ? -(HAND_BEND * this.handBend * HOLD_BANK) : -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn,
           { active: firstOn, felt: -this.feltLean, tilt: -this.tiltAsked, railCap: this.railCap })
@@ -5786,12 +5872,12 @@ export class AttachedRider {
       if (this.fpClock < 0 && standing && onWater) {
         const snap = this.snapping;
         this.fpClock = 0;
-        this.fpShare = frontPumpShare(this.crouch, this.compress, snap);
+        this.fpShare = frontPumpShare(this.crouchKept, this.compressKept, snap);
         this.fpCount += 1;
         p.n += 1;
         p.J = 0;
         p.sh = this.fpShare;
-        const stance = frontPumpStance(this.crouch, this.compress, snap);
+        const stance = frontPumpStance(this.crouchKept, this.compressKept, snap);
         p.st = stance === 'normal' ? 0 : stance === 'crouch' ? 1 : stance === 'compress' ? 2 : 3;
       } else p.ig += 1;
     }
@@ -5865,7 +5951,7 @@ export class AttachedRider {
         p.n += 1;
         p.J = 0;
         p.sh = this.fpShare;
-        const stance = frontPumpStance(this.crouch, this.compress, snap);
+        const stance = frontPumpStance(this.crouchKept, this.compressKept, snap);
         p.st = stance === 'normal' ? 0 : stance === 'crouch' ? 1 : stance === 'compress' ? 2 : 3;
       } else {
         this.fpWait += h;
@@ -6557,7 +6643,7 @@ export class AttachedRider {
       if (this.kneesOff) room.kneeTravel *= this.waterBalance ? this.waterBalance.snapLeft : snap;
       // The hip near its range: across (the swing) or in pitch (`StandingBody`'s hip), whichever is nearer.
       // `kneeEnd`: the time the bend comes back over, shorter once Compress is let go. Off, the one it ships with.
-      this.human.strategies(h, Math.max(Math.abs(this.swing.angle), Math.abs(this.standingBody.hip.angle)), room, this.kneeRelease?.step(h, this.compress));
+      this.human.strategies(h, Math.max(Math.abs(this.swing.angle), Math.abs(this.standingBody.hip.angle)), room, this.kneeRelease?.step(h, this.compressKept));
       // `kneeRoom: 'achieved'` (step 3.3f, opt-in): the knees' travel left is read at the depth the leg has actually
       // reached, not at the one the player commands, so the balance's own drop spends the travel it is using and the
       // drop self-limits at about 0.17 m instead of reaching CROUCH_DEPTH itself. The hip's range and the arms above
@@ -7703,6 +7789,7 @@ export class AttachedRider {
 
   private separate(cause: RiderSeparation): void {
     this.attached = false;
+    this.endComeUp();
     this.climbing = false;
     this.inContact = false;
     this.separation = cause;
