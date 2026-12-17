@@ -994,7 +994,8 @@ describe('the legs that wait for the feet (`?legPace=feet`)', () => {
 
 describe('the quicker lean into a turn (`?leanIn=quick`)', () => {
   const quick = { leanIn: 'quick' } as const;
-  const stances = [{ compress: 1 }, { crouch: 1 }, {}];
+  const bent = [{ compress: 1 }, { crouch: 1 }];
+  const stances = [...bent, {}];
   const turn = (options: RideSessionOptions, stance: Partial<RideInput>, frames: number, input: (n: number) => Partial<RideInput>, popUp = false) => {
     const session = new RideSession({ ...HIS, waterPicture: 'plan', standRise: 'gentle', balanceKnees: 'off', legPace: 'feet', ...options });
     const water = new PlaneWater();
@@ -1017,8 +1018,8 @@ describe('the quicker lean into a turn (`?leanIn=quick`)', () => {
     });
   };
 
-  it('doubles the pace out to either side until the lean eases into the ask', () => {
-    for (const waterPicture of ['plan', 'face'] as const) for (const stance of stances) {
+  it('doubles the pace out to either side on bent legs, until the lean eases into the ask', () => {
+    for (const waterPicture of ['plan', 'face'] as const) for (const stance of bent) {
       const full = (steer: number, options: RideSessionOptions) => turn({ waterPicture, ...options }, stance, 24, () => ({ steer }));
       const usual = full(1, {});
       const left = full(1, quick);
@@ -1035,7 +1036,7 @@ describe('the quicker lean into a turn (`?leanIn=quick`)', () => {
   });
 
   it('keeps every row while he gets up for 0.8 s after the pop-up', () => {
-    for (const stance of stances) for (const steer of [-1, 1]) {
+    for (const stance of bent) for (const steer of [-1, 1]) {
       // The landing ends partway through a frame. The next 47 whole frames are still inside the rise.
       const rise = (options: RideSessionOptions) => turn(options, stance, 49, n => ({ steer: n >= 39 ? steer : 0 }), true);
       const rows = rise(quick);
@@ -1070,7 +1071,7 @@ describe('the quicker lean into a turn (`?leanIn=quick`)', () => {
   });
 
   it('comes back at the old pace with the stick let go or eased, and crosses to the other side quickly', () => {
-    for (const stance of stances) for (const steer of [-1, 1]) {
+    for (const stance of bent) for (const steer of [-1, 1]) {
       // The other side asks less than the lean he already has. Leave the separate reversal aid off.
       const rows = turn({ ...quick, reverseDip: undefined }, stance, 11, n => ({
         steer: steer * (n < 8 ? 1 : n === 8 ? 0 : n === 9 ? 0.1 : -0.1),
@@ -1079,6 +1080,18 @@ describe('the quicker lean into a turn (`?leanIn=quick`)', () => {
       expect(change(8)).toBeCloseTo(-1.4, 12);
       expect(change(9)).toBeCloseTo(-1.4, 12);
       expect(change(10)).toBeCloseTo(-2.8, 12);
+    }
+  });
+
+  it('keeps every row standing tall, and gives as much of the pace as the legs are folded', () => {
+    const asks = (options: RideSessionOptions, stance: Partial<RideInput>) => turn(options, stance, 24, n => ({ steer: n < 14 ? 1 : -1 }));
+    expect(asks(quick, {})).toEqual(asks({}, {}));
+    for (const crouch of [0.25, 0.5, 0.75]) {
+      const rows = asks(quick, { crouch });
+      const share = -rows[0].rest / 0.18;
+      expect(share).toBeGreaterThan(0.8 * crouch);
+      expect(share).toBeLessThan(1);
+      expect(rows[0].ask).toBeCloseTo((1 + share) * 1.4 * STEP, 5);
     }
   });
 

@@ -1241,6 +1241,13 @@ const PRESS_UP_FROM = 0.07;
 /** No back foot press or quicker lean before he has stood this long, s. He is still getting up. */
 const STAND_READY = 0.8 - 1e-9;
 /**
+ * `leanIn: 'quick'`: how far his legs are folded, m, for the lean to go out twice as fast (Crouch is 0.195); less fold, less of it, and none of it standing tall. On straight legs the load
+ * swings back harder after a quick lean: a fast board then rolled flat under light feet, and the turn hardly gained.
+ */
+const LEAN_IN_FOLD = 0.18;
+/** The same: only while the legs keep their length to this, m/s. While they fold or come up the load under the feet swings. */
+const LEAN_IN_STILL = 0.15;
+/**
  * The projection's catch (compress-exit, 2026-10-29), m/s: letting Compress go, the legs extend no faster than the
  * stance's spring can catch the body, g·√(m/k): 0.40 at the riding stance's 44 kN/m, 0.57 at Compress's softened 22 kN/m
  * (the reference rider's 73 kg).
@@ -2358,9 +2365,9 @@ export interface AttachedRiderOptions {
    */
   comeUp?: 'quick';
   /**
-   * **The lean follows the stick twice as fast on its way out** (`?leanIn=quick`; `docs/research/stability/water-picture/BRIEF-9.md`), or over to the other side, so a turn begins
-   * about 0.13 s sooner. Only once he has stood for 0.8 s, and only while his legs keep their length. The way back keeps its pace. Only with a planned balance
-   * (`waterPicture: 'plan' | 'face'`). Opt-in, off by default, pinned off for online rooms; the new rider only.
+   * **In Crouch and Compress the lean follows the stick twice as fast on its way out** (`?leanIn=quick`; `docs/research/stability/water-picture/BRIEF-9.md`), or over to the other side, so a
+   * turn begins about 0.13 s sooner. Only once he has stood for 0.8 s, and only while his legs keep their length. The way back keeps its pace, and so does a surfer who stands tall. Only with
+   * a planned balance (`waterPicture: 'plan' | 'face'`). Opt-in, off by default, pinned off for online rooms; the new rider only.
    */
   leanIn?: 'quick';
   /**
@@ -5137,11 +5144,10 @@ export class AttachedRider {
       if (this.leanIn) {
         const out = own * this.leanAsked < 0 || Math.abs(own) > Math.abs(this.leanAsked) + 1e-9;
         const up = this.phaseDuration === 0 || this.phaseTime >= STAND_READY;
-        // While the legs fold or come up the load under the feet swings. Wait until they move less than 0.15 m/s.
-        const still = Math.abs(this.leg.rest - this.leanIn.rest) < 0.15 * h;
+        const still = Math.abs(this.leg.rest - this.leanIn.rest) < LEAN_IN_STILL * h;
         this.leanIn.rest = this.leg.rest;
         const quick = out && up && still && this.snap <= 0 && !this.frontPumpBusy();
-        pace = Math.max(pace, quick ? 2 * paced : 0);
+        if (quick) pace = Math.max(pace, (1 + Math.max(0, Math.min(1, -this.leg.rest / LEAN_IN_FOLD))) * paced);
       }
       this.leanAsked += Math.max(-pace * h, Math.min(pace * h, towardOwn));
       if (this.bfPace && Math.abs(own - this.leanAsked) < 1e-9) this.bfPace = false;
