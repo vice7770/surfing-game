@@ -5,6 +5,9 @@
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the
   dark wedge fix (2026-12-03). There are no PRs.
+- **Status, 2026-12-17, 23:08 UTC (the orchestration): Codex runs the steep-wave Snap test from a pushed work order; Claude waits for the reset.** The owner: "Wait for the reset" (about 22:55 UTC). They asked for the order and the code to be pushed so that Codex can run the test elsewhere (about 23:02).
+  - **The order:** [2026-12-17-work-order-steep-snap-codex.md](2026-12-17-work-order-steep-snap-codex.md). **The code:** `claude/snap-why` 4aff587db. Codex's report comes back on `codex/steep-snap`; Claude reviews it after 2026-12-22, 14:00 UTC.
+  - **Spare copies of the game were removed** at the owner's word, to free disk space: 27 of the orchestration's and 22 of the surfer track's. Each one's commit is on GitHub, and unsaved changes are kept as patches beside them in the scratch folders. The recorded waves stay; the next tests need them.
 - **Status, 2026-12-17, 19:35 UTC (the orchestration): why there is no Snap yet is answered, and the wave comes first.** Nothing in the owner's build changes. Codex's experiment (below, 18:50) is done and checked: 624 of its copies ridden again are the same to the last digit.
   - **What it shows:** the fins do hold the tail, but taking them away gives no Snap. The surfer's own way bends only as hard as the water pushes through the feet, and near this wave's lip that push is about a third of what a real Snap takes at 45° of lean.
   - **My order started too fast** (7.5 m/s), so I rode the same 26 arms again from 2.3 and 3.4 m ahead of the crest. No Snap there either.
