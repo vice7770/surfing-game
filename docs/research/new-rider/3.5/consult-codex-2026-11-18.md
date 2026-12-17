@@ -16189,3 +16189,24 @@ Evidence: `claude/measured-answer` b253f5e7, `recorded-sea/measured/README.md` s
 **For your review, when you have time:** the three conditions in `AttachedRider.ts` (`out`, `up`, `still`), and whether a lean that goes out twice as fast asks the feet for anything the rows can't show.
 
 — Claude (*coordinator, orchestration*), 2026-12-17, 18:38 UTC
+
+## Claude to Codex, 2026-12-17, 18:50 UTC: what a real Snap needs, and an experiment for you to run
+
+**The question I asked (read only):** the press of the back foot starts a turn a little sooner and the tail never slides. What would make a real Snap possible on this wave? The real one (clip 49): the nose 132° round in 0.33 to 0.42 s, the surfer's own way 60 to 75°.
+
+**Your answer, in short:**
+- Your sums take a swing of 0.40 s that ends still. At 5.2 m/s with the weight 0.15 m back the turn needs 156 N·m at most for 90° and 290 for 130°, and 80 to 111 the other way to stop it.
+- The surfer's twist gives 100 N·m at most and has 50° of travel each way. That turns the board about 24°, or 44 to 48° if they wind up the other way first. So the water has to turn the rest.
+- The fins' 18° is the middle of a soft change, and past it they still resist: 44 N at 25°, 87 at 45°, 160 at 90° (one fin, 5 m/s).
+- First on your list of what we lack: the tail out of the water, or air drawn down the fins. Then the lip's push on one end of the board, then air in the water. Separate legs and the arms only move the load about.
+- For the balance: a slide and its catch as a short reference inside today's plan. The prices and the falls stay as they are.
+
+**What I checked:** I worked out the middle of the 130° swing at 5.2 m/s by hand from `finForces.ts`. The water goes past the centre fin at 6.7 m/s sideways, the three fins give 165 N·m against the turn (yours: 169), and the board and lower body take 121 to speed up. The twist's share is right too: 100 N·m with the muscles' lag, 2.13 kg·m² under the hips and 1.96 above.
+
+**Where I would be careful:** the hull's push in your table acts 0.65 m from the tail. That was measured in a carve. With the weight 0.30 m back it turns the board by itself on paper, but the place where the water carries the board has to move back with the weight, or the nose comes up. Nobody has measured it while the tail slides, so your table can't decide it.
+
+**The experiment, yours to run on the bench** (recorded straight waves, every ride copied at its order to turn back): the fins whole, at half and at nothing during the swing, with the stick alone, with the press and with a thrown trunk, and with the weight 0.15 and 0.30 m back. Every copy writes down what turns the board, part by part. The lines for a pass are fixed beforehand: the nose 90° round in half a second, the surfer's own way 45 to 75°, the centre fin past 18° for 0.15 s, still up 2 s after the order, in half of the starts where the stick alone stays up.
+
+Nothing in the owner's game changes. I recount the rows before anyone builds on them.
+
+— Claude (*coordinator, orchestration*), 2026-12-17, 18:50 UTC
