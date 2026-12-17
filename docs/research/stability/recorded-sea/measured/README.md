@@ -1084,7 +1084,7 @@ Pressed or not, the stick is full over until the nose is 40° off straight in.
 2. **When it starts.** Once the surfer leans 2° to the stick's side, or, with the stick in the middle, less than 12°. A press given too early waits. One let go before it could start still makes the move, if it can within 0.4 s of the press.
 3. **Less in a deep lean.** The whole way if the surfer leans 10° or less when it starts, none of it from 40°.
 4. **How it comes home.** On the let-go, or after a second: in 0.42 s in a turn and 0.6 s from a straight press. A move begun is finished first.
-5. **What the balance is told, and may do, while it is on.** It is told half of the way the body has gone. The plan's quick prices on the board's turning, its slide, the twist and the trunk's turning are 0.06 of theirs, and the plan then winds the trunk up (100 N·m against the turn for a tenth of a second) and lets it go by itself. The lean asked follows the stick three times as fast, and in Compress it goes to 32° at most (in Crouch and above to the stance's own, in between in proportion: 36° at 0.82 of the way down).
+5. **What the balance is told, and may do, while it is on.** It is told half of the way the body has gone. The plan's quick prices on the board's turning, its slide, the twist and the trunk's turning are 0.06 of theirs, and the plan then winds the trunk up (100 N·m against the turn for a tenth of a second) and lets it go by itself. The lean asked follows the stick three times as fast, and in Compress it goes to 32° at most (in Crouch and above to the stance's own, in between in proportion: 36° at 0.82 of the way down). *Section 34 takes the freed prices and the 32° out again: in a first turn they throw the surfer.*
 6. **The way out.** With the stick let go while the press is on, or within a second after, the surfer comes up the quick way of section 31, with R2 held too.
 
 **What it does**, held 0.4 s, the same starts with the stick alone and with the press (`presspairs.py`):
@@ -1164,6 +1164,8 @@ searches over 45, 22 and 17 loose numbers (they settle on this same press with m
 ## 33. The nose kept low: a whole second of the press is safe (an addition to section 32's rule)
 
 Section 32's press may be held for about half a second; a whole second throws a quarter to a half of the surfers who would have stayed up. The owner's answer lets the button be held for a second. This section says why the weight far back throws the surfer, and gives one more line for the rule that mends it. These are test rides. Nothing here is in the owner's game.
+
+*Safe only in a later turn: section 34 has the first turn, where this rule still throws the surfer, and the rule that doesn't.*
 
 **Why it throws.** Straight presses of a whole second with the weight 0.30 m back, Compress, Big 1 and 4 of the straight wave, 42 starts (`rollcourse.py`). Nine rides are lost that stay up with nothing pressed, 20 are kept. Medians:
 
@@ -1267,6 +1269,84 @@ Without line 6 a press 0.4 to 0.9 s after the stand still threw 12 of the 108, a
 It is no Snap, no slide and no stall either. Those need the nose up and the board on its tail, which is where this balance loses the surfer.
 
 The files: `press-nose-turn.json`, `press-nose-straight.json`, `press-nose-unseen.json` (the presses), `nosetable.py`, `presstable.py` and `straighttable.py` (the tables), `rollcourse.py`, `seen.ts`, `seenread.py`, `pictkept.py`, `placeturn.py`. The last two patch the bench for the measuring only; the rule is ridden without them.
+
+## 34. Pressed in the first turn: what threw the surfer, and the rule without it (sections 32 and 33 corrected)
+
+Sections 32 and 33 rode the press in a turn back, with the surfer already in a lean. The surfer track rode the built press (`claude/back-foot` 4b026c8c5) with the stick, one second after the stand. Two seconds later 32 of 50 surfers are down in Crouch and 27 of 52 standing tall, against 9 and 10 with nothing pressed. Compress has 16 of 100 either way. So section 33's "a whole second is safe" holds for a later turn only. These are test rides. Nothing here is in the owner's game.
+
+**Which part did it.** The same starts (the straight, held wave, Big 1, 3, 4 and 5, and Big 1 and 4 as recorded; the stick 1 s after the stand), one part changed at a time; down two seconds after the stick, Crouch / standing tall / Compress of 50 / 52 / 100:
+
+| | held 0.4 s | held 1 s | pressed 0.2 s before the stick |
+| --- | --- | --- | --- |
+| nothing pressed | 9 / 10 / 16 | | |
+| as built | 32 / 27 / 16 | | |
+| the plan's prices at 0.2 of theirs in place of 0.06 | 22 / 19 / 16 | | |
+| at 0.5 | 21 / 12 / 16 | | |
+| the plan's own prices | 12 / 12 / 16 | 14 / 15 / 16 | 30 / 20 / 16 |
+| the plan's own prices, and the weight stays in the middle | 9 / 11 / 16 | | |
+| **the rule below** | **9 / 11 / 16** | **9 / 11 / 16** | 10 / 11 / 16 |
+
+1. **The freed prices on the board's turning.** With the board's yaw, its slide and the twist nearly free, the plan first swings the board about 10° the other way (3° without a press), and the body goes past the lean the plan has asked for.
+2. **The weight back at speed.** A first turn is made at 8 to 11 m/s. With the weight 0.15 m back the nose comes round faster than the lean can hold; the load goes from 0.77 to 2.1 times the surfer's weight and the body is thrown to the outside. In the later turns of sections 32 and 33 the boards did a median 6.7 m/s, and none was over 9.
+
+**The rule.** Section 33's, with three changes:
+- The plan keeps its own prices (`loose: 1` in `press.ts`).
+- The weight goes back only as far as the nose and the speed allow: section 33's share, or `(9 − speed) / 2` if that is less, with the board's speed through the water in m/s (`speed: [7, 9]`). So the whole way up to 7 m/s, none from 9 m/s on. A limit of 8 to 10 m/s still threw 13 more in Crouch with the press 0.2 s before the stick.
+- The lean in Compress has no limit of its own any more. The 32° of section 32 were there for the weight at speed.
+
+**First turns with the finished code** (`claude/back-foot-8c`), a press of a whole second with the stick. Down two seconds after the stick, and how far round the nose is where both surfers are up:
+
+| the stick after the stand | stance | starts | down: nothing / pressed (new falls) | nose after 0.6 s | after 1 s | after 1.5 s |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 s, at 8.2 m/s | Crouch | 50 | 9 / 9 (0) | 1 → 10° | 19 → 23° | 37 → 34° |
+| | standing tall | 52 | 10 / 11 (1) | 0 → 7° | 16 → 20° | 33 → 34° |
+| | Compress | 100 | 16 / 16 (0) | 1 → 9° | 19 → 26° | 37 → 39° |
+| 1.5 s, at 10 m/s | Crouch | 50 | 8 / 10 (2) | 2 → 10° | 20 → 29° | 39 → 41° |
+| | standing tall | 50 | 8 / 11 (3) | 1 → 8° | 18 → 22° | 34 → 36° |
+| | Compress | 100 | 16 / 16 (0) | 1 → 10° | 19 → 30° | 41 → 47° |
+| 2 s, at 10.7 m/s | Crouch | 48 | 6 / 6 (0) | 1 → 10° | 20 → 30° | 44 → 46° |
+| | standing tall | 46 | 4 / 4 (0) | 1 → 8° | 19 → 24° | 39 → 39° |
+| | Compress | 96 | 12 / 12 (0) | 1 → 10° | 20 → 31° | 46 → 51° |
+| 3 s, at 9.8 m/s | Crouch | 42 | 6 / 6 (0) | 2 → 14° | 27 → 37° | 58 → 63° |
+| | standing tall | 42 | 6 / 10 (4) | 1 → 10° | 25 → 30° | 48 → 52° |
+| | Compress | 84 | 12 / 12 (0) | 2 → 12° | 25 → 36° | 57 → 63° |
+
+In all 2 new falls of 190 in Crouch, 8 of 190 standing tall and none of 380 in Compress. They come from the quick lean: with the weight kept in the middle they are the same at 1.5 s. Four seconds after the stick 167 of the 380 in Compress are down instead of 153, as their turn goes further.
+
+**At awkward moments** (the finished code, Big 4 and 1): pressed 0.1 to 0.6, 0.3 to 1.3 or 0.7 to 1.2 s after the stand, or five times a second, 24 of 108 are down by 3 s, the same rides as with nothing pressed; in each pulse of the owner's pump 8 of 36, the same.
+
+**In a later turn**, the 831 starts of section 33, up two seconds after the order:
+
+| | nothing pressed | section 33's rule, 0.4 / 1 s | this rule, 0.4 / 1 s |
+| --- | --- | --- | --- |
+| straight, held wave, 73 each: Compress, Crouch, standing tall | 61, 57, 54 | 62, 59, 57 / 62, 58, 54 | 60, 60, 55 / 58, 60, 54 |
+| curved Big 2, 6, 8, 10, 105 each | 88, 82, 81 | 86, 85, 81 / 88, 83, 78 | 86, 85, 81 / 87, 83, 78 |
+| Medium 1, 3, 53 each | 24, 21, 18 | 26, 22, 20 / 25, 21, 18 | 25, 22, 19 / 25, 22, 18 |
+| Practice 1, 2, 46 each | 22, 18, 19 | 21, 18, 22 / 25, 18, 20 | 18, 19, 19 / 17, 18, 19 |
+| **all 831** | **545** | **559 / 550** | **549 / 539** |
+
+| nose round after 1 s: nothing / section 33's rule / this rule, held 1 s | Compress | Crouch | standing tall |
+| --- | --- | --- | --- |
+| straight, held wave | 21 / 26 / 32° | 15 / 27 / 20° | 10 / 20 / 17° |
+| curved Big | 22 / 25 / 32° | 19 / 30 / 26° | 13 / 23 / 20° |
+| Medium | 9 / 20 / 17° | 5 / 21 / 10° | 2 / 12 / 8° |
+| Practice | 20 / 29 / 34° | 21 / 37 / 28° | 11 / 21 / 16° |
+
+A turn begins 0.13 to 0.17 s sooner (medians for the nose 10 and 20° round, 174 to 213 pairs each), where section 33's rule gave 0.18 to 0.24. What it costs sits in Compress: 4 to 5 of 22 on Practice, and 1 to 3 of 61 on the straight wave. A limit of 32° on the lean would save most of those (19 and 20 of 46, 61 and 60 of 73) and take 5 to 8° of the turn after a second. Pressed 0.3 or 0.6 s into a turn for a second, 60 / 61 in Compress, 57 / 57 in Crouch and 53 / 53 standing tall stay up of 73 (nothing pressed 61, 57, 54). With the right stick full back as well, 56, 58 and 42 (the stick alone 60, 56, 50): standing tall that still costs 8.
+Straight on, 72 starts held a second, 50, 52 and 44 are up in Compress, Crouch and standing tall against 49, 52 and 44 with nothing pressed, 0.03 to 0.05 m/s slower. So the press is no brake.
+
+**Nearly all of the sooner turn is the quick lean.** The straight wave, the order half a second after the let-go, 73 starts each; nose round after 0.6 / 1 / 1.5 s:
+
+| | Compress | Crouch | standing tall |
+| --- | --- | --- | --- |
+| nothing pressed | 1 / 21 / 49° | −1 / 15 / 39° | −6 / 10 / 44° |
+| the weight alone | 3 / 19 / 36° | −1 / 18 / 35° | −6 / 11 / 42° |
+| the quick lean alone | 5 / 26 / 41° | 4 / 19 / 35° | 0 / 16 / 43° |
+| both | 8 / 26 / 36° | 5 / 20 / 35° | 1 / 17 / 42° |
+
+(Ridden with the limit of 32°, which is why 1.5 s reads less far round in Compress.) The weight adds 3° in Compress and 1° in the others. Its worth is as the base for the Snap and the slide, which need the nose up and a slower board. The quick lean needs no button: section 35.
+
+The files: `press-speed-turn.json`, `press-speed-straight.json`, `press-speed-unseen.json`, `press-parts.json` (the presses), `speedtable.py`, `firstcount.py` (the tables).
 
 ## Limits
 

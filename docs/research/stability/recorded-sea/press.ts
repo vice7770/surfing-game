@@ -28,6 +28,7 @@
  *           `bent`: the whole move if he leans no more than the first when it begins, none from the second on, deg. `home`: in a turn the weight comes back by itself once the stick is let go.
  *           `turn`: how much of the way his body is behind the middle of his feet the picture's rows of the board's turn are told (placeturn.py), 0–1; 0; `turnOnly`: the turn's row alone
  *           `nose`: he holds the nose's height with his weight: the whole way back while the board points no more than the first, deg, above the water under it, `least` (0) of it from the second on; seen `lead` s (0.15) ahead, and the weight follows with `quick` rad/s (9), without a swing
+ *           `speed`: with `nose`, and only as far as the speed allows: the whole way up to the first, m/s, through the water, none of it from the second on (the smaller of the two shares).
  *           `stay`: with the right stick held back the weight goes to the press's own place and no further, instead of that far from where the stick has it
  * With `wait` the stick stays in the middle for that many seconds first, and the rows and `fell` count from then (99: a straight press, the stick never goes over; they count from the copy's first step).
  * The stick is full over from the copy's first step, or from `wait` on, until the nose, seen LOOK s ahead, is `until` deg off straight in; then it is let go for good.
@@ -74,7 +75,7 @@ export const smooth = (c: Curve | undefined, t: number): [number, number] => {
   return [c[c.length - 1][1], 0];
 };
 
-export interface Foot { at?: number; hold: number; far?: number; free?: number; pace?: number; over?: number; calm?: number; back?: number; late?: number; know?: number; loose?: number; fast?: number; out?: number; lean?: number; bent?: [number, number]; home?: boolean | 'leaning'; most?: number; stay?: boolean; turn?: number; turnOnly?: boolean; nose?: [number, number]; lead?: number; quick?: number; least?: number }
+export interface Foot { at?: number; hold: number; far?: number; free?: number; pace?: number; over?: number; calm?: number; back?: number; late?: number; know?: number; loose?: number; fast?: number; out?: number; lean?: number; bent?: [number, number]; home?: boolean | 'leaning'; most?: number; stay?: boolean; turn?: number; turnOnly?: boolean; nose?: [number, number]; lead?: number; quick?: number; least?: number; speed?: [number, number] }
 /** The weight's move under `foot`: whether it has begun, whether the stick has been over in it, how much of it he makes, when it began, when the action was last on, where it is, m (− back), its pace and its push, where it goes, since when and for how long, and the polynomial that takes it there. */
 interface Shift { up?: number; rise?: number; went: boolean; turned: boolean; share: number; began: number; last: number; x: number; v: number; a: number; goal: number; from: number; takes: number; c: number[] }
 export interface PressRide { press: Press; from: number; side: number; gone: boolean; rows: (number[] | null)[]; next: number; fell: number | null; moves?: number; stick: number; shift: Shift }
@@ -93,7 +94,7 @@ export function pressStick(p: PressRide, since: number, h: number, rate: number)
 }
 
 /** `foot` on this step, `t` s after the order: whether the action is on, and the weight's move (place, m, and pace, m/s) in `p.shift`. `lean` his lean, rad, + to the same side as the stick; `trimmed` where the right stick has his weight, m (− back). */
-function footStep(p: PressRide, f: Foot, t: number, lean: number, trimmed = 0, up = 0): boolean {
+function footStep(p: PressRide, f: Foot, t: number, lean: number, trimmed = 0, up = 0, speed = 0): boolean {
   const w = p.shift, on = t - (f.at ?? 0), held = on >= -1e-9 && on < Math.min(1, f.hold), stick = p.stick, over = Math.min(1, Math.abs(stick)), pace = f.pace ?? 0.35;
   const can = over > 0.05 ? Math.sign(stick) * lean * D >= (f.over ?? 2) : Math.abs(lean) * D <= (f.calm ?? 12);
   if (!w.went && on >= -1e-9 && on < Math.max(Math.min(1, f.hold), f.late ?? 0.4) && can) { w.went = true; w.began = t; }
@@ -109,7 +110,8 @@ function footStep(p: PressRide, f: Foot, t: number, lean: number, trimmed = 0, u
     if (!Number.isFinite(up)) up = w.up ?? 0;
     // The reading starts with the press.
     w.rise = on < -1e-9 || w.up === undefined ? 0 : (w.rise ?? 0) + 0.3 * ((up - w.up) * 60 - (w.rise ?? 0)); w.up = on < -1e-9 ? undefined : up;
-    const seen = up + (f.lead ?? 0.15) * w.rise, share = Math.max(f.least ?? 0, Math.min(1, (f.nose[1] - seen) / (f.nose[1] - f.nose[0]))), q = f.quick ?? 9;
+    const seen = up + (f.lead ?? 0.15) * w.rise, slow = f.speed ? (f.speed[1] - speed) / (f.speed[1] - f.speed[0]) : 1, q = f.quick ?? 9;
+    const share = Math.max(f.least ?? 0, Math.min(1, (f.nose[1] - seen) / (f.nose[1] - f.nose[0]), slow));
     w.goal = goal; const to = goal < 0 ? goal * share : goal;
     w.a = q * q * (to - w.x) - 2 * q * w.v; w.v += w.a / 60; w.x += w.v / 60;
     return held || w.goal < 0 || Math.abs(w.x) > 0.005;
@@ -130,7 +132,7 @@ function footStep(p: PressRide, f: Foot, t: number, lean: number, trimmed = 0, u
 }
 
 /** Puts the press's commands on the rider for the step to come, `since` s after the stand. */
-export function pressOn(p: PressRide, session: Any, since: number, water?: { slopeX: number; slopeZ: number }): void {
+export function pressOn(p: PressRide, session: Any, since: number, water?: { slopeX: number; slopeZ: number; flowX: number; flowZ: number }): void {
   const rd = session.rider, t = since - p.from, c = rd.predictor, q = p.press, s = p.side;
   c.planned[0] = -s * at(q.an, t);
   const twist = -s * at(q.tw, t);
@@ -141,7 +143,7 @@ export function pressOn(p: PressRide, session: Any, since: number, water?: { slo
   // The nose above the water under the board, along it, deg.
   const ahead = fwd.set(0, 0, 1).applyQuaternion(session.board.orientation), level = Math.hypot(ahead.x, ahead.z) || 1;
   const up = water ? (Math.asin(Math.max(-1, Math.min(1, ahead.y))) - Math.atan((water.slopeX * ahead.x + water.slopeZ * ahead.z) / level)) * D : 0;
-  const foot = q.foot ? footStep(p, q.foot, t, rd.bank.angle, (at(q.trim, t) * 0.2 * (rd.feet.front - rd.feet.rear)) / 2, up) : false;
+  const foot = q.foot ? footStep(p, q.foot, t, rd.bank.angle, (at(q.trim, t) * 0.2 * (rd.feet.front - rd.feet.rear)) / 2, up, water ? Math.hypot(session.board.velocity.x - water.flowX, session.board.velocity.z - water.flowZ) : 0) : false;
   if (q.foot) { rd.standingBody.goPlace = p.shift.x; rd.standingBody.goPace = p.shift.v; }
   rd.standingBody.hipAsk = at(q.hip, t);
   rd.standingBody.restAsk = at(q.rest, t);
