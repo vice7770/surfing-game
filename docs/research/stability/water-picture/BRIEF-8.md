@@ -9,7 +9,7 @@ Orders 1 to 7 stay in force except where this one says otherwise.*
 
 ## 1. Why, and what it gives
 
-The owner wants one action in place of the held Snap: the weight goes to the back foot, and the board's angle and speed decide what comes of it. The evidence is in [measured/README.md](../recorded-sea/measured/README.md), section 32. In short, for a press of 0.4 s at the order to turn back, 831 starts, two thirds of them on recordings it had never seen:
+The owner wants one action in place of the held Snap: the weight goes to the back foot, and the board's angle and speed decide what comes of it. The evidence is in [measured/README.md](../recorded-sea/measured/README.md), section 32. In short, for a press of 0.4 s at the order to turn back, 831 starts, three quarters of them on recordings it had never seen:
 
 | | nose round in the first second, stick alone → pressed | up two seconds later |
 | --- | --- | --- |
