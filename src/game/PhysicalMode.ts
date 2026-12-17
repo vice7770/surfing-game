@@ -2154,7 +2154,7 @@ export function leanInSwitch(search?: string): { leanIn?: 'quick' } {
 
 /**
  * The `?backFoot=press` dev switch (`SurfZoneConfig.backFoot`; `docs/research/stability/water-picture/BRIEF-8.md`): the press of the back foot on a button (pad X and R5,
- * key Q), held up to a second, starts a turn about 0.3 s sooner, and its row is on the Controls screen. Only the one value, as written; anything else, no such button.
+ * key Q), held up to a second, starts a turn about 0.15 s sooner, and its row is on the Controls screen. Only the one value, as written; anything else, no such button.
  * Nothing without `?comeUp=quick` and `?waterPicture=plan|face`, and nothing on the default rider.
  */
 export function backFootSwitch(search?: string): { backFoot?: 'press' } {
