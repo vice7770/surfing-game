@@ -1348,6 +1348,68 @@ Straight on, 72 starts held a second, 50, 52 and 44 are up in Compress, Crouch a
 
 The files: `press-speed-turn.json`, `press-speed-straight.json`, `press-speed-unseen.json`, `press-parts.json` (the presses), `speedtable.py`, `firstcount.py` (the tables).
 
+## 35. The quick lean in every turn, without a button
+
+Section 34 found that nearly all a press gives is its quick lean. So the same quick lean was ridden in every turn, with no button. It is built as a switch, `?leanIn=quick` ([BRIEF-9.md](../../water-picture/BRIEF-9.md)), off unless the address asks for it. These are test rides; nothing here is in the owner's game.
+
+**The rule.** The lean asked follows the stick at 80° a second. On its way out, or over to the other side, it now follows quicker, and only
+- once the surfer has stood for 0.8 s,
+- while the legs keep their length (they fold or come up by less than 0.15 m/s), and
+- on bent legs: as before up to a fold of 0.1 m, twice as fast from 0.29 m on. That is twice in Compress (0.3 m), one and a half times in Crouch (0.195) and the old pace standing tall.
+
+The way back keeps its pace. Nothing else of the balance changes: its prices, the lean it may reach and what it is told are the game's of 2026-12-17.
+
+**Whole rides**, the surfers still up 8 s after the stand, the game of 2026-12-17 against the built switch on the same waves. "Seen" is the straight, held wave (Big 1, 3, 4, 5) with Big 1 and 4 as recorded, where the first two conditions were found; the others they had never met:
+
+| | rides | now | quicker (lost, won) |
+| --- | --- | --- | --- |
+| seen: turns and climbs, the stick 1 s after the stand | 324 | 44 | 58 (3, 17) |
+| seen: the same with the stick at 1.5 s | 324 | 34 | 44 (1, 11) |
+| seen: steering from 0.8 s, and the pump | 216 | 79 | 79 (0, 0) |
+| Big 2, 3, 5 to 10: all of these drives | 800 | 170 | 188 (10, 28) |
+| Medium 1, 3 | 200 | 16 | 16 (1, 1) |
+| Practice 1, 2 | 220 | 5 | 4 (1, 0) |
+| **all** | **2084** | **348** | **389 (16, 57)** |
+
+**By drive**, on the ten Big seas, and the nose where both surfers are up two seconds after the stick:
+
+| | rides | up after 8 s, now → quicker | nose round after 0.6 s | after 1 s | after 1.5 s |
+| --- | --- | --- | --- | --- | --- |
+| Compress, a second of stick | 376 | 45 → 79 | 1 → 8° | 19 → 26° | 38 → 44° |
+| Crouch, a second | 188 | 33 → 47 | 1 → 6° | 19 → 23° | 38 → 40° |
+| Compress, two seconds | 188 | 14 → 14 | 1 → 8° | 19 → 26° | 38 → 43° |
+| Compress, climbs | 188 | 29 → 26 | 17 → 17° | 27 → 28° | 43 → 45° |
+| standing tall, a second | 188 | 15 → 15 | the same rides | | |
+| steering from 0.8 s after the stand | 268 | 155 → 155 | | | |
+| the owner's pump | 268 | 36 → 33 | | | |
+
+**What it costs.**
+- More surfers fall in the middle of the ride: 880 of 2084 are down 5 s after the stand instead of 849 (42 more between 2 and 5 s, 12 fewer). All 42 fall today as well, about half a second later. The stick is held for the same time, so the nose is 11° further round, the board is slower (3.5 m/s instead of 4.2) and it stalls sooner.
+- A turn of two seconds in Compress goes further round (61 instead of 56° after two seconds), and 150 of 188 are down by 5 s instead of 135.
+- The pump loses 6 and wins 3 of 268, all on the unseen seas. The climbs lose 4 and win 1 of 188.
+- The balance bar dips as the lean goes out and is back within half a second. In the first 0.6 s of a turn it shows red (under 0.3) in 40 of 152 Crouch turns for 0.08 s, and in 96 of 311 Compress turns for 0.03 s. Today it doesn't.
+- At 11 m/s or more the quicker lean throws 2 of 20 Crouch turns within 2.5 s of the stick (Big 3 wave 3 at 12 m/s, both sides; none today). From 6 to 11 m/s it throws none: 6 of 170 either way.
+
+**Why the first two conditions.** With the quick lean from the stand on, three times the pace, 6 of 108 surfers who steer right after the stand are lost. In the owner's pump (L2 held, R2 pulsed) the legs come up as the stick goes over, the load under the feet swings between 0.6 and 1.3 times the surfer's weight, and 24 of 108 more are down within three seconds. With both conditions none of those 108 steering rides and none of the 108 pumps is lost at twice the pace.
+
+**Why by the fold of the legs.** At twice the pace in every stance, standing tall gained 2 to 3° after a second and no rides (16 of 230 up after 8 s either way). Of 220 it threw 10 more within 2.5 s of the stick and saved 2, at 8 to 11 m/s: the load swings back harder on straight legs, up to 1.5 to 1.7 times the surfer's weight, then down to 0.6, the sole reaches the end of its push, the board rolls flat and the surfer falls inside the turn (Big 4 wave 3, Big 6 wave 3). One and a half times does the same there (9 more, 2 saved). In Crouch the pace is a trade:
+
+| Crouch, a second of stick, every sea | now | 1.5 times | 1.67 | twice |
+| --- | --- | --- | --- | --- |
+| up after 8 s, of 230 | 33 | 47 | 47 | 55 |
+| down within 2.5 s of the stick, of 218: more (fewer) | | 2 (0) | 4 (1) | 5 (0) |
+| the bar red in the first 0.6 s, of 188 turns | 2 | 40, for 0.08 s | 86, for 0.10 s | 123, for 0.15 s |
+| the nose round after a second | 19° | 24° | 25° | 26° |
+| the stick held or thrown across on fast seas: down by 5 s, of 132 | 28 | 28 | 31 | |
+
+One and a half times was chosen: it costs no ride by 5 s with the stick thrown across, and the bar stays out of the red in three turns of four.
+
+**Three times the pace** in every stance is further round and saves a few more (410 of 2084, 26 lost, 88 won), but on the unseen Big seas 101 surfers are down within two seconds of the stand instead of 87. With the built switch it is 88.
+
+**What was tried before.** Steps 3.8u and 3.8v doubled the pace at the entry of a turn under the old balance, and no version passed: the gain in Compress was there, the falls came after the let-go. Since then the balance plans the turn, the way out is quick (`comeUp`), and the conditions above keep the quick lean out of the moments that threw the surfer.
+
+The counts: `quickturn.py <runs folder>/`.
+
 ## Limits
 
 Sections 1 to 5: one sea, four waves a side, one drive, Compress only, and the same gains throughout, unless a line says otherwise. Not checked: standing tall, Crouch, Snap, under 5 m/s, Medium and Practice, the steep wave. The formula has only seen Compress. A ride with `LINEAR` or

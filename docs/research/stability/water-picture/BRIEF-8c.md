@@ -31,7 +31,7 @@ Read it and make it yours. Change nothing in what it computes.
 | --- | --- | --- |
 | E1 | First turns, awkward moments and the pump, ridden with this very code | done, section 34 |
 | E2 | The switch off against the owner's build 43aae5e12 | done: 300 of 300 rides the same in every row (Crouch, standing tall, Compress with a second of stick, climbs, straight and the owner's pump, on the straight, held wave and as recorded) |
-| E3 | The whole suite | running on 635a2a962; its result comes with the message |
+| E3 | The whole suite | On 635a2a962: 4788 tests pass, 3 fail, the three old ones (two planing-speed cues of the peeling wave, one kept uniform) |
 | E4 | The port against the bench: order 8b's D1 again with [press-speed-turn.json](../recorded-sea/measured/press-speed-turn.json) (`F4`, `FT`, `F3`, `F6`, `Fr`, `G2`, `G4`) and [press-speed-straight.json](../recorded-sea/measured/press-speed-straight.json), Big 1 and 4 of the straight, held wave. The bench's definition is `footStep` and `pressOn` in [press.ts](../recorded-sea/press.ts) with `loose: 1`, `speed: [7, 9]` and no `most` | yours, with the tool that did D1 |
 | E5 | The cost of a step | yours; one square root more, nothing else |
 
