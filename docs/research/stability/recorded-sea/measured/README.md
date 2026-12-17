@@ -1388,7 +1388,7 @@ The way back keeps its pace. Nothing else of the balance changes: its prices, th
 - A turn of two seconds in Compress goes further round (61 instead of 56° after two seconds), and 150 of 188 are down by 5 s instead of 135.
 - The pump loses 6 and wins 3 of 268, all on the unseen seas. The climbs lose 4 and win 1 of 188.
 - The balance bar dips as the lean goes out and is back within half a second. In the first 0.6 s of a turn it shows red (under 0.3) in 40 of 152 Crouch turns for 0.08 s, and in 96 of 311 Compress turns for 0.03 s. Today it doesn't.
-- At 11 m/s or more the quicker lean throws 2 of 20 Crouch turns within 2.5 s of the stick (Big 3 wave 3 at 12 m/s, both sides; none today). From 6 to 11 m/s it throws none: 6 of 170 either way.
+- Where the board does 11 m/s or more as the stick goes over, the quicker lean throws 2 of 20 Crouch turns within 2.5 s of it (Big 3 wave 3 at 12 m/s, both sides; none today). From 6 to 11 m/s it throws none: 6 of 170 either way. Counted by the speed 0.6 s after the stick, as section 34 and SEARCH.md section 56 do, they are the same 2, of 70 turns at 11 m/s or more.
 
 **Why the first two conditions.** With the quick lean from the stand on, three times the pace, 6 of 108 surfers who steer right after the stand are lost. In the owner's pump (L2 held, R2 pulsed) the legs come up as the stick goes over, the load under the feet swings between 0.6 and 1.3 times the surfer's weight, and 24 of 108 more are down within three seconds. With both conditions none of those 108 steering rides and none of the 108 pumps is lost at twice the pace.
 

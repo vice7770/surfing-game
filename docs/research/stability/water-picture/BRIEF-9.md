@@ -48,5 +48,5 @@ Only with a planned balance (`waterPicture=plan` or `face`) and only on the new 
 ## 4. What is not settled
 
 - It is a turning change: the falls of a one-second turn go down, those of a two-second turn come sooner.
-- At 11 m/s or more it throws 2 of 20 Crouch turns in the first 2.5 s (Big 3 wave 3 at 12 m/s, both sides; none today).
+- Where the board does 11 m/s or more as the stick goes over, it throws 2 of 20 Crouch turns in the next 2.5 s (Big 3 wave 3 at 12 m/s, both sides; none today). By the speed 0.6 s after the stick they are the same 2, of 70.
 - The owner hasn't ridden it.
