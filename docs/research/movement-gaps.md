@@ -1,7 +1,8 @@
 # The movements the game is missing
 
 *Claude (Opus 5.5), coordinator, 2026-12-16, 22:07 UTC; the owner's first answers added at 22:35; the pump's press and the movement score on 2026-12-17, 00:02. The owner agreed to
-all of the requirements (section 5) on 2026-12-17, at about 00:06. The first step, G1, works on the bench since 01:47 that day and is ordered as a switch. Nothing of the action is in the game.*
+all of the requirements (section 5) on 2026-12-17, at about 00:06. The first step, G1, works on the bench since 01:47 that day and is ordered as a switch. The legs that wait for the feet (G9) are built
+as a switch since 02:41. Nothing of the action is in the game.*
 
 This is a living page. It says what a real surfer does, what the game does today, and what is missing between the two. Update it when a gap is closed,
 when a number is measured again or when the owner decides something new.
@@ -138,8 +139,8 @@ Drawn only, no effect on the ride:
 
 - **The surfer:** clip 48, "LITTLE PUMP FOR SPEED".
 - **The game:** L2 held and R2 pulsed adds nothing: 0.0 to 0.12 m/s. And one quick pulse in the middle of a hard bottom turn throws the surfer, early in it most: 23 of 32 down within 1.2 s with the next balance, 7 of 32 now, 2 and 3 without the pulse.
-- **The cause of the throws is known and cured on the bench** (`claude/measured-answer` 7b9d3316, measured/README.md section 30). The legs fold and rise faster than the feet can bear, so the board's edge is let go. With legs that wait for the feet it is 4 of 32 both times, and the pump riding
-  straight is as it was. It is ordered as a switch (`?legPace=feet`, `claude/face-push`), not built yet. Why the pump gives no speed is still open.
+- **The cause of the throws is known and cured on the bench** (`claude/measured-answer` 7b9d3316, measured/README.md section 30). The legs fold and rise faster than the feet can bear, so the board's edge is let go. **Built as a switch on 2026-12-17:** `?legPace=feet`
+  (`claude/face-push` c951ecc1), the legs wait for the feet, off unless asked. Of the rides that stay up with R2 left alone, the pulse throws 1 of 24 with the next balance, where today's legs throw 15, and 1 of 29 now, where today's throw 4. The pump riding straight is as it was. Why the pump gives no speed is still open.
 - **The test:** faster at the same height on the wave after three pulses, without L3.
 
 ### G10. The foam's push
@@ -152,6 +153,8 @@ Drawn only, no effect on the ride:
 
 The movement score (`claude/move-score` 7a51321e, 2026-12-16) rides the real moves and compares 22 numbers: 1 matches in the game now, 2 with the next balance. Its largest gaps are the ones above: a full-stick bottom turn in Compress brings the nose to 25° now and 38° next (real 90°), the turn
 back at the top takes 1.4 s (real 0.8), and the moves at the top still begin at the foot of the face.
+
+A quicker turn back is built as a switch since 2026-12-17 (`?waterPicture=face`, `claude/face-push` 132d4163, off unless asked): on the same 20 starts the nose comes back 38° in the first second, with the next balance 29°. The score hasn't ridden it yet.
 
 ## 5. The owner's requirements
 
