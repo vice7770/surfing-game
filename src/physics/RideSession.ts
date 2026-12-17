@@ -320,7 +320,7 @@ export interface RideSessionOptions {
   /** Both stances held, the deeper one counts (`AttachedRiderOptions.bothHeld`) — the `?bothHeld` dev switch. */
   bothHeld?: 'deeper';
   /** The balance that knows the water (`AttachedRiderOptions.waterPicture`) — the `?waterPicture` dev switch. */
-  waterPicture?: 'on' | 'quick' | 'tall' | 'plan';
+  waterPicture?: 'on' | 'quick' | 'tall' | 'plan' | 'face';
   /** The slower rise after the pop-up (`AttachedRiderOptions.standRise`) — the `?standRise` dev switch. */
   standRise?: 'slow' | 'gentle';
   /** The knees let go with Compress (`AttachedRiderOptions.kneeEnd`) — the `?kneeEnd` dev switch. */

@@ -20,11 +20,11 @@ All with `&foamLayer=steady`, on recorded seas, Compress held unless it says oth
 
 | | `plan` | `face` |
 | --- | --- | --- |
-| the turn back from along the wave, five recordings of the straight, held wave, 38 starts: the body's first second, the stick already over | 21° | 37° |
+| the turn back from along the wave, five recordings of the straight, held wave, 38 starts: how far the board's nose turns in the first second, the stick already over | 21° | 37° |
 | 30° / 60° the other way, of 38, and after how long | 24 / 20, 3.2 / 3.9 s | 22 / 24, 2.5 / 3.4 s |
 | off balance in it / out of speed in it, of 76 | 13 / 19 | 7 / 25 |
 | still up after 8 s, the two sizes | 23, 21 | 22, 22 |
-| the same begun near the foot, 44 starts: the first second | 42° | 46° |
+| the same begun near the foot, 44 starts: how far the board's nose turns in the first second | 42° | 46° |
 | whole rides in Compress, six Big sets, 208: last / off balance / out of speed | 27 / 19 / 160 | 29 / 20 / 157 |
 | four Big sets nobody had looked at, 128 | 4 / 13 / 111 | 6 / 14 / 107 |
 | the straight, held wave, 80 | 16 / 12 / 52 | 19 / 10 / 51 |

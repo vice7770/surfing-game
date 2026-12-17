@@ -2278,17 +2278,18 @@ export interface AttachedRiderOptions {
    */
   bothHeld?: 'deeper';
   /**
-   * **The balance that knows the water** (`?waterPicture=on|quick|tall|plan`; `docs/research/stability/water-picture/BRIEF-3.md` to `BRIEF-5.md`; made for
+   * **The balance that knows the water** (`?waterPicture=on|quick|tall|plan|face`; `docs/research/stability/water-picture/BRIEF-3.md` to `BRIEF-6.md`; made for
    * the owner's "compress balance and turning speed need work", 2026-12-15): while a stance is held, a second balance beside
    * today's, which has the braced legs (`legTwist: 'braced'`) and the water's answer to a rolled board in its picture, its
    * gains made again for it, and at most 45° of lean asked of it, less in Crouch and as the board slows. `quick`: its trunk is
    * cheaper, so it turns further and spends more speed. Standing tall, in Snap, and riding straight under 8 m/s the command is today's balance's alone.
    * `tall`: as `on`, and standing tall too, in a turn that the stick began, at most 35° of lean asked.
    * `plan`: as `tall`, leaning in along a planned movement no faster than his feet can press the rail, and sensing at once; only what
-   * surprises him past a margin (`PAST`) reaches it 0.1 s late, and a light push is felt at once. It belongs with `foamLayer: 'steady'`, since the foam's jumps throw him without it (`waterPicture.ts`, `WaterPictureController`). The stick, the lean's pace, the other costs, the filter's gains, the delay, the
+   * surprises him past a margin (`PAST`) reaches it 0.1 s late, and a light push is felt at once. It belongs with `foamLayer: 'steady'`, since the foam's jumps throw him without it (`waterPicture.ts`, `WaterPictureController`).
+   * `face`: as `plan`, and it knows that a sloping face pushes the body back up (`facePush`), so a turn back toward the foam starts sooner. The stick, the lean's pace, the other costs, the filter's gains, the delay, the
    * muscles and every bound are unchanged. Opt-in, off by default, pinned off for online rooms; the new rider only.
    */
-  waterPicture?: 'on' | 'quick' | 'tall' | 'plan';
+  waterPicture?: 'on' | 'quick' | 'tall' | 'plan' | 'face';
   /**
    * **A slower rise after the pop-up** (`?standRise=slow|gentle`; `docs/research/stability/water-picture/BRIEF-4.md`, part B, and `BRIEF-5.md`, part B; the owner's
    * "the surfer stands 1 second in the board, falls down"): the body rises from the landing crouch to the riding stance over
@@ -3734,7 +3735,7 @@ export class AttachedRider {
     // Step 3.6s (`slipAim`): the controller's own design, only when asked; otherwise the constructors as they ship.
     const slipAim: SlipAim | undefined = options.slipAim === 'loose' || options.slipAim === 'game' || options.slipAim === 'both' ? options.slipAim : undefined;
     // The water's balance beside today's (`waterPicture`), only when asked; otherwise the constructors as they ship.
-    if (this.predictive && (options.waterPicture === 'on' || options.waterPicture === 'quick' || options.waterPicture === 'tall' || options.waterPicture === 'plan')) {
+    if (this.predictive && (options.waterPicture === 'on' || options.waterPicture === 'quick' || options.waterPicture === 'tall' || options.waterPicture === 'plan' || options.waterPicture === 'face')) {
       for (const [name, on] of Object.entries({ turnGains: turnWeights, pushAnkle: tuning, turnAim: entry, turnFirst: this.turnFirstMode, slipAim, slipShare: calm })) {
         if (on) throw new Error(`waterPicture: the balance has ${name} on`);
       }
@@ -5261,8 +5262,9 @@ export class AttachedRider {
       if (this.edgeLevels) leanIn = this.edgeLean(leanIn, twistIn);
       // Step 3.8p (`boardFirst`): inside the reversal's window, the hips' (and the feet's) commands held the new way.
       if (this.boardFirst) this.boardFirstTick(turn, roll, range, Math.min(TWIST_BODY_TORQUE, grip));
-      // `waterPicture`: whether a stance is held (Crouch, Compress, Snap), and how far Snap is, for its share of the command. Off, nothing runs here.
-      if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; }
+      // `waterPicture`: whether a stance is held (Crouch, Compress, Snap), and how far Snap is, for its share of the command; and the water's tilt
+      // across the board as this substep's `planingStep` found it, which `face` reads. Off, nothing runs here.
+      if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.waterTilt = this.waterTiltAcross(); }
       const u =this.turnFirstMode !== undefined
         ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, firstOn && this.turnFirstMode === 'on' ? -(HAND_BEND * this.handBend * HOLD_BANK) : -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn,
           { active: firstOn, felt: -this.feltLean, tilt: -this.tiltAsked, railCap: this.railCap })
@@ -6460,6 +6462,13 @@ export class AttachedRider {
     this.snapDriveYaw = yaw;
     const drive = Math.min(this.snapDepth, SNAP_DRIVE_DEPTH);
     return this.snapDepth - stick * this.snapDriven * (this.snapDepth - drive);
+  }
+
+  /** The tilt of the water under the board across its heading, rad, in the balance's sign: + where the water falls away to the board's right. */
+  private waterTiltAcross(): number {
+    const up = this.waterUp;
+    const y = 2 * Math.atan2(this.heading.y, this.heading.w);
+    return -Math.atan2(up.x * Math.cos(y) - up.z * Math.sin(y), up.y);
   }
 
   /** Standing: the leg's state and load before the board's solve. */

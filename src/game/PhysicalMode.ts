@@ -759,9 +759,10 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...fastRailSwitch(),
     // `?bothHeld=deeper`: with the crouch and Compress both held, Compress's own pieces run while it is the deeper, opt-in, to ride.
     ...bothHeldSwitch(),
-    // `?waterPicture=on|quick|tall|plan`: while Crouch or Compress is held, the balance that knows how the water answers a rolled board (`quick`: with a
+    // `?waterPicture=on|quick|tall|plan|face`: while Crouch or Compress is held, the balance that knows how the water answers a rolled board (`quick`: with a
     // cheaper trunk, which turns further and spends more speed); today's in Snap and riding straight under 8 m/s. `tall`: standing tall too, in a turn.
-    // `plan`: `tall` with a planned way into the lean, to ride with `?foamLayer=steady`. Opt-in, to ride.
+    // `plan`: `tall` with a planned way into the lean, to ride with `?foamLayer=steady`. `face`: `plan` that knows how a sloping face pushes the body
+    // back up. Opt-in, to ride.
     ...waterPictureSwitch(),
     // `?standRise=slow|gentle`: 1.2 s from the landing crouch to the riding stance instead of 0.8 (`gentle`: up first, then easing into it), opt-in, to ride.
     ...standRiseSwitch(),
@@ -2075,16 +2076,17 @@ export function bothHeldSwitch(search?: string): { bothHeld?: 'deeper' } {
 }
 
 /**
- * The `?waterPicture=on|quick|tall|plan` dev switch (`SurfZoneConfig.waterPicture`; `docs/research/stability/water-picture/`): while
+ * The `?waterPicture=on|quick|tall|plan|face` dev switch (`SurfZoneConfig.waterPicture`; `docs/research/stability/water-picture/`): while
  * Crouch or Compress is held, the new rider's balance is the one that knows how the water answers a rolled board, asked for at most
  * 45° of lean, less in Crouch and as the board slows; `quick` has a cheaper trunk, so it turns further and spends more speed. Standing tall, in Snap, and riding straight
  * under 8 m/s (mixed up to 10), today's. `tall` is `on` and standing tall too, in a turn, asked for at most 35°. `plan` is `tall` with a planned way into
- * the lean, no faster than his feet can press the rail (`BRIEF-5.md`); it belongs with `?foamLayer=steady`. Only the four values, as written; anything else (absent,
+ * the lean, no faster than his feet can press the rail (`BRIEF-5.md`); it belongs with `?foamLayer=steady`. `face` is `plan` that knows how a sloping face pushes the
+ * body back up, so a turn back toward the foam starts sooner (`BRIEF-6.md`, part A). Only the five values, as written; anything else (absent,
  * empty, another case, `off`), today's balance. Nothing on the default rider.
  */
-export function waterPictureSwitch(search?: string): { waterPicture?: 'on' | 'quick' | 'tall' | 'plan' } {
+export function waterPictureSwitch(search?: string): { waterPicture?: 'on' | 'quick' | 'tall' | 'plan' | 'face' } {
   const v = devParam('waterPicture', search)?.trim();
-  return v === 'on' || v === 'quick' || v === 'tall' || v === 'plan' ? { waterPicture: v } : {};
+  return v === 'on' || v === 'quick' || v === 'tall' || v === 'plan' || v === 'face' ? { waterPicture: v } : {};
 }
 
 /**

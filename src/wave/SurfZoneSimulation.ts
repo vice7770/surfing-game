@@ -666,8 +666,9 @@ export interface SurfZoneConfig {
    * balance knows how the water answers a rolled board, and is asked for at most 45° of lean, less in Crouch and as it slows (`quick`: a cheaper trunk). Today's in Snap and riding straight under 8 m/s. The
    * `?waterPicture` dev switch, opt-in, to ride; online rooms pin it off. `tall`: as `on`, and standing tall too, in a turn, for at most 35°.
    * `plan`: as `tall`, leaning in along a planned movement (`BRIEF-5.md`); it belongs with `foamLayer: 'steady'`.
+   * `face`: as `plan`, and it knows how a sloping face pushes the body back up (`BRIEF-6.md`, part A).
    */
-  waterPicture?: 'on' | 'quick' | 'tall' | 'plan';
+  waterPicture?: 'on' | 'quick' | 'tall' | 'plan' | 'face';
   /**
    * `RideSessionOptions.standRise` (`docs/research/stability/water-picture/BRIEF-4.md`): after the pop-up the surfer rises to the riding stance over
    * 1.2 s instead of 0.8, in the physics and in the drawing (`gentle`: pushing up first and then easing into it, `BRIEF-5.md`). The `?standRise` dev switch, opt-in, to ride; online rooms pin it off.

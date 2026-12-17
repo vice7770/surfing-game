@@ -1,5 +1,5 @@
 /**
- * **The balance that knows the water** (`?waterPicture=on|quick|tall|plan`; `docs/research/stability/water-picture/BRIEF-2.md` to `BRIEF-5.md`).
+ * **The balance that knows the water** (`?waterPicture=on|quick|tall|plan|face`; `docs/research/stability/water-picture/BRIEF-2.md` to `BRIEF-6.md`).
  *
  * - C0: without the switch the rider's balance is the plain controller; with it, standing tall, the ride is today's in every digit.
  * - The law: its weights are the fit's, and at any speed and depth its weights, terms, sum and slope are the bench's (`recorded-sea/curved.ts`).
@@ -12,6 +12,7 @@
  * - `tall`: its own share in a turn that the stick began, the wait, the speed gate and its keep, and a reset in the middle.
  * - `plan`: the port again, with his feet; the word and the command that was sent; what is felt at once and what late; the plan from its start to its
  *   end, also with no share; how his feet slow it; and a reset in the middle.
+ * - `face`: the port again, on a tilting face; the push and its slope; the tilt carried on; the aim, whose lean stays `plan`'s; the word; and `plan` to the digit on level water.
  * - The switches beside it: the knees let go with Compress (`?kneeEnd=release`), the knees the balance leaves alone (`?balanceKnees=off`) and the
  *   slower rises (`?standRise=slow|gentle`), on the rider.
  * - C3: the mirrored state gives the mirrored command. C4: a finite, bounded aim everywhere the rider can be.
@@ -30,7 +31,7 @@ import { flatGains } from './flatGains';
 import { LAW_STATES, LAW_WEIGHTS, lawTerms, waterLawAt, waterMiss, waterSlope } from './waterLaw';
 import { WATER_LAWS } from './waterLawData';
 import { riderPose } from './riderPosture';
-import { WaterPictureController, plannedLeanLimit, waterLeanLimit, waterShare } from './waterPicture';
+import { WaterPictureController, facePush, facePushSlope, plannedLeanLimit, waterLeanLimit, waterShare } from './waterPicture';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -46,10 +47,10 @@ const LIMITS = { ankle: 0.25, twist: 40 };
 /** The bench's own two settings. */
 const ARMS = JSON.parse(readFileSync('docs/research/stability/recorded-sea/pause/final.json', 'utf8')) as Record<'B0ta' | 'B0kta', Policy & { curved: Curved }>;
 const ORDER4 = JSON.parse(readFileSync('docs/research/stability/recorded-sea/pause/order4.json', 'utf8')) as { N35h: Policy & { curved: Curved } };
-const ORDER5 = JSON.parse(readFileSync('docs/research/stability/recorded-sea/measured/arms-now.json', 'utf8')) as { R2p1g: Policy & { curved: Curved } };
-// The bench's `plan` without its knees, which need a whole rider.
-const ARM = { on: ARMS.B0ta, quick: ARMS.B0kta, tall: ORDER4.N35h, plan: { ...ORDER5.R2p1g, ownDrop: undefined, kneeFree: undefined } };
-const VALUES = ['on', 'quick', 'tall', 'plan'] as const;
+const ORDER5 = JSON.parse(readFileSync('docs/research/stability/recorded-sea/measured/arms-now.json', 'utf8')) as Record<'R2p1g' | 'lgi', Policy & { curved: Curved }>;
+// The bench's `plan` and `face` without their knees and the gentle rise, which need a whole rider.
+const ARM = { on: ARMS.B0ta, quick: ARMS.B0kta, tall: ORDER4.N35h, plan: { ...ORDER5.R2p1g, ownDrop: undefined, kneeFree: undefined }, face: { ...ORDER5.lgi, ownDrop: undefined, kneeFree: undefined, rise: undefined } };
+const VALUES = ['on', 'quick', 'tall', 'plan', 'face'] as const;
 
 /** Numbers from a fixed seed, 0–1. */
 function numbers(seed: number): () => number {
@@ -173,7 +174,10 @@ describe('the gains, quick', () => {
 });
 
 /** A tick's inputs: a rider that leans, turns and settles, the same for every balance it is given to. */
-interface Tick { sense: number[]; speed: number; depth: number; bank: number; twist: number; rail: number; held: boolean; snap?: number; place?: number; push?: number }
+interface Tick { sense: number[]; speed: number; depth: number; bank: number; twist: number; rail: number; held: boolean; snap?: number; place?: number; push?: number; tilt?: number }
+/** The water's tilt across a board that points along +z, from the water's normal, as the rider and the bench read it. */
+const upOf = (tilt: number): { x: number; y: number; z: number } => ({ x: -Math.sin(tilt), y: Math.cos(tilt), z: 0 });
+const tiltOf = (up: { x: number; y: number }): number => -Math.atan2(up.x, up.y);
 function ticks(count: number, side = 1, depthAt: (n: number) => number = () => 0.3): Tick[] {
   const out: Tick[] = [];
   for (let n = 0; n < count; n += 1) {
@@ -191,7 +195,7 @@ function ticks(count: number, side = 1, depthAt: (n: number) => number = () => 0
 }
 function run(c: PredictiveController, list: Tick[]): { sent: number[]; raw: number[]; predicted: number[] }[] {
   return list.map((k) => {
-    if ('stanceHeld' in c) Object.assign(c, { stanceHeld: k.held, snapping: k.snap ?? 0, pressPlace: k.place ?? 0, pressPush: k.push ?? 1 });
+    if ('stanceHeld' in c) Object.assign(c, { stanceHeld: k.held, snapping: k.snap ?? 0, pressPlace: k.place ?? 0, pressPush: k.push ?? 1, waterTilt: tiltOf(upOf(k.tilt ?? 0)) });
     c.tick(k.sense, k.speed, k.depth, k.bank, k.twist, LIMITS, k.rail);
     return { sent: digits(c.sent), raw: digits(c.raw), predicted: digits(c.predicted) };
   });
@@ -215,13 +219,17 @@ describe('the two balances side by side', () => {
     });
     // The same with his weight going from side to side past the soles' edge, and light now and then: read by `plan` alone.
     const feet = (list: Tick[]): Tick[] => list.map((k, n) => ({ ...k, place: 0.14 * Math.sin(n / 9), push: n % 70 < 5 ? 0.2 : 1 }));
-    for (const name of VALUES) for (const list of [press, calm, tall, feet(press), feet(tall)]) {
-      const rider: Any = { predictor: new PredictiveController(WEIGHTS), heldDepth: 0, snapping: 0 };
+    // The same on a face that leans from side to side past 20 degrees, jumps now and then, and is level for a while: read by `face` alone. (Standing tall on light feet
+    // a plan runs past 70 degrees on the steep one; the port drops it there and the bench doesn't.)
+    const face = (list: Tick[], most = 22): Tick[] => list.map((k, n) => ({ ...k, tilt: n > 150 && n < 190 ? 0 : deg(most) * Math.sin(n / 31) + (n % 90 < 12 ? deg(0.7 * most) : 0) }));
+    for (const name of VALUES) for (const list of [press, calm, tall, feet(press), feet(tall), ...(name === 'face' ? [face(press), face(calm), face(tall), face(feet(press)), face(feet(tall), 12)] : [])]) {
+      const rider: Any = { predictor: new PredictiveController(WEIGHTS), heldDepth: 0, snapping: 0, heading: { x: 0, y: 0, z: 0, w: 1 }, waterUp: upOf(0) };
       attachPolicy(rider, ARM[name]);
       const bench = list.map((k: Tick) => {
         if (rider.learner) { rider.learner.press = k.place ?? 0; rider.learner.push = k.push ?? 1; }
         rider.snapping = k.snap ?? 0;
         rider.heldDepth = k.held ? 0.3 : 0;
+        rider.waterUp = upOf(k.tilt ?? 0);
         rider.predictor.tick(k.sense, k.speed, k.depth, k.bank, k.twist, LIMITS, k.rail);
         return { sent: digits(rider.predictor.sent), raw: digits(rider.predictor.raw), predicted: digits(rider.predictor.predicted) };
       });
@@ -528,6 +536,129 @@ describe('the two balances side by side', () => {
     }
   });
 
+  describe('`face`: the push of the face', () => {
+    const faced = (): { c: WaterPictureController; own: Any } => { const c = new WaterPictureController(WEIGHTS, 'tan', 'face'); return { c, own: c.water as Any }; };
+
+    it('is large with the board on the low side of the face, half that with it flat on the water, small on the high rail, and turns over with the side', () => {
+      const tilt = deg(15);
+      const level = (-6.4 * tilt) / 60;
+      expect(facePush(tilt, tilt)).toBeCloseTo(level, 15);
+      // The low side: the board's roll past the water's tilt, the same way down.
+      expect(facePush(tilt + deg(30), tilt) / level).toBeGreaterThan(1.95);
+      expect(facePush(tilt + deg(10), tilt) / level).toBeGreaterThan(1.85);
+      expect(facePush(tilt - deg(30), tilt) / level).toBeLessThan(0.05);
+      // Half way over to a side at 3 degrees.
+      expect(facePush(tilt + deg(3), tilt) / level).toBeCloseTo(1.5, 1);
+      expect(facePush(tilt - deg(3), tilt) / level).toBeCloseTo(0.5, 1);
+      const next = numbers(5);
+      for (let n = 0; n < 200; n += 1) {
+        const [r, t] = [1.2 * (2 * next() - 1), 0.5 * (2 * next() - 1)];
+        expect(facePush(-r, -t)).toBe(-facePush(r, t));
+        expect(facePush(r, 0) + 0).toBe(0);
+        // Its slope: over a hundredth of a radian either way, so a little flatter than the push's own in the middle of the ease.
+        const fine = (facePush(r + 1e-6, t) - facePush(r - 1e-6, t)) / 2e-6;
+        expect(Math.abs(facePushSlope(r, t) - fine)).toBeLessThan(0.008 * Math.abs(facePushSlope(t, t)) + 1e-9);
+      }
+    });
+
+    it('goes by the tilt of 0.1 s ago, carried on to now by its rate, by 8 degrees at most', () => {
+      const { own } = faced();
+      own.sloped(0.1);
+      expect(own.tilts).toEqual(new Array(12).fill(0.1));
+      expect(own.tilt).toBe(0.1);
+      // A steady ramp of 20 deg/s: what he goes by is the tilt of now.
+      for (let n = 1; n < 90; n += 1) { own.sloped(0.1 + (deg(20) * n) / 60); expect(own.tilts.length).toBe(12); }
+      expect(own.tilt).toBeCloseTo(0.1 + (deg(20) * 89) / 60, 9);
+      // A jump of 20 degrees: nothing for six ticks, then never more than 8 past it.
+      own.reset();
+      expect([own.tilts.length, own.tiltRate, own.tilt]).toEqual([0, 0, 0]);
+      for (let n = 0; n < 10; n += 1) own.sloped(0);
+      const after = Array.from({ length: 40 }, () => { own.sloped(deg(20)); return own.tilt / deg(1); });
+      expect(after.slice(0, 6)).toEqual(new Array(6).fill(0));
+      expect(Math.max(...after)).toBeCloseTo(28, 9);
+      expect(after[39]).toBeCloseTo(20, 2);
+      // A tilt that isn't a number counts as none.
+      own.reset();
+      own.sloped(Number.NaN);
+      expect(own.tilts).toEqual(new Array(12).fill(0));
+    });
+
+    it("is `plan` in every digit while the water is level, also after a rider has lain on a face", () => {
+      const list = ticks(200).map((k, n) => ({ ...k, place: 0.13 * Math.sin(n / 7) }));
+      const plan = run(planned().c, list);
+      const { c } = faced();
+      expect(run(c, list)).toEqual(plan);
+      expect(run(c, list.map((k) => ({ ...k, tilt: deg(12) })))).not.toEqual(plan);
+      c.reset();
+      expect(run(c, list)).toEqual(plan);
+      // `plan` itself is never told the tilt.
+      expect(run(planned().c, list.map((k) => ({ ...k, tilt: deg(12) })))).toEqual(plan);
+    });
+
+    it('is forgotten at a reset in the middle of a turn', () => {
+      const list = ticks(150).map((k, n) => ({ ...k, tilt: deg(18) * Math.cos(n / 25) }));
+      const first = run(faced().c, list);
+      for (const until of [1, 40, 90, 150]) {
+        const { c, own } = faced();
+        run(c, list.slice(0, until));
+        expect(own.tilt).not.toBe(0);
+        c.reset();
+        expect(run(c, list)).toEqual(first);
+      }
+    });
+
+    it('is in the aim and in the word, so a surfer who lies still on a face is no surprise', () => {
+      for (const [lean, tilt] of [[25, 10], [-25, -10], [-30, -8], [35, 15]]) {
+        const { c, own } = faced();
+        times(30, () => still(c, lean, { tilt: deg(tilt) }));
+        const { x, u } = own.aim;
+        const name = `${lean} ${tilt}`;
+        expect(x[2] / deg(1), name).toBeCloseTo(lean, 9);
+        // One tick on from the steady turn, with its own command, he is where he was: the push is in the picture's word.
+        const word = new Float64Array(10);
+        own.onward(x, u[0], u[1], own.speed, word);
+        word.forEach((v: number, i: number) => expect(v, `${name} ${i}`).toBeCloseTo(x[i], 2));
+        const push = facePush(x[0], own.tilt);
+        own.tilt = 0;
+        own.onward(x, u[0], u[1], own.speed, word);
+        expect(word[3] + push, name).toBeCloseTo(0, 2);
+        expect(Math.abs(push), name).toBeGreaterThan(0.02);
+      }
+    });
+
+    it("leaves the lean aimed at `plan`'s, at 3,000 states drawn at random", () => {
+      const next = numbers(6);
+      const [plan, face] = [planned(), faced()];
+      let [moved, most] = [0, 0];
+      for (let n = 0; n < 3000; n += 1) {
+        const speed = 3.5 + 9 * next();
+        const depth = 0.45 * next();
+        const lean = deg(45) * (2 * next() - 1);
+        const twist = deg(45) * (2 * next() - 1);
+        const tilt = deg(25) * (2 * next() - 1);
+        for (const b of [plan.own, face.own]) {
+          b.reset();
+          if (b === face.own) b.sloped(tilt);
+          b.feel(new Array(9).fill(0), speed, depth, 0.2 * next());
+        }
+        // The same picture for both.
+        plan.own.read(speed, depth, 0.1);
+        plan.own.decide(speed, lean, twist, LIMITS, [0, 0], [Number.NaN, Number.NaN]);
+        const flat = [...plan.own.aim.x];
+        face.own.read(speed, depth, 0.1);
+        face.own.decide(speed, lean, twist, LIMITS, [0, 0], [Number.NaN, Number.NaN]);
+        const { x, u } = face.own.aim;
+        expect(x[2], `${n}`).toBe(flat[2]);
+        expect([...x, ...u].every(Number.isFinite), `${n}`).toBe(true);
+        expect(Math.abs(x[5])).toBeLessThan(deg(12));
+        moved += Math.abs(x[0] - flat[0]) > deg(0.1) ? 1 : 0;
+        most = Math.max(most, Math.abs(x[0]));
+      }
+      expect(moved).toBeGreaterThan(900);
+      expect(most).toBeLessThan(deg(70));
+    });
+  });
+
   it('are refused with a part of the balance the law was not fitted with', () => {
     for (const w of [{ heaveSense: true }, { faceTrim: 'on' }, { holdLine: 'ref' }, { waterHeel: 'both' }, { feetReach: 0.13 }]) {
       expect(() => new WaterPictureController({ ...WEIGHTS, ...w } as DesignWeights, 'tan', 'on')).toThrow(/waterPicture/);
@@ -539,9 +670,10 @@ describe('the two balances side by side', () => {
   });
 
   it('C3: give the mirrored command for the mirrored ride, to 1e-9', () => {
-    for (const value of ['on', 'tall', 'plan'] as const) for (const depth of [0, 0.12, 0.195, 0.3, 0.45]) {
-      const left = run(new WaterPictureController(WEIGHTS, 'tan', value), ticks(240, 1, () => depth));
-      const right = run(new WaterPictureController(WEIGHTS, 'tan', value), ticks(240, -1, () => depth));
+    for (const value of ['on', 'tall', 'plan', 'face'] as const) for (const depth of [0, 0.12, 0.195, 0.3, 0.45]) {
+      const onFace = (side: number): Tick[] => ticks(240, side, () => depth).map((k, n) => ({ ...k, tilt: side * deg(20) * Math.sin(n / 40 + 1) }));
+      const left = run(new WaterPictureController(WEIGHTS, 'tan', value), onFace(1));
+      const right = run(new WaterPictureController(WEIGHTS, 'tan', value), onFace(-1));
       let far = 0;
       left.forEach((a, n) => { for (const k of ['sent', 'raw', 'predicted'] as const) a[k].forEach((v, i) => { far = Math.max(far, Math.abs(v + right[n][k][i])); }); });
       expect(far).toBeLessThan(1e-9);
@@ -553,9 +685,10 @@ describe('the two balances side by side', () => {
       const c = new WaterPictureController(WEIGHTS, 'tan', value);
       c.stanceHeld = true;
       let roll = 0;
-      for (let speed = 3; speed <= 16; speed += 1) for (const depth of [...(value === 'tall' || value === 'plan' ? [0] : []), 0.06, 0.12, 0.195, 0.3, 0.45]) for (let lean = -50; lean <= 50; lean += 5) for (const twist of [-0.5, 0, 0.5]) {
+      for (let speed = 3; speed <= 16; speed += 1) for (const depth of [...(value === 'tall' || value === 'plan' || value === 'face' ? [0] : []), 0.06, 0.12, 0.195, 0.3, 0.45]) for (let lean = -50; lean <= 50; lean += 5) for (const twist of [-0.5, 0, 0.5]) {
         const name = `${value} ${speed} ${depth} ${lean} ${twist}`;
         c.reset();
+        c.waterTilt = deg(25) * Math.sin(7 * speed + lean);
         const u = c.tick([deg(lean), 0, 0, 0, 0, 0, 0, 0, 0], speed, depth, deg(lean), twist, LIMITS, Math.min(deg(12), Math.abs(deg(lean))));
         const sound = (most: number): void => {
           const { x, u: hold } = c.water.aim;
@@ -566,7 +699,7 @@ describe('the two balances side by side', () => {
           roll = Math.max(roll, Math.abs(x[0]));
         };
         expect([...u, ...c.raw, ...c.predicted].every(Number.isFinite), name).toBe(true);
-        if (c.share > 0) sound(value === 'plan' ? plannedLeanLimit(speed, depth) : waterLeanLimit(speed, depth, value === 'tall'));
+        if (c.share > 0) sound(value === 'plan' || value === 'face' ? plannedLeanLimit(speed, depth) : waterLeanLimit(speed, depth, value === 'tall'));
         // The aim by itself, past its limit.
         c.water.decide(speed, deg(lean), twist, LIMITS, [0, 0], [Number.NaN, Number.NaN]);
         sound(deg(50));
@@ -582,17 +715,22 @@ describe('the two balances side by side', () => {
     vi.resetModules();
     const page = await import('./waterPicture');
     const plans = vi.spyOn(page.PlannedWaterBalance.prototype as Any, 'reference');
-    for (const value of ['on', 'plan'] as const) {
+    const lets = vi.spyOn(page.WaterBalance.prototype as Any, 'letIn');
+    for (const value of ['on', 'plan', 'face'] as const) {
       const first = run(new WaterPictureController(WEIGHTS, 'tan', value), list);
       const c = new page.WaterPictureController(WEIGHTS, 'tan', value);
       for (let n = 0; n < 700; n += 1) c.getReady();
       expect((c.water as Any).ahead(1)).toBe(true);
-      // The planned balance has rehearsed too, after the other had.
-      expect(plans).toHaveBeenCalledTimes(value === 'plan' ? 400 : 0);
+      // The planned balance has rehearsed too, after the other had, and again with the face.
+      expect(plans).toHaveBeenCalledTimes(value === 'on' ? 0 : 400);
+      // But on the first ticks, whose tilt is none yet.
+      expect(lets.mock.calls.length > 380).toBe(value === 'face');
       expect(run(c as Any, list)).toEqual(first);
       plans.mockClear();
+      lets.mockClear();
     }
     plans.mockRestore();
+    lets.mockRestore();
   });
 
   it('`plan`: a tick whose senses aren\'t numbers costs it that tick alone, and nothing of it reaches today\'s balance', () => {
@@ -855,7 +993,7 @@ describe('the rider with the switch', () => {
     expect(on.weights).toEqual((balance({}) as Any).weights);
     expect(on.water.weights).toEqual({ ...(balance({ twistPicture: 'on' }) as Any).weights, bias: [] });
     expect((balance({ waterPicture: 'quick' }) as Any).water.weights).toEqual({ ...on.water.weights, commandScale: [0.09, 45] });
-    expect((balance({ waterPicture: 'plan' }) as Any).water.weights).toEqual(on.water.weights);
+    for (const waterPicture of ['plan', 'face'] as const) expect((balance({ waterPicture }) as Any).water.weights).toEqual(on.water.weights);
     expect(new AttachedRider(shape, { phase: 'standing', waterPicture: 'on', rider: undefined }).predictor.constructor).toBe(PredictiveController);
   });
 
@@ -865,9 +1003,34 @@ describe('the rider with the switch', () => {
     const off = ride(HIS, tall);
     expect(off.frames.length).toBeGreaterThan(60);
     for (const waterPicture of VALUES) {
-      if (waterPicture === 'tall' || waterPicture === 'plan') expect(ride({ ...HIS, waterPicture }, tall).frames).not.toEqual(off.frames);
+      if (waterPicture !== 'on' && waterPicture !== 'quick') expect(ride({ ...HIS, waterPicture }, tall).frames).not.toEqual(off.frames);
       else expect(ride({ ...HIS, waterPicture }, tall).frames).toEqual(off.frames);
       expect(ride({ ...HIS, waterPicture }, deep).frames).not.toEqual(ride(HIS, deep).frames);
+    }
+  });
+
+  it("`face`: rides `plan`'s ride on level water in every digit, and reads the water's tilt across the board on the tick itself", () => {
+    const deep = (t: number): object => ({ compress: t >= 0.2 ? 1 : 0 });
+    expect(ride({ ...HIS, waterPicture: 'face' }, deep).frames).toEqual(ride({ ...HIS, waterPicture: 'plan' }, deep).frames);
+    // A face that falls away by 12 degrees to the board's right, the world's -x while it points along +z, and one to its left.
+    for (const right of [12, -12]) {
+      const board = new BoardBody();
+      board.place(new Vector3(0, board.shape.centerOfMass.y, 0), new Quaternion(), new Vector3(0, 0, 11));
+      const rider: Any = new AttachedRider(board.shape, { phase: 'standing', ...HIS, waterPicture: 'face' });
+      board.attach(rider);
+      const tick = rider.predictor.tick.bind(rider.predictor);
+      const seen: [number, number][] = [];
+      rider.predictor.tick = (...args: unknown[]): unknown => {
+        const { heading: q, waterUp: up } = rider;
+        const y = 2 * Math.atan2(q.y, q.w);
+        seen.push([rider.predictor.waterTilt, -Math.atan2(up.x * Math.cos(y) - up.z * Math.sin(y), up.y)]);
+        return tick(...args);
+      };
+      for (let n = 0; n < 5; n += 1) board.step(STEP, new PlaneWater({ slopeX: Math.tan(deg(right)) }));
+      expect(seen.length).toBeGreaterThan(3);
+      for (const [given, now] of seen) expect(given).toBe(now);
+      // From the first tick on: the normal is this substep's, not the last step's.
+      expect(seen[0][0] / deg(1)).toBeCloseTo(right, 1);
     }
   });
 

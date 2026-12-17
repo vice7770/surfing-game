@@ -1,7 +1,7 @@
 /**
- * **The balance that knows how the water answers a rolled board** (the `?waterPicture=on|quick|tall|plan` dev switch;
- * `docs/research/stability/water-picture/BRIEF-2.md` to `BRIEF-5.md`, the evidence `docs/research/stability/recorded-sea/SEARCH.md` sections 9 to 19, 26, 29, 33 and 35,
- * and for `plan` `docs/research/stability/recorded-sea/measured/README.md` sections 8 to 21).
+ * **The balance that knows how the water answers a rolled board** (the `?waterPicture=on|quick|tall|plan|face` dev switch;
+ * `docs/research/stability/water-picture/BRIEF-2.md` to `BRIEF-6.md`, the evidence `docs/research/stability/recorded-sea/SEARCH.md` sections 9 to 19, 26, 29, 33 and 35,
+ * and for `plan` and `face` `docs/research/stability/recorded-sea/measured/README.md` sections 8 to 21 and 28).
  *
  * Two balances run side by side on every tick:
  * - **today's**, the `PredictiveController` as it ships;
@@ -33,6 +33,9 @@
  * `plan` is `tall` with another water's balance (`PlannedWaterBalance`): it leans the surfer in along a planned movement, no faster than his
  * feet can press the rail, and knows at once what he does himself. What surprises him past a margin (PAST) reaches it 0.1 s late; the part
  * inside it, so a light push, is felt at once.
+ *
+ * `face` is `plan` with the push of the face (`facePush`): on a sloping face something pushes the body back up that a picture of level water
+ * doesn't know, and a turn back toward the foam started too slowly for it. The numbers come from the rides.
  *
  * Whoever reads the controller reads today's balance, with its forecast and its command before the clamps mixed by the same
  * share. Its aim, its gains, its bias and `ahead`'s model stay today's own.
@@ -123,6 +126,37 @@ const PRESS_FREE = 0.1;
 const PRESS_FULL = 0.125;
 const PUSH_LEAST = 0.3;
 
+/**
+ * `face`: how strongly the face pushes the body back up, rad/s² a rad of the water's tilt across the board, and over how much of the board's roll
+ * on the water it goes from one side to the other, rad²: half way over at 3 degrees, its side from about 10. An empirical correction, measured on
+ * 13 waves and true on 13 others. The pushes of the two sides add up where the board lies to the low side of the face, and cancel on the high one.
+ */
+const FACE_PUSH = 6.4;
+const FACE_EASE = 0.0076;
+/** The roll the push's slope is read over, either way, rad. */
+const FACE_NUDGE = 0.01;
+/** `face`: the water's tilt reaches him SURPRISE_LATE ticks late and is carried on by its rate, rad, by this at most. The rate is followed by FACE_FOLLOW of the difference a tick, over FACE_TICKS ticks. */
+const FACE_AHEAD = 8 / DEG;
+const FACE_FOLLOW = 0.3;
+const FACE_TICKS = 3;
+/** `face`: the rounds that let the push into the aim, the least share of a round, and the least part of the push that is tried at once. */
+const LET_ROUNDS = 10;
+const LET_ROUND_LEAST = 0.2;
+const LET_LEAST = 0.1;
+/**
+ * `face`: what the face adds to the body's lean rate in one tick, rad/s, with the board rolled by `roll` and the water tilted by `tilt` across it,
+ * both rad and in the balance's signs. It is large with the board on the low side of the face, half that with the board flat on the water, small on the high rail.
+ */
+export function facePush(roll: number, tilt: number): number {
+  const rel = roll - tilt;
+  const s = rel / Math.sqrt(rel * rel + FACE_EASE);
+  return CONTROL_STEP * (-FACE_PUSH * tilt - FACE_PUSH * (Math.abs(tilt) * s));
+}
+/** How `facePush` changes with the board's roll, rad/s a rad. */
+export function facePushSlope(roll: number, tilt: number): number {
+  return (facePush(roll + FACE_NUDGE, tilt) - facePush(roll - FACE_NUDGE, tilt)) / 0.02;
+}
+
 const N = N_STATE;
 /**
  * The aim's way up from straight running: the lean goes on by at most AIM_BY, rad, and by half as much where that place can't be
@@ -172,8 +206,8 @@ const AHEAD = AHEAD_DEPTHS.flatMap((d) => AHEAD_SPEEDS.flatMap((v) => AHEAD_RAIL
 const AHEAD_A_STEP = 1;
 const REHEARSALS = 400;
 const REHEARSALS_A_STEP = 4;
-/** The ticks rehearsed on this page so far, the planned balance's apart: it runs code the other never reaches. */
-const rehearsed = { water: 0, planned: 0 };
+/** The ticks rehearsed on this page so far, each kind's apart: the planned balance runs code the water's never reaches, and with the face more still. */
+const rehearsed = { water: 0, planned: 0, face: 0 };
 
 /** The steady turn's own equations (`steadyTurn`): the states it leaves free and the two commands, a column each. */
 const FREE = [0, 4, 5, 7, 8, 9];
@@ -199,6 +233,11 @@ const innovation = new Float64Array(N_SENSE);
 const next = new Float64Array(N);
 const from = new Float64Array(N);
 const turn = { x: new Float64Array(N), u: new Float64Array(2) };
+/** `letIn`'s own: the place a round starts from, the steady turn there, the place it tries next and the turn there. */
+const place0 = new Float64Array(N);
+const turn0 = { x: new Float64Array(N), u: new Float64Array(2) };
+const place1 = new Float64Array(N);
+const turn1 = { x: new Float64Array(N), u: new Float64Array(2) };
 /** The plan's quick gains, and what a surprise still hidden from him has done by now. */
 const quick = new Float64Array(2 * N);
 const hidden = new Float64Array(N);
@@ -275,6 +314,12 @@ function steadyInto(x: Float64Array, u: Float64Array, bank: number, twist: numbe
   u[0] = z[6];
   u[1] = z[7];
 }
+/** The most any of the ten states differs by. */
+function apart(a: Float64Array, b: Float64Array): number {
+  let off = 0;
+  for (let i = 0; i < N; i += 1) off = Math.max(off, Math.abs(a[i] - b[i]));
+  return off;
+}
 /** The picture's model into `phi`, with the law's slope added when it is given. */
 function model(bent: boolean): void {
   for (let i = 0; i < N * N; i += 1) phi[i] = design[PHI + i];
@@ -303,6 +348,8 @@ export class WaterBalance {
   protected speed = 0;
   private depth = 0;
   private rail = 0;
+  /** The tilt of the water across the board whose push is in the picture, rad, the balance's sign. 0, and so no push, but with `face`. */
+  protected tilt = 0;
 
   constructor(readonly weights: DesignWeights) {
     if (weights.bias.length > 0) throw new Error('waterPicture: the water\'s balance learns no bias');
@@ -418,6 +465,11 @@ export class WaterBalance {
     this.rail = rail;
     waterLawAt(speed, depth, law);
   }
+  /** What the picture leaves out over one tick at a state, into `miss`: the law's part, and with it the face's push on the lean's rate. */
+  protected left(x: ArrayLike<number>, speed: number): void {
+    waterMiss(law, x, speed, miss);
+    if (this.tilt !== 0) miss[1] += facePush(x[0], this.tilt);
+  }
   /** The filter's step, with the senses and the command of `late` ticks ago. */
   protected filter(sense: readonly number[], speed: number): void {
     const t = this.table();
@@ -430,7 +482,7 @@ export class WaterBalance {
     const old = this.commands.length > late ? this.commands[this.commands.length - 1 - late] : undefined;
     const u0 = old ? old[0] : 0;
     const u1 = old ? old[1] : 0;
-    waterMiss(law, e, speed, miss);
+    this.left(e, speed);
     for (let i = 0; i < N; i += 1) {
       const g0 = design[GAMMA + i * 2];
       const g1 = design[GAMMA + i * 2 + 1];
@@ -456,8 +508,10 @@ export class WaterBalance {
     for (let i = 0; i < N * 2; i += 1) gamma[i] = design[GAMMA + i];
     this.forecast(speed);
     this.aimAt(speed, bank, twist);
-    // The gains for the picture with the law's slope at the aim; the picture's own if the rule has no answer there.
+    if (this.tilt !== 0 && Math.abs(bank) > 1e-6) this.letIn(speed, twist);
+    // The gains for the picture with the law's slope at the aim, and the push's; the picture's own if the rule has no answer there.
     waterSlope(law, this.aim.x, speed, slope, miss);
+    if (this.tilt !== 0) slope[N] += facePushSlope(this.aim.x[0], this.tilt);
     model(true);
     if (!flatGains(phi, gamma, this.stateCost, this.commandCost, made)) this.smoothed(speed, this.depth, this.rail, made, true);
     const to = this.reference(speed, bank, limits);
@@ -495,7 +549,7 @@ export class WaterBalance {
       const c = this.commands.length >= late - k ? this.commands[this.commands.length - (late - k)] : undefined;
       const u0 = c ? c[0] : 0;
       const u1 = c ? c[1] : 0;
-      waterMiss(law, x, speed, miss);
+      this.left(x, speed);
       for (let i = 0; i < N; i += 1) {
         let s = gamma[i * 2] * u0 + gamma[i * 2 + 1] * u1;
         for (let j = 0; j < N; j += 1) s += design[PHI + i * N + j] * x[j];
@@ -556,10 +610,67 @@ export class WaterBalance {
       } else by /= 2;
     }
   }
+
+  /**
+   * `face`: the push let into the aim that `aimAt` found on level water, **at that aim's own lean**: only the roll, the place on the deck and the two
+   * commands answer to it. All of the push if that settles, or else by halves, and as much of it as settles with the board's slide under AIM_SLIP. A round that
+   * brings the turn no nearer is taken half as far, since the push changes sides where the board lies flat on the water, and whole rounds jump to and
+   * fro over that place.
+   * Found in one with the lean, the aim went past the lean the law still has a steady turn at (standing tall at 12 m/s, 12 rides of 32 fell) or stuck at half of it.
+   */
+  private letIn(speed: number, twist: number): void {
+    const { x, u } = this.aim;
+    // Nothing to let in leaves the aim as it is, digit for digit.
+    if (facePush(x[0], this.tilt) === 0) return;
+    const lean = x[2];
+    const [y, t, z, s] = [place0, turn0, place1, turn1];
+    let within = 0;
+    let by = 1;
+    while (within < 1 && by > LET_LEAST) {
+      const f = Math.min(1, within + by);
+      y.set(x);
+      this.turnWith(y, f, speed, lean, twist, t);
+      let off = apart(t.x, y);
+      for (let k = 0; k < LET_ROUNDS && off > AIM_STOP; k += 1) {
+        let w = 1;
+        z.set(t.x);
+        this.turnWith(z, f, speed, lean, twist, s);
+        let o = apart(s.x, z);
+        while (o >= off && w > LET_ROUND_LEAST) {
+          w /= 2;
+          for (let i = 0; i < N; i += 1) z[i] = y[i] + w * (t.x[i] - y[i]);
+          this.turnWith(z, f, speed, lean, twist, s);
+          o = apart(s.x, z);
+        }
+        y.set(z);
+        t.x.set(s.x);
+        t.u.set(s.u);
+        off = o;
+      }
+      if (off < AIM_SETTLED && Math.abs(t.x[5]) < AIM_SLIP) {
+        x.set(t.x);
+        u.set(t.u);
+        within = f;
+      } else by /= 2;
+    }
+  }
+  /** The steady turn at a lean of the picture with the law, and `share` of the push, bent at the state `y`, into `out`. */
+  private turnWith(y: Float64Array, share: number, speed: number, lean: number, twist: number, out: { x: Float64Array; u: Float64Array }): void {
+    waterSlope(law, y, speed, slope, miss, true);
+    miss[1] += share * facePush(y[0], this.tilt);
+    slope[N] += share * facePushSlope(y[0], this.tilt);
+    model(true);
+    for (let q = 0; q < 4; q += 1) {
+      let s = miss[q];
+      for (let j = 0; j < N; j += 1) s -= slope[q * N + j] * y[j];
+      drive[q] = s;
+    }
+    steadyInto(out.x, out.u, lean, twist);
+  }
 }
 
 /**
- * The water's balance with a planned way into the lean (`?waterPicture=plan`). What it changes:
+ * The water's balance with a planned way into the lean (`?waterPicture=plan`, and `=face` with the push of the face). What it changes:
  * - **The senses come at once, except the surprises.** What a tick did past the picture's word for it, and past PAST, reaches him
  *   SURPRISE_LATE ticks later: until then the picture carries it on, and it is taken off his senses (`surprise`).
  * - **The estimate is the senses' own.** Seven of the ten states are read off them, the two muscles' lags are followed from the commands that were
@@ -569,6 +680,8 @@ export class WaterBalance {
  *   does differently from it.
  * - **His feet.** The body went into the lean faster than the feet could press the rail, his weight reached the edge of his soles and the
  *   board stayed behind. So the plan goes no deeper while his weight presses near that edge, as he felt it 0.1 s ago.
+ * - **The face, with `face` alone.** Told the water's tilt across the board (`sloped`), it has the face's push (`facePush`) in the filter's step, the plan's run,
+ *   the word, the gains and the aim (`letIn`). Never told one, it has none, and every number is `plan`'s.
  */
 export class PlannedWaterBalance extends WaterBalance {
   /** The plan's place: the ten states it wants on this tick. Undefined while there is none. */
@@ -582,6 +695,9 @@ export class PlannedWaterBalance extends WaterBalance {
   private readonly lags = [0, 0];
   /** Where his weight pressed, m, and how hard, body weights, oldest first. */
   private readonly feet: [number, number][] = [];
+  /** `face`: the water's tilts across the board, oldest first, rad, and how fast the one that has reached him changes, rad/s. */
+  private readonly tilts: number[] = [];
+  private tiltRate = 0;
   /** The tick's senses as they came in. */
   private now: readonly number[] = [];
   private readonly quickCost: number[];
@@ -603,6 +719,9 @@ export class PlannedWaterBalance extends WaterBalance {
     this.lost = false;
     this.go = 1;
     this.feet.length = 0;
+    this.tilts.length = 0;
+    this.tiltRate = 0;
+    this.tilt = 0;
   }
   /** The estimate, the command, the plan, the surprises and the word from the start again. */
   private again(): void {
@@ -623,6 +742,22 @@ export class PlannedWaterBalance extends WaterBalance {
   pressed(place: number, push: number): void {
     this.feet.push([place, push]);
     if (this.feet.length > SURPRISE_LATE + 1) this.feet.shift();
+  }
+
+  /**
+   * `face`: the water's tilt across the board now, rad, the balance's sign; on every tick, before `feel`. What he goes by is the tilt of SURPRISE_LATE ticks
+   * ago, carried on by its rate, by FACE_AHEAD at most. A tilt that isn't a number counts as none.
+   */
+  sloped(tilt: number): void {
+    const { tilts } = this;
+    const now = Number.isFinite(tilt) ? tilt : 0;
+    const keep = SURPRISE_LATE + 2 * FACE_TICKS;
+    while (tilts.length < keep - 1) tilts.push(now);
+    tilts.push(now);
+    if (tilts.length > keep) tilts.shift();
+    const a = tilts.length - 1 - SURPRISE_LATE;
+    this.tiltRate += FACE_FOLLOW * ((tilts[a] - tilts[a - FACE_TICKS]) / (FACE_TICKS * CONTROL_STEP) - this.tiltRate);
+    this.tilt = tilts[a] + Math.max(-FACE_AHEAD, Math.min(FACE_AHEAD, this.tiltRate * CONTROL_STEP * SURPRISE_LATE));
   }
 
   override feel(sense: readonly number[], speed: number, depth: number, rail: number): void {
@@ -691,7 +826,7 @@ export class PlannedWaterBalance extends WaterBalance {
   }
   /** One tick on from a state by the picture and its law, with two commands, into `out`. */
   private onward(x: ArrayLike<number>, u0: number, u1: number, speed: number, out: Float64Array): void {
-    waterMiss(law, x, speed, miss);
+    this.left(x, speed);
     for (let i = 0; i < N; i += 1) {
       let s = design[GAMMA + i * 2] * u0 + design[GAMMA + i * 2 + 1] * u1;
       for (let q = 0; q < 4; q += 1) if (LAW_STATES[q] === i) s += miss[q];
@@ -762,6 +897,8 @@ export class WaterPictureController extends PredictiveController {
   /** `plan`: where his weight pressed on the deck over the step before, m toward the rider's +x, and how hard, body weights; the rider sets them too. */
   pressPlace = 0;
   pressPush = 1;
+  /** `face`: the tilt of the water across the board now, rad, the balance's sign (+ with the board's right side down); the rider sets it right before each tick. */
+  waterTilt = 0;
   /** The water's share of the last tick's command, 0–1. */
   share = 0;
   /** A stance is held, or the body is still on its way up from one. */
@@ -779,7 +916,7 @@ export class WaterPictureController extends PredictiveController {
   private round = 0;
   private quiet = 0;
   private inside = 0;
-  /** `plan`: the same balance as `water`, and the last speeds through the water, oldest first, m/s. */
+  /** `plan` and `face`: the same balance as `water`, and the last speeds through the water, oldest first, m/s. */
   private readonly planner?: PlannedWaterBalance;
   private readonly speeds: number[] = [];
   /** A balance like the water's that no rider has, for `getReady`. */
@@ -788,12 +925,12 @@ export class WaterPictureController extends PredictiveController {
   /**
    * `weights` are today's balance's own (`undefined` for the default), `value` the switch's, and `legDamp` the braced legs' damping share when the rider has one (`DesignWeights.twistLegDamp`).
    */
-  constructor(weights: DesignWeights | undefined, turn: 'linear' | 'tan', private readonly value: 'on' | 'quick' | 'tall' | 'plan', legDamp = 0) {
+  constructor(weights: DesignWeights | undefined, turn: 'linear' | 'tan', private readonly value: 'on' | 'quick' | 'tall' | 'plan' | 'face', legDamp = 0) {
     super(weights, turn);
     const own = weights ?? DEFAULT_WEIGHTS;
     for (const k of NOT_WITH) if (own[k]) throw new Error(`waterPicture: the balance has ${k} on`);
     const its: DesignWeights = { ...own, twistLegs: 'braced', bias: [], ...(value === 'quick' ? { commandScale: [...QUICK_COMMAND_SCALE] } : {}), ...(legDamp > 0 ? { twistLegDamp: legDamp } : {}) };
-    if (value === 'plan') this.planner = new PlannedWaterBalance(its);
+    if (value === 'plan' || value === 'face') this.planner = new PlannedWaterBalance(its);
     this.water = this.planner ?? new WaterBalance(its);
   }
 
@@ -844,7 +981,7 @@ export class WaterPictureController extends PredictiveController {
    * on, so that the browser has the code ready. It changes no number of any ride. Once all is ready it does nothing.
    */
   getReady(): void {
-    const kind = this.planner ? 'planned' : 'water';
+    const kind = this.value === 'face' ? 'face' : this.planner ? 'planned' : 'water';
     if (!this.water.ahead(AHEAD_A_STEP) || rehearsed[kind] >= REHEARSALS) return;
     const trial = (this.rehearsal ??= this.planner ? new PlannedWaterBalance(this.water.weights) : new WaterBalance(this.water.weights));
     for (let n = 0; n < REHEARSALS_A_STEP; n += 1) {
@@ -852,6 +989,7 @@ export class WaterPictureController extends PredictiveController {
       rehearsed[kind] += 1;
       const lean = 0.7 * Math.sin(2 * t);
       const speed = 9 + 2 * Math.sin(t);
+      if (kind === 'face') (trial as PlannedWaterBalance).sloped(0.3 * Math.sin(1.3 * t));
       trial.feel([lean, 1.4 * Math.cos(2 * t), lean, 0, 0, 0, 0, 0, 0], speed, 0.2 + 0.1 * Math.sin(3 * t), Math.min(0.2, Math.abs(lean)));
       trial.decide(speed, lean, 0, { ankle: 0.25, twist: 40 }, [0, 0], [Number.NaN, Number.NaN]);
       trial.told(trial.sent[0], trial.sent[1]);
@@ -878,6 +1016,7 @@ export class WaterPictureController extends PredictiveController {
     const { water, planner } = this;
     const v = planner ? this.speedFelt(speed) : speed;
     if (planner) planner.pressed(this.pressPlace, this.pressPush);
+    if (planner && this.value === 'face') planner.sloped(this.waterTilt);
     water.feel(sense, v, depth, rail);
     const cap = planner ? plannedLeanLimit(v, depth) : waterLeanLimit(v, depth, this.value === 'tall');
     const bank = Math.max(-cap, Math.min(cap, bankAsked));

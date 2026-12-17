@@ -3119,9 +3119,11 @@ function organicMode(): void {
       // `cp`: where the weight presses on the deck, m off the board's middle line toward the side he leans to, and how near the feet are to their edge, their grip or a lift (1 none, 0 there).
       x.cp?.push([r(rd.contact.centreOfPressure.x * (rd.bank.angle >= 0 ? 1 : -1), 3), r(rd.rawMargin, 2)]);
       // `aim`: the lean the bench's balance aims at, the one its plan is at, and the face's tilt across the board, deg, in the sign of `b` (empty while today's balance rides).
-      const shown = (rd.learner as Any)?.shown as number[] | undefined;
+      // With the game's own planned balance (`?waterPicture=plan|face`) the same three are read off it, while a lean is asked or a plan runs.
+      const game = rd.waterBalance?.water as Any, asks = game?.held && (game.at || Math.abs(rd.leanAsked) > 1e-6);
+      const shown = asks ? [game.aim.x[2], game.held.x[2], game.tilt ?? 0] : ((rd.learner as Any)?.shown as number[] | undefined);
       x.aim?.push(shown ? shown.map((z) => r(-z * DEG, 1)) : []);
-      if (shown) (rd.learner as Any).shown = undefined;
+      if (shown && !asks) (rd.learner as Any).shown = undefined;
     }
     if (x.bk) {
       // `BACKROW=on`: how much of the weight is on the back foot (0 the front foot, 1 the back), the centre fin's angle to the water past it, the nose against the board's way through the water, that way itself on `h`'s scale, the yaw rate, deg/s, and the nose's height, deg.

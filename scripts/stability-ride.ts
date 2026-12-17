@@ -256,7 +256,7 @@ const RIDER_KEYS = [
   'fastRail',
   // Both stances held, the deeper one counts (`?bothHeld=deeper`).
   'bothHeld',
-  // The balance that knows the water (`?waterPicture=on|quick|tall|plan`).
+  // The balance that knows the water (`?waterPicture=on|quick|tall|plan|face`).
   'waterPicture',
   // The slower rise after the pop-up (`?standRise=slow|gentle`), the knees that let go with Compress (`?kneeEnd=release`), and a balance that
   // doesn't bend them by itself (`?balanceKnees=off`).
