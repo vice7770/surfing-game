@@ -663,7 +663,7 @@ import { untold } from './told';
 import { Pulses, type PulsePlan } from './pulse';
 import { forkOf } from './fork';
 import { Seen } from './seen';
-import { AT as PRESS_AT, at as pressAt, pressButton, pressOn, pressRide, pressRow, pressStick, pressZero, type Press, type PressRide } from './press';
+import { AT as PRESS_AT, at as pressAt, pressButton, pressOn, pressRide, pressRow, pressImpulse, useBodyCurve, pressStick, pressZero, type Press, type PressRide } from './press';
 import { SURFER1_HEIGHT, behindFrame, behindLean, bodyMeasures, bodyRig, type BodyRig } from '../carve-falls/body-measure';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -872,6 +872,7 @@ function waterUnder(session: Any, water: Any): Record<string, unknown> {
 
 /** `PRESS=<file.json>` (header, 24): the presses every ride of the surf drive is copied for at its order to turn back; `PRESS_ROWS=on` keeps the copies' own rows too. */
 const PRESSES = process.env.PRESS ? JSON.parse(readFileSync(process.env.PRESS, 'utf8')) as Press[] : undefined, PRESS_ROWS = process.env.PRESS_ROWS === 'on';
+if (PRESSES) { BoardBodyClass.yawLedger = BoardBodyClass.yawLedgerClosed = BoardBodyClass.pitchLedger = true; }
 const TURN_TRIM = Number(process.env.TURN_TRIM ?? 0), AFTER_ORDER = Number(process.env.AFTER_ORDER ?? 0), orders = new WeakMap<object, { at: number; side: number }>();
 // Clip 48's presses on the cutback of the surf drive (header, 19).
 /** Header, 21: the time Compress takes from Crouch's depth when it is pressed in a lean, s (none: at once), the lean it counts from, deg, and the share reached for each ride. */
@@ -3243,6 +3244,13 @@ function organicMode(): void {
   const pulses = PULSE && RIDE_SEA ? new Pulses(PULSE, STEP, [water, sim, sim.solver, config]) : undefined;
   // 3.8o amendment A1: each rider's own lean pace, read once before the knob first writes it.
   const basePace = new WeakMap<object, number>();
+  const samplePress = (press: PressRide, session: RideSession, since: number, frame: WaveFrame): void => {
+    // Read diagnostics independently of the replay boundary counter used to stop a ride.
+    const p = session.board.centerOfMass, w = physical.sampleAt(p.x, p.y, p.z, placeSample);
+    const fins = finRow(session, physical)!.f as number[][];
+    pressRow(press, session, since, { x: w.flowX, y: w.flowY, z: w.flowZ }, Math.atan2(frame.directionX, frame.directionZ),
+      (session.rider as Any).balanceReserve, frame.valid ? frame.aheadOfCrest : Number.NaN, fins);
+  };
   const stepRider = (rider: Rider, t: number, trial: Trial): void => {
     const { session } = rider;
     const board = session.board;
@@ -3462,7 +3470,17 @@ function organicMode(): void {
         }
       }
     }
-    session.step(STEP, water, input);
+    if (rider.press) {
+      const p = rider.press;
+      const elapsed = Math.round((since - p.from) / STEP - 1) * STEP;
+      p.gain = p.press.fins ? pressAt(p.press.fins, elapsed) : 1;
+      WOBBLE.fins = p.gain;
+      try { session.step(STEP, water, input); }
+      finally { WOBBLE.fins = 1; }
+      if (elapsed >= pressZero(p) - 1e-9) pressImpulse(p, board, STEP);
+      const rd = session.rider as Any;
+      if (!rd.attached) p.fall = { test: rd.fallTest, ...rd.balanceLimits };
+    } else session.step(STEP, water, input);
     if (foot) footLook(foot, session);
     // What the balance took for the ten and what they were (`curved.told.log`): now, and at the moment its senses were read; then its gains, aim and command.
     if (toldAs?.log && learner?.now && standing) { const z = (v: number[]): number[] => v.map((q) => (q === 0 ? 0 : Number(q.toPrecision(4)))); emitTo(rider.v, { kind: 'true', ...(toldAs.log === 'water' ? { w: waterUnder(session, water) } : {}), load: r(session.rider.legLoad, 0), script: rider.script.name, wave: trial.index, t: r(since + TURN_AT), v: r(Math.hypot(session.board.velocity.x, session.board.velocity.z), 2), x: z(learner.now[0]), xh: z(learner.now[1]), ...(learner.then ? { x6: z(learner.then[0]), e6: z(learner.then[1]) } : {}), k: learner.used.k.map(z), ax: z(learner.used.x), au: z(learner.used.u), u: z(learner.used.sent), at: z(learner.used.at) }); learner.now = undefined; }
@@ -3494,7 +3512,7 @@ function organicMode(): void {
       if (rider.standAt !== undefined && attached && session.phase === 'standing') {
         if (!rider.press || PRESS_ROWS) slimStep(rider, steer, frame);
         if (seen && rider.press) seen.after(rider.press, session, t - rider.standAt - rider.press.from, () => ({ id: rider.press!.press.id, script: rider.script.name, wave: trial.index }), (row) => emitTo(rider.v, row));
-        if (rider.press) { const p = session.board.centerOfMass, w = water.sampleAt(p.x, p.y, p.z, placeSample); pressRow(rider.press, session, t - rider.standAt, { x: w.flowX, y: w.flowY, z: w.flowZ }, Math.atan2(frame.directionX, frame.directionZ), (session.rider as Any).balanceReserve, frame.valid ? frame.aheadOfCrest : Number.NaN); }
+        if (rider.press) samplePress(rider.press, session, t - rider.standAt, frame);
       }
     } else if (rider.standAt !== undefined && (attached || rider.fellAt === undefined)) {
       emit({ kind: 'f', script: rider.script.name, wave: trial.index, t: r(t), tS: r(t - rider.standAt), ...frameRow(session, water, input as unknown as Record<string, unknown>) });
@@ -3765,6 +3783,9 @@ function organicMode(): void {
       for (const press of PRESSES!) {
         const session = forkOf(rider.session, [water, sim, sim.solver, config, rider.session.board.shape]);
         const copy: Rider = { ...rider, session, gauge: forkOf(rider.gauge, [water, sim, sim.solver, config, rider.session.board.shape]), press: pressRide(press, t - rider.standAt, -U.dir) };
+        if (press.body) useBodyCurve(session.rider);
+        // The parent has just stepped. Capture the common fork before any copy can act.
+        samplePress(copy.press!, session, t - rider.standAt, (rider.gauge as Any).frame);
         ustates.set(session, { ...U });
         trial.riders.push(copy);
       }
@@ -3875,7 +3896,7 @@ function organicMode(): void {
     const slim = slims.get(rider);
     const watched = footWatches.get(rider);
     if (watched) emitTo(rider.v, { kind: 'footwatch', ...(rider.press ? { id: rider.press.press.id } : {}), script: rider.script.name, wave: trial.index, pressed: watched.pressed, on: watched.on, far: r(watched.far, 4), bad: watched.bad, left: watched.left, past: r(watched.past, 3), over: r(watched.over, 3), jump: r(watched.jump, 4), fell: rider.fellAt === undefined || rider.standAt === undefined ? null : r(rider.fellAt - rider.standAt, 3), cause: rider.cause ?? null });
-    if (rider.press) emitTo(rider.v, { kind: 'press', id: rider.press.press.id, script: rider.script.name, wave: trial.index, from: r(rider.press.from, 3), side: rider.press.side, fell: r(rider.press.fell ?? undefined, 3), cause: rider.cause ?? null, rows: rider.press.rows });
+    if (rider.press) emitTo(rider.v, { kind: 'press', id: rider.press.press.id, script: rider.script.name, wave: trial.index, from: r(rider.press.from, 3), side: rider.press.side, fell: r(rider.press.fell ?? undefined, 3), cause: rider.cause ?? null, rows: rider.press.rows, trace: rider.press.trace, fall: rider.press.fall });
     if (slim) emitTo(rider.v, { kind: 'ride', ...(rider.press ? { press: rider.press.press.id } : {}), script: rider.script.name, wave: trial.index, ...(LENSROW ? { nearK: (rider as Any).nearK ?? null, lineK: (rider as Any).lineK ?? null } : {}), ...slim });
     if (!rider.press) emitTo(rider.v, {
       kind: 'summary', mode: 'organic', swell: SWELL, seed: SEED, script: rider.script.name, wave: trial.index, placed: r(trial.placed), cue: r(rider.cueAt), pop: r(rider.popAt), stand: r(rider.standAt),

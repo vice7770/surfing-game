@@ -6,6 +6,7 @@
  * The rider has to be of the game's own classes (`?waterPicture=plan`), because a function of its own can't be copied.
  *
  * One press: `id`, and any of these curves, [[s, value], …], straight lines between the points, the first value before the first point and 0 after the last:
+ *  - `fins` share of fin force and damping, sampled at the start of each copy step (absent: 1; extend the curve through the ride)
  *  - `an`   added to the ankle's command, rad (+ leans him toward the side the stick asks for)
  *  - `tw`   the trunk's twist, N·m (+ turns the board toward that side, his shoulders the other way); added to the balance's own, or in its place for `hold` seconds from `holdFrom` (0) on
  *  - `cop`  where he presses, shifted along the board, m (− toward the back foot; the feet are 0.315 m before and behind the middle)
@@ -43,7 +44,7 @@ type Any = any;
 const D = 180 / Math.PI;
 export type Curve = [number, number][];
 export interface Press {
-  id: string; an?: Curve; tw?: Curve; hold?: number; holdFrom?: number; cop?: Curve; body?: Curve; over?: number; hip?: Curve; rest?: Curve; ease?: Curve; quick?: Curve; loose?: number[]; looseFor?: number; know?: number; lean?: Curve; legs?: Curve; crouch?: Curve; snap?: Curve; pump?: number; trim?: Curve; foot?: Foot; button?: [number, number] | [number, number][]; until?: number; wait?: number;
+  id: string; fins?: Curve; an?: Curve; tw?: Curve; hold?: number; holdFrom?: number; cop?: Curve; body?: Curve; over?: number; hip?: Curve; rest?: Curve; ease?: Curve; quick?: Curve; loose?: number[]; looseFor?: number; know?: number; lean?: Curve; legs?: Curve; crouch?: Curve; snap?: Curve; pump?: number; trim?: Curve; foot?: Foot; button?: [number, number] | [number, number][]; until?: number; wait?: number;
 }
 export const AT = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.2, 1.5, 2, 2.5];
 /**
@@ -53,7 +54,10 @@ export const AT = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.2, 1.5, 
  * `own` the way his body goes over the ground, on `h`'s scale, and `vb` how fast, m/s; `up` the nose above level, deg;
  * what the next balance has in mind, on `b`'s and `tw`'s scales: `aim` the lean of the steady turn it goes for and `plan` the lean its plan wants now, deg, `ank` and `twi` the commands it sends, deg and N·m; `ahead` how far the board is ahead of the crest, m (null with no crest).
  */
-export const COLUMNS = ['h', 'way', 'through', 'v', 'b', 'r', 'q', 'fin', 'back', 'body', 'tw', 'fold', 'load', 'own', 'vb', 'up', 'aim', 'plan', 'ank', 'twi', 'ahead'] as const;
+// World-up angular impulses from the order, N m s, positive toward the requested turn.
+// Other water includes bed contact. Gyro is separate. Rider is the closed residual, including coupling inertia.
+export const IMPULSE = ['jFin', 'jPressure', 'jRails', 'jBuoy', 'jAdded', 'jOther', 'jGyro', 'jRider', 'jBoard'] as const;
+export const COLUMNS = ['h', 'way', 'through', 'v', 'b', 'r', 'q', 'fin', 'back', 'body', 'tw', 'fold', 'load', 'own', 'vb', 'up', 'aim', 'plan', 'ank', 'twi', 'ahead', ...IMPULSE] as const;
 const LOOK = 0.2;
 /** How far the middle of his feet is behind the board's centre of mass, m. */
 const FEET_MIDDLE = 0.244;
@@ -79,8 +83,15 @@ export const smooth = (c: Curve | undefined, t: number): [number, number] => {
 export interface Foot { at?: number; hold: number; far?: number; free?: number; pace?: number; over?: number; calm?: number; back?: number; late?: number; know?: number; loose?: number; fast?: number; out?: number; lean?: number; bent?: [number, number]; home?: boolean | 'leaning'; most?: number; stay?: boolean; turn?: number; turnOnly?: boolean; nose?: [number, number]; lead?: number; quick?: number; least?: number }
 /** The weight's move under `foot`: whether it has begun, whether the stick has been over in it, how much of it he makes, when it began, when the action was last on, where it is, m (− back), its pace and its push, where it goes, since when and for how long, and the polynomial that takes it there. */
 interface Shift { up?: number; rise?: number; went: boolean; turned: boolean; share: number; began: number; last: number; x: number; v: number; a: number; goal: number; from: number; takes: number; c: number[] }
-export interface PressRide { press: Press; from: number; side: number; gone: boolean; rows: (number[] | null)[]; next: number; fell: number | null; moves?: number; stick: number; shift: Shift }
-export const pressRide = (press: Press, from: number, side: number): PressRide => ({ press, from, side, gone: false, rows: [], next: 0, fell: null, stick: 0, shift: { went: false, turned: false, share: 1, began: 0, last: -1, x: 0, v: 0, a: 0, goal: 0, from: 0, takes: 0, c: [] } });
+// Every standing frame, including the fork. World angles (+ toward the new side) in degrees.
+// Side forces (N) include cos(pitch), i.e. moment per metre along the board. Pair moments
+// (N m) shift the board's world-up moment to the combined horizontal mass centre at step end.
+// Hull = all water except fins and bed. liftAt is pressure's deck-normal centre from the tail (m).
+export const TRACE = ['noseWorld', 'ownWorld', 'fin', 'q', 'margin', 'grip', 'knee', 'posture', 'flight',
+  'body', 'goPlace', 'active', 'boardAt', 'liftAt', 'pressureSide', 'pressurePair', 'hullSide', 'hullPair',
+  'localFin', 'wetL', 'wetR', 'wetC', 'airL', 'airR', 'airC', 'gain', ...IMPULSE, 'patchSide', 'patchFirst', 'patchAbs', 'railSide', 'patchError'] as const;
+export interface PressRide { j: number[]; trace: number[][]; gain: number; fall?: Any; press: Press; from: number; side: number; gone: boolean; rows: (number[] | null)[]; next: number; fell: number | null; moves?: number; stick: number; shift: Shift }
+export const pressRide = (press: Press, from: number, side: number): PressRide => ({ j: IMPULSE.map(() => 0), trace: [], gain: 1, press, from, side, gone: false, rows: [], next: 0, fell: null, stick: 0, shift: { went: false, turned: false, share: 1, began: 0, last: -1, x: 0, v: 0, a: 0, goal: 0, from: 0, takes: 0, c: [] } });
 
 const fwd = new Vector3(), right = new Vector3(), face = new Vector3(), turn = new Quaternion();
 
@@ -173,11 +184,29 @@ export function pressOn(p: PressRide, session: Any, since: number, water?: { slo
   rd.pressLean = q.lean && t >= (q.wait ?? 0) - 1e-9 && t <= q.lean[q.lean.length - 1][0] ? (s * at(q.lean, t)) / D : foot && q.foot!.lean !== undefined && p.stick !== 0 ? (p.stick * q.foot!.lean) / D : undefined;
 }
 
+/** Otherwise the game button writes over the bench body curve in beginStep, even with the button up.
+ * Keep its timing and balance behaviour. Only replace the target and pace on this copy. */
+export function useBodyCurve(rd: Any): void {
+  if (!rd.press) return;
+  const step = rd.backFootStep;
+  rd.backFootStep = function (...args: Any[]) {
+    const { goPlace, goPace } = this.standingBody;
+    step.apply(this, args);
+    this.standingBody.goPlace = goPlace;
+    this.standingBody.goPace = goPace;
+  };
+}
+
+export function pressImpulse(p: PressRide, board: Any, dt: number): void {
+  const y = board.yaw;
+  const torque = [y.fins, y.pressure, y.rails, y.buoyancy, y.addedMass, y.radiation + y.friction + y.bed + y.froth + y.suction, y.gyro, y.rider, y.total];
+  for (let i = 0; i < torque.length; ++i) p.j[i] += p.side * dt * torque[i];
+}
+
 /** After a step: the row of the time just reached, if one is due. `flow` the water's own speed under the board, `waveWay` the waves' way, rad. */
-export function pressRow(p: PressRide, session: Any, since: number, flow: { x: number; y: number; z: number }, waveWay: number, reserve: number, ahead: number): void {
+export function pressRow(p: PressRide, session: Any, since: number, flow: { x: number; y: number; z: number }, waveWay: number, reserve: number, ahead: number, fins: number[][]): void {
   const t = since - p.from - pressZero(p);
-  if (p.next >= AT.length || t < AT[p.next] - 1e-6) return;
-  p.next += 1;
+  if (t < -1e-6) return;
   const rd = session.rider, b = session.board, s = p.side, wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
   const side = (a: number): number => -s * wrap(a - waveWay) * D;
   fwd.set(0, 0, 1).applyQuaternion(b.orientation);
@@ -190,7 +219,35 @@ export function pressRow(p: PressRide, session: Any, since: number, flow: { x: n
   const body = L / 2 + c.z + ((rd.position as Vector3).x - b.centerOfMass.x) * fwd.x + ((rd.position as Vector3).y - b.centerOfMass.y) * fwd.y + ((rd.position as Vector3).z - b.centerOfMass.z) * fwd.z;
   const across = right.set(1, 0, 0).applyQuaternion(rd.heading), up = face.set(0, 1, 0).applyQuaternion(o), roll = Math.atan2(up.dot(across), up.y) * D;
   const w0 = rd.predictor.water, f = rd.contact.force as Vector3, g = rd.velocity as Vector3, flat = Math.hypot(v.x - flow.x, v.z - flow.z);
+  const limits = rd.balanceLimits, y = b.yaw, F = b.forces;
+  const share = rd.mass / (rd.mass + b.mass);
+  const dx = share * (rd.position.x - b.centerOfMass.x), dz = share * (rd.position.z - b.centerOfMass.z);
+  const push = (x: number, z: number, moment: number) => [s * (fwd.z * x - fwd.x * z), s * (moment - dz * x + dx * z)];
+  let x = 0, z = 0, moment = 0;
+  for (const k of ['pressure', 'buoyancy', 'addedMass', 'radiation', 'friction', 'froth', 'suction', 'rails']) {
+    x += F[k].x; z += F[k].z; moment += y[k];
+  }
+  // Step impulses by hull patch, projected onto the horizontal across-heading at step end.
+  // The station (m from tail) belongs to the patch and is fixed in the board. Keep the
+  // signed sum, its first moment and the sum of magnitudes so cancellations are visible.
+  // The same cos(pitch) factor as hullSide cancels in patchFirst / patchSide.
+  let patchSide = 0, patchFirst = 0, patchAbs = 0;
+  for (let k = 0; k < b.alongBoard.length; ++k) {
+    const j = s * (fwd.z * b.reaction[3 * k] - fwd.x * b.reaction[3 * k + 2]);
+    patchSide += j;
+    patchFirst += j * (L / 2 + b.alongBoard[k]);
+    patchAbs += Math.abs(j);
+  }
+  const railSide = push(F.rails.x, F.rails.z, y.rails)[0];
+  const patchError = patchSide / b.stepSpan + railSide - push(x, z, moment)[0];
+  p.trace.push([s * heading * D, s * Math.atan2(g.x, g.z) * D, -s * fin, reserve,
+    limits.margin, limits.grip, limits.knee, limits.posture, limits.flight, body, rd.standingBody.goPlace,
+    s * rd.twistBody.active, L / 2 + c.z, b.pitchCentres.liftAt, ...push(F.pressure.x, F.pressure.z, y.pressure),
+    ...push(x, z, moment), -s * fins[2][7], ...fins.map(a => a[0]), ...fins.map(a => a[1]), p.gain, ...p.j, patchSide, patchFirst, patchAbs, railSide, patchError]
+    .map(x => Math.round(x * 1e6) / 1e6));
+  if (p.next >= AT.length || t < AT[p.next] - 1e-6) return;
+  p.next += 1;
   p.rows[p.next - 1] = [side(heading), side(Math.atan2(v.x, v.z)), side(Math.atan2(v.x - flow.x, v.z - flow.z)), flat, s * rd.bank.angle * D, s * roll, reserve, -s * fin,
     (feet.front - rd.contact.centreOfPressure.z) / (feet.front - feet.rear), body, s * rd.twistBody.angle * D, -rd.leg.rest, Math.hypot(f.x, f.y, f.z) / (rd.mass * 9.81), side(Math.atan2(g.x, g.z)), Math.hypot(g.x, g.z), Math.asin(Math.max(-1, Math.min(1, fwd.y))) * D,
-    -s * (w0?.aim.x[2] ?? 0) * D, -s * (w0?.at ? w0.at[2] : 0) * D, -s * (w0?.sent[0] ?? 0) * D, -s * (w0?.sent[1] ?? 0), ahead].map((x) => Math.round(x * 1000) / 1000);
+    -s * (w0?.aim.x[2] ?? 0) * D, -s * (w0?.at ? w0.at[2] : 0) * D, -s * (w0?.sent[0] ?? 0) * D, -s * (w0?.sent[1] ?? 0), ahead].map((x) => Math.round(x * 1000) / 1000).concat(p.j);
 }
