@@ -27,6 +27,8 @@
  *           (`most`: and goes no further than this, deg; `lean`: at once, this many deg at full stick). `out`: with the stick let go while it is on, or within this many seconds after, he comes up out of the lean the quick way of section 31, whatever the stance.
  *           `bent`: the whole move if he leans no more than the first when it begins, none from the second on, deg. `home`: in a turn the weight comes back by itself once the stick is let go.
  *           `stay`: with the right stick held back the weight goes to the press's own place and no further, instead of that far from where the stick has it
+ *  - `button` the game's own button, down between these times, s from the order ([from, to], or a list of them); the arm has to ask for it (`&backFoot=press`)
+ *  - `crouch`, `snap` as `legs`, for those stances; `pump` one press of the front pump, s after the order (what else the player does meanwhile: order 8's checks)
  * With `wait` the stick stays in the middle for that many seconds first, and the rows and `fell` count from then (99: a straight press, the stick never goes over; they count from the copy's first step).
  * The stick is full over from the copy's first step, or from `wait` on, until the nose, seen LOOK s ahead, is `until` deg off straight in; then it is let go for good.
  *
@@ -39,7 +41,7 @@ type Any = any;
 const D = 180 / Math.PI;
 export type Curve = [number, number][];
 export interface Press {
-  id: string; an?: Curve; tw?: Curve; hold?: number; holdFrom?: number; cop?: Curve; body?: Curve; over?: number; hip?: Curve; rest?: Curve; ease?: Curve; quick?: Curve; loose?: number[]; looseFor?: number; know?: number; lean?: Curve; legs?: Curve; trim?: Curve; foot?: Foot; until?: number; wait?: number;
+  id: string; an?: Curve; tw?: Curve; hold?: number; holdFrom?: number; cop?: Curve; body?: Curve; over?: number; hip?: Curve; rest?: Curve; ease?: Curve; quick?: Curve; loose?: number[]; looseFor?: number; know?: number; lean?: Curve; legs?: Curve; crouch?: Curve; snap?: Curve; pump?: number; trim?: Curve; foot?: Foot; button?: [number, number] | [number, number][]; until?: number; wait?: number;
 }
 export const AT = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.2, 1.5, 2, 2.5];
 /**
@@ -115,6 +117,12 @@ function footStep(p: PressRide, f: Foot, t: number, lean: number, trimmed = 0): 
     if (t - w.from >= w.takes) { w.x = w.goal; w.v = 0; w.a = 0; }
   }
   return held || w.goal < 0 || Math.abs(w.x) > 0.005;
+}
+
+/** The game's own button, `since` s after the stand. Its ends are read as `foot`'s are. */
+export function pressButton(p: PressRide, since: number): boolean {
+  const { button } = p.press, t = since - p.from;
+  return button !== undefined && (Array.isArray(button[0]) ? button as [number, number][] : [button as [number, number]]).some(([from, to]) => t - from >= -1e-9 && t - from < to - from);
 }
 
 /** Puts the press's commands on the rider for the step to come, `since` s after the stand. */

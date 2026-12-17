@@ -977,7 +977,7 @@ export class BoardBody implements BoardContactBody {
       this.pitchCentres.apart = 0;
     }
     if (bankLedger.on) bankLedger.begin();
-    this.rider?.beginStep();
+    this.rider?.beginStep(dt, this);
     this.substepsTaken = 0;
     this.stepSpan = dt;
     this.stepElapsed = 0;

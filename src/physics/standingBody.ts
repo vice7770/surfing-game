@@ -182,6 +182,13 @@ export class StandingBody {
    * `?carveRelease` and the lab.
    */
   restAsk = 0;
+  /**
+   * `backFoot: 'press'`: where he takes the middle of his body along the board on purpose, m from where the trim has it (+ toward the nose), and how fast, m/s.
+   * His reference goes there with him. The ankle's share for it waits for no sense, since the move is his own, and the ankle's damping counts from the pace he means
+   * to go at, so it doesn't brake the move. 0 and 0: nothing asked, and every number as it is without.
+   */
+  goPlace = 0;
+  goPace = 0;
 
   private readonly inverse = new Quaternion();
   private readonly scratch = new Vector3();
@@ -268,7 +275,9 @@ export class StandingBody {
     else this.deviation += (sensed - this.deviation) * (1 - Math.exp(-h / PITCH_REFERENCE_TIME));
     // The lean that puts the feet's pressure at the trim's target: off the felt vertical by asin(cop / L).
     const offset = Math.asin(Math.max(-0.9, Math.min(0.9, cop / length)));
-    this.reference = face + this.deviation + offset;
+    // With a place he goes to on purpose (`goPlace`), that and the trim's together.
+    const whole = this.goPlace !== 0 ? Math.asin(Math.max(-0.9, Math.min(0.9, (cop + this.goPlace) / length))) : offset;
+    this.reference = face + this.deviation + whole;
     // The ankle stiffens with activation (PITCH_ACTIVATION_MAX; 1: its base).
     const weight = mass * WATER.gravity;
     if (Number.isNaN(this.activation)) this.activation = load;
@@ -282,7 +291,9 @@ export class StandingBody {
     this.lastLean = lean;
     // The command: the ankle's angle that puts the body on its reference, with the stretch that holds its weight off
     // the felt vertical there (the trim's target), and the balance's own feedback on the lean and its rate.
-    const forward = this.reference - this.deckPitch - (length * load * Math.tan(offset)) / this.stiffness;
+    const forward = this.reference - (whole - offset) - this.deckPitch - (length * load * Math.tan(offset)) / this.stiffness;
+    // What the move on purpose asks of the ankle, with no delay and no lag.
+    const meant = this.goPlace !== 0 ? whole - offset - (length * load * (Math.tan(whole) - Math.tan(offset))) / this.stiffness : 0;
     const feedback = PITCH_LAB.leanGain === 1 && PITCH_LAB.rateGain === 1
       ? PITCH_LEAN_GAIN * (this.reference - lean) - PITCH_RATE_GAIN * leanRate
       : PITCH_LEAN_GAIN * PITCH_LAB.leanGain * (this.reference - lean) - PITCH_RATE_GAIN * PITCH_LAB.rateGain * leanRate;
@@ -297,12 +308,12 @@ export class StandingBody {
     const delayed = this.at(this.clock - PITCH_DELAY, this.commands);
     if (Number.isNaN(this.lagged)) this.lagged = delayed;
     else this.lagged += (delayed - this.lagged) * (1 - Math.exp(-h / PITCH_MOTOR_LAG));
-    this.rest = this.lagged;
+    this.rest = this.lagged + meant;
     this.active = this.lagged - forward;
     this.pitch.rate = rate;
     // Backward Euler on the ankle, as the bank's: over the substep the lean moves at its rate after the solve.
     this.implicit = this.stiffness * h + damping;
-    this.torque = this.stiffness * (this.pitch.angle - this.rest) + this.implicit * rate;
+    this.torque = this.stiffness * (this.pitch.angle - this.rest) + this.implicit * rate - (this.goPace !== 0 ? (damping * this.goPace) / (length * Math.cos(whole)) : 0);
     this.hipStep(h, this.at(this.clock - PITCH_DELAY, this.excesses), hipRange(depth));
   }
 

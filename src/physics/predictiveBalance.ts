@@ -785,11 +785,14 @@ export function labAt(speed: number, floor?: number): LabPlant {
 const FEET_FORWARD_AT_7 = 150;
 const DRAG_AT_7 = Math.sin((11.01 * Math.PI) / 180);
 
+/** Where along the board, from its centre of mass, his push to the side works on it, m: the middle of his feet. */
+export const FEET_STATION = -0.244;
+
 /**
  * 3.2c's plant at a speed and stance: `YawPlant` and `TwistPlant`. `scales` multiplies the water's twelve derivatives
  * (the robustness gate); `feetScale` the along-board force the feet carry (step 3.2e's errors by contributor).
  */
-export function plantAt(speed: number, depth: number, opts: { rollInertia?: number; yawInertia?: number; twistStiffness?: number; twistDamping?: number; scales?: number[]; feetScale?: number; rail?: number; heave?: HeavePlant; sink?: boolean; body?: boolean | number | RiderBody; plantFloor?: number; stanceDeep?: boolean; tableSpeed?: number; ankleLever?: boolean; railTable?: RailTable } = {}): { y: YawPlant; t: TwistPlant } {
+export function plantAt(speed: number, depth: number, opts: { rollInertia?: number; yawInertia?: number; twistStiffness?: number; twistDamping?: number; scales?: number[]; feetScale?: number; feetStation?: number; rail?: number; heave?: HeavePlant; sink?: boolean; body?: boolean | number | RiderBody; plantFloor?: number; stanceDeep?: boolean; tableSpeed?: number; ankleLever?: boolean; railTable?: RailTable } = {}): { y: YawPlant; t: TwistPlant } {
   // Step 3.4m (`?plantFloor`): the lowest row of `PLANT_SPEEDS` the water's twelve derivatives may be read at. Only
   // the table lookup moves — `speed` itself still enters the kinematic rows, the rail correction, the board's inertia
   // and the heave plant at its true value, as it always did.
@@ -818,7 +821,7 @@ export function plantAt(speed: number, depth: number, opts: { rollInertia?: numb
     mass: 73, height: st.height, ankleStiffness: 800, ankleDamping: 80, ...boardDerivatives(scaled, speed, 0.236),
     // Step 3.8c (`ankleLever`): the ankle by the body's law at this stance's height; omitted, today's 800 / 80.
     ...(opts.ankleLever ? ankleLeverAt(st.height) : {}),
-    feetForward: ((opts.feetScale ?? 1) * FEET_FORWARD_AT_7 * drag) / DRAG_AT_7, feetStation: -0.244, deckHeight: 0.031,
+    feetForward: ((opts.feetScale ?? 1) * FEET_FORWARD_AT_7 * drag) / DRAG_AT_7, feetStation: opts.feetStation ?? FEET_STATION, deckHeight: 0.031,
     // The board's heave and pitch as states (ruling 29t item 2), when the caller supplies the water's answer to them or
     // asks for the measured one (`sink`, step 3.2p). Without either, the plant is the ten-state one it always was.
     ...(heave ? { heave } : {}),
@@ -1666,13 +1669,16 @@ export const SCHEDULE_DEPTHS_DEEP = [0, 0.195, 0.3, 0.45];
 /** Step 3.2f: the schedule's rails, rad (the measured table's angles). */
 export const SCHEDULE_RAILS = RAIL_ANGLES.map((a) => (a * Math.PI) / 180);
 const designCache = new Map<string, Design>();
-/** The design at a table point (cached for the page; the default weights unless given). */
-export function scheduledDesign(speed: number, depth: number, rail = 0, weights?: DesignWeights): Design {
+/**
+ * The design at a table point (cached for the page; the default weights unless given). `feetStation`: for a surfer whose push to the side works there, m from the
+ * board's centre of mass, and not at the middle of his feet; made anew each time, since who asks keeps it (`waterPicture.ts`).
+ */
+export function scheduledDesign(speed: number, depth: number, rail = 0, weights?: DesignWeights, feetStation?: number): Design {
   // Step 3.6d's diagnostic knob (`wobbleKnobs.ts`, `designDelay`; −1 by default, read by no address): the ticks ride in
   // the key only when it is set, so at −1 the shipped key, bit for bit.
   const key = WOBBLE.designDelay < 0 ? `${speed}|${depth}|${r3(rail)}|${weights ? JSON.stringify(weights) : ''}`
     : `${speed}|${depth}|${r3(rail)}|${weights ? JSON.stringify(weights) : ''}|delay${WOBBLE.designDelay}`;
-  let d = designCache.get(key);
+  let d = feetStation === undefined ? designCache.get(key) : undefined;
   if (!d) {
     const w = weights ?? DEFAULT_WEIGHTS;
     // Step 3.2p: with the heave and pitch sensed, the plant the internal model, the filter and the predictor run on is
@@ -1709,7 +1715,7 @@ export function scheduledDesign(speed: number, depth: number, rail = 0, weights?
     const railT: { railTable: RailTable } | undefined = w.railRows !== undefined ? { railTable: railTableFor(w) } : undefined;
     const { y, t } = w.picture === 'measured' ? measuredPlantAt(speed, depth, { rail, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...railT })
       : deepM ? multipliedPlantAt(speed, depth, deepM, { rail, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...railT })
-      : plantAt(speed, depth, { rail, sink: w.heaveSense, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face, ...twist, ...lever, ...railT });
+      : plantAt(speed, depth, { rail, sink: w.heaveSense, ...(body !== undefined ? { body } : {}), ...floor, ...ladder, ...face, ...twist, ...lever, ...railT, ...(feetStation !== undefined ? { feetStation } : {}) });
     // Step 3.6d (`designDelay`): the design built for that many ticks; at −1 the shipped call.
     d = WOBBLE.designDelay < 0 ? design(y, t, w) : design(y, t, w, WOBBLE.designDelay * CONTROL_STEP);
     // Step 3.8b (`twistLegsPart`, a diagnostic): one half of the design on the legs' picture, the other on today's twist.
@@ -1727,7 +1733,7 @@ export function scheduledDesign(speed: number, depth: number, rail = 0, weights?
       const pad = new Array<number>(d.phi.length - N_STATE).fill(0);
       d = { ...d, k: gains.k.map((row) => [...row, ...pad]) };
     }
-    designCache.set(key, d);
+    if (feetStation === undefined) designCache.set(key, d);
   }
   return d;
 }

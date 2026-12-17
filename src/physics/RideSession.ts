@@ -58,6 +58,11 @@ export interface RideInput {
    * without the switch, or not standing on the board on the water, ignores it (`AttachedRider.pressFrontPump`).
    */
   frontPump?: boolean;
+  /**
+   * Standing, the button of the back foot is down (`?backFoot=press`; `docs/research/stability/water-picture/BRIEF-8.md`): held, not once as the front pump's. A rider without
+   * the switch, or who can't make the move, ignores it (`AttachedRider.backFootStep`).
+   */
+  backFoot?: boolean;
 }
 
 /**
@@ -331,6 +336,8 @@ export interface RideSessionOptions {
   legPace?: 'feet';
   /** Letting go of the stick and the stance in a lean stands the surfer up (`AttachedRiderOptions.comeUp`) — the `?comeUp` dev switch. */
   comeUp?: 'quick';
+  /** The press of the back foot on a button (`AttachedRiderOptions.backFoot`): the `?backFoot` dev switch. Only with `comeUp` and a planned balance. */
+  backFoot?: 'press';
   /** Where the hydrostatic support points (step 3.3d; `BoardBodyOptions.buoyFrame`): 'hull' (the `?buoyFrame=hull` dev switch); by default the water-surface normal. */
   buoyFrame?: 'hull';
   /**
@@ -496,6 +503,7 @@ export class RideSession {
       ...(options.balanceKnees ? { balanceKnees: options.balanceKnees } : {}),
       ...(options.legPace ? { legPace: options.legPace } : {}),
       ...(options.comeUp ? { comeUp: options.comeUp } : {}),
+      ...(options.backFoot ? { backFoot: options.backFoot } : {}),
       ...(options.snapUpturn ? { snapUpturn: options.snapUpturn } : {}),
     });
     this.swimOld = options.swim === 'old';
@@ -638,6 +646,7 @@ export class RideSession {
       if (input.popUp && !(rider.phase === 'standing' && rider.lieDown(board))) rider.popUp();
       // Step 3.9o: the front pump's press (the rider ignores it without the switch, and unless standing on the water).
       if (input.frontPump) rider.pressFrontPump();
+      rider.footDown = input.backFoot ?? false;
     }
     // The two-body duck-dive begins lying on the board (not mid-climb): the body becomes its own, held to the rails.
     if (!this.duckOld && !this.ducking && rider.attached && rider.phase === 'prone' && !rider.climbingOn && (input.duckDive ?? 0) > 0.3) {

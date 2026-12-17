@@ -260,8 +260,8 @@ const RIDER_KEYS = [
   'waterPicture',
   // The slower rise after the pop-up (`?standRise=slow|gentle`), the knees that let go with Compress (`?kneeEnd=release`), and a balance that
   // doesn't bend them by itself (`?balanceKnees=off`); legs that wait for the feet (`?legPace=feet`); and the stick and the stance let go
-  // together, which stands the surfer up (`?comeUp=quick`).
-  'standRise', 'kneeEnd', 'balanceKnees', 'legPace', 'comeUp',
+  // together, which stands the surfer up (`?comeUp=quick`); and the press of the back foot (`?backFoot=press`), which no ride of the report makes.
+  'standRise', 'kneeEnd', 'balanceKnees', 'legPace', 'comeUp', 'backFoot',
 ] as const;
 function organicMode(): void {
   const SEED = Number(process.env.SEED ?? 1);

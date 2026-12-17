@@ -45,7 +45,7 @@
 import { flatGains } from './flatGains';
 import {
   CONTROL_STEP, DEFAULT_WEIGHTS, N_SENSE, N_STATE, PredictiveController, SCHEDULE_DEPTHS, SCHEDULE_DEPTHS_DEEP, SCHEDULE_RAILS, SCHEDULE_SPEEDS, SCHEDULE_SPEEDS_FACE,
-  railLimit, scheduledDesign, tableSpeedFor, type ControlLimits, type DesignWeights,
+  FEET_STATION, railLimit, scheduledDesign, tableSpeedFor, type ControlLimits, type DesignWeights,
 } from './predictiveBalance';
 import { LAW_STATES, LAW_WEIGHTS, waterLawAt, waterMiss, waterSlope } from './waterLaw';
 import { WOBBLE } from './wobbleKnobs';
@@ -186,10 +186,19 @@ const FILTER = GAMMA + N * 2;
 const SIZE = FILTER + N * N_SENSE;
 
 /**
- * The designs of a set of weights, by their place in the schedule, with their own gains apart (they are seldom read), the delay's steps and
- * the senses, which every design shares, and how far `ahead` has come.
+ * `backFoot: 'press'`: the picture has one number for where along the board his push to the side works on it, the middle of his feet. With his weight further back its
+ * designs are made a second time, for a push this much further back, m, and each tick reads between the two; past the second set by STATION_PAST of the way at most.
  */
-interface Table { made: (Float64Array | undefined)[]; gains: Float64Array[]; steps: number; senses: Float64Array; ahead: number }
+const PLACE_BACK = 0.3;
+const STATION_PAST = 1.2;
+/** While a press of the back foot is on, the plan's quick prices on the board's yaw rate, its slide, the twist and the trunk's yaw rate are this share of theirs. */
+const TURN_FREE = 0.06;
+
+/**
+ * The designs of a set of weights, by their place in the schedule, with their own gains apart (they are seldom read), the delay's steps and
+ * the senses, which every design shares, and how far `ahead` has come. `back`: how far behind the middle of his feet his push works, m.
+ */
+interface Table { back: number; made: (Float64Array | undefined)[]; gains: Float64Array[]; steps: number; senses: Float64Array; ahead: number }
 const tables = new Map<string, Table>();
 /** The number in a table of a place of the schedule: its speed, m/s, and the numbers of its depth and its rail. */
 const place = (speed: number, depth: number, rail: number): number => (speed * 2 * SCHEDULE_DEPTHS_DEEP.length + depth) * SCHEDULE_RAILS.length + rail;
@@ -207,7 +216,10 @@ const AHEAD_A_STEP = 1;
 const REHEARSALS = 400;
 const REHEARSALS_A_STEP = 4;
 /** The ticks rehearsed on this page so far, each kind's apart: the planned balance runs code the water's never reaches, and with the face more still. */
-const rehearsed = { water: 0, planned: 0, face: 0 };
+const rehearsed = { water: 0, planned: 0, face: 0, press: 0 };
+/** `backFoot: 'press'`: the designs of the second set made on one step, so that all are there before the earliest stand, and the ticks rehearsed with a press on once they are. */
+const MOVED_A_STEP = 2;
+const PRESS_REHEARSALS = 100;
 
 /** The steady turn's own equations (`steadyTurn`): the states it leaves free and the two commands, a column each. */
 const FREE = [0, 4, 5, 7, 8, 9];
@@ -350,6 +362,8 @@ export class WaterBalance {
   private rail = 0;
   /** The tilt of the water across the board whose push is in the picture, rad, the balance's sign. 0, and so no push, but with `face`. */
   protected tilt = 0;
+  /** Where along the board his push works, as far as the picture is told, m from the middle of his feet (+ toward the nose); 0 but in a press of the back foot. */
+  station = 0;
 
   constructor(readonly weights: DesignWeights) {
     if (weights.bias.length > 0) throw new Error('waterPicture: the water\'s balance learns no bias');
@@ -370,13 +384,13 @@ export class WaterBalance {
     return this.table().steps;
   }
 
-  /** The designs' table for these weights (shared by every rider of the page). */
-  private table(): Table {
-    const key = WOBBLE.designDelay < 0 ? this.key : `${this.key}|${WOBBLE.designDelay}`;
+  /** The designs' table for these weights (shared by every rider of the page), for a push `back` m behind the middle of his feet. */
+  private table(back = 0): Table {
+    const key = (WOBBLE.designDelay < 0 ? this.key : `${this.key}|${WOBBLE.designDelay}`) + (back > 0 ? `|back${back}` : '');
     let t = tables.get(key);
     if (!t) {
       const d = scheduledDesign(SCHEDULE_SPEEDS[0], 0, 0, this.weights);
-      t = { made: [], gains: [], steps: d.steps, senses: Float64Array.from(d.cE.flat()), ahead: 0 };
+      t = { back, made: [], gains: [], steps: d.steps, senses: Float64Array.from(d.cE.flat()), ahead: 0 };
       tables.set(key, t);
     }
     return t;
@@ -414,7 +428,7 @@ export class WaterBalance {
   private designAt(t: Table, speed: number, depth: number, rail: number): number {
     const at = place(speed, depth, rail);
     if (!t.made[at]) {
-      const d = scheduledDesign(speed, SCHEDULE_DEPTHS_DEEP[depth], SCHEDULE_RAILS[rail], this.weights);
+      const d = scheduledDesign(speed, SCHEDULE_DEPTHS_DEEP[depth], SCHEDULE_RAILS[rail], this.weights, t.back > 0 ? FEET_STATION - t.back : undefined);
       t.made[at] = Float64Array.from([...d.phi.flat(), ...d.gamma.flat(), ...d.l.flat()]);
       t.gains[at] = Float64Array.from(d.k.flat());
     }
@@ -426,21 +440,26 @@ export class WaterBalance {
    * With `gains`, its own gains in the same way. (Public for the tests.)
    */
   smoothed(speed: number, depth: number, rail: number, out: Float64Array, gains = false): void {
-    const t = this.table();
-    const one = gains ? oneGains : oneDesign;
     out.fill(0);
+    const far = this.station < 0 ? Math.min(STATION_PAST, -this.station / PLACE_BACK) : 0;
+    this.near(this.table(), 1 - far, speed, depth, rail, out, gains);
+    if (far > 0) this.near(this.table(PLACE_BACK), far, speed, depth, rail, out, gains);
+  }
+  /** Adds to `out` a share of one table's picture, averaged over the speeds near. */
+  private near(t: Table, share: number, speed: number, depth: number, rail: number, out: Float64Array, gains: boolean): void {
+    const one = gains ? oneGains : oneDesign;
     let read = Number.NaN;
     for (let n = 0; n < NEAR.length; n += 1) {
       const v = Math.min(READ_TOP, speed + NEAR[n]);
       if (v !== read) this.blend(t, v, depth, rail, one, gains);
       read = v;
-      const w = NEAR_WEIGHT[n];
+      const w = NEAR_WEIGHT[n] * share;
       for (let i = 0; i < out.length; i += 1) out[i] += w * one[i];
     }
   }
-  /** Makes the next of the designs a ride can need that are not there yet, at most `count`. Whether all of them were there. */
-  ahead(count: number): boolean {
-    const t = this.table();
+  /** Makes the next of the designs a ride can need that are not there yet, at most `count`; with `moved`, those of the second set. Whether all of them were there. */
+  ahead(count: number, moved = false): boolean {
+    const t = this.table(moved ? PLACE_BACK : 0);
     let left = count;
     for (; t.ahead < AHEAD.length; t.ahead += 1) {
       if (left === 0) return false;
@@ -701,6 +720,9 @@ export class PlannedWaterBalance extends WaterBalance {
   /** The tick's senses as they came in. */
   private now: readonly number[] = [];
   private readonly quickCost: number[];
+  /** The same with the board's turning nearly free (TURN_FREE), and whether this tick's plan has it. */
+  private readonly turnCost: number[];
+  turnFree = false;
   private readonly quickCommandCost: number[];
   private readonly held = { x: new Float64Array(N), u: new Float64Array(2) };
   /** This tick's senses left no finite estimate: there is no command to give. */
@@ -710,6 +732,7 @@ export class PlannedWaterBalance extends WaterBalance {
     super(weights);
     this.quickCost = weights.stateScale.map((s, i) => { const z = i === 2 ? s * PLAN_LEAN : s; return CONTROL_STEP / (z * z); });
     while (this.quickCost.length < N) this.quickCost.push(0);
+    this.turnCost = this.quickCost.map((z, i) => (i >= 4 && i <= 7 ? z * TURN_FREE : z));
     this.quickCommandCost = PLAN_COMMAND_SCALE.map((s) => (weights.rho * CONTROL_STEP) / s ** 2);
   }
 
@@ -854,7 +877,7 @@ export class PlannedWaterBalance extends WaterBalance {
     const side = Math.sign(bank) || Math.sign(at[2]) || 1;
     const deep = side * at[2] * DEG;
     const ask = side * aim.x[2] * DEG;
-    const answered = flatGains(phi, gamma, this.quickCost, this.quickCommandCost, quick);
+    const answered = flatGains(phi, gamma, this.turnFree ? this.turnCost : this.quickCost, this.quickCommandCost, quick);
     const share = answered ? Math.max(this.quickLeast, Math.min(clamp01((ask + OVER_ASKED - deep) / PLAN_MIX), clamp01((deep + OTHER_SIDE) / PLAN_MIX))) : 0;
     for (let q = 0; q < 2; q += 1) {
       let v = share > 0 ? this.way(quick, q, at) : 0;
@@ -898,6 +921,11 @@ export class WaterPictureController extends PredictiveController {
   snapping = 0;
   /** `plan` and `face`: the least share of the plan's quick gains, 0–1 (`PlannedWaterBalance.quickLeast`); the rider sets it with `stanceHeld`. */
   quickLeast = 0;
+  /** `backFoot: 'press'`, `plan` and `face`: a press can come, so `getReady` makes the second set of designs too; the rider says so as it is made. */
+  presses = false;
+  /** The same: the press is on now (`PlannedWaterBalance.turnFree`), and where his push works on the board, m (`WaterBalance.station`); the rider sets them before each step. */
+  turnFree = false;
+  station = 0;
   /** `plan`: where his weight pressed on the deck over the step before, m toward the rider's +x, and how hard, body weights; the rider sets them too. */
   pressPlace = 0;
   pressPush = 1;
@@ -982,15 +1010,20 @@ export class WaterPictureController extends PredictiveController {
   /**
    * What the water's balance needs before its first ride on the page, a little on each step while the rider is not standing yet: the
    * designs a ride can read (each takes about as long as ten ticks of the balance), then REHEARSALS ticks of a balance nobody rides
-   * on, so that the browser has the code ready. It changes no number of any ride. Once all is ready it does nothing.
+   * on, so that the browser has the code ready; then the same for a press of the back foot, if one can come. It changes no number of any ride. Once all is ready it does nothing.
    */
   getReady(): void {
     const kind = this.value === 'face' ? 'face' : this.planner ? 'planned' : 'water';
-    if (!this.water.ahead(AHEAD_A_STEP) || rehearsed[kind] >= REHEARSALS) return;
+    if (!this.water.ahead(AHEAD_A_STEP)) return;
+    // The second set and a press come last: only a press reads them.
+    const pressed = rehearsed[kind] >= REHEARSALS;
+    if (pressed && (!this.presses || !this.water.ahead(MOVED_A_STEP, true) || rehearsed.press >= PRESS_REHEARSALS)) return;
     const trial = (this.rehearsal ??= this.planner ? new PlannedWaterBalance(this.water.weights) : new WaterBalance(this.water.weights));
     for (let n = 0; n < REHEARSALS_A_STEP; n += 1) {
-      const t = rehearsed[kind] * CONTROL_STEP;
-      rehearsed[kind] += 1;
+      const which = pressed ? 'press' : kind;
+      const t = rehearsed[which] * CONTROL_STEP;
+      rehearsed[which] += 1;
+      if (pressed) { (trial as PlannedWaterBalance).turnFree = true; trial.station = -0.06; }
       const lean = 0.7 * Math.sin(2 * t);
       const speed = 9 + 2 * Math.sin(t);
       if (kind === 'face') (trial as PlannedWaterBalance).sloped(0.3 * Math.sin(1.3 * t));
@@ -1020,7 +1053,7 @@ export class WaterPictureController extends PredictiveController {
     const { water, planner } = this;
     const v = planner ? this.speedFelt(speed) : speed;
     if (planner) planner.pressed(this.pressPlace, this.pressPush);
-    if (planner) planner.quickLeast = this.quickLeast;
+    if (planner) { planner.quickLeast = this.quickLeast; planner.turnFree = this.turnFree; planner.station = this.station; }
     if (planner && this.value === 'face') planner.sloped(this.waterTilt);
     water.feel(sense, v, depth, rail);
     const cap = planner ? plannedLeanLimit(v, depth) : waterLeanLimit(v, depth, this.value === 'tall');

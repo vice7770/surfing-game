@@ -695,6 +695,11 @@ export interface SurfZoneConfig {
    */
   comeUp?: 'quick';
   /**
+   * `RideSessionOptions.backFoot` (`docs/research/stability/water-picture/BRIEF-8.md`): a button, held up to a second, that puts the weight on the back foot and starts a turn about
+   * 0.3 s sooner. Only with `comeUp` and a planned balance (`waterPicture: 'plan' | 'face'`). The `?backFoot` dev switch, opt-in, to ride; online rooms pin it off.
+   */
+  backFoot?: 'press';
+  /**
    * 'on': the pop-up cue the player is shown waits until the board can carry a stand, its speed through the water at
    * least `CUE_LATER_SPEED` while the shipped cue is lit (step 3.5u; `takeOffCue.ts` `playerCue`,
    * `docs/research/new-rider/3.5/cue-later.md`). The ride status's `cue` only: the rider's own cue (the paddle sprint)

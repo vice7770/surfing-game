@@ -49,6 +49,9 @@
 //  (24) `PRESS=<file.json>` (`press.ts`): a ride of the surf drive with a cutback is copied at its order to turn back, once for every press in the file, and each copy rides on with that press. One row `press` for each copy; `PRESS_ROWS=on` keeps its `ride` row too.
 //  (25) `CLIP_THEN=<s>:<what>[:<for>],...`, on a surf drive: what the player does from <s> s after the stick is let go, for <for> s (to the end). `free` the stick and both stances let go, `stick<x>` the stick at <x> toward the turn's side,
 //       `ease<x>` Compress at <x>, `shake<x>` Compress let go and back to <x> ten times a second, `quiver<x>` Compress held and eased by <x> ten times a second, `crouch<x>`, `snap`, `hand`, and `pump`, one press of the front pump. `CLIP_OFF=<s>` lets go that long after the stand, wherever the turn is. (Order 7's checks.)
+//  (26) `FOOT=<when>[,<when>...]` (with `?backFoot=press`): when the surfer presses the back foot, on any drive: `<from>-<to>` s after the stand, `tap<n>` n times a second, `white<s>` for <s> s from the moment the board comes into foam,
+//       `air<s>` and `land<s>` from the moment it leaves the water or is back in it, `turn<d>-<to>` from <d> to <to> s after the stick has gone over to the other side, `pulse` while Compress is down. `FOOT_PUMP=<s>` presses the front pump that long after the stand.
+//       One row `footwatch` for each ride then: its steps with the press on, the weight's furthest place, whether anything was not a number, the place left at the fall, and how far the middle of the body went past the feet while it was on (`past`) and in the whole ride (`over`), m (under 0: inside them). `FOOT_WATCH=on` writes it for rides without a press too. (Order 8's checks.)
 //   With none of these set, nothing is recorded or read and the probe is the felt-lean round's.
 // The felt-lean round (felt-lean/REGISTRATION.md): a copy of `../deep-turn/carve-probe-dt.ts` (round B's, left untouched)
 //   with these changes and nothing else. Read only: no hand, nothing written into the game.
@@ -659,7 +662,7 @@ import { readdirSync as lsLens } from 'node:fs';
 import { untold } from './told';
 import { Pulses, type PulsePlan } from './pulse';
 import { forkOf } from './fork';
-import { AT as PRESS_AT, at as pressAt, pressOn, pressRide, pressRow, pressStick, pressZero, type Press, type PressRide } from './press';
+import { AT as PRESS_AT, at as pressAt, pressButton, pressOn, pressRide, pressRow, pressStick, pressZero, type Press, type PressRide } from './press';
 import { SURFER1_HEIGHT, behindFrame, behindLean, bodyMeasures, bodyRig, type BodyRig } from '../carve-falls/body-measure';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -881,6 +884,42 @@ const MIND = ((t: string[]) => ({ after: t.length > 1 ? Number(t[0]) : -1, what:
 /** Header, 24. */
 const THEN = (process.env.CLIP_THEN ?? '').split(',').filter(Boolean).map((e) => { const [from, what, span] = e.split(':'); const m = /^([a-z]+)(-?[\d.]+)?$/.exec(what)!; return { from: Number(from), what: m[1], x: Number(m[2] ?? 0), span: Number(span ?? 1e9) }; });
 const CLIP_OFF = Number(process.env.CLIP_OFF ?? 0);
+/** When the back foot is pressed on any drive, and the front pump (header, 26). */
+const FOOT = (process.env.FOOT ?? '').split(',').filter(Boolean).map((e) => { const m = /^([a-z]*)([\d.]+)?(?:-([\d.]+))?$/.exec(e); if (!m) throw new Error(`FOOT: ${e}`); return { what: m[1], from: Number(m[2] ?? 0), to: Number(m[3] ?? m[2] ?? 0) }; });
+const FOOT_PUMP = process.env.FOOT_PUMP ? Number(process.env.FOOT_PUMP) : undefined, FOOT_WATCH = process.env.FOOT !== undefined || process.env.FOOT_WATCH === 'on';
+interface FootWatch { since: Record<string, number>; was: Record<string, boolean>; side: number; on: number; far: number; bad: number; left: number | null; past: number; over: number; pressed: number; down: boolean }
+const footWatches = new WeakMap<object, FootWatch>();
+/** Whether the player has the back foot down on this step. */
+function footDown(w: FootWatch, session: RideSession, since: number, steer: number, compress: number, air: number): boolean {
+  const wet = session.board.wettedArea > 0;
+  const edge = (name: string, now: boolean): void => { if (now && !w.was[name]) w.since[name] = since; w.was[name] = now; };
+  edge('white', air > 0.1); edge('air', !wet); edge('land', wet);
+  const side = Math.abs(steer) > 0.05 ? Math.sign(steer) : 0;
+  if (side !== 0) { if (w.side !== 0 && side !== w.side) w.since.turn = since; w.side = side; }
+  return FOOT.some(({ what, from, to }) => {
+    if (what === '') return since >= from - 1e-9 && since < to - 1e-9;
+    if (what === 'tap') return Math.floor(since * from * 2 + 1e-6) % 2 === 1;
+    if (what === 'pulse') return compress > 0;
+    const at = w.since[what];
+    // The board is in the water at the stand: only what follows a flight is a landing.
+    if (at === undefined || (what === 'land' && w.since.air === undefined)) return false;
+    return what === 'turn' ? since - at >= from - 1e-9 && since - at < to - 1e-9 : since - at < from - 1e-9;
+  });
+}
+/** After the step: what the press did to the ride (header, 26). */
+function footLook(w: FootWatch, session: RideSession): void {
+  const rd = session.rider as Any, b = session.board, p = rd.press, o = b.orientation;
+  const all = [b.position.x, b.position.y, b.position.z, b.velocity.x, b.velocity.y, b.velocity.z, o.x, o.y, o.z, o.w, rd.position.x, rd.position.y, rd.position.z, rd.velocity.x, rd.velocity.y, rd.velocity.z, rd.ankleTorque, p?.place ?? 0, p?.pace ?? 0];
+  if (!all.every(Number.isFinite)) w.bad += 1;
+  if (!rd.attached) { w.left = p ? Math.abs(p.place) + Math.abs(rd.standingBody?.goPlace ?? 0) + (p.on ? 1 : 0) : 0; return; }
+  const a = new Vector3(0, 0, 1).applyQuaternion(o as Any), c = b.centerOfMass, z = (rd.position.x - c.x) * a.x + (rd.position.y - c.y) * a.y + (rd.position.z - c.z) * a.z;
+  const past = Math.max(rd.feet.rear - z, z - rd.feet.front);
+  w.over = Math.max(w.over, past);
+  if (!p?.on) return;
+  w.on += 1;
+  w.far = Math.min(w.far, p.place);
+  w.past = Math.max(w.past, past);
+}
 const CLIP = { l2: process.env.CLIP_L2 === 'on', rest: Number(process.env.CLIP_REST ?? 0), lean: Number(process.env.CLIP_REST_LEAN ?? 0), lead: Number(process.env.CLIP_LEAD ?? 0), keep: process.env.CLIP_KEEP === 'fold', late: Number(process.env.CLIP_LATE ?? 0), back: Number(process.env.CLIP_BACK ?? 0), up: Number(process.env.CLIP_UP ?? 0), pump: Number(process.env.CLIP_PUMP ?? 0), gap: Number(process.env.CLIP_GAP ?? 0.3), ramp: Number(process.env.CLIP_RAMP ?? 0) };
 // `SLOW_TRIM=<speed>[:<trim>]`: from 1 s after the stand the trim goes to <trim> (+1 unless given) once the board is under <speed>, m/s through the water, until it is 1 m/s over it again.
 const SLOW_TRIM = (process.env.SLOW_TRIM ?? '0').split(':').map(Number), bogged = new Set<unknown>();
@@ -1101,7 +1140,8 @@ const POLICIES: Record<string, Policy> = process.env.POL ? (JSON.parse(readFileS
 const SLIM = process.env.SLIM === 'on';
 const PLACEROW = process.env.PLACEROW === 'on';
 // `LEGROW=on` (with `SLIM=on`): the legs' push on the feet, in body weights (`lf`), how far they are folded, m (`fo`: 0 standing, 0.195 Crouch, 0.30 Compress), the quicker turn back's clock, s (`rk`, -1 idle),
-// the share of the knees' travel the balance itself uses (`kn`), and whether the surfer is coming up with the stick and the stance let go, `?comeUp=quick` (`cu`, 0 or 1).
+// the share of the knees' travel the balance itself uses (`kn`), and whether the surfer is coming up with the stick and the stance let go, `?comeUp=quick` (`cu`, 0 or 1),
+// and with `?backFoot=press` whether a press of the back foot is on and where it has the surfer's weight, cm (`foot`, − toward the tail).
 const LEGROW = process.env.LEGROW === 'on';
 const FORK = process.env.FORK === 'on';
 const PULSE = process.env.PULSE ? (JSON.parse(process.env.PULSE) as PulsePlan) : undefined;
@@ -2014,8 +2054,8 @@ const RIDER_KEYS = [
   'fastRail',
   // The felt-lean round (header, 2): both stances held, the deeper counts; the balance's last surprise carried forward.
   'bothHeld', 'feltLean',
-  // The water picture's switches (`../water-picture/`, orders 1 to 7) and the pump's (`claude/pump-water`). A game without one of them never sees it.
-  'waterPicture', 'standRise', 'kneeEnd', 'balanceKnees', 'legPace', 'comeUp', 'dipEnd',
+  // The water picture's switches (`../water-picture/`, orders 1 to 8) and the pump's (`claude/pump-water`). A game without one of them never sees it.
+  'waterPicture', 'standRise', 'kneeEnd', 'balanceKnees', 'legPace', 'comeUp', 'backFoot', 'dipEnd',
 ] as const;
 /**
  * Round B, amendment A4 (header): the stick a `:lg` ride sends. `own` is its plain drive's stick for this step. The reads
@@ -3088,7 +3128,7 @@ function organicMode(): void {
   };
   /** `SLIM=on`: one standing step of a ride, the angles as the `o` row's, deg; the speed as the `f` row's, m/s. */
   const slims = new Map<Rider, Slim>();
-  interface Slim { st: (number | null)[]; h: (number | null)[]; r: (number | null)[]; b: (number | null)[]; v: (number | null)[]; q: (number | null)[]; cm?: number[]; ch?: number[]; se?: (number | null)[][]; ah?: (number | null)[]; sl?: (number | null)[]; px?: (number | null)[]; pz?: (number | null)[]; ld?: (number | null)[]; an?: (number | null)[]; tw?: (number | null)[]; as?: (number | null)[]; cp?: (number | null)[][]; aim?: (number | null)[][]; phys?: number[][]; bk?: number[][]; lf?: (number | null)[]; fo?: (number | null)[]; rk?: (number | null)[]; kn?: (number | null)[]; cu?: number[]; kk?: (number | null)[][] }
+  interface Slim { st: (number | null)[]; h: (number | null)[]; r: (number | null)[]; b: (number | null)[]; v: (number | null)[]; q: (number | null)[]; cm?: number[]; ch?: number[]; se?: (number | null)[][]; ah?: (number | null)[]; sl?: (number | null)[]; px?: (number | null)[]; pz?: (number | null)[]; ld?: (number | null)[]; an?: (number | null)[]; tw?: (number | null)[]; as?: (number | null)[]; cp?: (number | null)[][]; aim?: (number | null)[][]; phys?: number[][]; bk?: number[][]; lf?: (number | null)[]; fo?: (number | null)[]; rk?: (number | null)[]; kn?: (number | null)[]; cu?: number[]; foot?: (number | null)[][]; kk?: (number | null)[][] }
   const placeSample = createWaterSample();
   // The foam-steps round: the layer under the board each step (`LENSROW=on`), and at a jump both steps' lenses in the two columns beside it.
   const LENSROW = process.env.LENSROW === 'on';
@@ -3134,7 +3174,7 @@ function organicMode(): void {
       x.se.push(s ? [s.go, ...s.now, ...at(s.full), ...at(s.kept)].map((z) => r(z, 4)) : []);
       if (rd.learner) (rd.learner as Any).seen = undefined;
     }
-    if (x.lf && x.fo && x.rk && x.kn) { x.lf.push(r(rd.leg.force / (rd.mass * G), 2)); x.fo.push(r(-rd.leg.rest, 4)); x.rk.push(r(rd.rdClock, 3)); x.kn.push(r(rd.human.knees, 3)); x.cu?.push(rd.comingUp ? 1 : 0); }
+    if (x.lf && x.fo && x.rk && x.kn) { x.lf.push(r(rd.leg.force / (rd.mass * G), 2)); x.fo.push(r(-rd.leg.rest, 4)); x.rk.push(r(rd.rdClock, 3)); x.kn.push(r(rd.human.knees, 3)); x.cu?.push(rd.comingUp ? 1 : 0); if (rd.press) (x.foot ??= []).push([rd.press.on ? 1 : 0, r(rd.press.place * 100, 1)]); }
     // `KNOCKROW=on`: what the foam did in the step before to the roll's and the lean's rates, deg/s, and what of both the senses do not say yet.
     if (x.kk) { const l = rd.learner as Any, k = l?.knock as number[] | undefined, q = l?.hidden as number[] | undefined; x.kk.push([k ? r((k[1] ?? 0) * DEG, 1) : null, k ? r((k[3] ?? 0) * DEG, 1) : null, q ? r(q[1] * DEG, 1) : null, q ? r(q[3] * DEG, 1) : null, ...(l?.missed ? [1, 3, 4, 6].map((i) => r((l.missed as number[])[i] * DEG, 1)) : [])]); }
     if (x.ah && x.sl && x.px && x.pz) {
@@ -3281,6 +3321,11 @@ function organicMode(): void {
       uStick = pressStick(rider.press, since, U.h * DEG, U.rate * DEG);
       if (legs) { delete stance.crouch; stance.compress = pressAt(legs, since - rider.press.from); if (!(stance.compress > 0)) delete stance.compress; }
       pressOn(rider.press, session, since);
+      const { crouch, snap, pump } = rider.press.press, past = since - rider.press.from;
+      if (crouch) { stance.crouch = pressAt(crouch, past); if (!(stance.crouch > 0)) delete stance.crouch; }
+      if (snap) { stance.snap = pressAt(snap, past); if (!(stance.snap > 0)) delete stance.snap; }
+      if (pump !== undefined && past >= pump - 1e-9 && past < pump + STEP - 1e-6) (stance as Any).frontPump = true;
+      if (pressButton(rider.press, since)) (stance as Any).backFoot = true;
     }
     // `s<d>` after the cutback (header, 10): Snap held too, from the order to turn back, for d s (clip 48's weight over the fins).
     if (rider.script.surf?.cut?.snap && standing) { const U = ustates.get(session); if (U && U.mode >= 4) { U.cutAt ??= since; if (since - U.cutAt < rider.script.surf.cut.snap && !(rider.script.surf.cut.down && U.mode !== 4)) stance.snap = 1; } }
@@ -3339,6 +3384,16 @@ function organicMode(): void {
     // `TURN_TRIM=<-1..1>`: the trim held while the stick steers (W/S with the turn; − is weight back), once the stand's own trim is let go.
     if (SLOW_TRIM[0] > 0 && standing && since >= 1) { const v = speedThroughWater(session.board, water, vSample); if (v < SLOW_TRIM[0]) bogged.add(session); else if (v > SLOW_TRIM[0] + 1) bogged.delete(session); }
     const trim = rider.press?.press.trim && standing ? pressAt(rider.press.press.trim, since - rider.press.from) : trimOf(rider.script, standing, since, session, water) || (standing && bogged.has(session) ? SLOW_TRIM[1] ?? 1 : 0) || (standing && steer !== 0 ? TURN_TRIM : 0) || clipTrim;
+    if (FOOT_PUMP !== undefined && standing && since >= FOOT_PUMP - 1e-9 && since < FOOT_PUMP + STEP - 1e-6) (stance as Any).frontPump = true;
+    let foot: FootWatch | undefined;
+    if (FOOT_WATCH && standing && since >= 0) {
+      foot = footWatches.get(rider);
+      if (!foot) footWatches.set(rider, foot = { since: {}, was: {}, side: 0, on: 0, far: 0, bad: 0, left: null, past: -1, over: -1, pressed: 0, down: false });
+      const c = session.board.centerOfMass, down = footDown(foot, session, since, steer, stance.compress ?? 0, water.sampleAt(c.x, c.y, c.z, createWaterSample()).voidFraction ?? 0);
+      if (down && !foot.down) foot.pressed += 1;
+      foot.down = down;
+      if (down) (stance as Any).backFoot = true;
+    }
     const input = { paddle: prone && !pop && rider.popAt === undefined, sprint: prone && rider.sprinting && !pop, popUp: pop, steer, ...stance, ...(trim ? { trim } : {}) };
     // 3.8o amendment A1: the reversal's lean pace (only with paceK ≠ 1, only on a reversal ride).
     if (rider.v.paceK !== 1 && rider.script.pattern === 'rev') {
@@ -3401,6 +3456,7 @@ function organicMode(): void {
       }
     }
     session.step(STEP, water, input);
+    if (foot) footLook(foot, session);
     // What the balance took for the ten and what they were (`curved.told.log`): now, and at the moment its senses were read; then its gains, aim and command.
     if (toldAs?.log && learner?.now && standing) { const z = (v: number[]): number[] => v.map((q) => (q === 0 ? 0 : Number(q.toPrecision(4)))); emitTo(rider.v, { kind: 'true', ...(toldAs.log === 'water' ? { w: waterUnder(session, water) } : {}), load: r(session.rider.legLoad, 0), script: rider.script.name, wave: trial.index, t: r(since + TURN_AT), v: r(Math.hypot(session.board.velocity.x, session.board.velocity.z), 2), x: z(learner.now[0]), xh: z(learner.now[1]), ...(learner.then ? { x6: z(learner.then[0]), e6: z(learner.then[1]) } : {}), k: learner.used.k.map(z), ax: z(learner.used.x), au: z(learner.used.u), u: z(learner.used.sent), at: z(learner.used.at) }); learner.now = undefined; }
     if (PULSE && standing) pulses?.after(rider, session, input, steer, rider.script.name, trial.index, (row) => emitTo(rider.v, row));
@@ -3809,6 +3865,8 @@ function organicMode(): void {
   }
   for (const trial of trials) for (const rider of trial.riders) {
     const slim = slims.get(rider);
+    const watched = footWatches.get(rider);
+    if (watched) emitTo(rider.v, { kind: 'footwatch', ...(rider.press ? { id: rider.press.press.id } : {}), script: rider.script.name, wave: trial.index, pressed: watched.pressed, on: watched.on, far: r(watched.far, 4), bad: watched.bad, left: watched.left, past: r(watched.past, 3), over: r(watched.over, 3), fell: rider.fellAt === undefined || rider.standAt === undefined ? null : r(rider.fellAt - rider.standAt, 3), cause: rider.cause ?? null });
     if (rider.press) emitTo(rider.v, { kind: 'press', id: rider.press.press.id, script: rider.script.name, wave: trial.index, from: r(rider.press.from, 3), side: rider.press.side, fell: r(rider.press.fell ?? undefined, 3), cause: rider.cause ?? null, rows: rider.press.rows });
     if (slim) emitTo(rider.v, { kind: 'ride', ...(rider.press ? { press: rider.press.press.id } : {}), script: rider.script.name, wave: trial.index, ...(LENSROW ? { nearK: (rider as Any).nearK ?? null, lineK: (rider as Any).lineK ?? null } : {}), ...slim });
     if (!rider.press) emitTo(rider.v, {
