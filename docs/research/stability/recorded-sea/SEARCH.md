@@ -3061,3 +3061,64 @@ A first reading of the straight wave had 55 falls off balance. The lying board's
 For the owner the package is two things at once. Steered right after the stand it keeps 37 of 82 rides up to 7.9 s where the game now keeps 27, and finishes 53 turns back where it finishes 18. Standing tall, 34 of 62 rides of the report last for 21. In the report's fixed turns of one second it loses rides that last today, three in Compress and two in Crouch of 34 each, so by rule 9 it doesn't pass there, and `plan` didn't either. The orchestration asks the owner, with that in the question.
 
 Not covered: the frame rate with `face` and the legs (a step costs 0.007 ms more of 0.18, so I don't expect any); the movement score; R2 pressed half way, on the wave.
+
+## 52. Letting go of the stick and the stance stands the surfer up: the switch reviewed (2026-12-17, 06:46 UTC)
+
+*Claude, the surfer track's coordinator (Opus 5.5).* `?comeUp=quick` is built (`claude/come-up` 43aae5e1, order 7, `BRIEF-7.md` there). It's the first step of the back-foot action the owner settled on 2026-12-17, on top of the next balance. I read the change and counted its checks again from the raw rows with scripts of my own. **Accepted.** Nothing in the owner's game changes: the switch is off unless asked for, and it does nothing without `waterPicture=plan` or `face`.
+
+**(a) What it does.** The stick and the stance let go together, at more than 20° of lean: the lean comes back first, the order for it four times as quick as today's, and the legs stay folded until the lean is 12° or less. Pressing a stance again or steering ends it at once.
+
+The straight, held wave of Big 1, 3, 4 and 5. Compress and the full stick from the stand, let go once the nose is where the drive wants it:
+
+| | Let go | Upright (10°) within 0.6 s | within 1.2 s | Up 2 s later | Up at 7.9 s |
+| --- | --- | --- | --- | --- | --- |
+| `plan`, without → with | 80 | 0 → 59 | 10 → 63 | 20 → 51 | 8 → 25 |
+| `face`, without → with | 100 | 0 → 72 | 10 → 79 | 28 → 65 | 8 → 28 |
+| six curved seas, `plan` (Big 4 and 10, Medium 1 and 3, Practice 1 and 2) | 107 | 1 → 68 | 10 → 72 | 10 → 47 | 0 → 11 |
+
+When to let go, with `face`, 25 starts each. The nose is counted from straight in, 90° is along the wave:
+
+| Nose at the let-go | a second later, without → with | Up 2 s later, without → with |
+| --- | --- | --- |
+| 46° | 90 → 62° | 16 → 23 |
+| 53° | 111 → 74° | 8 → 20 |
+| 62° | 139 → 94° | 4 → 17 |
+| 70° | 135 → 119° | 0 → 5 |
+
+So it also ends the turn: the board goes on for 16 to 50° and then keeps its line, where it runs on round today. The gaps page's test for G1 (let go at about 60°, then within 1.2 s upright, the nose past 80°, 4.5 m/s, 1.5 m ahead of the crest) passes in 21 of 25 starts, and in 2 of 25 without the switch. Let go at 70° the nose gets well up the wave, and 20 of 25 fall within two seconds with nobody steering. That needs the turn back to follow at once (section 31 of `measured/README.md` has those rides).
+
+**(b) The price in speed is the board's, not the surfer's.** Section 31 gives 0.9 to 1.5 m/s half a second after the let-go, and I repeated it in my report of 05:59 UTC (1.1 m/s). That's the board's speed, which is what the rows hold. I logged the body's own beside it (`face`, Big 1 and 4, the same 56 starts):
+
+| After the let-go | The board, without → with | The surfer, without → with | Lean |
+| --- | --- | --- | --- |
+| 0 s | 9.1 → 9.1 m/s | 8.8 → 8.8 m/s | 39 → 39° |
+| 0.3 s | 8.7 → 8.2 | 8.2 → 8.0 | 40 → 22° |
+| 0.5 s | 8.4 → 7.3 | 7.6 → 7.4 | 37 → 10° |
+| 0.6 s | 8.1 → 7.0 | 7.3 → 7.2 | 36 → 8° |
+| 0.8 s (42 starts still ridden by both) | 7.5 → 7.3 | 6.7 → 7.3 | 28 → 6° |
+| 1 s (34) | 6.5 → 7.2 | 6.3 → 7.3 | 20 → 4° |
+
+In a lean the board runs on the outside of the turn, so it's faster than the body, and it loses that as the lean comes back. The surfer is 0.2 m/s slower at half a second, level at 0.6 s and 1 m/s faster after a second. The water takes no more from the two together with the switch than without: all its forces along the board's way come to −1.1 m/s in that half second, and −1.2 without.
+
+**(c) The checks.**
+
+| | Check | My count |
+| --- | --- | --- |
+| C0 | the switch off | the quick stability run equals the accepted baseline in every field, 26 of 26 rides |
+| C1 | the port against the bench | 384 of 384 rides equal in every field but the logged aim: Compress 144, Crouch 40, the thumbs 0.15 s apart 160, with the rule for the rise 40. The aim differs in one ride that's already falling |
+| C2 | the stance held | 156 of 156 rides the same in every row, the pump among them; without a planned balance 40 of 40 |
+| C3 | left and right | the builder's unit test: the mirrored ride gets the mirrored command to 1e-9, and a lean to either side starts and ends it alike |
+| C4 | the player changes their mind (28 starts each, falls before 7.9 s, without → with) | the stance pressed again 22 → 18; steering on 28 → 28 at 0.1 and at 0.3 s; thrown across 25 → 23 at both; R2 to a held L2 25 → 18; the trigger eased by a third 25 → 17. One size misses the line: thrown across after 0.3 s at 60°, 12 starts, 10 → 12 fall before the recording ends, though 11 for 9 are up three seconds after the let-go. The two lost fall 3.5 and 4 s after it, in the turn back |
+| C5 | nothing breaks | Snap 27 → 22, the front pump 28 → 21, the hand 27 → 24, a shaking trigger 28 → 22, a quivering stick 23 → 23; no bad number. On the way up the legs move by at most 1 cm in a step, 2.2 cm without. The larger steps (4 cm, with and without) belong to falls already under way. With almost no push on the feet (under 0.05 body weights) a stance stays kept in 29 of 760 rides, at 25 to 70° of lean, and each of them falls within 0.75 s. A real flight with a landing wasn't ridden |
+| C6 | the cost | the builder's timing: 0.892 ms a step with it, 0.895 without |
+| C7 | with `face`, Big 4, upright within 1.2 s by size | 7, 7, 4, 4 of 7 with `plan`; 8, 8, 5, 3 of 8 with `face` |
+| C8 | nobody steers again | it stays on while the stick is free (21 of 21 at 3 s) and ends with the stick. The hand asks for 3° of lean, so the quick pace has hardly anything to do then. 56 → 46 falls, none new |
+| C9 | let go while still rising from the pop-up | 24 → 24 and 25 → 24 falls, the same largest step of the legs |
+| | the stability report, the package without → with the switch (the curved wave) | all 84,566 rows of its 33 jobs are the same but for the address and the clocks. Its rides never let go of the stick and the stance together, so it only says that the switch does no harm |
+| | the whole unit suite | 4,751 pass, 3 fail. The same 3 fail without order 7 (the take-off prompt on a peeling face, twice, and the tube's shade in `keptUniforms`) |
+
+**(d) The movement score** for the package without and with the switch, on the same waves (seeds 1 to 5, 270 rides). Both match 2 of the 22 numbers, as the next balance did in the second score, and every number is that one's or within a hundredth of a second or a degree of it: the nose 38° round in Compress (the real surfer 90), 53 and 52° in the whole sequence, the turn back 1.38 s (0.8), standing up from Compress 0.72 s (0.2 to 0.3). The falls are the same with and without: 14 of 22 after a hard turn, 6 side to side, 5 in the pump, 7 in Snap, 21 in the whole sequence. Four falls move by more than a quarter of a second, one later and three sooner, and no ride is lost or won.
+
+The score can't see this step: none of its moves lets go of the stick and the stance together in a turn, as the lessons' fourth step does. The quicker turn back doesn't show either: the score's turn at the top is still asked at 0.03 of the face's height. The lessons' fourth step is worth a move of its own.
+
+**What I make of it.** The player can now end a bottom turn and stand: half a second to come up, hardly any speed lost, and the line held afterwards. It is the start the press needs (order 8). What it doesn't give is the nose straight up the wave with time to spare, which the gaps page already says.
