@@ -1,7 +1,7 @@
 # The movements the game is missing
 
-*Claude (Opus 5.5), coordinator, 2026-12-16, 22:07 UTC; the owner's first answers added at 22:35; the pump's press and the movement score on 2026-12-17, 00:02. For later work: nothing of the action is built. The owner's
-requirements for the new action (section 5) are nearly settled; until they say that we agree on all of it, nothing is started.*
+*Claude (Opus 5.5), coordinator, 2026-12-16, 22:07 UTC; the owner's first answers added at 22:35; the pump's press and the movement score on 2026-12-17, 00:02. The owner agreed to
+all of the requirements (section 5) on 2026-12-17, at about 00:06: the first step, G1, is started on the bench. Nothing of the action is in the game.*
 
 This is a living page. It says what a real surfer does, what the game does today, and what is missing between the two. Update it when a gap is closed,
 when a number is measured again or when the owner decides something new.
@@ -158,19 +158,24 @@ back at the top takes 1.4 s (real 0.8), and the moves at the top still begin at 
 > Q3: recommended mentioned on Q1, we are in agremment here
 > Q4: recommended [and the same for Q5 to Q8]"
 
-1. **Button and name:** "Back foot", on B or X and not on R1: R1 is for stances. Which of the two is asked in the second round.
-2. **Tap or hold:** the weight stays back as long as the button is held, for one second at most.
+**and on 2026-12-17, at about 00:06 UTC**, to the second round, seven answers of the coordinator's to agree with or not: "Yes, all".
+
+1. **Button and name:** "Back foot", on **X, with R5 (the grip at the back) doing the same, and Q on the keyboard**; not on R1, which is for stances. The "Party wave!" call on X then works only while not standing.
+2. **Tap or hold:** the weight stays back as long as the button is held, for one second at most. Still pressed after that, the weight comes back by itself; to press again, let go first.
 3. **The stance:** the action works in any stance, and L2 and R2 keep doing what they do while it is pressed.
 4. **The stick:** it picks the side and how hard. Without it the board only slows down.
 5. **Letting go:** the weight returns to where the right stick has it. Pushing onto the front foot is the player's, with the right stick.
-6. **Falls:** a short press near the lip should be safe. Pressed too fast or held too long it may throw the surfer. (On 2026-11-05: "If the sharper pivot can't be had without falls, don't force it.")
+6. **Falls:** a short press near the lip should be safe. Pressed too fast or held too long it may throw the surfer. (On 2026-11-05: "If the sharper pivot can't be had without falls, don't force it.") **The game puts no stop on a slide:** water, speed and weight decide how far it goes.
 7. **What comes first:** G1, then the press, the top turn and the Snap, then the slide.
-8. **Until then** R1 stays as it is, and the new action is a switch the owner tries.
+8. **Until then** R1 stays as it is, and the new action is a switch the owner tries. **Once Snap is gone R1 does nothing** until the owner has a stance for it.
+9. **The balance bar** shows only how close the surfer is to falling. A sliding tail alone doesn't turn it red.
+10. **The back leg pushes on its own** (today one leg force serves both feet): built in the same step as the press.
+11. **The start:** G1 now, on the bench, as a switch on top of the next balance. The owner's game doesn't change by it.
 
 **What B and X do today** (`src/game/Bindings.ts`): B sends "Nice one!" and X "Party wave!", both online only; riding alone they do nothing. They are on or off, so a press can be short or long but not light. The right thumb leaves the
 right stick to reach them; X is the nearer of the two. The owner's Steam Controller also has two grip buttons at the back that nothing uses (L5 and R5); R5 would leave the thumb on the stick.
 
-**Open, the second round:** B or X; what R1 does once Snap is gone; whether a held press ends by itself after the second; how far a slide may go; what the balance bar shows in a wanted slide; when the two legs are drawn apart; and the start.
+**Nothing is open** in the requirements. New questions go to the owner as they come up.
 
 ## 6. What was tried before
 

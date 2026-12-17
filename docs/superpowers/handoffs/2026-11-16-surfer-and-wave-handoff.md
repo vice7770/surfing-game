@@ -376,7 +376,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
        stick has it; a short press near the lip should be safe, too fast or too long may throw the surfer.
      - **The order:** standing up tall with the nose up the wave first, then the press with the top turn and the Snap, then the slide. Until then R1 stays as it is, and the new
        action is a switch they try first.
-     - **Open, the second round:** B or X, what R1 does then, the end of a long press, the slide's limit, the balance bar, the drawing of the legs, and the start.
+     - **The second round** (seven answers of the coordinator's, sent at 22:39) was settled on 2026-12-17, about 00:06 UTC, direct: "Yes, all". So: **X presses it, R5 at the back of the controller and Q on the
+       keyboard do the same** (the "Party wave!" call on X then works only while not standing); R1 does nothing until the owner has a stance for it; after one second the weight comes back by itself, and the button has to be let go before the next
+       press; the game puts no stop on a slide, water, speed and weight decide; the balance bar shows only how close the surfer is to falling, a sliding tail alone doesn't turn it red; the back leg pushes on its own, built in the
+       same step as the press; and the first step (standing up tall, nose up the wave) starts now on the bench, as a switch on top of the next balance, with the owner's game unchanged.
 
 23. **The Canyon gets a steep pocket, and Codex tries it; Claude's resources go to the movement, several tests at once**
    (2026-12-15, between about 16:45 and 17:00 UTC, direct in the orchestration's session).
