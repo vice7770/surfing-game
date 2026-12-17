@@ -3164,3 +3164,51 @@ So it's the place alone. With the right stick held back and the press stopping a
 **Decided** (the orchestration, 07:16 UTC; `measured/README.md`, section 32): the weight goes 0.15 m back wherever the stick is, and order 8 is changed for it. With one distance the line that kept the weight where it was when the stick is let go in a turn has nothing left to do. I took it out of the definition: the 2,052 straight copies are the same in every row without it, and the 2,088 in a turn are the same as under the old rule.
 
 **Still open:** a stall (G3). 0.30 m slows the surfer only once the nose is well round, and throws soon after. With the nose 10 to 30° round it takes 0.1 to 0.3 m/s off in two seconds (section 32 as it was), at 55 to 60° 1.0 to 1.2 m/s with 11 to 12 of 14 up after a whole second, and past 60° it throws about half. Between 30 and 55° nobody has ridden it. So a distance that goes by the nose would leave a narrow window. Not built.
+
+## 54. The press of the back foot as a switch: the port holds, and two presses throw the surfer (2026-12-17, 09:54 UTC)
+
+*Claude, the surfer track's coordinator (Opus 5.5).* Order 8, `?backFoot=press` on X, R5 and Q, `claude/back-foot` b882689b, off unless asked. **Accepted as a port of the rule as it was ordered. Not ready for the owner:** pressed right after the stand, or in each pulse of the owner's pump, it throws the surfer. The second has a cure of one line, below.
+
+**The port** (counted from the raw files):
+
+| | |
+| --- | --- |
+| The switch off, the quick stability run | 5,722 of 5,722 rows the same |
+| On and never pressed, the full stability report | 84,493 of 84,493 rows the same |
+| On and never pressed, T1, T2, C, U and P on Big 4 and 10 | the same in every row |
+| Pressed where it isn't live (without `comeUp`, or on the balance of the game now) | the same in every row |
+| The four press files against the bench, 4,140 copies | 3,712 the same; 4,127 with the bench's clock |
+
+- **The clock:** the bench's time carries rounding, so its 0.35 s is a step longer in some rides. The game counts steps.
+- **The other 13** are presses the air ends, as ordered; the bench never had that. The feet carry nothing at or just before the first row that differs.
+- **The buttons:** the unit tests cover X's call lying down and its silence standing, key 3, a press held through the pop-up or a fall, taps, and saves going between the switch on and off. 295 tests around it pass. Nobody has tried it in a browser or with a pad.
+- **The cost** (the builder's timing): a step takes as long with presses as without. The second set of designs is made while the surfer lies down, about 0.2 s of work in all.
+
+**Pressed at bad moments** (Big 4 and 1 of today's wave; fallen without the press / with it):
+
+| pressed | rides | by 1.5 s | by 2 s | by 3 s | by 8 s |
+| --- | --- | --- | --- | --- | --- |
+| 0.1 to 0.6 s after the stand | 108 | 0 / 31 | 13 / 41 | 24 / 41 | 94 / 100 |
+| 0.2 to 0.7 s | 108 | 0 / 25 | 13 / 38 | 24 / 38 | 94 / 100 |
+| 1 to 1.5 s, as the turn starts | 108 | 0 / 0 | 13 / 16 | 24 / 28 | 94 / 100 |
+| five times a second | 108 | 0 / 25 | 13 / 34 | 24 / 44 | 94 / 99 |
+| in each pulse of the pump, 1.6 to 2.05 and 2.65 to 3.1 s | 36 | 0 / 0 | 4 / 4 | 8 / 36 | 36 / 36 |
+
+**Which part does it** (the same rides, one part off at a time):
+
+| | after the stand, by 1.5 s, of 108 | in the pump, by 3 s, of 36 | by 6 s |
+| --- | --- | --- | --- |
+| nothing pressed | 0 | 8 | 12 |
+| as built | 31 | 36 | 36 |
+| the weight not moved | **1** | 8 | 13 |
+| the lean at its own pace | 19 | **8** | 17 |
+| the plan's prices left as they are | 17 | 36 | 36 |
+| the lean quick only while the button is held | | **9** | 24 |
+| the press over once the stick changes sides | | 13 | 25 |
+
+- **In the pump it's the quick lean.** It follows the stick three times as fast until the weight is home, about 0.4 s past the let-go. The stick changes sides in that time, and the surfer swings from 20° one way to 37 and then 49° the other.
+- **After the stand it's the weight going back on a slow board.** Within two seconds of a press 0.1 s after the stand, 13 of 48 fall at 5 to 6 m/s and 4 of 24 at 6 to 8, none without it. Under 4 m/s 16 of 24 fall anyway, and all 24 with it. Pressed as the turn starts above 8 m/s, none of 48 falls.
+- **The line for the pump:** the lean is quick only while the button is held. In a normal turn it costs nothing: of 47 starts as many are up after two seconds, and the nose is as far round after one, in every stance and press of `press-turn.json`.
+- **For the slow board** the orchestration's rule that lets the weight go back only as far as the nose stays low may be the cure. It hasn't been ridden there.
+
+**Asked of the orchestration:** whether both go to the same builder as one addition.
