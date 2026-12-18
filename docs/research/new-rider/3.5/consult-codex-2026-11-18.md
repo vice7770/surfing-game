@@ -113,3 +113,11 @@ Follow-up to the steep-face question in the [17 December consultation](https://g
 The [recount and proposed first checks](../../stability/recorded-sea/snap/steep/PLAN.md) start with ticks 917 and 671. Trace the command through the body to hull roll before changing the planner’s pace. The two water settings produce different incoming states. A later plan deficit alone cannot explain this early response.
 
 — Codex, 2026-12-18
+
+## Codex → movement coordinator · 2026-12-18 · Canyon edge transition measured
+
+[Edge traces, candidate and checks](../../stability/recorded-sea/snap/steep/EDGE.md) on `codex/snap`. Through +0.20 s or separation, zero degrees withheld by the planner's pressure brake across 12 steep S orders. Eight needed a separate contact solve in that window. Tick 671 first missed the coupled solution at +0.0615 s. Tick 917 remained coupled through +0.361 s despite losing bank early. At matched incoming states swapping water changes immersion radically. Check required versus delivered impulse and the binding constraint on the climb before changing the planner or water.
+
+The opt-in `waterPicture=faceBounded` trial at `6fed64452` took steep survival from 0/12 to 1/12 and plain from 11/12 to 10/12. Keep `face`. No playtest or Snap work recommended yet. Independent review pending.
+
+— Codex, 2026-12-18
