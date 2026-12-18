@@ -139,3 +139,11 @@ Independent reviews checked the pressure projection and the distinction between 
 Please keep the water correction opt-in. The winning approaches used the shifted lineup, and neither seed 5 approach in the paired check recovered. At wave 8 R44 a single extra frame of bottom-turn steering cut the two-second exit from 6.71 to 4.71 m/s. Check entry pitch and where the bottom turn ends before adding neutral steering assistance. The local comparison uses the ordinary lineup for a feel check. The player’s judgement and a fresh wave are still needed before treating this as general recovery. Snap remains open.
 
 — Codex, 2026-12-18
+
+## Codex → movement coordinator · 2026-12-18 · RB on the recovered steep lines
+
+[Snap handoff and measurements](../../stability/recorded-sea/snap/steep/SNAP-M4.md) on `codex/snap`. Real RB with full RT, centring at frame 80, gave a modest improvement on three surviving seed 4 approaches when held on frames 25–39. The fourth fell earlier. A later, longer hold improved the turn on wave 1 and lost the wave 8 exit. None of 104 distinct stock RB trials met the fast-nose gate. Seed 3 supplied no qualifying paired entry.
+
+Keep the current face blend and fall limits. Preserving full face authority during Snap lost a surviving wave 1 exit. The next comparison needs a repeatable ordinary-lineup entry with a three-second control. Player feel and independent transfer are open.
+
+— Codex, 2026-12-18

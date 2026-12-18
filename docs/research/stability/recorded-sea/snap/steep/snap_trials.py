@@ -53,7 +53,7 @@ def summarise(start, count, r, base, release):
                 bankAfter=early[-1][9] if early else None)
 
 
-def run_set(key, targets, timing, side, tag, reuse=False, bundle='snap', releases=(80,)):
+def run_set(key, targets, timing, side, tag, reuse=False, bundle='snap', releases=(80,), lineup='in'):
     seed, wave = key
     name = f'{tag}-{seed}-{wave}'
     drives = {script(.2, t, 'R'): t for t in targets}
@@ -67,7 +67,7 @@ def run_set(key, targets, timing, side, tag, reuse=False, bundle='snap', release
             commands[arm['id']] = (i,n,release)
     baselines = {}
     for side, _, drive, arm, r, f in trials(
-            (seed,wave,'in'), name, [(side,'steep')], drives, {}, reuse,
+            (seed,wave,lineup), name, [(side,'steep')], drives, {}, reuse,
             arms, duration=3.15, bundle=bundle):
         start, count, release = commands[arm]
         if count == 0:
@@ -78,7 +78,7 @@ def run_set(key, targets, timing, side, tag, reuse=False, bundle='snap', release
 
 
 def table(path, data):
-    keys = list(max(data, key=len))
+    keys = list(dict.fromkeys(k for row in data for k in row))
     save(path,[{k:r.get(k) for k in keys} for r in data])
 
 

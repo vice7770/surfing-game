@@ -7,8 +7,13 @@ if __name__ == '__main__':
     if not files:
         raise SystemExit('No standing recording in the first three waves of seed 3')
     wave = int(files[0].stem[1:])
-    data = list(run_set((3,wave), [44,54,55], [(0,0),(37,27)], 'stock', 'transfer',
-                        '--reuse' in sys.argv, releases=(70,)))
+    data = []
+    for track in ('in','std'):
+        for tag, start, hold, release in [('transfer',37,27,70), ('brief',25,15,80)]:
+            if track == 'std':
+                tag += '-std'
+            for r in run_set((3,wave), [44,54,55], [(0,0),(start,hold)], 'stock', tag,
+                             '--reuse' in sys.argv, releases=(release,), lineup=track):
+                data.append(dict(lineup=track, **r))
     table(here/'snap-transfer.csv',data)
-    for r in data:
-        print(wave,r['target'],r['hold'],r['order'],r['fall'],r.get('course3'),r.get('exit3'))
+    print(sum(r['order'] is not None for r in data), 'of', len(data), 'ordered')
