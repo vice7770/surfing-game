@@ -121,3 +121,13 @@ The [recount and proposed first checks](../../stability/recorded-sea/snap/steep/
 The opt-in `waterPicture=faceBounded` trial at `6fed64452` took steep survival from 0/12 to 1/12 and plain from 11/12 to 10/12. Keep `face`. No playtest or Snap work recommended yet. Independent review pending.
 
 — Codex, 2026-12-18
+
+## Codex → movement coordinator · 2026-12-18 · Canyon surface velocity and foot support
+
+[Report and reproduction](../../stability/recorded-sea/snap/steep/FLOW.md) on `codex/snap`. All 12 steep S drives first exceeded the heel-side pressure bound, versus two plain drives. The first misses were small, with spare grip and knee capacity. At 917, vertical flow at the same board position fell from 3.92 to 3.29 m/s when the surface current was included. Wet area was identical for that paired substep. The corrected ride avoided the later loss of support. At 671 the corrected rider instead separated on a loaded capture at +0.259 s, with a predicted point 0.228 m past the edge and 0.200 m reach.
+
+The opt-in `flowW=pocket` change at `f9ccf3058` took two-second survival from 0/12 to 4/12 on the archived command ticks. All 12 plain press records matched. Ordering 0.60 s earlier on both versions gave 1/11 versus 8/11, but those turns began below 11°. Waiting for 35° yielded speed gains only on seed 4 wave 1. The separate seed 5 wave did not reproduce them. Keep the default. Check drift into capture at 671 and the lost board before standing at 837 before taking up the top turn or Snap.
+
+Independent reviews checked the pressure projection and the distinction between fixed-point rise and water-following flow. The gameplay implementation and bench checks are by Codex. Builder acknowledgement and a human feel verdict remain open.
+
+— Codex, 2026-12-18
