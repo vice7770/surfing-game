@@ -1,9 +1,11 @@
-# Only the original pairs and the independent seed 5 first wave need dense water.
+# Keep the original pairs, seed 5 wave 1 and seed 3's first standing
+# recording in waves 1–3. The recorder discards windows without a stand.
 patch('if (REC_SEA) recordings.push(', '''if (REC_SEA && ((SEED === 4 && [1,8,11].includes(waves)) ||
-          (SEED === 1 && waves === 9) || (SEED === 5 && waves === 1))) recordings.push(''')
+          (SEED === 1 && waves === 9) || (SEED === 5 && waves === 1) || (SEED === 3 && waves <= 3))) recordings.push(''')
 patch('    rec.close(last === undefined ? undefined : Math.min(...stands));',
       '''    rec.close(last === undefined ? undefined : Math.min(...stands));
-    if (trial.index === (SEED === 4 ? 11 : SEED === 5 ? 1 : 9)) recordedLast = true;''')
+    if (SEED === 3 ? (last !== undefined || trial.index === 3)
+        : trial.index === (SEED === 4 ? 11 : SEED === 5 ? 1 : 9)) recordedLast = true;''')
 patch('  while (!RIDE_SEA && (sim.solver.time < end', '''  let recordedLast = false;
   while (!recordedLast && !RIDE_SEA && (sim.solver.time < end''')
 patch("import { AttachedRider, EDGE_AHEAD_READ }", """import { PlannedWaterBalance, WaterPictureController, plannedLeanLimit } from '../../../../src/physics/waterPicture';

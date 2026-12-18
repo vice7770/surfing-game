@@ -67,6 +67,15 @@ bundle='steep'
 if '--flow' in sys.argv:
     bundle='flow'
     exec((here/'flow.inc.py').read_text())
+if '--snap' in sys.argv:
+    assert bundle == 'flow'
+    bundle = 'snap'
+    # Keep the original exposure columns and add the rider's actual stance,
+    # command blend, reversal, bank and support after each attached step.
+    patch('press.stick ?? press.side]', '''press.stick ?? press.side,
+          rd.snapping, rd.waterBalance.share, Number(rd.rdPace), rd.rdClock,
+          press.side*rd.bank.angle*DEG, Math.hypot(f.x,f.y,f.z)/(rd.mass*9.81),
+          rd.copTarget.z, rd.contact.centreOfPressure.z]''')
 if '--edge' in sys.argv:
     exec((here/'edge.inc.py').read_text())
 tmp = sea/'steep-probe-temp.ts'

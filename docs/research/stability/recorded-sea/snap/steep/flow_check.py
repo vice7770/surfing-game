@@ -15,7 +15,7 @@ def batch(key, name, modes, drives, plan, reuse):
         yield side, mode, script, row, fields
 
 
-def trials(key, name, modes, drives, plan, reuse, actions=None, *, duration=2.1, timing=None):
+def trials(key, name, modes, drives, plan, reuse, actions=None, *, duration=2.1, timing=None, bundle='flow'):
     """Drive the same scripts from rest. Only the bench's fixed mode enables back-foot press."""
     seed, wave, track = key
     if actions is None:
@@ -33,7 +33,7 @@ def trials(key, name, modes, drives, plan, reuse, actions=None, *, duration=2.1,
                             for side, mode in modes)
         path.write_text(json.dumps(plan))
         arms.write_text(json.dumps(actions))
-        run(name, seed, wave, bundle='flow', VARIANTS=variants, SURF=surf, SCRIPTS=job[4]+',hisway,'+surf,
+        run(name, seed, wave, bundle=bundle, VARIANTS=variants, SURF=surf, SCRIPTS=job[4]+',hisway,'+surf,
             EXTRA=extra+'&flowW=pocket', SLIM='on', FORK='on', PLAN=str(path), PRESS=str(arms), AFTER_ORDER=str(duration),
             LINE_TIMING=json.dumps(timing or {}),
             KEEP_DOWN='on' if track=='lip34' else 'off',
