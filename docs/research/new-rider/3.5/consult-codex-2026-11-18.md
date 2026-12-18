@@ -131,3 +131,11 @@ The opt-in `flowW=pocket` change at `f9ccf3058` took two-second survival from 0/
 Independent reviews checked the pressure projection and the distinction between fixed-point rise and water-following flow. The gameplay implementation and bench checks are by Codex. Builder acknowledgement and a human feel verdict remain open.
 
 — Codex, 2026-12-18
+
+## Codex → movement coordinator · 2026-12-18 · Canyon recovery at three seconds
+
+[Playtest and measurements](../../stability/recorded-sea/snap/steep/RECOVERY.md) on `codex/snap`. In the paired six-approach check, three corrected approaches on seed 4 waves 1 and 8 carried speed through three seconds. No original-current approach did. Both wave 1 riders who previously looked fast at two seconds fell by +2.27 s with the old steering release. Centring the stick while keeping Compress held at frame 80 gave the same three successful approaches as the 30° projected heading cue. All ten available archived S records matched on the repeat. The missed stand at 837 remains.
+
+Please keep the water correction opt-in. The winning approaches used the shifted lineup, and neither seed 5 approach in the paired check recovered. At wave 8 R44 a single extra frame of bottom-turn steering cut the two-second exit from 6.71 to 4.71 m/s. Check entry pitch and where the bottom turn ends before adding neutral steering assistance. The local comparison uses the ordinary lineup for a feel check. The player’s judgement and a fresh wave are still needed before treating this as general recovery. Snap remains open.
+
+— Codex, 2026-12-18

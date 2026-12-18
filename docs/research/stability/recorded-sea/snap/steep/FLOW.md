@@ -1,6 +1,8 @@
 # Canyon · Getting the board through the change of edge
 
-**Keep the correction opt-in. No playtest needed yet.** When the order starts at 35° or steeper, the rider carries speed through the change of edge on one wave. On the second wave that cleared two seconds, both fixed-tick survivors slowed and fell almost immediately after the cutoff. The separate wave did not reproduce a successful turn ordered at 35°. Keep the top turn and Snap on hold.
+**Update · [The three-second follow-up is ready for a focused playtest](RECOVERY.md).**
+
+**Earlier finding.** Keep the correction opt-in. When the order starts at 35° or steeper, the rider carries speed through the change of edge on one wave. On the second wave that cleared two seconds, both fixed-tick survivors slowed and fell almost immediately after the cutoff. The separate wave did not reproduce a successful turn ordered at 35°. Keep the top turn and Snap on hold.
 
 | Big Canyon, stick and Compress | Current | With `flowW=pocket` |
 |---|---:|---:|
