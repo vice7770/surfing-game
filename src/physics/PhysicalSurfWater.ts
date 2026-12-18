@@ -4,7 +4,7 @@ import { createContactHit, NEAREST, tubeState, type ContactHit, type SweptSurfac
 import { waveNumber } from '../wave/dispersion';
 import type { ShallowWaterSolver } from '../wave/ShallowWaterSolver';
 import type { LensPoint, RollerLens } from '../wave/SpillingRoller';
-import type { SurfZoneSimulation } from '../wave/SurfZoneSimulation';
+import type { SurfZoneConfig, SurfZoneSimulation } from '../wave/SurfZoneSimulation';
 import { foamFelt } from '../wave/testWave';
 import type { SurfWater, WaterSample } from './SurfWater';
 
@@ -294,8 +294,10 @@ export interface PhysicalSurfWaterOptions {
    * conditions; ∇h the still depth's, here u·∇bed), the surface's share by the regime's own vertical weight (linear in
    * shallow and bore water) and the bed's by the rest. Absent: ∂η/∂t × that weight alone, as before (too large by |u|·|∇η|
    * on a front face, where u runs shoreward and η falls shoreward).
+   * 'pocket' adds the surface term with the steep pocket's slopes and the profiled surface current. The pocket's
+   * smoothing share fades it back to the default outside the face. The bed and broken water keep their old flow.
    */
-  flowW?: 'kinematic';
+  flowW?: SurfZoneConfig['flowW'];
   /**
    * 'old': the plain surface's heights read as before pool-barrel-perf (2026-11-06; the `?plainHeight=old` dev switch): each
    * sample gathers its 16 nodes again and weighs them through `catmullRomWeights`' arrays. By default a sample inside a
@@ -832,7 +834,20 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
         out.flowY = atSurface * vertical + atBed * (1 - vertical);
       } else out.flowY = rise * vertical;
     }
-    if (roller && roller.lensAt(x, source, this.lens)) applyLens(out, y, this.lens, roller.options.voidMean, u, w, this.options.froth !== 'old', this.options.foamLayer === 'steady');
+    const hasLens = roller && roller.lensAt(x, source, this.lens);
+    if (this.options.flowW === 'pocket' && !poolWave && !swept && !this.options.zone && this.options.pocket?.live) {
+      // pocketRise is the rise at a fixed point. Water travelling down the face rises more slowly by |u·∇η|.
+      // Use the map's envelope even at a pivot where the displacement itself can be zero. A steady foam lens
+      // gradually replaces this water over the board's draft, just as in applySteadyLens.
+      const share = this.options.pocket.map.shiftAt(x, source).w;
+      if (share > 0) {
+        const foam = !hasLens ? 0 : this.options.foamLayer === 'steady' ? lensFill(this.lens.thickness) : 1;
+        // Read the clear-water profile before applyLens switches the regime to bore, even for a thin lens.
+        const surfaceFactor = out.regime === 'profile' ? Math.min(MAX_PROFILE, kh / Math.tanh(kh)) : horizontal;
+        out.flowY += share * (1 - foam) * vertical * surfaceFactor * (u * out.slopeX + w * out.slopeZ);
+      }
+    }
+    if (hasLens) applyLens(out, y, this.lens, roller.options.voidMean, u, w, this.options.froth !== 'old', this.options.foamLayer === 'steady');
     if (contact && out.waterFloorY !== undefined) this.lipFlow(out);
     else if (this.inWall) this.wallFlow(out, y);
     this.zoneFlow(x, y, z, out);

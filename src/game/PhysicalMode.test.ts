@@ -879,6 +879,7 @@ describe('PhysicalMode', () => {
   // The `?flowW=kinematic` dev switch (3.9g): every spot's bodies feel the kinematic upward flow, opt-in; an online
   // room's config fixes the default.
   it('feels the kinematic upward flow with `?flowW=kinematic` (an opt-in dev switch), and the default otherwise', () => {
+    expect(flowWSwitch('?flowW=Pocket')).toEqual({ flowW: 'pocket' });
     expect(flowWSwitch('?flowW=kinematic')).toEqual({ flowW: 'kinematic' });
     expect(flowWSwitch('?flowW=Kinematic')).toEqual({ flowW: 'kinematic' });
     for (const search of ['', '?flowW', '?flowW=', '?flowW=on', '?flowW=old', '?surfaceMotion=old']) expect(flowWSwitch(search), search).toEqual({});
@@ -888,6 +889,8 @@ describe('PhysicalMode', () => {
       for (const spot of ['point', 'pool', 'canyon'] as const) {
         expect(surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false).flowW, spot).toBe('kinematic');
       }
+      vi.stubGlobal('location', { search: '?flowW=pocket&canyonPocket=on' });
+      expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false).flowW).toBe('pocket');
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false, { flowW: undefined }).flowW).toBeUndefined();
       vi.stubGlobal('location', { search: '' });
       expect(surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false).flowW).toBeUndefined();

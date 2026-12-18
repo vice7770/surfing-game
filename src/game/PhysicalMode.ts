@@ -1213,10 +1213,12 @@ export function surfaceMotionSwitch(search?: string): { surfaceMotion?: 'old' } 
 /**
  * The `?flowW=kinematic` dev switch (`SurfZoneConfig.flowW`, 3.9g, the water-physics advisor's finding 94b19159): every
  * spot's boards and riders feel the water's upward flow from both kinematic conditions, ∂η/∂t + u·∇η at the surface and
- * −u·∇h at the bed, linear between in shallow water, in place of ∂η/∂t alone. Opt-in; 'kinematic', else nothing.
+ * −u·∇h at the bed, linear between in shallow water. `?flowW=pocket` applies only the surface correction on the
+ * Canyon's steep pocket, using the felt current and mapped slopes. Both are opt-in.
  */
-export function flowWSwitch(search?: string): { flowW?: 'kinematic' } {
-  return devParam('flowW', search)?.trim().toLowerCase() === 'kinematic' ? { flowW: 'kinematic' } : {};
+export function flowWSwitch(search?: string): Pick<SurfZoneConfig, 'flowW'> {
+  const flowW = devParam('flowW', search)?.trim().toLowerCase();
+  return flowW === 'kinematic' || flowW === 'pocket' ? { flowW } : {};
 }
 
 /**

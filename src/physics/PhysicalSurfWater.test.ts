@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { sampleSurfaceNormal } from '../scene/WaterSurface';
+import { CanyonPocket } from '../wave/CanyonPocket';
+import { POCKET_HEAD, POCKET_LANE_STRIDE } from '../wave/pocketMap';
 import { waveNumber } from '../wave/dispersion';
 import { ShallowWaterSolver, uniformEdges } from '../wave/ShallowWaterSolver';
 import { SurfZoneSimulation, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
@@ -401,6 +403,94 @@ describe('PhysicalSurfWater', () => {
         expect(Object.is(a.flowY, b.flowY)).toBe(true);
         expect(a.flowY).not.toBe(0);
       }
+    });
+  });
+
+  describe('the steep pocket material flow', () => {
+    // A planar face travelling with a (1, 3) m/s current. The pocket moves at 3 m/s across shore
+    // and doubles the across-shore slope, leaving the height along the current constant.
+    function travellingFace(peakPeriod = 100, foam = false) {
+      const { solver, roller } = rollerChannel();
+      for (let i = 0; i < solver.h.length; i++) {
+        solver.h[i] = 3 + 0.04 * solver.xCenters[i % solver.nx] - 0.2 * solver.zCenters[Math.floor(i / solver.nx)];
+        solver.qx[i] = solver.h[i];
+        solver.qz[i] = 3 * solver.h[i];
+      }
+      const pocket = new CanyonPocket({}, {}, [-10, 10]);
+      const dt = 1 / 60;
+      vi.spyOn(pocket, 'step', 'get').mockReturnValue(dt);
+      for (const lanes of [pocket.lanes, pocket.before]) {
+        lanes.set([-4, 5, -10, 10]);
+        for (let i = 0; i < 5; i++) {
+          lanes.set([lanes === pocket.lanes ? 0 : -3 * dt, 0.5, 2, 2], POCKET_HEAD + i * POCKET_LANE_STRIDE);
+        }
+      }
+      const options = { peakPeriod, pocket, ...(foam ? { roller, foamLayer: 'steady' as const } : {}) };
+      const original = new PhysicalSurfWater(solver, options);
+      const corrected = new PhysicalSurfWater(solver, { ...options, flowW: 'pocket' });
+      return { original, corrected, pocket, roller };
+    }
+
+    it('follows water moving down the compressed slope without changing height, slope or sample time', () => {
+      const { original, corrected } = travellingFace();
+      for (const t of [0, -1 / 60]) {
+        original.setSampleTime(t);
+        corrected.setSampleTime(t);
+        for (const z of [-0.3, 0, 0.3]) {
+          const fixed = original.sampleAt(0, 1, z, createWaterSample());
+          const moving = corrected.sampleAt(0, 1, z, createWaterSample());
+          if (z !== 0) {
+            expect(fixed.slopeZ).toBeCloseTo(-0.4, 8);
+            expect(fixed.flowY).toBeCloseTo(1.16, 6);
+          }
+          expect(moving.flowY).toBeCloseTo(0, 6);
+          expect(moving).toEqual({ ...fixed, flowY: moving.flowY });
+          expect(corrected.surfaceAt(0, z)).toBe(fixed.surfaceY);
+        }
+      }
+    });
+
+    it('uses the surface current and tapers the correction through the profile to zero at the bed', () => {
+      const { original, corrected } = travellingFace(5);
+      const top = corrected.sampleAt(0, 1, 0.3, createWaterSample());
+      expect(top.regime).toBe('profile');
+      const delta = top.slopeX * top.flowX + top.slopeZ * top.flowZ;
+      const kh = waveNumber(2 * Math.PI / 5, top.waterDepth) * top.waterDepth;
+      for (const fraction of [0, 0.5, 1]) {
+        const y = top.bedY + fraction * top.waterDepth;
+        const before = original.sampleAt(0, y, 0.3, createWaterSample());
+        const after = corrected.sampleAt(0, y, 0.3, createWaterSample());
+        expect(after.flowY - before.flowY).toBeCloseTo(delta * Math.sinh(kh * fraction) / Math.sinh(kh), 10);
+      }
+    });
+
+    it('fades through thin foam without changing the underlying current profile', () => {
+      const foam = travellingFace(5, true);
+      for (let i = ROLLER_FIELD.thickness; i < foam.roller.table.length; i += ROLLER_STRIDE) {
+        foam.roller.table[i] = 0.06;
+      }
+      // A roller also raises the surface. Compare on this same column with its own depth and slopes.
+      const fixed = foam.original.sampleAt(0, -1.5, 0.3, createWaterSample());
+      const moving = foam.corrected.sampleAt(0, -1.5, 0.3, createWaterSample());
+      const thickness = fixed.lensThickness!;
+      expect(thickness).toBeGreaterThan(0);
+      expect(thickness).toBeLessThan(LENS_DRAFT);
+      const k = waveNumber(2 * Math.PI / 5, fixed.waterDepth);
+      const kh = k * fixed.waterDepth;
+      const vertical = Math.sinh(k * (-1.5 - fixed.bedY)) / Math.sinh(kh);
+      const clear = vertical * (kh / Math.tanh(kh)) * (fixed.slopeX + 3 * fixed.slopeZ);
+      expect(moving.flowY - fixed.flowY).toBeCloseTo(clear * (1 - lensFill(thickness)), 10);
+    });
+
+    it('preserves ordinary water, the full roller and inactive pockets, including on a reused sample', () => {
+      const { original, corrected, pocket } = travellingFace(100, true);
+      const out = createWaterSample();
+      expect(corrected.sampleAt(0, 1, 0.3, out).lensThickness).toBeGreaterThan(LENS_DRAFT);
+      for (const [x, z] of [[0, 0.3], [9, 0.3], [0, 8]]) {
+        expect(corrected.sampleAt(x, 1, z, out)).toEqual(original.sampleAt(x, 1, z, createWaterSample()));
+      }
+      pocket.reset();
+      expect(corrected.sampleAt(0, 1, 3, out)).toEqual(original.sampleAt(0, 1, 3, createWaterSample()));
     });
   });
 
