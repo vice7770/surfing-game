@@ -34,6 +34,7 @@ def trial(track, targets, reuse):
         assert list(records(path,'done')), path
         rows = {r['script']:r for r in records(path,'press')}
         sites = {r['script']:r for r in records(path,'site')}
+        summary = {r['script']:r for r in records(path,'summary')}
         for scriptName,target in zip(drives,targets):
             site = sites.get(scriptName)
             row = rows.get(scriptName)
@@ -41,11 +42,13 @@ def trial(track, targets, reuse):
                 assert site['valid'] and site['slope']>=35 and site['zdeg']>0 and site['aoc']>=0 and site['theta']>=45
             if side=='original':
                 reference[mode,target] = row
+            miss = {} if row else summary.get(scriptName, {})
             exp = row['exposure'][:121] if row else []
             out.append(compact(dict(seed=seed,wave=wave,lineup=track,target=target,side=side,mode=mode,
                 same=row==reference[mode,target] if row else None,order=site and site['tick'],
                 slope=site and site['slope'],reserve=site and site['q'],forkReserve=row and row['trace'][0][3],
                 steepFrames=sum(x[0]>=35 and x[1]>0 for x in exp),peak=max((x[0] for x in exp),default=None),
+                missCause=miss.get('cause'),missAt=miss.get('fell'),afterStand=miss.get('fellAfterStand'),
                 **measure(row))))
         print(name,side,mode,[(r['target'],r['order'],r['fall'],r['exit']) for r in out
                               if r['side']==side and r['mode']==mode],flush=True)

@@ -40,6 +40,7 @@ def check(key, plans, saved, reuse):
         assert list(records(path,'done')), path
         rows = {r['script']:r for r in records(path,'press')}
         sites = {r['script']:r for r in records(path,'site')}
+        summary = {r['script']:r for r in records(path,'summary')}
         for script,t in plans.items():
             site = sites.get(script)
             row = rows.get(script)
@@ -55,10 +56,12 @@ def check(key, plans, saved, reuse):
             ref = saved[side][*key,script]['S'] if mode=='fixed' else fixed[side,script]
             if side=='plain':
                 assert row==ref, (key,script)
+            miss = {} if row else summary.get(script, {})
             exp = row['exposure'][:121] if row else []
             out.append(compact(dict(seed=seed,wave=wave,lineup=track,tick=t,side=side,mode=mode,
                 same=row==ref,order=site and site['tick'],slope=site and site['slope'],reserve=site and site['q'],forkReserve=row and row['trace'][0][3],
                 steepFrames=sum(x[0]>=35 and x[1]>0 for x in exp),peak=max((x[0] for x in exp),default=None),
+                missCause=miss.get('cause'),missAt=miss.get('fell'),afterStand=miss.get('fellAfterStand'),
                 **measure(row))))
         print(name,side,mode,[(r['tick'],r['order'],r['fall'],r['exit']) for r in out
                               if r['side']==side and r['mode']==mode],flush=True)

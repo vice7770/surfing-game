@@ -37,10 +37,13 @@ def steps(a):
             if got[1]>1e-10:
                 actualX=outside(d['px']-d['height']*got[0]/got[1],lo,hi)
                 actualZ=outside(d['pz']-d['height']*got[2]/got[1],aft,fore)
+            # A straight leg has unbounded knee strength (standingBody.ts).
+            # JSON.stringify encodes its infinite normal cap as null.
+            cap = math.inf if d['normalCap'] is None else d['normalCap']
             yield dict(dt=k,j=j,t=t,h=u['h'],met=u['feasible'],reason=reason,
                 copX=d['x'],copZ=d['z'],excessX=d['cross'],excessZ=d['along'],
                 rotorExcessX=hipX,rotorExcessZ=hipZ,actualExcessX=actualX,actualExcessZ=actualZ,
-                friction=d['friction'], knee=want[1]/d['normalCap'], scale=d['pushScale'],
+                friction=d['friction'], knee=want[1]/cap, scale=d['pushScale'],
                 **{name+axis:v for name,vec in [('ask',want),('project',allowed),('got',got)]
                    for axis,v in zip('XYZ',vec)},
                 missing=math.dist(want,got),lostX=(want[0]-got[0])/weight,
