@@ -13,6 +13,7 @@ import type { SurfReading } from '../wave/SurfMeter';
 import { describeSurf, type SurfWords } from './surfHeight';
 import type { RideView } from '../scene/SpectatorCamera';
 import { DEV_TOOLS } from '../devTools';
+import { steepRide } from '../dev/steepRide';
 import type { SpotName } from '../wave/Bathymetry';
 import type { SurfZoneStatus } from '../wave/SurfZoneRunner';
 import type { ReadoutRow } from '../wave/SwellReadout';
@@ -300,6 +301,12 @@ export class App {
       const size = devParam('peeling');
       if (size === 'small' || size === 'big') {
         this.surfChoice = { spot: 'pool', conditions: { ...DEFAULT_CONDITIONS, waves: 'peeling', swell: size } };
+      } else {
+        const ride = steepRide();
+        if (ride) {
+          this.seed = ride.seed;
+          this.surfChoice = { spot: ride.spot, conditions: ride.conditions };
+        }
       }
       void this.paddleOut();
     }
