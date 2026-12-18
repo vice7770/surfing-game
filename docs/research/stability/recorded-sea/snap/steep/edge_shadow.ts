@@ -3,6 +3,9 @@
 // Each variant starts with an independent copy of the incoming board.
 if (plan && process.env.EDGE_SHADOW) {
   const B = BoardBodyClass.prototype as Any, A = AttachedRider.prototype as Any;
+  const alternative = process.env.FLOW_SHADOW ? PhysicalSurfWater.forSimulation(
+    Object.create(sim,{config:{value:{...sim.config,flowW:sim.config.flowW==='pocket'?undefined:'pocket'}}}),undefined,1
+  ) : undefined;
   const substep = B.substep, prepare = A.prepare;
   const wanted = process.env.EDGE_SHADOW.split(',').map(Number);
   let snapshot: Any, replace: Any;
@@ -42,7 +45,7 @@ if (plan && process.env.EDGE_SHADOW) {
     const on = bankLedger.on;
     bankLedger.on = false;
     try {
-      const other = physical === plain ? shaped : plain;
+      const other = alternative ?? (physical === plain ? shaped : plain);
       const run = (view: Any) => {
         const board = forkOf(incoming,shared);
         replace = forkOf(prepared,shared);

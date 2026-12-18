@@ -23,6 +23,12 @@ patch('      if (v.only && !v.only.includes(script.name)) continue;', '''      i
       physical = view(v.name);''')
 patch('  const stepRider = (rider: Rider, t: number, trial: Trial): void => {','''  const stepRider = (rider: Rider, t: number, trial: Trial): void => {
     physical = view(rider.v.name);''')
+# A scout's entire paddle and the initial fork observation must use its own water.
+patch("      const key = JSON.stringify(v.opts);", "      const key = JSON.stringify([v.name.split('/')[0],v.opts]);")
+patch("    for (const g of groups.values()) {", """    for (const g of groups.values()) {
+      physical = view(g[0].name);""")
+patch("    for (const rider of trial.riders.slice()) {", """    for (const rider of trial.riders.slice()) {
+      physical = view(rider.v.name);""")
 patch("import { LensLogger, LensReplay }", "import { statfsSync, renameSync } from 'node:fs';\nimport { LensLogger, LensReplay }")
 start = '  if (RIDE_SEA) waves = rideRecorded(RIDE_SEA);'
 patch(start,(here/'map.ts').read_text()+'\n'+start)
@@ -57,6 +63,10 @@ patch('  for (const trial of trials) for (const rider of trial.riders) {\n    co
     const slim''')
 if (here/'drive.inc.py').exists():
     exec((here/'drive.inc.py').read_text())
+bundle='steep'
+if '--flow' in sys.argv:
+    bundle='flow'
+    exec((here/'flow.inc.py').read_text())
 if '--edge' in sys.argv:
     exec((here/'edge.inc.py').read_text())
 tmp = sea/'steep-probe-temp.ts'
@@ -64,6 +74,6 @@ with tmp.open('x') as out:
     out.write(src)
 try:
     with (b/'logs/build.log').open('w') as log:
-        subprocess.run(['./node_modules/.bin/rolldown',str(tmp),'--platform','node','-f','esm','-o',str(b/'bin/steep.mjs')],stdout=log,stderr=log,check=True)
+        subprocess.run(['./node_modules/.bin/rolldown',str(tmp),'--platform','node','-f','esm','-o',str(b/'bin'/(bundle+'.mjs'))],stdout=log,stderr=log,check=True)
 finally:
     tmp.unlink()
