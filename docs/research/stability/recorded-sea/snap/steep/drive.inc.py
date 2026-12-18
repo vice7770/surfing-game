@@ -24,7 +24,7 @@ old=next(l for l in src.splitlines() if 'if (P.cut && (CLIP_CUT' in l)
 patch(old,'''    const scheduled=plan && Object.hasOwn(plan,rider.script.name);
     const trigger=scheduled ? index>=plan[rider.script.name] : scan==='seek' ? false : '''+old.split('P.cut && ')[1].rsplit(') {',1)[0]+''';
     if (P.cut && trigger) {''')
-patch('    else if (U.mode === 3 && caught)', '''    else if (U.mode === 3 && caught && !scheduled && scan!=='seek')''')
+patch('    else if (U.mode === 3 && caught)', '''    else if (U.mode === 3 && caught && (!scheduled || process.env.KEEP_DOWN==='on') && scan!=='seek')''')
 patch('    let uStick = rider.script.surf ? surfStick(rider, since, standing, frame) : undefined;', '''
     const prevMode = ustates.get(session)?.mode ?? 0;
     let uStick = rider.script.surf ? surfStick(rider, since, standing, frame) : undefined;

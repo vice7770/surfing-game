@@ -1,7 +1,7 @@
 """Pack only numeric bench outputs and audit digests. Never copy a water or lens file."""
 from atlas import *
 from readers import write,sides
-from finish import validate
+from finish import validate,original
 
 def add_grid_gaps(atlas,row):
     times=[x for x in atlas if x['pocketN35'] and x['wave']==row['wave'] and x['seed']==row['seed']]
@@ -45,15 +45,18 @@ def pack(waves,complete=True):
             left=list(records(file,'left'))
             points=[p for p in data if p['scan']==scan]
             assert list(records(file,'done'))
-            if scan in ('normal','lip34','lip24'):assert not any(r['order'] and r['slope']>=35 for r in points)
+            if scan in original:
+                ordered={r['script']:r['tick'] for r in points if r['order'] and r['slope']>=35}
+                if ordered:assert ordered==json.loads((b/'logs'/f'plan-{scan}-{key}.json').read_text())
             audit.append(dict(seed=seed,wave=wave,scan=scan,stood=len(points),orders=sum(p['order'] for p in points),
-                hits=sum(p['event']=='hit' for p in points),left=len(left),firstLeft=left[0]['t'] if left else None,
+                hits=sum(p['event']=='hit' or (p['order'] and p['slope']>=35) for p in points),left=len(left),firstLeft=left[0]['t'] if left else None,
                 peak=max((p['maxAny'] for p in points),default=None),attempted=len(end)))
             for r in points:
                 q=next(m for m in end if m['script']==r['script'])
                 orders.append(dict(**r,fall=q['fellAfterStand'],cause=q['cause'],**add_grid_gaps(series,r)))
         fronts=[o['fronts'] for o in slides(seed,wave)]
-        for track in ('std','in','adj'):
+        for track in ('std','in','adj',*original):
+            if track in original and not (b/'logs'/f'plan-{track}-{key}.json').exists():continue
             plan=json.loads((b/'logs'/f'plan-{track}-{key}.json').read_text())
             if not plan:continue
             for side in sides:

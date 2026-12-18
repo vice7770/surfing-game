@@ -127,8 +127,10 @@ def compare(pairs):
                 r=g[name]
                 c=verify(r)
                 w=windows(r,c)
+                reason=r.get('fall') or {}
                 record=dict(seed=seed,wave=wave,lineup=track,drive=script,side=side,arm=name,reserve=q,eligible=q>=.25,stickUp=base,
-                   up=c['up'],fall=r['fell'],fast=c['fast'],noseAtDeadlineMax=c['gate'],t5=c['a']/60 if c['a']!=None else None,
+                   up=c['up'],fall=r['fell'],cause=r.get('cause'),test=reason.get('test'),limit=reason.get('limit'),
+                   across=reason.get('across'),toward=reason.get('toward'),fast=c['fast'],noseAtDeadlineMax=c['gate'],t5=c['a']/60 if c['a']!=None else None,
                    t90=c['b']/60 if c['b']!=None else None,wayAt90=c['own'],finSeconds=c['dwell'],localSeconds=c['local'],
                    fin=c['dwell']>=.15,snap=c['ok'],need=need,windows=len(w),best=max((z['pull'] for z in w.values()),default=None))
                 scores.append(record)

@@ -25,7 +25,7 @@ def collect(seed,wave,scans):
             data[r['script']].append(r)
         for name,points in data.items():
             for r in points:r.update(locate(r,fronts[r['tick']]))
-            good=[r for r in points if qualifies(r)]
+            good=[] if scan in ('normal','lip34','lip24') else [r for r in points if qualifies(r)]
             forward=[r for r in points if r['valid'] and r['aoc']!=None and r['aoc']>=0 and r['zdeg']>0 and r['theta']>=45 and r['mode'] in (1,3)]
             orders=[r for r in points if r['order']]
             best=max(forward or points,key=lambda r:r['slope'])

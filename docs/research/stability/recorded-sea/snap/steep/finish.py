@@ -5,7 +5,8 @@ sys.path.insert(0,str(s))
 import score
 def validate(seed,wave):
     expected={a['id'] for a in json.loads((s/'matrix.json').read_text())}
-    for track in ('std','in','adj'):
+    for track in ('std','in','adj',*original):
+        if track in original and not (b/'logs'/f'plan-{track}-{seed}-{wave}.json').exists():continue
         plan=json.loads((b/'logs'/f'plan-{track}-{seed}-{wave}.json').read_text())
         if not plan:continue
         for side in ('pocket','plain'):
@@ -45,6 +46,7 @@ def finish(seed,wave):
             if not p.exists() or not list(records(p,'done')):fn(seed,wave)
             scans.append(name)
     arms(seed,wave,scans)
+    for scan in original:arms(seed,wave,[scan])
     validate(seed,wave)
     assert (b/'logs'/f'parity-{key}.csv').exists()
     (b/'logs'/f'scored-{key}').touch()
