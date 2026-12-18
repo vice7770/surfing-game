@@ -75,7 +75,16 @@ if '--snap' in sys.argv:
     patch('press.stick ?? press.side]', '''press.stick ?? press.side,
           rd.snapping, rd.waterBalance.share, Number(rd.rdPace), rd.rdClock,
           press.side*rd.bank.angle*DEG, Math.hypot(f.x,f.y,f.z)/(rd.mass*9.81),
-          rd.copTarget.z, rd.contact.centreOfPressure.z]''')
+          rd.copTarget.z, rd.contact.centreOfPressure.z,
+          f.lengthSq() > 0 ? 1 - rd.contact.frontShare : null]''')
+if '--lineup' in sys.argv:
+    # Finish every selected window, even if a later missed wave closes first.
+    assert bundle == 'steep' and '--edge' not in sys.argv
+    # After the fourth trigger, finish recording but stop sampling for
+    # later placements. Only the four selected placements must agree.
+    patch('    if (t < end) {', '    if (t < end && waves < 4) {')
+    patch('  while (!RIDE_SEA && (sim.solver.time < end',
+          '  while (!(waves >= 4 && recordings.length === 0) && !RIDE_SEA && (sim.solver.time < end')
 if '--edge' in sys.argv:
     exec((here/'edge.inc.py').read_text())
 tmp = sea/'steep-probe-temp.ts'

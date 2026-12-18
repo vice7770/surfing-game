@@ -2,7 +2,11 @@
 
 18 December 2026 · branch `codex/snap` · tested gameplay from `bbf8ee1ab`. The controller layout is included in that revision. This study changes only the offline bench. No new gameplay switch, extra steering assistance, weaker fins or relaxed falls.
 
-## Resume here
+## M4 follow-up
+
+[Normal-lineup results, traces and next comparison](LINEUP.md). Six controls on three waves stayed up through five seconds. The tap on ticks 25–39 lost four exits. A later tap on ticks 37–51 kept all six through three seconds, then lost two by +5.1 s. None of the 30 new RB trials completed a Snap. Keep gameplay unchanged.
+
+## Original handoff
 
 **No player test needed yet.** The real RB input sometimes sharpened the exit on the corrected water. None of the 104 distinct RB trials met the fast-nose gate. Keep the current gameplay. The first work on the other machine is to establish a repeatable comparison from the normal lineup.
 

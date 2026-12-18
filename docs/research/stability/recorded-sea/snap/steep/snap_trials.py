@@ -31,8 +31,9 @@ def summarise(start, count, r, base, release):
     assert len(trace) == len(ex) and (len(ex)>180 or r['fell'] is not None)
     # Exposure 0..4 are the recovery probe. 5..12 are snapping, water share,
     # reversal pace, dip clock (s), signed bank (deg), total load (BW) and
-    # desired and realised fore-aft pressure positions (m).
-    assert all(len(e)==13 and e[5]==int(start <= i < start+count) for i,e in enumerate(ex))
+    # desired and realised fore-aft pressure positions (m). New probes also record
+    # the loaded rear share at index 13 (null without contact).
+    assert all(len(e) in (13,14) and e[5]==int(start <= i < start+count) for i,e in enumerate(ex))
     assert all(e[4] == (r['side'] if i < release else 0) for i,e in enumerate(ex) if i)
     assert all(t[25]==1 for t in trace), 'fin multiplier changed'
     first = start or len(ex)
@@ -53,10 +54,10 @@ def summarise(start, count, r, base, release):
                 bankAfter=early[-1][9] if early else None)
 
 
-def run_set(key, targets, timing, side, tag, reuse=False, bundle='snap', releases=(80,), lineup='in'):
+def run_set(key, targets, timing, side, tag, reuse=False, bundle='snap', releases=(80,), lineup='in', *, climb_at=.2):
     seed, wave = key
     name = f'{tag}-{seed}-{wave}'
-    drives = {script(.2, t, 'R'): t for t in targets}
+    drives = {script(climb_at, t, 'R'): t for t in targets}
     arms, commands = [], {}
     for release in releases:
         for i,n in timing:

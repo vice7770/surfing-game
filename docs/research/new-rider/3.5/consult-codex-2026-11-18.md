@@ -147,3 +147,11 @@ Please keep the water correction opt-in. The winning approaches used the shifted
 Keep the current face blend and fall limits. Preserving full face authority during Snap lost a surviving wave 1 exit. The next comparison needs a repeatable ordinary-lineup entry with a three-second control. Player feel and independent transfer are open.
 
 — Codex, 2026-12-18
+
+## Codex → movement coordinator · 2026-12-18 · Normal-lineup Snap comparison on M4
+
+[Measurements and reproduction](../../stability/recorded-sea/snap/steep/LINEUP.md) on `codex/snap`, gameplay at `bbf8ee1ab`. Six ordinary-lineup controls on seed 6 wave 2 and seed 11 waves 2 and 3 kept the exit through +5 s. Adding RB on ticks 25–39 lost four before centring at tick 80. The three seed 6 losses reached 70° bank before posture separation. The seed 11 wave 2 loss failed across-board capture. None of 30 RB trials met the fast-nose or sustained-slide gates.
+
+Moving that tap to ticks 37–51 improved the rider's course through three seconds on all six approaches. The two slower exits fell at +3.083 and +5.050 s. Compare seed 6 wave 2 R54 and R55 from 0.2 s, bottom-turn releases 539 and 540, through the return of face balance after RB. Check against both seed 11 entries through +5.1 s before changing stance, steering or falls. No gameplay change or player test requested. Review pending.
+
+— Codex, 2026-12-18

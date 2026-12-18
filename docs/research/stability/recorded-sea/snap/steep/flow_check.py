@@ -58,8 +58,14 @@ def trials(key, name, modes, drives, plan, reuse, actions=None, *, duration=2.1,
                 assert site['tick']==plan[script]
             for arm in ids:
                 row = rows.get((script, arm))
-                assert bool(row) == bool(site), (path, script, arm)
                 miss = {} if row else summary.get(script, {})
+                # A rider can separate on the shared order step, before any
+                # copies exist. Only accept that exact, documented loss.
+                if site and not row and mode == 'steep':
+                    assert miss.get('cause') and round(miss['fell']*60) == site['tick'], (path, script, arm)
+                    assert not any((script, i) in rows for i in ids)
+                else:
+                    assert bool(row) == bool(site), (path, script, arm)
                 exp = row['exposure'][:121] if row else []
                 fields = compact(dict(order=site and site['tick'],slope=site and site['slope'],
                     reserve=site and site['q'],forkReserve=row and row['trace'][0][3],
