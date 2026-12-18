@@ -73,8 +73,44 @@ if (plan) {
   const settle = A.settleStanding;
   A.settleStanding = function(this: Any,...args: Any[]) {
     const result = settle.apply(this,args);
-    if (edge) edge.required = this.impulse.toArray();
+    if (edge) {
+      // The board has not yet moved. Keep both impulses on its incoming axes.
+      const [,h,b] = args;
+      const inverse = b.orientation.clone().invert();
+      const p = b.toLocal(this.position,new Vector3());
+      const height = p.y - deckHeight(this.shape,p.z);
+      const j = this.impulse.clone().applyQuaternion(inverse);
+      const support = this.support;
+      const x = j.y > 0 ? p.x - height*j.x/j.y + this.copRelief : null;
+      const z = j.y > 0 ? p.z - height*j.z/j.y : null;
+      const cross = x===null ? null : x-Math.min(support.xMax,Math.max(support.xMin,x));
+      const along = z===null ? null : z-Math.min(support.zMax,Math.max(support.zMin,z));
+      const rotor = this.rollAxis.clone().multiplyScalar(this.swingTorque)
+        .addScaledVector(this.across,this.standingBody.hip.torque).multiplyScalar(h).applyQuaternion(inverse);
+      const info = {
+        x,z,cross,along,height,px:p.x,pz:p.z,rx:rotor.x,rz:rotor.z,
+        bounds:[support.xMin,support.xMax,support.zMin,support.zMax], limitAtSolve:this.limit,
+        normalCap:kneeStrength(this.parts[1]-this.base.y+this.leg.extension-ANKLE_HEIGHT)*h,
+        friction:this.frictionUsed, request:j.toArray(),
+        constrained:this.projected.clone().applyQuaternion(inverse).toArray(),
+        pushScale:1, overPower:false, met:result, mg:this.mass*9.81,
+      };
+      edge.required = this.impulse.toArray();
+      edge.inverse = inverse;
+      edge.constraint = info;
+    }
     return result;
+  };
+  const overPower = A.overPower, limitPush = A.limitPush;
+  A.overPower = function(this: Any,...args: Any[]) {
+    const over = overPower.apply(this,args);
+    if (edge && edge.constraint) edge.constraint.overPower = over;
+    return over;
+  };
+  A.limitPush = function(this: Any,...args: Any[]) {
+    const scale = limitPush.apply(this,args);
+    if (edge && edge.constraint) edge.constraint.pushScale = scale;
+    return scale;
   };
   H.capture = function(this: Any, ...args: Any[]) {
     const s = capture.apply(this,args);
@@ -91,7 +127,8 @@ if (plan) {
     if (edge) Object.assign(edge.sub.at(-1), {err:this.postureError, limit:this.limit, bankRaw:this.bankRaw*DEG,
       flight:this.flightTime, sway:Math.hypot(this.sway.x,this.sway.z),
       wet:b.wettedArea, velocity:this.velocity.toArray(), spin:b.angularVelocity.toArray(),
-      feasible:this.feasible, required:edge.required, given:this.impulse.toArray()});
+      feasible:this.feasible, required:edge.required, given:this.impulse.toArray(),
+      constraint:edge.constraint, delivered:this.impulse.clone().applyQuaternion(edge.inverse).toArray()});
     return result;
   };
 }
@@ -99,7 +136,7 @@ function endEdge(session: RideSession) {
   const rd=session.rider as Any, b=session.board as Any, q=b.orientation;
   const v=rd.velocity, f=rd.contact.force, weight=rd.mass*9.81, g=Math.hypot(v.x,v.z);
   const L=bankLedger;
-  delete edge.act; delete edge.demand; delete edge.water; delete edge.required;
+  delete edge.act; delete edge.demand; delete edge.water; delete edge.required; delete edge.inverse; delete edge.constraint;
   Object.assign(edge,{
     onset:onsetRow(session), up:rd.attached, test:rd.fallTest, reserve:rd.balanceReserve,
     pitch:Math.asin(Math.max(-1,Math.min(1,2*(q.y*q.z-q.w*q.x))))*DEG,
