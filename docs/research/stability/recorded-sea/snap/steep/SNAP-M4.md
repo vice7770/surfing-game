@@ -2,9 +2,13 @@
 
 18 December 2026 · branch `codex/snap` · tested gameplay from `bbf8ee1ab`. The controller layout is included in that revision. This study changes only the offline bench. No new gameplay switch, extra steering assistance, weaker fins or relaxed falls.
 
+## M4 release review
+
+[Balance, twist and trim checks](BALANCE.md). The early losses diverge during the hold. The delayed losses occur after full face control returns, toward the nose on seed 6 and toward the left rail on seed 11. The bench reintroduces forward trim when copying a rider. Check trim continuity before drawing tuning conclusions. No gameplay change or playtest needed.
+
 ## M4 follow-up
 
-[Normal-lineup results, traces and next comparison](LINEUP.md). Six controls on three waves stayed up through five seconds. The tap on ticks 25–39 lost four exits. A later tap on ticks 37–51 kept all six through three seconds, then lost two by +5.1 s. None of the 30 new RB trials completed a Snap. Keep gameplay unchanged.
+[Normal-lineup results and traces](LINEUP.md). Six controls on three waves stayed up through five seconds. The tap on ticks 25–39 lost four exits. A later tap on ticks 37–51 kept all six through three seconds, then lost two by +5.1 s. None of the 30 new RB trials completed a Snap. Keep gameplay unchanged.
 
 ## Original handoff
 

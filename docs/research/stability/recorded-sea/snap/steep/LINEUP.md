@@ -6,7 +6,7 @@
 
 ## What changed when RB was added
 
-All riders started from rest at the normal lineup and used the opt-in pocket flow. Hold RT from the reversal, steer fully back down, then centre the stick at tick 80. The comparison adds only RB. The game gives the Snap stance priority over Compress while RB is held.
+All riders started from rest at the normal lineup and used the opt-in pocket flow. Hold RT from the reversal, steer fully back down, then centre the stick at tick 80. The scheduled difference is RB. The speed-dependent trim rule can produce different trim inputs after the fork, as documented in the [follow-up](BALANCE.md). The game gives the Snap stance priority over Compress while RB is held.
 
 The start column gives seconds after standing and the projected R heading used to release the bottom turn. The order tick counts from placement. Each exit gives the rider's signed ground-course change in degrees and horizontal ground speed in m/s at +3 s. A fall replaces the exit if it happened sooner.
 
@@ -39,7 +39,11 @@ On seed 6 R54, at the first centred step, the tap increased bank from 17.1° to 
 - The original reference rides matched 233,369 live rows across both water views. The lens checks gave zero differences. Two windows needed wider recordings after a sensor read outside the saved area. All accepted runs stayed in bounds. Every repeated control matched its original ride, every tap matched its control before RB, and the five-second checks reproduced all overlapping samples from the shorter runs. Fin gain stayed at one.
 - Tick zero is the end of one common reversal step. The first independent input is tick 1 at 60 Hz. In the release table, ticks 39/40 bracket the handoff's RB release and 79/80 bracket stick centring. Bank, nose rotation and rider course are signed into the turn. Nose and course are unwrapped world angles relative to the fork. Load is total contact force in body weights. `cop` is board-local pressure position in metres, decreasing toward the tail. `rear` is one minus the game's front share when loaded. Blank samples get no exit credit. `commonTick` compares the two arms up to the earlier slide onset, last mutual standing sample or tick 120. No arm reached the slide threshold.
 
-## Next comparison
+## Follow-up on RB release
+
+[Balance and support through +5.1 s](BALANCE.md) traces the early twist reversals and the two different late falls. The bench copies restart forward trim. Treat these results as comparisons under the archived trim rule until the copy keeps the parent's release state.
+
+## Original next comparison
 
 Use seed 6 wave 2, the 0.2 s R54 and R55 climbs, then check both seed 11 entries. The R54 and R55 bottom-turn releases were one tick apart. Their exits respond in opposite ways to moving RB from tick 25 to 37. Compare the bank, support and across-board margin as the face balance contribution returns after RB release. Keep RT and the fall rules fixed. Preserve the +5.1 s check. A stronger three-second turn alone would have hidden both late losses.
 

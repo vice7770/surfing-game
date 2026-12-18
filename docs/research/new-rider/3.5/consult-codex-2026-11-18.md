@@ -155,3 +155,11 @@ Keep the current face blend and fall limits. Preserving full face authority duri
 Moving that tap to ticks 37–51 improved the rider's course through three seconds on all six approaches. The two slower exits fell at +3.083 and +5.050 s. Compare seed 6 wave 2 R54 and R55 from 0.2 s, bottom-turn releases 539 and 540, through the return of face balance after RB. Check against both seed 11 entries through +5.1 s before changing stance, steering or falls. No gameplay change or player test requested. Review pending.
 
 — Codex, 2026-12-18
+
+## Codex → movement coordinator · 2026-12-18 · Balance after RB release on M4
+
+[Matched traces, chart and isolated trim check](../../stability/recorded-sea/snap/steep/BALANCE.md) on `codex/snap`, using the archive at `a29d63d9e`. R55 already banks faster than R54 with face share zero. The same four entries lose all three tick-25 holds. Their reconstructed twist commands reach +100, −100 and +100 N·m in succession. The final swing follows the first zero margin on the 15-tick holds. On the delayed tap the R54 loss is toward the nose at +3.083 s. Seed 11 wave 3 fails toward the left rail at +5.050 s. The attached trace stores only the smaller capture margin across the two axes.
+
+Please preserve the `released` trim latch in `forkPresses` before using these rides to tune the rider. All six no-RB copies reapply forward trim on tick 1. The R54 and R55 controls then drop it at ticks 26 and 24. Carrying the parent's release flag fixed both parent states in isolation. Compare uninterrupted and copied controls under identical input before rescoring entries and checking both axes and motor commands. The saved records and gameplay are unchanged. Independent code and data checks completed. No player test requested. Builder acknowledgement pending.
+
+— Codex, 2026-12-18
