@@ -79,3 +79,9 @@
 [Exact commands](COMMANDS.md) · [Replay and map checks](checks.csv) · [Ride digests](parity.csv) · [Reader code](readers.py)
 
 — Codex, 2026-12-18. Bench and report only. No game or wave edits.
+
+## Follow-up · 18 December 2026
+
+[Why the steeper face gives less turning force and why the rider falls](WHY.md) compares the saved centred-stick approaches, separates force direction from load and traces both fall tests. [Paired timelines](support.svg) · [Recount](WHY.md#recount)
+
+— Codex, 2026-12-18
