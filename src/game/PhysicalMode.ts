@@ -2089,12 +2089,12 @@ export function bothHeldSwitch(search?: string): { bothHeld?: 'deeper' } {
  * 45° of lean, less in Crouch and as the board slows; `quick` has a cheaper trunk, so it turns further and spends more speed. Standing tall, in Snap, and riding straight
  * under 8 m/s (mixed up to 10), today's. `tall` is `on` and standing tall too, in a turn, asked for at most 35°. `plan` is `tall` with a planned way into
  * the lean, no faster than his feet can press the rail (`BRIEF-5.md`); it belongs with `?foamLayer=steady`. `face` is `plan` that knows how a sloping face pushes the
- * body back up, so a turn back toward the foam starts sooner (`BRIEF-6.md`, part A). Only the five values, as written; anything else (absent,
+ * body back up, so a turn back toward the foam starts sooner (`BRIEF-6.md`, part A). `faceBounded` limits the tilt sample used by that model to ±0.35 rad. Only these values, as written; anything else (absent,
  * empty, another case, `off`), today's balance. Nothing on the default rider.
  */
-export function waterPictureSwitch(search?: string): { waterPicture?: 'on' | 'quick' | 'tall' | 'plan' | 'face' } {
+export function waterPictureSwitch(search?: string): { waterPicture?: 'on' | 'quick' | 'tall' | 'plan' | 'face' | 'faceBounded' } {
   const v = devParam('waterPicture', search)?.trim();
-  return v === 'on' || v === 'quick' || v === 'tall' || v === 'plan' || v === 'face' ? { waterPicture: v } : {};
+  return v === 'on' || v === 'quick' || v === 'tall' || v === 'plan' || v === 'face' || v === 'faceBounded' ? { waterPicture: v } : {};
 }
 
 /**
@@ -2163,7 +2163,7 @@ export function backFootSwitch(search?: string): { backFoot?: 'press' } {
 
 /** Whether the press of the back foot does anything in a sea of this config (as `AttachedRider` asks for it): then its buttons are its own while the surfer stands. Online rooms pin it off. */
 export function backFootLive(config: Pick<SurfZoneConfig, 'backFoot' | 'comeUp' | 'waterPicture' | 'rider'> | undefined): boolean {
-  return config?.backFoot === 'press' && config.comeUp === 'quick' && (config.waterPicture === 'plan' || config.waterPicture === 'face') && config.rider === 'new';
+  return config?.backFoot === 'press' && config.comeUp === 'quick' && (config.waterPicture === 'plan' || config.waterPicture === 'face' || config.waterPicture === 'faceBounded') && config.rider === 'new';
 }
 
 /**

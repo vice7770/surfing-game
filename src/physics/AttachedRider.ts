@@ -2323,7 +2323,7 @@ export interface AttachedRiderOptions {
    * `face`: as `plan`, and it knows that a sloping face pushes the body back up (`facePush`), so a turn back toward the foam starts sooner. The stick, the lean's pace, the other costs, the filter's gains, the delay, the
    * muscles and every bound are unchanged. Opt-in, off by default, pinned off for online rooms; the new rider only.
    */
-  waterPicture?: 'on' | 'quick' | 'tall' | 'plan' | 'face';
+  waterPicture?: 'on' | 'quick' | 'tall' | 'plan' | 'face' | 'faceBounded';
   /**
    * **A slower rise after the pop-up** (`?standRise=slow|gentle`; `docs/research/stability/water-picture/BRIEF-4.md`, part B, and `BRIEF-5.md`, part B; the owner's
    * "the surfer stands 1 second in the board, falls down"): the body rises from the landing crouch to the riding stance over
@@ -3658,7 +3658,7 @@ export class AttachedRider {
     if (options.kneeEnd === 'release') this.kneeRelease = new KneeRelease();
     this.kneesOff = options.balanceKnees === 'off';
     this.legsWait = this.newRider && options.legPace === 'feet';
-    const planned = this.newRider && (options.waterPicture === 'plan' || options.waterPicture === 'face');
+    const planned = this.newRider && (options.waterPicture === 'plan' || options.waterPicture === 'face' || options.waterPicture === 'faceBounded');
     this.comesUp = planned && options.comeUp === 'quick';
     if (planned && options.leanIn === 'quick') this.leanIn = { rest: 0 };
     if (this.comesUp && options.backFoot === 'press') this.press = new BackFootPress();
@@ -3833,7 +3833,7 @@ export class AttachedRider {
     // Step 3.6s (`slipAim`): the controller's own design, only when asked; otherwise the constructors as they ship.
     const slipAim: SlipAim | undefined = options.slipAim === 'loose' || options.slipAim === 'game' || options.slipAim === 'both' ? options.slipAim : undefined;
     // The water's balance beside today's (`waterPicture`), only when asked; otherwise the constructors as they ship.
-    if (this.predictive && (options.waterPicture === 'on' || options.waterPicture === 'quick' || options.waterPicture === 'tall' || options.waterPicture === 'plan' || options.waterPicture === 'face')) {
+    if (this.predictive && (options.waterPicture === 'on' || options.waterPicture === 'quick' || options.waterPicture === 'tall' || options.waterPicture === 'plan' || options.waterPicture === 'face' || options.waterPicture === 'faceBounded')) {
       for (const [name, on] of Object.entries({ turnGains: turnWeights, pushAnkle: tuning, turnAim: entry, turnFirst: this.turnFirstMode, slipAim, slipShare: calm })) {
         if (on) throw new Error(`waterPicture: the balance has ${name} on`);
       }

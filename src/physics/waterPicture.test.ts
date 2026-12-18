@@ -564,6 +564,22 @@ describe('the two balances side by side', () => {
   describe('`face`: the push of the face', () => {
     const faced = (): { c: WaterPictureController; own: Any } => { const c = new WaterPictureController(WEIGHTS, 'tan', 'face'); return { c, own: c.water as Any }; };
 
+    it('bounds only the face sample before the delay, symmetrically and without changing ordinary turns', () => {
+      for (const sign of [-1, 1]) {
+        const bounded = new WaterPictureController(undefined, 'tan', 'faceBounded');
+        const reference = new WaterPictureController(undefined, 'tan', 'face');
+        for (const tilt of [0, 0.1, 0.2, 0.35, 0.6, 0.7, 0.5, 0.4, 0.31, 0.2, 0, NaN, Infinity]) {
+          bounded.waterTilt = sign * tilt;
+          reference.waterTilt = Number.isFinite(tilt) ? sign * Math.min(tilt, 0.35) : 0;
+          const step = (c: WaterPictureController) => c.tick([0, 0, 0, 0, 0, 0, 0, 0, 0], 5, 0.18, sign * 0.25, 0, LIMITS);
+          expect([...step(bounded)]).toEqual([...step(reference)]);
+          expect((bounded.water as Any).tilts).toEqual((reference.water as Any).tilts);
+        }
+        bounded.reset();
+        expect((bounded.water as Any).tilts).toEqual([]);
+      }
+    });
+
     it('is large with the board on the low side of the face, half that with it flat on the water, small on the high rail, and turns over with the side', () => {
       const tilt = deg(15);
       const level = (-6.4 * tilt) / 60;
@@ -1452,7 +1468,7 @@ describe('the rider with the switch', () => {
     expect(on.weights).toEqual((balance({}) as Any).weights);
     expect(on.water.weights).toEqual({ ...(balance({ twistPicture: 'on' }) as Any).weights, bias: [] });
     expect((balance({ waterPicture: 'quick' }) as Any).water.weights).toEqual({ ...on.water.weights, commandScale: [0.09, 45] });
-    for (const waterPicture of ['plan', 'face'] as const) expect((balance({ waterPicture }) as Any).water.weights).toEqual(on.water.weights);
+    for (const waterPicture of ['plan', 'face', 'faceBounded'] as const) expect((balance({ waterPicture }) as Any).water.weights).toEqual(on.water.weights);
     expect(new AttachedRider(shape, { phase: 'standing', waterPicture: 'on', rider: undefined }).predictor.constructor).toBe(PredictiveController);
   });
 

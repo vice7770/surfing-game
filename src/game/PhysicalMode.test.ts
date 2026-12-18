@@ -1937,12 +1937,13 @@ describe('PhysicalMode', () => {
     }
   });
 
-  // The `?waterPicture` dev switch (2026-12-16): opt-in; only `on`, `quick`, `tall`, `plan` and `face`, as written; online rooms pin it off.
-  it('reads the balance that knows the water with `?waterPicture=on`, `=quick`, `=tall`, `=plan` or `=face` (an opt-in dev switch), and not otherwise', () => {
+  // The `?waterPicture` dev switch (2026-12-16): opt-in; only the listed values, as written; online rooms pin it off.
+  it('reads the balance that knows the water with `?waterPicture=on`, `=quick`, `=tall`, `=plan`, `=face` or `=faceBounded` (an opt-in dev switch), and not otherwise', () => {
     expect(waterPictureSwitch('?rider=new&waterPicture=on&fastRail=on')).toEqual({ waterPicture: 'on' });
     expect(waterPictureSwitch('?waterPicture=quick')).toEqual({ waterPicture: 'quick' });
     expect(waterPictureSwitch('?waterPicture=tall&standRise=slow&kneeEnd=release')).toEqual({ waterPicture: 'tall' });
     expect(waterPictureSwitch('?waterPicture=plan&standRise=gentle&balanceKnees=off&foamLayer=steady')).toEqual({ waterPicture: 'plan' });
+    expect(waterPictureSwitch('?waterPicture=faceBounded')).toEqual({ waterPicture: 'faceBounded' });
     expect(waterPictureSwitch('?waterPicture=face&standRise=gentle&balanceKnees=off&foamLayer=steady')).toEqual({ waterPicture: 'face' });
     for (const search of ['', '?waterPicture', '?waterPicture=', '?waterPicture=On', '?waterPicture=Plan', '?waterPicture=Face', '?waterPicture=Quick', '?waterPicture=Tall', '?waterPicture=deep', '?waterPicture=off', '?waterPicture=1', '?deepPicture=on', '?twistPicture=on']) {
       expect(waterPictureSwitch(search), search).toEqual({});

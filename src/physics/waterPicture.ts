@@ -135,6 +135,9 @@ const FACE_PUSH = 6.4;
 const FACE_EASE = 0.0076;
 /** The roll the push's slope is read over, either way, rad. */
 const FACE_NUDGE = 0.01;
+/** Opt-in Canyon trial. Limit the cross-slope sample entering the empirical face model
+ * to about 20 degrees. Its delay and rate forecast still run on that history. */
+const FACE_SAMPLE_LIMIT = 0.35;
 /** `face`: the water's tilt reaches him SURPRISE_LATE ticks late and is carried on by its rate, rad, by this at most. The rate is followed by FACE_FOLLOW of the difference a tick, over FACE_TICKS ticks. */
 const FACE_AHEAD = 8 / DEG;
 const FACE_FOLLOW = 0.3;
@@ -950,12 +953,12 @@ export class WaterPictureController extends PredictiveController {
   /**
    * `weights` are today's balance's own (`undefined` for the default), `value` the switch's, and `legDamp` the braced legs' damping share when the rider has one (`DesignWeights.twistLegDamp`).
    */
-  constructor(weights: DesignWeights | undefined, turn: 'linear' | 'tan', private readonly value: 'on' | 'quick' | 'tall' | 'plan' | 'face', legDamp = 0) {
+  constructor(weights: DesignWeights | undefined, turn: 'linear' | 'tan', private readonly value: 'on' | 'quick' | 'tall' | 'plan' | 'face' | 'faceBounded', legDamp = 0) {
     super(weights, turn);
     const own = weights ?? DEFAULT_WEIGHTS;
     for (const k of NOT_WITH) if (own[k]) throw new Error(`waterPicture: the balance has ${k} on`);
     const its: DesignWeights = { ...own, twistLegs: 'braced', bias: [], ...(value === 'quick' ? { commandScale: [...QUICK_COMMAND_SCALE] } : {}), ...(legDamp > 0 ? { twistLegDamp: legDamp } : {}) };
-    if (value === 'plan' || value === 'face') this.planner = new PlannedWaterBalance(its);
+    if (value === 'plan' || value === 'face' || value === 'faceBounded') this.planner = new PlannedWaterBalance(its);
     this.water = this.planner ?? new WaterBalance(its);
   }
 
@@ -1006,7 +1009,7 @@ export class WaterPictureController extends PredictiveController {
    * on, so that the browser has the code ready; then the same for a press of the back foot, if one can come. It changes no number of any ride. Once all is ready it does nothing.
    */
   getReady(): void {
-    const kind = this.value === 'face' ? 'face' : this.planner ? 'planned' : 'water';
+    const kind = this.value === 'face' || this.value === 'faceBounded' ? 'face' : this.planner ? 'planned' : 'water';
     if (!this.water.ahead(AHEAD_A_STEP)) return;
     // The second set and a press come last: only a press reads them.
     const pressed = rehearsed[kind] >= REHEARSALS;
@@ -1048,6 +1051,10 @@ export class WaterPictureController extends PredictiveController {
     if (planner) planner.pressed(this.pressPlace, this.pressPush);
     if (planner) { planner.quickLeast = this.quickLeast; planner.station = this.station; }
     if (planner && this.value === 'face') planner.sloped(this.waterTilt);
+    if (planner && this.value === 'faceBounded') {
+      const tilt = Number.isFinite(this.waterTilt) ? this.waterTilt : 0;
+      planner.sloped(Math.max(-FACE_SAMPLE_LIMIT, Math.min(FACE_SAMPLE_LIMIT, tilt)));
+    }
     water.feel(sense, v, depth, rail);
     const cap = planner ? plannedLeanLimit(v, depth) : waterLeanLimit(v, depth, this.value === 'tall');
     const bank = Math.max(-cap, Math.min(cap, bankAsked));
