@@ -197,6 +197,39 @@
 
 /* Settings. */
 .panel-settings { width: min(100%, 40em); }
+.steam-layout {
+  display: grid;
+  gap: .85em;
+  margin: .25em 0;
+  padding: .8em 1em;
+  background: rgba(255,253,244,.65);
+  border: 1px solid rgba(255,255,255,.82);
+  border-radius: 14px;
+  text-align: center;
+  container-type: inline-size;
+}
+.steam-layout > span { color: var(--muted); font-size: .85em; }
+.steam-views { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1.4em; }
+.steam-views svg { display: block; width: 100%; margin: 0 auto .45em; max-width: 17em; user-select: none; }
+.steam-views span { color: var(--muted); font: .7em var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+.steam-views [data-button] { color: #14373c; fill: #d3eee3; cursor: pointer; }
+.steam-views [data-button]:hover { fill: #fffdf4; }
+.steam-views [data-button].is-selected { color: #482719; fill: #ff916b; }
+.steam-views .is-selected > :first-child { stroke: #fff5dc; stroke-width: 1.5; }
+.steam-views text { text-anchor: middle; dominant-baseline: central; font-family: var(--mono); font-weight: 600; fill: currentColor; pointer-events: none; }
+.steam-layout figcaption { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .55em; border-top: 1px solid var(--line); padding-top: .65em; }
+.steam-layout [role='status'] { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5em; font-size: .91em; }
+.steam-layout kbd { background: #ffe1cc; color: #75391e; padding: .25em .55em; border-radius: 6px; font: .95em var(--mono); }
+.steam-layout button { display: grid; place-items: center; width: 2.3em; height: 2.3em; cursor: pointer; border: 1px solid var(--line); background: #fffdf4; border-radius: 50%; }
+.steam-layout button:hover { background: #deebe2; }
+.steam-layout button svg { width: 1.1em; }
+.steam-layout button:last-child svg { transform: rotate(180deg); }
+@container (max-width: 28em) {
+  /* Keep the actions visible between the two views on phones. */
+  .steam-views { display: contents; }
+  .steam-layout figcaption { grid-row: 3; min-height: 6.5em; border-bottom: 1px solid var(--line); padding-bottom: .65em; }
+}
+
 .settings-tabs { display: flex; gap: .3em; padding: .25em; border-radius: 99px; background: rgba(31, 73, 73, .08); }
 .settings-tab { flex: 1; min-height: 2.4em; border: 0; border-radius: 99px; background: transparent; color: var(--muted); font: 600 .88em 'DM Sans', 'Avenir Next', sans-serif; cursor: pointer; }
 .settings-tab[aria-selected='true'] { background: #fffdf4; box-shadow: 0 2px 8px rgba(18, 64, 68, .12); color: var(--ink); }
@@ -292,7 +325,7 @@
   .binding-row { grid-template-columns: 1fr 1fr; }
   .binding-row > .setting-label { grid-column: 1 / -1; }
   .binding-head { display: none; }
-  .settings-tabs { overflow-x: auto; scrollbar-width: none; }
+  .settings-tabs { flex-shrink: 0; overflow-x: auto; scrollbar-width: none; }
   .settings-tab { flex: 1 0 auto; padding: 0 .5em; font-size: .8em; }
   .panel { padding: 1em; }
   .panel-footer .button-primary { width: 100%; }

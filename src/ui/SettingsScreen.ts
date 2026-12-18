@@ -3,6 +3,7 @@ import type { SettingsStore, SettingsTab } from '../game/Settings';
 import { el, icon } from './dom';
 import { ICONS } from './icons';
 import { applyRow, settingsModel, type Row, type SettingsContext } from './settingsModel';
+import { createSteamLayout } from './SteamLayout';
 import { t, type StringKey } from './strings';
 
 const TABS: readonly SettingsTab[] = ['gameplay', 'graphics', 'controls', 'audio', 'accessibility'];
@@ -30,6 +31,7 @@ export interface SettingsScreenOptions {
 export function createSettingsScreen(options: SettingsScreenOptions): { root: HTMLElement; dispose(): void } {
   const { store } = options;
   let tab: SettingsTab = 'gameplay';
+  let steamButton = 7; // RT, shared by paddling and Compress.
   const tabBar = el('div', { class: 'settings-tabs', attrs: { role: 'tablist' } });
   const body = el('div', { class: 'settings-body' });
   const status = el('p', { class: 'settings-status', attrs: { role: 'status' } });
@@ -171,6 +173,9 @@ export function createSettingsScreen(options: SettingsScreenOptions): { root: HT
         const nextWave = 'nextWave' in row && row.nextWave ? el('span', { class: 'badge-inline', text: t('settings.nextWave') }) : null;
         const help = 'help' in row && row.help ? el('small', { class: 'setting-help', text: row.help }) : null;
         children.push(el('div', { class: 'setting-row' }, el('span', { class: 'setting-label' }, row.label, nextWave, help), control(row)));
+        if (row.id === 'steamConnect') {
+          children.push(createSteamLayout(rows, store.value.controls, steamButton, n => { steamButton = n; }));
+        }
       }
     }
     body.replaceChildren(...children);
