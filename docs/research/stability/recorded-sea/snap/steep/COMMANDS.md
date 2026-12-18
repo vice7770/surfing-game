@@ -8,6 +8,8 @@ Run from the root of this branch. The bench and game inputs come from `4aff587db
 D=docs/research/stability/recorded-sea
 T=$D/snap/steep
 python3 -B "$T/readers.py"
+python3 -B "$T/distances.py"
+python3 -B "$T/figure.py"
 ```
 
 This rechecks the repeat, unit-fin and neighbour identities. It runs the original `score.check`, `score.calc` and `recount.summary`, an independent continuous-time crossing and dwell check, then both `check_count.py` and `check_push.py`. The latter runs in a temporary directory with the two current run names and a guard for empty or constant series. `crosscheck.txt` keeps those historical outputs, including their original wave-relative, coarse timing conventions. Its tenths and nose-by-1.2 counts are descriptive. The fixed rule uses the full trace. No packages beyond Python's standard library are needed for this step.
@@ -40,6 +42,8 @@ do
 done
 python3 -B "$T/export.py"
 python3 -B "$T/readers.py"
+python3 -B "$T/distances.py"
+python3 -B "$T/figure.py"
 ```
 
 The independent `direct` check uses the unmodified probe with the switch omitted. Only the first complete standing window per seed is used from this extra run. It can stop after both comparison riders finish that window. The commands above let it finish. The main live runs, direct-placement replay and pressure forks use the same fixed 60 Hz simulation.

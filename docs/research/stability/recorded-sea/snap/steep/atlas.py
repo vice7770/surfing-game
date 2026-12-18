@@ -52,7 +52,7 @@ def grid_wave(seed,wave,writer):
                         if v is not None and not edge and v[1]>0:
                             sets[h].append((v[0],i,j/4,x,z+j/4,v[1],arcs[h][i]))
                         keep.append('' if not v else f'{v[0]:.2f}/{v[1]:.2f}')
-                    writer.writerow(base+['pocket' if h else 'plain',fmt(f[3]),fmt(f[4]),i,fmt(arcs[h][i]),fmt(x),fmt(z),int(edge)]+keep)
+                    writer.writerow(base+['pocket' if h else 'plain',fmt(f[3]),fmt(f[4]),i,fmt(arcs[h][i]),fmt(x),fmt(z),int(edge),''.join('1' if v and not edge and v[0]>=35 and v[1]>0 else '0' for v in samples)]+keep)
         rec=dict(zip(['seed','wave','tick','sea_s','fromStand_s','run'],base))
         rec.update(foamX=f[3] if f else None,pocketX=f[4] if f else None)
         for h,key in enumerate(('plain','pocket')):
@@ -69,7 +69,7 @@ def atlas(waves):
     series=[]
     with gzip.GzipFile(filename=str(here/'map.csv.gz'),mode='wb',mtime=0) as f,io.TextIOWrapper(f) as stream:
         writer=csv.writer(stream,lineterminator='\n')
-        writer.writerow(['seed','wave','tick','sea_s','fromStand_s','run','view','foamX','pocketX','dFoamX','dArc','x','crestZ','edge']+[f'{j/4:.2f}' for j in range(33)])
+        writer.writerow(['seed','wave','tick','sea_s','fromStand_s','run','view','foamX','pocketX','dFoamX','dArc','x','crestZ','edge','steepMask']+[f'{j/4:.2f}' for j in range(33)])
         for seed,wave in waves:series+=grid_wave(seed,wave,writer)
     save(here/'extent.csv',series)
     return series

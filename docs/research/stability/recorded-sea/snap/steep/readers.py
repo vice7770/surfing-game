@@ -114,6 +114,7 @@ def compare(pairs):
     scores=[]
     samples=[]
     aggregate=[]
+    steep=[]
     data={}
     for side in sides:
         for key,g in pairs[side].items():
@@ -144,7 +145,17 @@ def compare(pairs):
                 samples.append(row)
                 matched.append(row)
         keys={(a['seed'],a['wave'],a['lineup'],a['drive']) for a in matched}
+        # A steep order does not ensure the board stays there. This descriptive
+        # sensitivity keeps matched windows with 12 steep interval-end readings.
+        full=[r for r in matched if r['pocket_steepTicks']==12]
+        fkeys={(r['seed'],r['wave'],r['lineup'],r['drive']) for r in full}
         for side in sides:
+            take=lambda field:[r[side+'_'+field] for r in full]
+            steep.append(dict(arm=name,side=side,pairs=len(fkeys),windows=len(full),pull=med(take('pull')),
+                best=max(take('pull'),default=None),need=med(data[side,k,name][0]['need'] for k in fkeys),
+                proxy=med(take('proxy')),r=corr(take('pull'),take('proxy')),load=med(take('load')),
+                contact=med(take('meanContact')),rContact=corr(take('pull'),take('meanContact')),
+                slope=med(take('midSlope')),pocketMinusPlain=med(r['difference'] for r in full)))
             group=[data[side,k,name][0] for k in pairs[side]]
             eligible=[a for a in group if a['eligible']]
             base=[a for a in eligible if a['stickUp']]
@@ -162,6 +173,7 @@ def compare(pairs):
     samples.sort(key=lambda r:(r['seed'],r['wave'],r['lineup'],r['drive'],r['arm'],r['start']))
     write('scores.csv',scores)
     write('arms.csv',aggregate)
+    write('steep-windows.csv',steep)
     if samples:write('windows.csv',samples)
 
 if __name__=='__main__':
