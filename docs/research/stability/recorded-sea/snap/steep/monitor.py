@@ -16,6 +16,7 @@ def wait_for(seed):
             flag.touch()
             found=True
         live=b/'runs/live/plain/V'/f'big_s{seed}.jsonl'
-        if not found and live.exists() and b'{"kind":"done"' in live.read_bytes()[-256:]: return
+        if not found and live.exists() and b'{"kind":"done"' in live.read_bytes()[-256:]:
+            if all((b/'logs'/f'complete-{seed}-{int(p.stem[1:])}').exists() for p in folder.glob('w*.json')): return
         time.sleep(3)
 if __name__=='__main__':wait_for(int(sys.argv[1]))

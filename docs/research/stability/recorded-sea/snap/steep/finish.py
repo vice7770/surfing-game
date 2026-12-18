@@ -65,6 +65,8 @@ def main(seed):
             if (b/'logs'/f'complete-{seed}-{wave}').exists():finish(seed,wave)
             else:pending.append(wave)
         live=source('live',seed,'plain')
-        if not pending and live.exists() and b'{"kind":"done"' in live.read_bytes()[-256:]: return
+        if not pending and live.exists() and b'{"kind":"done"' in live.read_bytes()[-256:]:
+            # New windows can close during a matrix batch. Re-list after live completion.
+            if all((b/'logs'/f'scored-{seed}-{int(p.stem[1:])}').exists() for p in folder.glob('w*.json')): return
         time.sleep(3)
 if __name__=='__main__':main(int(sys.argv[1]))

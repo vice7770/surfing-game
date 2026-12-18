@@ -20,7 +20,7 @@ def write(name,rows):
         writer=csv.DictWriter(f,fieldnames=rows[0].keys(),lineterminator='\n')
         writer.writeheader()
         for row in rows:
-            writer.writerow({k:round(v,6) if type(v)==float else v for k,v in row.items()})
+            writer.writerow({k:(round(v,6) or 0.0) if type(v)==float else v for k,v in row.items()})
 
 def verify(r):
     # Independent full-rate crossing check, including wrap and fractional dwell.
@@ -137,7 +137,7 @@ def compare(pairs):
                 data[side,key,name]=record,w
     for name in ids:
         matched=[]
-        for key in pairs['pocket'].keys() & pairs['plain'].keys():
+        for key in sorted(pairs['pocket'].keys() & pairs['plain'].keys()):
             (a,w),(b,v)=[data[side,key,name] for side in sides]
             if not (a['eligible'] and b['eligible']):continue
             for i in sorted(w.keys() & v.keys()):

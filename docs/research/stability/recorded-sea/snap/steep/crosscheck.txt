@@ -1,0 +1,134 @@
+pocket 22 starts 26 arms {('in1', False): 3, ('std1', False): 1, ('std1', True): 2, ('lip341', True): 1, ('lip341', False): 2, ('in4', True): 4, ('adj4', True): 5, ('in4', False): 3, ('adj4', False): 1} AT 2850 max closure 9.559020242022598e-14 zero steps 1988 short 2
+inputs pocket seas Counter({'in4': 7, 'adj4': 6, 'in1': 3, 'std1': 3, 'lip341': 3}) kept 12 control up 0
+dropped [('in1', 6, '65-1.5R', 0), ('in1', 6, '75-1.5R', 0), ('in1', 6, '85-1.5R', 0), ('std1', 9, '80-1.5R', 0.162146), ('lip341', 9, '70-1.5R', 0.174811), ('lip341', 9, '60-1.5R', 0.17597), ('in4', 8, '85-1.5R', 0), ('in4', 8, '95-1.5R', 0), ('in4', 8, '75-1.5R', 0), ('adj4', 8, '75-1.5R', 0)]
+start column 0 53.182 70.8615 105.317
+start column 3 3.901 4.6129999999999995 6.357
+start column 6 0.343 0.47050000000000003 0.583
+start column 12 0.9 1.37 2.016
+start column 20 3.108 3.596 4.151
+S n 0 counts 0/0/0/0 all fast/slide/joint/ok 0 1 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+Sh n 0 counts 0/0/0/0 all fast/slide/joint/ok 0 1 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+Sz n 0 counts 0/0/0/0 all fast/slide/joint/ok 0 1 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+SH n 0 counts 0/0/0/0 all fast/slide/joint/ok 0 1 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+SZ n 0 counts 0/0/0/0 all fast/slide/joint/ok 0 1 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+P n 0 counts 0/0/0/0 all fast/slide/joint/ok 0 2 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+Ph n 0 counts 0/0/0/0 all fast/slide/joint/ok 0 2 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+Pz n 0 counts 0/0/0/0 all fast/slide/joint/ok 0 2 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+PH n 0 counts 0/0/0/0 all fast/slide/joint/ok 0 2 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+PZ n 0 counts 0/0/0/0 all fast/slide/joint/ok 0 3 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+T n 0 counts 0/0/0/0 all fast/slide/joint/ok 0 2 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+Th n 0 counts 0/0/0/0 all fast/slide/joint/ok 0 2 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+Tz n 0 counts 0/0/0/0 all fast/slide/joint/ok 0 2 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+TH n 0 counts 0/0/0/0 all fast/slide/joint/ok 0 3 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+TZ n 0 counts 0/0/0/0 all fast/slide/joint/ok 0 3 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+15 n 0 counts 0/0/0/0 all fast/slide/joint/ok 0 1 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+15Z n 0 counts 0/0/0/0 all fast/slide/joint/ok 0 1 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+30 n 0 counts 0/0/0/0 all fast/slide/joint/ok 0 0 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+30Z n 0 counts 0/0/0/0 all fast/slide/joint/ok 0 0 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+T30 n 0 counts 0/0/0/0 all fast/slide/joint/ok 0 1 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+T30Z n 0 counts 0/0/0/0 all fast/slide/joint/ok 0 0 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+D n 0 counts 0/0/0/0 all fast/slide/joint/ok 0 2 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+DZ n 0 counts 0/0/0/0 all fast/slide/joint/ok 0 2 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+Lz n 0 counts 0/0/0/0 all fast/slide/joint/ok 0 3 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+LZ n 0 counts 0/0/0/0 all fast/slide/joint/ok 0 3 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+Tq n 0 counts 0/0/0/0 all fast/slide/joint/ok 0 3 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+22 starts, 12 with a reserve of 0.25 or more at the order; 26 arms
+arm    n  up1 up2 | nose round .3 .5 .7 1.0 | own way 1.0 | speed 1.0 | most fin angle to 1.0 | tenths of a second past 18 deg | nose 90 by 1.2 s
+S      12    2   0 |    -5   -12   -12     5 |    12 |   5.0 |     8 |     0 | 0
+Sh     12    1   0 |    -5   -12   -15    -1 |     6 |   4.7 |     9 |     0 | 0
+Sz     12    0   0 |    -5   -12   -22     - |     - |   0.0 |     6 |     0 | 0
+SH     12    1   0 |    -5   -12   -15    -2 |     5 |   4.8 |     9 |     0 | 0
+SZ     12    0   0 |    -5   -12   -22     - |     - |   0.0 |     6 |     0 | 0
+P      12    1   0 |    -9    -9     1    13 |    13 |   5.7 |     7 |     0 | 0
+Ph     12    1   0 |    -9    -8    -2     9 |    14 |   6.0 |     6 |     0 | 0
+Pz     12    1   1 |    -9   -14     7    12 |    17 |   4.7 |     3 |     0 | 0
+PH     12    1   0 |    -9    -8    -2    10 |    15 |   6.3 |     6 |     0 | 0
+PZ     12    1   0 |    -9   -14     7    34 |    16 |   6.3 |     6 |     0 | 0
+T      12    1   0 |    -9    -9     2    60 |    13 |   6.3 |     6 |     0 | 0
+Th     12    0   0 |    -9    -8    -2     - |     - |   0.0 |     6 |     0 | 0
+Tz     12    1   0 |    -9   -14     8    36 |    15 |   5.0 |     6 |     0 | 0
+TH     12    1   0 |    -9    -8    -2    44 |    12 |   4.6 |     6 |     0 | 0
+TZ     12    1   0 |    -9   -14     8    77 |    14 |   7.5 |     6 |     0 | 0
+15     12    2   0 |    -5   -19   -21    -4 |     9 |   6.8 |     4 |     0 | 0
+15Z    12    2   0 |    -5   -19   -27   -14 |     8 |   7.0 |     3 |     0 | 0
+30     12    3   1 |    -6   -16   -32    11 |    16 |   6.0 |     3 |     0 | 0
+30Z    12    3   0 |    -6   -16   -32    13 |    16 |   6.0 |     3 |     0 | 0
+T30    12    1   0 |    -5   -21    -8    60 |    17 |   4.3 |     3 |     0 | 0
+T30Z   12    1   0 |    -5   -21   -26   -50 |    -3 |   5.9 |     2 |     0 | 0
+D      12    0   0 |    -9    -9    -1     - |     - |   0.0 |     2 |     0 | 0
+DZ     12    0   0 |    -9   -14    -1     - |     - |   0.0 |     3 |     0 | 0
+Lz     12    0   0 |    -9    -9     5     - |     - |   0.0 |     6 |     0 | 0
+LZ     12    0   0 |    -9    -9     5     - |     - |   0.0 |     6 |     0 | 0
+Tq     12    0   0 |    -9   -14     4     - |     - |   0.0 |     6 |     0 | 0
+plain 23 starts 26 arms {('in1', True): 4, ('std1', True): 3, ('lip341', True): 3, ('in4', True): 5, ('adj4', True): 6, ('in4', False): 2} AT 6420 max closure 1.66644475996236e-13 zero steps 8370 short 170
+inputs plain seas Counter({'in4': 7, 'adj4': 6, 'in1': 4, 'std1': 3, 'lip341': 3}) kept 21 control up 16
+dropped [('in4', 8, '85-1.5R', 0.181908), ('in4', 8, '95-1.5R', 0.13859)]
+start column 0 47.815 70.361 87.997
+start column 3 5.596 6.136 7.446
+start column 6 0.34 0.669 0.707
+start column 12 0.917 1.049 1.412
+start column 20 3.812 5.38 6.995
+S n 16 counts 0/2/0/0 all fast/slide/joint/ok 0 2 0 0 up-fast 0 own-fast – local slide 1 alt any,own1,95,local 0 0 0 0
+Sh n 16 counts 0/2/0/0 all fast/slide/joint/ok 0 2 0 0 up-fast 0 own-fast – local slide 1 alt any,own1,95,local 0 0 0 0
+Sz n 16 counts 1/0/0/0 all fast/slide/joint/ok 1 0 0 0 up-fast 0 own-fast 47.0 local slide 0 alt any,own1,95,local 0 0 0 0
+SH n 16 counts 0/2/0/0 all fast/slide/joint/ok 0 2 0 0 up-fast 0 own-fast – local slide 2 alt any,own1,95,local 0 0 0 0
+SZ n 16 counts 0/4/0/0 all fast/slide/joint/ok 0 4 0 0 up-fast 0 own-fast – local slide 4 alt any,own1,95,local 0 0 0 0
+P n 16 counts 0/1/0/0 all fast/slide/joint/ok 0 1 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+Ph n 16 counts 0/0/0/0 all fast/slide/joint/ok 0 0 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+Pz n 16 counts 0/1/0/0 all fast/slide/joint/ok 0 1 0 0 up-fast 0 own-fast – local slide 1 alt any,own1,95,local 0 0 0 0
+PH n 16 counts 0/2/0/0 all fast/slide/joint/ok 0 2 0 0 up-fast 0 own-fast – local slide 2 alt any,own1,95,local 0 0 0 0
+PZ n 16 counts 4/7/1/0 all fast/slide/joint/ok 4 7 1 0 up-fast 0 own-fast 42.0 local slide 8 alt any,own1,95,local 0 0 0 0
+T n 16 counts 0/1/0/0 all fast/slide/joint/ok 0 2 0 0 up-fast 0 own-fast – local slide 1 alt any,own1,95,local 0 0 0 0
+Th n 16 counts 0/1/0/0 all fast/slide/joint/ok 0 2 0 0 up-fast 0 own-fast – local slide 1 alt any,own1,95,local 0 0 0 0
+Tz n 16 counts 1/1/1/0 all fast/slide/joint/ok 1 2 1 0 up-fast 0 own-fast 49.4 local slide 1 alt any,own1,95,local 0 0 0 0
+TH n 16 counts 0/1/0/0 all fast/slide/joint/ok 0 2 0 0 up-fast 0 own-fast – local slide 1 alt any,own1,95,local 0 0 0 0
+TZ n 16 counts 1/2/0/0 all fast/slide/joint/ok 1 3 0 0 up-fast 0 own-fast 42.8 local slide 3 alt any,own1,95,local 0 0 0 0
+15 n 16 counts 2/1/0/0 all fast/slide/joint/ok 2 1 0 0 up-fast 0 own-fast 51.7 local slide 1 alt any,own1,95,local 0 0 0 0
+15Z n 16 counts 0/0/0/0 all fast/slide/joint/ok 0 0 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+30 n 16 counts 0/0/0/0 all fast/slide/joint/ok 0 0 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+30Z n 16 counts 0/1/0/0 all fast/slide/joint/ok 0 1 0 0 up-fast 0 own-fast – local slide 1 alt any,own1,95,local 0 0 0 0
+T30 n 16 counts 0/0/0/0 all fast/slide/joint/ok 0 0 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+T30Z n 16 counts 0/2/0/0 all fast/slide/joint/ok 0 2 0 0 up-fast 0 own-fast – local slide 3 alt any,own1,95,local 0 0 0 0
+D n 16 counts 1/0/0/0 all fast/slide/joint/ok 1 0 0 0 up-fast 0 own-fast 53.5 local slide 0 alt any,own1,95,local 0 0 0 0
+DZ n 16 counts 0/0/0/0 all fast/slide/joint/ok 0 1 0 0 up-fast 0 own-fast – local slide 0 alt any,own1,95,local 0 0 0 0
+Lz n 16 counts 0/7/0/0 all fast/slide/joint/ok 0 8 0 0 up-fast 0 own-fast – local slide 7 alt any,own1,95,local 0 0 0 0
+LZ n 16 counts 1/8/0/0 all fast/slide/joint/ok 1 9 0 0 up-fast 0 own-fast 35.5 local slide 10 alt any,own1,95,local 0 0 0 0
+Tq n 16 counts 0/3/0/0 all fast/slide/joint/ok 0 4 0 0 up-fast 0 own-fast – local slide 3 alt any,own1,95,local 0 0 0 0
+23 starts, 21 with a reserve of 0.25 or more at the order; 26 arms
+arm    n  up1 up2 | nose round .3 .5 .7 1.0 | own way 1.0 | speed 1.0 | most fin angle to 1.0 | tenths of a second past 18 deg | nose 90 by 1.2 s
+S      21   17  16 |    -8   -11     2    22 |    21 |   6.8 |     1 |     0 | 0
+Sh     21   17  16 |    -8   -12     1    22 |    20 |   6.8 |     2 |     0 | 0
+Sz     21   13   8 |    -8   -13   -12    17 |    19 |   7.3 |     3 |     0 | 0
+SH     21   16  16 |    -8   -12     1    23 |    21 |   6.9 |     2 |     0 | 0
+SZ     21   12   2 |    -8   -13    -9    15 |    19 |   7.3 |     0 |     0 | 0
+P      21   15  13 |   -16    -3    16    36 |    28 |   6.9 |     2 |     0 | 1
+Ph     21   15  13 |   -16    -3    14    36 |    28 |   6.9 |     3 |     0 | 1
+Pz     21   13   9 |   -16    -1    15    41 |    31 |   6.5 |     6 |     0 | 1
+PH     21   16  13 |   -16    -3    14    34 |    30 |   6.7 |     3 |     0 | 1
+PZ     21   11   0 |   -16    -1    16    40 |    33 |   6.8 |     5 |     0 | 4
+T      21   16  11 |   -16    -3    17    31 |    29 |   6.4 |     6 |     0 | 1
+Th     21   16  11 |   -16    -3    15    32 |    28 |   6.4 |     7 |     0 | 1
+Tz     21   13   9 |   -16    -1    17    42 |    32 |   6.2 |     7 |     0 | 1
+TH     21   17  12 |   -16    -3    15    32 |    28 |   6.2 |     9 |     0 | 1
+TZ     21    9   1 |   -16    -1    17    26 |    30 |   6.9 |     7 |     0 | 1
+15     21    9   3 |    -8   -13     6    44 |    31 |   6.4 |     0 |     0 | 5
+15Z    21   15   4 |    -8   -15   -15     6 |    19 |   6.7 |    -1 |     0 | 0
+30     21    2   0 |    -9   -10   -15    74 |    23 |   1.9 |    -1 |     0 | 4
+30Z    21   14   0 |    -9   -11    -4     0 |    23 |   4.6 |    -1 |     0 | 4
+T30    21    3   0 |   -17    -1    32    73 |    52 |   5.1 |    -0 |     0 | 4
+T30Z   21    9   1 |   -17    -0    29    66 |    45 |   4.7 |     0 |     0 | 3
+D      21   15   3 |   -16    -3    12    46 |    32 |   5.4 |    10 |     0 | 1
+DZ     21    2   0 |   -16    -2    14     4 |    30 |   3.3 |    16 |     0 | 0
+Lz     21   12   5 |   -16    -3    18    56 |    37 |   5.7 |    20 |     1 | 1
+LZ     21    9   0 |   -16    -3    18    60 |    37 |   6.7 |    22 |     1 | 2
+Tq     21   15   8 |   -16    -3    17    53 |    32 |   6.0 |     9 |     0 | 1
+== pocket: 12 starts; speed 5.7 m/s over the ground, 3.6 m ahead of the crest, own way 60 deg (90 along the wave)
+  S    push under the feet, share of the weight, median 0.17 | sideways pull on the path in g: real 0.00, from push x sin(lean) -0.00, r 0.25 over 21 | the best moment of each ride: median 0.06, best tenth 0.16 | 65 deg in 0.4 s at the speed of the start needs 1.64
+  T    push under the feet, share of the weight, median 0.01 | sideways pull on the path in g: real -0.02, from push x sin(lean) -0.00, r 0.25 over 15 | the best moment of each ride: median 0.10, best tenth 0.15 | 65 deg in 0.4 s at the speed of the start needs 1.64
+  TZ   push under the feet, share of the weight, median 0.03 | sideways pull on the path in g: real 0.05, from push x sin(lean) -0.00, r 0.70 over 10 | the best moment of each ride: median 0.15, best tenth 0.15 | 65 deg in 0.4 s at the speed of the start needs 1.64
+  T30  push under the feet, share of the weight, median 0.01 | sideways pull on the path in g: real 0.01, from push x sin(lean) -0.00, r 0.40 over 19 | the best moment of each ride: median 0.07, best tenth 0.22 | 65 deg in 0.4 s at the speed of the start needs 1.64
+== plain: 21 starts; speed 6.5 m/s over the ground, 5.4 m ahead of the crest, own way 56 deg (90 along the wave)
+  S    push under the feet, share of the weight, median 1.04 | sideways pull on the path in g: real 0.38, from push x sin(lean) 0.45, r 0.66 over 93 | the best moment of each ride: median 0.48, best tenth 0.77 | 65 deg in 0.4 s at the speed of the start needs 1.89
+  T    push under the feet, share of the weight, median 1.10 | sideways pull on the path in g: real 0.48, from push x sin(lean) 0.55, r 0.90 over 84 | the best moment of each ride: median 0.68, best tenth 0.97 | 65 deg in 0.4 s at the speed of the start needs 1.89
+  TZ   push under the feet, share of the weight, median 1.07 | sideways pull on the path in g: real 0.48, from push x sin(lean) 0.56, r 0.87 over 63 | the best moment of each ride: median 0.64, best tenth 0.80 | 65 deg in 0.4 s at the speed of the start needs 1.89
+  T30  push under the feet, share of the weight, median 0.85 | sideways pull on the path in g: real 0.52, from push x sin(lean) 0.50, r 0.73 over 51 | the best moment of each ride: median 0.66, best tenth 1.42 | 65 deg in 0.4 s at the speed of the start needs 1.89
