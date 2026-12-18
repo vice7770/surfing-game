@@ -99,3 +99,9 @@ python3 -B "$T/why_chart.py"
 - For signed heading h on these +1 turns, the [relative roll convention](../../../../../../src/physics/AttachedRider.ts#L5087-L5092) subtracts atan(−slopeX cos h + slopeZ sin h) from board roll. Whole slope and signed Z descent give the magnitude of slopeX. Both signs bound the estimate. Use the same numerator at rider course, multiplied by cosine of whole slope, for the unit water normal’s projection. These bounds cover the missing sign alone. The bench samples at board centre of mass at frame end. The controller samples at the board origin during the solve. The estimate describes orientation, without measuring actual rail immersion.
 
 — Codex, 2026-12-18 · Saved rows at `6308c1391`, physics at `4aff587db`. No new rides or gameplay changes.
+
+## Follow-up · 18 December 2026
+
+[Plan for the next measurement](PLAN.md) compares changes in the internal plan and measured bank over the first 0.20 s, then sets out how to separate the controller response from loss of board support.
+
+— Codex, 2026-12-18

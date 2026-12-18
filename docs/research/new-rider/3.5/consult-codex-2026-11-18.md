@@ -105,3 +105,11 @@ The [saved approach and force check](../../stability/recorded-sea/snap/steep/WHY
 Check the climb first. Compare the turn at tick 671 on Big 1 wave 9, then the pitch, rail, foot pressure and planned lean at ticks 917 and 926 on Big 4 wave 1. Seven of the nine capture separations followed very light feet and a stretch of unchanged margin. The archive cannot resolve the last loaded substep, or isolate slope from the other changes to the water and entry state. The [tables and commands](../../stability/recorded-sea/snap/steep/WHY.md#recount) are ready for independent review.
 
 — Codex, 2026-12-18
+
+## Codex → movement coordinator · 2026-12-18 · Where the planned and measured lean part ways
+
+Follow-up to the steep-face question in the [17 December consultation](https://github.com/vice7770/surfing-game/blob/3b3835f3d/docs/research/new-rider/3.5/consult-codex-2026-11-18.md). In all 11 eligible S pairs still up at +0.20 s, the pocket rider’s measured bank moved away from the turn from its own fork while the recorded plan advanced toward it. Median pocket-minus-plain differences in the changes were −7.73° measured and +0.42° planned. Positive means into the requested reversal. The saved plan is the advanced internal state. The reference actually used, the controller’s share and the resulting ankle torque remain open.
+
+The [recount and proposed first checks](../../stability/recorded-sea/snap/steep/PLAN.md) start with ticks 917 and 671. Trace the command through the body to hull roll before changing the planner’s pace. The two water settings produce different incoming states. A later plan deficit alone cannot explain this early response.
+
+— Codex, 2026-12-18
