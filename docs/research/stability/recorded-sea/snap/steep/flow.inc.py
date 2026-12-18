@@ -24,3 +24,29 @@ patch("  const view = (name:string) => name.startsWith('plain/') ? plain : shape
     {config:{value:{...sim.config,flowW:undefined}}}), undefined, 1);
   const view = (name:string) => name.startsWith('plain/') ? plain : name.startsWith('original/') ? original : shaped;
 ''')
+# Keep the release from the bottom turn separate from the later reversal.
+# Timing trials can pin the release to a replay tick or defer the first crossing.
+patch("  const ustates = new WeakMap<object, UState>();", """  const ustates = new WeakMap<object, UState>();
+  const timings = JSON.parse(process.env.LINE_TIMING ?? '{}');
+""")
+patch("    const waitForFace=", """    const timing=timings[(rider as Rider).v.name] ?? {};
+    const waitForFace=""")
+patch("    else if (U.mode === 1 && soon >= P.th) U.mode = 3;", """
+    else if (U.mode === 1 && (timing.release == null ? soon >= P.th : index >= timing.release)) {
+      U.mode = 3;
+      (U as Any).released = index;
+    }""")
+patch("      return at.valid && at.zdeg>0 && at.slope>=35;", """      if (!at.valid || !(at.zdeg>0) || !(at.slope>=35)) return false;
+      (U as Any).crossed ??= index;
+      return index === (U as Any).crossed + (timing.delay ?? 0);""")
+patch("age:since,mode:U.mode,prevMode,order,theta:", """age:since,mode:U.mode,prevMode,order,released:(U as Any).released,crossed:(U as Any).crossed,theta:""")
+# Keep the original three-column exposure for the archived comparisons.
+# Long exits also need horizontal rider speed and the actual stick release.
+patch("Math.hypot(g.x,g.z)*rd.mass*9.81)]);", """Math.hypot(g.x,g.z)*rd.mass*9.81),
+        ...(AFTER_ORDER>3 ? [Math.hypot(g.x,g.z), press.stick ?? press.side] : [])]);""")
+# The order step is common. Test a player's timed return to centre, counting
+# that first step. No changes to the rider, filters or sea.
+patch('      uStick = pressStick(rider.press, since, U.h * DEG, U.rate * DEG);', '''
+      const holdFrames = (rider.press.press as Any).holdFrames;
+      uStick = holdFrames == null ? pressStick(rider.press, since, U.h * DEG, U.rate * DEG)
+        : (rider.press.stick = rider.press.trace.length < holdFrames ? rider.press.side : 0);''')
