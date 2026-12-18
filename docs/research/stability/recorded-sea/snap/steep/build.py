@@ -1,6 +1,6 @@
 """Build the measurement-only probe. No changes to the game or original probe."""
 from pathlib import Path
-import subprocess
+import subprocess, sys
 here = Path(__file__).resolve().parent
 sea = here.parents[1]
 b = Path('for-codex')
@@ -57,6 +57,8 @@ patch('  for (const trial of trials) for (const rider of trial.riders) {\n    co
     const slim''')
 if (here/'drive.inc.py').exists():
     exec((here/'drive.inc.py').read_text())
+if '--edge' in sys.argv:
+    exec((here/'edge.inc.py').read_text())
 tmp = sea/'steep-probe-temp.ts'
 with tmp.open('x') as out:
     out.write(src)
