@@ -9,16 +9,12 @@ const source = readFileSync(new URL('../../sea-probe.ts', import.meta.url), 'utf
 const trim = source.match(/function trimOf\([\s\S]*?\n\}/)?.[0];
 const fork = source.match(/const forkPresses = [\s\S]*?\n  \};/)?.[0];
 assert.ok(trim && fork);
-const marker = 'ustates.set(session, { ...U });';
-assert.ok(fork.includes(marker));
-const carried = fork.replace(marker, 'if (released.has(rider.session)) released.add(session); ' + marker);
-
-function check(copySource, alreadyReleased) {
+function check(alreadyReleased) {
   const script = { surf: {}, trim: 'release' };
   const parent = { board: { shape: {}, speed: alreadyReleased ? 4.5 : 3.9 }, rider: { attached: true } };
   const trial = { riders: [{ script, session: parent, standAt: 0, gauge: {} }] };
   const [trimOf, forkPresses] = runInNewContext(
-    stripTypeScriptTypes(trim + '\n' + copySource + '\n[trimOf, forkPresses]'),
+    stripTypeScriptTypes(trim + '\n' + fork + '\n[trimOf, forkPresses]'),
     {
       forkOf, released: new WeakSet(), TRIM_SPEED: 4.4, speedThroughWater: board => board.speed,
       vSample: {}, ustates: new WeakMap([[parent, { mode: 4, dir: -1 }]]),
@@ -39,7 +35,6 @@ function check(copySource, alreadyReleased) {
   return result;
 }
 
-assert.deepEqual(check(fork, true), [0, 1, 1]);
-assert.deepEqual(check(carried, true), [0, 0, 0]);
-for (const variant of [fork, carried]) assert.deepEqual(check(variant, false), [1, 1, 1]);
-console.log('Forward trim resumed on both copies of a released parent. Carrying the latch preserved both parent states.');
+assert.deepEqual(check(true), [0, 0, 0]);
+assert.deepEqual(check(false), [1, 1, 1]);
+console.log('Press copies inherit the trim latch and release independently.');

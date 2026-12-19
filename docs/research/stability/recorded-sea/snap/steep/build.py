@@ -77,6 +77,10 @@ if '--snap' in sys.argv:
           press.side*rd.bank.angle*DEG, Math.hypot(f.x,f.y,f.z)/(rd.mass*9.81),
           rd.copTarget.z, rd.contact.centreOfPressure.z,
           f.lengthSq() > 0 ? 1 - rd.contact.frontShare : null]''')
+if '--continuity' in sys.argv:
+    assert bundle == 'snap'
+    bundle = 'continuity'
+    exec((here/'continuity.inc.py').read_text())
 if '--lineup' in sys.argv:
     # Finish every selected window, even if a later missed wave closes first.
     assert bundle == 'steep' and '--edge' not in sys.argv

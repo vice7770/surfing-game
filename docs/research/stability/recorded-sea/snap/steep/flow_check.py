@@ -47,6 +47,14 @@ def trials(key, name, modes, drives, plan, reuse, actions=None, *, duration=2.1,
         observed = list(records(path, 'press'))
         rows = {(r['script'], r['id']): r for r in observed}
         assert len(rows) == len(observed)
+        if bundle == 'continuity':
+            # The parent continued on the actual session. Only its output label differs.
+            assert ids[0] == 'tick80'
+            for script in drives:
+                control = rows.get((script, ids[0]))
+                if control:
+                    parent = rows.pop((script, 'parent'))
+                    assert parent == dict(control, id='parent'), (name, script, 'parent mismatch')
         assert all(script in drives and arm in ids for script, arm in rows)
         sites = {r['script']:r for r in records(path,'site')}
         summary = {r['script']:r for r in records(path,'summary')}

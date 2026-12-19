@@ -8,6 +8,8 @@
 
 ![Seed 6 R54 and R55 compared over 64 ticks. R55's early tap reverses twist twice and loses support.](balance.svg)
 
+**Follow-up.** [The continuous-trim rerun](CONTINUITY.md) checks the correction against each uninterrupted rider. This report and its chart describe the earlier bench at `30c36dfa7`.
+
 ## Why the two turns split
 
 On seed 6 wave 2 the bottom turns ended one tick apart, at placement ticks 539 and 540. The R54 and R55 climbs reached the reversal at 736 and 733 respectively. Their entries are close, but they reach different water at different times. Compare each tap to its **own** identical pre-RB history. All times below count from the common reversal step at 60 Hz. Both arms keep RT down and centre the stick at tick 80.
@@ -57,9 +59,9 @@ On seed 11 wave 3 the stick stays centred. From ticks 250 to 270, face share ris
 
 ## A test input to fix before tuning
 
-All six controls have a neutral pressure target at the fork, then +0.063 m on tick 1. Once speed through water reaches 4.4 m/s, the [surf script](../../sea-probe.ts) records the release of forward trim in a `WeakSet` keyed by session. `forkPresses` copies the session and the steering state, leaving the new session outside that set. A slow copy asks for forward trim again. [Isolated check](trim_check.mjs) reproduces the reset with the real `trimOf`, `forkOf` and `forkPresses` using stub speeds. Carrying the parent's set membership in that check preserves both released and unreleased states.
+All six controls have a neutral pressure target at the fork, then +0.063 m on tick 1. Once speed through water reaches 4.4 m/s, the [surf script](../../sea-probe.ts) records the release of forward trim in a `WeakSet` keyed by session. `forkPresses` copies the session and the steering state, leaving the new session outside that set. A slow copy asks for forward trim again. The [isolated check](trim_check.mjs) originally reproduced the reset with the real `trimOf`, `forkOf` and `forkPresses` using stub speeds. Carrying the parent's set membership in that check preserves both released and unreleased states.
 
-The R54 and R55 controls first return to neutral at ticks 26 and 24, putting tick 25 between the two releases. They therefore enter the early tap with different trim histories. Seed 11 wave 3 still requests +0.063 m when the early tap ends and requests zero when the delayed tap ends. These runs compare the same trim **rule** with different resulting inputs. They cannot establish how a continuous player input would behave. The original archive and bench remain intact.
+The R54 and R55 controls first return to neutral at ticks 26 and 24, putting tick 25 between the two releases. They therefore enter the early tap with different trim histories. Seed 11 wave 3 still requests +0.063 m when the early tap ends and requests zero when the delayed tap ends. These runs compare the same trim **rule** with different resulting inputs. They cannot establish how a continuous player input would behave. The original archive remains intact. Use `30c36dfa7` for the pre-fix bench.
 
 **Next comparison for the builder.** Before any controller change, preserve `released` in the press copy and compare the uninterrupted parent against a no-RB copy under identical RT, trim and steering. Recheck which entries still qualify before pairing RB. For those that do, record both twist and ankle proposals, final commands and per-axis capture components on ticks 24–70. Keep the +5.1 s check. Follow fore–aft pressure and pitch through 150–185 on R54 and the renewed lean through 240–303 on seed 11 wave 3. The current evidence cannot attribute these losses to the face blend alone. The bench also uses `balanceKnees=off`, so changing the Snap countdown would affect knee travel too.
 

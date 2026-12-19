@@ -3786,6 +3786,8 @@ function organicMode(): void {
         if (press.body) useBodyCurve(session.rider);
         // The parent has just stepped. Capture the common fork before any copy can act.
         samplePress(copy.press!, session, t - rider.standAt, (rider.gauge as Any).frame);
+        // Session-keyed script state lives outside forkOf's object graph.
+        if (released.has(rider.session)) released.add(session);
         ustates.set(session, { ...U });
         trial.riders.push(copy);
       }

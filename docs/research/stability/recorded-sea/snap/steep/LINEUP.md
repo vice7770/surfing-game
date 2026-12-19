@@ -51,7 +51,7 @@ Use seed 6 wave 2, the 0.2 s R54 and R55 climbs, then check both seed 11 entries
 
 From the repository root, `python3 -B docs/research/stability/recorded-sea/snap/steep/lineup_review.py` recounts the control table and recomputes both result tables from the compressed traces without running the sea. Use Python 3.11 or newer.
 
-For a new recording, use a fresh scratch directory and allow tens of GB. The commands below run the seeds in sequence. The wider recording covers both affected seeds. For completed scratch runs use `--reuse` on `lineup.py` to recheck and export.
+For the original experiment, check out `30c36dfa7` before using the commands below. The [corrected bench](CONTINUITY.md) keeps the trim release on all copies and writes separate files. For a new recording, use a fresh scratch directory and allow tens of GB. The commands below run the seeds in sequence. The wider recording covers both affected seeds. For completed scratch runs use `--reuse` on `lineup.py` to recheck and export.
 
 ```sh
 set -e

@@ -55,12 +55,14 @@ def parity(seed, wave, reuse):
     return sum(r['rows'] for r in rows)
 
 
-def batch(key, climb, targets, stage, reuse):
+def batch(key, climb, targets, stage, reuse, *, bundle='snap'):
     """One script per target. Each treatment batch repeats its own no-button control."""
     seed, wave = key
     tag = f'lineup-{stage}-{round(climb * 60)}'
+    if bundle != 'snap':
+        tag = f'{bundle}-{tag}'
     actions = [(0, 0)] + ([] if stage == 'screen' else TAPS[stage])
-    rows = list(run_set(key, targets, actions, 'stock', tag, reuse, lineup='std', climb_at=climb))
+    rows = list(run_set(key, targets, actions, 'stock', tag, reuse, bundle=bundle, lineup='std', climb_at=climb))
     path = source(f'{tag}-{seed}-{wave}', seed, 'stock', 'steep')
     sites = {r['script']: r for r in records(path, 'site')}
     parents = {r['script']: r for r in records(path, 'summary')}
