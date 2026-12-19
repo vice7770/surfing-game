@@ -6,7 +6,8 @@ s=here.parent
 b=Path('for-codex').resolve()
 press=json.loads((s/'arms.json').read_text())['press']['search']
 job=next(l for l in (s/'tools/jobs-p1.txt').read_text().splitlines() if l.startswith('A|')).split('|')
-extra=job[5]+'&canyonLine=straight&canyonHold=on&canyonPocket=on&foamLayer=steady'
+# Keep the recorded M4 water at its original spreading exponent (150).
+extra=job[5]+'&canyonSwell=legacy&canyonLine=straight&canyonHold=on&canyonPocket=on&foamLayer=steady'
 def run(mode,seed,wave=None,*,bundle='steep',**overrides):
     sea='allon16_s'+str(seed)
     out=b/'runs'/mode

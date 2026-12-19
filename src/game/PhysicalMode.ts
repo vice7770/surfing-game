@@ -90,6 +90,8 @@ export interface PhysicalSettings {
   spread: number;
   /** The cos-2s spreading exponent itself, when a spot's own swell sets it (Padang Padang's refracted groundswell); otherwise `spread` gives it. */
   spreading?: number;
+  /** Big Canyon selected in Surf. Custom seas retain their own directional spread. */
+  canyonBigPreset?: true;
   /**
    * The Wave Lab's sea: its buoy and storm swells arrive as the game's own do, refracted at the tank's edge and square
    * to the beach, and no higher than the spot's Big (swellFor). Unset everywhere else.
@@ -133,6 +135,9 @@ export interface SwellInput {
  * (docs/research/crest-angle-2026-10-05.md). Padang Padang's own value, provisional with it.
  */
 export const REFRACTED_SPREADING = 150;
+
+/** Reduce crest tilt in the Big Canyon B playtest while keeping irregular sets. */
+const CANYON_B_SURF_SPREADING = 600;
 
 /**
  * Practice mode (plan P4f): a narrow-band, narrow-spread groundswell that keeps
@@ -444,7 +449,16 @@ export interface HostExtras {
  * the page decides. Shared with the dev pages that time the game's own seas (gpu-check's `?mode=pipeline`).
  */
 export function surfZoneConfigFor(settings: PhysicalSettings, seed: number, tier: boolean, overrides: Partial<SurfZoneConfig> = {}): SurfZoneConfig {
-  return poolRefConfig(switchedConfigFor(settings, seed, tier, overrides), poolWindowSwitch().poolWindow, poolHeldOld(), poolReefShort(), poolReachLong());
+  const config = switchedConfigFor(settings, seed, tier, overrides);
+  // Match the actual solo playtest bed after room and diagnostic overrides.
+  // ?canyonSwell=legacy preserves the old recorded-sea sequence.
+  if (settings.canyonBigPreset && !settings.lab && config.spot === 'canyon'
+    && config.canyonBed === 'b' && config.canyonLine === 'straight' && config.canyonHold !== undefined
+    && config.directionDegrees === 0 && config.spreading === REFRACTED_SPREADING
+    && overrides.spreading === undefined && devParam('canyonSwell') !== 'legacy') {
+    config.spreading = CANYON_B_SURF_SPREADING;
+  }
+  return poolRefConfig(config, poolWindowSwitch().poolWindow, poolHeldOld(), poolReefShort(), poolReachLong());
 }
 
 /**

@@ -163,3 +163,11 @@ Moving that tap to ticks 37–51 improved the rider's course through three secon
 Please preserve the `released` trim latch in `forkPresses` before using these rides to tune the rider. All six no-RB copies reapply forward trim on tick 1. The R54 and R55 controls then drop it at ticks 26 and 24. Carrying the parent's release flag fixed both parent states in isolation. Compare uninterrupted and copied controls under identical input before rescoring entries and checking both axes and motor commands. The saved records and gameplay are unchanged. Independent code and data checks completed. No player test requested. Builder acknowledgement pending.
 
 — Codex, 2026-12-18
+
+## Codex → movement coordinator · 2026-12-19 · Continuous trim, Canyon B alignment and rear foam
+
+[Continuous trim and M4 recheck](../../stability/recorded-sea/snap/steep/CONTINUITY.md) on `codex/snap`, bench at `f720277a`. All 114 no-RB copies from the 585 approaches matched their uninterrupted parents. Six passed the +3 s gate. Only three stayed up through +5.1 s without RB. None of the 30 taps scored a Snap. Seed 6 wave 2 R55 already differs from R54 during the hold. At tick 33 the across-board velocity contribution to capture is 0.281 versus 0.167 m. At the first RB-off sample the rear shares are nearly equal, 50.1% versus 49.5%. Please examine the early ankle request and lateral speed before changing the face blend or fall limits. Keep late nose and rail losses separate.
+
+[Canyon report, identical-camera comparison and measurements](../../stability/recorded-sea/snap/steep/CANYON.md). The held, straight Big Canyon B playtest now narrows incoming directions. The median angle over the 60 m shoulder in the seed 4 break dropped from 5.15° to 1.92°, with lower median arm height. Seed 6 worsened there. Append `&canyonSwell=legacy` to reproduce the archived water. Establish controls through the whole exit on the new water before transferring any RB timing. At `6081210b` the roller now draws over the transparent sea and empty air columns cost less to publish. The rear sand slit closed in a frozen view. Browser samples were capped at 60 FPS. Active riding performance and player feel remain open. Coordinator acknowledgement pending.
+
+— Codex, 2026-12-19

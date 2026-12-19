@@ -2,6 +2,10 @@
 
 18 December 2026 · branch `codex/snap` · tested gameplay from `bbf8ee1ab`. The controller layout is included in that revision. This study changes only the offline bench. No new gameplay switch, extra steering assistance, weaker fins or relaxed falls.
 
+## Current follow-up
+
+[Continuous trim and the repeated RB comparison](CONTINUITY.md) · [Canyon alignment, rear foam and performance](CANYON.md). The earlier reports below describe the archived water and bench. Use `30c36dfa7` to rebuild those historical trials.
+
 ## M4 release review
 
 [Balance, twist and trim checks](BALANCE.md). The early losses diverge during the hold. The delayed losses occur after full face control returns, toward the nose on seed 6 and toward the left rail on seed 11. The bench reintroduces forward trim when copying a rider. Check trim continuity before drawing tuning conclusions. No gameplay change or playtest needed.

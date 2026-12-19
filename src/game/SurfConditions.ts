@@ -227,6 +227,7 @@ export function physicalSettingsFor(spot: SpotName, conditions: SurfConditions, 
     ...(swell ? { significantHeight: swell.significantHeight, peakPeriod: swell.peakPeriod, spread: swell.spread } : {}),
     ...(swell?.directionDegrees !== undefined ? { directionDegrees: swell.directionDegrees } : {}),
     ...(swell?.spreading !== undefined ? { spreading: swell.spreading } : {}),
+    ...(spot === 'canyon' && conditions.swell === 'big' ? { canyonBigPreset: true as const } : {}),
     tide: tideFor(spot, conditions.tide),
     windSpeed: windFor(spot, conditions.wind),
   };

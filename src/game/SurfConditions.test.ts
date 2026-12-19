@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { THROWN_LIP_CHOICE, TANK_SWELL_LIMITS, surfZoneConfigFor, swellFor, thrownSheetSwitch } from './PhysicalMode';
-import { sweptBarrelOn, thrownLipOn, tubeFaceWith } from '../wave/SurfZoneSimulation';
+import { surfZoneSea, sweptBarrelOn, thrownLipOn, tubeFaceWith } from '../wave/SurfZoneSimulation';
 import skyManifest from '../../public/assets/skies/skies.json';
 import { nearestSky, sunElevationFromSlider, type SkyEntry } from '../scene/PhotoSky';
 import {
@@ -16,6 +16,50 @@ import { surfName as describeName } from '../ui/surfHeight';
 const water = { stage: 2 as const, compute: 'auto' as const };
 
 describe('surf conditions', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("narrows Canyon B’s take-off swell and keeps the seed and peel settings in the Snap playtest", () => {
+    vi.stubGlobal('location', { search: '' });
+    const practice = physicalSettingsFor('canyon', DEFAULT_CONDITIONS, water);
+    expect(surfZoneConfigFor(practice, 4, true)).toMatchObject({
+      spot: 'canyon', significantHeight: 1.4, peakPeriod: 12, directionDegrees: 0, spreading: 150, bandwidth: 0.08,
+    });
+    expect(surfZoneConfigFor(physicalSettingsFor('beach', DEFAULT_CONDITIONS, water), 4, true).spreading).toBe(150);
+
+    const big = physicalSettingsFor('canyon', { ...DEFAULT_CONDITIONS, swell: 'big' }, water);
+    const snap = '?physical&steepRide=4&canyonWaves=true&canyonMiddle=shifted&canyonLine=straight&canyonHold=on&canyonPocket=on&barBreak=vb';
+    vi.stubGlobal('location', { search: snap });
+    expect(surfZoneConfigFor(practice, 4, true).spreading).toBe(150);
+    expect(surfZoneConfigFor(big, 4, true, { canyonLine: undefined }).spreading).toBe(150);
+    expect(surfZoneConfigFor(big, 4, true, { canyonHold: undefined }).spreading).toBe(150);
+    expect(surfZoneConfigFor(big, 4, true, { spreading: 150 }).spreading).toBe(150);
+    expect(surfZoneConfigFor(big, 4, true, { canyonBed: 'reef' }).spreading).toBe(150);
+    expect(surfZoneConfigFor({ ...big, canyonBigPreset: undefined }, 4, true).spreading).toBe(150);
+    expect(surfZoneConfigFor({ ...big, directionDegrees: 12 }, 4, true)).toMatchObject({ directionDegrees: 12, spreading: 150 });
+    expect(surfZoneConfigFor({ ...big, spreading: 250 }, 4, true).spreading).toBe(250);
+    const aligned = surfZoneConfigFor(big, 4, true);
+    expect(aligned).toMatchObject({
+      seed: 4, significantHeight: 2.4, peakPeriod: 14, directionDegrees: 0, spreading: 600, componentCount: 64,
+      canyonBed: 'b', canyonMiddle: 'shifted', canyonLine: 'straight', canyonHold: 5, canyonPocket: 'on', barBreak: 'vb',
+    });
+
+    vi.stubGlobal('location', { search: `${snap}&canyonSwell=legacy` });
+    const legacy = surfZoneConfigFor(big, 4, true);
+    expect(legacy).toEqual({ ...aligned, spreading: 150 });
+    const alignedSea = surfZoneSea(aligned);
+    const legacySea = surfZoneSea(legacy);
+    for (const [index, wave] of alignedSea.components.entries()) {
+      expect(wave).toMatchObject({
+        amplitude: legacySea.components[index].amplitude,
+        omega: legacySea.components[index].omega,
+        phase: legacySea.components[index].phase,
+      });
+    }
+    const summedSquaredDirections = (sea: typeof alignedSea) => sea.components.reduce((sum, wave) => sum + wave.direction ** 2, 0);
+    expect(summedSquaredDirections(alignedSea)).toBeLessThan(0.3 * summedSquaredDirections(legacySea));
+    expect(surfZoneConfigFor(big, 4, true, { directionDegrees: 12, spreading: 250 })).toMatchObject({ directionDegrees: 12, spreading: 250 });
+  });
+
   it('practises on the practice groundswell', () => {
     expect(physicalSettingsFor('point', DEFAULT_CONDITIONS, water)).toMatchObject({ spot: 'point', source: 'practice', tide: 0, windSpeed: 0 });
   });
