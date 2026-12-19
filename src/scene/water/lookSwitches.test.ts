@@ -51,18 +51,28 @@ describe("round G1's look switches", () => {
     water.setLook('rich');
     const camera = new PerspectiveCamera();
     camera.position.set(0, 3, -120);
-    water.setPoolWave(new PoolWave({ x: 0, z: -130 }, 1.5), 26, camera);
+    const wave = new PoolWave({ x: 0, z: -130 }, 1.5);
+    water.setPoolWave(wave, 26, camera);
     const pool = compile(water);
-    for (const name of ['tubeShadeTips', 'vTubeShade', 'vTubeMouth']) expect(declared(pool.vertexShader, name), `pool vertex ${name}`).toBe(1);
+    for (const name of ['poolShadeTips', 'vTubeShade', 'vTubeMouth']) expect(declared(pool.vertexShader, name), `pool vertex ${name}`).toBe(1);
     for (const name of ['vTubeShade', 'vTubeMouth']) expect(declared(pool.fragmentShader, name), `pool fragment ${name}`).toBe(1);
     expect(pool.fragmentShader).toContain('float poolShade =');
-    expect(pool.uniforms.tubeShadeTips).not.toBe(tubeShadeUniforms.tubeShadeTips);
+    expect(declared(pool.vertexShader, 'tubeShadeTips')).toBe(0);
+    expect(pool.uniforms.poolShadeTips).toBeDefined();
+    expect(pool.uniforms.poolShadeTips).not.toBe(tubeShadeUniforms.tubeShadeTips);
     // Off the pool, the switch's shade is as before.
     water.setPoolWave(undefined);
     const sea = compile(water);
     for (const name of ['tubeShadeTips', 'vTubeShade', 'vTubeMouth']) expect(declared(sea.vertexShader, name), `sea vertex ${name}`).toBe(1);
     expect(sea.fragmentShader).not.toContain('float poolShade =');
+    expect(declared(sea.vertexShader, 'poolShadeTips')).toBe(0);
     expect(sea.uniforms.tubeShadeTips).toBe(tubeShadeUniforms.tubeShadeTips);
+    // Three reuses the most recent uniform dictionary when a cached program returns.
+    expect(sea.uniforms.poolShadeTips).toBe(pool.uniforms.poolShadeTips);
+    water.setPoolWave(wave, 26, camera);
+    const again = compile(water);
+    expect(again.uniforms.poolShadeTips).toBe(pool.uniforms.poolShadeTips);
+    expect(again.uniforms.tubeShadeTips).toBe(sea.uniforms.tubeShadeTips);
     water.dispose();
   });
 

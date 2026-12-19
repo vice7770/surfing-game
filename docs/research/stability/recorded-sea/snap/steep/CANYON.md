@@ -33,6 +33,10 @@ The [front](../../../../../../src/scene/RollerFrontMesh.ts) now draws after the 
 
 ![Back of the breaking wave with sand visible through the foam above and continuous water below](canyon-foam.png)
 
+### Returning to a cached water view
+
+A separate failure reproduced on the original build. Even without visiting the pool, compiling water with tube shading off could replace the sea's shadow data with the pool's unused array. Three reuses the most recent uniform dictionary when restoring a cached program. The [pool shader](../../../../../../src/scene/water/poolShade.ts) now uses its own name for that array. The original on/off/on test passes, and a second check covers pool → sea → pool bindings. In the production browser build, switching Rich → Classic → Rich in one frozen Canyon view changed the image and returned exactly the first PNG, with zero WebGL errors. The timings below predate this separate cache fix.
+
 ## Performance
 
 Two costs showed up independently.
