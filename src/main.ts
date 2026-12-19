@@ -74,6 +74,7 @@ import { lookSwitchState } from './scene/water/lookSwitches';
 import { SeeThroughLayer, sunShare } from './scene/water/seeThrough';
 import { ShadowRig, parseShadowLevel } from './scene/ShadowRig';
 import { WaterSurface } from './scene/WaterSurface';
+import { useCombinedTextureUnitLimit } from './scene/rendererTextureUnits';
 import { GlowPass } from './scene/GlowPass';
 import { SunDisc } from './scene/SunDisc';
 import { PhotoBackground } from './scene/PhotoBackground';
@@ -317,6 +318,7 @@ class SurfGame {
 
   constructor() {
     this.renderer = new WebGLRenderer({ antialias: true, stencil: true, powerPreference: 'high-performance' });
+    useCombinedTextureUnitLimit(this.renderer);
     this.renderer.setPixelRatio(this.pixelRatio());
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.outputColorSpace = 'srgb';

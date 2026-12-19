@@ -3581,9 +3581,12 @@ export class SurfZoneSimulation {
         cover[i] = foam;
         // The plume's void fraction (`AerationField.voidFraction`).
         const reach = plume[i];
-        const share = reach > 0 ? Math.min(1, air[i] / reach) : 0;
-        // With the spilling lip, a young curl's column draws its air where the drawn whitewater is: none before it lands.
-        const void_ = curl ? share * curl.airShareAt(ix, i, foam) : share;
+        let void_ = 0;
+        if (reach > 0) {
+          const share = Math.min(1, air[i] / reach);
+          // A young curl draws its air only where the whitewater has landed.
+          void_ = curl ? share * curl.airShareAt(ix, i, foam) : share;
+        }
         fraction[i] = void_;
         if (foam !== 0) foamed = FOAMED;
         if (void_ !== 0 || reach !== 0) aired = AIRED;

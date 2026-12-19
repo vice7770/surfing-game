@@ -4,6 +4,7 @@ import {
   PATCH_VERTICES, ROLLER_FRONT, ROLLER_TOE, RollerFrontMesh, buildFrontPatches, createFrontPatches, frontEnvelope, frontFresh, frontLump,
   rollerToeMode,
 } from './RollerFrontMesh';
+import { SpillingCurlMesh } from './SpillingCurlMesh';
 import { WaterSurface, type SurfaceSource } from './WaterSurface';
 import { SPOT_OPTICS } from './waterOptics';
 import type { createCanyonWhitewater } from './water/canyonWhitewater';
@@ -103,6 +104,26 @@ describe('the roller front\'s look', () => {
 describe('the roller front\'s mesh', () => {
   const grid = { xMin: 0, zMin: 0, spacing: 1, nx: 8, nz: 8 };
   const source: SurfaceSource = { grid, time: 0, bedRevision: 0, cubic: true, write: () => {}, writeBed: () => {} };
+
+  it('blends over the transparent surf water and under the spilling curl', () => {
+    const water = new WaterSurface(source);
+    const front = new RollerFrontMesh(water.materialUniforms);
+    const curl = new SpillingCurlMesh(water.materialUniforms);
+    water.setLook('rich');
+    water.setBeachShoreline('surf');
+
+    expect(water.mesh.material.transparent).toBe(true);
+    expect(front.mesh.material.transparent).toBe(true);
+    expect(front.mesh.material.depthWrite).toBe(true);
+    expect(curl.mesh.material.transparent).toBe(true);
+    expect(front.mesh.renderOrder).toBeGreaterThan(water.mesh.renderOrder);
+    expect(front.mesh.renderOrder).toBeGreaterThan(water.patch.renderOrder);
+    expect(front.mesh.renderOrder).toBeLessThan(curl.mesh.renderOrder);
+
+    curl.dispose();
+    front.dispose();
+    water.dispose();
+  });
 
   it('shares the live patches and look with the spray only on detailed Rich Canyon water', () => {
     const water = new WaterSurface({ ...source, writeFlow() {}, rollerColumns: COLUMNS, writeRoller: () => 0 });
