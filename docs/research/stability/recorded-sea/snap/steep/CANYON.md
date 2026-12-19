@@ -17,6 +17,8 @@ The mean direction was already square to the beach. The individual directions an
 | All, farther out | 3.60° | 3.38° | 1.55 m |
 | All, inside | 4.90° | 4.10° | 1.26 m |
 
+![Crest lines at equal scale for seeds 4, 6 and 11 before and after the change](crest-lines.svg)
+
 **Choice and limits.** The incoming spreading exponent goes from 150 to 600 on the Big preset with Canyon B's straight line and held break. Height setting 2.4 m, period 14 s, seed, phases, bar geometry and the playtest's 5 m/s hold stay fixed. Explicit spread overrides take precedence. Seed 6 got worse in the break and seed 4 got worse inside (2.45° to 3.87°). Even on the improved seed 4 break, the median steepest local angle over any 15 m section is 5.71°. A perfectly parallel wave across the whole beach remains out of reach with these settings.
 
 - [Spread sweep](crest-sweep.csv). Going to 2400 cut some local angles further. It gave 2.74° on the seed 4 break, 4.18° pooled, and smaller arm heights of 1.51 and 1.39 m respectively.
@@ -68,7 +70,8 @@ do
       OUT="$D/line-$seed-$spread.jsonl" node "$D/crest.mjs"
   done
 done
-python3 -B "$T/crest_review.py" "$D"/line-*.jsonl | diff - "$T/crest-sweep.csv"
+python3 -B "$T/crest_review.py" "$D"/line-*.jsonl --plot "$D/crest-lines.svg" | diff - "$T/crest-sweep.csv"
+diff "$D/crest-lines.svg" "$T/crest-lines.svg"
 ```
 
 [The reader](crest_review.py) follows crests using the original line tracker. It keeps heights of at least 0.7 m at x = −110 m with all 13 columns present from x = −175 to −115 m. Tilt is the absolute angle of a least-squares line fitted to z versus x, relative to the shoreline. Arm height is measured at x = −145 m. The outer, breaking and inside bins use z at the tip from −190 to −130, −130 to −70 and −70 to −50 m respectively. Each includes its lower bound. Counts are repeated crest observations on a 0.5 m cross-shore grid at half-second intervals. Consecutive observations can follow the same wave. Pooled medians give each observation equal weight.
