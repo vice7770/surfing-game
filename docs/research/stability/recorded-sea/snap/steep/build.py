@@ -81,6 +81,10 @@ if '--continuity' in sys.argv:
     assert bundle == 'snap'
     bundle = 'continuity'
     exec((here/'continuity.inc.py').read_text())
+if '--live-snap' in sys.argv:
+    assert bundle == 'continuity' and '--lineup' not in sys.argv
+    bundle = 'live-snap'
+    exec((here/'live_snap.inc.py').read_text())
 if '--lineup' in sys.argv:
     # Finish every selected window, even if a later missed wave closes first.
     assert bundle == 'steep' and '--edge' not in sys.argv
