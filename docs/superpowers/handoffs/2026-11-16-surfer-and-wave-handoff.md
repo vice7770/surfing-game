@@ -209,6 +209,7 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
 
 18. **The hardest wave work goes to Fable, and tube and wave-formation work runs at xhigh** (2026-12-11, about 11:17 UTC,
    direct in the wave track's session).
+   - **Changed 2026-12-22: it goes to Opus 5.6 now, still at xhigh (28).** Read "Fable" below as Opus 5.6.
    - **His words:** "for wave work, related to the most complex work I want you to dispatch fable to that. for the future
      wave tube work I want Xhigh to solve the tubing and wave formation work."
    - **What it means:**
@@ -224,6 +225,7 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
 
 19. **The hardest surfer work goes to Fable too** (2026-12-11, shortly before 12:20 UTC, direct in the wave track's
    session).
+   - **Changed 2026-12-22: it goes to Opus 5.6 now, still at xhigh (28).** Read "Fable" below as Opus 5.6.
    - **His words:** "also add other role, make surfing too be Fable. how the surfer moves is struggling to break the
      stability and sharp turns. Would Fable help with this, or should we keep as it is? Also its move about analytics
      then raw process right?"
@@ -406,6 +408,7 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
        same hour. "Twitched" is "tweaked". "The angle" is the face's steepness, the number he reads on the HUD: it should rise
        smoothly along the wave, be steepest beside the foam, and hold still. He was told this reading.
      - The movement's rounds keep running beside it. The wave comes first for Fable's weekly share.
+     - **Changed 2026-12-22:** the steep pocket stays Claude's, on Opus 5.6 (28).
    - **2026-12-15, about 20:38 UTC: "Yes, like this."** Shown the second pass's first film, the owner was asked "Is this the
      shape you want beside the foam?".
      - It approves the shape: about 40° beside the foam, 35° at 4 m, 28° at 6 m, fading smoothly toward the shoulder
@@ -451,7 +454,15 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The owner's words:** "can you make the orchestration change the model to opus 5.6 instead of 5.5 I guess everything else can stay the same".
    - **What it settles:** CLAUDE.md names Opus 5.6 for the coordinator and for the commit trailer. Helpers sent out on `opus` get Opus 5.6 by
      themselves (checked the same evening: one reported `claude-opus-5-6`). Reports and orders signed by Opus 5.5 stay as they were written.
-   - **What stays the same:** the efforts, Fable for the hardest wave and surfer work (18 and 19), and Sonnet for clip reads.
+   - **What stays the same:** the efforts, and Sonnet for clip reads. Fable stayed for the hardest wave and surfer work until 28, the same evening.
+28. **Fable's work goes to Opus 5.6** (2026-12-22, about 23:16 UTC, direct in the orchestration's session).
+   - **The owner's words:** "change also the fable in orchestration to use Opus 5.6 maybe ultra, decide for me. Just use Opus 5.6".
+   - **What it settles:** everything 18, 19 and the steep pocket gave to Fable is sent out on `opus`, which is Opus 5.6. No new brief names Fable.
+     Clip reads stay on Sonnet.
+   - **The effort, left to the coordinator:** xhigh for that work, as Fable had it, and max when a round at xhigh has left the cause open. Not ultra:
+     many agents on one task would use up the week, the tracks already run several builders at once, and all of it now counts on the
+     all-models limit.
+   - **Running that evening:** no round was on Fable. The foam engine's builder had just started on Opus 5.6 at high effort.
 
 ## Surfer track — where it actually is
 
