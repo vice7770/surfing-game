@@ -51,6 +51,8 @@ import { PocketBand } from './pocketBand';
 import { CanyonHold } from './CanyonHold';
 import { CanyonPocket } from './CanyonPocket';
 import { BAND_LOOK_STRIDE, SpillingCurl } from './SpillingCurl';
+import { BreakingPower } from './foamEngine/breakingPower';
+import { FOAM_SECTIONS, FoamSections } from './foamEngine/foamSections';
 import { WaveZone } from './library/WaveZone';
 import type { WaveLibrary } from './library/WaveLibrary';
 
@@ -1169,6 +1171,13 @@ export interface SurfZoneConfig {
    */
   bandReach?: 'lens';
   /**
+   * The Canyon foam engine (`?foamEngine=on`, `src/wave/foamEngine`, docs/superpowers/handoffs/2026-12-21-canyon-foam-engine.md):
+   * each metre of a spilling crest followed from its first white to its last lace, by the power its breaking takes out of
+   * the wave. It reads the sea after each step and writes nothing the water, the board or the rider reads. Only at the
+   * Canyon with its spilling lip. Absent: nothing is followed. Online rooms pin it absent.
+   */
+  foamEngine?: 'on';
+  /**
    * Round G12's map limits (`?mapEdge=natural`, `src/scene/water/mapEdge.ts`, docs/research/water-look-g12): the
    * water, the far ocean and the sand drawn with no seam where the map ends. Drawn only: nothing here reads it, and the
    * felt water is untouched. Absent: as before. Online rooms pin it absent.
@@ -1281,6 +1290,9 @@ export const SPILLING_FRONT: Partial<Record<SpotName, Partial<SpillingFrontOptio
  * `reach` h_b) and none deeper. Provisional.
  */
 export const SURFACE_DRIFT = { flux: 0.18, max: 0.4, reach: 1.3 } as const;
+
+/** Water thinner than this carries no spent foam (the foam engine), m. */
+const SPENT_DEPTH = 0.03;
 
 /** Each cell's shoreward drift for the drawn foam, m/s (`SURFACE_DRIFT`). */
 export function surfaceDrift(solver: Pick<ShallowWaterSolver, 'bed' | 'restLevel'>, breakerDepth: number): Float64Array {
@@ -2124,6 +2136,8 @@ export class SurfZoneSimulation {
   private readonly whitewater?: Float64Array;
   /** The breaking the rider feels with the roller behind the front (Q1): the solver's behind each front, none ahead. */
   private readonly felt?: Float64Array;
+  /** `foamEngine: 'on'`: the power each breaking crest loses, and the sections it drives; `ms`, its last step's cost. */
+  readonly foamEngine?: { readonly power: BreakingPower; readonly sections: FoamSections; ms: number };
   /** Scratch for the roller's reach across shore in the snapshot. */
   private readonly rollerExtent = { low: 0, high: 0 };
   /** Scratch for the snapshot's lens pass: each render column's lens reach across shore (`SpillingRoller.reachAt`). */
@@ -2491,6 +2505,7 @@ export class SurfZoneSimulation {
           ...(config.spot === 'canyon' && canyon.bowl ? { breakerDepthAt: (x: number) => (canyonArmAt(x, canyon) ? bowlDepth : breakerDepth) } : {}),
         });
         this.drawnWhitewater = new Float64Array(this.solver.h.length);
+        if (config.foamEngine === 'on' && config.spot === 'canyon') this.foamEngine = { power: new BreakingPower(this.solver), sections: new FoamSections(this.solver), ms: 0 };
       }
     }
     // C2 step 3's library zone (`?wave=library`): in the 2 m pool's straight Barrel, with the library's cases.
@@ -2628,6 +2643,7 @@ export class SurfZoneSimulation {
     if (state.spilling?.roller) this.roller?.importState(state.spilling.roller);
     else this.roller?.reset();
     this.afterRoller?.reset();
+    this.foamEngine?.sections.reset();
     // The spilling lip keeps nothing of its own: it is rebuilt from the front and lenses taken over, as the donor's was.
     if (this.curl) {
       this.markTubeColumns();
@@ -2817,6 +2833,7 @@ export class SurfZoneSimulation {
     // Cleared of the last waves' lace, and made none, on each unbroken shoulder ahead of a front (drawn only, round 3).
     this.curl?.clearShoulder(this.foam, this.drawnWhitewater, this.spilling!, dt);
     this.foam.update(dt, this.whitewaterStrength, this.advectionStencil, this.drawnWhitewater);
+    if (this.foamEngine) this.followSections(dt);
     let end = performance.now();
     this.stepCosts.foam = end - phase;
     phase = end;
@@ -2828,6 +2845,37 @@ export class SurfZoneSimulation {
     end = performance.now();
     this.stepCosts.aeration = end - phase;
     this.lastStepMs = end - start;
+  }
+
+  /**
+   * The foam engine's step: the power of this step's breaking behind each front (`feltBreaking`: the solver's own, not
+   * the whitewater's, which is thinned for the picture while a section is young), then the sections it feeds. Reads only.
+   */
+  private followSections(dt: number): void {
+    const start = performance.now();
+    const { solver, foam } = this;
+    const { power, sections } = this.foamEngine!;
+    power.read(foam.breakingCells, foam.breakingCount, this.feltBreaking);
+    sections.update(solver.time, dt, power, this.breakerCelerity(), this.curl, this.surfaceCurrent);
+    this.foamEngine!.ms = performance.now() - start;
+  }
+
+  /** The water's shoreward speed at a column and z, m/s; NaN where the sand is dry (the foam engine's spent foam). */
+  private readonly surfaceCurrent = (column: number, z: number): number => {
+    const { solver } = this;
+    const x = solver.xCenters[column];
+    const depth = solver.sampleCentered(solver.h, x, z);
+    return depth > SPENT_DEPTH ? solver.sampleCentered(solver.qz, x, z) / depth : Number.NaN;
+  };
+
+  /** The foam engine's sections for the page (`FoamSections.write`), how many; 0 without it. */
+  writeFoamSections(into: Float32Array): number {
+    return this.foamEngine ? this.foamEngine.sections.write(into, this.solver.time) : 0;
+  }
+
+  /** The most sections a snapshot can carry: every column's crests; 0 without the foam engine. */
+  get foamSectionCapacity(): number {
+    return this.foamEngine ? this.solver.nx * FOAM_SECTIONS.perColumn : 0;
   }
 
   /**

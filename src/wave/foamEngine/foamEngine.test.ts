@@ -1,0 +1,293 @@
+import { describe, expect, it } from 'vitest';
+import { BreakingPower } from './breakingPower';
+import { FOAM_SECTIONS, FOAM_SECTION_FIELD, FOAM_SECTION_STRIDE, FOAM_STAGE, FoamSections, type LandingClock } from './foamSections';
+import { boreDissipation } from '../FoamField';
+
+const STEP = 1 / 60;
+const DEPTH = 1.5;
+const PACE = 5;
+
+interface Crest { z: (t: number) => number; rise?: number; strength?: number | ((t: number, x: number) => number); on?: (t: number, x: number) => boolean }
+
+/** A flat-bedded strip of sea with crests of a given shape running up it: only what the engine reads. */
+class Strip {
+  readonly nx: number;
+  readonly nz: number;
+  readonly dx: number;
+  readonly xCenters: Float64Array;
+  readonly zCenters: Float64Array;
+  readonly restLevel = 0;
+  readonly h: Float64Array;
+  readonly bed: Float64Array;
+  readonly strength: Float64Array;
+  readonly cells: Int32Array;
+  readonly power: BreakingPower;
+  readonly sections: FoamSections;
+  count = 0;
+  time = 10;
+
+  constructor(readonly crests: Crest[], options: { width?: number; dx?: number; dz?: number } = {}) {
+    const { width = 20, dx = 1, dz = 1 } = options;
+    this.dx = dx;
+    this.nx = Math.round(width / dx);
+    this.nz = Math.round(120 / dz);
+    this.xCenters = Float64Array.from({ length: this.nx }, (_, i) => (i + 0.5) * dx);
+    this.zCenters = Float64Array.from({ length: this.nz }, (_, i) => -100 + (i + 0.5) * dz);
+    this.h = new Float64Array(this.nx * this.nz).fill(DEPTH);
+    this.bed = new Float64Array(this.nx * this.nz).fill(-DEPTH);
+    this.strength = new Float64Array(this.nx * this.nz);
+    this.cells = new Int32Array(this.nx * this.nz);
+    this.power = new BreakingPower(this);
+    this.sections = new FoamSections(this);
+    // The first step takes the sea as it stands: an empty one here.
+    this.sections.update(this.time, STEP, this.power, PACE);
+  }
+
+  paint(): void {
+    const { nx, nz, h, strength, cells, xCenters, zCenters, time } = this;
+    this.count = 0;
+    for (let iz = 0; iz < nz; iz += 1) {
+      for (let ix = 0; ix < nx; ix += 1) {
+        const i = iz * nx + ix;
+        h[i] = DEPTH;
+        strength[i] = 0;
+        for (const crest of this.crests) {
+          if (crest.on && !crest.on(time, xCenters[ix])) continue;
+          // A crest at u = 0, breaking over the 3 m of its face.
+          const u = zCenters[iz] - crest.z(time);
+          if (u < -4 || u > 4) continue;
+          h[i] = Math.max(h[i], DEPTH + (crest.rise ?? 1) * Math.exp(-((u / 2) ** 2)));
+          const b = typeof crest.strength === 'function' ? crest.strength(time, xCenters[ix]) : crest.strength ?? 0.5;
+          if (u >= -0.5 && u <= 2.5) strength[i] = Math.max(strength[i], b * (1 - Math.abs(u - 1) / 3));
+        }
+        if (strength[i] > 0) cells[this.count++] = i;
+      }
+    }
+  }
+
+  step(clock?: LandingClock): void {
+    this.time += STEP;
+    this.paint();
+    this.power.read(this.cells, this.count, this.strength);
+    this.sections.update(this.time, STEP, this.power, PACE, clock);
+  }
+
+  run(seconds: number, each?: () => void): this {
+    for (let n = 0; n < Math.round(seconds / STEP); n += 1) { this.step(); each?.(); }
+    return this;
+  }
+
+  kinds(kind: string): number { return this.sections.events.filter((e) => e.kind === kind).length; }
+
+  live(): number[] { return [...this.sections.stage.keys()].filter((k) => this.sections.stage[k] !== FOAM_STAGE.none); }
+
+  balance(): number { return (this.sections.stored() + this.sections.settled) / this.sections.taken; }
+}
+
+const running = (from = -80): ((t: number) => number) => (t) => from + PACE * (t - 10);
+
+describe('the power a metre of breaking crest loses (plan Q15)', () => {
+  it('is the bore\'s whole jump times its breaking strength, once, whatever its rows', () => {
+    const one = new Strip([{ z: running() }]).run(1);
+    expect(one.power.count).toBe(one.nx);
+    const j = 0;
+    const jump = 1025 * one.power.strength[j] * boreDissipation(DEPTH, DEPTH + one.power.rise[j]);
+    expect(one.power.power[j]).toBeCloseTo(jump, 6);
+    // Averaged over the crest's run through the rows, half as wide rows read the same; adding the cells up doubles.
+    const mean = (dz: number) => {
+      const sea = new Strip([{ z: running() }], { width: 2, dz });
+      let watts = 0;
+      let cells = 0;
+      let steps = 0;
+      sea.run(2, () => {
+        watts += sea.power.total() / 2;
+        for (let n = 0; n < sea.count; n += 1) cells += (1025 * sea.strength[sea.cells[n]] * boreDissipation(DEPTH, sea.h[sea.cells[n]])) / sea.nx;
+        steps += 1;
+      });
+      return { watts: watts / steps, cells: cells / steps };
+    };
+    const coarse = mean(1);
+    const fine = mean(0.5);
+    expect(fine.watts / coarse.watts).toBeGreaterThan(0.97);
+    expect(fine.watts / coarse.watts).toBeLessThan(1.15);
+    expect(fine.cells / coarse.cells).toBeGreaterThan(1.8);
+  });
+
+  it('keeps the watts of a crest when its width is split over twice the columns', () => {
+    const wide = new Strip([{ z: running() }], { dx: 1 }).run(3);
+    const split = new Strip([{ z: running() }], { dx: 0.5 }).run(3);
+    expect(split.power.total()).toBeCloseTo(wide.power.total(), 6);
+    expect(split.sections.taken).toBeCloseTo(wide.sections.taken, 6);
+  });
+
+  it('adds nothing where nothing is lost, and twice the energy for twice the loss', () => {
+    const none = new Strip([{ z: running(), strength: 0 }, { z: running(-40), rise: 0 }]).run(2);
+    expect(none.sections.taken).toBe(0);
+    expect(none.live()).toHaveLength(0);
+    const once = new Strip([{ z: running(), strength: 0.4 }]).run(4);
+    const twice = new Strip([{ z: running(), strength: 0.8 }]).run(4);
+    expect(once.sections.taken).toBeGreaterThan(0);
+    expect(twice.sections.taken / once.sections.taken).toBeCloseTo(2, 9);
+    const k = once.live()[0];
+    expect(twice.sections.slow[k] / once.sections.slow[k]).toBeCloseTo(2, 9);
+  });
+
+  it('reads no cell past the list\'s count', () => {
+    const sea = new Strip([{ z: running() }]).run(0.5);
+    expect(sea.power.read(sea.cells, 0, sea.strength)).toBe(0);
+    expect(sea.power.total()).toBe(0);
+  });
+});
+
+describe('the life of a stretch of crest (plan Q12, Q16, Q20)', () => {
+  it('forms, lands once, rolls while it is fed, collapses and leaves lace, and every joule is somewhere', () => {
+    const sea = new Strip([{ z: running(), on: (t) => t < 14 }]).run(14);
+    const stages = sea.sections.events.filter((e) => e.x === 0.5).map((e) => e.kind);
+    expect(stages).toEqual(['formation', 'impact', 'rolling', 'collapse', 'lace']);
+    const landed = sea.sections.events.find((e) => e.kind === 'impact')!;
+    expect(landed.age).toBeGreaterThan(0.5);
+    expect(landed.age).toBeLessThan(0.65);
+    expect(sea.balance()).toBeCloseTo(1, 9);
+  });
+
+  it('gives nothing to the throw or the body before the lip has landed', () => {
+    const sea = new Strip([{ z: running() }]).run(0.4);
+    const k = sea.live()[0];
+    expect(sea.sections.stage[k]).toBe(FOAM_STAGE.formation);
+    expect(sea.sections.held[k]).toBeGreaterThan(0);
+    expect(sea.sections.fast[k] + sea.sections.slow[k]).toBe(0);
+  });
+
+  it('throws higher for a short hard landing, and rolls longer for the same energy fed in slowly', () => {
+    const ride = (strength: number, seconds: number) => {
+      const sea = new Strip([{ z: running(), strength, on: (t) => t < 10 + seconds }], { width: 1 });
+      let burst = 0;
+      let rolling = 0;
+      sea.run(12, () => {
+        for (const k of sea.live()) {
+          burst = Math.max(burst, sea.sections.burst(k));
+          if (sea.sections.stage[k] === FOAM_STAGE.rolling) rolling += STEP;
+        }
+      });
+      return { burst, rolling, energy: sea.sections.taken };
+    };
+    const hard = ride(0.9, 1.5);
+    const slow = ride(0.225, 6);
+    expect(slow.energy / hard.energy).toBeGreaterThan(0.93);
+    expect(slow.energy / hard.energy).toBeLessThan(1.07);
+    expect(hard.burst).toBeGreaterThan(3 * slow.burst);
+    expect(slow.rolling).toBeGreaterThan(4 * hard.rolling);
+  });
+
+  it('is changed by neither being drawn again nor a new owner on the crest', () => {
+    const clockOf = (restart: number) => {
+      const sea = new Strip([{ z: running() }]);
+      const n = sea.nx;
+      const clock = { age: new Float64Array(n), wave: new Int32Array(n), impact: new Float64Array(n).fill(0.6), crest: new Float64Array(n), height: new Float64Array(n).fill(1), foot: new Float64Array(n) };
+      const out = new Float32Array(n * FOAM_SECTIONS.perColumn * FOAM_SECTION_STRIDE);
+      for (let s = 0; s < 240; s += 1) {
+        const t = s * STEP;
+        // A new wave's id takes the crest over and its curl's clock starts again.
+        clock.age.fill(t < restart ? t : t - restart);
+        clock.wave.fill(t < restart ? 1 : 2);
+        clock.crest.fill(running()(sea.time + STEP));
+        sea.step(clock);
+        for (let draws = 0; draws < (restart > 100 ? 1 : 3); draws += 1) sea.sections.write(out, sea.time);
+      }
+      return sea;
+    };
+    const plain = clockOf(1000);
+    const taken = clockOf(2);
+    expect(plain.kinds('impact')).toBe(plain.nx);
+    expect(taken.sections.events).toEqual(plain.sections.events);
+    expect(taken.sections.taken).toBe(plain.sections.taken);
+    expect([...taken.sections.slow]).toEqual([...plain.sections.slow]);
+  });
+
+  it('gives the same event log however often the page draws', () => {
+    const play = (every: number) => {
+      const sea = new Strip([{ z: running(), on: (t, x) => t > 10 + 0.1 * x && t < 15 }, { z: running(-95), on: (t) => t > 12 }]);
+      const out = new Float32Array(sea.nx * FOAM_SECTIONS.perColumn * FOAM_SECTION_STRIDE);
+      let n = 0;
+      sea.run(8, () => { if (++n % every === 0) sea.sections.write(out, sea.time); });
+      return sea.sections.events;
+    };
+    const smooth = play(1);
+    expect(smooth.length).toBeGreaterThan(100);
+    expect(play(4)).toEqual(smooth);
+    expect(play(7)).toEqual(smooth);
+  });
+
+  it('carries on through a merge: one crest runs into another, and neither lands again', () => {
+    // The faster crest behind catches the slower one ahead after 4 s.
+    const ahead = (t: number) => -68 + 5 * (t - 10);
+    const sea = new Strip([{ z: (t) => Math.min(ahead(t), -80 + 8 * (t - 10)) }, { z: ahead }]).run(7);
+    expect(sea.kinds('formation')).toBe(2 * sea.nx);
+    expect(sea.kinds('impact')).toBe(2 * sea.nx);
+    expect(sea.kinds('merged')).toBe(sea.nx);
+    const last = sea.sections.events.filter((e) => e.kind === 'merged').at(-1)!;
+    expect(sea.sections.events.filter((e) => e.kind === 'impact' && e.tick >= last.tick)).toHaveLength(0);
+    expect(sea.live()).toHaveLength(sea.nx);
+    expect(sea.balance()).toBeCloseTo(1, 9);
+  });
+
+  it('carries on through a split along the crest: only the gap collapses, and closing it is no landing', () => {
+    const gap = (t: number, x: number) => !(t > 12 && t < 13.5 && x > 8 && x < 12);
+    const sea = new Strip([{ z: running(), on: gap }]).run(6);
+    expect(sea.kinds('impact')).toBe(sea.nx);
+    expect(sea.kinds('collapse')).toBe(4);
+    expect(sea.kinds('fed')).toBe(4);
+    expect(sea.kinds('formation')).toBe(sea.nx);
+  });
+
+  it('shows no second landing when a crest breaks on while its own lace still floats', () => {
+    const sea = new Strip([{ z: running(), on: (t) => t < 12 || t > 19 }]).run(11);
+    expect(sea.kinds('lace')).toBeGreaterThanOrEqual(sea.nx);
+    expect(sea.kinds('joined')).toBe(sea.nx);
+    expect(sea.kinds('impact')).toBe(sea.nx);
+  });
+
+  it('carries on through a split across shore: the second crest inherits the landing', () => {
+    // One broad broken crest whose front runs away from its back.
+    const back = (t: number) => -80 + 3 * (t - 10);
+    const sea = new Strip([{ z: back }, { z: (t) => back(t) + 1 + Math.max(0, t - 12) * 4 }]).run(6);
+    expect(sea.kinds('impact')).toBe(sea.nx);
+    expect(sea.kinds('split')).toBe(sea.nx);
+    expect(sea.balance()).toBeCloseTo(1, 9);
+  });
+
+  it('keeps every stretch on its own metre of beach when the window slides, and shows no landing at the edge it opens', () => {
+    const still = new Strip([{ z: running() }]).run(6);
+    const slid = new Strip([{ z: running() }]).run(3);
+    for (let i = 0; i < slid.nx; i += 1) slid.xCenters[i] += 4;
+    slid.run(3);
+    expect(slid.kinds('impact')).toBe(slid.nx);
+    expect(slid.kinds('found')).toBe(4);
+    expect(slid.balance()).toBeCloseTo(1, 9);
+    const at = (sea: Strip, x: number) => {
+      const k = sea.live().find((n) => sea.xCenters[Math.floor(n / FOAM_SECTIONS.perColumn)] === x)!;
+      return [sea.sections.id[k], sea.sections.variant[k], sea.sections.slow[k], sea.sections.landedAt[k], sea.sections.crest[k]];
+    };
+    for (const x of [4.5, 10.5, 19.5]) expect(at(slid, x)).toEqual(at(still, x));
+  });
+
+  it('shows no landing for the crests already broken when it takes a sea up', () => {
+    const sea = new Strip([{ z: running() }]).run(3);
+    sea.sections.reset();
+    sea.run(2);
+    expect(sea.kinds('found')).toBe(sea.nx);
+    expect(sea.kinds('impact')).toBe(0);
+  });
+
+  it('writes each stretch where it lies', () => {
+    const sea = new Strip([{ z: running() }]).run(3);
+    const out = new Float32Array(sea.nx * FOAM_SECTIONS.perColumn * FOAM_SECTION_STRIDE);
+    expect(sea.sections.write(out, sea.time)).toBe(sea.nx);
+    const F = FOAM_SECTION_FIELD;
+    expect(out[F.stage]).toBe(FOAM_STAGE.rolling);
+    expect(Math.abs(out[F.z] - running()(sea.time))).toBeLessThan(1);
+    expect(out[F.speed]).toBeCloseTo(PACE, 0);
+    expect(out[F.normalZ]).toBeCloseTo(1, 6);
+    expect(out[F.since]).toBeGreaterThan(2);
+  });
+});

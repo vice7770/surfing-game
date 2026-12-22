@@ -14,6 +14,8 @@ import { applyLookSwitches, lookSwitchState, lookSwitches } from '../scene/water
 import { applyBedFadeConfig, bedFadeConfig } from '../scene/water/bedFade';
 import { applyRippleKeepConfig, rippleKeepConfig } from '../scene/water/rippleKeep';
 import { bandReachConfig, foamBodyConfig } from '../scene/water/foamBody';
+import { foamEngineConfig } from '../scene/water/foamEngine';
+import { FoamEngineMesh } from '../scene/FoamEngineMesh';
 import { applyMapEdgeConfig, mapEdgeConfig, mapEdgeNatural } from '../scene/water/mapEdge';
 import { applyFarWaterConfig, farWaterConfig } from '../scene/water/farWater';
 import { applyBarEdgeConfig, barEdgeConfig } from '../scene/water/barEdge';
@@ -612,6 +614,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...foamBodyConfig(),
     // `?bandReach=lens` (with `?foamBody=band`): round G14's remembered reach taken from the crest's own lens; drawn only.
     ...bandReachConfig(),
+    // `?foamEngine=on`: the Canyon foam engine's sections (part 1: followed, and drawn as a plain diagnostic); reads the sea only.
+    ...foamEngineConfig(),
     // `?mapEdge=natural`: round G12's map limits drawn with no seam; drawn only.
     ...mapEdgeConfig(),
     // `?farWater=band`: round G13b's far tank water drawn the edge band's way (vertex slopes, no march); drawn only, Rich only.
@@ -2553,6 +2557,8 @@ export class PhysicalMode {
   private spillingCurl?: { mesh: SpillingCurlMesh; water: WaterSurface; drawn?: { status: unknown; surface: number; look: WaterLook } };
   /** The roller front (the Canyon roller front), built with the curl; drawn in Rich wherever a sea's roller has a drawn look. */
   private rollerFront?: { mesh: RollerFrontMesh; water: WaterSurface; drawn?: { status: unknown } };
+  /** `?foamEngine=on`: the foam engine's plain diagnostic, made with the first sea that carries its sections. */
+  private foamEngine?: FoamEngineMesh;
   private readonly scene: Scene;
   /** Graphics setting (plan P8): spray and mist are still simulated, only not drawn. */
   private sprayShown = true;
@@ -3187,6 +3193,28 @@ export class PhysicalMode {
     // The table itself is the water's roller texture, uploaded with its heights; the front uploads only its look.
     mesh.update(host.snapshot.roller, look, water.materialUniforms.waterRollerColumns.value as number);
     front.drawn = { status };
+  }
+
+  /** The foam engine's diagnostic (`?foamEngine=on`) over the heights the water just uploaded; hidden without its sections. */
+  drawFoamEngine(): void {
+    const snapshot = this.shown ? this.host?.snapshot : undefined;
+    if (!snapshot?.foamSections) {
+      if (this.foamEngine) this.foamEngine.group.visible = false;
+      return;
+    }
+    if (!this.foamEngine) {
+      this.foamEngine = new FoamEngineMesh();
+      this.scene.add(this.foamEngine.group);
+    }
+    const water = this.rollerFront!.water;
+    this.foamEngine.group.visible = this.foamEngine.shown;
+    this.foamEngine.update(snapshot.foamSections, snapshot.foamSectionCount ?? 0, this.config!.dx ?? 1, snapshot.pocket,
+      (x, z) => sampleSurfaceHeight(water.surfaceData, water.grid, x, z));
+  }
+
+  /** The foam engine's diagnostic, once drawn (the capture tools hide it for the plain view). */
+  get foamEngineMesh(): FoamEngineMesh | undefined {
+    return this.foamEngine;
   }
 
   /** The roller front's mesh, once a sea has started (the water sheet's checks). */
