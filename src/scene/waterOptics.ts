@@ -1,4 +1,4 @@
-import { Color, Vector3 } from 'three';
+import { Color, Vector3, Vector4 } from 'three';
 import type { SpotName } from '../wave/Bathymetry';
 
 /**
@@ -30,9 +30,16 @@ export interface WaterOptics {
    * past 1 on to darker rock); without it, or where the cover is 0, the bed is `bedAlbedo`.
    */
   readonly rockAlbedo?: Rgb;
+  /** Rich look only. Linear RGB multipliers in the trough, omitted for pools. */
+  readonly oceanTint?: Rgb;
   /** Fine pockets in the Rich breaker's front and the foam trailing it. */
   readonly canyonFoam?: boolean;
 }
+
+// A dark trough against a translucent face. Bright carbonate sand already
+// returns abundant blue through the Reef's clear water, so retain more green there.
+const OCEAN_TINT: Rgb = [0.09, 0.26, 0.61];
+const REEF_TINT: Rgb = [0.12, 0.42, 0.35];
 
 /**
  * Water per spot. Particle beam attenuation runs from about 0.01 m⁻¹ offshore to
@@ -40,9 +47,9 @@ export interface WaterOptics {
  * sandy, the reef's water clear over bright carbonate sand.
  */
 export const SPOT_OPTICS: Record<SpotName, WaterOptics> = {
-  beach: { turbidity: 2, bedAlbedo: [0.42, 0.36, 0.24] },
-  point: { turbidity: 1, bedAlbedo: [0.36, 0.33, 0.24] },
-  reef: { turbidity: 0.15, bedAlbedo: [0.5, 0.47, 0.36] },
+  beach: { oceanTint: OCEAN_TINT, turbidity: 2, bedAlbedo: [0.42, 0.36, 0.24] },
+  point: { oceanTint: OCEAN_TINT, turbidity: 1, bedAlbedo: [0.36, 0.33, 0.24] },
+  reef: { oceanTint: REEF_TINT, turbidity: 0.15, bedAlbedo: [0.5, 0.47, 0.36] },
   // Its raised break (the arm, its end and its back, `canyonRockCover`) is a grey-brown rock ledge, the owner's choice
   // after the 2026-10-22 playtest, where it read white as sand: weathered basalt, granite or dark sandstone reflect
   // about 0.1–0.3 dry across the visible, warmer toward red where iron oxides weather them (USGS Spectral Library 7,
@@ -54,10 +61,10 @@ export const SPOT_OPTICS: Record<SpotName, WaterOptics> = {
   // as wetting darkens it (Lekner & Dorf 1988, their Eq. 1, the water sending 0.475 of the light back down; Twomey,
   // Bohren & Mergenthaler 1986), so 1 m of water over a bar draws about 0.38/0.68/0.52 in Rich rather than 0.66/1.1/0.84
   // (the water-physics advisor, 2026-10-23; provisional). The beach above the water (`SpotSeabed`) keeps its colour.
-  canyon: { canyonFoam: true, turbidity: 1, bedAlbedo: [0.24, 0.2, 0.13], rockAlbedo: [0.14, 0.12, 0.09] },
+  canyon: { oceanTint: OCEAN_TINT, canyonFoam: true, turbidity: 1, bedAlbedo: [0.24, 0.2, 0.13], rockAlbedo: [0.14, 0.12, 0.09] },
   // Clear water as the Reef's (nothing measured on the Bukit's west coast), over live coral: about 8 % at
   // 550–650 nm and 2.5 % at 400–500 nm (Hochberg & Atkinson 2003). docs/research/padang-padang-sources.md.
-  padang: { turbidity: 0.15, bedAlbedo: [0.08, 0.08, 0.025] },
+  padang: { oceanTint: OCEAN_TINT, turbidity: 0.15, bedAlbedo: [0.08, 0.08, 0.025] },
   // The Wave Pool (the movement-flow spec): filtered water, clearer than any reef's, over a pale painted concrete
   // floor (fresh concrete reflects about 0.4–0.55; a light pool paint more), so the water's own absorption turns it
   // turquoise and the floor shows through.
@@ -321,6 +328,7 @@ export function createOpticsUniforms(): OpticsUniforms {
     waterRockAlbedo: { value: new Vector3() },
     waterSunDirection: { value: new Vector3(0, 1, 0) },
     waterSunRadiance: { value: new Color(1, 1, 1) },
+    waterOcean: { value: new Vector4() },
     waterBodyGain: { value: WATER_BODY_GAIN },
   };
   applyOptics(uniforms, SPOT_OPTICS.beach);
@@ -328,6 +336,8 @@ export function createOpticsUniforms(): OpticsUniforms {
 }
 
 export function applyOptics(uniforms: OpticsUniforms, optics: WaterOptics): void {
+  const tint = optics.oceanTint;
+  (uniforms.waterOcean.value as Vector4).set(...(tint ?? [1, 1, 1] as const), tint ? 1 : 0);
   (uniforms.waterAttenuation.value as Vector3).fromArray(beamAttenuation(optics));
   (uniforms.waterDiffuseAttenuation.value as Vector3).fromArray(diffuseAttenuation(optics));
   (uniforms.waterDeepReflectance.value as Vector3).fromArray(deepReflectance(optics));

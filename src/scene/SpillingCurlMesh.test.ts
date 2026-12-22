@@ -255,6 +255,9 @@ describe('the spilling lip\'s mesh', () => {
     expect(mesh.material.customProgramCacheKey()).not.toBe(before);
     expect(vertex).toContain('transformed.y += max( bend');
     expect(fragment).toContain('float sweptPath = lipThickness /');
+    expect(fragment).toContain('float waterCover = curlFoam;');
+    expect(fragment).not.toContain('waterFoamCover( vWaterWorld.xz');
+    expect(fragment).toContain('fwidth( lipGap )');
     expect(fragment).not.toContain('float sweptPath = vSweptSheet /');
     expect(spray.visible).toBe(true);
     expect(spray.material.depthWrite).toBe(false);

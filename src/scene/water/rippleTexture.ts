@@ -6,6 +6,8 @@ import { DEFAULT_WATER_CHOP } from '../waterChop';
 
 /** The two ripple layers' repeats, m: the larger rides the chop, the finer the capillary texture. */
 export const RIPPLE_TILES = [4, 1.3] as const;
+const OCEAN_FINE_TILE = 0.68;
+const CLEAN_RIPPLE_GAIN = { pool: 0.35, ocean: 0.56 } as const;
 export const RIPPLE_SIZE = 256;
 /** The flow-map period, s: the foam lace's, so ripples and lace drift together. */
 export const RIPPLE_PERIOD = FOAM_FLOW_PERIOD;
@@ -18,8 +20,9 @@ const COMPONENTS = 48;
  * thin foam of turbulent water, and damped under thick foam, which calms the
  * surface beneath it (a lit foam mat would otherwise show them as blotches).
  */
-export function rippleFoamGain(foam: number): number {
-  return (0.35 + 0.65 * Math.min(1, Math.max(0, foam * 3))) * (1 - 0.75 * smoothstep(0.3, 0.8, foam));
+export function rippleFoamGain(foam: number, ocean = false): number {
+  const clean = ocean ? CLEAN_RIPPLE_GAIN.ocean : CLEAN_RIPPLE_GAIN.pool;
+  return (clean + (1 - clean) * Math.min(1, Math.max(0, foam * 3))) * (1 - 0.75 * smoothstep(0.3, 0.8, foam));
 }
 
 type RippleTap = readonly [number, number, number, number];
@@ -137,8 +140,12 @@ uniform sampler2D waterRippleMap;
 uniform float waterRippleStrength;
 const float RIPPLE_PERIOD = ${RIPPLE_PERIOD.toFixed(3)};
 const float RIPPLE_TILE_0 = ${RIPPLE_TILES[0].toFixed(3)};
-const float RIPPLE_TILE_1 = ${RIPPLE_TILES[1].toFixed(3)};
-float waterRippleFoamGain( float foam ) { return mix( 0.35, 1.0, clamp( foam * 3.0, 0.0, 1.0 ) ) * ( 1.0 - 0.75 * smoothstep( 0.3, 0.8, foam ) ); }
+// Tighter capillary highlights on the ocean. The same filtered taps drive their slope and gloss.
+#define RIPPLE_TILE_1 mix( ${RIPPLE_TILES[1].toFixed(3)}, ${OCEAN_FINE_TILE.toFixed(3)}, waterOcean.a )
+float waterRippleFoamGain( float foam ) {
+  float clean = mix( ${CLEAN_RIPPLE_GAIN.pool}, ${CLEAN_RIPPLE_GAIN.ocean}, waterOcean.a );
+  return mix( clean, 1.0, clamp( foam * 3.0, 0.0, 1.0 ) ) * ( 1.0 - 0.75 * smoothstep( 0.3, 0.8, foam ) );
+}
 vec4 waterRippleTap( vec2 p, float tile ) { return texture( waterRippleMap, p / tile ); }
 float waterRippleLayerVariance( vec4 t ) { return max( 0.0, t.z + t.w - dot( t.xy, t.xy ) ); }
 // Per axis, for the glitter's covariance (item 5); the ripple map keeps no cross moment, so none.

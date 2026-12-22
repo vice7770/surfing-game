@@ -35,6 +35,7 @@ export function plumeWhiteness(air: number, reach: number): number {
 
 /** File-scope values the normal chunk computes and the body chunk reads (Rich fragment only). */
 export const richFragmentPars = /* glsl */ `
+uniform vec4 waterOcean; // rgb = trough tint, a = open water
 vec2 waterSurfaceSlope;
 float waterRippleVariance = 0.0;
 `;
@@ -93,6 +94,24 @@ vPatch = onPatch;
 vWaterSkirt = skirt;`;
 
 /**
+ * Grade the clear column before the bubble plume or foam covers it. The deep
+ * blues give way to the spot's own bed colour in the shallows. Steep facets
+ * pass more green light, especially with the sun behind them. The broad
+ * face sets the tint independently of tide. Keep ripple-scale slopes out
+ * of that transition so the passing highlights never turn into green flecks.
+ */
+const OCEAN_COLOUR = /* glsl */ `
+  float oceanDepth = waterOcean.a * smoothstep( 0.38, 2.80, vWaterDepth ) * step( 0.0, faceDirection );
+  float oceanThrough = smoothstep( 0.028, 0.54, dot( waterSurfaceSlope, waterSurfaceSlope ) );
+  float oceanSun = clamp( dot( waterN, waterSunDirection ), 0.0, 1.0 );
+  vec3 oceanBlue = waterOcean.rgb * ( 0.62 + 0.58 * oceanSun );
+  float oceanBacklight = max( 0.0, dot( -waterV, waterSunDirection ) );
+  vec3 oceanGlass = waterBody * vec3( 0.065, 0.96, 1.03 )
+    + vec3( 0.001, 0.070, 0.058 ) * ( 0.24 + oceanBacklight ) * ( 1.0 - oceanSun );
+  waterBody = mix( waterBody, mix( waterBody * oceanBlue, oceanGlass, oceanThrough ), oceanDepth );
+`;
+
+/**
  * The Rich foam composition for `waterBodyFragment`: fresh whitewater as dense
  * churn, creased between its clumps, opening into the lace as it ages; the
  * lace streaked up steep faces along the current; a glossy body that turns
@@ -100,7 +119,7 @@ vWaterSkirt = skirt;`;
  * Under it all, the bubble plume (G9) whitens the body as far down as the air
  * went: from above seen through the water over its middle, from below plainly.
  */
-export const RICH_FOAM = /* glsl */ `  vec2 waterFootprint = fwidth( vWaterWorld.xz );
+export const RICH_FOAM = OCEAN_COLOUR + /* glsl */ `  vec2 waterFootprint = fwidth( vWaterWorld.xz );
   float waterLace = mix( vWaterFoam, waterFoamCover( vWaterWorld.xz, vWaterFlow, vWaterFoam, waterTime, max( waterFootprint.x, waterFootprint.y ) ), waterFoamPattern );
   vec2 waterChurn = waterChurnAt( vWaterWorld.xz, vWaterFlow );
   float waterFresh = waterFreshness( vWaterAir ) * waterFoamPattern;
@@ -158,9 +177,15 @@ export const RICH_REFLECTION = `#include <lights_fragment_maps>
 #endif`;
 
 /** The far ocean's Rich foam: Classic's composition with the Rich gloss (it has no churn or streaks). */
-export const RICH_FAR_FOAM = CLASSIC_FOAM.replace(
+export const RICH_FAR_FOAM = OCEAN_COLOUR + CLASSIC_FOAM.replace(
   'roughnessFactor = mix( roughnessFactor, 0.9, waterCover );',
   `${RICH_SPECULAR}\n  roughnessFactor = mix( roughnessFactor, 0.7, waterCover );${RICH_SUN_GLITTER}`,
+);
+
+/** The Canyon sheet already carries filtered foam in arc coordinates.
+ * Sampling the horizontal lace again stretches it down a vertical face. */
+export const RICH_CURL_FOAM = swapOnce(
+  RICH_FAR_FOAM, LACE_LINE.replace('waterLace', 'waterCover'), 'float waterCover = vWaterFoam;',
 );
 
 /**
@@ -174,6 +199,7 @@ export const richFarNormal = /* glsl */ `
   ${RICH_CHOP_STATS}
   vec2 chopSlope = waterChop * chopFade * waterChopMean + waterRippleSlopeAt( vWaterWorld.xz, vec2( 0.0 ) );
   vec3 chopNormal = normalize( ( vec4( normal, 0.0 ) * viewMatrix ).xyz );
+  waterSurfaceSlope = -chopNormal.xz / max( 0.1, abs( chopNormal.y ) );
   chopNormal = normalize( chopNormal + vec3( -chopSlope.x, 0.0, -chopSlope.y ) );
   normal = normalize( ( viewMatrix * vec4( chopNormal, 0.0 ) ).xyz );
   ${RICH_GLITTER_RIPPLES}

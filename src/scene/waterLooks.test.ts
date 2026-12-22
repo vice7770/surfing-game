@@ -64,6 +64,20 @@ describe('Classic water parity', () => {
     }
   });
 
+  it('shades the clear body from the wave slope before adding foam on both sides of the ocean boundary', () => {
+    for (const surface of [new WaterSurface({ ...source, cubic: true }), new FarFieldOcean()]) {
+      expect(compiled(surface.mesh.material).fragment).not.toContain('waterOcean');
+      surface.setLook('rich');
+      const { fragment } = compiled(surface.mesh.material);
+      const slope = fragment.indexOf('waterSurfaceSlope =');
+      const tint = fragment.indexOf('float oceanThrough =');
+      expect(slope).toBeGreaterThan(0);
+      expect(tint).toBeGreaterThan(slope);
+      expect(fragment.indexOf('waterBody * waterBodyGain')).toBeGreaterThan(tint);
+      expect(fragment).toContain('waterOcean.a * smoothstep(');
+    }
+  });
+
   it('keeps a bilinear source Classic even when Rich is chosen', () => {
     const water = new WaterSurface(source);
     water.setLook('rich');

@@ -77,7 +77,7 @@ void main() {
              * ( 1.0 - smoothstep( 48.0, 90.0, distanceToEye ) );
   if ( fade <= 0.0 ) return;
   float alpha = foam * smoothstep( 0.0, 0.63, weight ) * fade * smoothstep( 0.0, 0.65, rise );
-  alpha *= mist ? 0.58 * fresh : mix( 0.18, 0.88, lift );
+  alpha *= mist ? 0.49 * fresh : mix( 0.14, 0.68, lift );
   if ( alpha < 0.002 ) return;
   vLocal = position.xy;
   vPatch = vec4( rnd.xy, phase, seed.x );
@@ -132,8 +132,8 @@ void main() {
   // Match the diffuse front in low sun. Only the glints catch the full
   // direct colour, the body gets skylight even in the shade of the lip.
   float daylight = smoothstep( 0.0, 0.68, waterSunDirection.y );
-  vec3 sky = waterFoamColor * vec3( 0.68, 0.76, 0.88 ) * ( 0.72 + 0.28 * daylight + 0.58 * depth );
-  vec3 sun = vec3( 1.07, 0.98, 0.95 ) * waterSunRadiance;
+  vec3 sky = waterFoamColor * vec3( 0.55, 0.70, 0.89 ) * ( 0.57 + 0.21 * daylight + 0.76 * depth );
+  vec3 sun = vec3( 1.21, 1.04, 0.90 ) * waterSunRadiance;
   float direct = ( 0.025 + 0.50 * depth ) * ( 0.33 + 0.67 * daylight );
   gl_FragColor = vec4( sky + sun * scatter * ( direct + 0.54 * glint ), alpha );
   #include <tonemapping_fragment>

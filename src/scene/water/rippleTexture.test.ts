@@ -66,6 +66,12 @@ describe('ripple slope variance', () => {
 });
 
 describe('ripple strength over foam', () => {
+  it('breaks up reflections on clear ocean water while keeping the foam damping', () => {
+    expect(rippleFoamGain(0, true)).toBeGreaterThan(rippleFoamGain(0));
+    expect(rippleFoamGain(0, true)).toBeLessThan(rippleFoamGain(0.25, true));
+    for (const foam of [1 / 3, 0.5, 1]) expect(rippleFoamGain(foam, true)).toBeCloseTo(rippleFoamGain(foam), 9);
+  });
+
   it('is glassy on clean water, busiest in thin turbulent foam, and damped under thick foam', () => {
     expect(rippleFoamGain(0)).toBeCloseTo(0.35, 9);
     expect(rippleFoamGain(0.25)).toBeGreaterThan(0.75);

@@ -1,4 +1,4 @@
-import { Color, Vector3 } from 'three';
+import { Color, Vector3, Vector4 } from 'three';
 import { describe, expect, it } from 'vitest';
 import {
   OPAQUE, PARTICLE_ALBEDO, SPOT_OPTICS, WATER_BODY_GAIN, WATER_F0, WATER_IOR, applyOptics, applySun, beamAttenuation, createOpticsUniforms,
@@ -194,6 +194,19 @@ describe('water optics', () => {
     expect(crestShare({ thickness: OPAQUE, rise: 1 })).toBe(0);
     expect(crestShare({ thickness: 2, rise: 2 * CREST_STEEPNESS[0] })).toBe(0);
     expect(crestShare({ thickness: 2, rise: 2 * CREST_STEEPNESS[1] })).toBe(1);
+  });
+
+  it('switches the ocean lighting on the same material without carrying it into either pool', () => {
+    const uniforms = createOpticsUniforms();
+    const ocean = uniforms.waterOcean.value as Vector4;
+    for (const [spot, optics] of Object.entries(SPOT_OPTICS)) {
+      applyOptics(uniforms, optics);
+      expect(ocean.w).toBe(spot === 'pool' ? 0 : 1);
+      expect(ocean.toArray().slice(0, 3)).toEqual(optics.oceanTint ?? [1, 1, 1]);
+    }
+    applyOptics(uniforms, SPOT_OPTICS.canyon);
+    applyOptics(uniforms, { turbidity: 0.68, bedAlbedo: [0.17, 0.195, 0.155] });
+    expect(ocean.toArray()).toEqual([1, 1, 1, 0]);
   });
 
   it('feeds the shader uniforms from the same model', () => {

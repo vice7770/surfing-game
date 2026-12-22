@@ -73,14 +73,12 @@ uniform float fanShutter;
 varying float vAlpha;
 varying vec2 vCorner;
 varying vec3 vLight;
-varying float vWidthPx;
-varying float vSeed;
+varying float vFilamentPx;
 
 void main() {
   float age = fanTime - birth.w;
   vCorner = corner;
-  vWidthPx = 1.0;
-  vSeed = 0.0;
+  vFilamentPx = 0.0;
   if ( age < 0.0 || age > look.z ) {
     gl_Position = vec4( 0.0, 0.0, 2.0, 1.0 );
     vAlpha = 0.0;
@@ -120,8 +118,11 @@ void main() {
   vec4 base = corner.y > 0.5 ? head : tail;
   base.xy += ( side * corner.x * width * 0.5 + dir * ( corner.y > 0.5 ? 0.5 : -0.5 ) * min( width, 6.0 ) ) / halfRes * base.w;
   gl_Position = base;
-  vWidthPx = width;
-  vSeed = look.w;
+  // One luminous filament inside a spreading bundle. Its offset and tilt follow the
+  // drop's seed, so camera motion never adds or removes rows of parallel lines.
+  float offset = ( fract( look.w ) - 0.5 ) * 0.86;
+  float tilt = ( fract( look.w * 13.0 ) - 0.5 ) * 0.68;
+  vFilamentPx = ( corner.x - offset - tilt * ( corner.y - 0.5 ) ) * width * 0.5;
   // Thin bundles fade rather than shrink below a pixel or so; it fades in as it leaves and out as it falls in.
   float lifeShare = age / look.z;
   float fade = smoothstep( 0.0, 0.02, age ) * ( 1.0 - smoothstep( 0.85, 1.0, lifeShare ) );
@@ -137,7 +138,7 @@ void main() {
   }${peeling ? `
   // A bright root at the rail separates into individual, fading filaments.
   float fresh = 1.0 - smoothstep( 0.06, 0.49, age );
-  vAlpha *= ( 0.065 + 0.85 * fresh ) * ( 0.60 + 0.40 * fract( vSeed ) );` : ''}
+  vAlpha *= ( 0.065 + 0.85 * fresh ) * ( 0.60 + 0.40 * fract( look.w ) );` : ''}
 }
 `;
 
@@ -146,21 +147,16 @@ uniform vec3 sprayColor;
 varying float vAlpha;
 varying vec2 vCorner;
 varying vec3 vLight;
-varying float vWidthPx;
-varying float vSeed;
+varying float vFilamentPx;
 
 void main() {
   float across = 1.0 - vCorner.x * vCorner.x;
-  // A wide bundle is drawn as hairlines (its drops' streaks), about 3 px apart, keeping its mean cover; a dense one solid.
-  float hairs = clamp( vWidthPx / 4.0, 1.0, 6.0 );
-  // Each hairline a little off its lane and of its own weight, so the bundle reads as drops' streaks, not a comb.
-  float laneAt = ( vCorner.x * 0.5 + 0.5 ) * hairs + vSeed * 7.13;
-  float laneIndex = floor( laneAt );
-  float laneHash = fract( sin( laneIndex * 12.9898 + vSeed * 78.233 ) * 43758.5453 );
-  float lane = fract( laneAt ) - 0.5 + ( laneHash - 0.5 ) * 0.5;
-  float hair = ( 1.0 - smoothstep( 0.1, 0.3, abs( lane ) ) ) * ( 0.5 + laneHash );
-  float hairy = hairs > 1.5 ? mix( hair * min( 1.0, vAlpha / 0.4 ), vAlpha, smoothstep( 0.5, 0.9, vAlpha ) ) : vAlpha;
-  float alpha = hairy * across * mix( 0.45, 1.0, vCorner.y );
+  // Feather both ends of the exposure as well as the sides. The dispersed
+  // drops give a soft halo, with a brighter streak through it near the rail.
+  float along = 4.0 * vCorner.y * ( 1.0 - vCorner.y );
+  float envelope = across * along;
+  float filament = 1.0 - smoothstep( 0.0, 1.55, abs( vFilamentPx ) );
+  float alpha = min( 1.0, vAlpha * envelope * ( 0.63 * envelope + 0.92 * filament ) );
   if ( alpha < 0.004 ) discard;
   gl_FragColor = vec4( sprayColor * vLight, alpha );
   #include <tonemapping_fragment>

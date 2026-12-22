@@ -94,8 +94,8 @@ vec3 canyonFroth( vec2 p, vec2 flow, float amount ) {
 
 vec3 canyonFoldLight( vec3 detail ) {
   float depth = smoothstep( 0.19, 0.72, 0.56 * detail.x + 0.44 * detail.y );
-  vec3 light = mix( vec3( 0.34, 0.47, 0.55 ), vec3( 1.11, 1.10, 1.08 ), depth );
-  return light * ( 0.86 + 0.28 * smoothstep( 0.33, 0.65, detail.y ) );
+  vec3 light = mix( vec3( 0.41, 0.57, 0.72 ), vec3( 1.25, 1.16, 1.08 ), depth );
+  return light * ( 0.91 + 0.18 * smoothstep( 0.33, 0.65, detail.y ) );
 }
 `;
 
@@ -162,5 +162,6 @@ export function canyonFrontColor(toe: boolean): string {
   float edge = max( ${toe ? 'vRfToe' : '0.0'}, 0.65 * ( 1.0 - smoothstep( 0.0, 0.32, vRfSection.w ) ) );
   float open = max( edge, 1.0 - vRfShade.x );
   float fringe = 1.0 - smoothstep( 0.12 + 0.32 * open, 0.42 + 0.28 * open, density );
-  diffuseColor.a *= 1.0 - relief * fringe * mix( 0.42, 1.0, open );`;
+  diffuseColor.a *= 1.0 - relief * fringe * mix( 0.42, 1.0, open );
+  if ( diffuseColor.a < 0.012 ) discard;`;
 }

@@ -4,7 +4,7 @@ import { BufferAttribute, BufferGeometry, DoubleSide, DynamicDrawUsage, Mesh, Me
 import { CURL_CAPACITY, CURL_FIELD, CURL_STRIDE, SPILLING_CURL, impactTime } from '../wave/SpillingCurl';
 import { GRAVITY } from '../wave/dispersion';
 import type { WaterLook } from './water/waterLook';
-import { RICH_FAR_FOAM, RICH_REFLECTION, richFarNormal, richFragmentPars, richReflectionPars } from './water/richWaterGlsl';
+import { RICH_CURL_FOAM, RICH_FAR_FOAM, RICH_REFLECTION, richFarNormal, richFragmentPars, richReflectionPars } from './water/richWaterGlsl';
 import { waterRipplePars } from './water/rippleTexture';
 import { CLASSIC_ROUGHNESS, waterSpecularPars } from './water/specular';
 import { waterChopMomentPars, waterChopNormal } from './waterChop';
@@ -554,7 +554,10 @@ const curlBeginVertex = (detailed: boolean) => /* glsl */ `vec3 transformed = ve
 float curlPixel = curlPixelScale * max( 0.0, -( modelViewMatrix * vec4( position, 1.0 ) ).z );
 transformed += normal * ( 0.5 * curlLod.x * max( 0.0, ${f(DISTANCE.minPixels)} * curlPixel - curlSheet ) );
 vCurlFar = curlPixel > 0.0 ? 1.0 - smoothstep( ${f(DISTANCE.minPixels)}, ${f(DISTANCE.nearPixels)}, curlLod.y / curlPixel ) : 0.0;
-${detailed ? canyonLipVertex : ''}vWaterWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;`;
+${detailed ? canyonLipVertex + `
+  // Fade the last strip of shade into the face below the falling sheet.
+  if ( gl_VertexID % ${CURL_POINTS} == ${CURL_POINTS - 1} ) vCurlAlpha = 0.0;
+` : ''}vWaterWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;`;
 
 /**
  * World metres per screen pixel per metre of depth for a perspective camera, given the projection's [1][1] term
@@ -648,7 +651,7 @@ export class SpillingCurlMesh {
         .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>${detailed ? canyonLipEdge : CURL_RAGGED_TIP}`)
         .replace('#include <color_fragment>', 'diffuseColor.a *= vCurlAlpha;')
         .replace('#include <emissivemap_fragment>', (detailed ? canyonLipFoam : CURL_FOAM) + (rich
-          ? waterBodyFragment(false, true, RICH_FAR_FOAM, sheet)
+          ? waterBodyFragment(false, true, detailed ? RICH_CURL_FOAM : RICH_FAR_FOAM, sheet)
             .replace('vec3 waterN = normalize( ( vec4( normal, 0.0 ) * viewMatrix ).xyz );', RICH_SHEET_BODY_NORMAL)
           : waterBodyFragment(false, true, CLASSIC_FOAM, SWEPT_SHEET_BODY)).replace(VIEW_COS, CURL_VIEW_COS).split('vWaterFoam').join('curlFoam') + (detailed ? '' : CURL_STREAKS))
         .replace('#include <opaque_fragment>', (detailed ? canyonLipLight : '') + CURL_SHADE)
