@@ -1,0 +1,61 @@
+/** Dev only (scratch): the bench's steep Snap as a player's inputs (`recorded-sea/snap/steep`, `hisway:surf<t0>-<deg>-1.5Rc1.5n4-60-20`): up the face, let go, back down once the face is steep, R1 tapped, the stick centred. */
+import { Vector3 } from 'three';
+import type { WaveFrame } from '../physics/waveFrame';
+
+export interface SnapPlan {
+  /** The way round, +1 toward +x and -1 toward -x; the bottom turn's start, s standing; its heading, deg; the face to turn back on, deg. */
+  dir: 1 | -1; t0: number; deg: number; slope: number;
+  /** R2 let go in the glide until the crest is this near, m (the bench: 4.01); 0 keeps it held, as the owner's instructions say. */
+  rest: number;
+  /** The stance before the turn back: R2 (none given), L2, or standing tall. */
+  stance?: 'L2' | 'tall';
+  /** The stick in the first turn, 1 for full. */
+  push?: number;
+  /** After the first turn a thumb holds this heading, deg, with small moves of the stick that come 0.2 s late; none: the stick stays centred. */
+  thumb?: number;
+  /** Bench only: when the balance that knows the water has the command besides what the game gives it (`WaterPictureController.charge`). */
+  charge?: 'across' | 'always';
+}
+export interface SnapTap { id: string; /** Steps after the order. */ from: number; span: number; centre: number; /** The help the copy goes on with; none: the surfer's own. */ face?: 'catch' | 'coil' | 'keep' | 'plain' }
+export interface Face { valid: boolean; zdeg: number; slope: number }
+
+const STEP = 1 / 60, DEG = 180 / Math.PI;
+const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+const nose = new Vector3();
+/* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+export const headingOf = (board: any): number => { nose.set(0, 0, 1).applyQuaternion(board.orientation); return Math.atan2(nose.x, nose.z); };
+
+export class SnapDrive {
+  mode = 0; h = Number.NaN; rate = 0; released = -1; k = -1; seen: number[] = [];
+  constructor(public plan: SnapPlan, public tap?: SnapTap) {}
+
+  /** Called once a standing step, before it. `k` is 0 on the step that turns back. */
+  next(since: number, board: unknown, frame: WaveFrame, face: () => Face): { steer: number; compress: number; crouch: number; snap: number } {
+    const P = this.plan, h = P.dir * wrap(headingOf(board) - Math.atan2(frame.directionX, frame.directionZ));
+    if (Number.isFinite(this.h)) this.rate += (wrap(h - this.h) / STEP - this.rate) * (1 - Math.exp(-STEP / 0.1));
+    this.h = h;
+    const soon = h + 0.4 * this.rate, aoc = frame.valid ? frame.aheadOfCrest : Number.NaN;
+    if (this.mode < 4 && this.ready(aoc)) {
+      const at = face();
+      if (at.valid && at.zdeg > 0 && at.slope >= P.slope) this.mode = 4;
+    }
+    if (this.mode >= 4) {
+      this.k += 1;
+      const tap = this.tap;
+      return { steer: this.k < (tap?.centre ?? 80) ? -P.dir : 0, compress: 1, crouch: 0, snap: tap && this.k >= tap.from && this.k < tap.from + tap.span ? 1 : 0 };
+    }
+    if (this.mode === 0 && since >= P.t0 - 1e-9) this.mode = 1;
+    else if (this.mode === 1 && soon >= P.deg / DEG) { this.mode = 3; this.released = since; }
+    const held = since >= 0.2 && !(this.mode === 3 && P.rest > 0 && !(aoc <= P.rest));
+    let steer = this.mode === 1 ? P.dir * (P.push ?? 1) : 0;
+    if (this.mode === 3 && P.thumb !== undefined) {
+      this.seen.push(P.thumb - soon * DEG); if (this.seen.length > 13) this.seen.shift();
+      const e = this.seen.length === 13 ? this.seen[0] : 0;
+      steer = P.dir * Math.max(-0.6, Math.min(0.6, Math.abs(e) < 3 ? 0 : (e - 3 * Math.sign(e)) / 25));
+    }
+    return { steer, compress: held && !P.stance ? 1 : 0, crouch: held && P.stance === 'L2' ? 1 : 0, snap: 0 };
+  }
+
+  /** Pointing 45 deg or more along the wave, ahead of its crest: a turn back may begin. */
+  ready(aoc: number): boolean { return (this.mode === 1 || this.mode === 3) && aoc >= 0 && this.h * DEG >= 45; }
+}

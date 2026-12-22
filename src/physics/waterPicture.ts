@@ -930,6 +930,8 @@ export class WaterPictureController extends PredictiveController {
   waterTilt = 0;
   /** The water's share of the last tick's command, 0–1. */
   share = 0;
+  /** Bench only (scratch): the command is the water's balance's as well while the water is tilted across the board, or always. */
+  charge?: 'across' | 'always';
   /** A stance is held, or the body is still on its way up from one. */
   private down = false;
   /** What is left of Snap, 0–1. */
@@ -1048,6 +1050,7 @@ export class WaterPictureController extends PredictiveController {
     const now = this.turningNow(bankAsked);
     w *= this.besideStraight(speed, now);
     if (this.value === 'tall' || this.planner) w = Math.max(w, this.inTurn(bankAsked, now, besideSnap));
+    if (this.charge) w = Math.max(w, besideSnap * (this.charge === 'always' ? 1 : part(Math.abs(this.waterTilt) * DEG, 2, 6)));
     this.share = w;
     super.tick(sense, speed, depth, bankAsked, twistAsked, limits, rail);
     const { water, planner } = this;
