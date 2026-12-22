@@ -19,7 +19,7 @@ The first wave on the outer arm toward −x, from x −155.5 to −146.5 m (ten 
 | Who owns its breaking cells | One wave of the front, id 1000003 (group 1), until it is dropped near the shore; the cells then have no owner and the section goes on as one track |
 | First white | Steps 73 to 277, the crest 110 to 88 m from the still waterline |
 | Touchdown | Steps 142 (x −146.5) to 343 (x −155.5), 0.65 to 1.5 s after the first white, the crest 103 to 81 m out. At x −150.5: step 201, solver time 31.35 s, 96.5 m out |
-| Foot | 4.1 to 4.6 m ahead of the crest while it rolls, 2.5 to 3 m near the shore. It travels from about 92 m out (x −150.5) to the still waterline: some 92 m in 18 s |
+| Foot (the last breaking cell; the white drawn today reaches further by step 606) | 4.1 to 4.6 m ahead of the crest while it rolls, 2.5 to 3 m near the shore. It travels from about 92 m out (x −150.5) to the still waterline: some 92 m in 18 s |
 | Pace | 6.0 to 6.7 m/s, then 4.1 to 4.7 m/s inside 25 m |
 | Power | 1.0 kW/m around touchdown, 3.4 at step 426, 5.2 at step 606 (the most read), 1 or less from step 846 but for 1.5 at the waterline |
 | End | The feed stops at step 1264 to 1290, at the waterline; lace from about step 1379 to 1419 |
@@ -86,7 +86,9 @@ it (the body to 0.1 %), so a drawing should read them and not the raw power.
 `ride-same.ts`: a surfer put on the face at solver time 31.5 s at x −162, upright 5.2 s along the wave, turned back into the
 foam and fell. 961 steps, off against on: water height, both flows, breaking, felt breaking, felt roller, air, its depth,
 turbulence, board and rider are the same bits at every step. Drawn every step or every third, the 4014 events are the same.
-With the graph hidden, all 20 pictures compared (steps 132 to 426) are the same pixels as with the switch off.
+With the graph hidden, all 24 pictures (six steps, four cameras) are the same pixels as with the switch off.
+On the normal page, with the sea in its worker and the water on the graphics card, the sections arrive and are drawn (664 to
+730 at once) with no error; whether a ride is the same there was not compared.
 One step costs 0.22 ms on the processor, with other work running.
 
 ## To run it again
