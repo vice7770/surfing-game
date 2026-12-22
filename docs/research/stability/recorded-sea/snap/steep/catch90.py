@@ -51,7 +51,10 @@ def pilot(name,arms,reuse):
         baseline, = [v for v in map(json.loads,f) if v['stage']=='rest' and v['target']==45]
     assert g['rides'][:3]==baseline['rides']
     for r in g['rides'][3:]:
-        assert r['trace'][:64]==baseline['rides'][1 if r['exposure'][25][5] else 2]['trace'][:64]
+        # A tap with its own start or duration may diverge before tick 64.
+        reference = baseline['rides'][1 if r['exposure'][25][5] else 2]
+        prefix = next((i for i in range(64) if r['exposure'][i][5]!=reference['exposure'][i][5]),64)
+        assert r['trace'][:prefix]==reference['trace'][:prefix]
     fields=list(assess(g))
     for m in fields:
         print(name,m['arm'],m['fell'] or 'up',m['first90'],m['at90'],m['peak2'],m['course3'],flush=True)

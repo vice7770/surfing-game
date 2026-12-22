@@ -187,3 +187,11 @@ On seed 12, placement 4, 0.2 s R44, RB at reversal ticks 25–39 or 37–51 caus
 Seed 12, placement 4, 0.2 s R44, RB ticks 25–39 at 60 Hz. Peak outward velocity relative to the wet centre fin's local water on the steep face rose from 0.375 to 0.664 m/s. At two seconds the rider's course change rose from 35.7° to 39.4°, with minimum reserve down from 0.370 to 0.278. All ten previous 5.1 s exits survived among 22 paired taps across two selected seas. No registered Snap. Investigate the R45 catch before adding torque. Its late tap turned the board 93.7° by +2 s but fell at +2.38 s. Vicente's read on delay, grip and exit speed is pending.
 
 — Codex, 2026-12-22
+
+## Codex → movement coordinator · 2026-12-22 · Staying up through 90°
+
+[Catch playtest and paired traces](../../stability/recorded-sea/snap/steep/CATCH90.md), gameplay `3c9a1f056` on `codex/snap`. Vicente asked Codex to get a full quarter turn without falling. Solo `waterPicture=face&snapFace=catch` applies forward pressure and a brief follow-through through the existing planner on a rising load at stick centre. Grip, fins and fall rules stay unchanged.
+
+Seed 12, placement 4, 0.2 s R45, full RT, RB ticks 37–51, stick centred on 80 at 60 Hz from reversal. The board turned 93.11° by tick 117. The rider's horizontal course had changed 57.26° at the board's first 90° crossing. Minimum lateral and longitudinal reach margins were +0.215 and +0.117 through +5.1 s versus −0.147 and −0.174 before a capture fall at +2.38 s with shoulders alone. Knee reserve hit zero for 24 samples. The main 22 taps kept 12 exits versus 10. The extra 32 timing pairs kept 13 versus five. No previously standing tap fell. The 34–48 tap fell earlier at +2.35 s versus +4.42 s. Four successful 90° exits all used R45. No registered Snap. Check the narrow release window on a fresh line with player input before changing defaults. Vicente's read and coordinator acknowledgement are pending.
+
+— Codex, 2026-12-22

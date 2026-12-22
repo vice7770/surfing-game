@@ -1,5 +1,11 @@
 # Canyon steep face · Snap handoff for M4
 
+## 22 December · 90° exit playtest
+
+[Try the catch and compare it with the shoulder lead](CATCH90.md#play-the-quarter-turn). Gameplay `3c9a1f056` on `codex/snap` adds the solo `waterPicture=face&snapFace=catch` option. On seed 12 R45 the later tap now peaks at 93.11° and stays up through +5.1 s. The same turn previously fell at +2.38 s. The new setting keeps all 15 previously standing taps in the two comparisons. Four taps turned the board through 90° and stood, all on that one entry.
+
+The timing is narrow and the knees reach their force limit. One variant that already fell now falls earlier. No registered Snap yet. Get Vicente's read on the catch, save any new input trace and check later stick centres before adding more rotation. The [paired data and reproduction steps](CATCH90.md#how-to-check-it) supersede the earlier R45 task below.
+
 ## 22 December · Tail rotation playtest
 
 [Try the shoulder lead and compare it with face balance](TAIL.md#play-the-comparison). Gameplay `11bc58b5c` on `codex/snap` adds `snapFace=coil` for solo play with `waterPicture=face`. On the steep seed 12 R44 entry the early tap increased peak outward tail speed from 0.375 to 0.664 m/s. All ten previously surviving taps still stood at +5.1 s across two waves. The early R44 turn costs speed and balance reserve. Ask Vicente whether the tail feels like it catches, and whether he feels a pause before it swings.
