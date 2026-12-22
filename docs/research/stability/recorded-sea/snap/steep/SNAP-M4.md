@@ -1,6 +1,10 @@
 # Canyon steep face · Snap handoff for M4
 
-18 December 2026 · branch `codex/snap` · tested gameplay from `bbf8ee1ab`. The controller layout is included in that revision. This study changes only the offline bench. No new gameplay switch, extra steering assistance, weaker fins or relaxed falls.
+## 22 December · Tail rotation playtest
+
+[Try the shoulder lead and compare it with face balance](TAIL.md#play-the-comparison). Gameplay `11bc58b5c` on `codex/snap` adds `snapFace=coil` for solo play with `waterPicture=face`. On the steep seed 12 R44 entry the early tap increased peak outward tail speed from 0.375 to 0.664 m/s. All ten previously surviving taps still stood at +5.1 s across two waves. The early R44 turn costs speed and balance reserve. Ask Vicente whether the tail feels like it catches, and whether he feels a pause before it swings.
+
+Next investigate the exit on R45. The later tap turned the board 93.7° at two seconds and then lost the rider at +2.38 s. Keep the existing fall limits. See the [matched measurements and rerun instructions](TAIL.md#measurement-and-rerun). Earlier notes below describe their own revisions.
 
 ## 22 December · Ready for a balance playtest
 
@@ -9,6 +13,10 @@
 ## 19 December follow-up
 
 [Continuous trim and the repeated RB comparison](CONTINUITY.md) · [Canyon alignment, rear foam and performance](CANYON.md). The earlier reports below describe the archived water and bench. Use `30c36dfa7` to rebuild those historical trials.
+
+## 18 December · Initial study
+
+18 December 2026 · branch `codex/snap` · tested gameplay from `bbf8ee1ab`. The controller layout is included in that revision. This study changes only the offline bench. No new gameplay switch, extra steering assistance, weaker fins or relaxed falls.
 
 ## M4 release review
 

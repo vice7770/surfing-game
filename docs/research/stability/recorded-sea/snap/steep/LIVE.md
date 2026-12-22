@@ -2,6 +2,8 @@
 
 22 December 2026 · `codex/snap` · [Tested gameplay](https://github.com/vice7770/surfing-game/commit/d20bb4ac4) · [Measurements](live-turns.csv) · [60 Hz samples](live-pairs.jsonl.gz) · [Previous checkpoint](CONTINUITY.md)
 
+[Next playtest with more tail rotation](TAIL.md#play-the-comparison)
+
 **Ready for a balance playtest.** On a steep section of seed 12, the rider fell with both ordinary RB taps. Keeping the face controller active let him ride out both turns. The board turned farther than steering alone. It still fell short of the speed and sustained fin slip required for a complete Snap.
 
 ## Play the comparison

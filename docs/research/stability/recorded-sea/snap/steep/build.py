@@ -81,6 +81,10 @@ if '--continuity' in sys.argv:
     assert bundle == 'snap'
     bundle = 'continuity'
     exec((here/'continuity.inc.py').read_text())
+if '--tail' in sys.argv:
+    assert bundle == 'continuity'
+    bundle = 'tail'
+    exec((here/'tail.inc.py').read_text())
 if '--live-snap' in sys.argv:
     assert bundle == 'continuity' and '--lineup' not in sys.argv
     bundle = 'live-snap'
@@ -93,6 +97,13 @@ if '--lineup' in sys.argv:
     patch('    if (t < end) {', '    if (t < end && waves < 4) {')
     patch('  while (!RIDE_SEA && (sim.solver.time < end',
           '  while (!(waves >= 4 && recordings.length === 0) && !RIDE_SEA && (sim.solver.time < end')
+if '--tail-sea' in sys.argv:
+    # Preserve the placement clock, but keep just the requested window on disk.
+    assert '--lineup' in sys.argv
+    bundle = 'tail-sea'
+    patch('        if (REC_SEA) recordings.push(', '''        if (REC_SEA && waves === Number(process.env.TAIL_WAVE)) recordings.push(''')
+    patch('  const recordings: Recording[] = [];', '''  if (config.spreading !== Number(process.env.EXPECT_SPREAD)) throw Error('unexpected spread');
+  const recordings: Recording[] = [];''')
 if '--edge' in sys.argv:
     exec((here/'edge.inc.py').read_text())
 tmp = sea/'steep-probe-temp.ts'

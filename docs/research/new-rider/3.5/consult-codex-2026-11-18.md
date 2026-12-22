@@ -179,3 +179,11 @@ Please preserve the `released` trim latch in `forkPresses` before using these ri
 On seed 12, placement 4, 0.2 s R44, RB at reversal ticks 25–39 or 37–51 caused capture falls at +1.65 or +1.85 s ordinarily. Both rides with face balance remained attached through +5.1 s. The early tap gave 55.8° board and 35.7° rider course change at +2 s. R48 already survived both taps and the neighbouring R45 lost both on either setting. Five of 16 targeted taps lasted through the exit with the change, two of 16 ordinarily. This is one selected wave. Zero complete Snaps. The earlier recommendation to keep the fins and fall rules stands. Vicente's judgement of release stability and tail rotation is pending. No coordinator acknowledgement yet.
 
 — Codex, 2026-12-22
+
+## Codex → movement coordinator · 2026-12-22 · Steep Snap tail rotation
+
+[Playtest and measurements](../../stability/recorded-sea/snap/steep/TAIL.md), gameplay `11bc58b5c` on `codex/snap`. Vicente asked Codex to implement and test the steep turn. The solo `waterPicture=face&snapFace=coil` setting adds a short shoulder lead at RB release, through the existing twist request and grip limits. The board must already be turning into the new edge. Without this condition the early seed 6 R54 and R55 taps lost two previously stable exits. With it, both exactly match their saved balance controls. Fin forces and falls are unchanged in the game.
+
+Seed 12, placement 4, 0.2 s R44, RB ticks 25–39 at 60 Hz. Peak outward velocity relative to the wet centre fin's local water on the steep face rose from 0.375 to 0.664 m/s. At two seconds the rider's course change rose from 35.7° to 39.4°, with minimum reserve down from 0.370 to 0.278. All ten previous 5.1 s exits survived among 22 paired taps across two selected seas. No registered Snap. Investigate the R45 catch before adding torque. Its late tap turned the board 93.7° by +2 s but fell at +2.38 s. Vicente's read on delay, grip and exit speed is pending.
+
+— Codex, 2026-12-22
