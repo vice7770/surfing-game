@@ -8,6 +8,7 @@ import { bankLedger } from './bankLedger';
 import { WATER } from './hullForces';
 import { RIDER_LEG } from './legSpring';
 import { BackFootPress } from './backFootPress';
+import { SnapCoil } from './snapCoil';
 import { WaterPictureController } from './waterPicture';
 import { WOBBLE } from './wobbleKnobs';
 import { FRONT_PUMP_ARM_BACK, FRONT_PUMP_ARM_LIFT, FRONT_PUMP_ARM_REACH, FRONT_PUMP_DOWN, FRONT_PUMP_DROP, FRONT_PUMP_GATE_RISE, FRONT_PUMP_GATE_WAIT, FRONT_PUMP_LEGS_DEPTH, FRONT_PUMP_LEGS_PERIOD, FRONT_PUMP_TIME, frontPumpDip, frontPumpFade, frontPumpForce, frontPumpPressForce, frontPumpProfile, frontPumpRoom, frontPumpShare, frontPumpStance, frontPumpSwing } from './frontPump';
@@ -2324,8 +2325,8 @@ export interface AttachedRiderOptions {
    * muscles and every bound are unchanged. Opt-in, off by default, pinned off for online rooms; the new rider only.
    */
   waterPicture?: 'on' | 'quick' | 'tall' | 'plan' | 'face' | 'faceBounded';
-  /** Keep face balance through Snap with the opt-in waterPicture=face setting. */
-  snapFace?: 'keep';
+  /** Keep face balance through Snap. 'coil' also leads with the shoulders on a steep release. */
+  snapFace?: 'keep' | 'coil';
   /**
    * **A slower rise after the pop-up** (`?standRise=slow|gentle`; `docs/research/stability/water-picture/BRIEF-4.md`, part B, and `BRIEF-5.md`, part B; the owner's
    * "the surfer stands 1 second in the board, falls down"): the body rises from the landing crouch to the riding stance over
@@ -3298,6 +3299,7 @@ export class AttachedRider {
   readonly predictor: PredictiveController;
   /** `waterPicture`: the same controller as `predictor`, told before each tick whether a stance is held, and Snap; undefined by default. */
   private readonly waterBalance?: WaterPictureController;
+  private readonly snapCoil?: SnapCoil;
   /** A step has ended since the balance last started afresh, so that `contact` is this ride's own. */
   private pressedSince = false;
   private readonly leanPace: number;
@@ -3839,7 +3841,8 @@ export class AttachedRider {
       for (const [name, on] of Object.entries({ turnGains: turnWeights, pushAnkle: tuning, turnAim: entry, turnFirst: this.turnFirstMode, slipAim, slipShare: calm })) {
         if (on) throw new Error(`waterPicture: the balance has ${name} on`);
       }
-      this.waterBalance = new WaterPictureController(weights, options.balance?.turn ?? 'tan', options.waterPicture, this.legDampShare, options.snapFace);
+      this.waterBalance = new WaterPictureController(weights, options.balance?.turn ?? 'tan', options.waterPicture, this.legDampShare, options.snapFace === 'coil' ? 'keep' : options.snapFace);
+      if (options.waterPicture === 'face' && options.snapFace === 'coil') this.snapCoil = new SnapCoil();
       this.waterBalance.presses = this.press !== undefined;
     }
     this.predictor = this.waterBalance ? this.waterBalance
@@ -5494,13 +5497,25 @@ export class AttachedRider {
       // `waterPicture`: whether a stance is held (Crouch, Compress, Snap), and how far Snap is, for its share of the command; the least share of the plan's quick gains; and the water's tilt
       // across the board as this substep's `planingStep` found it, which `face` reads. Off, nothing runs here.
       if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.quickLeast = this.quickLeast; this.waterBalance.waterTilt = this.waterTiltAcross(); }
-      const u =this.turnFirstMode !== undefined
+      // Override only the twist request for this tick. Both predictors see
+      // the same command before grip limits, motor lag and the coupled solve.
+      let coil: number | undefined;
+      if (this.snapCoil) {
+        const supported = this.upright && this.phase === 'standing' && this.inContact && this.planing &&
+          this.compress >= 0.5 && this.captureLoad >= 0.25 && this.human.state.margin >= 0.25 &&
+          this.twistBody.angle * Math.sign(this.steer) < TWIST_BODY_RANGE &&
+          Number.isNaN(this.rotate) && Number.isNaN(this.predictor.held[1]);
+        coil = this.snapCoil.tick(this.snapping, this.steer, this.waterUp.y, this.bank.angle, supported, turn);
+        if (coil !== undefined) this.predictor.held[1] = coil;
+      }
+      const u = this.turnFirstMode !== undefined
         ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, firstOn && this.turnFirstMode === 'on' ? -(HAND_BEND * this.handBend * HOLD_BANK) : -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn,
           { active: firstOn, felt: -this.feltLean, tilt: -this.tiltAsked, railCap: this.railCap })
         : this.entryMarked
         // Step 3.6w: the stick held past its deadband, read by the controller only under `CalmTurn.slipEnd`.
         ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn, undefined, Math.abs(this.steer) > STEER_DEADBAND)
         : this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold);
+      if (coil !== undefined) this.predictor.held[1] = Number.NaN;
       // Step 3.6z (`flows`): on the stick's first tick past the deadband, the planner chooses from the library on what the
       // controller had on this tick. A plan's parts are all 0 at τ = 0, so latched now it rides exactly as 3.6x's hook
       // latched on this tick would. With an empty library nothing is chosen and nothing is set.
@@ -6543,6 +6558,7 @@ export class AttachedRider {
   /** The new surfer's balance by prediction (step 3.2e): nothing sensed, nothing sent, the clock to tick at once. */
   private resetBalance(): void {
     this.predictor.reset();
+    this.snapCoil?.reset();
     this.pressedSince = false;
     this.controlDue = 0;
     this.heldAnkleRaw = 0;

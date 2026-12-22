@@ -2110,7 +2110,10 @@ export function bothHeldSwitch(search?: string): { bothHeld?: 'deeper' } {
  */
 export function waterPictureSwitch(search?: string): Pick<SurfZoneConfig, 'waterPicture' | 'snapFace'> {
   const v = devParam('waterPicture', search)?.trim();
-  if (v === 'face' && devParam('snapFace', search) === 'keep') return { waterPicture: v, snapFace: 'keep' };
+  if (v === 'face') {
+    const snapFace = devParam('snapFace', search);
+    if (snapFace === 'keep' || snapFace === 'coil') return { waterPicture: v, snapFace };
+  }
   return v === 'on' || v === 'quick' || v === 'tall' || v === 'plan' || v === 'face' || v === 'faceBounded' ? { waterPicture: v } : {};
 }
 

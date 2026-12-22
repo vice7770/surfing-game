@@ -1961,7 +1961,9 @@ describe('PhysicalMode', () => {
       expect(config().snapFace).toBeUndefined();
       vi.stubGlobal('location', { search: '?rider=new&waterPicture=face&snapFace=keep' });
       expect(config()).toMatchObject({ waterPicture: 'face', snapFace: 'keep' });
-      for (const search of ['?snapFace=keep', '?waterPicture=face&snapFace=on', '?waterPicture=plan&snapFace=keep', '?waterPicture=faceBounded&snapFace=keep']) {
+      vi.stubGlobal('location', { search: '?rider=new&waterPicture=face&snapFace=coil' });
+      expect(config()).toMatchObject({ waterPicture: 'face', snapFace: 'coil' });
+      for (const search of ['?snapFace=coil', '?waterPicture=plan&snapFace=coil', '?waterPicture=face&snapFace=Coil', '?snapFace=keep', '?waterPicture=face&snapFace=on', '?waterPicture=plan&snapFace=keep', '?waterPicture=faceBounded&snapFace=keep']) {
         expect(waterPictureSwitch(search).snapFace, search).toBeUndefined();
       }
       const room = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
