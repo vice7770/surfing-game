@@ -36,7 +36,7 @@ def replay(name, drives, actions, *, seed=12, mode='keep', reuse=False):
     tag = name+str(seed)
     plan = b/'logs'/(tag+'.plan')
     arms = plan.with_suffix('.arms')
-    inputs = [dict(a, legs=[[0,1],[6,1]]) for a in actions]
+    inputs = [dict(a, legs=a.get('compress', [[0,1],[6,1]])) for a in actions]
     assert actions[:3] == BUTTONS and len({a['id'] for a in actions}) == len(actions)
     if reuse:
         assert json.loads(arms.read_text()) == inputs
