@@ -1,6 +1,6 @@
 # Cross-machine pickup, 2026-11-24
 
-*Claude coordinator (Opus 5.5), surfer and wave tracks.*
+*Claude coordinator (Opus 5.6 since 2026-12-22, Opus 5.5 before), surfer and wave tracks.*
 - This page succeeds the [2026-11-20 pickup](2026-11-20-cross-machine-pickup.md).
 - Every commit named below was verified on the remote on 2026-11-24 at about 18:15 UTC.
 - Three merges since then, all into main (below): the Wave Pool's Thrown lip and the lip's look round 1 (2026-12-02), and the

@@ -447,6 +447,11 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      of 188) and the cost (a two-second hold stalls sooner, the pump 33 instead of 36 of 268, two of the 70 fastest Crouch turns
      thrown, the bar red for under a tenth of a second).
    - **What it doesn't settle:** main (not asked), and the press of the back foot, which is in the build but switched off.
+27. **The orchestration runs on Opus 5.6** (2026-12-22, about 22:36 UTC, direct in the orchestration's session).
+   - **The owner's words:** "can you make the orchestration change the model to opus 5.6 instead of 5.5 I guess everything else can stay the same".
+   - **What it settles:** CLAUDE.md names Opus 5.6 for the coordinator and for the commit trailer. Helpers sent out on `opus` get Opus 5.6 by
+     themselves (checked the same evening: one reported `claude-opus-5-6`). Reports and orders signed by Opus 5.5 stay as they were written.
+   - **What stays the same:** the efforts, Fable for the hardest wave and surfer work (18 and 19), and Sonnet for clip reads.
 
 ## Surfer track — where it actually is
 

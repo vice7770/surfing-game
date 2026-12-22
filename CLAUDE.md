@@ -4,10 +4,10 @@ When Vicente asks Claude to coordinate surfer or wave work, the lead advises, br
 
 ## Dispatch
 
-- Run the Claude coordinator on Opus 5.5 at max effort when configured. Dispatch physics builders and the [water-physics advisor](.claude/agents/water-physics.md) on `opus`. State the effort and the reason in each brief. Use low for mechanical documentation or merges, medium for a specified one-file change, high for diagnosis or an implementation with open causes, and xhigh or max for a hard root-cause investigation.
+- Run the Claude coordinator on Opus 5.6 at max effort when configured. Dispatch physics builders and the [water-physics advisor](.claude/agents/water-physics.md) on `opus`. State the effort and the reason in each brief. Use low for mechanical documentation or merges, medium for a specified one-file change, high for diagnosis or an implementation with open causes, and xhigh or max for a hard root-cause investigation.
 - Keep one builder per active track. Surfer and wave builders can work concurrently when Vicente has opened both tracks. Give each its own worktree and branch. Queue further builds within that track. An independent Codex review can proceed alongside the builder.
 - Delegate footage reads using the [surf-video-read skill](.claude/skills/surf-video-read/SKILL.md), which calls for `sonnet` at its default effort. Let independent readers record their observations before comparing interpretations. Delegate HTML, diagrams and other presentation work to a low-effort or cheaper agent. The coordinator decides which claims the evidence supports.
-- Brief each builder with the owner’s question, the starting branch and revision, the permitted scope, and the evidence to return. Claude-authored commits carry the project’s `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` trailer when authored with that model.
+- Brief each builder with the owner’s question, the starting branch and revision, the permitted scope, and the evidence to return. Claude-authored commits carry the project’s `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>` trailer when authored with that model.
 
 ## Review and handoff
 
