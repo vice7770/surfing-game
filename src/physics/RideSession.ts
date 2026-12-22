@@ -326,8 +326,8 @@ export interface RideSessionOptions {
   bothHeld?: 'deeper';
   /** The balance that knows the water (`AttachedRiderOptions.waterPicture`) — the `?waterPicture` dev switch. */
   waterPicture?: 'on' | 'quick' | 'tall' | 'plan' | 'face' | 'faceBounded';
-  /** Keep face balance through Snap. 'coil' also leads with the shoulders on a steep release. */
-  snapFace?: 'keep' | 'coil';
+  /** Keep face balance through Snap. 'coil' adds a shoulder lead. 'catch' also trims the loaded exit. */
+  snapFace?: 'keep' | 'coil' | 'catch';
   /** The slower rise after the pop-up (`AttachedRiderOptions.standRise`) — the `?standRise` dev switch. */
   standRise?: 'slow' | 'gentle';
   /** The knees let go with Compress (`AttachedRiderOptions.kneeEnd`) — the `?kneeEnd` dev switch. */

@@ -8,6 +8,7 @@ import { bankLedger } from './bankLedger';
 import { WATER } from './hullForces';
 import { RIDER_LEG } from './legSpring';
 import { BackFootPress } from './backFootPress';
+import { SnapCatch } from './snapCatch';
 import { SnapCoil } from './snapCoil';
 import { WaterPictureController } from './waterPicture';
 import { WOBBLE } from './wobbleKnobs';
@@ -2325,8 +2326,8 @@ export interface AttachedRiderOptions {
    * muscles and every bound are unchanged. Opt-in, off by default, pinned off for online rooms; the new rider only.
    */
   waterPicture?: 'on' | 'quick' | 'tall' | 'plan' | 'face' | 'faceBounded';
-  /** Keep face balance through Snap. 'coil' also leads with the shoulders on a steep release. */
-  snapFace?: 'keep' | 'coil';
+  /** Keep face balance through Snap. 'coil' adds a shoulder lead. 'catch' also trims the loaded exit. */
+  snapFace?: 'keep' | 'coil' | 'catch';
   /**
    * **A slower rise after the pop-up** (`?standRise=slow|gentle`; `docs/research/stability/water-picture/BRIEF-4.md`, part B, and `BRIEF-5.md`, part B; the owner's
    * "the surfer stands 1 second in the board, falls down"): the body rises from the landing crouch to the riding stance over
@@ -3300,6 +3301,7 @@ export class AttachedRider {
   /** `waterPicture`: the same controller as `predictor`, told before each tick whether a stance is held, and Snap; undefined by default. */
   private readonly waterBalance?: WaterPictureController;
   private readonly snapCoil?: SnapCoil;
+  private readonly snapCatch?: SnapCatch;
   /** A step has ended since the balance last started afresh, so that `contact` is this ride's own. */
   private pressedSince = false;
   private readonly leanPace: number;
@@ -3841,8 +3843,12 @@ export class AttachedRider {
       for (const [name, on] of Object.entries({ turnGains: turnWeights, pushAnkle: tuning, turnAim: entry, turnFirst: this.turnFirstMode, slipAim, slipShare: calm })) {
         if (on) throw new Error(`waterPicture: the balance has ${name} on`);
       }
-      this.waterBalance = new WaterPictureController(weights, options.balance?.turn ?? 'tan', options.waterPicture, this.legDampShare, options.snapFace === 'coil' ? 'keep' : options.snapFace);
-      if (options.waterPicture === 'face' && options.snapFace === 'coil') this.snapCoil = new SnapCoil();
+      const coil = options.snapFace === 'coil' || options.snapFace === 'catch';
+      this.waterBalance = new WaterPictureController(weights, options.balance?.turn ?? 'tan', options.waterPicture, this.legDampShare, (coil || options.snapFace === 'keep') ? 'keep' : undefined);
+      if (options.waterPicture === 'face' && coil) {
+        this.snapCoil = new SnapCoil();
+        if (options.snapFace === 'catch') this.snapCatch = new SnapCatch();
+      }
       this.waterBalance.presses = this.press !== undefined;
     }
     this.predictor = this.waterBalance ? this.waterBalance
@@ -4765,6 +4771,12 @@ export class AttachedRider {
       const stands = this.phase === 'standing' && this.pressedSince;
       this.waterBalance.pressPlace = stands ? centreOfPressure.x : 0;
       this.waterBalance.pressPush = stands ? Math.hypot(force.x, force.y, force.z) / (this.mass * WATER.gravity) : 1;
+      if (this.snapCatch) {
+        const ready = stands && this.upright && this.inContact && this.planing && this.compress >= 0.5 &&
+          this.snapping === 0 && this.trim === 0 && Number.isNaN(this.rotate);
+        this.snapCatch.step(dt, Math.abs(this.steer) > STEER_DEADBAND ? this.steer : 0,
+          this.bank.angle, this.waterBalance.pressPush, ready);
+      }
     }
     // Step 3.3i: the ankle's ledger is per step, as the board's roll ledger is (`BoardBody.step`).
     if (AttachedRider.ankleLedger) for (const key of Object.keys(this.ankle) as (keyof AttachedRider['ankle'])[]) this.ankle[key] = 0;
@@ -5506,8 +5518,14 @@ export class AttachedRider {
           this.twistBody.angle * Math.sign(this.steer) < TWIST_BODY_RANGE &&
           Number.isNaN(this.rotate) && Number.isNaN(this.predictor.held[1]);
         coil = this.snapCoil.tick(this.snapping, this.steer, this.waterUp.y, this.bank.angle, supported, turn);
-        if (coil !== undefined) this.predictor.held[1] = coil;
+        if (coil !== undefined) {
+          this.predictor.held[1] = coil;
+          this.snapCatch?.arm(coil);
+        }
       }
+      const follow = this.snapCatch?.twist;
+      const plannedTwist = this.predictor.planned[1];
+      if (follow) this.predictor.planned[1] += follow;
       const u = this.turnFirstMode !== undefined
         ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, firstOn && this.turnFirstMode === 'on' ? -(HAND_BEND * this.handBend * HOLD_BANK) : -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn,
           { active: firstOn, felt: -this.feltLean, tilt: -this.tiltAsked, railCap: this.railCap })
@@ -5515,6 +5533,7 @@ export class AttachedRider {
         // Step 3.6w: the stick held past its deadband, read by the controller only under `CalmTurn.slipEnd`.
         ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn, undefined, Math.abs(this.steer) > STEER_DEADBAND)
         : this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold);
+      if (follow) this.predictor.planned[1] = plannedTwist;
       if (coil !== undefined) this.predictor.held[1] = Number.NaN;
       // Step 3.6z (`flows`): on the stick's first tick past the deadband, the planner chooses from the library on what the
       // controller had on this tick. A plan's parts are all 0 at τ = 0, so latched now it rides exactly as 3.6x's hook
@@ -6559,6 +6578,7 @@ export class AttachedRider {
   private resetBalance(): void {
     this.predictor.reset();
     this.snapCoil?.reset();
+    this.snapCatch?.reset();
     this.pressedSince = false;
     this.controlDue = 0;
     this.heldAnkleRaw = 0;
@@ -8373,8 +8393,9 @@ export class AttachedRider {
     const free = this.freeBody;
     this.copTarget.x = 0;
     // Standing, W/S set the pressure the rider holds along the board (TRIM_PRESSURE); landing and lying, the middle.
+    const requestedTrim = this.snapCatch?.forward ? 1 : this.trim;
     this.copTarget.z = this.upright && this.phase === 'standing'
-      ? (Math.max(-1, Math.min(1, this.trim)) * TRIM_PRESSURE * (this.feet.front - this.feet.rear)) / 2 : 0;
+      ? (Math.max(-1, Math.min(1, requestedTrim)) * TRIM_PRESSURE * (this.feet.front - this.feet.rear)) / 2 : 0;
     // Snap: the pressure onto the back foot, over the fins (SNAP_PRESSURE), held closer (SNAP_FREEDOM).
     const snap = this.snapping;
     // Snap's rail change (`snapCross: 'on'`): the weight waits until the body is over the board.

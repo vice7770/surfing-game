@@ -669,8 +669,8 @@ export interface SurfZoneConfig {
    * `face`: as `plan`, and it knows how a sloping face pushes the body back up (`BRIEF-6.md`, part A).
    */
   waterPicture?: 'on' | 'quick' | 'tall' | 'plan' | 'face' | 'faceBounded';
-  /** Keep face balance through Snap. 'coil' also leads with the shoulders on a steep release. */
-  snapFace?: 'keep' | 'coil';
+  /** Keep face balance through Snap. 'coil' adds a shoulder lead. 'catch' also trims the loaded exit. */
+  snapFace?: 'keep' | 'coil' | 'catch';
   /**
    * `RideSessionOptions.standRise` (`docs/research/stability/water-picture/BRIEF-4.md`): after the pop-up the surfer rises to the riding stance over
    * 1.2 s instead of 0.8, in the physics and in the drawing (`gentle`: pushing up first and then easing into it, `BRIEF-5.md`). The `?standRise` dev switch, opt-in, to ride; online rooms pin it off.

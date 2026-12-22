@@ -1543,6 +1543,7 @@ describe('the rider with the switch', () => {
       const keep = ride({ ...opts, snapFace: 'keep' }, input).frames;
       // A loaded turn on level water cannot arm a steep release.
       expect(ride({ ...opts, snapFace: 'coil' }, input).frames).toEqual(keep);
+      expect(ride({ ...opts, snapFace: 'catch' }, input).frames).toEqual(keep);
       expect(stock.length).toBeGreaterThan(45);
       expect(keep.slice(0, 45)).toEqual(stock.slice(0, 45));
       if (waterPicture === 'face') expect(keep).not.toEqual(stock);
