@@ -2108,8 +2108,9 @@ export function bothHeldSwitch(search?: string): { bothHeld?: 'deeper' } {
  * body back up, so a turn back toward the foam starts sooner (`BRIEF-6.md`, part A). `faceBounded` limits the tilt sample used by that model to ±0.35 rad. Only these values, as written; anything else (absent,
  * empty, another case, `off`), today's balance. Nothing on the default rider.
  */
-export function waterPictureSwitch(search?: string): { waterPicture?: 'on' | 'quick' | 'tall' | 'plan' | 'face' | 'faceBounded' } {
+export function waterPictureSwitch(search?: string): Pick<SurfZoneConfig, 'waterPicture' | 'snapFace'> {
   const v = devParam('waterPicture', search)?.trim();
+  if (v === 'face' && devParam('snapFace', search) === 'keep') return { waterPicture: v, snapFace: 'keep' };
   return v === 'on' || v === 'quick' || v === 'tall' || v === 'plan' || v === 'face' || v === 'faceBounded' ? { waterPicture: v } : {};
 }
 

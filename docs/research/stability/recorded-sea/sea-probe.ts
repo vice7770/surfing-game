@@ -2059,7 +2059,7 @@ const RIDER_KEYS = [
   // The felt-lean round (header, 2): both stances held, the deeper counts; the balance's last surprise carried forward.
   'bothHeld', 'feltLean',
   // The water picture's switches (`../water-picture/`, orders 1 to 8), the quicker lean into a turn (`?leanIn=quick`), and the pump's (`claude/pump-water`). A game without one of them never sees it.
-  'waterPicture', 'standRise', 'kneeEnd', 'balanceKnees', 'legPace', 'comeUp', 'leanIn', 'backFoot', 'dipEnd',
+  'waterPicture', 'snapFace', 'standRise', 'kneeEnd', 'balanceKnees', 'legPace', 'comeUp', 'leanIn', 'backFoot', 'dipEnd',
 ] as const;
 /**
  * Round B, amendment A4 (header): the stick a `:lg` ride sends. `own` is its plain drive's stick for this step. The reads

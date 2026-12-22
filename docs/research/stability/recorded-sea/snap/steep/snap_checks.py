@@ -11,10 +11,9 @@ def keep_face():
     # Keep the Snap countdown for the knees. Omit only the two multipliers
     # reducing the water controller's share in WaterPictureController.tick.
     text = (b/'bin/snap.mjs').read_text()
-    for before, after in [('w *= this.besideSnap();', 'this.besideSnap();'),
-                          ('this.round * (1 - this.carve) * this.inside', 'this.round * this.inside')]:
-        assert text.count(before)==1, before
-        text = text.replace(before,after)
+    before = 'const besideSnap = this.besideSnap();'
+    assert text.count(before)==1, before
+    text = text.replace(before, 'this.besideSnap(); const besideSnap = 1;')
     (b/'bin/keep.mjs').write_text(text)
 
 

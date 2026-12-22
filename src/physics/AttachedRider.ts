@@ -2324,6 +2324,8 @@ export interface AttachedRiderOptions {
    * muscles and every bound are unchanged. Opt-in, off by default, pinned off for online rooms; the new rider only.
    */
   waterPicture?: 'on' | 'quick' | 'tall' | 'plan' | 'face' | 'faceBounded';
+  /** Keep face balance through Snap with the opt-in waterPicture=face setting. */
+  snapFace?: 'keep';
   /**
    * **A slower rise after the pop-up** (`?standRise=slow|gentle`; `docs/research/stability/water-picture/BRIEF-4.md`, part B, and `BRIEF-5.md`, part B; the owner's
    * "the surfer stands 1 second in the board, falls down"): the body rises from the landing crouch to the riding stance over
@@ -3837,7 +3839,7 @@ export class AttachedRider {
       for (const [name, on] of Object.entries({ turnGains: turnWeights, pushAnkle: tuning, turnAim: entry, turnFirst: this.turnFirstMode, slipAim, slipShare: calm })) {
         if (on) throw new Error(`waterPicture: the balance has ${name} on`);
       }
-      this.waterBalance = new WaterPictureController(weights, options.balance?.turn ?? 'tan', options.waterPicture, this.legDampShare);
+      this.waterBalance = new WaterPictureController(weights, options.balance?.turn ?? 'tan', options.waterPicture, this.legDampShare, options.snapFace);
       this.waterBalance.presses = this.press !== undefined;
     }
     this.predictor = this.waterBalance ? this.waterBalance

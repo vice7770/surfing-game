@@ -317,6 +317,32 @@ describe('the two balances side by side', () => {
     expect(share(c, 11, 20, 0.5)).toBeCloseTo(1 / 30, 12);
   });
 
+  it('keeps the normal face contribution through Snap without changing knee timing or slow straight riding', () => {
+    for (const [speed, depth, lean, expected] of [[11, .3, 0, 1], [11, 0, 20, 1], [9, .3, 0, .5], [5, .3, 0, 0]]) {
+      const current = new WaterPictureController(WEIGHTS, 'tan', 'face');
+      const keep = new WaterPictureController(WEIGHTS, 'tan', 'face', 0, 'keep');
+      const reference = new WaterPictureController(WEIGHTS, 'tan', 'face');
+      // Allow the initial 1 s turn allowance and 0.5 s fade to expire first.
+      for (let i = 0; i < 150; i++) {
+        const snap = i >= 100 && i < 115 ? 1 : 0;
+        const input = { sense: new Array(9).fill(0), speed, depth, bank: deg(lean), twist: 0, rail: 0, held: depth > 0 };
+        run(current, [{ ...input, snap }]);
+        const actual = run(keep, [{ ...input, snap }]);
+        expect(actual).toEqual(run(reference, [input]));
+        expect(keep.share).toBe(reference.share);
+        expect(keep.snapLeft).toBe(current.snapLeft);
+        if (snap) {
+          expect(current.share).toBe(0);
+          expect(keep.snapLeft).toBe(1);
+          expect(keep.share).toBeCloseTo(expected, 12);
+        }
+      }
+      expect(keep.snapLeft).toBe(0);
+    }
+    const plan = new WaterPictureController(WEIGHTS, 'tan', 'plan', 0, 'keep');
+    expect(share(plan, 11, 20, 1)).toBe(0);
+  });
+
   it("send today's command untouched while Snap is held", () => {
     const c = new WaterPictureController(WEIGHTS, 'tan', 'on');
     const list = ticks(120).map((k) => ({ ...k, snap: 1 }));
@@ -1506,6 +1532,19 @@ describe('the rider with the switch', () => {
       for (const [given, now] of seen) expect(given).toBe(now);
       // From the first tick on: the normal is this substep's, not the last step's.
       expect(seen[0][0] / deg(1)).toBeCloseTo(right, 1);
+    }
+  });
+
+  it('leaves the physical ride identical until RB and changes the turn only with face balance', () => {
+    const input = (t: number) => ({ compress: 1, snap: t >= 0.75 && t < 1 ? 1 : 0 });
+    for (const waterPicture of ['face', 'plan', undefined] as const) {
+      const opts = { ...HIS, waterPicture };
+      const stock = ride(opts, input).frames;
+      const keep = ride({ ...opts, snapFace: 'keep' }, input).frames;
+      expect(stock.length).toBeGreaterThan(45);
+      expect(keep.slice(0, 45)).toEqual(stock.slice(0, 45));
+      if (waterPicture === 'face') expect(keep).not.toEqual(stock);
+      else expect(keep).toEqual(stock);
     }
   });
 

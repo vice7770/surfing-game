@@ -21,6 +21,7 @@
  * Two things take the water's share down again:
  * - **Snap** is ridden by today's balance. It is an action, the board tilted and swung round with the legs, and no law was fitted to
  *   it. Today's has the command as soon as Snap goes in, and the water's comes back over SNAP_BACK once it is let go.
+ *   The solo test `?waterPicture=face&snapFace=keep` keeps the ordinary depth and turning shares through Snap.
  * - **Riding straight**, today's balance has the command under STRAIGHT_FROM m/s and the water's from STRAIGHT_FULL: the water's
  *   leans 1 to 4 degrees there, which a slow board can't hold. A surfer counts as turning from the stand on and at any lean
  *   over TURN_FROM degrees, until STRAIGHT_AFTER s without one, and then less and less over STRAIGHT_OVER s.
@@ -933,7 +934,7 @@ export class WaterPictureController extends PredictiveController {
   private down = false;
   /** What is left of Snap, 0–1. */
   private carve = 0;
-  /** What Snap has of the command on the last tick, 0–1: today's balance's part, all in Snap and gone SNAP_BACK after it (read by `balanceKnees: 'off'`). */
+  /** Snap's contribution to knee travel, 0–1. Decays over SNAP_BACK even with snapFace=keep. */
   get snapLeft(): number { return this.carve; }
   /** The speed through the water, followed, m/s; NaN before the first tick. */
   private pace = Number.NaN;
@@ -953,7 +954,7 @@ export class WaterPictureController extends PredictiveController {
   /**
    * `weights` are today's balance's own (`undefined` for the default), `value` the switch's, and `legDamp` the braced legs' damping share when the rider has one (`DesignWeights.twistLegDamp`).
    */
-  constructor(weights: DesignWeights | undefined, turn: 'linear' | 'tan', private readonly value: 'on' | 'quick' | 'tall' | 'plan' | 'face' | 'faceBounded', legDamp = 0) {
+  constructor(weights: DesignWeights | undefined, turn: 'linear' | 'tan', private readonly value: 'on' | 'quick' | 'tall' | 'plan' | 'face' | 'faceBounded', legDamp = 0, private readonly snapFace?: 'keep') {
     super(weights, turn);
     const own = weights ?? DEFAULT_WEIGHTS;
     for (const k of NOT_WITH) if (own[k]) throw new Error(`waterPicture: the balance has ${k} on`);
@@ -980,7 +981,9 @@ export class WaterPictureController extends PredictiveController {
   /** What Snap leaves of the water's share on this tick, 0–1. */
   private besideSnap(): number {
     this.carve = Math.max(this.snapping, this.carve - CONTROL_STEP / SNAP_BACK);
-    return 1 - this.carve;
+    // Keep the normal Snap countdown for knee travel even when the face
+    // planner continues to balance the rider through the press and release.
+    return this.value === 'face' && this.snapFace === 'keep' ? 1 : 1 - this.carve;
   }
   /** How far the surfer is turning now, 0–1, at a lean asked, rad: by that or by his own lean, the larger. It reads the last tick's forecast. */
   private turningNow(bankAsked: number): number {
@@ -994,13 +997,13 @@ export class WaterPictureController extends PredictiveController {
     this.turning = this.still < STRAIGHT_AFTER ? Math.max(this.turning, now) : Math.max(this.turning - CONTROL_STEP / STRAIGHT_OVER, now);
     return this.turning + (1 - this.turning) * part(this.pace, STRAIGHT_FROM, STRAIGHT_FULL);
   }
-  /** `tall`: the share in a turn whatever the depth, at a lean asked, rad, and `turningNow`. After the other two, whose `carve` and `pace` it reads. */
-  private inTurn(bankAsked: number, now: number): number {
+  /** `tall`: the share in a turn whatever the depth, at a lean asked, rad, and `turningNow`. Uses the same Snap multiplier as the depth-based share. */
+  private inTurn(bankAsked: number, now: number, besideSnap: number): number {
     const go = this.round > 0 ? now : part(Math.abs(bankAsked) * DEG, TURN_FROM, TURN_FULL);
     this.quiet = go > 0 ? 0 : this.quiet + CONTROL_STEP;
     this.round = this.quiet < STRAIGHT_AFTER ? Math.max(this.round, go) : Math.max(this.round - CONTROL_STEP / STRAIGHT_OVER, go);
     this.inside = this.round === 0 ? 0 : Math.max(this.inside, part(this.pace, TALL_FROM, TALL_FULL));
-    return this.round * (1 - this.carve) * this.inside;
+    return this.round * besideSnap * this.inside;
   }
 
   /**
@@ -1040,10 +1043,11 @@ export class WaterPictureController extends PredictiveController {
     if (this.stanceHeld) this.down = true;
     else if (depth < SHARE_FROM) this.down = false;
     let w = this.down ? waterShare(depth) : 0;
-    w *= this.besideSnap();
+    const besideSnap = this.besideSnap();
+    w *= besideSnap;
     const now = this.turningNow(bankAsked);
     w *= this.besideStraight(speed, now);
-    if (this.value === 'tall' || this.planner) w = Math.max(w, this.inTurn(bankAsked, now));
+    if (this.value === 'tall' || this.planner) w = Math.max(w, this.inTurn(bankAsked, now, besideSnap));
     this.share = w;
     super.tick(sense, speed, depth, bankAsked, twistAsked, limits, rail);
     const { water, planner } = this;

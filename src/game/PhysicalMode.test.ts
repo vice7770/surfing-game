@@ -1958,9 +1958,16 @@ describe('PhysicalMode', () => {
       expect(config().waterPicture).toBe('quick');
       vi.stubGlobal('location', { search: '?rider=new&waterPicture=face' });
       expect(config().waterPicture).toBe('face');
+      expect(config().snapFace).toBeUndefined();
+      vi.stubGlobal('location', { search: '?rider=new&waterPicture=face&snapFace=keep' });
+      expect(config()).toMatchObject({ waterPicture: 'face', snapFace: 'keep' });
+      for (const search of ['?snapFace=keep', '?waterPicture=face&snapFace=on', '?waterPicture=plan&snapFace=keep', '?waterPicture=faceBounded&snapFace=keep']) {
+        expect(waterPictureSwitch(search).snapFace, search).toBeUndefined();
+      }
       const room = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
       const pinned = room.slice(room.indexOf('const overrides: Partial<SurfZoneConfig> = {'));
       expect(pinned.slice(0, pinned.indexOf('\n    };'))).toMatch(/\bwaterPicture: undefined\b/);
+      expect(pinned.slice(0, pinned.indexOf('\n    };'))).toMatch(/\bsnapFace: undefined\b/);
       vi.stubGlobal('location', { search: '' });
       expect(config().waterPicture).toBeUndefined();
     } finally {
