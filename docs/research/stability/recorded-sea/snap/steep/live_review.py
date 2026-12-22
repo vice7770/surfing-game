@@ -6,17 +6,22 @@ from collections import Counter
 
 from lineup import GRID
 from lineup_review import check_csv, rounded
-from live_snap import TRANSFER, transfer_arms, variants
+from live_snap import BUTTONS, GAME, TRANSFER, transfer_arms, variants
 from readers import verify
 from wave import here, records, script, source
 
 
-def collect(stage, seed, waves, drives, actions):
-    path = source(stage+str(seed), seed, 'stock', 'steep')
+def collect(stage, seed, waves, drives, actions, *, side='stock'):
+    path = source(stage+str(seed), seed, side, 'steep')
+    config, = records(path, 'control')
+    opts = config['riderOptions']
+    assert opts.get('snapFace') == ('keep' if side == 'keep' else None)
+    assert opts['waterPicture'] == 'face' and opts.get('backFoot') is None
     done, = records(path, 'done')
     info, = records(path, 'sea')
     assert done['waves'] == max(waves) and info['seed'] == seed
-    assert info['spread'] == (150 if stage == 'channel' else 600)
+    legacy = stage == 'channel' or (stage == 'game' and seed == 6)
+    assert info['spread'] == (150 if legacy else 600)
     def by(kind, fields):
         rows = list(records(path, kind))
         result = {tuple(r[k] for k in fields): r for r in rows}
@@ -52,6 +57,22 @@ def collect(stage, seed, waves, drives, actions):
     assert not sites and not rides
 
 
+def game_pairs(seed, wave, drives):
+    # Both versions start prone in separate sessions with their own URL
+    # options. Require the no-button trajectories to match to the final step.
+    def trial(side):
+        return collect('game', seed, [wave], drives, BUTTONS, side=side)
+    for old, new in zip(trial('stock'), trial('keep'), strict=True):
+        candidate = new.pop('rides')
+        baseline = old.pop('rides')
+        assert old == new and len(baseline) == len(candidate)
+        if baseline:
+            assert baseline[0] == candidate[0]
+            baseline = [baseline[0], baseline[1], dict(candidate[1], id='face'),
+                        baseline[2], dict(candidate[2], id='face37')]
+        yield dict(old, rides=baseline)
+
+
 def collect_all():
     drives = [(c, g) for c in GRID for g in GRID[c]]
     for seed in (4, 6, 11):
@@ -59,6 +80,11 @@ def collect_all():
     for seed, selected in TRANSFER.items():
         yield from collect('transfer', seed, [3], selected, transfer_arms())
     yield from collect('channel', 6, [2], [(.2, t) for t in (54, 55, 56)], variants())
+    wide = [(t, g) for t in (0, .2, .5) for g in (44, 50, 52, 55, 60)]
+    for seed in (7, 8, 12, 13):
+        yield from collect('wider', seed, range(1, 5), wide, transfer_arms())
+    for seed, (wave, drives) in GAME.items():
+        yield from game_pairs(seed, wave, drives)
 
 
 def report(groups):
@@ -67,6 +93,8 @@ def report(groups):
                    if g['seed'] == 6 and g['climb'] == .2 for r in g['rides']}
     matches = 0
     aligned = {}
+    diagnostics = {}
+    repeated = 0
     for g in groups:
         meta = {k: v for k, v in g.items() if k not in ('site','rides')}
         site = g['site'] or {}
@@ -80,6 +108,16 @@ def report(groups):
             assert len(g['rides'][:2]) == len(old['rides'])
             for prev, now in zip(old['rides'], g['rides']):
                 assert dict(now, support=[x[:17] for x in now['support']]) == prev
+        if g['stage'] in ('channel', 'wider'):
+            diagnostics[key] = g
+        if g['stage'] == 'game' and key in diagnostics:
+            previous = diagnostics[key]
+            assert previous['site'] == g['site']
+            for r in g['rides']:
+                other = next((p for p in previous['rides'] if p['id'] == r['id']), None)
+                if other is not None:
+                    assert r == other, (key, r['id'])
+                    repeated += 1
         if not g['rides']:
             yield rounded(meta)
             continue
@@ -121,6 +159,9 @@ def report(groups):
                     out.update(v33=s[33][17], omega33=s[33][18])
             yield rounded(meta | out)
     assert matches == 9, matches
+    if any(g['stage'] == 'game' for g in groups):
+        # Four arms for each of the three historical entries, five on the new water.
+        assert repeated == 17, repeated
 
 
 if __name__ == '__main__':
@@ -137,6 +178,6 @@ if __name__ == '__main__':
     cols = list(dict.fromkeys(k for row in results for k in row))
     check_csv('live-turns.csv', [{k:r.get(k) for k in cols} for r in results])
     print('Placements and drives', Counter((g['stage'],g['seed']) for g in groups))
-    print('Matched parent copies',sum(bool(g['rides']) for g in groups))
-    print('Full-exit controls',Counter(r['seed'] for r in results if r.get('eligible') and r['arm']=='tick80' and r['stage']=='aligned'))
+    print('Matched parent copies', sum((2 if g['stage']=='game' else 1) for g in groups if g['rides']))
+    print('Full-exit controls',Counter((r['stage'], r['seed']) for r in results if r.get('eligible') and r['arm']=='tick80'))
     print('Snaps',sum(bool(r.get('snap')) for r in results))

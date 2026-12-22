@@ -2,7 +2,11 @@
 
 18 December 2026 · branch `codex/snap` · tested gameplay from `bbf8ee1ab`. The controller layout is included in that revision. This study changes only the offline bench. No new gameplay switch, extra steering assistance, weaker fins or relaxed falls.
 
-## Current follow-up
+## 22 December · Ready for a balance playtest
+
+[Open the seed 12 comparison and results](LIVE.md#play-the-comparison). The new `snapFace=keep` option preserves face balance while RB is held and released. It improved the exit on two selected current approaches but no trial met the full Snap score. The earlier recommendations below refer to the prior builds.
+
+## 19 December follow-up
 
 [Continuous trim and the repeated RB comparison](CONTINUITY.md) · [Canyon alignment, rear foam and performance](CANYON.md). The earlier reports below describe the archived water and bench. Use `30c36dfa7` to rebuild those historical trials.
 

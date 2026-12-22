@@ -16,7 +16,7 @@ def variants():
             dict(tap, id='face', keepFace=True), pulse(37, 15)]
 
 
-def launch(name, seed, waves, drives, actions, *, legacy=False, scout=True):
+def launch(name, seed, waves, drives, actions, *, legacy=False, paired=False):
     tag = name + str(seed)
     arms = b/'logs'/(tag+'.arms')
     plan = b/'logs'/(tag+'.plan')
@@ -25,12 +25,15 @@ def launch(name, seed, waves, drives, actions, *, legacy=False, scout=True):
     surf = ','.join(drives)
     play = press.replace('&backFoot=press', '')
     query = extra if legacy else extra.replace('&canyonSwell=legacy', '')
+    opts = 'stock/steep='+play+'&pol=press&only=U@1,16'
+    if paired:
+        opts += ';keep/steep='+play+'&snapFace=keep&pol=press&only=U@1,16'
     run(tag, seed, bundle='live-snap', RIDE_SEA='', LENS_FROM='', LENS_CHECK='',
         LAST_WAVE=str(max(waves)), SELECT_WAVES=json.dumps(waves),
-        EXPECT_SPREAD='150' if legacy else '600', FORK='on' if scout else 'off',
+        EXPECT_SPREAD='150' if legacy else '600', FORK='on',
         SURF=surf, SCRIPTS=job[4]+',hisway,'+surf, EXTRA=query+'&flowW=pocket',
         SLIM='on', PLAN=str(plan), PRESS=str(arms), AFTER_ORDER='5.1',
-        VARIANTS='stock/steep='+play+'&pol=press&only=U@1,16')
+        VARIANTS=opts)
 
 
 # Revisit the third placement on each current sea. Seed 4 includes every
@@ -46,12 +49,26 @@ def transfer_arms():
             dict(pulse(37,15),id='face37',keepFace=True)]
 
 
+# Only ordinary button inputs. Each game configuration goes through the
+# normal address parser before the prone paddle. Include nearby approaches.
+GAME = {
+    12: (4, [(.2, g) for g in range(42, 49)] + [(.1, 44), (.3, 44)]),
+    6: (2, [(.2, g) for g in (54, 55, 56)]),
+}
+BUTTONS = [pulse(0, 0), pulse(25, 15), pulse(37, 15)]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('stage', choices=['aligned', 'channel', 'transfer', 'wider'])
+    parser.add_argument('stage', choices=['aligned', 'channel', 'transfer', 'wider', 'game'])
     parser.add_argument('seeds', type=int, nargs='*')
     args = parser.parse_args()
-    if args.stage == 'channel':
+    if args.stage == 'game':
+        for seed in args.seeds or GAME:
+            wave, drives = GAME[seed]
+            launch('game', seed, [wave], [script(t,g,'R') for t,g in drives],
+                   BUTTONS, legacy=seed==6, paired=True)
+    elif args.stage == 'channel':
         launch('channel', 6, [2], [script(.2, a, 'R') for a in (54, 55, 56)], variants(), legacy=True)
     elif args.stage == 'wider':
         drives = [script(t,g,'R') for t in (0,.2,.5) for g in (44,50,52,55,60)]

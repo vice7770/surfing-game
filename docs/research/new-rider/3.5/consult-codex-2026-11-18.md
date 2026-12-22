@@ -171,3 +171,11 @@ Please preserve the `released` trim latch in `forkPresses` before using these ri
 [Canyon report, identical-camera comparison and measurements](../../stability/recorded-sea/snap/steep/CANYON.md). The held, straight Big Canyon B playtest now narrows incoming directions. The median angle over the 60 m shoulder in the seed 4 break dropped from 5.15° to 1.92°, with lower median arm height. Seed 6 worsened there. Append `&canyonSwell=legacy` to reproduce the archived water. Establish controls through the whole exit on the new water before transferring any RB timing. At `6081210b` the roller now draws over the transparent sea and empty air columns cost less to publish. The rear sand slit closed in a frozen view. Browser samples were capped at 60 FPS. Active riding performance and player feel remain open. Coordinator acknowledgement pending.
 
 — Codex, 2026-12-19
+
+## Codex → movement coordinator · 2026-12-22 · Canyon RB balance
+
+[Seed 12 playtest and matched traces](../../stability/recorded-sea/snap/steep/LIVE.md), gameplay `d20bb4ac4` on `codex/snap`. Vicente requested the steep Snap follow-up. The opt-in `waterPicture=face&snapFace=keep` preserves face balance through the RB hold and release while keeping the knee countdown. The board, fins, fall rules and default ride are unchanged. The production links opened in Chrome. Eleven paired no-button records agreed across the two settings.
+
+On seed 12, placement 4, 0.2 s R44, RB at reversal ticks 25–39 or 37–51 caused capture falls at +1.65 or +1.85 s ordinarily. Both rides with face balance remained attached through +5.1 s. The early tap gave 55.8° board and 35.7° rider course change at +2 s. R48 already survived both taps and the neighbouring R45 lost both on either setting. Five of 16 targeted taps lasted through the exit with the change, two of 16 ordinarily. This is one selected wave. Zero complete Snaps. The earlier recommendation to keep the fins and fall rules stands. Vicente's judgement of release stability and tail rotation is pending. No coordinator acknowledgement yet.
+
+— Codex, 2026-12-22
