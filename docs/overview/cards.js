@@ -3,14 +3,14 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T14:46:00+01:00',
+  updated: '2026-12-23T15:01:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick from your picture. In your game it can\u2019t be done yet. The wave is too flat: the board points 15\u00b0 up at most, in your picture about 80\u00b0. The turn at the top is about three times too slow.',
-      now: 'Our surfer is being tried on a test wave as steep as the one in your picture. The first rides end in falls, but on that wave the surfer also falls where it is as gentle as today. So the test has to be put right first.',
-      next: 'The answer with pictures. Then the surfer gets what is missing.',
+      now: 'The test is put right: on a gentle test wave our surfer now rides as in your game. The same rides are being tried on a wave as steep as the one in your picture.',
+      next: 'The answer with pictures, about 15:45. Then the surfer gets what is missing.',
       crew: [
         { does: 'Rides our surfer on a very steep test wave', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -21,18 +21,17 @@ window.LINEUP = {
       crew: [
         { does: 'Designs the sea floor, the reef and the steep part', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'human-movement', area: 'Movement', state: 'you', agents: 2, title: 'A surfer who moves like the ones in your videos',
+    { id: 'human-movement', area: 'Movement', state: 'you', agents: 1, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
-      need: 'Yes or no in the chat: do the hands and arms in the new pictures look right?',
-      now: 'New hands and arms for three movements: going down, the turn to the toe side and the turn to the heel side. The film of them is being made. Next is the turn at the top of the wave, from your picture.',
+      need: 'Yes or no in the chat: do the hands and arms look right in the new film?',
+      now: 'The film of three movements is in the chat: going down, the turn to the toe side and the turn to the heel side. The turn at the top from your picture is drawn too, so far on a made-up ride. Standing up is next.',
       result: 'Eleven movements from your videos are traced, joint by joint, hands included.',
       crew: [
         { does: 'Builds the movements in the game', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'Makes the film', model: 'Sonnet 5.6', effort: 'default' },
       ] },
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 3, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'Where the wave breaks hard, the new foam already looks like real white water. Where it breaks gently there is too little: the engine counts only about a quarter of the energy the wave loses. That is being put right.',
+      now: 'There was too little foam because the engine saw only a quarter to a third of the energy a breaking wave loses. The cause is found and the correction is being built. Then there is three to six times more foam.',
       next: 'A film of one Canyon wave with the new foam beside today\u2019s foam. There you choose between a thin and a thicker one.',
       crew: [
         { does: 'Checks how much foam a wave must make', model: 'Opus 5.6', effort: 'high' },
