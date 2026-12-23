@@ -8,7 +8,7 @@ import {
 } from 'three';
 import { FOAM_PACKED, foamPilePars, foamWaterPars } from '../scene/foamLive/foamFill';
 import { FoamMotion, type FoamFilling, type FoamForces } from '../scene/foamLive/foamMotion';
-import { FOAM_LIVE_HEIGHT, FOAM_LIVE_PLACES, FOAM_LIVE_WIDTH, FOAM_STEP, foamPasses, foamPiecePars } from '../scene/foamLive/foamState';
+import { FOAM_LIVE_HEIGHT, FOAM_LIVE_PLACES, FOAM_LIVE_WIDTH, FOAM_STEP, foamPasses, foamPiecePars, foamTarget } from '../scene/foamLive/foamState';
 import { FOAM_WAVES, FoamWave, FoamWaveFront } from './foamLiveWave';
 
 const query = new URLSearchParams(location.search);
@@ -20,6 +20,8 @@ const VIEWS: Record<string, View> = {
   side: { name: 'side', eye: [14, 1.7, 0.8], to: [0, 0.6, 0.8], fov: 26, cut: 99 },
   cut: { name: 'cut', eye: [14, 1.7, 0.8], to: [0, 0.6, 0.8], fov: 26, cut: 0.2 },
   slant: { name: 'slant', eye: [8.5, 3.4, 10.5], to: [0, 0.3, 0.8], fov: 34, cut: 99 },
+  strip: { name: 'strip', eye: [14, 1.9, 0.9], to: [0, 1.0, 0.9], fov: 11.5, cut: 0.2 },
+  sidestrip: { name: 'sidestrip', eye: [14, 2.2, 0.9], to: [0, 0.9, 0.9], fov: 11.5, cut: 99 },
   ahead: { name: 'ahead', eye: [1.2, 1.9, 11], to: [0, 0.4, 0.8], fov: 34, cut: 99 },
 };
 
@@ -94,7 +96,7 @@ void main() {
   float layer = foamLayerAt( mid.xz );
   float under = dot( pileHere, vec4( 1.0 ) ) - foamPileUnder( pileHere, layer, over );
   vec2 leans = vec2( TOP( vec2( 0.15, 0.0 ) ) - TOP( vec2( - 0.15, 0.0 ) ), TOP( vec2( 0.0, 0.15 ) ) - TOP( vec2( 0.0, - 0.15 ) ) ) / 0.3 + slope;
-  vec3 pile = normalize( vec3( - leans.x, 1.0, - leans.y ) + 0.5 * n );
+  vec3 pile = normalize( vec3( - leans.x, 1.0, - leans.y ) + 0.35 * n );
   float shade = 0.0;
   for ( int i = 1; i <= 3; i ++ ) {
     vec3 q = mid + sun * 0.16 * float( i * i );
@@ -103,7 +105,7 @@ void main() {
     shade += clamp( ( dot( there, vec4( 1.0 ) ) - ( q.y - foamWaterAt( q.xz, lean ).x ) ) / 0.15, 0.0, 1.0 );
   }
   float sky = exp( - under / 0.2 );
-  float light = 0.08 + sky * ( 0.3 + 0.2 * pile.y ) + 0.8 * exp( - 0.9 * shade ) * max( 0.0, dot( pile, sun ) );
+  float light = 0.05 + sky * ( 0.2 + 0.14 * pile.y ) + 0.62 * exp( - 0.9 * shade ) * max( 0.0, dot( pile, sun ) );
   vec3 c = vec3( 0.95, 0.98, 1.0 );
   if ( paint == 1 ) {
     // Against the pace: red runs ahead of the wave, blue stays behind it.
@@ -327,32 +329,44 @@ function bilinear(wave: FoamWave, z: number): number {
 }
 
 /** Wait until the card has done all it was given. */
-function settle(): void {
+/** Wait until the card has done all that `target` waits for: reading one of its pixels back needs the drawing before it. */
+function settle(target: WebGLRenderTarget): void {
   const gl = renderer.getContext() as WebGL2RenderingContext;
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  renderer.setRenderTarget(target);
+  gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, new Float32Array(4));
+  renderer.setRenderTarget(null);
 }
 
-/** The time of each pass on the card, ms: many of the same in a row, against the clock. */
-function time(lane = lanes[0], many = 300): Record<string, number> {
+/**
+ * The time of each pass on the card, ms: `many` of the same in a row, against the clock. `least` of five tries, because the
+ * machine is shared. Between two of the same a one-pixel target is cleared: without that the card sees many full pictures in
+ * one go, each hiding the last, and works out only the last. `whole` is a full step, all passes in their order.
+ */
+function time(lane = lanes[0], many = 100): Record<string, number> {
   const { motion } = lane;
   const { passes, targets } = motion.parts;
-  const clock = (run: () => void) => {
-    settle();
-    const from = performance.now();
-    run();
-    const asked = performance.now() - from;
-    settle();
-    return [(performance.now() - from) / many, asked / many];
+  const between = foamTarget(1, 1, 1);
+  const clock = (target: () => WebGLRenderTarget, run: () => void) => {
+    let best = Infinity, asked = Infinity;
+    for (let go = 0; go < 5; go += 1) {
+      settle(target());
+      const from = performance.now();
+      run();
+      asked = Math.min(asked, performance.now() - from);
+      settle(target());
+      best = Math.min(best, performance.now() - from);
+    }
+    return [best / many, asked / many];
   };
   const out: Record<string, number> = {};
   const points: Record<string, number> = { count: 2 * FOAM_LIVE_PLACES, map: 24 * lane.front.rows };
   for (const [name, pass] of Object.entries(passes)) {
     const how = { points: points[name], clear: name in points };
-    out[name] = clock(() => foamPasses(renderer, () => { for (let i = 0; i < many; i += 1) pass.draw(renderer, targets[name] as WebGLRenderTarget, how); }))[0];
+    out[name] = clock(() => targets[name] as WebGLRenderTarget, () => foamPasses(renderer, () => { for (let i = 0; i < many; i += 1) { renderer.setRenderTarget(between); renderer.clear(); pass.draw(renderer, targets[name] as WebGLRenderTarget, how); } }))[0];
   }
   const eye = { x: 5, y: 3, z: lane.wave.crest + 8 };
-  [out.whole, out.askedOnProcessor] = clock(() => { for (let i = 0; i < many; i += 1) motion.step(renderer, lane.wave.time, NOTHING, 0, eye, { x: 0, z: lane.wave.crest - 3 }); });
+  [out.whole, out.askedOnProcessor] = clock(() => motion.state.present, () => { for (let i = 0; i < many; i += 1) motion.step(renderer, lane.wave.time, NOTHING, 0, eye, { x: 0, z: lane.wave.crest - 3 }); });
+  between.dispose();
   for (const name of Object.keys(out)) out[name] = Number(out[name].toFixed(3));
   return out;
 }

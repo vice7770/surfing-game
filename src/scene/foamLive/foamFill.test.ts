@@ -51,11 +51,12 @@ describe('the pile\'s grid', () => {
     });
   });
 
-  it('gives the look the two functions the order names, and asks for no more than two textures', () => {
+  it('gives the look the three functions the order names, and asks for no more than three textures', () => {
     expect(foamPilePars).toMatch(/vec4 foamPileAt\( vec2 \w+ \)/);
     expect(foamPilePars).toMatch(/float foamLayerAt\( vec2 \w+ \)/);
-    expect(foamPilePars.match(/uniform sampler2D/g)).toHaveLength(2);
-    expect((foamPilePars + foamRowsPars + foamWaterPars).match(/uniform sampler2D/g)!.length).toBeLessThanOrEqual(5);
+    expect(foamPilePars).toMatch(/vec3 foamSpeedAt\( vec2 \w+ \)/);
+    expect(foamPilePars.match(/uniform sampler2D/g)).toHaveLength(3);
+    expect((foamPilePars + foamRowsPars + foamWaterPars).match(/uniform sampler2D/g)!.length).toBeLessThanOrEqual(6);
   });
 });
 

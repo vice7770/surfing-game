@@ -96,11 +96,13 @@ vec2 foamPileTile( int level ) { return vec2( float( level & 1 ), float( level >
  * - \`vec4 foamPileAt( vec2 xz )\`: the loose foam in each of the four layers, lowest first, m3 on a square metre (so: metres).
  *   Their sum is how high the foam stands over the water; the fourth also holds all that lies higher.
  * - \`float foamLayerAt( vec2 xz )\`: how thick a layer is there, m.
+ * - \`vec3 foamSpeedAt( vec2 xz )\`: the foam's mean speed there, m/s over the ground (x, up, z); 0 where there is none.
  * - \`float foamPileUnder( vec4 pile, float layer, float over )\`: how much of it lies below a height over the water.
  */
 export const foamPilePars = /* glsl */ `
 uniform sampler2D foamPile;
 uniform sampler2D foamMap;
+uniform sampler2D foamHeap;
 ${LEVELS}
 vec4 foamPileAt( vec2 xz ) {
   vec2 cell;
@@ -114,6 +116,13 @@ float foamLayerAt( vec2 xz ) {
   vec2 cell;
   int level = foamPileLevel( xz, cell );
   return level == ${FOAM_PILE_LEVELS} ? ${FOAM_LAYER_ELSEWHERE} : foamLayerOf( textureLod( foamMap, ( foamPileTile( level ) + cell ) / ( 2.0 * ${N} ), 0.0 ) );
+}
+vec3 foamSpeedAt( vec2 xz ) {
+  vec2 cell;
+  int level = foamPileLevel( xz, cell );
+  if ( level == ${FOAM_PILE_LEVELS} ) return vec3( 0.0 );
+  vec4 heap = textureLod( foamHeap, ( foamPileTile( level ) + cell ) / ( 2.0 * ${N} ), 0.0 );
+  return heap.xyz / max( heap.w, 1e-3 );
 }
 float foamPileUnder( vec4 pile, float layer, float over ) {
   return dot( pile, clamp( vec4( over / layer ) - vec4( 0.0, 1.0, 2.0, 3.0 ), 0.0, 1.0 ) );
@@ -278,24 +287,34 @@ uniform sampler2D foamMap;
 ${LEVELS}
 ${ROW_PARS}
 ${LAYER_OF}
-out vec4 pile;
+layout( location = 0 ) out vec4 pile;
+/** All the foam in the cell (w, m) and what it carries along: its speed times w. */
+layout( location = 1 ) out vec4 heap;
 void main() {
   ivec2 at = ivec2( gl_FragCoord.xy );
   ivec2 tile = at / ${FOAM_PILE_CELLS};
   ivec2 cell = at - tile * ${FOAM_PILE_CELLS};
   int level = tile.x + 2 * tile.y;
+  float layer = foamLayerOf( texelFetch( foamMap, at, 0 ) );
   float row[ ${ROWS} ];
-  for ( int k = 0; k < ${ROWS}; k ++ ) row[ k ] = ROW_TALL[ k ] * texelFetch( foamRows, ivec2( level, k ) * ${FOAM_PILE_CELLS} + cell, 0 ).w;
-  pile = vec4( row[ 0 ] + row[ 1 ], row[ 2 ] + row[ 3 ], row[ 4 ], row[ 5 ] + row[ 6 ] + row[ 7 ] ) * foamLayerOf( texelFetch( foamMap, at, 0 ) );
+  heap = vec4( 0.0 );
+  for ( int k = 0; k < ${ROWS}; k ++ ) {
+    vec4 there = layer * ROW_TALL[ k ] * texelFetch( foamRows, ivec2( level, k ) * ${FOAM_PILE_CELLS} + cell, 0 );
+    row[ k ] = there.w;
+    heap += there;
+  }
+  pile = vec4( row[ 0 ] + row[ 1 ], row[ 2 ] + row[ 3 ], row[ 4 ], row[ 5 ] + row[ 6 ] + row[ 7 ] );
 }
 `;
 
 const SMOOTH_FRAGMENT = /* glsl */ `
 uniform sampler2D raw;
+uniform sampler2D rawHeap;
 ${LEVELS}
 ${COVERED}
-out vec4 pile;
-vec4 at( int level, ivec2 cell ) {
+layout( location = 0 ) out vec4 pile;
+layout( location = 1 ) out vec4 heap;
+vec4 at( sampler2D raw, int level, ivec2 cell ) {
   cell = clamp( cell, ivec2( 0 ), ivec2( ${FOAM_PILE_CELLS - 1} ) );
   if ( ! covered( level, cell ) ) return texelFetch( raw, ivec2( level & 1, level >> 1 ) * ${FOAM_PILE_CELLS} + cell, 0 );
   // The four finer cells that lie in this one, which hold its pieces.
@@ -308,8 +327,12 @@ void main() {
   ivec2 tile = here / ${FOAM_PILE_CELLS};
   ivec2 cell = here - tile * ${FOAM_PILE_CELLS};
   int level = tile.x + 2 * tile.y;
-  pile = vec4( 0.0 );
-  for ( int i = - 1; i <= 1; i ++ ) for ( int j = - 1; j <= 1; j ++ ) pile += float( ( 2 - abs( i ) ) * ( 2 - abs( j ) ) ) / 16.0 * at( level, cell + ivec2( i, j ) );
+  pile = heap = vec4( 0.0 );
+  for ( int i = - 1; i <= 1; i ++ ) for ( int j = - 1; j <= 1; j ++ ) {
+    float w = float( ( 2 - abs( i ) ) * ( 2 - abs( j ) ) ) / 16.0;
+    pile += w * at( raw, level, cell + ivec2( i, j ) );
+    heap += w * at( rawHeap, level, cell + ivec2( i, j ) );
+  }
 }
 `;
 
@@ -397,11 +420,11 @@ export class FoamPile {
   private readonly map = foamTarget(2 * FOAM_PILE_CELLS, 2 * FOAM_PILE_CELLS, 2, HalfFloatType, LinearFilter);
   private readonly rows = foamTarget(FOAM_PILE_LEVELS * FOAM_PILE_CELLS, ROWS * FOAM_PILE_CELLS, 1, HalfFloatType, LinearFilter);
   private readonly push = foamTarget(FOAM_PILE_LEVELS * FOAM_PILE_CELLS, ROWS * FOAM_PILE_CELLS, 1, HalfFloatType, LinearFilter);
-  private readonly raw = foamTarget(2 * FOAM_PILE_CELLS, 2 * FOAM_PILE_CELLS, 1, HalfFloatType);
-  private readonly pile = foamTarget(2 * FOAM_PILE_CELLS, 2 * FOAM_PILE_CELLS, 1, HalfFloatType, LinearFilter);
+  private readonly raw = foamTarget(2 * FOAM_PILE_CELLS, 2 * FOAM_PILE_CELLS, 2, HalfFloatType);
+  private readonly pile = foamTarget(2 * FOAM_PILE_CELLS, 2 * FOAM_PILE_CELLS, 2, HalfFloatType, LinearFilter);
   private readonly from = Array.from({ length: FOAM_PILE_LEVELS }, () => new Vector4());
   /** What `foamPilePars` needs. */
-  readonly uniforms: { foamPile: IUniform<Texture>; foamMap: IUniform<Texture>; foamPileFrom: IUniform<Vector4[]> };
+  readonly uniforms: { foamPile: IUniform<Texture>; foamMap: IUniform<Texture>; foamHeap: IUniform<Texture>; foamPileFrom: IUniform<Vector4[]> };
   /** What `foamWaterPars` needs. */
   readonly waterUniforms: { foamWater: IUniform<Texture | null>; waterGrid: IUniform<Vector4>; waterGridSize: IUniform<Vector2> };
   /** The motion's own: the rows with their speeds, the push, and where each place's front runs and how its eddies are. */
@@ -410,7 +433,7 @@ export class FoamPile {
   readonly stiff = new Vector3(40, 3, 30);
 
   constructor(state: FoamState, private readonly sea: FoamWaterUniforms, private readonly front: FoamFrontUniforms) {
-    this.uniforms = { foamPile: { value: this.pile.texture }, foamMap: { value: this.map.textures[0] }, foamPileFrom: { value: this.from } };
+    this.uniforms = { foamPile: { value: this.pile.textures[0] }, foamMap: { value: this.map.textures[0] }, foamHeap: { value: this.pile.textures[1] }, foamPileFrom: { value: this.from } };
     this.waterUniforms = { foamWater: { value: null }, waterGrid: sea.waterGrid, waterGridSize: sea.waterGridSize };
     this.inner = { foamRows: { value: this.rows.texture }, foamPush: { value: this.push.texture }, foamGoing: { value: this.map.textures[1] } };
     const { foamMap, foamPileFrom } = this.uniforms;
@@ -423,7 +446,7 @@ export class FoamPile {
       map: new FoamPass({ foamFront: front.foamFront, foamPileFrom }, MAP_FRAGMENT, { ...points(MAP_VERTEX), triangles: true }),
       count: new FoamPass({ ...state.uniforms, ...this.waterUniforms, foamMap, foamPileFrom }, COUNT_FRAGMENT, points(COUNT_VERTEX.replace('float foamLayerOf( vec4 map );', LAYER_OF))),
       pile: new FoamPass({ foamRows, foamMap, foamPileFrom }, PILE_FRAGMENT),
-      smooth: new FoamPass({ raw: { value: this.raw.texture }, foamPileFrom }, SMOOTH_FRAGMENT),
+      smooth: new FoamPass({ raw: { value: this.raw.textures[0] }, rawHeap: { value: this.raw.textures[1] }, foamPileFrom }, SMOOTH_FRAGMENT),
       push: new FoamPass({ foamRows, foamMap, foamPileFrom, foamStiff: { value: this.stiff } }, PUSH_FRAGMENT),
     };
   }
