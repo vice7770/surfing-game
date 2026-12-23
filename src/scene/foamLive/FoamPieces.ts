@@ -53,6 +53,12 @@ export const PIECES_LOOK = {
    * foam fills less than the first share of the room beside it, and not alone from the second (P).
    */
   alone: [0.03, 0.16, 0.02] as const,
+  /**
+   * In the air, so far over the foam under it, m, one that is alone is no scrap but spray: a handful of flecks that opens, its
+   * radius in m at first, by so much a second, and at most. The sheet's crumbs stand in it so many times side by side, least and
+   * most, so a fleck is one or two centimetres, and toward its rim they thin out. They are solid: the gaps let the sky through (P).
+   */
+  spray: { over: 0.12, from: 0.04, opens: 0.2, most: 0.12, times: [3, 5] },
   /** Near the eye no piece is larger, in radius, than this share of its distance: the sheet's grain is then as fine as the picture's, and none is a boulder (P). */
   spans: 0.065,
   /** How far a piece in the pile may stand out over its top, share of its radius: long ones lie, they don't stick up (P). */
@@ -138,7 +144,7 @@ ${pile.glsl}
 ${foamPiecePars}
 varying vec2 vFpIn; // in the piece, -1 to 1: along it, up from it
 flat varying vec4 vFpCell; // the middle of its cell in the sheet, its level, its relief in m
-flat varying vec2 vFpNext; // how far it has gone over into the more torn form, a row down in the sheet, and how whole it covers
+flat varying vec3 vFpNext; // how far it has gone over into the more torn form, a row down in the sheet; how whole it covers; how many times its cell stands in it, side by side
 flat varying vec3 vFpSunA; // how much of each of the six lights the sun is, for this piece as it lies
 flat varying vec3 vFpSunB;
 flat varying vec3 vFpSkyA;
@@ -179,7 +185,7 @@ if ( fpPlace.w >= 0.0 && fpAway > ${f(L.near[0])} ) {
   if ( kind < 3.5 && radius > 0.0 ) {
     // How deep the foam is here: a large piece by itself is a heap for its own cell, but not for the next.
     float deep = dot( foamPileAt( fpPlace.xz ), vec4( 1.0 ) );
-    vec2 beside = vec2( 0.45, 0.2 );
+    vec2 beside = vec2( 0.55, 0.25 ); // farther than its own foam is counted: two of the finest cells
     vec4 aside = 0.5 * ( foamPileAt( fpPlace.xz + beside ) + foamPileAt( fpPlace.xz - beside ) );
     float thick = min( deep, dot( aside, vec4( 1.0 ) ) );
     float over = fpPlace.y - waterHeightAt( fpPlace.xz );
@@ -190,14 +196,18 @@ if ( fpPlace.w >= 0.0 && fpAway > ${f(L.near[0])} ) {
     radius = min( radius, ${f(L.spans)} * fpAway );
     // Its own number, the same all its life.
     float own = fract( fpHash( float( fpPiece ) + 0.5 ) + foamChance( fpMove ) );
+    // A lump thrown out by itself breaks up: flecks, no scrap of paper in the sky. Each goes over at its own moment.
+    bool spray = kind < 2.5 && alone > 0.3 + 0.4 * fract( own * 47.0 ) && over - deep > ${f(L.spray.over)};
+    float times = spray ? floor( mix( ${f(L.spray.times[0])}, ${f(L.spray.times[1])} + 0.99, fract( own * 29.0 ) ) ) : 1.0;
+    if ( spray ) radius = whole * ( 0.6 + 0.8 * fract( own * 61.0 ) ) * min( ${f(L.spray.from)} + ${f(L.spray.opens)} * fpPlace.w, ${f(L.spray.most)} );
     bool torn = kind < 1.5 && fract( own * 71.0 ) < ${f(L.torn)};
-    vec3 cells = fpCells( torn ? 2.0 : kind );
+    vec3 cells = fpCells( spray ? ${f(PIECE_KIND.crumb)} : torn ? ${f(PIECE_KIND.strand)} : kind );
     // Thin foam is torn foam: at the toe, in the wake, between gusts. So the mass goes over into the water's own flat foam. Old foam is torn too.
     float ragged = max( clamp( 1.0 - thick / ${f(L.thin)}, 0.0, 1.0 ), smoothstep( ${f(L.life[1])}, 1.0, lived ) );
     ragged = clamp( ragged * cells.z - 0.5 + 0.5 * ( fract( own * 37.0 ) - 0.5 ), 0.0, cells.z - 1.0 );
     float row = min( floor( ragged ), max( 0.0, cells.z - 2.0 ) );
     float cell = cells.x + min( cells.y - 1.0, floor( own * cells.y ) ) + ${f(info.cells[0])} * row;
-    vFpNext = vec2( cells.z < 1.5 ? 0.0 : smoothstep( 0.3, 0.7, ragged - row ), kind < 2.5 ? 1.0 : 0.7 );
+    vFpNext = vec3( cells.z < 1.5 ? 0.0 : smoothstep( 0.3, 0.7, ragged - row ), kind < 2.5 ? 1.0 : 0.7, times );
     // Foam is drawn out along its way: pieces that go together lie together, and the mass looks combed, not heaped.
     float turn = 6.2831853 * fract( own * 57.0 ) + ( fract( own * 83.0 ) - 0.5 ) * 2.0 * fpPlace.w;
     vec2 way = ( viewMatrix * vec4( fpMove.xyz - foamSpeedAt( fpPlace.xz ), 0.0 ) ).xy;
@@ -210,7 +220,7 @@ if ( fpPlace.w >= 0.0 && fpAway > ${f(L.near[0])} ) {
     float out_ = sqrt( mix( ${f(L.long[0])}, ${f(L.long[1])}, smoothstep( 0.5, 3.0, goes ) * fract( own * 91.0 ) ) );
     vec2 off = radius * ( corner.x * out_ * along + corner.y / out_ * vec2( - along.y, along.x ) );
     float pixels = radius * projectionMatrix[ 1 ][ 1 ] / fpAway * 0.5 * fpScreen.w;
-    float level = clamp( log2( ${f(info.pixels / 2)} / max( pixels, 0.5 ) ) - ${f(L.crisp)}, 0.0, 4.0 );
+    float level = clamp( log2( ${f(info.pixels / 2)} / max( pixels / times, 0.5 ) ) - ${f(L.crisp)}, 0.0, 4.0 );
     vFpCell = vec4( ( vec2( mod( cell, ${f(info.cells[0])} ), floor( cell / ${f(info.cells[0])} ) ) + 0.5 ) / vec2( ${f(info.cells[0])}, ${f(info.cells[1])} ), level, radius * ${f(L.relief)} );
     vFpIn.x *= flip;
     // A long one that would stick up out of the pile lies deeper in it; what flies is free.
@@ -263,7 +273,7 @@ uniform sampler2D fpSheetA;
 uniform sampler2D fpSheetB;
 varying vec2 vFpIn;
 flat varying vec4 vFpCell;
-flat varying vec2 vFpNext;
+flat varying vec3 vFpNext;
 flat varying vec3 vFpSunA;
 flat varying vec3 vFpSunB;
 flat varying vec3 vFpSkyA;
@@ -274,7 +284,9 @@ varying float vFpDry;
 `;
 
 const color = (info: PiecesInfo, L: PiecesLook) => /* glsl */ `
-vec2 fpUv = vFpCell.xy + vec2( 0.5, -0.5 ) * vFpIn / vec2( ${f(info.cells[0])}, ${f(info.cells[1])} );
+vec2 fpIn = vFpIn;
+if ( vFpNext.z > 1.0 ) fpIn = 2.0 * fract( ( 0.5 * fpIn + 0.5 ) * vFpNext.z ) - 1.0;
+vec2 fpUv = vFpCell.xy + vec2( 0.5, -0.5 ) * fpIn / vec2( ${f(info.cells[0])}, ${f(info.cells[1])} );
 vec4 fpA = textureLod( fpSheetA, fpUv, vFpCell.z );
 vec4 fpB = textureLod( fpSheetB, fpUv, vFpCell.z );
 if ( vFpNext.x > 0.0 ) {
@@ -284,7 +296,7 @@ if ( vFpNext.x > 0.0 ) {
   fpB = mix( fpB, textureLod( fpSheetB, fpOn, vFpCell.z ), vFpNext.x );
 }
 // Small in the picture its torn rim is averaged away: give it back, or far pieces are smaller than near ones.
-float fpCover = smoothstep( ${f(L.rim[0])}, ${f(L.rim[1])}, fpA.a * ( 1.0 + 0.15 * vFpCell.z ) ) * vFpNext.y;
+float fpCover = smoothstep( ${f(L.rim[0])}, ${f(L.rim[1])}, fpA.a * ( 1.0 + 0.15 * vFpCell.z ) - ( vFpNext.z > 1.0 ? smoothstep( 0.2, 1.0, dot( vFpIn, vFpIn ) ) : 0.0 ) ) * vFpNext.y;
 if ( fpCover < 0.05 ) discard;
 float fpZ = vFpLight.z + ( 2.0 * fpB.a - 1.0 ) * vFpCell.w;
 gl_FragDepth = clamp( 0.5 - 0.5 * ( vFpDepth.x + vFpDepth.y / fpZ ), 0.0, 1.0 );

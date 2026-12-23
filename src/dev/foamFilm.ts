@@ -54,6 +54,10 @@ interface FoamShot {
   looks?: Record<string, { look?: Partial<PiecesLook>; sheet?: string; under?: boolean; held?: 'still' | 'own'; pan?: number }>;
   /** The game's live foam within so many m of the first camera: how its pieces stir from one of `steps` to the next (`measureStir`). */
   stir?: number;
+  /** What the live foam has in the air, more than so many m over the water and within 40 m of the first camera: where from, how old, how fast. */
+  aloft?: number;
+  /** The drawn water's own white across the wave at these places along the beach: out to sea, height, foam, air, every metre. */
+  across?: number[];
   /** How many steps before each moment are drawn, 12 without it: the live foam (`FoamLive`) only moves in drawn steps, and needs about 300 to be itself. */
   warm?: number;
   /** A surfer put on the wave at `step`, who then holds `input`, and from `turn` s on `then`. */
@@ -286,6 +290,31 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
           await log({ stir: at, since: before.at, ...measureStir(before.place, before.move, now.place, now.move, cameras[0].camera.position, shot.stir, (at - before.at) * STEP) });
         }
         before = now;
+      }
+      if (shot.aloft && mode.liveFoam) {
+        const { place, move } = stateOf((hooks as Any).renderer, mode.liveFoam.motion.state.present);
+        const { water } = mode.rollerFront;
+        const eye = cameras[0].camera.position;
+        const flies: number[][] = [];
+        for (let n = 0; n < place.length; n += 4) {
+          if (place[n + 3] < 0 || Math.hypot(place[n] - eye.x, place[n + 2] - eye.z) > 40) continue;
+          const over = place[n + 1] - sampleCubicHeight(water.surfaceData, water.grid, place[n], place[n + 2]);
+          if (over > shot.aloft) flies.push([n / 4, place[n], place[n + 2], over, place[n + 3], move[n], move[n + 1], move[n + 2], Math.floor(move[n + 3]), 100 * 0.5 * (move[n + 3] % 1)]);
+        }
+        const spread = (c: number) => { const line = flies.map((r) => r[c]).sort((a, b) => a - b); return [0, 0.1, 0.5, 0.9, 1].map((q) => +(line[Math.floor(q * (line.length - 1))] ?? 0).toFixed(2)); };
+        await log({ step: at, aloft: flies.length, thrown: flies.filter((r) => r[0] < 16384).length, x: spread(1), over: spread(3), age: spread(4), up: spread(6), kind: spread(8), centimetres: spread(9), some: flies.filter((_, n) => n % Math.max(1, Math.floor(flies.length / 8)) === 0).map((r) => r.map((v) => +v.toFixed(2))) });
+      }
+      for (const x of shot.across ?? []) {
+        const { surfaceData, aerationData, grid } = mode.rollerFront.water;
+        const i = Math.round((x - grid.xMin) / grid.spacing);
+        const z0 = cameras[0].camera.position.z;
+        const line: number[][] = [];
+        for (let j = 0; j < grid.nz; j += 1) {
+          const z = grid.zMin + j * grid.spacing;
+          const n = j * grid.nx + i;
+          if (Math.abs(z - z0) < 45) line.push([z, surfaceData[2 * n], surfaceData[2 * n + 1], aerationData[2 * n], aerationData[2 * n + 1]].map((v) => +v.toFixed(2)));
+        }
+        await log({ step: at, across: x, grid: [grid.nx, grid.nz, grid.spacing], line });
       }
       if (mode.liveFoam) {
         const { front, fronts } = mode.liveFoam.births;
