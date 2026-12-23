@@ -385,7 +385,7 @@ export interface SurfZoneBuffers {
    * (`BAND_LOOK_FIELD`, `BAND_LOOK_STRIDE` floats per slot and column), for the roller front (drawn only); empty without it.
    */
   rollerLook: Float32Array;
-  /** The Canyon foam engine's sections (`?foamEngine=on`): `FOAM_SECTION_FIELD`, `FOAM_SECTION_STRIDE` floats each; absent without it. */
+  /** The foam engine's sections (`?foamEngine=on`, the Canyon's and the Wave Pool's tube's): `FOAM_SECTION_FIELD`, `FOAM_SECTION_STRIDE` floats each; absent without it. */
   foamSections?: Float32Array;
   foamSectionCount?: number;
   /**
@@ -1115,7 +1115,7 @@ export class SurfZoneRunner {
       roller: new Float32Array(this.simulation.rollerColumns * ROLLER_SLOTS * ROLLER_STRIDE),
       rollerCount: 0,
       rollerLook: new Float32Array(this.simulation.curl ? this.simulation.rollerColumns * ROLLER_SLOTS * BAND_LOOK_STRIDE : 0),
-      ...(this.simulation.foamEngine ? { foamSections: new Float32Array(this.simulation.foamSectionCapacity * FOAM_SECTION_STRIDE), foamSectionCount: 0 } : {}),
+      ...(this.simulation.foamSectionCapacity > 0 ? { foamSections: new Float32Array(this.simulation.foamSectionCapacity * FOAM_SECTION_STRIDE), foamSectionCount: 0 } : {}),
       curl: new Float32Array(this.simulation.curl ? CURL_CAPACITY * CURL_STRIDE : 0),
       curlCount: 0,
       pocket: new Float32Array(this.simulation.pocket ? POCKET_FLOATS : 0),

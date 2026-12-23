@@ -53,6 +53,8 @@ import { CanyonPocket } from './CanyonPocket';
 import { BAND_LOOK_STRIDE, SpillingCurl } from './SpillingCurl';
 import { BreakingPower } from './foamEngine/breakingPower';
 import { FOAM_SECTIONS, FoamSections } from './foamEngine/foamSections';
+import { ColumnSections } from './foamEngine/columnSections';
+import { TubePower } from './foamEngine/tubePower';
 import { WaveZone } from './library/WaveZone';
 import type { WaveLibrary } from './library/WaveLibrary';
 
@@ -1174,7 +1176,8 @@ export interface SurfZoneConfig {
    * The Canyon foam engine (`?foamEngine=on`, `src/wave/foamEngine`, docs/superpowers/handoffs/2026-12-21-canyon-foam-engine.md):
    * each metre of a spilling crest followed from its first white to its last lace, by the power its breaking takes out of
    * the wave. It reads the sea after each step and writes nothing the water, the board or the rider reads. Only at the
-   * Canyon with its spilling lip. Absent: nothing is followed. Online rooms pin it absent.
+   * Canyon with its spilling lip and at the Wave Pool with its peeling tube (`tubeFoam`). Absent: nothing is followed.
+   * Online rooms pin it absent.
    */
   foamEngine?: 'on';
   /**
@@ -2138,6 +2141,8 @@ export class SurfZoneSimulation {
   private readonly felt?: Float64Array;
   /** `foamEngine: 'on'`: the power each breaking crest loses, and the sections it drives; `ms`, its last step's cost. */
   readonly foamEngine?: { readonly power: BreakingPower; readonly sections: FoamSections; ms: number };
+  /** The same at the Wave Pool's peeling tube: the power of its falling lip and of the wave behind it, and the sections they drive. */
+  readonly tubeFoam?: { readonly sections: ColumnSections; ms: number };
   /** Scratch for the roller's reach across shore in the snapshot. */
   private readonly rollerExtent = { low: 0, high: 0 };
   /** Scratch for the snapshot's lens pass: each render column's lens reach across shore (`SpillingRoller.reachAt`). */
@@ -2530,6 +2535,7 @@ export class SurfZoneSimulation {
       this.poolWave = PoolWave.forPool(takeOff, config.significantHeight);
       this.solver.time = spinUp;
       this.poolWave.update(this.solver, this.breaking.strength, this.foam, this.lipImpacts, 0, this.aeration);
+      if (config.foamEngine === 'on') this.tubeFoam = { sections: new ColumnSections(new TubePower(this.poolWave, this.stillDepth)), ms: 0 };
     }
     if (start === 'spun-up') {
       while (this.spinUpLeft() > 0) this.step(this.spinUpStep());
@@ -2644,6 +2650,7 @@ export class SurfZoneSimulation {
     else this.roller?.reset();
     this.afterRoller?.reset();
     this.foamEngine?.sections.reset();
+    this.tubeFoam?.sections.reset();
     // The spilling lip keeps nothing of its own: it is rebuilt from the front and lenses taken over, as the donor's was.
     if (this.curl) {
       this.markTubeColumns();
@@ -2740,6 +2747,7 @@ export class SurfZoneSimulation {
         this.landWater(x, z, volume, vx, vy, vz, height ?? this.poolWave.height);
       }
       this.updateWhitewater(dt, start, performance.now());
+      if (this.tubeFoam) this.followTube(dt);
       return;
     }
     this.solver.step(dt);
@@ -2860,22 +2868,32 @@ export class SurfZoneSimulation {
     this.foamEngine!.ms = performance.now() - start;
   }
 
+  /** The foam engine's step at the Wave Pool's tube, after the wave's own. Reads only. */
+  private followTube(dt: number): void {
+    const start = performance.now();
+    this.tubeFoam!.sections.update(this.solver.time, dt, this.currentAt);
+    this.tubeFoam!.ms = performance.now() - start;
+  }
+
+  /** The still water's depth, m. */
+  private readonly stillDepth = (x: number, z: number): number => this.solver.restLevel - this.solver.sampleCentered(this.solver.bed, x, z);
+
   /** The water's shoreward speed at a column and z, m/s; NaN where the sand is dry (the foam engine's spent foam). */
-  private readonly surfaceCurrent = (column: number, z: number): number => {
+  private readonly surfaceCurrent = (column: number, z: number): number => this.currentAt(this.solver.xCenters[column], z);
+  private readonly currentAt = (x: number, z: number): number => {
     const { solver } = this;
-    const x = solver.xCenters[column];
     const depth = solver.sampleCentered(solver.h, x, z);
     return depth > SPENT_DEPTH ? solver.sampleCentered(solver.qz, x, z) / depth : Number.NaN;
   };
 
   /** The foam engine's sections for the page (`FoamSections.write`), how many; 0 without it. */
   writeFoamSections(into: Float32Array): number {
-    return this.foamEngine ? this.foamEngine.sections.write(into, this.solver.time) : 0;
+    return (this.foamEngine ?? this.tubeFoam)?.sections.write(into, this.solver.time) ?? 0;
   }
 
   /** The most sections a snapshot can carry: every column's crests; 0 without the foam engine. */
   get foamSectionCapacity(): number {
-    return this.foamEngine ? this.solver.nx * FOAM_SECTIONS.perColumn : 0;
+    return this.foamEngine ? this.solver.nx * FOAM_SECTIONS.perColumn : this.tubeFoam?.sections.grid.nx ?? 0;
   }
 
   /**

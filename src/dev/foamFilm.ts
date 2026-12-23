@@ -1,11 +1,11 @@
 /**
- * Dev only: the Canyon's whitewater drawn from fixed cameras at chosen steps of the bench's own sea, for the foam engine
+ * Dev only: the whitewater drawn from fixed cameras at chosen steps of the bench's own sea, for the foam engine
  * (docs/research/foam-engine): `?inpage&record&spot=canyon&foamFilm=<shot file>&receiver=...` beside the surfer film's
  * receiver. No rider is in the water. The shot file (from the receiver, `/frame/<file>`):
- * - `name`, `sea` {seed, swell}, `width`, `height`;
+ * - `name`, `sea` {seed, swell, and `spot: 'pool'` for the Wave Pool's peeling tube; the Canyon without}, `width`, `height`;
  * - `steps`: the sea's steps after its spin-up to draw at (60 a second), or `from`, `to`, `every`;
  * - `cams`: each {eye, to, fov} in world metres; with `follow` {z, step, speed} both run toward the beach with the crest
- *   that is at z at that step, at that speed;
+ *   that is at z at that step, at that speed, and with `along` also along the beach, at so many m/s of +x;
  * - `layers`: the steps (or `true`) at which each held moment is drawn again with one white off at a time.
  * Every camera draws the same held step, so the views and the layers show one moment. A row a step says the sea's time.
  */
@@ -20,7 +20,7 @@ import type { RecordingHooks } from './rideRecorder';
 interface ShotCamera { eye: [number, number, number]; to: [number, number, number]; fov: number; follow?: boolean; near?: number }
 interface FoamShot {
   name: string;
-  sea: { seed: number; swell: SwellSize };
+  sea: { seed: number; swell: SwellSize; spot?: 'pool' };
   width?: number;
   height?: number;
   steps?: number[];
@@ -28,7 +28,7 @@ interface FoamShot {
   to?: number;
   every?: number;
   cams: Record<string, ShotCamera>;
-  follow?: { z: number; step: number; speed: number };
+  follow?: { z: number; step: number; speed: number; along?: number };
   layers?: number[] | true;
   /** With the foam engine on: each moment again as `plain` (no heads), `no-tone` (the water's own white left), `no-spray`, `no-bits`, `no-grain` (the skin's own), or `weak`, `strong` (its energy times `WEAK_STRONG`, spray off) and the same with `-spray`. */
   also?: ('plain' | 'no-tone' | 'no-spray' | 'no-bits' | 'no-grain' | 'weak' | 'strong' | 'weak-spray' | 'strong-spray')[];
@@ -47,7 +47,7 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
   }
   try {
     const shot = await (await fetch(`${receiver}/frame/${new URLSearchParams(location.search).get('foamFilm')}`)).json() as FoamShot;
-    const settings = physicalSettingsFor('canyon', { swell: shot.sea.swell, tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    const settings = physicalSettingsFor(shot.sea.spot ?? 'canyon', { swell: shot.sea.swell, tide: 'mid', wind: 'calm', time: 'midday', ...(shot.sea.spot === 'pool' ? { waves: 'peeling' as const } : {}) }, { stage: 2, compute: 'cpu' });
     await hooks.start(settings, { componentCount: GPU_TIER_COMPONENTS, seed: shot.sea.seed } as Any);
     (hooks as Any).setTimeOfDay?.('midday');
     const width = shot.width ?? 1280;
@@ -94,19 +94,23 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
       const lip = mode.curlMesh?.mesh as Any;
       const label = String(at).padStart(5, '0');
       const run = shot.follow ? shot.follow.speed * (at - shot.follow.step) * STEP : 0;
+      const beside = shot.follow?.along ? shot.follow.along * (at - shot.follow.step) * STEP : 0;
       const where: Any = {};
+      let pieces: number | undefined;
       for (const { key, cam, camera } of cameras) {
         const dz = cam.follow ? run : 0;
-        camera.position.set(cam.eye[0], cam.eye[1], cam.eye[2] + dz);
-        camera.lookAt(cam.to[0], cam.to[1], cam.to[2] + dz);
+        const dx = cam.follow ? beside : 0;
+        camera.position.set(cam.eye[0] + dx, cam.eye[1], cam.eye[2] + dz);
+        camera.lookAt(cam.to[0] + dx, cam.to[1], cam.to[2] + dz);
         camera.updateMatrixWorld();
-        where[key] = { eye: camera.position.toArray().map((v) => +v.toFixed(2)), to: [cam.to[0], cam.to[1], +(cam.to[2] + dz).toFixed(2)], fov: cam.fov };
+        where[key] = { eye: camera.position.toArray().map((v) => +v.toFixed(2)), to: [+(cam.to[0] + dx).toFixed(2), cam.to[1], +(cam.to[2] + dz).toFixed(2)], fov: cam.fov };
         const draw = async (what: string, set?: () => void) => {
           // Twice: a program that has just changed compiles in the first.
           for (let n = 0; n < 2; n += 1) { set?.(); relay(camera); (hooks as Any).renderView(camera); }
           await shoot(key, what ? `${label}-${what}` : label);
         };
         await draw('');
+        pieces = head?.pieces;
         for (const what of shot.also ?? []) {
           const spray = mode.spray.mesh as Any;
           const seen = spray.visible;
@@ -140,7 +144,7 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
           if (lip) { await draw('no-lip', () => { lip.visible = false; }); lip.visible = lipSeen; }
         }
       }
-      await log({ step: at, water: hashOf(solver.h, solver.qx, solver.qz), pieces: head?.pieces, bits: head?.coat.map(({ mesh, set }: Any) => mesh.geometry.instanceCount * set.bits), solver: solver.time, sea: sim.seaTime, width, height, cams: where });
+      await log({ step: at, water: hashOf(solver.h, solver.qx, solver.qz), pieces, bits: head?.coat.map(({ mesh, set }: Any) => mesh.geometry.instanceCount * set.bits), solver: solver.time, sea: sim.seaTime, width, height, cams: where });
       await breathe();
     }
     // The texture units each program really holds (three's own with ours).
@@ -173,5 +177,5 @@ const WEAK_STRONG: Record<string, number> = { weak: 0.25, strong: 3 };
 function headPrograms(hooks: RecordingHooks): { gl: WebGL2RenderingContext; programs: { name: string; program: WebGLProgram }[] } {
   const renderer = (hooks as Any).renderer as Any;
   const all = (renderer?.info?.programs ?? []) as { cacheKey: string; program: WebGLProgram }[];
-  return { gl: renderer?.getContext(), programs: all.filter((p) => p.cacheKey.includes('breakline-foam-')).map((p) => ({ name: /breakline-foam-[a-z]+/.exec(p.cacheKey)![0], program: p.program })) };
+  return { gl: renderer?.getContext(), programs: all.filter((p) => /breakline-foam\d?-/.test(p.cacheKey)).map((p) => ({ name: /breakline-foam\d?-[a-z]+/.exec(p.cacheKey)![0], program: p.program })) };
 }

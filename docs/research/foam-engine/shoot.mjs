@@ -1,4 +1,4 @@
-// The Canyon's foam from fixed cameras (src/dev/foamFilm.ts) in a headless Chrome of its own.
+// The foam, the Canyon's or the Wave Pool's, from fixed cameras (src/dev/foamFilm.ts) in a headless Chrome of its own.
 // node shoot.mjs <shot file in shots/> <debug port> <game server> <address query file> <out folder> [extra query, "&foamEngine=on"]
 // Needs the film receiver beside it: docs/research/canyon-pocket/surfer-film/receiver.mjs (branch claude/surfer-film).
 import { spawn } from 'node:child_process'; import { readFileSync, rmSync, existsSync } from 'node:fs';
@@ -7,7 +7,8 @@ const out = `${to}/${tag}`, dir = `${to}/chrome-${tag}`, rp = Number(port) + 100
 rmSync(out, { recursive: true, force: true });
 const r = spawn('node', [`${here}receiver.mjs`, out, String(rp), `${here}shots`], { stdio: 'ignore' });
 const query = readFileSync(address, 'utf8').trim().replace(/^\?/, '').replace(/(^|&)(physical|steepRide=[^&]*)(?=&|$)/g, '').replace(/^&/, '');
-const url = `${server}/?${query}&inpage&record&foamFilm=${shot}&receiver=http://127.0.0.1:${rp}${extra}`.replace(/&spot=[^&]*/g, '').replace('&inpage', '&spot=canyon&inpage');
+const spot = JSON.parse(readFileSync(`${here}shots/${shot}`, 'utf8')).sea.spot ?? 'canyon';
+const url = `${server}/?${query}&inpage&record&foamFilm=${shot}&receiver=http://127.0.0.1:${rp}${extra}`.replace(/&spot=[^&]*/g, '').replace('&inpage', `&spot=${spot}&inpage`);
 const c = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--mute-audio', '--no-first-run', '--no-default-browser-check', `--user-data-dir=${dir}`, `--remote-debugging-port=${port}`, '--enable-gpu', '--use-angle=metal', '--enable-unsafe-webgpu', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--window-size=1280,720', url], { stdio: 'ignore' });
 const wait = (ms) => new Promise((q) => setTimeout(q, ms)); const t0 = Date.now(); let said = 0;
 for (;;) {

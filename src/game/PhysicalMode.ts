@@ -14,7 +14,7 @@ import { applyLookSwitches, lookSwitchState, lookSwitches } from '../scene/water
 import { applyBedFadeConfig, bedFadeConfig } from '../scene/water/bedFade';
 import { applyRippleKeepConfig, rippleKeepConfig } from '../scene/water/rippleKeep';
 import { bandReachConfig, foamBodyConfig } from '../scene/water/foamBody';
-import { foamEngineConfig, foamEngineGraph, foamHeadUrl } from '../scene/water/foamEngine';
+import { foamColumnWidth, foamEngineConfig, foamEngineGraph, foamHeadUrl } from '../scene/water/foamEngine';
 import { loadFoamHead } from '../scene/water/foamHeadAsset';
 import { FoamEngineMesh } from '../scene/FoamEngineMesh';
 import { FoamHeadMesh } from '../scene/FoamHeadMesh';
@@ -616,7 +616,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...foamBodyConfig(),
     // `?bandReach=lens` (with `?foamBody=band`): round G14's remembered reach taken from the crest's own lens; drawn only.
     ...bandReachConfig(),
-    // `?foamEngine=on`: the Canyon foam engine's sections (part 1: followed, and drawn as a plain diagnostic); reads the sea only.
+    // `?foamEngine=on`: the foam engine's sections, at the Canyon and in the Wave Pool's peeling tube; reads the sea only.
     ...foamEngineConfig(),
     // `?mapEdge=natural`: round G12's map limits drawn with no seam; drawn only.
     ...mapEdgeConfig(),
@@ -3219,7 +3219,7 @@ export class PhysicalMode {
       this.scene.add(this.foamEngine.group);
     }
     this.foamEngine.group.visible = this.foamEngine.shown;
-    this.foamEngine.update(snapshot.foamSections, snapshot.foamSectionCount ?? 0, this.config!.dx ?? 1, snapshot.pocket,
+    this.foamEngine.update(snapshot.foamSections, snapshot.foamSectionCount ?? 0, foamColumnWidth(this.config), snapshot.pocket,
       (x, z) => sampleSurfaceHeight(water.surfaceData, water.grid, x, z));
   }
 
@@ -3239,7 +3239,7 @@ export class PhysicalMode {
       this.foamHeadState = 'ready';
       water.foamTone = (surface, air, grid, roller, columns, column0, columnWidth) => {
         const snapshot = this.shown && water.drawnLook === 'rich' ? this.host?.snapshot : undefined;
-        head.update(snapshot ?? {}, this.config?.dx ?? 1);
+        head.update(snapshot ?? {}, foamColumnWidth(this.config));
         head.tone(surface, air, grid, roller, columns, column0, columnWidth);
       };
     }, (error: unknown) => {

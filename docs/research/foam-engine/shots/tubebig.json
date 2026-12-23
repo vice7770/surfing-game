@@ -1,0 +1,5 @@
+{"name": "tubebig", "sea": {"seed": 1, "swell": "big", "spot": "pool"}, "also": ["plain"], "steps": [748, 1182],
+ "cams": {"side": {"eye": [16.3, 1.2, -96], "to": [16.3, 0.95, -137.2], "fov": 7.5, "follow": true},
+          "wide": {"eye": [22, 3.0, -112], "to": [22, 0.6, -137.2], "fov": 24, "follow": true},
+          "in": {"eye": [2.4, 0.55, -138.3], "to": [16, 0.35, -136.6], "fov": 60, "follow": true}},
+ "follow": {"z": -137.2, "step": 1182, "speed": 5, "along": -5.5}, "quality": 0.92}
