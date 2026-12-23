@@ -3,21 +3,21 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T14:39:00+01:00',
+  updated: '2026-12-23T14:46:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick from your picture. In your game it can\u2019t be done yet. The wave is too flat: the board points 15\u00b0 up at most, in your picture about 80\u00b0. The turn at the top is about three times too slow.',
-      now: 'Our surfer is being tried on a test wave as steep as the one in your picture. That shows what the surfer can already do and what stops them.',
+      now: 'Our surfer is being tried on a test wave as steep as the one in your picture. The first rides end in falls, but on that wave the surfer also falls where it is as gentle as today. So the test has to be put right first.',
       next: 'The answer with pictures. Then the surfer gets what is missing.',
       crew: [
         { does: 'Rides our surfer on a very steep test wave', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 1, title: 'Canyon: straight waves, a very steep part, then a tube',
       what: 'Waves straight and parallel to the beach. Then a bigger reef with a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'Straight waves with the new reef are being calculated. As you said, the very steep part now comes before the tube.',
-      next: 'A picture from above with the reef in it, then a first picture of the steep part. Your game stays as it is until you say yes.',
+      now: 'The first drawing of the steep part is in the chat: about 80\u00b0 at the top, today it is about 21\u00b0. Straight waves with the new reef are being calculated.',
+      next: 'A picture from above with the reef in it. Then the steep part on the game\u2019s own sea. Your game stays as it is until you say yes.',
       crew: [
         { does: 'Designs the sea floor, the reef and the steep part', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
