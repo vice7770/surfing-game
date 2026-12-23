@@ -32,6 +32,8 @@ export const FOAM_HEAD = {
   length: 3.4,
   burst: 2.5,
   most: 1,
+  /** A landing swells to its full height over this long, s, fastest at first: it starts in the landing's own step (P). */
+  swell: 0.25,
   /** Under this height, m, a head is drawn as nothing: the surface's own foam is all there is of it. */
   least: 0.12,
 } as const;
@@ -51,7 +53,7 @@ export function headHeight(slow: number, fast: number, height: number): number {
 function heightOf(s: Float32Array, o: number): number {
   const stage = s[o + F.stage];
   if (stage === FOAM_STAGE.none || stage === FOAM_STAGE.formation || stage === FOAM_STAGE.lace || !(s[o + F.since] >= 0)) return 0;
-  return headHeight(s[o + F.body], s[o + F.fast], Math.max(0.5, s[o + F.height]));
+  return headHeight(s[o + F.body], s[o + F.fast], Math.max(0.5, s[o + F.height])) * Math.min(1, Math.sqrt((s[o + F.since] + 1 / 60) / FOAM_HEAD.swell));
 }
 
 /** The written sections by column: `first[c]` … `first[c + 1]` are the rows of world column c + `from`. */

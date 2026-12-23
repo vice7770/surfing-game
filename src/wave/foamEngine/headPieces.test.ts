@@ -34,6 +34,13 @@ describe('foam engine heads', () => {
     expect(lay(crest(20, -150.5, () => ({ stage: FOAM_STAGE.formation, body: 0, fast: 0, since: -1 })))).toHaveLength(0);
     // Landed in this step: the head is there in this step.
     expect(lay(crest(20, -150.5, () => ({ stage: FOAM_STAGE.impact, body: 0, fast: 1100, since: 0 }))).length).toBeGreaterThanOrEqual(10);
+    // It swells from there, and never by more than a third of its height in a step.
+    const tall = (since: number) => Math.max(...lay(crest(20, -150.5, () => ({ since }))).map((p) => p[10]));
+    for (let step = 1; step <= 20; step += 1) {
+      expect(tall(step / 60)).toBeGreaterThanOrEqual(tall((step - 1) / 60));
+      expect(tall(step / 60) - tall((step - 1) / 60)).toBeLessThan(tall(1) / 3);
+    }
+    expect(tall(0.25)).toBeCloseTo(tall(5), 5);
   });
 
   it('cover every metre of a crest once, meet on the same numbers, bend with it, and end where it ends', () => {

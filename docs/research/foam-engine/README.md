@@ -80,18 +80,19 @@ the old band ends under the head. Behind the crest nothing changes. It happens i
 
 ## Checked
 
-- **Landing.** All 20 landings on the test piece (steps 142 to 892) show their head in the step of the measured touchdown.
-  On the whole beach 509 of 550 do in that step or the next; the other 41 landed with too little energy to stand 12 cm tall
-  and came later or never (4). Nothing stood before its landing (`landing.ts`).
+- **Landing.** All 20 landings on the test piece (steps 142 to 892) show their head in the step of the measured touchdown; it
+  swells to its full height over a quarter of a second. On the whole beach 381 of 550 stand 12 cm tall in that step or the
+  next; the other 169 are weaker and take longer, or never do (4). Nothing stood before its landing (`landing.ts`).
 - **The surfer and the water are the same bits** with the switch on and off, at each of 961 steps, in two rides: one upright 5.2 s
   along the landing foam, then turned into it and fallen, and one fallen at 2.1 s (`ride-same.ts`).
 - **Switch off:** all 64 pictures of part 1's set (six steps, four cameras, each layer) are the same pixels as before part 2.
   In that set and in the head's own, the water's height and flows are the same bits at steps 204, 330, 426 and 606.
 - **Dry sand:** none is white at steps 846, 1000, 1120 and 1240, as the head runs up to the waterline (`shots/shore.json`).
-- **Motion:** in 160 steps no picture changes from the last by more than 1.2 times the usual (today's foam: 1.1).
+- **Motion:** in 210 steps of the low view no picture changes from the last by more than 1.17 times the usual (today's foam: 1.10).
 
 ## Known faults
 
+- The spray is thin: a few drops over the crest and a little mist at the foot, hard to see from the ride.
 - Where the head comes up out of the wake its edge can be a straight line for a metre or two, seen from above.
 - In the last metres before the sand the low heads break into flat patches.
 - Close up, some folds show small pale tears.
