@@ -3,14 +3,14 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T17:01:00+01:00',
+  updated: '2026-12-23T17:10:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick from your picture. The board can do it. Today\u2019s surfer can\u2019t yet: they don\u2019t see the wall coming and fall into it.',
-      now: 'A surfer who sees the wall a moment ahead stands the board up at almost 80\u00b0, like in your picture, and falls half a second later. At the top the water turns the board, if the surfer throws the shoulders round just before the board goes light. That is being tried now. On the Canyon\u2019s ordinary waves, seeing the wall probably changes little; the last rides on that are running.',
-      next: 'Both results, then a ride on the Canyon\u2019s new very steep part. You see a film first.',
+      now: 'At the top the water turns the board, if the surfer throws the shoulders round just before the board goes light. That is being tried now. Seeing the wall a moment ahead stands the board up at almost 80\u00b0 on the test wave. On the Canyon\u2019s ordinary waves it makes the surfer fall sooner, so it stays out of them.',
+      next: 'The answer on the quick turn. Then a ride on the Canyon\u2019s new very steep part. You see a film first.',
       result: 'Test wave as steep as in your video. Today\u2019s surfer: 0 of 4,440 rides with the board standing up. A surfer who sees the wall: 186 of 2,160. Nobody turned at the top and rode on yet.',
       crew: [
         { does: 'Works out the quick turn at the top', model: 'Opus 5.6', effort: 'xhigh' },
@@ -18,17 +18,16 @@ window.LINEUP = {
       ] },
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 2, title: 'Canyon: straight waves, a very steep part, then a tube',
       what: 'Waves straight and parallel to the beach. Then a bigger reef with a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'The straight waves and the 135 m reef run in the game\u2019s own water. The white now runs along the reef\u2019s edge in every wave of the first two seas. The very steep part is being built: beside the foam its top stands at about 75\u00b0, close to your video, but the waves are smaller (1.3 to 1.9 m).',
+      now: 'The straight waves and the 135 m reef run in the game\u2019s own water. The very steep part is drawn for the first time, and you have the picture: a wall of almost 80\u00b0 beside the foam on big days. Next it has to look right while it moves, and then a board has to ride on it.',
       next: 'A film from above in the game itself. Then a film of the steep part, then the tube. Your game stays as it is until you say yes.',
       crew: [
         { does: 'Builds the straight waves and the reef', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Builds the very steep part', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'human-movement', area: 'Movement', state: 'you', agents: 0, title: 'A surfer who moves like the ones in your videos',
+    { id: 'human-movement', area: 'Movement', state: 'done', agents: 0, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
-      now: 'In your game since today, with a row in Settings > Gameplay: \u201cMove like a real surfer\u201d. The cutback, the pump and the Snap are ready too, and you have the film.',
-      next: 'After your yes the three go into your game, under the same row.',
-      need: 'Yes or no in the chat: put the cutback, the pump and the Snap in your game too? You have the film.',
+      now: 'All of it is in your game, with a row in Settings > Gameplay: \u201cMove like a real surfer\u201d. The cutback, the pump and the Snap went in at your yes.',
+      next: 'The paddling and getting up, in a card of their own.',
       result: 'Standing up, riding along, going down and up, and turns to both sides move as in your videos, hands included. The ride itself is exactly the same: 60 rides compared, no number different.' },
     { id: 'paddling', area: 'Movement', state: 'now', agents: 2, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',

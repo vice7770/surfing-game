@@ -592,7 +592,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      picture (counted again on the build: 0 of 60 rides; with the row off 5 of 60, as before), and the drawing with the row off is the same to the bit. 1,332 tests in 110 files pass.
    - **The next three movements** are drawn: the cutback, the pump, and Snap toward the heels, plus a head that stays over the toe side (`claude/human-moves` 052ea0296). The film went to the owner at 15:18 UTC (the video's movement
      traced, today, new; each scene twice at real speed and once at a third). They are prepared on the owner's build in a local branch and checked: the drawing of the 60 rides with the row off is the same to the bit, with it on no hand
-     turns over 39° in a picture, 1,342 tests in 110 files pass. **They go into the game only at the owner's word on the film.** Said with the film: in the Snap the board stays flatter than in the video, because the ride does that, not
+     turns over 39° in a picture, 1,342 tests in 110 files pass. **In the owner's game since 16:09 UTC** (`claude/ride-look-legs` a5619759e), at their "Yes, put them in" (about 16:08 UTC, to "Put the cutback, the pump and the Snap in your game too?"). Same address, same
+     row; the main version isn't part of this yes. Said with the film: in the Snap the board stays flatter than in the video, because the ride does that, not
      the drawing; Snap toward the toes has no clip and is drawn as a deep turn.
 36. **The Canyon: straight waves, then a bigger reef with a very steep part that forms a tube** (2026-12-23, about 12:24 and 12:32 UTC, direct
     in the orchestration's session).
@@ -672,6 +673,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **Don't expect much on the Canyon's ordinary waves** (the surfer track's count, 15:40 UTC, on 177 recorded rides with the rule worked out beside them): the quick form acts before 3 of 124 balance falls, the full one before 44, and 36 of its
      40 calls back come on a board at 5 m/s or less, where the slow-board cure asks for as much already. So the quick form is dropped there, and the test adds a surfer who keeps steering back to the wave, whom that count doesn't cover. The very steep part of
      the reef is where both forms get their real test.
+   - **Closed on the Canyon's ordinary waves** (16:09 UTC, `claude/sees-wave`; Big and Medium, one sea each, eight waves, the real water 0.3 s ahead, today beside new on the same recorded water): with the full form a surfer who keeps steering falls sooner, 33 of 80 pairs shorter and 10 longer, up after five
+     seconds 22 instead of 43. With the report's stick 11 of 96 are longer and 6 shorter, but the nose is 21° less far round at 4 s: the board turns down the face, which is 3.5r's fault again. In 29 of 33 shortened rides the rule leans the surfer toward the beach by 14° and the body goes on to 70.
+     The switch isn't built. Still running: the rule at half strength, and its place without its pace, which matters for the steep part.
    - **The light moment at the lip** (15:38 UTC, aaa77a667): the fins turn the board, and the surfer's shoulders have to be thrown into the turn about a quarter of a second before the board goes light. Being tried on the test wave with the
      surfer who sees the wall, balance by the feet only.
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
