@@ -54,6 +54,11 @@ export const STEEP_CONTACT = {
   up: 0.92,
   /** The water up the wall never comes to rest: at least this share of the wave's pace. */
   least: 0.1,
+  /**
+   * The same with `halfPace`, of the half height's pace. In a wave that breaks the water mostly has too little speed to reach the top of its wall (in five
+   * real breakers in four of five pictures): there it goes nearly with the wall. The water adviser's number, 2026-12-23.
+   */
+  leastHalf: 0.17,
 } as const;
 
 /** What a point finds of the wall. */
@@ -94,6 +99,8 @@ export interface SteepTouch {
   up: number;
   pace: number;
   runs: number;
+  /** The least speed up the wall that the water has there, m/s. */
+  least: number;
   bend: number;
   /** The square of that speed as its height leaves it, m²/s²: under nothing where the water would not get so high (`up` is held over nothing). */
   energy: number;
@@ -114,7 +121,7 @@ export interface SteepTouch {
 
 export const emptyTouch = (): SteepTouch => ({
   sourceX: 0, sourceZ: 0, share: 0, moved: 0, surfaceY: 0, sourceY: 0, y: 0, z: 0, deep: 0, normalX: 0, normalY: 1, normalZ: 0, moveY: 0, moveZ: 0, square: 0,
-  flowX: 0, flowY: 0, flowZ: 0, accelX: 0, accelY: 0, accelZ: 0, buoyancy: 1, up: 0, pace: 0, runs: 0, bend: 0, energy: 0,
+  flowX: 0, flowY: 0, flowZ: 0, accelX: 0, accelY: 0, accelZ: 0, buoyancy: 1, up: 0, pace: 0, runs: 0, least: 0, bend: 0, energy: 0,
   upX: 0, upY: 0, upZ: -1, apart: 1, sourceSlopeX: 0, sourceSlopeZ: 0, sourceRate: 0, turns: false, shoulder: false,
 });
 
@@ -135,7 +142,7 @@ export function carryTouch(from: SteepTouch, dx: number, dy: number, dz: number,
   out.y = from.y + up * upY + from.moveY * dt;
   out.z = from.z + up * upZ + pace * dt;
   // As the wave sees it the water turns with the surface, and slows by what it climbs: its energy goes on, for near the top it has little speed left to lose.
-  const energy = from.energy - 2 * G * (upY * up + 0.5 * bend * up * up * ny), q = Math.sqrt(Math.max((STEEP_CONTACT.least * from.runs) ** 2, energy));
+  const energy = from.energy - 2 * G * (upY * up + 0.5 * bend * up * up * ny), q = Math.sqrt(Math.max(from.least ** 2, energy));
   const tx = (upX - turn * nx) * even, ty = (upY - turn * ny) * even, tz = (upZ - turn * nz) * even;
   // Square to it the water moves as the surface does there.
   const square = from.square + pace * (out.normalZ - nz), was = from.square - from.runs * nz, is = square - from.runs * out.normalZ;
@@ -153,7 +160,7 @@ export function carryTouch(from: SteepTouch, dx: number, dy: number, dz: number,
   out.accelY = -G * ty * ty + bends * out.normalY;
   out.accelZ = -G * ty * tz + bends * out.normalZ;
   out.buoyancy = Math.max(0, out.normalY + bends / G);
-  out.up = q; out.energy = energy; out.pace = from.pace; out.runs = from.runs; out.bend = from.bend;
+  out.up = q; out.energy = energy; out.pace = from.pace; out.runs = from.runs; out.least = from.least; out.bend = from.bend;
   out.upX = from.upX; out.upY = from.upY; out.upZ = from.upZ; out.apart = from.apart; out.sourceSlopeX = from.sourceSlopeX; out.sourceSlopeZ =
   from.sourceSlopeZ; out.sourceRate = from.sourceRate; out.turns = from.turns; out.shoulder = from.shoulder;
 }
@@ -529,6 +536,7 @@ export class SteepPatch {
     // What the water is reckoned from: that, or the travel of the wall's half height, over whose water the crest then runs at its own speed.
     const c = this.halfPace ? Math.max(3, this.rate.c) : out.pace;
     out.runs = c;
+    out.least = (this.halfPace ? C.leastHalf : C.least) * c;
     // Along the crest, in the surface (always the same way ahead of it); and up the wall, square to that.
     const along = Math.hypot(1, at.levelY, at.levelZ), ex = 1 / along, ey = at.levelY / along, ez = at.levelZ / along;
     let tx = ny * ez - nz * ey, ty = nz * ex - nx * ez, tz = nx * ey - ny * ex;
@@ -536,7 +544,7 @@ export class SteepPatch {
     // The water that comes at the foot, as the wave sees it.
     this.under.flow(x, lane.zc + lane.L, foot);
     const inX = foot.x, inZ = foot.z - c, slide = (inX * ex + inZ * ez) / Math.hypot(ex, ez);
-    const energy = inX * inX + inZ * inZ - slide * slide - 2 * G * (at.y - lane.low), q = Math.sqrt(Math.max((C.least * c) ** 2, energy));
+    const energy = inX * inX + inZ * inZ - slide * slide - 2 * G * (at.y - lane.low), q = Math.sqrt(Math.max(out.least ** 2, energy));
     out.energy = energy;
     out.up = q;
     out.upX = tx; out.upY = ty; out.upZ = tz;

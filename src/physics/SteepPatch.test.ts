@@ -88,6 +88,20 @@ describe('the steep face as a body feels it', () => {
     });
   });
 
+  it('lets water that is too slow for the top go nearly with the wall: 0.17 of the half height\'s pace, a tenth of the pace without `halfPace`', () => {
+    for (const [halfPace, least] of [[false, 0.1], [true, 0.17]] as const) {
+      const sea = new Sea(), patch = new SteepPatch(sea), t = emptyTouch(), slow = 5;
+      patch.halfPace = halfPace;
+      // A wave of 1.7 m that comes in at 5 m/s: its water gets 1.3 m up.
+      const lanes = (time: number) => { const data = sea.lanes(); for (let n = 0; n < STEEP_LANES; n += 1) data[STEEP_HEAD + n * STEEP_LANE_STRIDE] += slow * time; return data; };
+      patch.set(lanes(0), lanes(-1 / 60), 1 / 60, lanes(-STEEP_HALF_PACE), STEEP_HALF_PACE);
+      const x = FRONT - 3, z = sea.crest(x) + 0.9;
+      expect(patch.touch(x, patch.heightAt(x, z) - 0.02, z, 0, t)).toBe(true);
+      expect(t.energy).toBeLessThan((least * slow) ** 2);
+      expect(t.up).toBeCloseTo(least * slow, 4);
+    }
+  });
+
   it('leaves the sea alone where there is none of the shape, and outside its lanes', () => {
     const none = wall({ grown: 0 }), some = wall(), touch = emptyTouch();
     for (let x = -30; x < 30; x += 1.7) for (let z = -120; z < -70; z += 1.3) {
