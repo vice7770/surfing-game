@@ -42,6 +42,9 @@ The law, as the bench rides it (`AttachedRider.keepLow` on `claude/snap-try`, co
 > **Why:** the share by `riseDeep` can't go with "no jump". By the time R2 joins, the path's pose is up to 10 cm above `gentle`'s, and `riseDeep` goes from the one to the other in 0.1 s. In the owner's own pump
 > (L2 from the stand, R2 at 0.2 s) that leaves 0.08 of the weight on the feet on flat water, where today 0.72 stays. And a real press of R2 alone (a key's 0.2 s, a trigger's travel) passes through
 > "Crouch or less" and would start the path, which the ride scripts, pressing at once, never show. The numbers are in the README.
+>
+> **Changed again on 2026-12-23, on the orchestration's order, after the pump's first rides (`REGISTRATION.md`, section 8). "R2 on top gives it the new depth" no longer holds: the path knows Crouch only.** Its goal is at most Crouch's depth, and `rest` in the pose's rate counts only down to Crouch's fold.
+> What R2, Snap or a pump folds beyond that goes through the leg's own spring, as in any ride. Where the path begins with the legs already folded beyond Crouch (R2 let go over L2), that part is left out of its first height too. When it begins is as in the first correction, and without R2 the two laws are the same.
 
 - Every place that knows the rise: `AttachedRider` (`standRiseTime`, `riseGentle`, `updatePosture`, `beginTransition`, the start of a standing ride), `RideSession`, `SurfZoneSimulation`, `PhysicalMode` (`standRiseSwitch`, `riderState.riseGentle`), `scene/rig/stageBlend.ts` (the landing's drawn pose; it has no height of its own,
   so look at what is drawn when the body stays lower and say whether it needs anything), `main.ts` (the pin), `scripts/stability-ride.ts`.
