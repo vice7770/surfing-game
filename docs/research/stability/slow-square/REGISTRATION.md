@@ -72,7 +72,7 @@ Order 10 rode a control: the switch off and the stick one step (1/60 s) later. O
 
 ## 6. The law changed once more: a board that has slowed
 
-*2026-12-23, about 06:20 UTC, committed before any ride of this law was made. The change is the orchestration's: from the stand on the law does nothing until the stick was out or the speed felt was 6 m/s or more. After that it waits for a lean under 12° as before.*
+*2026-12-23, about 06:18 UTC, committed before any ride of this law was made. The change is the orchestration's: from the stand on the law does nothing until the stick was out or the speed felt was 6 m/s or more. After that it waits for a lean under 12° as before.*
 
 **What I had read by then, of the law of section 5:** Medium seas 1 and 2 against today, 27 rides to 5 s. Balance falls 11 to 10, two rides saved and **one lost: `med:s2:w5:none:right` lasts today and falls at 3.92 s.** The law had added 1.2° at most in the first 1.2 s, before the stick, and nothing after it. So M2 was missed with that law, and that is why it changed. Big sea 1 was ridden and not read. Those three seas stay as an arm of their own, `sq2`.
 
