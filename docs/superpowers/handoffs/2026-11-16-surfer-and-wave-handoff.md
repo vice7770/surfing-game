@@ -856,6 +856,13 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      Big's crest runs at 6.1 to 7.6 m/s, right for its depth; on the reef's climb up to 7.9 to 9.5 for about a second, while the middle of the face stays at 6 to 8; behind the white 5.4 to 6.3. When the white arrives there are still 2.1 to 2.8 m of water 10 m behind the crest. The advisor weighs
      both and names what is changed first; until then nothing in the wall or the reef moves.
    - **The search so far** (22:42 UTC): 2,850 rides on two kind walls, no real climb with the nose past 55° yet, the best real one 50°. The starts are widened to the water ahead of the foot (in the clips the board comes up in about 0.2 s, in the old starts in 1 to 1.6).
+   - **The water adviser's answer** (Opus 5.6, xhigh, 23:03 UTC; text `docs/research/water-physics/notes/steep-wave-pace-2026-12-23.md`, row in the consult log). Both causes are real and separate. (a) The wall's law takes the crest's own speed as the wave's travel; with the half height's travel Big
+     falls from 5.3 to about 4.5 m/s of water through the crest and Medium from 3.0 to about 2.5, and the sea does not change. (b) The reef climbs too abruptly (1:7), so for about a second the crest runs forward over its own face; 1:14 takes off another 1.0 to 1.4 on Big for 0.1 to 0.2 m of height,
+     and the wall's own gate must then read 24 m back. Both leave about 3.3 and 2.2, where real breakers of these heights have about 1.4 and 1.2. **Order:** (a) first, `?steepPace=half`, off by default, tested on the two recorded waves; (b) only after its numbers, and it changes the map, so the
+     owner is asked before it goes near their game.
+   - **The search for a real climb, first result** (23:02 UTC, the test surfer who can't fall): on Medium's own wall (2.6 m/s) 84 of 2,540 rides bring the nose past 55 degrees, 50 of them come down in front of the white. **Not the trick yet:** the board comes up along the wave with the nose at 10 to
+     15 degrees, flicks to 56 to 68 at the light crest, then slides back tail first. On the kindest wall the nose rises on the wall itself to 57 degrees but comes round slowly. A climb of the clips must do three things, counted from now on at every wall: nose past 45 degrees under three quarters of
+     the height, board within 45 degrees of its own way until the highest nose, 120 degrees round within 0.6 s of it. 24 long searches at the flows of (a), (b) and today go to the other computer (item 47).
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
@@ -1025,6 +1032,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    (`night.mjs`), its page for the owner (README: three lines to start it), the ride programs and the list `jobs.json`; it fetches the list every two minutes, so rides can be added while it runs, and it pushes each result to `claude/night-results` (`results/`, `status.json` every 20 minutes). It
    ends at nine in the morning. The first set is a control ridden here too; if it isn't the same to the letter, the rides of both computers are not mixed. First list: 48 sets, the slower legs' whole stability report (today and `legPace=rise` on the owner's build, Big and Medium seas 1 to 3, the test
    wave), its Medium rows, second turns, pump and straight rides, and four new Big seas. For this night only, unless the owner says so again.
+   - **Added at 23:03 UTC:** the 24 searches of item 38 (an hour and a half each), woven in: three of the legs' sets, then one search. 72 sets in all. The start, the fetching and the sending were tried on this machine from the pushed branch; the trial's results branch is the one the other computer
+     goes on with.
 
 ## Surfer track — where it actually is
 

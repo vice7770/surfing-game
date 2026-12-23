@@ -3,17 +3,16 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T00:00:23+01:00',
+  updated: '2026-12-24T00:04:39+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
-    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Straight up the wave, then a sharp turn at the top',
+    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'A correction: the steep turns found tonight were not the trick. The board did not climb the wall nose first, it slid up sideways and backward. Measured: our steep Big wave is too fast for its height, so its water rushes at the board near the top. Two causes are found: the steep wall’s own water law asks for too much water, and the shallow of the reef comes too late to slow the wave. An adviser says which one we change first. The best real climb so far brings the nose to 50°; the trick needs 65°.',
+      now: 'A correction: the steep turns found tonight were not the trick. The board did not climb the wall nose first, it slid up sideways and backward. Measured: our steep Big wave is too fast for its height, so its water rushes at the board near the top. Two causes are found and checked by a water adviser: the steep wall’s own water law asks for too much water, and the reef rises too abruptly, so the top of the wave runs ahead of itself. The first is being changed now. New: on Medium the board’s nose already goes up past 55° at the top, but it flicks up there and slides back. It does not climb the wall nose first yet, so I don’t call it the trick.',
       next: 'A real climb with a test surfer first, then our own surfer, until one ride also comes down the front and stays up. You get pictures of that ride.',
       crew: [
         { does: 'Looks for the best climb our surfer\u2019s body allows', model: 'Opus 5.6', effort: 'max' },
-        { does: 'Water advisor: why the steep wave runs too fast', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
 
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 2, title: 'Canyon: straight waves, a very steep part, then a tube',
