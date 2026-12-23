@@ -160,6 +160,9 @@ export class FoamBirths {
   /** Pieces thrown in all, and steps that ran out of room for them. */
   pieces = 0;
   full = 0;
+  /** How much larger than asked thrown pieces are now, so that a long line landing at once fits the step; and what they were asked for, a step. */
+  larger = 1;
+  private asked = 0;
 
   private readonly v: Float64Array;
   private readonly slotOf = new Map<number, number>();
@@ -182,7 +185,8 @@ export class FoamBirths {
     this.free.length = 0;
     for (let slot = 2 * this.capacity - 1; slot >= 0; slot -= 1) this.free.push(slot);
     this.live.fill(0);
-    this.fronts = this.paid = this.over = this.thrown = this.born = this.dry = this.pieces = this.full = 0;
+    this.larger = 1;
+    this.asked = this.fronts = this.paid = this.over = this.thrown = this.born = this.dry = this.pieces = this.full = 0;
   }
 
   /** Foam thrown and not yet born, m³. */
@@ -222,6 +226,8 @@ export class FoamBirths {
     }
     const most = Math.min(FOAM_BIRTH_CAPACITY, Math.floor(out.length / FOAM_BIRTH_STRIDE));
     let n = 0;
+    this.larger = Math.cbrt(Math.max(1, this.asked / (0.7 * most)));
+    this.asked = 0;
     for (let row = 0; row < line.count; row += 1) {
       const o = row * BREAK_LINE_STRIDE;
       const id = rows[o + F.id];
@@ -260,7 +266,7 @@ export class FoamBirths {
       this.thrown += splash + drops + spray;
       if (!(v[s + WAITS] + v[s + STREAM + WAITS] + v[s + 2 * STREAM + WAITS] > 0)) continue;
       this.state = hash(id, tick);
-      n = this.throw(k, dt, rows[o + F.ahead], rows[o + F.down], rows[o + F.forward], eye, water, out, n, most);
+      n = this.throw(k, dt, rows[o + F.ahead], rows[o + F.down], rows[o + F.forward], splash, eye, water, out, n, most);
     }
     this.leave(dt, water);
     this.pieces += n;
@@ -368,17 +374,22 @@ export class FoamBirths {
   }
 
   /** What a section throws this step, in whole pieces. */
-  private throw(k: number, dt: number, ahead: number, down: number, forward: number, eye: FoamEye, water: FoamWater, out: Float32Array, n: number, most: number): number {
+  private throw(k: number, dt: number, ahead: number, down: number, forward: number, splash: number, eye: FoamEye, water: FoamWater, out: Float32Array, n: number, most: number): number {
     const { v } = this;
     const R = FOAM_FRONT_FIELD;
     const L = FOAM_LAWS;
     const far = Math.hypot(v[k + R.x] - eye.x, eye.y, v[k + R.z] - eye.z);
-    const least = Math.min(L.most, Math.max(L.least, FOAM_BIRTHS.farther * far, FOAM_BIRTHS.pixels * eye.pixel * far));
+    const natural = Math.min(L.most, Math.max(L.least, FOAM_BIRTHS.farther * far, FOAM_BIRTHS.pixels * eye.pixel * far));
+    const least = Math.min(L.most, natural * this.larger);
     const smallest = (BALL / 8) * least ** 3;
     const height = v[k + R.height];
     // A splash's largest pieces are those of the mass it falls on, or of one a third of the crest high while there is none.
     const thick = Math.max(massOf(v[k + HOLDS], v[k + R.pace], height, v[k + R.depth], this.mass).thick, 0.15 * height);
     const largest = Math.min(L.most, Math.max(1.3 * least, L.largest * thick));
+    // The mean volume of a splash's pieces at their natural size.
+    const wide = Math.min(L.most, Math.max(1.3 * natural, L.largest * thick));
+    const mean = wide > natural ? (BALL / 8) * (2 * (wide - natural)) / (natural ** -2 - wide ** -2) : (BALL / 8) * natural ** 3;
+    this.asked += splash / mean;
     for (let stream = 0; stream < 3; stream += 1) {
       const s = k + STREAMS + stream * STREAM;
       if (!(v[s + WAITS] > 0)) continue;
