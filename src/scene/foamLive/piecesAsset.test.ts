@@ -88,8 +88,9 @@ describe('the sheet of single pieces', () => {
       const n = pieceCell(info, PIECE_KIND.clump, (form + 0.5) / count, 0);
       expect(share(n, 0, 0.25)).toBeGreaterThan(0.9);
       expect(share(n, 0.95, 1.5)).toBeLessThan(0.05);
-      // Enough of its square that some hundred a square metre close, and not so much that it is a disc.
-      expect(share(n, 0, 1.5)).toBeGreaterThan(0.3);
+      // Enough of its square that some hundred a square metre close (Blender's thinnest has 0.23, 0.27 in the mean), and not so
+      // much that it is a disc.
+      expect(share(n, 0, 1.5)).toBeGreaterThan(0.2);
       expect(share(n, 0, 1.5)).toBeLessThan(0.65);
       const old = pieceCell(info, PIECE_KIND.clump, (form + 0.5) / count, ages - 1);
       expect(share(old, 0, 1.5)).toBeLessThan(0.9 * share(n, 0, 1.5));
