@@ -387,10 +387,57 @@ export interface HeldInput {
   slope?: number;
 }
 
-/** A button or the stick moved by this much is a change; quiet for `QUIET` s, the next change is a new movement; and buttons and stick within `TOGETHER` s are one. */
+/** A button or the stick moved by this much is a change; and buttons and stick within `TOGETHER` s are one. */
 const CHANGE = 0.02;
-const QUIET = 0.12;
 const TOGETHER = 0.2;
+/**
+ * A trigger or a stick under a finger is never quite still: pressed, it is let go once it is back under `HALF` of the most it was, a
+ * trigger also `EASED` under it (R2 let go with L2 still held); and moved on from where it had rested for `QUIET` s, it is a new
+ * movement only by `STEP` or more. Less only changes the shape held.
+ */
+const QUIET = 0.12;
+const HALF = 0.5;
+const STEP = 0.2;
+const EASED = 0.3;
+class Press {
+  constructor(private readonly eased = 1) {}
+
+  kind: 'in' | 'out' = 'out';
+  /** When the movement it is in began. */
+  began = Number.NEGATIVE_INFINITY;
+  private value = 0;
+  private at = Number.NEGATIVE_INFINITY;
+  /** Where it last rested, the most it was since it was pressed, and the least since it was let go. */
+  private rest = 0;
+  private most = 0;
+  private least = 0;
+
+  start(value: number): void {
+    this.kind = value > 0 ? 'in' : 'out';
+    this.began = this.at = Number.NEGATIVE_INFINITY;
+    this.value = this.rest = this.most = this.least = value;
+  }
+
+  /** What `value` (0 to 1) at `now` begins, if anything; `over`, the stick has gone over to the other side. */
+  hear(value: number, now: number, over = false): 'in' | 'out' | undefined {
+    if (now - this.at > QUIET) this.rest = this.value;
+    this.at = now;
+    this.value = value;
+    this.most = over ? value : Math.max(this.most, value);
+    this.least = Math.min(this.least, value);
+    let begins: 'in' | 'out' | undefined;
+    if (this.kind === 'in') begins = value === 0 || value < HALF * this.most || value < this.most - this.eased ? 'out' : over || value - this.rest > STEP ? 'in' : undefined;
+    else begins = over || value - this.least > (this.least === 0 ? CHANGE : STEP) ? 'in' : this.rest - value > STEP ? 'out' : undefined;
+    if (begins) {
+      this.kind = begins;
+      this.began = now;
+      this.most = this.least = value;
+      // The rest of the same press is no new one.
+      this.rest = begins === 'in' ? 1 : 0;
+    }
+    return begins;
+  }
+}
 /** How far down each button takes the ride's body, for which way a change goes (`HumanoidRig`'s own depth: Crouch 0.6 of Compress). */
 const depthOf = (held: HeldInput) => Math.max(0.6 * held.crouch, held.compress);
 /** A turn standing tall is this much of a deep one's shape (est.: the ride leans as far, the clips' tall turns fold less). */
@@ -455,12 +502,12 @@ export class BodyMoves {
   private readonly wanted = CHANNELS.map(() => 0);
   private clock = Number.NaN;
   private readonly last: HeldInput = { stick: 0, crouch: 0, compress: 0 };
-  private stickKind: 'turn' | 'out' = 'out';
-  private stickAt = Number.NEGATIVE_INFINITY;
-  private depthKind: 'down' | 'up' = 'up';
-  private depthAt = Number.NEGATIVE_INFINITY;
-  /** The size of the turn let go. */
+  private readonly stick = new Press();
+  private readonly depth = new Press(EASED);
+  /** The size of the turn let go; and of the one held, before anything last changed at `changed`. */
   private turned = 0;
+  private full = 0;
+  private changed = Number.NEGATIVE_INFINITY;
   /** How the board lay when the body last settled (`rideAlong`). */
   private slope = 0;
   /** A movement asked for before the feet were down (`stand`). */
@@ -529,12 +576,12 @@ export class BodyMoves {
   private start(now: number, held: HeldInput, stance: StanceName): void {
     this.clock = now;
     Object.assign(this.last, held);
-    this.stickKind = held.stick === 0 ? 'out' : 'turn';
-    this.depthKind = depthOf(held) > 0 ? 'down' : 'up';
-    this.stickAt = this.depthAt = Number.NEGATIVE_INFINITY;
+    this.stick.start(Math.abs(held.stick));
+    this.depth.start(depthOf(held));
+    this.changed = Number.NEGATIVE_INFINITY;
     this.movement = 'none';
     this.since = now;
-    this.turned = 0;
+    this.turned = this.full = 0;
     this.waits = undefined;
     this.steep = held.steep ?? 0;
     this.round = 0;
@@ -546,7 +593,6 @@ export class BodyMoves {
   private hear(now: number, held: HeldInput, stance: StanceName): void {
     const { last } = this;
     const stick = Math.abs(held.stick - last.stick) > CHANGE || (held.stick === 0) !== (last.stick === 0);
-    const change = depthOf(held) - depthOf(last);
     const depth = Math.abs(held.crouch - last.crouch) > CHANGE || Math.abs(held.compress - last.compress) > CHANGE;
     if (this.waits && this.movement === 'stand' && now - this.since >= UP_AT && !stick && !depth) {
       const { waits } = this;
@@ -555,23 +601,18 @@ export class BodyMoves {
       return;
     }
     if (!stick && !depth) return;
+    if (now - this.changed > QUIET) this.full = turnSize(last);
+    this.changed = now;
     let begins: MovementName | undefined;
     if (depth) {
-      const kind = change > 0 ? 'down' : change < 0 ? 'up' : this.depthKind;
+      const heard = this.depth.hear(depthOf(held), now);
       // Within the start or the end of a turn, the buttons are part of it: the player's hands aren't together to the frame.
-      if ((kind !== this.depthKind || now - this.depthAt > QUIET) && now - this.stickAt > TOGETHER) begins = kind;
-      this.depthKind = kind;
-      this.depthAt = now;
+      if (heard && now - this.stick.began > TOGETHER) begins = heard === 'in' ? 'down' : 'up';
     }
     if (stick) {
-      const over = held.stick * last.stick < 0;
-      const kind = over || Math.abs(held.stick) > Math.abs(last.stick) ? 'turn' : 'out';
-      if (over || kind !== this.stickKind || now - this.stickAt > QUIET) {
-        begins = kind;
-        if (kind === 'out') this.turned = turnSize(last);
-      }
-      this.stickKind = kind;
-      this.stickAt = now;
+      const heard = this.stick.hear(Math.abs(held.stick), now, held.stick * last.stick < 0);
+      if (heard) begins = heard === 'in' ? 'turn' : 'out';
+      if (heard === 'out') this.turned = Math.max(this.full, turnSize(last));
     }
     Object.assign(last, held);
     // Before both feet are down a button only changes what the body stands up to; its own movement starts as they are.
@@ -611,7 +652,7 @@ export class BodyMoves {
 
   /** The part's steps to the shape wanted, in the movement under way. */
   private plan(part: BodyPart, begins: boolean): void {
-    if (this.movement === 'none') this.movement = this.stickKind === 'turn' ? 'turn' : this.depthKind;
+    if (this.movement === 'none') this.movement = this.stick.kind === 'in' ? 'turn' : this.depth.kind === 'in' ? 'down' : 'up';
     const { wanted, goals, from, movement: name } = this;
     const own = OWN[part];
     // Going nowhere new, a part keeps what it is doing.
