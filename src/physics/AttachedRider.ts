@@ -2334,7 +2334,7 @@ export interface AttachedRiderOptions {
    * that push has ended, and the legs bounced with light feet as the lean came in (steering from 0.8 s in Crouch, 12 of 42 fell before 2 s, 6 by the
    * game's own rise); so as the fold comes in, the rise goes over to the game's own law of SETTLE_TIME. Compress held while he still pushes keeps `gentleRise` to the end
    * (`riseDeep`; BRIEF-6, part C): there the old law let the feet go light just as he leaned all the way in. Opt-in, off by default, pinned off for online rooms.
-   * `low` (`docs/research/stability/low-landing/BRIEF.md`): `gentle` in everything, but once Crouch is held during the rise the body goes straight to the stance held
+   * `low` (`docs/research/stability/low-landing/BRIEF.md`): `gentle` in everything, but once Crouch is held during the rise the body goes straight to Crouch
    * instead of up to the riding stance while the legs fold (`lowRise`). Compress held without Crouch is `gentle`.
    */
   standRise?: 'slow' | 'gentle' | 'low';
@@ -2949,7 +2949,7 @@ export class AttachedRider {
   readonly riseGentle: boolean;
   /** `standRise: 'gentle'`: how far the rise keeps to `gentleRise` although the legs are folded, 0–1: as far as the stance held during the push goes past Crouch's depth; settled when the push ends. */
   private riseDeep = 0;
-  /** Once Crouch is held the body goes straight to the stance held (`standRise: 'low'`; `lowRise`). */
+  /** Once Crouch is held the body goes straight to Crouch (`standRise: 'low'`; `lowRise`). */
   private readonly landsLow: boolean;
   /** `standRise: 'low'`: the body's height over the landing crouch, m, NaN until Crouch is held, and its speed, m/s; and the pose's own height, m, and its rate, m/s. */
   private lowY = Number.NaN;
@@ -6302,10 +6302,13 @@ export class AttachedRider {
   }
 
   /**
-   * `standRise: 'low'`: the way from the landing crouch straight to the stance held. It begins once Crouch is held and is the deepest stance held, and lasts to the rise's end whatever is held
+   * `standRise: 'low'`: the way from the landing crouch straight to Crouch. It begins once Crouch is held and is the deepest stance held, and lasts to the rise's end whatever is held
    * then. The body's height over the landing crouch, `y`, goes from where it is to that of the stance held, critically damped at LOW_PACE. The pose is set so that the leg carries
    * the body along it: the leg pushes with its load less stiffness x (extension - rest) and damping x rate, so the pose goes at `y' + (k (y - rest - pose) + m y'') / c`. Following the
    * fold alone, that spring throws the body up as the fold ends. Over the last LOW_END of the rise's time what is left comes in, so the rise ends in the riding stance's pose as ever.
+   * The path knows Crouch only: its stance is at most Crouch, and it counts the legs' fold down to Crouch's. What Compress, Snap or a pump folds beyond that goes through the leg's own
+   * spring as in any ride. A path that went down with Compress still had 6 cm to go as the rise ended, and dropped the body there into the start of the turn. Let go of Compress over
+   * Crouch, the legs are still folded beyond Crouch as the path begins: that part of the height is not the path's either.
    * `rise`: from the landing crouch's middle of the body to the riding stance's, m; `asked`: the crouch or Compress held, a share of CROUCH_DEPTH; `s`: the share of the rise's time gone.
    * Gives the share of the rise and its rate, 1/s; `blend` and `rate`, `gentle`'s, until it begins; `turning`: what of `rate` came in only now, as Compress was let go over Crouch.
    */
@@ -6314,16 +6317,16 @@ export class AttachedRider {
       if (!(this.crouchShareAsked > 0) || asked > CROUCH_SHARE) return [blend, rate];
       this.lowP = rise * blend;
       this.lowR = rise * (rate - turning);
-      this.lowY = this.lowP + this.leg.extension;
+      this.lowY = this.lowP + this.leg.extension + Math.max(0, -CROUCH_SHARE * CROUCH_DEPTH - this.leg.rest);
       this.lowV = this.lowR + this.leg.rate;
     } else {
       const h = this.phaseStep;
       const snap = this.snapping;
-      const held = snap > 0 ? Math.max(asked, snap * (this.snapDrives ? this.snapLoad(snap) : this.snapDepth)) : asked;
+      const held = Math.min(CROUCH_SHARE, snap > 0 ? Math.max(asked, snap * (this.snapDrives ? this.snapLoad(snap) : this.snapDepth)) : asked);
       const a = LOW_PACE * LOW_PACE * (rise - held * CROUCH_DEPTH - this.lowY) - 2 * LOW_PACE * this.lowV;
       this.lowV += a * h;
       this.lowY += this.lowV * h;
-      this.lowR = this.lowV + (this.legStiffness * (this.lowY - this.leg.rest - this.lowP) + this.mass * a) / Math.max(1, this.legDamping);
+      this.lowR = this.lowV + (this.legStiffness * (this.lowY - Math.max(this.leg.rest, -CROUCH_SHARE * CROUCH_DEPTH) - this.lowP) + this.mass * a) / Math.max(1, this.legDamping);
       this.lowP += this.lowR * h;
     }
     const b = this.lowP / rise;

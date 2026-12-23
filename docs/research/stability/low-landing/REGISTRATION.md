@@ -66,3 +66,20 @@ stick earlier:** Crouch from 0.2 s as in the report, the stick for one second fr
 **To see how late a turn may start and still gain:** L2 held at the stand (as a trigger held through the pop-up gives it) and L2 pressed at the stand by a key (over 0.2 s), each with the stick from 0.2, 0.3, 0.5, 0.7 and 1.0 s. The same three seas, sides, arms and count.
 
 - **What I expect:** today's push is lightest 0.6 to 0.9 s after the stand, so the gain is greatest for a stick at 0.2 and 0.3 s, whose lean is on its way just then, and small at 1.0 s. Pressed by a key: in between.
+
+## 8. The law changed on 2026-12-23, on the orchestration's order, before any ride of the changed one was read
+
+**Why.** The pump missed its line (M6 a). With the stick from 1.0 s after the stand, 80 of 180 are down by 5 s today and 99 with `low`: 19 lost, none saved. The path went down with R2 at 3 per second and had 6 to 8 cm still to go when the rise ended; the last quarter of the rise then dropped the body just as the
+turn began. With the stick from 0.2 s the pump gains (84 down today, 46 with `low`), and without R2 nothing is lost that way.
+
+**What changed: the path knows Crouch only.**
+- Its goal is at most Crouch's depth, whatever R2 or Snap does.
+- The pose counts the legs' fold only down to Crouch's. What R2 folds beyond that goes through the leg's own spring, as in any ride.
+- When it begins stays as it was. One thing follows from the second point, and I added it: let go of R2 over L2, the legs are still folded beyond Crouch as the path begins, and that part of the height isn't the path's either. Counted in, it left 0.05 to 0.25 of the weight on the feet on flat water; left out, 0.76 to 0.81.
+
+**What is ridden again**
+- **Rides without R2 must be the same:** one Big sea with twelve kinds of hands (Crouch from 0.2 s, held at the stand or pressed there by a key, the stick at several delays), every field of every row equal to the first law's. Then the counts of M2, M4, M5 and of the early turns carry over.
+- **The pump's twelve rows on the three Big seas,** the new `low` beside the `off` already ridden. **The line is the one registered: no row with more than one ride in 30 more down at 5 s than `off`.**
+- **The press of the back foot and the front pump** on the three seas with the new law; their first ride with the old one was read on sea 1 (nothing lost, nothing saved).
+
+**What I expect:** without R2 equal. With the stick from 1.0 s the pump rides about as today; R2 from 0.6 s is the row to watch. With the stick from 0.2 s most of the 40 saved stay saved.

@@ -11,8 +11,9 @@ import { postureCenter, riderPose } from './riderPosture';
 /**
  * **The surfer who holds Crouch lands low and stays low** (`?standRise=low`; `docs/research/stability/low-landing/BRIEF.md`).
  *
- * `gentle` in everything until Crouch is held during the rise after the pop-up. From then on the body goes from where it is straight to the stance held, and the pose is set so that the leg
- * carries it there. What is asserted is that law, where it is not (standing tall, Compress and Snap alone, the older rider), and that the body and the push under the feet stay calm.
+ * `gentle` in everything until Crouch is held during the rise after the pop-up. From then on the body goes from where it is straight to Crouch, and the pose is set so that the leg
+ * carries it there. The path knows Crouch only: what Compress or Snap folds beyond it goes through the leg's own spring. What is asserted is that law, where it is not (standing tall, Compress and
+ * Snap alone, the older rider), and that the body and the push under the feet stay calm.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -145,12 +146,12 @@ describe('landing low (`?standRise=low`): the way to Crouch', () => {
           const rise = postureCenter(riderPose(rider.shape, 'standing', rider.stance, rider.stanceForward).parts, rider.partMasses).y - start;
           if (Number.isNaN(y)) [y, v, p, r] = [rider.lowY, rider.lowV, rider.lowP, rider.lowR];
           else {
-            // The bench's own words (`AttachedRider.keepLow` on `claude/snap-try`, with `pace` 3).
-            const held = Math.max(rider.crouchShareAsked, Math.max(0, Math.min(1, rider.compressAsked)), rider.snapping);
+            // The bench's own words (`AttachedRider.keepLow` on `claude/snap-try`, with `pace` 3), Crouch's height at the least and the legs' fold down to Crouch's.
+            const held = Math.min(CROUCH_SHARE, Math.max(rider.crouchShareAsked, Math.max(0, Math.min(1, rider.compressAsked)), rider.snapping));
             const a = 3 * 3 * (rise - held * CROUCH_DEPTH - y) - 2 * 3 * v;
             v += a * h;
             y += v * h;
-            r = v + (rider.legStiffness * (y - leg.rest - p) + mass * a) / Math.max(1, rider.legDamping);
+            r = v + (rider.legStiffness * (y - Math.max(leg.rest, -CROUCH_SHARE * CROUCH_DEPTH) - p) + mass * a) / Math.max(1, rider.legDamping);
             p += r * h;
             steps += 1;
           }
@@ -165,6 +166,27 @@ describe('landing low (`?standRise=low`): the way to Crouch', () => {
     }
   });
 
+  it('has the same path with Compress or Snap on top as without: what they fold beyond Crouch goes through the leg', () => {
+    /** The path's height and the pose's, m, on every update since it began. */
+    const path = (hands: Hands): { t: number[]; y: number[]; p: number[]; rows: Row[] } => {
+      const [t, y, p]: number[][] = [[], [], []];
+      const { rows } = ride(LOW, hands, { watch: (rider) => { if (!Number.isNaN(rider.lowY)) { t.push(rider.phaseTime); y.push(rider.lowY); p.push(rider.lowP); } } });
+      return { t, y, p, rows };
+    };
+    const alone = path(from('crouch', 0));
+    // Compress held on when Crouch is let go keeps the path at Crouch too.
+    const cases: [string, Hands][] = [['Crouch let go under Compress', both(from('crouch', 0, 0.7), from('compress', 0.3))], ['a pump by keys', both(from('crouch', 0), ramp('compress', 0.2))], ['Snap', both(from('crouch', 0), from('snap', 0.6))]];
+    for (const at of [0.2, 0.3, 0.6]) cases.push([`Compress from ${at}`, both(from('crouch', 0), from('compress', at))], [`a pump from ${at}`, both(from('crouch', 0), from('compress', at, at + 0.2))]);
+    for (const [name, hands] of cases) {
+      const { t, y, p, rows } = path(hands);
+      expect(y, name).toEqual(alone.y);
+      // The legs are at Crouch's depth sooner with Compress, so the pose is ahead by up to 3 cm on the way, and back before the rise's last quarter: nothing of Compress is left for that.
+      for (let n = 0; n < t.length; n += 1) expect(Math.abs(p[n] - alone.p[n]), `${name}, ${t[n]}`).toBeLessThan(t[n] < 0.75 * SETTLE_TIME_SLOW ? 0.03 : 0.001);
+      // The legs do fold: the body goes below Crouch.
+      if (name !== 'Snap') expect(over(rows, 0.3, (row) => row.height)[0], name).toBeLessThan(CROUCH - (name.startsWith('a pump from') ? 0.03 : 0.05));
+    }
+  });
+
   it('leaves no jump in the pose, in the height or in the speed when Crouch is pressed late, let go, or changed to Compress or Snap in the middle', () => {
     const cases: [string, Hands][] = [];
     for (const at of [0.2, 0.4, 0.6, 0.9, 1.1]) cases.push([`pressed at ${at}`, from('crouch', at)]);
@@ -173,6 +195,8 @@ describe('landing low (`?standRise=low`): the way to Crouch', () => {
     cases.push(['Compress on top at 0.2, both by keys', both(ramp('crouch', 0), ramp('compress', 0.2))], ['Compress in its place at 0.3', both(from('crouch', 0, 0.3), from('compress', 0.3))]);
     for (const at of [0.3, 0.7]) cases.push([`Compress let go at ${at}`, both(from('crouch', 0), from('compress', 0, at))], [`the pump, let go at ${at}`, both(from('crouch', 0), from('compress', 0.1, at))]);
     for (const at of [0.2, 0.6]) cases.push([`Snap on top at ${at}`, both(from('crouch', 0), from('snap', at))]);
+    // Crouch let go while Compress stays, and both let go at once, in the middle of the rise.
+    for (const at of [0.4, 0.6, 0.9, 1.1]) cases.push([`Crouch let go at ${at} under Compress`, both(from('crouch', 0, at), from('compress', 0.2))], [`both let go at ${at}`, both(from('crouch', 0, at), from('compress', 0.2, at))]);
     for (const [name, hands] of cases) {
       const { rows, places } = ride(LOW, hands);
       expect(rows.every((row) => row.all[0] === 1), name).toBe(true);
@@ -188,7 +212,14 @@ describe('landing low (`?standRise=low`): the way to Crouch', () => {
       // The body's speed changes by no more than its weight could make of it: nothing kicks it up or pulls it down, and the feet stay on the board.
       for (let n = 1; n < rows.length; n += 1) {
         expect(Math.abs(rows[n].height - rows[n - 1].height), `${name}, ${rows[n].t}`).toBeLessThan(1 * STEP);
-        expect(Math.abs(rows[n].speed - rows[n - 1].speed) / STEP / 9.81, `${name}, ${rows[n].t}`).toBeLessThan(0.9);
+      }
+      const quickest = (all: Row[]): number => Math.max(...all.slice(1).map((row, n) => Math.abs(row.speed - all[n].speed) / STEP / 9.81));
+      const most = quickest(rows);
+      // Standing up out of both stances at once takes more, today too.
+      if (most >= 0.9) {
+        expect(name).toMatch(/^both let go/);
+        expect(most, name).toBeLessThan(1.05 * quickest(ride(HIS, hands).rows));
+        expect(over(rows, 0.1, (row) => row.load)[1], name).toBeLessThan(over(ride(HIS, hands).rows, 0.1, (row) => row.load)[1]);
       }
       // Half the weight at least, but where today's own way, until Crouch is held alone, takes more off.
       const least = over(rows, 0.1, (row) => row.load)[0];
@@ -205,9 +236,11 @@ describe('landing low (`?standRise=low`): the way to Crouch', () => {
         watch: (rider) => {
           if (began < 0 && !Number.isNaN(rider.lowY)) {
             began = rider.phaseTime;
-            // The path's own height and speed on its first update, beside the body's on the leg and under the pose as they were.
+            // The path's own height and speed on its first update, beside the body's on the leg and under the pose as they were; what Compress has folded beyond Crouch isn't the path's.
             const start = postureCenter(rider.fromParts, rider.partMasses).y;
-            expect(rider.lowY + start, `${at}`).toBeCloseTo(rider.localCenter.y + rider.leg.extension, 9);
+            const beyond = Math.max(0, -CROUCH_SHARE * CROUCH_DEPTH - rider.leg.rest);
+            if (at >= 0.5) expect(beyond, `${at}`).toBeGreaterThan(0.05);
+            expect(rider.lowY + start, `${at}`).toBeCloseTo(rider.localCenter.y + rider.leg.extension + beyond, 9);
             expect(Math.abs(rider.lowV - (was + rider.leg.rate)), `${at}`).toBeLessThan(0.02);
           }
           was = rider.postureRate.y;
