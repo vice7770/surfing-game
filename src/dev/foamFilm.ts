@@ -1,7 +1,7 @@
 /**
  * Dev only: the whitewater drawn from fixed cameras at chosen steps of the bench's own sea, for the foam engine
  * (docs/research/foam-engine): `?inpage&record&spot=canyon&foamFilm=<shot file>&receiver=...` beside the surfer film's
- * receiver. No rider is in the water. The shot file (from the receiver, `/frame/<file>`):
+ * receiver. No rider is in the water, unless the shot has a `rider`. The shot file (from the receiver, `/frame/<file>`):
  * - `name`, `sea` {seed, swell, and `spot: 'pool'` for the Wave Pool's peeling tube; the Canyon without}, `width`, `height`;
  * - `steps`: the sea's steps after its spin-up to draw at (60 a second), or `from`, `to`, `every`;
  * - `cams`: each {eye, to, fov} in world metres; with `follow` {z, step, speed} both run toward the beach with the crest
@@ -26,7 +26,9 @@ import { sampleCubicHeight } from '../scene/water/cubicSurface';
 import { FOAM_SECTION_FIELD as F, FOAM_SECTION_STRIDE, FOAM_SECTIONS } from '../wave/foamEngine/foamSections';
 
 /** `near` cuts away what is nearer than this, m: a section through the crest, seen from its side. */
-interface ShotCamera { eye: [number, number, number]; to: [number, number, number]; fov: number; follow?: boolean; near?: number }
+interface ShotCamera { eye: [number, number, number]; to: [number, number, number]; fov: number; follow?: boolean; near?: number;
+  /** `eye` and `to` are metres from the surfer's board. */
+  board?: boolean }
 interface FoamShot {
   name: string;
   sea: { seed: number; swell: SwellSize; spot?: 'pool' };
@@ -52,6 +54,8 @@ interface FoamShot {
   looks?: Record<string, { look?: Partial<PiecesLook>; sheet?: string; under?: boolean }>;
   /** How many steps before each moment are drawn, 12 without it: the live foam (`FoamLive`) only moves in drawn steps, and needs about 300 to be itself. */
   warm?: number;
+  /** A surfer put on the wave at `step`, who then holds `input`, and from `turn` s on `then`. */
+  rider?: { step: number; place: Record<string, unknown>; input?: Record<string, unknown>; turn?: number; then?: Record<string, unknown> };
   /** The live foam as if the fronts lost so many times their power: a what-if, never the game. */
   power?: number;
   /** The still cloud of single pieces (`foamStillCloud`): each camera's moment again as `flat` (no head, no pieces) and by each name with these numbers of `STILL_CLOUD` and `PIECES_LOOK` (the pieces alone, the raised front off, the water under them white). */
@@ -104,6 +108,16 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
     }
     const idle = { paddle: false, popUp: false, steer: 0 };
     const mode = hooks.mode as Any;
+    // One step, or several while no surfer rides: he is put in place at his step and steered from then on.
+    const advance = (count: number) => {
+      const { rider } = shot;
+      if (!rider || step() + count <= rider.step) { hooks.mode.advance(count, idle as Any); return; }
+      for (let n = 0; n < count; n += 1) {
+        const since = (step() - rider.step) * STEP;
+        if (step() === rider.step) mode.place(rider.place);
+        hooks.mode.advance(1, { ...idle, ...(since <= 0 ? {} : rider.turn !== undefined && since >= rider.turn ? rider.then : rider.input) } as Any);
+      }
+    };
     // The heads are laid as the water uploads a snapshot: have it upload this one again, for this camera and these switches.
     const relay = (camera: PerspectiveCamera) => {
       if (!head) return;
@@ -111,6 +125,13 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
       mode.rollerFront.water.written = undefined;
     };
     const aim = ({ cam, camera }: (typeof cameras)[number], at: number) => {
+      if (cam.board) {
+        const [x, y, z] = mode.host.snapshot.board as ArrayLike<number> as number[];
+        camera.position.set(x + cam.eye[0], y + cam.eye[1], z + cam.eye[2]);
+        camera.lookAt(x + cam.to[0], y + cam.to[1], z + cam.to[2]);
+        camera.updateMatrixWorld();
+        return [x - cam.to[0], z - cam.to[2]];
+      }
       const [dx, dz] = cam.follow && shot.follow ? [(shot.follow.along ?? 0) * (at - shot.follow.step) * STEP, shot.follow.speed * (at - shot.follow.step) * STEP] : [0, 0];
       camera.position.set(cam.eye[0] + dx, cam.eye[1], cam.eye[2] + dz);
       camera.lookAt(cam.to[0] + dx, cam.to[1], cam.to[2] + dz);
@@ -141,7 +162,7 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
         // The last steps are drawn, so what the page itself carries from frame to frame (the wet sand, the current) is there.
         const left = at - step();
         const drawn = shot.warm ?? 12;
-        hooks.mode.advance(left > drawn ? Math.min(12, left - drawn) : 1, idle as Any);
+        advance(left > drawn ? Math.min(12, left - drawn) : 1);
         if (left <= drawn) { aim(cameras[0], step()); hooks.render(STEP, cameras[0].camera); }
         await breathe();
       }
@@ -417,9 +438,10 @@ function hashOf(...arrays: (Float64Array | Float32Array)[]): string {
 /** What the `weak` and `strong` pictures make of the measured energy. */
 const WEAK_STRONG: Record<string, number> = { weak: 0.25, strong: 3 };
 
-/** The compiled programs of the foam engine's own materials. */
+/** The compiled programs of the foam engine's own materials, and the water's. */
 function headPrograms(hooks: RecordingHooks): { gl: WebGL2RenderingContext; programs: { name: string; program: WebGLProgram }[] } {
   const renderer = (hooks as Any).renderer as Any;
-  const all = (renderer?.info?.programs ?? []) as { cacheKey: string; program: WebGLProgram }[];
-  return { gl: renderer?.getContext(), programs: all.filter((p) => /breakline-(foam\d?|water-surface)-/.test(p.cacheKey)).map((p) => ({ name: `${/breakline-(foam\d?-[a-z]+|water-surface-[a-z]+)/.exec(p.cacheKey)![0]}${p.cacheKey.includes('-far-') ? ' far' : ''}`, program: p.program })) };
+  const all = (renderer?.info?.programs ?? []) as { name: string; cacheKey: string; program: WebGLProgram }[];
+  const own = all.filter((p) => p.name.startsWith('foam-live')).map(({ name, program }) => ({ name, program }));
+  return { gl: renderer?.getContext(), programs: own.concat(all.filter((p) => /breakline-(foam\d?|water-surface)-/.test(p.cacheKey)).map((p) => ({ name: `${/breakline-(foam\d?-[a-z]+|water-surface-[a-z]+)/.exec(p.cacheKey)![0]}${p.cacheKey.includes('-far-') ? ' far' : ''}`, program: p.program }))) };
 }

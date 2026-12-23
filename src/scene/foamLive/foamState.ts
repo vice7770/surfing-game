@@ -74,7 +74,7 @@ export class FoamPass {
 
   constructor(readonly uniforms: Record<string, IUniform>, fragment: string, points?: { vertex: string; blending?: Blending; triangles?: boolean }) {
     this.material = new RawShaderMaterial({
-      glslVersion: GLSL3, uniforms, vertexShader: points ? PRECISION + points.vertex : FULL_VERTEX, fragmentShader: PRECISION + fragment,
+      name: 'foam-live', glslVersion: GLSL3, uniforms, vertexShader: points ? PRECISION + points.vertex : FULL_VERTEX, fragmentShader: PRECISION + fragment,
       depthTest: false, depthWrite: false, side: DoubleSide, premultipliedAlpha: true, transparent: points?.blending !== undefined, ...(points?.blending === undefined ? {} : { blending: points.blending }),
     });
     this.geometry.setDrawRange(0, points ? 0 : 3);
