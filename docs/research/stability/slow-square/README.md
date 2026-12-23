@@ -13,7 +13,7 @@
 ## What I would tell the owner
 
 - **What it gives.** A surfer whose board has run out of the wave stays up longer after the turn. Medium's mean ride goes from 5.24 to 5.53 s. On Big, of 60 Compress and Crouch rides, 20 go down between 5 and 8 s today and 12 with it.
-- **What it costs.** Nothing I could measure in the turn. The surfer rocks a little more on a slow board: the lean turns back by 8° or more 10 times in 281 s, where it was twice in 239 s.
+- **What it costs.** Nothing I could measure in the turn, on the rides that last. On Medium the nose is 3.6° less far round at 5 s, in the middle of the 11 rides where both surfers still stand then: today's turned further because they were going down. The surfer also rocks a little more on a slow board: the lean turns back by 8° or more 10 times in 281 s, where it was twice in 239 s.
 - **What still ends those rides.** The board itself. Once it has come off the plane it tilts about four times as far under the same feet, and once it has stopped nobody stands on it. The switch answers a small lean early; it can't hold up a board that sinks.
 
 ## The lines
@@ -28,7 +28,7 @@
 | M5 | no median of way or nose under −0.5° to 3 s; run-on at 4 s | **met.** On Medium only 3 rides last 6 s today, so the run-on is judged on Big alone |
 | M6 | a player's moves on a slow board: no more than one in 30 more down | **met** |
 | M7 | reported | speed as the lean last passes 12°: Medium 3.3 to 2.1 m/s, Big 3.2 to 2.4 |
-| M8 | `tsc`, touched suites, whole suite | `tsc` clean. Whole suite: the three old failures and no new one so far; **one file still running** (below) |
+| M8 | `tsc`, touched suites, whole suite | **met.** `tsc` clean. Whole suite: three failures, the same three as on the base, no new one |
 
 ### M2, falls in the first 5 s, today -> with the switch
 
@@ -72,7 +72,7 @@ By the same rule turned round 19 rides are better: 3 last, 5 fall 0.25 s or more
 
 - **To 3 s:** the way of travel and the nose change by 0.0° in the middle in every stance, to either side, at 2.0, 2.5 and 3.0 s.
 - **The run-on at 4 s, rides that last 6 s today:** Big 0.0° in the middle standing tall (18 rides), in Crouch (20) and in Compress (19); none of the 57 loses more than 10°.
-- **All rides, the nose at 2, 2.5, 3, 3.5, 4 and 5 s:** in the middle 0.0° at every one of them on Big. On Medium 0.0 to 3.5 s, +0.4 at 4 s and −3.6 at 5 s. The worst tenth on Medium loses 10° at 4 s and 17° at 5 s.
+- **All rides, the nose at 2, 2.5, 3, 3.5, 4 and 5 s:** in the middle 0.0° at every one of them on Big. On Medium 0.0 to 3.5 s, +0.4 at 4 s and −3.6 at 5 s. The worst tenth on Medium loses 10° at 4 s and 17° at 5 s. *Measured:* at 5 s both surfers still stand in only 11 of Medium's 28 rides. The nose is less far round in 8 of them, and in 7 of those 8 today's surfer is 20 to 29° over and falls within 0.25 s. The eighth, `med:s3:w5:none:left`, is 6.4° less far round and falls at 5.83 s today, 6.93 s with the switch.
 - **Seven rides lose more than 10° of nose at 4 or 5 s, and all seven fall within 0.25 s of that today,** 16 to 37° over. They turn further today because they are going down: `big:s2:w16:none:left`, `med:s1:w6:none:right`, `med:s1:w10:none:left`, `med:s2:w11:none:right`, `med:s3:w8:none:left`, `med:s3:w8:none:right`, `med:s3:w11:none:right`.
 - **Rocking** (the lean turns back by 8° or more on a slow board, stick centred, the last second before a fall left out): 2 times in 239 s today, 10 in 281 s with it. Compress has 7 of them, in 60 s.
 
@@ -114,9 +114,10 @@ The report's rules file the last row under balance as well. It is the fall the o
 ### M8, the tests
 
 - **`npx tsc --noEmit -p .`:** clean.
-- **The whole suite,** once, on the final source (`4fd1e9afb`), in parts side by side on a copy of it. Of 502 files 501 have ended. **Three tests fail, the same three as on the base:** two "waits for planing speed" in `SurfZoneRunner.test.ts` and one in `keptUniforms.test.ts`.
-- `scripts/field-fusion-report.test.ts` failed in the copy because it asks git for an old file and the copy has no history. In the worktree it passes, 7 of 7.
-- **Still running when this was written:** `src/wave/SurfZoneSimulation.test.ts`, 109 tests in groups. The wave's own tests; this order adds only the switch's place in its options to the file they test.
+- **The whole suite,** once, on the final source (`4fd1e9afb`), in parts side by side on a copy of it: 3 failed, 4,835 passed, 23 expected fail, 49 skipped, 4,910 tests in 502 files. That is order 10's 4,883 tests and 27 new ones.
+- **The three failures are the same three as on the base:** two "waits for planing speed" in `SurfZoneRunner.test.ts` and one in `keptUniforms.test.ts`.
+- **`scripts/field-fusion-report.test.ts` can't run in the copy:** it asks git for an old file and the copy has no history. Its 7 tests are counted from a run in the worktree, where they pass.
+- **`src/wave/SurfZoneSimulation.test.ts` ran in eight groups of its tests,** because as one file it takes over two hours. The groups cover each of its 109 tests once, and all pass.
 
 ## Why the feet stay near the middle on a slow board
 
@@ -147,7 +148,7 @@ One ride has another cause. On `med:s2:w1:none:left`, looked at with the first l
 
 With the stick centred, the lean both balances are asked for is no longer upright on a slow board. It is the water's tilt across the board, 10° at most, less the lean the surfer is about to have in 0.2 s. So a small lean is answered while it is small.
 
-- **Where:** `WaterPictureController.squareUp` (`src/physics/waterPicture.ts:1075`), called in `tick`. The felt speed, the tilt and the surfer's belief about the lean all live there, so nothing has to be handed over. The bench has it in the rider. The two agreed in every field for the law before the last change (103 of 103 rides, 5,628 rows, checked by the orchestration); for the last change it said it would write only if a ride differed, and nothing had come when this was written.
+- **Where:** `WaterPictureController.squareUp` (`src/physics/waterPicture.ts:1075`), called in `tick`. The felt speed, the tilt and the surfer's belief about the lean all live there, so nothing has to be handed over. The bench has it in the rider. The two agreed in every field for the law before the last change (103 of 103 rides, 5,628 rows, checked by the orchestration); for the last change they agree too, in 45 of 45 rides and 2,727 rows (turns begun early and 1.0 s after the stand, all three stances, both boards, no push; also checked by the orchestration).
 - **When:** all of it at 5 m/s and under, none from 6. Never with the stick 0.3 or more of its way out, in Snap, or until Snap has given back its command. After the stick it waits until the believed lean has once been under 12°. From the stand it waits until the stick was out or the felt speed was 6 m/s.
 - **What it leaves alone:** the lean the stick asks (`leanAsked`), the older balance's rail, what is drawn, and every gain. It works only with `waterPicture=face`, whose balance feels the tilt. Off unless asked; online rooms pin it off.
 - **Tests:** `src/physics/slowBoard.test.ts`, 26, written before the code. Each of 23 changes to a line of the law makes at least one of them fail.
@@ -189,7 +190,7 @@ This switch is one answer to that. It helps for a while, and on the owner's own 
 - **A board that is picked up again.** One ride in M6 fell that way (`big:s1:w6`, above). I didn't look for more of them beyond the lines.
 - **The run-on on Medium.** Only 3 of its rides last 6 s today, too few to judge by the line.
 - **Few rides decide it to 5 s.** Three saved and one lost, of 203.
-- **The part against the surfer's own lean has no limit.** In 7 of 203 rides it asks for more than 45° while the surfer still stands, for two rows at most, in the last moments of a fall; once they are down it reached 137°. The new balance caps the lean it is asked for, the older one doesn't. I found no ride it harmed, and changed nothing.
+- **The part against the surfer's own lean has no limit.** In 7 of 203 rides it asks for more than 45° while the surfer still stands, for two rows at most, in the last moments of a fall; once they are down it reached 137°. The new balance caps the lean it is asked for, the older one doesn't. I found no ride it harmed, and changed nothing. **If a later round puts the older balance in front on a slow board, this part needs a limit first.**
 - **The wetter board with it** isn't ridden. One Medium sea was ridden with the first law; nothing is concluded from it.
 
 ## Lines for How the Surfer Moves
