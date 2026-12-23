@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BAR_BREAK, BEACH_BAR, BEACH_OUTER, CANYON_TERRACE, canyonDay, canyonReefEdgeZ, canyonRunLineZ, canyonRockDepth, canyonSeaDepth, canyonTerraceFloor, canyonTerraceOn, onDay, CANYON, CANYON_B, CANYON_B_PLAIN_STRAIGHT, CANYON_B_SHIFTED, CANYON_B_STRAIGHT, CANYON_BEACH, CANYON_STRAIGHT_REACH, CANYON_HALF_RAMP, CANYON_MIDDLE, PADANG, canyonMiddleOn, canyonMiddleShare, canyonBankEdge, canyonBankEdgeZ, canyonBankFaceShare, canyonBankJoin, canyonShape, canyonArmAt, canyonPeelAt, canyonArmEndX, canyonBarAt, canyonBarDepth, canyonBars, canyonBreakLineZ, canyonEnd, canyonFloorDepth, canyonFootZ, canyonJoin, canyonOnset, canyonReefEndX, canyonReefSpan, canyonSandDepth, POINT_HEADLAND, POINT_OUTER, REEF, createSpot, deanDepth, padangBaseZ, padangCrestZ, padangFocusShape, padangForeFootZ, padangKneeZ, padangReefAt, padangSeaward, reefCrestZ, reefLedgeAt, smoothstep, type SurfSpot } from './Bathymetry';
+import { BAR_BREAK, BEACH_BAR, BEACH_OUTER, CANYON_TERRACE, canyonDay, canyonReefEdgeZ, canyonRunFray, canyonRunLineZ, canyonRockDepth, canyonSeaDepth, canyonTerraceFloor, canyonTerraceOn, onDay, CANYON, CANYON_B, CANYON_B_PLAIN_STRAIGHT, CANYON_B_SHIFTED, CANYON_B_STRAIGHT, CANYON_BEACH, CANYON_STRAIGHT_REACH, CANYON_HALF_RAMP, CANYON_MIDDLE, PADANG, canyonMiddleOn, canyonMiddleShare, canyonBankEdge, canyonBankEdgeZ, canyonBankFaceShare, canyonBankJoin, canyonShape, canyonArmAt, canyonPeelAt, canyonArmEndX, canyonBarAt, canyonBarDepth, canyonBars, canyonBreakLineZ, canyonEnd, canyonFloorDepth, canyonFootZ, canyonJoin, canyonOnset, canyonReefEndX, canyonReefSpan, canyonSandDepth, POINT_HEADLAND, POINT_OUTER, REEF, createSpot, deanDepth, padangBaseZ, padangCrestZ, padangFocusShape, padangForeFootZ, padangKneeZ, padangReefAt, padangSeaward, reefCrestZ, reefLedgeAt, smoothstep, type SurfSpot } from './Bathymetry';
 import { seededRandom } from './random';
 import { PEEL_SKILL_MINIMUM, breakerDepthFor } from './Breaking';
 import { ledgePeel } from './ledgePeel';
@@ -810,6 +810,16 @@ describe('surf spot bathymetry', () => {
       for (const x of [55, 20, -45, -60]) expect(canyonRunLineZ(x, day) - canyonReefEdgeZ(x)).toBeCloseTo(over, 9);
       expect(canyonRunLineZ(95, day)).toBeCloseTo((-210 + -150 + over) / 2, 9);
     }
+    // The white's end on the start's far side: past the start patch (x 144) by 25 m at most, never far short of it; its own
+    // from wave to wave (a wave every 12 s here), the same for one wave to within its roughness; the same again from the same seed.
+    const ends = Array.from({ length: 40 }, (_, wave) => [0, 40, 80, 120].map((way) => canyonRunFray(-210 + way, 100 + 12 * wave + way / 5.5, 1)));
+    expect(Math.max(...ends.flat())).toBeLessThanOrEqual(169);
+    expect(Math.min(...ends.flat())).toBeGreaterThan(135);
+    const starts = ends.map((end) => end[0]);
+    expect(Math.max(...starts) - Math.min(...starts)).toBeGreaterThan(6);
+    for (const end of ends) expect(Math.abs(end[3] - end[0] - (12 * 120) / 210)).toBeLessThanOrEqual(5);
+    expect(canyonRunFray(-100, 50, 1)).toBe(canyonRunFray(-100, 50, 1));
+    expect(canyonRunFray(-100, 50, 1)).not.toBe(canyonRunFray(-100, 50, 2));
   });
 
   // canyon-c (2026-11-03, docs/research/canyon-c-2026-11-03; the water-physics advisor's ruling with the owner's

@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { CANYON, CANYON_B, CANYON_BEACH, CANYON_HALF_RAMP, PADANG, POINT_ONSET, REEF, canyonArmAt, canyonBankEdgeZ, canyonBarAt, canyonBars, canyonBreakLineZ, canyonJoin, canyonFootZ, canyonRunLineZ, createSpot, padangForeFootZ, padangReefAt, pointOnset, type SpotName } from './Bathymetry';
+import { CANYON, CANYON_B, CANYON_BEACH, CANYON_HALF_RAMP, CANYON_TERRACE, PADANG, POINT_ONSET, REEF, canyonArmAt, canyonBankEdgeZ, canyonBarAt, canyonBars, canyonBreakLineZ, canyonJoin, canyonFootZ, canyonRunLineZ, createSpot, padangForeFootZ, padangReefAt, pointOnset, type SpotName } from './Bathymetry';
 import { madsenSorensenWaveNumber } from './BoussinesqSolver';
 import { SETS_OVER_TYPICAL, komarGaughan } from './surfForecast';
 import { BREAKER_INDEX } from './SwellReadout';
 import { breakerDepthFor } from './Breaking';
 import {
-  CANYON_BANK_LOOK, CANYON_BANK_RIDE_LINEUP, CANYON_BEACH_LOOK, CANYON_HALF_RIDE_LINEUP, CANYON_HALF_TAKE_OFF_DEPTH, CANYON_RIDE_LINEUP, CANYON_SWELL_DEPTH, canyonTakeOffDepth, FOAM_DECAY, RIDE_LINEUP_OFFSET, rideLineupOffset, LIP_JET, OFFSHORE_DEPTH, SET_FINE_MARGIN, SIDE_FEED_SPOTS, SWEPT_BARREL, SurfZoneSimulation, TAKE_OFF, TAKE_OFF_INDEX, TANK, ZONE_WAVELENGTHS, edgeHeight,
+  CANYON_BANK_LOOK, CANYON_BANK_RIDE_LINEUP, CANYON_BEACH_LOOK, CANYON_HALF_RIDE_LINEUP, CANYON_HALF_TAKE_OFF_DEPTH, CANYON_RIDE_LINEUP, CANYON_SWELL_DEPTH, canyonTakeOffDepth, FOAM_DECAY, RIDE_LINEUP_OFFSET, rideLineupAlong, rideLineupOffset, LIP_JET, OFFSHORE_DEPTH, SET_FINE_MARGIN, SIDE_FEED_SPOTS, SWEPT_BARREL, SurfZoneSimulation, TAKE_OFF, TAKE_OFF_INDEX, TANK, ZONE_WAVELENGTHS, edgeHeight,
   solverStage, barrelFrontFrom, surfZoneSea, takeOffPoint, canyonReefTakeOff, canyonBowlTakeOff,
   alongShoreOf, tankDepth, tankLayout, tankRiderBounds,
   windOnsetScale, type RenderGrid, type SurfZoneConfig,
@@ -1192,9 +1192,12 @@ describe('SurfZoneSimulation', () => {
     expect(depths(build({ canyonLine: 'reef', significantHeight: 2.4 }))).not.toEqual(depths(reef));
     // One group of the drawn foam, toward -x, no faster than 1.2 times the pace; the readout's one stretch is the run.
     const groups = (reef as unknown as { spilling: { options: { groups: { direction: number; sameBreak?: boolean; maxPeelSpeed?: number }[] } } }).spilling.options.groups;
-    expect(groups).toEqual([expect.objectContaining({ direction: -1, sameBreak: true, span: { from: -60, to: 144 } })]);
+    expect(groups).toEqual([expect.objectContaining({ direction: -1, sameBreak: true, span: { from: -60, to: 169 } })]);
     expect(groups[0].maxPeelSpeed).toBeCloseTo(7.2, 12);
     expect(reef.readoutPeaks()!.map((peak) => [peak.from, peak.to, peak.breaker.type])).toEqual([[-60, 144, 'spilling']]);
+    // The surfer's own start there (step C): x 105, 215 m out up to Medium, 225 on Big.
+    expect([1.4, 2.4].map((significantHeight) => rideLineupOffset({ spot: 'canyon', canyonBed: 'b', canyonLine: 'reef', significantHeight }) - CANYON_TERRACE.takeOffZ)).toEqual([215, 225]);
+    expect(CANYON_TERRACE.tip + rideLineupAlong({ spot: 'canyon', canyonBed: 'b', canyonLine: 'reef' })).toBe(105);
     // A step of the sea, its white read and its clocks kept: nothing breaks yet, nothing goes bad.
     for (let k = 0; k < 20; k += 1) reef.step(1 / 60);
     expect(solver.h.every(Number.isFinite)).toBe(true);

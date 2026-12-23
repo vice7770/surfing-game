@@ -661,14 +661,22 @@ export const CANYON_TERRACE = {
    * lost at 6 m, 0.24 at 10); further over it more waves meet the reef along its whole length (the advisor's STEEP.md).
    */
   over: [6, 10],
+  /**
+   * The white's end on the start's far side (`canyonRunFray`; no ruler's edge in the water, no second shoulder either): it
+   * spreads `spread` m on its way to the beach; `own` m more or less from one wave to the next, a wave being what comes within
+   * about `apart` s; and `rough` m more or less along its way, over `grain` m. `inward`: about a wave's speed, m/s. Never more
+   * than `most` m past the start patch.
+   */
+  fray: { spread: 12, own: 6, apart: 8, rough: 2.5, grain: 8, inward: 5.5, most: 25 },
   /** Where a wave's first white is, z, m: 207 m out on Medium and Big, a metre or two further in on the smaller ones (measured, seed 1). */
   takeOffZ: -206,
   /**
    * Where the surfer waits: this far seaward of `takeOffZ`, and this far along from `tip` toward the way the white runs, m
-   * (clear of the start patch, so the wave is still whole when it lifts them and its white comes from behind). A first guess,
-   * not measured yet.
+   * (clear of the start patch, so the wave is still whole when it lifts them and its white comes from behind): x 105, 215 m
+   * out on Practice and Medium, 225 on Big. On Big 10 m further out some waves are still flat when they lift the surfer and
+   * leave them behind: over three seas 13 stood up from 225 m, 12 from 215 and 11 from 235 (canyon-straight, step C).
    */
-  startOut: [9, 6], startAlong: -20,
+  startOut: [9, 19], startAlong: -30,
   /**
    * The onset, a share of √(g h): `onset` everywhere, `startOnset` in the start patch in from `startOnsetZ`, so every wave of
    * a metre or more starts there; the end is Kennedy's (`KENNEDY_END`).
@@ -815,6 +823,27 @@ export function canyonRunLineZ(x: number, day: number): number {
   if (x >= t.tip - t.startHalf) return t.startZ;
   if (x <= t.reefFrom) return canyonReefEdgeZ(x) + over;
   return t.startZ + ((t.reefZ + over - t.startZ) * (t.tip - x)) / (t.tip - t.reefFrom);
+}
+
+/** Smooth noise over a plane, −1 to 1, one value a whole step, from a seed. */
+function valueNoise(u: number, v: number, seed: number): number {
+  const at = (i: number, j: number) => {
+    let n = Math.imul(i, 0x27d4eb2d) ^ Math.imul(j, 0x165667b1) ^ Math.imul(seed, 0x9e3779b1);
+    n = Math.imul(n ^ (n >>> 15), 0x85ebca6b);
+    n = Math.imul(n ^ (n >>> 13), 0xc2b2ae35);
+    return ((n ^ (n >>> 16)) >>> 0) / 2147483648 - 1;
+  };
+  const i = Math.floor(u), j = Math.floor(v), a = smoothstep(0, 1, u - i), b = smoothstep(0, 1, v - j);
+  return (1 - b) * ((1 - a) * at(i, j) + a * at(i + 1, j)) + b * ((1 - a) * at(i, j + 1) + a * at(i + 1, j + 1));
+}
+
+/** Where the straight map's white ends on the start's far side, x, for the wave that is at z at `time`, s (`CANYON_TERRACE.fray`). */
+export function canyonRunFray(z: number, time: number, seed: number): number {
+  const t = CANYON_TERRACE, f = t.fray, way = Math.max(0, z - t.startZ);
+  // When this wave was at the start: its number, near enough, so the end stays its own all the way in.
+  const wave = (time - way / f.inward) / f.apart;
+  const past = (f.spread * way) / -t.startZ + f.own * valueNoise(wave, 0, seed) + f.rough * valueNoise(wave, 10 + z / f.grain, seed);
+  return t.tip + t.startHalf + Math.min(f.most, past);
 }
 
 /** The straight map's bed at (x, z), z < 0, m deep: the terrace, and the slanted reef where it stands above it. */

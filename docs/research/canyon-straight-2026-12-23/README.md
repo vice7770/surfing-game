@@ -6,7 +6,7 @@ What the switch brings, all together:
 
 - **The floor** (`CANYON_TERRACE` in `src/wave/Bathymetry.ts`): the same all along the beach, except one reef that lies slanted across it, 150 m out at x +55 and 60 m out at x -45. No sandbars, no channel, no bowl.
 - **The swell:** nearly one direction (`spreading` 6000).
-- **Where it breaks** (`CanyonRun` in `src/wave/CanyonHold.ts`): over one line on the map (`canyonRunLineZ`). It goes straight from the start patch (x +126 to +144, 210 m out) to the reef's corner and on along the reef's edge, 6 m over it on Practice and Medium and 10 m on Big. Seaward of the line no wave may break, shoreward of it any wave may, so a straight wave turns white from one end to the other. Past x -60 nothing breaks but the shore break: the way out.
+- **Where it breaks** (`CanyonRun` in `src/wave/CanyonHold.ts`): over one line on the map (`canyonRunLineZ`). It goes straight from the start patch (x +126 to +144, 210 m out) to the reef's corner and on along the reef's edge, 6 m over it on Practice and Medium and 10 m on Big. Seaward of the line no wave may break, shoreward of it any wave may, so a straight wave turns white from one end to the other. Past x -60 nothing breaks but the shore break: the way out. On the start's other side the white frays out (`canyonRunFray`): its end is each wave's own, up to 25 m past x 144, not one straight cut.
 - **The solver's step** (`sharpCrests`): the water's faces across shore to third order, so a wave that waits keeps its top.
 
 ![From above, today beside new](A-above.jpg)
@@ -15,20 +15,24 @@ The picture is worked out by the game's own water on the processor and coloured 
 
 ## Does the white meet the reef
 
-`probe/edge.py`, 1 m columns, 50 s of sea after the spin-up, seed 1. A wave passes when its crest is 0 to 10 m over the reef's edge, as its white comes by, from x +45 to -30. A wave counts from 0.9 m of height on the reef (Medium) and 1.4 m (Big), if the recording holds it from end to end.
+`probe/edge.py`, 1 m columns, 50 s of sea after the spin-up (Big, seed 2: from 60 s on). A wave passes when its crest is 0 to 10 m over the reef's edge, as its white comes by, from x +45 to -30. A wave counts from 0.9 m of height on the reef (Medium) and 1.4 m (Big), if the recording holds it from end to end.
 
 | Sea | Waves that count | Pass | Height on the reef | Over the edge at x 45 / 20 / 0 / -30 |
 |---|---|---|---|---|
 | Medium, seed 1 | 3 | 3 | 1.12 to 1.37 m | 4 to 6 / 5 / 3 to 5 / 1 to 7 m |
+| Medium, seed 2 | 1 | 1 | 1.09 m | 6 / 6 / 6 / 7 m |
 | Big, seed 1 | 3 | 3 | 1.85 to 2.07 m | 8 to 9 / 3 to 10 / 4 to 10 / 3 to 10 m |
+| Big, seed 2 | 2 | 2 | 2.04 and 2.13 m | 8 to 9 / 8 to 9 / 8 / 8 to 9 m |
 
-The rule this replaced asked every wave for one pace (6 and 7 m/s). A smaller wave ran slower than that and was 12 to 35 m past the edge when its white came: none of the 4 waves that counted passed. It is still in the code for comparison (`canyonRun: 'clock'` in the sea's config, `RUN=clock` for `screen.ts`); no switch sets it.
+Waves lower than that break later and come over the reef 50 to 100 m past its edge, close to the beach.
 
-The lines stay as straight as before. Bend of the whole line, middle value and nine in ten: Medium 6 and 8 m at 100 m out, 10 and 13 m at 60 m; Big 6 and 8 m, 10 and 14 m.
+The rule this replaced asked every wave for one pace (6 and 7 m/s). A smaller wave ran slower than that and was 12 to 35 m past the edge when its white came: none of the 4 waves that counted on seed 1 passed. It is still in the code for comparison (`canyonRun: 'clock'` in the sea's config, `RUN=clock` for `screen.ts`); no switch sets it.
+
+The lines stay as straight as before. Bend of the whole line, middle value and nine in ten: seed 1, Medium 6 and 8 m at 100 m out, 10 and 13 m at 60 m; Big 6 and 8 m, 10 and 14 m; seed 2, Medium 6 and 11 m, 8 and 14 m; Big 7 and 14 m, 10 and 16 m.
 
 ## What the waves of a set do
 
-`probe/parts.py`, the same two seas, for the waves seen from the start on. Heights are measured where the surfer waits, 195 to 225 m out, before the wave turns white. The beach part is x +144 to +55, the reef x +55 to -45.
+`probe/parts.py`, the two seas of seed 1, for the waves seen from the start on. Heights are measured where the surfer waits, 195 to 225 m out, before the wave turns white. The beach part is x +144 to +55, the reef x +55 to -45.
 
 | Sea | Wave | Height | White ran | Pace along the wave | On the beach part | On the reef |
 |---|---|---|---|---|---|---|
@@ -52,11 +56,49 @@ Three minutes of Big on the card alone, seed 1 (read every ten seconds): no cell
 
 Two seas only start alike if both hold the waiting waves from the first step. `CanyonRun.reset` now does that when a sea is taken over; before, the copy stepped once with nothing held and its crest 186 m out turned white along the whole beach.
 
+## Does the surfer catch it, and stand
+
+`probe/catch.ts`, 1 m columns, 11 wave periods, the owner's address: for every wave of 0.3 Hs and more one surfer lies at each start, all with the same inputs on both maps (paddle, sprint 2 s before the crest, up at the game's cue, Compress, then straight on). "Lifted": the game's cue came or the wave threw them first. The slope is the steepest water under them while they lay, on those waves.
+
+| Sea | Map, start | Waves | Lifted | Stood | Up after 5 s | Median time up | Slope: middle value (all) |
+|---|---|---|---|---|---|---|---|
+| Medium, seed 1 | today, x -122, 134 m out | 11 | 3 | 3 | 3 | 6.2 s | 17.7° (16 to 24) |
+| | new, x 105, 215 m | 9 | 5 | 5 | 5 | 6.2 s | 17.8° (13 to 19) |
+| Big, seed 1 | today, x -122, 184 m out | 12 | 5 | 4 | 3 | 6.3 s | 18.8° (15 to 20) |
+| | new, x 105, 215 m | 12 | 6 | 3 | 2 | 7.0 s | 25.5° (19 to 30) |
+| | new, x 105, 225 m | 13 | 5 | 3 | 3 | 7.5 s | 24.0° (17 to 29) |
+| | **new, x 105, 235 m** | 12 | 4 | 3 | 2 | 7.7 s | 19.5° (16 to 22) |
+| | new, x 105, 245 m | 10 | 3 | 3 | 2 | 8.5 s | 19.1° (15 to 20) |
+
+The start on this map is therefore x 105, 215 m out on Practice and Medium and 235 m on Big: the nearest one where the water under the waiting surfer is no steeper than on today's map.
+
+### Why Big is steep where the surfer waits
+
+`catch.ts` with `FACE=105`, `face.py`: the five Big waves that lift the surfer, the same sea with the rule for where waves break and without it (`HOLD=off`). The steepest metre of the wave's front when its crest is 215 m out, at x 105:
+
+| Wave (250 m out at) | With the rule | Without | Difference | Height with / without |
+|---|---|---|---|---|
+| 40 s | 19° | 13° | 6° | 2.59 / 2.08 m |
+| 55 s | 24° | 11° | 13° | 3.21 / 2.32 m |
+| 69 s | 27° | 16° | 11° | 3.22 / 2.42 m |
+| 82 s | 30° | 14° | 16° | 3.54 / 2.10 m |
+| 98 s | 25° | 18° | 7° | 2.78 / 2.41 m |
+
+So the rule makes these waves steeper by 6 to 16 degrees (middle value 11). Four of the five would already be white 245 m out, the fifth from 225 m on: the difference is there before the wave reaches the surfer. The waves too low to break out there have the same slope within about 3 degrees. Without the rule the whole line turns white at once: 3 of 8 waves were stood up on from 215 m, and nobody was up after 5 s.
+
+**The line to pass** (the coordinator's, 2026-12-23): the map goes into the owner's game only when at least as many surfers get to their feet as on today's map, on Medium and on Big, over all the seeds ridden. Medium passes on seed 1 (5 against 3). Big does not yet (3 against 4).
+
+**For the repeat with the new body:** seeds 1 and 2, the starts above and these on the new map, seed 1: Medium x 115 at 208, 215 and 222 m, x 105 at 208, x 95 at 208 and 215, x 80 at 195, x 65 at 175 (they stood on 6, 5, 5, 7, 7, 6, 4 and 4 waves of 9 or 10); Big the same eight (1, 4, 1, 3, 3, 2, 4 and 2 of 12 to 14).
+
+## Off means off
+
+`same.ts`, 1 m columns, 60 s of sea, this branch against the build it started from (f15a9c592): Medium and Big at the owner's address and Medium at the plain address are the same to the bit, with the surfer's start and one caught wave.
+
 ## The tools in `probe/`
 
 All read the game's own code; `rolldown <file> --platform node --format esm` makes a script of each `.ts`.
 
 - `screen.ts` runs a sea and writes its crests and pictures (with x's sign changed, so the design's readers read it); `read.py` the bend of the lines, `rides.py` and `sum.py` the runs of the white, `edge.py` and `parts.py` the two tables above, `above.py` the pictures.
-- `catch.ts` and `catch.py`: does the surfer catch the wave, stand up and ride along it.
+- `catch.ts` and `catch.py`: does the surfer catch the wave, stand up and ride along it; `face.py` the slope of the waves at one place.
 - `same.ts`: two builds compared to the bit, the sea, the start and one surfer.
 - `gpu-check.html?mode=sea&spot=canyon&size=big&canyonLine=reef` runs the sea on the graphics card; `&against=1` beside the processor.
