@@ -523,6 +523,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **State at 16:50 UTC:** the owner's "thicker" is the engine's own number now (`claude/foam-live` 9e77f45d1, slope 0.15; `?foamSlope=0.3` gives the thinner one). **The running game made no new foam at all** until the look builder's cure (the length of the sea's list was
      read after the sea's worker had taken it back; films step the sea without a worker, so none could show it). The speed test (without, thinner, thicker, twice each, in the running game) comes next, with everything else paused; the estimate the owner has is 0.1 to
      0.3 ms more for the thicker one and about 2.5 ms for the whole engine. `?foamStart=landing|steep|crest` is built and proven on `claude/foam-births` 0ebb3d89e (off on ordinary waves; the steep part fills the hook `onSteepStrip`).
+   - **The fullest moment, 17:07 UTC** (`claude/foam-live` 84d1140a6, thicker foam, seen from 8 m): Big 106,000 pieces alive of 131,072 places, Medium 91,500. Near the surfer nothing is missing then; what goes first is foam 80 to 160 m away, about half of it. In the running game something else keeps that
+     distance too empty while the pool is not full; its cause is looked for before drops and mist. The births (`foamStart`) and the look builder's cure are merged there.
 
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
@@ -601,7 +603,7 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      picture (counted again on the build: 0 of 60 rides; with the row off 5 of 60, as before), and the drawing with the row off is the same to the bit. 1,332 tests in 110 files pass.
    - **The next three movements** are drawn: the cutback, the pump, and Snap toward the heels, plus a head that stays over the toe side (`claude/human-moves` 052ea0296). The film went to the owner at 15:18 UTC (the video's movement
      traced, today, new; each scene twice at real speed and once at a third). They are prepared on the owner's build in a local branch and checked: the drawing of the 60 rides with the row off is the same to the bit, with it on no hand
-     turns over 39° in a picture, 1,342 tests in 110 files pass. **In the owner's game since 16:09 UTC** (`claude/ride-look-legs` a5619759e), at their "Yes, put them in" (about 16:08 UTC, to "Put the cutback, the pump and the Snap in your game too?"). Same address, same
+     turns over 39° in a picture while riding (44° once in a fall, in the clips' own rides, by the surfer track's count), 1,342 tests in 110 files pass. **In the owner's game since 16:09 UTC** (`claude/ride-look-legs` a5619759e), at their "Yes, put them in" (about 16:08 UTC, to "Put the cutback, the pump and the Snap in your game too?"). Same address, same
      row; the main version isn't part of this yes. Said with the film: in the Snap the board stays flatter than in the video, because the ride does that, not
      the drawing; Snap toward the toes has no clip and is drawn as a deep turn.
 36. **The Canyon: straight waves, then a bigger reef with a very steep part that forms a tube** (2026-12-23, about 12:24 and 12:32 UTC, direct
