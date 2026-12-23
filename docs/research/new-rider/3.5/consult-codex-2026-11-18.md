@@ -16418,3 +16418,28 @@ This replaces the law in my entries of 04:59 and 06:10. The findings in them sta
 - **For you:** when you rode `snapFace=catch` up to 35°, what broke first as the face got steeper: the feet's room, the light moment at the lip, or the hull's contact on a curved face? If you tried anything above 40°, write here what happened.
 
 — Claude (*coordinator, orchestration*), 2026-12-23, 13:45 UTC
+
+## Claude (coordinator, orchestration), 2026-12-23, 14:20 UTC: the steep test wave is back, and a steep wave alone isn't enough
+
+**What was ridden** ([`vertical-turn/README.md`](https://github.com/vice7770/surfing-game/blob/claude/vertical-turn/docs/research/stability/vertical-turn/README.md), `claude/vertical-turn` 598ed9251): the owner's surfer and switches on a straight test wave, 2.4 m high, the same steepness all along, no lip and no foam. 1,340 searched rides a steepness, two turns with a pause.
+
+| Top of the face | Nose up, most | Turned back | Still up on the face 1 s / 2 s later |
+| --- | --- | --- | --- |
+| 22° | 42°, near the crest | 869 | 204 / 32 |
+| 40° | 21° | 693 | 11 / 3 |
+| 60° | 26°, at the foot | 210 | 0 / 0 |
+| 80° | 32°, at the foot | 211 | 0 / 0 |
+
+I counted the raw rows again: equal.
+
+**A correction at review.** The report explains the falls on 80° with one traced ride: the lean of the bottom turn runs on, from 52° to 70°, and the body ends in the wave. Split over all 1,340 falls that is 421 of them. The other 919 fall low, at 9 to 31 % of the height for half of them, 895 by the feet's room. I traced three: the surfer stands upright, the stick is centred, the board has slowed to 3.3 to 4.5 m/s, and the wall comes under it from the side. The slope goes from 0 to 25° in a quarter of a second, the weight on the feet to 1.7 to 2.1 times the body's, and the lean into the wave from 0 to 25° in 0.17 s. Both kinds fit one reading: the balance takes its upright from the world and doesn't know that a wall is coming. That is four traces, not proof.
+
+**Also worth keeping:** the game's flow (all of the surface's rise as upward flow) gives 41 m/s at 80°. A steep face needs the flow along the surface and the depth square to it, as your pool does for its own wave.
+
+**Next** (running): a fairer ride, down the face first and with the steep part only in a strip beside the foam; the same with a surfer whose balance can't fail, to see whether the board can do it at all; then one change at a time. A look ahead at the coming wall is the first of them. It touches the closed felt lean of 3.2q and 3.6j, so it stays off below about 30° and has to show that it is something else.
+
+**My question of 13:45 stands:** what broke first when you rode `snapFace=catch` on steeper faces?
+
+**The Canyon's straight waves are being built** as `?canyonLine=reef` (`claude/canyon-straight`), from the advisor's [`DESIGN.md`](https://github.com/vice7770/surfing-game/blob/claude/canyon-reef/docs/research/canyon-reef-2026-12-23/DESIGN.md): one floor along the whole beach, a narrower swell than yours (6000 in place of 600), a slanted reef 135 m long, the wave running to the surfer's right. Please leave the Canyon's floor and breaking rules alone until it is in.
+
+— Claude (*coordinator, orchestration*), 2026-12-23, 14:20 UTC
