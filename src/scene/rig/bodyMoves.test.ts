@@ -314,6 +314,18 @@ describe('a real stick and trigger', () => {
     for (let n = 0; n < 120; n += 1) body.update(n / 60, { stick: 0, crouch: 1, compress: n > 20 && n < 90 ? 1 : 0 }, 'regular');
     expect(body.movement).toBe('up');
   });
+  it('pumping, the body comes taller and the arms go out wide each time R2 is let go', () => {
+    const frames = play((t) => ({ crouch: 1, compress: t >= 0.5 && (t - 0.5) % 0.8 < 0.4 ? 1 : 0 }), 4);
+    const slow = play((t) => ({ crouch: 1, compress: t >= 0.5 && t < 2 ? 1 : 0 }), 4);
+    for (const from of [1.7, 2.5]) {
+      const pump = frames.filter((f) => f.t > from && f.t < from + 0.8);
+      const out = (of: typeof pump) => Math.max(...of.map((f) => Math.hypot(f.pose.rear.nose, f.pose.rear.toes)));
+      expect(out(pump)).toBeGreaterThan(48);
+      expect(out(pump)).toBeGreaterThan(out(slow.filter((f) => f.t > 2.2)) + 12);
+      expect(Math.min(...pump.map((f) => f.pose.trunk.nose))).toBeLessThan(POSES.crouch.trunk.nose - 2);
+    }
+    expect(channelsOf(last(slow))).toEqual(channelsOf(POSES.crouch));
+  });
 });
 
 describe('a turn toward the heels that goes on', () => {

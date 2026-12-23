@@ -223,6 +223,10 @@ const THROUGH = {
   over: { nose: 104, toes: 25, reach: 0.79, side: 0.3, elbow: { nose: 0.1, up: 0.3, toes: -0.95 }, hand: { drop: 0, side: -4, turn: 0, curl: 0.9, open: 0.2 } },
   // Coming out of a turn the rear arm comes through out to the toe side at shoulder height, whichever way the turn went: 0/70
   // at 0.97 (clip 42, 14.79 s), -29/98 at 1 (clip 35, 71.1 s), 9/71 at 0.94 (clip 40 coming out of its heel turn, 253.65 s). Traced.
+  // The pump's rise: both arms swing out, the rear one to the shoulder's height, clip 43 at 3.55-3.62 s: front 44/-5 at 0.96, rear -39/68 to -13/74 at
+  // 0.78 to 0.72, by about two thirds, as the game's legs open less. Traced; the share est.
+  raised: { nose: -18, toes: 56, reach: 0.82, elbow: { nose: -0.85, up: -0.25, toes: -0.35 }, hand: { drop: 6, side: -6, turn: 0, curl: 0.8, open: 0.3 } },
+  forward: { nose: 35, toes: 0, reach: 0.94, elbow: { nose: -0.3, up: -0.2, toes: -0.9 }, hand: { drop: -6, side: -6, turn: 0, curl: 0.9, open: 0.3 } },
   // Out of a turn that went on (`WIDE`) it comes over from behind the toe side, forward past the head: 48/104 to 68/78 at 0.99 (clip 51, 4.92-5.04 s). Traced.
   past: { nose: 60, toes: 90, reach: 0.97, elbow: { nose: -0.7, up: 0.65, toes: 0.3 }, hand: { drop: 2, side: -5, turn: 0, curl: 0.8, open: 0.3 } },
   across: { nose: 6, toes: 76, reach: 0.96, elbow: { nose: -0.9, up: 0.3, toes: 0.2 }, hand: { drop: 5, side: -6, turn: 0, curl: 0.7, open: 0.15 } },
@@ -236,8 +240,8 @@ interface Step {
   part?: number;
   /** Or this arm on the way, by the movement's size. */
   through?: keyof typeof THROUGH;
-  /** Or a held shape on the way: just up, this turn's off the top, the shoulders to the nose (`AHEAD`). */
-  to?: 'stood' | 'top' | 'ahead';
+  /** Or a held shape on the way: just up, this turn's off the top, the shoulders to the nose (`AHEAD`), or half way up to standing. */
+  to?: 'stood' | 'top' | 'ahead' | 'tall';
   /** The trunk this much further toward the turn than its goal, degrees, by the turn's size: it goes before the ride's own lean does. */
   ahead?: number;
 }
@@ -268,6 +272,16 @@ export const MOVEMENTS = {
     hips: [{ half: 0.4, span: 0.25 }],
     front: [{ half: 0.42, span: 0.28 }],
     rear: [{ half: 0.48, span: 0.28 }],
+  },
+  // The pump's rise: R2 let go with L2 still held, soon after it was pressed. As `up`, but taller and the arms out wide on the way, until R2 goes down again; no
+  // press, they come in again (clip 43 at 3.4-3.75 s: the hips up half way at 3.45, the rear hand 3.5, coming in at 3.65).
+  rise: {
+    trunk: [{ half: 0.4, span: 0.26, to: 'tall' }, { half: 1, span: 0.4 }],
+    head: [{ half: 0.38, span: 0.2 }],
+    chest: [{ half: 0.4, span: 0.28 }],
+    hips: [{ half: 0.4, span: 0.25 }],
+    front: [{ half: 0.38, span: 0.28, through: 'forward' }, { half: 0.95, span: 0.4 }],
+    rear: [{ half: 0.4, span: 0.28, through: 'raised' }, { half: 1, span: 0.4 }],
   },
   // Clip 42, 13.85 s on: the board half way at 0.41 (0.33), both hands 0.32 (0.38), trunk 0.38 (0.37). The head within 0.13 s of the start, in 0.10 (TIMING.md).
   turn: {
@@ -447,6 +461,8 @@ const QUIET = 0.12;
 const HALF = 0.5;
 const STEP = 0.2;
 const EASED = 0.3;
+/** R2 let go within this of its press, s, L2 held, is a pump (one takes 1 to 1.1 s in clip 43). */
+const PUMPS = 0.7;
 class Press {
   constructor(private readonly eased = 1) {}
 
@@ -668,7 +684,7 @@ export class BodyMoves {
     if (depth) {
       const heard = this.depth.hear(depthOf(held), now);
       // Within the start or the end of a turn, the buttons are part of it: the player's hands aren't together to the frame.
-      if (heard && now - this.stick.began > TOGETHER) begins = heard === 'in' ? 'down' : 'up';
+      if (heard && now - this.stick.began > TOGETHER) begins = heard === 'in' ? 'down' : this.movement === 'down' && depthOf(held) > 0 && now - this.since < PUMPS ? 'rise' : 'up';
     }
     if (stick) {
       const heard = this.stick.hear(Math.abs(held.stick), now, held.stick * last.stick < 0);
@@ -743,7 +759,7 @@ export class BodyMoves {
     const hand = part === 'frontHand' || part === 'rearHand';
     const limb = part === 'frontHand' ? 'front' : part === 'rearHand' ? 'rear' : part;
     const steps: readonly Step[] = limb === 'rear' && name === 'turn' && !heels && this.steep <= 0.3 && wanted[REAR] < BEHIND ? BEHIND_LATER : (MOVEMENTS[name === 'turn' && this.steep > 0.3 ? (heels ? 'topHeels' : 'top') : heels ? 'heels' : name === 'out' && this.wasWide ? 'outWide' : name] as Movement)[limb];
-    const size = name === 'stand' ? 1 : name === 'out' ? this.turned : name === 'turn' || name === 'wide' ? turnSize(this.last) : Math.min(1, depthOf(this.last));
+    const size = name === 'stand' || name === 'rise' ? 1 : name === 'out' ? this.turned : name === 'turn' || name === 'wide' ? turnSize(this.last) : Math.min(1, depthOf(this.last));
     // The board is still standing up as the stick goes out.
     const stands = Math.min(1, this.steep / 0.7);
     const at = own.map((i) => from[i]);
@@ -753,6 +769,7 @@ export class BodyMoves {
       const to = own.map((i, n) => {
         if (step.to && i >= SIDES_AT && i !== ALONE) return wanted[i];
         if (step.to === 'stood') return STOOD_FLAT[i];
+        if (step.to === 'tall') return (wanted[i] + FLAT.normal[i]) / 2;
         if (step.to === 'ahead') return AHEAD;
         if (step.to === 'top') return wanted[i] + ((heels ? TOP_FLAT.heels : TOP_FLAT.toes)[i] - wanted[i]) * stands;
         if (step.part !== undefined) return from[i] + (wanted[i] - from[i]) * step.part;
