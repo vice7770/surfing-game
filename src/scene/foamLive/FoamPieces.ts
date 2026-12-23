@@ -3,7 +3,7 @@ import { waterHeightPars } from '../WaterSurface';
 import { hazeLandKey, hazeLandRoute, onHazeLandChange, VIEW_TOWARD, withHazeLand } from '../water/hazeLand';
 import { horizonHazeUniforms } from '../water/horizonHaze';
 import { keepCompiledUniforms } from '../water/keptUniforms';
-import { foamPilePars } from './foamFill';
+import { FOAM_PILE_CELLS, FOAM_PILE_LEVELS, foamPilePars } from './foamFill';
 import type { FoamMotion } from './foamMotion';
 import { foamPiecePars } from './foamState';
 import { kindCells, PIECE_KIND, type PiecesAsset, type PiecesInfo } from './piecesAsset';
@@ -125,12 +125,26 @@ const v3 = (v: readonly number[]): string => `vec3( ${v.map(f).join(', ')} )`;
 
 /**
  * The pile (3.4) as the drawing takes it: shader text and its uniforms. All by the flat place (x, z), m:
- * `vec4 foamPileAt( vec2 )`, loose foam in each of four layers of height, m³ on a square metre; `float foamLayerAt( vec2 )`,
+ * `vec4 fpPileAt( vec2 )`, loose foam in each of four layers of height, m³ on a square metre; `float foamLayerAt( vec2 )`,
  * how thick a layer is, m; `vec3 foamSpeedAt( vec2 )`, the foam's mean speed there, m/s.
  */
 export interface FoamPile { glsl: string; uniforms: Record<string, { value: unknown }>; key: string }
 /** Without one, every piece lies open. */
-const NO_PILE: FoamPile = { glsl: 'vec4 foamPileAt( vec2 place ) { return vec4( 0.0 ); } float foamLayerAt( vec2 place ) { return 1.0; } vec3 foamSpeedAt( vec2 place ) { return vec3( 0.0 ); }', uniforms: {}, key: 'open' };
+/**
+ * GLSL: the pile as `foamPileAt` reads it, but a size of cell is left four cells before its edge. It holds no pieces in its
+ * last two, and its smoothing counts them as bare: read to the end, the foam seems half as deep there, a dark ditch that
+ * runs over the front as the wave passes from one size to the next.
+ */
+const PILE_CLEAR = /* glsl */ `
+vec4 fpPileAt( vec2 xz ) {
+  for ( int level = 0; level < ${FOAM_PILE_LEVELS}; level ++ ) {
+    vec2 cell = ( xz - foamPileFrom[ level ].xy ) / foamPileFrom[ level ].z;
+    if ( all( greaterThan( cell, vec2( 4.0 ) ) ) && all( lessThan( cell, vec2( ${FOAM_PILE_CELLS - 4}.0 ) ) ) ) return textureLod( foamPile, ( foamPileTile( level ) + cell ) / ${2 * FOAM_PILE_CELLS}.0, 0.0 );
+  }
+  return vec4( 0.0 );
+}
+`;
+const NO_PILE: FoamPile = { glsl: 'vec4 fpPileAt( vec2 place ) { return vec4( 0.0 ); } float foamLayerAt( vec2 place ) { return 1.0; } vec3 foamSpeedAt( vec2 place ) { return vec3( 0.0 ); }', uniforms: {}, key: 'open' };
 
 const cellsOf = (info: PiecesInfo, kind: number) => { const { from, count, ages } = kindCells(info, kind); return `vec3( ${f(from)}, ${f(count)}, ${f(ages)} )`; };
 
@@ -161,9 +175,9 @@ varying vec3 vFpLight; // of the sun and of the sky, what comes through to here;
 // Loose foam over a point up m over the water, m: its share of its own layer and all the layers higher.
 float fpOver( vec2 at, float up ) {
   float layer = up / max( 1e-3, foamLayerAt( at ) );
-  return dot( foamPileAt( at ), clamp( vec4( 1.0, 2.0, 3.0, 4.0 ) - layer, 0.0, 1.0 ) );
+  return dot( fpPileAt( at ), clamp( vec4( 1.0, 2.0, 3.0, 4.0 ) - layer, 0.0, 1.0 ) );
 }
-float fpTop( vec2 at ) { return waterHeightAt( at ) + dot( foamPileAt( at ), vec4( 1.0 ) ); }
+float fpTop( vec2 at ) { return waterHeightAt( at ) + dot( fpPileAt( at ), vec4( 1.0 ) ); }
 ${means(info)}
 float fpHash( float n ) { return fract( sin( n * 12.9898 ) * 43758.5453 ); }
 vec3 fpCells( float kind ) { return kind < 0.5 ? ${cellsOf(info, PIECE_KIND.clump)} : kind < 1.5 ? ${cellsOf(info, PIECE_KIND.crumb)} : kind < 2.5 ? ${cellsOf(info, PIECE_KIND.strand)} : ${cellsOf(info, PIECE_KIND.drop)}; }
@@ -190,9 +204,9 @@ if ( fpPlace.w >= 0.0 && fpAway > ${f(L.near[0])} ) {
   float radius = foamRadius( fpMove ) * ( kind < 2.5 ? ${f(L.drawn)} : 1.0 ) * whole;
   if ( kind < 3.5 && radius > 0.0 ) {
     // How deep the foam is here: a large piece by itself is a heap for its own cell, but not for the next.
-    float deep = dot( foamPileAt( fpPlace.xz ), vec4( 1.0 ) );
+    float deep = dot( fpPileAt( fpPlace.xz ), vec4( 1.0 ) );
     vec2 beside = vec2( 0.55, 0.25 ); // farther than its own foam is counted: two of the finest cells
-    vec4 aside = 0.5 * ( foamPileAt( fpPlace.xz + beside ) + foamPileAt( fpPlace.xz - beside ) );
+    vec4 aside = 0.5 * ( fpPileAt( fpPlace.xz + beside ) + fpPileAt( fpPlace.xz - beside ) );
     float thick = min( deep, dot( aside, vec4( 1.0 ) ) );
     float over = fpPlace.y - waterHeightAt( fpPlace.xz );
     float layer = max( 1e-3, foamLayerAt( fpPlace.xz ) );
@@ -245,7 +259,7 @@ if ( fpPlace.w >= 0.0 && fpAway > ${f(L.near[0])} ) {
     vec4 round_ = vec4( fpTop( at - reach ), fpTop( at + reach ), fpTop( at - reach.yx ), fpTop( at + reach.yx ) );
     vec3 slope = normalize( vec3( round_.x - round_.y, ${f(+(2 * L.between.reach).toFixed(3))}, round_.z - round_.w ) );
     // Lower than the foam round it, or higher: the foam's own top here, not the piece, or its depth would count twice.
-    float hollow = 0.25 * dot( round_, vec4( 1.0 ) ) - sea - dot( foamPileAt( at ), vec4( 1.0 ) );
+    float hollow = 0.25 * dot( round_, vec4( 1.0 ) ) - sea - dot( fpPileAt( at ), vec4( 1.0 ) );
     float sunless = 0.0;
     ${L.sunward.map((far) => `{ vec3 there = world + ${f(far)} * waterSunDirection; sunless += ${f(1 / L.sunward.length)} * fpOver( there.xz, max( 0.0, there.y - waterHeightAt( there.xz ) ) ); }`).join(' ')}
     // The nearest way out: on the front that is forward, not up.
@@ -396,7 +410,7 @@ export class FoamPieces {
 
   /** The drawing of a motion's pieces, lit by its pile. */
   static of(asset: PiecesAsset, water: Record<string, { value: unknown }>, motion: FoamMotion, look: PiecesLook = PIECES_LOOK): FoamPieces {
-    return new FoamPieces(asset, water, { glsl: foamPilePars, uniforms: motion.pile.uniforms as unknown as FoamPile['uniforms'], key: 'live' }, look);
+    return new FoamPieces(asset, water, { glsl: foamPilePars + PILE_CLEAR, uniforms: motion.pile.uniforms as unknown as FoamPile['uniforms'], key: 'live' }, look);
   }
 
   /** Draw the motion's pieces as its last step left them. */

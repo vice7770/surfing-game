@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { DataTexture, FloatType, RGBAFormat, ShaderLib, Texture, Vector2, Vector4 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { FoamPieces, PIECES_LOOK } from './FoamPieces';
+import { foamPilePars } from './foamFill';
 import { FoamMotion } from './foamMotion';
 import { PIECE_KIND, kindCells, readPieces, type PiecesInfo } from './piecesAsset';
 
@@ -83,6 +84,13 @@ describe('the drawing of single pieces', () => {
     expect(shader.uniforms.foamPlace.value).not.toBe(before);
     for (const [name, uniform] of Object.entries(motion.pile.uniforms)) expect(shader.uniforms[name]).toBe(uniform);
     motion.dispose();
+  });
+
+  it('leaves a size of the pile\'s cells before its edge, where the smoothing counts bare cells and the foam seems a ditch', () => {
+    const { shader } = make(motionOf());
+    expect(shader.vertexShader).toContain('lessThan( cell, vec2( 124.0 ) )');
+    // Only the pile's own text still has the reader that goes to the end.
+    expect(shader.vertexShader.split('foamPileAt(').length - 1).toBe(foamPilePars.split('foamPileAt(').length - 1);
   });
 
   it('leaves room in the sixteen textures a program may read', () => {
