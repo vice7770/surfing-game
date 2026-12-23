@@ -16,7 +16,7 @@ import { SEAWATER_DENSITY as SEAWATER } from './PhysicalSurfWater';
 import { createWaterSample } from './SurfWater';
 import { RIDER_PARTS, deckHeight, duckPose, postureCenter, riderPartMasses, riderPartVolumes, riderPose, stanceFeet, type PosePhase, type StanceName, type SupportRegion } from './riderPosture';
 import { ANKLE_HEIGHT, HIP_PITCH_INERTIA, HIP_PITCH_TORQUE, KNEE_STIFFNESS, PITCH_DAMPING_TIME, StandingBody, kneeStrength } from './standingBody';
-import { BED, CARRY_TIME, DOWN, FEET_UNDER, FLESH, FLESH_TIME, GRIP_FREQUENCY, HANDS_APART, HANDS_DOWN, HANDS_FREE, HANDS_OFF, HANDS_RISE, LEVEL, LIMBS, LOW_RISE, LyingBody, RISE, RISE_PATH, TILT, carried, carriedRate, invertSymmetric, lieDownTime, rotateTensor, turnBetween, wayAt, wayEnd } from './lyingBody';
+import { BED, CARRY_TIME, DOWN, FEET_DOWN, FEET_UNDER, FLESH, FLESH_TIME, GRIP_FREQUENCY, HANDS_APART, HANDS_DOWN, HANDS_FREE, HANDS_OFF, HANDS_RISE, LEVEL, LIMBS, LOW_RISE, LyingBody, OVER_HANDS, RISE, RISE_PATH, TILT, carried, carriedRate, invertSymmetric, lieDownTime, rotateTensor, turnBetween, wayAt, wayEnd } from './lyingBody';
 import { HIP_SHARE, HUMAN_ANKLE_DAMPING, HUMAN_ANKLE_STIFFNESS, HUMAN_BANK_FORWARD, HUMAN_BANK_GAIN, HUMAN_BANK_RATE_GAIN, HumanBalance, KneeRelease, MOTOR_LAG, rotorImpulse, stanceRoom } from './humanBalance';
 import type { SurfWater, WaterSample } from './SurfWater';
 import { PLAN_SPAN, PlannedTurn } from './plannedTurn';
@@ -2451,6 +2451,9 @@ export interface LyingPose {
   rightHand: number;
   leftCarries: number;
   rightCarries: number;
+  /** Each foot on the board, 0 to 1. */
+  leftFoot: number;
+  rightFoot: number;
   /** Seconds since the pop, getting up; -1 otherwise. */
   rise: number;
 }
@@ -7185,12 +7188,18 @@ export class AttachedRider {
     // On the rails from the way up's first quarter of a second on; lying down again, and climbing on, as the hands' own clocks say.
     const on = rising ? Math.min(1, Math.max(0, own.riseTime / HANDS_RISE.down)) * own.hands : this.phase === 'recover' ? own.hands
       : this.climbing ? Math.min(1, this.phaseTime / (CLIMB_HANDS * this.phaseDuration)) : 0;
+    const front = this.stance === 'regular';
+    const foot = (left: boolean): number => {
+      const clock = rising ? own.riseTime - (left === front ? FEET_DOWN.front : FEET_DOWN.back) + FEET_DOWN.over
+        : this.phase === 'recover' ? FEET_DOWN.off * this.phaseDuration + FEET_DOWN.over - this.phaseTime : 0;
+      return Math.min(1, Math.max(0, clock / FEET_DOWN.over));
+    };
     return {
       chest: over(1), chestLift: over(1) - 0.18, hips: [parts[0], over(0), parts[2]],
       roll: Math.asin(Math.max(-1, Math.min(1, left.x * axes[3] + left.y * axes[4] + left.z * axes[5]))),
       pitch: -Math.asin(Math.max(-1, Math.min(1, up.x * axes[6] + up.y * axes[7] + up.z * axes[8]))),
       bank: Math.asin(Math.max(-1, Math.min(1, left.y))), turn: 0,
-      leftHand: on, rightHand: on, leftCarries: on * own.carry[0], rightCarries: on * own.carry[1],
+      leftHand: on, rightHand: on, leftCarries: on * own.carry[0], rightCarries: on * own.carry[1], leftFoot: foot(true), rightFoot: foot(false),
       rise: rising ? own.riseTime : -1,
     };
   }
@@ -9103,14 +9112,14 @@ export class AttachedRider {
     if (this.upright) {
       // Landing: the hips come back over the feet, and the player may already lean and trim, as ever.
       this.shiftAxis('x', 0, STANDING_SHIFT.x, h);
-      this.shiftAxis('z', 0, STANDING_SHIFT.z, h);
+      this.shiftAxis('z', this.overHands(own), STANDING_SHIFT.z, h);
       this.leanAxis('x', Math.max(-1, Math.min(1, this.steer)) * MAX_LEAN, h);
       this.leanAxis('z', Math.max(-1, Math.min(1, this.trim)) * TRIM_SHIFT, h);
     } else if (this.phase === 'push' && LEVEL.over > 0) {
       // The hands level the board (`LEVEL`): the hips come back over the middle.
       this.strokeRoll = 0;
       this.shiftAxis('x', 0, PRONE_SHIFT.x, h);
-      this.shiftAxis('z', 0, PRONE_SHIFT.z, h);
+      this.shiftAxis('z', this.overHands(own), STANDING_SHIFT.z, h);
       this.leanAxis('x', 0, h);
       this.leanAxis('z', 0, h);
     } else {
@@ -9154,6 +9163,12 @@ export class AttachedRider {
     const about = this.scratch.crossVectors(this.scratch2.subVectors(this.position, own.contact), this.waterForce).add(this.waterMoment);
     own.waterTurn.addScaledVector(about.sub(own.waterTurn), blend);
     this.ownHold(own, h);
+  }
+
+  /** Getting up: how far forward the chest goes over the hands now, m (`OVER_HANDS`). */
+  private overHands(own: LyingBody): number {
+    const t = this.phaseTime + (this.phase === 'landing' ? PUSH_TIME : 0);
+    return own.rising && t >= OVER_HANDS.from && t < OVER_HANDS.until ? OVER_HANDS.by : 0;
   }
 
   /** What the hold may do now (`HoldLaw`), and how far the body is off its place. */

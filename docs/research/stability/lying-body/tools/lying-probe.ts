@@ -15,11 +15,14 @@
  *    `b` last (`none12b`, `inlieb`): the same surfer with a body of their own (`?lying=body`), and `b1`, `b2`...: that body with the values `VARIANTS`
  *    gives it (`{"b1":{"LIMBS.damping":0.5}}`, the constants of `lyingBody.ts`), so that bodies meet the same waves.
  *
+ *    `t1`, `t2`... before that (`none12t1b`, `nonet2`): the surfer stands up at a given second after being placed, not on the cue, so that two
+ *    bodies stand up at the same moment of the same wave. `POPS` = a JSON file `{"t1":{"5|none12":9.2}}`, by wave and start (`read/pops.mjs`).
+ *
  * The rows go to `OUT` as one JSON header line (`columns`, the segments) in `OUT.json` and Float64 rows in `OUT.bin`.
  */
 import '../../../../../scripts/stability-location';
 import { readAddress } from '../../../../../scripts/stability-address';
-import { closeSync, openSync, writeFileSync, writeSync } from 'node:fs';
+import { closeSync, openSync, readFileSync, writeFileSync, writeSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { surfZoneConfigFor } from '../../../../../src/game/PhysicalMode';
 import { physicalSettingsFor } from '../../../../../src/game/SurfConditions';
@@ -208,6 +211,7 @@ function row(seg: number, t: number, sea: number, session: RideSession, water: S
   if (out.length > 200_000) flush();
 }
 
+const POPS = (process.env.POPS ? JSON.parse(readFileSync(process.env.POPS, 'utf8')) : {}) as Record<string, Record<string, number>>;
 /** One body's own values (`VARIANTS`), put in before its step and taken out after it. */
 const VARIANTS = JSON.parse(process.env.VARIANTS ?? '{}') as Record<string, Record<string, number>>;
 function withVariant(name: string | undefined, run: () => void): void {
@@ -319,7 +323,7 @@ function statesMode(): void {
 }
 
 interface Rider {
-  script: string; body?: string; seg: number; session: RideSession; gauge: WaveFrameGauge; sprinting: boolean; seenBehind: boolean;
+  script: string; body?: string; moment?: string; seg: number; session: RideSession; gauge: WaveFrameGauge; sprinting: boolean; seenBehind: boolean;
   popAt?: number; standAt?: number; fellAt?: number; passedAt?: number; arrival?: number; done: boolean;
 }
 function seaMode(): void {
@@ -348,7 +352,7 @@ function seaMode(): void {
   const active: { placed: number; riders: Rider[] }[] = [];
   const place = (wave: number): void => {
     const riders = SCRIPTS.map((whole): Rider => {
-      const [, script, body] = /^(.*?)(b\d*)?$/.exec(whole)!;
+      const [, script, moment, body] = /^(.*?)(t\d)?(b\d*)?$/.exec(whole) as unknown as [string, string, string | undefined, string | undefined];
       const session = new RideSession({ ...opts, ...(body ? { lying: 'body' } : {}) } as ConstructorParameters<typeof RideSession>[0]);
       const inside = script === 'out' || script === 'inlie';
       // `none12fs`: the organic drive from 12 m nearer the beach (`f` the body 12 cm forward, `s` the kicks taken out).
@@ -361,7 +365,7 @@ function seaMode(): void {
       session.place({ x, z, heading: script === 'out' || script === 'turn' ? seaward : 0, speed: 0, phase: 'prone' }, water);
       const seg = segments.length;
       segments.push({ seg, name: whole, wave, placed: sim.solver.time });
-      return { script, ...(body ? { body } : {}), seg, session, gauge: new WaveFrameGauge({ directionX: travel.x, directionZ: travel.z }), sprinting: false, seenBehind: false, done: false };
+      return { script, ...(body ? { body } : {}), ...(moment ? { moment } : {}), seg, session, gauge: new WaveFrameGauge({ directionX: travel.x, directionZ: travel.z }), sprinting: false, seenBehind: false, done: false };
     });
     active.push({ placed: sim.solver.time, riders });
   };
@@ -384,7 +388,8 @@ function seaMode(): void {
       let pop = false;
       if (prone && rider.popAt === undefined && rider.seenBehind) {
         if (!rider.sprinting && toCrest <= 2) rider.sprinting = true;
-        if (cue) pop = true;
+        const given = rider.moment ? POPS[rider.moment]?.[`${segments[rider.seg]!.wave}|${script}`] : undefined;
+        if (given === undefined ? cue : t >= given - 1e-6) pop = true;
       }
       if (pop) rider.popAt = t;
       const since = rider.standAt === undefined ? -1 : t - rider.standAt;

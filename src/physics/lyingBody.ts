@@ -30,9 +30,9 @@ export const FLESH_TIME = 0.08;
 export const TWIST_ARM = 0.3;
 /** How long lying down again takes from a body's middle `height` m over the deck: 0.6 s from a low riding crouch (0.50 m), as in the clip, and at no greater push from higher up (0.83 s from standing tall). */
 export const lieDownTime = (height: number): number => 0.6 * Math.sqrt(Math.min(2.2, Math.max(1, (height - 0.123) / 0.38)));
-/** The hands stay on the deck this long into the landing, s, and let go over the second: 1.0 s after the pop-up began, as in the clips. */
+/** A landing that no push came before (a ride set down there): the hands stay on the deck this long into it, s, and let go over the second. Getting up goes by `HANDS_FREE`. */
 export const HANDS_OFF = { from: 0.28, over: 0.08 };
-/** Lying down again, the hands reach the deck this long after it began, s, and take hold over the second. */
+/** Lying down again, the hands reach the deck after this share of the time and take hold over the second. */
 export const HANDS_DOWN = { from: 0.28, over: 0.15 };
 /** What a part was doing as a movement began dies out over this, s. */
 export const CARRY_TIME = 0.4;
@@ -111,6 +111,10 @@ export const LEVEL = { over: 0.3 };
 export const HANDS_RISE = { down: 0.25, at: 0.02, leave: 0.3 };
 /** Crouch held within this of the hands' letting go, s: the body goes to Crouch's height critically damped at this, 1/s, and what is left of the way to the riding stance's pose comes in over the last share of the rise (`lowRise`). */
 export const LOW_RISE = { pace: 3, end: 0.25, within: 0.05 };
+/** Each foot on the board: s after the pop, getting up; and off it after this share of the time, lying down again (the moments of `RISE` and `DOWN`). `over`: the drawing's way on or off, s. */
+export const FEET_DOWN = { back: 0.78, front: 0.88, off: 0.47, over: 0.05 };
+/** Getting up, the chest goes forward over the hands while they carry the weight: the body `by` m further ahead from `from` to `until` s after the pop, there and back as fast as the hips shift (`MAX_SHIFT_ACCELERATION`). */
+export const OVER_HANDS = { by: 0.16, from: 0.15, until: 0.68 };
 /** How far each hand is from the board's middle line, m; and when the feet take the weight from the hips, s after the pop. */
 export const HANDS_APART = 0.23;
 export const FEET_UNDER = { from: 0.6, over: 0.28 };

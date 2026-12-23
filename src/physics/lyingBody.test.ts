@@ -95,11 +95,12 @@ describe('the lying surfer\'s own body (`?lying=body`)', () => {
   it('gets up with the hands on the board until the feet carry it, the trunk level over a board that is rolled, and is down again in under a second', () => {
     // A cross slope: the board lies 6 degrees over to one side.
     const water = new PlaneWater({ slopeX: 0.1, slopeZ: -0.25 });
-    const poses: { t: number; phase: string; pose: LyingPose | undefined }[] = [];
+    const poses: { t: number; phase: string; pose: LyingPose | undefined; ahead: number }[] = [];
     ride(BODY, water, { speed: 5 }, 5, (t, s) => {
       if (at(t, 3)) s.rider.lieDown(s.board);
       const pose = s.rider.lyingPose;
-      poses.push({ t: t - 1, phase: s.phase, pose: pose && { ...pose } });
+      const middle = s.rider.position.clone().sub(s.board.position).applyQuaternion(s.board.orientation.clone().invert());
+      poses.push({ t: t - 1, phase: s.phase, pose: pose && { ...pose }, ahead: middle.z + 0.3 });
       return { paddle: t < 1, popUp: at(t, 1) };
     });
     const getting = poses.filter((p) => p.phase === 'push' || p.phase === 'landing');
@@ -109,6 +110,8 @@ describe('the lying surfer\'s own body (`?lying=body`)', () => {
     for (const { t, pose } of getting) {
       expect(pose!.rise).toBeCloseTo(t, 1);
       if (t > HANDS_RISE.down + 0.02) expect(Math.min(pose!.leftHand, pose!.rightHand), `hands at ${t}`).toBe(1);
+      expect(pose!.rightFoot, `back foot at ${t}`).toBe(t < 0.72 ? 0 : t > 0.8 ? 1 : pose!.rightFoot);
+      expect(pose!.leftFoot, `front foot at ${t}`).toBe(t < 0.82 ? 0 : t > 0.9 ? 1 : pose!.leftFoot);
       if (t > LEVEL.over + 0.1) expect(Math.abs(pose!.bank), `bank at ${t}`).toBeLessThan(0.05);
     }
     // The hands carry the whole weight of the shoulders while the legs swing under, and still some of it as the back foot lands; the chest comes up all the way.
@@ -116,6 +119,10 @@ describe('the lying surfer\'s own body (`?lying=body`)', () => {
     expect(carries(0.5)).toBeGreaterThan(0.3);
     expect(carries(0.75)).toBeGreaterThan(0.02);
     for (let n = 1; n < getting.length; n += 1) expect(getting[n].pose!.chestLift).toBeGreaterThan(getting[n - 1].pose!.chestLift - 0.005);
+    // The chest goes over the hands while they carry (`OVER_HANDS`), and is back over the feet at the stand. The feet's middle is 30 cm behind the board's.
+    const ahead = (t: number): number => poses.find((p) => p.t >= t - 1e-9)!.ahead;
+    expect(ahead(0.6)).toBeGreaterThan(0.15);
+    expect(Math.abs(ahead(stood))).toBeLessThan(0.1);
     expect(poses.find((p) => p.phase === 'standing')!.pose).toBeUndefined();
     const down = poses.filter((p) => p.phase === 'recover');
     expect(down.length / 60).toBeGreaterThan(0.55);
