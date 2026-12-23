@@ -17,7 +17,7 @@ import type { PeelEstimate } from './Breaking';
 import { BoussinesqSolver } from './BoussinesqSolver';
 import { deviceStepRefusal } from './gpu/GpuBoussinesq';
 import { BubbleCloud } from './BubbleCloud';
-import { BOARD_SPRAY_CAPACITY, SPRAY_CAPACITY, SPRAY_STRIDE, SprayCloud, WHITEWATER_CAPACITY, type BoardSpraySheet, type SprayLook } from './SprayCloud';
+import { BOARD_SPRAY_CAPACITY, SPRAY_CAPACITY, SPRAY_STRIDE, SprayCloud, WHITEWATER_CAPACITY, type BoardSpraySheet, type SprayLook, type StrokeSplash } from './SprayCloud';
 import { BOARD_SHEETS, BOARD_SHEET_STRIDE, SheetHistory, createBoardSpraySheet, packBoardSheets, unpackBoardSheets } from '../physics/boardSpray';
 import type { ParticleLevel } from './particleBudget';
 import { TUBE_CAPACITY, TUBE_STRIDE } from './tubeTable';
@@ -49,9 +49,9 @@ export const LIP_STRIDE = 9;
 
 /** Sound (S1): lip landings and paddle strokes are kept between snapshots, at most this many of each; more merge into the nearest. */
 export const SOUND_EVENT_CAPACITY = 64;
-/** A lip landing for sound: x, z, volume (m³), impact speed (m/s), spare. */
+/** A lip landing for sound: x, z, volume (m³), impact speed (m/s), whole jet volume (m³, zero for spill). */
 export const LIP_HIT_STRIDE = 5;
-/** A paddle stroke for sound: x, z, the work the hand did (J), spare. */
+/** One paddle catch for sound: x, z, work at the catch (J), y. */
 export const STROKE_HIT_STRIDE = 4;
 /** The breaking roar is reported in this many along-shore sectors of the window: power, x, z each. */
 export const ROAR_SECTORS = 8;
@@ -104,6 +104,36 @@ class SoundEvents {
     return count;
   }
 }
+
+/**
+ * One splash as each hand takes the water. The first wet step often does
+ * almost no work. Listen to the first 0.1 s of the pull, then ignore its
+ * tail until the hand has cleared the water. Count on the physics clock so
+ * a worker batch, a slow camera or slow motion cannot change the cadence.
+ */
+class PaddleCatch {
+  private static readonly window = Math.round(0.1 / SURF_ZONE_STEP);
+  private work = 0;
+  private wet = 0;
+  private dry = 0;
+
+  reset(): void {
+    this.work = this.wet = this.dry = 0;
+  }
+
+  step(stroke: StrokeSplash | undefined, hits: SoundEvents): void {
+    if (!stroke) {
+      // A momentary loss of contact in chop belongs to the same pull.
+      if (this.wet && ++this.dry >= PaddleCatch.window) this.reset();
+      return;
+    }
+    this.dry = 0;
+    if (this.wet >= PaddleCatch.window) return;
+    this.work += Math.hypot(stroke.jx, stroke.jy, stroke.jz) * stroke.speed;
+    if (++this.wet === PaddleCatch.window && this.work > 0) hits.add(stroke.x, stroke.z, this.work, stroke.y);
+  }
+}
+
 /** A board's push on the water, as snapshots and the network carry it: x, z, jx, jz (spec N1). */
 export const REACTION_STRIDE = 4;
 /** Most lip parcels and bubbles a snapshot carries. */
@@ -473,6 +503,7 @@ export class SurfZoneRunner {
   private lastSteer = 0;
   private readonly lipHits = new SoundEvents(LIP_HIT_STRIDE);
   private readonly strokeHits = new SoundEvents(STROKE_HIT_STRIDE);
+  private readonly catches = [new PaddleCatch(), new PaddleCatch()];
   private readonly point = new Vector3();
   private readonly momentum = new Vector3();
   readonly water: PhysicalSurfWater;
@@ -811,6 +842,10 @@ export class SurfZoneRunner {
       // The stance changes between rides: at a retry or a placement, or while the rider is off the board (a fallen
       // rider climbs back on without a retry, and nothing is drawn from the rider meanwhile).
       if ((request.retry || request.place || !session.rider.attached) && request.stance) session.rider.stance = request.stance;
+      if (request.retry || request.place) {
+        for (const hand of this.catches) hand.reset();
+        this.strokeHits.count = 0;
+      }
       if (request.retry) {
         if (request.spawnAt) this.rideLineup.set(request.spawnAt.x, 0, request.spawnAt.z);
         this.rideResets += 1;
@@ -929,17 +964,32 @@ export class SurfZoneRunner {
     return this.sheetsInUse;
   }
 
-  /** Each step's lip landings and paddle strokes, kept for the next snapshot's sound (S1). */
+  /** Each step's lip landings and paddle catches, kept for the next snapshot's sound (S1). */
   private collectSounds(): void {
     for (const impact of this.simulation.lipImpacts) {
       // The lip's own water for the crash's pitch (Part C): a jet parcel's share of its strip; a splash-up none.
       const lip = (impact.kind ?? 0) === 0 ? (impact.whole ?? impact.volume) * STRIP_PARCELS : 0;
       this.lipHits.add(impact.x, impact.z, impact.volume, Math.hypot(impact.vx, impact.vy, impact.vz), lip);
     }
-    if (this.session?.rider.attached) {
-      for (const stroke of this.session.rider.strokes) {
-        this.strokeHits.add(stroke.x, stroke.z, Math.hypot(stroke.jx, stroke.jy, stroke.jz) * stroke.speed);
+    // Canyon's spilling curls throw spray on touchdown. Their horizontal travel
+    // is the crest's speed, so only the fall drives the sound of the spill.
+    // A column occupied by a tube already omits this splash in SpillingCurl.
+    for (const splash of this.simulation.drawnImpacts) {
+      this.lipHits.add(splash.x, splash.z, splash.volume, Math.abs(splash.vy));
+    }
+    const rider = this.session?.rider;
+    // The standing rider can also reach a hand into the face. Keep the
+    // entry sound there, once per contact just as for a paddle stroke.
+    if (rider?.attached) {
+      let left, right;
+      for (const stroke of rider.strokes) {
+        if (stroke.hand === 0) left = stroke;
+        else right = stroke;
       }
+      this.catches[0].step(left, this.strokeHits);
+      this.catches[1].step(right, this.strokeHits);
+    } else {
+      for (const hand of this.catches) hand.reset();
     }
   }
 

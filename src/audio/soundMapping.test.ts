@@ -41,10 +41,23 @@ describe('soundTargets', () => {
     const quiet = loop(targets, 'roar:2')!;
     const loud = loop(targets, 'roar:5')!;
     expect(loud.gain).toBeGreaterThan(quiet.gain);
+    expect(loud.rate).toBeLessThan(quiet.rate);
     expect(quiet.gain).toBeGreaterThan(0);
     expect(loud.gain).toBeLessThanOrEqual(1);
     expect(loud.position).toEqual({ x: -20, y: 0, z: -60 });
     expect(loop(targets, 'roar:0')!.gain).toBe(0);
+  });
+
+  it('leaves room for close impacts in a lull and fills out the background as the break spreads', () => {
+    const roar = new Float32Array(ROAR_SECTORS * 3);
+    const distant = () => loop(soundTargets(frame({ roar, significantHeight: 3 })), 'distant')!.gain;
+    const lull = distant();
+    roar.set([300, 10, -5]);
+    const crest = distant();
+    roar.set([300, 20, -8], 3);
+    expect(lull).toBeGreaterThan(0);
+    expect(crest).toBeGreaterThan(lull);
+    expect(distant()).toBeGreaterThan(crest);
   });
 
   it('carries the distant surf with the swell and the wind with its speed', () => {
@@ -99,14 +112,23 @@ describe('soundTargets', () => {
     expect(Math.max(...shots)).toBeGreaterThan(soundTargets(frame(lipHits([{ x: 3, z: -30, volume: 0.1, speed: 6 }]))).oneShots[0].gain);
   });
 
-  it('splashes a paddler’s pull once per stroke, not once per step', () => {
+  it('plays each sprint catch immediately at the hand and leaves no splash queued after release', () => {
     const shaper = new OneShotShaper();
-    const strokes = new Float32Array(SOUND_EVENT_CAPACITY * STROKE_HIT_STRIDE);
-    strokes.set([1, 2, 5, 0], 0);
-    let count = 0;
-    for (let i = 0; i < 60; i += 1) count += soundTargets(frame({ strokeHits: strokes, strokeHitCount: 1 }), shaper).oneShots.length;
-    expect(count).toBeLessThanOrEqual(Math.ceil(1 / MIN_INTERVAL.paddle) + 1);
-    expect(count).toBeGreaterThan(0);
+    const hits = (x: number) => ({ strokeHits: new Float32Array([x, 2, 5, 1.5]), strokeHitCount: 1 });
+    for (let i = 0; i < 60; i += 1) {
+      const hand = i === 0 ? -1 : i === 25 ? 1 : 0;
+      const shots = soundTargets(frame(hand ? hits(hand) : {}), shaper).oneShots;
+      expect(shots).toHaveLength(hand ? 1 : 0);
+      if (hand) expect(shots[0].position).toEqual({ x: hand, y: 1.5, z: 2 });
+    }
+    expect(soundTargets(frame({ ...hits(-1), paused: true }), shaper).oneShots).toEqual([]);
+    expect(soundTargets(frame(), shaper).oneShots).toEqual([]);
+  });
+
+  it('keeps both hands in one worker batch and skips zero work', () => {
+    const strokeHits = new Float32Array([-1, 2, 15, 0, 1, 3, 22, 0, 1, 4, 0, 0]);
+    const shots = soundTargets(frame({ strokeHits, strokeHitCount: 3 })).oneShots;
+    expect(shots.map(s => s.position.x).sort()).toEqual([-1, 1]);
   });
 
   it('splashes a harder stroke louder', () => {

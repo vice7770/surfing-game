@@ -2622,11 +2622,11 @@ export class AttachedRider {
   readonly lastLipImpulse = new Vector3();
   /** The water's latest force on each stroking hand (left, right), N. */
   readonly handLoad = new Float64Array(2);
-  /** Each hand that pulled through the water in the latest step, for the spray (G7): where, how hard, how fast. */
-  readonly strokes: StrokeSplash[] = [];
-  private readonly strokePool: [StrokeSplash, StrokeSplash] = [
-    { x: 0, y: 0, z: 0, jx: 0, jy: 0, jz: 0, speed: 0 },
-    { x: 0, y: 0, z: 0, jx: 0, jy: 0, jz: 0, speed: 0 },
+  /** Hand contacts for spray and sound. Keep the hand index when only one arm pulls. */
+  readonly strokes: (StrokeSplash & { hand: 0 | 1 })[] = [];
+  private readonly strokePool: typeof this.strokes = [
+    { hand: 0, x: 0, y: 0, z: 0, jx: 0, jy: 0, jz: 0, speed: 0 },
+    { hand: 1, x: 0, y: 0, z: 0, jx: 0, jy: 0, jz: 0, speed: 0 },
   ];
   private readonly handWet = [false, false];
   /** Paddle while prone. */

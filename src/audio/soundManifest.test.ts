@@ -95,6 +95,13 @@ describe('the shipped manifest (public/assets/audio/sounds.json)', () => {
     }
   });
 
+  it('selects a pool for each frequent splash and crash', () => {
+    for (const id of ['paddle', 'lipJet', 'lipRoller'] as const) {
+      const entry = manifest.sounds[id]!;
+      expect(candidateFiles(entry.candidates[entry.chosen]).length, id).toBeGreaterThan(1);
+    }
+  });
+
   it('ships every recording it lists as AAC, once, and no recording it does not list', () => {
     const listed = Object.values(raw.sounds).flatMap((entry) => entry.candidates.flatMap((c) => [c.file, ...(c.variants ?? [])]));
     expect(new Set(listed).size).toBe(listed.length);

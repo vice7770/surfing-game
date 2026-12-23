@@ -2274,7 +2274,7 @@ describe('the Canyon roller lens (S3)', () => {
       expect(on.foam.breakingCount).toBe(off.foam.breakingCount);
       same('bores', on.foam.breakingCells, off.foam.breakingCells, on.foam.breakingCount);
       same('dissipation', on.foam.dissipation, off.foam.dissipation);
-      // The lip impacts the water, the foam's air and the sound take are the same; its splashes go to the drawn spray alone.
+      // Physical impacts stay the same. The separate curl splashes feed spray and sound.
       expect(on.lipImpacts).toEqual(off.lipImpacts);
       expect(off.drawnImpacts).toHaveLength(0);
       splashes += on.drawnImpacts.length;

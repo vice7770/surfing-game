@@ -1,6 +1,6 @@
 import type { AudioSettings } from '../game/Settings';
 import { SoundBank } from './SoundBank';
-import { UNMUFFLED_LOOPS, airCutoff, oneShotJitter, type LoopId, type OneShotId, type SoundTargets } from './soundMapping';
+import { AIR_REFERENCE_M, UNMUFFLED_LOOPS, airCutoff, oneShotJitter, type LoopId, type OneShotId, type SoundTargets } from './soundMapping';
 import { RECORDING_RATE, type SoundManifest } from './soundManifest';
 
 /** The camera as the listener: where it is and which way it looks. */
@@ -19,12 +19,17 @@ const ONE_SHOT_BUS: Record<OneShotId, Bus> = {
 
 /** Seconds for a level, rate or place to settle on a new target. */
 const RAMP = 0.08;
+// Foam lingers after a crest falls. Keep the distant surf steadier than the close breakers.
+const ROAR_RELEASE = 0.36;
+const DISTANT_RAMP = 0.5;
 /** The muffle filter's cutoff, clear and fully muffled, Hz. */
 const CLEAR_HZ = 18000;
 const MUFFLED_HZ = 400;
 /** A loop silent this long, s, is stopped until it is heard again. */
 const SILENT_STOP = 2;
 const AUDIBLE = 0.001;
+// Below this gain at the listener, the wash peaks around −60 LUFS and blends into the surf bed.
+const MIN_SPILL_GAIN = 0.01;
 
 interface Loop {
   buffer: AudioBuffer;
@@ -183,28 +188,42 @@ export class AudioEngine {
     for (const target of targets.loops) {
       let loop = this.loops.get(target.key);
       const buffer = this.bank.buffer(target.id);
+      let starting = false;
       if (!loop || loop.buffer !== buffer) {
         if (target.gain < AUDIBLE) continue;
         if (loop) this.stopLoop(target.key, loop);
         loop = this.startLoop(target.id, buffer, target.position ? airCutoff(distance(listener, target.position)) : undefined);
         this.loops.set(target.key, loop);
+        starting = true;
       }
       const level = target.gain * this.bank.gain(target.id);
-      loop.gain.gain.setTargetAtTime(level, now, RAMP);
+      let ramp = RAMP;
+      if (!targets.pauseMuffle) {
+        if (target.id === 'roar' && level < loop.gain.gain.value) ramp = ROAR_RELEASE;
+        if (target.id === 'distant' && level > 0) ramp = DISTANT_RAMP;
+      }
+      loop.gain.gain.setTargetAtTime(level, now, ramp);
       loop.source.playbackRate.setTargetAtTime(target.rate * targets.playbackRate, now, RAMP);
-      if (loop.panner && target.position) this.place(loop.panner, target.position, now);
+      if (loop.panner && target.position) this.place(loop.panner, target.position, now, starting);
       if (loop.air && target.position) loop.air.frequency.setTargetAtTime(airCutoff(distance(listener, target.position)), now, RAMP);
       loop.silentFor = level < AUDIBLE ? loop.silentFor + dt : 0;
       if (loop.silentFor > SILENT_STOP) this.stopLoop(target.key, loop);
     }
     for (const shot of targets.oneShots) {
+      const metres = distance(listener, shot.position);
+      const level = shot.gain * this.bank.gain(shot.id);
+      // Skip the spatial audio graph for faint, far-away spills. Use the panner's inverse falloff.
+      if (shot.id === 'lipRoller') {
+        const attenuation = AIR_REFERENCE_M / Math.max(AIR_REFERENCE_M, metres);
+        if (level * attenuation < MIN_SPILL_GAIN) continue;
+      }
       const source = c.createBufferSource();
       // The next recording of the sound's pool (never the one just played), a little off in pitch each time; its level is the shot's own.
       source.buffer = this.bank.variant(shot.id);
       source.playbackRate.value = shot.rate * oneShotJitter(shot.id, Math.random()) * targets.playbackRate;
       const gain = c.createGain();
-      gain.gain.value = shot.gain * this.bank.gain(shot.id);
-      const air = this.air(airCutoff(distance(listener, shot.position)));
+      gain.gain.value = level;
+      const air = this.air(airCutoff(metres));
       const panner = this.panner();
       this.place(panner, shot.position, now, true);
       source.connect(gain).connect(air).connect(panner).connect(this.buses[ONE_SHOT_BUS[shot.id]]);
@@ -258,7 +277,7 @@ export class AudioEngine {
     const panner = this.context.createPanner();
     panner.panningModel = 'HRTF';
     panner.distanceModel = 'inverse';
-    panner.refDistance = 8;
+    panner.refDistance = AIR_REFERENCE_M;
     panner.rolloffFactor = 1;
     panner.maxDistance = 2000;
     return panner;

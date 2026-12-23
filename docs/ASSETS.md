@@ -1,6 +1,6 @@
 # Third-party assets
 
-Every image, model, texture and sound the game ships, with its source and licence. Nothing here is known to need in-game attribution: all of it is CC0 except the generated sounds, which are used under the owner's paid ElevenLabs plan: commercial use, no attribution (see Sounds). The one ported piece of code, under Code, is zlib-licensed, which asks for no in-game credit either. An in-game credits screen becomes necessary only if a CC-BY asset comes in, or if the ElevenLabs plan's terms ask for credit.
+Every image, model, texture and sound the game ships, with its source and licence. The visual assets are CC0. The Sounds section identifies generated audio from ElevenLabs and OpenAI Sound. The ported code uses the zlib licence.
 
 ## Skies (G7)
 
@@ -37,6 +37,43 @@ The eyes are MakeHuman's `high-poly` eyes with their default brown material.
 The men also carry MPFB shape targets on top of their macros (the recipe's `targets`, applied before the rig is fitted): a V-shaped torso, a little more shoulder width, lats, chest, shoulder and arm muscle, a thicker neck and a squarer jaw, so they read as surfers rather than slim boys.
 
 ## Sounds (S1)
+
+### Paddle and breaking surf · 23 December 2026
+
+The selected paddle, plunging lip and spilling lip sounds now draw from 14 new mono AAC files at 44.1 kHz, encoded at a 160 kb/s target. Each is marked `generated` in `public/assets/audio/sounds.json`. OpenAI Sound generated the three source takes below on 23 December. Two of the plunging impacts also use the original ElevenLabs sources identified below. The earlier single takes remain available in Wave Lab’s sound check.
+
+| Files | Source and edit | Duration | Loudest 400 ms |
+| --- | --- | --- | --- |
+| `paddle-catch-1.m4a` through `-6` | Six separate strokes from the hand take. The entry is softened and overlaps the pull. The splash tails fade before the next stroke. | 0.46–0.56 s | −22.0 to −20.8 LUFS |
+| `lipJet-break-1.m4a` through `-4` | The first two use the impact take. The other two use `lipJet-1` and `lipJet-2` respectively. All four include a different stretch of breaking surf behind the impact. | 1.52 s | −18.9 to −17.9 LUFS |
+| `lipRoller-spill-1.m4a` through `-4` | Four swells cut from the surf take with a quieter spray layer from the impact take. | 1.28–1.43 s | −20.4 to −19.7 LUFS |
+
+The cuts use band-pass filtering, short fades and peak control. The level ranges above are ffmpeg EBU R128 momentary maxima measured after AAC decoding. The highest true peak across the new files is −4.4 dBTP. The older candidates’ audition levels now match each new pool’s mean momentary maximum. The selected candidate uses the sound’s existing gain.
+
+Each hand has its own splash. The game measures work over the first six wet physics steps and plays at the hand’s position. Six dry steps clear the catch. A brief skim will stay quiet. A spilling curl uses the falling part of the spray’s velocity at touchdown. The sound follows the spreading crest without adding a physical impact. The original continuous roar and distant surf files still play. The local roar deepens as more water breaks, then recedes over a longer fade.
+
+The engine skips individual spills whose gain at the listener would fall below 0.01 after distance attenuation. This leaves the background surf in place and avoids running a spatial filter for every distant splash.
+
+To check by ear, paddle slowly, sprint and release in the Canyon lineup. Listen for the hand changes and for a quiet pause after the last pull. As the wave peels past, the softer wash should travel along the crest. A plunging lip should have a deeper impact. The Board and Sea controls still adjust the two groups independently.
+
+<details>
+<summary>OpenAI Sound prompts</summary>
+
+**Hands · 12 s**
+
+> Clean field-recording foley for a surfing game. Close microphone just above the water next to a surfer paddling by hand, isolated. A series of eight separated individual bare hand strokes dipping into deep calm saltwater, pulling back and lifting free. Each one starts with a quick soft wet slap, a short full swish pulling water, then a few little droplets, leaving a clear quiet gap before the next, one stroke about every 1.5 seconds. Each splash is slightly different. Natural, intimate and detailed. No boat, oars, wind, background waves, music or voices.
+
+**Breaking surf · 16 s**
+
+> Isolated realistic coastal surf sound effects, microphone just above open ocean water next to a wave breaking. Four separate short heavy spills of the crest, roughly four seconds apart. Each comes from quiet water, collapses suddenly with a full-bodied rolling crunch and a burst of finely aerated foamy whitewater, then rapidly recedes into soft fizz. Varied, clear and natural with powerful low mids and detailed spray, quiet between breaks. No birds, speech, music, wind rumble, beach gravel or thunder.
+
+**Impacts · 13 s**
+
+> A professional sound effects library of isolated huge water impacts in open air. Five individual slabs of seawater slamming into deep water one by one, as if the lip of a plunging surfing wave landed right next to the microphone. Each with an immediate weighty wet crunch, a low airy whomp, bright spray bursting away into a fizzing wash that dies quickly. Each sharp attack sounds a little different. Leave quiet between distinct impacts, spaced about 2.5 seconds apart. Crisp, lifelike foley, no continuous background, no voices, no instruments, no wind. Above the water.
+
+</details>
+
+### Original ElevenLabs library and review · October 2026
 
 Fourteen recordings, two candidates for each of seven sounds (roar, distant surf, bubbles, the two lip crashes, the paddle splash and the plunge), **generated with ElevenLabs Sound Effects on 2026-10-03**. The owner chose generated recordings over CC0 downloads that day. They are not CC0: they are used under the owner's ElevenLabs plan, and `public/assets/audio/sounds.json` records them with the licence `generated`. The owner confirmed the same day that the account is on a paid plan, whose licence covers commercial use with no attribution.
 

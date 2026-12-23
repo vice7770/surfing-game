@@ -705,13 +705,53 @@ describe('SurfZoneRunner sound events', () => {
     expect(volume).toBeCloseTo(40, 3);
   });
 
-  it('reports a paddler’s strokes with the work each hand did', () => {
+  it('sounds a spilling curl once at touchdown, using its fall speed even on a fast crest', () => {
+    const runner = new SurfZoneRunner(still);
+    runner.setSprayEnabled(false);
+    const splash = { x: 8, z: -35, volume: 0.065, vx: 3, vy: -3.2, vz: 6, kind: 1 as const };
+    vi.spyOn(runner.simulation, 'drawnImpacts', 'get').mockReturnValueOnce([splash]);
+    const buffers = runner.createBuffers();
+    runner.advance(1);
+    runner.fill(buffers);
+    expect(runner.simulation.lipImpacts).toHaveLength(0);
+    expect(buffers.lipHitCount).toBe(1);
+    expect(buffers.lipHits.slice(0, LIP_HIT_STRIDE)).toEqual(new Float32Array([8, -35, 0.065, 3.2, 0]));
+    runner.advance(1);
+    runner.fill(buffers);
+    expect(buffers.lipHitCount).toBe(0);
+  });
+
+  it('reports one catch per hand in a batch, then none when the paddler rests', () => {
     const runner = new SurfZoneRunner(still, { rider: true });
-    runner.advance(60, { paddle: true, popUp: false, steer: 0, retry: false });
+    const input = { paddle: true, popUp: false, steer: 0, retry: false };
+    runner.advance(60, input);
     const buffers = runner.createBuffers();
     runner.fill(buffers);
-    expect(buffers.strokeHitCount).toBeGreaterThan(0);
+    expect(buffers.strokeHitCount).toBe(2);
+    expect(buffers.strokeHits[0] * buffers.strokeHits[STROKE_HIT_STRIDE]).toBeLessThan(0);
     for (let i = 0; i < buffers.strokeHitCount; i += 1) expect(buffers.strokeHits[i * STROKE_HIT_STRIDE + 2]).toBeGreaterThan(0);
+    runner.advance(30, { ...input, paddle: false });
+    runner.fill(buffers);
+    expect(buffers.strokeHitCount).toBe(0);
+  });
+
+  it('tracks alternating sprint entries across snapshots, including pulls closer than 0.45 s', () => {
+    const runner = new SurfZoneRunner(still, { rider: true });
+    const buffers = runner.createBuffers();
+    const entries: number[] = [];
+    const hits: number[] = [];
+    let previous: number | undefined;
+    for (let i = 0; i < 95; i++) {
+      runner.advance(1, { paddle: true, popUp: false, steer: 0, retry: false, sprint: true });
+      const hand = runner.session!.rider.strokes[0]?.hand;
+      if (hand !== undefined && hand !== previous) entries.push(i);
+      previous = hand;
+      runner.fill(buffers);
+      expect(buffers.strokeHitCount).toBeLessThanOrEqual(1);
+      if (buffers.strokeHitCount) hits.push(i);
+    }
+    expect(entries.some((step, i) => i > 0 && (step - entries[i - 1]) * SURF_ZONE_STEP < 0.45)).toBe(true);
+    expect(hits).toEqual(entries.map(step => step + 5));
   });
 });
 

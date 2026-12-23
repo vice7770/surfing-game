@@ -156,8 +156,8 @@ export interface SprayScene {
   readonly foam: ParticleSources;
   readonly lipImpacts: readonly LipImpact[];
   /**
-   * Splashes drawn only (the Canyon spilling lip's touchdowns): thrown as lip impacts are, in the look's way (Classic
-   * throws none from a splash-up), but kept apart from `lipImpacts`, which the sound and the reports read.
+   * Canyon spilling lip touchdowns also feed the sound of spills. Kept apart from physical
+   * `lipImpacts` and thrown as splash-ups (Classic throws none).
    */
   readonly drawnImpacts?: readonly LipImpact[];
   /** The roller front's toe line, drawn only (Rich; none without it): asked for once a step. */

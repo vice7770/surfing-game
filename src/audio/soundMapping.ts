@@ -95,7 +95,7 @@ export function oneShotJitter(id: OneShotId, draw: number): number {
  */
 export const AIR_CLEAR_HZ = 18000;
 export const AIR_FLOOR_HZ = 900;
-const AIR_REFERENCE_M = 8;
+export const AIR_REFERENCE_M = 8;
 const AIR_KM_CUTOFF_HZ = 1230;
 export function airCutoff(distance: number): number {
   if (!(distance > AIR_REFERENCE_M)) return AIR_CLEAR_HZ;
@@ -105,12 +105,12 @@ export function airCutoff(distance: number): number {
 
 /**
  * The shortest time between two one-shots of a kind in one place, s
- * (provisional, by ear). Lip landings arrive by the hundred as a wave throws, and
- * a paddling hand pulls for many steps: they gather into a few crashes a second
- * and one splash per stroke, each carrying the energy it gathered.
+ * (provisional, by ear). Lip landings arrive by the hundred as a wave throws.
+ * Paddle catches already arrive once per hand entry from the simulation.
  */
-export const MIN_INTERVAL: Record<OneShotId, number> = {
-  lipJet: 0.18, lipRoller: 0.25, paddle: 0.45, popUp: 0, plunge: 0, leashSnap: 0, knock: 0.15, duckDive: 0.5,
+type ImpulseId = Exclude<OneShotId, 'paddle'>;
+export const MIN_INTERVAL: Record<ImpulseId, number> = {
+  lipJet: 0.18, lipRoller: 0.25, popUp: 0, plunge: 0, leashSnap: 0, knock: 0.15, duckDive: 0.5,
 };
 /**
  * The wipeout spec's sounds (provisional, by ear): a board knock on the swimmer
@@ -125,7 +125,7 @@ const DUCK_LEVEL = 0.55;
 const PLACE = 10;
 
 interface Impulse {
-  id: OneShotId;
+  id: ImpulseId;
   key: string;
   amount: number;
   /** A lip crash's own lip: the water its jet threw, m³ (the Teahupo'o Reef, Part C). */
@@ -136,7 +136,7 @@ interface Impulse {
 }
 
 interface Gathered {
-  id: OneShotId;
+  id: ImpulseId;
   amount: number;
   /** The biggest lip gathered, m³. */
   size: number;
@@ -205,9 +205,8 @@ const BUBBLES_LEVEL = 0.6;
 const JET_SPEED = 4;
 const LIP_REF = 0.5;
 const LIP_DECADES = 2;
-// Provisional (by ear): a paddle stroke's loudness follows its work, J.
-const PADDLE_REF = 10;
-const PADDLE_DECADES = 2;
+// Work at the catch, J. A steady pull on flat water gives about 25–40 J in its first 0.1 s.
+const PADDLE_REF = 24;
 const POP_UP_LEVEL = 0.6;
 const PAUSED_BED = 0.25;
 const PAUSED_MUFFLE = 0.85;
@@ -232,7 +231,7 @@ function crashRate(gathered: Gathered): number {
 /** The impulse's loudness: lip crashes by their energy (volume × speed²), strokes by their work, the plunge by the speed. */
 function impulseGain(id: OneShotId, amount: number): number {
   if (id === 'lipJet' || id === 'lipRoller') return decibelsLike(amount, LIP_REF, LIP_DECADES);
-  if (id === 'paddle') return decibelsLike(amount, PADDLE_REF, PADDLE_DECADES);
+  if (id === 'paddle') return 0.85 * Math.sqrt(amount / (amount + PADDLE_REF));
   if (id === 'popUp') return POP_UP_LEVEL;
   if (id === 'leashSnap') return SNAP_LEVEL;
   if (id === 'duckDive') return DUCK_LEVEL;
@@ -244,17 +243,23 @@ export function soundTargets(frame: SoundFrame, shaper = new OneShotShaper()): S
   const { paused, listener, board } = frame;
   const bed = paused ? PAUSED_BED : 1;
   const loops: SoundTargets['loops'] = [];
+  let breaking = 0;
   for (let sector = 0; sector < ROAR_SECTORS; sector += 1) {
     const power = frame.roar[sector * 3];
+    const level = decibelsLike(power, ROAR_REF, ROAR_DECADES);
+    breaking += level;
     loops.push({
-      id: 'roar', key: `roar:${sector}`, rate: 1,
-      gain: bed * decibelsLike(power, ROAR_REF, ROAR_DECADES),
+      id: 'roar', key: `roar:${sector}`, rate: 1.04 - 0.2 * level,
+      gain: bed * level,
       ...(power > 0 ? { position: { x: frame.roar[sector * 3 + 1], y: 0, z: frame.roar[sector * 3 + 2] } } : {}),
     });
   }
+  // Keep the horizon audible between sets, leaving room for the nearer,
+  // directional breakers. A longer line of breaking water fills it back in.
+  const horizon = 0.28 + 0.54 * breaking / ROAR_SECTORS;
   const windLevel = clamp01(Math.abs(frame.windSpeed) / WIND_FULL);
   loops.push(
-    { id: 'distant', key: 'distant', rate: 1, gain: bed * clamp01((frame.significantHeight - DISTANT_MIN_HS) / (DISTANT_MAX_HS - DISTANT_MIN_HS)) },
+    { id: 'distant', key: 'distant', rate: 1, gain: bed * horizon * clamp01((frame.significantHeight - DISTANT_MIN_HS) / (DISTANT_MAX_HS - DISTANT_MIN_HS)) },
     { id: 'wind', key: 'wind', rate: 0.9 + 0.2 * windLevel, gain: bed * windLevel },
   );
   const boardPosition = board ? { x: board.x, y: board.y, z: board.z } : undefined;
@@ -290,7 +295,11 @@ export function soundTargets(frame: SoundFrame, shaper = new OneShotShaper()): S
     }
     for (let i = 0; i < frame.strokeHitCount; i += 1) {
       const o = i * STROKE_HIT_STRIDE;
-      impulses.push({ id: 'paddle', key: 'paddle', amount: frame.strokeHits[o + 2], x: frame.strokeHits[o], y: 0, z: frame.strokeHits[o + 1] });
+      const work = frame.strokeHits[o + 2];
+      if (work > 0) oneShots.push({
+        id: 'paddle', gain: impulseGain('paddle', work), rate: 1,
+        position: { x: frame.strokeHits[o], y: frame.strokeHits[o + 3], z: frame.strokeHits[o + 1] },
+      });
     }
     const ride = frame.ride;
     if (ride && ride.phase !== ride.previousPhase) {

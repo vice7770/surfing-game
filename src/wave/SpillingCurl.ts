@@ -67,7 +67,7 @@ export const SPILLING_CURL = {
   /** The curl's direction is held within this of the shore's normal, rad (30°; the Canyon's crests run within about 15°; P). */
   maxTurn: Math.PI / 6,
   /**
-   * The splash where it lands (the advisor, round 2: a LipImpact, drawn spray only): the share of the lip's jet that
+   * The splash where it lands (a LipImpact for spray and sound): the share of the lip's jet that
    * splashes up (`SPLASH_UP.share`, the plunging lip's), going on at about the breaker celerity and coming down at
    * `splashFall` m/s (2.5–4 m/s at the tip; P).
    */
@@ -383,8 +383,8 @@ export class SpillingCurl implements SpillingDrawnLook {
   }
 
   /**
-   * The splashes where curls landed in the latest update (`LipImpact`s, kind 1: splash-up): for the drawn spray only,
-   * never the water, the foam's air or the sound. One per column whose lip touched down that step.
+   * The splashes where curls landed in the latest update (`LipImpact`s, kind 1: splash-up) feed spray and sound.
+   * They never enter the water or the foam's air. One per column whose lip touched down that step.
    */
   readonly splashes: LipImpact[] = [];
 

@@ -9,9 +9,11 @@ import { soundTargets, type SoundFrame, type SoundTargets } from './soundMapping
  * source's sound goes (through the muffle? through the air's low-pass?) without a browser.
  */
 class Param {
+  ramp = 0;
   constructor(public value = 0) {}
-  setTargetAtTime(value: number): void {
+  setTargetAtTime(value: number, _at: number, ramp: number): void {
     this.value = value;
+    this.ramp = ramp;
   }
 }
 
@@ -135,6 +137,19 @@ describe('AudioEngine context', () => {
 });
 
 describe('AudioEngine routing', () => {
+  it('lets the wash recede more slowly than a crest rises, with a quick pause fade', () => {
+    const roar = new Float32Array(ROAR_SECTORS * 3);
+    roar.set([800, 10, -8]);
+    engine.update(soundTargets(frame({ roar })), LISTENER, 1 / 60);
+    const gain = engine['loops'].get('roar:0')!.gain.gain as unknown as Param;
+    const attack = gain.ramp;
+    engine.update(soundTargets(frame()), LISTENER, 1 / 60);
+    expect(gain.ramp).toBeGreaterThan(attack);
+    engine.update(soundTargets(frame({ roar })), LISTENER, 1 / 60);
+    engine.update(soundTargets(frame({ roar, paused: true })), LISTENER, 1 / 60);
+    expect(gain.ramp).toBe(attack);
+  });
+
   it('sends the bubbles to Master without passing the muffle, and the world through it', () => {
     const roar = new Float32Array(ROAR_SECTORS * 3);
     roar.set([300, 10, -80], 0);
@@ -212,6 +227,12 @@ describe('AudioEngine one-shots', () => {
     expect(filters[0].frequency.value).toBeLessThan(18000);
     expect(filters[1]).toBe(muffle());
     expect(chain.findIndex((n) => n instanceof Panner)).toBeGreaterThan(chain.indexOf(filters[0]));
+  });
+
+  it('skips faint remote spray while keeping an equal spill up close and a large one far away', () => {
+    const lipHits = new Float32Array([0, -4, 0.01, 3.2, 0, 0, -200, 0.01, 3.2, 0, 25, -200, 1, 3.2, 0]);
+    engine.update(soundTargets(frame({ lipHits, lipHitCount: 3 })), LISTENER, 1 / 60);
+    expect(context.panners.map(p => p.positionX.value).sort()).toEqual([0, 25]);
   });
 
   it('detunes a paddle stroke within the jitter, and never draws its level at random', () => {

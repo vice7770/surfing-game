@@ -24,7 +24,7 @@ export class GameSound {
   private engine?: AudioEngine;
   private state: AudioState;
   private readonly gesture = () => this.dispatch({ type: 'gesture' });
-  /** Gathers landings and strokes across frames into crashes and splashes. */
+  /** Groups repeated lip landings. Paddle entries arrive already separated. */
   private readonly shaper = new OneShotShaper();
 
   constructor(private readonly settings: SettingsStore, private readonly onMuteChange: () => void = () => {}) {

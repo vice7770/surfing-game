@@ -3477,8 +3477,8 @@ export class SurfZoneSimulation {
   }
 
   /**
-   * The spilling lip's splashes where curls landed this step (`LipImpact`s): for the drawn spray only. They are not in
-   * `lipImpacts`, which the sound and the reports read, and nothing of them reaches the water, the foam or the air.
+   * The spilling lip's splashes where curls landed this step feed spray and sound.
+   * Keeping them separate from `lipImpacts` leaves the water, foam, air and impact reports unchanged.
    */
   get drawnImpacts(): readonly LipImpact[] {
     return this.curl?.splashes ?? NO_IMPACTS;
