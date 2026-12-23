@@ -2796,7 +2796,7 @@ export class AttachedRider {
    * Bench only: with the stick centred the surfer stands square to the water and not to the world. The lean asked goes by `share` of the water's tilt across the board, `most` rad at
    * most, and by `-back` times his own lean; eased over `ease` s; all of it from `full` m/s through the water down, none from `none` up. In rad, the rider's sign (+ toward the board's right).
    */
-  squareTo?: { share: number; most: number; ease: number; back?: number; full?: number; none?: number; stick?: number; hair?: number; quick?: number; own?: 'felt' | 'late' };
+  squareTo?: { share: number; most: number; ease: number; back?: number; full?: number; none?: number; stick?: number; hair?: number; quick?: number; own?: 'felt' | 'late'; ahead?: number };
   /** `squareTo.own`: his own lean of the last ticks, oldest first, rad. */
   private readonly leansWere: number[] = [];
   /** `squareTo.quick`: the least share of the plan's quick gains it asks for on this tick. */
@@ -2804,6 +2804,11 @@ export class AttachedRider {
   /** Bench only: the quick way up (`comeUpStep`) on every let-go of the stick, whatever the stance, at this many times the lean's own pace. */
   upFree?: { pace: number; from?: number };
   squareNow = 0;
+  /** The lean the balance believes he has, carried on by its own rate for `ahead` s, rad, the balance's sign. */
+  private leanFelt(ahead: number): number {
+    const e = (this.waterBalance!.water as unknown as { estimate: Float64Array }).estimate;
+    return e[2] + ahead * e[3];
+  }
   private squareStep(speed: number): number {
     const Q = this.squareTo!;
     const tilt = -(this.waterBalance ? (this.waterBalance.water as unknown as { tilt: number }).tilt : this.waterTiltAcross());
@@ -2815,7 +2820,7 @@ export class AttachedRider {
     // His own lean: as it is; as the balance believes it to be (`felt`: what surprised him in the last 0.1 s is not in it yet); or 0.1 s late (`late`).
     this.leansWere.push(this.bank.angle);
     if (this.leansWere.length > 7) this.leansWere.shift();
-    const own = Q.own === 'late' ? this.leansWere[0] : Q.own === 'felt' && this.waterBalance ? -(this.waterBalance.water as unknown as { estimate: Float64Array }).estimate[2] : this.bank.angle;
+    const own = Q.own === 'late' ? this.leansWere[0] : Q.own === 'felt' && this.waterBalance ? -this.leanFelt(Q.ahead ?? 0) : this.bank.angle;
     const want = free * (Q.share * Math.max(-Q.most, Math.min(Q.most, tilt)) - (Q.back ?? 0) * own);
     this.squareNow += (want - this.squareNow) * (1 - Math.exp(-CONTROL_STEP / Q.ease));
     this.slowQuick = free * (Q.quick ?? 0);
