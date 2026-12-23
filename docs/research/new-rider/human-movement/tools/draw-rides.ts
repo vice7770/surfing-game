@@ -4,24 +4,25 @@
  * everything, as the skin takes it. The switches are set as `PhysicalMode` sets them for the owner's address.
  *
  *   ./node_modules/.bin/rolldown docs/research/new-rider/human-movement/tools/draw-rides.ts -o dist/scripts/draw-rides.mjs --format esm --platform node
- *   env IN=<rides.json> OUT=<drawn.json> node dist/scripts/draw-rides.mjs
+ *   env IN=<rides.json> OUT=<drawn.json> [BODY=clips] [ONLY=<script,...>] node dist/scripts/draw-rides.mjs
+ * `BODY=clips` draws with `?bodyMoves=clips`.
  */
 import '../../../../../scripts/stability-location';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { Quaternion, Vector3 } from 'three';
-import { SETTLE_TIME, standRiseTime } from '../../../../../src/physics/AttachedRider';
 import { readGlbSkeleton } from '../../../../../src/scene/rig/glbSkeleton';
 import { BONES } from '../../../../../src/scene/rig/humanoidBones';
 import { PosedBody } from '../../../../../src/scene/rig/posedBody';
 import { RiderMotion } from '../../../../../src/scene/rig/riderMotion';
-import { POINT, createRiderVisualState, readRiderSnapshot } from '../../../../../src/scene/rig/riderVisualState';
-import { RIG_SWITCHES } from '../../../../../src/scene/rig/stanceBlend';
+import { POINT, createRiderVisualState } from '../../../../../src/scene/rig/riderVisualState';
 import { StanceGauge } from '../../../../../src/scene/rig/stanceGauge';
+import { play, setRise, setSwitches } from './play';
 
 const data = JSON.parse(readFileSync(process.env.IN!, 'utf8'));
 const params = new URLSearchParams(data.search);
 if (params.get('flows') !== 'three' || params.get('rider') !== 'new') throw new Error('not the owner\'s address');
-Object.assign(RIG_SWITCHES, { twistHips: 'whole', turnLead: 'on', turnTrunk: 'into' });
+setSwitches(process.env.BODY);
+const only = process.env.ONLY?.split(',');
 const bytes = readFileSync(process.env.GLB ?? 'public/assets/surfers/surfer1.glb');
 const OFF = (process.env.OFF ?? '').split(',').filter(Boolean);
 const DEG = 180 / Math.PI;
@@ -31,7 +32,7 @@ const NAMES = [
 ];
 const r = (x: number) => Number(x.toFixed(4));
 
-const rides = data.rides.map((ride: any) => {
+const rides = data.rides.filter((ride: any) => !only || only.includes(ride.script)).map((ride: any) => {
   const { bones } = readGlbSkeleton(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
   const body = new PosedBody(bones);
   const gauge = new StanceGauge(bones);
@@ -46,19 +47,12 @@ const rides = data.rides.map((ride: any) => {
   }
   const motion = new RiderMotion();
   const state = createRiderVisualState();
-  state.stance = 'regular';
-  state.rise = params.get('standRise') === 'gentle' ? standRiseTime('gentle') : SETTLE_TIME;
-  state.riseGentle = params.get('standRise') === 'gentle';
+  setRise(state, data.search);
   const inverse = new Quaternion();
   const q = new Quaternion();
   const v = new Vector3();
   const frames = ride.frames.map((f: any) => {
-    readRiderSnapshot(f.rider.map((x: number | null) => x ?? Number.NaN), f.board, state);
-    state.stance = 'regular';
-    state.look = f.look;
-    state.steer = f.look;
-    motion.update(state, f.t);
-    state.clock = f.t;
+    play(state, motion, f);
     const raw = state.points.map((p) => p.clone());
     body.update(state);
     const rig = body.rig as any;

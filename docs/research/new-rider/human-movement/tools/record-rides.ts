@@ -56,7 +56,7 @@ const point = new Vector3();
 const direction = (config.directionDegrees * Math.PI) / 180;
 
 /** One drawn-from frame: time since the stand (negative before it), the snapshot, the board, and what the page adds. */
-interface Frame { t: number; rider: number[]; board: number[]; look: number; input: Record<string, number>; reserve: number; speed: number; sea?: number[] }
+interface Frame { t: number; rider: number[]; board: number[]; look: number; touch: [number, number]; input: Record<string, number>; reserve: number; speed: number; sea?: number[] }
 interface Rider {
   script: Script; wave: number; session: RideSession; gauge: WaveFrameGauge; sprinting: boolean; seen: boolean; done: boolean; placed: number;
   popAt?: number; standAt?: number; fellAt?: number; cause?: string; frames: Frame[]; trimmed: boolean;
@@ -97,7 +97,7 @@ function step(r: Rider, t: number): void {
     const { position: p, orientation: q } = board;
     r.frames.push({
       t, rider: [...rider].map(round), board: [p.x, p.y, p.z, q.x, q.y, q.z, q.w, 1].map(round),
-      look: session.rider.attached ? round(session.rider.flowLook) : 0, input: { steer: input.steer, trim: 0, crouch: 0, compress: 0, ...asked },
+      look: session.rider.attached ? round(session.rider.flowLook) : 0, touch: [round(session.rider.handTouch(0)), round(session.rider.handTouch(1))], input: { steer: input.steer, trim: 0, crouch: 0, compress: 0, ...asked },
       reserve: round(session.rider.balanceReserve), speed: round(Math.hypot(board.velocity.x, board.velocity.z)),
       ...(SEA.has(r.script.name) && r.frames.length % 3 === 0 ? { sea: Array.from({ length: 121 }, (_, i) => Number(water.surfaceAt(p.x + ((i % 11) - 5) * 0.5, p.z + (Math.floor(i / 11) - 5) * 0.5).toFixed(3))) } : {}),
     });

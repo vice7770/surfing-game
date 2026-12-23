@@ -1,4 +1,4 @@
-// Draws strips of recorded rides in one headless Chrome of its own, from one file (no server), and stops it again.
+// Draws strips and films of recorded rides in one headless Chrome of its own, from one file (no server), and stops it again.
 //   ./node_modules/.bin/rolldown docs/research/new-rider/human-movement/tools/strip-page.ts -o dist/scripts/strip-page.js --format iife --platform browser
 //   IN=<rides.json> SPECS=<specs.json> OUT=<folder> node docs/research/new-rider/human-movement/tools/make-strips.mjs
 import { spawn } from 'node:child_process';
@@ -18,7 +18,8 @@ const script = readFileSync('dist/scripts/strip-page.js', 'utf8').replace(/new U
 const safe = (s) => s.replaceAll('</script', '<\\/script');
 const specs = JSON.parse(readFileSync(SPECS, 'utf8'));
 const data = JSON.parse(readFileSync(IN, 'utf8'));
-data.rides = data.rides.filter((r) => specs.some((s) => s.script === r.script && s.wave === r.wave));
+const wanted = specs.flatMap((s) => s.parts ?? [s]);
+data.rides = data.rides.filter((r) => wanted.some((s) => s.script === r.script && s.wave === r.wave));
 writeFileSync(join(profile, 'page.html'), `<!doctype html><meta charset="utf-8"><script>window.RIDES=${JSON.stringify(data)};window.MODEL="data:model/gltf-binary;base64,${model}"</script><script>${safe(script)}</script>`);
 const chrome = spawn(process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [
   `--remote-debugging-port=${port}`, `--user-data-dir=${join(profile, 'chrome')}`, '--headless=new', '--no-first-run', '--no-default-browser-check',
@@ -48,6 +49,13 @@ try {
   };
   for (let i = 0; i < 100 && !(await evaluate('!!window.ready')); i += 1) await sleep(200);
   for (const spec of specs) {
+    if (spec.parts) {
+      // A film (`strip-page.ts`), as an mp4.
+      const url = await evaluate(`window.film(${JSON.stringify(spec)})`);
+      writeFileSync(join(OUT, `${spec.name}.mp4`), Buffer.from(url.split(',')[1], 'base64'));
+      console.log(`${spec.name}.mp4`);
+      continue;
+    }
     const url = await evaluate(`window.strip(${JSON.stringify(spec)})`);
     writeFileSync(join(OUT, `${spec.name}.jpg`), Buffer.from(url.split(',')[1], 'base64'));
     console.log(spec.name);

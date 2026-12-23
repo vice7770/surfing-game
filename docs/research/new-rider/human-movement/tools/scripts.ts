@@ -32,6 +32,11 @@ export const SCRIPTS: readonly Script[] = [
     input: (t: number) => ({ ...(between(t, 1.5, 2.5) ? { snap: 1, steer: way === 'left' ? 1 : -1 } : {}) }),
     moves: [{ name: `snap ${way}`, from: 1.4, to: 2.5, at: 1.5 }, { name: `out of the snap (${way})`, from: 2.4, to: 4, at: 2.5 }],
   })),
+  // Down and up on a fast board, with R2 and with L2; half a stick; and buttons changed before the body has arrived.
+  { name: 'down-up', input: (t) => (between(t, 1.5, 2.6) || between(t, 3.4, 4.3) ? { compress: 1 } : {}), moves: [] },
+  { name: 'crouch-up', input: (t) => (between(t, 1.5, 2.6) || between(t, 3.4, 4.3) ? { crouch: 1 } : {}), moves: [] },
+  { name: 'half-right', input: (t) => ({ ...(t >= 0.8 ? { compress: 1 } : {}), ...(between(t, 1.5, 2.5) ? { steer: -0.5 } : {}) }), moves: [] },
+  { name: 'quick-change', input: (t) => ({ ...(between(t, 1.5, 1.72) || t >= 2 ? { compress: 1 } : {}), ...(between(t, 1.6, 1.85) ? { steer: -1 } : between(t, 1.85, 2.4) ? { steer: 1 } : {}) }), moves: [] },
   // The twins: the same rider as another to the bit until its button, then the button isn't touched (`analyse.mjs`).
   { name: 'crouch-on', input: (t) => (t >= 1.5 ? { crouch: 1 } : {}), moves: [] },
   { name: 'compress-on', input: (t) => (t >= 1.5 ? { compress: 1 } : {}), moves: [] },

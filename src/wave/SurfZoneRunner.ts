@@ -295,6 +295,8 @@ export interface SurfZoneStatus {
     separation?: RiderSeparation;
     /** Step 3.6z (`?flows=three` only; absent otherwise): the head's look from the plan, −1 to 1 in the stick's signs. Local only. */
     look?: number;
+    /** How far each hand (left, right) really is at the water or in the face, 0–1 (`AttachedRider.handTouch`). For the drawing, local only. */
+    touch?: [number, number];
     resets: number; wave: WaveFrame; live?: Maneuver; report?: RideReport & { id: number };
     /** The rider's balance reserve, 0–1 (0 once fallen). */
     balance: number;
@@ -1306,6 +1308,7 @@ export class SurfZoneRunner {
         popUp: { ...this.session.rider.popUpReport },
         separation: this.session.separation,
         ...(this.config.flows === 'three' ? { look: this.session.rider.attached ? this.session.rider.flowLook : 0 } : {}),
+        touch: [this.session.rider.handTouch(0), this.session.rider.handTouch(1)],
         resets: this.rideResets,
         wave: { ...(this.wave ?? this.gauge!.update(this.water, this.session.board.centerOfMass, this.session.board.velocity, 0, this.peelAngle)) },
         live: this.analyzer?.latest && { ...this.analyzer.latest },
