@@ -148,7 +148,7 @@ if 'swing' in PARTS:
             for w in ('off', 'on'):
                 D = [max(v) for v in T[w][b].values() if len(v) >= 15]; c.append(f'{sum(d > 60 for d in D)} of {len(D)}; {median(D):.0f}' if D else '0 of 0')
             print(f"| {b if b == 'all' else f'{b[0]} to {b[1]} m/s'} | {c[0]} | {c[1]} |")
-        for w in ('off', 'on'): print(f'over 60 with the switch {w}:', [(k, round(max(v))) for k, v in T[w]['all'].items() if len(v) >= 15 and max(v) > 60])
+        for w in ('off', 'on'): print(f'over 60 with the switch {w}:', [(k, round(max(v)), [f'{b[0]}-{b[1]} m/s' for b in BANDS if len(T[w][b].get(k, [])) >= 15 and max(T[w][b][k]) > 60]) for k, v in T[w]['all'].items() if len(v) >= 15 and max(v) > 60])
 if 'speed' in PARTS:
     print('\nL7 the speed through the water, on less off, m/s: the median (pairs)')
     for s in STANCES:
