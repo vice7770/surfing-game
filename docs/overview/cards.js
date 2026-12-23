@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T22:57:35+01:00',
+  updated: '2026-12-23T23:04:27+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -79,6 +79,10 @@ window.LINEUP = {
       crew: [
         { does: 'Tests the gentler legs', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
+    { id: 'wipeout', area: 'Movement', state: 'next', agents: 0,
+      title: 'Falling, swimming and climbing back on',
+      what: 'After a fall the wave throws the surfer around, the leash pulls, the surfer comes up, swims to the board, climbs on and paddles again, all with the same living body.',
+      now: 'after the new lying body can paddle. First comes a film of how it looks today, then a sketch for you.' },
     { id: 'tube-foam', area: 'Foam', state: 'next', agents: 0, title: 'Foam on the Wave Pool tube',
       what: 'The same particles on the Peeling tube. How much foam the falling lip makes is already worked out. Then comes the video.',
       now: 'when the Canyon\u2019s foam is done.' },
