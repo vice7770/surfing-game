@@ -23,6 +23,7 @@ const params = new URLSearchParams(data.search);
 if (params.get('flows') !== 'three' || params.get('rider') !== 'new') throw new Error('not the owner\'s address');
 Object.assign(RIG_SWITCHES, { twistHips: 'whole', turnLead: 'on', turnTrunk: 'into' });
 const bytes = readFileSync(process.env.GLB ?? 'public/assets/surfers/surfer1.glb');
+const OFF = (process.env.OFF ?? '').split(',').filter(Boolean);
 const DEG = 180 / Math.PI;
 const NAMES = [
   BONES.hips, ...BONES.spine, BONES.neck, BONES.head,
@@ -34,6 +35,15 @@ const rides = data.rides.map((ride: any) => {
   const { bones } = readGlbSkeleton(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
   const body = new PosedBody(bones);
   const gauge = new StanceGauge(bones);
+  // `OFF=bend,lean,reach`: one rule of the rig taken out, to see what it does (a test of the causes, never the game): the trunk's bend
+  // toward a low hand, the trunk's lean and fold into a turn, or every hand counting as reaching down.
+  for (const rule of OFF) {
+    const off = body.rig as any;
+    if (rule === 'bend') off.reachBend = () => false;
+    else if (rule === 'lean') off.keepLeanLine = () => {};
+    else if (rule === 'reach') off.reachDepth = () => 0;
+    else throw new Error(`no rule ${rule}`);
+  }
   const motion = new RiderMotion();
   const state = createRiderVisualState();
   state.stance = 'regular';

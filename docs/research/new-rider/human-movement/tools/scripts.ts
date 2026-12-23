@@ -27,4 +27,20 @@ export const SCRIPTS: readonly Script[] = [
     moves: [{ name: 'pump', from: 1.5, to: 4.7, at: 1.5 }],
   },
   { name: 'near-fall', input: (t) => (between(t, 1.2, 2.2) ? { steer: 1 } : between(t, 2.2, 3.2) ? { steer: -1 } : {}), moves: [{ name: 'tall, stick across', from: 1.2, to: 4.5, at: 1.2 }] },
+  ...(['left', 'right'] as const).map((way) => ({
+    name: `snap-${way}`,
+    input: (t: number) => ({ ...(between(t, 1.5, 2.5) ? { snap: 1, steer: way === 'left' ? 1 : -1 } : {}) }),
+    moves: [{ name: `snap ${way}`, from: 1.4, to: 2.5, at: 1.5 }, { name: `out of the snap (${way})`, from: 2.4, to: 4, at: 2.5 }],
+  })),
+  // The twins: the same rider as another to the bit until its button, then the button isn't touched (`analyse.mjs`).
+  { name: 'crouch-on', input: (t) => (t >= 1.5 ? { crouch: 1 } : {}), moves: [] },
+  { name: 'compress-on', input: (t) => (t >= 1.5 ? { compress: 1 } : {}), moves: [] },
+  { name: 'compress-early', input: (t) => (t >= 0.8 ? { compress: 1 } : {}), moves: [] },
+  ...(['left', 'right'] as const).flatMap((way) => {
+    const steer = way === 'left' ? 1 : -1;
+    return [
+      { name: `turn-${way}-on`, input: (t: number) => ({ ...(t >= 0.8 ? { compress: 1 } : {}), ...(t >= 1.5 ? { steer } : {}) }), moves: [] },
+      { name: `turn-${way}-back`, input: (t: number) => ({ ...(t >= 0.8 ? { compress: 1 } : {}), ...(between(t, 1.5, 2.5) ? { steer } : {}) }), moves: [] },
+    ];
+  }),
 ];

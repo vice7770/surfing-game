@@ -26,6 +26,10 @@ const SWELL = (process.env.SWELL ?? 'medium') as 'medium' | 'big';
 const SEED = Number(process.env.SEED ?? 1);
 const PERIODS = Number(process.env.PERIODS ?? 6);
 const RIDE = Number(process.env.RIDE ?? 9);
+/** Only these waves get riders (big, seed 1: 6, 9 and 11 can be ridden at the owner's address), so the sea alone runs for the others. */
+const WAVES = process.env.WAVES?.split(',').map(Number);
+/** The riders whose sea is stored too, for the strips: heights on a 5 m square about the board, every third step. */
+const SEA = new Set(['turn-left', 'turn-right', 'crouch', 'compress']);
 const only = process.env.SCRIPTS?.split(',');
 const scripts = SCRIPTS.filter((s) => !only || only.includes(s.name));
 (globalThis as unknown as { location: { search: string } }).location = { search };
@@ -52,7 +56,7 @@ const point = new Vector3();
 const direction = (config.directionDegrees * Math.PI) / 180;
 
 /** One drawn-from frame: time since the stand (negative before it), the snapshot, the board, and what the page adds. */
-interface Frame { t: number; rider: number[]; board: number[]; look: number; input: Record<string, number>; reserve: number; speed: number }
+interface Frame { t: number; rider: number[]; board: number[]; look: number; input: Record<string, number>; reserve: number; speed: number; sea?: number[] }
 interface Rider {
   script: Script; wave: number; session: RideSession; gauge: WaveFrameGauge; sprinting: boolean; seen: boolean; done: boolean; placed: number;
   popAt?: number; standAt?: number; fellAt?: number; cause?: string; frames: Frame[]; trimmed: boolean;
@@ -95,6 +99,7 @@ function step(r: Rider, t: number): void {
       t, rider: [...rider].map(round), board: [p.x, p.y, p.z, q.x, q.y, q.z, q.w, 1].map(round),
       look: session.rider.attached ? round(session.rider.flowLook) : 0, input: { steer: input.steer, trim: 0, crouch: 0, compress: 0, ...asked },
       reserve: round(session.rider.balanceReserve), speed: round(Math.hypot(board.velocity.x, board.velocity.z)),
+      ...(SEA.has(r.script.name) && r.frames.length % 3 === 0 ? { sea: Array.from({ length: 121 }, (_, i) => Number(water.surfaceAt(p.x + ((i % 11) - 5) * 0.5, p.z + (Math.floor(i / 11) - 5) * 0.5).toFixed(3))) } : {}),
     });
   }
   if (r.fellAt !== undefined && t > r.fellAt + 0.5) r.done = true;
@@ -108,17 +113,19 @@ const span = Math.round((0.5 * config.peakPeriod) / STEP);
 let last = -Infinity;
 let waves = 0;
 const end = sim.solver.time + PERIODS * config.peakPeriod;
-while (sim.solver.time < end || riders.some((r) => !r.done)) {
+const placing = () => sim.solver.time < end && (!WAVES || waves < Math.max(...WAVES));
+while (placing() || riders.some((r) => !r.done)) {
   sim.step(STEP);
   const t = sim.solver.time;
-  if (t < end) {
+  if (placing()) {
     history.push(water.surfaceAt(startX, startZ - 36));
     if (history.length > span) history.shift();
     const n = history.length;
     if (n >= 3 && history[n - 2] > history[n - 3] && history[n - 2] >= history[n - 1] && history[n - 2] - Math.min(...history) >= 0.3 * config.significantHeight && t - last > 0.4 * config.peakPeriod) {
       last = t;
       waves += 1;
-      for (const script of scripts) {
+      console.log(`wave ${waves} at ${t.toFixed(1)}, ${((Date.now() - wall) / 1000).toFixed(0)} s`);
+      if (!WAVES || WAVES.includes(waves)) for (const script of scripts) {
         const session = new RideSession(opts as ConstructorParameters<typeof RideSession>[0]);
         session.place({ x: startX, z: startZ, heading: 0, speed: 0, phase: 'prone' }, water);
         riders.push({ script, wave: waves, session, gauge: new WaveFrameGauge({ directionX: Math.sin(direction), directionZ: Math.cos(direction) }), sprinting: false, seen: false, done: false, placed: t, frames: [], trimmed: false });
