@@ -44,3 +44,9 @@ tests and beside today's rise. The brief: `BRIEF.md`, with the correction of its
 ## 4. How much of it is chance
 
 Order 10's control, the switch off and the stick one step later, lost one ride of Big's 120 steering rides and saved none. That is the size of chance here. I don't ride it again.
+
+## 5. Added on 2026-12-23, before I read any ride with the switch on
+
+- **The pairs with `slowBoard=square` wait, on the orchestration's word:** that switch's law may still change. `low` alone against today comes first. The first sea was already being ridden with both, on the law as it stood at `638cfb599`; those surfers count for nothing until the law is settled.
+- **The orchestration's own check** of this build came in before my first sea had ended: in Crouch 26 of 26 rides with the stick 0.2 s after the stand equal the bench's law in every field (924 rows), and in Compress 13 of 13 equal today's (529 rows). On Medium its four Crouch turns end 0.02 to 0.05 s sooner with the switch.
+- **The full report rides no Crouch on Medium** (it rides Medium standing tall only), so M2 can't say whether that holds. I add one Medium sea with Crouch, straight and turning, `off` and `low`, read apart from M2 and without a line of its own. I expect nothing there, or a little worse.
