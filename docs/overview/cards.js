@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T00:16:28+01:00',
+  updated: '2026-12-24T00:35:21+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -13,7 +13,7 @@ window.LINEUP = {
 
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'A correction: the steep turns found tonight were not the trick. The board did not climb the wall nose first, it slid up sideways and backward. Measured: our steep Big wave is too fast for its height, so its water rushes at the board near the top. Two causes are found and checked by a water adviser: the steep wall’s own water law asks for too much water, and the reef rises too abruptly, so the top of the wave runs ahead of itself. The first is being changed now. New: on Medium the board’s nose already goes up past 55° at the top, but it flicks up there and slides back. It does not climb the wall nose first yet, so I don’t call it the trick.',
+      now: 'A correction: the steep turns found tonight were not the trick. The board did not climb the wall nose first, it slid up sideways and backward. Measured: our steep Big wave is too fast for its height, so its water rushes at the board near the top. Two causes are found and checked by a water adviser: the steep wall’s own water law asks for too much water, and the reef rises too abruptly, so the top of the wave runs ahead of itself. The first is being changed now. Counted with a strict test, none of 11,080 test rides climbs like the surfer in your video. One reason is new: the test surfer turned as one stiff piece. Real surfers, and ours, twist at the hips, and with that twist the best climbs turn about 20° further.',
       next: 'A real climb with a test surfer first, then our own surfer, until one ride also comes down the front and stays up. You get pictures of that ride.',
       crew: [
         { does: 'Looks for the best climb our surfer\u2019s body allows', model: 'Opus 5.6', effort: 'max' },
@@ -21,7 +21,7 @@ window.LINEUP = {
 
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 2, title: 'Canyon: straight waves, a very steep part, then a tube',
       what: 'Waves straight and parallel to the beach. Then a bigger reef with a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'The count on Big waves is good: 13 surfers got up with the straight waves, against 11 today. On Small waves the surfer gets up on 8 of 12 waves, against 5 of 21 today. The straight waves are finished and pass all 116 test files. One thing holds them back: on small waves a strip of old foam with straight edges near the start. Its cause is found, and the repair is being checked on all four wave sizes. Then they go into your game. The very steep part reaches 76 to 79\u00b0 beside the white water on Big. It now reaches 5 to 6 m ahead of the white water in the builder\u2019s test, because the turn in your videos needs that room. It still needs too much computing time.',
+      now: 'The count on Big waves is good: 13 surfers got up with the straight waves, against 11 today. On Small waves the surfer gets up on 8 of 12 waves, against 5 of 21 today. The straight waves are finished and pass all 116 test files. The strip of foam with straight edges on small waves is repaired, checked on all four wave sizes. The straight waves are on your next build now, together with the new light, and my last checks are running. Then they go into your game. The very steep part reaches 76 to 79\u00b0 beside the white water on Big. It now reaches 5 to 6 m ahead of the white water in the builder\u2019s test, because the turn in your videos needs that room. It still needs too much computing time.',
       next: 'The straight waves in your game. Then a film of the steep part. After that the foam on it, and the tube.',
       crew: [
         { does: 'Builds the straight waves and the reef', model: 'Opus 5.6', effort: 'xhigh' },
@@ -40,7 +40,7 @@ window.LINEUP = {
       ] },
     { id: 'paddling', area: 'Movement', state: 'now', agents: 1, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
-      now: 'The new paddling and getting up are in your game since your yes, with the row \u201cMove like a real surfer\u201d in Settings > Gameplay. The living body is still being built, getting up first: in the builder\u2019s test it stands up on 53 of 53 waves, today\u2019s surfer on 44. On waves it nearly misses it falls earlier than today\u2019s surfer. The cause is found: it gets up more gently, so the nose is not pushed down and the board stays slow. Now the chest goes further over the hands while they push.',
+      now: 'The new paddling and getting up are in your game since your yes, with the row \u201cMove like a real surfer\u201d in Settings > Gameplay. The living body is still being built, getting up first: turning early, 17 of 90 fall within two seconds, today\u2019s surfer 20. Going straight it is still worse, 4 of 21 against 1. The new paddling is right on flat water. On waves the board still rolls too far, and the cause is being searched.',
       next: 'The living body\u2019s getting up in a strip of pictures, today beside new. Then lying down again at the end of a ride, as in your newest video.',
       crew: [
         { does: 'Builds the living body, getting up first', model: 'Opus 5.6', effort: 'xhigh' },
@@ -48,7 +48,7 @@ window.LINEUP = {
 
     { id: 'water-look', area: 'Waves', state: 'now', agents: 1, title: 'Can our water look like the big-wave videos?',
       what: 'A trial with our own calculated water: a dark foot and a glowing top of the wave, a low warm sun, finer glitter, spray, and a low camera close behind.',
-      now: 'You said yes to the film. The new light is being put on top of the build with the straight waves, with a row “Big-wave light” in the settings to turn it off. It costs about 1 ms more for a picture on a screen like yours.',
+      now: 'You said yes to the film. The new light is finished and on your next build, together with the straight waves, with a row “Big-wave light” in the settings to turn it off. It looks even better on the straight waves. It costs about 1 ms more for a picture on a screen like yours.',
       next: 'My last checks, then it is in your game. Later the same light for the Wave Pool’s tube.',
       crew: [
         { does: 'Builds the new light', model: 'Opus 5.6', effort: 'xhigh' },
@@ -86,7 +86,7 @@ window.LINEUP = {
     { id: 'wipeout', area: 'Movement', state: 'next', agents: 0,
       title: 'Falling, swimming and climbing back on',
       what: 'After a fall the wave throws the surfer around, the leash pulls, the surfer comes up, swims to the board, climbs on and paddles again, all with the same living body.',
-      now: 'after the new lying body can paddle. First comes a film of how it looks today, then a sketch for you.' },
+      now: 'the film of three falls as they are today. It is prepared and starts tonight when the computer has room. Then a sketch for you.' },
     { id: 'tube-foam', area: 'Foam', state: 'next', agents: 0, title: 'The Wave Pool tube: new water, new foam, and surfing it',
       what: 'The Peeling tube gets the new water graphics and the same single foam particles as the Canyon. How much foam the falling lip makes is already worked out. Once both are in, our surfer rides the tube and you get the film.',
       now: 'when the Canyon’s foam and new light are done.' },
