@@ -7,7 +7,9 @@ import { bandShaders } from '../EdgeBand';
 import { moodSkyPower } from '../moodSky';
 import { FarFieldOcean } from '../FarFieldOcean';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
+import { applyBedFadeConfig } from './bedFade';
 import { setFaceLight } from './faceLight';
+import { applyLookSwitches } from './lookSwitches';
 import { glitterMode, setGlitter } from './glitter';
 import { moodFanLight } from './moodSpray';
 import { MOOD_READ, applyWaterMoodConfig, moodRewrite, moodRippleMap, onWaterMoodChange, waterMoodConfig, waterMoodSwitch } from './waterMood';
@@ -81,6 +83,27 @@ describe('?waterMood=bold: the Canyon\'s water under a low sun (a trial)', () =>
     // The uniforms stay handed over (`keptUniforms.ts`); the programs and their keys are today's to the letter.
     const text = ({ vertex, fragment, key }: ReturnType<typeof compiled>) => ({ vertex, fragment, key });
     expect(draw().map(text)).toEqual(before.map(text));
+  });
+
+  it('leaves out what is not seen: the bed\'s light where the bed is faded away, the streaks\' blur', () => {
+    setFaceLight('midday');
+    setGlitter({ on: true });
+    vi.stubGlobal('location', { search: '?bedFade=flat&bedDetail=on&causticSun=on&faceStreaks=on' });
+    const config = surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false);
+    applyLookSwitches(config);
+    applyBedFadeConfig(config);
+    const water = new WaterSurface(source);
+    water.setLook('rich');
+    const streaks = /\n\s*waterSlope \+= faceStreakSlope\(/;
+    expect(compiled(water.mesh.material).fragment).toMatch(streaks);
+    applyWaterMoodConfig({ waterMood: 'bold' });
+    const { fragment } = compiled(water.mesh.material);
+    expect(fragment).not.toMatch(streaks);
+    expect(fragment).toContain('if ( waterBedFaded( vWaterDepth ) < 1.0 && vWaterDepth > 0.0');
+    expect(fragment).toMatch(/if \( waterBedFaded\( vWaterDepth \) < 1\.0 \) moodBed = vec3\( caustic/);
+    expect(fragment).toMatch(/waterBodyReflectanceLit\( [^;]+, moodBed \);/);
+    applyBedFadeConfig({});
+    applyLookSwitches({});
   });
 
   it('lights the board\'s spray, and gives it today\'s text back', () => {
