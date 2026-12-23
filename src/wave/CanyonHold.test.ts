@@ -107,6 +107,28 @@ describe("CanyonRun (the straight map's one run of the white, canyon-reef)", () 
   /** Steps of 1/20 s (a reading each on 1 m columns) from `from` to `to`. */
   const run = (hold: CanyonRun, from: number, to: number) => { for (let k = Math.round(from * 20); k <= Math.round(to * 20); k += 1) hold.update(k / 20); };
 
+  it('by a line on the map: held seaward of it, free shoreward, whatever the water does; the white still told to the foam', () => {
+    const { solver, heldRows, white } = sea();
+    // From z -30 at the start patch in to z -8 at the run's end, a metre a column (row 0 is z -39.5).
+    const hold = new CanyonRun(solver, { ...PLAN, line: (x: number) => (x >= 30 ? -30 : -30 + (30 - x)) }, 6, -40);
+    hold.reset(10);
+    const lie = () => {
+      for (const column of [30, 31, 33]) expect(heldRows(column), `column ${column}`).toEqual(range(0, 9));
+      // A column's middle is half a metre on from its number: 0.5 m of line, so the row beginning there is free.
+      for (const column of [29, 20, 10, 8]) expect(heldRows(column), `column ${column}`).toEqual(range(0, 9 + (29 - column)));
+      for (const column of [7, 0, 35, 39]) expect(heldRows(column), `column ${column}`).toEqual(range(0, 36));
+    };
+    lie();
+    const { held } = hold;
+    const told: number[][] = [];
+    hold.onWhite = (_arm, column, z) => told.push([column, z]);
+    white(20, [18, 19]);
+    run(hold, 10.05, 12);
+    lie();
+    expect([hold.held, new Set(told.map(String)).size]).toEqual([held, 1]);
+    expect(told[0]).toEqual([20, solver.zCenters[18]]);
+  });
+
   it('holds every wave until it is in at the start patch, and everything beside the run but the shore break', () => {
     const { solver, heldRows } = sea();
     expect(CANYON_RUN).toEqual({ ticks: 20, lead: 6, rise: 0.15, ahead: 0.45, soonest: 0.02, seaward: 25, crest: 5.5, beside: 4, run: 9, memory: 1.6, open: 0.35, shore: 1.6 });

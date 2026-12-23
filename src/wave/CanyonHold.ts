@@ -241,6 +241,11 @@ export interface RunPlan {
   readonly startZ: number;
   /** Where the run ends, x. */
   readonly end: number;
+  /**
+   * The line the white runs along, z at x: no wave breaks seaward of it, any wave may shoreward of it. Without one the
+   * white runs by the clock, at the pace asked for.
+   */
+  readonly line?: (x: number) => number;
 }
 
 /**
@@ -248,7 +253,10 @@ export interface RunPlan {
  * `across`, `keep`, `slow` and `behind` are `CANYON_HOLD`'s.
  */
 export const CANYON_RUN = {
-  /** Readings a second on 1 m columns (fewer on wider ones): a gate opens within a twentieth of a second of its time. */
+  /**
+   * Readings a second on 1 m columns (fewer on wider ones): a gate opens within a twentieth of a second of its time. This,
+   * `seaward`, `shore` and `CANYON_HOLD`'s `white` and `shallow` serve both rules; the rest is the clock's.
+   */
   ticks: 20,
   /** A column's gate follows the white this far back along the wave, m: further than one column's flicker reaches. */
   lead: 6,
@@ -280,9 +288,16 @@ const LOGGED = Math.ceil(CANYON_RUN.memory * CANYON_RUN.ticks) * 3;
 
 /**
  * Where the straight map's waves may break (`CANYON_TERRACE`): on a floor that is the same all along the beach a straight
- * wave would break everywhere at once, so each wave starts in one patch and its white runs along it at one pace.
+ * wave would break everywhere at once, so each wave starts in one patch and its white runs along it.
  *
- * Read `CANYON_RUN.ticks` times a second (on 1 m columns) from the water as it stands:
+ * **By place** (`RunPlan.line`, the map's own rule; the advisor's, STEEP.md on `claude/canyon-reef`): a line on the map,
+ * straight from the start patch to the reef's corner and on along its edge. Seaward of it every cell is held, shoreward free,
+ * once and for all. A straight wave comes over the slanted line from one end to the other, so its white runs along it at the
+ * wave's own speed over the line's slope, and meets the reef's edge whatever the wave. Beside the run all but the shore break
+ * is held.
+ *
+ * **By the clock** (no line; for comparison): one pace for every wave, so a slow wave's white is past the edge and a fast
+ * one's short of it. Read `CANYON_RUN.ticks` times a second (on 1 m columns) from the water as it stands:
  * - the start patch is held until the wave is in from `startZ`, so the biggest wave starts where the others do;
  * - a column of the run is held but where the white was `lead` m back along the wave, `lead` / pace s ago (less `rise`),
  *   moved in with the crest since; where its own white is now; and, for `keep` s, where its last white can have run to;
@@ -292,6 +307,7 @@ const LOGGED = Math.ceil(CANYON_RUN.memory * CANYON_RUN.ticks) * 3;
  * adds to every metre; here it adds once in `lead` metres, and the pace asked for is the pace that comes out.
  */
 export class CanyonRun {
+  private readonly line?: (x: number) => number;
   /** The start patch's columns; the run's, outward from it; and how many columns back each of those looks. */
   private readonly starts: number[] = [];
   private readonly columns: number[] = [];
@@ -320,11 +336,12 @@ export class CanyonRun {
   onWhite?: (arm: number, column: number, z: number, first: boolean) => void;
 
   /**
-   * @param pace how fast the white is to run along the wave, m/s
+   * @param pace how fast the white is to run along the wave by the clock, and about how fast it does by the line, m/s
    * @param from the hold starts at this distance across shore, z, m (the fine zone's seaward edge)
    */
   constructor(private readonly solver: BoussinesqSolver, plan: RunPlan, readonly pace: number, from: number) {
     const { nx, nz, dx, xCenters, zCenters } = solver;
+    this.line = plan.line;
     this.rate = CANYON_RUN.ticks / dx;
     this.asked = pace - CANYON_RUN.ahead;
     const way = Math.sign(plan.end - plan.tip) || 1;
@@ -369,11 +386,14 @@ export class CanyonRun {
     if (!this.started) this.begin(time);
     const { solver, free, white, rows, band, keptZ, keptAt, logAt, logZ } = this;
     const { nx, nz, dx } = solver;
+    // By the line nothing changes from here on: the white is only read for the foam.
+    if (this.line && !this.onWhite) return;
     for (const column of this.starts) { this.readWhite(column); this.remember(column, time, true); }
     for (let k = 0; k < this.columns.length; k += 1) {
       const column = this.columns[k];
       this.readWhite(column);
       this.remember(column, time, k < START_COLUMNS);
+      if (this.line) continue;
       free.fill(0);
       // Its gate: the white `back` columns nearer the start, a lag ago, moved in with the crest.
       const from = column - this.back[k];
@@ -404,9 +424,11 @@ export class CanyonRun {
         const cell = row * nx + column;
         if (starts.has(column)) this.tell(cell, row < rows.start, CANYON_HOLD.shallow);
         else if (!runs.has(column)) this.tell(cell, true, CANYON_RUN.shore);
+        else if (this.line) this.tell(cell, zCenters[row] < this.line(solver.xCenters[column]), CANYON_HOLD.shallow);
         else if (row < rows.seen) this.tell(cell, true, CANYON_HOLD.shallow);
       }
     }
+    if (this.line) return;
     // From the run's far end back: a stretch of white with none beside it further out is a leading end; the ones behind it
     // are where that end was, a column's time earlier each.
     let outer: { z: number; behind: number }[] = [];
@@ -476,8 +498,9 @@ export class CanyonRun {
     for (let row = rows.seen; row < nz; row += 1) {
       if (!this.startsStretch(row)) continue;
       const z = zCenters[row];
-      this.log(column, time, z);
       this.onWhite?.(0, column, z, first);
+      if (this.line) continue;
+      this.log(column, time, z);
       // The crest it belongs to: one kept here that can have run to z since; else the seat last written longest ago.
       let seat = -1, oldest = 0;
       for (let k = 0; k < KEPT; k += 1) {
