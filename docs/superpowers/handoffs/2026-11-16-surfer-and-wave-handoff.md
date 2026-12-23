@@ -575,7 +575,13 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      (clip 35): hands on the deck, the front foot through, front hand off first, then up with the legs.
    - **The second film** (standing up, riding along with nothing held, coming up out of a turn on both sides; fd0a3e9e5) went to the owner at 14:22 UTC with the same question.
    - **The owner's word** (about 14:31 UTC), to "Do the hands and arms look right in the new film?": "Yes, they do". Asked next: do these movements go into their game, with an on/off
-     row? The cutback, the Snap and the pump keep today's drawing until they are built.
+     row?
+   - **The owner's word** (about 14:33 UTC), to "Put these movements in your game, with an on/off row in the settings?": "Yes, put them in". The build takes only the source
+     (`claude/body-moves-row`), and the row "Move like a real surfer" is on at first. The main version isn't part of this yes.
+   - **What the switch draws where no clip's movement is built yet:** Snap as a turn, the pump as going down and up, a fall, paddling and the walk as today. The front pump keeps
+     today's arms.
+   - **Found before the build** (8d2c942b2): a real thumbstick trembles, and with the first version a wobble of 7 % began a new movement each time; the rear arm swung out and stayed
+     there. The recorded rides couldn't show it, because their stick is 0 or 1. Cured, tested with a simulated wobble, not on a real pad.
 36. **The Canyon: straight waves, then a bigger reef with a very steep part that forms a tube** (2026-12-23, about 12:24 and 12:32 UTC, direct
     in the orchestration's session).
    - **The owner's words, with [this video](https://www.youtube.com/shorts/9OIwvwxDMjg) (clip 51):** "Plus I would like for Canyon wave with

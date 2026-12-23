@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T15:33:00+01:00',
+  updated: '2026-12-23T15:40:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -23,27 +23,30 @@ window.LINEUP = {
         { does: 'Builds the straight waves and the reef', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Designs the very steep part', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'human-movement', area: 'Movement', state: 'you', agents: 1, title: 'A surfer who moves like the ones in your videos',
+    { id: 'human-movement', area: 'Movement', state: 'now', agents: 2, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
-      need: 'Yes or no in the chat: put these movements in your game, with an on/off row in the settings?',
-      now: 'You said yes to the hands and arms. Going down and up, both turns, standing up and riding along are ready. The last checks are running: the ride itself must stay exactly the same. The cutback is next.',
+      now: 'You said yes: these movements go into your game, with an on/off row in the settings. The row is being made and the last checks are running. A fault with a real thumbstick was found and cured first.',
+      next: 'The cutback, then the Snap and the pump with their own movements from your videos.',
       result: 'Eleven movements from your videos are traced, joint by joint, hands included.',
       crew: [
         { does: 'Builds the movements in the game', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Makes the on/off row', model: 'Opus 5.6', effort: 'medium' },
       ] },
-    { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 3, title: 'Canyon foam made of single particles',
+    { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'The foam left on the water now has torn edges and holes, with clear water between: the picture is in the chat. The light on the pieces, lumps, a torn lower edge and spray are being made.',
+      now: 'The engine now makes the right amount of foam: 83 to 92 % of the energy a breaking wave loses, before it was a quarter to a third. Lumps, a torn lower edge, spray and better light on the pieces are being made.',
       next: 'A film of one Canyon wave with the new foam beside today\u2019s foam. There you choose between a thin and a thicker one.',
       crew: [
-        { does: 'Works out how much foam a wave must make', model: 'Opus 5.6', effort: 'high' },
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws 100,000 pieces as one white mass', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'slower-legs', area: 'Movement', state: 'now', agents: 0, title: 'Slower legs in turns',
+    { id: 'slower-legs', area: 'Movement', state: 'now', agents: 1, title: 'Slower legs in turns',
       what: 'The legs move at half pace while the stick is out, so changing stance in a turn tips the surfer less.',
-      now: 'A gentler version is being tested: the legs are slow only while coming up. The last rides run by themselves.',
-      result: 'On three seas 249 of 630 turns ended in a fall within 5 seconds, against 280 today.' },
+      now: 'The gentler version works: the legs are slow only while coming up. It passed on the three old seas and on a new one. The last kinds of rides wait until the Mac has room.',
+      result: 'Falls within 5 seconds: 251 of 630 turns, against 280 today. On the new sea 133 of 252, against 158. The board turns and rides as fast as before.',
+      crew: [
+        { does: 'Tests the gentler legs', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
     { id: 'tube-foam', area: 'Foam', state: 'next', agents: 0, title: 'Foam on the Wave Pool tube',
       what: 'The same particles on the Peeling tube. How much foam the falling lip makes is already worked out. Then comes the video.',
       now: 'when the Canyon\u2019s foam is done.' },
