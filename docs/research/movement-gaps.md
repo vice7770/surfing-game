@@ -290,6 +290,9 @@ The owner's question of 13:33 UTC, with a still of clip 51 at 16.90 s: "I need t
 - **Clip 52 shows the whole chain four times** (the owner's newest measure, 16:39 UTC; [two reads](https://github.com/vice7770/surfing-game/blob/claude/video-ref-52/docs/research/new-rider/3.9/video-ref-52-one-surfer-close-up.md)): folded flat over the front knee with the front hand at the water; legs long and arms wide 0.3 to 0.5 s later, the head already on the lip; the nose climbs under a
   long front leg with the hips back over the back foot; laid back with one arm straight up while the board swings about 90° in 0.17 to 0.3 s; then the knees fold to 70 to 90°. From the lowest point to the top 0.8 to 1.1 s. The head leads, then arms and shoulders, then the legs, the board last.
 - **The test:** on the Canyon's own steep part, three seas: the board 65° up or more within the top quarter of the wave; from there to the nose 60° down in 0.7 s or less; still up two seconds later, in one start of three.
+- **What our surfer's own body could do, worked out, 17:37 UTC** (169 climbs of a surfer who can't fall, looked at again; on paper, not ridden): with our feet's 13 cm, the grip, and the leg's own strength and pace, a body that knows the whole path stays on 163 of the 169 boards. About 0.3 s before the highest nose, while the water under it is only 30° steep, it
+  presses the edge away from the wall, so that it already moves toward the wall when the wall comes; its legs grow from 0.60 to 0.79 m. It has to know the path 0.45 to 0.6 s ahead (0.3 s ahead: none of 12; 0.45 s: 6; 0.6 s: 10). A real surfer sees the wall and does the same. In the clip the front leg is long and the back leg folded; on paper one leg with a free place
+  over two feet is enough. **Next:** the same in the simulation, on the test wave and on the Canyon's own recorded steep part.
 
 ### G14. Paddling, lying down and getting up (added 2026-12-23)
 

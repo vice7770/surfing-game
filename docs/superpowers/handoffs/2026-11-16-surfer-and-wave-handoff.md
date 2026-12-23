@@ -746,6 +746,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      Every drawing is now checked at 60, 30 and 20 pictures a second, with uneven steps, and every picture round a landing is looked at.
    - **What is wrong in the poses:** the hips stay high on nearly straight legs, the trunk tips head down, the front knee goes outside the arm and the front foot lands ahead of the hands. In the clips both knees stay between the arms, the hips come down into a
      low crouch while the hands are still on the deck, and only then does the surfer rise. The movement builder redraws it to those marks.
+   - **The lying body's step 1, its builder's numbers before review** (17:38 UTC, two seas, 53 pop-ups of the new body): every one ends in a stand (today 44 of 53); with the stick over right after the stand 3 or 4 of 36 fall before two seconds (today 8 of 30); no part is placed (0.04 cm unexplained at most); the head's step in the push and at the landing is 0.25 m/s
+     at most (today 1.74 and 0.99); off is the same to the bit; at most 0.02 ms a step more. The hands let go from 1.12 s at the earliest, on a condition. With L2 held at the stand it uses the law of `?standRise=low` inside its own switch, because 13 of 24 fell without it. One slow board on a Medium wave that leaves it falls sooner than today. Four seas and the
+     stability report are still to come.
 
 40. **Can our own water look like the big-wave videos?** (2026-12-23, about 16:35 UTC, direct in the orchestration's session).
    - **The owner's words:** "the previous water was build with Opus 5.5, I wonder if you can improve the water graphics with Opus 5.6. Im seeing some videos with impressive water [a big-wave surfing demo] can you tell me and compare with what you can build and
