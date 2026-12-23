@@ -48,7 +48,8 @@ The owner's goal is both at once, stability and agility. A gain in one that is p
     want = s · c · ( clamp(T, ±10°) − ( L + 0.2 s · L' ) )        q goes to want with a time constant of 0.08 s
 
 - `s`: 1 at 5 m/s and under, 0 at 6 m/s and over, straight in between, by the board's forward speed through the water as the new balance feels it (`speedFelt`).
-- `c`: 1 with the stick centred, 0 from 0.3 of its way, straight in between. **And 0 from the stick being out until the turn is over:** until the lean he believes he has now (`estimate[2]`) has once been under 12°. Then it stays on until the stick is out again. At the start and at every reset the turn counts as over. On one tick the stick is looked at first, then the lean.
+- `c`: 1 with the stick centred, 0 from 0.3 of its way, straight in between. **And 0 from the stick being out until the turn is over:** until the lean he believes he has now (`estimate[2]`) has once been under 12°. Then it stays on until the stick is out again. On one tick the stick is looked at first, then the lean.
+- **And 0 from the stand until the board has slowed or turned:** until the stick was out, or the speed felt was once 6 m/s or more. Then the lean has to be under 12° once, as above. Both start anew at every stand.
 - `T`: the water's tilt across the board as the new balance feels it (`PlannedWaterBalance.tilt`), in the sign of the lean asked: square to the water.
 - `L`: the surfer's own lean as the balance believes it (`estimate[2]`), and `L'` its rate (`estimate[3]`), the same sign.
 
@@ -60,6 +61,9 @@ the stick is let go at 2.0 s with 15 to 20° of lean at 5.4 m/s; the nose was at
 | today | 4.97 s | | | |
 | the law without the wait (`sq1` in the tables of this round) | 6.46 | 100 / 11 | −6° | 8 of 28 |
 | **the law as it is now** | 5.98 | 88 / 2 | 0° | 1 of 28 |
+
+*Changed a second time at about 06:15 UTC, after three seas of the game's own rides: it is for a board that has slowed. On about half the boards it also acted in the first second, while they still sped up from the take-off, and a degree added there tipped over a first turn that lasts today
+(`med:s2:w5:none:right`). The bench's tables here are from before that.*
 
 *Compress alone: 5.66 s today, 7.14 (29 / 7) without the wait, 6.83 (33 / 1) now.*
 

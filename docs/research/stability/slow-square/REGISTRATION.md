@@ -69,3 +69,20 @@ Order 10 rode a control: the switch off and the stick one step (1/60 s) later. O
 | M5 | Both lines pass. Within 1° everywhere up to 3 s |
 | M6 | No worse: the law now also waits after the stick in `footturn`. The front pump is still the likeliest |
 | M7 | Today about 3.5 m/s, with the law about 2.5 |
+
+## 6. The law changed once more: a board that has slowed
+
+*2026-12-23, about 06:20 UTC, committed before any ride of this law was made. The change is the orchestration's: from the stand on the law does nothing until the stick was out or the speed felt was 6 m/s or more. After that it waits for a lean under 12° as before.*
+
+**What I had read by then, of the law of section 5:** Medium seas 1 and 2 against today, 27 rides to 5 s. Balance falls 11 to 10, two rides saved and **one lost: `med:s2:w5:none:right` lasts today and falls at 3.92 s.** The law had added 1.2° at most in the first 1.2 s, before the stick, and nothing after it. So M2 was missed with that law, and that is why it changed. Big sea 1 was ridden and not read. Those three seas stay as an arm of their own, `sq2`.
+
+**The arms now:** `sq` and `both` are this law, all rides new. Every line stays as section 5 has it.
+
+**A check that follows from the rule and isn't chance:** every row of a ride is today's until the first tick on which the stick was out or the felt speed was 6 m/s. I count the rides that part before that; the number has to be 0.
+
+| | What I expect now |
+| --- | --- |
+| M2, `sq` | No ride lost and no group with more balance falls. Medium 16 to about 14 |
+| M2, `both` | Still misses, on the same rides as in section 5 |
+| M3 | Few or none for `sq`; `med:s2:w5:none:right` is today's row for row or very near it |
+| M4 to M7 | As in section 5 |

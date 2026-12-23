@@ -131,7 +131,8 @@ const PUSH_LEAST = 0.3;
  * runs on the flat, and there a small lean doesn't come back by itself. So with the stick centred the lean asked is no longer upright: it is the water's tilt across the board, SQUARE_MOST
  * rad at most, less the lean he will have in SQUARE_AHEAD s at the rate it changes now, reached with a time constant of SQUARE_EASE s. All of it at SQUARE_FULL m/s through the water and under, none from
  * SQUARE_NONE; and none with the stick SQUARE_STICK of its way out. After a turn it waits until his lean has once been under SQUARE_READY, rad: let in at once, it stood him up out of the lean the
- * turn runs on with, and on small waves took 6 degrees of the turn.
+ * turn runs on with, and on small waves took 6 degrees of the turn. And it is for a board that has slowed: from the stand on it does nothing until the stick was out or the board was at SQUARE_NONE. About half
+ * the boards are under that as he stands and still speeding up; a degree added there tipped over a first turn that lasts without it (`med:s2:w5:none:right`).
  */
 export const SQUARE_MOST = 10 / DEG;
 export const SQUARE_AHEAD = 0.2;
@@ -949,8 +950,10 @@ export class WaterPictureController extends PredictiveController {
   stick = 0;
   /** The same: what is added to the lean asked now, rad, the balance's sign. */
   square = 0;
-  /** The same: the last turn is over. The stick out ends it, and it comes back once his lean is under SQUARE_READY. */
-  private squareReady = true;
+  /** The same: since the stand the stick was out or the board was at SQUARE_NONE m/s. Until then the board still comes up to speed. */
+  private squareBegun = false;
+  /** The same: the last turn is over. The stick out ends it, and it comes, once `squareBegun`, when his lean is under SQUARE_READY. */
+  private squareReady = false;
   /** The water's share of the last tick's command, 0–1. */
   share = 0;
   /** A stance is held, or the body is still on its way up from one. */
@@ -1000,7 +1003,9 @@ export class WaterPictureController extends PredictiveController {
     this.inside = 0;
     this.speeds.length = 0;
     this.square = 0;
-    this.squareReady = true;
+    // A reset comes only before a stand: as he gets on the board and while he lands (`AttachedRider.resetBalance`), never in the middle of a ride.
+    this.squareBegun = false;
+    this.squareReady = false;
   }
 
   /** What Snap leaves of the water's share on this tick, 0–1. */
@@ -1065,11 +1070,13 @@ export class WaterPictureController extends PredictiveController {
   /**
    * `slowBoard: 'square'`: what stands him square to the water on a slow board, added to the lean asked, rad (SQUARE_MOST and the lines after it), at the speed he feels on this tick, m/s. The
    * tilt and his own lean are the ones the last tick left, before this tick's senses come in. Nothing is wanted in Snap, nor until it has given back its command: call it after `besideSnap`.
-   * Nor from the stick being out until his lean has once been under SQUARE_READY.
+   * Nor from the stand until the board has slowed or he has turned (`squareBegun`), nor from the stick being out until his lean has once been under SQUARE_READY.
    */
   private squareUp(felt: number): number {
-    if (Math.abs(this.stick) >= SQUARE_STICK) this.squareReady = false;
-    else if (Math.abs(this.planner!.leanIn(0)) < SQUARE_READY) this.squareReady = true;
+    const out = Math.abs(this.stick) >= SQUARE_STICK;
+    if (out || felt >= SQUARE_NONE) this.squareBegun = true;
+    if (out) this.squareReady = false;
+    else if (this.squareBegun && Math.abs(this.planner!.leanIn(0)) < SQUARE_READY) this.squareReady = true;
     const slow = clamp01((SQUARE_NONE - felt) / (SQUARE_NONE - SQUARE_FULL));
     const free = this.carve > 0 || !this.squareReady ? 0 : slow * Math.max(0, 1 - Math.abs(this.stick) / SQUARE_STICK);
     const want = free * (Math.max(-SQUARE_MOST, Math.min(SQUARE_MOST, this.planner!.feltTilt)) - this.planner!.leanIn(SQUARE_AHEAD));
