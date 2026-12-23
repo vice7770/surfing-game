@@ -233,9 +233,9 @@ export class SurferHand {
     this.bend(curl, open, share);
   }
 
-  /** The fingers alone, for a hand the rig turns itself: bent as at rest by `curl` and apart by `open` (`HandPose`). */
-  fingers(curl: number, open: number): void {
-    this.bend(curl, open, 1);
+  /** The fingers alone, for a hand the rig turns itself: bent as at rest by `curl` and apart by `open` (`HandPose`), `share` of the way from how they were drawn before. */
+  fingers(curl: number, open: number, share = 1): void {
+    this.bend(curl, open, share);
   }
 
   private bend(curl: number, open: number, share: number): void {
