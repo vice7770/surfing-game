@@ -129,9 +129,33 @@ describe("CanyonRun (the straight map's one run of the white, canyon-reef)", () 
     expect(told[0]).toEqual([20, solver.zCenters[18]]);
   });
 
+  it("frays the white's end behind the start: each wave's own, the shore break free past it, the run untouched", () => {
+    const { solver, heldRows, white } = sea();
+    // The end 2 m past the start patch (x 34) for four seconds, then 3 m short of its edge, from z -20 in.
+    const fray = (z: number, time: number) => (z < -20 ? 34 : time < 14 ? 36 : 31);
+    const line = (x: number) => (x >= 30 ? -30 : -30 + (30 - x));
+    const hold = new CanyonRun(solver, { ...PLAN, line, fray, fringe: 4 }, 6, -40);
+    hold.reset(10);
+    const before = [29, 20, 10].map(heldRows);
+    expect([heldRows(33), heldRows(34), heldRows(35), heldRows(36)]).toEqual([range(0, 9), [...range(0, 19)], [...range(0, 19)], range(0, 36)]);
+    run(hold, 10.05, 14.5);
+    expect([heldRows(30), heldRows(31), heldRows(33), heldRows(35)]).toEqual([range(0, 9), [...range(0, 9), ...range(20, 36)], [...range(0, 9), ...range(20, 36)], range(0, 36)]);
+    expect([29, 20, 10].map(heldRows)).toEqual(before);
+    // Its white is told to the foam as the start patch's is, but starts no wave of its own.
+    const told: [number, boolean][] = [];
+    hold.onWhite = (_arm, column, _z, first) => told.push([column, first]);
+    for (const column of [32, 35, 37]) white(column, [25, 26]);
+    run(hold, 14.55, 14.6);
+    expect([...new Set(told.map(String))].sort()).toEqual(['32,true', '35,false', '37,false']);
+    // By the clock there is no such end.
+    const clock = new CanyonRun(sea().solver, { ...PLAN, fray, fringe: 4 }, 6, -40);
+    clock.reset(10);
+    expect(clock.held).toBeGreaterThan(0);
+  });
+
   it('holds every wave until it is in at the start patch, and everything beside the run but the shore break', () => {
     const { solver, heldRows } = sea();
-    expect(CANYON_RUN).toEqual({ ticks: 20, lead: 6, rise: 0.15, ahead: 0.45, soonest: 0.02, seaward: 25, crest: 5.5, beside: 4, run: 9, memory: 1.6, open: 0.35, shore: 1.6 });
+    expect(CANYON_RUN).toEqual({ frays: 4, ticks: 20, lead: 6, rise: 0.15, ahead: 0.45, soonest: 0.02, seaward: 25, crest: 5.5, beside: 4, run: 9, memory: 1.6, open: 0.35, shore: 1.6 });
     const hold = new CanyonRun(solver, PLAN, 6, -40);
     hold.update(10);
     // The start patch (x 26 to 34 would be both sides; the run takes the near one): free in from z -30, held further out.

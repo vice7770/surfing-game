@@ -246,6 +246,12 @@ export interface RunPlan {
    * white runs by the clock, at the pace asked for.
    */
   readonly line?: (x: number) => number;
+  /**
+   * With a line: where the white ends on the start's far side, x, for the wave that is at z at `time`, s (at most `fringe` m
+   * past the start patch). Without one it ends at the start patch's edge, for every wave and all the way in.
+   */
+  readonly fray?: (z: number, time: number) => number;
+  readonly fringe?: number;
 }
 
 /**
@@ -279,6 +285,8 @@ export const CANYON_RUN = {
   seaward: 25,
   /** For the white found at the first reading: a crest's speed, m/s, and how far apart across shore its white lies in columns side by side, m. */
   crest: 5.5, beside: 4,
+  /** With a line: how often the white's end behind the start is set anew, times a second. */
+  frays: 4,
   /** Beside the run (past its end, and behind its start) only water shallower than this at rest may break, m: the shore break. */
   shore: 1.6,
 } as const;
@@ -294,7 +302,7 @@ const LOGGED = Math.ceil(CANYON_RUN.memory * CANYON_RUN.ticks) * 3;
  * straight from the start patch to the reef's corner and on along its edge. Seaward of it every cell is held, shoreward free,
  * once and for all. A straight wave comes over the slanted line from one end to the other, so its white runs along it at the
  * wave's own speed over the line's slope, and meets the reef's edge whatever the wave. Beside the run all but the shore break
- * is held.
+ * is held; on the start's far side the hold's edge is each wave's own (`RunPlan.fray`), so the white frays out there.
  *
  * **By the clock** (no line; for comparison): one pace for every wave, so a slow wave's white is past the edge and a fast
  * one's short of it. Read `CANYON_RUN.ticks` times a second (on 1 m columns) from the water as it stands:
@@ -308,6 +316,10 @@ const LOGGED = Math.ceil(CANYON_RUN.memory * CANYON_RUN.ticks) * 3;
  */
 export class CanyonRun {
   private readonly line?: (x: number) => number;
+  private readonly fray?: (z: number, time: number) => number;
+  /** With `fray`: the columns the white's end behind the start may lie in. */
+  private readonly fringe: number[] = [];
+  private frayed = Number.NaN;
   /** The start patch's columns; the run's, outward from it; and how many columns back each of those looks. */
   private readonly starts: number[] = [];
   private readonly columns: number[] = [];
@@ -342,6 +354,7 @@ export class CanyonRun {
   constructor(private readonly solver: BoussinesqSolver, plan: RunPlan, readonly pace: number, from: number) {
     const { nx, nz, dx, xCenters, zCenters } = solver;
     this.line = plan.line;
+    this.fray = plan.line && plan.fray;
     this.rate = CANYON_RUN.ticks / dx;
     this.asked = pace - CANYON_RUN.ahead;
     const way = Math.sign(plan.end - plan.tip) || 1;
@@ -352,6 +365,7 @@ export class CanyonRun {
       this.columns.push(c);
       this.back.push(way * Math.min(Math.abs(c - tip), Math.max(1, Math.round(CANYON_RUN.lead / dx))));
     }
+    if (this.fray) for (let c = tip; c >= 0 && c < nx && way * (plan.tip - xCenters[c]) <= plan.startHalf + (plan.fringe ?? 0); c -= way) this.fringe.push(c);
     const rowFrom = (z: number) => { let row = 0; while (row < nz - 1 && zCenters[row] < z) row += 1; return row; };
     this.rows = { first: rowFrom(from), start: rowFrom(plan.startZ), seen: rowFrom(Math.max(from, plan.startZ - CANYON_RUN.seaward)) };
     this.spacing = Math.max(1e-6, zCenters[Math.min(nz - 1, this.rows.first + 1)] - zCenters[this.rows.first]);
@@ -375,6 +389,7 @@ export class CanyonRun {
     this.logAt.fill(Number.NEGATIVE_INFINITY);
     this.started = false;
     this.tick = Number.NaN;
+    this.frayed = Number.NaN;
     this.update(time);
   }
 
@@ -386,9 +401,12 @@ export class CanyonRun {
     if (!this.started) this.begin(time);
     const { solver, free, white, rows, band, keptZ, keptAt, logAt, logZ } = this;
     const { nx, nz, dx } = solver;
-    // By the line nothing changes from here on: the white is only read for the foam.
+    if (this.fray) this.setFringe(time, this.fray);
+    // By the line nothing else changes from here on: the white is only read for the foam.
     if (this.line && !this.onWhite) return;
     for (const column of this.starts) { this.readWhite(column); this.remember(column, time, true); }
+    // Past the start patch the white belongs to the wave that frays out there: it starts none of its own.
+    for (let k = this.starts.length; k < this.fringe.length; k += 1) { this.readWhite(this.fringe[k]); this.remember(this.fringe[k], time, false); }
     for (let k = 0; k < this.columns.length; k += 1) {
       const column = this.columns[k];
       this.readWhite(column);
@@ -445,6 +463,19 @@ export class CanyonRun {
         for (let since = Math.min(behind, CANYON_RUN.memory); since > 0; since -= 1 / this.rate) this.log(column, time - since, z - CANYON_RUN.crest * since);
       }
       outer = here;
+    }
+  }
+
+  /** The white's end behind the start: past each wave's own only the shore break. */
+  private setFringe(time: number, fray: (z: number, time: number) => number): void {
+    const due = Math.floor(time * CANYON_RUN.frays + 1e-9);
+    if (due === this.frayed) return;
+    this.frayed = due;
+    const { nx, nz, xCenters, zCenters } = this.solver, { fringe } = this;
+    const far = Math.sign(xCenters[fringe[fringe.length - 1]] - xCenters[fringe[0]]) || 1;
+    for (let row = this.rows.start; row < nz; row += 1) {
+      const end = fray(zCenters[row], time);
+      for (const column of fringe) this.tell(row * nx + column, far * (xCenters[column] - end) > 0, CANYON_RUN.shore);
     }
   }
 

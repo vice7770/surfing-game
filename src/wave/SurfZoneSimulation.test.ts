@@ -1192,7 +1192,7 @@ describe('SurfZoneSimulation', () => {
     expect(depths(build({ canyonLine: 'reef', significantHeight: 2.4 }))).not.toEqual(depths(reef));
     // One group of the drawn foam, toward -x, no faster than 1.2 times the pace; the readout's one stretch is the run.
     const groups = (reef as unknown as { spilling: { options: { groups: { direction: number; sameBreak?: boolean; maxPeelSpeed?: number }[] } } }).spilling.options.groups;
-    expect(groups).toEqual([expect.objectContaining({ direction: -1, sameBreak: true, span: { from: -60, to: 144 } })]);
+    expect(groups).toEqual([expect.objectContaining({ direction: -1, sameBreak: true, span: { from: -60, to: 169 } })]);
     expect(groups[0].maxPeelSpeed).toBeCloseTo(7.2, 12);
     expect(reef.readoutPeaks()!.map((peak) => [peak.from, peak.to, peak.breaker.type])).toEqual([[-60, 144, 'spilling']]);
     // The surfer's own start there (step C): x 105, 215 m out up to Medium, 235 on Big.
