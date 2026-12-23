@@ -921,6 +921,7 @@ class SurfGame {
     const previouslySnapped = this.soundSnapped ?? ride?.leash.snapped ?? false;
     this.soundSnapped = ride?.leash.snapped;
     const camera = this.playCamera;
+    const head = RIDER_SNAPSHOT.points + 2 * 3;
     return {
       dt,
       timeScale: this.timeScale,
@@ -937,6 +938,7 @@ class SurfGame {
       ...(ride && previousPhase ? {
         ride: {
           phase: ride.phase, previousPhase, speed: ride.boardSpeed, duck: ride.duck, previousDuck,
+          head: { x: snapshot.rider[head], z: snapshot.rider[head + 2] },
           leashSnapped: ride.leash.snapped, previouslySnapped, knock: fresh ? ride.knock : 0,
           headUnder: ride.phase === 'fallen' && (snapshot.rider[RIDER_SNAPSHOT.swim] & SWIM_BITS.under) !== 0,
         },

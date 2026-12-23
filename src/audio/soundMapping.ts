@@ -34,6 +34,8 @@ export interface SoundFrame {
    */
   ride?: {
     phase: RiderPhase; previousPhase: RiderPhase; speed: number;
+    /** Surfer's head in the horizontal plane, including while separated from the board. */
+    head?: SurfacePoint;
     duck?: number; previousDuck?: number; leashSnapped?: boolean; previouslySnapped?: boolean; knock?: number;
     /** The fallen rider's head is under water (Part B): the world muffles, as for the camera under water. */
     headUnder?: boolean;
@@ -43,11 +45,12 @@ export interface SoundFrame {
 export type LoopId = 'roar' | 'distant' | 'wind' | 'rush' | 'rail' | 'bubbles';
 export type OneShotId = 'lipJet' | 'lipRoller' | 'paddle' | 'popUp' | 'plunge' | 'leashSnap' | 'knock' | 'duckDive';
 type Position = { x: number; y: number; z: number };
+type SurfacePoint = Pick<Position, 'x' | 'z'>;
 
 export interface SoundTargets {
   /** Every loop, always listed, so a silent one ramps down rather than vanishing. */
   loops: { id: LoopId; key: string; gain: number; rate: number; position?: Position }[];
-  oneShots: { id: OneShotId; gain: number; rate: number; position: Position }[];
+  oneShots: { id: OneShotId; gain: number; rate: number; position: Position; impactBassDb?: number }[];
   /** 0 clear … 1 fully muffled (under water). */
   muffle: number;
   /**
@@ -214,6 +217,15 @@ const PAUSED_MUFFLE = 0.85;
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 const decibelsLike = (value: number, reference: number, decades: number) => clamp01(Math.log10(1 + Math.max(0, value) / reference) / decades);
 
+// Full impact within 4 m of the surfer, easing back to the ordinary mix at 22 m.
+// Lip and roar locations have no surface height. The camera still sets spatial direction and rolloff.
+function nearbyBreak(head: SurfacePoint | undefined, at: SurfacePoint): number {
+  if (!head) return 0;
+  const metres = Math.hypot(head.x - at.x, head.z - at.z);
+  const t = clamp01((22 - metres) / (22 - 4));
+  return t * t * (3 - 2 * t);
+}
+
 /**
  * A crash's pitch falls as its lip grows (the Teahupo'o Reef, Part C). A bubble rings at a frequency inversely
  * proportional to its radius (Minnaert 1933), and a lip's trapped air scales with its water V, so the playback rate
@@ -247,11 +259,13 @@ export function soundTargets(frame: SoundFrame, shaper = new OneShotShaper()): S
   for (let sector = 0; sector < ROAR_SECTORS; sector += 1) {
     const power = frame.roar[sector * 3];
     const level = decibelsLike(power, ROAR_REF, ROAR_DECADES);
+    const position = power > 0 ? { x: frame.roar[sector * 3 + 1], y: 0, z: frame.roar[sector * 3 + 2] } : undefined;
+    const near = position ? nearbyBreak(frame.ride?.head, position) : 0;
     breaking += level;
     loops.push({
       id: 'roar', key: `roar:${sector}`, rate: 1.04 - 0.2 * level,
-      gain: bed * level,
-      ...(power > 0 ? { position: { x: frame.roar[sector * 3 + 1], y: 0, z: frame.roar[sector * 3 + 2] } } : {}),
+      gain: bed * level * (1 + 0.32 * near),
+      ...(position ? { position } : {}),
     });
   }
   // Keep the horizon audible between sets, leaving room for the nearer,
@@ -314,10 +328,15 @@ export function soundTargets(frame: SoundFrame, shaper = new OneShotShaper()): S
       if ((ride.duck ?? 0) >= 0.5 && (ride.previousDuck ?? 0) < 0.5) impulses.push({ id: 'duckDive', key: 'duckDive', amount: 1, ...where });
     }
     for (const gathered of shaper.release(impulses, frame.dt)) {
+      const position = { x: gathered.wx / gathered.w, y: gathered.wy / gathered.w, z: gathered.wz / gathered.w };
+      const near = gathered.id === 'lipJet' || gathered.id === 'lipRoller' ? nearbyBreak(ride?.head, position) : 0;
+      const gain = impulseGain(gathered.id, gathered.amount);
+      // Bring out spills. A full-strength jet has little headroom left for extra gain.
+      const room = 1 - gain;
       oneShots.push({
-        id: gathered.id, rate: crashRate(gathered),
-        gain: impulseGain(gathered.id, gathered.amount),
-        position: { x: gathered.wx / gathered.w, y: gathered.wy / gathered.w, z: gathered.wz / gathered.w },
+        id: gathered.id, rate: crashRate(gathered), position,
+        gain: gain * (1 + near * (0.12 + 1.9 * room * room)),
+        ...(near > 0 ? { impactBassDb: near * (2 + 4 * room) } : {}),
       });
     }
   }

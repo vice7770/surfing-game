@@ -75,14 +75,24 @@ export class AudioEngine {
 
   private constructor(readonly context: AudioContext) {
     const c = context;
-    // A limiter before the output, so a burst of lip impacts cannot clip.
+    // Control the combined level of overlapping breakers.
     const limiter = c.createDynamicsCompressor();
     limiter.threshold.value = -6;
     limiter.knee.value = 6;
     limiter.ratio.value = 12;
     limiter.attack.value = 0.003;
     limiter.release.value = 0.25;
-    limiter.connect(c.destination);
+    // A sudden pile-up of lips can beat the compressor's attack. Pass normal
+    // samples through unchanged, rounding only the last 20% towards ±0.9.
+    const peaks = c.createWaveShaper();
+    const curve = new Float32Array(1001);
+    for (let i = 0; i < curve.length; i++) {
+      const x = 2 * i / (curve.length - 1) - 1;
+      const excess = Math.max(0, Math.abs(x) - 0.8);
+      curve[i] = x - Math.sign(x) * 2.5 * excess * excess;
+    }
+    peaks.curve = curve;
+    limiter.connect(peaks).connect(c.destination);
     this.mute = c.createGain();
     this.mute.connect(limiter);
     this.master = c.createGain();
@@ -226,9 +236,21 @@ export class AudioEngine {
       const air = this.air(airCutoff(metres));
       const panner = this.panner();
       this.place(panner, shot.position, now, true);
-      source.connect(gain).connect(air).connect(panner).connect(this.buses[ONE_SHOT_BUS[shot.id]]);
+      // A nearby lip lands with a low thump. Let the foam tail return to its original colour.
+      source.connect(gain);
+      let impact: BiquadFilterNode | undefined;
+      if (shot.impactBassDb) {
+        impact = c.createBiquadFilter();
+        impact.type = 'lowshelf';
+        impact.frequency.value = 340;
+        impact.gain.value = shot.impactBassDb;
+        impact.gain.setTargetAtTime(0, now, 0.32);
+        gain.connect(impact).connect(air);
+      } else gain.connect(air);
+      air.connect(panner).connect(this.buses[ONE_SHOT_BUS[shot.id]]);
       source.onended = () => {
         gain.disconnect();
+        impact?.disconnect();
         air.disconnect();
         panner.disconnect();
       };

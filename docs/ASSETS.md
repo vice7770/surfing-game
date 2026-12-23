@@ -54,6 +54,8 @@ Each hand has its own splash. The game measures work over the first six wet phys
 
 The engine skips individual spills whose gain at the listener would fall below 0.01 after distance attenuation. This leaves the background surf in place and avoids running a spatial filter for every distant splash.
 
+When a wave breaks beside the surfer, the local roar swells and the impact gets a short bass boost below 340 Hz. The effect is strongest within 4 m of the surfer’s head and fades out by 22 m, measured horizontally. The camera still determines stereo direction. The loudest plunging waves get less extra gain than smaller spills. A final soft limiter catches peaks when several waves land together.
+
 To check by ear, paddle slowly, sprint and release in the Canyon lineup. Listen for the hand changes and for a quiet pause after the last pull. As the wave peels past, the softer wash should travel along the crest. A plunging lip should have a deeper impact. The Board and Sea controls still adjust the two groups independently.
 
 <details>

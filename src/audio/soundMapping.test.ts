@@ -88,6 +88,37 @@ describe('soundTargets', () => {
     expect(jet.position).toEqual({ x: 3, y: 0, z: -30 });
   });
 
+  it.each([3.2, 6])('weights a %s m/s impact by distance to the surfer, even away from the board', speed => {
+    const impact = lipHits([{ x: 0, z: 0, volume: 0.14, speed }]);
+    const original = soundTargets(frame(impact)).oneShots[0];
+    const at = (x: number) => soundTargets(frame({
+      ...impact,
+      board: { x: 30, y: 0, z: 0, speed: 0, sideslip: 0 },
+      listener: { x: 30, y: 3, z: 0, underwater: false },
+      ride: { phase: 'fallen', previousPhase: 'fallen', speed: 0, head: { x, z: 0 } },
+    })).oneShots[0];
+    expect(at(0)).toEqual(at(4));
+    expect(at(4).gain).toBeGreaterThan(at(13).gain);
+    expect(at(13).gain).toBeGreaterThan(original.gain);
+    expect(at(4).impactBassDb).toBeGreaterThan(at(13).impactBassDb!);
+    expect(at(22)).toEqual(original);
+    expect(at(30)).toEqual(original);
+    expect(at(0).rate).toEqual(original.rate);
+  });
+
+  it('strengthens only the nearby roar, leaving distant water, paddling and idle sound unchanged', () => {
+    const roar = new Float32Array(ROAR_SECTORS * 3);
+    roar.set([300, 2, 1, 300, 1, 40]);
+    const common = { roar, significantHeight: 2, strokeHits: new Float32Array([0, 0, 30, 0]), strokeHitCount: 1 };
+    const old = soundTargets(frame(common));
+    const near = soundTargets(frame({ ...common, ride: {
+      phase: 'prone', previousPhase: 'prone', speed: 0, head: { x: 0, z: 0 },
+    } }));
+    expect(loop(near, 'roar:0')!.gain).toBeGreaterThan(loop(old, 'roar:0')!.gain);
+    expect(near.loops.slice(1)).toEqual(old.loops.slice(1));
+    expect(near.oneShots).toEqual(old.oneShots);
+  });
+
   it('merges a burst of landings by place, and keeps only the loudest places', () => {
     const hits = Array.from({ length: 200 }, (_, i) => ({ x: i * 2, z: -40, volume: 0.01 * (i + 1), speed: 5 }));
     const { oneShots } = soundTargets(frame(lipHits(hits)));

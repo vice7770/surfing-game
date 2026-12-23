@@ -29,7 +29,8 @@ class Node {
 }
 
 class Gain extends Node { readonly gain = new Param(1); }
-class Biquad extends Node { type = ''; readonly frequency = new Param(350); readonly Q = new Param(1); }
+class Biquad extends Node { type = ''; readonly frequency = new Param(350); readonly Q = new Param(1); readonly gain = new Param(); }
+class Shaper extends Node { curve = new Float32Array(0); }
 class Panner extends Node {
   panningModel = ''; distanceModel = ''; refDistance = 1; rolloffFactor = 1; maxDistance = 1;
   readonly positionX = new Param(); readonly positionY = new Param(); readonly positionZ = new Param();
@@ -58,6 +59,7 @@ class FakeContext {
   readonly sources: Source[] = [];
   readonly panners: Panner[] = [];
   createDynamicsCompressor = () => new Compressor();
+  createWaveShaper = () => new Shaper();
   createGain = () => { const n = new Gain(); this.gains.push(n); return n; };
   createBiquadFilter = () => { const n = new Biquad(); this.filters.push(n); return n; };
   createPanner = () => { const n = new Panner(); this.panners.push(n); return n; };
@@ -137,6 +139,20 @@ describe('AudioEngine context', () => {
 });
 
 describe('AudioEngine routing', () => {
+  it('rounds overlapping peaks after compression and leaves ordinary levels unchanged', () => {
+    const chain = path(engine['master'], context.destination)!;
+    const peaks = chain.find((node): node is Shaper => node instanceof Shaper)!;
+    expect(chain.indexOf(peaks)).toBeGreaterThan(chain.findIndex(node => node instanceof Compressor));
+    const curve = peaks.curve;
+    expect(curve[0]).toBeCloseTo(-0.9);
+    expect(curve[curve.length - 1]).toBeCloseTo(0.9);
+    for (let i = 1; i < curve.length; i++) {
+      const x = 2 * i / (curve.length - 1) - 1;
+      if (Math.abs(x) <= 0.8) expect(curve[i]).toBeCloseTo(x, 6);
+      expect(curve[i]).toBeGreaterThanOrEqual(curve[i - 1]);
+    }
+  });
+
   it('lets the wash recede more slowly than a crest rises, with a quick pause fade', () => {
     const roar = new Float32Array(ROAR_SECTORS * 3);
     roar.set([800, 10, -8]);
@@ -213,6 +229,24 @@ describe('AudioEngine routing', () => {
 });
 
 describe('AudioEngine one-shots', () => {
+  it('gives only the nearby impact a brief bass lift and disconnects it after playback', () => {
+    const lipHits = new Float32Array([0, -3, 0.1, 3.2, 0, 0, -40, 0.1, 3.2, 0]);
+    const targets = soundTargets(frame({ lipHits, lipHitCount: 2,
+      ride: { phase: 'standing', previousPhase: 'standing', speed: 5, head: { x: 0, z: 0 } } }));
+    engine.update(targets, LISTENER, 1 / 60);
+    const shots = context.sources.filter(source => !source.loop);
+    const shelves = context.filters.filter(filter => filter.type === 'lowshelf');
+    expect(shots).toHaveLength(2);
+    expect(shelves).toHaveLength(1);
+    expect(path(shots[0], context.destination)).toContain(shelves[0]);
+    expect(path(shots[1], context.destination)).not.toContain(shelves[0]);
+    expect(shelves[0].frequency.value).toBe(340);
+    expect(shelves[0].gain.value).toBe(0);
+    expect(shelves[0].gain.ramp).toBeGreaterThan(0);
+    shots[0].onended!();
+    expect(shelves[0].outputs).toHaveLength(0);
+  });
+
   const stroke = (work = 60): SoundTargets => soundTargets(frame({
     strokeHits: Float32Array.from([30, -90, work, 0, ...new Array((SOUND_EVENT_CAPACITY - 1) * STROKE_HIT_STRIDE).fill(0)]), strokeHitCount: 1,
   }));
