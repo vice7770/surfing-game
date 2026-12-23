@@ -14,19 +14,25 @@ export function foamDice4(a: number, b: number, c: number): [number, number, num
 
 const SIDE = 256;
 const NEXT = [57, 113] as const;
+/** The picture's height: the chance itself, its first row once more so that it repeats, and from row 512 on the corners. A power of two, so that no place is rounded. */
+const HIGH = 1024;
+const CORNERS = 512;
 
 /**
  * Chance as a picture that repeats every 256 places: one look at it, smoothed by the card between four neighbours, takes the place
  * of eight hashes. Red: a number for each place. Green: the same picture moved on, so that red and green are two layers
- * that follow each other. Blue and alpha: two more numbers.
+ * that follow each other. Blue and alpha: two more numbers. From row `CORNERS` on each place holds red of its four corners, so that
+ * one look brings what the slope needs, too: (0, 0), (1, 0), (0, 1), (1, 1).
  */
 export function foamChancePicture(): DataTexture {
-  const data = new Uint8Array(4 * SIDE * SIDE);
+  const data = new Uint8Array(4 * SIDE * HIGH);
   const red = (x: number, y: number) => foamDice(x % SIDE, y % SIDE, 3) >>> 24;
   for (let y = 0; y < SIDE; y += 1) for (let x = 0; x < SIDE; x += 1) {
     data.set([red(x, y), red(x + NEXT[0], y + NEXT[1]), foamDice(x, y, 5) >>> 24, foamDice(x, y, 6) >>> 24], 4 * (y * SIDE + x));
+    data.set([red(x, y), red(x + 1, y), red(x, y + 1), red(x + 1, y + 1)], 4 * ((CORNERS + y) * SIDE + x));
   }
-  const picture = new DataTexture(data, SIDE, SIDE, RGBAFormat, UnsignedByteType);
+  data.copyWithin(4 * SIDE * SIDE, 0, 4 * SIDE);
+  const picture = new DataTexture(data, SIDE, HIGH, RGBAFormat, UnsignedByteType);
   picture.minFilter = picture.magFilter = LinearFilter;
   picture.wrapS = picture.wrapT = RepeatWrapping;
   picture.needsUpdate = true;
@@ -41,8 +47,15 @@ float foamNoise( vec3 p ) {
   f = f * f * ( 3.0 - 2.0 * f );
   float z = floor( p.z ), over = p.z - z;
   over = over * over * ( 3.0 - 2.0 * over );
-  vec2 both = textureLod( foamChanceMap, ( mod( i + mod( z, ${SIDE}.0 ) * vec2( ${NEXT[0]}.0, ${NEXT[1]}.0 ), ${SIDE}.0 ) + f + 0.5 ) / ${SIDE}.0, 0.0 ).xy * 2.0 - 1.0;
+  vec2 both = textureLod( foamChanceMap, ( mod( i + mod( z, ${SIDE}.0 ) * vec2( ${NEXT[0]}.0, ${NEXT[1]}.0 ), ${SIDE}.0 ) + f + 0.5 ) / vec2( ${SIDE}.0, ${HIGH}.0 ), 0.0 ).xy * 2.0 - 1.0;
   return mix( both.x, both.y, over );
+}
+/** The same in a layer \`z\`, a whole number, with how fast it changes: x the chance, yz its slope a unit. One look brings all four corners. */
+vec3 foamNoiseSlope( vec2 p, float z ) {
+  vec2 i = floor( p ), f = p - i;
+  vec2 s = f * f * ( 3.0 - 2.0 * f ), ds = 6.0 * f * ( 1.0 - f );
+  vec4 c = texelFetch( foamChanceMap, ivec2( mod( i + mod( z, ${SIDE}.0 ) * vec2( ${NEXT[0]}.0, ${NEXT[1]}.0 ), ${SIDE}.0 ) ) + ivec2( 0, ${CORNERS} ), 0 ) * 2.0 - 1.0;
+  return vec3( mix( mix( c.x, c.y, s.x ), mix( c.z, c.w, s.x ), s.y ), ds.x * mix( c.y - c.x, c.w - c.z, s.y ), ds.y * mix( c.z - c.x, c.w - c.y, s.x ) );
 }
 vec4 foamChance4( float cell, float count ) {
   count = mod( count, 65536.0 );

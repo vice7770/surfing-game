@@ -7,10 +7,20 @@ describe('the shared chance of the live foam', () => {
     const at = (x: number, y: number, c: number) => data[4 * (((y % 256) * 256) + (x % 256)) + c];
     for (const [x, y] of [[0, 0], [17, 200], [255, 255]]) expect(at(x, y, 1)).toBe(at(x + 57, y + 113, 0));
     let sum = 0, square = 0;
-    for (let i = 0; i < data.length; i += 4) { const v = data[i] / 127.5 - 1; sum += v; square += v * v; }
-    expect(Math.abs((4 * sum) / data.length)).toBeLessThan(0.01);
-    expect((4 * square) / data.length).toBeCloseTo(1 / 3, 1);
+    const own = 4 * 256 * 256;
+    for (let i = 0; i < own; i += 4) { const v = data[i] / 127.5 - 1; sum += v; square += v * v; }
+    expect(Math.abs((4 * sum) / own)).toBeLessThan(0.01);
+    expect((4 * square) / own).toBeCloseTo(1 / 3, 1);
     expect(foamDice(1, 2, 3)).not.toBe(foamDice(2, 1, 3));
+  });
+
+  it('repeats past its last row, and has the four corners of a place in one look', () => {
+    const data = foamChancePicture().image.data as Uint8Array;
+    const at = (x: number, y: number, c: number) => data[4 * (y * 256 + x) + c];
+    for (const x of [0, 91, 255]) for (const c of [0, 1, 2, 3]) expect(at(x, 256, c)).toBe(at(x, 0, c));
+    for (const [x, y] of [[0, 0], [17, 200], [255, 40], [3, 255], [255, 255]]) {
+      expect([0, 1, 2, 3].map((c) => at(x, 512 + y, c))).toEqual([[0, 0], [1, 0], [0, 1], [1, 1]].map(([right, up]) => at((x + right) % 256, (y + up) % 256, 0)));
+    }
   });
 
   it('gives every size of eddy the same strength, without sources, at any time', () => {

@@ -432,6 +432,19 @@ Looked at in the browser, by eye; nothing of them is kept here.
 - **The owner's Abu Dhabi photo:** the landing is a soft bank of spray and mist without an outline, about as tall as the wave, with fine
   drops hanging well above it. Ours has a hard outline, and its spray is a few dozen drops.
 
+## If the pile is sunk into the wave (`sinks: 0.45`, off)
+
+The owner has not chosen it yet. Two pieces of work belong to it, both in `FoamPieces.ts`, none in the motion:
+
+- **Pieces drawn for nothing.** Over a film of 5.5 s, 28 % of the pieces within 40 m lay wholly under the water by their counted
+  size, and 14 % (10 to 20) as large as they are drawn; without the sinking 0.3 and 0 %. They must still move, since they carry the
+  pile above them. No mark from the motion is needed: the vertex program works out `over`, the piece's height over the water. Do that
+  right after `radius`, before the three looks at the pile, and leave when `over < - radius`: the corner already stands outside the
+  picture there. A piece that is drawn longer than wide needs its longer half. Not built and not timed.
+- **Straight undersides near the eye.** From the surfer's place, small clumps that rise through the surface in front of the wall end in
+  a straight cut for some three pictures; from 8 m it can't be seen. A piece could fade over its last few centimetres at the water, where
+  `vFpDry` already knows how high a corner stands.
+
 ## Known faults
 
 - At 8 m one hollow opens and closes within about 8 steps (film 12.55 to 12.68 s, the left end of the mass). Look here first if somebody sees a dark blink.
