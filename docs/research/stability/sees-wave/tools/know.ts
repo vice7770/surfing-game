@@ -21,7 +21,8 @@ export const AHEAD = AHEAD_STEPS / 60;
 const STEP = 1 / 60;
 const DEG = 180 / Math.PI;
 
-export interface Know { from: number; full: number; rise?: boolean; share?: number }
+/** `pace: false` moves only the place of upright and doesn't tell the balance how fast it moves. */
+export interface Know { from: number; full: number; rise?: boolean; share?: number; pace?: boolean }
 /** What the trial did on the last tick: how far it was in, 0-1; what it moved upright by, rad, the balance's sign; the steepness now and then, deg; and the tilt across the board now and then, rad. */
 export interface Said { weight: number; by: number; here: number; there: number; tilt: number; tiltThere: number }
 
@@ -107,7 +108,7 @@ export function know(rider: Any, board: Any, water: Surface, later: () => Surfac
     if (weight > 0 || (last ?? 0) !== 0) {
       rate += (((by - (last ?? by)) / CONTROL_STEP) - rate) * (1 - Math.exp(-CONTROL_STEP / 0.04));
       sense[0] -= by;
-      sense[1] -= rate;
+      if (k.pace !== false) sense[1] -= rate;
       if (rider.waterBalance) rider.waterBalance.waterTilt -= by;
     }
     last = by;

@@ -15,7 +15,7 @@
 
 **What I expect.** `quick` will hardly act: our late falls have 7 to 19 degrees in 0.6 s, and all of it comes at 18 in 0.3 s. A handful of rides longer, a handful shorter. `wall` acts on every face of the Canyon (about 20 degrees, so two thirds of it), saves some of the late falls and turns the board down the face with no stick, as `?faceTrim` did (56 to 76 degrees): I expect it to miss line 4.
 
-## Changed before any ride, 15:50 UTC
+## Changed before any ride, 15:45 UTC
 
 The surfer track counted, on 177 recorded Canyon rides of today's game, when the two rules would have acted before a fall, and the orchestration changed step A on it. No ride of the trial has been made yet.
 
