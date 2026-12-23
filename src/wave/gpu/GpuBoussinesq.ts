@@ -384,7 +384,7 @@ export class GpuBoussinesq {
       requiredLimits: { maxStorageBufferBindingSize: size, maxBufferSize: size },
     });
     // The rows' cyclic solve only where the sea is periodic along shore (barrel-gpu): elsewhere the shader as before.
-    const module = device.createShaderModule({ code: boussinesqWgsl(solver.deviceLayout().xBoundary === PERIODIC) });
+    const module = device.createShaderModule({ code: boussinesqWgsl(solver.deviceLayout().xBoundary === PERIODIC, solver.sharpCrests) });
     const info = await module.getCompilationInfo();
     const errors = info.messages.filter((message) => message.type === 'error');
     if (errors.length) {

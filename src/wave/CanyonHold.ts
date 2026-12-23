@@ -232,3 +232,258 @@ export class CanyonHold {
     }
   }
 }
+
+/** Where the straight map's waves start and how far their white runs (`CANYON_TERRACE`), m. */
+export interface RunPlan {
+  /** The start patch, `startHalf` m either side of x `tip`; no wave starts further out than z `startZ`. */
+  readonly tip: number;
+  readonly startHalf: number;
+  readonly startZ: number;
+  /** Where the run ends, x. */
+  readonly end: number;
+}
+
+/**
+ * The straight map's one run of the white (`CanyonRun`; canyon-reef, 2026-12-23), the water-physics advisor's rule. `white`,
+ * `across`, `keep`, `slow` and `behind` are `CANYON_HOLD`'s.
+ */
+export const CANYON_RUN = {
+  /** Readings a second on 1 m columns (fewer on wider ones): a gate opens within a twentieth of a second of its time. */
+  ticks: 20,
+  /** A column's gate follows the white this far back along the wave, m: further than one column's flicker reaches. */
+  lead: 6,
+  /** …and opens this much before the pace asks, s: about the time a freed crest takes to turn white. */
+  rise: 0.15,
+  /**
+   * What is taken off the pace asked for, m/s, because a crest already as steep as its onset turns white sooner than
+   * `rise`: with 0.55 the white ran at 5.6 to 5.9 m/s where 6 was wanted and at 7.0 to 7.1 where 7 was (Medium and Big, seed 1).
+   */
+  ahead: 0.45,
+  /** A crest runs in no faster than this, m/s. */
+  run: 9,
+  /** The white is remembered this long, s: more than the longest lag. */
+  memory: 1.6,
+  /** A gate stays open this long after its time, s. */
+  open: 0.35,
+  /** A gate never opens sooner after the white it follows than this, s (beside the start patch). */
+  soonest: 0.02,
+  /** White is looked for from this far seaward of where waves may start, m: nothing breaks further out. */
+  seaward: 25,
+  /** For the white found at the first reading: a crest's speed, m/s, and how far apart across shore its white lies in columns side by side, m. */
+  crest: 5.5, beside: 4,
+  /** Beside the run (past its end, and behind its start) only water shallower than this at rest may break, m: the shore break. */
+  shore: 1.6,
+} as const;
+
+/** Stretches of white remembered a column: `CANYON_RUN.memory` of them at every reading, three waves at once. */
+const LOGGED = Math.ceil(CANYON_RUN.memory * CANYON_RUN.ticks) * 3;
+
+/**
+ * Where the straight map's waves may break (`CANYON_TERRACE`): on a floor that is the same all along the beach a straight
+ * wave would break everywhere at once, so each wave starts in one patch and its white runs along it at one pace.
+ *
+ * Read `CANYON_RUN.ticks` times a second (on 1 m columns) from the water as it stands:
+ * - the start patch is held until the wave is in from `startZ`, so the biggest wave starts where the others do;
+ * - a column of the run is held but where the white was `lead` m back along the wave, `lead` / pace s ago (less `rise`),
+ *   moved in with the crest since; where its own white is now; and, for `keep` s, where its last white can have run to;
+ * - every other column is held but for the shore break: the way out past the run's end, and the start's far side.
+ *
+ * `CanyonHold`'s white moves one column a tick from the column beside it, so the time a freed crest takes to turn white
+ * adds to every metre; here it adds once in `lead` metres, and the pace asked for is the pace that comes out.
+ */
+export class CanyonRun {
+  /** The start patch's columns; the run's, outward from it; and how many columns back each of those looks. */
+  private readonly starts: number[] = [];
+  private readonly columns: number[] = [];
+  private readonly back: number[] = [];
+  private readonly rows: { first: number; start: number; seen: number };
+  private readonly band: number;
+  private readonly spacing: number;
+  private readonly white: Uint8Array;
+  private readonly free: Uint8Array;
+  /** What each cell was last told (1 held), so the solver hears of changes only. */
+  private readonly told: Uint8Array;
+  /** Per column, the crests whose white was seen there (`CANYON_HOLD.keep`): where, z, and when, s. */
+  private readonly keptZ: Float64Array;
+  private readonly keptAt: Float64Array;
+  /** Per column, the white of the last `memory` s, a ring: when, its most seaward row, z, and how many were ever written. */
+  private readonly logAt: Float64Array;
+  private readonly logZ: Float64Array;
+  private readonly logged: Int32Array;
+  private tick = Number.NaN;
+  private started = false;
+  private readonly rate: number;
+  private readonly asked: number;
+  /** Cells held after the last reading (for probes and tests). */
+  held = 0;
+  /** As `CanyonHold.onWhite`: the one arm (0), the column, its white's most seaward row, z, and whether a wave's foam may start there. */
+  onWhite?: (arm: number, column: number, z: number, first: boolean) => void;
+
+  /**
+   * @param pace how fast the white is to run along the wave, m/s
+   * @param from the hold starts at this distance across shore, z, m (the fine zone's seaward edge)
+   */
+  constructor(private readonly solver: BoussinesqSolver, plan: RunPlan, readonly pace: number, from: number) {
+    const { nx, nz, dx, xCenters, zCenters } = solver;
+    this.rate = CANYON_RUN.ticks / dx;
+    this.asked = pace - CANYON_RUN.ahead;
+    const way = Math.sign(plan.end - plan.tip) || 1;
+    const column = (x: number) => Math.min(nx - 1, Math.max(0, Math.round((x - xCenters[0]) / dx)));
+    const tip = column(plan.tip), end = column(plan.end);
+    for (let c = tip; c >= 0 && c < nx && way * (plan.tip - xCenters[c]) <= plan.startHalf; c -= way) this.starts.push(c);
+    for (let c = tip + way; way * (end - c) >= 0; c += way) {
+      this.columns.push(c);
+      this.back.push(way * Math.min(Math.abs(c - tip), Math.max(1, Math.round(CANYON_RUN.lead / dx))));
+    }
+    const rowFrom = (z: number) => { let row = 0; while (row < nz - 1 && zCenters[row] < z) row += 1; return row; };
+    this.rows = { first: rowFrom(from), start: rowFrom(plan.startZ), seen: rowFrom(Math.max(from, plan.startZ - CANYON_RUN.seaward)) };
+    this.spacing = Math.max(1e-6, zCenters[Math.min(nz - 1, this.rows.first + 1)] - zCenters[this.rows.first]);
+    this.band = Math.max(1, Math.round(CANYON_HOLD.across / this.spacing));
+    this.white = new Uint8Array(nz);
+    this.free = new Uint8Array(nz);
+    this.told = new Uint8Array(nx * nz);
+    this.keptZ = new Float64Array(nx * KEPT);
+    this.keptAt = new Float64Array(nx * KEPT).fill(Number.NEGATIVE_INFINITY);
+    this.logAt = new Float64Array(nx * LOGGED).fill(Number.NEGATIVE_INFINITY);
+    this.logZ = new Float64Array(nx * LOGGED);
+    this.logged = new Int32Array(nx);
+  }
+
+  /** The sea was taken over or restored: the next reading is the next whole one from `time`, and takes the white it finds as running. */
+  reset(time: number): void {
+    this.tick = Math.floor(time * this.rate + 1e-9);
+    this.keptAt.fill(Number.NEGATIVE_INFINITY);
+    this.logAt.fill(Number.NEGATIVE_INFINITY);
+    this.started = false;
+  }
+
+  /** After a step of the sea at `time`, s: a reading when one is due. */
+  update(time: number): void {
+    const tick = Math.floor(time * this.rate + 1e-9);
+    if (tick === this.tick) return;
+    this.tick = tick;
+    if (!this.started) this.begin(time);
+    const { solver, free, white, rows, band, keptZ, keptAt, logAt, logZ } = this;
+    const { nx, nz, dx } = solver;
+    for (const column of this.starts) { this.readWhite(column); this.remember(column, time, true); }
+    for (let k = 0; k < this.columns.length; k += 1) {
+      const column = this.columns[k];
+      this.readWhite(column);
+      this.remember(column, time, k < START_COLUMNS);
+      free.fill(0);
+      // Its gate: the white `back` columns nearer the start, a lag ago, moved in with the crest.
+      const from = column - this.back[k];
+      const lag = Math.max(CANYON_RUN.soonest, (Math.abs(this.back[k]) * dx) / this.asked - CANYON_RUN.rise);
+      for (let j = from * LOGGED, to = j + Math.min(LOGGED, this.logged[from]); j < to; j += 1) {
+        const since = time - logAt[j];
+        if (since < lag - 1e-6 || since > lag + CANYON_RUN.open) continue;
+        this.clear(logZ[j] - CANYON_HOLD.across, logZ[j] + CANYON_RUN.run * since + CANYON_HOLD.across);
+      }
+      // Its own white, and where its last crests can be by now.
+      for (let row = rows.seen; row < nz; row += 1) if (white[row]) free.fill(1, Math.max(rows.seen, row - band), Math.min(nz, row + band + 1));
+      for (let j = column * KEPT; j < column * KEPT + KEPT; j += 1) {
+        const since = time - keptAt[j];
+        if (since > 0 && since <= CANYON_HOLD.keep) this.clear(keptZ[j] + CANYON_HOLD.slow * since - CANYON_HOLD.behind, keptZ[j] + CANYON_RUN.run * since + CANYON_HOLD.across);
+      }
+      for (let row = rows.seen; row < nz; row += 1) this.tell(row * nx + column, !free[row], CANYON_HOLD.shallow);
+    }
+  }
+
+  /** The first reading: the cells that never change, and what white there is already, taken as having run here at the pace. */
+  private begin(time: number): void {
+    this.started = true;
+    const { solver, rows, columns } = this;
+    const { nx, nz, zCenters } = solver;
+    const runs = new Set(columns), starts = new Set(this.starts);
+    for (let row = rows.first; row < nz; row += 1) {
+      for (let column = 0; column < nx; column += 1) {
+        const cell = row * nx + column;
+        if (starts.has(column)) this.tell(cell, row < rows.start, CANYON_HOLD.shallow);
+        else if (!runs.has(column)) this.tell(cell, true, CANYON_RUN.shore);
+        else if (row < rows.seen) this.tell(cell, true, CANYON_HOLD.shallow);
+      }
+    }
+    // From the run's far end back: a stretch of white with none beside it further out is a leading end; the ones behind it
+    // are where that end was, a column's time earlier each.
+    let outer: { z: number; behind: number }[] = [];
+    const along = [...columns].reverse().concat(this.starts);
+    for (const column of along) {
+      this.readWhite(column);
+      const here: { z: number; behind: number }[] = [];
+      for (let row = rows.seen; row < nz; row += 1) {
+        if (!this.startsStretch(row)) continue;
+        const z = zCenters[row];
+        const next = outer.find((stretch) => Math.abs(stretch.z - z) <= CANYON_RUN.beside);
+        const behind = next ? next.behind + solver.dx / this.pace : 0;
+        here.push({ z, behind });
+        for (let since = Math.min(behind, CANYON_RUN.memory); since > 0; since -= 1 / this.rate) this.log(column, time - since, z - CANYON_RUN.crest * since);
+      }
+      outer = here;
+    }
+  }
+
+  /** Cell `cell` is to be held (or not) where it is deeper than `shallow` at rest. */
+  private tell(cell: number, hold: boolean, shallow: number): void {
+    const { solver, told } = this;
+    const held = hold && solver.restLevel - solver.bed[cell] > shallow ? 1 : 0;
+    if (told[cell] === held) return;
+    told[cell] = held;
+    this.held += held ? 1 : -1;
+    solver.holdBreak(cell, held === 1);
+  }
+
+  /** The rows from z `from` to `to` are free. */
+  private clear(from: number, to: number): void {
+    const { rows, spacing, free } = this;
+    const { zCenters, nz } = this.solver;
+    const row = (z: number) => rows.first + (z - zCenters[rows.first]) / spacing;
+    const first = Math.max(rows.seen, Math.ceil(row(from) - 1e-6)), last = Math.min(nz - 1, Math.floor(row(to) + 1e-6));
+    if (last >= first) free.fill(1, first, last + 1);
+  }
+
+  private readWhite(column: number): void {
+    const { nx, nz, breakingStrength, h, bed, restLevel } = this.solver;
+    const { white, rows } = this;
+    for (let row = rows.seen; row < nz; row += 1) {
+      const cell = row * nx + column;
+      white[row] = breakingStrength[cell] > CANYON_HOLD.white && h[cell] > 0.05 && restLevel - bed[cell] > CANYON_HOLD.shallow ? 1 : 0;
+    }
+  }
+
+  /** Whether `row` of the column just read is the most seaward of a stretch of white (two dark rows or more apart). */
+  private startsStretch(row: number): boolean {
+    const { white } = this;
+    const { seen } = this.rows;
+    return white[row] === 1 && !(row > seen && white[row - 1]) && !(row > seen + 1 && white[row - 2]);
+  }
+
+  private log(column: number, time: number, z: number): void {
+    const j = column * LOGGED + (this.logged[column] % LOGGED);
+    this.logAt[j] = time;
+    this.logZ[j] = z;
+    this.logged[column] += 1;
+  }
+
+  /** The column just read: each stretch of its white logged for the columns ahead, kept for its own crest, and told to the foam. */
+  private remember(column: number, time: number, first: boolean): void {
+    const { rows, keptZ, keptAt } = this;
+    const { nz, zCenters } = this.solver;
+    const base = column * KEPT;
+    for (let row = rows.seen; row < nz; row += 1) {
+      if (!this.startsStretch(row)) continue;
+      const z = zCenters[row];
+      this.log(column, time, z);
+      this.onWhite?.(0, column, z, first);
+      // The crest it belongs to: one kept here that can have run to z since; else the seat last written longest ago.
+      let seat = -1, oldest = 0;
+      for (let k = 0; k < KEPT; k += 1) {
+        const since = time - keptAt[base + k];
+        if (since <= CANYON_HOLD.keep && z >= keptZ[base + k] + CANYON_HOLD.slow * since - CANYON_HOLD.across && z <= keptZ[base + k] + CANYON_RUN.run * since + CANYON_HOLD.across) seat = k;
+        if (keptAt[base + k] < keptAt[base + oldest]) oldest = k;
+      }
+      if (seat < 0) seat = oldest;
+      keptZ[base + seat] = z;
+      keptAt[base + seat] = time;
+    }
+  }
+}

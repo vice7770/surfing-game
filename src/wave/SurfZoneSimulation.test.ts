@@ -12,6 +12,7 @@ import {
   windOnsetScale, type RenderGrid, type SurfZoneConfig,
 } from './SurfZoneSimulation';
 import { BoussinesqSolver } from './BoussinesqSolver';
+import { CanyonRun } from './CanyonHold';
 import { OPEN_EDGE_RAMP } from './ShallowWaterSolver';
 import { PSI_RANGE, REEF_OVERTURN, overturn, overturnParameter, reefOverturn } from './Overturn';
 import { shallowWaterWaveNumber, shoalingCoefficient, waveKinematics } from './dispersion';
@@ -1169,6 +1170,39 @@ describe('SurfZoneSimulation', () => {
       expect(ignored.readoutPeaks()?.length).toBe(without.readoutPeaks()?.length);
       const [a, b] = [ignored, without].map((simulation) => (simulation.solver as BoussinesqSolver).deviceLayout?.().breaking?.onsetFactor);
       expect(a ? Array.from(a) : a).toEqual(b ? Array.from(b) : b);
+    }
+  });
+
+  // canyon-reef (2026-12-23; the `?canyonLine=reef` dev switch, off by default): the straight map with the slanted reef.
+  // Its floor, one run of the white with one group of the drawn foam, and the third-order faces come with the line; the
+  // sandbars' own switches do nothing there; every other sea is as it was.
+  it('runs the straight map with `canyonLine` "reef": its floor by the day, one run of the white toward -x, sharp crests, and nothing of the sandbars', () => {
+    const tiny = { seed: 1, significantHeight: 1.4, peakPeriod: 11, directionDegrees: 0, spreading: 6000, tide: 0, componentCount: 4, dx: 4, fineSpacing: 4, coarseSpacing: 8, spinUpPeriods: 0.1 };
+    const build = (config: Partial<SurfZoneConfig>) => new SurfZoneSimulation({ ...tiny, spot: 'canyon', canyonBed: 'b', ...config } as SurfZoneConfig, 'warm');
+    const reef = build({ canyonLine: 'reef' });
+    const solver = reef.solver as BoussinesqSolver;
+    expect([solver.sharpCrests, solver.deviceLayout().sharpCrests, reef.hold instanceof CanyonRun, (reef.hold as CanyonRun).pace]).toEqual([true, true, true, 6]);
+    expect((build({ canyonLine: 'reef', significantHeight: 2.4 }).hold as CanyonRun).pace).toBe(7);
+    // The bed is the day's; the sandbars' switches change neither it nor the breaking.
+    const depths = (simulation: SurfZoneSimulation) => Array.from(simulation.solver.bed);
+    const busy = build({ canyonLine: 'reef', canyonMiddle: 'shifted', barBreak: 'vb', canyonHold: 5, canyonPocket: 'on' });
+    expect(depths(busy)).toEqual(depths(reef));
+    expect((busy.solver as BoussinesqSolver).deviceLayout().breaking).toEqual(solver.deviceLayout().breaking);
+    expect([(busy.hold as CanyonRun).pace, (busy as unknown as { pocket?: unknown }).pocket]).toEqual([6, undefined]);
+    expect(depths(build({ canyonLine: 'reef', significantHeight: 2.4 }))).not.toEqual(depths(reef));
+    // One group of the drawn foam, toward -x, no faster than 1.2 times the pace; the readout's one stretch is the run.
+    const groups = (reef as unknown as { spilling: { options: { groups: { direction: number; sameBreak?: boolean; maxPeelSpeed?: number }[] } } }).spilling.options.groups;
+    expect(groups).toEqual([expect.objectContaining({ direction: -1, sameBreak: true, span: { from: -60, to: 144 } })]);
+    expect(groups[0].maxPeelSpeed).toBeCloseTo(7.2, 12);
+    expect(reef.readoutPeaks()!.map((peak) => [peak.from, peak.to, peak.breaker.type])).toEqual([[-60, 144, 'spilling']]);
+    // A step of the sea, its white read and its clocks kept: nothing breaks yet, nothing goes bad.
+    for (let k = 0; k < 20; k += 1) reef.step(1 / 60);
+    expect(solver.h.every(Number.isFinite)).toBe(true);
+    expect((reef.hold as CanyonRun).held).toBeGreaterThan(1000);
+    // Without the line, and with the straight one: today's step, and the arms' hold only when asked.
+    for (const config of [{}, { canyonLine: 'straight' as const }, { canyonBed: 'reef' as const, canyonLine: 'reef' as const }]) {
+      const other = build(config);
+      expect([(other.solver as BoussinesqSolver).sharpCrests, other.hold]).toEqual([false, undefined]);
     }
   });
 
