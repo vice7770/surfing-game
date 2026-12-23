@@ -45,6 +45,7 @@ class Lane {
     this.wave = new FoamWave(FOAM_WAVES[wave]);
     this.front = new FoamWaveFront(this.wave, width, Number(slope ?? 0.3));
     this.motion = new FoamMotion(this.wave.uniforms, this.front.uniforms);
+    this.motion.forces.slope = Number(slope ?? 0.3);
     this.cloud = new BufferGeometry();
     this.cloud.setDrawRange(0, 0);
     this.cloud.boundingSphere = new Sphere();
