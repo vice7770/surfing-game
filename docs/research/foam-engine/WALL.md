@@ -28,13 +28,13 @@ Lower edge, middle, on the same waves with one rule changed at a time (worked ou
 | Today, our face / steep | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
 | **Foam from the first moment**, our face / steep | 2 / 35 % | 9 / **60 %** | 15 / **72 %** | 20 / **78 %** | 25 / **83 %** |
 | A front filled to 0.35 H², our face / steep | 77 / 100 % | 78 / 100 % | 80 / 100 % | 82 / 100 % | 82 / 100 % |
-| Water in the front, H²: advisor | 0.05 | 0.09 | 0.13 | 0.16 | 0.20 |
+| Water in the front, H²: advisor (corrected in [START.md](START.md)) | | | | | 0.10 |
 | Water in the front, H²: today / from the first moment | 0 / 0.01 | 0 / 0.02 | 0 / 0.03 | 0 / 0.05 | 0 / 0.06 |
 
 - **The start.** A front gets nothing until its lip lands, about 0.8 s after it breaks. At 5 m/s that is 4 m of bare crest. A steep reef alone does not cure it: the advisor's lip still falls for 0.55 s, 2.7 m.
 - **The growth** is next, and right in kind: without it (all the foam at once) a steep face would be covered at the end itself, which the clip doesn't show.
 - **The length** `3.3 √F` is not in the way on a steep face: 0.12 H² covers all of it. On ours, 3.6 H long, even 0.35 H² covers only 82 %.
-- **The limit.** 1 to 4 % of the fronts are at 0.35 H² in the first 8 m. It stays right for a grown roller. The advisor's smaller limit near the end would bind in about 5 to 7 % of the moments and moves no middle value, because the growth already keeps the foam below it.
+- **The limit.** 1 to 4 % of the fronts are at 0.35 H² in the first 8 m. It stays right for a grown roller. The advisor's first, smaller limit near the end (0.05 to 0.2 H², dropped since) would bind in about 5 to 7 % of the moments and moves no middle value, because the growth already keeps the foam below it.
 
 ## The one change I would make
 
@@ -65,7 +65,7 @@ On today's face that gives 10, 18, 24 and 29 %. **The rest is the slope:** our f
 
 ## Not settled
 
-- With the change the front holds 0.06 H² at 1.4 heights, a third of the advisor's estimate from the picture. It covers the face, but thinly.
+- With the change the front holds 0.06 H² of water at 1.4 heights, about 60 % of the advisor's corrected estimate from the picture (0.08 to 0.13).
 - The steep numbers use the power and the speed of today's waves. The steep reef will have its own, so this must be measured again there.
 - The motion lays the front level, `3.3 √F` ahead of the crest. On a steep face it has to lie along the face, or it reaches past the trough.
 - The clip gives no speed for the end. If its wave peels faster than 5 m/s, its foam grows faster than ours.
