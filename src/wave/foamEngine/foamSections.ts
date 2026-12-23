@@ -6,7 +6,8 @@
  * its first white to its last lace. A track is found again by where its crest should have run to, never by the wave's id
  * or its seat in a table, so a new id on an old crest changes nothing. Its stage:
  *
- *   formation  the lip is thrown and falling: what the breaking takes out of the wave is held in it;
+ *   formation  the lip is thrown and falling: its share of what the breaking takes out of the wave is held in it. The rest is
+ *              counted (`aloft`), and feeds the live foam at once where the foam starts at the crest (`foamStart`);
  *   impact     the lip has touched down (the spilling curl's own clock) and gives up what it held, once;
  *   rolling    the head rolls on for as long as the wave feeds it;
  *   collapse   the feed has stopped: the head settles and drifts with the surface water;
@@ -23,6 +24,7 @@
  */
 import { LANDING_SHARE, SPILLING_CURL, impactTime } from '../SpillingCurl';
 import type { BreakingPower } from './breakingPower';
+import { STEEP_CLOCK, type FoamStart, type SteepStrip } from './foamStart';
 
 export const FOAM_STAGE = { none: 0, formation: 1, impact: 2, rolling: 3, collapse: 4, lace: 5 } as const;
 export type FoamStage = (typeof FOAM_STAGE)[keyof typeof FOAM_STAGE];
@@ -85,7 +87,7 @@ export const FOAM_SECTION_FIELD = {
   held: 14, speed: 15, fast: 16,
   /** Lives of the grain so far (mod 64), then what each of its two copies is fixed to: `FOAM_HELD`. */
   lives: 17, held0: 18, held1: 24,
-  /** For the live foam (`BreakLine`): what its broken front and its fallen lip have lost since it formed, J/m, never less than before. */
+  /** For the live foam (`BreakLine`): what feeds its front (`foamStart`: from the landing, or from the first moment) and what its fallen lip gave since it formed, J/m, never less than before. */
   rolled: 30, fallen: 31,
   /** Where its lip lands ahead of its crest and the depth of the water it runs into, m; seconds from its landing (negative: to come). */
   landing: 32, ahead: 33, landed: 34,
@@ -145,8 +147,9 @@ export class FoamSections {
   /** Energy let into the tracks, and that of the jumps too weak for one, J over the window. */
   taken = 0;
   missed = 0;
-  /** What the wave lost under a lip still in the air beyond the lip's own reading (`BreakingPower.lip`): it makes no foam. */
+  /** What the wave lost under a lip still in the air beyond the lip's own reading (`BreakingPower.lip`), and the part of it that fed the front at once; the rest makes no foam. */
   aloft = 0;
+  early = 0;
   /** What tracks now gone had been let, J over the window: `taken` = `stored()` + `settled`, always. */
   settled = 0;
   /** What broken fronts and landed lips have given the live foam, J over the window. */
@@ -205,7 +208,8 @@ export class FoamSections {
   private readonly firstJump: Int32Array;
   private readonly nextJump: Int32Array;
 
-  constructor(private readonly grid: SectionGrid) {
+  /** `starts`: when the foam starts, `steep`: where the reef's very steep strip is; without them, at the landing everywhere. */
+  constructor(private readonly grid: SectionGrid, private readonly starts: FoamStart = 'landing', private readonly steep?: SteepStrip) {
     const size = grid.nx * S;
     const f = () => new Float64Array(size);
     this.stage = new Uint8Array(size);
@@ -233,7 +237,7 @@ export class FoamSections {
     this.windowX = this.grid.xCenters[0];
     this.events.length = 0;
     this.eventCount = 0;
-    this.taken = this.missed = this.aloft = this.settled = this.foamed = 0;
+    this.taken = this.missed = this.aloft = this.early = this.settled = this.foamed = 0;
     this.tick = 0;
     this.nextId = 1;
     this.started = false;
@@ -363,7 +367,7 @@ export class FoamSections {
     const parent = this.parent(base, k, at);
     const beside = parent < 0 ? this.besides(column, at) : Number.NaN;
     const before = parent < 0 ? this.spentOn(base, at) : -1;
-    const since = this.clockSince(column, at, clock);
+    const since = this.clockSince(column, at, clock, this.clockShare(column, at));
     if (!this.started || time - this.enteredAt[column] < FOAM_SECTIONS.entering) {
       landed = time - LANDED_LONG_AGO;
       kind = 'found';
@@ -426,20 +430,37 @@ export class FoamSections {
     return Number.NaN;
   }
 
-  /** Seconds since the spilling curl on a crest at z touched down in the column (negative: still to come); NaN: no curl on it. */
-  private clockSince(column: number, z: number, clock?: LandingClock): number {
+  /** Seconds since the spilling curl on a crest at z touched down in the column (negative: still to come), its fall `share` as long as the curl's; NaN: no curl on it. */
+  private clockSince(column: number, z: number, clock: LandingClock | undefined, share: number): number {
     if (!clock || !(clock.wave[column] >= 0) || !(Math.abs(clock.crest[column] - z) <= FOAM_SECTIONS.reachMost)) return Number.NaN;
-    return clock.age[column] - clock.impact[column];
+    return clock.age[column] - clock.impact[column] * share;
+  }
+
+  /** How much of a crest at z in the column stands on the very steep strip, 0 to 1; nothing where the foam waits for the landing. */
+  private steepAt(column: number, z: number): number {
+    return this.starts === 'landing' || !this.steep ? 0 : Math.min(1, Math.max(0, this.steep(this.grid.xCenters[column], z)));
+  }
+
+  /** How long a lip falls there, as a share of the spilling curl's time. */
+  private clockShare(column: number, z: number): number {
+    return 1 - (1 - STEEP_CLOCK) * this.steepAt(column, z);
   }
 
   private advance(k: number, column: number, jump: number, time: number, dt: number, power: BreakingPower, clock: LandingClock | undefined, drift?: (column: number, z: number) => number): void {
     const { stage, held, fast, slow, spent, energy, peak, crest, speed, landedAt, seenAt, z } = this;
     let p = 0;
     if (jump >= 0) {
-      // A lip in the air takes up the lip's own reading; what the wave loses beyond it goes to no foam, and is counted.
+      // A lip in the air takes up the lip's own reading. What the wave loses beyond it is counted, and feeds the front already where the foam starts at the crest.
       const falls = stage[k] === FOAM_STAGE.formation;
       p = falls ? power.lip[jump] : power.power[jump];
-      if (falls) this.aloft += (power.power[jump] - p) * dt * this.grid.dx;
+      if (falls) {
+        const rest = (power.power[jump] - p) * dt;
+        this.aloft += rest * this.grid.dx;
+        const early = Math.max(0, rest) * (this.starts === 'crest' ? 1 : this.steepAt(column, power.z[jump]));
+        this.rolled[k] += early;
+        this.early += early * this.grid.dx;
+        this.foamed += early * this.grid.dx;
+      }
       // The crest's place and pace, followed smoothly: the measured one steps from row to row.
       const w = FOAM_SECTIONS.follow * dt;
       const off = power.z[jump] - crest[k];
@@ -463,9 +484,10 @@ export class FoamSections {
     const fed = time - this.fedAt[k] <= FOAM_SECTIONS.letGo;
     if (stage[k] === FOAM_STAGE.formation) {
       held[k] += p * dt;
-      const since = this.clockSince(column, crest[k], clock);
+      const share = this.clockShare(column, crest[k]);
+      const since = this.clockSince(column, crest[k], clock, share);
       this.landing[k] = since === since && clock!.landing ? clock!.landing[column] : LANDING_SHARE * this.height[k];
-      this.landsAt[k] = since === since ? time - since : this.formedAt[k] + impactTime(this.height[k]);
+      this.landsAt[k] = since === since ? time - since : this.formedAt[k] + impactTime(this.height[k]) * share;
       if (!fed) {
         // It never landed: the little it held settles.
         slow[k] += held[k];
@@ -473,7 +495,7 @@ export class FoamSections {
         held[k] = 0;
         this.enter(k, FOAM_STAGE.collapse, 'collapse', column, time);
       } else {
-        const landed = since === since ? since >= 0 : time - this.formedAt[k] >= impactTime(this.height[k]);
+        const landed = since === since ? since >= 0 : time - this.formedAt[k] >= impactTime(this.height[k]) * share;
         if (landed && jump >= 0) {
           fast[k] += held[k];
           this.fall[k] += held[k];

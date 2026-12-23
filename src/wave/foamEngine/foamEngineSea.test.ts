@@ -95,11 +95,14 @@ describe('?foamEngine=on in a Canyon sea', () => {
     expect(surfZoneConfigFor(settings, 5, false)).not.toHaveProperty('foamEngine');
     for (const search of ['', '?foamEngine', '?foamEngine=off', '?foamengine=on']) expect(foamEngineSwitch(search), search).toBe(false);
     expect(foamEngineConfig('?foamEngine=on')).toEqual({ foamEngine: 'on' });
+    for (const start of ['landing', 'steep', 'crest']) expect(foamEngineConfig(`?foamEngine=on&foamStart=${start}`)).toEqual({ foamEngine: 'on', foamStart: start });
+    expect(foamEngineConfig('?foamEngine=on&foamStart=soon')).toEqual({ foamEngine: 'on' });
+    expect(foamEngineConfig('?foamStart=crest')).toEqual({});
     vi.stubGlobal('location', { search: '?foamEngine=on' });
     expect(surfZoneConfigFor(settings, 5, false).foamEngine).toBe('on');
     expect(surfZoneConfigFor(settings, 5, false, { foamEngine: undefined }).foamEngine).toBeUndefined();
     vi.unstubAllGlobals();
-    expect(readFileSync('src/main.ts', 'utf8')).toContain('foamEngine: undefined');
+    expect(readFileSync('src/main.ts', 'utf8')).toContain('foamEngine: undefined, foamStart: undefined');
     expect(new SurfZoneSimulation({ ...canyon, foamEngine: 'on', spillingCurl: false }, 'warm').foamEngine).toBeUndefined();
   });
 });

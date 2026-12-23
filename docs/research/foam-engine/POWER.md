@@ -144,7 +144,7 @@ One front holds 5 to 12 % less in the last 5 m, but more fronts live that far. N
 ## The lip keeps the old reading
 
 While a lip is in the air its section keeps the power, and on landing gives it up as splash and as the mass's first water. The new reading would make that 3 to 4.5 times larger: the strongest tenth's lip would go from 0.28 to over 1 m³ of water a metre, as much as the whole roller.
-So a lip in the air takes up the old one (`BreakingPower.lip`) until it has a limit of its own. What the wave loses beyond that while the lip falls makes no foam and is counted (`FoamSections.aloft`): 6 % of the energy on Big seed 4, 7 % on seed 7, 5 % on Medium. The foam thrown up is 4 to 12 % less than before.
+So a lip in the air takes up the old one (`BreakingPower.lip`) until it has a limit of its own. What the wave loses beyond that while the lip falls is counted (`FoamSections.aloft`) and makes no foam, unless `?foamStart=` says so ([START.md](START.md)): 6 % of the energy on Big seed 4, 7 % on seed 7, 5 % on Medium. The foam thrown up is 4 to 12 % less than before.
 
 ## What the pieces have to hold
 
@@ -161,3 +161,5 @@ So a lip in the air takes up the old one (`BreakingPower.lip`) until it has a li
 - **Living pieces don't fit at the finest grain, and didn't before:** Big asks for more than 100,000 in 26 to 27 % of the time (17 to 19 % with the old reading), Medium never.
 - **That column is worked out, not counted:** from the size law and the fill of 0.7 in `foamMotion.ts` on `claude/foam-live` (cf971adff), with the eye 2.5 m high and 9 m in front of the strongest crest in the middle of the bay. Foam left behind the front is not in it. It asks the most when a front is a few metres from the eye.
 - **The motion already handles it:** when the ring's 114,688 places fill up, its pieces grow, the far ones first. At the busiest moment they would have to be about 1.6 times wider on average (the cube root), against 1.5 before. The memory is one of places, not of foam, so it doesn't grow.
+
+How far this foam reaches down the face beside the breaking point, against clip 51: [WALL.md](WALL.md).

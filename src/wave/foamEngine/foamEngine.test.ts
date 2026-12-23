@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BreakingPower } from './breakingPower';
 import { FOAM_SECTIONS, FOAM_SECTION_FIELD, FOAM_SECTION_STRIDE, FOAM_STAGE, FoamSections, type LandingClock } from './foamSections';
+import { STEEP_CLOCK, type FoamStart, type SteepStrip } from './foamStart';
+import { impactTime } from '../SpillingCurl';
 import { BREAK_LINE_FIELD, BREAK_LINE_STRIDE, BreakLine } from './breakLine';
 import { boreDissipation } from '../FoamField';
 
@@ -27,7 +29,7 @@ class Strip {
   count = 0;
   time = 10;
 
-  constructor(readonly crests: Crest[], options: { width?: number; dx?: number; dz?: number } = {}) {
+  constructor(readonly crests: Crest[], options: { width?: number; dx?: number; dz?: number; starts?: FoamStart; steep?: SteepStrip } = {}) {
     const { width = 20, dx = 1, dz = 1 } = options;
     this.dx = dx;
     this.nx = Math.round(width / dx);
@@ -39,7 +41,7 @@ class Strip {
     this.strength = new Float64Array(this.nx * this.nz);
     this.cells = new Int32Array(this.nx * this.nz);
     this.power = new BreakingPower(this);
-    this.sections = new FoamSections(this);
+    this.sections = new FoamSections(this, options.starts, options.steep);
     // The first step takes the sea as it stands: an empty one here.
     this.sections.update(this.time, STEP, this.power, PACE);
   }
@@ -334,6 +336,72 @@ describe('the life of a stretch of crest (plan Q12, Q16, Q20)', () => {
     expect(out[F.speed]).toBeCloseTo(PACE, 0);
     expect(out[F.normalZ]).toBeCloseTo(1, 6);
     expect(out[F.since]).toBeGreaterThan(2);
+  });
+});
+
+describe('when the foam starts (`foamStart`)', () => {
+  const run = (starts?: FoamStart, steep?: SteepStrip) => {
+    const sea = new Strip([{ z: running(), on: (t) => t < 16 }], { starts, steep });
+    const line = new BreakLine(sea.nx * FOAM_SECTIONS.perColumn, sea.dx);
+    const out = new Float32Array(line.capacity * FOAM_SECTION_STRIDE);
+    const L = BREAK_LINE_FIELD;
+    const rows: number[][] = [];
+    const states: number[] = [];
+    let input = 0;
+    line.read(out, sea.sections.write(out, sea.time), sea.time);
+    sea.run(9, () => {
+      input += sea.power.total() * STEP;
+      const n = sea.sections.write(out, sea.time);
+      states.push(...out.subarray(0, n * FOAM_SECTION_STRIDE));
+      line.read(out, n, sea.time);
+      for (let k = 0; k < line.count; k += 1) rows.push([sea.time, ...line.rows.subarray(k * BREAK_LINE_STRIDE, (k + 1) * BREAK_LINE_STRIDE)]);
+    });
+    const falling = rows.filter((r) => r[1 + L.since] < 0);
+    const landed = sea.sections.events.filter((e) => e.kind === 'impact');
+    return { sea, rows, states, falling, landed, input, fed: (x: number) => falling.filter((r) => Math.abs(r[1 + L.x] - x) < 0.1).reduce((sum, r) => sum + r[1 + L.rolling] * STEP, 0) };
+  };
+
+  it('waits for the landing unless told otherwise, and on the steep strip only where there is one', () => {
+    const today = run();
+    expect(today.sea.sections.early).toBe(0);
+    for (const same of [run('landing', () => 1), run('steep', () => 0), run('steep')]) {
+      expect(same.states).toEqual(today.states);
+      expect(same.rows).toEqual(today.rows);
+      expect(same.sea.sections.events).toEqual(today.sea.sections.events);
+    }
+  });
+
+  it('feeds the front from the first moment with what the wave loses beyond the lip\'s share, and counts every joule once', () => {
+    const today = run('landing');
+    const crest = run('crest');
+    const { sections } = crest.sea;
+    expect(crest.falling.length).toBe(today.falling.length);
+    expect(crest.falling.every((r) => r[1 + BREAK_LINE_FIELD.rolling] > 0)).toBe(true);
+    // The lip keeps its own reading: it lands when and with what it landed before.
+    expect(crest.landed.map((e) => [e.time, e.id, e.energy])).toEqual(today.landed.map((e) => [e.time, e.id, e.energy]));
+    for (const name of ['taken', 'missed', 'aloft'] as const) expect(sections[name]).toBe(today.sea.sections[name]);
+    expect((sections.taken + sections.missed + sections.aloft) / crest.input).toBeCloseTo(1, 9);
+    expect(crest.sea.balance()).toBeCloseTo(1, 9);
+    expect(sections.aloft).toBeGreaterThan(0);
+    expect(sections.early / sections.aloft).toBeCloseTo(1, 9);
+    expect((sections.foamed - today.sea.sections.foamed) / sections.early).toBeCloseTo(1, 9);
+  });
+
+  it('starts and lands sooner by the share of steep strip a place has, and nowhere beside it', () => {
+    const today = run('landing');
+    const steep = run('steep', (x) => (x < 7 ? 1 : x < 14 ? 0.5 : 0));
+    const crest = run('crest', (x) => (x < 7 ? 1 : 0));
+    const lands = (of: ReturnType<typeof run>, x: number) => of.landed.find((e) => Math.abs(e.x - x) < 0.1)!.age;
+    expect(STEEP_CLOCK * impactTime(1)).toBeCloseTo(0.36, 9);
+    expect(lands(steep, 3.5) / lands(today, 3.5)).toBeCloseTo(STEEP_CLOCK, 1);
+    expect(lands(steep, 10.5) / lands(today, 10.5)).toBeCloseTo((1 + STEEP_CLOCK) / 2, 1);
+    expect(lands(steep, 17.5)).toBe(lands(today, 17.5));
+    expect(steep.fed(3.5)).toBeGreaterThan(0);
+    expect(steep.fed(17.5)).toBe(0);
+    // On every wave the foam starts at once; only the strip's lip falls faster.
+    expect(lands(crest, 3.5)).toBe(lands(steep, 3.5));
+    expect(lands(crest, 17.5)).toBe(lands(today, 17.5));
+    expect(crest.fed(17.5)).toBeGreaterThan(0);
   });
 });
 
