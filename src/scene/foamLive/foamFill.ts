@@ -1,6 +1,6 @@
 import { AdditiveBlending, HalfFloatType, LinearFilter, Vector2, Vector4, type IUniform, type Texture, type WebGLRenderTarget, type WebGLRenderer } from 'three';
 import { waterFoldPars } from '../water/waterFold';
-import { FOAM_LIVE_PLACES, FOAM_LIVE_WIDTH, FoamPass, foamPiecePars, foamTarget, type FoamState } from './foamState';
+import { FOAM_FAR_PLACES, FOAM_LIVE_HEIGHT, FOAM_LIVE_PLACES, FOAM_LIVE_WIDTH, FoamPass, foamPiecePars, foamTarget, type FoamState } from './foamState';
 
 /**
  * The pile (contract 3.4): how much loose foam lies in each small place over the water, in four layers of height. Three
@@ -136,7 +136,8 @@ ${LEVELS}
 vec4 foamPileAt( vec2 xz ) {
   vec2 cell;
   int level = foamPileLevel( xz, cell );
-  return level == ${FOAM_PILE_LEVELS} ? vec4( 0.0 ) : textureLod( foamPile, ( foamPileTile( level ) + cell ) / ( 2.0 * ${N} ), 0.0 );
+  // Beyond the grid nothing is counted, and there are only the far fronts' pieces: they lie in foam.
+  return level == ${FOAM_PILE_LEVELS} ? vec4( ${FOAM_LAYER_ELSEWHERE} ) : textureLod( foamPile, ( foamPileTile( level ) + cell ) / ( 2.0 * ${N} ), 0.0 );
 }
 float foamLayerOf( vec4 map ) {
   return map.w < 1e-4 ? ${FOAM_LAYER_ELSEWHERE} : mix( ${FOAM_LAYER_ELSEWHERE}, max( ${FOAM_LAYER_LEAST}, ${FOAM_LAYER_SHARE} * map.y / map.w ), smoothstep( 0.0, 0.15, map.w ) );
@@ -258,7 +259,8 @@ void main() {
   gl_PointSize = 2.0;
   carried = vec4( 0.0 );
   corner = part = vec2( 0.0 );
-  if ( place.w < 0.0 ) return;
+  // The pieces of the far fronts are a picture: they have no weight.
+  if ( place.w < 0.0 || at.y >= ${FOAM_LIVE_HEIGHT - FOAM_FAR_PLACES / FOAM_LIVE_WIDTH} ) return;
   vec2 cell;
   int level = foamPileLevel( place.xz, cell );
   if ( level == ${FOAM_PILE_LEVELS} ) return;

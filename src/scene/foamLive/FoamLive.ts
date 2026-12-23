@@ -7,7 +7,7 @@ import { FOAM_PACKED, type FoamWaterUniforms } from './foamFill';
 import { FoamMotion } from './foamMotion';
 import { FoamPieces } from './FoamPieces';
 import type { PiecesAsset } from './piecesAsset';
-import { FOAM_BIRTH_STRIDE, FOAM_LIVE_HEIGHT, FOAM_LIVE_WIDTH, FOAM_RADIUS_UNIT, FOAM_STEP, FOAM_THROWN_PLACES } from './foamState';
+import { FOAM_BIRTH_STRIDE, FOAM_FAR_PLACES, FOAM_LIVE_HEIGHT, FOAM_LIVE_WIDTH, FOAM_RADIUS_UNIT, FOAM_STEP, FOAM_THROWN_PLACES } from './foamState';
 
 /** What the foam reads of the sea's snapshot. */
 export interface FoamSea {
@@ -129,10 +129,11 @@ export class FoamLive {
     const ahead = new Array(14).fill(0), speed = new Array(14).fill(0), rise = new Array(14).fill(0), many = new Array(14).fill(0);
     const ages: number[] = [];
     const beside = new Array(12).fill(0);
-    let alive = 0, flying = 0, foam = 0, low = 0, near = 0, inside = 0;
+    let far = 0, alive = 0, flying = 0, foam = 0, low = 0, near = 0, inside = 0;
     const { body } = this.motion;
     for (let n = 0; n < place.length; n += 4) {
       if (place[n + 3] < 0) continue;
+      if (n >= place.length - 4 * FOAM_FAR_PLACES) { far += 1; continue; }
       alive += 1;
       if (n < 4 * FOAM_THROWN_PLACES) flying += 1;
       const radius = (move[n + 3] % 1) * FOAM_RADIUS_UNIT;
@@ -155,7 +156,7 @@ export class FoamLive {
     }
     const { births } = this;
     here.sort((a, b) => a - b);
-    return { time: +this.time.toFixed(3), alive, thrown: flying, foam: +foam.toFixed(1), asked: +births.held().toFixed(1), fronts: births.fronts, pieces: births.pieces, dryOrDeep: low, byDistance: rings.map((far, k) => `${far}: ${lies[k].toFixed(0)}/${asks[k].toFixed(0)}`).join('  '), nearSurfer: near, inSurfer: inside, ...(along ? { here: here.length, hereFoam: +(here.reduce((sum, size) => sum + (4.18879 / 8 / FOAM_PACKED) * size ** 3, 0) / (along[1] - along[0])).toFixed(3), hereAhead: ahead.map((v) => (100 * v).toFixed(0)).join(' '), hereAges: ages.sort((a, b) => a - b) && [0.1, 0.5, 0.9, 0.99].map((q) => (ages[Math.floor(q * (ages.length - 1))] ?? 0).toFixed(2)).join('/'), hereSpeed: speed.map((v, n) => (v / Math.max(1, many[n])).toFixed(1)).join(' '), hereOver: rise.map((v, n) => (100 * v / Math.max(1, many[n])).toFixed(0)).join(' '), hereBeside: beside.map((v) => v.toFixed(2)).join(' '), hereSizes: [0.1, 0.5, 0.9].map((q) => (100 * (here[Math.floor(q * (here.length - 1))] ?? 0)).toFixed(0)).join('/') } : {}) };
+    return { time: +this.time.toFixed(3), alive, far, thrown: flying, foam: +foam.toFixed(1), asked: +births.held().toFixed(1), fronts: births.fronts, pieces: births.pieces, dryOrDeep: low, byDistance: rings.map((far, k) => `${far}: ${lies[k].toFixed(0)}/${asks[k].toFixed(0)}`).join('  '), nearSurfer: near, inSurfer: inside, ...(along ? { here: here.length, hereFoam: +(here.reduce((sum, size) => sum + (4.18879 / 8 / FOAM_PACKED) * size ** 3, 0) / (along[1] - along[0])).toFixed(3), hereAhead: ahead.map((v) => (100 * v).toFixed(0)).join(' '), hereAges: ages.sort((a, b) => a - b) && [0.1, 0.5, 0.9, 0.99].map((q) => (ages[Math.floor(q * (ages.length - 1))] ?? 0).toFixed(2)).join('/'), hereSpeed: speed.map((v, n) => (v / Math.max(1, many[n])).toFixed(1)).join(' '), hereOver: rise.map((v, n) => (100 * v / Math.max(1, many[n])).toFixed(0)).join(' '), hereBeside: beside.map((v) => v.toFixed(2)).join(' '), hereSizes: [0.1, 0.5, 0.9].map((q) => (100 * (here[Math.floor(q * (here.length - 1))] ?? 0)).toFixed(0)).join('/') } : {}) };
   }
 
   dispose(): void {
