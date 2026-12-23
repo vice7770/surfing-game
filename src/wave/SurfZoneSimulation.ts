@@ -1,5 +1,5 @@
 import {
-  BAR_BREAK, CANYON_TERRACE, PADANG, REEF, canyonArmAt, canyonBankEdge, canyonBankJoin, canyonBankOn, canyonBarAt, canyonBars, canyonEnd, canyonJoin, canyonOnset, canyonPeelAt, canyonReefSpan, canyonRunLineZ, canyonShape, canyonTerraceOn, createSpot, onDay, padangForeFootZ, padangReefAt, pointOnset, reefLedgeAt, smoothstep, type BarBreakRule, type CanyonBed, type CanyonJoinRule, type CanyonLine, type CanyonMiddle, type CanyonShape, type SpotName, type SurfSpot,
+  BAR_BREAK, CANYON_TERRACE, PADANG, REEF, canyonArmAt, canyonBankEdge, canyonBankJoin, canyonBankOn, canyonBarAt, canyonBars, canyonEnd, canyonJoin, canyonOnset, canyonPeelAt, canyonReefSpan, canyonRunFray, canyonRunLineZ, canyonShape, canyonTerraceOn, createSpot, onDay, padangForeFootZ, padangReefAt, pointOnset, reefLedgeAt, smoothstep, type BarBreakRule, type CanyonBed, type CanyonJoinRule, type CanyonLine, type CanyonMiddle, type CanyonShape, type SpotName, type SurfSpot,
 } from './Bathymetry';
 import { BoussinesqSolver, KENNEDY_END, madsenSorensenWaveNumber } from './BoussinesqSolver';
 import { BreakingModel, PeelTracker, aFrameEstimate, breakerDepthFor, type PeelEstimate } from './Breaking';
@@ -2299,7 +2299,8 @@ export class SurfZoneSimulation {
     // The straight map's one run of the white (canyon-reef): the sea's own rule there, whatever is drawn.
     if (terrace && this.solver instanceof BoussinesqSolver) {
       const line = config.canyonRun === 'clock' ? undefined : (x: number) => canyonRunLineZ(x, shape.day);
-      this.hold = new CanyonRun(this.solver, { ...CANYON_TERRACE, line }, onDay(CANYON_TERRACE.pace, shape.day), tank.fineFrom);
+      const fray = (z: number, time: number) => canyonRunFray(z, time, config.seed);
+      this.hold = new CanyonRun(this.solver, { ...CANYON_TERRACE, line, fray, fringe: CANYON_TERRACE.fray.most }, onDay(CANYON_TERRACE.pace, shape.day), tank.fineFrom);
     }
     this.sea = surfZoneSea(config);
     if (this.solver instanceof BoussinesqSolver) this.solver.onsetScale = windOnsetScale(config.windSpeed ?? 0, this.breakerDepth());
@@ -2362,7 +2363,8 @@ export class SurfZoneSimulation {
       const zone = (x: number) => {
         if (!terrace && x >= span.from && x <= span.to) return reefSeq ? 1 : 0;
         // Version C's bank (canyon-c): from the bowl to the end of its fade past the tip.
-        const k = bars.findIndex((bar) => (terrace ? canyonArmAt(x, canyon) : bar.bank ? x >= bar.x - bar.reach - bar.minusTaper && x <= bar.x + bar.plusReach + bar.plusTaper
+        // The straight map's run, and past its start where its white may fray out (`CANYON_TERRACE.fray`).
+        const k = bars.findIndex((bar) => (terrace ? canyonArmAt(x, canyon) || canyonArmAt(x - CANYON_TERRACE.fray.most, canyon) : bar.bank ? x >= bar.x - bar.reach - bar.minusTaper && x <= bar.x + bar.plusReach + bar.plusTaper
           : Math.abs(x - bar.x) <= bar.reach + canyon.barTaper));
         return beachSeq && k >= 0 ? 2 + k : 0;
       };
@@ -2470,9 +2472,10 @@ export class SurfZoneSimulation {
       // The Canyon's beach peaks: a group of the front's waves per arm, each peeling away from its tip (canyon-beach-look).
       // Version C's bank (canyon-c): one group peeling −x from the end of its fade past the tip to the flipped bowl, whose
       // own front (the front's own waves, `SPILLING_FRONT`) takes over where it ramps in.
-      // The straight map (canyon-reef): one group, the whole run of its white, held to the hold's pace as the held arms below.
+      // The straight map (canyon-reef): one group, the whole run of its white, held to the hold's pace as the held arms below,
+      // and past its start as far as the white may fray out there.
       const runGroups = terrace && config.canyonBeachLook !== false
-        ? canyonBars(canyon).map((bar) => ({ direction: -1 as const, ...CANYON_BEACH_LOOK, span: { from: bar.x - bar.reach, to: bar.x } }))
+        ? canyonBars(canyon).map((bar) => ({ direction: -1 as const, ...CANYON_BEACH_LOOK, span: { from: bar.x - bar.reach, to: bar.x + CANYON_TERRACE.fray.most } }))
         : undefined;
       const bankGroups = config.spot === 'canyon' && canyonBankOn(canyon) && config.canyonBeachLook !== false
         ? canyonBars(canyon).map((bar) => ({ direction: -1 as const, ...CANYON_BANK_LOOK, span: { from: canyonBankJoin(canyon).x, to: bar.x + bar.plusTaper } }))
