@@ -124,6 +124,11 @@ describe('the roller front\'s mesh', () => {
     expect(spray.visible).toBe(true);
     expect(spray.material.depthWrite).toBe(false);
     expect(spray.renderOrder).toBeGreaterThan(mesh.renderOrder);
+    // Over a see-through water the front comes after it: before it, its soft edge shows the sand (docs/research/picture-budget-2026-12-23).
+    water.setBeachShoreline('surf');
+    expect(mesh.renderOrder).toBeGreaterThan(water.mesh.renderOrder);
+    expect(mesh.renderOrder).toBeLessThan(0);
+    water.setBeachShoreline(false);
     const patch = mesh.geometry.getAttribute('rfPatch');
     const uniforms = spray.material.uniforms;
     const texture = uniforms.rfLook.value;
