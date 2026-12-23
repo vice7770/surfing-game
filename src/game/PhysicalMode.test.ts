@@ -2655,6 +2655,38 @@ describe('PhysicalMode', () => {
     }
   });
 
+  // `?canyonLine=reef` (canyon-reef, 2026-12-23): the straight map with the slanted reef. It brings its layout, its swell
+  // and its breaking by itself, whatever else the address asks of the sandbars; off it, the config is as it was.
+  it('carries the straight map from `?canyonLine=reef` alone, with its narrow swell and without what belongs to the sandbars', () => {
+    expect(canyonLineSwitch('?canyonLine=reef')).toEqual({ canyonLine: 'reef' });
+    const conditions = { tide: 'mid', wind: 'calm', time: 'midday' } as const;
+    const canyon = (swell: 'small' | 'medium' | 'big') => physicalSettingsFor('canyon', { swell, ...conditions }, { stage: 2, compute: 'cpu' });
+    const beach = physicalSettingsFor('beach', { swell: 'medium', ...conditions }, { stage: 2, compute: 'cpu' });
+    const sandbars = '?canyonWaves=true&canyonMiddle=shifted&canyonPocket=on&barBreak=vb&canyonHold=on&holdLimit=0.85';
+    try {
+      vi.stubGlobal('location', { search: '' });
+      const today = surfZoneConfigFor(canyon('medium'), 5, false);
+      for (const search of ['?canyonLine=reef', `${sandbars}&canyonLine=reef`]) {
+        vi.stubGlobal('location', { search });
+        const config = surfZoneConfigFor(canyon('medium'), 5, false);
+        expect([config.canyonBed, config.canyonLine, config.spreading], search).toEqual(['b', 'reef', 6000]);
+        for (const key of ['canyonMiddle', 'canyonPocket', 'barBreak', 'canyonHold', 'canyonHoldLimit']) expect(key in config, `${search} ${key}`).toBe(false);
+        // The size of the day is the game's own.
+        expect([config.significantHeight, config.peakPeriod, config.directionDegrees]).toEqual([today.significantHeight, today.peakPeriod, today.directionDegrees]);
+        expect(surfZoneConfigFor(beach, 5, false).canyonLine).toBeUndefined();
+      }
+      for (const swell of ['small', 'big'] as const) expect(surfZoneConfigFor(canyon(swell), 5, false).spreading).toBe(6000);
+      // A sea asked for broader than the game's own (the Wave Lab's) stays as asked.
+      expect(surfZoneConfigFor({ ...canyon('medium'), spreading: 40 }, 5, false).spreading).toBe(40);
+      // An online room's config pins the line off: today's sea on every client.
+      expect(surfZoneConfigFor(canyon('medium'), 5, false, { canyonBed: 'reef', canyonLine: undefined, canyonMiddle: undefined })).toMatchObject({ canyonBed: 'reef', canyonLine: undefined, spreading: 150 });
+      vi.stubGlobal('location', { search: `${sandbars}&canyonLine=straight` });
+      expect(surfZoneConfigFor(canyon('medium'), 5, false)).toMatchObject({ canyonMiddle: 'shifted', barBreak: 'vb', canyonHold: 5, spreading: 150 });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   // The `?canyonHold=on` dev switch (canyon-hold, 2026-12-16): version B's outer arms' waves wait for their own white, at
   // one pace; carried in the config at the Canyon alone; online rooms pin it off.
   it('carries the held break\'s pace from `?canyonHold=on` (5 m/s) or a number, a limit beside it, and nothing otherwise', () => {

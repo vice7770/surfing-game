@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BoussinesqSolver } from './BoussinesqSolver';
-import { CANYON_HOLD, CanyonHold } from './CanyonHold';
+import { CANYON_HOLD, CANYON_RUN, CanyonHold, CanyonRun } from './CanyonHold';
 import { uniformEdges } from './ShallowWaterSolver';
 
 /** A flat sea 3 m deep, 40 columns by 40 rows of 1 m, its last three rows 0.3 m deep; a peak's tip at x 20. */
@@ -98,5 +98,82 @@ describe('CanyonHold (the Canyon\'s held break, canyon-hold)', () => {
     expect(steep()).toEqual(range(0, 36));
     expect(steep(0.95)).toEqual(range(0, 36));
     expect(steep(0.85)).toEqual([...range(0, 16), ...range(29, 36)]);
+  });
+});
+
+describe("CanyonRun (the straight map's one run of the white, canyon-reef)", () => {
+  // The start patch: columns 26 to 30 (4 m either side of x 30, its far side the run's), from row 10 in; the run to x 8.
+  const PLAN = { tip: 30, startHalf: 4, startZ: -30, end: 8 };
+  /** Steps of 1/20 s (a reading each on 1 m columns) from `from` to `to`. */
+  const run = (hold: CanyonRun, from: number, to: number) => { for (let k = Math.round(from * 20); k <= Math.round(to * 20); k += 1) hold.update(k / 20); };
+
+  it('holds every wave until it is in at the start patch, and everything beside the run but the shore break', () => {
+    const { solver, heldRows } = sea();
+    expect(CANYON_RUN).toEqual({ ticks: 20, lead: 6, rise: 0.15, ahead: 0.45, soonest: 0.02, seaward: 25, crest: 5.5, beside: 4, run: 9, memory: 1.6, open: 0.35, shore: 1.6 });
+    const hold = new CanyonRun(solver, PLAN, 6, -40);
+    hold.update(10);
+    // The start patch (x 26 to 34 would be both sides; the run takes the near one): free in from z -30, held further out.
+    for (const column of [30, 31, 33]) expect(heldRows(column), `column ${column}`).toEqual(range(0, 9));
+    // The run, the way out past its end and the start's far side: held down to the shallows.
+    for (const column of [29, 20, 8, 7, 0, 35, 39]) expect(heldRows(column), `column ${column}`).toEqual(range(0, 36));
+  });
+
+  it('runs its white along the wave at the pace asked for, moving in with the crest', () => {
+    const { solver, white, heldRows } = sea();
+    const hold = new CanyonRun(solver, PLAN, 6, -40);
+    run(hold, 9, 10);
+    // White in the start patch's columns, on rows 14 to 16. A column 6 m along opens 6 m / (6 - 0.45) m/s less 0.15 s later: 0.93 s.
+    for (const column of [30, 31, 32]) white(column, [14, 15, 16]);
+    run(hold, 10.05, 10.95);
+    expect(heldRows(24)).toEqual(range(0, 36));
+    // The column beside the patch looks at its edge, a moment later.
+    expect(heldRows(29)).not.toContain(16);
+    run(hold, 11, 11.05);
+    // Column 24: from 8 m seaward of where the white was (row 14) to where a crest at 9 m/s can have brought it, and 8 m more.
+    expect(heldRows(24)).toEqual([...range(0, 5), ...range(32, 36)]);
+    expect(heldRows(23)).toEqual(range(0, 36));
+  });
+
+  it("keeps a column free round its own white, and for that crest a while after, and then holds it again", () => {
+    const { solver, white, heldRows } = sea();
+    const hold = new CanyonRun(solver, PLAN, 6, -40);
+    hold.update(10);
+    white(20, [18, 19]);
+    hold.update(10.05);
+    expect(heldRows(20)).toEqual([...range(0, 9), ...range(28, 36)]);
+    white(20, [18, 19], false);
+    // 0.5 s on: from 2 m seaward of a 4 m/s crest to 8 m past a 9 m/s one.
+    run(hold, 10.1, 10.55);
+    expect(heldRows(20)).toEqual([...range(0, 17), ...range(31, 36)]);
+    run(hold, 10.6, 12.1);
+    expect(heldRows(20)).toEqual(range(0, 36));
+    expect(hold.held).toBe(Array.from({ length: 40 }, (_, column) => heldRows(column).length).reduce((a, b) => a + b));
+  });
+
+  it('takes white it finds at its first reading, or after a reset, as running already: the next columns open without a lag', () => {
+    const waits = (found: boolean) => {
+      const { solver, white, heldRows } = sea();
+      const hold = new CanyonRun(solver, PLAN, 6, -40);
+      if (!found) hold.update(10);
+      for (let column = 18; column <= 32; column += 1) white(column, [18, 19]);
+      hold.reset(10);
+      if (!found) return Number.NaN;
+      for (let k = 1; k <= 40; k += 1) { hold.update(10 + k / 20); if (!heldRows(17).includes(18)) return k / 20; }
+      return Infinity;
+    };
+    expect(waits(true)).toBeLessThanOrEqual(0.3);
+  });
+
+  it("tells of each stretch of white in the start patch and the run once a reading; a wave's foam starts by the start patch alone", () => {
+    const { solver, white } = sea();
+    const hold = new CanyonRun(solver, PLAN, 6, -40);
+    hold.update(10);
+    const told: (number | boolean)[][] = [];
+    hold.onWhite = (arm, column, z, first) => told.push([arm, column, z, first]);
+    white(31, [12, 13]); white(29, [14]); white(15, [20, 21, 30]); white(3, [20]);
+    hold.update(10.05);
+    expect(told).toEqual([[0, 31, solver.zCenters[12], true], [0, 29, solver.zCenters[14], true], [0, 15, solver.zCenters[20], false], [0, 15, solver.zCenters[30], false]]);
+    hold.update(10.09);
+    expect(told).toHaveLength(4);
   });
 });
