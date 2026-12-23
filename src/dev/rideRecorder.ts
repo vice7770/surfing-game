@@ -182,6 +182,8 @@ export async function recordRide(hooks: RecordingHooks): Promise<void> {
   await log(`starting ${spot} (${settings.source}${SIZE && spot === 'pool' ? `, ${SIZE}` : ''})`);
   // `&surferFilm=1&ride=<file>`: a ride file's cameras on the Canyon, frame by frame (src/dev/surferFilm.ts, from claude/surfer-film).
   if (params.has('surferFilm')) return (await import('./surferFilm')).filmSurfer(hooks, settings, COMPONENTS ? { componentCount: COMPONENTS } : undefined, RECEIVER);
+  // `&steepFilm=stills|film`: the Canyon's steep face, off beside on, with nobody in the water (src/dev/steepFilm.ts).
+  if (spot === 'canyon' && params.has('steepFilm')) return (await import('./steepFilm')).filmSteep(hooks, RECEIVER);
   // `&pocketFilm=compare|water`: the Canyon's steep pocket filmed with no rider in the water (src/dev/pocketFilm.ts).
   if (spot === 'canyon' && params.has('pocketFilm')) {
     return (await import('./pocketFilm')).filmPocket(hooks, settings, COMPONENTS ? { componentCount: COMPONENTS } : undefined, RECEIVER);

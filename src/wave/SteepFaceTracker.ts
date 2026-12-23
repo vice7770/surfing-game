@@ -58,8 +58,8 @@ const WHITE_TO = 48;
 const FOLLOW = { start: 6, pull: 2.2, ease: 2.6, slow: 1.5, fastest: 12, first: 6.5, slowest: 3 } as const;
 /** The own face's length is told by its foot, which jumps from one dip to the next: it grows no faster than `grow` m/s, shrinks no faster than `shrink`, and takes `turn` s to turn. */
 const STRETCH_OUT = { tau: 0.4, grow: 1.5, shrink: 4, turn: 0.3 } as const;
-/** How long a wave whose white is lost goes on, s: it keeps running for `run`, holds for `hold` more, is gone after `gone`. */
-const LOST = { run: 0.5, hold: 0.4, fade: 1.2, gone: 1.8 } as const;
+/** How long a wave whose white is lost goes on, s: it keeps running for `run` and comes to rest over `rest`; its shape holds for `hold`, fades over `fade`, and it is gone after `gone`. */
+const LOST = { run: 0.5, rest: 0.4, hold: 0.4, fade: 1.2, gone: 1.8 } as const;
 /** The first steps of a wave's life, s, in which it has no face yet. */
 const BIRTH = 1.2;
 
@@ -215,7 +215,10 @@ export class SteepFaceTracker {
       wave.speed = limit(wave.speed + (miss * FOLLOW.pull - (wave.speed - wave.pace) * FOLLOW.ease) * dt, 0, FOLLOW.fastest);
       wave.pace = Math.max(FOLLOW.slowest, wave.pace + ((wave.speed - wave.pace) * dt) / FOLLOW.slow);
       wave.front += way * wave.speed * dt;
-    } else if (time - wave.seen < LOST.run) wave.front += way * wave.speed * dt;
+    } else {
+      if (time - wave.seen > LOST.run) wave.speed -= (wave.speed * dt) / LOST.rest;
+      wave.front += way * wave.speed * dt;
+    }
     const life = smooth((time - wave.born) / BIRTH) * (1 - smooth((time - wave.seen - LOST.hold) / LOST.fade));
     const middle = Math.round(wave.front / STEEP_LANE_SPACING);
     const back = Math.round(KEPT_BEHIND / STEEP_LANE_SPACING), ahead = Math.round(KEPT_AHEAD / STEEP_LANE_SPACING);

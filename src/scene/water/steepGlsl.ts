@@ -129,7 +129,7 @@ float steepCrestMove( vec2 xz ) {
 `;
 
 /** The strip's vertices: where row r's water is, and the varyings its pixels take their slope from. */
-const stripVertexPars = /* glsl */ `
+export const stripVertexPars = /* glsl */ `
 varying vec3 vSteepNormal;
 varying float vSteepWeight;
 float steepRow( float r, float L ) {

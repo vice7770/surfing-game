@@ -1,0 +1,190 @@
+/**
+ * Dev only: films the Canyon's steep face (`?canyonFace=steep`) with nobody in the water, the sea stepped in the page on
+ * the processor: `?inpage&record&spot=canyon&canyonLine=reef&canyonFace=steep&steepFilm=...` beside a receiver (`&receiver=`).
+ *
+ * `steepFilm=stills`: at each time of `filmAt` (s of the sea, commas) every view of `filmViews`, without the steep face and
+ * with it, from one and the same water. `steepFilm=film`: the views from `filmFrom` to `filmTo`, 30 pictures a second at
+ * real speed, without it on the left and with it on the right, one view under the other.
+ * `size=medium|big`, `filmSeed`. Views (the white runs along the wave; "ahead" is away from it):
+ * `beach` standing on the sand; `low` near the water on the beach side, looking along the wave; `along8`, `along15` at the
+ * foot of the face, 8 and 15 m ahead of the white, looking back at it; `shoulder` over the flat water ahead of the wave's
+ * shoulder; `above`.
+ */
+import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
+import { PerspectiveCamera } from 'three';
+import { physicalSettingsFor, type SwellSize } from '../game/SurfConditions';
+import { LocalSurfZone } from '../game/SurfZoneHost';
+import type { SteepStripMesh } from '../scene/SteepStripMesh';
+import type { WaterSurface } from '../scene/WaterSurface';
+import type { SurfZoneConfig } from '../wave/SurfZoneSimulation';
+import { STEEP_FLOATS, emptyLane, steepFoot, steepPlace } from '../wave/steepMap';
+import { breathe } from './devStepping';
+import type { RecordingHooks } from './rideRecorder';
+
+const FPS = 30;
+const STEP = 1 / 60;
+const WIDTH = 960;
+const HEIGHT = 540;
+
+export async function filmSteep(hooks: RecordingHooks, receiver: string): Promise<void> {
+  const params = new URLSearchParams(location.search);
+  const post = async (path: string, body: BodyInit) => { await fetch(receiver + path, { method: 'POST', body }).catch(() => undefined); };
+  const log = (line: unknown) => post('/log', typeof line === 'string' ? line : JSON.stringify(line));
+  const film = params.get('steepFilm') === 'film';
+  const size = (params.get('size') ?? 'medium') as SwellSize, seed = Number(params.get('filmSeed') ?? 1);
+  const name = params.get('filmName') ?? `steep-${size}-${seed}`;
+  const views = (params.get('filmViews') ?? 'beach,along8,along15,shoulder').split(',');
+  try {
+    const settings = physicalSettingsFor('canyon', { swell: size, tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    const game = hooks as RecordingHooks & { water: WaterSurface; renderView(camera: PerspectiveCamera): void; setTimeOfDay(time: string): void };
+    await (hooks.start as (s: typeof settings, o?: Partial<SurfZoneConfig>, scene?: { rider?: boolean }) => Promise<void>)(settings, { seed }, { rider: false });
+    game.setTimeOfDay('midday');
+    const host = hooks.mode.host;
+    if (!(host instanceof LocalSurfZone)) throw new Error('The film steps its own sea: compute=cpu');
+    const sim = host.runner.simulation, { solver, steep } = sim;
+    if (!steep) throw new Error('No steep face: canyonLine=reef and canyonFace=steep');
+    const strip = (game.water as unknown as { strip?: SteepStripMesh }).strip;
+    if (!strip) throw new Error('No strip');
+    await log({ ready: solver.time, seed: sim.config.seed, size, dx: solver.dx, components: sim.config.componentCount });
+    hooks.resize(WIDTH, HEIGHT);
+    const camera = new PerspectiveCamera(50, WIDTH / HEIGHT, 0.1, 3000), lane = emptyLane();
+    const to = async (time: number) => {
+      while (solver.time < time - 0.5 * STEP) { hooks.mode.advance(Math.min(6, Math.max(1, Math.round((time - solver.time) / STEP)))); await breathe(); }
+    };
+    let followed = Number(params.get('filmWave') ?? 0);
+    /** The wave filmed: the one asked for, else the one with the most of the shape; its white's leading end, x, and its crest and foot there. */
+    const wave = () => {
+      const waves = steep.read();
+      if (!waves.some((entry) => entry.id === followed && entry.slot >= 0)) followed = Number(params.get('filmWave') ?? 0);
+      const share = (slot: number, front: number) => (slot >= 0 && steep.map.laneAt(slot, front, lane) ? lane.g : 0);
+      if (!followed) {
+        const best = waves.filter((w) => w.slot >= 0).sort((a, b) => share(b.slot, b.front) - share(a.slot, a.front))[0];
+        if (best && share(best.slot, best.front) > 0.05) followed = best.id;
+      }
+      const w = waves.find((entry) => entry.id === followed);
+      if (!w || w.slot < 0 || !steep.map.laneAt(w.slot, w.front, lane)) return undefined;
+      return { front: w.front, way: w.way, slot: w.slot, crest: lane.zc + lane.d, share: lane.g, height: lane.top - lane.low };
+    };
+    /** Where the foot of the drawn face is on the line x. */
+    const footAt = (slot: number, x: number): number => (steep.map.laneAt(slot, x, lane) ? lane.zc + lane.d + steepFoot(lane) : Number.NaN);
+    const point = { z: 0, q: 0, w: 0 };
+    const crestAt = (slot: number, x: number): number => {
+      if (!steep.map.laneAt(slot, x, lane)) return Number.NaN;
+      steepPlace(lane, 0, point);
+      return point.z;
+    };
+    /** The camera of a view; false where its place is off the lanes. */
+    const stand = (view: string, w: NonNullable<ReturnType<typeof wave>>): boolean => {
+      const { front, way, slot } = w;
+      const along = /^along(\d+)$/.exec(view);
+      camera.fov = 50;
+      if (along) {
+        const x = front + way * Number(along[1]), z = footAt(slot, x) + 1.2;
+        camera.position.set(x, Math.max(0.9, host.heightAt(x, z) + 1), z);
+        camera.lookAt(front - 2 * way, 0.8, crestAt(slot, front) + 0.6);
+      } else if (view === 'low') {
+        const x = front + way * 13, z = crestAt(slot, front) + 11;
+        camera.position.set(x, Math.max(0.8, host.heightAt(x, z) + 0.9), z);
+        camera.fov = 40;
+        camera.lookAt(front + 1 * way, 0.9, crestAt(slot, front) + 0.5);
+      } else if (view === 'shoulder') {
+        const x = front + way * 24, z = crestAt(slot, front) + 9;
+        camera.position.set(x, 2.6, z);
+        camera.fov = 34;
+        camera.lookAt(front + 4 * way, 0.8, crestAt(slot, front + 4 * way) + 0.5);
+      } else if (view === 'above') {
+        camera.position.set(front + 6 * way, 14, crestAt(slot, front) + 16);
+        camera.lookAt(front + 5 * way, 0, crestAt(slot, front) + 1);
+      } else {
+        // On the sand, the wave drawn near as a long lens does.
+        camera.position.set(front + 14 * way, 2.4, 12);
+        camera.lookAt(front + 5 * way, 0.8, crestAt(slot, front));
+        camera.fov = (2 * Math.atan(9 / Math.hypot(14, 12 - crestAt(slot, front))) * 180) / Math.PI;
+      }
+      camera.updateProjectionMatrix();
+      camera.updateMatrixWorld();
+      return Number.isFinite(camera.position.z);
+    };
+    const lanes = new Float32Array(STEEP_FLOATS);
+    const sheet = document.createElement('canvas'), ctx = sheet.getContext('2d')!;
+    /** One view as it is now, without the steep face and with it, side by side at (0, y) of the sheet. */
+    const pair = (y: number) => {
+      strip.clear();
+      game.renderView(camera);
+      ctx.drawImage(hooks.canvas, 0, y);
+      sim.writeSteep(lanes);
+      strip.update((into) => into.set(lanes), true);
+      game.renderView(camera);
+      ctx.drawImage(hooks.canvas, WIDTH, y);
+    };
+    const label = (x: number, y: number, text: string) => {
+      ctx.font = 'bold 15px system-ui';
+      ctx.fillStyle = 'rgba(5,24,34,0.7)';
+      ctx.fillRect(x + 10, y + 10, ctx.measureText(text).width + 22, 28);
+      ctx.fillStyle = 'white';
+      ctx.fillText(text, x + 21, y + 29);
+    };
+    sheet.width = 2 * WIDTH;
+    const send = async (file: string) => {
+      const blob = await new Promise<Blob | null>((resolve) => sheet.toBlob(resolve, 'image/jpeg', 0.94));
+      if (blob) await post(`/upload?name=${file}.jpg`, blob);
+      return blob;
+    };
+    if (!film) {
+      sheet.height = HEIGHT;
+      for (const time of (params.get('filmAt') ?? '34').split(',').map(Number)) {
+        await to(time);
+        const w = wave();
+        await log({ time: solver.time, wave: followed, ...w, waves: steep.read() });
+        camera.position.set(w?.front ?? 0, 6, (w?.crest ?? -100) + 30);
+        camera.updateMatrixWorld();
+        hooks.render(1 / FPS, camera);
+        if (!w) continue;
+        for (const view of views) {
+          if (!stand(view, w)) continue;
+          pair(0);
+          label(0, 0, `${view}, off, ${solver.time.toFixed(2)} s`);
+          label(WIDTH, 0, `${view}, on, share ${w.share.toFixed(2)}, ${w.height.toFixed(2)} m`);
+          await send(`${name}-${solver.time.toFixed(1)}-${view}`);
+          await breathe();
+        }
+      }
+      await log({ finished: true, name });
+      return;
+    }
+    const from = Number(params.get('filmFrom') ?? 30), until = Number(params.get('filmTo') ?? 36), stills = (params.get('filmStills') ?? '').split(',').filter(Boolean).map(Number);
+    sheet.height = views.length * HEIGHT;
+    const muxer = new Muxer({ target: new ArrayBufferTarget(), video: { codec: 'avc', width: sheet.width, height: sheet.height }, fastStart: 'in-memory' });
+    const encoder = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: (error) => void log(`encoder error ${error.message}`) });
+    encoder.configure({ codec: 'avc1.640033', width: sheet.width, height: sheet.height, bitrate: 14_000_000, framerate: FPS });
+    await to(from - 1);
+    // A second of drawing first, so what the picture grows by itself (its foam's age) has begun.
+    for (let k = 0; k < Math.round((until - from + 1) * FPS); k += 1) {
+      if (k > 0) hooks.mode.advance(2);
+      const w = wave();
+      camera.position.set(w?.front ?? 0, 6, (w?.crest ?? -100) + 30);
+      camera.updateMatrixWorld();
+      hooks.render(1 / FPS, camera);
+      const frame = k - FPS;
+      if (frame < 0) { await breathe(); continue; }
+      if (w) views.forEach((view, row) => { if (stand(view, w)) pair(row * HEIGHT); });
+      views.forEach((view, row) => {
+        label(0, row * HEIGHT, `${view}: without the steep face, ${solver.time.toFixed(2)} s`);
+        label(WIDTH, row * HEIGHT, `with it, share ${(w?.share ?? 0).toFixed(2)}`);
+      });
+      const picture = new VideoFrame(sheet, { timestamp: Math.round((frame * 1e6) / FPS), duration: Math.round(1e6 / FPS) });
+      encoder.encode(picture, { keyFrame: frame % FPS === 0 });
+      picture.close();
+      if (stills.includes(frame)) await send(`${name}-frame-${frame}`);
+      if (frame % 15 === 0) await log({ frame, time: solver.time, ...w });
+      while (encoder.encodeQueueSize > 4) await breathe();
+      await breathe();
+    }
+    await encoder.flush();
+    muxer.finalize();
+    await post(`/upload?name=${name}.mp4`, muxer.target.buffer);
+    await log({ finished: true, name });
+  } catch (error) {
+    await log({ failed: String(error), stack: (error as Error)?.stack });
+  }
+}
