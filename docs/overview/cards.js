@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T21:36:14+01:00',
+  updated: '2026-12-23T21:53:39+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -44,7 +44,7 @@ window.LINEUP = {
 
     { id: 'water-look', area: 'Waves', state: 'now', agents: 1, title: 'Can our water look like the big-wave videos?',
       what: 'A trial with our own calculated water: a dark foot and a glowing top of the wave, a low warm sun, finer glitter, spray, and a low camera close behind.',
-      now: 'Both faults are cured: the rays in the sunlight, and the pale green corner beside the white water. A cheaper version draws the same wave, and it is timed tonight. The new light may cost 2 ms a picture. At the last test it was 2.5, and 9 on a screen like yours.',
+      now: 'Both faults are cured: the rays in the sunlight, and the pale green corner beside the white water. A cheaper version draws the same wave. It costs about 1 ms more a picture on a screen like yours, where it was 7 to 9 this afternoon. The film is being made now.',
       next: 'The film of six seconds, today beside new, with what it costs in speed. It goes into your game only when you say so.',
       crew: [
         { does: 'Builds the new light', model: 'Opus 5.6', effort: 'xhigh' },
@@ -66,7 +66,7 @@ window.LINEUP = {
       ] },
     { id: 'picture-speed', area: 'Waves', state: 'now', agents: 1, title: 'Room for 60 pictures a second on your screen',
       what: 'Your game has to draw 60 pictures a second in full sharpness, with the sea at full speed. On 10 December it did. Now it lowers its own sharpness to keep up, even without the new foam.',
-      now: 'One picture costs your graphics card more than on 10 December, by the first numbers about twice as much. Which change did it is not known yet. The search has started.',
+      now: 'One picture costs your graphics card more than on 10 December, by the first numbers about twice as much. There are two leads, not tested yet: since 13 December all the water is drawn see-through, so hidden sand is worked out too, and so is the detail of a seabed you can no longer see. The game of 10 December now runs beside today\u2019s to find out.',
       next: 'The cause, then the savings that change nothing in the picture. What they free makes room for the new foam, the darker water and the splash.',
       crew: [
         { does: 'Looks for what made the picture heavier', model: 'Opus 5.6', effort: 'high' },
