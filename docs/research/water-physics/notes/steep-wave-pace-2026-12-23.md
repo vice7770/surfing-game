@@ -68,6 +68,13 @@ None adds measurable time per picture (W). A lower wave means a smaller tube lat
 
 **Then (b)**, `reefFace` 0.07 with `CLIMB.seaward` 24, over the whole map on Big 1 and 2 and Medium 1 and 2. Refuted if Big's crest at 2 to 6 m from the white slows by less than 0.4 m/s, a wave loses over 0.25 m, or the wall stands whole for under 10 s (today 12.6).
 
+## Follow-up: where the water has too little energy to reach the top
+
+- **It is the wave telling the truth.** In the real breakers, faces of 35 to 88°, the energy at the crest is short in 79 % of 238 frames (N). On our walls the shortage comes in one spell a wave, not as noise: Medium at its highest and slowest (pace² / gH 1.4; real breakers 1.2), Big in its last second at 4 m, where the water ahead already runs in at 0.6 m/s and the crest runs slanted (M).
+- **Rule:** keep the law and raise the hold from 0.10 to **0.17 of the half height's pace** (`STEEP_CONTACT.least`). At the crest the water then goes in at 0.83 of that pace. Up to 0.8 of the height the law is within 0.03 of the pace; above it the real water does 0.31, 0.20 and 0.17 of the pace at 0.9, 0.96 and 1.0 of the height (N).
+- **Error at the crest** against the real breakers: −0.24 m/s with 0.10, +0.08 with 0.17, scatter about 0.5 with both (N).
+- **Leave the acceleration as it is:** on a free surface only gravity acts along it, held or not (W).
+
 **Limits:** the one-line runs hold 2 to 4 waves a sea and stand up to 0.3 m higher than the full sea, so trust their differences only. (a) and (b) were added up, not run together. No surfer was ridden.
 
 **Sources:** S1 [Grilli et al. 1994](https://digitalcommons.uri.edu/oce_facpubs/211), abstract, slopes to 1:6.5. S2 [Bacigaluppi et al. 2019](https://ar5iv.labs.arxiv.org/html/1902.03021). S3 [Derakhti et al. 2020](https://par.nsf.gov/servlets/purl/10219136), accepted manuscript. N: `docs/research/pool-tube-flow/data`.
