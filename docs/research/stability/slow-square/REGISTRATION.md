@@ -48,9 +48,9 @@ Order 10 rode a control: the switch off and the stick one step (1/60 s) later. O
 
 ## 5. The law changed: what holds from here on
 
-*2026-12-23, about 05:33 UTC, committed before any ride of the changed law was made. The change is the orchestration's (the brief, section 3): the law waits until the turn is over, and it acts from 6 m/s down instead of 7.5.*
+*2026-12-23, about 05:29 UTC, committed before any ride of the changed law was made. The change is the orchestration's (the brief, section 3): the law waits until the turn is over, and it acts from 6 m/s down instead of 7.5.*
 
-**What I had seen by then, of the law without the wait:** all three Medium seas and the first two Big ones, to 8 s, against today. To 5 s nothing was worse by the rule: Medium's balance falls went from 16 to 13 (I had expected about 5) and Big's didn't change. But the turn's run-on was cut on Medium: of the pairs that still stood at 5 s, 7 of 11 had lost more than 10° of nose. That is why it changed. Those rides stay as an arm of their own, `sq1`, for the README. No line is judged on them.
+**What I had seen by then, of the law without the wait:** all three Medium seas and one Big one to 8 s, and parts of the other two Big ones, against today. To 5 s nothing was worse by the rule: Medium's balance falls went from 16 to 13 (I had expected about 5) and Big's didn't change. But the turn's run-on was cut on Medium: of the pairs that still stood at 5 s, 7 of 11 had lost more than 10° of nose. That is why it changed. Those rides stay as an arm of their own, `sq1`, for the README. No line is judged on them.
 
 **The arms now:** `off`, `sq` (the changed law), `both` (the changed law with `railWet=on`), and order 10's `on` for the wetter board alone, to 5 s. I don't ride my own `wet`.
 
