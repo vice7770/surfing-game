@@ -262,10 +262,108 @@ flat foam no longer reads two copies that weigh nothing there. Before and after,
 | From 32 m | 183.5, 184.1 | 8.7, 8.6 |
 | From 45 m | 180.3, 180.8 | 8.6, 8.5 |
 
-The grain lasts as long as before from one picture to the next (25 m 0.98 and 0.98, 32 m 0.98 and 0.97, ride view 0.92 and 0.91). What it saves is not timed yet.
+The grain lasts as long as before from one picture to the next (25 m 0.98 and 0.98, 32 m 0.98 and 0.97, ride view 0.92 and 0.91). Its cost is in the next table.
+
+**Timed on a quiet machine, with the cheaper skin** (23 December 2026; `bench/`: 90 s of the same sea, three rounds in changing order, High, 1280 × 720 really
+drawn, sea guard off). All twelve ran at 60 pictures a second with the sea at 1.00. Graphics time in ms, the middle of the three rounds and their range:
+
+| | Median | 95th percentile | 99th percentile | Page, median |
+| --- | --- | --- | --- | --- |
+| Waiting in the lineup, engine off | 7.4 (7.3 to 8.6) | 10.2 (9.2 to 11.0) | 12.4 (10.4 to 12.7) | 1.8 |
+| Waiting, engine on | 8.1 (7.6 to 8.3) | 10.2 (10.0 to 11.0) | 11.5 (11.0 to 12.9) | 2.3 |
+| In the foam, engine off | 7.9 (7.9 to 8.0) | 10.3 (9.2 to 10.8) | 11.7 (10.2 to 12.0) | 1.9 |
+| In the foam, engine on | 10.0 (9.9 to 10.2) | 13.2 (11.9 to 14.3) | 15.3 (13.0 to 16.0) | 2.4 |
+
+From one picture to the next it took 16.7 ms at the median, 16.7 to 16.8 at the 95th percentile and 16.8 at the 99th; one picture in all twelve came late (33.4 ms, engine off).
+In the foam the engine takes 2.0 to 2.1 ms more at the median and 2.5 to 4.0 at the 95th percentile, round by round. The foam was in the picture for 97 % of
+the looks in the foam rides and 42 to 43 % of the waiting ones, within 15 m for 54 to 56 % and 19 to 20 %.
+
+A short test before it (26 s, engine on against off) had shown less: 1.5 to 1.9 ms at the median, 1.4 to 1.7 at the 95th percentile. It was shorter and the
+machine was busy; which of the two made the difference isn't known.
+
+**Five single samples, ridden after the main run.** One each, so read them as a check and no more:
+
+| | Median | 95th | 99th | Page |
+| --- | --- | --- | --- | --- |
+| In the foam, sea guard on, engine off | 7.9 | 10.0 | 11.3 | 1.9 |
+| In the foam, sea guard on, engine on | 10.1 | 15.1 | 17.9 | 2.5 |
+| In the foam, sea guard on, the owner's build | 7.7 | 10.4 | 11.8 | 2.2 |
+| In the foam, sea guard off, the owner's build | 8.6 | 11.7 | 13.6 | 2.1 |
+| Waiting, sea guard off, the owner's build | 8.5 | 14.9 | 17.7 | 2.1 |
+
+All at 60 pictures a second and 1280 × 720 throughout: the sea guard cut nothing. The owner's build reached 14.9 at the 95th percentile while waiting, without the engine.
 
 **To film or time it without a screen**, give Chrome `--disable-backgrounding-occluded-windows`: once the display sleeps it takes its window for
 hidden and slows its timers to about one a second; `--disable-background-timer-throttling` and `--disable-renderer-backgrounding` alone don't prevent it.
+
+## Part 3a: the foot, the dark ovals, water through thin places ([its order](../../superpowers/handoffs/2026-12-23-foam-engine-part-3.md))
+
+*This part was stopped before its last pictures: on 23 December the owner decided against a body of foam, for many single particles decided by this engine.
+The head stays behind its switch as it stands here.*
+
+**All three faults came at least partly from the baked shape,** so another simulation read by `outline.c` can bring them back.
+
+| Fault | Where it came from | Cure |
+| --- | --- | --- |
+| The foot jumps from one column to the next | The baked toe lies anywhere from 0.75 to 1.22 of the reach, and changes within a metre of crest; the seeded `feet` curve (0.76 to 1.10) went on top. The section's own foot is smooth: at most 0.1 m between columns behind the landing. | `slice/settle.mjs` evens the toe (0.95 to 1.04); `feet` is now 0.9 to 1.02 over 5.3 m |
+| The foot hangs like a curtain | The shape has no foot: under the lip its front drops straight down, or back under itself, into the water | In the vertex program: what stood as a wall under the lip (`apron`) lies out over the face in tongues of uneven length (`runs`), thinning to nothing |
+| Dark ovals | The baked openness falls to almost nothing in pits and under overhangs. They show the same without the bits, so it isn't the coat | `slice/settle.mjs` leaves a pit a third of its shade, and lays one soft, broken band under the lip where the front is hollow |
+
+**`slice/settle.mjs` is the last step of the bake,** after `outline.c` (`slice/make.sh` runs it; that script was not run whole again, only this step on the shape as it was).
+`toe=0` leaves the reach alone, for a shape that plays once. Dark points of the shape: 5.2 % before, 0.7 % after.
+
+How far the drawn mass reaches, columns 1 m apart, steps 280 to 330, x -152.5 to -118.5, behind the landing (the vertex program worked out again on the
+sections; not read off the picture, and that script is not kept). The tongues are on top of it and are meant to differ:
+
+| | Median | 95th percentile | Most | Over the line |
+| --- | --- | --- | --- | --- |
+| Next column, before | 0.22 m | 0.56 m | 1.18 m | 42 % over 0.25 m |
+| Next column | 0.08 m | 0.24 m | 0.38 m | 4 % |
+| Next step, before | 0.02 m | 0.06 m | 0.17 m | 0.2 % over 0.15 m |
+| Next step | 0.01 m | 0.03 m | 0.11 m | none |
+
+So the line of 0.25 m is kept in 96 of 100 places and not in all.
+
+**Water through thin places** (`glass`): where the baked thickness is small, high on the front and at the open end, patches of the water's own turquoise show. They ride on the skin
+as its grain does, and each grows and fades over about a quarter of a second.
+
+On ten stills from the front over one full turn (steps 240 to 420) the water covers 6 to 17 % of the front, 11 % in the mean, at 0.69 to 0.74 of the lit white
+(wanted: 10 to 15 %, at 0.6 to 0.7). Some patches run together to more than the 60 cm wanted.
+
+**Dark patches on the same ten stills**, over 0.3 m wide, darker than 0.55 of the lit white and less than three times as long as high. The order's line says none:
+
+| | Before | Shade cured, no water | As it is |
+| --- | --- | --- | --- |
+| Patches, by the picture's own values | 15 | 3 | 3 |
+| Patches, by light (values to the power 2.2) | 25 | 16 | 42, the turquoise ones among them |
+| Of the head darker than 0.55, by light | 24 % | 12 % | 14 % |
+| Of the head darker than 0.7, by light | 39 % | 21 % | 26 % |
+
+So the ovals are much fewer and the line is not met. Whether two of them look alike within 6 m was not measured.
+
+**A combed strip beside a new landing** was older than this part and in no list: about a metre wide, some 8 steps long (280 to 284 at 8 m). A lip still falling had nothing
+to hold its grain to yet, so the metre between it and its landed neighbour was drawn out over the 88 m to z = 0. A new track now holds its own place from its first step
+(`FoamSections`; a test fails without it).
+
+**In motion** (steps 240 to 360): no picture changes from the last by more than 1.19 times the usual at 8 m (step 331, where a new stretch lands) and 1.04 from the
+ride's view. The pattern lasts 0.84 from one picture to the next at 8 m (0.88 in change 4) and 0.93 from the ride's view (0.94), steps 284 to 296.
+
+**Cost against the head as pushed before** (`5011b90b9`). Page beside page said nothing: on a busy machine the same head read 10.0 ms in the morning and 12.8 to 14.5 at noon, for
+the timer also counts other programs' work on the card. So both heads were put in one page and one ride, half a second each with half seconds of no head between, every change of
+the three equally often, the first six pictures after a change left out (`bench/swap.sh`; 90 s, 58 pairs, `bench/swap-result.json`):
+
+| Graphics time | Difference | 95 of 100 redraws |
+| --- | --- | --- |
+| This head less the pushed one, median of a half second | -0.23 ms | -1.00 to +0.20 |
+| The same, 95th percentile within a half second (24 pictures: about the second slowest) | -1.4 ms | -2.6 to -0.5 |
+| The same, 95th percentile of the whole ride | +0.15 ms | -5.1 to +5.3: it can't be read |
+| This head less none, median of a half second | +3.9 ms | +3.1 to +5.2 |
+| The pushed head less none, median of a half second | +4.3 ms | +3.4 to +5.8 |
+
+This head is no dearer at the median. For the head against no head the swapped ride supports about 4 ms and not the 2.1 of the quiet morning, but it ran beside heavy work (load 31, the
+sea at 0.58 of its pace, 14 late pictures). It was not run on a quiet machine, so the 2.1 is neither confirmed nor overturned. That it holds 60 pictures a second was not shown again.
+
+**Left open:** seen along the crest, far off, the foot's tongues look like feathers; the bits that should lead the foot by 0.3 to 1 m (particles are to do that).
 
 ## Beside real foam
 

@@ -45,6 +45,8 @@ export class BreakingPower {
   /** Its largest breaking strength, and how far its top stands over still water, m. */
   readonly strength: Float64Array;
   readonly rise: Float64Array;
+  /** The water it runs into, as it stands, m: the solver's depth as far beyond its foot as its foot lies from its crest. */
+  readonly ahead: Float64Array;
   private readonly still: Float64Array;
   /** Per column, the jump its last cell joined (−1: none yet), and how many it holds. */
   private readonly open: Int32Array;
@@ -59,6 +61,7 @@ export class BreakingPower {
     this.power = new Float64Array(size);
     this.strength = new Float64Array(size);
     this.rise = new Float64Array(size);
+    this.ahead = new Float64Array(size);
     this.still = new Float64Array(size);
     this.open = new Int32Array(grid.nx);
     this.held = new Int32Array(grid.nx);
@@ -105,6 +108,7 @@ export class BreakingPower {
       }
     }
     for (let jump = 0; jump < jumps; jump += 1) {
+      this.ahead[jump] = this.depthAt(this.column[jump], 2 * to[jump] - z[jump]);
       this.power[jump] = SEA_WATER_DENSITY * this.strength[jump] * boreDissipation(still[jump], still[jump] + rise[jump]);
     }
     this.count = jumps;
@@ -121,6 +125,19 @@ export class BreakingPower {
       iz -= 1;
     }
     return zCenters[iz];
+  }
+
+  /** The solver's depth in a column at the row nearest z from seaward, m. */
+  private depthAt(column: number, at: number): number {
+    const { nx, nz, h, zCenters } = this.grid;
+    let low = 0;
+    let high = nz - 1;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (zCenters[middle] < at) low = middle + 1;
+      else high = middle;
+    }
+    return h[low * nx + column];
   }
 
   /** The power of every jump together, W: each one's power per metre over its column's width. */
