@@ -42,7 +42,7 @@ float foamRadius( vec4 move ) { return fract( move.w ) * ${FOAM_RADIUS_UNIT.toFi
 float foamChance( vec4 move ) { return fract( fract( move.w ) * 7919.0 ); }
 float foamLife( vec4 move ) {
   float kind = foamKind( move );
-  float life = kind < 0.5 ? ${FOAM_LIFE[0].toFixed(2)} : kind < 1.5 ? ${FOAM_LIFE[1].toFixed(2)} : kind < 2.5 ? ${FOAM_LIFE[2].toFixed(2)} : kind < 3.5 ? ${FOAM_LIFE[3].toFixed(2)} : ${FOAM_LIFE[4].toFixed(2)};
+  float life = kind < 0.5 ? ${FOAM_LIFE[0].toFixed(2)} : kind < 1.5 ? ${FOAM_LIFE[1].toFixed(2)} : kind < 2.5 ? ${FOAM_LIFE[2].toFixed(2)} : kind == 4.0 ? ${FOAM_LIFE[4].toFixed(2)} : ${FOAM_LIFE[3].toFixed(2)};
   return life * sqrt( foamRadius( move ) / 0.05 ) * mix( 0.6, 1.4, foamChance( move ) );
 }
 `;
@@ -52,8 +52,11 @@ export function foamLife(kindAndRadius: number): number {
   const kind = Math.floor(kindAndRadius);
   const part = kindAndRadius - kind;
   const chance = (part * 7919) % 1;
-  return FOAM_LIFE[Math.min(4, kind)] * Math.sqrt((part * FOAM_RADIUS_UNIT) / 0.05) * (0.6 + 0.8 * chance);
+  return FOAM_LIFE[kind > 4 ? 3 : kind] * Math.sqrt((part * FOAM_RADIUS_UNIT) / 0.05) * (0.6 + 0.8 * chance);
 }
+
+/** Who throws: where its part of the thrown rows starts, how many places it has, and the next one of them to be written. */
+export interface FoamThrower { readonly from: number; readonly places: number; head: number }
 
 /** Where the ring of thrown foam stands after `count` more: the oldest places are written over, and it starts again at its end. */
 export function ringAfter(head: number, count: number, places = FOAM_THROWN_PLACES): number {
@@ -144,8 +147,8 @@ export class FoamState {
   private readonly rowTexture = new DataTexture(this.rows, BIRTH_COLUMNS, (2 * FOAM_BIRTH_MOST) / BIRTH_COLUMNS, RGBAFormat, FloatType);
   private readonly birth: FoamPass;
   private empty = true;
-  /** The next place to be written. */
-  head = 0;
+  /** The lip's part of the ring: all of the thrown rows, until something else throws, too. */
+  readonly lip: FoamThrower = { from: 0, places: FOAM_THROWN_PLACES, head: 0 };
   readonly uniforms: { foamPlace: IUniform<Texture>; foamMove: IUniform<Texture> };
   /** How high each piece is over the water, m: below -900 an empty place, -500 one just thrown, which nobody has measured yet. */
   readonly over: IUniform<Texture>;
@@ -153,7 +156,7 @@ export class FoamState {
   constructor() {
     this.uniforms = { foamPlace: { value: this.now.textures[0] }, foamMove: { value: this.now.textures[1] } };
     this.over = { value: this.now.textures[2] };
-    this.birth = new FoamPass({ rows: { value: this.rowTexture }, head: { value: 0 } }, /* glsl */ `
+    this.birth = new FoamPass({ rows: { value: this.rowTexture }, head: { value: 0 }, from: { value: 0 }, places: { value: FOAM_THROWN_PLACES } }, /* glsl */ `
 flat in vec4 bornPlace;
 flat in vec4 bornMove;
 layout( location = 0 ) out vec4 place;
@@ -162,7 +165,7 @@ layout( location = 2 ) out float over;
 void main() { place = bornPlace; move = bornMove; over = - 500.0; }
 `, { vertex: /* glsl */ `
 uniform sampler2D rows;
-uniform int head;
+uniform int head, from, places;
 flat out vec4 bornPlace;
 flat out vec4 bornMove;
 void main() {
@@ -172,7 +175,7 @@ void main() {
   bornPlace = vec4( a.xyz, 0.0 );
   // The kind's fraction is the birth's random number: it moves the radius by less than a thousandth and gives the piece a chance of its own.
   bornMove = vec4( b.xyz, floor( b.w ) + clamp( a.w / ${FOAM_RADIUS_UNIT.toFixed(1)} + ( fract( b.w ) - 0.5 ) * 0.0005, 0.001, 0.999 ) );
-  int slot = ( head + gl_VertexID ) % ${FOAM_THROWN_PLACES};
+  int slot = from + ( head + gl_VertexID ) % places;
   vec2 texel = vec2( float( slot % ${FOAM_LIVE_WIDTH} ), float( slot / ${FOAM_LIVE_WIDTH} ) ) + 0.5;
   gl_Position = vec4( texel / vec2( ${FOAM_LIVE_WIDTH}.0, ${FOAM_LIVE_HEIGHT}.0 ) * 2.0 - 1.0, 0.0, 1.0 );
   gl_PointSize = 1.0;
@@ -203,20 +206,20 @@ void main() {
       gl.clearBufferfv(gl.COLOR, 1, [0, 0, 0, 0]);
       gl.clearBufferfv(gl.COLOR, 2, [-1000, 0, 0, 0]);
     }
-    this.head = 0;
+    this.lip.head = 0;
     this.empty = false;
   }
 
-  /** Write this step's births over the oldest places. Rows past `FOAM_BIRTH_MOST` are left out. */
-  bear(renderer: WebGLRenderer, rows: Float32Array, count: number): void {
+  /** Write this step's births of one thrower over the oldest places of its part. Rows past `FOAM_BIRTH_MOST` are left out. */
+  bear(renderer: WebGLRenderer, rows: Float32Array, count: number, by: FoamThrower = this.lip): void {
     if (this.empty) this.clear(renderer);
     const born = Math.min(count, FOAM_BIRTH_MOST);
     if (born <= 0) return;
     this.rows.set(rows.subarray(0, born * FOAM_BIRTH_STRIDE));
     this.rowTexture.needsUpdate = true;
-    this.birth.uniforms.head.value = this.head;
+    for (const name of ['head', 'from', 'places'] as const) this.birth.uniforms[name].value = by[name];
     this.birth.draw(renderer, this.now, { points: born });
-    this.head = ringAfter(this.head, born);
+    by.head = ringAfter(by.head, born, by.places);
   }
 
   dispose(): void {
