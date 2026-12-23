@@ -303,6 +303,9 @@ The owner, 15:02 UTC: "can we also work on the paddling needs to be more realist
 | Board | nose at the water; rolls 5 to 10° cruising, 8 to 14° sprinting, TOWARD the arm over the water, 0.1 to 0.2 s before that hand goes in | nose 11° up, 15 to 19 cm out, the tail under; rolls 9° cruising and 4° sprinting, TOWARD the pulling arm: half a cycle off (a rule asks for it) |
 | Getting up | hands on the rails 0.3 s after the last pull, chest first with the hips down, arms straight at 0.6 s, hands stay on the deck while the feet land; 1.2 s in all | 1.2 s in all; up on the knees with the hands already in the air (film of 15:16 UTC) |
 
+**Drawn since 16:02 UTC** (`?bodyMoves=clips`, `claude/human-moves` d1103b569, not in the game yet): the shoulders' roll, the chest's lift, the arm coming round wide and low, a level head, heels up in the last strokes, and getting up with the hands on the deck until the rear foot has landed. Not yet:
+lying still, the look back, white water. The board's own roll and the nose's height are the ride's.
+
 **Why it is stiff:** the lying body is one block on the board, with a sideways shift of 10 cm at most; standing, the same surfer has legs, hips and a waist that give. **Being worked on:** the lying body's physics (`claude/lying-body`, a design first) and the drawn paddling (`claude/human-moves`).
 
 **Where it is rough** (15:57 UTC, `claude/lying-body` 090ea458f, six Canyon seas; the change of the head's speed in a 60th of a second, the worst 1 in 100): lying still 0.06 m/s, paddling 0.11, white water 0.18, **pushing up 1.74, landing 0.99**, the first second

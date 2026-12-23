@@ -515,6 +515,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **When the foam may start** (15:38 UTC). Compared with the owner's video our foam starts about 4 m too late behind the breaking point (`claude/foam-births` 4007a26c4, `WALL.md`): no foam until the lip lands. That wait
      carries out the owner's word of 2026-10-11, "I don't want the wave to become white then have the spilling". The physics advisor's ruling: while the lip falls the front may get what the wave loses beyond the lip's share, never under
      a real tube. Built as `?foamStart=`: on the very steep part of the reef by default, because clip 51 shows it there; **on ordinary waves only if the owner says so after a film, old beside new**.
+   - **The film of the Canyon foam is with the owner** (16:14 UTC; one Big wave, seed 4, today beside new from 8 m, 15 m and the beach, then thinner beside thicker from 8 m; `claude/foam-pieces` 6852998a6). Asked: thinner or thicker. Thicker means a front with half the
+     slope (0.15 for 0.3), which gives 8.5 m³ of foam against 5.8 within 10 m of the camera, not double, because strong places already reach the most a front can carry (0.35 H²). The coordinator and the builder both pick thicker. Known faults in that film: heads at even
+     spacing that stand like posts and come and go in half a second (4396c4f80 removes them, being merged), large flat flakes near the camera, flat foam of one even grey. **Not measured yet: the frame rate.** It has to hold 60 pictures a second before the switch may go on in their game.
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
      what is being worked on and how many agents are working on it"; "always update Breakline overview so im aware of what is being worked and
@@ -633,6 +636,11 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      comes after that.
    - **The line in place of the clock** (15:27 UTC, `claude/canyon-straight` 70490e9ce): no wave breaks seaward of one line on the map, 6 m over the reef's edge on Practice and Medium, 10 m on Big. On the first Medium and the first Big sea 3 of
      3 waves run 0 to 10 m over the edge along the whole reef (with the clock 0 of 1 and 0 of 3); the bend stays 6 m at 100 m from the beach and 10 m at 60 m. Two more seas and Practice are running.
+   - **The steep part is drawn** (16:05 UTC, `claude/canyon-steep` 2d818be3c, the graphics card; first picture with the owner 16:07). At its steepest beside the foam 79° on Medium and Big, 4 m ahead 66 and 70°; whole for 9 to 14 s on the main wave of five seas. Low waves (1.2 to
+     1.6 m on Big seed 3) stay whole only 2 to 4 s and may stay as they are. Still open: the check that nothing changes with the switch off, the strip in motion, a seam behind the white (changed, not yet seen), the almost black underside of the lip and the thin white beside
+     the wall (both with the foam engine).
+   - **Decided at review** (16:15 UTC): a wave of 1.2 m or less gets a top of 65°, one of 1.8 m or more 80°, a line between, because Medium's foot is too tight for a board (radius 0.94 m, with 65° 1.31 m). Small days therefore get a less steep part. **The board on it** starts with
+     a class that works without the sea (`src/physics/SteepPatch.ts`, one recorded Big and one Medium wave), so that the riding tests of item 38 can use the real shape at once. Its slope comes from the drawn surface itself, and a mass without friction must keep its speed and height within 2 % on the wall.
    - **What the board needs from the steep part** (from item 38's test, given to its builder 15:27 UTC): a foot that bends evenly with a radius of about 2 m or more, 60° within 2 to 4 m of the foam, and foam that runs nearer 6 than 7.5 m/s.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
@@ -693,6 +701,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The lying body's design is accepted** (16:01 UTC, `claude/lying-body` 090ea458f; picture with the owner): one living body from lying to standing. Lying is as smooth as riding already; getting up is 10 to 15 times rougher, because the stiff body comes
      loose from the deck and is put back in one step. Steps: (1) getting up and holding on, (2) hips, waist, legs and the board's roll, (3) the stroke, (4) weight and trim under a switch of its own. Each ends with the stability report's quick run. The
      coordinator's changes: lying down again, the climb onto the board and the duck-dive use the same body; the way up stays 1.20 s; today's paddling speeds stay; no rule for the board's roll. The board's volume stays (it isn't the cause), so there is no question for the owner.
+   - **The new way of getting up is drawn and accepted** (16:02 UTC, `claude/human-moves` d1103b569): hands on the rails from 0.28 to 1.08 s, chest first with the hips down, the legs swing under, the hands stay down until the rear foot has landed, no kneeling. The hand turns 14° at the
+     landing, today 55°. The film of paddling and getting up, today beside new, is being made from the same ride. Next for the drawing: lying still and the look back for the wave, white water.
    - **Before it goes into their game:** a film and their word.
 
 ## Surfer track — where it actually is

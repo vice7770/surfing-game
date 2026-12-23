@@ -9,6 +9,8 @@
   - **The owner's word** (about 14:33 UTC): "Yes, put them in" (handoff item 35, with what the row does, what was checked and what is still open).
   - **How the build was made:** f15a9c592 + the source of `claude/human-moves` 8d2c942b2 and 5b1e50a5c, without the research files, + the row (`claude/body-moves-row`).
   - **The cutback, the pump and the Snap are in the owner's game too since 16:09 UTC**, at their "Yes, put them in" (about 16:08): the build is `claude/ride-look-legs` **a5619759e**, same address, same row. Main stays 287dcba17.
+  - **The new Canyon foam is with the owner as a film since 16:14 UTC** (`claude/foam-pieces` 6852998a6, handoff item 31); the question is thinner or thicker. The frame rate isn't measured yet.
+  - **The very steep part is drawn** (`claude/canyon-steep` 2d818be3c, handoff item 36): 79° beside the foam. No board can ride on it yet; that is its builder's next work.
   - **Repaired at 15:04 UTC:** the owner's build was 57acf43c9 then. In the first one a wrist turned right over in one picture in 40 of 60 recorded stand-ups; now in none. Check how far a hand turns, not only how far it moves.
   - **The steep-wave test's answer** (15:13 UTC, `claude/vertical-turn` d454388c8): the board can stand up and come round, today's surfer can't; with the wall known 0.3 s ahead it stands in 186 of 2,160 rides. That change is being tried on
     the Canyon (`claude/sees-wave`, order 14). The surfer track's count on recorded rides says it has almost nothing to do on ordinary waves; the test goes on with a surfer who keeps steering back to the wave.

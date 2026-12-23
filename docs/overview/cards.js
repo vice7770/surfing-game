@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T17:10:00+01:00',
+  updated: '2026-12-23T17:15:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -18,7 +18,7 @@ window.LINEUP = {
       ] },
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 2, title: 'Canyon: straight waves, a very steep part, then a tube',
       what: 'Waves straight and parallel to the beach. Then a bigger reef with a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'The straight waves and the 135 m reef run in the game\u2019s own water. The very steep part is drawn for the first time, and you have the picture: a wall of almost 80\u00b0 beside the foam on big days. Next it has to look right while it moves, and then a board has to ride on it.',
+      now: 'The straight waves and the 135 m reef run in the game\u2019s own water. The very steep part is drawn for the first time, and you have the picture: a wall of almost 80\u00b0 beside the foam on big days, about 60\u00b0 on small days. Next it has to look right while it moves, and then a board has to ride on it.',
       next: 'A film from above in the game itself. Then a film of the steep part, then the tube. Your game stays as it is until you say yes.',
       crew: [
         { does: 'Builds the straight waves and the reef', model: 'Opus 5.6', effort: 'xhigh' },
@@ -31,17 +31,18 @@ window.LINEUP = {
       result: 'Standing up, riding along, going down and up, and turns to both sides move as in your videos, hands included. The ride itself is exactly the same: 60 rides compared, no number different.' },
     { id: 'paddling', area: 'Movement', state: 'now', agents: 2, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
-      now: 'The plan for the lying body is with you, as a picture. Lying and paddling are smooth already; getting up is the rough part, because the stiff body comes loose from the board and is put back with a jump. That is being built first. The new paddling is drawn; getting up with the hands on the board comes next.',
+      now: 'Getting up is drawn new: the hands stay on the board until the feet have landed, no kneeling. The film of paddling and getting up, today beside new, is being made. The living body is being built: getting up first, because there the stiff body comes loose from the board and is put back with a jump.',
       next: 'A film of the new paddling and of getting up, before anything goes into your game.',
       crew: [
         { does: 'Builds the living body, getting up first', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws paddling, lying and getting up', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
 
-    { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 3, title: 'Canyon foam made of single particles',
+    { id: 'foam-shapes', area: 'Foam', state: 'you', agents: 3, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'The engine makes the right amount of foam now, and it leaves a net on the water with blue holes. The front has lumps that hang down the face. Compared with your video the foam starts about 4 m too late; the cure is being built.',
-      next: 'A film of one Canyon wave with the new foam beside today\u2019s foam. There you choose between a thin and a thicker one.',
+      now: 'You have the film: one Canyon wave with the new foam beside today\u2019s foam, close, farther away and from the beach. The engine makes the right amount of foam, and it leaves a net on the water. Still wrong: humps at even spacing that stand like posts. Their cure is ready and goes in now.',
+      next: 'The frame rate: it has to stay at 60 pictures a second. Then foam that starts earlier on the very steep part, like in your video.',
+      need: 'Thinner or thicker? You have the film (its last 8 seconds) and a picture with both. We pick thicker.',
       crew: [
         { does: 'Lets the foam start earlier, like in your video', model: 'Opus 5.6', effort: 'high' },
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
