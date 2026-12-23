@@ -1,4 +1,4 @@
-/** Step A's sea, on the game's own code (`?canyonLine=reef`): the solver and the hold, nothing drawn; the output is the design's (docs/research/canyon-reef-2026-12-23), so its readers read it. Env: LINE, SWELL, SEED, DX, FROM, LONG, OUT, FRAMES (a file for pictures), RUN=clock (the white by the clock, not by its line), OVER (the line's metres over the reef's edge, in place of the map's). */
+/** Step A's sea, on the game's own code (`?canyonLine=reef`): the solver and the hold, nothing drawn; the output is the design's (docs/research/canyon-reef-2026-12-23), so its readers read it. Env: LINE, SWELL, SEED, DX, FROM, LONG, OUT, FRAMES (a file for pictures), RUN=clock (the white by the clock, not by its line), OVER (the line's metres over the reef's edge, in place of the map's), FURTHER (the start patch and its line this many metres further out). */
 import '../../../../scripts/stability-location';
 import { appendFileSync, writeFileSync } from 'node:fs';
 import { surfZoneConfigFor } from '../../../../src/game/PhysicalMode';
@@ -13,6 +13,7 @@ const settings = physicalSettingsFor('canyon', { swell: E.SWELL ?? 'medium', tid
 const config: any = { ...surfZoneConfigFor(settings as any, Number(E.SEED ?? 1), true), compute: 'cpu', dx: Number(E.DX ?? 1) };
 if (E.SPREAD) config.spreading = Number(E.SPREAD);
 if (E.RUN === 'clock') config.canyonRun = 'clock';
+if (E.FURTHER) for (const key of ['startZ', 'takeOffZ', 'startOnsetZ']) (CANYON_TERRACE as any)[key] -= Number(E.FURTHER);
 if (E.OVER) (CANYON_TERRACE as any).over = [Number(E.OVER), Number(E.OVER)];
 const sim: any = new SurfZoneSimulation(config, 'warm');
 const s: any = sim.solver; const { nx, nz, dx, xCenters, zCenters } = s;
@@ -30,7 +31,7 @@ const xs: number[] = []; for (let x = -195; x <= 195 + 1e-6; x += 5) xs.push(x);
 const Tp = config.peakPeriod, L0 = 9.81 * Tp * Tp / (2 * Math.PI);
 const FROM = Number(E.FROM ?? 2 * Tp), TO = FROM + Number(E.LONG ?? 38), EVERY = Number(E.EVERY ?? 0.5);
 const prof = [-160, -112, -60, -20, 20, 60, 100, 160].map((x) => [x, ...[-300, -260, -230, -200, -170, -150, -130, -110, -90, -70, -50, -30, -15].map((z) => r(sim.spot.depthAt(side * x, z)))]);
-writeFileSync(OUT, `${JSON.stringify({ kind: 'config', try: LINE, run: E.RUN ?? 'line', over: CANYON_TERRACE.over, pace: sim.hold?.pace, swell: E.SWELL ?? 'medium', seed: config.seed, hs: config.significantHeight, tp: Tp, spreading: config.spreading, nx, nz, dx, xs, prof, shore: xs.map(() => 0) })}\n`);
+writeFileSync(OUT, `${JSON.stringify({ kind: 'config', try: LINE, run: E.RUN ?? 'line', over: CANYON_TERRACE.over, startZ: CANYON_TERRACE.startZ, pace: sim.hold?.pace, swell: E.SWELL ?? 'medium', seed: config.seed, hs: config.significantHeight, tp: Tp, spreading: config.spreading, nx, nz, dx, xs, prof, shore: xs.map(() => 0) })}\n`);
 if (E.FRAMES) writeFileSync(E.FRAMES, '');
 const eta = (i: number) => s.h[i] + s.bed[i] - s.restLevel;
 const seen = new Float64Array(nx).fill(NaN), seenAt = new Float64Array(nx).fill(-1e9);

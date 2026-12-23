@@ -1,0 +1,217 @@
+same.ts, 2026-12-23: the source with the start by size against f15a9c592; 1 m columns, seed 1, 60 s of sea. Every line below came out the same to the bit on both builds.
+
+== Medium, the owner's address
+{"spot":"canyon","seed":1,"significantHeight":1.4,"peakPeriod":11,"directionDegrees":0,"spreading":150,"tide":0,"windSpeed":0,"stage":2,"compute":"cpu","componentCount":64,"canyonBed":"b","barBreak":"vb","canyonMiddle":"shifted","canyonLine":"straight","canyonHold":5,"waterLight":"half","waterGlow":"on","faceStreaks":"on","tubeShade":"on","bedDetail":"on","causticSun":"on","thinFoam":"on","seeThrough":"smooth","bedFade":"flat","foamBody":"band","bandReach":"lens","mapEdge":"natural","barEdge":"soft","faceLight":"midday","foamLayer":"steady","rider":"new","feltFrame":"deck","stanceReach":"keep","flows":"three","legTwist":"braced","reverseDip":"sink-pace-compress","climbUnder":"on","frontPump":"legs","riderBody":"two","plantFloor":"6","fastRail":"on","bothHeld":"deeper","waterPicture":"face","standRise":"gentle","balanceKnees":"off","legPace":"feet","comeUp":"quick","leanIn":"quick","slowBoard":"square","cueLater":"on","deckHollow":"dry"}
+start {"focus":{"x":-112,"z":-125},"start":{"x":-122,"z":-134},"tank":{"offshore":-480,"zoneInner":-390,"blendEnd":-330,"fineFrom":-390,"shore":30,"edgeDepth":7.9},"along":400,"bounds":{"xMin":-179,"xMax":179,"zMin":-386,"zMax":28}}
+0 b99cae6fde5662c6
+placed 22.133333333333326
+1 c230ba1b3a992c01 9bde45201c35f2a2
+2 6fe552c76b2ce677 462b1866d1aa7850
+3 e414e99a3928c7e3 ab69df2e66a70fd8
+4 400b9a30dd76d5c4 306f4df1a20a491d
+5 f9ad8249ceb6f921 e22b4ea8c2afe79c
+6 d7135eb16561c49c cb44c16840869c97
+7 cefb56669885c3bf 699f14a695d23432
+8 b883f67df840b3aa 194a040ac6aa6c91
+9 c984264bfe42407c e7b1dcbae2463844
+10 32b2cc858ffe9354 9c072f329cf36f54
+11 3ed9a3f3c6b78024 0d07733838c4bb45
+stood 33.21666666666603 [{"x":-120.75687439770655,"y":0.8630667724814577,"z":-105.54729445779817},{"x":0.5913358740423313,"y":0.15266775248687725,"z":5.362350196534795}]
+12 54273587d8f023ad f7176266c8fd7c68
+13 ab65d6ba535be328 97e53cc26c1c7c76
+14 d97401ba73dbc29f e8cb46e27a6213df
+over 36.233333333332524 balance
+15 80f9d63e8ddf0442 -
+16 030c1f371570ecf7 -
+17 908441a03a003904 -
+18 093f379f5abc5ddb -
+placed 40.1833333333323
+19 702606b369c9465a a2b24e02e33c2644
+20 094c9be346d41a94 c44e956a8eb9b95d
+21 813e1881e148e591 61e9eda4b1f6bc27
+22 3bdd1a5a26019fdd f19c6e56b397dc61
+23 a923e9cfac4f3145 9313c8f5fc22b569
+24 7acbce325c98aa93 e05486d58f172a50
+25 7c2b5662f0cab930 3ceae66bab085429
+26 1efeae41119ef4c3 5b033900e6fb069d
+27 2fdd4f5ce3f21bc4 58c9e6a3af7f2da1
+28 e11a4fa8d136846e b4d21294aeff5099
+29 947ebb1c158b1b82 8b4022cfac9da8c4
+30 f89640224585f8d7 c0a92465c4489b41
+over 52.18333333333162 the wave went on
+31 2b374a0bd959b915 -
+32 aa7d2adb1ec61169 -
+33 04ef7e323d246b09 -
+34 4873e10f4bd52cff -
+35 d8135f8d3d0e9fa2 -
+36 a79cc1296dadccc2 -
+37 632a0ff4507ab2bf -
+38 175a90ebcba34a4b -
+39 919c3de5f443c023 -
+40 f1e5e3d6dcc7b536 -
+41 93cf19457113e78a -
+42 f401595e35670726 -
+43 52f355ff0b2e97b3 -
+44 62bcd7b7db44a141 -
+placed 66.43333333333081
+45 0129a80d6000a7d0 37ff7cfc99e80330
+46 f453542b17ed21b5 6db1cf16d23bed50
+47 3daba906b646db89 33af847257e7d299
+48 856344f928732ecd 7a6f3cccf4d211ae
+49 3c39e37ff6c60e35 c441cad302e1f97f
+50 b5c2b274dab28315 e896a7eff3197ccb
+51 c70935cd33d1b516 04f976b75cebe97d
+52 be6983b6dc7edaf3 4470a12f48865d5c
+53 7417fe9c30cc81de 575a1dc1ec83620c
+54 80b643b20db85722 1a4062a669106f5d
+55 17cb9222096be008 dfa5c1d94415d4b2
+56 bc1ded4f91901efb d399dbcf249a4006
+over 78.73333333333011 the wave went on
+57 478f13cf243c1809 -
+58 b704772351cbbc50 -
+placed 80.1499999999967
+59 b68ae75d6f004312 d7d47c843e400437
+60 31307b05244d7586 70b7b329f25c7d6d
+
+== Big, the owner's address
+{"spot":"canyon","seed":1,"significantHeight":2.4,"peakPeriod":14,"directionDegrees":0,"spreading":150,"tide":0,"windSpeed":0,"stage":2,"compute":"cpu","componentCount":64,"canyonBed":"b","barBreak":"vb","canyonMiddle":"shifted","canyonLine":"straight","canyonHold":5,"waterLight":"half","waterGlow":"on","faceStreaks":"on","tubeShade":"on","bedDetail":"on","causticSun":"on","thinFoam":"on","seeThrough":"smooth","bedFade":"flat","foamBody":"band","bandReach":"lens","mapEdge":"natural","barEdge":"soft","faceLight":"midday","foamLayer":"steady","rider":"new","feltFrame":"deck","stanceReach":"keep","flows":"three","legTwist":"braced","reverseDip":"sink-pace-compress","climbUnder":"on","frontPump":"legs","riderBody":"two","plantFloor":"6","fastRail":"on","bothHeld":"deeper","waterPicture":"face","standRise":"gentle","balanceKnees":"off","legPace":"feet","comeUp":"quick","leanIn":"quick","slowBoard":"square","cueLater":"on","deckHollow":"dry"}
+start {"focus":{"x":-112,"z":-180.5},"start":{"x":-122,"z":-183.5},"tank":{"offshore":-480,"zoneInner":-390,"blendEnd":-330,"fineFrom":-390,"shore":30,"edgeDepth":7.9},"along":400,"bounds":{"xMin":-179,"xMax":179,"zMin":-386,"zMax":28}}
+0 6caa7f0c75a312e2
+1 d07e1a2a5d783558 -
+2 2bfb4c4d15454eda -
+3 22db60a71ed10023 -
+4 0533c514391be67c -
+5 d79c06c23e5ca836 -
+6 2111fffc5f6acee7 -
+7 84bf8db5482fb8a5 -
+8 521866b0687c1490 -
+9 35dc1821bee99f2e -
+10 52abd3390d4ab175 -
+11 694681e2557afaa4 -
+12 dee424578b6cd286 -
+13 cbab16e0496c1a9b -
+14 d7dd87bb1fb2b9f3 -
+15 03b6780f3f78f8f0 -
+placed 43.11666666666581
+16 1d833155876ceee5 64ca1eed306b6564
+17 4d044813eb5bf4e0 af246e8e2b321eee
+18 5845ff055b135e8c c33839b51c028741
+19 75cf7bf3f45fdf2c cff89469c22d9c1b
+20 dd1cf45baca3e966 d985c0d9dd84dac9
+21 07bc939b5443c6e0 399e6a8d197554ba
+22 fc68c092d71ed44d 4bd77239b8704125
+23 6eea6d76d51d0886 e1c77bf5055884ae
+24 9aab1da73e113103 f3b8f5d94056c57d
+25 4689c3fceb88dd4d 0cf61dd167753847
+26 5bc6a91009faddf6 11d34a55b773a701
+over 54.43333333333183 the wave went on
+27 2a242be6e08599c6 -
+28 c00e4e017ba974b0 -
+29 fb7fa8d66065dd6f -
+30 cab5e7d26f7c9abe -
+placed 58.116666666664955
+31 0795778b7d21770a 91379f1c9095e232
+32 184530fbf2114908 a6f27b7845f2a5ee
+33 b8a28b3c67f956bd 5659603cb9e73197
+34 ccb56e96493e31a4 6af0f2b4c208f37a
+35 b1e51143b0c4da35 cca3ee79eea51033
+36 45d2ae87eccd3ea2 a4fad09a2bf94ab4
+37 4ad30b14142b1e4a 83bdf77b2934a314
+38 2e004900c6ded325 4a69d84d65ad59c6
+stood 66.06666666666453 [{"x":-122.01821414932049,"y":1.8020890099179283,"z":-160.6024415777376},{"x":-0.37263647074386147,"y":0.21052063027990411,"z":6.501616482459629}]
+39 73fd56e416301a8c efff22ec778badaf
+40 f13dcaf1ed8ba3d9 000bd3560f2d5d50
+41 49fbbd1b0590927b c95008f515c9bebb
+over 69.50000000000021 balance
+42 36541f1d4f3de8b6 -
+43 1dde9d49c021c66c -
+44 8a9be42bee230b32 -
+45 ea45526f077a840d -
+46 651213f75a1f0fbe -
+placed 74.76666666666723
+47 5a41d07cfc07950f a96f0e14cf007d12
+48 c5a0734993c7e0d7 658660d702fdf4d6
+49 2588e5a5487d4f22 a413c5d6dc5a8943
+50 935ecec12ecca1c6 d6898c9c267a2692
+51 60bea874862ecd9c babbda5074473e2e
+52 5684c28efb62799d 98f413ab8148d430
+53 6a26719b6da312cd c68203d120ca5f49
+54 a14253922f5dd234 c83027b7a772d980
+over 82.16666666666737 the wave went on
+55 a73f8b57cacfbc4e -
+56 a1977e5da8bb9bf2 -
+57 fa25e4585b21c12e -
+58 2db32a579bb7e657 -
+placed 86.86666666667035
+59 51416a5e3808eb8c 65b1c96755763f76
+60 c8a5937c9eeeaca3 df6c6875603f1879
+
+== Medium, the plain address
+{"spot":"canyon","seed":1,"significantHeight":1.4,"peakPeriod":11,"directionDegrees":0,"spreading":150,"tide":0,"windSpeed":0,"stage":2,"compute":"cpu","componentCount":64}
+start {"focus":{"x":75,"z":-190.5},"start":{"x":65,"z":-199.5},"tank":{"offshore":-536,"zoneInner":-446,"blendEnd":-386,"fineFrom":-446,"shore":30,"edgeDepth":7.9},"along":400,"bounds":{"xMin":-179,"xMax":179,"zMin":-442,"zMax":28}}
+0 50c411e4eda3aa41
+1 07dff385f4261feb -
+2 f106ca178c0d2127 -
+3 b49a0fff4aafadce -
+4 926dd8d4d0d71fd0 -
+5 beb4bc39ba179cfc -
+6 0dd34d765d733506 -
+7 7a24a705ee493ab2 -
+placed 29.999999999999545
+8 687099092f21820e d93375f26b2cc97b
+9 75339f502c59e427 1c72b17717fb8bcc
+10 3e67bc2cb3e53d59 1f6774404880b3a5
+11 568f856eef34d25a 3469e5f89152732a
+12 2c89b3f35cc27487 ebb617b8f3f6deb8
+13 1811aba9f5f4c04e 1658e2d49c10441a
+14 a569a243c27cd764 69eea93d7e7502af
+15 707a9de90053e879 6cc38d85268c4101
+16 3b268d612b68fcde 5d6aacfdd9043560
+17 bca0a609580105ef 80a98e49a00e7fa4
+18 c91d0c3e42355d43 078b4858e4cefb6e
+19 45b773b66cb66f3c ff94a5437ff5eedc
+20 7529fde5b9bd840d 48f80dafd603bfcd
+21 8b9e81d007d9a83e db417c1b03ed8428
+22 1a012ec165b3995f b78955c6ad3c88ab
+23 1b0f9b34e7330e7e 8ef24980d8ed331a
+24 2412e0cf892b4959 098d597c36352c9f
+25 1d34791da82a784c 878adf0deeebf9f3
+26 02dd8b7722703689 efed27ef094e9202
+27 59cf2e56c3a80971 3d94c60f461ded33
+28 097cd6bf1b88f547 5f46f83b34acbdce
+29 2326e271783e0658 f08c4a417ab057a8
+30 8caacfdc2347c565 44e27a1c99d242bc
+31 3b78d926bb7d86e9 906b4ab031694884
+32 eab8fba8f2de9a42 063230e2daf666e7
+33 080dee947ce2ac7f 643fb5d19ae9f5e5
+34 1fcf8ca9bec4c79b 457cdb2dff405d3f
+35 3a8ed4736d7884c2 4ab49fc9ae6e6940
+36 69b6641e2ebd5dca 485c0b1751426a56
+37 3e18a19d4c6f1394 72d3f97d84870100
+stood 59.29999999999788 [{"x":64.34907797904145,"y":0.7291143007830969,"z":-133.14699588359682},{"x":-0.24213851798367494,"y":0.15517151247138578,"z":5.859163698661055}]
+38 c4c6b01e9d8496be 9a041dabe7663e6b
+39 cfdb564fa567f312 deddc1db875190fd
+over 61.533333333331086 balance
+40 1feb51f6927663b1 -
+41 6fff025e304a243a -
+42 3623ddd49bde5afc -
+43 2de4817ba7b85ad5 -
+placed 65.43333333333086
+44 f928e10fb97b2908 a8d47b0e20d786ff
+45 724c2d95c608eeb7 8e6351d3f5f2bd02
+46 c1e9850723ad510e c3e6fb9104a02745
+47 255f4a38308b8069 e2e8eb26cd1fc261
+48 9c36dbedb2f07e01 24fa1f7299a1cba3
+49 6923b8877b3feb6c a3689c64954ad936
+50 f8c96a909a09c0c0 0ab95931a558af0c
+51 93e6ae5ee67a265c a12e22e1e3c675a1
+52 9fb1aca97c98a50d 7bc1ffd0cf877776
+53 603b0af6f2570aa5 f033def7e464b612
+54 7509b2512e5c9af8 65a2bffc152c5630
+55 4962b83b90861b67 2a5d6b355cf31aae
+over 77.31666666666352 the wave went on
+56 c459e04dfa0150dc -
+57 60aa2815c5c3815e -
+58 a5130676c1b48d15 -
+59 e433f97a48cbb174 -
+60 c73380c6fa0f6ff3 -

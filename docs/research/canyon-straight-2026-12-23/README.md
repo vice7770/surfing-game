@@ -60,17 +60,43 @@ Two seas only start alike if both hold the waiting waves from the first step. `C
 
 `probe/catch.ts`, 1 m columns, 11 wave periods, the owner's address: for every wave of 0.3 Hs and more one surfer lies at each start, all with the same inputs on both maps (paddle, sprint 2 s before the crest, up at the game's cue, Compress, then straight on). "Lifted": the game's cue came or the wave threw them first. The slope is the steepest water under them while they lay, on those waves.
 
-| Sea | Map, start | Waves | Lifted | Stood | Up after 5 s | Median time up | Slope: middle value (all) |
+All the seeds of a size together, with today's body. Up after 5 s: going straight / along the wave (the stick toward -x from 1 s after the stand).
+
+| Size | Map, start | Seeds | Waves | Lifted | Stood | Up after 5 s |
+|---|---|---|---|---|---|---|
+| Small | today, x -122, 103 m out | 1, 2 | 21 | 5 | 5 | 0 / 0 |
+| | **new, x 60, 155 m** | 1 | 12 | 8 | 8 | 0 / 0 |
+| | new, x 105, 215 m | 1 | 11 | 1 | 1 | 1 / 0 |
+| Practice | today, x -122, 134 m | 1 | 10 | 6 | 4 | 4 / 0 |
+| | **new, x 105, 215 m** | 1 | 11 | 6 | 4 | 4 / 2 |
+| Medium | today, x -122, 134 m | 1, 2 | 21 | 9 | 9 | 8 / 3 |
+| | **new, x 105, 215 m** | 1, 2 | 22 | 13 | 13 | 11 / 5 |
+| | new, x 105, 215 m | 3 | 10 | 4 | 3 | 2 / 0 |
+| Big | today, x -122, 184 m | 1, 2, 3 | 38 | 18 | 11 | 10 / 8 |
+| | new, x 105, 215 m | 1, 2, 3 | 38 | 18 | 12 | 9 / 7 |
+| | **new, x 105, 225 m** | 1, 2, 3 | 40 | 17 | 13 | 11 / 6 |
+| | new, x 105, 235 m | 1, 2, 3 | 39 | 12 | 10 | 6 / 3 |
+
+The bold rows are the starts that are set (`CANYON_TERRACE.starts`). Today's map on Medium, seed 3, is still to be counted. The new map at 215 m on Big, seed 1, ran before the white's end frayed out; at 235 m that seed gave one more surfer standing before than after.
+
+- **Big, along the wave, is where the new map is weaker:** 6 of 13 still up after 5 s against 8 of 11, within chance (p about 0.24). Four of the seven that fell stood up at 8.8 to 10.4 m/s on faces of 16 to 29 degrees; `first-turn-rides.jsonl` has these four rides, each beside the same wave ridden straight. On all four the surfer who turns is down first.
+- **Big from 235 m:** four surfers stood up on waves still flat (1 to 5 degrees under the board) and were off within 1.6 s.
+- **Small has its own start.** Its waves are 5 to 7 degrees steep at x 105, 215 m out (sea 1), and first get steep, 14 to 18 degrees, at the reef's corner. Nobody was lifted at x 105 from 175 or 190 m, nor at x 85 from 170 m; from x 70, 165 m 3 of 12 stood, from x 50, 155 m 6, from x 50, 148 m 7, from x 40, 145 m 7 of 13, from x 30, 138 m 6 of 12.
+- **On Small more surfers stand up, and the rides look shorter, within chance:** going straight 2.4 to 4.5 s, middle value 3.0 (8 rides), against 2.3 to 4.7, middle value 4.0 (5 rides), p 0.28; along 2.0 to 2.6 s against 2.2 to 3.1, p 0.14. A reading, not a cause shown: today's map lifts the surfer only on the biggest waves of a set, the new one on smaller ones too, and those carry less far.
+
+One wave more or less in 40 is chance, and the starts were compared on the same waves, so the best of them looks a little better than it is.
+
+Seed 1 alone, with the slope under the waiting surfer:
+
+| Sea | Map, start | Waves | Lifted | Stood | Up after 5 s, straight | Median time up | Slope: middle value (all) |
 |---|---|---|---|---|---|---|---|
-| Medium, seed 1 | today, x -122, 134 m out | 11 | 3 | 3 | 3 | 6.2 s | 17.7° (16 to 24) |
+| Medium | today, x -122, 134 m out | 11 | 3 | 3 | 3 | 6.2 s | 17.7° (16 to 24) |
 | | new, x 105, 215 m | 9 | 5 | 5 | 5 | 6.2 s | 17.8° (13 to 19) |
-| Big, seed 1 | today, x -122, 184 m out | 12 | 5 | 4 | 3 | 6.3 s | 18.8° (15 to 20) |
+| Big | today, x -122, 184 m out | 12 | 5 | 4 | 3 | 6.3 s | 18.8° (15 to 20) |
 | | new, x 105, 215 m | 12 | 6 | 3 | 2 | 7.0 s | 25.5° (19 to 30) |
 | | new, x 105, 225 m | 13 | 5 | 3 | 3 | 7.5 s | 24.0° (17 to 29) |
-| | **new, x 105, 235 m** | 12 | 4 | 3 | 2 | 7.7 s | 19.5° (16 to 22) |
+| | new, x 105, 235 m | 12 | 4 | 3 | 2 | 7.7 s | 19.5° (16 to 22) |
 | | new, x 105, 245 m | 10 | 3 | 3 | 2 | 8.5 s | 19.1° (15 to 20) |
-
-The start on this map is therefore x 105, 215 m out on Practice and Medium and 235 m on Big: the nearest one where the water under the waiting surfer is no steeper than on today's map.
 
 ### Why Big is steep where the surfer waits
 
@@ -84,21 +110,25 @@ The start on this map is therefore x 105, 215 m out on Practice and Medium and 2
 | 82 s | 30° | 14° | 16° | 3.54 / 2.10 m |
 | 98 s | 25° | 18° | 7° | 2.78 / 2.41 m |
 
-So the rule makes these waves steeper by 6 to 16 degrees (middle value 11). Four of the five would already be white 245 m out, the fifth from 225 m on: the difference is there before the wave reaches the surfer. The waves too low to break out there have the same slope within about 3 degrees. Without the rule the whole line turns white at once: 3 of 8 waves were stood up on from 215 m, and nobody was up after 5 s.
+So the rule makes these waves steeper by 6 to 16 degrees (middle value 11). Four of the five would already be white 245 m out, the fifth from 225 m on: the difference is there before the wave reaches the surfer. The waves too low to break out there are at most 4 degrees steeper with the rule than without. Without the rule the whole line turns white at once: 3 of 8 waves were stood up on from 215 m, and nobody was up after 5 s.
 
-**The line to pass** (the coordinator's, 2026-12-23): the map goes into the owner's game only when at least as many surfers get to their feet as on today's map, on Medium and on Big, over all the seeds ridden. Medium passes on seed 1 (5 against 3). Big does not yet (3 against 4).
+**The line to pass** (the coordinator's, 2026-12-23): the map goes into the owner's game only when at least as many surfers get to their feet as on today's map, on Medium and on Big, over all the seeds ridden, and about as many are still up after 5 s. Medium passes on the two seeds counted on both maps, Big passes from 225 m (13 stood against 11), along the wave 2 short.
 
-**For the repeat with the new body:** seeds 1 and 2, the starts above and these on the new map, seed 1: Medium x 115 at 208, 215 and 222 m, x 105 at 208, x 95 at 208 and 215, x 80 at 195, x 65 at 175 (they stood on 6, 5, 5, 7, 7, 6, 4 and 4 waves of 9 or 10); Big the same eight (1, 4, 1, 3, 3, 2, 4 and 2 of 12 to 14).
+**For the repeat with the new body:** the seeds and starts above and these on the new map, seed 1: Medium x 115 at 208, 215 and 222 m, x 105 at 208, x 95 at 208 and 215, x 80 at 195, x 65 at 175 (they stood on 6, 5, 5, 7, 7, 6, 4 and 4 waves of 9 or 10); Big the same eight (1, 4, 1, 3, 3, 2, 4 and 2 of 12 to 14).
+
+## For the foam builders
+
+The white has square gaps and square edges in the middle of a wave, on today's map as on this one. Likely cause, read in the code and not measured here: white that comes back in a column its wave has already broken in starts a new wave number with its own piece of the drawn roller (`SpillingFront.observeOnset`, `drawnBand.ts`), the new piece starts as a short strip, and only gaps of up to 6 m are bridged (`DRAWN_BAND.bridgeGap`).
 
 ## Off means off
 
-`same.ts`, 1 m columns, 60 s of sea, this branch against the build it started from (f15a9c592): Medium and Big at the owner's address and Medium at the plain address are the same to the bit, with the surfer's start and one caught wave.
+`same.ts`, 1 m columns, 60 s of sea, seed 1, the source with the start by size against the build this branch started from (f15a9c592): Medium and Big at the owner's address and Medium at the plain address are the same to the bit, with the surfer's start and one caught wave. The digests, once a second, are in `off-same.txt`.
 
 ## The tools in `probe/`
 
 All read the game's own code; `rolldown <file> --platform node --format esm` makes a script of each `.ts`.
 
 - `screen.ts` runs a sea and writes its crests and pictures (with x's sign changed, so the design's readers read it); `read.py` the bend of the lines, `rides.py` and `sum.py` the runs of the white, `edge.py` and `parts.py` the two tables above, `above.py` the pictures.
-- `catch.ts` and `catch.py`: does the surfer catch the wave, stand up and ride along it; `face.py` the slope of the waves at one place.
+- `catch.ts` and `catch.py`: does the surfer catch the wave, stand up and ride along it; `line.py` the counts by start, `ends.py` what became of each ride; `wait.py` the waves of a `screen.ts` run at one place along the beach; `face.py` the slope of the waves at one place.
 - `same.ts`: two builds compared to the bit, the sea, the start and one surfer.
 - `gpu-check.html?mode=sea&spot=canyon&size=big&canyonLine=reef` runs the sea on the graphics card; `&against=1` beside the processor.
