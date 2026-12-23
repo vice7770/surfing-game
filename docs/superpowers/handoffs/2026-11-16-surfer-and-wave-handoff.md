@@ -802,6 +802,11 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The reading, asked with a sketch at about 18:38 UTC:** the board cuts a groove that is deep when slow (21 cm at 18 km/h), shallow when fast and straight (6 cm at 32 km/h) and deepest at the low edge in a hard turn (30 cm at 26 km/h; all three measured in the game's own physics on flat water on 12 November); the water stands up at
      the edge and closes behind the board with a little foam; the splash is small when slow, long and low when fast, highest in a hard turn. Drawing only: the ride stays the same to the bit. Behind a switch, off by default, a film today beside new first.
    - **The owner, 18:40 UTC: "Yes, like this"** to the sketch. So the groove and the three splashes are settled as drawn; where real water says otherwise, the sketch is corrected with the owner first.
+   - **The design** (advisor, 18:47 UTC, [`docs/research/board-splash-2026-12-23/DESIGN.md`](../../research/board-splash-2026-12-23/DESIGN.md), accepted by the coordinator; every number there is marked measured, sourced, calculated or guessed). What it corrects in the sketch, told to the owner in words:
+     (1) behind a board going straight the groove's two bright edges run slightly apart, and the middle rises from below into a low hump that carries the foam; (2) speed alone makes no big splash, the tilted edge does: flat at 32 km/h about 4 kg of water a second, tilted 30° at 29 km/h 75, tilted 45° 130 to 140.
+     The groove stays open about 0.3 s: 1.3 m long at 18 km/h, 2.5 m at 29, 4.5 m at 43. Today's splash looks like a brush because all its water leaves at nearly one speed, so its foot lifts off the sea.
+   - **The groove needs no engine and is being built since 18:49 UTC** (`claude/board-groove` from the darker water's branch, `?boardGroove=on`, builder Opus 5.6 at high; order in the design's section 7, steps 1 to 4): a small fine patch of the same water, a point every 3 to 6 cm, that travels with the board. Its first pictures go to the owner before the foam on it.
+     The splash from the engine's pieces (steps 5 and 6) waits for the cheap engine.
 
 ## Surfer track — where it actually is
 

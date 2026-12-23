@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T19:41:00+01:00',
+  updated: '2026-12-23T19:50:54+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -45,11 +45,11 @@ window.LINEUP = {
         { does: 'Builds the new light', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
-      what: 'Your newest wish. The board cuts a groove into the water, and the water closes again behind it. The splash grows with the speed and with how hard the board turns.',
-      now: 'You said yes to the sketch. Today the water stays flat under the board, and the splash is one white brush. The plan for both is being made now.',
-      next: 'It is built as soon as the new foam is cheap enough, because the splash is made of the same single pieces.',
+      what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
+      now: 'The plan is finished. The groove is being built already, because it does not need the new foam. It is a small, fine piece of the same water that travels with the board.',
+      next: 'You get the first pictures of the groove, today beside new. The splash itself follows when the new foam is cheap enough, because it is made of the same single pieces.',
       crew: [
-        { does: 'Plans the splash and the groove', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Builds the groove behind the board', model: 'Opus 5.6', effort: 'high' },
       ] },
     { id: 'new-clip', area: 'Movement', state: 'done', agents: 0, title: 'Your newest surf video is read',
       what: 'One surfer close up: three take-offs, four low turns into a turn at the top, two cutbacks, three tubes, one jump, and lying down again at the end.',

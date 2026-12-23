@@ -1,0 +1,202 @@
+# The board digs into the water, and the splash follows the speed
+
+Design by the water-physics advisor, 23 December 2026. No game code was changed. Nothing here was run in the game: the numbers marked C come from
+small calculations with the game's own hull code on flat water.
+
+How far each number can be trusted:
+**M** measured in the game or read from the owner's clips. **S** from a paper or thesis I opened. **C** calculated. **G** a guess, to be settled by a picture.
+
+## The answer in short
+
+1. **The board leaves an open groove for about 0.3 s at every speed** (a shallow, wide cut takes up to 0.5 s to half fill). What speed changes is how long it is on the water: 1.3 m at 5 m/s, 2.5 m at 8, 4.5 m at 12.
+   The faster the board goes straight, the shallower the groove.
+2. **Speed alone does not make a big splash. The tilted edge does.** Flat at 9 m/s the board throws about 4 kg of water a second. Tilted 30° at 8 m/s it is 75, and 45° gives 130 to 140.
+   With the edge in, speed makes the splash higher, longer and torn into finer drops.
+3. **Today's splash looks like a brush because all its water leaves at nearly one speed.** Even its lowest tenth climbs 0.4 m in a hard turn, so the bottom of the fan lifts off the sea.
+   In clip 51 it is a wall with its foot on the water. The cure is to let water leave at every speed from slow to full.
+4. **The groove is drawn by a small fine piece of the water's own surface that travels with the board.** It needs no engine and can start now.
+5. **The splash uses 20 to 160 new pieces a step and at most about 6,000 alive**, in its own half of the 16,384 thrown places.
+
+## Where the sketch differs from real water
+
+The owner said "Yes, like this" to the sketch. Its main idea holds. Five details do not, and the first two are worth showing the owner.
+
+| In the sketch | Real water | Trust |
+| --- | --- | --- |
+| The two bright edges run together and meet in a point | Behind a board going straight they run slightly **apart**, about 6° each side at 8 m/s. The middle of the groove **rises from below**, passes level and makes a low hump. The foam belongs on that hump. In a deep hard turn the steep walls also fall inward, so the sketch is closer there (G) | C, and S: in the measured wake law the middle lies higher than the line a quarter of the width out (9.6 against 13.1 cm deep, 1.15 m behind the tail at 8 m/s). My calculation has the middle overtake only later, after about 2 m |
+| Fast and straight: a long splash to both sides | Long **behind** the board (3 to 5 m), but under 1 m to each side, 0.4 m high and thin. At 12 m/s and quite flat there is almost none | C; M: no edge splash while flat in clips 10, 11, 41 and 43, a small fan on one side in clip 51 |
+| Slow: a few low drops | Low, yes, but slow is the **heaviest** of the straight cases: 16 kg/s at 5 m/s. Lumps that fall back beside the board, 0.1 to 0.3 m high | C |
+| The groove is as long as the board | Right at 5 to 6 m/s. At 9 m/s it is 3 m | C |
+| Hard turn: deepest groove and highest splash together | 30 cm at 26 km/h is right (M). But the deepest groove comes **slow** and tilted, the highest splash **fast** and tilted. At 12 m/s the same tilt digs only 10 to 18 cm | M, C |
+
+## 1. What real water does
+
+No paper I found measures the groove or the splash of a surfboard. The groove numbers come from the wake of planing boats, the hull numbers from the game, the splash from the owner's clips.
+
+### Going straight, flat
+
+| Speed | Tail depth | Groove open behind the tail | Hump after it | Water thrown, both sides | Splash height, middle / top | To each side | Lands behind |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 3 m/s | about 36 cm, sinking (M at 2.2 m/s) | hardly: the water follows the tail | swash | heap, no jet | under 0.2 m (G) | 0.3 m (G) | 1 m (G) |
+| 5 m/s | 21 cm (M) | 1.3 m, 0.27 s (C) | 15 cm (C) | 16 kg/s (C) | 0.12 / 0.27 m (C) | 0.4 to 0.9 m | 1.6 to 2.3 m |
+| 8 m/s | 8 cm (M, between two readings) | 2.5 m, 0.31 s (C) | 5 cm (C) | 5 kg/s (C) | 0.16 / 0.37 m (C) | 0.5 to 1.0 m | 3 to 4.4 m |
+| 9 m/s | 6 cm (M) | 3.0 m, 0.33 s (C) | 3 cm (C) | 4 kg/s (C) | 0.17 / 0.39 m (C) | 0.5 to 1.0 m | 3.4 to 5 m |
+| 12 m/s | 2 cm (M) | 4.5 m, 0.38 s, at most 4 cm deep (C) | 1 cm (C) | 1 kg/s (C) | 0.18 / 0.42 m (C) | 0.5 to 1.3 m | 5 to 7 m |
+
+- The game measures 4 to 17 kg/s in trim (M), which agrees.
+- The groove is as wide as the tail, about 0.4 m, and widens to about 0.9 m while it closes (C).
+- Check against the measured wake law, middle line, first metre behind the tail: within 1 cm at 7 to 9 m/s, 2 cm too deep at 12 m/s. I set one number by it (half of the downward push stays in the water), so this is a fit, not a proof.
+  Off the middle my groove fills too soon: 7.5 cm deep where the law says 13 (8 m/s, 1.15 m back). The law was tested to three board widths, 1.4 m here (S). The closing distances beyond that are C only.
+- The tail runs dry only when the speed is over 2.5 √(g × depth) (the rule already in `deckHollow.ts`). At 3 m/s and 36 cm it is not, so there is no open groove.
+
+### In a turn (flat water, one body weight; "soft" is a steady turn, "hard" turns twice as fast, at most 150° a second, and slides 8° instead of 5°)
+
+| Speed, tilt | Low edge deep | Groove wide | Open behind the tail | Water stands up at the outer edge | Thrown | Height, middle / top | Clear before it tears |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 5, 30° soft / hard | 30 / 26 cm | 47 / 56 cm | 1.3 / 1.6 m | 12 cm (limit, G) | 27 / 49 kg/s | 0.09 / 0.21, 0.12 / 0.31 m | 0.9 / 0.6 m |
+| 5, 45° and 60° | the board sinks on flat water; it needs a wave face | | | | | | |
+| 8, 30° soft / hard | 13 / 11 cm | 42 / 45 cm | 3.0 m / still half open at 3.8 m | 6 to 7 cm | 75 / 74 kg/s | 0.25 / 0.58, 0.34 / 0.78 m | 0.3 / 0.2 m |
+| 8, 45° soft / hard | 19 / 15 cm | 36 / 44 cm | 2.2 / 2.8 m | 8 to 10 cm | 132 / 143 kg/s | 0.21 / 0.57, 0.35 / 0.95 m | 0.5 / 0.3 m |
+| 8, 60° soft / hard | 31 / 23 cm | 33 / 41 cm | 1.8 / 2.3 m | 12 cm (limit, G) | 118 / 192 kg/s | 0.08 / 0.26, 0.33 / 0.92 m | 0.9 / 0.55 m |
+| 12, 30° soft / hard | 8 / 7 cm | 30 / 34 cm | still half open at 5 / 6 m, but only 4 cm deep | 4 to 5 cm | 53 kg/s | 0.33 / 0.78, 0.47 / 1.05 m | 0.2 m |
+| 12, 45° soft / hard | 12 / 10 cm | 25 / 31 cm | 3.4 m / still half open at 4.9 m | 4 to 6 cm | 94 / 98 kg/s | 0.26 / 0.63, 0.43 / 1.11 m | 0.4 / 0.25 m |
+| 12, 60° soft / hard | 18 / 15 cm | 25 / 31 cm | 2.8 / 3.8 m | 6 to 10 cm | 160 / 181 kg/s | 0.26 / 0.56, 0.49 / 1.26 m | 0.7 / 0.3 m |
+
+All C. Two checks against the game (M): a carve held at 5.7 m/s and 48° has its edge 35 cm deep, one at 7.3 m/s and 43° 26 to 30 cm.
+On the Canyon's wave the splash already reaches 1.2 to 2 m in hard turns at 9 to 10 m/s, higher than here, probably because on a wave the turn presses harder than one body weight (G).
+The law reads the real depth and speed, so it follows by itself.
+
+- **Where it closes:** the middle comes up and passes level. In a deep turn the walls fall in and can throw a little water, never higher than the groove was deep (C, from the energy). I would show 5 to 15 cm of foam lumps (G).
+- **Clear sheet, then drops:** the sheet is 1 to 8 cm thick at the edge in turns (the game's law, not a measurement). The faster the turn, the sooner it is white. In clip 51 it is white from the edge on: the lower half smooth and combed, the top torn.
+- **What it leaves:** dense white for 0.4 to 1 s, then lace for up to 8 s (the times the game already uses).
+- **The water adds up.** Counting the sideways slide of a turning board, it pushes aside 185 to 670 kg/s and the splash takes 5 to 50 % of that (C). The rest is the water that stands up at the edge.
+
+## 2. One law for each
+
+All from what the hull already knows each step (`HullSprayState`). Nothing is switched by hand.
+
+| What | Law | Trust |
+| --- | --- | --- |
+| Groove's outline | At each step, the lowest line of the wetted bottom seen along the path. Each cross-slice of the hull at distance z from the centre counts with its sideways shift, z sin(slide) − z² × turn rate / (2 × speed) | C |
+| Dry or wet | The rules in `deckHollow.ts` as they are: air over the deck and behind the tail only above its two speeds. Below them the water lies over the deck and there is no groove | existing |
+| Closing, at age t | middle = −(d cos ωt + (w/ω) sin ωt) e^(−t/0.35 s), with ω = 0.87 √(9.81 π / width), d the depth, w = half of speed × sin(nose-up angle) | C; the 0.35 s is G |
+| Widening | each edge moves out at 0.9 m/s while the groove closes | C |
+| Water at the edge | (water pushed aside − water thrown) spread over 0.6 of the groove's width; 70 % outside the turn, 30 % inside; never over half the depth or 12 cm. What is over that limit falls as low lumps | C; the split and the limit are G |
+| Splash amount, direction, top speed, tearing | `boardSpray.ts` as it is | existing |
+| Spread of the launch speed | each piece leaves with 0.35 to 1.1 of the law's speed, instead of all with about 1 | G, from clip 51 |
+| Foam | at the closing hump by the depth that closes (full at 25 cm), and where pieces land | G |
+
+**Keep from `boardSpray.ts`:** all of it, except one gap. Line 394 throws nothing from a slice whose high edge is under water. That is right for a jet and wrong for the picture:
+slow and tilted, where the board digs deepest, the splash almost stops (27 of 578 kg/s at 5 m/s and 30°). The limit in the table fills that gap with low, heavy lumps.
+It is added beside the law, for the drawing only, because the ride may use those sheets.
+
+**What the player sees:**
+
+| | Straight | Soft turn (30°) | Hard turn (45° and more) |
+| --- | --- | --- | --- |
+| 3 m/s | Board deep, water swirling in behind it, no groove | Water heaps at the outer edge and slumps | The board sinks (G) |
+| 5 m/s | A deep short trough with a clear hump behind it, low lumps at both edges | A deep dark cut, a smooth lip of clear water rolling over | On a face: deepest cut, heavy low splash |
+| 8 m/s | A shallow smooth track, a thin low fan each side | A clear cut 3 m long, a wall to knee height, up to thigh | A steep cut, a white wall from edge to waist, torn on top |
+| 12 m/s | A faint track, almost no splash | A long thin fan, fine drops, 5 to 8 m behind | A long wall over waist height, fine torn top, a shallower cut |
+
+## 3. The groove, drawn
+
+**Chosen: a small fine patch of the same water.** A rectangle of about 14,000 points, laid each picture around the board and the part of the groove that is still open: about 8 × 3 m going straight, 5.5 × 4.5 m in a tight turn, because there the groove
+bends away by up to 2 m. That is a point every 3 to 6 cm. It uses the same material as the rest of the water, so the light,
+the ripples and the darker water come with it. The wide water leaves out its own pixels under it, just as the coarse water already does under the 96 m patch (`richPatch.ts`).
+
+- **Why not the others.** The present patch has a point every 50 cm, wider than the groove. Shading alone shows no wall from 4 to 8 m away, and the owner has twice asked for water that gives way. The wave's own calculation works in 1 m cells.
+- **The groove's memory.** 24 marks, one every 1/24 s, each with place, direction, age, both depths, width, edge height and foam. They are plain numbers handed to the drawing, not a picture: the water's program already has one picture too many on the Canyon.
+- **In moving water.** The marks drift with the water, and depths are counted from the wave's surface at that moment. So the groove rides up with the wave and is never left in the air.
+- **Under the board** the water lies on the bottom of the board where the deck is dry. So no water shows over the deck, and the board no longer rests on a floor.
+- **No seam.** The groove is faded to nothing over the last 30 cm of the patch. The two waters overlap by 10 cm and the patch has a hanging rim, as the big one has.
+- **Walls.** The slope goes into the water's normal, so the wall away from the sun turns dark and the raised edge catches the light. Add a little shade in the depth, at most 35 % (G), because the darker water has a dark foot already and a black slot would look like a hole.
+- **On a steep face** the depth is measured square to the face. Over 60° of slope, and in the lip, it fades out: a surface with one height per place cannot carry it.
+- **In white water** it fades with the foam's thickness. The foam's pieces would otherwise hang over it.
+- **After 1 s, or where the fine patch ends,** the groove is gone. The faint old lace stays on today's strip (`CARVE_LINE`), whose dense first part goes.
+
+**From behind at 4 to 8 m:** straight behind the tail a smooth dark hollow about 0.4 m wide, a light edge on each side, a low hump 2 to 3 m back with some white on it, then lace. In a turn it bends with the path; the inner wall is steep and dark, and the outer edge carries the white wall.
+
+## 4. The splash from the engine's pieces
+
+| | Size (radius) | New a second | New a step | Alive |
+| --- | --- | --- | --- | --- |
+| Straight, 5 m/s | 3 cm | 2,800 | 47 | 900 |
+| Straight, 8 to 9 m/s | 1.5 cm | 2,800 to 3,800 | 47 to 64 | 1,100 to 1,400 |
+| Straight, 12 m/s | 1.5 cm | 1,000 | 17 | 400 |
+| Soft turn, 8 m/s, 30 to 45° | 4 cm | 2,800 to 5,000 | 47 to 83 | 1,200 to 2,300 |
+| Hard turn, 8 m/s, 30 to 60° | 4 cm | 2,600 to 6,000 | 43 to 100 | 1,400 to 3,200 |
+| Hard turn, 12 m/s, 30° | 2.4 cm | 9,600 (limit; 15,000 asked) | 160 | about 6,000 |
+
+- **How it is counted (C):** the wall's visible area made each second, times up to 2.5 layers, divided by what a piece hides (half its disc, G). So the count follows what is seen, not the kilos: 1 to 120 g a piece.
+  There is no fixed number of pieces per kilo. For the same reason more kilos in a slow deep turn do not cost more pieces.
+- **Size:** twice the sheet's thickness, from 1.5 to 4 cm, half as big again or as small by chance (G). Thick slow water gives lumps, fast thin water gives drops.
+- **Places:** its own 8,192, so the lip cannot push it out. Both together stay inside 16,384.
+- **Before it tears:** in slow turns the clear sheet stays as it is drawn now (`SpraySheetMesh`), up to the length in the turn table, and pieces are born along its torn upper edge. In fast turns it is only 0.2 to 0.5 m, and pieces start near the edge of the board.
+- **Shape:** pieces leave along the whole wetted edge, not from one point. They are drawn out along their speed over 1/60 s, combed at the foot and loose at the top.
+- **Falling back:** a piece that touches the water ends there and adds to the foam value of the nearest mark. It becomes flat lace in the water's own drawing, never a pile.
+- **What goes, on the Canyon with the switch on:** the streaks, the puffs and the dense part of the white line. Classic, Low and other places keep today's splash.
+
+## 5. The ride
+
+Nothing changes in this round, to the last bit: the drawing only reads the hull. Later the groove could matter in three cases: a surfer crossing their own track in a cutback, the drag of a tail that runs wet, and another surfer's wake.
+I would not do it now. The depth is gone in 0.3 s, and the board's lift already includes the water it pushes away under itself.
+
+## 6. The hooks
+
+They are in `HOOKS.md`, already with both builders. Two numbers there are confirmed: 8,192 places and at most 160 rows a step.
+
+## 7. Steps
+
+Limit for groove and splash together: 0.5 ms at High, 1280×720. I split it 0.2 for the groove and 0.3 for the splash. Both shares are guesses to be measured, not promises. Every step is off by default, and off means the same program and the same picture, to the bit.
+
+| Step | What | Files | Test | Picture | Can start |
+| --- | --- | --- | --- | --- | --- |
+| 1 | The groove's laws and its 24 marks, on paper | new `src/wave/boardGroove.ts` and its test | the tables above within 2 cm and 0.05 s; 30 and 60 pictures a second give the same groove; a jump clears it; the hull is only read | none | **now** |
+| 2 | The fine patch, still flat | new `src/scene/water/groovePatch.ts`; a few lines in `src/scene/WaterSurface.ts` | with a flat groove the picture is the same as today's within one grey level, except along the water's outline; no seam in 200 still pictures | with and without, same moment | **now** |
+| 3 | The groove itself, `?boardGroove=on` | new `src/scene/water/boardGrooveGlsl.ts`; a few lines in `WaterSurface.ts`, `src/game/PhysicalMode.ts` and `src/main.ts` | at most 0.2 ms; no water over a dry deck; no holes | straight at 5, 8 and 12 m/s; a hard turn; from behind at 4 and 8 m; in the darker water. **To the owner** | **now** |
+| 4 | Foam on the closing hump, dense part of the white line off | the same, and `src/scene/BoardFanMesh.ts` | the water stays blue when riding flat at 12 m/s | beside clip 51 | **now**, after 3 |
+| 5 | The splash from pieces, `?boardSplash=engine`, drawn as plain drops | new `src/scene/foamLive/foamBoard.ts`; the engine's `bear` door | births and heights as in the tables; at most 0.3 ms | side view at three speeds, soft and hard | when the engine is cheap |
+| 6 | Their own look, and landing foam | `src/scene/foamLive/FoamPieces.ts` | the foot of the wall touches the water; the top is torn | beside clip 51. **To the owner** | after 5 |
+| 7 | Other surfers, the beach, the Wave Pool | as above, `poolPatch.ts` | point 8 | one each | last |
+
+**Beside the darker water (`claude/water-mood`).** It rewrites the finished water program by searching for exact lines, and stops with an error if some of them are missing. So:
+
+- The groove goes in as one call, `withBoardGroove(shader)`, **just before** `withWaterMood(shader, 'tank')` (`src/scene/WaterSurface.ts:598` on that branch), and never edits a line the mood searches for.
+- It only **adds**: in the point program after the height is read, and in the pixel program right after `vec2 waterSlope = waterSurfaceSample.yz;` (`src/scene/water/richWaterGlsl.ts:198`).
+- `waterMood.ts`, `moodSpray.ts` and `moodSky.ts` are not touched. Shared files are `WaterSurface.ts`, `PhysicalMode.ts` and `main.ts`, a few lines each; `main.ts` has unsaved edits there right now. Step 4 shares `BoardFanMesh.ts`, where the mood changes the spray's light.
+- The mood fades thin lace (foam value under 0.7). The closing foam must therefore be strong and short, not faint and long.
+- Start from the tip of `claude/water-mood`: it holds the owner's build, and the groove has to be judged in that water. With the mood off, the groove must work too.
+- One more test for step 3: all four mixes of mood and groove, on and off, must build a program.
+
+## 8. Where it can fail
+
+| Case | What goes wrong | Answer |
+| --- | --- | --- |
+| Other players' boards | Only their place and direction arrive, so depths are rough. A patch each would cost each time | Pieces and foam for them, the groove only for the own board. A second patch only if one rides within 12 m |
+| 30 pictures a second | Marks too far apart, pieces born in clumps | Marks and births are made per step of the ride, not per picture; pieces are spread along the path between steps |
+| The board jumps in one step | A groove drawn across the sea | Over 2 m in a step: forget all marks (the white line has this rule already) |
+| A fall, the board loose | A board on its side or upside down "digs" a deep groove | The groove needs the bottom facing down: it fades from 70° to 90° of tilt. The body's own splash is not part of this |
+| Paddling | 1.6 m/s and 27 cm deep: the tail is not dry, so a groove would be wrong | The dry rule already says none. The hands' splash can use the same door later, a few pieces a stroke |
+| 20 cm of water at the beach | A groove deeper than the water shows sand | Never deeper than 0.6 of the water's depth; none under 10 cm of water |
+| The patch changes its shape as the board turns | The water's fine detail could swim | The groove is worked out at each place, not carried by the points; its size changes slowly (0.3 s). Look for it in a film, not in stills |
+| Fast small movements of the edge | The groove's sides look like a saw | Depth and width smoothed over 0.05 s (G) |
+| The surfer rides through their own track | Two grooves in one place are added up | Take the deeper one, not the sum |
+| Air under the board after a lip | The groove would follow a flying board | No wetted slice, no new mark; the old ones close |
+| A camera very low or in the water | The fine patch seen from below | Drawn from below too, but without the edge's light |
+| Steep pocket map on | The water is moved sideways there, and the groove would sit beside the board | Add the groove after that move, and test with the pocket on |
+| **The biggest risk: the look** | 8 cm of depth at 8 m/s may hardly show from 8 m away in dark water | Judge step 3 first. If it is too faint, strengthen the edges' light, not the depth: the board must stay on the drawn water |
+
+## What I am least sure of
+
+1. The spread of 0.35 to 1.1. It decides the splash's shape and rests on one clip.
+2. The closing in deep turns. My calculation treats the walls as gentle waves, and at 30 cm deep and 45 cm wide they are not. The time should hold within about a third (G), the shape less.
+3. Both cost figures. No one has measured a patch like this or these pieces.
+
+## Sources
+
+- The wake law behind planing hulls (Savitsky and Morabito, 2010), read as quoted in [Evan J. Lee's thesis, Virginia Tech](https://vtechworks.lib.vt.edu/bitstreams/40a0d6da-1885-4f29-b909-a9c28387265f/download), equation 3.18. I did not open the 2010 paper itself.
+- A check of that law against experiments and simulations: [Gray-Stephens and others, 2020](https://strathprints.strath.ac.uk/73194/1/Gray_Stephens_etal_JMSE_2020_Numerical_modelling_of_the_nearfield_longitudinal_wake_profiles.pdf).
+- The game's measured depths: `docs/research/board-in-water/README.md` §2. The measured splash: the spray-rework table. The tilted jet, the tearing and the dry tail have their sources in `boardSpray.ts` and `deckHollow.ts`; I did not open those again.
+- The owner's clips 10, 11, 41, 43 and 51, from the saved reads and still pictures.
+- My calculations: `calc/hull.ts` (the game's hull code), `calc/groove2.py`, `calc/swept.py`, `calc/edges.py`, `calc/pieces.py`, all beside this file.
