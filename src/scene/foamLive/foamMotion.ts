@@ -45,6 +45,15 @@ export interface FoamForces {
   eddyLife: number;
   /** An eddy's speed up and down over its speed along: the foam's weight holds it flat. */
   eddyUp: number;
+  /**
+   * Foam floats, so the roller's eddies gather it where they go down and open it where they come up: lumps and hollows, this many
+   * eddies wide, that run with the front and last about one turn. `gather`: how fast they draw it together, in eddy speeds.
+   */
+  gather: number;
+  /** Up to how many mean depths of the mass it is drawn together; higher up it goes apart again. */
+  heads: number;
+  lumpSize: number;
+  lumpLife: number;
   /** How fast foam ages against the clock while the front stirs it, and once it is left behind. */
   rolls: number;
   spent: number;
@@ -60,6 +69,13 @@ export interface FoamFilling {
   thrown: number;
   /** How uneven it is along the crest, 1 by the law: every 1.2 wave heights (45 %) and every 5 (35 %); and how far the edge runs in and out (22 % of the length). */
   gusts: number;
+  /** What the births fill up to, over the law's foam: what lumps and gusts leave behind counts too, so that with it the front carries what the law says. */
+  amount: number;
+  /** How much of the foam comes in those lumps, and how far fingers of it run ahead of the edge, 1 by the approved picture. */
+  lumps: number;
+  /** How much faster foam ages for every share it lies too deep. */
+  runsOff: number;
+  fingers: number;
   /** The smallest piece near the eye, m across, and its size over its distance from the eye further away. */
   least: number;
   leastFar: number;
@@ -69,8 +85,8 @@ export interface FoamFilling {
 }
 
 /** Foam is 0.45 water, so a sunk piece is lifted by 1 / 0.45 of its weight. */
-export const FOAM_FORCES: FoamForces = { lift: 1 / 0.45, slope: 0.3, waterTime: 0.14, pullTime: 0.16, layered: 1, bottom: 0.6, top: 1.5, eddy: 2, eddySize: 1.4, eddyLife: 1.4, eddyUp: 0.5, rolls: 1, spent: 2.5 };
-export const FOAM_FILLING: FoamFilling = { fillTime: 0.4, forward: [1.05, 1.3], up: [0.02, 0.1], thrownUp: [0.12, 0.4], thrown: 0.7, gusts: 1, least: 0.035, leastFar: 0.0039, largest: 1.3, most: 0.2 };
+export const FOAM_FORCES: FoamForces = { lift: 1 / 0.45, slope: 0.3, waterTime: 0.14, pullTime: 0.16, layered: 1, bottom: 0.6, top: 1.5, eddy: 2, eddySize: 1.4, eddyLife: 1.4, eddyUp: 0.7, gather: 0.45, heads: 1.5, lumpSize: 1.3, lumpLife: 0.7, rolls: 1, spent: 2.5 };
+export const FOAM_FILLING: FoamFilling = { fillTime: 0.4, forward: [1.05, 1.3], up: [0.02, 0.1], thrownUp: [0.12, 0.4], thrown: 0.7, gusts: 0.7, amount: 0.75, lumps: 0.8, runsOff: 2, fingers: 1, least: 0.035, leastFar: 0.0039, largest: 0.7, most: 0.2 };
 
 /** The part of a front that is looked at for births, in lengths of the mass from the crest, and the share of its area the law's lens fills. */
 const FROM = -0.18;
@@ -104,7 +120,8 @@ float foamNoise( vec3 p ) {
 }
 /** The same along a crest that runs toward \`way\`: read along the two axes of the sea, so it stands still while the crest runs on. */
 float foamAlong( vec2 xz, vec2 way, float size, float t, float which ) {
-  return way.y * way.y * foamNoise( vec3( xz.x / size, t, which ) ) + way.x * way.x * foamNoise( vec3( xz.y / size, t, which + 40.0 ) );
+  // Such chance strays by a third; a gust "of 45 %" swings that far, so by 0.7 of it.
+  return 2.0 * ( way.y * way.y * foamNoise( vec3( 2.0 * xz.x / size, t, which ) ) + way.x * way.x * foamNoise( vec3( 2.0 * xz.y / size, t, which + 40.0 ) ) );
 }
 `;
 
@@ -120,8 +137,8 @@ uniform int tick;
 uniform float time;
 uniform vec2 wind;
 uniform vec4 eye;
-uniform float lift, slope_, waterTime, pullTime, layered, bottom, top, eddy, eddySize, eddyLife, eddyUp, rolls, spent;
-uniform float fillTime, thrown, gusts, least, leastFar, largest, most;
+uniform float lift, slope_, waterTime, pullTime, layered, bottom, top, eddy, eddySize, eddyLife, eddyUp, gather, heads, lumpSize, lumpLife, rolls, spent;
+uniform float fillTime, thrown, gusts, amount, lumps, runsOff, fingers, least, leastFar, largest, most;
 uniform vec2 forward, up_, thrownUp;
 ${foamPiecePars}
 ${foamWaterPars}
@@ -163,6 +180,29 @@ vec3 eddies( vec3 place, vec2 going, float size, float life ) {
   return sum / sqrt( 1.25 * weight );
 }
 
+/** The lumps, from about -1 (a hollow) to 1: two sizes of them, that go along at \`going\`, last \`life\` and fade into the next ones. */
+float foamLumps( vec2 xz, vec2 going, float size, float life ) {
+  float sum = 0.0, weight = 0.0;
+  for ( int k = 0; k < 2; k ++ ) {
+    float at = time / ( 2.0 * life ) + 0.5 * float( k );
+    float since = fract( at );
+    float w = 1.0 - abs( 2.0 * since - 1.0 );
+    vec2 stands = xz - going * since * 2.0 * life;
+    float seed = 2.0 * mod( floor( at ), 8192.0 ) + float( k );
+    sum += w * ( foamNoise( vec3( stands / size, seed ) ) + 0.5 * foamNoise( vec3( stands * 2.0 / size + 17.3, seed ) ) );
+    weight += w * w;
+  }
+  return 1.6 * sum / sqrt( 1.25 * weight );
+}
+
+/** How deep the loose foam should lie at a place, m: \`r\` lengths ahead of a crest that is \`high\` tall and runs toward \`way\`, its mass \`deep\` in the mean; the law's lens, gusts and lumps on it, fingers at its toe. */
+float foamWish( vec2 xz, vec2 way, float r, float deep, float high, float lump ) {
+  float gust = max( 0.0, 1.0 + gusts * 0.45 * foamAlong( xz, way, 1.2 * high, time, 3.3 ) ) * max( 0.0, 1.0 + gusts * 0.35 * foamAlong( xz, way, 5.0 * high, 0.35 * time, 9.3 ) );
+  float reach = ( 1.0 + 0.1 * gusts * foamAlong( xz, way, high, 1.3 * time, 21.7 ) + 0.22 * fingers * foamAlong( xz, way, 0.6 * high, 1.8 * time, 51.7 ) ) * sqrt( gust );
+  float lens = r < 0.0 ? 1.0 - smoothstep( 0.0, ${(-FROM).toFixed(2)}, - r ) : pow( max( 0.0, 1.0 - r / max( 0.1, reach ) ), 0.75 );
+  return amount * deep / ${LENS} * gust * lens * max( 0.0, 1.0 + 1.1 * lumps * lump );
+}
+
 /** An empty place looks at one spot of the fronts, and maybe a piece is born there. */
 void fill( ivec2 slot ) {
   nextPlace = vec4( 0.0, 0.0, 0.0, - 1.0 );
@@ -182,12 +222,11 @@ void fill( ivec2 slot ) {
   vec2 cell;
   if ( foamPileLevel( xz, cell ) == ${FOAM_PILE_LEVELS} ) return;
   float high = wave.z;
-  float gust = max( 0.0, 1.0 + gusts * ( 0.45 * foamAlong( xz, crest.zw, 1.2 * high, time, 3.3 ) + 0.35 * foamAlong( xz, crest.zw, 5.0 * high, 0.35 * time, 9.3 ) ) );
-  float reach = 1.0 + 0.22 * gusts * foamAlong( xz, crest.zw, high, 1.3 * time, 21.7 );
-  float lens = r < 0.0 ? 1.0 - smoothstep( 0.0, ${(-FROM).toFixed(2)}, - r ) : pow( max( 0.0, 1.0 - r / reach ), 0.75 );
+  vec4 own = texelFetch( foamFront, ivec2( 3, row ), 0 );
+  float lump = foamLumps( xz, crest.zw * wave.y, max( 0.1, lumpSize * own.z ), lumpLife );
   vec4 pile = foamPileAt( xz );
   float have = dot( pile, vec4( 1.0 ) );
-  float lacks = mass.z / ${LENS} * gust * lens - have;
+  float lacks = foamWish( xz, crest.zw, r, mass.z, high, lump ) - have;
   if ( lacks <= 0.0 ) return;
 
   vec2 slope;
@@ -215,7 +254,7 @@ void fill( ivec2 slot ) {
   float pace = wave.y;
   nextPlace = vec4( xz.x, water.x + have * lies + 0.2 * size, xz.y, 0.0 );
   vec2 runs = crest.zw * pace * mix( forward.x, forward.y, c.x ) + vec2( crest.w, - crest.z ) * ( c.y - 0.5 ) * mass.w;
-  nextMove = vec4( runs.x, pace * ( flies ? mix( thrownUp.x, thrownUp.y, c.z ) : mix( up_.x, up_.y, c.z ) ), runs.y, kind + size );
+  nextMove = vec4( runs.x, pace * ( flies ? mix( thrownUp.x, thrownUp.y, clamp( 0.15 + 0.2 * c.z + 0.6 * lump, 0.0, 1.0 ) ) : mix( up_.x, up_.y, c.z ) ), runs.y, kind + size );
 }
 
 void main() {
@@ -263,7 +302,16 @@ void main() {
   vec3 mean = full > 0.001 ? rows.xyz / full : v;
 
   // Foam the front no longer drives drifts with the water, and is soon gone; what flies has its own time.
-  float age = place.w + step_ * ( kind > 2.5 ? 1.0 : mix( rolls * slope_ / 0.3, spent, ( 1.0 - drives ) * step( 0.01, sunk ) ) );
+  float ages = mix( rolls * slope_ / 0.3, spent, ( 1.0 - drives ) * step( 0.01, sunk ) );
+  float wide = max( 0.1, lumpSize * going.w ), lump = 0.0;
+  if ( drives > 0.01 && going.w > 0.01 && kind < 2.5 ) {
+    lump = foamLumps( place.xz, going.xy, wide, lumpLife );
+    // What lies there beyond what the front can carry there is left behind: else every spot keeps its highest moment, and all is level.
+    float have = dot( textureLod( foamPile, ( foamPileTile( level ) + cell ) / ( 2.0 * ${FOAM_PILE_CELLS}.0 ), 0.0 ), vec4( 1.0 ) );
+    float wish = foamWish( place.xz, normalize( going.xy + 1e-5 ), map.x / max( 1e-3, map.z ), map.y / map.w, going.w / 0.3, lump );
+    ages += drives * runsOff * clamp( have / max( wish, 0.02 ) - 1.2, 0.0, 2.0 );
+  }
+  float age = place.w + step_ * ( kind > 2.5 ? 1.0 : ages );
   // What the water leaves on the sand dries up in a moment.
   float bed = foamBedAt( place.xz );
   age += step_ * 5.0 * ( 1.0 - smoothstep( 0.005, 0.04, water.x - bed ) ) * step( place.y, bed + 2.0 * radius );
@@ -286,6 +334,12 @@ void main() {
   if ( drives > 0.01 && going.w > 0.01 ) {
     float size = max( 0.1, eddySize * going.w );
     whirl = vec3( 1.0, eddyUp, 1.0 ) * drives * eddy * going.z * eddies( place.xyz, 0.8 * going.xy, size, eddyLife * going.w / max( 0.1, going.z ) );
+    float by = 0.15 * wide;
+    // Drawn together at the water, it goes apart again at the top: a lump is a head, not a chimney.
+    float turns = clamp( ( heads - over * map.w / max( 0.02, map.y ) ) / 0.8, - 1.0, 1.0 );
+    whirl.xz += turns * drives * gather * going.z * wide / ( 2.0 * by ) * vec2(
+      foamLumps( place.xz + vec2( by, 0.0 ), going.xy, wide, lumpLife ) - foamLumps( place.xz - vec2( by, 0.0 ), going.xy, wide, lumpLife ),
+      foamLumps( place.xz + vec2( 0.0, by ), going.xy, wide, lumpLife ) - foamLumps( place.xz - vec2( 0.0, by ), going.xy, wide, lumpLife ) );
   }
   if ( drives * layered > 0.01 && close > 0.0 ) {
     // The front keeps the foam sheared: what lies on top of it runs ahead of the wave, what lies under it is held back.
@@ -361,7 +415,7 @@ export class FoamMotion {
       foamFree: { value: this.freeSum.texture }, step_: { value: FOAM_STEP }, tick: { value: 0 }, time: { value: 0 }, wind: { value: this.wind }, eye: { value: this.eye },
       forward: { value: new Vector2() }, up_: { value: new Vector2() }, thrownUp: { value: new Vector2() },
     };
-    for (const name of ['slope_', ...Object.keys(this.forces).filter((key) => key !== 'slope'), 'fillTime', 'thrown', 'gusts', 'least', 'leastFar', 'largest', 'most']) uniforms[name] = { value: 0 };
+    for (const name of ['slope_', ...Object.keys(this.forces).filter((key) => key !== 'slope'), 'fillTime', 'thrown', 'gusts', 'amount', 'lumps', 'runsOff', 'fingers', 'least', 'leastFar', 'largest', 'most']) uniforms[name] = { value: 0 };
     this.pass = new FoamPass(uniforms, MOTION_FRAGMENT);
     this.freePass = new FoamPass({ foamPlace: this.state.uniforms.foamPlace, tick: uniforms.tick }, FREE_FRAGMENT);
     this.freeSumPass = new FoamPass({ parts: { value: this.freeParts.texture } }, FREE_SUM_FRAGMENT);

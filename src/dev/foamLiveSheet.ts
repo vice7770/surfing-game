@@ -9,6 +9,7 @@ import {
 import { FOAM_PACKED, foamPilePars, foamWaterPars } from '../scene/foamLive/foamFill';
 import { FoamMotion, type FoamFilling, type FoamForces } from '../scene/foamLive/foamMotion';
 import { FOAM_LIVE_HEIGHT, FOAM_LIVE_PLACES, FOAM_LIVE_WIDTH, FOAM_STEP, foamPasses, foamPiecePars, foamTarget } from '../scene/foamLive/foamState';
+import { measureFoam, type FoamMeasure } from './foamMeasure';
 import { FOAM_WAVES, FoamWave, FoamWaveFront } from './foamLiveWave';
 
 const query = new URLSearchParams(location.search);
@@ -448,6 +449,22 @@ function time(lane = lanes[0], many = 100): Record<string, number> {
 const sheet = {
   lanes, renderer, draw, strip, measure, time,
   bands,
+  /** The look builder's own measure (`foamMeasure`), the middle of a look every half second, over 8 m of crest. */
+  look(seconds = 4): Record<string, string>[] {
+    return lanes.map((lane) => {
+      const { wave } = lane, all: FoamMeasure[] = [];
+      for (let n = 0; n < 2 * seconds; n += 1) {
+        for (let k = 0; k < 30; k += 1) lane.step();
+        const { place, move } = lane.read();
+        all.push(measureFoam(place, move, { from: -4, to: 4, z: () => wave.crest, water: (_, z) => bilinear(wave, z) }));
+      }
+      const mid = (of: (m: FoamMeasure) => number, digits = 1) => median(all.map(of)).toFixed(digits);
+      return {
+        pieces: mid((m) => m.pieces, 0), across: [0, 1, 2].map((k) => mid((m) => 100 * m.across[k])).join('/'), foam: mid((m) => m.foam, 2), stands: [0, 1].map((k) => mid((m) => m.stands[k], 0)).join('/'),
+        fills: mid((m) => (10000 * m.deep) / m.stands[0], 0), top: [0, 1, 2, 3].map((k) => mid((m) => m.top[k])).join('/'), toe: [0, 1, 2, 3].map((k) => mid((m) => m.toe[k], 0)).join('/'), hollows: mid((m) => 100 * m.hollows),
+      };
+    });
+  },
   run(steps: number): void { for (let s = 0; s < steps; s += 1) for (const lane of lanes) lane.step(); },
   /** Change numbers of the forces and the births, of one lane or of all. */
   set(change: Partial<FoamForces> & Partial<FoamFilling> & { push?: number; hold?: number; cell?: number }, only?: number): void {
@@ -456,6 +473,7 @@ const sheet = {
       for (const [name, value] of Object.entries(change)) {
         if (name === 'push') lane.motion.pile.stiff.x = value as number;
         else if (name === 'hold') lane.motion.pile.stiff.y = value as number;
+        else if (name === 'full') lane.motion.pile.stiff.w = value as number;
         else if (name === 'cell') lane.motion.pile.cell = value as number;
         else Object.assign(name in lane.motion.forces ? lane.motion.forces : lane.motion.filling, { [name]: value });
       }
