@@ -3282,6 +3282,29 @@ describe('PhysicalMode', () => {
     expect(mode.config?.spot).toBe('point');
   });
 
+  it("turns the surfer's new movements off and on at once with their row, and never on without `?bodyMoves=clips`", () => {
+    try {
+      vi.stubGlobal('location', { search: '?rider=new&bodyMoves=clips' });
+      const mode = new PhysicalMode(new Scene());
+      expect(RIG_SWITCHES.bodyMoves).toBe('clips');
+      mode.setBodyMoves(false);
+      expect(RIG_SWITCHES.bodyMoves).toBeUndefined();
+      mode.setBodyMoves(true);
+      expect(RIG_SWITCHES.bodyMoves).toBe('clips');
+      vi.stubGlobal('location', { search: '?rider=new' });
+      const without = new PhysicalMode(new Scene());
+      without.setBodyMoves(true);
+      expect(RIG_SWITCHES.bodyMoves).toBeUndefined();
+      // The page hands the row over as it starts and at every change of the settings.
+      const page = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
+      expect(page).toContain('\ngame.setBodyMoves(settings.value.gameplay.bodyMoves);');
+      expect(page).toContain('\n    game.setBodyMoves(value.gameplay.bodyMoves);');
+    } finally {
+      vi.unstubAllGlobals();
+      Object.assign(RIG_SWITCHES, { bodyMoves: undefined, twistHips: undefined });
+    }
+  });
+
   // The reviewer's catch on PR #431's study branch: `RIG_SWITCHES` is a module-level global that every rig on the
   // page reads each frame, and the drawn-trunk flag used to be written where the config is computed - after the GPU
   // await and BEFORE the supersession guard. A start abandoned while asking for the tier could therefore reach in and

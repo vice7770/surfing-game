@@ -55,6 +55,16 @@ describe('settingsModel', () => {
     expect(applyRow(defaultSettings(), 'slowBoard', false)).toEqual({ tab: 'gameplay', patch: { slowBoard: false } });
   });
 
+  // `?bodyMoves=clips`: the surfer's new movements on or off, for whoever has the switch in the address.
+  it("offers the surfer's new movements under the slow board only with their switch, on by default", () => {
+    expect(settingsModel('gameplay', defaultSettings(), { ...context, slowBoard: true }).some((r) => r.id === 'bodyMoves')).toBe(false);
+    const rows = settingsModel('gameplay', defaultSettings(), { ...context, slowBoard: true, bodyMoves: true });
+    const index = rows.findIndex((r) => r.id === 'bodyMoves');
+    expect(rows[index - 1].id).toBe('slowBoard');
+    expect(rows[index]).toMatchObject({ kind: 'toggle', label: 'Move like a real surfer', value: true });
+    expect(applyRow(defaultSettings(), 'bodyMoves', false)).toEqual({ tab: 'gameplay', patch: { bodyMoves: false } });
+  });
+
   // P9: a WSL-style score, only if the player wants it.
   it('offers scoring rides, off by default', () => {
     const row = settingsModel('gameplay', defaultSettings(), context).find((r) => r.id === 'scoreRides');

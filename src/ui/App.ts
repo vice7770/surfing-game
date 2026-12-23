@@ -59,6 +59,7 @@ import { createSurferCard } from './SurferCard';
 import { SurferPreview } from '../scene/character/SurferPreview';
 import { oncePerFlight } from './oncePerFlight';
 import { backFootSwitch, slowBoardSwitch, webGpuAvailable } from '../game/PhysicalMode';
+import { bodyMovesSwitch } from '../scene/rig/stanceBlend';
 import { onlineUrl } from '../net/NetClient';
 import { OnlineController, type OnlineIntent } from '../net/OnlineController';
 import type { OnlinePhase } from '../game/OnlinePlay';
@@ -322,6 +323,7 @@ export class App {
       `canvas ${canvas?.width ?? 0}×${canvas?.height ?? 0}`,
       `graphics ${JSON.stringify(graphics)}`,
       ...(slowBoardSwitch().slowBoard ? [`slow board ${gameplay.slowBoard ? 'on' : 'off'}`] : []),
+      ...(bodyMovesSwitch(window.location.search, DEV_TOOLS).bodyMoves ? [`body moves ${gameplay.bodyMoves ? 'on' : 'off'}`] : []),
     ].join(' · ');
   }
 
@@ -566,7 +568,7 @@ export class App {
     if (id === 'settings') {
       const screen = createSettingsScreen({
         store: this.settings,
-        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, frontPump: ['on', 'legs'].includes(devParam('frontPump')?.trim().toLowerCase() ?? ''), backFoot: backFootSwitch().backFoot !== undefined, slowBoard: slowBoardSwitch().slowBoard !== undefined }),
+        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, frontPump: ['on', 'legs'].includes(devParam('frontPump')?.trim().toLowerCase() ?? ''), backFoot: backFootSwitch().backFoot !== undefined, slowBoard: slowBoardSwitch().slowBoard !== undefined, bodyMoves: bodyMovesSwitch(window.location.search, DEV_TOOLS).bodyMoves !== undefined }),
         onSteamConnect: () => void this.steam?.request(),
         ...(this.steam ? { external: (listener: () => void) => this.steam!.onChange(listener) } : {}),
         onBack: () => this.back(),

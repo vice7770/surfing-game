@@ -861,6 +861,11 @@ class SurfGame {
     this.physicalMode.slowBoard = on;
   }
 
+  /** Settings: the surfer's new movements on or off, drawn at once. Nothing without `?bodyMoves=clips`. */
+  setBodyMoves(on: boolean): void {
+    this.physicalMode.setBodyMoves(on);
+  }
+
   setPaused(paused: boolean): void {
     if (paused !== this.paused) this.stillFrame.reset();
     this.paused = paused;
@@ -1769,6 +1774,7 @@ game.setNameTags(settings.value.gameplay.nameTags);
 game.setPocketReflex(settings.value.gameplay.pocketReflex);
 game.setStance(settings.value.gameplay.stance);
 game.setSlowBoard(settings.value.gameplay.slowBoard);
+game.setBodyMoves(settings.value.gameplay.bodyMoves);
 settings.subscribe((value, change) => {
   if (change === 'graphics' || change === 'detected') applyGraphics();
   if (change === 'surfer') game.setSurfer(value.surfer);
@@ -1777,6 +1783,7 @@ settings.subscribe((value, change) => {
     game.setPocketReflex(value.gameplay.pocketReflex);
     game.setStance(value.gameplay.stance);
     game.setSlowBoard(value.gameplay.slowBoard);
+    game.setBodyMoves(value.gameplay.bodyMoves);
   }
 });
 // C1: the 2026 Steam Controller over WebHID, offered to every pad reader as one more standard pad.

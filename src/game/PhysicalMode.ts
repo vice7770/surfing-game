@@ -2620,7 +2620,7 @@ export class PhysicalMode {
     // `?snapArms=old`: Snap's arms drawn as before snap-carve (`RIG_SWITCHES`, every rider this page draws).
     RIG_SWITCHES.snapArms = snapArmsSwitch().snapArms;
     // `?bodyMoves=clips`: the player's drawn upper body moves as the surfers in the owner's clips do (drawn only).
-    RIG_SWITCHES.bodyMoves = bodyMovesSwitch(globalThis.location?.search ?? '', DEV_TOOLS).bodyMoves;
+    this.setBodyMoves(true);
     // `?turnTrunk=lean`, `?turnLead=on`, `?cutbackHand=back`, or `?turnBody=on` for all three: the turning body (drawn only;
     // every rider this page draws, another player's without the stick's lead: their stick is not on the wire).
     Object.assign(RIG_SWITCHES, { turnTrunk: undefined, turnLead: undefined, cutbackHand: undefined }, turnBodySwitches(globalThis.location?.search ?? '', DEV_TOOLS));
@@ -2631,6 +2631,11 @@ export class PhysicalMode {
     this.leash.object.visible = false;
     this.board.visible = false;
     this.surfer.group.visible = false;
+  }
+
+  /** The row in the settings for the surfer's new movements, from the next picture; nothing without `?bodyMoves=clips`. */
+  setBodyMoves(on: boolean): void {
+    RIG_SWITCHES.bodyMoves = on ? bodyMovesSwitch(globalThis.location?.search ?? '', DEV_TOOLS).bodyMoves : undefined;
   }
 
   /** Rides as the player's surfer (G7 Part B): a new body loads, it is dressed, and the board is built in its design. */

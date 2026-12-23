@@ -222,6 +222,15 @@ describe('SettingsStore', () => {
     expect(saved({ slowBoard: 'off' })).toBe(true);
   });
 
+  // `?bodyMoves=clips`: its row in Settings > Gameplay, on by default and for a save from before it.
+  it("keeps the surfer's new movements on by default, and reads a saved choice back", () => {
+    expect(defaultSettings().gameplay.bodyMoves).toBe(true);
+    const saved = (gameplay: object) => new SettingsStore(memory({ [SETTINGS_KEY]: JSON.stringify({ gameplay }) })).value.gameplay.bodyMoves;
+    expect(saved({ bodyMoves: false })).toBe(false);
+    expect(saved({ slowBoard: false })).toBe(true);
+    expect(saved({ bodyMoves: 'off' })).toBe(true);
+  });
+
   it('starts from the defaults with nothing stored, or with something that is not JSON', () => {
     expect(new SettingsStore(memory()).value).toEqual(defaultSettings());
     expect(new SettingsStore(memory({ [SETTINGS_KEY]: '{oops' })).value).toEqual(defaultSettings());

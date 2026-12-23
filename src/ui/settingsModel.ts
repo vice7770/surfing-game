@@ -29,6 +29,8 @@ export interface SettingsContext {
   backFoot?: boolean;
   /** `?slowBoard=square`: the row that turns the slow-board cure on or off is shown; without the switch there is nothing to turn on and it is not listed. */
   slowBoard?: boolean;
+  /** `?bodyMoves=clips`: the row that turns the surfer's new movements on or off is shown; without the switch it is not listed. */
+  bodyMoves?: boolean;
 }
 
 const options = (prefix: string, values: readonly string[]): Option[] =>
@@ -128,6 +130,7 @@ export function settingsModel(tab: SettingsTab, settings: GameSettings, context:
       { kind: 'choice', id: 'pocketReflex', label: t('settings.pocketReflex'), value: g.pocketReflex, options: options('settings.pocketReflex', ['practice', 'always', 'never']) },
       { kind: 'choice', id: 'stance', label: t('settings.stance'), value: g.stance, options: options('settings.stance', ['regular', 'goofy']) },
       ...(context.slowBoard ? [{ kind: 'toggle' as const, id: 'slowBoard', label: t('settings.slowBoard'), value: g.slowBoard }] : []),
+      ...(context.bodyMoves ? [{ kind: 'toggle' as const, id: 'bodyMoves', label: t('settings.bodyMoves'), value: g.bodyMoves }] : []),
       { kind: 'toggle', id: 'scoreRides', label: t('settings.scoreRides'), value: g.scoreRides },
       { kind: 'toggle', id: 'nameTags', label: t('settings.nameTags'), value: g.nameTags },
       { kind: 'toggle', id: 'stanceReadout', label: t('settings.stanceReadout'), value: g.stanceReadout },
@@ -155,7 +158,7 @@ export function settingsModel(tab: SettingsTab, settings: GameSettings, context:
   ];
 }
 
-const GAMEPLAY = new Set(['units', 'surfScale', 'defaultCamera', 'touchControls', 'balanceMeter', 'breathMeter', 'pocketReflex', 'stance', 'slowBoard', 'scoreRides', 'nameTags', 'stanceReadout', 'showTelemetry']);
+const GAMEPLAY = new Set(['units', 'surfScale', 'defaultCamera', 'touchControls', 'balanceMeter', 'breathMeter', 'pocketReflex', 'stance', 'slowBoard', 'bodyMoves', 'scoreRides', 'nameTags', 'stanceReadout', 'showTelemetry']);
 const ACCESSIBILITY = new Set(['reducedMotion', 'uiScale', 'highContrastHud', 'monoAudio']);
 const AUDIO = new Set(['master', 'sea', 'board', 'ui', 'muteInBackground']);
 const CONTROLS = new Set(['handedness', 'trimStick', 'stickResponse', 'deadzoneSteam', 'deadzoneGamepad']);

@@ -3,12 +3,13 @@ import { defaultSettings } from '../game/Settings';
 import { App } from './App';
 
 /** The performance log's note, as an App with these settings writes it at this address. */
-function note(search: string, slowBoard: boolean): string {
+function note(search: string, slowBoard: boolean, bodyMoves = true): string {
   vi.stubGlobal('location', { search });
   vi.stubGlobal('window', { location: { search }, innerWidth: 1600, innerHeight: 900, devicePixelRatio: 2 });
   vi.stubGlobal('document', { querySelector: () => null });
   const value = defaultSettings();
   value.gameplay.slowBoard = slowBoard;
+  value.gameplay.bodyMoves = bodyMoves;
   return (App.prototype as unknown as { perfNote(): string }).perfNote.call({ settings: { value } });
 }
 
@@ -19,5 +20,11 @@ describe("the performance log's note", () => {
     expect(note('?rider=new&slowBoard=square', true)).toContain(' · slow board on');
     expect(note('?rider=new&slowBoard=square', false)).toContain(' · slow board off');
     expect(note('?rider=new', true)).not.toContain('slow board');
+  });
+
+  it("says what the row of the surfer's new movements is set to, only with its switch in the address", () => {
+    expect(note('?rider=new&bodyMoves=clips', true, true)).toContain(' · body moves on');
+    expect(note('?rider=new&bodyMoves=clips', true, false)).toContain(' · body moves off');
+    expect(note('?rider=new', true, true)).not.toContain('body moves');
   });
 });

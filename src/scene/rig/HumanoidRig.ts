@@ -2316,11 +2316,16 @@ export class HumanoidRig {
   /**
    * `?bodyMoves=clips`: standing, the hands' own poses and their fingers (`SurferHand`) over the hands as drawn before, coming in
    * after the landing and going out in a fall over `CLIPS.hand.in` s. After the smoothing layer (`PosedBody.update`): a hand
-   * follows its forearm as drawn. A hand on the tube's rail stays the rig's own.
+   * follows its forearm as drawn. A hand on the tube's rail stays the rig's own. The switch turned off in a ride (its row in
+   * the settings), they go out as in a fall, and turned on, come in as after the landing.
    */
   drawHands(state: RiderVisualState): void {
-    if (RIG_SWITCHES.bodyMoves !== 'clips') return;
-    for (const side of SIDES) this.drawHand(state, side);
+    for (const side of SIDES) {
+      if (RIG_SWITCHES.bodyMoves !== 'clips' && this.handShare[side] === 0) {
+        this.handClock[side] = state.clock;
+        this.hands[side].reset();
+      } else this.drawHand(state, side);
+    }
   }
 
   private drawHand(state: RiderVisualState, side: Side): void {
