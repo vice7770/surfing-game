@@ -12,10 +12,10 @@ const url = (arm) => `${page}/?${address}${arm === 'off' ? '' : `&foamEngine=on$
 // Before a crest, metres from it (along the beach, up, toward the beach): the films' place at 8 m, and one where foam fills the picture.
 const views = { close: { at: [-8, 1.7, 7.3], to: [-1, 0.7, 1.5], fov: 45 }, full: { at: [-1.5, 1.7, 5], to: [0, 1, -1], fov: 60 } };
 // What is looked at, one after the other, in the sea's own seconds; the first `settle` of each are not counted.
-const settle = 4; // The set of this sea: crests all the way from 281 to 388 s, then a lull.
-const parts = [{ name: 'ride', from: 280, to: 311 }, { name: 'close', from: 311, to: 341, view: views.close }, { name: 'full', from: 341, to: 366, view: views.full }];
+// One crest after the other of this sea's set, 281 to 367 s; each part ends while its crest still stands.
+const parts = [{ name: 'ride', from: 280, to: 311, settle: 4 }, { name: 'close', from: 311, to: 339, settle: 4, view: views.close }, { name: 'full', from: 342, to: 356, settle: 3, view: views.full }];
 // The same on a Retina screen, where High draws 1.75 times as dense: 2240 x 1260.
-const dense = { name: 'dense', from: 366, to: 380, view: views.full, density: 2 };
+const dense = { name: 'dense', from: 358, to: 367, settle: 3.5, view: views.full, density: 2 };
 // DRY=1: a few seconds of each, only to see that everything runs; its numbers say nothing.
 if (process.env.DRY) [...parts, dense].forEach((part, n) => { part.from = 280 + 7 * n; part.to = part.from + 7; });
 const src = readFileSync(`${here}../../../../scripts/browser/fps-survey.mjs`, 'utf8'), a = src.indexOf('const INSTRUMENT = `') + 19, b = src.indexOf('})();`;', a) + 6;
@@ -88,16 +88,18 @@ async function measure(arm, round) {
     for (const part of [...parts, dense]) {
       await p.until(`${sea}>=${part.from}`, 90000);
       if (part.view) await p.js(`window.__ride=null; window.__eye={view:${JSON.stringify(part.view)},path:${JSON.stringify(plan.path)}}`);
-      if (part.density) await p.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: part.density, mobile: false });
-      if (what === 'look') { for (const at of part.density ? [8] : [8, 16, 24]) { await p.until(`${sea}>=${part.from + at}`, 90000); await shot(p, `look-${arm}-${part.name}-${at}`); console.log(arm, part.name, at, JSON.stringify(await p.js(look)), JSON.stringify(await p.js(`(()=>{const d=breaklineDiagnostics,f=d.mode.liveFoam; if(!f) return null; const c=f.count(d.renderer), e=d.mode.camera.camera.position; return {alive:c.alive,far:c.far,foam:c.foam,asked:c.asked,by:c.byDistance,eye:[e.x,e.y,e.z].map((v)=>+v.toFixed(1))}})()`))); } continue; }
-      await p.until(`${sea}>=${part.from + settle}`, 90000);
+      if (part.density) await p.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: part.density, mobile: false }).then(() => p.js(`breaklineDiagnostics.renderer.setPixelRatio(1.75)`)); // as the page's own `resize` does
+      if (what === 'look') { for (const at of part.density ? [4, 8] : part.name === 'full' ? [4, 8, 13] : [8, 16, 24]) { await p.until(`${sea}>=${part.from + at}`, 90000); await shot(p, `look-${arm}-${part.name}-${at}`); console.log(arm, part.name, at, JSON.stringify(await p.js(look)), JSON.stringify(await p.js(`(()=>{const d=breaklineDiagnostics,f=d.mode.liveFoam; if(!f) return null; const c=f.count(d.renderer), e=d.mode.camera.camera.position; return {alive:c.alive,far:c.far,foam:c.foam,asked:c.asked,by:c.byDistance,eye:[e.x,e.y,e.z].map((v)=>+v.toFixed(1))}})()`))); } continue; }
+      await p.until(`${sea}>=${part.from + part.settle}`, 90000);
       const start = await p.js(look), load = loadavg()[0]; await p.js('__own.rows.length=0; __perf.startSample()');
       const seen = [], end = Date.now() + (part.to - part.from) * 2000; let last = start;
       while (last.sea < part.to && Date.now() < end) { await wait(Math.min(1000, Math.max(50, (part.to - last.sea) * 900))); last = await p.js(look); seen.push(last); }
       const r = await p.js(`(()=>{__perf.sampling=false; return {frames:__perf.frames,own:__own.rows.slice(),snaps:__perf.snapshots,rode:__rode}})()`); await wait(300); r.gpu = await p.js('__perf.gpu.slice()');
+      // Counted after the clock has stopped: reading the pieces back is slow.
+      const alive = await p.js('(()=>{const d=breaklineDiagnostics,f=d.mode.liveFoam; return f?f.count(d.renderer).alive:0})()');
       const drawn = r.frames.filter((f) => f[1] > 0), wall = r.frames.reduce((s, f) => s + f[0], 0) / 1000, gaps = []; let g = 0, had = false; for (const f of r.frames) { g += f[0]; if (f[1] > 0) { if (had) gaps.push(g); had = true; g = 0; } }
       const s = r.snaps, span = s.length > 1 ? (s.at(-1).wall - s[0].wall) / 1000 : 0, pipe = (p_) => q(s.map((v) => v.pipeline?.total).filter(Number.isFinite), p_);
-      const row = { round, arm, part: part.name, seaFrom: start.sea, seaTo: last.sea, gpu50: q(r.gpu, .5), gpu95: q(r.gpu, .95), gpu99: q(r.gpu, .99), gpuN: r.gpu.length, page50: q(drawn.map((f) => f[2]), .5), page95: q(drawn.map((f) => f[2]), .95), own50: q(r.own.map((v) => v[2]), .5), own95: q(r.own.map((v) => v[2]), .95), gap50: q(gaps, .5), gap99: q(gaps, .99), fps: +(drawn.length / wall).toFixed(1), gap95: q(gaps, .95), gapMax: q(gaps, 1), pictures: gaps.length, late: +(100 * gaps.filter((v) => v > 18).length / Math.max(1, gaps.length)).toFixed(2), gpuOver: +(100 * r.gpu.filter((v) => v > 16.7).length / Math.max(1, r.gpu.length)).toFixed(2), seaPace: span ? +((s.at(-1).sea - s[0].sea) / span).toFixed(3) : null, step50: pipe(.5), step95: pipe(.95), draws: q(drawn.map((f) => f[1]), .5), tris: q(drawn.map((f) => f[3]), .5), canvas: [...new Set(seen.map((v) => v.canvas))].join(), compute: start.compute, fronts: q(seen.map((v) => v.fronts), .5), slope: last.slope, rides: r.rode.length, load: +load.toFixed(1), errors: p.errors.length };
+      const row = { round, arm, part: part.name, seaFrom: start.sea, seaTo: last.sea, gpu50: q(r.gpu, .5), gpu95: q(r.gpu, .95), gpu99: q(r.gpu, .99), gpuN: r.gpu.length, page50: q(drawn.map((f) => f[2]), .5), page95: q(drawn.map((f) => f[2]), .95), own50: q(r.own.map((v) => v[2]), .5), own95: q(r.own.map((v) => v[2]), .95), gap50: q(gaps, .5), gap99: q(gaps, .99), fps: +(drawn.length / wall).toFixed(1), gap95: q(gaps, .95), gapMax: q(gaps, 1), pictures: gaps.length, late: +(100 * gaps.filter((v) => v > 18).length / Math.max(1, gaps.length)).toFixed(2), gpuOver: +(100 * r.gpu.filter((v) => v > 16.7).length / Math.max(1, r.gpu.length)).toFixed(2), seaPace: span ? +((s.at(-1).sea - s[0].sea) / span).toFixed(3) : null, step50: pipe(.5), step95: pipe(.95), draws: q(drawn.map((f) => f[1]), .5), tris: q(drawn.map((f) => f[3]), .5), canvas: [...new Set(seen.map((v) => v.canvas))].join(), compute: start.compute, fronts: q(seen.map((v) => v.fronts), .5), slope: last.slope, alive, rides: r.rode.length, load: +load.toFixed(1), errors: p.errors.length };
       row.gpuRows = await p.js('__perf.gpuRows.filter((r)=>r.sea).map((r)=>[r.sea,+r.ms.toFixed(2)])'); row.gapRows = r.own.filter((v) => v[1] > 18).map((v) => v.slice(0, 2));
       rows.push(row); const { gpuRows: _, gapRows: __, ...short } = row; console.log(JSON.stringify(short)); if (p.errors.length) console.log('  errors', p.errors.slice(0, 2));
     }

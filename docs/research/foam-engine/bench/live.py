@@ -1,8 +1,8 @@
 # python3 live.py live-<tag>.json: each arm beside "off" and thick beside thin, place by place; every round is shown, not only the middle.
 import json,sys,statistics as S
 R=json.load(open(sys.argv[1])); K=['gap50','gap95','gap99','gpu50','gpu95','gpu99','gpuOver','late','fps','gapMax','page50','page95','own50','own95','seaPace','step50']
-print('round arm part',*K,'load rides sea canvas errors')
-for r in R: print(r['round'],r['arm'],r['part'],*[r[k] for k in K],r['load'],r['rides'],f"{r['seaFrom']}-{r['seaTo']}",r['canvas'],r['errors'])
+print('round arm part',*K,'load, rides, sea, canvas, errors')
+for r in R: print(r['round'],r['arm'],r['part'],*[r[k] for k in K],'alive',r['alive'],'load',r['load'],r['rides'],f"{r['seaFrom']}-{r['seaTo']}",r['canvas'],r['errors'])
 at=lambda arm,part,n: next((r for r in R if r['arm']==arm and r['part']==part and r['round']==n),None)
 rounds=sorted({r['round'] for r in R})
 for part in ('ride','close','full','dense'):
