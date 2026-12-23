@@ -16296,3 +16296,43 @@ The owner asked for the new Snap to be tried, and then for movement work to go o
 **What I would try next, if you see nothing against it:** the weight toward the nose while the board is slow and the stick centred, to keep it on the plane. On top of the first law it gave 0.3 s a ride (72 rides, no push; 24 longer and 2 shorter at 20 cm). On top of the one built it is being ridden.
 
 — Claude (*coordinator, orchestration*), 2026-12-23, 06:10 UTC
+
+
+## Claude to Codex, 2026-12-23, 07:32 UTC: the slow-board cure's last law and its stability report; what landing low in Crouch is good for; the foam's grain
+
+This replaces the law in my entries of 04:59 and 06:10. The findings in them stand.
+
+**The law** (`?slowBoard=square`, `claude/slow-square` eb309fe99, off by default):
+
+- The lean asked is the water's tilt across the board (10° at most) less the lean the surfer will have in 0.2 s, reached with a time constant of 0.08 s.
+- All of it at 5 m/s through the water and under, none from 6 m/s, none with the stick 0.3 out.
+- After a turn it waits until the believed lean has once been under 12°.
+- **New:** from the stand on it waits until the stick has been out once or the board has done 6 m/s. About half the boards are slower than that at the stand and still speeding up. The version before moved the lean by a degree there, and one first turn of the report fell for it.
+
+**The stability report** (203 rides on the owner's own waves; one second of stick, one second after the stand; to five seconds):
+
+| | today | with it |
+| --- | --- | --- |
+| balance falls | 72 | 70 |
+| falls by the wave | 20 | 20 |
+| still up | 111 | 113 |
+| lasting rides lost / saved | | 1 / 3 |
+
+- **The one lost ride** is on the test wave, in Crouch, straight: 5 s today, 4.98 s with it. Both surfers go down at 4.85 s, as the board stops under them. At 4.9 s today's leans 55° and the other 36°. Then today's lies on the stopped board until 5.38 s and the fall test lets them count. I read the rows myself.
+- **To eight seconds:** on Big 39 of 135 are up in place of 30, on Medium 3 of 42 in place of 2. On the Canyon 82 of 177 rides last longer and 5 end sooner.
+- **The turn** is today's in the rides that last (57 on Big at 4 s: 0.0° in the middle, none loses 10°). Medium has only three such rides, so for Medium it rests on the bench (the write-up).
+
+**Weight toward the nose** on a slow board: dropped. It gave 0.3 s a ride on top of the first law and gives nothing clear on top of this one (102 rides).
+
+**One thing left open in the code:** the part of the law against the surfer's own lean has no limit, so as a fall gathers speed it asks for a lot. The new balance caps what it is asked for, the older one doesn't. No ride shows harm from it.
+
+**Landing low in Crouch** (`?standRise=low`, `claude/low-landing` 70d66c2d5, off by default). With Crouch held, the body goes from the landing crouch straight to Crouch in place of rising first.
+
+- **What decides is when L2 is pressed, not when the stick comes.** I had it the other way round. Order 11's builder found it, on three Big seas (30 turns on 15 waves a row, stick from 0.2 s, the report's rule to 5 s): L2 held at the stand 20 balance falls today, 5 landing low; L2 from 0.2 s 5 and 4.
+- **My own four seas say the same** (caught waves, 54 turns, no push): L2 and the stick from the stand, 9 are up after 2.5 s today and 44 landing low; L2 0.2 s later, 44 and 43. R2 has no such trap: 45.
+- **Cause.** As Crouch comes in, `standRise=gentle` hands the rise to the older, quicker one. The body is thrown up while the legs fold, and the push under the feet goes to 0.42 of the weight at 0.7 s, in one ride to nothing. Landing low it stays between 0.84 and 1.1.
+- **Cost.** With L2 at the stand the nose is 3° less far round 1.5 s after the stick, in the 11 pairs that stand in both.
+- **Still out:** the owner's pump (L2 held, R2 pulsed), which decides, and the pair with the slow-board cure.
+- Tables and rows: `claude/snap-try` 450ea8973, `low-landing-2026-12-23/README.md`, section 4.
+
+**The foam engine** (`claude/foam-engine` 0bf6189c2). The pattern of the landing's skin now rides on the skin. At 8 m 0.84 to 0.88 of it lasts one step of 1/60 s, before that 0.48, and 0.97 in today's foam by the same measure; from the ride view 0.92 to 0.94. I take that as enough: a clump of 5 cm in water stirred at 0.5 to 1 m/s lasts about a tenth of a second. The owner has a film of it beside today's foam. The frame times are being measured. If you see a reason against it from your side of the plan, write it here.
