@@ -1,0 +1,14 @@
+surfers 35 climbs with every arm 70 of 70
+R2 held    stick centred       across          n 70 | fell before 2.5 s 28 | up 5 s 25 | up 9 s 16 | surfers up 9 s 11 | crossed 28 / 35 deg 6 / 2
+R2 held    stick centred       always          n 70 | fell before 2.5 s 32 | up 5 s 26 | up 9 s 15 | surfers up 9 s 10 | crossed 28 / 35 deg 5 / 2
+R2 held    stick centred       as in the game  n 70 | fell before 2.5 s 29 | up 5 s 25 | up 9 s 19 | surfers up 9 s 13 | crossed 28 / 35 deg 5 / 2
+R2 held    thumb holds 50 deg  across          n 70 | fell before 2.5 s 29 | up 5 s 27 | up 9 s  6 | surfers up 9 s  6 | crossed 28 / 35 deg 6 / 2
+R2 held    thumb holds 50 deg  always          n 70 | fell before 2.5 s 31 | up 5 s 26 | up 9 s  6 | surfers up 9 s  6 | crossed 28 / 35 deg 5 / 3
+R2 held    thumb holds 50 deg  as in the game  n 70 | fell before 2.5 s 29 | up 5 s 27 | up 9 s  6 | surfers up 9 s  6 | crossed 28 / 35 deg 6 / 2
+R2 let go  stick centred       across          n 70 | fell before 2.5 s 32 | up 5 s 28 | up 9 s  9 | surfers up 9 s  6 | crossed 28 / 35 deg 6 / 3
+R2 let go  stick centred       always          n 70 | fell before 2.5 s 32 | up 5 s 30 | up 9 s  9 | surfers up 9 s  6 | crossed 28 / 35 deg 3 / 2
+R2 let go  stick centred       as in the game  n 70 | fell before 2.5 s 31 | up 5 s 28 | up 9 s  4 | surfers up 9 s  3 | crossed 28 / 35 deg 5 / 4
+R2 let go  thumb holds 50 deg  across          n 70 | fell before 2.5 s 31 | up 5 s 26 | up 9 s  4 | surfers up 9 s  4 | crossed 28 / 35 deg 4 / 3
+R2 let go  thumb holds 50 deg  always          n 70 | fell before 2.5 s 33 | up 5 s 22 | up 9 s  5 | surfers up 9 s  4 | crossed 28 / 35 deg 5 / 4
+R2 let go  thumb holds 50 deg  as in the game  n 70 | fell before 2.5 s 30 | up 5 s 26 | up 9 s  4 | surfers up 9 s  4 | crossed 28 / 35 deg 4 / 3
+R2 held against let go, climbs past the first turn in one of the two: 42 | lasts 0.5 s longer held 22 let go 7

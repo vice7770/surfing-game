@@ -1,0 +1,5 @@
+R2: 70 matched rides
+   now                        up 1.5 s  50  2.5 s  46  4 s  37  5.9 s  27 | nose 1.0 s after the stick   15, 1.5 s   31 | lean  35, roll  26 | feet  105 mm out | speed 10.4
+   hand half                  up 1.5 s  50  2.5 s  45  4 s  36  5.9 s  26 | nose 1.0 s after the stick   15, 1.5 s   31 | lean  34, roll  26 | feet  105 mm out | speed 10.4
+   hand holds                 up 1.5 s  49  2.5 s  45  4 s  36  5.9 s  27 | nose 1.0 s after the stick   15, 1.5 s   31 | lean  34, roll  26 | feet  105 mm out | speed 10.4
+   hand holds, lean less when fast up 1.5 s  52  2.5 s  49  4 s  43  5.9 s  28 | nose 1.0 s after the stick   14, 1.5 s   25 | lean  31, roll  22 | feet   99 mm out | speed 10.5

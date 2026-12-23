@@ -1,0 +1,18 @@
+R2: 54 matched rides
+   now                        up 1.5 s  40  2.5 s  37  4 s  32  5.9 s  25 | nose 1.0 s after the stick   14, 1.5 s   31 | lean  33, roll  24 | feet  106 mm out | speed 10.4
+   rounded rail               up 1.5 s  46  2.5 s  37  4 s  29  5.9 s  27 | nose 1.0 s after the stick   24, 1.5 s   37 | lean  38, roll  37 | feet  107 mm out | speed  9.9
+   rounded rail, no suction   up 1.5 s  44  2.5 s  36  4 s  29  5.9 s  27 | nose 1.0 s after the stick   23, 1.5 s   37 | lean  39, roll  37 | feet  107 mm out | speed  9.9
+   sole 15                    up 1.5 s  50  2.5 s  48  4 s  43  5.9 s  32 | nose 1.0 s after the stick   14, 1.5 s   26 | lean  33, roll  23 | feet  108 mm out | speed 10.8
+   sole 15, quicker           up 1.5 s  50  2.5 s  48  4 s  43  5.9 s  33 | nose 1.0 s after the stick   15, 1.5 s   29 | lean  35, roll  25 | feet  110 mm out | speed 10.7
+straight: 27 matched rides
+   now                        up 1.5 s  24  2.5 s  24  4 s  24  5.9 s  23 | nose 1.0 s after the stick    3, 1.5 s    3 | lean   0, roll   1 | feet  126 mm out | speed 11.3
+   rounded rail               up 1.5 s  25  2.5 s  24  4 s  24  5.9 s  22 | nose 1.0 s after the stick    3, 1.5 s    3 | lean   1, roll   1 | feet  126 mm out | speed 11.3
+   rounded rail, no suction   up 1.5 s  24  2.5 s  24  4 s  24  5.9 s  22 | nose 1.0 s after the stick    3, 1.5 s    3 | lean   1, roll   1 | feet  129 mm out | speed 11.3
+   sole 15                    up 1.5 s  25  2.5 s  24  4 s  24  5.9 s  23 | nose 1.0 s after the stick    3, 1.5 s    3 | lean   0, roll   1 | feet  121 mm out | speed 11.3
+   sole 15, quicker           up 1.5 s  25  2.5 s  24  4 s  24  5.9 s  23 | nose 1.0 s after the stick    3, 1.5 s    3 | lean   0, roll   1 | feet  121 mm out | speed 11.3
+tall: 54 matched rides
+   now                        up 1.5 s  47  2.5 s  41  4 s  39  5.9 s  23 | nose 1.0 s after the stick   11, 1.5 s   22 | lean  25, roll  21 | feet   99 mm out | speed 10.8
+   rounded rail               up 1.5 s  29  2.5 s  22  4 s  16  5.9 s   7 | nose 1.0 s after the stick   18, 1.5 s   28 | lean  28, roll  27 | feet  101 mm out | speed 10.2
+   rounded rail, no suction   up 1.5 s  29  2.5 s  21  4 s  16  5.9 s   7 | nose 1.0 s after the stick   18, 1.5 s   30 | lean  27, roll  26 | feet  103 mm out | speed 10.2
+   sole 15                    up 1.5 s  48  2.5 s  47  4 s  45  5.9 s  28 | nose 1.0 s after the stick   11, 1.5 s   21 | lean  24, roll  20 | feet  100 mm out | speed 10.8
+   sole 15, quicker           up 1.5 s  48  2.5 s  46  4 s  43  5.9 s  30 | nose 1.0 s after the stick   11, 1.5 s   23 | lean  26, roll  21 | feet  104 mm out | speed 10.8

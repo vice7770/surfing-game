@@ -1,0 +1,48 @@
+R2, caught: 88 turns, 44 surfers, 21 waves, 8 seas
+   1.5 s: 78 -> 81 (+4/-1), waves better 3, worse 1, chance 0.625
+   2.5 s: 75 -> 81 (+7/-1), waves better 5, worse 1, chance 0.219
+   4 s: 68 -> 74 (+7/-1), waves better 5, worse 0, chance 0.062
+   5.1 s: 52 -> 56 (+7/-3), waves better 6, worse 3, chance 0.508
+   1.0 s after the stick: nose +2.7 deg, further in 85 of 86; speed -0.01 m/s
+   1.5 s after the stick: nose +3.9 deg, further in 76 of 76; speed -0.03 m/s
+   2.0 s after the stick: nose +3.8 deg, further in 53 of 74; speed +0.01 m/s
+R2, not caught: 46 turns, 23 surfers, 18 waves, 8 seas
+   1.5 s: 24 -> 22 (+0/-2), waves better 0, worse 2, chance 0.500
+   2.5 s: 9 -> 9 (+0/-0), waves better 0, worse 0, chance 1.000
+   4 s: 7 -> 6 (+0/-1), waves better 0, worse 1, chance 1.000
+   5.1 s: 6 -> 5 (+0/-1), waves better 0, worse 1, chance 1.000
+   1.0 s after the stick: nose +2.0 deg, further in 23 of 29; speed -0.09 m/s
+   1.5 s after the stick: nose +5.4 deg, further in 15 of 18; speed -0.21 m/s
+   2.0 s after the stick: nose +3.7 deg, further in 7 of 9; speed -0.29 m/s
+L2, caught: 88 turns, 44 surfers, 21 waves, 8 seas
+   1.5 s: 77 -> 73 (+1/-5), waves better 0, worse 4, chance 0.125
+   2.5 s: 73 -> 73 (+2/-2), waves better 1, worse 2, chance 1.000
+   4 s: 66 -> 66 (+3/-3), waves better 2, worse 2, chance 1.000
+   5.1 s: 45 -> 46 (+6/-5), waves better 4, worse 4, chance 1.000
+   1.0 s after the stick: nose +2.3 deg, further in 76 of 78; speed -0.01 m/s
+   1.5 s after the stick: nose +3.1 deg, further in 71 of 72; speed +0.00 m/s
+   2.0 s after the stick: nose +3.4 deg, further in 63 of 71; speed +0.02 m/s
+L2, not caught: 46 turns, 23 surfers, 18 waves, 8 seas
+   1.5 s: 17 -> 14 (+0/-3), waves better 0, worse 2, chance 0.500
+   2.5 s: 9 -> 8 (+0/-1), waves better 0, worse 1, chance 1.000
+   4 s: 8 -> 6 (+0/-2), waves better 0, worse 1, chance 1.000
+   5.1 s: 7 -> 6 (+0/-1), waves better 0, worse 1, chance 1.000
+   1.0 s after the stick: nose +1.6 deg, further in 22 of 27; speed -0.09 m/s
+   1.5 s after the stick: nose +6.3 deg, further in 12 of 12; speed -0.22 m/s
+   2.0 s after the stick: nose +10.3 deg, further in 10 of 10; speed -0.38 m/s
+tall, caught: 88 turns, 44 surfers, 21 waves, 8 seas
+   1.5 s: 83 -> 82 (+0/-1), waves better 0, worse 1, chance 1.000
+   2.5 s: 78 -> 76 (+1/-3), waves better 1, worse 2, chance 1.000
+   4 s: 72 -> 69 (+2/-5), waves better 1, worse 2, chance 1.000
+   5.1 s: 47 -> 42 (+2/-7), waves better 1, worse 5, chance 0.219
+   1.0 s after the stick: nose +1.8 deg, further in 73 of 82; speed -0.01 m/s
+   1.5 s after the stick: nose +2.6 deg, further in 76 of 81; speed -0.02 m/s
+   2.0 s after the stick: nose +2.8 deg, further in 71 of 76; speed +0.01 m/s
+tall, not caught: 46 turns, 23 surfers, 18 waves, 8 seas
+   1.5 s: 14 -> 16 (+2/-0), waves better 1, worse 0, chance 1.000
+   2.5 s: 2 -> 0 (+0/-2), waves better 0, worse 1, chance 1.000
+   4 s: 2 -> 0 (+0/-2), waves better 0, worse 1, chance 1.000
+   5.1 s: 1 -> 0 (+0/-1), waves better 0, worse 1, chance 1.000
+   1.0 s after the stick: nose +0.8 deg, further in 17 of 31; speed -0.05 m/s
+   1.5 s after the stick: nose +3.1 deg, further in 8 of 10; speed -0.19 m/s
+   2.0 s after the stick: nose +26.2 deg, further in 1 of 1; speed -1.58 m/s

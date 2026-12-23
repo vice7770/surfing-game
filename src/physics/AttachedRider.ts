@@ -2790,6 +2790,8 @@ export class AttachedRider {
   private readonly postureRate = new Vector3();
   private readonly footWorld = new Vector3();
   private popUpTime = 0;
+  /** Bench only: how far out the standing feet can press either way, m, in place of 0.13. */
+  soleHalf?: number;
   private readonly boardVelocity = new Vector3();
   private readonly boardSpin = new Vector3();
   private readonly impulse = new Vector3();
@@ -3390,6 +3392,12 @@ export class AttachedRider {
   private pairFresh = true;
   /** The new surfer standing, the hand in the water: the water's support on it along its surface's normal, N (world), the latest substep. */
   readonly handSupport = new Vector3();
+  /**
+   * Bench only: the share of the standing hand's own arm its push has on the body's roll (0: as in the game, where the hand pushes at the body's middle and only turns the board; 1: at
+   * the hand). `handMoment` is the hand's moment about the body's middle over the last substep, N·m.
+   */
+  handArm = 0;
+  readonly handMoment = new Vector3();
   private supporting = false;
   /** The contact's net work this substep may still do, J (`legPower: 'cap'`), and the substeps' net works over the last LEG_POWER_WINDOW: their end times on the rider's clock, s, and works, J, a ring. */
   private powerBudget = Infinity;
@@ -6949,6 +6957,7 @@ export class AttachedRider {
     this.handLoad[0] = 0;
     this.handLoad[1] = 0;
     this.handYaw = 0;
+    this.handMoment.set(0, 0, 0);
     // Step 3.8h's knob (`bodyWater` 0): the reaching hand is the standing body's too, so it stays dry with the parts.
     if (this.upright && this.handSide !== 0 && !dryBody) this.standingHand(h, board, water);
     // The player's sprint comes in over SPRINT_PADDLE_TIME while paddling lying down, and goes as it stops.
@@ -7007,12 +7016,14 @@ export class AttachedRider {
     this.partWorld.copy(hand);
     this.partVelocity.copy(cross(this.angularVelocity, this.localScratch.subVectors(hand, this.position), this.scratch)).add(this.velocity);
     const moment = this.waterMoment.y;
+    this.handMoment.copy(this.waterMoment);
     // The new surfer standing (step 3.2, ruling 29 item 4): the hand also leans on the water it skims (HAND_LIFT).
     this.supporting = this.freeBody;
     this.handSupport.set(0, 0, 0);
     this.applyWater(RIDER_PARTS.length + (this.handSide > 0 ? 0 : 1), water, HAND_RADIUS, 0, STANDING_HAND_DRAG, h, 1);
     this.supporting = false;
     this.handYaw = this.waterMoment.y - moment;
+    this.handMoment.subVectors(this.waterMoment, this.handMoment);
   }
 
   /** The hand in the face bends the body toward it; the hand reaching in a turn follows the lean and bends none. */
@@ -7426,6 +7437,15 @@ export class AttachedRider {
     rhs[3] -= h * this.swingTorque * this.rollAxis.x;
     rhs[4] -= h * this.swingTorque * this.rollAxis.y;
     rhs[5] -= h * this.swingTorque * this.rollAxis.z;
+    if (this.handArm > 0 && this.banking) {
+      // Bench only: what the water does to the hand turns the body about its feet as the swing does, the board feeling only the push at the feet.
+      const held = this.handArm * this.handMoment.dot(this.rollAxis);
+      const way = Math.sign(cross(this.rollAxis, n, this.localScratch).dot(t));
+      rhs[3] += h * held * this.rollAxis.x;
+      rhs[4] += h * held * this.rollAxis.y;
+      rhs[5] += h * held * this.rollAxis.z;
+      rhs[7] += (way * h * held) / length;
+    }
     // The twist's hips turn the board the other way through the feet.
     rhs[3] -= h * this.twistTorque * n.x;
     rhs[4] -= h * this.twistTorque * n.y;
@@ -8288,7 +8308,7 @@ export class AttachedRider {
     } else {
       this.parts.set(pose.parts);
     }
-    this.support = pose.support;
+    this.support = this.soleHalf !== undefined && pose.support.xMax === 0.13 ? { ...pose.support, xMin: -this.soleHalf, xMax: this.soleHalf } : pose.support;
     const { press, knee } = this.duck;
     if (press > 0 || knee > 0) {
       // Ducking: from prone toward the press, then from the press toward the knee; the centre of mass moves with them.

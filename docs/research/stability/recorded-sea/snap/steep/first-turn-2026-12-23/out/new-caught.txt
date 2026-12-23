@@ -1,0 +1,19 @@
+sea 6: 7 of 7 stands caught, on 3 of 3 waves
+sea 11: 6 of 9 stands caught, on 4 of 6 waves
+sea 12: 8 of 10 stands caught, on 4 of 5 waves
+sea 4: 8 of 9 stands caught, on 3 of 4 waves
+sea 1: 11 of 12 stands caught, on 5 of 5 waves
+sea 2: 5 of 10 stands caught, on 3 of 4 waves
+sea 3: 4 of 8 stands caught, on 2 of 4 waves
+sea 5: 4 of 6 stands caught, on 2 of 4 waves
+sea 7: 1 of 5 stands caught, on 1 of 3 waves
+sea 8: 10 of 11 stands caught, on 4 of 4 waves
+sea 9: 4 of 6 stands caught, on 2 of 4 waves
+sea 10: 5 of 9 stands caught, on 2 of 5 waves
+all: 73 of 102
+L2   caught       88 turns | 1.5 s 77 = 88 % | 2.5 s 73 = 83 % | 4 s 66 = 75 % | 5.1 s 45 = 51 %
+L2   not caught   46 turns | 1.5 s 17 = 37 % | 2.5 s 9 = 20 % | 4 s 8 = 17 % | 5.1 s 7 = 15 %
+R2   caught      146 turns | 1.5 s 127 = 87 % | 2.5 s 121 = 83 % | 4 s 105 = 72 % | 5.1 s 84 = 58 %
+R2   not caught   58 turns | 1.5 s 25 = 43 % | 2.5 s 9 = 16 % | 4 s 7 = 12 % | 5.1 s 6 = 10 %
+tall caught      146 turns | 1.5 s 139 = 95 % | 2.5 s 126 = 86 % | 4 s 115 = 79 % | 5.1 s 79 = 54 %
+tall not caught   58 turns | 1.5 s 14 = 24 % | 2.5 s 2 = 3 % | 4 s 2 = 3 % | 5.1 s 1 = 2 %

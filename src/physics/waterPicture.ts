@@ -71,6 +71,13 @@ export function plannedLeanLimit(speed: number, depth: number): number {
   const deep = 35 + 5 * part(depth, 0, 0.195) + 5 * part(depth, 0.195, 0.3);
   return Math.min(deep / DEG, (38 + part(speed, 8.5, 10.5) * 7) / DEG);
 }
+/** Bench only: a curve of straight lines between its points, its first value before the first and its last after the last. */
+function along(curve: readonly (readonly [number, number])[], at: number): number {
+  let k = 1;
+  while (k < curve.length - 1 && at > curve[k][0]) k += 1;
+  const [a, x] = curve[k - 1], [b, y] = curve[k];
+  return x + (y - x) * clamp01((at - a) / (b - a));
+}
 /** The body's depths below the riding stance, m, between which the water's balance takes over (Crouch is 0.195, Compress 0.30). */
 export const SHARE_FROM = 0.05;
 export const SHARE_FULL = 0.19;
@@ -862,6 +869,8 @@ export class PlannedWaterBalance extends WaterBalance {
     for (let j = 0; j < N; j += 1) s -= k[q * N + j] * (at[j] - this.aim.x[j]);
     return s;
   }
+  /** Bench only: PRESS_FREE and PRESS_FULL, where they may differ. */
+  press: readonly [number, number] = [PRESS_FREE, PRESS_FULL];
   /** The least share the quick gains have of the plan's command, 0–1, wherever the plan is; the rider's word for this tick (0: on the way in alone). */
   quickLeast = 0;
   /** The plan's place and command on this tick, and the plan taken on to the next. With no plan, the aim. */
@@ -891,7 +900,7 @@ export class PlannedWaterBalance extends WaterBalance {
     if (wanted) {
       const [place, push] = this.feet.length > 0 ? this.feet[0] : [0, 1];
       const out = -side * place;
-      this.go = push < PUSH_LEAST ? 0 : clamp01((PRESS_FULL - out) / (PRESS_FULL - PRESS_FREE));
+      this.go = push < PUSH_LEAST ? 0 : clamp01((this.press[1] - out) / (this.press[1] - this.press[0]));
       // Slower along the same way: the place goes on by that share, and the two rates he is held to are that share of the plan's.
       if (this.go < 1 && side * (next[2] - at[2]) > 0) {
         for (let i = 0; i < N; i += 1) next[i] = at[i] + this.go * (next[i] - at[i]);
@@ -924,7 +933,11 @@ export class WaterPictureController extends PredictiveController {
   /** The same: where his push works on the board, m (`WaterBalance.station`); the rider sets it before each step. */
   station = 0;
   /** `plan`: where his weight pressed on the deck over the step before, m toward the rider's +x, and how hard, body weights; the rider sets them too. */
+  /** Bench only: the most lean, deg, by the speed through the water, m/s, where less than the plan's own. */
+  leanMost?: readonly (readonly [number, number])[];
   pressPlace = 0;
+  /** Bench only: the plan's rule for the feet (`PlannedWaterBalance.press`). */
+  pressRule?: readonly [number, number];
   pressPush = 1;
   /** `face`: the tilt of the water across the board now, rad, the balance's sign (+ with the board's right side down); the rider sets it right before each tick. */
   waterTilt = 0;
@@ -1055,6 +1068,7 @@ export class WaterPictureController extends PredictiveController {
     super.tick(sense, speed, depth, bankAsked, twistAsked, limits, rail);
     const { water, planner } = this;
     const v = planner ? this.speedFelt(speed) : speed;
+    if (planner && this.pressRule) planner.press = this.pressRule;
     if (planner) planner.pressed(this.pressPlace, this.pressPush);
     if (planner) { planner.quickLeast = this.quickLeast; planner.station = this.station; }
     if (planner && this.value === 'face') planner.sloped(this.waterTilt);
@@ -1063,7 +1077,7 @@ export class WaterPictureController extends PredictiveController {
       planner.sloped(Math.max(-FACE_SAMPLE_LIMIT, Math.min(FACE_SAMPLE_LIMIT, tilt)));
     }
     water.feel(sense, v, depth, rail);
-    const cap = planner ? plannedLeanLimit(v, depth) : waterLeanLimit(v, depth, this.value === 'tall');
+    const cap = Math.min(planner ? plannedLeanLimit(v, depth) : waterLeanLimit(v, depth, this.value === 'tall'), this.leanMost ? along(this.leanMost, v) / DEG : Infinity);
     const bank = Math.max(-cap, Math.min(cap, bankAsked));
     // With no share its command is thrown away, and nothing of it is kept for the next tick but a plan, which goes on with the ride: without one only
     // its filter runs.

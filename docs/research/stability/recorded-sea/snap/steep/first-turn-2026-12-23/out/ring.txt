@@ -1,0 +1,14 @@
+under 6   now                        windows    2 in   2 rides | swing of the turning rate, deg/s: median  71.7, 90th  37.0, most 106.3 | over 60 deg/s: 50%
+under 6   wetter                     windows    5 in   4 rides | swing of the turning rate, deg/s: median  44.5, 90th  94.4, most 119.0 | over 60 deg/s: 40%
+under 6   wetter and rounded rail    windows    1 in   1 rides | swing of the turning rate, deg/s: median  41.5, 90th  41.5, most  41.5 | over 60 deg/s: 0%
+under 6   wetter, less room asked    windows    1 in   1 rides | swing of the turning rate, deg/s: median  34.4, 90th  34.4, most  34.4 | over 60 deg/s: 0%
+6-8 m/s   wetter and rounded rail    windows    6 in   4 rides | swing of the turning rate, deg/s: median  30.4, 90th  42.2, most  43.1 | over 60 deg/s: 0%
+8-10 m/s  now                        windows   53 in  40 rides | swing of the turning rate, deg/s: median  19.9, 90th  32.9, most  58.2 | over 60 deg/s: 0%
+8-10 m/s  wetter                     windows   45 in  35 rides | swing of the turning rate, deg/s: median  16.5, 90th  47.0, most  75.9 | over 60 deg/s: 4%
+8-10 m/s  wetter and rounded rail    windows   46 in  31 rides | swing of the turning rate, deg/s: median  36.0, 90th  75.7, most  96.0 | over 60 deg/s: 24%
+8-10 m/s  wetter, less room asked    windows   50 in  38 rides | swing of the turning rate, deg/s: median  24.0, 90th  52.5, most 110.0 | over 60 deg/s: 4%
+10+ m/s   now                        windows   72 in  49 rides | swing of the turning rate, deg/s: median  18.2, 90th  33.7, most  47.7 | over 60 deg/s: 0%
+10+ m/s   wetter                     windows  106 in  66 rides | swing of the turning rate, deg/s: median  18.6, 90th  31.5, most  70.1 | over 60 deg/s: 1%
+10+ m/s   wetter and rounded rail    windows   67 in  38 rides | swing of the turning rate, deg/s: median  49.8, 90th  82.3, most 141.6 | over 60 deg/s: 34%
+10+ m/s   wetter, less room asked    windows   74 in  54 rides | swing of the turning rate, deg/s: median  21.9, 90th  35.8, most  62.2 | over 60 deg/s: 1%
+{'wetter and rounded rail': 124, 'now': 140, 'wetter': 140, 'wetter, less room asked': 140}

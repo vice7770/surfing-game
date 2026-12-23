@@ -15,7 +15,15 @@ export interface SnapPlan {
   thumb?: number;
   /** Bench only: when the balance that knows the water has the command besides what the game gives it (`WaterPictureController.charge`). */
   charge?: 'across' | 'always';
+  /** The right stick while the first turn goes on, + forward and - back; none: at rest. */
+  trim?: number;
+  /** The stick by the clock instead: from each time on, s standing, this much (+ the way round first given, - back the other way); no turn back, no R1. */
+  sticks?: readonly (readonly [number, number])[];
+  /** Set on the copies made as the wave catches the surfer up again after the first turn: what the player does then. */
+  meet?: SnapMeet;
 }
+/** The stick (+ into the wave, - toward the beach) until the nose is `until` deg round or for `span` s, whichever comes first, then centred; and the stance from then on. */
+export interface SnapMeet { id: string; stick: number; until?: number; span?: number; stance: 'R2' | 'L2' | 'tall' }
 export interface SnapTap { id: string; /** Steps after the order. */ from: number; span: number; centre: number; /** The help the copy goes on with; none: the surfer's own. */ face?: 'catch' | 'coil' | 'keep' | 'plain' }
 export interface Face { valid: boolean; zdeg: number; slope: number }
 
@@ -26,7 +34,7 @@ const nose = new Vector3();
 export const headingOf = (board: any): number => { nose.set(0, 0, 1).applyQuaternion(board.orientation); return Math.atan2(nose.x, nose.z); };
 
 export class SnapDrive {
-  mode = 0; h = Number.NaN; rate = 0; released = -1; k = -1; seen: number[] = [];
+  mode = 0; h = Number.NaN; rate = 0; released = -1; k = -1; seen: number[] = []; met = 0;
   constructor(public plan: SnapPlan, public tap?: SnapTap) {}
 
   /** Called once a standing step, before it. `k` is 0 on the step that turns back. */
@@ -34,6 +42,12 @@ export class SnapDrive {
     const P = this.plan, h = P.dir * wrap(headingOf(board) - Math.atan2(frame.directionX, frame.directionZ));
     if (Number.isFinite(this.h)) this.rate += (wrap(h - this.h) / STEP - this.rate) * (1 - Math.exp(-STEP / 0.1));
     this.h = h;
+    if (P.sticks) {
+      let stick = 0;
+      for (const [at, much] of P.sticks) if (since >= at - 1e-9) stick = much;
+      const held = since >= 0.2;
+      return { steer: P.dir * stick, compress: held && !P.stance ? 1 : 0, crouch: held && P.stance === 'L2' ? 1 : 0, snap: 0 };
+    }
     const soon = h + 0.4 * this.rate, aoc = frame.valid ? frame.aheadOfCrest : Number.NaN;
     if (this.mode < 4 && this.ready(aoc)) {
       const at = face();
@@ -43,6 +57,11 @@ export class SnapDrive {
       this.k += 1;
       const tap = this.tap;
       return { steer: this.k < (tap?.centre ?? 80) ? -P.dir : 0, compress: 1, crouch: 0, snap: tap && this.k >= tap.from && this.k < tap.from + tap.span ? 1 : 0 };
+    }
+    if (P.meet) {
+      const m = P.meet;
+      if (this.met >= 0) this.met = this.met / 60 >= (m.span ?? 1e9) || (m.until !== undefined && (m.stick < 0 ? h * DEG <= m.until : h * DEG >= m.until)) ? -1 : this.met + 1;
+      return { steer: this.met > 0 ? P.dir * m.stick : 0, compress: m.stance === 'R2' ? 1 : 0, crouch: m.stance === 'L2' ? 1 : 0, snap: 0 };
     }
     if (this.mode === 0 && since >= P.t0 - 1e-9) this.mode = 1;
     else if (this.mode === 1 && soon >= P.deg / DEG) { this.mode = 3; this.released = since; }

@@ -1,0 +1,12 @@
+R2: 56 matched rides
+   now                        up 1.5 s  42  2.5 s  39  4 s  34  5.9 s  26 | nose 1.0 s after the stick   14, 1.5 s   31 | lean  34, roll  24 | feet  106 mm out | speed 10.4
+   lean a little less when fast up 1.5 s  43  2.5 s  41  4 s  37  5.9 s  28 | nose 1.0 s after the stick   14, 1.5 s   23 | lean  31, roll  21 | feet  100 mm out | speed 10.5
+   lean less when fast        up 1.5 s  45  2.5 s  43  4 s  39  5.9 s  27 | nose 1.0 s after the stick   14, 1.5 s   21 | lean  30, roll  20 | feet   93 mm out | speed 10.7
+   less room asked            up 1.5 s  47  2.5 s  45  4 s  42  5.9 s  35 | nose 1.0 s after the stick   12, 1.5 s   21 | lean  29, roll  20 | feet   99 mm out | speed 10.9
+   rounded rail, lean less when fast up 1.5 s  49  2.5 s  37  4 s  30  5.9 s  25 | nose 1.0 s after the stick   20, 1.5 s   32 | lean  36, roll  33 | feet  105 mm out | speed 10.1
+tall: 56 matched rides
+   now                        up 1.5 s  49  2.5 s  43  4 s  41  5.9 s  24 | nose 1.0 s after the stick   11, 1.5 s   22 | lean  24, roll  20 | feet  100 mm out | speed 10.8
+   lean a little less when fast up 1.5 s  49  2.5 s  43  4 s  41  5.9 s  24 | nose 1.0 s after the stick   11, 1.5 s   22 | lean  24, roll  20 | feet  100 mm out | speed 10.8
+   lean less when fast        up 1.5 s  49  2.5 s  43  4 s  41  5.9 s  25 | nose 1.0 s after the stick   10, 1.5 s   20 | lean  24, roll  19 | feet   96 mm out | speed 10.8
+   less room asked            up 1.5 s  49  2.5 s  41  4 s  36  5.9 s  20 | nose 1.0 s after the stick   10, 1.5 s   18 | lean  22, roll  17 | feet   93 mm out | speed 10.9
+   rounded rail, lean less when fast up 1.5 s  29  2.5 s  24  4 s  19  5.9 s   6 | nose 1.0 s after the stick   18, 1.5 s   28 | lean  27, roll  26 | feet  103 mm out | speed 10.4

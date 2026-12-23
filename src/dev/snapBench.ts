@@ -10,7 +10,7 @@ import { GpuBoussinesq } from '../wave/gpu/GpuBoussinesq';
 import { SurfZoneRunner } from '../wave/SurfZoneRunner';
 import { foamFelt } from '../wave/testWave';
 import { forkOf } from '../../docs/research/stability/recorded-sea/fork';
-import { headingOf, SnapDrive, type SnapPlan, type SnapTap } from './snapDrive';
+import { headingOf, SnapDrive, type SnapMeet, type SnapPlan, type SnapTap } from './snapDrive';
 
 type Any = any;
 const DEG = 180 / Math.PI, STEP = 1 / 60;
@@ -37,7 +37,8 @@ async function run(o: Any): Promise<void> {
     addReaction: (a: number, b: number, x: number, y: number, z: number) => { if (o.react) water.addReaction(a, b, x, y, z); },
   } as Any;
   const shared = (s: Any) => [field, water, R, sim, solver, config, options, s.board.shape];
-  const face = (s: Any) => { const p = s.board.centerOfMass; water.setSampleTime(0); const w = water.sampleAt(p.x, p.y, p.z, at) as Any; return { valid: w.wet && !w.outsideDomain, zdeg: Math.atan(-w.slopeZ) * DEG, slope: Math.atan(Math.hypot(w.slopeX, w.slopeZ)) * DEG }; };
+  const roll = (b: Any) => { const q = b.orientation, x = 1 - 2 * (q.y * q.y + q.z * q.z), y = 2 * (q.x * q.y + q.w * q.z), z = 2 * (q.x * q.z - q.w * q.y); return Math.atan2(y, Math.hypot(x, z)); };
+  const face = (s: Any) => { const p = s.board.centerOfMass; water.setSampleTime(0); const w = water.sampleAt(p.x, p.y, p.z, at) as Any; return { y: w.surfaceY as number, valid: w.wet && !w.outsideDomain, zdeg: Math.atan(-w.slopeZ) * DEG, slope: Math.atan(Math.hypot(w.slopeX, w.slopeZ)) * DEG, foam: w.voidFraction ?? 0, white: w.breaking ?? 0, fx: w.flowX as number, fz: w.flowZ as number }; };
   // What the falling lip hits with, as `SurfZoneRunner.afterWater` picks it.
   const falling = !foamFelt(config) ? undefined : sim.poolWave ? () => sim.poolWave.curtain : !R.contactQueries ? () => sim.lip : () => sim.crash?.thrown;
   out.lip = !foamFelt(config) ? 'none' : sim.poolWave ? 'curtain' : !R.contactQueries ? 'lip' : sim.crash?.thrown ? 'thrown' : 'contact only';
@@ -59,12 +60,12 @@ async function run(o: Any): Promise<void> {
     return { ...me, session, gauge, drive, rows: [], ...more };
   };
   const say = (me: Any, end: string, t: number) => {
-    out.lines.push(JSON.stringify({ kind: me.tap ? 'snap' : 'approach', wave: me.wave, x: me.x, crossed: me.crossed ?? null, strike: me.strike, face: me.face, plan: me.plan ? { ...me.plan } : null, tap: me.tap ?? null, end, cause: me.session.rider.separation ?? null, placed: r(me.placed, 4), pop: r(me.pop ?? Number.NaN), stand: r(me.stand ?? Number.NaN, 4), t: r(t, 4), up: me.stand === undefined ? null : r(t - me.stand, 3), released: me.drive ? r(me.drive.released, 3) : null, site: me.site ?? null, rows: me.rows, ...(me.tap || !me.climb ? {} : { climb: me.climb.filter((_: unknown, n: number) => n % 6 === 0 || n > me.climb.length - 4) }) }));
+    out.lines.push(JSON.stringify({ kind: me.tap ? 'snap' : 'approach', wave: me.wave, x: me.x, crossed: me.crossed ?? null, met: me.met ?? null, strike: me.strike, face: me.face, plan: me.plan ? { ...me.plan } : null, tap: me.tap ?? null, end, cause: me.session.rider.separation ?? null, placed: r(me.placed, 4), pop: r(me.pop ?? Number.NaN), stand: r(me.stand ?? Number.NaN, 4), t: r(t, 4), up: me.stand === undefined ? null : r(t - me.stand, 3), released: me.drive ? r(me.drive.released, 3) : null, site: me.site ?? null, rows: me.rows, ...(me.tap || !me.climb ? {} : { climb: me.climb.filter((_: unknown, n: number) => n % 6 === 0 || n > me.climb.length - 4) }) }));
     me.done = true;
   };
   const look = (me: Any): Any[] => {
     const { session } = me, rd = session.rider, b = session.board, v = rd.velocity, f = face(session);
-    return [r(headingOf(b) * DEG, 2), r(Math.atan2(v.x, v.z) * DEG, 2), r(Math.hypot(v.x, v.z), 2), r(rd.balanceReserve ?? 0, 3), r(rd.bank.angle * DEG, 1), r(f.slope, 1), me.frame?.valid ? r(me.frame.aheadOfCrest, 2) : null, me.last?.steer ?? 0, me.last?.compress ?? 0, me.last?.snap ?? 0, rd.snapping ? 1 : 0, r(rd.waterBalance?.share ?? 0, 2), r((rd.waterBalance?.waterTilt ?? 0) * DEG, 1), r(rd.foamFraction ?? 0, 2)];
+    return [r(headingOf(b) * DEG, 2), r(Math.atan2(v.x, v.z) * DEG, 2), r(Math.hypot(v.x, v.z), 2), r(rd.balanceReserve ?? 0, 3), r(rd.bank.angle * DEG, 1), r(f.slope, 1), me.frame?.valid ? r(me.frame.aheadOfCrest, 2) : null, me.last?.steer ?? 0, me.last?.compress ?? 0, me.last?.snap ?? 0, rd.snapping ? 1 : 0, r(rd.waterBalance?.share ?? 0, 2), r((rd.waterBalance?.waterTilt ?? 0) * DEG, 1), r(me.hit ?? 0, 2), r((rd.waterBalance?.pressPlace ?? 0), 3), r((rd.waterBalance?.pressPush ?? 0), 2), r(roll(b) * DEG, 1), r(b.velocity.y, 2), r(b.centerOfMass.y - f.y, 2), r(f.foam, 2), r(f.white, 2), r(f.fx, 1), r(f.fz, 1), r((rd.handLoad?.[0] ?? 0) + (rd.handLoad?.[1] ?? 0), 0), r(rd.handMoment.dot(rd.rollAxis), 0)];
   };
   const step = (me: Any, t: number): void => {
     const { session, gauge } = me, { board, rider } = session;
@@ -85,9 +86,10 @@ async function run(o: Any): Promise<void> {
       req.steer = d.steer; if (d.compress > 0) req.compress = d.compress; if (d.snap > 0) req.snap = d.snap; me.last = d;
       if (!me.trimmed && speedThroughWater(board, field, cueSample) >= 4.4) me.trimmed = true;
       if (!me.trimmed) req.trim = 1;
+      else if (me.plan?.trim && me.drive.mode === 1) req.trim = me.plan.trim;
     }
     session.step(STEP, field, req);
-    if (me.strike) { const lip = falling?.(); if (lip) session.strike(lip); }
+    if (me.strike) { const lip = falling?.(), vx = rider.velocity.x, vy = rider.velocity.y, vz = rider.velocity.z; if (lip) session.strike(lip); me.hit = (me.hit ?? 0) + Math.hypot(rider.velocity.x - vx, rider.velocity.y - vy, rider.velocity.z - vz); }
     session.holdInside(R.bounds, STEP);
     if (me.stand === undefined && session.phase === 'standing') me.stand = t;
   };
@@ -102,7 +104,11 @@ async function run(o: Any): Promise<void> {
       if (k >= 3 && history[k - 2] > history[k - 3] && history[k - 2] >= history[k - 1] && history[k - 2] - Math.min(...history) >= minRise && t - lastAt > 0.4 * config.peakPeriod) {
         lastAt = t; waves += 1;
         if (!o.only || o.only.includes(waves)) for (const x of o.xs as number[]) for (const strike of (o.strikes ?? [true]) as boolean[]) for (const name of o.faces as string[]) {
-          const session = new RideSession({ ...options, snapFace: name === 'plain' ? undefined : name } as Any);
+          const how = (o.variants?.[name] ?? {}) as Any, session = new RideSession({ ...options, snapFace: name === 'plain' || o.variants?.[name] ? undefined : name, ...(how.options ?? {}) } as Any);
+          if (how.sole) (session.rider as Any).soleHalf = how.sole;
+          if (how.hand) (session.rider as Any).handArm = how.hand;
+          if (how.press) (session.rider as Any).waterBalance.pressRule = how.press;
+          if (how.most) (session.rider as Any).waterBalance.leanMost = how.most;
           session.place({ x: lineup.x + x, z: lineup.z, heading: 0, speed: 0, phase: 'prone' }, field);
           riders.push({ wave: waves, x, strike, face: name, placed: t, session, gauge: new WaveFrameGauge({ directionX: Math.sin(direction), directionZ: Math.cos(direction) }), rows: [] });
         }
@@ -124,6 +130,15 @@ async function run(o: Any): Promise<void> {
       }
       step(me, t);
       const { session } = me;
+      // (After the step: a copy takes its own first step on the next.) The wave catches the surfer up again: flat water under the board after the first turn, then the face. One copy for each thing a player may do then.
+      if (o.meet && me.plan && !me.tap && !me.plan.meet && me.drive.mode === 3 && session.rider.attached && session.phase === 'standing') {
+        const now = face(me.session).slope;
+        if (now < 4) me.flat = true;
+        for (const at of o.meetAt as number[]) if (me.flat && now >= at && !me.caught?.includes(at)) {
+          me.caught = [...(me.caught ?? []), at];
+          for (const meet of o.meet as SnapMeet[]) riders.push(copyOf(me, { plan: { ...me.plan, meet }, met: { at, t: r(t - me.stand, 2) }, wait: t - me.stand + (o.meetFor ?? 3) }));
+        }
+      }
       if (!me.plan) {
         if (me.stand !== undefined) { for (const plan of o.plans as SnapPlan[]) riders.push(copyOf(me, { plan })); me.done = true; }
         else if (session.phase === 'fallen' || !session.rider.attached) say(me, 'fell in the pop-up', t);
@@ -134,7 +149,7 @@ async function run(o: Any): Promise<void> {
         const u = t - me.stand; if (session.rider.attached) me.climb = [...(me.climb ?? []), look(me)];
         if (!session.rider.attached || session.phase !== 'standing') say(me, 'fell', t);
         else if (me.drive.mode >= 4) { for (const tap of o.taps as SnapTap[]) { const c = copyOf(me, { tap }); setFace(c.session, tap.face); c.rows.push(look(c)); riders.push(c); } say(me, 'turned back', t); }
-        else if (u >= (o.wait ?? 9)) say(me, 'no steep face', t);
+        else if (u >= (me.wait ?? o.wait ?? 9)) say(me, 'no steep face', t);
         continue;
       }
       if (!session.rider.attached || session.phase !== 'standing') say(me, 'fell', t);

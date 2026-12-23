@@ -1,0 +1,37 @@
+arrivals 356 from 47 surfers; fell within 1.5 s 125
+speed as the face comes (m/s)
+      0 to 3     n    3 from  3 surfers | up 1.5 s later    1 =  33 % | fell into the wave   2, away   0
+      3 to 4     n    5 from  5 surfers | up 1.5 s later    0 =   0 % | fell into the wave   4, away   1
+      4 to 5     n   16 from 10 surfers | up 1.5 s later    2 =  12 % | fell into the wave  14, away   0
+      5 to 6     n   48 from 22 surfers | up 1.5 s later   20 =  42 % | fell into the wave  28, away   0
+      6 to 7     n   99 from 28 surfers | up 1.5 s later   65 =  66 % | fell into the wave  34, away   0
+      7 to 8     n  131 from 33 surfers | up 1.5 s later  108 =  82 % | fell into the wave  23, away   0
+      8 to 9     n   37 from 14 surfers | up 1.5 s later   26 =  70 % | fell into the wave  10, away   1
+      9 to 12    n   17 from  3 surfers | up 1.5 s later    9 =  53 % | fell into the wave   8, away   0
+nose from straight in (deg, + = the way of the turn)
+    -10 to 10    n    6 from  4 surfers | up 1.5 s later    0 =   0 % | fell into the wave   6, away   0
+     10 to 25    n   18 from 12 surfers | up 1.5 s later   11 =  61 % | fell into the wave   6, away   1
+     25 to 40    n   50 from 24 surfers | up 1.5 s later   36 =  72 % | fell into the wave  13, away   1
+     40 to 55    n  132 from 39 surfers | up 1.5 s later  102 =  77 % | fell into the wave  30, away   0
+     55 to 70    n  129 from 37 surfers | up 1.5 s later   79 =  61 % | fell into the wave  50, away   0
+     70 to 90    n   17 from  7 surfers | up 1.5 s later    2 =  12 % | fell into the wave  15, away   0
+     90 to 180   n    4 from  3 surfers | up 1.5 s later    1 =  25 % | fell into the wave   3, away   0
+steepest in the next 1.5 s (deg)
+      0 to 15    n  130 from 35 surfers | up 1.5 s later   90 =  69 % | fell into the wave  40, away   0
+     15 to 20    n  161 from 36 surfers | up 1.5 s later  115 =  71 % | fell into the wave  45, away   1
+     20 to 25    n   56 from 20 surfers | up 1.5 s later   24 =  43 % | fell into the wave  31, away   1
+     25 to 30    n    9 from  4 surfers | up 1.5 s later    2 =  22 % | fell into the wave   7, away   0
+body lean then (deg, + into the wave)
+    -90 to -15   n    1 from  1 surfers | up 1.5 s later    0 =   0 % | fell into the wave   0, away   1
+    -15 to -5    n  100 from 30 surfers | up 1.5 s later   97 =  97 % | fell into the wave   2, away   1
+     -5 to 5     n  176 from 42 surfers | up 1.5 s later  116 =  66 % | fell into the wave  60, away   0
+      5 to 15    n   27 from 16 surfers | up 1.5 s later    4 =  15 % | fell into the wave  23, away   0
+     15 to 90    n   52 from 16 surfers | up 1.5 s later   14 =  27 % | fell into the wave  38, away   0
+speed by nose: up 1.5 s later / arrivals
+        nose  -90..10    10..25    25..40    40..55    55..70    70..180 
+   0 to 4  m/s     -        1/2       0/2        -        0/2       0/2    
+   4 to 5  m/s    0/2       0/2       1/3       1/4       0/3       0/2    
+   5 to 6  m/s     -        2/2      11/12      5/12      2/14      0/8    
+   6 to 7  m/s     -        5/5      12/13     21/29     26/47      1/5    
+   7 to 8  m/s     -         -        8/9      57/69     42/51      1/2    
+   8 to 12 m/s    0/4       3/7       4/11     18/18      9/12      1/2    

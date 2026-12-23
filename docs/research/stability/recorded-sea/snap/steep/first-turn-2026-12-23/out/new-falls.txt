@@ -1,0 +1,141 @@
+R2: 146 turns on 35 caught waves in 12 seas
+  now: 25 down before 2.5 s, 24 of them at the sole's edge, 23 of those at 10 m/s or more
+     sea 1 wave 2 x 0 right: 1.30 s, 11.8 m/s, lean 38, board 6 deg, feet 130 mm out, load 0.94, SAVED
+     sea 1 wave 2 x 0 left: 1.30 s, 11.8 m/s, lean 37, board 2 deg, feet 130 mm out, load 0.86, falls on both
+     sea 1 wave 5 x -12 right: 1.85 s, 11.1 m/s, lean 40, board 17 deg, feet 130 mm out, load 0.41, SAVED
+     sea 1 wave 5 x -12 left: 1.28 s, 11.7 m/s, lean 46, board 11 deg, feet 130 mm out, load 1.13, SAVED
+     sea 2 wave 8 x -12 right: 0.53 s, 9.9 m/s, lean 46, board 51 deg, feet 130 mm out, load 0.59, falls on both
+     sea 2 wave 8 x -12 left: 1.10 s, 10.4 m/s, lean 34, board -4 deg, feet 675 mm out, load 0.00, falls on both
+     sea 3 wave 3 x 0 right: 1.75 s, 10.5 m/s, lean 31, board 0 deg, feet 130 mm out, load 0.83, SAVED
+     sea 3 wave 4 x -12 right: 1.30 s, 11.5 m/s, lean 38, board 6 deg, feet 130 mm out, load 0.99, SAVED
+     sea 3 wave 4 x -12 left: 1.28 s, 11.5 m/s, lean 35, board 3 deg, feet 130 mm out, load 0.77, SAVED
+     sea 6 wave 3 x -12 right: 2.30 s, 11.3 m/s, lean 38, board 10 deg, feet 130 mm out, load 0.55, SAVED
+     sea 6 wave 3 x 0 right: 1.27 s, 11.6 m/s, lean 35, board 3 deg, feet 130 mm out, load 0.78, SAVED
+     sea 6 wave 3 x 0 left: 1.27 s, 11.6 m/s, lean 35, board 1 deg, feet 130 mm out, load 0.87, SAVED
+     sea 6 wave 3 x 12 right: 1.32 s, 11.6 m/s, lean 36, board 5 deg, feet 130 mm out, load 0.87, SAVED
+     sea 6 wave 3 x 12 left: 1.30 s, 11.5 m/s, lean 35, board 2 deg, feet 130 mm out, load 0.85, SAVED
+     sea 8 wave 4 x -12 right: 1.68 s, 12.0 m/s, lean 28, board 4 deg, feet 130 mm out, load 0.83, SAVED
+     sea 8 wave 4 x -12 left: 1.32 s, 10.9 m/s, lean 33, board 1 deg, feet 130 mm out, load 0.58, falls on both
+     sea 8 wave 4 x 0 right: 1.37 s, 12.3 m/s, lean 33, board 1 deg, feet 130 mm out, load 0.75, falls on both
+     sea 8 wave 4 x 0 left: 1.35 s, 12.3 m/s, lean 32, board -2 deg, feet 130 mm out, load 0.93, falls on both
+     sea 11 wave 6 x -12 right: 1.22 s, 11.6 m/s, lean 40, board 8 deg, feet 130 mm out, load 0.62, SAVED
+     sea 11 wave 6 x -12 left: 1.20 s, 11.5 m/s, lean 37, board 4 deg, feet 130 mm out, load 0.67, falls on both
+     sea 11 wave 7 x -12 right: 1.32 s, 10.2 m/s, lean 41, board 15 deg, feet 130 mm out, load 0.39, SAVED
+     sea 12 wave 4 x -12 right: 1.77 s, 11.1 m/s, lean 28, board -1 deg, feet 130 mm out, load 0.84, SAVED
+     sea 12 wave 4 x -12 left: 1.63 s, 10.8 m/s, lean 30, board -4 deg, feet 130 mm out, load 0.73, falls on both
+     sea 12 wave 4 x 12 right: 1.33 s, 11.9 m/s, lean 33, board 2 deg, feet 130 mm out, load 0.88, falls on both
+     sea 12 wave 4 x 12 left: 1.32 s, 11.9 m/s, lean 33, board -0 deg, feet 130 mm out, load 0.85, falls on both
+  wetter: 11 down before 2.5 s, 10 of them at the sole's edge, 10 of those at 10 m/s or more
+     sea 1 wave 2 x 0 left: 1.32 s, 11.8 m/s, lean 40, board 5 deg, feet 130 mm out, load 0.92
+     sea 2 wave 8 x -12 right: 0.60 s, 10.2 m/s, lean 35, board 27 deg, feet 130 mm out, load 0.58
+     sea 2 wave 8 x -12 left: 0.63 s, 10.5 m/s, lean 0, board -0 deg, feet 43 mm out, load 0.62
+     sea 8 wave 4 x -12 left: 1.33 s, 10.9 m/s, lean 33, board 2 deg, feet 130 mm out, load 0.60
+     sea 8 wave 4 x 0 right: 1.43 s, 12.4 m/s, lean 35, board 5 deg, feet 130 mm out, load 0.73
+     sea 8 wave 4 x 0 left: 1.37 s, 12.3 m/s, lean 31, board -4 deg, feet 130 mm out, load 0.69
+     sea 8 wave 7 x -12 left: 1.30 s, 11.2 m/s, lean 35, board 4 deg, feet 130 mm out, load 0.54
+     sea 11 wave 6 x -12 left: 1.25 s, 11.6 m/s, lean 40, board 6 deg, feet 130 mm out, load 0.78
+     sea 12 wave 4 x -12 left: 1.65 s, 10.8 m/s, lean 30, board -1 deg, feet 130 mm out, load 0.56
+     sea 12 wave 4 x 12 right: 1.48 s, 12.2 m/s, lean 35, board 10 deg, feet 130 mm out, load 0.77
+     sea 12 wave 4 x 12 left: 1.38 s, 12.0 m/s, lean 32, board -0 deg, feet 130 mm out, load 0.68
+tall: 146 turns on 35 caught waves in 12 seas
+  now: 20 down before 2.5 s, 14 of them at the sole's edge, 10 of those at 10 m/s or more
+     sea 2 wave 8 x -12 right: 0.57 s, 10.0 m/s, lean 46, board 45 deg, feet 130 mm out, load 0.67, falls on both
+     sea 2 wave 8 x -12 left: 1.15 s, 10.5 m/s, lean 35, board 6 deg, feet 584 mm out, load 0.00, falls on both
+     sea 4 wave 4 x -12 left: 2.05 s, 10.8 m/s, lean 32, board 14 deg, feet 130 mm out, load 0.72, SAVED
+     sea 4 wave 4 x 0 left: 2.02 s, 10.8 m/s, lean 33, board 17 deg, feet 130 mm out, load 0.80, SAVED
+     sea 4 wave 4 x 12 right: 2.08 s, 10.0 m/s, lean 40, board 49 deg, feet 130 mm out, load 0.78, falls on both
+     sea 4 wave 4 x 12 left: 2.12 s, 9.6 m/s, lean 9, board 17 deg, feet 9 mm out, load 0.86, falls on both
+     sea 8 wave 1 x 0 right: 2.05 s, 6.7 m/s, lean 55, board 55 deg, feet 121 mm out, load 1.35, falls on both
+     sea 8 wave 1 x 0 left: 1.78 s, 6.2 m/s, lean 70, board 78 deg, feet 118 mm out, load 1.05, falls on both
+     sea 8 wave 1 x 12 right: 2.33 s, 5.8 m/s, lean 68, board 63 deg, feet 18 mm out, load 0.36, falls on both
+     sea 8 wave 1 x 12 left: 2.18 s, 5.3 m/s, lean 70, board 70 deg, feet 128 mm out, load 0.44, falls on both
+     sea 8 wave 4 x -12 right: 1.25 s, 10.6 m/s, lean 19, board 1 deg, feet 130 mm out, load 0.81, falls on both
+     sea 8 wave 4 x -12 left: 1.15 s, 10.3 m/s, lean 20, board 2 deg, feet 130 mm out, load 0.58, falls on both
+     sea 8 wave 4 x 0 right: 2.12 s, 12.4 m/s, lean 20, board 5 deg, feet 130 mm out, load 0.20, SAVED
+     sea 8 wave 4 x 0 left: 1.08 s, 11.6 m/s, lean 28, board 0 deg, feet 130 mm out, load 0.70, falls on both
+     sea 11 wave 3 x 12 left: 1.80 s, 11.4 m/s, lean 12, board 6 deg, feet 123 mm out, load 0.54, falls on both
+     sea 11 wave 7 x -12 right: 1.38 s, 10.4 m/s, lean 27, board 14 deg, feet 130 mm out, load 0.49, falls on both
+     sea 11 wave 7 x -12 left: 1.95 s, 9.6 m/s, lean 33, board 18 deg, feet 130 mm out, load 0.58, falls on both
+     sea 12 wave 4 x -12 left: 1.70 s, 10.7 m/s, lean 21, board -5 deg, feet 130 mm out, load 0.91, falls on both
+     sea 12 wave 4 x 0 left: 1.20 s, 11.2 m/s, lean 24, board 5 deg, feet 130 mm out, load 1.12, falls on both
+     sea 12 wave 4 x 12 left: 1.57 s, 12.2 m/s, lean 24, board 9 deg, feet 130 mm out, load 0.97, SAVED
+  wetter: 21 down before 2.5 s, 15 of them at the sole's edge, 12 of those at 10 m/s or more
+     sea 2 wave 8 x -12 right: 0.62 s, 10.3 m/s, lean 34, board 23 deg, feet 130 mm out, load 0.60
+     sea 2 wave 8 x -12 left: 0.68 s, 10.6 m/s, lean 8, board 12 deg, feet 130 mm out, load 0.47
+     sea 3 wave 3 x 0 right: 1.18 s, 9.2 m/s, lean 36, board 37 deg, feet 130 mm out, load 0.68
+     sea 3 wave 3 x 0 left: 1.85 s, 10.3 m/s, lean 22, board -1 deg, feet 130 mm out, load 1.02
+     sea 4 wave 4 x 12 right: 1.52 s, 10.2 m/s, lean 10, board 1 deg, feet 130 mm out, load 0.23
+     sea 4 wave 4 x 12 left: 2.08 s, 9.5 m/s, lean 10, board 19 deg, feet 7 mm out, load 0.79
+     sea 8 wave 1 x 0 right: 2.07 s, 5.9 m/s, lean 70, board 76 deg, feet 71 mm out, load 1.07
+     sea 8 wave 1 x 0 left: 1.63 s, 6.7 m/s, lean 70, board 80 deg, feet 130 mm out, load 1.13
+     sea 8 wave 1 x 12 right: 1.88 s, 6.5 m/s, lean 53, board 52 deg, feet 99 mm out, load 1.73
+     sea 8 wave 1 x 12 left: 1.80 s, 6.7 m/s, lean 56, board 55 deg, feet 98 mm out, load 1.88
+     sea 8 wave 4 x -12 right: 1.12 s, 10.2 m/s, lean 20, board 8 deg, feet 130 mm out, load 0.52
+     sea 8 wave 4 x -12 left: 1.08 s, 10.1 m/s, lean 23, board 12 deg, feet 130 mm out, load 0.49
+     sea 8 wave 4 x 0 left: 1.00 s, 11.4 m/s, lean 30, board 20 deg, feet 130 mm out, load 0.62
+     sea 8 wave 7 x 0 left: 2.30 s, 10.7 m/s, lean 26, board 15 deg, feet 130 mm out, load 0.35
+     sea 11 wave 3 x 12 right: 1.80 s, 11.2 m/s, lean 10, board 5 deg, feet 100 mm out, load 0.54
+     sea 11 wave 3 x 12 left: 1.73 s, 11.3 m/s, lean 9, board 2 deg, feet 94 mm out, load 0.69
+     sea 11 wave 7 x -12 right: 1.37 s, 10.4 m/s, lean 28, board 15 deg, feet 130 mm out, load 0.58
+     sea 11 wave 7 x -12 left: 1.90 s, 9.6 m/s, lean 28, board 9 deg, feet 130 mm out, load 0.19
+     sea 12 wave 4 x -12 right: 2.27 s, 11.6 m/s, lean 25, board 13 deg, feet 130 mm out, load 1.05
+     sea 12 wave 4 x -12 left: 1.63 s, 10.3 m/s, lean 28, board 2 deg, feet 130 mm out, load 0.60
+     sea 12 wave 4 x 0 left: 1.12 s, 11.0 m/s, lean 26, board 0 deg, feet 130 mm out, load 0.64
+L2: 88 turns on 21 caught waves in 8 seas
+  now: 15 down before 2.5 s, 14 of them at the sole's edge, 13 of those at 10 m/s or more
+     sea 1 wave 2 x 0 right: 1.35 s, 11.8 m/s, lean 32, board 2 deg, feet 130 mm out, load 0.63, falls on both
+     sea 1 wave 2 x 0 left: 1.32 s, 11.8 m/s, lean 30, board 5 deg, feet 130 mm out, load 0.42, falls on both
+     sea 1 wave 2 x 12 right: 0.97 s, 11.7 m/s, lean 31, board 6 deg, feet 130 mm out, load 1.10, falls on both
+     sea 1 wave 2 x 12 left: 0.97 s, 11.7 m/s, lean 32, board 6 deg, feet 130 mm out, load 1.10, falls on both
+     sea 1 wave 5 x -12 right: 1.93 s, 11.1 m/s, lean 34, board 14 deg, feet 130 mm out, load 0.39, SAVED
+     sea 1 wave 5 x -12 left: 0.80 s, 11.5 m/s, lean 29, board 12 deg, feet 130 mm out, load 0.77, SAVED
+     sea 1 wave 5 x 12 left: 1.88 s, 11.1 m/s, lean 36, board 13 deg, feet 130 mm out, load 0.54, falls on both
+     sea 2 wave 8 x -12 right: 0.53 s, 9.9 m/s, lean 46, board 50 deg, feet 130 mm out, load 0.63, falls on both
+     sea 2 wave 8 x -12 left: 1.10 s, 10.4 m/s, lean 37, board 7 deg, feet 607 mm out, load 0.00, falls on both
+     sea 3 wave 4 x -12 right: 1.33 s, 11.4 m/s, lean 34, board 1 deg, feet 130 mm out, load 0.94, falls on both
+     sea 3 wave 4 x 0 right: 0.97 s, 11.7 m/s, lean 33, board 7 deg, feet 130 mm out, load 1.09, falls on both
+     sea 3 wave 4 x 0 left: 0.97 s, 11.7 m/s, lean 31, board 4 deg, feet 130 mm out, load 1.08, falls on both
+     sea 8 wave 4 x 0 right: 1.50 s, 12.4 m/s, lean 26, board 6 deg, feet 130 mm out, load 0.86, falls on both
+     sea 8 wave 4 x 0 left: 1.02 s, 11.4 m/s, lean 33, board 4 deg, feet 130 mm out, load 0.87, falls on both
+     sea 8 wave 7 x -12 left: 1.52 s, 11.5 m/s, lean 45, board 29 deg, feet 130 mm out, load 0.93, falls on both
+  wetter: 15 down before 2.5 s, 14 of them at the sole's edge, 14 of those at 10 m/s or more
+     sea 1 wave 2 x 0 right: 1.37 s, 11.8 m/s, lean 33, board 0 deg, feet 130 mm out, load 0.56
+     sea 1 wave 2 x 0 left: 1.35 s, 11.7 m/s, lean 33, board -2 deg, feet 130 mm out, load 0.20
+     sea 1 wave 2 x 12 right: 1.00 s, 11.8 m/s, lean 34, board 11 deg, feet 130 mm out, load 1.25
+     sea 1 wave 2 x 12 left: 1.02 s, 11.8 m/s, lean 36, board 13 deg, feet 130 mm out, load 1.22
+     sea 1 wave 5 x 12 left: 1.43 s, 11.8 m/s, lean 38, board 14 deg, feet 130 mm out, load 0.89
+     sea 2 wave 8 x -12 right: 0.60 s, 10.2 m/s, lean 35, board 27 deg, feet 130 mm out, load 0.60
+     sea 2 wave 8 x -12 left: 1.02 s, 10.6 m/s, lean 21, board -24 deg, feet 607 mm out, load 0.00
+     sea 3 wave 3 x 12 left: 1.43 s, 11.1 m/s, lean 34, board 5 deg, feet 130 mm out, load 0.80
+     sea 3 wave 4 x -12 right: 1.37 s, 11.4 m/s, lean 33, board 6 deg, feet 130 mm out, load 0.33
+     sea 3 wave 4 x 0 right: 0.95 s, 11.7 m/s, lean 35, board 7 deg, feet 130 mm out, load 0.96
+     sea 3 wave 4 x 0 left: 1.02 s, 11.8 m/s, lean 36, board 13 deg, feet 130 mm out, load 1.27
+     sea 8 wave 3 x 0 left: 0.98 s, 11.2 m/s, lean 33, board 9 deg, feet 130 mm out, load 1.02
+     sea 8 wave 4 x 0 right: 1.45 s, 12.3 m/s, lean 29, board 2 deg, feet 130 mm out, load 0.82
+     sea 8 wave 4 x 0 left: 1.17 s, 11.8 m/s, lean 36, board 13 deg, feet 130 mm out, load 1.18
+     sea 8 wave 7 x -12 left: 0.95 s, 10.4 m/s, lean 31, board 6 deg, feet 130 mm out, load 0.65
+L2: 88 turns on 21 caught waves in 8 seas
+  now: 15 down before 2.5 s, 14 of them at the sole's edge, 13 of those at 10 m/s or more
+     sea 1 wave 2 x 0 right: 1.35 s, 11.8 m/s, lean 32, board 2 deg, feet 130 mm out, load 0.63, falls on both
+     sea 1 wave 2 x 0 left: 1.32 s, 11.8 m/s, lean 30, board 5 deg, feet 130 mm out, load 0.42, SAVED
+     sea 1 wave 2 x 12 right: 0.97 s, 11.7 m/s, lean 31, board 6 deg, feet 130 mm out, load 1.10, SAVED
+     sea 1 wave 2 x 12 left: 0.97 s, 11.7 m/s, lean 32, board 6 deg, feet 130 mm out, load 1.10, SAVED
+     sea 1 wave 5 x -12 right: 1.93 s, 11.1 m/s, lean 34, board 14 deg, feet 130 mm out, load 0.39, falls on both
+     sea 1 wave 5 x -12 left: 0.80 s, 11.5 m/s, lean 29, board 12 deg, feet 130 mm out, load 0.77, SAVED
+     sea 1 wave 5 x 12 left: 1.88 s, 11.1 m/s, lean 36, board 13 deg, feet 130 mm out, load 0.54, falls on both
+     sea 2 wave 8 x -12 right: 0.53 s, 9.9 m/s, lean 46, board 50 deg, feet 130 mm out, load 0.63, falls on both
+     sea 2 wave 8 x -12 left: 1.10 s, 10.4 m/s, lean 37, board 7 deg, feet 607 mm out, load 0.00, falls on both
+     sea 3 wave 4 x -12 right: 1.33 s, 11.4 m/s, lean 34, board 1 deg, feet 130 mm out, load 0.94, SAVED
+     sea 3 wave 4 x 0 right: 0.97 s, 11.7 m/s, lean 33, board 7 deg, feet 130 mm out, load 1.09, SAVED
+     sea 3 wave 4 x 0 left: 0.97 s, 11.7 m/s, lean 31, board 4 deg, feet 130 mm out, load 1.08, SAVED
+     sea 8 wave 4 x 0 right: 1.50 s, 12.4 m/s, lean 26, board 6 deg, feet 130 mm out, load 0.86, SAVED
+     sea 8 wave 4 x 0 left: 1.02 s, 11.4 m/s, lean 33, board 4 deg, feet 130 mm out, load 0.87, falls on both
+     sea 8 wave 7 x -12 left: 1.52 s, 11.5 m/s, lean 45, board 29 deg, feet 130 mm out, load 0.93, SAVED
+  wetter, feet 0.08: 7 down before 2.5 s, 5 of them at the sole's edge, 5 of those at 10 m/s or more
+     sea 1 wave 2 x 0 right: 2.28 s, 11.3 m/s, lean 35, board 14 deg, feet 130 mm out, load 0.75
+     sea 1 wave 5 x -12 right: 1.85 s, 11.3 m/s, lean 29, board 4 deg, feet 130 mm out, load 0.10
+     sea 1 wave 5 x 12 left: 1.82 s, 11.4 m/s, lean 34, board 12 deg, feet 130 mm out, load 0.51
+     sea 2 wave 8 x -12 right: 0.87 s, 10.6 m/s, lean 36, board 26 deg, feet 124 mm out, load 0.80
+     sea 2 wave 8 x -12 left: 1.02 s, 10.6 m/s, lean 19, board -24 deg, feet 588 mm out, load 0.00
+     sea 7 wave 3 x -12 right: 1.47 s, 10.7 m/s, lean 40, board 14 deg, feet 130 mm out, load 0.70
+     sea 8 wave 4 x 0 left: 1.05 s, 11.5 m/s, lean 35, board 6 deg, feet 130 mm out, load 0.84

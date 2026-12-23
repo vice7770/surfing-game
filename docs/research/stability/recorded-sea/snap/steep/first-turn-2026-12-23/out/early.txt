@@ -1,0 +1,9 @@
+tall 70 {'up past 2.5 s': 48, 'slow board': 6, 'into the wave, sole edge, light feet': 6, 'into the wave, sole edge': 5, 'away, sole edge, light feet': 3, 'into the wave': 1, 'into the wave, light feet': 1}
+R2 70 {'up past 2.5 s': 46, 'into the wave, sole edge': 9, 'slow board': 6, 'into the wave, sole edge, light feet': 6, 'away, sole edge, light feet': 3}
+L2 70 {'up past 2.5 s': 43, 'into the wave, sole edge, light feet': 11, 'into the wave, sole edge': 7, 'slow board': 6, 'away, sole edge, light feet': 3}
+slow board 18 e.g. [('tall', 'usual12.jsonl', 3, 0, -1, 1.25, 4.45, -46.1, 38, 0), ('tall', 'usual12.jsonl', 3, 0, 1, 1.25, 4.45, 46.1, -38, 0), ('L2', 'usual12.jsonl', 3, 0, -1, 1.267, 4.14, -41.2, 35.8, 0), ('L2', 'usual12.jsonl', 3, 0, 1, 1.267, 4.14, 41.2, -35.8, 0)]
+into the wave, sole edge 21 e.g. [('tall', 'usual12.jsonl', 4, 0, 1, 1.2, 11.23, 24.3, -4.8, 0), ('R2', 'usual12.jsonl', 4, 12, 1, 1.317, 11.89, 33.1, 0.3, 0), ('R2', 'usual12.jsonl', 4, 12, -1, 1.333, 11.94, 33, -1.5, 0), ('tall', 'usual12.jsonl', 4, -12, 1, 1.7, 10.74, 21.2, 4.7, 0)]
+into the wave, sole edge, light feet 23 e.g. [('L2', 'usual12.jsonl', 4, 12, 1, 1.033, 11.35, 29.9, -5.3, 0), ('L2', 'usual12.jsonl', 4, 12, -1, 1.117, 11.54, 33.7, -12.2, 0), ('L2', 'usual12.jsonl', 4, 0, 1, 1.4, 11.57, 29.1, 2.7, 0), ('R2', 'usual12.jsonl', 4, -12, 1, 1.633, 10.84, 29.6, 3.5, 0)]
+away, sole edge, light feet 9 e.g. [('tall', 'usual12.jsonl', 6, 0, 1, 1.283, 9.02, -70, 40.1, 0), ('L2', 'usual12.jsonl', 6, 0, 1, 1.467, 8.66, -56.5, 63.6, 0), ('R2', 'usual12.jsonl', 6, 0, 1, 1.533, 8.37, -64.6, 64.3, 0), ('L2', 'usual11.jsonl', 6, 0, 1, 0.717, 7.58, -45.7, 63.4, 0)]
+into the wave 1 e.g. [('tall', 'usual4.jsonl', 4, 12, 1, 2.117, 9.63, 9.1, -17.1, 0)]
+into the wave, light feet 1 e.g. [('tall', 'usual11.jsonl', 3, 12, 1, 1.8, 11.38, 11.8, -6, 0)]

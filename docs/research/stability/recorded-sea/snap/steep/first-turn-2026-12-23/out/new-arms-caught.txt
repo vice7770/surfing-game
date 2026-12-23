@@ -1,0 +1,60 @@
+
+WAVE CAUGHT
+R2: 88 turns of 44 surfers on 21 waves in 8 seas
+  now                                up 1.5 s 78 | 2.5 s 75 | 4 s 68 | 5.1 s 52
+  wetter                             up 1.5 s 81 (+4/-1; waves better 3, worse 1, p 0.62) | 2.5 s 81 (+7/-1; waves better 5, worse 1, p 0.22) | 4 s 74 (+7/-1; waves better 5, worse 0, p 0.06) | 5.1 s 56 (+7/-3; waves better 6, worse 3, p 0.51)
+                                     nose and speed 1.2 s +2.7 deg -0.01 m/s | 1.7 s +3.9 deg -0.03 m/s | 2.2 s +3.8 deg +0.01 m/s
+  wetter, feet 0.08                  up 1.5 s 83 (+6/-1; waves better 3, worse 0, p 0.25) | 2.5 s 83 (+8/-0; waves better 5, worse 0, p 0.06) | 4 s 76 (+9/-1; waves better 6, worse 1, p 0.12) | 5.1 s 58 (+8/-2; waves better 6, worse 2, p 0.29)
+                                     nose and speed 1.2 s +1.3 deg +0.02 m/s | 1.7 s +0.4 deg +0.09 m/s | 2.2 s -1.1 deg +0.15 m/s
+  wetter, feet 0.09                  up 1.5 s 83 (+5/-0; waves better 4, worse 0, p 0.12) | 2.5 s 81 (+6/-0; waves better 4, worse 0, p 0.12) | 4 s 74 (+7/-1; waves better 6, worse 1, p 0.12) | 5.1 s 56 (+6/-2; waves better 5, worse 2, p 0.45)
+                                     nose and speed 1.2 s +2.2 deg +0.00 m/s | 1.7 s +2.6 deg +0.02 m/s | 2.2 s +1.2 deg +0.11 m/s
+
+NOT CAUGHT (slow, behind the crest or in the air as the surfer stands)
+R2: 46 turns of 23 surfers on 18 waves in 8 seas
+  now                                up 1.5 s 24 | 2.5 s 9 | 4 s 7 | 5.1 s 6
+  wetter                             up 1.5 s 22 (+0/-2; waves better 0, worse 2, p 0.50) | 2.5 s 9 (+0/-0; waves better 0, worse 0, p 1.00) | 4 s 6 (+0/-1; waves better 0, worse 1, p 1.00) | 5.1 s 5 (+0/-1; waves better 0, worse 1, p 1.00)
+                                     nose and speed 1.2 s +2.0 deg -0.09 m/s | 1.7 s +5.4 deg -0.21 m/s | 2.2 s +3.7 deg -0.29 m/s
+  wetter, feet 0.08                  up 1.5 s 22 (+0/-2; waves better 0, worse 2, p 0.50) | 2.5 s 9 (+0/-0; waves better 0, worse 0, p 1.00) | 4 s 6 (+0/-1; waves better 0, worse 1, p 1.00) | 5.1 s 5 (+0/-1; waves better 0, worse 1, p 1.00)
+                                     nose and speed 1.2 s +2.0 deg -0.09 m/s | 1.7 s +5.4 deg -0.21 m/s | 2.2 s +3.7 deg -0.29 m/s
+  wetter, feet 0.09                  up 1.5 s 22 (+0/-2; waves better 0, worse 2, p 0.50) | 2.5 s 9 (+0/-0; waves better 0, worse 0, p 1.00) | 4 s 6 (+0/-1; waves better 0, worse 1, p 1.00) | 5.1 s 5 (+0/-1; waves better 0, worse 1, p 1.00)
+                                     nose and speed 1.2 s +2.0 deg -0.09 m/s | 1.7 s +5.4 deg -0.21 m/s | 2.2 s +3.7 deg -0.29 m/s
+
+WAVE CAUGHT
+L2: 88 turns of 44 surfers on 21 waves in 8 seas
+  now                                up 1.5 s 77 | 2.5 s 73 | 4 s 66 | 5.1 s 45
+  wetter                             up 1.5 s 73 (+1/-5; waves better 0, worse 4, p 0.12) | 2.5 s 73 (+2/-2; waves better 1, worse 2, p 1.00) | 4 s 66 (+3/-3; waves better 2, worse 2, p 1.00) | 5.1 s 46 (+6/-5; waves better 4, worse 4, p 1.00)
+                                     nose and speed 1.2 s +2.3 deg -0.01 m/s | 1.7 s +3.1 deg +0.00 m/s | 2.2 s +3.4 deg +0.02 m/s
+  wetter, feet 0.08                  up 1.5 s 84 (+8/-1; waves better 3, worse 1, p 0.62) | 2.5 s 81 (+9/-1; waves better 5, worse 1, p 0.22) | 4 s 75 (+10/-1; waves better 5, worse 1, p 0.22) | 5.1 s 48 (+8/-5; waves better 5, worse 5, p 1.00)
+                                     nose and speed 1.2 s +0.3 deg +0.01 m/s | 1.7 s -1.5 deg +0.07 m/s | 2.2 s -1.9 deg +0.11 m/s
+  wetter, feet 0.09                  up 1.5 s 79 (+5/-3; waves better 3, worse 1, p 0.62) | 2.5 s 75 (+4/-2; waves better 3, worse 1, p 0.62) | 4 s 69 (+5/-2; waves better 4, worse 1, p 0.38) | 5.1 s 48 (+6/-3; waves better 5, worse 3, p 0.73)
+                                     nose and speed 1.2 s +1.2 deg +0.00 m/s | 1.7 s +1.2 deg +0.03 m/s | 2.2 s +1.1 deg +0.07 m/s
+
+NOT CAUGHT (slow, behind the crest or in the air as the surfer stands)
+L2: 46 turns of 23 surfers on 18 waves in 8 seas
+  now                                up 1.5 s 17 | 2.5 s 9 | 4 s 8 | 5.1 s 7
+  wetter                             up 1.5 s 14 (+0/-3; waves better 0, worse 2, p 0.50) | 2.5 s 8 (+0/-1; waves better 0, worse 1, p 1.00) | 4 s 6 (+0/-2; waves better 0, worse 1, p 1.00) | 5.1 s 6 (+0/-1; waves better 0, worse 1, p 1.00)
+                                     nose and speed 1.2 s +1.6 deg -0.09 m/s | 1.7 s +6.3 deg -0.22 m/s | 2.2 s +10.3 deg -0.38 m/s
+  wetter, feet 0.08                  up 1.5 s 14 (+0/-3; waves better 0, worse 2, p 0.50) | 2.5 s 8 (+0/-1; waves better 0, worse 1, p 1.00) | 4 s 6 (+0/-2; waves better 0, worse 1, p 1.00) | 5.1 s 6 (+0/-1; waves better 0, worse 1, p 1.00)
+                                     nose and speed 1.2 s +1.6 deg -0.09 m/s | 1.7 s +6.3 deg -0.22 m/s | 2.2 s +10.3 deg -0.38 m/s
+  wetter, feet 0.09                  up 1.5 s 14 (+0/-3; waves better 0, worse 2, p 0.50) | 2.5 s 8 (+0/-1; waves better 0, worse 1, p 1.00) | 4 s 6 (+0/-2; waves better 0, worse 1, p 1.00) | 5.1 s 6 (+0/-1; waves better 0, worse 1, p 1.00)
+                                     nose and speed 1.2 s +1.6 deg -0.09 m/s | 1.7 s +6.3 deg -0.22 m/s | 2.2 s +10.3 deg -0.38 m/s
+
+WAVE CAUGHT
+tall: 88 turns of 44 surfers on 21 waves in 8 seas
+  now                                up 1.5 s 83 | 2.5 s 78 | 4 s 72 | 5.1 s 47
+  wetter                             up 1.5 s 82 (+0/-1; waves better 0, worse 1, p 1.00) | 2.5 s 76 (+1/-3; waves better 1, worse 2, p 1.00) | 4 s 69 (+2/-5; waves better 1, worse 2, p 1.00) | 5.1 s 42 (+2/-7; waves better 1, worse 5, p 0.22)
+                                     nose and speed 1.2 s +1.8 deg -0.01 m/s | 1.7 s +2.6 deg -0.02 m/s | 2.2 s +2.8 deg +0.01 m/s
+  wetter, feet 0.08                  up 1.5 s 81 (+0/-2; waves better 0, worse 2, p 0.50) | 2.5 s 75 (+1/-4; waves better 1, worse 4, p 0.38) | 4 s 70 (+3/-5; waves better 2, worse 4, p 0.69) | 5.1 s 41 (+3/-9; waves better 1, worse 6, p 0.12)
+                                     nose and speed 1.2 s +0.3 deg +0.01 m/s | 1.7 s -0.1 deg +0.02 m/s | 2.2 s -0.3 deg +0.04 m/s
+  wetter, feet 0.09                  up 1.5 s 82 (+0/-1; waves better 0, worse 1, p 1.00) | 2.5 s 78 (+1/-1; waves better 1, worse 1, p 1.00) | 4 s 73 (+2/-1; waves better 2, worse 1, p 1.00) | 5.1 s 40 (+1/-8; waves better 1, worse 7, p 0.07)
+                                     nose and speed 1.2 s +0.9 deg +0.00 m/s | 1.7 s +1.1 deg +0.01 m/s | 2.2 s +1.6 deg +0.04 m/s
+
+NOT CAUGHT (slow, behind the crest or in the air as the surfer stands)
+tall: 46 turns of 23 surfers on 18 waves in 8 seas
+  now                                up 1.5 s 14 | 2.5 s 2 | 4 s 2 | 5.1 s 1
+  wetter                             up 1.5 s 16 (+2/-0; waves better 1, worse 0, p 1.00) | 2.5 s 0 (+0/-2; waves better 0, worse 1, p 1.00) | 4 s 0 (+0/-2; waves better 0, worse 1, p 1.00) | 5.1 s 0 (+0/-1; waves better 0, worse 1, p 1.00)
+                                     nose and speed 1.2 s +0.8 deg -0.05 m/s | 1.7 s +3.1 deg -0.19 m/s | 2.2 s +26.2 deg -1.58 m/s
+  wetter, feet 0.08                  up 1.5 s 16 (+2/-0; waves better 1, worse 0, p 1.00) | 2.5 s 0 (+0/-2; waves better 0, worse 1, p 1.00) | 4 s 0 (+0/-2; waves better 0, worse 1, p 1.00) | 5.1 s 0 (+0/-1; waves better 0, worse 1, p 1.00)
+                                     nose and speed 1.2 s +0.8 deg -0.05 m/s | 1.7 s +3.1 deg -0.19 m/s | 2.2 s +25.4 deg -1.57 m/s
+  wetter, feet 0.09                  up 1.5 s 16 (+2/-0; waves better 1, worse 0, p 1.00) | 2.5 s 0 (+0/-2; waves better 0, worse 1, p 1.00) | 4 s 0 (+0/-2; waves better 0, worse 1, p 1.00) | 5.1 s 0 (+0/-1; waves better 0, worse 1, p 1.00)
+                                     nose and speed 1.2 s +0.8 deg -0.05 m/s | 1.7 s +3.1 deg -0.19 m/s | 2.2 s +25.8 deg -1.57 m/s

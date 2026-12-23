@@ -165,6 +165,8 @@ export interface RideSessionOptions {
   hull?: 'rail';
   /** The band's suction alone, off (step 3.2u; `BoardBodyOptions.railSuction`): the section's geometry without the grip (`?railSuction=off`). */
   railSuction?: 'off';
+  /** Bench only: the rolled bottom's spray root, sized by roll (step 3.8m; `BoardBodyOptions.railWet`). */
+  railWet?: 'on';
   /** COMPRESS_PULL deleted (step 3.2u; `AttachedRiderOptions.compressPull`): the compressed turn's unpaired pull, gone, with nothing in its place (`?compressPull=off`). */
   compressPull?: 'off';
   /** The carve's flexing legs (carve-flex, 2026-11-10; `AttachedRiderOptions.carveFlex`): 'on' (the `?carveFlex=on` dev switch); by default as before. */
@@ -430,7 +432,7 @@ export class RideSession {
     this.board = new BoardBody({
       ...(options.shape ? { shape: options.shape } : {}), ...(options.duckBody === 'old' ? { submerged: 'old' as const } : {}),
       ...(options.deckHollow ? { deckHollow: options.deckHollow } : {}),
-      ...(options.hull ? { hull: options.hull } : {}), ...(options.railSuction ? { railSuction: options.railSuction } : {}),
+      ...(options.hull ? { hull: options.hull } : {}), ...(options.railSuction ? { railSuction: options.railSuction } : {}), ...(options.railWet ? { railWet: options.railWet } : {}),
       ...(options.buoyFrame ? { buoyFrame: options.buoyFrame } : {}),
     });
     this.duckOld = options.duckBody === 'old';

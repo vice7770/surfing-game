@@ -1,0 +1,20 @@
+steep: 33 surfers
+   up 1.5 s after the stand: straight  85 % | first turn R2 at 0.2 / 0.6 / 1.0 s  70  76  82 % | L2  64 | tall  73
+   up 2.5 s after the stand: straight  79 % | first turn R2 at 0.2 / 0.6 / 1.0 s  58  53  56 % | L2  55 | tall  61
+   up 4 s after the stand: straight  76 % | first turn R2 at 0.2 / 0.6 / 1.0 s  45  47  53 % | L2  41 | tall  50
+   up 5.4 s after the stand: straight  73 % | first turn R2 at 0.2 / 0.6 / 1.0 s  33  36  38 % | L2  32 | tall  35
+   at the stand 8.6 m/s, 3.2 m ahead, slope 18; 0.8 s later 10.6 m/s, 5.2 m, slope 18, lean 21; 1.2 s after the stick nose 21 deg
+usual: 35 surfers
+   up 1.5 s after the stand: straight  86 % | first turn R2 at 0.2 / 0.6 / 1.0 s  71  81  86 % | L2  69 | tall  80
+   up 2.5 s after the stand: straight  83 % | first turn R2 at 0.2 / 0.6 / 1.0 s  66  51  63 % | L2  61 | tall  69
+   up 4 s after the stand: straight  83 % | first turn R2 at 0.2 / 0.6 / 1.0 s  53  46  60 % | L2  47 | tall  61
+   up 5.4 s after the stand: straight  77 % | first turn R2 at 0.2 / 0.6 / 1.0 s  41  33  40 % | L2  37 | tall  43
+   up 7.9 s after the stand: straight  29 % | first turn R2 at 0.2 / 0.6 / 1.0 s  37  26  26 % | L2  31 | tall  13
+   at the stand 8.6 m/s, 3.2 m ahead, slope 18; 0.8 s later 10.7 m/s, 5.3 m, slope 17, lean 22; 1.2 s after the stick nose 22 deg
+old: 39 surfers
+   up 1.5 s after the stand: straight  90 % | first turn R2 at 0.2 / 0.6 / 1.0 s  81  85  90 % | L2  74 | tall  85
+   up 2.5 s after the stand: straight  82 % | first turn R2 at 0.2 / 0.6 / 1.0 s  68  62  73 % | L2  68 | tall  72
+   up 4 s after the stand: straight  82 % | first turn R2 at 0.2 / 0.6 / 1.0 s  67  59  68 % | L2  64 | tall  64
+   up 5.4 s after the stand: straight  82 % | first turn R2 at 0.2 / 0.6 / 1.0 s  56  50  56 % | L2  55 | tall  53
+   up 7.9 s after the stand: straight  18 % | first turn R2 at 0.2 / 0.6 / 1.0 s  45  40  40 % | L2  46 | tall  18
+   at the stand 7.9 m/s, 2.8 m ahead, slope 17; 0.8 s later 9.7 m/s, 4.2 m, slope 19, lean 19; 1.2 s after the stick nose 19 deg
