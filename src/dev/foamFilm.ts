@@ -1,11 +1,11 @@
 /**
- * Dev only: the Canyon's whitewater drawn from fixed cameras at chosen steps of the bench's own sea, for the foam engine
+ * Dev only: the whitewater drawn from fixed cameras at chosen steps of the bench's own sea, for the foam engine
  * (docs/research/foam-engine): `?inpage&record&spot=canyon&foamFilm=<shot file>&receiver=...` beside the surfer film's
  * receiver. No rider is in the water. The shot file (from the receiver, `/frame/<file>`):
- * - `name`, `sea` {seed, swell}, `width`, `height`;
+ * - `name`, `sea` {seed, swell, and `spot: 'pool'` for the Wave Pool's peeling tube; the Canyon without}, `width`, `height`;
  * - `steps`: the sea's steps after its spin-up to draw at (60 a second), or `from`, `to`, `every`;
  * - `cams`: each {eye, to, fov} in world metres; with `follow` {z, step, speed} both run toward the beach with the crest
- *   that is at z at that step, at that speed;
+ *   that is at z at that step, at that speed, and with `along` also along the beach, at so many m/s of +x;
  * - `layers`: the steps (or `true`) at which each held moment is drawn again with one white off at a time.
  * Every camera draws the same held step, so the views and the layers show one moment. A row a step says the sea's time.
  */
@@ -15,12 +15,13 @@ import { physicalSettingsFor, type SwellSize } from '../game/SurfConditions';
 import { LocalSurfZone } from '../game/SurfZoneHost';
 import { breathe } from './devStepping';
 import type { RecordingHooks } from './rideRecorder';
+import { FOAM_SECTION_FIELD as F, FOAM_SECTION_STRIDE, FOAM_SECTIONS } from '../wave/foamEngine/foamSections';
 
 /** `near` cuts away what is nearer than this, m: a section through the crest, seen from its side. */
 interface ShotCamera { eye: [number, number, number]; to: [number, number, number]; fov: number; follow?: boolean; near?: number }
 interface FoamShot {
   name: string;
-  sea: { seed: number; swell: SwellSize };
+  sea: { seed: number; swell: SwellSize; spot?: 'pool' };
   width?: number;
   height?: number;
   steps?: number[];
@@ -28,8 +29,14 @@ interface FoamShot {
   to?: number;
   every?: number;
   cams: Record<string, ShotCamera>;
-  follow?: { z: number; step: number; speed: number };
+  follow?: { z: number; step: number; speed: number; along?: number };
   layers?: number[] | true;
+  /** Also measures how far a particle on the baked body is from the drawn one (`foamBitsSit`). */
+  sits?: boolean;
+  /** And over so many steps from there, how much what shows in a strip changes from one to the next. */
+  steady?: number;
+  /** The baked particles as many as for this many times the power (a weaker roller's own would show so many). */
+  thrown?: number;
   /** With the foam engine on: each moment again as `plain` (no heads), `no-tone` (the water's own white left), `no-spray`, `no-bits`, `no-grain` (the skin's own), or `weak`, `strong` (its energy times `WEAK_STRONG`, spray off) and the same with `-spray`. */
   also?: ('plain' | 'no-tone' | 'no-spray' | 'no-bits' | 'no-grain' | 'weak' | 'strong' | 'weak-spray' | 'strong-spray')[];
   quality?: number;
@@ -47,7 +54,7 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
   }
   try {
     const shot = await (await fetch(`${receiver}/frame/${new URLSearchParams(location.search).get('foamFilm')}`)).json() as FoamShot;
-    const settings = physicalSettingsFor('canyon', { swell: shot.sea.swell, tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
+    const settings = physicalSettingsFor(shot.sea.spot ?? 'canyon', { swell: shot.sea.swell, tide: 'mid', wind: 'calm', time: 'midday', ...(shot.sea.spot === 'pool' ? { waves: 'peeling' as const } : {}) }, { stage: 2, compute: 'cpu' });
     await hooks.start(settings, { componentCount: GPU_TIER_COMPONENTS, seed: shot.sea.seed } as Any);
     (hooks as Any).setTimeOfDay?.('midday');
     const width = shot.width ?? 1280;
@@ -68,6 +75,7 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
       hooks.render(STEP, cameras[0].camera);
       for (let n = 0; n < 100 && (hooks.mode as Any).foamHeadLoad === 'loading'; n += 1) await new Promise((done) => setTimeout(done, 100));
       head = (hooks.mode as Any).foamHeadMesh;
+      if (shot.thrown && (hooks.mode as Any).foamBitsMesh) (hooks.mode as Any).foamBitsMesh.power = shot.thrown;
       await log({ foamHead: (hooks.mode as Any).foamHeadLoad, name: head?.asset.info.name, bytes: head?.asset.bytes });
     }
     const idle = { paddle: false, popUp: false, steer: 0 };
@@ -94,24 +102,39 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
       const lip = mode.curlMesh?.mesh as Any;
       const label = String(at).padStart(5, '0');
       const run = shot.follow ? shot.follow.speed * (at - shot.follow.step) * STEP : 0;
+      const beside = shot.follow?.along ? shot.follow.along * (at - shot.follow.step) * STEP : 0;
       const where: Any = {};
+      let pieces: number | undefined;
+      let baked: Any;
       for (const { key, cam, camera } of cameras) {
         const dz = cam.follow ? run : 0;
-        camera.position.set(cam.eye[0], cam.eye[1], cam.eye[2] + dz);
-        camera.lookAt(cam.to[0], cam.to[1], cam.to[2] + dz);
+        const dx = cam.follow ? beside : 0;
+        camera.position.set(cam.eye[0] + dx, cam.eye[1], cam.eye[2] + dz);
+        camera.lookAt(cam.to[0] + dx, cam.to[1], cam.to[2] + dz);
         camera.updateMatrixWorld();
-        where[key] = { eye: camera.position.toArray().map((v) => +v.toFixed(2)), to: [cam.to[0], cam.to[1], +(cam.to[2] + dz).toFixed(2)], fov: cam.fov };
+        where[key] = { eye: camera.position.toArray().map((v) => +v.toFixed(2)), to: [+(cam.to[0] + dx).toFixed(2), cam.to[1], +(cam.to[2] + dz).toFixed(2)], fov: cam.fov };
         const draw = async (what: string, set?: () => void) => {
           // Twice: a program that has just changed compiles in the first.
           for (let n = 0; n < 2; n += 1) { set?.(); relay(camera); (hooks as Any).renderView(camera); }
           await shoot(key, what ? `${label}-${what}` : label);
         };
         await draw('');
+        pieces = head?.pieces;
+        baked = mode.foamBitsMesh && { ...mode.foamBitsMesh.drawn };
+        if (shot.sits && mode.foamBitsMesh && head) {
+          const { foamBitsSit } = await import('./foamBitsSit');
+          relay(camera);
+          await log({ step: at, cam: key, ...foamBitsSit((hooks as Any).renderer, head, mode.foamBitsMesh, () => (hooks as Any).renderView(camera)) });
+        }
         for (const what of shot.also ?? []) {
           const spray = mode.spray.mesh as Any;
           const seen = spray.visible;
           const energy = WEAK_STRONG[what.split('-')[0]];
-          if (what === 'no-spray') await draw(what, () => { spray.visible = false; if (head) head.spray.visible = false; });
+          if (what === 'no-spray') {
+            const thrown = mode.foamBitsMesh?.mesh.material;
+            await draw(what, () => { spray.visible = false; if (head) head.spray.visible = false; if (thrown) thrown.visible = false; });
+            if (thrown) thrown.visible = true;
+          }
           else if (head && what === 'no-bits') { await draw(what, () => { for (const { mesh } of head.coat) mesh.visible = false; }); for (const { mesh } of head.coat) mesh.visible = true; }
           else if (head && what === 'no-grain') {
             const flat = new Data3DTexture(new Uint8Array([128, 128]), 1, 1, 1);
@@ -140,7 +163,40 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
           if (lip) { await draw('no-lip', () => { lip.visible = false; }); lip.visible = lipSeen; }
         }
       }
-      await log({ step: at, water: hashOf(solver.h, solver.qx, solver.qz), pieces: head?.pieces, bits: head?.coat.map(({ mesh, set }: Any) => mesh.geometry.instanceCount * set.bits), solver: solver.time, sea: sim.seaTime, width, height, cams: where });
+      if (shot.steady && mode.foamBitsMesh) {
+        const { stripsNow } = await import('./foamBitsSit');
+        const changes: number[] = [];
+        let fresh = 0;
+        let shown = 0;
+        let before = stripsNow(mode.foamBitsMesh);
+        for (let n = 0; n < shot.steady; n += 1) {
+          hooks.mode.advance(1, idle as Any);
+          relay(cameras[0].camera);
+          (hooks as Any).renderView(cameras[0].camera);
+          const now = stripsNow(mode.foamBitsMesh);
+          for (const strip of now) {
+            const was = before.find((other) => other.key === strip.key && Math.abs(other.z - strip.z) < 1);
+            // One that was not there: all it shows is new.
+            if (!was) fresh = Math.max(fresh, strip.shows);
+            changes.push(Math.abs(strip.shows - (was?.shows ?? 0)));
+            shown += strip.shows;
+          }
+          before = now;
+          if (n % 30 === 0) await breathe();
+        }
+        changes.sort((a, b) => a - b);
+        await log({ step: at, steady: shot.steady, strips: changes.length, mean: +(shown / changes.length).toFixed(1), change: [0.5, 0.95, 0.99, 0.999, 1].map((q) => +changes[Math.floor(q * (changes.length - 1))].toFixed(2)), fresh: +fresh.toFixed(2) });
+      }
+      const snap = mode.host?.snapshot;
+      const lost: number[] = [];
+      for (let n = 0; n < (snap?.foamSectionCount ?? 0); n += 1) {
+        const o = n * FOAM_SECTION_STRIDE;
+        if (snap.foamSections[o + F.since] >= 0) lost.push(snap.foamSections[o + F.fast] / FOAM_SECTIONS.fast);
+      }
+      lost.sort((a, b) => a - b);
+      // What the crests lose over half a second, kW a metre: tracks, median, 90 %, most.
+      if (lost.length) await log({ step: at, kiloWatts: [lost.length, ...[0.5, 0.9, 1].map((q) => +(lost[Math.floor(q * (lost.length - 1))] / 1000).toFixed(2))] });
+      await log({ step: at, water: hashOf(solver.h, solver.qx, solver.qz), pieces, bits: head?.coat.map(({ mesh, set }: Any) => mesh.geometry.instanceCount * set.bits), baked, solver: solver.time, sea: sim.seaTime, width, height, cams: where });
       await breathe();
     }
     // The texture units each program really holds (three's own with ours).
@@ -173,5 +229,5 @@ const WEAK_STRONG: Record<string, number> = { weak: 0.25, strong: 3 };
 function headPrograms(hooks: RecordingHooks): { gl: WebGL2RenderingContext; programs: { name: string; program: WebGLProgram }[] } {
   const renderer = (hooks as Any).renderer as Any;
   const all = (renderer?.info?.programs ?? []) as { cacheKey: string; program: WebGLProgram }[];
-  return { gl: renderer?.getContext(), programs: all.filter((p) => p.cacheKey.includes('breakline-foam-')).map((p) => ({ name: /breakline-foam-[a-z]+/.exec(p.cacheKey)![0], program: p.program })) };
+  return { gl: renderer?.getContext(), programs: all.filter((p) => /breakline-foam\d?-/.test(p.cacheKey)).map((p) => ({ name: /breakline-foam\d?-[a-z]+/.exec(p.cacheKey)![0], program: p.program })) };
 }
