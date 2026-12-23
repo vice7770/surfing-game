@@ -46,7 +46,7 @@ export const FOAM_HEAD_LOOK = {
    */
   shade: [0.46, 0.55, 0.62] as const,
   /** Between its large lumps it is this much less open to the light, softly (P). */
-  low: 0.17,
+  low: 0.25,
   /** Deep in a fold the shade goes on down to this share of itself (P). */
   deep: 0.66,
   lit: [1.13, 1.15, 1.15] as const,
@@ -57,8 +57,8 @@ export const FOAM_HEAD_LOOK = {
    * no line marks where two meet; the first moves the mesh itself. The two small ones are rough in some places and all but
    * gone in others (`rough`: over how many m that changes, and the least share left).
    */
-  lumps: [0.46, 0.19, 0.075] as const,
-  stand: [0.12, 0.09, 0.04] as const,
+  lumps: [0.46, 0.21, 0.075] as const,
+  stand: [0.12, 0.11, 0.04] as const,
   rough: [1.1, 0.3] as const,
   /** The finest of it is light, not shade: bubbles and drops that catch the sun, m across (two sizes), and how much they add (P). */
   grain: [0.031, 0.012] as const,
