@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T18:13:00+01:00',
+  updated: '2026-12-23T18:25:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -15,10 +15,11 @@ window.LINEUP = {
         { does: 'Looks for the best climb our surfer\u2019s body allows', model: 'Opus 5.6', effort: 'max' },
       ] },
 
-    { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 2, title: 'Canyon: straight waves, a very steep part, then a tube',
+    { id: 'canyon-wave', area: 'Waves', state: 'you', agents: 2, title: 'Canyon: straight waves, a very steep part, then a tube',
       what: 'Waves straight and parallel to the beach. Then a bigger reef with a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'The straight waves and the 135 m reef run in the game\u2019s own water. On Medium the surfer gets up more often than today, on Big more of them fall while getting up, and that is being solved. The film from above is being made. The very steep part now moves too: the wall stands and runs, with two small faults left.',
-      next: 'A film from above in the game itself. Then a film of the steep part, then the tube. Your game stays as it is until you say yes.',
+      now: 'The film from above is in the chat: straight lines across the whole map, and the white follows the slanted reef. On Medium the surfer gets up more often than today. On Big more of them fall while getting up, and that is being solved. The very steep part moves too, with two small faults left.',
+      need: 'Yes or no in the chat: put the straight waves in your game once surfers get up on Big waves as often as today? The film is in the chat.',
+      next: 'The Big waves. Then a film of the steep part, then the tube.',
       crew: [
         { does: 'Builds the straight waves and the reef', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Builds the very steep part', model: 'Opus 5.6', effort: 'xhigh' },
@@ -50,7 +51,7 @@ window.LINEUP = {
 
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'You chose the thicker foam. While preparing the speed test we found that the running game made no new foam at all, only our films did. That is fixed. Next is the speed test: without, thinner, thicker.',
+      now: 'The new foam now runs in the real game, not only in our films. From about 30 m away every piece gets a hard white edge there and sparkles like a crystal. That is being fixed. Then comes the speed test: without, thinner, thicker.',
       next: 'The numbers. It has to stay at 60 pictures a second. Then finer pieces close to the camera, and foam that starts earlier on the very steep part, like in your video.',
       crew: [
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },

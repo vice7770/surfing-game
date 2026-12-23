@@ -525,6 +525,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      0.3 ms more for the thicker one and about 2.5 ms for the whole engine. `?foamStart=landing|steep|crest` is built and proven on `claude/foam-births` 0ebb3d89e (off on ordinary waves; the steep part fills the hook `onSteepStrip`).
    - **The fullest moment, 17:07 UTC** (`claude/foam-live` 84d1140a6, thicker foam, seen from 8 m): Big 106,000 pieces alive of 131,072 places, Medium 91,500. Near the surfer nothing is missing then; what goes first is foam 80 to 160 m away, about half of it. In the running game something else keeps that
      distance too empty while the pool is not full; its cause is looked for before drops and mist. The births (`foamStart`) and the look builder's cure are merged there.
+   - **Corrected, 17:19 UTC** (`claude/foam-live` 29fa58743): nothing is missing far away in the running game, the count left out the far pieces (from 100 to 120 m on they carry a front, eight to the metre). At Big's fullest moment a third is missing at 80 to 160 m, not half. **What is wrong in the running game** is
+     the look: from about 30 m every piece has a hard white rim and the front sparkles like crystals (looked at, 17:20). The look builder cures it before or right after the speed test. The motion builder goes on with drops and mist, out of the same account of energy.
 
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
@@ -654,6 +656,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      get to their feet of 12, new map 5 and 3 (2 to 4 by start): more fall while getting up, because the water under them is 20 to 31° steep there, against 15 to 20° today. Being tried: a start further out on Big, and whether the rule that holds a wave whole is what steepens it there. **The map goes into the
      owner's game only when at least as many surfers get to their feet as today on Medium and on Big**, after the film from above and their word.
    - **The steep part in motion** (16:39 UTC report, looked at 16:47): the wall stands and runs; two faults found and one of them cured by its builder (a small second wall at its foot), one open (it lies down for half a second at 58.5 s); at 62.8 s its front end draws a swirl on the water. Next its board surface as a class without the sea.
+   - **The film from above, in the game itself** (17:21 UTC, build 70490e9ce, the owner's whole address, Medium and Big, 26 s each, today beside new; looked at and with the owner 17:23): the lines are straight from side to side on both sizes, the white follows the slanted reef to its end; today's map bends them round the channel and
+     breaks them in two halves. **Asked with it:** may the map go into their game once as many surfers get up on Big as today. Decided at review: the white must not end in a ruler-straight cut on the side of the start (x 144); it frays, at most 25 m to that side, differently from wave to wave, never like a second breaking side. Later the reef's
+     colour gets an uneven edge.
 
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
