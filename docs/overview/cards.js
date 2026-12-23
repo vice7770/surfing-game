@@ -3,18 +3,18 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T00:35:21+01:00',
+  updated: '2026-12-24T00:42:01+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
     { id: 'yellow-bands', area: 'Foam', state: 'you', agents: 0, title: 'Yellow bands beside the broken wave',
-      what: 'In your game the sand shows through in broad yellow bands under and beside the broken wave, with a dark hole at the end of the foam. It is there since 13 December. The repair draws the foam after the water, and the bands are gone.',
+      what: 'In your game the sand shows through in broad yellow bands under and beside the broken wave, with a dark hole at the end of the foam. At the beach pieces of dry sand lie over the shallow water. It is one fault, there since 13 December. The repair draws the foam after the water, and all of it is gone.',
       need: 'Yes or no in the chat: put the repair in your game? The picture, today beside repaired, is there.' },
 
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'A correction: the steep turns found tonight were not the trick. The board did not climb the wall nose first, it slid up sideways and backward. Measured: our steep Big wave is too fast for its height, so its water rushes at the board near the top. Two causes are found and checked by a water adviser: the steep wall’s own water law asks for too much water, and the reef rises too abruptly, so the top of the wave runs ahead of itself. The first is being changed now. Counted with a strict test, none of 11,080 test rides climbs like the surfer in your video. One reason is new: the test surfer turned as one stiff piece. Real surfers, and ours, twist at the hips, and with that twist the best climbs turn about 20° further.',
-      next: 'A real climb with a test surfer first, then our own surfer, until one ride also comes down the front and stays up. You get pictures of that ride.',
+      now: 'New tonight: a test surfer climbs a wave like the surfer in your video for the first time. Nose first past 50°, 140° round in 0.6 s (a real surfer does about 210°), then down in front of the foam. The missing piece was the twist of the hips. It works only on the kindest test wave so far, 2.4 m high and slow at its top, and only with a test surfer who cannot fall. Our own steep Big wave is still too fast for it: its water rushes at the board near the top. Two causes are known. The first is cured in a trial, 1 m/s slower on Big. The second is a reef that rises too abruptly. A gentler one would change your map, so I will ask you with pictures first.',
+      next: 'Our own surfer on that climb. Then the same on the Canyon’s steep part, until one ride also comes down the front and stays up. You get pictures of that ride.',
       crew: [
         { does: 'Looks for the best climb our surfer\u2019s body allows', model: 'Opus 5.6', effort: 'max' },
       ] },
@@ -62,8 +62,8 @@ window.LINEUP = {
       ] },
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'The heaps that stood up like towers are now one closed white wall in still pictures, as in your first video; the sheet is in the chat. The foam used to stand 70 cm over the wave\u2019s top, now 35. The woven dashes in the flat foam are nearly gone. Speed: close to the wave the foam costs 1.8 ms a picture, on the ride 4.0. It may cost 2, so the moving of the pieces is being made cheaper.',
-      next: 'A film of the closed wall, old beside new, and your word on it. Then the speed, finer pieces close to the camera, and your word on putting it in your game. After that the splash from the board.',
+      now: 'The film is in the chat: above the foam so far, with towers standing 70 cm over the wave, below the same foam flatter and sunk into the wave by its own weight, 37 cm. The lower one is closer to your video and looks less thick. I ask you which one you want after the yellow bands. The particles still popped a little from one picture to the next. The cause is found and the cure is being looked at. Speed: close to the wave the foam costs 1.8 ms a picture, on the ride 4.0. It may cost 2, so the moving of the pieces is being made cheaper.',
+      next: 'Your word on the film. Then the speed, finer pieces close to the camera, and your word on putting it in your game. After that the splash from the board.',
       crew: [
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws the pieces, and makes them cheaper', model: 'Opus 5.6', effort: 'xhigh' },
