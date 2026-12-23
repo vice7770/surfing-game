@@ -1,0 +1,8 @@
+{
+  "about": "The film's scenes (make-film.mjs). clip: the fit's file, the window shown (s of the clip) and `start`, when the clip's surfer starts (TIMING.md). ride: which rides file, script and wave, and `start`, when the player's button or stick changes (s after the stand). The two starts fall on the same moment. A scene with `wait` is left out.",
+  "scenes": [
+    { "title": "Going down and up", "clip": { "fit": "fit43.json", "from": 3.55, "to": 4.75, "start": 3.61 }, "ride": { "rides": "film", "script": "compress", "wave": 6, "start": 1.5 } },
+    { "title": "Into a turn, toward the toes", "clip": { "fit": "fit42.json", "from": 13.8, "to": 15.0, "start": 13.9 }, "ride": { "rides": "film", "script": "turn-right", "wave": 6, "start": 1.5 } },
+    { "title": "Into a turn, toward the heels", "wait": "poses of clip 38 or 40 to come", "clip": { "fit": "fit40b.json", "from": 0, "to": 0, "start": 0 }, "ride": { "rides": "main", "script": "turn-left", "wave": 6, "start": 1.5 } }
+  ]
+}
