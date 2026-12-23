@@ -1,0 +1,20 @@
+{
+ "time": "2026-12-23T22:56:41.328Z",
+ "node": "v22.14.0",
+ "system": "darwin arm64",
+ "processor": "Apple M4 Pro",
+ "cores": 14,
+ "memoryGB": 52,
+ "most": 1,
+ "until": "2026-12-23T22:59:00.000Z",
+ "stopping": false,
+ "riding": [
+  {
+   "id": "control",
+   "minutes": 0,
+   "lines": 0
+  }
+ ],
+ "done": [],
+ "failed": {}
+}
