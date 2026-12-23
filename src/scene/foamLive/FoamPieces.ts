@@ -38,8 +38,11 @@ import { kindCells, PIECE_KIND, type PiecesAsset, type PiecesInfo } from './piec
  * - They lie along their own way through the pile, so the mass looks combed by the water and not heaped.
  */
 export const PIECES_LOOK = {
-  /** A piece is drawn so many times its counted size: a torn patch holds less foam than the ball it is counted as (LAWS). */
-  drawn: 2.1,
+  /**
+   * A piece is drawn so many times its counted size: a torn patch holds less foam than the ball it is counted as (LAWS: 1.75
+   * for one that fills its square to 0.36). Blender's clumps fill 0.23 to 0.36 of theirs, 0.27 in the mean, his strands 0.12.
+   */
+  drawn: 2.4,
   /**
    * A piece is drawn no larger, in radius, than so many times the foam round it is deep, and this, m: a single bit is a
    * crumb. On the water anything larger alone is flat foam, not a piece, and in the air it is spray (P).
@@ -50,10 +53,12 @@ export const PIECES_LOOK = {
    * foam fills less than the first share of the room beside it, and not alone from the second (P).
    */
   alone: [0.03, 0.16, 0.02] as const,
+  /** Near the eye no piece is larger, in radius, than this share of its distance: the sheet's grain is then as fine as the picture's, and none is a boulder (P). */
+  spans: 0.065,
   /** How far a piece in the pile may stand out over its top, share of its radius: long ones lie, they don't stick up (P). */
   stands: 0.45,
   /** Of the clumps and crumbs, the share drawn as torn strands: what reads as torn water, not as popcorn (P). */
-  torn: 0.6,
+  torn: 0.45,
   /** It comes up to its size in so many s, tears on from the first share of its life, and is gone from the second (P). */
   life: [0.12, 0.45, 0.8] as const,
   /** How far it is drawn out along its way, least and most (P; the forms themselves are half as long again as wide). */
@@ -62,8 +67,11 @@ export const PIECES_LOOK = {
   combed: 0.7,
   /** How far a piece's relief stands out, share of its radius (P). */
   relief: 0.4,
-  /** Its own light and dark, share of what the sheet has of it (P). LAWS says a fifth of all: the stand-in's own contrast is small, so this is more. */
-  own: 0.6,
+  /**
+   * Its own light and dark, share of what the sheet has of it. LAWS says a fifth of all light; in Blender's sheet a piece's
+   * light goes up and down by about all of its mean, so a quarter of that is what reads as grain and not as gravel (P).
+   */
+  own: 0.25,
   /** Loose foam that takes the light down by e: toward the sun, up to the sky, m (LAWS: 10 to 15 cm). */
   holds: [0.2, 0.2] as const,
   /** Where foam toward the sun is looked for, m along its way (P). */
@@ -74,11 +82,11 @@ export const PIECES_LOOK = {
   least: [0.16, 0.3] as const,
   /** How round the pile's slope is lit: 0 as a wall, 1 from all sides alike (P). */
   wrap: 0.6,
-  /** The shaded and the lit side, share of the light on open foam (as the scene's other foam, P). */
-  shade: [0.2, 0.3, 0.37] as const,
-  lit: [1.15, 1.16, 1.15] as const,
+  /** The shaded and the lit side, share of the light on open foam: in the owner's clip 51, under a grey sky, the deepest shade is 0.32, 0.5 and 0.75 of the lit foam. In the sun it is less blue (P). */
+  shade: [0.34, 0.45, 0.58] as const,
+  lit: [1.24, 1.24, 1.21] as const,
   /** Foam lying this close over the water, m, takes its colour, and is this much of its own light at the water itself (P). */
-  water: { over: 0.16, tint: [0.5, 0.72, 0.8] },
+  water: { over: 0.16, tint: [0.66, 0.84, 0.88] },
   /** Where less loose foam than this lies on the water, m, pieces are torn, and with next to none they are lace (P). */
   thin: 0.13,
   /** The cover at which a pixel begins to be foam and is foam whole: a torn rim is soft, or the cut rounds it (P). */
@@ -175,6 +183,7 @@ if ( fpPlace.w >= 0.0 && fpAway > ${f(L.near[0])} ) {
     float full = dot( aside, max( vec4( 0.0 ), 1.0 - abs( clamp( over / layer - 0.5, 0.0, 3.0 ) - vec4( 0.0, 1.0, 2.0, 3.0 ) ) ) ) / layer;
     float alone = 1.0 - smoothstep( ${f(L.alone[0])}, ${f(L.alone[1])}, full );
     radius = min( radius, mix( ${f(L.most[0])} * thick + ${f(L.most[1])}, ${f(L.alone[2])}, alone ) );
+    radius = min( radius, ${f(L.spans)} * fpAway );
     // Its own number, the same all its life.
     float own = fract( fpHash( float( fpPiece ) + 0.5 ) + foamChance( fpMove ) );
     bool torn = kind < 1.5 && fract( own * 71.0 ) < ${f(L.torn)};

@@ -2,6 +2,8 @@ import { LinearFilter, LinearMipmapLinearFilter, NoColorSpace, TextureLoader, ty
 
 /** The kinds as the pieces carry them (part 5, 3.2). */
 export const PIECE_KIND = { clump: 0, crumb: 1, strand: 2, drop: 3, mist: 4 } as const;
+/** A kind as the sheet names it. */
+const kindOf = (name: PiecesInfo['pieces'][number]['kind']): number => PIECE_KIND[name === 'crumbs' ? 'crumb' : name];
 
 /**
  * The look of single pieces of foam (docs/superpowers/handoffs/2026-12-23-foam-engine-part-5-live-particles.md, "Look"): two
@@ -19,8 +21,8 @@ export interface PiecesInfo {
   pixels: number;
   pieces: readonly {
     cell: number;
-    kind: keyof typeof PIECE_KIND;
-    /** 0 dense, 1 torn, 2 lace. */
+    kind: keyof typeof PIECE_KIND | 'crumbs';
+    /** How far through its life a piece looks like this: 0 dense, then torn, then lace. */
     age: number;
     /** Its mean light under each of the six, right, above, eye, left, below, behind: what its own light is held against. */
     light: readonly number[];
@@ -37,7 +39,7 @@ export interface PiecesAsset {
 
 /** Where a kind's cells begin, how many forms it has, and how many ages (a row each). */
 export function kindCells(info: PiecesInfo, kind: number): { from: number; count: number; ages: number } {
-  const of = info.pieces.filter((piece) => PIECE_KIND[piece.kind] === kind);
+  const of = info.pieces.filter((piece) => kindOf(piece.kind) === kind);
   const young = of.filter((piece) => piece.age === of[0].age);
   return { from: Math.min(...of.map((piece) => piece.cell)), count: young.length, ages: of.length / young.length };
 }
@@ -57,7 +59,7 @@ export function readPieces(info: PiecesInfo, a: Texture, b: Texture): PiecesAsse
   for (const [name, kind] of Object.entries(PIECE_KIND)) {
     // The program counts on: a kind's forms side by side, its ages row under row.
     const { from, count, ages } = kindCells(info, kind);
-    const own = pieces.filter((piece) => piece.kind === name).map((piece) => piece.cell).sort((p, q) => p - q);
+    const own = pieces.filter((piece) => kindOf(piece.kind) === kind).map((piece) => piece.cell).sort((p, q) => p - q);
     const counted = Array.from({ length: count * ages }, (_, n) => from + (n % count) + Math.floor(n / count) * columns);
     if (own.length === 0 || own.some((cell, n) => cell !== counted[n])) throw wrong(`the cells of ${name} are not in order`);
   }
