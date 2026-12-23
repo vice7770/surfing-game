@@ -21,7 +21,7 @@
 | L5 | After the let-go the body doesn't go past what the board holds | **Missed in Compress and Snap** | Past the bound for 0.1 s or more: standing tall 3 → 3 of 58, Crouch 11 → 7 of 32, Compress 9 → 13 of 32, Snap 6 → 10 of 25 |
 | L6 | The swing isn't more often over 60°/s | **Missed** | 5 of 110 deep turns → 8 of 125. At 7 to 8.5 m/s 1 of 40 → 4 of 52, over 10 m/s 0 of 41 → 2 of 52 |
 | L7 | No slower, straight rides the same | **Missed in Snap and on the straight rides** | Standing tall, Crouch and Compress within 0.2 m/s. Snap −0.75 m/s 2 s after the turn (7 pairs). Two straight rides that lasted fall, and three on the test wave are 0.3 m/s faster at 4 s |
-| L8 | `tsc`, the touched suites, the whole suite | @@L8@@ | @@L8n@@ |
+| L8 | `tsc`, the touched suites, the whole suite | Met | `tsc` clean. The whole suite, once, on `1d5576b06` (no source file has changed since): 460 files and 4808 tests pass, 3 fail, and all three fail on the base as well: the two cues at planing speed on the peeling wave (`SurfZoneRunner.test.ts`) and one kept uniform (`keptUniforms.test.ts`) |
 
 ## L2: who falls
 
