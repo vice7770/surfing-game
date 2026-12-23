@@ -80,4 +80,18 @@ export const CLIPS: Record<string, Clip> = {
       { from: 16.0, to: 16.03, open: -12, sd: 9 },
     ],
   },
+  // Regular; the wave pool's far lens. A deep turn toward the heels that comes round too far; the balance goes from about 260.2.
+  '40c': {
+    movement: 'heel-turn-lost', file: 'clip40-c.json', mirrored: false, tilt: [6, 7], yaw: [[-75, 45], [-45, 50]],
+    hints: [
+      { to: 259.63, look: 'chest', way: [-0.95, 0, -0.35], sd: 28 }, { from: 259.65, to: 259.8, look: 'chest', way: [-0.95, 0, 0.3], sd: 28 }, { from: 259.82, to: 260.28, look: 'chest', way: [-0.25, 0, 1], sd: 28 },
+      { from: 260.3, look: 'chest', way: [-0.5, -0.7, 0.5], sd: 30 }, { to: 259.65, look: 'head', way: [-1, 0, 0], sd: 28 }, { from: 259.8, to: 260.12, look: 'head', way: [0.3, -0.1, 1], sd: 30 },
+      { from: 260.15, look: 'head', way: [-0.1, -0.8, 0.8], sd: 32 },
+    ],
+  },
+  // The same surfer and lens as 35a. Standing up; the feet are on the deck and in sight from about 68.67.
+  '35b': {
+    movement: 'up-from-standing-then-down', file: 'clip35-b.json', mirrored: false, from: 68.65, tilt: [10, 10], close: [0.2, 0.15], yaw: [[-130, 45], [-110, 45]],
+    hints: [{ look: 'chest', way: [-0.1, -0.2, -1], sd: 32 }, { look: 'head', way: [-0.3, -0.1, -1], sd: 32 }],
+  },
 };
