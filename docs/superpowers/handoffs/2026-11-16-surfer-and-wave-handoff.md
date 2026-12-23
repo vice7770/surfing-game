@@ -582,6 +582,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      today's arms.
    - **Found before the build** (8d2c942b2): a real thumbstick trembles, and with the first version a wobble of 7 % began a new movement each time; the rear arm swung out and stayed
      there. The recorded rides couldn't show it, because their stick is 0 or 1. Cured, tested with a simulated wobble, not on a real pad.
+   - **In the owner's game since 14:53 UTC:** `claude/ride-look-legs` ffffcffd6, address with `&bodyMoves=clips` at its end (47 switches). The row "Move like a real surfer" stands under the slow-board row,
+     is on at first, saved, and works at once. The ride is the same: 60 rides, 1,620,052 numbers, none different with the switch on or off (run on a509155c3; later commits changed the drawing, and one reads
+     the front pump). 1,329 tests in 110 files pass. The front pump swings the new arms as far as the ride swings its hands. Known: switched in the middle of a hard turn a wrist can spin for a moment, and in one of 60 recorded
+     falls the rear hand flickers for four pictures; both are being cured.
 36. **The Canyon: straight waves, then a bigger reef with a very steep part that forms a tube** (2026-12-23, about 12:24 and 12:32 UTC, direct
     in the orchestration's session).
    - **The owner's words, with [this video](https://www.youtube.com/shorts/9OIwvwxDMjg) (clip 51):** "Plus I would like for Canyon wave with
@@ -611,6 +615,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The owner's word** (about 14:20 UTC), to "Are these the straight waves you mean?": "use recommended", which was "Yes, like this". So the shape is settled: straight over the
      whole beach, the reef 135 m long, the wave running to the surfer's right. It goes into their game only after a film from above in the game itself and their word on that.
    - **Being built** as `?canyonLine=reef` on `claude/canyon-straight` (Opus 5.6, xhigh); the steep part on the reef is being designed at the same time.
+   - **Step A is done** (14:42 UTC, 426b9cb3e, on the processor, seed 1): the whole line bends 6 m at 100 m from the beach on Medium and 6.5 m on Big (today 18 and 20), 10.5 and 10 m at 60 m (today 25 and 20). The
+     white runs 80 m or more on 5 of 8 waves on Medium and 4 of 11 on Big (today none), 130 and 200 m at most (today 45 and 60). Next: the graphics card, off means off to the bit, ten waves a size, a film from above in the game.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."

@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T15:40:00+01:00',
+  updated: '2026-12-23T15:53:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -17,26 +17,26 @@ window.LINEUP = {
       ] },
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 2, title: 'Canyon: straight waves, a very steep part, then a tube',
       what: 'Waves straight and parallel to the beach. Then a bigger reef with a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'You said yes to the picture from above. It is being built as a switch: straight waves over the whole beach, one place where they break first, and a slanted reef 135 m long. The very steep part on the reef is being designed.',
+      now: 'The straight waves and the 135 m reef run in the computed water: a wave line bends about 6 m across the beach, today 18 to 20 m. The broken part runs up to 130 to 200 m, today 45 to 60 m. Now it goes onto the graphics card. The very steep part on the reef is being designed.',
       next: 'A film from above in the game itself. Then the steep part, then the tube. Your game stays as it is until you say yes.',
       crew: [
         { does: 'Builds the straight waves and the reef', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Designs the very steep part', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'human-movement', area: 'Movement', state: 'now', agents: 2, title: 'A surfer who moves like the ones in your videos',
+    { id: 'human-movement', area: 'Movement', state: 'now', agents: 1, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
-      now: 'You said yes: these movements go into your game, with an on/off row in the settings. The row is being made and the last checks are running. A fault with a real thumbstick was found and cured first.',
-      next: 'The cutback, then the Snap and the pump with their own movements from your videos.',
-      result: 'Eleven movements from your videos are traced, joint by joint, hands included.',
+      now: 'In your game since today, with a row in Settings > Gameplay: “Move like a real surfer”. The cutback is being made now.',
+      next: 'After the cutback the Snap and the pump get their own movements from your videos. You see a film of each first.',
+      result: 'Standing up, riding along, going down and up, and turns to both sides move as in your videos, hands included. The ride itself is exactly the same: 60 rides compared, no number different.',
       crew: [
         { does: 'Builds the movements in the game', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'Makes the on/off row', model: 'Opus 5.6', effort: 'medium' },
       ] },
-    { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
+    { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 3, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
       now: 'The engine now makes the right amount of foam: 83 to 92 % of the energy a breaking wave loses, before it was a quarter to a third. Lumps, a torn lower edge, spray and better light on the pieces are being made.',
       next: 'A film of one Canyon wave with the new foam beside today\u2019s foam. There you choose between a thin and a thicker one.',
       crew: [
+        { does: 'Checks the foam against the wave in your video', model: 'Opus 5.6', effort: 'high' },
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws 100,000 pieces as one white mass', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
