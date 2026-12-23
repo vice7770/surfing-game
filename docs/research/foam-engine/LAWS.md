@@ -47,6 +47,25 @@ It still isn't real foam: edges too crisp, no drops or mist, and I looked at sti
 | Behind the crest (from 0.45 L) | volume falls by e in 0.45 s, width in 1.3 s; what it loses goes to the flat foam; gone 7 m back, after 1.1 s | test | C |
 | Wave stops breaking | births stop; the foam goes as `e^(−t gβ/c)`: the head halves in 2.4 to 2.8 s. This morning I gave the tube 1.2 s in place of 1.7, which halves it in 1.7 s. Both are inferred: try this one, and shorten it if it lingers | roller model | B, not run |
 
+### Added by the builder of the motion (Claude Opus 5.6), 23 December 2026
+
+The table above is the advisor's and stays as it was. Where the engine now differs:
+
+- **Gusts, from the owner's clip 51.** Its white wall has humps 1 to 2 m apart, about 0.3 m up or down, on a foam top at 0.85
+  to 1.0 of the wave's height, and no gap. With the long gusts at ±35 % one weak one took half the foam from 12 m of the
+  Canyon's front for a second or more. So the coordinator split them: what is longer than about 2 wave heights takes or gives
+  20 % at most; the short ones, every 1.2 wave heights, are as strong as the humps need, half as strong again as above. What
+  the sea itself does along the crest stays as it is.
+- **Two rows over each other: the larger one counts, not the sum.** Each fills only up to its own lens, so they fill the same
+  place once. Tried with a second, equal row half a metre behind the first: 28 % more foam at 2.65 kW and 22 % more at 7.6, about
+  the half metre of ground that only the second one covers.
+- **Speed through the pile.** Spread evenly over the depth, that change of speed pulls a lump of 30 cm apart in 0.2 s; in the
+  clip one can follow it for several pictures. So it happens in the lower 40 % of the foam, and what lies above rides on it as
+  one. The pull towards the neighbours is 0.04 s instead of 0.16. The speeds that come out are still the law's: 1.15 to 1.18 c on
+  top, 0.55 c at the bottom. The eddies then reach about half the speed of the law (0.73 of 1.36 m/s at 20 kW).
+- **Sizes.** What lies open is 3.5 to 8 cm near the eye, and only what is buried is larger: a piece is drawn 2.4 times its counted
+  size, so larger ones read as balls. The amount of foam is the same.
+
 ## Is a flat grid enough?
 
 - **Four layers in one grid:** yes, down to about 5 m. Cells of 25 cm, each layer 0.6 of the mean depth. A front can hang over, because a full third layer may stand ahead of an empty first.

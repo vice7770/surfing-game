@@ -74,8 +74,9 @@ export interface FoamFilling {
   thrown: number;
   /** How far those speeds are each piece's own chance, 1, or its lump's, 0. */
   alone: number;
-  /** How uneven it is along the crest, 1 by the law: every 1.2 wave heights (45 %) and every 5 (35 %); and how far the edge runs in and out (22 % of the length). */
+  /** How uneven it is along the crest: the humps every 1.2 wave heights, 1 for 45 % up and down; and the most the long gusts, every 5 wave heights, take or give (LAWS.md, "Gusts"). */
   gusts: number;
+  surges: number;
   /** What the births fill up to, over the law's foam: what lumps and gusts leave behind counts too, so that with it the front carries what the law says. */
   amount: number;
   /** How much of the foam comes in those lumps, and how far fingers of it run ahead of the edge, 1 by the approved picture. */
@@ -102,7 +103,7 @@ export interface FoamFilling {
 
 /** Foam is 0.45 water, so a sunk piece is lifted by 1 / 0.45 of its weight. */
 export const FOAM_FORCES: FoamForces = { lift: 1 / 0.45, slope: 0.3, waterTime: 0.14, pullTime: 0.04, layered: 1, bottom: 0.5, top: 1.2, slides: 0.4, eddy: 2.5, eddyFine: 0.5, eddySize: 1.4, eddyLife: 1.4, eddyUp: 0.7, gather: 0.45, heads: 1.5, lumpSize: 1.3, lumpLife: 0.7, rolls: 1, spent: 2.5 };
-export const FOAM_FILLING: FoamFilling = { fillTime: 0.25, forward: [1.05, 1.3], up: [0.02, 0.1], thrownUp: [0.12, 0.4], thrown: 0.7, alone: 0.2, gusts: 0.7, amount: 0.7, lumps: 0.8, runsOff: 2, fingers: 1, least: 0.035, leastFar: 0.0039, skin: 2.2, open: [0.03, 0.09], hides: [0.12, 0.3], breaks: 0.2, largest: 0.7, most: 0.24 };
+export const FOAM_FILLING: FoamFilling = { fillTime: 0.25, forward: [1.05, 1.3], up: [0.02, 0.1], thrownUp: [0.12, 0.4], thrown: 0.7, alone: 0.2, gusts: 1.5, surges: 0.2, amount: 0.7, lumps: 0.8, runsOff: 2, fingers: 1, least: 0.035, leastFar: 0.0039, skin: 2.2, open: [0.03, 0.09], hides: [0.12, 0.3], breaks: 0.2, largest: 0.7, most: 0.24 };
 
 /** The part of a front that is looked at for births, in lengths of the mass from the crest, and the share of its area the law's lens fills. */
 const FROM = -0.18;
@@ -156,7 +157,7 @@ uniform float time;
 uniform vec2 wind;
 uniform vec4 eye;
 uniform float lift, slope_, waterTime, pullTime, layered, bottom, top, slides, eddy, eddyFine, eddySize, eddyLife, eddyUp, gather, heads, lumpSize, lumpLife, rolls, spent;
-uniform float fillTime, thrown, alone, gusts, amount, lumps, runsOff, fingers, least, leastFar, skin, breaks, largest, most;
+uniform float fillTime, thrown, alone, gusts, surges, amount, lumps, runsOff, fingers, least, leastFar, skin, breaks, largest, most;
 uniform vec2 forward, up_, thrownUp, open, hides;
 /** What stands in the foam: two ends and a thickness each, m (0: nobody). */
 uniform vec4 foamBody[ 4 ];
@@ -217,8 +218,9 @@ float foamLumps( vec2 xz, vec2 going, float size, float life ) {
 
 /** How deep the loose foam should lie at a place, m: \`r\` lengths ahead of a crest that is \`high\` tall and runs toward \`way\`, its mass \`deep\` in the mean; the law's lens, gusts and lumps on it, fingers at its toe. */
 float foamWish( vec2 xz, vec2 way, float r, float deep, float high, float lump ) {
-  float gust = max( 0.0, 1.0 + gusts * 0.45 * foamAlong( xz, way, 1.2 * high, time, 3.3 ) ) * max( 0.0, 1.0 + gusts * 0.35 * foamAlong( xz, way, 5.0 * high, 0.35 * time, 9.3 ) );
-  float reach = ( 1.0 + 0.1 * gusts * foamAlong( xz, way, high, 1.3 * time, 21.7 ) + 0.22 * fingers * foamAlong( xz, way, 0.6 * high, 1.8 * time, 51.7 ) ) * sqrt( gust );
+  // Short: the humps, from crest to trough. Long: never more than \`surges\`, else a weak one empties metres of the front.
+  float gust = max( 0.0, 1.0 + gusts * 0.45 * foamAlong( xz, way, 1.2 * high, time, 3.3 ) ) * ( 1.0 + surges * clamp( 1.2 * foamAlong( xz, way, 5.0 * high, 0.35 * time, 9.3 ), - 1.0, 1.0 ) );
+  float reach = ( 1.0 + 0.07 * foamAlong( xz, way, high, 1.3 * time, 21.7 ) + 0.22 * fingers * foamAlong( xz, way, 0.6 * high, 1.8 * time, 51.7 ) ) * mix( 1.0, sqrt( gust ), 0.5 );
   float lens = r < 0.0 ? 1.0 - smoothstep( 0.0, ${(-FROM).toFixed(2)}, - r ) : pow( max( 0.0, 1.0 - r / max( 0.1, reach ) ), 0.75 );
   return amount * deep / ${LENS} * gust * lens * max( 0.0, 1.0 + 1.1 * lumps * lump );
 }
@@ -479,7 +481,7 @@ export class FoamMotion {
       foamFree: { value: this.freeSum.texture }, foamPicks: { value: this.picks }, step_: { value: FOAM_STEP }, tick: { value: 0 }, time: { value: 0 }, wind: { value: this.wind }, eye: { value: this.eye }, foamBody: { value: this.body },
       forward: { value: new Vector2() }, up_: { value: new Vector2() }, thrownUp: { value: new Vector2() }, open: { value: new Vector2() }, hides: { value: new Vector2() },
     };
-    for (const name of ['slope_', ...Object.keys(this.forces).filter((key) => key !== 'slope'), 'fillTime', 'thrown', 'alone', 'gusts', 'amount', 'lumps', 'runsOff', 'fingers', 'least', 'leastFar', 'skin', 'breaks', 'largest', 'most']) uniforms[name] = { value: 0 };
+    for (const name of ['slope_', ...Object.keys(this.forces).filter((key) => key !== 'slope'), 'fillTime', 'thrown', 'alone', 'gusts', 'surges', 'amount', 'lumps', 'runsOff', 'fingers', 'least', 'leastFar', 'skin', 'breaks', 'largest', 'most']) uniforms[name] = { value: 0 };
     this.pass = new FoamPass(uniforms, MOTION_FRAGMENT);
     this.freePass = new FoamPass({ foamPlace: this.state.uniforms.foamPlace, tick: uniforms.tick }, FREE_FRAGMENT);
     this.freeSumPass = new FoamPass({ parts: { value: this.freeParts.texture } }, FREE_SUM_FRAGMENT);
