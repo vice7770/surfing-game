@@ -403,6 +403,9 @@ float moodHidden( vec3 ray, float eyeDistance ) {
   vec3 far = vec3( ${n(P2)}, ${n(P3)}, ${n(P4)} ) / max( along, 0.05 );
   vec3 over = ( moodH.yzw - moodH0 ) / far - ray.y;
   vec3 hidden = smoothstep( vec3( -0.02 ), vec3( 0.06 ), over );
+  // Only water that rises ahead is a wall. Down the wave's back the ray meets the open sea, which mirrors the sky again:
+  // without this a dark line ran along the crest.
+  hidden *= smoothstep( vec3( 0.0 ), vec3( 0.05 ), ( moodH.yzw - moodH0 ) / far );
   return max( hidden.x, max( hidden.y, hidden.z ) ) * smoothstep( 0.05, 0.2, along ) * ( 1.0 - smoothstep( 20.0, 70.0, eyeDistance ) );
 }
 `;
@@ -498,7 +501,8 @@ export function moodRewrite(shader: MoodShader, part: 'tank' | 'far'): void {
   f = once(f, cover, `${cover}\n  moodFoam = ${cover === COVER ? 'waterCover * waterFoamColor' : 'waterThinSurface * waterThinOpaque'};`);
   if (part === 'tank') {
     if (f.includes(STREAKS)) f = once(f, STREAKS, '');
-    // A weak young roller ends with a straight edge where the next column of the sea belongs to another one: it comes in softly.
+    // A young roller half a metre long has its ragged front thrown as far as a grown one's, up to a metre or more, and
+    // where that throw turns back within a metre it leaves a straight edge: while it is weak it comes in softly.
     if (f.includes(ROLLER)) f = once(f, ROLLER, `${ROLLER}\nwaterRollerCover *= smoothstep( 0.05, 0.6, waterRollerCover );`);
     // Where there is little foam the pattern draws single cell walls, pale lines with corners on this dark water: they fade.
     f = once(f, 'vec2 waterChurn = waterChurnAt(', 'waterLace *= smoothstep( 0.15, 0.7, vWaterFoam );\n  vec2 waterChurn = waterChurnAt(');

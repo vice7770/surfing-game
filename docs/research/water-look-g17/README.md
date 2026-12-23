@@ -37,12 +37,78 @@ Two causes, measured on one held moment (the foot, seen along the wave, light fr
 
 **By eye, not measured:** the deep water takes light away 3.5 times as fast as the Canyon's own water, and the light through the crest is multiplied by 28 before it levels off. A real wave of this size (2.5 m, a face of about 22 degrees) would be neither this dark nor this green.
 
-### Three faults and their causes
+### Faults of the trial, and their causes
 
 - **A dark line in the sea behind the wave:** the foot of the next wave, 75 to 78 m out, where the water is 0.2 m below the mean. It mirrored that wave's own dark front. It is not a seam: it stayed when the edge band and the far sea were hidden. The wave's own mirror now fades between 20 and 70 m.
 - **A white patch on the wave's top** under the sun, in the second after the take-off: seen at a flat angle the glints stand so close that they are one sheet. They dim there, on waves nearer than 70 m only, so the open sea keeps its road of light. The brightest 160 by 24 pixels of the top went from 0.41 to 0.25 of white at 1.2 s, and the crest in the bottom turn from 0.44 to 0.34.
 - **Dark dashes along the crest:** the game gives no body colour to a ripple turned away from the eye. With the switch those ripples lean back to the eye.
 - **Pale lines with corners by the surfer:** the foam pattern, not a seam. Painted red, the foam turned them red.
+- **Straight rays on the sea behind the wave,** running together at the horizon: the game's wind chop. It is six endless straight waves of 0.85 to 3.4 m, two or three of them with crests that run out to sea. Tried on one held moment (1.6 s):
+
+  | Drawn without | Rays |
+  | --- | --- |
+  | the ripples | clearest |
+  | the chop | gone |
+  | both | gone, the sea smooth |
+
+  Between 20 and 40 m from the camera the chop now goes over into the spread of the glints. The road of light was then one even bright patch, so past 32 m a longer ripple layer (23 m a tile) takes the place of the finest one, which is under a pixel there, and breaks it up.
+- **A pale green corner beside the white water** at 2.8 s: not bubbles, as first thought. There are none there, and no foam. It is an older fault of the game (below), lit as if it were green water. The foam's share of the colour now takes plain light, and a weak breaker's white comes in softly.
+- **A dark line along the back of the crest** on the open side, in the first 0.7 s: the wave's mirror of itself. A ray mirrored on the wave's back runs down into the trough, and there it got the dark colour of a wave's wall. Now only water that rises ahead of the ray counts as a wall. On the face nothing changes: at 2.8 s, both views, not one pixel.
+
+### An older fault of the game: a young breaker's white with a straight edge
+
+Not cured in today's water. The place is `waterRollerAt` in `src/scene/water/rollerGlsl.ts` (its twin in JavaScript is `rollerLookAt` in `rollerLook.ts`). It gives the white of a breaker a ragged front: `toeOffset` moves the front to and fro by a noise that depends on how rough the breaker is, not on how long it is. A breaker half a metre long is moved as far as one of five metres.
+
+On the film's ride, 2.8 s after the start (picture 84), worked out along the crest from that function; x is metres from the surfer:
+
+| x | The breaker's length | Its strength | Its front moved by |
+| --- | --- | --- | --- |
+| 6.5 | 0.45 | 0.07 | +1.12 |
+| 7.0 | 0.54 | 0.14 | +0.64 |
+| 7.5 | 1.03 | 0.28 | -0.25 |
+| 8.0 | 1.54 | 0.42 | -0.45 |
+| 9.0 | 2.72 | 0.62 | +0.66 |
+
+So at 6.5 m the white reaches a metre ahead of a breaker that is hardly there, and within about a metre along the crest the front falls back by 1.6 m. That fall is the straight edge. It shows from 2.77 to 2.93 s as a grey patch in today's water, and it was the green corner of the trial before the cure. 
+
+**An offer for later, not built and not tried:** in today's look the cure would be about as small. The front's move would be held below a share of the breaker's own length, in one line of `waterRollerAt` and the same line of its twin `rollerLookAt`, because a test holds the two equal. Breakers longer than about three metres would keep their front as it is; the young ones would start narrow. Today's look changes only at the owner's word.
+
+(Said first, and wrong: that the neighbouring column of the sea belongs to another breaker. It does not.)
+
+### The cheaper version
+
+The first version followed the light into the wave at every pixel. Now it is worked out at the corners of the water's mesh, for the smooth slope and for one a little steeper, and each pixel bends it by its own ripple. The light changes over half a metre, the ripples do not. In pairs of pictures at 1.6, 2.6 and 2.8 s the wave is the same, and no triangles show at the crest.
+
+What is not seen is not worked out:
+
+| Left out | Change in the picture |
+| --- | --- |
+| the seabed's detail and the caustics where `?bedFade` leaves nothing of them (deeper than 1.25 m) | none, to the pixel |
+| the light at corners outside the picture (the water has 287,000 corners) | none, to the pixel |
+| the blur of today's long streaks on steep faces | 0.2 of 255 on average |
+
+**Today's water does the same unseen seabed work.** The owner's address has `bedFade=flat`, so today's game could leave it out too, with the same picture. Not done here.
+
+### What it costs
+
+The graphics card's time for one picture, in ms (owner's machine, 2026-12-23, 20:49 to 20:50 UTC, no other game page, load 2 to 4). The sea held in the bottom turn, the variants drawn in turn, 40 times each, two rounds. The size in the second half is the owner's screen, 1512 by 982 at the High look's density of 1.75. Medians; the differences are medians of the pairs.
+
+| Size and camera | Today | New | New minus today | First version minus today |
+| --- | --- | --- | --- | --- |
+| 1280 by 720, player's | 8.7, 8.4 | 10.6, 9.9 | +1.5, +1.6 | +2.5, +2.6 |
+| 1280 by 720, along the wave | 7.6, 7.4 | 9.2, 9.3 | +1.6, +2.4 | +2.2, +2.3 |
+| 2646 by 1718, player's | 18.3, 18.3 | 19.8, 18.9 | +1.2, +0.7 | +9.0, +9.2 |
+| 2646 by 1718, along the wave | 17.1, 17.1 | 17.8, 17.8 | +0.8, +1.6 | +7.1, +7.2 |
+
+Single pairs scatter widely: at the owner's size the middle half of them runs from about -1.5 to +5.7. So it is about 1 ms there, no more exact than that. The first version was timed on the same evening in its own quiet window.
+
+By part, from the same rounds with one part left out:
+
+| Part | Worked out at | 1280 by 720 | 2646 by 1718 |
+| --- | --- | --- | --- |
+| the ripples (they stand in the place of today's, which were not timed alone) | every pixel | 1.4 to 2.4 | 3.7 to 4.6 |
+| the light in the wave | the mesh's corners in the picture | 0.6 to 1.8 | too small to tell (-0.6 to 1.2) |
+| saved: the seabed nobody sees | every pixel | -0.1 to 0.5 | 0.9 to 2.7 |
 
 ### Glints: the size that was approved
 
@@ -74,6 +140,36 @@ The trial keeps this one light whatever time the player picks. If the owner keep
 - **The water itself goes with every hour:** the dark deep water, the ripples, the darker mirror and the filmic curve.
 - **Midday** keeps its photo and its white sun at 48 degrees. That sun gives the wave's back about half the light it gets at 30 degrees, so the light through the crest needs about twice the gain.
 - **Dawn and sunset** have their suns on the beach side. They light the face from the front, warm, over a dark foot, and no green top. A green top at sunset would mean moving that sun out to sea. That is the owner's choice.
+
+### The check for another hour: real water with the sun behind the camera (nothing built)
+
+The trial's sun stands behind the wave. These two clips, chosen by the owner, have the sun behind the camera, so they are another time of day and no correction. Read by the coordinator's reader, screen values from 0 to 255.
+
+**Clip 53,** a white, hazy day, light from the camera's side:
+
+| Part | Colour |
+| --- | --- |
+| the face | 22 to 32, 47 to 59, 47 to 62 |
+| the thin top edge | 85, 115, 118 |
+| foam in the light | 223, 228, 222 |
+| foam in shade | 202, 207, 207 |
+
+**Clip 54,** a clear blue day, the sun high and to the left behind the camera; the sky is 186, 197, 209. The clean face from its top to its foot, in ten equal steps:
+
+| Step | Colour |
+| --- | --- |
+| 1 (top) | 131, 160, 180 |
+| 2 | 69, 129, 162 |
+| 3 | 29, 103, 136 |
+| 4 | 19, 98, 133 |
+| 5 | 21, 95, 129 |
+| 6 | 23, 93, 125 |
+| 7 | 28, 91, 122 |
+| 8 | 33, 88, 117 |
+| 9 | 41, 91, 118 |
+| 10 (foot) | 50, 98, 126 |
+
+With the sun behind the camera the glow is a thin band at the very top, about the first tenth of the height. It is not the upper third, as it is against the sun. Below it the face is nearly even, and a little brighter again at the foot, where it mirrors the sky. If this light is ever turned to another hour, that is what it has to give.
 
 ### Limits
 
