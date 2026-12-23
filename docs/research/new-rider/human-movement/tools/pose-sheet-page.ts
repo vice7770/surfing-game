@@ -7,15 +7,16 @@ import { buildBoardShape } from '../../../../../src/physics/boardShape';
 import { createBoardMesh } from '../../../../../src/scene/BoardMesh';
 import { SkinnedSurfer } from '../../../../../src/scene/character/SkinnedSurfer';
 import { BONES } from '../../../../../src/scene/rig/humanoidBones';
-import { I, NAMES, toCamera } from './pose-body';
+import { I, NAMES, body, seen, toCamera } from './pose-body';
 import { stickFigure, type View } from './pose-stick';
 
-/** `parts`: rows of the sheet, of `points`, `stick`, `surfer`, `clip`. `turn`: our surfer seen from that many degrees further round. */
-interface Spec { pictures: number[]; parts: string[]; cell: number; columns: number; turn?: number; label?: string; clipPictures?: Record<string, { url: string; x: number; y: number; k: number }> }
-const fit = (globalThis as any).FIT;
+/** `parts`: rows of the sheet, of `points`, `stick`, `surfer`, `clip`. `turn`: our surfer seen from that many degrees further round. `about`: only `wide` m about that joint. */
+interface Spec { fit?: number; title?: string; hands?: boolean; pictures: number[]; parts: string[]; cell: number; columns: number; turn?: number; about?: string; wide?: number; label?: string; clipPictures?: Record<string, { url: string; x: number; y: number; k: number }> }
+let fit = (globalThis as any).FITS[0];
 const LINES = [['crown', 'chin'], ['neck', 'shoulderF', 'elbowF', 'wristF', 'fingersF'], ['neck', 'shoulderR', 'elbowR', 'wristR', 'fingersR'], ['neck', 'hipF', 'kneeF', 'ankleF', 'toesF'], ['neck', 'hipR', 'kneeR', 'ankleR', 'toesR'], ['railL', 'railR']];
 
-(globalThis as any).sheet = async (spec: Spec): Promise<string> => {
+const draw = async (spec: Spec): Promise<HTMLCanvasElement> => {
+  fit = (globalThis as any).FITS[spec.fit ?? 0];
   const { cell } = spec;
   const renderer = new WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.toneMapping = NeutralToneMapping; renderer.setPixelRatio(1); renderer.setSize(cell, cell, false);
@@ -41,10 +42,11 @@ const LINES = [['crown', 'chin'], ['neck', 'shoulderF', 'elbowF', 'wristF', 'fin
     const x = new Float64Array(fit.xs[t]), pic = fit.pics[t], frame = fit.frames[t];
     const px = Math.exp(x[I.scale]);
     // A square of 2.3 m about the body, in the clip's own pixels (mirrored back).
-    const wide = 2.3 * px, W = fit.source[0];
+    const wide = (spec.wide ?? 2.3) * px, W = fit.source[0];
     const mirror = fit.mirrored ? W : undefined;
     const points = Object.entries(pic.p).filter(([k, v]) => v && !/^board|^rail/.test(k)).map(([, v]) => v as number[]);
-    const cx = (Math.min(...points.map((v) => v[0])) + Math.max(...points.map((v) => v[0]))) / 2, cy = (Math.min(...points.map((v) => v[1])) + Math.max(...points.map((v) => v[1]))) / 2 + 0.15 * px;
+    const middle0 = spec.about ? seen(x, toCamera(x), body(x).p[spec.about]) : undefined;
+    const cx = middle0 ? middle0[0] : (Math.min(...points.map((v) => v[0])) + Math.max(...points.map((v) => v[0]))) / 2, cy = middle0 ? middle0[1] : (Math.min(...points.map((v) => v[1])) + Math.max(...points.map((v) => v[1]))) / 2 + 0.15 * px;
     const view: View = { k: cell / wide, ox: (mirror === undefined ? cx : W - cx) - wide / 2, oy: cy - wide / 2, mirror };
     const left = (n % columns) * cell, top = Math.floor(n / columns) * (spec.parts.length * cell + head);
     ink.fillStyle = '#222'; ink.font = '13px sans-serif'; ink.fillText(`${pic.t.toFixed(2)} s`, left + 4, top + 13);
@@ -53,7 +55,7 @@ const LINES = [['crown', 'chin'], ['neck', 'shoulderF', 'elbowF', 'wristF', 'fin
       if (part === 'clip') {
         const c = spec.clipPictures?.[t];
         if (c) { const image = new Image(); image.src = c.url; await image.decode(); ink.drawImage(image, (c.x - view.ox) * view.k, (c.y - view.oy) * view.k, (image.width / c.k) * view.k, (image.height / c.k) * view.k); }
-      } else if (part === 'stick') { ink.fillStyle = '#f4f6f7'; ink.fillRect(0, 0, cell, cell); stickFigure(ink, x, view); }
+      } else if (part === 'stick') { ink.fillStyle = '#f4f6f7'; ink.fillRect(0, 0, cell, cell); stickFigure(ink, x, view, 1, spec.hands ? fit.hands[t] : undefined); }
       if (part === 'surfer') {
         NAMES.forEach((name, i) => bones.get(name)!.quaternion.fromArray(frame.local[i]));
         bones.get(BONES.hips)!.position.fromArray(frame.hips);
@@ -89,6 +91,18 @@ const LINES = [['crown', 'chin'], ['neck', 'shoulderF', 'elbowF', 'wristF', 'fin
     }
   }
   renderer.dispose();
-  return canvas.toDataURL('image/jpeg', 0.92);
+  return canvas;
+};
+/** One sheet, or several (of several clips) under each other, each with its title. */
+(globalThis as any).sheet = async (spec: Spec | { stack: Spec[] }): Promise<string> => {
+  if (!('stack' in spec)) return (await draw(spec)).toDataURL('image/jpeg', 0.92);
+  const all: HTMLCanvasElement[] = [];
+  for (const s of spec.stack) all.push(await draw(s));
+  const canvas = document.createElement('canvas'), ink = canvas.getContext('2d')!, line = 24;
+  canvas.width = Math.max(...all.map((c) => c.width)); canvas.height = all.reduce((h, c) => h + c.height + line, 0);
+  ink.fillStyle = '#ffffff'; ink.fillRect(0, 0, canvas.width, canvas.height); ink.font = 'bold 15px sans-serif'; ink.fillStyle = '#111';
+  let y = 0;
+  all.forEach((c, n) => { ink.fillText(spec.stack[n].title ?? '', 4, y + 17); ink.drawImage(c, 0, y + line); y += c.height + line; });
+  return canvas.toDataURL('image/jpeg', 0.9);
 };
 (globalThis as any).ready = true;
