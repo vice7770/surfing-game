@@ -5,7 +5,7 @@
 **The law meant for the owner's game is `rise`: the legs go at half their pace while the stick is out, but only on their way up.** `turn` slows them both ways. It keeps about as many surfers up, but it is over the registered line in two of 21 rows, both with R2 pressed just after an early stick, and in both the slower way down is
 what goes wrong. That is why it isn't `turn`.
 
-**One line is missed with `rise`: M7, by one ride.** Out of Compress without Crouch, R2 let go together with the stick: 25 of 30 down after 8 s, 23 today. The line allows one. The registration lets M2 to M4 decide, and those hold.
+**One line is missed with `rise`: M7, by one ride.** Out of Compress without Crouch, R2 let go together with the stick: 25 of 30 down after 8 s, 23 today. The line allows one. The registration lets M2 to M4 decide, and those hold, so `rise` goes on as it is and this row stays as a known cost: one ride that lasts its 8 s today falls at 1.62 s. A patch for one row would be a new rule with its own falls.
 
 **Still open with `rise`:** the rest of M3 (the test wave and Medium), the Medium sea and the whole suite.
 

@@ -107,3 +107,13 @@ M5's lines are read on both, by row and over all rows, and the window as before.
 | All 21 rows | 280 -> about 250. The nose as today or a little further, and no row under −0.5° |
 
 **What would tell me that I have the cause wrong:** a pump row with the early stick that is worse than today's.
+
+## 6. The early stick with the slow board on
+
+*Added 2026-12-23, before any of these rides. M7 was in: 108 -> 97 of 300 down by 5 s, one row over its line at 8 s. The largest gain outside the pump, the stick from 0.2 s with R2 let go in the turn (58 -> 44 of 90), had been ridden only without `slowBoard=square`, which is on in the owner's game.*
+
+**The rides:** L2 and R2 from the stand, the stick from 0.2 to 1.2 s, R2 let go at 0.2, 0.4 and 0.8 s, left and right; `sq` against `risesq`; Big seas 1, 2 and 3; 90 pairs. `backFoot=press` is not in the address. In the same seas M7's rows with the owner's pump, both sides, with R2 let go at 1.2 s over Crouch, right, and with R2 let go at 1.0 s out of standing tall, right, once more in both arms: 120 rides that should equal M7's in every field if a switch whose button nobody presses changes nothing.
+
+**The lines.** No row of 30 with more than one ride more down by 5 s, and fewer down over the 90. By 8 s the same is read beside it.
+
+**What I expect:** about 50 -> 38 of 90. The slow board keeps some of today's surfers up as well, so the gain is a little smaller than without it. Most of it in the row let go at 0.4 s. The 120 rides equal.
