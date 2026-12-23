@@ -4,6 +4,7 @@ import { farCrestFoam, farSeaPars, type FarFieldOcean } from './FarFieldOcean';
 import { EDGE_BAND, applyEdgeBandLayout, createEdgeBandUniforms, edgeBandPars, edgeBandUncutPars, type EdgeBandLayout } from './water/edgeBandGlsl';
 import { FAR_WATER_FINE_LINE, bandFarWater } from './water/farWater';
 import { mapEdgeNatural, mapEdgeProgramKey, onMapEdgeChange } from './water/mapEdge';
+import { MOOD_READ } from './water/waterMood';
 import { waterHeightPars, type SurfaceGrid, type WaterSurface } from './WaterSurface';
 
 /** The band's columns run at the grid's spacing for this far past the edge, m, then widen to BAND_COARSE. */
@@ -192,6 +193,12 @@ function naturalDepthBlock(rock: boolean): string {
 }
 
 /** The band's fragment pars: its weight, the far sea at the fragment, and the blends its prototypes declare. */
+const BAND_MOOD_READ = /* glsl */ `float moodRead( vec2 xz ) {
+  float w = waterBandWeight( xz );
+  float tank = waterCarve( xz, waterHeightAt( xz ) );
+  return w <= 0.0 ? tank : mix( tank, vWaterFar.x + dot( vWaterFar.yz, xz - vWaterWorld.xz ), w );
+}`;
+
 const bandFragmentPars = /* glsl */ `
 ${edgeBandPars}
 ${edgeBandUncutPars}
@@ -274,6 +281,8 @@ export function bandShaders(vertex: string, fragment: string, natural = false): 
   const rock = vertex.includes('vWaterRock = ');
   let v = once(vertex, '#include <common>', `#include <common>\n${bandVertexPars}`);
   v = once(v, VERTEX_FIELDS_SET, `${VERTEX_FIELDS_SET}\n${bandVertexBlock(rich, vertexSlope, rock, natural)}`);
+  // `?waterMood=bold` works its light out from the water's heights around a corner: here the band's own.
+  if (v.includes(MOOD_READ)) v = once(v, MOOD_READ, BAND_MOOD_READ);
   // The skirt hangs under the rim, shaded as the rim's surface (its world point stays on it).
   v = once(v, WORLD, `${WORLD}\ntransformed.y -= ${EDGE_BAND.skirt.toFixed(3)} * max( 0.0, waterBandEdge - 1.0 );`);
   let f = once(fragment, '#include <common>', `#include <common>\n${bandFragmentPars}`);
