@@ -83,16 +83,17 @@ With the switch off nothing changes: three seas (Big 1 and Medium 1 with the own
 - **The water** runs up the wall and slows with the height it wins: q² = q0² − 2 g h, seen from the wall. Square to the surface it always moves as the surface does.
 - **Where there is nothing of the shape** `touch` returns false and nothing is changed.
 
-`SteepWave` plays a recorded wave as an ordinary `SurfWater`: `seek`, `advance`, `sampleAt`, and `later(0.3)` for the wave as it will really be 0.3 s on. `SteepPatch.ahead(0.3)` is what can be known of that beforehand. The recorded waves were made with the owner's whole address.
+`SteepWave` plays a recorded wave as an ordinary `SurfWater`: `seek`, `advance`, `sampleAt`, and `later(0.3)` for the wave as it will really be 0.3 s on. `SteepPatch.ahead(0.3)` is what can be known of that beforehand. The recorded waves were made with the owner's whole address, on the straight map with its frayed end and with the longer wall.
 
-| | Medium 1, 27.9 to 46.9 s | Big 1, 54.3 to 71.0 s |
+| | Medium 1, 27.9 to 46.9 s | Big 1, 54.3 to 71.1 s |
 | --- | --- | --- |
-| Share over 0.8 at the white | 13.5 s | 11.9 s |
-| Height half way | 1.18 m | 1.99 m |
-| Small masses without friction that slide up and down again | 47 | 31 |
-| Seen from the white they keep their energy within, half of them / all | 2.7 % / 7.4 % | 12.3 % / 30.8 % |
-| The same, less what the wave gives by changing | 0.5 % / 1.2 % | 0.2 % / 0.8 % |
-| `ahead(0.3)` against what came, half of the places / nine in ten | 1 cm, 0 degrees / 5 cm, 2 degrees | 3 cm, 1 degree / 9 cm, 3 degrees |
+| Share over 0.8 at the white | 13.9 s | 12.6 s |
+| How far ahead of the white 55 / 65 degrees reach (half of the time) | 6.0 m | 5.75 m |
+| Height half way | 1.18 m | 1.96 m |
+| Small masses without friction that slide up and down again | 61 | 46 |
+| Seen from the white they keep their energy within, half of them / all | 3.0 % / 13.5 % | 12.6 % / 28.4 % |
+| The same, less what the wave gives by changing | 0.5 % / 0.8 % | 0.3 % / 1.2 % |
+| `ahead(0.3)` against what came, half of the places / nine in ten | 1 cm, 1 degree / 6 cm, 3 degrees | 3 cm, 1 degree / 10 cm, 4 degrees |
 
 Energy is against half the square of the wave's pace. On a wall made by hand that keeps its shape it stays within 2 % with nothing taken off.
 
