@@ -554,6 +554,22 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      of drops that rise, spread and fall back. The thrown volume is unchanged; on the Canyon's strip at most about 1,100 thrown pieces are alive in place of 700, of some 85,000. The surfer and the sea are the same to the bit with the engine on and off at 12 looks (on a91a07aae; to be repeated on 26d45e541).
    - **Next: the towers.** After a landing the foam shoots up within 0.3 s into heaps that stand half a metre and more over their neighbours. In the owner's clip 53 the white is one closed wall, 0.1 to 0.25 m over the crest beside it, with lobes of 0.2 to 0.3 m. By the builder's reading of its own code the births ask for the towers (lumps up to 1.3 times the local depth, humps a third more, the foam thickest exactly at the crest),
      and nothing lets a heap run down along the crest. Three cures, each tried alone, with the foam per metre reported because the owner chose the thicker foam: weaker lumps; less at the crest and more in the corner below it; what stands over its neighbours runs down along the crest.
+   - **The quiet window, 20:09 to 20:39 UTC** (`claude/foam-pieces` 50c770f19, the drawing with the early depth test; the graphics card's time for one picture, median / 95th, two rounds; Big, High):
+
+     | Where | Without | Thick | More |
+     | --- | --- | --- | --- |
+     | 1280 × 720, on the ride | 9.8 / 12.2 and 9.1 / 11.3 ms | 13.2 / 17.5 and 13.8 / 18.4 | **4.0 (3.3 and 4.7): the limit of 2 is missed** |
+     | 1280 × 720, 8 m from the wave | 11.0 / 15.6 and 10.6 / 14.1 | 12.5 / 16.5 and 12.8 / 16.1 | **1.8: met** |
+     | The owner's screen, guard off (2646 × 1718), ride | 17.2 / 18.8, 56 pictures a second, sea at 0.22 | 18.6 / 24.7, 52, 0.23 | 1.4 |
+     | The owner's screen, guard on, ride | 60 a second, sea 0.94 to 0.99, ends at 1911 × 1241 | 60, 0.93 to 0.95, ends at 1624 × 1055 and 1381 × 897 | one or two steps of sharpness |
+     | The owner's screen, guard on, 8 m | 60, 0.94 to 0.98, ends at 1624 × 1055 and 1381 × 897 | 60, 1.00, the same two sizes | nothing |
+
+     At 1280 × 720 no picture was late and the sea ran at full speed.
+     On the owner's screen with the guard on, both states end at the same sizes over the two rounds (0.61 of full sharpness once, 0.52 once); with the engine the guard gets there earlier, already on the ride.
+     **What the ride pays for** (one page, the sea running, parts switched every half second, 13 to 14 comparisons each): the movement of the pieces **3.1 ms** (middle half 2.4 to 3.4), the pieces' corners 1.1, their pixels 0.4. With the sea held still the same movement costs 0.9 to 1.3. So most of it appears only while the sea is worked out on the same card; that the sea's own work is counted in between is the likely
+     reading, not proven. The run that settles it (picture rate not limited, off against thick) comes in the next window, about two minutes.
+     **How the limit is read from now on** (coordinator, 20:40 UTC): at 1280 × 720 the aim stays 2.0 and 3.0 ms; for the owner's game their own screen with the guard on decides, two rounds: 60 pictures a second, at the end of each part at most one step less sharp than the same build without the engine, and the sea no slower. Tonight 8 m passes, the ride is one to two steps lower. The first obstacle on that
+     screen is not the engine but today's game itself (item 45). Next for the movement: fewer passes (joined, or one step in every second picture with the pieces drawn on by their own speed).
 
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
@@ -890,6 +906,13 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **What it is used for:** the model for the turn at the top toward the toes, which had no clip (item 35); its splash by tenths of a second and the mist that veils the surfer (item 42); its colours for another time of day (item 40).
    - **Answered together with item 43.**
 
+
+45. **Room for 60 pictures a second on the owner's screen** (rule 16; order of the coordinator, 2026-12-23, 20:35 UTC, card `picture-speed`).
+   - **What was found in the same window:** the owner's build of today, without anything new, no longer holds full sharpness on their screen. On 10 December the same kind of ride (Canyon, Big, High, a8cabeee with the address of that day, `npm run survey:fps`) took 8.5 ms a picture at 2611 × 1428 with the sea at 1.00, and the sea guard never stepped. Tonight d3db6830c takes 17.2 ms on the ride and
+     20.1 at 8 m from the wave at 2646 × 1718, with 44 to 56 pictures a second and the sea at a fifth of its speed; with the guard on it holds 60 by drawing 1911 × 1241 down to 1381 × 897. The triangles are nearly the same (1.44 against 1.53 million; the coordinator first told the owner 0.8, which was the menu's waves, and corrected it a few minutes later).
+   - **Not known:** whether all of it is the game (the two numbers come from two rigs), and which change did it. Between the two builds lie 159 commits that touch the drawing or the sea, among them things without a switch of 13 and 14 December.
+   - **The builder** (Opus 5.6, high, `claude/picture-budget` from d3db6830c): first December's own rig on both builds, then the switch or commit, then a list of what one picture is made of, then the savings, those that change no pixel first. Drawing only; the ride and the sea the same to the bit. **Aim:** 2646 × 1718 at 60 with the sea at 0.99. What it frees pays for the foam (item 31), the light (item 40) and
+     the splash (item 42).
 
 ## Surfer track — where it actually is
 
