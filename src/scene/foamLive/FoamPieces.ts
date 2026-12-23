@@ -130,26 +130,21 @@ const v3 = (v: readonly number[]): string => `vec3( ${v.map(f).join(', ')} )`;
  */
 export interface FoamPile { glsl: string; uniforms: Record<string, { value: unknown }>; key: string }
 /**
- * GLSL: the pile as `foamPileAt` reads it, but a size of cell is left four cells before its edge. It holds no pieces in its
- * last two, and its smoothing counts them as bare: read to the end, the foam seems half as deep there, a dark ditch that
- * runs over the front as the wave passes from one size to the next. Small cells also show more shade between the lumps, so
- * a size gives way to the next over sixteen cells, not at a line.
+ * GLSL: the pile as `foamPileAt` reads it, but over the last sixteen cells before a size of cell ends it is read more and
+ * more softly, in the end as the next size shows it. Small cells show more shade between the lumps: with a line between two
+ * sizes the front would turn darker from foot to crest as it comes near. The next size itself is empty so far inside.
  */
-const PILE_CLEAR = /* glsl */ `
+const PILE_SOFT = /* glsl */ `
 vec4 fpPileAt( vec2 xz ) {
-  vec4 pile = vec4( 0.0 );
-  float left = 1.0;
-  for ( int level = 0; level < ${FOAM_PILE_LEVELS}; level ++ ) {
-    vec2 cell = ( xz - foamPileFrom[ level ].xy ) / foamPileFrom[ level ].z;
-    vec2 within = min( cell, ${FOAM_PILE_CELLS}.0 - cell );
-    float edge = min( within.x, within.y );
-    if ( edge <= 4.0 ) continue;
-    float share = level == ${FOAM_PILE_LEVELS - 1} ? 1.0 : smoothstep( 4.0, 20.0, edge );
-    pile += left * share * textureLod( foamPile, ( foamPileTile( level ) + cell ) / ${2 * FOAM_PILE_CELLS}.0, 0.0 );
-    left *= 1.0 - share;
-    if ( left <= 0.0 ) break;
-  }
-  return pile;
+  vec2 cell;
+  int level = foamPileLevel( xz, cell );
+  vec2 within = min( cell, ${FOAM_PILE_CELLS}.0 - cell );
+  float apart = level < ${FOAM_PILE_LEVELS - 1} ? 1.5 * ( 1.0 - smoothstep( 2.0, 18.0, min( within.x, within.y ) ) ) : 0.0;
+  if ( apart <= 0.0 ) return foamPileAt( xz );
+  vec2 at = foamPileTile( level ) + cell;
+  vec2 aside = vec2( apart, - apart );
+  return 0.25 * ( textureLod( foamPile, ( at + aside.xx ) / ${2 * FOAM_PILE_CELLS}.0, 0.0 ) + textureLod( foamPile, ( at + aside.xy ) / ${2 * FOAM_PILE_CELLS}.0, 0.0 )
+    + textureLod( foamPile, ( at + aside.yx ) / ${2 * FOAM_PILE_CELLS}.0, 0.0 ) + textureLod( foamPile, ( at + aside.yy ) / ${2 * FOAM_PILE_CELLS}.0, 0.0 ) );
 }
 `;
 /** Without one, every piece lies open. */
@@ -419,7 +414,7 @@ export class FoamPieces {
 
   /** The drawing of a motion's pieces, lit by its pile. */
   static of(asset: PiecesAsset, water: Record<string, { value: unknown }>, motion: FoamMotion, look: PiecesLook = PIECES_LOOK): FoamPieces {
-    return new FoamPieces(asset, water, { glsl: foamPilePars + PILE_CLEAR, uniforms: motion.pile.uniforms as unknown as FoamPile['uniforms'], key: 'live' }, look);
+    return new FoamPieces(asset, water, { glsl: foamPilePars + PILE_SOFT, uniforms: motion.pile.uniforms as unknown as FoamPile['uniforms'], key: 'live' }, look);
   }
 
   /** Draw the motion's pieces as its last step left them. */

@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { DataTexture, FloatType, RGBAFormat, ShaderLib, Texture, Vector2, Vector4 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { FoamPieces, PIECES_LOOK } from './FoamPieces';
-import { foamPilePars } from './foamFill';
 import { FoamMotion } from './foamMotion';
 import { PIECE_KIND, kindCells, readPieces, type PiecesInfo } from './piecesAsset';
 
@@ -86,13 +85,13 @@ describe('the drawing of single pieces', () => {
     motion.dispose();
   });
 
-  it('leaves a size of the pile\'s cells before its edge, where the smoothing counts bare cells and the foam seems a ditch', () => {
+  it('reads one size of the pile\'s cells more and more softly toward its end, so that no shade runs over the front', () => {
     const { shader } = make(motionOf());
-    expect(shader.vertexShader).toContain('if ( edge <= 4.0 ) continue;');
-    // And no line where one size ends: it gives way over sixteen cells. The largest goes on to its end.
-    expect(shader.vertexShader).toContain('level == 3 ? 1.0 : smoothstep( 4.0, 20.0, edge )');
-    // Only the pile's own text still has the reader that goes to the end.
-    expect(shader.vertexShader.split('foamPileAt(').length - 1).toBe(foamPilePars.split('foamPileAt(').length - 1);
+    expect(shader.vertexShader).toContain('level < 3 ? 1.5 * ( 1.0 - smoothstep( 2.0, 18.0, min( within.x, within.y ) ) ) : 0.0');
+    // The drawing itself reads the pile in no other way.
+    const drawing = shader.vertexShader.slice(shader.vertexShader.indexOf('float fpOver('));
+    expect(drawing).toContain('fpPileAt(');
+    expect(drawing).not.toContain('foamPileAt(');
   });
 
   it('leaves room in the sixteen textures a program may read', () => {
