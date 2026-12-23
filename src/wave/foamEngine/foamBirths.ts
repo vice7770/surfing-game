@@ -9,7 +9,7 @@
  *
  * A front takes up foam and loses it by one law, the surface roller's: water A comes at P / ρc² and goes at A gβ / c. So it holds
  * A = P / ρgcβ while its power lasts, fades by e in c / gβ when it ends, and over its life is given just the foam its
- * energy pays for. What it holds belongs to the place: a section that changes its number, splits or runs into another takes
+ * energy pays for. A landing lip brings its own water, already at the wave's pace: what isn't thrown up starts the mass at once. What it holds belongs to the place: a section that changes its number, splits or runs into another takes
  * over what lay there.
  *
  * **What is thrown is born here**, a row of eight numbers each (`FOAM_BIRTH_FIELD`): a lip's landing, drops, a thin crest's
@@ -152,7 +152,7 @@ export class FoamBirths {
   /** The front, `fronts` rows of `FOAM_FRONT_STRIDE`: `foamFront`'s data, four texels a row. */
   readonly front: Float32Array;
   fronts = 0;
-  /** Loose foam the rolling power paid for, and that the crest had no room to carry, m³. */
+  /** Loose foam the rolling power paid for and landing lips brought, and that the crest had no room to carry, m³. */
   paid = 0;
   over = 0;
   /** Foam thrown up, born as pieces, and lost because its place was dry, m³: thrown = born + dry + `waiting()`. */
@@ -255,14 +255,15 @@ export class FoamBirths {
       v[k + R.height] = height;
       v[k + R.depth] = depth;
       v[k + R.since] = rows[o + F.since] + (time - line.time);
-      const paid = paidFoam(rows[o + F.rolling], pace, depth) * dt;
+      const L = FOAM_LAWS;
+      const rolled = paidFoam(rows[o + F.rolling], pace, depth) * dt;
+      const paid = rolled + (((1 - L.splashed) * rows[o + F.lip]) / L.water) * dt;
       this.hold(k, paid, height, dt);
       this.paid += paid * width;
 
       // What is thrown: the lip's splash, the front's drops, the crest's spray.
-      const L = FOAM_LAWS;
       const splash = (L.splashed / L.splashWater) * rows[o + F.lip] * width * dt;
-      const drops = L.drops * L.water * paid * width;
+      const drops = L.drops * L.water * rolled * width;
       const spray = L.crest * rows[o + F.thrown] * width * dt;
       const s = k + STREAMS;
       v[s + SPLASH * STREAM + WAITS] += splash;

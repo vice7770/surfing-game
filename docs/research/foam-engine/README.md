@@ -368,8 +368,7 @@ sea at 0.58 of its pace, 14 late pictures). It was not run on a quiet machine, s
 ## Part 5: what the breaking line asks of the live foam
 
 The foam body of parts 2 and 3a is closed: the foam is made of single pieces from here on. This part is the way from the sea to
-those pieces: the door (`breakLine.ts`) and what each of its rows asks for (`foamBirths.ts`). Nothing draws it yet. The laws: LAWS.md beside this file
-on the branch of the live foam.
+those pieces: the door (`breakLine.ts`) and what each of its rows asks for (`foamBirths.ts`). Nothing draws it yet. The laws: LAWS.md beside this file (brought here from `claude/foam-live` with one line and one table added).
 
 **The door** has a row for each place on a breaking line, in numbers any wave can give. Three were missing on the Canyon and are read now:
 the depth of the water ahead and how far the crest stands over it (`BreakingPower.ahead`, `tall`: the solver's surface as far beyond the foot as
@@ -411,13 +410,13 @@ On the Canyon, seed 4, 40 s, one pass (`births.ts`), all rows that hold more tha
   than one piece a metre: what is left goes on to the next metre of crest until it makes one.
 - **Cost**, with the machine busy (load 30 to 55), the middle of the steps: the door 0.05 to 0.08 ms, the births 0.15 to 0.28 ms.
 
-**After a landing** the mass grows (the middle of each group's landings, Big; the strongest tenth has 9.0 kW a metre and Medium's strongest 1.3):
+**After a landing** the mass grows (the middle of each group's landings, Big; the strongest tenth has 9.0 kW a metre and Medium's strongest 1.3). A landing lip's own water starts it: the 0.7 that isn't thrown up is there at once (LAWS.md; until 23 December it was counted nowhere, and the middle, the strongest tenth and Medium's strongest stood at 0.04, 0.33 and 0.05 m³ after half a second). The lengths follow from F by the law:
 
 | | at once | 0.5 s | 1 s | 2 s | thrown by then, at 0.5 s and in all |
 | --- | --- | --- | --- | --- | --- |
-| middle: F, length | 0, 0 | 0.04 m³, 0.6 m | 0.07, 0.9 m | 0.13, 1.2 m | 0.045, 0.051 m³ a metre |
-| strongest tenth | 0.01, 0.4 m | 0.33, 1.9 m | 0.53, 2.4 m | 0.73, 2.8 m | 0.53, 0.61 |
-| Medium, strongest tenth | 0, 0 | 0.05, 0.7 m | 0.09, 1.0 m | 0.13, 1.2 m | 0.030, 0.035 |
+| middle: F, length | 0.01 m³, 0.2 m | 0.07 m³, 0.9 m | 0.10, 1.0 m | 0.15, 1.3 m | 0.045, 0.051 m³ a metre |
+| strongest tenth | 0.07, 0.9 m | 0.68, 2.7 m | 0.85, 3.0 m | 0.95, 3.2 m | 0.53, 0.61 |
+| Medium, strongest tenth | 0, 0 | 0.06, 0.8 m | 0.10, 1.1 m | 0.14, 1.2 m | 0.030, 0.035 |
 
 ## Beside real foam
 
@@ -479,6 +478,8 @@ white where it was. The raised surface comes late: at step 330 it reaches x −1
 behind the first white, and where it is it greys the white more than it adds. The lip is a separate small shape beside the foam's end, and is missing at step 240.
 
 ## The power rule
+
+**Corrected on 23 December 2026:** the yardstick below, the eddies' work, is only about half of what a breaking crest loses; the rest goes in the solver's shock scheme. Today's rule reads about a quarter of the whole loss on Big. The measurement and a one-line cure, not built yet: [POWER.md](POWER.md).
 
 A jump is a run of breaking cells down one column, joined over gaps up to 2 m. Two jumps in a column were never closer than
 4 m, and all but 55 of 92,574 pairs were 12 m or more apart. **Power per metre = 1025 × (the jump's largest breaking strength) ×

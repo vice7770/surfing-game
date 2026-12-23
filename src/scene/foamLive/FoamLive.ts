@@ -81,7 +81,7 @@ export class FoamLive {
     const steps = Math.min(MOST_STEPS, Math.floor((now - this.time) / FOAM_STEP + 0.01));
     if (steps > 0) {
       const { position } = view;
-      const eye = { x: position.x, y: position.y, z: position.z, pixel: (view.fov * Math.PI) / 180 / Math.max(1, renderer.domElement.height) };
+      const eye = { x: position.x, y: position.y, z: position.z, w: Math.tan((view.fov * Math.PI) / 360) / Math.tan(Math.PI / 8), pixel: (view.fov * Math.PI) / 180 / Math.max(1, renderer.domElement.height) };
       for (let n = 0; n < steps; n += 1) {
         this.time += FOAM_STEP;
         const count = this.births.step(this.line, this.time, FOAM_STEP, eye, this.surface, this.thrown);

@@ -24,6 +24,7 @@ It still isn't real foam: edges too crisp, no drops or mist, and I looked at sti
 | Time in the mass | `c ÷ (gβ)` = 2.0 s by volume (tube 1.7), about 1 s for the middle piece | same | B; test 1.2 to 3.5 and 0.8 to 1.9 |
 | Birth rule | each cell of the grid fills what is missing against the lens below, within 0.4 s. It corrects itself; no rate has to be tuned | test | C; held within 4 to 21 % |
 | Landing | foam thrown `= 0.3 q ÷ 0.15`: 0.1 m³/s at 1.6 kW, 0.7 at 10, 2 at 31 | 0.3 is nobody's measurement | C |
+| Lip's own water | what isn't thrown up starts the mass: `0.7 q ÷ 0.45` m³/s a metre, under the same limit `0.35 H²` | a plunging jet lands on the toe and becomes the first roller; it already runs at the wave's pace. Added by the births' builder at the coordinator's word, see below | C |
 | Shares | rolls: nearly all. Flies as clumps: 15 to 35 loose a metre at any time, 1 % of the pieces (test 26 to 31 at 2.65 and 7.6 kW). Drops: 10⁻⁴ of the water. Mist: landings only. Left on the water: all that rolled, `V ÷ c` thick (0.5, 3, 8 cm; stop at 12) | loose bits from four photographs (part 2c); drops [Erinin 2023](https://arxiv.org/pdf/2210.01923); fresh foam 1–12 cm (our notes) | A, A, C, B |
 | Sizes | 3.5 to 35 cm (largest = 1.3 × mean depth), `N(d) ∝ d⁻³`: every doubling covers the same area | photographs: equal contrast from 1 to 64 cm (part 2c) | B |
 | **Where born** | | | |
@@ -46,6 +47,35 @@ It still isn't real foam: edges too crisp, no drops or mist, and I looked at sti
 | **How they die** | | | |
 | Behind the crest (from 0.45 L) | volume falls by e in 0.45 s, width in 1.3 s; what it loses goes to the flat foam; gone 7 m back, after 1.1 s | test | C |
 | Wave stops breaking | births stop; the foam goes as `e^(−t gβ/c)`: the head halves in 2.4 to 2.8 s. This morning I gave the tube 1.2 s in place of 1.7, which halves it in 1.7 s. Both are inferred: try this one, and shorten it if it lingers | roller model | B, not run |
+
+### The lip's own water, before and after
+
+Added on 23 December 2026. Until then 0.7 of a landing lip's water was counted nowhere, and the mass grew from nothing. Foam on the front, m³ a metre, middle of each group of landings, Canyon seed 4, 40 s:
+
+| | 0.5 s after the landing | 1 s | 2 s |
+| --- | --- | --- | --- |
+| Big, middle landings (1.6 kW a metre): before, after | 0.036, 0.068 | 0.070, 0.099 | 0.13, 0.15 |
+| Big, strongest tenth (9.0 kW) | 0.33, 0.68 | 0.53, 0.85 | 0.73, 0.95 |
+| Medium, strongest tenth (1.3 kW) | 0.047, 0.061 | 0.092, 0.10 | 0.13, 0.14 |
+
+### Added by the builder of the motion (Claude Opus 5.6), 23 December 2026
+
+The table above is the advisor's and stays as it was. Where the engine now differs:
+
+- **Gusts, from the owner's clip 51.** Its white wall has humps 1 to 2 m apart, about 0.3 m up or down, on a foam top at 0.85
+  to 1.0 of the wave's height, and no gap. With the long gusts at ±35 % one weak one took half the foam from 12 m of the
+  Canyon's front for a second or more. So the coordinator split them: what is longer than about 2 wave heights takes or gives
+  20 % at most; the short ones, every 1.2 wave heights, are as strong as the humps need, half as strong again as above. What
+  the sea itself does along the crest stays as it is.
+- **Two rows over each other: the larger one counts, not the sum.** Each fills only up to its own lens, so they fill the same
+  place once. Tried with a second, equal row half a metre behind the first: 28 % more foam at 2.65 kW and 22 % more at 7.6, about
+  the half metre of ground that only the second one covers.
+- **Speed through the pile.** Spread evenly over the depth, that change of speed pulls a lump of 30 cm apart in 0.2 s; in the
+  clip one can follow it for several pictures. So it happens in the lower 40 % of the foam, and what lies above rides on it as
+  one. The pull towards the neighbours is 0.04 s instead of 0.16. The speeds that come out are still the law's: 1.15 to 1.18 c on
+  top, 0.55 c at the bottom. The eddies then reach about half the speed of the law (0.73 of 1.36 m/s at 20 kW).
+- **Sizes.** What lies open is 3.5 to 8 cm near the eye, and only what is buried is larger: a piece is drawn 2.4 times its counted
+  size, so larger ones read as balls. The amount of foam is the same.
 
 ## Is a flat grid enough?
 
