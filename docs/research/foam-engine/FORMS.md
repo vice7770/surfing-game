@@ -9,6 +9,8 @@
 - A jump of the weak tenth's depths does not break by itself in the tank; its crest has to be pushed.
 - Pits are in all of them, most in heavy (3.6 a frame over 6 m of crest). `settle.mjs` of part 3a has not been run on them.
 
+**Later the same day:** the owner wants single particles moved by the engine and no baked body, from Blender or the tank ([why](blender/README.md)). The powers below still hold.
+
 ## How strong the Canyon's crests are
 
 `slice/strengths.ts`: Big Canyon B, seed 4, solver time 28 to 60 s, on crests a head is drawn on (over 0.52 m). 104,295 metre-samples of rolling crest:
