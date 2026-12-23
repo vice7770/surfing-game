@@ -3,14 +3,14 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T18:40:00+01:00',
+  updated: '2026-12-23T18:51:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'The last test is in: throwing the shoulders into the turn doesn\u2019t do it. In almost 10,000 rides on a steep test wave the board stood up more than 5,000 times, but no ride came round and down again. The surfer loses balance on the way up, with the body beside the feet.',
-      next: 'On paper our surfer\u2019s body can stay up there, if it knows the wall about 0.6 s ahead. It has to lean into the wall before the wall comes, as real surfers do. Next that has to work in the game\u2019s physics.',
+      next: 'A first calculation says our surfer\u2019s body could stay up there if it knows the wall about 0.6 s ahead. It left out one limit of the ankles, so it is being worked out again. Only then comes the test in the game\u2019s physics.',
       crew: [
         { does: 'Looks for the best climb our surfer\u2019s body allows', model: 'Opus 5.6', effort: 'max' },
       ] },
