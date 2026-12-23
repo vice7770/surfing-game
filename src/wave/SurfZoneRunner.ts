@@ -5,7 +5,8 @@ import { STRIP_PARCELS } from './PlungingLip';
 import { Vector3 } from 'three';
 import { withPocketReflex } from '../game/pocketReflex';
 import { RideAnalyzer, type Maneuver, type RideReport } from '../game/rideAnalysis';
-import type { PopUpReport, RiderSeparation } from '../physics/AttachedRider';
+import type { AttachedRider, PopUpReport, RiderSeparation } from '../physics/AttachedRider';
+import { FRONT_PUMP_TIME, frontPumpSwing } from '../physics/frontPump';
 import { BoardBody } from '../physics/BoardBody';
 import { PhysicalSurfWater } from '../physics/PhysicalSurfWater';
 import { RideSession, type RideInput, type RiderPlacement } from '../physics/RideSession';
@@ -187,6 +188,16 @@ export const SWIM_BITS = { stroking: 1, diving: 2, under: 4, climbing: 8, duckin
 const IDLE: RideRequest = { paddle: false, popUp: false, steer: 0, retry: false };
 
 /**
+ * How far a front pump's arm swing is now, 0–1 at its middle, and which hand goes forward by its sign: + the front one (the
+ * odd pumps), − the rear one; 0 with none running. As `AttachedRider.renderPoint` swings the hands: read from the ride, never written.
+ */
+export function frontPumpSwingNow(rider: Pick<AttachedRider, 'frontPumpProbe' | 'frontPumpLegsProbe'>): number {
+  const { on, ck, n } = rider.frontPumpProbe;
+  const period = rider.frontPumpLegsProbe.T;
+  return on ? (n % 2 === 1 ? 1 : -1) * frontPumpSwing(period > 0 ? (ck * FRONT_PUMP_TIME) / period : ck) : 0;
+}
+
+/**
  * The rider's snapshot (`RIDER_SNAPSHOT`) from a ride session, or all zeros with
  * no session: what the page draws the rider from (`fill`, and the body film).
  */
@@ -297,6 +308,8 @@ export interface SurfZoneStatus {
     look?: number;
     /** How far each hand (left, right) really is at the water or in the face, 0–1 (`AttachedRider.handTouch`). For the drawing, local only. */
     touch?: [number, number];
+    /** How far a front pump's arm swing is, −1 to 1 (`frontPumpSwingNow`; 0 with none running, absent without `?frontPump`). For the drawing, local only. */
+    pumpSwing?: number;
     resets: number; wave: WaveFrame; live?: Maneuver; report?: RideReport & { id: number };
     /** The rider's balance reserve, 0–1 (0 once fallen). */
     balance: number;
@@ -1309,6 +1322,7 @@ export class SurfZoneRunner {
         separation: this.session.separation,
         ...(this.config.flows === 'three' ? { look: this.session.rider.attached ? this.session.rider.flowLook : 0 } : {}),
         touch: [this.session.rider.handTouch(0), this.session.rider.handTouch(1)],
+        ...(this.config.frontPump ? { pumpSwing: frontPumpSwingNow(this.session.rider) } : {}),
         resets: this.rideResets,
         wave: { ...(this.wave ?? this.gauge!.update(this.water, this.session.board.centerOfMass, this.session.board.velocity, 0, this.peelAngle)) },
         live: this.analyzer?.latest && { ...this.analyzer.latest },
