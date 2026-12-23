@@ -38,7 +38,7 @@ export const FOAM_HEAD_LOOK = {
   widths: [1.7, 5.3] as const,
   turns: [5, 4.1] as const,
   heights: [0.62, 1.22, 3.7, 8] as const,
-  feet: [0.76, 1.1, 2.9, 6] as const,
+  feet: [0.9, 1.02, 5.3, 9] as const,
   drift: 0.23,
   /**
    * Foam is lit from inside: the darkest it gets and its lit side, in shares of the light that falls on open foam. On the
@@ -85,15 +85,26 @@ export const FOAM_HEAD_LOOK = {
   oneCopy: [22, 28] as const,
   /** How fast that one, the tears and the wet patches pass over the skin beside its run (P): more, and they boil. */
   creep: 0.04,
+  /**
+   * Its foot (order 3a): below this share of its height the front runs out over the face instead of dropping to it, from under the lip to
+   * the toe and past it in tongues: least and most, m, how wide, m, and over how many m of run each grows and goes (P).
+   */
+  apron: 0.42,
+  runs: [0.02, 0.75, 1.25, 2.6] as const,
   /** The thin foam it pushes ahead of its foot, m, least and most, and how much more at a landing (P): a hem, no carpet (order 2c). */
   spread: [0.05, 0.25, 0.1] as const,
   /** Its front ends in torn foam this high over the water, m, and so far its grain tears it (P). */
   hem: [0.14, 2.8] as const,
   /** On the walls of its hollows: wet patches this wide, m, this many times longer down the wall, and how much light one takes (P). */
   wet: [0.3, 1.7, 0.36] as const,
+  /**
+   * Water through thin places (order 2c, change 5): how wide a patch is, m, from what share of thinness, chance, height and open end it
+   * shows (more, and there are fewer), how softly it begins, and its brightness beside the lit white (P). They ride on the skin as its grain does.
+   */
+  glass: [0.34, 0.62, 0.26, 0.4] as const,
   /** Its tongues: how wide the three sizes are, m, and how many times longer down the face than wide (P). */
   tongues: [0.74, 0.25, 0.08] as const,
-  drawn: 2.4,
+  drawn: 1.3,
   /** The torn foam it leaves behind it on its own wake, from where it comes up out of it, m, least and most (P). */
   trail: [0.9, 2.3] as const,
   /** Over how many m from there it goes from the wake's colour to its own, and how much of the sea's foam colour its white and its shade keep (P). */
@@ -170,7 +181,7 @@ attribute vec4 fhPiece;
 attribute vec4 fhState;
 varying vec3 vFhWorld;
 varying vec4 vFhFace; // along, ahead of the crest and over the water, less what its skin has passed on (m), height (m)
-varying vec2 vFhToe; // how far toward its foot, 0 … 1 and over; how fast its height falls away along the crest, m a m
+varying vec3 vFhToe; // how far toward its foot, 0 … 1 and over; how fast its height falls away along the crest, m a m; how thin it is, 0 … 1
 varying vec4 vFhCopyA; // where a copy of its grain is read (3), how much of it shows
 varying vec4 vFhCopyB;
 varying vec4 vFhLit;  // open, how far ahead of where it comes up out of the wake (m), over the water (m); 0 the head, 1 … 2 the thin foam ahead of it, 3 … 4 the torn foam behind
@@ -235,11 +246,18 @@ float fhLive = smoothstep( 0.0, ${f(2 * FOAM_HEAD.least)}, fhHere.z );
 // A tip thrown far over the head is held back a little, or it stands there as a fin.
 float fhHigh = fhAt.z > 0.8 ? 0.8 + 0.35 * ( 1.0 - exp( ( 0.8 - fhAt.z ) / 0.35 ) ) : fhAt.z;
 float fhUp = fhHigh * fhTall - 0.16 * ( 1.0 - fhLive );
+// How far its tongues run out past the toe here; none on a low head.
+float fhRuns = smoothstep( 0.15, 0.7, fhTall ) * mix( ${f(L.runs[0])}, ${f(L.runs[1])}, smoothstep( 0.27, 0.62, 0.5 * fhSmooth( vec2( fhX / ${f(L.runs[2])} + 3.1, fhHere.x / ${f(L.runs[3])} + 67.5 ) ) + 0.08 * fhSmooth( vec2( fhX / ${f(+(L.runs[2] * 0.37).toFixed(3))}, fhHere.x / ${f(L.runs[3])} + 13.5 ) ) + 0.42 * fhSmooth( vec2( fhX / ${f(+(L.runs[2] * 3.1).toFixed(3))}, fhHere.x / ${f(+(L.runs[3] * 1.7).toFixed(3))} + 91.5 ) ) ) );
 float fhLean = ${f(L.lean)} * max( 0.0, fhHigh ) * smoothstep( 0.2, 0.9, fhAt.y );
 // A lip may hang past the toe, but not far, and on a low head less, or it lies there as a slab.
 float fhOut = fhAt.y > 1.0 ? 1.0 + 0.3 * ( 1.0 - exp( ( 1.0 - fhAt.y ) / 0.3 ) ) : fhAt.y;
 if ( fhOut > 0.8 ) fhOut = 0.8 + ( fhOut - 0.8 ) * mix( 0.3, 1.0, smoothstep( 0.1, 0.8, fhTall ) );
 float fhZ = fhHere.x + fhOut * fhFoot + fhLean * fhTall;
+// Its foot: what stood as a wall under the lip lies out over the face, a hand high under it and nothing at its end.
+float fhLow_ = smoothstep( 0.6, 0.85, fhAt.y ) * clamp( 1.0 - fhHigh / ${f(L.apron)}, 0.0, 1.0 );
+fhLow_ *= step( ${f(0.55)}, fhPos.y / ( fhForm.y - 1.0 ) );
+float fhLies = fhLow_ * fhLow_ * fhLow_;
+fhZ = mix( fhZ, max( fhZ, fhHere.x + fhFoot + fhRuns ), fhLies );
 vec3 fhFlat = vec3( 0.0 );
 float fhUpAt = fhHere.x + fhAt.x * fhFoot; // where it comes up out of its wake
 if ( fhPos.z > 2.5 ) {
@@ -257,10 +275,10 @@ if ( fhPos.z > 2.5 ) {
   // From within the torn foam's root behind, or a tear in the head shows a strip of bare water between the two.
   float fhFrom = min( 0.5 * fhFoot, fhUpAt - fhHere.x + 0.1 );
   fhLive = smoothstep( 0.08, 0.6, fhTall );
-  float fhAhead = mix( fhFrom, fhFoot + fhReach, fhS );
+  float fhAhead = mix( fhFrom, fhFoot + fhRuns + fhReach, fhS );
   fhZ = fhHere.x + fhAhead;
   fhUp = 0.035;
-  fhFlat = vec3( 1.0, max( 1.0 - fhLive, clamp( ( fhAhead - 0.85 * fhFoot ) / ( 0.15 * fhFoot + fhReach + 0.05 ), 0.0, 1.0 ) ), 0.0 );
+  fhFlat = vec3( 1.0, max( 1.0 - fhLive, clamp( ( fhAhead - 0.85 * fhFoot ) / ( 0.15 * fhFoot + fhRuns + fhReach + 0.05 ), 0.0, 1.0 ) ), 0.0 );
 }
 vec3 fhWater = waterCubic( vec2( fhX, fhZ ) );
 vec3 fhPosition = vec3( fhX, fhWater.x + fhUp, fhZ );
@@ -270,6 +288,7 @@ float fhPassed = ${f(L.creep)} * fhHere.x;
 vec3 fhN = fhNorm.xyz * 2.0 - 1.0;
 fhN = vec3( fhN.x * fhDraw, fhN.y * fhSize.y / max( 0.15, fhTall ), fhN.z * fhSize.x / fhFoot );
 fhN.y -= fhN.z * ${f(L.lean)} * smoothstep( 0.2, 0.9, fhAt.y );
+fhN = mix( normalize( fhN ), vec3( 0.0, 1.0, 0.35 ), smoothstep( 0.05, 0.7, fhLow_ ) );
 if ( fhFlat.x > 0.0 ) fhN = vec3( 0.0, 1.0, 0.0 );
 fhN.x -= fhN.z * fhBend;
 fhN.x -= fhN.y * ( fhWater.y );
@@ -282,15 +301,18 @@ ${coat ? '' : `
   float fhNow = fhStep( fhUv0, fhFoot, fhTall );
   vFhCopyA = fhCopy( mix( fhI < 2 ? fhA1 : fhA2, fhI < 2 ? fhA2 : fhA3, fhG - float( fhI ) ), fhThen, fhUv0, fhUv1, fhU - fhU0, fhX, 0.0, fhNow );
   vFhCopyB = fhCopy( mix( fhI < 2 ? fhB1 : fhB2, fhI < 2 ? fhB2 : fhB3, fhG - float( fhI ) ), fhThen, fhUv0, fhUv1, fhU - fhU0, fhX, 5.3, fhNow );
-  if ( fhFlat.x > 0.0 ) { vFhCopyA.w = 0.0; vFhCopyB.w = 0.0; } // the thin foam lies on the water
+  // The thin foam lies on the water, and so does the foot: its grain is the one that stands in the crest's frame.
+  float fhOwn_ = fhFlat.x > 0.0 ? 0.0 : 1.0 - smoothstep( 0.1, 0.5, fhLow_ );
+  vFhCopyA.w *= fhOwn_;
+  vFhCopyB.w *= fhOwn_;
 }`}
 if ( fhFlat.x == 0.0 ) {
   // The largest lumps of its skin stand out of the mesh.
-  fhPosition += objectNormal * ( ${coat ? `fhDomes( vFhFace.xyz / ${f(L.lumps[0])} ).w` : `( vFhCopyA.w * vFhCopyA.w * fhDomes( vFhCopyA.xyz / ${f(L.lumps[0])} ).w + vFhCopyB.w * vFhCopyB.w * fhDomes( vFhCopyB.xyz / ${f(L.lumps[0])} ).w )`} - 0.55 ) * ${f(L.stand[0])} * smoothstep( 0.05, 0.6, fhTall );
+  fhPosition += objectNormal * ( ${coat ? `fhDomes( vFhFace.xyz / ${f(L.lumps[0])} ).w` : `( vFhCopyA.w * vFhCopyA.w * fhDomes( vFhCopyA.xyz / ${f(L.lumps[0])} ).w + vFhCopyB.w * vFhCopyB.w * fhDomes( vFhCopyB.xyz / ${f(L.lumps[0])} ).w )`} - 0.55 ) * ${f(L.stand[0])} * smoothstep( 0.05, 0.6, fhTall ) * ( 1.0 - 0.85 * fhLow_ );
 }
 vFhWorld = fhPosition;
-vFhToe = vec2( fhOut, abs( fhQ.z - fhP.z ) * 2.0 / fhPiece.y );
-vFhLit = vec4( fhNorm.w, fhZ - fhUpAt, fhUp, fhFlat.x + fhFlat.y + fhFlat.z );
+vFhToe = vec3( fhOut, abs( fhQ.z - fhP.z ) * 2.0 / fhPiece.y, 1.0 - smoothstep( 0.4, 0.95, fhAt.w ) );
+vFhLit = vec4( mix( fhNorm.w, 0.95, smoothstep( 0.1, 0.7, fhLow_ ) ), fhZ - fhUpAt, fhUp, fhFlat.x + fhFlat.y + fhFlat.z );
 `;
 
 const headFragmentPars = /* glsl */ `
@@ -301,7 +323,7 @@ uniform vec3 waterSunDirection;
 uniform vec3 waterSunRadiance;
 varying vec3 vFhWorld;
 varying vec4 vFhFace;
-varying vec2 vFhToe;
+varying vec3 vFhToe;
 varying vec4 vFhCopyA;
 varying vec4 vFhCopyB;
 varying vec4 vFhLit;
@@ -398,6 +420,7 @@ diffuseColor.rgb = vec3( max( waterFoamColor.r, max( waterFoamColor.g, waterFoam
 if ( ! gl_FrontFacing ) fhOpen *= 0.45;
 float fhThin = 0.0;
 bool fhLeft = true;
+float fhGlass = 0.0;
 if ( vFhLit.w > 2.5 ) {
   // Behind it: torn from the root on, thinner and more the wake's own the further back.
   float fhGone = clamp( vFhLit.w - 3.0, 0.0, 1.0 );
@@ -411,7 +434,7 @@ if ( vFhLit.w > 2.5 ) {
   float fhGone = clamp( vFhLit.w - 1.0, 0.0, 1.0 );
   float fhCrumb = fhSmooth( vFhFace.xy / 0.045 ) - 0.5;
   // Holes open in it from the root on, and drawn threads are left between them.
-  float fhHoles = abs( fhSmooth( vec2( vFhFace.x / 0.16, vFhFace.y / 0.3 ) + 3.1 ) + 0.5 * fhSmooth( vec2( vFhFace.x / 0.07, vFhFace.y / 0.13 ) + 61.7 ) - 0.75 );
+  float fhHoles = abs( fhSmooth( vFhFace.xy / 0.24 + 3.1 ) + 0.5 * fhSmooth( mat2( 0.8, 0.6, -0.6, 0.8 ) * vFhFace.xy / 0.1 + 61.7 ) - 0.75 );
   float fhStays = fhTorn( vFhFace.xy, ${f(L.drawn)} ) + 0.3 * fhGone * fhCrumb - 0.9 * fhGone * smoothstep( 0.1, 0.5, fhHoles ) - mix( 0.0, 0.72, pow( fhGone, 0.7 ) );
   fhOpen = 0.95;
   fhThin = fhGone;
@@ -440,6 +463,18 @@ if ( vFhLit.w > 2.5 ) {
   // Low on its back it is the wake's own foam; its crown and its front are fresh.
   fhThin = ${ownWake};
   // Water runs down the hollows' walls: dark patches a hand or two wide, with glints in them.
+  float fhHeld = vFhCopyA.w * vFhCopyA.w + vFhCopyB.w * vFhCopyB.w;
+  float fhFront = smoothstep( 0.4, 0.6, vFhToe.x ) * smoothstep( 0.25, 0.5, vFhFace.w ) * smoothstep( 0.1, 0.3, vFhLit.z / max( 0.1, vFhFace.w ) ) * smoothstep( 0.3, 0.7, fhHeld );
+  if ( fhFront > 0.0 ) {
+    // In thin places the water shows through, mostly high on the front and at the open end.
+    vec2 fhPa = mat2( 0.8, 0.6, -0.6, 0.8 ) * vec2( vFhCopyA.x, vFhCopyA.y + vFhCopyA.z );
+    vec2 fhPb = mat2( 0.8, 0.6, -0.6, 0.8 ) * vec2( vFhCopyB.x, vFhCopyB.y + vFhCopyB.z );
+    float fhSome = vFhCopyA.w * vFhCopyA.w * ( 0.76 * fhSmooth( fhPa / ${f(L.glass[0])} + 71.3 ) + 0.24 * fhSmooth( fhPa / ${f(+(L.glass[0] * 0.37).toFixed(3))} + 19.7 ) )
+      + vFhCopyB.w * vFhCopyB.w * ( 0.76 * fhSmooth( fhPb / ${f(L.glass[0])} + 71.3 ) + 0.24 * fhSmooth( fhPb / ${f(+(L.glass[0] * 0.37).toFixed(3))} + 19.7 ) );
+    fhSome = fhSome / fhHeld + min( 0.24, 0.26 * vFhToe.z + 0.1 * smoothstep( 0.35, 0.75, vFhLit.z / vFhFace.w ) + 0.2 * smoothstep( 0.25, 0.8, vFhToe.y ) + 0.1 * fhEven );
+    fhGlass = fhFront * smoothstep( ${f(L.glass[1])}, ${f(+(L.glass[1] + L.glass[2]).toFixed(3))}, fhSome );
+    fhGrain.w = mix( fhGrain.w, 1.0, 0.3 * fhGlass );
+  }
   float fhWall = ( 1.0 - smoothstep( 0.35, 0.85, vFhLit.x ) ) * smoothstep( 0.1, 0.4, vFhFace.w );
   if ( fhWall > 0.0 ) {
     vec2 fhDown = vec2( vFhFace.x + 0.35 * vFhFace.y, vFhFace.z / ${f(L.wet[1])} ) / ${f(L.wet[0])};
@@ -489,6 +524,7 @@ const HEAD_WHITE = /* glsl */ `
   vec3 fhSea = waterFoamColor / max( waterFoamColor.r, max( waterFoamColor.g, waterFoamColor.b ) );
   fhSea.b = mix( fhSea.b, 1.0, 0.8 );
   outgoingLight *= mix( vec3( 1.0 ), fhSea, clamp( ${f(L.white)} + ${f(L.tint - L.white)} * ( 1.0 - fhBright ) + fhThin, 0.0, 1.0 ) ) * ( 1.0 - 0.14 * fhThin );
+  outgoingLight = mix( outgoingLight, fhWhite * vec3( 0.5, 1.13, 1.12 ) * ${f(L.glass[3])} * fhGrain.w, 0.85 * fhGlass );
 }
 #include <opaque_fragment>`;
 
@@ -637,6 +673,7 @@ if ( fhAway >= 1.0 ) discard;
 float fhSide = dot( fhAt, normalize( ( viewMatrix * vec4( waterSunDirection, 0.0 ) ).xy + vec2( 0.0, 0.3 ) ) );
 float fhOpen = mix( 0.12, 1.0, smoothstep( 0.3, 0.95, vFhLit.x ) );
 float fhThin = ${ownWake};
+float fhGlass = 0.0;
 float fhSpeck = 0.0;
 // As bright as the skin's mean, one a little more, the next a little less.
 vec4 fhGrain = vec4( 0.0, 0.0, 0.0, 0.91 + 0.24 * ( fract( 17.0 * vFhBit.z ) - 0.5 ) + 0.18 * fhSide + 0.06 * clamp( fhBits - 0.5, -2.0, 2.0 ) );

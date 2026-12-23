@@ -471,9 +471,13 @@ export class FoamSections {
     this.drawnZ[k] += Math.min(1, 2 * v) * behind;
     this.drawnSpeed[k] = Math.max(0, this.drawnSpeed[k] + Math.min(1, v * v) * (behind / dt));
     this.drawnFoot[k] += Math.min(1, v) * (this.foot[k] - this.drawnFoot[k]);
-    // A copy's life starts, or its head has only now landed: before that there was nothing to hold on to.
+    // A copy's life starts, or its head has only now landed. A new track holds its own place from its first step: beside a landed
+    // neighbour an empty one drew the grain of the metre between them out over the whole way to z = 0, a combed strip.
     const fresh = landedAt[k] === landedAt[k] && !(this.holds[2 * H * k + H - 1] >= 0);
-    for (let n = 0; n < 2; n += 1) if (fresh || (this.lives + 0.5 * n) % 1 < dt / FOAM_SECTIONS.life) this.hold(k, n, time);
+    for (let n = 0; n < 2; n += 1) {
+      const empty = !(this.holds[H * (2 * k + n) + 1] > 0);
+      if (fresh || empty || (this.lives + 0.5 * n) % 1 < dt / FOAM_SECTIONS.life) this.hold(k, n, time);
+    }
     if ((stage[k] === FOAM_STAGE.lace && body < FOAM_SECTIONS.gone * peak[k]) || (stage[k] >= FOAM_STAGE.collapse && !(water === water))) {
       this.note('gone', k, column, time);
       this.clear(k);
