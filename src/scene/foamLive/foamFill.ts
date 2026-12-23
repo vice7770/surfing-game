@@ -537,11 +537,8 @@ ${LAYER_OF}
 layout( location = 0 ) out vec4 push;
 /** The rows as the motion reads them: both counts in one. */
 layout( location = 1 ) out vec4 rows;
-float tight = 1.0;
 vec4 rowAt( ivec2 at ) { return texelFetch( counted, at, 0 ) + ( at.y >= ${FOAM_PILE_CELLS} ? texelFetch( countedAbove, at - ivec2( 0, ${FOAM_PILE_CELLS} ), 0 ) : vec4( 0.0 ) ); }
-/** The mean depth of the mass there, m. */
-float foamDeep( vec4 map ) { return map.w > 1e-3 ? map.y / map.w : 0.0; }
-float pressure( float fill ) { fill /= foamStiff.w * tight; return fill > 1.0 ? foamStiff.x * ( fill - 1.0 ) : - 4.0 * foamStiff.y * fill * ( 1.0 - fill ); }
+float pressure( float fill ) { fill /= foamStiff.w; return fill > 1.0 ? foamStiff.x * ( fill - 1.0 ) : - 4.0 * foamStiff.y * fill * ( 1.0 - fill ); }
 void main() {
   ivec2 at = ivec2( gl_FragCoord.xy );
   ivec2 tile = at / ${FOAM_PILE_CELLS};
@@ -567,8 +564,6 @@ void main() {
   float side = 2.0 * foamPileFrom[ level ].z;
   float layer = foamLayerOf( texelFetch( foamMap, ivec2( level & 1, level >> 1 ) * ${FOAM_PILE_CELLS} + cell, 0 ) );
   float tall = ( ( k < ${ROWS - 1} ? ROW_MIDDLE[ k + 1 ] : 10.25 ) - ( k > 0 ? ROW_MIDDLE[ k - 1 ] : - 0.25 ) ) * layer;
-  // A thick mass is packed closer than a thin one, by its own weight.
-  tight = mix( 1.0, 1.35, smoothstep( 0.15, 0.45, foamDeep( texelFetch( foamMap, ivec2( level & 1, level >> 1 ) * ${FOAM_PILE_CELLS} + cell, 0 ) ) ) );
   push.xyz = - vec3( ( pressure( e ) - pressure( w ) ) / side, ( pressure( u ) - pressure( d ) ) / tall, ( pressure( s ) - pressure( n ) ) / side );
   // One large piece can fill a thin row more than twice: that must not shoot it off.
   push.xyz *= min( 1.0, foamStiff.z / max( 1e-3, length( push.xyz ) ) );
@@ -637,7 +632,12 @@ export class FoamPile {
   /** 1: a front lies along the wave's face, thin where that is steep. 0: laid level. */
   readonly along: IUniform<number> = { value: 1 };
   /** Push and hold, m2/s2, the most they give, m/s2, and what counts as full (see `PUSH_FRAGMENT`). */
-  readonly stiff = new Vector4(40, 3, 30, 0.6);
+  readonly stiff = new Vector4(40, 3, 30, 1);
+  /**
+   * Empty a picture before it is drawn over in full. It changes nothing in it; but a card that works in tiles else fetches the old
+   * one from memory first, 8 MB for the push alone. `?foamClears=on` until it has been timed.
+   */
+  clears = false;
   /** The side of the smallest cell, m; the grid reaches 512 of them each way. */
   cell = FOAM_PILE_CELL;
 
@@ -680,7 +680,7 @@ export class FoamPile {
     // A sea that starts again has no last height.
     if (!(seconds > 0)) before.w = 0;
     uniforms.was.value = this.waterWas.texture;
-    this.passes.water.draw(renderer, this.water);
+    this.passes.water.draw(renderer, this.water, { clear: this.clears });
     const grid = this.sea.waterGrid.value;
     before.set(grid.x, grid.y, seconds, 1);
     this.waterUniforms.foamWater.value = this.water.texture;
@@ -689,14 +689,14 @@ export class FoamPile {
   /** Lay the grid round (x, z), draw the fronts into it and count the first `places` pieces. */
   count(renderer: WebGLRenderer, x: number, z: number, places = FOAM_LIVE_PLACES): void {
     pileCorners(x, z, this.from, this.cell);
-    const { passes } = this;
+    const { passes, clears: clear } = this;
     const fronts = Math.min(FOAM_FRONT_ROWS, this.front.foamFrontRows.value);
-    passes.face.draw(renderer, this.face, { points: fronts });
+    passes.face.draw(renderer, this.face, { points: fronts, clear });
     passes.map.draw(renderer, this.map, { points: 6 * FOAM_PILE_LEVELS * fronts, clear: true });
     passes.count.draw(renderer, this.rows, { points: 2 * places, clear: true });
-    passes.pile.draw(renderer, this.raw);
-    passes.smooth.draw(renderer, this.pile);
-    passes.push.draw(renderer, this.push);
+    passes.pile.draw(renderer, this.raw, { clear });
+    passes.smooth.draw(renderer, this.pile, { clear });
+    passes.push.draw(renderer, this.push, { clear });
   }
 
   /** The passes and their targets by name (the measuring page times them). */

@@ -195,17 +195,22 @@ void main() {
     this.over.value = this.now.textures[2];
   }
 
+  /** Nobody lives there: age -1 everywhere. */
+  private emptyOut(renderer: WebGLRenderer, target: WebGLRenderTarget): void {
+    const gl = renderer.getContext() as WebGL2RenderingContext;
+    renderer.setRenderTarget(target);
+    gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, -1]);
+    gl.clearBufferfv(gl.COLOR, 1, [0, 0, 0, 0]);
+    gl.clearBufferfv(gl.COLOR, 2, [-1000, 0, 0, 0]);
+  }
+
+  /** Before the motion writes it: the rows it leaves out have nobody in them, so the old picture needn't be fetched. */
+  freshen(renderer: WebGLRenderer): void { this.emptyOut(renderer, this.next); }
+
   /** Empty the ring. */
   clear(renderer: WebGLRenderer): void {
     renderer.setClearColor(0x000000, 0);
-    // Age -1 everywhere: a clear to one value fits both textures (a speed of -1 at a dead place says nothing).
-    const gl = renderer.getContext() as WebGL2RenderingContext;
-    for (const target of [this.now, this.next]) {
-      renderer.setRenderTarget(target);
-      gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, -1]);
-      gl.clearBufferfv(gl.COLOR, 1, [0, 0, 0, 0]);
-      gl.clearBufferfv(gl.COLOR, 2, [-1000, 0, 0, 0]);
-    }
+    for (const target of [this.now, this.next]) this.emptyOut(renderer, target);
     this.lip.head = 0;
     this.empty = false;
   }

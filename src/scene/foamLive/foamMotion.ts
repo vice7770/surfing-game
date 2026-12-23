@@ -45,6 +45,11 @@ export interface FoamForces {
   top: number;
   /** The share of the foam, from the water up, in which that change of speed happens; what lies above it rides on it as one, so that a lump there stays a lump. 1: evenly all the way up. */
   slides: number;
+  /**
+   * What share of a box its loose foam fills when the box is full and pushes. 1: the pile stands as tall as its foam is deep, at the
+   * law's density. It was 0.6 until 23 December 2026, and the foam stood half as tall again (LAWS.md, "How tall the pile stands").
+   */
+  full: number;
   /** 1: a front lies along the wave's face, thin where that is steep. 0: laid level ahead of the crest. */
   along: number;
   /** How much faster still the top of a hump runs, over the pace: it tips over ahead before it is swallowed. */
@@ -130,7 +135,7 @@ export interface FoamFilling {
 }
 
 /** Foam is 0.45 water, so a sunk piece is lifted by 1 / 0.45 of its weight. */
-export const FOAM_FORCES: FoamForces = { lift: 1 / 0.45, get slope() { return FOAM_LAWS.slope; }, waterTime: 0.14, pullTime: 0.04, crumbles: 1, layered: 1, bottom: 0.5, top: 1.2, slides: 0.4, along: 1, tips: 0.4, spreads: 0.5, eddy: 2.5, eddyFine: 0.5, eddySize: 1.4, eddyLife: 1.4, eddyUp: 0.7, gather: 0.7, heads: 2, lumpSize: 0.5, lumpLife: 0.7, rolls: 1, spent: 2.5 };
+export const FOAM_FORCES: FoamForces = { lift: 1 / 0.45, get slope() { return FOAM_LAWS.slope; }, waterTime: 0.14, pullTime: 0.04, crumbles: 1, layered: 1, bottom: 0.5, top: 1.2, slides: 0.4, along: 1, full: 1, tips: 0.4, spreads: 0.5, eddy: 2.5, eddyFine: 0.5, eddySize: 1.4, eddyLife: 1.4, eddyUp: 0.7, gather: 0.7, heads: 2, lumpSize: 0.5, lumpLife: 0.7, rolls: 1, spent: 2.5 };
 export const FOAM_FILLING: FoamFilling = { fillTime: 0.25, forward: [1.05, 1.3], up: [0.02, 0.1], thrownUp: [0.12, 0.4], thrown: 0.7, alone: 0.2, gusts: 0.32, humpWide: 0.8, humpLife: 1.6, humpSmall: 0.8, surges: 0.2, amount: 0.78, lumps: 1.2, runsOff: 2, fingers: 1.3, spray: 1, sprayUp: [0.2, 0.7], least: 0.035, leastFar: 0.0039, skin: 2.2, open: [0.03, 0.09], hides: [0.07, 0.2], breaks: 0.2, frees: 0.1, bursts: 0.1, sinks: 0, largest: 0.7, most: 0.24 };
 
 /** The first row of the mass, the first of the rows that belong to the far fronts, and how long after the last birth something thrown may still be about, s. */
@@ -721,6 +726,7 @@ export class FoamMotion {
       if (typeof value === 'number') uniforms[name === 'slope' ? 'slope_' : name].value = value;
       else (uniforms[name === 'up' ? 'up_' : name].value as Vector2).set(...value);
     }
+    this.pile.stiff.w = this.forces.full;
     // The noise and the eddies read the time in single precision: it starts again every hour or so.
     uniforms.time.value = time % 4096;
     uniforms.tick.value = Math.round(time / FOAM_STEP) % 0x7fffffff;
@@ -758,6 +764,7 @@ export class FoamMotion {
       // Once more after the last of it, so that the pictures are empty.
       if (near || this.counted) this.pile.count(renderer, middle.x, middle.z, this.rows.filled * FOAM_LIVE_WIDTH);
       this.counted = near;
+      if (this.pile.clears) this.state.freshen(renderer);
       this.pass.draw(renderer, this.state.target, { points: 6 * (this.rows.filled / FOAM_STRIP + (this.farSteps > 0 ? 1 : 0)) });
       this.state.swap();
     });

@@ -45,10 +45,26 @@ It still isn't real foam: edges too crisp, no drops or mist, and I looked at sti
 | Length | `L = 3.3 √F`: 0.8 m, 1.9 m, 3.2 m; 2.9 H when full | same shape at every size (Duncan, [Carini 2015](https://faculty.washington.edu/jmt3rd/Publications/Carini2015.pdf)) | A |
 | Lens | mean depth `F ÷ L` = 8, 17, 29 cm; `∝ (1 − s/L)^0.75` from the crest | fits the area | C |
 | Top | 1.04 to 1.17 H (tube 1.28 to 1.35, a little high) | test | C |
+| How dense | a box is full, and pushes, when it holds its own volume of loose foam: the pile stands as tall as its foam is deep, at 0.45 water (see "How tall the pile stands") | the density of the row "Foam in the mass" | A |
 | Hold up | a piece rests on the foam counted below it in its cell | test | C |
 | **How they die** | | | |
 | Behind the crest (from 0.45 L) | volume falls by e in 0.45 s, width in 1.3 s; what it loses goes to the flat foam; gone 7 m back, after 1.1 s | test | C |
 | Wave stops breaking | births stop; the foam goes as `e^(−t gβ/c)`: the head halves in 2.4 to 2.8 s. This morning I gave the tube 1.2 s in place of 1.7, which halves it in 1.7 s. Both are inferred: try this one, and shorten it if it lingers | roller model | B, not run |
+
+### How tall the pile stands
+
+Added on 23 December 2026. In the owner's clip 53 the top of the white wall stands 0.1 to 0.25 m over the wave's crest beside it; the row "Top" says the same, 1.04 to 1.17 H. Ours stood 0.7 m over it, in heaps with hollows between them. Measured every 0.25 m along the crest and across the front (`src/dev/foamCrown.ts`), Canyon Big, seed 4, the wave 1.47 m high, the middle of 6 or 7 pictures; "lip" is just after the landing, "8 m" the full front:
+
+| | Top over the crest, lip / 8 m, cm | Change in a metre, highest tenth, cm | Foam stands so many times its depth | Foam, m³ a metre |
+| --- | --- | --- | --- | --- |
+| Before | 70 / 74 | 34 / 28 | 1.57 / 1.47 | 1.19 / 1.29 |
+| **At the law's density, now** | 58 / 64 | 27 / 26 | 1.26 / 1.25 | 1.21 / 1.29 |
+| The same, the pile sunk in by its own water (`sinks: 0.45`, not on) | 35 / 37 | 22 / 20 | 0.80 / 0.77 | 1.19 / 1.31 |
+
+- **The fault:** a box counted as full at 0.6 of its loose foam, at 0.81 where the mass is thick. The pieces' own count (`FOAM_PACKED`) has that looseness in it already, so it was taken off twice.
+- **What is left:** the foam still stands a quarter taller than it is deep. A third of what lies more than 0.25 m over the crest is on its way up; why has not been looked for.
+- **Sunk:** the sea's height has the foam's water in it already, so a pile laid on top of it counts that water twice. It makes the wall lower and closed, but also less thick to look at, and the owner chose the thicker foam: their word is needed.
+- **Tried and out again,** each alone, against the first row: foam that stands high runs off along the crest (70 / 75 cm, nothing changes: the births fill it up again); less foam at the crest and more below it (66 / 72); weaker lumps and humps (59 / 66, a tenth of the foam goes); no pull into lumps (68 / 70); a lower hop at birth (70 / 76); level water taken as less level by the front's map (68 at 8 m, 5 % of the foam goes).
 
 ### What a landing throws
 

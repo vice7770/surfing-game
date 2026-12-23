@@ -57,6 +57,8 @@ interface FoamShot {
   stir?: number;
   /** What the live foam has in the air, more than so many m over the water and within 40 m of the first camera: where from, how old, how fast. */
   aloft?: number;
+  /** How the live foam's top stands along the front beside the first camera, from so many m to so many beside it (`foamCrown`). */
+  crown?: [number, number];
   /** The drawn water's own white across the wave at these places along the beach: out to sea, height, foam, air, every metre. */
   across?: number[];
   /** How many steps before each moment are drawn, 12 without it: the live foam (`FoamLive`) only moves in drawn steps, and needs about 300 to be itself. */
@@ -111,7 +113,7 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
       head = (hooks.mode as Any).foamHeadMesh;
       if (shot.thrown && (hooks.mode as Any).foamBitsMesh) (hooks.mode as Any).foamBitsMesh.power = shot.thrown;
       const moves = (hooks.mode as Any).liveFoam?.motion;
-      for (const [name, value] of Object.entries(shot.numbers ?? {})) if (moves) (name in moves.forces ? moves.forces : moves.filling)[name] = value;
+      for (const [name, value] of Object.entries(shot.numbers ?? {})) if (moves) { if (name === 'clears') moves.pile.clears = value === 1; else (name in moves.forces ? moves.forces : moves.filling)[name] = value; }
       // The slope is the law's too: there it sets how much foam lies on a front, in the motion only how that foam goes.
       if (shot.numbers?.slope) ((await import('../wave/foamEngine/foamBirths')).FOAM_LAWS as { slope: number }).slope = shot.numbers.slope as number;
       await log({ foamHead: (hooks.mode as Any).foamHeadLoad, name: head?.asset.info.name, bytes: head?.asset.bytes });
@@ -309,6 +311,15 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
         const largest = [...flies].sort((p, q) => q[9] - p[9]).slice(0, 12).map((r) => r.map((v) => +v.toFixed(2)));
         await log({ step: at, aloft: flies.length, largest, thrown: flies.filter((r) => r[0] < 16384).length, x: spread(1), over: spread(3), age: spread(4), up: spread(6), kind: spread(8), centimetres: spread(9), some: flies.filter((_, n) => n % Math.max(1, Math.floor(flies.length / 8)) === 0).map((r) => r.map((v) => +v.toFixed(2))) });
       }
+      if (shot.crown && mode.liveFoam) {
+        const { crownColumns, crownCut, crownNumbers, crownUnder } = await import('./foamCrown');
+        const { place, move } = stateOf((hooks as Any).renderer, mode.liveFoam.motion.state.present);
+        const { water } = mode.rollerFront;
+        const { position } = cameras[0].camera, { births } = mode.liveFoam;
+        const seen = cameras[0].cam.to[2] + (position.z - cameras[0].cam.eye[2]);
+        const columns = crownColumns(place, move, births.front, births.fronts, (x, z) => sampleCubicHeight(water.surfaceData, water.grid, x, z), position.x + shot.crown[0], position.x + shot.crown[1], seen);
+        await log({ step: at, ring: ringOf(place, move), crown: crownNumbers(columns), under: crownUnder(place, move, (x, z) => sampleCubicHeight(water.surfaceData, water.grid, x, z), position, 40), tops: columns.map((c) => Math.round(100 * c.over)).join(' '), cut: crownCut(place, move, columns, (x, z) => sampleCubicHeight(water.surfaceData, water.grid, x, z)) });
+      }
       for (const x of shot.across ?? []) {
         const { surfaceData, aerationData, grid } = mode.rollerFront.water;
         const i = Math.round((x - grid.xMin) / grid.spacing);
@@ -497,6 +508,13 @@ async function drawSwapped(hooks: RecordingHooks, head: Any, camera: Perspective
 }
 
 /** The water's own bits in one number, to hold a run with the switch on against one with it off. */
+/** One number for all the pieces that live, by their places in the ring. */
+function ringOf(place: Float32Array, move: Float32Array): string {
+  const lives: number[] = [];
+  for (let n = 0; n < place.length; n += 4) if (place[n + 3] >= 0) lives.push(n, ...place.subarray(n, n + 4), ...move.subarray(n, n + 4));
+  return `${hashOf(new Float32Array(lives))} of ${lives.length / 9}`;
+}
+
 function hashOf(...arrays: (Float64Array | Float32Array)[]): string {
   let h = 0x811c9dc5 | 0;
   for (const a of arrays) for (const word of new Uint32Array(a.buffer, a.byteOffset, a.byteLength >> 2)) h = Math.imul(h ^ word, 0x01000193) ^ (h >>> 13);

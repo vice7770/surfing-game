@@ -25,6 +25,11 @@ export function foamSlopeSwitch(search?: string): number | undefined {
   return said >= 0.05 && said <= 0.6 ? said : undefined;
 }
 
+/** `?foamClears=on`: the live foam's pictures are emptied before they are drawn over (`FoamPile.clears`), to time it against today's. */
+export function foamClearsSwitch(search?: string): boolean {
+  return devParam('foamClears', search)?.trim().toLowerCase() === 'on';
+}
+
 /** Whether the plain graph is drawn too. */
 export function foamEngineGraph(search?: string): boolean {
   return devParam('foamEngine', search)?.trim().toLowerCase() === 'graph';

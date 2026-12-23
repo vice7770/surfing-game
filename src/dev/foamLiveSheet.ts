@@ -650,7 +650,7 @@ const sheet = {
         if (name === 'twice' || name === 'stopsAt' || name === 'stops' || name === 'lands') lane.front[name] = value as number;
         else if (name === 'push') lane.motion.pile.stiff.x = value as number;
         else if (name === 'hold') lane.motion.pile.stiff.y = value as number;
-        else if (name === 'full') lane.motion.pile.stiff.w = value as number;
+        else if (name === 'full') lane.motion.forces.full = value as number;
         else if (name === 'cell') lane.motion.pile.cell = value as number;
         else Object.assign(name in lane.motion.forces ? lane.motion.forces : lane.motion.filling, { [name]: value });
       }
