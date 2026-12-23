@@ -33,6 +33,16 @@ The law, as the bench rides it (`AttachedRider.keepLow` on `claude/snap-try`, co
 - **How much of it:** all of it while the stance held is Crouch or less, none of it in Compress, by the same measure `riseDeep` already uses (settled when the push ends). A surfer who goes from Crouch into Compress later in the rise stays on the path with the new depth. Let the stance go, and the path goes on to the
   riding stance.
 - The balance is told what it is told today: the leg's fold (`yawDepth`).
+
+> **Corrected on 2026-12-23, before any ride with the switch was read (the builder's finding, agreed by the orchestration). "How much of it" above is replaced by:**
+> - The path begins only while L2 is held and Crouch is the deepest stance held. Once begun it lasts to the end of the rise. R2 on top gives it the new depth; both let go, it goes on to the riding stance.
+> - Compress without L2 never starts it, however it is pressed, and is `gentle` to the last bit.
+> - R2 first, and let go with L2 still held: the path begins at that moment, from the height and the speed the body has then.
+>
+> **Why:** the share by `riseDeep` can't go with "no jump". By the time R2 joins, the path's pose is up to 10 cm above `gentle`'s, and `riseDeep` goes from the one to the other in 0.1 s. In the owner's own pump
+> (L2 from the stand, R2 at 0.2 s) that leaves 0.08 of the weight on the feet on flat water, where today 0.72 stays. And a real press of R2 alone (a key's 0.2 s, a trigger's travel) passes through
+> "Crouch or less" and would start the path, which the ride scripts, pressing at once, never show. The numbers are in the README.
+
 - Every place that knows the rise: `AttachedRider` (`standRiseTime`, `riseGentle`, `updatePosture`, `beginTransition`, the start of a standing ride), `RideSession`, `SurfZoneSimulation`, `PhysicalMode` (`standRiseSwitch`, `riderState.riseGentle`), `scene/rig/stageBlend.ts` (the landing's drawn pose; it has no height of its own,
   so look at what is drawn when the body stays lower and say whether it needs anything), `main.ts` (the pin), `scripts/stability-ride.ts`.
 - **Tests, written first:** `low` with no stance held and with Compress held is `gentle` to the last bit; in Crouch the body never rises above the stance's height by more than 3 cm and the push under the feet on flat water stays between 0.8 and 1.2 body weights from 0.3 s on; the stance let go, pressed late
