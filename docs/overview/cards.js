@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T20:09:58+01:00',
+  updated: '2026-12-23T20:23:34+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -17,8 +17,8 @@ window.LINEUP = {
 
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 2, title: 'Canyon: straight waves, a very steep part, then a tube',
       what: 'Waves straight and parallel to the beach. Then a bigger reef with a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'You said yes: the straight waves go into your game as soon as surfers get up on Big waves as often as today. On Medium they already get up more often. For Big the start moves 20 m further out, where the water is less steep. The very steep part can be ridden in a test now: 75 to 78\u00b0 on Big.',
-      next: 'The white water no longer ends in a straight cut at the right side. More waves are being counted on every size, then it goes into your game. After that a film of the steep part, then the tube.',
+      now: 'You said yes: the straight waves go into your game as soon as surfers get up on Big waves as often as today. On Medium they already get up more often. The last count on Big waves runs until about 21:00. The very steep part: 76 to 79\u00b0 beside the white water on Big, and its end runs out softly now.',
+      next: 'The straight waves in your game if the count passes. Then a film of the steep part: the wall must stay up while the wave keeps breaking, that is being built. After that the foam on it, and the tube.',
       crew: [
         { does: 'Builds the straight waves and the reef', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Builds the very steep part', model: 'Opus 5.6', effort: 'xhigh' },
