@@ -26,7 +26,7 @@ const colAt = (x: number) => Math.min(nx - 1, Math.max(0, Math.round((x - xCente
 
 // The hold: one front per wave, running from the tip outward; read once a tick, so the white moves one column a tick.
 const H = design.hold;
-const TIPOUT = Number(E.TIPOUT ?? 0); const LEAD = Number(E.LEAD ?? 6), RISE = Number(E.RISE ?? 0.35);
+const LINE = E.LINE === undefined ? NaN : Number(E.LINE); const TIPOUT = Number(E.TIPOUT ?? 0); const LEAD = Number(E.LEAD ?? 6), RISE = Number(E.RISE ?? 0.35);
 const across = 8, keep = 2, slow = 4, run = 9, WHITE = 0.15;
 const keptZ = new Float64Array(nx * 3), keptAt = new Float64Array(nx * 3).fill(-1e9);
 const way = H ? Math.sign(H.to - H.tip) : 1;
@@ -50,7 +50,9 @@ function hold(time: number): void {
     }
     if (inTip || (west && H.west === 'free')) continue;
     const free = new Uint8Array(nz);
-    if (!west && !past) {
+    // LINE: a column opens by place and not by time: toward the beach of one fixed line on the map, from the start to the reef's edge and along it, LINE m past it. Then each wave's own speed sets the pace.
+    if (LINE === LINE && !west && !past) { const u = x * way, bend = -55, zEdge = -150 + LINE, line = u < bend ? TIPOUT + ((zEdge - TIPOUT) * (u + 135)) / (bend + 135) : zEdge + 0.9004 * (u - bend); for (let row = first; row < nz; row += 1) if (zCenters[row] >= line) free[row] = 1; }
+    else if (!west && !past) {
       // The gate opens from the white LEAD m back along the crest, as late as the pace asks, less the moment a break takes to turn white.
       const back = Math.min(Math.abs(col - tip), Math.max(1, Math.round(LEAD / dx))), n = col - way * back, lag = Math.max(0.02, (back * dx) / H.pace(x) - RISE);
       // The neighbour's white as it was `lag` s ago: its most seaward rows, moved in with the crest.

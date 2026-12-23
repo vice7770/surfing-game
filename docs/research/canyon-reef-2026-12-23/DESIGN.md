@@ -119,7 +119,7 @@ So most of what the sea loses does not pass through the breaking term at all, to
 ## What is not settled
 
 - The biggest Big waves (3 m and more) started in the free columns at the tip 240 to 320 m out, before the start patch, and the white was then ahead of the reef. Making the start wait as well until 210 m out (`TIPOUT=-210`) cured it on Big seed 1; the other seas were run without it.
-- The white runs 6.7 m/s where 6 is asked and 7.5 where 7 is asked (1 m columns); that is also what brings the white to the reef's edge in time: with 5.4 asked the wave was over the reef 25 m before the white (Medium seed 1, turned map). So keep 6 and 7, unless the reef's angle changes with them.
+- The white runs 6.7 m/s where 6 is asked and 7.5 where 7 is asked (1 m columns); that is also what brings the white to the reef's edge in time: with 5.4 asked the wave was over the reef 25 m before the white (Medium seed 1, turned map). So keep 6 and 7 while the hold goes by a clock. Better is a hold that goes by place, so that each wave sets its own pace: `STEEP.md`, "The white has to meet the reef".
 - The third-order step runs on the processor only so far. It stayed whole in all runs: no cell went bad, the fastest water 2.8 to 4.2 m/s.
 - The start moves out: Medium from about 134 m to about 200, Big from 184 to about 200. Nobody has been set on a wave there yet.
 - Nothing was ridden. The face ahead of the white is still 17 to 28 degrees with its foot 6 to 13 m ahead of the crest: that is part 2.
@@ -134,5 +134,7 @@ So most of what the sea loses does not pass through the breaking term at all, to
 ## Running the probes
 
 Apply `probe/hooks.patch` in a scratch copy, bundle `screen.ts` with rolldown (`--format esm --platform node --no-codeSplitting`) into the folder named by `OUTDIR`, and start it with `run.sh`. The new map: `MIRROR=1 TRY=ridge RX0=-55 RX1=45 RZ0=-150 RANG=42 RS=0.14 RTOP=14 NOLET=1 END=0.15 RECON=k3 ONSET=0.32 TRIG=0.2 TRIGZ=-207 TIPOUT=-210 ZO=-215 ZI=-50 TO=60 RISE=0.15 SPREAD=6000 DX=1 LONG=50`, with `HT=2.6 HB=1.7 PACE=6 RD=1.1` for Practice and Medium and `HT=3.5 HB=2.5 PACE=7 RD=1.7` for Big. Readers: `read.py` (bend), `rides.py` and `sum.py` (clean rides, height, power), `above.py` (pictures from above). `steepen.py`, `steepview.py` and `face.py` are first trials for part 2.
+
+`LINE=6` (metres over the reef's edge) opens the columns by place in place of `PACE`; `lag.py` tells how far each wave's crest is past the edge.
 
 Part 2 (`STEEP.md`): record with `REC=20` added to the line above (not `TIP` or `TO`: an earlier version of this line said `TIP=-106 TO=40`, which starts the white 29 m too far along) and `FROM` at the start of the recording, then `try.ts` (angles, foot, ride), `feel.ts` (contact, water, shaking, cost), `along.ts` (slope change under a rider), `table.ts`, `shift.ts` and `chord.ts` (from the formula alone), and `facepics.py` for the pictures (`STILLS`: a folder with the still, which is not kept here).

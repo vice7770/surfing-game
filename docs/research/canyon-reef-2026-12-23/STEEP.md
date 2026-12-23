@@ -1,10 +1,10 @@
-# The steep face beside the white: part 2, first half
+# The steep face beside the white: part 2
 
 The water advisor (Claude, Opus 5.6), 2026-12-23, after the owner's words of 13:26 and 13:33 UTC: a wave sharp enough for the board to stand up on it and turn quickly at the top. The tube comes after it.
 
 The reef is the one of `DESIGN.md`: 42 degrees, 135 m of edge, the wave running to the surfer's right. The coordinator reported at about 14:21 UTC that the owner said yes to that layout.
 
-Everything here is a trial on recorded seas of the game's own solver (the turned map of `DESIGN.md`, seed 1; Medium 26 to 44 s, Big 48 to 72 s, 20 pictures a second). The code is `probe/steep.ts`. Nothing in the game uses it and nobody has ridden it.
+Everything here is a trial on recorded seas of the game's own solver (the turned map of `DESIGN.md`; unless another is named seed 1, Medium 26 to 44 s, Big 48 to 72 s, 20 pictures a second). The code is `probe/steep.ts`. Nothing in the game uses it and nobody has ridden it.
 
 ## The idea
 
@@ -18,7 +18,7 @@ so with share 0 the sea is untouched, to the last digit.
 
 ## The shape
 
-Two arcs that meet in one tangent: an even hollow bend up to 80 degrees, and a small round shoulder in the top 8 % of the height. The even bend is the kindest foot that this height and this steepness allow: its radius is 1.11 heights, 2.4 m on a face of 2.2 m. It is the same curve as `round` in the test face of `claude/vertical-turn` (`SteepFace.ts`), so what a surfer does there counts here. Its thirds are 32, 56 and 74 degrees, inside what was read from the clip (15-35, 50-75, 85 and more at the lip; 60-80 at 2 to 4 m).
+Two arcs that meet in one tangent: an even hollow bend up to 80 degrees, and a small round shoulder in the top 8 % of the height. The even bend is the kindest foot that this height and this steepness allow: its radius is 1.11 heights, 2.4 m on a face of 2.2 m. It is the same curve as `round` in the test face of `claude/vertical-turn` (`SteepFace.ts`), so what a surfer does there counts here. Its thirds are 32, 56 and 74 degrees and its steepest 80. The clip was read as 15-35, 50-75 and 85 or more at the lip, 60-80 at 2 to 4 m; the order was 75-85 for the top. So the low and the middle third fit, and the top is at the gentle end: a steeper lip is the thin lip's work, not the face's.
 
 A face of 2.2 m whose own is 9 m long (worked out from the formula):
 
@@ -48,7 +48,7 @@ The wall that threw the riders in the test face came at 100 degrees a second (0 
 
 **The one number, how hard it breaks here.** It is the floor's climb along the wave's own way: the depth 14 m out from the crest less the depth 4 m in, over 18 m. None of the shape at 1:60 and gentler, all of it at 1:28 and steeper. The terrace (1:180) keeps the sea's own face, the reef reads 1:14 to 1:26. Mead and Black's table for real breaks puts "steep faced, but rarely tubing" at 1:30 to 1:35, "hollow, pitching" at 1:21 to 1:26 and "very hollow" at 1:17 to 1:21 (their Table 6.2 through their equation, vortex ratio = 0.065 X + 0.821). So the same number, past 1:26, is what opens the tube later. The step from their contour measure to our 18 m is a guess.
 
-**And the wave must be high for its water.** The floor alone gave a weak wave of 0.96 m, whose own face stood at 10 degrees in twice its depth, a wall of 77. So a second condition: the wave's height over the still depth under its crest, none of the shape at 0.65, all at 0.9. On the reef the waves that break hard here stand at 0.9 to 1.3, that weak one at 0.4 to 0.55. The two limits are mine, set round the 0.78 that Mead and Black use for breaking.
+**And the wave must be high for its water.** The floor alone gave a weak wave of 0.96 m (Big seed 2, in a run whose white I had started 29 m too far along), whose own face stood at 10 degrees in twice its depth, a wall of 77. So a second condition: the wave's height over the still depth under its crest, none of the shape at 0.65, all at 0.9. On the reef the waves that break hard here stand at 0.9 to 1.3, that weak one at 0.4 to 0.55. The two limits are mine, set round the 0.78 that Mead and Black use for breaking.
 
 ## On the recorded sea
 
@@ -67,8 +67,28 @@ The main wave of each recording, seed 1. The middle number of the wave's life on
 
 No place where the surface crosses itself. Two things fall short of the order:
 
-- **Big's white runs at 7.5 m/s, over the 5 to 7 asked.** It was not changed: the pace that meets this reef's edge is set by its 42 degrees. A more slanted reef would slow it, but that is another reef than the one agreed.
+- **Big's white runs at 7.5 m/s, over the 5 to 7 asked.** The pace that meets this reef's edge is the wave's own pace in, divided by the slope of its 42 degrees. A more slanted reef would slow it, but that is another reef than the one agreed.
 - **The foot is 1.2 to 2.3 m ahead of the crest beside the white, not 2 to 3.5.** The distance goes with the height (0.86 of it at full shape). The wave in the clip looks about 2.9 m high (read by eye), where this shape gives 2.5 m. Beside the white these two waves are 1.3 to 1.9 m high.
+
+## The white has to meet the reef
+
+The steep face can only stand where the white is over the reef's edge. With one fixed pace for all waves it often isn't: the waves come in at 3.3 to 7.2 m/s, the white asks 6 or 7 along. On Big seed 2 a wave of 1.84 m ran 16 m past the edge along the whole reef and got nothing; on Medium the white ran ahead and left the edge half way.
+
+A cure that keeps the reef, the start and the way it runs: **open each column by place and not by time.** One line on the map, straight from the start (x 135, 210 m out) to the reef's corner and then along its edge, a few metres over it. Toward the sea of the line no wave may break; each wave's own speed then sets the pace of its white. In the trial it is `LINE` in `screen.ts`, a few lines in place of the clock.
+
+| Sea | Hold | Waves with the whole shape | Its time | The main wave beside the white | Along |
+| --- | --- | --- | --- | --- | --- |
+| Medium 1, 24-50 s (clock: 26-44 s) | clock | 1 | 10.0 s | 1.32 m | 6.7 m/s |
+| | line 6 m over the edge | 3 | 14.7, 11.1, 7.5 s | 1.20 m | 5.9, 5.1, 3.9 |
+| | line 10 m over | 2 | 14.4, 12.7 s | 1.08 m | 5.9, 5.3 |
+| Medium 2, 24-50 s | clock | 1 | 7.5 s | 1.05 m | 6.6 |
+| | line 4 m over | 2 | 11.9, 6.7 s | 1.11 m | 4.6, 5.3 |
+| | line 10 m over | 3 | 14.3, 6.3, 2.9 s | 1.02 m | 5.2, 4.5 |
+| Big 1, 48-72 s (line: to 74 s) | clock | 1 | 13.3 s | 1.85 m | 7.5 |
+| | line 10 m over | 3 | 13.4, 5.0, 3.8 s | 1.90 m | 7.6, 6.0, 8.2 |
+| Big 2, 70-100 s | clock | 1 | 5.0 s | 1.87 m | 7.5 |
+
+Times under 7 s are mostly waves that the recording cut off. The price is on Medium: held longer over the shallow reef, the wave loses height, 0.12 m at 6 m and 0.24 at 10. At 4 and 6 m the strip is narrower (share 0.4 to 0.7 at 4 m ahead, in place of 0.8), because the crest just ahead is still off the reef. My choice: 6 m on Practice and Medium, 10 on Big. Not tried: Practice, 6 m on Medium 2, the line on Big 2, and any of it in the game.
 
 ## How it comes in, and what moves
 
@@ -115,13 +135,14 @@ All behind `?canyonFace=steep`, which needs `?canyonLine=reef` and refuses `cany
 
 | Step | Files | Picture | Passes when |
 | --- | --- | --- | --- |
+| 0. The line in the hold | the hold of `?canyonLine=reef` | from above: the white's end on the reef's edge, wave by wave | the crest 0 to 10 m over the edge from x 45 to -30, for 3 waves in 4 of 0.9 m and more on Medium, 1.4 on Big |
 | 1. The map and the tracker | new `src/wave/steepMap.ts`, `src/wave/SteepFaceTracker.ts`; built, stepped and sent where `CanyonPocket` is (`SurfZoneSimulation.ts`) | sections at 0, 2, 4, 8 m beside the still | seeds 1 to 3, Medium and Big: the table above within 3 degrees, 6 s or more whole, no crossing, shaking as above; switch off: byte for byte today's |
 | 2. The drawn strip | new `src/scene/SteepStripMesh.ts`, `src/scene/water/steepGlsl.ts`; the hole in `WaterSurface.ts`; the sprites and the front moved with it | from the beach and along the wave, off beside on | mesh and map agree within 5 mm; no seam at the hole; frame time reported on and off |
 | 3. The board on it | new `src/physics/SteepPatch.ts`; a branch in `PhysicalSurfWater.sampleAt` where the pool's is | the contact points drawn on the strip | drawn = felt within 1 cm; water never faster than the wave's pace plus 1 m/s; board at rest far off: unchanged |
 | 4. The front and the lip | the foam engine's births; `PlungingLip.ts` for the thin lip | beside the still | the lower edge 35 to 53 degrees, the trough at 1.2 to 1.6 heights |
 | 5. The surfer | none in the wave | film of the best and of the usual ride | the same search as on the test face, plus the stability report's ordinary rides on the reef, on beside off |
 
-Steps 1 and 2 can start now. Step 3 should wait for the fair ride on `claude/vertical-turn`: if that asks for a gentler foot, only the target's two arcs change.
+Steps 0 to 2 can start now. Step 3 should wait for the fair ride on `claude/vertical-turn`: if that asks for a gentler foot, only the target's two arcs change.
 
 **Not online yet.** What the board touches must be the same for everybody. The lanes come out of each machine's own solver, so until they travel in the shared record the switch stays off online, as December's pocket did.
 
