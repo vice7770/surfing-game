@@ -9,7 +9,7 @@ import { Vector2, type ShaderMaterial } from 'three';
 import { afterLine } from './pocketGlsl';
 import { PATCH_SPACING } from './richPatch';
 import {
-  LANE_HEIGHT_AHEAD, LANE_HEIGHT_CREST, LANE_HEIGHT_FROM, SHOULDER, STEEP_AHEAD, STEEP_BACK, STEEP_HEAD, STEEP_LANES,
+  LANE_HEIGHT_AHEAD, LANE_HEIGHT_BEHIND, LANE_HEIGHT_FROM, SHOULDER, STEEP_AHEAD, STEEP_BACK, STEEP_HEAD, STEEP_LANES,
   STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_LEAST, STEEP_SLOTS, STEEP_SLOT_FLOATS, STEEP_TOP_HEIGHTS, steepTop,
 } from '../../wave/steepMap';
 
@@ -104,11 +104,10 @@ bool steepLaneAt( int slot, float x, out vec4 a, out vec4 b ) {
 vec3 steepPlace( vec4 a, vec4 b, float u ) {
   float L = a.y, H = a.w - b.x, d = b.y, g = b.z;
   if ( g <= 0.0 || H <= ${f(STEEP_LEAST)} ) return vec3( u, 0.0, 0.0 );
-  if ( u <= 0.0 ) return vec3( u + d * steepSmooth( 1.0 + u / ${f(STEEP_BACK)} ), 1.0, 0.0 );
   float w = steepSmooth( g / ${f(LANE_HEIGHT_FROM)} );
+  if ( u <= 0.0 ) return vec3( u + d * steepSmooth( 1.0 + u / ${f(STEEP_BACK)} ), 1.0, w * steepSmooth( 1.0 + u / ${f(LANE_HEIGHT_BEHIND)} ) );
   if ( u >= L ) return vec3( u + ( d + pow( steepTarget( 1.0, H ), g ) * pow( L, 1.0 - g ) - L ) * ( 1.0 - steepSmooth( ( u - L ) / ${f(STEEP_AHEAD)} ) ), 0.0, w * ( 1.0 - steepSmooth( ( u - L ) / ${f(LANE_HEIGHT_AHEAD)} ) ) );
   float p = steepSmooth( pow( u / L, log( 0.5 ) / log( a.z / L ) ) );
-  w *= steepSmooth( u / ( ${f(LANE_HEIGHT_CREST)} * L ) );
   return vec3( d + pow( steepTarget( p, H ), g ) * pow( u, 1.0 - g ), 1.0 - p, w );
 }
 vec2 steepMove( vec2 xz, float sea ) {

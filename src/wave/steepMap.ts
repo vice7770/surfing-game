@@ -66,11 +66,12 @@ export const STEEP_LEAST = 0.05;
 /** The face's height is taken from the lane (and not from the sea) from this share up, */
 export const LANE_HEIGHT_FROM = 0.25;
 /**
- * …fading out toward the crest over this share of the own face's length, and over this many metres of water ahead of the
- * foot, where the sea's own height joins it. A small wave that the big one runs up on stands there: joined within the last
- * part of the face itself, it made a second wall at the foot.
+ * …fading out over this many metres of water behind the crest and ahead of the foot, where the sea's own height joins it.
+ * Not on the face: its water stands so close together that any height the sea still wins or loses there is a step. Under the crest,
+ * where the sea's own highest point lies half a metre further in, that was a crease 4 cm high along the top of the wall;
+ * at the foot, where a small wave stands that the big one runs up on, a second wall.
  */
-export const LANE_HEIGHT_CREST = 0.16;
+export const LANE_HEIGHT_BEHIND = 3;
 export const LANE_HEIGHT_AHEAD = 7;
 
 /** What a lane knows of the sea's own face, and what is asked of it. */
@@ -131,7 +132,7 @@ export function steepPlace(lane: SteepLane, u: number, out: SteepPoint): SteepPo
   } else if (u <= 0) {
     out.z = zc + u + d * smooth(1 + u / STEEP_BACK);
     out.q = 1;
-    out.w = 0;
+    out.w = smooth(g / LANE_HEIGHT_FROM) * smooth(1 + u / LANE_HEIGHT_BEHIND);
   } else if (u >= L) {
     out.z = zc + u + (d + steepTarget(1, H) ** g * L ** (1 - g) - L) * (1 - smooth((u - L) / STEEP_AHEAD));
     out.q = 0;
@@ -140,7 +141,7 @@ export function steepPlace(lane: SteepLane, u: number, out: SteepPoint): SteepPo
     const q = ownShare(u, L, m);
     out.z = zc + d + steepTarget(1 - q, H) ** g * u ** (1 - g);
     out.q = q;
-    out.w = smooth(g / LANE_HEIGHT_FROM) * smooth(u / (LANE_HEIGHT_CREST * L));
+    out.w = smooth(g / LANE_HEIGHT_FROM);
   }
   return out;
 }
@@ -158,7 +159,8 @@ export function steepSlope(lane: SteepLane, u: number, out: SteepSlope): SteepSl
     out.z = 1; out.q = 0; out.w = 0;
   } else if (u <= 0) {
     out.z = 1 + (d * smoothSlope(1 + u / STEEP_BACK)) / STEEP_BACK;
-    out.q = 0; out.w = 0;
+    out.q = 0;
+    out.w = (smooth(g / LANE_HEIGHT_FROM) * smoothSlope(1 + u / LANE_HEIGHT_BEHIND)) / LANE_HEIGHT_BEHIND;
   } else if (u >= L) {
     out.z = 1 - ((d + steepTarget(1, H) ** g * L ** (1 - g) - L) * smoothSlope((u - L) / STEEP_AHEAD)) / STEEP_AHEAD;
     out.q = 0;
@@ -173,7 +175,7 @@ export function steepSlope(lane: SteepLane, u: number, out: SteepSlope): SteepSl
       : (H * (shape.hollow - q)) / Math.sqrt(Math.max(1e-12, q * (2 * shape.hollow - q)));
     out.z = target ** g * u ** (1 - g) * ((g * turn * run) / target + (1 - g) / u);
     out.q = -run;
-    out.w = (smooth(g / LANE_HEIGHT_FROM) * smoothSlope(u / (LANE_HEIGHT_CREST * L))) / (LANE_HEIGHT_CREST * L);
+    out.w = 0;
   }
   return out;
 }
