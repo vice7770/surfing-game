@@ -11,7 +11,7 @@ import { DataTexture, FloatType, NearestFilter, RGBAFormat, RGFormat, Vector2, V
 const G = 9.81;
 const WATER = 1025;
 
-export interface FoamWaveShape { depth: number; height: number; /** Front's length over its height. */ lean?: number; /** What it loses, W a metre, when it is not a whole jump. */ power?: number }
+export interface FoamWaveShape { depth: number; height: number; /** Front's length over its height. */ lean?: number; /** What it loses, W a metre, when it is not a whole jump. */ power?: number; /** The side of its grid's cells, m; 1 as the game's sea. */ cell?: number }
 
 /**
  * Waves that lose 0.7, 2.65, 10 and 20 kW a metre of crest. The first and the last two are whole jumps, foam to the limit of
@@ -22,6 +22,8 @@ export const FOAM_WAVES: Record<string, FoamWaveShape> = {
   middle: { depth: 1.6, height: 1.2, power: 2650 },
   strong: { depth: 1.5, height: 1.212 },
   heavy: { depth: 2.0, height: 1.6 },
+  // A face of 65 degrees where it is steepest, for a front that lies along it (docs/research/foam-engine/START.md); far steeper than the game's grid of 1 m can hold.
+  steep: { depth: 2.0, height: 2.4, lean: 0.7, power: 20000, cell: 0.25 },
 };
 
 export class FoamWave {
@@ -29,7 +31,7 @@ export class FoamWave {
   /** What the front loses, W a metre. */
   readonly power: number;
   readonly front: number;
-  readonly nx = 33;
+  readonly nx: number;
   readonly nz: number;
   readonly surface: Float32Array;
   readonly flow: Float32Array;
@@ -37,12 +39,13 @@ export class FoamWave {
   time = 0;
 
   constructor(readonly shape: FoamWaveShape, seconds = 24) {
-    const { depth, height, lean = 3.5 } = shape;
+    const { depth, height, lean = 3.5, cell = 1 } = shape;
+    this.nx = 32 / cell + 1;
     const behind = depth + height;
     this.pace = Math.sqrt((G * behind * (depth + behind)) / (2 * depth));
     this.power = shape.power ?? (WATER * G * this.pace * height ** 3) / (4 * behind);
     this.front = lean * height;
-    this.nz = Math.ceil(seconds * this.pace) + 60;
+    this.nz = Math.ceil((seconds * this.pace + 60) / cell);
     this.surface = new Float32Array(this.nx * this.nz * 2);
     this.flow = new Float32Array(this.nx * this.nz * 2);
     const texture = (data: Float32Array) => {
@@ -53,7 +56,7 @@ export class FoamWave {
     };
     this.uniforms = {
       waterSurface: { value: texture(this.surface) }, waterFlow: { value: texture(this.flow) }, waterBed: { value: texture(new Float32Array(this.nx * this.nz * 2).fill(-depth)) },
-      waterGrid: { value: new Vector4(-(this.nx - 1) / 2, -40, 1, 0) }, waterGridSize: { value: new Vector2(this.nx, this.nz) },
+      waterGrid: { value: new Vector4(-16, -40, cell, 0) }, waterGridSize: { value: new Vector2(this.nx, this.nz) },
     };
     this.at(0);
   }
@@ -82,7 +85,7 @@ export class FoamWave {
     this.time = time;
     const { waterGrid, waterSurface, waterFlow } = this.uniforms;
     for (let j = 0; j < this.nz; j += 1) {
-      const ahead = waterGrid.value.y + j - this.crest;
+      const ahead = waterGrid.value.y + j * waterGrid.value.z - this.crest;
       const eta = this.heightAhead(ahead);
       const flow = this.flowAhead(ahead);
       for (let i = 0; i < this.nx; i += 1) {

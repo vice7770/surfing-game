@@ -18,7 +18,7 @@ It still isn't real foam: edges too crisp, no drops or mist, and I looked at sti
 | Law | Formula and number | Source | Sure |
 | --- | --- | --- | --- |
 | **How much** | | | |
-| Water carried by the front | `A = P ÷ (ρ g c β)`, at most `0.35 H²`; β = 0.3 | Roller model ([XBeach](https://xbeach.readthedocs.io/en/latest/xbeach_manual.html), eq. 36 and 43); slope 16–22° and 0.33–0.36 H² from [Martins 2018](https://purehost.bath.ac.uk/ws/files/170060912/Martins_et_al_JGR2018.pdf) (field) | A; β **B**: older models use 0.1, three times the foam |
+| Water carried by the front | `A = P ÷ (ρ g c β)`, at most `0.35 H²`; β = 0.15 since 23 December 2026: the owner chose the thicker foam between two films (0.3 before, and still on the address as `?foamSlope=0.3`) | Roller model ([XBeach](https://xbeach.readthedocs.io/en/latest/xbeach_manual.html), eq. 36 and 43); slope 16–22° and 0.33–0.36 H² from [Martins 2018](https://purehost.bath.ac.uk/ws/files/170060912/Martins_et_al_JGR2018.pdf) (field) | A; β **B**: older models use 0.1, three times the foam |
 | Foam in the mass | `F = A ÷ 0.45`: 0.06 m² at 0.5 kW, 0.33 at 2.65, 0.93 at 7.6, 2.5 in the big tube (full) | 0.45 is the engine's density; measured rollers 0.6–0.87, their loose top far less | C |
 | Born each second | `V = P ÷ (0.45 ρ c²)`: 0.16 m³/s a metre at 2.65 kW. It is the price of bringing still water up to the wave's pace | same model | B; test 0.17, and 0.37 for 0.46 at 7.6 kW |
 | Time in the mass | `c ÷ (gβ)` = 2.0 s by volume (tube 1.7), about 1 s for the middle piece | same | B; test 1.2 to 3.5 and 0.8 to 1.9 |
@@ -63,20 +63,38 @@ Added on 23 December 2026. Until then 0.7 of a landing lip's water was counted n
 
 The table above is the advisor's and stays as it was. Where the engine now differs:
 
-- **Gusts, from the owner's clip 51.** Its white wall has humps 1 to 2 m apart, about 0.3 m up or down, on a foam top at 0.85
-  to 1.0 of the wave's height, and no gap. With the long gusts at ±35 % one weak one took half the foam from 12 m of the
-  Canyon's front for a second or more. So the coordinator split them: what is longer than about 2 wave heights takes or gives
-  20 % at most; the short ones, every 1.2 wave heights, are as strong as the humps need, half as strong again as above. What
-  the sea itself does along the crest stays as it is.
+- **Humps, from the owner's clip 51.** Its white wall has humps 1 to 2 m apart, about 0.3 m up or down, on a foam top at 0.85
+  to 1.0 of the wave's height, and no gap. In the engine each hump is a single thing with a life of 1.6 s: its own place (unevenly
+  spaced), width and strength, many weak and few strong. It is born at the crest and runs down the front as fast as the upper
+  half of its own foam: when the pattern ran faster than the foam, the foam stayed behind and died standing up. Its top runs up to 0.4 c
+  ahead of the rest, so it tips over. No hump and no lump is taller than about 1.2 times its width, else it is a chimney.
+  What is longer than about 2 wave heights takes or gives 20 % at most: with ±35 % one weak gust took half the foam from 12 m of
+  the Canyon's front for a second or more.
+- **Sizes of eddies, lumps and humps go in fixed steps of the root of 2,** one going over into the next. They follow the wave's height; when
+  they followed it freely, 1 % more height pushed the whole pattern along the crest, for the crest is 158 m from the point the pattern
+  is counted from. That made an even carpet and humps that sank in 0.2 s.
+- **The front lies along the wave's face** (START.md, 4): length and thickness go by the way down the face, thin where it is steep. On the
+  Canyon's faces of today (up to about 25 degrees) the picture stays the same; on a made-up face of 65 degrees the share of the foam beyond its
+  length falls from 16 % to 3 %.
+- **How much and how long, from the advisor's ruling (START.md):** the front holds about 0.1 H² of water (0.08 to 0.13) at 1.4 wave heights behind the
+  breaking point; the 0.2 named before was foam, at a density of 0.45. There is one limit, 0.35 H², and no smaller one near the end.
+  `3.3 √F` is the length along the face.
+- **What is left behind goes everywhere as soon as near the eye.** Far pieces are larger, and a large piece lives longer. So the foam behind a front
+  stayed three times as long there, and between 40 and 80 m lay 1.7 times what the law asks. Now a far mass ages by the same clock.
+- **Beyond 100 to 120 m** nothing is counted. There each metre of front has eight pieces without a past, put straight on the crest
+  and the face. They are a picture only.
+- **Sideways** full foam pushes half as hard as water would: loose foam holds together, a heap stays a heap.
 - **Two rows over each other: the larger one counts, not the sum.** Each fills only up to its own lens, so they fill the same
   place once. Tried with a second, equal row half a metre behind the first: 28 % more foam at 2.65 kW and 22 % more at 7.6, about
   the half metre of ground that only the second one covers.
 - **Speed through the pile.** Spread evenly over the depth, that change of speed pulls a lump of 30 cm apart in 0.2 s; in the
   clip one can follow it for several pictures. So it happens in the lower 40 % of the foam, and what lies above rides on it as
   one. The pull towards the neighbours is 0.04 s instead of 0.16. The speeds that come out are still the law's: 1.15 to 1.18 c on
-  top, 0.55 c at the bottom. The eddies then reach about half the speed of the law (0.73 of 1.36 m/s at 20 kW).
+  top, 0.55 c at the bottom, all for a slope of 0.3; at 0.15 they stray from the pace half as far, as the longer time in the mass asks.
+  The eddies then reach about half the speed of the law (0.73 of 1.36 m/s at 20 kW).
 - **Sizes.** What lies open is 3.5 to 8 cm near the eye, and only what is buried is larger: a piece is drawn 2.4 times its counted
   size, so larger ones read as balls. The amount of foam is the same.
+- **Drops** fly off the top, one birth in ten there and up to four times as many in the first 0.4 s after a lip has landed.
 
 ## Is a flat grid enough?
 
@@ -131,7 +149,7 @@ Compared with today's `FoamColumns`: new are 6, 9, 10, 11, 13 and the current. `
 ## Risks
 
 1. **Confetti or gravel.** The owner's likeliest "no". Light by the pile, five layers and torn patches are the cure; judge that before anything else is built.
-2. **β.** With 0.1 in place of 0.3 there is three times the foam. The picture has to decide, once, on the Canyon; then it stays for every wave.
+2. **β.** With 0.1 in place of 0.3 there is three times the foam. The picture had to decide, once, on the Canyon: the owner took 0.15. It stays for every wave.
 3. **It boils.** Each piece lives about a second, and 1,100 to 1,400 a metre are born each second near the eye. I looked at stills only.
 4. **The surfer.** The pieces are a picture; what he feels is the game's roller. Their heights must agree, or he rides through foam that isn't there. If they can't, that is the owner's decision ("the rider hits exactly what is drawn").
 5. **The Canyon's power is weak** (middle 2.65 kW): 17 cm of foam over 1.9 m, a white upper face and not a wall. That is right for a spilling wave of 1.2 m. If more is wanted, look at the power, not at the number of pieces.

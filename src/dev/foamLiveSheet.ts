@@ -10,6 +10,7 @@ import {
 import { FOAM_PACKED, FOAM_PILE_CELLS, FOAM_PILE_LEVELS, foamPilePars, foamWaterPars, pileCorners } from '../scene/foamLive/foamFill';
 import { FoamMotion, type FoamFilling, type FoamForces } from '../scene/foamLive/foamMotion';
 import { FOAM_LIVE_HEIGHT, FOAM_LIVE_PLACES, FOAM_LIVE_WIDTH, FOAM_RADIUS_UNIT, FOAM_STEP, foamPasses, foamPiecePars, foamTarget } from '../scene/foamLive/foamState';
+import { FOAM_LAWS } from '../wave/foamEngine/foamBirths';
 import { measureFoam, type FoamMeasure } from './foamMeasure';
 import { FOAM_WAVES, FoamWave, FoamWaveFront } from './foamLiveWave';
 
@@ -40,14 +41,15 @@ class Lane {
   private readonly sheet: BufferGeometry;
   private readonly cloud: BufferGeometry;
   steps = 0;
+  private readonly slope: number;
 
-  /** `name`: a wave of FOAM_WAVES, and `:0.15` behind it for another slope than 0.3. */
+  /** `name`: a wave of FOAM_WAVES, and `:0.15` behind it for another slope than the law's. */
   constructor(readonly name: string, width: number) {
     const [wave, slope] = name.split(':');
     this.wave = new FoamWave(FOAM_WAVES[wave]);
-    this.front = new FoamWaveFront(this.wave, width, Number(slope ?? 0.3));
+    this.front = new FoamWaveFront(this.wave, width, Number(slope ?? FOAM_LAWS.slope));
     this.motion = new FoamMotion(this.wave.uniforms, this.front.uniforms);
-    this.motion.forces.slope = Number(slope ?? 0.3);
+    this.slope = Number(slope ?? FOAM_LAWS.slope);
     this.cloud = new BufferGeometry();
     this.cloud.setDrawRange(0, 0);
     this.cloud.boundingSphere = new Sphere();
@@ -146,6 +148,8 @@ void main() { vec3 n = normalize( cross( dFdx( at ), dFdy( at ) ) ); vec2 line =
     this.steps += 1;
     this.wave.at(this.steps * FOAM_STEP);
     this.front.update(this.wave.time);
+    // The law has one slope for all; here each lane has its own turn with it.
+    this.motion.forces.slope = this.slope;
     this.motion.step(renderer, this.wave.time, NOTHING, 0, { x: 5, y: 3, z: this.wave.crest + 8 }, { middle: { x: 0, z: this.wave.crest - 3 } });
   }
 
@@ -164,7 +168,7 @@ void main() { vec3 n = normalize( cross( dFdx( at ), dFdy( at ) ) ); vec2 line =
     this.cloud.setDrawRange(0, FOAM_LIVE_PLACES);
     const { position } = this.sheet.attributes;
     for (let j = 0; j < this.wave.nz; j += 1) {
-      const z = this.wave.uniforms.waterGrid.value.y + j;
+      const z = this.wave.uniforms.waterGrid.value.y + j * this.wave.uniforms.waterGrid.value.z;
       const y = this.wave.surface[2 * j * this.wave.nx];
       position.setXYZ(2 * j, -16, y, z);
       position.setXYZ(2 * j + 1, view.cut < 9 ? 0 : this.front.width / 2 + 1.5, y, z);
@@ -399,7 +403,7 @@ turn: r(median(turns)), turned: r(once / Math.max(1e-9, seen)), eddy: r(median(s
 }
 
 function bilinear(wave: FoamWave, z: number): number {
-  const g = Math.min(wave.nz - 1.001, Math.max(0, z - wave.uniforms.waterGrid.value.y));
+  const g = Math.min(wave.nz - 1.001, Math.max(0, (z - wave.uniforms.waterGrid.value.y) / wave.uniforms.waterGrid.value.z));
   const j = Math.floor(g), t = g - j;
   return wave.surface[2 * j * wave.nx] * (1 - t) + wave.surface[2 * (j + 1) * wave.nx] * t;
 }
@@ -550,6 +554,35 @@ const sheet = {
         out[d] = `${(read[0] / truth).toFixed(2)}/${(read[1] / truth).toFixed(2)} (${(read[0] / 15).toFixed(2)} of ${(truth / 15).toFixed(2)})`;
       }
       return out;
+    });
+  },
+  /** How thick the foam lies square to the face, cm, a tenth of the length after the other down the face, beside the law's (START.md, 4); the share of it that lies beyond the length and behind the crest, and the steepest face, degrees. */
+  face(ticks = 6): Record<string, string>[] {
+    const all = lanes.map(() => new Array(14).fill(0)), D = 0.02;
+    for (let t = 0; t < ticks; t += 1) {
+      sheet.run(0.25 / FOAM_STEP);
+      lanes.forEach((lane, l) => {
+        const { place, move } = lane.read(), { length } = lane.front.asked, way = [0];
+        for (let k = 1; k < 1000; k += 1) way.push(way[k - 1] + Math.hypot(D, lane.wave.heightAhead(k * D) - lane.wave.heightAhead((k - 1) * D)));
+        for (let n = 0; n < place.length; n += 4) {
+          if (place[n + 3] < 0 || Math.abs(place[n]) >= 4) continue;
+          const ahead = place[n + 2] - lane.wave.crest, bin = ahead < 0 ? 13 : Math.min(12, Math.floor((10 * way[Math.min(999, Math.floor(ahead / D))]) / length));
+          all[l][bin] += ((4.18879 / FOAM_PACKED) * ((move[n + 3] % 1) * FOAM_RADIUS_UNIT) ** 3) / 8 / ticks;
+        }
+      });
+    }
+    return lanes.map((lane, l) => {
+      const { length, mass } = lane.front.asked, { wave } = lane, law = new Array(10).fill(0), fine = 0.005;
+      let s = 0, whole = 0, steepest = 0;
+      for (let x = 0; s < length; x += fine) {
+        const g = (wave.heightAhead(x) - wave.heightAhead(x + fine)) / fine, ds = fine * Math.hypot(1, g), t = Math.max(0, 1 - s / length) ** 0.75 / Math.max(0.3, g / Math.hypot(1, g));
+        steepest = Math.max(steepest, g);
+        law[Math.min(9, Math.floor((10 * s) / length))] += t * ds;
+        whole += t * ds;
+        s += ds;
+      }
+      const cm = (v: number) => ((1000 * v) / length).toFixed(0), sum = all[l].reduce((a, b) => a + b, 0);
+      return { lies: all[l].slice(0, 10).map(cm).join(' '), law: law.map((v) => cm((v * mass) / whole)).join(' '), beyond: ((all[l][10] + all[l][11] + all[l][12]) / sum).toFixed(2), behind: (all[l][13] / sum).toFixed(2), foam: sum.toFixed(2), asked: mass.toFixed(2), length: length.toFixed(1), steepest: ((Math.atan(steepest) * 180) / Math.PI).toFixed(0) };
     });
   },
   /** How fast the foam goes over the wave's pace, by how far ahead of the crest it is (m) and how high in its own column (cells of 30 cm): lowest third / middle / highest third, over `ticks` quarter seconds. */

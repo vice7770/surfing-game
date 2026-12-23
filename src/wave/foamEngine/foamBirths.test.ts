@@ -7,7 +7,9 @@ import { FOAM_BIRTH_CAPACITY, FOAM_BIRTH_STRIDE, FOAM_FRONT_FIELD as R, FOAM_FRO
 const STEP = 1 / 60;
 const PIXEL = (2 * Math.tan((55 * Math.PI) / 360)) / 720;
 const RHO = 1025;
-const BETA = 0.3;
+const BETA = FOAM_LAWS.slope;
+/** Seconds long enough for a front to fill or to fade: that takes c / gβ, so on a gentler slope longer. */
+const long = (seconds: number) => Math.round((seconds * 0.3) / BETA);
 
 interface Wave { power: number; height: number; depth: number; pace: number; lip: number }
 /** Waves that are nowhere in the game: what they lose rolling, W a metre, and what their lip gives up in all, J a metre. */
@@ -91,8 +93,8 @@ describe('what the breaking line asks of the live foam', () => {
   it('is the mass each power carries by the law, on four waves the game doesn\'t have', () => {
     const table: Record<string, number>[] = [];
     for (const wave of WAVES) {
-      const line = new MadeUp(wave, 60);
-      const told = watch(line, 20);
+      const line = new MadeUp(wave, long(60));
+      const told = watch(line, long(20));
       const front = row(told.births);
       const foam = wave.power / (RHO * 9.81 * wave.pace * BETA) / 0.45;
       expect(told.births.fronts).toBe(line.count);
@@ -104,8 +106,8 @@ describe('what the breaking line asks of the live foam', () => {
       expect(front[R.life]).toBeCloseTo(front[R.size] / front[R.eddies], 5);
       expect([front[R.width], front[R.pace], front[R.height], front[R.depth]]).toEqual([1, wave.pace, wave.height, wave.depth].map(Math.fround));
       // It fades by e in c / gβ once the wave stops breaking.
-      const ends = new MadeUp(wave, 20);
-      const after = watch(ends, LANDS + 20 + wave.pace / (9.81 * BETA));
+      const ends = new MadeUp(wave, long(20));
+      const after = watch(ends, LANDS + long(20) + wave.pace / (9.81 * BETA));
       expect(row(after.births)[R.foam] / foam).toBeCloseTo(Math.exp(-1), 2);
       const landing = watch(new MadeUp(wave, 3), 4);
       const early = landing.pieces.filter((p) => Math.floor(p[7]) !== FOAM_PIECE.drop);
@@ -123,7 +125,7 @@ describe('what the breaking line asks of the live foam', () => {
   it('gives a front over its whole life the foam its energy pays for', () => {
     for (const wave of WAVES) {
       const line = new MadeUp(wave, 5);
-      const told = watch(line, 30);
+      const told = watch(line, long(30));
       const slides = (9.81 * BETA) / wave.pace;
       const given = told.foam.reduce((sum, rows) => sum + rows.reduce((a, b) => a + b, 0), 0) * slides * STEP;
       expect(given / line.paid, `${wave.power} W/m`).toBeGreaterThan(0.97);
