@@ -17,6 +17,11 @@ The most useful finding is that **people move in two different orders, depending
 | The water or board moves the surfer | board, legs, hips, trunk, head last; arms answer about 0.1 s later | driven by the physics |
 | A forceful swing | hips, then chest, then arm | Snap and the hard press of the back foot |
 
+**Corrected on 23 December, 11:50 UTC,** after twelve windows of the owner's clips were measured picture by picture ([TIMING.md](https://github.com/vice7770/surfing-game/blob/claude/human-movement-library/docs/research/new-rider/human-movement/TIMING.md)) and the sensors
+of seven river surfers were read ([RIVER-DATA.md](https://github.com/vice7770/surfing-game/blob/claude/human-movement-library/docs/research/new-rider/human-movement/RIVER-DATA.md)). Way A stays, but not as first written: **trunk and arms are no followers of the legs.** A
+spring driven by the hips doesn't foretell them. Each part makes single moves with its own start, goal and length; springs are only for shaking from the water.
+The numbers in section 5 are the measured ones now.
+
 ## 1. Motion from video
 
 Errors are mean joint position errors in mm on two public tests (EMDB: outdoors, moving camera; RICH). Lower is better. The first five rows come from the DuoMo paper [V for DuoMo]; the last two are their makers' own figures [V].
@@ -109,7 +114,7 @@ I found no free snowboard, slackline or balance-board capture. No usable library
 | Shoulder travel, arms free, hard balance tasks | 72 to 125° | 25 young adults, sensors |
 | River surfing: peak bend rear / front | hip 55 / 50°, knee 51 / 45°, ankle 21 / 18° | 7 surfers, sensors and video. The group's first report, on one surfer, had the front leg bending more |
 
-**Not found:** any measured order or delay of body parts in a surf, skateboard or snowboard turn; head steadiness on a board in degrees; sway frequency on a moving board. The hand-read clips are the best evidence there is: hands leave 0.12 to 0.16 s before the edge bites, down takes 0.33 s, up 0.27 s, the trunk rises 0 to 0.5 s after the legs, the head last.
+**Not found on the web:** any measured order or delay of body parts in a surf, skateboard or snowboard turn (the river data has them, see TIMING.md and RIVER-DATA.md); head steadiness on a board in degrees; sway frequency on a moving board. The hand-read clips are the best evidence there is; their measured times are in section 5.
 
 ## 5. The comparison
 
@@ -133,20 +138,24 @@ I found no free snowboard, slackline or balance-board capture. No usable library
 
 ### Numbers to start from
 
-A follower with natural rate *w* (rad/s) and damping *z* trails a steady movement by 2*z*/*w* seconds.
+Seconds after the first part. "Measured" is TIMING.md (clips, two readers where they matter most) or RIVER-DATA.md (sensors).
 
-| Part | Start with | From |
+| Part or movement | Start with | From |
 | --- | --- | --- |
-| Head, on the button | at once; 16 to 22° ahead of the hips | study |
-| Chest, on the button | 35 ms after the head | study |
-| Front hand, rear hand in a turn | 0.16 and 0.12 s before the edge bites, where the physics leaves that much time | clip 10, ±0.04 s |
-| Chest carried by the hips | trails 40 ms: w 35, z 0.7 (goes 5 % past) | golf figure; spring is [E] |
-| Upper arm | trails 80 ms: w 15, z 0.6 (10 % past) | [E] |
-| Forearm and hand | trails 120 ms: w 9, z 0.55 (13 % past) | [E] |
+| **Start of a turn:** trunk, hips and head | together, within 0.1 s, on the button | measured, clips 35 and 42 |
+| Hands down | 0.05 to 0.3 s before the board comes round, never the same twice | measured |
+| Board | 0.3 s after the body (sensors, toward the toes: 0.37 s after the chest, 0.14 s after the hips) | measured |
+| Chest's twist toward the toes | leads the hips by 0.2 s, runs up to 23° ahead of the board, then comes back | sensors, seven people |
+| Chest's twist toward the heels | a first swing early, a wait, the main swing 0.26 s after the board | sensors |
+| Trunk, hips, rear knee, rear arm open again | 0.6 to 0.7 s; the rear arm stretched out last, 0.84 to 1.0 s | measured |
+| **Down** | hips and front hand together; 0.45 s long; the trunk's fold ends 0.25 s after the hips in a deep crouch; the rear arm swings out last, at 0.4 to 0.6 s | measured, clips 43 and 42 |
+| **Up** | all together; hips 0.3 s long; the trunk is half way 0.1 s after them; the head rises with the hips | measured, clip 43 |
+| Length of the trunk's fold | grows with its size: 0.3 s for 27°, 0.7 s for 50°, 1 s for 70° | measured |
+| Going past the goal | none seen in hips, trunk or hands; only the chest's twist | measured |
 | Head when the board shakes | follow the trunk below 1 Hz, hold still above it | [S] |
 | Arms saving balance | start 0.1 s after the reserve drops; 30° of travel, up to 90° when nearly lost | studies; the mapping is [E] |
-| Down / up | 0.33 s / 0.27 s; trunk 0.2 s after the legs on the way up (0.3 to 0.5 s from a deep tuck); head last; arms widest on arrival | clips 7, 9, 13 |
-| At rest | sink 0.5 s, rise 0.42 s, with still spells of 0.6 to 1.7 s; never both arms alike | clips 13, 16, 17 |
+| Shaking from the water | springs: chest w 35, z 0.7; upper arm w 15, z 0.6; hand w 9, z 0.55 | [E], not tested |
+| **At rest** | one slow drift of over a second, hands most, hips least, no part turning back; never both arms alike | measured, clip 7 |
 
 **Judge it by three things:** start times per part within one frame of the target on a recorded ride; no change at all in falls or turn speed (the layers are only drawn); and old beside new, unlabelled, for the owner.
 

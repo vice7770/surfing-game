@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T12:35:00+01:00',
+  updated: '2026-12-23T12:45:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -18,16 +18,15 @@ window.LINEUP = {
     { id: 'old-tubes', area: 'Waves', state: 'now', agents: 0, title: 'Old tubes out of the main version',
       what: 'The Wave Pool keeps its Peeling tube. Every other tube goes, in your game and in the main version.',
       now: 'The change is ready. The full tests are running.' },
-    { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 5, title: 'Canyon foam made of single particles',
+    { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 4, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'You said yes to the picture with 60,000 single pieces. Five agents build it now.',
+      now: 'You said yes to the picture with 60,000 single pieces. The laws are worked out: the wave\u2019s power says how much foam lies on it. The first pieces already roll on a test wave.',
       next: 'A short film of the pieces rolling on a test wave, then the Canyon.',
       crew: [
         { does: 'Lets the engine decide how many pieces are born', model: 'Opus 5.6', effort: 'high' },
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws 100,000 pieces as one white mass', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Makes the look of single pieces in Blender', model: 'Opus 5.6', effort: 'high' },
-        { does: 'Works out how real foam moves', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'slower-legs', area: 'Movement', state: 'now', agents: 1, title: 'Slower legs in turns',
       what: 'The legs move at half pace while the stick is out, so changing stance in a turn tips the surfer less.',
