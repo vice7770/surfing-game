@@ -37,11 +37,13 @@ export function topAt(s: number, points: readonly (readonly [number, number])[] 
 /** The fields of a grid point: the depth square to the surface (+ in the water), the outward normal, the water in the world and its own acceleration; each (s, y, d). */
 const F = 10;
 const DD = 0.05, DY = 0.05, DS = 0.25;
-const D0 = -5, Y0 = -0.9, Y1 = 3.4, S0 = -2;
+const D0 = -5, Y0 = -0.9, Y1 = 3.4;
 
 export interface StripOptions { shape?: 'bend' | 'round'; height?: number; depth?: number; peel?: number; points?: readonly (readonly [number, number])[];
   /** How far from the foam the shape is worked out, m; it stays as it is there past that. None: 13. */
-  reach?: number }
+  reach?: number;
+  /** How far behind the foam's line, where the wave is broken, m. None: 2. */
+  behind?: number }
 /** What the surface is at a point: how deep it is, and the outward normal, the flow and its acceleration there, along the crest (away from the foam), up and toward the beach. */
 export interface StripPoint { deep: number; ns: number; ny: number; nd: number; us: number; uy: number; ud: number; as: number; ay: number; ad: number }
 
@@ -56,6 +58,8 @@ export class SteepStrip {
   foam = 0;
   side: 1 | -1 = 1;
   readonly faces: SteepFace[] = [];
+  /** The first place along that is worked out, m from the foam. */
+  private readonly s0: number;
   private readonly nd: number;
   private readonly ny: number;
   private readonly ns: number;
@@ -65,6 +69,7 @@ export class SteepStrip {
   constructor(options: StripOptions = {}) {
     const points = options.points ?? STRIP;
     this.peel = options.peel ?? 6;
+    const S0 = this.s0 = -(options.behind ?? 2);
     this.ns = Math.round(((options.reach ?? 13) - S0) / DS) + 1;
     for (let i = 0; i < this.ns; i += 1) this.faces.push(new SteepFace({ top: topAt(S0 + i * DS, points), shape: options.shape ?? 'bend', height: options.height, depth: options.depth }));
     const one = this.faces[0];
@@ -81,7 +86,7 @@ export class SteepStrip {
   along(x: number, time: number): number { return this.side * x + this.foam - this.peel * time; }
 
   private fill(): void {
-    const { grid, nd, ny, ns, faces, at, speed, peel } = this;
+    const { grid, nd, ny, ns, faces, at, speed, peel, s0: S0 } = this;
     const feet = new Float32Array(ns * ny * nd * 3), index = (i: number, j: number, k: number): number => ((i * ny + j) * nd + k);
     const phi = new Float64Array(ns * ny * nd), tilt = new Float64Array(ns * ny * nd);
     for (let i = 0; i < ns; i += 1) for (let j = 0; j < ny; j += 1) for (let k = 0; k < nd; k += 1) {
@@ -114,7 +119,7 @@ export class SteepStrip {
 
   /** The fields at a point `d` m ahead of the crest, `y` up and `s` along from the foam. */
   read(d: number, y: number, s: number, out: StripPoint): StripPoint {
-    const { grid, nd, ny, ns } = this;
+    const { grid, nd, ny, ns, s0: S0 } = this;
     const fk = Math.max(0, Math.min(nd - 1.001, (d - D0) / DD)), fj = Math.max(0, Math.min(ny - 1.001, (y - Y0) / DY)), fi = Math.max(0, Math.min(ns - 1.001, (s - S0) / DS));
     const k = Math.floor(fk), j = Math.floor(fj), i = Math.floor(fi), tk = fk - k, tj = fj - j, ti = fi - i;
     const v = this.sum; v.fill(0);
@@ -134,7 +139,7 @@ export class SteepStrip {
 
   /** The surface straight above or below a place. */
   above(d: number, s: number): number {
-    const f = Math.max(0, Math.min(this.ns - 1.001, (s - S0) / DS)), i = Math.floor(f), t = f - i;
+    const f = Math.max(0, Math.min(this.ns - 1.001, (s - this.s0) / DS)), i = Math.floor(f), t = f - i;
     return (1 - t) * this.faces[i].above(d, this.at).eta + t * this.faces[i + 1].above(d, this.at).eta;
   }
 }

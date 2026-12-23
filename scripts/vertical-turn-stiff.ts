@@ -56,7 +56,7 @@ export function ride(spec: StiffSpec, seconds: number, keep: boolean, clean?: Cl
   const worth = (o: Any): number => Math.min(1, Math.max(0, o.pitch) / (clean?.nose ?? 78)) * Math.min(1, o.high / 0.75) * (clean ? Math.max(0.3, Math.min(1, o.s / clean.from)) : 1);
   for (const o of rows) if (good(o)) { const p = worth(o); if (p > near) { near = p; best = o; } }
   // Where more nose earns nothing, the highest nose among the places that are as good.
-  if (clean?.nose) for (const o of rows) if (good(o) && worth(o) >= near - 0.02 && o.pitch > best.pitch) best = o;
+  if (clean?.nose) for (const o of rows) if (good(o) && worth(o) >= near - 0.02 && (!best || o.pitch > best.pitch)) best = o;
   const at = rows.indexOf(best), from = rows.findIndex((o) => o.stage >= 3);
   let quick = 0, half = 0, down = Number.NaN, after = 0, clear = 0, sixty = Number.NaN, forty = Number.NaN, rode = 0, passes = Number.NaN, nosePass = Number.NaN, pass: Any = null;
   if (at >= 0) for (let i = at; i < rows.length; i += 1) {
@@ -97,7 +97,7 @@ export function ride(spec: StiffSpec, seconds: number, keep: boolean, clean?: Cl
  * Hansen's evolution strategy (CMA-ES): draws `many` tries a round around a middle, moves the middle to the better half of them and learns which numbers have to change together. `f` is to be made as large as it goes; every
  * number runs from 0 to 1.
  */
-function climb(f: (x: number[]) => number, from: number[], wide: number, many: number, rounds: number, next: () => number): void {
+export function climb(f: (x: number[]) => number, from: number[], wide: number, many: number, rounds: number, next: () => number): void {
   const n = from.length, half = many >> 1, raw = Array.from({ length: half }, (_, i) => Math.log(half + 0.5) - Math.log(i + 1)), all = raw.reduce((a, b) => a + b, 0), W = raw.map((x) => x / all), eff = 1 / W.reduce((a, b) => a + b * b, 0);
   const cs = (eff + 2) / (n + eff + 5), ds = 1 + 2 * Math.max(0, Math.sqrt((eff - 1) / (n + 1)) - 1) + cs, cc = (4 + eff / n) / (n + 4 + (2 * eff) / n), c1 = 2 / ((n + 1.3) ** 2 + eff), cm = Math.min(1 - c1, (2 * (eff - 2 + 1 / eff)) / ((n + 2) ** 2 + eff)), usual = Math.sqrt(n) * (1 - 1 / (4 * n) + 1 / (21 * n * n));
   const gauss = (): number => Math.sqrt(-2 * Math.log(Math.max(1e-12, next()))) * Math.cos(2 * Math.PI * next());

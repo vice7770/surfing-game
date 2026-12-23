@@ -26,7 +26,7 @@ writeFileSync(OUT, '');
 /** The turning inertia of the body's masses about their own middle, in the board's axes, kg m2: row by row. */
 function own(at: Vector3, stand?: string): number[] {
   const I = [0, 0, 0, 0, 0, 0, 0, 0, 0];
-  for (const { mass, point } of compressed(options)) { const p = [point.x - at.x, (stand === 'force' ? 0.07 : point.y) - at.y, point.z - at.z], s = p[0] ** 2 + p[1] ** 2 + p[2] ** 2; for (let i = 0; i < 3; i += 1) for (let j = 0; j < 3; j += 1) I[i * 3 + j] += mass * ((i === j ? s : 0) - p[i] * p[j]); }
+  for (const { mass, point } of compressed(options)) { const p = [point.x - at.x, (stand === 'force' || stand === 'feet' ? 0.07 : point.y) - at.y, point.z - at.z], s = p[0] ** 2 + p[1] ** 2 + p[2] ** 2; for (let i = 0; i < 3; i += 1) for (let j = 0; j < 3; j += 1) I[i * 3 + j] += mass * ((i === j ? s : 0) - p[i] * p[j]); }
   return I.map((x) => r(x));
 }
 const wave = await recordedWave();

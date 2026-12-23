@@ -5,7 +5,7 @@
 import type { SurfWater, WaterSample } from '../physics/SurfWater';
 
 /** What is used of `SteepWave`. */
-export interface RecordedWave extends SurfWater { readonly from: number; readonly to: number; readonly front: number; readonly way: 1 | -1; time: number; seek(time: number): void; crestAt(x: number): number; footAt(x: number): number; highAt(x: number): number; shareAt(x: number): number }
+export interface RecordedWave extends SurfWater { readonly from: number; readonly to: number; readonly front: number; readonly way: 1 | -1; readonly pace?: number; time: number; seek(time: number): void; crestAt(x: number): number; footAt(x: number): number; highAt(x: number): number; shareAt(x: number): number }
 
 /** What a ride asks of the wave it is on; `SteepStrip` has it all but `highOf`. */
 export interface Wall { time: number; foam: number; side: 1 | -1; readonly height: number; crestAt(time: number, x?: number): number; along(x: number, time: number): number; highOf?(x: number, y: number): number;
@@ -34,6 +34,8 @@ export class RecordedWall implements Wall, SurfWater {
     this.z0 = Number.isFinite(crest) ? crest : wave.crestAt(wave.front + wave.way);
     this.height = Number.isFinite(high) ? high : 1.7;
   }
+  /** How fast the wave runs to the beach beside the white, m/s. */
+  get speed(): number { const pace = this.wave.pace; return pace !== undefined && Number.isFinite(pace) ? pace : 8; }
   get time(): number { return this.now; }
   set time(t: number) { this.now = t; this.wave.seek(this.start + t); }
   /** Whether the recording still has a moment. */

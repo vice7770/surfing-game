@@ -10,7 +10,7 @@
  * JOB: `{ paths: <jsonl of vertical-turn-path>, take: [lines], parts, every, look, rounds, past, trials, weigh, ends }`. `lookWall` and `steep`: the seconds looked ahead and the rounds from 0.7 s before the foot of the wall on. `ends: 'paper'` (as it comes): the body keeps near the paper body, which knows the whole ride. `ends:
  * 'square'`: the surfer knows `look` seconds and nothing after them; the body only has to stay over the feet, and at the end of what they know it is to stand in balance over the feet's middle.
  * `then`: how many seconds to go on after the stiff surfer's way has come to its end. There is no way to keep to there: the deck is to lie on the water under it, the nose to point the way the board goes through the water, and the
- * body to stand over the feet. `loose: { from, share }`: from this time on the way counts only for that share, so that staying up comes first. `fixed: { part: number }`: parts held at one number for the whole ride. `begin: { file, line, until }`: the numbers found before, in that line of that file, ridden as they are until then, and the search goes on from there.
+ * body to stand over the feet. `loose: { from, share }`: from this time on the way counts only for that share, so that staying up comes first. `fixed: { part: number }`: parts held at one number for the whole ride. `white`: the game's own white water behind the foam's line (`src/dev/whiteOn.ts`), and `strip`: what else is another way on the strip. `idle: { part: time }`: a part that is not used before that time, so that the side swing is still there for the turn at the top. `commit`: from 0.7 s before the foot on, how many tenths of what was found are ridden for good at once (as it comes: one). `begin: { file, line, until }`: the numbers found before, in that line of that file, ridden as they are until then, and the search goes on from there.
  */
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { Quaternion, Vector3 } from 'three';
@@ -29,15 +29,15 @@ import { recordedWave } from './vertical-turn-wave';
 type Any = any;
 const r = (x: number, d = 4): number => Math.round(x * 10 ** d) / 10 ** d, FEET = -0.244, clamp = (x: number, a: number, b: number): number => Math.max(a, Math.min(b, x));
 const config = surfZoneConfigFor(physicalSettingsFor('canyon', { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' }), 1, false) as Any;
-const options: Record<string, unknown> = {};
+export const options: Record<string, unknown> = {};
 for (const key of RIDER_KEYS) if (config[key] !== undefined) options[key] = config[key];
-const wave = await recordedWave();
+export const wave = await recordedWave();
 
 /** The way to go, tick by tick from 1: the board's middle, nose, up, speed and turning; the body's middle off the board's, and how fast that goes; and what the paper body did: what the ankles were told, the pressure across, the leg. */
-interface Way { n: number; at: Float64Array; nose: Float64Array; up: Float64Array; body: Float64Array; go: Float64Array; goes: Float64Array; spin: Float64Array; known: Uint8Array; rest: Float64Array; press: Float64Array; legs: Float64Array }
+interface Way { n: number; at: Float64Array; nose: Float64Array; up: Float64Array; body: Float64Array; go: Float64Array; goes: Float64Array; spin: Float64Array; known: Uint8Array; rest: Float64Array; press: Float64Array; legs: Float64Array; swing: Float64Array }
 function wayOf(path: Any, rows: Any[]): Way {
   const n = path.ticks.length, zero = (): Float64Array => new Float64Array((n + 1) * 3), one = (): Float64Array => new Float64Array(n + 1);
-  const w: Way = { n, at: zero(), nose: zero(), up: zero(), body: zero(), go: zero(), goes: zero(), spin: zero(), known: new Uint8Array(n + 1), rest: one(), press: one(), legs: one() };
+  const w: Way = { n, at: zero(), nose: zero(), up: zero(), body: zero(), go: zero(), goes: zero(), spin: zero(), known: new Uint8Array(n + 1), rest: one(), press: one(), legs: one(), swing: one() };
   const q = new Quaternion(), v = new Vector3(), side = path.spec.side as number;
   path.ticks.forEach((o: number[], i: number) => {
     const k = i + 1; q.set(o[4], o[5], o[6], o[7]).normalize();
@@ -48,14 +48,14 @@ function wayOf(path: Any, rows: Any[]): Way {
     const k = Math.round(o.t / STEP); if (k < 1 || k > n) continue;
     w.known[k] = 1; for (let j = 0; j < 3; j += 1) w.body[k * 3 + j] = o.at[j] - w.at[k * 3 + j];
     // `rest` is where the ankle's spring stands, in the board's own signs; the plan's is toward the wall.
-    w.rest[k] = side * o.rest; w.press[k] = side * o.cx; w.legs[k] = clamp((0.845 - o.h) / 0.3, 0, 1);
+    w.rest[k] = side * o.rest; w.press[k] = side * o.cx; w.legs[k] = clamp((0.845 - o.h) / 0.3, 0, 1); w.swing[k] = -side * 200 * (o.sx ?? 0);
   }
   for (let k = 1; k < n; k += 1) if (w.known[k] && w.known[k + 1]) for (let j = 0; j < 3; j += 1) w.goes[k * 3 + j] = (w.body[(k + 1) * 3 + j] - w.body[k * 3 + j]) / STEP;
   return w;
 }
 
 /** The least and the most of each number, the nudge that shows what it does, and what counts as a lot of it. */
-const LIMIT: Record<Part, [number, number, number, number]> = { across: [-0.15, 0.15, 0.004, 0.1], rest: [-0.25, 0.25, 0.008, 0.2], swing: [-200, 200, 6, 200], legs: [0, 1, 0.03, 0.8], along: [-0.6, 0.6, 0.012, 0.4], hip: [-200, 200, 6, 200], twist: [-100, 100, 4, 100] };
+export const LIMIT: Record<Part, [number, number, number, number]> = { across: [-0.15, 0.15, 0.004, 0.1], rest: [-0.25, 0.25, 0.008, 0.2], swing: [-200, 200, 6, 200], legs: [0, 1, 0.03, 0.8], along: [-0.6, 0.6, 0.012, 0.4], hip: [-200, 200, 6, 200], twist: [-100, 100, 4, 100] };
 /**
  * What counts as one: the nose and the deck's up off the way (as lengths of a unit arrow), the board's place along the wave, up and ahead, m, the body's place over the board, m; at the end of a window the two speeds, m/s, and the
  * board's turning, rad/s; the numbers' own size and jumps, in shares of "a lot"; the body off its posture, m, the point it falls to past the feet's edge across and along, m, and the side swing and the hips' twist used up, rad;
@@ -67,7 +67,7 @@ const EACH = 17, END = 11, FOOT = { across: 0.13, along: 0.375 };
 /** The game's surfer put where the stiff one was put, with the same hands. */
 export function specOf(path: Any, job: Any): FaceSpec {
   const S = path.spec, T = S.two;
-  return { shape: S.shape, side: S.side, ...(S.strip ? { strip: S.strip } : {}), along: S.along, ahead: S.ahead, speed: S.speed, heading: S.heading, ...(S.moment !== undefined ? { moment: S.moment } : {}), top: 80, contact: 'square', start: 0.3, up: 180, high: 0, stance: 'R2', button: 'none', two: { at: T.at, push: job.push ?? 1, turn: T.turn, rest: T.rest, high: T.high, back: T.back }, ...(job.trials ? { trials: job.trials } : {}) } as FaceSpec;
+  return { shape: S.shape, side: S.side, ...(S.strip ? { strip: { ...S.strip, ...job.strip } } : {}), ...(job.white ? { white: job.white } : {}), along: S.along, ahead: S.ahead, speed: S.speed, heading: S.heading, ...(S.moment !== undefined ? { moment: S.moment } : {}), top: 80, contact: 'square', start: 0.3, up: 180, high: 0, stance: 'R2', button: 'none', two: { at: T.at, push: job.push ?? 1, turn: T.turn, rest: T.rest, high: T.high, back: T.back }, ...(job.trials ? { trials: job.trials } : {}) } as FaceSpec;
 }
 
 /** Solves A x = b for a symmetric A by elimination with pivots; A and b are used up. */
@@ -168,10 +168,12 @@ export function look(path: Any, job: Any): Any {
       return bad * (job.fall ?? 30);
     };
     // What the numbers themselves cost: far from what the paper body did, and jumps.
-    const wish = parts.flatMap((k) => Array.from({ length: steps }, (_, i) => { const n = clamp(at + shift + (i + 1) * per, 1, way.n); return k === 'rest' ? (paper ? way.rest[n] : 0) : k === 'across' ? (paper ? way.press[n] : 0) : k === 'legs' ? (n + 5 >= wayEnd && job.then ? 0.4 : way.legs[Math.min(way.n, n + 5)]) : 0; }));
+    const wish = parts.flatMap((k) => Array.from({ length: steps }, (_, i) => { const n = clamp(at + shift + (i + 1) * per, 1, way.n); return k === 'rest' ? (paper ? way.rest[n] : 0) : k === 'across' ? (paper ? way.press[n] : 0) : k === 'legs' ? (n + 5 >= wayEnd && job.then ? 0.4 : way.legs[Math.min(way.n, n + 5)]) : k === 'swing' && paper && L.swing > 0 ? way.swing[n] : 0; }));
     const own = (x: ArrayLike<number>): number => { let c = 0; for (let i = 0; i < P; i += 1) for (let j = 0; j < steps; j += 1) { const w = LIMIT[parts[i]][3], a = x[i * steps + j]; c += ((a - wish[i * steps + j]) / w * go.size / 3) ** 2 + ((a - (j ? x[i * steps + j - 1] : now[i])) / w * go.jump / 2) ** 2; } return c; };
     const sum = (R: Float64Array): number => { let c = 0; for (const x of R) c += x * x; return c; };
-    const bound = (x: Float64Array): Float64Array => x.map((value, i) => { const [a, b] = LIMIT[parts[Math.floor(i / steps)]]; return r(clamp(value, a, b), 5); });
+    // `idle: { part: time }`: not to be used before that time.
+    const idle = (m: number): boolean => (job.idle?.[parts[Math.floor(m / steps)]] ?? -1) > (at + ((m % steps) + 1) * per) * STEP + 1e-6;
+    const bound = (x: Float64Array): Float64Array => x.map((value, i) => { const [a, b] = LIMIT[parts[Math.floor(i / steps)]]; return idle(i) ? 0 : r(clamp(value, a, b), 5); });
     let x = bound(Float64Array.from(before ? parts.flatMap((_, i) => Array.from({ length: steps }, (_, j) => (j < before![i].length ? before![i][Math.min(before![i].length - 1, j + 1)] : wish[i * steps + j]))) : wish));
     let R = new Float64Array(long), marks: Kept[] = [snaps[0]], when = [times[0]], c = go2(x, 0, R, marks, when) + sum(R) + own(x), stiff = job.stiff ?? 0.03;
     const start = c;
@@ -181,6 +183,7 @@ export function look(path: Any, job: Any): Any {
       const J = new Float64Array(size * long), R2 = new Float64Array(long);
       for (let i = 0; i < P; i += 1) for (let j = 0; j < steps; j += 1) {
         const m = i * steps + j, [, most, nudge] = LIMIT[parts[i]], step = x[m] + nudge > most ? -nudge : nudge, y = x.slice(); y[m] += step;
+        if (idle(m)) continue;
         R2.set(R); go2(y, j, R2);
         for (let q = j * per * EACH; q < long; q += 1) J[m * long + q] = (R2[q] - R[q]) / step;
       }
@@ -197,7 +200,7 @@ export function look(path: Any, job: Any): Any {
       let better = false;
       for (let tries = 0; tries < 5 && !better; tries += 1) {
         // The step, with the numbers that would leave their limits held there.
-        const fixed = new Uint8Array(size), to = new Float64Array(size);
+        const fixed = Uint8Array.from({ length: size }, (_, m) => (idle(m) ? 1 : 0)), to = new Float64Array(size);
         for (let pass = 0; pass < 6; pass += 1) {
           const free = [...fixed.keys()].filter((m) => !fixed[m]), n = free.length, B = new Float64Array(n * n), h = new Float64Array(n);
           free.forEach((m, a) => { free.forEach((q, b) => { B[a * n + b] = A[m * size + q]; }); B[a * n + a] += stiff * A[m * size + m] + 1e-9; let s = -g[m]; for (let q = 0; q < size; q += 1) if (fixed[q]) s -= A[m * size + q] * to[q]; h[a] = s; });
@@ -210,15 +213,18 @@ export function look(path: Any, job: Any): Any {
       }
       if (!better) break;
     }
-    before = parts.map((_, i) => Array.from({ length: steps }, (_, j) => x[i * steps + j]));
-    // The first step of it is ridden.
+    // The first step of it is ridden, or the first `commit` ones.
+    const commit = Math.min(steps, at * STEP > path.foot.t - 0.7 ? job.commit ?? 1 : 1);
+    before = parts.map((_, i) => Array.from({ length: steps }, (_, j) => x[i * steps + Math.min(steps - 1, j + commit - 1)]));
     putBack(snaps[0]); run.face.time = times[0];
-    parts.forEach((k, i) => { whole[k]!.push(x[i * steps]); }); held.plan = whole;
-    for (let k = 0; k < per && at < end && rider.attached; k += 1) { run.step(); at += 1; }
-    off(at, here, 0, false);
-    const far = (i: number, w: number | number[]): number => r(Math.hypot(...[0, 1, 2].map((j) => here[i + j] * (typeof w === 'number' ? w : w[j]))), 2);
-    trace.push([r(at * STEP, 2), r(start, 0), r(c, 0), shift, far(0, go.nose), far(3, go.up), far(6, go.at), far(9, go.body), r(rider.swing.angle * 57.3, 0), r(rider.twistBody.angle * 57.3, 0)]);
-    if (job.say) console.log(...trace[trace.length - 1], 'nose', r(Math.asin(nose.y) * 57.3, 0), 'x', parts.map((k, i) => `${k} ${r(x[i * steps], 2)}`).join(' '), rider.attached ? '' : `FELL ${rider.fallTest}`);
+    for (let n = 0; n < commit && at < end && rider.attached; n += 1) {
+      parts.forEach((k, i) => { whole[k]!.push(x[i * steps + n]); }); held.plan = whole;
+      for (let k = 0; k < per && at < end && rider.attached; k += 1) { run.step(); at += 1; }
+      off(at, here, 0, false);
+      const far = (i: number, w: number | number[]): number => r(Math.hypot(...[0, 1, 2].map((j) => here[i + j] * (typeof w === 'number' ? w : w[j]))), 2);
+      trace.push([r(at * STEP, 2), r(start, 0), r(c, 0), shift, far(0, go.nose), far(3, go.up), far(6, go.at), far(9, go.body), r(rider.swing.angle * 57.3, 0), r(rider.twistBody.angle * 57.3, 0)]);
+      if (job.say) console.log(...trace[trace.length - 1], 'nose', r(Math.asin(nose.y) * 57.3, 0), 'x', parts.map((k, i) => `${k} ${r(x[i * steps + n], 2)}`).join(' '), rider.attached ? '' : `FELL ${rider.fallTest}`);
+    }
   }
   whole.till = r(at * STEP, 4);
   const full = { ...spec, trials: { ...job.trials, body: whole } }, b = board.position;

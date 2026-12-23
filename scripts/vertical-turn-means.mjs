@@ -100,7 +100,7 @@ function misses(x, D, k, L, W, last, out) {
   out[0] = over(x[11], L.reach) * W.reach;
   out[1] = over(x[12], L.along) * W.along;
   out[2] = (Math.max(0, Math.hypot(tx, tz) - L.grip) * on) / 0.02;
-  out[3] = Math.max(0, L.low - h) / 0.01; out[4] = Math.max(0, h - L.tall) / 0.015;
+  out[3] = Math.max(0, L.low - h) / 0.01; out[4] = Math.max(0, h - (D.tall ? D.tall[k] : L.tall)) / 0.015;
   out[5] = Math.max(0, -N) / 0.03; out[6] = Math.max(0, N - strongest(h, L)) / 0.05;
   out[7] = over(x[13], 1) / 0.03; out[8] = over(x[14], 1) / 0.03;
   out[9] = over(x[6], L.range) / 0.04; out[10] = over(x[8], L.hipRange) / 0.04;
@@ -309,6 +309,8 @@ if (process.argv[2] && process.argv[1].endsWith('vertical-turn-means.mjs')) {
     const ride = JSON.parse(line), end = Math.min(ride.best.t + (own.past ?? 0.6), ride.ticks.length / 60), begin = Math.max(STEP, ride.foot.t - (own.early ?? 0.6)), D = deckOf(ride, begin, end, FEET);
     D.need = needOf(ride, D, FEET);
     D.load = Float64Array.from({ length: D.n }, (_, k) => { const o = ride.ticks[D.first - 1 + k]; return Math.max(0, (o[14] * D.R[k * 9 + 3] + o[15] * D.R[k * 9 + 4] + o[16] * D.R[k * 9 + 5]) / G); });
+    // `folded: { from, to, tall }`: the leg no longer than `tall` between those times from the highest nose, s: a body folded low over the deck.
+    if (own.folded) D.tall = Float64Array.from({ length: D.n }, (_, k) => { const t = D.t[k] - ride.best.t; return t >= own.folded.from && t <= own.folded.to ? own.folded.tall : L.tall; });
     if (own.looks) {
       const W = { reach: 1 / 0.02, along: 1 / 0.02, near: own.near ?? 0 }, row = { i, name: ride.name, shape: ride.spec.shape, side: ride.spec.side, best: ride.best, foot: ride.foot, end: D.t[D.n - 1], up: {} };
       for (const ahead of own.looks) { const o = look(D, L, W, ahead); row.up[ahead] = o.fell === undefined ? null : r2(o.fell - ride.best.t, 2); }

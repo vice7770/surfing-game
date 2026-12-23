@@ -7,12 +7,15 @@ import { FaceDrive, type FacePlan } from './faceDrive';
 import { tryOn, type Trials } from './knowWall';
 import { driveBody } from './bodyPlan';
 import { RecordedWall, type RecordedWave, type Wall } from './recordedWall';
+import { WhiteOn, type WhiteOptions } from './whiteOn';
 
 export interface FaceSpec extends FacePlan { shape?: 'bend' | 'round'; top: number; speed: number; heading: number; ahead: number; contact: FaceContact;
   /** Beside the foam, on `SteepStrip`: how far along from the foam the surfer starts, m, and which way the strip runs (−1: to the right of a surfer who faces the beach). `top` and `contact` count for nothing then. */
   along?: number; side?: 1 | -1;
   /** The strip's own height, depth, pace and steepness along the crest, where they aren't the clip's. */
   strip?: Omit<StripOptions, 'shape'>;
+  /** With the game's own white water behind the foam's line (`whiteOn.ts`); none as it comes. */
+  white?: WhiteOptions;
   /** On a recorded wave (`recordedWall.ts`), from this moment of it, s; `shape`, `side` and `strip` count for nothing then. */
   moment?: number;
   /** Trials put on the game's surfer from outside (`knowWall.ts`). */
@@ -31,7 +34,7 @@ export const RIDER_KEYS = ['stroke', 'swim', 'extension', 'duckBody', 'snap', 's
 
 export class FaceRide {
   readonly face: SteepFace | Wall;
-  readonly water: SteepFaceWater | SteepStripWater | RecordedWall;
+  readonly water: SteepFaceWater | SteepStripWater | RecordedWall | WhiteOn;
   readonly side: 1 | -1;
   readonly session: RideSession;
   readonly drive: FaceDrive;
@@ -48,11 +51,12 @@ export class FaceRide {
     if (wave) {
       const wall = new RecordedWall(wave, spec.moment ?? wave.from, spec.along ?? 1);
       wall.time = 0; this.side = wall.side;
-      this.face = wall; this.water = wall;
+      this.face = wall; this.water = spec.white ? new WhiteOn(wall, wall, spec.white) : wall;
     } else if (spec.along !== undefined) {
       const strip = stripOf({ shape: spec.shape ?? 'bend', ...spec.strip });
       strip.time = 0; strip.foam = spec.along; strip.side = this.side;
       this.face = strip; this.water = new SteepStripWater(strip);
+      if (spec.white) this.water = new WhiteOn(this.water, strip, spec.white);
     } else {
       const face = new SteepFace({ top: spec.top, crest: 0, ...(spec.shape ? { shape: spec.shape } : {}) });
       this.face = face; this.water = new SteepFaceWater(face, spec.contact);

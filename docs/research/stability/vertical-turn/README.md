@@ -312,3 +312,84 @@ Measured, on this study's own test wave (80 degrees at the foam, 2.4 m, no white
 - The side swing stood at its stop, 69 degrees, long before the wall in both. In `c1` it stayed there and gave nothing; in `c2` it swung back through 87 degrees from half a second before the highest nose to half a second after it.
 
 **A limit of these climbs.** All eight of the stiff surfer's whole tricks turn within 1.1 m of the foam, and within half a second the board is where the foam would be. The test wave has no white water: its wall simply goes on there. The owner's trick is another one: the turn is made beside the broken part and the surfer comes down in front of it. So a ride counts as "came down" only if it turns 2 m or more from the foam and the board is still on clean wall two seconds later. These eight don't meet that, with the stiff surfer either.
+
+### C. Beside the foam, and down in front of it
+
+The owner's trick is made beside the broken part, not where the wave is about to break. The eight tricks above aren't, so the stiff surfer looked again, on two walls made after the Canyon's recorded Big wave (`claude/canyon-steep`, cd73d7325). Both are 1.8 m high. The wave runs at 8.0 m/s and the foam's line at 7.7 m/s along it.
+
+| Wall | Steepest place at 0 / 2 / 4 / 8 m from the foam | 65 degrees reach |
+| --- | --- | --- |
+| as it is | 76 / 72 / 62 / 34 degrees | 3.5 m |
+| longer | 76 / 74 / 70 / 55 degrees | 5.5 m |
+
+**What is counted.** The highest nose, with the board on the water at 0.7 of the height or higher, and then one of two ways of coming down:
+
+- **A:** the whole board (its middle 0.9 m or more from the foam's line) stays on unbroken wall for two seconds after the highest nose.
+- **B:** the foam's line passes the board's middle 0.6 s or later after the highest nose, and the nose is below level by then. In the clips that show the trick whole, the white water reaches the surfer about 0.9 s after the top with the board already pointing down, so B is the real trick.
+
+The clips also moved the line for the nose. A real board stands up 55 to 70 degrees at most, so 55 and 65 are counted side by side.
+
+**The test surfer had two faults for this question**, both found and mended before the counts below:
+
+1. In all searches before these the whole body was one stiff piece with the board. A board that rolls has to roll the body too, some 26 kg m2. Our surfer's body doesn't do that: it stays, and the board swings under it.
+2. A first version with the weight at the deck held the board only as hard as the light board needs, so the board hung 12 degrees behind the roll it was asked for.
+
+The surfer used now (`stand: 'feet'`) has its weight at the deck and holds the board with springs as stiff as our surfer's ankles (800 N m a radian across), at most 13 cm times the weight across and 31 cm along. It can't fall and it knows everything.
+
+With the old surfer B was already there on the wall as it is, 277 of 6,820 plans with the nose at 55 and more. But in 171 of the 277 the deck had to pull the feet down, so the surfer was glued on. On the longer wall it was 50 of 6,651, and 28 of them without glue.
+
+**What the right test surfer found** (measured; plans of one search, so these are counts and not chances). The first search gave one single plan of kind B in 9,183. All of the following were grown from that one find, 2,300 on each wall:
+
+| | wall as it is | longer wall |
+| --- | --- | --- |
+| B, nose 55 degrees and more | **701** | **797** |
+| B, 60 and more | 526 | 697 |
+| B, 65 and more | 183 | 308 |
+| B, 70 and more | 33 | 49 |
+| A | 0 | 0 |
+
+The rows below are of the B plans with the nose at 55 and more: the middle one, and in brackets the tenth and the ninetieth of a hundred.
+
+| | wall as it is | longer wall |
+| --- | --- | --- |
+| the turn lies, from the foam | 5.6 m (4.7 to 7.3) | 9.4 m (8.5 to 10.1) |
+| the foam's line passes after the top | 0.87 s (0.75 to 1.08) | 1.33 s (1.20 to 1.48) |
+| the whole board is on unbroken wall for | 0.72 s (0.62 to 0.95), 1.38 at most | 1.22 s (1.07 to 1.35), 1.53 at most |
+| slope of the water under the board at the top | 45 degrees (35 to 51) | 43 (39 to 47) |
+| nose from level to below level | 0.30 s (0.27 to 0.33) | 0.30 s (0.28 to 0.33) |
+| the board comes round in half a second | 142 degrees (128 to 149) | 128 (123 to 134) |
+| quickest tenth of a second | 473 degrees a second (358 to 532) | 412 (384 to 440) |
+| speed through the water at the foot | 8.4 m/s (7.5 to 9.3) | 10.1 (9.7 to 10.7) |
+| the feet's push from their middle, most | 2 cm (2 to 3) | 3 cm (2 to 3) |
+| weight on the feet at the foot, body weights | 2.6 (1.5 to 3.6) | **3.8 (3.5 to 4.2)** |
+
+- **The longer wall buys time**, about half a second more before the foam is there.
+- **It costs weight at the foot.** Our surfer's legs hold 2.1 body weights when folded and 2.9 when nearly straight. On the wall as it is 281 of the 701 ask for 2.1 or less and 453 for 2.9 or less. On the longer wall it is 2 and 13 of 797. Nobody searched for a gentler foot there.
+- **The nose stands about 20 degrees steeper than the water under it.** The turn lies where the wall is some 45 degrees steep, not in the steepest part.
+- **A is not found, and not closed.** An earlier note said that the board can't stay ahead of the foam for two seconds. That was said about the old plans only. It is 0 so far with the new surfer too, but nobody searched for it, and the longest is now 1.53 s.
+
+**What turns the board there?** Not the hand from outside. About the board's upright the test surfer can push in one way only, a throw of the shoulders whose counter-push goes nowhere. In 696 of the 701 plans on the wall as it is and 795 of the 797 on the longer wall it never comes, or only later than half a second after the top. In the other 7 it gives 5 N m s at the most. So the water turns the board, and the body's own turning weight about the upright (2.9 kg m2) goes round with it.
+
+**The energy, from the foot to the top** (best plan on the wall as it is; worked out from the saved speeds and heights): 8.6 m/s at 0.95 m, then 7.8 m/s at 1.28 m. That is 6.4 J/kg less speed and 3.2 more height: 3.2 J/kg are lost and none is won.
+
+**Which law gives the fins their force there.** With 5 to 9 rad/s of turning the tail slides sideways at angles far beyond those where fins grip.
+
+- Up to about 18 degrees the fins lift by Helmbold's slope for a short wing. Beyond it (over 2 degrees) they are a flat plate: lift 0.35 sin(2a), drag 1.3 sin(a)^2 (`finForces.ts`).
+- **The two numbers of the plate are modelling choices and were never checked against a measurement.** The source for the 18 degrees (Falk et al. 2019) is itself a computation: three fins on a flat wall at 5 m/s, 0 to 45 degrees, without a surface and without a surfer. It gives the angle where the flow lets go, not a force to use. The tests in this repository check the shape of the curve only, up to 35 degrees.
+- By theory the numbers are those of a fin with air behind it (worked out: a flat plate with an open pocket, 2 pi sin(a) / (4 + pi sin(a))):
+
+| Angle | our fin, force square to it | plate with air behind it |
+| --- | --- | --- |
+| 20 degrees | 0.38 | 0.42 |
+| 30 | 0.43 | 0.56 |
+| 40 | 0.62 | 0.67 |
+| 50 | 0.82 | 0.75 |
+| 60 | 1.01 | 0.81 |
+
+  A short plate with water on both sides gives about 1.0 to 1.2 at 30 to 50 degrees (general knowledge, not looked up here). So if a real fin stays wet in this turn, it holds the tail up to twice as hard as ours.
+
+**What this does not show.**
+
+- Our surfer's body has not ridden it. That comes next.
+- The test wave has no falling water. B says that the board is on its way down when the foam's line passes. It does not say whether the lip would hit the surfer, and nothing about riding on in the white water.
+- All plans come from one find on one height, one depth and one speed.

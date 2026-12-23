@@ -11,6 +11,7 @@ import { RIDER_PARTS } from '../physics/riderPosture';
 import { SteepFace, SteepFaceWater } from '../wave/pool/SteepFace';
 import { SteepStrip, SteepStripWater, type StripOptions } from '../wave/pool/SteepStrip';
 import { RecordedWall, type RecordedWave, type Wall } from './recordedWall';
+import { WhiteOn, type WhiteOptions } from './whiteOn';
 
 /** As `TwoTurns`, with the board's own roll on the water and how far its nose points out of the water's plane (`trim`), deg, for each part of the ride. */
 export interface StiffPlan {
@@ -26,16 +27,24 @@ export interface StiffSpec { shape: 'bend' | 'round'; along: number; side: 1 | -
   strip?: Omit<StripOptions, 'shape'>;
   /** How far from the board's middle line the weight may work to hold the roll, m; none: as far as it takes, the outside hand. */
   room?: number;
-  /** `deck` (or none): the body stays square to the deck, one stiff piece with it. `force`: the body always stands in line with the push its feet feel, so it never tips the board: its weight works at the deck. */
-  stand?: 'deck' | 'force';
+  /**
+   * `deck` (or none): the body stays square to the deck, one stiff piece with it. `force`: the body always stands in line with the push its feet feel, so it never tips the board: its weight works at the deck. `feet`: as
+   * `force`, and the board is held by springs as stiff as our surfer's ankles. The hand of the other two is as strong as the thing it turns is heavy: with the weight at the deck that is the board alone, and in a turn it
+   * held the board 12 degrees short of the roll asked for while it pressed 1 cm from the middle line.
+   */
+  stand?: 'deck' | 'force' | 'feet';
   /** From this time on, s, the hand is held to other limits: the roll's reach across the board and the weight's along it, m (0: it lets go). */
   after?: { from: number; room?: number; reach?: number };
+  /** With the game's own white water behind the foam's line (`whiteOn.ts`); none as it comes. */
+  white?: WhiteOptions;
   /** On a recorded wave (`recordedWall.ts`), from this moment of it, s; `shape` and `side` count for nothing then. */
   moment?: number;
   ahead: number; speed: number; heading: number; two: StiffPlan }
 const STEP = 1 / 60, DEG = 180 / Math.PI, G = 9.81, MASSES = [20, 23, 5, 5, 5, 7.5, 7.5];
 /** How fast the hand may roll the board, deg/s, how quickly it closes a miss, 1/s, and how hard it holds the rate, 1/s. */
 const ROLL_PACE = 300, CLOSE = 14, HOLD = 50;
+/** `feet`: the springs across the board (our surfer's ankles) and along it (a guess: the weight goes from the middle to a foot for about 8 degrees), N m/rad, and their dampers, N m s/rad. */
+const ANKLE = 800, ANKLE_DAMP = 80, LEGS = 1600, LEGS_DAMP = 160;
 /** How far the weight can go along the board from the body's middle, m: to either foot. */
 const REACH = 0.31;
 /** The deck under the feet in the board's frame, m. */
@@ -63,7 +72,7 @@ export function compressed(options: Record<string, unknown>): NonNullable<typeof
 
 export class StiffRide {
   readonly face: Wall;
-  readonly water: SteepStripWater | RecordedWall;
+  readonly water: SteepStripWater | RecordedWall | WhiteOn;
   readonly board: BoardBody;
   /** The game's surfer in that crouch, only to be drawn on the board. */
   readonly session: RideSession;
@@ -88,10 +97,10 @@ export class StiffRide {
   private readonly N = new Vector3(0, 1, 0);
   private readonly lined = new Vector3(0, 1, 0);
   constructor(readonly spec: StiffSpec, options: Record<string, unknown>, wave?: RecordedWave) {
-    if (wave) { const wall = new RecordedWall(wave, spec.moment ?? wave.from, spec.along); wall.time = 0; this.face = wall; this.water = wall; this.side = wall.side; }
-    else { const strip = stripFor(spec.shape, spec.strip); strip.time = 0; strip.foam = spec.along; strip.side = spec.side; this.face = strip; this.water = new SteepStripWater(strip); this.side = spec.side; }
+    if (wave) { const wall = new RecordedWall(wave, spec.moment ?? wave.from, spec.along); wall.time = 0; this.face = wall; this.water = spec.white ? new WhiteOn(wall, wall, spec.white) : wall; this.side = wall.side; }
+    else { const strip = stripFor(spec.shape, spec.strip); strip.time = 0; strip.foam = spec.along; strip.side = spec.side; this.face = strip; this.water = new SteepStripWater(strip); if (spec.white) this.water = new WhiteOn(this.water, strip, spec.white); this.side = spec.side; }
     const whole = compressed(options);
-    const load = spec.stand === 'force' ? whole.map((p) => ({ mass: p.mass, point: { ...p.point, y: DECK } })) : whole;
+    const load = spec.stand === 'force' || spec.stand === 'feet' ? whole.map((p) => ({ mass: p.mass, point: { ...p.point, y: DECK } })) : whole;
     this.tall = whole.reduce((s, p) => s + p.mass * p.point.y, 0) / whole.reduce((s, p) => s + p.mass, 0) - DECK;
     this.session = shown!;
     this.weight = load.reduce((s, p) => s + p.mass, 0);
@@ -144,11 +153,14 @@ export class StiffRide {
     const push = Math.max(0, this.load) * this.weight * G;
     const inner = (board as unknown as { bodyInverseInertia: number[] }).bodyInverseInertia, hold = (1 - Math.exp(-HOLD * h)) / h;
     let torque = ((want - rolls) * hold) / inner[8];
+    // The spring and its damper at the end of the substep, so that the light board doesn't shake in it.
+    const feet = this.spec.stand === 'feet';
+    if (feet) torque = ((-this.side * (ANKLE * (this.asked - this.roll) + (ANKLE_DAMP * step) / h)) / DEG - ANKLE_DAMP * rolls) / (1 + inner[8] * h * (ANKLE_DAMP + ANKLE * h));
     const late = this.spec.after && this.time >= this.spec.after.from ? this.spec.after : undefined, room = late?.room ?? this.spec.room;
     if (room !== undefined) torque = Math.max(-room * push, Math.min(room * push, torque));
     if (push > 0.2 * this.weight * G) this.across += (-this.side * torque / push - this.across) * (1 - Math.exp(-h / 0.02));
     const trim = Math.asin(Math.max(-1, Math.min(1, this.nose.dot(this.N)))) * DEG, dips = w.dot(this.left);
-    const nod = ((CLOSE * (trim - this.trimAsked) / DEG - dips) * hold) / inner[0], most2 = (late?.reach ?? REACH) * push, set = Math.max(-most2, Math.min(most2, nod));
+    const nod = feet ? ((LEGS * (trim - this.trimAsked)) / DEG - LEGS_DAMP * dips) / (1 + inner[0] * h * (LEGS_DAMP + LEGS * h)) : ((CLOSE * (trim - this.trimAsked) / DEG - dips) * hold) / inner[0], most2 = (late?.reach ?? REACH) * push, set = Math.max(-most2, Math.min(most2, nod));
     this.place = push > 0 ? set / push : 0;
     this.gave.roll += torque * h; this.gave.nod += set * h;
     this.turn.copy(this.nose).multiplyScalar(torque).addScaledVector(this.left, set);
@@ -192,6 +204,6 @@ export class StiffRide {
     this.load = square / G;
     this.lean = this.side * Math.atan2(f.dot(this.left), Math.max(0.5, square)) * DEG;
     this.room = this.tall * Math.tan(this.lean / DEG);
-    if (this.spec.stand === 'force') { if (square > 0.3 * G) this.lined.copy(f).normalize(); this.body.copy(this.at).addScaledVector(this.lined, this.tall); } else this.body.copy(this.at);
+    if (this.spec.stand === 'force' || this.spec.stand === 'feet') { if (square > 0.3 * G) this.lined.copy(f).normalize(); this.body.copy(this.at).addScaledVector(this.lined, this.tall); } else this.body.copy(this.at);
   }
 }
