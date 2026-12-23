@@ -42,6 +42,12 @@ export const SCRIPTS: readonly Script[] = [
     input: (t: number) => ({ ...(between(t, 0.8, 2.5) ? { crouch: 1 } : {}), ...(between(t, 1.5, 2.5) ? { steer: way === 'left' ? 1 : -1 } : {}) }),
     moves: [],
   })),
+  // Across the wave one way and back the other: the cutback, toward the heels (left) and toward the toes, held for 1.9 s and let go.
+  ...(['left', 'right'] as const).map((way) => ({
+    name: `cutback-${way}`,
+    input: (t: number) => ({ ...(between(t, 0.8, 4) ? { compress: 1 } : {}), ...(between(t, 1.1, 2) ? { steer: way === 'left' ? -1 : 1 } : between(t, 2.1, 4) ? { steer: way === 'left' ? 1 : -1 } : {}) }),
+    moves: [],
+  })),
   // The twins: the same rider as another to the bit until its button, then the button isn't touched (`analyse.mjs`).
   { name: 'crouch-on', input: (t) => (t >= 1.5 ? { crouch: 1 } : {}), moves: [] },
   { name: 'compress-on', input: (t) => (t >= 1.5 ? { compress: 1 } : {}), moves: [] },
