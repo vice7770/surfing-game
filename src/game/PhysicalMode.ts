@@ -780,6 +780,10 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...leanInSwitch(),
     // `?backFoot=press`: the press of the back foot on a button (X and R5, Q), opt-in, to ride.
     ...backFootSwitch(),
+    // `?railWet=on`: while a surfer stands on it, the water climbs the tilted bottom of the board, opt-in, to test.
+    ...railWetSwitch(),
+    // `?slowBoard=square`: on a slow board, with the stick centred, the surfer stands square to the water, opt-in, to test.
+    ...slowBoardSwitch(),
     // `?slipAim=loose|game|both`: the balance's slip — its cost relaxed, its aim at the game's, or both (step 3.6s),
     // opt-in, to ride.
     ...slipAimSwitch(),
@@ -2190,6 +2194,24 @@ export function cueLaterSwitch(search?: string): { cueLater?: 'on' } {
 export function deckHollowSwitch(search?: string): { deckHollow?: 'on' | 'dry' } {
   const value = devParam('deckHollow', search)?.trim().toLowerCase();
   return value === 'on' ? { deckHollow: 'on' } : value === 'dry' ? { deckHollow: 'dry' } : {};
+}
+
+/**
+ * The `?slowBoard=square` dev switch (`SurfZoneConfig.slowBoard`; `docs/research/stability/slow-square/BRIEF.md`): on a slow board, with the stick centred, the surfer stands square to
+ * the water, and a small lean is answered at once instead of being left to grow. Only the one value, as written; anything else, the balance as it ships. Nothing without
+ * `?waterPicture=face`, and nothing on the default rider.
+ */
+export function slowBoardSwitch(search?: string): { slowBoard?: 'square' } {
+  return devParam('slowBoard', search) === 'square' ? { slowBoard: 'square' } : {};
+}
+
+/**
+ * The `?railWet=on` dev switch (`SurfZoneConfig.railWet`; `docs/research/stability/wet-rail/BRIEF.md`, and step 3.8m on `claude/rail-wet`): while a surfer stands on it, the water
+ * climbs the tilted bottom of the board as it does a real wedge's (`hullForces`' `RAIL_WET`), so the board rights itself less. The balance's own picture of the water keeps what it has.
+ * Only the one value, as written; anything else, the board as it ships.
+ */
+export function railWetSwitch(search?: string): { railWet?: 'on' } {
+  return devParam('railWet', search) === 'on' ? { railWet: 'on' } : {};
 }
 
 /**

@@ -697,6 +697,11 @@ export interface SurfZoneConfig {
   /** The quicker lean into a turn (`RideSessionOptions.leanIn`), with a planned balance. Online rooms pin it off. */
   leanIn?: 'quick';
   /**
+   * `RideSessionOptions.slowBoard` (`docs/research/stability/slow-square/BRIEF.md`): on a slow board, with the stick centred, the surfer stands square to the water. Only with
+   * `waterPicture: 'face'`. The `?slowBoard=square` dev switch, opt-in, to test; online rooms pin it off.
+   */
+  slowBoard?: 'square';
+  /**
    * `RideSessionOptions.backFoot` (`docs/research/stability/water-picture/BRIEF-8.md`): a button, held up to a second, that puts the weight on the back foot and starts a turn about
    * 0.15 s sooner. Only with `comeUp` and a planned balance (`waterPicture: 'plan' | 'face'`). The `?backFoot` dev switch, opt-in, to ride; online rooms pin it off.
    */
@@ -716,6 +721,11 @@ export interface SurfZoneConfig {
    * Every spot. The `?deckHollow=on` and `?deckHollow=dry` dev switches, opt-in, to ride; online rooms run the default.
    */
   deckHollow?: 'on' | 'dry';
+  /**
+   * 'on': while a surfer stands on it, the water climbs the tilted bottom of the board (`RideSessionOptions.railWet`, `docs/research/stability/wet-rail/BRIEF.md`). Every spot. The
+   * `?railWet=on` dev switch, opt-in, to test; online rooms pin it off.
+   */
+  railWet?: 'on';
   /**
    * The duck-dive's two bodies (duck-two-body, 2026-10-31): the board as a submerged plate under water, and the ducking
    * rider as its own body held to the rails (`RideSessionOptions.duckBody`). 'old': as before (`?duckBody=old`).

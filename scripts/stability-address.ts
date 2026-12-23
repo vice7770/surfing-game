@@ -22,6 +22,9 @@ export const PAGE_ONLY: Record<string, string> = {
   walkGait: 'src/scene/walkGaitRef.ts',
 };
 
+/** A switch the config builds as another value than the address says: asked, then built. `canyonHold=on` is `CANYON_HOLD.pace`, m/s. */
+export const BUILT_AS: Record<string, Record<string, string>> = { canyonHold: { on: '5' } };
+
 /** The switches of an address in their order. A switch named twice is refused: the game reads the first one only. */
 export function switchesOf(address: string): Map<string, string> {
   const out = new Map<string, string>();

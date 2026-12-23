@@ -127,6 +127,22 @@ const PRESS_FULL = 0.125;
 const PUSH_LEAST = 0.3;
 
 /**
+ * **On a slow board, square to the water** (`?slowBoard=square`, with `face` alone; `docs/research/stability/slow-square/BRIEF.md`). A board that has lost the wave
+ * runs on the flat, and there a small lean doesn't come back by itself. So with the stick centred the lean asked is no longer upright: it is the water's tilt across the board, SQUARE_MOST
+ * rad at most, less the lean the surfer will have in SQUARE_AHEAD s at the rate it changes now, reached with a time constant of SQUARE_EASE s. All of it at SQUARE_FULL m/s through the water and under, none from
+ * SQUARE_NONE; and none with the stick SQUARE_STICK of its way out. After a turn it waits until the surfer's lean has once been under SQUARE_READY, rad: let in at once, it stood them up out of the lean the
+ * turn runs on with, and on small waves took 6 degrees of the turn. And it is for a board that has slowed: from the stand on it does nothing until the stick was out or the board was at SQUARE_NONE. About half
+ * the boards are under that at the stand and still speeding up; a degree added there tipped over a first turn that lasts without it (`med:s2:w5:none:right`).
+ */
+export const SQUARE_MOST = 10 / DEG;
+export const SQUARE_AHEAD = 0.2;
+export const SQUARE_EASE = 0.08;
+const SQUARE_FULL = 5;
+const SQUARE_NONE = 6;
+const SQUARE_STICK = 0.3;
+const SQUARE_READY = 12 / DEG;
+
+/**
  * `face`: how strongly the face pushes the body back up, rad/s² a rad of the water's tilt across the board, and over how much of the board's roll
  * on the water it goes from one side to the other, rad²: half way over at 3 degrees, its side from about 10. An empirical correction, measured on
  * 13 waves and true on 13 others. The pushes of the two sides add up where the board lies to the low side of the face, and cancel on the high one.
@@ -754,6 +770,10 @@ export class PlannedWaterBalance extends WaterBalance {
   protected override late(): number {
     return 0;
   }
+  /** The surfer's lean in `ahead` s, rad, by the lean and its rate as the last tick left them in the estimate: what surprised the surfer in the last 0.1 s isn't in it yet. */
+  leanIn(ahead: number): number { return this.estimate[2] + ahead * this.estimate[3]; }
+  /** `face`: the water's tilt across the board as the surfer felt it on the last tick, rad (`sloped`). */
+  get feltTilt(): number { return this.tilt; }
 
   /** Where his weight pressed on the deck over the step before, m toward the rider's +x, and how hard, body weights; before each tick's `feel`. */
   pressed(place: number, push: number): void {
@@ -924,6 +944,16 @@ export class WaterPictureController extends PredictiveController {
   pressPush = 1;
   /** `face`: the tilt of the water across the board now, rad, the balance's sign (+ with the board's right side down); the rider sets it right before each tick. */
   waterTilt = 0;
+  /** `slowBoard: 'square'`, with `face`: on a slow board the surfer stands square to the water (`squareUp`); the rider says so as it is made. */
+  squares = false;
+  /** The same: the stick, -1 to 1; the rider sets it right before each tick. */
+  stick = 0;
+  /** The same: what is added to the lean asked now, rad, the balance's sign. */
+  square = 0;
+  /** The same: since the stand the stick was out or the board was at SQUARE_NONE m/s. Until then the board still comes up to speed. */
+  private squareBegun = false;
+  /** The same: the last turn is over. The stick out ends it, and it comes, once `squareBegun`, when the surfer's lean is under SQUARE_READY. */
+  private squareReady = false;
   /** The water's share of the last tick's command, 0–1. */
   share = 0;
   /** A stance is held, or the body is still on its way up from one. */
@@ -972,6 +1002,10 @@ export class WaterPictureController extends PredictiveController {
     this.quiet = 0;
     this.inside = 0;
     this.speeds.length = 0;
+    this.square = 0;
+    // A reset comes only before a stand: as the surfer gets on the board and while they land (`AttachedRider.resetBalance`), never in the middle of a ride.
+    this.squareBegun = false;
+    this.squareReady = false;
   }
 
   /** What Snap leaves of the water's share on this tick, 0–1. */
@@ -1033,18 +1067,37 @@ export class WaterPictureController extends PredictiveController {
     return this.speeds[0];
   }
 
+  /**
+   * `slowBoard: 'square'`: what stands the surfer square to the water on a slow board, added to the lean asked, rad (SQUARE_MOST and the lines after it), at the speed they feel on this tick, m/s. The
+   * tilt and the surfer's own lean are the ones the last tick left, before this tick's senses come in. Nothing is wanted in Snap, nor until it has given back its command: call it after `besideSnap`.
+   * Nor from the stand until the board has slowed or the surfer has turned (`squareBegun`), nor from the stick being out until their lean has once been under SQUARE_READY.
+   */
+  private squareUp(felt: number): number {
+    const out = Math.abs(this.stick) >= SQUARE_STICK;
+    if (out || felt >= SQUARE_NONE) this.squareBegun = true;
+    if (out) this.squareReady = false;
+    else if (this.squareBegun && Math.abs(this.planner!.leanIn(0)) < SQUARE_READY) this.squareReady = true;
+    const slow = clamp01((SQUARE_NONE - felt) / (SQUARE_NONE - SQUARE_FULL));
+    const free = this.carve > 0 || !this.squareReady ? 0 : slow * Math.max(0, 1 - Math.abs(this.stick) / SQUARE_STICK);
+    const want = free * (Math.max(-SQUARE_MOST, Math.min(SQUARE_MOST, this.planner!.feltTilt)) - this.planner!.leanIn(SQUARE_AHEAD));
+    this.square += ((Number.isFinite(want) ? want : 0) - this.square) * (1 - Math.exp(-CONTROL_STEP / SQUARE_EASE));
+    return this.square;
+  }
+
   override tick(sense: readonly number[], speed: number, depth: number, bankAsked: number, twistAsked: number, limits: ControlLimits, rail = 0): readonly number[] {
+    const { water, planner } = this;
+    const v = planner ? this.speedFelt(speed) : speed;
     if (this.stanceHeld) this.down = true;
     else if (depth < SHARE_FROM) this.down = false;
     let w = this.down ? waterShare(depth) : 0;
     w *= this.besideSnap();
+    // Both balances are asked for it, and what the share goes by is the lean they are asked for.
+    if (this.squares && this.value === 'face' && this.squareUp(v) !== 0) bankAsked += this.square;
     const now = this.turningNow(bankAsked);
     w *= this.besideStraight(speed, now);
     if (this.value === 'tall' || this.planner) w = Math.max(w, this.inTurn(bankAsked, now));
     this.share = w;
     super.tick(sense, speed, depth, bankAsked, twistAsked, limits, rail);
-    const { water, planner } = this;
-    const v = planner ? this.speedFelt(speed) : speed;
     if (planner) planner.pressed(this.pressPlace, this.pressPush);
     if (planner) { planner.quickLeast = this.quickLeast; planner.station = this.station; }
     if (planner && this.value === 'face') planner.sloped(this.waterTilt);

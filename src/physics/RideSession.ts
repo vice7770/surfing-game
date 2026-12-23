@@ -338,6 +338,8 @@ export interface RideSessionOptions {
   comeUp?: 'quick';
   /** The quicker lean into a turn (`AttachedRiderOptions.leanIn`), with a planned balance. */
   leanIn?: 'quick';
+  /** On a slow board the surfer stands square to the water (`AttachedRiderOptions.slowBoard`): the `?slowBoard=square` dev switch. Only with `waterPicture: 'face'`. */
+  slowBoard?: 'square';
   /** The press of the back foot on a button (`AttachedRiderOptions.backFoot`): the `?backFoot` dev switch. Only with `comeUp` and a planned balance. */
   backFoot?: 'press';
   /** Where the hydrostatic support points (step 3.3d; `BoardBodyOptions.buoyFrame`): 'hull' (the `?buoyFrame=hull` dev switch); by default the water-surface normal. */
@@ -347,6 +349,8 @@ export interface RideSessionOptions {
    * `?deckHollow=on` dev switch); 'dry' (3.8j, `?deckHollow=dry`), 'on' plus the tail's air path; by default as before.
    */
   deckHollow?: 'on' | 'dry';
+  /** While a surfer stands on it, the water climbs the tilted bottom of the board (`BoardBodyOptions.railWet`): the `?railWet=on` dev switch. The balance's picture stays as it is. */
+  railWet?: 'on';
   /** The board's shape (the reference board by default; tests dive bigger boards). */
   shape?: BoardShape;
 }
@@ -427,7 +431,7 @@ export class RideSession {
   constructor(options: RideSessionOptions = {}) {
     this.board = new BoardBody({
       ...(options.shape ? { shape: options.shape } : {}), ...(options.duckBody === 'old' ? { submerged: 'old' as const } : {}),
-      ...(options.deckHollow ? { deckHollow: options.deckHollow } : {}),
+      ...(options.deckHollow ? { deckHollow: options.deckHollow } : {}), ...(options.railWet ? { railWet: options.railWet } : {}),
       ...(options.hull ? { hull: options.hull } : {}), ...(options.railSuction ? { railSuction: options.railSuction } : {}),
       ...(options.buoyFrame ? { buoyFrame: options.buoyFrame } : {}),
     });
@@ -506,6 +510,7 @@ export class RideSession {
       ...(options.legPace ? { legPace: options.legPace } : {}),
       ...(options.comeUp ? { comeUp: options.comeUp } : {}),
       ...(options.leanIn ? { leanIn: options.leanIn } : {}),
+      ...(options.slowBoard ? { slowBoard: options.slowBoard } : {}),
       ...(options.backFoot ? { backFoot: options.backFoot } : {}),
       ...(options.snapUpturn ? { snapUpturn: options.snapUpturn } : {}),
     });
