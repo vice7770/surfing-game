@@ -230,6 +230,15 @@ export class SnapshotSurfZone implements RenderableSurfZone {
     into.set(this.host.snapshot.pocket);
   }
 
+  /** The steep face's lanes (`STEEP_FLOATS`); `steepOn` only where the sea has it. */
+  get steepOn(): boolean {
+    return this.host.snapshot.steep !== undefined;
+  }
+
+  writeSteep(into: Float32Array): void {
+    if (this.host.snapshot.steep) into.set(this.host.snapshot.steep);
+  }
+
   writeUniformBed(data: Float32Array): void {
     data.set(this.host.init.bed);
   }

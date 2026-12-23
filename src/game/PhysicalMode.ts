@@ -454,7 +454,12 @@ export function surfZoneConfigFor(settings: PhysicalSettings, seed: number, tier
  * than the game's own (the Wave Lab's spread) stays as asked. Any other config, as given.
  */
 export function canyonReefConfig(config: SurfZoneConfig): SurfZoneConfig {
-  if (config.spot !== 'canyon' || config.canyonLine !== 'reef') return config;
+  if (config.spot !== 'canyon' || config.canyonLine !== 'reef') {
+    if (config.canyonFace === undefined) return config;
+    // The steep face stands on the slanted reef alone.
+    const { canyonFace, ...rest } = config;
+    return rest;
+  }
   const { canyonMiddle, barBreak, canyonHold, canyonHoldLimit, canyonPocket, ...rest } = config;
   return { ...rest, canyonBed: 'b', spreading: config.spreading >= REFRACTED_SPREADING ? Math.max(config.spreading, CANYON_TERRACE.spreading) : config.spreading };
 }
@@ -550,6 +555,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(settings.spot === 'canyon' ? canyonMiddleSwitch() : {}),
     // `?canyonLine=straight`: version B's outer arms run on to the map's edges (canyon-straight), read on version B alone.
     ...(settings.spot === 'canyon' ? canyonLineSwitch() : {}),
+    // `?canyonFace=steep`: the steep face beside the white (canyon-steep), read with `?canyonLine=reef` alone.
+    ...(settings.spot === 'canyon' ? canyonFaceSwitch() : {}),
     // `?canyonHold=on`: version B's outer arms' waves wait for their own white (canyon-hold), read on version B alone.
     ...(settings.spot === 'canyon' ? canyonHoldSwitch() : {}),
     // `?poolAgeJoin=<J>`: the Wave Pool's Barrel floor's breaking-age join (0: rule A, as its training floor), for A/Bs.
@@ -881,6 +888,15 @@ export function canyonMiddleSwitch(search?: string): { canyonMiddle?: CanyonMidd
 export function canyonLineSwitch(search?: string): { canyonLine?: CanyonLine } {
   const line = devParam('canyonLine', search)?.trim().toLowerCase();
   return line === 'straight' || line === 'reef' ? { canyonLine: line } : {};
+}
+
+/**
+ * The `?canyonFace=steep` dev switch (`SurfZoneConfig.canyonFace`, canyon-steep, 2026-12-23): beside the white on the
+ * slanted reef the wave's face stands up to 80 degrees near its top. Off by default; it needs `?canyonLine=reef`, where
+ * `?canyonPocket` is never read (`canyonReefConfig`), so the two never meet. Anything else, nothing.
+ */
+export function canyonFaceSwitch(search?: string): { canyonFace?: 'steep' } {
+  return devParam('canyonFace', search)?.trim().toLowerCase() === 'steep' ? { canyonFace: 'steep' } : {};
 }
 
 /**

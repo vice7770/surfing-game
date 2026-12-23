@@ -50,6 +50,7 @@ import { DRAWN_BAND, DrawnBandBuilder, applyClock, clipToWater, type DrawnBandCo
 import { PocketBand } from './pocketBand';
 import { CanyonHold, CanyonRun } from './CanyonHold';
 import { CanyonPocket } from './CanyonPocket';
+import { SteepFaceTracker, solverSteepSea, type SteepSea } from './SteepFaceTracker';
 import { BAND_LOOK_STRIDE, SpillingCurl } from './SpillingCurl';
 import { WaveZone } from './library/WaveZone';
 import type { WaveLibrary } from './library/WaveLibrary';
@@ -951,6 +952,14 @@ export interface SurfZoneConfig {
    * (`surfZoneConfigFor`). `canyonMiddle`, `barBreak`, `canyonHold` and `canyonPocket` belong to the sandbars and are ignored.
    */
   canyonLine?: CanyonLine;
+  /**
+   * 'steep': the Canyon's steep face beside the white on the slanted reef (`SteepFaceTracker`, `SteepMap`; the
+   * `?canyonFace=steep` dev switch, off by default; canyon-steep, 2026-12-23; the owner: "a very step section", "the harp
+   * wave that allows the surfer to have a board vertical while turn sharply"). The solver is never written to: the points
+   * of the sea's own face are moved across shore, in the picture. Read only with `canyonLine` 'reef' and without
+   * `canyonPocket` (`canyonReefConfig`); every other layout and spot ignores it; online rooms always run the default.
+   */
+  canyonFace?: 'steep';
   /**
    * The held break (`CanyonHold`; canyon-hold, 2026-12-16): along version B's two outer arms a wave may not start breaking
    * ahead of its own white, which then runs along the wave at this pace, m/s (`CANYON_HOLD.pace`, 5, from the
@@ -2071,6 +2080,9 @@ export class SurfZoneSimulation {
   readonly poolWave?: PoolWave;
   /** The Canyon's steep pocket (`SurfZoneConfig.canyonPocket`): the map the board and the picture both read. */
   readonly pocket?: CanyonPocket;
+  /** The Canyon's steep face (`SurfZoneConfig.canyonFace`): the lanes the page's strip is drawn from. */
+  readonly steep?: SteepFaceTracker;
+  private readonly steepSea?: SteepSea;
   /** The Canyon's held break (`SurfZoneConfig.canyonHold`), or the straight map's one run of the white (`CanyonRun`). */
   readonly hold?: CanyonHold | CanyonRun;
 
@@ -2287,6 +2299,13 @@ export class SurfZoneSimulation {
       : new ShallowWaterSolver(grid, depthAt, { waterLevel: config.tide });
     // The straight map's one run of the white (canyon-reef): the sea's own rule there, whatever is drawn.
     if (terrace && this.solver instanceof BoussinesqSolver) this.hold = new CanyonRun(this.solver, CANYON_TERRACE, onDay(CANYON_TERRACE.pace, shape.day), tank.fineFrom);
+    // The steep face beside the white (canyon-steep): a wave's starts on the beach part and lasts as far as its white may run.
+    if (terrace && config.canyonFace === 'steep' && this.solver instanceof BoussinesqSolver) {
+      const { reefFrom, reefFade, tip, end } = CANYON_TERRACE;
+      const way = end < tip ? -1 : 1;
+      this.steep = new SteepFaceTracker(way, { from: reefFrom + 15 * way, reef: reefFrom - reefFade * way, to: end + 10 * way });
+      this.steepSea = solverSteepSea(this.solver, tank.offshore);
+    }
     this.sea = surfZoneSea(config);
     if (this.solver instanceof BoussinesqSolver) this.solver.onsetScale = windOnsetScale(config.windSpeed ?? 0, this.breakerDepth());
     const spinUp = (config.spinUpPeriods ?? 2) * config.peakPeriod;
@@ -2682,6 +2701,7 @@ export class SurfZoneSimulation {
     // The library's slices come over exactly; a donor without them leaves this zone as it stands (fresh lanes).
     this.pocket?.reset();
     this.pocketBand?.reset();
+    this.steep?.reset();
     this.hold?.reset(this.solver.time);
     if (state.library) this.waveZone?.importState(state.library);
     if (this.poolWave) {
@@ -2819,6 +2839,8 @@ export class SurfZoneSimulation {
     if (this.roller) this.roller.update(this.solver.time, dt, this.spilling!, this.breaking.strength, this.breakerDepth());
     // The steep pocket's lanes for this step, from the sea's own surface and the front (it writes nothing back).
     this.pocket?.update(this.solver, this.spilling!, dt);
+    // The steep face's lanes for this step, from the sea's own surface and its white (it writes nothing back).
+    this.steep?.update(this.steepSea!, this.solver.time, dt);
     // The Barrel's after-tube lenses: born where its lips have touched down (the front's last step), then the water's.
     if (this.afterRoller && this.front) this.afterRoller.update(this.solver.time, dt, this.afterSeeds!.read(this.front.points), this.breaking.strength, this.breakerDepth());
     // The spilling lip's columns, after the lenses' step: what the next step's drawn whitewater and the snapshot read.
@@ -3538,6 +3560,12 @@ export class SurfZoneSimulation {
    * roller's table, the curls) stays in the sea's own place: the page moves what it draws there by the same map. */
   writePocket(into: Float32Array): void {
     if (this.pocket) into.set(this.pocket.lanes);
+    else into.fill(0);
+  }
+
+  /** The steep face's lanes (`STEEP_FLOATS`, `SteepMap`) as they stand; all 0 without it. Everything else sent stays in the sea's own place. */
+  writeSteep(into: Float32Array): void {
+    if (this.steep) into.set(this.steep.lanes);
     else into.fill(0);
   }
 

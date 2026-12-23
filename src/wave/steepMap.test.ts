@@ -1,0 +1,110 @@
+import { describe, expect, it } from 'vitest';
+import {
+  STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, SteepMap,
+  emptyLane, steepFoot, steepForward, steepHeight, steepPlace, steepReach, steepTarget, writeLane, type SteepLane, type SteepPoint,
+} from './steepMap';
+
+const DEG = 180 / Math.PI;
+const point = (): SteepPoint => ({ z: 0, q: 0, w: 0 });
+
+/** One wave from its numbers alone: 2.2 m high, its own face 9 m long and half down after 4 m, at a share of the target. */
+function face(g: number, { H = 2.2, L = 9, m = 4 } = {}): SteepLane {
+  const lane: SteepLane = { zc: -100, L, m, top: H - 0.5, low: -0.5, d: 0, g, c: 6 };
+  lane.d = steepForward(lane, 0.5);
+  return lane;
+}
+
+/** The face's angle at a share of its height, over a tenth of it. */
+function angleAt(lane: SteepLane, q: number): number {
+  const out = point();
+  const H = lane.top - lane.low;
+  const at = (share: number): number => {
+    let low = 0, high = lane.L;
+    for (let n = 0; n < 60; n += 1) {
+      const u = 0.5 * (low + high);
+      if (steepPlace(lane, u, out).q > share) low = u; else high = u;
+    }
+    return steepPlace(lane, low, out).z;
+  };
+  return Math.atan2(0.1 * H, at(q - 0.05) - at(q + 0.05)) * DEG;
+}
+
+describe('the steep face as a map', () => {
+  it('leaves the sea where it is with none of the new shape, to the last digit', () => {
+    const lane = face(0);
+    const out = point();
+    for (let u = -20; u <= 30; u += 0.37) {
+      steepPlace(lane, u, out);
+      expect(out.z).toBe(lane.zc + u);
+      expect(steepHeight(lane, out, 0.1234567)).toBe(0.1234567);
+    }
+  });
+
+  it('is an even hollow bend up to 80 degrees and a small round shoulder', () => {
+    expect(steepTarget(0, 2)).toBeCloseTo(0, 5);
+    // The two arcs meet in one place and one tangent at the shoulder's foot.
+    const e = 1e-5;
+    expect(steepTarget(0.08 + e, 2) - steepTarget(0.08 - e, 2)).toBeLessThan(1e-4);
+    expect(Math.atan2(2 * e * 2, steepTarget(0.08 + 2 * e, 2) - steepTarget(0.08, 2)) * DEG).toBeCloseTo(80, 0);
+    expect(Math.atan2(2 * e * 2, steepTarget(0.08, 2) - steepTarget(0.08 - 2 * e, 2)) * DEG).toBeCloseTo(80, 0);
+    const chord = (a: number, b: number) => Math.atan2(b - a, steepTarget(1 - a, 1) - steepTarget(1 - b, 1)) * DEG;
+    // Its thirds, the lowest from 5 % of the height up and the top one to 95 %.
+    for (const [a, b, degrees] of [[0.05, 0.33, 32], [0.33, 0.66, 56], [0.66, 0.95, 74]]) expect(Math.abs(chord(a, b) - degrees), `${a} to ${b}`).toBeLessThan(1.5);
+  });
+
+  it("gives the design's angles at its shares (STEEP.md, a face of 2.2 m)", () => {
+    for (const [ahead, degrees] of [[0, [30, 43, 57, 68, 76]], [2, [29, 41, 55, 66, 75]], [4, [26, 37, 49, 60, 68]], [6, [22, 31, 41, 51, 57]], [8, [19, 26, 33, 40, 42]], [10, [16, 22, 27, 30, 29]], [14, [14, 17, 19, 19, 16]]] as const) {
+      const lane = face(steepReach(ahead));
+      [0.15, 0.3, 0.5, 0.7, 0.85].forEach((q, n) => expect(Math.abs(angleAt(lane, q) - degrees[n]), `${ahead} m ahead at ${q}`).toBeLessThan(1.6));
+    }
+  });
+
+  it('never crosses itself, and joins the sea at both ends', () => {
+    const out = point();
+    for (const H of [0.6, 1, 1.5, 2.2, 3]) for (const L of [2.5, 5, 9, 16]) for (const share of [0.25, 0.45, 0.7]) for (const g of [1e-4, 0.1, 0.3, 0.6, 0.9, 1]) {
+      const lane = face(g, { H, L, m: share * L });
+      let last = -Infinity, crossed = Number.NaN;
+      for (let u = -STEEP_BACK - 1; u <= L + STEEP_AHEAD + 1; u += 0.02) {
+        const { z } = steepPlace(lane, u, out);
+        if (!(z > last)) crossed = u;
+        last = z;
+      }
+      expect(crossed, `H ${H}, L ${L}, m ${share * L}, share ${g}`).toBeNaN();
+      expect(steepPlace(lane, -STEEP_BACK, out).z).toBeCloseTo(lane.zc - STEEP_BACK, 9);
+      expect(steepPlace(lane, L + STEEP_AHEAD, out).z).toBeCloseTo(lane.zc + L + STEEP_AHEAD, 9);
+      // No jump at the crest and at the foot.
+      for (const u of [0, L]) expect(Math.abs(steepPlace(lane, u + 1e-7, out).z - steepPlace(lane, u - 1e-7, out).z)).toBeLessThan(0.02);
+      expect(steepPlace(lane, L, out).z).toBeCloseTo(lane.zc + lane.d + steepFoot(lane), 9);
+    }
+  });
+
+  it('blends its lanes smoothly and holds what they all hold', () => {
+    const data = new Float64Array(STEEP_FLOATS);
+    const map = new SteepMap(data);
+    expect(map.live).toBe(false);
+    expect(map.laneAt(1, 0, emptyLane())).toBe(false);
+    const head = STEEP_SLOT_FLOATS;
+    data[head] = -20; data[head + 1] = STEEP_LANES;
+    for (let n = 0; n < STEEP_LANES; n += 1) writeLane(data, head + STEEP_HEAD + n * STEEP_LANE_STRIDE, { ...face(0.5), zc: -100 + 0.9 * n });
+    expect(map.live).toBe(true);
+    const lane = emptyLane();
+    // A straight crest stays straight: a B-spline gives a line back.
+    for (let x = map.from(1); x <= map.to(1); x += 0.31) {
+      expect(map.laneAt(1, x, lane), `x ${x}`).toBe(true);
+      expect(lane.zc).toBeCloseTo(-100 + (0.9 * (x + 20)) / STEEP_LANE_SPACING, 9);
+      expect(lane.g).toBeCloseTo(0.5, 12);
+    }
+    expect(map.laneAt(1, map.from(1) - 0.01, lane)).toBe(false);
+    expect(map.laneAt(1, map.to(1) + 0.01, lane)).toBe(false);
+    expect(map.laneAt(0, 0, lane)).toBe(false);
+  });
+
+  it('is whole beside the white, gone 14 m ahead of it and 12 m behind its end', () => {
+    expect(steepReach(0)).toBe(1);
+    expect(steepReach(1)).toBe(1);
+    expect(steepReach(14)).toBe(0);
+    expect(steepReach(-5)).toBe(1);
+    expect(steepReach(-12)).toBe(0);
+    for (let a = 1; a < 14; a += 0.5) expect(steepReach(a)).toBeGreaterThan(steepReach(a + 0.5) - 1e-12);
+  });
+});

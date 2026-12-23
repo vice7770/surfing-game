@@ -1,0 +1,381 @@
+import type { BoussinesqSolver } from './BoussinesqSolver';
+import {
+  STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOTS, STEEP_SLOT_FLOATS, SteepMap,
+  emptyLane, smooth, steepForward, steepReach, writeLane, type SteepLane,
+} from './steepMap';
+
+const limit = (v: number, low: number, high: number) => (v < low ? low : v > high ? high : v);
+
+/** The floor's climb along the wave's own way, metres up for each metre in: from `seaward` m behind the crest to `ahead` m before it. */
+const CLIMB = {
+  seaward: 14, ahead: 4,
+  /** None of the shape on a floor as gentle as `from` (the terrace is 1:180), all of it from `full` (the reef reads 1:14 to 1:26). */
+  from: 1 / 60, full: 1 / 28,
+  /** Smoothed over this long, s. */
+  tau: 0.2,
+} as const;
+/** The wave's height over the still depth under its crest: a wave stands up only where it is high for its water. */
+const STAND = { from: 0.65, full: 0.9, tau: 0.4 } as const;
+/** The whole wave's own growth: at least this long from none to all of the shape, and out again, s. */
+const GROW = 2.5;
+const FADE = 1.5;
+/**
+ * A lane's share follows what is asked of it as a weight on a damped spring does (`quick`, 1/s), never faster than `rate` a
+ * second: held to that rate alone it started and stopped in one step, which shook the foot of the face by 3 m/s². Its
+ * delay, 2 / `quick` s, is taken off again by asking for the shape the white will have reached by then.
+ */
+const SHARE = { quick: 10, rate: 0.9, none: 2e-4 } as const;
+/** What of the water the new shape takes from the face goes into the crest (`steepForward`). */
+const KEEP = 0.5;
+/** Nothing on a face under `FACE.from` m, all of it from `FACE.span` more; nothing within `SHORE.from` m of the waterline, all from `SHORE.span` further out. */
+const FACE = { from: 0.6, span: 0.4 } as const;
+const SHORE = { from: 14, span: 14 } as const;
+
+/** The shape comes in over this many metres along shore from the reef's own end. */
+const REEF_IN = 12;
+
+/** Breaking strength that is white (`CANYON_HOLD.white`), and the shallowest still water it is read in, m. */
+const WHITE = 0.15;
+const WHITE_DEPTH = 0.5;
+/** White this far apart across shore in one column is another wave's, m; white this near a wave's crest line is that wave's. */
+const STRETCH = 8;
+const ON_CREST = 9;
+/** Past the wave's lanes its crest is carried on along their line, and may be this much further off for each metre, up to `ON_CREST_MOST` (crests follow each other some 40 m apart). */
+const ON_CREST_FAR = 0.25;
+const ON_CREST_MOST = 18;
+/** White nearer the shore than the first starts no face, than the second leads none, m. */
+const BORN_TO = 70;
+const WHITE_TO = 48;
+
+/** The follower that carries the shape along with the white: its place against the white's own, and its slow pace. */
+const FOLLOW = { start: 6, pull: 2.2, ease: 2.6, slow: 1.5, fastest: 12, first: 6.5 } as const;
+/** How long a wave whose white is lost goes on, s: it keeps running for `run`, holds for `hold` more, is gone after `gone`. */
+const LOST = { run: 0.5, hold: 0.4, fade: 1.2, gone: 1.8 } as const;
+/** The first steps of a wave's life, s, in which it has no face yet. */
+const BIRTH = 1.2;
+
+/** Metres of lanes kept behind and ahead of the white: more than is sent, so that a lane has settled before it is asked for any of the shape. */
+const KEPT_BEHIND = 18;
+const KEPT_AHEAD = 30;
+/** What is sent of them (`STEEP_LANES`): from this far behind the leading end. */
+const SENT_BEHIND = 16;
+const SENT_AHEAD = (STEEP_LANES - 1) * STEEP_LANE_SPACING - SENT_BEHIND;
+
+/** Nodes read in a lane: from `COLUMN_BACK` m seaward of where its crest is due. */
+const COLUMN_BACK = 5;
+const COLUMN = 27;
+
+/** The sea a steep face is read from: the drawn water's own nodes, one metre apart, and where it is breaking. */
+export interface SteepSea {
+  /** Any node's place across shore, z: the others lie whole metres from it. */
+  readonly nodeZ: number;
+  /** The drawn water's height, m, at the nodes from z on, `into.length` of them, on the line x. */
+  column(x: number, z: number, into: Float64Array): void;
+  stillDepthAt(x: number, z: number): number;
+  /** Each column's stretches of white: their most seaward place. */
+  whites(visit: (x: number, z: number) => void): void;
+}
+
+interface Lane extends SteepLane {
+  readonly x: number;
+  live: boolean;
+  /** The half-way place as followed, z, m, and what it has missed by, smoothed. */
+  half: number;
+  miss: number;
+  /** The own face's length and half-way distance, smoothed once (`L` and `m` are smoothed again). */
+  length: number;
+  middle: number;
+  /** How fast the foot's level is moving, m/s, and the share, 1/s. */
+  sink: number;
+  rise: number;
+  stand: number;
+  climb: number;
+}
+
+/** One wave's steep face, followed from its first white. */
+class SteepWave {
+  readonly lanes = new Map<number, Lane>();
+  /** The shape's own leading end along shore, m, how fast it runs, m/s, and its slow pace. */
+  front: number;
+  speed: number = FOLLOW.start;
+  pace: number = FOLLOW.first;
+  /** The crest at the leading end, z. */
+  z: number;
+  seen: number;
+  /** The white's leading end this step (NaN: none seen). */
+  lead = Number.NaN;
+  grown = 0;
+  /** Its place in what is sent (-1: nothing of it has been steep yet). */
+  slot = -1;
+
+  constructor(readonly id: number, readonly way: 1 | -1, x: number, z: number, readonly born: number) {
+    this.front = x;
+    this.z = z;
+    this.seen = born;
+  }
+
+  /** Whether white at (x, z) is on its crest. */
+  holds(x: number, z: number): boolean {
+    const index = Math.round(x / STEEP_LANE_SPACING);
+    const own = this.lanes.get(index);
+    if (own) return Math.abs(own.zc - z) < ON_CREST;
+    let near = Number.NaN;
+    for (const at of this.lanes.keys()) if (!(Math.abs(at - index) >= Math.abs(near - index))) near = at;
+    const end = this.lanes.get(near);
+    if (!end) return Math.abs(this.z - z) < ON_CREST;
+    const inner = this.lanes.get(near + 4 * Math.sign(near - index));
+    const far = Math.abs(x - end.x);
+    const crest = end.zc + (inner ? ((end.zc - inner.zc) / (end.x - inner.x)) * (x - end.x) : 0);
+    return Math.abs(crest - z) < Math.min(ON_CREST_MOST, ON_CREST + ON_CREST_FAR * far);
+  }
+}
+
+/** What `read` answers about a wave's face, for probes and tests. */
+export interface SteepReading { id: number; slot: number; way: 1 | -1; front: number; lead: number; speed: number; grown: number; born: number }
+
+/**
+ * The Canyon's steep face (`?canyonFace=steep`, off by default, never online): follows each wave's white along the reef and
+ * writes the lanes of `SteepMap` beside it, all from the sea's own surface as drawn. It writes nothing back: the solver's
+ * water, its breaking and its power stay as they are.
+ *
+ * Where it stands is one number, how hard the wave breaks here: the floor's climb along the wave's way (`CLIMB`), with the
+ * wave high enough for its water (`STAND`). The terrace keeps the sea's own face.
+ */
+export class SteepFaceTracker {
+  readonly lanes = new Float32Array(STEEP_FLOATS);
+  readonly map = new SteepMap(this.lanes);
+  private readonly waves: SteepWave[] = [];
+  private born = 0;
+  private readonly node = new Float64Array(COLUMN);
+  private readonly sent = emptyLane();
+
+  /**
+   * @param way which way the white runs along shore
+   * @param run along shore, x: a wave whose white is first seen past `from` gets no face, `reef` is where the reef begins
+   * (nothing stands before it, all may `REEF_IN` m on: the terrace's outer edge is a climb too), and `to` is where the white ends
+   */
+  constructor(private readonly way: 1 | -1, private readonly run: { readonly from: number; readonly reef: number; readonly to: number }) {}
+
+  reset(): void {
+    this.waves.length = 0;
+    this.lanes.fill(0);
+  }
+
+  get live(): boolean { return this.map.live; }
+
+  read(): SteepReading[] {
+    return this.waves.map(({ id, slot, way, front, lead, speed, grown, born }) => ({ id, slot, way, front, lead, speed, grown, born }));
+  }
+
+  /** After a step of the sea, `dt` s long, at `time`. */
+  update(sea: SteepSea, time: number, dt: number): void {
+    this.follow(sea, time);
+    for (let n = this.waves.length - 1; n >= 0; n -= 1) {
+      const wave = this.waves[n];
+      if (time - wave.seen > LOST.gone) this.waves.splice(n, 1);
+      else this.step(wave, sea, time, dt);
+    }
+    this.lanes.fill(0);
+    for (const wave of this.waves) this.write(wave);
+  }
+
+  /** The white, column by column, to the wave whose crest it is on: the furthest along leads. */
+  private follow(sea: SteepSea, time: number): void {
+    const { way, run, waves } = this;
+    for (const wave of waves) wave.lead = Number.NaN;
+    sea.whites((x, z) => {
+      if (z > -WHITE_TO || (x - run.to) * way > 0) return;
+      let wave = waves.find((w) => w.holds(x, z));
+      if (!wave) {
+        if (z > -BORN_TO || (x - run.from) * way > 0) return;
+        this.born += 1;
+        wave = new SteepWave(this.born, way, x, z, time);
+        waves.push(wave);
+      }
+      if (!((wave.lead - x) * way >= 0)) wave.lead = x;
+    });
+  }
+
+  private step(wave: SteepWave, sea: SteepSea, time: number, dt: number): void {
+    const { way } = wave;
+    if (Number.isFinite(wave.lead)) {
+      wave.seen = time;
+      const miss = (wave.lead - wave.front) * way;
+      wave.speed = limit(wave.speed + (miss * FOLLOW.pull - (wave.speed - wave.pace) * FOLLOW.ease) * dt, 0, FOLLOW.fastest);
+      wave.pace += ((wave.speed - wave.pace) * dt) / FOLLOW.slow;
+      wave.front += way * wave.speed * dt;
+    } else if (time - wave.seen < LOST.run) wave.front += way * wave.speed * dt;
+    const life = smooth((time - wave.born) / BIRTH) * (1 - smooth((time - wave.seen - LOST.hold) / LOST.fade));
+    const middle = Math.round(wave.front / STEEP_LANE_SPACING);
+    const back = Math.round(KEPT_BEHIND / STEEP_LANE_SPACING), ahead = Math.round(KEPT_AHEAD / STEEP_LANE_SPACING);
+    const first = middle - (way > 0 ? back : ahead), last = middle + (way > 0 ? ahead : back);
+    for (const index of wave.lanes.keys()) if (index < first || index > last) wave.lanes.delete(index);
+    const near = wave.lanes.get(Math.round((wave.front + 2 * way) / STEEP_LANE_SPACING));
+    wave.grown = limit(wave.grown + limit((near ? this.climbShare(near) : 0) - wave.grown, -dt / FADE, dt / GROW), 0, 1);
+    const own = life * smooth(wave.grown);
+    wave.z += 5.5 * dt;
+    // From the lane at the leading end outward, each lane's crest sought from its neighbour's.
+    const start = this.measure(wave, middle, wave.z, own, sea, dt);
+    wave.z = start;
+    let z = start;
+    for (let index = middle + 1; index <= last; index += 1) z = this.measure(wave, index, z, own, sea, dt);
+    z = start;
+    for (let index = middle - 1; index >= first; index -= 1) z = this.measure(wave, index, z, own, sea, dt);
+  }
+
+  private climbShare(lane: Lane): number { return smooth((lane.climb - CLIMB.from) / (CLIMB.full - CLIMB.from)); }
+
+  /** One lane from the sea's own surface across shore; answers where its crest is, z. */
+  private measure(wave: SteepWave, index: number, guess: number, own: number, sea: SteepSea, dt: number): number {
+    const { way } = wave;
+    const x = index * STEEP_LANE_SPACING;
+    let lane = wave.lanes.get(index);
+    if (!lane) wave.lanes.set(index, lane = { x, live: false, zc: guess, L: 9, m: 4, top: 0, low: 0, d: 0, g: 0, c: 5.5, half: 0, miss: 0, length: 9, middle: 4, sink: 0, rise: 0, stand: 0, climb: 0 });
+    const fresh = !lane.live;
+    const due = fresh ? guess : lane.zc + lane.c * dt;
+    const { node } = this;
+    const z0 = Math.floor(due - COLUMN_BACK - sea.nodeZ) + sea.nodeZ;
+    sea.column(x, z0, node);
+    // The drawn surface on this line: the cubic through its nodes.
+    const eta = (z: number): number => {
+      const s = limit(z - z0, 1, COLUMN - 2.001), k = Math.floor(s), t = s - k, t2 = t * t, t3 = t2 * t;
+      return 0.5 * ((-t3 + 2 * t2 - t) * node[k - 1] + (3 * t3 - 5 * t2 + 2) * node[k] + (-3 * t3 + 4 * t2 + t) * node[k + 1] + (t3 - t2) * node[k + 2]);
+    };
+    // The crest: the highest point within 2.5 m of where it is due, placed by the parabola through it and a metre either side.
+    let best = -Infinity, z1 = due;
+    for (let j = -5; j <= 5; j += 1) {
+      const v = eta(due + 0.5 * j);
+      if (v > best) { best = v; z1 = due + 0.5 * j; }
+    }
+    const a = eta(z1 - 1), b = eta(z1), e = eta(z1 + 1), bend = a - 2 * b + e;
+    const z = z1 + (bend < -1e-6 ? limit((0.5 * (a - e)) / bend, -0.7, 0.7) : 0);
+    const top = b + (bend < -0.01 ? Math.min(0.15, (a - e) ** 2 / (-8 * bend)) : 0);
+    // The foot: the lowest water ahead before it rises again.
+    let low = top, zLow = z;
+    for (let s = 1; s <= 15; s += 0.5) {
+      const v = eta(z + s);
+      if (v < low - 0.004) { low = v; zLow = z + s; } else if (v > low + 0.12) break;
+    }
+    const H = top - low;
+    // The own face's length (a little past where 4 % of the height is left) and where it has half its height.
+    let L = 1.5, m = 0.7;
+    for (let s = 0.25; s <= zLow - z; s += 0.25) {
+      const v = eta(z + s);
+      if (v > low + 0.5 * H) m = s;
+      if (v > low + 0.04 * H) L = s;
+    }
+    L = limit(1.12 * L, 2.5, 16);
+    // The half-way place against the lane's settled levels, between two samples: the steep part of the face tells it far more exactly than the flat top tells the crest.
+    const level = fresh ? 0.5 * (low + top) : 0.5 * (lane.low + lane.top);
+    let half = z + m;
+    for (let s = 0; s < zLow - z + 1; s += 0.25) {
+      const v0 = eta(z + s), v1 = eta(z + s + 0.25);
+      if (v0 >= level && v1 < level) { half = z + s + (0.25 * (v0 - level)) / (v0 - v1); break; }
+    }
+    m = limit(half - z, 0.22 * L, 0.72 * L);
+    const depth = sea.stillDepthAt(x, z);
+    const share = (tau: number) => (fresh ? 1 : Math.min(1, dt / tau));
+    const climb = (sea.stillDepthAt(x, lane.zc - CLIMB.seaward) - sea.stillDepthAt(x, lane.zc + CLIMB.ahead)) / (CLIMB.seaward + CLIMB.ahead);
+    if (fresh) {
+      lane.live = true;
+      lane.length = L;
+      lane.middle = m;
+      lane.half = half;
+      lane.miss = 0;
+      lane.top = top;
+      lane.low = low;
+      lane.sink = 0;
+    } else {
+      lane.length += (L - lane.length) * share(0.4);
+      lane.middle += (m - lane.middle) * share(0.4);
+      const at = lane.half + lane.c * dt;
+      lane.miss += (half - at - lane.miss) * Math.min(1, dt / 0.2);
+      lane.half = at + 3 * lane.miss * dt;
+      lane.c = limit(lane.c + 1.8 * lane.miss * dt, 3, 9);
+      lane.top += (top - lane.top) * share(0.15);
+      // The foot's level moves no faster than 0.6 m/s and takes 0.2 s to turn: a trough can jump from one dip to the next.
+      lane.sink += (limit((low - lane.low) / 0.3, -0.6, 0.6) - lane.sink) * share(0.2);
+      lane.low += lane.sink * dt;
+    }
+    lane.L += (lane.length - lane.L) * share(0.4);
+    lane.m += (lane.middle - lane.m) * share(0.4);
+    lane.zc = lane.half - lane.m;
+    lane.climb += (climb - lane.climb) * share(CLIMB.tau);
+    const stand = smooth(((lane.top - lane.low) / Math.max(0.3, depth) - STAND.from) / (STAND.full - STAND.from));
+    lane.stand += (stand - lane.stand) * share(STAND.tau);
+    const ahead = (x - wave.front) * way - (wave.speed * 2) / SHARE.quick;
+    const want = own === 0 ? 0 : own * lane.stand * this.climbShare(lane) * steepReach(ahead)
+      * smooth(((x - this.run.reef) * way) / REEF_IN) * smooth((lane.top - lane.low - FACE.from) / FACE.span) * smooth((-lane.zc - SHORE.from) / SHORE.span);
+    lane.rise = limit(lane.rise + (SHARE.quick * SHARE.quick * (want - lane.g) - 2 * SHARE.quick * lane.rise) * dt, -SHARE.rate, SHARE.rate);
+    lane.g = Math.min(1, lane.g + lane.rise * dt);
+    if (lane.g < SHARE.none && want < SHARE.none) { lane.g = 0; lane.rise = 0; }
+    return z;
+  }
+
+  /** The lanes round the white into the wave's slot; none while nothing of it is steep. */
+  private write(wave: SteepWave): void {
+    const { lanes } = this;
+    if (wave.slot < 0) {
+      if (![...wave.lanes.values()].some((lane) => lane.g > 0)) return;
+      let slot = 0;
+      while (slot < STEEP_SLOTS && this.waves.some((other) => other.slot === slot)) slot += 1;
+      if (slot === STEEP_SLOTS) return;
+      wave.slot = slot;
+    }
+    const head = wave.slot * STEEP_SLOT_FLOATS;
+    const behind = Math.round(SENT_BEHIND / STEEP_LANE_SPACING);
+    const middle = Math.round(wave.front / STEEP_LANE_SPACING);
+    const first = wave.way > 0 ? middle - behind : middle + behind - (STEEP_LANES - 1);
+    let zMin = Infinity, zMax = -Infinity;
+    for (let n = 0; n < STEEP_LANES; n += 1) {
+      const lane = wave.lanes.get(first + n);
+      if (!lane?.live) return;
+      // The outer two lanes on each side carry nothing, whatever is still fading there.
+      const ahead = (lane.x - wave.front) * wave.way;
+      const { sent } = this;
+      Object.assign(sent, lane);
+      sent.g = lane.g * smooth((ahead + SENT_BEHIND - 3) / 2) * smooth((SENT_AHEAD - 3 - ahead) / 2);
+      sent.d = steepForward(sent, KEEP);
+      writeLane(lanes, head + STEEP_HEAD + n * STEEP_LANE_STRIDE, sent);
+      if (sent.g > 0) {
+        zMin = Math.min(zMin, lane.zc - STEEP_BACK);
+        zMax = Math.max(zMax, lane.zc + lane.L + STEEP_AHEAD);
+      }
+    }
+    // Nothing of it is steep any more: its place is free (`count` 0 tells a reader to look no further).
+    if (!(zMin < zMax)) { wave.slot = -1; return; }
+    lanes[head] = first * STEEP_LANE_SPACING;
+    lanes[head + 1] = STEEP_LANES;
+    lanes[head + 2] = zMin;
+    lanes[head + 3] = zMax;
+    lanes[head + 4] = wave.front;
+    lanes[head + 5] = wave.way;
+    lanes[head + 6] = wave.id;
+  }
+}
+
+/** The solver's water as the page draws it: its render nodes, one metre apart from the tank's offshore edge. */
+export function solverSteepSea(solver: BoussinesqSolver, nodeZ: number): SteepSea {
+  const { nx, nz, xCenters, zCenters, h, bed, breakingStrength, restLevel } = solver;
+  const surface = (x: number, z: number) => solver.sampleCentered(h, x, z) + solver.sampleCentered(bed, x, z);
+  let from = 0;
+  while (from < nz - 1 && zCenters[from] < -245) from += 1;
+  let to = from;
+  while (to < nz && zCenters[to] <= -WHITE_TO) to += 1;
+  return {
+    nodeZ,
+    column(x, z, into) { for (let k = 0; k < into.length; k += 1) into[k] = surface(x, z + k); },
+    stillDepthAt: (x, z) => restLevel - solver.sampleCentered(bed, x, z),
+    whites(visit) {
+      for (let column = 1; column < nx - 1; column += 1) {
+        let last = -Infinity;
+        for (let row = from; row < to; row += 1) {
+          const cell = row * nx + column;
+          if (!(breakingStrength[cell] > WHITE) || !(h[cell] > 0.05) || !(restLevel - bed[cell] > WHITE_DEPTH)) continue;
+          if (zCenters[row] - last >= STRETCH) visit(xCenters[column], zCenters[row]);
+          last = zCenters[row];
+        }
+      }
+    },
+  };
+}

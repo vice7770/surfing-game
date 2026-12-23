@@ -1,4 +1,5 @@
 import { POCKET_FLOATS } from './pocketMap';
+import { STEEP_FLOATS } from './steepMap';
 import { ROLLER_SLOTS, ROLLER_STRIDE } from './SpillingRoller';
 import { BAND_LOOK_STRIDE, CURL_CAPACITY, CURL_STRIDE } from './SpillingCurl';
 import { STRIP_PARCELS } from './PlungingLip';
@@ -396,6 +397,8 @@ export interface SurfZoneBuffers {
   curlCount: number;
   /** The Canyon's steep pocket: its lanes (`POCKET_FLOATS`, `PocketMap`), the map the page draws the water through; empty without it. */
   pocket: Float32Array;
+  /** The Canyon's steep face (`?canyonFace=steep`): its lanes (`STEEP_FLOATS`, `SteepMap`), which the page's strip is drawn from; absent without it. */
+  steep?: Float32Array;
   /**
    * C2 step 3 (`?wave=library`): the library's overturn curves (`CURVE`, `CURVE_STRIDE` floats each, `zoneCount` of them),
    * lofted on the page over the very nodes the surface carries; empty without the library zone.
@@ -1122,6 +1125,7 @@ export class SurfZoneRunner {
       curl: new Float32Array(this.simulation.curl ? CURL_CAPACITY * CURL_STRIDE : 0),
       curlCount: 0,
       pocket: new Float32Array(this.simulation.pocket ? POCKET_FLOATS : 0),
+      ...(this.simulation.steep ? { steep: new Float32Array(STEEP_FLOATS) } : {}),
       zone: new Float32Array(this.simulation.waveZone ? this.simulation.waveZone.surface.curves.length : 0),
       zoneCount: 0,
       ...(this.simulation.crash?.thrown || this.simulation.poolWave ? {
@@ -1160,6 +1164,7 @@ export class SurfZoneRunner {
     buffers.rollerCount = buffers.roller.length > 0 ? simulation.writeRoller(buffers.roller, buffers.rollerLook) : 0;
     buffers.curlCount = buffers.curl.length > 0 ? simulation.writeCurls(buffers.curl) : 0;
     if (buffers.pocket.length > 0) simulation.writePocket(buffers.pocket);
+    if (buffers.steep) simulation.writeSteep(buffers.steep);
     let parcels = 0;
     simulation.lip.forEachActiveParcel((parcel) => {
       if (parcels >= PARCEL_CAPACITY) return;
