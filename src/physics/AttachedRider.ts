@@ -2373,7 +2373,8 @@ export interface AttachedRiderOptions {
   leanIn?: 'quick';
   /**
    * **On a slow board the surfer stands square to the water** (`?slowBoard=square`; `docs/research/stability/slow-square/BRIEF.md`): once the board has slowed under 6 m/s through the water, with the stick centred and the last turn over, both balances
-   * are asked for a lean by the water's tilt across the board and against the lean he is about to have, so a small lean is answered at once instead of being left to grow (`WaterPictureController.squareUp`).
+   * are asked for a lean by the water's tilt across the board and against the lean the surfer is about to have, so a small lean is answered at once instead of being left to grow (`WaterPictureController.squareUp`).
+   * It waits from the stand until the stick was out or the board did 6 m/s: a board still coming up to speed has not slowed.
    * Not in Snap. Only with `waterPicture: 'face'`, whose balance feels the tilt. Opt-in, off by default, pinned off for online rooms; the new rider only.
    */
   slowBoard?: 'square';
