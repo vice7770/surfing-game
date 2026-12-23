@@ -1,0 +1,84 @@
+import { ShaderLib, type Material, type WebGLProgramParametersWithUniforms } from 'three';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { surfZoneConfigFor } from '../../game/PhysicalMode';
+import { physicalSettingsFor } from '../../game/SurfConditions';
+import { moodSkyPower } from '../moodSky';
+import { FarFieldOcean } from '../FarFieldOcean';
+import { WaterSurface, type SurfaceSource } from '../WaterSurface';
+import { setFaceLight } from './faceLight';
+import { glitterMode, setGlitter } from './glitter';
+import { applyWaterMoodConfig, moodRewrite, moodRippleMap, onWaterMoodChange, waterMoodConfig, waterMoodSwitch } from './waterMood';
+
+function compiled(material: Material) {
+  const shader = { uniforms: {} as Record<string, unknown>, vertexShader: ShaderLib.physical.vertexShader, fragmentShader: ShaderLib.physical.fragmentShader };
+  material.onBeforeCompile(shader as unknown as WebGLProgramParametersWithUniforms, undefined as never);
+  return { vertex: shader.vertexShader, fragment: shader.fragmentShader, key: material.customProgramCacheKey(), uniforms: Object.keys(shader.uniforms) };
+}
+
+const grid = { xMin: -20, zMin: -40, spacing: 1, nx: 41, nz: 31 };
+const source: SurfaceSource = { grid, time: 0, bedRevision: 0, write: () => {}, writeBed: () => {}, cubic: true, writeAeration: () => {}, writeFlow: () => {} };
+const conditions = { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' } as const;
+
+describe('?waterMood=bold: the Canyon\'s water under a low sun (a trial)', () => {
+  const glitter = { ...glitterMode };
+  afterEach(() => {
+    applyWaterMoodConfig(undefined);
+    setFaceLight('off');
+    setGlitter(glitter);
+    vi.unstubAllGlobals();
+  });
+
+  it('reads only `bold`, and only the Canyon\'s config carries it', () => {
+    for (const search of ['', '?waterMood', '?waterMood=on', '?watermood=bold']) expect(waterMoodSwitch(search), search).toBe('off');
+    expect(waterMoodSwitch('?waterMood= Bold ')).toBe('bold');
+    expect(waterMoodConfig('pool', '?waterMood=bold')).toEqual({});
+    vi.stubGlobal('location', { search: '' });
+    const canyon = physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' });
+    expect(surfZoneConfigFor(canyon, 5, false)).not.toHaveProperty('waterMood');
+    vi.stubGlobal('location', { search: '?waterMood=bold' });
+    expect(surfZoneConfigFor(canyon, 5, false).waterMood).toBe('bold');
+  });
+
+  it('leaves every program and key as they were once it is off again, and changes the Rich ones while it is on', () => {
+    setFaceLight('midday');
+    setGlitter({ on: true });
+    const water = new WaterSurface(source);
+    const far = new FarFieldOcean();
+    water.setLook('rich');
+    far.setLook('rich');
+    const draw = () => [compiled(water.mesh.material), compiled(far.mesh.material)];
+    const before = draw();
+    for (const { key, fragment } of before) expect(`${key}${fragment}`).not.toMatch(/mood/i);
+    const heard = vi.fn(), stop = onWaterMoodChange(heard);
+    applyWaterMoodConfig({ waterMood: 'bold' });
+    applyWaterMoodConfig({ waterMood: 'bold' });
+    expect(heard).toHaveBeenCalledTimes(1);
+    const on = draw();
+    for (const [k, { key, fragment, uniforms }] of on.entries()) {
+      expect(key).toBe(before[k].key.replace(/(-pocket)?$/, '-mood$1'));
+      expect(fragment).toContain('moodSun');
+      expect(uniforms).toContain('waterMoodLight');
+      // Its own values, never the game's: no name of a replaced uniform is left.
+      expect(fragment).not.toMatch(/\bwater(Reflection|SkyGain|Chop|GlitterUnresolved|RippleMap)\b/);
+    }
+    applyWaterMoodConfig(undefined);
+    stop();
+    // The uniforms stay handed over (`keptUniforms.ts`); the programs and their keys are today's to the letter.
+    const text = ({ vertex, fragment, key }: ReturnType<typeof compiled>) => ({ vertex, fragment, key });
+    expect(draw().map(text)).toEqual(before.map(text));
+  });
+
+  it('leaves a program it does not know alone', () => {
+    const shader = { uniforms: {}, vertexShader: 'v', fragmentShader: 'void main() {}' };
+    moodRewrite(shader, 'tank');
+    expect(shader).toEqual({ uniforms: {}, vertexShader: 'v', fragmentShader: 'void main() {}' });
+  });
+
+  it('puts the photo\'s sun at the mood\'s height, and gives the ripples their own even map', () => {
+    const power = moodSkyPower(48, 30), shown = 90 * (1 - (1 - 30 / 90) ** power);
+    expect(shown).toBeCloseTo(48, 6);
+    const map = moodRippleMap();
+    expect(map.image.width).toBe(256);
+    expect(moodRippleMap()).toBe(map);
+  });
+});
