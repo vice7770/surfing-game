@@ -117,7 +117,7 @@ M5's lines are read on both, by row and over all rows, and the window as before.
 **The rides,** `sq` against `risesq`, Big seas 2, 3 and 1, without `backFoot=press`, which isn't in the owner's address:
 - **The early stick:** L2 and R2 from the stand, the stick from 0.2 to 1.2 s, R2 let go at 0.2, 0.4 and 0.8 s. 90 pairs. The largest gain outside the pump without a slow board, 58 -> 44.
 - **M7's rows that the owner's game can have:** the owner's pump, the same with the front pump at 1.3 s, R2 let go at 1.2 s and pressed at 1.0 s over Crouch, and R2 let go to standing tall at 1.0, 1.2 and 1.6 s. 210 pairs. The rides for the film are among them.
-- **A control:** the owner's pump, left, without a slow board, today and `rise`: 60 rides that should equal those of this branch in every field. If they don't, something else in the owner's build changes the ride, and I say so before anything is read.
+- **A control:** the owner's pump, left, without a slow board, today and `rise`: 60 rides (*30, I miscounted: 15 waves are ridden standing, two surfers each*) that should equal those of this branch in every field. If they don't, something else in the owner's build changes the ride, and I say so before anything is read.
 
 **The lines.** The early stick: no row of 30 with more than one ride more down by 5 s, and fewer down over the 90. M7's rows: its own line, no row of 30 with more than one ride more down by 5 s or by 8 s.
 
