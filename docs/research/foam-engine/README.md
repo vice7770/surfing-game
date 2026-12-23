@@ -13,7 +13,7 @@ processor. A step is 1/60 s, counted from the end of the spin-up (solver time 28
 
 # Part 2: the rolling head
 
-![Today's foam and the head](pictures/part-2-today-and-head.jpg)
+![Today's foam and the head](pictures/part-2b-today-and-head.jpg)
 
 ## How it is drawn
 
@@ -26,17 +26,26 @@ processor. A step is 1/60 s, counted from the end of the spin-up (solver time 28
   the landing.
 - **No two alike.** Smooth seeded curves along the beach choose which stretch of the form stands where, how wide it is
   drawn, how far it is into its turn, how tall and how long it is. Two metres of crest within 12 m of each other differ as
-  much as two at random (0.33 and 0.34 head heights, the least alike pair 0.17).
-- **Skin.** Round lumps of four sizes (42 to 3 cm) placed in space, so they cannot be drawn out into streaks. The shade is held at
-  about 70 % of the lit side on the screen and a little blue; low on its back and in its shade it takes the sea's own foam colour.
-- **Foot.** Thin foam lies ahead of it and ends in torn tongues that get more see-through toward their tips.
-- **Spray.** Drops and mist on paths worked out from the sea's time alone, thrown by the landing's burst.
+  much as two at random (0.33 and 0.34 head heights, the least alike pair 0.17; measured on the first shape, by rays).
+- **Skin.** Soft round lumps of three sizes (46 to 8 cm) placed in space, so they cannot be drawn out into streaks. They run
+  into each other without a line; the large forms and the folds carry the shade, and the finest detail (3 and 1 cm) is light,
+  not dark. It is rough in some places and smooth in others. Its white is the game's own fresh foam's: 213/232/231 on
+  the screen seen from above at step 606, the water's 205/233/231 (the brightest twentieth of each).
+- **Foot.** Thin foam lies ahead of it and ends in torn tongues that get more see-through toward their tips. This and the back's
+  are drawn after the heads and write no depth: their see-through edges hid the head behind them, which showed as dark cracks.
+- **Back.** Where it comes up out of the wake (the asset holds that place) torn foam lies 1 to 2 m out behind it, in the wake's
+  own colour at its end, and the head's colour runs into it over 1.7 m.
+- **Spray.** Drops, torn bits and mist, on paths worked out from the sea's time alone: over the crest at a landing, a low
+  fringe along the top and the front while it rolls. How much and how high follows the power.
+- **A landing** may stand 1.3 wave heights tall in its first second; after that one is the most.
+- **Near the sand** it stands less and less on waves from 0.68 m down to 0.36 m, and the water's own foam takes over.
+- **Before its first frame** its two programs are compiled beside the frames and its textures sent; until then today's foam is drawn.
 
 ## The asset
 
 `public/assets/foam-engine/<name>.json` and `.bin`: 72 points along 6 m of crest by 56 round the section, 90 frames (one 3 s loop,
 19.5 m of run). Two textures, a column a point and a row a frame: where the point is (RGBA16F), and its normal with how open
-it lies (RGBA8). **4.35 MB on disk and the same on the card.** Sent compressed (gzip) it is 3.2 MB. The Blender study would
+it lies (RGBA8). **4.35 MB on disk and the same on the card.** Sent compressed (gzip) it is 3.3 MB. The Blender study would
 fill the same two files; playback and tests would not change.
 
 **Texture units in the page:** 6 of 16 for the head (water heights, place, light, and three's sky, sheen table and shadow), 1 for
@@ -45,57 +54,86 @@ the spray. A test counts the head's own three. The water's 16 are not touched.
 ## The stand-in shape
 
 `slice/tank.c` is a small water simulation: a tank 6 m wide, 8 m long and 3 m high that moves with the bore, cells of 4 cm, about 6 million
-particles. `slice/fit.c` reads the foam's outer face from it with rays. `sh slice/make.sh <cache folder>` makes the asset
-again from nothing: 4 min 11 s on four threads, 250 MB of cache, and the same bytes as the one in the repo.
+particles. `slice/outline.c` reads the foam's outline from it: in each column a line of 56 points shrinks onto the water, from the
+back over the top, round the lip, into the hollow under it and down to the toe, and then follows it from frame to frame,
+held even along itself and to the next columns' lines. `sh slice/make.sh <cache folder>` makes the asset again from nothing.
 
-What it loses against what the plan asks of Blender:
+The first reading used rays, and closed over most hollows. Both on the same simulation, both measured on the asset:
+
+| | Rays | Outline |
+| --- | --- | --- |
+| Profiles with a lip more than 0.1 m deep | 25 % | 51 % |
+| Profiles where the leading edge hangs over 0.1 m or more of air | 15 % | 51 % |
+| Their mean depth | 0.26 m | 0.26 m, at most 0.82 m |
+
+![The simulation and the line](pictures/part-2b-fold.jpg)
+
+Followed more closely (`stiff=0.04 side=0.04`) it keeps a lip on 65 % of the profiles, but the lips come out as sharp plates.
+
+What the stand-in still loses against what the plan asks of Blender:
 
 | | The stand-in | The plan |
 | --- | --- | --- |
-| Folds | 60 % of the hollow under the lips is closed over by the rays; an overhang is left on 19 % of the section's profiles, 0.33 m deep on average | A fold that goes over the head and under its leading edge |
 | Air | None simulated: the front is swelled by 45 % by hand | Foam with its own thickness |
-| Small lumps | None in the shape: under about 0.4 m they are drawn by the shader | In the shape down to its cells |
-| Spray and droplets | None from the simulation | Broken-off water |
-| Forms | One, at one strength; weak and strong only change its height | Five studies, three forms each |
+| Small billows | None in the shape under about 0.4 m: the shader shades them, and the outline stays too smooth | In the shape down to its cells |
+| Thin lips | End in a clean edge | Break into threads and drops |
+| Spray | Made by the shader | Broken-off water from the simulation |
+| Forms | One, at one strength | Five studies, three forms each |
 | Landing | Swells from the burst; no baked impact | An impact form of its own |
 
-![A section through the crest](pictures/part-2-section.jpg)
-
-The pictures above cut the crest open at x −150.5 with the spray off. The head leans over its foot and a lip hangs over
-the shelf below it, but no picture shows a lip that closes under the leading edge.
+![A section through the crest](pictures/part-2b-section.jpg)
 
 ## Power
 
-![Weak, measured and strong](pictures/part-2-power.jpg)
+![Weak, measured and strong](pictures/part-2b-power.jpg)
 
-One moment, one form, the energy in the foam times 0.25, 1 and 3 (step 330), the spray off and on. At step 426 the measured
-energy already brings the head to 1.2 m of the 1.3 m it may have, so three times the energy adds almost nothing there.
+One moment, one form, the energy in the foam times 0.25, 1 and 3. At step 426 "strong" shows as well now, in the landings of the
+last second; the head that has rolled for longer is already one wave height tall and gains nothing. Weak throws almost no spray.
 
 ## The water's own white
 
 With the head on, the foam painted on the water is held back only from the head's last metre to 4 m ahead of its foot, and
-the old band ends under the head. Behind the crest nothing changes. It happens in the arrays about to be uploaded; the sea never sees it.
+the old band ends under the head. Behind the crest nothing changes, and near the sand the white comes back before the head is gone. It happens in the arrays about to be uploaded; the sea never sees it.
 
-![With and without the toning](pictures/part-2-toning.jpg)
+![With and without the toning](pictures/part-2b-toning.jpg)
 
 ## Checked
 
-- **Landing.** All 20 landings on the test piece (steps 142 to 892) show their head in the step of the measured touchdown; it
-  swells to its full height over a quarter of a second. On the whole beach 381 of 550 stand 12 cm tall in that step or the
-  next; the other 169 are weaker and take longer, or never do (4). Nothing stood before its landing (`landing.ts`).
+![A landing from 7 m](pictures/part-2b-landing-close.jpg)
+
+- **Landing.** All 20 landings on the test piece (steps 142 to 892) show their head in the step of the measured touchdown. On the
+  whole beach 328 of 550 stand 12 cm tall in that step or the next. 96 never do: weak ones, and those near the sand that
+  are now left to the water's own foam. Nothing stood before its landing (`landing.ts`).
 - **The surfer and the water are the same bits** with the switch on and off, at each of 961 steps, in two rides: one upright 5.2 s
   along the landing foam, then turned into it and fallen, and one fallen at 2.1 s (`ride-same.ts`).
 - **Switch off:** all 64 pictures of part 1's set (six steps, four cameras, each layer) are the same pixels as before part 2.
-  In that set and in the head's own, the water's height and flows are the same bits at steps 204, 330, 426 and 606.
-- **Dry sand:** none is white at steps 846, 1000, 1120 and 1240, as the head runs up to the waterline (`shots/shore.json`).
-- **Motion:** in 210 steps of the low view no picture changes from the last by more than 1.17 times the usual (today's foam: 1.10).
+- **Dry sand:** none is white at steps 846, 1000, 1120 and 1240 (`shots/shore.json`).
+- **Motion:** in 210 steps no picture changes from the last by more than 1.07 times the usual in the low view and 1.04 in the side
+  view (today's foam: 1.04 and 1.04).
+- **Not measured yet:** frame times, and the longest frame at the first landing with and without the programs made ready.
+
+The surfer, switch-off and landing checks were run just before the last fixes to the head's shader (its end, the thin foam's edges, the
+white near the sand). None of them touches the sea or the surfer.
+
+## Beside real foam
+
+Looked at in the browser, by eye; nothing of them is kept here.
+
+- **Rolling Foam** (University of South Florida, waves knee high, 4 and 5.8 s): the real front is a row of billows a third of its height across,
+  beads and threads break off all along it, and its foot is ragged. Ours is one closed skin with a clean lip and few billows.
+- **Spilling breakers** (YouTube P3l8PH6jrck; 256 points wide, seen from afar): the real white is broken into separate patches with
+  water between them, bright on top and grey below. Ours is one unbroken band of one white.
+- **Spilling Breakers and Surfactants** (Liu, Diorio and Duncan; 15 cm of laboratory wave): the foam starts as a small bulge at the crest
+  and grows down the face. Ours starts at the landing at a quarter of a second to full height; the weak onset is not drawn.
+- **The owner's Abu Dhabi photo:** the landing is a soft bank of spray and mist without an outline, about as tall as the wave, with fine
+  drops hanging well above it. Ours has a hard outline, and its spray is a few dozen drops.
 
 ## Known faults
 
-- The spray is thin: a few drops over the crest and a little mist at the foot, hard to see from the ride.
-- Where the head comes up out of the wake its edge can be a straight line for a metre or two, seen from above.
-- In the last metres before the sand the low heads break into flat patches.
-- Close up, some folds show small pale tears.
+- **From 5 to 15 m it reads as snow or icing:** one closed smooth skin, a hard outline, large smooth grey undersides. The next pass is on this.
+- Thin lips end in a clean edge; the slice has nothing thinner than its 4 cm cells to break them with.
+- Where the head tears over its own back a small dark gap can still show (step 254 of the close film).
+- The crest's end can stand as a steep soft-edged wall for a few steps (step 298).
 - `RollerFrontMesh` (today's raised front) hands three.js no normals, as the head first did; three then shades every
   triangle flat. Read in the code, not tried.
 

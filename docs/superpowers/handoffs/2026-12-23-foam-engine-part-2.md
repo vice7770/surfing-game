@@ -3,7 +3,8 @@
 *The builder (Claude Opus 5.6), 23 December 2026. Beside the [plan](2026-12-21-canyon-foam-engine.md) and
 [the notes](../../research/foam-engine/README.md). Built the same day, steps 1 and 2 below; what was built and measured is
 in the notes. It differs from this proposal in one thing: the head is one unbroken sheet along the crest, not 4 m pieces with torn
-ends, because separate pieces showed as a row of even fingers.*
+ends, because separate pieces showed as a row of even fingers.
+Part 2b, the same night, replaced the rays below by an outline that follows the slice's own folds.*
 
 **The goal (plan Q19, Q29 step 2):** one stretch of crest in the game with a white head that rolls over and folds under
 itself, on the moving wave, driven by part 1's sections. The test piece is part 1's: x −155.5 to −146.5, steps 142 to 846.
