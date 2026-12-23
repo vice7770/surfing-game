@@ -93,6 +93,8 @@ export interface HandPlace {
   late: number;
   /** How far the hand is in the water, 0 to 1: the fingers trail and hang. */
   touch: number;
+  /** The fingers stay together as a swing ends (a paddler's). */
+  together?: boolean;
   /** The deck under the hand: its normal, the wrist's height over it, m, and how much of the hand is over it, 0 to 1. */
   deck?: { up: Vector3; high: number; over: number };
 }
@@ -205,8 +207,9 @@ export class SurferHand {
     drop = limited(drop, drop > 0 ? HAND_LIMITS.palm : HAND_LIMITS.back);
     let side = Math.asin(Math.max(-1, Math.min(1, -M.dot(T)))) / DEG;
     side = limited(side, side > 0 ? HAND_LIMITS.little : HAND_LIMITS.thumb);
-    let curl = Math.max(0, pose.curl + END.curl * this.arrives);
-    let open = Math.min(1, pose.open + END.open * this.arrives);
+    const arrives = place.together ? 0 : this.arrives;
+    let curl = Math.max(0, pose.curl + END.curl * arrives);
+    let open = Math.min(1, pose.open + END.open * arrives);
     open += (1 - open) * 0.8 * place.touch;
     const flat = place.deck && place.deck.over > 0 ? this.offDeck(place.deck, F, drop, side) - drop : 0;
     const most = this.step < 0 ? Infinity : WRIST * this.step;
