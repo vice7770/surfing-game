@@ -8771,8 +8771,8 @@ const STALL_WIDTH = 2 * Math.PI / 180;
 
 const PROFILE_DRAG = .012;
 const SPAN_EFFICIENCY = .8;
-const POST_STALL_LIFT = .35;
-const POST_STALL_DRAG = 1.3;
+const POST_STALL_LIFT = 0.525000;
+const POST_STALL_DRAG = 1.950000;
 
 function liftSlope(aspectRatio) {
 	return 2 * Math.PI * aspectRatio / (2 + Math.sqrt(aspectRatio * aspectRatio + 4));
@@ -8925,7 +8925,7 @@ const zeroes = () => {
 
 const parts = new Float64Array(COUNT$1 * MAX);
 
-const whole$1 = new Float64Array(MAX);
+const whole = new Float64Array(MAX);
 
 const lu = /* @__PURE__ */ new Float64Array(81);
 const pivots = new Int32Array(MAX);
@@ -9164,7 +9164,7 @@ const bankLedger = {
 	solve(system, rhs, n, length, rx, ry, rz, banking, tx = 0, ty = 0, tz = 0, nx = 0, ny = 0, nz = 0) {
 		order$2 = n;
 		for (let i = 0; i < n * n; i += 1) lu[i] = system[i];
-		for (let i = 0; i < n; i += 1) whole$1[i] = rhs[i];
+		for (let i = 0; i < n; i += 1) whole[i] = rhs[i];
 		if (!factor(lu, n)) {
 			this.singular += 1;
 			factored = false;
@@ -9178,20 +9178,20 @@ const bankLedger = {
 			const off = Math.abs(sum - rhs[row]);
 			if (off > this.split) this.split = off;
 		}
-		substitute(lu, n, whole$1, 0, total);
+		substitute(lu, n, whole, 0, total);
 		const pitched = this.pitch;
 		const px = pitchAxis[0];
 		const py = pitchAxis[1];
 		const pz = pitchAxis[2];
 		if (pitched) {
-			this.pitchMomentTotal += whole$1[3] * px + whole$1[4] * py + whole$1[5] * pz;
+			this.pitchMomentTotal += whole[3] * px + whole[4] * py + whole[5] * pz;
 			this.pitchAccelTotal += total[3] * px + total[4] * py + total[5] * pz;
 		}
 		let sumPitch = 0;
 		let sumPitchMoment = 0;
-		this.boardMomentTotal += whole$1[3] * rx + whole$1[4] * ry + whole$1[5] * rz;
+		this.boardMomentTotal += whole[3] * rx + whole[4] * ry + whole[5] * rz;
 		if (banking && n > 7) {
-			const mWhole = whole$1[7] * length;
+			const mWhole = whole[7] * length;
 			const mDiagonal = system[7 * n + 7] * total[7] * length;
 			let mCross = 0;
 			for (let j = 0; j < n; j += 1) if (j !== 7) mCross += system[7 * n + j] * total[j];
@@ -9247,11 +9247,11 @@ const bankLedger = {
 		if (pitched) {
 			const offPitch = Math.abs(sumPitch - (total[3] * px + total[4] * py + total[5] * pz));
 			if (offPitch > this.pitchClosure) this.pitchClosure = offPitch;
-			const offMoment = Math.abs(sumPitchMoment - (whole$1[3] * px + whole$1[4] * py + whole$1[5] * pz));
+			const offMoment = Math.abs(sumPitchMoment - (whole[3] * px + whole[4] * py + whole[5] * pz));
 			if (offMoment > this.pitchSplit) this.pitchSplit = offMoment;
 		}
 		if (banking && n > 7) {
-			const offM = Math.abs(sumMoment - whole$1[7] * length);
+			const offM = Math.abs(sumMoment - whole[7] * length);
 			if (offM > this.momentSplit) this.momentSplit = offM;
 		}
 		if (!banking) {
@@ -33654,6 +33654,13 @@ const ANKLE_DAMP = 80;
 const LEGS = 1600;
 const LEGS_DAMP = 160;
 
+const COIL = 300;
+const COIL_DAMP = 30;
+const COIL_LAG = .05;
+const COIL_GRIP = .9 * .315;
+const COIL_STOP = 2e3;
+const COIL_STOP_DAMP = 50;
+
 const REACH = .31;
 
 const DECK = .07;
@@ -33668,7 +33675,7 @@ function stripFor(shape, own) {
 	return one;
 }
 
-let shown;
+let shown$1;
 let body;
 function compressed(options) {
 	if (body) return body;
@@ -33691,7 +33698,7 @@ function compressed(options) {
 		steer: 0,
 		compress: n > 6 ? 1 : 0
 	});
-	shown = session;
+	shown$1 = session;
 	const at = new Vector3(), local = new Vector3();
 	const drawn = RIDER_PARTS.map((_, i) => session.board.toLocal(session.renderPoint(i, at), new Vector3()));
 	session.renderPoint = (i, out) => session.board.toWorld(drawn[i], out);
@@ -33759,15 +33766,17 @@ var StiffRide = class {
 			this.side = spec.side;
 		}
 		const whole = compressed(options);
+		const all = whole.reduce((s, p) => s + p.mass, 0), mid = whole.reduce((s, p) => s + p.mass * p.point.z, 0) / all, near = spec.coil ? Math.sqrt(spec.coil.lower / whole.reduce((s, p) => s + p.mass * (p.point.z - mid) ** 2, 0)) : 1;
 		const load = spec.stand === "force" || spec.stand === "feet" ? whole.map((p) => ({
 			mass: p.mass,
 			point: {
-				...p.point,
-				y: DECK
+				x: p.point.x,
+				y: DECK,
+				z: spec.coil ? mid + near * (p.point.z - mid) : p.point.z
 			}
 		})) : whole;
 		this.tall = whole.reduce((s, p) => s + p.mass * p.point.y, 0) / whole.reduce((s, p) => s + p.mass, 0) - DECK;
-		this.session = shown;
+		this.session = shown$1;
 		this.weight = load.reduce((s, p) => s + p.mass, 0);
 		this.middle = load.reduce((s, p) => s.add(new Vector3(p.point.x, p.point.y, p.point.z).multiplyScalar(p.mass / this.weight)), new Vector3());
 		const session = new RideSession({
@@ -33830,6 +33839,12 @@ var StiffRide = class {
 		throw: 0
 	};
 
+	coil = 0;
+	upperSpin = NaN;
+	coilAsked = 0;
+	thrown = false;
+	coilPush = 0;
+
 	show() {
 		const { board } = this.session;
 		board.place(this.board.position.clone(), this.board.orientation.clone(), this.board.velocity.clone(), this.board.angularVelocity.clone());
@@ -33885,9 +33900,25 @@ var StiffRide = class {
 			this.turn.addScaledVector(this.up, throws);
 			this.gave.throw += throws * h;
 		}
+		if (this.spec.coil) this.twistHips(h, push);
 		const inverse = inner, l = this.at.set(this.turn.dot(this.left), this.turn.dot(this.up), this.turn.dot(this.nose));
 		const dx = inverse[0] * l.x + inverse[1] * l.y + inverse[2] * l.z, dy = inverse[3] * l.x + inverse[4] * l.y + inverse[5] * l.z, dz = inverse[6] * l.x + inverse[7] * l.y + inverse[8] * l.z;
 		w.addScaledVector(this.left, h * dx).addScaledVector(this.up, h * dy).addScaledVector(this.nose, h * dz);
+	}
+
+	twistHips(h, push) {
+		const { board } = this, P = this.spec.two, C = this.spec.coil, w = board.angularVelocity, way = -this.side, spin = w.dot(this.up);
+		if (!Number.isFinite(this.upperSpin)) this.upperSpin = spin;
+		if (this.stage >= 1 && this.high >= (P.coilHigh ?? 2)) this.thrown = true;
+		const goal = Math.max(-C.range, Math.min(C.range, this.thrown ? P.coil2 ?? 0 : this.stage >= 2 ? P.coil1 ?? 0 : P.coil0 ?? 0));
+		this.coilAsked += (goal - this.coilAsked) * (1 - Math.exp(-h / COIL_LAG));
+		const rate = way * (this.upperSpin - spin), most = Math.min(C.torque, COIL_GRIP * push), past = Math.max(0, Math.abs(this.coil) - C.range) * Math.sign(this.coil);
+		let on = Math.max(-most, Math.min(most, COIL * (this.coilAsked - this.coil) / DEG$1 - COIL_DAMP * rate));
+		if (past) on = Math.max(-.28350000000000003 * push, Math.min(COIL_GRIP * push, on - COIL_STOP * past / DEG$1 - COIL_STOP_DAMP * rate));
+		this.coilPush = on;
+		this.turn.addScaledVector(this.up, -way * on).addScaledVector(this.at.crossVectors(w, this.up), -C.upper * this.upperSpin);
+		this.upperSpin += way * on * h / C.upper;
+		this.coil += rate * h * DEG$1;
 	}
 	step() {
 		this.n += 1;
@@ -33968,7 +33999,7 @@ const config = surfZoneConfigFor(physicalSettingsFor("canyon", {
 const options = {};
 for (const key of RIDER_KEYS) if (config[key] !== void 0) options[key] = config[key];
 const nose = new Vector3();
-const up$1 = new Vector3();
+const up = new Vector3();
 const middle = new Vector3();
 const w = createWaterSample();
 const wave = await recordedWave();
@@ -33987,7 +34018,7 @@ function ride(spec, seconds, keep, clean) {
 		const c = board.position, v = board.velocityAt(c, middle).clone();
 		water.sampleAt(c.x, c.y, c.z, w);
 		nose.set(0, 0, 1).applyQuaternion(board.orientation);
-		up$1.set(0, 1, 0).applyQuaternion(board.orientation);
+		up.set(0, 1, 0).applyQuaternion(board.orientation);
 		const N = Math.max(.05, w.normalY), deep = (w.surfaceY - c.y) / N;
 		const row = {
 			t: run.time,
@@ -34008,7 +34039,7 @@ function ride(spec, seconds, keep, clean) {
 			vw: Math.hypot(v.x - w.flowX, v.y - w.flowY, v.z - w.flowZ),
 			roll: run.roll,
 			asked: run.asked,
-			square: up$1.x * w.normalX + up$1.y * w.normalY + up$1.z * w.normalZ,
+			square: up.x * w.normalX + up.y * w.normalY + up.z * w.normalZ,
 			deep,
 			wet: board.wettedArea,
 			load: run.load,
@@ -34019,6 +34050,10 @@ function ride(spec, seconds, keep, clean) {
 			stage: run.stage,
 			under: 0,
 			slip: 0,
+			skid: 0,
+			spin: board.angularVelocity.dot(up) * DEG,
+			coil: run.coil,
+			hips: run.coilPush,
 			legs: 0,
 			body: [
 				0,
@@ -34027,11 +34062,14 @@ function ride(spec, seconds, keep, clean) {
 			],
 			tall: face.highAt?.(c.x) ?? face.height
 		};
+		moves.set(v.x - w.flowX, v.y - w.flowY, v.z - w.flowZ);
+		sideways.crossVectors(up, nose);
+		if (row.vw > 1) row.skid = Math.atan2(Math.abs(moves.dot(sideways)), moves.dot(nose)) * DEG;
 		board.toWorld(TAIL, tail);
 		board.velocityAt(tail, moves);
 		water.sampleAt(tail.x, tail.y, tail.z, w);
 		moves.set(moves.x - w.flowX, moves.y - w.flowY, moves.z - w.flowZ);
-		row.slip = Math.atan2(Math.abs(moves.dot(sideways.crossVectors(up$1, nose))), moves.dot(nose)) * DEG;
+		row.slip = Math.atan2(Math.abs(moves.dot(sideways.crossVectors(up, nose))), moves.dot(nose)) * DEG;
 		if (!Number.isFinite(row.slip)) row.slip = 0;
 		middle.copy(run.body);
 		water.sampleAt(middle.x, middle.y, middle.z, w);
@@ -34134,13 +34172,28 @@ function ride(spec, seconds, keep, clean) {
 	const carried = at >= 0 ? rows.filter((o) => o.t >= .3 && o.t <= best.t + Math.min(1, Number.isFinite(passes) ? passes : 1)).reduce((a, o) => !a || o.legs > a.legs ? o : a, void 0) : void 0, heavy = carried?.legs ?? 0, deck = at >= 0 ? rows.filter((o) => o.t >= .3 && o.t <= best.t + .5).reduce((m, o) => Math.max(m, o.load), 0) : 0, bears = clean?.legs ? 1 / (1 + (Math.max(0, heavy - clean.legs) / .4) ** 2) : 1;
 	const up2 = foot && at >= 0 ? rows.filter((o) => o.t >= foot.t && o.t <= best.t - .15) : [], fore = up2.length ? up2.filter((o) => o.slip <= 30).length / up2.length : 0, goes = up2.length ? up2.reduce((a, o) => a + Math.max(0, Math.min(1, (o.slip - 20) / 70)), 0) / up2.length : 1;
 	const climbed = foot && at >= 0 ? rows.filter((o) => o.t >= foot.t && o.t <= best.t) : [], held = climbed.reduce((t, o) => o.slip <= 30 ? o.t : t, foot?.t ?? 0), lets = best ? best.t - held : 0, before = at >= 9 ? rows[at - 9].pitch : NaN, light = climbed.reduce((m, o) => Math.min(m, o.load), 9);
+	const peak = climbed.reduce((a, o) => good(o) && (!a || o.pitch > a.pitch) ? o : a, void 0), k0 = peak ? rows.indexOf(peak) : -1, way = peak ? climbed.filter((o) => o.t <= peak.t) : [], then = peak ? rows.slice(k0 + 1).filter((o) => o.t <= peak.t + .6001) : [];
+	const clip = peak ? {
+		t: peak.t,
+		nose: peak.pitch,
+		high: peak.high,
+		stand: way.reduce((m, o) => o.high <= .75 ? Math.max(m, o.pitch) : m, -90),
+		skid: way.reduce((m, o) => Math.max(m, o.skid), 0),
+		round: then.reduce((m, o) => Math.max(m, angle(peak.n, o.n)), 0),
+		turns: Math.abs(then.reduce((a, o) => a + o.spin * STEP, 0)),
+		white: pass ? pass.t - peak.t : null,
+		down: pass ? pass.pitch : null
+	} : null;
 	const real = clean?.climb ? (.1 + .9 * (1 - goes)) * (.2 + .8 * Math.max(0, Math.min(1, (.65 - (foot?.high ?? 1)) / .4))) : 1;
 	const front = Number.isFinite(passes) ? passes * (nosePass < 0 ? 1 : .5) : clean && rode < clean.for - .03 ? rode / 2 : rode;
 	const turn = Math.min(1, half / 120) / 2 + (down <= .7 ? .5 : Number.isFinite(down) ? .25 : 0) + (sixty <= .7 ? 1 : Number.isFinite(sixty) ? .4 : 0), stay = clean ? 2 * Math.min(1, front / .6) + 2 * Math.min(clean.for, clear) / clean.for : 0;
 	const swift = Math.min(1, half / 120) / 2 + (down <= .35 ? .5 : Number.isFinite(down) ? .25 : 0) + (forty <= .45 ? 1 : forty <= .7 ? .7 : Number.isFinite(forty) ? .4 : 0), below = pass ? Math.max(0, Math.min(1, pass.d / 1.5)) : clean && rode >= clean.for - .03 ? 1 : 0;
 	const cleanly = near > .4 ? near * (clean?.before ? swift + 2 * Math.min(1, front / .7) + below : turn + stay) * (low < .1 ? .85 : 1) * (1 - .3 * past) * bears * real : 0;
 	const sum = clean ? 2 * near * (clean.climb ? real * bears : 1) + (low < -.1 ? .5 : 1) * cleanly : 2 * near + (low < -.1 ? .5 : 1) * (near > .5 ? near * (Math.min(1, half / 120) + (Number.isFinite(down) ? Math.max(0, 1 - down / 1.5) + after : 0)) : 0);
-	const score = Number.isFinite(sum) ? sum : 0;
+	const wound = rows.filter((o) => !best || o.t <= best.t + 1).reduce((m, o) => Math.max(m, Math.abs(o.coil)), 0), part = (x) => .1 + .9 * Math.max(0, Math.min(1, x));
+	const as = clip ? part(.7 * Math.min(45, clip.stand) / 45 + .3 * Math.max(0, Math.min(1, (clip.stand - 45) / 20))) * part((110 - clip.skid) / 70) * part(.7 * Math.min(120, clip.round) / 120 + .3 * Math.max(0, (clip.round - 120) / 60)) * part(front / .7) : 0;
+	const clips = .2 * near + 10 * as * (.5 + .5 * Math.min(1, (clip?.high ?? 0) / .7)) * real * bears * (low < -.1 ? .5 : 1) * (1 - .3 * past) / (1 + Math.max(0, wound - 55) / 10);
+	const total = clean?.clip ? clips : sum, score = Number.isFinite(total) ? total : 0;
 	return {
 		spec,
 		...wave ? {
@@ -34178,6 +34231,8 @@ function ride(spec, seconds, keep, clean) {
 		lets: r(lets),
 		nose15: Number.isFinite(before) ? r(before, 0) : null,
 		light: climbed.length ? r(light) : null,
+		wound: r(wound, 0),
+		clip: clip && Object.fromEntries(Object.entries(clip).map(([k, v]) => [k, v === null ? null : r(v, k === "t" || k === "high" || k === "white" ? 2 : 0)])),
 		...keep ? { rows } : {}
 	};
 }
@@ -34237,6 +34292,12 @@ if (process.env.PLAN) {
 	const plan = JSON.parse(readFileSync(process.env.PLAN, "utf8")), [part, of] = (process.env.PART ?? "0/1").split("/").map(Number), OUT = process.env.OUT, R = plan.search;
 	writeFileSync(OUT, `${JSON.stringify({ plan })}\n`);
 	if (plan.one) appendFileSync(OUT, `${JSON.stringify(ride(plan.one, plan.seconds, true))}\n`);
+	else if (plan.again) for (const f of plan.again) readFileSync(f, "utf8").trim().split("\n").map((l) => JSON.parse(l)).filter((o) => o.spec).forEach((o, n) => {
+		if (n % of === part) appendFileSync(OUT, `${JSON.stringify({
+			round: o.round,
+			...ride(o.spec, plan.seconds, false, plan.clean)
+		})}\n`);
+	});
 	else R.sets.forEach(({ ranges, ...set }, n) => {
 		if (n % of !== part) return;
 		const range = (k) => ranges?.[k] ?? R[k];
@@ -34421,12 +34482,19 @@ const hours = Number(env.HOURS ?? 1.5);
 const legs = Number(env.LEGS ?? 2.1);
 if (!station) throw new Error(`no such STATION: ${name}; there are ${Object.keys(STATIONS).join(", ")}`);
 if (!OUT) throw new Error("OUT names the file to write");
+const hips = env.HIPS !== "off" && env.SURFER !== "deck";
 const base = {
 	shape: "round",
 	side: 1,
 	strip: station.strip,
 	room: .13,
-	stand: env.SURFER === "deck" ? "deck" : "feet"
+	stand: env.SURFER === "deck" ? "deck" : "feet",
+	...hips ? { coil: {
+		lower: 1.24,
+		upper: 1.96,
+		torque: 100,
+		range: 50
+	} } : {}
 };
 const clean = {
 	from: 3,
@@ -34434,7 +34502,8 @@ const clean = {
 	nose: 75,
 	before: true,
 	legs,
-	climb: true
+	climb: true,
+	clip: true
 };
 const START = {
 	speed: station.speed,
@@ -34457,7 +34526,13 @@ const TWO = {
 	trim3: [-10, 35],
 	low: [.05, .9],
 	roll4: [0, 55],
-	run: [40, 100]
+	run: [40, 100],
+	...hips ? {
+		coil0: [-50, 50],
+		coil1: [-50, 50],
+		coil2: [-50, 50],
+		coilHigh: [.2, 1]
+	} : {}
 };
 const keys = [...Object.keys(START), ...Object.keys(TWO)];
 const bound = keys.map((k) => START[k] ?? TWO[k]);
@@ -34476,39 +34551,47 @@ const next = () => {
 	state = Math.imul(state, 1664525) + 1013904223 >>> 0;
 	return state / 4294967296;
 };
-const real = (o) => !!o.best && !!o.foot && o.foot.high <= .25 && o.fore >= .8;
-const up = (o, nose) => real(o) && o.best.high >= .7 && o.best.nose >= nose;
+const real = (o) => !!o.best && !!o.foot && o.foot.high <= .25 && o.fore >= .8 && o.heavy <= legs && o.wound <= 55;
 
-const whole = (o, nose) => up(o, nose) && o.passes !== null && o.passes >= .6 && o.nosePass < 0;
-const NOSES = [
-	45,
-	50,
-	55,
-	60,
-	65,
-	70
+const stand = (o) => !!o.clip && o.clip.stand >= 45;
+const goes = (o) => !!o.clip && o.clip.skid <= 45;
+const round = (o) => !!o.clip && o.clip.round >= 120;
+const front = (o) => !!o.clip && o.clip.white !== null && o.clip.white >= .6 && o.clip.down < 0 && o.low >= 0;
+const NAMES = [
+	"real",
+	"stand",
+	"goes",
+	"round",
+	"front",
+	"stand+goes",
+	"stand+goes+round",
+	"stand+goes+front",
+	"clips",
+	"nose55",
+	"nose65"
 ];
-const none = () => ({
-	rides: 0,
-	real: 0,
-	high: 0,
-	up: NOSES.map(() => 0),
-	whole: NOSES.map(() => 0),
-	held: NOSES.map(() => 0)
-});
+const none = () => Object.fromEntries(["rides", ...NAMES].map((k) => [k, 0]));
 const all = none();
 const count = (c, o) => {
 	c.rides += 1;
-	if (!real(o)) return;
-	c.real += 1;
-	if (o.best.high >= .7) c.high += 1;
-	NOSES.forEach((n, i) => {
-		if (up(o, n)) c.up[i] += 1;
-		if (whole(o, n)) {
-			c.whole[i] += 1;
-			if (o.heavy <= legs && o.low >= 0) c.held[i] += 1;
-		}
+	if (!real(o)) return false;
+	const a = stand(o), b = goes(o), d = round(o), e = front(o), hit = [
+		true,
+		a,
+		b,
+		d,
+		e,
+		a && b,
+		a && b && d,
+		a && b && e,
+		a && b && d && e,
+		o.best.high >= .7 && o.best.nose >= 55,
+		o.best.high >= .7 && o.best.nose >= 65
+	];
+	NAMES.forEach((k, i) => {
+		if (hit[i]) c[k] += 1;
 	});
+	return hit[8];
 };
 const began = Date.now();
 const left = () => hours * 36e5 - (Date.now() - began);
@@ -34519,28 +34602,31 @@ writeFileSync(OUT, `${JSON.stringify({ job: {
 	hours,
 	legs,
 	surfer: base.stand,
-	strip: station.strip,
-	noses: NOSES
+	hips,
+	strip: station.strip
 } })}\n`);
 
 const kept = [];
+let shown = 0;
 const far = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
 for (let cycle = 0; left() > 0; cycle += 1) {
 	const c = none(), again = cycle % 4 === 3;
 	let best = [];
-	const go = (x, round) => {
+	const go = (x, turn) => {
 		const o = {
 			cycle,
-			round,
+			turn,
 			...ride(specOf(x), 4, false, clean)
-		};
-		count(c, o);
+		}, hit = count(c, o);
 		count(all, o);
 		best.push({
 			x,
 			o
 		});
-		if (whole(o, 55) && next() < .1) write(o);
+		if (shown < 300 && (hit ? next() < .2 : real(o) && stand(o) && goes(o) && front(o) && next() < .02)) {
+			shown += 1;
+			write(o);
+		}
 	};
 	if (again) for (const k of kept) best.push(k);
 	else for (let n = 0; n < 1200 && left() > 0; n += 1) go(keys.map(() => next()), 0);
