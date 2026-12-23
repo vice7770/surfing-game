@@ -63,7 +63,7 @@ The wave is equally steep all along its crest. The clip's is steep in a strip a 
 
 **B. The board with a surfer who can't fall** (`src/dev/stiffRide.ts`, `scripts/vertical-turn-stiff.ts`; a test and never a cure). The body is a stiff load of 73 kg in Compress, square to the deck; an outside hand rolls the pair to the angle asked and the weight moves between the feet along the board.
 
-- The board does it. In the search `b4` (2,190 rides) the nose passes 60 degrees in the upper half with the board on the water in 550. In 372 of those it points down the face again within 0.6 s, in 298 with the deck never pulling on the feet: 111 degrees of swing in half a second (median; 80 to 128 from the tenth to the ninetieth of a hundred). 19 of the 298 ride on for 0.75 s or more; most run into the foam, which the search didn't mind.
+- The board does it. In the search `b4` (2,190 rides) the nose passes 60 degrees in the upper half with the board on the water in 550. In 372 of those it points down the face again within 0.6 s, in 298 with the deck hardly pulling on the feet (up to 0.09 body weights): 111 degrees of swing in half a second (median; 80 to 128 from the tenth to the ninetieth of a hundred), and 19 ride on for 0.75 s or more. **With no pull at all it is 186 of the 372** (110 degrees, 18 ride on), or 198 with the 12 that take longer than 0.6 s (107 degrees, 18 ride on). Most run into the foam, which the search didn't mind. (Corrected on 2026-12-23: the 298 stood here as "never pulling". The coordinator found it.)
 - Held to the feet's reach across the board (13 cm, `b2`, 2,280 rides) the nose still goes to 78 to 87 degrees, 940 times past 60, but none rides on after the turn: at the lip the weight on the feet goes to nothing and there is nothing left to roll the board with. The free hand went past the feet's edge for a quarter of the climb and the turn (median; at the least a tenth), and as far as 0.5 to 1.7 m.
 - A body that always stands in line with the push it feels (`stand: 'force'`, feet's reach, `b5`, 2,190 rides) passes 60 degrees 342 times and never comes down the front. Whether that is the rule or the search is open.
 - The way there: 7 to 11 m/s at the foot, the board rolled 22 to 43 degrees. In the two rides traced, the water of 45 degrees is met with the nose 90 to 92 degrees round (along the wave), the board is rolled flat in about 0.15 s, and the nose goes from 15 or 20 to 65 degrees in about 0.3 s, with 1.9 going to 0.6 body weights on the feet.
@@ -100,6 +100,75 @@ Trials put on the game's surfer from outside (`src/dev/knowWall.ts`), one at a t
 | 1.3 m (Medium) | 1.4 | 5.5 | knows the wall (`c4c`) | 340 | 2 / 0 | 55 |
 
 On the strip of this study with the tight bend in its middle (`bend`, tightest radius about 1 m at the foam) the surfer who knows the wall passes 60 degrees once in 2,270 rides (`k3`, `m1`, `m5`, `n1`). So the surfer needs an even bend of about 2 m or more; 1.4 m gives 55 degrees at the most. Height and radius were not changed apart.
+
+## The light moment at the lip: what turns the board, and can the surfer do it?
+
+`scripts/vertical-turn-lip.ts` rides the 198 clean rides of `b4` once more (no pull on the deck at all; the strip, 80 degrees at the foam, 6 m/s along the crest) and books every turning effort on the pair by where it comes from. "Light" is the longest stretch with under 0.3 body weights on the feet, along the deck's up, from 0.3 s before to 0.8 s after the highest nose: 179 of the 198 have one, 0.28 s long (median; 0.13 to 0.38), 0.07 body weights at the least. Three numbers with strokes are the tenth, the fiftieth and the ninetieth of a hundred.
+
+### 1. Measured on the stiff surfer
+
+**Who moves the nose**, in degrees of its way (what each has given to the pair's spin since the start of the stretch, put through the pair's own inertia; the parts add up to the whole within 3 %; means, because medians don't add up):
+
+| | half a second from the highest nose (198) | in the light stretch (179) |
+| --- | --- | --- |
+| the whole way of the nose | 111 | 71 |
+| turning already when it starts | 25 | 43 |
+| the fins | **86** | 31 |
+| the hull (weight of water, planing, friction) | 8 | 5 |
+| water that has to be moved along with the board | -30 | -11 |
+| the outside hand, rolling | 32 | 7 |
+| the weight moved along the board (inside the feet's reach) | -13 | -4 |
+| the outside hand, as a throw of the shoulders | 4 | 2 |
+
+So the water turns the board, and what turns already. **The fins aren't dry**: 0.73 / 0.92 / 1 of them is in the water in the light stretch. At the highest nose the board lies across its own way through the water, 70 / 82 / 93 degrees in the deck's plane at 3.9 m/s. The tail holds, the board comes round toward its way like a weathervane (13 degrees from it after half a second), and the way itself turns down the face, 42 / 47 / 58 degrees in that half second.
+
+**What the hand gave** about the board's length (roll), + the way it rolls out of the climb:
+
+| | 0.3 s before | in the light | 0.4 s after |
+| --- | --- | --- | --- |
+| push given, N m s | -10 / 46 / 64 | 2 / 35 / 64 | -46 / 8 / 72 |
+| the most, N m | 183 / 399 / 850 | 255 / 395 / 1,072 | 266 / 980 / 1,133 |
+| for how long past the feet's reach (13 cm), s | 0.17 / 0.25 / 0.3 | 0.13 / 0.27 / 0.37 | 0.17 / 0.28 / 0.4 |
+| load on the feet, body weights | 0.71 / 1.03 / 1.19 | 0.11 / 0.15 / 0.23 | 0.49 / 0.70 / 0.88 |
+
+Feet kept on the deck could give 4 N m s in the light, not 35. About the deck's up the hand gave nothing in the light in most rides (median 0; 6 N m s at the ninetieth), and along the board it stayed inside the feet's reach.
+
+**What the hand is for.** The same rides with the hand changed from a moment on:
+
+| | nose's swing in half a second | points down within 0.6 s | rides on 0.75 s |
+| --- | --- | --- | --- |
+| as it was (198) | 107 | 186 | 18 |
+| held to the feet's 13 cm from 0.3 s before the highest nose | 45 | 50 | 0 |
+| held to the feet's 13 cm from the highest nose | 59 | 66 | 0 |
+| *as it was, the 179 with a light stretch* | 110 | 172 | 10 |
+| held to the feet's 13 cm from the light on | 72 | 129 | 3 |
+| gone altogether from the light on | 69 | 138 | 2 |
+| the hand stays, the fins are gone from the light on | 79 | 120 | 20 |
+
+It is needed most before the light moment, and then to keep a stiff body from falling with the board. In the last 0.1 s before the light the push on the body comes from 46 / 52 / 59 degrees beside the deck's up. Feet 13 cm wide of the middle hold a body of this height to about 13 degrees, and a grip of 0.9 to 42. **No surfer can stand the way the stiff one does there.** They have to be in line with that push, with the board tilted under them.
+
+### 2. The body's own means, worked out on paper
+
+The masses, ranges and torques are today's surfer's. In Compress with the arms out the upper body has 2.83 kg m2 about the deck's up, the legs and the board 1.69. The hips give 100 N m and the twist goes 50 degrees each way. Light feet pass on 203 N m for each body weight on them: 30 N m at 0.15.
+
+- **What is asked.** 107 degrees in half a second for all of it is 17 N m s.
+- **A twist inside the light moment only.** Body and board turn against each other: a twist of 100 degrees turns the board 62, but through 30 N m it takes half a second. In 0.28 s the board gets 20 degrees, and it swings back when the shoulders do. Not enough.
+- **The shoulders thrown before it, while the feet still carry half the weight or more** (what the clip shows). The water holds the board against the throw, so the turning comes from the water and is kept. 0.2 s at 100 N m gives 20 N m s, with the shoulders 40 degrees round. When the feet go light the board catches up, in about 0.25 s at 30 N m, and everything turns at about 250 degrees a second: 95 degrees in the half second. 0.25 s gives 109. The clip's shoulders, 110 degrees in 0.28 s, need 19 N m s and 70 N m, and the board follows there about 0.25 s later too. **Enough, with nothing to spare.** The tail has to hold about 220 N sideways for that time. Three such fins can give about 490 N at the 5.8 m/s of 0.3 s before the highest nose, but only about 220 N at the 3.9 m/s of the highest nose (both for a lift figure of 1), and in the stiff rides they carried 80 N (all) to 200 N (those to the surfer's right). So the throw has to start early, while the board still runs.
+- **What stops it:** the fins, once the board is in line with its way down the face and the feet carry weight again (0.70 body weights pass on 140 N m, which stops 20 N m s in about 0.15 s).
+- **Keeping the body over the board.** From just before the light to just after it the direction of the push goes round only 7 / 20 / 38 degrees, in 0.38 s. That is about 5 N m s for the body alone, and feet with 0.15 on them give 4 across and 9 along the board. The arms and trunk swung sideways (10 kg m2, 200 N m, 69 degrees) can lend 11 N m s for 0.28 s with 18 degrees of swing. So the light moment itself can be stood, by a surfer who comes into it in line with the push.
+
+**Why the thrown trunk swung back on the 20 degree face** (`claude/back-foot` 635a2a962, `recorded-sea/measured/README.md`, section 32: the nose 37 to 65 degrees round and back at 25 to 30 after a second). The hips pushed the trunk against the turn first and then into it, 100 N m each way: the two take each other away, and nothing is left but what the water took. The fins held all the time and drew the nose back to the board's way, which had hardly turned. That is my reading; that study didn't measure the way of the board separately.
+**The lip changes two things.** The way itself turns down the face, about 50 degrees in half a second, so the fins draw the nose on with the turn and not back. And the board's hold on the water comes first and goes after, so a throw INTO the turn, just before the light, is kept. It doesn't change the first point: a throw against the turn, or one begun when the feet are light already, gives nothing.
+
+### 3. The legs, worked out on paper
+
+- Light feet can't pull the board up: nothing ties them to it. The wall pushes the board up and the legs yield. So the knees come to the chest because the surfer goes into the lip on longer legs and lets them fold. Our surfer rides the climb in Compress, and has 0.15 m left to fold (0.55 m to 0.40 m from the feet to the body's middle); from standing tall it is 0.44 m.
+- Folding doesn't quicken the turn about the deck's up (2.8 kg m2 tall, 3.2 in Compress, 3.3 in the deepest tuck). It makes falling over quicker: 8.7, 4.6 and 3.1 kg m2 about the board's length.
+- A push of 0.1 body weights more during the light moment gives 20 N m more grip and 9 N m more across the board, and lifts the body 4 cm. So: yield before the light, push a little in it, and take the landing on legs that still have room.
+
+### Not known yet
+
+Whether a surfer can come into the light moment in line with the push and with the board tilted under them that far: the search with the body in line (`b5`) never came round, with all its weight at the deck (so nothing that stores a roll) and a throw from outside of at most 100 N m that began with the turn back. That is what the trial has to show.
 
 ## Step 2, D: what would have to change, most important first
 

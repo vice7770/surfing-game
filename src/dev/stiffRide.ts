@@ -23,6 +23,8 @@ export interface StiffSpec { shape: 'bend' | 'round'; along: number; side: 1 | -
   room?: number;
   /** `deck` (or none): the body stays square to the deck, one stiff piece with it. `force`: the body always stands in line with the push its feet feel, so it never tips the board: its weight works at the deck. */
   stand?: 'deck' | 'force';
+  /** From this time on, s, the hand is held to other limits: the roll's reach across the board and the weight's along it, m (0: it lets go). */
+  after?: { from: number; room?: number; reach?: number };
   ahead: number; speed: number; heading: number; two: StiffPlan }
 const STEP = 1 / 60, DEG = 180 / Math.PI, G = 9.81, MASSES = [20, 23, 5, 5, 5, 7.5, 7.5];
 /** How fast the hand may roll the board, deg/s, how quickly it closes a miss, 1/s, and how hard it holds the rate, 1/s. */
@@ -106,6 +108,8 @@ export class StiffRide {
   /** How far along the board the weight works from the body's middle, m, and how far across it the hand's roll would need it. */
   place = 0; across = 0;
   private throwAt = -1; private trimAsked = 0;
+  /** What the hand has given so far about the nose's line, about the board's left and, as the shoulders' throw, about the board's up, N m s. */
+  readonly gave = { roll: 0, nod: 0, throw: 0 };
 
   /** Puts the drawn surfer's board where this one is. */
   private show(): void {
@@ -132,13 +136,15 @@ export class StiffRide {
     const push = Math.max(0, this.load) * this.weight * G;
     const inner = (board as unknown as { bodyInverseInertia: number[] }).bodyInverseInertia, hold = (1 - Math.exp(-HOLD * h)) / h;
     let torque = ((want - rolls) * hold) / inner[8];
-    if (this.spec.room !== undefined) torque = Math.max(-this.spec.room * push, Math.min(this.spec.room * push, torque));
+    const late = this.spec.after && this.time >= this.spec.after.from ? this.spec.after : undefined, room = late?.room ?? this.spec.room;
+    if (room !== undefined) torque = Math.max(-room * push, Math.min(room * push, torque));
     if (push > 0.2 * this.weight * G) this.across += (-this.side * torque / push - this.across) * (1 - Math.exp(-h / 0.02));
     const trim = Math.asin(Math.max(-1, Math.min(1, this.nose.dot(this.N)))) * DEG, dips = w.dot(this.left);
-    const nod = ((CLOSE * (trim - this.trimAsked) / DEG - dips) * hold) / inner[0], most2 = REACH * push, set = Math.max(-most2, Math.min(most2, nod));
+    const nod = ((CLOSE * (trim - this.trimAsked) / DEG - dips) * hold) / inner[0], most2 = (late?.reach ?? REACH) * push, set = Math.max(-most2, Math.min(most2, nod));
     this.place = push > 0 ? set / push : 0;
+    this.gave.roll += torque * h; this.gave.nod += set * h;
     this.turn.copy(this.nose).multiplyScalar(torque).addScaledVector(this.left, set);
-    if (this.throwAt >= 0 && this.time - this.throwAt < (P.throwFor ?? 0)) this.turn.addScaledVector(this.up, -this.side * (P.twist ?? 0));
+    if (this.throwAt >= 0 && this.time - this.throwAt < (P.throwFor ?? 0) && !(late && late.reach === 0)) { const throws = -this.side * (P.twist ?? 0); this.turn.addScaledVector(this.up, throws); this.gave.throw += throws * h; }
     // The change of the spin: the inverse of the pair's own inertia, read at its three axes one at a time.
     const inverse = inner, l = this.at.set(this.turn.dot(this.left), this.turn.dot(this.up), this.turn.dot(this.nose));
     const dx = inverse[0] * l.x + inverse[1] * l.y + inverse[2] * l.z, dy = inverse[3] * l.x + inverse[4] * l.y + inverse[5] * l.z, dz = inverse[6] * l.x + inverse[7] * l.y + inverse[8] * l.z;
