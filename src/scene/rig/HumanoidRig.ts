@@ -102,6 +102,9 @@ const CLIPS = {
   hand: { in: 0.3 },
 };
 
+/** How often a hand is brought off a standing deck and its arm out again (`clearOfBody`): each leaves about a half of what was left. */
+const SLIDES = 4;
+
 /** The lying head's look below the deck until the animation-realism plan's phase 3: its axis the deck's normal and 0.3 of the nose. */
 const LYING_LOOK = Math.atan(0.3) / DEG;
 
@@ -809,6 +812,8 @@ export class HumanoidRig {
   private readonly clearFrom = new Vector3();
   private readonly clearLine = new Vector3();
   private readonly clearChest = new Vector3();
+  /** How many pictures of this landing have been drawn so. */
+  private drawnCount = 0;
   private readonly drawnSpeed = channelsOf(POSES.normal).map(() => 0);
   private drawnClock = Number.NaN;
   /** Snap's hand on its way to the water (`snapHands`), 0–1. */
@@ -1055,6 +1060,8 @@ export class HumanoidRig {
     this.bodyUp.copy(up);
     if (upright) {
       stanceBlend(state, this.blend);
+      // The feet swinging to their places (`swingFeet`) pass each other: the stance is the places'.
+      if (RIG_SWITCHES.bodyMoves === 'clips' && this.swingShare < 1) this.blend.stance = this.stancePoint.left.dot(this.boardForward) >= this.stancePoint.right.dot(this.boardForward) ? 'regular' : 'goofy';
       this.clips = this.moveUpperBody(state);
       this.followSteer(state);
       stagePose(this.stages.update(state, this.blend), this.pose);
@@ -2102,8 +2109,14 @@ export class HumanoidRig {
    * was drawn, with the speed it had.
    */
   private moveUpperBody(state: RiderVisualState): BodyPose | undefined {
-    if (RIG_SWITCHES.bodyMoves !== 'clips' || state.phase !== 'standing' || !Number.isFinite(state.held.stick)) return undefined;
+    if (RIG_SWITCHES.bodyMoves !== 'clips' || !Number.isFinite(state.held.stick)) return undefined;
     const { bodyMoves, drawnUpper, drawnSpeed } = this;
+    if (state.phase === 'landing') {
+      // Off the deck, once its place and speed have been seen in two pictures.
+      if (bodyMoves.movement === 'stand' && bodyMoves.running(state.clock)) return bodyMoves.update(state.clock, Object.assign(this.heldNow, state.held, { steep: 0 }), this.blend.stance);
+      if (this.drawnCount < 2 || !(state.clock > this.drawnClock && state.clock - this.drawnClock < 0.1)) return undefined;
+      return bodyMoves.stand(state.clock, this.phaseSince, Object.assign(this.heldNow, state.held, { steep: 0 }), this.blend.stance, drawnUpper);
+    }
     // How far the board stands on its tail, its nose up: a turn there is the turn off the top (`TOP`).
     const nose = Math.asin(Math.max(-1, Math.min(1, this.boardForward.y))) / DEG;
     const steep = Math.max(0, this.steepFollower.follow(smooth((nose - TOP.from) / (TOP.whole - TOP.from)), state.clock));
@@ -2252,9 +2265,20 @@ export class HumanoidRig {
     push(this.hipsAt, this.bones.get(BONES.spine[2])!.getWorldPosition(this.clearChest), clear.trunk);
     target.addScaledVector(palm.sub(from), share);
     // The wrist over the deck by the palm's length at the lowest (the hand bends up over it, `SurferHand`), out past the rail as low as it likes.
-    const { up, high, over } = this.deckUnder(state, palm.copy(target).addScaledVector(along, clear.heel));
-    const low = clear.band - high;
-    if (over > 0 && low > 0) target.addScaledVector(up, share * over * low * Math.min(1, low / clear.band));
+    const reach = target.distanceTo(shoulder);
+    // On a board that stands on its tail the deck is beside the arm, not under it: the arm swings along it as long as it was, and folds only where it points straight at it.
+    const into = -along.dot(this.clearLine.set(0, 1, 0).applyQuaternion(state.boardQuaternion));
+    const slides = share * this.bodyMoves.offTop * (1 - smooth((into - 0.6) / 0.35));
+    for (let i = 0; i < (slides > 0 ? SLIDES : 1); i += 1) {
+      const { up, high, over } = this.deckUnder(state, palm.copy(target).addScaledVector(along, clear.heel));
+      const low = clear.band - high;
+      if (!(over > 0 && low > 0)) break;
+      target.addScaledVector(up, share * over * low * Math.min(1, low / clear.band));
+      if (slides <= 0) break;
+      along.subVectors(target, shoulder);
+      const now = along.length();
+      target.addScaledVector(along.divideScalar(now), slides * (reach - now));
+    }
   }
 
   /** A forearm kept out of both legs: the elbow gives way, and a free hand (`ArmClearance`). */
@@ -2326,25 +2350,29 @@ export class HumanoidRig {
 
   /** Before the stand, where the upper body is drawn and how fast it moves (`BodyMoves.take`'s channels): its own movements take over from there. */
   private keepUpperBody(state: RiderVisualState, chestUp: Vector3): void {
-    if (RIG_SWITCHES.bodyMoves !== 'clips' || state.phase !== 'landing') return;
+    if (RIG_SWITCHES.bodyMoves !== 'clips' || state.phase !== 'landing') {
+      this.drawnCount = 0;
+      return;
+    }
+    if (this.clips) return;
     const { drawnUpper: now, drawnSpeed: speed } = this;
     const dt = state.clock - this.drawnClock;
     if (dt === 0) return;
+    this.drawnCount += 1;
     const set = (i: number, value: number) => {
       speed[i] = dt > 0 && dt < 0.1 ? (value - now[i]) / dt : 0;
       now[i] = value;
     };
-    const ride = this.swingOf(this.bodyUp, WORLD_UP, this.rideSwing);
-    const across = ride.toes;
-    const along = CLIPS.ride.share * (ride.nose - CLIPS.ride.usual);
     const trunk = this.swingOf(this.scratch.copy(this.up).add(chestUp).normalize(), WORLD_UP, this.rideSwing);
-    set(0, trunk.nose - along);
-    set(1, trunk.toes - across);
+    // Its own whole, whatever the ride leans (`alone`).
+    set(0, trunk.nose);
+    set(1, trunk.toes);
     set(3, this.facedYaw(this.facing, chestUp));
     set(4, this.facedYaw(this.hipsForward, this.up));
-    set(11, 1);
+    set(11, 0);
     set(12, 0);
     set(13, 0);
+    set(now.length - 1, 1);
     for (const side of SIDES) {
       const i = this.isRearFoot(state, side) ? 8 : 5;
       const arm = this.scratch.subVectors(this.joints.wrist[side], this.joints.shoulder[side]);
