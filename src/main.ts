@@ -1669,6 +1669,8 @@ class SurfGame {
     this.reflectionMapTarget?.dispose();
     this.reflectionMapTarget = undefined;
     this.photoSky.applyTo(this.scene, [this.water.mesh.material, this.physicalMode.farField.mesh.material, this.physicalMode.lipSheet.richMaterial, this.physicalMode.lipSheet.richSlabMaterial]);
+    // The mood's low sun stands behind the surfer: more of the sky on them and the land (the water's materials have their own).
+    if (this.moodDrawn) this.scene.environmentIntensity *= WATER_MOOD.riderSky;
     if (!this.isBelowSurface) this.scene.background = this.photoSky.background ?? this.skyColor;
     this.refreshHaze();
     this.refreshSun();

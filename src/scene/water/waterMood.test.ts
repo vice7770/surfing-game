@@ -2,11 +2,13 @@ import { ShaderLib, type Material, type WebGLProgramParametersWithUniforms } fro
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
+import { BoardFanMesh } from '../BoardFanMesh';
 import { moodSkyPower } from '../moodSky';
 import { FarFieldOcean } from '../FarFieldOcean';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { setFaceLight } from './faceLight';
 import { glitterMode, setGlitter } from './glitter';
+import { moodFanLight } from './moodSpray';
 import { applyWaterMoodConfig, moodRewrite, moodRippleMap, onWaterMoodChange, waterMoodConfig, waterMoodSwitch } from './waterMood';
 
 function compiled(material: Material) {
@@ -59,13 +61,25 @@ describe('?waterMood=bold: the Canyon\'s water under a low sun (a trial)', () =>
       expect(fragment).toContain('moodSun');
       expect(uniforms).toContain('waterMoodLight');
       // Its own values, never the game's: no name of a replaced uniform is left.
-      expect(fragment).not.toMatch(/\bwater(Reflection|SkyGain|Chop|GlitterUnresolved|RippleMap)\b/);
+      expect(fragment).not.toMatch(/\bwater(Reflection|Chop|GlitterUnresolved|RippleMap)\b/);
     }
     applyWaterMoodConfig(undefined);
     stop();
     // The uniforms stay handed over (`keptUniforms.ts`); the programs and their keys are today's to the letter.
     const text = ({ vertex, fragment, key }: ReturnType<typeof compiled>) => ({ vertex, fragment, key });
     expect(draw().map(text)).toEqual(before.map(text));
+  });
+
+  it('lights the board\'s spray, and gives it today\'s text back', () => {
+    const fan = new BoardFanMesh() as unknown as Record<'streakMesh' | 'mistMesh', { material: { vertexShader: string } }>;
+    const text = () => [fan.streakMesh.material.vertexShader, fan.mistMesh.material.vertexShader];
+    const before = text();
+    applyWaterMoodConfig({ waterMood: 'bold' });
+    expect(text()).toEqual([moodFanLight(before[0], 'streaks', true), moodFanLight(before[1], 'mist', true)]);
+    expect(text()[0]).toContain('moodThin');
+    applyWaterMoodConfig(undefined);
+    expect(text()).toEqual(before);
+    expect(() => moodFanLight('void main() {}', 'mist', true)).toThrow('no light to change');
   });
 
   it('leaves a program it does not know alone', () => {
