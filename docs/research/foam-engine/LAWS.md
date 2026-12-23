@@ -1,0 +1,118 @@
+# Foam made of single pieces: the laws
+
+*The water-physics advisor (Claude Opus 5.6), 23 December 2026. Its test pictures and code are not in the repository.*
+
+**Answer.** Your idea holds, with four corrections. I tried it on an 8 m strip on the processor, at five powers.
+
+1. **The wave's power sets how much foam lies there, not how many pieces are drawn.** A breaking front carries a weight of foam down its own slope, and that costs exactly the power it loses. So the amount follows on every wave, from 0.5 kW to the tube's 49.
+2. **The number of pieces is a matter of cover and distance:** about five layers over the foam's length. That is 2,600 a metre near the eye at 2.65 kW, 220 at 35 m. One line of 190 m takes 99,000 at 2.65 kW and 135,000 at 7.6, so make room for **131,072** (512 × 256) and, if it fills, raise the smallest size.
+3. **One height for each spot is not enough close by. Four are,** at the same price: one flat grid whose four channels are four layers of height. The one-height pile tore into a floating sausage (in the test).
+4. **Light the pile, not the piece.** Lit as little balls the same pieces read as gravel (in the test). Lit by the pile's slope and depth they read as torn white foam (in the test). Nothing else changed the picture so much.
+
+It still isn't real foam: edges too crisp, no drops or mist, and I looked at stills only.
+
+## The laws
+
+ρ = 1025, g = 9.81. P rolling power (W/m), c pace, H height, h depth ahead, all from the door. *Sure:* **A** measured or sourced, **B** worked out from sourced laws, **C** my inference. "Test" = my strip. I opened XBeach, Wüthrich, Erinin and the coastal renderer; the other links come from our own notes.
+
+| Law | Formula and number | Source | Sure |
+| --- | --- | --- | --- |
+| **How much** | | | |
+| Water carried by the front | `A = P ÷ (ρ g c β)`, at most `0.35 H²`; β = 0.3 | Roller model ([XBeach](https://xbeach.readthedocs.io/en/latest/xbeach_manual.html), eq. 36 and 43); slope 16–22° and 0.33–0.36 H² from [Martins 2018](https://purehost.bath.ac.uk/ws/files/170060912/Martins_et_al_JGR2018.pdf) (field) | A; β **B**: older models use 0.1, three times the foam |
+| Foam in the mass | `F = A ÷ 0.45`: 0.06 m² at 0.5 kW, 0.33 at 2.65, 0.93 at 7.6, 2.5 in the big tube (full) | 0.45 is the engine's density; measured rollers 0.6–0.87, their loose top far less | C |
+| Born each second | `V = P ÷ (0.45 ρ c²)`: 0.16 m³/s a metre at 2.65 kW. It is the price of bringing still water up to the wave's pace | same model | B; test 0.17, and 0.37 for 0.46 at 7.6 kW |
+| Time in the mass | `c ÷ (gβ)` = 2.0 s by volume (tube 1.7), about 1 s for the middle piece | same | B; test 1.2 to 3.5 and 0.8 to 1.9 |
+| Birth rule | each cell of the grid fills what is missing against the lens below, within 0.4 s. It corrects itself; no rate has to be tuned | test | C; held within 4 to 21 % |
+| Landing | foam thrown `= 0.3 q ÷ 0.15`: 0.1 m³/s at 1.6 kW, 0.7 at 10, 2 at 31 | 0.3 is nobody's measurement | C |
+| Lip's own water | what isn't thrown up starts the mass: `0.7 q ÷ 0.45` m³/s a metre, under the same limit `0.35 H²` | a plunging jet lands on the toe and becomes the first roller; it already runs at the wave's pace. Added by the births' builder at the coordinator's word, see below | C |
+| Shares | rolls: nearly all. Flies as clumps: 15 to 35 loose a metre at any time, 1 % of the pieces (test 26 to 31 at 2.65 and 7.6 kW). Drops: 10⁻⁴ of the water. Mist: landings only. Left on the water: all that rolled, `V ÷ c` thick (0.5, 3, 8 cm; stop at 12) | loose bits from four photographs (part 2c); drops [Erinin 2023](https://arxiv.org/pdf/2210.01923); fresh foam 1–12 cm (our notes) | A, A, C, B |
+| Sizes | 3.5 to 35 cm (largest = 1.3 × mean depth), `N(d) ∝ d⁻³`: every doubling covers the same area | photographs: equal contrast from 1 to 64 cm (part 2c) | B |
+| **Where born** | | | |
+| Rolling | 0.18 of the length behind the crest to the toe. At the crest on top; lower down *inside* the pile, so nothing pops up | test | C |
+| … speed over the ground | forward 1.05 to 1.3 c, up 0.12 to 0.4 c for seven in ten, 0.02 to 0.1 c for the rest | ejected drops peak at 1.5 c, at 30° and 45° ([Wüthrich 2021](https://www.cambridge.org/core/product/84559CFD248197C7B88FBF5F6B1FBFD3/core-reader), bores) | B |
+| Landing | on the landing line; up `v_down` × (0 to 1); forward 0.8 to 1.33 c, the fastest at the foot | [Erinin](https://arxiv.org/pdf/2210.01925): foot 1.2–1.33 c; the owner's picture | A |
+| Thin crest | from the throw: up 1.06 √(gH), 2.5 × 10⁻⁴ of its water, as drops | the advisor's notes on the tube | B |
+| **How they move** | | | |
+| Speed through the pile | top 1.5 c, bottom 0.6 c as the aim; what comes out is **1.1 to 1.2 c and 0.4 to 0.65 c**; pull towards it in 0.16 s | direction known from hydraulic jumps, size **not** | C |
+| Let go | in the lowest third, one in 0.3 s is caught by the water, drops to 0.05 c and comes out behind the crest | test | C |
+| Unsupported | no foam under it: it falls freely. This alone makes the front tumble | gravity | A |
+| Too full | runs off at `½ g ×` the pile's slope | test | C |
+| Eddies | size 0.3 H, speed `(P × size ÷ (ρ ½ L H))^⅓` = 0.7 to 1.3 m/s (0.12 to 0.25 c), life 0.4 s, carried at 0.6 c | turbulence law; sizes 0.5 to 3 h ([Wang 2017](https://staff.civil.uq.edu.au/h.chanson/reprints/Wang_Leng_Chanson_eacm_2017.pdf)) | B |
+| Gusts | along the crest every 1.2 h (±45 %) and 5 h (±35 %), at 1 and 0.35 a second; toe ±20 % of the length. Fingers live 0.35 to 0.5 s | Wang; fingers 0.10–0.15 s in the laboratory (Wüthrich), scaled up by me | B |
+| **How they pile** | | | |
+| Length | `L = 3.3 √F`: 0.8 m, 1.9 m, 3.2 m; 2.9 H when full | same shape at every size (Duncan, [Carini 2015](https://faculty.washington.edu/jmt3rd/Publications/Carini2015.pdf)) | A |
+| Lens | mean depth `F ÷ L` = 8, 17, 29 cm; `∝ (1 − s/L)^0.75` from the crest | fits the area | C |
+| Top | 1.04 to 1.17 H (tube 1.28 to 1.35, a little high) | test | C |
+| Hold up | a piece rests on the foam counted below it in its cell | test | C |
+| **How they die** | | | |
+| Behind the crest (from 0.45 L) | volume falls by e in 0.45 s, width in 1.3 s; what it loses goes to the flat foam; gone 7 m back, after 1.1 s | test | C |
+| Wave stops breaking | births stop; the foam goes as `e^(−t gβ/c)`: the head halves in 2.4 to 2.8 s. This morning I gave the tube 1.2 s in place of 1.7, which halves it in 1.7 s. Both are inferred: try this one, and shorten it if it lingers | roller model | B, not run |
+
+### The lip's own water, before and after
+
+Added on 23 December 2026. Until then 0.7 of a landing lip's water was counted nowhere, and the mass grew from nothing. Foam on the front, m³ a metre, middle of each group of landings, Canyon seed 4, 40 s:
+
+| | 0.5 s after the landing | 1 s | 2 s |
+| --- | --- | --- | --- |
+| Big, middle landings (1.6 kW a metre): before, after | 0.036, 0.068 | 0.070, 0.099 | 0.13, 0.15 |
+| Big, strongest tenth (9.0 kW) | 0.33, 0.68 | 0.53, 0.85 | 0.73, 0.95 |
+| Medium, strongest tenth (1.3 kW) | 0.047, 0.061 | 0.092, 0.10 | 0.13, 0.14 |
+
+## Is a flat grid enough?
+
+- **Four layers in one grid:** yes, down to about 5 m. Cells of 25 cm, each layer 0.6 of the mean depth. A front can hang over, because a full third layer may stand ahead of an empty first.
+- **One height** (your first idea): past 30 m yes. Closer it shows as a ramp that slides, or as lumps that lift off. (I gave each piece a fixed rank; a cleverer rule may do better.)
+- **What the four layers don't do:** pieces don't push each other singly, so some overlap and some gaps stay. Cover hides it. No curl of the foam itself, and no meeting with board or body.
+- Pressure in three dimensions isn't worth its price here.
+
+## How it reads as one white mass
+
+- **Light:** 80 % of a piece's light from the pile (its slope, how deep the point lies, how much lies toward the sun), 20 % from its own form. Two centimetres of foam are already white, so depth darkens over 10 to 15 cm of *loose* pile. Shade lies between lumps and never as an outline round a piece.
+- **The piece in Blender:** a torn patch of 20 to 30 flecks with holes, not a ball. Eight to sixteen of them. Drawn 1.75 × its counted size, stretched up to 2.5 : 1 along its path. Grain of 1 to 5 cm in it: the pieces carry only what is larger.
+- **Under the pieces:** pale, bubbly water. Dark clear water in the gaps gives paper scraps.
+- **Soft edge:** first the solid cores with depth, then only the pieces at the rim (about a quarter) a second time, blended without depth. All are the same white, so no sorting.
+- **Distance:** smallest piece 3.5 cm to 12 m, then growing with distance (7 cm at 18 m, 14 at 36), never under 4 to 5 pixels. Count and size change together, one piece at a time, at its birth. (Worked out, not tried.)
+- **Others:** [Chentanez & Müller 2010](https://matthias-research.github.io/pages/publications/hfFluid.pdf): 220,000 pieces beside a height field, 2.8 ms for birth and motion on a 2010 card, no contact between pieces. A [coastal renderer of today](https://80.lv/articles/real-time-shoreline-simulation-in-custom-c-coastal-renderer): 300,000 pieces counted into a density map, much like this. Films: 3 to 15 million pieces, offline ([Ihmsen 2012](https://cg.informatik.uni-freiburg.de/publications/2012_CGI_sprayFoamBubbles.pdf)); Surf's Up put recorded clusters along the breaking line. I found **no** surf game with a front made of pieces, and couldn't open Horizon Forbidden West's talk.
+
+**Cost for 131,072 places, M4 Pro, 1280 × 720. An estimate:** our own timings on an M1, divided by three.
+
+| Move | Count into the grid | Draw, corners | Draw, pixels (5–9 full screens) | Rim | Sum |
+| --- | --- | --- | --- | --- | --- |
+| 0.25 ms | 0.75 | 0.75 | 0.4 | 0.3 | **about 2.5** |
+
+If it's over: count half the pieces each frame, twice as heavy (−0.35). All of it in WebGL 2: two or three RGBA32F textures for the pieces, RGBA16F for the grid (it must blend). Nothing goes through WebGPU, whose data would have to come back through the processor.
+
+## The door: what every wave hands the engine
+
+One row for each place on the breaking line, every 0.5 to 1 m of crest, each sea step. Nothing behind the door knows which wave it is.
+
+| # | Number | Unit | Canyon: from | Tube: from |
+| --- | --- | --- | --- | --- |
+| 1 | Section's number; a new break is a new number | – | track id | wave and lane |
+| 2 | Crest's place | x, z, m | track | written crest |
+| 3 | Way it runs, flat | unit vector | track normal | neighbours |
+| 4 | Pace along that way | m/s | track `speed` | written |
+| 5 | Height of the crest over the water ahead | m | track `height` | `height` |
+| 6 | Depth of the water ahead, as it stands | m | solver `h`, 1 foot-length ahead | still depth less the drained trough |
+| 7 | **Rolling power**: what the broken front loses | W/m | `power`, after the landing | `pulse` |
+| 8 | **Landing power**: what a falling lip gives up | W/m | what formation held, given up over the throw's time | `lip` |
+| 9 | Landing's place ahead of the crest | m | curl's landing line | `foot` of the lip |
+| 10 | Landing's speed, down and forward over the ground | m/s, m/s | √(2g × fall); pace | `impacts` |
+| 11 | Lip's water coming down | m³/s a metre | 2.5 × (8) ÷ (ρ × speed²) | `q` |
+| 12 | Seconds since this section's first landing (negative: still to come) | s | `since` | `landedAt` |
+| 13 | Water leaving the crest in a throw, now | m³/s a metre | 0 for now | `q`, one flight earlier |
+
+And three fields over the whole water, not a row a place: **the drawn water's height** (m), **its surface current** (m/s, two numbers), **the wind** (m/s, two numbers).
+
+Not through the door, because the engine works them out: the white's foot, the pile's height and length, how many pieces, how closed a splash is.
+
+Compared with today's `FoamColumns`: new are 6, 9, 10, 11, 13 and the current. `cover`, `splash()`, `back` and `foot` go. `under()` becomes the height field.
+
+## Risks
+
+1. **Confetti or gravel.** The owner's likeliest "no". Light by the pile, five layers and torn patches are the cure; judge that before anything else is built.
+2. **β.** With 0.1 in place of 0.3 there is three times the foam. The picture has to decide, once, on the Canyon; then it stays for every wave.
+3. **It boils.** Each piece lives about a second, and 1,100 to 1,400 a metre are born each second near the eye. I looked at stills only.
+4. **The surfer.** The pieces are a picture; what he feels is the game's roller. Their heights must agree, or he rides through foam that isn't there. If they can't, that is the owner's decision ("the rider hits exactly what is drawn").
+5. **The Canyon's power is weak** (middle 2.65 kW): 17 cm of foam over 1.9 m, a white upper face and not a wall. That is right for a spilling wave of 1.2 m. If more is wanted, look at the power, not at the number of pieces.
+6. **Crests that merge or change number:** births must follow the grid and not the track, or a front empties and fills again.
