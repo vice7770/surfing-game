@@ -1,7 +1,9 @@
 /** What each clip's window needs beside its points: where the lens is, and what the reader's notes say that points can't. Mirrored to regular. */
 import type { Setup } from './pose-solve';
 
-export interface Clip extends Setup { movement: string; file: string; mirrored: boolean; from?: number; to?: number; /** Seconds from picture to picture, where the video does not run in real time. */ every?: number }
+export interface Clip extends Setup { movement: string; file: string; mirrored: boolean; from?: number; to?: number; /** Seconds from picture to picture, where the video does not run in real time. */ every?: number; /** The clock is the points' own `ride`, not the video's second. */ ride?: boolean;
+  /** Front and rear changed over (the reader took the other stance), and marks left out. */ swap?: { of: string[]; from?: number; to?: number }[]; drop?: string[] }
+const ARMS = ['shoulder', 'elbow', 'wrist', 'fingers'], LEGS = ['hip', 'knee', 'ankle', 'toes'];
 export const CLIPS: Record<string, Clip> = {
   // Goofy, going right, back to the lens; mirrored: regular, going left. The lens is low, a little above the surfer.
   '43': {
@@ -93,5 +95,33 @@ export const CLIPS: Record<string, Clip> = {
   '35b': {
     movement: 'up-from-standing-then-down', file: 'clip35-b.json', mirrored: false, from: 68.65, tilt: [10, 10], close: [0.2, 0.15], yaw: [[-130, 45], [-110, 45]],
     hints: [{ look: 'chest', way: [-0.1, -0.2, -1], sd: 32 }, { look: 'head', way: [-0.3, -0.1, -1], sd: 32 }],
+  },
+  // Regular, seen from the beach; the roundhouse cutback. Going left, round to the right on the heels' rail. The reader took them for goofy: the arms
+  // are changed over; the legs were named by which is nearer to the board's nose, and are right. Seconds are the ride's (pictures counted at 25 a second).
+  '51a': {
+    movement: 'cutback', file: 'clip51-a.json', mirrored: false, ride: true, swap: [{ of: ARMS }], drop: ['boardTail'], tilt: [10, 8], yaw: [[-75, 25], [95, 25]],
+    hints: [
+      { to: 3.56, look: 'chest', way: [-0.75, 0, 0.6], sd: 30 }, { from: 3.58, to: 3.95, look: 'chest', way: [-0.55, 0, 0.8], sd: 28 }, { from: 3.98, to: 4.3, look: 'chest', way: [-0.2, 0, 1], sd: 28 },
+      { from: 4.32, to: 4.66, look: 'chest', way: [0.05, 0, 1], sd: 28 }, { from: 4.7, to: 4.78, look: 'chest', way: [0.4, 0, 0.9], sd: 30 }, { from: 4.82, to: 4.94, look: 'chest', way: [0.95, 0, 0], sd: 35 }, { from: 4.98, look: 'chest', way: [0.55, -0.1, -0.8], sd: 30 },
+      { to: 3.95, look: 'head', way: [-0.1, 0, 1], sd: 25 }, { from: 3.98, to: 4.3, look: 'head', way: [0.3, -0.2, 1], sd: 25 }, { from: 4.32, to: 4.66, look: 'head', way: [0.7, -0.25, 0.7], sd: 25 },
+      { from: 4.7, to: 4.94, look: 'head', way: [1, 0, 0], sd: 25 }, { from: 4.98, look: 'head', way: [0.75, 0, -0.65], sd: 30 },
+      { to: 3.54, heading: -78, sd: 15 }, { from: 3.98, to: 4.02, heading: -10, sd: 30 }, { from: 4.34, to: 4.38, heading: 55, sd: 25 }, { from: 4.98, heading: 95, sd: 18 },
+      // The deck shows until 4.0, the board is on its edge at 4.16, the underside shows from 4.28 on, by its width.
+      { from: 3.7, to: 3.74, open: 24, sd: 8 }, { from: 3.9, to: 3.94, open: 22, sd: 8 }, { from: 4.14, to: 4.18, open: -4, sd: 8 },
+      { from: 4.34, to: 4.38, open: -20, sd: 10 }, { from: 4.54, to: 4.58, open: -28, sd: 9 }, { from: 4.74, to: 4.78, open: -30, sd: 9 }, { from: 4.98, to: 5.02, open: -33, sd: 10 },
+    ],
+  },
+  // The same ride: up into the breaking lip, round over the toes' rail, and down. Up to 5.75 the leg in sight wears the leash (rear), from 6.0 it is the front one.
+  '51b': {
+    movement: 'cutback-top-turn', file: 'clip51-b.json', mirrored: false, ride: true, swap: [{ of: ARMS }, { of: LEGS, from: 5.98 }], tilt: [10, 8], yaw: [[110, 40], [-15, 40]],
+    hints: [
+      { to: 5.34, look: 'chest', way: [0.35, -0.1, -1], sd: 28 }, { from: 5.38, to: 5.5, look: 'chest', way: [0.5, -0.2, -0.85], sd: 30 }, { from: 5.52, to: 5.62, look: 'chest', way: [0.3, -0.85, -0.45], sd: 28 },
+      { from: 5.63, to: 5.77, look: 'chest', way: [0.05, -0.65, -0.75], sd: 28 }, { from: 5.79, to: 5.94, look: 'chest', way: [-0.3, -0.9, -0.2], sd: 28 }, { from: 5.95, to: 6.22, look: 'chest', way: [-0.6, -0.8, 0.2], sd: 28 }, { from: 6.25, look: 'chest', way: [-0.8, -0.45, 0.4], sd: 28 },
+      { to: 5.34, look: 'head', way: [0.4, 0, -0.9], sd: 30 }, { from: 5.38, to: 5.5, look: 'head', way: [0.75, -0.2, -0.6], sd: 30 }, { from: 5.52, to: 5.77, look: 'head', way: [0.1, -1, 0], sd: 35 }, { from: 5.79, to: 5.94, look: 'head', way: [-0.3, -0.9, 0.2], sd: 30 },
+      { from: 5.95, to: 6.3, look: 'head', way: [-0.35, -0.35, 0.85], sd: 28 }, { from: 6.32, look: 'head', way: [-0.6, -0.1, 0.8], sd: 28 },
+      { to: 5.3, heading: 100, sd: 18 }, { from: 5.5, to: 5.62, heading: 178, sd: 18 }, { from: 5.66, to: 5.7, heading: 140, sd: 20 }, { from: 5.79, to: 5.85, heading: 95, sd: 22 }, // At 6.04 the board is seen under the front foot, running down toward the lens.
+      { from: 5.87, to: 5.89, heading: 65, sd: 14 }, { from: 5.95, to: 5.97, heading: 35, sd: 14 }, { from: 6.03, to: 6.05, heading: 8, sd: 9 }, { from: 6.03, to: 6.05, open: 35, sd: 12 }, { from: 6.1, to: 6.4, heading: 0, sd: 14 }, { from: 6.5, heading: -15, sd: 25 },
+      { from: 5.54, to: 5.58, open: 52, sd: 12 },
+    ],
   },
 };
