@@ -5,7 +5,9 @@
 **The law meant for the owner's game is `rise`: the legs go at half their pace while the stick is out, but only on their way up.** `turn` slows them both ways. It keeps about as many surfers up, but it is over the registered line in two of 21 rows, both with R2 pressed just after an early stick, and in both the slower way down is
 what goes wrong. That is why it isn't `turn`.
 
-**Still open with `rise`:** M7, the rest of M3 (the test wave and Medium), the Medium sea and the whole suite.
+**One line is missed with `rise`: M7, by one ride.** Out of Compress without Crouch, R2 let go together with the stick: 25 of 30 down after 8 s, 23 today. The line allows one. The registration lets M2 to M4 decide, and those hold.
+
+**Still open with `rise`:** the rest of M3 (the test wave and Medium), the Medium sea and the whole suite.
 
 ## `rise`: the answer in five lines
 
@@ -29,7 +31,8 @@ what goes wrong. That is why it isn't `turn`.
 | M3, the Big seas | No group with more balance falls; no ride that lasted its 5 s falls | **Met, and it says little** | 135 of 135 rides that stood are equal in every field, Crouch and Compress too: in the report's rides no leg comes up while the stick is out |
 | M4 | A second turn at 3.5 s: no row with more than one ride in 30 more down at 7 s | **Met, without a gain** | 108 -> 110 of 150; at 5 s 45 -> 45. Below |
 | | Straight on: every field equal | **Met** | 45 of 45 rides that stood: the pump over Crouch at once and over 0.2 s, and out of standing tall; 16,721 rows |
-| M7, the rest of M3, M8 | | Open | `tsc` clean; `turnLegs` 20 of 20; the seven other touched suites pass with `rise` in the code (`PhysicalMode`, `waterPicture`, `lowLanding`, `AttachedRider`, `RideSession`, `frontPump`, `reverseDip`). The whole suite is still to run |
+| M7 | With `slowBoard=square`: no kind of hands with more than one ride in 30 more down at 5 and 8 s | **Missed in one of ten rows, at 8 s** | All ten: 108 -> 97 of 300 at 5 s, 219 -> 203 at 8 s. Compress without Crouch, let go at 1.0 s: 9 -> 10, 23 -> 25. Below |
+| The rest of M3, M8 | | Open | `tsc` clean; `turnLegs` 20 of 20; the seven other touched suites pass with `rise` in the code (`PhysicalMode`, `waterPicture`, `lowLanding`, `AttachedRider`, `RideSession`, `frontPump`, `reverseDip`). The whole suite is still to run |
 
 *The check that these are the same seas: 60 rides that stood, of the two older arms, ridden again and equal in every field.*
 
@@ -113,6 +116,45 @@ The same surfer, sea, wave and hands, today and with `rise`. Every pair is equal
 | Straight on, the pump | 10 -> 10 of 45 | not ridden | 0°, 0.0° (43) | 0°, 0.0° (37) |
 
 The nose is seas 1 to 3. On sea 13, in the order of the table's first five rows: 0.0° (18), +0.2° (17), +2.8° (32), 0.0° (48), 0.0° (21) at 1.0 s; +0.5° (13), +1.2° (15), +2.2° (19), 0.0° (34), 0.0° (14) at 1.5 s.
+
+## `rise` with the slow board on, as in the owner's game (M7)
+
+`slowBoard=square` in both arms, three Big seas, 30 rides a row, the stick from 1.0 to 2.0 s. `backFoot=press` is in the address of both arms, and only the two rows that name it press the button.
+
+| The hands | down by 5 s | down by 7 s | down by 8 s | lost / saved at 8 s | nose 1.0 / 1.5 / 2.0 s after the stick |
+| --- | --- | --- | --- | --- | --- |
+| The owner's pump, from 0.3 s | 16 -> 10 | 18 -> 13 | 25 -> 19 | 0 / 6 | +3.6° / +3.4° / +3.2° |
+| The pump and the back foot from 1.0 s | 12 -> 8 | 18 -> 13 | 25 -> 23 | 0 / 2 | +2.5° / +2.5° / +2.5° |
+| The pump and the front pump at 1.3 s | 12 -> 10 | 15 -> 13 | 24 -> 18 | 0 / 6 | +3.0° / +2.1° / +2.2° |
+| Crouch, R2 let go at 1.2 s | 11 -> 11 | 15 -> 18 | 22 -> 19 | 0 / 3 | +3.2° / +2.8° / +2.3° |
+| Crouch, R2 pressed at 1.0 s | 11 -> 11 | 13 -> 13 | 16 -> 16 | 0 / 0 | equal in every field |
+| Crouch and the back foot from 1.0 s | 9 -> 9 | 13 -> 13 | 18 -> 18 | 0 / 0 | equal in every field |
+| Crouch and the front pump at 1.3 s | 11 -> 11 | 16 -> 16 | 18 -> 18 | 0 / 0 | 0.0° |
+| Standing tall, R2 let go at 1.0 s | 9 -> 10 | 20 -> 21 | **23 -> 25** | 2 / 0 | +0.1° / 0.0° / −0.2° |
+| Standing tall, R2 let go at 1.2 s | 9 -> 9 | 20 -> 20 | 24 -> 23 | 0 / 1 | +0.8° / +0.6° / +1.0° |
+| Standing tall, R2 let go at 1.6 s | 8 -> 8 | 19 -> 19 | 24 -> 24 | 0 / 0 | −0.1° / −0.2° / 0.0° |
+
+The middle speed over the ground 1, 2 and 3 s after the stick is within 0.09 m/s of today's in every row.
+
+- **The row over the line has a real cost in it, and a small one.** R2 let go together with the stick, from Compress to standing tall, is the longest way up of all. The slower legs leave the feet less of the sole there: between 1.0 and 2.0 s the least reach left is lower than today's in 18 of 30 pairs and higher in one, in the middle by 0.02 of the whole reach. With L2 held it is the other way round: higher in 23 of 30 pairs of the owner's pump and lower in none.
+- **Its two lost rides.** Sea 2 wave 9 right: lasts -> 1.62 s. Both surfers have the push at the sole's edge from 1.50 s on; today's comes through with the bar at 0.07, `rise`'s is at 0.03 and falls. Sea 2 wave 15 left: 7.92 s, on a board at 2.8 m/s, and today's has its bar at 0.00 at 7.93 s, so there the 8 s cut makes the difference.
+- **R2 let go at 1.2 s over Crouch has three more down at 7 s** (4 lost, 1 saved), a moment the line doesn't name. Three of the four fall 0.1 to 0.6 s sooner at about 7 s, on boards that slow to between 1 and 4 m/s; the fourth is sea 3 wave 3 right, below.
+- **The front pump over Crouch isn't today's to the last bit:** in 28 of 30 pairs the legs come up out of it from 1.9 s on, for the last tenth of a second with the stick out. No fall moves.
+- **By the rule 4 of 300 are worse and 26 better.** Sea 2 wave 9 right, above. Sea 3 wave 3 right, let go at 1.2 s: 7.88 -> 2.15 s; at 12 m/s both have the push at the sole's edge from 2.0 s on, and `rise`'s leans 1° further and pushes 0.69 of the weight at 2.08 s where today's pushes 0.91. Sea 3 wave 3 left, standing tall, let go at 1.0 s: 6.95 -> 6.38 s; the push is at the sole's edge from 1.9 to 2.1 s, today's just inside it, the surfer goes 35° over in place of 25° and comes back with the bar at 0.01 on the way, and falls later on a board at 2 m/s. Sea 1 wave 13 right, the pump and the front pump: 2.18 -> 2.20 s, the same fall.
+
+**Not ridden with the slow board:** the stick from 0.2 s, where the largest gain without it is, the second turn, and straight on.
+
+### Three rides for a film
+
+All on the Canyon, Big, with the slow board on in both. The seconds of the hands count from the stand.
+
+| | Sea | Wave | Placed / stands at (sea time) | Hands | Today | `rise` |
+| --- | --- | --- | --- | --- | --- | --- |
+| Saved | 2 | 15 | 186.12 / 193.53 s | L2 from 0; R2 0.3 to 1.2, then 1.0 of every 1.3 s from 1.5; stick right 1.0 to 2.0 | Falls at 2.08 s | Lasts the 8 s |
+| Both stay up and look alike | 3 | 9 | 150.52 / 158.20 s | The same, stick left | Lasts | Lasts; nose 23° for 20° after 1.0 s, 44° for 41° after 1.5 s |
+| The worst one it loses | 2 | 9 | 129.62 / 137.37 s | No L2; R2 0.3 to 1.0; stick right 1.0 to 2.0 | Lasts the 8 s | Falls at 1.62 s |
+
+The worst one lost with L2 held: sea 3 wave 3, placed 76.72, stands at 83.97 s; L2 from 0.2, R2 0.3 to 1.2, stick right 1.0 to 2.0: 7.88 -> 2.15 s.
 
 ## `rise`: a second turn (M4)
 
