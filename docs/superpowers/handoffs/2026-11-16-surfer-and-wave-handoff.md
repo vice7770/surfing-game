@@ -587,6 +587,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      the front pump). 1,329 tests in 110 files pass. The front pump swings the new arms as far as the ride swings its hands. **Repaired at 15:04 UTC (57acf43c9):** in 40 of 60 recorded rides a wrist
      turned right over in one picture as the surfer stood up (167°), in 16 as they fell. The builder's smoothness check had measured how far the hands move, not how far they turn. Now no hand or forearm turns over 60° in a
      picture (counted again on the build: 0 of 60 rides; with the row off 5 of 60, as before), and the drawing with the row off is the same to the bit. 1,332 tests in 110 files pass.
+   - **The next three movements** are drawn: the cutback, the pump, and Snap toward the heels, plus a head that stays over the toe side (`claude/human-moves` 052ea0296). The film went to the owner at 15:18 UTC (the video's movement
+     traced, today, new; each scene twice at real speed and once at a third). They are prepared on the owner's build in a local branch and checked: the drawing of the 60 rides with the row off is the same to the bit, with it on no hand
+     turns over 39° in a picture, 1,342 tests in 110 files pass. **They go into the game only at the owner's word on the film.** Said with the film: in the Snap the board stays flatter than in the video, because the ride does that, not
+     the drawing; Snap toward the toes has no clip and is drawn as a deep turn.
 36. **The Canyon: straight waves, then a bigger reef with a very steep part that forms a tube** (2026-12-23, about 12:24 and 12:32 UTC, direct
     in the orchestration's session).
    - **The owner's words, with [this video](https://www.youtube.com/shorts/9OIwvwxDMjg) (clip 51):** "Plus I would like for Canyon wave with
@@ -622,7 +626,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      seas): beside the foam the face stands 31 / 55 / 74° in its low, middle and top third and 79° at its steepest, 4 m ahead 24 / 45 / 63°, 8 m ahead 15 / 27 / 34°. It comes in over 2.5 s and lasts 10 s on
      Medium and 13 s on Big. The waves beside the foam are 1.3 and 1.9 m high, in the video 2.4 to 2.9. Decided at review: each part of the wave opens by its place over the reef and no longer by a clock (6 m over the edge on
      Practice and Medium, 10 m on Big), because then three waves in place of one get the whole shape. Being built as `?canyonFace=steep` on `claude/canyon-steep` (Opus 5.6, xhigh): the map and the drawn strip first; the board on it
-     waits for the fairer ride of item 38.
+     comes after that.
+   - **The line in place of the clock** (15:27 UTC, `claude/canyon-straight` 70490e9ce): no wave breaks seaward of one line on the map, 6 m over the reef's edge on Practice and Medium, 10 m on Big. On the first Medium and the first Big sea 3 of
+     3 waves run 0 to 10 m over the edge along the whole reef (with the clock 0 of 1 and 0 of 3); the bend stays 6 m at 100 m from the beach and 10 m at 60 m. Two more seas and Practice are running.
+   - **What the board needs from the steep part** (from item 38's test, given to its builder 15:27 UTC): a foot that bends evenly with a radius of about 2 m or more, 60° within 2 to 4 m of the foam, and foam that runs nearer 6 than 7.5 m/s.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -655,8 +662,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      not yet, and a steeper wave alone isn't enough. On an 80° wave, 1,340 searched rides: the nose 32° up at most, at the foot; none still up on the face one second after turning back.
      On 40°: the nose 21° up at most, 11 of 693 turns still up on the face after a second. Two thirds of the falls on 80° happen low, where the wall comes under a slow, upright
      surfer from the side; in one third the lean of the turn carries the body into the wave as it steepens. The real surfer brings the body out over the drop there.
-   - **Next:** a fairer ride (down the face first, steep only in a strip beside the foam), the same with a surfer who can't fall, to see whether the board can do it, and then what the
-     surfer lacks, one change at a time. Nothing goes into the ride before that.
+   - **The fair test** (15:13 UTC, d454388c8, picture sent to the owner 15:15): the board can stand up and come round; today's surfer can't (0 of 4,440 rides past 60°). A surfer whose balance knows the wall 0.3 s ahead
+     stands the board up in 186 of 2,160 rides (87° at most; the ride in the picture 78 to 80°), and falls half a second later. Numbers: G13 of `docs/research/movement-gaps.md`.
+   - **Next:** that change on the Canyon's ordinary waves with the stability report (order 14, `claude/sees-wave`, Opus 5.6, xhigh, from 15:17 UTC), since it may help all riding; the light moment at the lip (`claude/vertical-turn`).
+     Nothing goes into the ride before that.
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
@@ -664,6 +673,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      at rest ([the inventory](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/ocean-states/INVENTORY.md), states 1 and 2). The sit is only drawn.
    - **Dispatched about 15:08 UTC:** the lying body's design (`claude/lying-body`, Opus 5.6, xhigh; the coordinator reads it before anything is built, then behind `?lying=body`), the drawn paddling (the movement builder of item 35,
      behind `?bodyMoves=clips`), and two readers of clips and studies. The rides after the stand must stay as they are or get better, by the stability report. Controls stay.
+   - **Two independent reads** of real paddling ([`read-1.md`](../../research/new-rider/paddling-2026-12-23/read-1.md), [`read-2.md`](../../research/new-rider/paddling-2026-12-23/read-2.md); six clips, seven studies) and today beside them:
+     G14 of `docs/research/movement-gaps.md`. **The film of today** (paddling from the side and the front, getting up; Canyon, 15:28 UTC) is with the owner, to compare later.
    - **Before it goes into their game:** a film and their word.
 
 ## Surfer track — where it actually is

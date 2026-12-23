@@ -269,8 +269,39 @@ The owner's question of 13:33 UTC, with a still of clip 51 at 16.90 s: "I need t
 
   So a steep wave alone doesn't give the trick. On 80° two thirds fall low (half of those between 9 and 31 % of the height), where the slope under the board goes from 0 to 25° in a quarter of a second and the feet end at
   the sole's edge; in the other third the lean of the bottom turn runs on and the body ends in the wave. The balance takes its upright from the world, not from the wall that is coming.
-- **Not fair yet:** the surfer started on the flat and had lost the speed, and the clip's wave is that steep only in a strip beside the foam. That ride is being tested now.
+- **Tested fairly, 15:13 UTC** (`claude/vertical-turn` d454388c8; the steep part only in a strip beside the foam, the surfer coming down with speed; searched rides on a 2.4 m wave, counted again at review):
+
+  | Who rides | Rides | Board past 60° up in the upper half | Most | Turned and rode on |
+  | --- | --- | --- | --- | --- |
+  | today's surfer | 4,440 | 0 | 54° | 0 |
+  | a surfer whose balance knows the wall 0.3 s ahead | 2,160 | 186 | 87° | 0 |
+  | the board under a surfer who can't fall (test only) | 2,190 | 550 | 83° | 19 for 0.75 s |
+
+  **So hull, fins and water can do it; today's surfer can't.** The surfer meets the wall with speed and keeps leaning toward it. With the balance's upright taken from the water a moment ahead the board stands as in the still, and half a second
+  later the surfer falls: at the lip the feet carry almost nothing, and what turns the board there is still open. On an ordinary 22° test face the same change made 141 of 334 rides longer and 12 shorter. It is close to a road closed
+  three times (the water's slope as a sense); the look ahead is new. Next: the same on the Canyon with the stability report (`claude/sees-wave`), and the light moment at the lip.
+- **The wave this needs:** an even bend of about 2 m or more at the foot. The Canyon's designed steep part has 1.7 to 2.1 m on Big (6 of 385 rides past 60°) and 1.4 m on Medium (none, 55° at most).
 - **The test:** on the Canyon's own steep part, three seas: the board 65° up or more within the top quarter of the wave; from there to the nose 60° down in 0.7 s or less; still up two seconds later, in one start of three.
+
+### G14. Paddling, lying down and getting up (added 2026-12-23)
+
+The owner, 15:02 UTC: "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
+
+| | A real paddler (two independent reads, [1](new-rider/paddling-2026-12-23/read-1.md) and [2](new-rider/paddling-2026-12-23/read-2.md), six clips and seven studies) | Our surfer today |
+| --- | --- | --- |
+| One stroke of an arm | 1.3 to 1.45 s cruising, 0.9 and then about 0.7 s just before the wave; 60 % in the water, no gliding | the ride's own clock, from cruise to sprint |
+| Shoulders | the shoulder of the arm over the water 10 to 15° higher than the board says; reach forward as the hand goes in | no roll, no reach |
+| Chest | propped 17 to 26° over the deck, highest half way through the pull | two fixed angles |
+| Elbow in the pull | about 100° under the shoulder | about 152°, nearly straight |
+| The arm coming forward | elbow first, then wide and low, 15 to 30 cm over the water (another surfer: high elbow, forearm hanging) | straight forward; on a face it passes in front of the eyes |
+| Head | still, looks ahead; looks over the shoulder for the wave (0.4 s), not in the last strokes | tied to the board |
+| Legs | still, straight, together; knees bend and heels come up as the wave takes the board (4 of 4) | straight, and under water |
+| Board | nose at the water; rolls 5 to 10° cruising, 8 to 14° sprinting, TOWARD the arm over the water, 0.1 to 0.2 s before that hand goes in | nose 11° up, 15 to 19 cm out, the tail under; rolled up to 15° by rule |
+| Getting up | hands on the rails 0.3 s after the last pull, chest first with the hips down, arms straight at 0.6 s, hands stay on the deck while the feet land; 1.2 s in all | 1.2 s in all; up on the knees with the hands already in the air (film of 15:16 UTC) |
+
+**Why it is stiff:** the lying body is one block on the board, with a sideways shift of 10 cm at most; standing, the same surfer has legs, hips and a waist that give. **Being worked on:** the lying body's physics (`claude/lying-body`, a design first) and the drawn paddling (`claude/human-moves`).
+
+**The test:** the largest sudden moves of chest and head while lying, pushing up and landing are no larger than standing on the same water; board and stroke inside the numbers above; at least as many waves caught, and the ride after the stand no worse by the stability report; and the owner's eye on a film.
 
 ### How far the whole game is from the real surfer
 

@@ -9,6 +9,10 @@
   - **The owner's word** (about 14:33 UTC): "Yes, put them in" (handoff item 35, with what the row does, what was checked and what is still open).
   - **How the build was made:** f15a9c592 + the source of `claude/human-moves` 8d2c942b2 and 5b1e50a5c, without the research files, + the row (`claude/body-moves-row`).
   - **Repaired at 15:04 UTC:** the owner's build is 57acf43c9 now. In the first one a wrist turned right over in one picture in 40 of 60 recorded stand-ups; now in none. Check how far a hand turns, not only how far it moves.
+  - **The steep-wave test's answer** (15:13 UTC, `claude/vertical-turn` d454388c8): the board can stand up and come round, today's surfer can't; with the wall known 0.3 s ahead it stands in 186 of 2,160 rides. That change is being tried on
+    the Canyon (`claude/sees-wave`, order 14).
+  - **The Canyon's white follows a line on the map** and no longer a clock (`claude/canyon-straight` 70490e9ce, 15:27 UTC): it runs 0 to 10 m over the reef's edge on the first two seas.
+  - **Cutback, pump and Snap** are drawn and checked; the film is with the owner (15:18 UTC), whose word decides whether they go into the game.
   - **A new order at 15:02 UTC:** paddling and lying down, more real and with the riding's physics (handoff item 39); `claude/lying-body` for the body, `claude/human-moves` for the drawing.
   - **The cutback, the pump and the Snap are drawn like the clips** (`claude/human-moves` 92032aa6c, sheets accepted 15:06 UTC); a film for the owner comes before they go in. The board stays flat in the Snap: that is the ride's.
   - **The very steep part is designed and being built** (`claude/canyon-reef` 2293c0abe, `claude/canyon-steep`; handoff item 36).
