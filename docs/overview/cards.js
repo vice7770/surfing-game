@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T22:32:43+01:00',
+  updated: '2026-12-23T22:45:33+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -17,7 +17,7 @@ window.LINEUP = {
 
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 2, title: 'Canyon: straight waves, a very steep part, then a tube',
       what: 'Waves straight and parallel to the beach. Then a bigger reef with a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'The count on Big waves is good: 13 surfers got up with the straight waves, against 11 today. On Small waves the surfer gets up on 8 of 12 waves, against 4 of 18 today, but a ride lasts about a second less. The last checks run now, then the straight waves go into your game. The very steep part reaches 76 to 79\u00b0 beside the white water on Big. It now reaches 5 to 6 m ahead of the white water in the builder\u2019s test, because the turn in your videos needs that room. It still needs too much computing time.',
+      now: 'The count on Big waves is good: 13 surfers got up with the straight waves, against 11 today. On Small waves the surfer gets up on 8 of 12 waves, against 5 of 21 today. The straight waves are finished; my last checks come next, then they go into your game. The very steep part reaches 76 to 79\u00b0 beside the white water on Big. It now reaches 5 to 6 m ahead of the white water in the builder\u2019s test, because the turn in your videos needs that room. It still needs too much computing time.',
       next: 'The straight waves in your game. Then a film of the steep part. After that the foam on it, and the tube.',
       crew: [
         { does: 'Builds the straight waves and the reef', model: 'Opus 5.6', effort: 'xhigh' },
