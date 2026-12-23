@@ -369,27 +369,31 @@ describe('SurfZoneRunner with a rider', () => {
     expect(runner.status().ride!.cue).toBe(false);
   });
 
-  it.each(['small', 'big'] as const)('waits for planing speed through the peeling %s face before prompting', size => {
+  // The pool's prompt (since the take-off was restored, 2026-12-14): the paddler keeps up with the crest and lies high on the face. The board's own
+  // planing cue isn't enough: it can light while still slower than the wave machine, or down on the flat.
+  it.each(['small', 'big'] as const)('prompts on the peeling %s face once the board keeps up with the crest, high on the face', size => {
     const runner = new SurfZoneRunner({
       ...config, spot: 'pool', poolWaves: 'barrel', peelingPool: true, alongShore: 280,
       significantHeight: Math.SQRT2 * POOL_STRAIGHT_EDGE_HEIGHT[size],
     }, { rider: true });
-    const { rider, board } = runner.session!;
-    const current = { ...createWaterSample(), wet: true, flowX: -0.3, flowZ: 1.5 };
-    vi.spyOn(runner.water, 'sampleAt').mockReturnValue(current);
+    const pace = runner.simulation.poolWave!.takeOffSpeed;
+    const caught = {
+      valid: true, directionX: 0, directionZ: 1, aheadOfCrest: 2.7, crestSpeed: pace, faceHeight: 1.8, faceFraction: 0.8, crestBreaking: 0,
+      curlDistance: Infinity, curlSide: 0, speedOverGround: pace, speedShoreward: pace, speedAlongCrest: 0, requiredSpeed: Infinity,
+    };
     const buffers = runner.createBuffers();
-    const check = (speed: number, ready: boolean) => {
-      board.velocity.set(current.flowX, 2, current.flowZ + speed);
+    const check = (frame: Partial<typeof caught>, ready: boolean) => {
+      (runner as unknown as { wave: typeof caught }).wave = { ...caught, ...frame };
       expect(runner.status().ride!.cue).toBe(ready);
       runner.fill(buffers);
       expect(buffers.rider[RIDER_SNAPSHOT.cue]).toBe(Number(ready));
     };
-    check(4.2, false); // Speed alone cannot start a pop-up prompt.
-    rider.popUpCue = true;
-    check(3.6, false);
-    expect(rider.popUpCue).toBe(true);
-    check(3.8, size === 'small');
-    check(4.2, true);
+    runner.session!.rider.popUpCue = true;
+    check({ speedShoreward: 0.97 * pace }, false); // In the take-off window, still slower than the crest.
+    check({}, true);
+    check({ faceFraction: 0.3 }, false); // Run down onto the flat.
+    runner.session!.rider.popUpCue = false;
+    check({}, true);
   });
 
   // The stances spec, Review Focus 4: Regular or Goofy from the session's start; a change takes effect on the next
