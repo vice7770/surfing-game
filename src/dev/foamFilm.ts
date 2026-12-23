@@ -60,6 +60,8 @@ interface FoamShot {
   rider?: { step: number; place: Record<string, unknown>; input?: Record<string, unknown>; turn?: number; then?: Record<string, unknown> };
   /** The live foam as if the fronts lost so many times their power: a what-if, never the game. */
   power?: number;
+  /** And with other numbers of its forces and births (`FOAM_FORCES`, `FOAM_FILLING`). */
+  numbers?: Record<string, number | [number, number]>;
   /** The still cloud of single pieces (`foamStillCloud`): each camera's moment again as `flat` (no head, no pieces) and by each name with these numbers of `STILL_CLOUD` and `PIECES_LOOK` (the pieces alone, the raised front off, the water under them white). */
   cloud?: Record<string, { lay?: Partial<StillLook>; look?: Partial<PiecesLook>; sheet?: string }>;
   /** The same with the engine's own motion, at `power` W a metre of crest, from `since` steps before the first picture on (4 s without it). `motion`: other numbers of its forces and births. Only these pictures then, and the still cloud's. */
@@ -106,6 +108,8 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
       head = (hooks.mode as Any).foamHeadMesh;
       if (shot.thrown && (hooks.mode as Any).foamBitsMesh) (hooks.mode as Any).foamBitsMesh.power = shot.thrown;
       if (shot.power && (hooks.mode as Any).liveFoam) (hooks.mode as Any).liveFoam.power = shot.power;
+      const moves = (hooks.mode as Any).liveFoam?.motion;
+      for (const [name, value] of Object.entries(shot.numbers ?? {})) if (moves) (name in moves.forces ? moves.forces : moves.filling)[name] = value;
       await log({ foamHead: (hooks.mode as Any).foamHeadLoad, name: head?.asset.info.name, bytes: head?.asset.bytes });
     }
     const idle = { paddle: false, popUp: false, steer: 0 };
