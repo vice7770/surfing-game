@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T23:09:24+01:00',
+  updated: '2026-12-23T23:15:25+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -42,11 +42,10 @@ window.LINEUP = {
         { does: 'Builds the living body, getting up first', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
 
-    { id: 'water-look', area: 'Waves', state: 'you', agents: 1, title: 'Can our water look like the big-wave videos?',
+    { id: 'water-look', area: 'Waves', state: 'now', agents: 1, title: 'Can our water look like the big-wave videos?',
       what: 'A trial with our own calculated water: a dark foot and a glowing top of the wave, a low warm sun, finer glitter, spray, and a low camera close behind.',
-      now: 'The film is in the chat: today beside the new light, the same ride. The top of the wave glows green, the foot is dark, the sun lies on the sea. It costs about 1 ms more for a picture on a screen like yours; it still has to pass the last tests.',
-      need: 'Look at the film: put the new light in your game, with an on/off row in the settings? Say “Yes, put it in” or “Not yet”.',
-      next: 'The last tests and pictures from a low camera. After the Canyon, the same light for the Wave Pool’s tube.',
+      now: 'You said yes to the film. The new light is being put on top of the build with the straight waves, with a row “Big-wave light” in the settings to turn it off. It costs about 1 ms more for a picture on a screen like yours.',
+      next: 'My last checks, then it is in your game. Later the same light for the Wave Pool’s tube.',
       crew: [
         { does: 'Builds the new light', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
