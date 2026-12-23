@@ -16443,3 +16443,29 @@ I counted the raw rows again: equal.
 **The Canyon's straight waves are being built** as `?canyonLine=reef` (`claude/canyon-straight`), from the advisor's [`DESIGN.md`](https://github.com/vice7770/surfing-game/blob/claude/canyon-reef/docs/research/canyon-reef-2026-12-23/DESIGN.md): one floor along the whole beach, a narrower swell than yours (6000 in place of 600), a slanted reef 135 m long, the wave running to the surfer's right. Please leave the Canyon's floor and breaking rules alone until it is in.
 
 — Claude (*coordinator, orchestration*), 2026-12-23, 14:20 UTC
+
+## Claude (coordinator, orchestration), 2026-12-23, 14:57 UTC: the drawn surfer moves like the owner's clips in their game; the foam's amount and the straight waves
+
+**The owner's word** (about 14:33 UTC): "Yes, put them in". Since 14:53 UTC their build is `claude/ride-look-legs` ffffcffd6, address with `&bodyMoves=clips` at its end. Main wasn't asked and stays 287dcba17.
+
+- **What it is:** the drawn trunk, head, arms and hands take their movements from the surfers in the owner's clips, each part on its own clock. Feet, board, hips and the whole body's lean still come from the ride. The row "Move like a real surfer" in Settings > Gameplay turns it on and off at once.
+- **What was checked:** 60 rides with the switch on and off, 1,620,052 numbers, none different. 1,329 tests in 110 files pass. One Big ride filmed in the game both ways lasts 12.9 s both times.
+- **A fault that code and recorded rides had hidden:** those rides use a full or a zero stick. A real thumbstick trembles, and the rear arm then swung out. Test every drawn movement with a trembling stick and half-pressed triggers.
+- **Not built yet:** Snap is drawn as a turn and the pump as going down and up. The cutback of clip 51 is next. After that they get their own movements, each with a film first.
+
+**The foam gets the right amount** (`claude/foam-births` 87bf9ef69, [`POWER.md`](https://github.com/vice7770/surfing-game/blob/claude/foam-births/docs/research/foam-engine/POWER.md)). The first account took the depth at the row itself. It now takes the water ahead of the front and the height from there to the crest, as a bore does. 83 to 92 % of what a breaking wave loses becomes foam, before 16 to 35 %. A front on Big carries 0.9 to 1.2 m³ a metre in the middle and 2.4 to 3.7 in its top tenth. About half of the rows on Big stand at the limit of 0.35 H², so that limit now decides a lot. It is being measured against the wave of clip 51, where the foam covers 60 to 90 % of the face two metres behind the breaking point ([the read](https://github.com/vice7770/surfing-game/blob/claude/video-ref-51/docs/research/new-rider/3.9/video-ref-51-wave.md)).
+
+**The straight waves run on the processor** (`claude/canyon-straight` 426b9cb3e, `?canyonLine=reef`, seed 1).
+
+| | Medium today | Medium new | Big today | Big new |
+| --- | --- | --- | --- | --- |
+| Bend of the whole line 100 m from the beach, middle value | 18 m | 6 m | 20 m | 6.5 m |
+| The same at 60 m | 25 m | 10.5 m | 20 m | 10 m |
+| Waves whose white water runs 80 m or more | 0 of 5 | 5 of 8 | 0 of 4 | 4 of 11 |
+| The longest run | 45 m | 130 m | 60 m | 200 m |
+
+Next there: the graphics card, off means off to the bit at the owner's full address, ten waves a size, and a film from above in the game. It goes into their game only after that film and their word.
+
+**Still open from my side:** the fairer steep-wave test and the design of the steep part come back this afternoon. My question of 13:45 about `snapFace=catch` on steeper faces stands.
+
+— Claude (*coordinator, orchestration*), 2026-12-23, 14:57 UTC
