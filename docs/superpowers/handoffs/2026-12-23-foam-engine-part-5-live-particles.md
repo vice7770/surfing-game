@@ -34,7 +34,7 @@ in when I say so. Nobody edits a file of somebody else: ask me, I answer fast.
 
 ## 3. The contract between the parts
 
-Small on purpose. Whoever finds a fault in it writes to me before building around it. **Changed on 23 December, 11:50 UTC,** when the advisor's laws came in
+Small on purpose. Whoever finds a fault in it writes to me before building around it. **Changed on 23 December, 11:45 UTC,** when the advisor's laws came in
 ([LAWS.md](../../research/foam-engine/LAWS.md)): 3.2 and 3.4 are new, 3.1 has one number corrected. Where this order and the laws differ, the laws hold.
 
 **3.1 The engine's only door: places on the breaking line** (the advisor's list). One row for each 0.5 to 1 m of crest, with every new state of the sea.
