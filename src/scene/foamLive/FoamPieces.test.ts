@@ -8,7 +8,8 @@ import { PIECE_KIND, kindCells, readPieces, type PiecesInfo } from './piecesAsse
 
 const info = JSON.parse(readFileSync('public/assets/foam-engine/pieces.json', 'utf8')) as PiecesInfo;
 const picture = () => Object.assign(new Texture(), { image: { width: info.cells[0] * info.pixels, height: info.cells[1] * info.pixels } });
-const motionOf = () => new FoamMotion({ waterSurface: { value: null }, waterFlow: { value: null }, waterGrid: { value: new Vector4() }, waterGridSize: { value: new Vector2(2, 2) } }, { foamFront: { value: null }, foamFrontRows: { value: 0 } });
+/** A motion with foam in it. */
+const motionOf = () => Object.assign(new FoamMotion({ waterSurface: { value: null }, waterFlow: { value: null }, waterGrid: { value: new Vector4() }, waterGridSize: { value: new Vector2(2, 2) } }, { foamFront: { value: null }, foamFrontRows: { value: 0 } }), { idle: false });
 const make = (motion?: FoamMotion) => {
   const asset = readPieces(info, picture(), picture());
   const pieces = motion ? FoamPieces.of(asset, {}, motion) : new FoamPieces(asset, {});
@@ -147,6 +148,12 @@ describe('the drawing of single pieces', () => {
     const said = /if \( fpPiece >= fpUsed \) fpPiece \+= textureSize\( foamPlace, 0 \)\.x \* textureSize\( foamPlace, 0 \)\.y - (\d+) - fpUsed;/.exec(shader.vertexShader)!;
     const at = (n: number) => (n >= 96 * 512 ? n + FOAM_LIVE_PLACES - Number(said[1]) - 96 * 512 : n);
     expect([96 * 512 - 1, 96 * 512, 96 * 512 + FOAM_FAR_PLACES - 1].map(at)).toEqual([96 * 512 - 1, FOAM_LIVE_PLACES - FOAM_FAR_PLACES, FOAM_LIVE_PLACES - 1]);
+    // Without any foam nothing is drawn at all, and no light is worked out.
+    motion.idle = true;
+    const { renderer, drawn: passes } = noting();
+    pieces.follow(motion, renderer);
+    expect([pieces.mesh.visible, pieces.mesh.geometry.instanceCount, passes.length]).toEqual([false, 0, 0]);
+    motion.idle = false;
     // A full ring is drawn whole, each place once.
     motion.rows.filled = (FOAM_LIVE_PLACES - FOAM_FAR_PLACES) / 512;
     pieces.follow(motion, noting().renderer);
