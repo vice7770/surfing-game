@@ -365,6 +365,8 @@ sea at 0.58 of its pace, 14 late pictures). It was not run on a quiet machine, s
 
 **Left open:** seen along the crest, far off, the foot's tongues look like feathers; the bits that should lead the foot by 0.3 to 1 m (particles are to do that).
 
+What the live pieces cost on the graphics card, and what the game costs at the owner's size without them: [COST.md](COST.md).
+
 ## Part 5: what the breaking line asks of the live foam
 
 The foam body of parts 2 and 3a is closed: the foam is made of single pieces from here on. This part is the way from the sea to
