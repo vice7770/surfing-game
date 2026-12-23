@@ -3,14 +3,14 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T16:38:00+01:00',
+  updated: '2026-12-23T16:42:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick from your picture. The board can do it. Today\u2019s surfer can\u2019t yet: they don\u2019t see the wall coming and fall into it.',
-      now: 'A surfer who sees the wall a moment ahead stands the board up at almost 80\u00b0, like in your picture, and falls half a second later. That is now tested on the Canyon. At the top the water turns the board, if the surfer throws the shoulders round just before the board goes light. That is being tried now.',
-      next: 'Both results. If riding gets better, you see a film first.',
+      now: 'A surfer who sees the wall a moment ahead stands the board up at almost 80\u00b0, like in your picture, and falls half a second later. At the top the water turns the board, if the surfer throws the shoulders round just before the board goes light. That is being tried now. On the Canyon\u2019s ordinary waves, seeing the wall probably changes little; the last rides on that are running.',
+      next: 'Both results, then a ride on the Canyon\u2019s new very steep part. You see a film first.',
       result: 'Test wave as steep as in your video. Today\u2019s surfer: 0 of 4,440 rides with the board standing up. A surfer who sees the wall: 186 of 2,160. Nobody turned at the top and rode on yet.',
       crew: [
         { does: 'Works out the quick turn at the top', model: 'Opus 5.6', effort: 'xhigh' },

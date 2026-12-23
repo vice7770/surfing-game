@@ -10,7 +10,7 @@
   - **How the build was made:** f15a9c592 + the source of `claude/human-moves` 8d2c942b2 and 5b1e50a5c, without the research files, + the row (`claude/body-moves-row`).
   - **Repaired at 15:04 UTC:** the owner's build is 57acf43c9 now. In the first one a wrist turned right over in one picture in 40 of 60 recorded stand-ups; now in none. Check how far a hand turns, not only how far it moves.
   - **The steep-wave test's answer** (15:13 UTC, `claude/vertical-turn` d454388c8): the board can stand up and come round, today's surfer can't; with the wall known 0.3 s ahead it stands in 186 of 2,160 rides. That change is being tried on
-    the Canyon (`claude/sees-wave`, order 14).
+    the Canyon (`claude/sees-wave`, order 14). The surfer track's count on recorded rides says it has almost nothing to do on ordinary waves; the test goes on with a surfer who keeps steering back to the wave.
   - **The Canyon's white follows a line on the map** and no longer a clock (`claude/canyon-straight` 70490e9ce, 15:27 UTC): it runs 0 to 10 m over the reef's edge on the first two seas.
   - **The Canyon's foam starts too late behind the breaking point** compared with the owner's video (`claude/foam-births` 4007a26c4, `WALL.md`): no foam until the lip lands, about 4 m. Proposed: feed the front with what the wave loses
     beyond the lip's share while the lip falls. The physics advisor agrees (15:38 UTC); being built as `?foamStart=`, on the very steep part by default, on ordinary waves only after a film and the owner's word.

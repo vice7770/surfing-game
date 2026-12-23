@@ -669,6 +669,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      stands the board up in 186 of 2,160 rides (87° at most; the ride in the picture 78 to 80°), and falls half a second later. Numbers: G13 of `docs/research/movement-gaps.md`.
    - **Next:** that change on the Canyon's ordinary waves with the stability report (order 14, `claude/sees-wave`, Opus 5.6, xhigh, from 15:17 UTC), since it may help all riding; the light moment at the lip (`claude/vertical-turn`).
      Nothing goes into the ride before that.
+   - **Don't expect much on the Canyon's ordinary waves** (the surfer track's count, 15:40 UTC, on 177 recorded rides with the rule worked out beside them): the quick form acts before 3 of 124 balance falls, the full one before 44, and 36 of its
+     40 calls back come on a board at 5 m/s or less, where the slow-board cure asks for as much already. So the quick form is dropped there, and the test adds a surfer who keeps steering back to the wave, whom that count doesn't cover. The very steep part of
+     the reef is where both forms get their real test.
    - **The light moment at the lip** (15:38 UTC, aaa77a667): the fins turn the board, and the surfer's shoulders have to be thrown into the turn about a quarter of a second before the board goes light. Being tried on the test wave with the
      surfer who sees the wall, balance by the feet only.
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
