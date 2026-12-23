@@ -1,10 +1,10 @@
 """read.py <folder with off/ and on/ (and base/, late/)>: the lines L1 to L7 of REGISTRATION.md from the ride files and the report's own rides.jsonl beside them.
-python3 read.py <runs> [same|count|regress|turn|after|swing|speed|chance]; every part without a name."""
+python3 read.py <runs> [same|count|regress|turn|after|swing|speed|chance|who]; every part without a name."""
 import glob, json, math, os, sys
 from collections import Counter, defaultdict
 from statistics import median
 R = sys.argv[1]
-PARTS = sys.argv[2:] or ['same', 'count', 'regress', 'turn', 'after', 'swing', 'speed', 'chance']
+PARTS = sys.argv[2:] or ['same', 'count', 'regress', 'turn', 'after', 'swing', 'speed', 'chance', 'who']
 GROUPS = ('tw-catch', 'tw-ride', 'med', 'big')
 STANCES = ('none', 'crouch', 'compress', 'snap')
 NAME = dict(none='standing tall', crouch='Crouch', compress='Compress', snap='Snap')
@@ -85,7 +85,7 @@ if 'regress' in PARTS:
         print(f'{n}: {len(L)} rides', dict(Counter(w.split()[0] for _, y in L for w in y)))
         for k, y in L: print('  ', k, '|', '; '.join(y))
 
-need = {'turn', 'after', 'swing', 'speed'} & set(PARTS)
+need = {'turn', 'after', 'swing', 'speed', 'who'} & set(PARTS)
 F = {a: rows(a) for a in ('off', 'on')} if need else {}
 pairs = [k for k in F.get('off', {}) if k in F['on']]
 steers = [k for k in pairs if side(k)]
@@ -148,6 +148,7 @@ if 'swing' in PARTS:
             for w in ('off', 'on'):
                 D = [max(v) for v in T[w][b].values() if len(v) >= 15]; c.append(f'{sum(d > 60 for d in D)} of {len(D)}; {median(D):.0f}' if D else '0 of 0')
             print(f"| {b if b == 'all' else f'{b[0]} to {b[1]} m/s'} | {c[0]} | {c[1]} |")
+        for w in ('off', 'on'): print(f'over 60 with the switch {w}:', [(k, round(max(v))) for k, v in T[w]['all'].items() if len(v) >= 15 and max(v) > 60])
 if 'speed' in PARTS:
     print('\nL7 the speed through the water, on less off, m/s: the median (pairs)')
     for s in STANCES:
@@ -170,3 +171,30 @@ if 'chance' in PARTS and os.path.isdir(f'{R}/late'):
         K = [k for k in OFF if k.startswith(g) and k in L]; S = [k for k in K if side(k)]
         c = lambda X: sum(X[k]['fell'] and X[k]['cause'] == 'balance' for k in S)
         print(f"{g}: {len(S)} steering rides, balance falls {c(OFF)} -> {c(L)}; last {sum(lasts(OFF[k]) for k in S)} -> {sum(lasts(L[k]) for k in S)}; lost {[(k, L[k]['fellAt'], L[k]['cause']) for k in S if lasts(OFF[k]) and not lasts(L[k])]}, saved {[k for k in S if lasts(L[k]) and not lasts(OFF[k])]}; 0.25 s or more sooner {sum(bool(OFF[k]['fell'] and L[k]['fell'] and L[k]['fellAt'] < OFF[k]['fellAt'] - .25 and L[k]['cause'] == 'balance') for k in S)}, later {sum(bool(OFF[k]['fell'] and L[k]['fell'] and OFF[k]['fellAt'] < L[k]['fellAt'] - .25) for k in S)}; lowest bar down by over 0.1 {sum(L[k]['lowest'] < OFF[k]['lowest'] - .1 for k in S)}, up {sum(OFF[k]['lowest'] < L[k]['lowest'] - .1 for k in S)}; straight rides that differ {sum(OFF[k] != L[k] for k in K if not side(k))}")
+
+if 'who' in PARTS:
+    # Not registered: read after the lines, to find out why. The balance in command = the mean of `sh` (the share of `waterPicture=face`) from tS 1.25 to 2.5 or the fall, with the switch off, 0.5 or more.
+    print('\nWho has the command in the turn, and how fast the board is as the stick starts (tS 1.0); steering rides, off -> on')
+    def cmd(k):
+        L = [r['sh'] or 0 for r in F['off'][k] if 'b' in r and 1.25 - 1e-6 <= r['tS'] <= 2.5 + 1e-6]
+        return None if not L else sum(L) / len(L) >= .5
+    def speed(k): r = at(F['off'][k], 1); return r and r['vW']
+    print('| | rides | balance falls | last 5 s | lost | saved | nose 1.5 s after the stick | body past the asked in the second after the let-go |\n| --- | --- | --- | --- | --- | --- | --- | --- |')
+    def past(w, k):
+        L = [side(k) * (r['b'] - r['as']) for r in F[w][k] if 'b' in r and 2 - 1e-6 <= r['tS'] <= 3 + 1e-6]
+        return max(L) if L else None
+    def one(n, K):
+        if not K: return
+        c = lambda X: sum(X[k]['fell'] and X[k]['cause'] == 'balance' for k in K); D = []; P = []
+        for k in K:
+            a, b = ((at(F[w][k], 1), at(F[w][k], 2.5)) for w in ('off', 'on'))
+            if None not in a and None not in b: x, y = (side(k) * wrap(e['hd'] - s['hd']) for s, e in (a, b)); D.append(y - x)
+            x, y = past('off', k), past('on', k)
+            if x is not None and y is not None: P.append((x, y))
+        print(f"| {n} | {len(K)} | {c(OFF)} -> {c(ON)} | {sum(lasts(OFF[k]) for k in K)} -> {sum(lasts(ON[k]) for k in K)} | {sum(lasts(OFF[k]) and not lasts(ON[k]) for k in K)} | {sum(lasts(ON[k]) and not lasts(OFF[k]) for k in K)} | {med(D, 1)} ({len(D)}) | {median(x for x, _ in P):.0f} -> {median(y for _, y in P):.0f} |" if P else f'| {n} | {len(K)} | {c(OFF)} -> {c(ON)} | | | | | |')
+    G = [k for k in steers if k in OFF and k in ON]
+    for n, f in (('the new balance', lambda k: cmd(k) is True), ("today's older one", lambda k: cmd(k) is False), ('neither: down before the turn', lambda k: cmd(k) is None)):
+        one(n, [k for k in G if f(k)])
+        for s in STANCES: one(f'- {NAME[s]}', [k for k in G if f(k) and stance(k) == s])
+    for n, a, b in (('under 5.5 m/s', 0, 5.5), ('5.5 to 7', 5.5, 7), ('7 to 9', 7, 9), ('over 9', 9, 99)):
+        one(n, [k for k in G if speed(k) is not None and a <= speed(k) < b])
