@@ -162,6 +162,8 @@ export interface RideRequest extends RideInput {
   stance?: StanceName;
   /** The slow-board row in the settings, taken up as the stance is. */
   slowBoard?: boolean;
+  /** The drawing wants to know of white water on its way to a lying surfer (`?bodyMoves=clips`): looked for only then. */
+  seesWhite?: boolean;
   /** Online (board-spray): the other players' boards' sheets for this batch, from their poses (`BOARD_SHEET_STRIDE` each). */
   boardSheets?: Float32Array;
 }
@@ -315,7 +317,7 @@ export interface SurfZoneStatus {
     phaseBegan?: number;
     /** The paddler's arms (`AttachedRider.paddleStroke`). For the drawing, local only. */
     stroke?: PaddleStroke;
-    /** Lying: the white water on its way to the board (`whiteWaterAhead`). For the drawing, local only. */
+    /** Lying: the white water on its way to the board (`whiteWaterAhead`), while the drawing asks for it (`RideRequest.seesWhite`). Local only. */
     white?: WhiteWaterNear;
     resets: number; wave: WaveFrame; live?: Maneuver; report?: RideReport & { id: number };
     /** The rider's balance reserve, 0–1 (0 once fallen). */
@@ -545,6 +547,7 @@ export class SurfZoneRunner {
   private rides = 0;
   private readonly rideSample = createWaterSample();
   private readonly whiteSample = createWaterSample();
+  private seesWhite = false;
   private readonly axis = new Vector3();
 
   /** `'warm'` leaves the spin-up, and seating the board and rider, to `spinUp` (the worker spins up on its GPU). */
@@ -833,6 +836,7 @@ export class SurfZoneRunner {
   private afterWater(step: number, input: RideRequest): void {
     const { board, session } = this;
     this.updateContact();
+    this.seesWhite = input.seesWhite === true;
     if (session) {
       // A press (pop-up, retry, the front pump) counts once per batch; held controls apply to every step.
       const request = step === 0 ? input : { ...input, popUp: false, retry: false, place: undefined, ...(input.frontPump ? { frontPump: false } : {}) };
@@ -1339,7 +1343,7 @@ export class SurfZoneRunner {
         ...(this.config.frontPump ? { pumpSwing: frontPumpSwingNow(this.session.rider) } : {}),
         ...(this.session.rider.attached ? { phaseBegan: simulation.seaTime - this.session.rider.inPhase } : {}),
         stroke: this.session.rider.paddleStroke,
-        ...(this.session.phase === 'prone' ? { white: this.whiteWater(this.session) } : {}),
+        ...(this.seesWhite && this.session.phase === 'prone' ? { white: this.whiteWater(this.session) } : {}),
         resets: this.rideResets,
         wave: { ...(this.wave ?? this.gauge!.update(this.water, this.session.board.centerOfMass, this.session.board.velocity, 0, this.peelAngle)) },
         live: this.analyzer?.latest && { ...this.analyzer.latest },
