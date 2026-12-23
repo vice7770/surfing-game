@@ -15,7 +15,16 @@ export interface FacePlan {
   /** At the turn back: nothing, Snap (R1) for a quarter of a second or held through the turn, or the press of the back foot for half a second. */
   button: 'none' | 'snap' | 'snap held' | 'foot';
   two?: TwoTurns;
+  /** The stance from the moment the stick is centred on the way up (none: `stance` goes on). */
+  climb?: 'R2' | 'L2' | 'tall';
+  lip?: AtTheLip;
 }
+
+/**
+ * What the hands do about the light moment at the lip, in place of the stick's plan from the first of these times on. All times are seconds from `light`, the moment the feet go light in the same ride without any of this
+ * (− before it): the stick's places one after another (+ up the wave, − back), and R2 pressed from `fold` until `open`.
+ */
+export interface AtTheLip { light: number; stick: [number, number][]; fold?: number; open?: number }
 
 /**
  * Two turns with a pause, as a player rides them: from `at` s the stick goes over (+ up the wave) by `push` until the nose has turned `turn` deg; after `rest` s, or once the board is `high` up the wave
@@ -61,10 +70,16 @@ export class FaceDrive {
       if ((this.stage === 1 || this.stage === 2) && high >= P.high && this.turned >= 100) { this.stage = 3; this.back = t; }
       if (this.stage === 3 && soon <= 45) this.stage = 4;
     }
-    const held = t >= 0.2, since = t - this.back;
-    const steer = this.side * [0, P.two?.push ?? P.push ?? 1, 0, -1, 0][this.stage];
+    const held = t >= 0.2, stance = P.climb && this.stage >= 2 ? P.climb : P.stance, since = t - this.back;
+    let way = [0, P.two?.push ?? P.push ?? 1, 0, -1, 0][this.stage], fold = false;
+    if (P.lip) {
+      const near = t - P.lip.light;
+      for (const [from, value] of P.lip.stick) if (near >= from) way = value;
+      fold = P.lip.fold !== undefined && near >= P.lip.fold && near < (P.lip.open ?? Infinity);
+    }
+    const steer = this.side * way;
     const snap = P.button === 'snap' ? this.stage >= 3 && since < 0.25 : P.button === 'snap held' && this.stage === 3;
-    const squeeze = P.stance === 'R2' || (P.stance === 'R2 then up' && this.stage < 2);
-    return { paddle: false, popUp: false, steer, ...(held && squeeze ? { compress: 1 } : {}), ...(held && P.stance === 'L2' ? { crouch: 1 } : {}), ...(snap ? { snap: 1 } : {}), ...(P.button === 'foot' && this.stage >= 3 && since < 0.5 ? { backFoot: true } : {}) };
+    const squeeze = fold || (stance === 'R2' && !(P.lip?.open !== undefined && t - P.lip.light >= P.lip.open)) || (stance === 'R2 then up' && this.stage < 2);
+    return { paddle: false, popUp: false, steer, ...(held && squeeze ? { compress: 1 } : {}), ...(held && !fold && stance === 'L2' ? { crouch: 1 } : {}), ...(snap ? { snap: 1 } : {}), ...(P.button === 'foot' && this.stage >= 3 && since < 0.5 ? { backFoot: true } : {}) };
   }
 }

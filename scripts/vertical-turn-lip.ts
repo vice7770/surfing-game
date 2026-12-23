@@ -12,7 +12,7 @@ import { Vector3 } from 'three';
 import { surfZoneConfigFor } from '../src/game/PhysicalMode';
 import { physicalSettingsFor } from '../src/game/SurfConditions';
 import { BoardBody } from '../src/physics/BoardBody';
-import { RIDER_KEYS } from '../src/dev/faceRide';
+import { FaceRide, RIDER_KEYS, type FaceSpec } from '../src/dev/faceRide';
 import { StiffRide, compressed, type StiffSpec } from '../src/dev/stiffRide';
 import { createWaterSample } from '../src/physics/SurfWater';
 
@@ -63,11 +63,57 @@ function spin(I: number[], L: Vector3): Vector3 {
   return new Vector3(((e * i - f * h) * L.x + (c * h - b * i) * L.y + (b * f - c * e) * L.z) / det, ((f * g - d * i) * L.x + (a * i - c * g) * L.y + (c * d - a * f) * L.z) / det, ((d * h - e * g) * L.x + (b * g - a * h) * L.y + (a * e - b * d) * L.z) / det);
 }
 
+/**
+ * `SURFER=1`: the same question of rides with the game's own surfer (specs of `vertical-turn.ts`), and only about the board. What turns the board with the legs on it about the deck's up, and what lifts or drops its nose:
+ * the fins, the hull, the water moved along, the throw (what the hips send), what the twist gives back by itself (its spring, its brake and the hold of the legs), and the feet by where they press. The board and the legs under the knee share
+ * one inertia about the deck's up; about the board's left it is the board's own.
+ */
+function surfer(old: Any): Any {
+  BoardBody.rollLedger = BoardBody.pitchLedger = true;
+  const ride = new FaceRide(old.spec as FaceSpec, options), board = ride.session.board as Any, rd = ride.session.rider as Any, rows: Any[] = [], w = createWaterSample(), side = ride.side;
+  const along = (c: number) => (x: number, y: number, z: number): number => x * board.rotation[c] + y * board.rotation[c + 3] + z * board.rotation[c + 6];
+  board.rollOf = along(1); board.pitchOf = (x: number, y: number, z: number): number => -along(0)(x, y, z);
+  const own = 1 / board.bodyInverseInertia[4], lift = 1 / board.bodyInverseInertia[0];
+  while (ride.time < old.lastT - 1e-6 && rd.attached) {
+    const before = rd.twistBody.upper as number;
+    ride.step();
+    const q = board.orientation, axes = [new Vector3(1, 0, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1)].map((a) => a.applyQuaternion(q)), o = board.angularVelocity as Vector3, c = board.position, tb = rd.twistBody, f = rd.contact.force;
+    ride.water.sampleAt(c.x, c.y, c.z, w);
+    const sum = (book: Any, keys: string[]): number => keys.reduce((s, k) => s + book[k], 0), given = tb.coupled ? (tb.inertia * (before - tb.upper)) / STEP : 0, through = board.velocity.clone().sub(new Vector3(w.flowX, w.flowY, w.flowZ));
+    rows.push({ t: ride.time, axes, yaw: o.dot(axes[1]), nod: -o.dot(axes[0]), lower: Math.max(0, rd.yawInertia - (tb.coupled ? tb.beta : 0)), up: Object.fromEntries(Object.entries(WATER).map(([k, v]) => [k, sum(board.roll, v)])), nose: Object.fromEntries(Object.entries(WATER).map(([k, v]) => [k, sum(board.pitch, v)])), feetUp: board.roll.rider, feetNose: board.pitch.rider,
+      throw: tb.coupled ? tb.active : 0, back: given - (tb.coupled ? tb.active : 0), twist: tb.angle * DEG * side, shoulders: tb.upper * DEG * side, load: Math.hypot(f.x, f.y, f.z) / W, depth: -(rd.leg?.rest ?? 0), through, slip: Math.atan2(side * through.dot(axes[0]), through.dot(axes[2])) * DEG, side: (board.forces.fins.x * axes[0].x + board.forces.fins.y * axes[0].y + board.forces.fins.z * axes[0].z) * side });
+  }
+  const at = (t: number): number => Math.max(0, Math.min(rows.length - 1, Math.round(t * 60) - 1)), top = at(old.flatT), end = Math.min(rows.length - 1, top + 30);
+  const share = (from: number, to: number): Any => {
+    const keys = [...Object.keys(WATER), 'feet', 'throw', 'twist back'], yaw: Record<string, number> = { already: rows[from].yaw }, nod: Record<string, number> = { already: rows[from].nod }, way: Record<string, number> = { already: 0 };
+    for (const k of keys) yaw[k] = nod[k] = way[k] = 0;
+    let whole = 0, missYaw = 0;
+    for (let i = from + 1; i <= to; i += 1) {
+      const a = rows[i], p = rows[i - 1], J = own + a.lower;
+      for (const k of Object.keys(WATER)) { yaw[k] += (a.up[k] * STEP) / J; nod[k] += (a.nose[k] * STEP) / lift; }
+      yaw.throw += (a.throw * STEP) / J; yaw['twist back'] += (a.back * STEP) / J;
+      // What the feet give by where they press is what is left of the surfer's part once the twist and the legs' own inertia are out.
+      yaw.feet += ((a.feetUp - a.throw - a.back) * STEP + a.lower * (a.yaw - p.yaw)) / J; nod.feet += (a.feetNose * STEP) / lift;
+      const goes = a.axes[2].clone().sub(p.axes[2]), far = goes.length(); if (far < 1e-9) continue;
+      goes.divideScalar(far); const l = a.axes[0].dot(goes), u = a.axes[1].dot(goes);
+      for (const k of Object.keys(way)) way[k] += (yaw[k] * l + nod[k] * u) * STEP * DEG;
+      whole += far * DEG; missYaw = Math.max(missYaw, Math.abs(Object.values(yaw).reduce((s, x) => s + x, 0) - a.yaw) * DEG);
+    }
+    return { whole: r(whole, 1), swing: r(angle(rows[from].axes[2], rows[to].axes[2]), 1), missYaw: r(missYaw, 0), left: r(whole - Object.values(way).reduce((s, x) => s + x, 0), 1), ...Object.fromEntries(Object.entries(way).map(([k, v]) => [k, r(v, 1)])) };
+  };
+  const brief = (i: number): Any => { const o = rows[i]; return { t: r(o.t), load: r(o.load), depth: r(o.depth), twist: r(o.twist, 0), shoulders: r(o.shoulders, 0), yaw: r(o.yaw * DEG * side, 0), slip: r(o.slip, 0), vw: r(o.through.length(), 1), fins: r(o.side, 0) }; };
+  // From the throw's start (or the highest nose, when that is earlier or nothing is thrown), so that a throw before the highest nose is in the sum.
+  const start = old.spec.trials?.throw ? Math.min(top, at(old.spec.trials.throw.from)) : top;
+  return { spec: old.spec, share: share(top, end), whole: { from: r(rows[start].t - rows[top].t), ...share(start, end) }, top: brief(top), end: brief(end), thrown: old.spec.trials?.throw ? brief(at(old.spec.trials.throw.from)) : null, wayTurns: r(angle(rows[top].through.clone().normalize(), rows[end].through.clone().normalize()), 0), legs: [r(Math.min(...rows.slice(top, end + 1).map((o) => o.depth))), r(Math.max(...rows.slice(top, end + 1).map((o) => o.depth)))] };
+}
+
 const OUT = process.env.OUT!, cut = process.env.CUT ?? 'none';
 writeFileSync(OUT, '');
 const [first, last] = (process.env.FROM ?? '0:9999').split(':').map(Number);
 for (const line of readFileSync(process.env.RIDES!, 'utf8').trim().split('\n').slice(first, last)) {
-  const old = JSON.parse(line) as Any; if (process.env.EARLY) old.from = old.best.t - Number(process.env.EARLY);
+  const old = JSON.parse(line) as Any;
+  if (process.env.SURFER) { appendFileSync(OUT, `${JSON.stringify(surfer(old))}\n`); continue; }
+  if (process.env.EARLY) old.from = old.best.t - Number(process.env.EARLY);
   const best = Math.round(old.best.t * 60) - 1;
   if (cut !== 'none') {
     // The same ride with the hand let go from the light moment on, or held to the feet: what is lost?

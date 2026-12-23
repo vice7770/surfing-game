@@ -166,13 +166,67 @@ The masses, ranges and torques are today's surfer's. In Compress with the arms o
 - Folding doesn't quicken the turn about the deck's up (2.8 kg m2 tall, 3.2 in Compress, 3.3 in the deepest tuck). It makes falling over quicker: 8.7, 4.6 and 3.1 kg m2 about the board's length.
 - A push of 0.1 body weights more during the light moment gives 20 N m more grip and 9 N m more across the board, and lifts the body 4 cm. So: yield before the light, push a little in it, and take the landing on legs that still have room.
 
-### Not known yet
+### 4. The trial: the game's surfer throws the shoulders
 
-Whether a surfer can come into the light moment in line with the push and with the board tilted under them that far: the search with the body in line (`b5`) never came round, with all its weight at the deck (so nothing that stores a roll) and a throw from outside of at most 100 N m that began with the turn back. That is what the trial has to show.
+**It doesn't work.** No ride goes up, comes round and rides down the face, with the throw or without it. 9,807 different rides were searched and 5,339 of them pass 60 degrees in the upper half (measured; the strip with 80 degrees at the foam, 6 m/s along the crest; 6 s a ride). The surfer sees the wall coming (0.3 s ahead, from 10 degrees; in some searches the quick version, from 6 degrees), keeps the balance with the feet alone, and no hand from outside touches surfer or board. New for the bench: `trials.throw` (the hips' twist, up to today's 100 N m and 50 degrees, in place of the balance's own), `climb` (the stance on the way up) and `lip` (when the stick lets go, goes over or comes back, counted from the light moment). The light moment is read off the same ride without the throw.
+
+The table of the order, twice: from the climbs at hand (seed 31), and from climbs picked because the surfer reaches the top better balanced (seed 53). Each row but the first puts together 50 and 100 N m, for 0.2 and 0.25 s. Times are after the highest nose.
+
+| The throw begins | Rides | Past 60 | Up 0.75 s / 2 s later | Nose below level / 60 below within 0.7 s |
+| --- | --- | --- | --- | --- |
+| no throw | 150 and 145 | 98 and 83 | 0 / 0 and 36 / 0 | 0 / 0 and 0 / 0 |
+| 0.35 s before the light | 605 and 551 | 352 and 328 | 0 / 0 and 0 / 0 | 0 / 0 and 0 / 0 |
+| 0.25 s before | 613 and 565 | 387 and 372 | 4 / 0 and 2 / 0 | 0 / 0 and 0 / 0 |
+| 0.15 s before | 606 and 558 | 400 and 367 | 0 / 0 and 72 / 5 | 0 / 0 and 0 / 0 |
+| at the light (the control) | 594 and 561 | 370 and 357 | 0 / 0 and 141 / 0 | 0 / 0 and 3 / 0 |
+
+**The throw gives next to nothing.** The same climb with and without it (80 to 88 pairs a row in each search): the nose's swing in half a second changes by 6 and 1 degrees (medians of the two searches) when it begins 0.35 s before the light, 1 and 0 at 0.25 s, 2 and 4 at 0.15 s, 1 and 1 at the light. The paper above said 95 to 109. Single rides change by 20 degrees and more both ways. An early throw also costs the surfer their feet: see the second search, "up 0.75 s".
+
+**What does count is arriving in line with the push.** One ride for each of 1,362 climbs, by how much of the feet's room is left in the last 0.2 s before the highest nose (0 = pressing at the edge of the feet, 1 = all of it):
+
+| Room left | Climbs | Nose's swing in half a second | Up after the highest nose, s | Up 0.75 s |
+| --- | --- | --- | --- | --- |
+| under 0.05 | 419 | 7 | 0.07 | 1 |
+| 0.05 to 0.2 | 230 | 9 | 0.10 | 1 |
+| 0.2 to 0.4 | 332 | 14 | 0.13 | 3 |
+| 0.4 to 0.6 | 231 | 19 | 0.25 | 14 |
+| over 0.6 | 150 | 50 | 0.43 | 29 |
+
+Those climbs exist because the search was asked for them, so the shares say nothing about how often it happens; the difference between the rows does.
+
+**What fails, in this order:**
+
+1. **The balance, on the way up, before any throw.** 0.3 s before the highest nose the surfer presses at the edge of the feet in 1,221 of the 1,362 climbs. In the 130 climbs looked at more closely the body falls away from the wall, toward the beach, 0.38 to 0.43 m beside the feet, whose reach is 0.13 m.
+2. **The way back down.** Those who do arrive in line keep standing for up to 2.5 s, and in the later searches the nose of 215 rides falls below level within 0.7 s. But it falls back the way it came, and not down the front: still ahead of the foam it reaches 7 degrees below level at the most, pointing along the wave (heading 97, median of 28; 0 is the beach, 90 along the wave). The board then lies level at the crest, 0.8 to 0.9 of the height up, and the foam runs over it. In 32 rides the nose does get 60 below level, 0.7 to 1.2 s after the highest nose (two of them right at 0.7 s); the two traced hang in the air behind the edge of the foam, with no weight on the feet. That is a fall.
+3. **The speed.** 1.7 m/s through the water at the highest nose (median of the 150 climbs best in line), where the stiff surfer still had 3.9. In the 130 climbs it goes from 7.2 to 1.5 in the last 0.6 s.
+
+**The best five**, the nose's way in the half second from the highest nose, degrees, + with the way it went. Weight and hull stand together: the surfer's weight on the deck and the water under the hull are each ten times as large and take each other away. "Hips" is all they send into the board, the throw and the surfer's own twist. What is missing to the whole (2 to 12) is the board's own gyroscopic turning.
+
+| Ride | Nose at the most | Whole | Turning already | Fins | Weight and hull | Hips | The body swinging back | The way itself turns | Legs, m | Below level after / up for |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A, 100 N m, 0.28 s before the highest nose | 65 | 72 | -3 | 34 | 56 | -45 | 18 | 52 | fold 0.03 | 0.52 / 1.43 s |
+| B, 50 N m, 0.03 s before | 69 | 68 | 40 | -179 | 132 | 93 | -24 | 35 | 0 | - / 2.5 s |
+| C, 100 N m, 0.33 s before | 68 | 84 | 6 | 102 | 20 | -153 | 96 | 83 | straighten 0.24 | 0.50 / 0.50 s |
+| D, 48 N m, 0.11 s after; the quick version | 61 | 65 | 2 | 185 | -63 | -40 | -20 | 71 | straighten 0.14 | 0.52 / 0.88 s |
+| E, no throw | 68 | 62 | 13 | -98 | 135 | -41 | 50 | 42 | 0 | - / 1.8 s |
+
+In A, C and D the fins and the weight bring the nose down, and the hips push against it. In B the hips help and the fins take it all back. So none of the five is a turn made by the shoulders. **Why the throw gives so little is not settled**: the fins do hold in some of them (71 and 74 N when the throw of A and C begins, 129 to 295 N at the highest nose in the five, 220 asked for; the tail also moves because the board turns, so it holds more than the speed of the board alone would give), so "no speed, no hold" is not the whole answer.
+
+**The legs.** The order's three lengths are 0.15 m left to fold (Compress), 0.27 m (Crouch; not quite the 0.30 asked for) and 0.44 m (tall). In the first search none of the three comes round (617, 484 and 297 rides past 60). None of the best five folds them in the turn by more than 0.03 m; two straighten them. So folding from longer legs did not help here, and the search did not choose it.
+
+**What a real surfer has there that ours hasn't** (a reading of the clip and general knowledge, not measured, except where it says so):
+- They keep the body over the feet while the board tilts under them, by bending at the hips, knees and ankles. Ours has 13 cm of feet and a swing of trunk and arms at the hips (10 kg m2, 200 N m), and still ends at the edge of the feet. Whether that swing was used up there is not measured. The stiff ride needed a push from outside for exactly that.
+- They still run when they turn: 1.7 m/s against 3.9 in the stiff ride is the measured part, how fast a real one goes there is a guess.
+- They can lean on the water: the hand or the whole back arm in the face.
+- They start the turn back lower or later than the board stands highest, with the eyes and shoulders already down the face, so the board comes round over its rail and doesn't fall back the way it went up.
+
+There are no buttons to write down for a player, because there is no ride to press them for.
+
+**Limits.** One kind of wave. The searches after the first table start from a few climbs: all rides whose nose falls below level come from 16 starts. Searching stopped after 83 minutes, so this says "not found", and not "impossible". `scripts/vertical-turn-lip.ts` with `SURFER=1` makes the table of the five; its parts for the board and lower legs alone, so they can't be laid beside the stiff surfer's table number for number.
 
 ## Step 2, D: what would have to change, most important first
 
 1. **The balance knows the wall** (0 to 186 of 2,160 rides with the board past 60 degrees). As a switch of the surfer, off by default; the version that acts only on a wall that comes quickly first, since it leaves ordinary rides alone. Test: `report:stability` on the Canyon with it on, every ride beside today's; then the same rides on the Canyon's steep part when there is one.
-2. **The light moment** (0 rides so far come round and ride on; the board can). What legs and feet do from the moment the weight leaves them is not designed yet. The stiff surfer needed a push past the feet's edge for a quarter of the time (median), so this may need the body's own swing against the board, not a looser rule for the feet, which is closed.
+2. **A body that stays over the feet while the board tilts under it**, on the way up already (section 4 above: at the feet's edge 0.3 s before the highest nose in 1,221 of 1,362 climbs). Bending at the hips and knees is what a surfer has for it. Not designed, and to be checked first against the closed tries with the hips. The throw of the shoulders comes after that: alone it changes the swing by 0 to 6 degrees.
 3. **The wave**: at least 60 degrees at the top within 2 to 4 m of the foam, gentler beside it, with water that runs up along the surface and depth measured square to it.
 4. Not needed by these counts: more turn at the foot, the lean's bound, the speed up the face.

@@ -5,6 +5,9 @@
  *   asked are read from there and no longer from the world's vertical. It comes in between `from` and `full` degrees of the steepest water between now and then, so on gentle water nothing changes.
  *   With `rise`, `from` and `full` are how many degrees steeper the water will be then than it is now, and what comes in goes out again over about 0.6 s: a wall that comes quickly counts, a steady slope doesn't.
  *   `as: 'lean'` moves only the lean it is asked; `as: 'frame'` moves what it senses too.
+ * - `throw`: the hips turn the shoulders into the turn back with up to `most` N m from `from` s on, for `for` s, in place of what the balance sends them, through the muscles' own lag and with no more than the feet's grip holds.
+ *   It is the game's own twist: whatever the shoulders get, the board gets the other way through the feet, and nothing comes from the world.
+ * - `square`: the ride begins with the body square to the water under the board.
  * - `speed`: the balance reads the board's speed through the water along the nose, also up a face, and no longer its level part alone.
  * - `options`: the game's own switches of the surfer, set otherwise.
  */
@@ -13,13 +16,19 @@ import { createWaterSample } from '../physics/SurfWater';
 import { CONTROL_STEP } from '../physics/predictiveBalance';
 import type { FaceRide } from './faceRide';
 
-export interface Trials { wall?: { ahead: number; from: number; full: number; as: 'lean' | 'frame'; share?: number; rise?: boolean }; speed?: boolean; options?: Record<string, unknown> }
+export interface Trials { wall?: { ahead: number; from: number; full: number; as: 'lean' | 'frame'; share?: number; rise?: boolean }; throw?: { from: number; for: number; most: number }; square?: boolean; speed?: boolean; options?: Record<string, unknown> }
 const DEG = 180 / Math.PI;
 
 export function tryOn(ride: FaceRide, trials: Trials): { tilt: number; weight: number } {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const rider = ride.session.rider as any, { board } = ride.session, own = rider.predictor.tick.bind(rider.predictor), sample = createWaterSample(), at = new Vector3(), forward = new Vector3(), said = { tilt: 0, weight: 0 };
   let last: number | undefined, rate = 0, held = 0;
+  if (trials.square) {
+    // Only how the ride begins: the body square to the water it is put on, and not upright on a wall.
+    const y = 2 * Math.atan2(rider.heading.y, rider.heading.w), c = board.position;
+    ride.water.sampleAt(c.x, c.y, c.z, sample);
+    rider.bank.angle = Math.atan2(sample.normalX * Math.cos(y) - sample.normalZ * Math.sin(y), Math.max(0.02, sample.normalY));
+  }
   rider.predictor.tick = (sense: number[], speed: number, depth: number, lean: number, ...rest: unknown[]): unknown => {
     let pace = speed, asked = lean;
     if (trials.speed) {
@@ -53,7 +62,13 @@ export function tryOn(ride: FaceRide, trials: Trials): { tilt: number; weight: n
       }
       last = by;
     }
-    return own(sense, pace, depth, asked, ...rest);
+    const sent = own(sense, pace, depth, asked, ...rest) as number[], T = trials.throw, t = ride.time;
+    if (T && t >= T.from && t < T.from + T.for) {
+      // In the balance's own signs: `heldTwist` is what it sends turned over, and + turns the board to its left and the shoulders to the right.
+      const most = Math.min(T.most, (rest[1] as { twist: number }).twist);
+      return [sent[0], -ride.side * most, ...sent.slice(2)];
+    }
+    return sent;
   };
   return said;
 }
