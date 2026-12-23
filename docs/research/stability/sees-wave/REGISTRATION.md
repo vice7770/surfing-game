@@ -14,3 +14,16 @@
 **It helps** if, over the ridden Compress turns, (1) at least twice as many rides last longer as shorter, (2) more waves are for it than against it, on Big and on Medium together, (3) the nose is no more than 1 degree behind today's at 2 and 3 s in the pairs in which both still stand, and (4) with no stick the nose stays within 2 degrees of today's.
 
 **What I expect.** `quick` will hardly act: our late falls have 7 to 19 degrees in 0.6 s, and all of it comes at 18 in 0.3 s. A handful of rides longer, a handful shorter. `wall` acts on every face of the Canyon (about 20 degrees, so two thirds of it), saves some of the late falls and turns the board down the face with no stick, as `?faceTrim` did (56 to 76 degrees): I expect it to miss line 4.
+
+## Changed before any ride, 15:50 UTC
+
+The surfer track counted, on 177 recorded Canyon rides of today's game, when the two rules would have acted before a fall, and the orchestration changed step A on it. No ride of the trial has been made yet.
+
+- **`quick` isn't ridden on the Canyon.** It would do nothing before 121 of 124 balance falls. It stays in the code for the very steep part.
+- **`wall` alone,** first on Big sea 1 and Medium sea 1, every wave that carries a surfer.
+- **A surfer who keeps steering by the wave** comes beside the report's rides, with Compress held, to both sides: he keeps his way along the wave (`line`, held to 40, 50 or 70 degrees, 4 m ahead of the crest, and 70 degrees 2 m ahead of it), or turns up and down by the crest (`surf`, 60 degrees). The same rule for
+  the stick in both arms. How long the water under the board is tilted more than 10 degrees across it is told for each.
+- **The nose counts at 4 and 5 s too,** and on Medium by itself.
+- **It stops** if `wall` saves nobody in these two seas, neither with the report's stick nor with the surfer who steers.
+
+**What I expect now.** With the report's stick: nothing saved, or one or two on the same waves the slow-board cure works on. The surfer who steers: most time across the slope with `line` at 2 m and 70 degrees; there `wall` will do something, and as often lose a ride as win one, because it leans him toward the beach while he asks for the wave.

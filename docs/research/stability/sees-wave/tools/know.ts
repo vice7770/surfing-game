@@ -78,8 +78,10 @@ export function readAhead(sea: SurfZoneSimulation, water: PhysicalSurfWater, mak
   };
 }
 
-/** The trial on one surfer. `water` is the ridden water. */
-export function know(rider: Any, board: Any, water: { sampleAt(x: number, y: number, z: number, out: Any): Any }, k: Know): Said {
+/** Any surface that can be asked for its water at a place: the sea, its recording, or another one in its place. */
+export interface Surface { sampleAt(x: number, y: number, z: number, out: Any): Any }
+/** The trial on one surfer. `water` is the ridden water, `later` gives the same water AHEAD s from now, at any moment it is asked. */
+export function know(rider: Any, board: Any, water: Surface, later: () => Surface, k: Know): Said {
   const own = rider.predictor.tick.bind(rider.predictor), sample = createWaterSample(), at = new Vector3();
   const said: Said = { weight: 0, by: 0, here: 0, there: 0, tilt: 0, tiltThere: 0 };
   let last: number | undefined, rate = 0, held = 0;
@@ -94,7 +96,7 @@ export function know(rider: Any, board: Any, water: { sampleAt(x: number, y: num
     return { steep: Math.acos(Math.min(1, sample.normalY)) * DEG, tilt: -Math.atan2(sample.normalX * Math.cos(y) - sample.normalZ * Math.sin(y), Math.max(0.02, sample.normalY)) };
   };
   rider.predictor.tick = (sense: number[], ...rest: unknown[]): unknown => {
-    const now = look(water, 0), then = look(front.water, AHEAD);
+    const now = look(water, 0), then = look(later(), AHEAD);
     between.push(then.steep);
     if (between.length > middle + 1) between.shift();
     const steep = Math.max(now.steep, then.steep, between.length > middle ? between[0] : 0);
