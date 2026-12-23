@@ -45,7 +45,7 @@ import { latchTubeSpans, writeFrontRecords } from './barrel/frontRecords';
 import { BARREL_SLOPE } from './barrel/sweptLoft';
 import { SpillingFront, type SpillingFrontOptions } from './SpillingFront';
 import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE, SpillingRoller } from './SpillingRoller';
-import { frayBand } from './drawnEdges';
+import { frayBand, wanderRow, wanderScratch, wanderShare, type WanderScratch } from './drawnEdges';
 import { DRAWN_BAND, DrawnBandBuilder, applyClock, clipToWater, type DrawnBandCounts } from './drawnBand';
 import { PocketBand } from './pocketBand';
 import { CanyonHold, CanyonRun } from './CanyonHold';
@@ -2094,6 +2094,8 @@ export class SurfZoneSimulation {
   /** The steep pocket's two arms along shore (from, to, m, and the way their foam runs), where the drawn foam is eased (`PocketBand`); none with `pocketBand` 'old'. */
   private readonly pocketArms?: (readonly [number, number, number])[];
   private pocketBand?: PocketBand;
+  /** `wanderWhitewater`'s share and scratch. */
+  private wander?: { readonly share: Float64Array; readonly scratch: WanderScratch };
   /** Lip parcels that landed during the latest step: where spray splashes up (G6). */
   readonly lipImpacts: LipImpact[] = [];
   /** Foam carried by the flow (plan §2.4): made by bores and lip splashes. */
@@ -2556,6 +2558,7 @@ export class SurfZoneSimulation {
           // The overturn fits' H0/h0, as the plunging lip's: the incoming sea's height over the tank's offshore depth.
           nonlinearity: edgeHeight(config, tank.edgeDepth) / (tank.edgeDepth + config.tide),
           ...(config.curlLocal === false ? { local: false } : {}),
+          ...(terrace ? { raggedShoulder: true } : {}),
           ...(config.spot === 'canyon' && canyon.bowl ? { breakerDepthAt: (x: number) => (canyonArmAt(x, canyon) ? bowlDepth : breakerDepth) } : {}),
         });
         this.drawnWhitewater = new Float64Array(this.solver.h.length);
@@ -2875,6 +2878,22 @@ export class SurfZoneSimulation {
     this.aeration.addPlunge(x, z, 0.5 * WATER_DENSITY * volume * (vx * vx + vy * vy + vz * vz), AERATION.plungeDepth * drop);
   }
 
+  /** The straight map: the short pieces of the drawn white draw back unevenly away from the landing lips (`DRAWN_WANDER`); nothing felt reads it. */
+  private wanderWhitewater(): void {
+    const { nx, nz, dx, zCenters, time } = this.solver;
+    const { share, scratch } = (this.wander ??= { share: new Float64Array(nx), scratch: wanderScratch(nx) });
+    const white = this.drawnWhitewater!;
+    const { age, crest } = this.curl!;
+    for (let iz = 0; iz < nz; iz += 1) {
+      const start = iz * nx;
+      let any = false;
+      for (let i = start; i < start + nx && !any; i += 1) any = white[i] > 0;
+      if (!any) continue;
+      wanderShare(age, crest, zCenters[iz], dx, share);
+      wanderRow(white, start, dx, zCenters[iz], time, share, scratch);
+    }
+  }
+
   private updateWhitewater(dt: number, start: number, phase: number): void {
     // The foam drawn: with the spilling lip, made only once each curl has landed and drifting shoreward on the surface;
     // its air's bores and the stencil the air rides stay the felt whitewater's and the current's.
@@ -2883,7 +2902,8 @@ export class SurfZoneSimulation {
       this.foam.setDrift(surfaceDrift(this.solver, this.breakerDepth()));
     }
     // Cleared of the last waves' lace, and made none, on each unbroken shoulder ahead of a front (drawn only, round 3).
-    this.curl?.clearShoulder(this.foam, this.drawnWhitewater, this.spilling!, dt);
+    this.curl?.clearShoulder(this.foam, this.drawnWhitewater, this.spilling!, dt, this.solver.time);
+    if (this.curl?.options.raggedShoulder) this.wanderWhitewater();
     this.foam.update(dt, this.whitewaterStrength, this.advectionStencil, this.drawnWhitewater);
     let end = performance.now();
     this.stepCosts.foam = end - phase;
