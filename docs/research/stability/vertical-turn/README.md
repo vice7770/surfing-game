@@ -38,7 +38,7 @@ The nose got to 60 degrees below level in 16 rides, all on 80 degrees and all of
 
 The control: with the game's own flow on 22 degrees (`sea`, bend, 670 rides) the nose goes to 46 degrees up at 90 % of the height; 7 of 479 are up on the face 1 s after the stick back.
 
-**Handed the climb for free** (`u1`): the surfer starts 6.5 m ahead of the crest with the nose already 120 to 180 degrees round, at 2 to 8 m/s, 640 rides a steepness. Nose up with the board on the water: 55 degrees (22, 89 % of the height), 48 (40, 55 %), 45 (60, 45 %), 37 (80, 21 %). The nose does go to 70 to 89 degrees on 60 and 80, but the board is then 25 to 40 cm under: the wave runs over it. Still up 1 s after the stick back: 58, 61, 2 and 0.
+**Handed the climb for free** (`u1`): the surfer starts 6.5 m ahead of the crest with the nose already 120 to 180 degrees round, at 2 to 8 m/s, 640 rides a steepness. Nose up with the board on the water: 55 degrees (22, 89 % of the height), 48 (40, 55 %), 45 (60, 45 %), 37 (80, 21 %). The nose does go to 70 to 89 degrees on 60 and 80, but the board is then 25 to 40 cm under, measured as the bench did then, which at these slopes is about 40 to 70 cm square to the surface: the wave runs over it. (Corrected in step 2: the bench had multiplied the depth by the cosine of the slope. The table above is hardly touched, since its steep rows are at the foot. These counts were not run again.) Still up 1 s after the stick back: 58, 61, 2 and 0.
 
 **What the ride on 80 degrees looks like** (bend, start 8.0 m/s, nose 64 degrees round, 8.3 m ahead): at 1.68 s the board is at 25 % of the height, nose 93 degrees round (along the wave), the surfer leaned 52 degrees toward the wave where 31 were asked. The slope under the board goes from 30 to 80 degrees in the next 0.27 s. The lean goes on to 70, the weight on the feet falls from 0.78 to 0.01 of body weight, the body is in the wave and the deck faces it, and at 2.02 s they fall.
 
@@ -50,3 +50,40 @@ The control: with the game's own flow on 22 degrees (`sea`, bend, 670 rides) the
 ## Limits
 
 The wave is equally steep all along its crest. The clip's is steep in a strip a few metres wide beside the foam and gentler further along, so the real surfer climbs where it is gentler and meets the steep part near the top. No lip and no foam. Two cross-sections, one height, one speed.
+
+## Step 2: the fair ride
+
+**The strip** (`src/wave/pool/SteepStrip.ts`). Beside the foam the top of the face stands at 80 degrees, at 2, 4, 8 and 12 m along it at 70, 55, 30 and 22 (the last two are guesses), all at the same height of 2.4 m, and the whole thing runs along the crest at 6 m/s. The surfer starts high on the gentle part, 4 to 12 m from the foam, goes down and along, and turns at the foot. In the foam itself (under 0 m) the test has no wave to speak of, so nothing counts there from the searches `m1` on. All rides 5 to 6 s, steps of 1/60 s.
+
+**A. The surfer in the owner's game** (`h1`, `h2`; 4,440 rides on two shapes, both ways; seeds 21 and 31).
+
+- 2,104 reach the foot at 7 to 11 m/s through the water. 236 of all are still up when the water under the board first stands at 40 degrees, and they fall a median 0.3 to 0.5 s later.
+- The nose passes 45 degrees up with the board on the water in the upper half of the face in 3 rides (most 54, at 99 % of the height) and 60 degrees in none.
+- The ordinary fall (six drawn by lot of 618 that were fast at the foot and end by the balance; median 0.85 s after the foot): they come up the first gentle part along the wave with the stick let go and asked to stand upright. In 0.3 to 0.5 s the water under them goes from 0 to between 15 and 30 degrees and their speed through it from 7 to 2 or 3 m/s. Their lean from the world's vertical stays or grows toward the wave, so their body goes from 30 to 60 or 70 degrees off square to the water, and they go into the face. One of the six goes over behind the foam instead.
+
+**B. The board with a surfer who can't fall** (`src/dev/stiffRide.ts`, `scripts/vertical-turn-stiff.ts`; a test and never a cure). The body is a stiff load of 73 kg in Compress, square to the deck; an outside hand rolls the pair to the angle asked and the weight moves between the feet along the board.
+
+- The board does it. In the search `b4` (2,190 rides) the nose passes 60 degrees in the upper half with the board on the water in 372, and in 298 of those it points down the face again within 0.6 s with the deck never pulling on the feet: 111 degrees of swing in half a second (median; 80 to 128 from the tenth to the ninetieth of a hundred). 19 ride on for 0.75 s more.
+- Held to the feet's reach across the board (13 cm, `b2`, 2,280 rides) the nose still goes to 78 to 87 degrees, 940 times past 60, but none rides on after the turn: at the lip the weight on the feet goes to nothing and there is nothing left to roll the board with. The free hand went past the feet's edge for a quarter of the climb and the turn (median; at the least a tenth), and as far as 0.5 to 1.7 m.
+- A body that always stands in line with the push it feels (`stand: 'force'`, feet's reach, `b5`, 2,190 rides) passes 60 degrees 342 times and never comes down the front. Whether that is the rule or the search is open.
+- The way there: 7 to 11 m/s at the foot, the board rolled 22 to 43 degrees. In the two rides traced, the water of 45 degrees is met with the nose 90 to 92 degrees round (along the wave), the board is rolled flat in about 0.15 s, and the nose goes from 15 or 20 to 65 degrees in about 0.3 s, with 1.9 going to 0.6 body weights on the feet.
+
+## Step 2, C: what the surfer lacks
+
+Trials put on the game's surfer from outside (`src/dev/knowWall.ts`), one at a time. No outside push, the feet's and legs' own limits.
+
+1. **Knowing the wall.** The balance takes "square to the water 0.3 s from now, where the board is about to be" for its upright, in what it senses and in what it is asked.
+
+| What it knows | Search | Rides | Nose past 60 in the upper half, on the water | Most |
+| --- | --- | --- | --- | --- |
+| nothing (today) | `h1`, `h2` | 4,440 | 0 | 54 |
+| the wall, from 30 degrees (full at 45) | `k30` | 2,160 | 0 | 17 |
+| the wall, from 10 degrees (full at 25) | `k3` | 2,160 | 186 | 87 |
+| the same, searched on from its best | `m1` | 1,740 | 337 | 83 |
+| only a wall that comes quickly: 6 degrees steeper in 0.3 s (full at 18) | `m5` | 1,740 | 70 | 87 |
+
+   The best ride: nose 78 degrees up at 84 % of the height, 4.2 m from the foam, 0.83 body weights on the feet, the body 18 degrees off square to the water; 80 degrees 0.1 s later. The body goes into the wave in 20 of 1,740 rides instead of 224 of 4,440. This is the water's slope as a sense, which is closed for gentle waves, with a look ahead added. It has to begin on slopes the Canyon's ordinary waves have too, so its cost there decides.
+2. **The turn at the foot in time.** Not what is missing: as the water of 40 degrees arrives the nose is 93 or 94 degrees round (median) in today's rides, 105 in the good ones with the wall known, and about 91 in the two best of the stiff surfer that were traced.
+3. **The light moment at the lip.** Still open. No ride of the game's surfer comes round and rides on.
+4. **The speed read up the face too** (`speed`): changes nothing that can be counted (429 rides, `t5`).
+

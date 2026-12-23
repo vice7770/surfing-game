@@ -35,11 +35,13 @@ export class FaceDrive {
   private back = 0;
   private mark = 0;
   private markAt = 0;
-  constructor(readonly plan: FacePlan, heading: number) { this.turned = heading; }
+  /** `side` −1: the wave runs the other way along the crest, and everything is seen in a mirror. */
+  constructor(readonly plan: FacePlan, heading: number, readonly side: 1 | -1 = 1) { this.turned = heading; }
 
   next(t: number, board: { orientation: import('three').Quaternion }, high: number): { paddle: false; popUp: false; steer: number; compress?: number; crouch?: number; snap?: number; backFoot?: boolean } {
     const P = this.plan;
     nose.set(0, 0, 1).applyQuaternion(board.orientation);
+    nose.x *= this.side;
     // Straight up a steep face the nose's compass bearing is worth little: over 85 deg it keeps its last value.
     if (Math.hypot(nose.x, nose.z) > 0.09) {
       const step = Math.atan2(nose.x, nose.z) * DEG - this.turned, moved = step - 360 * Math.round(step / 360);
@@ -60,7 +62,7 @@ export class FaceDrive {
       if (this.stage === 3 && soon <= 45) this.stage = 4;
     }
     const held = t >= 0.2, since = t - this.back;
-    const steer = [0, P.two?.push ?? P.push ?? 1, 0, -1, 0][this.stage];
+    const steer = this.side * [0, P.two?.push ?? P.push ?? 1, 0, -1, 0][this.stage];
     const snap = P.button === 'snap' ? this.stage >= 3 && since < 0.25 : P.button === 'snap held' && this.stage === 3;
     const squeeze = P.stance === 'R2' || (P.stance === 'R2 then up' && this.stage < 2);
     return { paddle: false, popUp: false, steer, ...(held && squeeze ? { compress: 1 } : {}), ...(held && P.stance === 'L2' ? { crouch: 1 } : {}), ...(snap ? { snap: 1 } : {}), ...(P.button === 'foot' && this.stage >= 3 && since < 0.5 ? { backFoot: true } : {}) };

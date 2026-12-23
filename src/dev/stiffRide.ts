@@ -1,0 +1,181 @@
+/**
+ * Dev only, a test and never a cure: the game's board with a surfer who can't fall. The body is a load of seven masses fixed over the deck in Compress, square to it, and an outside hand rolls the two together to
+ * the angle the plan asks for and holds them there. Along the board the hand does what feet can: it moves the weight, as far as the feet reach (`REACH`). It answers one question: do the hull, the fins and the water let the board go up a steep face and
+ * come round at its top? What the hand had to do says how far that is from what feet can do.
+ */
+import { Vector3 } from 'three';
+import { BoardBody } from '../physics/BoardBody';
+import { createWaterSample } from '../physics/SurfWater';
+import { RideSession } from '../physics/RideSession';
+import { RIDER_PARTS } from '../physics/riderPosture';
+import { SteepFace, SteepFaceWater } from '../wave/pool/SteepFace';
+import { SteepStrip, SteepStripWater } from '../wave/pool/SteepStrip';
+
+/** As `TwoTurns`, with the board's own roll on the water and how far its nose points out of the water's plane (`trim`), deg, for each part of the ride. */
+export interface StiffPlan {
+  at: number; turn: number; rest: number; high: number; back: number;
+  roll1: number; roll2: number; roll3: number; trim0: number; trim1: number; trim2: number; trim3: number;
+  /** The shoulders' throw at the turn back: the torque they give the board about its own upright, N m, and for how long, s. */
+  twist?: number; throwFor?: number;
+}
+export interface StiffSpec { shape: 'bend' | 'round'; along: number; side: 1 | -1;
+  /** How far from the board's middle line the weight may work to hold the roll, m; none: as far as it takes, the outside hand. */
+  room?: number;
+  /** `deck` (or none): the body stays square to the deck, one stiff piece with it. `force`: the body always stands in line with the push its feet feel, so it never tips the board: its weight works at the deck. */
+  stand?: 'deck' | 'force';
+  ahead: number; speed: number; heading: number; two: StiffPlan }
+const STEP = 1 / 60, DEG = 180 / Math.PI, G = 9.81, MASSES = [20, 23, 5, 5, 5, 7.5, 7.5];
+/** How fast the hand may roll the board, deg/s, how quickly it closes a miss, 1/s, and how hard it holds the rate, 1/s. */
+const ROLL_PACE = 300, CLOSE = 14, HOLD = 50;
+/** How far the weight can go along the board from the body's middle, m: to either foot. */
+const REACH = 0.31;
+/** The deck under the feet in the board's frame, m. */
+const DECK = 0.07;
+
+const strips = new Map<string, SteepStrip>();
+export function stripFor(shape: 'bend' | 'round'): SteepStrip { let one = strips.get(shape); if (!one) strips.set(shape, (one = new SteepStrip({ shape }))); return one; }
+
+/** Where the body's masses are over the board in Compress: read once from the game's own surfer after 0.8 s on level water. */
+let shown: RideSession | undefined;
+let body: { mass: number; point: { x: number; y: number; z: number } }[] | undefined;
+export function compressed(options: Record<string, unknown>): NonNullable<typeof body> {
+  if (body) return body;
+  const face = new SteepFace({ top: 22 }), water = new SteepFaceWater(face, 'square');
+  const session = new RideSession({ ...options, stance: 'regular' } as ConstructorParameters<typeof RideSession>[0]);
+  session.place({ x: 0, z: 200, heading: 0, speed: 9, phase: 'standing', followSurface: true }, water);
+  for (let n = 0; n < 48; n += 1) session.step(STEP, water, { paddle: false, popUp: false, steer: 0, compress: n > 6 ? 1 : 0 } as Parameters<RideSession['step']>[2]);
+  shown = session;
+  const at = new Vector3(), local = new Vector3();
+  const drawn = RIDER_PARTS.map((_, i) => session.board.toLocal(session.renderPoint(i, at), new Vector3()));
+  session.renderPoint = (i, out) => session.board.toWorld(drawn[i], out);
+  body = RIDER_PARTS.map((_, i) => { session.rider.partPosition(i, at); session.board.toLocal(at, local); return { mass: MASSES[i], point: { x: 0, y: local.y, z: local.z } }; });
+  return body;
+}
+
+export class StiffRide {
+  readonly face: SteepStrip;
+  readonly water: SteepStripWater;
+  readonly board: BoardBody;
+  /** The game's surfer in that crouch, only to be drawn on the board. */
+  readonly session: RideSession;
+  readonly side: 1 | -1;
+  stage = 0;
+  turned: number;
+  /** The roll asked and had, deg, + to the side the nose turns to on the way up. */
+  asked = 0;
+  roll = 0;
+  /** The push of the deck on the body, body weights along the deck's up; how far it leans from that across the board, deg; and where it would have to work to hold the body without the hand, m from the middle line. */
+  load = 1; lean = 0; room = 0;
+  private n = 0;
+  private mark = 0; private markAt = 0; private rate = 0;
+  private readonly weight: number;
+  /** The body's middle over the deck, m, and where it would be if it stood in line with the push. */
+  readonly tall: number;
+  readonly body = new Vector3();
+  /** The body's middle: over the deck, m, and along the board. */
+  readonly middle: Vector3;
+  private readonly felt = new Vector3(0, G, 0);
+  private readonly before = new Vector3();
+  private readonly N = new Vector3(0, 1, 0);
+  private readonly lined = new Vector3(0, 1, 0);
+  constructor(readonly spec: StiffSpec, options: Record<string, unknown>) {
+    this.side = spec.side;
+    const strip = stripFor(spec.shape); strip.time = 0; strip.foam = spec.along; strip.side = spec.side;
+    this.face = strip; this.water = new SteepStripWater(strip);
+    const whole = compressed(options);
+    const load = spec.stand === 'force' ? whole.map((p) => ({ mass: p.mass, point: { ...p.point, y: DECK } })) : whole;
+    this.tall = whole.reduce((s, p) => s + p.mass * p.point.y, 0) / whole.reduce((s, p) => s + p.mass, 0) - DECK;
+    this.session = shown!;
+    this.weight = load.reduce((s, p) => s + p.mass, 0);
+    this.middle = load.reduce((s, p) => s.add(new Vector3(p.point.x, p.point.y, p.point.z).multiplyScalar(p.mass / this.weight)), new Vector3());
+    const session = new RideSession({ ...options, stance: 'regular' } as ConstructorParameters<typeof RideSession>[0]);
+    session.place({ x: 0, z: spec.ahead, heading: (spec.side * spec.heading * Math.PI) / 180, speed: spec.speed, phase: 'standing', followSurface: true }, this.water);
+    this.board = new BoardBody({ hull: options.hull as 'rail', substeps: 8, payloads: load, ...(options.railSuction ? { railSuction: options.railSuction as 'off' } : {}), ...(options.buoyFrame ? { buoyFrame: options.buoyFrame as 'hull' } : {}) });
+    this.board.place(session.board.position.clone(), session.board.orientation.clone(), session.board.velocity.clone());
+    this.turned = spec.heading;
+    this.show();
+    // The hand works inside the board's own substeps, before each.
+    const inner = this.board as unknown as { substep(h: number, water: unknown): void }, own = inner.substep.bind(this.board);
+    inner.substep = (h, water) => { this.hand(h); own(h, water); };
+  }
+  get time(): number { return this.n * STEP; }
+  get ahead(): number { return this.board.position.z - this.face.crestAt(this.face.time); }
+  get along(): number { return this.face.along(this.board.position.x, this.face.time); }
+  private readonly nose = new Vector3(); private readonly left = new Vector3(); private readonly up = new Vector3(); private readonly turn = new Vector3();
+  private readonly at = new Vector3(); private readonly sample = createWaterSample();
+  /** How far along the board the weight works from the body's middle, m, and how far across it the hand's roll would need it. */
+  place = 0; across = 0;
+  private throwAt = -1; private trimAsked = 0;
+
+  /** Puts the drawn surfer's board where this one is. */
+  private show(): void {
+    const { board } = this.session;
+    board.place(this.board.position.clone(), this.board.orientation.clone(), this.board.velocity.clone(), this.board.angularVelocity.clone());
+  }
+
+  private axes(): void {
+    const q = this.board.orientation;
+    this.nose.set(0, 0, 1).applyQuaternion(q); this.left.set(1, 0, 0).applyQuaternion(q); this.up.set(0, 1, 0).applyQuaternion(q);
+    // Rolled to its left (+x), the board's left side is under the water's plane.
+    this.roll = this.side * -Math.asin(Math.max(-1, Math.min(1, this.left.dot(this.N)))) * DEG;
+  }
+
+  /** The hand's roll and the weight's place, for one substep. */
+  private hand(h: number): void {
+    const { board } = this, P = this.spec.two;
+    const goal = [0, P.roll1, P.roll2, -P.roll3, 0][this.stage], most = ROLL_PACE * h, step = Math.max(-most, Math.min(most, goal - this.asked));
+    this.asked += step;
+    this.trimAsked += ([P.trim0, P.trim1, P.trim2, P.trim3, 5][this.stage] - this.trimAsked) * (1 - Math.exp(-h / 0.05));
+    this.axes();
+    const w = board.angularVelocity, rolls = w.dot(this.nose);
+    const want = -this.side * (step / h + CLOSE * (this.asked - this.roll)) / DEG;
+    const push = Math.max(0, this.load) * this.weight * G;
+    const inner = (board as unknown as { bodyInverseInertia: number[] }).bodyInverseInertia, hold = (1 - Math.exp(-HOLD * h)) / h;
+    let torque = ((want - rolls) * hold) / inner[8];
+    if (this.spec.room !== undefined) torque = Math.max(-this.spec.room * push, Math.min(this.spec.room * push, torque));
+    if (push > 0.2 * this.weight * G) this.across += (-this.side * torque / push - this.across) * (1 - Math.exp(-h / 0.02));
+    const trim = Math.asin(Math.max(-1, Math.min(1, this.nose.dot(this.N)))) * DEG, dips = w.dot(this.left);
+    const nod = ((CLOSE * (trim - this.trimAsked) / DEG - dips) * hold) / inner[0], most2 = REACH * push, set = Math.max(-most2, Math.min(most2, nod));
+    this.place = push > 0 ? set / push : 0;
+    this.turn.copy(this.nose).multiplyScalar(torque).addScaledVector(this.left, set);
+    if (this.throwAt >= 0 && this.time - this.throwAt < (P.throwFor ?? 0)) this.turn.addScaledVector(this.up, -this.side * (P.twist ?? 0));
+    // The change of the spin: the inverse of the pair's own inertia, read at its three axes one at a time.
+    const inverse = inner, l = this.at.set(this.turn.dot(this.left), this.turn.dot(this.up), this.turn.dot(this.nose));
+    const dx = inverse[0] * l.x + inverse[1] * l.y + inverse[2] * l.z, dy = inverse[3] * l.x + inverse[4] * l.y + inverse[5] * l.z, dz = inverse[6] * l.x + inverse[7] * l.y + inverse[8] * l.z;
+    w.addScaledVector(this.left, h * dx).addScaledVector(this.up, h * dy).addScaledVector(this.nose, h * dz);
+  }
+
+  step(): void {
+    this.n += 1;
+    const { board, face, water, sample } = this, P = this.spec.two;
+    const t = this.time;
+    // The hands' plan, from the nose's way round (0 at the beach, 90 along the wave, 180 up it).
+    this.axes();
+    if (Math.hypot(this.nose.x, this.nose.z) > 0.09) {
+      const step = Math.atan2(this.side * this.nose.x, this.nose.z) * DEG - this.turned, moved = step - 360 * Math.round(step / 360);
+      this.turned += moved; this.rate += (moved / STEP - this.rate) * (1 - Math.exp(-STEP / 0.05));
+    }
+    const soon = this.turned + 0.1 * this.rate, high = board.position.y / face.height;
+    if (this.stage === 0 && t >= P.at) { this.stage = 1; this.mark = this.turned; }
+    if (this.stage === 1 && soon - this.mark >= P.turn) { this.stage = 2; this.markAt = t; }
+    if (this.stage === 2 && t - this.markAt >= P.rest && high >= P.high) { this.stage = 3; this.mark = this.turned; this.throwAt = t; }
+    if (this.stage === 3 && this.mark - soon >= P.back) this.stage = 4;
+    board.toWorld(this.middle, this.at); board.velocityAt(this.at, this.before);
+    face.time = t;
+    board.step(STEP, water);
+    this.show();
+    water.setSampleTime(0);
+    const c = board.position;
+    water.sampleAt(c.x, c.y, c.z, sample); this.N.set(sample.normalX, sample.normalY, sample.normalZ);
+    this.axes();
+    // What the deck gives the body: its change of speed and its weight.
+    board.toWorld(this.middle, this.at);
+    const now = board.velocityAt(this.at, this.turn).sub(this.before).divideScalar(STEP); now.y += G;
+    this.felt.lerp(now, 0.4);
+    const f = this.felt, square = f.dot(this.up);
+    this.load = square / G;
+    this.lean = this.side * Math.atan2(f.dot(this.left), Math.max(0.5, square)) * DEG;
+    this.room = this.tall * Math.tan(this.lean / DEG);
+    if (this.spec.stand === 'force') { if (square > 0.3 * G) this.lined.copy(f).normalize(); this.body.copy(this.at).addScaledVector(this.lined, this.tall); } else this.body.copy(this.at);
+  }
+}

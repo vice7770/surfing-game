@@ -1,6 +1,6 @@
 /**
  * Dev only: pictures of a ride on the steep test face, seen from the beach (`vertical-turn.html?<the game's switches>&spec=<json>&at=<seconds,seconds,…>`). The surfer, the board and the sky are the game's; the wave is
- * `SteepFace`'s own surface, drawn plainly. `size=360x460`, `eye=<m from the crest>,<m up>,<m along>`, `fov`; `every` steps through the ride by itself when `at` is `from:to:count`.
+ * `SteepFace`'s or `SteepStrip`'s own surface, drawn plainly, the strip's foam as a white band. With `stiff=1` the spec is `stiffRide`'s: the surfer who can't fall. `size=360x460`, `eye=<m from the crest>,<m up>,<m along>`, `fov`; `every` steps through the ride by itself when `at` is `from:to:count`.
  */
 import { BufferAttribute, BufferGeometry, CanvasTexture, DirectionalLight, DoubleSide, Mesh, MeshPhysicalMaterial, NeutralToneMapping, PerspectiveCamera, PlaneGeometry, RepeatWrapping, Scene, Vector3, WebGLRenderer } from 'three';
 import { surfZoneConfigFor } from '../game/PhysicalMode';
@@ -14,8 +14,11 @@ import { PhotoSky } from '../scene/PhotoSky';
 import { RiderMotion } from '../scene/rig/riderMotion';
 import { createRiderVisualState, readRiderSnapshot } from '../scene/rig/riderVisualState';
 import { RIDER_SNAPSHOT, writeRiderSnapshot } from '../wave/SurfZoneRunner';
-import { FaceRide, noseOf, type FaceSpec } from './faceRide';
+import { SteepFace } from '../wave/pool/SteepFace';
+import { SteepStrip } from '../wave/pool/SteepStrip';
+import { FaceRide, RIDER_KEYS, type FaceSpec } from './faceRide';
 import { sessionCues } from './ridingPoses';
+import { StiffRide, type StiffSpec } from './stiffRide';
 
 const params = new URLSearchParams(location.search), DEG = 180 / Math.PI;
 const spec = JSON.parse(params.get('spec')!) as FaceSpec;
@@ -39,6 +42,8 @@ function streaks(): CanvasTexture {
   return t;
 }
 
+const options = (config: Record<string, unknown>): Record<string, unknown> => Object.fromEntries(RIDER_KEYS.filter((k) => config[k] !== undefined).map((k) => [k, config[k]]));
+
 async function main(): Promise<void> {
   const config = surfZoneConfigFor(physicalSettingsFor('canyon', { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' }), 1, false) as unknown as Record<string, unknown>;
   const view = document.getElementById('view') as HTMLCanvasElement; view.width = W * times.length; view.height = H;
@@ -49,17 +54,28 @@ async function main(): Promise<void> {
   const scene = new Scene(), sky = new PhotoSky(renderer), sun = new DirectionalLight();
   scene.add(sun, sun.target);
   await sky.loadManifest(); await sky.select(50, -25);
-  const ride = new FaceRide(spec, config), { session, face } = ride;
-  // The wave: its own rows, thinned, from 14 m behind the crest to 40 m in front of the foot, 80 m of it.
-  const profile: [number, number, number][] = [[face.foot + 40, 0, 40]];
-  const at = { d: 0, eta: 0, slope: 0, bend: 0, q: 0 };
-  let run = 40;
-  for (let d = face.foot, last: [number, number] = [face.foot + 1e-3, 0]; d > -14; d -= d > 0.6 ? 0.03 : d > -0.4 ? 0.004 : 0.1) { face.above(d, at); run += Math.hypot(d - last[0], at.eta - last[1]); last = [d, at.eta]; profile.push([d, at.eta, run]); }
-  const cols = [-40, 40], pos: number[] = [], uv: number[] = [], index: number[] = [];
-  profile.forEach(([d, y, s], i) => { for (const x of cols) { pos.push(x, y, d); uv.push(x / 3, s / 3); } if (i) { const k = 2 * i; index.push(k - 2, k, k - 1, k - 1, k, k + 1); } });
-  const geometry = new BufferGeometry(); geometry.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3)); geometry.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2)); geometry.setIndex(index); geometry.computeVertexNormals();
+  const stiff = params.has('stiff') ? new StiffRide(spec as unknown as StiffSpec, options(config)) : undefined;
+  const ride = stiff ? undefined : new FaceRide(spec, config), session = ride?.session ?? stiff!.session, face = (ride ?? stiff!).face, strip = face instanceof SteepStrip ? face : undefined;
+  // The wave: rows from 40 m in front of the foot to 14 m behind the crest, as many up the front for every place along the crest, so that they join.
+  const at = { d: 0, eta: 0, slope: 0, bend: 0, q: 0 }, ROWS = 300, BACK = 80;
+  const profile = (one: SteepFace): [number, number, number][] => {
+    const line: [number, number, number][] = [];
+    let run = 0;
+    for (let d = one.foot, last: [number, number] = [one.foot, 0]; d > 0; d -= d > 0.6 ? 0.03 : 0.004) { one.above(d, at); run += Math.hypot(d - last[0], at.eta - last[1]); last = [d, at.eta]; line.push([d, at.eta, run]); }
+    const rows: [number, number, number][] = [[one.foot + 40, 0, -40]];
+    for (let i = 0, k = 0; i <= ROWS; i += 1) { const want = (run * i) / ROWS; while (k < line.length - 1 && line[k][2] < want) k += 1; rows.push([line[k][0], line[k][1], want]); }
+    for (let i = 0; i <= BACK; i += 1) { const d = -14 * (i / BACK) ** 2; one.above(d, at); rows.push([d, at.eta, run - d]); }
+    return rows;
+  };
+  const cols: [number, SteepFace][] = strip ? [[-40, strip.faces[0]], ...strip.faces.map((f, i): [number, SteepFace] => [-2 + i * 0.25, f]), [60, strip.faces[strip.faces.length - 1]]] : [[-40, face as SteepFace], [40, face as SteepFace]];
+  const pos: number[] = [], uv: number[] = [], tint: number[] = [], index: number[] = [];
+  cols.forEach(([s, one], i) => {
+    const rows = profile(one), n = rows.length, x = s * (strip ? strip.side : 1), foam = strip ? Math.max(0, Math.min(1, 0.4 - s)) : 0;
+    rows.forEach(([d, y, run], k) => { pos.push(x, y, d); uv.push(x / 3, run / 3); tint.push(1 + 95 * foam, 1 + 2.4 * foam, 1 + 1.6 * foam); if (i && k) { const q = i * n + k; index.push(q - 1, q, q - n - 1, q - n - 1, q, q - n); } });
+  });
+  const geometry = new BufferGeometry(); geometry.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3)); geometry.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2)); geometry.setAttribute('color', new BufferAttribute(new Float32Array(tint), 3)); geometry.setIndex(index); geometry.computeVertexNormals();
   const skin = streaks();
-  const water = new MeshPhysicalMaterial({ color: '#17889b', roughness: 0.22, ior: 1.333, map: skin, side: DoubleSide, transparent: true, opacity: 0.82 });
+  const water = new MeshPhysicalMaterial({ color: '#17889b', roughness: 0.22, ior: 1.333, map: skin, vertexColors: true, side: DoubleSide, transparent: true, opacity: 0.82 });
   const wave = new Mesh(geometry, water); scene.add(wave);
   const sea = new Mesh(new PlaneGeometry(400, 400).rotateX(-Math.PI / 2), new MeshPhysicalMaterial({ color: '#1d5d6b', roughness: 0.12, ior: 1.333 })); sea.position.y = -0.02; scene.add(sea);
   sky.applyTo(scene, [water, sea.material]); scene.background = sky.background!;
@@ -68,27 +84,33 @@ async function main(): Promise<void> {
   const surfer = await SkinnedSurfer.load(`assets/surfers/${SURFER_BODIES[Number(params.get('surfer') ?? 0)].id}.glb`); surfer.setOutfit('fullsuit'); scene.add(surfer.group);
   const camera = new PerspectiveCamera(Number(params.get('fov') ?? 20), W / H, 0.05, 500);
   const motion = new RiderMotion(), state = createRiderVisualState(), pose = new Float64Array(8), snapshot = new Float64Array(RIDER_SNAPSHOT.length), nose = new Vector3();
-  const place = () => { const x = session.board.position.x, crest = face.crestAt(ride.time); wave.position.set(x, 0, crest); skin.offset.set(x / 3, 0); sea.position.set(x, -0.02, crest + face.foot + 60 + 140); camera.position.set(x + along, up, crest + far); camera.lookAt(x, 1.35, crest); camera.updateMatrixWorld(); };
+  const now = () => (ride ?? stiff!).time;
+  const place = () => {
+    const x = session.board.position.x, crest = face.crestAt(now());
+    // The strip's surface goes with its foam; the plain face with the surfer. The streaks stay with the water.
+    wave.position.set(strip ? -strip.side * (strip.foam - strip.peel * now()) : x, 0, crest); skin.offset.set(wave.position.x / 3, 0); sea.position.set(x, -0.02, crest + face.foot + 60 + 140);
+    camera.position.set(x + along, up, crest + far); camera.lookAt(x, 1.35, crest); camera.updateMatrixWorld();
+  };
   const show = () => {
     session.board.position.toArray(pose, 0); session.board.orientation.toArray(pose, 3);
     writeRiderSnapshot(session, false, snapshot, new Vector3()); readRiderSnapshot(snapshot, pose, state); sessionCues(session, state);
-    state.stroking = 0; state.steer = ride.steer; motion.update(state, ride.time); state.clock = ride.time;
+    state.stroking = 0; state.steer = ride?.steer ?? 0; motion.update(state, now()); state.clock = now();
     surfer.update(state, camera.position); board.position.copy(session.board.position); board.quaternion.copy(session.board.orientation);
   };
   place(); show();
   let k = 0;
   for (let n = 0; k < times.length && n < 900; n += 1) {
-    while (k < times.length && ride.time >= times[k] - 1e-6) {
+    while (k < times.length && now() >= times[k] - 1e-6) {
       renderer.render(scene, camera);
       sheet.drawImage(canvas, k * W, 0);
-      noseOf(ride, nose);
+      nose.set(0, 0, 1).applyQuaternion(session.board.orientation);
       const stands = session.rider.attached, pitch = Math.asin(Math.max(-1, Math.min(1, nose.y))) * DEG;
       sheet.fillStyle = 'rgba(10,16,24,.62)'; sheet.fillRect(k * W, 0, W, 44); sheet.fillStyle = '#fff'; sheet.font = '600 15px system-ui';
-      sheet.fillText(`${ride.time.toFixed(2)} s`, k * W + 8, 18); sheet.font = '13px system-ui'; sheet.fillText(stands ? `nose ${Math.abs(pitch).toFixed(0)}° ${pitch >= 0 ? 'up' : 'down'}, ${Math.round((100 * session.board.centerOfMass.y) / face.height)} % of the height` : 'fallen', k * W + 8, 36);
+      sheet.fillText(`${now().toFixed(2)} s`, k * W + 8, 18); sheet.font = '13px system-ui'; sheet.fillText(stands ? `nose ${Math.abs(pitch).toFixed(0)}° ${pitch >= 0 ? 'up' : 'down'}, ${Math.round((100 * session.board.centerOfMass.y) / face.height)} % of the height` : 'fallen', k * W + 8, 36);
       if (k) { sheet.fillStyle = '#fff'; sheet.fillRect(k * W - 1, 0, 2, H); }
       k += 1;
     }
-    ride.step(); place(); show();
+    (ride ?? stiff!).step(); place(); show();
   }
   document.title = 'ready';
 }
