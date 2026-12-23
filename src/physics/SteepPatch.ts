@@ -17,7 +17,7 @@
  *
  * With none of the new shape at a place nothing is touched (`touch` returns false).
  */
-import { STEEP_AHEAD, STEEP_BACK, STEEP_HEAD, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOTS, STEEP_SLOT_FLOATS, SteepMap, emptyLane, smooth, steepPlace, steepSlope, type SteepLane } from '../wave/steepMap';
+import { STEEP_AHEAD, STEEP_BACK, STEEP_HEAD, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOTS, STEEP_SLOT_FLOATS, SteepCurve, SteepMap, emptyLane, smooth, type SteepLane } from '../wave/steepMap';
 import type { WaterSample } from './SurfWater';
 
 const G = 9.81;
@@ -95,8 +95,6 @@ export const emptyTouch = (): SteepTouch => ({
   flowX: 0, flowY: 0, flowZ: 0, accelX: 0, accelY: 0, accelZ: 0, buoyancy: 1, up: 0, pace: 0, bend: 0,
 });
 
-const KEYS = ['zc', 'L', 'm', 'top', 'low', 'd', 'g', 'c'] as const;
-
 /** A place on the drawn surface with its slopes: along shore (the same water's; and along the crest, `level`), up and down the section, and with time. */
 interface Place { u: number; y: number; z: number; yu: number; zu: number; yx: number; zx: number; levelY: number; levelZ: number; yt: number; zt: number }
 const emptyPlace = (): Place => ({ u: 0, y: 0, z: 0, yu: 0, zu: 1, yx: 0, zx: 0, levelY: 0, levelZ: 0, yt: 0, zt: 0 });
@@ -107,7 +105,6 @@ const START_FACE = [0, 0.02, 0.05, 0.1, 0.17, 0.25, 0.34, 0.44, 0.55, 0.67, 0.8,
 const START_AHEAD = [0, 1, 2.5, 5, 8, STEEP_AHEAD];
 const STARTS = START_BACK.length + START_FACE.length + START_AHEAD.length;
 interface Starts { u: Float64Array; y: Float64Array; z: Float64Array; yu: Float64Array; zu: Float64Array }
-const START_KEYS = ['u', 'y', 'z', 'yu', 'zu'] as const;
 const emptyStarts = (): Starts => ({ u: new Float64Array(STARTS), y: new Float64Array(STARTS), z: new Float64Array(STARTS), yu: new Float64Array(STARTS), zu: new Float64Array(STARTS) });
 
 export class SteepPatch {
@@ -120,11 +117,9 @@ export class SteepPatch {
   private readonly lane = emptyLane();
   private readonly along = emptyLane();
   private readonly rate = emptyLane();
-  private readonly near = emptyLane();
   private readonly own = emptyLane();
-  private readonly point = { z: 0, q: 0, w: 0 };
-  private readonly other = { z: 0, q: 0, w: 0 };
-  private readonly slope = { z: 0, q: 0, w: 0 };
+  private readonly curve = new SteepCurve();
+  private readonly other = new SteepCurve();
   private readonly sea: SteepUnderPoint = { height: 0, slopeX: 0, slopeZ: 0, rate: 0 };
   private readonly foot = { x: 0, z: 0 };
   private readonly at = emptyPlace();
@@ -175,75 +170,83 @@ export class SteepPatch {
 
   /** The wave's lane at x, how it changes along the shore and with time, moved on by `offset` s. */
   private laneAt(slot: number, x: number, offset: number): boolean {
-    const { lane, along, rate, now, before } = this;
+    const { lane, along, rate, now, before, dt } = this;
     if (!this.map.laneAt(slot, x, lane, along) || !(lane.g > 0)) return false;
     let known = false;
-    if (this.dt > 0) {
+    if (dt > 0) {
       const id = now[slot * STEEP_SLOT_FLOATS + 6];
-      for (let s = 0; s < STEEP_SLOTS && !known; s += 1) {
-        if (this.was.count(s) > 0 && before[s * STEEP_SLOT_FLOATS + 6] === id) known = this.was.laneAt(s, x, rate);
-        if (known) for (const key of KEYS) rate[key] = (lane[key] - rate[key]) / this.dt;
-      }
+      for (let s = 0; s < STEEP_SLOTS && !known; s += 1) if (before[s * STEEP_SLOT_FLOATS + 1] > 0 && before[s * STEEP_SLOT_FLOATS + 6] === id) known = this.was.laneAt(s, x, rate);
     }
-    if (!known) { for (const key of KEYS) rate[key] = 0; rate.zc = lane.c; }
-    if (offset !== 0) for (const key of KEYS) lane[key] += rate[key] * offset;
+    if (known) {
+      rate.zc = (lane.zc - rate.zc) / dt;
+      rate.L = (lane.L - rate.L) / dt;
+      rate.m = (lane.m - rate.m) / dt;
+      rate.top = (lane.top - rate.top) / dt;
+      rate.low = (lane.low - rate.low) / dt;
+      rate.d = (lane.d - rate.d) / dt;
+      rate.g = (lane.g - rate.g) / dt;
+    } else {
+      rate.zc = lane.c;
+      rate.L = rate.m = rate.top = rate.low = rate.d = rate.g = 0;
+    }
+    if (offset !== 0) {
+      lane.zc += rate.zc * offset;
+      lane.L += rate.L * offset;
+      lane.m += rate.m * offset;
+      lane.top += rate.top * offset;
+      lane.low += rate.low * offset;
+      lane.d += rate.d * offset;
+      lane.g += rate.g * offset;
+    }
     this.offset = offset;
     this.slot = slot;
-    return lane.g > 0;
+    if (!(lane.g > 0)) return false;
+    this.curve.set(lane);
+    return true;
   }
 
-  /** The water `u` m ahead of the own crest: where it stands. The sea is asked only where the height is partly its own. */
-  private stand(x: number, u: number, out: Place): void {
-    const { lane, point, sea } = this;
-    steepPlace(lane, u, point);
+  /** The water `u` m ahead of the own crest: where it stands, and how the section runs there. The sea is asked only where the height is partly its own. */
+  private run(x: number, u: number, out: Place, curve = this.curve, lane = this.lane): void {
+    const { sea } = this, { H } = curve;
+    curve.at(u);
+    const { w } = curve, own = lane.low + H * curve.q;
     out.u = u;
-    out.z = point.z;
-    const own = lane.low + (lane.top - lane.low) * point.q;
-    if (point.w >= 1) { out.y = own; return; }
+    out.z = lane.zc + curve.z;
+    out.zu = curve.zu;
+    if (w >= 1) { out.y = own; out.yu = H * curve.qu; return; }
     this.under.surface(x, lane.zc + u, sea);
     const height = sea.height + sea.rate * this.offset;
-    out.y = height + point.w * (own - height);
-  }
-
-  /** `stand`, with how the section runs there. */
-  private run(x: number, u: number, out: Place): void {
-    this.stand(x, u, out);
-    const { lane, point, slope, sea } = this;
-    steepSlope(lane, u, slope);
-    const H = lane.top - lane.low, own = lane.low + H * point.q, height = sea.height + sea.rate * this.offset;
-    out.zu = slope.z;
-    out.yu = point.w >= 1 ? H * slope.q : (1 - point.w) * sea.slopeZ + point.w * H * slope.q + slope.w * (own - height);
+    out.y = height + w * (own - height);
+    out.yu = (1 - w) * sea.slopeZ + w * H * curve.qu + curve.wu * (own - height);
   }
 
   /** `run`, with how the same water's place changes along the shore and with time. */
   private whole(x: number, u: number, out: Place): void {
     this.run(x, u, out);
-    this.shift(u, this.along, this.point.w < 1 ? this.sea.slopeX : 0, out);
+    const { sea, curve } = this, w = curve.w;
+    this.shift(this.along, w < 1 ? sea.slopeX : 0, out);
     out.yx = this.changeY; out.zx = this.changeZ;
     out.levelY = this.levelY; out.levelZ = this.levelZ;
-    this.shift(u, this.rate, this.point.w < 1 ? this.sea.rate : 0, out);
+    this.shift(this.rate, w < 1 ? sea.rate : 0, out);
     out.yt = this.changeY; out.zt = this.changeZ;
   }
 
   /**
-   * How a place changes with the lane's numbers (`by`, a change of each) and the sea's own height (`rise`). First at the same share of
-   * the way from the crest to the foot, so that neither end moves past it (`level`); then, by how the section runs, for one and the same water (`change`).
+   * How the place `run` last found changes with the lane's numbers (`by`, a change of each) and the sea's own height (`rise`). First at the same
+   * share of the way from the crest to the foot, so that neither end moves past it (`level`); then, by how the section runs, for one and the same
+   * water (`change`).
    */
-  private shift(u: number, by: SteepLane, rise: number, at: Place): void {
-    const { lane, near, other, point, sea } = this, e = 1e-4;
-    const du = u <= 0 ? 0 : u < lane.L ? (u * by.L) / lane.L : by.L, dz = by.zc + du, seaSlope = point.w < 1 ? sea.slopeZ : 0;
-    let y = 0, z = 0;
-    for (const side of [1, -1]) {
-      for (const key of KEYS) near[key] = lane[key] + side * e * by[key];
-      steepPlace(near, u + side * e * du, other);
-      const own = near.low + (near.top - near.low) * other.q;
-      const height = point.w >= 1 && other.w >= 1 ? 0 : sea.height + sea.rate * this.offset + side * e * (rise + seaSlope * dz);
-      y += side * (height + other.w * (own - height));
-      z += side * other.z;
+  private shift(by: SteepLane, rise: number, at: Place): void {
+    const { lane, curve, sea } = this, { q, w, H } = curve;
+    const dz = by.zc + curve.change(by);
+    let y = w * (by.low + (by.top - by.low) * q + H * curve.dq);
+    if (w < 1) {
+      const height = sea.height + sea.rate * this.offset;
+      y += (1 - w) * (rise + sea.slopeZ * dz) + curve.dw * (lane.low + H * q - height);
     }
-    this.levelY = y / (2 * e);
-    this.levelZ = z / (2 * e);
-    this.changeY = this.levelY - dz * at.yu;
+    this.levelY = y;
+    this.levelZ = by.zc + curve.dz;
+    this.changeY = y - dz * at.yu;
     this.changeZ = this.levelZ - dz * at.zu;
   }
 
@@ -252,47 +255,52 @@ export class SteepPatch {
     const { lane, start } = this;
     if (z <= lane.zc - STEEP_BACK || z >= lane.zc + lane.L + STEEP_AHEAD) return false;
     const n = Math.floor(2 * x), t = 2 * x - n, a = this.kept(n), b = this.kept(n + 1);
-    for (const key of START_KEYS) for (let i = 0; i < STARTS; i += 1) start[key][i] = (1 - t) * a[key][i] + t * b[key][i];
+    const { u, y, z: zs, yu, zu } = start;
+    for (let i = 0; i < STARTS; i += 1) {
+      u[i] = a.u[i] + t * (b.u[i] - a.u[i]);
+      y[i] = a.y[i] + t * (b.y[i] - a.y[i]);
+      zs[i] = a.z[i] + t * (b.z[i] - a.z[i]);
+      yu[i] = a.yu[i] + t * (b.yu[i] - a.yu[i]);
+      zu[i] = a.zu[i] + t * (b.zu[i] - a.zu[i]);
+    }
     return true;
   }
 
   /** The section at `n` half metres along the shore at the step's own moment, worked out once a step. */
   private kept(n: number): Starts {
-    const { sections, lane, own, low, offset } = this, key = n * STEEP_SLOTS + this.slot;
+    const { sections, own, other, low, offset } = this, key = n * STEEP_SLOTS + this.slot;
     let section = sections.get(key);
     if (!section) sections.set(key, (section = { step: -1, at: emptyStarts() }));
     const { at } = section;
     if (section.step === this.steps) return at;
     section.step = this.steps;
-    Object.assign(own, lane);
-    this.offset = 0;
     // Beside the last lane there is none to ask: the one at hand stands in.
-    if (!this.map.laneAt(this.slot, n / 2, lane)) Object.assign(lane, own);
+    if (!this.map.laneAt(this.slot, n / 2, own)) Object.assign(own, this.lane);
+    other.set(own);
+    this.offset = 0;
     let k = 0;
     for (const u of START_BACK) at.u[k++] = u;
-    for (const s of START_FACE) at.u[k++] = s * lane.L;
-    for (const u of START_AHEAD) at.u[k++] = lane.L + u;
-    for (let i = 0; i < STARTS; i += 1) { this.run(n / 2, at.u[i], low); at.y[i] = low.y; at.z[i] = low.z - lane.zc; at.yu[i] = low.yu; at.zu[i] = low.zu; }
-    Object.assign(lane, own);
+    for (const s of START_FACE) at.u[k++] = s * own.L;
+    for (const u of START_AHEAD) at.u[k++] = own.L + u;
+    for (let i = 0; i < STARTS; i += 1) { this.run(n / 2, at.u[i], low, other, own); at.y[i] = low.y; at.z[i] = low.z - own.zc; at.yu[i] = low.yu; at.zu[i] = low.zu; }
     this.offset = offset;
     return at;
   }
 
   /** The water that stands straight above or below z: `u`. */
   private above(z: number): number {
-    const { lane, start: { u: startU, z: startZ }, point, slope } = this, from = z - lane.zc;
+    const { lane, curve, start: { u: startU, z: startZ } } = this, from = z - lane.zc;
     let i = 0;
     while (i < STARTS - 2 && startZ[i + 1] < from) i += 1;
     // The map keeps the order of the water, so one place is the only one: a slope at a time, held between two places it lies between.
     let a = -STEEP_BACK, b = lane.L + STEEP_AHEAD;
     let u = startU[i] + (startU[i + 1] - startU[i]) * Math.min(1, Math.max(0, (from - startZ[i]) / Math.max(1e-9, startZ[i + 1] - startZ[i])));
     for (let n = 0; n < 40; n += 1) {
-      steepPlace(lane, u, point);
-      const miss = point.z - z;
+      curve.at(u);
+      const miss = curve.z - from;
       if (Math.abs(miss) < 1e-7) break;
       if (miss > 0) b = u; else a = u;
-      steepSlope(lane, u, slope);
-      const next = u - miss / slope.z;
+      const next = u - miss / curve.zu;
       u = next > a && next < b ? next : 0.5 * (a + b);
     }
     return u;
@@ -314,7 +322,7 @@ export class SteepPatch {
       }
       last = next;
     }
-    if (this.away === Infinity) { this.stand(x, this.by, low); this.away = Math.hypot(low.y - y, low.z - z); }
+    if (this.away === Infinity) { this.run(x, this.by, low); this.away = Math.hypot(low.y - y, low.z - z); }
   }
 
   /** The least distance near the starting place `n`: where the way to the point is square to the section. `low` is left there. */
@@ -337,11 +345,25 @@ export class SteepPatch {
     return u;
   }
 
+  /** Whether anything of the wave in `slot` can reach the place z. */
+  private reaches(slot: number, z: number): boolean {
+    const { now } = this, head = slot * STEEP_SLOT_FLOATS;
+    return now[head + 1] > 0 && z > now[head + 2] - 1 && z < now[head + 3] + 1;
+  }
+
+  /** Where the water at (x, z) stands in the sea's own field, z; the same place where the sea is its own. */
+  sourceAt(x: number, z: number): number {
+    for (let slot = 0; slot < STEEP_SLOTS; slot += 1) {
+      if (this.reaches(slot, z) && this.laneAt(slot, x, 0) && this.section(x, z)) return this.lane.zc + this.above(z);
+    }
+    return z;
+  }
+
   /** The surface at (x, z), m, `offset` s from the step's moment; NaN where the sea is its own. */
   heightAt(x: number, z: number, offset = 0): number {
     for (let slot = 0; slot < STEEP_SLOTS; slot += 1) {
-      if (!(this.map.count(slot) > 0) || !this.laneAt(slot, x, offset) || !this.section(x, z)) continue;
-      this.stand(x, this.above(z), this.at);
+      if (!this.reaches(slot, z) || !this.laneAt(slot, x, offset) || !this.section(x, z)) continue;
+      this.run(x, this.above(z), this.at);
       return this.at.y;
     }
     return Number.NaN;
@@ -350,7 +372,7 @@ export class SteepPatch {
   /** The wall as the point (x, y, z) finds it, `offset` s from the step's moment; false where the sea is its own. */
   touch(x: number, y: number, z: number, offset: number, out: SteepTouch): boolean {
     for (let slot = 0; slot < STEEP_SLOTS; slot += 1) {
-      if (!(this.map.count(slot) > 0) || !this.laneAt(slot, x, offset) || !this.section(x, z)) continue;
+      if (!this.reaches(slot, z) || !this.laneAt(slot, x, offset) || !this.section(x, z)) continue;
       this.fill(x, y, z, out);
       return true;
     }
@@ -360,7 +382,7 @@ export class SteepPatch {
   private fill(x: number, y: number, z: number, out: SteepTouch): void {
     const { lane, at, foot } = this, C = STEEP_CONTACT;
     const over = this.above(z);
-    this.stand(x, over, at);
+    this.run(x, over, at);
     const straight = at.y;
     let share = smooth(lane.g / C.share), u = over;
     if (share > 0) {

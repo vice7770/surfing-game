@@ -56,8 +56,8 @@ describe('the steep face follows the white', () => {
       steepest = Math.max(steepest, Math.atan2((a.q - b.q) * (lane.top - lane.low), b.z - a.z) * (180 / Math.PI));
     }
     expect(Math.abs(steepest - degrees)).toBeLessThan(3);
-    // 14 m ahead of the white, and in the outer lanes, the sea is its own.
-    expect(map.laneAt(0, reading.front - 14.5, lane)).toBe(true);
+    // 20.5 m ahead of the white, and in the outer lanes, the sea is its own.
+    expect(map.laneAt(0, reading.front - 21, lane)).toBe(true);
     expect(lane.g).toBeLessThan(0.02);
     for (const n of [0, 1, STEEP_LANES - 2, STEEP_LANES - 1]) expect(tracker.lanes[STEEP_HEAD + n * STEEP_LANE_STRIDE + 6]).toBe(0);
   });

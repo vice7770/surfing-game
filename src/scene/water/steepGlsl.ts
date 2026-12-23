@@ -107,7 +107,7 @@ vec3 steepPlace( vec4 a, vec4 b, float u ) {
   float w = steepSmooth( g / ${f(LANE_HEIGHT_FROM)} );
   if ( u <= 0.0 ) return vec3( u + d * steepSmooth( 1.0 + u / ${f(STEEP_BACK)} ), 1.0, w * steepSmooth( 1.0 + u / ${f(LANE_HEIGHT_BEHIND)} ) );
   if ( u >= L ) return vec3( u + ( d + pow( steepTarget( 1.0, H ), g ) * pow( L, 1.0 - g ) - L ) * ( 1.0 - steepSmooth( ( u - L ) / ${f(STEEP_AHEAD)} ) ), 0.0, w * ( 1.0 - steepSmooth( ( u - L ) / ${f(LANE_HEIGHT_AHEAD)} ) ) );
-  float p = steepSmooth( pow( u / L, log( 0.5 ) / log( a.z / L ) ) );
+  float p = steepSmooth( u / ( u + a.z / ( L - a.z ) * ( L - u ) ) );
   return vec3( d + pow( steepTarget( p, H ), g ) * pow( u, 1.0 - g ), 1.0 - p, w );
 }
 vec2 steepMove( vec2 xz, float sea ) {

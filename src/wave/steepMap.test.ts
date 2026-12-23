@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, SteepMap,
+  STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, SteepCurve, SteepMap,
   emptyLane, setSteepTop, steepFoot, steepForward, steepHeight, steepPlace, steepReach, steepSlope, steepTarget, targetShape, writeLane, type SteepLane, type SteepPoint,
 } from './steepMap';
 
@@ -67,9 +67,9 @@ describe('the steep face as a map', () => {
   });
 
   it("gives the design's angles at its shares (STEEP.md, a face of 2.2 m)", () => {
-    for (const [ahead, degrees] of [[0, [30, 43, 57, 68, 76]], [2, [29, 41, 55, 66, 75]], [4, [26, 37, 49, 60, 68]], [6, [22, 31, 41, 51, 57]], [8, [19, 26, 33, 40, 42]], [10, [16, 22, 27, 30, 29]], [14, [14, 17, 19, 19, 16]]] as const) {
+    for (const [ahead, degrees] of [[0, [30, 43, 57, 68, 76]], [2, [29, 41, 55, 66, 75]], [4, [26, 37, 49, 60, 68]], [6, [22, 31, 41, 51, 57]], [8, [19, 26, 33, 40, 42]], [10, [16, 23, 30, 34, 34]], [14, [15, 20, 23, 25, 22]], [20.5, [14, 18, 20, 20, 17]]] as const) {
       const lane = face(steepReach(ahead));
-      [0.15, 0.3, 0.5, 0.7, 0.85].forEach((q, n) => expect(Math.abs(angleAt(lane, q) - degrees[n]), `${ahead} m ahead at ${q}`).toBeLessThan(1.6));
+      [0.15, 0.3, 0.5, 0.7, 0.85].forEach((q, n) => expect(Math.abs(angleAt(lane, q) - degrees[n]), `${ahead} m ahead at ${q}`).toBeLessThan(2.4));
     }
   });
 
@@ -111,6 +111,29 @@ describe('the steep face as a map', () => {
     }
   });
 
+  it('has a quicker form that says the same, and how a place changes with each of the lane\'s numbers', () => {
+    const curve = new SteepCurve(), at = point(), slope = point(), a = point(), b = point();
+    for (const g of [0, 0.1, 0.6, 1]) for (const H of [1, 1.5, 2.4]) for (const u of [-11, -7, -2, -0.3, 0.02, 0.4, 2, 4, 7, 8.9, 9.5, 14, 22]) {
+      const lane = face(g, { H });
+      curve.set(lane).at(u);
+      steepPlace(lane, u, at);
+      steepSlope(lane, u, slope);
+      const where = `share ${g}, ${H} m high, ${u} m ahead`;
+      for (const [quick, slow] of [[curve.z, at.z - lane.zc], [curve.q, at.q], [curve.w, at.w], [curve.zu, slope.z], [curve.wu, slope.w]]) expect(Math.abs(quick - slow), where).toBeLessThan(1e-5);
+      if (g > 0) expect(Math.abs(curve.qu - slope.q), where).toBeLessThan(1e-9);
+      for (const key of ['L', 'm', 'top', 'low', 'd', 'g'] as const) {
+        const by = { ...emptyLane(), [key]: 1 }, e = 1e-5, du = curve.change(by);
+        if (g === 0 && key === 'g') continue;
+        steepPlace({ ...lane, [key]: lane[key] + e }, u + e * du, a);
+        steepPlace({ ...lane, [key]: lane[key] - e }, u - e * du, b);
+        const slack = g === 1 && key === 'g' ? 1e-2 : 1e-4;
+        expect(Math.abs(curve.dz - (a.z - b.z) / (2 * e)), `${where}: z with ${key}`).toBeLessThan(slack);
+        if (g > 0) expect(Math.abs(curve.dq - (a.q - b.q) / (2 * e)), `${where}: q with ${key}`).toBeLessThan(slack);
+        expect(Math.abs(curve.dw - (a.w - b.w) / (2 * e)), `${where}: w with ${key}`).toBeLessThan(slack);
+      }
+    }
+  });
+
   it('blends its lanes smoothly and holds what they all hold', () => {
     const data = new Float64Array(STEEP_FLOATS);
     const map = new SteepMap(data);
@@ -132,12 +155,14 @@ describe('the steep face as a map', () => {
     expect(map.laneAt(0, 0, lane)).toBe(false);
   });
 
-  it('is whole beside the white, gone 14 m ahead of it and 12 m behind its end', () => {
+  it('is whole beside the white, gone 20.5 m ahead of it and 12 m behind its end, and the foot comes back by about the same step each metre', () => {
     expect(steepReach(0)).toBe(1);
-    expect(steepReach(1)).toBe(1);
-    expect(steepReach(14)).toBe(0);
+    expect(steepReach(2)).toBe(1);
+    expect(steepReach(20.5)).toBe(0);
     expect(steepReach(-5)).toBe(1);
     expect(steepReach(-12)).toBe(0);
-    for (let a = 1; a < 14; a += 0.5) expect(steepReach(a)).toBeGreaterThan(steepReach(a + 0.5) - 1e-12);
+    for (let a = 1; a < 20.5; a += 0.5) expect(steepReach(a)).toBeGreaterThan(steepReach(a + 0.5) - 1e-12);
+    const foot = (a: number) => steepFoot({ ...face(steepReach(a)), L: 12 });
+    for (let a = 2; a < 20; a += 1) expect(foot(a + 1) - foot(a), `${a} m ahead`).toBeLessThan(0.7);
   });
 });

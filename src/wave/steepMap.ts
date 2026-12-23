@@ -21,8 +21,8 @@
 export const STEEP_SLOTS = 3;
 /** Metres along shore between two lanes: every lane lies on the drawn water's own nodes. */
 export const STEEP_LANE_SPACING = 2;
-/** Lanes a wave sends: from 18 m behind the white's leading end to 20 m ahead of it, the outer three on each side always share 0. */
-export const STEEP_LANES = 20;
+/** Lanes a wave sends: from 18 m behind the white's leading end to 26 m ahead of it, the outer three on each side always share 0. */
+export const STEEP_LANES = 23;
 /** Floats per slot's head: lane 0's x, the number of lanes (0: none), the least and the greatest z the map moves, the white's leading end, which way it runs, the wave's number, spare. */
 export const STEEP_HEAD = 8;
 /** Floats per lane: `SteepLane`'s, in its order. */
@@ -114,11 +114,17 @@ export function steepTarget(p: number, H: number, shape = targetShape(H, shapeHe
   return H * (shape.length - Math.sqrt(q * (2 * shape.hollow - q)));
 }
 
+/**
+ * How far down the own face the water `u` m ahead of its crest is, 0 to 1 and a half at `m`. Even at both ends: as a power of `u / L` it gave a crest
+ * whose slope turned by 5 degrees within a centimetre where half the height lies near the crest.
+ */
+const along = (u: number, L: number, m: number): number => u / (u + (m / (L - m)) * (L - u));
+
 /** The own face as its length and its half-way place know it: the share of the height left `u` m ahead of the crest. */
 export function ownShare(u: number, L: number, m: number): number {
   if (u <= 0) return 1;
   if (u >= L) return 0;
-  return 1 - smooth((u / L) ** (Math.log(0.5) / Math.log(m / L)));
+  return 1 - smooth(along(u, L, m));
 }
 
 /** Where the point `u` m ahead of the lane's own crest goes. */
@@ -166,8 +172,8 @@ export function steepSlope(lane: SteepLane, u: number, out: SteepSlope): SteepSl
     out.q = 0;
     out.w = (-smooth(g / LANE_HEIGHT_FROM) * smoothSlope((u - L) / LANE_HEIGHT_AHEAD)) / LANE_HEIGHT_AHEAD;
   } else {
-    const k = Math.log(0.5) / Math.log(m / L), t = (u / L) ** k, p = smooth(t);
-    const run = (smoothSlope(t) * k * t) / u;
+    const b = m / (L - m), t = along(u, L, m), p = smooth(t);
+    const run = (smoothSlope(t) * b * L) / (u + b * (L - u)) ** 2;
     const shape = targetShape(H, shapeHere), target = steepTarget(p, H, shape), q = 1 - p;
     // How the target's distance grows with the share of the height under the crest: an arc's, round the shoulder and up the hollow.
     const turn = p <= SHOULDER
@@ -178,6 +184,156 @@ export function steepSlope(lane: SteepLane, u: number, out: SteepSlope): SteepSl
     out.w = 0;
   }
   return out;
+}
+
+/**
+ * One lane's face with its constants worked out once: `steepPlace` and `steepSlope` in one, and how a place changes with the lane's own numbers.
+ * The same formula within a hundredth of a millimetre, for a body that asks many places of one lane. `z` is measured from the own crest.
+ */
+export class SteepCurve {
+  z = 0;
+  q = 1;
+  w = 0;
+  /** Per metre of the sea's own water across shore. */
+  zu = 1;
+  qu = 0;
+  wu = 0;
+  /** With a change of the lane's numbers (`change`). */
+  dz = 0;
+  dq = 0;
+  dw = 0;
+  /** The face's height, m. */
+  H = 0;
+  private still = true;
+  private L = 1;
+  private logL = 0;
+  private m = 1;
+  private d = 0;
+  private g = 0;
+  /** What puts half the height at `m` (`along`). */
+  private b = 1;
+  private readonly shape: TargetShape = { hollow: 0, shoulder: 0, length: 0 };
+  private turning = 0;
+  private rise = 1;
+  private full = 0;
+  private fullSlope = 0;
+  /** The foot's distance from the crest's step, m. */
+  private foot = 0;
+  /** On the face, as `at` left them: the logarithm of u, what t is divided by, t, p, the root under the arc, and the target. */
+  private u = 0;
+  private logU = 0;
+  private den = 1;
+  private t = 0;
+  private p = 0;
+  private root = 1;
+  private target = 1;
+
+  set(lane: SteepLane): this {
+    const { L, m, d, g } = lane, H = lane.top - lane.low;
+    this.H = H;
+    this.still = !(g > 0) || !(H > STEEP_LEAST);
+    this.L = L;
+    this.m = m;
+    this.d = d;
+    this.g = g;
+    this.logL = Math.log(L);
+    this.b = m / (L - m);
+    targetShape(H, this.shape);
+    // How the shape turns with the height: the steepest angle's change, radians a metre.
+    const [from, to] = STEEP_TOP_HEIGHTS;
+    this.turning = H > from && H < to ? ((steepTop.high - steepTop.low) * Math.PI) / (180 * (to - from)) : 0;
+    this.rise = (1 - SHOULDER) / this.shape.hollow;
+    this.full = smooth(g / LANE_HEIGHT_FROM);
+    this.fullSlope = smoothSlope(g / LANE_HEIGHT_FROM) / LANE_HEIGHT_FROM;
+    this.foot = this.still ? L : Math.exp(g * Math.log(H * this.shape.length) + (1 - g) * this.logL);
+    return this;
+  }
+
+  at(u: number): void {
+    const { L, d, g, H } = this;
+    this.u = u;
+    if (this.still) {
+      this.z = u; this.zu = 1;
+      this.w = 0; this.wu = 0;
+      if (u <= 0 || u >= L) { this.q = u <= 0 ? 1 : 0; this.qu = 0; return; }
+      this.q = 1 - smooth(u / (u + this.b * (L - u)));
+      this.qu = 0;
+      return;
+    }
+    if (u <= 0) {
+      this.z = u + d * smooth(1 + u / STEEP_BACK);
+      this.zu = 1 + (d * smoothSlope(1 + u / STEEP_BACK)) / STEEP_BACK;
+      this.q = 1; this.qu = 0;
+      this.w = this.full * smooth(1 + u / LANE_HEIGHT_BEHIND);
+      this.wu = (this.full * smoothSlope(1 + u / LANE_HEIGHT_BEHIND)) / LANE_HEIGHT_BEHIND;
+      return;
+    }
+    if (u >= L) {
+      const v = u - L, back = d + this.foot - L;
+      this.z = u + back * (1 - smooth(v / STEEP_AHEAD));
+      this.zu = 1 - (back * smoothSlope(v / STEEP_AHEAD)) / STEEP_AHEAD;
+      this.q = 0; this.qu = 0;
+      this.w = this.full * (1 - smooth(v / LANE_HEIGHT_AHEAD));
+      this.wu = (-this.full * smoothSlope(v / LANE_HEIGHT_AHEAD)) / LANE_HEIGHT_AHEAD;
+      return;
+    }
+    const { shape } = this;
+    const logU = this.logU = Math.log(u), den = this.den = u + this.b * (L - u), t = this.t = u / den, p = this.p = smooth(t), q = 1 - p;
+    const run = (6 * t * (1 - t) * this.b * L) / (den * den);
+    let turn: number;
+    if (p <= SHOULDER) {
+      this.root = Math.sqrt(Math.max(1e-12, p * (2 * shape.shoulder - p)));
+      this.target = H * this.root;
+      turn = (H * (shape.shoulder - p)) / this.root;
+    } else {
+      this.root = Math.sqrt(Math.max(1e-12, q * (2 * shape.hollow - q)));
+      this.target = H * (shape.length - this.root);
+      turn = (H * (shape.hollow - q)) / this.root;
+    }
+    const far = Math.exp(g * Math.log(this.target) + (1 - g) * logU);
+    this.z = d + far;
+    this.zu = far * ((g * turn * run) / this.target + (1 - g) / u);
+    this.q = q;
+    this.qu = -run;
+    this.w = this.full;
+    this.wu = 0;
+  }
+
+  /**
+   * How the place `at` last found changes with the lane's numbers, at the same share of the way from the crest to the foot (the same metres behind
+   * the one or ahead of the other): `dz`, `dq`, `dw` for the change `by`. Answers how far that place's own `u` moves.
+   */
+  change(by: SteepLane): number {
+    const { u, L, d, g, H } = this;
+    const du = u <= 0 ? 0 : u < L ? (u * by.L) / L : by.L;
+    if (this.still) { this.dz = du; this.dq = 0; this.dw = 0; return du; }
+    const { shape } = this, dH = by.top - by.low, turned = this.turning * dH;
+    if (u <= 0) {
+      this.dz = by.d * smooth(1 + u / STEEP_BACK);
+      this.dq = 0;
+      this.dw = this.fullSlope * by.g * smooth(1 + u / LANE_HEIGHT_BEHIND);
+      return du;
+    }
+    const dLength = -turned / this.rise;
+    if (u >= L) {
+      const whole = H * shape.length, dFoot = this.foot * ((g * (dH * shape.length + H * dLength)) / whole + by.g * (Math.log(whole) - this.logL) + ((1 - g) * by.L) / L), v = u - L;
+      this.dz = by.L + (by.d + dFoot - by.L) * (1 - smooth(v / STEEP_AHEAD));
+      this.dq = 0;
+      this.dw = this.fullSlope * by.g * (1 - smooth(v / LANE_HEIGHT_AHEAD));
+      return du;
+    }
+    const { t, p, root, target, logU, den, b } = this, q = 1 - p;
+    const db = b * (1 + b) * (by.m / this.m - by.L / L), dp = (-6 * t * (1 - t) * u * (L - u) * db) / (den * den);
+    // The arcs' radii with the steepest angle: both are a share over 1 − cos.
+    const sine = shape.length * this.rise, wider = (-sine * turned) / this.rise;
+    const dTarget = (target / H) * dH + (p <= SHOULDER
+      ? (H * ((shape.shoulder - p) * dp + p * shape.shoulder * wider)) / root
+      : H * (dLength - (-(shape.hollow - q) * dp + q * shape.hollow * wider) / root));
+    this.dz = by.d + (this.z - d) * ((g * dTarget) / target + by.g * (Math.log(target) - logU) + ((1 - g) * by.L) / L);
+    this.dq = -dp;
+    this.dw = this.fullSlope * by.g;
+    return du;
+  }
 }
 
 /** How far ahead of the crest's step a lane's face stands at its foot, m: `zc + d +` this is where the flat water begins. */
@@ -203,11 +359,14 @@ export function steepForward(lane: SteepLane, keep: number): number {
   return keep * gap;
 }
 
-/** How much of the new shape by metres ahead of the white (negative: behind its leading end, under the foam). */
+/**
+ * How much of the new shape by metres ahead of the white (negative: behind its leading end, under the foam). Its square root falls evenly to nothing
+ * 20.5 m ahead: so the foot of the wall comes back to the sea's own foot by about the same step for each metre along the shore. Gone at 14 m, as it was
+ * first, it came back by 0.9 m a metre at 8 to 12 m, a crease that turned across the face.
+ */
 export function steepReach(ahead: number): number {
   if (ahead < 0) return smooth((ahead + 12) / 7);
-  const t = Math.min(1, Math.max(0, (ahead - 1) / 13));
-  return 1 - (0.55 * smooth(t) + 0.45 * t);
+  return (1 - Math.min(1, Math.max(0, (ahead - 2) / 18.5))) ** 2;
 }
 
 /** A lane as `SteepMap` reads it from its eight floats at `o`. */

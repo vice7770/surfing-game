@@ -1,7 +1,7 @@
 import type { BoussinesqSolver } from './BoussinesqSolver';
 import {
-  STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOTS, STEEP_SLOT_FLOATS, SteepMap,
-  emptyLane, smooth, steepForward, steepReach, writeLane, type SteepLane,
+  STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_LEAST, STEEP_SLOTS, STEEP_SLOT_FLOATS, SteepMap,
+  emptyLane, smooth, steepForward, steepReach, steepTarget, writeLane, type SteepLane,
 } from './steepMap';
 
 const limit = (v: number, low: number, high: number) => (v < low ? low : v > high ? high : v);
@@ -75,12 +75,19 @@ const BIRTH = 1.2;
 
 /** Metres of lanes kept behind and ahead of the white: more than is sent, so that a lane has settled before it is asked for any of the shape. */
 const KEPT_BEHIND = 22;
-const KEPT_AHEAD = 30;
+const KEPT_AHEAD = 36;
 /** What is sent of them (`STEEP_LANES`): from this far behind the leading end. */
 const SENT_BEHIND = 18;
 const SENT_AHEAD = (STEEP_LANES - 1) * STEEP_LANE_SPACING - SENT_BEHIND;
 /** The share changes by no more than this from one lane to the next, so that the wall ends in a slope along the shore and not in a corner. */
 const ALONG = 0.3;
+/**
+ * From the wall's front end in, the foot of the face draws back by no more than this for each metre along the shore. The floor's climb ends within
+ * 4 m, and with it the foot came back to the sea's own by 1.3 to 3 m for each metre: a crease that shone. Now the end takes 7 to 11 m.
+ */
+const FOOT_ALONG = 0.75;
+/** The floor's share of a lane is the mean over the lanes less than this many away, the nearest counting most. */
+const FLOOR_LANES = 3;
 
 /** Nodes read in a lane: from `COLUMN_BACK` m seaward of where its crest is due. */
 const COLUMN_BACK = 5;
@@ -171,6 +178,10 @@ export interface SteepReading { id: number; slot: number; way: 1 | -1; front: nu
 export class SteepFaceTracker {
   readonly lanes = new Float32Array(STEEP_FLOATS);
   readonly map = new SteepMap(this.lanes);
+  /** The lanes as they stood a step ago, how long that step was, s, and the steps so far: what a body on the face takes its movement from. */
+  readonly before = new Float32Array(STEEP_FLOATS);
+  since = 0;
+  steps = 0;
   private readonly waves: SteepWave[] = [];
   private born = 0;
   private readonly node = new Float64Array(COLUMN);
@@ -187,6 +198,9 @@ export class SteepFaceTracker {
   reset(): void {
     this.waves.length = 0;
     this.lanes.fill(0);
+    this.before.fill(0);
+    this.since = 0;
+    this.steps += 1;
   }
 
   get live(): boolean { return this.map.live; }
@@ -203,6 +217,9 @@ export class SteepFaceTracker {
       if (time - wave.seen > LOST.gone) this.waves.splice(n, 1);
       else this.step(wave, sea, time, dt);
     }
+    this.before.set(this.lanes);
+    this.since = dt;
+    this.steps += 1;
     this.lanes.fill(0);
     for (const wave of this.waves) this.write(wave);
   }
@@ -258,6 +275,19 @@ export class SteepFaceTracker {
   }
 
   private climbShare(lane: Lane): number { return smooth((lane.climb - CLIMB.from) / (CLIMB.full - CLIMB.from)); }
+
+  /** The floor's share for the lane `index`: the mean of what the lanes round it ask for. */
+  private floorShare(wave: SteepWave, index: number): number {
+    let sum = 0, all = 0;
+    for (let n = 1 - FLOOR_LANES; n < FLOOR_LANES; n += 1) {
+      const lane = wave.lanes.get(index + n);
+      if (!lane?.live) continue;
+      const weight = FLOOR_LANES - Math.abs(n);
+      sum += weight * this.climbShare(lane);
+      all += weight;
+    }
+    return all > 0 ? sum / all : 0;
+  }
 
   /** One lane from the sea's own surface across shore; answers where its crest is, z. */
   private measure(wave: SteepWave, index: number, guess: number, own: number, sea: SteepSea, dt: number): number {
@@ -350,7 +380,7 @@ export class SteepFaceTracker {
     const stand = smooth(((lane.top - lane.low) / Math.max(0.3, depth) - STAND.from) / (STAND.full - STAND.from));
     lane.stand += (stand - lane.stand) * share(STAND.tau);
     const ahead = (x - wave.front) * way - (wave.speed * 2) / SHARE.quick;
-    const want = own === 0 ? 0 : own * lane.stand * this.climbShare(lane) * steepReach(ahead)
+    const want = own === 0 ? 0 : own * lane.stand * this.floorShare(wave, index) * steepReach(ahead)
       * smooth(((x - this.run.reef) * way) / REEF_IN) * smooth((lane.top - lane.low - FACE.from) / FACE.span) * smooth((-lane.zc - SHORE.from) / SHORE.span);
     lane.rise = limit(lane.rise + (SHARE.quick * SHARE.quick * (want - lane.g) - 2 * SHARE.quick * lane.rise) * dt, -SHARE.rate, SHARE.rate);
     lane.g = Math.min(1, lane.g + lane.rise * dt);
@@ -380,9 +410,18 @@ export class SteepFaceTracker {
       // The outer three lanes on each side carry nothing, whatever is still fading there: the strip's end is drawn from them.
       const ahead = (lane.x - wave.front) * wave.way;
       shares[n] = lane.g * smooth((ahead + SENT_BEHIND - 5) / 3) * smooth((SENT_AHEAD - 5 - ahead) / 3);
-      if (n > 0) shares[n] = Math.min(shares[n], shares[n - 1] + ALONG);
     }
-    for (let n = STEEP_LANES - 2; n >= 0; n -= 1) shares[n] = Math.min(shares[n], shares[n + 1] + ALONG);
+    // In from the wall's front end, and in from its back end under the foam.
+    const from = wave.way > 0 ? STEEP_LANES - 1 : 0;
+    let back = 0;
+    for (let n = 1; n < STEEP_LANES; n += 1) {
+      const k = from - wave.way * n, { L, top, low } = wave.lanes.get(first + k)!;
+      const long = Math.log(L / steepTarget(1, Math.max(STEEP_LEAST, top - low))), foot = L - back - FOOT_ALONG * STEEP_LANE_SPACING;
+      if (long > 0 && foot > 0) shares[k] = Math.min(shares[k], Math.log(L / foot) / long);
+      shares[k] = Math.min(shares[k], shares[k + wave.way] + ALONG);
+      back = L * (1 - Math.exp(-shares[k] * long));
+    }
+    for (let n = STEEP_LANES - 2; n >= 0; n -= 1) { const k = from - wave.way * n; shares[k] = Math.min(shares[k], shares[k - wave.way] + ALONG); }
     for (let n = 0; n < STEEP_LANES; n += 1) {
       const lane = wave.lanes.get(first + n)!;
       Object.assign(sent, lane);

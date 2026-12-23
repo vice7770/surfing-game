@@ -13,7 +13,7 @@ import { STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_S
 
 /** The window of nodes that goes with the wave: its size in nodes, metres between two along the shore, how far it reaches past the first lane and how far behind the crest;
  * and what one step of a stored number is worth: 1 mm of height, 10 mm/s of flow. */
-export const WAVE = { w: 24, d: 56, dx: 2, side: 4, behind: 20, unit: [1, 10, 10] } as const;
+export const WAVE = { w: 27, d: 56, dx: 2, side: 4, behind: 20, unit: [1, 10, 10] } as const;
 const { w: W, d: D, dx: DX } = WAVE;
 const NODES = W * D;
 
