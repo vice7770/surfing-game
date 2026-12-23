@@ -45,8 +45,11 @@ export const FOAM_FRONT_FIELD = {
 
 /** The laws from power to foam, for every wave (LAWS.md). (A) measured or sourced, (B) from sourced laws, (C) inferred. */
 export const FOAM_LAWS = {
-  /** β, the slope a front carries its foam on (B: 0.15 and even 0.1 are inside what was measured, for two or three times the foam). It stands only here. */
-  slope: 0.3,
+  /**
+   * β, the slope a front carries its foam on (B: 0.3 to 0.1 are inside what was measured, for up to three times the foam). It stands only here.
+   * 0.15: the owner chose the thicker foam between two films, 23 December 2026. `?foamSlope=0.3` is the thinner one.
+   */
+  slope: 0.15,
   /** The most water a front carries, in H² (A), and the share of water in its foam (B). */
   carried: 0.35,
   water: 0.45,

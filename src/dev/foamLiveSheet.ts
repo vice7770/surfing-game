@@ -10,6 +10,7 @@ import {
 import { FOAM_PACKED, FOAM_PILE_CELLS, FOAM_PILE_LEVELS, foamPilePars, foamWaterPars, pileCorners } from '../scene/foamLive/foamFill';
 import { FoamMotion, type FoamFilling, type FoamForces } from '../scene/foamLive/foamMotion';
 import { FOAM_LIVE_HEIGHT, FOAM_LIVE_PLACES, FOAM_LIVE_WIDTH, FOAM_RADIUS_UNIT, FOAM_STEP, foamPasses, foamPiecePars, foamTarget } from '../scene/foamLive/foamState';
+import { FOAM_LAWS } from '../wave/foamEngine/foamBirths';
 import { measureFoam, type FoamMeasure } from './foamMeasure';
 import { FOAM_WAVES, FoamWave, FoamWaveFront } from './foamLiveWave';
 
@@ -42,13 +43,13 @@ class Lane {
   steps = 0;
   private readonly slope: number;
 
-  /** `name`: a wave of FOAM_WAVES, and `:0.15` behind it for another slope than 0.3. */
+  /** `name`: a wave of FOAM_WAVES, and `:0.15` behind it for another slope than the law's. */
   constructor(readonly name: string, width: number) {
     const [wave, slope] = name.split(':');
     this.wave = new FoamWave(FOAM_WAVES[wave]);
-    this.front = new FoamWaveFront(this.wave, width, Number(slope ?? 0.3));
+    this.front = new FoamWaveFront(this.wave, width, Number(slope ?? FOAM_LAWS.slope));
     this.motion = new FoamMotion(this.wave.uniforms, this.front.uniforms);
-    this.slope = Number(slope ?? 0.3);
+    this.slope = Number(slope ?? FOAM_LAWS.slope);
     this.cloud = new BufferGeometry();
     this.cloud.setDrawRange(0, 0);
     this.cloud.boundingSphere = new Sphere();
