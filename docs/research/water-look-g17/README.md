@@ -29,7 +29,7 @@ Two causes, measured on one held moment (the foot, seen along the wave, light fr
 | The crest | as bright as the foot | light that came in through the wave's sunny back; it levels off, so the top turns green and not white |
 | The mirror | sky everywhere | the wave mirrors itself where the ray meets it; a rough sea mirrors less sky at a flat angle |
 | The ripples | a map led by its few longest waves | 140 waves of about equal steepness, in three layers |
-| The glints | one patch | many small ones, about 2.6 pixels wide; where they are finer than a pixel their sheet stays dim |
+| The glints | one patch | many small ones, about 2.6 pixels wide; where they are finer than a pixel their sheet stays dim, and on a near wave's top seen at a flat angle they dim too |
 | The bed | sand seen to several metres | sand only where it is shallow (it fades between 0.4 and 1.3 m) |
 | The sun | 48 degrees up | 30 degrees up, 20 degrees off straight out to sea |
 | The board's spray | white | see-through; each bundle of drops is bright where it is thin and the sky's grey where it is thick |
@@ -40,6 +40,7 @@ Two causes, measured on one held moment (the foot, seen along the wave, light fr
 ### Three faults and their causes
 
 - **A dark line in the sea behind the wave:** the foot of the next wave, 75 to 78 m out, where the water is 0.2 m below the mean. It mirrored that wave's own dark front. It is not a seam: it stayed when the edge band and the far sea were hidden. The wave's own mirror now fades between 20 and 70 m.
+- **A white patch on the wave's top** under the sun, in the second after the take-off: seen at a flat angle the glints stand so close that they are one sheet. They dim there, on waves nearer than 70 m only, so the open sea keeps its road of light. The brightest 160 by 24 pixels of the top went from 0.41 to 0.25 of white at 1.2 s, and the crest in the bottom turn from 0.44 to 0.34.
 - **Dark dashes along the crest:** the game gives no body colour to a ripple turned away from the eye. With the switch those ripples lean back to the eye.
 - **Pale lines with corners by the surfer:** the foam pattern, not a seam. Painted red, the foam turned them red.
 
