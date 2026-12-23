@@ -5,7 +5,7 @@ import { STRIP_PARCELS } from './PlungingLip';
 import { Vector3 } from 'three';
 import { withPocketReflex } from '../game/pocketReflex';
 import { RideAnalyzer, type Maneuver, type RideReport } from '../game/rideAnalysis';
-import type { AttachedRider, PopUpReport, RiderSeparation } from '../physics/AttachedRider';
+import type { AttachedRider, PaddleStroke, PopUpReport, RiderSeparation } from '../physics/AttachedRider';
 import { FRONT_PUMP_TIME, frontPumpSwing } from '../physics/frontPump';
 import { BoardBody } from '../physics/BoardBody';
 import { PhysicalSurfWater } from '../physics/PhysicalSurfWater';
@@ -310,6 +310,8 @@ export interface SurfZoneStatus {
     touch?: [number, number];
     /** How far a front pump's arm swing is, −1 to 1 (`frontPumpSwingNow`; 0 with none running, absent without `?frontPump`). For the drawing, local only. */
     pumpSwing?: number;
+    /** The paddler's arms (`AttachedRider.paddleStroke`). For the drawing, local only. */
+    stroke?: PaddleStroke;
     resets: number; wave: WaveFrame; live?: Maneuver; report?: RideReport & { id: number };
     /** The rider's balance reserve, 0–1 (0 once fallen). */
     balance: number;
@@ -1323,6 +1325,7 @@ export class SurfZoneRunner {
         ...(this.config.flows === 'three' ? { look: this.session.rider.attached ? this.session.rider.flowLook : 0 } : {}),
         touch: [this.session.rider.handTouch(0), this.session.rider.handTouch(1)],
         ...(this.config.frontPump ? { pumpSwing: frontPumpSwingNow(this.session.rider) } : {}),
+        stroke: this.session.rider.paddleStroke,
         resets: this.rideResets,
         wave: { ...(this.wave ?? this.gauge!.update(this.water, this.session.board.centerOfMass, this.session.board.velocity, 0, this.peelAngle)) },
         live: this.analyzer?.latest && { ...this.analyzer.latest },

@@ -1,5 +1,5 @@
 import { Quaternion, Vector3 } from 'three';
-import { SETTLE_TIME, type RiderSeparation } from '../../physics/AttachedRider';
+import { SETTLE_TIME, type PaddleStroke, type RiderSeparation } from '../../physics/AttachedRider';
 import type { StanceName } from '../../physics/riderPosture';
 import { LEASH_BITS, RIDER_PHASES, RIDER_SNAPSHOT, SWIM_BITS } from '../../wave/SurfZoneRunner';
 
@@ -7,6 +7,9 @@ export type RiderPhase = (typeof RIDER_PHASES)[number];
 
 /** The snapshot's point order: trunk centres, then hand and foot tips (limb centres once fallen, and in the two-body duck-dive). */
 export const POINT = { pelvis: 0, torso: 1, head: 2, leftHand: 3, rightHand: 4, leftFoot: 5, rightFoot: 6 } as const;
+
+/** No stroke known (another player's surfer). */
+export const NO_STROKE: Readonly<PaddleStroke> = { strokes: false, left: Number.NaN, right: Number.NaN, cycle: Number.NaN, pull: Number.NaN, leftEffort: 0, rightEffort: 0 };
 
 /** What the drawn rider is solved from: the physics' seven points, phase and heading, and the board's pose. */
 export interface RiderVisualState {
@@ -119,6 +122,11 @@ export interface RiderVisualState {
    */
   pumpSwing: number;
   /**
+   * The paddler's arms (the ride status's `stroke`, `PaddleStroke`): whether one strokes, where each is in its cycle, how long a
+   * cycle takes, the share of it an arm pulls, and how hard. Local only; `left` NaN where unknown.
+   */
+  readonly stroke: PaddleStroke;
+  /**
    * How long the surfer takes to rise from the landing crouch to the riding stance, s (`standRiseTime`, the `?standRise` dev switch): the
    * drawn landing's pose goes over the same time (`StageBlend`). Not in the snapshot nor on the wire: whoever draws sets it once, and
    * another player's is SETTLE_TIME (online rooms pin the switch off).
@@ -159,6 +167,7 @@ export function createRiderVisualState(): RiderVisualState {
     held: { stick: Number.NaN, crouch: Number.NaN, compress: Number.NaN },
     touch: [Number.NaN, Number.NaN],
     pumpSwing: Number.NaN,
+    stroke: { ...NO_STROKE },
     rise: SETTLE_TIME,
     riseGentle: false,
   };

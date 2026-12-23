@@ -22,7 +22,7 @@ import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tub
 import { RiderMotion } from '../scene/rig/riderMotion';
 import { RIG_SWITCHES, bodyMovesSwitch, turnBodySwitches } from '../scene/rig/stanceBlend';
 import { SnapshotTrack } from './snapshotTrack';
-import { POINT, createRiderVisualState, readRiderSnapshot } from '../scene/rig/riderVisualState';
+import { NO_STROKE, POINT, createRiderVisualState, readRiderSnapshot } from '../scene/rig/riderVisualState';
 import { LeashCord } from '../scene/board/LeashCord';
 import { HoldReading } from './holdReading';
 import { EdgeBand } from '../scene/EdgeBand';
@@ -3114,6 +3114,7 @@ export class PhysicalMode {
       this.riderState.touch[0] = status.ride?.touch?.[0] ?? 0;
       this.riderState.touch[1] = status.ride?.touch?.[1] ?? 0;
       this.riderState.pumpSwing = status.ride?.pumpSwing ?? 0;
+      Object.assign(this.riderState.stroke, status.ride?.stroke ?? NO_STROKE);
       this.riderState.swim.holding = this.holds.update({
         fallen: this.riderState.phase === 'fallen', asked: this.asking, diving: this.diving, status: status.ride,
         chest: this.riderState.points[POINT.torso], board: this.riderState.boardPosition, turn: this.riderState.boardQuaternion,
