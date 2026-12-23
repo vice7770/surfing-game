@@ -18,7 +18,7 @@ import { GLOW_ATTENUATION, GLOW_HG_G } from './waterGlow';
  * water. The way the particles throw light forward (Petzold's measured lobe, as `?waterGlow=on` has it) brightens water
  * the eye sees against the sun. Nothing is painted by height.
  *
- * By eye, not measured: the deep water's absorption 3.5 times its own, and the gain of 60 on the light that came in through
+ * By eye, not measured: the deep water's absorption 3.5 times its own, and the gain of 28 on the light that came in through
  * the wave's sunny back. The Canyon's wave (2.5 m, a face of about 22 degrees) would not be this dark or glow this much.
  *
  * The mirror: where a reflected ray meets the wave, the water shows the wave, not the sky (`moodHidden`).
@@ -37,16 +37,16 @@ export const WATER_MOOD = { sunElevation: 30, sunAzimuth: 20, bodyGain: 1, expos
 
 export const waterMoodUniforms = {
   /** The attenuation over the water's own; how much of the forward lobe; its cap; the gain of the light that came in through the wave's sunny back. */
-  waterMoodLight: { value: new Vector4(3.5, 0.6, 5, 60) },
+  waterMoodLight: { value: new Vector4(3.5, 0.6, 5, 28) },
   /** The ripples' gain on a face and on level water, how soon the light through the crest levels off, and the attenuation of the light through the crest over the water's own. */
-  waterMoodRipple: { value: new Vector4(1.4, 1, 0.38, 1.7) },
+  waterMoodRipple: { value: new Vector4(1.5, 1, 0.1, 1.4) },
   /**
    * The sun's glints: their gain over the lobe's own light; the lobe below which they fade (few bright ones, not a grey
    * sheet); and the most light they reach as a sheet, where the ripples are finer than a pixel, and as single glints.
    */
-  waterMoodGlint: { value: new Vector4(1.3, 30, 0.05, 6) },
-  /** The three ripple layers' weights: the long ones tilt the short ones to the sun and away, so the glints gather. */
-  waterMoodLayers: { value: new Vector3(1.3, 0.65, 0.4) },
+  waterMoodGlint: { value: new Vector4(2.4, 20, 0.04, 6) },
+  /** The three ripple layers' weights. Heavier long ones made the glints flakes and the face smudged, and the wave looked smaller. */
+  waterMoodLayers: { value: new Vector3(1, 0.9, 1) },
   /** The bed's light through the water: the absorption over the water's own in the shallows and in deep water, and the depths between, m. */
   waterMoodShore: { value: new Vector4(1, 3.5, 0.4, 1.3) },
   /** The colour of the wave in the water's mirror, a share of the light on it. */
@@ -56,7 +56,7 @@ export const waterMoodUniforms = {
   // The mood's own values in the place of the game's (`RENAMED`), so nothing of today's is written over.
   moodReflection: { value: 0.35 },
   /** The sky the sea mirrors at a grazing view, over the photo's: a rough sea mirrors the blue higher up, not the pale horizon. */
-  waterMoodSea: { value: new Vector3(0.3, 0.42, 0.52) },
+  waterMoodSea: { value: new Vector3(0.23, 0.33, 0.41) },
   moodChop: { value: 0.7 },
   moodUnresolved: { value: new Vector2(0.0002, 0.0035) },
   moodRippleTile: { get value() { return moodRippleMap(); } },
@@ -215,6 +215,7 @@ void moodThrough( vec3 ray, vec3 K, vec3 thin, out vec3 fromSun, out vec3 fromSk
   float sunRate = down * sunDown + 1.0;
   float skyRate = down * skyDown + 1.0;
   fromSun = ( fromSun + ( 1.0 - openBack ) * sunLeft / ( K * sunRate ) ) * K * sunRate;
+  fromBack += ( 1.0 - openBack ) * max( 0.0, litWas - ownLit ) * thinLeft / ( thin * sunRate );
   fromBack *= thin * sunRate;
   fromSky = ( fromSky + ( 1.0 - openBack ) * skyLeft / ( K * skyRate ) ) * K * skyRate;
 }
@@ -231,10 +232,11 @@ const tankLight = /* glsl */ `
       vec3 moodBack;
       moodProfile( vWaterWorld, waterSurfaceSlope, moodRay.xz );
       moodThrough( moodRay, moodK, waterMoodRipple.w * waterMoodWater, moodSun, moodSky, moodBack );
-      // The glow levels off toward the crest, so the green reaches down the face without a white top.
-      moodBack *= waterMoodLight.w;
+      // The glow levels off where it is strongest, a crest against the sun, so no top turns white.
+      float moodThrow = moodLobe( dot( moodSunIn(), moodRay ) );
+      moodBack *= waterMoodLight.w * moodThrow;
       moodBack /= 1.0 + waterMoodRipple.z * moodBack.g;
-      moodSun = ( moodSun + moodBack ) * waterSunDirection.y * moodLobe( dot( moodSunIn(), moodRay ) );
+      moodSun = ( moodSun * moodThrow + moodBack ) * waterSunDirection.y;
     }`;
 
 const farLight = /* glsl */ `
@@ -247,7 +249,7 @@ const RIPPLE_SIZE = 256;
 let ripples: DataTexture | undefined;
 /**
  * The mood's ripple map, in the place of `rippleTexture` (the same four channels: slope along and across, their squares):
- * 140 waves of 5 to 60 to a tile, each octave nearly as steep as the last. The game's map falls off with the wave's length, so
+ * 140 waves of 5 to 60 to a tile, each octave as steep as the next. The game's map falls off with the wave's length, so
  * its three or four longest waves drew the glints: coarse patches, and a lattice where the tile repeats.
  */
 export function moodRippleMap(seed = 7): DataTexture {
@@ -260,9 +262,8 @@ export function moodRippleMap(seed = 7): DataTexture {
     if ((!nx && !nz) || taken.has(key)) continue;
     taken.add(key);
     const length = Math.hypot(nx, nz), phase = 2 * Math.PI * random(), step = (2 * Math.PI) / RIPPLE_SIZE;
-    // The longer a little the steeper (length^-0.3); rms 0.1 an axis on the whole.
-    const steep = (5 / length) ** 0.3;
-    waves.push([(steep * nx) / length, (steep * nz) / length, nx * step, nz * step, phase]);
+    // A wave's slope of 1 over all of them: rms 0.1 an axis on the whole.
+    waves.push([nx / length, nz / length, nx * step, nz * step, phase]);
   }
   const slope = new Float32Array(2 * RIPPLE_SIZE * RIPPLE_SIZE);
   for (const [ax, az, kx, kz, phase] of waves) {
