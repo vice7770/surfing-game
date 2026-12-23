@@ -47,6 +47,8 @@ export class BreakingPower {
   readonly rise: Float64Array;
   /** The water it runs into, as it stands, m: the solver's depth as far beyond its foot as its foot lies from its crest. */
   readonly ahead: Float64Array;
+  /** How far its crest stands over that water, m: over still water (`rise`) a crest behind a drained trough looks too low. */
+  readonly tall: Float64Array;
   private readonly still: Float64Array;
   /** Per column, the jump its last cell joined (−1: none yet), and how many it holds. */
   private readonly open: Int32Array;
@@ -62,6 +64,7 @@ export class BreakingPower {
     this.strength = new Float64Array(size);
     this.rise = new Float64Array(size);
     this.ahead = new Float64Array(size);
+    this.tall = new Float64Array(size);
     this.still = new Float64Array(size);
     this.open = new Int32Array(grid.nx);
     this.held = new Int32Array(grid.nx);
@@ -108,7 +111,10 @@ export class BreakingPower {
       }
     }
     for (let jump = 0; jump < jumps; jump += 1) {
-      this.ahead[jump] = this.depthAt(this.column[jump], 2 * to[jump] - z[jump]);
+      const before = this.cellAt(this.column[jump], 2 * to[jump] - z[jump]);
+      const top = this.cellAt(this.column[jump], z[jump]);
+      this.ahead[jump] = h[before];
+      this.tall[jump] = Math.max(0, h[top] + bed[top] - h[before] - bed[before]);
       this.power[jump] = SEA_WATER_DENSITY * this.strength[jump] * boreDissipation(still[jump], still[jump] + rise[jump]);
     }
     this.count = jumps;
@@ -127,9 +133,9 @@ export class BreakingPower {
     return zCenters[iz];
   }
 
-  /** The solver's depth in a column at the row nearest z from seaward, m. */
-  private depthAt(column: number, at: number): number {
-    const { nx, nz, h, zCenters } = this.grid;
+  /** The cell of a column in the first row at or past z. */
+  private cellAt(column: number, at: number): number {
+    const { nx, nz, zCenters } = this.grid;
     let low = 0;
     let high = nz - 1;
     while (low < high) {
@@ -137,7 +143,7 @@ export class BreakingPower {
       if (zCenters[middle] < at) low = middle + 1;
       else high = middle;
     }
-    return h[low * nx + column];
+    return low * nx + column;
   }
 
   /** The power of every jump together, W: each one's power per metre over its column's width. */
