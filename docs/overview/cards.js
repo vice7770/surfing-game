@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T19:26:00+01:00',
+  updated: '2026-12-23T19:35:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -30,8 +30,8 @@ window.LINEUP = {
       result: 'Standing up, riding along, going down and up, and turns to both sides move as in your videos, hands included. The ride itself is exactly the same: 60 rides compared, no number different.' },
     { id: 'paddling', area: 'Movement', state: 'now', agents: 2, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
-      now: 'You said yes to the new paddling and getting up. Then you saw a wrong front leg and wrong poses in getting up, and you were right both times. It is being drawn again after your newest video, which shows three real take-offs up close: a round back, both knees between the arms, low when the feet land. The living body is being built too, getting up first.',
-      next: 'A new film of getting up. Then paddling and getting up go into your game together.',
+      now: 'You saw a wrong front leg and wrong poses in getting up. Both are drawn again after your newest video and look right now. In the game the hands still hung half over the edge of the board, so they are being moved onto it. The living body is being built too, getting up first.',
+      next: 'The new film of getting up, today beside new. Then one question to you: put paddling and getting up in your game?',
       crew: [
         { does: 'Builds the living body, getting up first', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws paddling, lying and getting up', model: 'Opus 5.6', effort: 'xhigh' },
@@ -39,10 +39,18 @@ window.LINEUP = {
 
     { id: 'water-look', area: 'Waves', state: 'now', agents: 1, title: 'Can our water look like the big-wave videos?',
       what: 'A trial with our own calculated water: a dark foot and a glowing top of the wave, a low warm sun, finer glitter, spray, and a low camera close behind.',
-      now: 'You saw the first picture and said yes to the darker water. Now three faults go first: the white glare on the crest, the grey sea behind the wave, and the lost turquoise near the beach.',
-      next: 'Light in the spray, then a short film, today beside new, and what it costs in speed. It goes into your game only when you say so.',
+      now: 'You said yes to the darker water. The white glare, the grey sea behind the wave and a dark line are gone. Four small things are being changed now: finer glints, finer ripples, a softer green, and a brighter splash.',
+      next: 'A film of six seconds, today beside new, and what it costs in speed. It goes into your game only when you say so.',
       crew: [
         { does: 'Builds the new light', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
+    { id: 'board-splash', area: 'Waves', state: 'you', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
+      what: 'Your newest wish. The board cuts a groove into the water, and the water closes again behind it. The splash grows with the speed and with how hard the board turns.',
+      now: 'Today the water stays flat under the board, and the splash is one white brush. The plan for both is being made now.',
+      next: 'It is built as soon as the new foam is cheap enough, because the splash is made of the same single pieces.',
+      need: 'Yes or no in the chat: is the sketch what you mean? It shows the groove, and the splash when slow, fast and in a hard turn.',
+      crew: [
+        { does: 'Plans the splash and the groove', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'new-clip', area: 'Movement', state: 'done', agents: 0, title: 'Your newest surf video is read',
       what: 'One surfer close up: three take-offs, four low turns into a turn at the top, two cutbacks, three tubes, one jump, and lying down again at the end.',
@@ -50,8 +58,8 @@ window.LINEUP = {
 
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'The speed is measured. The game still holds 60 pictures a second at normal sharpness, but the new foam nearly doubles the work of the graphics card. For your Retina screen that is too much. Your thicker foam is not the reason: it costs almost the same as the thinner one.',
-      next: 'Make the foam cheap first, then measure again on a screen like yours. Only then finer pieces close to the camera, and your word on putting it in your game.',
+      now: 'The new foam costs about three times too much of the graphics card. The reason is found: most of it is moving the pieces, not drawing them. Five savings are being built, the biggest two first.',
+      next: 'Measure again on a screen like yours. Then finer pieces close to the camera, and your word on putting it in your game. After that the splash from the board.',
       crew: [
         { does: 'Makes the movement of the pieces cheaper', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Makes the drawing of the pieces cheaper', model: 'Opus 5.6', effort: 'xhigh' },

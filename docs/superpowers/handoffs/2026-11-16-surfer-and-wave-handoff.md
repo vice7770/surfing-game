@@ -792,6 +792,16 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **Read, 16:51 UTC** (`claude/video-ref-52` f6d4d015f, `docs/research/new-rider/3.9/video-ref-52-one-surfer-close-up.md`): the readers agree on every movement and differ on which foot is forward; the stills settle it (left foot forward, chest to the wave). What it gives and where our surfer stands beside it is in that page's sections 1 and 3 and in
      `docs/research/movement-gaps.md` (G13, G14). It corrected two of the coordinator's marks for the getting up. **Order for the drawn surfer:** getting up, lying still and white water, lying down again, then the low turn into the turn at the top.
 
+42. **A splash that follows the speed, and a board that digs into the water** (2026-12-23, about 18:28 UTC, direct in the orchestration's session).
+   - **The owner's words:** "also if the foam engine is done, I also want a water splash that adapts to the surfer speed and the water also digs itself from the board".
+   - **When:** after the foam engine is cheap enough (item 31); the splash is made of the same single pieces. The design is made now (advisor, Opus 5.6, xhigh), so that nothing waits and the engine's builders leave the right doors open: a second thrower with its own part of the thrown ring,
+     a cheap step when no front has foam (the surfer rides clean water most of the time), one function for the water's height under a piece.
+   - **Today** (read in the code, looked at in the last film of the owner's game): `src/physics/boardSpray.ts` already works out how much water is thrown from the hull's speed, lean, trim and depth, but it is drawn as one white brush at the tail (`src/scene/BoardFanMesh.ts`). The groove
+     doesn't exist: `PhysicalSurfWater.addReaction` keeps the board's push downward in `unappliedVerticalImpulse` and uses it nowhere, and the sea's cells are 1 m wide, the board 0.46 m. The owner said it before, on 12 November: "the wave and water are treated more as a floor rather than a sinkable fluid";
+     ruling 27 (`docs/research/board-in-water/ruling-27.md`) put the dent last, and it was never built.
+   - **The reading, asked with a sketch at about 18:38 UTC:** the board cuts a groove that is deep when slow (21 cm at 18 km/h), shallow when fast and straight (6 cm at 32 km/h) and deepest at the low edge in a hard turn (30 cm at 26 km/h; all three measured in the game's own physics on flat water on 12 November); the water stands up at
+     the edge and closes behind the board with a little foam; the splash is small when slow, long and low when fast, highest in a hard turn. Drawing only: the ride stays the same to the bit. Behind a switch, off by default, a film today beside new first.
+
 ## Surfer track — where it actually is
 
 **Every rider-side lever is measured and spent.** 360+ runs an arm, falls unchanged in all of them.
