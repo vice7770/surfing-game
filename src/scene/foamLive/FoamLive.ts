@@ -45,6 +45,8 @@ export class FoamLive {
 
   /** `capacity`: the sections a snapshot can hold; `spacing`: the metres of beach each stands for. */
   constructor(asset: PiecesAsset, private readonly water: WaterSurface, capacity: number, spacing: number) {
+    // A list the sea's worker has taken back is empty: with it no wave would ever break, and nothing would say so.
+    if (!(capacity > 0)) throw new Error('the live foam has no room for any section');
     this.line = new BreakLine(capacity, spacing);
     this.births = new FoamBirths(capacity);
     const first = Math.min(FIRST_ROWS, 2 * capacity);
@@ -176,7 +178,7 @@ export class FoamLive {
 }
 
 /** How many sections a snapshot of the sea can hold. */
-export const foamCapacity = (sections: Float32Array): number => sections.length / FOAM_SECTION_STRIDE;
+export const foamCapacity = (sections: { readonly length: number }): number => sections.length / FOAM_SECTION_STRIDE;
 
 /** Another slope for the laws and so for the pieces (`?foamSlope=`), before the first `FoamLive`. */
 export function setFoamSlope(slope: number): void {

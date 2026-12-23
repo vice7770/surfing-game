@@ -51,15 +51,19 @@ interface FoamShot {
   /** With the foam engine on: each moment again as `plain` (no heads), `no-tone` (the water's own white left), `no-spray`, `no-bits`, `no-grain` (the skin's own), or `weak`, `strong` (its energy times `WEAK_STRONG`, spray off) and the same with `-spray`. */
   also?: ('plain' | 'no-tone' | 'no-spray' | 'no-bits' | 'no-grain' | 'weak' | 'strong' | 'weak-spray' | 'strong-spray')[];
   quality?: number;
-  /** The game's own live foam (`?foamEngine=on`) again by each name: with other numbers of `PIECES_LOOK`, another sheet, or `under: false`, without the white under it. `held` draws the pieces of the moment before: standing `still`, or each gone on at its `own` speed; `pan` turns the camera by so many pixels, so that only what the picture's own grid does to them changes. */
-  looks?: Record<string, { look?: Partial<PiecesLook>; sheet?: string; under?: boolean; held?: 'still' | 'own'; pan?: number }>;
+  /** The game's own live foam (`?foamEngine=on`) again by each name: with other numbers of `PIECES_LOOK`, another sheet, or `under: false`, without the white under it. `held` draws the pieces of the moment before: standing `still`, or each gone on at its `own` speed; `pan` turns the camera by so many pixels, so that only what the picture's own grid does to them changes; `lace: false` leaves the flat foam as it was before the engine's lace. */
+  looks?: Record<string, { look?: Partial<PiecesLook>; sheet?: string; under?: boolean; held?: 'still' | 'own'; pan?: number; lace?: boolean }>;
   /** The game's live foam within so many m of the first camera: how its pieces stir from one of `steps` to the next (`measureStir`). */
   stir?: number;
+  /** What the live foam has in the air, more than so many m over the water and within 40 m of the first camera: where from, how old, how fast. */
+  aloft?: number;
+  /** The drawn water's own white across the wave at these places along the beach: out to sea, height, foam, air, every metre. */
+  across?: number[];
   /** How many steps before each moment are drawn, 12 without it: the live foam (`FoamLive`) only moves in drawn steps, and needs about 300 to be itself. */
   warm?: number;
   /** A surfer put on the wave at `step`, who then holds `input`, and from `turn` s on `then`. */
   rider?: { step: number; place: Record<string, unknown>; input?: Record<string, unknown>; turn?: number; then?: Record<string, unknown> };
-  /** And with other numbers of its forces and births (`FOAM_FORCES`, `FOAM_FILLING`). */
+  /** And with other numbers of its forces and births (`FOAM_FORCES`, `FOAM_FILLING`); `slope` in the law as well. */
   numbers?: Record<string, number | [number, number]>;
   /** The still cloud of single pieces (`foamStillCloud`): each camera's moment again as `flat` (no head, no pieces) and by each name with these numbers of `STILL_CLOUD` and `PIECES_LOOK` (the pieces alone, the raised front off, the water under them white). */
   cloud?: Record<string, { lay?: Partial<StillLook>; look?: Partial<PiecesLook>; sheet?: string }>;
@@ -108,6 +112,8 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
       if (shot.thrown && (hooks.mode as Any).foamBitsMesh) (hooks.mode as Any).foamBitsMesh.power = shot.thrown;
       const moves = (hooks.mode as Any).liveFoam?.motion;
       for (const [name, value] of Object.entries(shot.numbers ?? {})) if (moves) (name in moves.forces ? moves.forces : moves.filling)[name] = value;
+      // The slope is the law's too: there it sets how much foam lies on a front, in the motion only how that foam goes.
+      if (shot.numbers?.slope) ((await import('../wave/foamEngine/foamBirths')).FOAM_LAWS as { slope: number }).slope = shot.numbers.slope as number;
       await log({ foamHead: (hooks.mode as Any).foamHeadLoad, name: head?.asset.info.name, bytes: head?.asset.bytes });
     }
     const idle = { paddle: false, popUp: false, steer: 0 };
@@ -289,6 +295,32 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
         }
         before = now;
       }
+      if (shot.aloft && mode.liveFoam) {
+        const { place, move } = stateOf((hooks as Any).renderer, mode.liveFoam.motion.state.present);
+        const { water } = mode.rollerFront;
+        const eye = cameras[0].camera.position;
+        const flies: number[][] = [];
+        for (let n = 0; n < place.length; n += 4) {
+          if (place[n + 3] < 0 || Math.hypot(place[n] - eye.x, place[n + 2] - eye.z) > 40) continue;
+          const over = place[n + 1] - sampleCubicHeight(water.surfaceData, water.grid, place[n], place[n + 2]);
+          if (over > shot.aloft) flies.push([n / 4, place[n], place[n + 2], over, place[n + 3], move[n], move[n + 1], move[n + 2], Math.floor(move[n + 3]), 100 * 0.5 * (move[n + 3] % 1)]);
+        }
+        const spread = (c: number) => { const line = flies.map((r) => r[c]).sort((a, b) => a - b); return [0, 0.1, 0.5, 0.9, 1].map((q) => +(line[Math.floor(q * (line.length - 1))] ?? 0).toFixed(2)); };
+        const largest = [...flies].sort((p, q) => q[9] - p[9]).slice(0, 12).map((r) => r.map((v) => +v.toFixed(2)));
+        await log({ step: at, aloft: flies.length, largest, thrown: flies.filter((r) => r[0] < 16384).length, x: spread(1), over: spread(3), age: spread(4), up: spread(6), kind: spread(8), centimetres: spread(9), some: flies.filter((_, n) => n % Math.max(1, Math.floor(flies.length / 8)) === 0).map((r) => r.map((v) => +v.toFixed(2))) });
+      }
+      for (const x of shot.across ?? []) {
+        const { surfaceData, aerationData, grid } = mode.rollerFront.water;
+        const i = Math.round((x - grid.xMin) / grid.spacing);
+        const z0 = cameras[0].camera.position.z;
+        const line: number[][] = [];
+        for (let j = 0; j < grid.nz; j += 1) {
+          const z = grid.zMin + j * grid.spacing;
+          const n = j * grid.nx + i;
+          if (Math.abs(z - z0) < 45) line.push([z, surfaceData[2 * n], surfaceData[2 * n + 1], aerationData[2 * n], aerationData[2 * n + 1]].map((v) => +v.toFixed(2)));
+        }
+        await log({ step: at, across: x, grid: [grid.nx, grid.nz, grid.spacing], line });
+      }
       if (mode.liveFoam) {
         const { front, fronts } = mode.liveFoam.births;
         // The fronts where the camera looks: along the beach, out to sea, height, foam, pace, seconds since they landed.
@@ -365,7 +397,7 @@ async function drawLooks(hooks: RecordingHooks, looks: NonNullable<FoamShot['loo
   const { water } = mode.rollerFront;
   const { FoamPieces, PIECES_LOOK } = await import('../scene/foamLive/FoamPieces');
   const tone = water.foamTone;
-  for (const [name, { look, sheet, under = true, held, pan = 0 }] of Object.entries(looks)) {
+  for (const [name, { look, sheet, under = true, held, pan = 0, lace = true }] of Object.entries(looks)) {
     if (!looksDrawn.has(name)) looksDrawn.set(name, FoamPieces.of(await sheetOf(sheet), water.materialUniforms, live.motion, look && { ...PIECES_LOOK, ...look }));
     const pieces = looksDrawn.get(name);
     mode.scene.add(pieces.mesh);
@@ -374,9 +406,11 @@ async function drawLooks(hooks: RecordingHooks, looks: NonNullable<FoamShot['loo
     const [heldPlace, heldMove] = old ? [texture(old.place), texture(old.move)] : [];
     const turn = pan * 2 * Math.tan((camera.fov * Math.PI) / 360) / (hooks as Any).renderer.domElement.height;
     camera.rotateY(turn);
+    water.setFoamLace(lace);
     camera.updateMatrixWorld();
     await draw(name, () => { live.pieces.mesh.material.visible = false; if (heldPlace) pieces.show(heldPlace, heldMove); else pieces.follow(live.motion); water.foamTone = under ? tone : undefined; water.written = undefined; });
     camera.rotateY(-turn);
+    water.setFoamLace(true);
     camera.updateMatrixWorld();
     water.foamTone = tone;
     water.written = undefined;
