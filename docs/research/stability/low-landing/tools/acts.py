@@ -23,11 +23,12 @@ for k in S:
     other = (k[0], k[1], f'{s}:{w}:{h}:{B}')
     if a == A and other in S: kinds[s, h].append((k, other, 1 if w == 'left' else -1 if w == 'right' else 0))
 group = lambda h: re.sub(r'\d[ir]?$', '', h)
+stick = lambda h: (lambda m: int(m[1]) / 10 if m else 1)(re.match(r'h?e(\d)', h))
 def report(name, P):
     down = lambda i, t: sum(S[p[i]] is not None and S[p[i]] <= t for p in P)
     up5 = lambda p, i: S[p[i]] is None or S[p[i]] > 5
     lost = [p for p in P if up5(p, 0) and not up5(p, 1)]; won = [p for p in P if up5(p, 1) and not up5(p, 0)]
-    t0 = .2 if P[0][0][2].split(':')[2].startswith('e') else 1
+    t0 = stick(P[0][0][2].split(':')[2])
     out = []
     for q in ('crs', 'hd'):
         for t in (1, 1.5, 2):

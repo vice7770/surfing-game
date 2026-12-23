@@ -1,5 +1,5 @@
 """split.py <arms.jsonl> <another build's rows of the same sea, with the twin> <to> [hands=plain]: one sea of `arms.ts` as the stability report's own files, one folder an arm (`<to>/<arm>/<name>`),
-so that `../../slow-square/tools/cut.py` and `read.py` and the report itself read them. A script `crouch:left:plain:low` becomes `crouch:left` in `low`; other hands keep their word (`crouch:left:pump2i`).
+so that `../../slow-square/tools/cut.py` and `read.py` and the report itself read them. A script `crouch:left:plain:low` becomes `crouch:left` in `low`, `crouch:left:e2plain:low` becomes `crouch:left` in `low.e2plain`.
 The twin, the unridden board that tells a wave's fault from the surfer's, is taken from the other file: no surfer pushes the water there."""
 import json, os, sys
 A, T, B = sys.argv[1:4]; HANDS = sys.argv[4].split(',') if len(sys.argv) > 4 else None
@@ -12,8 +12,8 @@ arms = {}
 for d in rows:
     s, w, h, a = d['script'].split(':')
     if HANDS and h not in HANDS: continue
-    d['script'] = f'{s}:{w}' if h == 'plain' else f'{s}:{w}:{h}'
-    arms.setdefault(a, []).append(d)
+    d['script'] = f'{s}:{w}'
+    arms.setdefault(a if h == 'plain' else f'{a}.{h}', []).append(d)
 control = json.loads(L[0])
 for a, R in arms.items():
     os.makedirs(f'{B}/{a}', exist_ok=True)

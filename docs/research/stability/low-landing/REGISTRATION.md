@@ -50,3 +50,12 @@ Order 10's control, the switch off and the stick one step later, lost one ride o
 - **The pairs with `slowBoard=square` wait, on the orchestration's word:** that switch's law may still change. `low` alone against today comes first. The first sea was already being ridden with both, on the law as it stood at `638cfb599`; those surfers count for nothing until the law is settled.
 - **The orchestration's own check** of this build came in before my first sea had ended: in Crouch 26 of 26 rides with the stick 0.2 s after the stand equal the bench's law in every field (924 rows), and in Compress 13 of 13 equal today's (529 rows). On Medium its four Crouch turns end 0.02 to 0.05 s sooner with the switch.
 - **The full report rides no Crouch on Medium** (it rides Medium standing tall only), so M2 can't say whether that holds. I add one Medium sea with Crouch, straight and turning, `off` and `low`, read apart from M2 and without a line of its own. I expect nothing there, or a little worse.
+
+## 6. Added on 2026-12-23, after the three Big seas of M2 and before any early turn was read
+
+M2's Big seas are in: `off` and `low` are the same to 5 s (11 falls and 11, none lost, none saved). The orchestration's reading and mine is that the report's stick comes too late for it, 1.0 s after the stand, when the two rises are at one height. **To prove or refute that, the same surfers with the
+stick earlier:** Crouch from 0.2 s as in the report, the stick for one second from 0.2, 0.3, 0.5 and 0.7 s; and once more Crouch from the stand itself with the stick from 0.2 s. Big, three seas, both sides, `off` and `low` in one sea, counted by the report's own rule.
+
+- **The reading stands if** `low` saves rides with the stick at 0.2 s and the gain fades towards 1.0 s. It falls if the early turns gain nothing either.
+- **What I expect:** the bench saved 12 of 146 at 2.5 s and lost none; on these 30 turns that is two or three at 2.5 s, none lost, and nothing left from 0.7 s on. The turn within 0.5°.
+- **`sq` and `lowsq`** are ridden on the settled law of `slowBoard=square` (`13385cd78`), in a bundle of its own.
