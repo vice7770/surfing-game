@@ -1,4 +1,5 @@
 import { BufferAttribute, BufferGeometry, Mesh, Vector2, Vector4, type Material } from 'three';
+import { GROOVE_STRIDE } from '../../wave/boardGroove';
 import { PATCH_SPACING } from './richPatch';
 
 /**
@@ -19,6 +20,12 @@ export const GROOVE_PATCH = {
   /** Water kept beyond the groove on each side, and the most it reaches behind the tail, m. */
   margin: 0.5,
   behind: 6.6,
+  /**
+   * Its lines run along the groove, whose middle is given at `path` places from front to back, and lie closer there: `even`
+   * is their distance at the middle over what it would be if all were alike. A straight grid cut the wall into a saw.
+   */
+  path: 17,
+  even: 0.4,
   /** Its size follows the groove's over this time, s. */
   settle: 0.3,
 } as const;
@@ -28,6 +35,8 @@ export const groovePatchUniforms = {
   groovePatchFrame: { value: new Vector4(0, 0, 1, 0) },
   groovePatchHalf: { value: new Vector2(1, 1) },
   groovePatchActive: { value: 0 },
+  /** The groove's middle across the patch, front to back, in half widths (−1 to 1). */
+  groovePath: { value: new Float32Array(GROOVE_PATCH.path) },
 };
 
 export const groovePatchPars = /* glsl */ `
@@ -48,6 +57,21 @@ float groovePatchInside( vec2 xz ) {
  */
 export const groovePatchVertexPars = /* glsl */ `
 uniform vec4 waterPatchRect;
+uniform float groovePath[ ${GROOVE_PATCH.path} ];
+/** Where a point of the unit square goes across the patch: the lines gather at the groove's middle and end at the same rim. */
+float groovePatchBend( vec2 at ) {
+  float g = ( 0.5 - at.y ) * ${(GROOVE_PATCH.path - 1).toFixed(1)};
+  int k = int( clamp( floor( g ), 0.0, ${(GROOVE_PATCH.path - 2).toFixed(1)} ) );
+  float t = g - float( k );
+  float a = groovePath[ max( k - 1, 0 ) ];
+  float b = groovePath[ k ];
+  float c = groovePath[ k + 1 ];
+  float d = groovePath[ min( k + 2, ${GROOVE_PATCH.path - 1} ) ];
+  float middle = b + 0.5 * t * ( c - a + t * ( 2.0 * a - 5.0 * b + 4.0 * c - d + t * ( 3.0 * ( b - c ) + d - a ) ) );
+  float s = 2.0 * at.x;
+  float reach = s * ( ${GROOVE_PATCH.even} + ${(1 - GROOVE_PATCH.even).toFixed(2)} * s * s );
+  return 0.5 * ( middle + ( s > 0.0 ? 1.0 - middle : 1.0 + middle ) * reach );
+}
 float groovePatchCoarse( vec2 xz ) {
   vec2 cell = ( waterPatchRect.zw - waterPatchRect.xy ) / floor( ( waterPatchRect.zw - waterPatchRect.xy ) / ${PATCH_SPACING.toFixed(3)} + 0.5 );
   vec2 g = ( xz - waterPatchRect.xy ) / cell;
@@ -68,6 +92,16 @@ float grooveInside = onPatch > 2.5 ? groovePatchInside( waterXZ ) : 0.0;
 float grooveShare = smoothstep( ${GROOVE_PATCH.overlap.toFixed(3)}, ${GROOVE_PATCH.blend.toFixed(3)}, grooveInside );
 if ( onPatch > 2.5 ) waterHeight = groovePatchCoarse( waterXZ );
 `;
+
+/** The bent place of each point, for the water read at it and for the point itself. */
+export const groovePatchPlace = /* glsl */ `
+float groovePlace = position.x;
+if ( onPatch > 2.5 ) {
+  groovePlace = groovePatchBend( position.xz );
+  waterXZ = ( modelMatrix * vec4( groovePlace, position.yz, 1.0 ) ).xz;
+}
+`;
+export const groovePatchMove = 'transformed.x = groovePlace;';
 
 /** Pixel program: the coarser water gives way under the fine patch. */
 export const groovePatchDiscard = /* glsl */ `
@@ -110,6 +144,9 @@ export function createGroovePatchGeometry(across: number = GROOVE_PATCH.across, 
   return geometry;
 }
 
+/** The groove as the patch is laid round it: the board's place and heading, how far it reaches, and its slices (`GROOVE_STRIDE` numbers each, newest first). */
+export interface GrooveLine { x: number; z: number; dirX: number; dirZ: number; reach: Readonly<GrooveReach>; time: number; slices: ArrayLike<number>; count: number }
+
 /** How far the patch reaches from the board, m along its heading and to its sides (left +). */
 export interface GrooveReach { ahead: number; behind: number; left: number; right: number }
 
@@ -130,7 +167,7 @@ export class GroovePatch {
   }
 
   /** Lay it round a board at (x, z) whose nose points along (dirX, dirZ) (level, unit), over `reach`, at `time` s; its size follows within `settle` s. */
-  lay({ x, z, dirX, dirZ, reach, time }: { x: number; z: number; dirX: number; dirZ: number; reach: Readonly<GrooveReach>; time: number }): void {
+  lay({ x, z, dirX, dirZ, reach, time, slices, count }: GrooveLine): void {
     const share = this.placed ? 1 - Math.exp(-Math.max(0, time - this.time) / GROOVE_PATCH.settle) : 1;
     this.time = time;
     for (const side of ['ahead', 'behind', 'left', 'right'] as const) this.reach[side] += (reach[side] - this.reach[side]) * share;
@@ -147,6 +184,25 @@ export class GroovePatch {
     const cz = z + dirZ * along - dirX * across;
     groovePatchUniforms.groovePatchFrame.value.set(cx, cz, dirZ, dirX);
     groovePatchUniforms.groovePatchHalf.value.set((left + right) / 2, (ahead + behind) / 2);
+    this.follow(cx, cz, dirX, dirZ, slices, count);
+  }
+
+  /** The groove's middle at each place of `groovePath`: straight between slices, held before the first and behind the last. */
+  private follow(cx: number, cz: number, dirX: number, dirZ: number, slices: ArrayLike<number>, count: number): void {
+    const { groovePath, groovePatchHalf } = groovePatchUniforms;
+    const { x: half, y: long } = groovePatchHalf.value;
+    const path = groovePath.value;
+    const along = (i: number) => (slices[i * GROOVE_STRIDE] - cx) * dirX + (slices[i * GROOVE_STRIDE + 1] - cz) * dirZ;
+    const across = (i: number) => (slices[i * GROOVE_STRIDE] - cx) * dirZ - (slices[i * GROOVE_STRIDE + 1] - cz) * dirX;
+    let i = 0;
+    for (let k = 0; k < path.length; k += 1) {
+      const at = long * (1 - (2 * k) / (path.length - 1));
+      while (i < count - 1 && along(i + 1) >= at) i += 1;
+      const here = along(i);
+      const next = i < count - 1 ? along(i + 1) : here;
+      const u = here - next > 1e-4 ? Math.min(1, Math.max(0, (here - at) / (here - next))) : 0;
+      path[k] = Math.max(-0.6, Math.min(0.6, (across(i) + (u ? (across(i + 1) - across(i)) * u : 0)) / half));
+    }
   }
 
   /** No board: not drawn. */

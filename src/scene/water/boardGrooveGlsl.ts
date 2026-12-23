@@ -1,6 +1,7 @@
-import { Vector2, Vector4 } from 'three';
+import { Matrix3, Quaternion, Vector2, Vector3, Vector4 } from 'three';
+import type { BoardShape } from '../../physics/boardShape';
 import { GROOVE, GROOVE_SLICES, GROOVE_STRIDE } from '../../wave/boardGroove';
-import { GROOVE_PATCH, type GrooveReach, groovePatchDiscard, groovePatchHeight, groovePatchPars, groovePatchUniforms, groovePatchVertexPars } from './groovePatch';
+import { GROOVE_PATCH, type GrooveReach, groovePatchDiscard, groovePatchHeight, groovePatchMove, groovePatchPars, groovePatchPlace, groovePatchUniforms, groovePatchVertexPars } from './groovePatch';
 
 /**
  * `?boardGroove=on` in the Canyon's Rich water: the fine patch round the board (`groovePatch.ts`) and the groove the board
@@ -29,6 +30,9 @@ export function boardGrooveProgramKey(): string {
   return boardGroove.on ? '-groove' : '';
 }
 
+/** Places along the hull, tail to nose, whose half width and bottom the program knows. */
+const HULL_PLACES = 17;
+
 /**
  * The groove as this picture draws it: the ride's slices (`BoardGroove.pack`), those along the hull carried with the drawn
  * board, those in the water aged from the snapshot's moment to the picture's.
@@ -43,6 +47,19 @@ export class BoardGrooveView {
   dirZ = 1;
   time = 0;
   readonly reach: GrooveReach = { ahead: 0, behind: 0, left: 0, right: 0 };
+  /** The drawn board: its place, its turn, its length, and its half width and bottom at each of `HULL_PLACES`. */
+  readonly at = new Vector3();
+  readonly turn = new Quaternion();
+  readonly length: number;
+  readonly hull: Vector2[];
+
+  constructor(shape: Pick<BoardShape, 'length' | 'curves'>) {
+    this.length = shape.length;
+    this.hull = Array.from({ length: HULL_PLACES }, (_, k) => {
+      const s = k / (HULL_PLACES - 1);
+      return new Vector2(shape.curves.width(s) / 2, shape.curves.rocker(s));
+    });
+  }
 
   /**
    * `packed`, `count`: the snapshot's; `lag` s from its moment to the drawn one (under 0: drawn behind it); `offset`
@@ -52,6 +69,8 @@ export class BoardGrooveView {
     this.time = time;
     this.x = pose[0];
     this.z = pose[2];
+    this.at.set(pose[0], pose[1], pose[2]);
+    this.turn.set(pose[3], pose[4], pose[5], pose[6]);
     const [qx, qy, qz, qw] = [pose[3], pose[4], pose[5], pose[6]];
     const noseX = 2 * (qx * qz + qw * qy);
     const noseZ = 1 - 2 * (qx * qx + qy * qy);
@@ -110,20 +129,37 @@ export const GROOVE_LOOK = {
   /** Over these slopes of the wave (tangent), and between these values of its foam, it fades out. */
   steep: { from: 1.3, to: 1.9 },
   foam: { from: 0.7, to: 1.3 },
+  /** The steepest the wall is lit as (tangent): a steeper one is a black line from above. */
+  wall: 1.5,
 } as const;
 
 /** The slices as the program reads them: three vec4 each, `BoardGroove.pack`'s order. */
 export const grooveUniforms = {
   grooveSlices: { value: Array.from({ length: GROOVE_SLICES * 3 }, () => new Vector4()) },
   grooveCount: { value: 0 },
+  /** The drawn board (`BoardGrooveView`): its place, its axes (columns: left, up, nose), its half width and bottom from tail to nose, its length. */
+  grooveBoardAt: { value: new Vector3() },
+  grooveBoardAxes: { value: new Matrix3() },
+  grooveHull: { value: Array.from({ length: HULL_PLACES }, () => new Vector2()) },
+  grooveBoardLength: { value: 1 },
   /** The shade in the hollow and the light on the raised edge (`GROOVE_LOOK`). */
   grooveLight: { value: new Vector2(GROOVE_LOOK.shade, GROOVE_LOOK.edge) },
 };
 
-/** The slices for the next picture. */
+const axis = [new Vector3(), new Vector3(), new Vector3()] as const;
+
+/** The slices and the board for the next picture. */
 export function uploadGroove(view: Readonly<BoardGrooveView>): void {
   grooveUniforms.grooveCount.value = view.count;
   for (let k = 0; k < view.count * 3; k += 1) grooveUniforms.grooveSlices.value[k].fromArray(view.slices, k * 4);
+  grooveUniforms.grooveBoardAt.value.copy(view.at);
+  const [x, y, z] = axis;
+  x.set(1, 0, 0).applyQuaternion(view.turn);
+  y.set(0, 1, 0).applyQuaternion(view.turn);
+  z.set(0, 0, 1).applyQuaternion(view.turn);
+  grooveUniforms.grooveBoardAxes.value.set(x.x, y.x, z.x, x.y, y.y, z.y, x.z, y.z, z.z);
+  for (const [k, place] of grooveUniforms.grooveHull.value.entries()) place.copy(view.hull[k]);
+  grooveUniforms.grooveBoardLength.value = view.length;
 }
 
 /** `grooveSlice` and `grooveAt` (`src/wave/boardGroove.ts`) in GLSL. */
@@ -178,6 +214,31 @@ float grooveAt( vec2 xz ) {
   }
   return low + high;
 }
+uniform vec3 grooveBoardAt;
+uniform mat3 grooveBoardAxes;
+uniform vec2 grooveHull[ ${HULL_PLACES} ];
+uniform float grooveBoardLength;
+/** The height of the drawn board's bottom over (x, z), and how surely that place is under it (0 beside it). */
+vec2 grooveBottom( vec2 xz ) {
+  vec3 left = grooveBoardAxes[ 0 ];
+  vec3 up = grooveBoardAxes[ 1 ];
+  vec3 nose = grooveBoardAxes[ 2 ];
+  float across = left.x * nose.z - left.z * nose.x;
+  if ( across < 0.2 ) return vec2( 0.0 );
+  vec2 hull = vec2( 0.0 );
+  vec2 place = vec2( 0.0 );
+  float s = 0.0;
+  for ( int n = 0; n < 2; n ++ ) {
+    vec2 d = xz - grooveBoardAt.xz - up.xz * hull.y;
+    place = vec2( d.x * nose.z - d.y * nose.x, left.x * d.y - left.z * d.x ) / across;
+    s = place.y / grooveBoardLength + 0.5;
+    float g = clamp( s, 0.0, 1.0 ) * ${(HULL_PLACES - 1).toFixed(1)};
+    int k = int( min( floor( g ), ${(HULL_PLACES - 2).toFixed(1)} ) );
+    hull = mix( grooveHull[ k ], grooveHull[ k + 1 ], g - float( k ) );
+  }
+  float under = ( 1.0 - smoothstep( hull.x, hull.x + 0.03, abs( place.x ) ) ) * ( s > -0.01 && s < 1.0 ? 1.0 : 0.0 );
+  return vec2( grooveBoardAt.y + left.y * place.x + up.y * hull.y + nose.y * place.y, under );
+}
 `;
 
 /**
@@ -193,7 +254,13 @@ if ( onPatch > 2.5 && grooveShare > 0.0 && grooveCount > 1 ) {
     const float e = 0.015;
     vGroove = grooveKept * vec3( grooveAt( waterXZ ), ( grooveAt( waterXZ + vec2( e, 0.0 ) ) - grooveAt( waterXZ - vec2( e, 0.0 ) ) ) / ( 2.0 * e ),
       ( grooveAt( waterXZ + vec2( 0.0, e ) ) - grooveAt( waterXZ - vec2( 0.0, e ) ) ) / ( 2.0 * e ) );
+    vGroove.yz *= min( 1.0, ${n(GROOVE_LOOK.wall)} / max( 1e-3, length( vGroove.yz ) ) );
+    float grooveWas = waterHeight;
     waterHeight += vGroove.x;
+    // Under the board the water lies on its bottom: where the groove comes most of the way there, it goes all the way, so none stands on a dry deck.
+    vec2 grooveHullAt = grooveBottom( waterXZ );
+    float grooveDeep = grooveWas - grooveHullAt.x + 0.01;
+    if ( grooveHullAt.y > 0.0 && grooveDeep > 0.0 ) waterHeight = mix( waterHeight, min( waterHeight, grooveWas - grooveDeep ), grooveHullAt.y * smoothstep( 0.4, 0.7, - vGroove.x / grooveDeep ) );
   }
 }
 `;
@@ -221,7 +288,10 @@ function after(program: string, line: string, added: string): string {
 export function withBoardGroove(shader: GrooveShader): void {
   if (!boardGroove.on) return;
   Object.assign(shader.uniforms, groovePatchUniforms, grooveUniforms);
-  shader.vertexShader = after(shader.vertexShader, 'float waterHeight = waterCubicSample.x;', groovePatchHeight + grooveHeight)
+  let v = after(shader.vertexShader, 'vec2 waterXZ = ( modelMatrix * vec4( position, 1.0 ) ).xz;', groovePatchPlace);
+  v = after(v, 'float waterHeight = waterCubicSample.x;', groovePatchHeight + grooveHeight);
+  v = after(v, 'vec3 transformed = vec3( position );', groovePatchMove);
+  shader.vertexShader = v
     .replace('void main() {', () => `${groovePatchPars}${groovePatchVertexPars}${groovePars}varying vec3 vGroove;\nvoid main() {`);
   let f = after(shader.fragmentShader, '#include <clipping_planes_fragment>', groovePatchDiscard);
   const slopes = ['vec2 waterSlope = waterSurfaceSample.yz;', 'vec2 waterSlope = vWaterSurfaceSlope;'];

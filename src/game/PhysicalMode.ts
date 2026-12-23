@@ -2470,14 +2470,14 @@ export class PhysicalMode {
    * worker's drops are #171's (`?boardSpray=old`).
    */
   readonly fan = new BoardFanMesh();
-  /** `?boardGroove=on`: the groove the drawn board has cut, for the water (`WaterSurface.setBoardGroove`). */
-  readonly groove = new BoardGrooveView();
   /** Other players' sheets as last drawn (spray-sheet), for their curtains. */
   private otherCurtains?: ArrayLike<number>;
   private readonly curtainOffset = new Vector3();
   /** The physical board, drawn at the snapshot's pose. */
   private readonly boardShape = buildBoardShape();
   readonly board = createBoardMesh(this.boardShape);
+  /** `?boardGroove=on`: the groove the drawn board has cut, for the water (`WaterSurface.setBoardGroove`). */
+  readonly groove = new BoardGrooveView(this.boardShape);
   private boardDesign = BOARD_DESIGNS[0].id;
   private surferBody?: string;
   /** The rider's body, solved from the snapshot's seven points: a skinned surfer (G7), or the simple one until it loads. */

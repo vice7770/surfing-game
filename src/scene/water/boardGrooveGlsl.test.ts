@@ -2,6 +2,7 @@ import { PerspectiveCamera, ShaderLib, Vector3, Vector4, type Material, type Web
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
+import { buildBoardShape } from '../../physics/boardShape';
 import { GROOVE_STRIDE } from '../../wave/boardGroove';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { applyBoardGrooveConfig, BoardGrooveView, grooveUniforms } from './boardGrooveGlsl';
@@ -25,7 +26,7 @@ function view(x: number, z: number, heading: number, long = 5): BoardGrooveView 
   const dirZ = Math.cos(heading);
   const slice = (behind: number, age: number) => [x - dirX * behind, z - dirZ * behind, dirX, dirZ, 0.15, 0.15, 0.45, 1, 0.05, 0.05, 0, age];
   const packed = [...slice(0, -1), ...slice(1, -1), ...slice(1, 0), ...slice(long, 0.5)];
-  const groove = new BoardGrooveView();
+  const groove = new BoardGrooveView(buildBoardShape());
   groove.update(packed, packed.length / GROOVE_STRIDE, 10, 0, { x: 0, z: 0 }, [x, 0.4, z, 0, Math.sin(heading / 2), 0, Math.cos(heading / 2), 1]);
   return groove;
 }
@@ -123,7 +124,7 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
   });
 
   it('carries the slices along the hull with the drawn board, and leaves out marks it has not reached yet', () => {
-    const groove = new BoardGrooveView();
+    const groove = new BoardGrooveView(buildBoardShape());
     const packed = [[0, 0, -1], [0, -1, -1], [0, -1, 0.01], [0, -1.3, 0.05]].flatMap(([x, z, age]) => [x, z, 0, 1, 0.1, 0.1, 0.4, 0, 0, 0, 0, age]);
     groove.update(packed, 4, 5, -0.03, { x: 0, z: -0.2 }, [0, 0, -0.2, 0, 0, 0, 1, 1]);
     expect(groove.count).toBe(3);
