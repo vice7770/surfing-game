@@ -1,7 +1,7 @@
 import { GPU_TIER_COMPONENTS, swellFor } from '../game/PhysicalMode';
 import { physicalSettingsFor, type SurfConditions } from '../game/SurfConditions';
 import type { SpotName } from '../wave/Bathymetry';
-import type { SurfZoneConfig } from '../wave/SurfZoneSimulation';
+import { withoutOldTubes, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 
 /** What fixes a room's sea: every player builds it from exactly these. */
 export interface RoomSea {
@@ -35,6 +35,7 @@ export function roomSurfZoneConfig(room: RoomSea, startSeaTime: number, compute:
     // Practice's groundswell is given at the tank's edge, as the Surf screen's is (the wave-sizes spec).
     ...(settings.source === 'practice' ? { heightAt: 'edge' as const } : {}),
     componentCount: GPU_TIER_COMPONENTS,
+    ...withoutOldTubes(room),
     startSeaTime,
   };
 }

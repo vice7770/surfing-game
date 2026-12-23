@@ -512,6 +512,11 @@ export interface SurfZoneConfig {
    */
   sweptCrash?: boolean;
   /**
+   * false: no wave throws a lip, so none closes over a tube; every break is white water, as at a spilling spot (`throwLip`). The game's seas ask for it
+   * (`withoutOldTubes`). Unset, the lips as before: the reports and the tests that build their own seas.
+   */
+  lips?: false;
+  /**
    * Whether a spilling spot's whitewater follows its spilling front (`SPILLING_SPOTS`, the canyon spilling prototype):
    * on by default there; off feeds the foam the solver's own breaking (the before-and-after probes).
    */
@@ -934,6 +939,16 @@ export function spillingFrontOn(config: Pick<SurfZoneConfig, 'spot' | 'spillingF
  * reef section as it is and the tubing work for later"): its tube is the `?canyonTube=on` dev switch, its wiring kept.
  */
 export const SWEPT_BARREL: readonly SpotName[] = ['padang', 'pool'];
+
+/**
+ * What the game leaves out of a sea: the older tubes, every one but the Wave Pool's Peeling tube (the owner, 2026-12-23: "the wave pool is the last one that
+ * was worked on, remove the other tubes actually from usage they should not be in game"). That is the lip a plunging wave throws, and Padang Padang's swept
+ * tube. The Canyon's waves throw none (`SPILLING_SPOTS`), so its sea stays as it is. The code of the older tubes stays: a sea built without this has them.
+ */
+export function withoutOldTubes(config: Pick<SurfZoneConfig, 'spot' | 'peelingPool'>): Pick<SurfZoneConfig, 'lips' | 'sweptBarrel'> {
+  if (config.peelingPool || SPILLING_SPOTS.includes(config.spot)) return {};
+  return { lips: false, ...(config.spot === 'padang' ? { sweptBarrel: false } : {}) };
+}
 
 /**
  * The Wave Pool's floors whose barrel is swept (pool-barrel-drawing, 2026-11-01): the Barrel's straight reef, whose
@@ -2750,7 +2765,7 @@ export class SurfZoneSimulation {
     if (!(stillDepth >= 0.4 * this.breakerDepth()) || crestRow < 1 || crestRow > nz - 2) return;
     this.lastThrow[column] = solver.time;
     // A spilling spot's waves spill at every size: no lip, no tube (the canyon spilling prototype).
-    if (SPILLING_SPOTS.includes(this.config.spot)) {
+    if (SPILLING_SPOTS.includes(this.config.spot) || this.config.lips === false) {
       this.lipRollers += 1;
       return;
     }

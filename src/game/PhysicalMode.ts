@@ -48,7 +48,7 @@ import { RIDER_PHASES, RIDER_SNAPSHOT, type RideRequest, type SurfZoneStatus } f
 import type { SprayLook } from '../wave/SprayCloud';
 import { particleBudget, type ParticleLevel } from '../wave/particleBudget';
 import { RIDE_VIEWS, type RideView, type SpectatorView } from '../scene/SpectatorCamera';
-import { SEA_COMPONENTS, alongShoreOf, solverStage, surfZoneSea, sweptBarrelOn, sweptCrashOn, tankDepth, tankLayout, tubeFaceWith, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
+import { SEA_COMPONENTS, alongShoreOf, solverStage, surfZoneSea, sweptBarrelOn, sweptCrashOn, tankDepth, tankLayout, tubeFaceWith, withoutOldTubes, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { SweptBarrel } from '../scene/barrel/SweptBarrel';
 import { LibraryZone } from '../scene/library/LibraryZone';
 import { loadWaveCaseBytes } from '../wave/library/libraryCases';
@@ -520,6 +520,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
       peelingPool: true as const, sweptBarrel: false, wave: undefined, thrownLip: undefined,
       poolSize: undefined, poolBarrel: undefined, poolTubeCase: undefined, startOut: 13, lipShade: 'slab' as const,
     } : thrownPool ? THROWN_LIP_CHOICE : {}),
+    // `?oldTubes=on`: the older tubes back, for A/Bs. The game has one tube, the Wave Pool's Peeling tube (`withoutOldTubes`, the owner, 2026-12-23).
+    ...(devParam('oldTubes') === 'on' ? {} : withoutOldTubes({ spot: settings.spot, ...(peeling ? { peelingPool: true as const } : {}) })),
     // `?onset=old`: every spot's breaking onset as before step 3b of the all-spots survey (the Point's flat 0.65), for A/Bs.
     ...onsetSwitch(),
     // `?stroke=old`: the paddler's hands broadside to water outrunning them, as before canyon-catch, for A/Bs.

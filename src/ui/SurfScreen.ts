@@ -1,4 +1,4 @@
-import { SURF_SPOTS, soloPoolWave, poolBarrelChoice, poolBarrelSize, poolSize, type SurfConditions } from '../game/SurfConditions';
+import { OFFERED_POOL_WAVES, SURF_SPOTS, offeredPoolWaves, poolBarrelChoice, poolBarrelSize, poolSize, type SurfConditions } from '../game/SurfConditions';
 import type { SpotName } from '../wave/Bathymetry';
 import { el, icon } from './dom';
 import { ICONS } from './icons';
@@ -17,8 +17,7 @@ const CONDITION_OPTIONS: Record<ConditionId, readonly string[]> = {
   tide: ['low', 'mid', 'high'],
   wind: ['offshore', 'calm', 'onshore'],
   time: ['dawn', 'midday', 'sunset'],
-  // The two solo variants are filtered out in the online room builder.
-  waves: ['training', 'barrel', 'thrown', 'peeling'],
+  waves: OFFERED_POOL_WAVES,
 };
 
 /** How the rows are offered: `online`, the room builder, which only offers the shared sea models. */
@@ -26,8 +25,12 @@ export interface SurfModelOptions {
   online?: boolean;
 }
 
-/** The rows each kind of spot shows: the Wave Pool its waves, its sizes and the time of day; the sea spots their four conditions. */
+/**
+ * The rows each kind of spot shows: the Wave Pool its waves, its sizes and the time of day; the sea spots their four conditions.
+ * An online room's pool has no Waves row: the Peeling tube is solo only, so Training is all it runs.
+ */
 const POOL_ROWS: readonly ConditionId[] = ['waves', 'swell', 'time'];
+const ROOM_POOL_ROWS: readonly ConditionId[] = ['swell', 'time'];
 const SEA_ROWS: readonly ConditionId[] = ['swell', 'tide', 'wind', 'time'];
 
 export interface SurfModel {
@@ -38,24 +41,22 @@ export interface SurfModel {
 /**
  * The Surf screen as data (plan P8): the spots on offer and the four condition rows, with the choices marked. The
  * Wave Pool (the movement-flow spec) has its sizes in place of the swell and no tide or wind: its machine sends the
- * same wave in still air. Its Waves row picks Training (its A-frame, 1.0–1.5 m) or Barrel (its tube wave, 1.5 and 1.8 m;
- * the pool-barrel decisions, 2026-10-31), and its size row shows that kind's sizes.
+ * same wave in still air. Its Waves row picks Training (its A-frame, 1.0–1.5 m) or the Peeling tube (1.5 and 1.8 m), and
+ * its size row shows that kind's sizes.
  */
 export function surfModel(choice: SurfChoice, options: SurfModelOptions = {}): SurfModel {
   const pool = choice.spot === 'pool';
-  // Carry solo selections into a room at the same size, using the shared Barrel.
-  const waves = soloPoolWave(choice.conditions.waves) && options.online ? 'barrel' : choice.conditions.waves ?? 'training';
+  const waves = offeredPoolWaves(choice.conditions.waves, options.online);
   const barrel = poolBarrelChoice(waves);
   return {
     spots: SURF_SPOTS.map((id) => ({
-      id, name: `spot.${id}` as StringKey, blurb: `spot.${id}.blurb` as StringKey, selected: id === choice.spot,
+      id, name: `spot.${id}` as StringKey, blurb: (id === 'pool' && options.online ? 'spot.pool.blurb.online' : `spot.${id}.blurb`) as StringKey, selected: id === choice.spot,
     })),
-    rows: (pool ? POOL_ROWS : SEA_ROWS).map((id) => {
+    rows: (!pool ? SEA_ROWS : options.online ? ROOM_POOL_ROWS : POOL_ROWS).map((id) => {
       if (pool && id === 'waves') {
         return {
           id, label: 'cond.waves' as StringKey,
-          options: CONDITION_OPTIONS.waves.filter((value) => !(options.online && soloPoolWave(value)))
-            .map((value) => ({ value, label: `cond.waves.${value}` as StringKey, selected: waves === value })),
+          options: CONDITION_OPTIONS.waves.map((value) => ({ value, label: `cond.waves.${value}` as StringKey, selected: waves === value })),
         };
       }
       if (pool && id === 'swell' && barrel) {
@@ -109,8 +110,8 @@ export function createSurfChoices(
   initial: SurfChoice, change: (choice: SurfChoice) => void, forecast?: (choice: SurfChoice) => string, options: SurfModelOptions = {},
 ): HTMLElement[] {
   const choice: SurfChoice = { spot: initial.spot, conditions: { ...initial.conditions } };
-  // An online room runs the Barrel where the Thrown lip was chosen (it is solo only).
-  if (options.online && soloPoolWave(choice.conditions.waves)) choice.conditions.waves = 'barrel';
+  // An online room runs Training where the Peeling tube was chosen: the tube is solo only.
+  if (choice.conditions.waves) choice.conditions.waves = offeredPoolWaves(choice.conditions.waves, options.online);
   const model = surfModel(choice, options);
   // The surf the choice will make (the wave-sizes spec), kept in step with every choice.
   const note = forecast ? el('p', { class: 'choice-note', text: forecast(choice) }) : undefined;
