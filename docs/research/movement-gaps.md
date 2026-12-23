@@ -2,7 +2,7 @@
 
 *Claude (Opus 5.5), coordinator, 2026-12-16, 22:07 UTC; the owner's first answers added at 22:35; the pump's press and the movement score on 2026-12-17, 00:02. The owner agreed to
 all of the requirements (section 5) on 2026-12-17, at about 00:06. The first step, G1, is built as a switch and reviewed since 06:47 that day. The legs that wait for the feet (G9) are built
-as a switch since 02:41. The press itself (G2) is built as a switch since 08:34, with the nose rule since 12:26: it starts a turn sooner, and it isn't a Snap or a stall yet. The first build threw the surfer in Crouch and standing tall when a turn down the wave started with it. The second (order 8c) does so only on a few fast boards, and waits for the owner's eye (17:36 UTC). G1 and G9's legs are in the owner's game since 2026-12-17, about 10:41 ("Yes, both"); the press isn't.*
+as a switch since 02:41. The press itself (G2) is built as a switch since 08:34, with the nose rule since 12:26: it starts a turn sooner, and it isn't a Snap or a stall yet. The first build threw the surfer in Crouch and standing tall when a turn down the wave started with it. The second (order 8c) does so only on a few fast boards, and waits for the owner's eye (17:36 UTC). G1 and G9's legs are in the owner's game since 2026-12-17, about 10:41 ("Yes, both"); the press isn't. On 2026-12-23 (Opus 5.6) G0 was added, the first turn and the way to the top, and G5 got Codex's new Snap, ridden again here.*
 
 This is a living page. It says what a real surfer does, what the game does today, and what is missing between the two. Update it when a gap is closed,
 when a number is measured again or when the owner decides something new.
@@ -63,6 +63,29 @@ Drawn for a wave on the surfer's left; mirror the stick for the other way. L2 is
 
 In the order I would close them. Code lines are the owner's game of 2026-12-16 (376a5dcdf) unless another is named. "Now" is that game, "next" is the next
 balance, a switch on `claude/planned-lean` 6fa61c1fc. The owner's game of 2026-12-17 (43aae5e1 from 10:41 UTC) is that next balance with a quicker turn back, legs that wait for the feet and G1; since 18:52 UTC (3358c96f6) the lean into a turn is quicker too (`leanIn=quick`, under G2). Bench numbers are on the owner's straight, held Canyon wave at Big unless said otherwise.
+
+### G0. The first turn and the way to the top (added 2026-12-23)
+
+This one comes first: without it the surfer never gets to the place where the top turn, the Snap and the slide are made.
+
+- **The game** (the owner's switches, Big, R2 held, full stick from 0.2 s after the stand until the nose is 45° round; four seas each; still up after 2.5 and 5.4 s):
+
+  | Wave | Surfers | With the turn | Straight on |
+  | --- | --- | --- | --- |
+  | The owner's build (the swell before Codex's) | 39 | 68 %, 56 % | 82 %, 82 % |
+  | `codex/snap`'s straighter swell | 35 | 66 %, 41 % | 83 %, 77 % |
+  | The same with the steep part beside the foam | 33 | 58 %, 33 % | 79 %, 73 % |
+
+  Of 420 climbs on the last one, 10 reached the steep part.
+- **Why they fall:** 15 of the 24 who fall by 2.5 s on the straighter swell go over into the wave with the feet at the edge of the sole. At 10 to 12 m/s the feet have to press 10.5 to 11.5 cm out from the middle of the board to hold it over, and the sole ends at 13 cm. Any bump then needs
+  more than the foot can give. On caught waves it is 24 of the 25 early falls in Compress (twelve seas), and 14 of 15 in Crouch. With a sole 2 cm longer (a test, not a cure) 48 of 54 are up in place of 37, and none is lost.
+- **What a player can do now:** hold R2 all the way. Nine seconds after the stand 19 of 70 are still up, against 4 when R2 is let go after the turn (16 of the 19 fell with it let go, on 7 waves). When the wave comes up from behind, speed decides: under 6 m/s 23 of 72 are still up a second and a half later, over 7 m/s 143 of 185.
+- **What helps in Compress, and turns further too:** a board whose tilted bottom gets wet as a real one's does (`railWet`, built on 2 December, off). On the caught waves of twelve seas, R2 held and the stick 0.2 s after the stand, 135 of 146 are up after 2.5 s in place of 121 (better on 9 waves, worse on 1), 95 in place of 84 after 5.1 s, and the nose is 4° further round after a second and a half.
+  In Crouch and standing tall it turns about 3° further and as many fall as today. With 2 cm more room kept under the feet as well, Crouch holds 81 of 88 in place of 73 and turns as far as today; standing tall that costs rides. The switch `?railWet=on` is being built and checked on `claude/wet-rail`. It isn't in the owner's game.
+- **Not every stand is on a wave.** On 29 of 102 the board is slow, behind the crest or half out of the water as the surfer stands. When they then steer, 80 to 97 % are down within 2.5 s, whatever the board. December's live test found the same, and a later cue only swapped these falls for no stand (3.9y).
+- **Ruled out** (the same tests): the hand in the water (it hardly touches), less lean at speed and less room asked of the feet (steadier, but about 10° less turn), the rounded rail (it swings), and the right stick held back or forward in the turn.
+- **Where:** [`claude/snap-try`, first-turn-2026-12-23](https://github.com/vice7770/surfing-game/tree/claude/snap-try/docs/research/stability/recorded-sea/snap/steep/first-turn-2026-12-23).
+- **The test:** on seas not used to build it, as many up five seconds after the stand with a turn as riding straight on, and no less turn than today.
 
 ### G1. Standing up out of the bottom turn, so that the nose points up the wave at the lip
 
@@ -134,6 +157,8 @@ balance, a switch on `claude/planned-lean` 6fa61c1fc. The owner's game of 2026-1
 - **Why not yet** (2026-12-17, 19:35 UTC; `claude/snap-why`, [`recorded-sea/snap/CHECK.md`](https://github.com/vice7770/surfing-game/blob/claude/snap-why/docs/research/stability/recorded-sea/snap/CHECK.md); Codex's experiment, checked): the surfer's own way bends only as hard as the water pushes through the feet (push times the sine of the lean). At 5.5 m/s, 65° in 0.4 s takes a sideways pull of 1.6 times the weight. Near the lip a ride's best moment gives 0.2 to 0.3, the best tenth of the rides 0.55 to 0.65, because the feet get only about 0.8 of the weight there.
   With the fins taken away the nose does come 90° round, but the surfer doesn't follow and is down within two seconds. No arm of 26 gave a Snap, from mid-face (7.5 m/s) or from 2.3 to 3.4 m ahead of the crest.
 - **Closer on the steep part beside the foam** (2026-12-22, Codex, [`codex/snap` CATCH90.md](https://github.com/vice7770/surfing-game/blob/codex/snap/docs/research/stability/recorded-sea/snap/steep/CATCH90.md), the main counts checked; switches there, off by default): from a face of 35° the shoulders lead for a moment after a short press of R1, then the weight goes forward as the stick is centred. In the best turn the nose comes 93° round and the surfer is up five seconds later, their own way 57° round when the nose passes 90°. It takes 0.70 s, the tail doesn't slide as a Snap's does, and it works on one approach of eleven, with four timings of the press.
+- **Ridden again on the owner's machine** (2026-12-22, the orchestration; [`claude/snap-try` README](https://github.com/vice7770/surfing-game/blob/claude/snap-try/docs/research/stability/recorded-sea/snap/steep/try-2026-12-22/README.md)): the turn is real. On the processor's sea it comes out the same to the last digit (93.1°, up past five seconds), on the game's own sea 90.9°. On that wave no button gives 90° and a fall after 1.95 s, and today's Snap 85° and a fall after 1.97 s.
+- **But the surfer hardly ever gets there.** On four seas nobody had tried, 70 surfers stood up and made 420 climbs. 10 climbs reached the steep part, and nobody but the surfer on the known wave was up five seconds after the turn back. So the climb comes before the Snap (G0).
 - **What it needs, in this order:** a face near the lip as steep as in the lessons (about 45°, against 17 to 19° here) with the surfer on it, then a tail that lets go (G6), then a balance that catches the slide. On the steep part the turn is bigger and the surfer can stay up (above), but it is still too slow and the tail doesn't let go.
 - **The test:** 120° inside half a second, the surfer's own way turning about half, and as many rides up four seconds later as with R2 alone.
 
