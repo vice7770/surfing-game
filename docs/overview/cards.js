@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T00:04:39+01:00',
+  updated: '2026-12-24T00:08:04+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -73,9 +73,9 @@ window.LINEUP = {
       ] },
     { id: 'slower-legs', area: 'Movement', state: 'now', agents: 1, title: 'Slower legs in turns',
       what: 'The legs move at half pace while the stick is out, so changing stance in a turn tips the surfer less.',
-      now: 'The gentler version goes on. A correction: the numbers that stood here with the slow-board help switched on came from an older version of that help than the one in your game. They are ridden again now on your own build, on three seas. The rest of the check, 48 sets of rides, is ready for your other computer: it starts when you run the three lines from the chat there.',
+      now: 'Ridden again on your own build, three Big seas, 300 turns: 115 falls within 5 seconds, against 133 today. All of the gain is with L2 held (your pump: 10 of 30, against 15). When you stand tall and let R2 go in the turn it costs a little: 29 falls of 90, against 26. So the gentler pace will only work while L2 is held, and everything else stays exactly as today. That version is being built now.',
       next: 'A film of three rides, today beside new, then your word.',
-      result: 'Without the slow-board help: falls within 5 seconds in 251 of 630 turns, against 280 today. On the new sea 133 of 252, against 158. The board turns and rides as fast as before.',
+      result: 'The board turns as well as today, and in the pump a little better: 2 to 3° further round after one and a half seconds.',
       crew: [
         { does: 'Tests the gentler legs', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
