@@ -12,7 +12,7 @@ Afterwards the cache folder holds the liquid, its surface and its particles, fra
 import json, math, os, sys, time
 import bpy
 
-O = dict(cell=0.07, wide=6.9, high=3.0, deep=0.45, pace=6.5, toe=4.6, surge=2.0, settle=2.0, keep=3.7, fps=30, chop=0.2, seed=4,
+O = dict(cell=0.07, wide=6.9, high=3.0, deep=0.45, pace=6.5, toe=4.6, surge=2.0, sill=0.0, settle=2.0, keep=3.7, fps=30, chop=0.2, rough=0.0, stir=0.0, seed=4,
          threads=4, mesh=2, narrow=4, steps=6, cfl=1.5, flip=0.97,
          crest0=2.0, crest1=8.0, air0=5.0, air1=20.0, energy0=1.0, energy1=5.0, crests=40, airs=8, rises=3.0, life0=20, life1=60, particles=1, start=1, waves=1)
 args = sys.argv[sys.argv.index('--') + 1:]
@@ -25,10 +25,12 @@ G = 9.81
 GAP = 0.5
 froude = P.pace / math.sqrt(G * P.deep)
 behind = P.deep / 2 * (math.sqrt(1 + 8 * froude ** 2) - 1)
-walks = P.pace * P.deep / behind  # the bore's pace in the box; the water ahead comes at the rest of it
+if P.sill:
+    P.surge = O['surge'] = 0.0
+walks = 0.0 if P.sill else P.pace * P.deep / behind  # the bore's pace in the box; the water ahead comes at the rest of it
 frames = round((P.settle + P.keep) * P.fps)
 # In its first second the front runs `surge` m ahead of that pace, and then keeps to it.
-LONG = P.long = O['long'] = math.ceil((P.toe + P.surge + 1.2 + walks * (P.settle + P.keep) + 1.3 + GAP) / P.cell) * P.cell
+LONG = P.long = O['long'] = math.ceil((P.toe + P.surge + 1.2 + 1.5 * (P.sill > 0) + walks * (P.settle + P.keep) + 1.3 + GAP) / P.cell) * P.cell
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S = bpy.context.scene
@@ -101,26 +103,51 @@ if P.particles:
 # The water at the start: shallow and fast ahead, deep and slow behind, each at its own speed.
 edge = P.toe - 0.8
 top = lambda x, y: P.deep + (behind - P.deep) * 0.5 * (1 - math.tanh((y - edge) / 0.5)) + 0.05 * math.sin(6.2831853 * 3 * x / P.wide + y)
-at, step = 0, 0.5
+at, step = 2.0 if P.sill else 0, 0.5
 cuts = [at] + [edge - 1.0 + step * k for k in range(6)] + [P.long - GAP - 0.35 - 2 * P.cell]  # clear of the inflow, or both fill the same cells and a hump runs ahead
 for a, b in zip(cuts, cuts[1:]) if P.start else ():
     mid = sum(top(P.wide * q / 9, (a + b) / 2) for q in range(10)) / 10
     flow(solid('water %.1f' % a, top, 0, P.wide, a, b, 0, 36, max(1, round((b - a) / 0.1))), 'GEOMETRY', walks - P.pace * P.deep / mid)
 
+# With a sill the box itself moves with the bore, and the water behind leaves over it. For a bore in deep water, whose walk is long.
+if P.sill:
+    ramp = solid('sill', lambda x, y: P.sill * min(1, max(0.02, (2.0 - y) / 0.9)), -0.3, P.wide + 0.3, 0.7, 2.0, -0.3, 1, 13)
+    fluid(ramp, 'EFFECTOR').effector_type = 'COLLISION'
+    away = fluid(solid('away', lambda x, y: P.high - 0.1, 0.02, P.wide - 0.02, 0.1, 0.6, 0.02), 'FLOW')
+    away.flow_type, away.flow_behavior = 'LIQUID', 'OUTFLOW'
+
+if P.stir:  # an uneven push, everywhere
+    push = bpy.data.objects.new('push', None)
+    S.collection.objects.link(push)
+    bpy.context.view_layer.objects.active = push
+    push.select_set(True)
+    bpy.ops.object.forcefield_toggle()
+    push.select_set(False)
+    f = push.field
+    f.type, f.strength, f.size, f.noise, f.seed, f.flow = 'TURBULENCE', P.stir, 0.45, 0.3, P.seed, 0
+
 # The water running in: waves across the front, so the bore is not the same along its crest. Pairs of shapes, a quarter apart,
 # make them run.
+ACROSS = 48 if not P.rough else 160
 # It needs air behind it: against the wall the liquid's own incompressibility would hold it still.
-run = solid('running in', lambda x, y: P.deep + 0.5 * P.cell, 0, P.wide, P.long - GAP - 0.35, P.long - GAP, 0, 48, 2)
+run = solid('running in', lambda x, y: P.deep + 0.5 * P.cell, 0, P.wide, P.long - GAP - 0.35, P.long - GAP, 0, ACROSS, 2)
 flow(run, 'INFLOW', walks - P.pace)
 run.shape_key_add(name='still')
-size = 49 * 3
-for n, (k, rate, share, phase) in enumerate(((2, 5.1, .5, 0), (-3, 8.3, .4, 1.3), (5, 12.7, .35, 4), (-1, 3.1, .3, 2)) if P.waves else ()):
+size = (ACROSS + 1) * 3
+ripples = [(2, 5.1, .5 * P.chop, 0), (-3, 8.3, .4 * P.chop, 1.3), (5, 12.7, .35 * P.chop, 4), (-1, 3.1, .3 * P.chop, 2)] if P.waves else []
+if P.rough:  # and short ones, 0.35 to 1.2 m along the crest, `rough` of the depth in all, so that no lip is one sheet
+    import random
+    dice = random.Random(P.seed)
+    for q in range(10):
+        length = 0.35 * (1.2 / 0.35) ** (q / 9)
+        ripples.append((dice.choice((-1, 1)) * round(P.wide / length), dice.uniform(6, 16), P.rough * dice.uniform(.6, 1.2) / 10 ** .5, dice.uniform(0, 6.28)))
+for n, (k, rate, share, phase) in enumerate(ripples):
     for part in (0, 1):
         key = run.shape_key_add(name='wave %d %d' % (n, part), from_mix=False)
         key.slider_min, key.slider_max = -1, 1
         for v in range(size, 2 * size):
             x = key.data[v].co.x
-            key.data[v].co.z += P.deep * P.chop * share * (math.cos if part else math.sin)(6.2831853 / P.wide * k * x + phase + P.seed)
+            key.data[v].co.z += P.deep * share * (math.cos if part else math.sin)(6.2831853 / P.wide * k * x + phase + P.seed)
         for t in range(frames + 1):
             key.value = (math.sin if part else math.cos)(rate * t / P.fps)
             key.keyframe_insert('value', frame=t + 1)

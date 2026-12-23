@@ -3,7 +3,7 @@
 blender -b --factory-startup -P read.py -- <cache folder> [from=<first frame>] [cell=0.04]
 
 <cache>/water.bin   the water in the tank's own file format (../slice/tank.c), so ../slice/outline.c reads it as it is. Blender's
-                    slab does not join itself across: its last `wide - 6` m are blended into its first.
+                    slab does not join itself across: 6.9 m are taken from its middle, and the last 0.9 of them blended into the first.
 <cache>/bits/*.npz  each frame's spray, foam and bubbles as Blender left them: place (m), speed (m/s), life; nothing blended yet.
 The piece kept walks forward with the bore, at its own even pace, so the roller stays in its middle.
 The interior of Blender's liquid is not kept in its cache, so the water is what its surface encloses, column by column.
@@ -18,11 +18,11 @@ O = dict(a.split('=') for a in args[1:])
 A = json.load(open(os.path.join(cache, 'about.json')))
 dx = float(O.get('cell', 0.04))
 first = int(O.get('from', round(A['settle'] * A['fps']) + 1))
-WIDE = 6.0
+WIDE, OVER = 6.0, 0.9
 REAR, AHEAD = 5.4, 2.6  # the piece kept, from the toe's even walk
 nx, ny, nz = round(WIDE / dx), round(A['high'] / dx), round((REAR + AHEAD) / dx)
-full = round(A['wide'] / dx)
-over = full - nx
+full, over = round(A['wide'] / dx), round(OVER / dx)
+side = (full - nx - over) // 2  # the slab's own end walls stay out of the piece
 
 bpy.ops.wm.open_mainfile(filepath=os.path.join(cache, 'scene.blend'))
 S = bpy.context.scene
@@ -96,7 +96,7 @@ for n in range(count):
     verts[1::3] -= slid
     tris = np.empty(len(mesh.loop_triangles) * 3, np.int32)
     mesh.loop_triangles.foreach_get('vertices', tris)
-    water = enclosed(verts.reshape(-1, 3).astype(float), tris.reshape(-1, 3))
+    water = enclosed(verts.reshape(-1, 3).astype(float), tris.reshape(-1, 3))[:, :, side:]
     seen.to_mesh_clear()
     if over > 0:
         w = ease((np.arange(over) + 0.5) / over)
@@ -118,7 +118,7 @@ for n in range(count):
             kept[kind + '_' + name] = v.reshape(-1, size) if size > 1 else v
         # Blender hands out a speed divided by its box's length; times this it is metres a second. Checked for spray by where the
         # drops are a frame later. For foam it does not fit: foam moves some other way than its own speed says.
-        kept[kind + '_place'][:, 1] -= slid
+        kept[kind + '_place'] -= np.array([side * dx, slid, 0], np.float32)
         kept[kind + '_speed'] *= A['long'] / 0.4 * A['fps'] / 30
     np.savez(os.path.join(cache, 'bits', '%04d.npz' % n), **kept)
     said.append(toe)
