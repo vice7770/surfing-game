@@ -39,15 +39,15 @@ body has already gone up part of the way. `low` starts from the height and the s
 | M1 | `standRise=gentle` on this branch is today's game | **Met** | Ten rides of the quick report, every field of every row: 10 of 10 equal, 3,098 rows. On the three Big seas 30 more of 30, 10,718 rows |
 | M2 | The report's rides: no group with more balance falls, no lasting ride falls; without Crouch the same | **Missed by one ride, which is the same fall counted sooner** | `low` alone, below. Big: 5 -> 5 balance falls, none lost, none saved (45 rides). Standing test wave: equal in every field, because the surfer is put there already risen. Test wave, lying: 2 -> 3, one lasting ride lost. Without Crouch: 92 of 92 rides equal in every field, and 15 of 15 on a sea with the switch in the address |
 | M2, with `slowBoard=square` | The same | **Met on the Big seas** | 30 turns, 5 -> 5 balance falls, none lost, none saved |
-| M3 | Every regression by the rule has a cause, or is said to have none found | Open | One in the report's rides, four in the early turns, 14 in the pump's twelve rows. Eight are opened, below; the other eleven are not yet |
+| M3 | Every regression by the rule has a cause, or is said to have none found | **Met** | 19 rides, all opened: one in the report's rides, four in the early turns, 14 in the pump's twelve rows. In four of them nothing was found beyond the feet at their limit. Each is below |
 | M4 | The report's turns: no median under −0.5° | **Met** | Way +0.1°, 0.0°, +0.1° and nose +0.1°, 0.0°, +0.1° after 1.0, 1.5, 2.0 s (28, 24, 23 pairs); left and right alike within 0.1° |
 | M5 | The swing of the push, 0.3 to 1.5 s after the stand, smaller in the middle ride | **Missed by a hair with the report's hands; met with L2 at the stand** | L2 from 0.2 s: 0.386 -> 0.393 of the weight in the middle ride, though smaller in 31 of 45. L2 held at the stand, stick from 1.0 s: 1.04 -> 0.30, smaller in 30 of 30 |
 | M6 | (a) The pump | **Missed by one ride in two of twelve rows** | Down by 5 s, all rows: 164 -> 128 of 360 (stick from 1.0 s 80 -> 79, from 0.2 s 84 -> 49). Two rows go up by 2 of 30, 7 -> 9 and 6 -> 8, and the line allows 1. Tables below |
-| | (b) The press of the back foot, (c) the front pump | Still riding | Sea 1: 4 -> 4 of 10 and 8 -> 8 of 20 down by 5 s, none lost; seas 2 and 3 are riding |
-| | The legs' range | Met for the pump | The pump: the leg from its joints' middle −0.314 to +0.024 m (today −0.541 to +0.024), the body over the feet 0.494 to 0.665 m (today 0.308 to 0.855), to 1.5 s after the stand. |
-| M7 | `tsc`, the touched suites, the whole suite | Open | `tsc` clean; the seven touched suites and `field-fusion-report`, 304 of 304 pass; the whole suite has not run |
+| | (b) The press of the back foot, (c) the front pump | **Met, with L2 from 0.2 s only** | Down by 5 s: back foot 9 -> 9 of 30, front pump at 0.3 s 9 -> 9 and at 0.7 s 10 -> 10 of 30. None lost, none saved, no regression by the rule. Way and nose within 0.2° of today's. With L2 held at the stand, where `low` does most, neither was ridden |
+| | The legs' range | **Met over all kinds of hands** | To 1.5 s after the stand. The pump: the leg from its joints' middle −0.314 to +0.024 m (today −0.541 to +0.024), the body over the feet 0.494 to 0.665 m (today 0.308 to 0.855). The two presses: −0.229 to +0.024 m (today −0.231), 0.565 to 0.664 m (today to 0.665). Taken row by row, a leg folds up to 3 mm further than today's in the same row |
+| M7 | `tsc`, the touched suites, the whole suite | Met but for the whole suite, which is **open** | `tsc` clean; the seven touched suites and `field-fusion-report`, 304 of 304 pass. The whole suite has not run: it waits for the orchestration's word |
 
-**Which law these are from.** All but M6 was ridden with the law's first form. The one that stands differs only with R2 (or Snap, or a pump) on top. Without them the two are the same: 60 of 60 rides of twelve kinds of hands equal in every field, 17,098 rows.
+**Which law these are from.** All but M6 was ridden with the law's first form. The one that stands differs only with R2 (or Snap, or a pump) on top. Without them the two are the same: 60 of 60 rides of twelve kinds of hands equal in every field, 17,098 rows. The pump's `off` side was ridden once, with the first law, and stands beside both: the surfers here only read the water, so a pair may come from two runs of one sea.
 
 ### M2: the report's own turns
 
@@ -77,9 +77,9 @@ body has already gone up part of the way. `low` starts from the height and the s
 | --- | --- | --- |
 | Test wave, lying, Crouch, straight on | Lasted (it fell at 5.38 s), now falls at 4.88 s | **The same fall, counted sooner (measured).** Both boards have lost the wave and stand on their tails: at 4.85 s 0.64 and 0.66 m/s through the water, the nose 72° up, the surfer 39° over, no grip left. Until then the two rides are within 0.6° and 0.02 m/s. The fall test sees it at 4.88 s in one, and in the other only half a second later, with the surfer lying at 70° |
 | Sea 3, wave 3, right; L2 at the stand, stick 0.2 s | Lasted, falls at 1.38 s | **The feet at the edge of their reach (measured).** At 10.6 m/s they are 0.13 m out from 1.2 s on, the push is 0.83 of the weight where today's is 1.78, and the board turns back under the surfer. That today's surfer presses harder just then I read as chance: it is the wave on which `low` saves the same side in three other rows |
-| The same wave, left; stick 0.3 s | Lasted, falls at 1.40 s | The same wave at the same moment; not opened |
-| The same wave, right; stick 0.7 s | Lasted, falls at 1.40 s | The same |
-| The same wave, right; stick 1.0 s | Falls in both, at 2.15 and 2.18 s; the lowest bar 0.127 -> 0.018 | The same |
+| The same wave, left; stick 0.3 s | Lasted, falls at 1.40 s | **The same as the ride above (measured).** From 1.0 s on the surfer leans less (27° against today's 31° to 38°), the push goes from 1.32 to 0.69 of the weight while today's rises to 1.72, the board turns back and the feet reach 0.13 m |
+| The same wave, right; stick 0.7 s | Lasted, falls at 1.40 s | None found beyond the feet at their limit from 1.2 s on, in both. The two rides are within 0.8° and 0.15 m/s until then; after it today's board goes on turning under the surfer (57° a second at 1.3 s) and this one doesn't (18°) |
+| The same wave, right; stick 1.0 s | Falls in both, at 2.15 and 2.18 s; the lowest bar 0.127 -> 0.018 | The same fall. The lowest bar is only its last value before it |
 
 These are 450 pairs. By the rule turned round, 116 of them are better.
 
@@ -112,12 +112,17 @@ The first three rows of this table are the five lost rides with the early stick.
 | R2 at once at 0.2 s: sea 2 wave 10 right, sea 3 wave 3 left. R2 at once at 0.3 s: sea 2 wave 10 right | Lasted, fall at 1.17, 1.42 and 1.22 s | **Measured:** R2's fold takes the push down to 0.60, 0.38 and 0.48 of the weight at 0.4 to 0.5 s, where today's is 1.15, 0.92 and 1.04. From 0.9 to 1.2 s on the feet are at their limit, 0.13 m, until the fall. **Inferred:** that the one brings on the other. The first law had less of a drop, and all three stay up with it |
 | R2 at once at 0.3 s: sea 3 wave 12 left | Lasted, falls at 1.70 s | Falls with the first law at the same moment. Today's surfer is close to it too: their bar is at 0.15 at 1.4 s |
 | R2 at 0.3 s over 0.2 s: sea 2 wave 10 left | Lasted, falls at 1.43 s | None found beyond the feet at their limit from 1.1 s on. Today's push drops as low (0.43 at 0.6 s), and today's surfer stays up |
-| Stick 1.0 s, R2 at 0.2 s over 0.2 s: sea 1 wave 9 left | Lasted, falls at 2.23 s | A wave on which three of today's four early pumps fall at the same moment (2.12 to 2.22 s) |
-| Stick 1.0 s, R2 at once at 0.2 and at 0.3 s: sea 2 wave 16 left | Falls 4.22 -> 3.82 s and 4.18 -> 3.83 s | Not opened. They fall in both |
-| Stick 1.0 s, R2 at 0.6 s over 0.2 s: sea 3 wave 3 left | Falls 4.67 -> 2.28 s | Not opened |
-| Five more, all on sea 3 waves 3 and 12 | The lowest bar is lower by more than 0.10; none of them is a ride lost | Not opened |
+| Stick 1.0 s, R2 at 0.2 s over 0.2 s: sea 1 wave 9 left | Lasted, falls at 2.23 s | None found beyond the feet at their limit from 2.1 s on, where today's surfer has them too. The two are within 0.5° until 2.1 s. It is a wave on which three of today's four early pumps fall at the same moment (2.12 to 2.22 s) |
+| Stick 1.0 s, R2 at once at 0.2 and at 0.3 s: sea 2 wave 16 left | Falls 4.22 -> 3.82 s and 4.18 -> 3.83 s | **The same fall, counted sooner (measured in both).** Both boards have lost the wave: 1.5 and 1.4 m/s at 3.8 s, the surfers 49° and 53° over with a third and a quarter of their weight on the feet. At 4.0 s today's lies at 70° with none, and is counted 0.2 s later |
+| Stick 1.0 s, R2 at 0.6 s over 0.2 s: sea 3 wave 3 left | Falls 4.67 -> 2.28 s | None found beyond the feet at their limit, which both reach at 2.0 s. The two are within 0.2° until 2.1 s. At 2.2 s they are 41° and 42° over; today's goes on to 52° and comes back from there |
+| Three on sea 3 in which only the bar is lower: wave 3 right (stick 1.0 s, R2 at 0.2 s over 0.2 s), wave 12 right (stick 1.0 s, R2 at once at 0.6 s), wave 3 right (stick 0.2 s, R2 at once at 0.6 s) | They fall in both, at 2.02 and 2.05 s, 1.75 and 1.82 s, 1.15 and 1.37 s | The same fall, a moment later. The lowest bar is only its last value before it |
+| Two on sea 3 in which only the bar is lower: wave 3 left and wave 12 left, stick 0.2 s, R2 at 0.2 s over 0.2 s | They last in both; the lowest bar 0.242 -> 0.136 and 0.142 -> 0.022 | **Measured:** as the stick is let go the surfer leans 2° to 3° further than today's, comes up through upright faster, and the bar dips for a tenth of a second at 1.4 to 1.5 s. At 1.6 s it is level with today's or within 0.07 of it |
 
 By the rule turned round, 63 of the 360 pairs are better.
+
+### The front pump's dip still reaches the body
+
+On flat water, Crouch held from the stand, one front pump at 0.3 s dips the body by 2.7 cm (today 3.0) and at 0.7 s by 3.0 cm (today 3.0). With Crouch from 0.2 s it is 1.5 cm at 0.3 s (today 2.9) and 3.0 cm at 0.7 s (today 3.0).
 
 ## The rule for R2, and why it isn't the brief's
 
@@ -153,6 +158,7 @@ evenly instead of dipping first. The knees are never sharper than today (67° bo
 ## What isn't settled
 
 - **R2 pressed at once in the first 0.3 s, with a turn begun at once.** That is what the two missed rows are. The orchestration has a cure for the legs' pace on its bench; if it holds it becomes order 13, a switch of its own.
+- **The press of the back foot and the front pump with L2 held at the stand.** They were ridden with L2 from 0.2 s, as the stability report presses it.
 - **How often the owner has L2 down as they stand up.** The gain without R2 hangs on it.
 - **How it feels.** The body no longer rises and folds again. Nobody has played it.
 - **One wave carries most of what is lost without R2:** sea 3 wave 3. Three seas are few for rides that are lost one at a time.
