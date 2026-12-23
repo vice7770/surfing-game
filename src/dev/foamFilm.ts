@@ -9,7 +9,7 @@
  * - `layers`: the steps (or `true`) at which each held moment is drawn again with one white off at a time.
  * Every camera draws the same held step, so the views and the layers show one moment. A row a step says the sea's time.
  */
-import { PerspectiveCamera } from 'three';
+import { Data3DTexture, PerspectiveCamera, RGFormat } from 'three';
 import { GPU_TIER_COMPONENTS } from '../game/PhysicalMode';
 import { physicalSettingsFor, type SwellSize } from '../game/SurfConditions';
 import { LocalSurfZone } from '../game/SurfZoneHost';
@@ -30,8 +30,8 @@ interface FoamShot {
   cams: Record<string, ShotCamera>;
   follow?: { z: number; step: number; speed: number };
   layers?: number[] | true;
-  /** With the foam engine on: each moment again as `plain` (no heads), `no-tone` (the water's own white left), `no-spray`, or `weak`, `strong` (its energy times `WEAK_STRONG`, spray off) and the same with `-spray`. */
-  also?: ('plain' | 'no-tone' | 'no-spray' | 'weak' | 'strong' | 'weak-spray' | 'strong-spray')[];
+  /** With the foam engine on: each moment again as `plain` (no heads), `no-tone` (the water's own white left), `no-spray`, `no-bits`, `no-grain` (the skin's own), or `weak`, `strong` (its energy times `WEAK_STRONG`, spray off) and the same with `-spray`. */
+  also?: ('plain' | 'no-tone' | 'no-spray' | 'no-bits' | 'no-grain' | 'weak' | 'strong' | 'weak-spray' | 'strong-spray')[];
   quality?: number;
 }
 
@@ -112,6 +112,15 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
           const seen = spray.visible;
           const energy = WEAK_STRONG[what.split('-')[0]];
           if (what === 'no-spray') await draw(what, () => { spray.visible = false; if (head) head.spray.visible = false; });
+          else if (head && what === 'no-bits') { await draw(what, () => { for (const { mesh } of head.coat) mesh.visible = false; }); for (const { mesh } of head.coat) mesh.visible = true; }
+          else if (head && what === 'no-grain') {
+            const flat = new Data3DTexture(new Uint8Array([128, 128]), 1, 1, 1);
+            Object.assign(flat, { format: RGFormat, needsUpdate: true });
+            const own = head.skinGrain.value;
+            await draw(what, () => { head.skinGrain.value = flat; });
+            head.skinGrain.value = own;
+            flat.dispose();
+          }
           else if (head && energy) await draw(what, () => { head.power = energy; if (!what.endsWith('spray')) spray.visible = head.spray.visible = false; });
           else if (head) await draw(what, () => { head.shown = what !== 'plain'; head.toning = what !== 'no-tone'; });
           spray.visible = seen;

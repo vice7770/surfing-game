@@ -47,8 +47,8 @@ export const FOAM_HEAD = {
   least: 0.12,
 } as const;
 
-/** Floats a piece: 5 controls of (crest z, foot ahead m, height m, burst 0…2), then (x, width m, 0, 0), (seed, since s, pace m/s, collapse 0…1). */
-export const HEAD_PIECE_STRIDE = 28;
+/** Floats a piece: 5 controls of (crest z, foot ahead m, height m, burst 0…2), then (x, width m, 0, 0), (seed, since s, pace m/s, collapse 0…1); then what each of the grain's two copies is fixed to, at the three middle controls: (crest z, foot, height, lives so far). */
+export const HEAD_PIECE_STRIDE = 52;
 
 /** A head's height, m, for the energy in its foam, J/m, on a wave `height` m high, `since` s after its landing. */
 export function headHeight(slow: number, fast: number, height: number, since = Infinity): number {
@@ -69,7 +69,10 @@ export function shoreShare(height: number): number {
 function heightOf(s: Float32Array, o: number): number {
   const stage = s[o + F.stage];
   if (stage === FOAM_STAGE.none || stage === FOAM_STAGE.formation || stage === FOAM_STAGE.lace || !(s[o + F.since] >= 0)) return 0;
-  return shoreShare(s[o + F.height]) * headHeight(s[o + F.body], s[o + F.fast], Math.max(0.5, s[o + F.height]), s[o + F.since]) * Math.min(1, Math.sqrt((s[o + F.since] + 1 / 60) / FOAM_HEAD.swell));
+  return heightFrom(s[o + F.height], s[o + F.body], s[o + F.fast], s[o + F.since]);
+}
+function heightFrom(wave: number, slow: number, fast: number, since: number): number {
+  return since >= 0 ? shoreShare(wave) * headHeight(slow, fast, Math.max(0.5, wave), since) * Math.min(1, Math.sqrt((since + 1 / 60) / FOAM_HEAD.swell)) : 0;
 }
 
 /** The written sections by column: `first[c]` … `first[c + 1]` are the rows of world column c + `from`. */
@@ -111,6 +114,7 @@ export function layHeadPieces(rows: SectionRows, out: Float32Array, keep?: (x: n
   const { sections: s, dx } = rows;
   const most = Math.floor(out.length / HEAD_PIECE_STRIDE);
   const line = new Float64Array(SPAN * 4);
+  const kept = [new Float64Array(SPAN * 3), new Float64Array(SPAN * 3)];
   let n = 0;
   /** One piece round world column `middle`, read outward from `row`, `off` columns away from it. */
   const piece = (row: number, middle: number, off: number) => {
@@ -127,6 +131,12 @@ export function layHeadPieces(rows: SectionRows, out: Float32Array, keep?: (x: n
       line[k + 2] = r >= 0 ? heightOf(s, q) : 0;
       line[k + 3] = r >= 0 ? Math.min(2, (s[q + F.burst] / FOAM_HEAD.hard) * Math.exp(-Math.max(0, s[q + F.since]) / 0.8)) : 0;
       tallest = Math.max(tallest, line[k + 2]);
+      kept.forEach((held, copy) => {
+        const h = q + (copy ? F.held1 : F.held0);
+        held[at * 3] = r >= 0 ? s[h] : held[from * 3];
+        held[at * 3 + 1] = r >= 0 ? Math.max(1, s[h + 1]) : held[from * 3 + 1];
+        held[at * 3 + 2] = r >= 0 && line[k + 2] > 0 ? heightFrom(s[h + 2], s[h + 3], s[h + 4], s[h + 5]) : 0;
+      });
     };
     put(REACH + off, row, REACH + off);
     for (const side of [-1, 1]) {
@@ -143,6 +153,13 @@ export function layHeadPieces(rows: SectionRows, out: Float32Array, keep?: (x: n
       // Smoothed over its neighbours, so the outline has no corner at a column (and the head's end tapers).
       for (let q = 0; q < 4; q += 1) out[p + 4 * c + q] = 0.25 * line[c * 4 + q] + 0.5 * line[(c + 1) * 4 + q] + 0.25 * line[(c + 2) * 4 + q];
     }
+    kept.forEach((held, copy) => {
+      for (let c = 0; c < 3; c += 1) {
+        const a = p + 28 + 4 * (3 * copy + c);
+        for (let q = 0; q < 3; q += 1) out[a + q] = 0.25 * held[(c + 1) * 3 + q] + 0.5 * held[(c + 2) * 3 + q] + 0.25 * held[(c + 3) * 3 + q];
+        out[a + 3] = s[o + F.lives] + 0.5 * copy;
+      }
+    });
     out[p + 20] = x;
     out[p + 21] = FOAM_HEAD.width * dx;
     out[p + 22] = 0;

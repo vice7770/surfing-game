@@ -68,13 +68,21 @@ export const FOAM_HEAD_LOOK = {
    */
   grain: [0.48, 1.37, 0.71, 0.19] as const,
   stains: [0.075, 0.045] as const,
-  specks: 0.48,
+  specks: 0.5,
   /** A dark speck shows the water's own hue (P). */
   hue: [0.8, 1.03, 1.08] as const,
   /** Within this many m of the eye its torn edges are drawn by themselves, over what lies behind them. */
   edges: 22,
-  /** How fast its lumps pass over it beside its run (P). */
-  creep: 0.3,
+  /**
+   * Its grain is carried by the skin: two copies, half a life apart (`FOAM_SECTIONS.life`) and faded so that each starts again
+   * unseen. How far the water falls ahead of the crest, m a m,
+   * for the place the grain is read at (P): the shape's own upright, or a steep face draws every speck out.
+   */
+  carried: 0.4,
+  /** Where the skin is drawn out to this many times a copy's own length and more, the grain that stands in the crest's frame takes over: whole at the second. */
+  drawnOut: [1.7, 3.2] as const,
+  /** How fast that one, the tears and the wet patches pass over the skin beside its run (P): more, and they boil. */
+  creep: 0.04,
   /** The thin foam it pushes ahead of its foot, m, least and most, and how much more at a landing (P): a hem, no carpet (order 2c). */
   spread: [0.05, 0.25, 0.1] as const,
   /** Its front ends in torn foam this high over the water, m, and so far its grain tears it (P). */
@@ -161,8 +169,28 @@ attribute vec4 fhState;
 varying vec3 vFhWorld;
 varying vec4 vFhFace; // along, ahead of the crest and over the water, less what its skin has passed on (m), height (m)
 varying vec2 vFhToe; // how far toward its foot, 0 … 1 and over; how fast its height falls away along the crest, m a m
+varying vec4 vFhCopyA; // where a copy of its grain is read (3), how much of it shows
+varying vec4 vFhCopyB;
 varying vec4 vFhLit;  // open, how far ahead of where it comes up out of the wake (m), over the water (m); 0 the head, 1 … 2 the thin foam ahead of it, 3 … 4 the torn foam behind
 vec4 fhControl( int n ) { return n <= 0 ? fhC0 : n == 1 ? fhC1 : n == 2 ? fhC2 : n == 3 ? fhC3 : fhC4; }
+// How long the step round the section to the next point of the form is there, m, near enough.
+float fhStep( vec2 uv, float foot, float tall ) {
+  vec2 next = vec2( 1.0 / fhForm.y, 0.0 );
+  vec2 off = texture( fhPlace, uv + next ).yz - texture( fhPlace, uv - next ).yz;
+  return length( off * vec2( foot, tall ) );
+}
+vec4 fhCopy( vec4 held, float run, vec2 uv0, vec2 uv1, float between, float x, float aside, float now ) {
+  float age = fract( held.w );
+  float then = held.x;
+  float tall = held.z * mix( ${f(L.heights[0])}, ${f(L.heights[1])}, fhSmooth( vec2( x / ${f(L.heights[2])}, then / ${f(L.heights[3])} + 23.5 ) ) );
+  float foot = held.y * mix( ${f(L.feet[0])}, ${f(L.feet[1])}, fhSmooth( vec2( x / ${f(L.feet[2])}, then / ${f(L.feet[3])} + 41.5 ) ) );
+  vec2 back = vec2( 0.0, ( then - run ) / ( fhForm.w * fhForm.z ) );
+  vec3 at = mix( texture( fhPlace, uv0 + back ), texture( fhPlace, uv1 + back ), between ).xyz;
+  float ahead = at.y * foot + ${f(L.lean)} * at.z * tall * smoothstep( 0.2, 0.9, at.y );
+  float other = floor( held.w );
+  float drawn = now / max( 0.004, fhStep( uv0 + back, foot, tall ) );
+  return vec4( x + aside + 3.7 * other, then + ahead + 1.9 * other, ${f(L.carried)} * ahead - at.z * tall, sin( 3.14159265 * age ) * ( 1.0 - smoothstep( ${f(L.drawnOut[0])}, ${f(L.drawnOut[1])}, drawn ) ) );
+}
 `;
 
 /**
@@ -183,7 +211,9 @@ float fhBend = mix( fhQ.x - fhControl( fhI - 1 ).x, fhControl( fhI + 2 ).x - fhP
 vec2 fhWarp = vec2( fhSmooth( vec2( fhX / ${f(L.widths[1])}, 3.5 ) ), fhSmooth( vec2( ( fhX + 0.05 ) / ${f(L.widths[1])}, 3.5 ) ) );
 float fhDraw = 1.0 + ( fhWarp.y - fhWarp.x ) * ${f(L.widths[0] * 20)};
 float fhColumns = fhForm.x;
-float fhU = mod( ( fhX + ${f(L.widths[0])} * fhWarp.x + ${f(L.drift)} * waterTime ) * fhColumns / fhSize.w, fhColumns );
+// By when the crest came here and not by the clock: while it rolls its form keeps its place, and the next wave shows another stretch.
+float fhShift = ${f(L.drift)} * ( waterTime - fhHere.x / 6.35 );
+float fhU = mod( ( fhX + ${f(L.widths[0])} * fhWarp.x + fhShift ) * fhColumns / fhSize.w, fhColumns );
 float fhU0 = floor( fhU );
 float fhTurned = ( fhThen + ${f(L.turns[0])} * ( fhSmooth( vec2( fhX / ${f(L.turns[1])}, 11.5 ) ) + 0.5 * fhSmooth( vec2( fhX / ${f(L.turns[1] / 2.3)}, 17.5 ) ) ) ) / fhForm.w;
 float fhRow = ( fhTurned + 0.5 ) / fhForm.z;
@@ -244,9 +274,17 @@ fhN.x -= fhN.y * ( fhWater.y );
 fhN.z -= fhN.y * fhWater.z;
 vec3 objectNormal = normalize( fhN );
 vFhFace = fhFlat.x > 0.0 ? vec4( fhX, fhZ, 0.0, fhTall ) : vec4( fhX, fhZ - fhHere.x - fhPassed, - fhUp - fhWater.x - fhPassed, fhTall );
+${coat ? '' : `
+{
+  // Each copy is read where this point of the skin stands half way through the copy's life, so it is stretched least.
+  float fhNow = fhStep( fhUv0, fhFoot, fhTall );
+  vFhCopyA = fhCopy( mix( fhI < 2 ? fhA1 : fhA2, fhI < 2 ? fhA2 : fhA3, fhG - float( fhI ) ), fhThen, fhUv0, fhUv1, fhU - fhU0, fhX, 0.0, fhNow );
+  vFhCopyB = fhCopy( mix( fhI < 2 ? fhB1 : fhB2, fhI < 2 ? fhB2 : fhB3, fhG - float( fhI ) ), fhThen, fhUv0, fhUv1, fhU - fhU0, fhX, 5.3, fhNow );
+  if ( fhFlat.x > 0.0 ) { vFhCopyA.w = 0.0; vFhCopyB.w = 0.0; } // the thin foam lies on the water
+}`}
 if ( fhFlat.x == 0.0 ) {
   // The largest lumps of its skin stand out of the mesh.
-  fhPosition += objectNormal * ( fhDomes( vFhFace.xyz / ${f(L.lumps[0])} ).w - 0.55 ) * ${f(L.stand[0])} * smoothstep( 0.05, 0.6, fhTall );
+  fhPosition += objectNormal * ( ${coat ? `fhDomes( vFhFace.xyz / ${f(L.lumps[0])} ).w` : `( vFhCopyA.w * vFhCopyA.w * fhDomes( vFhCopyA.xyz / ${f(L.lumps[0])} ).w + vFhCopyB.w * vFhCopyB.w * fhDomes( vFhCopyB.xyz / ${f(L.lumps[0])} ).w )`} - 0.55 ) * ${f(L.stand[0])} * smoothstep( 0.05, 0.6, fhTall );
 }
 vFhWorld = fhPosition;
 vFhToe = vec2( fhOut, abs( fhQ.z - fhP.z ) * 2.0 / fhPiece.y );
@@ -262,6 +300,8 @@ uniform vec3 waterSunRadiance;
 varying vec3 vFhWorld;
 varying vec4 vFhFace;
 varying vec2 vFhToe;
+varying vec4 vFhCopyA;
+varying vec4 vFhCopyB;
 varying vec4 vFhLit;
 uniform highp sampler3D fhGrainMap;
 // The round lumps of its skin: how their height falls away, as far as the light sees it (m a m), and its grain: light and
@@ -270,27 +310,49 @@ float fhLow = 1.0;
 float fhSpeck = 0.0;
 float fhGlint = 0.0;
 float fhEven = 0.0; // the grain by itself, round 0
-vec4 fhLumps( vec3 p, float dot_ ) {
-  vec2 seen = 1.0 - smoothstep( vec2( 0.14 ), vec2( 0.45 ), dot_ / vec2( ${L.lumps.slice(0, 2).map(f).join(', ')} ) );
-  float rough = fhRough( p );
-  vec4 a = seen.x > 0.0 ? fhDomes( p / ${f(L.lumps[0])} ) : vec4( 0.0, 0.0, 0.0, 0.6 );
-  vec4 b = seen.y > 0.0 ? fhDomes( p / ${f(L.lumps[1])} + 31.7 ) : vec4( 0.0, 0.0, 0.0, 0.6 );
-  vec3 slope = ${f(L.form)} * ( seen.x * ${f(+(L.stand[0] / L.lumps[0]).toFixed(4))} * a.xyz + seen.y * rough * ${f(+(L.stand[1] / L.lumps[1]).toFixed(4))} * b.xyz );
-  // Between the large lumps it is a little darker, softly.
-  fhLow = 1.0 - ${f(L.low)} * ( seen.x * smoothstep( 0.75, 0.2, a.w ) + seen.y * rough * smoothstep( 0.75, 0.15, b.w ) );
+// The same grain where it stands in the crest's frame: for what is drawn out, and for the tears of the front.
+vec4 fhGrainStill( vec3 p, float dot_ ) {
+  vec3 q = FH_TURN * p;
+  vec3 lod = max( vec3( 0.0 ), log2( dot_ * 64.0 / vec3( ${L.grain.slice(0, 3).map(f).join(', ')} ) ) - 0.6 );
+  vec2 fine = textureLod( fhGrainMap, p / ${f(L.grain[0])}, lod.x ).rg;
+  float wide = textureLod( fhGrainMap, q / ${f(L.grain[1])} + 0.37, lod.y ).r;
+  float spots = textureLod( fhGrainMap, ( FH_TURN * q ) / ${f(L.grain[2])} + 0.71, lod.z ).g;
+  return vec4( fine.r - 0.5, wide - 0.5, 0.7 * ( 2.0 * spots - 1.0 ) + 0.55 * ( 2.0 * fine.g - 1.0 ), 0.0 );
+}
+vec4 fhGrainAt( vec3 p, float dot_ ) {
   vec3 q = FH_TURN * p;
   vec2 fine = texture( fhGrainMap, p / ${f(L.grain[0])}, -0.6 ).rg;
   float wide = texture( fhGrainMap, q / ${f(L.grain[1])} + 0.37, -0.6 ).r;
   float spots = texture( fhGrainMap, ( FH_TURN * q ) / ${f(L.grain[2])} + 0.71, -0.6 ).g;
-  fhEven = 0.6 * ( fine.r - 0.5 ) + 0.55 * ( wide - 0.5 );
-  float broken = mix( 0.6, 1.25, rough );
   // Close by a finer layer, or the specks stand there blurred.
   float close = 1.0 - smoothstep( 0.006, 0.014, dot_ );
   float crumbs = close > 0.0 ? close * ( textureLod( fhGrainMap, q / ${f(L.grain[3])} + 0.13, max( 0.0, log2( dot_ * ${f(+(64 / L.grain[3]).toFixed(1))} ) ) ).g * 2.0 - 1.0 ) : 0.0;
-  spots = ( 0.7 * ( 2.0 * spots - 1.0 ) + 0.55 * ( 2.0 * fine.g - 1.0 ) + 0.5 * crumbs ) * broken;
+  return vec4( fine.r - 0.5, wide - 0.5, 0.7 * ( 2.0 * spots - 1.0 ) + 0.55 * ( 2.0 * fine.g - 1.0 ) + 0.5 * crumbs, 0.0 );
+}
+vec4 fhLumps( vec3 p, float dot_ ) {
+  vec2 seen = 1.0 - smoothstep( vec2( 0.14 ), vec2( 0.45 ), dot_ / vec2( ${L.lumps.slice(0, 2).map(f).join(', ')} ) );
+  float rough = fhRough( p );
+  // Its lumps are carried as its grain is.
+  float partA = vFhCopyA.w * vFhCopyA.w / max( 0.01, vFhCopyA.w * vFhCopyA.w + vFhCopyB.w * vFhCopyB.w );
+  vec4 a = seen.x > 0.0 ? mix( fhDomes( vFhCopyB.xyz / ${f(L.lumps[0])} ), fhDomes( vFhCopyA.xyz / ${f(L.lumps[0])} ), partA ) : vec4( 0.0, 0.0, 0.0, 0.6 );
+  vec4 b = seen.y > 0.0 ? mix( fhDomes( vFhCopyB.xyz / ${f(L.lumps[1])} + 31.7 ), fhDomes( vFhCopyA.xyz / ${f(L.lumps[1])} + 31.7 ), partA ) : vec4( 0.0, 0.0, 0.0, 0.6 );
+  vec3 slope = ${f(L.form)} * ( seen.x * ${f(+(L.stand[0] / L.lumps[0]).toFixed(4))} * a.xyz + seen.y * rough * ${f(+(L.stand[1] / L.lumps[1]).toFixed(4))} * b.xyz );
+  // Between the large lumps it is a little darker, softly.
+  fhLow = 1.0 - ${f(L.low)} * ( seen.x * smoothstep( 0.75, 0.2, a.w ) + seen.y * rough * smoothstep( 0.75, 0.15, b.w ) );
+  // Copies that share no pattern: weighed so, together they are as rough as one, whatever their ages.
+  float still = sqrt( max( 0.0, 1.0 - vFhCopyA.w * vFhCopyA.w - vFhCopyB.w * vFhCopyB.w ) );
+  still *= smoothstep( 0.2, 0.45, still );
+  float hem = smoothstep( 0.45, 0.6, vFhToe.x );
+  float both = 1.0 / sqrt( vFhCopyA.w * vFhCopyA.w + vFhCopyB.w * vFhCopyB.w + still * still );
+  vec4 plain = still > 0.0 || hem > 0.0 ? fhGrainStill( p, dot_ ) : vec4( 0.0 );
+  // Fine, wide, its specks and the close ones; round 0.
+  vec4 grain = both * ( vFhCopyA.w * fhGrainAt( vFhCopyA.xyz, dot_ ) + vFhCopyB.w * fhGrainAt( vFhCopyB.xyz, dot_ ) + still * plain );
+  fhEven = mix( 0.6 * grain.x + 0.55 * grain.y, 0.6 * plain.x + 0.55 * plain.y, hem );
+  float broken = mix( 0.6, 1.25, rough );
+  float spots = grain.z * broken;
   fhSpeck = clamp( - spots, 0.0, 1.0 );
   fhGlint = clamp( 1.6 * spots - 0.4, 0.0, 1.0 );
-  float light = 1.0 + 6.4 * ( ${f(L.stains[0])} * ( fine.r - 0.5 ) + ${f(L.stains[1])} * ( wide - 0.5 ) ) + ${f(L.specks)} * clamp( spots, -1.0, 1.0 );
+  float light = 1.0 + 6.4 * ( ${f(L.stains[0])} * grain.x + ${f(L.stains[1])} * grain.y ) + ${f(L.specks)} * clamp( spots, -1.0, 1.0 );
   return vec4( slope, max( 0.0, light ) );
 }
 // Torn, not cut: tongues drawn out down the face at three widths, holes and crumbs in them; 0 … 1, a half on the whole.
@@ -338,7 +400,7 @@ if ( vFhLit.w > 2.5 ) {
   // The open end breaks off at every height somewhere else: one line from top to bottom reads as a wall.
   float fhEnd = smoothstep( 0.25, 0.8, vFhToe.y ) * ( 0.65 * fhSmooth( mat2( 0.8, 0.6, -0.6, 0.8 ) * vFhFace.yz / 0.42 + 31.9 ) + 0.35 * fhSmooth( mat2( 0.6, -0.8, 0.8, 0.6 ) * vFhFace.yz / 0.17 + 87.3 ) );
   float fhWhole = smoothstep( 0.0, 0.45, min( max( vFhLit.y / 0.9, 2.2 * vFhLit.z ), 0.65 * vFhFace.w - 0.07 - 1.1 * fhEnd ) );
-  float fhFine = 0.6 * fhSmooth( vFhFace.xy / 0.13 + 19.1 ) + 0.4 * fhSmooth( vec2( vFhFace.x + 0.4 * vFhFace.y, vFhFace.z ) / 0.05 + 3.7 );
+  float fhFine = 0.5 + 1.4 * fhEven;
   float fhTear = 0.32 * fhSmooth( vFhFace.xy / 1.1 + 8.9 ) + 0.33 * fhSmooth( vFhFace.xy / 0.45 + 5.3 ) + 0.35 * fhFine;
   // Where its height has run out nothing of it is left, whatever the tears say, or the mesh's own end shows as a straight cut.
   float fhStays = fhTear - 0.6 + 1.1 * fhWhole - 0.6 * ( 1.0 - smoothstep( 0.02, 0.35, vFhFace.w ) );
@@ -422,6 +484,10 @@ export const FOAM_COAT = {
   /** How high they are thrown falls by e every so many m, and at most so many times that (P). */
   stand: 0.085,
   most: 4,
+  /** A tuft lasts this many times longer than a single bit (P): about 0.45 s. */
+  last: 1.5,
+  /** On its face a tuft and a single bit go with the skin, thrown only so much of their way (P); at the crown, the foot and the crest's open end they fly free. */
+  heavy: [0.15, 0.35] as const,
   /** Bits a clump, the share in clumps, a clump's half width, least and most, m, and how long it lasts, s (P). */
   clump: [18, 0.7, 0.05, 0.2, 0.6] as const,
 } as const;
@@ -433,10 +499,10 @@ uniform float fhTufts; // the share of them that are tufts
 uniform vec4 fhScreen; // the picture drawn into: its height, points, is w
 varying vec4 vFhBit; // its way on the screen (2), its form, how opaque
 varying vec4 vFhTuft; // half its length and its width, m; 1 a tuft, 0 a single bit; how far on its way
-// How open the baked skin lies there now, near enough: one point of the form, without the crest's own wander.
-float fhOpenAt( vec2 put ) {
-  float u = mod( ( fhPiece.x + ( put.x - 0.5 ) * fhPiece.y + ${f(L.drift)} * waterTime ) * fhForm.x / fhSize.w, fhForm.x );
-  return texture( fhLight, vec2( ( floor( put.y * ( fhForm.y - 1.0 ) ) * fhForm.x + floor( u ) + 0.5 ) / ( fhForm.x * fhForm.y ), ( fhControl( 2 ).x / fhForm.w + 0.5 ) / fhForm.z ) ).w;
+// How open the baked skin lay there 'ago' s before, near enough: one point of the form, without the crest's own wander.
+float fhOpenAt( vec2 put, float ago ) {
+  float u = mod( ( fhPiece.x + ( put.x - 0.5 ) * fhPiece.y + ${f(L.drift)} * ( waterTime - fhControl( 2 ).x / 6.35 ) ) * fhForm.x / fhSize.w, fhForm.x );
+  return texture( fhLight, vec2( ( floor( put.y * ( fhForm.y - 1.0 ) ) * fhForm.x + floor( u ) + 0.5 ) / ( fhForm.x * fhForm.y ), ( ( fhControl( 2 ).x - fhState.z * ago ) / fhForm.w + 0.5 ) / fhForm.z ) ).w;
 }
 `;
 const coatVertex = /* glsl */ `
@@ -444,7 +510,8 @@ float fhNth = position.z;
 float fhSeed = floor( fhState.x * 60000.0 );
 vec3 fhA = fhHash3( vec3( fhNth, 7.0, fhSeed ) );
 float fhHigh0 = ${f(C.stand)} * min( ${f(C.most)}, - log( max( 0.001, fhA.x ) ) );
-float fhLife = 1.7 * sqrt( 2.0 * fhHigh0 / 9.81 ) + 0.07;
+float fhIsTuft = step( fract( 53.0 * fhA.z ), fhTufts );
+float fhLife = ( 1.7 * sqrt( 2.0 * fhHigh0 / 9.81 ) + 0.07 ) * mix( 1.0, ${f(C.last)}, fhIsTuft );
 float fhBeat = waterTime / fhLife + 31.0 * fhA.z;
 float fhTurnNo = mod( floor( fhBeat ), 8192.0 );
 float fhT = fract( fhBeat ) * fhLife;
@@ -458,7 +525,7 @@ vec2 fhPut = fhA.y < ${f(C.clump[1])} ? vec2( fract( fhK.x + ( fhB.x + fhD.x - 1
 // Up to half as many again in the hollows: of two places every other clump takes the one that lies deeper.
 if ( fhK.z > 0.5 ) {
   vec2 fhElse = vec2( fract( fhPut.x + 0.37 ), fract( fhPut.y + 0.29 ) );
-  if ( fhOpenAt( fhElse ) < fhOpenAt( fhPut ) ) fhPut = fhElse;
+  if ( fhOpenAt( fhElse, fhT ) < fhOpenAt( fhPut, fhT ) ) fhPut = fhElse;
 }
 float fhRound = clamp( fhPut.y, 0.0, 0.999 ) * ( fhForm.y - 1.0 );
 float fhBetween = fract( fhRound );
@@ -467,15 +534,21 @@ float fhAgo = fhState.z * fhT;
 `;
 /** After the skin's point and normal: the flight. */
 const coatFlight = /* glsl */ `
-float fhForce = smoothstep( -0.1, 0.6, fhTall ) * mix( 0.6, 1.25, fhK.z ) * ( 1.0 + 0.3 * min( 1.0, fhHere.w ) );
+float fhOpenEnd = clamp( abs( fhQ.z - fhP.z ) / ( 0.25 * fhPiece.y ), 0.0, 1.0 ) * ( 1.0 - smoothstep( 0.3, 0.9, fhTall ) );
+float fhLoose = max( max( smoothstep( 0.35, 0.65, fhHigh ) * smoothstep( -0.1, 0.3, objectNormal.y ), smoothstep( 0.75, 1.0, fhOut ) ), fhOpenEnd );
+float fhHeavy = mix( mix( ${f(C.heavy[1])}, ${f(C.heavy[0])}, fhIsTuft ), 1.0, fhLoose );
+float fhForce = fhHeavy * smoothstep( -0.1, 0.6, fhTall ) * mix( 0.6, 1.25, fhK.z ) * ( 1.0 + 0.3 * min( 1.0, fhHere.w ) );
 float fhHollow = 1.0 - smoothstep( 0.35, 0.8, fhNorm.w );
 // Out of a hollow it falls; low at the front it is thrown ahead of the foot; at the crest's open end out past it.
 vec3 fhAim = objectNormal + mix( vec3( 0.0, 0.6, 0.15 ), vec3( 0.0, - 0.9, 0.2 ), fhHollow ) + 1.2 * ( vec3( fhD.y, fhD.z, fhB.z ) - 0.5 );
 fhAim.z += 1.3 * smoothstep( 0.7, 1.0, fhOut ) * ( 1.0 - smoothstep( 0.1, 0.5, fhUp ) );
 fhAim.x -= 1.4 * clamp( ( fhQ.z - fhP.z ) / ( 0.25 * fhPiece.y ), -1.0, 1.0 ) * ( 1.0 - smoothstep( 0.3, 0.9, fhTall ) );
 vec3 fhGo = normalize( fhAim ) * sqrt( 19.62 * fhHigh0 ) * fhForce;
-fhPosition += fhGo * fhT - vec3( 0.0, 4.905 * fhT * fhT, 0.0 );
-fhGo.y -= 9.81 * fhT;
+// A tuft is mostly air: it rises as high as a bit and takes longer over it.
+float fhSlow = mix( 1.0, ${f(+(1 / C.last).toFixed(3))}, fhIsTuft );
+fhGo *= fhSlow;
+fhPosition += fhGo * fhT - vec3( 0.0, 4.905 * fhT * fhT * fhSlow * fhSlow * fhHeavy, 0.0 );
+fhGo.y -= 9.81 * fhT * fhSlow * fhSlow * fhHeavy;
 // Off the skin it comes out of the skin's own shade: a grey bit before lit foam is dirt.
 float fhFree = mix( 0.6, 0.25, fhHollow ) * smoothstep( 0.0, 0.1, fhT );
 objectNormal = normalize( mix( objectNormal, vec3( 0.0, 1.0, 0.0 ), 0.5 * fhFree ) );
@@ -490,17 +563,19 @@ const coatProject = /* glsl */ `#include <project_vertex>
 {
   float fhFar_ = - mvPosition.z;
   float fhLeast = fhFar_ * 0.0008;
-  float fhIsTuft = step( fract( 53.0 * fhA.z ), fhTufts );
   float fhGone_ = fhT / fhLife * smoothstep( 0.03, 0.2, fhHigh0 );
+  // It grows out of the skin and sinks back into it: none is there, or gone, from one picture to the next.
+  float fhOwn = smoothstep( 0.0, 0.05, fhT ) * smoothstep( 0.0, 0.06, fhLife - fhT );
   float fhHalf = 0.5 * fhCoat.z * ( fhIsTuft > 0.5 ? mix( ${f(C.tuft[0])}, ${f(C.tuft[1])}, fhD.x * fhD.x ) * ( 0.5 + 0.5 * fhForce ) * ( 1.0 - 0.6 * fhGone_ ) : mix( ${f(C.size[0])}, ${f(C.size[1])}, fhD.x * fhD.x ) * ( 1.0 - 0.6 * fhGone_ ) );
   vec2 fhWay = ( viewMatrix * vec4( fhGo, 0.0 ) ).xy;
-  float fhDrawn_ = 0.5 * min( 0.06, length( fhWay ) / 60.0 );
-  vec2 fhAlong = fhWay / max( 1e-4, length( fhWay ) );
+  // A tuft keeps its turn from its birth to its end; a single bit is a streak along its way.
+  float fhDrawn_ = 0.5 * min( 0.06, length( fhWay ) / 60.0 ) * ( 1.0 - fhIsTuft );
+  vec2 fhAlong = fhIsTuft > 0.5 ? vec2( cos( 6.2832 * fhB.x ), sin( 6.2832 * fhB.x ) ) : fhWay / max( 1e-4, length( fhWay ) );
   float fhIn = smoothstep( fhCoat.x - 1.5, fhCoat.x + 1.5, fhFar_ ) * ( 1.0 - smoothstep( fhCoat.y - 1.5, fhCoat.y + 1.5, fhFar_ ) );
   float fhShow = fhKept * step( fract( 29.0 * fhA.z ), fhIn ) * step( 0.1, fhFar_ );
   float fhR_ = max( fhHalf, fhLeast );
   float fhFull = min( 1.0, fhHalf / fhLeast );
-  vFhBit = vec4( fhAlong, fhB.z, fhCoat.w * fhFull * fhFull * ( 1.0 - 0.5 * fhGone_ * ( 1.0 - fhIsTuft ) ) );
+  vFhBit = vec4( fhAlong, fhB.z, fhCoat.w * fhFull * fhFull * fhOwn * ( 1.0 - 0.5 * fhGone_ * ( 1.0 - fhIsTuft ) ) );
   vFhTuft = vec4( fhR_ + fhDrawn_, fhR_, fhIsTuft, fhGone_ );
   gl_Position = fhShow > 0.5 ? projectionMatrix * mvPosition : vec4( 2.0, 2.0, 2.0, 1.0 );
   gl_PointSize = vFhTuft.x * projectionMatrix[ 1 ][ 1 ] / fhFar_ * fhScreen.w;
@@ -661,6 +736,8 @@ function headGeometry(info: { columns: number; around: number; wide: number }, s
 }
 
 const PIECE_FIELDS = ['fhC0', 'fhC1', 'fhC2', 'fhC3', 'fhC4', 'fhPiece', 'fhState'];
+/** What the skin's grain is fixed to: the bits and the spray have none. */
+const HELD_FIELDS = ['fhA1', 'fhA2', 'fhA3', 'fhB1', 'fhB2', 'fhB3'];
 /** `count` sprites a piece: a corner's place and, as z, the sprite's number. */
 function spriteGeometry(count: number, pieces: InstancedInterleavedBuffer): InstancedBufferGeometry {
   const geometry = new InstancedBufferGeometry();
@@ -700,6 +777,8 @@ export class FoamHeadMesh {
   toning = true;
   /** The energy in every section's foam times this: the capture tool's weak and strong pictures of one moment. */
   power = 1;
+  /** The grain the skin reads, apart from the bits': the capture tool draws the bits over a skin without any. */
+  readonly skinGrain: { value: Texture };
   /** The torn bits all over the skin, a set a distance. */
   readonly coat: { mesh: Points<InstancedBufferGeometry, MeshStandardMaterial>; buffer: InstancedInterleavedBuffer; set: (typeof FOAM_COAT.sets)[number] }[];
   /** The torn edges of the pieces near the eye. */
@@ -722,14 +801,15 @@ export class FoamHeadMesh {
     // hide the head behind them and the water would show there as dark cracks and rims. The coat is lit by the same code.
     type Coat = (typeof FOAM_COAT.sets)[number];
     const screen = new Vector4(0, 0, 1280, 720);
+    this.skinGrain = { value: asset.grain };
     const skin = (depthWrite: boolean, coat?: Coat, edges = false) => {
       const made = new MeshStandardMaterial({ color: '#ffffff', roughness: 0.92, metalness: 0, side: DoubleSide, transparent: true, forceSinglePass: true, depthWrite });
       const set = !coat ? { fhEdges: { value: edges ? 1 : 0 } } : { fhCoat: { value: [coat.from, coat.to, coat.wide, coat.opacity] }, fhTufts: { value: coat.tufts }, fhScreen: { value: screen } };
       const moved = pocketLook.on ? '\ntransformed.z += pocketShift( vec2( fhX, fhZ ) ).x;' : '';
       made.onBeforeCompile = (shader) => {
-        Object.assign(shader.uniforms, uniforms, own, set);
+        Object.assign(shader.uniforms, uniforms, own, coat ? undefined : { fhGrainMap: this.skinGrain }, set);
         shader.vertexShader = shader.vertexShader
-          .replace('#include <common>', `#include <common>\n${headVertexPars}${coat ? coatVertexPars : ''}${pocketLook.on ? pocketPars : ''}`)
+          .replace('#include <common>', `#include <common>\n${headVertexPars}${coat ? coatVertexPars : HELD_FIELDS.map((name) => `attribute vec4 ${name};\n`).join('')}${pocketLook.on ? pocketPars : ''}`)
           .replace('#include <beginnormal_vertex>', coat ? `${coatVertex}${headVertex(true)}` : `vec3 fhPos = position;\nfloat fhAgo = 0.0;\n${headVertex(false)}`)
           .replace('#include <begin_vertex>', `${coat ? coatFlight : ''}vec3 transformed = fhPosition;${moved}`);
         if (coat) shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', coatProject);
@@ -745,7 +825,7 @@ export class FoamHeadMesh {
         }
       };
       keepCompiledUniforms(made);
-      made.customProgramCacheKey = () => `breakline-foam-${coat ? 'coat' : 'head'}${hazeLandKey(hazeLandRoute('front', 'rich'))}${pocketProgramKey()}`;
+      made.customProgramCacheKey = () => `breakline-foam2-${coat ? 'coat' : 'head'}${hazeLandKey(hazeLandRoute('front', 'rich'))}${pocketProgramKey()}`;
       onHazeLandChange(() => { made.needsUpdate = true; });
       return made;
     };
@@ -755,7 +835,7 @@ export class FoamHeadMesh {
       const geometry = headGeometry(info, step);
       const buffer = new InstancedInterleavedBuffer(new Float32Array(FOAM_HEAD_LOOK.capacity * HEAD_PIECE_STRIDE), HEAD_PIECE_STRIDE);
       buffer.setUsage(DynamicDrawUsage);
-      PIECE_FIELDS.forEach((name, n) => geometry.setAttribute(name, new InterleavedBufferAttribute(buffer, 4, 4 * n)));
+      [...PIECE_FIELDS, ...HELD_FIELDS].forEach((name, n) => geometry.setAttribute(name, new InterleavedBufferAttribute(buffer, 4, 4 * n)));
       this.buffers.push(buffer);
       const mesh = new Mesh(geometry, material);
       mesh.frustumCulled = false;
@@ -794,7 +874,7 @@ export class FoamHeadMesh {
     for (const name of ['position', 'normal']) near.setAttribute(name, this.mesh.geometry.getAttribute(name));
     near.setIndex(this.mesh.geometry.index);
     near.setDrawRange(0, this.mesh.geometry.drawRange.count);
-    PIECE_FIELDS.forEach((name, n) => near.setAttribute(name, new InterleavedBufferAttribute(edgeBuffer, 4, 4 * n)));
+    [...PIECE_FIELDS, ...HELD_FIELDS].forEach((name, n) => near.setAttribute(name, new InterleavedBufferAttribute(edgeBuffer, 4, 4 * n)));
     near.instanceCount = 0;
     this.edges = { mesh: new Mesh(near, skin(false, undefined, true)), buffer: edgeBuffer };
     this.edges.mesh.frustumCulled = false;
@@ -838,7 +918,7 @@ diffuseColor.rgb = vec3( max( waterFoamColor.r, max( waterFoamColor.g, waterFoam
 diffuseColor.a = vFhDrop.z > 2.5 ? 0.17 * ( 1.0 - fhAway * fhAway ) * ( 1.0 - fhAway * fhAway ) * smoothstep( 0.0, 0.4, vFhDrop.w ) : 0.92 * smoothstep( 1.0, 0.4, fhAway ) * vFhDrop.w;`);
     };
     keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-foam-spray${pocketProgramKey()}`;
+    material.customProgramCacheKey = () => `breakline-foam2-spray${pocketProgramKey()}`;
     const mesh = new Mesh(geometry, material);
     mesh.frustumCulled = false;
     mesh.renderOrder = -0.3;

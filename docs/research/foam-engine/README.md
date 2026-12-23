@@ -166,7 +166,7 @@ The same measure at 8 m (the boxes are the same; the outline has moved in them):
 - The landing reads well: bits come down first, foam patches open among them, and in about a tenth of a second they close into one mass.
 - No picture changes from the last by more than 1.09 times the usual at 8 m (step 249, that landing) and 1.03 from the ride's view
   (today's foam 1.02 and 1.02).
-- **The grain boils.** A patch of 24 by 24 points followed from one picture to the next (`tools/follow.py`, steps 284 to 304) is alike to
+- **The grain boils** (mended by change 4). A patch of 24 by 24 points followed from one picture to the next (steps 284 to 304, the tool's first form) is alike to
   0.36 at 8 m (1 is the same pattern, moved). Part 2b, without grain or coat, had 0.67; today's foam has 0.97. From the ride's view it is 0.88.
   The pattern stands in space and the skin moves through it. Without the pattern's own drift (`creep` 0) it is 0.48, so most of
   it is the skin's own motion and the bits. The cure is change 4: grain that stays on the skin and is born and dies there.
@@ -174,6 +174,52 @@ The same measure at 8 m (the boxes are the same; the outline has moved in them):
 **Cost, counted and not timed.** At 8 m about 35,000 bits are laid out (21,000 near, 12,000 to 25 m, 2,400 beyond). A bit reads 24 to 26 texels
 once, 16 of them the water's height; it was 24 at each of four corners, so about 0.9 million in that view and no longer 3.4. The
 torn edges draw the pieces within 26 m of the eye a second time (1,425 points a piece, 20 texels a point). A pixel of the skin reads the grain 3 times, 4 close by; a pixel of a tuft twice.
+
+## Part 2c, change 4: grain and bits that live and die
+
+![5 m left, 8 m right, at step 260 and 326; the last row 15 m at 326 and 8 m at 310](pictures/part-2c-grain.jpg)
+
+**The skin carries its grain.** It is read twice, at the place each point of the skin had, or will have, half way through that copy's life
+(0.47 s, half a life apart, unseen as it starts again). The sections hold that place, foot and height from the start of the life to its end
+(`FoamSections.hold`, `FOAM_HELD`): worked out again each step from place and pace they slipped by a centimetre, another cut through the
+pattern in space showed, and it boiled. Where the skin is drawn out more than twice, and in the tears of the front, a copy that stands in the
+crest's frame takes over. The drawn crest and foot follow the track once more (`steady`): the measured ones jerk 5 to 17 cm a step.
+
+**A bit is one thing from birth to end**: its place of departure, shape, size and turn stay the same, it grows out of the skin and sinks back.
+A tuft lasts about 0.45 s. On the face they go with the skin; at the crown, the foot and the open end they fly free.
+
+How much of the pattern lasts from one picture to the next (`tools/follow.py`, 16 by 16 points, found again to a quarter of a point;
+the same picture moved and saved again gives 0.97, two that share nothing about 0.42). The 8 m box is the body of the face:
+
+| | Skin without bits | Bits without grain | Whole | Change 3 | Today's foam | Wanted |
+| --- | --- | --- | --- | --- | --- | --- |
+| 8 m, steps 284 to 296 | 0.92 | 0.95 | 0.88 | 0.48 | 0.97 | 0.90 |
+| 8 m, steps 310 to 322 | 0.89 * | 0.95 * | 0.84 | 0.48 | 0.96 | 0.90 |
+| Ride view, steps 284 to 296 | 0.94 | 0.97 | 0.94 | 0.90 | - | 0.95 |
+| Ride view, steps 310 to 322 | - | - | 0.92 | 0.89 | - | 0.95 |
+
+(* steps 310 to 318, with half the bits on the face, a try that gained nothing and was taken out again. The first row's split is from a run
+with darker specks (0.6, now 0.5).) The two were first split in this change's first version, which already read two copies: 0.61 for the skin
+without bits, 0.81 for the bits without grain (patches of 24 points), so mostly the grain boiled. The aim at 8 m is missed by 0.02 to 0.06; with
+the foot and the open end in the box, where the foam does change, the run with darker specks gave 0.85. This is measured, not seen: a person has to judge the film.
+
+| At 8 m, step | 220 | 260 | 326 | Wanted |
+| --- | --- | --- | --- | --- |
+| Largest contrast over smallest, 3.5 to 56 cm | 1.1 | 1.4 | 1.6 | at most 1.8 |
+| Darker than 0.7 of the lit | 29 % | 30 % | 59 % (the box now lies on a hollow) | 20 to 40 % |
+| 1.25 times what is round it | 9 % | 8 % | 14 % | 2 to 10 % |
+| Outline fades over | 17 cm | 24 cm | 51 cm | 15 cm and more |
+| Outline over its smoothed self | 10.7 | 11.4 | 13.4 | 3 to 7 |
+| Loose bits a metre | 22 | 31 | 23 | 15 to 35 |
+
+The largest change from one picture to the next is 1.10 times the usual at 8 m (step 249, a landing) and 1.03 from the ride view.
+The dark slot behind a new landing (steps 250 to 260) is down to a torn hole of about 15 cm for some six steps.
+
+**Cost, counted and not timed.** A point of the skin reads 10 texels more, 30 with the water's height; a pixel of the skin reads the grain
+6 times, 8 close by, and 3 more in the front's tears and where it is drawn out (it was 3 and 4). A piece is 52 numbers, it was 28. The bits are as many as before.
+
+**To film or time it without a screen**, give Chrome `--disable-backgrounding-occluded-windows`: once the display sleeps it takes its window for
+hidden and slows its timers to about one a second; `--disable-background-timer-throttling` and `--disable-renderer-backgrounding` alone don't prevent it.
 
 ## Beside real foam
 
@@ -191,8 +237,9 @@ Looked at in the browser, by eye; nothing of them is kept here.
 ## Known faults
 
 - Thin lips end in a clean edge; the slice has nothing thinner than its 4 cm cells to break them with.
-- The grain and the bits boil from picture to picture within some 10 m (above).
-- Between a new landing and the head behind it a short dark slot of water with a straight edge shows for a few steps (250 to 260 of the film).
+- Within some 10 m a little less of the grain lasts from picture to picture than wanted (change 4, above).
+- The outline is still more ragged against its smoothed self than in photographs (11 to 13, wanted 3 to 7).
+- Between a new landing and the head behind it a torn hole of about 15 cm shows the dark water for some six steps (254 to 260 of the film).
 - At 5 m the tufts before dark water still read as flakes, though smaller, and the skin between the bits is a little blurred.
 - `RollerFrontMesh` (today's raised front) hands three.js no normals, as the head first did; three then shades every
   triangle flat. Read in the code, not tried.

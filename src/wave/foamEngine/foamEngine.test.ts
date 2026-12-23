@@ -204,6 +204,30 @@ describe('the life of a stretch of crest (plan Q12, Q16, Q20)', () => {
     expect([...taken.sections.slow]).toEqual([...plain.sections.slow]);
   });
 
+  it('holds each copy of the grain where the head stands half way through that copy\'s life, and changes it only while it is unseen', () => {
+    const sea = new Strip([{ z: running() }]);
+    const out = new Float32Array(sea.nx * FOAM_SECTIONS.perColumn * FOAM_SECTION_STRIDE);
+    const F = FOAM_SECTION_FIELD;
+    let before: number[] | undefined;
+    let renewed = 0;
+    sea.run(6, () => {
+      sea.sections.write(out, sea.time);
+      const row = Array.from(out.slice(0, FOAM_SECTION_STRIDE));
+      if (before && before[F.since] > 1) {
+        for (const [n, from] of [F.held0, F.held1].entries()) {
+          const age = (row[F.lives] + 0.5 * n) % 1;
+          const same = row.slice(from, from + 6).every((v, k) => v === before![from + k]);
+          expect(same).toBe(age >= STEP / FOAM_SECTIONS.life);
+          if (!same) renewed += 1;
+          // Half way through, the head has come to within a few centimetres of where it was foreseen.
+          if (Math.abs(age - 0.5) < 0.02) expect(Math.abs(row[F.z] + (0.5 - age) * FOAM_SECTIONS.life * row[F.speed] - row[from])).toBeLessThan(0.05);
+        }
+      }
+      before = row;
+    });
+    expect(renewed).toBeGreaterThan(10);
+  });
+
   it('gives the same event log however often the page draws', () => {
     const play = (every: number) => {
       const sea = new Strip([{ z: running(), on: (t, x) => t > 10 + 0.1 * x && t < 15 }, { z: running(-95), on: (t) => t > 12 }]);

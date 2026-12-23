@@ -53,6 +53,17 @@ export const FOAM_SECTIONS = {
   hole: 3,
   /** How fast a track takes up its crest's measured place and pace, 1/s (the highest breaking cell steps a row at a time). */
   follow: 5,
+  /**
+   * What is drawn follows the track once more, this fast, 1/s: the crest still jerks 5 to 17 cm a step as its measured row changes,
+   * its foot the other way, and all that is fixed to the head shook with them.
+   */
+  steady: 4,
+  /**
+   * The skin's grain comes in two copies that live this long, s, half a life apart. Each is fixed to the head as it stands half
+   * way through that life: the place and form foreseen for then are held from the life's start to its end (`hold`), for a
+   * pattern in space that slips by a centimetre shows another cut through it, and boils.
+   */
+  life: 0.47,
   /** A crest already broken when the window slides onto it has no landing to show, for this long after it slid, s. */
   entering: 2,
   /** Jumps weaker than this start no track, W/m (they are counted in `missed`). */
@@ -63,11 +74,16 @@ export const FOAM_SECTIONS = {
 export const LANDED_LONG_AGO = 60;
 
 /** `FoamSections.write`'s floats a track. */
-export const FOAM_SECTION_STRIDE = 17;
+export const FOAM_SECTION_STRIDE = 30;
 export const FOAM_SECTION_FIELD = {
   x: 0, z: 1, stage: 2, power: 3, burst: 4, body: 5, since: 6, age: 7, normalX: 8, normalZ: 9, foot: 10, height: 11, variant: 12, id: 13,
   held: 14, speed: 15, fast: 16,
+  /** Lives of the grain so far (mod 64), then what each of its two copies is fixed to: `FOAM_HELD`. */
+  lives: 17, held0: 18, held1: 24,
 } as const;
+/** What a copy of the grain keeps of its head: these fields' values. */
+export const FOAM_HELD = ['z', 'foot', 'height', 'body', 'fast', 'since'] as const;
+const H = FOAM_HELD.length;
 
 export type FoamEventKind = 'formation' | 'impact' | 'rolling' | 'collapse' | 'lace' | 'gone' | 'found' | 'joined' | 'split' | 'merged' | 'fed';
 
@@ -143,6 +159,12 @@ export class FoamSections {
   private readonly from: Float64Array;
   private readonly to: Float64Array;
   readonly foot: Float64Array;
+  /** Its place, pace and foot as they are drawn. */
+  private readonly drawnZ: Float64Array;
+  private readonly drawnSpeed: Float64Array;
+  private readonly drawnFoot: Float64Array;
+  private readonly holds: Float64Array;
+  private lives = 0;
   readonly height: Float64Array;
   private readonly arrays: (Float64Array | Int32Array | Uint8Array)[];
 
@@ -164,9 +186,10 @@ export class FoamSections {
     this.variant = new Int32Array(size);
     this.crest = f(); this.speed = f(); this.z = f(); this.formedAt = f(); this.landedAt = f(); this.seenAt = f(); this.fedAt = f();
     this.power = f(); this.held = f(); this.fast = f(); this.slow = f(); this.spent = f(); this.energy = f(); this.peak = f();
-    this.from = f(); this.to = f(); this.foot = f(); this.height = f();
+    this.from = f(); this.to = f(); this.foot = f(); this.height = f(); this.drawnZ = f(); this.drawnSpeed = f(); this.drawnFoot = f();
+    this.holds = new Float64Array(2 * H * size);
     this.arrays = [this.stage, this.id, this.variant, this.crest, this.speed, this.z, this.formedAt, this.landedAt, this.seenAt, this.fedAt, this.power,
-      this.held, this.fast, this.slow, this.spent, this.energy, this.peak, this.from, this.to, this.foot, this.height];
+      this.held, this.fast, this.slow, this.spent, this.energy, this.peak, this.from, this.to, this.foot, this.height, this.drawnZ, this.drawnSpeed, this.drawnFoot, this.holds];
     this.enteredAt = new Float64Array(grid.nx).fill(Number.NEGATIVE_INFINITY);
     this.trackOf = new Int32Array(grid.nx * S);
     this.firstJump = new Int32Array(grid.nx);
@@ -194,6 +217,7 @@ export class FoamSections {
   update(time: number, dt: number, power: BreakingPower, celerity: number, clock?: LandingClock, drift?: (column: number, z: number) => number): void {
     if (!(dt > 0)) return;
     this.tick += 1;
+    this.lives = (time / FOAM_SECTIONS.life) % 64;
     this.slide(time);
     const { nx, dx } = this.grid;
     const { firstJump, nextJump } = this;
@@ -289,14 +313,14 @@ export class FoamSections {
     }
     const at = power.z[j];
     this.id[k] = this.nextId++;
-    this.crest[k] = this.z[k] = at;
-    this.speed[k] = celerity;
+    this.crest[k] = this.z[k] = this.drawnZ[k] = at;
+    this.speed[k] = this.drawnSpeed[k] = celerity;
     this.formedAt[k] = time - dt;
     this.seenAt[k] = this.fedAt[k] = time;
     this.landedAt[k] = Number.NaN;
     this.from[k] = power.from[j];
     this.to[k] = power.to[j];
-    this.foot[k] = power.to[j] - at;
+    this.foot[k] = this.drawnFoot[k] = power.to[j] - at;
     this.height[k] = power.rise[j];
     this.jumpOf[k - base] = j;
     // Already broken before this step? Then it rolls on, and no landing is shown for it.
@@ -441,10 +465,31 @@ export class FoamSections {
     const water = drift ? drift(column, z[k]) : 0;
     if (stage[k] < FOAM_STAGE.collapse) z[k] = crest[k];
     else z[k] += (water === water ? water : 0) * dt;
+    const v = FOAM_SECTIONS.steady * dt;
+    this.drawnZ[k] += this.drawnSpeed[k] * dt;
+    const behind = z[k] - this.drawnZ[k];
+    this.drawnZ[k] += Math.min(1, 2 * v) * behind;
+    this.drawnSpeed[k] = Math.max(0, this.drawnSpeed[k] + Math.min(1, v * v) * (behind / dt));
+    this.drawnFoot[k] += Math.min(1, v) * (this.foot[k] - this.drawnFoot[k]);
+    // A copy's life starts, or its head has only now landed: before that there was nothing to hold on to.
+    const fresh = landedAt[k] === landedAt[k] && !(this.holds[2 * H * k + H - 1] >= 0);
+    for (let n = 0; n < 2; n += 1) if (fresh || (this.lives + 0.5 * n) % 1 < dt / FOAM_SECTIONS.life) this.hold(k, n, time);
     if ((stage[k] === FOAM_STAGE.lace && body < FOAM_SECTIONS.gone * peak[k]) || (stage[k] >= FOAM_STAGE.collapse && !(water === water))) {
       this.note('gone', k, column, time);
       this.clear(k);
     }
+  }
+
+  /** Fix copy `n` of the grain to the head as it will stand half way through the copy's life. */
+  private hold(k: number, n: number, time: number): void {
+    const o = H * (2 * k + n);
+    const on = (0.5 - ((this.lives + 0.5 * n) % 1)) * FOAM_SECTIONS.life;
+    this.holds[o] = this.drawnZ[k] + this.drawnSpeed[k] * on;
+    this.holds[o + 1] = this.drawnFoot[k];
+    this.holds[o + 2] = this.height[k];
+    this.holds[o + 3] = this.slow[k];
+    this.holds[o + 4] = this.fast[k];
+    this.holds[o + 5] = this.landedAt[k] === this.landedAt[k] ? Math.max(0, time - this.landedAt[k] + on) : -1;
   }
 
   private enter(k: number, stage: FoamStage, kind: FoamEventKind, column: number, time: number): void {
@@ -527,7 +572,7 @@ export class FoamSections {
         const slope = left === left && right === right ? (right - left) / (2 * dx) : left === left ? (this.crest[k] - left) / dx : right === right ? (right - this.crest[k]) / dx : 0;
         const long = Math.hypot(1, slope);
         out[o + F.x] = xCenters[column];
-        out[o + F.z] = this.z[k];
+        out[o + F.z] = this.drawnZ[k];
         out[o + F.stage] = this.stage[k];
         out[o + F.power] = this.power[k];
         out[o + F.burst] = this.burst(k);
@@ -536,13 +581,15 @@ export class FoamSections {
         out[o + F.age] = time - this.formedAt[k];
         out[o + F.normalX] = -slope / long;
         out[o + F.normalZ] = 1 / long;
-        out[o + F.foot] = this.foot[k];
+        out[o + F.foot] = this.drawnFoot[k];
         out[o + F.height] = this.height[k];
         out[o + F.variant] = this.variant[k];
         out[o + F.id] = this.id[k];
         out[o + F.held] = this.held[k];
-        out[o + F.speed] = this.speed[k];
+        out[o + F.speed] = this.drawnSpeed[k];
         out[o + F.fast] = this.fast[k];
+        out[o + F.lives] = this.lives;
+        for (let q = 0; q < 2 * H; q += 1) out[o + F.held0 + q] = this.holds[2 * H * k + q];
         n += 1;
       }
     }
