@@ -409,6 +409,7 @@ pieces stay 2.1 s in the place of 1.2.
 - **Of the foam thrown** 97 % is born as pieces on Big and 93 % on Medium; the rest is over dry sand or left when a section goes. A weak landing far away makes less
   than one piece a metre: what is left goes on to the next metre of crest until it makes one.
 - **Cost**, with the machine busy (load 30 to 55), the middle of the steps: the door 0.05 to 0.08 ms, the births 0.15 to 0.28 ms.
+- **The front's drops can be switched off** (`births.drops`): the live foam's motion throws the same share of the water itself, and it must not fly twice.
 
 **After a landing** the mass grows (still with the old reading of the rolling power, so today it grows faster; the middle of each group's landings, Big; the strongest tenth has 9.0 kW a metre and Medium's strongest 1.3). A landing lip's own water starts it: the 0.7 that isn't thrown up is there at once (LAWS.md; until 23 December it was counted nowhere, and the middle, the strongest tenth and Medium's strongest stood at 0.04, 0.33 and 0.05 m³ after half a second). The lengths follow from F by the law:
 

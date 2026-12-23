@@ -62,10 +62,11 @@ class MadeUp {
 interface Told { births: FoamBirths; line: MadeUp; pieces: number[][]; perStep: number[]; foam: number[][] }
 
 /** The line for `seconds`, watched from `far` m in front of it as it comes; `foam`: what each row should hold, each step. */
-function watch(line: MadeUp, seconds: number, far = 6, options: { every?: number; dry?: (x: number, z: number) => boolean } = {}): Told {
-  const { every = 1, dry } = options;
+function watch(line: MadeUp, seconds: number, far = 6, options: { every?: number; dry?: (x: number, z: number) => boolean; drops?: boolean } = {}): Told {
+  const { every = 1, dry, drops = true } = options;
   const { wave, turned } = line;
   const births = new FoamBirths(line.count);
+  births.drops = drops;
   const out = new Float32Array(FOAM_BIRTH_CAPACITY * FOAM_BIRTH_STRIDE);
   const water = { height: (x: number, z: number) => (dry?.(x, z) ? Number.NaN : 0) };
   const pieces: number[][] = [];
@@ -202,6 +203,17 @@ describe('what the breaking line asks of the live foam', () => {
       for (const p of told[0].pieces) expect(2 * p[3]).toBeGreaterThanOrEqual(FOAM_LAWS.least * 0.999);
       for (const p of [...told[0].pieces, ...told[1].pieces]) expect(2 * p[3]).toBeLessThanOrEqual(FOAM_LAWS.most * 1.001);
     }
+  });
+
+  it('leaves the drops of a rolling front to whoever makes them out of its foam', () => {
+    const [own, without] = [true, false].map((drops) => watch(new MadeUp(WAVES[1], 6), 6, 6, { drops }));
+    // Long after the landing only the front's own drops are thrown.
+    const late = (t: Told) => t.pieces.filter((p) => p[8] > LANDS + THROW + 1 && Math.floor(p[7]) === FOAM_PIECE.drop).length;
+    expect(late(own)).toBeGreaterThan(5);
+    expect(late(without)).toBe(0);
+    // The landing still throws, and the foam is the same.
+    expect(without.pieces.length).toBeGreaterThan(20);
+    expect(without.foam).toEqual(own.foam);
   });
 
   it('loses no weak landing far away: metres that make less than a piece each make one together', () => {

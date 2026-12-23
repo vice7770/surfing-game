@@ -165,6 +165,8 @@ export class FoamBirths {
   /** Pieces thrown in all, and steps that ran out of room for them. */
   pieces = 0;
   full = 0;
+  /** Throw the drops of a rolling front (`FOAM_LAWS.drops`). Off for whoever makes them out of the front's foam: the same water must not fly twice. */
+  drops = true;
   /** How much larger than asked thrown pieces are now, so that a long line landing at once fits the step; and what they were asked for, a step. */
   larger = 1;
   private asked = 0;
@@ -266,7 +268,7 @@ export class FoamBirths {
 
       // What is thrown: the lip's splash, the front's drops, the crest's spray.
       const splash = (L.splashed / L.splashWater) * rows[o + F.lip] * width * dt;
-      const drops = L.drops * L.water * rolled * width;
+      const drops = this.drops ? L.drops * L.water * rolled * width : 0;
       const spray = L.crest * rows[o + F.thrown] * width * dt;
       const s = k + STREAMS;
       v[s + SPLASH * STREAM + WAITS] += splash;
