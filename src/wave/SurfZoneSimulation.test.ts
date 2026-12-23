@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { CANYON, CANYON_B, CANYON_BEACH, CANYON_HALF_RAMP, PADANG, POINT_ONSET, REEF, canyonArmAt, canyonBankEdgeZ, canyonBarAt, canyonBars, canyonBreakLineZ, canyonJoin, canyonFootZ, createSpot, padangForeFootZ, padangReefAt, pointOnset, type SpotName } from './Bathymetry';
+import { CANYON, CANYON_B, CANYON_BEACH, CANYON_HALF_RAMP, PADANG, POINT_ONSET, REEF, canyonArmAt, canyonBankEdgeZ, canyonBarAt, canyonBars, canyonBreakLineZ, canyonJoin, canyonFootZ, canyonRunLineZ, createSpot, padangForeFootZ, padangReefAt, pointOnset, type SpotName } from './Bathymetry';
 import { madsenSorensenWaveNumber } from './BoussinesqSolver';
 import { SETS_OVER_TYPICAL, komarGaughan } from './surfForecast';
 import { BREAKER_INDEX } from './SwellReadout';
@@ -1199,6 +1199,18 @@ describe('SurfZoneSimulation', () => {
     for (let k = 0; k < 20; k += 1) reef.step(1 / 60);
     expect(solver.h.every(Number.isFinite)).toBe(true);
     expect((reef.hold as CanyonRun).held).toBeGreaterThan(1000);
+    // The white runs along its line on the map: held seaward of it, free shoreward; by the clock only when a config says so.
+    const free = (simulation: SurfZoneSimulation, x: number, z: number) => {
+      const water = simulation.solver as BoussinesqSolver;
+      const column = Math.round((x - water.xCenters[0]) / water.dx);
+      return !water.breakIsHeld(water.rowBelow(z) * water.nx + column);
+    };
+    const clock = build({ canyonLine: 'reef', canyonRun: 'clock' });
+    clock.step(1 / 60);
+    for (const x of [94, 54, 2, -42]) {
+      const line = canyonRunLineZ(x, 0);
+      expect([free(reef, x, line - 12), free(reef, x, line + 12), free(clock, x, line + 12)], `x ${x}`).toEqual([false, true, false]);
+    }
     // Without the line, and with the straight one: today's step, and the arms' hold only when asked.
     for (const config of [{}, { canyonLine: 'straight' as const }, { canyonBed: 'reef' as const, canyonLine: 'reef' as const }]) {
       const other = build(config);

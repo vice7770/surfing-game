@@ -633,8 +633,8 @@ export type CanyonLine = 'straight' | 'reef';
  * line folded round every point. The floor is a terrace, the same all along the beach, and the only thing that varies
  * along it is one reef, a ridge that lies slanted across the terrace. On such a floor a straight wave would break
  * everywhere at once, so where it breaks is a rule (`CanyonRun`): each wave starts in one patch at `tip` and its white runs
- * along it toward −x at `pace`. The reef's edge lies at the angle that pace makes with the wave's own (6 m/s along the
- * wave and 5.3 m/s in: 41°), so the white meets it all the way.
+ * along it toward −x, over one line on the map (`canyonRunLineZ`), at about `pace`. The reef's edge lies at the angle that
+ * pace makes with the wave's own (6 m/s along the wave and 5.3 m/s in: 41°), so the white meets it all the way.
  *
  * Pairs are [Practice to Medium, Big] and follow the day's size in between (`canyonDay`): on Medium's terrace Big broke by
  * itself far out and lost half its height.
@@ -655,14 +655,29 @@ export const CANYON_TERRACE = {
    * `startZ`; where the white's run ends, x `end` (past it nothing breaks but the shore break: the way out).
    */
   tip: 135, startHalf: 9, startZ: -210, end: -60,
+  /**
+   * The line the white runs along (`canyonRunLineZ`): straight from the start patch to the reef's corner and on along its
+   * edge, this far over it, m. Nothing breaks seaward of it. Nearer the edge more of a Medium wave's height is left (0.12 m
+   * lost at 6 m, 0.24 at 10); further over it more waves meet the reef along its whole length (the advisor's STEEP.md).
+   */
+  over: [6, 10],
   /** Where a wave's first white is, z, m: 207 m out on Medium and Big, a metre or two further in on the smaller ones (measured, seed 1). */
   takeOffZ: -206,
+  /**
+   * Where the surfer waits: this far seaward of `takeOffZ`, and this far along from `tip` toward the way the white runs, m
+   * (clear of the start patch, so the wave is still whole when it lifts them and its white comes from behind). A first guess,
+   * not measured yet.
+   */
+  startOut: [9, 6], startAlong: -20,
   /**
    * The onset, a share of √(g h): `onset` everywhere, `startOnset` in the start patch in from `startOnsetZ`, so every wave of
    * a metre or more starts there; the end is Kennedy's (`KENNEDY_END`).
    */
   onset: 0.32, startOnset: 0.2, startOnsetZ: -207,
-  /** How fast the white runs along the wave, m/s, as measured. */
+  /**
+   * How fast the white runs along the wave, m/s: about what a middle wave does over the line, and what every wave is asked
+   * for by the clock (`SurfZoneConfig.canyonRun`).
+   */
   pace: [6, 7],
   /** The swell's directional spreading here, the cos-2s exponent: its directions lie within about a degree, narrower than any real sea. */
   spreading: 6000,
@@ -792,6 +807,14 @@ export function canyonTerraceFloor(z: number, c: CanyonShape): number {
 /** Where the slanted reef's edge (the seaward side of its top) lies at x, z: one straight line, run on past the reef's ends. */
 export function canyonReefEdgeZ(x: number): number {
   return CANYON_TERRACE.reefZ + (CANYON_TERRACE.reefFrom - x) * Math.tan((CANYON_TERRACE.reefAngle * Math.PI) / 180);
+}
+
+/** The line the straight map's white runs along at x, z (`CANYON_TERRACE.over`), on a day. */
+export function canyonRunLineZ(x: number, day: number): number {
+  const t = CANYON_TERRACE, over = onDay(t.over, day);
+  if (x >= t.tip - t.startHalf) return t.startZ;
+  if (x <= t.reefFrom) return canyonReefEdgeZ(x) + over;
+  return t.startZ + ((t.reefZ + over - t.startZ) * (t.tip - x)) / (t.tip - t.reefFrom);
 }
 
 /** The straight map's bed at (x, z), z < 0, m deep: the terrace, and the slanted reef where it stands above it. */
