@@ -21,7 +21,7 @@
  * It steps with the sea, never with the page, and reads only: nothing here is written to the water, the felt roller, the
  * board or the rider.
  */
-import { SPILLING_CURL, impactTime } from '../SpillingCurl';
+import { LANDING_SHARE, SPILLING_CURL, impactTime } from '../SpillingCurl';
 import type { BreakingPower } from './breakingPower';
 
 export const FOAM_STAGE = { none: 0, formation: 1, impact: 2, rolling: 3, collapse: 4, lace: 5 } as const;
@@ -32,6 +32,11 @@ export const FOAM_SECTIONS = {
   perColumn: 8,
   /** The throw's time, s: the void under the lip fills in this long (`SPILLING_CURL.fillSeconds`). Also the impact stage's. */
   fast: SPILLING_CURL.fillSeconds,
+  /**
+   * A landed lip gives its energy to the live foam (`fallen`) with this e-folding time, s: half the throw's, so on average
+   * as late as if it were given evenly over the throw, but hardest at the touch.
+   */
+  fall: SPILLING_CURL.fillSeconds / 2,
   /** The rolling body's time, s (P: to be set by eye with the head itself, part 2). */
   slow: 3,
   /** A crest is looked for this far from where it should be, m, and this much further a second it has not been seen, to `most`. */
@@ -74,12 +79,16 @@ export const FOAM_SECTIONS = {
 export const LANDED_LONG_AGO = 60;
 
 /** `FoamSections.write`'s floats a track. */
-export const FOAM_SECTION_STRIDE = 30;
+export const FOAM_SECTION_STRIDE = 35;
 export const FOAM_SECTION_FIELD = {
   x: 0, z: 1, stage: 2, power: 3, burst: 4, body: 5, since: 6, age: 7, normalX: 8, normalZ: 9, foot: 10, height: 11, variant: 12, id: 13,
   held: 14, speed: 15, fast: 16,
   /** Lives of the grain so far (mod 64), then what each of its two copies is fixed to: `FOAM_HELD`. */
   lives: 17, held0: 18, held1: 24,
+  /** For the live foam (`BreakLine`): what its broken front and its fallen lip have lost since it formed, J/m, never less than before. */
+  rolled: 30, fallen: 31,
+  /** Where its lip lands ahead of its crest and the depth of the water it runs into, m; seconds from its landing (negative: to come). */
+  landing: 32, ahead: 33, landed: 34,
 } as const;
 /** What a copy of the grain keeps of its head: these fields' values. */
 export const FOAM_HELD = ['z', 'foot', 'height', 'body', 'fast', 'since'] as const;
@@ -109,6 +118,8 @@ export interface LandingClock {
   readonly crest: ArrayLike<number>;
   readonly height: ArrayLike<number>;
   readonly foot: ArrayLike<number>;
+  /** Where each column's lip lands, m ahead of its crest. */
+  readonly landing?: ArrayLike<number>;
 }
 
 /** A form's number for a stretch: from its place on the beach and the step it formed at, so the same sea gives the same. */
@@ -134,6 +145,8 @@ export class FoamSections {
   missed = 0;
   /** What tracks now gone had been let, J over the window: `taken` = `stored()` + `settled`, always. */
   settled = 0;
+  /** What broken fronts and landed lips have given the live foam, J over the window. */
+  foamed = 0;
 
   // One entry a track: column × perColumn + slot. `stage` none: a free seat.
   readonly stage: Uint8Array;
@@ -166,6 +179,14 @@ export class FoamSections {
   private readonly holds: Float64Array;
   private lives = 0;
   readonly height: Float64Array;
+  /** The live foam's account beside the stores: what a landed lip still has to give, what it and the rolling front gave, J/m. */
+  readonly fall: Float64Array;
+  readonly fallen: Float64Array;
+  readonly rolled: Float64Array;
+  /** Where its lip lands ahead of its crest, the depth it runs into, m, and when it lands or landed, solver time. */
+  readonly landing: Float64Array;
+  readonly ahead: Float64Array;
+  readonly landsAt: Float64Array;
   private readonly arrays: (Float64Array | Int32Array | Uint8Array)[];
 
   /** When each column came into the window, solver time. */
@@ -188,8 +209,10 @@ export class FoamSections {
     this.power = f(); this.held = f(); this.fast = f(); this.slow = f(); this.spent = f(); this.energy = f(); this.peak = f();
     this.from = f(); this.to = f(); this.foot = f(); this.height = f(); this.drawnZ = f(); this.drawnSpeed = f(); this.drawnFoot = f();
     this.holds = new Float64Array(2 * H * size);
+    this.fall = f(); this.fallen = f(); this.rolled = f(); this.landing = f(); this.ahead = f(); this.landsAt = f();
     this.arrays = [this.stage, this.id, this.variant, this.crest, this.speed, this.z, this.formedAt, this.landedAt, this.seenAt, this.fedAt, this.power,
-      this.held, this.fast, this.slow, this.spent, this.energy, this.peak, this.from, this.to, this.foot, this.height, this.drawnZ, this.drawnSpeed, this.drawnFoot, this.holds];
+      this.held, this.fast, this.slow, this.spent, this.energy, this.peak, this.from, this.to, this.foot, this.height, this.drawnZ, this.drawnSpeed, this.drawnFoot, this.holds,
+      this.fall, this.fallen, this.rolled, this.landing, this.ahead, this.landsAt];
     this.enteredAt = new Float64Array(grid.nx).fill(Number.NEGATIVE_INFINITY);
     this.trackOf = new Int32Array(grid.nx * S);
     this.firstJump = new Int32Array(grid.nx);
@@ -204,7 +227,7 @@ export class FoamSections {
     this.windowX = this.grid.xCenters[0];
     this.events.length = 0;
     this.eventCount = 0;
-    this.taken = this.missed = this.settled = 0;
+    this.taken = this.missed = this.settled = this.foamed = 0;
     this.tick = 0;
     this.nextId = 1;
     this.started = false;
@@ -288,6 +311,8 @@ export class FoamSections {
     // What a lip still held when it ran into broken water goes into the body: that landing is not shown.
     if (landedAt[keep] === landedAt[keep]) slow[keep] += held[drop];
     else held[keep] += held[drop];
+    // The live foam of both is made where the one that goes on is.
+    this.fall[keep] += this.fall[drop] + (landedAt[keep] === landedAt[keep] ? held[drop] : 0);
     fast[keep] += fast[drop];
     slow[keep] += slow[drop];
     spent[keep] += spent[drop];
@@ -322,6 +347,8 @@ export class FoamSections {
     this.to[k] = power.to[j];
     this.foot[k] = this.drawnFoot[k] = power.to[j] - at;
     this.height[k] = power.rise[j];
+    this.ahead[k] = power.ahead[j];
+    this.landing[k] = LANDING_SHARE * power.rise[j];
     this.jumpOf[k - base] = j;
     // Already broken before this step? Then it rolls on, and no landing is shown for it.
     let landed = Number.NaN;
@@ -415,6 +442,7 @@ export class FoamSections {
       this.foot[k] += ease * (power.to[jump] - power.z[jump] - this.foot[k]);
       this.height[k] += ease * (power.rise[jump] - this.height[k]);
       const input = p * dt;
+      this.ahead[k] += ease * (power.ahead[jump] - this.ahead[k]);
       energy[k] += input;
       this.taken += input * this.grid.dx;
     }
@@ -424,16 +452,20 @@ export class FoamSections {
     const fed = time - this.fedAt[k] <= FOAM_SECTIONS.letGo;
     if (stage[k] === FOAM_STAGE.formation) {
       held[k] += p * dt;
+      const since = this.clockSince(column, crest[k], clock);
+      this.landing[k] = since === since && clock!.landing ? clock!.landing[column] : LANDING_SHARE * this.height[k];
+      this.landsAt[k] = since === since ? time - since : this.formedAt[k] + impactTime(this.height[k]);
       if (!fed) {
         // It never landed: the little it held settles.
         slow[k] += held[k];
+        this.fall[k] += held[k];
         held[k] = 0;
         this.enter(k, FOAM_STAGE.collapse, 'collapse', column, time);
       } else {
-        const since = this.clockSince(column, crest[k], clock);
         const landed = since === since ? since >= 0 : time - this.formedAt[k] >= impactTime(this.height[k]);
         if (landed && jump >= 0) {
           fast[k] += held[k];
+          this.fall[k] += held[k];
           held[k] = 0;
           landedAt[k] = time;
           this.enter(k, FOAM_STAGE.impact, 'impact', column, time);
@@ -450,6 +482,8 @@ export class FoamSections {
       const over = f0 - p / a;
       fast[k] = p / a + over * ea;
       slow[k] = s0 * eb + (p / b) * (1 - eb) + (a * over * (ea - eb)) / (b - a);
+      this.rolled[k] += p * dt;
+      this.foamed += p * dt * this.grid.dx;
       spent[k] += f0 + s0 + p * dt - fast[k] - slow[k];
       if (stage[k] === FOAM_STAGE.impact && time - landedAt[k] >= FOAM_SECTIONS.fast) this.enter(k, FOAM_STAGE.rolling, 'rolling', column, time);
       if (stage[k] === FOAM_STAGE.rolling && !fed) this.enter(k, FOAM_STAGE.collapse, 'collapse', column, time);
@@ -459,6 +493,10 @@ export class FoamSections {
         this.enter(k, FOAM_STAGE.rolling, 'fed', column, time);
       }
     }
+    const given = this.fall[k] * (1 - Math.exp(-dt / FOAM_SECTIONS.fall));
+    this.fall[k] -= given;
+    this.fallen[k] += given;
+    this.foamed += given * this.grid.dx;
     const body = fast[k] + slow[k];
     if (body > peak[k]) peak[k] = body;
     if (stage[k] === FOAM_STAGE.collapse && body < FOAM_SECTIONS.laceShare * peak[k]) this.enter(k, FOAM_STAGE.lace, 'lace', column, time);
@@ -594,6 +632,11 @@ export class FoamSections {
         out[o + F.fast] = this.fast[k];
         out[o + F.lives] = this.lives;
         for (let q = 0; q < 2 * H; q += 1) out[o + F.held0 + q] = this.holds[2 * H * k + q];
+        out[o + F.rolled] = this.rolled[k];
+        out[o + F.fallen] = this.fallen[k];
+        out[o + F.landing] = this.landing[k];
+        out[o + F.ahead] = this.ahead[k];
+        out[o + F.landed] = time - (this.landedAt[k] === this.landedAt[k] ? this.landedAt[k] : this.landsAt[k]);
         n += 1;
       }
     }
