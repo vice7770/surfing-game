@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BodyMoves, MOVEMENTS, POSES, RAISED, channelsOf, type BodyPose, type HeldInput } from './bodyMoves';
+import { BodyMoves, MOVEMENTS, POSES, DEEP, channelsOf, type BodyPose, type HeldInput } from './bodyMoves';
 
 type Hold = (t: number) => Partial<HeldInput>;
 interface Frame { t: number; all: number[]; pose: BodyPose }
@@ -99,11 +99,12 @@ describe('each part at its own time', () => {
     expect(half(frames, (p) => p.rear.nose)).toBeGreaterThan(half(frames, (p) => p.front.nose) + 0.2);
   });
   it('toward the heels the rear arm goes high and the front hand down on that side', () => {
-    const { rear, front, raised } = last(play((t) => ({ compress: 1, stick: t >= from ? 1 : 0 }), 3));
-    // At shoulder height, and over the head with the ride's deep lean.
+    const { rear, front } = last(play((t) => ({ compress: 1, stick: t >= from ? 1 : 0 }), 3));
+    // Both out to the sides at the chest's height, and with the ride's deep lean the rear one over the head, the front one down.
     expect(Math.hypot(rear.nose, rear.toes)).toBeGreaterThan(75);
-    expect(Math.hypot(rear.nose + RAISED.by * raised, rear.toes)).toBeGreaterThan(120);
-    expect(front.toes).toBeLessThan(-25);
+    expect(front.toes).toBeLessThan(-45);
+    expect(Math.hypot(rear.nose + DEEP.rear.nose * rear.deep!, rear.toes + DEEP.rear.toes * rear.deep!)).toBeGreaterThan(120);
+    expect(Math.hypot(front.nose + DEEP.front.nose * front.deep!, front.toes + DEEP.front.toes * front.deep!)).toBeLessThan(25);
   });
   it('out of a turn: the rear arm first, the trunk part of the way, a wait, then upright', () => {
     const frames = play((t) => (t < from ? { compress: 1, stick: -1 } : {}), 3);
@@ -155,7 +156,7 @@ describe('nothing waits, nothing jumps, nothing is random', () => {
       for (const [n, value] of frames[i].all.entries()) {
         const speed = (value - frames[i - 1].all[n]) / h;
         const before = (frames[i - 1].all[n] - frames[i - 2].all[n]) / h;
-        const scale = [1, 1, 35, 24, 14, 1, 1, 100, 1, 1, 100, 45, 54][n];
+        const scale = [1, 1, 35, 1, 1, 1, 1, 100, 1, 1, 100, 45, 40, 70, 1, 1, 1, 25, 25, 1, 1, 1, 25, 25, 40, 40, 40, 40, 40, 40][n];
         expect(Math.abs(speed) * scale, `${n} at ${frames[i].t}`).toBeLessThan(1100);
         // A frame at 120 a second changes no part's speed by more than the clips' quickest arm does (90 deg in 0.24 s).
         expect(Math.abs(speed - before) * scale, `${n} at ${frames[i].t}`).toBeLessThan(170);

@@ -20,7 +20,18 @@ const specs = JSON.parse(readFileSync(SPECS, 'utf8'));
 const data = JSON.parse(readFileSync(IN, 'utf8'));
 const wanted = specs.flatMap((s) => s.parts ?? [s]);
 data.rides = data.rides.filter((r) => wanted.some((s) => s.script === r.script && s.wave === r.wave));
-writeFileSync(join(profile, 'page.html'), `<!doctype html><meta charset="utf-8"><script>window.RIDES=${JSON.stringify(data)};window.MODEL="data:model/gltf-binary;base64,${model}"</script><script>${safe(script)}</script>`);
+// The traced clips a row asks for, forearms and hands from their own tables (`hands-<pose>.json`, POSES.md "Hands").
+const read = (name) => JSON.parse(readFileSync(`docs/research/new-rider/human-movement/poses/${name}.json`, 'utf8'));
+const poses = Object.fromEntries(specs.flatMap((s) => (s.rows ?? []).filter((row) => row.pose)).map(({ pose }) => {
+  const clip = read(pose);
+  const hands = read(`hands-${pose}`);
+  for (const picture of clip.pictures) {
+    const own = hands.pictures.find((h) => Math.abs(h.t - picture.t) < 1e-3);
+    for (const [part, side] of [['front', 'Left'], ['rear', 'Right']]) if (own?.[part]) ['ForeArm', 'Hand'].forEach((bone, i) => { picture.turns[clip.bones.indexOf(side + bone)] = own[part].turns[i]; });
+  }
+  return [pose, clip];
+}));
+writeFileSync(join(profile, 'page.html'), `<!doctype html><meta charset="utf-8"><script>window.RIDES=${JSON.stringify(data)};window.POSES=${JSON.stringify(poses)};window.MODEL="data:model/gltf-binary;base64,${model}"</script><script>${safe(script)}</script>`);
 const chrome = spawn(process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [
   `--remote-debugging-port=${port}`, `--user-data-dir=${join(profile, 'chrome')}`, '--headless=new', '--no-first-run', '--no-default-browser-check',
   '--disable-extensions', '--mute-audio', '--use-angle=metal', '--ignore-gpu-blocklist', 'about:blank'], { stdio: 'ignore' });

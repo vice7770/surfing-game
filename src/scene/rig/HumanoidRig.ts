@@ -2,12 +2,13 @@ import { Quaternion, Vector3, type Bone } from 'three';
 import { CLIMB_TIME, LANDING_TIME, PUSH_TIME, RECOVER_TIME } from '../../physics/AttachedRider';
 import { DUCK_BODY } from '../../physics/duckingBody';
 import { ArmSwing, armPendulum } from './armSwing';
-import { BodyMoves, POSES, RAISED, channelsOf, type ArmPose, type BodyPose } from './bodyMoves';
+import { BodyMoves, DEEP, HAND_LATE, POSES, channelsOf, type ArmPose, type BodyPose } from './bodyMoves';
 import { Breathing } from './breathing';
 import { Follower, balanceAlarmOf, type DrawnCues } from './causeFilter';
 import { BONES, MIDDLE_FINGER, REQUIRED_BONES, type Side } from './humanoidBones';
 import { orientBone } from './orientBone';
 import { STANDING_PELVIS } from './posturePoints';
+import { SurferHand, type HandPose } from './surferHand';
 import { POINT, type RiderVisualState } from './riderVisualState';
 import { BOARD_CENTRE, BOARD_LENGTH, deckAt, railHalfWidth } from './boardDeck';
 import { fallenFrame } from './fallenSides';
@@ -89,10 +90,10 @@ const CLIPS = {
   pelvis: 0.78,
   /** The hips the other way from the fold: the trunk's, head's and arms' share of the mass (0.54, Winter 2009) at its height over the hips, m, and at most this far, m (clips 42 and 43 folded: 10-15 % of the body's height behind the feet). */
   hips: { lever: 0.16, most: 0.16 },
-  /** Which side of the arm the elbow is on, toward the nose, up and toward the toes: the front one behind the chest, the rear one back over the tail and a little up (clips 42 and 43, traced: -0.2/0/-1 and -0.9/0.3/-0.3 in most pictures). */
-  elbow: { front: { nose: -0.2, up: -0.05, toes: -1 }, rear: { nose: -0.9, up: 0.25, toes: -0.35 } },
-  /** A hanging hand beside the legs and over the deck, not in them: the palm this far past the wrist and the fingertips this far, m; the palm at least so far from the middle of a thigh, a shin and the trunk, m (half their thickness and half a hand's); eased over `band`; and the deck's half width, m, over whose last part the tips may be lower. */
-  clear: { palm: 0.08, tips: 0.17, thigh: 0.115, shin: 0.09, trunk: 0.155, band: 0.03, deck: 0.27, edge: 0.08 },
+  /** A hanging hand beside the legs and over the deck, not in them: the palm this far past the wrist and the heel of the hand this far, m; the palm at least so far from the middle of a thigh, a shin and the trunk, m (half their thickness and half a hand's); eased over `band`; and the deck's half width, m, over whose last part the hand may be lower. */
+  clear: { palm: 0.08, heel: 0.05, thigh: 0.115, shin: 0.09, trunk: 0.155, band: 0.03, deck: 0.27, edge: 0.08 },
+  /** A hand's own pose comes in after the landing and goes out in a fall in this, s. */
+  hand: { in: 0.3 },
 };
 
 /** The lying head's look below the deck until the animation-realism plan's phase 3: its axis the deck's normal and 0.3 of the nose. */
@@ -782,7 +783,16 @@ export class HumanoidRig {
   /** How far the drawn trunk is from upright, degrees. */
   private clipsOver = 0;
   private readonly clipsArmNow: ArmPose = { ...POSES.normal.rear };
+  /** Each hand's own pose this solve, the two hands, and how much of each is its own (`drawHand`). */
+  private readonly clipsHandNow: Record<Side, HandPose> = { left: { ...POSES.normal.front.hand }, right: { ...POSES.normal.rear.hand } };
+  private readonly hands: Record<Side, SurferHand>;
+  private readonly handShare: Record<Side, number> = { left: 0, right: 0 };
+  private readonly handClock: Record<Side, number> = { left: Number.NaN, right: Number.NaN };
+  private readonly handBend = new Vector3();
+  private readonly handElbow = new Vector3();
+  private readonly handWrist = new Vector3();
   private readonly clearAlong = new Vector3();
+  private readonly deck = { up: new Vector3(), high: 0, over: 0 };
   private readonly clearPalm = new Vector3();
   private readonly clearFrom = new Vector3();
   private readonly clearLine = new Vector3();
@@ -891,6 +901,7 @@ export class HumanoidRig {
         }
       }
     }
+    this.hands = { left: new SurferHand(bones, 'left'), right: new SurferHand(bones, 'right') };
     this.upperLeg = world(BONES.leg.left).distanceTo(world(BONES.upLeg.left));
     this.lowerLeg = world(BONES.foot.left).distanceTo(world(BONES.leg.left));
     this.upperArm = world(BONES.foreArm.left).distanceTo(world(BONES.arm.left));
@@ -1107,6 +1118,7 @@ export class HumanoidRig {
     if (upright) hipsAt.addScaledVector(lift, state.uprightBlend * this.standingLift(state) - (state.phase === 'standing' ? state.standingBlend * this.pose.sink : 0));
     if (upright) this.weighBack(state, hipsAt);
     this.kneeFacing.copy(this.facing);
+    if (this.clips) this.faced(this.clips.hips, up, this.kneeFacing);
     if (this.clips) this.clipsTrunk(this.clips, p[POINT.pelvis].distanceTo(this.scratch.copy(p[POINT.leftFoot]).add(p[POINT.rightFoot]).multiplyScalar(0.5)), hipsAt);
     this.placeHips(hipsAt);
     if (upright) {
@@ -1345,8 +1357,15 @@ export class HumanoidRig {
       if (this.clips) {
         const which = this.isRearFoot(state, side) ? 'rear' : 'front';
         const arm = Object.assign(this.clipsArmNow, this.clips[which]);
-        if (which === 'rear') arm.nose += RAISED.by * this.clips.raised * smooth((Math.abs(this.rideAcross) - RAISED.from) / (RAISED.whole - RAISED.from));
-        this.clipsArm(arm, CLIPS.elbow[which], side, shoulder, target, pole);
+        const deep = (arm.deep ?? 0) * smooth((-this.rideAcross - DEEP.from) / (DEEP.whole - DEEP.from));
+        arm.nose += deep * DEEP[which].nose;
+        arm.toes += deep * DEEP[which].toes;
+        arm.reach += deep * DEEP[which].reach;
+        const own = Object.assign(this.clipsHandNow[side], this.clips[which].hand);
+        own.drop += deep * DEEP[which].hand.drop;
+        own.side += deep * DEEP[which].hand.side;
+        own.open += deep * DEEP[which].hand.open;
+        this.clipsArm(arm, deep, DEEP[which].elbow, side, shoulder, target, pole);
       }
       else if (fromPush) this.landingArm(state, side, shoulder, target, phaseTime);
       else if (upright) this.freeArm(state, side, shoulder, target, 1 - this.reaching[side]);
@@ -2080,6 +2099,20 @@ export class HumanoidRig {
     return out.multiplyScalar(Math.cos(angle * DEG)).addScaledVector(frame.nose, nose * s).addScaledVector(frame.toes, toes * s);
   }
 
+  /** A body part's facing, `yaw`° from the nose toward the toes upright, turned over with its line `up` the shortest way. */
+  private faced(yaw: number, up: Vector3, out: Vector3): Vector3 {
+    const { nose, toes } = this.levelled(this.handNose, this.handToes);
+    out.copy(nose).multiplyScalar(Math.cos(yaw * DEG)).addScaledVector(toes, Math.sin(yaw * DEG));
+    return out.applyQuaternion(this.turn.setFromUnitVectors(WORLD_UP, up));
+  }
+
+  /** Where a part faces, taken back upright from its line `up` (`faced`, the other way about), degrees from the nose toward the toes. */
+  private facedYaw(facing: Vector3, up: Vector3): number {
+    const { nose, toes } = this.levelled(this.handNose, this.handToes);
+    const level = this.scratch.copy(facing).applyQuaternion(this.turn.setFromUnitVectors(up, WORLD_UP));
+    return Math.atan2(level.dot(toes), level.dot(nose)) / DEG;
+  }
+
   /** How far a direction is swung over from `from` (the world's up or down), degrees toward the nose and toward the toes (`swung`, the other way about). */
   private swingOf(direction: Vector3, from: Vector3, out: { nose: number; toes: number }): { nose: number; toes: number } {
     const frame = this.levelled(this.handNose, this.handToes);
@@ -2122,13 +2155,16 @@ export class HumanoidRig {
       hipsAt.addScaledVector(direction, -Math.sign(back) * softCap(Math.abs(back), hips.most, 0.03));
     }
     this.clipsChest.copy(line);
-    if (axis.lengthSq() < 1e-12) return;
-    axis.normalize();
-    const pelvis = CLIPS.pelvis * over;
-    this.clipsChest.copy(up).applyAxisAngle(axis, 2 * over - pelvis);
-    this.facing.applyAxisAngle(axis, 2 * over - pelvis);
-    this.hipsForward.applyAxisAngle(axis, pelvis);
-    up.applyAxisAngle(axis, pelvis);
+    if (axis.lengthSq() > 1e-12) {
+      axis.normalize();
+      const pelvis = CLIPS.pelvis * over;
+      this.clipsChest.copy(up).applyAxisAngle(axis, 2 * over - pelvis);
+      up.applyAxisAngle(axis, pelvis);
+    }
+    // Where the shoulders and the hips face, as from upright: turned over with the trunk, no twist of its own comes in.
+    this.faced(clips.chest, this.clipsChest, this.facing);
+    this.faced(clips.hips, up, this.hipsForward);
+    this.faced(clips.chest, WORLD_UP, this.chestAim);
     this.left.crossVectors(this.clipsChest, this.facing).normalize();
   }
 
@@ -2138,13 +2174,15 @@ export class HumanoidRig {
    * (`reaching`); and out to the sides as the balance goes (`alarm`), as before. `target` in is the ride's hand, out the
    * drawn wrist; `pole` the elbow's side.
    */
-  private clipsArm(arm: ArmPose, elbow: { nose: number; up: number; toes: number }, side: Side, shoulder: Vector3, target: Vector3, pole: Vector3): void {
+  private clipsArm(arm: ArmPose, deep: number, further: ArmPose['elbow'], side: Side, shoulder: Vector3, target: Vector3, pole: Vector3): void {
     const { arms } = RIG_DETAIL;
     const ride = this.rideHand.copy(target);
     const direction = this.swung(arm.nose, arm.toes, this.nose.copy(WORLD_UP).negate(), this.clipsHand);
     target.copy(shoulder).addScaledVector(direction, arm.reach * this.armLength);
     const { nose, toes } = this.levelled(this.handNose, this.handToes);
-    pole.copy(WORLD_UP).multiplyScalar(elbow.up).addScaledVector(nose, elbow.nose).addScaledVector(toes, elbow.toes).normalize();
+    const { elbow } = arm;
+    pole.copy(WORLD_UP).multiplyScalar(elbow.up + deep * further.up).addScaledVector(nose, elbow.nose + deep * further.nose)
+      .addScaledVector(toes, elbow.toes + deep * further.toes).normalize();
     if (this.alarm > 0) {
       const down = this.bend.copy(this.chestLine).negate();
       const out = this.aimAcross.copy(direction).addScaledVector(down, -direction.dot(down));
@@ -2180,16 +2218,64 @@ export class HumanoidRig {
     }
     push(this.hipsAt, this.bones.get(BONES.spine[2])!.getWorldPosition(this.clearChest), clear.trunk);
     target.addScaledVector(palm.sub(from), share);
-    // The fingertips on the deck at the lowest, out past the rail as low as they like.
-    const tip = palm.copy(target).addScaledVector(along, clear.tips).sub(state.boardPosition);
-    const across = Math.abs(tip.dot(this.clearLine.set(1, 0, 0).applyQuaternion(state.boardQuaternion)));
-    const over = smooth((clear.deck + clear.edge - across) / clear.edge);
-    if (over <= 0) return;
-    const up = this.clearLine.set(0, 1, 0).applyQuaternion(state.boardQuaternion);
+    // The wrist over the deck by the palm's length at the lowest (the hand bends up over it, `SurferHand`), out past the rail as low as it likes.
+    const { up, high, over } = this.deckUnder(state, palm.copy(target).addScaledVector(along, clear.heel));
+    const low = clear.band - high;
+    if (over > 0 && low > 0) target.addScaledVector(up, share * over * low * Math.min(1, low / clear.band));
+  }
+
+  /** How high a point is over the deck, m, along the deck's normal `up`, and how much of it is inside the rails, 0 to 1. */
+  private deckUnder(state: RiderVisualState, point: Vector3): { up: Vector3; high: number; over: number } {
+    const { clear } = CLIPS;
+    const { deck } = this;
     const p = state.points;
-    const deck = this.scratch.copy(p[POINT.leftFoot]).add(p[POINT.rightFoot]).multiplyScalar(0.5).sub(state.boardPosition).dot(up);
-    const low = deck + clear.band - tip.dot(up);
-    if (low > 0) target.addScaledVector(up, share * over * low * Math.min(1, low / clear.band));
+    const from = this.scratch.subVectors(point, state.boardPosition);
+    const across = Math.abs(from.dot(deck.up.set(1, 0, 0).applyQuaternion(state.boardQuaternion)));
+    deck.over = smooth((clear.deck + clear.edge - across) / clear.edge);
+    deck.up.set(0, 1, 0).applyQuaternion(state.boardQuaternion);
+    deck.high = from.dot(deck.up) - this.scratch.copy(p[POINT.leftFoot]).add(p[POINT.rightFoot]).multiplyScalar(0.5).sub(state.boardPosition).dot(deck.up);
+    return deck;
+  }
+
+  /**
+   * `?bodyMoves=clips`: standing, the hands' own poses and their fingers (`SurferHand`) over the hands as drawn before, coming in
+   * after the landing and going out in a fall over `CLIPS.hand.in` s. After the smoothing layer (`PosedBody.update`): a hand
+   * follows its forearm as drawn. A hand on the tube's rail stays the rig's own.
+   */
+  drawHands(state: RiderVisualState): void {
+    if (RIG_SWITCHES.bodyMoves !== 'clips') return;
+    for (const side of SIDES) this.drawHand(state, side);
+  }
+
+  private drawHand(state: RiderVisualState, side: Side): void {
+    const dt = state.clock - this.handClock[side];
+    this.handClock[side] = state.clock;
+    const grabs = state.phase === 'standing' && this.isRearFoot(state, side) ? Math.max(0, Math.min(1, this.pose.grab.share)) * state.standingBlend : 0;
+    const wanted = this.clips ? 1 - grabs : 0;
+    if (dt > 0 && dt < 0.25) {
+      const most = dt / CLIPS.hand.in;
+      this.handShare[side] += Math.max(-most, Math.min(most, wanted - this.handShare[side]));
+    } else if (dt !== 0) {
+      this.handShare[side] = wanted;
+      this.hands[side].reset();
+    }
+    const share = smooth(this.handShare[side]);
+    if (share <= 0) return;
+    const { nose, toes } = this.levelled(this.handNose, this.handToes);
+    const own = this.clipsHandNow[side];
+    const shoulder = this.middle.setFromMatrixPosition(this.bones.get(BONES.arm[side])!.matrixWorld);
+    const elbow = this.handElbow.setFromMatrixPosition(this.bones.get(BONES.foreArm[side])!.matrixWorld);
+    const wrist = this.handWrist.setFromMatrixPosition(this.bones.get(BONES.hand[side])!.matrixWorld);
+    const forearm = this.direction.subVectors(wrist, elbow).normalize();
+    this.handBend.copy(elbow).sub(shoulder.lerp(wrist, 0.5));
+    // The forearm takes half of the palm's turn.
+    if (own.turn !== 0) this.turnBone(BONES.foreArm[side], forearm, (side === 'left' ? -0.5 : 0.5) * own.turn * DEG * share);
+    this.hands[side].solve({
+      forearm, bend: this.handBend, nose, toes, clock: state.clock, share, late: HAND_LATE,
+      // The arm's own share of the touch: the ride's comes and goes in a frame.
+      touch: this.clips ? this.reaching[side] : 0,
+      deck: state.phase === 'standing' ? this.deckUnder(state, wrist) : undefined,
+    }, own);
   }
 
   /** Before the stand, where the upper body is drawn and how fast it moves (`BodyMoves.take`'s channels): its own movements take over from there. */
@@ -2208,8 +2294,11 @@ export class HumanoidRig {
     const trunk = this.swingOf(this.scratch.copy(this.up).add(chestUp).normalize(), WORLD_UP, this.rideSwing);
     set(0, trunk.nose - along);
     set(1, trunk.toes - across);
+    set(3, this.facedYaw(this.facing, chestUp));
+    set(4, this.facedYaw(this.hipsForward, this.up));
     set(11, 1);
     set(12, 0);
+    set(13, 0);
     for (const side of SIDES) {
       const i = this.isRearFoot(state, side) ? 8 : 5;
       const arm = this.scratch.subVectors(this.joints.wrist[side], this.joints.shoulder[side]);
@@ -2394,8 +2483,8 @@ export class HumanoidRig {
       // Each on its own clock (`BodyMoves`), + toward the toes' side: Regular's right, the stick's −.
       const way = this.blend.stance === 'regular' ? -1 : 1;
       lead.head = way * this.clips.head;
-      lead.chest = way * this.clips.chest;
-      lead.hips = way * this.clips.hips;
+      lead.chest = 0;
+      lead.hips = 0;
     } else {
       lead.head = this.steerFollowers[0].follow(steer, state.clock);
       lead.chest = this.steerFollowers[1].follow(lead.head, state.clock);
