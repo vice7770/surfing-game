@@ -305,7 +305,14 @@ The owner, 15:02 UTC: "can we also work on the paddling needs to be more realist
 
 **Why it is stiff:** the lying body is one block on the board, with a sideways shift of 10 cm at most; standing, the same surfer has legs, hips and a waist that give. **Being worked on:** the lying body's physics (`claude/lying-body`, a design first) and the drawn paddling (`claude/human-moves`).
 
-**The test:** the largest sudden moves of chest and head while lying, pushing up and landing are no larger than standing on the same water; board and stroke inside the numbers above; at least as many waves caught, and the ride after the stand no worse by the stability report; and the owner's eye on a film.
+**Where it is rough** (15:57 UTC, `claude/lying-body` 090ea458f, six Canyon seas; the change of the head's speed in a 60th of a second, the worst 1 in 100): lying still 0.06 m/s, paddling 0.11, white water 0.18, **pushing up 1.74, landing 0.99**, the first second
+standing 0.25, riding 0.11. So lying itself is as smooth as riding; getting up is not. The stiff body comes loose from the deck in three pushes of four (24 of 32 in the coordinator's own count on four seas), and is then put back in its place in one step.
+The nose stands high because of where the weight lies, not for lack of volume: from 28 to 40 L the angle changes by 0.4°; with a person's real leg weights and the body 10 cm forward it falls to 5°.
+
+**The design** (accepted 16:01 UTC with changes, being built as `?lying=body`): one body of seven parts from lying to standing, each held by muscle, flesh and grip with a limit; nothing is ever placed; the arms carry weight in getting up; the board's roll has to come
+out of the shoulders' turn, the arms' weight and the hands, with no rule. Weight and trim get a switch of their own, because a body 12 cm forward caught 29 of 60 waves against 21, but 8 of 21 rides then ended 0.3 to 0.8 s sooner.
+
+**The test:** the sudden moves of chest and head in getting up are at most 0.25 m/s by the same measure, with no jump where one phase ends; board and stroke inside the numbers above; at least as many waves caught, and the ride after the stand no worse by the stability report; and the owner's eye on a film.
 
 ### How far the whole game is from the real surfer
 

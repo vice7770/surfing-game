@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T16:42:00+01:00',
+  updated: '2026-12-23T17:01:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -32,10 +32,10 @@ window.LINEUP = {
       result: 'Standing up, riding along, going down and up, and turns to both sides move as in your videos, hands included. The ride itself is exactly the same: 60 rides compared, no number different.' },
     { id: 'paddling', area: 'Movement', state: 'now', agents: 2, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
-      now: 'A first look at the new paddling is with you: the arm swings wide and low, the shoulders roll, the chest lifts and the head stays steady. Getting up is next: hands on the board until the feet land. Another agent designs the living body.',
-      next: 'The plan for the body. Then a film of the new paddling, before it goes into your game.',
+      now: 'The plan for the lying body is with you, as a picture. Lying and paddling are smooth already; getting up is the rough part, because the stiff body comes loose from the board and is put back with a jump. That is being built first. The new paddling is drawn; getting up with the hands on the board comes next.',
+      next: 'A film of the new paddling and of getting up, before anything goes into your game.',
       crew: [
-        { does: 'Designs the lying body\u2019s physics', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Builds the living body, getting up first', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws paddling, lying and getting up', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
 

@@ -686,6 +686,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **First step of the drawing** (`claude/human-moves` acb100b1a, 15:33 UTC, accepted): the shoulders roll 10° against the board, the arm swings wide and low, the chest lifts with each pull (16 to 21°) and comes down in the sprint, the head
      stays level. A picture went to the owner as a first look. Next: getting up without kneeling, with the hands down until the feet land; then heels up, lying still, white water; then a film from the same places.
    - **The board rolls the wrong way round in the stroke:** toward the pulling arm, in the clip toward the arm over the water (measured on the recorded ride). It is the ride's rule, so the lying body's design has to settle it.
+   - **The lying body's design is accepted** (16:01 UTC, `claude/lying-body` 090ea458f; picture with the owner): one living body from lying to standing. Lying is as smooth as riding already; getting up is 10 to 15 times rougher, because the stiff body comes
+     loose from the deck and is put back in one step. Steps: (1) getting up and holding on, (2) hips, waist, legs and the board's roll, (3) the stroke, (4) weight and trim under a switch of its own. Each ends with the stability report's quick run. The
+     coordinator's changes: lying down again, the climb onto the board and the duck-dive use the same body; the way up stays 1.20 s; today's paddling speeds stay; no rule for the board's roll. The board's volume stays (it isn't the cause), so there is no question for the owner.
    - **Before it goes into their game:** a film and their word.
 
 ## Surfer track — where it actually is

@@ -15,7 +15,7 @@
   - **The Canyon's foam starts too late behind the breaking point** compared with the owner's video (`claude/foam-births` 4007a26c4, `WALL.md`): no foam until the lip lands, about 4 m. Proposed: feed the front with what the wave loses
     beyond the lip's share while the lip falls. The physics advisor agrees (15:38 UTC); being built as `?foamStart=`, on the very steep part by default, on ordinary waves only after a film and the owner's word.
   - **Cutback, pump and Snap** are drawn and checked; the film is with the owner (15:18 UTC), whose word decides whether they go into the game.
-  - **A new order at 15:02 UTC:** paddling and lying down, more real and with the riding's physics (handoff item 39); `claude/lying-body` for the body, `claude/human-moves` for the drawing.
+  - **A new order at 15:02 UTC:** paddling and lying down, more real and with the riding's physics (handoff item 39); `claude/lying-body` for the body, `claude/human-moves` for the drawing. The body's design is accepted (16:01 UTC) and its first step, getting up, is being built as `?lying=body`.
   - **The cutback, the pump and the Snap are drawn like the clips** (`claude/human-moves` 92032aa6c, sheets accepted 15:06 UTC); a film for the owner comes before they go in. The board stays flat in the Snap: that is the ride's.
   - **The very steep part is designed and being built** (`claude/canyon-reef` 2293c0abe, `claude/canyon-steep`; handoff item 36).
   - **Next for the movements:** the cutback of clip 51, then the Snap and the pump with their own movements. Each ends with a film and the owner's word.
