@@ -87,4 +87,4 @@ Order 10 rode a control: the switch off and the stick one step (1/60 s) later. O
 | M3 | Few or none for `sq`; `med:s2:w5:none:right` is today's row for row or very near it |
 | M4 to M7 | As in section 5 |
 
-**`both` is dropped, 2026-12-23, about 06:44 UTC, before any ride of it with this law.** The orchestration's decision: the wetter board doesn't pass its own stability check (order 10), so the two together answer nothing that is asked now. The second half of M2 and its line in the table above are not ridden and not judged. What was seen of the pair is one Medium sea with the first law, and nothing is concluded from it.
+**`both` is dropped, 2026-12-23, about 06:42 UTC, before any ride of it with this law.** The orchestration's decision: the wetter board doesn't pass its own stability check (order 10), so the two together answer nothing that is asked now. The second half of M2 and its line in the table above are not ridden and not judged. What was seen of the pair is one Medium sea with the first law, and nothing is concluded from it.
