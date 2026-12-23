@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T17:18:00+01:00',
+  updated: '2026-12-23T17:51:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -30,19 +30,34 @@ window.LINEUP = {
       result: 'Standing up, riding along, going down and up, and turns to both sides move as in your videos, hands included. The ride itself is exactly the same: 60 rides compared, no number different.' },
     { id: 'paddling', area: 'Movement', state: 'now', agents: 2, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
-      now: 'Getting up is drawn new: the hands stay on the board until the feet have landed, no kneeling. The film of paddling and getting up, today beside new, is being made. The living body is being built: getting up first, because there the stiff body comes loose from the board and is put back with a jump.',
-      next: 'A film of the new paddling and of getting up, before anything goes into your game.',
+      now: 'You said yes to the new paddling and getting up. Then you saw a wrong front leg and wrong poses in getting up, and you were right both times. It is being drawn again after your newest video, which shows three real take-offs up close: a round back, both knees between the arms, low when the feet land. The living body is being built too, getting up first.',
+      next: 'A new film of getting up. Then paddling and getting up go into your game together.',
       crew: [
         { does: 'Builds the living body, getting up first', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws paddling, lying and getting up', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
 
-    { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 3, title: 'Canyon foam made of single particles',
+    { id: 'water-look', area: 'Waves', state: 'now', agents: 1, title: 'Can our water look like the big-wave videos?',
+      what: 'A trial with our own calculated water: a dark foot and a glowing top of the wave, a low warm sun, finer glitter, spray, and a low camera close behind.',
+      now: 'The video is compared with our game. The biggest difference is the light: our wave is almost evenly bright from foot to top, theirs is seven to eight times brighter at the top. A trial picture of our own wave is being made.',
+      next: 'The picture, today beside new. Nothing changes in your game without your word.',
+      crew: [
+        { does: 'Makes the trial picture', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
+    { id: 'new-clip', area: 'Movement', state: 'now', agents: 2, title: 'Your newest surf video as the measure',
+      what: 'One surfer close up: three take-offs, low turns, turns at the top with the board upright, cutbacks, tubes, one jump, and lying down again at the end.',
+      now: 'Two readers go through it picture by picture, each alone. Getting up and lying down are read, the turns are next.',
+      next: 'The low turn into the turn at the top, for our surfer.',
+      crew: [
+        { does: 'Reads the video, first reader', model: 'Sonnet 5.6', effort: 'default' },
+        { does: 'Reads the video, second reader', model: 'Sonnet 5.6', effort: 'default' },
+      ] },
+
+    { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'You chose the thicker foam. Now its speed is measured: the game without it, with the thinner and with the thicker foam. The humps that stood like posts are gone in the newest version.',
+      now: 'You chose the thicker foam. While preparing the speed test we found that the running game made no new foam at all, only our films did. That is fixed. Next is the speed test: without, thinner, thicker.',
       next: 'The numbers. It has to stay at 60 pictures a second. Then finer pieces close to the camera, and foam that starts earlier on the very steep part, like in your video.',
       crew: [
-        { does: 'Lets the foam start earlier, like in your video', model: 'Opus 5.6', effort: 'high' },
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws 100,000 pieces as one white mass', model: 'Opus 5.6', effort: 'xhigh' },
       ] },

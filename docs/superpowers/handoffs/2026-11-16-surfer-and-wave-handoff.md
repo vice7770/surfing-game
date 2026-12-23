@@ -520,6 +520,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      spacing that stand like posts and come and go in half a second (4396c4f80 removes them, being merged), large flat flakes near the camera, flat foam of one even grey. **Not measured yet: the frame rate.** It has to hold 60 pictures a second before the switch may go on in their game.
    - **The owner chose thicker** (about 16:17 UTC): "foam can thicker, what about performance would it affect it?" So 0.15 is the engine's value for the Canyon, and 0.3 stays on the address for comparing. The answer to their question is measured next, on a quiet machine: engine off, thinner, thicker, on the ride. The limit stays: at most
      2 ms more at the median and 3 at the 95th percentile, and 60 pictures a second.
+   - **State at 16:50 UTC:** the owner's "thicker" is the engine's own number now (`claude/foam-live` 9e77f45d1, slope 0.15; `?foamSlope=0.3` gives the thinner one). **The running game made no new foam at all** until the look builder's cure (the length of the sea's list was
+     read after the sea's worker had taken it back; films step the sea without a worker, so none could show it). The speed test (without, thinner, thicker, twice each, in the running game) comes next, with everything else paused; the estimate the owner has is 0.1 to
+     0.3 ms more for the thicker one and about 2.5 ms for the whole engine. `?foamStart=landing|steep|crest` is built and proven on `claude/foam-births` 0ebb3d89e (off on ordinary waves; the steep part fills the hook `onSteepStrip`).
+
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
      what is being worked on and how many agents are working on it"; "always update Breakline overview so im aware of what is being worked and
@@ -706,7 +710,27 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      coordinator's changes: lying down again, the climb onto the board and the duck-dive use the same body; the way up stays 1.20 s; today's paddling speeds stay; no rule for the board's roll. The board's volume stays (it isn't the cause), so there is no question for the owner.
    - **The new way of getting up is drawn and accepted** (16:02 UTC, `claude/human-moves` d1103b569): hands on the rails from 0.28 to 1.08 s, chest first with the hips down, the legs swing under, the hands stay down until the rear foot has landed, no kneeling. The hand turns 14° at the
      landing, today 55°. The film of paddling and getting up, today beside new, is being made from the same ride. Next for the drawing: lying still and the look back for the wave, white water.
-   - **Before it goes into their game:** a film and their word.
+   - **The film of paddling and getting up, today beside new, went to the owner at 16:24 UTC.** Asked "Put the new paddling and getting up in your game?", they said "Yes, put them in" (about 16:26 UTC).
+   - **Then they saw two faults, and are right about both:** "the new animation in the video has a messed up leg the he gets upe the board, namely the front leg" (about 16:28 UTC), and of the poses of the way up: "taking a look at this
+     stances, they look wrong also" (about 16:37 UTC). So nothing goes into their game until the getting up is right; then paddling and getting up go in together, with a new film first.
+   - **What bends the front leg:** the smoothing after the drawing (`bodyInertia.ts`) takes the quick swing of the leg for a jump when a picture comes late or two come very close together, and throws the foot past its place. At 60 even pictures a second it is
+     right; at 30 (as films are drawn) the front foot is up to 72 cm off, at 20 up to 118 cm; one single picture of 50 ms in the landing puts a foot more than 10 cm off in 24 of 40 tries, 100 ms in 36 of 40. Today's way up has the same fault, smaller (6 and 21 of 40).
+     Every drawing is now checked at 60, 30 and 20 pictures a second, with uneven steps, and every picture round a landing is looked at.
+   - **What is wrong in the poses:** the hips stay high on nearly straight legs, the trunk tips head down, the front knee goes outside the arm and the front foot lands ahead of the hands. In the clips both knees stay between the arms, the hips come down into a
+     low crouch while the hands are still on the deck, and only then does the surfer rise. The movement builder redraws it to those marks.
+
+40. **Can our own water look like the big-wave videos?** (2026-12-23, about 16:35 UTC, direct in the orchestration's session).
+   - **The owner's words:** "the previous water was build with Opus 5.5, I wonder if you can improve the water graphics with Opus 5.6. Im seeing some videos with impressive water [a big-wave surfing demo] can you tell me and compare with what you can build and
+     tell me if it can be done with the current water".
+   - **What the demo does** (looked at still by still): light through the top third of a tall steep face over a navy foot (1 to 7.6 in light; ours is nearly even, 0.10 to 0.17), a low warm sun behind the wave, small broken glitter, heaped clouds, haze and mountains, a veil of spray off the lip
+     and a plume behind the board, a low wide camera. As far as one can see its wave is one endless wall of a fixed shape; ours is calculated and breaks over the floor.
+   - **The trial** (`claude/water-mood`, Opus 5.6, xhigh, from the owner's build): the same light, ripples, spray and a trial camera on the Canyon's own water, drawing only, behind `?waterMood=bold`, off by default. A picture today beside new comes first, then
+     what each part costs. Nothing goes into their game without a film and their word. The tall steep wall itself is item 36's steep part.
+
+41. **A new clip as the measure for the movements: clip 52** (2026-12-23, about 16:40 UTC, direct in the orchestration's session).
+   - **The owner's words:** "what about the movement of the surfer" with a clip of 47 seconds, one surfer close from the side, six rides.
+   - **Why it matters:** it shows three take-offs and one lying down again (both are being built now), low bottom turns into top turns with the board almost upright (G13), cutbacks, getting faster, the stance in the tube, riding with the foam, a ride over the lip
+     and one jump. Two independent readers go through it (take-offs and lying down first); their reads go to `claude/video-ref-52`.
 
 ## Surfer track — where it actually is
 
