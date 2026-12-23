@@ -94,7 +94,7 @@ if __name__ == '__main__':
         print('lost:', [(k, ON[k]['fellAt'], ON[k]['cause']) for k in lost]); print('saved:', [(k, OFF[k]['fellAt'], OFF[k]['cause']) for k in won])
     if 'regress' in PARTS:
         print("\nM3 the rule's regressions, and the same rule the other way round")
-        for n, X, Y in ((f'worse with {B}', OFF, ON), (f'better with {B}', ON, OFF)):
+        for n, X, Y in ((f'worse with {B} (each: {A}, then {B})', OFF, ON), (f'better with {B} (each: {B}, then {A})', ON, OFF)):
             L = []
             for k, a in X.items():
                 b = Y.get(k); why = []
@@ -142,10 +142,10 @@ if __name__ == '__main__':
             for w in (0, 1, -1): line(NAME[s] + {0: '', 1: ', left', -1: ', right'}[w], [k for k in steers if stance(k) == s and w in (0, side(k))])
         line('all', steers)
     if 'runon' in PARTS:
-        print(f'\nM5 later: the nose since the stick (tS 1), {B} less {A}, deg: today, then the median change, the worst tenth, and how many lose more than 10 deg (of the pairs that both still stand)\n| | tS 3 | 3.5 | 4 | 5 |\n| --- | --- | --- | --- | --- |')
+        print(f'\nM5 later: the nose since the stick (tS 1), {B} less {A}, deg: today, then the median change, the worst tenth, and how many lose more than 10 deg (of the pairs that both still stand)\n| | tS 2 | 2.5 | 3 | 3.5 | 4 | 5 |\n| --- | --- | --- | --- | --- | --- | --- |')
         def line(n, K):
             out = []
-            for t in (3, 3.5, 4, 5):
+            for t in (2, 2.5, 3, 3.5, 4, 5):
                 D = []; O = []
                 for k in K:
                     a, b = ((at(F[w][k], 1), at(F[w][k], t)) for w in (A, B))
@@ -157,6 +157,12 @@ if __name__ == '__main__':
             line(SIZE[z], [k for k in steers if size(k) == z])
             for s in STANCES: line(f'- {NAME[s]}', [k for k in steers if size(k) == z and stance(k) == s])
         line('all', steers)
+        print(f'\nM5 the run-on, judged: the same on the rides that still stand at 6 s in {A} (the line: no stance and size with 8 or more loses more than 3 deg in the middle at tS 4)\n| | tS 2 | 2.5 | 3 | 3.5 | 4 | 5 |\n| --- | --- | --- | --- | --- | --- | --- |')
+        stay = [k for k in steers if at(F[A][k], 6)]
+        for z in SIZE:
+            line(SIZE[z], [k for k in stay if size(k) == z])
+            for s in STANCES: line(f'- {NAME[s]}', [k for k in stay if size(k) == z and stance(k) == s])
+        line('all', stay)
     if 'rock' in PARTS:
         print(f'\nM5 how often the lean turns back by 8 deg or more, a second, on a board under {SLOW} m/s with the stick centred, from tS 2.0 (times, seconds); the last second before a fall left out\n| | {A} | {B} | {A}, without the last second | {B}, without |\n| --- | --- | --- | --- | --- |')
         def line(n, K):
