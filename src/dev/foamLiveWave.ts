@@ -118,23 +118,31 @@ export class FoamWaveFront {
   constructor(private readonly wave: FoamWave, readonly width: number, slope = 0.3) {
     this.rows = Math.round(width);
     this.asked = foamAsked(wave.power, wave.pace, wave.shape.height, slope);
-    this.data = new Float32Array(16 * this.rows);
-    const texture = new DataTexture(this.data, 4, this.rows, RGBAFormat, FloatType);
+    this.data = new Float32Array(2 * 16 * this.rows);
+    const texture = new DataTexture(this.data, 4, 2 * this.rows, RGBAFormat, FloatType);
     texture.minFilter = texture.magFilter = NearestFilter;
     this.uniforms = { foamFront: { value: texture }, foamFrontRows: { value: this.rows } };
   }
 
+  /** A second row on each, half a metre behind it, that carries this share of its foam: for a moment two fronts lie over each other. */
+  twice = 0;
+  /** It stops breaking so many seconds in; what it carries then slides off at the law's rate, `stops` s to a share of 1/e. */
+  stopsAt = Number.POSITIVE_INFINITY;
+  stops = 2;
+
   /** The wave as it stands now, `since` s after it began to break. */
   update(since: number): void {
     const { wave, asked } = this;
-    for (let i = 0; i < this.rows; i += 1) {
+    const left = Math.exp(-Math.max(0, since - this.stopsAt) / this.stops);
+    for (const [part, share] of [[0, left], [this.rows, this.twice * left]]) for (let i = 0; i < this.rows; i += 1) {
       this.data.set([
-        i + 0.5 - this.rows / 2, wave.crest, 0, 1,
+        i + 0.5 - this.rows / 2, wave.crest - (part ? 0.5 : 0), 0, 1,
         1, wave.pace, wave.shape.height, wave.shape.depth,
-        asked.mass, asked.length, asked.depth, asked.eddy,
+        share * asked.mass, Math.sqrt(share) * asked.length, Math.sqrt(share) * asked.depth, asked.eddy,
         0.37, since, asked.eddySize, asked.eddyLife,
-      ], 16 * i);
+      ], 16 * (part + i));
     }
+    this.uniforms.foamFrontRows.value = this.twice > 0 ? 2 * this.rows : this.rows;
     this.uniforms.foamFront.value.needsUpdate = true;
   }
 }

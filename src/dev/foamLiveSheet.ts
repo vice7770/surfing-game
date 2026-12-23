@@ -471,7 +471,8 @@ const sheet = {
     lanes.forEach((lane, i) => {
       if (only !== undefined && only !== i) return;
       for (const [name, value] of Object.entries(change)) {
-        if (name === 'push') lane.motion.pile.stiff.x = value as number;
+        if (name === 'twice' || name === 'stopsAt' || name === 'stops') lane.front[name] = value as number;
+        else if (name === 'push') lane.motion.pile.stiff.x = value as number;
         else if (name === 'hold') lane.motion.pile.stiff.y = value as number;
         else if (name === 'full') lane.motion.pile.stiff.w = value as number;
         else if (name === 'cell') lane.motion.pile.cell = value as number;
