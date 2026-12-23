@@ -349,12 +349,16 @@ export class CanyonRun {
     this.logged = new Int32Array(nx);
   }
 
-  /** The sea was taken over or restored: the next reading is the next whole one from `time`, and takes the white it finds as running. */
+  /**
+   * The sea was taken over or restored: read at once, the white it finds taken as running. (Left to the next reading, a sea
+   * just built and given a whole swell stepped once with nothing held, and its next crest broke along the whole beach.)
+   */
   reset(time: number): void {
-    this.tick = Math.floor(time * this.rate + 1e-9);
     this.keptAt.fill(Number.NEGATIVE_INFINITY);
     this.logAt.fill(Number.NEGATIVE_INFINITY);
     this.started = false;
+    this.tick = Number.NaN;
+    this.update(time);
   }
 
   /** After a step of the sea at `time`, s: a reading when one is due. */

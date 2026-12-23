@@ -80,6 +80,25 @@ function drift(reference: BoussinesqSolver, device: BoussinesqSolver): {
   return { eta: worst, etaRms: Math.sqrt(squared / Math.max(1, signal)), flux, breaking: breaking / Math.max(1, wet), held, heldCells, shallow, shallowCells };
 }
 
+/** Where two waters are furthest apart, and where one breaks and the other does not (its middle and reach): for `?mode=sea&against=1`. */
+function apart(reference: BoussinesqSolver, device: BoussinesqSolver): string {
+  let worst = 0;
+  let cell = 0;
+  const xs: number[] = [];
+  const zs: number[] = [];
+  for (let i = 0; i < reference.h.length; i += 1) {
+    if (reference.h[i] <= 0.01 && device.h[i] <= 0.01) continue;
+    const difference = Math.abs(device.h[i] - reference.h[i]);
+    const x = reference.xCenters[i % reference.nx];
+    const z = reference.zCenters[Math.floor(i / reference.nx)];
+    if (difference > worst) [worst, cell] = [difference, i];
+    if ((reference.breakingStrength[i] > 0) !== (device.breakingStrength[i] > 0)) { xs.push(x); zs.push(z); }
+  }
+  const at = (values: number[], share: number) => values.sort((a, b) => a - b)[Math.floor(share * (values.length - 1))].toFixed(0);
+  return ` · furthest apart at x ${reference.xCenters[cell % reference.nx]}, z ${reference.zCenters[Math.floor(cell / reference.nx)]} (${reference.h[cell].toFixed(2)} m deep)`
+    + (xs.length ? ` · breaking differs in ${xs.length} cells, x ${at(xs, 0)}…${at(xs, 0.5)}…${at(xs, 1)}, z ${at(zs, 0)}…${at(zs, 0.5)}…${at(zs, 1)}` : '');
+}
+
 /** Hold the same plunge zone in both solvers, on the reference's most strongly breaking wet cell, along its flow. */
 function plungeBoth(reference: BoussinesqSolver, device: BoussinesqSolver): void {
   let cell = -1;
@@ -677,7 +696,7 @@ async function sea(): Promise<void> {
     await simulation.stepAsync(SURF_ZONE_STEP);
     ms += performance.now() - from;
     copy?.step(SURF_ZONE_STEP);
-    if (frame % (copy ? 60 : 600) !== 0) continue;
+    if (copy ? frame % 60 !== 0 && ![1, 2, 5, 10, 20, 40].includes(frame) : frame % 600 !== 0) continue;
     let high = 0;
     let fast = 0;
     for (let i = 0; i < solver.h.length; i += 1) {
@@ -690,9 +709,10 @@ async function sea(): Promise<void> {
     }
     const row: Record<string, number> = { t: frame / 60, bad, high, fast, ms: ms / frame };
     if (copy) Object.assign(row, drift(copy.solver as BoussinesqSolver, solver));
+    const where = copy ? apart(copy.solver as BoussinesqSolver, solver) : '';
     (result.rows as unknown[]).push(row);
-    say(`t ${(frame / 60).toFixed(0)} s · bad cells ${bad} · highest water ${high.toFixed(2)} m · fastest ${fast.toFixed(1)} m/s · ${(ms / frame).toFixed(1)} ms a step`
-      + (copy ? ` · max |Δh| ${row.eta.toExponential(2)} m · rms Δh / rms η ${row.etaRms.toExponential(2)} · max |Δq| ${row.flux.toExponential(2)} m²/s · breaking disagrees on ${(100 * row.breaking).toFixed(2)} %` : ''));
+    say(`t ${(frame / 60).toFixed(copy ? 2 : 0)} s · bad cells ${bad} · highest water ${high.toFixed(2)} m · fastest ${fast.toFixed(1)} m/s · ${(ms / frame).toFixed(1)} ms a step`
+      + (copy ? ` · max |Δh| ${row.eta.toExponential(2)} m · rms Δh / rms η ${row.etaRms.toExponential(2)} · max |Δq| ${row.flux.toExponential(2)} m²/s · breaking disagrees on ${(100 * row.breaking).toFixed(2)} %${where}` : ''));
     await new Promise((resolve) => setTimeout(resolve, 0));
     if (bad) break;
   }
