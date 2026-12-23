@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BreakingPower } from './breakingPower';
 import { FOAM_SECTIONS, FOAM_SECTION_FIELD, FOAM_SECTION_STRIDE, FOAM_STAGE, FoamSections, type LandingClock } from './foamSections';
+import { BREAK_LINE_FIELD, BREAK_LINE_STRIDE, BreakLine } from './breakLine';
 import { boreDissipation } from '../FoamField';
 
 const STEP = 1 / 60;
@@ -328,5 +329,65 @@ describe('the life of a stretch of crest (plan Q12, Q16, Q20)', () => {
     expect(out[F.speed]).toBeCloseTo(PACE, 0);
     expect(out[F.normalZ]).toBeCloseTo(1, 6);
     expect(out[F.since]).toBeGreaterThan(2);
+  });
+});
+
+describe('the door filled from the sections (`BreakLine`)', () => {
+  const read = (every: number, seconds = 9) => {
+    const sea = new Strip([{ z: running(), on: (t) => t < 16 }]);
+    const line = new BreakLine(sea.nx * FOAM_SECTIONS.perColumn, sea.dx);
+    const out = new Float32Array(line.capacity * FOAM_SECTION_STRIDE);
+    const L = BREAK_LINE_FIELD;
+    let joules = 0;
+    let before = 0;
+    let last = sea.time;
+    let step = 0;
+    const seen: number[][] = [];
+    line.read(out, sea.sections.write(out, sea.time), sea.time);
+    sea.run(seconds, () => {
+      step += 1;
+      if (step % every) return;
+      line.read(out, sea.sections.write(out, sea.time), sea.time);
+      for (let n = 0; n < line.count; n += 1) {
+        const row = [...line.rows.subarray(n * BREAK_LINE_STRIDE, (n + 1) * BREAK_LINE_STRIDE)];
+        if (n === 0) seen.push(row);
+        joules += (row[L.rolling] + row[L.landing]) * row[L.width] * (sea.time - last);
+        if (row[L.since] < 0) before = Math.max(before, row[L.rolling] + row[L.landing]);
+      }
+      last = sea.time;
+    });
+    return { sea, joules, before, seen };
+  };
+
+  it('hands on every joule of a break once, as rolling or as landing, however many states the page misses', () => {
+    for (const every of [1, 4]) {
+      const { sea, joules, before, seen } = read(every);
+      expect(joules / sea.sections.foamed, `every ${every}`).toBeCloseTo(1, 2);
+      expect(sea.sections.foamed / sea.sections.taken).toBeCloseTo(1, 2);
+      // Nothing while the lip falls; its landing is hardest at the touch and over within a second.
+      expect(before).toBe(0);
+      const L = BREAK_LINE_FIELD;
+      const falls = seen.filter((row) => row[L.landing] > 0);
+      const hardest = Math.max(...falls.map((row) => row[L.landing]));
+      expect(falls.findIndex((row) => row[L.landing] === hardest)).toBeLessThan(2);
+      expect(falls.find((row) => row[L.since] > 1)![L.landing]).toBeLessThan(0.05 * hardest);
+    }
+  });
+
+  it('gives each place the numbers any wave has', () => {
+    const { sea, seen } = read(1, 4);
+    const L = BREAK_LINE_FIELD;
+    const row = seen[seen.length - 1];
+    expect(Math.abs(row[L.z] - running()(sea.time))).toBeLessThan(1);
+    expect([row[L.normalX], row[L.normalZ], row[L.width], row[L.thrown]].map((v) => v + 0)).toEqual([0, 1, 1, 0]);
+    expect(row[L.pace]).toBeCloseTo(PACE, 0);
+    expect(row[L.depth]).toBeCloseTo(DEPTH, 1);
+    expect(row[L.height]).toBeGreaterThan(0.7);
+    expect(row[L.down]).toBeCloseTo(Math.sqrt(2 * 9.81 * row[L.height]), 3);
+    expect(row[L.ahead] / row[L.height]).toBeGreaterThan(0.4);
+    expect(row[L.rolling]).toBeGreaterThan(100);
+    const fall = seen.find((r) => r[L.landing] > 0)!;
+    expect(fall[L.lip]).toBeCloseTo((2.5 * fall[L.landing]) / (1025 * (fall[L.down] ** 2 + fall[L.forward] ** 2)), 4);
+    expect(seen[0][L.since]).toBeLessThan(0);
   });
 });

@@ -365,6 +365,60 @@ sea at 0.58 of its pace, 14 late pictures). It was not run on a quiet machine, s
 
 **Left open:** seen along the crest, far off, the foot's tongues look like feathers; the bits that should lead the foot by 0.3 to 1 m (particles are to do that).
 
+## Part 5: what the breaking line asks of the live foam
+
+The foam body of parts 2 and 3a is closed: the foam is made of single pieces from here on. This part is the way from the sea to
+those pieces: the door (`breakLine.ts`) and what each of its rows asks for (`foamBirths.ts`). Nothing draws it yet. The laws: LAWS.md beside this file
+on the branch of the live foam.
+
+**The door** has a row for each place on a breaking line, in numbers any wave can give. Three were missing on the Canyon and are read now:
+the depth of the water ahead and how far the crest stands over it (`BreakingPower.ahead`, `tall`: the solver's surface as far beyond the foot as
+the foot lies from the crest), and where the lip lands (the spilling curl's `landing`). Rolling and landing power are what a section has lost since the last state
+the page read, so a page that misses states misses no energy. A landed lip gives up what it held with an e-folding time of 0.25 s.
+
+**The front** (`foamFront`): the foam F that has to lie there follows the roller's balance, dA/dt = P/ρc² − A gβ/c. So it is P/(0.45 ρgcβ) while the power lasts, and builds up
+and fades with c/gβ. It stays with the place: a section that changes its number takes over what lay there.
+
+Waves the game doesn't have, through the same code (β = 0.3; thrown pieces seen from 6 m):
+
+| kW a metre | H, pace | F, m³ a metre | length | mean depth | fades by e in | thrown at the landing | in pieces |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.7 | 0.7 m, 3.8 m/s | 0.14 | 1.2 m | 11 cm | 1.3 s | 0.07 m³ a metre | 161 a metre |
+| 2.7 | 1.2 m, 6 m/s | 0.33 | 1.9 m | 17 cm | 2.0 s | 0.16 | 199 |
+| 10 | 2 m, 7.5 m/s | 0.98 | 3.3 m | 30 cm | 2.6 s | 0.40 | 284 |
+| 20 | 2.6 m, 8.5 m/s | 1.73 | 4.3 m | 40 cm | 2.9 s | 0.61 | 332 |
+
+The account (`foamAccount.test.ts`, a strip of single pieces on the processor that fills up what is missing): 91 to 95 % of F lies there at 0.5, 2.65, 7.6, 10 and
+20 kW, and the foam born each second is 0.53, 0.91, 0.93, 0.95 and 1.04 of what the power pays for. At 0.5 kW the mass is only four cells long and its
+pieces stay 2.1 s in the place of 1.2.
+
+On the Canyon, seed 4, 40 s, one pass (`births.ts`), all rows that hold more than 0.02 m³ a metre:
+
+| | Medium: middle, highest tenth, most | Big: middle, highest tenth, most |
+| --- | --- | --- |
+| rolling power, kW a metre | 0.43, 1.4, 14.8 | 2.3, 5.9, 28.5 |
+| F, m³ a metre | 0.06, 0.13, 0.57 | 0.23, 0.55, 1.7 |
+| length, m | 0.8, 1.2, 2.5 | 1.6, 2.5, 4.3 |
+| mean depth, cm | 7, 11, 23 | 15, 23, 39 |
+| rows | 293, 388, 419 | 542, 678, 709 |
+| pieces thrown a second | 17, 78, 447 | 164, 402, 1870 |
+| most in one step | 15 | 66 |
+
+- **A number that changes empties nothing:** a place lost more than a fifth of its foam in a step 7 times in 652,543 on Big (663 times if the foam were kept by number), 5 in 216,146 on Medium.
+- **Where the account doesn't close:** on Big 22 % of the foam paid for is more than the crest can carry (0.35 H²) and is left out. All but 4 % of that lies where
+  the water ahead is under 0.4 m deep, at the slow last bores; over 0.8 m of water it is none (counted over 15 s).
+- **Of the foam thrown** 97 % is born as pieces on Big and 93 % on Medium; the rest is over dry sand or left when a section goes. A weak landing far away makes less
+  than one piece a metre: what is left goes on to the next metre of crest until it makes one.
+- **Cost**, with the machine busy (load 30 to 55), the middle of the steps: the door 0.05 to 0.08 ms, the births 0.15 to 0.28 ms.
+
+**After a landing** the mass grows (the middle of each group's landings, Big; the strongest tenth has 9.0 kW a metre and Medium's strongest 1.3):
+
+| | at once | 0.5 s | 1 s | 2 s | thrown by then, at 0.5 s and in all |
+| --- | --- | --- | --- | --- | --- |
+| middle: F, length | 0, 0 | 0.04 m³, 0.6 m | 0.07, 0.9 m | 0.13, 1.2 m | 0.045, 0.051 m³ a metre |
+| strongest tenth | 0.01, 0.4 m | 0.33, 1.9 m | 0.53, 2.4 m | 0.73, 2.8 m | 0.53, 0.61 |
+| Medium, strongest tenth | 0, 0 | 0.05, 0.7 m | 0.09, 1.0 m | 0.13, 1.2 m | 0.030, 0.035 |
+
 ## Beside real foam
 
 Looked at in the browser, by eye; nothing of them is kept here.
@@ -474,6 +528,6 @@ One step costs 0.22 ms on the processor, with other work running.
 
 ## To run it again
 
-`shots/head.json`, `power.json`, `cut.json`, `film.json` and `shore.json` are part 2's shots. `trace.ts` (breaking cells and the eddy work), `rules.py` (the table above from it), `sections.ts` (events and tracks), `ride-same.ts` and `shoot.mjs` say how in
+`shots/head.json`, `power.json`, `cut.json`, `film.json` and `shore.json` are part 2's shots. `trace.ts` (breaking cells and the eddy work), `rules.py` (the table above from it), `sections.ts` (events and tracks), `ride-same.ts`, `births.ts` (part 5's numbers) and `shoot.mjs` say how in
 their first lines. Part 1's shot is [shots/section.json](shots/section.json): four cameras, 1280 × 720; the low, rear and above cameras run with the crest at
 6.35 m/s, the side camera stands still. The large files are not kept.

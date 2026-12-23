@@ -140,7 +140,7 @@ export class BreakLine implements BreakingLine {
       if (sections[s + S.stage] >= FOAM_STAGE.collapse && !(rolling > 0 || landing > 0)) continue;
       const o = n * BREAK_LINE_STRIDE;
       const pace = sections[s + S.speed];
-      const height = Math.max(0, sections[s + S.height]);
+      const height = Math.max(0, sections[s + S.tall]);
       const down = Math.sqrt(2 * GRAVITY * height);
       rows[o + F.id] = id;
       rows[o + F.x] = sections[s + S.x];

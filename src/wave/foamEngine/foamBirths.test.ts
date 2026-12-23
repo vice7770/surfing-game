@@ -167,7 +167,7 @@ describe('what the breaking line asks of the live foam', () => {
     };
     const [before] = run(10, [1]);
     expect(run(STEP, [1, 2])[1] / before).toBeGreaterThan(0.99);
-    expect(run(STEP, [2])).toHaveLength(1);
+    expect(run(0.1, [2])).toHaveLength(1);
     expect(run(STEP, [2])[0] / before).toBeGreaterThan(0.99);
     // Not there for a tenth of a second: it has only begun to fade.
     expect(run(0.1, [])[0] / before).toBeGreaterThan(0.94);
@@ -185,11 +185,18 @@ describe('what the breaking line asks of the live foam', () => {
         expect(volume(pieces) / births.born).toBeCloseTo(1, 3);
         expect((births.born + births.waiting() + births.dry) / births.thrown).toBeCloseTo(1, 6);
       }
-      expect(told[0].births.born / told[0].births.thrown, `${wave.power} W/m near`).toBeGreaterThan(0.95);
+      for (const t of told) expect(t.births.born / t.births.thrown, `${wave.power} W/m`).toBeGreaterThan(0.95);
       expect(told[0].pieces.length).toBeGreaterThan(5 * told[1].pieces.length);
       for (const p of told[0].pieces) expect(2 * p[3]).toBeGreaterThanOrEqual(FOAM_LAWS.least * 0.999);
       for (const p of [...told[0].pieces, ...told[1].pieces]) expect(2 * p[3]).toBeLessThanOrEqual(FOAM_LAWS.most * 1.001);
     }
+  });
+
+  it('loses no weak landing far away: metres that make less than a piece each make one together', () => {
+    const { births, pieces } = watch(new MadeUp({ ...WAVES[0], power: 100, lip: 40 }, 3), 5, 80);
+    expect(births.thrown / 40).toBeLessThan(0.35 * (Math.PI / 6) * FOAM_LAWS.most ** 3);
+    expect(pieces.length).toBeGreaterThan(3);
+    expect(births.born / births.thrown).toBeGreaterThan(0.85);
   });
 
   it('runs with the crest whichever way it goes, its splash up from where the lip lands', () => {
