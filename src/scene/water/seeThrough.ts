@@ -1,6 +1,6 @@
 import {
   Color, DepthTexture, DoubleSide, FrontSide, GLSL3, Group, HalfFloatType, Matrix4, Mesh, NearestFilter, PlaneGeometry, RGBAFormat, ShaderMaterial,
-  UnsignedIntType, Vector2, WebGLRenderTarget, type Camera, type Material, type Object3D, type PerspectiveCamera, type Texture,
+  UnsignedIntType, Vector2, Vector4, WebGLRenderTarget, type Camera, type Material, type Object3D, type PerspectiveCamera, type Texture,
   type WebGLRenderer,
 } from 'three';
 import { DEV_TOOLS } from '../../devTools';
@@ -9,6 +9,7 @@ import { waterCubicPars } from './cubicSurface';
 import { waterFoldPars } from './waterFold';
 import { PLUME_DENSITY } from './richWaterGlsl';
 import { seeThroughSmooth } from './lookSwitches';
+import { seeThroughBox, targetBox } from './seeThroughBox';
 
 /**
  * Round G6 (`?seeThrough=on`, docs/research/water-look-g6): the rider's and the board's parts under the water drawn
@@ -352,18 +353,23 @@ export const seeThroughSmoothFragmentPars = /* glsl */ `
 uniform sampler2D waterSeeThrough;
 uniform sampler2D waterSeeThroughPath;
 uniform mat4 waterSeeThroughView;
+// The layer holds only the rider's part of the picture: its corner in the whole layer, and the whole layer's size (0: nothing).
+uniform vec4 waterSeeThroughPlace;
 uniform vec2 waterSeeThroughKnobs;
 uniform float waterSeeThroughDebug;
 vec4 waterSeeThroughProbe = vec4( 0.0 );
 // ?seeThrough=smooth (round G10): T·k·L_obj + (1 − T)·R∞·gain where the layer covers, four texels of the half-size
 // layer weighed by their bilinear weight and their covered share; nothing from below the surface (face < 0).
 vec3 waterSeeThroughMix( vec3 body, float face, float air ) {
-  if ( face < 0.0 ) return body;
+  if ( face < 0.0 || waterSeeThroughPlace.z <= 0.0 ) return body;
   vec4 clip = waterSeeThroughView * vec4( vWaterWorld, 1.0 );
   if ( clip.w <= 0.0 ) return body;
-  ivec2 size = textureSize( waterSeeThrough, 0 );
+  ivec2 size = ivec2( waterSeeThroughPlace.zw );
   vec2 g = ( clip.xy / clip.w * 0.5 + 0.5 ) * vec2( size ) - 0.5;
   ivec2 c = ivec2( floor( g ) );
+  ivec2 corner = ivec2( waterSeeThroughPlace.xy );
+  ivec2 held = textureSize( waterSeeThrough, 0 );
+  if ( any( lessThan( c + 1, corner ) ) || any( greaterThanEqual( c, corner + held ) ) ) return body;
   vec2 f = g - vec2( c );
   float here = vViewPosition.z;
   float along = length( vViewPosition ) / max( 1e-4, vViewPosition.z );
@@ -372,7 +378,8 @@ vec3 waterSeeThroughMix( vec3 body, float face, float air ) {
   float path = 0.0;
   for ( int i = 0; i < 4; i ++ ) {
     ivec2 o = ivec2( i & 1, i >> 1 );
-    ivec2 at = clamp( c + o, ivec2( 0 ), size - 1 );
+    ivec2 at = clamp( c + o, ivec2( 0 ), size - 1 ) - corner;
+    if ( any( lessThan( at, ivec2( 0 ) ) ) || any( greaterThanEqual( at, held ) ) ) continue;
     vec4 texel = texelFetch( waterSeeThrough, at, 0 );
     if ( texel.a <= 1e-3 ) continue;
     vec4 kept = texelFetch( waterSeeThroughPath, at, 0 ) / texel.a;
@@ -447,6 +454,8 @@ export class SeeThroughLayer {
   private readonly clear = new Color();
   /** The water's uniforms (the dev probe's prediction reads its attenuation and body gain). */
   readonly water: UniformMap;
+  /** Every root in one pass, so the samples are put together once. */
+  private readonly together = new Group();
   private last?: { renderer: WebGLRenderer; camera: Camera; roots: readonly Object3D[] };
 
   constructor(water: UniformMap) {
@@ -463,6 +472,7 @@ export class SeeThroughLayer {
       waterSeeThroughDebug: { value: 0 },
       // Round G10: the smooth layer's second target (path and distance), read only with `?seeThrough=smooth`.
       waterSeeThroughPath: { value: null },
+      waterSeeThroughPlace: { value: new Vector4() },
     };
     this.layerUniforms = {
       waterSurface: water.waterSurface,
@@ -474,6 +484,7 @@ export class SeeThroughLayer {
       seeThroughSunShare: { value: 0.5 },
     };
     this.ladder.visible = false;
+    this.together.matrixWorldAutoUpdate = false;
     LADDER_DEPTHS.forEach((depth, i) => {
       const card = new Mesh(new PlaneGeometry(0.3, 0.3).rotateX(-Math.PI / 2), this.layerMaterialFor(undefined, false, depth));
       card.position.set(i * 0.6, 0, 0);
@@ -541,6 +552,44 @@ export class SeeThroughLayer {
     return this.smoothTarget;
   }
 
+  /**
+   * The smooth layer cut to where the rider and the board are under the water, or none where they are not. The picture's
+   * places stay the whole layer's (`waterSeeThroughPlace`): the target is a window on it.
+   */
+  private placeSmooth(camera: Camera, roots: readonly Object3D[], width: number, height: number): WebGLRenderTarget | undefined {
+    const place = this.uniforms.waterSeeThroughPlace.value as Vector4;
+    // Before the renderer does it: the box is this picture's, not the last one's.
+    camera.updateMatrixWorld();
+    for (const root of roots) root.updateMatrixWorld();
+    const box = this.ladder.visible ? { x: 0, y: 0, width, height }
+      : seeThroughBox(roots, { projection: camera.projectionMatrix, view: camera.matrixWorldInverse, width, height, surface: this.highestWater });
+    if (box.width === 0) {
+      place.set(0, 0, 0, 0);
+      return undefined;
+    }
+    const target = this.smoothLayer();
+    const window = targetBox(box, target, width, height);
+    if (target.width !== window.width || target.height !== window.height) target.setSize(window.width, window.height);
+    target.viewport.set(-window.x, -window.y, width, height);
+    place.set(window.x, window.y, width, height);
+    return target;
+  }
+
+  /** The highest node of the drawn water within two nodes of (x, z), m. */
+  private readonly highestWater = (x: number, z: number): number => {
+    const { data } = (this.layerUniforms.waterSurface.value as Texture).image as { data: Float32Array };
+    const grid = this.layerUniforms.waterGrid.value as Vector4;
+    const { x: nx, y: nz } = this.layerUniforms.waterGridSize.value as Vector2;
+    const i = Math.round((x - grid.x) / grid.z);
+    const j = Math.round((z - grid.y) / grid.z);
+    let high = -Infinity;
+    for (let v = -2; v <= 2; v += 1) {
+      const line = Math.min(nz - 1, Math.max(0, j + v)) * nx;
+      for (let u = -2; u <= 2; u += 1) high = Math.max(high, data[2 * (line + Math.min(nx - 1, Math.max(0, i + u)))]);
+    }
+    return high;
+  };
+
   /** The ladder's cards in the smooth layer's programs (round G10), made on first use. */
   private smoothCards?: ShaderMaterial[];
 
@@ -548,12 +597,17 @@ export class SeeThroughLayer {
   render(renderer: WebGLRenderer, camera: Camera, roots: readonly Object3D[]): void {
     // Round G10: `?seeThrough=smooth` draws the multisampled layer, and the water reads its two targets.
     const smooth = seeThroughSmooth.value;
-    const target = smooth ? this.smoothLayer() : this.target;
     renderer.getDrawingBufferSize(this.size);
     const scale = this.scaleOverride ?? LAYER_SCALE;
     const width = Math.max(1, Math.round(this.size.x * scale));
     const height = Math.max(1, Math.round(this.size.y * scale));
-    if (target.width !== width || target.height !== height) target.setSize(width, height);
+    const target = smooth ? this.placeSmooth(camera, roots, width, height) : this.target;
+    if (!target) {
+      // Nothing of them is under the water: nothing to draw, and nothing for the water to read.
+      this.last = { renderer, camera, roots };
+      return;
+    }
+    if (!smooth && (target.width !== width || target.height !== height)) target.setSize(width, height);
     for (const root of roots) {
       root.traverse((object) => {
         const mesh = object as Mesh;
@@ -579,8 +633,13 @@ export class SeeThroughLayer {
       renderer.setClearColor(0x000000, 0);
       renderer.clear(true, true, false);
       renderer.autoClear = false;
-      for (const root of roots) renderer.render(root, camera);
-      if (this.ladder.visible) renderer.render(this.ladder, camera);
+      if (smooth) {
+        this.together.children = this.ladder.visible ? [...roots, this.ladder] : [...roots];
+        renderer.render(this.together, camera);
+      } else {
+        for (const root of roots) renderer.render(root, camera);
+        if (this.ladder.visible) renderer.render(this.ladder, camera);
+      }
     } finally {
       for (const [mesh, material] of this.swapped) mesh.material = material;
       this.swapped.length = 0;
