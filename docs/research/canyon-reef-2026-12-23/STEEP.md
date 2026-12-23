@@ -40,13 +40,15 @@ Measured on the recordings, over a quarter second, for riders who hold one heigh
 
 | Rider | Medium: usual | Medium: one in ten more than | Big: usual | Big: one in ten more than |
 | --- | --- | --- | --- | --- |
-| Along at 4.6 m/s | 3 / 4 / 5 / 6 | 8 / 10 / 12 / 16 degrees a second | 4 / 6 / 8 / 8 | 9 / 13 / 18 / 26 |
-| Along at 7.3 m/s | 1 / 1 / 2 / 3 | 4 / 6 / 8 / 12 | 2 / 3 / 3 / 4 | 9 / 12 / 17 / 21 |
-| Turned back, 5 m/s toward the white | 13 / 17 / 20 / 24 | 26 / 39 / 56 / 74 | 16 / 25 / 32 / 43 | 28 / 42 / 58 / 78 |
+| Along at 4.6 m/s | 2 / 3 / 4 / 4 | 8 / 11 / 12 / 16 degrees a second | 4 / 6 / 8 / 8 | 10 / 14 / 19 / 26 |
+| Along at 7.3 m/s | 1 / 1 / 2 / 3 | 4 / 5 / 7 / 12 | 2 / 4 / 4 / 5 | 9 / 12 / 15 / 21 |
+| Turned back, 5 m/s toward the white | 11 / 15 / 15 / 18 | 26 / 40 / 58 / 77 | 15 / 22 / 31 / 42 | 28 / 42 / 57 / 81 |
 
 The wall that threw the riders in the test face came at 100 degrees a second (0 to 25 in a quarter second). Riding straight UP the face is another matter: there the slope changes with speed over radius, some 150 degrees a second at the foot (6.3 m/s on 2.4 m), and the feet carry about 2.5 times the body's weight at 15 % of the height (worked out, on the water's own speed). No shape with this height and 80 degrees at the top does better; a higher wave does.
 
 **The one number, how hard it breaks here.** It is the floor's climb along the wave's own way: the depth 14 m out from the crest less the depth 4 m in, over 18 m. None of the shape at 1:60 and gentler, all of it at 1:28 and steeper. The terrace (1:180) keeps the sea's own face, the reef reads 1:14 to 1:26. Mead and Black's table for real breaks puts "steep faced, but rarely tubing" at 1:30 to 1:35, "hollow, pitching" at 1:21 to 1:26 and "very hollow" at 1:17 to 1:21 (their Table 6.2 through their equation, vortex ratio = 0.065 X + 0.821). So the same number, past 1:26, is what opens the tube later. The step from their contour measure to our 18 m is a guess.
+
+**And the wave must be high for its water.** The floor alone gave a weak wave of 0.96 m, whose own face stood at 10 degrees in twice its depth, a wall of 77. So a second condition: the wave's height over the still depth under its crest, none of the shape at 0.65, all at 0.9. On the reef the waves that break hard here stand at 0.9 to 1.3, that weak one at 0.4 to 0.55. The two limits are mine, set round the 0.78 that Mead and Black use for breaking.
 
 ## On the recorded sea
 
@@ -54,19 +56,19 @@ The main wave of each recording, seed 1. The middle number of the wave's life on
 
 | | Medium, 26-44 s | Big, 48-72 s |
 | --- | --- | --- |
-| Whole shape beside the white | 10.6 s, 70 m of reef | 13.6 s, 102 m of reef |
+| Whole shape beside the white | 10.0 s, 66 m of reef | 13.3 s, 101 m of reef |
 | Pace of the white along the reef | 6.7 m/s | 7.5 m/s |
-| 0 m ahead | 1.32 m high; 31 / 55 / 72, 79; foot 1.2 m | 1.85 m; 31 / 55 / 74, 80; foot 1.6 m |
-| 2 m ahead | 1.39 m; 29 / 52 / 68, 77; foot 1.3 m | 1.89 m; 29 / 53 / 71, 77; foot 1.8 m |
-| 4 m ahead | 1.46 m; 25 / 45 / 62, 68; foot 1.7 m | 1.94 m; 25 / 46 / 64, 71; foot 2.2 m |
-| 8 m ahead | 1.55 m; 16 / 26 / 33, 35; foot 3.8 m | 2.05 m; 16 / 28 / 38, 41; foot 4.5 m |
-| Radius of the foot at 0 / 2 / 4 / 6 / 8 m | 1.2 / 1.5 / 1.9 / 4.8 / 6.8 m | 1.7 / 1.9 / 2.3 / 4.5 / 7.3 m |
+| 0 m ahead | 1.32 m high; 31 / 54 / 72, 79; foot 1.2 m | 1.85 m; 31 / 55 / 74, 79; foot 1.6 m |
+| 2 m ahead | 1.39 m; 29 / 51 / 67, 76; foot 1.4 m | 1.89 m; 29 / 52 / 70, 77; foot 1.8 m |
+| 4 m ahead | 1.46 m; 24 / 44 / 59, 65; foot 1.8 m | 1.94 m; 24 / 45 / 63, 68; foot 2.3 m |
+| 8 m ahead | 1.56 m; 15 / 23 / 25, 27; foot 4.4 m | 2.05 m; 15 / 27 / 34, 37; foot 4.9 m |
+| Radius of the foot at 0 / 2 / 4 / 6 / 8 m | 1.1 / 1.4 / 2.0 / 4.7 / 7.8 m | 1.7 / 1.9 / 2.5 / 4.9 / 8.5 m |
 | The sea's own steepest beside the white | 29 | 30 |
 
 No place where the surface crosses itself. Two things fall short of the order:
 
 - **Big's white runs at 7.5 m/s, over the 5 to 7 asked.** It was not changed: the pace that meets this reef's edge is set by its 42 degrees. A more slanted reef would slow it, but that is another reef than the one agreed.
-- **The foot is 1.2 to 2.2 m ahead of the crest beside the white, not 2 to 3.5.** The distance goes with the height (0.86 of it at full shape). The wave in the clip looks about 2.9 m high (read by eye), where this shape gives 2.5 m. Beside the white these two waves are 1.3 to 1.9 m high.
+- **The foot is 1.2 to 2.3 m ahead of the crest beside the white, not 2 to 3.5.** The distance goes with the height (0.86 of it at full shape). The wave in the clip looks about 2.9 m high (read by eye), where this shape gives 2.5 m. Beside the white these two waves are 1.3 to 1.9 m high.
 
 ## How it comes in, and what moves
 
@@ -84,14 +86,14 @@ At each contact point the nearest point of the drawn surface, never the one stra
 
 - **Depth** square to the surface, as the contact `square` on `claude/vertical-turn`.
 - **Water** along the surface: the wave's pace along the slope, less `sqrt((c - u)^2 - 2 g h)`, with c the wave's pace, u the sea's own flow ahead of the foot and h the height over the foot; never under 0.1 c. Square to the surface it moves exactly as the drawn surface does. The solver's rule (all of the surface's rise as upward flow) gives 41 m/s at 80 degrees and must be off here.
-- **The bend's press:** speed squared times the bend. Measured, in weights: 1.4 at 30 % of the height, 1.0 at 60 %, 0.5 at 85 %, 1 m from the white on Medium; 1.5 / 1.1 / 0.5 on Big. The slope's own share comes on top.
+- **The bend's press:** speed squared times the bend. Measured, in weights: 1.4 at 30 % of the height, 0.9 at 60 %, 0.5 at 85 %, 1 m from the white on Medium; 1.5 / 1.1 / 0.5 on Big. The slope's own share comes on top.
 - **Into the sea:** by the share, over the last 3 m ahead of the foot and 2 m behind the crest. There depth, slope and water are all blended with the solver's.
 
-Measured 4 m from the white at 30 / 60 / 85 % of the height, Medium: up 2.6 / 3.1 / 2.7 m/s, toward the beach 1.0 / 2.6 / 4.1. Big: up 3.2 / 3.8 / 3.3, toward the beach 2.2 / 4.3 / 6.0.
+Measured 4 m from the white at 30 / 60 / 85 % of the height, Medium: up 2.4 / 3.0 / 2.7 m/s, toward the beach 0.9 / 2.6 / 4.0. Big: up 3.1 / 3.7 / 3.5, toward the beach 1.9 / 4.1 / 5.9.
 
-**How still it is** for somebody who rides with it (20 readings a second, root mean square): up and down 0.2 to 1.3 m/s2 on both; across 0.5 to 1.9 on Medium and 1.0 to 3.6 on Big, the most at the foot beside the white. Before the trough's level was held to 0.6 m/s, one jump of it at the reef's end gave 4.4 up and down.
+**How still it is** for somebody who rides with it (20 readings a second, root mean square): up and down 0.2 to 1.3 m/s2 on both; across 0.5 to 2.1 on Medium and 0.9 to 3.5 on Big, the most at the foot beside the white. Before the trough's level was held to 0.6 m/s, one jump of it at the reef's end gave 4.4 up and down.
 
-**What it costs** (a trial on a busy machine, so an upper limit): the exact contact is 9 us a point, too dear for the 700 to 800 points a riding surfer asks for in a step. A small table under the board, 5 stations by 96 rows at the start and the end of the step, costs 0.25 to 0.3 ms to build and 0.6 us a point: about 0.75 ms a step. Against the exact one it is 0.5 to 0.9 mm off in depth on average (worst 211 mm, on Big), 0.5 to 0.75 degrees in slope and 0.03 to 0.08 m/s in the water. The worst cases need a look before the build is accepted.
+**What it costs** (a trial on a busy machine, so an upper limit): the exact contact is 9 us a point, too dear for the 700 to 800 points a riding surfer asks for in a step. A small table under the board, 5 stations by 96 rows at the start and the end of the step, costs 0.25 to 0.3 ms to build and 0.6 us a point: about 0.75 ms a step. Against the exact one it is 0.5 to 0.8 mm off in depth on average (worst 123 mm, on Big), 0.4 to 0.7 degrees in slope and 0.03 to 0.07 m/s in the water. The worst cases need a look before the build is accepted.
 
 ## What is drawn
 

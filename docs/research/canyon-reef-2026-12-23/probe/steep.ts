@@ -10,6 +10,7 @@ export const LANE = 2;
  */
 export const STEEPEST = (80 * Math.PI) / 180, TOP = 0.08;
 const VERS = 1 - Math.cos(STEEPEST), ROUND = TOP / VERS, HOLLOW = (1 - TOP) / VERS, WIDE = (HOLLOW + ROUND) * Math.sin(STEEPEST);
+export const STAND = [0.65, 0.9] as const;
 export const BACK = 10, AHEAD = 12, GROW = Number((globalThis as any).process?.env?.GROW ?? 2.5);
 export interface Lane { zc: number; L: number; m: number; top: number; low: number; d: number; g: number; c: number }
 export const KEYS = ['zc', 'L', 'm', 'top', 'low', 'd', 'g', 'c'] as const;
@@ -75,7 +76,9 @@ export class SteepWave {
       const A = (this.aux[n] ??= [0, L, m]); A[1] += (L - A[1]) * f(0.4); A[2] += (m - A[2]) * f(0.4);
       if (fresh) { l.zc = zm - m; this.mid[n] = zm; } else { const due = this.mid[n] + l.c * dt; A[0] += (zm - due - A[0]) * Math.min(1, dt / 0.2); this.mid[n] = due + A[0] * 3 * dt; l.c = clamp(l.c + A[0] * 1.8 * dt, 3, 9); }
       l.top += (top - l.top) * f(0.15); if (fresh) { l.low = low; A[3] = 0; } else { A[3] += (clamp((low - l.low) / 0.3, -0.6, 0.6) - A[3]) * f(0.2); l.low += A[3] * dt; } l.L += (A[1] - l.L) * f(0.4); l.m += (A[2] - l.m) * f(0.4); l.zc = this.mid[n] - l.m;
-      const ahead = (x - this.front) * way; const want = life * reach(ahead) * Math.min(this.o.share(x), smooth(this.grown)) * smooth((H - 0.6) / 0.4) * smooth((-z - 14) / 14) * smooth((n - 1) / 3) * smooth((this.o.lanes - 2 - n) / 3);
+      // A wave stands up only where it is high for the water under it (its own height over the still depth under the crest): none under STAND[0], all from STAND[1].
+      const stand = smooth(((l.top - l.low) / Math.max(0.3, sea.depth(x, z)) - STAND[0]) / (STAND[1] - STAND[0])); A[4] = fresh || A[4] === undefined ? stand : A[4] + (stand - A[4]) * f(0.4);
+      const ahead = (x - this.front) * way; const want = A[4] * life * reach(ahead) * Math.min(this.o.share(x), smooth(this.grown)) * smooth((H - 0.6) / 0.4) * smooth((-z - 14) / 14) * smooth((n - 1) / 3) * smooth((this.o.lanes - 2 - n) / 3);
       l.g += clamp(want - l.g, -0.8 * dt, 0.8 * dt); if (l.g < 1e-4) l.g = want > 0 ? 1e-4 : 0;
       // The crest's step forward: `keep` of what the change of shape takes from the face.
       let gap = 0; const hh = l.top - l.low; if (l.g > 0 && hh > 0.05) { for (let j = 0; j < 8; j += 1) { const u = l.L * ((j + 0.5) / 8), dq = own(l.L * (j / 8), l.L, l.m) - own(l.L * ((j + 1) / 8), l.L, l.m); gap += dq * (u - target(1 - own(u, l.L, l.m), hh) ** l.g * u ** (1 - l.g)); } }
