@@ -103,7 +103,28 @@ export const DEEP = {
  * own, whatever the ride leans (`alone`): 12/31 to 19/26; shoulders 74 to 58, hips 75 to 71; the front hand low ahead, the rear one
  * before the waist, its elbow out behind. Traced.
  */
-const STOOD: BodyPose = { trunk: { nose: 16, toes: 29, lean: 0, alone: 1 }, head: 0, chest: 66, hips: 72, front: { nose: 34, toes: 10, reach: 0.9, elbow: { nose: 0.3, up: 0, toes: -0.95 }, hand: { drop: -2, side: -5, turn: 0, curl: 0.9, open: 0.3 } }, rear: { nose: 8, toes: 50, reach: 0.73, elbow: { nose: -1, up: -0.2, toes: -0.05 }, hand: { drop: -6, side: -10, turn: 0, curl: 1, open: 0.15 } } };
+const STOOD: BodyPose = { trunk: { nose: 16, toes: 29, lean: 0, alone: 1 }, head: 0, chest: 66, hips: 72, front: { nose: 38, toes: 13, reach: 0.89, elbow: { nose: 0.3, up: 0, toes: -0.95 }, hand: { drop: -2, side: -5, turn: 0, curl: 0.9, open: 0.3 } }, rear: { nose: 8, toes: 50, reach: 0.73, elbow: { nose: -1, up: -0.2, toes: -0.05 }, hand: { drop: -6, side: -10, turn: 0, curl: 1, open: 0.15 } } };
+
+/**
+ * **Riding along**: nothing pressed or let go for a while, the body settles, and takes a new slow shape as the board tips the other way
+ * (`HeldInput.slope`): down the face lower and the arms low, up it or slowing taller and the arms open, each on its own. What is
+ * given is the way from the stance held, whole for Normal and `held` of it for Crouch and Compress.
+ *
+ * `down`: the trunk folds further, 15 degrees in clip 11, the front hand low and forward over the deck (16 at 9.33-9.5 s), the rear
+ * one low at the back (43 at 4.88 s: -18/12). `up`: clip 43 at 3.42-3.55 s, tall: front 28/-10 to 44/-5 at 0.97, rear -62/16 to -39/68
+ * at 0.85. `still`: clip 7's one slow drift, the hands most. The arms at `up` traced, the rest by reading; the sizes est.
+ */
+export const RIDING = {
+  held: 0.5,
+  down: { trunk: { nose: 15, toes: 9 }, chest: 6, front: { nose: 14, toes: -2, reach: 0.04, drop: 8, open: 0 }, rear: { nose: 22, toes: 0, reach: 0.07, drop: -4, open: 0.1 } },
+  still: { trunk: { nose: 1, toes: 1 }, chest: 0, front: { nose: -5, toes: 0, reach: 0.02, drop: 4, open: 0 }, rear: { nose: 5, toes: -3, reach: 0.02, drop: 0, open: 0.05 } },
+  up: { trunk: { nose: -5, toes: -5 }, chest: -8, front: { nose: 26, toes: 10, reach: 0.04, drop: -4, open: 0.2 }, rear: { nose: -26, toes: 26, reach: 0.03, drop: -8, open: 0.2 } },
+} satisfies Record<string, number | Riding>;
+const OF_ARM = ['nose', 'toes', 'reach', 'drop', 'open'] as const;
+interface Riding { trunk: { nose: number; toes: number }; chest: number; front: Record<(typeof OF_ARM)[number], number>; rear: Record<(typeof OF_ARM)[number], number> }
+/** A new shape once the board tips by this much more or less (`HeldInput.slope`), and no sooner than so long after the last movement began, s: a shape every 0.5 to 1 s (clips 16, 17). */
+const TIPS = 0.35;
+const RESTS = { riding: 0.7, stand: 1.8, other: 1.2 };
 
 /**
  * **The turn off the top**: with the stick out and the board standing on its tail (its nose up from none at `from` degrees to all at
@@ -180,6 +201,8 @@ const THROUGH = {
   elbowBack: { nose: -34, toes: 24, reach: 0.76, elbow: { nose: -0.9, up: 0.3, toes: -0.3 }, hand: { drop: -10, side: -6, turn: 0, curl: 0.8, open: 0 } },
   // Standing up, the hands stay over their place on the deck while the body comes forward over the feet: the arms swing from behind to ahead of
   // the shoulders, straight (clip 35, 68.4-68.54 s, the contact in foam; the way from the ride's own hips, -5 at 0.2 s to 20 at 0.3).
+  // Just up, the rear hand goes on from before the waist down ahead of the rear knee: 27/57 at 0.69 to 31/19 at 0.88 (clip 35, 68.87-69.07 s). Traced.
+  lowered: { nose: 31, toes: 22, reach: 0.87, elbow: { nose: -0.8, up: -0.4, toes: 0.4 }, hand: { drop: 4, side: -8, turn: 0, curl: 1, open: 0.2 } },
   // Off the top toward the heels the rear arm is flung out at shoulder height, to the toe side first, the chest still there: -37/62 to -37/74 at 0.99
   // (clip 39, 300.91-300.98 s), then it goes round behind with the shoulders. Traced.
   flung: { nose: -40, toes: 70, reach: 0.98, side: 0, elbow: { nose: -0.35, up: 0.9, toes: 0 }, hand: { drop: 0, side: -4, turn: 0, curl: 0.8, open: 0.6 } },
@@ -255,14 +278,24 @@ export const MOVEMENTS = {
   },
   // Standing up, from the first moment off the deck (the feet touch at 0.43 s, the stand is 0.48). Clip 35, its front foot down at 68.54 s: the trunk
   // stays folded, 80 at -0.15 s, 65 as the foot lands, 55 at 0.05, 33 at 0.13; the front hand off as the foot is down, the rear one
-  // 0.05 s later; low for half a second. Then up with the ride's own hips (half way 0.7 s after the stand), hands last.
+  // 0.05 s later, before the waist and on down at once; low for half a second. Then up with the ride's own hips (half way 0.7 s after
+  // the stand), hands last, to how it rides along (`RIDING`).
   stand: {
     trunk: [{ half: 0.48, span: 0.2, to: 'stood' }, { half: 1.1, span: 0.36 }],
     head: [{ half: 0.5, span: 0.3 }],
     chest: [{ half: 0.42, span: 0.26, to: 'stood' }, { half: 1.12, span: 0.36 }],
     hips: [{ half: 0.32, span: 0.26, to: 'stood' }, { half: 1.1, span: 0.36 }],
     front: [{ half: 0.24, span: 0.2, through: 'planted' }, { half: 0.53, span: 0.15, to: 'stood' }, { half: 1.1, span: 0.36 }],
-    rear: [{ half: 0.24, span: 0.2, through: 'planted' }, { half: 0.62, span: 0.18, to: 'stood' }, { half: 1.25, span: 0.36 }],
+    rear: [{ half: 0.24, span: 0.2, through: 'planted' }, { half: 0.62, span: 0.18, to: 'stood' }, { half: 0.92, span: 0.2, through: 'lowered' }, { half: 1.34, span: 0.36 }],
+  },
+  // Riding along (`RIDING`), clip 7 at 10.02-11.6 s: hands and shoulders first, head and trunk 0.1 s later, hips last, one way, over a second.
+  riding: {
+    trunk: [{ half: 0.62, span: 0.7 }],
+    head: [{ half: 0.6, span: 0.6 }],
+    chest: [{ half: 0.55, span: 0.7 }],
+    hips: [{ half: 0.66, span: 0.7 }],
+    front: [{ half: 0.5, span: 0.7 }],
+    rear: [{ half: 0.6, span: 0.8 }],
   },
   // Off the top toward the toes, clip 51, 5.28 s on: the front arm up half way at 0.12 and over at 0.3 (5.40-5.56 s), the trunk
   // 0.21 (0.3), the shoulders 0.24 (0.28), the rear arm up behind 0.3 (0.24); the board comes 0.25 s after the shoulders.
@@ -316,6 +349,8 @@ const CHANNELS = ['trunk.nose', 'trunk.toes', 'head', 'chest', 'hips', 'front.no
 const OWN = Object.fromEntries(PARTS.map((part) => [part, CHANNELS.map((_, i) => i).filter((i) => CHANNELS[i].split('.')[0] === part)])) as Record<BodyPart, number[]>;
 const REAR = CHANNELS.indexOf('rear.nose');
 const TRUNK_TOES = CHANNELS.indexOf('trunk.toes');
+/** Where `OF_ARM`'s numbers are. */
+const ARM_AT = { front: OF_ARM.map((k) => CHANNELS.findIndex((name) => name === `front.${k}` || name === `frontHand.${k}`)), rear: OF_ARM.map((k) => CHANNELS.findIndex((name) => name === `rear.${k}` || name === `rearHand.${k}`)) };
 const LEAN = CHANNELS.indexOf('trunk.lean');
 const HANDS = CHANNELS.indexOf('frontHand.drop');
 const ELBOWS = CHANNELS.indexOf('front.elbowNose');
@@ -347,6 +382,8 @@ export interface HeldInput {
   compress: number;
   /** How far the board stands on its tail (`TOP`), 0 to 1: which way a turn begins. */
   steep?: number;
+  /** How the board lies along its way: -1 down the face, 0 level, 1 up it (`RIDING`); not known, the body holds still. */
+  slope?: number;
 }
 
 /** A button or the stick moved by this much is a change; quiet for `QUIET` s, the next change is a new movement; and buttons and stick within `TOGETHER` s are one. */
@@ -383,6 +420,19 @@ function shape(held: HeldInput, stance: StanceName, out: number[]): number[] {
   return out;
 }
 
+/** `out`, a stance's shape, moved on to how the body rides along on a board that lies so (`RIDING`). */
+function tipped(slope: number, held: HeldInput, out: number[]): void {
+  const low = Math.min(1, Math.max(held.crouch, held.compress));
+  const share = Math.min(1, Math.abs(slope));
+  const { still } = RIDING;
+  const to = slope < 0 ? RIDING.down : RIDING.up;
+  const add = (i: number, a: number, b: number) => { out[i] += mix(a, b, share) * mix(1, RIDING.held, low); };
+  add(0, still.trunk.nose, to.trunk.nose);
+  add(1, still.trunk.toes, to.trunk.toes);
+  add(3, still.chest, to.chest);
+  for (const which of ['front', 'rear'] as const) OF_ARM.forEach((k, n) => add(ARM_AT[which][n], still[which][k], to[which][k]));
+}
+
 /** A step as a curve in time: its start and its whole length about its half way, never before the button; a shorter way quicker. */
 function timed(step: Step, way: number, usual: number, least: number): { at: number; lasts: number } {
   const lasts = Math.max(least, Math.min(2 * step.half, (step.span / (1 - 2 * TENTH)) * Math.max(QUICKEST, Math.min(SLOWEST, way / usual))));
@@ -410,6 +460,8 @@ export class BodyMoves {
   private depthAt = Number.NEGATIVE_INFINITY;
   /** The size of the turn let go. */
   private turned = 0;
+  /** How the board lay when the body last settled (`rideAlong`). */
+  private slope = 0;
   /** A movement asked for before the feet were down (`stand`). */
   private waits: MovementName | undefined;
   private stance: StanceName = 'regular';
@@ -444,6 +496,8 @@ export class BodyMoves {
     this.movement = 'stand';
     this.since = since;
     this.waits = held.stick !== 0 ? 'turn' : depthOf(held) > 0 ? 'down' : undefined;
+    // Up to how it rides along on the face, not to a stance first.
+    if (!this.waits && held.slope !== undefined) tipped((this.slope = held.slope), held, this.goals);
     this.clocks.forEach((clock, i) => {
       clock.seed(from[i], now);
       this.from[i] = from[i];
@@ -464,6 +518,7 @@ export class BodyMoves {
     } else if (now > this.clock) {
       for (const clock of this.clocks) clock.at(now);
       this.hear(now, held, stance);
+      this.rideAlong(now, held, stance);
       this.round = Math.max(0, this.round - (now - this.clock) / (this.over ? COMES_ROUND.next : COMES_ROUND.lasts));
       this.clock = now;
     }
@@ -526,9 +581,21 @@ export class BodyMoves {
     this.begin(now, held, stance, begins);
   }
 
+  /** Nothing new pressed for a while: the body settles, and again when the board has tipped (`RIDING`). */
+  private rideAlong(now: number, held: HeldInput, stance: StanceName): void {
+    const { slope } = held;
+    if (slope === undefined || held.stick !== 0 || (held.steep ?? 0) > 0 || this.round > 0) return;
+    const { movement } = this;
+    if (now - this.since < (movement === 'riding' ? RESTS.riding : movement === 'stand' ? RESTS.stand : RESTS.other)) return;
+    if ((movement === 'riding' || movement === 'stand') && Math.abs(slope - this.slope) < TIPS) return;
+    this.slope = slope;
+    this.begin(now, held, stance, 'riding');
+  }
+
   /** To the shape for what is held: by a new movement, or by the one under way. */
   private begin(now: number, held: HeldInput, stance: StanceName, begins: MovementName | undefined): void {
     shape(held, stance, this.wanted);
+    if (begins === 'riding') tipped(this.slope, held, this.wanted);
     if (begins) {
       this.movement = begins;
       this.since = now;

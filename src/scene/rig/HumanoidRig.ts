@@ -88,6 +88,8 @@ const CLIPS = {
   headDown: { from: 10, share: 0.36, top: 0.28 },
   /** Off the top the trunk is level over the drop and past it: 89 to 102 from upright (clip 51 at 5.60-5.68 s). Traced. */
   top: 100,
+  /** The board's nose this far down or up, degrees, is all of a slope, followed at this rate, rad/s: half a second behind. Est. (the rides go from 19 down to 14 up in 4 s.) */
+  slope: { whole: 11, rate: 5 },
   /** How fast the body follows the board standing up and lying down (`steepFollower`), rad/s: 0.1 s behind it. Est. */
   steep: 20,
   /** A hand at the water bends the trunk toward it by no more than this, and never past `most` from upright, degrees: the arm does the reaching (est.; clips 42 and 43 touch the deck at 58-73 from the fold itself). */
@@ -791,6 +793,7 @@ export class HumanoidRig {
   private rideAcross = 0;
   /** How far the board stands on its tail (`TOP`), followed: it lies down again in the turn a little before the body comes up. */
   private readonly steepFollower = new Follower(CLIPS.steep);
+  private readonly slopeFollower = new Follower(CLIPS.slope.rate);
   private readonly heldNow: HeldInput = { stick: 0, crouch: 0, compress: 0 };
   /** How far the drawn trunk is from upright, degrees. */
   private clipsOver = 0;
@@ -2111,16 +2114,19 @@ export class HumanoidRig {
   private moveUpperBody(state: RiderVisualState): BodyPose | undefined {
     if (RIG_SWITCHES.bodyMoves !== 'clips' || !Number.isFinite(state.held.stick)) return undefined;
     const { bodyMoves, drawnUpper, drawnSpeed } = this;
+    const nose = Math.asin(Math.max(-1, Math.min(1, this.boardForward.y))) / DEG;
+    // Down the face or up it, as the board has lain for a while (`RIDING`): its small nods are the legs' business.
+    const slope = Math.max(-1, Math.min(1, this.slopeFollower.follow(nose, state.clock) / CLIPS.slope.whole));
     if (state.phase === 'landing') {
-      // Off the deck, once its place and speed have been seen in two pictures.
-      if (bodyMoves.movement === 'stand' && bodyMoves.running(state.clock)) return bodyMoves.update(state.clock, Object.assign(this.heldNow, state.held, { steep: 0 }), this.blend.stance);
+      const held = Object.assign(this.heldNow, state.held, { steep: 0, slope });
+      if (bodyMoves.movement === 'stand' && bodyMoves.running(state.clock)) return bodyMoves.update(state.clock, held, this.blend.stance);
+      // Off the deck, once its place has been seen in two pictures.
       if (this.drawnCount < 2 || !(state.clock > this.drawnClock && state.clock - this.drawnClock < 0.1)) return undefined;
-      return bodyMoves.stand(state.clock, this.phaseSince, Object.assign(this.heldNow, state.held, { steep: 0 }), this.blend.stance, drawnUpper);
+      return bodyMoves.stand(state.clock, this.phaseSince, held, this.blend.stance, drawnUpper);
     }
     // How far the board stands on its tail, its nose up: a turn there is the turn off the top (`TOP`).
-    const nose = Math.asin(Math.max(-1, Math.min(1, this.boardForward.y))) / DEG;
     const steep = Math.max(0, this.steepFollower.follow(smooth((nose - TOP.from) / (TOP.whole - TOP.from)), state.clock));
-    const held = Object.assign(this.heldNow, state.held, { steep });
+    const held = Object.assign(this.heldNow, state.held, { steep, slope });
     if (!bodyMoves.running(state.clock) && state.clock > this.drawnClock && state.clock - this.drawnClock < 0.1) {
       return bodyMoves.take(state.clock, held, this.blend.stance, drawnUpper, drawnSpeed);
     }

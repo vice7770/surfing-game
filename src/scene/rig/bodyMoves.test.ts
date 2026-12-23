@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BodyMoves, MOVEMENTS, POSES, DEEP, ROUND, TOP, channelsOf, type BodyPose, type HeldInput } from './bodyMoves';
+import { BodyMoves, MOVEMENTS, POSES, DEEP, RIDING, ROUND, TOP, channelsOf, type BodyPose, type HeldInput } from './bodyMoves';
 
 type Hold = (t: number) => Partial<HeldInput>;
 interface Frame { t: number; all: number[]; pose: BodyPose }
@@ -259,5 +259,37 @@ describe('standing up', () => {
       const { frames } = stands(hold);
       frames.slice(1).forEach((f, n) => [0, 1, 3, 4, 5, 6, 8, 9].forEach((i) => expect(Math.abs(f.all[i] - frames[n].all[i]), `${i} at ${f.t}`).toBeLessThan(1100 / 60)));
     }
+  });
+});
+
+describe('riding along', () => {
+  const speeds = (frames: Frame[], i: number) => frames.slice(1).map((f, n) => (f.all[i] - frames[n].all[i]) * 120);
+  it('settles once, slowly, the hands most, and then is still while the board lies as it does', () => {
+    const frames = play((t) => ({ slope: 0, crouch: t >= 0.5 ? 1 : 0 }), 5);
+    const arrived = frames.find((f) => f.t >= 1.7)!;
+    const way = (of: (p: BodyPose) => number) => Math.abs(of(last(frames)) - of(arrived.pose));
+    expect(way((p) => p.front.nose)).toBeGreaterThan(way((p) => p.trunk.nose));
+    expect(way((p) => p.hips)).toBe(0);
+    expect(channelsOf(last(frames))).toEqual(frames.find((f) => f.t >= 3.5)!.all);
+    expect(channelsOf(last(frames))).not.toEqual(channelsOf(POSES.crouch));
+  });
+  it('down the face it is lower, up it taller and the arms open: a new shape only for a new slope, never two in half a second', () => {
+    // Down for two seconds, over to climbing in one, then up.
+    const frames = play((t) => ({ slope: Math.max(-1, Math.min(1, 2 * (t - 2.5))) }), 6);
+    const low = frames.find((f) => f.t >= 2.4)!.pose;
+    const high = last(frames);
+    // Up to a third of the way short: the last bit of a slope is not worth a new shape.
+    expect(low.trunk.nose - high.trunk.nose).toBeGreaterThan(0.8 * (RIDING.down.trunk.nose - RIDING.up.trunk.nose));
+    expect(high.front.nose).toBeGreaterThan(low.front.nose + 5);
+    expect(high.rear.nose).toBeLessThan(low.rear.nose - 30);
+    // One way, and slow: no more than 90 degrees a second anywhere.
+    for (const i of [0, 1, 3, 5, 6, 8, 9]) expect(Math.max(...speeds(frames, i).map(Math.abs))).toBeLessThan(90);
+    expect(Math.max(...speeds(frames.filter((f) => f.t > 2.4), 0))).toBeLessThan(1e-6);
+  });
+  it('small nods of the board change nothing, and a button takes over at once', () => {
+    const nods = play((t) => ({ slope: 0.15 * Math.sin(5 * t) }), 6);
+    expect(channelsOf(last(nods))).toEqual(nods.find((f) => f.t >= 3)!.all);
+    const frames = play((t) => ({ slope: 1, compress: t >= 1.5 ? 1 : 0 }), 2.68);
+    expect(last(frames).trunk.nose).toBeCloseTo(POSES.compress.trunk.nose, 0);
   });
 });
