@@ -63,7 +63,7 @@ interface FoamShot {
   warm?: number;
   /** A surfer put on the wave at `step`, who then holds `input`, and from `turn` s on `then`. */
   rider?: { step: number; place: Record<string, unknown>; input?: Record<string, unknown>; turn?: number; then?: Record<string, unknown> };
-  /** And with other numbers of its forces and births (`FOAM_FORCES`, `FOAM_FILLING`). */
+  /** And with other numbers of its forces and births (`FOAM_FORCES`, `FOAM_FILLING`); `slope` in the law as well. */
   numbers?: Record<string, number | [number, number]>;
   /** The still cloud of single pieces (`foamStillCloud`): each camera's moment again as `flat` (no head, no pieces) and by each name with these numbers of `STILL_CLOUD` and `PIECES_LOOK` (the pieces alone, the raised front off, the water under them white). */
   cloud?: Record<string, { lay?: Partial<StillLook>; look?: Partial<PiecesLook>; sheet?: string }>;
@@ -112,6 +112,8 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
       if (shot.thrown && (hooks.mode as Any).foamBitsMesh) (hooks.mode as Any).foamBitsMesh.power = shot.thrown;
       const moves = (hooks.mode as Any).liveFoam?.motion;
       for (const [name, value] of Object.entries(shot.numbers ?? {})) if (moves) (name in moves.forces ? moves.forces : moves.filling)[name] = value;
+      // The slope is the law's too: there it sets how much foam lies on a front, in the motion only how that foam goes.
+      if (shot.numbers?.slope) ((await import('../wave/foamEngine/foamBirths')).FOAM_LAWS as { slope: number }).slope = shot.numbers.slope as number;
       await log({ foamHead: (hooks.mode as Any).foamHeadLoad, name: head?.asset.info.name, bytes: head?.asset.bytes });
     }
     const idle = { paddle: false, popUp: false, steer: 0 };
