@@ -5,11 +5,11 @@
  */
 import { foamRelief } from './foamRelief';
 import {
-  BufferAttribute, BufferGeometry, Color, DoubleSide, GLSL3, Mesh, PerspectiveCamera, Points, RawShaderMaterial, Scene, Sphere, Vector3, WebGLRenderer, type WebGLRenderTarget,
+  Vector4,  DataUtils,  BufferAttribute, BufferGeometry, Color, DoubleSide, GLSL3, Mesh, PerspectiveCamera, Points, RawShaderMaterial, Scene, Sphere, Vector3, WebGLRenderer, type WebGLRenderTarget,
 } from 'three';
-import { FOAM_PACKED, foamPilePars, foamWaterPars } from '../scene/foamLive/foamFill';
+import { FOAM_PACKED, FOAM_PILE_CELLS, FOAM_PILE_LEVELS, foamPilePars, foamWaterPars, pileCorners } from '../scene/foamLive/foamFill';
 import { FoamMotion, type FoamFilling, type FoamForces } from '../scene/foamLive/foamMotion';
-import { FOAM_LIVE_HEIGHT, FOAM_LIVE_PLACES, FOAM_LIVE_WIDTH, FOAM_STEP, foamPasses, foamPiecePars, foamTarget } from '../scene/foamLive/foamState';
+import { FOAM_LIVE_HEIGHT, FOAM_LIVE_PLACES, FOAM_LIVE_WIDTH, FOAM_RADIUS_UNIT, FOAM_STEP, foamPasses, foamPiecePars, foamTarget } from '../scene/foamLive/foamState';
 import { measureFoam, type FoamMeasure } from './foamMeasure';
 import { FOAM_WAVES, FoamWave, FoamWaveFront } from './foamLiveWave';
 
@@ -524,6 +524,51 @@ const sheet = {
       }
       return { strays: Math.sqrt(power).toFixed(3), apart: ((times * bins * wide) / Math.max(1, peaks)).toFixed(1), half: (half * 0.1).toFixed(1), even: `${Math.round((100 * even) / stretches)}%` };
     });
+  },
+  /**
+   * What the counting grid reads across the front where the grid's middle is `away` m along the crest from there, over what really
+   * lies there: `pile` as births and look read it, `push` as the push does. 1 is right, also where two sizes of cell meet.
+   */
+  borders(away: number[]): Record<string, string>[] {
+    return lanes.map((lane) => {
+      const { pile } = lane.motion, z0 = lane.wave.crest - 3, { place, move } = lane.read(), out: Record<string, string> = {};
+      const sheet = (target: any) => { const raw = new Uint16Array(target.width * target.height * 4); renderer.readRenderTargetPixels(target, 0, 0, target.width, target.height, raw); return (x: number, y: number) => { const o = 4 * (y * target.width + x); return DataUtils.fromHalfFloat(raw[o]) + DataUtils.fromHalfFloat(raw[o + 1]) + DataUtils.fromHalfFloat(raw[o + 2]) + DataUtils.fromHalfFloat(raw[o + 3]); }; };
+      for (const d of away) {
+        const read = [0, 0]; let truth = 0;
+        for (let x = -3.5; x <= 3.5; x += 0.5) {
+          foamPasses(renderer, () => pile.count(renderer, x - d, z0));
+          const from = pileCorners(x - d, z0, Array.from({ length: FOAM_PILE_LEVELS }, () => new Vector4()));
+          const level = from.findIndex((c) => { const u = (x - c.x) / c.z, v = (z0 - c.y) / c.z; return u > 2 && u < FOAM_PILE_CELLS - 2 && v > 2 && v < FOAM_PILE_CELLS - 2; });
+          const c = from[level], u = (x - c.x) / c.z - 0.5, i = Math.floor(u), t = u - i;
+          [pile.parts.targets.smooth, pile.parts.targets.pile].forEach((target, k) => {
+            const at = sheet(target), tx = (level & 1) * FOAM_PILE_CELLS, ty = (level >> 1) * FOAM_PILE_CELLS;
+            for (let j = 0; j < FOAM_PILE_CELLS; j += 1) if (Math.abs(c.y + (j + 0.5) * c.z - z0) < 12) read[k] += c.z * ((1 - t) * at(tx + i, ty + j) + t * at(tx + i + 1, ty + j));
+          });
+          // The same smear along the crest as the smoothed pile's, from the pieces themselves.
+          for (let n = 0; n < place.length; n += 4) { if (place[n + 3] < 0 || Math.abs(place[n + 2] - z0) > 12) continue; const off = Math.abs(place[n] - x) / (0.91 * c.z); if (off < 4) truth += (4.18879 / FOAM_PACKED) * ((move[n + 3] % 1) * FOAM_RADIUS_UNIT) ** 3 * Math.exp(-0.5 * off * off) / (2.5066 * 0.91 * c.z); }
+        }
+        out[d] = `${(read[0] / truth).toFixed(2)}/${(read[1] / truth).toFixed(2)} (${(read[0] / 15).toFixed(2)} of ${(truth / 15).toFixed(2)})`;
+      }
+      return out;
+    });
+  },
+  /** How fast the foam goes over the wave's pace, by how far ahead of the crest it is (m) and how high in its own column (cells of 30 cm): lowest third / middle / highest third, over `ticks` quarter seconds. */
+  speeds(ticks = 8): Record<string, string>[] {
+    const FROM = -1.5, sums = lanes.map(() => new Map<string, number[]>());
+    for (let t = 0; t < ticks; t += 1) {
+      sheet.run(0.25 / FOAM_STEP);
+      lanes.forEach((lane, l) => {
+        const { place, move } = lane.read(), columns = new Map<string, number>(), key = (n: number) => `${Math.floor(place[n] / 0.3)}|${Math.floor((place[n + 2] - lane.wave.crest) / 0.3)}`;
+        for (let n = 0; n < place.length; n += 4) if (place[n + 3] >= 0 && Math.abs(place[n]) < 4) columns.set(key(n), Math.max(columns.get(key(n)) ?? 0, place[n + 1] - bilinear(lane.wave, place[n + 2])));
+        for (let n = 0; n < place.length; n += 4) {
+          const ahead = place[n + 2] - lane.wave.crest, up = place[n + 1] - bilinear(lane.wave, place[n + 2]), tall = columns.get(key(n)) ?? 0;
+          if (place[n + 3] < 0 || Math.abs(place[n]) >= 4 || ahead < FROM || ahead > 5 || move[n + 3] >= 2 || tall < 0.15) continue;
+          const name = `${(Math.floor(ahead / 0.75) * 0.75).toFixed(2)}${tall > 0.8 ? ' tall' : ''}`, bin = sums[l].get(name) ?? [0, 0, 0, 0, 0, 0], third = Math.min(2, Math.max(0, Math.floor((3 * up) / tall)));
+          bin[third] += move[n + 2] / lane.wave.pace; bin[third + 3] += 1; sums[l].set(name, bin);
+        }
+      });
+    }
+    return sums.map((m) => Object.fromEntries([...m].sort((a, b) => parseFloat(a[0]) - parseFloat(b[0])).map(([k, v]) => [k, [0, 1, 2].map((i) => (v[i] / Math.max(1, v[i + 3])).toFixed(2)).join('/')])));
   },
   relief(): Record<string, string>[] { return lanes.map((lane) => { const { place, move } = lane.read(); return foamRelief(place, move, [-4.5, 4.5], [lane.wave.crest - 3, lane.wave.crest + 6]); }); },
   run(steps: number): void { for (let s = 0; s < steps; s += 1) for (const lane of lanes) lane.step(); },

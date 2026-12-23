@@ -19,6 +19,8 @@ export const FOAM_BIRTH_STRIDE = 8;
 export const FOAM_BIRTH_MOST = 512;
 /** The ring's first places are for what is thrown, the oldest written over; in the rest the rolling mass fills itself up. */
 export const FOAM_THROWN_PLACES = 32 * FOAM_LIVE_WIDTH;
+/** The last places are for the fronts beyond the counting grid: pieces without a past, set anew each step from the fronts themselves (`foamPick.ts`, `pickFar`). */
+export const FOAM_FAR_PLACES = 16 * FOAM_LIVE_WIDTH;
 /** A radius is kept as a fraction of this, m, so it stays below it. */
 export const FOAM_RADIUS_UNIT = 0.5;
 
