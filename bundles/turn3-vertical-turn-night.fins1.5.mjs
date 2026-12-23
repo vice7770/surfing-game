@@ -8771,8 +8771,8 @@ const STALL_WIDTH = 2 * Math.PI / 180;
 
 const PROFILE_DRAG = .012;
 const SPAN_EFFICIENCY = .8;
-const POST_STALL_LIFT = .35;
-const POST_STALL_DRAG = 1.3;
+const POST_STALL_LIFT = 0.525000;
+const POST_STALL_DRAG = 1.950000;
 
 function liftSlope(aspectRatio) {
 	return 2 * Math.PI * aspectRatio / (2 + Math.sqrt(aspectRatio * aspectRatio + 4));
@@ -33867,7 +33867,7 @@ var StiffRide = class {
 			0,
 			P.roll4 ?? 0,
 			0
-		][this.stage], most = ROLL_PACE * h, step = Math.max(-most, Math.min(most, goal - this.asked));
+		][this.stage], most = (this.stage === 1 ? P.pace1 ?? ROLL_PACE : ROLL_PACE) * h, step = Math.max(-most, Math.min(most, goal - this.asked));
 		this.asked += step;
 		this.trimAsked += ([
 			P.trim0,
@@ -33910,7 +33910,7 @@ var StiffRide = class {
 		const { board } = this, P = this.spec.two, C = this.spec.coil, w = board.angularVelocity, way = -this.side, spin = w.dot(this.up);
 		if (!Number.isFinite(this.upperSpin)) this.upperSpin = spin;
 		if (this.stage >= 1 && this.high >= (P.coilHigh ?? 2)) this.thrown = true;
-		const goal = Math.max(-C.range, Math.min(C.range, this.thrown ? P.coil2 ?? 0 : this.stage >= 2 ? P.coil1 ?? 0 : P.coil0 ?? 0));
+		const goal = this.stage >= 4 ? 0 : Math.max(-C.range, Math.min(C.range, this.thrown ? P.coil2 ?? 0 : this.stage >= 2 ? P.coil1 ?? 0 : P.coil0 ?? 0));
 		this.coilAsked += (goal - this.coilAsked) * (1 - Math.exp(-h / COIL_LAG));
 		const rate = way * (this.upperSpin - spin), most = Math.min(C.torque, COIL_GRIP * push), past = Math.max(0, Math.abs(this.coil) - C.range) * Math.sign(this.coil);
 		let on = Math.max(-most, Math.min(most, COIL * (this.coilAsked - this.coil) / DEG$1 - COIL_DAMP * rate));
@@ -34172,7 +34172,7 @@ function ride(spec, seconds, keep, clean) {
 	const carried = at >= 0 ? rows.filter((o) => o.t >= .3 && o.t <= best.t + Math.min(1, Number.isFinite(passes) ? passes : 1)).reduce((a, o) => !a || o.legs > a.legs ? o : a, void 0) : void 0, heavy = carried?.legs ?? 0, deck = at >= 0 ? rows.filter((o) => o.t >= .3 && o.t <= best.t + .5).reduce((m, o) => Math.max(m, o.load), 0) : 0, bears = clean?.legs ? 1 / (1 + (Math.max(0, heavy - clean.legs) / .4) ** 2) : 1;
 	const up2 = foot && at >= 0 ? rows.filter((o) => o.t >= foot.t && o.t <= best.t - .15) : [], fore = up2.length ? up2.filter((o) => o.slip <= 30).length / up2.length : 0, goes = up2.length ? up2.reduce((a, o) => a + Math.max(0, Math.min(1, (o.slip - 20) / 70)), 0) / up2.length : 1;
 	const climbed = foot && at >= 0 ? rows.filter((o) => o.t >= foot.t && o.t <= best.t) : [], held = climbed.reduce((t, o) => o.slip <= 30 ? o.t : t, foot?.t ?? 0), lets = best ? best.t - held : 0, before = at >= 9 ? rows[at - 9].pitch : NaN, light = climbed.reduce((m, o) => Math.min(m, o.load), 9);
-	const peak = climbed.reduce((a, o) => good(o) && (!a || o.pitch > a.pitch) ? o : a, void 0), k0 = peak ? rows.indexOf(peak) : -1, way = peak ? climbed.filter((o) => o.t <= peak.t) : [], then = peak ? rows.slice(k0 + 1).filter((o) => o.t <= peak.t + .6001) : [];
+	const peak = climbed.reduce((a, o) => good(o) && o.deep > -.12 && (!a || o.pitch > a.pitch) ? o : a, void 0), k0 = peak ? rows.indexOf(peak) : -1, way = peak ? climbed.filter((o) => o.t <= peak.t) : [], then = peak ? rows.slice(k0 + 1).filter((o) => o.t <= peak.t + .6001) : [];
 	const clip = peak ? {
 		t: peak.t,
 		nose: peak.pitch,
@@ -34181,8 +34181,19 @@ function ride(spec, seconds, keep, clean) {
 		skid: way.reduce((m, o) => Math.max(m, o.skid), 0),
 		round: then.reduce((m, o) => Math.max(m, angle(peak.n, o.n)), 0),
 		turns: Math.abs(then.reduce((a, o) => a + o.spin * STEP, 0)),
+		off: way.reduce((m, o) => Math.max(m, -o.deep), 0),
 		white: pass ? pass.t - peak.t : null,
 		down: pass ? pass.pitch : null
+	} : null;
+	const near2 = peak ? rows.filter((o) => o.t > peak.t - .2 && o.t <= peak.t + .6001) : [], later = peak ? rows.reduce((a, o) => o.t <= peak.t + 1.0001 ? o : a, peak) : null, loads = then.map((o) => o.load).sort((a, b) => a - b);
+	const hips = peak && spec.coil ? {
+		top: r(peak.coil, 0),
+		later: r(later.coil, 0),
+		after: r(later.t - peak.t),
+		most: r(near2.reduce((m, o) => Math.max(m, Math.abs(o.hips)), 0), 0),
+		gave: r(near2.reduce((a, o) => a - o.hips * STEP, 0), 1),
+		feet: r(loads[loads.length >> 1] ?? 0),
+		least: r(loads[0] ?? 0)
 	} : null;
 	const real = clean?.climb ? (.1 + .9 * (1 - goes)) * (.2 + .8 * Math.max(0, Math.min(1, (.65 - (foot?.high ?? 1)) / .4))) : 1;
 	const front = Number.isFinite(passes) ? passes * (nosePass < 0 ? 1 : .5) : clean && rode < clean.for - .03 ? rode / 2 : rode;
@@ -34192,7 +34203,7 @@ function ride(spec, seconds, keep, clean) {
 	const sum = clean ? 2 * near * (clean.climb ? real * bears : 1) + (low < -.1 ? .5 : 1) * cleanly : 2 * near + (low < -.1 ? .5 : 1) * (near > .5 ? near * (Math.min(1, half / 120) + (Number.isFinite(down) ? Math.max(0, 1 - down / 1.5) + after : 0)) : 0);
 	const wound = rows.filter((o) => !best || o.t <= best.t + 1).reduce((m, o) => Math.max(m, Math.abs(o.coil)), 0), part = (x) => .1 + .9 * Math.max(0, Math.min(1, x));
 	const as = clip ? part(.7 * Math.min(45, clip.stand) / 45 + .3 * Math.max(0, Math.min(1, (clip.stand - 45) / 20))) * part((110 - clip.skid) / 70) * part(.7 * Math.min(120, clip.round) / 120 + .3 * Math.max(0, (clip.round - 120) / 60)) * part(front / .7) : 0;
-	const clips = .2 * near + 10 * as * (.5 + .5 * Math.min(1, (clip?.high ?? 0) / .7)) * real * bears * (low < -.1 ? .5 : 1) * (1 - .3 * past) / (1 + Math.max(0, wound - 55) / 10);
+	const clips = .2 * near + 10 * as * (.5 + .5 * Math.min(1, (clip?.high ?? 0) / .7)) * real * bears * (low < -.1 ? .5 : 1) * (1 - .3 * past) / (1 + Math.max(0, wound - 55) / 10) / (1 + (Math.max(0, (clip?.off ?? 0) - .08) / .04) ** 2);
 	const total = clean?.clip ? clips : sum, score = Number.isFinite(total) ? total : 0;
 	return {
 		spec,
@@ -34232,7 +34243,8 @@ function ride(spec, seconds, keep, clean) {
 		nose15: Number.isFinite(before) ? r(before, 0) : null,
 		light: climbed.length ? r(light) : null,
 		wound: r(wound, 0),
-		clip: clip && Object.fromEntries(Object.entries(clip).map(([k, v]) => [k, v === null ? null : r(v, k === "t" || k === "high" || k === "white" ? 2 : 0)])),
+		hips,
+		clip: clip && Object.fromEntries(Object.entries(clip).map(([k, v]) => [k, v === null ? null : r(v, k === "t" || k === "high" || k === "white" || k === "off" ? 2 : 0)])),
 		...keep ? { rows } : {}
 	};
 }
@@ -34425,11 +34437,11 @@ const MEDIUM = [
 
 const fast = {
 	speed: [4.5, 10],
-	ahead: [2, 5]
+	ahead: [3, 8]
 };
 const slow = {
 	speed: [3.5, 7.5],
-	ahead: [1.2, 4]
+	ahead: [2, 6.5]
 };
 const STATIONS = {
 	"big-5.3": {
@@ -34512,7 +34524,8 @@ const START = {
 	along: [3, 12]
 };
 const TWO = {
-	at: [0, .8],
+	at: [.5, 1],
+	pace1: [80, 160],
 	turn: [20, 170],
 	rest: [0, .5],
 	high: [.2, .95],
@@ -34551,7 +34564,7 @@ const next = () => {
 	state = Math.imul(state, 1664525) + 1013904223 >>> 0;
 	return state / 4294967296;
 };
-const real = (o) => !!o.best && !!o.foot && o.foot.high <= .25 && o.fore >= .8 && o.heavy <= legs && o.wound <= 55;
+const real = (o) => !!o.best && !!o.foot && o.foot.high <= .25 && o.fore >= .8 && o.heavy <= legs && o.wound <= 55 && !!o.clip && o.clip.off <= .12;
 
 const stand = (o) => !!o.clip && o.clip.stand >= 45;
 const goes = (o) => !!o.clip && o.clip.skid <= 45;
