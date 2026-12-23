@@ -2119,7 +2119,7 @@ export class HumanoidRig {
     // Down the face or up it, as the board has lain for a while (`RIDING`): its small nods are the legs' business.
     const slope = Math.max(-1, Math.min(1, this.slopeFollower.follow(nose, state.clock) / CLIPS.slope.whole));
     if (state.phase === 'landing') {
-      const held = Object.assign(this.heldNow, state.held, { steep: 0, slope });
+      const held = Object.assign(this.heldNow, state.held, { steep: 0, slope, snap: 0 });
       if (bodyMoves.movement === 'stand' && bodyMoves.running(state.clock)) return bodyMoves.update(state.clock, held, this.blend.stance);
       // Off the deck, once its place has been seen in two pictures.
       if (this.drawnCount < 2 || !(state.clock > this.drawnClock && state.clock - this.drawnClock < 0.1)) return undefined;
@@ -2127,7 +2127,7 @@ export class HumanoidRig {
     }
     // How far the board stands on its tail, its nose up: a turn there is the turn off the top (`TOP`).
     const steep = Math.max(0, this.steepFollower.follow(smooth((nose - TOP.from) / (TOP.whole - TOP.from)), state.clock));
-    const held = Object.assign(this.heldNow, state.held, { steep, slope });
+    const held = Object.assign(this.heldNow, state.held, { steep, slope, snap: Number.isFinite(state.snap) ? state.snap : 0 });
     if (!bodyMoves.running(state.clock) && state.clock > this.drawnClock && state.clock - this.drawnClock < 0.1) {
       return bodyMoves.take(state.clock, held, this.blend.stance, drawnUpper, drawnSpeed);
     }

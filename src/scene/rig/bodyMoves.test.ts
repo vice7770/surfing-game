@@ -365,3 +365,27 @@ describe('a turn toward the heels that goes on', () => {
     expect(channelsOf(over)).toEqual(channelsOf(last(play((t) => ({ compress: 1, stick: t < 0.5 ? 0 : -1 }), 4))));
   });
 });
+
+describe('the Snap toward the heels', () => {
+  const snap = (until: number, extra: Partial<HeldInput> = {}) => (t: number) => (t >= 0.5 && t < until ? { stick: 1, snap: 1, ...extra } : {});
+  it('the trunk stays up, the rear arm goes up past the head and stays high on the toe side, the shoulders end facing it', () => {
+    const frames = play(snap(9), 3);
+    const up = frames.filter((f) => f.t > 0.9 && f.t < 1.4);
+    expect(Math.max(...up.map((f) => f.pose.rear.nose))).toBeGreaterThan(65);
+    const { trunk, rear, chest } = last(frames);
+    expect(Math.hypot(trunk.nose, trunk.toes)).toBeLessThan(20);
+    expect(rear.toes).toBeGreaterThan(85);
+    expect(chest).toBeGreaterThan(60);
+    expect(Math.min(...up.map((f) => f.pose.chest))).toBeLessThan(52);
+  });
+  it('is the same on a standing board, and there is none toward the toes', () => {
+    expect(channelsOf(last(play(snap(9, { steep: 1 }), 3)))).toEqual(channelsOf(last(play(snap(9), 3))));
+    expect(channelsOf(last(play((t) => (t >= 0.5 ? { stick: -1, snap: 1 } : {}), 3)))).toEqual(channelsOf(last(play((t) => (t >= 0.5 ? { stick: -1, compress: 1 } : {}), 3))));
+  });
+  it('let go early it still comes to its shape first, then up, and never jumps', () => {
+    const frames = play(snap(1.5), 4);
+    expect(frames.find((f) => f.t >= 2)!.pose.rear.toes).toBeGreaterThan(75);
+    expect(channelsOf(last(frames))).toEqual(channelsOf(POSES.normal));
+    for (let n = 1; n < frames.length; n += 1) for (const i of [0, 1, 3, 4, 5, 6, 8, 9]) expect(Math.abs(frames[n].all[i] - frames[n - 1].all[i]) * 120, `${i} at ${frames[n].t}`).toBeLessThan(500);
+  });
+});
