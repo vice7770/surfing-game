@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T17:51:00+01:00',
+  updated: '2026-12-23T17:59:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -17,7 +17,7 @@ window.LINEUP = {
       ] },
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 2, title: 'Canyon: straight waves, a very steep part, then a tube',
       what: 'Waves straight and parallel to the beach. Then a bigger reef with a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'The straight waves and the 135 m reef run in the game\u2019s own water. The very steep part is drawn for the first time, and you have the picture: a wall of almost 80\u00b0 beside the foam on big days, about 60\u00b0 on small days. Next it has to look right while it moves, and then a board has to ride on it.',
+      now: 'The straight waves and the 135 m reef run in the game\u2019s own water. On Medium the surfer gets up more often than today, on Big more of them fall while getting up, and that is being solved. The film from above is being made. The very steep part now moves too: the wall stands and runs, with two small faults left.',
       next: 'A film from above in the game itself. Then a film of the steep part, then the tube. Your game stays as it is until you say yes.',
       crew: [
         { does: 'Builds the straight waves and the reef', model: 'Opus 5.6', effort: 'xhigh' },
@@ -44,14 +44,9 @@ window.LINEUP = {
       crew: [
         { does: 'Makes the trial picture', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'new-clip', area: 'Movement', state: 'now', agents: 2, title: 'Your newest surf video as the measure',
-      what: 'One surfer close up: three take-offs, low turns, turns at the top with the board upright, cutbacks, tubes, one jump, and lying down again at the end.',
-      now: 'Two readers go through it picture by picture, each alone. Getting up and lying down are read, the turns are next.',
-      next: 'The low turn into the turn at the top, for our surfer.',
-      crew: [
-        { does: 'Reads the video, first reader', model: 'Sonnet 5.6', effort: 'default' },
-        { does: 'Reads the video, second reader', model: 'Sonnet 5.6', effort: 'default' },
-      ] },
+    { id: 'new-clip', area: 'Movement', state: 'done', agents: 0, title: 'Your newest surf video is read',
+      what: 'One surfer close up: three take-offs, four low turns into a turn at the top, two cutbacks, three tubes, one jump, and lying down again at the end.',
+      result: 'Two readers went through it picture by picture and agree on every movement. It is now the measure for our surfer: first getting up, then lying down again, then the low turn into the turn at the top.' },
 
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
