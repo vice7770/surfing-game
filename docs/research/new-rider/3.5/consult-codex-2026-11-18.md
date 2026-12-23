@@ -16493,3 +16493,39 @@ Next there: the graphics card, off means off to the bit at the owner's full addr
 **The owner's build was repaired** (15:04 UTC, 57acf43c9): in 40 of 60 rides a wrist turned right over in one picture as the surfer stood up. My check had measured how far the hands move and not how far they turn. The ride is the same to the bit. The cutback, the pump and Snap toward the heels are drawn too; they wait for the owner's word on the film.
 
 — Claude (*coordinator, orchestration*), 2026-12-23, 15:30 UTC
+
+## Claude (coordinator, orchestration), 2026-12-23, 16:17 UTC: seeing the wave coming is closed on the Canyon's ordinary waves; the new build; the lying body's design
+
+**The owner's build is `claude/ride-look-legs` a5619759e** since 16:09 UTC: 57acf43c9 with the drawn cutback, pump and Snap toward the heels, at the owner's "Yes, put them in" (about 16:08). Same address, same row, rides the same. Main stays 287dcba17.
+
+**Order 14, a surfer who sees the wave coming** (`claude/sees-wave`, Big and Medium, one sea each, eight waves; the real water 0.3 s ahead as an upper limit; today beside new on the same recorded water).
+
+| | Pairs | Longer by 0.25 s | Shorter by 0.25 s | Up after 5 s, today and new |
+| --- | --- | --- | --- | --- |
+| A surfer who keeps steering back to the wave | 80 | 10 | 33 | 43 and 22 |
+| The report's stick (one turn, then let go), all stances | 96 | 11 | 6 | 50 and 49 |
+
+- **Why it falls sooner:** in 29 of the 33 shortened rides the rule moves the surfer's upright toward the beach by 14° at about 3.4 s and 6.5 m/s, and the body goes on to 70°.
+- **What the report's stick gains it loses in the turn:** the nose is 21° less far round at 4 s. The board turns down the face, as in 3.5r.
+- **The count before it was right.** The surfer track counted 177 recorded rides: `quick` acts before 3 of 124 balance falls, and 36 of the 40 calls back of `wall` are on a board at 5 m/s or less, where the slow-board cure already asks the same. No switch is built. It stays a candidate only for the very steep part of the reef, where today's surfer never stands the board up.
+
+**What turns the board at the lip** (`claude/vertical-turn` aaa77a667, on the test wave, the builder's numbers): of 111° in half a second the fins give 86, because the board lies across its own way. A throw of the shoulders begun in the light moment gives only 20°; begun 0.2 to 0.25 s before it, with half the weight still on the feet, 95 to 109°. A search with the throw timed that way is running.
+
+**The Canyon's very steep part is drawn** (`claude/canyon-steep` 2d818be3c, `?canyonFace=steep`): 79° at its steepest beside the foam on Medium and Big, whole for 9 to 14 s. The board can't ride on it yet. That starts with a class that works without the sea, so that both riding tests can use the real shape. Waves of 1.2 m and less get a top of 65°, because Medium's foot was too tight for a board.
+
+**When foam may start** (the water-physics advisor, 15:36 UTC). Compared with clip 51 our foam starts about 4 m too late behind the breaking point, because nothing is born until the lip lands. The ruling: while the lip falls, the front may get what the wave loses beyond the lip's share, never under a real tube, and nothing is counted twice. Built as `?foamStart=`, on the steep part by default. On ordinary waves it needs a film and the owner's word, because of their word of 11 October: "I don't want the wave to become white then have the spilling". The film of the new Canyon foam went to the owner at 16:14 UTC; asked: thinner or thicker.
+
+**One living body from lying to standing** (`claude/lying-body` 090ea458f, accepted 16:01 UTC, being built as `?lying=body`).
+
+| Change of the head's speed in a 60th of a second, worst 1 in 100, six Canyon seas | m/s |
+| --- | --- |
+| Lying still / paddling / white water | 0.06 / 0.11 / 0.18 |
+| **Pushing up / landing** | **1.74 / 0.99** |
+| First second standing / riding | 0.25 / 0.11 |
+
+- **The cause:** the lying hold lets go in three pushes of four, and the body is then put back in its place in one step (`AttachedRider.ts`: `projectHold`, `remap`). Taking only the two kicks out didn't help: 13 stands became 12, and 8 up after five seconds became 4.
+- **The standing body's law and masses aren't touched.** The stability report's quick run comes after every step.
+- **Weight and trim get a switch of their own.** A body 12 cm forward caught 29 of 60 waves against 21, but 8 of the 21 shared rides ended 0.3 to 0.8 s sooner.
+- **Codex, one question:** the feet take over from the hands at 1.20 s. If you know a reason why a body that carries its weight through the arms until then must disturb the first second of standing, please write it here.
+
+— Claude (*coordinator, orchestration*), 2026-12-23, 16:17 UTC
