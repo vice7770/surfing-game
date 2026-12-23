@@ -645,6 +645,87 @@ describe('the roller lens\'s table on the GPU (S3, Task 4)', () => {
   });
 });
 
+describe('the ride\'s deep water, solid and first', () => {
+  // A beach 40 m wide: 6 m deep offshore, the waterline near z = -10.
+  const tank = { xMin: -20, zMin: -120, spacing: 1, nx: 41, nz: 141 };
+  const source = (more: object = {}) => ({
+    grid: tank, revision: {} as object, time: 0, bedRevision: 0, cubic: true,
+    write: (out: Float32Array) => out.fill(0),
+    writeBed: (out: Float32Array) => { for (let i = 0; i < out.length; i += 1) out[i] = -6 + 0.055 * Math.floor(i / tank.nx); },
+    ...more,
+  });
+  const solid = (water: WaterSurface) => water.mesh.children.find((child) => child.name === 'deep-water') as typeof water.mesh | undefined;
+  const drawn = (water: WaterSurface) => {
+    const camera = new PerspectiveCamera();
+    camera.position.set(0, 3, -60);
+    camera.lookAt(0, 0, -100);
+    camera.updateMatrixWorld();
+    new Scene().add(water.mesh);
+    water.mesh.updateMatrixWorld();
+    water.mesh.onBeforeRender(undefined as never, undefined as never, camera, water.mesh.geometry, water.mesh.material, null as never);
+  };
+
+  it('takes the deep rows out of the see-through mesh, each triangle once', () => {
+    const water = new WaterSurface(source());
+    water.setLook('rich');
+    water.update();
+    expect(solid(water)).toBeUndefined();
+    water.setBeachShoreline('surf');
+    drawn(water);
+    const mesh = water.mesh;
+    const deep = solid(water)!;
+    expect(deep.visible).toBe(true);
+    expect(deep.material.transparent).toBe(false);
+    expect(deep.renderOrder).toBeLessThan(0);
+    expect(deep.geometry.index).toBe(mesh.geometry.index);
+    expect(deep.geometry.drawRange.start).toBe(0);
+    expect(mesh.geometry.drawRange.start).toBe(deep.geometry.drawRange.count);
+    expect(mesh.geometry.drawRange.start).toBeLessThan(mesh.geometry.index!.count);
+    expect(water.patch.geometry.drawRange.start).toBe(0);
+    // The first shallow row stays see-through: 0.4 m of water at row 101.
+    expect(deep.geometry.drawRange.count).toBe(6 * 40 * 101);
+  });
+
+  it('leaves the wash out of the solid program, and keeps the see-through one', () => {
+    const water = new WaterSurface(source());
+    water.setLook('rich');
+    water.setBeachShoreline('surf');
+    drawn(water);
+    const compile = (material: typeof water.mesh.material) => {
+      const shader = { uniforms: {}, vertexShader: ShaderLib.physical.vertexShader, fragmentShader: ShaderLib.physical.fragmentShader };
+      material.onBeforeCompile(shader as never, undefined as never);
+      return shader.fragmentShader;
+    };
+    const coarse = solid(water);
+    expect(compile(water.mesh.material)).toContain('float beachWash');
+    expect(compile(coarse!.material)).not.toContain('float beachWash');
+    expect(compile(coarse!.material)).toContain('waterPatchActive > 0.5');
+    expect(new Set([water.mesh.material, coarse!.material].map((m) => m.customProgramCacheKey())).size).toBe(2);
+    expect(compile(water.mesh.material)).toContain('float beachWash');
+  });
+
+  it('gives everything back to the see-through water where the surface is not the nodes\' own, and on the walk', () => {
+    const water = new WaterSurface(source());
+    water.setLook('rich');
+    water.setBeachShoreline('surf');
+    drawn(water);
+    const back = () => {
+      drawn(water);
+      expect(solid(water)!.visible).toBe(false);
+      expect(water.mesh.geometry.drawRange.start).toBe(0);
+    };
+    water.setBeachShoreline('walk');
+    back();
+    water.setBeachShoreline('surf');
+    expect(solid(water)!.visible).toBe(true);
+    water.materialUniforms.waterTubeCount.value = 1;
+    water.setBeachShoreline(false);
+    water.setBeachShoreline('surf');
+    back();
+    water.dispose();
+  });
+});
+
 describe('the Rich patch and the coarse water given way under it', () => {
   // A tank like the Wave Lab's at Padang Padang (2 m render nodes) and a camera sent everywhere a view can go.
   const tank = { xMin: -160, zMin: -1100, spacing: 2, nx: 161, nz: 551 };
