@@ -1,6 +1,7 @@
 import { DataTexture, FloatType, RedFormat, RGFormat, Vector2, Vector4, type IUniform, type WebGLRenderer } from 'three';
 import { FOAM_LAWS } from '../../wave/foamEngine/foamBirths';
 import { FOAM_PACKED, FOAM_PILE_CELLS, FOAM_PILE_LEVELS, FoamPile, foamPilePars, foamRowsPars, foamBedPars, foamFacePars, foamWaterPars, type FoamFrontUniforms, type FoamWaterUniforms } from './foamFill';
+import { FOAM_SPRAY, foamSprayPars } from './foamSpray';
 import { FOAM_FAR_BEHIND, FOAM_FAR_CELLS, FOAM_PICKS, pickFar, pickFronts } from './foamPick';
 import {
   FOAM_FAR_PLACES, FOAM_LIVE_HEIGHT, FOAM_LIVE_PLACES, FOAM_LIVE_WIDTH, FOAM_STEP, FOAM_THROWN_PLACES, FoamPass, FoamState, foamPasses, foamPiecePars, foamTarget,
@@ -98,9 +99,9 @@ export interface FoamFilling {
   /** How much faster foam ages for every share it lies too deep. */
   runsOff: number;
   fingers: number;
-  /** The share of what is born open on top that flies off as single drops, and how fast, over the pace: ahead, and up at the most. */
+  /** Spray over the law's (`foamSpray.ts`), 1 as it says, and how fast it goes up, over the pace: the slowest and the few fastest. */
   spray: number;
-  sprayOut: [number, number];
+  sprayUp: [number, number];
   /** The smallest piece near the eye, m across, and its size over its distance from the eye further away. */
   least: number;
   leastFar: number;
@@ -120,7 +121,7 @@ export interface FoamFilling {
 
 /** Foam is 0.45 water, so a sunk piece is lifted by 1 / 0.45 of its weight. */
 export const FOAM_FORCES: FoamForces = { lift: 1 / 0.45, get slope() { return FOAM_LAWS.slope; }, waterTime: 0.14, pullTime: 0.04, crumbles: 1, layered: 1, bottom: 0.5, top: 1.2, slides: 0.4, along: 1, tips: 0.4, spreads: 0.5, eddy: 2.5, eddyFine: 0.5, eddySize: 1.4, eddyLife: 1.4, eddyUp: 0.7, gather: 0.7, heads: 2, lumpSize: 0.5, lumpLife: 0.7, rolls: 1, spent: 2.5 };
-export const FOAM_FILLING: FoamFilling = { fillTime: 0.25, forward: [1.05, 1.3], up: [0.02, 0.1], thrownUp: [0.12, 0.4], thrown: 0.7, alone: 0.2, gusts: 0.32, humpWide: 0.8, humpLife: 1.6, humpSmall: 0.8, surges: 0.2, amount: 0.78, lumps: 1.2, runsOff: 2, fingers: 1.3, spray: 0.1, sprayOut: [1.35, 0.5], least: 0.035, leastFar: 0.0039, skin: 2.2, open: [0.03, 0.09], hides: [0.07, 0.2], breaks: 0.2, largest: 0.7, most: 0.24 };
+export const FOAM_FILLING: FoamFilling = { fillTime: 0.25, forward: [1.05, 1.3], up: [0.02, 0.1], thrownUp: [0.12, 0.4], thrown: 0.7, alone: 0.2, gusts: 0.32, humpWide: 0.8, humpLife: 1.6, humpSmall: 0.8, surges: 0.2, amount: 0.78, lumps: 1.2, runsOff: 2, fingers: 1.3, spray: 1, sprayUp: [0.2, 0.7], least: 0.035, leastFar: 0.0039, skin: 2.2, open: [0.03, 0.09], hides: [0.07, 0.2], breaks: 0.2, largest: 0.7, most: 0.24 };
 
 /** From here on, m from the middle of the grid, the pieces without a past take over, over 20 m; the grid ends at 124. */
 export const FOAM_FAR_FROM = 100;
@@ -202,7 +203,7 @@ uniform vec2 wind;
 uniform vec4 eye;
 uniform float lift, slope_, waterTime, pullTime, crumbles, layered, bottom, top, slides, tips, spreads, eddy, eddyFine, eddySize, eddyLife, eddyUp, gather, heads, lumpSize, lumpLife, rolls, spent;
 uniform float fillTime, thrown, alone, gusts, humpWide, humpLife, humpSmall, surges, amount, lumps, runsOff, fingers, spray, least, leastFar, skin, breaks, largest, most;
-uniform vec2 sprayOut, forward, up_, thrownUp, open, hides;
+uniform vec2 sprayUp, forward, up_, thrownUp, open, hides;
 /** What stands in the foam: two ends and a thickness each, m (0: nobody). */
 uniform vec4 foamBody[ 4 ];
 ${foamPiecePars}
@@ -339,6 +340,11 @@ float foamWish( vec2 xz, vec2 way, float r, float deep, float high, float lump, 
   return max( 0.0, body + up );
 }
 
+${foamSprayPars}
+/** The share of an empty place's looks kept for spray, and of these for mist. */
+const float SPRAY_LOOKS = 0.08;
+const float MIST_LOOKS = 0.25;
+
 /** \`eye.w\`: how much wider the picture is than one of 45 degrees: through a long lens far pieces are seen as if they were near. */
 /** The smallest piece that far from the eye, m. When the ring fills up they are larger and so fewer, first where nobody sees it: the foam stays, only its grain gets coarser. */
 float foamGrainAt( float far ) { far *= eye.w; return max( least, leastFar * far * mix( 1.0, 1.5, smoothstep( 12.0, 40.0, far ) ) ); }
@@ -391,6 +397,36 @@ void far( ivec2 slot ) {
   nextPlace = vec4( xz.x, water.x + max( 0.1, deep - size ), xz.y, 0.4 * foamLife( nextMove ) );
 }
 
+/** Spray off this front: as many pieces as its share of the water makes (\`foamSprayRate\`), more from the lumps that stand up. A share of the looks is kept for it. */
+void sprays( int row, float share, vec4 a, vec4 d, uint name, vec4 crest, vec4 wave, vec4 mass, vec4 own ) {
+  float long_ = foamFaceAt( row, 0.0, mass.y ).w;
+  float r = mix( - 0.1, 0.7, a.y );
+  vec2 xz = crest.xy + crest.zw * foamFaceAt( row, r * long_, mass.y ).x + vec2( crest.w, - crest.z ) * ( a.z - 0.5 ) * wave.x;
+  vec2 cell;
+  if ( foamPileLevel( xz, cell ) == ${FOAM_PILE_LEVELS} ) return;
+  float have = dot( foamPileAt( xz ), vec4( 1.0 ) );
+  if ( have < 0.05 ) return;
+  vec2 slope;
+  vec4 water = foamWaterAt( xz, slope );
+  if ( water.x - foamBedAt( xz ) < 0.03 ) return;
+  vec4 c = foamDice4( name, uint( tick ), 5u );
+  bool mist = d.y < MIST_LOOKS;
+  // Coarser and so fewer far off, as the foam is; each hides as much.
+  float size = ( mist ? mix( 0.11, 0.19, c.w ) : mix( 0.03, 0.06, c.w ) ) * min( 5.0, foamGrainAt( distance( eye.xyz, vec3( xz.x, water.x, xz.y ) ) ) / least );
+  float each = mist ? ${FOAM_SPRAY.puff.water.toExponential(2)} * pow( size / ${FOAM_SPRAY.puff.size.toFixed(3)}, 2.0 ) : ${FOAM_SPRAY.drop.water.toExponential(2)} * pow( size / ${FOAM_SPRAY.drop.size.toFixed(3)}, 2.0 );
+  float lump = foamLumps( foamInFront( xz, crest.zw, r * long_ ), max( 0.1, lumpSize * own.z ), lumpLife );
+  float flies = spray * foamSprayRate( mass.x, wave.y, own.y, slope_ ) * ( mist ? ${FOAM_SPRAY.mist.toFixed(2)} : ${(1 - FOAM_SPRAY.mist).toFixed(2)} ) * ( 1.0 + 0.8 * lump );
+  float looks = max( 1.0, texelFetch( foamFree, ivec2( 0 ), 0 ).x ) * share * SPRAY_LOOKS * ( mist ? MIST_LOOKS : 1.0 - MIST_LOOKS );
+  if ( a.w >= flies * wave.x * step_ / each / looks ) return;
+  float rises = wave.y * mix( sprayUp.x, sprayUp.y, c.z * c.z );
+  // The finest is stopped by the air at once: it is born where the drops have carried it.
+  float over = mist ? 0.04 * rises * rises * c.x : 0.0;
+  nextPlace = vec4( xz.x, water.x + have + 0.5 * size + over, xz.y, 0.0 );
+  vec2 runs = crest.zw * wave.y * mix( ${FOAM_SPRAY.forward[0].toFixed(2)}, ${FOAM_SPRAY.forward[1].toFixed(2)}, c.x ) + vec2( crest.w, - crest.z ) * ( c.y - 0.5 ) * 0.3 * wave.y;
+  size = ( floor( min( size, 0.9 ) * 7919.0 ) + 0.1 + 0.8 * d.z ) / 7919.0;
+  nextMove = vec4( runs.x, rises, runs.y, ( mist ? 4.0 : 3.0 ) + size );
+}
+
 /** An empty place looks at one spot of the fronts, and maybe a piece is born there. */
 void fill( ivec2 slot ) {
   nextPlace = vec4( 0.0, 0.0, 0.0, - 1.0 );
@@ -405,6 +441,9 @@ void fill( ivec2 slot ) {
   vec4 wave = texelFetch( foamFront, ivec2( 1, row ), 0 );
   vec4 mass = texelFetch( foamFront, ivec2( 2, row ), 0 );
   if ( wave.x <= 0.0 || mass.x < 1e-3 || mass.y <= 0.0 ) return;
+  vec4 own = texelFetch( foamFront, ivec2( 3, row ), 0 );
+  vec4 d = foamDice4( name, uint( tick ), 4u );
+  if ( d.x < SPRAY_LOOKS ) { sprays( row, pick.y, a, d, name, crest, wave, mass, own ); return; }
   float r = mix( ${FROM.toFixed(2)}, ${UNTO.toFixed(2)}, a.y );
   float long_ = foamFaceAt( row, 0.0, mass.y ).w;
   vec4 lies_ = foamFaceAt( row, r * long_, mass.y );
@@ -416,7 +455,6 @@ void fill( ivec2 slot ) {
   int level = foamPileLevel( xz, cell );
   if ( level == ${FOAM_PILE_LEVELS} ) return;
   float high = wave.z;
-  vec4 own = texelFetch( foamFront, ivec2( 3, row ), 0 );
   float lump = foamLumps( foamInFront( xz, crest.zw, r * long_ ), max( 0.1, lumpSize * own.z ), lumpLife );
   vec4 pile = foamPileAt( xz );
   float have = dot( pile, vec4( 1.0 ) );
@@ -442,7 +480,7 @@ void fill( ivec2 slot ) {
   // The foam a piece stands for, on average, when every doubling of the size covers the same area.
   float each = ${(4.18879 / 8 / FOAM_PACKED).toFixed(5)} * ( large - small ) * 2.0 / ( p - q );
   float area = wave.x / pick.y * ${(UNTO - FROM).toFixed(2)} * long_ * lies_.z;
-  float chance = lacks / fillTime * step_ / each * area / max( 1.0, empty );
+  float chance = lacks / fillTime * step_ / each * area / max( 1.0, empty ) / ( 1.0 - SPRAY_LOOKS );
   if ( a.w >= chance ) return;
 
   float size = 1.0 / sqrt( p - b.x * ( p - q ) );
@@ -454,15 +492,6 @@ void fill( ivec2 slot ) {
   // By its lump, and only a little by itself: what is born together goes on together.
   float own_ = clamp( mix( 0.5 + 0.5 * lump, c.x, alone ), 0.0, 1.0 );
   vec2 runs = crest.zw * pace * mix( forward.x, forward.y, own_ ) + vec2( crest.w, - crest.z ) * ( c.y - 0.5 ) * mass.w * alone;
-  // A few single drops fly off the top, ahead and up, and fall back in front of it.
-  if ( spray > 0.0 && ( 1.0 - lies ) * have < open.y && b.y > 1.0 - spray * ( 1.0 + 3.0 * step( 0.0, own.y ) * exp( - own.y / 0.4 ) ) ) {
-    kind = 3.0;
-    size = min( size, 0.03 + 0.03 * c.w );
-    runs *= mix( 1.0, sprayOut.x, c.x );
-    nextPlace.y = water.x + have + size;
-    nextMove = vec4( runs.x, pace * sprayOut.y * mix( 0.35, 1.0, c.z ), runs.y, kind + size );
-    return;
-  }
   nextMove = vec4( runs.x, pace * ( flies ? mix( thrownUp.x, thrownUp.y, clamp( 0.15 + 0.2 * mix( 0.5, c.z, alone ) + 0.6 * lump, 0.0, 1.0 ) ) : mix( up_.x, up_.y, c.z ) ), runs.y, kind + size );
 }
 
@@ -511,6 +540,8 @@ void main() {
     float s = map.x / max( 1e-3, map.z );
     drives = smoothstep( - 0.45, - 0.05, s ) * ( 1.0 - smoothstep( 1.1, 1.6, s ) );
   }
+  // A drop has no neighbours: the foam neither holds nor pushes it.
+  if ( kind > 2.5 ) { rows = vec4( 0.0 ); push = vec4( 0.0 ); }
   float full = rows.w;
   vec3 mean = full > 0.001 ? rows.xyz / full : v;
 
@@ -534,7 +565,8 @@ void main() {
   if ( kind < 2.5 ) ages *= sqrt( foamGrainAt( distance( eye.xyz, place.xyz ) ) / least );
   // When the ring gets full, what lies outside the fronts goes first: many small pieces with hardly any foam in them.
   if ( kind < 2.5 ) ages *= 1.0 + 4.0 * ( 1.0 - drives ) * foamTight( texelFetch( foamFree, ivec2( 0 ), 0 ).x );
-  float age = place.w + step_ * ( kind > 2.5 ? 1.0 : ages );
+  // Spray that falls back into the foam or the water is gone.
+  float age = place.w + step_ * ( kind > 2.5 ? 1.0 + 8.0 * step( over, have ) * step( move.y, 0.0 ) : ages );
   // What the water leaves on the sand dries up in a moment.
   float bed = foamBedAt( place.xz );
   age += step_ * 5.0 * ( 1.0 - smoothstep( 0.005, 0.04, water.x - bed ) ) * step( place.y, bed + 2.0 * radius );
@@ -669,7 +701,7 @@ export class FoamMotion {
     const uniforms: Record<string, IUniform> = {
       ...this.state.uniforms, ...this.pile.uniforms, ...this.pile.waterUniforms, waterBed: sea.waterBed ?? { value: null }, ...this.pile.inner, foamFront: front.foamFront, foamFrontRows: front.foamFrontRows,
       foamFree: { value: this.freeSum.texture }, foamPicks: { value: this.picks }, foamFar: { value: this.far }, step_: { value: FOAM_STEP }, tick: { value: 0 }, time: { value: 0 }, wind: { value: this.wind }, eye: { value: this.eye }, foamBody: { value: this.body },
-      sprayOut: { value: new Vector2() }, forward: { value: new Vector2() }, up_: { value: new Vector2() }, thrownUp: { value: new Vector2() }, open: { value: new Vector2() }, hides: { value: new Vector2() },
+      sprayUp: { value: new Vector2() }, forward: { value: new Vector2() }, up_: { value: new Vector2() }, thrownUp: { value: new Vector2() }, open: { value: new Vector2() }, hides: { value: new Vector2() },
     };
     for (const name of ['slope_', ...Object.keys(this.forces).filter((key) => key !== 'slope'), 'fillTime', 'thrown', 'alone', 'gusts', 'humpWide', 'humpLife', 'humpSmall', 'surges', 'amount', 'lumps', 'runsOff', 'fingers', 'spray', 'least', 'leastFar', 'skin', 'breaks', 'largest', 'most']) uniforms[name] = { value: 0 };
     uniforms.along = this.pile.along;

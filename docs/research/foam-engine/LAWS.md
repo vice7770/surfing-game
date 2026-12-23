@@ -95,14 +95,35 @@ The table above is the advisor's and stays as it was. Where the engine now diffe
   The eddies then reach about half the speed of the law (0.73 of 1.36 m/s at 20 kW).
 - **Sizes.** What lies open is 3.5 to 8 cm near the eye, and only what is buried is larger: a piece is drawn 2.4 times its counted
   size, so larger ones read as balls. The amount of foam is the same.
-- **Drops** fly off the top, one birth in ten there and up to four times as many in the first 0.4 s after a lip has landed.
+- **Drops** come out of the front's own account, see "Spray in the air".
 - **When the places run out.** Of 131,072 places the mass has 106,496. Seen from 8 m at a slope of 0.15 Medium fills 86 % of these at the
-  fullest moment found, Big all of them. Then, in this order: single pieces outside the fronts go first, the grain gets coarser (up to
+  fullest moment found, Big 95 %, which is as full as it gets. Then, in this order: single pieces outside the fronts go first, the grain gets coarser (up to
   3.2 times far off, 1.8 times at the eye), and at last foam is missing at 80 to 120 m, about a third there. Up to 80 m the foam stays.
 - **Foam that starts at the crest falls down the face,** at most `0.2 H + g t² / 2` below the crest t seconds after the crest breaks. The
   rows count from the landing, so the time to the landing goes on top: 0.6 √H s, 0.36 √H s where the face is very steep.
 - **In the running game** the sea comes from its own worker, a state at a time, and the pieces take one step for each. When the sea is
   slow the foam is as slow as the sea and loses nothing; only a jump of half a second or more clears it (none in 60 s with the machine full).
+- **A cut to another camera** (replay): the foam near the new eye needs about 0.4 s of sea to fill. Riding, the eye never jumps.
+
+## Spray in the air
+
+What a rolling front throws up as drops. `src/scene/foamLive/foamSpray.ts` holds the numbers and one function, `foamSprayRate`, in
+TypeScript and in GLSL. Whoever draws spray without the pieces reads it from the same front rows (`foamFront`).
+
+| Name | What it says | Number | Sure? |
+| --- | --- | --- | --- |
+| **How much leaves** (`foamSprayRate`) | m³ of water a second and metre of front: `1e-4 × 0.45 F × g β / c`, one part in ten thousand of the water that rolls through | 12, 25 and 46 mL/s at 2.65, 7.6 and 20 kW | A for the share, B for the rest |
+| **After a landing** | a young front holds little of what already rolls through it, so the same share gives more: `1 / (1 - e^(-t g β / c))` times as much, at most 4 | twice to three times as many drops in the air after 0.6 s as after 4 s | worked out; the limit of 4 is a guess |
+| **How much hangs there** | how much leaves × about 0.5 s | 6 to 23 mL a metre | B |
+| **Where** | over the foam from the crest to 0.7 of its length, most over the lumps that stand up | half under 0.34 m over the foam, nine in ten under 0.74 m, on a wave of 1.6 m | measured on the sheet |
+| **How fast it goes** | forward 1.05 to 1.3 c over the ground, up 0.2 to 0.7 c, few of them fast; then the air slows it, and it falls back behind the crest, or goes with the wind | from [Wüthrich 2021](https://www.cambridge.org/core/product/84559CFD248197C7B88FBF5F6B1FBFD3/core-reader) | B |
+| **Mist** | a fifth of that water, as fine drops that the air stops at once; they stay behind as the wave runs on: the plume | life 1 to 3 s | C |
+
+- **One account.** The share comes from the water that rolls, not on top of it, and it costs about a ten-thousandth of the wave's power. A front
+  without foam has none, so the wave isn't white before it breaks.
+- **A piece of spray is no foam.** A drop piece (kind 3, 3 to 6 cm) stands for a handful of drops, 0.33 mL at 4.5 cm; a mist piece (kind 4, 11 to 19 cm)
+  for a puff that opens to about 30 cm, 0.7 mL at 15 cm. Both have no weight in the pile. Further off they are larger and fewer, and hide as much.
+- **Not in it:** the lip's own spray, before and at its landing. That comes from the throw (`FOAM_LAWS.crest`, `splashed`, `mist`).
 
 ## Is a flat grid enough?
 

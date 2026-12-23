@@ -3222,6 +3222,7 @@ export class PhysicalMode {
         const [tail, nose] = [-0.75, 0.75].map((z) => new Vector3(0, 0, z).applyQuaternion(boardQuaternion).add(boardPosition));
         this.foamLive.setBody(points[POINT.leftFoot].clone().lerp(points[POINT.rightFoot], 0.5), points[POINT.head], tail, nose);
       } else this.foamLive?.setBody();
+      this.foamLive?.motion.wind.set(0, this.host?.config.windSpeed ?? 0);
       this.foamLive?.update(renderer, this.rollerFront?.water.drawnLook === 'rich' ? snapshot : undefined, view);
       return;
     }

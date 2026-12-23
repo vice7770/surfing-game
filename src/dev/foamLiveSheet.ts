@@ -556,6 +556,31 @@ const sheet = {
       return out;
     });
   },
+  /** What flies over the foam: pieces a metre of front, all and those more than 0.1, 0.3, 0.6 and 1 m above the mass under them, and how high half and nine in ten of the drops and the mist up there are. */
+  above(): Record<string, string>[] {
+    return lanes.map((lane) => {
+      const { place, move } = lane.read(), wide = Math.min(8, lane.front.width - 2), mass = new Map<string, [number, number][]>(), all: [number, number, number, number][] = [];
+      const cell = (x: number, z: number) => `${Math.floor(x / 0.4)} ${Math.floor(z / 0.4)}`;
+      for (let n = 0; n < place.length; n += 4) {
+        const [x, y, z] = [place[n], place[n + 1], place[n + 2]];
+        if (place[n + 3] < 0 || Math.abs(x) > wide / 2) continue;
+        const over = y - bilinear(lane.wave, z), kind = Math.floor(move[n + 3]), size = move[n + 3] % 1;
+        all.push([x, z, over, kind]);
+        if (kind < 2.5) { const at = cell(x, z), list = mass.get(at); if (list) list.push([over + size / 2, size ** 3]); else mass.set(at, [[over + size / 2, size ** 3]]); }
+      }
+      // The mass ends where a tenth of its foam in that cell lies higher.
+      const tops = new Map([...mass].map(([at, list]) => {
+        list.sort((a, b) => b[0] - a[0]);
+        const whole = list.reduce((sum, [, v]) => sum + v, 0);
+        let sum = 0;
+        for (const [over, v] of list) { sum += v; if (sum >= 0.1 * whole) return [at, over] as const; }
+        return [at, 0] as const;
+      }));
+      const highs = all.map(([x, z, over, kind]) => [over - (tops.get(cell(x, z)) ?? 0), kind]), a = (from: number, kinds: number[]) => (highs.filter(([h, kind]) => h > from && kinds.includes(kind)).length / wide).toFixed(1), marks = [-9, 0.1, 0.3, 0.6, 1];
+      const up = highs.filter(([h, kind]) => h > 0.1 && kind > 2.5).map(([h]) => h).sort((p, q) => p - q);
+      return { drops: marks.map((h) => a(h, [3])).join(' / '), mist: marks.map((h) => a(h, [4])).join(' / '), loose: marks.slice(1).map((h) => a(h, [0, 1, 2])).join(' / '), middle: (up[up.length >> 1] ?? 0).toFixed(2), high: (up[Math.floor(0.9 * up.length)] ?? 0).toFixed(2) };
+    });
+  },
   /** How far below the crest the foam's lower edge is, m: nine tenths of it, and all but a hundredth, lie above. */
   lowest(): Record<string, string>[] {
     return lanes.map((lane) => {

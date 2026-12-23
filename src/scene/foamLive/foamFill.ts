@@ -360,6 +360,8 @@ void main() {
   tiles = vec4( 0.0 );
   // The pieces of the far fronts are a picture: they have no weight.
   if ( place.w < 0.0 || at.y >= ${FOAM_LIVE_HEIGHT - FOAM_FAR_PLACES / FOAM_LIVE_WIDTH} ) return;
+  // Nor has spray: it is drops, no foam.
+  if ( foamKind( texelFetch( foamMove, at, 0 ) ) > 2.5 ) return;
   vec2 cell;
   int level = foamPileLevel( place.xz, cell );
   if ( level == ${FOAM_PILE_LEVELS} ) return;
