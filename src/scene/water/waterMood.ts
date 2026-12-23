@@ -10,13 +10,16 @@ import { GLOW_ATTENUATION, GLOW_HG_G } from './waterGlow';
  * The body's light, worked out in the wave instead of on a level sea. The water's colour (`waterBodyReflectanceLit`) is
  * the light a deep, level sea sends back; three lights it by the slope of the surface in view. On a wave both are
  * wrong: what comes back from under a face is the daylight that got in above each point the eye's ray passes. With the
- * switch on, the refracted ray is followed `MOOD_STEPS` steps into the wave. At each step the light has come down
+ * switch on, the refracted ray is followed `MOOD_STEPS` steps into the wave, whose shape around the pixel is read once (`MOOD_PROFILE`). At each step the light has come down
  * through the water standing over it, from a surface that leans toward the sun or away from it, and has the way back to
- * the eye to go: exp(-K (depth / cos + way)), summed (`moodThrough`). On level water the sum is exactly today's colour.
+ * the eye to go: exp(-K (depth / cos + way)), summed (`moodThrough`). On level water the sum is the level sea's colour.
  * Under a face turned from the sun it is a fraction of it, since the water rises over the ray as it goes in and the sun
  * only grazes the face; near the crest the ray stays just under a top the sun shines on, so the crest is the lightest
  * water. The way the particles throw light forward (Petzold's measured lobe, as `?waterGlow=on` has it) brightens water
  * the eye sees against the sun. Nothing is painted by height.
+ *
+ * By eye, not measured: the deep water's absorption 3.5 times its own, and the gain of 60 on the light that came in through
+ * the wave's sunny back. The Canyon's wave (2.5 m, a face of about 22 degrees) would not be this dark or glow this much.
  *
  * The mirror: where a reflected ray meets the wave, the water shows the wave, not the sky (`moodHidden`).
  *
@@ -25,34 +28,42 @@ import { GLOW_ATTENUATION, GLOW_HG_G } from './waterGlow';
 export type MoodShader = { uniforms: Record<string, { value: unknown }>; vertexShader: string; fragmentShader: string };
 
 /** The steps along the refracted ray, m. */
-export const MOOD_STEPS = [0.3, 0.8, 1.6, 2.9, 4.8, 7.5] as const;
-/** The steps along the reflected ray, m. */
-export const MOOD_MIRROR_STEPS = [2, 5, 10, 18] as const;
+export const MOOD_STEPS = [0.35, 0.95, 2, 3.9, 7] as const;
+/** Where the wave's profile is read, m from the pixel down its slope: the only look-ups the mood adds. */
+export const MOOD_PROFILE = [0.8, 2, 4.5, 10] as const;
 
-/** What the mood draws the whole picture with: the sun (degrees up, degrees from the open sea), the body's gain, the display's exposure (a filmic curve, ACES), and the haze (1/m, sight of 9 km). */
-export const WATER_MOOD = { sunElevation: 30, sunAzimuth: 40, bodyGain: 1, exposure: 1.15, haze: 3.912 / 9000, bed: 3.5 } as const;
+/** What the mood draws the whole picture with: the sun (degrees up, degrees from the open sea), the body's gain, the display's exposure (a filmic curve, ACES), the haze (1/m, sight of 9 km), and the sky's light on the surfer and the land over the photo's (the water has its own). */
+export const WATER_MOOD = { sunElevation: 30, sunAzimuth: 20, bodyGain: 1, exposure: 1.15, haze: 3.912 / 9000, riderSky: 3 } as const;
 
 export const waterMoodUniforms = {
   /** The attenuation over the water's own; how much of the forward lobe; its cap; the gain of the light that came in through the wave's sunny back. */
-  waterMoodLight: { value: new Vector4(3.5, 0.6, 5, 20) },
-  /** The ripples' gain on a face and on level water, the finest layer's share, and the attenuation of the light through the crest over the water's own. */
-  waterMoodRipple: { value: new Vector4(1.5, 1, 1, 1.6) },
-  /** The sun's glints: their gain over the lobe's own light, and the lobe below which they fade (few bright ones, not a grey sheet). */
-  waterMoodGlint: { value: new Vector2(1.5, 20) },
+  waterMoodLight: { value: new Vector4(3.5, 0.6, 5, 60) },
+  /** The ripples' gain on a face and on level water, how soon the light through the crest levels off, and the attenuation of the light through the crest over the water's own. */
+  waterMoodRipple: { value: new Vector4(1.4, 1, 0.38, 1.7) },
+  /**
+   * The sun's glints: their gain over the lobe's own light; the lobe below which they fade (few bright ones, not a grey
+   * sheet); and the most light they reach as a sheet, where the ripples are finer than a pixel, and as single glints.
+   */
+  waterMoodGlint: { value: new Vector4(1.3, 30, 0.05, 6) },
+  /** The three ripple layers' weights: the long ones tilt the short ones to the sun and away, so the glints gather. */
+  waterMoodLayers: { value: new Vector3(1.3, 0.65, 0.4) },
+  /** The bed's light through the water: the absorption over the water's own in the shallows and in deep water, and the depths between, m. */
+  waterMoodShore: { value: new Vector4(1, 3.5, 0.4, 1.3) },
   /** The colour of the wave in the water's mirror, a share of the light on it. */
   waterMoodWall: { value: new Vector3(0.35, 0.35, 0.35) },
   /** The Canyon's water as `?waterGlow=on` has it (`GLOW_ATTENUATION`), 1/m. */
   waterMoodWater: { value: new Vector3(...GLOW_ATTENUATION.canyon!) },
   // The mood's own values in the place of the game's (`RENAMED`), so nothing of today's is written over.
   moodReflection: { value: 0.35 },
-  moodSkyGain: { value: 0.5 },
+  /** The sky the sea mirrors at a grazing view, over the photo's: a rough sea mirrors the blue higher up, not the pale horizon. */
+  waterMoodSea: { value: new Vector3(0.3, 0.42, 0.52) },
   moodChop: { value: 0.7 },
   moodUnresolved: { value: new Vector2(0.0002, 0.0035) },
   moodRippleTile: { get value() { return moodRippleMap(); } },
 };
 
 /** The game's uniforms the mood reads its own values for. */
-const RENAMED = { waterReflection: 'moodReflection', waterSkyGain: 'moodSkyGain', waterChop: 'moodChop', waterGlitterUnresolved: 'moodUnresolved', waterRippleMap: 'moodRippleTile' } as const;
+const RENAMED = { waterReflection: 'moodReflection', waterChop: 'moodChop', waterGlitterUnresolved: 'moodUnresolved', waterRippleMap: 'moodRippleTile' } as const;
 
 export type WaterMoodMode = 'off' | 'bold';
 
@@ -100,11 +111,21 @@ const list = (name: string, values: readonly number[]) => `const float ${name}[ 
 const sharedPars = /* glsl */ `
 uniform vec4 waterMoodLight;
 uniform vec3 waterMoodWall;
-uniform vec2 waterMoodGlint;
+uniform vec4 waterMoodGlint;
+uniform vec3 waterMoodSea;
+uniform vec4 waterMoodRipple;
+uniform vec3 waterMoodLayers;
 uniform vec3 waterMoodWater;
 // The light on the water's body over the light on a level surface square to it, sun and sky; below 0, three's own.
 vec3 moodSun = vec3( -1.0 );
 vec3 moodSky = vec3( 1.0 );
+// The wave's profile through the pixel. A wave is nearly the same along its crest, so its heights down the slope, on the
+// side the eye's rays go on to, stand for the water around: read once, for the light in the wave and for its mirror. Its
+// direction, the height here, the heights at MOOD_PROFILE and the slopes between.
+vec2 moodDip = vec2( 0.0, 1.0 );
+float moodH0 = 0.0;
+vec4 moodH = vec4( 0.0 );
+vec4 moodM = vec4( 0.0 );
 // The sun's rays in the water, and the forward lobe of the water's particles over what they send back.
 vec3 moodSunIn() { vec2 across = waterSunDirection.xz / ${n(WATER_IOR)}; return vec3( across.x, sqrt( 1.0 - dot( across, across ) ), across.y ); }
 float moodLobe( float along ) {
@@ -113,44 +134,57 @@ float moodLobe( float along ) {
 }
 `;
 
+const [P1, P2, P3, P4] = MOOD_PROFILE;
 const tankPars = /* glsl */ `
-void moodThrough( vec3 world, vec3 ray, vec2 slope, vec3 K, vec3 thin, out vec3 fromSun, out vec3 fromSky, out vec3 fromBack ) {
+float moodRead( vec2 xz ) { return waterCrestGap( vec3( xz.x, 0.0, xz.y ) ); }
+void moodProfile( vec3 world, vec2 slope, vec2 way ) {
+  moodDip = normalize( ( slope.y < 0.0 ? -slope : slope ) + vec2( 0.0, 0.1 ) );
+  if ( dot( way, moodDip ) < 0.0 ) moodDip = -moodDip;
+  moodH0 = world.y;
+  moodH = vec4( moodRead( world.xz + ${n(P1)} * moodDip ), moodRead( world.xz + ${n(P2)} * moodDip ), moodRead( world.xz + ${n(P3)} * moodDip ), moodRead( world.xz + ${n(P4)} * moodDip ) );
+  moodM = vec4( dot( slope, moodDip ), ( moodH.x - moodH0 ) / ${n(P1)}, ( moodH.y - moodH.x ) / ${n(P2 - P1)}, ( moodH.z - moodH.y ) / ${n(P3 - P2)} );
+}
+// The water's height and its slope down the profile, o metres along.
+float moodHeight( float o ) {
+  return o < ${n(P1)} ? mix( moodH0, moodH.x, o / ${n(P1)} ) : o < ${n(P2)} ? mix( moodH.x, moodH.y, ( o - ${n(P1)} ) / ${n(P2 - P1)} )
+    : o < ${n(P3)} ? mix( moodH.y, moodH.z, ( o - ${n(P2)} ) / ${n(P3 - P2)} ) : mix( moodH.z, moodH.w, min( 1.0, ( o - ${n(P3)} ) / ${n(P4 - P3)} ) );
+}
+float moodSlopeAt( float o ) {
+  return o < ${n(P1 / 2)} ? mix( moodM.x, moodM.y, o / ${n(P1 / 2)} ) : o < ${n((P1 + P2) / 2)} ? mix( moodM.y, moodM.z, ( o - ${n(P1 / 2)} ) / ${n(P2 / 2)} )
+    : o < ${n((P2 + P3) / 2)} ? mix( moodM.z, moodM.w, ( o - ${n((P1 + P2) / 2)} ) / ${n((P3 - P1) / 2)} )
+    : mix( moodM.w, ( moodH.w - moodH.z ) / ${n(P4 - P3)}, min( 1.0, ( o - ${n((P2 + P3) / 2)} ) / ${n((P4 - P2) / 2)} ) );
+}
+void moodThrough( vec3 ray, vec3 K, vec3 thin, out vec3 fromSun, out vec3 fromSky, out vec3 fromBack ) {
   ${list('steps', MOOD_STEPS)}
-  vec3 inSun = moodSunIn();
-  float sunDown = 1.0 / inSun.y;
+  float sunDown = 1.0 / moodSunIn().y;
   const float skyDown = 1.18;
-  float run = max( length( ray.xz ), 1e-3 );
-  vec2 way = ray.xz / run;
-  // Toward the sun over the ground, and how fast its light falls off a surface that rises that way.
-  vec2 sunward = waterSunDirection.xz / max( length( waterSunDirection.xz ), 1e-3 );
-  float sunFlat = length( waterSunDirection.xz ) / max( waterSunDirection.y, 0.05 );
-  float top = world.y + waterCrestGap( world );
-  float startY = top;
+  float along = max( dot( ray.xz, moodDip ), 0.0 );
+  // How fast the sun's light falls off a surface that rises down the profile.
+  float sunFlat = dot( waterSunDirection.xz, moodDip ) / max( waterSunDirection.y, 0.05 );
   float s = 0.0;
   float gap = 0.0;
-  float lean = dot( slope, way );
-  float litWas = clamp( 1.0 - dot( slope, sunward ) * sunFlat, 0.0, 3.0 );
+  float litWas = clamp( 1.0 - moodM.x * sunFlat, 0.0, 3.0 );
   vec3 sunLeft = vec3( 1.0 );
   vec3 skyLeft = vec3( 1.0 );
+  vec3 thinLeft = vec3( 1.0 );
   float sunWay = 0.0;
   float skyWay = 0.0;
   fromSun = vec3( 0.0 );
   fromSky = vec3( 0.0 );
   fromBack = vec3( 0.0 );
+  // A face the sun lights from the front has that light already (fromSun): only what is over it came through the crest.
+  float ownLit = max( 1.0, litWas );
   float openBack = 0.0;
-  vec3 thinLeft = vec3( 1.0 );
   for ( int i = 0; i < ${MOOD_STEPS.length}; i ++ ) {
-    vec3 p = vec3( world.x, startY, world.z ) + ray * steps[ i ];
-    float h = p.y + waterCrestGap( p );
-    float nextGap = h - p.y;
+    float o = along * steps[ i ];
+    float nextGap = moodHeight( o ) - moodH0 - ray.y * steps[ i ];
     float stepLong = steps[ i ] - s;
-    if ( i > 0 ) lean = ( h - top ) / ( stepLong * run );
     bool leaves = nextGap <= 0.0;
     if ( leaves ) { stepLong *= clamp( gap / max( gap - nextGap, 1e-4 ), 0.0, 1.0 ); nextGap = 0.0; }
     float end = s + stepLong;
     // The sun on the surface over this stretch, a level surface's 1.
-    vec3 q = vec3( p.x + 0.8 * sunward.x, h, p.z + 0.8 * sunward.y );
-    float litHere = clamp( 1.0 - 1.25 * waterCrestGap( q ) * sunFlat, 0.0, 3.0 );
+    float slopeHere = moodSlopeAt( o );
+    float litHere = clamp( 1.0 - slopeHere * sunFlat, 0.0, 3.0 );
     float lit = 0.5 * ( litWas + litHere );
     litWas = litHere;
     float nextSun = nextGap * sunDown + end;
@@ -162,7 +196,7 @@ void moodThrough( vec3 world, vec3 ray, vec2 slope, vec3 K, vec3 thin, out vec3 
     fromSun += lit * stepLong * ( abs( a ) > 0.02 ? ( sunLeft - sunNext ) / ( K * a ) : 0.5 * ( sunLeft + sunNext ) );
     // What came in past the crest, where the water leans to the sun.
     vec3 thinNext = exp( -thin * nextSun );
-    fromBack += max( 0.0, lit - 1.0 ) * stepLong * 0.5 * ( thinLeft + thinNext );
+    fromBack += max( 0.0, lit - ownLit ) * stepLong * 0.5 * ( thinLeft + thinNext );
     thinLeft = thinNext;
     fromSky += stepLong * ( abs( b ) > 0.02 ? ( skyLeft - skyNext ) / ( K * b ) : 0.5 * ( skyLeft + skyNext ) );
     sunLeft = sunNext;
@@ -170,11 +204,9 @@ void moodThrough( vec3 world, vec3 ray, vec2 slope, vec3 K, vec3 thin, out vec3 
     sunWay = nextSun;
     skyWay = nextSky;
     s = end;
-    top = h;
     gap = nextGap;
     if ( leaves ) {
-      vec3 back = normalize( vec3( -lean * way.x, 1.0, -lean * way.y ) );
-      openBack = smoothstep( 0.60, 0.74, dot( ray, back ) );
+      openBack = smoothstep( 0.60, 0.74, ( ray.y - slopeHere * along ) * inversesqrt( 1.0 + slopeHere * slopeHere ) );
       break;
     }
   }
@@ -193,11 +225,16 @@ const tankLight = /* glsl */ `
     if ( faceDirection > 0.0 ) {
       vec3 moodN = normalize( vec3( -waterSurfaceSlope.x, 1.0, -waterSurfaceSlope.y ) );
       moodN = normalize( moodN + 0.8 * ( waterN - moodN ) );
+      moodN = normalize( moodN + waterV * max( 0.0, 0.05 - dot( moodN, waterV ) ) );
       vec3 moodRay = refract( -waterV, moodN, ${(1 / WATER_IOR).toFixed(6)} );
       vec3 moodK = waterMoodLight.x * waterMoodWater;
       vec3 moodBack;
-      moodThrough( vWaterWorld, moodRay, waterSurfaceSlope, moodK, waterMoodRipple.w * waterMoodWater, moodSun, moodSky, moodBack );
-      moodSun = ( moodSun + waterMoodLight.w * moodBack ) * waterSunDirection.y * moodLobe( dot( moodSunIn(), moodRay ) );
+      moodProfile( vWaterWorld, waterSurfaceSlope, moodRay.xz );
+      moodThrough( moodRay, moodK, waterMoodRipple.w * waterMoodWater, moodSun, moodSky, moodBack );
+      // The glow levels off toward the crest, so the green reaches down the face without a white top.
+      moodBack *= waterMoodLight.w;
+      moodBack /= 1.0 + waterMoodRipple.z * moodBack.g;
+      moodSun = ( moodSun + moodBack ) * waterSunDirection.y * moodLobe( dot( moodSunIn(), moodRay ) );
     }`;
 
 const farLight = /* glsl */ `
@@ -210,7 +247,7 @@ const RIPPLE_SIZE = 256;
 let ripples: DataTexture | undefined;
 /**
  * The mood's ripple map, in the place of `rippleTexture` (the same four channels: slope along and across, their squares):
- * 140 waves of 5 to 60 to a tile, each octave as steep as the next. The game's map falls off with the wave's length, so
+ * 140 waves of 5 to 60 to a tile, each octave nearly as steep as the last. The game's map falls off with the wave's length, so
  * its three or four longest waves drew the glints: coarse patches, and a lattice where the tile repeats.
  */
 export function moodRippleMap(seed = 7): DataTexture {
@@ -223,8 +260,9 @@ export function moodRippleMap(seed = 7): DataTexture {
     if ((!nx && !nz) || taken.has(key)) continue;
     taken.add(key);
     const length = Math.hypot(nx, nz), phase = 2 * Math.PI * random(), step = (2 * Math.PI) / RIPPLE_SIZE;
-    // A wave's slope of 1 over all of them: rms 0.1 an axis on the whole.
-    waves.push([nx / length, nz / length, nx * step, nz * step, phase]);
+    // The longer a little the steeper (length^-0.3); rms 0.1 an axis on the whole.
+    const steep = (5 / length) ** 0.3;
+    waves.push([(steep * nx) / length, (steep * nz) / length, nx * step, nz * step, phase]);
   }
   const slope = new Float32Array(2 * RIPPLE_SIZE * RIPPLE_SIZE);
   for (const [ax, az, kx, kz, phase] of waves) {
@@ -252,26 +290,32 @@ export function moodRippleMap(seed = 7): DataTexture {
   return ripples;
 }
 
-/** The ripples: three layers of the ripple map (tile m, turn, weight, own speed m/s), each carried by the current in two phases as today's are. */
-const RIPPLE_LAYERS = [[5.3, 90, 1, 0.55], [1.9, 68, 0.9, 0.4], [0.66, 109, 1, 0.25]] as const;
+/** The ripples: three layers of the ripple map (tile m, turn, own speed m/s; their weights `waterMoodLayers`), each carried by the current in two phases as today's are. */
+const RIPPLE_LAYERS = [[5.3, 90, 0.55], [1.9, 68, 0.4], [0.66, 109, 0.25]] as const;
 const ripplePars = /* glsl */ `
 vec2 moodRippleSlope( vec2 p, vec2 flow, vec2 surfaceSlope ) {
-  const vec4 layers[ 3 ] = vec4[ 3 ]( ${RIPPLE_LAYERS.map(([tile, , weight, speed]) => `vec4( ${n(tile)}, ${n(weight)}, ${n(speed)}, 0.0 )`).join(', ')} );
+  const vec2 layers[ 3 ] = vec2[ 3 ]( ${RIPPLE_LAYERS.map(([tile, , speed]) => `vec2( ${n(tile)}, ${n(speed)} )`).join(', ')} );
   const vec2 turns[ 3 ] = vec2[ 3 ]( ${RIPPLE_LAYERS.map(([, turn]) => `vec2( ${Math.cos((turn * Math.PI) / 180).toFixed(6)}, ${Math.sin((turn * Math.PI) / 180).toFixed(6)} )`).join(', ')} );
   float a = fract( waterTime / RIPPLE_PERIOD );
   float b = fract( a + 0.5 );
   float w = 1.0 - abs( 2.0 * a - 1.0 );
+  vec2 px = dFdx( p ), py = dFdy( p );
   float keep = mix( 1.0, inversesqrt( w * w + ( 1.0 - w ) * ( 1.0 - w ) ), 0.8 );
   vec2 slope = vec2( 0.0 );
   vec2 spread = vec2( 0.0 );
-  for ( int k = 0; k < 3; k ++ ) {
+  // Past 45 m the finest layer is under a pixel: its spread alone.
+  bool fine = distance( vWaterWorld, cameraPosition ) < 45.0;
+  if ( ! fine ) spread += vec2( 0.01 * waterMoodLayers.z * waterMoodLayers.z );
+  for ( int k = 0; k < ( fine ? 3 : 2 ); k ++ ) {
     vec2 t = turns[ k ];
-    float weight = layers[ k ].y * ( k == 2 ? waterMoodRipple.z : 1.0 );
+    float weight = waterMoodLayers[ k ];
     vec2 pa = p - flow * a * RIPPLE_PERIOD;
     vec2 pb = p - flow * b * RIPPLE_PERIOD;
-    vec2 own = vec2( layers[ k ].z * waterTime, 0.0 );
-    vec4 x = waterRippleTap( vec2( dot( t, pa ), t.x * pa.y - t.y * pa.x ) - own, layers[ k ].x );
-    vec4 y = waterRippleTap( vec2( dot( t, pb ), t.x * pb.y - t.y * pb.x ) - own + vec2( 6.94, 6.36 ), layers[ k ].x );
+    vec2 own = vec2( layers[ k ].y * waterTime, 0.0 );
+    float tile = 1.0 / layers[ k ].x;
+    vec2 gx = tile * vec2( dot( t, px ), t.x * px.y - t.y * px.x ), gy = tile * vec2( dot( t, py ), t.x * py.y - t.y * py.x );
+    vec4 x = textureGrad( waterRippleMap, tile * ( vec2( dot( t, pa ), t.x * pa.y - t.y * pa.x ) - own ), gx, gy );
+    vec4 y = textureGrad( waterRippleMap, tile * ( vec2( dot( t, pb ), t.x * pb.y - t.y * pb.x ) - own + vec2( 6.94, 6.36 ) ), gx, gy );
     vec2 g = weight * keep * ( w * x.xy + ( 1.0 - w ) * y.xy );
     slope += vec2( t.x * g.x - t.y * g.y, t.y * g.x + t.x * g.y );
     vec2 v = weight * weight * ( w * waterRippleLayerCov( x ).xy + ( 1.0 - w ) * waterRippleLayerCov( y ).xy );
@@ -294,14 +338,14 @@ vec2 moodRippleSlope( vec2 p, vec2 flow, vec2 surfaceSlope ) {
 `;
 
 const mirrorPars = /* glsl */ `
-float moodHidden( vec3 from, vec3 ray ) {
-  ${list('steps', MOOD_MIRROR_STEPS)}
-  float hidden = 0.0;
-  for ( int i = 0; i < ${MOOD_MIRROR_STEPS.length}; i ++ ) {
-    vec3 p = from + ray * steps[ i ];
-    hidden = max( hidden, smoothstep( -0.02, 0.06, ( waterHeightAt( p.xz ) - p.y ) / steps[ i ] ) );
-  }
-  return hidden;
+// How much of the mirror is the wave itself: the reflected ray against the profile. Far off the ripples spread the ray
+// over sky and wave alike, so the next wave's foot keeps no hard dark line.
+float moodHidden( vec3 ray, float eyeDistance ) {
+  float along = dot( ray.xz, moodDip );
+  vec3 far = vec3( ${n(P2)}, ${n(P3)}, ${n(P4)} ) / max( along, 0.05 );
+  vec3 over = ( moodH.yzw - moodH0 ) / far - ray.y;
+  vec3 hidden = smoothstep( vec3( -0.02 ), vec3( 0.06 ), over );
+  return max( hidden.x, max( hidden.y, hidden.z ) ) * smoothstep( 0.05, 0.2, along ) * ( 1.0 - smoothstep( 20.0, 70.0, eyeDistance ) );
 }
 `;
 
@@ -325,6 +369,9 @@ function without(source: string, start: string): string {
 
 const TANK_RIPPLES = 'waterSlope += faceLightRippleSlope( vWaterWorld.xz, vWaterFlow, waterSurfaceSlope );';
 const DIRECT = 'reflectedLight.directDiffuse += dotNL * directLight.color * BRDF_Lambert( material.diffuseContribution ) * ( 1.0 - F );';
+const REACH = 'exp( -waterDiffuseAttenuation * path )';
+const SPECULAR = 'reflectedLight.directSpecular += directLight.color * F * lobe * material.multiScatteringCompensation;';
+const SEA_SHARE = 'radiance *= mix( waterReflection, waterSkyGain, waterSkyDfg.y );';
 const SKY_SHARE = '#if defined( RE_IndirectSpecular ) && defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )\n  if ( faceDirection > 0.0 ) {';
 const SKY_READ = 'return textureCubeUV( envMap, envMapRotation * normalize( ray ), blur ).rgb * envMapIntensity;';
 
@@ -335,10 +382,12 @@ export function moodRewrite(shader: MoodShader, part: 'tank' | 'far'): void {
   if (!f.includes('float lobe = waterGlitterSun;') || (part === 'tank' && !f.includes(TANK_RIPPLES))) return;
   Object.assign(shader.uniforms, waterMoodUniforms);
   f = once(f, '#include <lights_physical_pars_fragment>', `${sharedPars}\n#include <lights_physical_pars_fragment>`);
-  f = once(f, 'void main() {', `uniform vec4 waterMoodRipple;\n${ripplePars}${part === 'tank' ? tankPars : ''}\nvoid main() {`);
+  f = once(f, 'void main() {', `${ripplePars}${part === 'tank' ? tankPars : ''}\nvoid main() {`);
   f = once(f, part === 'tank' ? TANK_RIPPLES : 'waterRippleSlopeAt( vWaterWorld.xz, vec2( 0.0 ) );',
     part === 'tank' ? 'waterSlope += moodRippleSlope( vWaterWorld.xz, vWaterFlow, waterSurfaceSlope );' : 'moodRippleSlope( vWaterWorld.xz, vec2( 0.0 ), vec2( 0.0 ) );');
   f = without(f, '    // ?waterGlow=on (round G2)');
+  // A ripple turned away from the eye would show no water at all, dark dashes along a crest: lean it back to the eye.
+  f = once(f, 'float waterViewCos = dot( waterN, waterV );', 'if ( faceDirection > 0.0 ) waterN = normalize( waterN + waterV * max( 0.0, 0.05 - dot( waterN, waterV ) ) );\n  float waterViewCos = dot( waterN, waterV );');
   // After the body's colour, before the foam over it.
   const body = /waterBody = waterBodyReflectance(?:Lit)?\([^;]*\);/;
   if (!body.test(f)) throw new Error('waterMood: no body colour');
@@ -346,24 +395,34 @@ export function moodRewrite(shader: MoodShader, part: 'tank' | 'far'): void {
   f = f.replace(body, (line) => `${line}${part === 'tank' ? tankLight : farLight}`);
   // The sun and the sky on the body: the sums above, on the foam three's own.
   f = once(f, 'float lobe = waterGlitterSun;', 'float lobe = waterMoodGlint.x * waterGlitterSun * waterGlitterSun / ( waterGlitterSun + waterMoodGlint.y );');
+  // A sheet of unresolved glints stays under the wave's own colour; single glints, wider than a pixel, may shine.
+  f = once(f, SPECULAR, `vec3 moodGlints = directLight.color * F * lobe * material.multiScatteringCompensation;
+  float moodSheet = clamp( waterRippleVariance / max( dot( waterMoodLayers, waterMoodLayers ) * waterMoodRipple.x * waterMoodRipple.x * 0.02, 1e-5 ), 0.0, 1.0 );
+  float moodMost = mix( waterMoodGlint.w, waterMoodGlint.z, sqrt( moodSheet ) );
+  reflectedLight.directSpecular += moodGlints * ( moodSun.x < 0.0 ? 1.0 : 1.0 / ( 1.0 + dot( moodGlints, vec3( 0.2126, 0.7152, 0.0722 ) ) / moodMost ) );`);
   f = once(f, DIRECT, `vec3 moodDirect = moodSun.x < 0.0 ? vec3( dotNL ) : mix( moodSun, vec3( dotNL ), waterGlitterCover );\n  reflectedLight.directDiffuse += moodDirect * directLight.color * BRDF_Lambert( material.diffuseContribution ) * ( 1.0 - F );`);
   f = once(f, SKY_SHARE, `#if defined( USE_ENVMAP ) && defined( STANDARD )\n  iblIrradiance *= mix( moodSky, vec3( 1.0 ), waterGlitterCover );\n#endif\n${SKY_SHARE}`);
+  f = once(f, SEA_SHARE, 'radiance *= mix( vec3( waterReflection ), waterMoodSea, waterSkyDfg.y );');
+  // The bed's light by the depth over it: the shallows by the beach keep their sand's turquoise.
+  f = f.replaceAll(REACH, 'exp( -mix( waterMoodShore.x, waterMoodShore.y, smoothstep( waterMoodShore.z, waterMoodShore.w, depth ) ) * waterDiffuseAttenuation * path )')
+    .replace('uniform vec3 waterDiffuseAttenuation;', 'uniform vec3 waterDiffuseAttenuation;\nuniform vec4 waterMoodShore;');
   if (part === 'tank') {
+    // Where there is little foam the pattern draws single cell walls, pale lines with corners on this dark water: they fade.
+    f = once(f, 'vec2 waterChurn = waterChurnAt(', 'waterLace *= smoothstep( 0.15, 0.7, vWaterFoam );\n  vec2 waterChurn = waterChurnAt(');
     f = once(f, 'vec2 waterSkyDfg = vec2( 0.0 );', `vec2 waterSkyDfg = vec2( 0.0 );\n${mirrorPars}`);
     f = once(f, SKY_READ, `vec3 moodMirror = textureCubeUV( envMap, envMapRotation * normalize( ray ), blur ).rgb * envMapIntensity;
   vec3 moodUp = normalize( vec3( -waterSurfaceSlope.x, 1.0, -waterSurfaceSlope.y ) );
   // Where the wave turns away from the eye there is no mirror ray of the large surface: lean it back to the eye.
   moodUp = normalize( moodUp + V * max( 0.0, 0.06 - dot( moodUp, V ) ) );
   vec3 moodAway = reflect( -V, moodUp );
-  if ( face > 0.0 ) moodMirror = mix( moodMirror, waterMoodWall * waterDeepReflectance * waterBodyGain * waterSunRadiance, moodHidden( vWaterWorld, moodAway ) );
+  if ( face > 0.0 ) moodMirror = mix( moodMirror, waterMoodWall * waterDeepReflectance * waterBodyGain * waterSunRadiance, moodHidden( moodAway, distance( vWaterWorld, cameraPosition ) ) );
   return moodMirror;`);
   }
   shader.fragmentShader = withMoodValues(f);
   shader.vertexShader = withMoodValues(shader.vertexShader);
 }
 
-/** The mood's own values in a program's text: its uniforms by their own names, and the bed's light through more water. */
+/** The mood's own values in a program's text: its uniforms by their own names. */
 function withMoodValues(text: string): string {
-  for (const [name, own] of Object.entries(RENAMED)) text = text.replace(new RegExp(`\\b${name}\\b`, 'g'), own);
-  return text.replace(/(?<!uniform vec3 )\bwaterDiffuseAttenuation\b/g, `( ${n(WATER_MOOD.bed)} * waterDiffuseAttenuation )`);
+  return Object.entries(RENAMED).reduce((out, [name, own]) => out.replace(new RegExp(`\\b${name}\\b`, 'g'), own), text);
 }
