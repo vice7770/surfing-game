@@ -86,7 +86,8 @@ describe('each part at its own time', () => {
   });
   it('into a turn: head, then chest and trunk, before the board is half over', () => {
     for (const [stick, held] of [[1, { compress: 1 }], [-1, { compress: 1 }], [-1, { crouch: 1 }]] as const) {
-      const frames = play((t) => ({ ...held, stick: t >= from ? stick : 0 }), 3);
+      // Its first second: held on toward the heels, it is another movement (`WIDE`).
+      const frames = play((t) => ({ ...held, stick: t >= from ? stick : 0 }), from + 0.95);
       const head = half(frames, (p) => p.head);
       const chest = half(frames, (p) => p.chest);
       expect(head).toBeLessThan(0.16);
@@ -339,6 +340,12 @@ describe('a turn toward the heels that goes on', () => {
     expect(wide.rear.toes).toBeCloseTo(WIDE.rear.toes, 3);
     // Round the toe side at the shoulder's height or over it, never down through the body.
     for (const { t, pose } of frames) if (t > 1.5) expect(Math.hypot(pose.rear.nose, pose.rear.toes)).toBeGreaterThan(75);
+  });
+  it('the head looks into the turn first, then back over the toe side as it goes on', () => {
+    const frames = play(held(9), 4);
+    expect(frames.find((f) => f.t >= 1)!.pose.head).toBeLessThan(-0.5);
+    expect(last(frames).head).toBeCloseTo(WIDE.head, 3);
+    expect(WIDE.head).toBeGreaterThan(0.8);
   });
   it('for a goofy surfer with the stick the other way, and not toward the toes', () => {
     expect(last(play((t) => ({ compress: 1, stick: t < 0.5 ? 0 : -1 }), 4, { stance: 'goofy' })).chest).toBeCloseTo(WIDE.chest, 3);
