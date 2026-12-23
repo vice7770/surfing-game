@@ -234,16 +234,24 @@ describe('standing up', () => {
     }
     return { frames, body, at: (t: number) => frames.find((f) => f.t >= t - 1e-9)!.pose };
   };
-  it('stays folded over the hands until the front foot is down, then comes up low, and up with the legs', () => {
+  it('is still low over the deck well after the hands have left it, the arms hanging free, and then comes up once (clip 52)', () => {
     const { frames, at, body } = stands(() => ({}));
-    // Clip 35, from its front foot's landing (the feet touch at 0.43 s).
-    expect(at(0.3).trunk.nose).toBeGreaterThan(74);
-    expect(at(0.43).trunk.nose).toBeGreaterThan(55);
-    for (const t of [0.7, 0.8]) expect(Math.hypot(at(t).trunk.nose, at(t).trunk.toes)).toBeCloseTo(33, -0.7);
-    // The front hand off the deck first, then the rear one.
-    const off = (which: 'front' | 'rear') => frames.find((f) => f.pose[which].reach < 0.95)!.t;
-    expect(off('front')).toBeGreaterThan(0.4);
-    expect(off('rear')).toBeGreaterThan(off('front'));
+    // How far the trunk is over the level, degrees, `after` the hands left the deck (0.44 s): clip 52, under 25 for 0.15 s at least; about 20
+    // at 0.37, 40 at 0.54, 65 at 0.71; the other take-off 30 at 0.3.
+    const over = (after: number) => 90 - Math.hypot(at(0.44 + after).trunk.nose, at(0.44 + after).trunk.toes);
+    for (const t of [0, 0.05, 0.1, 0.15, 0.2]) expect(over(t), String(t)).toBeLessThan(20);
+    expect(over(0.37)).toBeGreaterThan(20);
+    expect(over(0.37)).toBeLessThan(35);
+    expect(over(0.54)).toBeGreaterThan(38);
+    expect(over(0.54)).toBeLessThan(55);
+    expect(over(0.71)).toBeGreaterThan(55);
+    for (let n = 1; n < frames.length; n += 1) expect(frames[n].pose.trunk.nose).toBeLessThan(frames[n - 1].pose.trunk.nose + 0.01);
+    // Hanging under the level chest or a little ahead of it, nearly straight.
+    for (const t of [0.65, 0.75, 0.85]) for (const arm of ['front', 'rear'] as const) {
+      expect(at(t)[arm].nose, `${arm} ${t}`).toBeGreaterThan(8);
+      expect(at(t)[arm].nose, `${arm} ${t}`).toBeLessThan(35);
+      expect(at(t)[arm].reach, `${arm} ${t}`).toBeGreaterThan(0.9);
+    }
     expect(channelsOf(at(2.5))).toEqual(channelsOf(POSES.normal));
     expect(body.movement).toBe('stand');
   });

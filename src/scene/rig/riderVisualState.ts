@@ -126,6 +126,12 @@ export interface RiderVisualState {
    */
   pumpSwing: number;
   /**
+   * When the rider's phase began, s on the drawing's `clock` (the ride status's `phaseBegan`), whichever picture first showed it: getting up
+   * then runs on the ride's own time however slow the pictures come. NaN where unknown (another player's; without `?bodyMoves=clips`): the
+   * drawing takes the first picture of the phase, as before.
+   */
+  phaseBegan: number;
+  /**
    * The paddler's arms (the ride status's `stroke`, `PaddleStroke`): whether one strokes, where each is in its cycle, how long a
    * cycle takes, the share of it an arm pulls, and how hard. Local only; `left` NaN where unknown.
    */
@@ -173,6 +179,7 @@ export function createRiderVisualState(): RiderVisualState {
     held: { stick: Number.NaN, crouch: Number.NaN, compress: Number.NaN },
     touch: [Number.NaN, Number.NaN],
     pumpSwing: Number.NaN,
+    phaseBegan: Number.NaN,
     stroke: { ...NO_STROKE },
     white: { ...NO_WHITE },
     rise: SETTLE_TIME,

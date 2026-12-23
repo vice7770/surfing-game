@@ -311,6 +311,8 @@ export interface SurfZoneStatus {
     touch?: [number, number];
     /** How far a front pump's arm swing is, −1 to 1 (`frontPumpSwingNow`; 0 with none running, absent without `?frontPump`). For the drawing, local only. */
     pumpSwing?: number;
+    /** When the rider's phase began, sea time, s; absent off the board. For the drawing, local only. */
+    phaseBegan?: number;
     /** The paddler's arms (`AttachedRider.paddleStroke`). For the drawing, local only. */
     stroke?: PaddleStroke;
     /** Lying: the white water on its way to the board (`whiteWaterAhead`). For the drawing, local only. */
@@ -1335,6 +1337,7 @@ export class SurfZoneRunner {
         ...(this.config.flows === 'three' ? { look: this.session.rider.attached ? this.session.rider.flowLook : 0 } : {}),
         touch: [this.session.rider.handTouch(0), this.session.rider.handTouch(1)],
         ...(this.config.frontPump ? { pumpSwing: frontPumpSwingNow(this.session.rider) } : {}),
+        ...(this.session.rider.attached ? { phaseBegan: simulation.seaTime - this.session.rider.inPhase } : {}),
         stroke: this.session.rider.paddleStroke,
         ...(this.session.phase === 'prone' ? { white: this.whiteWater(this.session) } : {}),
         resets: this.rideResets,

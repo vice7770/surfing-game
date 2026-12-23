@@ -3109,6 +3109,7 @@ export class PhysicalMode {
       this.riderState.touch[0] = status.ride?.touch?.[0] ?? 0;
       this.riderState.touch[1] = status.ride?.touch?.[1] ?? 0;
       this.riderState.pumpSwing = status.ride?.pumpSwing ?? 0;
+      this.riderState.phaseBegan = RIG_SWITCHES.bodyMoves === 'clips' && status.ride?.phase === this.riderState.phase ? status.ride.phaseBegan ?? Number.NaN : Number.NaN;
       Object.assign(this.riderState.stroke, status.ride?.stroke ?? NO_STROKE);
       Object.assign(this.riderState.white, status.ride?.white ?? NO_WHITE);
       this.riderState.swim.holding = this.holds.update({
