@@ -16,7 +16,8 @@ import { LocalSurfZone } from '../game/SurfZoneHost';
 import { breathe } from './devStepping';
 import type { RecordingHooks } from './rideRecorder';
 
-interface ShotCamera { eye: [number, number, number]; to: [number, number, number]; fov: number; follow?: boolean }
+/** `near` cuts away what is nearer than this, m: a section through the crest, seen from its side. */
+interface ShotCamera { eye: [number, number, number]; to: [number, number, number]; fov: number; follow?: boolean; near?: number }
 interface FoamShot {
   name: string;
   sea: { seed: number; swell: SwellSize };
@@ -29,6 +30,8 @@ interface FoamShot {
   cams: Record<string, ShotCamera>;
   follow?: { z: number; step: number; speed: number };
   layers?: number[] | true;
+  /** With the foam engine on: each moment again as `plain` (no heads), `no-tone` (the water's own white left), `no-spray`, or `weak`, `strong` (its energy times `WEAK_STRONG`, spray off) and the same with `-spray`. */
+  also?: ('plain' | 'no-tone' | 'no-spray' | 'weak' | 'strong' | 'weak-spray' | 'strong-spray')[];
   quality?: number;
 }
 
@@ -58,9 +61,23 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
     const step = () => Math.round((solver.time - started) / STEP);
     await log({ ready: solver.time, seaOffset: sim.seaTimeOffset, seed: sim.config.seed, components: sim.config.componentCount, foamEngine: sim.config.foamEngine ?? null, look: sim.config.foamBody });
     const steps = shot.steps ?? Array.from({ length: Math.floor((shot.to! - shot.from!) / shot.every!) + 1 }, (_, n) => shot.from! + n * shot.every!);
-    const cameras = Object.entries(shot.cams).map(([key, cam]) => ({ key, cam, camera: new PerspectiveCamera(cam.fov, width / height, 0.1, 3000) }));
+    const cameras = Object.entries(shot.cams).map(([key, cam]) => ({ key, cam, camera: new PerspectiveCamera(cam.fov, width / height, cam.near ?? 0.1, 3000) }));
+    // The baked head arrives by itself: draw once to ask for it, then wait.
+    let head: Any;
+    if (sim.config.foamEngine) {
+      hooks.render(STEP, cameras[0].camera);
+      for (let n = 0; n < 100 && (hooks.mode as Any).foamHeadLoad === 'loading'; n += 1) await new Promise((done) => setTimeout(done, 100));
+      head = (hooks.mode as Any).foamHeadMesh;
+      await log({ foamHead: (hooks.mode as Any).foamHeadLoad, name: head?.asset.info.name, bytes: head?.asset.bytes });
+    }
     const idle = { paddle: false, popUp: false, steer: 0 };
     const mode = hooks.mode as Any;
+    // The heads are laid as the water uploads a snapshot: have it upload this one again, for this camera and these switches.
+    const relay = (camera: PerspectiveCamera) => {
+      if (!head) return;
+      head.setEye(camera);
+      mode.rollerFront.water.written = undefined;
+    };
     const shoot = async (key: string, label: string) => {
       const blob = await new Promise<Blob | null>((resolve) => hooks.canvas.toBlob(resolve, 'image/jpeg', shot.quality ?? 0.93));
       if (blob) await post(`/upload?name=${shot.name}-${key}-${label}.jpg`, blob);
@@ -86,13 +103,20 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
         where[key] = { eye: camera.position.toArray().map((v) => +v.toFixed(2)), to: [cam.to[0], cam.to[1], +(cam.to[2] + dz).toFixed(2)], fov: cam.fov };
         const draw = async (what: string, set?: () => void) => {
           // Twice: a program that has just changed compiles in the first.
-          for (let n = 0; n < 2; n += 1) { set?.(); (hooks as Any).renderView(camera); }
+          for (let n = 0; n < 2; n += 1) { set?.(); relay(camera); (hooks as Any).renderView(camera); }
           await shoot(key, what ? `${label}-${what}` : label);
         };
         await draw('');
-        // With the foam engine on: the same moment without its diagnostic, to hold against the picture with the engine off.
-        const engine = mode.foamEngineMesh as Any;
-        if (engine) { engine.shown = false; await draw('plain'); engine.shown = true; }
+        for (const what of shot.also ?? []) {
+          const spray = mode.spray.mesh as Any;
+          const seen = spray.visible;
+          const energy = WEAK_STRONG[what.split('-')[0]];
+          if (what === 'no-spray') await draw(what, () => { spray.visible = false; if (head) head.spray.visible = false; });
+          else if (head && energy) await draw(what, () => { head.power = energy; if (!what.endsWith('spray')) spray.visible = head.spray.visible = false; });
+          else if (head) await draw(what, () => { head.shown = what !== 'plain'; head.toning = what !== 'no-tone'; });
+          spray.visible = seen;
+          if (head) { head.shown = head.toning = true; head.power = 1; head.spray.visible = true; }
+        }
         if (shot.layers === true || shot.layers?.includes(at)) {
           const raised = (window as Any).waterRollerFront as (on: boolean) => void;
           const clumps = front?.whitewater;
@@ -107,11 +131,38 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
           if (lip) { await draw('no-lip', () => { lip.visible = false; }); lip.visible = lipSeen; }
         }
       }
-      await log({ step: at, solver: solver.time, sea: sim.seaTime, width, height, cams: where });
+      await log({ step: at, water: hashOf(solver.h, solver.qx, solver.qz), pieces: head?.pieces, solver: solver.time, sea: sim.seaTime, width, height, cams: where });
       await breathe();
+    }
+    // The texture units each program really holds (three's own with ours).
+    const { gl, programs } = headPrograms(hooks);
+    for (const { name, program } of programs) {
+      const units: string[] = [];
+      for (let n = 0; n < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); n += 1) {
+        const u = gl.getActiveUniform(program, n)!;
+        if ([gl.SAMPLER_2D, gl.SAMPLER_CUBE, gl.SAMPLER_2D_SHADOW, gl.SAMPLER_3D, gl.SAMPLER_2D_ARRAY].includes(u.type as never)) units.push(`${u.name}${u.size > 1 ? ` x${u.size}` : ''}`);
+      }
+      await log({ program: name, units });
     }
     await log({ finished: true, name: shot.name });
   } catch (error) {
     await log({ failed: String(error), stack: (error as Error)?.stack });
   }
+}
+
+/** The water's own bits in one number, to hold a run with the switch on against one with it off. */
+function hashOf(...arrays: (Float64Array | Float32Array)[]): string {
+  let h = 0x811c9dc5 | 0;
+  for (const a of arrays) for (const word of new Uint32Array(a.buffer, a.byteOffset, a.byteLength >> 2)) h = Math.imul(h ^ word, 0x01000193) ^ (h >>> 13);
+  return (h >>> 0).toString(16).padStart(8, '0');
+}
+
+/** What the `weak` and `strong` pictures make of the measured energy. */
+const WEAK_STRONG: Record<string, number> = { weak: 0.25, strong: 3 };
+
+/** The compiled programs of the foam engine's own materials. */
+function headPrograms(hooks: RecordingHooks): { gl: WebGL2RenderingContext; programs: { name: string; program: WebGLProgram }[] } {
+  const renderer = (hooks as Any).renderer as Any;
+  const all = (renderer?.info?.programs ?? []) as { cacheKey: string; program: WebGLProgram }[];
+  return { gl: renderer?.getContext(), programs: all.filter((p) => p.cacheKey.includes('breakline-foam-')).map((p) => ({ name: /breakline-foam-[a-z]+/.exec(p.cacheKey)![0], program: p.program })) };
 }

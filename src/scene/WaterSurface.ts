@@ -332,6 +332,11 @@ export class WaterSurface {
   readonly patch: Mesh<BufferGeometry, MeshPhysicalMaterial>;
   /** Interleaved (height, foam) per grid node, uploaded as an RG float texture for each new snapshot. */
   surfaceData: Float32Array;
+  /**
+   * The Canyon foam engine's hand on what is about to be drawn (`?foamEngine=on`): the foam per node, the fresh air per node
+   * and the drawn roller table, held back under its heads. Absent without it.
+   */
+  foamTone?: (surface: Float32Array, air: Float32Array, grid: SurfaceGrid, roller: Float32Array, columns: number, column0: number, columnWidth: number) => void;
   /** Bed elevation per grid node, uploaded only when the source's bed changes. */
   bedData: Float32Array;
   /** Interleaved surface current (u, w) per grid node for the foam pattern; zero for sources without one. */
@@ -758,6 +763,8 @@ export class WaterSurface {
         source.writeAeration(this.aerationData);
         this.aerationTexture.needsUpdate = true;
       }
+      this.foamTone?.(this.surfaceData, this.aerationData, grid, this.rollerData, this.uniforms.waterRollerColumns.value as number,
+        this.uniforms.waterRollerColumn0.value as number, this.uniforms.waterRollerColumnWidth.value as number);
       (this.uniforms.waterGrid.value as Vector4).set(grid.xMin, grid.zMin, grid.spacing, 0);
       this.refreshBarrelMaskGrid();
       this.uniforms.waterTime.value = source.time;

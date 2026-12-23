@@ -14,8 +14,10 @@ import { applyLookSwitches, lookSwitchState, lookSwitches } from '../scene/water
 import { applyBedFadeConfig, bedFadeConfig } from '../scene/water/bedFade';
 import { applyRippleKeepConfig, rippleKeepConfig } from '../scene/water/rippleKeep';
 import { bandReachConfig, foamBodyConfig } from '../scene/water/foamBody';
-import { foamEngineConfig } from '../scene/water/foamEngine';
+import { foamEngineConfig, foamEngineGraph, foamHeadUrl } from '../scene/water/foamEngine';
+import { loadFoamHead } from '../scene/water/foamHeadAsset';
 import { FoamEngineMesh } from '../scene/FoamEngineMesh';
+import { FoamHeadMesh } from '../scene/FoamHeadMesh';
 import { applyMapEdgeConfig, mapEdgeConfig, mapEdgeNatural } from '../scene/water/mapEdge';
 import { applyFarWaterConfig, farWaterConfig } from '../scene/water/farWater';
 import { applyBarEdgeConfig, barEdgeConfig } from '../scene/water/barEdge';
@@ -2559,6 +2561,9 @@ export class PhysicalMode {
   private rollerFront?: { mesh: RollerFrontMesh; water: WaterSurface; drawn?: { status: unknown } };
   /** `?foamEngine=on`: the foam engine's plain diagnostic, made with the first sea that carries its sections. */
   private foamEngine?: FoamEngineMesh;
+  /** Its rolling heads: absent until their baked motion is in (or for good, when it could not be fetched: today's foam stays). */
+  private foamHead?: FoamHeadMesh;
+  private foamHeadState: 'none' | 'loading' | 'ready' | 'failed' = 'none';
   private readonly scene: Scene;
   /** Graphics setting (plan P8): spray and mist are still simulated, only not drawn. */
   private sprayShown = true;
@@ -3195,22 +3200,53 @@ export class PhysicalMode {
     front.drawn = { status };
   }
 
-  /** The foam engine's diagnostic (`?foamEngine=on`) over the heights the water just uploaded; hidden without its sections. */
-  drawFoamEngine(): void {
+  /** The foam engine's heads and, with `?foamEngine=graph`, its plain graph, over the heights the water just uploaded; hidden without its sections. */
+  drawFoamEngine(view: { position: { x: number; z: number } }): void {
     const snapshot = this.shown ? this.host?.snapshot : undefined;
-    if (!snapshot?.foamSections) {
+    if (!snapshot?.foamSections || !this.rollerFront) {
       if (this.foamEngine) this.foamEngine.group.visible = false;
+      if (this.foamHead) this.foamHead.mesh.visible = false;
       return;
     }
+    const { water } = this.rollerFront;
+    this.loadFoamHead(water);
+    this.foamHead?.setEye(view);
+    if (!foamEngineGraph()) return;
     if (!this.foamEngine) {
       this.foamEngine = new FoamEngineMesh();
       this.scene.add(this.foamEngine.group);
     }
-    const water = this.rollerFront!.water;
     this.foamEngine.group.visible = this.foamEngine.shown;
     this.foamEngine.update(snapshot.foamSections, snapshot.foamSectionCount ?? 0, this.config!.dx ?? 1, snapshot.pocket,
       (x, z) => sampleSurfaceHeight(water.surfaceData, water.grid, x, z));
   }
+
+  /**
+   * Fetch the baked head once. From then on the water, as it uploads a new snapshot, has the heads laid for it and its own
+   * white held back under them, so the two always show the same moment. Until then, and if it fails, today's foam is drawn.
+   */
+  private loadFoamHead(water: WaterSurface): void {
+    if (this.foamHeadState !== 'none') return;
+    this.foamHeadState = 'loading';
+    loadFoamHead(foamHeadUrl()).then((asset) => {
+      const head = new FoamHeadMesh(asset, water.materialUniforms);
+      this.foamHead = head;
+      this.foamHeadState = 'ready';
+      this.scene.add(head.mesh);
+      water.foamTone = (surface, air, grid, roller, columns, column0, columnWidth) => {
+        const snapshot = this.shown && water.drawnLook === 'rich' ? this.host?.snapshot : undefined;
+        head.update(snapshot ?? {}, this.config?.dx ?? 1);
+        head.tone(surface, air, grid, roller, columns, column0, columnWidth);
+      };
+    }, (error: unknown) => {
+      this.foamHeadState = 'failed';
+      console.warn('Foam engine: no head, today\'s foam stays.', error);
+    });
+  }
+
+  /** The foam engine's heads, once their motion is in, and how the fetch went (the capture tools). */
+  get foamHeadMesh(): FoamHeadMesh | undefined { return this.foamHead; }
+  get foamHeadLoad(): string { return this.foamHeadState; }
 
   /** The foam engine's diagnostic, once drawn (the capture tools hide it for the plain view). */
   get foamEngineMesh(): FoamEngineMesh | undefined {

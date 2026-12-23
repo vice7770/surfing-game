@@ -63,10 +63,10 @@ export const FOAM_SECTIONS = {
 export const LANDED_LONG_AGO = 60;
 
 /** `FoamSections.write`'s floats a track. */
-export const FOAM_SECTION_STRIDE = 16;
+export const FOAM_SECTION_STRIDE = 17;
 export const FOAM_SECTION_FIELD = {
   x: 0, z: 1, stage: 2, power: 3, burst: 4, body: 5, since: 6, age: 7, normalX: 8, normalZ: 9, foot: 10, height: 11, variant: 12, id: 13,
-  held: 14, speed: 15,
+  held: 14, speed: 15, fast: 16,
 } as const;
 
 export type FoamEventKind = 'formation' | 'impact' | 'rolling' | 'collapse' | 'lace' | 'gone' | 'found' | 'joined' | 'split' | 'merged' | 'fed';
@@ -542,6 +542,7 @@ export class FoamSections {
         out[o + F.id] = this.id[k];
         out[o + F.held] = this.held[k];
         out[o + F.speed] = this.speed[k];
+        out[o + F.fast] = this.fast[k];
         n += 1;
       }
     }
