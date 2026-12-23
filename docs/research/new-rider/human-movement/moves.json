@@ -29,25 +29,25 @@
   },
   {
    "clip": 5,
-   "address": "https://www.youtube.com/watch?v=rNDI0GcDDYU",
+   "address": "https://www.youtube.com/shorts/rNDI0GcDDYU",
    "picturesPerSecond": null,
    "clock": "normal speed assumed; not proven"
   },
   {
    "clip": 6,
-   "address": "https://www.youtube.com/watch?v=sjYBGrL1Q_U",
+   "address": "https://www.youtube.com/shorts/sjYBGrL1Q_U",
    "picturesPerSecond": null,
    "clock": "normal speed assumed; not proven"
   },
   {
    "clip": 7,
-   "address": "https://www.youtube.com/watch?v=oCelSQ2iteU",
+   "address": "https://www.youtube.com/shorts/oCelSQ2iteU",
    "picturesPerSecond": 24,
    "clock": "normal speed assumed; not proven"
   },
   {
    "clip": 8,
-   "address": "https://www.youtube.com/watch?v=Th2TMrOUx1E",
+   "address": "https://www.youtube.com/shorts/Th2TMrOUx1E",
    "picturesPerSecond": 60,
    "clock": "normal speed assumed; not proven; a montage"
   },
@@ -12083,7 +12083,7 @@
  "windowsToMeasure": [
   {
    "clip": 7,
-   "address": "https://www.youtube.com/watch?v=oCelSQ2iteU",
+   "address": "https://www.youtube.com/shorts/oCelSQ2iteU",
    "start": 10.0,
    "end": 11.6,
    "why": "The sharpest long stretch on one line: surfer about 620 pixels tall, 24 pictures a second",

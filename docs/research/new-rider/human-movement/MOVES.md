@@ -1026,7 +1026,7 @@ Best first. Give a reader only the clip, the seconds and the last column, not th
 
 | # | Clip and address | From, s | To, s | Why this one | What to measure |
 | --- | --- | --- | --- | --- | --- |
-| 1 | clip 7: https://www.youtube.com/watch?v=oCelSQ2iteU | 10 | 11.6 | The sharpest long stretch on one line: surfer about 620 pixels tall, 24 pictures a second | Every picture: position of head, both hands, both shoulders, hip and both knees, measured from the board's deck under the front foot. For each part: how far it moves, how often it turns back, and the reading error on a part of the board that cannot move. |
+| 1 | clip 7: https://www.youtube.com/shorts/oCelSQ2iteU | 10 | 11.6 | The sharpest long stretch on one line: surfer about 620 pixels tall, 24 pictures a second | Every picture: position of head, both hands, both shoulders, hip and both knees, measured from the board's deck under the front foot. For each part: how far it moves, how often it turns back, and the reading error on a part of the board that cannot move. |
 | 2 | clip 35: https://www.youtube.com/watch?v=0la1gOO-jws | 69.9 | 71.3 | A whole turn at 60 pictures a second and 1440 lines | Give the start and end time of each part's movement: head, shoulders, front arm, rear arm, trunk, hips, front knee, rear knee, board. Trunk angle in the picture, and the bend of each knee where it can be seen, at the start and end of each. |
 | 3 | clip 42: https://www.youtube.com/shorts/n9_3SR8bXEg | 13.3 | 14.6 | A turn filmed side-on, 30 pictures a second, surfer about 360 pixels tall | Give the start and end time of each part's movement: head, shoulders, front arm, rear arm, trunk, hips, front knee, rear knee, board. Trunk angle, hip height over the deck and hand height over the deck at each start and end. |
 | 4 | clip 9: https://www.youtube.com/watch?v=qUm3eO2EFBc | 13.7 | 15.4 | Long lens, near side-on at the surfer's own height, 30 pictures a second, 1440 lines | Every picture: hip height, head height and hand heights over the deck, and trunk angle. Give the curve, not only the ends: where it is fastest, and whether it passes its end value and comes back. |
@@ -1044,10 +1044,10 @@ Best first. Give a reader only the clip, the seconds and the last column, not th
 | Clip | Address | Pictures a second | Clock |
 | --- | --- | --- | --- |
 | 1 | https://www.youtube.com/watch?v=3nfW6OLiyYw | 24 | slowed about 3 to 4 times, unverified; a montage |
-| 5 | https://www.youtube.com/watch?v=rNDI0GcDDYU | not known | normal speed assumed; not proven |
-| 6 | https://www.youtube.com/watch?v=sjYBGrL1Q_U | not known | normal speed assumed; not proven |
-| 7 | https://www.youtube.com/watch?v=oCelSQ2iteU | 24 | normal speed assumed; not proven |
-| 8 | https://www.youtube.com/watch?v=Th2TMrOUx1E | 60 | normal speed assumed; not proven; a montage |
+| 5 | https://www.youtube.com/shorts/rNDI0GcDDYU | not known | normal speed assumed; not proven |
+| 6 | https://www.youtube.com/shorts/sjYBGrL1Q_U | not known | normal speed assumed; not proven |
+| 7 | https://www.youtube.com/shorts/oCelSQ2iteU | 24 | normal speed assumed; not proven |
+| 8 | https://www.youtube.com/shorts/Th2TMrOUx1E | 60 | normal speed assumed; not proven; a montage |
 | 9 | https://www.youtube.com/watch?v=qUm3eO2EFBc | 30 | normal speed assumed; not proven |
 | 10 | https://www.youtube.com/watch?v=oRL0q5rDZWc | 25 | normal speed assumed; not proven |
 | 11 | https://www.youtube.com/shorts/Ew5j1uqExVA | 60 | normal speed assumed; not proven |
