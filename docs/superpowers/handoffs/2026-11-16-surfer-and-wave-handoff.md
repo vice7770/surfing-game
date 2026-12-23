@@ -496,6 +496,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
        engine try it on the wave pool."
      - At 11:23, about the picture of a roller simulated in Blender: "you posted this blender image, I don't want a body of foam. I want many
        single foam particles to make a body of foam decided and calculated by the foam engine. this was it can adapt to every wave".
+     - At about 11:36, to a still picture of 60,000 single pieces with nothing under them (stand-in pieces from Blender) and the question
+       "Is the picture with 60,000 single pieces the kind of foam you mean?": "Yes, like this".
    - **What it settles:**
      - **No body of foam:** no mesh, no recorded roller, neither from our tank nor from Blender. The white mass is made of the particles.
      - **The engine decides, live:** how many particles are born, where, how big, how they move, pile up and die, from the wave's own numbers

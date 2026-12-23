@@ -3,26 +3,24 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T12:34:00+01:00',
+  updated: '2026-12-23T12:35:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
-    { id: 'human-movement', area: 'Movement', state: 'now', agents: 3, title: 'A surfer who moves like the ones in your videos',
+    { id: 'human-movement', area: 'Movement', state: 'now', agents: 2, title: 'A surfer who moves like the ones in your videos',
       what: 'Hips, shoulders, head and arms each move in their own time, taken from your clips, in place of stiff poses.',
-      now: 'Your clips are mapped: 11 movements, part by part. Twelve moments are measured picture by picture, the four most important by two readers. The motion data you said yes to is being read.',
+      now: 'Your clips are mapped: 11 movements, part by part. Twelve moments are measured picture by picture, the four most important by two readers. Sensors on seven real surfers show the chest starting a turn 0.37 seconds before the board.',
       next: 'A plan with pictures for you to say yes to.',
       crew: [
         { does: 'Finds what looks stiff today', model: 'Opus 5.6', effort: 'high' },
-        { does: 'Reads the real surfers\u2019 motion data', model: 'Opus 5.6', effort: 'high' },
         { does: 'Turns your clips into timing: which body part moves when', model: 'Opus 5.6', effort: 'high' },
       ] },
     { id: 'old-tubes', area: 'Waves', state: 'now', agents: 0, title: 'Old tubes out of the main version',
       what: 'The Wave Pool keeps its Peeling tube. Every other tube goes, in your game and in the main version.',
       now: 'The change is ready. The full tests are running.' },
-    { id: 'foam-shapes', area: 'Foam', state: 'you', agents: 5, title: 'Canyon foam made of single particles',
+    { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 5, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      need: 'Look at the picture in the chat: 60,000 single pieces, nothing under them. Is this the foam you mean? Yes or no.',
-      now: 'The foam body is stopped, as you asked. Five agents build the single particles in the meantime.',
+      now: 'You said yes to the picture with 60,000 single pieces. Five agents build it now.',
       next: 'A short film of the pieces rolling on a test wave, then the Canyon.',
       crew: [
         { does: 'Lets the engine decide how many pieces are born', model: 'Opus 5.6', effort: 'high' },
