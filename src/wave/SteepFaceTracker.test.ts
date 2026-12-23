@@ -8,7 +8,7 @@ import { STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, emptyLane, smooth, steepPla
  * `small`: the height of a small wave that stands on its foot, m.
  */
 function wave({ height = 1.6, climb = 1 / 20, depth = 1.5, from = 60, small = 0 } = {}) {
-  const sea = { time: 0, front: from, whites: true, runs: true, height };
+  const sea = { time: 0, front: from, whites: true, runs: true, height, patch: 0 };
   const crest = (x: number) => -140 + 6 * sea.time - 0.5 * (x - 60);
   const eta = (x: number, z: number) => {
     const u = z - crest(x);
@@ -18,7 +18,7 @@ function wave({ height = 1.6, climb = 1 / 20, depth = 1.5, from = 60, small = 0 
     nodeZ: -300,
     column: (x, z, into) => { for (let k = 0; k < into.length; k += 1) into[k] = eta(x, z + k); },
     stillDepthAt: (x, z) => Math.max(0.2, depth - climb * (z - crest(x))),
-    whites: (visit) => { if (sea.whites) for (let x = from + 5.5; x >= sea.front; x -= 1) visit(x, crest(x) + 1); },
+    whites: (visit) => { if (sea.patch) visit(sea.patch, crest(sea.patch) + 1); if (sea.whites) for (let x = from + 5.5; x >= sea.front; x -= 1) visit(x, crest(x) + 1); },
   };
   const tracker = new SteepFaceTracker(-1, { from: 40, reef: 67, to: -70 });
   const run = (seconds: number, each?: () => void) => {
@@ -117,6 +117,25 @@ describe('the steep face follows the white', () => {
     let most = 0;
     run(4, () => { most = Math.max(most, share(tracker)); });
     expect(most).toBe(0);
+  });
+
+  it('begins again where the white itself starts, when a patch far back was white first', () => {
+    const { sea, tracker, run } = wave();
+    sea.whites = sea.runs = false;
+    sea.patch = 120;
+    run(2.5);
+    expect(tracker.read()[0].front).toBeGreaterThan(110);
+    expect(share(tracker)).toBe(0);
+    // The white at 60: the wall is whole beside it as soon as on a wave that broke there first (three to four seconds), and does not trail.
+    sea.whites = sea.runs = true;
+    run(0.1);
+    expect(tracker.read()).toHaveLength(1);
+    expect(Math.abs(tracker.read()[0].front - sea.front)).toBeLessThan(2);
+    run(5);
+    const [reading] = tracker.read(), lane = emptyLane();
+    expect(Math.abs(reading.front - sea.front)).toBeLessThan(1.5);
+    expect(tracker.map.laneAt(0, reading.front - 1, lane)).toBe(true);
+    expect(lane.g).toBeGreaterThan(0.95);
   });
 
   it('once whole it stays on a wave that gets lower, down to 0.5 of its depth; under 0.4 it goes out over 1.5 s or more and does not come back', () => {

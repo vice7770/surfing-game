@@ -30,6 +30,7 @@ Not built: foam and lip made for it, the surfer.
 | The wall ends where the reef does | From its front end in, the foot draws back by at most 0.75 m for each metre along the shore (`FOOT_ALONG`), and the floor's share is a mean over 3 lanes to each side | The floor's climb ends within 4 m along the shore. With it the foot came back by 1.3 m a metre and more (99 of 100 places on Big 1; 3.3 m at most): a bright crease turned across the water (Big 1 at 62.8 s, where the reef ends). Now 0.65, 0.72 at most. Price: the white is whole for 12.3 s in place of 13.1 |
 | The own face runs from the crest to the foot as a power of the way | As a quotient that is even at both ends (`along` in `steepMap.ts`); within 1 degree of the old one everywhere | Where half the height lies near the crest, the power made a crest whose slope turned by 5.5 degrees within 8 mm. Now 1.6 |
 | One mark for "high for its water" | Two. The shape comes at 0.65 to 0.9 of the depth, as in the design. Once it has stood whole beside the white it stays, as low a wall as the wave is, down to 0.5, and is gone at 0.4 of the depth: the height a wave comes to rest at behind its break (Dally, Dean and Dalrymple 1985). Then the wave lets go of it for good, over 1.5 s | Asked for by the coordinator: a wave that breaks over a reef goes on breaking in the same water. On Big 1 the share fell from 0.98 to 0.30 between 57 and 58.3 s, where the wave is only 1.25 m high, and came back a second later |
+| A wave is followed from its first white | From its first white, but it begins again where white appears more than 12 m ahead of that, as long as nothing of a wall stood on it and only where a wave may begin (x 40 and more) | Since the straight map's white frays out behind the surfer's start (`claude/canyon-straight`), a patch at x 129 can be white three seconds before the white itself starts at x 60. The follower chased it for 8 s: on Big 1 the wave after the main one had its whole wall for 4.9 s; now 12.1 |
 | A white that stops keeps its face | Once a white has run with the shape and then stands still, no shape stands up again | By the shore shapes of about half the share stood up again behind the white's end (Big 1 at 72 s, Big 3 at 70 s) |
 | The wall is lit by its own slope | The water's body and the foam are lit as a face of 31 degrees is; only the mirror sees the true wall | By its own slope the wall was navy and its foam purple |
 
@@ -60,6 +61,8 @@ Six recorded seas, nothing drawn, 60 steps a second (`probe/table.ts`). Medians 
 At the reef's end the long part gets short again: in the last 4 s of a wave it is under 60 % of its length for 0.6 to 0.8 s on Big 1 and 2 (before: 0.3 to 0.5), 2 s on Big 3 (as before). The foot of the wall comes back by the same step a metre as before (99 of 100 places: 0.63 to 0.65 m).
 
 **How long it stands**, now that it stays on a wave that gets lower: Big 3's two waves of 1.3 m for 12.3 and 20.6 s (3.7 and 1.5 before), Medium 3's second for 12.1 (9.2), the others 0 to 2 s longer. No wave of the six seas gets a wall that had none; the first of Medium 2 had 0.73 of one and now has 0.93, whole for 0.9 s.
+
+These seas were recorded before the straight map's white frayed out behind the surfer's start. Recorded again since, Big 1's main wave has its wall at the same place: whole for 12.6 s from x 50 to -44 (13.1 s from x 57), 1.85 m high (1.80), 79 degrees at the white and 75 at 4 m (78 and 75).
 
 The face never crosses itself in any of the six. The shader puts the strip within 0.017 mm of the map, and what stands on the water within 0.17 mm.
 
@@ -109,3 +112,10 @@ Big's wave speeds up and slows down over 3 to 5 seconds: 7.9, 8.4, 9.2, 8.6, 7.8
 The largest steps left, over half a millimetre of water: 2.5 mm in depth, 2.0 degrees in slope, 0.16 m/s in the water's speed.
 
 One question costs about 3 microseconds on a busy machine (12 to 14 at first; `SteepCurve` keeps a lane's constants).
+
+## The wall in the ride's own sea (3b)
+
+`PhysicalSurfWater` asks `SteepPatch` first. Where the wall is, a point gets the sea's own water at the place the wall's water comes from, as deep under its surface, and then what the wall makes of it. A body's push goes back into the sea at that same place. The solver is never written to otherwise. Without the switch, and while no wave has a wall, nothing of this runs.
+
+- **`later(seconds)`** answers where the surface will stand then, as far as a surfer can know it: the wall goes on as it goes, the sea beside it travels with the wave.
+- **Cells** (`steepCell`, `STEEP_CELL`). A standing surfer's board asks at some 80 places in each of 32 part-steps, 2,656 times a step. So the wall is worked out once a step for each cell of 10 cm that is asked for, and carried from there to the other places in it (`carryTouch`): by the tilt, the bend and the movement of the wall, in the frame of the wave. The cells travel with the wave. Within a hand's width of the round shoulder at the top the cells are a third of that, and where the nearest surface goes over from the wall to the top every place is worked out for itself.

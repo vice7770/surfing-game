@@ -79,6 +79,8 @@ const FOLLOW = { start: 6, pull: 2.2, ease: 2.6, slow: 1.5, fastest: 12, first: 
 const STRETCH_OUT = { tau: 0.4, grow: 1.5, shrink: 4, turn: 0.3 } as const;
 /** How long a wave whose white is lost goes on, s: it keeps running for `run` and comes to rest over `rest`; its shape holds for `hold`, fades over `fade`, and it is gone after `gone`. */
 const LOST = { run: 0.5, rest: 0.4, hold: 0.4, fade: 1.5, gone: 2.1 } as const;
+/** White this far ahead of the follower, m, is not its own run any more but another beginning. */
+const AGAIN = 12;
 /** The first steps of a wave's life, s, in which it has no face yet. */
 const BIRTH = 1.2;
 
@@ -147,8 +149,9 @@ class SteepWave {
   /** The crest at the leading end, z. */
   z: number;
   seen: number;
-  /** The white's leading end this step (NaN: none seen). */
+  /** The white's leading end this step (NaN: none seen), and its seaward edge there, z. */
   lead = Number.NaN;
+  leadZ = 0;
   grown = 0;
   /** Whether the shape has stood whole beside the white; whether the wave has let go of it since, and what is left of it then, 1 to 0. */
   up = false;
@@ -157,10 +160,25 @@ class SteepWave {
   /** Its place in what is sent (-1: nothing of it has been steep yet). */
   slot = -1;
 
-  constructor(readonly id: number, readonly way: 1 | -1, x: number, z: number, readonly born: number) {
+  /** Whether anything of it has been steep. */
+  stood = false;
+
+  constructor(readonly id: number, readonly way: 1 | -1, x: number, z: number, public born: number) {
     this.front = x;
     this.z = z;
     this.seen = born;
+  }
+
+  /** Begins anew at (x, z), as if this were its first white. */
+  begin(x: number, z: number, time: number): void {
+    this.front = x;
+    this.z = z;
+    this.born = this.seen = time;
+    this.speed = FOLLOW.start;
+    this.pace = this.running = FOLLOW.first;
+    this.ran = false;
+    this.grown = 0;
+    this.lanes.clear();
   }
 
   /** Whether white at (x, z) is on its crest. */
@@ -252,12 +270,14 @@ export class SteepFaceTracker {
         wave = new SteepWave(this.born, way, x, z, time);
         waves.push(wave);
       }
-      if (!((wave.lead - x) * way >= 0)) wave.lead = x;
+      if (!((wave.lead - x) * way >= 0)) { wave.lead = x; wave.leadZ = z; }
     });
   }
 
   private step(wave: SteepWave, sea: SteepSea, time: number, dt: number): void {
     const { way } = wave;
+    // A first patch far back, and then the white itself further along: as long as nothing of the shape is there, the wave begins again where the white is (and only where one may begin).
+    if (!wave.stood && (wave.lead - wave.front) * way > AGAIN && (wave.lead - this.run.from) * way <= 0) wave.begin(wave.lead, wave.leadZ, time);
     if (Number.isFinite(wave.lead)) {
       wave.seen = time;
       const miss = (wave.lead - wave.front) * way;
@@ -419,6 +439,7 @@ export class SteepFaceTracker {
       while (slot < STEEP_SLOTS && this.waves.some((other) => other.slot === slot)) slot += 1;
       if (slot === STEEP_SLOTS) return;
       wave.slot = slot;
+      wave.stood = true;
     }
     const head = wave.slot * STEEP_SLOT_FLOATS;
     const behind = Math.round(SENT_BEHIND / STEEP_LANE_SPACING);
