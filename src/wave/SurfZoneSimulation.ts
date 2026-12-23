@@ -1,5 +1,5 @@
 import {
-  BAR_BREAK, CANYON_TERRACE, PADANG, REEF, canyonArmAt, canyonBankEdge, canyonBankJoin, canyonBankOn, canyonBarAt, canyonBars, canyonEnd, canyonJoin, canyonOnset, canyonPeelAt, canyonReefSpan, canyonRunFray, canyonRunLineZ, canyonShape, canyonTerraceOn, createSpot, onDay, padangForeFootZ, padangReefAt, pointOnset, reefLedgeAt, smoothstep, type BarBreakRule, type CanyonBed, type CanyonJoinRule, type CanyonLine, type CanyonMiddle, type CanyonShape, type SpotName, type SurfSpot,
+  BAR_BREAK, CANYON_TERRACE, PADANG, REEF, canyonArmAt, canyonBankEdge, canyonBankJoin, canyonBankOn, canyonBarAt, canyonBars, canyonEnd, canyonJoin, canyonOnset, canyonPeelAt, canyonReefSpan, canyonRunFray, canyonRunLineZ, canyonTerraceStart, canyonShape, canyonTerraceOn, createSpot, onDay, padangForeFootZ, padangReefAt, pointOnset, reefLedgeAt, smoothstep, type BarBreakRule, type CanyonBed, type CanyonJoinRule, type CanyonLine, type CanyonMiddle, type CanyonShape, type SpotName, type SurfSpot,
 } from './Bathymetry';
 import { BoussinesqSolver, KENNEDY_END, madsenSorensenWaveNumber } from './BoussinesqSolver';
 import { BreakingModel, PeelTracker, aFrameEstimate, breakerDepthFor, type PeelEstimate } from './Breaking';
@@ -1923,8 +1923,8 @@ export function rideLineupOffset(config: Pick<SurfZoneConfig, 'spot' | 'signific
   if (config.spot !== 'canyon') return RIDE_LINEUP_OFFSET;
   // Version C's start on its bank (canyon-c); versions B and A at the upcoast peak (canyon-b left it as it was).
   const c = canyonShapeOf(config);
-  // The straight map's own (`CANYON_TERRACE.startOut`).
-  if (canyonTerraceOn(c)) return onDay(CANYON_TERRACE.startOut, c.day);
+  // The straight map's own (`CANYON_TERRACE.starts`).
+  if (canyonTerraceOn(c)) return CANYON_TERRACE.takeOffZ + canyonTerraceStart(config.significantHeight).out;
   const sizes = config.canyonBed === 'half' ? CANYON_HALF_RIDE_LINEUP : canyonBankOn(c) ? CANYON_BANK_RIDE_LINEUP : CANYON_RIDE_LINEUP;
   const height = config.significantHeight;
   if (!(height > sizes[0].significantHeight)) return sizes[0].offset;
@@ -1942,10 +1942,10 @@ export const CANYON_START_ALONG = -10;
 
 /**
  * Where the rider starts along the shore from the take-off, m (`canyonStart`): CANYON_START_ALONG at the Canyon, on its
- * straight map its own (`CANYON_TERRACE.startAlong`), else 0.
+ * straight map its own by the day's size (`CANYON_TERRACE.starts`), else 0.
  */
-export function rideLineupAlong(config: Pick<SurfZoneConfig, 'spot' | 'canyonStart' | 'canyonBed' | 'canyonLine'>): number {
-  if (config.spot === 'canyon' && canyonTerraceOn(canyonShape(config.canyonBed, undefined, config.canyonLine))) return CANYON_TERRACE.startAlong;
+export function rideLineupAlong(config: Pick<SurfZoneConfig, 'spot' | 'canyonStart' | 'canyonBed' | 'canyonLine'> & { significantHeight?: number }): number {
+  if (config.spot === 'canyon' && canyonTerraceOn(canyonShape(config.canyonBed, undefined, config.canyonLine))) return canyonTerraceStart(config.significantHeight).x - CANYON_TERRACE.tip;
   return config.spot === 'canyon' && config.canyonStart !== 'old' ? CANYON_START_ALONG : 0;
 }
 
