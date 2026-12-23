@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breakline overview</title>
+<meta name="claude:search" content="Overview of the work on the Breakline surfing game, in a surf film poster style. A picture of a line-up shows one surfer for each agent at work and a board on the beach for each finished piece. Cards below show what is being worked on, what waits for you, what is next and what is finished.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Shrikhand&display=swap">
+<style>
+:root{
+  --paper:#f7ead0; --card:#fffaec; --ink:#14323c; --soft:#4a5f62;
+  --sky:#f6c56b; --sun:#e4572e; --sun2:#f08a3c; --far:#2a8f91; --sea:#10626e; --wave:#2fa39a; --deep:#0a414f;
+  --line:#7fcfc0; --foam:#fff8e6; --sand:#efd59a; --sandink:#14323c; --you:#ffd45c; --youink:#14323c;
+  --coral:#c8401f; --mustard:#f2b134; --skin:#c98b5e; --wet:#14323c; --star:transparent; --lbl:#fff8e6;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#08151f; --card:#102535; --ink:#f3e7c9; --soft:#a9bcc0;
+  --sky:#14213d; --sun:#f3e7c9; --sun2:#d9cda9; --far:#123e55; --sea:#0b2c42; --wave:#17596b; --deep:#061a2a;
+  --line:#3f9e9c; --foam:#cdeee6; --sand:#4a3d2b; --sandink:#f3e7c9; --you:#4d3b0c; --youink:#fff1c4;
+  --coral:#ff7a52; --mustard:#f2b134; --skin:#d79a6c; --wet:#050d14; --star:#f3e7c9; --lbl:#f3e7c9;
+}}
+:root[data-theme="dark"]{
+  --paper:#08151f; --card:#102535; --ink:#f3e7c9; --soft:#a9bcc0;
+  --sky:#14213d; --sun:#f3e7c9; --sun2:#d9cda9; --far:#123e55; --sea:#0b2c42; --wave:#17596b; --deep:#061a2a;
+  --line:#3f9e9c; --foam:#cdeee6; --sand:#4a3d2b; --sandink:#f3e7c9; --you:#4d3b0c; --youink:#fff1c4;
+  --coral:#ff7a52; --mustard:#f2b134; --skin:#d79a6c; --wet:#050d14; --star:#f3e7c9; --lbl:#f3e7c9;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.45 Figtree,"Avenir Next",system-ui,sans-serif}
+main{max-width:1160px;margin:0 auto;padding:18px 16px 56px}
+.brand,h2,.count b{font-family:Shrikhand,"Cooper Black",Georgia,serif;font-weight:400}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;margin-bottom:12px}
+.brand{font-size:clamp(34px,6vw,58px);line-height:1;margin:0;color:var(--coral);text-shadow:3px 3px 0 var(--mustard)}
+.count{display:flex;align-items:center;gap:12px;margin:0;font-weight:800;font-size:clamp(19px,3vw,27px);line-height:1.1}
+.needs{display:block;width:fit-content;margin-top:6px;padding:4px 12px;border-radius:99px;background:var(--you);color:var(--youink);border:2px solid var(--ink);font-size:16px}
+.needs.none{background:transparent;border-style:dashed}
+.count b{font-size:clamp(58px,9vw,88px);line-height:.9;color:var(--coral)}
+.picture{border:4px solid var(--ink);border-radius:18px;overflow:hidden;background:var(--sea)}
+.picture svg{display:block;width:100%}
+.meta{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:4px 28px;font-weight:600}
+.meta p{margin:0}
+h2{font-size:clamp(26px,4vw,36px);line-height:1.1;margin:38px 0 14px;display:flex;align-items:center;gap:14px}
+h2::after{content:"";flex:1;height:12px;min-width:20px;background:linear-gradient(var(--coral) 0 4px,transparent 4px 8px,var(--mustard) 8px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px}
+article{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+article h3{margin:0;font-size:21px;line-height:1.2;font-weight:800}
+article p{margin:0}
+.area{align-self:flex-start;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:var(--a);color:#14323c}
+.Foam{--a:#a9e0d3}.Movement{--a:#ffb294}.Waves{--a:#ffd45c}
+.need{background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:10px;padding:8px 12px;font-size:17px}
+dt{font-weight:800;display:inline}
+dt::after{content:": "}
+dd{display:inline;margin:0}
+dl{margin:0;display:flex;flex-direction:column;gap:6px}
+.who{margin-top:auto;padding-top:10px;border-top:2px dotted var(--soft);display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-weight:800}
+.who svg{width:44px;height:32px;flex:none}
+.g-now article{border-width:4px;box-shadow:7px 7px 0 var(--coral)}
+.g-you article{background:var(--you);color:var(--youink);border-width:4px;box-shadow:7px 7px 0 var(--ink)}
+.g-you .who{border-color:currentColor}
+.g-next article{background:transparent;border-style:dashed}
+.g-done .grid{gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.g-done article{padding:12px 14px;gap:5px;font-size:14px;border-width:1px}
+.g-done h3{font-size:17px}
+.g-done .who{font-weight:600}
+.sky{fill:var(--sky)}.sun{fill:var(--sun)}.sun2{stroke:var(--sky);fill:none}.far{fill:var(--far)}.sea{fill:var(--sea)}
+.wave{fill:var(--wave)}.deep{fill:var(--deep)}.foam{fill:var(--foam)}.sand{fill:var(--sand)}.star{fill:var(--star)}
+.lines{fill:none;stroke:var(--line);stroke-width:4;stroke-linecap:round}
+.foamline{fill:none;stroke:var(--foam);stroke-linecap:round}
+.lbl{fill:var(--lbl);font-weight:800;font-size:15px}
+.sandlbl{fill:var(--sandink);font-weight:600;font-size:14px}
+.sandhead{fill:var(--sandink);font:400 22px Shrikhand,"Cooper Black",Georgia,serif}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 class="brand">Breakline</h1>
+    <p class="count" id="count"></p>
+  </header>
+  <div class="picture" id="picture"></div>
+  <div class="meta"><p id="updated"></p><p id="coordinator"></p></div>
+  <div id="groups"></div>
+</main>
+<script src="cards.js"></script>
+<script>
+(function () {
+  var data = window.LINEUP;
+  var NS = 'http://www.w3.org/2000/svg';
+  var GROUPS = [['you', 'Waiting for you'], ['now', 'Being worked on now'], ['next', 'Next'], ['done', 'Finished']];
+  var workers = [];
+  data.cards.forEach(function (c) { for (var i = 0; i < c.agents; i++) workers.push(c); });
+  var done = data.cards.filter(function (c) { return c.state === 'done'; });
+  var total = workers.length;
+
+  function el(tag, text, cls) {
+    var e = document.createElement(tag);
+    if (text) e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  }
+  function svg(parent, tag, attrs) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    parent.appendChild(e);
+    return e;
+  }
+  function words(n) { return n === 0 ? 'No agent' : n === 1 ? '1 agent' : n + ' agents'; }
+
+  var count = document.getElementById('count');
+  count.appendChild(el('b', total ? String(total) : '0'));
+  var say = count.appendChild(el('span', (total === 1 ? 'agent' : 'agents') + ' working now'));
+  var waiting = data.cards.filter(function (c) { return c.state === 'you'; }).length;
+  say.appendChild(el('span', waiting ? waiting + (waiting === 1 ? ' thing needs you' : ' things need you') : 'Nothing needs you', waiting ? 'needs' : 'needs none'));
+  var when = new Date(data.updated);
+  document.getElementById('updated').textContent = 'Updated ' +
+    when.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + ', ' +
+    when.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  document.getElementById('coordinator').textContent = data.coordinator;
+
+  // A small surfer sitting on a board; (0,0) is the middle of the board at the water line.
+  function surfer(parent, x, y, board, scale) {
+    var g = svg(parent, 'g', { transform: 'translate(' + x + ' ' + y + ') scale(' + (scale || 1) + ')' });
+    svg(g, 'path', { d: 'M-34 -2 Q-6 -11 30 -7 Q42 -9 40 -13 Q36 3 8 5 Q-22 6 -34 -2Z', style: 'fill:' + board + ';stroke:var(--wet);stroke-width:2' });
+    svg(g, 'path', { d: 'M-8 -8 Q4 -14 12 -7 L15 6 L9 7 L5 -3 L-8 -3Z', style: 'fill:var(--wet)' });
+    svg(g, 'path', { d: 'M-10 -7 Q-13 -24 -5 -30 Q4 -32 5 -24 L3 -7Z', style: 'fill:var(--wet)' });
+    svg(g, 'path', { d: 'M-3 -26 Q4 -17 12 -11', style: 'fill:none;stroke:var(--skin);stroke-width:4;stroke-linecap:round' });
+    svg(g, 'circle', { cx: -1, cy: -37, r: 7, style: 'fill:var(--skin);stroke:var(--wet);stroke-width:1.5' });
+    svg(g, 'path', { d: 'M-8 -37 Q-8 -47 2 -45 Q8 -43 6 -40 Q0 -42 -3 -38 L-6 -32Z', style: 'fill:var(--wet)' });
+    return g;
+  }
+
+  // Words onto lines no wider than max; returns the height used.
+  function label(parent, text, x, y, max, cls, lh) {
+    var t = svg(parent, 'text', { x: x, y: y, 'text-anchor': 'middle', 'class': cls });
+    var span = svg(t, 'tspan', { x: x, y: y });
+    var line = '', n = 1;
+    text.split(' ').forEach(function (w) {
+      span.textContent = line ? line + ' ' + w : w;
+      if (line && span.getComputedTextLength() > max) {
+        span.textContent = line;
+        span = svg(t, 'tspan', { x: x, y: y + n * lh });
+        n++; line = w; span.textContent = w;
+      } else line = span.textContent;
+    });
+    return n * lh;
+  }
+
+  // Cells that fill the width, in as few rows as the smallest cell width allows.
+  function grid(n, width, min) {
+    var most = Math.max(1, Math.floor(width / min));
+    var rows = Math.ceil(n / most);
+    return { cols: rows ? Math.ceil(n / rows) : 1, rows: rows };
+  }
+
+  var box = document.getElementById('picture');
+  var drawn = 0;
+  function draw(force) {
+    var W = box.clientWidth;
+    if (!W || (!force && W === drawn)) return;
+    drawn = W;
+    box.textContent = '';
+    var root = svg(box, 'svg', { role: 'img', 'aria-label': words(total) + ' working now: ' +
+      workers.map(function (c) { return c.title; }).join(', ') + '. Finished: ' +
+      done.map(function (c) { return c.title; }).join(', ') + '.' });
+    var s = Math.max(0.55, Math.min(1.1, W / 900));
+    var base = 235 * s + 14, horizon = base - 92 * s;
+
+    var bg = svg(root, 'g', {});
+    svg(bg, 'rect', { x: 0, y: 0, width: W, height: horizon, 'class': 'sky' });
+    [[.46,.14],[.55,.34],[.63,.09],[.91,.18],[.96,.44],[.4,.4],[.08,.1],[.7,.3]].forEach(function (p) {
+      svg(bg, 'circle', { cx: W * p[0], cy: horizon * p[1], r: 1.8, 'class': 'star' });
+    });
+    var sx = W * 0.78, r = 78 * s, sy = horizon - r * 0.35;
+    svg(bg, 'circle', { cx: sx, cy: sy, r: r, 'class': 'sun' });
+    for (var i = 0; i < 4; i++) svg(bg, 'path', { d: 'M' + (sx - r - 2) + ' ' + (sy - r * 0.1 + i * r * 0.14) + 'h' + (2 * r + 4), 'class': 'sun2', 'stroke-width': (2 + i * 1.4) * s });
+    var sea = svg(root, 'rect', { x: 0, y: horizon, width: W, 'class': 'sea' });
+    svg(root, 'rect', { x: 0, y: horizon, width: W, height: 16 * s, 'class': 'far' });
+
+    // The wave: broken white water on the left, the lip throwing over, a clean shoulder running right.
+    var w = svg(root, 'g', { transform: 'translate(0 ' + base + ') scale(' + s + ')' });
+    var R = W / s + 4;
+    svg(w, 'path', { d: 'M40 0 C60 -110 150 -205 265 -202 C360 -200 420 -112 560 -72 C660 -46 ' + (R - 120) + ' -34 ' + R + ' -26 L' + R + ' 12 L0 12Z', 'class': 'wave' });
+    [0, 1, 2].forEach(function (k) {
+      svg(w, 'path', { d: 'M' + (232 + k * 26) + ' -8 C' + (236 + k * 34) + ' ' + (-105 + k * 14) + ' ' + (300 + k * 50) + ' ' + (-150 + k * 34) + ' ' + (380 + k * 75) + ' ' + (-92 + k * 30), 'class': 'lines' });
+    });
+    svg(w, 'path', { d: 'M108 4 C96 -84 152 -156 240 -150 C266 -147 270 -126 252 -112 C214 -90 198 -48 214 4Z', 'class': 'deep' });
+    svg(w, 'path', { d: 'M282 -200 C180 -228 62 -170 52 -74 C48 -38 62 -10 84 4 L124 4 C96 -48 106 -124 164 -153 C200 -170 242 -160 262 -138 C280 -160 290 -182 282 -200Z', 'class': 'wave' });
+    svg(w, 'path', { d: 'M282 -200 C180 -228 62 -170 52 -74 C48 -38 62 -10 84 4', 'class': 'foamline', 'stroke-width': 13 });
+    svg(w, 'path', { d: 'M250 -181 C170 -194 92 -146 84 -68 C82 -40 90 -18 100 -4', 'class': 'foamline', 'stroke-width': 4 });
+    svg(w, 'path', { d: 'M282 -200 C350 -192 396 -140 468 -106', 'class': 'foamline', 'stroke-width': 6 });
+    [[14,-20,34],[50,-42,30],[84,-22,34],[30,-58,18],[118,-8,24],[146,0,15],[66,-72,12],[8,-64,7],[104,-52,8],[158,-22,6],[310,-214,5],[296,-226,3]].forEach(function (c) {
+      svg(w, 'circle', { cx: c[0], cy: c[1], r: c[2], 'class': 'foam' });
+    });
+    svg(w, 'path', { d: 'M0 8 q40 -14 80 0 t80 0 t80 0', 'class': 'foamline', 'stroke-width': 8 });
+
+    // The line-up: one surfer for each agent, the card's title under it.
+    var y = base + 24;
+    var g = grid(total, W - 16, 165), cw = (W - 16) / g.cols;
+    var boards = ['var(--mustard)', 'var(--coral)', 'var(--foam)'];
+    for (var row = 0; row < g.rows; row++) {
+      var tall = 0;
+      for (var col = 0; col < g.cols; col++) {
+        var k = row * g.cols + col;
+        if (k >= total) break;
+        var inRow = Math.min(g.cols, total - row * g.cols);
+        var x = 8 + (W - 16 - inRow * cw) / 2 + cw * (col + 0.5);
+        var dip = col % 2 ? 16 : 0;
+        svg(root, 'path', { d: 'M' + (x - 48) + ' ' + (y + dip + 57) + 'h30 M' + (x - 8) + ' ' + (y + dip + 62) + 'h44', 'class': 'lines', style: 'stroke-width:2.5' });
+        surfer(root, x, y + dip + 50, boards[k % 3], 1.15);
+        tall = Math.max(tall, dip + 82 + label(root, workers[k].title, x, y + dip + 84, cw - 22, 'lbl', 19));
+      }
+      y += tall + 6;
+    }
+    if (!total) y += 50;
+    y += 14;
+
+    // The beach: one board in the sand for each finished piece.
+    var shore = y, beach = svg(root, 'g', {});
+    var sand = svg(beach, 'path', { 'class': 'sand' });
+    var edge = svg(beach, 'path', { 'class': 'foamline', 'stroke-width': 6 });
+    var head = svg(beach, 'text', { x: 18, y: shore + 42, 'class': 'sandhead' });
+    head.textContent = 'Finished';
+    y = shore + 56;
+    var b = grid(done.length, W - 16, 130), bw = (W - 16) / b.cols;
+    for (var br = 0; br < b.rows; br++) {
+      var h = 0;
+      for (var bc = 0; bc < b.cols; bc++) {
+        var j = br * b.cols + bc;
+        if (j >= done.length) break;
+        var bx = 8 + bw * (bc + 0.5), tilt = [-7, 5, -3, 8][j % 4];
+        svg(beach, 'ellipse', { cx: bx, cy: y + 76, rx: 24, ry: 5, style: 'fill:var(--wet);opacity:.25' });
+        var bd = svg(beach, 'g', { transform: 'translate(' + bx + ' ' + (y + 76) + ') rotate(' + tilt + ')' });
+        svg(bd, 'path', { d: 'M-9 0 C-17 -22 -13 -56 0 -72 C13 -56 17 -22 9 0Z', style: 'fill:' + ['var(--coral)', 'var(--foam)', 'var(--mustard)'][j % 3] + ';stroke:var(--wet);stroke-width:2.5' });
+        svg(bd, 'path', { d: 'M0 -68 V-2', style: 'stroke:var(--wet);stroke-width:2.5;fill:none' });
+        h = Math.max(h, label(beach, done[j].title, bx, y + 98, bw - 18, 'sandlbl', 17));
+      }
+      y += 98 + h;
+    }
+    var H = y + (done.length ? 4 : 20);
+    var d = 'M0 ' + shore, step = W / 6;
+    for (var q = 0; q < 6; q++) d += ' q' + step / 2 + ' ' + (q % 2 ? 14 : -14) + ' ' + step + ' 0';
+    edge.setAttribute('d', d);
+    sand.setAttribute('d', d + ' V' + H + ' H0Z');
+    sea.setAttribute('height', H - horizon);
+    root.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    root.setAttribute('height', H);
+  }
+
+  var groups = document.getElementById('groups');
+  GROUPS.forEach(function (gr) {
+    var cards = data.cards.filter(function (c) { return c.state === gr[0]; });
+    if (!cards.length) return;
+    var sec = el('section', '', 'g-' + gr[0]);
+    sec.appendChild(el('h2', gr[1]));
+    var list = sec.appendChild(el('div', '', 'grid'));
+    cards.forEach(function (c) {
+      var a = list.appendChild(el('article'));
+      a.appendChild(el('span', c.area, 'area ' + c.area));
+      a.appendChild(el('h3', c.title));
+      a.appendChild(el('p', c.what));
+      var dl = el('dl');
+      [['need', 'I need from you'], ['now', 'Now'], ['next', 'Next'], ['result', 'Result']].forEach(function (f) {
+        if (!c[f[0]]) return;
+        var row = dl.appendChild(el('div', '', f[0] === 'need' ? 'need' : ''));
+        row.appendChild(el('dt', c.state === 'next' && f[0] === 'now' ? 'Starts' : f[1]));
+        row.appendChild(el('dd', c[f[0]]));
+      });
+      if (dl.firstChild) a.appendChild(dl);
+      if (c.state !== 'now' && !c.agents) return;
+      var who = a.appendChild(el('div', '', 'who'));
+      for (var i = 0; i < c.agents; i++) {
+        var icon = svg(who, 'svg', { viewBox: '-36 -48 80 56', 'aria-hidden': 'true' });
+        surfer(icon, 0, 0, 'var(--mustard)');
+      }
+      who.appendChild(el('span', c.agents === 0 && c.state === 'now' ? 'The coordinator' : words(c.agents)));
+    });
+    groups.appendChild(sec);
+  });
+
+  draw(true);
+  if (document.fonts) document.fonts.ready.then(function () { draw(true); });
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { draw(true); });
+  window.addEventListener('resize', function () { draw(false); });
+})();
+</script>
+</body>
+</html>

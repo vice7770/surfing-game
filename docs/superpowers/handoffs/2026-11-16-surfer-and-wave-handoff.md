@@ -463,6 +463,55 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      many agents on one task would use up the week, the tracks already run several builders at once, and all of it now counts on the
      all-models limit.
    - **Running that evening:** no round was on Fable. The foam engine's builder had just started on Opus 5.6 at high effort.
+29. **The foam engine works out how much foam a wave makes, and goes into a tube** (2026-12-23, about 09:30 UTC, direct in the
+   orchestration's session).
+   - **The owner's words:** "how many resources do you have available, I want to thro more work at it. I want the foam to be a engine that
+     calculates how much foam needs to be done, to then apply to a tube. I want the foam to then be in a tube too. IS that happening now, I
+     would like to see a video of the new foam on a wave pool once ready".
+   - **What it settles:**
+     - The amount of foam comes from the power the water loses, in a tube as on the Canyon. It isn't set by eye.
+     - The tube, which the [foam engine's plan](https://github.com/vice7770/surfing-game/blob/claude/foam-engine/docs/superpowers/handoffs/2026-12-21-canyon-foam-engine.md)
+       had kept for a follow-up of its own, is open: first the Wave Pool's peeling tube. The wave and its falling sheet stay as Codex
+       built them.
+     - Several foam builders may work at once, each with its own branch and its own files.
+     - The owner gets a film of the new foam in the Wave Pool as soon as it is ready.
+   - **What it doesn't settle:** the Canyon's reef tube stays the last stage. The switch stays off in the owner's build. Riding stays the
+     priority.
+   - **Since 10:14 the Canyon comes first** (item 31): the tube's first step is built and waits.
+30. **One tube in the game** (2026-12-23, about 09:49 and 10:01 UTC, direct in the orchestration's session).
+   - **The owner's words:** "the wave pool is the last one that was worked on, remove the other tubes actually from usage they should not be
+     in game"; "stop fiding other tubes in the game, they are not functional only wave pool".
+   - **What it settles:** the Wave Pool's Peeling tube is the only tube in the game. The pool's Barrel and Thrown lip, Padang Padang's swept
+     tube and the lip that plunging waves threw at the Reef, the Point, the Beach and in the pool's Training are off. Online pool rooms have
+     Training only. Nobody looks for, tests or repairs the older tubes.
+   - **Where:** `claude/one-tube`, and the owner's build since 10:20 UTC. The old code stays for comparisons (`?oldTubes=on`). Main hasn't been
+     asked.
+31. **Foam from Blender particles, on the Canyon first** (2026-12-23, about 09:59, 10:09 and 10:14 UTC, direct in the orchestration's
+   session).
+   - **The owner's words:**
+     - "this foam engine should be a blender particule texture that then use are calculated by that engine. And is placed on to the wave tube
+       or any other wave".
+     - "add blender to this mac and add mcp".
+     - "you have the plan to add the new foam to everywave, I dont want that. I just want o work on Canyon. After Canyon foam with the new
+       engine try it on the wave pool."
+   - **What it settles:**
+     - The foam's body and its flying drops are simulated in Blender and played in the game as textures. The engine decides how much of it
+       shows, from the power the wave loses.
+     - The order is the Canyon, then the Wave Pool's tube. Nothing is built for the Beach, the Point, the Reef or Padang Padang.
+     - Blender 5.2.6 is installed, with Blender's own MCP server for Claude. The scripts that make the foam run without a window, so the
+       result can be made again; the MCP is for looking and trying.
+   - **What it doesn't settle:** the switch stays off in the owner's build until they have seen the Canyon film.
+32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
+   - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
+     what is being worked on and how many agents are working on it"; "always update Breakline overview so im aware of what is being worked and
+     needs attention".
+   - **What it settles:** the page (`docs/overview/`, also a private claude.ai page) is updated at every dispatch, hand-back, finished piece,
+     question and answer. A card that waits for the owner says exactly what answer is needed.
+33. **Ports nobody uses are closed** (2026-12-23, about 10:05 UTC, direct in the orchestration's session).
+   - **The owner's words:** "close any other ports you are not using". The evening before (2026-12-22, about 23:18 UTC): "im not playing
+     anything in the night if you have any port open for me to test close it, only use resources for work".
+   - **What it settles:** a work server runs only while a builder needs it. The owner's own port, 5193, opens when they want to play and not
+     before.
 
 ## Surfer track — where it actually is
 

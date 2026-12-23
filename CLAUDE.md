@@ -43,6 +43,7 @@ Who updates and how:
 | `docs/research/stability/README.md` and `baseline-*.json` on the surfer track's branches | The stability report and its baseline | The report's rides or rules change, or Vicente accepts a new baseline |
 | [The movements the game is missing](docs/research/movement-gaps.md) | What the surfers in the owner's clips do that the game can't: each gap with the clip, today's code and numbers, and the test that closes it; the requirements of the back-foot action | A gap is closed or measured again, a clip adds a movement, or the owner settles a requirement |
 | The movement score, `docs/research/stability/move-score/` on `claude/move-score` | The real surfer's moves beside ours: the moves, the clips' numbers and the latest score | The owner's address changes, a clip's number is corrected, or an accepted round changes the score |
+| The overview page, [`docs/overview/`](docs/overview/), also published as the private claude.ai page "Breakline overview" | What is being worked on, by how many agents, and what needs the owner | At every dispatch, hand-back, finished piece, question to the owner and answer. Only `cards.js` changes; a card that waits for the owner says exactly what answer is needed |
 
 ## Pickup
 
