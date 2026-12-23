@@ -5,9 +5,11 @@
  *
  *   ./node_modules/.bin/rolldown docs/research/new-rider/human-movement/tools/record-rides.ts -o dist/scripts/record-rides.mjs --format esm --platform node
  *   (`LEAD=8`: the paddling too, so many seconds before the pop-up; `STANCES=regular,goofy`: each script in both)
+ *   (`LIE=10:180:paddle,20:0:rest`: at the first of `WAVES`, surfers who only lie there, so many m shoreward of the break, that heading in degrees, 0 to the beach)
  *   env ADDRESS=<file with the owner's switches> SWELL=medium SEED=1 PERIODS=6 OUT=<file.json> node --max-old-space-size=3200 dist/scripts/record-rides.mjs
  */
 import '../../../../../scripts/stability-location';
+import { whiteWaterAhead } from '../../../../../src/physics/whiteWaterAhead';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { surfZoneConfigFor } from '../../../../../src/game/PhysicalMode';
@@ -28,6 +30,8 @@ const SEED = Number(process.env.SEED ?? 1);
 const PERIODS = Number(process.env.PERIODS ?? 6);
 const RIDE = Number(process.env.RIDE ?? 9);
 const LEAD = Number(process.env.LEAD ?? 0);
+/** Surfers in the way of the broken waves, who never get up: recorded from where they are put until 18 s later. */
+const LIE = (process.env.LIE ?? '').split(',').filter(Boolean).map((text) => text.split(':'));
 const STANCES = (process.env.STANCES ?? '').split(',').filter(Boolean) as ('regular' | 'goofy')[];
 /** Only these waves get riders (big, seed 1: 6, 9 and 11 can be ridden at the owner's address), so the sea alone runs for the others. */
 const WAVES = process.env.WAVES?.split(',').map(Number);
@@ -59,13 +63,25 @@ const point = new Vector3();
 const direction = (config.directionDegrees * Math.PI) / 180;
 
 /** One drawn-from frame: time since the stand (negative before it), the snapshot, the board, and what the page adds. */
-interface Frame { t: number; rider: number[]; board: number[]; look: number; touch: [number, number]; input: Record<string, number>; reserve: number; speed: number; sea?: number[]; stroke?: unknown; stance?: string }
+interface Frame { t: number; rider: number[]; board: number[]; look: number; touch: [number, number]; input: Record<string, number>; reserve: number; speed: number; sea?: number[]; white?: number; line?: number[][]; breaking?: number; stroke?: unknown; stance?: string }
 interface Rider {
-  script: Script; stance?: 'regular' | 'goofy'; wave: number; session: RideSession; gauge: WaveFrameGauge; sprinting: boolean; seen: boolean; done: boolean; placed: number;
+  script: Script; stance?: 'regular' | 'goofy'; lies?: 'paddle' | 'rest'; wave: number; session: RideSession; gauge: WaveFrameGauge; sprinting: boolean; seen: boolean; done: boolean; placed: number;
   popAt?: number; standAt?: number; fellAt?: number; cause?: string; frames: Frame[]; trimmed: boolean;
 }
 const riders: Rider[] = [];
 const round = (x: number) => (Number.isFinite(x) ? Number(x.toFixed(5)) : null) as number;
+
+/** The water at the surface along the board's nose, each half metre from 6 behind to 8 ahead: air in it, breaking, depth, its flow toward the nose. */
+function line(session: RideSession): number[][] {
+  const { position: p, orientation: q } = session.board;
+  point.set(0, 0, 1).applyQuaternion(q).setY(0).normalize();
+  const { x, z } = point;
+  return Array.from({ length: 29 }, (_, i) => {
+    const [px, pz] = [p.x + (i / 2 - 6) * x, p.z + (i / 2 - 6) * z];
+    water.sampleAt(px, water.surfaceAt(px, pz) - 0.05, pz, sample);
+    return [sample.voidFraction ?? 0, sample.breaking, sample.surfaceY, sample.waterDepth, sample.flowX * x + sample.flowZ * z].map((v) => Number(v.toFixed(3)));
+  });
+}
 
 function step(r: Rider, t: number): void {
   const { session } = r;
@@ -78,7 +94,7 @@ function step(r: Rider, t: number): void {
   const today = prone && (session.rider.popUpCue || inTakeOffWindow(frame));
   const cue = prone && playerCue(today, today && LATER ? speedThroughWater(board, water, sample) : 0, LATER);
   let pop = false;
-  if (prone && r.popAt === undefined && r.seen) {
+  if (prone && r.popAt === undefined && r.seen && !r.lies) {
     if (toCrest <= 2) r.sprinting = true;
     if (cue) pop = true;
   }
@@ -88,23 +104,24 @@ function step(r: Rider, t: number): void {
   const asked = r.standAt !== undefined && session.rider.attached ? r.script.input(since) : {};
   if (standing && !r.trimmed && speedThroughWater(board, water, sample) >= 4.4) r.trimmed = true;
   const input = {
-    paddle: prone && !pop && r.popAt === undefined, sprint: prone && r.sprinting && !pop, popUp: pop, steer: 0,
+    paddle: prone && !pop && r.popAt === undefined && r.lies !== 'rest', sprint: prone && r.sprinting && !pop, popUp: pop, steer: 0,
     ...(standing && !r.trimmed ? { trim: 1 } : {}), ...asked,
   };
   session.step(STEP, water, input);
   if (session.phase === 'standing' && r.standAt === undefined) r.standAt = t;
   if (!session.rider.attached && r.fellAt === undefined) { r.fellAt = t; r.cause = session.separation; }
-  if (LEAD > 0 && r.popAt === undefined && r.frames.length >= LEAD * 60) r.frames.shift();
-  if (r.popAt !== undefined || LEAD > 0) {
+  if (LEAD > 0 && !r.lies && r.popAt === undefined && r.frames.length >= LEAD * 60) r.frames.shift();
+  if (r.popAt !== undefined || LEAD > 0 || r.lies) {
     const rider = new Float64Array(RIDER_SNAPSHOT.length);
     writeRiderSnapshot(session, false, rider, point);
     const { position: p, orientation: q } = board;
     r.frames.push({
       t, rider: [...rider].map(round), board: [p.x, p.y, p.z, q.x, q.y, q.z, q.w, 1].map(round),
-      look: session.rider.attached ? round(session.rider.flowLook) : 0, touch: [round(session.rider.handTouch(0)), round(session.rider.handTouch(1))], input: { steer: input.steer, trim: 0, crouch: 0, compress: 0, ...asked, ...(LEAD > 0 ? { paddle: input.paddle ? 1 : 0, sprint: input.sprint ? 1 : 0 } : {}) },
-      ...(LEAD > 0 && session.rider.attached ? { stroke: { ...session.rider.paddleStroke } } : {}), ...(r.stance ? { stance: r.stance } : {}),
+      look: session.rider.attached ? round(session.rider.flowLook) : 0, touch: [round(session.rider.handTouch(0)), round(session.rider.handTouch(1))], input: { steer: input.steer, trim: 0, crouch: 0, compress: 0, ...asked, ...(LEAD > 0 || r.lies ? { paddle: input.paddle ? 1 : 0, sprint: input.sprint ? 1 : 0 } : {}) },
+      ...((LEAD > 0 || r.lies) && session.rider.attached ? { stroke: { ...session.rider.paddleStroke } } : {}), ...(r.stance ? { stance: r.stance } : {}),
       reserve: round(session.rider.balanceReserve), speed: round(Math.hypot(board.velocity.x, board.velocity.z)),
-      ...(SEA.has(r.script.name) && Math.round(t * 60) % 3 === 0 ? { sea: Array.from({ length: 121 }, (_, i) => Number(water.surfaceAt(p.x + ((i % 11) - 5) * 0.5, p.z + (Math.floor(i / 11) - 5) * 0.5).toFixed(3))) } : {}),
+      ...(r.lies ? { white: round(water.sampleAt(p.x, p.y, p.z, sample).voidFraction ?? 0), breaking: round(sample.breaking), line: line(session), near: whiteWaterAhead(water, board.position, board.velocity, point.set(Math.sin(session.heading), 0, Math.cos(session.heading)), sample, { time: Infinity, from: 0 }) } : {}),
+      ...((r.lies || SEA.has(r.script.name)) && Math.round(t * 60) % 3 === 0 ? { sea: Array.from({ length: 121 }, (_, i) => Number(water.surfaceAt(p.x + ((i % 11) - 5) * 0.5, p.z + (Math.floor(i / 11) - 5) * 0.5).toFixed(3))) } : {}),
     });
   }
   if (r.fellAt !== undefined && t > r.fellAt + 0.5) r.done = true;
@@ -130,7 +147,12 @@ while (placing() || riders.some((r) => !r.done)) {
       last = t;
       waves += 1;
       console.log(`wave ${waves} at ${t.toFixed(1)}, ${((Date.now() - wall) / 1000).toFixed(0)} s`);
-      if (!WAVES || WAVES.includes(waves)) for (const script of scripts) for (const stance of STANCES.length ? STANCES : [undefined]) {
+      if (waves === WAVES?.[0]) for (const [at, heading, lies] of LIE) {
+        const session = new RideSession(opts as ConstructorParameters<typeof RideSession>[0]);
+        session.place({ x: startX, z: focus.z + Number(at), heading: (Number(heading) * Math.PI) / 180, speed: 0, phase: 'prone' }, water);
+        riders.push({ script: { ...SCRIPTS[0], name: `${lies}-${heading}-${at}` }, lies: lies as 'paddle' | 'rest', wave: waves, session, gauge: new WaveFrameGauge({ directionX: Math.sin(direction), directionZ: Math.cos(direction) }), sprinting: false, seen: false, done: false, placed: t, frames: [], trimmed: false });
+      }
+      if (!(LIE.length && waves === WAVES?.[0]) && (!WAVES || WAVES.includes(waves))) for (const script of scripts) for (const stance of STANCES.length ? STANCES : [undefined]) {
         const session = new RideSession({ ...opts, ...(stance ? { stance } : {}) } as ConstructorParameters<typeof RideSession>[0]);
         session.place({ x: startX, z: startZ, heading: 0, speed: 0, phase: 'prone' }, water);
         riders.push({ script, stance, wave: waves, session, gauge: new WaveFrameGauge({ directionX: Math.sin(direction), directionZ: Math.cos(direction) }), sprinting: false, seen: false, done: false, placed: t, frames: [], trimmed: false });
@@ -141,7 +163,7 @@ while (placing() || riders.some((r) => !r.done)) {
 }
 writeFileSync(process.env.OUT!, JSON.stringify({
   search, swell: SWELL, seed: SEED, options: opts, wall: (Date.now() - wall) / 1000,
-  rides: riders.filter((r) => r.standAt !== undefined).map((r) => ({ script: r.stance === 'goofy' ? `${r.script.name}-goofy` : r.script.name, wave: r.wave, stand: r.standAt, pop: r.popAt, fell: r.fellAt ?? null, cause: r.cause ?? null, frames: r.frames })),
+  rides: riders.filter((r) => r.standAt !== undefined || r.lies).map((r) => ({ script: r.stance === 'goofy' ? `${r.script.name}-goofy` : r.script.name, wave: r.wave, stand: r.standAt ?? r.placed, pop: r.popAt, fell: r.fellAt ?? null, cause: r.cause ?? null, frames: r.frames })),
 }));
 for (const r of riders) console.log(r.script.name.padEnd(14), 'wave', r.wave, 'stood', r.standAt?.toFixed(2) ?? '-', 'for', r.standAt === undefined ? '-' : ((r.fellAt ?? r.standAt + RIDE) - r.standAt).toFixed(2), r.fellAt === undefined ? '' : `fell (${r.cause})`);
 console.log(`${((Date.now() - wall) / 1000).toFixed(0)} s`);

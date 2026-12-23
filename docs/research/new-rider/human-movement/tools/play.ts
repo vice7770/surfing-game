@@ -1,6 +1,6 @@
 /** One recorded frame (`record-rides.ts`) put into the drawing's state as the page does it (`PhysicalMode`), for the tools that draw rides. */
 import type { RiderMotion } from '../../../../../src/scene/rig/riderMotion';
-import { NO_STROKE, readRiderSnapshot, type RiderVisualState } from '../../../../../src/scene/rig/riderVisualState';
+import { NO_STROKE, NO_WHITE, readRiderSnapshot, type RiderVisualState } from '../../../../../src/scene/rig/riderVisualState';
 import { RIG_SWITCHES } from '../../../../../src/scene/rig/stanceBlend';
 import { RIDER_SNAPSHOT } from '../../../../../src/wave/SurfZoneRunner';
 import { SETTLE_TIME, standRiseTime } from '../../../../../src/physics/AttachedRider';
@@ -29,6 +29,8 @@ export function play(state: RiderVisualState, motion: RiderMotion, f: any): void
   // Lying, an arm pulls while the player paddles (`PhysicalMode`); rides recorded without it: none, as before.
   state.stroking = f.input.paddle && state.phase === 'prone' ? 1 : 0;
   Object.assign(state.stroke, f.stroke ?? NO_STROKE);
+  // White water on its way to the board; no time (JSON has no infinity): none in sight.
+  Object.assign(state.white, f.near?.from ? f.near : NO_WHITE);
   motion.update(state, f.t);
   state.clock = f.t;
 }

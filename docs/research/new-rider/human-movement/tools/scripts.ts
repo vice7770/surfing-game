@@ -26,6 +26,15 @@ export const SCRIPTS: readonly Script[] = [
     name: 'pump', input: (t) => (t < 1 ? {} : { crouch: 1, ...((t - 1.5) % 0.8 < 0.4 && t >= 1.5 ? { compress: 1 } : {}) }),
     moves: [{ name: 'pump', from: 1.5, to: 4.7, at: 1.5 }],
   },
+  // The stick out from the moment of the stand, with R2 from the same moment, 0.2 s later, and let go again half a second on.
+  ...(['left', 'right'] as const).flatMap((way) => {
+    const steer = way === 'left' ? 1 : -1;
+    return [
+      { name: `stand-${way}`, input: () => ({ compress: 1, steer }), moves: [] },
+      { name: `stand-${way}-later`, input: (t: number) => ({ steer, ...(t >= 0.2 ? { compress: 1 } : {}) }), moves: [] },
+      { name: `stand-${way}-brief`, input: (t: number) => (t < 0.5 ? { compress: 1, steer } : {}), moves: [] },
+    ];
+  }),
   { name: 'near-fall', input: (t) => (between(t, 1.2, 2.2) ? { steer: 1 } : between(t, 2.2, 3.2) ? { steer: -1 } : {}), moves: [{ name: 'tall, stick across', from: 1.2, to: 4.5, at: 1.2 }] },
   ...(['left', 'right'] as const).map((way) => ({
     name: `snap-${way}`,
