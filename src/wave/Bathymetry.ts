@@ -671,12 +671,13 @@ export const CANYON_TERRACE = {
   /** Where a wave's first white is, z, m: 207 m out on Medium and Big, a metre or two further in on the smaller ones (measured, seed 1). */
   takeOffZ: -206,
   /**
-   * Where the surfer waits: this far seaward of `takeOffZ`, and this far along from `tip` toward the way the white runs, m
-   * (clear of the start patch, so the wave is still whole when it lifts them and its white comes from behind): x 105, 215 m
-   * out on Practice and Medium, 225 on Big. On Big 10 m further out some waves are still flat when they lift the surfer and
-   * leave them behind: over three seas 13 stood up from 225 m, 12 from 215 and 11 from 235 (canyon-straight, step C).
+   * Where the surfer waits, x and m out, by the size of the day (Hs, m; `canyonTerraceStart`). From Medium and Practice up:
+   * clear of the start patch, so the wave is still whole when it lifts them and its white comes from behind. On Big 10 m
+   * further out some waves are still flat when they lift the surfer and leave them behind: over three seas 13 stood up from
+   * 225 m, 12 from 215 and 10 from 235. On Small a wave first gets steep and breaks at the reef's corner, so the surfer
+   * waits there: from x 60 they stood up on 8 waves of 12, from x 105 on 1 of 11 (one sea; canyon-straight, step C).
    */
-  startOut: [9, 19], startAlong: -30,
+  starts: [{ height: 0.9, x: 60, out: 155 }, { height: 1.4, x: 105, out: 215 }, { height: 2.4, x: 105, out: 225 }],
   /**
    * The onset, a share of √(g h): `onset` everywhere, `startOnset` in the start patch in from `startOnsetZ`, so every wave of
    * a metre or more starts there; the end is Kennedy's (`KENNEDY_END`).
@@ -697,6 +698,16 @@ export const CANYON_TERRACE = {
 export function canyonDay(height: number): number {
   const [medium, big] = CANYON_TERRACE.sizes;
   return Math.min(1, Math.max(0, (height - medium) / (big - medium)));
+}
+
+/** Where the surfer waits on the straight map on a day of significant height `height` m, x and m out (`CANYON_TERRACE.starts`): straight between the sizes, held beyond them. */
+export function canyonTerraceStart(height: number = CANYON_TERRACE.sizes[0]): { x: number; out: number } {
+  const starts = CANYON_TERRACE.starts;
+  let k = 1;
+  while (k < starts.length - 1 && height > starts[k].height) k += 1;
+  const from = starts[k - 1], to = starts[k];
+  const part = Math.min(1, Math.max(0, (height - from.height) / (to.height - from.height)));
+  return { x: from.x + (to.x - from.x) * part, out: from.out + (to.out - from.out) * part };
 }
 
 /** One of `CANYON_TERRACE`'s pairs on a day (`canyonDay`). */

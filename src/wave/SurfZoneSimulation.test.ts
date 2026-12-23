@@ -1195,9 +1195,13 @@ describe('SurfZoneSimulation', () => {
     expect(groups).toEqual([expect.objectContaining({ direction: -1, sameBreak: true, span: { from: -60, to: 169 } })]);
     expect(groups[0].maxPeelSpeed).toBeCloseTo(7.2, 12);
     expect(reef.readoutPeaks()!.map((peak) => [peak.from, peak.to, peak.breaker.type])).toEqual([[-60, 144, 'spilling']]);
-    // The surfer's own start there (step C): x 105, 215 m out up to Medium, 225 on Big.
-    expect([1.4, 2.4].map((significantHeight) => rideLineupOffset({ spot: 'canyon', canyonBed: 'b', canyonLine: 'reef', significantHeight }) - CANYON_TERRACE.takeOffZ)).toEqual([215, 225]);
-    expect(CANYON_TERRACE.tip + rideLineupAlong({ spot: 'canyon', canyonBed: 'b', canyonLine: 'reef' })).toBe(105);
+    // The surfer's own start there by size, x and m out (step C): Small at the reef's corner, Medium and Big beside the start patch; held beyond them, straight between.
+    const start = (significantHeight: number) => {
+      const day = { spot: 'canyon' as const, canyonBed: 'b' as const, canyonLine: 'reef' as const, significantHeight };
+      return [CANYON_TERRACE.tip + rideLineupAlong(day), rideLineupOffset(day) - CANYON_TERRACE.takeOffZ];
+    };
+    expect([0.5, 0.9, 1.4, 2.4, 3].map(start)).toEqual([[60, 155], [60, 155], [105, 215], [105, 225], [105, 225]]);
+    expect([start(1.15)[0], start(1.15)[1], start(1.9)[1]].map((metres) => Number(metres.toFixed(6)))).toEqual([82.5, 185, 220]);
     // A step of the sea, its white read and its clocks kept: nothing breaks yet, nothing goes bad.
     for (let k = 0; k < 20; k += 1) reef.step(1 / 60);
     expect(solver.h.every(Number.isFinite)).toBe(true);
