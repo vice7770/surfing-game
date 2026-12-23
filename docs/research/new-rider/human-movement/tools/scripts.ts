@@ -1,0 +1,46 @@
+/** What each scripted rider does, by the time since it stood, s. L2 is `crouch`, R2 `compress`; + steer turns the board toward its left. */
+export interface Script {
+  name: string;
+  /** The moves to read, each from `from` to `to` s after the stand; `at` the moment the button or stick changes. */
+  moves: { name: string; from: number; to: number; at: number }[];
+  input(since: number): Record<string, number>;
+}
+const between = (t: number, a: number, b: number) => t >= a && t < b;
+
+export const SCRIPTS: readonly Script[] = [
+  { name: 'normal', input: () => ({}), moves: [{ name: 'stand up', from: -1.3, to: 1.2, at: -1.2 }, { name: 'hold normal', from: 2, to: 5, at: 2 }] },
+  {
+    name: 'crouch', input: (t) => (between(t, 1.5, 5) ? { crouch: 1 } : {}),
+    moves: [{ name: 'down to crouch', from: 1.4, to: 2.7, at: 1.5 }, { name: 'hold crouch', from: 2.5, to: 5, at: 2.5 }, { name: 'up from crouch', from: 4.9, to: 6.4, at: 5 }],
+  },
+  {
+    name: 'compress', input: (t) => (between(t, 1.5, 5) ? { compress: 1 } : {}),
+    moves: [{ name: 'down to compress', from: 1.4, to: 2.7, at: 1.5 }, { name: 'hold compress', from: 2.5, to: 5, at: 2.5 }, { name: 'up from compress', from: 4.9, to: 6.4, at: 5 }],
+  },
+  ...(['left', 'right'] as const).map((way) => ({
+    name: `turn-${way}`,
+    input: (t: number) => ({ ...(between(t, 0.8, 2.5) ? { compress: 1 } : {}), ...(between(t, 1.5, 2.5) ? { steer: way === 'left' ? 1 : -1 } : {}) }),
+    moves: [{ name: `turn ${way}`, from: 1.4, to: 2.5, at: 1.5 }, { name: `let go together (${way})`, from: 2.4, to: 4, at: 2.5 }],
+  })),
+  {
+    name: 'pump', input: (t) => (t < 1 ? {} : { crouch: 1, ...((t - 1.5) % 0.8 < 0.4 && t >= 1.5 ? { compress: 1 } : {}) }),
+    moves: [{ name: 'pump', from: 1.5, to: 4.7, at: 1.5 }],
+  },
+  { name: 'near-fall', input: (t) => (between(t, 1.2, 2.2) ? { steer: 1 } : between(t, 2.2, 3.2) ? { steer: -1 } : {}), moves: [{ name: 'tall, stick across', from: 1.2, to: 4.5, at: 1.2 }] },
+  ...(['left', 'right'] as const).map((way) => ({
+    name: `snap-${way}`,
+    input: (t: number) => ({ ...(between(t, 1.5, 2.5) ? { snap: 1, steer: way === 'left' ? 1 : -1 } : {}) }),
+    moves: [{ name: `snap ${way}`, from: 1.4, to: 2.5, at: 1.5 }, { name: `out of the snap (${way})`, from: 2.4, to: 4, at: 2.5 }],
+  })),
+  // The twins: the same rider as another to the bit until its button, then the button isn't touched (`analyse.mjs`).
+  { name: 'crouch-on', input: (t) => (t >= 1.5 ? { crouch: 1 } : {}), moves: [] },
+  { name: 'compress-on', input: (t) => (t >= 1.5 ? { compress: 1 } : {}), moves: [] },
+  { name: 'compress-early', input: (t) => (t >= 0.8 ? { compress: 1 } : {}), moves: [] },
+  ...(['left', 'right'] as const).flatMap((way) => {
+    const steer = way === 'left' ? 1 : -1;
+    return [
+      { name: `turn-${way}-on`, input: (t: number) => ({ ...(t >= 0.8 ? { compress: 1 } : {}), ...(t >= 1.5 ? { steer } : {}) }), moves: [] },
+      { name: `turn-${way}-back`, input: (t: number) => ({ ...(t >= 0.8 ? { compress: 1 } : {}), ...(between(t, 1.5, 2.5) ? { steer } : {}) }), moves: [] },
+    ];
+  }),
+];
