@@ -30,6 +30,8 @@ export interface GameplaySettings {
   pocketReflex: 'practice' | 'always' | 'never';
   /** Regular (left foot forward) or Goofy (the stances spec); a change rides from the next ride. */
   stance: StanceName;
+  /** `?slowBoard=square` only: on a slow board the surfer stands square to the water, or as without the switch; a change rides from the next ride. */
+  slowBoard: boolean;
   /** Score each ride 0–10 on the WSL criteria (spec P9), off unless the player wants it. */
   scoreRides: boolean;
   /** Only offered while the dev tools are on. */
@@ -146,7 +148,7 @@ function copyBindings(bindings: Bindings): Bindings {
 
 export function defaultSettings(prefersReducedMotion = false): GameSettings {
   return {
-    gameplay: { units: 'metric', surfScale: 'face', defaultCamera: 'front', touchControls: 'auto', balanceMeter: 'practice', breathMeter: 'practice', pocketReflex: 'practice', stance: 'regular', scoreRides: false, showTelemetry: false, nameTags: true, stanceReadout: true },
+    gameplay: { units: 'metric', surfScale: 'face', defaultCamera: 'front', touchControls: 'auto', balanceMeter: 'practice', breathMeter: 'practice', pocketReflex: 'practice', stance: 'regular', slowBoard: true, scoreRides: false, showTelemetry: false, nameTags: true, stanceReadout: true },
     // The Medium preset's values (Graphics.PRESETS.medium; a test keeps the two equal).
     graphics: {
       preset: 'auto', ...PRESETS.medium, glow: false, glowAntialias: 2,
@@ -276,6 +278,7 @@ export function sanitizeSettings(raw: unknown, defaults: GameSettings): GameSett
       breathMeter: oneOf(gameplay.breathMeter, ['practice', 'always', 'never'] as const, defaults.gameplay.breathMeter),
       pocketReflex: oneOf(gameplay.pocketReflex, ['practice', 'always', 'never'] as const, defaults.gameplay.pocketReflex),
       stance: oneOf(gameplay.stance, ['regular', 'goofy'] as const, defaults.gameplay.stance),
+      slowBoard: flag(gameplay.slowBoard, defaults.gameplay.slowBoard),
       scoreRides: flag(gameplay.scoreRides, defaults.gameplay.scoreRides),
       showTelemetry: flag(gameplay.showTelemetry, defaults.gameplay.showTelemetry),
       nameTags: flag(gameplay.nameTags, defaults.gameplay.nameTags),

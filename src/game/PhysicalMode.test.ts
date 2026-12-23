@@ -3125,7 +3125,11 @@ describe('PhysicalMode', () => {
     mode.update(1 / 60);
     expect(local.runner.session!.rider.phase).toBe('push');
     mode.retry();
+    // The slow-board row goes with every request, as the stance does.
+    mode.slowBoard = false;
+    const sent = vi.spyOn(local, 'advance');
     mode.advance(1);
+    expect(sent.mock.lastCall![1]).toMatchObject({ retry: true, slowBoard: false });
     mode.update(1 / 60);
     expect(local.runner.session!.rider.phase).toBe('prone');
     expect(local.runner.status().ride!.resets).toBe(1);

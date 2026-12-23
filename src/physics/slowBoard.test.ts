@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { SurfZoneRunner } from '../wave/SurfZoneRunner';
+import { SurfZoneRunner, type RideRequest, type SurfZoneRunnerOptions } from '../wave/SurfZoneRunner';
 import type { SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { AttachedRider, type AttachedRiderOptions } from './AttachedRider';
 import { BoardBody } from './BoardBody';
@@ -391,5 +391,78 @@ describe('square to the water on a slow board (`?slowBoard=square`): the rider',
     const script = readFileSync(new URL('../../scripts/stability-ride.ts', import.meta.url), 'utf8');
     const keys = script.slice(script.indexOf('const RIDER_KEYS = ['));
     expect(keys.slice(0, keys.indexOf('] as const'))).toMatch(/'slowBoard'/);
+  });
+});
+
+/** The row in Settings > Gameplay: the switch in the address, and on or off from the next ride. */
+describe('square to the water on a slow board (`?slowBoard=square`): its row in the settings', () => {
+  const sea: SurfZoneConfig = {
+    spot: 'point', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 20, spreading: 24, tide: 0,
+    componentCount: 12, alongShore: 40, dx: 1, fineSpacing: 1, coarseSpacing: 4, spinUpPeriods: 1, rider: 'new', waterPicture: 'face',
+  };
+  const idle: RideRequest = { paddle: false, popUp: false, steer: 0, retry: false };
+  const runner = (config: SurfZoneConfig, options: SurfZoneRunnerOptions = {}) => new SurfZoneRunner(config, { rider: true, ...options }, 'warm');
+  const squares = (r: SurfZoneRunner): unknown => (r.session!.rider as Any).waterBalance?.squares;
+
+  it('gives the first ride what the row says, and a change only to the next ride', () => {
+    expect(squares(runner({ ...sea, slowBoard: 'square' }, { slowBoard: true }))).toBe(true);
+    const r = runner({ ...sea, slowBoard: 'square' }, { slowBoard: false });
+    expect(squares(r)).toBe(false);
+    r.advance(1, { ...idle, slowBoard: true });
+    expect(squares(r)).toBe(false);
+    r.advance(1, { ...idle, slowBoard: true, retry: true });
+    expect(squares(r)).toBe(true);
+    r.advance(1, { ...idle, slowBoard: false });
+    expect(squares(r)).toBe(true);
+    const { x, z } = r.session!.board.position;
+    r.advance(1, { ...idle, slowBoard: false, place: { x, z, heading: 0, speed: 0, phase: 'prone' } });
+    expect(squares(r)).toBe(false);
+    // Off the board: a fallen surfer climbs back on without a retry.
+    r.session!.separate();
+    r.advance(1, { ...idle, slowBoard: true });
+    expect(squares(r)).toBe(true);
+    // A request that says nothing of it (a report's, a film's) leaves it.
+    r.advance(1, { ...idle, retry: true });
+    expect(squares(r)).toBe(true);
+  });
+
+  it('turns nothing on without the switch, with another balance, or on the default rider', () => {
+    for (const [config, today] of [[sea, false], [{ ...sea, slowBoard: undefined }, false], [{ ...sea, slowBoard: 'square', waterPicture: 'plan' }, false], [{ ...sea, slowBoard: 'square', rider: undefined, waterPicture: undefined }, undefined]] as [SurfZoneConfig, unknown][]) {
+      const r = runner(config, { slowBoard: true });
+      expect(squares(r)).toBe(today);
+      r.advance(1, { ...idle, slowBoard: true, retry: true });
+      expect(squares(r)).toBe(today);
+    }
+  });
+
+  it('rides the switch alone with the row on, and no switch at all with it off, number for number', () => {
+    const turned = (options: RideSessionOptions, row?: boolean) => {
+      const session = new RideSession(options);
+      if (row !== undefined) session.rider.setSlowBoard(row);
+      return ride(options, 4.5, 6, TURNED(), 90, session).rows;
+    };
+    const [on, off] = [turned(ON), turned(HIS)];
+    expect(on).not.toEqual(off);
+    expect(turned(ON, true)).toEqual(on);
+    expect(turned(ON, false)).toEqual(off);
+    expect(turned(HIS, true)).toEqual(off);
+  });
+
+  it('does the same through the runner, on a ride that slows after a turn', () => {
+    const film = (config: SurfZoneConfig, options: SurfZoneRunnerOptions, asked?: boolean) => {
+      const r = runner({ ...HIS, ...config, significantHeight: 0.02 } as SurfZoneConfig, options);
+      const row = asked === undefined ? {} : { slowBoard: asked };
+      r.advance(1, { ...idle, ...row, place: { x: r.focus.x, z: r.focus.z - 20, heading: 0, speed: 5, phase: 'standing' } });
+      return Array.from({ length: 120 }, (_, n) => {
+        r.advance(1, { ...idle, ...row, steer: n < 6 ? 0.3 : 0 });
+        const { board, rider } = r.session!;
+        return [rider.attached ? 1 : 0, ...board.position.toArray(), ...board.orientation.toArray(), ...board.velocity.toArray(), ...board.angularVelocity.toArray(), ...rider.position.toArray(), ...rider.velocity.toArray(), rider.bank.angle, rider.bank.rate];
+      });
+    };
+    const [on, off] = [film({ ...sea, slowBoard: 'square' }, {}), film(sea, {})];
+    expect(on).not.toEqual(off);
+    expect(film({ ...sea, slowBoard: 'square' }, { slowBoard: true }, true)).toEqual(on);
+    expect(film({ ...sea, slowBoard: 'square' }, { slowBoard: false }, false)).toEqual(off);
+    expect(film(sea, { slowBoard: true }, true)).toEqual(off);
   });
 });

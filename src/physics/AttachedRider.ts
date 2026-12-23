@@ -3303,6 +3303,8 @@ export class AttachedRider {
   readonly predictor: PredictiveController;
   /** `waterPicture`: the same controller as `predictor`, told before each tick whether a stance is held, and Snap; undefined by default. */
   private readonly waterBalance?: WaterPictureController;
+  /** The ride was built with `slowBoard: 'square'` and the balance that can do it: only then can `setSlowBoard` turn it on. */
+  private readonly slowBoardBuilt: boolean = false;
   /** A step has ended since the balance last started afresh, so that `contact` is this ride's own. */
   private pressedSince = false;
   private readonly leanPace: number;
@@ -3846,7 +3848,8 @@ export class AttachedRider {
       }
       this.waterBalance = new WaterPictureController(weights, options.balance?.turn ?? 'tan', options.waterPicture, this.legDampShare);
       this.waterBalance.presses = this.press !== undefined;
-      this.waterBalance.squares = options.slowBoard === 'square' && options.waterPicture === 'face';
+      this.slowBoardBuilt = options.slowBoard === 'square' && options.waterPicture === 'face';
+      this.waterBalance.squares = this.slowBoardBuilt;
     }
     this.predictor = this.waterBalance ? this.waterBalance
       : calm ? new PredictiveController(weights, options.balance?.turn ?? 'tan', turnWeights, tuning, entry, this.turnFirstMode, slipAim, calm)
@@ -6544,6 +6547,11 @@ export class AttachedRider {
     tb.active = 0;
     tb.torque = 0;
     tb.coupled = false;
+  }
+
+  /** The slow-board row in the settings: `slowBoard: 'square'` on, or today's balance. To be called between rides; nothing on a ride built without it. */
+  setSlowBoard(on: boolean): void {
+    if (this.slowBoardBuilt) this.waterBalance!.squares = on;
   }
 
   /** The new surfer's balance by prediction (step 3.2e): nothing sensed, nothing sent, the clock to tick at once. */

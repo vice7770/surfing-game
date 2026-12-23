@@ -45,6 +45,16 @@ describe('settingsModel', () => {
     expect(applyRow(defaultSettings(), 'stance', 'goofy')).toEqual({ tab: 'gameplay', patch: { stance: 'goofy' } });
   });
 
+  // `?slowBoard=square`: the slow-board cure on or off between two rides, for whoever has the switch in the address.
+  it('offers the slow-board cure under the stance only with its switch, on by default', () => {
+    expect(settingsModel('gameplay', defaultSettings(), context).some((r) => r.id === 'slowBoard')).toBe(false);
+    const rows = settingsModel('gameplay', defaultSettings(), { ...context, slowBoard: true });
+    const index = rows.findIndex((r) => r.id === 'slowBoard');
+    expect(rows[index - 1].id).toBe('stance');
+    expect(rows[index]).toMatchObject({ kind: 'toggle', label: 'Stand square on a slow board', value: true });
+    expect(applyRow(defaultSettings(), 'slowBoard', false)).toEqual({ tab: 'gameplay', patch: { slowBoard: false } });
+  });
+
   // P9: a WSL-style score, only if the player wants it.
   it('offers scoring rides, off by default', () => {
     const row = settingsModel('gameplay', defaultSettings(), context).find((r) => r.id === 'scoreRides');

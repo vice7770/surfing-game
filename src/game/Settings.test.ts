@@ -213,6 +213,15 @@ describe('SettingsStore', () => {
     expect(odd.value.gameplay.stance).toBe('regular');
   });
 
+  // `?slowBoard=square`: its row in Settings > Gameplay, on by default and for a save from before it.
+  it('keeps the slow-board cure on by default, and reads a saved choice back', () => {
+    expect(defaultSettings().gameplay.slowBoard).toBe(true);
+    const saved = (gameplay: object) => new SettingsStore(memory({ [SETTINGS_KEY]: JSON.stringify({ gameplay }) })).value.gameplay.slowBoard;
+    expect(saved({ slowBoard: false })).toBe(false);
+    expect(saved({ units: 'imperial' })).toBe(true);
+    expect(saved({ slowBoard: 'off' })).toBe(true);
+  });
+
   it('starts from the defaults with nothing stored, or with something that is not JSON', () => {
     expect(new SettingsStore(memory()).value).toEqual(defaultSettings());
     expect(new SettingsStore(memory({ [SETTINGS_KEY]: '{oops' })).value).toEqual(defaultSettings());

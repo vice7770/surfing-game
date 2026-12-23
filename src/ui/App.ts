@@ -58,7 +58,7 @@ import { createBeachScreen } from './BeachScreen';
 import { createSurferCard } from './SurferCard';
 import { SurferPreview } from '../scene/character/SurferPreview';
 import { oncePerFlight } from './oncePerFlight';
-import { backFootSwitch, webGpuAvailable } from '../game/PhysicalMode';
+import { backFootSwitch, slowBoardSwitch, webGpuAvailable } from '../game/PhysicalMode';
 import { onlineUrl } from '../net/NetClient';
 import { OnlineController, type OnlineIntent } from '../net/OnlineController';
 import type { OnlinePhase } from '../game/OnlinePlay';
@@ -315,12 +315,13 @@ export class App {
   /** What the performance log's rows cannot say: the build, the switches, the window and the graphics settings. */
   private perfNote(): string {
     const canvas = document.querySelector('canvas');
-    const { graphics } = this.settings.value;
+    const { graphics, gameplay } = this.settings.value;
     return [
       `version ${packageJson.version}`, `switches ${window.location.search || '(none)'}`,
       `window ${window.innerWidth}×${window.innerHeight} at ×${window.devicePixelRatio}`,
       `canvas ${canvas?.width ?? 0}×${canvas?.height ?? 0}`,
       `graphics ${JSON.stringify(graphics)}`,
+      ...(slowBoardSwitch().slowBoard ? [`slow board ${gameplay.slowBoard ? 'on' : 'off'}`] : []),
     ].join(' · ');
   }
 
@@ -565,7 +566,7 @@ export class App {
     if (id === 'settings') {
       const screen = createSettingsScreen({
         store: this.settings,
-        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, frontPump: ['on', 'legs'].includes(devParam('frontPump')?.trim().toLowerCase() ?? ''), backFoot: backFootSwitch().backFoot !== undefined }),
+        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, frontPump: ['on', 'legs'].includes(devParam('frontPump')?.trim().toLowerCase() ?? ''), backFoot: backFootSwitch().backFoot !== undefined, slowBoard: slowBoardSwitch().slowBoard !== undefined }),
         onSteamConnect: () => void this.steam?.request(),
         ...(this.steam ? { external: (listener: () => void) => this.steam!.onChange(listener) } : {}),
         onBack: () => this.back(),
