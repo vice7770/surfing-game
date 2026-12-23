@@ -1,4 +1,4 @@
-import { DataTexture, FloatType, InstancedBufferGeometry, Mesh, MeshStandardMaterial, NearestFilter, RGBAFormat, Uint16BufferAttribute, Vector4, type Texture } from 'three';
+import { CustomBlending, DataTexture, FloatType, InstancedBufferGeometry, Mesh, MeshStandardMaterial, NearestFilter, OneFactor, RGBAFormat, Uint16BufferAttribute, Vector4, ZeroFactor, type Texture } from 'three';
 import { waterHeightPars } from '../WaterSurface';
 import { hazeLandKey, hazeLandRoute, onHazeLandChange, VIEW_TOWARD, withHazeLand } from '../water/hazeLand';
 import { horizonHazeUniforms } from '../water/horizonHaze';
@@ -383,7 +383,12 @@ export class FoamPieces {
     geometry.setIndex(new Uint16BufferAttribute(Array.from({ length: BATCH }, (_, n) => [0, 1, 2, 0, 2, 3].map((k) => 4 * n + k)).flat(), 1));
     geometry.instanceCount = 0;
     const screen = new Vector4(0, 0, 1280, 720);
-    const material = new MeshStandardMaterial({ color: '#ffffff', roughness: 1, metalness: 0, alphaToCoverage: true });
+    // Its alpha is how much of a pixel a piece covers. The picture keeps its own, or the page behind the canvas would shine
+    // through every torn edge (a picture saved from the canvas doesn't show that).
+    const material = new MeshStandardMaterial({
+      color: '#ffffff', roughness: 1, metalness: 0, alphaToCoverage: true,
+      blending: CustomBlending, blendSrc: OneFactor, blendDst: ZeroFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor,
+    });
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, uniforms, pile.uniforms, this.inputs, { fpSheetA: { value: asset.a }, fpSheetB: { value: asset.b }, fpScreen: { value: screen } });
       shader.vertexShader = shader.vertexShader

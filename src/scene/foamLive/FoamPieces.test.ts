@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { DataTexture, FloatType, RGBAFormat, ShaderLib, Texture, Vector2, Vector4 } from 'three';
+import { CustomBlending, DataTexture, FloatType, OneFactor, RGBAFormat, ShaderLib, Texture, Vector2, Vector4, ZeroFactor } from 'three';
 import { describe, expect, it } from 'vitest';
 import { FoamPieces, PIECES_LOOK } from './FoamPieces';
 import { FoamMotion } from './foamMotion';
@@ -83,6 +83,13 @@ describe('the drawing of single pieces', () => {
     expect(shader.uniforms.foamPlace.value).not.toBe(before);
     for (const [name, uniform] of Object.entries(motion.pile.uniforms)) expect(shader.uniforms[name]).toBe(uniform);
     motion.dispose();
+  });
+
+  it('leaves the picture\'s own alpha alone, so that the page behind the canvas does not shine through torn edges', () => {
+    const { material } = make(motionOf()).pieces.mesh;
+    expect(material.alphaToCoverage).toBe(true);
+    expect([material.blending, material.blendSrc, material.blendDst]).toEqual([CustomBlending, OneFactor, ZeroFactor]);
+    expect([material.blendSrcAlpha, material.blendDstAlpha]).toEqual([ZeroFactor, OneFactor]);
   });
 
   it('reads one size of the pile\'s cells more and more softly toward its end, so that no shade runs over the front', () => {
