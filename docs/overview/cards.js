@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T20:36:44+01:00',
+  updated: '2026-12-23T20:40:21+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -64,8 +64,8 @@ window.LINEUP = {
       ] },
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'The new foam cost about three times too much of the graphics card, most of it for moving the pieces. The first three savings are in. In a first rough test, moving them takes about a third less close to the wave. More savings are being built.',
-      next: 'Measure again on a screen like yours. Then finer pieces close to the camera, and your word on putting it in your game. After that the splash from the board.',
+      now: 'Tonight\u2019s speed test: the foam costs 3.8 ms more a picture, half of what it did this afternoon. It may cost 2. The next saving is already found and works in a first test. With it the foam should come to about 1.8 ms. The game held 60 pictures a second all the time.',
+      next: 'Check that the picture stays the same with that saving, then measure on a screen like yours. Then the white scraps over the falling edge, finer pieces close to the camera, and your word on putting it in your game. After that the splash from the board.',
       crew: [
         { does: 'Makes the movement of the pieces cheaper', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Makes the drawing of the pieces cheaper', model: 'Opus 5.6', effort: 'xhigh' },
