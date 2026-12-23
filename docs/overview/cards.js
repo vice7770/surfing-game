@@ -3,14 +3,14 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T19:53:07+01:00',
+  updated: '2026-12-23T19:54:48+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'A mistake in our own test turned up: just before the top it told the surfer the wall was flat, and that threw the surfer off. So throwing the shoulders into the turn is not ruled out after all. The test is being repaired. What still holds: the board can stand up and come round, and today\u2019s surfer never gets that far (0 of 4,440 rides).',
-      next: 'The best climbs are ridden in the game\u2019s physics with the repaired test. On paper our surfer can do it in 158 of 169 climbs, if the surfer sees the wall about 0.6 s ahead. The rides give the real answer.',
+      now: 'First success: with the test repaired, the surfer stood the board up to 74\u00b0 on the steep wall under their own power. Then they went out over the top instead of turning back down. It is one ride, on our test wave, by a surfer who sees the wall 0.7 s ahead. In your game the surfer does not see it at all.',
+      next: 'The same climb again, closer to the wall and with less warning, until one ride also comes down the front and stays up. You get pictures of that ride.',
       crew: [
         { does: 'Looks for the best climb our surfer\u2019s body allows', model: 'Opus 5.6', effort: 'max' },
       ] },
