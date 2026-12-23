@@ -145,6 +145,23 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
     expect(high).toBeLessThanOrEqual(0.02);
   });
 
+  it('draws a slow board and a fast straight one soft, with no steeper light than the ripples have', () => {
+    const { slope, line, shade, blend } = GROOVE_LOOK.soft;
+    expect(slope).toBeLessThanOrEqual(0.2);
+    expect(line).toBe(0);
+    expect(shade).toBeLessThanOrEqual(0.5);
+    expect(blend + 0.06).toBeGreaterThanOrEqual(0.15);
+    /** `speed` m/s straight on, wobbling 1 cm to each side, cut `deep` m. */
+    const straight = (speed: number, deep: number) => {
+      const packed: number[] = [];
+      for (let k = 0; k <= 22; k += 1) packed.push(0.01 * Math.sin(k), (-speed * k) / 24, Math.sin(0.01 * Math.cos(k)), 1, deep, deep / 2, 0.4, 0, 0, 0, 1, k === 0 ? -1 : k / 24);
+      const groove = new BoardGrooveView(buildBoardShape());
+      groove.update(packed, 23, 10, 0, { x: 0, z: 0 }, [0, 0.4, 0, 0, 0, 0, 1, 1]);
+      return Math.max(...groove.hard);
+    };
+    expect(straight(12, 0.07)).toBe(0);
+    expect(straight(5, 0.26)).toBe(0);
+  });
 
   it('leaves no foam behind a fast straight board, whose cut is 7 cm at most', () => {
     expect(GROOVE_LOOK.white.cut.from).toBeGreaterThan(0.07);
@@ -199,6 +216,8 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
     }
     expect(groove.speed).toBeCloseTo(8, 0);
     expect(grooveUniforms.grooveWhite.value).toBe(1);
+    // A hard turn all along, as the owner accepted it.
+    for (let i = 0; i < 20; i += 1) expect(groove.hard[i]).toBe(1);
     // Wider toward the old end, as the groove's edges move out.
     expect(grooveEdge.value[12] * half).toBeGreaterThan(grooveEdge.value[5] * half);
     water.dispose();
