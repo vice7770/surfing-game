@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { Vector4 } from 'three';
+import { Vector2, Vector4 } from 'three';
 import {
   FOAM_PILE_CELL, FOAM_PILE_CELLS, FOAM_PILE_LEVELS, FOAM_ROW_MIDDLE, FOAM_ROW_TALL, foamPilePars, foamRow, foamRowsPars, foamWaterPars, pileCorners,
 } from './foamFill';
+import { FOAM_LAWS } from '../../wave/foamEngine/foamBirths';
+import { FOAM_FORCES, FoamMotion } from './foamMotion';
 import { FOAM_LIFE, FOAM_LIVE_PLACES, FOAM_THROWN_PLACES, foamLife, ringAfter } from './foamState';
 import { FOAM_WAVES, FoamWave, FoamWaveFront, foamAsked } from '../../dev/foamLiveWave';
 
@@ -109,5 +111,21 @@ describe('the made-up wave', () => {
     expect([data.width, data.height]).toEqual([4, 12]);
     expect(data.data[1]).toBeCloseTo(2 * wave.pace, 4);
     expect(data.data[8]).toBeCloseTo(front.asked.mass, 6);
+  });
+});
+
+describe('the slope', () => {
+  it('is one number: whoever sets the motion\'s sets the law\'s, and the other way round', () => {
+    const sea = { waterSurface: { value: null }, waterFlow: { value: null }, waterGrid: { value: new Vector4() }, waterGridSize: { value: new Vector2(2, 2) } };
+    const motion = new FoamMotion(sea, { foamFront: { value: null }, foamFrontRows: { value: 0 } }), law = FOAM_LAWS as { slope: number }, was = law.slope;
+    try {
+      motion.forces.slope = 0.15;
+      expect(law.slope).toBe(0.15);
+      law.slope = 0.2;
+      expect(motion.forces.slope).toBe(0.2);
+      expect(FOAM_FORCES.slope).toBe(0.2);
+    } finally {
+      law.slope = was;
+    }
   });
 });

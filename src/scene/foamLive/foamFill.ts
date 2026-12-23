@@ -3,9 +3,10 @@ import { waterFoldPars } from '../water/waterFold';
 import { FOAM_FAR_PLACES, FOAM_LIVE_HEIGHT, FOAM_LIVE_PLACES, FOAM_LIVE_WIDTH, FoamPass, foamPiecePars, foamTarget, type FoamState } from './foamState';
 
 /**
- * The pile (contract 3.4): how much loose foam lies in each small place over the water, in four layers of height. Three
+ * The pile (contract 3.4): how much loose foam lies in each small place over the water, in four layers of height. Four
  * things are worked out for it on the card each step:
  *
+ * - **the face**: how each row's mass lies along the wave's own face, from the crest down;
  * - **the map**: every row of `foamFront` (3.2) drawn as a strip across its front, so that a place knows how far ahead of
  *   the crest it lies, how long and deep the mass there should be, its pace and its eddies;
  * - **the rows**: the pieces counted into eight rows of height a cell, with their speed; and from that the push out of what is too full;
@@ -184,12 +185,98 @@ vec4 foamRowsRead( sampler2D sheet, int level, vec2 cell, float row ) {
 }
 `;
 
+/** Places along the face a row's profile is worked out at, from the crest to `FACE_REACH` lengths of its mass. */
+const FACE_STEPS = 16;
+const FACE_REACH = 1.6;
+
+/**
+ * GLSL: how the mass lies along the wave's own face (docs/research/foam-engine/START.md, 4): a place \`s\` metres from the crest down
+ * the face lies less far ahead of it on the ground. x: how far ahead that is, m. y: how much deeper than in the mean the foam is
+ * there, straight up. z: the cosine of the face's angle. w: the mass's length along the face. \`long_\`: the row's own length.
+ */
+export const foamFacePars = /* glsl */ `
+uniform sampler2D foamFace;
+vec4 foamFaceAt( int row, float s, float long_ ) {
+  float u = s / ( ${FACE_REACH} * long_ ) * ${FACE_STEPS - 1}.0;
+  if ( u <= 0.0 ) return vec4( s, texelFetch( foamFace, ivec2( 0, row ), 0 ).yzw );
+  int k = min( int( u ), ${FACE_STEPS - 2} );
+  vec4 a = texelFetch( foamFace, ivec2( k, row ), 0 ), b = texelFetch( foamFace, ivec2( k + 1, row ), 0 );
+  return vec4( b.x + max( 0.0, s - ${FACE_REACH} * long_ ), b.yzw ) + min( 0.0, u - float( k + 1 ) ) * ( b - a );
+}
+/** The way down the face to a place that lies \`ahead\` m before the crest on the ground. */
+float foamFaceAlong( int row, float ahead, float long_ ) {
+  if ( ahead <= 0.0 ) return ahead;
+  float one = ${FACE_REACH} * long_ / ${FACE_STEPS - 1}.0, from = 0.0;
+  for ( int k = 1; k < ${FACE_STEPS}; k ++ ) {
+    float to = texelFetch( foamFace, ivec2( k, row ), 0 ).x;
+    if ( ahead < to ) return ( float( k - 1 ) + ( ahead - from ) / max( 1e-4, to - from ) ) * one;
+    from = to;
+  }
+  return ${FACE_REACH} * long_ + ahead - from;
+}
+`;
+
+const FACE_FRAGMENT = /* glsl */ `
+uniform sampler2D foamFront;
+uniform int foamFrontRows;
+/** 1: along the face. 0: laid level ahead of the crest. */
+uniform float along;
+${foamWaterPars}
+out vec4 face;
+void main() {
+  int row = int( gl_FragCoord.y ), mine = int( gl_FragCoord.x );
+  face = vec4( 0.0 );
+  if ( row >= foamFrontRows ) return;
+  vec4 crest = texelFetch( foamFront, ivec2( 0, row ), 0 );
+  float high = texelFetch( foamFront, ivec2( 1, row ), 0 ).z;
+  float long_ = texelFetch( foamFront, ivec2( 2, row ), 0 ).y;
+  float since = texelFetch( foamFront, ivec2( 3, row ), 0 ).y;
+  if ( long_ <= 0.0 ) return;
+  float one = ${FACE_REACH} * long_ / ${FACE_STEPS - 1}.0;
+  // Foam that starts at the crest can't be further down than it can have fallen since the crest broke. A lip lands after about 0.6 of the root of the height.
+  float broke = since < 0.0 ? 100.0 : since + 0.6 * sqrt( high );
+  float deepest = 0.2 * high + 4.905 * broke * broke;
+  float ahead[ ${FACE_STEPS} ], steep[ ${FACE_STEPS} ];
+  float x = 0.0, top_ = 0.0, was = 0.0, reach = long_;
+  for ( int k = 0; k < ${FACE_STEPS}; k ++ ) {
+    vec2 slope;
+    float y = foamWaterAt( crest.xy + crest.zw * x, slope ).x;
+    float falls = max( 0.0, - dot( slope, crest.zw ) ) * along;
+    if ( k == 0 ) top_ = y;
+    float drop = top_ - y;
+    if ( along > 0.5 && drop > deepest && was <= deepest ) reach = min( reach, max( 0.3, ( float( k ) - ( drop - deepest ) / max( 1e-4, drop - was ) ) * one ) );
+    was = max( was, drop );
+    ahead[ k ] = x;
+    steep[ k ] = falls;
+    // Half a step with this slope, the other half with the one found there.
+    float half_ = 0.5 * one / sqrt( 1.0 + falls * falls );
+    foamWaterAt( crest.xy + crest.zw * ( x + half_ ), slope );
+    falls = max( 0.0, - dot( slope, crest.zw ) ) * along;
+    x += one / sqrt( 1.0 + falls * falls );
+  }
+  // Thin where the face is steep, thick where it is flat, the same foam in all.
+  float even = 0.0, leans = 0.0, own = 1.0;
+  for ( int k = 0; k < ${FACE_STEPS}; k ++ ) {
+    float s = float( k ) * one / reach;
+    float lens = s < 1.0 ? pow( 1.0 - s, 0.75 ) : 0.0;
+    float thick = along > 0.5 ? 1.0 / max( 0.3, steep[ k ] / sqrt( 1.0 + steep[ k ] * steep[ k ] ) ) : 1.0;
+    if ( k == 0 ) lens *= 0.5;
+    even += lens;
+    leans += lens * thick;
+    if ( k == mine ) own = thick;
+  }
+  float cosine = 1.0 / sqrt( 1.0 + steep[ mine ] * steep[ mine ] );
+  face = vec4( ahead[ mine ], own * even / leans / cosine, cosine, reach );
+}
+`;
+
 const MAP_VERTEX = /* glsl */ `
 uniform sampler2D foamFront;
 ${LEVELS}
 flat out vec4 mass;
 flat out vec4 runs;
 flat out vec2 tile;
+flat out int line;
 out vec2 at;
 out vec2 strip;
 void main() {
@@ -197,7 +284,7 @@ void main() {
   int quad = gl_VertexID / 6;
   int corner = gl_VertexID - 6 * quad;
   int level = quad & ${FOAM_PILE_LEVELS - 1};
-  int row = quad / ${FOAM_PILE_LEVELS};
+  int row = line = quad / ${FOAM_PILE_LEVELS};
   vec4 crest = texelFetch( foamFront, ivec2( 0, row ), 0 );
   vec4 wave = texelFetch( foamFront, ivec2( 1, row ), 0 );
   mass = texelFetch( foamFront, ivec2( 2, row ), 0 );
@@ -222,17 +309,21 @@ const MAP_FRAGMENT = /* glsl */ `
 flat in vec4 mass;
 flat in vec4 runs;
 flat in vec2 tile;
+flat in int line;
 in vec2 at;
 in vec2 strip;
 layout( location = 0 ) out vec4 place;
 layout( location = 1 ) out vec4 going;
+${foamFacePars}
 void main() {
   if ( any( lessThan( at, vec2( 0.0 ) ) ) || any( greaterThan( at, vec2( ${N} ) ) ) ) discard;
   // Neighbouring rows share a place between them; of two fronts the nearer one counts more.
   float s = strip.y / mass.y;
   float w = max( 0.0, 1.0 - abs( strip.x ) ) / ( 1.0 + s * s );
   w *= clamp( strip.y + mass.y + 1.0, 0.0, 1.0 ) * clamp( 1.6 * mass.y + 1.0 - strip.y, 0.0, 1.0 );
-  place = vec4( strip.y, mass.z, mass.y, 1.0 ) * w;
+  float down = foamFaceAlong( line, strip.y, mass.y );
+  vec4 lies = foamFaceAt( line, down, mass.y );
+  place = vec4( down, mass.z * mass.y / max( 0.1, lies.w ) * lies.y, lies.w, 1.0 ) * w;
   going = runs * w;
 }
 `;
@@ -475,8 +566,9 @@ export const FOAM_ROW_TALL: readonly number[] = ROW_TALL;
 export class FoamPile {
   private water?: WebGLRenderTarget;
   private waterWas?: WebGLRenderTarget;
-  private readonly passes: Record<'water' | 'map' | 'count' | 'pile' | 'smooth' | 'push', FoamPass>;
+  private readonly passes: Record<'water' | 'face' | 'map' | 'count' | 'pile' | 'smooth' | 'push', FoamPass>;
   private readonly map = foamTarget(2 * FOAM_PILE_CELLS, 2 * FOAM_PILE_CELLS, 2, HalfFloatType, LinearFilter);
+  private readonly face = foamTarget(FACE_STEPS, FOAM_FRONT_ROWS, 1);
   private readonly rows = foamTarget(FOAM_PILE_LEVELS * FOAM_PILE_CELLS, ROWS * FOAM_PILE_CELLS, 1, HalfFloatType, LinearFilter);
   private readonly push = foamTarget(FOAM_PILE_LEVELS * FOAM_PILE_CELLS, ROWS * FOAM_PILE_CELLS, 1, HalfFloatType, LinearFilter);
   private readonly raw = foamTarget(2 * FOAM_PILE_CELLS, 2 * FOAM_PILE_CELLS, 2, HalfFloatType);
@@ -487,7 +579,9 @@ export class FoamPile {
   /** What `foamWaterPars` needs. */
   readonly waterUniforms: { foamWater: IUniform<Texture | null>; foamWaterLag: IUniform<number>; waterGrid: IUniform<Vector4>; waterGridSize: IUniform<Vector2> };
   /** The motion's own: the rows with their speeds, the push, and where each place's front runs and how its eddies are. */
-  readonly inner: Record<'foamRows' | 'foamPush' | 'foamGoing', IUniform<Texture>>;
+  readonly inner: Record<'foamRows' | 'foamPush' | 'foamGoing' | 'foamFace', IUniform<Texture>>;
+  /** 1: a front lies along the wave's face, thin where that is steep. 0: laid level. */
+  readonly along: IUniform<number> = { value: 1 };
   /** Push and hold, m2/s2, the most they give, m/s2, and what counts as full (see `PUSH_FRAGMENT`). */
   readonly stiff = new Vector4(40, 3, 30, 0.6);
   /** The side of the smallest cell, m; the grid reaches 512 of them each way. */
@@ -496,15 +590,16 @@ export class FoamPile {
   constructor(state: FoamState, private readonly sea: FoamWaterUniforms, private readonly front: FoamFrontUniforms) {
     this.uniforms = { foamPile: { value: this.pile.textures[0] }, foamMap: { value: this.map.textures[0] }, foamHeap: { value: this.pile.textures[1] }, foamPileFrom: { value: this.from } };
     this.waterUniforms = { foamWater: { value: null }, foamWaterLag: { value: 0 }, waterGrid: sea.waterGrid, waterGridSize: sea.waterGridSize };
-    this.inner = { foamRows: { value: this.rows.texture }, foamPush: { value: this.push.texture }, foamGoing: { value: this.map.textures[1] } };
+    this.inner = { foamRows: { value: this.rows.texture }, foamPush: { value: this.push.texture }, foamGoing: { value: this.map.textures[1] }, foamFace: { value: this.face.texture } };
     const { foamMap, foamPileFrom } = this.uniforms;
-    const { foamRows } = this.inner;
+    const { foamRows, foamFace } = this.inner;
     const points = (vertex: string) => ({ vertex, blending: AdditiveBlending });
     this.passes = {
       water: new FoamPass({
         waterSurface: sea.waterSurface, waterFlow: sea.waterFlow, waterGrid: sea.waterGrid, waterGridSize: sea.waterGridSize, was: { value: null }, before: { value: new Vector4() },
       }, WATER_FRAGMENT),
-      map: new FoamPass({ foamFront: front.foamFront, foamPileFrom }, MAP_FRAGMENT, { ...points(MAP_VERTEX), triangles: true }),
+      face: new FoamPass({ ...this.waterUniforms, foamFront: front.foamFront, foamFrontRows: front.foamFrontRows, along: this.along }, FACE_FRAGMENT),
+      map: new FoamPass({ foamFront: front.foamFront, foamPileFrom, foamFace }, MAP_FRAGMENT, { ...points(MAP_VERTEX), triangles: true }),
       count: new FoamPass({ ...state.uniforms, ...this.waterUniforms, foamMap, foamPileFrom }, COUNT_FRAGMENT, points(COUNT_VERTEX.replace('float foamLayerOf( vec4 map );', LAYER_OF))),
       pile: new FoamPass({ foamRows, foamMap, foamPileFrom }, PILE_FRAGMENT),
       smooth: new FoamPass({ raw: { value: this.raw.textures[0] }, rawHeap: { value: this.raw.textures[1] }, foamPileFrom }, SMOOTH_FRAGMENT),
@@ -540,6 +635,7 @@ export class FoamPile {
   count(renderer: WebGLRenderer, x: number, z: number, places = FOAM_LIVE_PLACES): void {
     pileCorners(x, z, this.from, this.cell);
     const { passes } = this;
+    passes.face.draw(renderer, this.face);
     passes.map.draw(renderer, this.map, { points: 6 * FOAM_PILE_LEVELS * Math.min(FOAM_FRONT_ROWS, this.front.foamFrontRows.value), clear: true });
     passes.count.draw(renderer, this.rows, { points: 4 * places, clear: true });
     passes.pile.draw(renderer, this.raw);
@@ -549,11 +645,11 @@ export class FoamPile {
 
   /** The passes and their targets by name (the measuring page times them). */
   get parts(): { passes: Record<string, FoamPass>; targets: Record<string, WebGLRenderTarget | undefined> } {
-    return { passes: this.passes, targets: { water: this.water, map: this.map, count: this.rows, pile: this.raw, smooth: this.pile, push: this.push } };
+    return { passes: this.passes, targets: { water: this.water, face: this.face, map: this.map, count: this.rows, pile: this.raw, smooth: this.pile, push: this.push } };
   }
 
   dispose(): void {
-    for (const target of [this.water, this.waterWas, this.map, this.rows, this.push, this.raw, this.pile]) target?.dispose();
+    for (const target of [this.water, this.waterWas, this.face, this.map, this.rows, this.push, this.raw, this.pile]) target?.dispose();
     for (const pass of Object.values(this.passes)) pass.dispose();
   }
 }

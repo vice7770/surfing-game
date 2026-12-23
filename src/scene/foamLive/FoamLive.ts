@@ -51,7 +51,6 @@ export class FoamLive {
     this.front = new DataTexture(this.births.front.subarray(0, first * FOAM_FRONT_STRIDE), FOAM_FRONT_STRIDE / 4, first, RGBAFormat, FloatType);
     this.front.minFilter = this.front.magFilter = NearestFilter;
     this.motion = new FoamMotion(water.materialUniforms as unknown as FoamWaterUniforms, { foamFront: { value: this.front }, foamFrontRows: this.rows });
-    this.motion.forces.slope = FOAM_LAWS.slope;
     this.pieces = FoamPieces.of(asset, water.materialUniforms, this.motion);
   }
 
