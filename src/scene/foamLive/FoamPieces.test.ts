@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
-import { CustomBlending, DataTexture, FloatType, OneFactor, RGBAFormat, ShaderLib, Texture, Vector2, Vector4, ZeroFactor, type Mesh, type RawShaderMaterial, type Scene, type WebGLRenderer } from 'three';
+import { CustomBlending, DataTexture, FloatType, OneFactor, PerspectiveCamera, RGBAFormat, ShaderLib, Texture, Vector2, Vector4, ZeroFactor, type Mesh, type RawShaderMaterial, type Scene, type WebGLRenderer } from 'three';
 import { describe, expect, it } from 'vitest';
 import { FoamPieces, PIECES_LOOK } from './FoamPieces';
+import { EARLY_DEPTH } from './earlyDepth';
 import { FoamMotion } from './foamMotion';
 import { FOAM_FAR_PLACES, FOAM_LIVE_PLACES } from './foamState';
 import { PIECE_KIND, kindCells, readPieces, type PiecesInfo } from './piecesAsset';
@@ -174,6 +175,22 @@ describe('the drawing of single pieces', () => {
     expect(more).toBeGreaterThan(1.4 * PIECES_LOOK.spray.most * far);
     expect(times).toBeGreaterThan(far + Math.sqrt(PIECES_LOOK.long[1]) + 1 - PIECES_LOOK.stands);
     expect(more).toBeGreaterThanOrEqual(0.3);
+  });
+
+  it('stands each square where its relief comes nearest to the eye, so that hidden pieces can be thrown away unworked', () => {
+    const { pieces, shader } = make();
+    expect(shader.fragmentShader).not.toContain(EARLY_DEPTH);
+    const can = { uniforms: {}, vertexShader: ShaderLib.standard.vertexShader, fragmentShader: ShaderLib.standard.fragmentShader };
+    pieces.mesh.material.onBeforeCompile(can as never, { getContext: () => ({ getExtension: () => ({}), shaderSource: () => {} }) } as never);
+    expect(can.fragmentShader).toContain(EARLY_DEPTH);
+    expect(can.vertexShader).toContain('gl_Position.z = - ( projectionMatrix[ 2 ][ 2 ] + projectionMatrix[ 3 ][ 2 ] / ( mvPosition.z + 1.01 * vFpCell.w ) ) * gl_Position.w;');
+    expect(can.fragmentShader).toContain('float fpZ = vFpLight.z + ( 2.0 * fpB.a - 1.0 ) * vFpCell.w;');
+    // The same sums here: what the shader writes is never nearer than where the square stands.
+    const { projectionMatrix: { elements: P } } = new PerspectiveCamera(45, 16 / 9, 0.1, 4000);
+    const depth = (z: number) => 0.5 - 0.5 * (P[10] + P[14] / z);
+    for (const away of [0.4, 1, 8, 60, 400]) for (const relief of [0, 0.001, 0.02, 0.026 * away]) for (const b of [0, 0.5, 1]) {
+      expect(Math.fround(depth(-away + (2 * b - 1) * relief))).toBeGreaterThanOrEqual(Math.fround(depth(-away + 1.01 * relief)));
+    }
   });
 
   it('leaves room in the sixteen textures a program may read', () => {

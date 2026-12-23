@@ -3,6 +3,7 @@ import { waterHeightPars } from '../WaterSurface';
 import { hazeLandKey, hazeLandRoute, onHazeLandChange, VIEW_TOWARD, withHazeLand } from '../water/hazeLand';
 import { horizonHazeUniforms } from '../water/horizonHaze';
 import { keepCompiledUniforms } from '../water/keptUniforms';
+import { EARLY_DEPTH, earlyDepth } from './earlyDepth';
 import { foamPilePars } from './foamFill';
 import type { FoamMotion } from './foamMotion';
 import { FoamShade, foamLightOnce, foamLightPars, foamShadePars, PILE_SOFT } from './foamShade';
@@ -32,7 +33,8 @@ import { kindCells, PIECE_KIND, type PiecesAsset, type PiecesInfo } from './piec
  * (velocity; whole part the kind, fraction radius ÷ 0.5 m).
  *
  * Three things make a mass of them (docs/research/foam-engine/LAWS.md, "How it reads as one white mass"):
- * - They are opaque, write depth and carry a relief, so neighbours cut into each other and nothing is sorted or blended.
+ * - They are opaque, write depth and carry a relief, so neighbours cut into each other and nothing is sorted or blended. They
+ *   lie dozens deep, so where the card can, it throws the hidden ones away unworked (`earlyDepth.ts`).
  * - The light is the pile's, not the piece's: its slope, how much foam lies over a point, how much toward the sun (3.4). It is
  *   worked out once a picture for the pile's cells (`foamShade.ts`) and read at a piece's corners, where they are in the
  *   world, so two pieces that touch are lit alike there. Lit each by itself, the same pieces are gravel.
@@ -183,7 +185,7 @@ vec4 fpMove = vec4( 0.0 );
 vec3 objectNormal = vec3( 0.0, 1.0, 0.0 );
 `;
 
-const project = (info: PiecesInfo, L: PiecesLook) => /* glsl */ `
+const project = (info: PiecesInfo, L: PiecesLook, early: boolean) => /* glsl */ `
 vec4 mvPosition = viewMatrix * vec4( fpPlace.xyz, 1.0 );
 gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 );
 float fpAway = - mvPosition.z;
@@ -276,6 +278,8 @@ if ( fpPlace.w >= 0.0 && fpAway > ${f(L.near[0])} ) {
     vFpDepth = vec2( projectionMatrix[ 2 ][ 2 ], projectionMatrix[ 3 ][ 2 ] );
     mvPosition.xy += off;
     gl_Position = projectionMatrix * mvPosition;
+${early ? `    // The square stands where its relief comes nearest to the eye: what the shader writes then lies behind it (\`earlyDepth.ts\`).
+    gl_Position.z = - ( projectionMatrix[ 2 ][ 2 ] + projectionMatrix[ 3 ][ 2 ] / ( mvPosition.z + 1.01 * vFpCell.w ) ) * gl_Position.w;` : ''}
   }
 }
 `;
@@ -373,15 +377,16 @@ export class FoamPieces {
       color: '#ffffff', roughness: 1, metalness: 0, alphaToCoverage: true,
       blending: CustomBlending, blendSrc: OneFactor, blendDst: ZeroFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor,
     });
-    material.onBeforeCompile = (shader) => {
+    material.onBeforeCompile = (shader, renderer) => {
+      const early = earlyDepth(renderer?.getContext());
       Object.assign(shader.uniforms, uniforms, pile.uniforms, pile.shade?.uniforms, this.inputs, { fpSheetA: { value: asset.a }, fpSheetB: { value: asset.b }, fpScreen: { value: screen } });
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', `#include <common>\n${vertexPars(info, pile, look)}`)
         .replace('#include <beginnormal_vertex>', vertex)
         .replace('#include <begin_vertex>', 'vec3 transformed = fpPlace.xyz;')
-        .replace('#include <project_vertex>', project(info, look));
+        .replace('#include <project_vertex>', project(info, look, early));
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', `#include <common>\n${fragmentPars}`)
+        .replace('#include <common>', `${early ? `${EARLY_DEPTH}\n` : ''}#include <common>\n${fragmentPars}`)
         .replace('#include <color_fragment>', color(info, look))
         .replace(/#include <lights_(physical_fragment|fragment_begin|fragment_maps|fragment_end)>/g, '')
         .replace('#include <opaque_fragment>', light(look));
@@ -392,7 +397,7 @@ export class FoamPieces {
       }
     };
     keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-foam4-pieces-${pile.key}${look === PIECES_LOOK ? '' : JSON.stringify(look)}${hazeLandKey(hazeLandRoute('front', 'rich'))}`;
+    material.customProgramCacheKey = () => `breakline-foam5-pieces-${pile.key}${look === PIECES_LOOK ? '' : JSON.stringify(look)}${hazeLandKey(hazeLandRoute('front', 'rich'))}`;
     onHazeLandChange(() => { material.needsUpdate = true; });
     this.mesh = new Mesh(geometry, material);
     this.mesh.onBeforeRender = (renderer) => { renderer.getCurrentViewport(screen); };

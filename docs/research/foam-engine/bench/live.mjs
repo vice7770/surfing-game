@@ -29,6 +29,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (v, p) => { if (!v.length) return null; const s = [...v].sort((x, y) => x - y); return +s[Math.min(s.length - 1, Math.floor(p * s.length))].toFixed(2); };
 const run = (...c) => { try { return execFileSync(c[0], c.slice(1), { encoding: 'utf8' }); } catch { return ''; } };
 
+// Without a limit the page's empty picture loop would keep Chrome so busy while the sea loads that it never starts: sixty a second until `__free`.
+const FREELY = 'const raf_=requestAnimationFrame.bind(window); window.requestAnimationFrame=(f)=>window.__free?raf_(f):(setTimeout(()=>raf_(f),15),0);';
 async function open(address_) {
   if (await fetch(`http://127.0.0.1:${port}/json`).then(() => true, () => false)) { console.log('PORT BUSY: another bench runs'); process.exit(1); }
   const dir = `${here}chrome-${Date.now()}`;
@@ -48,21 +50,21 @@ async function open(address_) {
   const high = { renderScale: 1, nativePixelDensity: true, frameLimit: 60, waterSimulation: 'auto', seaDetail: 'rich', caustics: true, sprayMist: true, oceanView: 'far', foam: 'detailed', waterLook: 'rich', particles: 'high', beachDetail: 'high', preset: 'high' };
   if (free) Object.assign(high, { preset: 'custom', frameLimit: 'screen' });
   const settings = { graphics: high, detected: { preset: 'high', water: 'accurate', lowPerformance: false, adapter: '' }, gameplay: { showTelemetry: true }, seen: { rideHints: true, lowPerformanceNotice: true } };
-  await send('Page.addScriptToEvaluateOnNewDocument', { source: `try{localStorage.setItem('breakline.settings.v1', ${JSON.stringify(JSON.stringify(settings))})}catch{};${INSTRUMENT}` });
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `try{localStorage.setItem('breakline.settings.v1', ${JSON.stringify(JSON.stringify(settings))})}catch{};${free ? FREELY : ''}${INSTRUMENT}` });
   await send('Page.navigate', { url: address_ });
   return { send, js, until, click, errors, close };
 }
 
 /** Into the water at the Canyon, Big, then the bench's own sea in place of a random one. */
 async function paddleOut(p, engine) {
-  const on = (s) => p.until(`document.querySelector('#app')?.dataset.screen==='${s}'`, 90000);
+  const on = (s) => p.until(`document.querySelector('#app')?.dataset.screen==='${s}'`, 90000).catch(async (e) => { await shot(p, 'stuck'); throw new Error(`${e.message}: ${await p.js(`document.querySelector('#app')?.dataset.screen+' | '+document.querySelector('#loading')?.className+' | '+document.body.innerText.slice(0,200)`)}`); });
   await p.until(`document.querySelector('.screen-menu') && !document.querySelector('.is-scene-pending')`, 90000);
-  await p.click('.tile', 'Surf'); await on('surf'); await wait(600); await p.click('.spot-card', 'Canyon'); await wait(300); await p.click('.segmented button', 'Big'); await wait(300); await p.click('.button-primary', 'Paddle out'); await on('ride');
+  await p.click('.tile', 'Surf'); await on('surf'); await wait(600); await p.click('.spot-card', 'Canyon'); await wait(300); await p.click('.segmented button', 'Big'); await wait(300); await p.click('.button-primary', 'Paddle out'); await on('ride'); if (free) await p.js('window.__free=true');
   await p.js(`(async()=>{const {physicalSettingsFor}=await import('/src/game/SurfConditions.ts'); const s=physicalSettingsFor('canyon',{swell:'big',tide:'mid',wind:'calm',time:'midday'},{stage:2,compute:'auto'}); const d=breaklineDiagnostics; d.setTimeOfDay('midday'); await d.start(s,{seed:4},{rider:true});
     const m=d.mode, ad=m.advance.bind(m), up=m.update.bind(m); window.__ride=null; window.__rode=[]; window.__eye=null; let n=0;
     m.advance=(steps,input,r)=>{ const R=window.__ride, sea=m.host?.snapshot?.status.seaTime; if(R&&input){ const next=R[n]; if(next&&sea>=next.at){ m.place(next.place); n++; __rode.push(+sea.toFixed(2)); } input={...input,paddle:false,popUp:false,steer:0,compress:1}; } return ad(steps,input,r); };
     // The camera before a crest: where the plan has it at this moment of the sea.
-    m.update=(dt)=>{ const r=up(dt), E=window.__eye, sea=m.host?.snapshot?.status.seaTime; if(sea&&!window.__splits) window.__arm={s:+sea.toFixed(2),n:Math.round((sea-(window.__was??sea))*60)}; window.__was=sea; if(E&&sea){ let k=0; while(k<E.path.length-2&&E.path[k+1][0]<=sea) k++; const [t0,z0,w0]=E.path[k],[t1,z1,w1]=E.path[k+1], z=w0===w1?z0+(z1-z0)*Math.min(1,Math.max(0,(sea-t0)/(t1-t0))):z1; const c=m.camera.camera, {at,to,fov}=E.view; c.fov=fov; c.updateProjectionMatrix(); c.position.set(-150+at[0],at[1],z+at[2]); c.lookAt(-150+to[0],to[1],z+to[2]); c.updateMatrixWorld(); } return r; };
+    m.update=(dt)=>{ const r=up(dt), E=window.__eye, sea=m.host?.snapshot?.status.seaTime; const n_=sea?Math.round((sea-(window.__was??sea))*60):0; window.__was=sea; if(sea&&!window.__splits) window.__arm={s:+sea.toFixed(2),n:n_}; else if(window.__splits&&!window.__hold&&${free}&&n_<1) window.__arm=null; if(E&&sea){ let k=0; while(k<E.path.length-2&&E.path[k+1][0]<=sea) k++; const [t0,z0,w0]=E.path[k],[t1,z1,w1]=E.path[k+1], z=w0===w1?z0+(z1-z0)*Math.min(1,Math.max(0,(sea-t0)/(t1-t0))):z1; const c=m.camera.camera, {at,to,fov}=E.view; c.fov=fov; c.updateProjectionMatrix(); c.position.set(-150+at[0],at[1],z+at[2]); c.lookAt(-150+to[0],to[1],z+to[2]); c.updateMatrixWorld(); } return r; };
     // The engine's own work on this page's processor: its births and its calls, and the white it writes under the pieces.
     window.__own={ms:0,rows:[]}; const own=window.__own, clock=(o,k)=>{ const f=o[k].bind(o); o[k]=(...a)=>{const t=performance.now(); try{return f(...a)}finally{own.ms+=performance.now()-t}}}; clock(m,'drawFoamEngine');
     let was=0; const g=(t)=>{ const s=m.host?.snapshot?.status.seaTime??0; own.rows.push([+s.toFixed(2),+(t-was).toFixed(2),+own.ms.toFixed(3)]); was=t; own.ms=0; requestAnimationFrame(g)}; requestAnimationFrame(g); })()`);
@@ -114,7 +116,7 @@ const PRICES = (rounds) => `(async()=>{ const m=breaklineDiagnostics.mode, f=m.l
   const pieces={now:f.pieces}; ${process.env.VS ? `{ const {FoamPieces:Other}=await import('${process.env.VS}'); pieces.other=Other.of(f.pieces.asset,m.rollerFront.water.materialUniforms,f.motion); pieces.other.show(f.motion.state.uniforms.foamPlace.value,f.motion.state.uniforms.foamMove.value); }` : ''}
   for(const [name,p] of Object.entries(pieces)){ const go=drawn(p.mesh); jobs['pieces '+name]=go; jobs['corners '+name]=()=>{ gl.enable(gl.SCISSOR_TEST); gl.scissor(0,0,1,1); go(); gl.disable(gl.SCISSOR_TEST); }; }
   // The whole picture as the game draws it, with and without them: here the water hides what lies behind it. Dear, so only ten times.
-  const whole=(name)=>()=>{ mesh.visible=name==='now'; if(pieces.other) pieces.other.mesh.visible=name==='other'; r.setRenderTarget(home); r.autoClear=true; r.render(m.scene,camera); r.autoClear=false; mesh.visible=true; }; jobs['picture without']=whole(''); for(const name of Object.keys(pieces)) jobs['picture '+name]=whole(name); if(pieces.other) m.scene.add(pieces.other.mesh);
+  const whole=(name)=>()=>{ mesh.visible=name==='now'; if(pieces.other) pieces.other.mesh.visible=name==='other'; r.setRenderTarget(home); r.autoClear=true; r.render(m.scene,camera); r.autoClear=false; mesh.visible=true; if(pieces.other) pieces.other.mesh.visible=true; }; jobs['picture without']=whole(''); for(const name of Object.keys(pieces)) jobs['picture '+name]=whole(name); if(pieces.other) m.scene.add(pieces.other.mesh);
   const auto=r.autoClear, target=r.getRenderTarget(), rows={}; const before=f.count(r).alive, bad={}; while(gl.getError()); r.autoClear=false; for(const [name,job] of Object.entries(jobs)){ job(); const e=gl.getError(); if(e) bad[name]=e; } await wait(300);
   // The card works out only the last of several opaque passes into one place: a tiny other one stands between them.
   const tiny=new (f.motion.state.present.constructor)(1,1);
@@ -123,6 +125,11 @@ const PRICES = (rounds) => `(async()=>{ const m=breaklineDiagnostics.mode, f=m.l
   const port=new MessageChannel(), turn=()=>new Promise((k)=>{ port.port1.onmessage=k; port.port2.postMessage(0); });
   const done=async()=>{ const sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0); gl.flush(); while(gl.clientWaitSync(sync,0,0)===gl.TIMEOUT_EXPIRED) await turn(); gl.deleteSync(sync); };
   for(let n=0;n<${rounds};n++) for(const name of Object.keys(jobs).map((v)=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map((v)=>v[1])){ r.setRenderTarget(home); r.clear(false,true,false); await done(); const K=name.startsWith('picture')?10:40, t=performance.now(); for(let k=0;k<K;k++){ jobs[name](); r.setRenderTarget(tiny); r.clear(true,false,false); r.setRenderTarget(null); } await done(); (rows[name]??=[]).push((performance.now()-t)/K); }
+  // Does the card slow down when it may rest? One step of the movement, and one whole picture: straight after the last, after a rest, and after as long with other work.
+  const timer=gl.getExtension('EXT_disjoint_timer_query_webgl2'), rest={}; const works={step:()=>{ for(const name of Object.keys(passes)) if(name!=='shade') jobs[name]?.(); },picture:jobs['picture now']};
+  const gaps={straight:async()=>{},rested:()=>wait(14),busy:async()=>{ const end=performance.now()+14; while(performance.now()<end){ for(let k=0;k<4;k++){ jobs.move(); r.setRenderTarget(tiny); r.clear(true,false,false); } await done(); } }};
+  if(timer) for(let n=0;n<4;n++) for(const [work,go] of Object.entries(works)) for(const [gap,pause] of Object.entries(gaps)){ const asked=[]; for(let k=0;k<20;k++){ await pause(); const query=gl.createQuery(); gl.beginQuery(timer.TIME_ELAPSED_EXT,query); go(); gl.endQuery(timer.TIME_ELAPSED_EXT); await done(); asked.push(query); } await wait(20); for(const query of asked.slice(4)){ if(gl.getQueryParameter(query,gl.QUERY_RESULT_AVAILABLE)) (rest[work+' '+gap]??=[]).push(gl.getQueryParameter(query,gl.QUERY_RESULT)/1e6); gl.deleteQuery(query); } }
+  bad.rest=Object.fromEntries(Object.entries(rest).map(([k,v])=>{ v.sort((a,b)=>a-b); return [k,v.length+' times: '+v[v.length>>1].toFixed(2)+' ms ('+v[v.length>>2].toFixed(2)+' to '+v[(3*v.length)>>2].toFixed(2)+')']; }));
   r.info.autoReset=false; r.info.reset(); r.setRenderTarget(null); jobs['pieces now'](); bad.triangles=r.info.render.triangles; r.info.autoReset=true; bad.home=home?home.width+'x'+home.height+' '+home.samples+' samples, type '+home.texture.type:'canvas'; mesh.onBeforeRender=before_; tiny.dispose(); if(pieces.other){ m.scene.remove(pieces.other.mesh); pieces.other.mesh.visible=true; } window.requestAnimationFrame=raf; for(const g of later) raf(g);
   r.autoClear=auto; r.setRenderTarget(target); const mid=(v)=>v.sort((a,b)=>a-b)[v.length>>1]; const out=Object.fromEntries(Object.entries(rows).map(([k,v])=>[k,[+mid(v).toFixed(3),+v[v.length>>2].toFixed(3),+v[(3*v.length)>>2].toFixed(3)]]));
   for(const pass of Object.values(passes)){ delete pass.draw; } window.__hold=false; return {out,bad,count:before+' before, '+f.count(r).alive+' after',lost:gl.isContextLost(),calls:Object.keys(calls).length,canvas:r.domElement.width+'x'+r.domElement.height}; })()`;
