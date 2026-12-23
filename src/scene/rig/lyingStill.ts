@@ -24,7 +24,7 @@ export const LYING = {
   /** The board rolls under the body: this share of its roll reaches the shoulders and the hips, each this late, s. */
   roll: { shoulders: 0.55, hips: 0.8, lateShoulders: 0.16, lateHips: 0.08 },
   /**
-   * The look over the shoulder toward the sea: the first `first` s after the arms stop, then after each pause; turned in `turn` s, held; back in
+   * The look over the shoulder toward the sea: the first `first` s after the arms stop, then after each pause (which runs on through strokes: no look in every gap of a tapped one); turned in `turn` s, held; back in
    * `quick` s when a stroke or white water cuts it short; no two alike in a row (the lists have different lengths). At most `most` degrees, none with the sea within `ahead` degrees of the nose.
    */
   look: { first: 0.6, turn: 0.4, back: 0.5, quick: 0.35, most: 78, ahead: 25, sizes: [1, 0.78, 0.92, 0.7], holds: [0.4, 0.62, 0.45], pauses: [3.4, 4.6, 2.9, 5.3, 3.9] },
@@ -92,6 +92,8 @@ export class LyingStill {
   private side = 1;
   private cut = 0;
   private cutAt = Number.NaN;
+  /** When the next look may start, after the pause since the last. */
+  private restsTo = -Infinity;
 
   reset(): void {
     this.clock = Number.NaN;
@@ -106,6 +108,7 @@ export class LyingStill {
     if (fresh) {
       this.give = this.giving = this.braced = 0;
       this.climb = this.bracedAt = this.nearAt = this.lookAt = this.cutAt = Number.NaN;
+      this.restsTo = -Infinity;
     }
     this.clock = clock;
     this.heave(input.height, fresh ? 0 : dt);
@@ -169,7 +172,10 @@ export class LyingStill {
     const hold = holds[n % holds.length];
     if (!waits) {
       // A look cut short counts: the next one is another.
-      if (clock > this.lookAt) this.looks += 1;
+      if (clock > this.lookAt) {
+        this.looks += 1;
+        this.restsTo = clock + pauses[n % pauses.length];
+      }
       if (Number.isFinite(this.lookAt)) {
         this.cut = this.body.look;
         this.cutAt = clock;
@@ -178,7 +184,7 @@ export class LyingStill {
       this.body.look = fresh || !Number.isFinite(this.cutAt) ? 0 : this.cut * (1 - jerk((clock - this.cutAt) / quick));
       return;
     }
-    if (!Number.isFinite(this.lookAt)) this.lookAt = clock + first;
+    if (!Number.isFinite(this.lookAt)) this.lookAt = Math.max(clock + first, this.restsTo);
     const since = clock - this.lookAt;
     if (since <= 0) {
       this.side = sea < 0 ? -1 : 1;
@@ -189,7 +195,7 @@ export class LyingStill {
     this.body.look = this.side * to * jerk(since / turn) * (1 - jerk((since - turn - hold) / back));
     if (since > turn + hold + back) {
       this.looks += 1;
-      this.lookAt = clock + pauses[n % pauses.length];
+      this.lookAt = this.restsTo = clock + pauses[n % pauses.length];
     }
   }
 }

@@ -47,6 +47,13 @@ describe('lying still', () => {
     expect(turned.t - first.from).toBeLessThan(0.45);
   });
 
+  it('a player who taps the stroke gets no look in every gap: the pause runs on through the strokes', () => {
+    const frames = run(20, (t) => ({ strokes: t % 2.2 < 1.1 }));
+    const starts = frames.filter((f, i) => i > 0 && Math.abs(f.look) > 1 && !(Math.abs(frames[i - 1].look) > 1)).map((f) => f.t);
+    expect(starts.length).toBeGreaterThan(2);
+    starts.slice(1).forEach((t, i) => expect(t - starts[i]).toBeGreaterThan(Math.min(...LYING.look.pauses)));
+  });
+
   it('the look goes to the sea\'s side; with the nose to the sea the eyes stay ahead; on a moving board too', () => {
     const most = (sea: number, slow = true) => run(4, () => ({ sea, slow })).reduce((a, f) => (Math.abs(f.look) > Math.abs(a) ? f.look : a), 0);
     expect(most(-150)).toBeLessThan(-45);
