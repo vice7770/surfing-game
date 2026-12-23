@@ -3,14 +3,14 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T19:19:00+01:00',
+  updated: '2026-12-23T19:26:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'The last test is in: throwing the shoulders into the turn doesn\u2019t do it. In almost 10,000 rides on a steep test wave the board stood up more than 5,000 times, but no ride came round and down again. The surfer loses balance on the way up, with the body beside the feet.',
-      next: 'On paper our surfer can do it, also with the limits of the ankles: 158 of 169 climbs keep the body up, if the surfer knows the wall about 0.6 s ahead. Now those climbs are ridden in the game\u2019s physics. That gives the real answer.',
+      now: 'A mistake in our own test turned up: just before the top it told the surfer the wall was flat, and that threw the surfer off. So throwing the shoulders into the turn is not ruled out after all. The test is being repaired. What still holds: the board can stand up and come round, and today\u2019s surfer never gets that far (0 of 4,440 rides).',
+      next: 'The best climbs are ridden in the game\u2019s physics with the repaired test. On paper our surfer can do it in 158 of 169 climbs, if the surfer sees the wall about 0.6 s ahead. The rides give the real answer.',
       crew: [
         { does: 'Looks for the best climb our surfer\u2019s body allows', model: 'Opus 5.6', effort: 'max' },
       ] },
