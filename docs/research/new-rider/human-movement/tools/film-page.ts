@@ -1,8 +1,8 @@
 /**
- * The page behind `make-film.mjs`: the film of three. Left the game's surfer in the traced poses of the owner's clip (`poses/*.json`), in the
+ * The page behind `make-film.mjs`: the film of three (of two where no clip is traced). Left the game's surfer in the traced poses of the owner's clip (`poses/*.json`), in the
  * middle the game's surfer riding with `?bodyMoves=clips`, right as the game draws them today. All three at the same moment through one lens
  * (the one of the hand sheets, `strip-page.ts`): off the board's nose, going with the surfer, in the turns going round with the board. In
- * the slow repeat both hands of each are shown large under it. `window.film(scenes)` returns an mp4.
+ * the slow repeat both hands of each are shown large. Each scene's size and framing are measured over all of it, so nobody is cut off. `window.film(scenes)` returns an mp4.
  */
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
 import { AmbientLight, BufferAttribute, Color, DirectionalLight, HemisphereLight, Mesh, MeshStandardMaterial, NeutralToneMapping, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, Vector3, WebGLRenderer, type Bone, type SkinnedMesh } from 'three';
@@ -14,16 +14,19 @@ import { RiderMotion } from '../../../../../src/scene/rig/riderMotion';
 import { createRiderVisualState } from '../../../../../src/scene/rig/riderVisualState';
 import { between, play, setRise, setSwitches } from './play';
 
-interface SceneSpec { title: string; note?: string; round?: boolean; clip: { pose: string; from: number; to: number; start: number; last?: number }; ride: { rides: string; script: string; wave: number; start: number } }
+interface SceneSpec { title: string; round?: boolean; clip?: { pose: string; at: number; first?: number; last?: number }; ride: { rides: string; script: string; wave: number; from: number; to: number } }
 
 const FPS = 60;
 const W = 1280, H = 720;
-const PANEL = { width: 424, height: 536, top: 66, gap: 4 };
+const PANEL = { height: 536, top: 66, gap: 4 };
+/** A close-up of a hand, pixels a side. */
+const CLOSE = 212;
 /** The lens: this far off, this many degrees off the board's nose, looking at this height over the board's centre of mass, m. */
 const FAR = 4.4, SIDE = -25;
-/** The surfer's picture: its height, pixels a metre and the height looked at, at full speed, and in the slow repeat with the hands under it. */
-const WHOLE = { height: PANEL.height, scale: 220, look: 0.7 };
-const OVER_HANDS = { height: PANEL.height - PANEL.width / 2, scale: 140, look: 0.58 };
+/** The most pixels a metre at the surfer; a scene whose surfer or board would not fit is shown smaller. */
+const MOST = 240;
+/** The height over the board's centre of mass the lens looks at, m, and the room kept at a picture's edge, pixels. */
+const LOOK = 0.6, ROOM = 14;
 /** What a close-up of a hand is wide, m; an arm more along the camera's line than this (a cosine) is seen from further round. */
 const HAND = 0.31, ENDWAYS = 0.55;
 const INK = '#12313d', GROUND = '#c9d3d8';
@@ -37,6 +40,9 @@ const rideOf = (s: SceneSpec) => data.RIDES[s.ride.rides].rides.find((r: any) =>
 /** The lens' bearing off a board whose nose looks along `nose`. */
 const bearingOf = (nose: Vector3) => nose.setY(0).normalize().applyAxisAngle(UP, (SIDE * Math.PI) / 180);
 const noseOf = (board: Quaternion) => new Vector3(0, 0, 1).applyQuaternion(board);
+
+/** A picture of a surfer: its size, pixels a metre, and how far the view is moved from the lens' middle, m. */
+interface Frame { width: number; height: number; scale: number; x: number; y: number }
 
 /** One panel's surfer, board, sea and lens, drawn by its own renderer. */
 class Column {
@@ -70,13 +76,14 @@ class Column {
   }
 
   /** The whole surfer, the lens on `bearing` from the board. */
-  draw(bearing: Vector3, size: { height: number; scale: number; look: number }, shift: number): HTMLCanvasElement {
+  draw(bearing: Vector3, frame: Frame): HTMLCanvasElement {
     const { camera, sun, board, renderer } = this;
-    const middle = board.position.clone().add(new Vector3(0, size.look, 0));
-    renderer.setSize(PANEL.width, size.height, false);
-    camera.fov = (2 * Math.atan(size.height / 2 / (size.scale * FAR)) * 180) / Math.PI;
-    camera.aspect = PANEL.width / size.height;
-    camera.setViewOffset(PANEL.width, size.height, shift * size.scale, 0, PANEL.width, size.height);
+    const { width, height, scale } = frame;
+    const middle = board.position.clone().add(new Vector3(0, LOOK, 0));
+    renderer.setSize(width, height, false);
+    camera.fov = (2 * Math.atan(height / 2 / (scale * FAR)) * 180) / Math.PI;
+    camera.aspect = width / height;
+    camera.setViewOffset(width, height, frame.x * scale, -frame.y * scale, width, height);
     camera.position.copy(middle).addScaledVector(bearing, FAR).add(new Vector3(0, FAR * 0.12, 0));
     camera.lookAt(middle);
     sun.position.copy(middle).addScaledVector(bearing, 4).add(new Vector3(2, 6, 1));
@@ -86,10 +93,28 @@ class Column {
     return renderer.domElement;
   }
 
+  /** Widens `into` by where the surfer's ends and the board's are in the lens' picture, m at the surfer, from its middle (y up). */
+  measure(bearing: Vector3, into: Box): void {
+    const scale = 100;
+    this.draw(bearing, { width: 400, height: 400, scale, x: 0, y: 0 });
+    const points = [BONES.head, ...(['left', 'right'] as const).flatMap((side) => [BONES.fingers[side][2][2], BONES.toe[side], BONES.foreArm[side]])]
+      .map((name) => this.bone(name).getWorldPosition(new Vector3()));
+    points[0].y += 0.22; // the hair over the head's bone
+    for (const end of [-0.9, 0.9]) points.push(this.board.localToWorld(new Vector3(0, 0, end)));
+    for (const point of points) {
+      const at = point.project(this.camera);
+      const x = (at.x * 200) / scale, y = (at.y * 200) / scale;
+      into.left = Math.min(into.left, x);
+      into.right = Math.max(into.right, x);
+      into.low = Math.min(into.low, y);
+      into.high = Math.max(into.high, y);
+    }
+  }
+
   /** As `strip-page.ts`: from the same side, one hand and its forearm alone, large. After `draw`, whose lens it starts from. */
   hand(side: 'left' | 'right'): HTMLCanvasElement {
     const { camera, renderer, surfer, board, patch } = this;
-    const size = PANEL.width / 2;
+    const size = CLOSE;
     this.surfer.group.updateMatrixWorld(true);
     const at = (name: string) => this.bones.get(name)!.getWorldPosition(new Vector3());
     const wrist = at(BONES.hand[side]);
@@ -170,24 +195,14 @@ function pose(column: Column, clip: any, t: number): void {
   column.surfer.group.updateMatrixWorld(true);
 }
 
-/**
- * Metres all three lenses move sideways for a whole scene, so that the clip's surfer is not cut off at a panel's side (measured at the
- * surfer's distance on the traced poses: head, finger tips and toes).
- */
-function aside(column: Column, scene: SceneSpec, clip: any): number {
-  const bearing = bearingOf(new Vector3(0, 0, 1));
-  let low = 0, high = 0;
-  for (let t = scene.clip.from; t <= scene.clip.to; t += 0.05) {
-    pose(column, clip, Math.min(t, scene.clip.last ?? t));
-    column.draw(bearing, WHOLE, 0);
-    for (const name of [BONES.head, ...(['left', 'right'] as const).flatMap((side) => [BONES.fingers[side][2][2], BONES.toe[side]])]) {
-      const at = column.bone(name).getWorldPosition(new Vector3()).project(column.camera).x * (PANEL.width / 2) / WHOLE.scale;
-      low = Math.min(low, at);
-      high = Math.max(high, at);
-    }
-  }
-  const room = (PANEL.width / 2 - 24) / WHOLE.scale;
-  return Math.max(0, high - room) - Math.max(0, -low - room);
+interface Box { left: number; right: number; low: number; high: number }
+const nothing = (): Box => ({ left: Infinity, right: -Infinity, low: Infinity, high: -Infinity });
+
+/** One size for every panel of a scene and each panel's own framing, so that all of each surfer and board stays inside. */
+function framed(boxes: Box[], width: number, height: number): Frame[] {
+  const low = Math.min(...boxes.map((b) => b.low)), high = Math.max(...boxes.map((b) => b.high));
+  const scale = Math.min(MOST, (height - 2 * ROOM) / (high - low), ...boxes.map((b) => (width - 2 * ROOM) / (b.right - b.left)));
+  return boxes.map((b) => ({ width, height, scale, x: (b.left + b.right) / 2, y: (low + high) / 2 }));
 }
 
 /** The game's surfer on one recorded ride. The ride is played on from its start as time is asked for, so `t` only goes forward. */
@@ -213,15 +228,18 @@ class Player {
       play(state, this.motion, f);
       column.surfer.update(state, column.camera.position);
     }
-    if (f.sea) {
-      const place = patch.geometry.getAttribute('position');
-      for (let i = 0; i < 121; i += 1) place.setXYZ(i, f.seaAt[0] + ((i % 11) - 5) * 0.5, f.sea[i], f.seaAt[2] + (Math.floor(i / 11) - 5) * 0.5);
-      place.needsUpdate = true;
-      patch.geometry.computeVertexNormals();
-    }
-    patch.visible = !!f.sea;
     board.position.fromArray(f.board, 0);
     board.quaternion.fromArray(f.board, 3);
+    // The sea as the ride had it; a ride that stores none gets a flat piece lying as the board does, just under it.
+    const place = patch.geometry.getAttribute('position');
+    const up = new Vector3(0, 1, 0).applyQuaternion(board.quaternion);
+    for (let i = 0; i < 121; i += 1) {
+      const x = ((i % 11) - 5) * 0.5, z = (Math.floor(i / 11) - 5) * 0.5;
+      if (f.sea) place.setXYZ(i, f.seaAt[0] + x, f.sea[i], f.seaAt[2] + z);
+      else place.setXYZ(i, board.position.x + x, board.position.y - 0.1 - (up.x * x + up.z * z) / Math.max(0.5, up.y), board.position.z + z);
+    }
+    place.needsUpdate = true;
+    patch.geometry.computeVertexNormals();
   }
 }
 
@@ -240,14 +258,13 @@ function write(ink: CanvasRenderingContext2D, text: string, x: number, y: number
 
 /** Under the panels: what is held now, in words, and two thin lanes over the scene's time with the playhead. */
 function timeBar(ink: CanvasRenderingContext2D, scene: SceneSpec, ride: any, t: number, speed: number): void {
-  const offset = scene.ride.start - scene.clip.start;
+  const { from: start, to } = scene.ride;
   const top = PANEL.top + PANEL.height;
-  const inputAt = (c: number) => between(ride.frames, c + offset + ride.stand).input;
+  const inputAt = (at: number) => between(ride.frames, at + ride.stand).input;
   write(ink, words(inputAt(t)), 20, top + 44, 34);
   write(ink, speed === 1 ? 'full speed' : 'quarter speed', W - 20, top + 44, 34, 'right', 650, speed === 1 ? INK : '#b03a20');
-  if (scene.note) write(ink, scene.note, W / 2 + 40, top + 42, 28, 'center', 650, '#b03a20');
   const left = 110, wide = W - left - 20;
-  const xOf = (c: number) => left + ((c - scene.clip.from) / (scene.clip.to - scene.clip.from)) * wide;
+  const xOf = (at: number) => left + ((at - start) / (to - start)) * wide;
   const lanes: [string, (i: any) => boolean, string][] = [['R2', (i) => !!i.compress, '#d2452d'], ['stick', (i) => !!i.steer, '#2f66c4']];
   lanes.forEach(([name, held, colour], n) => {
     const y = top + 62 + n * 24;
@@ -256,10 +273,7 @@ function timeBar(ink: CanvasRenderingContext2D, scene: SceneSpec, ride: any, t: 
     ink.fillRect(left, y, wide, 14);
     ink.fillStyle = colour;
     const bits = 240;
-    for (let i = 0; i < bits; i += 1) {
-      const c = scene.clip.from + ((i + 0.5) / bits) * (scene.clip.to - scene.clip.from);
-      if (held(inputAt(c))) ink.fillRect(left + (i / bits) * wide, y, wide / bits + 0.5, 14);
-    }
+    for (let i = 0; i < bits; i += 1) if (held(inputAt(start + ((i + 0.5) / bits) * (to - start)))) ink.fillRect(left + (i / bits) * wide, y, wide / bits + 0.5, 14);
   });
   ink.fillStyle = INK;
   ink.fillRect(xOf(t) - 2, top + 56, 4, lanes.length * 24 + 8);
@@ -286,57 +300,98 @@ data.film = async (scenes: SceneSpec[], bitrate = 8_000_000): Promise<string> =>
   // The clip's, the new and today's, each kept for the whole film.
   const columns = [await Column.make(), await Column.make(), await Column.make()];
 
-  const times: { title: string; from: number; passes: number[]; to: number }[] = [];
+  const times: { title: string; from: number; passes: number[]; to: number; most: number[] }[] = [];
   for (const scene of scenes) {
-    const clip = data.POSES[scene.clip.pose], ride = rideOf(scene), offset = scene.ride.start - scene.clip.start;
-    const shift = aside(columns[0], scene, clip);
+    const ride = rideOf(scene), search = data.RIDES[scene.ride.rides].search;
+    const clip = scene.clip && data.POSES[scene.clip.pose];
+    const { from: start, to: end } = scene.ride;
+    const used = clip ? columns : columns.slice(1);
+    const panel = (W - (used.length - 1) * PANEL.gap) / used.length;
+    /** The clip's second at the ride's `t`, and whether it is traced there. */
+    const clipAt = (t: number) => scene.clip!.at + (t - start);
+    const traced = (t: number) => clipAt(t) >= (scene.clip!.first ?? -Infinity) - 1e-6;
+    const players = () => [columns[1], columns[2]].map((column, i) => new Player(column, ride, search, i === 0 ? 'clips' : undefined));
+    // The lens that stays: as the board lies at the window's first moment.
+    const still = bearingOf(noseOf(new Quaternion().fromArray(between(ride.frames, start + ride.stand).board, 3)));
+    const aim = (column: Column) => (column === columns[0] ? bearingOf(new Vector3(0, 0, 1)) : scene.round ? bearingOf(noseOf(column.board.quaternion)) : still.clone());
+    const show = (column: Column, game: Player[], t: number, tick: number) => {
+      if (column === columns[0]) pose(column, clip, Math.min(clipAt(t), scene.clip!.last ?? Infinity));
+      else game[columns.indexOf(column) - 1].move(t, tick);
+      column.surfer.group.updateMatrixWorld(true);
+      column.board.updateMatrixWorld(true);
+    };
+    // First through all of it once, to size and frame the pictures.
+    const boxes = used.map(nothing);
+    const first = players();
+    for (let t = start; t <= end + 1e-6; t += 1 / 30) {
+      used.forEach((column, i) => {
+        show(column, first, t, 1 / 60);
+        if (column !== columns[0] || traced(t)) column.measure(aim(column), boxes[i]);
+      });
+    }
     const passes: number[] = [];
+    const most = [0, 0];
     const from = written / FPS;
     ink.fillStyle = INK;
     ink.fillRect(0, 0, W, H);
-    write(ink, scene.title, W / 2, H / 2 + (scene.note ? -14 : 20), 60, 'center', 650, '#ffffff');
-    if (scene.note) write(ink, scene.note, W / 2, H / 2 + 56, 40, 'center', 500, '#ffffff');
+    write(ink, scene.title, W / 2, H / 2 + 20, 60, 'center', 650, '#ffffff');
     for (let n = 0; n < TITLE_TIME * FPS; n += 1) await push();
     for (const speed of PASSES) {
       passes.push(written / FPS);
       const slow = speed < 1;
-      const size = slow ? OVER_HANDS : WHOLE;
-      const players = [columns[1], columns[2]].map((column, i) => new Player(column, ride, data.RIDES[scene.ride.rides].search, i === 0 ? 'clips' : undefined));
-      // The lens that stays: as the board lies at the window's first moment.
-      const first = new Quaternion().fromArray(between(ride.frames, scene.clip.from + offset + ride.stand).board, 3);
-      const still = bearingOf(noseOf(first));
-      const count = Math.round(((scene.clip.to - scene.clip.from) / speed) * FPS);
+      // The hands: under the surfer where three stand side by side, beside it where two do.
+      const under = slow && used.length === 3, beside = slow && used.length === 2;
+      const frames = framed(boxes, beside ? panel - CLOSE : panel, under ? PANEL.height - CLOSE : PANEL.height);
+      const game = players();
+      const before: (Vector3[] | undefined)[] = [];
+      const count = Math.round(((end - start) / speed) * FPS);
       for (let n = 0; n <= count; n += 1) {
-        const t = Math.min(scene.clip.to, scene.clip.from + (n * speed) / FPS);
-        const held = scene.clip.last !== undefined && t > scene.clip.last;
+        const t = Math.min(end, start + (n * speed) / FPS);
         ink.fillStyle = '#eef2f3';
         ink.fillRect(0, 0, W, H);
-        for (const [i, column] of columns.entries()) {
-          if (i === 0) pose(column, clip, held ? scene.clip.last! : t);
-          else players[i - 1].move(t + offset, Math.min(1 / 60, speed / FPS));
-          const bearing = i === 0 ? bearingOf(new Vector3(0, 0, 1)) : scene.round ? bearingOf(noseOf(column.board.quaternion)) : still;
-          const left = i * (PANEL.width + PANEL.gap);
-          ink.drawImage(column.draw(bearing, size, shift), left, PANEL.top);
+        for (const [i, column] of used.entries()) {
+          const left = i * (panel + PANEL.gap);
+          if (column === columns[0] && !traced(t)) {
+            ink.fillStyle = GROUND;
+            ink.fillRect(left, PANEL.top, panel, PANEL.height);
+            ['The video is traced', 'from here on'].forEach((line, k) => write(ink, line, left + panel / 2, PANEL.top + PANEL.height / 2 - 10 + k * 40, 32, 'center'));
+            continue;
+          }
+          show(column, game, t, Math.min(1 / 60, speed / FPS));
+          ink.drawImage(column.draw(aim(column), frames[i]), left, PANEL.top);
+          // The furthest a wrist goes against the board between two pictures at full speed, to find jumps.
+          if (speed === 1 && column !== columns[0]) {
+            const g = column === columns[1] ? 0 : 1;
+            const wrists = (['left', 'right'] as const).map((side) => column.board.worldToLocal(column.bone(BONES.hand[side]).getWorldPosition(new Vector3())));
+            before[g]?.forEach((was, k) => { most[g] = Math.max(most[g], was.distanceTo(wrists[k])); });
+            before[g] = wrists;
+          }
           if (slow) {
-            // Regular: the left foot in front.
-            const half = PANEL.width / 2, y = PANEL.top + size.height;
-            ink.drawImage(column.hand('left'), left, y);
-            ink.drawImage(column.hand('right'), left + half, y);
+            const hands = (['left', 'right'] as const).map((side, k) => {
+              // Regular: the left foot in front.
+              const x = under ? left + k * CLOSE : left + panel - CLOSE;
+              const y = under ? PANEL.top + PANEL.height - CLOSE : PANEL.top + (PANEL.height - 2 * CLOSE) / 2 + k * CLOSE;
+              ink.drawImage(column.hand(side), x, y);
+              return { x, y };
+            });
             ink.fillStyle = '#ffffff';
-            ink.fillRect(left, y, PANEL.width, 3);
-            ink.fillRect(left + half - 1, y, 2, half);
-            write(ink, 'front hand', left + 8, y + half - 10, 22);
-            write(ink, 'rear hand', left + half + 8, y + half - 10, 22);
+            hands.forEach(({ x, y }, k) => {
+              ink.fillRect(x, y, CLOSE, 3);
+              ink.fillRect(x, y, 3, CLOSE);
+              write(ink, k ? 'rear hand' : 'front hand', x + 10, y + CLOSE - 10, 22);
+              ink.fillStyle = '#ffffff';
+            });
           }
         }
-        ['Your video, on our surfer', 'New', 'Today'].forEach((name, i) => write(ink, name, i * (PANEL.width + PANEL.gap) + PANEL.width / 2, 46, i ? 40 : 32, 'center'));
-        if (/mirrored/.test(clip.stance)) write(ink, 'your video, mirrored', 12, PANEL.top + 30, 24, 'left', 500);
-        if (held) write(ink, 'the video stops here: last pose held', 12, PANEL.top + 30, 22, 'left', 500);
+        const names = clip ? ['Your video, on our surfer', 'New', 'Today'] : ['New', 'Today'];
+        names.forEach((name, i) => write(ink, name, i * (panel + PANEL.gap) + panel / 2, 46, name.length > 8 ? 32 : 40, 'center'));
+        if (clip && /mirrored/.test(clip.stance)) write(ink, 'your video, mirrored', 12, PANEL.top + 30, 24, 'left', 500);
+        if (clip && scene.clip!.last !== undefined && clipAt(t) > scene.clip!.last + 1e-6) write(ink, 'the video stops here: last pose held', 12, PANEL.top + 30, 22, 'left', 500);
         timeBar(ink, scene, ride, t, speed);
         await push();
       }
     }
-    times.push({ title: scene.title, from, passes, to: written / FPS });
+    times.push({ title: scene.title, from, passes, to: written / FPS, most });
   }
   data.TIMES = times;
   await encoder.flush();

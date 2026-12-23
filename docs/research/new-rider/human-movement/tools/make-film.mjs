@@ -46,7 +46,7 @@ for (const [name, file] of [['main', RIDES], ['film', own]]) {
 }
 // The traced clips, forearms and hands from their own tables (`hands-<pose>.json`, as `make-strips.mjs` puts them together).
 const read = (name) => JSON.parse(readFileSync(here(`../poses/${name}.json`), 'utf8'));
-const poses = Object.fromEntries(scenes.map(({ clip: { pose } }) => {
+const poses = Object.fromEntries(scenes.filter((s) => s.clip).map(({ clip: { pose } }) => {
   const clip = read(pose);
   const hands = read(`hands-${pose}`);
   for (const picture of clip.pictures) {
@@ -93,7 +93,7 @@ try {
   const url = await evaluate(`window.film(${JSON.stringify(scenes)})`);
   writeFileSync(OUT, Buffer.from(url.split(',')[1], 'base64'));
   // Where each scene and each of its three passes begins, s of the film.
-  for (const s of await evaluate('window.TIMES')) console.log(`${s.title}: ${s.from.toFixed(2)} to ${s.to.toFixed(2)} s, passes at ${s.passes.map((p) => p.toFixed(2)).join(', ')}`);
+  for (const s of await evaluate('window.TIMES')) console.log(`${s.title}: ${s.from.toFixed(2)} to ${s.to.toFixed(2)} s, passes at ${s.passes.map((p) => p.toFixed(2)).join(', ')}; furthest wrist step new ${(s.most[0] * 100).toFixed(1)} cm, today ${(s.most[1] * 100).toFixed(1)} cm`);
   console.log(`${OUT} in ${((Date.now() - started) / 1000).toFixed(0)} s`);
 } finally {
   chrome.kill();
