@@ -23,6 +23,7 @@
  * weights), `stand`, `f` (each frame from the stand while attached, and the first frame off), `tw` (the twin's speed through
  * the water each frame), `summary`, `done`.
  *
+ * `MARK=<s>`, for a ride held longer than the report's (`HOLD=8 MARK=5`): a `mark` row right after the row on which a hold of that many seconds would have ended the ride, so that it can be cut there.
  * `DETAIL=on` adds to each `f` row what the report itself doesn't read (`detailRow`): the nose, the board's roll, the body's lean, the lean asked, where the feet press.
  *
  * The address is `ADDRESS` (a file, default `docs/research/stability/address.txt`) with `EXTRA` on top (`stability-address.ts`).
@@ -63,6 +64,7 @@ const HOLD = Number(process.env.HOLD ?? 5);
 const TRIM_SPEED = Number(process.env.TRIM_SPEED ?? 4.4);
 const OUT = process.env.OUT;
 const DETAIL = process.env.DETAIL === 'on';
+const MARK = Number(process.env.MARK ?? Number.NaN);
 if (OUT) writeFileSync(OUT, '');
 const r = (x: number | undefined | null, n = 4): number | null => (typeof x === 'number' && Number.isFinite(x) ? Number(x.toFixed(n)) : null);
 const emit = (line: unknown): void => {
@@ -128,7 +130,7 @@ function vThrough(board: BoardBody, water: SurfWater): { vW: number; ux: number;
  * `DETAIL=on`, read only: one standing step's angles, deg, places, m, and loads. Every angle and place across the board is + toward its left (+x), as the steer.
  * `hd` the nose's heading, on `crs`'s scale; `ns` how high it points; `ro` the board's roll about the surfer's heading, from the level; `rl` the same from the water under
  * it; `b` the body's lean; `as` the lean the stick asks; `am` and `pl` the lean the planned balance aims at and the one its plan is at (empty while it has none); `sh` its
- * share of the command; `cp` where the weight presses on the deck, off the middle line; `ld` how hard, body weights; `an` and `tk` the commands sent to the ankles (deg)
+ * share of the command; `sq` what `slowBoard` adds to the lean asked; `cp` where the weight presses on the deck, off the middle line; `ld` how hard, body weights; `an` and `tk` the commands sent to the ankles (deg)
  * and the trunk (N·m); `fd` how far the legs are folded; `rm` how near the feet are to their edge, their grip or a lift; `sx` the water's tilt across the heading and
  * `sf` along it (+ down ahead); `wa` the wetted area, m²; `x`, `z`; `ah` how far ahead of the crest.
  */
@@ -150,7 +152,7 @@ function detailRow(session: RideSession, water: SurfWater, aheadOfCrest: number 
   const sent = rd.predictor?.sent as number[] | undefined;
   return {
     hd: r(Math.atan2(nose.x, nose.z) * DEG, 2), ns: r(Math.asin(Math.max(-1, Math.min(1, nose.y))) * DEG, 2), ro: r(roll * DEG, 2), rl: r((roll - tilt) * DEG, 2),
-    b: r(rd.bank.angle * DEG, 2), as: r(rd.leanAsked * DEG, 2), ...(asks ? { am: r(-planned.aim.x[2] * DEG, 2), pl: r(-planned.held.x[2] * DEG, 2) } : {}), sh: r(rd.waterBalance?.share, 3),
+    b: r(rd.bank.angle * DEG, 2), as: r(rd.leanAsked * DEG, 2), ...(asks ? { am: r(-planned.aim.x[2] * DEG, 2), pl: r(-planned.held.x[2] * DEG, 2) } : {}), sh: r(rd.waterBalance?.share, 3), ...(rd.waterBalance?.squares ? { sq: r(-rd.waterBalance.square * DEG, 2) } : {}),
     cp: r(rd.contact.centreOfPressure.x, 4), ld: r(Math.hypot(f.x, f.y, f.z) / (rd.mass * G), 3), ...(sent ? { an: r(-sent[0] * DEG, 2), tk: r(-sent[1], 1) } : {}),
     fd: r(-rd.leg.rest, 3), rm: r(rd.rawMargin, 3), sx: r(tilt * DEG, 2), sf: r(-Math.atan(under.slopeX * ahead.x + under.slopeZ * ahead.z) * DEG, 2), wa: r(board.wettedArea, 3),
     x: r(at.x, 2), z: r(at.z, 2), ah: r(aheadOfCrest, 2),
@@ -224,6 +226,7 @@ function testWaveMode(): void {
   const seaAt0 = simulation.seaTime;
   let cueAt = Number.NaN, standAt = Number.NaN, fellAt = Number.NaN, passedAt = Number.NaN;
   let popped = false;
+  let marked = false;
   let weights = false;
   const total = Math.round(SECONDS / SURF_ZONE_STEP);
   for (let step = 0; step < total; step += 1) {
@@ -267,6 +270,7 @@ function testWaveMode(): void {
     if (!Number.isNaN(standAt) && (session.rider.attached || !Number.isNaN(fellAt))) {
       emit({ kind: 'f', t: r(t), tS: r(t - standAt), ...frameRow(session, runner.water, request as unknown as Record<string, unknown>, wf.valid ? wf.aheadOfCrest : null) });
     }
+    if (!marked && t - standAt >= MARK) { marked = true; emit({ kind: 'mark' }); }
     if (!Number.isNaN(fellAt)) break;
     if (!Number.isNaN(standAt) && t - standAt >= HOLD) break;
   }
@@ -334,7 +338,7 @@ function organicMode(): void {
   emit({ kind: 'built', switches: printedSwitches(search, config) });
   interface Rider {
     script: Script; session: RideSession; gauge: WaveFrameGauge; sprinting: boolean; seenBehind: boolean;
-    cueAt?: number; todayAt?: number; popAt?: number; standAt?: number; fellAt?: number; cause?: string; passedAt?: number; arrival?: number; done: boolean;
+    cueAt?: number; todayAt?: number; popAt?: number; standAt?: number; fellAt?: number; cause?: string; passedAt?: number; arrival?: number; marked?: boolean; done: boolean;
   }
   interface Trial { placed: number; riders: Rider[]; index: number }
   const trials: Trial[] = [];
@@ -391,6 +395,7 @@ function organicMode(): void {
       if (attached && rider.todayAt !== undefined && t >= rider.todayAt - 0.5) emit({ kind: 'tw', wave: trial.index, t: r(t), ph: session.phase, vW: r(vThrough(board, water).vW, 3) });
     } else if (rider.standAt !== undefined && (attached || rider.fellAt === undefined)) {
       emit({ kind: 'f', script: rider.script.name, wave: trial.index, t: r(t), tS: r(t - rider.standAt), ...frameRow(session, water, input as unknown as Record<string, unknown>, frame.valid ? frame.aheadOfCrest : null) });
+      if (!rider.marked && t - rider.standAt >= MARK) { rider.marked = true; emit({ kind: 'mark', script: rider.script.name, wave: trial.index }); }
     }
     if (!attached && rider.fellAt === undefined) { rider.fellAt = t; rider.cause = session.separation ?? '?'; rider.done = true; }
     if (rider.passedAt === undefined && rider.arrival !== undefined && frame.valid && frame.aheadOfCrest < -1.5 && session.phase !== 'standing') rider.passedAt = t;
