@@ -116,6 +116,10 @@ describe("CanyonRun (the straight map's one run of the white, canyon-reef)", () 
     for (const column of [30, 31, 33]) expect(heldRows(column), `column ${column}`).toEqual(range(0, 9));
     // The run, the way out past its end and the start's far side: held down to the shallows.
     for (const column of [29, 20, 8, 7, 0, 35, 39]) expect(heldRows(column), `column ${column}`).toEqual(range(0, 36));
+    // A sea just built and given a whole swell (`reset`) is held before its first step.
+    const taken = sea();
+    new CanyonRun(taken.solver, PLAN, 6, -40).reset(10);
+    for (const column of [31, 20, 8, 0, 39]) expect(taken.heldRows(column), `column ${column}, taken over`).toEqual(heldRows(column));
   });
 
   it('runs its white along the wave at the pace asked for, moving in with the crest', () => {
