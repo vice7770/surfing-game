@@ -3248,10 +3248,17 @@ export class PhysicalMode {
     if (this.foamHeadState !== 'none') return;
     this.foamHeadState = 'loading';
     const slope = foamSlopeSwitch();
-    Promise.all([import('../scene/foamLive/FoamLive'), import('../scene/foamLive/piecesAsset')]).then(async ([{ FoamLive, foamCapacity, setFoamSlope }, { loadPieces }]) => {
+    Promise.all([import('../scene/foamLive/FoamLive'), import('../scene/foamLive/piecesAsset'), import('../scene/foamLive/foamUnder')]).then(async ([{ FoamLive, foamCapacity, setFoamSlope }, { loadPieces }, { FoamUnder }]) => {
       if (slope !== undefined) setFoamSlope(slope);
       const live = new FoamLive(await loadPieces(), water, foamCapacity(sections), this.config?.dx ?? 1);
       this.scene.add(live.pieces.mesh);
+      // The water is white under them. It takes its foam before they take their steps, so the fronts are carried on to its moment.
+      const under = new FoamUnder();
+      water.foamTone = (surface, air, grid) => {
+        const sea = this.shown && water.drawnLook === 'rich' ? this.host?.snapshot : undefined;
+        const lag = sea ? sea.status.seaTime - live.time : Number.NaN;
+        if (lag >= 0 && lag < 0.5) under.write(surface, air, grid, live.births.front, live.births.fronts, lag);
+      };
       this.foamLive = live;
       this.foamHeadState = 'ready';
     }).catch((error: unknown) => {

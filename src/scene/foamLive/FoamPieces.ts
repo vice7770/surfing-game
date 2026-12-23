@@ -45,6 +45,11 @@ export const PIECES_LOOK = {
    * crumb. On the water anything larger alone is flat foam, not a piece, and in the air it is spray (P).
    */
   most: [0.8, 0.014] as const,
+  /**
+   * Alone at its own height it flies: then it is a crumb or a drop, no larger in radius than the last, m. Alone is where
+   * foam fills less than the first share of the room beside it, and not alone from the second (P).
+   */
+  alone: [0.03, 0.16, 0.02] as const,
   /** How far a piece in the pile may stand out over its top, share of its radius: long ones lie, they don't stick up (P). */
   stands: 0.45,
   /** Of the clumps and crumbs, the share drawn as torn strands: what reads as torn water, not as popcorn (P). */
@@ -163,9 +168,13 @@ if ( fpPlace.w >= 0.0 && fpAway > ${f(L.near[0])} ) {
     // How deep the foam is here: a large piece by itself is a heap for its own cell, but not for the next.
     float deep = dot( foamPileAt( fpPlace.xz ), vec4( 1.0 ) );
     vec2 beside = vec2( 0.45, 0.2 );
-    float thick = min( deep, 0.5 * dot( foamPileAt( fpPlace.xz + beside ) + foamPileAt( fpPlace.xz - beside ), vec4( 1.0 ) ) );
+    vec4 aside = 0.5 * ( foamPileAt( fpPlace.xz + beside ) + foamPileAt( fpPlace.xz - beside ) );
+    float thick = min( deep, dot( aside, vec4( 1.0 ) ) );
     float over = fpPlace.y - waterHeightAt( fpPlace.xz );
-    radius = min( radius, ${f(L.most[0])} * thick + ${f(L.most[1])} );
+    float layer = max( 1e-3, foamLayerAt( fpPlace.xz ) );
+    float full = dot( aside, max( vec4( 0.0 ), 1.0 - abs( clamp( over / layer - 0.5, 0.0, 3.0 ) - vec4( 0.0, 1.0, 2.0, 3.0 ) ) ) ) / layer;
+    float alone = 1.0 - smoothstep( ${f(L.alone[0])}, ${f(L.alone[1])}, full );
+    radius = min( radius, mix( ${f(L.most[0])} * thick + ${f(L.most[1])}, ${f(L.alone[2])}, alone ) );
     // Its own number, the same all its life.
     float own = fract( fpHash( float( fpPiece ) + 0.5 ) + foamChance( fpMove ) );
     bool torn = kind < 1.5 && fract( own * 71.0 ) < ${f(L.torn)};
