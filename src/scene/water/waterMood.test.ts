@@ -3,13 +3,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
 import { BoardFanMesh } from '../BoardFanMesh';
+import { bandShaders } from '../EdgeBand';
 import { moodSkyPower } from '../moodSky';
 import { FarFieldOcean } from '../FarFieldOcean';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { setFaceLight } from './faceLight';
 import { glitterMode, setGlitter } from './glitter';
 import { moodFanLight } from './moodSpray';
-import { applyWaterMoodConfig, moodRewrite, moodRippleMap, onWaterMoodChange, waterMoodConfig, waterMoodSwitch } from './waterMood';
+import { MOOD_READ, applyWaterMoodConfig, moodRewrite, moodRippleMap, onWaterMoodChange, waterMoodConfig, waterMoodSwitch } from './waterMood';
 
 function compiled(material: Material) {
   const shader = { uniforms: {} as Record<string, unknown>, vertexShader: ShaderLib.physical.vertexShader, fragmentShader: ShaderLib.physical.fragmentShader };
@@ -63,6 +64,18 @@ describe('?waterMood=bold: the Canyon\'s water under a low sun (a trial)', () =>
       // Its own values, never the game's: no name of a replaced uniform is left.
       expect(fragment).not.toMatch(/\bwater(Reflection|Chop|GlitterUnresolved|RippleMap)\b/);
     }
+    // The light is worked out at the mesh's corners, from the water's own height; past the side edges from the band's.
+    const count = (text: string, piece: string) => text.split(piece).length - 1;
+    const band = bandShaders(on[0].vertex, on[0].fragment);
+    expect([count(on[0].vertex, MOOD_READ), count(band.vertex, MOOD_READ)]).toEqual([1, 0]);
+    expect(band.vertex.slice(band.vertex.indexOf('float moodRead('))).toMatch(/^float moodRead\( vec2 xz \) \{\s+float w = waterBandWeight/);
+    for (const { vertex, fragment } of [on[0], band]) {
+      expect(count(vertex, 'moodThrough( refract(')).toBe(1);
+      expect(fragment).not.toContain('moodThrough(');
+      for (const name of ['H', 'Dip', 'Sun', 'Sky', 'Back', 'SunTilt', 'BackTilt']) expect([vertex, fragment].map((text) => new RegExp(`varying vec\\d vMood${name};`).test(text)), name).toEqual([true, true]);
+    }
+    // The far sea has no wave to look into, and nothing at its corners.
+    expect(on[1].vertex).toBe(before[1].vertex);
     applyWaterMoodConfig(undefined);
     stop();
     // The uniforms stay handed over (`keptUniforms.ts`); the programs and their keys are today's to the letter.
