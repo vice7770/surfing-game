@@ -527,6 +527,18 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      distance too empty while the pool is not full; its cause is looked for before drops and mist. The births (`foamStart`) and the look builder's cure are merged there.
    - **Corrected, 17:19 UTC** (`claude/foam-live` 29fa58743): nothing is missing far away in the running game, the count left out the far pieces (from 100 to 120 m on they carry a front, eight to the metre). At Big's fullest moment a third is missing at 80 to 160 m, not half. **What is wrong in the running game** is
      the look: from about 30 m every piece has a hard white rim and the front sparkles like crystals (looked at, 17:20). The look builder cures it before or right after the speed test. The motion builder goes on with drops and mist, out of the same account of energy.
+   - **The speed test, 17:39 to 17:55 UTC** (`claude/foam-pieces` 1d8d56886, running game, Canyon Big, High, seed 4, quiet machine, two rounds each; `docs/research/foam-engine/bench/live.mjs`): **the engine costs 6 to 8 ms of the graphics card a picture at 1280 × 720. The limit is 2, so it misses it**, and the estimate of 2.5 ms was wrong. The owner's "thicker" is not the reason: 0.5 to 1.0 ms more than thinner.
+
+     | Place | Off, median / 95th | Thinner | Thicker | Pictures a second | Sea's speed |
+     | --- | --- | --- | --- | --- | --- |
+     | Ride | 9.0 / 11.0 ms | 16.7 / 20.7 | 17.2 / 20.1 | 60 in all three | 1.00, 0.99, 1.00 |
+     | 8 m from the foam | 10.5 / 12.4 | 17.0 / 21.9 | 17.8 / 22.4 | 60 in all three | 1.00, 0.97, 0.96 |
+     | 5 m, foam fills the picture | 9.2 / 11.8 | 15.3 / 18.0 | 16.3 / 18.6 | 60 in all three | 1.00 |
+     | The same at 2240 × 1260 (Retina), no sea guard | 14.5 / 21.3 | 17.9 / 27.2 | 18.5 / 27.7 | 60, 49, 48 | **0.52, 0.20, 0.20** |
+
+     The timer also counts the sea's own work where it overlaps. The last row has no `seaGuard`, which in the owner's game makes the picture coarser and keeps the sea at speed. **A finding of its own:** at that density today's game without the engine already runs the sea at half speed in that place; on 10 December an ordinary ride at 1512 × 982 held 1.00. To be measured again on a ride,
+     and the switch that made the difference named. **Told the owner** (17:57 UTC). **Next, before any new feature:** the split of the cost in one page, then the largest part made cheap. Suspected: the light is worked out at all four corners of all 131,072 places, also behind the camera. Drawing at most 1.3 ms, movement at most 0.7. The foam stays off in their game until it holds 60 on their own screen.
+   - **The sparkling edges are cured** (502d2e0f3): each piece wrote its cover into the picture's own transparency, and the page behind shone through. Only the running page shows such a fault, a picture saved from the canvas doesn't.
 
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
@@ -722,6 +734,7 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      path is given there, the body didn't make it: part B has to show it in the simulation. On the Canyon's own wall (1.7 to 2.1 m) it is just enough on Big and not on Medium (worked out by hand).
    - **That answer is provisional** (its builder's own correction, 17:51 UTC): the body on paper could press anywhere under its feet at any lean. The game's ankles can't: with the body more than about 14° off the deck's upright the feet press at the edge on the side of the lean, and at the lip that body leans 19 to 26°. The 169 climbs are worked out again with the game's ankles; until then nobody
      builds on "it can".
+
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.

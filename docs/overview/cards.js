@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T18:51:00+01:00',
+  updated: '2026-12-23T18:57:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -50,11 +50,11 @@ window.LINEUP = {
 
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'The new foam now runs in the real game, not only in our films. From about 30 m away every piece gets a hard white edge there and sparkles like a crystal. That is fixed. The speed test is running now: without, thinner, thicker.',
-      next: 'The numbers. It has to stay at 60 pictures a second. Then finer pieces close to the camera, and foam that starts earlier on the very steep part, like in your video.',
+      now: 'The speed is measured. The game still holds 60 pictures a second at normal sharpness, but the new foam nearly doubles the work of the graphics card. For your Retina screen that is too much. Your thicker foam is not the reason: it costs almost the same as the thinner one.',
+      next: 'Make the foam cheap first, then measure again on a screen like yours. Only then finer pieces close to the camera, and your word on putting it in your game.',
       crew: [
-        { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'Draws 100,000 pieces as one white mass', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Makes the movement of the pieces cheaper', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Makes the drawing of the pieces cheaper', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'slower-legs', area: 'Movement', state: 'now', agents: 1, title: 'Slower legs in turns',
       what: 'The legs move at half pace while the stick is out, so changing stance in a turn tips the surfer less.',
