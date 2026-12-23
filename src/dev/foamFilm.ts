@@ -50,8 +50,10 @@ interface FoamShot {
   /** With the foam engine on: each moment again as `plain` (no heads), `no-tone` (the water's own white left), `no-spray`, `no-bits`, `no-grain` (the skin's own), or `weak`, `strong` (its energy times `WEAK_STRONG`, spray off) and the same with `-spray`. */
   also?: ('plain' | 'no-tone' | 'no-spray' | 'no-bits' | 'no-grain' | 'weak' | 'strong' | 'weak-spray' | 'strong-spray')[];
   quality?: number;
-  /** The game's own live foam (`?foamEngine=on`) again by each name: with other numbers of `PIECES_LOOK`, another sheet, or `under: false`, without the white under it. */
-  looks?: Record<string, { look?: Partial<PiecesLook>; sheet?: string; under?: boolean }>;
+  /** The game's own live foam (`?foamEngine=on`) again by each name: with other numbers of `PIECES_LOOK`, another sheet, or `under: false`, without the white under it. `held` draws the pieces of the moment before: standing `still`, or each gone on at its `own` speed; `pan` turns the camera by so many pixels, so that only what the picture's own grid does to them changes. */
+  looks?: Record<string, { look?: Partial<PiecesLook>; sheet?: string; under?: boolean; held?: 'still' | 'own'; pan?: number }>;
+  /** The game's live foam within so many m of the first camera: how its pieces stir from one of `steps` to the next (`measureStir`). */
+  stir?: number;
   /** How many steps before each moment are drawn, 12 without it: the live foam (`FoamLive`) only moves in drawn steps, and needs about 300 to be itself. */
   warm?: number;
   /** A surfer put on the wave at `step`, who then holds `input`, and from `turn` s on `then`. */
@@ -152,6 +154,7 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
       water.update();
       for (const run of living.values()) run.step((hooks as Any).renderer, mode.host.snapshot, mode.config?.dx ?? 1, solver.time - started, eyeAt(cameras[0].cam, step()));
     };
+    let before: { at: number; place: Float32Array; move: Float32Array } | undefined;
     for (const at of steps) {
       while (shot.live && step() < at) {
         hooks.mode.advance(step() < liveFrom ? Math.min(12, liveFrom - step()) : 1, idle as Any);
@@ -197,7 +200,7 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
         };
         if (shot.live && head) { await drawLive(hooks, head, camera, shot.live, living, draw, log); if (shot.cloud) await drawCloud(hooks, head, camera, shot.cloud, draw, log); if (shot.swap) await drawSwapped(hooks, head, camera, shot, living, draw); continue; }
         await draw('');
-        if (shot.looks && mode.liveFoam) await drawLooks(hooks, shot.looks, draw);
+        if (shot.looks && mode.liveFoam) await drawLooks(hooks, shot.looks, draw, camera, before && { ...before, dt: (at - before.at) * STEP });
         pieces = head?.pieces;
         baked = mode.foamBitsMesh && { ...mode.foamBitsMesh.drawn };
         if (shot.sits && mode.foamBitsMesh && head) {
@@ -276,6 +279,14 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
       lost.sort((a, b) => a - b);
       // What the crests lose over half a second, kW a metre: tracks, median, 90 %, most.
       if (lost.length) await log({ step: at, kiloWatts: [lost.length, ...[0.5, 0.9, 1].map((q) => +(lost[Math.floor(q * (lost.length - 1))] / 1000).toFixed(2))] });
+      if (mode.liveFoam && (shot.stir || Object.values(shot.looks ?? {}).some(({ held }) => held))) {
+        const now = { at, ...stateOf((hooks as Any).renderer, mode.liveFoam.motion.state.present) };
+        if (before && shot.stir) {
+          const { measureStir } = await import('./foamMeasure');
+          await log({ stir: at, since: before.at, ...measureStir(before.place, before.move, now.place, now.move, cameras[0].camera.position, shot.stir, (at - before.at) * STEP) });
+        }
+        before = now;
+      }
       if (mode.liveFoam) {
         const { front, fronts } = mode.liveFoam.births;
         // The fronts where the camera looks: along the beach, out to sea, height, foam, pace, seconds since they landed.
@@ -331,19 +342,34 @@ async function alone(hooks: RecordingHooks, head: Any, pieces: { mesh: Any }, pl
   head.shown = true;
 }
 
+/** The live foam's two textures, read back. */
+function stateOf(renderer: Any, present: Any): { place: Float32Array; move: Float32Array } {
+  const [place, move] = [0, 1].map((n) => { const data = new Float32Array(present.width * present.height * 4); renderer.readRenderTargetPixels(present, 0, 0, present.width, present.height, data, undefined, n); return data; });
+  return { place, move };
+}
+
 const looksDrawn = new Map<string, Any>();
 /** The game's live foam with other looks. */
-async function drawLooks(hooks: RecordingHooks, looks: NonNullable<FoamShot['looks']>, draw: (what: string, set?: () => void) => Promise<void>): Promise<void> {
+async function drawLooks(hooks: RecordingHooks, looks: NonNullable<FoamShot['looks']>, draw: (what: string, set?: () => void) => Promise<void>, camera: PerspectiveCamera, before?: { place: Float32Array; move: Float32Array; dt: number }): Promise<void> {
   const mode = hooks.mode as Any;
   const live = mode.liveFoam;
+  const texture = (data: Float32Array) => Object.assign(new DataTexture(data, 512, 256, RGBAFormat, FloatType), { needsUpdate: true });
   const { water } = mode.rollerFront;
   const { FoamPieces, PIECES_LOOK } = await import('../scene/foamLive/FoamPieces');
   const tone = water.foamTone;
-  for (const [name, { look, sheet, under = true }] of Object.entries(looks)) {
+  for (const [name, { look, sheet, under = true, held, pan = 0 }] of Object.entries(looks)) {
     if (!looksDrawn.has(name)) looksDrawn.set(name, FoamPieces.of(await sheetOf(sheet), water.materialUniforms, live.motion, look && { ...PIECES_LOOK, ...look }));
     const pieces = looksDrawn.get(name);
     mode.scene.add(pieces.mesh);
-    await draw(name, () => { live.pieces.mesh.material.visible = false; pieces.follow(live.motion); water.foamTone = under ? tone : undefined; water.written = undefined; });
+    const old = held && before && { place: before.place.slice(), move: before.move };
+    if (old && held === 'own') for (let n = 0; n < old.place.length; n += 4) for (let c = 0; c < 3; c += 1) old.place[n + c] += old.move[n + c] * before!.dt;
+    const [heldPlace, heldMove] = old ? [texture(old.place), texture(old.move)] : [];
+    const turn = pan * 2 * Math.tan((camera.fov * Math.PI) / 360) / (hooks as Any).renderer.domElement.height;
+    camera.rotateY(turn);
+    camera.updateMatrixWorld();
+    await draw(name, () => { live.pieces.mesh.material.visible = false; if (heldPlace) pieces.show(heldPlace, heldMove); else pieces.follow(live.motion); water.foamTone = under ? tone : undefined; water.written = undefined; });
+    camera.rotateY(-turn);
+    camera.updateMatrixWorld();
     water.foamTone = tone;
     water.written = undefined;
     live.pieces.mesh.material.visible = true;

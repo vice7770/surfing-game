@@ -134,3 +134,48 @@ export function withSizesOf(place: Float32Array, move: Float32Array, other: { pl
   mine.forEach((n, rank) => { out[4 * n + 3] = Math.floor(move[4 * n + 3]) + Math.max(0.001, Math.min(0.999, sizes[Math.floor((rank / mine.length) * sizes.length)])); });
   return out;
 }
+
+export interface FoamStir {
+  pieces: number;
+  /** How far a piece goes past the pieces within `BESIDE` of it in the step, cm: the middle one, nine tenths, 99 of a hundred. */
+  apart: [number, number, number];
+  /** How much its speed changes in the step, m/s: the same three. */
+  jolt: [number, number, number];
+  /** How far it lands from where its speed was taking it, cm: the same three. */
+  off: [number, number, number];
+}
+
+const BESIDE = 0.15;
+
+/** The pieces within `near` m of the eye from one step (`place`, `move`) to the next, a `dt` later. */
+export function measureStir(place0: Float32Array, move0: Float32Array, place1: Float32Array, move1: Float32Array, eye: { x: number; y: number; z: number }, near: number, dt = 1 / 60): FoamStir {
+  const cells = new Map<string, number[]>();
+  const at: number[] = [];
+  const key = (n: number, i = 0, j = 0, k = 0) => `${Math.floor(place0[n] / BESIDE) + i},${Math.floor(place0[n + 1] / BESIDE) + j},${Math.floor(place0[n + 2] / BESIDE) + k}`;
+  for (let n = 0; n < place0.length; n += 4) {
+    // The same piece still: alive before and older now.
+    if (place0[n + 3] < 0 || !(place1[n + 3] > place0[n + 3])) continue;
+    if (Math.hypot(place0[n] - eye.x, place0[n + 1] - eye.y, place0[n + 2] - eye.z) > near) continue;
+    at.push(n);
+    const cell = key(n);
+    if (cells.has(cell)) cells.get(cell)!.push(n); else cells.set(cell, [n]);
+  }
+  const apart: number[] = [];
+  const jolt: number[] = [];
+  const off: number[] = [];
+  for (const n of at) {
+    const goes = [0, 1, 2].map((c) => place1[n + c] - place0[n + c]);
+    jolt.push(Math.hypot(...[0, 1, 2].map((c) => move1[n + c] - move0[n + c])));
+    off.push(100 * Math.hypot(...[0, 1, 2].map((c) => goes[c] - dt * move0[n + c])));
+    const mean = [0, 0, 0];
+    let count = 0;
+    for (let i = -1; i <= 1; i += 1) for (let j = -1; j <= 1; j += 1) for (let k = -1; k <= 1; k += 1) for (const m of cells.get(key(n, i, j, k)) ?? []) {
+      if (m === n || Math.hypot(place0[m] - place0[n], place0[m + 1] - place0[n + 1], place0[m + 2] - place0[n + 2]) > BESIDE) continue;
+      for (let c = 0; c < 3; c += 1) mean[c] += place1[m + c] - place0[m + c];
+      count += 1;
+    }
+    if (count > 2) apart.push(100 * Math.hypot(...goes.map((v, c) => v - mean[c] / count)));
+  }
+  const spread = (line: number[]): [number, number, number] => { line.sort((a, b) => a - b); return [0.5, 0.9, 0.99].map((q) => line[Math.floor(q * (line.length - 1))] ?? 0) as [number, number, number]; };
+  return { pieces: at.length, apart: spread(apart), jolt: spread(jolt), off: spread(off) };
+}

@@ -21,8 +21,8 @@ import { kindCells, PIECE_KIND, type PiecesAsset, type PiecesInfo } from './piec
  * It needs nothing else: the pile comes from `motion.pile.uniforms` (`foamPile`, `foamMap`, `foamHeap`), the water's height and
  * the sun from the water's own uniforms, the forms from `assets/foam-engine` (`pieces-a.png`, `pieces-b.png`, `pieces.json`).
  * With the sky that is nine of the sixteen textures a program may read. Pieces are drawn where the sea is drawn: step the
- * motion after the water has taken its new state, in the same picture. Not in here: the water's own foam under the pieces.
- * Between two pieces one sees the water, and it has to be white there.
+ * motion after the water has taken its new state, in the same picture. Between two pieces one sees the water, and it has
+ * to be white there: that is `foamUnder.ts`.
  *
  * Nothing is remembered from picture to picture, so all that changes in a piece has to follow from its place, its speed and its
  * age without a step: how it lies, how torn it is, how large.
@@ -91,8 +91,12 @@ export const PIECES_LOOK = {
   thin: 0.13,
   /** The cover at which a pixel begins to be foam and is foam whole: a torn rim is soft, or the cut rounds it (P). */
   rim: [0.12, 0.7] as const,
-  /** The sheet is read this many levels finer than its size in the picture: torn, not soft (P). */
-  crisp: 1.2,
+  /**
+   * The sheet is read so many levels finer than its size in the picture. None: at 1.2 the mass glitters as the camera moves.
+   * With the camera turned by half a pixel, 0.32 of the grain is another in the middle and 0.73 in the worst tenth; at true
+   * size 0.26 and 0.53. The water alone has 0.13 and 0.18.
+   */
+  crisp: 0,
   /** Pieces nearer to the eye than the first are gone, from the second whole, m. */
   near: [0.35, 1.1] as const,
 } as const;
