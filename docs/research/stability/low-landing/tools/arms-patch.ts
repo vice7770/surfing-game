@@ -56,7 +56,7 @@ RideSession.prototype.step = function (this: RideSession, ...args: Parameters<Ri
     const t = k.n / 60 + 1e-9;
     const over = (a: number, b = Number.POSITIVE_INFINITY): boolean => t >= a && t < b;
     const input: Any = { ...args[2] };
-    if (w.stick !== undefined) { if (over(w.stick, w.stick + 1)) input.steer = w.side; else delete input.steer; }
+    if (w.stick !== undefined) { input.steer = over(w.stick, w.stick + 1) ? w.side : 0; }
     if (w.held) input.crouch = 1;
     if (w.act === 'pump') {
       const pressed = over(w.at, 1.2) || (t >= 1.5 && (t - 1.5) % 1.3 < 1);
@@ -68,6 +68,8 @@ RideSession.prototype.step = function (this: RideSession, ...args: Parameters<Ri
     }
     if (w.act === 'foot' && over(0.6, 1.4)) input.backFoot = true;
     if (w.act === 'front' && k.n === Math.round(w.at * 60)) input.frontPump = true;
+    // A stick or a stance that isn't a number throws the surfer to NaN, and the water stops the whole sea there.
+    for (const x of [input.steer, input.crouch ?? 0, input.compress ?? 0]) if (!Number.isFinite(x)) throw new Error(`${SCRIPTS[k.i % words.length]}: not a number in ${JSON.stringify(input)}`);
     args[2] = input;
   }
   const out = step.apply(this, args);
