@@ -5,6 +5,7 @@ import { BONES } from './humanoidBones';
 import { HumanoidRig } from './HumanoidRig';
 import { posturePoints } from './posturePoints';
 import { createRiderVisualState, type RiderVisualState } from './riderVisualState';
+import { RIG_SWITCHES } from './stanceBlend';
 import { createTestHumanoid } from './testHumanoid';
 
 const STEP = 1 / 60;
@@ -131,6 +132,36 @@ describe('the body inertia', () => {
     rig.solve(back());
     plainHips.updateMatrixWorld(true);
     expect(hips.getWorldPosition(new Vector3()).distanceTo(plainHips.getWorldPosition(new Vector3()))).toBeLessThan(0.01);
+  });
+
+  it('takes a second jump right behind the first for a jump too (`?bodyMoves=clips`): an arm thrown over and back as the surfer falls', () => {
+    /** The fastest a forearm is drawn, rad/s: turned over as the fall begins, moving on at 12 rad/s, and turned over again `gap` frames later. */
+    const fall = (gap: number) => {
+      const { bones } = createTestHumanoid();
+      const inertia = new BodyInertia(bones);
+      const forearm = bones.get(BONES.foreArm.right)!;
+      const rest = new Map([...bones.values()].map((bone) => [bone, bone.quaternion.clone()]));
+      const across = new Vector3(0, 0, 1);
+      let before: Quaternion | undefined;
+      let most = 0;
+      for (let n = 0; n < 60; n += 1) {
+        for (const [bone, quaternion] of rest) bone.quaternion.copy(quaternion);
+        forearm.quaternion.multiply(new Quaternion().setFromAxisAngle(across, n < 20 ? 0 : n < 20 + gap ? 2.9 + 0.2 * (n - 20) : -0.1 + 0.2 * gap + 0.02 * (n - 20)));
+        const state = createRiderVisualState();
+        Object.assign(state, { phase: n < 20 ? 'standing' : 'fallen', clock: n * STEP });
+        inertia.apply(state);
+        const now = forearm.getWorldQuaternion(new Quaternion());
+        if (before) most = Math.max(most, fastest([before], [now], STEP));
+        before = now;
+      }
+      return most;
+    };
+    try {
+      RIG_SWITCHES.bodyMoves = 'clips';
+      for (const gap of [1, 2, 3, 4, 5, 8]) expect(fall(gap), `${gap} frames later`).toBeLessThan(2 * INERTIA_TURN);
+    } finally {
+      RIG_SWITCHES.bodyMoves = undefined;
+    }
   });
 
   it('holds while the clock stands still', () => {

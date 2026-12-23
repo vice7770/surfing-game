@@ -1,6 +1,7 @@
 import { Bone, Quaternion, Vector3, type Object3D } from 'three';
 import { BONES, type Side } from './humanoidBones';
 import { POINT, type RiderVisualState } from './riderVisualState';
+import { RIG_SWITCHES } from './stanceBlend';
 
 /**
  * A switch's jump decays with this half-life, s (Holden's critically damped
@@ -29,6 +30,11 @@ const JUMP_TRAVEL = 3;
  * frames at 144 Hz), then the rig's rate is learned again from its motion.
  */
 const JUMP_SPREAD = 2;
+/**
+ * Just after a jump the bone's rate is learned again from its motion; faster than this, rad/s, it isn't motion but a second
+ * jump (the quickest arm of the recorded rides turns at 18; `?bodyMoves=clips`).
+ */
+const SECOND_JUMP = 30;
 /** The body's pelvis point this far, m, from the last frame's: a teleport (a retry, a placement), drawn at once. */
 const TELEPORT = 3;
 /** A jump that would carry the hips further than this, m, starts over instead (a retry from the water onto a board nearby). */
@@ -136,6 +142,8 @@ export class BodyInertia {
   private readonly pelvis = new Vector3();
   private readonly hipsWorld = new Vector3();
   private clock = Number.NaN;
+  /** A second jump is looked for until then, s (`SECOND_JUMP`): `?bodyMoves=clips`, and a second after it is switched off, as today's arms come back. */
+  private secondUntil = -Infinity;
   private phase = '';
   private fallen = false;
   /** In the two-body duck-dive, or climbing back on straight after one (`apply`'s `own`). */
@@ -155,6 +163,7 @@ export class BodyInertia {
   /** Forgets the past: the next frame is drawn as the rig solves it. */
   reset(): void {
     this.clock = Number.NaN;
+    this.secondUntil = -Infinity;
   }
 
   /** After the rig's solve: blends the bones' jumps out, over the time since the last frame (from `state.clock`). */
@@ -199,6 +208,7 @@ export class BodyInertia {
       this.learn(goal, dt);
       return;
     }
+    if (RIG_SWITCHES.bodyMoves === 'clips') this.secondUntil = state.clock + 1;
     const base = (2 * LN2) / INERTIA_HALF_LIFE;
     // The two-body duck-dive draws its own hand-overs (`DIVE_DRAWN`, duck-drawn): its bones follow the physics' body as it
     // moves against the board its hands hold, and none of that is a jump (taken for jumps, the arms' turns as the chest
@@ -217,8 +227,11 @@ export class BodyInertia {
       // else the rig's rate is learned again from its motion.
       const after = track.spread > 0;
       const continuing = after && track.spread <= JUMP_SPREAD && goalRate.distanceTo(track.goalRate) > JUMP_TURN;
+      // Taken for its motion, a second jump (an arm thrown over and back as the surfer falls) was carried on: three pictures of
+      // an arm there and back again.
+      const second = after && !continuing && state.clock < this.secondUntil && goalRate.distanceTo(track.goalRate) > SECOND_JUMP;
       track.spread = continuing ? track.spread + 1 : 0;
-      if (!own && (switched || continuing || (!after && off > JUMP_TURN * dt))) {
+      if (!own && (switched || continuing || second || (!after && off > JUMP_TURN * dt))) {
         // The drawn bone carries on from where it was: the offset takes the jump. A jump breaks the pose, not its
         // motion: the rig's pose keeps the rate it had (this frame's rate is the jump itself).
         goalRate.copy(track.goalRate);

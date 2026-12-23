@@ -123,9 +123,13 @@ export class SurferHand {
   private readonly T = new Vector3();
   private readonly M = new Vector3();
   private readonly late = new Vector3();
+  private readonly line2 = new Vector3();
   private readonly drawn = new Quaternion();
   private readonly turn = new Quaternion();
   private readonly fan = new Quaternion();
+  /** Coming in or going out, the turn from the hand as drawn before to its own (axis times angle, rad), and whether the last solve was mixed too. */
+  private readonly apart = new Vector3();
+  private mixed = false;
 
   constructor(bones: ReadonlyMap<string, Bone>, side: 'left' | 'right') {
     const way = (this.way = side === 'left' ? 1 : -1);
@@ -178,6 +182,7 @@ export class SurferHand {
   solve(place: HandPlace, pose: HandPose): void {
     const { forearm: F, nose, toes, share } = place;
     this.follow(place);
+    if (share <= 0 || share >= 1 || this.step < 0) this.mixed = false;
     if (share <= 0) return;
     const { B, T, M, late, way } = this;
     // The palm's own turn: its back square to the elbow's plane, the thumb's side the way the elbow bends the arm.
@@ -221,7 +226,7 @@ export class SurferHand {
     // The back after the wrist's bend.
     const hint = this.late.copy(B).multiplyScalar(Math.cos(drop * DEG)).addScaledVector(F, Math.sin(drop * DEG));
     orientBone(bone, this.along, this.back, M, hint);
-    if (share < 1) bone.quaternion.slerpQuaternions(drawn, bone.quaternion.clone(), share);
+    if (share < 1) this.mix(drawn, share);
     for (const joint of this.joints) {
       const { quaternion } = joint.bone;
       const want = this.turn.setFromAxisAngle(joint.axis, joint.bend * curl);
@@ -231,6 +236,28 @@ export class SurferHand {
       else quaternion.copy(want);
     }
     bone.updateMatrixWorld(true);
+  }
+
+  /**
+   * The hand `share` of the way from how it was drawn before (`from`) to its own, round the side it began on: about half a turn
+   * apart the shorter way round changes sides, and the hand went over in a picture.
+   */
+  private mix(from: Quaternion, share: number): void {
+    const { apart, bone, turn } = this;
+    turn.copy(from).invert().multiply(bone.quaternion);
+    if (turn.w < 0) turn.set(-turn.x, -turn.y, -turn.z, -turn.w);
+    const sin = Math.hypot(turn.x, turn.y, turn.z);
+    const angle = 2 * Math.atan2(sin, turn.w);
+    const now = this.late.set(turn.x, turn.y, turn.z).multiplyScalar(sin < 1e-9 ? 2 : angle / sin);
+    if (this.mixed && angle > 1e-6) {
+      const long = this.line2.copy(now).multiplyScalar((angle - 2 * Math.PI) / angle);
+      if (long.distanceToSquared(apart) < now.distanceToSquared(apart)) now.copy(long);
+    }
+    apart.copy(now);
+    this.mixed = true;
+    const size = now.length();
+    bone.quaternion.copy(from);
+    if (size > 1e-9) bone.quaternion.multiply(turn.setFromAxisAngle(now.divideScalar(size), size * share));
   }
 
   /**
