@@ -5,7 +5,8 @@ import { waveNumber } from '../wave/dispersion';
 import type { ShallowWaterSolver } from '../wave/ShallowWaterSolver';
 import type { LensPoint, RollerLens } from '../wave/SpillingRoller';
 import type { SurfZoneSimulation } from '../wave/SurfZoneSimulation';
-import { SteepPatch, emptyTouch, type SteepUnderPoint } from './SteepPatch';
+import { STEEP_FLOATS, STEEP_SLOTS, emptyLane } from '../wave/steepMap';
+import { SteepPatch, carryTouch, emptyTouch, type SteepTouch, type SteepUnderPoint } from './SteepPatch';
 import { foamFelt } from '../wave/testWave';
 import type { SurfWater, WaterSample } from './SurfWater';
 
@@ -165,6 +166,11 @@ function catmullRomSlopes(t: number): [number, number, number, number] {
   const t2 = t * t;
   return [(-3 * t2 + 4 * t - 1) / 2, (9 * t2 - 10 * t) / 2, (-9 * t2 + 8 * t + 1) / 2, (3 * t2 - 2 * t) / 2];
 }
+
+/** The cells of the steep face's answers (`steepCell`), m: for a surfer on the board, and for a fallen one. */
+export const STEEP_CELL = { riding: 0.05, fallen: 0.1 } as const;
+/** How many times a step each of them is worked out: a wall that grows turns its foot by a third of a degree in half a step. */
+const QUARTERS = 4;
 
 export interface PhysicalSurfWaterOptions {
   poolWave?: SurfZoneSimulation['poolWave'];
@@ -715,9 +721,41 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     });
     if (this.steepStep !== steep.steps) {
       this.steepStep = steep.steps;
-      this.steepPatch.set(steep.lanes, steep.before, steep.since);
+      this.steepPatch.halfPace = steep.halfPace;
+      this.steepPatch.set(steep.lanes, steep.before, steep.since, steep.earlier, steep.past);
+      this.steepPace = this.steepTouch.pace;
     }
     return this.steepPatch;
+  }
+
+  /**
+   * A standing surfer's board asks at some 80 places 32 times a step, and in one step it moves a few centimetres on the wall. So the wall is worked out
+   * once for each cell of this size, m, that is asked for, at its middle, in each quarter of a step, and from there carried to the places in it: by its
+   * tilt, its bend and its movement. The cells go in with the wave. 0: every place is worked out for itself.
+   */
+  steepCell = 0;
+  private steepPace = 0;
+  private steepCellsOf = 0;
+  private readonly steepCells = new Map<number, { step: number; x: number; y: number; z: number; time: number; found: boolean; touch: SteepTouch }>();
+  private carriedTouch(patch: SteepPatch, x: number, y: number, z: number, out: SteepTouch): boolean {
+    const { steepCells, sampleTime: time, steepPace: pace, steepCell: size } = this, span = patch.span / QUARTERS;
+    if (this.steepCellsOf !== size || steepCells.size > 4000) { this.steepCellsOf = size; steepCells.clear(); }
+    const i = Math.floor(x / size), k = Math.floor((z - pace * time) / size), j = Math.floor(y / size), part = span > 0 ? Math.max(1 - QUARTERS, Math.min(0, Math.ceil(time / span))) : 0;
+    const key = ((i * 16384 + k) * 1024 + j) * QUARTERS - part;
+    let cell = steepCells.get(key);
+    if (!cell) steepCells.set(key, (cell = { step: -1, x, y, z, time, found: false, touch: emptyTouch() }));
+    const { touch } = cell;
+    if (cell.step !== this.steepStep) {
+      cell.step = this.steepStep;
+      cell.time = (part - 0.5) * span;
+      cell.x = (i + 0.5) * size; cell.y = (j + 0.5) * size; cell.z = (k + 0.5) * size + pace * cell.time;
+      cell.found = patch.touch(cell.x, cell.y, cell.z, cell.time, touch);
+    }
+    if (!cell.found) return false;
+    // At the wall's round shoulder, and where the nearest surface goes over from the wall to the top, every place itself: but for those well over the water.
+    if ((touch.turns || touch.shoulder) && touch.deep > -2 * size) return patch.touch(x, y, z, time, out);
+    carryTouch(touch, x - cell.x, y - cell.y, z - cell.z, time - cell.time, out);
+    return true;
   }
 
   /** The render nodes' surface at one of the sea's own places, with its tilt and how fast it rises. */
@@ -735,7 +773,7 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     // A reused sample leaves its last point's marks behind.
     out.flowAccelX = out.flowAccelY = out.flowAccelZ = out.buoyancyNormal = undefined;
     const patch = this.steepNow(), touch = this.steepTouch;
-    if (!patch || this.outside(x, z) || !patch.touch(x, y, z, this.sampleTime, touch)) return this.seaSample(x, y, z, out);
+    if (!patch || this.outside(x, z) || !(this.steepCell > 0 ? this.carriedTouch(patch, x, y, z, touch) : patch.touch(x, y, z, this.sampleTime, touch))) return this.seaSample(x, y, z, out);
     this.seaSample(x, y - touch.surfaceY + touch.sourceY, touch.sourceZ, out);
     if (out.outsideDomain || !out.wet) return this.seaSample(x, y, z, out);
     // The column stands on the bed here.
@@ -754,6 +792,29 @@ export class PhysicalSurfWater extends PlainHeightSurface implements SurfWater {
     patch.apply(touch, out);
     out.waterDepth = Math.max(0, out.waterDepth);
     return out;
+  }
+
+  /**
+   * The surface as it will stand `seconds` on, as far as a surfer can tell now: the steep face goes on as it goes (`SteepPatch.ahead`), and the sea's
+   * own water beside it stands as it does and travels with the wave. Worked out once a step, when it is asked for.
+   */
+  later(seconds: number): { surfaceAt(x: number, z: number): number } {
+    const lanes = new Float64Array(STEEP_FLOATS), here = emptyLane(), there = emptyLane();
+    let step = -1, now: SteepPatch | undefined;
+    /** How far the wave at (x, z) will have come by then, m. */
+    const travel = (x: number, z: number): number => {
+      if (now) for (let slot = 0; slot < STEEP_SLOTS; slot += 1) if (then.map.laneAt(slot, x, there) && Math.abs(z - there.zc) < 30 && now.map.laneAt(slot, x, here)) return there.zc - here.zc;
+      return 0;
+    };
+    const then = new SteepPatch({ surface: (x, z, out) => this.seaPoint(x, z - travel(x, z), out), flow: (_x, _z, out) => { out.x = out.z = 0; } });
+    return {
+      surfaceAt: (x, z) => {
+        now = this.steepNow();
+        if (now && step !== this.steepStep) { step = this.steepStep; then.set(now.ahead(seconds, lanes), lanes, 0); }
+        const height = now ? then.heightAt(x, z) : Number.NaN;
+        return height === height ? height : this.plainSurfaceAt(x, z - travel(x, z));
+      },
+    };
   }
 
   private seaSample(x: number, y: number, z: number, out: WaterSample): WaterSample {

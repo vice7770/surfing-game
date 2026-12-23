@@ -7,7 +7,7 @@
  * `new SteepWave(bytes)` with the file unpacked. `seek` a time, or `advance` it; it is then a `SurfWater` to ride on. It takes no push
  * from a body. `later(0.3)` gives the same wave 0.3 s on, whenever it is asked: a surfer with perfect eyes.
  */
-import { SteepPatch, emptyTouch, type SteepTouch, type SteepUnder, type SteepUnderPoint } from '../physics/SteepPatch';
+import { STEEP_HALF_PACE, SteepPatch, emptyTouch, type SteepTouch, type SteepUnder, type SteepUnderPoint } from '../physics/SteepPatch';
 import type { SurfWater, WaterSample } from '../physics/SurfWater';
 import { STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, emptyLane, steepFoot } from '../wave/steepMap';
 
@@ -70,6 +70,7 @@ export class SteepWave implements SurfWater, SteepUnder {
   private readonly flowW = new Float64Array(NODES);
   private readonly lanes = new Float64Array(STEEP_FLOATS);
   private readonly before = new Float64Array(STEEP_FLOATS);
+  private readonly earlier = new Float64Array(STEEP_FLOATS);
   private readonly t = [new Float64Array(4), new Float64Array(4)];
   private readonly wx = [new Float64Array(4), new Float64Array(4)];
   private readonly wz = [new Float64Array(4), new Float64Array(4)];
@@ -112,7 +113,9 @@ export class SteepWave implements SurfWater, SteepUnder {
     }
     this.lanesAt(this.time, this.lanes);
     this.lanesAt(this.time - 1 / 60, this.before);
-    this.patch.set(this.lanes, this.before, 1 / 60);
+    const past = Math.min(STEEP_HALF_PACE, this.time - this.from);
+    if (this.patch.halfPace && past > 0) this.lanesAt(this.time - past, this.earlier);
+    this.patch.set(this.lanes, this.before, 1 / 60, this.earlier, past);
   }
 
   /** The wave's lanes at a time, in the first slot. */
@@ -136,6 +139,7 @@ export class SteepWave implements SurfWater, SteepUnder {
   /** The same wave `seconds` on, at whatever moment it is asked. */
   later(seconds: number): () => SteepWave {
     const other = (this.next ??= new SteepWave(this.tape));
+    other.patch.halfPace = this.patch.halfPace;
     return () => { if (Math.abs(other.time - Math.min(this.to, this.time + seconds)) > 1e-9) other.seek(this.time + seconds); return other; };
   }
 

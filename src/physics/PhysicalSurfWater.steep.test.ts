@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ShallowWaterSolver, uniformEdges } from '../wave/ShallowWaterSolver';
 import type { SteepFaceTracker } from '../wave/SteepFaceTracker';
 import { STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, emptyLane, steepForward, writeLane } from '../wave/steepMap';
-import { PhysicalSurfWater } from './PhysicalSurfWater';
+import { PhysicalSurfWater, STEEP_CELL } from './PhysicalSurfWater';
 import { createWaterSample } from './SurfWater';
 
 const H = 2, DEPTH = 2.5, C = 6, CREST = -6;
@@ -61,6 +61,31 @@ describe("the steep face in the ride's own water", () => {
     expect(water.surfaceAt(0, CREST + 5)).toBeLessThan(plain.surfaceAt(0, CREST + 5) + 0.1);
     // A sample used again keeps nothing of the wall.
     expect(water.sampleAt(0, 0, 25, out)).toEqual(plain.sampleAt(0, 0, 25, createWaterSample()));
+  });
+
+  it('knows where the wall will stand a third of a second on', () => {
+    const { water } = tank(1), then = water.later(0.3);
+    for (let z = CREST - 8; z < CREST + 16; z += 0.3) expect(then.surfaceAt(0, z + 0.3 * C), `${z}`).toBeCloseTo(water.surfaceAt(0, z), 2);
+  });
+
+  it('carries an answer to the places near it: within 1 mm, a fifth of a degree and 0.05 m/s in 95 of 100', () => {
+    const { water } = tank(1), exact = createWaterSample(), carried = createWaterSample(), deep: number[] = [], turned: number[] = [], faster: number[] = [];
+    for (const offset of [-0.016, -0.004]) for (let z = CREST - 2; z < CREST + 9; z += 0.037) for (const under of [-0.1, 0.02, 0.1, 0.25, 0.5]) {
+      water.setSampleTime(offset);
+      const x = 0.02 + 0.03 * Math.sin(40 * z), y = water.surfaceAt(x, z) - under;
+      water.steepCell = 0; water.sampleAt(x, y, z, exact);
+      water.steepCell = STEEP_CELL.riding; water.sampleAt(x, y, z, carried);
+      deep.push(Math.abs((carried.surfaceY - exact.surfaceY) * exact.normalY));
+      turned.push(Math.acos(Math.min(1, carried.normalX * exact.normalX + carried.normalY * exact.normalY + carried.normalZ * exact.normalZ)) * (180 / Math.PI));
+      faster.push(Math.hypot(carried.flowX - exact.flowX, carried.flowY - exact.flowY, carried.flowZ - exact.flowZ));
+    }
+    const most = (v: number[], q: number) => v.sort((a, b) => a - b)[Math.floor(q * v.length)];
+    expect(most(deep, 0.95)).toBeLessThan(0.001);
+    expect(most(turned, 0.95)).toBeLessThan(0.2);
+    expect(most(faster, 0.95)).toBeLessThan(0.05);
+    expect(most(deep, 0.99)).toBeLessThan(0.003);
+    expect(most(turned, 0.99)).toBeLessThan(0.5);
+    expect(most(faster, 0.99)).toBeLessThan(0.1);
   });
 
   it("gives a body's push to the sea's water at the place the wall's comes from", () => {

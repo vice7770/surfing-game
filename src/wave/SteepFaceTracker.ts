@@ -200,6 +200,9 @@ class SteepWave {
 /** What `read` answers about a wave's face, for probes and tests. */
 export interface SteepReading { id: number; slot: number; way: 1 | -1; front: number; lead: number; speed: number; grown: number; born: number }
 
+/** Steps of lanes kept for the half height's travel: a fifth of a second (`STEEP_HALF_PACE`). */
+const PAST = 12;
+
 /**
  * The Canyon's steep face (`?canyonFace=steep`, off by default, never online): follows each wave's white along the reef and
  * writes the lanes of `SteepMap` beside it, all from the sea's own surface as drawn. It writes nothing back: the solver's
@@ -226,12 +229,19 @@ export class SteepFaceTracker {
    * @param run along shore, x: a wave whose white is first seen past `from` gets no face, `reef` is where the reef begins
    * (nothing stands before it, all may `REEF_IN` m on: the terrace's outer edge is a climb too), and `to` is where the white ends
    */
+  /** What the wall's water is reckoned from (`SteepPatch.halfPace`): then the lanes of the last fifth of a second are kept, and `earlier` are those from `past` s ago. */
+  halfPace = false;
+  earlier: Float32Array = this.before;
+  past = 0;
+  private readonly kept: { lanes: Float32Array; since: number }[] = [];
+
   constructor(private readonly way: 1 | -1, private readonly run: { readonly from: number; readonly reef: number; readonly to: number }) {}
 
   reset(): void {
     this.waves.length = 0;
     this.lanes.fill(0);
     this.before.fill(0);
+    this.kept.length = this.past = 0;
     this.since = 0;
     this.steps += 1;
   }
@@ -252,6 +262,15 @@ export class SteepFaceTracker {
     }
     this.before.set(this.lanes);
     this.since = dt;
+    if (this.halfPace) {
+      const { kept } = this, last = kept.length >= PAST ? kept.pop()! : { lanes: new Float32Array(STEEP_FLOATS), since: 0 };
+      last.lanes.set(this.lanes);
+      last.since = 0;
+      kept.unshift(last);
+      for (const entry of kept) entry.since += dt;
+      this.earlier = kept[kept.length - 1].lanes;
+      this.past = kept[kept.length - 1].since;
+    }
     this.steps += 1;
     this.lanes.fill(0);
     for (const wave of this.waves) this.write(wave);

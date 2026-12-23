@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, emptyLane, steepForward, steepHeight, steepPlace, steepReach, writeLane } from '../wave/steepMap';
-import { SteepPatch, emptyTouch, type SteepUnder } from './SteepPatch';
+import { STEEP_HALF_PACE, SteepPatch, emptyTouch, type SteepUnder } from './SteepPatch';
 import { createWaterSample } from './SurfWater';
 
 const DEG = 180 / Math.PI;
@@ -65,6 +65,29 @@ const FELT = ['depth, m', 'slope along, degrees', 'slope across', 'water along, 
   FLOOR = [0.002, 1, 1, 0.02, 0.02, 0.02];
 
 describe('the steep face as a body feels it', () => {
+  it('reckons the water from the half height with `halfPace`: slower up the wall where the crest runs ahead of it, and square to the wall just as before', () => {
+    const felt = (halfPace: boolean, past: number) => {
+      const sea = new Sea(), patch = new SteepPatch(sea), dt = 1 / 60, out: number[][] = [];
+      patch.halfPace = halfPace;
+      // The crest runs 1.5 m/s forward over the face: every lane's half height comes that much nearer to it.
+      const lanes = (time: number) => { sea.time = time; const data = sea.lanes(); for (let n = 0; n < STEEP_LANES; n += 1) data[STEEP_HEAD + n * STEEP_LANE_STRIDE + 2] -= 1.5 * time; return data; };
+      patch.set(lanes(0), lanes(-dt), dt, past ? lanes(-past) : undefined, past);
+      sea.time = 0;
+      for (const ahead of [-0.5, 0.5, 1.5, 3, 5, 7]) { const x = FRONT - 3, z = sea.crest(x) + ahead, t = emptyTouch(); if (patch.touch(x, patch.heightAt(x, z) - 0.05, z, 0, t)) out.push([t.up, t.square, t.flowX * t.normalX + t.flowY * t.normalY + t.flowZ * t.normalZ, t.deep, t.pace, t.runs]); }
+      return out;
+    };
+    const today = felt(false, STEEP_HALF_PACE), half = felt(true, STEEP_HALF_PACE), fresh = felt(true, 0);
+    expect(half.length).toBeGreaterThan(4);
+    half.forEach(([up, square, normal, deep, pace, runs], i) => {
+      expect(up).toBeLessThan(today[i][0] - 1);
+      expect([square, deep, pace]).toEqual([today[i][1], today[i][3], today[i][4]]);
+      expect(normal).toBeCloseTo(today[i][2], 12);
+      expect(pace - runs).toBeCloseTo(1.5, 5);
+      // A wall that has no past yet reads the last step alone.
+      expect(fresh[i][0]).toBeCloseTo(up, 5);
+    });
+  });
+
   it('leaves the sea alone where there is none of the shape, and outside its lanes', () => {
     const none = wall({ grown: 0 }), some = wall(), touch = emptyTouch();
     for (let x = -30; x < 30; x += 1.7) for (let z = -120; z < -70; z += 1.3) {

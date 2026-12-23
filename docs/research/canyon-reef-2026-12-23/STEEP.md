@@ -137,6 +137,11 @@ Measured 4 m from the white at 30 / 60 / 85 % of the height, Medium: up 2.4 / 3.
 
 **What it costs** (a trial on a busy machine, so an upper limit): the exact contact is 9 us a point, too dear for the 700 to 800 points a riding surfer asks for in a step. A small table under the board, 5 stations by 96 rows at the start and the end of the step, costs 0.25 to 0.3 ms to build and 0.6 us a point: about 0.75 ms a step. Against the exact one it is 0.5 to 0.8 mm off in depth on average (worst 123 mm, on Big), 0.4 to 0.7 degrees in slope and 0.03 to 0.07 m/s in the water. The worst cases need a look before the build is accepted.
 
+**As it was built (2026-12-23), decided by the coordinator:**
+- **The limits are met on Big.** No place's slope is more than 2 degrees from the drawn surface over a ruler of 1 cm. (Over a ruler of 4 cm the most is 4.8 degrees, where the top bends within those 4 cm; that number says nothing about the wall.) The water is never more than 0.9 m/s faster than the wall's own travel, and in the lower two thirds of the height always slower. Table: [the build's README](../canyon-steep-2026-12-23/README.md).
+- **The cost of a step while a surfer stands may be up to 1 ms** for the first rides, only while the board is within the steep part's reach, and nothing when it is far away or the switch is off. The aim for the owner's game stays 0.3 to 0.5 ms.
+- **The pace c of the law** above, behind `?steepPace=half` (off by default): the travel of the wall's half height, over 0.2 s, in place of the crest's own. At the reef's edge the crest runs forward over its own face, and that is no travel of the wave. It takes 0.5 to 1.0 m/s off the water through the crest (numbers in the build's README).
+
 ## What is drawn
 
 The same lanes and the same formula, sent with the picture as December's pocket sends its own (two vec4 a lane in place of one).

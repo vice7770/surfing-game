@@ -963,6 +963,8 @@ export interface SurfZoneConfig {
   canyonFace?: 'steep';
   /** With it: the steepest angle on a low face and on a high one, degrees (`steepTop`, 65 and 80; `?canyonFaceTop=`). */
   canyonFaceTop?: [number, number];
+  /** With it: the wall's water comes at the pace of its half height, not of its crest (`SteepPatch.halfPace`; `?steepPace=half`). */
+  steepPace?: 'half';
   /**
    * The held break (`CanyonHold`; canyon-hold, 2026-12-16): along version B's two outer arms a wave may not start breaking
    * ahead of its own white, which then runs along the wave at this pace, m/s (`CANYON_HOLD.pace`, 5, from the
@@ -2323,6 +2325,7 @@ export class SurfZoneSimulation {
       const { reefFrom, reefFade, tip, end } = CANYON_TERRACE;
       const way = end < tip ? -1 : 1;
       this.steep = new SteepFaceTracker(way, { from: reefFrom + 15 * way, reef: reefFrom - reefFade * way, to: end + 10 * way });
+      this.steep.halfPace = config.steepPace === 'half';
       this.steepSea = solverSteepSea(this.solver, tank.offshore);
     }
     this.sea = surfZoneSea(config);

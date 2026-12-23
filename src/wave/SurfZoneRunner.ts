@@ -8,7 +8,7 @@ import { withPocketReflex } from '../game/pocketReflex';
 import { RideAnalyzer, type Maneuver, type RideReport } from '../game/rideAnalysis';
 import type { PopUpReport, RiderSeparation } from '../physics/AttachedRider';
 import { BoardBody } from '../physics/BoardBody';
-import { PhysicalSurfWater } from '../physics/PhysicalSurfWater';
+import { PhysicalSurfWater, STEEP_CELL } from '../physics/PhysicalSurfWater';
 import { RideSession, type RideInput, type RiderPlacement } from '../physics/RideSession';
 import type { StanceName } from '../physics/riderPosture';
 import { createWaterSample } from '../physics/SurfWater';
@@ -842,6 +842,7 @@ export class SurfZoneRunner {
       if (session.rider.attached) this.lastSteer = ridden.steer;
       // The bodies push only the water's discharge (and tally their reactions): its surface heights, bed, lenses and
       // tubes hold through the step, so its render-node heights are found once each (the M1 CPU study, 2026-10-19).
+      this.water.steepCell = session.phase === 'fallen' ? STEEP_CELL.fallen : STEEP_CELL.riding;
       this.water.withSurfaceNodeCache(() => session.step(SURF_ZONE_STEP, this.water, ridden));
       // At a swept spot the lip strikes through the contact; its parcels' strips are off, so they would strike from
       // where nothing is drawn (the advisor's ruling 4).

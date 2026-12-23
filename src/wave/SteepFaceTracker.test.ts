@@ -174,6 +174,19 @@ describe('the steep face follows the white', () => {
     expect(lane.m).toBeLessThan(5);
   });
 
+  it('keeps how its lanes stood a fifth of a second ago where the water is reckoned from the half height, and nothing of it else', () => {
+    for (const halfPace of [true, false]) {
+      const { tracker, run } = wave(), seen: Float32Array[] = [];
+      tracker.halfPace = halfPace;
+      run(5, () => { seen.unshift(tracker.lanes.slice()); });
+      if (!halfPace) { expect(tracker.past).toBe(0); continue; }
+      expect(tracker.past).toBeCloseTo(0.2, 5);
+      expect(Array.from(tracker.earlier)).toEqual(Array.from(seen[12]));
+      tracker.reset();
+      expect(tracker.past).toBe(0);
+    }
+  });
+
   it('starts no face from white that is first seen far along the reef or by the shore, and forgets all on a reset', () => {
     const late = wave({ from: 20 });
     late.run(2);

@@ -2693,6 +2693,10 @@ describe('PhysicalMode', () => {
     expect(canyonFaceSwitch('?canyonFace=steep&canyonFaceTop=70,78')).toEqual({ canyonFace: 'steep', canyonFaceTop: [70, 78] });
     for (const top of ['70', '70,95', 'x,80', '10,80']) expect(canyonFaceSwitch(`?canyonFace=steep&canyonFaceTop=${top}`), top).toEqual({ canyonFace: 'steep' });
     expect(canyonFaceSwitch('?canyonFaceTop=70,78')).toEqual({});
+    // The pace the wall's water is reckoned from: with the steep face alone, and only the half height's.
+    expect(canyonFaceSwitch('?canyonFace=steep&steepPace=half')).toEqual({ canyonFace: 'steep', steepPace: 'half' });
+    expect(canyonFaceSwitch('?canyonFace=steep&steepPace=crest')).toEqual({ canyonFace: 'steep' });
+    expect(canyonFaceSwitch('?steepPace=half')).toEqual({});
     for (const search of ['', '?canyonFace', '?canyonFace=on', '?canyonface=steep']) expect(canyonFaceSwitch(search), search).toEqual({});
     const canyon = physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
     const beach = physicalSettingsFor('beach', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
