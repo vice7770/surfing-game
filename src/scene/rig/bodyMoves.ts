@@ -112,15 +112,16 @@ const STOOD: BodyPose = { trunk: { nose: 16, toes: 29, lean: 0, alone: 1 }, head
  *
  * `down`: the trunk folds further, 15 degrees in clip 11, the front hand low and forward over the deck (16 at 9.33-9.5 s), the rear
  * one low at the back (43 at 4.88 s: -18/12). `up`: clip 43 at 3.42-3.55 s, tall: front 28/-10 to 44/-5 at 0.97, rear -62/16 to -39/68
- * at 0.85. `still`: clip 7's one slow drift, the hands most. The arms at `up` traced, the rest by reading; the sizes est.
+ * at 0.85, but lower, its elbow under the shoulder and the hand out past it, as climbing in clips 11 and 16. `still`: clip 7's one slow
+ * drift, the hands most. The front arm at `up` traced, the rest by reading; the sizes est.
  */
 export const RIDING = {
   held: 0.5,
-  down: { trunk: { nose: 15, toes: 9 }, chest: 6, front: { nose: 14, toes: -2, reach: 0.04, drop: 8, open: 0 }, rear: { nose: 22, toes: 0, reach: 0.07, drop: -4, open: 0.1 } },
-  still: { trunk: { nose: 1, toes: 1 }, chest: 0, front: { nose: -5, toes: 0, reach: 0.02, drop: 4, open: 0 }, rear: { nose: 5, toes: -3, reach: 0.02, drop: 0, open: 0.05 } },
-  up: { trunk: { nose: -5, toes: -5 }, chest: -8, front: { nose: 26, toes: 10, reach: 0.04, drop: -4, open: 0.2 }, rear: { nose: -26, toes: 26, reach: 0.03, drop: -8, open: 0.2 } },
+  down: { trunk: { nose: 15, toes: 9 }, chest: 6, front: { nose: 14, toes: -2, reach: 0.04, elbowNose: 0, elbowUp: 0, drop: 8, open: 0 }, rear: { nose: 22, toes: 0, reach: 0.07, elbowNose: 0, elbowUp: 0, drop: -4, open: 0.1 } },
+  still: { trunk: { nose: 1, toes: 1 }, chest: 0, front: { nose: -5, toes: 0, reach: 0.02, elbowNose: 0, elbowUp: 0, drop: 4, open: 0 }, rear: { nose: 5, toes: -3, reach: 0.02, elbowNose: 0, elbowUp: 0, drop: 0, open: 0.05 } },
+  up: { trunk: { nose: -5, toes: -5 }, chest: -8, front: { nose: 26, toes: 10, reach: 0.04, elbowNose: 0, elbowUp: 0, drop: -4, open: 0.2 }, rear: { nose: -16, toes: 8, reach: 0.06, elbowNose: 0.7, elbowUp: -0.6, drop: -8, open: 0.2 } },
 } satisfies Record<string, number | Riding>;
-const OF_ARM = ['nose', 'toes', 'reach', 'drop', 'open'] as const;
+const OF_ARM = ['nose', 'toes', 'reach', 'elbowNose', 'elbowUp', 'drop', 'open'] as const;
 interface Riding { trunk: { nose: number; toes: number }; chest: number; front: Record<(typeof OF_ARM)[number], number>; rear: Record<(typeof OF_ARM)[number], number> }
 /** A new shape once the board tips by this much more or less (`HeldInput.slope`), and no sooner than so long after the last movement began, s: a shape every 0.5 to 1 s (clips 16, 17). */
 const TIPS = 0.35;
