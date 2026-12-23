@@ -169,6 +169,7 @@ if 'chance' in PARTS and os.path.isdir(f'{R}/late'):
     print('\nThe control: the switch off and the stick one frame later')
     for g in ('med', 'big'):
         K = [k for k in OFF if k.startswith(g) and k in L]; S = [k for k in K if side(k)]
+        if not K: continue
         c = lambda X: sum(X[k]['fell'] and X[k]['cause'] == 'balance' for k in S)
         print(f"{g}: {len(S)} steering rides, balance falls {c(OFF)} -> {c(L)}; last {sum(lasts(OFF[k]) for k in S)} -> {sum(lasts(L[k]) for k in S)}; lost {[(k, L[k]['fellAt'], L[k]['cause']) for k in S if lasts(OFF[k]) and not lasts(L[k])]}, saved {[k for k in S if lasts(L[k]) and not lasts(OFF[k])]}; 0.25 s or more sooner {sum(bool(OFF[k]['fell'] and L[k]['fell'] and L[k]['fellAt'] < OFF[k]['fellAt'] - .25 and L[k]['cause'] == 'balance') for k in S)}, later {sum(bool(OFF[k]['fell'] and L[k]['fell'] and OFF[k]['fellAt'] < L[k]['fellAt'] - .25) for k in S)}; lowest bar down by over 0.1 {sum(L[k]['lowest'] < OFF[k]['lowest'] - .1 for k in S)}, up {sum(OFF[k]['lowest'] < L[k]['lowest'] - .1 for k in S)}; straight rides that differ {sum(OFF[k] != L[k] for k in K if not side(k))}")
 

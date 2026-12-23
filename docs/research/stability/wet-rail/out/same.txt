@@ -1,0 +1,2 @@
+L1 the quick report, 3358c96f6 against this branch with the switch off: 26 of 26 rides equal in every field 
+   row for row on the fields both write: 28 of 28 files, 11912 rows

@@ -1,0 +1,197 @@
+
+L2 the full report, off -> on
+| group | rides | balance falls | wave | whitewater | last 5 s | lost | saved |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+only in one arm: [] []
+| tw-catch | 13 | 9 -> 9 | 0 -> 0 | 0 -> 0 | 4 -> 4 | 0 | 0 |
+| tw-ride | 13 | 6 -> 7 | 0 -> 0 | 0 -> 0 | 7 -> 6 | 1 | 0 |
+| med | 42 | 16 -> 21 | 2 -> 2 | 0 -> 0 | 24 -> 19 | 5 | 0 |
+| big | 135 | 41 -> 38 | 18 -> 18 | 0 -> 0 | 76 -> 79 | 3 | 6 |
+| all | 203 | 72 -> 75 | 20 -> 20 | 0 -> 0 | 111 -> 108 | 9 | 6 |
+| steering, standing tall | 62 | 23 -> 27 | 6 -> 6 | 0 -> 0 | 33 -> 29 | 5 | 1 |
+| steering, Crouch | 34 | 8 -> 8 | 4 -> 4 | 0 -> 0 | 22 -> 22 | 0 | 0 |
+| steering, Compress | 34 | 9 -> 7 | 4 -> 4 | 0 -> 0 | 21 -> 23 | 0 | 2 |
+| steering, Snap | 34 | 28 -> 27 | 4 -> 4 | 0 -> 0 | 2 -> 3 | 2 | 3 |
+| straight | 39 | 4 -> 6 | 2 -> 2 | 0 -> 0 | 33 -> 31 | 2 | 0 |
+lost: [('big:s1:w11:snap:left', 4.8167, 'balance'), ('big:s2:w6:snap:left', 3.5, 'balance'), ('big:s3:w13:none:left', 2.2333, 'balance'), ('med:s1:w6:none:left', 4.4667, 'balance'), ('med:s1:w6:none:right', 4.7, 'balance'), ('med:s2:w5:none:left', 2.7167, 'balance'), ('med:s3:w2:hisway', 4.9333, 'balance'), ('med:s3:w8:hisway', 4.6833, 'balance'), ('tw-ride:none:left', 4.2833, 'balance')]
+saved: [('big:s1:w9:snap:right', 3.9333, 'balance'), ('big:s2:w9:none:right', 2.3333, 'balance'), ('big:s2:w9:compress:left', 2.4, 'balance'), ('big:s2:w9:compress:right', 2.2, 'balance'), ('big:s3:w13:snap:left', 2.6167, 'balance'), ('big:s3:w13:snap:right', 3.95, 'balance')]
+
+
+L3 the rule's regressions, on against off, and the same rule the other way round
+worse with the switch: 22 rides {'lowest': 11, 'lasted,': 9, 'falls': 7}
+   big:s1:w9:snap:left | lowest bar 0.163 -> 0.000
+   big:s1:w11:snap:left | lasted, falls at 4.82 (balance); lowest bar 0.250 -> 0.000
+   big:s1:w11:snap:right | falls 4.82 -> 2.23
+   big:s2:w6:snap:left | lasted, falls at 3.50 (balance); lowest bar 0.113 -> 0.000
+   big:s2:w9:snap:left | falls 3.05 -> 1.95
+   big:s2:w9:snap:right | falls 2.82 -> 2.40
+   big:s3:w3:crouch:left | lowest bar 0.251 -> 0.139
+   big:s3:w3:compress:right | lowest bar 0.123 -> 0.000
+   big:s3:w3:snap:left | lowest bar 0.106 -> 0.000
+   big:s3:w3:snap:right | falls 3.13 -> 2.50
+   big:s3:w6:snap:right | falls 3.55 -> 2.27
+   big:s3:w12:snap:left | falls 4.28 -> 1.50
+   big:s3:w13:none:left | lasted, falls at 2.23 (balance)
+   med:s1:w6:none:left | lasted, falls at 4.47 (balance)
+   med:s1:w6:none:right | lasted, falls at 4.70 (balance); lowest bar 0.113 -> 0.000
+   med:s1:w10:none:left | lowest bar 0.255 -> 0.000
+   med:s1:w11:hisway | lowest bar 0.131 -> 0.030
+   med:s2:w5:none:left | lasted, falls at 2.72 (balance); lowest bar 0.393 -> 0.000
+   med:s3:w2:hisway | lasted, falls at 4.93 (balance)
+   med:s3:w8:hisway | lasted, falls at 4.68 (balance)
+   tw-catch:snap:straight | falls 3.67 -> 3.28
+   tw-ride:none:left | lasted, falls at 4.28 (balance); lowest bar 0.111 -> 0.000
+better with it: 16 rides {'falls': 7, 'lasted,': 6, 'lowest': 7}
+   big:s1:w9:snap:left | falls 4.53 -> 4.03
+   big:s1:w9:snap:right | lasted, falls at 3.93 (balance)
+   big:s2:w9:none:left | lowest bar 0.151 -> 0.013
+   big:s2:w9:none:right | lasted, falls at 2.33 (balance); lowest bar 0.171 -> 0.018
+   big:s2:w9:compress:left | lasted, falls at 2.40 (balance); lowest bar 0.386 -> 0.052
+   big:s2:w9:compress:right | lasted, falls at 2.20 (balance); lowest bar 0.406 -> 0.059
+   big:s2:w15:snap:left | falls 4.83 -> 2.87
+   big:s2:w15:snap:right | falls 4.98 -> 3.70
+   big:s3:w6:snap:left | falls 3.77 -> 3.20
+   big:s3:w9:snap:left | falls 4.40 -> 4.10
+   big:s3:w9:snap:right | falls 4.53 -> 4.23
+   big:s3:w13:snap:left | lasted, falls at 2.62 (balance)
+   big:s3:w13:snap:right | lasted, falls at 3.95 (balance); lowest bar 0.147 -> 0.007
+   med:s3:w11:none:right | lowest bar 0.347 -> 0.064
+   tw-ride:none:straight | falls 2.70 -> 2.40
+   tw-ride:snap:right | lowest bar 0.118 -> 0.000
+
+
+L4 the turn since the stick, on less off, deg: the median (pairs; further round, less far)
+| | the way over the ground 1.0 s | 1.5 s | 2.0 s | the nose 1.0 s | 1.5 s | 2.0 s |
+| --- | --- | --- | --- | --- | --- | --- |
+(each cell: with the switch off, then the change)
+| standing tall | +16.6 +0.9 (58; 45, 6) | +38.1 +1.3 (53; 39, 3) | +42.3 +1.6 (52; 36, 6) | +18.0 +0.9 (58; 43, 7) | +38.4 +1.1 (53; 35, 7) | +43.5 +1.3 (52; 38, 5) |
+| standing tall, left | +17.0 +1.0 (29; 24, 2) | +38.9 +1.2 (26; 20, 0) | +42.7 +1.7 (25; 17, 2) | +18.8 +1.0 (29; 23, 3) | +40.4 +1.1 (26; 17, 2) | +46.8 +1.4 (25; 17, 2) |
+| standing tall, right | +16.5 +0.9 (29; 21, 4) | +37.3 +1.5 (27; 19, 3) | +41.7 +1.5 (27; 19, 4) | +17.4 +0.9 (29; 20, 4) | +37.6 +1.2 (27; 18, 5) | +42.2 +1.3 (27; 21, 3) |
+| Crouch | +17.8 +1.5 (32; 26, 4) | +35.7 +2.4 (27; 25, 1) | +37.9 +3.3 (26; 21, 0) | +22.0 +1.4 (32; 24, 6) | +41.9 +2.7 (27; 26, 1) | +39.8 +3.5 (26; 23, 2) |
+| Crouch, left | +17.5 +1.5 (16; 13, 2) | +35.8 +2.4 (14; 13, 0) | +36.6 +3.3 (13; 11, 0) | +21.9 +1.6 (16; 13, 3) | +39.3 +2.8 (14; 14, 0) | +35.6 +3.4 (13; 12, 1) |
+| Crouch, right | +18.8 +1.5 (16; 13, 2) | +35.7 +2.5 (13; 12, 1) | +38.5 +3.3 (13; 10, 0) | +22.1 +1.4 (16; 11, 3) | +41.9 +2.5 (13; 12, 1) | +43.5 +3.5 (13; 11, 1) |
+| Compress | +20.6 +1.8 (32; 27, 3) | +39.8 +3.9 (26; 24, 2) | +40.4 +4.7 (26; 25, 1) | +26.4 +2.3 (32; 29, 2) | +42.1 +4.4 (26; 24, 2) | +45.4 +5.3 (26; 25, 0) |
+| Compress, left | +20.1 +1.8 (16; 14, 1) | +38.0 +3.2 (13; 12, 1) | +39.3 +4.3 (13; 12, 1) | +27.2 +2.5 (16; 15, 0) | +43.7 +3.8 (13; 12, 1) | +48.7 +4.6 (13; 12, 0) |
+| Compress, right | +21.1 +1.8 (16; 13, 2) | +40.3 +4.1 (13; 12, 1) | +41.1 +5.2 (13; 13, 0) | +26.4 +2.2 (16; 14, 2) | +40.5 +4.5 (13; 12, 1) | +43.2 +5.5 (13; 13, 0) |
+| Snap | +10.7 +2.8 (25; 20, 2) | +14.7 +12.9 (19; 18, 0) | +23.6 +12.7 (14; 12, 2) | +12.7 +4.5 (25; 22, 1) | +16.2 +14.8 (19; 19, 0) | +23.9 +13.4 (14; 12, 2) |
+| Snap, left | +9.5 +1.7 (12; 8, 2) | +19.1 +15.6 (10; 10, 0) | +27.0 +14.2 (7; 6, 1) | +11.9 +4.1 (12; 10, 1) | +20.8 +19.4 (10; 10, 0) | +25.2 +16.4 (7; 6, 1) |
+| Snap, right | +10.9 +3.0 (13; 12, 0) | +12.3 +7.4 (9; 8, 0) | +20.0 +12.7 (7; 6, 1) | +13.1 +5.4 (13; 12, 0) | +16.2 +8.5 (9; 9, 0) | +21.2 +11.6 (7; 6, 1) |
+| all | +16.6 +1.4 (147; 118, 15) | +36.3 +2.5 (125; 106, 6) | +39.7 +2.6 (118; 94, 9) | +19.6 +1.6 (147; 118, 16) | +38.4 +2.8 (125; 104, 10) | +40.1 +2.5 (118; 98, 9) |
+
+
+L5 after the stick is let go (tS 2.0): medians of the pairs that both still stand, off / on
+standing tall
+| s after the let-go | pairs | lean asked | plan | body | board from the level | board from the water | feet, cm | speed | load |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| -0.50 | 62 | 40.1 / 40.1 | 15.9 / 15.9 | 17.3 / 17.5 | 14.5 / 15.6 | 14.3 / 15.5 | 7.3 / 6.1 | 9.1 / 8.9 | 1.0 / 1.0 |
+| -0.25 | 60 | 49.9 / 49.9 | 27.6 / 27.6 | 27.2 / 27.5 | 24.9 / 26.3 | 25.5 / 26.3 | 7.0 / 6.1 | 9.4 / 9.3 | 1.2 / 1.2 |
+| +0.00 | 58 | 48.7 / 48.7 | 32.8 / 32.7 | 30.3 / 30.2 | 27.9 / 27.3 | 29.1 / 29.3 | 6.7 / 5.5 | 8.9 / 8.8 | 1.2 / 1.3 |
+| +0.25 | 56 | 28.6 / 28.6 | 33.9 / 33.8 | 30.3 / 30.1 | 28.8 / 28.4 | 29.7 / 29.9 | 7.7 / 6.8 | 8.5 / 8.5 | 1.1 / 1.1 |
+| +0.50 | 53 | 8.6 / 8.6 | 29.7 / 29.7 | 25.4 / 25.6 | 25.5 / 26.5 | 27.4 / 27.3 | 4.8 / 3.5 | 8.3 / 8.3 | 1.2 / 1.2 |
+| +0.75 | 52 | 0.1 / 0.1 | 14.3 / 14.7 | 12.2 / 12.3 | 9.1 / 9.1 | 9.7 / 9.6 | 0.7 / 0.7 | 7.2 / 7.1 | 1.0 / 0.9 |
+| +1.00 | 52 | 0.0 / 0.0 | 1.0 / 0.9 | 4.0 / 4.0 | 0.3 / 0.4 | 1.0 / 1.0 | 1.8 / 1.4 | 6.7 / 6.7 | 0.9 / 1.0 |
+| +1.25 | 52 | 0.0 / 0.0 | -1.5 / -1.4 | 2.8 / 2.9 | 3.2 / 3.3 | 4.9 / 5.1 | 0.6 / 0.3 | 7.0 / 7.1 | 1.0 / 1.1 |
+| +1.50 | 52 | 0.0 / 0.0 | -0.8 / -0.8 | 1.9 / 1.8 | 2.1 / 2.0 | 3.0 / 3.0 | 0.2 / 0.4 | 6.2 / 5.9 | 1.0 / 1.0 |
+past what the board holds for 0.1 s: 3 -> 3 of 58; new: ['med:s1:w6:none:right', 'med:s2:w5:none:left']
+the furthest lean of the body: 30.6 -> 30.8, paired -0.1; down within 1.5 s of the let-go: 4 -> 5
+
+Crouch
+| s after the let-go | pairs | lean asked | plan | body | board from the level | board from the water | feet, cm | speed | load |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| -0.50 | 34 | 49.7 / 49.7 | 23.1 / 23.4 | 26.2 / 27.2 | 22.4 / 23.5 | 22.2 / 23.8 | 8.7 / 8.4 | 10.3 / 10.1 | 1.0 / 1.0 |
+| -0.25 | 32 | 50.0 / 50.0 | 34.5 / 34.3 | 34.1 / 34.6 | 27.2 / 28.7 | 28.8 / 30.5 | 8.3 / 6.4 | 9.7 / 9.8 | 1.3 / 1.4 |
+| +0.00 | 32 | 48.7 / 48.7 | 37.1 / 37.5 | 35.5 / 36.8 | 29.6 / 29.9 | 31.7 / 33.0 | 10.0 / 9.7 | 10.0 / 10.0 | 1.2 / 1.1 |
+| +0.25 | 29 | 28.6 / 28.6 | 37.7 / 38.1 | 36.3 / 37.3 | 31.8 / 31.9 | 33.2 / 33.4 | 9.5 / 8.9 | 10.1 / 10.2 | 1.2 / 1.3 |
+| +0.50 | 27 | 8.6 / 8.6 | 31.5 / 31.4 | 28.2 / 29.9 | 25.3 / 28.4 | 26.5 / 29.7 | 8.2 / 7.4 | 9.6 / 9.7 | 1.2 / 1.2 |
+| +0.75 | 27 | 0.1 / 0.1 | 14.2 / 14.3 | 12.7 / 13.3 | 8.8 / 9.8 | 9.8 / 11.4 | 2.8 / 2.4 | 8.9 / 8.8 | 1.0 / 0.9 |
+| +1.00 | 26 | 0.0 / 0.0 | 1.1 / 1.1 | 2.7 / 2.7 | -0.0 / 0.2 | 1.1 / 2.0 | 1.4 / 1.3 | 8.8 / 8.9 | 1.0 / 1.0 |
+| +1.25 | 26 | 0.0 / 0.0 | -0.3 / -0.3 | 0.6 / 0.3 | 0.1 / 0.4 | 1.1 / 1.3 | 0.5 / 0.7 | 8.7 / 8.6 | 1.1 / 1.1 |
+| +1.50 | 26 | 0.0 / 0.0 | -0.1 / -0.0 | 0.1 / 0.0 | 0.2 / 0.1 | 0.6 / 1.1 | 0.2 / 0.3 | 8.0 / 8.1 | 1.0 / 1.0 |
+past what the board holds for 0.1 s: 11 -> 7 of 32; new: []
+the furthest lean of the body: 37.8 -> 37.9, paired -0.1; down within 1.5 s of the let-go: 6 -> 6
+
+Compress
+| s after the let-go | pairs | lean asked | plan | body | board from the level | board from the water | feet, cm | speed | load |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| -0.50 | 34 | 50.0 / 50.0 | 26.6 / 26.6 | 29.2 / 29.6 | 20.8 / 23.3 | 21.4 / 23.9 | 8.6 / 8.0 | 10.1 / 10.0 | 1.2 / 1.2 |
+| -0.25 | 32 | 50.0 / 50.0 | 36.2 / 36.4 | 36.5 / 37.3 | 29.7 / 32.7 | 31.2 / 34.0 | 9.4 / 8.4 | 9.7 / 9.8 | 1.3 / 1.3 |
+| +0.00 | 32 | 48.7 / 48.7 | 39.8 / 41.0 | 38.8 / 41.6 | 33.4 / 36.3 | 34.9 / 37.7 | 9.8 / 9.3 | 9.8 / 9.8 | 1.2 / 1.3 |
+| +0.25 | 28 | 28.6 / 28.6 | 40.6 / 40.9 | 38.5 / 40.7 | 29.6 / 32.9 | 33.2 / 35.5 | 10.2 / 9.3 | 10.0 / 10.1 | 1.3 / 1.3 |
+| +0.50 | 26 | 8.6 / 8.6 | 31.0 / 31.2 | 29.2 / 30.9 | 25.7 / 28.7 | 27.0 / 30.8 | 7.4 / 6.9 | 9.4 / 9.4 | 1.2 / 1.2 |
+| +0.75 | 26 | 0.1 / 0.1 | 11.6 / 11.5 | 11.1 / 13.2 | 6.7 / 9.2 | 7.7 / 10.5 | 2.7 / 2.5 | 8.6 / 8.6 | 1.0 / 0.9 |
+| +1.00 | 26 | 0.0 / 0.0 | 0.0 / -0.0 | 2.1 / 2.8 | -0.4 / -0.7 | 1.1 / 2.2 | 1.4 / 1.5 | 8.6 / 8.6 | 1.0 / 1.0 |
+| +1.25 | 26 | 0.0 / 0.0 | -0.3 / -0.3 | 0.4 / 0.6 | -0.0 / 0.2 | 1.8 / 3.2 | 0.6 / 0.6 | 8.2 / 8.0 | 1.0 / 1.0 |
+| +1.50 | 24 | 0.0 / 0.0 | -0.0 / 0.0 | -0.3 / 0.0 | -0.3 / -0.3 | 0.9 / 0.9 | 0.1 / 0.2 | 7.9 / 7.9 | 1.0 / 1.0 |
+past what the board holds for 0.1 s: 9 -> 13 of 32; new: ['big:s1:w6:compress:left', 'big:s1:w9:compress:left', 'big:s1:w9:compress:right', 'big:s1:w11:compress:right', 'big:s2:w6:compress:right']
+the furthest lean of the body: 43.1 -> 44.4, paired +1.4; down within 1.5 s of the let-go: 8 -> 6
+
+Snap
+| s after the let-go | pairs | lean asked | plan | body | board from the level | board from the water | feet, cm | speed | load |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| -0.50 | 31 | 41.4 / 41.4 | 19.5 / 19.6 | 11.7 / 14.0 | 9.0 / 10.8 | 8.7 / 11.2 | 4.3 / 4.4 | 9.9 / 9.9 | 1.1 / 1.1 |
+| -0.25 | 26 | 49.9 / 49.9 | 35.6 / 35.6 | 19.3 / 25.0 | 14.7 / 21.6 | 15.4 / 22.4 | 7.4 / 7.4 | 10.5 / 10.5 | 1.1 / 1.1 |
+| +0.00 | 25 | 48.7 / 48.7 | 42.7 / 42.6 | 23.3 / 32.5 | 19.3 / 27.9 | 20.5 / 30.3 | 7.2 / 7.6 | 10.4 / 10.2 | 1.1 / 1.3 |
+| +0.25 | 24 | 28.6 / 28.6 | 41.9 / 41.9 | 14.1 / 28.1 | 9.5 / 20.6 | 10.2 / 27.5 | 3.8 / 7.1 | 10.2 / 10.2 | 1.1 / 1.1 |
+| +0.50 | 19 | 8.6 / 8.6 | 31.5 / 31.5 | 19.6 / 22.6 | 14.6 / 19.8 | 14.4 / 20.2 | 6.8 / 6.7 | 9.3 / 9.0 | 0.9 / 1.1 |
+| +0.75 | 18 | 0.1 / 0.1 | 11.7 / 12.4 | 8.0 / 11.7 | 4.2 / 7.7 | 2.9 / 8.5 | 3.2 / 2.2 | 9.1 / 8.1 | 1.0 / 0.9 |
+| +1.00 | 14 | 0.0 / 0.0 | 0.3 / 0.6 | 4.2 / 5.7 | 1.7 / 3.3 | 1.9 / 3.9 | 0.6 / 1.8 | 8.9 / 8.6 | 1.0 / 1.0 |
+| +1.25 | 11 | 0.0 / 0.0 | -0.4 / -0.4 | 6.4 / 5.7 | 4.5 / 4.0 | 4.6 / 7.8 | 1.9 / 1.7 | 8.4 / 7.2 | 1.0 / 1.0 |
+| +1.50 | 10 | 0.0 / 0.0 | -1.4 / -1.3 | 5.4 / 3.4 | 4.7 / 4.8 | 4.0 / 6.6 | 0.9 / 1.6 | 7.9 / 7.3 | 0.9 / 1.0 |
+past what the board holds for 0.1 s: 6 -> 10 of 25; new: ['big:s1:w6:snap:left', 'big:s1:w11:snap:left', 'big:s1:w11:snap:right', 'big:s2:w6:snap:left', 'big:s2:w6:snap:right', 'big:s2:w16:snap:left', 'big:s3:w6:snap:right']
+the furthest lean of the body: 33.4 -> 38.1, paired +6.2; down within 1.5 s of the let-go: 12 -> 12
+
+
+
+L6 the swing of the turning rate in deep turns: how many pass 60 deg/s, of how many; the median of their largest
+the board 25 deg over from the level
+| speed | off | on |
+| --- | --- | --- |
+| all | 5 of 110; 19 | 8 of 125; 25 |
+| 0 to 7 m/s | 1 of 17; 28 | 1 of 23; 36 |
+| 7 to 8.5 m/s | 1 of 40; 16 | 4 of 52; 26 |
+| 8.5 to 10 m/s | 0 of 41; 10 | 0 of 48; 14 |
+| 10 to 99 m/s | 0 of 41; 17 | 2 of 52; 19 |
+over 60 with the switch off: [('big:s1:w8:snap:left', 74, ['0-7 m/s']), ('big:s2:w9:snap:left', 98, ['7-8.5 m/s']), ('big:s2:w16:snap:left', 95, []), ('med:s1:w6:none:left', 65, []), ('med:s3:w11:none:right', 66, [])]
+over 60 with the switch on: [('big:s2:w9:snap:right', 70, ['7-8.5 m/s']), ('big:s2:w10:snap:right', 76, ['10-99 m/s']), ('big:s2:w16:snap:left', 105, ['7-8.5 m/s']), ('big:s2:w16:snap:right', 71, ['7-8.5 m/s']), ('big:s3:w3:snap:right', 82, ['10-99 m/s']), ('med:s2:w2:none:right', 75, []), ('tw-ride:crouch:left', 65, []), ('tw-ride:none:left', 74, ['0-7 m/s', '7-8.5 m/s'])]
+the same from the water
+| speed | off | on |
+| --- | --- | --- |
+| all | 5 of 121; 21 | 8 of 131; 25 |
+| 0 to 7 m/s | 2 of 26; 28 | 1 of 24; 33 |
+| 7 to 8.5 m/s | 1 of 49; 16 | 4 of 56; 22 |
+| 8.5 to 10 m/s | 0 of 44; 10 | 0 of 58; 13 |
+| 10 to 99 m/s | 0 of 47; 17 | 2 of 55; 22 |
+over 60 with the switch off: [('big:s1:w8:snap:left', 74, ['0-7 m/s']), ('big:s2:w9:snap:left', 233, ['0-7 m/s', '7-8.5 m/s']), ('big:s2:w16:snap:left', 95, []), ('med:s1:w6:none:left', 65, []), ('med:s3:w11:none:right', 66, [])]
+over 60 with the switch on: [('big:s2:w9:snap:right', 111, ['7-8.5 m/s']), ('big:s2:w10:snap:right', 76, ['10-99 m/s']), ('big:s2:w16:snap:left', 105, ['7-8.5 m/s']), ('big:s2:w16:snap:right', 71, ['7-8.5 m/s']), ('big:s3:w3:snap:right', 82, ['10-99 m/s']), ('med:s2:w2:none:right', 75, []), ('tw-ride:crouch:left', 65, []), ('tw-ride:none:left', 74, ['0-7 m/s', '7-8.5 m/s'])]
+
+
+L7 the speed through the water, on less off, m/s: the median (pairs)
+standing tall: 1 s after the turn 6.65 +0.17 (52), 2 s after the turn 5.64 +0.05 (47)
+Crouch: 1 s after the turn 8.82 +0.02 (26), 2 s after the turn 7.44 -0.03 (23)
+Compress: 1 s after the turn 8.58 +0.03 (26), 2 s after the turn 7.33 -0.05 (22)
+Snap: 1 s after the turn 8.85 -0.08 (14), 2 s after the turn 6.73 -0.75 (7)
+straight, tw-catch: 2 s -0.20 (5; -0.20 to -0.00), 3 s +0.01 (5; -0.20 to +0.05), 4 s +0.04 (4; +0.00 to +0.07), 5 s -0.02 (4; -0.25 to -0.00)
+straight, tw-ride: 2 s -0.07 (4; -0.68 to -0.05), 3 s +0.16 (3; +0.16 to +0.32), 4 s +0.32 (3; +0.02 to +0.32), 5 s +0.28 (3; +0.16 to +0.28)
+straight, med: 2 s -0.00 (14; -0.18 to +0.14), 3 s +0.00 (14; -1.11 to +0.05), 4 s +0.01 (14; -0.35 to +0.40), 5 s +0.02 (11; -0.32 to +0.63)
+straight, big: 2 s -0.01 (15; -0.34 to +0.00), 3 s -0.01 (13; -0.03 to +0.01), 4 s -0.00 (13; -0.11 to +0.04), 5 s +0.00 (13; -0.05 to +0.05)
+
+
+Who has the command in the turn, and how fast the board is as the stick starts (tS 1.0); steering rides, off -> on
+| | rides | balance falls | last 5 s | lost | saved | nose 1.5 s after the stick | body past the asked in the second after the let-go |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| the new balance | 116 | 38 -> 38 | 68 -> 68 | 2 | 2 | +2.2 (98) | 20 -> 20 |
+| - standing tall | 48 | 21 -> 23 | 25 -> 23 | 2 | 0 | +1.0 (45) | 19 -> 19 |
+| - Crouch | 34 | 8 -> 8 | 22 -> 22 | 0 | 0 | +2.7 (27) | 22 -> 23 |
+| - Compress | 34 | 9 -> 7 | 21 -> 23 | 0 | 2 | +4.4 (26) | 22 -> 24 |
+| today's older one | 48 | 30 -> 31 | 10 -> 9 | 5 | 4 | +11.9 (27) | 17 -> 19 |
+| - standing tall | 14 | 2 -> 4 | 8 -> 6 | 3 | 1 | +6.6 (8) | 16 -> 18 |
+| - Snap | 34 | 28 -> 27 | 2 -> 3 | 2 | 3 | +14.8 (19) | 18 -> 20 |
+| under 5.5 m/s | 28 | 4 -> 4 | 8 -> 8 | 3 | 3 | +4.5 (8) | 23 -> 21 |
+| 5.5 to 7 | 10 | 4 -> 4 | 6 -> 6 | 0 | 0 | +5.6 (7) | 14 -> 16 |
+| 7 to 9 | 84 | 33 -> 36 | 49 -> 46 | 3 | 0 | +2.5 (71) | 20 -> 20 |
+| over 9 | 42 | 27 -> 25 | 15 -> 17 | 1 | 3 | +2.5 (39) | 20 -> 20 |
+
+
+The control: the switch off and the stick one frame later
+big: 120 steering rides, balance falls 41 -> 42; last 63 -> 62; lost [('big:s3:w3:compress:right', 2.1667, 'balance')], saved []; 0.25 s or more sooner 1, later 2; lowest bar down by over 0.1 0, up 1; straight rides that differ 0
+

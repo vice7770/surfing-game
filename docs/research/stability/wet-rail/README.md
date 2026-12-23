@@ -77,21 +77,24 @@ The falls to the wave itself are the same in both (20), and no ride falls to the
 | `big:s1:w9:snap:left` | 4.03 → 4.53, later; reserve 0.16 → 0.00 | Lasts longer, then goes over in the glide |
 | `big:s3:w12:snap:left` | 4.28 → 1.50 | The board jumps from 6.6 to 10 m/s in 0.1 s, in both. With the switch it is 9° over to the wrong side just then, and the nose swings away at 142°/s. A matter of the moment, as far as I can tell |
 
+Five of Big's Snap turns to the left were ridden again with the switch on for only a part of the ride (`parts.ts`). It is the turn that does it: with the water on the bottom up to the let-go alone they fall as with the whole switch (3.05, 1.95 and 4.57 s for the worse ones), with it from the let-go
+alone nearly as without (5.02, 2.97 and 4.72). The two lost rides, ridden on to eight seconds with the switch off, fall at 5.33 and 5.45.
+
 **B. The same on a slow board, standing tall.** Two rides, both lost.
 
 | Ride | Off → on | What the rows show |
 | --- | --- | --- |
 | `med:s2:w5:none:left` | lasts → **falls at 2.72** | **December's fault, whole.** 3.5 m/s as the stick starts, 5 to 6 after it, the older balance all the way. The lean asked is back to 0° by 2.4 s, and the body goes on from 24 to 49°, the board from 27 to 48. Off, the body stops at 28° and comes back, and it still stands at 8 s. The switch in the turn alone is enough for the fall (2.73), and so is the switch from the let-go alone (3.15, and then the turn to the right falls too, which lasts with the switch off and on). That slow board stands near its edge |
-| `med:s1:w6:none:left` | lasts → **falls at 4.47** | 4.7 m/s as the stick starts. The nose is 26° further round at 3 s, and the board runs at 5 to 6 m/s with the slope 10° across. There the new balance's own plan runs off to 53° the other way with no lean asked, then 61° back, and the body follows it. In no ride with the switch off does the plan do that. Why it does wasn't found. Ridden on, the surfer with the switch off falls at 5.20 |
+| `med:s1:w6:none:left` | lasts → **falls at 4.47** | 4.7 m/s as the stick starts. The nose is 26° further round at 3 s, and the board runs at 5 to 6 m/s with the slope 10° across. There the new balance's own plan runs off to 53° the other way with no lean asked, then 61° back, and the body follows it. In no ride with the switch off does the plan do that. It is a weakness the code already names (`PLAN_LOST` in `waterPicture.ts`: the plan's "own gains can't always bring it back on a slow board", seen there at 3 to 4 m/s). The wetter board turned this one into the slope; that this is what set the plan off is inferred. Ridden on, the surfer with the switch off falls at 5.20 |
 
 **C. A stalled board tips over at the end of the five seconds, a little sooner.** Six rides, three lost.
 
-The board has lost the wave, runs under 5 m/s and rolls over slowly with nobody steering. That happens today too. What the switch does is bring it forward: the board rights itself less, so the same tilt grows sooner. Two of these rides were ridden on to eight seconds with the switch off, and both fall within 0.3 s of the report's end.
+The board has lost the wave, runs under 5 m/s and rolls over slowly with nobody steering. That happens today too. What the switch does is bring it forward: the board rights itself less, so the same tilt grows sooner. Four of these rides were ridden on to eight seconds with the switch off (`parts.ts`, and `HOLD=8` for the straight ones), and all four fall within 0.4 s of the report's end.
 
 | Ride | Off → on | What the rows show |
 | --- | --- | --- |
-| `med:s3:w2:hisway` | lasts → **falls at 4.93** | At 5.00 s the body leans 57° and the board 69° with the switch **off** too, at 1.0 m/s |
-| `med:s3:w8:hisway` | lasts → **falls at 4.68** | The same: 70° and 81° at 5.00 s with it off, at 0.6 m/s, on 0.08 of the weight |
+| `med:s3:w2:hisway` | lasts → **falls at 4.93** | At 5.00 s the body leans 57° and the board 69° with the switch **off** too, at 1.0 m/s; ridden on, it falls at 5.40 |
+| `med:s3:w8:hisway` | lasts → **falls at 4.68** | The same: 70° and 81° at 5.00 s with it off, at 0.6 m/s, on 0.08 of the weight; it falls at 5.03 |
 | `med:s1:w6:none:right` | lasts → **falls at 4.70** | Off, 25° and growing at 5.00 s; ridden on, it falls at 5.25 |
 | `med:s1:w10:none:left` | reserve 0.25 → 0.00 | 24 and 32° at 5.00 s; ridden on, **both fall at 5.12** |
 | `med:s1:w11:hisway` | reserve 0.13 → 0.03 | 30 and 51° at 5.00 s, at 1.5 and 1.2 m/s |
@@ -150,7 +153,13 @@ The body's lean, and the board's roll from the level, both toward the turn, as m
 
 ## What isn't settled
 
-@@OPEN@@
+- **Nothing here says whether the switch would pass with the new balance in command everywhere.** Where it has the command today, two are lost and two saved (116 rides), and the turn is 2° further. That is even, not better.
+- **Medium says nothing about bent legs.** The report rides it standing tall only. All five of Medium's losses are there, or straight.
+- **Snap's numbers may not matter for long.** The owner has settled that the held Snap goes, for the press of the back foot. The press wasn't ridden with the switch, and it is not in the owner's address.
+- **Six of the nine lost rides fall today as well, just after the five seconds:** four of Medium's five (0.03 to 0.4 s later) and the two in Snap (0.33 and 0.45 s), measured by riding on to 8 s. Of the other three, `med:s2:w5:none:left` still stands at 8 s without the switch; `big:s3:w13:none:left` and `tw-ride:none:left` weren't ridden on. Counted to eight seconds, on the 33 Medium rides that were ridden that far, 31 fall today and 32 with the switch. That count wasn't registered, and it doesn't change the line's result.
+- **The plan that runs off on a slow board** (`med:s1:w6:none:left`) is the new balance's own, and would need its own look before it is given the slower boards.
+- **One control, on Big and on Medium's turns only.** The test wave had none.
+- **Not looked at:** the feel, and the picture on the screen. No page was opened.
 
 ## What How the Surfer Moves needs
 
@@ -171,5 +180,6 @@ No line numbers of the page's functions move: the switch adds an option to `Ride
 ## The files
 
 - `REGISTRATION.md`, `address.txt` (the owner's 45 switches), `out/` (the readings and both reports' tables). The rides themselves are not in the repo.
+- **Speeds are through the water** everywhere in this file.
 - `tools/read.py <runs>` prints L1 to L7 and the control. `why.py <runs>` prints one row a regression, `ride.py <runs> <ride>` one ride's two timelines, and `parts.ts` rides with the switch on for only a part of the ride, or the stick one step later (`parts.py` reads it).
 - To ride them again: `node dist/scripts/stability-report.mjs --mode full --address docs/research/stability/wet-rail/address.txt --out <runs>/off`, and with `--extra '&railWet=on' --out <runs>/on`, `DETAIL=on` in the environment, and a `--baseline` outside the repo.
