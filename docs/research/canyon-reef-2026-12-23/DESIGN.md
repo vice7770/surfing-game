@@ -32,6 +32,10 @@ The third row is what the screens below use (`k3`). It needs the same change in 
 
 ## The layout
 
+**Settled:** the coordinator reported at about 14:21 UTC that the owner said yes to the picture from above (straight over the whole beach, the 135 m reef, the wave running to the surfer's right). The steep face on this reef is in `STEEP.md`.
+
+**The map is turned round, the coordinator's decision of 14:05 UTC:** every x changes sign against the screens below, because the wave in the owner's video runs to the surfer's right and the game's own stance then faces it as in their picture. The table is the turned map; the tables of results further down were run before the turn and keep their own x.
+
 x runs along the beach from -200 to 200 m; distances out are from the waterline.
 
 | | Practice and Medium | Big |
@@ -39,13 +43,13 @@ x runs along the beach from -200 to 200 m; distances out are from the waterline.
 | Terrace, the same all along the beach | 2.6 m deep at 215 m out, rising to 1.7 m at 50 m out | 3.5 m to 2.5 m |
 | Outside it | 1:25 down to 5 m | the same |
 | Inside it | 1.7 m to the waterline over 50 m | 2.5 m to the waterline over 50 m |
-| The white starts | x -144 to -126, about 205 m out | the same |
-| It runs | to the right (+x) at 6 m/s | 7 m/s |
-| Beach part | x -135 to -55 | the same |
-| Reef | x -55 to 45, a ridge slanted at 42 degrees, its edge from 150 m out to 60 m out | the same |
+| The white starts | x 126 to 144, about 205 m out | the same |
+| It runs | toward -x, the surfer's right, asked 6 m/s, measured 6.7 | asked 7, measured 7.5 |
+| Beach part | x 135 to 55 | the same |
+| Reef | x 55 to -45, a ridge slanted at 42 degrees, its edge from 150 m out at x 55 to 60 m out at x -45 | the same |
 | Reef's top | 1.1 m deep, 14 m wide | 1.7 m deep, 14 m wide |
 | Reef's faces | 1:7 seaward, 1:8 back down to the terrace | the same |
-| Past the reef | x 60 on: no break until the beach, the way out | the same |
+| Past the reef | x -60 on: no break until the beach, the way out | the same |
 
 The three sandbars with their points, the channel and the bowl go. The terrace has to follow the size of the day: Big on Medium's terrace broke by itself far out and halved (3.3 m to 1.6 m at 100 m out). Real bars do move out and deepen in bigger swell, but over days, not when a player changes a setting.
 
@@ -115,7 +119,7 @@ So most of what the sea loses does not pass through the breaking term at all, to
 ## What is not settled
 
 - The biggest Big waves (3 m and more) started in the free columns at the tip 240 to 320 m out, before the start patch, and the white was then ahead of the reef. Making the start wait as well until 210 m out (`TIPOUT=-210`) cured it on Big seed 1; the other seas were run without it.
-- The white runs 6.7 m/s where 6 is asked and 7.5 where 7 is asked (1 m columns); the pace has to be set 0.6 lower.
+- The white runs 6.7 m/s where 6 is asked and 7.5 where 7 is asked (1 m columns); that is also what brings the white to the reef's edge in time: with 5.4 asked the wave was over the reef 25 m before the white (Medium seed 1, turned map). So keep 6 and 7, unless the reef's angle changes with them.
 - The third-order step runs on the processor only so far. It stayed whole in all runs: no cell went bad, the fastest water 2.8 to 4.2 m/s.
 - The start moves out: Medium from about 134 m to about 200, Big from 184 to about 200. Nobody has been set on a wave there yet.
 - Nothing was ridden. The face ahead of the white is still 17 to 28 degrees with its foot 6 to 13 m ahead of the crest: that is part 2.
@@ -129,4 +133,6 @@ So most of what the sea loses does not pass through the breaking term at all, to
 
 ## Running the probes
 
-Apply `probe/hooks.patch` in a scratch copy, bundle `screen.ts` with rolldown (`--format esm --platform node --no-codeSplitting`) into the folder named by `OUTDIR`, and start it with `run.sh`. The new map: `TRY=ridge RX0=-55 RX1=45 RZ0=-150 RANG=42 RS=0.14 RTOP=14 NOLET=1 END=0.15 RECON=k3 ONSET=0.32 TRIG=0.2 TRIGZ=-207 TIPOUT=-210 ZO=-215 ZI=-50 TO=60 RISE=0.15 SPREAD=6000 DX=1 LONG=50`, with `HT=2.6 HB=1.7 PACE=6 RD=1.1` for Practice and Medium and `HT=3.5 HB=2.5 PACE=7 RD=1.7` for Big. Readers: `read.py` (bend), `rides.py` and `sum.py` (clean rides, height, power), `above.py` (pictures from above). `steepen.py`, `steepview.py` and `face.py` are first trials for part 2.
+Apply `probe/hooks.patch` in a scratch copy, bundle `screen.ts` with rolldown (`--format esm --platform node --no-codeSplitting`) into the folder named by `OUTDIR`, and start it with `run.sh`. The new map: `MIRROR=1 TRY=ridge RX0=-55 RX1=45 RZ0=-150 RANG=42 RS=0.14 RTOP=14 NOLET=1 END=0.15 RECON=k3 ONSET=0.32 TRIG=0.2 TRIGZ=-207 TIPOUT=-210 ZO=-215 ZI=-50 TO=60 RISE=0.15 SPREAD=6000 DX=1 LONG=50`, with `HT=2.6 HB=1.7 PACE=6 RD=1.1` for Practice and Medium and `HT=3.5 HB=2.5 PACE=7 RD=1.7` for Big. Readers: `read.py` (bend), `rides.py` and `sum.py` (clean rides, height, power), `above.py` (pictures from above). `steepen.py`, `steepview.py` and `face.py` are first trials for part 2.
+
+Part 2 (`STEEP.md`): record with `DX=1 REC=20 TIP=-106 TO=40` added and `FROM` at the start of the recording, then `try.ts` (angles, foot, ride), `feel.ts` (contact, water, shaking, cost), `along.ts` (slope change under a rider), `table.ts`, `shift.ts` and `chord.ts` (from the formula alone), and `facepics.py` for the pictures (`STILLS`: a folder with the still, which is not kept here).

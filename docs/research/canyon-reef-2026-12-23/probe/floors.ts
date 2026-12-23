@@ -19,6 +19,13 @@ export function profile(points: [number, number][], round = 8): (z: number) => n
 const P = (globalThis as any).process.env;
 const num = (k: string, d: number) => P[k] !== undefined ? Number(P[k]) : d;
 export function pick(name: string): Try {
+  const t = pickOne(name); if (!P.MIRROR || t.today) return t;
+  // The whole map turned round: every x changes sign, so that the wave runs to -x.
+  const f = <T extends ((x: number, z: number, d: number) => number) | undefined>(g: T): T => (g ? ((x: number, z: number, d: number) => g(-x, z, d)) as T : g);
+  const h = t.hold; return { ...t, note: `mirrored: ${t.note}`, sea: f(t.sea), onset: f(t.onset), end: f(t.end), join: f(t.join),
+    hold: h && { ...h, tip: -h.tip, from: -h.from, to: -h.to, pace: (x) => h.pace(-x), free: h.free && ((x, z) => h.free!(-x, z)) } };
+}
+function pickOne(name: string): Try {
   if (name === 'today') return { name, note: 'the owner\'s build', today: true };
   // T: one terrace, the same all along the beach. HT its depth at its outer edge, HB at its inner edge.
   const HT = num('HT', 2.7), HB = num('HB', 2.4), ZO = num('ZO', -200), ZI = num('ZI', -75), FACE = num('FACE', 1 / 25);

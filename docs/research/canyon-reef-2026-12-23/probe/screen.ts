@@ -99,11 +99,16 @@ function onsets(t: number): void {
 const marks = [-240, -220, -200, -170, -150, -130, -110, -90, -70, -50, -30].map((z) => s.rowBelow(z)); const flux = marks.map(() => new Float64Array(nx)); let fluxT = 0; const work = new Float64Array(nx); let workN = 0;
 const RHO = 1025; const cellWork = (i: number) => { const h = s.h[i]; return h > 0.05 ? -RHO * (s.qx[i] * s.viscousX[i] + s.qz[i] * s.viscousZ[i]) / h / 1000 : 0; };
 function energy(dt: number): void { fluxT += dt; marks.forEach((row, m) => { for (let c = 0; c < nx; c += 1) { const i = row * nx + c, h = s.h[i]; if (h > 0.05) flux[m][c] += dt * RHO * s.qz[i] * (9.81 * eta(i) + 0.5 * (s.qx[i] ** 2 + s.qz[i] ** 2) / (h * h)) / 1000; } }); }
+// REC: the water around the reef, REC times a second, for trying the steep face on it: Int16 height mm, along and across flow cm/s, white 1/1000.
+const REC = Number(E.REC ?? 0), rx0 = colAt(Number(E.RX ?? -80)), rx1 = colAt(Number(E.RXE ?? 150)), rz0: number = s.rowBelow(-228), rz1: number = s.rowBelow(-22); let nextRec = FROM;
+if (REC) writeFileSync(`${E.FRAMES}.rec.json`, JSON.stringify({ x0: xCenters[rx0], z0: zCenters[rz0], nx: rx1 - rx0, nz: rz1 - rz0, dx, hz: REC, from: FROM, bed: Array.from({ length: (rz1 - rz0) * (rx1 - rx0) }, (_, k) => r(s.restLevel - s.bed[(rz0 + Math.floor(k / (rx1 - rx0))) * nx + rx0 + (k % (rx1 - rx0))])) })), writeFileSync(`${E.FRAMES}.rec`, '');
+function record(): void { const w = rx1 - rx0, d = rz1 - rz0, b = new Int16Array(w * d * 4); for (let k = 0; k < d; k += 1) for (let c = 0; c < w; c += 1) { const i = (rz0 + k) * nx + rx0 + c, o = (k * w + c) * 4, h = s.h[i]; b[o] = Math.round(1000 * eta(i)); b[o + 1] = h > 0.05 ? Math.round(100 * s.qx[i] / h) : 0; b[o + 2] = h > 0.05 ? Math.round(100 * s.qz[i] / h) : 0; b[o + 3] = Math.round(1000 * Math.min(1, s.breakingStrength[i])); } appendFileSync(`${E.FRAMES}.rec`, Buffer.from(b.buffer)); }
 let next = FROM, nextOn = FROM - 4, t0 = Date.now(), n = 0;
 while (s.time < TO) {
   const dt = s.time < 2 * Tp ? Math.min(s.maxStableStep(), STEP * 2) : STEP;
   s.step(dt); hold(s.time); n += 1;
   if (s.time >= FROM) energy(dt);
+  if (REC && s.time + 1e-6 >= nextRec) { nextRec += 1 / REC; record(); }
   if (s.time >= nextOn) { nextOn += 0.1; onsets(s.time); if (s.time >= FROM) { workN += 1; for (let c = 0; c < nx; c += 1) for (let k = first; k < nz; k += 1) if (zCenters[k] > -200 && zCenters[k] < -30) work[c] += cellWork(k * nx + c); } }
   if (s.time + 1e-6 < next) continue; next += EVERY;
   const cols = xs.map((x) => {
