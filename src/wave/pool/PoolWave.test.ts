@@ -125,8 +125,42 @@ describe.each([1.5, 1.8])('Peeling tube at %s m', (height) => {
       impacts.length = 0;
       wave.update(solver, breaking, foam, impacts, step, aeration);
     };
-    return { wave, water, solver, update, aeration, impacts, ocean: new PhysicalSurfWater(solver, options) };
+    return { wave, water, solver, update, aeration, impacts, breaking, ocean: new PhysicalSurfWater(solver, options) };
   }
+
+  it('shows a section without changing a bit of the wave', () => {
+    const plain = channel();
+    const read = channel();
+    const sheet = (wave: PoolWave) => {
+      const points = new Float32Array(4 * 8192);
+      const triangles = new Uint32Array(3 * 16384);
+      const count = wave.curtain.writeSheet(points, triangles);
+      return [points.subarray(0, 4 * count.points), triangles.subarray(0, 3 * count.triangles)];
+    };
+    let landings = 0;
+    // From before the lip is thrown in the channel until its broken wave has settled.
+    for (let n = 0; n <= 300; n++) {
+      const time = 25 + lag - 1 + n * dt;
+      plain.update(time, n ? dt : 0);
+      read.update(time, n ? dt : 0);
+      for (const x of [-200, -70, -4, 0, 3.3, 28, 60]) for (const ahead of [0, 1.5, -20]) {
+        const section = read.wave.sectionAt(x, time + ahead);
+        expect(Number.isFinite(section.height)).toBe(true);
+      }
+      for (const name of ['h', 'qx', 'qz'] as const) expect(read.solver[name], name).toEqual(plain.solver[name]);
+      expect(read.breaking).toEqual(plain.breaking);
+      expect(read.impacts).toEqual(plain.impacts);
+      expect(read.wave.rollers).toEqual(plain.wave.rollers);
+      expect(sheet(read.wave)).toEqual(sheet(plain.wave));
+      landings += read.impacts.length;
+    }
+    expect(landings).toBeGreaterThan(0);
+    // It is the pulse whose sheet falls there: its crest is the surface's own height.
+    const time = 25 + lag + 0.5;
+    const { age, crest, height: high, depression } = read.wave.sectionAt(0, time);
+    expect(age).toBeCloseTo(0.5, 9);
+    expect(high - depression).toBeCloseTo(read.wave.surfaceAt(0, crest, time), 9);
+  });
 
   it('lands the draining sheet at the vertical speed felt at its rim', () => {
     const { wave, update, impacts } = channel();

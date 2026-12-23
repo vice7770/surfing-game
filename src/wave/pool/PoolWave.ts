@@ -177,6 +177,8 @@ class Profile {
   }
 }
 
+export type PoolPulse = Pick<Profile, 'id' | 'age' | 'crest' | 'height' | 'front' | 'lip' | 'feed' | 'bore' | 'speed' | 'depression'>;
+
 /**
  * Prescribed Wave Pool machine. Each pulse travels shoreward across the oblique
  * reef. Its local age controls steepening, the pouring sheet and the broken bore.
@@ -229,6 +231,14 @@ export class PoolWave {
   private at(x: number, z: number, time: number): Profile {
     const dx = x - this.focus.x;
     const id = Math.floor((time - (z - this.focus.z - SKEW * dx) / SPEED) / PERIOD);
+    this.profile.set(dx, time, id, this.height, this.front, this.focus.z);
+    return this.profile;
+  }
+
+  /** The pulse breaking at x, read only and good until the next call: the foam engine's (`foamEngine/tubePower.ts`). */
+  sectionAt(x: number, time = this.time): Readonly<PoolPulse> {
+    const dx = x - this.focus.x;
+    const id = Math.floor((time + dx / PEEL - lag(this.height)) / PERIOD - 0.5);
     this.profile.set(dx, time, id, this.height, this.front, this.focus.z);
     return this.profile;
   }
