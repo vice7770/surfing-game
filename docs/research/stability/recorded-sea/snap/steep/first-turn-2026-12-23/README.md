@@ -44,6 +44,8 @@ Three kinds of wave, four seas each (seeds 12, 4, 6, 11), 8 waves a sea. R2 held
 | Standing tall, caught | 146 | 95 % | 86 % | 79 % | 54 % |
 | Standing tall, not caught | 58 | 24 % | 3 % | 3 % | 2 % |
 
+December's live test found the same: the falls just after the stand are waves that weren't caught (`claude/live-test`), and a later cue to stand only swapped them for no stand (3.9y). The bench already paddles in the better of the two ways tried then, from 36 m out with a sprint for the last two seconds.
+
 ## 2. Why: the feet run out of room
 
 In the rides (`out/edge.txt`, 26,727 moments), the place where the feet press, with the board 20 to 35° over: 7 to 9 cm at 8 to 9 m/s, 10 cm at 9 to 10, 10.5 to 11 at 10 to 11, and 11 to 11.5 over 11.6 m/s.
@@ -125,6 +127,13 @@ The plan goes on leaning at its full pace until the feet press 10 cm out, and st
 So the wetter board can be spent on turning further or on falling less. In Compress most of the balance comes for free. In Crouch it only comes with the stricter rule. Standing tall the rule gains nothing.
 
 ## 5. After the turn: the glide, and the wave from behind
+
+**What the later falls are** (`out/late.txt`: R2, caught waves, today's game, down between 2.5 and 5.1 s after the stand; 37 of the 146 turns). All are boards left alone, the stick centred after the turn, far out on the flat:
+
+- **23 are hit by whitewater,** water moving 3.5 to 7.5 m/s under the board. Most of the boards do 7 to 9 m/s a second before, 8 to 12 m ahead of the crest, with the nose 45 to 65° round.
+- **14 are stalls.** The board does 5 to 6 m/s a second before, the wave comes up under it, the nose goes on round by itself to about 100° and the body falls into the wave.
+
+With the wetter board it's 24 and 16, of the 135 turns that get past 2.5 s (121 today). Braces against whitewater have been tried and closed (`claude/recorded-sea`, SEARCH.md section 42); steering away a second before helps.
 
 **Hold R2.** The same surfers glide after the turn with R2 held or let go, seven settings each (`out/glide.txt`; four seas, 70 climbs from 35 surfers in every arm). Up 9 s after the stand, with the balance as the game has it: 19 held and centred, 4 let go. Of those 19, 16 are down with R2 let go,
 on 7 waves; 1 the other way. With the new balance kept in command during the glide it is 15 and 16 against 9 and 9. Holding a line of 50° with the thumb doesn't help: 6 and 4.
