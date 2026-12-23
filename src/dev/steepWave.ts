@@ -17,7 +17,8 @@ export const WAVE = { w: 27, d: 56, dx: 2, side: 4, behind: 20, unit: [1, 10, 10
 const { w: W, d: D, dx: DX } = WAVE;
 const NODES = W * D;
 
-interface Head { swell: string; seed: number; frames: number; from: number; every: number; floats: number; bed: { x: number; z: number; w: number; d: number; step: number } }
+/** `pace`: what the wall's water is reckoned from, as `?steepPace=` has it; without it, the crest's own travel. */
+interface Head { pace?: 'half'; swell: string; seed: number; frames: number; from: number; every: number; floats: number; bed: { x: number; z: number; w: number; d: number; step: number } }
 
 /** What a file holds, shared by a wave and the ones it gives as its later self. */
 interface Tape { head: Head; still: Int16Array; lanes: Float32Array[]; places: Int32Array; fields: Int16Array[] }
@@ -85,6 +86,7 @@ export class SteepWave implements SurfWater, SteepUnder {
     this.tape = from instanceof ArrayBuffer ? read(from) : from;
     this.head = this.tape.head;
     this.patch = new SteepPatch(this);
+    this.patch.halfPace = this.head.pace === 'half';
     this.seek(this.from);
   }
 
