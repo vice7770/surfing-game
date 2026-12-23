@@ -65,23 +65,24 @@ the table has the second starts.
 ## What the ride pays for: 1280 x 720, the sea running
 
 One page, the engine as it is and with one thing left out, changed every half second at random; each block against its neighbours.
+The middle of the comparisons, and the range it lies in with 95 % likelihood (drawn anew 2,000 times from the same comparisons).
 
-| Left out | ms saved | The middle half of the comparisons | Comparisons |
+| Left out | ms saved | Range | Comparisons |
 | --- | --- | --- | --- |
 | The movement | 3.1 | 2.4 to 3.4 | 14 |
 | The pieces' corners | 1.1 | 0.4 to 1.2 | 13 |
 | The pieces' pixels | 0.4 | -0.1 to 0.5 | 13 |
 | All three | 4.2 | 3.0 to 4.9 | 13 |
 
-A second page left out one pass of the movement at a time, 23 to 24 comparisons each:
+A second page, without the pieces drawn, left out one part of the movement at a time, 23 to 24 comparisons each:
 
-| Pass | ms saved | The middle half |
+| Part | ms saved | Range |
 | --- | --- | --- |
-| Moving the pieces | 1.3 | 0.9 to 2.3 |
-| Counting them into the pile | 0.9 | -0.2 to 1.6 |
-| Smoothing the pile | 0.4 | 0.1 to 1.1 |
-| The water's rise | 0.2 | -0.4 to 0.6 |
-| The map of the fronts | -0.5 | -0.9 to 0.0 |
+| Moving the pieces (`move`) | 1.3 | 0.9 to 2.3 |
+| Counting them into the pile (`count`) | 0.9 | -0.2 to 1.6 |
+| Smoothing the pile and its push (`pile`, `smooth`, `push`) | 0.4 | 0.1 to 1.1 |
+| The water's rise (`water`) | 0.2 | -0.4 to 0.6 |
+| The map of the fronts (`face`, `map`) | -0.5 | -0.9 to 0.0 |
 
 With the sea held still, on the same quiet machine an hour before, one step of the movement cost 0.93 ms back to back, 0.94 after a
 rest of 14 ms, and 1.3 ms in pictures at 60 a second. So the card's clock is not what makes it dear.
@@ -106,3 +107,22 @@ rest of 14 ms, and 1.3 ms in pictures at 60 a second. So the card's clock is not
   split thick 1 <name>`, `PASSES=1` for the single passes.
 - The raw lists (`live-limit2`, `live-own2`, `live-ownfree2`, `live-splitquiet`, `live-passesquiet`, up to 0.5 MB each) are not in the
   repository. `live-ownfree2.json` holds "off" only; the thick ride stands in `ownfree2.log`.
+
+## The next try, for the movement's file
+
+**Every picture moves the pieces; the pile is worked out over two pictures.** One picture lays the fronts and counts the pieces
+(`face`, `map`, `count`), the next one smooths them and works out the push (`pile`, `smooth`, `push`, and the light on it,
+`foamShade.ts`). `water` and `move` stay in every picture. That is six passes a picture in place of nine or ten. Counting everything in
+every second picture instead would leave that picture as dear as today: the mean would fall, the 95th percentile would not.
+
+- **What is older:** the pile the pieces move by, by one to two pictures. A front at 8 m/s runs 13 to 27 cm in that time and the
+  finest cell is 25 cm, so whoever reads the pile has to look where the front was: at the place less the foam's speed there times
+  the pile's age. That goes for the movement, the births and the drawing.
+- **What must not be mixed:** `count` lays the grid round the eye anew (`foamPileFrom`). What the first picture writes may only be read
+  together with what the second one makes of it, so the rows, the map and the fronts' targets are needed twice, and change over with the
+  corners of the grid.
+- **What to look at:** the toe of the front (pieces that stand outside the pile are taken for single ones: torn, small, bright, or a
+  shimmer in every second picture); how much foam there is after two seconds (a gap is filled for up to two pictures longer than it
+  is there); lumps that begin to tremble, because the push comes late.
+- **What it can bring:** the six passes of the pile are 0.56 of the 0.93 ms a step costs with the sea held. If the price with the sea
+  running falls alike, about 0.9 of the 3.1 ms. That alone does not bring the ride under the limit.
