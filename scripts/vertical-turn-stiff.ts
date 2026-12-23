@@ -25,11 +25,14 @@ for (const key of RIDER_KEYS) if (config[key] !== undefined) options[key] = conf
 const nose = new Vector3(), up = new Vector3(), middle = new Vector3(), w = createWaterSample();
 const wave = await recordedWave();
 
+/** Between the fins, in the board's own frame, m. */
+const TAIL = new Vector3(0, 0, -0.7), tail = new Vector3(), moves = new Vector3(), sideways = new Vector3();
 /** Half a board, m: its middle that far from the foam, all of it is on clean wall. */
 const HALF = 0.9;
 /** `clean`: the turn is to be made beside the broken part and the way down in front of it: the highest nose `from` m from the foam or more, and all of the board on clean wall for `for` s after it. More nose than `nose` degrees earns nothing. `before`: coming down before the
- * foam's line passes is the aim, not staying clear of it: 0.7 s or later after the highest nose, low on the wave and well ahead of its crest. */
-export interface Clean { from: number; for: number; nose?: number; before?: boolean }
+ * foam's line passes is the aim, not staying clear of it: 0.7 s or later after the highest nose, low on the wave and well ahead of its crest. `legs`: the most weight the legs can hold, body weights; a ride that asks for 0.4 more is worth half. `climb`: only a real climb is worth
+ * something, one from the foot of the wall with the tail going forward through the water; a board that the rushing water carries up sideways or backward is not climbing. */
+export interface Clean { from: number; for: number; nose?: number; before?: boolean; legs?: number; climb?: boolean }
 export function ride(spec: StiffSpec, seconds: number, keep: boolean, clean?: Clean): Any {
   const run = new StiffRide(spec, options, wave), { board, face, water } = run, rows: Any[] = [];
   let end = 'time';
@@ -40,8 +43,10 @@ export function ride(spec: StiffSpec, seconds: number, keep: boolean, clean?: Cl
     nose.set(0, 0, 1).applyQuaternion(board.orientation); up.set(0, 1, 0).applyQuaternion(board.orientation);
     const N = Math.max(0.05, w.normalY), deep = (w.surfaceY - c.y) / N;
     const row = { t: run.time, d: run.ahead, s: run.along, y: c.y, high: run.high, pitch: Math.asin(Math.max(-1, Math.min(1, nose.y))) * DEG, head: run.turned, n: [nose.x, nose.y, nose.z], slope: Math.acos(Math.min(1, w.normalY)) * DEG, vg: Math.hypot(v.x, v.z), vy: v.y,
-      vw: Math.hypot(v.x - w.flowX, v.y - w.flowY, v.z - w.flowZ), roll: run.roll, asked: run.asked, square: up.x * w.normalX + up.y * w.normalY + up.z * w.normalZ, deep, wet: board.wettedArea, load: run.load, lean: run.lean, room: run.room, across: run.across, place: run.place, stage: run.stage, under: 0, tall: face.highAt?.(c.x) ?? face.height };
-    middle.copy(run.body); water.sampleAt(middle.x, middle.y, middle.z, w); row.under = (w.surfaceY - middle.y) / Math.max(0.05, w.normalY);
+      vw: Math.hypot(v.x - w.flowX, v.y - w.flowY, v.z - w.flowZ), roll: run.roll, asked: run.asked, square: up.x * w.normalX + up.y * w.normalY + up.z * w.normalZ, deep, wet: board.wettedArea, load: run.load, lean: run.lean, room: run.room, across: run.across, place: run.place, stage: run.stage, under: 0, slip: 0, legs: 0, body: [0, 0, 0], tall: face.highAt?.(c.x) ?? face.height };
+    // Which way the tail goes through the water, deg from where the board points: past about 18 the fins have lost their grip, past 90 it goes backward.
+    board.toWorld(TAIL, tail); board.velocityAt(tail, moves); water.sampleAt(tail.x, tail.y, tail.z, w); moves.set(moves.x - w.flowX, moves.y - w.flowY, moves.z - w.flowZ); row.slip = Math.atan2(Math.abs(moves.dot(sideways.crossVectors(up, nose))), moves.dot(nose)) * DEG; if (!Number.isFinite(row.slip)) row.slip = 0;
+    middle.copy(run.body); water.sampleAt(middle.x, middle.y, middle.z, w); row.under = (w.surfaceY - middle.y) / Math.max(0.05, w.normalY); row.body = [middle.x, middle.y, middle.z];
     rows.push(row);
     if (row.d < -3) { end = 'over the back'; break; }
     if (row.deep > 0.8) { end = 'swallowed'; break; }
@@ -49,6 +54,13 @@ export function ride(spec: StiffSpec, seconds: number, keep: boolean, clean?: Cl
     if (row.high > 1 + 1.5 / face.height) { end = 'thrown'; break; }
     if (row.s < -1.5) { end = 'in the foam'; break; }
     if (face.over) { end = 'the recording ends'; break; }
+  }
+  // What the legs would carry with the body's middle over the deck, in line with the push and at one length, body weights: from its own path, a twentieth of a second to either side. On a hollow wall that is less than the weight on the deck, as the middle goes round the smaller circle. Where the push swings round
+  // quickly that body would be flung about, which no surfer does; there the weight on the deck counts.
+  for (let i = 0; i < rows.length; i += 1) {
+    const a = rows[Math.max(0, i - 3)], b = rows[Math.min(rows.length - 1, i + 3)], whole = i >= 3 && i + 3 < rows.length;
+    rows[i].legs = whole ? Math.hypot(...[0, 1, 2].map((k) => (a.body[k] - 2 * rows[i].body[k] + b.body[k]) / (3 * STEP) ** 2 / 9.81 + (k === 1 ? 1 : 0))) : rows[i].load;
+    rows[i].legs = Math.min(rows[i].legs, Math.max(0, rows[i].load));
   }
   const angle = (a: number[], b: number[]): number => Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))) * DEG;
   const good = (o: Any): boolean => o.d > -0.1 && o.deep < 0.15 && o.deep > -0.35 && o.square >= 0.5 && o.under < 0, brief = (o: Any): Any => (o ? { t: r(o.t), s: r(o.s, 1), high: r(o.high), nose: r(o.pitch, 0), head: r(o.head, 0), vg: r(o.vg, 1), vy: r(o.vy, 1), vw: r(o.vw, 1), slope: r(o.slope, 0), load: r(o.load), across: r(o.across), place: r(o.place), ...(wave ? { tall: r(o.tall) } : {}) } : null);
@@ -83,13 +95,19 @@ export function ride(spec: StiffSpec, seconds: number, keep: boolean, clean?: Cl
   const past = span.length ? span.filter((o) => Math.abs(o.across) > 0.135).length / span.length : 0, most = span.reduce((m, o) => Math.max(m, Math.abs(o.across)), 0);
   // The least the deck pushes back from the highest nose to a second after the nose is down, body weights: under nothing, the hand holds the board to the feet, which feet can't.
   const low = at >= 0 ? rows.filter((o) => o.t >= best.t && o.t <= best.t + (Number.isFinite(down) ? down + 1 : 0.5)).reduce((m, o) => Math.min(m, o.load), 9) : 0;
+  // The most the legs carry from the start (once the board has settled) until a second after the highest nose or until the foam's line passes, body weights, and when, s from the highest nose; and the most weight on the deck.
+  const carried = at >= 0 ? rows.filter((o) => o.t >= 0.3 && o.t <= best.t + Math.min(1, Number.isFinite(passes) ? passes : 1)).reduce((a: Any, o) => (!a || o.legs > a.legs ? o : a), undefined) : undefined, heavy = carried?.legs ?? 0, deck = at >= 0 ? rows.filter((o) => o.t >= 0.3 && o.t <= best.t + 0.5).reduce((m, o) => Math.max(m, o.load), 0) : 0, bears = clean?.legs ? 1 / (1 + (Math.max(0, heavy - clean.legs) / 0.4) ** 2) : 1;
+  // The climb, from the lowest point until 0.15 s before the highest nose (from there on the tail may go): the share of it with the tail within 30 degrees of forward, and what the climb is worth.
+  const up2 = foot && at >= 0 ? rows.filter((o) => o.t >= foot.t && o.t <= best.t - 0.15) : [], fore = up2.length ? up2.filter((o) => o.slip <= 30).length / up2.length : 0, goes = up2.length ? up2.reduce((a, o) => a + Math.max(0, Math.min(1, (o.slip - 20) / 70)), 0) / up2.length : 1;
+  const real = clean?.climb ? (0.1 + 0.9 * (1 - goes)) * (0.2 + 0.8 * Math.max(0, Math.min(1, (0.65 - (foot?.high ?? 1)) / 0.4))) : 1;
   // `front`: how long the board is in front of the foam's line; 0.6 s and more with the nose down counts as coming down in front of it.
   const front = Number.isFinite(passes) ? passes * (nosePass < 0 ? 1 : 0.5) : clean && rode < clean.for - 0.03 ? rode / 2 : rode;
   const turn = Math.min(1, half / 120) / 2 + (down <= 0.7 ? 0.5 : Number.isFinite(down) ? 0.25 : 0) + (sixty <= 0.7 ? 1 : Number.isFinite(sixty) ? 0.4 : 0), stay = clean ? 2 * Math.min(1, front / 0.6) + (2 * Math.min(clean.for, clear)) / clean.for : 0;
   const swift = Math.min(1, half / 120) / 2 + (down <= 0.35 ? 0.5 : Number.isFinite(down) ? 0.25 : 0) + (forty <= 0.45 ? 1 : forty <= 0.7 ? 0.7 : Number.isFinite(forty) ? 0.4 : 0), below = pass ? Math.max(0, Math.min(1, pass.d / 1.5)) : clean && rode >= clean.for - 0.03 ? 1 : 0;
-  const cleanly = near > 0.4 ? near * (clean?.before ? swift + 2 * Math.min(1, front / 0.7) + below : turn + stay) * (low < 0.1 ? 0.85 : 1) * (1 - 0.3 * past) : 0;
-  const score = clean ? 2 * near + (low < -0.1 ? 0.5 : 1) * cleanly : 2 * near + (low < -0.1 ? 0.5 : 1) * (near > 0.5 ? near * (Math.min(1, half / 120) + (Number.isFinite(down) ? Math.max(0, 1 - down / 1.5) + after : 0)) : 0);
-  return { spec, ...(wave ? { height: r(face.height), way: run.side } : {}), end, lastT: r(rows[rows.length - 1].t), near: r(near, 3), score: r(score, 3), foot: brief(foot), best: brief(best), back: from >= 0 ? brief(rows[from]) : null, quick: r(quick, 0), half: r(half, 0), down: Number.isFinite(down) ? r(down) : null, clear: r(clear), rode: r(rode), passes: Number.isFinite(passes) ? r(passes) : null, nosePass: Number.isFinite(nosePass) ? r(nosePass, 0) : null, highPass: pass ? r(pass.high) : null, aheadPass: pass ? r(pass.d) : null, sixty: Number.isFinite(sixty) ? r(sixty) : null, forty: Number.isFinite(forty) ? r(forty) : null, after: r(after), past: r(past), most: r(most), low: r(low),
+  const cleanly = near > 0.4 ? near * (clean?.before ? swift + 2 * Math.min(1, front / 0.7) + below : turn + stay) * (low < 0.1 ? 0.85 : 1) * (1 - 0.3 * past) * bears * real : 0;
+  const sum = clean ? 2 * near * (clean.climb ? real * bears : 1) + (low < -0.1 ? 0.5 : 1) * cleanly : 2 * near + (low < -0.1 ? 0.5 : 1) * (near > 0.5 ? near * (Math.min(1, half / 120) + (Number.isFinite(down) ? Math.max(0, 1 - down / 1.5) + after : 0)) : 0);
+  const score = Number.isFinite(sum) ? sum : 0;
+  return { spec, ...(wave ? { height: r(face.height), way: run.side } : {}), end, lastT: r(rows[rows.length - 1].t), near: r(near, 3), score: r(score, 3), foot: brief(foot), best: brief(best), back: from >= 0 ? brief(rows[from]) : null, quick: r(quick, 0), half: r(half, 0), down: Number.isFinite(down) ? r(down) : null, clear: r(clear), rode: r(rode), passes: Number.isFinite(passes) ? r(passes) : null, nosePass: Number.isFinite(nosePass) ? r(nosePass, 0) : null, highPass: pass ? r(pass.high) : null, aheadPass: pass ? r(pass.d) : null, sixty: Number.isFinite(sixty) ? r(sixty) : null, forty: Number.isFinite(forty) ? r(forty) : null, after: r(after), past: r(past), most: r(most), low: r(low), heavy: r(heavy), deck: r(deck), heavyAt: carried ? r(carried.t - best.t) : null, fore: r(fore), slip: best ? r(best.slip, 0) : null, climbs: foot && at >= 0 ? r(best.t - foot.t) : null,
     ...(keep ? { rows } : {}) };
 }
 
@@ -149,14 +167,15 @@ if (process.env.PLAN) {
       .flatMap((o: Any) => ((R.shift ?? [0]) as number[]).map((more) => ({ round: -1, ...ride({ ...o.spec, ...set, along: r(o.spec.along + more, 3) }, plan.seconds, false, R.clean) })));
     for (const o of best) appendFileSync(OUT, `${JSON.stringify(o)}\n`);
     const wall = Date.now();
-    // `climb: { starts, wide, many, rounds, apart }`: from the best earlier plans that are not alike, each made better by itself.
+    // `climb: { starts, wide, many, rounds, apart, skip }`: from the best earlier plans that are not alike (without the first `skip`), each made better by itself.
     if (R.climb) {
       const K = R.climb, start = ['speed', 'heading', 'ahead', 'along', ...(R.moment ? ['moment'] : [])], hands = Object.keys(R.two), keys = [...start, ...hands], bound = keys.map((k, i) => (i < start.length ? range(k) : (R.two[k] as [number, number])));
       const flat = (spec: Any): number[] => keys.map((k, i) => Math.max(0, Math.min(1, (((i < start.length ? spec[k] : spec.two[k]) ?? bound[i][0]) - bound[i][0]) / (bound[i][1] - bound[i][0]))));
       const specOf = (x: number[]): Any => { const one: Any = { ...set }, two: Any = {}; keys.forEach((k, i) => { (i < start.length ? one : two)[k] = r(bound[i][0] + x[i] * (bound[i][1] - bound[i][0]), 4); }); return { ...one, two }; };
       const picked: number[][] = [];
-      for (const o of best.sort((a, b) => b.score - a.score)) { const x = flat(o.spec); if (picked.length < K.starts && picked.every((y) => Math.hypot(...y.map((v, i) => v - x[i])) > (K.apart ?? 0.4))) picked.push(x); }
+      for (const o of best.sort((a, b) => b.score - a.score)) { const x = flat(o.spec); if (picked.length < K.starts + (K.skip ?? 0) && picked.every((y) => Math.hypot(...y.map((v, i) => v - x[i])) > (K.apart ?? 0.4))) picked.push(x); }
       picked.forEach((x, k) => {
+        if (k < (K.skip ?? 0)) return;
         let top = 0;
         climb((y) => { const o = { round: k, ...ride(specOf(y), plan.seconds, false, R.clean) }; appendFileSync(OUT, `${JSON.stringify(o)}\n`); top = Math.max(top, o.score); return o.score; }, x, K.wide, K.many, K.rounds, next);
         console.log(n, 'start', k, 'best', top, ((Date.now() - wall) / 1000).toFixed(0), 's');

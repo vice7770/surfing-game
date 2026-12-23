@@ -313,7 +313,20 @@ Measured, on this study's own test wave (80 degrees at the foam, 2.4 m, no white
 
 **A limit of these climbs.** All eight of the stiff surfer's whole tricks turn within 1.1 m of the foam, and within half a second the board is where the foam would be. The test wave has no white water: its wall simply goes on there. The owner's trick is another one: the turn is made beside the broken part and the surfer comes down in front of it. So a ride counts as "came down" only if it turns 2 m or more from the foam and the board is still on clean wall two seconds later. These eight don't meet that, with the stiff surfer either.
 
-### C. Beside the foam, and down in front of it
+### C. Beside the foam, and down in front of it: plans that slide up the wall
+
+**Corrected on 2026-12-23, 22:15 UTC. None of the 1,498 plans counted here is a climb, so they don't show that the trick exists.** The board starts up the wall from 64 % of its height (wall as it is) or 42 % (longer wall), and the rushing water carries it up sideways and then backward. In the clips it goes up forward from the foot and lets the tail go only at the top. The counts stay here as a record of what the test surfer did.
+
+How far off its own forward the straightest fin goes through the water (measured, middle of the plans; past about 18 degrees the fins have let go, past 90 the board goes backward):
+
+| from the highest nose | wall as it is (30 plans) | longer wall (30 plans) | first climbs of step 2, beside the lip (32 of the 169, drawn at random) |
+| --- | --- | --- | --- |
+| 0.5 s before | 25 | 48 | 2 |
+| 0.3 s before | 73 | 98 | 9 |
+| 0.1 s before | **133** | **137** | 51 |
+| at the top | 135 | 136 | 73 |
+
+Those first climbs do go up forward from the foot. But they were ridden by the old test surfer, one stiff piece with the board, and with a throw from outside. Ridden again by the surfer used here and without the throw, 102 of the 169 still climb forward, and only 1 of them gets the nose past 55 degrees; it goes over the back.
 
 The owner's trick is made beside the broken part, not where the wave is about to break. The eight tricks above aren't, so the stiff surfer looked again, on two walls made after the Canyon's recorded Big wave (`claude/canyon-steep`, cd73d7325). Both are 1.8 m high. The wave runs at 8.0 m/s and the foam's line at 7.7 m/s along it.
 
@@ -368,9 +381,26 @@ The rows below are of the B plans with the nose at 55 and more: the middle one, 
 - **The nose stands about 20 degrees steeper than the water under it.** The turn lies where the wall is some 45 degrees steep, not in the steepest part.
 - **A is not found, and not closed.** An earlier note said that the board can't stay ahead of the foam for two seconds. That was said about the old plans only. It is 0 so far with the new surfer too, but nobody searched for it, and the longest is now 1.53 s.
 
-**What turns the board there?** Not the hand from outside. About the board's upright the test surfer can push in one way only, a throw of the shoulders whose counter-push goes nowhere. In 696 of the 701 plans on the wall as it is and 795 of the 797 on the longer wall it never comes, or only later than half a second after the top. In the other 7 it gives 5 N m s at the most. So the water turns the board, and the body's own turning weight about the upright (2.9 kg m2) goes round with it.
+**What turns the board there?** (`scripts/vertical-turn-turns.ts`, the ten best plans on each wall; it adds up every push on the board in each of its own small steps.) The water does, about half of it through the fins. Turning about the board's own upright, N m s, middle of ten:
 
-**The energy, from the foot to the top** (best plan on the wall as it is; worked out from the saved speeds and heights): 8.6 m/s at 0.95 m, then 7.8 m/s at 1.28 m. That is 6.4 J/kg less speed and 3.2 more height: 3.2 J/kg are lost and none is won.
+| | fins | water turned by the hollow wall | hull and rails | hand from outside | all |
+| --- | --- | --- | --- | --- | --- |
+| wall as it is, starts the turn back (0.13 s before the top to 0.24 after) | -23.5 | -21.8 | +8.9 | 0 | -36.8 |
+| and stops it (0.24 to 0.50 s after) | +24.9 | -6.5 | +17.2 | 0 | +36.3 |
+| longer wall, starts it | -17.8 | -15.2 | +9.9 | 0 | -25.9 |
+| and stops it | +15.8 | +41.7 | -35.8 | 0 | +22.2 |
+
+- **The shoulders' throw isn't needed.** With it taken out 13 of the 20 rides are the same to the last digit, and the other 7 differ by 4 degrees at most half a second after the top.
+- **These plans live on fins that have let go.** With the two numbers of the fins' force beyond their grip made larger (in a copy of the bundled program, not in the game) and the same hands, the turn dies at the smallest step:
+
+| fins beyond the grip, times | 1 | 1.25 | 1.5 | 2 |
+| --- | --- | --- | --- | --- |
+| still kind B at 55 degrees, wall as it is | 10 of 10 | 1 | 0 | 0 |
+| still kind B at 55 degrees, longer wall | 10 of 10 | 0 | 0 | 0 |
+
+  Nobody grew the plans again with the stronger fins.
+
+**The energy** (best plan on each wall; body and board together, 75.5 kg). From the foot to the top the wall as it is costs 1,019 J, 13.5 J/kg; the longer wall 2,438 J, 32 J/kg. An earlier line here said 3.2 J/kg. It was read at the board's middle in place of the pair's. The books close within 4 J of about 6,500 in all 20 plans. To close they need the push of the water that the hollow wall turns: the ride has it, but `BoardBody.work` leaves it out where a sample carries `flowAccelX` without `wallWater`, as these test waves do.
 
 **Which law gives the fins their force there.** With 5 to 9 rad/s of turning the tail slides sideways at angles far beyond those where fins grip.
 
@@ -390,6 +420,29 @@ The rows below are of the B plans with the nose at 55 and more: the middle one, 
 
 **What this does not show.**
 
-- Our surfer's body has not ridden it. That comes next.
+- Our surfer's body has not ridden these plans, and won't: they are slides.
 - The test wave has no falling water. B says that the board is on its way down when the foam's line passes. It does not say whether the lip would hit the surfer, and nothing about riding on in the white water.
 - All plans come from one find on one height, one depth and one speed.
+
+### D. How fast the water runs through the crest
+
+It decides whether a board can climb. Seen from the wave, the water comes in at the foot, runs up the wall and goes over the crest. A board that goes up forward has to be faster than that water, and still has to stop before the crest.
+
+Read from the recorded waves of `claude/canyon-steep` (d02dce404, the longer wall) with [`crest.mjs`](crest.mjs), ten times a second, at places that stand still on the shore. Middle value, in brackets 10 to 90 %. The first two rows of each wave count where the wall has 0.9 or more of its shape, the third where it has 0.6 or more.
+
+| Wave, ahead of the white | readings | crest runs, m/s | half the height runs | foot runs | height, m | still water under the crest, m | **through the crest, m/s** | share of the crest's pace | the sea's own half height runs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Big 1, 2 m | 118 | 7.7 (7.2 to 8.7) | 7.6 (7.1 to 8.5) | 7.4 (6.9 to 8.2) | 1.83 | 1.7 | **5.3 (4.2 to 6.3)** | 0.67 | 6.8 (6.3 to 7.4) |
+| Big 1, 4 m | 103 | 8.1 (7.3 to 9.3) | 7.5 (6.7 to 8.6) | 6.6 (5.2 to 7.8) | 1.85 | 1.7 | **5.3 (4.5 to 6.8)** | 0.68 | 6.7 (6.3 to 7.7) |
+| Big 1, 6 m | 117 | 8.4 (7.5 to 9.5) | 7.0 (5.6 to 8.1) | 4.7 (1.7 to 6.5) | 1.91 | 1.8 | 5.3 (4.3 to 6.9) | 0.66 | 7.1 (6.3 to 8.1) |
+| Medium 1, 2 m | 129 | 5.7 (5.2 to 6.0) | 5.7 (5.1 to 5.9) | 5.4 (4.5 to 5.6) | 1.25 | 1.1 | **3.2 (2.6 to 3.4)** | 0.56 | 5.4 (5.0 to 6.0) |
+| Medium 1, 4 m | 115 | 5.7 (5.2 to 5.9) | 5.4 (4.9 to 5.6) | 4.9 (4.3 to 5.0) | 1.31 | 1.2 | **2.9 (2.2 to 3.0)** | 0.51 | 5.6 (4.9 to 6.2) |
+| Medium 1, 6 m | 131 | 5.8 (5.5 to 5.9) | 4.9 (4.5 to 5.1) | 3.8 (2.8 to 3.9) | 1.40 | 1.4 | 2.4 (1.7 to 3.1) | 0.43 | 5.5 (4.6 to 5.8) |
+
+The sea ahead of the foot stands still: -0.1 m/s in the middle on both (-0.7 to 0.8).
+
+- **The front is still folding up.** The crest runs faster than the foot: by 0.3 m/s at 2 m from the white, 1.5 at 4 m and 3.7 at 6 m on Big. Near the white the wall moves almost as one piece.
+- **The water moves with the wall.** Worked out from the surface alone, the water at 10 to 85 % of the height goes with the wall within 0.14 m/s (middle values).
+- **Third way: from the wall's own motion** ([`bead.mjs`](bead.mjs)). Water on a free surface feels only gravity along it and goes where the surface goes. A bit of water put ahead of the foot at rest and followed over the recorded wall comes through the crest at **4.3 m/s** (3.9 to 5.5, 85 bits) on Big and **2.6** (1.8 to 3.2, 95 bits) on Medium. So the wall's law gives about 1.0 and 0.6 m/s too much. The law takes each moment as a wave that keeps its shape, and this wall is still folding up.
+- **The rule for a wave that keeps its shape** (worked out): through the crest = the root of (pace squared - 2 x 9.81 x height). At 1.85 m of height a pace of 8.0 m/s gives 5.3, 6.5 gives 2.4 and 6.0 gives 0.
+- In a real wave the crest's water runs at 85 % of the wave's pace or more when it starts to break. That is from memory, not looked up here; the water advisor has the question.
