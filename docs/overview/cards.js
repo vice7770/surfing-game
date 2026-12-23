@@ -3,21 +3,22 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T23:15:25+01:00',
+  updated: '2026-12-23T23:31:59+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
-    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
+    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'The search has found a way to do the turn that needs only 2 cm of foot reach: nose about 60\u00b0 up, a turn in half a second, 5 m ahead of the white water. The fault was in our test surfer, not in the feet, so \u201cthe feet reach too short\u201d no longer holds. It is still a test surfer who cannot fall. First we check what turns the board, then our own surfer rides it.',
-      next: 'Our own surfer on the best of those climbs, until one ride also comes down the front and stays up. You get pictures of that ride.',
+      now: 'A correction: the steep turns found tonight were not the trick. The board did not climb the wall nose first, it slid up sideways and backward. Measured: on our steep Big wave the water rushes through the top at 5.3 m/s, because the wave is too fast for its height. The search starts again with real climbs only, and a second agent looks for what would slow the wave down.',
+      next: 'A real climb with a test surfer first, then our own surfer, until one ride also comes down the front and stays up. You get pictures of that ride.',
       crew: [
         { does: 'Looks for the best climb our surfer\u2019s body allows', model: 'Opus 5.6', effort: 'max' },
+        { does: 'Water advisor: why the steep wave runs too fast', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
 
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 2, title: 'Canyon: straight waves, a very steep part, then a tube',
       what: 'Waves straight and parallel to the beach. Then a bigger reef with a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'The count on Big waves is good: 13 surfers got up with the straight waves, against 11 today. On Small waves the surfer gets up on 8 of 12 waves, against 5 of 21 today. The straight waves are finished; my last checks come next, then they go into your game. The very steep part reaches 76 to 79\u00b0 beside the white water on Big. It now reaches 5 to 6 m ahead of the white water in the builder\u2019s test, because the turn in your videos needs that room. It still needs too much computing time.',
+      now: 'The count on Big waves is good: 13 surfers got up with the straight waves, against 11 today. On Small waves the surfer gets up on 8 of 12 waves, against 5 of 21 today. The straight waves are finished and pass all 116 test files. One thing holds them back: on small waves I saw a strip of old foam with straight edges near the start. Its cause is being looked for now, then they go into your game. The very steep part reaches 76 to 79\u00b0 beside the white water on Big. It now reaches 5 to 6 m ahead of the white water in the builder\u2019s test, because the turn in your videos needs that room. It still needs too much computing time.',
       next: 'The straight waves in your game. Then a film of the steep part. After that the foam on it, and the tube.',
       crew: [
         { does: 'Builds the straight waves and the reef', model: 'Opus 5.6', effort: 'xhigh' },
@@ -51,7 +52,7 @@ window.LINEUP = {
       ] },
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
-      now: 'You said yes to the groove in a hard turn. In the first film that turn looks right, but behind a slow or a straight board the groove looks like a solid thing lying on the water. That is being cured before you get the film.',
+      now: 'You said yes to the groove in a hard turn. Behind a slow or a straight board the groove looked like a solid thing lying on the water. That is cured: it now looks like water in both lights, and the hard turn is unchanged.',
       next: 'A film of six seconds, today beside new. The splash itself follows when the new foam is cheap enough, because it is made of the same single pieces.',
       crew: [
         { does: 'Builds the groove behind the board', model: 'Opus 5.6', effort: 'high' },
