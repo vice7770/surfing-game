@@ -3,14 +3,25 @@ import { devParam } from '../../devTools';
 /**
  * The Canyon foam engine (docs/superpowers/handoffs/2026-12-21-canyon-foam-engine.md), `?foamEngine=on`, off by default:
  * the spilling waves' whitewater followed stretch by stretch from the power the breaking takes out of the wave
- * (`src/wave/foamEngine`), and rolling heads laid on it (`FoamHeadMesh`). `?foamEngine=graph` also draws the plain
- * graph of the power and the stages over them (`FoamEngineMesh`). It reads the sea and changes nothing in it.
+ * (`src/wave/foamEngine`), and single pieces of foam moved by it on the graphics card (`FoamLive`). `?foamEngine=graph` draws
+ * the rolling heads before them (`FoamHeadMesh`), with the plain graph of the power and the stages over them (`FoamEngineMesh`). It reads the sea and changes nothing in it.
  *
  * It travels in the sea's config (`SurfZoneConfig.foamEngine`), as `?foamBody` does, so the worker reads it. Only a
  * Canyon with its spilling lip has anything to follow; online rooms pin it absent (`src/main.ts`).
  */
 export function foamEngineSwitch(search?: string): boolean {
   return ['on', 'graph'].includes(devParam('foamEngine', search)?.trim().toLowerCase() ?? '');
+}
+
+/** `?foamEngine=on`: the whitewater is single pieces, worked out live on the graphics card (part 5, `FoamLive`). `graph` still draws the heads before them. */
+export function foamEngineLive(search?: string): boolean {
+  return devParam('foamEngine', search)?.trim().toLowerCase() === 'on';
+}
+
+/** `?foamSlope=0.15`: another slope for the fronts to carry their foam on than the laws' own (`FOAM_LAWS.slope`), for pictures side by side. */
+export function foamSlopeSwitch(search?: string): number | undefined {
+  const said = Number(devParam('foamSlope', search) ?? Number.NaN);
+  return said >= 0.05 && said <= 0.6 ? said : undefined;
 }
 
 /** Whether the plain graph is drawn too. */

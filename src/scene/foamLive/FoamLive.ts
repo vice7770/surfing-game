@@ -1,0 +1,142 @@
+import { DataTexture, FloatType, NearestFilter, RGBAFormat, type PerspectiveCamera, type WebGLRenderer } from 'three';
+import { BreakLine } from '../../wave/foamEngine/breakLine';
+import { FOAM_BIRTH_CAPACITY, FOAM_FRONT_STRIDE, FOAM_LAWS, FoamBirths } from '../../wave/foamEngine/foamBirths';
+import { FOAM_SECTION_STRIDE } from '../../wave/foamEngine/foamSections';
+import type { WaterSurface } from '../WaterSurface';
+import { FOAM_PACKED, foamPilePars, type FoamWaterUniforms } from './foamFill';
+import { FoamMotion } from './foamMotion';
+import { FoamPieces } from './FoamPieces';
+import type { PiecesAsset } from './piecesAsset';
+import { FOAM_BIRTH_STRIDE, FOAM_LIVE_HEIGHT, FOAM_LIVE_WIDTH, FOAM_RADIUS_UNIT, FOAM_STEP, FOAM_THROWN_PLACES } from './foamState';
+
+/** What the foam reads of the sea's snapshot. */
+export interface FoamSea {
+  readonly foamSections?: Float32Array;
+  readonly foamSectionCount?: number;
+  readonly status: { readonly seaTime: number };
+}
+
+/** The most steps in one picture: after a longer stop the foam skips on. */
+const MOST_STEPS = 30;
+/** Rows of the front the card has room for at first; the Canyon rarely needs more. */
+const FIRST_ROWS = 256;
+
+/**
+ * The live foam on the game's sea (part 5 of the foam engine): each picture it reads the breaking line of the sea's snapshot
+ * (`BreakLine`), has the laws say what every place of it carries and throws (`FoamBirths`), moves the pieces on the graphics
+ * card by steps of 1/60 s up to the sea's own time (`FoamMotion`) and shows them (`FoamPieces`). It only reads: nothing goes
+ * back to the sea or the surfer. A sea that stands still stops the foam.
+ */
+export class FoamLive {
+  readonly motion: FoamMotion;
+  readonly line: BreakLine;
+  readonly births: FoamBirths;
+  readonly pieces: FoamPieces;
+  /** The sea time the pieces stand at, s. */
+  time = Number.NaN;
+  private seaTime = Number.NaN;
+  /** Seconds of sea the card has not seen yet (0: it has no last state). */
+  private fresh = 0;
+  private readonly thrown = new Float32Array(FOAM_BIRTH_CAPACITY * FOAM_BIRTH_STRIDE);
+  private readonly front: DataTexture;
+  private readonly rows = { value: 0 };
+  /** Thrown foam and the rolling mass apart, for pictures. */
+  readonly parts = { mass: true, thrown: true };
+
+  /** `capacity`: the sections a snapshot can hold; `spacing`: the metres of beach each stands for. */
+  constructor(asset: PiecesAsset, private readonly water: WaterSurface, capacity: number, spacing: number) {
+    this.line = new BreakLine(capacity, spacing);
+    this.births = new FoamBirths(capacity);
+    const first = Math.min(FIRST_ROWS, 2 * capacity);
+    this.front = new DataTexture(this.births.front.subarray(0, first * FOAM_FRONT_STRIDE), FOAM_FRONT_STRIDE / 4, first, RGBAFormat, FloatType);
+    this.front.minFilter = this.front.magFilter = NearestFilter;
+    this.motion = new FoamMotion(water.materialUniforms as unknown as FoamWaterUniforms, { foamFront: { value: this.front }, foamFrontRows: this.rows });
+    this.motion.forces.slope = FOAM_LAWS.slope;
+    this.pieces = new FoamPieces(asset, water.materialUniforms, { glsl: foamPilePars, uniforms: this.motion.pile.uniforms, key: 'live' });
+  }
+
+  /** Bring the foam to the sea's moment and show it for `view`; without sections it is gone. */
+  update(renderer: WebGLRenderer, sea: FoamSea | undefined, view: PerspectiveCamera): void {
+    if (!sea?.foamSections) { this.pieces.show(undefined); return; }
+    const now = sea.status.seaTime;
+    if (now !== this.seaTime) {
+      const gap = now - this.seaTime;
+      if (!(gap > 0 && now - this.time < MOST_STEPS * FOAM_STEP)) this.start(renderer, now, gap > 0);
+      else this.fresh += gap;
+      this.line.read(sea.foamSections, sea.foamSectionCount ?? 0, now);
+      this.seaTime = now;
+    }
+    const steps = Math.min(MOST_STEPS, Math.floor((now - this.time) / FOAM_STEP + 0.01));
+    if (steps > 0) {
+      const { position } = view;
+      const eye = { x: position.x, y: position.y, z: position.z, pixel: (view.fov * Math.PI) / 180 / Math.max(1, renderer.domElement.height) };
+      for (let n = 0; n < steps; n += 1) {
+        this.time += FOAM_STEP;
+        const count = this.births.step(this.line, this.time, FOAM_STEP, eye, this.surface, this.thrown);
+        this.send();
+        this.rows.value = this.parts.mass ? this.births.fronts : 0;
+        this.motion.step(renderer, this.time, this.thrown, this.parts.thrown ? count : 0, eye, { fresh: n === 0 ? this.fresh : 'same', lag: Math.max(0, now - this.time) });
+      }
+      this.fresh = 0;
+    }
+    this.pieces.show(this.motion.state.uniforms.foamPlace.value, this.motion.state.uniforms.foamMove.value);
+  }
+
+  /** The fronts to the card: the texture is as tall as they need, and grows by doubling. */
+  private send(): void {
+    const { front, births } = this;
+    if (births.fronts === 0) return;
+    let { height } = front.image;
+    while (height < births.fronts) height = Math.min(2 * height, 2 * births.capacity);
+    if (height !== front.image.height) {
+      front.dispose();
+      front.image = { data: births.front.subarray(0, height * FOAM_FRONT_STRIDE), width: FOAM_FRONT_STRIDE / 4, height };
+    }
+    front.needsUpdate = true;
+  }
+
+  /** The drawn water for what is thrown: no height where the sand is dry. */
+  private readonly surface = { height: (x: number, z: number) => { const y = this.water.contactHeightAt(x, z); return y > -1e3 ? y : Number.NaN; } };
+
+  /** Another sea, or one that went on without the foam: it starts with none. */
+  private start(renderer: WebGLRenderer, now: number, same: boolean): void {
+    if (!same || Number.isNaN(this.time)) this.births.reset();
+    this.motion.clear(renderer);
+    this.time = now - FOAM_STEP;
+    this.fresh = 0;
+  }
+
+  /** What is there now, read back from the card (slow; for the film and the tests). */
+  count(renderer: WebGLRenderer): Record<string, number> {
+    const place = new Float32Array(FOAM_LIVE_WIDTH * FOAM_LIVE_HEIGHT * 4);
+    const move = new Float32Array(place.length);
+    renderer.readRenderTargetPixels(this.motion.state.present, 0, 0, FOAM_LIVE_WIDTH, FOAM_LIVE_HEIGHT, place, undefined, 0);
+    renderer.readRenderTargetPixels(this.motion.state.present, 0, 0, FOAM_LIVE_WIDTH, FOAM_LIVE_HEIGHT, move, undefined, 1);
+    let alive = 0, flying = 0, foam = 0, low = 0;
+    for (let n = 0; n < place.length; n += 4) {
+      if (place[n + 3] < 0) continue;
+      alive += 1;
+      if (n < 4 * FOAM_THROWN_PLACES) flying += 1;
+      const radius = (move[n + 3] % 1) * FOAM_RADIUS_UNIT;
+      foam += (4.18879 / FOAM_PACKED) * radius ** 3;
+      const y = this.surface.height(place[n], place[n + 2]);
+      if (Number.isNaN(y) || place[n + 1] < y - 0.6) low += 1;
+    }
+    const { births } = this;
+    return { time: +this.time.toFixed(3), alive, thrown: flying, foam: +foam.toFixed(1), asked: +births.held().toFixed(1), fronts: births.fronts, pieces: births.pieces, dryOrDeep: low };
+  }
+
+  dispose(): void {
+    this.motion.dispose();
+    this.pieces.dispose();
+    this.front.dispose();
+  }
+}
+
+/** How many sections a snapshot of the sea can hold. */
+export const foamCapacity = (sections: Float32Array): number => sections.length / FOAM_SECTION_STRIDE;
+
+/** Another slope for the laws and so for the pieces (`?foamSlope=`), before the first `FoamLive`. */
+export function setFoamSlope(slope: number): void {
+  (FOAM_LAWS as { slope: number }).slope = slope;
+}

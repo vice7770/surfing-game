@@ -1,5 +1,5 @@
 import { FloatType, Vector2, Vector4, type IUniform, type WebGLRenderer } from 'three';
-import { FOAM_PACKED, FOAM_PILE_CELLS, FOAM_PILE_LEVELS, FoamPile, foamPilePars, foamRowsPars, foamWaterPars, type FoamFrontUniforms, type FoamWaterUniforms } from './foamFill';
+import { FOAM_PACKED, FOAM_PILE_CELLS, FOAM_PILE_LEVELS, FoamPile, foamPilePars, foamRowsPars, foamBedPars, foamWaterPars, type FoamFrontUniforms, type FoamWaterUniforms } from './foamFill';
 import {
   FOAM_LIVE_HEIGHT, FOAM_LIVE_PLACES, FOAM_LIVE_WIDTH, FOAM_STEP, FOAM_THROWN_PLACES, FoamPass, FoamState, foamPasses, foamPiecePars, foamTarget,
 } from './foamState';
@@ -125,6 +125,7 @@ uniform float fillTime, thrown, gusts, least, leastFar, largest, most;
 uniform vec2 forward, up_, thrownUp;
 ${foamPiecePars}
 ${foamWaterPars}
+${foamBedPars}
 ${foamPilePars}
 ${foamRowsPars}
 ${COMMON}
@@ -177,6 +178,9 @@ void fill( ivec2 slot ) {
   float r = mix( ${FROM.toFixed(2)}, ${UNTO.toFixed(2)}, a.y );
   vec2 xz = crest.xy + crest.zw * r * mass.y + vec2( crest.w, - crest.z ) * ( a.z - 0.5 ) * wave.x;
 
+  // Outside the grid nothing is counted: a place there would never be full.
+  vec2 cell;
+  if ( foamPileLevel( xz, cell ) == ${FOAM_PILE_LEVELS} ) return;
   float high = wave.z;
   float gust = max( 0.0, 1.0 + gusts * ( 0.45 * foamAlong( xz, crest.zw, 1.2 * high, time, 3.3 ) + 0.35 * foamAlong( xz, crest.zw, 5.0 * high, 0.35 * time, 9.3 ) ) );
   float reach = 1.0 + 0.22 * gusts * foamAlong( xz, crest.zw, high, 1.3 * time, 21.7 );
@@ -188,6 +192,7 @@ void fill( ivec2 slot ) {
 
   vec2 slope;
   vec4 water = foamWaterAt( xz, slope );
+  if ( water.x - foamBedAt( xz ) < 0.03 ) return;
   float far = distance( eye.xyz, vec3( xz.x, water.x, xz.y ) );
   // When the ring fills up, new pieces are larger and so fewer: the foam stays, only its grain gets coarser.
   float empty = texelFetch( foamFree, ivec2( 0 ), 0 ).x;
@@ -259,6 +264,9 @@ void main() {
 
   // Foam the front no longer drives drifts with the water, and is soon gone; what flies has its own time.
   float age = place.w + step_ * ( kind > 2.5 ? 1.0 : mix( rolls * slope_ / 0.3, spent, ( 1.0 - drives ) * step( 0.01, sunk ) ) );
+  // What the water leaves on the sand dries up in a moment.
+  float bed = foamBedAt( place.xz );
+  age += step_ * 5.0 * ( 1.0 - smoothstep( 0.005, 0.04, water.x - bed ) ) * step( place.y, bed + 2.0 * radius );
   if ( age > foamLife( move ) ) { nextPlace.w = - 1.0; return; }
 
   vec3 force = vec3( 0.0, - 9.81, 0.0 );
@@ -300,6 +308,11 @@ void main() {
   float fast = length( v );
   if ( fast > 25.0 ) v *= 25.0 / fast;
   nextPlace = vec4( place.xyz + step_ * v, age );
+  // Nothing goes into the sand; what touches it stops soon.
+  if ( nextPlace.y < bed + 0.4 * radius ) {
+    nextPlace.y = bed + 0.4 * radius;
+    v = vec3( v.x, max( 0.0, v.y ), v.z ) * exp( - step_ * 6.0 );
+  }
   nextMove = vec4( v, move.w );
 }
 `;
@@ -344,7 +357,7 @@ export class FoamMotion {
   constructor(sea: FoamWaterUniforms, front: FoamFrontUniforms) {
     this.pile = new FoamPile(this.state, sea, front);
     const uniforms: Record<string, IUniform> = {
-      ...this.state.uniforms, ...this.pile.uniforms, ...this.pile.waterUniforms, ...this.pile.inner, foamFront: front.foamFront, foamFrontRows: front.foamFrontRows,
+      ...this.state.uniforms, ...this.pile.uniforms, ...this.pile.waterUniforms, waterBed: sea.waterBed, ...this.pile.inner, foamFront: front.foamFront, foamFrontRows: front.foamFrontRows,
       foamFree: { value: this.freeSum.texture }, step_: { value: FOAM_STEP }, tick: { value: 0 }, time: { value: 0 }, wind: { value: this.wind }, eye: { value: this.eye },
       forward: { value: new Vector2() }, up_: { value: new Vector2() }, thrownUp: { value: new Vector2() },
     };
@@ -355,10 +368,11 @@ export class FoamMotion {
   }
 
   /**
-   * One step of the sea, `time` seconds into it: its water as it now stands in the textures, its fronts in `foamFront`, the
-   * `count` rows of thrown foam born in it, the eye, and the place the grid stands round (the eye's own unless given).
+   * One step of the pieces, up to `time` seconds into the sea: its fronts in `foamFront`, the `count` rows of thrown foam born
+   * in it, and the eye. `middle`: the place the grid stands round, the eye's own unless given. `fresh`: the seconds the sea's
+   * textures went on since they were last looked at, 0 when there is no such last look, 'same' when they still are. `lag`: how long after this step that state of the sea is.
    */
-  step(renderer: WebGLRenderer, time: number, thrown: Float32Array, count: number, eye: { x: number; y: number; z: number }, middle: { x: number; z: number } = eye): void {
+  step(renderer: WebGLRenderer, time: number, thrown: Float32Array, count: number, eye: { x: number; y: number; z: number }, { middle = eye, fresh = FOAM_STEP, lag = 0 }: { middle?: { x: number; z: number }; fresh?: number | 'same'; lag?: number } = {}): void {
     const { uniforms } = this.pass;
     for (const [name, value] of [...Object.entries(this.forces), ...Object.entries(this.filling)] as [string, number | [number, number]][]) {
       if (typeof value === 'number') uniforms[name === 'slope' ? 'slope_' : name].value = value;
@@ -369,7 +383,8 @@ export class FoamMotion {
     uniforms.tick.value = Math.round(time / FOAM_STEP) % 0x7fffffff;
     this.eye.set(eye.x, eye.y, eye.z, 0);
     foamPasses(renderer, () => {
-      this.pile.takeWater(renderer, this.steps === 0 ? 0 : FOAM_STEP);
+      if (fresh !== 'same') this.pile.takeWater(renderer, this.steps === 0 ? 0 : fresh);
+      this.pile.waterUniforms.foamWaterLag.value = lag;
       this.state.bear(renderer, thrown, count);
       this.pile.count(renderer, middle.x, middle.z);
       this.freePass.draw(renderer, this.freeParts);
@@ -378,6 +393,12 @@ export class FoamMotion {
       this.state.swap();
     });
     this.steps += 1;
+  }
+
+  /** Another sea: no piece of the last one stays. */
+  clear(renderer: WebGLRenderer): void {
+    foamPasses(renderer, () => this.state.clear(renderer));
+    this.steps = 0;
   }
 
   get parts(): { passes: Record<string, FoamPass>; targets: Record<string, unknown> } {

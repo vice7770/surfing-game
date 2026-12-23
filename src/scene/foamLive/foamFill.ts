@@ -36,12 +36,13 @@ const ROW_TALL = [0.5, 0.5, 0.5, 0.5, 1, 1, 2.5, 2.5];
 export const FOAM_PACKED = 1.25;
 
 /** Rows of `foamFront` the card can take, four texels each. */
-export const FOAM_FRONT_ROWS = 1024;
+export const FOAM_FRONT_ROWS = 4096;
 
 /** What the pieces read of the water: `WaterSurface.materialUniforms`, or a made-up sea in the same form. */
 export interface FoamWaterUniforms {
   waterSurface: IUniform<Texture | null>;
   waterFlow: IUniform<Texture | null>;
+  waterBed: IUniform<Texture | null>;
   waterGrid: IUniform<Vector4>;
   waterGridSize: IUniform<Vector2>;
 }
@@ -52,26 +53,52 @@ export interface FoamFrontUniforms {
   foamFrontRows: IUniform<number>;
 }
 
-/** GLSL: the water under a place. `foamWater` holds, a node of the sea's grid, height, how fast it rises, and its flow along x and z. */
+/**
+ * GLSL: the water under a place. `foamWater` holds, a node of the sea's grid, height, how fast it rises, and its flow along x
+ * and z. The height is the smooth surface the Rich water draws (`waterCubic`), so that foam lies on what is seen; and it is
+ * the water of the pieces' own moment, `foamWaterLag` seconds before the sea's last state.
+ */
 export const foamWaterPars = /* glsl */ `
 uniform sampler2D foamWater;
+uniform float foamWaterLag;
 uniform vec4 waterGrid;
 uniform vec2 waterGridSize;
 ${waterFoldPars}
 vec4 foamWaterAt( vec2 xz, out vec2 slope ) {
   vec2 g = ( xz - waterGrid.xy ) / waterGrid.z;
-  float side = waterFoldSign( g.x );
+  g.y = clamp( g.y, 0.0, waterGridSize.y - 1.001 );
+  ivec2 c = ivec2( floor( g ) );
+  vec2 t = g - vec2( c ), t2 = t * t, t3 = t2 * t;
+  vec4 wx = 0.5 * vec4( - t3.x + 2.0 * t2.x - t.x, 3.0 * t3.x - 5.0 * t2.x + 2.0, - 3.0 * t3.x + 4.0 * t2.x + t.x, t3.x - t2.x );
+  vec4 wz = 0.5 * vec4( - t3.y + 2.0 * t2.y - t.y, 3.0 * t3.y - 5.0 * t2.y + 2.0, - 3.0 * t3.y + 4.0 * t2.y + t.y, t3.y - t2.y );
+  vec4 dx = 0.5 * vec4( - 3.0 * t2.x + 4.0 * t.x - 1.0, 9.0 * t2.x - 10.0 * t.x, - 9.0 * t2.x + 8.0 * t.x + 1.0, 3.0 * t2.x - 2.0 * t.x );
+  vec4 dz = 0.5 * vec4( - 3.0 * t2.y + 4.0 * t.y - 1.0, 9.0 * t2.y - 10.0 * t.y, - 9.0 * t2.y + 8.0 * t.y + 1.0, 3.0 * t2.y - 2.0 * t.y );
+  vec4 w = vec4( 0.0 );
+  slope = vec2( 0.0 );
+  for ( int j = 0; j < 4; j ++ ) for ( int i = 0; i < 4; i ++ ) {
+    // Mirrored past the sides, held at its ends across the shore, as the drawn water is.
+    float column = float( c.x + i - 1 );
+    vec4 node = texelFetch( foamWater, clamp( ivec2( int( waterFoldX( column ) + 0.5 ), c.y + j - 1 ), ivec2( 0 ), ivec2( waterGridSize ) - 1 ), 0 );
+    float high = node.x - foamWaterLag * node.y;
+    w.x += wx[ i ] * wz[ j ] * high;
+    slope += vec2( dx[ i ] * wz[ j ], wx[ i ] * dz[ j ] ) * high;
+    if ( i == 1 || i == 2 ) if ( j == 1 || j == 2 ) w.yzw += ( i == 1 ? 1.0 - t.x : t.x ) * ( j == 1 ? 1.0 - t.y : t.y ) * vec3( node.y, waterFoldSign( column ) * node.z, node.w );
+  }
+  slope /= waterGrid.z;
+  return w;
+}
+`;
+
+/** GLSL: the sand under a place, m. Needs `foamWaterPars`. */
+export const foamBedPars = /* glsl */ `
+uniform sampler2D waterBed;
+float foamBedAt( vec2 xz ) {
+  vec2 g = ( xz - waterGrid.xy ) / waterGrid.z;
   g = clamp( vec2( waterFoldX( g.x ), g.y ), vec2( 0.0 ), waterGridSize - 1.0 );
   ivec2 c = min( ivec2( floor( g ) ), ivec2( waterGridSize ) - 2 );
   vec2 t = g - vec2( c );
-  vec4 a = texelFetch( foamWater, c, 0 );
-  vec4 b = texelFetch( foamWater, c + ivec2( 1, 0 ), 0 );
-  vec4 d = texelFetch( foamWater, c + ivec2( 0, 1 ), 0 );
-  vec4 e = texelFetch( foamWater, c + ivec2( 1, 1 ), 0 );
-  slope = vec2( side * mix( b.x - a.x, e.x - d.x, t.y ), mix( d.x - a.x, e.x - b.x, t.x ) ) / waterGrid.z;
-  vec4 w = mix( mix( a, b, t.x ), mix( d, e, t.x ), t.y );
-  w.z *= side;
-  return w;
+  return mix( mix( texelFetch( waterBed, c, 0 ).r, texelFetch( waterBed, c + ivec2( 1, 0 ), 0 ).r, t.x ),
+    mix( texelFetch( waterBed, c + ivec2( 0, 1 ), 0 ).r, texelFetch( waterBed, c + ivec2( 1, 1 ), 0 ).r, t.x ), t.y );
 }
 `;
 
@@ -426,7 +453,7 @@ export class FoamPile {
   /** What `foamPilePars` needs. */
   readonly uniforms: { foamPile: IUniform<Texture>; foamMap: IUniform<Texture>; foamHeap: IUniform<Texture>; foamPileFrom: IUniform<Vector4[]> };
   /** What `foamWaterPars` needs. */
-  readonly waterUniforms: { foamWater: IUniform<Texture | null>; waterGrid: IUniform<Vector4>; waterGridSize: IUniform<Vector2> };
+  readonly waterUniforms: { foamWater: IUniform<Texture | null>; foamWaterLag: IUniform<number>; waterGrid: IUniform<Vector4>; waterGridSize: IUniform<Vector2> };
   /** The motion's own: the rows with their speeds, the push, and where each place's front runs and how its eddies are. */
   readonly inner: Record<'foamRows' | 'foamPush' | 'foamGoing', IUniform<Texture>>;
   /** Push and hold, m2/s2, and the most they give, m/s2 (see `PUSH_FRAGMENT`). */
@@ -436,7 +463,7 @@ export class FoamPile {
 
   constructor(state: FoamState, private readonly sea: FoamWaterUniforms, private readonly front: FoamFrontUniforms) {
     this.uniforms = { foamPile: { value: this.pile.textures[0] }, foamMap: { value: this.map.textures[0] }, foamHeap: { value: this.pile.textures[1] }, foamPileFrom: { value: this.from } };
-    this.waterUniforms = { foamWater: { value: null }, waterGrid: sea.waterGrid, waterGridSize: sea.waterGridSize };
+    this.waterUniforms = { foamWater: { value: null }, foamWaterLag: { value: 0 }, waterGrid: sea.waterGrid, waterGridSize: sea.waterGridSize };
     this.inner = { foamRows: { value: this.rows.texture }, foamPush: { value: this.push.texture }, foamGoing: { value: this.map.textures[1] } };
     const { foamMap, foamPileFrom } = this.uniforms;
     const { foamRows } = this.inner;
@@ -458,6 +485,7 @@ export class FoamPile {
     const { x: nx, y: nz } = this.sea.waterGridSize.value;
     const { uniforms } = this.passes.water;
     const before = uniforms.before.value as Vector4;
+    this.waterUniforms.foamWaterLag.value = 0;
     if (!this.water || this.water.width !== nx || this.water.height !== nz) {
       this.water?.dispose();
       this.waterWas?.dispose();

@@ -144,7 +144,7 @@ void main() { vec3 n = normalize( cross( dFdx( at ), dFdy( at ) ) ); vec2 line =
     this.steps += 1;
     this.wave.at(this.steps * FOAM_STEP);
     this.front.update(this.wave.time);
-    this.motion.step(renderer, this.wave.time, NOTHING, 0, { x: 5, y: 3, z: this.wave.crest + 8 }, { x: 0, z: this.wave.crest - 3 });
+    this.motion.step(renderer, this.wave.time, NOTHING, 0, { x: 5, y: 3, z: this.wave.crest + 8 }, { middle: { x: 0, z: this.wave.crest - 3 } });
   }
 
   draw(view: View, x: number, width: number, height: number, paint: number, y = 0): void {
@@ -397,7 +397,7 @@ function time(lane = lanes[0], many = 100): Record<string, number> {
     out[name] = clock(() => targets[name] as WebGLRenderTarget, () => foamPasses(renderer, () => { for (let i = 0; i < many; i += 1) { renderer.setRenderTarget(between); renderer.clear(); pass.draw(renderer, targets[name] as WebGLRenderTarget, how); } }))[0];
   }
   const eye = { x: 5, y: 3, z: lane.wave.crest + 8 };
-  [out.whole, out.askedOnProcessor] = clock(() => motion.state.present, () => { for (let i = 0; i < many; i += 1) motion.step(renderer, lane.wave.time, NOTHING, 0, eye, { x: 0, z: lane.wave.crest - 3 }); });
+  [out.whole, out.askedOnProcessor] = clock(() => motion.state.present, () => { for (let i = 0; i < many; i += 1) motion.step(renderer, lane.wave.time, NOTHING, 0, eye, { middle: { x: 0, z: lane.wave.crest - 3 } }); });
   between.dispose();
   for (const name of Object.keys(out)) out[name] = Number(out[name].toFixed(3));
   return out;

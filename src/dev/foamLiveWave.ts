@@ -33,7 +33,7 @@ export class FoamWave {
   readonly nz: number;
   readonly surface: Float32Array;
   readonly flow: Float32Array;
-  readonly uniforms: { waterSurface: IUniform<Texture>; waterFlow: IUniform<Texture>; waterGrid: IUniform<Vector4>; waterGridSize: IUniform<Vector2> };
+  readonly uniforms: { waterSurface: IUniform<Texture>; waterFlow: IUniform<Texture>; waterBed: IUniform<Texture>; waterGrid: IUniform<Vector4>; waterGridSize: IUniform<Vector2> };
   time = 0;
 
   constructor(readonly shape: FoamWaveShape, seconds = 24) {
@@ -48,10 +48,11 @@ export class FoamWave {
     const texture = (data: Float32Array) => {
       const made = new DataTexture(data, this.nx, this.nz, RGFormat, FloatType);
       made.minFilter = made.magFilter = NearestFilter;
+      made.needsUpdate = true;
       return made;
     };
     this.uniforms = {
-      waterSurface: { value: texture(this.surface) }, waterFlow: { value: texture(this.flow) },
+      waterSurface: { value: texture(this.surface) }, waterFlow: { value: texture(this.flow) }, waterBed: { value: texture(new Float32Array(this.nx * this.nz * 2).fill(-depth)) },
       waterGrid: { value: new Vector4(-(this.nx - 1) / 2, -40, 1, 0) }, waterGridSize: { value: new Vector2(this.nx, this.nz) },
     };
     this.at(0);
