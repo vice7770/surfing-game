@@ -702,6 +702,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      surfer who sees the wall, balance by the feet only.
    - **Counted again at review** (16:10 UTC): the closed rule's numbers are right to the pair (80 pairs: up at 5 s 43 → 22, at 8 s 21 → 9; the report's stick 96 pairs: 11 longer, 6 shorter).
    - **The whole chain can be seen four times in clip 52** (item 41): lowest point to the top in about a second, the board's swing in 0.17 to 0.3 s, one arm straight up, the hips back over the back foot on the climb.
+   - **The thrown shoulders don't do it** (17:09 UTC, `claude/vertical-turn` b9c6e6918, README section 4; counted again at review): 9,807 rides on the test wave with a surfer who sees the wall coming, none goes up, comes round and rides down. The balance fails first, on the way up: 0.3 s before the highest nose
+     the pressure is at the edge of the feet in 2,249 of 3,011 climbs, the body 0.34 m beside feet that reach 0.13 m. The throw changes the board's swing by 2° (middle of 792 pairs; on paper it was 95 to 109). Those who arrive in line with the push swing 50° in half a second in place of 7. **Next** (step 3, Opus 5.6 at max): the
+     best ride our body allows with full knowledge of what comes, first on paper, then by search; if there is none, which one limit stops it. The surfer track is asked for its view of the balance on the wall.
 
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
