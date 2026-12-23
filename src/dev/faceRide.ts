@@ -2,18 +2,20 @@
 import { Vector3 } from 'three';
 import { RideSession } from '../physics/RideSession';
 import { SteepFace, SteepFaceWater, type FaceContact } from '../wave/pool/SteepFace';
-import { SteepStrip, SteepStripWater } from '../wave/pool/SteepStrip';
+import { SteepStrip, SteepStripWater, type StripOptions } from '../wave/pool/SteepStrip';
 import { FaceDrive, type FacePlan } from './faceDrive';
 import { tryOn, type Trials } from './knowWall';
 
 export interface FaceSpec extends FacePlan { shape?: 'bend' | 'round'; top: number; speed: number; heading: number; ahead: number; contact: FaceContact;
   /** Beside the foam, on `SteepStrip`: how far along from the foam the surfer starts, m, and which way the strip runs (−1: to the right of a surfer who faces the beach). `top` and `contact` count for nothing then. */
   along?: number; side?: 1 | -1;
+  /** The strip's own height, depth, pace and steepness along the crest, where they aren't the clip's. */
+  strip?: Omit<StripOptions, 'shape'>;
   /** Trials put on the game's surfer from outside (`knowWall.ts`). */
   trials?: Trials;
 }
 const strips = new Map<string, SteepStrip>();
-function stripOf(shape: 'bend' | 'round'): SteepStrip { let one = strips.get(shape); if (!one) strips.set(shape, (one = new SteepStrip({ shape }))); return one; }
+function stripOf(options: StripOptions): SteepStrip { const key = JSON.stringify(options); let one = strips.get(key); if (!one) strips.set(key, (one = new SteepStrip(options))); return one; }
 export const FACE_STEP = 1 / 60;
 
 /** The switches of the page's config the surfer is built with. */
@@ -40,7 +42,7 @@ export class FaceRide {
     for (const key of RIDER_KEYS) if (config[key] !== undefined) options[key] = config[key];
     this.side = spec.side ?? 1;
     if (spec.along !== undefined) {
-      const strip = stripOf(spec.shape ?? 'bend');
+      const strip = stripOf({ shape: spec.shape ?? 'bend', ...spec.strip });
       strip.time = 0; strip.foam = spec.along; strip.side = this.side;
       this.face = strip; this.water = new SteepStripWater(strip);
     } else {

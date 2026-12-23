@@ -63,7 +63,7 @@ The wave is equally steep all along its crest. The clip's is steep in a strip a 
 
 **B. The board with a surfer who can't fall** (`src/dev/stiffRide.ts`, `scripts/vertical-turn-stiff.ts`; a test and never a cure). The body is a stiff load of 73 kg in Compress, square to the deck; an outside hand rolls the pair to the angle asked and the weight moves between the feet along the board.
 
-- The board does it. In the search `b4` (2,190 rides) the nose passes 60 degrees in the upper half with the board on the water in 372, and in 298 of those it points down the face again within 0.6 s with the deck never pulling on the feet: 111 degrees of swing in half a second (median; 80 to 128 from the tenth to the ninetieth of a hundred). 19 ride on for 0.75 s more.
+- The board does it. In the search `b4` (2,190 rides) the nose passes 60 degrees in the upper half with the board on the water in 550. In 372 of those it points down the face again within 0.6 s, in 298 with the deck never pulling on the feet: 111 degrees of swing in half a second (median; 80 to 128 from the tenth to the ninetieth of a hundred). 19 of the 298 ride on for 0.75 s or more; most run into the foam, which the search didn't mind.
 - Held to the feet's reach across the board (13 cm, `b2`, 2,280 rides) the nose still goes to 78 to 87 degrees, 940 times past 60, but none rides on after the turn: at the lip the weight on the feet goes to nothing and there is nothing left to roll the board with. The free hand went past the feet's edge for a quarter of the climb and the turn (median; at the least a tenth), and as far as 0.5 to 1.7 m.
 - A body that always stands in line with the push it feels (`stand: 'force'`, feet's reach, `b5`, 2,190 rides) passes 60 degrees 342 times and never comes down the front. Whether that is the rule or the search is open.
 - The way there: 7 to 11 m/s at the foot, the board rolled 22 to 43 degrees. In the two rides traced, the water of 45 degrees is met with the nose 90 to 92 degrees round (along the wave), the board is rolled flat in about 0.15 s, and the nose goes from 15 or 20 to 65 degrees in about 0.3 s, with 1.9 going to 0.6 body weights on the feet.
@@ -84,6 +84,26 @@ Trials put on the game's surfer from outside (`src/dev/knowWall.ts`), one at a t
 
    The best ride: nose 78 degrees up at 84 % of the height, 4.2 m from the foam, 0.83 body weights on the feet, the body 18 degrees off square to the water; 80 degrees 0.1 s later. The body goes into the wave in 20 of 1,740 rides instead of 224 of 4,440. This is the water's slope as a sense, which is closed for gentle waves, with a look ahead added. It has to begin on slopes the Canyon's ordinary waves have too, so its cost there decides.
 2. **The turn at the foot in time.** Not what is missing: as the water of 40 degrees arrives the nose is 93 or 94 degrees round (median) in today's rides, 105 in the good ones with the wall known, and about 91 in the two best of the stiff surfer that were traced.
-3. **The light moment at the lip.** Still open. No ride of the game's surfer comes round and rides on.
+3. **The light moment at the lip.** Still open. Of the 263 rides in `n1` (1,170 rides, searched on from `m1`) that pass 60 degrees, one points down the face again before the fall, and none rides on. Up after the highest nose: 0.15 s (median), 1.03 s at the most; the nose swings 87 degrees in half a second at the most. In the best ride of `m1` the weight on the feet falls from 0.93 to 0.37 body weights in the tenth of a second in which the stick goes back, the lean from the world's vertical runs to the bound of 70 degrees, and the board crosses the crest. Lifting that bound (`bankClamp=off`, `n2`, the same start and number of rides) changes nothing: 252 past 60, none rides on.
 4. **The speed read up the face too** (`speed`): changes nothing that can be counted (429 rides, `t5`).
 
+**What it costs on an ordinary wave**, 334 random rides of step 1 on the 22 degree face, the same hands with and without: knowing the wall from 10 degrees keeps the surfer up a quarter of a second longer or more in 141 and shorter in 12 (up to the end of the 6 s: 17 instead of 5). Knowing only a wall that comes quickly leaves 267 the same, 5 longer, none shorter. This is the test's own water and not the Canyon's; the stability report has not been run with it.
+
+**On the shape of the Canyon's coming steep part** (`claude/canyon-reef` 2293c0abe; 80, 77, 68 and 37 degrees at 0, 2, 4 and 8 m from the foam; the evenly bent face of that height, whose radius in the lower half is about 1.1 heights). One shape, one way along, searches of 260 to 385 rides that share no more than a start with the ones above, so only the order of the numbers counts. The depth, and so the wave's own speed, is worked out from that study's paces.
+
+| Height | Radius, about | Foam's pace | The surfer | Rides | Nose past 45 / 60 in the upper half | Most |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2.4 m | 2.7 m | 6 m/s | knows the wall (`c1c`) | 260 | 49 / 3 | 66 |
+| 1.9 m (Big) | 2.1 | 7.5 | knows the wall (`c3c`) | 385 | 15 / 2 | 65 |
+| 1.9 m | 2.1 | 6 | knows the wall (`c3c`) | 385 | 33 / 6 | 75 |
+| 1.9 m | 2.1 | 6 | today's (`c4c`) | 310 | 0 / 0 | 29 |
+| 1.3 m (Medium) | 1.4 | 5.5 | knows the wall (`c4c`) | 340 | 2 / 0 | 55 |
+
+On the strip of this study with the tight bend in its middle (`bend`, tightest radius about 1 m at the foam) the surfer who knows the wall passes 60 degrees once in 2,270 rides (`k3`, `m1`, `m5`, `n1`). So the surfer needs an even bend of about 2 m or more; 1.4 m gives 55 degrees at the most. Height and radius were not changed apart.
+
+## Step 2, D: what would have to change, most important first
+
+1. **The balance knows the wall** (0 to 186 of 2,160 rides with the board past 60 degrees). As a switch of the surfer, off by default; the version that acts only on a wall that comes quickly first, since it leaves ordinary rides alone. Test: `report:stability` on the Canyon with it on, every ride beside today's; then the same rides on the Canyon's steep part when there is one.
+2. **The light moment** (0 rides so far come round and ride on; the board can). What legs and feet do from the moment the weight leaves them is not designed yet. The stiff surfer needed a push past the feet's edge for a quarter of the time (median), so this may need the body's own swing against the board, not a looser rule for the feet, which is closed.
+3. **The wave**: at least 60 degrees at the top within 2 to 4 m of the foam, gentler beside it, with water that runs up along the surface and depth measured square to it.
+4. Not needed by these counts: more turn at the foot, the lean's bound, the speed up the face.
