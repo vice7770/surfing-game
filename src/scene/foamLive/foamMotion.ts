@@ -86,7 +86,7 @@ export interface FoamFilling {
 
 /** Foam is 0.45 water, so a sunk piece is lifted by 1 / 0.45 of its weight. */
 export const FOAM_FORCES: FoamForces = { lift: 1 / 0.45, slope: 0.3, waterTime: 0.14, pullTime: 0.16, layered: 1, bottom: 0.6, top: 1.5, eddy: 2, eddySize: 1.4, eddyLife: 1.4, eddyUp: 0.7, gather: 0.45, heads: 1.5, lumpSize: 1.3, lumpLife: 0.7, rolls: 1, spent: 2.5 };
-export const FOAM_FILLING: FoamFilling = { fillTime: 0.4, forward: [1.05, 1.3], up: [0.02, 0.1], thrownUp: [0.12, 0.4], thrown: 0.7, gusts: 0.7, amount: 0.75, lumps: 0.8, runsOff: 2, fingers: 1, least: 0.035, leastFar: 0.0039, largest: 0.7, most: 0.2 };
+export const FOAM_FILLING: FoamFilling = { fillTime: 0.4, forward: [1.05, 1.3], up: [0.02, 0.1], thrownUp: [0.12, 0.4], thrown: 0.7, gusts: 0.7, amount: 0.75, lumps: 0.8, runsOff: 2, fingers: 1, least: 0.035, leastFar: 0.0039, largest: 0.7, most: 0.24 };
 
 /** The part of a front that is looked at for births, in lengths of the mass from the crest, and the share of its area the law's lens fills. */
 const FROM = -0.18;
@@ -140,6 +140,8 @@ uniform vec4 eye;
 uniform float lift, slope_, waterTime, pullTime, layered, bottom, top, eddy, eddySize, eddyLife, eddyUp, gather, heads, lumpSize, lumpLife, rolls, spent;
 uniform float fillTime, thrown, gusts, amount, lumps, runsOff, fingers, least, leastFar, largest, most;
 uniform vec2 forward, up_, thrownUp;
+/** What stands in the foam: two ends and a thickness each, m (0: nobody). */
+uniform vec4 foamBody[ 4 ];
 ${foamPiecePars}
 ${foamWaterPars}
 ${foamBedPars}
@@ -235,8 +237,10 @@ void fill( ivec2 slot ) {
   float far = distance( eye.xyz, vec3( xz.x, water.x, xz.y ) );
   // When the ring fills up, new pieces are larger and so fewer: the foam stays, only its grain gets coarser.
   float empty = texelFetch( foamFree, ivec2( 0 ), 0 ).x;
-  float small = max( least, leastFar * far ) * mix( 2.5, 1.0, smoothstep( 0.02, 0.3, empty / ${FOAM_LIVE_PLACES - FOAM_THROWN_PLACES}.0 ) );
-  float large = clamp( largest * mass.z, 1.5 * small, max( most, 1.5 * small ) );
+  // Inside a thick mass, and far away, a finer grain is not seen: there are never more pieces than cover it a few deep.
+  float small = max( max( least, 0.11 * mass.z ), leastFar * far * mix( 1.0, 1.5, smoothstep( 12.0, 40.0, far ) ) ) * mix( 2.5, 1.0, smoothstep( 0.02, 0.3, empty / ${FOAM_LIVE_PLACES - FOAM_THROWN_PLACES}.0 ) );
+  // A thick mass has its volume in a few large ones, deep inside: so it needs no more pieces than one half as thick.
+  float large = clamp( largest * mass.z * mix( 1.0, 1.4, smoothstep( 0.2, 0.4, mass.z ) ), 1.5 * small, max( most, 1.5 * small ) );
   float p = 1.0 / ( small * small ), q = 1.0 / ( large * large );
   // The foam a piece stands for, on average, when every doubling of the size covers the same area.
   float each = ${(4.18879 / 8 / FOAM_PACKED).toFixed(5)} * ( large - small ) * 2.0 / ( p - q );
@@ -247,9 +251,11 @@ void fill( ivec2 slot ) {
   vec4 b = foamDice4( name, uint( tick ), 2u );
   vec4 c = foamDice4( name, uint( tick ), 3u );
   float size = 1.0 / sqrt( p - b.x * ( p - q ) );
-  bool flies = b.y < thrown;
+  // Large ones roll with the mass: one that flies alone is a snowball.
+  bool flies = b.y < thrown * ( 1.0 - smoothstep( 1.5 * small, 3.0 * small, size ) );
   // At the crest on top; lower down inside the pile, so that nothing pops up.
   float lies = b.z < 1.0 - smoothstep( 0.15, 0.45, r ) ? mix( 0.6, 1.0, b.w ) : 0.6 * b.w;
+  lies *= 1.0 - 0.6 * smoothstep( 0.15, 0.35, size );
   float kind = c.w < 0.07 ? 2.0 : size < 1.4 * small ? 1.0 : 0.0;
   float pace = wave.y;
   nextPlace = vec4( xz.x, water.x + have * lies + 0.2 * size, xz.y, 0.0 );
@@ -362,6 +368,19 @@ void main() {
   float fast = length( v );
   if ( fast > 25.0 ) v *= 25.0 / fast;
   nextPlace = vec4( place.xyz + step_ * v, age );
+  // The surfer and the board stand in it: it goes round them.
+  for ( int k = 0; k < 4; k += 2 ) {
+    float thick = foamBody[ k ].w + radius;
+    if ( foamBody[ k ].w <= 0.0 ) continue;
+    vec3 along = foamBody[ k + 1 ].xyz - foamBody[ k ].xyz;
+    vec3 from = nextPlace.xyz - foamBody[ k ].xyz;
+    vec3 off = from - along * clamp( dot( from, along ) / max( 1e-4, dot( along, along ) ), 0.0, 1.0 );
+    float away = length( off );
+    if ( away >= thick ) continue;
+    off = away > 1e-3 ? off / away : up;
+    nextPlace.xyz += off * min( thick - away, 0.12 );
+    v -= off * min( 0.0, dot( v, off ) );
+  }
   // Nothing goes into the sand; what touches it stops soon.
   if ( nextPlace.y < bed + 0.4 * radius ) {
     nextPlace.y = bed + 0.4 * radius;
@@ -400,6 +419,8 @@ export class FoamMotion {
   readonly forces: FoamForces = { ...FOAM_FORCES };
   readonly filling: FoamFilling = { ...FOAM_FILLING };
   readonly wind = new Vector2();
+  /** The surfer's body and the board, each from one end (with its thickness, m; 0 when nobody is there) to the other. */
+  readonly body = Array.from({ length: 4 }, () => new Vector4());
   private readonly eye = new Vector4();
   private readonly pass: FoamPass;
   private readonly freeParts = foamTarget(FOAM_LIVE_WIDTH / 32, FOAM_LIVE_HEIGHT / 32, 1, FloatType);
@@ -412,7 +433,7 @@ export class FoamMotion {
     this.pile = new FoamPile(this.state, sea, front);
     const uniforms: Record<string, IUniform> = {
       ...this.state.uniforms, ...this.pile.uniforms, ...this.pile.waterUniforms, waterBed: sea.waterBed ?? { value: null }, ...this.pile.inner, foamFront: front.foamFront, foamFrontRows: front.foamFrontRows,
-      foamFree: { value: this.freeSum.texture }, step_: { value: FOAM_STEP }, tick: { value: 0 }, time: { value: 0 }, wind: { value: this.wind }, eye: { value: this.eye },
+      foamFree: { value: this.freeSum.texture }, step_: { value: FOAM_STEP }, tick: { value: 0 }, time: { value: 0 }, wind: { value: this.wind }, eye: { value: this.eye }, foamBody: { value: this.body },
       forward: { value: new Vector2() }, up_: { value: new Vector2() }, thrownUp: { value: new Vector2() },
     };
     for (const name of ['slope_', ...Object.keys(this.forces).filter((key) => key !== 'slope'), 'fillTime', 'thrown', 'gusts', 'amount', 'lumps', 'runsOff', 'fingers', 'least', 'leastFar', 'largest', 'most']) uniforms[name] = { value: 0 };
