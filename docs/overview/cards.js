@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T19:35:00+01:00',
+  updated: '2026-12-23T19:41:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -44,11 +44,10 @@ window.LINEUP = {
       crew: [
         { does: 'Builds the new light', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'board-splash', area: 'Waves', state: 'you', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
+    { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'Your newest wish. The board cuts a groove into the water, and the water closes again behind it. The splash grows with the speed and with how hard the board turns.',
-      now: 'Today the water stays flat under the board, and the splash is one white brush. The plan for both is being made now.',
+      now: 'You said yes to the sketch. Today the water stays flat under the board, and the splash is one white brush. The plan for both is being made now.',
       next: 'It is built as soon as the new foam is cheap enough, because the splash is made of the same single pieces.',
-      need: 'Yes or no in the chat: is the sketch what you mean? It shows the groove, and the splash when slow, fast and in a hard turn.',
       crew: [
         { does: 'Plans the splash and the groove', model: 'Opus 5.6', effort: 'xhigh' },
       ] },

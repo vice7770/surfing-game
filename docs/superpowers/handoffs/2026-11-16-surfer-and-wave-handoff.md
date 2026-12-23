@@ -801,6 +801,7 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      ruling 27 (`docs/research/board-in-water/ruling-27.md`) put the dent last, and it was never built.
    - **The reading, asked with a sketch at about 18:38 UTC:** the board cuts a groove that is deep when slow (21 cm at 18 km/h), shallow when fast and straight (6 cm at 32 km/h) and deepest at the low edge in a hard turn (30 cm at 26 km/h; all three measured in the game's own physics on flat water on 12 November); the water stands up at
      the edge and closes behind the board with a little foam; the splash is small when slow, long and low when fast, highest in a hard turn. Drawing only: the ride stays the same to the bit. Behind a switch, off by default, a film today beside new first.
+   - **The owner, 18:40 UTC: "Yes, like this"** to the sketch. So the groove and the three splashes are settled as drawn; where real water says otherwise, the sketch is corrected with the owner first.
 
 ## Surfer track — where it actually is
 
