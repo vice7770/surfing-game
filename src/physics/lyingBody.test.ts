@@ -1,0 +1,116 @@
+import { Vector3 } from 'three';
+import { describe, expect, it } from 'vitest';
+import { RIDER_PARTS } from './riderPosture';
+import { PlaneWater } from './PlaneWater';
+import { RideSession, type RideInput, type RideSessionOptions } from './RideSession';
+
+/**
+ * **The surfer's own body while they lie, get up and lie down again** (`?lying=body`; `docs/research/stability/lying-body/DESIGN.md`).
+ *
+ * What is asserted: without the switch the ride is today's; with it the body floats as it did, no part of it is ever put anywhere (it moves as far in a tick as its own speed takes it, over every
+ * change of phase and of body), its speed doesn't jump there, and a body the board is knocked away from comes off and goes on as it was moving.
+ */
+const STEP = 1 / 60;
+const HIS: RideSessionOptions = {
+  rider: 'new', feltFrame: 'deck', riderBody: 'two', stanceReach: 'keep', plantFloor: '6', flows: 'three', legTwist: 'braced', deckHollow: 'dry', frontPump: 'legs', reverseDip: 'sink-pace-compress',
+  climbUnder: 'on', fastRail: 'on', bothHeld: 'deeper', waterPicture: 'face', legPace: 'feet', standRise: 'gentle', balanceKnees: 'off', comeUp: 'quick', leanIn: 'quick', slowBoard: 'square',
+};
+type Start = Partial<Parameters<RideSession['place']>[0]>;
+interface Tick { t: number; phase: string; places: Float64Array; speeds: Float64Array; board: number[] }
+
+function parts(session: RideSession, tick: Tick): void {
+  const at = new Vector3();
+  for (let i = 0; i < RIDER_PARTS.length; i += 1) {
+    if (session.surfer.active) {
+      session.surfer.nodes[i].position.toArray(tick.places, i * 3);
+      session.surfer.nodes[i].velocity.toArray(tick.speeds, i * 3);
+    } else {
+      session.rider.partPosition(i, at).toArray(tick.places, i * 3);
+      session.rider.partSpeed(i, at).toArray(tick.speeds, i * 3);
+    }
+  }
+}
+
+function ride(options: RideSessionOptions, water: PlaneWater, start: Start, seconds: number, act: (t: number, s: RideSession) => Partial<RideInput> = () => ({})): { session: RideSession; ticks: Tick[] } {
+  const session = new RideSession(options);
+  session.place({ x: 0, z: 0, heading: 0, speed: 0, phase: 'prone', ...start }, water);
+  const ticks: Tick[] = [];
+  for (let n = 0; n < Math.round(seconds * 60); n += 1) {
+    session.step(STEP, water, { paddle: false, popUp: false, steer: 0, ...act(n * STEP, session) });
+    const { position, orientation, velocity } = session.board;
+    const tick: Tick = { t: (n + 1) * STEP, phase: session.phase, places: new Float64Array(21), speeds: new Float64Array(21), board: [...position.toArray(), ...orientation.toArray(), ...velocity.toArray()] };
+    parts(session, tick);
+    ticks.push(tick);
+  }
+  return { session, ticks };
+}
+const at = (t: number, when: number): boolean => t >= when - 1e-9 && t < when + STEP - 1e-9;
+/** How much further a part went between two ticks than the mean of its speeds takes it, m: the furthest of the parts. */
+function placed(a: Tick, b: Tick): number {
+  let most = 0;
+  for (let i = 0; i < RIDER_PARTS.length; i += 1) {
+    const off = [0, 1, 2].map((k) => b.places[i * 3 + k] - a.places[i * 3 + k] - (STEP * (a.speeds[i * 3 + k] + b.speeds[i * 3 + k])) / 2);
+    most = Math.max(most, Math.hypot(...off));
+  }
+  return most;
+}
+const HEAD = RIDER_PARTS.indexOf('head') * 3;
+/** The head's step in speed between two ticks, m/s. */
+const step = (a: Tick, b: Tick): number => Math.hypot(...[0, 1, 2].map((k) => b.speeds[HEAD + k] - a.speeds[HEAD + k]));
+const face = (): PlaneWater => new PlaneWater({ slopeZ: -0.25 });
+const BODY: RideSessionOptions = { ...HIS, lying: 'body' };
+
+describe('the lying surfer\'s own body (`?lying=body`)', () => {
+  it('is there only for the new surfer with the switch, and the ride without it is the same to the bit', () => {
+    expect(new RideSession(HIS).rider.hasOwnBody).toBe(false);
+    expect(new RideSession({ lying: 'body' }).rider.hasOwnBody).toBe(false);
+    expect(new RideSession(BODY).rider.hasOwnBody).toBe(true);
+    const act = (t: number): Partial<RideInput> => ({ paddle: t < 1, popUp: at(t, 1) });
+    const [a, b] = [HIS, { ...HIS, lying: undefined }].map((o) => ride(o, face(), { speed: 5 }, 3, act).ticks);
+    for (let n = 0; n < a.length; n += 1) expect(b[n].board).toEqual(a[n].board);
+  });
+
+  it('floats where the stiff body floats', () => {
+    const [stiff, own] = [HIS, BODY].map((o) => ride(o, new PlaneWater(), {}, 12).ticks.at(-1)!);
+    // The board's middle to 2 mm, its trim to a fifth of a degree, and it lies still.
+    expect(Math.abs(own.board[1] - stiff.board[1])).toBeLessThan(0.002);
+    expect(Math.abs(own.board[3] - stiff.board[3])).toBeLessThan(Math.sin((0.2 * Math.PI) / 360));
+    expect(Math.hypot(...own.board.slice(7))).toBeLessThan(0.02);
+  });
+
+  it('is never put anywhere, and its speed has no jump: paddling, getting up, standing and lying down again', () => {
+    for (const down of [2.6, 3.4]) {
+      const { ticks } = ride(BODY, face(), { speed: 5 }, 6, (t, s) => ({ popUp: at(t, 1) || (at(t, down) && s.phase === 'standing') }));
+      const seen = ticks.map((k) => k.phase).filter((p, i, all) => p !== all[i - 1]);
+      expect(seen).toEqual(['prone', 'push', 'landing', 'standing', 'recover', 'prone']);
+      for (let n = 1; n < ticks.length; n += 1) {
+        expect(placed(ticks[n - 1], ticks[n]), `${ticks[n - 1].phase} to ${ticks[n].phase} at ${ticks[n].t.toFixed(3)}`).toBeLessThan(0.01);
+        if (ticks[n].phase !== ticks[n - 1].phase) for (const m of [n - 1, n, n + 1]) expect(step(ticks[m - 1], ticks[m]), `the head, ${ticks[n].phase}`).toBeLessThan(0.25);
+      }
+    }
+  });
+
+  it('knocked off, goes on as it was moving', () => {
+    const { ticks } = ride(BODY, new PlaneWater(), { speed: 1 }, 2, (t, s) => {
+      if (at(t, 1)) {
+        s.board.velocity.x += 4;
+        s.board.velocity.y -= 2;
+        s.board.angularVelocity.z += 4;
+      }
+      return {};
+    });
+    const off = ticks.findIndex((k) => k.phase === 'fallen');
+    expect(off).toBeGreaterThan(60);
+    expect(placed(ticks[off - 1], ticks[off])).toBeLessThan(0.01);
+    expect(placed(ticks[off], ticks[off + 1])).toBeLessThan(0.01);
+    expect(step(ticks[off - 1], ticks[off])).toBeLessThan(0.3);
+  });
+
+  it('dives with the board and climbs on again without a jump', () => {
+    const { ticks } = ride(BODY, new PlaneWater(), { speed: 1 }, 7, (t) => ({ paddle: t < 1, duckDive: t >= 1 && t < 1.6 ? 1 : 0 }));
+    const first = ticks.findIndex((k, n) => n > 60 && k.t > 1);
+    expect(placed(ticks[first - 1], ticks[first])).toBeLessThan(0.01);
+    expect(ticks.at(-1)!.phase).toBe('prone');
+    for (let n = 1; n < ticks.length; n += 1) expect(step(ticks[n - 1], ticks[n]), `at ${ticks[n].t.toFixed(3)}`).toBeLessThan(0.5);
+  });
+});

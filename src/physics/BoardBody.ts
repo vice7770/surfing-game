@@ -1857,7 +1857,10 @@ export class BoardBody implements BoardContactBody {
     if (rider?.attached && rider.frontPumping) rider.addFrontPump(rhs, h);
     // The new surfer standing free: its own yaw inertia turns with the board through the feet (step 3.2b; nothing otherwise).
     if (rider?.attached) rider.coupleYaw(system, rhs, this);
-    if (rider?.attached && rider.upright) {
+    if (rider?.attached && rider.ownBody) {
+      // `lying: 'body'`: two bodies and what holds them together, solved in one go.
+      rider.holdBoard(system, rhs, h);
+    } else if (rider?.attached && rider.upright) {
       // Standing, the leg's rate is a seventh unknown and the bank's an eighth; the new surfer standing
       // (`rider: 'new'`), the body's speed along its forward axis a ninth (`StandingBody`).
       const n = rider.freeBody ? 9 : 8;

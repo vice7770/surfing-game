@@ -145,6 +145,29 @@ for the one surfer.
 3. **Stroke and speed.**
 4. **Weight and trim** (its own value), then catching, then the full report.
 
+## What the drawing reads
+
+`AttachedRider.lyingPose` (only with `?lying=body`; undefined standing, off the board and without the switch), once a frame, in
+every phase from the pop's push to the landing, lying, climbing on and lying down again. Metres and radians. On the board: x toward
+its left rail, y up from the deck, z toward the nose.
+
+| Reading | Unit | Sign and meaning |
+|---|---|---|
+| `chest`, `chestLift` | m | the chest's middle over the deck; how far that is above lying flat (0 lying; about 0.17 with the arms straight; 0.54 in the crouch) |
+| `hips` | m | the hips' middle [x, y, z]; lying [0, 0.10, -0.52] |
+| `roll` | rad | the trunk against the deck, + with its left side up |
+| `pitch` | rad | the trunk against the deck, + with the head end up |
+| `bank` | rad | the trunk against level water, + with its left side up |
+| `turn` | rad | the shoulders' turn on the board, + the left one toward the tail. 0 until step 2 |
+| `leftHand`, `rightHand` | 0 to 1 | the hand is on the board |
+| `leftCarries`, `rightCarries` | body weights | what that hand carries |
+| `rise` | s | time since the pop while getting up; -1 otherwise |
+
+The drawn points (`renderPoint`: hips, chest, head, two hands, two lower legs) come from the same body, so chest, hips and head
+need no reading of their own; the hands' points go from the stroke to the rails in 0.25 s, stay on them, and leave from 1.0 s on.
+`paddleStroke` keeps its six meanings. The moments of the way up (`rise`): hands on the rails 0.25, arms straight 0.5 with the hips
+down, back foot under 0.78, front foot under 0.88, hands off from 1.0, standing 1.20.
+
 ## Not checked
 
 The two-way solve, its stability and its cost; anything in the page; any turn on a wave. White water is thin: 14 rides met it in

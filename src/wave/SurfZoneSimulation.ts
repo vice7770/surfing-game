@@ -702,6 +702,11 @@ export interface SurfZoneConfig {
    */
   slowBoard?: 'square';
   /**
+   * `RideSessionOptions.lying` (`docs/research/stability/lying-body/DESIGN.md`): the surfer's own body while they lie, get up and lie down again, held to the board by force. The
+   * `?lying=body` dev switch, opt-in, to test; online rooms pin it off.
+   */
+  lying?: 'body';
+  /**
    * `RideSessionOptions.backFoot` (`docs/research/stability/water-picture/BRIEF-8.md`): a button, held up to a second, that puts the weight on the back foot and starts a turn about
    * 0.15 s sooner. Only with `comeUp` and a planned balance (`waterPicture: 'plan' | 'face'`). The `?backFoot` dev switch, opt-in, to ride; online rooms pin it off.
    */

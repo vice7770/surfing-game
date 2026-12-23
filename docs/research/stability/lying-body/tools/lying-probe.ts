@@ -12,6 +12,8 @@
  *    through the white water), `inlie` (25 m inside, lying still, nose to the beach, the white water from behind). `none12`, `none24`: the
  *    same drive from 12 and 24 m nearer the beach; a letter after it asks for an experiment (`f` the body 12 cm forward, `s` the hand-overs'
  *    two flat-water kicks taken out), so that bodies meet the same waves. With no experiment asked the ride is the game's to the bit.
+ *    `b` last (`none12b`, `inlieb`): the same surfer with a body of their own (`?lying=body`), and `b1`, `b2`...: that body with the values `VARIANTS`
+ *    gives it (`{"b1":{"LIMBS.damping":0.5}}`, the constants of `lyingBody.ts`), so that bodies meet the same waves.
  *
  * The rows go to `OUT` as one JSON header line (`columns`, the segments) in `OUT.json` and Float64 rows in `OUT.bin`.
  */
@@ -25,6 +27,7 @@ import { AttachedRider } from '../../../../../src/physics/AttachedRider';
 import { PhysicalSurfWater } from '../../../../../src/physics/PhysicalSurfWater';
 import { PlaneWater } from '../../../../../src/physics/PlaneWater';
 import { RideSession, type RideInput } from '../../../../../src/physics/RideSession';
+import * as LYING from '../../../../../src/physics/lyingBody';
 import { deckHeight, postureCenter } from '../../../../../src/physics/riderPosture';
 import { StandingBody } from '../../../../../src/physics/standingBody';
 import { createWaterSample, type SurfWater } from '../../../../../src/physics/SurfWater';
@@ -42,6 +45,7 @@ const OUT = process.env.OUT!;
 const HOLD = Number(process.env.HOLD ?? 5);
 const TERMS = ['buoyancy', 'pressure', 'addedMass', 'radiation', 'friction', 'bed', 'fins', 'rails', 'froth', 'suction'] as const;
 const xyz = (name: string): string[] => [`${name}.x`, `${name}.y`, `${name}.z`];
+const PARTS = ['pelvis', 'torso', 'head', 'armL', 'armR', 'legL', 'legR'];
 const COLUMNS = [
   'seg', 't', 'sea', 'phase', 'att', 'paddle', 'sprint', 'steer',
   ...xyz('bp'), 'bq.x', 'bq.y', 'bq.z', 'bq.w', ...xyz('bv'), ...xyz('bw'),
@@ -52,8 +56,10 @@ const COLUMNS = [
   ...TERMS.flatMap((t) => xyz(t)),
   ...['pelvis', 'torso', 'head', 'armL', 'armR', 'legL', 'legR', 'handL', 'handR'].flatMap((p) => xyz(`w.${p}`)),
   'eta', 'slopeX', 'slopeZ', 'flowX', 'flowY', 'flowZ', 'foam', 'nose', 'tail', 'ahead', 'face', 'bar', ...xyz('drive'),
+  ...PARTS.flatMap((p) => xyz(`at.${p}`)), ...PARTS.flatMap((p) => xyz(`go.${p}`)), 'limit', 'off.x', 'off.y', 'off.z', 'off.pitch', 'off.twist', 'off.roll', 'hands', 'carryL', 'carryR',
 ];
-const PHASE: Record<string, number> = { prone: 0, push: 1, landing: 2, standing: 3, recover: 4, fallen: 5 };
+const LIMITS: Record<string, number> = { none: 0, impact: 1, flight: 2, slip: 3, tip: 4 };
+const PHASE: Record<string, number> = { prone: 0, push: 1, landing: 2, standing: 3, recover: 4, fallen: 5, climb: 6, dive: 7 };
 const file = openSync(`${OUT}.bin`, 'w');
 const segments: Record<string, unknown>[] = [];
 let pending: number[] = [];
@@ -167,7 +173,7 @@ function row(seg: number, t: number, sea: number, session: RideSession, water: S
   const out = pending;
   const vec = (v: { x: number; y: number; z: number }): void => { out.push(v.x, v.y, v.z); };
   const before = out.length;
-  out.push(seg, t, sea, PHASE[session.phase], rd.attached ? 1 : 0, input.paddle ? 1 : 0, input.sprint ? 1 : 0, input.steer);
+  out.push(seg, t, sea, session.ducking ? PHASE.dive : session.phase === 'prone' && rd.climbingOn ? PHASE.climb : PHASE[session.phase], rd.attached ? 1 : 0, input.paddle ? 1 : 0, input.sprint ? 1 : 0, input.steer);
   vec(board.centerOfMass);
   out.push(board.orientation.x, board.orientation.y, board.orientation.z, board.orientation.w);
   vec(board.velocity);
@@ -192,8 +198,31 @@ function row(seg: number, t: number, sea: number, session: RideSession, water: S
   }
   out.push(frame?.valid ? frame.aheadOfCrest : Number.NaN, frame?.valid ? frame.faceHeight : Number.NaN, session.phase === 'standing' ? rd.balanceReserve : Number.NaN);
   vec(rd.drive);
+  // Off the board or diving with it, the swimmer's own parts.
+  const swims = session.surfer.active;
+  for (let i = 0; i < 7; i += 1) vec(swims ? session.surfer.nodes[i].position : rd.partPosition(i, p));
+  for (let i = 0; i < 7; i += 1) vec(swims ? session.surfer.nodes[i].velocity : rd.partSpeed(i, p));
+  const own = rd.ownBody ? rd.own : undefined;
+  out.push(LIMITS[rd.limit] ?? 0, ...(own ? own.hold.off : [0, 0, 0, 0, 0, 0]), own ? own.hands : 0, own?.carry?.[0] ?? 0, own?.carry?.[1] ?? 0);
   if (out.length - before !== COLUMNS.length) throw new Error(`row ${out.length - before} of ${COLUMNS.length}`);
   if (out.length > 200_000) flush();
+}
+
+/** One body's own values (`VARIANTS`), put in before its step and taken out after it. */
+const VARIANTS = JSON.parse(process.env.VARIANTS ?? '{}') as Record<string, Record<string, number>>;
+function withVariant(name: string | undefined, run: () => void): void {
+  const asked = name ? VARIANTS[name] : undefined;
+  if (!asked) { run(); return; }
+  const kept: [Any, string, number][] = [];
+  for (const [path, value] of Object.entries(asked)) {
+    const [group, key] = path.split('.');
+    const from = (LYING as Any)[group];
+    if (typeof from?.[key] !== 'number') throw new Error(`no value ${path}`);
+    kept.push([from, key, from[key]]);
+    from[key] = value;
+  }
+  run();
+  for (const [from, key, value] of kept) from[key] = value;
 }
 
 function riderOptions(config: Record<string, unknown>): Record<string, unknown> {
@@ -217,6 +246,7 @@ function flatMode(): void {
   const config = surfZoneConfigFor(physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' }), 1, true) as SurfZoneConfig & Record<string, unknown>;
   const opts = riderOptions(config);
   const water = new PlaneWater();
+  if (process.env.BODY === '1') opts.lying = 'body';
   const session = new RideSession(opts as ConstructorParameters<typeof RideSession>[0]);
   session.place({ x: 0, z: 0, heading: 0, speed: 0, phase: 'prone' }, water);
   let t = 0;
@@ -251,8 +281,45 @@ function flatMode(): void {
   finish({ mode: 'flat', address: ADDRESS });
 }
 
+/**
+ * `MODE=states`: the states between: lying down again from standing (on a slope of water, at 5 m/s), the duck-dive and the climb back on, knocked off the
+ * board and back on it from the water, and turning round with one arm. `BODY=1` with the body of its own.
+ */
+function statesMode(): void {
+  (globalThis as { location?: { search: string } }).location = { search: ADDRESS };
+  const config = surfZoneConfigFor(physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' }), 1, true) as SurfZoneConfig & Record<string, unknown>;
+  const opts = { ...riderOptions(config), ...(process.env.BODY === '1' ? { lying: 'body' } : {}) };
+  const ride = (name: string, water: PlaneWater, start: Any, seconds: number, act: (t: number, s: RideSession) => Partial<RideInput>): void => {
+    const seg = segments.length;
+    segments.push({ seg, name, from: 0 });
+    const s = new RideSession(opts as ConstructorParameters<typeof RideSession>[0]);
+    s.place({ x: 0, z: 0, heading: 0, speed: 0, phase: 'prone', ...start }, water);
+    for (let n = 0; n < seconds * 60; n += 1) {
+      const input: RideInput = { paddle: false, popUp: false, steer: 0, ...act(n * STEP, s) };
+      s.step(STEP, water, input);
+      row(seg, n * STEP, n * STEP, s, water, input);
+    }
+  };
+  const at = (t: number, when: number): boolean => t >= when && t < when + STEP * 0.999;
+  for (const wait of [0.5, 0.9, 1.4]) {
+    ride(`down${wait}`, new PlaneWater({ slopeZ: -0.25 }), { speed: 5, phase: 'standing' }, 5, (t) => ({ popUp: at(t, wait) }));
+    ride(`downCompress${wait}`, new PlaneWater({ slopeZ: -0.25 }), { speed: 5, phase: 'standing' }, 5, (t) => ({ compress: t < wait ? 1 : 0, popUp: at(t, wait) }));
+  }
+  ride('upAndDown', new PlaneWater({ slopeZ: -0.25 }), { speed: 5 }, 8, (t, s) => ({ popUp: at(t, 1) || (at(t, 2.6) && s.phase === 'standing') }));
+  for (const slope of [0.15, 0.25, 0.35]) for (const speed of [3, 5, 7]) ride(`stay${slope}_${speed}`, new PlaneWater({ slopeZ: -slope }), { speed }, 7, (t) => ({ popUp: at(t, 1) }));
+  for (const hold of [0.6, 1.5]) ride(`dive${hold}`, new PlaneWater(), { speed: 1 }, 9, (t) => ({ paddle: t < 1 || t > 6, duckDive: t >= 1 && t < 1 + hold ? 1 : 0 }));
+  for (const push of [2, 4, 6]) {
+    ride(`knocked${push}`, new PlaneWater(), { speed: 1 }, 14, (t, s) => {
+      if (at(t, 1)) { s.board.velocity.x += push; s.board.velocity.y -= push / 2; s.board.angularVelocity.z += push; }
+      return { reel: t > 2.5 && s.phase === 'fallen', popUp: at(t, 2.5) };
+    });
+  }
+  ride('oneArm', new PlaneWater(), {}, 8, (t) => ({ steer: t < 4 ? 1 : -1 }));
+  finish({ mode: 'states', address: ADDRESS });
+}
+
 interface Rider {
-  script: string; seg: number; session: RideSession; gauge: WaveFrameGauge; sprinting: boolean; seenBehind: boolean;
+  script: string; body?: string; seg: number; session: RideSession; gauge: WaveFrameGauge; sprinting: boolean; seenBehind: boolean;
   popAt?: number; standAt?: number; fellAt?: number; passedAt?: number; arrival?: number; done: boolean;
 }
 function seaMode(): void {
@@ -280,11 +347,12 @@ function seaMode(): void {
   const travel = { x: Math.sin(direction), z: Math.cos(direction) };
   const active: { placed: number; riders: Rider[] }[] = [];
   const place = (wave: number): void => {
-    const riders = SCRIPTS.map((script): Rider => {
-      const session = new RideSession(opts as ConstructorParameters<typeof RideSession>[0]);
+    const riders = SCRIPTS.map((whole): Rider => {
+      const [, script, body] = /^(.*?)(b\d*)?$/.exec(whole)!;
+      const session = new RideSession({ ...opts, ...(body ? { lying: 'body' } : {}) } as ConstructorParameters<typeof RideSession>[0]);
       const inside = script === 'out' || script === 'inlie';
       // `none12fs`: the organic drive from 12 m nearer the beach (`f` the body 12 cm forward, `s` the kicks taken out).
-      const drive = /^(none|compress)(\d*)(f?)(s?)$/.exec(script);
+      const drive = /^(none|crouch|compress)(\d*)(f?)(s?)(p?)([LR]?)$/.exec(script);
       if (drive) (session.rider as Any).tryout = { forward: drive[3] ? 0.12 : 0, smooth: drive[4] === 's' };
       const nearer = Number(drive?.[2] || 0);
       const seaward = direction + Math.PI;
@@ -292,8 +360,8 @@ function seaMode(): void {
       const z = inside ? focus.z + 25 * travel.z : startZ + nearer * travel.z;
       session.place({ x, z, heading: script === 'out' || script === 'turn' ? seaward : 0, speed: 0, phase: 'prone' }, water);
       const seg = segments.length;
-      segments.push({ seg, name: script, wave, placed: sim.solver.time });
-      return { script, seg, session, gauge: new WaveFrameGauge({ directionX: travel.x, directionZ: travel.z }), sprinting: false, seenBehind: false, done: false };
+      segments.push({ seg, name: whole, wave, placed: sim.solver.time });
+      return { script, ...(body ? { body } : {}), seg, session, gauge: new WaveFrameGauge({ directionX: travel.x, directionZ: travel.z }), sprinting: false, seenBehind: false, done: false };
     });
     active.push({ placed: sim.solver.time, riders });
   };
@@ -305,7 +373,7 @@ function seaMode(): void {
     let input: RideInput = { paddle: false, popUp: false, steer: 0 };
     if (script === 'turn') input = { paddle: prone, popUp: false, steer: t < 3 ? 0 : [1, -1, 0][Math.floor((t - 3) / 2) % 3] };
     else if (script === 'out') input = { paddle: prone, popUp: false, steer: 0 };
-    else if (/^(none|compress)/.test(script)) {
+    else if (/^(none|crouch|compress)/.test(script)) {
       // The stability report's organic drive, line for line (`stepRider` in `scripts/stability-ride.ts`).
       if (frame.valid && frame.aheadOfCrest > 3 && frame.crestSpeed > 2) rider.seenBehind = true;
       const closing = frame.crestSpeed - frame.speedShoreward;
@@ -320,14 +388,20 @@ function seaMode(): void {
       }
       if (pop) rider.popAt = t;
       const since = rider.standAt === undefined ? -1 : t - rider.standAt;
-      const held = script.startsWith('compress') && session.phase === 'standing' && since >= 0.2;
-      input = { paddle: prone && !pop && rider.popAt === undefined, sprint: prone && rider.sprinting && !pop, popUp: pop, steer: 0, ...(held ? { compress: 1 } : {}) };
+      // `crouch12L`, `compressR`: L2 or R2 already down at the pop, and the stick over for the first second after the stand (`none12L`: the stick alone).
+      const stick = /[LR]$/.test(script);
+      const held = script.startsWith('compress') && (stick ? rider.popAt !== undefined : session.phase === 'standing' && since >= 0.2);
+      const low = stick && script.startsWith('crouch') && rider.popAt !== undefined;
+      const over = stick && since >= 0 && since < 1 ? (script.endsWith('L') ? 1 : -1) : 0;
+      input = { paddle: prone && !pop && rider.popAt === undefined, sprint: prone && rider.sprinting && !pop, popUp: pop, steer: over, ...(held ? { compress: 1 } : {}), ...(low ? { crouch: 1 } : {}) };
     }
-    session.step(STEP, water, input);
+    // `none12p`: today's body, its push-up posture 25 cm further back, over the place where the feet land (the bundle is edited to read it; see `cheap` in the runs).
+    (globalThis as Any).pushBack = /p[LR]?$/.test(script) ? 0.25 : 0;
+    withVariant(rider.body, () => session.step(STEP, water, input));
     if (session.phase === 'standing' && rider.standAt === undefined) rider.standAt = t;
     row(rider.seg, t, sim.solver.time, session, water, input, frame);
     if (!session.rider.attached) { rider.fellAt = t; rider.done = true; }
-    if (/^(none|compress)/.test(script)) {
+    if (/^(none|crouch|compress)/.test(script)) {
       if (rider.passedAt === undefined && rider.arrival !== undefined && frame.valid && frame.aheadOfCrest < -1.5 && session.phase !== 'standing') rider.passedAt = t;
       if (rider.standAt !== undefined && t - rider.standAt >= HOLD) rider.done = true;
       if (rider.passedAt !== undefined && t > rider.passedAt + 1) rider.done = true;
@@ -367,4 +441,5 @@ function seaMode(): void {
 }
 
 if (MODE === 'flat') flatMode();
+else if (MODE === 'states') statesMode();
 else seaMode();

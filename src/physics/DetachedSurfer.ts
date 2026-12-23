@@ -34,6 +34,8 @@ export interface AttachedRiderState {
    * order (`RIDER_PARTS`). Absent, the fall body starts in its own shape about the centre of mass, turned by `orientation`.
    */
   parts?: ArrayLike<number>;
+  /** How each of the `parts` moves, world, m/s (`lying: 'body'`): absent, they move as one body. */
+  rates?: ArrayLike<number>;
 }
 
 export interface SwimInput {
@@ -257,6 +259,8 @@ function distanceAt(first: number, second: number, cos: number): number {
  * its momentum (the joints' corrections are axial and mass-weighted) and moves no faster than its own motion carries it.
  */
 const SHAPE_TIME = 0.25;
+/** `lying: 'body'`: a part that lies in the board's box (the lower legs, over the tail) comes out of it at this speed, m/s, instead of being placed outside. */
+const PUSHED_OUT = 0.5;
 
 /**
  * Solver-independent post-wipeout body. Seven buoyant mass points and distance
@@ -336,6 +340,9 @@ export class DetachedSurfer implements DetachedRiderPose {
   private readonly lowSlack = new Float64Array(angleLimits.length);
   private readonly highSlack = new Float64Array(angleLimits.length);
   private shapeAge = Infinity;
+  /** How far the board may push a part out of itself in one step, m: all the way, or for a body that came with its parts' speeds (`lying: 'body'`) `PUSHED_OUT` m/s. */
+  private pushedOut = Infinity;
+  private gentle = false;
 
   constructor(readonly bodyDensity = DEFAULT_BODY_DENSITY, readonly mass = totalMass) {
     if (!Number.isFinite(bodyDensity) || bodyDensity <= 0) throw new RangeError('body density must be finite and positive');
@@ -387,10 +394,12 @@ export class DetachedSurfer implements DetachedRiderPose {
       node.position.copy(attached.center).add(offset);
       spin.crossVectors(attached.angularVelocity, offset);
       node.velocity.copy(attached.velocity).add(spin);
+      if (parts && attached.rates) node.velocity.fromArray(attached.rates, index * 3);
       node.submersion = 0;
       node.grounded = false;
     }
     this.startShape(parts !== undefined);
+    this.gentle = attached.rates !== undefined;
     const forward = new Vector3(0, 0, 1).applyQuaternion(attached.orientation);
     this.heading = Math.atan2(forward.x, forward.z);
     this.active = true;
@@ -558,8 +567,9 @@ export class DetachedSurfer implements DetachedRiderPose {
       if (penetration > 0) {
         const inverseNode = 1 / node.mass;
         const inverseTotal = inverseNode + board.inverseMass;
-        node.position.addScaledVector(normal, penetration * inverseNode / inverseTotal);
-        board.position.addScaledVector(normal, -penetration * board.inverseMass / inverseTotal);
+        const out = Math.min(penetration, this.pushedOut);
+        node.position.addScaledVector(normal, out * inverseNode / inverseTotal);
+        board.position.addScaledVector(normal, -out * board.inverseMass / inverseTotal);
       }
       board.velocityAt(contactPoint, this.boardPointVelocity);
       const approach = this.boardRelativeVelocity.subVectors(node.velocity, this.boardPointVelocity)
@@ -647,6 +657,7 @@ export class DetachedSurfer implements DetachedRiderPose {
   step(dt: number, water: BodyWaterField, input: SwimInput = { stroke: false, steer: 0 }): void {
     if (!this.active) return;
     if (!(dt > 0 && dt <= 1 / 20)) throw new RangeError('expected a fixed step no larger than 1/20 s');
+    this.pushedOut = this.gentle ? PUSHED_OUT * dt : Infinity;
 
     let relativeSpeed = 0;
     let breaking = 0;

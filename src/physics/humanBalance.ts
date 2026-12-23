@@ -445,6 +445,11 @@ export class HumanBalance {
     return this.rollRest;
   }
 
+  /** `lying: 'body'`: the ankles take over from the hands with the muscles as they already are: the rest that gives the torque carried now, from which `lagRest` goes on. */
+  startRest(rest: number): void {
+    this.rollRest = rest;
+  }
+
   /** How far past the feet's edge the capture point was BALANCE_DELAY ago, m (0 inside). */
   get sensedCapturePast(): number {
     return this.line.at(this.sensedAt(), CAPTURE_OUT);

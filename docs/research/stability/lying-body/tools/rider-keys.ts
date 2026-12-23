@@ -22,4 +22,6 @@ export const RIDER_KEYS = [
   'railWet',
   // On a slow board, square to the water (`?slowBoard=square`).
   'slowBoard',
+  // The surfer's own body while lying and getting up (`?lying=body`).
+  'lying',
 ] as const;

@@ -784,6 +784,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...railWetSwitch(),
     // `?slowBoard=square`: on a slow board, with the stick centred, the surfer stands square to the water, opt-in, to test.
     ...slowBoardSwitch(),
+    ...lyingSwitch(),
     // `?slipAim=loose|game|both`: the balance's slip — its cost relaxed, its aim at the game's, or both (step 3.6s),
     // opt-in, to ride.
     ...slipAimSwitch(),
@@ -2203,6 +2204,14 @@ export function deckHollowSwitch(search?: string): { deckHollow?: 'on' | 'dry' }
  */
 export function slowBoardSwitch(search?: string): { slowBoard?: 'square' } {
   return devParam('slowBoard', search) === 'square' ? { slowBoard: 'square' } : {};
+}
+
+/**
+ * The `?lying=body` dev switch (`SurfZoneConfig.lying`; `docs/research/stability/lying-body/DESIGN.md`): while the surfer lies, gets up or lies down again their body is their own, held to the
+ * board by hands, flesh and legs that give, and nothing is put in its place. Only the one value, as written; anything else, the stiff body as it ships. Nothing on the default rider.
+ */
+export function lyingSwitch(search?: string): { lying?: 'body' } {
+  return devParam('lying', search) === 'body' ? { lying: 'body' } : {};
 }
 
 /**

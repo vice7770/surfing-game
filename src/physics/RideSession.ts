@@ -340,6 +340,8 @@ export interface RideSessionOptions {
   leanIn?: 'quick';
   /** On a slow board the surfer stands square to the water (`AttachedRiderOptions.slowBoard`): the `?slowBoard=square` dev switch. Only with `waterPicture: 'face'`. */
   slowBoard?: 'square';
+  /** The surfer's own body while they lie, get up and lie down again (`AttachedRiderOptions.lying`): the `?lying=body` dev switch. */
+  lying?: 'body';
   /** The press of the back foot on a button (`AttachedRiderOptions.backFoot`): the `?backFoot` dev switch. Only with `comeUp` and a planned balance. */
   backFoot?: 'press';
   /** Where the hydrostatic support points (step 3.3d; `BoardBodyOptions.buoyFrame`): 'hull' (the `?buoyFrame=hull` dev switch); by default the water-surface normal. */
@@ -403,6 +405,7 @@ export class RideSession {
   private readonly heldCenter = new Vector3();
   private readonly heldMomentum = new Vector3();
   private readonly climbParts = new Float64Array(RIDER_PARTS.length * 3);
+  private readonly climbRates = new Float64Array(RIDER_PARTS.length * 3);
   private readonly sample = createWaterSample();
   /** The state the fall body started from, at the latest separation: the rider's centre of mass, frame, motion and parts. */
   readonly handoff = {
@@ -511,6 +514,7 @@ export class RideSession {
       ...(options.comeUp ? { comeUp: options.comeUp } : {}),
       ...(options.leanIn ? { leanIn: options.leanIn } : {}),
       ...(options.slowBoard ? { slowBoard: options.slowBoard } : {}),
+      ...(options.lying ? { lying: options.lying } : {}),
       ...(options.backFoot ? { backFoot: options.backFoot } : {}),
       ...(options.snapUpturn ? { snapUpturn: options.snapUpturn } : {}),
     });
@@ -665,6 +669,7 @@ export class RideSession {
     // after a fall, one the swimmer holds and one with the rigid rider on it keep the hull law their falls, holds and
     // climbs were calibrated on.
     board.plateAllowed = this.ducking;
+    rider.ridden = 0;
     board.step(dt, water);
     if (this.washOff) {
       // Allow transient contact through chop. Release before the normal
@@ -682,15 +687,18 @@ export class RideSession {
       this.leash.tension = 0;
       this.leash.reeling = false;
     }
+    let left = dt;
     if (!rider.attached && !surfer.active) {
       surfer.start(rider.handoffState(this.handoff));
       surfer.linearMomentum(this.started.momentum);
       surfer.centerOfMass(this.started.center);
+      // `lying: 'body'`: the body has moved with the board for a part of this step already; the water has it for the rest, so it moves once.
+      if (rider.hasOwnBody) left = Math.max(0, dt - rider.ridden);
     }
     if (surfer.active && !this.ducking) {
       // Diving lets go of a held board (the leash keeps it).
       if ((input.duckDive ?? 0) > 0.3 && this.recovery.state !== 'free') this.recovery.release();
-      surfer.step(dt, this.bodyField(water), { stroke: input.paddle, steer: input.steer, dive: input.duckDive ?? 0 });
+      if (left > 1e-6) surfer.step(left, this.bodyField(water), { stroke: input.paddle, steer: input.steer, dive: input.duckDive ?? 0 });
       // Held under, the breath drains, faster swimming, diving or swimming up than letting the water have you.
       const working = input.paddle || (input.duckDive ?? 0) > 0.05;
       this.breath.step(dt, surfer.underwater, working ? BREATH.working : BREATH.relaxed);
@@ -830,6 +838,17 @@ export class RideSession {
       // rigidly, the pair turns as the swimmer did: the light board's spin is a few hundredths of the pair's angular
       // momentum (its own kept, it swung the heavy body round with it at the join).
       for (let i = 0; i < RIDER_PARTS.length; i += 1) surfer.getPartPosition(RIDER_PARTS[i], this.pelvis).toArray(this.climbParts, i * 3);
+      if (rider.hasOwnBody) {
+        // `lying: 'body'`: the body keeps its own speed and the board its own; the hands bring the two together.
+        for (let i = 0; i < RIDER_PARTS.length; i += 1) surfer.nodes[i].velocity.toArray(this.climbRates, i * 3);
+        rider.climbFrom(this.climbParts, board, this.climbRates);
+        board.attach(rider);
+        remount.after.copy(rider.velocity).multiplyScalar(rider.mass).addScaledVector(board.velocity, board.mass);
+        surfer.active = false;
+        this.recovery.release();
+        remount.count += 1;
+        return;
+      }
       rider.climbFrom(this.climbParts, board);
       surfer.spin(board.angularVelocity);
     } else {
