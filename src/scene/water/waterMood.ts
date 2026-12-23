@@ -443,7 +443,7 @@ const STREAKS = '  waterSlope += faceStreakSlope( vWaterWorld, vWaterFlow, water
 const CHOP_STATS = 'waterChopStats( vWaterWorld.xz, waterTime, dFdx( vWaterWorld.xz ), dFdy( vWaterWorld.xz ), waterChopMean, waterChopSpread );';
 const CHOP_SPREAD = 'glitterCov += waterChop * waterChop * ( 1.0 - exp( -glitterDistance / 40.0 ) )';
 const COVER = 'waterGlitterCover = waterCover;', THIN_COVER = 'waterGlitterCover = waterThinSurface;';
-const ROLLER = 'waterRollerAt( vWaterWorld.xz, waterTime );';
+const ROLLER = 'waterRollerAt( vWaterWorld.xz, waterTime );', ROLLER_FRONT = 'float toe = xi - waterRollerToe( xz.x, time, roughness ) / len;';
 
 /** The rewrite of a Rich water program: the tank's (and the edge band's, built from it) or the far ocean's. */
 export function moodRewrite(shader: MoodShader, part: 'tank' | 'far'): void {
@@ -502,8 +502,13 @@ export function moodRewrite(shader: MoodShader, part: 'tank' | 'far'): void {
   if (part === 'tank') {
     if (f.includes(STREAKS)) f = once(f, STREAKS, '');
     // A young roller half a metre long has its ragged front thrown as far as a grown one's, up to a metre or more, and
-    // where that throw turns back within a metre it leaves a straight edge: while it is weak it comes in softly.
-    if (f.includes(ROLLER)) f = once(f, ROLLER, `${ROLLER}\nwaterRollerCover *= smoothstep( 0.05, 0.6, waterRollerCover );`);
+    // where that throw turns back within a metre it leaves a straight edge. Here the throw is held to the roller's own
+    // length, and while the roller is weak it comes in softly.
+    if (f.includes(ROLLER) && f.includes(ROLLER_FRONT)) {
+      f = once(f, ROLLER, `${ROLLER}\nwaterRollerCover *= smoothstep( 0.05, 0.6, waterRollerCover );`);
+      f = once(f, ROLLER_FRONT, `float moodHeld = mix( 0.05, 0.6, smoothstep( 1.0, 5.0, len ) );
+      float toe = xi - clamp( waterRollerToe( xz.x, time, roughness ) / len, -moodHeld, moodHeld );`);
+    }
     // Where there is little foam the pattern draws single cell walls, pale lines with corners on this dark water: they fade.
     f = once(f, 'vec2 waterChurn = waterChurnAt(', 'waterLace *= smoothstep( 0.15, 0.7, vWaterFoam );\n  vec2 waterChurn = waterChurnAt(');
     f = once(f, 'vec2 waterSkyDfg = vec2( 0.0 );', `vec2 waterSkyDfg = vec2( 0.0 );\n${mirrorPars}`);

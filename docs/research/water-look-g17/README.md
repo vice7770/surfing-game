@@ -52,7 +52,7 @@ Two causes, measured on one held moment (the foot, seen along the wave, light fr
   | both | gone, the sea smooth |
 
   Between 20 and 40 m from the camera the chop now goes over into the spread of the glints. The road of light was then one even bright patch, so past 32 m a longer ripple layer (23 m a tile) takes the place of the finest one, which is under a pixel there, and breaks it up.
-- **A pale green corner beside the white water** at 2.8 s: not bubbles, as first thought. There are none there, and no foam. It is an older fault of the game (below), lit as if it were green water. The foam's share of the colour now takes plain light, and a weak breaker's white comes in softly.
+- **A pale green corner beside the white water** at 2.8 s: not bubbles, as first thought. There are none there, and no foam. It is an older fault of the game (below), lit as if it were green water. The foam's share of the colour now takes plain light, a weak breaker's white comes in softly, and the ragged front of a short breaker is held to its own length. Without the last one a small wedge was left at 2.9 s.
 - **A dark line along the back of the crest** on the open side, in the first 0.7 s: the wave's mirror of itself. A ray mirrored on the wave's back runs down into the trough, and there it got the dark colour of a wave's wall. Now only water that rises ahead of the ray counts as a wall. On the face nothing changes: at 2.8 s, both views, not one pixel.
 
 ### An older fault of the game: a young breaker's white with a straight edge
@@ -69,9 +69,11 @@ On the film's ride, 2.8 s after the start (picture 84), worked out along the cre
 | 8.0 | 1.54 | 0.42 | -0.45 |
 | 9.0 | 2.72 | 0.62 | +0.66 |
 
-So at 6.5 m the white reaches a metre ahead of a breaker that is hardly there, and within about a metre along the crest the front falls back by 1.6 m. That fall is the straight edge. It shows from 2.77 to 2.93 s as a grey patch in today's water, and it was the green corner of the trial before the cure. 
+So at 6.5 m the white reaches a metre ahead of a breaker that is hardly there, and within about a metre along the crest the front falls back by 1.6 m. That fall is the straight edge. It shows from 2.77 to 2.93 s as a grey patch in today's water, and it was the green corner of the trial before the cure.
 
-**An offer for later, not built and not tried:** in today's look the cure would be about as small. The front's move would be held below a share of the breaker's own length, in one line of `waterRollerAt` and the same line of its twin `rollerLookAt`, because a test holds the two equal. Breakers longer than about three metres would keep their front as it is; the young ones would start narrow. Today's look changes only at the owner's word.
+**An offer for later, not built in today's look:** the cure is small there too. In the trial it is one line: the front's move is held to 0.05 of the breaker's length up to 1 m, rising to 0.6 at 5 m. In today's look it would be that line in `waterRollerAt` and the same in its twin `rollerLookAt`, because a test holds the two equal. Not tried there. Today's look changes only at the owner's word.
+
+**A second older fault, seen in the same ten pictures:** the white water's cloud is there at picture 80, gone at 81 and 82, and back at 83 (2.67 to 2.77 s). It is the same in today's film, picture for picture, so it does not come from this light. Its cause was not looked for.
 
 (Said first, and wrong: that the neighbouring column of the sea belongs to another breaker. It does not.)
 

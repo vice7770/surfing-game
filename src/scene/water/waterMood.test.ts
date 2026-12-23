@@ -74,6 +74,7 @@ describe('?waterMood=bold: the Canyon\'s water under a low sun (a trial)', () =>
     for (const { vertex, fragment } of [on[0], band]) {
       expect(count(vertex, 'moodThrough( refract(')).toBe(1);
       expect(fragment).not.toContain('moodThrough(');
+      expect(count(fragment, 'waterRollerToe( xz.x, time, roughness ) / len, -moodHeld, moodHeld )')).toBe(fragment.includes('waterRollerAt( vWaterWorld.xz') ? 1 : 0);
       for (const name of ['H', 'Dip', 'Sun', 'Sky', 'Back', 'SunTilt', 'BackTilt']) expect([vertex, fragment].map((text) => new RegExp(`varying vec\\d vMood${name};`).test(text)), name).toEqual([true, true]);
     }
     // The far sea has no wave to look into, and nothing at its corners.
