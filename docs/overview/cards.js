@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T15:20:00+01:00',
+  updated: '2026-12-23T15:22:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -15,23 +15,21 @@ window.LINEUP = {
       crew: [
         { does: 'Finds what the surfer needs on a very steep wave', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'canyon-wave', area: 'Waves', state: 'you', agents: 2, title: 'Canyon: straight waves, a very steep part, then a tube',
+    { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 2, title: 'Canyon: straight waves, a very steep part, then a tube',
       what: 'Waves straight and parallel to the beach. Then a bigger reef with a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      need: 'Yes or no in the chat: are these the straight waves you mean? The picture from above is there, today beside new.',
-      now: 'Being built as a switch: straight waves over the whole beach, one place where they break first, and a slanted reef 135 m long. The very steep part on the reef is being designed.',
+      now: 'You said yes to the picture from above. It is being built as a switch: straight waves over the whole beach, one place where they break first, and a slanted reef 135 m long. The very steep part on the reef is being designed.',
       next: 'A film from above in the game itself. Then the steep part, then the tube. Your game stays as it is until you say yes.',
       crew: [
         { does: 'Builds the straight waves and the reef', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Designs the very steep part', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'human-movement', area: 'Movement', state: 'you', agents: 2, title: 'A surfer who moves like the ones in your videos',
+    { id: 'human-movement', area: 'Movement', state: 'you', agents: 1, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
-      need: 'Yes or no in the chat: do the hands and arms look right in the film of 14:58?',
-      now: 'Standing up, riding along with nothing held, and coming up out of a turn are drawn too. A film of these is being made. The cutback is next.',
+      need: 'Yes or no in the chat: do the hands and arms look right in the film of 15:21?',
+      now: 'The new film is in the chat: standing up, riding along with nothing held, and coming up out of a turn, beside today. The cutback is being drawn now.',
       result: 'Eleven movements from your videos are traced, joint by joint, hands included.',
       crew: [
         { does: 'Builds the movements in the game', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'Makes the next film for you', model: 'Sonnet', effort: 'default' },
       ] },
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 3, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',

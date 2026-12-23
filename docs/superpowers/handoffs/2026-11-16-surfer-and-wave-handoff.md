@@ -572,7 +572,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      57 to 62 in the clip; before the correction it was 46. Drawing them takes 0.09 ms a surfer, today's 0.11 to 0.13. The owner's word on them is open.
    - **The film of the three movements** went to the owner at 13:58 UTC (the clip's movement on our surfer, new, today). Asked: do the hands and arms look right?
    - **Since then on `claude/human-moves`** (cb0831422): the turn off the top on both sides, on a made-up ride until a steep wave can be ridden, and standing up
-     (clip 35): hands on the deck, the front foot through, front hand off first, then up with the legs. Riding along is next.
+     (clip 35): hands on the deck, the front foot through, front hand off first, then up with the legs.
+   - **The second film** (standing up, riding along with nothing held, coming up out of a turn on both sides; fd0a3e9e5) went to the owner at 14:22 UTC with the same question.
+     The cutback is next.
 36. **The Canyon: straight waves, then a bigger reef with a very steep part that forms a tube** (2026-12-23, about 12:24 and 12:32 UTC, direct
     in the orchestration's session).
    - **The owner's words, with [this video](https://www.youtube.com/shorts/9OIwvwxDMjg) (clip 51):** "Plus I would like for Canyon wave with
@@ -598,7 +600,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      break, white that runs along it at a set pace, and a slanted reef 135 m long (today 48 m of shallow water). The whole line bends 6 to 11 m at 60 to 100 m from the beach on
      Medium and Big, today 13 to 30.
    - **Chosen by the coordinator** (14:05 UTC): the narrow swell (6000), a floor that follows the size of the day, and the map turned round, so that the wave runs to the surfer's
-     right as in the owner's video. The picture from above went to the owner at 14:04; their word on it is open.
+     right as in the owner's video. The picture from above went to the owner at 14:04.
+   - **The owner's word** (about 14:20 UTC), to "Are these the straight waves you mean?": "use recommended", which was "Yes, like this". So the shape is settled: straight over the
+     whole beach, the reef 135 m long, the wave running to the surfer's right. It goes into their game only after a film from above in the game itself and their word on that.
    - **Being built** as `?canyonLine=reef` on `claude/canyon-straight` (Opus 5.6, xhigh); the steep part on the reef is being designed at the same time.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
