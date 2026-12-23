@@ -42,8 +42,6 @@ export class FoamLive {
   private readonly rows = { value: 0 };
   /** Thrown foam and the rolling mass apart, for pictures. */
   readonly parts = { mass: true, thrown: true };
-  /** For what-if pictures only: the front's rolling power times this. */
-  power = 1;
 
   /** `capacity`: the sections a snapshot can hold; `spacing`: the metres of beach each stands for. */
   constructor(asset: PiecesAsset, private readonly water: WaterSurface, capacity: number, spacing: number) {
@@ -75,7 +73,6 @@ export class FoamLive {
       if (!(gap > 0 && now - this.time < MOST_STEPS * FOAM_STEP)) this.start(renderer, now, gap > 0);
       else this.fresh += gap;
       const rows = this.line.read(sea.foamSections, sea.foamSectionCount ?? 0, now);
-      if (this.power !== 1) for (let n = 0; n < rows; n += 1) this.line.rows[n * BREAK_LINE_STRIDE + BREAK_LINE_FIELD.rolling] *= this.power;
       this.seaTime = now;
     }
     const steps = Math.min(MOST_STEPS, Math.floor((now - this.time) / FOAM_STEP + 0.01));
