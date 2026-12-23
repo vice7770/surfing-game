@@ -16,6 +16,15 @@ describe('surfModel', () => {
     expect(model.rows[0].options.map((option) => option.value)).toEqual(['practice', 'small', 'medium', 'big']);
   });
 
+  // `?waterMood=bold`: the Canyon has one sun then, and the player is told where the time of day is chosen.
+  it('says under the time of day that the Canyon uses its big-wave light, there alone and never online', () => {
+    const notes = (spot: 'canyon' | 'reef' | 'pool', options: object) => surfModel({ spot, conditions: DEFAULT_CONDITIONS }, options).rows.filter((row) => row.note).map((row) => [row.id, row.note]);
+    expect(notes('canyon', { bigWaveLight: true })).toEqual([['time', 'cond.time.bigWaveLight']]);
+    expect(notes('canyon', {})).toEqual([]);
+    expect(notes('canyon', { bigWaveLight: true, online: true })).toEqual([]);
+    for (const spot of ['reef', 'pool'] as const) expect(notes(spot, { bigWaveLight: true })).toEqual([]);
+  });
+
   // The movement-flow spec: the pool's three sizes in place of the swell, no tide or wind; Practice rides Medium.
   it('gives the Wave Pool its waves, sizes and time of day only', () => {
     const model = surfModel({ spot: 'pool', conditions: DEFAULT_CONDITIONS });

@@ -3217,6 +3217,16 @@ describe('PhysicalMode', () => {
     expect(sent.mock.lastCall![1]).toMatchObject({ retry: true, slowBoard: false });
     mode.update(1 / 60);
     expect(local.runner.session!.rider.phase).toBe('prone');
+    // White water is looked for only for the drawing that shows it (`?bodyMoves=clips`).
+    mode.advance(1, { paddle: false, popUp: false, steer: 0 });
+    expect(sent.mock.lastCall![1]).not.toHaveProperty('seesWhite');
+    try {
+      RIG_SWITCHES.bodyMoves = 'clips';
+      mode.advance(1, { paddle: false, popUp: false, steer: 0 });
+      expect(sent.mock.lastCall![1]).toMatchObject({ seesWhite: true });
+    } finally {
+      RIG_SWITCHES.bodyMoves = undefined;
+    }
     expect(local.runner.status().ride!.resets).toBe(1);
     // Popping up and paddling out again keep it; the camera button starts the next view from its own framing.
     expect(mode.camera.swing).toBe(swung);
@@ -3342,6 +3352,29 @@ describe('PhysicalMode', () => {
     mode.cancel();
     expect(await third).toBe(false);
     expect(mode.config?.spot).toBe('point');
+  });
+
+  it("turns the surfer's new movements off and on at once with their row, and never on without `?bodyMoves=clips`", () => {
+    try {
+      vi.stubGlobal('location', { search: '?rider=new&bodyMoves=clips' });
+      const mode = new PhysicalMode(new Scene());
+      expect(RIG_SWITCHES.bodyMoves).toBe('clips');
+      mode.setBodyMoves(false);
+      expect(RIG_SWITCHES.bodyMoves).toBeUndefined();
+      mode.setBodyMoves(true);
+      expect(RIG_SWITCHES.bodyMoves).toBe('clips');
+      vi.stubGlobal('location', { search: '?rider=new' });
+      const without = new PhysicalMode(new Scene());
+      without.setBodyMoves(true);
+      expect(RIG_SWITCHES.bodyMoves).toBeUndefined();
+      // The page hands the row over as it starts and at every change of the settings.
+      const page = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
+      expect(page).toContain('\ngame.setBodyMoves(settings.value.gameplay.bodyMoves);');
+      expect(page).toContain('\n    game.setBodyMoves(value.gameplay.bodyMoves);');
+    } finally {
+      vi.unstubAllGlobals();
+      Object.assign(RIG_SWITCHES, { bodyMoves: undefined, twistHips: undefined });
+    }
   });
 
   // The reviewer's catch on PR #431's study branch: `RIG_SWITCHES` is a module-level global that every rig on the

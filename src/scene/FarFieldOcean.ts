@@ -24,6 +24,7 @@ import { createEdgeBandUniforms, edgeBandPars } from './water/edgeBandGlsl';
 import { horizonHazeUniforms } from './water/horizonHaze';
 import { mapEdgeNatural, mapEdgeProgramKey, onMapEdgeChange } from './water/mapEdge';
 import { horizonLookOn, withRichHorizon } from './water/richHorizon';
+import { onWaterMoodChange, waterMoodProgramKey, withWaterMood } from './water/waterMood';
 import { waterHeightPars } from './WaterSurface';
 import { buildGridGeometry, gradedAxis, type HoleRect } from './gridGeometry';
 import { foamPatternPars, foamTileTexture } from './foamPattern';
@@ -292,12 +293,17 @@ export class FarFieldOcean {
       }
       // `?rippleKeep=on` (round G9): the ripples' two phases summed at constant contrast; off, the program as it is.
       if (rich) shader.fragmentShader = withRippleKeep(shader.fragmentShader);
+      // `?waterMood=bold`: as the tank's water.
+      if (rich) withWaterMood(shader, 'far');
     };
     // The rim's uniforms are taken in at compile (`attachRim`): a new attachment compiles again.
     // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
     keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-far-field-ocean-${this.currentLook}${this.rimVersion > 0 ? `-rim${this.rimVersion}` : ''}${mapEdgeProgramKey()}${this.currentLook === 'rich' ? `${glitterProgramKey()}${rippleKeepProgramKey()}` : ''}`;
+    material.customProgramCacheKey = () => `breakline-far-field-ocean-${this.currentLook}${this.rimVersion > 0 ? `-rim${this.rimVersion}` : ''}${mapEdgeProgramKey()}${this.currentLook === 'rich' ? `${glitterProgramKey()}${rippleKeepProgramKey()}${waterMoodProgramKey()}` : ''}`;
     onGlitterChange(() => {
+      if (this.currentLook === 'rich') material.needsUpdate = true;
+    });
+    onWaterMoodChange(() => {
       if (this.currentLook === 'rich') material.needsUpdate = true;
     });
     onRippleKeepChange(() => {

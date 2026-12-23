@@ -58,6 +58,7 @@ export class PosedBody {
     this.points?.apply(state);
     const cues = this.filter?.apply(state);
     this.rig.solve(state, cues);
-    this.inertia?.apply(state);
+    this.inertia?.apply(state, this.rig.gettingUp);
+    this.rig.drawHands(state);
   }
 }

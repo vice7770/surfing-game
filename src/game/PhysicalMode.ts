@@ -20,11 +20,12 @@ import { applyMapEdgeConfig, mapEdgeConfig, mapEdgeNatural } from '../scene/wate
 import { applyFarWaterConfig, farWaterConfig } from '../scene/water/farWater';
 import { applyBarEdgeConfig, barEdgeConfig } from '../scene/water/barEdge';
 import { applyFaceLightConfig, faceLightConfig } from '../scene/water/faceLight';
+import { applyWaterMoodConfig, waterMoodConfig } from '../scene/water/waterMood';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
-import { RIG_SWITCHES, turnBodySwitches } from '../scene/rig/stanceBlend';
+import { RIG_SWITCHES, bodyMovesSwitch, turnBodySwitches } from '../scene/rig/stanceBlend';
 import { SnapshotTrack } from './snapshotTrack';
-import { POINT, createRiderVisualState, readRiderSnapshot } from '../scene/rig/riderVisualState';
+import { NO_STROKE, NO_WHITE, POINT, createRiderVisualState, readRiderSnapshot } from '../scene/rig/riderVisualState';
 import { LeashCord } from '../scene/board/LeashCord';
 import { HoldReading } from './holdReading';
 import { EdgeBand } from '../scene/EdgeBand';
@@ -629,6 +630,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...barEdgeConfig(),
     // `?faceLight=midday`: round G15's forming face at midday (ripples along the crest in the face's frame, no stripes or crest line); drawn only, Rich only.
     ...faceLightConfig(),
+    // `?waterMood=bold`: the Canyon's Rich water under a low sun, a trial; drawn only.
+    ...waterMoodConfig(settings.spot),
     // `?contactRows=old`: the Barrel's worker contact builds all its rows each step, as before pool-barrel-perf (the same answers).
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? contactRowsSwitch() : {}),
     // `?deviceWater=old`, `?launchWater=old`, `?devicePlunge=old`: the GPU gets the CPU's changes as before barrel-gpu
@@ -2532,6 +2535,9 @@ export class PhysicalMode {
   private paddling = false;
   /** The stick last sent to the ride (the drawn body's lead into a turn, `RIG_SWITCHES.turnLead`). */
   private steerSent = 0;
+  /** Crouch and Compress last sent to the ride (the drawn body's own movements, `RIG_SWITCHES.bodyMoves`). */
+  private crouchSent = 0;
+  private compressSent = 0;
   /**
    * The pop-up key asked this frame and the dive past half (the hold's reading), and whether the fallen surfer holds
    * the board (the animation-realism plan's phase 4: the snapshot does not carry it): drawn, and sent to the others.
@@ -2652,6 +2658,8 @@ export class PhysicalMode {
   constructor(scene: Scene) {
     // `?snapArms=old`: Snap's arms drawn as before snap-carve (`RIG_SWITCHES`, every rider this page draws).
     RIG_SWITCHES.snapArms = snapArmsSwitch().snapArms;
+    // `?bodyMoves=clips`: the player's drawn upper body moves as the surfers in the owner's clips do (drawn only).
+    this.setBodyMoves(true);
     // `?turnTrunk=lean`, `?turnLead=on`, `?cutbackHand=back`, or `?turnBody=on` for all three: the turning body (drawn only;
     // every rider this page draws, another player's without the stick's lead: their stick is not on the wire).
     Object.assign(RIG_SWITCHES, { turnTrunk: undefined, turnLead: undefined, cutbackHand: undefined }, turnBodySwitches(globalThis.location?.search ?? '', DEV_TOOLS));
@@ -2662,6 +2670,11 @@ export class PhysicalMode {
     this.leash.object.visible = false;
     this.board.visible = false;
     this.surfer.group.visible = false;
+  }
+
+  /** The row in the settings for the surfer's new movements, from the next picture; nothing without `?bodyMoves=clips`. */
+  setBodyMoves(on: boolean): void {
+    RIG_SWITCHES.bodyMoves = on ? bodyMovesSwitch(globalThis.location?.search ?? '', DEV_TOOLS).bodyMoves : undefined;
   }
 
   /** Rides as the player's surfer (G7 Part B): a new body loads, it is dressed, and the board is built in its design. */
@@ -2838,6 +2851,8 @@ export class PhysicalMode {
     applyBarEdgeConfig(config);
     // Round G15's `?faceLight`, the same way (a room's: absent, so off).
     applyFaceLightConfig(config);
+    // `?waterMood`, the same way (a room's: absent, so off).
+    applyWaterMoodConfig(config);
     this.curtains.setOptics(optics);
     const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, canyonHeight: config.significantHeight, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
     // The tank this swell needs (the wave-sizes spec): the far field and seabed start at its edge.
@@ -2918,7 +2933,7 @@ export class PhysicalMode {
     this.steerHeld = 0;
     if (this.poolWave) {
       // A machine restart can reuse the previous clock and pose.
-      this.steerSent = 0;
+      this.steerSent = this.crouchSent = this.compressSent = 0;
       this.paddling = this.asking = this.diving = false;
       this.riderMotion.reset();
       this.holds.reset();
@@ -3024,13 +3039,18 @@ export class PhysicalMode {
     }
     if (input) this.paddling = input.paddle;
     // The stick as the ride gets it, for the drawing only (`RiderVisualState.steer`).
-    if (input) this.steerSent = input.steer;
+    if (input) {
+      this.steerSent = input.steer;
+      this.crouchSent = input.crouch ?? 0;
+      this.compressSent = input.compress ?? 0;
+    }
     this.asking = Boolean(input && (input.popUp || input.reel));
     this.diving = (input?.duckDive ?? 0) > 0.3;
     const request = input || retry || place
       ? {
         paddle: false, popUp: false, steer: 0, ...input, retry,
         ...(spawnAt ? { spawnAt } : {}), ...(place ? { place } : {}), ...(this.stance ? { stance: this.stance } : {}), ...(this.slowBoard !== undefined ? { slowBoard: this.slowBoard } : {}),
+        ...(RIG_SWITCHES.bodyMoves === 'clips' ? { seesWhite: true } : {}),
         ...(this.boardSheets && this.host?.config.boardSpray === 'old' ? { boardSheets: this.boardSheets } : {}),
       } : undefined;
     this.boardSheets = undefined;
@@ -3136,6 +3156,14 @@ export class PhysicalMode {
       // `?flows=three` (step 3.6z): the rig's lead reads the plan's look from the snapshot in place of the raw stick.
       this.riderState.look = this.flowsThree ? status.ride?.look ?? 0 : 0;
       this.riderState.steer = this.flowsThree ? this.riderState.look : this.steerSent;
+      // `?bodyMoves=clips`: what the player holds, and which hands really are at the water (the resting ones are not).
+      Object.assign(this.riderState.held, { stick: this.steerSent, crouch: this.crouchSent, compress: this.compressSent });
+      this.riderState.touch[0] = status.ride?.touch?.[0] ?? 0;
+      this.riderState.touch[1] = status.ride?.touch?.[1] ?? 0;
+      this.riderState.pumpSwing = status.ride?.pumpSwing ?? 0;
+      this.riderState.phaseBegan = RIG_SWITCHES.bodyMoves === 'clips' && status.ride?.phase === this.riderState.phase ? status.ride.phaseBegan ?? Number.NaN : Number.NaN;
+      Object.assign(this.riderState.stroke, status.ride?.stroke ?? NO_STROKE);
+      Object.assign(this.riderState.white, status.ride?.white ?? NO_WHITE);
       this.riderState.swim.holding = this.holds.update({
         fallen: this.riderState.phase === 'fallen', asked: this.asking, diving: this.diving, status: status.ride,
         chest: this.riderState.points[POINT.torso], board: this.riderState.boardPosition, turn: this.riderState.boardQuaternion,

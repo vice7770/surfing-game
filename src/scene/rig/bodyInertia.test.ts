@@ -5,6 +5,7 @@ import { BONES } from './humanoidBones';
 import { HumanoidRig } from './HumanoidRig';
 import { posturePoints } from './posturePoints';
 import { createRiderVisualState, type RiderVisualState } from './riderVisualState';
+import { RIG_SWITCHES } from './stanceBlend';
 import { createTestHumanoid } from './testHumanoid';
 
 const STEP = 1 / 60;
@@ -131,6 +132,82 @@ describe('the body inertia', () => {
     rig.solve(back());
     plainHips.updateMatrixWorld(true);
     expect(hips.getWorldPosition(new Vector3()).distanceTo(plainHips.getWorldPosition(new Vector3()))).toBeLessThan(0.01);
+  });
+
+  it('takes a second jump right behind the first for a jump too (`?bodyMoves=clips`): an arm thrown over and back as the surfer falls', () => {
+    /** The fastest a forearm is drawn, rad/s: turned over as the fall begins, moving on at 12 rad/s, and turned over again `gap` frames later. */
+    const fall = (gap: number) => {
+      const { bones } = createTestHumanoid();
+      const inertia = new BodyInertia(bones);
+      const forearm = bones.get(BONES.foreArm.right)!;
+      const rest = new Map([...bones.values()].map((bone) => [bone, bone.quaternion.clone()]));
+      const across = new Vector3(0, 0, 1);
+      let before: Quaternion | undefined;
+      let most = 0;
+      for (let n = 0; n < 60; n += 1) {
+        for (const [bone, quaternion] of rest) bone.quaternion.copy(quaternion);
+        forearm.quaternion.multiply(new Quaternion().setFromAxisAngle(across, n < 20 ? 0 : n < 20 + gap ? 2.9 + 0.2 * (n - 20) : -0.1 + 0.2 * gap + 0.02 * (n - 20)));
+        const state = createRiderVisualState();
+        Object.assign(state, { phase: n < 20 ? 'standing' : 'fallen', clock: n * STEP });
+        inertia.apply(state);
+        const now = forearm.getWorldQuaternion(new Quaternion());
+        if (before) most = Math.max(most, fastest([before], [now], STEP));
+        before = now;
+      }
+      return most;
+    };
+    try {
+      RIG_SWITCHES.bodyMoves = 'clips';
+      for (const gap of [1, 2, 3, 4, 5, 8]) expect(fall(gap), `${gap} frames later`).toBeLessThan(2 * INERTIA_TURN);
+    } finally {
+      RIG_SWITCHES.bodyMoves = undefined;
+    }
+  });
+
+  describe('a leg that swings under fast, whatever the pictures\' rate', () => {
+    const X = new Vector3(1, 0, 0);
+    /** The front thigh and shin turned by `turn(t)` on a board that lies still, a picture after each of `steps`: how far the drawn shin is from the turned one, rad, at each. */
+    const swing = (turn: (t: number) => number, steps: (n: number) => number) => {
+      const { bones } = createTestHumanoid();
+      const inertia = new BodyInertia(bones);
+      const leg = [BONES.upLeg.left, BONES.leg.left].map((name) => ({ bone: bones.get(name)!, rest: bones.get(name)!.quaternion.clone() }));
+      const at = (t: number) => {
+        for (const { bone, rest } of leg) bone.quaternion.copy(rest).multiply(new Quaternion().setFromAxisAngle(X, turn(t)));
+        bones.get(BONES.hips)!.updateMatrixWorld(true);
+        return leg[1].bone.getWorldQuaternion(new Quaternion());
+      };
+      const off: { t: number; off: number }[] = [];
+      RIG_SWITCHES.bodyMoves = 'clips';
+      try {
+        for (let t = 0, n = 0; t < 1; t += steps(n), n += 1) {
+          const wanted = at(t);
+          inertia.apply(posture('standing', new Vector3(), 1 + t));
+          bones.get(BONES.hips)!.updateMatrixWorld(true);
+          off.push({ t, off: wanted.angleTo(leg[1].bone.getWorldQuaternion(new Quaternion())) });
+        }
+      } finally {
+        RIG_SWITCHES.bodyMoves = undefined;
+      }
+      return off;
+    };
+    const most = (off: { off: number }[]) => Math.max(...off.map((o) => o.off));
+    // The knee closes by 1.4 rad and opens again in 0.4 s, the thigh with it: smooth at any rate.
+    const under = (t: number) => (t < 0.3 || t > 0.7 ? 0 : 0.7 * (1 - Math.cos((2 * Math.PI * (t - 0.3)) / 0.4)));
+    it.each([1000, 240, 120, 60])('is no jump at %i pictures a second', (rate) => expect(most(swing(under, () => 1 / rate))).toBeLessThan(0.02));
+    it('nor where a picture comes 0.03 ms after the last, the ride still where it was', () => {
+      expect(most(swing((t) => under(Math.round(t * 60) / 60), (n) => (n % 7 === 3 ? 0.00003 : 1 / 60)))).toBeLessThan(0.02);
+    });
+    it('nor where many such pictures follow each other, as a browser catches up', () => {
+      expect(most(swing(under, (n) => (n % 12 < 9 ? 0.0004 : 1 / 60)))).toBeLessThan(0.02);
+    });
+    it.each([1000, 60, 30, 20])('a pose that breaks off is one still, at %i: carried on, and gone in half a second', (rate) => {
+      // Of the smallest that hops (18 degrees), and of a large one.
+      for (const by of [0.32, 0.6]) {
+        const off = swing((t) => (t < 0.4005 ? 0 : by), () => 1 / rate);
+        expect(off.find((o) => o.t > 0.4005)!.off, String(by)).toBeGreaterThan(0.9 * 2 * by);
+        expect(off.at(-1)!.off, String(by)).toBeLessThan(0.02);
+      }
+    });
   });
 
   it('holds while the clock stands still', () => {

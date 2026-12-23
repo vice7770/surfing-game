@@ -1,12 +1,19 @@
 import { Quaternion, Vector3 } from 'three';
-import { SETTLE_TIME, type RiderSeparation } from '../../physics/AttachedRider';
+import { SETTLE_TIME, type PaddleStroke, type RiderSeparation } from '../../physics/AttachedRider';
 import type { StanceName } from '../../physics/riderPosture';
+import type { WhiteWaterNear } from '../../physics/whiteWaterAhead';
 import { LEASH_BITS, RIDER_PHASES, RIDER_SNAPSHOT, SWIM_BITS } from '../../wave/SurfZoneRunner';
 
 export type RiderPhase = (typeof RIDER_PHASES)[number];
 
 /** The snapshot's point order: trunk centres, then hand and foot tips (limb centres once fallen, and in the two-body duck-dive). */
 export const POINT = { pelvis: 0, torso: 1, head: 2, leftHand: 3, rightHand: 4, leftFoot: 5, rightFoot: 6 } as const;
+
+/** No stroke known (another player's surfer). */
+export const NO_STROKE: Readonly<PaddleStroke> = { strokes: false, left: Number.NaN, right: Number.NaN, cycle: Number.NaN, pull: Number.NaN, leftEffort: 0, rightEffort: 0 };
+
+/** No white water in sight, or none known (another player's surfer). */
+export const NO_WHITE: Readonly<WhiteWaterNear> = { time: Infinity, from: 0 };
 
 /** What the drawn rider is solved from: the physics' seven points, phase and heading, and the board's pose. */
 export interface RiderVisualState {
@@ -103,6 +110,35 @@ export interface RiderVisualState {
    */
   look: number;
   /**
+   * What the player holds now, for the drawn body's own movements (`RIG_SWITCHES.bodyMoves`): the stick, −1 to 1 (+ toward
+   * the board's left), Crouch and Compress, 0–1. Local only: not in the snapshot nor on the wire, so NaN for another
+   * player's surfer, whose body is drawn as before.
+   */
+  readonly held: { stick: number; crouch: number; compress: number };
+  /**
+   * How far each hand (left, right) really is on the water or in the face, 0–1 (the ride status's `touch`,
+   * `AttachedRider.handTouch`): a hand at rest under the hips is 0. Local only; NaN where unknown.
+   */
+  readonly touch: [number, number];
+  /**
+   * The front pump's arm swing (the ride status's `pumpSwing`): 1 or −1 at its middle, + the front hand going forward and
+   * the rear one back, − the other way round; 0 with none running. Local only; NaN where unknown, and drawn as none.
+   */
+  pumpSwing: number;
+  /**
+   * When the rider's phase began, s on the drawing's `clock` (the ride status's `phaseBegan`), whichever picture first showed it: getting up
+   * then runs on the ride's own time however slow the pictures come. NaN where unknown (another player's; without `?bodyMoves=clips`): the
+   * drawing takes the first picture of the phase, as before.
+   */
+  phaseBegan: number;
+  /**
+   * The paddler's arms (the ride status's `stroke`, `PaddleStroke`): whether one strokes, where each is in its cycle, how long a
+   * cycle takes, the share of it an arm pulls, and how hard. Local only; `left` NaN where unknown.
+   */
+  readonly stroke: PaddleStroke;
+  /** White water on its way to a lying surfer: s until it is at the board (0: on it; infinite: none in sight), and from which side: 1 ahead, -1 behind. Local only. */
+  readonly white: WhiteWaterNear;
+  /**
    * How long the surfer takes to rise from the landing crouch to the riding stance, s (`standRiseTime`, the `?standRise` dev switch): the
    * drawn landing's pose goes over the same time (`StageBlend`). Not in the snapshot nor on the wire: whoever draws sets it once, and
    * another player's is SETTLE_TIME (online rooms pin the switch off).
@@ -140,6 +176,12 @@ export function createRiderVisualState(): RiderVisualState {
     weight: Number.NaN,
     snap: Number.NaN,
     look: 0,
+    held: { stick: Number.NaN, crouch: Number.NaN, compress: Number.NaN },
+    touch: [Number.NaN, Number.NaN],
+    pumpSwing: Number.NaN,
+    phaseBegan: Number.NaN,
+    stroke: { ...NO_STROKE },
+    white: { ...NO_WHITE },
     rise: SETTLE_TIME,
     riseGentle: false,
   };

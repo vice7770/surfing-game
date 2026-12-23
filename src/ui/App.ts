@@ -2,7 +2,7 @@ import { buttonLabel, keyLabel, shownInputs, type Action } from '../game/Binding
 import type { Controls } from '../game/Controls';
 import type { SteamControllerDriver } from '../game/steam/SteamControllerDriver';
 import { stickOf } from '../game/Sticks';
-import { AutoBenchmark, PRESETS, adapterName, needsDetection, withPreset } from '../game/Graphics';
+import { AutoBenchmark, PRESETS, adapterName, bigWaveLightFits, needsDetection, withPreset } from '../game/Graphics';
 import { Logbook } from '../game/Logbook';
 import { PerfLog } from '../game/PerfLog';
 import { RideTracker, type RideFrame, type RideResult } from '../game/RideTracker';
@@ -59,6 +59,8 @@ import { createSurferCard } from './SurferCard';
 import { SurferPreview } from '../scene/character/SurferPreview';
 import { oncePerFlight } from './oncePerFlight';
 import { backFootSwitch, slowBoardSwitch, webGpuAvailable } from '../game/PhysicalMode';
+import { bodyMovesSwitch } from '../scene/rig/stanceBlend';
+import { waterMoodSwitch } from '../scene/water/waterMood';
 import { onlineUrl } from '../net/NetClient';
 import { OnlineController, type OnlineIntent } from '../net/OnlineController';
 import type { OnlinePhase } from '../game/OnlinePlay';
@@ -322,7 +324,15 @@ export class App {
       `canvas ${canvas?.width ?? 0}×${canvas?.height ?? 0}`,
       `graphics ${JSON.stringify(graphics)}`,
       ...(slowBoardSwitch().slowBoard ? [`slow board ${gameplay.slowBoard ? 'on' : 'off'}`] : []),
+      ...(bodyMovesSwitch(window.location.search, DEV_TOOLS).bodyMoves ? [`body moves ${gameplay.bodyMoves ? 'on' : 'off'}`] : []),
+      ...(waterMoodSwitch() === 'bold' ? [`big-wave light ${graphics.bigWaveLight ? 'on' : 'off'}`] : []),
     ].join(' · ');
+  }
+
+  /** Whether the Canyon is drawn in its big-wave light, whatever the time of day chosen: with the switch, the row on, and on graphics that can (or on the Wave Lab's own water look). */
+  private bigWaveLight(waterLook = this.settings.value.graphics.waterLook): boolean {
+    const { graphics } = this.settings.value;
+    return waterMoodSwitch() === 'bold' && graphics.bigWaveLight && bigWaveLightFits({ ...graphics, waterLook });
   }
 
   private showPerfBadge(text: string): void {
@@ -541,7 +551,7 @@ export class App {
         paddleOut: () => void this.paddleOut(),
         walkBeach: () => void this.walkBeach(),
         back: () => this.back(),
-      }, card.root, (choice) => surfForecastText(choice, this.surfWords()), this.controllerStatus)];
+      }, card.root, (choice) => surfForecastText(choice, this.surfWords()), this.controllerStatus, { bigWaveLight: this.bigWaveLight() })];
     }
     if (id === 'multiplayer') {
       this.askWebGpu();
@@ -566,7 +576,7 @@ export class App {
     if (id === 'settings') {
       const screen = createSettingsScreen({
         store: this.settings,
-        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, frontPump: ['on', 'legs'].includes(devParam('frontPump')?.trim().toLowerCase() ?? ''), backFoot: backFootSwitch().backFoot !== undefined, slowBoard: slowBoardSwitch().slowBoard !== undefined }),
+        context: () => ({ devTools: DEV_TOOLS, detecting: this.detecting, steam: this.steam?.status ?? 'unsupported', padKind: this.controls.connectedPadKind ?? this.controls.lastPadKind, frontPump: ['on', 'legs'].includes(devParam('frontPump')?.trim().toLowerCase() ?? ''), backFoot: backFootSwitch().backFoot !== undefined, slowBoard: slowBoardSwitch().slowBoard !== undefined, bodyMoves: bodyMovesSwitch(window.location.search, DEV_TOOLS).bodyMoves !== undefined, bigWaveLight: waterMoodSwitch() === 'bold' }),
         onSteamConnect: () => void this.steam?.request(),
         ...(this.steam ? { external: (listener: () => void) => this.steam!.onChange(listener) } : {}),
         onBack: () => this.back(),
@@ -1218,7 +1228,7 @@ export class App {
     const refresh = () => this.labScreen?.update(this.labView());
     this.labScreen = createWaveLabScreen({
       settings: draft, running: this.labStore.value, devTools: DEV_TOOLS, touch: this.touchActive(), units: this.settings.value.gameplay.units,
-      scale: this.settings.value.gameplay.surfScale,
+      scale: this.settings.value.gameplay.surfScale, bigWaveLight: this.bigWaveLight('rich'),
     }, {
       change: (next) => {
         this.labDraft = next;

@@ -1423,6 +1423,8 @@ const REACH_ALONG = 0.3;
  * about 0.4 body weights, the E hand's stall).
  */
 const REACH_DIP = 0.03;
+/** A reaching hand this far over the water, m, is not at it (`AttachedRider.handTouch`, drawing only). */
+const HAND_TOUCH = 0.15;
 
 export interface AttachedRiderOptions {
   mass?: number;
@@ -2393,6 +2395,24 @@ export type RiderPhase = PosePhase | 'recover';
 /** Why a stand has no support: the contact strained lately, the board sank into the surface, the feet landed under water, or there was no water. */
 export type StandRefusal = 'strained' | 'sinking' | 'feet under water' | 'no water';
 
+/**
+ * A paddler's arms (`AttachedRider.paddleStroke`), for the drawing. An arm's cycle runs 0–1: at 0 its hand takes hold of the
+ * water, until `pull` it pulls, then it lets go, comes forward and reaches out for the next hold.
+ */
+export interface PaddleStroke {
+  /** An arm strokes: paddling, or one arm turning the board round. Lying still, ducking, climbing on or getting up: no. */
+  strokes: boolean;
+  /** Where each arm is in its cycle, 0–1. */
+  left: number;
+  right: number;
+  /** How long a whole cycle takes now, s, and the share of it an arm pulls. */
+  cycle: number;
+  pull: number;
+  /** How hard each arm pulls against an even stroke's 1; 0 for one that rests. */
+  leftEffort: number;
+  rightEffort: number;
+}
+
 /** The latest pop-up: how it ended, how long it took to stand, s, and its peak landing load, body weights, with the front foot's share then. */
 export interface PopUpReport {
   outcome: 'none' | 'rising' | 'stood';
@@ -2875,6 +2895,8 @@ export class AttachedRider {
   private legStiffness = LEG_STIFFNESS;
   /** Standing, the side the hand reaches for (+1 the board's +x side, −1 the other, 0 none), where it is, and the moment of its drag about the body's vertical this substep, N m. */
   private handSide = 0;
+  /** Standing, how far over the water the reaching hand is held, m (`handTouch`; drawing only). */
+  private handOver = 0;
   readonly handPoint = new Vector3();
   private handYaw = 0;
   private restRate = 0;
@@ -6255,6 +6277,19 @@ export class AttachedRider {
     return this.reactionState;
   }
 
+  /**
+   * How far a hand really is at the water or in the face, 0–1 (`side` 0 the left, 1 the right), for the drawing only
+   * (`RiderVisualState.touch`): the reaching hand (E's, or Compress's on the inside of a turn) by how near the water it is
+   * held (`HAND_TOUCH`), or the three flows' lead hand at the water on its own side. A hand at rest, however low, is 0.
+   */
+  handTouch(side: 0 | 1): number {
+    if (this.phase !== 'standing' || !this.attached) return 0;
+    const own = side === 0 ? 1 : -1;
+    const held = Math.sign(this.handSide) === own ? Math.max(0, 1 - this.handOver / HAND_TOUCH) : 0;
+    const lead = (side === 0) === (this.stance === 'regular');
+    return Math.max(held, this.flows && lead && Math.sign(this.reactionState.touchSide) === own ? Math.min(1, this.reactionState.touch) : 0);
+  }
+
   /** Step 3.6z: the head's look, −1 to 1 in the stick's signs, for the snapshot (the rig's `turnLead`); 0 off the switch. */
   get flowLook(): number {
     return this.flows ? this.reactionState.look : 0;
@@ -6980,8 +7015,10 @@ export class AttachedRider {
     // it touches the water rather than plunging.
     if (!this.hand) {
       hand.addScaledVector(this.scratch.set(0, 0, 1).applyQuaternion(board.orientation), this.handSide * this.stanceSign * REACH_ALONG);
-      hand.y = Math.max(hand.y, water.surfaceAt(hand.x, hand.z) + HAND_RADIUS - REACH_DIP);
-    }
+      const surface = water.surfaceAt(hand.x, hand.z) + HAND_RADIUS - REACH_DIP;
+      this.handOver = Math.max(0, hand.y - surface);
+      hand.y = Math.max(hand.y, surface);
+    } else this.handOver = 0;
     this.partWorld.copy(hand);
     this.partVelocity.copy(cross(this.angularVelocity, this.localScratch.subVectors(hand, this.position), this.scratch)).add(this.velocity);
     const moment = this.waterMoment.y;
@@ -7016,6 +7053,20 @@ export class AttachedRider {
     const steer = Math.max(-1, Math.min(1, this.steer + this.hold));
     const outside = side === 1 ? steer : -steer;
     return this.paddle ? 1 + STEER_STROKE * outside : Math.max(0, outside);
+  }
+
+  /** How long the rider has been in its phase, s. Read for the drawing. */
+  get inPhase(): number {
+    return this.phaseTime;
+  }
+
+  /** The arms' strokes now (`PaddleStroke`), for the drawing: read from the ride, never written. */
+  get paddleStroke(): PaddleStroke {
+    const strokes = this.attached && this.phase === 'prone' && !this.climbing && (this.paddle || this.sweeping) && this.duck.press <= DUCK_BUSY;
+    return {
+      strokes, left: this.armPhase(0), right: this.armPhase(1), cycle: this.strokeCycle, pull: this.pullShare,
+      leftEffort: strokes ? Math.max(0, this.strokeEffort(0)) : 0, rightEffort: strokes ? Math.max(0, this.strokeEffort(1)) : 0,
+    };
   }
 
   /** Paddling straight, the correction that brings the board back to its line; steering, a new line. */

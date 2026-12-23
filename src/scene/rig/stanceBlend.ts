@@ -38,8 +38,11 @@ export const RIG_SWITCHES: RigSwitches = {};
  *   the physical trunk, one angle read by both, and `poseHinge`'s `backForMass` never fires, which leaves exactly one
  *   mass-position correction and one owner of it. Without `?rider=new` there is no rotor to read, so the switch is
  *   not set and the drawing is unchanged.
+ * - `bodyMoves: 'clips'` (`?bodyMoves=clips`): standing, the player's own drawn upper body moves as the surfers in the
+ *   owner's clips do (docs/superpowers/specs/2026-12-23-human-movement-design.md): a resting hand never pulls the trunk
+ *   (`RiderVisualState.touch`). Drawn only; another player's surfer, whose buttons aren't on the wire, as before.
  */
-export interface RigSwitches { snapArms?: 'old'; turnTrunk?: 'lean' | 'into'; turnLead?: 'on'; cutbackHand?: 'back'; twistHips?: 'whole'; trunk?: 'mass' }
+export interface RigSwitches { bodyMoves?: 'clips'; snapArms?: 'old'; turnTrunk?: 'lean' | 'into'; turnLead?: 'on'; cutbackHand?: 'back'; twistHips?: 'whole'; trunk?: 'mass' }
 
 /** The turning body's switches from a page's address (`RIG_SWITCHES`); `enabled` false (the dev tools off), none. */
 export function turnBodySwitches(search: string, enabled = true): Pick<RigSwitches, 'turnTrunk' | 'turnLead' | 'cutbackHand'> {
@@ -52,6 +55,10 @@ export function turnBodySwitches(search: string, enabled = true): Pick<RigSwitch
     ...(all || is('turnLead', 'on') ? { turnLead: 'on' as const } : {}),
     ...(all || is('cutbackHand', 'back') ? { cutbackHand: 'back' as const } : {}),
   };
+}
+/** `?bodyMoves=clips` from a page's address (`RIG_SWITCHES.bodyMoves`); `enabled` false (the dev tools off), none. */
+export function bodyMovesSwitch(search: string, enabled = true): Pick<RigSwitches, 'bodyMoves'> {
+  return enabled && new URLSearchParams(search).get('bodyMoves')?.trim().toLowerCase() === 'clips' ? { bodyMoves: 'clips' } : {};
 }
 /** A turn this fast, rad/s, is a full one for the stance's shapes (Part B's leading arm). */
 export const TURN_FULL = 1.5;
