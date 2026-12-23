@@ -5,7 +5,7 @@
 **The law meant for the owner's game is `rise`: the legs go at half their pace while the stick is out, but only on their way up.** `turn` slows them both ways. It keeps about as many surfers up, but it is over the registered line in two of 21 rows, both with R2 pressed just after an early stick, and in both the slower way down is
 what goes wrong. That is why it isn't `turn`.
 
-**Still open with `rise`:** M4 and M3's Big seas, which can still fail it; then M7, the rest of M3, the Medium sea and the whole suite.
+**Still open with `rise`:** M7, the rest of M3 (the test wave and Medium), the Medium sea and the whole suite.
 
 ## `rise`: the answer in five lines
 
@@ -26,7 +26,10 @@ what goes wrong. That is why it isn't `turn`.
 | M5 | No median of way or nose under −0.5° | **Met on seas 1 to 3; missed by 0.1° in one row on sea 13** | That row: nose −0.6° at 0.5 s after the stick (12 pairs), then +2.7° at 1.0 s (3 pairs); R2 let go at 0.4 s |
 | | No median speed more than 0.1 m/s lower | **Missed in one row of 21 on seas 1 to 3, in five on sea 13** | −0.13 at 1 s after the stick in the same kind of row (12 pairs); the five pump rows −0.12 to −0.35 at 2 s and −0.10 at most at 3 s (3 pairs each). Over all rows 0.00 on both |
 | The window | No quick way up that today's game doesn't start | **Met** | None new in 84 let-gos 0.6 s after the stick. Ten that had it no longer do |
-| M3, M4, M7, M8 | | Open | `tsc` clean; `turnLegs` 20 of 20. The other touched suites have not run since `rise` was added |
+| M3, the Big seas | No group with more balance falls; no ride that lasted its 5 s falls | **Met, and it says little** | 135 of 135 rides that stood are equal in every field, Crouch and Compress too: in the report's rides no leg comes up while the stick is out |
+| M4 | A second turn at 3.5 s: no row with more than one ride in 30 more down at 7 s | **Met, without a gain** | 108 -> 110 of 150; at 5 s 45 -> 45. Below |
+| | Straight on: every field equal | **Met** | 45 of 45 rides that stood: the pump over Crouch at once and over 0.2 s, and out of standing tall; 16,721 rows |
+| M7, the rest of M3, M8 | | Open | `tsc` clean; `turnLegs` 20 of 20. The other touched suites have not run since `rise` was added |
 
 *The check that these are the same seas: 60 rides that stood, of the two older arms, ridden again and equal in every field.*
 
@@ -92,6 +95,24 @@ The change since the stick went out, `rise` less today, the middle of the pairs 
 | All 21 rows | 0.0° / 0.0° / 0.0° | 533, 441, 386 | 0.0° / 0.0° / 0.0° | 136, 95, 94 | 0.00 |
 
 **Later in the ride** the pump with the stick at 1.0 s is still ahead: +2.1° at 4 s after the stand and +1.3° at 5 s, on sea 13 +3.2° and +1.6°.
+
+## `rise`: a second turn (M4)
+
+L2 from 0.2 s; the stick from 1.0 to 1.7 s and from 3.5 to 4.7 s to the other side. Three Big seas, 30 rides a row. The turn is measured from 3.5 s.
+
+| R2 | down by 5 s | down by 7 s | lost / saved at 7 s | nose 1.0 / 1.5 / 2.0 s after the second stick | speed 1 / 2 / 3 s after |
+| --- | --- | --- | --- | --- | --- |
+| The owner's pump, from 0.3 s | 10 -> 9 | 24 -> 24 | 0 / 0 | +1.5° / +1.2° / +0.6° | −0.09 / +0.07 / +0.22 m/s |
+| Let go with the second stick | 8 -> 9 | 20 -> 20 | 2 / 2 | +4.1° / +2.9° / +4.0° | +0.31 / +0.09 / +0.24 |
+| Let go 0.3 s after it | 9 -> 9 | 21 -> 22 | 2 / 1 | +1.9° / +1.8° / +2.5° | −0.01 / −0.04 / −0.03 |
+| Let go 0.2 s after it for 0.3 s | 9 -> 9 | 21 -> 22 | 2 / 1 | +2.5° / +2.2° / +2.7° | −0.07 / −0.15 / −0.06 |
+| Pressed with it | 9 -> 9 | 22 -> 22 | 0 / 0 | 0.0° | 0.00 |
+| all | 45 -> 45 | 108 -> 110 | 6 / 4 | +1.8° / +1.4° / +1.7° (114, 104, 96 pairs) | 0.00 |
+
+- **The second turn goes further round, and as many surfers fall.** On the bench `turn` had a gain here; with `rise` on these seas there is none.
+- **The falls that move at 7 s come after the turn, on boards that have lost the wave.** In the three I opened the board goes 2 to 3 m/s through the water from 6.2 s on, with the stick back for 1.5 s and the legs settled. They are on sea 2 waves 6, 10 and 15 and on sea 3 wave 3, and on sea 2 wave 10 and sea 3 wave 3 some rides are lost and some saved. I read them as chance on a slow board.
+- **One regression by the rule in 150 pairs, five the other way.** Sea 1 wave 6 right, let go with the stick: 5.02 -> 4.92 s, the same fall 0.1 s sooner, 3° to 9° further over on a board that slows to 2.5 m/s.
+- **The pulse** let go inside the second turn: up 5.9 cm in place of 9.1, down 6.0 in place of 9.3. With the stick in the middle 9.1 and 9.3 in both.
 
 ## `rise`: the window of the quick way up
 
