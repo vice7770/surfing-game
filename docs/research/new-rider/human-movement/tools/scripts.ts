@@ -37,6 +37,11 @@ export const SCRIPTS: readonly Script[] = [
   { name: 'crouch-up', input: (t) => (between(t, 1.5, 2.6) || between(t, 3.4, 4.3) ? { crouch: 1 } : {}), moves: [] },
   { name: 'half-right', input: (t) => ({ ...(t >= 0.8 ? { compress: 1 } : {}), ...(between(t, 1.5, 2.5) ? { steer: -0.5 } : {}) }), moves: [] },
   { name: 'quick-change', input: (t) => ({ ...(between(t, 1.5, 1.72) || t >= 2 ? { compress: 1 } : {}), ...(between(t, 1.6, 1.85) ? { steer: -1 } : between(t, 1.85, 2.4) ? { steer: 1 } : {}) }), moves: [] },
+  ...(['left', 'right'] as const).map((way) => ({
+    name: `crouch-turn-${way}`,
+    input: (t: number) => ({ ...(between(t, 0.8, 2.5) ? { crouch: 1 } : {}), ...(between(t, 1.5, 2.5) ? { steer: way === 'left' ? 1 : -1 } : {}) }),
+    moves: [],
+  })),
   // The twins: the same rider as another to the bit until its button, then the button isn't touched (`analyse.mjs`).
   { name: 'crouch-on', input: (t) => (t >= 1.5 ? { crouch: 1 } : {}), moves: [] },
   { name: 'compress-on', input: (t) => (t >= 1.5 ? { compress: 1 } : {}), moves: [] },

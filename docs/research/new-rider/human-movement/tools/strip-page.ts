@@ -2,25 +2,33 @@
  * The page that draws strips and films: the game's own skinned surfer and board, posed from a recorded ride (`record-rides.ts`) as the
  * page poses them, on a plain ground. Bundled into one file with the ride and the model inside (`make-strips.mjs`), so it needs no server.
  * `window.strip(spec)` draws one row of moments and returns a picture; with `rows`, one row for each, each with its own `body` (`'clips'`
- * for `?bodyMoves=clips`) and name: the same ride at the same moments. `window.film(film)` the same side by side, moving, as an mp4.
+ * for `?bodyMoves=clips`) and name: the same ride at the same moments; a row with `pose` shows a traced clip (`poses/<pose>.json`) at its own
+ * `times` instead. `hands` puts a row of close-ups under each, the front hand and the rear one alone, large. `window.film(film)` the same side by side, moving, as an mp4.
  */
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
-import { AmbientLight, Color, DirectionalLight, HemisphereLight, Mesh, MeshStandardMaterial, NeutralToneMapping, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, Vector3, WebGLRenderer } from 'three';
+import { AmbientLight, Color, DirectionalLight, HemisphereLight, Mesh, MeshStandardMaterial, NeutralToneMapping, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, Vector3, WebGLRenderer, BufferAttribute, type Bone, type SkinnedMesh } from 'three';
 import { buildBoardShape } from '../../../../../src/physics/boardShape';
 import { createBoardMesh } from '../../../../../src/scene/BoardMesh';
 import { SkinnedSurfer } from '../../../../../src/scene/character/SkinnedSurfer';
+import { BONES } from '../../../../../src/scene/rig/humanoidBones';
 import { RiderMotion } from '../../../../../src/scene/rig/riderMotion';
 import { createRiderVisualState } from '../../../../../src/scene/rig/riderVisualState';
 import { between, play, setRise, setSwitches } from './play';
 
-interface View { script: string; wave: number; width: number; height: number; distance: number; side: number; look?: number; fov?: number; body?: string; rows?: { name: string; body?: string }[] }
-/** `from` and `step` s after the stand, or `times`; `side`: the camera's bearing off the board's nose at the first moment, degrees (90 its left). */
-interface Spec extends View { times?: number[]; from: number; step: number; count: number }
+interface View { script: string; wave: number; width: number; height: number; distance: number; side: number; look?: number; fov?: number; body?: string; rows?: Row[]; pose?: string; round?: boolean }
+interface Row { name: string; body?: string; pose?: string; times?: number[] }
+/** `from` and `step` s after the stand, or `times`; `side`: the camera's bearing off the board's nose at the first moment, degrees (90 its left); `round`: it goes round with the board. */
+interface Spec extends View { times?: number[]; hands?: boolean; from: number; step: number; count: number }
 /** `speed` 1 or slower; `title` under the pictures. */
 interface Part extends View { from: number; to: number; speed?: number; title: string }
 interface Film { width: number; height: number; parts: Part[]; bitrate?: number }
 const data = (globalThis as any).RIDES;
+const poses = (globalThis as any).POSES ?? {};
 const FPS = 30;
+/** What a close-up of a hand is wide, m. */
+const HAND = 0.27;
+/** An arm more along the camera's line than this (a cosine) is seen from further round. */
+const ENDWAYS = 0.55;
 const INK = '#12313d';
 const UP = new Vector3(0, 1, 0);
 
@@ -36,13 +44,17 @@ class Stage {
   // The sea about the board as the ride had it (5 m across), a plain matt surface.
   private readonly patch = new Mesh(new PlaneGeometry(5, 5, 10, 10).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: '#5f8f9c', roughness: 0.75, transparent: true, opacity: 0.85 }));
   private readonly ride: any;
-  private at: number;
+  private readonly bones = new Map<string, Bone>();
+  private at = 0;
   private bearing?: Vector3;
 
   private constructor(private readonly view: View, private readonly surfer: SkinnedSurfer, private readonly tick: number) {
     const { renderer, scene, sun, patch } = this;
-    this.ride = data.rides.find((r: any) => r.script === view.script && r.wave === view.wave);
-    this.at = this.ride.frames[0].t - this.ride.stand;
+    if (!view.pose) {
+      this.ride = data.rides.find((r: any) => r.script === view.script && r.wave === view.wave);
+      this.at = this.ride.frames[0].t - this.ride.stand;
+    }
+    surfer.group.traverse((o) => { if ((o as Bone).isBone) this.bones.set(o.name, o as Bone); });
     renderer.toneMapping = NeutralToneMapping;
     renderer.setPixelRatio(1);
     renderer.setSize(view.width, view.height, false);
@@ -61,6 +73,7 @@ class Stage {
 
   /** Plays the ride on to `t` s after the stand and draws it. */
   draw(t: number): HTMLCanvasElement {
+    if (this.view.pose) return this.drawPose(t);
     const { ride, state, camera, sun, patch, board } = this;
     setSwitches(this.view.body);
     let f = between(ride.frames, this.at + ride.stand);
@@ -79,10 +92,42 @@ class Stage {
       patch.geometry.computeVertexNormals();
       patch.visible = true;
     }
-    const at = board.position.fromArray(f.board, 0);
+    board.position.fromArray(f.board, 0);
     board.quaternion.fromArray(f.board, 3);
+    return this.look();
+  }
+
+  /** A traced clip's picture nearest to `t`: its bones on our surfer, the nose along z. */
+  private drawPose(t: number): HTMLCanvasElement {
+    const clip = poses[this.view.pose!];
+    const near = clip.pictures.reduce((a: any, b: any) => (Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a));
+    this.surfer.group.traverse((o) => { if (/^LOD/.test(o.name)) o.visible = o.name === 'LOD0'; });
+    clip.bones.forEach((name: string, i: number) => this.bone(name).quaternion.fromArray(near.turns[i]));
+    this.bones.get(BONES.hips)!.position.fromArray(near.hips);
+    this.board.position.set(0, 0, 0);
+    this.board.quaternion.fromArray(near.board);
+    this.surfer.group.updateMatrixWorld(true);
+    this.bearing ??= new Vector3(0, 0, 1).applyAxisAngle(UP, (this.view.side * Math.PI) / 180);
+    return this.look();
+  }
+
+  /** A bone by the end of its name (the poses leave the model's prefix out). */
+  private bone(name: string): Bone {
+    return [...this.bones].find(([full]) => full.endsWith(name))![1];
+  }
+
+  /** The camera on the whole body. */
+  private look(): HTMLCanvasElement {
+    const { camera, sun, board } = this;
+    const at = board.position;
+    this.renderer.setSize(this.view.width, this.view.height, false);
+    if (this.view.round && !this.view.pose) this.bearing = undefined;
     this.bearing ??= new Vector3(0, 0, 1).applyQuaternion(board.quaternion).setY(0).normalize().applyAxisAngle(UP, (this.view.side * Math.PI) / 180);
     const middle = at.clone().add(new Vector3(0, this.view.look ?? 0.8, 0));
+    camera.fov = this.view.fov ?? 24;
+    camera.aspect = this.view.width / this.view.height;
+    camera.near = 0.05;
+    camera.updateProjectionMatrix();
     camera.position.copy(middle).addScaledVector(this.bearing, this.view.distance).add(new Vector3(0, this.view.distance * 0.12, 0));
     camera.lookAt(middle);
     sun.position.copy(middle).addScaledVector(this.bearing, 4).add(new Vector3(2, 6, 1));
@@ -92,8 +137,73 @@ class Stage {
     return this.renderer.domElement;
   }
 
+  /** The same moment from the same side, one hand and its forearm alone, large; an arm pointing at the camera is seen from further round. */
+  hand(side: 'left' | 'right'): HTMLCanvasElement {
+    const { camera, renderer, surfer, board, patch } = this;
+    const size = this.view.width / 2;
+    const at = (name: string) => this.bones.get(name)!.getWorldPosition(new Vector3());
+    const wrist = at(BONES.hand[side]);
+    const forearm = wrist.clone().sub(at(BONES.foreArm[side])).normalize();
+    const middle = at(BONES.fingers[side][2][0]).lerp(wrist, 0.5);
+    const from = camera.position.clone().sub(middle).normalize();
+    const along = from.dot(forearm);
+    if (Math.abs(along) > ENDWAYS) {
+      const across = from.clone().addScaledVector(forearm, -along);
+      if (across.lengthSq() < 1e-4) across.crossVectors(UP, forearm);
+      from.copy(across.normalize()).multiplyScalar(Math.sqrt(1 - ENDWAYS ** 2)).addScaledVector(forearm, Math.sign(along) * ENDWAYS);
+    }
+    const back = camera.position.clone();
+    const turned = camera.quaternion.clone();
+    camera.position.copy(middle).addScaledVector(from, 3);
+    camera.lookAt(middle);
+    camera.fov = (2 * Math.atan(HAND / 2 / 3) * 180) / Math.PI;
+    camera.aspect = 1;
+    camera.updateProjectionMatrix();
+    renderer.setSize(size, size, false);
+    const seen = [board, patch].map((o) => o.visible);
+    board.visible = patch.visible = false;
+    const whole: [SkinnedMesh, BufferAttribute | null][] = [];
+    surfer.group.traverse((o) => {
+      const mesh = o as SkinnedMesh;
+      if (!mesh.isSkinnedMesh || !mesh.visible) return;
+      whole.push([mesh, mesh.geometry.index]);
+      mesh.geometry.setIndex(this.armOnly(mesh, side));
+    });
+    renderer.render(this.scene, camera);
+    for (const [mesh, index] of whole) mesh.geometry.setIndex(index);
+    [board.visible, patch.visible] = seen;
+    camera.position.copy(back);
+    camera.quaternion.copy(turned);
+    return renderer.domElement;
+  }
+
+  private readonly arms = new Map<string, BufferAttribute>();
+  /** The triangles of a mesh that hang on one forearm, hand and fingers. */
+  private armOnly(mesh: SkinnedMesh, side: 'left' | 'right'): BufferAttribute {
+    const key = `${mesh.uuid} ${side}`;
+    let own = this.arms.get(key);
+    if (own) return own;
+    const { index, attributes: { skinIndex, skinWeight, position } } = mesh.geometry;
+    const part = mesh.skeleton.bones.map((bone) => bone.name === BONES.foreArm[side] || bone.name.startsWith(BONES.hand[side]));
+    const on = (v: number) => {
+      let share = 0;
+      for (let k = 0; k < 4; k += 1) if (part[skinIndex.getComponent(v, k)]) share += skinWeight.getComponent(v, k);
+      return share > 0.5;
+    };
+    const kept: number[] = [];
+    const count = index ? index.count : position.count;
+    for (let i = 0; i < count; i += 3) {
+      const three = [0, 1, 2].map((k) => (index ? index.getX(i + k) : i + k));
+      if (three.every(on)) kept.push(...three);
+    }
+    own = new BufferAttribute(new Uint32Array(kept), 1);
+    this.arms.set(key, own);
+    return own;
+  }
+
   /** What the player holds at `t`, in words. */
   held(t: number): string {
+    if (this.view.pose) return '';
     const { input } = between(this.ride.frames, t + this.ride.stand);
     const stick = input.steer ? `stick ${input.steer > 0 ? 'left' : 'right'}` : '';
     return [input.crouch ? 'L2' : '', input.compress ? 'R2' : '', input.snap ? 'Snap' : '', stick].filter(Boolean).join(' + ') || 'nothing held';
@@ -105,26 +215,42 @@ class Stage {
   }
 }
 
-const rowsOf = (view: View) => view.rows ?? [{ name: '', body: view.body }];
+const rowsOf = (view: View): Row[] => view.rows ?? [{ name: '', body: view.body }];
 function write(ink: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, weight = 500): void {
   ink.font = `${weight} ${size}px system-ui, sans-serif`;
+  // On a light ground of its own: a black sleeve or fin may lie under it.
+  ink.fillStyle = 'rgba(203, 211, 216, 0.85)';
+  ink.fillRect(x - 3, y - size, ink.measureText(text).width + 6, size + 5);
   ink.fillStyle = INK;
   ink.fillText(text, x, y);
 }
 
 (globalThis as any).strip = async (spec: Spec): Promise<string> => {
   const rows = rowsOf(spec);
+  const close = spec.hands ? spec.width / 2 : 0;
+  const tall = spec.height + close;
   const sheet = document.createElement('canvas');
   sheet.width = spec.width * spec.count;
-  sheet.height = spec.height * rows.length;
+  sheet.height = tall * rows.length;
   const ink = sheet.getContext('2d')!;
-  for (const [i, { name, body }] of rows.entries()) {
-    const stage = await Stage.make({ ...spec, body });
+  for (const [i, { name, body, pose, times }] of rows.entries()) {
+    const stage = await Stage.make({ ...spec, body, pose });
     for (let shot = 0; shot < spec.count; shot += 1) {
-      const t = spec.times?.[shot] ?? spec.from + shot * spec.step;
-      ink.drawImage(stage.draw(t), shot * spec.width, i * spec.height);
-      if (shot === 0) write(ink, name, 8, i * spec.height + 22, 17, 600);
-      if (rows.length > 1 && i === rows.length - 1) write(ink, `${t.toFixed(2)} s, ${stage.held(t)}`, shot * spec.width + 8, sheet.height - 8, 13);
+      const t = (times ?? spec.times)?.[shot] ?? spec.from + shot * spec.step;
+      const left = shot * spec.width;
+      ink.drawImage(stage.draw(t), left, i * tall);
+      if (close) {
+        // Regular: the left foot in front (every ride here, and the clips turned over to it).
+        ink.drawImage(stage.hand('left'), left, i * tall + spec.height);
+        ink.drawImage(stage.hand('right'), left + close, i * tall + spec.height);
+        ink.fillStyle = '#ffffff';
+        ink.fillRect(left, i * tall + spec.height, spec.width, 1);
+        ink.fillRect(left + spec.width - 1, i * tall, 1, tall);
+        write(ink, 'front hand', left + 6, i * tall + spec.height + 16, 13);
+        write(ink, 'rear hand', left + close + 6, i * tall + spec.height + 16, 13);
+      }
+      if (shot === 0) write(ink, name, 8, i * tall + 22, 17, 600);
+      if (rows.length > 1) write(ink, `${t.toFixed(2)} s${pose ? ' of the clip' : `, ${stage.held(t)}`}`, left + 8, i * tall + spec.height - 8, 13);
     }
     stage.dispose();
   }

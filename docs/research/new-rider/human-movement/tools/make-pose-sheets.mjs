@@ -1,6 +1,6 @@
 // Draws sheets of fitted clips (`pose-fit.ts`) in one headless Chrome of its own, from one file (no server), and stops it again.
 //   ./node_modules/.bin/rolldown docs/research/new-rider/human-movement/tools/pose-sheet-page.ts -o dist/scripts/pose-sheet-page.js --format iife --platform browser
-//   IN=<fit.json> SPECS=<specs.json> OUT=<folder> node docs/research/new-rider/human-movement/tools/make-pose-sheets.mjs
+//   IN=<fit.json>[,<another>] SPECS=<specs.json> OUT=<folder> node docs/research/new-rider/human-movement/tools/make-pose-sheets.mjs
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -17,8 +17,8 @@ const weave = readFileSync('src/scene/character/stretch-fabric.webp').toString('
 const script = readFileSync('dist/scripts/pose-sheet-page.js', 'utf8').replace(/new URL\("\.\/stretch-fabric\.webp", [^)]*\)\.href/, () => `"data:image/webp;base64,${weave}"`);
 const safe = (s) => s.replaceAll('</script', '<\\/script');
 const specs = JSON.parse(readFileSync(SPECS, 'utf8'));
-const data = JSON.parse(readFileSync(IN, 'utf8'));
-writeFileSync(join(profile, 'page.html'), `<!doctype html><meta charset="utf-8"><script>window.FIT=${JSON.stringify(data)};window.MODEL="data:model/gltf-binary;base64,${model}"</script><script>${safe(script)}</script>`);
+const data = IN.split(',').map((f) => JSON.parse(readFileSync(f, 'utf8')));
+writeFileSync(join(profile, 'page.html'), `<!doctype html><meta charset="utf-8"><script>window.FITS=${JSON.stringify(data)};window.MODEL="data:model/gltf-binary;base64,${model}"</script><script>${safe(script)}</script>`);
 const chrome = spawn(process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [
   `--remote-debugging-port=${port}`, `--user-data-dir=${join(profile, 'chrome')}`, '--headless=new', '--no-first-run', '--no-default-browser-check',
   '--disable-extensions', '--mute-audio', '--use-angle=metal', '--ignore-gpu-blocklist', 'about:blank'], { stdio: 'ignore' });
@@ -54,5 +54,5 @@ try {
 } finally {
   chrome.kill();
   await sleep(500);
-  rmSync(profile, { recursive: true, force: true });
+  rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 }

@@ -1,74 +1,95 @@
 # Poses: the surfers of the owner's clips, as poses of our own surfer
 
-23 December 2026. Claude (Opus 5.6). Clips 43 and 42 so far; 35, 40, 39, 49 and 41 follow. Seconds are the clip's own.
+23 December 2026. Claude (Opus 5.6). Ten movements of eight clips, and what can be read of standing up (45).
 
-**What is here.** One table a movement (`<movement>-clip<n>.json`): at every picture the measures of the design, how far off each can be, how sure each part is, and the turn of every bone. One sheet a movement (`.jpg`): the clip's surfer as a stick figure, and ours in the same pose. All are regular; clip 43's surfer is goofy and is mirrored.
+**Files.** `<movement>-clip<n>.json`: at every picture the measures of the design, how far off each can be, how sure each part is (2, 1, or 0: a guess), and the turn of every bone. The `.jpg` beside it: the clip's surfer as a stick figure over ours in the same pose. All are regular (43 is goofy, mirrored). Seconds are the clip's; the Snap's video is slowed and stopped, so there one picture is taken as 1/30 s (inferred).
 
-**How it was made.** People put points on the joints (about every 0.07 s). A solver (`tools/pose-solve.ts`) looks for the poses of our skeleton, on our board, that explain all points of a window at once. It keeps the feet on the deck, the joints in their limits, no part through another, and the movement smooth.
+**How.** People put points on the joints. `tools/pose-solve.ts` looks for the poses of our skeleton on our board that explain all points of a window at once: feet on the deck, joints in their limits, no part through another, smooth.
+
+## Key poses
+
+"Out": how far the hips sit outside the heels' rail, level with the water (minus: inside). Places are % of body height from the middle of the feet. Joints: 180 is straight. "Turned": 0 faces the nose, 90 the toes' rail. Roll: + toward the toes. `?`: a guess.
+
+| Clip | Second | Hips height / out | Knees front / rear | Trunk from upright, toward | Turned: chest / head | Hand height front / rear | Board roll |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 43 | 3.62 tall | 43 / -17 | 116 / 118 | 26 toes | 56 / -1 | 49 / 61 | 13 |
+| 43 | 4.28 low | 28 / -10 | 68 / 53 | 58 toes+nose | 98 / 26 | 12 / 30 | 12 |
+| 43 | 5.15 lowest | 16 / 10 | 57? / 59 | 35 toes+nose | 92 / 35 | 8 / 21? | -28 |
+| 42 | 13.85 tall | 40 / -9 | 120 / 104 | 35 toes+nose | 33 / 34 | 40 / 42 | 1 |
+| 42 | 14.52 deepest | 30 / -19 | 62? / 89? | 87 toes+nose | - / 19 | 19? / 12? | 48 |
+| 42 | 14.92 coming out | 40 / -6 | 131 / 91? | 52 toes+nose | 12 / -15 | 42 / 36 | 20 |
+| 35 | 68.67 just standing | 32 / 8 | 106 / 88 | 32 toes+nose | 76 / 53? | 31 / 38? | -6? |
+| 35 | 69.40 low | 21 / 1 | 48 / 81 | 45 toes+nose | 79 / 43 | 9 / 22? | -4 |
+| 35 | 70.30 low | 32 / 11 | 133 / 92 | 35 toes | 53 / 67 | 33 / 28 | -12 |
+| 35 | 70.70 deepest | 38 / -22 | 126 / 97 | 60 toes | 37 / 53 | 47 / 28 | 36 |
+| 39 | 300.57 deepest | 39 / -22 | 99 / 118 | 61 toes+tail | 66 / 61 | 36 / 69 | 42 |
+| 39 | 301.11 nose at the lip | 11 / 12 | 70 / 74 | 11 toes | 15 / -4 | 16 / 35 | -15 |
+| 39 | 301.31 round | 15 / 14 | 74? / 84 | 20 toes | 40 / 9 | 50 / 44 | -18 |
+| 40 | 253.56 deepest | 29 / 23 | 143 / 121 | 19 toes | 19 / 43 | 65 / 53 | -22 |
+| 40 | 253.81 board round | 39 / -1 | 106 / 112 | 39 toes | 89 / 89 | 52? / 45? | 8? |
+| 40 | 254.06 thrown back | 43 / -24 | 119 / 133 | 47 toes+nose | 130 / 75 | 40 / 69 | 38 |
+| 40 | 259.57 deepest | 12 / 37 | 149 / 123? | 21 heels+nose | 66 / 30? | 6? / 53 | -58? |
+| 40 | 259.82 round | 11 / 34 | 127 / 112 | 30 heels+nose | 43 / -14 | 3 / 50 | -57? |
+| 40 | 260.32 falling | 26 / 1 | 65 / 79 | 49 toes+nose | 75 / 85? | 26 / 28 | 0? |
+| 38 | 25.34 low | 5 / 35 | 158 / 98 | 14 heels | 49 / 10 | 0 / 60 | -61? |
+| 38 | 25.48 deepest | 4 / 40 | 151 / 114 | 27 heels | 42 / 5 | -5 / 54 | -70? |
+| 38 | 25.74 coming up | 20 / 32 | 140? / 136 | 45 heels+nose | 37 / 16 | 6 / 66 | -54 |
+| 41 | 16.77 deepest | 1 / 42 | 153? / 120? | 12 heels | 82 / 54 | 19 / 15 | -75? |
+| 41 | 17.10 round | 8 / 39 | 153? / 125 | 15 heels | 54 / 43 | 16 / 15? | -61? |
+| 49 | 0.00 nose at the lip | 13 / 25 | 170? / 173? | 9 - | 42 / 6 | 30 / 45 | -26 |
+| 49 | 0.13 lowest | 8 / 29 | 118 / 102? | 10 - | 51 / 18 | 16 / 46 | -46 |
+| 49 | 0.60 landing | 38 / 1 | 115? / 100? | 36 toes+nose | 52 / 33 | 34 / 37? | 3 |
+
+## Turns toward the heels (40 at 253 s quick, 40 at 259 s lost, 38 deep, 41 nearly sitting; 49 the Snap)
+
+- **The hips go out and down, the trunk stays up:** hips 23 to 42 % outside the rail, trunk 12 to 27 degrees toward the heels (in the quick one 19 toward the toes).
+- **The front leg is the long one:** 143 to 153 degrees, the rear one 114 to 123.
+- **Hands.** 38 and 40 (259 s): front one down to the water, rear one over the head. 41: both low and wide. 40 (253 s): both at chest height.
+- **Who turns first** (half-way times). 40: the chest before the board, by 0.18 s in and 0.20 s back (253 s), 0.1 s (259 s). 38: the head by 0.15 s, the chest with the board. 41 and the Snap: the board 0.15 s before the chest.
+- **How 40 loses it:** the head turns back from 260.03 s, the chest from 260.2 s, and the board turns on. The trunk falls from 22 to 58 degrees in the last 0.2 s.
+
+## Turns toward the toes (42, 35, 39 at 300 s; 39 at 301 s is the top turn)
+
+- **Lean and hips don't decide the rear arm.** 35 hangs it to the water (28 %), 39 throws it up (69 %), with the same trunk (60, 61 degrees) and hips (38, 39 %). The chest differs: 37 degrees from the nose in 35, 66 in 39. One clip each: a hint, no rule.
+- 42 folds deepest; its hips and front knee are half way down 0.1 s before the board's roll.
+
+## Down and up (43, 35 at 68 s)
+
+- First down: knees, hips and front hand together (half way at 0.20 to 0.28 s, done at 0.5 s); the trunk's fold and the chest's turn end 0.1 s later. Up: all together, in 0.2 s. Second down: a squat, the trunk folds no further.
+- Tall is never straight: knees 104 to 134 degrees.
+- A smooth fit blurs a start: take starts from TIMING.md, sizes and half-ways from here.
+
+## Hands
+
+`hands-<movement>-clip<n>.json`, `hands.jpg` (pale: the wrist is a guess; black mark: the palm's way). In each table the hand against its forearm: `twist` (0 thumb up, + palm down), `bend` (+ toward the palm), `side` (+ toward the thumb), and new `turns` for the forearm and hand bones, better than the movement's own.
+
+- **Seen:** where wrist and finger tips are, so the hand's direction in the picture. Forearm and hand are 11 to 12 degrees apart there in the middle, under 28 (front) and 35 (rear) in 9 of 10 (316 hands).
+- **Not seen: the twist.** Every twist from -80 to 80 fits the marks as well, in all but one of the 363 hands marked. In the first tables it is the solver's rule (thumb up), and the side turn too. Here it follows the palm, which I read by eye in 68 pictures (one reading, not blind), and is `sure` 1 only near those, 0 elsewhere, never 2.
+- **The bend** is half seen: 2 in 125 of 484 hands, 1 in 260. It is pulled toward 0, so a large one comes out too small. Between -13 and 7 in 8 of 10; the hand flat on the board (43 from 5.0 s) is bent 42 back.
+- With a straight arm the shoulder turns the palm as easily: the twist holds both.
+- **Made-up hands found again** (10 clips): bend half within 9 degrees, 9 in 10 within 21; twist near a palm read 17 and 49, elsewhere 22 and 58.
+- **The hand's lag can't be told.** 14 swings of 40 degrees or more: the hand's half-way time is 0.12 s before to 0.08 s after the forearm's, middle 0.02 s after, each about 0.07 s uncertain; pictures are 0.03 to 0.08 s apart. The hand turns with the forearm: no lag of 0.1 s or more is the rule.
+- **Fingers** (by eye): together and a little curled while the hand hangs, spread when it reaches or takes weight. Our figure's are always spread.
+
+## Standing up (45): no pose
+
+The hips, front knee and rear foot are never in the picture. From the points (25 pictures): the rear hand stays down throughout, the front one at least to 16.6 s. The rear forearm goes from leaning 27 degrees back (15.50 s) to 6 forward (16.50 s): shoulders over the hands first. The front foot comes through from about 16.46 to 16.65 s, at the end of the push.
 
 ## How good
 
-| Test | Result |
-| --- | --- |
-| A known pose back: the clip's own poses with 1.5 % error put on the points and the same points hidden (4 rounds each, 29 and 30 pictures) | angles: half within 3 degrees, 9 in 10 within 8 to 10; places: half within 1.4 to 2.2 % of body height |
-| The same with three of today's drawn rides (90 pictures), whose trunk bends sideways as no person's does | half within 4 to 8 degrees, 9 in 10 within 19 to 25 |
-| Clip 43 against the first two readers, who measured other marks: hips, trunk, head, front hand | same curve, match 0.91 to 0.98 (1 is perfect) |
+| Test | Half within | 9 in 10 within |
+| --- | --- | --- |
+| The clips' own poses, 1.5 % error put on the points (10 windows, 4 rounds each) | 2 to 4 degrees | 7 to 14 |
+| Five of today's drawn rides (150 pictures), whose trunk bends as no person's does | 5 to 11 degrees | 20 to 30 |
+
+Clip 43 also follows the first two readers' curves (hips, trunk, head, front hand: match 0.91 to 0.98). The first test can't show a fault in the solver's own rules; in the second the head's turn was off by 35 degrees in the middle.
 
 **What one view can't tell**
-- **Clip 43 is seen from behind, so how far the trunk leans over the toes is not measured by the points.** Without the two aids below they gave a trunk leaning up to 23 degrees back. The forward lean rests on the pictures (the back is seen from above) and on a rule: hips fold as knees bend. The errors in the table hold only for that choice. Its lean toward the nose is measured.
-- **Clip 43's board heading** (toward or away from the lens) fits both ways. Taken: away going up the face, toward the lens going down.
-- **Clip 42, 14.4 to 14.85 s:** board and spray hide the legs. Those legs are a bridge from both sides. After 15.05 the hips are guessed too low.
-- **A flat trunk has no turn.** Above about 70 degrees from upright, use "trunk from upright"; "chest from nose" and "trunk to nose" jump there.
-- Fingers, palms and a bent wrist are not measured.
-
-## Clip 43: down, up, down
-
-"Hand height" is in % of body height over the feet.
-
-| Time, s | Hips height, % | Knees front / rear | Trunk from upright | Trunk to nose / to toes | Chest from nose | Hand height front / rear |
-| --- | --- | --- | --- | --- | --- | --- |
-| 3.62 tall | 43 | 116 / 118 | 26 | 3 / 26 | 56 | 49 / 61 |
-| 4.02 going down | 32 | 79 / 74 | 44 | 33 / 36 | 73 | 22 / 38 |
-| 4.28 low | 28 | 68 / 52 | 58 | 40 / 53 | 98 | 12 / 30 |
-| 4.62 tall again | 44 | 134 / 124 | 43 | 23 / 40 | 74 | 37 / 48 |
-| 5.15 lowest | 16 | 57 / 59 | 34 | 27 / 24 | 92 | 8 / 21 |
-| 5.28 rear arm out | 14 | 55 / 64 | 36 | 28 / 27 | 102 | 6 / 35 |
-
-Seconds at 10 / 50 / 90 % of the way:
-
-| Part | Down 1 (from 3.61) | Up (from 4.21) | Down 2 (from 4.61) |
-| --- | --- | --- | --- |
-| Hips | .07 / .28 / .49 | .14 / .25 / .35 | .15 / .30 / .49 |
-| Front knee | .04 / .20 / .50 | .15 / .27 / .37 | .09 / .21 / .34 |
-| Trunk from upright | .07 / .35 / .60 | .18 / .29 / .39 | hardly moves |
-| Chest turns (to the toes going down) | .24 / .43 / .62 | .18 / .29 / .42 | .23 / .39 / .64 |
-| Front hand height | .06 / .25 / .53 | .15 / .26 / .36 | .13 / .29 / .49 |
-| Rear hand out behind | - | - | .48 / .57 / .65 |
-
-- **Going down is two things.** Knees, hips and front hand go together. The trunk's fold and the chest's turn end 0.1 s later.
-- **Coming up everything goes together** in about 0.2 s, and never to straight legs: the knees reach 124 to 134 degrees.
-- **The second down is a squat, not a fold.** The hips drop twice as deep, the trunk stays at 35 to 45 degrees.
-- **In the first low the rear knee bends further than the front one** (52 against 68). The reader saw it turn in toward the front foot. In the second low they are alike, but there both are guessed.
-
-## Clip 42: up, down, and into the turn
-
-| Time, s | Hips height, % | Knees front / rear | Trunk from upright | Hand height front / rear | Board roll to toes |
-| --- | --- | --- | --- | --- | --- |
-| 13.32 low | 30 | 84 / 79 | 52 | 19 / 19 | 0 |
-| 13.85 tall | 40 | 120 / 104 | 35 | 40 / 42 | 1 |
-| 14.12 going down | 36 | 93 / 109 | 47 | 32 / 27 | 0 |
-| 14.32 low | 30 | 57 / 90 | 73 | 24 / 9 | 29 |
-| 14.52 bottom of the turn | 30 | 62 / 89 | 87 | 19 / 12 | 48 |
-| 14.92 coming out | 40 | 131 / 91 | 52 | 42 / 36 | 20 |
-
-- From 13.85 s, at 10 / 50 / 90 %: hips .13 / .31 / .47, front knee .12 / .30 / .43, both hands .12 / .32 / .5, trunk .18 / .38 / .55, **board .25 / .41 / .58**. So the body starts about 0.12 s before the board rolls. The readers' own call was 0.3 s (TIMING.md). A smooth fit blurs a start, so take starts from TIMING.md and sizes and half-ways from here.
-- **The front knee closes more than the rear one:** 80 against 98 at 14.19 s, where both were seen. The rear knee after that is a guess.
-- Coming out, from 14.51 s: rear arm first (.04 / .15 / .23), then hips (.05 / .18 / .32), then front knee and trunk (half way at .28 and .34), the board's roll with the trunk.
-- Both hands hang in front of the front knee until the turn; the rear one then swings out behind, to shoulder height.
+- 43: how far the trunk leans over the toes. Without two aids (the pictures, and "hips fold as knees bend") the fit leaned it up to 23 degrees back. Its board's heading was chosen by the wave.
+- Where chest and head face was helped by the readers' notes in every clip.
+- Not seen: 42's legs 14.4 to 14.85 s, hips after 15.05 s; the board in 38 25.2 to 25.55 s, 41 16.8 to 17.1 s, 40 259.9 to 260.15 s; the Snap's rear leg, and its legs and board from 0.6 s; 39's legs after 301.6 s.
+- A trunk more than 70 degrees from upright has no turn: leave out "chest from nose" and "trunk to nose" there.
 
 ## Use
 
-- `turns` are the bones against their parents, as `Bone.quaternion` takes them; `hips` is the hips bone in the board's levelled heading frame.
-- `sure`: 2 seen, 1 less, 0 a guess. Don't copy a part where it is 0.
-- The board in the clips is their wave's, not ours. Take the body against the board and the times, not the heading.
-- `stickFigure` in `tools/pose-stick.ts` draws the clip's surfer for the film, from the same view as ours.
+`turns` are the bones against their parents (`Bone.quaternion`); `hips` is the hips bone in the board's levelled heading frame. Don't copy a part whose `sure` is 0. Hands: from the `hands-` tables. Take the body against the board, not the board's heading. `stickFigure` in `tools/pose-stick.ts` draws the clip's surfer for the film; `tools/pose-lead.mjs` and `tools/pose-timing.mjs` print the leads and times.
