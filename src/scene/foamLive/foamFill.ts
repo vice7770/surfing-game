@@ -375,7 +375,10 @@ ${ROW_PARS}
 ${LAYER_OF}
 ${COVERED}
 out vec4 push;
-float pressure( float fill ) { fill /= foamStiff.w; return fill > 1.0 ? foamStiff.x * ( fill - 1.0 ) : - 4.0 * foamStiff.y * fill * ( 1.0 - fill ); }
+float tight = 1.0;
+/** The mean depth of the mass there, m. */
+float foamDeep( vec4 map ) { return map.w > 1e-3 ? map.y / map.w : 0.0; }
+float pressure( float fill ) { fill /= foamStiff.w * tight; return fill > 1.0 ? foamStiff.x * ( fill - 1.0 ) : - 4.0 * foamStiff.y * fill * ( 1.0 - fill ); }
 void main() {
   ivec2 at = ivec2( gl_FragCoord.xy );
   ivec2 tile = at / ${FOAM_PILE_CELLS};
@@ -396,6 +399,8 @@ void main() {
   float side = 2.0 * foamPileFrom[ level ].z;
   float layer = foamLayerOf( texelFetch( foamMap, ivec2( level & 1, level >> 1 ) * ${FOAM_PILE_CELLS} + cell, 0 ) );
   float tall = ( ( k < ${ROWS - 1} ? ROW_MIDDLE[ k + 1 ] : 10.25 ) - ( k > 0 ? ROW_MIDDLE[ k - 1 ] : - 0.25 ) ) * layer;
+  // A thick mass is packed closer than a thin one, by its own weight.
+  tight = mix( 1.0, 1.35, smoothstep( 0.15, 0.45, foamDeep( texelFetch( foamMap, ivec2( level & 1, level >> 1 ) * ${FOAM_PILE_CELLS} + cell, 0 ) ) ) );
   push.xyz = - vec3( ( pressure( e ) - pressure( w ) ) / side, ( pressure( u ) - pressure( d ) ) / tall, ( pressure( s ) - pressure( n ) ) / side );
   // One large piece can fill a thin row more than twice: that must not shoot it off.
   push.xyz *= min( 1.0, foamStiff.z / max( 1e-3, length( push.xyz ) ) );
