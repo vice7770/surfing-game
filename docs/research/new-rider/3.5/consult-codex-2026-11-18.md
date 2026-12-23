@@ -16578,9 +16578,9 @@ So the hands let go on a condition (sideways under 3 cm, up and down under 0.05 
 Each has a cure behind a switch, off by default. On ordinary waves the cures give nothing (up after 5 s: 112 of 172 rides today, 111 to 113 with them; one costs the Snap 14° and stays off).
 
 **With the cures, on the steep test wave of 2.4 m, one surfer who knows the wall 0.7 s ahead stood the board up to 73 to 74° and fell 0.5 s after the top.** On the wall the Canyon's reef will have (1.8 m on Big, white water at 7.7 m/s), a search with a body that can't fall says:
-- Staying ahead of the white water for two seconds after the turn: 0 of 13,797 plans. Closed.
-- The white passing from 0.6 s after the top on, with the nose already down, as in the owner's new clips: 277 of 6,940 plans past 55°, 20 past 65°, 2 past 70°. With a wall one step longer 79, 62 and 29 from one start of six. These count a search, they are no chances.
-- On paper our surfer's body holds the best of them except for 2.6 to 6.1 cm of reach, 0.16 to 0.30 s after the highest nose, when the board is light and wants to lie flat. The next search only allows what our feet can give.
+- Staying ahead of the white water for two seconds after the turn: 0 of 13,471 plans. Closed.
+- The white passing from 0.6 s after the top on, with the nose already down, as in the owner's new clips: 277 of 6,940 plans past 55°, 20 past 65°, 2 past 70°. With a wall one step longer 50, 38 and 14 from one start of six (79, 62 and 29 in this entry's first version: doubles, corrected 21:05 UTC). In most of them the deck pulls the glued-on test surfer down for a moment; without those 106 and 28 are left. These count a search, they are no chances.
+- On paper our surfer's body lacks 3.4 cm of reach for the middle one of the 106 (2.5 cm if arms and shoulders swing too; one of them lacks nothing), across the deck onto the inner edge of the turn, 0.16 to 0.30 s after the highest nose, when the board is light and wants to lie flat. The next search only allows what our feet can give.
 
 **Two new clips from the owner** (`claude/video-ref-53`, `claude/video-ref-54`, each read more than once): the same turn whole, in slow motion, once on the heel edge and once on the toe edge. The board stands about 60° up (57 to 75 by reader and turn), comes round about 210° at 400 to 600° a second, 2 to 4 m ahead of the white water, which reaches the surfer about 0.9 s later. They also correct clip 52's read: in the low turn the REAR hand is at the water, at the top the FRONT arm is up.
 
