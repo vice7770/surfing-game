@@ -356,8 +356,8 @@ void far( ivec2 slot ) {
   vec4 wave = texelFetch( foamFront, ivec2( 1, row ), 0 );
   vec4 mass = texelFetch( foamFront, ivec2( 2, row ), 0 );
   float x = ( floor( ( crest.x - float( metre ) - 0.5 ) / ${FOAM_FAR_CELLS}.0 + 0.5 ) ) * ${FOAM_FAR_CELLS}.0 + float( metre ) + a.x;
-  // One on the crest, where the top stands against the sky, one on the face.
-  float r = which == 0 ? mix( - 0.05, 0.3, a.y ) : mix( 0.3, 0.85, a.y );
+  // From the crest, where the top stands against the sky, down the face.
+  float r = - 0.05 + 0.25 * ( float( which ) + a.y );
   vec2 xz = crest.xy + crest.zw * r * mass.y + vec2( crest.w, - crest.z ) * clamp( ( x - crest.x ) / crest.w, - 2.0, 2.0 );
   float shown = smoothstep( ${FAR_FROM}.0, ${FAR_FROM + 20}.0, foamAway( xz ) ) * smoothstep( 0.02, 0.15, mass.x );
   float size = mix( 0.3, 0.6, a.z ) * shown;
@@ -369,7 +369,7 @@ void far( ivec2 slot ) {
   // In whole parts of 7919 and its own chance on top: its picture stays while it grows.
   size = ( floor( size * 7919.0 ) + 0.1 + 0.8 * a.w ) / 7919.0;
   nextMove = vec4( crest.z * wave.y, 0.0, crest.w * wave.y, size );
-  nextPlace = vec4( xz.x, water.x + ( which == 0 ? 0.9 : 0.6 ) * deep, xz.y, 0.4 * foamLife( nextMove ) );
+  nextPlace = vec4( xz.x, water.x + max( 0.1, deep - size ), xz.y, 0.4 * foamLife( nextMove ) );
 }
 
 /** An empty place looks at one spot of the fronts, and maybe a piece is born there. */
@@ -507,6 +507,9 @@ void main() {
     float wish = foamWish( place.xz, way, r, map.y / map.w, going.w / 0.3, lump, humps.x, foamSmear( foamPileFrom[ level ].z, map.z / map.w ) );
     ages += drives * runsOff * clamp( have / max( wish, 0.02 ) - 1.2, 0.0, 2.0 );
   }
+  // Far away the mass is fewer and larger pieces, and a large one lives longer (foamLife). The foam must not: what a front
+  // leaves behind has to be gone as soon there as near the eye.
+  if ( kind < 2.5 ) ages *= sqrt( foamGrainAt( distance( eye.xyz, place.xyz ) ) / least );
   float age = place.w + step_ * ( kind > 2.5 ? 1.0 : ages );
   // What the water leaves on the sand dries up in a moment.
   float bed = foamBedAt( place.xz );
@@ -586,7 +589,7 @@ void main() {
     float less = max( 0.0, size - shows ) * ( 1.0 - smoothstep( open.x, open.y, ( have - under ) * least / foamGrainAt( far ) ) ) * ( 1.0 - exp( - step_ / breaks ) );
     // In whole parts of 7919, so that its own chance (\`foamChance\`), and with it its picture, stays what it is.
     size -= floor( less * 7919.0 + 0.5 ) / 7919.0;
-    // A small one lives shorter (\`foamLife\`): it has used up the same share of its life as before.
+    // A small one lives shorter (foamLife): it has used up the same share of its life as before.
     nextPlace.w *= sqrt( size / max( 1e-3, fract( move.w ) ) );
   }
   nextMove = vec4( v, kind + size );

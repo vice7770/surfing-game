@@ -249,9 +249,10 @@ float foamLayerOf( vec4 map );
 flat out vec4 carried;
 flat out vec2 corner;
 flat out vec2 part;
+flat out vec4 tiles;
 void main() {
-  // Two points a piece: one for each of the two rows it lies between.
-  int slot = gl_VertexID >> 1;
+  // Two points a piece, one for each of the two rows it lies between, and two more where two sizes of cell meet: there it counts in both.
+  int slot = gl_VertexID >> 2;
   float upper = float( gl_VertexID & 1 );
   ivec2 at = ivec2( slot % ${FOAM_LIVE_WIDTH}, slot / ${FOAM_LIVE_WIDTH} );
   vec4 place = texelFetch( foamPlace, at, 0 );
@@ -259,12 +260,24 @@ void main() {
   gl_PointSize = 2.0;
   carried = vec4( 0.0 );
   corner = part = vec2( 0.0 );
+  tiles = vec4( 0.0 );
   // The pieces of the far fronts are a picture: they have no weight.
   if ( place.w < 0.0 || at.y >= ${FOAM_LIVE_HEIGHT - FOAM_FAR_PLACES / FOAM_LIVE_WIDTH} ) return;
   vec2 cell;
   int level = foamPileLevel( place.xz, cell );
   if ( level == ${FOAM_PILE_LEVELS} ) return;
-  float layer = foamLayerOf( textureLod( foamMap, ( foamPileTile( level ) + cell ) / ( 2.0 * ${N} ), 0.0 ) );
+  if ( ( gl_VertexID & 2 ) != 0 ) {
+    // Whoever reads or smooths just inside one size also reads a few cells beyond its border: they have to be whole.
+    float edge = min( min( cell.x, cell.y ), ${N} - max( cell.x, cell.y ) );
+    if ( edge < 7.0 && level < ${FOAM_PILE_LEVELS - 1} ) level += 1;
+    else if ( level > 0 ) {
+      vec2 fine = ( place.xz - foamPileFrom[ level - 1 ].xy ) / foamPileFrom[ level - 1 ].z;
+      if ( any( lessThan( fine, vec2( - 1.0 ) ) ) || any( greaterThan( fine, vec2( ${N} + 1.0 ) ) ) ) return;
+      level -= 1;
+    } else return;
+    cell = ( place.xz - foamPileFrom[ level ].xy ) / foamPileFrom[ level ].z;
+  }
+  float layer = foamLayerOf( textureLod( foamMap, ( foamPileTile( level ) + clamp( cell, 0.5, ${N} - 0.5 ) ) / ( 2.0 * ${N} ), 0.0 ) );
   vec2 slope;
   float y = max( foamRow( ( place.y - foamWaterAt( place.xz, slope ).x ) / layer ) - 0.5, 0.0 );
   if ( y > ${ROWS}.0 ) return;
@@ -275,7 +288,8 @@ void main() {
   vec4 move = texelFetch( foamMove, at, 0 );
   float radius = foamRadius( move );
   float cellSide = foamPileFrom[ level ].z;
-  float fill = share * ${(4.18879 / FOAM_PACKED).toFixed(5)} * radius * radius * radius / ( cellSide * cellSide * ROW_TALL[ int( k ) ] * layer );
+  float fill = share * ${(4.18879 / FOAM_PACKED).toFixed(5)} * radius * radius * radius / ( cellSide * cellSide * ROW_TALL[ int( k ) ] );
+  tiles = vec4( foamRowTile( level, k ), foamPileTile( level ) );
   carried = vec4( move.xyz * fill, fill );
   vec2 low = floor( cell - 0.5 );
   part = cell - 0.5 - low;
@@ -292,13 +306,19 @@ float foamLayerOf( vec4 map ) {
 `;
 
 const COUNT_FRAGMENT = /* glsl */ `
+uniform sampler2D foamMap;
 flat in vec4 carried;
 flat in vec2 corner;
 flat in vec2 part;
+flat in vec4 tiles;
 out vec4 sum;
+${LAYER_OF}
 void main() {
+  vec2 cell = floor( gl_FragCoord.xy - tiles.xy );
+  if ( any( lessThan( cell, vec2( 0.0 ) ) ) || any( greaterThan( cell, vec2( ${N} - 1.0 ) ) ) ) discard;
   vec2 w = mix( 1.0 - part, part, floor( gl_FragCoord.xy - corner ) );
-  sum = carried * w.x * w.y;
+  // By the layers of the cell it falls into, not by its own: whoever sums the rows multiplies with the cell's, and beside the front they are thinner.
+  sum = carried * w.x * w.y / foamLayerOf( texelFetch( foamMap, ivec2( tiles.zw + cell ), 0 ) );
 }
 `;
 
@@ -375,7 +395,6 @@ uniform vec4 foamStiff;
 ${LEVELS}
 ${ROW_PARS}
 ${LAYER_OF}
-${COVERED}
 out vec4 push;
 float tight = 1.0;
 /** The mean depth of the mass there, m. */
@@ -387,14 +406,18 @@ void main() {
   ivec2 cell = at - tile * ${FOAM_PILE_CELLS};
   int level = tile.x, k = tile.y;
   push = vec4( 0.0 );
-  if ( covered( level, cell ) ) return;
+  // Deep inside the next finer size nobody reads this one.
+  if ( level > 0 ) {
+    vec2 fine = ( foamPileFrom[ level ].xy + ( vec2( cell ) + 0.5 ) * foamPileFrom[ level ].z - foamPileFrom[ level - 1 ].xy ) / foamPileFrom[ level - 1 ].z;
+    if ( all( greaterThan( fine, vec2( 8.0 ) ) ) && all( lessThan( fine, vec2( ${N} - 8.0 ) ) ) ) return;
+  }
 #define FULL( offset ) texelFetch( foamRows, at + offset, 0 ).w
   float mid = FULL( ivec2( 0 ) );
-  // At a border of a size of cell nothing pushes: what lies beyond is counted elsewhere.
-  float w = cell.x > 0 && ! covered( level, cell - ivec2( 1, 0 ) ) ? FULL( ivec2( - 1, 0 ) ) : mid;
-  float e = cell.x < ${FOAM_PILE_CELLS - 1} && ! covered( level, cell + ivec2( 1, 0 ) ) ? FULL( ivec2( 1, 0 ) ) : mid;
-  float n = cell.y > 0 && ! covered( level, cell - ivec2( 0, 1 ) ) ? FULL( ivec2( 0, - 1 ) ) : mid;
-  float s = cell.y < ${FOAM_PILE_CELLS - 1} && ! covered( level, cell + ivec2( 0, 1 ) ) ? FULL( ivec2( 0, 1 ) ) : mid;
+  // At the end of the grid nothing pushes.
+  float w = cell.x > 0 ? FULL( ivec2( - 1, 0 ) ) : mid;
+  float e = cell.x < ${FOAM_PILE_CELLS - 1} ? FULL( ivec2( 1, 0 ) ) : mid;
+  float n = cell.y > 0 ? FULL( ivec2( 0, - 1 ) ) : mid;
+  float s = cell.y < ${FOAM_PILE_CELLS - 1} ? FULL( ivec2( 0, 1 ) ) : mid;
   float d = k > 0 ? FULL( ivec2( 0, - ${FOAM_PILE_CELLS} ) ) : mid;
   float u = k < ${ROWS - 1} ? FULL( ivec2( 0, ${FOAM_PILE_CELLS} ) ) : 0.0;
   if ( mid + w + e + n + s + d + u < 0.002 ) return;
@@ -518,7 +541,7 @@ export class FoamPile {
     pileCorners(x, z, this.from, this.cell);
     const { passes } = this;
     passes.map.draw(renderer, this.map, { points: 6 * FOAM_PILE_LEVELS * Math.min(FOAM_FRONT_ROWS, this.front.foamFrontRows.value), clear: true });
-    passes.count.draw(renderer, this.rows, { points: 2 * places, clear: true });
+    passes.count.draw(renderer, this.rows, { points: 4 * places, clear: true });
     passes.pile.draw(renderer, this.raw);
     passes.smooth.draw(renderer, this.pile);
     passes.push.draw(renderer, this.push);
