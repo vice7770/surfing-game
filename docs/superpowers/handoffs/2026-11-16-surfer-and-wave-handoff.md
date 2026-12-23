@@ -752,6 +752,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      and a plume behind the board, a low wide camera. As far as one can see its wave is one endless wall of a fixed shape; ours is calculated and breaks over the floor.
    - **The trial** (`claude/water-mood`, Opus 5.6, xhigh, from the owner's build): the same light, ripples, spray and a trial camera on the Canyon's own water, drawing only, behind `?waterMood=bold`, off by default. A picture today beside new comes first, then
      what each part costs. Nothing goes into their game without a film and their word. The tall steep wall itself is item 36's steep part.
+   - **The first picture and the owner's yes** (17:38 UTC, `claude/water-mood` f86f294dd, not pushed yet; two views, today beside new, the same ride): the light on the wave now runs from a dark foot (0.052 linear, today 0.193, the video 0.022) to a lit green top (0.24 against 0.038 at the foot from the game's camera, 1 to 6; the video 1 to 7.6), with fine glints in place of
+     one white patch. The sun stands 30° up, 40° beside straight out to sea; the sky is our own photo. What made today's foot bright was the light from the sand and the water's brightness of 2, half each; the sky's mirror hardly counts. Off is the same to the byte. **Asked:** "Is this darker water the direction you want for the Canyon?" **The owner, 17:39 UTC: "Yes, go on".** Still wrong,
+     being cured in this order: the crest nearly white under the sun, the sea behind the wave grey, the turquoise by the beach gone, glints too even, the surfer too dark. Then the light in the spray, a film, and the cost. Not in their game without that film and their word.
 
 41. **A new clip as the measure for the movements: clip 52** (2026-12-23, about 16:40 UTC, direct in the orchestration's session).
    - **The owner's words:** "what about the movement of the surfer" with a clip of 47 seconds, one surfer close from the side, six rides.

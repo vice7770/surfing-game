@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T18:38:00+01:00',
+  updated: '2026-12-23T18:39:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -38,13 +38,12 @@ window.LINEUP = {
         { does: 'Draws paddling, lying and getting up', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
 
-    { id: 'water-look', area: 'Waves', state: 'you', agents: 1, title: 'Can our water look like the big-wave videos?',
+    { id: 'water-look', area: 'Waves', state: 'now', agents: 1, title: 'Can our water look like the big-wave videos?',
       what: 'A trial with our own calculated water: a dark foot and a glowing top of the wave, a low warm sun, finer glitter, spray, and a low camera close behind.',
-      now: 'The first trial picture is in the chat, today beside new. The foot of the wave is dark now and the top glows green, with fine glints of sun. Still wrong: a white glare on the crest, a grey sea behind the wave, and too little turquoise near the beach.',
-      need: 'In the chat: is this darker water the direction you want, or should it stay turquoise? The picture is in the chat.',
-      next: 'The three faults, then spray, then a short film. Nothing changes in your game without your word.',
+      now: 'You saw the first picture and said yes to the darker water. Now three faults go first: the white glare on the crest, the grey sea behind the wave, and the lost turquoise near the beach.',
+      next: 'Light in the spray, then a short film, today beside new, and what it costs in speed. It goes into your game only when you say so.',
       crew: [
-        { does: 'Makes the trial picture', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Builds the new light', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'new-clip', area: 'Movement', state: 'done', agents: 0, title: 'Your newest surf video is read',
       what: 'One surfer close up: three take-offs, four low turns into a turn at the top, two cutbacks, three tubes, one jump, and lying down again at the end.',
