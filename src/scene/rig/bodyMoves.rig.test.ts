@@ -291,3 +291,54 @@ describe('`?bodyMoves=clips`: the front pump swings the arms', () => {
     pumped('regular', {}, Number.NaN).forEach((f, n) => f.hands.forEach((hand, k) => expect(hand.toArray()).toEqual(none[n].hands[k].toArray())));
   });
 });
+
+describe('`?bodyMoves=clips` switched during a ride', () => {
+  /** The most a bone of the arms turns against the board in one picture, degrees, from the switch (at `at` s, on or off) on: a hard turn held from 0.5 s. */
+  function switched(on: boolean, at: number, stick: number) {
+    Object.assign(RIG_SWITCHES, { turnLead: 'on', turnTrunk: 'into', twistHips: 'whole' });
+    try {
+      const board = new BoardBody();
+      board.place(new Vector3(0, board.shape.centerOfMass.y, 0), new Quaternion(), new Vector3(0, 0, 8.5));
+      const rider = new AttachedRider(board.shape, { phase: 'standing', stance: 'regular', ...HIS });
+      board.attach(rider);
+      const water = new PlaneWater();
+      const { bones } = createTestHumanoid();
+      const posed = new PosedBody(bones);
+      const state = createRiderVisualState();
+      const motion = new RiderMotion();
+      const names = (['left', 'right'] as const).flatMap((side) => [BONES.arm[side], BONES.foreArm[side], BONES.hand[side]]);
+      let before: Quaternion[] | undefined;
+      let most = 0;
+      for (let n = 0; n < Math.round((at + 0.7) / STEP) && rider.attached; n += 1) {
+        const t = n * STEP;
+        RIG_SWITCHES.bodyMoves = t >= at === on ? 'clips' : undefined;
+        const held = { stick: t > 0.5 ? stick : 0, crouch: 0, compress: 1 };
+        Object.assign(rider, { steer: held.stick, crouch: 0, compress: 1 });
+        board.step(STEP, water);
+        for (let i = 0; i < 7; i += 1) rider.renderPoint(i, board, state.points[i]);
+        const nose = new Vector3(0, 0, 1).applyQuaternion(board.orientation);
+        Object.assign(state, { phase: rider.phase, weight: rider.contact.weight, snap: rider.snapping, twist: rider.twist.angle, heading: Math.atan2(nose.x, nose.z), stance: 'regular', clock: t + STEP });
+        state.boardPosition.copy(board.position);
+        state.boardQuaternion.copy(board.orientation);
+        motion.update(state, t + STEP);
+        state.look = state.steer = rider.reactions.look;
+        Object.assign(state.held, held);
+        state.touch[0] = rider.handTouch(0);
+        state.touch[1] = rider.handTouch(1);
+        posed.update(state);
+        const inverse = board.orientation.clone().invert();
+        const now = names.map((name) => bones.get(name)!.getWorldQuaternion(new Quaternion()).premultiply(inverse));
+        if (before && t >= at - 1e-9) now.forEach((q, i) => { most = Math.max(most, q.angleTo(before![i]) * DEG); });
+        before = now;
+      }
+      return most;
+    } finally {
+      Object.assign(RIG_SWITCHES, { turnLead: undefined, turnTrunk: undefined, twistHips: undefined, bodyMoves: undefined });
+    }
+  }
+  for (const on of [true, false]) {
+    it(`${on ? 'on' : 'off'}: no arm or hand spins round`, () => {
+      for (const stick of [1, -1]) for (const at of [0.3, 0.7, 0.9, 1.1, 1.3]) expect(switched(on, at, stick), `stick ${stick} at ${at} s`).toBeLessThan(40);
+    });
+  }
+});
