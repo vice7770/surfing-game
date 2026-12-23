@@ -1,25 +1,49 @@
 // What the overview page shows. The coordinator changes only this file; the page counts the agents itself.
 // state: now (being worked on), you (waits for you), next (not started), done (finished). agents: how many work on it at this moment.
 // need: only with state you, the one thing asked of you.
+// crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T11:48:00+01:00',
-  coordinator: 'One more Claude coordinates: it hands out the work and checks what comes back.',
+  updated: '2026-12-23T12:17:00+01:00',
+  coordinator: { model: 'Opus 5.6', effort: 'max',
+    text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
-    { id: 'old-tubes', area: 'Waves', state: 'you', agents: 0, title: 'Old tubes in the main version',
-      what: 'They are out of your game: the Wave Pool keeps its Peeling tube, and every other tube is off. The main version still has them.',
-      need: 'Yes or no in the chat: take them out of the main version too?' },
+    { id: 'human-movement', area: 'Movement', state: 'now', agents: 6, title: 'A surfer who moves like the ones in your videos',
+      what: 'Hips, shoulders, head and arms each move in their own time, taken from your clips, in place of stiff poses.',
+      now: 'Your clips are mapped: 11 movements, part by part. Twelve moments get a closer look, and the motion data you said yes to is being read.',
+      next: 'A plan with pictures for you to say yes to.',
+      crew: [
+        { does: 'Finds what looks stiff today', model: 'Opus 5.6', effort: 'high' },
+        { does: 'Reads the real surfers\u2019 motion data', model: 'Opus 5.6', effort: 'high' },
+        { does: 'Watches turns and crouches in your clips', model: 'Sonnet 5.6', effort: 'default' },
+        { does: 'Watches the same ones again, on its own', model: 'Sonnet 5.6', effort: 'default' },
+        { does: 'Watches top turns and Snaps in your clips', model: 'Sonnet 5.6', effort: 'default' },
+        { does: 'Watches standing up and saves in your clips', model: 'Sonnet 5.6', effort: 'default' },
+      ] },
+    { id: 'old-tubes', area: 'Waves', state: 'now', agents: 0, title: 'Old tubes out of the main version',
+      what: 'The Wave Pool keeps its Peeling tube. Every other tube goes, in your game and in the main version.',
+      now: 'The change is ready. The full tests are running.' },
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam from Blender particles',
       what: 'Blender simulates the foam and the drops that fly off. The game plays them as a texture, and the engine decides how much.',
       now: 'The first Blender roller tears into lips and drops. The next one is made at the Canyon\u2019s own strength.',
-      next: 'A Canyon film with today\u2019s foam beside the new one.' },
+      next: 'A Canyon film with today\u2019s foam beside the new one.',
+      crew: [
+        { does: 'Simulates the foam in Blender', model: 'Opus 5.6', effort: 'high' },
+        { does: 'Plays the particles in the game', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
     { id: 'canyon-foam', area: 'Foam', state: 'now', agents: 1, title: 'Canyon foam repairs',
       what: 'Three faults from the first foam film: a straight edge at the foot, dark ovals and a hollow that blinks.',
-      now: 'Finding the cause of each one.',
-      next: 'Smooth changes from one foam shape to the next.' },
+      now: 'All three are repaired. The frame rate is measured, then I check the pictures.',
+      next: 'Smooth changes from one foam shape to the next.',
+      crew: [
+        { does: 'Repairs the Canyon foam', model: 'Opus 5.6', effort: 'high' },
+      ] },
     { id: 'slower-legs', area: 'Movement', state: 'now', agents: 1, title: 'Slower legs in turns',
       what: 'The legs move at half pace while the stick is out, so changing stance in a turn tips the surfer less.',
       now: 'More waves, then the full stability report.',
-      result: 'First test: still up after 4 seconds in 276 of 440 turns, against 233 today.' },
+      result: 'First test: still up after 4 seconds in 276 of 440 turns, against 233 today.',
+      crew: [
+        { does: 'Builds and tests the slower legs', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
     { id: 'slow-boards', area: 'Movement', state: 'done', agents: 0, title: 'Slow boards are in your game',
       what: 'On a slow board the surfer stands square in place of tipping over. Turn it on or off in Settings, Gameplay: \u201cStand square on a slow board\u201d.',
       result: 'After 5 seconds 60 of 100 surfers are still riding, against 46 without it. After 10 seconds 29, against 20.' },

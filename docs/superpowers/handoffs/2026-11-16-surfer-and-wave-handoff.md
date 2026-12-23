@@ -484,8 +484,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **What it settles:** the Wave Pool's Peeling tube is the only tube in the game. The pool's Barrel and Thrown lip, Padang Padang's swept
      tube and the lip that plunging waves threw at the Reef, the Point, the Beach and in the pool's Training are off. Online pool rooms have
      Training only. Nobody looks for, tests or repairs the older tubes.
-   - **Where:** `claude/one-tube`, and the owner's build since 10:20 UTC. The old code stays for comparisons (`?oldTubes=on`). Main hasn't been
-     asked.
+   - **Where:** `claude/one-tube`, and the owner's build since 10:20 UTC. The old code stays for comparisons (`?oldTubes=on`).
+   - **Main too:** asked at 10:48, the owner answered at about 10:51: "Yes take them off". The change for main is `claude/one-tube-main`.
 31. **Foam from Blender particles, on the Canyon first** (2026-12-23, about 09:59, 10:09 and 10:14 UTC, direct in the orchestration's
    session).
    - **The owner's words:**
@@ -520,6 +520,22 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      made permanent nor taken out without their word. With the switch in the address, a row in Settings > Gameplay ("Stand square on a slow
      board", on at first) turns it on and off while they play, from the next ride (order 14).
    - Main wasn't part of the question.
+35. **The drawn surfer moves like the surfers in the owner's clips** (2026-12-23, about 10:53 UTC, direct in the orchestration's session).
+   - **The owner's words:** "can you sue more then 2 agents? I would also like from the videos i shared for you to start using, making the
+     surfer have real movements. Should map videos movements that map to the game movements and give me fluidity and human movements instead
+     of the stiff robotic stances".
+   - **What it settles:** a new track beside riding and the foam. The movements read from the clips are mapped onto the game's own movements,
+     and the surfer flows between positions in place of switching between stances. More agents may work at the same time.
+   - **What it doesn't settle:** the ride itself. It stays as it is until the owner says otherwise: the first aim is the drawn body, with
+     every ride row for row the same. The plan goes to the owner with pictures before anything is built.
+   - **Started at 10:57:** the movement library from the clips (`claude/human-movement-library`), what looks stiff today
+     (`claude/human-movement`), and the ways to do it.
+   - **Motion data:** asked at 11:10 whether the river-wave data of seven surfers may be downloaded (Zenodo 14359617, 48.8 MB, CC BY 4.0),
+     the owner answered at about 11:12: "Yes". The raw file stays out of the repository; numbers taken from it name the author.
+   - **Settled by the evidence so far:** the clips' own order of the body's parts, their distances and seconds, are the target
+     ([`MOVES.md`](https://github.com/vice7770/surfing-game/blob/claude/human-movement-library/docs/research/new-rider/human-movement/MOVES.md),
+     11 movements and 13 rules), and each part of the body gets its own delay and spring over the physics
+     ([the comparison of the ways](../../research/new-rider/human-movement/METHODS.md)). The design still has to be shown to the owner.
 
 ## Surfer track — where it actually is
 
