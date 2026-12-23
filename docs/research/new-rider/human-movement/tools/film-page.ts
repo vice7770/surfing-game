@@ -32,8 +32,8 @@ const LOOK = 0.6, ROOM = 14;
 const HAND = 0.31, ENDWAYS = 0.55;
 const INK = '#12313d', GROUND = '#c9d3d8';
 const TITLE_TIME = 1.5;
-/** The speeds each scene plays at, in turn; the slow one shows the hands. */
-const PASSES = [1, 1 / 3];
+/** The speeds each scene plays at, in turn (twice at real speed: a scene is short); the slow one shows the hands. */
+const PASSES = [1, 1, 1 / 3];
 const UP = new Vector3(0, 1, 0);
 
 const data = globalThis as any;
@@ -320,7 +320,6 @@ data.film = async (scenes: SceneSpec[], bitrate = 8_000_000): Promise<string> =>
     const panel = (W - (used.length - 1) * PANEL.gap) / used.length;
     const map = scene.clip?.map;
     const clipAt = (t: number) => onClip(map!, t);
-    const traced = (t: number) => t >= map![0][0] - 1e-6;
     // Today in the middle, the new one on the right.
     const players = () => [columns[1], columns[2]].map((column, i) => new Player(column, ride, search, i === 0 ? undefined : 'clips'));
     // The lens that stays: as the board lies at the window's first moment.
@@ -338,7 +337,7 @@ data.film = async (scenes: SceneSpec[], bitrate = 8_000_000): Promise<string> =>
     for (let t = start; t <= end + 1e-6; t += 1 / 30) {
       used.forEach((column, i) => {
         show(column, first, t, 1 / 60);
-        if (column !== columns[0] || traced(t)) column.measure(aim(column), boxes[i]);
+        column.measure(aim(column), boxes[i]);
       });
     }
     const passes: number[] = [];
@@ -364,12 +363,6 @@ data.film = async (scenes: SceneSpec[], bitrate = 8_000_000): Promise<string> =>
         ink.fillRect(0, 0, W, H);
         for (const [i, column] of used.entries()) {
           const left = i * (panel + PANEL.gap);
-          if (column === columns[0] && !traced(t)) {
-            ink.fillStyle = GROUND;
-            ink.fillRect(left, PANEL.top, panel, PANEL.height);
-            ['The video joins', 'further on'].forEach((line, k) => write(ink, line, left + panel / 2, PANEL.top + PANEL.height / 2 - 10 + k * 40, 32, 'center'));
-            continue;
-          }
           show(column, game, t, Math.min(1 / 60, speed / FPS));
           ink.drawImage(column.draw(aim(column), frames[i]), left, PANEL.top);
           // The furthest a wrist goes against the board between two pictures at full speed, to find jumps.
@@ -399,7 +392,6 @@ data.film = async (scenes: SceneSpec[], bitrate = 8_000_000): Promise<string> =>
         const names = clip ? ['Your video, traced', 'Today', 'New'] : ['Today', 'New'];
         names.forEach((name, i) => write(ink, name, i * (panel + PANEL.gap) + panel / 2, 46, name.length > 8 ? 32 : 40, 'center'));
         if (clip && /mirrored/.test(clip.stance)) write(ink, 'your video, mirrored', 12, PANEL.top + 30, 24, 'left', 500);
-        if (map && t > map.at(-1)![0] + 1e-6) write(ink, 'video ended: last pose held', 12, PANEL.top + 58, 22, 'left', 500);
         timeBar(ink, scene, ride, t, speed);
         await push();
       }
