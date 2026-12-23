@@ -41,6 +41,8 @@ export interface FoamForces {
   top: number;
   /** The share of the foam, from the water up, in which that change of speed happens; what lies above it rides on it as one, so that a lump there stays a lump. 1: evenly all the way up. */
   slides: number;
+  /** How much faster still the top of a hump runs on its way down, over the pace: it tips over ahead before it is swallowed. */
+  tips: number;
   /** How hard a heap pushes sideways over how hard it presses down: 1 for water, about a third for a heap of loose grain (Rankine). It keeps a hump or a lump from running flat at once. */
   spreads: number;
   /**
@@ -82,6 +84,8 @@ export interface FoamFilling {
   gusts: number;
   humpWide: number;
   humpLife: number;
+  /** The small humps between and on them, over the large ones. */
+  humpSmall: number;
   surges: number;
   /** What the births fill up to, over the law's foam: what lumps and gusts leave behind counts too, so that with it the front carries what the law says. */
   amount: number;
@@ -111,8 +115,8 @@ export interface FoamFilling {
 }
 
 /** Foam is 0.45 water, so a sunk piece is lifted by 1 / 0.45 of its weight. */
-export const FOAM_FORCES: FoamForces = { lift: 1 / 0.45, slope: 0.3, waterTime: 0.14, pullTime: 0.04, crumbles: 1, layered: 1, bottom: 0.5, top: 1.2, slides: 0.4, spreads: 0.5, eddy: 2.5, eddyFine: 0.5, eddySize: 1.4, eddyLife: 1.4, eddyUp: 0.7, gather: 0.45, heads: 1.5, lumpSize: 0.7, lumpLife: 0.7, rolls: 1, spent: 2.5 };
-export const FOAM_FILLING: FoamFilling = { fillTime: 0.25, forward: [1.05, 1.3], up: [0.02, 0.1], thrownUp: [0.12, 0.4], thrown: 0.7, alone: 0.2, gusts: 0.35, humpWide: 0.8, humpLife: 1.6, surges: 0.2, amount: 0.6, lumps: 0.8, runsOff: 2, fingers: 1.3, spray: 0.05, sprayOut: [1.35, 0.5], least: 0.035, leastFar: 0.0039, skin: 2.2, open: [0.03, 0.09], hides: [0.12, 0.3], breaks: 0.2, largest: 0.7, most: 0.24 };
+export const FOAM_FORCES: FoamForces = { lift: 1 / 0.45, slope: 0.3, waterTime: 0.14, pullTime: 0.04, crumbles: 1, layered: 1, bottom: 0.5, top: 1.2, slides: 0.4, tips: 0.4, spreads: 0.5, eddy: 2.5, eddyFine: 0.5, eddySize: 1.4, eddyLife: 1.4, eddyUp: 0.7, gather: 0.7, heads: 2, lumpSize: 0.5, lumpLife: 0.7, rolls: 1, spent: 2.5 };
+export const FOAM_FILLING: FoamFilling = { fillTime: 0.25, forward: [1.05, 1.3], up: [0.02, 0.1], thrownUp: [0.12, 0.4], thrown: 0.7, alone: 0.2, gusts: 0.32, humpWide: 0.8, humpLife: 1.6, humpSmall: 0.8, surges: 0.2, amount: 0.59, lumps: 1.2, runsOff: 2, fingers: 1.3, spray: 0.05, sprayOut: [1.35, 0.5], least: 0.035, leastFar: 0.0039, skin: 2.2, open: [0.03, 0.09], hides: [0.12, 0.3], breaks: 0.2, largest: 0.7, most: 0.24 };
 
 /** The part of a front that is looked at for births, in lengths of the mass from the crest, and the share of its area the law's lens fills. */
 const FROM = -0.18;
@@ -188,8 +192,8 @@ uniform int tick;
 uniform float time;
 uniform vec2 wind;
 uniform vec4 eye;
-uniform float lift, slope_, waterTime, pullTime, crumbles, layered, bottom, top, slides, spreads, eddy, eddyFine, eddySize, eddyLife, eddyUp, gather, heads, lumpSize, lumpLife, rolls, spent;
-uniform float fillTime, thrown, alone, gusts, humpWide, humpLife, surges, amount, lumps, runsOff, fingers, spray, least, leastFar, skin, breaks, largest, most;
+uniform float lift, slope_, waterTime, pullTime, crumbles, layered, bottom, top, slides, tips, spreads, eddy, eddyFine, eddySize, eddyLife, eddyUp, gather, heads, lumpSize, lumpLife, rolls, spent;
+uniform float fillTime, thrown, alone, gusts, humpWide, humpLife, humpSmall, surges, amount, lumps, runsOff, fingers, spray, least, leastFar, skin, breaks, largest, most;
 uniform vec2 sprayOut, forward, up_, thrownUp, open, hides;
 /** What stands in the foam: two ends and a thickness each, m (0: nobody). */
 uniform vec4 foamBody[ 4 ];
@@ -261,32 +265,47 @@ float foamLumps( vec2 at, float size, float life ) {
   return ( share.x > 0.0 ? share.x * foamLumpsOf( at, steps.x, life ) : 0.0 ) + ( share.y > 0.0 ? share.y * foamLumpsOf( at, steps.y, life ) : 0.0 );
 }
 
-/** Humps along one axis, one a unit in the mean: each stands somewhere else, has its own strength, comes in a fifth of its life, goes in the last two fifths and is followed by another. 0 in the mean. */
-float foamHumpsAlong( float u, float which ) {
-  float sum = 0.0;
+/**
+ * Humps along one axis, one a unit in the mean, seen \`r\` lengths of the mass ahead of the crest. Each stands somewhere else, has its
+ * own width and strength, many weak ones and few strong, comes at the crest in a fifth of its life, then runs down the front
+ * and is gone at the toe; another follows. x: how much more foam there is for it. y: how far such a hump is on its way down, where one is.
+ */
+vec2 foamHumpsAlong( float u, float r, float life, float which ) {
+  vec2 sum = vec2( 0.0 );
   float first = floor( u );
   for ( int k = - 1; k < 2; k ++ ) {
     uint cell = uint( int( first ) + k + 65536 );
-    float turn = time / humpLife + foamDice4( cell, uint( which ), 61u ).x;
+    float turn = time / life + foamDice4( cell, uint( which ), 61u ).x;
     vec4 own = foamDice4( cell, uint( which ) + 7u * uint( mod( floor( turn ), 65536.0 ) ), 62u );
     float since = fract( turn );
-    float off = ( u - first - float( k ) - 0.2 - 0.6 * own.x ) / mix( 0.22, 0.36, own.y );
-    sum += mix( 0.55, 1.45, own.z ) * smoothstep( 0.0, 0.2, since ) * ( 1.0 - smoothstep( 0.6, 1.0, since ) ) * exp( - off * off );
+    float off = ( u - first - float( k ) - own.x ) / mix( 0.25, 0.65, own.y );
+    float runs = smoothstep( 0.15, 0.95, since );
+    float down = ( r - 0.75 * runs ) / 0.45;
+    float is = ( 0.35 + 1.5 * own.z * own.z ) * smoothstep( 0.0, 0.2, since ) * ( 1.0 - smoothstep( 0.7, 1.0, since ) ) * exp( - off * off - down * down );
+    sum += is * vec2( 1.0, runs );
   }
-  return 2.0 * sum - 0.72;
-}
-float foamHumps( vec2 xz, vec2 way, float size ) {
-  vec3 steps = foamSteps( size );
-  float sum = 0.0;
-  if ( steps.z < 1.0 ) sum += ( 1.0 - steps.z ) * ( way.y * way.y * foamHumpsAlong( xz.x / steps.x, 3.0 ) + way.x * way.x * foamHumpsAlong( xz.y / steps.x, 5.0 ) );
-  if ( steps.z > 0.0 ) sum += steps.z * ( way.y * way.y * foamHumpsAlong( xz.x / steps.y, 3.0 ) + way.x * way.x * foamHumpsAlong( xz.y / steps.y, 5.0 ) );
   return sum;
+}
+/** Large ones, and between and on them others 0.4 times as wide that last half as long. */
+vec2 foamHumpsOf( float at, float size, float r, float which ) {
+  return foamHumpsAlong( at / size, r, humpLife, which ) + humpSmall * foamHumpsAlong( at / ( 0.4 * size ) + 0.37, r, 0.5 * humpLife, which + 11.0 );
+}
+vec2 foamHumps( vec2 xz, vec2 way, float r, float size ) {
+  vec3 steps = foamSteps( size );
+  // Along the nearer axis of the sea, as in \`foamInFront\`.
+  bool alongX = abs( way.y ) >= abs( way.x );
+  float at = alongX ? xz.x : xz.y, which = alongX ? 3.0 : 5.0;
+  vec2 sum = vec2( 0.0 );
+  if ( steps.z < 1.0 ) sum += ( 1.0 - steps.z ) * foamHumpsOf( at, steps.x, r, which );
+  if ( steps.z > 0.0 ) sum += steps.z * foamHumpsOf( at, steps.y, r, which );
+  // Where several lie over each other the foam doesn't pile up without end: it runs off.
+  return sum / ( 1.0 + 0.5 * sum.x );
 }
 
 /** How deep the loose foam should lie at a place, m: \`r\` lengths ahead of a crest that is \`high\` tall and runs toward \`way\`, its mass \`deep\` in the mean; the law's lens, gusts and lumps on it, fingers at its toe. */
-float foamWish( vec2 xz, vec2 way, float r, float deep, float high, float lump ) {
+float foamWish( vec2 xz, vec2 way, float r, float deep, float high, float lump, float humps ) {
   // Short: the humps, from crest to trough. Long: never more than \`surges\`, else a weak one empties metres of the front.
-  float gust = max( 0.0, 1.0 + gusts * foamHumps( xz, way, humpWide * high ) ) * ( 1.0 + surges * clamp( 1.2 * foamAlong( xz, way, 5.0 * high, 0.35 * time, 9.3 ), - 1.0, 1.0 ) );
+  float gust = ( 1.0 + gusts * ( 2.0 * humps - 1.0 ) ) * ( 1.0 + surges * clamp( 1.2 * foamAlong( xz, way, 5.0 * high, 0.35 * time, 9.3 ), - 1.0, 1.0 ) );
   float reach = ( 1.0 + 0.07 * foamAlong( xz, way, high, 1.3 * time, 21.7 ) + 0.22 * fingers * foamAlong( xz, way, 0.6 * high, 1.8 * time, 51.7 ) ) * mix( 1.0, sqrt( gust ), 0.5 );
   float lens = r < 0.0 ? 1.0 - smoothstep( 0.0, ${(-FROM).toFixed(2)}, - r ) : pow( max( 0.0, 1.0 - r / max( 0.1, reach ) ), 0.75 );
   return amount * deep / ${LENS} * gust * lens * max( 0.0, 1.0 + 1.1 * lumps * lump );
@@ -328,7 +347,7 @@ void fill( ivec2 slot ) {
   float lump = foamLumps( foamInFront( xz, crest.zw, r * mass.y ), max( 0.1, lumpSize * own.z ), lumpLife );
   vec4 pile = foamPileAt( xz );
   float have = dot( pile, vec4( 1.0 ) );
-  float lacks = foamWish( xz, crest.zw, r, mass.z, high, lump ) - have;
+  float lacks = foamWish( xz, crest.zw, r, mass.z, high, lump, foamHumps( xz, crest.zw, r, humpWide * high ).x ) - have;
   if ( lacks <= 0.0 ) return;
 
   vec2 slope;
@@ -423,13 +442,16 @@ void main() {
   // Foam the front no longer drives drifts with the water, and is soon gone; what flies has its own time.
   float ages = mix( rolls * slope_ / 0.3, spent, ( 1.0 - drives ) * step( 0.01, sunk ) );
   float wide = max( 0.1, lumpSize * going.w ), lump = 0.0;
+  vec2 humps = vec2( 0.0 );
   vec2 way = normalize( going.xy + 1e-5 );
   float metres = map.w > 1e-3 ? map.x / map.w : 0.0;
   vec2 inFront = foamInFront( place.xz, way, metres );
   if ( drives > 0.01 && going.w > 0.01 && kind < 2.5 ) {
     lump = foamLumps( inFront, wide, lumpLife );
     // What lies there beyond what the front can carry there is left behind: else every spot keeps its highest moment, and all is level.
-    float wish = foamWish( place.xz, way, map.x / max( 1e-3, map.z ), map.y / map.w, going.w / 0.3, lump );
+    float r = map.x / max( 1e-3, map.z );
+    humps = foamHumps( place.xz, way, r, humpWide * going.w / 0.3 );
+    float wish = foamWish( place.xz, way, r, map.y / map.w, going.w / 0.3, lump, humps.x );
     ages += drives * runsOff * clamp( have / max( wish, 0.02 ) - 1.2, 0.0, 2.0 );
   }
   float age = place.w + step_ * ( kind > 2.5 ? 1.0 : ages );
@@ -466,7 +488,7 @@ void main() {
   }
   if ( drives * layered > 0.01 && close > 0.0 ) {
     // The front keeps the foam sheared: what lies on top of it runs ahead of the wave, what lies under it is held back.
-    mean.xz = mix( mean.xz, going.xy * ( 1.0 + drag * ( mix( bottom, top, min( 1.0, under / max( have, 0.02 ) / slides ) ) - 1.0 ) ), drives * layered );
+    mean.xz = mix( mean.xz, going.xy * ( 1.0 + drag * ( mix( bottom, top + tips * min( 1.0, humps.y ) * smoothstep( 0.4, 0.9, under / max( have, 0.02 ) ), min( 1.0, under / max( have, 0.02 ) / slides ) ) - 1.0 ) ), drives * layered );
   }
   rates += close;
   // The eddies push as hard however firmly a piece holds to its neighbours: that only says how far it strays from them.
@@ -567,7 +589,7 @@ export class FoamMotion {
       foamFree: { value: this.freeSum.texture }, foamPicks: { value: this.picks }, step_: { value: FOAM_STEP }, tick: { value: 0 }, time: { value: 0 }, wind: { value: this.wind }, eye: { value: this.eye }, foamBody: { value: this.body },
       sprayOut: { value: new Vector2() }, forward: { value: new Vector2() }, up_: { value: new Vector2() }, thrownUp: { value: new Vector2() }, open: { value: new Vector2() }, hides: { value: new Vector2() },
     };
-    for (const name of ['slope_', ...Object.keys(this.forces).filter((key) => key !== 'slope'), 'fillTime', 'thrown', 'alone', 'gusts', 'humpWide', 'humpLife', 'surges', 'amount', 'lumps', 'runsOff', 'fingers', 'spray', 'least', 'leastFar', 'skin', 'breaks', 'largest', 'most']) uniforms[name] = { value: 0 };
+    for (const name of ['slope_', ...Object.keys(this.forces).filter((key) => key !== 'slope'), 'fillTime', 'thrown', 'alone', 'gusts', 'humpWide', 'humpLife', 'humpSmall', 'surges', 'amount', 'lumps', 'runsOff', 'fingers', 'spray', 'least', 'leastFar', 'skin', 'breaks', 'largest', 'most']) uniforms[name] = { value: 0 };
     this.pass = new FoamPass(uniforms, MOTION_FRAGMENT);
     this.freePass = new FoamPass({ foamPlace: this.state.uniforms.foamPlace, tick: uniforms.tick }, FREE_FRAGMENT);
     this.freeSumPass = new FoamPass({ parts: { value: this.freeParts.texture } }, FREE_SUM_FRAGMENT);
