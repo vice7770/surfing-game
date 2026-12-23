@@ -5,13 +5,14 @@ Nothing here is in the game. The tests are bench rides: a script presses the but
 
 ## The short answer
 
+- **Where it counts most: L2 already held as the surfer stands up.** If the turn then starts at once, 45 of 54 surfers on caught waves are down after 2.5 s today, 40 of them within the first second. Landing low, 10 of 54 are down, as many as when L2 is pressed 0.2 s later. This was found last, by order 11's builder; section 4.
 - **What happens today.** The pop-up ends in a landing crouch, 0.57 m over the deck. The game then lifts the body 0.28 m to the riding stance, while the stance the player already holds folds the legs again. Up and down at once. The push under the feet swings with it, and a light moment in the middle of the turn is when surfers go over.
 - **The trial.** While Crouch is held, the body goes straight from the landing crouch to Crouch.
 - **Crouch: it helps, and the turn stays the same.** On twelve seas (146 turns, 35 waves) 128 surfers are still up 2.5 s after they stood, against 116 today; 12 saved, none lost, on nine waves. After 4 s it is 113 against 99, 14 saved, none lost. With the wetter board as well: 131, and 3° further round.
 - **Compress: nothing.** 12 saved and 7 lost; with the wetter board it takes away part of what that board gives (130 up against 135). In Compress the rise is already the smooth one.
 - **With surfers that push the water, as in the game:** the same in Crouch, on four seas (54 turns): 4 saved, none lost; with the wetter board 8 saved, none lost.
 - **The wetter board alone in Compress, with the push, on eight seas (108 turns, 28 waves): the turn is real, the safety isn't.** 98 up after 2.5 s against 94 (5 saved, 1 lost), 82 against 83 after 4 s, and the nose 4° further round. Without the push the same eight seas gave 109 against 98 of 120.
-- **Next:** order 11 builds it as a switch, for Crouch only (`claude/low-landing`), if the numbers with the push hold up.
+- **Built as a switch by order 11, for Crouch only:** `?standRise=low` on `claude/low-landing`, off by default. With L2 pressed 0.2 s after the stand the stability report doesn't see it (30 turns on Big: 11 falls and 11), and turns begun earlier hardly do.
 
 ## 1. What the trial does
 
@@ -71,15 +72,36 @@ Four seas more, new to every test with the push (8, 1, 2 and 10), and the eight 
 | today, all eight (108 turns, 28 waves) | 98 / 94 / 83 / 61 | | | |
 | wetter board | 102 / 98 / 82 / 63 | +5, −1 (2 to 1) | +7, −8 (2 to 6, 29 %) | +2.6 / +4.0 / +3.7° |
 
-## 4. What isn't settled
+## 4. L2 already held as the surfer stands up
 
-- **The table of section 2 promised more in Compress than the game would give.** With the push the surfers of the two arms ride seas that drift apart, so the pairs are looser, but on eight seas the count is level. Four more are being ridden.
+Order 11's builder tried it on the owner's own waves (three Big seas, 30 turns on 15 waves, the stick for one second from 0.2 s after the stand, the stability report's rule to 5 s): with L2 from the stand itself 20 balance falls today, 5 landing low; with L2 from 0.2 s, 5 and 4. I had put the small gain in the report down to the stick coming late. That was wrong: what decides is when L2 is pressed.
+
+**My own four seas** (6, 11, 1 and 3; Codex's swell; no push), 34 surfers on 17 waves, each turning left and right. Caught waves, 54 turns, still up 1 / 1.5 / 2.5 / 4 / 5 s after the stand (`out/when.txt`, `tools/when.py`):
+
+| L2 pressed | stick from | today | landing low |
+| --- | --- | --- | --- |
+| at the stand | the stand | 14 / 10 / 9 / 9 / 7 | 50 / 48 / 44 / 37 / 24 |
+| at the stand | 0.2 s | 22 / 12 / 11 / 9 / 9 | 53 / 43 / 36 / 29 / 18 |
+| 0.2 s later | the stand | 48 / 47 / 44 / 39 / 25 | 50 / 47 / 43 / 39 / 24 |
+| 0.2 s later | 0.2 s | 49 / 40 / 34 / 26 / 18 | 52 / 48 / 41 / 35 / 21 |
+
+Against today at 2.5 s that is 36 saved and 1 lost in the first row, 27 and 2 in the second, 0 and 1 in the third, 8 and 1 in the fourth.
+
+- **R2 has no such trap.** Compress from the stand or 0.2 s later, the stick at once or 0.2 s later: 45, 44, 36 and 40 of 54 up after 2.5 s.
+- **It is over once the turn waits half a second** (one sea, `out/rises.txt`): L2 from the stand, the stick from 0.5 s: 12 of 12 are up after 1.5 s; going straight, all of them.
+- **It is older than the gentle rise of 17 December.** With the rise as it was before, all 24 turns begun at once fall inside the first second too (one sea). The code says why: as Crouch comes in, `gentle` hands the rise over to the older, quicker one, and the body is thrown up while the legs fold. In the rides order 11's builder opened, the push under the feet goes to 0.42 of the weight 0.7 s after the stand, and in one of them to nothing at 0.9 s. Landing low it stays between 0.84 and 1.1.
+- **What it costs:** in the 11 of the builder's pairs that stand in both, the nose is 3.2° less far round 1.5 s after the stick, and 1.1° after 3 s (7 pairs). With L2 from 0.2 s the turn is today's.
+- **A film** of one such turn, with surfers that push the water (sea 6, wave 3, x 12, to the left, L2 and the stick from the stand): today the surfer falls after 0.85 s; landing low the surfer is still up after 8 s. I picked a wave where the second one rides on. The film stays out of the repo.
+
+## 5. What isn't settled
+
+- **The table of section 2 promised more in Compress than the game would give.** With the push the surfers of the two arms ride seas that drift apart, so the pairs are looser, but on eight seas the count is level. The four more I had planned weren't ridden: the wetter board failed its own stability report first (order 10).
 - **In Crouch the four seas with the push are those the trial was made on.**
 - **Only the first turn, on Big waves.** Medium and small waves, a surfer who steers the whole ride, the pump and the press of the back foot in the first 1.2 s: order 11 asks for the whole stability report and for these.
 - **Going from Crouch to Compress while still coming up** isn't tried. In Compress the trial must not act.
 - **How it feels.** The body stays low instead of coming up and going down again, so the first second will look different.
 
-## 5. To run it again
+## 6. To run it again
 
 `tools/table.py`, `low.py`, `light.py`, `lost.py`, `rows.py` and `livecmp.py` read `rows/*.jsonl.gz` (unpack them first); the option files are beside them, and the bench and its runner are those of [the Snap's retry](../try-2026-12-22/README.md). File names: `low`, `lowc`: the first four seas; `lown`: the eight new ones, read together with the first-turn folder's
-`new*`; `livenow`, `livewetter`: Compress with the push; `liveL…`: Crouch with it (`a` and `b` are the two sides).
+`new*`; `livenow`, `livewetter`: Compress with the push; `liveL…`: Crouch with it (`a` and `b` are the two sides); `whenL`, `whenR`: section 4; `trap6`, `trap6b`, `trap6c`: the same with the rise of today, of before and `slow` (`standRise` in the address).

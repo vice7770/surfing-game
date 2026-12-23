@@ -1,0 +1,34 @@
+Crouch (L2) in today's balance, sea 6, 6 surfers on 3 waves, each turning left and right; how many are still up. 'L2 at' and 'stick at': seconds after the stand; 'never': no stick.
+standRise=gentle, the game today
+  L2 at 0, stick at 0: 12 turns, up at 1 / 1.5 / 2.5 / 5 s: 0 / 0 / 0 / 0
+  L2 at 0, stick at 0.2: 12 turns, up at 1 / 1.5 / 2.5 / 5 s: 0 / 0 / 0 / 0
+  L2 at 0, stick at 0.5: 12 turns, up at 1 / 1.5 / 2.5 / 5 s: 12 / 12 / 7 / 3
+  L2 at 0, stick at 1: 12 turns, up at 1 / 1.5 / 2.5 / 5 s: 12 / 12 / 8 / 4
+  L2 at 0, stick at never: 6 turns, up at 1 / 1.5 / 2.5 / 5 s: 6 / 6 / 6 / 6
+  L2 at 0.2, stick at 0: 12 turns, up at 1 / 1.5 / 2.5 / 5 s: 12 / 12 / 12 / 4
+  L2 at 0.2, stick at 0.2: 12 turns, up at 1 / 1.5 / 2.5 / 5 s: 12 / 7 / 7 / 1
+  L2 at 0.2, stick at 0.5: 12 turns, up at 1 / 1.5 / 2.5 / 5 s: 12 / 12 / 11 / 5
+  L2 at 0.2, stick at 1: 12 turns, up at 1 / 1.5 / 2.5 / 5 s: 12 / 12 / 8 / 4
+  L2 at 0.2, stick at never: 6 turns, up at 1 / 1.5 / 2.5 / 5 s: 6 / 6 / 6 / 6
+without standRise, the rise as it was before 17 December (0.8 s)
+  L2 at 0, stick at 0: 12 turns, up at 1 / 1.5 / 2.5 / 5 s: 0 / 0 / 0 / 0
+  L2 at 0, stick at 0.2: 12 turns, up at 1 / 1.5 / 2.5 / 5 s: 0 / 0 / 0 / 0
+  L2 at 0, stick at 0.5: 12 turns, up at 1 / 1.5 / 2.5 / 5 s: 12 / 12 / 7 / 3
+  L2 at 0, stick at 1: 12 turns, up at 1 / 1.5 / 2.5 / 5 s: 12 / 12 / 8 / 4
+  L2 at 0, stick at never: 6 turns, up at 1 / 1.5 / 2.5 / 5 s: 6 / 6 / 6 / 6
+  L2 at 0.2, stick at 0: 12 turns, up at 1 / 1.5 / 2.5 / 5 s: 8 / 5 / 5 / 0
+  L2 at 0.2, stick at 0.2: 12 turns, up at 1 / 1.5 / 2.5 / 5 s: 11 / 4 / 4 / 2
+  L2 at 0.2, stick at 0.5: 12 turns, up at 1 / 1.5 / 2.5 / 5 s: 12 / 12 / 10 / 4
+  L2 at 0.2, stick at 1: 12 turns, up at 1 / 1.5 / 2.5 / 5 s: 12 / 12 / 7 / 2
+  L2 at 0.2, stick at never: 6 turns, up at 1 / 1.5 / 2.5 / 5 s: 6 / 6 / 6 / 6
+standRise=slow
+  L2 at 0, stick at 0: 12 turns, up at 1 / 1.5 / 2.5 / 5 s: 12 / 8 / 8 / 4
+  L2 at 0, stick at 0.2: 12 turns, up at 1 / 1.5 / 2.5 / 5 s: 12 / 12 / 12 / 7
+  L2 at 0, stick at 0.5: 12 turns, up at 1 / 1.5 / 2.5 / 5 s: 12 / 12 / 11 / 4
+  L2 at 0, stick at 1: 12 turns, up at 1 / 1.5 / 2.5 / 5 s: 12 / 12 / 8 / 2
+  L2 at 0, stick at never: 6 turns, up at 1 / 1.5 / 2.5 / 5 s: 6 / 6 / 6 / 6
+  L2 at 0.2, stick at 0: 12 turns, up at 1 / 1.5 / 2.5 / 5 s: 12 / 5 / 5 / 0
+  L2 at 0.2, stick at 0.2: 12 turns, up at 1 / 1.5 / 2.5 / 5 s: 12 / 3 / 3 / 1
+  L2 at 0.2, stick at 0.5: 12 turns, up at 1 / 1.5 / 2.5 / 5 s: 12 / 9 / 8 / 2
+  L2 at 0.2, stick at 1: 12 turns, up at 1 / 1.5 / 2.5 / 5 s: 12 / 12 / 8 / 2
+  L2 at 0.2, stick at never: 6 turns, up at 1 / 1.5 / 2.5 / 5 s: 6 / 6 / 6 / 6

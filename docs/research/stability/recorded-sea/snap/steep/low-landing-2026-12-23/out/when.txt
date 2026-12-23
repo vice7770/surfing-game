@@ -1,0 +1,38 @@
+all: 68 turns of 34 surfers on 17 waves
+  low, path only  stance from 0 s, stick from 0 s: n 68, up at 1s 62 1.5s 51 2.5s 44 4s 37 5s 24 | against both at 0.2 s, at 2.5 s: saved 5, lost 2
+  low, path only  stance from 0 s, stick from 0.2 s: n 68, up at 1s 65 1.5s 46 2.5s 36 4s 29 5s 18 | against both at 0.2 s, at 2.5 s: saved 1, lost 6
+  low, path only  stance from 0.2 s, stick from 0 s: n 68, up at 1s 62 1.5s 49 2.5s 43 4s 39 5s 24 | against both at 0.2 s, at 2.5 s: saved 4, lost 2
+  low, path only  stance from 0.2 s, stick from 0.2 s: n 68, up at 1s 64 1.5s 52 2.5s 41 4s 35 5s 21 | against both at 0.2 s, at 2.5 s: saved 0, lost 0
+  now             stance from 0 s, stick from 0 s: n 68, up at 1s 28 1.5s 12 2.5s 9 4s 9 5s 7 | against both at 0.2 s, at 2.5 s: saved 0, lost 25
+  now             stance from 0 s, stick from 0.2 s: n 68, up at 1s 36 1.5s 14 2.5s 11 4s 9 5s 9 | against both at 0.2 s, at 2.5 s: saved 3, lost 26
+  now             stance from 0.2 s, stick from 0 s: n 68, up at 1s 60 1.5s 49 2.5s 44 4s 39 5s 25 | against both at 0.2 s, at 2.5 s: saved 13, lost 3
+  now             stance from 0.2 s, stick from 0.2 s: n 68, up at 1s 61 1.5s 43 2.5s 34 4s 26 5s 18 | against both at 0.2 s, at 2.5 s: saved 0, lost 0
+  low against now, stance 0, stick 0: 68 pairs, 1s 28->62 1.5s 12->51 2.5s 9->44 4s 9->37 5s 7->24, saved 36 lost 1 at 2.5 s
+  low against now, stance 0, stick 0.2: 68 pairs, 1s 36->65 1.5s 14->46 2.5s 11->36 4s 9->29 5s 9->18, saved 27 lost 2 at 2.5 s
+  low against now, stance 0.2, stick 0: 68 pairs, 1s 60->62 1.5s 49->49 2.5s 44->43 4s 39->39 5s 25->24, saved 0 lost 1 at 2.5 s
+  low against now, stance 0.2, stick 0.2: 68 pairs, 1s 61->64 1.5s 43->52 2.5s 34->41 4s 26->35 5s 18->21, saved 8 lost 1 at 2.5 s
+caught: 54 turns of 27 surfers on 13 waves
+  low, path only  stance from 0 s, stick from 0 s: n 54, up at 1s 50 1.5s 48 2.5s 44 4s 37 5s 24 | against both at 0.2 s, at 2.5 s: saved 5, lost 2
+  low, path only  stance from 0 s, stick from 0.2 s: n 54, up at 1s 53 1.5s 43 2.5s 36 4s 29 5s 18 | against both at 0.2 s, at 2.5 s: saved 1, lost 6
+  low, path only  stance from 0.2 s, stick from 0 s: n 54, up at 1s 50 1.5s 47 2.5s 43 4s 39 5s 24 | against both at 0.2 s, at 2.5 s: saved 4, lost 2
+  low, path only  stance from 0.2 s, stick from 0.2 s: n 54, up at 1s 52 1.5s 48 2.5s 41 4s 35 5s 21 | against both at 0.2 s, at 2.5 s: saved 0, lost 0
+  now             stance from 0 s, stick from 0 s: n 54, up at 1s 14 1.5s 10 2.5s 9 4s 9 5s 7 | against both at 0.2 s, at 2.5 s: saved 0, lost 25
+  now             stance from 0 s, stick from 0.2 s: n 54, up at 1s 22 1.5s 12 2.5s 11 4s 9 5s 9 | against both at 0.2 s, at 2.5 s: saved 3, lost 26
+  now             stance from 0.2 s, stick from 0 s: n 54, up at 1s 48 1.5s 47 2.5s 44 4s 39 5s 25 | against both at 0.2 s, at 2.5 s: saved 13, lost 3
+  now             stance from 0.2 s, stick from 0.2 s: n 54, up at 1s 49 1.5s 40 2.5s 34 4s 26 5s 18 | against both at 0.2 s, at 2.5 s: saved 0, lost 0
+  low against now, stance 0, stick 0: 54 pairs, 1s 14->50 1.5s 10->48 2.5s 9->44 4s 9->37 5s 7->24, saved 36 lost 1 at 2.5 s
+  low against now, stance 0, stick 0.2: 54 pairs, 1s 22->53 1.5s 12->43 2.5s 11->36 4s 9->29 5s 9->18, saved 27 lost 2 at 2.5 s
+  low against now, stance 0.2, stick 0: 54 pairs, 1s 48->50 1.5s 47->47 2.5s 44->43 4s 39->39 5s 25->24, saved 0 lost 1 at 2.5 s
+  low against now, stance 0.2, stick 0.2: 54 pairs, 1s 49->52 1.5s 40->48 2.5s 34->41 4s 26->35 5s 18->21, saved 8 lost 1 at 2.5 s
+
+Compress (R2):
+all: 68 turns of 34 surfers on 17 waves
+  now             stance from 0 s, stick from 0 s: n 68, up at 1s 64 1.5s 48 2.5s 45 4s 37 5s 27 | against both at 0.2 s, at 2.5 s: saved 9, lost 4
+  now             stance from 0 s, stick from 0.2 s: n 68, up at 1s 67 1.5s 51 2.5s 44 4s 38 5s 27 | against both at 0.2 s, at 2.5 s: saved 8, lost 4
+  now             stance from 0.2 s, stick from 0 s: n 68, up at 1s 60 1.5s 46 2.5s 36 4s 32 5s 22 | against both at 0.2 s, at 2.5 s: saved 4, lost 8
+  now             stance from 0.2 s, stick from 0.2 s: n 68, up at 1s 63 1.5s 52 2.5s 40 4s 33 5s 23 | against both at 0.2 s, at 2.5 s: saved 0, lost 0
+caught: 54 turns of 27 surfers on 13 waves
+  now             stance from 0 s, stick from 0 s: n 54, up at 1s 50 1.5s 46 2.5s 45 4s 37 5s 27 | against both at 0.2 s, at 2.5 s: saved 9, lost 4
+  now             stance from 0 s, stick from 0.2 s: n 54, up at 1s 53 1.5s 49 2.5s 44 4s 38 5s 27 | against both at 0.2 s, at 2.5 s: saved 8, lost 4
+  now             stance from 0.2 s, stick from 0 s: n 54, up at 1s 48 1.5s 42 2.5s 36 4s 32 5s 22 | against both at 0.2 s, at 2.5 s: saved 4, lost 8
+  now             stance from 0.2 s, stick from 0.2 s: n 54, up at 1s 51 1.5s 45 2.5s 40 4s 33 5s 23 | against both at 0.2 s, at 2.5 s: saved 0, lost 0

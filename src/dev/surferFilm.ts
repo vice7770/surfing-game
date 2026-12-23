@@ -165,7 +165,7 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
         if (session.phase === 'standing' && standAt !== undefined) {
           const was = snapDrive.mode, d = snapDrive.next(t - standAt, board, frame, faceAt);
           if (was < 4 && snapDrive.mode >= 4) site = { t: +t.toFixed(4), tick: now - placedTick, since: +(t - standAt).toFixed(3), x: +board.centerOfMass.x.toFixed(3), z: +board.centerOfMass.z.toFixed(3), slope: +faceAt().slope.toFixed(2) };
-          input.steer = d.steer; if (d.compress > 0) input.compress = d.compress; if (d.snap > 0) input.snap = d.snap;
+          input.steer = d.steer; if (d.compress > 0) input.compress = d.compress; if (d.crouch > 0) input.crouch = d.crouch; if (d.snap > 0) input.snap = d.snap;
           if (!trimmed && speedThroughWater(board, water, trimSample) >= 4.4) trimmed = true;
           if (!trimmed) input.trim = 1;
         } else if (session.phase === 'prone') {
