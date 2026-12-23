@@ -11,6 +11,7 @@
 import '../../../../../scripts/stability-location';
 import { readFileSync } from 'node:fs';
 import { Quaternion, Vector3 } from 'three';
+import { BOARD_CENTRE, deckAt, railHalfWidth } from '../../../../../src/scene/rig/boardDeck';
 import { GET_UP } from '../../../../../src/scene/rig/getUp';
 import { readGlbSkeleton } from '../../../../../src/scene/rig/glbSkeleton';
 import { BONES } from '../../../../../src/scene/rig/humanoidBones';
@@ -58,7 +59,24 @@ function rounded(toBoard: Quaternion): number {
   return ((pelvis - chest) * 180) / Math.PI;
 }
 
-type Picture = { t: number; phase: string; place: number[][]; pitch: number; round: number };
+/** A finger's or a palm's half thickness, m. */
+const FLESH = 0.01;
+/** A hand's joints and fingertips: how far inside the rail its outermost is, less the flesh round it, and how high its lowest is over the deck's, m. */
+const HANDS = SIDES.map((s) => [bones.get(BONES.hand[s])!, ...[...bones.values()].filter((b) => b.name.startsWith(BONES.hand[s]) && b.name !== BONES.hand[s])]);
+function palms(board: Vector3, inverse: Quaternion): { inside: number; over: number; who: string }[] {
+  return HANDS.map((joints, i) => {
+    const out = { inside: 9, over: 9, who: '' };
+    for (const joint of joints) {
+      const q = joint.getWorldPosition(new Vector3()).sub(board).applyQuaternion(inverse).add(BOARD_CENTRE);
+      const inside = railHalfWidth(q.z) - q.x * (i ? -1 : 1) - FLESH;
+      if (inside < out.inside) { out.inside = inside; out.who = joint.name.replace(BONES.hand[SIDES[i]], ''); }
+      out.over = Math.min(out.over, q.y - deckAt(q.z));
+    }
+    return out;
+  });
+}
+
+type Picture = { t: number; phase: string; place: number[][]; pitch: number; round: number; palms: ReturnType<typeof palms> };
 /** The ride drawn at these moments (s from the stand): each part's place on the board. */
 function draw(ride: any, moments: number[]): Picture[] {
   for (const { bone, turn, place } of rest) { bone.quaternion.copy(turn); bone.position.copy(place); }
@@ -73,7 +91,7 @@ function draw(ride: any, moments: number[]): Picture[] {
     play(state, motion, between(ride.frames, t + ride.stand), ride.frames);
     body.update(state);
     inverse.copy(state.boardQuaternion).invert();
-    return { t, phase: state.phase, pitch: Math.asin(v.set(0, 0, 1).applyQuaternion(state.boardQuaternion).y), round: rounded(inverse), place: NAMES.map((n) => bones.get(n)!.getWorldPosition(v).sub(state.boardPosition).applyQuaternion(inverse).toArray()) };
+    return { t, phase: state.phase, pitch: Math.asin(v.set(0, 0, 1).applyQuaternion(state.boardQuaternion).y), round: rounded(inverse), palms: palms(state.boardPosition, inverse), place: NAMES.map((n) => bones.get(n)!.getWorldPosition(v).sub(state.boardPosition).applyQuaternion(inverse).toArray()) };
   });
 }
 
@@ -104,14 +122,14 @@ const worst = new Map<string, Map<string, { off: number; t: number; ride: string
 const UPON = { hips: GET_UP.hips.by - UP, leave: GET_UP.hands.leave - UP, rear: LANDING_TIME * (GET_UP.feet.rear - 1), front: LANDING_TIME * (GET_UP.feet.front - 1) };
 const DEG = 180 / Math.PI;
 /** What the clips' surfers do over the planted hands and after them (clips 33 and 52), the widest of all rides. */
-const crouch = { trunk: [90, -90], round: [180, 0], bent: 0, knees: [180, 0], after: [180, 0], tall: [90, -90], arms: 1, ahead: -1, dip: 0, slack: 1, rise: [9, 0] };
+const crouch = { trunk: [90, -90], round: [180, 0], bent: 0, knees: [180, 0], after: [180, 0], tall: [90, -90], arms: 1, palm: { front: 9, rear: 9 }, palmBy: '', ahead: -1, dip: 0, slack: 1, rise: [9, 0] };
 const wider = (range: number[], x: number) => { range[0] = Math.min(range[0], x); range[1] = Math.max(range[1], x); };
 const way = { out: 0, low: 1, step: 0, cross: 0, back: 0, under: 1, toes: 1 };
 let count = 0;
 const quick = new Map<string, { go: number; at: string; kick: number; kickAt: string }>();
 const span = (range: number[], digits = 0) => range.map((x) => x.toFixed(digits)).join(' to ');
 function crouchWords(c: typeof crouch): string {
-  return `trunk ${span(c.trunk)} up, back rounded ${span(c.round)}, a leg over its foot no straighter than ${c.bent.toFixed(0)}, knees on the deck ${span(c.knees)}, inside the arms by ${cm(c.arms)}, front foot ahead of the hands ${cm(c.ahead)}; 0.15 s after the hands: knees ${span(c.after)}, trunk ${span(c.tall)}; the rise ${span(c.rise, 2)} s, dips ${cm(c.dip)}, slowest ${c.slack.toFixed(2)} of its mean`;
+  return `trunk ${span(c.trunk)} up, back rounded ${span(c.round)}, a leg over its foot no straighter than ${c.bent.toFixed(0)}, knees on the deck ${span(c.knees)}, inside the arms by ${cm(c.arms)}, front foot ahead of the hands ${cm(c.ahead)}, the front palm inside the rail by ${cm(c.palm.front)}, the rear one ${cm(c.palm.rear)} (${c.palmBy}); 0.15 s after the hands: knees ${span(c.after)}, trunk ${span(c.tall)}; the rise ${span(c.rise, 2)} s, dips ${cm(c.dip)}, slowest ${c.slack.toFixed(2)} of its mean`;
 }
 for (const ride of data.rides) {
   const short = Math.min(ride.fell ?? Infinity, ride.frames.at(-1).t) - ride.stand;
@@ -173,7 +191,7 @@ for (const ride of data.rides) {
     const [u, w] = [a, b].map((x) => x.map((c, i) => c - k[i]));
     return Math.acos(u.reduce((sum, c, i) => sum + c * w[i], 0) / Math.hypot(...u) / Math.hypot(...w)) * DEG;
   };
-  const mine = { trunk: [90, -90], round: [180, 0], bent: 0, bentAt: 0, knees: [180, 0], after: [180, 0], tall: [90, -90], arms: 1, armsAt: 0, ahead: -1, dip: 0, slack: 1, slackAt: 0, rise: [9, 0] };
+  const mine = { trunk: [90, -90], round: [180, 0], bent: 0, bentAt: 0, knees: [180, 0], after: [180, 0], tall: [90, -90], arms: 1, palm: { front: 9, rear: 9 }, palmBy: '', armsAt: 0, armsBy: '', ahead: -1, dip: 0, slack: 1, slackAt: 0, rise: [9, 0] };
   const heights: { t: number; y: number }[] = [];
   const trunks: string[] = [];
   for (const p of base) {
@@ -188,7 +206,7 @@ for (const ride of data.rides) {
         const [knee, arm, hand] = [p.place[at('knee', s2)], p.place[NAMES.indexOf(BONES.arm[s3])], p.place[at('hand', s3)]];
         const down = Math.max(0, Math.min(1, (arm[1] - knee[1]) / (arm[1] - hand[1])));
         const inside = (s3 === 'left' ? 1 : -1) * (arm[0] + (hand[0] - arm[0]) * down - knee[0]);
-        if (inside < mine.arms) { mine.arms = inside; mine.armsAt = p.t; }
+        if (inside < mine.arms) { mine.arms = inside; mine.armsAt = p.t; mine.armsBy = `${s2 === front ? 'front' : 'rear'} knee, ${s3 === front ? 'front' : 'rear'} arm`; }
       }
       const [ankle, ball] = [p.place[at('ankle', front)], p.place[at('toe', front)]];
       if (p.t >= UPON.front) mine.ahead = Math.max(mine.ahead, (ankle[2] + ball[2]) / 2 - Math.min(...SIDES.map((s2) => p.place[at('hand', s2)][2])));
@@ -196,6 +214,9 @@ for (const ride of data.rides) {
       for (const s2 of SIDES) if (p.place[at('ankle', s2)][2] > p.place[NAMES.indexOf(BONES.upLeg[s2])][2] - 0.15 && bend(p, s2) > mine.bent) { mine.bent = bend(p, s2); mine.bentAt = p.t; }
     }
     for (const [who, s2] of [['front', front], ['rear', rear]] as const) {
+      // Planted: the whole hand over the deck.
+      const palm = p.palms[SIDES.indexOf(s2)];
+      if (p.t >= GET_UP.hands.by - UP && p.t <= UPON.leave && palm.inside < mine.palm[who]) { mine.palm[who] = palm.inside; mine.palmBy = `${mine.palmBy.replace(new RegExp(`${who} [^;]*; `), '')}${who} ${palm.who} ${p.t.toFixed(2)}, ${cm(palm.over)} over; `; }
       if (p.t >= UPON[who] && p.t <= UPON.leave) wider(mine.knees, bend(p, s2));
       if (p.t > UPON.leave && p.t <= UPON.leave + 0.15) wider(mine.after, bend(p, s2));
     }
@@ -218,9 +239,10 @@ for (const ride of data.rides) {
   }
   for (const key of ['trunk', 'round', 'knees', 'after', 'tall', 'rise'] as const) if (key !== 'rise' || mine.rise[1] > 0) mine[key].forEach((x) => wider(crouch[key], x));
   for (const key of ['bent', 'ahead', 'dip'] as const) crouch[key] = Math.max(crouch[key], mine[key]);
+  for (const key of ['front', 'rear'] as const) if (mine.palm[key] < crouch.palm[key]) { crouch.palm[key] = mine.palm[key]; crouch.palmBy = mine.palmBy; }
   for (const key of ['arms', 'slack'] as const) crouch[key] = Math.min(crouch[key], mine[key]);
   if (process.env.LIST) {
-    console.log(`${''.padEnd(24)} ${crouchWords(mine)}; least inside at ${mine.armsAt.toFixed(2)}, straightest at ${mine.bentAt.toFixed(2)}, slowest at ${mine.slackAt.toFixed(2)}`);
+    console.log(`${''.padEnd(24)} ${crouchWords(mine)}; least inside at ${mine.armsAt.toFixed(2)} (${mine.armsBy}), straightest at ${mine.bentAt.toFixed(2)}, slowest at ${mine.slackAt.toFixed(2)}`);
     if (process.env.LIST === '2') console.log(`${''.padEnd(24)} trunk/round/front knee/rear knee/hips/shoulders ${trunks.join('  ')}`);
   }
   way.out = Math.max(way.out, own.out); way.low = Math.min(way.low, own.low); way.step = Math.max(way.step, own.step); way.cross = Math.max(way.cross, own.cross); way.back = Math.max(way.back, own.back); way.under = Math.min(way.under, own.under); way.toes = Math.min(way.toes, own.toes);

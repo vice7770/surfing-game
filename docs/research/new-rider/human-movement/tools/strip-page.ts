@@ -13,12 +13,13 @@ import { SkinnedSurfer } from '../../../../../src/scene/character/SkinnedSurfer'
 import { BONES } from '../../../../../src/scene/rig/humanoidBones';
 import { RiderMotion } from '../../../../../src/scene/rig/riderMotion';
 import { createRiderVisualState } from '../../../../../src/scene/rig/riderVisualState';
+import { RIDER_SNAPSHOT } from '../../../../../src/wave/SurfZoneRunner';
 import { between, play, setRise, setSwitches } from './play';
 
-interface View { script: string; wave: number; width: number; height: number; distance: number; side: number; look?: number; fov?: number; body?: string; rows?: Row[]; pose?: string; round?: boolean; turning?: boolean; water?: number; fps?: number }
+interface View { script: string; wave: number; width: number; height: number; distance: number; side: number; look?: number; fov?: number; body?: string; rows?: Row[]; pose?: string; round?: boolean; turning?: boolean; water?: number; fps?: number; roll?: number }
 /** A row may have its own side, distance and height of the camera. */
-interface Row { name: string; body?: string; pose?: string; times?: (number | null)[]; turning?: boolean; side?: number; distance?: number; look?: number; script?: string; wave?: number }
-/** `from` and `step` s after the stand, or `times`; `side`: the camera's bearing off the board's nose at the first moment, degrees (90 its left); `round`: it goes round with the board. A traced clip has its nose along z, `turning` where the clip's lens saw it. */
+interface Row { name: string; body?: string; pose?: string; times?: (number | null)[]; turning?: boolean; side?: number; distance?: number; look?: number; script?: string; wave?: number; roll?: number }
+/** `from` and `step` s after the stand, or `times`; `side`: the camera's bearing off the board's nose at the first moment, degrees (90 its left); `round`: it goes round with the board; `roll`: the ride's board and body rolled together by so many degrees more, the left rail down. A traced clip has its nose along z, `turning` where the clip's lens saw it. */
 interface Spec extends View { times?: number[]; hands?: boolean; from: number; step: number; count: number }
 /** `speed` 1 or slower; `title` under the pictures. */
 interface Part extends View { from: number; to: number; speed?: number; title: string }
@@ -82,7 +83,8 @@ class Stage {
     if (this.view.pose) return this.drawPose(t);
     const { ride, state, camera, sun, patch, board } = this;
     setSwitches(this.view.body);
-    let f = between(ride.frames, this.at + ride.stand);
+    const moment = () => rolled(between(ride.frames, this.at + ride.stand), this.view.roll ?? 0);
+    let f = moment();
     const last = ride.frames.at(-1).t - ride.stand;
     // Up to the picture's first moment at the ride's own steps; a strip's pictures are the steps nearest to its moments (`fps`: every so many
     // of them, as a slower display draws the ride), so that no picture comes a hair after another. A slow film's go between the steps.
@@ -91,7 +93,7 @@ class Stage {
     const to = this.tick < 1 / 60 - 1e-6 ? Math.min(t, last) : steps.reduce((a, b) => (Math.abs(b - t) < Math.abs(a - t) ? b : a));
     while (this.at < to - 1e-6) {
       this.at = to - this.at > 0.1 || this.tick > 1 / 60 - 1e-6 ? steps.find((step) => step > this.at + 1e-6)! : Math.min(to, this.at + this.tick);
-      f = between(ride.frames, this.at + ride.stand);
+      f = moment();
       play(state, this.motion, f, ride.frames);
       this.surfer.update(state, camera.position);
     }
@@ -230,6 +232,17 @@ class Stage {
     this.renderer.dispose();
     this.renderer.forceContextLoss();
   }
+}
+
+/** A step of the ride with the board and the seven points on it rolled about the board's length by `degrees` more, the left rail down. */
+function rolled(f: any, degrees: number): any {
+  if (!degrees) return f;
+  const at = new Vector3().fromArray(f.board, 0);
+  const lies = new Quaternion().fromArray(f.board, 3);
+  const turn = new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1).applyQuaternion(lies), (-degrees * Math.PI) / 180);
+  const rider = [...f.rider];
+  for (let i = 0; i < 7; i += 1) new Vector3().fromArray(rider, RIDER_SNAPSHOT.points + 3 * i).sub(at).applyQuaternion(turn).add(at).toArray(rider, RIDER_SNAPSHOT.points + 3 * i);
+  return { ...f, rider, board: [...at.toArray(), ...lies.premultiply(turn).toArray(), ...f.board.slice(7)] };
 }
 
 const rowsOf = (view: View): Row[] => view.rows ?? [{ name: '', body: view.body }];

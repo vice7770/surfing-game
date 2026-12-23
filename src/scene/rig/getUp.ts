@@ -11,14 +11,14 @@
  * the ride's again. The feet end where the ride has them.
  */
 export const GET_UP = {
-  /** Each hand's place: `ribs` of the trunk's length ahead of the hips, `apart` m, `inboard` of the rail, `above` the deck; there `by`, `over` m higher and `round` m further out on its way (clear of its own shoulder); it leaves at `leave`. */
-  hands: { ribs: 1.24, apart: 0.46, inboard: 0.02, above: 0.03, by: 0.28, over: 0.03, round: 0.12, leave: 1.16 },
+  /** Each hand's place: `ribs` of the trunk's length ahead of the hips, `apart` m, `inboard` of the rail (the wrist: the little finger, 4 cm further out, is still on the deck), `above` the deck; there `by`, `over` m higher and `round` m further out on its way (clear of its own shoulder); it leaves at `leave`. */
+  hands: { ribs: 1.24, apart: 0.46, inboard: 0.062, above: 0.036, by: 0.3, over: 0.03, round: 0.12, leave: 1.16 },
   /** The elbows, degrees, bent as the hands go down, open to `straight`; turned from their side in the stroke to beside the ribs by `turned`. */
-  arms: { bent: 62, open: 172, from: 0.2, straight: 0.6, turned: 0.4 },
+  arms: { bent: 62, open: 172, from: 0.2, straight: 0.6, turned: 0.45 },
   /** The chest leaves how it lay as the hands go down (over `fade`, s), and is no lower than it lay, `lay` degrees over the deck, until the hips come up; then no lower than `low`. */
   chest: { fade: 0.24, lay: 14, low: -20 },
-  /** The heel of the hand comes up onto the fingertips, m, the hand tilted, degrees. */
-  tips: { from: 0.56, by: 0.88, up: 0.09, tilt: 34 },
+  /** The heel of the hand comes up onto the fingertips, m, the hand tilted, degrees; `long` m from the wrist to those. */
+  tips: { from: 0.56, by: 0.88, up: 0.09, tilt: 39, long: 0.14 },
   /** The hips stay where they lay, then go `high` m up and `ahead` m along, so that the knees pass under them over the deck, and `sink` m down onto the feet as those land. */
   hips: { from: 0.32, by: 0.88, high: 0.46, ahead: 0.14, there: 1.05, sink: 0.06, lands: 0.9, low: 1.16 },
   /** The lower back's share of the chest's line over the deck while the hips are down: an arch; then a back rounded by `round` degrees from the seat to the shoulders (clip 52 at 39.4-39.6 s). */
@@ -27,10 +27,10 @@ export const GET_UP = {
   heels: { front: 78, rear: 58, up: 0.2, from: 0.34, by: 0.66, apart: 0.155 },
   /** Each foot is on the deck at this share of the landing, up to `lift` m over its straight way, highest at the share `high` of it; it turns from how it lay to how it stands from the share `from` of its way to `by`, the toes trailing clear of the deck. */
   feet: { rear: 0.62, front: 0.78, lift: { rear: 0.14, front: 0.14 }, high: 0.4, from: 0.2, by: 0.9 },
-  /** The front knee comes through between the arms, leaning `lean` degrees toward the toes' side (off the chest) from share `from` of the foot's way to `by`; the rear one goes `aside` (a share of forward) as it passes over the deck. */
-  knees: { lean: 35, from: 0.35, by: 0.8, aside: 0.35 },
-  /** From the hands' leaving, the trunk, the head and the hands go over to the stand's own movement (`MOVEMENTS.stand`) in `hands` s, the hips and the legs to where the ride has them in `body`: low for a while yet (clip 52: 0.15 to 0.6 s). */
-  off: { hands: 0.2, body: 0.5 },
+  /** The front knee comes through between the arms, leaning `lean` degrees toward the toes' side (off the chest) from share `from` of the foot's way to `by`; the rear one goes `aside` (a share of forward) as it passes over the deck, and `stance` of the way to where the ride has it: clear of the arm on its side. */
+  knees: { lean: 35, from: 0.35, by: 0.8, aside: 0.05, stance: 0.7 },
+  /** From the hands' leaving, the trunk, the head and the hands go over to the stand's own movement (`MOVEMENTS.stand`) in `hands` s, the hips and the legs to where the ride has them in `body`: low for a while yet (clip 52: 0.15 to 0.6 s). A hand comes `lift` m up off the deck as it goes. */
+  off: { hands: 0.2, body: 0.5, lift: 0.05 },
   /** The eyes no lower than `look` below the level, and the neck bent back no further than `neck`, degrees. */
   look: 8, neck: 82,
 };

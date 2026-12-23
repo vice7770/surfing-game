@@ -4,6 +4,7 @@ import { AttachedRider, LANDING_TIME, PUSH_TIME } from '../../physics/AttachedRi
 import { BoardBody } from '../../physics/BoardBody';
 import { PlaneWater } from '../../physics/PlaneWater';
 import type { StanceName } from '../../physics/riderPosture';
+import { BOARD_CENTRE, railHalfWidth } from './boardDeck';
 import { GET_UP } from './getUp';
 import { BONES } from './humanoidBones';
 import { PosedBody } from './posedBody';
@@ -20,10 +21,10 @@ const STOOD = PUSH_TIME + LANDING_TIME;
 /** The ride's own steps, 240 a second. */
 const FINE = 1 / 240;
 
-/** A surfer gets up: what the drawing is told at each of the ride's steps, in the ride's own time. `known`: as this player's surfer. */
-function ride(stance: StanceName, known = true): { began: number; states: RiderVisualState[] } {
+/** A surfer gets up: what the drawing is told at each of the ride's steps, in the ride's own time. `known`: as this player's surfer; `speed` m/s; `paddles`: until just before, or lying still. */
+function ride(stance: StanceName, { known = true, speed = 6, paddles = true } = {}): { began: number; states: RiderVisualState[] } {
   const board = new BoardBody();
-  board.place(new Vector3(0, board.shape.centerOfMass.y, 0), new Quaternion(), new Vector3(0, 0, 6));
+  board.place(new Vector3(0, board.shape.centerOfMass.y, 0), new Quaternion(), new Vector3(0, 0, speed));
   const rider = new AttachedRider(board.shape, { phase: 'prone', stance });
   board.attach(rider);
   const water = new PlaneWater();
@@ -31,7 +32,7 @@ function ride(stance: StanceName, known = true): { began: number; states: RiderV
   let began = Number.NaN;
   for (let n = 1; n <= 240 * 4.6; n += 1) {
     const t = n * FINE;
-    rider.paddle = t < 2.4;
+    rider.paddle = paddles && t < 2.4;
     if (n === 576) rider.popUp();
     board.step(FINE, water);
     if (rider.phase === 'push' && !Number.isFinite(began)) began = t - rider.inPhase;
@@ -107,6 +108,30 @@ describe.each(['regular', 'goofy'] as const)('`?bodyMoves=clips`: getting up, %s
     }
     const before = between(off, GET_UP.hands.leave - 0.1, GET_UP.hands.leave)[0];
     expect(Math.max(before.hand.left.y, before.hand.right.y) - place.left.y).toBeGreaterThan(0.12);
+  });
+  it('from the last stroke or from lying still, each whole hand is on the deck, none of it over the rail, and gets there without a hop', () => {
+    for (const [how, frames] of [['paddling', on], ['still', draw(ride(stance, { speed: 1.5, paddles: false }), 'clips', SIXTY)]] as const) {
+      for (const f of between(frames, GET_UP.hands.by + 0.12, GET_UP.hands.leave - 0.02)) for (const side of SIDES) {
+        // The little finger's outer side is 5 cm further out than the wrist.
+        const inside = railHalfWidth(f.hand[side].z + BOARD_CENTRE.z) - Math.abs(f.hand[side].x);
+        expect(inside, `${how} ${side} ${f.t}`).toBeGreaterThan(0.055);
+        expect(inside, `${how} ${side} ${f.t}`).toBeLessThan(0.08);
+        expect(Math.sign(f.hand[side].x), `${how} ${side} ${f.t}`).toBe(side === 'left' ? 1 : -1);
+      }
+      const down = between(frames, 0, GET_UP.hands.leave);
+      for (let i = 1; i < down.length; i += 1) for (const side of SIDES) expect(down[i].hand[side].distanceTo(down[i - 1].hand[side]), `${how} ${side} ${down[i].t}`).toBeLessThan(0.14);
+    }
+  });
+  it('the knees stay inside the arms while the hands are down', () => {
+    for (const f of between(on, PUSH_TIME + 0.05, GET_UP.hands.leave)) for (const side of SIDES) {
+      // The arm on the knee's own side, at the knee's height: a leg and an arm are 5 and 4 cm thick there.
+      const knee = f.knee[side];
+      const arm = knee.x > 0 ? 'left' : 'right';
+      const share = (knee.y - f.hand[arm].y) / (f.shoulder[arm].y - f.hand[arm].y);
+      if (share > 1) continue;
+      const at = f.hand[arm].clone().lerp(f.shoulder[arm], Math.max(0, share));
+      expect(Math.abs(at.x) - Math.abs(knee.x), `${side} ${f.t}`).toBeGreaterThan(0.02);
+    }
   });
   it('the legs swing under without kneeling: no knee on the deck once the hips are up', () => {
     // The planted wrist is `above` the deck, a knee's middle about 4.5 cm over it when it kneels.
@@ -198,7 +223,7 @@ describe.each(['regular', 'goofy'] as const)('`?bodyMoves=clips`: getting up, %s
 
 describe('`?bodyMoves=clips`: getting up', () => {
   it('a surfer whose buttons aren\'t known (another player\'s) gets up as before', () => {
-    const other = ride('regular', false);
+    const other = ride('regular', { known: false });
     const upToStanding = (body: 'clips' | undefined) => between(draw(other, body, SIXTY), 0, PUSH_TIME + LANDING_TIME - 0.05);
     expect(upToStanding('clips')).toEqual(upToStanding(undefined));
   });
