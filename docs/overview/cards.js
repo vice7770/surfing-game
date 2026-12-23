@@ -2,9 +2,12 @@
 // state: now (being worked on), you (waits for you), next (not started), done (finished). agents: how many work on it at this moment.
 // need: only with state you, the one thing asked of you.
 window.LINEUP = {
-  updated: '2026-12-23T11:47:00+01:00',
+  updated: '2026-12-23T11:48:00+01:00',
   coordinator: 'One more Claude coordinates: it hands out the work and checks what comes back.',
   cards: [
+    { id: 'old-tubes', area: 'Waves', state: 'you', agents: 0, title: 'Old tubes in the main version',
+      what: 'They are out of your game: the Wave Pool keeps its Peeling tube, and every other tube is off. The main version still has them.',
+      need: 'Yes or no in the chat: take them out of the main version too?' },
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam from Blender particles',
       what: 'Blender simulates the foam and the drops that fly off. The game plays them as a texture, and the engine decides how much.',
       now: 'The first Blender roller tears into lips and drops. The next one is made at the Canyon\u2019s own strength.',
@@ -20,8 +23,6 @@ window.LINEUP = {
     { id: 'slow-boards', area: 'Movement', state: 'done', agents: 0, title: 'Slow boards are in your game',
       what: 'On a slow board the surfer stands square in place of tipping over. Turn it on or off in Settings, Gameplay: \u201cStand square on a slow board\u201d.',
       result: 'After 5 seconds 60 of 100 surfers are still riding, against 46 without it. After 10 seconds 29, against 20.' },
-    { id: 'old-tubes', area: 'Waves', state: 'done', agents: 0, title: 'Old tubes are out',
-      what: 'The Wave Pool keeps its Peeling tube, and every other tube is switched off. Online pool rooms have Training only.' },
     { id: 'tube-foam', area: 'Foam', state: 'next', agents: 0, title: 'Foam on the Wave Pool tube',
       what: 'The amount of foam the falling lip makes is worked out and kept. Then come the pictures and the video.',
       now: 'when the Canyon\u2019s foam is done.' },
