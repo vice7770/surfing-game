@@ -1,5 +1,6 @@
 import { Quaternion, Vector3 } from 'three';
 import { POINT, type RiderVisualState } from './riderVisualState';
+import { RIG_SWITCHES } from './stanceBlend';
 
 /**
  * A drawn point's jump decays with this half-life, s (Holden's critically
@@ -22,6 +23,8 @@ const JUMP = 3;
  * frames at 144 Hz), then the point's rate is learned again from its motion.
  */
 const JUMP_SPREAD = 2;
+/** Riding with `?bodyMoves=clips`: a picture as long as a physics step, s, takes a jump in whole, so it carries on only in shorter ones, and only while the point still goes that fast. */
+const STEP_LONG = 1 / 60;
 /** The pelvis point this far, m, from the last frame's: a teleport, drawn at once. */
 const TELEPORT = 3;
 /**
@@ -161,6 +164,7 @@ export class PointInertia {
       return;
     }
     const base = (2 * LN2) / POINT_INERTIA_HALF_LIFE;
+    const own = RIG_SWITCHES.bodyMoves === 'clips' && state.phase === 'standing' && !switched;
     state.points.forEach((point, i) => {
       const track = this.tracks[i];
       const goal = toFrame(point, scratch);
@@ -169,7 +173,7 @@ export class PointInertia {
       // Just after a jump its rate is the jump's: the jump may carry on (drawn over the frames between two steps),
       // else the point's rate is learned again from its motion.
       const after = track.spread > 0;
-      const continuing = after && track.spread <= JUMP_SPREAD && goalRate.distanceTo(track.goalRate) > JUMP;
+      const continuing = after && track.spread <= JUMP_SPREAD && (own ? goalRate.length() > JUMP && dt < 0.95 * STEP_LONG : goalRate.distanceTo(track.goalRate) > JUMP);
       track.spread = continuing ? track.spread + 1 : 0;
       // The landing's feet are the rig's to swing (`HumanoidRig.swingFeet`, the animation-realism plan's phase 3: they
       // plant, not slide): taken as they are, at rest on the board, so none of the jump glides on into standing.
@@ -184,9 +188,12 @@ export class PointInertia {
         track.spread = 0;
       } else if (switched || continuing || (!after && off > JUMP * dt)) {
         goalRate.copy(track.goalRate);
-        track.offset.copy(track.drawn).addScaledVector(track.drawnRate, dt).sub(goal);
+        // A slow picture takes in several steps, the jump at any of them: as if at the middle one.
+        const late = own ? Math.max(0, dt - STEP_LONG) / 2 : 0;
+        track.offset.copy(track.drawn).addScaledVector(track.drawnRate, dt - late).sub(goal);
         track.offsetRate.copy(track.drawnRate).sub(goalRate);
         track.decay = Math.min(base, (Math.E * POINT_INERTIA_TRAVEL) / Math.max(1e-6, track.offset.length()));
+        if (late > 0) decay(track.offset, track.offsetRate, track.decay, late);
         if (!continuing) track.spread = 1;
       } else {
         decay(track.offset, track.offsetRate, track.decay || base, dt);
