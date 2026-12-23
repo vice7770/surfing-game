@@ -648,6 +648,11 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **Decided at review** (16:15 UTC): a wave of 1.2 m or less gets a top of 65°, one of 1.8 m or more 80°, a line between, because Medium's foot is too tight for a board (radius 0.94 m, with 65° 1.31 m). Small days therefore get a less steep part. **The board on it** starts with
      a class that works without the sea (`src/physics/SteepPatch.ts`, one recorded Big and one Medium wave), so that the riding tests of item 38 can use the real shape at once. Its slope comes from the drawn surface itself, and a mass without friction must keep its speed and height within 2 % on the wall.
    - **What the board needs from the steep part** (from item 38's test, given to its builder 15:27 UTC): a foot that bends evenly with a radius of about 2 m or more, 60° within 2 to 4 m of the foam, and foam that runs nearer 6 than 7.5 m/s.
+   - **How many waves the straight Canyon gives** (16:56 UTC, its builder's count, seed 1, eleven periods, the same inputs on both maps; not counted again yet): Medium today 3 surfers on their feet in 11 waves, new map 5 in 9 (start x 105, 215 m out) and up to 7 in 10 from other starts. Big today 5 waves lift the surfer and 4
+     get to their feet of 12, new map 5 and 3 (2 to 4 by start): more fall while getting up, because the water under them is 20 to 31° steep there, against 15 to 20° today. Being tried: a start further out on Big, and whether the rule that holds a wave whole is what steepens it there. **The map goes into the
+     owner's game only when at least as many surfers get to their feet as today on Medium and on Big**, after the film from above and their word.
+   - **The steep part in motion** (16:39 UTC report, looked at 16:47): the wall stands and runs; two faults found and one of them cured by its builder (a small second wall at its foot), one open (it lies down for half a second at 58.5 s); at 62.8 s its front end draws a swirl on the water. Next its board surface as a class without the sea.
+
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -693,6 +698,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      stick asks for the way up, and comes in with the water's sudden steepening, never with its slope. Its bench takes any surface with `sampleAt`, so the reef's steep part can be put in.
    - **The light moment at the lip** (15:38 UTC, aaa77a667): the fins turn the board, and the surfer's shoulders have to be thrown into the turn about a quarter of a second before the board goes light. Being tried on the test wave with the
      surfer who sees the wall, balance by the feet only.
+   - **Counted again at review** (16:10 UTC): the closed rule's numbers are right to the pair (80 pairs: up at 5 s 43 → 22, at 8 s 21 → 9; the report's stick 96 pairs: 11 longer, 6 shorter).
+   - **The whole chain can be seen four times in clip 52** (item 41): lowest point to the top in about a second, the board's swing in 0.17 to 0.3 s, one arm straight up, the hips back over the back foot on the climb.
+
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
@@ -730,7 +738,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
 41. **A new clip as the measure for the movements: clip 52** (2026-12-23, about 16:40 UTC, direct in the orchestration's session).
    - **The owner's words:** "what about the movement of the surfer" with a clip of 47 seconds, one surfer close from the side, six rides.
    - **Why it matters:** it shows three take-offs and one lying down again (both are being built now), low bottom turns into top turns with the board almost upright (G13), cutbacks, getting faster, the stance in the tube, riding with the foam, a ride over the lip
-     and one jump. Two independent readers go through it (take-offs and lying down first); their reads go to `claude/video-ref-52`.
+     and one jump. Two independent readers went through it.
+   - **Read, 16:51 UTC** (`claude/video-ref-52` f6d4d015f, `docs/research/new-rider/3.9/video-ref-52-one-surfer-close-up.md`): the readers agree on every movement and differ on which foot is forward; the stills settle it (left foot forward, chest to the wave). What it gives and where our surfer stands beside it is in that page's sections 1 and 3 and in
+     `docs/research/movement-gaps.md` (G13, G14). It corrected two of the coordinator's marks for the getting up. **Order for the drawn surfer:** getting up, lying still and white water, lying down again, then the low turn into the turn at the top.
 
 ## Surfer track — where it actually is
 

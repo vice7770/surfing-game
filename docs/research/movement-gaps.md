@@ -285,6 +285,8 @@ The owner's question of 13:33 UTC, with a still of clip 51 at 16.90 s: "I need t
   light, for 0.2 to 0.25 s with half the weight or more on the feet; a throw that begins in the light moment gives 20° and swings back. The clip does the same: shoulders 110° in 0.28 s, the board a quarter of a second later.
   Still open: just before the light the push comes from 52° beside the deck's up, and feet can hold 42 at most, so the surfer has to arrive in line with it. A trial on the test wave runs.
 - **The wave this needs:** an even bend of about 2 m or more at the foot. The Canyon's designed steep part has 1.7 to 2.1 m on Big (6 of 385 rides past 60°) and 1.4 m on Medium (none, 55° at most).
+- **Clip 52 shows the whole chain four times** (the owner's newest measure, 16:39 UTC; [two reads](https://github.com/vice7770/surfing-game/blob/claude/video-ref-52/docs/research/new-rider/3.9/video-ref-52-one-surfer-close-up.md)): folded flat over the front knee with the front hand at the water; legs long and arms wide 0.3 to 0.5 s later, the head already on the lip; the nose climbs under a
+  long front leg with the hips back over the back foot; laid back with one arm straight up while the board swings about 90° in 0.17 to 0.3 s; then the knees fold to 70 to 90°. From the lowest point to the top 0.8 to 1.1 s. The head leads, then arms and shoulders, then the legs, the board last.
 - **The test:** on the Canyon's own steep part, three seas: the board 65° up or more within the top quarter of the wave; from there to the nose 60° down in 0.7 s or less; still up two seconds later, in one start of three.
 
 ### G14. Paddling, lying down and getting up (added 2026-12-23)
@@ -303,8 +305,10 @@ The owner, 15:02 UTC: "can we also work on the paddling needs to be more realist
 | Board | nose at the water; rolls 5 to 10° cruising, 8 to 14° sprinting, TOWARD the arm over the water, 0.1 to 0.2 s before that hand goes in | nose 11° up, 15 to 19 cm out, the tail under; rolls 9° cruising and 4° sprinting, TOWARD the pulling arm: half a cycle off (a rule asks for it) |
 | Getting up | hands on the rails 0.3 s after the last pull, chest first with the hips down, arms straight at 0.6 s, hands stay on the deck while the feet land; 1.2 s in all | 1.2 s in all; up on the knees with the hands already in the air (film of 15:16 UTC) |
 
-**Drawn since 16:02 UTC** (`?bodyMoves=clips`, `claude/human-moves` d1103b569, not in the game yet): the shoulders' roll, the chest's lift, the arm coming round wide and low, a level head, heels up in the last strokes, and getting up with the hands on the deck until the rear foot has landed. Not yet:
-lying still, the look back, white water. The board's own roll and the nose's height are the ride's.
+**Drawn since 16:02 UTC** (`?bodyMoves=clips`, `claude/human-moves` d1103b569, not in the game yet): the shoulders' roll, the chest's lift, the arm coming round wide and low, a level head, heels up in the last strokes. **The getting up drawn with it was wrong and is being drawn again** (the owner, 16:28 and 16:37 UTC:
+"a messed up leg", "taking a look at this stances, they look wrong also"): the smoothing after the rig threw the front leg away at 30 pictures a second and slower, and the poses had the hips high on nearly straight legs, a flat back and the front knee outside the arm.
+The measure is now clip 52 ([two reads](https://github.com/vice7770/surfing-game/blob/claude/video-ref-52/docs/research/new-rider/3.9/video-ref-52-one-surfer-close-up.md)): a round back, both knees between the arms, the front foot landing by the planted hand, a crouch with the knees at 85 to 95° for 0.15 s and more, the trunk up last.
+The same clip shows lying down again: one hand, the other 0.1 s later, a deep squat, the legs back, the chest last; 0.6 s in all. Not yet drawn: lying still, the look back, white water, lying down again. The board's own roll and the nose's height are the ride's.
 
 **Why it is stiff:** the lying body is one block on the board, with a sideways shift of 10 cm at most; standing, the same surfer has legs, hips and a waist that give. **Being worked on:** the lying body's physics (`claude/lying-body`, a design first) and the drawn paddling (`claude/human-moves`).
 
