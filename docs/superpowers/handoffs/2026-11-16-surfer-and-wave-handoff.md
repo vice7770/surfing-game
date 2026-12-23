@@ -487,7 +487,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **Where:** `claude/one-tube`, and the owner's build since 10:20 UTC. The old code stays for comparisons (`?oldTubes=on`).
    - **Main too:** asked at 10:48, the owner answered at about 10:51: "Yes take them off". Main has it since 13:35 UTC (287dcba17, by way of
      `claude/one-tube-main`; the whole suite, 4,118 tests, passes). The review found one gap: an online room still gave Padang Padang its old
-     tube. It is closed in main and waits for its last tests in the owner's build.
+     tube. It is closed in main and, since 13:43 UTC, in the owner's build (`claude/ride-look-legs` f15a9c592, the 64 test files it touches pass;
+     same rides, same address).
 31. **Foam made of many single particles that the engine works out, on the Canyon first** (2026-12-23, about 09:59, 10:09, 10:14 and
    11:23 UTC, direct in the orchestration's session).
    - **The owner's words:**
@@ -587,6 +588,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **Dispatched about 12:53:** the water-physics advisor on `claude/canyon-reef` (Opus 5.6, xhigh), first the straight waves and the reef's
      place, then the steep part and the tube.
    - **The order since 13:26 UTC** (item 38): the steep part comes before the tube, and it is what the owner wants from the video.
+   - **First drawing of the steep part** (13:44 UTC, from numbers only, shown to the owner beside their picture): 2.4 m high, about 80° at the top beside
+     the white water, 73° three metres along, 56° at six, the sea's own 21° at fourteen; gentle at the foot. Nobody has ridden it, nothing is in the game.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -613,6 +616,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      `docs/research/movement-gaps.md`.
    - **Dispatched about 13:36:** one surfer builder rides the owner's surfer on a test wave as steep as the video's, at 22, 40, 60 and 80°
      (`claude/vertical-turn`, Opus 5.6, xhigh). The wave advisor designs the steep part of the Canyon at the same time (item 36).
+   - **The first set of rides doesn't count** (13:43 UTC): on the test wave the surfer also falls at 22°, where the game's surfer rides. The control has to
+     ride before the steep ones say anything.
 
 ## Surfer track — where it actually is
 
