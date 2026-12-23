@@ -449,6 +449,23 @@ describe('SurfZoneRunner with a rider', () => {
     expect(runner.status().ride?.phase).toBe('prone');
   });
 
+  // Read for the drawing only (`?bodyMoves=clips`): a ride whose status is read every step goes as one whose status never is.
+  it('tells a lying surfer of white water on its way without touching the ride', () => {
+    const ride = (reads: boolean) => {
+      const runner = new SurfZoneRunner({ ...config, spot: 'beach' }, { rider: true }, 'warm');
+      const white = [];
+      for (let n = 0; n < 240; n += 1) {
+        runner.advance(1, { ...idle, paddle: n > 60 });
+        if (reads) white.push(runner.status().ride!.white);
+      }
+      const { position, orientation, velocity } = runner.session!.board;
+      return { white, end: [...position.toArray(), ...orientation.toArray(), ...velocity.toArray()] };
+    };
+    const [read, unread] = [ride(true), ride(false)];
+    expect(read.white.every((w) => w !== undefined && w.time >= 0)).toBe(true);
+    expect(read.end).toEqual(unread.end);
+  });
+
   // The wipeout spec: the leash, the duck-dive and the swimmer, for the HUD, hints, rig, sound and others online.
   it('snapshots the leash, the duck-dive and the swimmer', () => {
     const runner = new SurfZoneRunner(calm, { rider: true });

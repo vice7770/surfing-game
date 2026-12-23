@@ -1,6 +1,7 @@
 import { Quaternion, Vector3 } from 'three';
 import { SETTLE_TIME, type PaddleStroke, type RiderSeparation } from '../../physics/AttachedRider';
 import type { StanceName } from '../../physics/riderPosture';
+import type { WhiteWaterNear } from '../../physics/whiteWaterAhead';
 import { LEASH_BITS, RIDER_PHASES, RIDER_SNAPSHOT, SWIM_BITS } from '../../wave/SurfZoneRunner';
 
 export type RiderPhase = (typeof RIDER_PHASES)[number];
@@ -10,6 +11,9 @@ export const POINT = { pelvis: 0, torso: 1, head: 2, leftHand: 3, rightHand: 4, 
 
 /** No stroke known (another player's surfer). */
 export const NO_STROKE: Readonly<PaddleStroke> = { strokes: false, left: Number.NaN, right: Number.NaN, cycle: Number.NaN, pull: Number.NaN, leftEffort: 0, rightEffort: 0 };
+
+/** No white water in sight, or none known (another player's surfer). */
+export const NO_WHITE: Readonly<WhiteWaterNear> = { time: Infinity, from: 0 };
 
 /** What the drawn rider is solved from: the physics' seven points, phase and heading, and the board's pose. */
 export interface RiderVisualState {
@@ -126,6 +130,8 @@ export interface RiderVisualState {
    * cycle takes, the share of it an arm pulls, and how hard. Local only; `left` NaN where unknown.
    */
   readonly stroke: PaddleStroke;
+  /** White water on its way to a lying surfer: s until it is at the board (0: on it; infinite: none in sight), and from which side: 1 ahead, -1 behind. Local only. */
+  readonly white: WhiteWaterNear;
   /**
    * How long the surfer takes to rise from the landing crouch to the riding stance, s (`standRiseTime`, the `?standRise` dev switch): the
    * drawn landing's pose goes over the same time (`StageBlend`). Not in the snapshot nor on the wire: whoever draws sets it once, and
@@ -168,6 +174,7 @@ export function createRiderVisualState(): RiderVisualState {
     touch: [Number.NaN, Number.NaN],
     pumpSwing: Number.NaN,
     stroke: { ...NO_STROKE },
+    white: { ...NO_WHITE },
     rise: SETTLE_TIME,
     riseGentle: false,
   };

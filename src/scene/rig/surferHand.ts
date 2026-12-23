@@ -230,6 +230,15 @@ export class SurferHand {
     const hint = this.late.copy(B).multiplyScalar(Math.cos(drop * DEG)).addScaledVector(F, Math.sin(drop * DEG));
     orientBone(bone, this.along, this.back, M, hint);
     if (share < 1) this.mix(drawn, share);
+    this.bend(curl, open, share);
+  }
+
+  /** The fingers alone, for a hand the rig turns itself: bent as at rest by `curl` and apart by `open` (`HandPose`). */
+  fingers(curl: number, open: number): void {
+    this.bend(curl, open, 1);
+  }
+
+  private bend(curl: number, open: number, share: number): void {
     for (const joint of this.joints) {
       const { quaternion } = joint.bone;
       const want = this.turn.setFromAxisAngle(joint.axis, joint.bend * curl);
@@ -238,7 +247,7 @@ export class SurferHand {
       if (share < 1) quaternion.slerp(want, share);
       else quaternion.copy(want);
     }
-    bone.updateMatrixWorld(true);
+    this.bone.updateMatrixWorld(true);
   }
 
   /**

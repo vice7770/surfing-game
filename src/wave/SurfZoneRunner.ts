@@ -14,6 +14,7 @@ import type { StanceName } from '../physics/riderPosture';
 import { createWaterSample } from '../physics/SurfWater';
 import { inTakeOffWindow, playerCue, speedThroughWater } from '../physics/takeOffCue';
 import { WaveFrameGauge, type WaveFrame } from '../physics/waveFrame';
+import { whiteWaterAhead, type WhiteWaterNear } from '../physics/whiteWaterAhead';
 import type { PeelEstimate } from './Breaking';
 import { BoussinesqSolver } from './BoussinesqSolver';
 import { deviceStepRefusal } from './gpu/GpuBoussinesq';
@@ -312,6 +313,8 @@ export interface SurfZoneStatus {
     pumpSwing?: number;
     /** The paddler's arms (`AttachedRider.paddleStroke`). For the drawing, local only. */
     stroke?: PaddleStroke;
+    /** Lying: the white water on its way to the board (`whiteWaterAhead`). For the drawing, local only. */
+    white?: WhiteWaterNear;
     resets: number; wave: WaveFrame; live?: Maneuver; report?: RideReport & { id: number };
     /** The rider's balance reserve, 0–1 (0 once fallen). */
     balance: number;
@@ -539,6 +542,7 @@ export class SurfZoneRunner {
   private rideReport?: RideReport & { id: number };
   private rides = 0;
   private readonly rideSample = createWaterSample();
+  private readonly whiteSample = createWaterSample();
   private readonly axis = new Vector3();
 
   /** `'warm'` leaves the spin-up, and seating the board and rider, to `spinUp` (the worker spins up on its GPU). */
@@ -1010,6 +1014,12 @@ export class SurfZoneRunner {
 
   private readonly cueSample = createWaterSample();
 
+  /** The white water on its way to the lying surfer's board. */
+  private whiteWater({ board, heading }: RideSession): WhiteWaterNear {
+    const nose = new Vector3(Math.sin(heading), 0, Math.cos(heading));
+    return whiteWaterAhead(this.water, board.position, board.velocity, nose, this.whiteSample, { time: Infinity, from: 0 });
+  }
+
   /** The rider (on the board, or fallen) against the wave under it. */
   private measureRide(tubeGuide = false): void {
     const { session, gauge } = this;
@@ -1326,6 +1336,7 @@ export class SurfZoneRunner {
         touch: [this.session.rider.handTouch(0), this.session.rider.handTouch(1)],
         ...(this.config.frontPump ? { pumpSwing: frontPumpSwingNow(this.session.rider) } : {}),
         stroke: this.session.rider.paddleStroke,
+        ...(this.session.phase === 'prone' ? { white: this.whiteWater(this.session) } : {}),
         resets: this.rideResets,
         wave: { ...(this.wave ?? this.gauge!.update(this.water, this.session.board.centerOfMass, this.session.board.velocity, 0, this.peelAngle)) },
         live: this.analyzer?.latest && { ...this.analyzer.latest },
