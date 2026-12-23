@@ -26,6 +26,10 @@ export interface SnapPlan {
   slowly?: { under: number; much: number; low: number; span?: number; rest?: number };
   /** Seconds after the stand from which the stance is held; none: 0.2. */
   from?: number;
+  /** The owner's pump over the stance held: R2 from this many seconds after the stand to 1.2, then 1.0 s of every 1.3 from 1.5 on. */
+  pump?: number;
+  /** R2 in these spans only, over the stance held: seconds after the stand, from and to. */
+  presses?: readonly (readonly [number, number])[];
   /** The first turn waits, going straight, until white water is this near along the wave, m, on the side the surfer turns away from, and not before `t0`; none: it starts at `t0`. */
   foam?: number;
   /** Bench only: when the balance that knows the water has the command besides what the game gives it (`WaterPictureController.charge`). */
@@ -52,6 +56,13 @@ export class SnapDrive {
   backAt = -1; mode = 0; h = Number.NaN; rate = 0; released = -1; k = -1; seen: number[] = []; met = 0; way = 0; views: [number, number, number][] = [];
   constructor(public plan: SnapPlan, public tap?: SnapTap) {}
 
+  private squeeze(since: number, held: boolean): number {
+    const P = this.plan;
+    if (P.presses) return held && P.presses.some(([from, to]) => since >= from - 1e-9 && since < to - 1e-9) ? 1 : 0;
+    if (P.pump === undefined) return held && !P.stance ? 1 : 0;
+    return held && ((since >= P.pump - 1e-9 && since < 1.2 - 1e-9) || (since >= 1.5 - 1e-9 && (since - 1.5 + 1e-9) % 1.3 < 1)) ? 1 : 0;
+  }
+
   /** Called once a standing step, before it. `k` is 0 on the step that turns back. */
   next(since: number, board: unknown, frame: WaveFrame, face: () => Face, white?: () => number): { steer: number; compress: number; crouch: number; snap: number } {
     const P = this.plan, h = P.dir * wrap(headingOf(board) - Math.atan2(frame.directionX, frame.directionZ));
@@ -61,7 +72,7 @@ export class SnapDrive {
       let stick = 0;
       for (const [at, much] of P.sticks) if (since >= at - 1e-9) stick = much;
       const held = since >= (P.from ?? 0.2);
-      return { steer: P.dir * stick, compress: held && !P.stance ? 1 : 0, crouch: held && P.stance === 'L2' ? 1 : 0, snap: 0 };
+      return { steer: P.dir * stick, compress: this.squeeze(since, held), crouch: held && P.stance === 'L2' ? 1 : 0, snap: 0 };
     }
     const soon = h + 0.4 * this.rate, aoc = frame.valid ? frame.aheadOfCrest : Number.NaN;
     if (this.mode < 4 && this.ready(aoc)) {
@@ -108,7 +119,7 @@ export class SnapDrive {
       else if (this.way < 0 && (at <= S.low || since - this.backAt >= (S.span ?? 1e9))) { this.way = 0; this.backAt = since; }
       steer = P.dir * this.way * S.much;
     }
-    return { steer, compress: held && !P.stance ? 1 : 0, crouch: held && P.stance === 'L2' ? 1 : 0, snap: 0 };
+    return { steer, compress: this.squeeze(since, held), crouch: held && P.stance === 'L2' ? 1 : 0, snap: 0 };
   }
 
   /** Pointing 45 deg or more along the wave, ahead of its crest: a turn back may begin. */

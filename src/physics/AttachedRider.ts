@@ -2846,7 +2846,9 @@ export class AttachedRider {
    * rises only by what the legs fold, where the game lifts it to the riding stance and folds it down again at once. `ready`: s after the stand from which `leanIn` may be quick then.
    * The balance is told how low the body is (`unrisen`), where the game counts the legs' fold alone. `only`: one of the two, the path or what the balance is told.
    */
-  stayLow?: { pace: number; ready: number; only?: 'path' | 'depth' };
+  stayLow?: { pace: number; ready: number; only?: 'path' | 'depth'; /** The path knows Crouch only: what Compress adds goes through the leg, as in any ride. */ crouch?: boolean };
+  /** Bench only: the legs' pace while the stick is out, rad/s, in place of LEG_FREQUENCY: coming up only, or `both` ways. */
+  turnLegs?: { pace: number; both?: boolean };
   /** `stayLow`: the body's height over the landing crouch, m, and its rate, m/s, NaN until a stance is held; the clock it was last moved at; and what is left of the rise, m. */
   private stayY = Number.NaN;
   private stayV = 0;
@@ -6394,9 +6396,10 @@ export class AttachedRider {
    * damping × rate, so the pose has to follow the fold as that spring and damper do, or the body is thrown up as the fold ends. Over the last quarter of the rise's time what is left of it comes in.
    */
   private keepLow(rise: number, blend: number, rate: number, s: number): readonly [number, number] {
-    const held = Math.max(this.crouchShareAsked, Math.max(0, Math.min(1, this.compressAsked)));
+    const crouch = this.stayLow!.crouch === true, squeezed = Math.max(0, Math.min(1, this.compressAsked));
+    const held = crouch ? Math.min(CROUCH_SHARE, this.crouchShareAsked) : Math.max(this.crouchShareAsked, squeezed);
     if (Number.isNaN(this.stayY)) {
-      if (held <= 0) return [blend, rate];
+      if (held <= 0 || (crouch && squeezed > CROUCH_SHARE)) return [blend, rate];
       this.stayP = rise * blend;
       this.stayY = this.stayP + this.leg.extension;
       this.stayV = rise * rate + this.leg.rate;
@@ -6407,7 +6410,7 @@ export class AttachedRider {
       this.stayV += a * h;
       this.stayY += this.stayV * h;
       const c = Math.max(1, this.legDamping);
-      this.stayR = this.stayV + (this.legStiffness * (this.stayY - this.leg.rest - this.stayP) + this.mass * a) / c;
+      this.stayR = this.stayV + (this.legStiffness * (this.stayY - (crouch ? Math.max(this.leg.rest, -CROUCH_SHARE * CROUCH_DEPTH) : this.leg.rest) - this.stayP) + this.mass * a) / c;
       this.stayP += this.stayR * h;
     }
     this.stayAt = this.phaseTime;
@@ -6964,11 +6967,13 @@ export class AttachedRider {
         speedLimit = Math.max(Math.min(caught, MAX_LEG_SPEED * left), this.restRate - Math.max(LEG_PACE_BRAKE, (left * this.legLoad) / this.mass) * h);
       }
     }
+    const slower = this.turnLegs && this.phase === 'standing' && this.freeBody && !dipping && !flexing && snap === 0 && Math.abs(this.steer) > STEER_DEADBAND && (!down || this.turnLegs.both);
+    const pace = slower ? this.turnLegs!.pace : LEG_FREQUENCY;
     const acceleration = fpPress
       ? Math.max(-foldLimit, Math.min(accelerationLimit,
         LEG_FREQUENCY * LEG_FREQUENCY * (rest - this.leg.rest) + 2 * LEG_FREQUENCY * (-this.fpDipRate - this.restRate) - this.fpDipAcc))
       : Math.max(-foldLimit, Math.min(accelerationLimit,
-        LEG_FREQUENCY * LEG_FREQUENCY * (rest - this.leg.rest) - 2 * LEG_FREQUENCY * this.restRate));
+        pace * pace * (rest - this.leg.rest) - 2 * pace * this.restRate));
     this.restRate = Math.max(-speedLimit * (1 - hold), Math.min(speedLimit, this.restRate + acceleration * h));
     // Compress keeps its old stop; a deeper manual target opens more travel. A released tuck
     // retains its current travel limit while extending, so release cannot snap the body up.

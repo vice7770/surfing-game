@@ -1,0 +1,18 @@
+all: 528 turns of 44 surfers on 21 waves
+  stick 0.2 s, all         n 264 | now: 149/136/128/117 | low: 197/171/160/151 (+41 on 14 waves, -7 on 4) | low, crouch: 200/169/158/149 (+40 on 13 waves, -8 on 7)
+  stick 1 s, all           n 264 | now: 222/105/93/77 | low: 228/79/66/51 (+6 on 4 waves, -32 on 10) | low, crouch: 221/121/108/89 (+21 on 9 waves, -9 on 6)
+    R2 0.2 s, stick 0.2 s  n  88 | now: 64/61/58/54 | low: 66/58/54/50 (+0 on 0 waves, -4 on 3) | low, crouch: 68/58/54/50 (+0 on 0 waves, -4 on 4)
+    R2 0.3 s, stick 0.2 s  n  88 | now: 62/59/56/53 | low: 68/59/53/51 (+0 on 0 waves, -2 on 2) | low, crouch: 67/58/54/52 (+2 on 1 waves, -3 on 3)
+    R2 0.6 s, stick 0.2 s  n  88 | now: 23/16/14/10 | low: 63/54/53/50 (+41 on 14 waves, -1 on 1) | low, crouch: 65/53/50/47 (+38 on 13 waves, -1 on 1)
+    R2 0.2 s, stick 1 s    n  88 | now: 73/34/28/23 | low: 76/29/26/21 (+1 on 1 waves, -3 on 2) | low, crouch: 72/42/35/29 (+8 on 6 waves, -2 on 2)
+    R2 0.3 s, stick 1 s    n  88 | now: 73/32/29/24 | low: 76/32/25/20 (+1 on 1 waves, -5 on 3) | low, crouch: 73/38/35/28 (+6 on 4 waves, -2 on 2)
+    R2 0.6 s, stick 1 s    n  88 | now: 76/39/36/30 | low: 76/18/15/10 (+4 on 3 waves, -24 on 9) | low, crouch: 76/41/38/32 (+7 on 4 waves, -5 on 3)
+caught: 420 turns of 35 surfers on 16 waves
+  stick 0.2 s, all         n 210 | now: 134/130/126/117 | low: 168/165/158/150 (+40 on 13 waves, -7 on 4) | low, crouch: 168/163/157/149 (+40 on 13 waves, -8 on 7)
+  stick 1 s, all           n 210 | now: 190/97/87/71 | low: 192/69/60/45 (+6 on 4 waves, -32 on 10) | low, crouch: 189/109/102/83 (+21 on 9 waves, -9 on 6)
+    R2 0.2 s, stick 0.2 s  n  70 | now: 60/59/58/54 | low: 57/56/54/50 (+0 on 0 waves, -4 on 3) | low, crouch: 57/56/54/50 (+0 on 0 waves, -4 on 4)
+    R2 0.3 s, stick 0.2 s  n  70 | now: 58/57/56/53 | low: 58/57/53/51 (+0 on 0 waves, -2 on 2) | low, crouch: 57/56/54/52 (+2 on 1 waves, -3 on 3)
+    R2 0.6 s, stick 0.2 s  n  70 | now: 16/14/12/10 | low: 53/52/51/49 (+40 on 13 waves, -1 on 1) | low, crouch: 54/51/49/47 (+38 on 13 waves, -1 on 1)
+    R2 0.2 s, stick 1 s    n  70 | now: 63/30/26/21 | low: 64/27/24/19 (+1 on 1 waves, -3 on 2) | low, crouch: 62/35/33/27 (+8 on 6 waves, -2 on 2)
+    R2 0.3 s, stick 1 s    n  70 | now: 63/30/27/22 | low: 64/26/23/18 (+1 on 1 waves, -5 on 3) | low, crouch: 63/35/33/26 (+6 on 4 waves, -2 on 2)
+    R2 0.6 s, stick 1 s    n  70 | now: 64/37/34/28 | low: 64/16/13/8 (+4 on 3 waves, -24 on 9) | low, crouch: 64/39/36/30 (+7 on 4 waves, -5 on 3)

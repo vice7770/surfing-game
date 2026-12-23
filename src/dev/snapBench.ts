@@ -141,6 +141,7 @@ async function run(o: Any): Promise<void> {
           if (how.sole) (session.rider as Any).soleHalf = how.sole;
           if (how.hand) (session.rider as Any).handArm = how.hand;
           if (how.low) (session.rider as Any).stayLow = how.low;
+          if (how.turnLegs) (session.rider as Any).turnLegs = how.turnLegs;
           if (how.square) (session.rider as Any).squareTo = how.square;
           if (how.up) (session.rider as Any).upFree = how.up;
           if (how.press) (session.rider as Any).waterBalance.pressRule = how.press;

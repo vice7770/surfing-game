@@ -1,0 +1,12 @@
+54 turns of 27 surfers on 13 waves
+  L2 alone           n 54 up at 1.5/2.5/4/5 s 50/38/35/30 | at 4 s against L2 alone +0 on 0 waves, -0 on 0 | nose at 2/2.5/3 s +0.0/+0.0/+0.0 | least push 1.1 to 2 s 0.93
+  R2 0.3 to 0.6      n 54 up at 1.5/2.5/4/5 s 52/33/30/25 | at 4 s against L2 alone +0 on 0 waves, -5 on 3 | nose at 2/2.5/3 s -0.2/+0.2/+0.1 | least push 1.1 to 2 s 0.85
+  R2 0.3 to 0.8      n 54 up at 1.5/2.5/4/5 s 52/41/38/32 | at 4 s against L2 alone +4 on 2 waves, -1 on 1 | nose at 2/2.5/3 s -0.6/-0.4/-0.4 | least push 1.1 to 2 s 0.61
+  R2 0.3 to 1        n 54 up at 1.5/2.5/4/5 s 52/28/26/25 | at 4 s against L2 alone +2 on 1 waves, -11 on 6 | nose at 2/2.5/3 s -4.2/-4.1/-4.0 | least push 1.1 to 2 s 0.69
+  R2 0.3 to 1.2      n 54 up at 1.5/2.5/4/5 s 52/38/34/28 | at 4 s against L2 alone +8 on 5 waves, -9 on 4 | nose at 2/2.5/3 s -1.1/-1.9/-1.8 | least push 1.1 to 2 s 0.88
+  R2 0.3 to 1.6      n 54 up at 1.5/2.5/4/5 s 52/38/32/28 | at 4 s against L2 alone +6 on 3 waves, -9 on 5 | nose at 2/2.5/3 s +5.9/-0.6/-4.0 | least push 1.1 to 2 s 0.87
+  R2 0.3 to 2        n 54 up at 1.5/2.5/4/5 s 52/38/35/30 | at 4 s against L2 alone +4 on 3 waves, -4 on 3 | nose at 2/2.5/3 s +3.9/-2.9/-5.4 | least push 1.1 to 2 s 0.87
+  R2 from 0.3 on     n 54 up at 1.5/2.5/4/5 s 52/39/33/28 | at 4 s against L2 alone +4 on 3 waves, -6 on 5 | nose at 2/2.5/3 s +3.9/+4.0/+4.3 | least push 1.1 to 2 s 0.87
+  R2 from 0.8 on     n 54 up at 1.5/2.5/4/5 s 52/30/26/21 | at 4 s against L2 alone +5 on 3 waves, -14 on 8 | nose at 2/2.5/3 s +0.3/+0.4/-0.3 | least push 1.1 to 2 s 0.80
+  R2 from 1 on       n 54 up at 1.5/2.5/4/5 s 52/41/38/32 | at 4 s against L2 alone +9 on 5 waves, -6 on 3 | nose at 2/2.5/3 s -0.3/+1.1/+0.7 | least push 1.1 to 2 s 0.74
+  R2 from 1.2 on     n 54 up at 1.5/2.5/4/5 s 50/34/29/24 | at 4 s against L2 alone +3 on 3 waves, -9 on 5 | nose at 2/2.5/3 s +2.7/+3.1/+2.4 | least push 1.1 to 2 s 0.74
