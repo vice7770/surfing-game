@@ -717,6 +717,11 @@ export interface SurfZoneConfig {
    */
   deckHollow?: 'on' | 'dry';
   /**
+   * 'on': while a surfer stands on it, the water climbs the tilted bottom of the board (`RideSessionOptions.railWet`, `docs/research/stability/wet-rail/BRIEF.md`). Every spot. The
+   * `?railWet=on` dev switch, opt-in, to test; online rooms pin it off.
+   */
+  railWet?: 'on';
+  /**
    * The duck-dive's two bodies (duck-two-body, 2026-10-31): the board as a submerged plate under water, and the ducking
    * rider as its own body held to the rails (`RideSessionOptions.duckBody`). 'old': as before (`?duckBody=old`).
    */

@@ -347,6 +347,8 @@ export interface RideSessionOptions {
    * `?deckHollow=on` dev switch); 'dry' (3.8j, `?deckHollow=dry`), 'on' plus the tail's air path; by default as before.
    */
   deckHollow?: 'on' | 'dry';
+  /** While a surfer stands on it, the water climbs the tilted bottom of the board (`BoardBodyOptions.railWet`): the `?railWet=on` dev switch. The balance's picture stays as it is. */
+  railWet?: 'on';
   /** The board's shape (the reference board by default; tests dive bigger boards). */
   shape?: BoardShape;
 }
@@ -427,7 +429,7 @@ export class RideSession {
   constructor(options: RideSessionOptions = {}) {
     this.board = new BoardBody({
       ...(options.shape ? { shape: options.shape } : {}), ...(options.duckBody === 'old' ? { submerged: 'old' as const } : {}),
-      ...(options.deckHollow ? { deckHollow: options.deckHollow } : {}),
+      ...(options.deckHollow ? { deckHollow: options.deckHollow } : {}), ...(options.railWet ? { railWet: options.railWet } : {}),
       ...(options.hull ? { hull: options.hull } : {}), ...(options.railSuction ? { railSuction: options.railSuction } : {}),
       ...(options.buoyFrame ? { buoyFrame: options.buoyFrame } : {}),
     });
