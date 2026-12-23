@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FOAM_FRONT_FIELD as R, FOAM_FRONT_STRIDE } from '../../wave/foamEngine/foamBirths';
-import { FOAM_FAR_BEHIND, FOAM_FAR_CELLS, pickFar, pickFronts } from './foamPick';
+import { FOAM_FAR_BEHIND, FOAM_FAR_CELLS, frontsNeed, pickFar, pickFronts } from './foamPick';
 
 /** Fronts a metre wide along x, each with `foam` m2. */
 const line = (foams: number[]) => {
@@ -11,6 +11,13 @@ const line = (foams: number[]) => {
 const grain = (far: number) => Math.max(0.035, 0.004 * far);
 
 describe('which front an empty place looks at', () => {
+  it('asks for more places the more foam there is and the smaller its pieces are', () => {
+    const eye = { x: 0, y: 2, z: 5 }, one = frontsNeed(line([0.25]), 1, eye, () => 0.05);
+    expect(one).toBeCloseTo(0.25 / 0.05 ** 3, 0);
+    expect(frontsNeed(line([0.25, 0, 0.25]), 3, eye, () => 0.05)).toBeCloseTo(2 * one, 0);
+    expect(frontsNeed(line([0.25]), 1, eye, () => 0.1)).toBeCloseTo(one / 8, 0);
+  });
+
   it('is picked as often as it says, and by the pieces it needs', () => {
     const front = line(Array.from({ length: 200 }, () => 0.5));
     const seen = new Array(200).fill(0), said = new Array(200).fill(0);

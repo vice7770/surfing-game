@@ -1,8 +1,9 @@
 import { DataTexture, FloatType, RedFormat, RGFormat, Vector2, Vector4, type IUniform, type WebGLRenderer } from 'three';
 import { FOAM_LAWS } from '../../wave/foamEngine/foamBirths';
 import { FOAM_PACKED, FOAM_PILE_CELLS, FOAM_PILE_LEVELS, FoamPile, foamPilePars, foamRowsPars, foamBedPars, foamFacePars, foamWaterPars, type FoamFrontUniforms, type FoamWaterUniforms } from './foamFill';
+import { FoamEddies, foamChancePars, foamChancePicture, foamEddyPars } from './foamChance';
 import { FOAM_SPRAY, foamSprayPars } from './foamSpray';
-import { FOAM_FAR_BEHIND, FOAM_FAR_CELLS, FOAM_PICKS, pickFar, pickFronts } from './foamPick';
+import { FOAM_FAR_BEHIND, FOAM_FAR_CELLS, FOAM_PICKS, frontsNeed, pickFar, pickFronts } from './foamPick';
 import {
   FOAM_FAR_PLACES, FOAM_LIVE_HEIGHT, FOAM_LIVE_PLACES, FOAM_LIVE_WIDTH, FOAM_STEP, FOAM_THROWN_PLACES, FoamPass, FoamState, foamPasses, foamPiecePars, foamTarget,
 } from './foamState';
@@ -123,6 +124,10 @@ export interface FoamFilling {
 export const FOAM_FORCES: FoamForces = { lift: 1 / 0.45, get slope() { return FOAM_LAWS.slope; }, waterTime: 0.14, pullTime: 0.04, crumbles: 1, layered: 1, bottom: 0.5, top: 1.2, slides: 0.4, along: 1, tips: 0.4, spreads: 0.5, eddy: 2.5, eddyFine: 0.5, eddySize: 1.4, eddyLife: 1.4, eddyUp: 0.7, gather: 0.7, heads: 2, lumpSize: 0.5, lumpLife: 0.7, rolls: 1, spent: 2.5 };
 export const FOAM_FILLING: FoamFilling = { fillTime: 0.25, forward: [1.05, 1.3], up: [0.02, 0.1], thrownUp: [0.12, 0.4], thrown: 0.7, alone: 0.2, gusts: 0.32, humpWide: 0.8, humpLife: 1.6, humpSmall: 0.8, surges: 0.2, amount: 0.78, lumps: 1.2, runsOff: 2, fingers: 1.3, spray: 1, sprayUp: [0.2, 0.7], least: 0.035, leastFar: 0.0039, skin: 2.2, open: [0.03, 0.09], hides: [0.07, 0.2], breaks: 0.2, largest: 0.7, most: 0.24 };
 
+/** Places kept open for births: so many, and so many more for each of the smallest pieces the fronts' foam would make. */
+const OPEN_LEAST = 6000;
+const OPEN_EACH = 1;
+
 /** From here on, m from the middle of the grid, the pieces without a past take over, over 20 m; the grid ends at 124. */
 export const FOAM_FAR_FROM = 100;
 /** The part of a front that is looked at for births, in lengths of the mass from the crest, and the share of its area the law's lens fills. */
@@ -144,17 +149,7 @@ vec4 foamDice4( uint a, uint b, uint c ) {
   r ^= r >> 16u; r *= 0x45d9f3bu; r ^= r >> 16u;
   return vec4( r >> 8u ) / 16777216.0;
 }
-float lattice( ivec3 p ) { return float( foamDice( uvec3( p + 65536 ) ) >> 8u ) / 8388608.0 - 1.0; }
-/** Smooth chance from -1 to 1, one bump a unit. */
-float foamNoise( vec3 p ) {
-  ivec3 i = ivec3( floor( p ) );
-  vec3 f = fract( p );
-  f = f * f * ( 3.0 - 2.0 * f );
-  vec4 low = vec4( lattice( i ), lattice( i + ivec3( 1, 0, 0 ) ), lattice( i + ivec3( 0, 1, 0 ) ), lattice( i + ivec3( 1, 1, 0 ) ) );
-  vec4 high = vec4( lattice( i + ivec3( 0, 0, 1 ) ), lattice( i + ivec3( 1, 0, 1 ) ), lattice( i + ivec3( 0, 1, 1 ) ), lattice( i + ivec3( 1, 1, 1 ) ) );
-  vec4 m = mix( low, high, f.z );
-  return mix( mix( m.x, m.y, f.x ), mix( m.z, m.w, f.x ), f.y );
-}
+${foamChancePars}
 /**
  * Sizes go in fixed steps of the root of 2, with a short crossover: \`x\` and \`y\` the two steps, \`z\` the share of the second.
  * A place on the sea is a hundred metres and more from its zero: over a size that follows the wave's height, one part in
@@ -196,6 +191,8 @@ uniform sampler2D foamPicks;
 /** Which front stands in a metre of the sea along x, for the pieces beyond the grid (\`pickFar\`). */
 uniform sampler2D foamFar;
 uniform int foamFrontRows;
+/** Only below this row of the ring are places filled: with little foam about, the rest of them stay empty and cost nothing. */
+uniform int openTo;
 uniform float step_;
 uniform int tick;
 uniform float time;
@@ -215,48 +212,10 @@ ${foamFacePars}
 ${COMMON}
 layout( location = 0 ) out vec4 nextPlace;
 layout( location = 1 ) out vec4 nextMove;
+/** How high it will be over the water of the next step, for whoever counts; far below for an empty place. */
+layout( location = 2 ) out float nextOver;
 
-/** A field of eddies about \`size\` across, without sources, rms about 1; \`seed\` picks another. */
-vec3 eddyField( vec3 at, float size, uint seed ) {
-  vec3 sum = vec3( 0.0 );
-  for ( uint i = 0u; i < 4u; i ++ ) {
-    vec4 a = foamDice4( i, seed, 11u );
-    vec4 b = foamDice4( i, seed, 29u );
-    float h = 2.0 * a.x - 1.0;
-    float turn = 6.2831853 * a.y;
-    vec3 way = vec3( sqrt( 1.0 - h * h ) * cos( turn ), h, sqrt( 1.0 - h * h ) * sin( turn ) );
-    vec3 axis = normalize( b.xyz * 2.0 - 1.0 + 1e-3 );
-    sum += normalize( cross( axis, way ) + 1e-4 ) * cos( dot( way, at ) * 3.14159265 / size + 6.2831853 * a.z );
-  }
-  return sum * 0.707;
-}
-
-/** The eddies at a place in front of the crest: \`back\` m/s slower than it, as large as \`size\`, and by that size they live and fade into the next ones. */
-vec3 eddiesOf( vec3 place, vec2 back, float size ) {
-  // About one turn: such an eddy runs at half the root of g times its size (LAWS.md: 1.36 m/s at 0.6 m).
-  float life = eddyLife * sqrt( size / eddySize ) / ( 0.5 * sqrt( 9.81 ) );
-  vec3 sum = vec3( 0.0 );
-  float weight = 0.0;
-  for ( int k = 0; k < 2; k ++ ) {
-    float at = time / ( 2.0 * life ) + 0.5 * float( k );
-    float since = fract( at );
-    float w = 1.0 - abs( 2.0 * since - 1.0 );
-    vec3 stands = place + vec3( back.x, 0.0, back.y ) * since * 2.0 * life;
-    uint seed = 2u * uint( mod( floor( at ), 65536.0 ) ) + uint( k );
-    sum += w * ( eddyField( stands, size, seed ) + eddyFine * eddyField( stands, 0.5 * size, seed + 77u ) );
-    weight += w * w;
-  }
-  return sum / sqrt( ( 1.0 + eddyFine * eddyFine ) * weight );
-}
-vec3 eddies( vec3 place, vec2 back, float size ) {
-  vec3 steps = foamSteps( size );
-  vec2 share = foamShares( steps.z );
-  vec3 sum = vec3( 0.0 );
-  if ( share.x > 0.0 ) sum += share.x * eddiesOf( place, back, steps.x );
-  if ( share.y > 0.0 ) sum += share.y * eddiesOf( place, back, steps.y );
-  return sum;
-}
-
+${foamEddyPars}
 /** The lumps, from about -1 (a hollow) to 1, at a place in front of the crest: two sizes of them, that last \`life\` and fade into the next ones. */
 float foamLumpsOf( vec2 at_, float size, float life ) {
   float sum = 0.0, weight = 0.0;
@@ -287,9 +246,9 @@ vec2 foamHumpsAlong( float u, float r, float life, float which, float steep, flo
   u += 0.6 * foamNoise( vec3( u / 3.0, 7.7, which ) );
   float first = floor( u );
   for ( int k = - 1; k < 2; k ++ ) {
-    uint cell = uint( int( first ) + k + 65536 );
-    float turn = time / life + foamDice4( cell, uint( which ), 61u ).x;
-    vec4 own = foamDice4( cell, uint( which ) + 7u * uint( mod( floor( turn ), 65536.0 ) ), 62u );
+    float cell = first + float( k );
+    float turn = time / life + foamChance4( cell, which + 61.0 ).x;
+    vec4 own = foamChance4( cell, which + 7.0 * floor( turn ) );
     float since = fract( turn );
     float wide = mix( 0.3, 0.65, sqrt( own.y ) );
     float off = ( u - first - float( k ) - own.x ) / wide;
@@ -425,6 +384,7 @@ void sprays( int row, float share, vec4 a, vec4 d, uint name, vec4 crest, vec4 w
   vec2 runs = crest.zw * wave.y * mix( ${FOAM_SPRAY.forward[0].toFixed(2)}, ${FOAM_SPRAY.forward[1].toFixed(2)}, c.x ) + vec2( crest.w, - crest.z ) * ( c.y - 0.5 ) * 0.3 * wave.y;
   size = ( floor( min( size, 0.9 ) * 7919.0 ) + 0.1 + 0.8 * d.z ) / 7919.0;
   nextMove = vec4( runs.x, rises, runs.y, ( mist ? 4.0 : 3.0 ) + size );
+  nextOver = nextPlace.y - water.x;
 }
 
 /** An empty place looks at one spot of the fronts, and maybe a piece is born there. */
@@ -466,8 +426,9 @@ void fill( ivec2 slot ) {
   vec4 water = foamWaterAt( xz, slope );
   if ( water.x - foamBedAt( xz ) < 0.03 ) return;
   float far = distance( eye.xyz, vec3( xz.x, water.x, xz.y ) );
-  float empty = texelFetch( foamFree, ivec2( 0 ), 0 ).x;
-  float small = foamGrain( far, empty );
+  vec2 none = texelFetch( foamFree, ivec2( 0 ), 0 ).xy;
+  float empty = none.x;
+  float small = foamGrain( far, none.y );
   vec4 b = foamDice4( name, uint( tick ), 2u );
   vec4 c = foamDice4( name, uint( tick ), 3u );
   // At the crest on top; lower down inside the pile, so that nothing pops up.
@@ -489,6 +450,7 @@ void fill( ivec2 slot ) {
   float kind = c.w < 0.07 ? 2.0 : size < 1.4 * small ? 1.0 : 0.0;
   float pace = wave.y;
   nextPlace = vec4( xz.x, water.x + have * lies + 0.2 * size, xz.y, 0.0 );
+  nextOver = have * lies + 0.2 * size;
   // By its lump, and only a little by itself: what is born together goes on together.
   float own_ = clamp( mix( 0.5 + 0.5 * lump, c.x, alone ), 0.0, 1.0 );
   vec2 runs = crest.zw * pace * mix( forward.x, forward.y, own_ ) + vec2( crest.w, - crest.z ) * ( c.y - 0.5 ) * mass.w * alone;
@@ -501,9 +463,10 @@ void main() {
   vec4 move = texelFetch( foamMove, slot, 0 );
   nextPlace = place;
   nextMove = move;
+  nextOver = - 1000.0;
   if ( slot.y >= ${FOAM_LIVE_HEIGHT - FOAM_FAR_PLACES / FOAM_LIVE_WIDTH} ) { far( slot ); return; }
   if ( place.w < 0.0 ) {
-    if ( slot.y >= ${FOAM_THROWN_PLACES / FOAM_LIVE_WIDTH} ) fill( slot );
+    if ( slot.y >= ${FOAM_THROWN_PLACES / FOAM_LIVE_WIDTH} && slot.y < openTo ) fill( slot );
     return;
   }
   float kind = foamKind( move );
@@ -564,7 +527,7 @@ void main() {
   // leaves behind has to be gone as soon there as near the eye.
   if ( kind < 2.5 ) ages *= sqrt( foamGrainAt( distance( eye.xyz, place.xyz ) ) / least );
   // When the ring gets full, what lies outside the fronts goes first: many small pieces with hardly any foam in them.
-  if ( kind < 2.5 ) ages *= 1.0 + 4.0 * ( 1.0 - drives ) * foamTight( texelFetch( foamFree, ivec2( 0 ), 0 ).x );
+  if ( kind < 2.5 ) ages *= 1.0 + 4.0 * ( 1.0 - drives ) * foamTight( texelFetch( foamFree, ivec2( 0 ), 0 ).y );
   // Spray that falls back into the foam or the water is gone.
   float age = place.w + step_ * ( kind > 2.5 ? 1.0 + 8.0 * step( over, have ) * step( move.y, 0.0 ) : ages );
   // What the water leaves on the sand dries up in a moment.
@@ -640,7 +603,7 @@ void main() {
   float size = fract( move.w );
   if ( kind < 1.5 ) {
     float far = distance( eye.xyz, place.xyz );
-    float small = foamGrain( far, texelFetch( foamFree, ivec2( 0 ), 0 ).x );
+    float small = foamGrain( far, texelFetch( foamFree, ivec2( 0 ), 0 ).y );
     float shows = small * foamShows( uint( slot.y * ${FOAM_LIVE_WIDTH} + slot.x ) );
     float less = max( 0.0, size - shows ) * ( 1.0 - smoothstep( open.x, open.y, ( have - under ) * least / foamGrainAt( far ) ) ) * ( 1.0 - exp( - step_ / breaks ) );
     // In whole parts of 7919, so that its own chance (\`foamChance\`), and with it its picture, stays what it is.
@@ -649,28 +612,30 @@ void main() {
     nextPlace.w *= sqrt( size / max( 1e-3, fract( move.w ) ) );
   }
   nextMove = vec4( v, kind + size );
+  nextOver = nextPlace.y - water.x - step_ * ( water.y + dot( slope, v.xz ) );
 }
 `;
 
 /** How many places of the mass's part of the ring are empty: one in four looked at, others each step, in sums of 32 x 32, then the sum of those. */
 const FREE_FRAGMENT = /* glsl */ `
 uniform sampler2D foamPlace;
-uniform int tick;
+uniform int tick, openTo;
+/** x: among those that are open. y: all. */
 out vec4 free;
 void main() {
   ivec2 corner = ivec2( gl_FragCoord.xy ) * 32 + ivec2( tick & 1, ${FOAM_THROWN_PLACES / FOAM_LIVE_WIDTH} + ( ( tick >> 1 ) & 1 ) );
-  float n = 0.0;
-  for ( int j = 0; j < 32; j += 2 ) for ( int i = 0; i < 32; i += 2 ) if ( corner.y + j < ${FOAM_LIVE_HEIGHT - FOAM_FAR_PLACES / FOAM_LIVE_WIDTH} && texelFetch( foamPlace, corner + ivec2( i, j ), 0 ).w < 0.0 ) n += 4.0;
-  free = vec4( n );
+  float n = 0.0, all = 0.0;
+  for ( int j = 0; j < 32; j += 2 ) for ( int i = 0; i < 32; i += 2 ) if ( corner.y + j < ${FOAM_LIVE_HEIGHT - FOAM_FAR_PLACES / FOAM_LIVE_WIDTH} && ( corner.y + j >= openTo || texelFetch( foamPlace, corner + ivec2( i, j ), 0 ).w < 0.0 ) ) { all += 4.0; if ( corner.y + j < openTo ) n += 4.0; }
+  free = vec4( n, all, 0.0, 0.0 );
 }
 `;
 const FREE_SUM_FRAGMENT = /* glsl */ `
 uniform sampler2D parts;
 out vec4 free;
 void main() {
-  float n = 0.0;
-  for ( int j = 0; j < ${FOAM_LIVE_HEIGHT / 32}; j ++ ) for ( int i = 0; i < ${FOAM_LIVE_WIDTH / 32}; i ++ ) n += texelFetch( parts, ivec2( i, j ), 0 ).x;
-  free = vec4( n );
+  vec2 n = vec2( 0.0 );
+  for ( int j = 0; j < ${FOAM_LIVE_HEIGHT / 32}; j ++ ) for ( int i = 0; i < ${FOAM_LIVE_WIDTH / 32}; i ++ ) n += texelFetch( parts, ivec2( i, j ), 0 ).xy;
+  free = vec4( n, 0.0, 0.0 );
 }
 `;
 
@@ -681,6 +646,10 @@ export class FoamMotion {
   readonly forces: FoamForces = { ...FOAM_FORCES };
   readonly filling: FoamFilling = { ...FOAM_FILLING };
   readonly wind = new Vector2();
+  private readonly chance = foamChancePicture();
+  private readonly eddies = new FoamEddies();
+  /** How many of the smallest pieces the fronts' foam would make now (`frontsNeed`). */
+  needs = 0;
   /** The surfer's body and the board, each from one end (with its thickness, m; 0 when nobody is there) to the other. */
   readonly body = Array.from({ length: 4 }, () => new Vector4());
   private readonly eye = new Vector4();
@@ -700,13 +669,13 @@ export class FoamMotion {
     this.pile = new FoamPile(this.state, sea, front);
     const uniforms: Record<string, IUniform> = {
       ...this.state.uniforms, ...this.pile.uniforms, ...this.pile.waterUniforms, waterBed: sea.waterBed ?? { value: null }, ...this.pile.inner, foamFront: front.foamFront, foamFrontRows: front.foamFrontRows,
-      foamFree: { value: this.freeSum.texture }, foamPicks: { value: this.picks }, foamFar: { value: this.far }, step_: { value: FOAM_STEP }, tick: { value: 0 }, time: { value: 0 }, wind: { value: this.wind }, eye: { value: this.eye }, foamBody: { value: this.body },
+      foamFree: { value: this.freeSum.texture }, foamChanceMap: { value: this.chance }, foamEddies: { value: this.eddies.picture }, openTo: { value: 0 }, foamPicks: { value: this.picks }, foamFar: { value: this.far }, step_: { value: FOAM_STEP }, tick: { value: 0 }, time: { value: 0 }, wind: { value: this.wind }, eye: { value: this.eye }, foamBody: { value: this.body },
       sprayUp: { value: new Vector2() }, forward: { value: new Vector2() }, up_: { value: new Vector2() }, thrownUp: { value: new Vector2() }, open: { value: new Vector2() }, hides: { value: new Vector2() },
     };
     for (const name of ['slope_', ...Object.keys(this.forces).filter((key) => key !== 'slope'), 'fillTime', 'thrown', 'alone', 'gusts', 'humpWide', 'humpLife', 'humpSmall', 'surges', 'amount', 'lumps', 'runsOff', 'fingers', 'spray', 'least', 'leastFar', 'skin', 'breaks', 'largest', 'most']) uniforms[name] = { value: 0 };
     uniforms.along = this.pile.along;
     this.pass = new FoamPass(uniforms, MOTION_FRAGMENT);
-    this.freePass = new FoamPass({ foamPlace: this.state.uniforms.foamPlace, tick: uniforms.tick }, FREE_FRAGMENT);
+    this.freePass = new FoamPass({ foamPlace: this.state.uniforms.foamPlace, tick: uniforms.tick, openTo: uniforms.openTo }, FREE_FRAGMENT);
     this.freeSumPass = new FoamPass({ parts: { value: this.freeParts.texture } }, FREE_SUM_FRAGMENT);
   }
 
@@ -732,6 +701,10 @@ export class FoamMotion {
     const grain = (distance: number) => { const far = distance * wide; const t = Math.min(1, Math.max(0, (far - 12) / 28)); return Math.max(least, leastFar * far * (1 + 0.5 * t * t * (3 - 2 * t))); };
     pickFronts(fronts ?? [], fronts ? this.front.foamFrontRows.value : 0, eye, grain, this.picks.image.data as Float32Array, (this.steps * 0.6180339887) % 1);
     this.picks.needsUpdate = true;
+    this.needs = fronts ? frontsNeed(fronts, this.front.foamFrontRows.value, eye, grain) : 0;
+    const first = FOAM_THROWN_PLACES / FOAM_LIVE_WIDTH, last = FOAM_LIVE_HEIGHT - FOAM_FAR_PLACES / FOAM_LIVE_WIDTH;
+    uniforms.openTo.value = Math.min(last, first + 8 * Math.ceil((OPEN_LEAST + OPEN_EACH * this.needs) / (8 * FOAM_LIVE_WIDTH)));
+    this.eddies.at(uniforms.time.value as number, this.forces.eddyLife, this.forces.eddySize, this.forces.eddyFine);
     pickFar(fronts ?? [], fronts ? this.front.foamFrontRows.value : 0, middle, FOAM_FAR_FROM - 4, this.far.image.data as Float32Array);
     this.far.needsUpdate = true;
     foamPasses(renderer, () => {
@@ -760,6 +733,6 @@ export class FoamMotion {
   dispose(): void {
     this.state.dispose();
     this.pile.dispose();
-    for (const thing of [this.pass, this.freePass, this.freeSumPass, this.freeParts, this.freeSum, this.picks, this.far]) thing.dispose();
+    for (const thing of [this.pass, this.freePass, this.freeSumPass, this.freeParts, this.freeSum, this.picks, this.far, this.chance, this.eddies.picture]) thing.dispose();
   }
 }

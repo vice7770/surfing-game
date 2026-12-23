@@ -105,6 +105,12 @@ The table above is the advisor's and stays as it was. Where the engine now diffe
   slow the foam is as slow as the sea and loses nothing; only a jump of half a second or more clears it (none in 60 s with the machine full).
 - **A cut to another camera** (replay): the foam near the new eye needs about 0.4 s of sea to fill. Riding, the eye never jumps.
 
+- **Chance is shared.** The gusts, humps and lumps read one picture of 256 × 256 numbers in place of eight hashes a look, and the eddies' waves are
+  worked out once a step for sixteen sizes. The picture repeats after 128 lumps or humps along the crest. Over four draws of the dice each, the foam
+  on the big wave is 2.02 to 2.34 m² with the picture and 2.09 to 2.16 with the hashes: the means are the same (2.13 and 2.12).
+- **The height over the water is handed on.** The moving pass writes it for the next count (`FoamState.over`: under -900 an empty place, -500 one
+  just thrown, which the count measures itself).
+
 ## Spray in the air
 
 What a rolling front throws up as drops. `src/scene/foamLive/foamSpray.ts` holds the numbers and one function, `foamSprayRate`, in

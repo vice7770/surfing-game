@@ -337,6 +337,7 @@ void main() {
 const COUNT_VERTEX = /* glsl */ `
 uniform sampler2D foamPlace;
 uniform sampler2D foamMove;
+uniform sampler2D foamOver;
 uniform sampler2D foamMap;
 ${foamPiecePars}
 ${foamWaterPars}
@@ -352,14 +353,16 @@ void main() {
   int slot = gl_VertexID >> 2;
   float upper = float( gl_VertexID & 1 );
   ivec2 at = ivec2( slot % ${FOAM_LIVE_WIDTH}, slot / ${FOAM_LIVE_WIDTH} );
-  vec4 place = texelFetch( foamPlace, at, 0 );
+  // The moving pass has left how high it is over the water: that costs one look, not the sixteen of the smooth water.
+  float over = at.y >= ${FOAM_LIVE_HEIGHT - FOAM_FAR_PLACES / FOAM_LIVE_WIDTH} ? - 1000.0 : texelFetch( foamOver, at, 0 ).x;
   gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 );
   gl_PointSize = 2.0;
   carried = vec4( 0.0 );
   corner = part = vec2( 0.0 );
   tiles = vec4( 0.0 );
-  // The pieces of the far fronts are a picture: they have no weight.
-  if ( place.w < 0.0 || at.y >= ${FOAM_LIVE_HEIGHT - FOAM_FAR_PLACES / FOAM_LIVE_WIDTH} ) return;
+  // Empty; and the pieces of the far fronts are a picture: they have no weight.
+  if ( over < - 900.0 ) return;
+  vec4 place = texelFetch( foamPlace, at, 0 );
   // Nor has spray: it is drops, no foam.
   if ( foamKind( texelFetch( foamMove, at, 0 ) ) > 2.5 ) return;
   vec2 cell;
@@ -378,7 +381,8 @@ void main() {
   }
   float layer = foamLayerOf( textureLod( foamMap, ( foamPileTile( level ) + clamp( cell, 0.5, ${N} - 0.5 ) ) / ( 2.0 * ${N} ), 0.0 ) );
   vec2 slope;
-  float y = max( foamRow( ( place.y - foamWaterAt( place.xz, slope ).x ) / layer ) - 0.5, 0.0 );
+  if ( over < - 400.0 ) over = place.y - foamWaterAt( place.xz, slope ).x;
+  float y = max( foamRow( over / layer ) - 0.5, 0.0 );
   if ( y > ${ROWS}.0 ) return;
   y = min( y, ${ROWS - 1}.0 );
   float k = floor( y );
@@ -608,7 +612,7 @@ export class FoamPile {
       }, WATER_FRAGMENT),
       face: new FoamPass({ ...this.waterUniforms, foamFront: front.foamFront, foamFrontRows: front.foamFrontRows, along: this.along }, FACE_FRAGMENT),
       map: new FoamPass({ foamFront: front.foamFront, foamPileFrom, foamFace }, MAP_FRAGMENT, { ...points(MAP_VERTEX), triangles: true }),
-      count: new FoamPass({ ...state.uniforms, ...this.waterUniforms, foamMap, foamPileFrom }, COUNT_FRAGMENT, points(COUNT_VERTEX.replace('float foamLayerOf( vec4 map );', LAYER_OF))),
+      count: new FoamPass({ ...state.uniforms, foamOver: state.over, ...this.waterUniforms, foamMap, foamPileFrom }, COUNT_FRAGMENT, points(COUNT_VERTEX.replace('float foamLayerOf( vec4 map );', LAYER_OF))),
       pile: new FoamPass({ foamRows, foamMap, foamPileFrom }, PILE_FRAGMENT),
       smooth: new FoamPass({ raw: { value: this.raw.textures[0] }, rawHeap: { value: this.raw.textures[1] }, foamPileFrom }, SMOOTH_FRAGMENT),
       push: new FoamPass({ foamRows, foamMap, foamPileFrom, foamStiff: { value: this.stiff } }, PUSH_FRAGMENT),

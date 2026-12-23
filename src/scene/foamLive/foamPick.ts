@@ -33,6 +33,16 @@ export function pickFronts(front: ArrayLike<number>, rows: number, eye: { x: num
   return true;
 }
 
+/** How many of the smallest pieces the fronts' foam would make: with it goes how many places the ring needs. */
+export function frontsNeed(front: ArrayLike<number>, rows: number, eye: { x: number; y: number; z: number }, grain: (far: number) => number): number {
+  let all = 0;
+  for (let n = 0; n < rows; n += 1) {
+    const o = n * FOAM_FRONT_STRIDE, foam = front[o + R.foam] * front[o + R.width];
+    if (foam > 0 && front[o + R.length] > 0) all += foam / grain(Math.hypot(front[o + R.x] - eye.x, eye.y, front[o + R.z] - eye.z)) ** 3;
+  }
+  return all;
+}
+
 /** The metres of sea along x that the table of the far fronts tells apart, and how many fronts behind each other in each. */
 export const FOAM_FAR_CELLS = 1024;
 export const FOAM_FAR_BEHIND = 2;
