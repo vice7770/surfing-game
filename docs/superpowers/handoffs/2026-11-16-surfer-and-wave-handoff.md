@@ -485,7 +485,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      tube and the lip that plunging waves threw at the Reef, the Point, the Beach and in the pool's Training are off. Online pool rooms have
      Training only. Nobody looks for, tests or repairs the older tubes.
    - **Where:** `claude/one-tube`, and the owner's build since 10:20 UTC. The old code stays for comparisons (`?oldTubes=on`).
-   - **Main too:** asked at 10:48, the owner answered at about 10:51: "Yes take them off". The change for main is `claude/one-tube-main`.
+   - **Main too:** asked at 10:48, the owner answered at about 10:51: "Yes take them off". Main has it since 13:35 UTC (287dcba17, by way of
+     `claude/one-tube-main`; the whole suite, 4,118 tests, passes). The review found one gap: an online room still gave Padang Padang its old
+     tube. It is closed in main and waits for its last tests in the owner's build.
 31. **Foam made of many single particles that the engine works out, on the Canyon first** (2026-12-23, about 09:59, 10:09, 10:14 and
    11:23 UTC, direct in the orchestration's session).
    - **The owner's words:**
@@ -564,6 +566,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **Evidence:** two independent readings of 294 hands in eight clips; on clip 43 they agree within 15° on 22 of 27 wrists. The poses of ten
      movements with their hands are on `claude/human-poses`
      ([`POSES.md`](https://github.com/vice7770/surfing-game/blob/claude/human-poses/docs/research/new-rider/human-movement/poses/POSES.md)).
+   - **The new hands and arms** (`claude/human-moves` 5b6da73d3, 13:37 UTC): going down (clip 43), the turn to the toe side (42) and to the heel side
+     (40), each shown to the owner beside today's surfer and the traced clip. In the turn to the heel side the rear hand is 55 cm from the breastbone,
+     57 to 62 in the clip; before the correction it was 46. Drawing them takes 0.09 ms a surfer, today's 0.11 to 0.13. The owner's word on them is open.
 36. **The Canyon: straight waves, then a bigger reef with a very steep part that forms a tube** (2026-12-23, about 12:24 and 12:32 UTC, direct
     in the orchestration's session).
    - **The owner's words, with [this video](https://www.youtube.com/shorts/9OIwvwxDMjg) (clip 51):** "Plus I would like for Canyon wave with
@@ -581,6 +586,7 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      the beach, today's 24. Shown to the owner as a first look. The wave still loses half its height over 120 m of ride.
    - **Dispatched about 12:53:** the water-physics advisor on `claude/canyon-reef` (Opus 5.6, xhigh), first the straight waves and the reef's
      place, then the steep part and the tube.
+   - **The order since 13:26 UTC** (item 38): the steep part comes before the tube, and it is what the owner wants from the video.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -591,6 +597,22 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      the breaking top. Numbers and hands:
      [`claude/canyon-above`](https://github.com/vice7770/surfing-game/tree/claude/canyon-above/docs/research/stability/roundhouse-2026-12-23);
      what is missing: G12 of `docs/research/movement-gaps.md`. The steep part of item 36 comes first.
+   - **Set aside at 13:26 UTC,** the owner on that film: "what i want from the video is not the turn into the foam" (item 38).
+38. **Straight up a steep wave with the board standing, then a sharp turn at the top** (2026-12-23, about 13:26 and 13:33 UTC, direct in the
+    orchestration's session, both with the same still of clip 51 at 16.90 s).
+   - **The owner's words:** "in this video, what i want from the video is not the turn into the foam. Its more the harp wave that allows the
+     surfer to. have a board vertical while turn sharply like the image i posted" (harp: sharp). Then: "more on the video, I need to know if we
+     have a sharp enough wave and the movement of the surfer that allows for this trick to happen. See the image how the board is standing
+     pointing up, and then the surfer quickly turns . This is the answer i want, if the movement can be done if the surfer movements and wave
+     steppeness allow this".
+   - **What it settles:** the steep wave comes before the tube, and this turn before the roundhouse. The still is the measure: the board about
+     80° up at the lip, and round in half a second.
+   - **The first answer** (13:33 UTC): not today, for both reasons. The wave: 22 to 26° at its steepest on the Canyon, 48° in the Wave Pool just
+     before the lip falls, 65 to 90° at the top in the video. The board pointed 15° up at most in 144 rides. The turn: about 90° in 0.7 s at best,
+     with Codex's new Snap on a 35° test face; the video 180° in half a second. Numbers and the test that closes it: G13 of
+     `docs/research/movement-gaps.md`.
+   - **Dispatched about 13:36:** one surfer builder rides the owner's surfer on a test wave as steep as the video's, at 22, 40, 60 and 80°
+     (`claude/vertical-turn`, Opus 5.6, xhigh). The wave advisor designs the steep part of the Canyon at the same time (item 36).
 
 ## Surfer track — where it actually is
 

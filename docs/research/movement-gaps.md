@@ -247,6 +247,19 @@ The owner's question of 12:24 UTC, about clip 51: "tell me if the game supports 
 - **What it needs, in this order:** a steep wave (the face is about 20° here, so the top is some 5 m behind the surfer; in the clip it is right above them), the climb into the top with the nose up (G4), the quick turn there with the tail letting go (G5, G6), and foam that carries the board down (G10). The first is on its way: the owner's order of 12:32 UTC for a straight wave with a bigger reef and a very steep part.
 - **The test:** on three seas the nose goes from 60° one way to 60° the other in under 1.5 s, the board touches the white water in the upper half of the wave and is back at straight within a second. The surfer is still up two seconds later, in one start of three.
 
+**Set aside by the owner on 2026-12-23, about 13:26 UTC:** "what i want from the video is not the turn into the foam". G13 comes first.
+
+### G13. Straight up the wave with the board standing, then a sharp turn at the top (added 2026-12-23)
+
+The owner's question of 13:33 UTC, with a still of clip 51 at 16.90 s: "I need to know if we have a sharp enough wave and the movement of the surfer that allows for this trick to happen. See the image how the board is standing pointing up, and then the surfer quickly turns". **Not today, for both reasons.**
+
+- **The surfer in the clip:** the board stands 65 to 90° up at the lip, about 80° in the still. From nose up to nose at the beach takes about half a second (some 360° a second). The surfer hangs over the drop, folded at the waist; the shoulders turn 110° in 0.28 s and the board follows about a quarter of a second later.
+- **The wave in the clip:** 2.4 m high; beside the foam the low third 15 to 35° steep, the middle 50 to 75°, the top 85° and more (the middle and the low third are estimates, ± 20°).
+- **Our waves:** the Canyon 22 to 26° at its steepest under a board (144 rides, Big, three seas); its steep part of December (`canyonPocket=on`, not in the owner's game) 34 to 41°; the Wave Pool's Peeling tube 48° in the last moment before the lip falls, 26° a second earlier.
+- **Our surfer:** in those 144 rides the nose pointed 15° up at most, 0° in the middle one. A board on the water can't stand steeper than the water under it. The turn at the top: the quickest tenth of a second is 80 to 128° a second in the owner's game; Codex's new Snap turned 93° in 0.70 s on a 35° face.
+- **Not known yet:** what our surfer does on a wave that is steep enough. Being tested on a test wave with the clip's shape at 22, 40, 60 and 80° (`claude/vertical-turn`).
+- **The test:** on the Canyon's own steep part, three seas: the board 65° up or more within the top quarter of the wave; from there to the nose 60° down in 0.7 s or less; still up two seconds later, in one start of three.
+
 ### How far the whole game is from the real surfer
 
 The movement score (`claude/move-score` 7a51321e, 2026-12-16) rides the real moves and compares 22 numbers: 1 matches in the game now, 2 with the next balance. Its largest gaps are the ones above: a full-stick bottom turn in Compress brings the nose to 25° now and 38° next (real 90°), the turn
