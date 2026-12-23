@@ -129,21 +129,30 @@ const v3 = (v: readonly number[]): string => `vec3( ${v.map(f).join(', ')} )`;
  * how thick a layer is, m; `vec3 foamSpeedAt( vec2 )`, the foam's mean speed there, m/s.
  */
 export interface FoamPile { glsl: string; uniforms: Record<string, { value: unknown }>; key: string }
-/** Without one, every piece lies open. */
 /**
  * GLSL: the pile as `foamPileAt` reads it, but a size of cell is left four cells before its edge. It holds no pieces in its
  * last two, and its smoothing counts them as bare: read to the end, the foam seems half as deep there, a dark ditch that
- * runs over the front as the wave passes from one size to the next.
+ * runs over the front as the wave passes from one size to the next. Small cells also show more shade between the lumps, so
+ * a size gives way to the next over sixteen cells, not at a line.
  */
 const PILE_CLEAR = /* glsl */ `
 vec4 fpPileAt( vec2 xz ) {
+  vec4 pile = vec4( 0.0 );
+  float left = 1.0;
   for ( int level = 0; level < ${FOAM_PILE_LEVELS}; level ++ ) {
     vec2 cell = ( xz - foamPileFrom[ level ].xy ) / foamPileFrom[ level ].z;
-    if ( all( greaterThan( cell, vec2( 4.0 ) ) ) && all( lessThan( cell, vec2( ${FOAM_PILE_CELLS - 4}.0 ) ) ) ) return textureLod( foamPile, ( foamPileTile( level ) + cell ) / ${2 * FOAM_PILE_CELLS}.0, 0.0 );
+    vec2 within = min( cell, ${FOAM_PILE_CELLS}.0 - cell );
+    float edge = min( within.x, within.y );
+    if ( edge <= 4.0 ) continue;
+    float share = level == ${FOAM_PILE_LEVELS - 1} ? 1.0 : smoothstep( 4.0, 20.0, edge );
+    pile += left * share * textureLod( foamPile, ( foamPileTile( level ) + cell ) / ${2 * FOAM_PILE_CELLS}.0, 0.0 );
+    left *= 1.0 - share;
+    if ( left <= 0.0 ) break;
   }
-  return vec4( 0.0 );
+  return pile;
 }
 `;
+/** Without one, every piece lies open. */
 const NO_PILE: FoamPile = { glsl: 'vec4 fpPileAt( vec2 place ) { return vec4( 0.0 ); } float foamLayerAt( vec2 place ) { return 1.0; } vec3 foamSpeedAt( vec2 place ) { return vec3( 0.0 ); }', uniforms: {}, key: 'open' };
 
 const cellsOf = (info: PiecesInfo, kind: number) => { const { from, count, ages } = kindCells(info, kind); return `vec3( ${f(from)}, ${f(count)}, ${f(ages)} )`; };

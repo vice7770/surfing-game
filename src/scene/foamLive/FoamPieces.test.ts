@@ -88,7 +88,9 @@ describe('the drawing of single pieces', () => {
 
   it('leaves a size of the pile\'s cells before its edge, where the smoothing counts bare cells and the foam seems a ditch', () => {
     const { shader } = make(motionOf());
-    expect(shader.vertexShader).toContain('lessThan( cell, vec2( 124.0 ) )');
+    expect(shader.vertexShader).toContain('if ( edge <= 4.0 ) continue;');
+    // And no line where one size ends: it gives way over sixteen cells. The largest goes on to its end.
+    expect(shader.vertexShader).toContain('level == 3 ? 1.0 : smoothstep( 4.0, 20.0, edge )');
     // Only the pile's own text still has the reader that goes to the end.
     expect(shader.vertexShader.split('foamPileAt(').length - 1).toBe(foamPilePars.split('foamPileAt(').length - 1);
   });
