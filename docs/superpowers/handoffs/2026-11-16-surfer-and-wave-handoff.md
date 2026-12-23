@@ -584,8 +584,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      there. The recorded rides couldn't show it, because their stick is 0 or 1. Cured, tested with a simulated wobble, not on a real pad.
    - **In the owner's game since 14:53 UTC:** `claude/ride-look-legs` ffffcffd6, address with `&bodyMoves=clips` at its end (47 switches). The row "Move like a real surfer" stands under the slow-board row,
      is on at first, saved, and works at once. The ride is the same: 60 rides, 1,620,052 numbers, none different with the switch on or off (run on a509155c3; later commits changed the drawing, and one reads
-     the front pump). 1,329 tests in 110 files pass. The front pump swings the new arms as far as the ride swings its hands. Known: switched in the middle of a hard turn a wrist can spin for a moment, and in one of 60 recorded
-     falls the rear hand flickers for four pictures; both are being cured.
+     the front pump). 1,329 tests in 110 files pass. The front pump swings the new arms as far as the ride swings its hands. **Repaired at 15:04 UTC (57acf43c9):** in 40 of 60 recorded rides a wrist
+     turned right over in one picture as the surfer stood up (167°), in 16 as they fell. The builder's smoothness check had measured how far the hands move, not how far they turn. Now no hand or forearm turns over 60° in a
+     picture (counted again on the build: 0 of 60 rides; with the row off 5 of 60, as before), and the drawing with the row off is the same to the bit. 1,332 tests in 110 files pass.
 36. **The Canyon: straight waves, then a bigger reef with a very steep part that forms a tube** (2026-12-23, about 12:24 and 12:32 UTC, direct
     in the orchestration's session).
    - **The owner's words, with [this video](https://www.youtube.com/shorts/9OIwvwxDMjg) (clip 51):** "Plus I would like for Canyon wave with
