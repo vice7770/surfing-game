@@ -104,8 +104,8 @@ R2 let go 0.6 s after the stick, 0.4 s before the stick is.
 | Stick from 1.0 s, sea 13, of 12 | 3 | 3 | 3 | none |
 | Stick from 0.2 s, sea 13, of 12 | 2 | 2 | 2 | none |
 
-**So ten surfers of 84 who come up quickly today don't with `rise`.** They stay over for longer and the nose goes further round. The one I opened (sea 1 wave 6 right) is within 6° of upright at 2.0 s in place of 1.6 s, its nose 28° round in place of 15°, and lasts as long. All ten were at the window's edge. The reason is the one given below under `turn`: the
-unseen legs at the old pace run within the real ride's limits, and with better pressed feet they are up a little sooner than today's were. In none of the other rows does a surfer gain or lose the quick way up.
+**So ten surfers of 84 who come up quickly today don't with `rise`.** They stay over for longer and the nose goes further round. The one I opened (sea 1 wave 6 right) is within 6° of upright at 2.0 s in place of 1.6 s, its nose 28° round in place of 15°, and lasts as long. R2 let go 0.4 s before the stick is just past the window's end on flat water (0.33 s), so on a wave small differences decide. The reason is the one given below under `turn`: the
+unseen legs at the old pace run within the real ride's limits, and with better pressed feet they are up a little sooner than today's were. In the other single presses, and in every row of sea 13, nobody gains or loses the quick way up. Today's pumps on seas 1 to 3 come from order 11 and were ridden without that count, all but one row.
 
 ## `rise`: every ride that got worse by the rule
 
