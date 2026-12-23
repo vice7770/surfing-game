@@ -1,4 +1,4 @@
-"""read.py <runs> <arm A> <arm B> [count|regress|up|turn|rock|late]: the lines M2 to M7 of REGISTRATION.md, B against A; every part without a name. `<runs>/<arm>/` holds the rides to 8 s,
+"""read.py <runs> <arm A> <arm B> [count|regress|up|turn|runon|rock|late|sink|hisway]: the lines M2 to M7 of REGISTRATION.md, B against A; every part without a name (sink and hisway were not registered). `<runs>/<arm>/` holds the rides to 8 s,
 `<runs>/5/<arm>/` the same rides cut at 5 s (`cut.py`) with the stability report's rides.jsonl beside them.
 read.py <runs> same <folder of another build's 5 s rides> [arm=off]: M1, every ride of the report in every field and every row of every file."""
 import glob, json, os, sys
@@ -37,6 +37,14 @@ def at(F, t):
     r = F[i] if 0 <= i < len(F) else None
     return r if r and 'b' in r and r['at'] and abs(r['tS'] - t) < .009 else None
 fell = lambda F: F[-1]['tS'] if not F[-1]['at'] else None
+def gone(F):
+    """When the surfer has stopped standing whatever the game's fall test says: on a board under 4 m/s, more than 45 deg over or less than 0.3 of the weight on the feet, for 0.1 s; else the fall; else None. Not registered."""
+    n = 0
+    for r in F:
+        if 'b' not in r or not r['at'] or r['tS'] < 2: continue
+        n = n + 1 if r['vW'] < 4 and (abs(r['b']) > 45 or r['ld'] < .3) else 0
+        if n == 6: return r['tS'] - 5 / 60
+    return fell(F)
 def turns_back(F, least=8, end=0):
     """How often the lean turns back on a slow board with the stick centred from tS 2.0 on, and the time of such riding, s; the last `end` s before a fall left out.
     A turning point counts once the lean has come `least` deg back from it, if it had gone `least` deg the other way before."""
@@ -69,7 +77,7 @@ if __name__ == '__main__':
             same += not wrong
             if wrong: bad.append((os.path.basename(f), len(a), len(b), next(([q for q in x if q not in UNTIMED and x[q] != y.get(q)][:5] for x, y in zip(a, b) if any(x[q] != y.get(q) for q in x if q not in UNTIMED)), None)))
         print(f'row for row: {same} of {n} files, {total} rows', bad or ''); sys.exit()
-    A, B = sys.argv[2:4]; PARTS = sys.argv[4:] or ['count', 'regress', 'up', 'turn', 'rock', 'late']
+    A, B = sys.argv[2:4]; PARTS = sys.argv[4:] or ['count', 'regress', 'up', 'turn', 'runon', 'rock', 'late', 'sink', 'hisway']
     OFF, ON = rides(f'{R}/5/{A}'), rides(f'{R}/5/{B}')
     print(f'{A} -> {B}')
     if 'count' in PARTS:
@@ -97,7 +105,7 @@ if __name__ == '__main__':
                 if why: L.append((k, why))
             print(f'{n}: {len(L)} rides', dict(Counter(w.split()[0].strip(',') for _, y in L for w in y)))
             for k, y in L: print('  ', k, '|', '; '.join(y))
-    if not {'up', 'turn', 'rock', 'late'} & {*PARTS}: sys.exit()
+    if not {'up', 'turn', 'runon', 'rock', 'late', 'sink', 'hisway'} & {*PARTS}: sys.exit()
     F = {a: rows(f'{R}/{a}') for a in (A, B)}; both = [k for k in F[A] if k in F[B]]
     if 'up' in PARTS:
         print('\nM4 still up, s after the stand\n| | rides | 4 | 5 | 6 | 7 | 8 | mean, s, 8 at most | longer / shorter by 0.3 s |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |')
@@ -105,6 +113,14 @@ if __name__ == '__main__':
         end = lambda w, k: min(8, F[w][k][-1]['tS'])
         def line(n, K):
             if K: print(f'| {n} | {len(K)} | ' + ' | '.join(f'{sum(up(A, k, t) for k in K)} -> {sum(up(B, k, t) for k in K)}' for t in (4, 5, 6, 7, 8)) + f' | {sum(end(A, k) for k in K) / len(K):.2f} -> {sum(end(B, k) for k in K) / len(K):.2f} | {sum(end(B, k) > end(A, k) + .3 for k in K)} / {sum(end(B, k) < end(A, k) - .3 for k in K)} |')
+        for z in SIZE:
+            line(SIZE[z], [k for k in both if size(k) == z])
+            for s in (*STANCES, 'straight'): line(f'- {NAME[s]}', [k for k in both if size(k) == z and stance(k) == s])
+        line('all', both)
+        # Not registered: the fall test lets a surfer who lies over on a board that has stopped ride on for up to a second.
+        print('\nThe same with the ride ended where the surfer stops standing (under 4 m/s: 45 deg over, or under 0.3 of the weight on the feet, for 0.1 s)\n| | rides | 4 | 5 | 6 | 7 | 8 | mean, s, 8 at most | longer / shorter by 0.3 s |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |')
+        up = lambda w, k, t: F[w][k][-1]['tS'] > t - .009 and (gone(F[w][k]) or 99) > t
+        end = lambda w, k: min(8, gone(F[w][k]) or F[w][k][-1]['tS'])
         for z in SIZE:
             line(SIZE[z], [k for k in both if size(k) == z])
             for s in (*STANCES, 'straight'): line(f'- {NAME[s]}', [k for k in both if size(k) == z and stance(k) == s])
@@ -124,6 +140,22 @@ if __name__ == '__main__':
             print(f'| {n} | ' + ' | '.join(out) + ' |')
         for s in STANCES:
             for w in (0, 1, -1): line(NAME[s] + {0: '', 1: ', left', -1: ', right'}[w], [k for k in steers if stance(k) == s and w in (0, side(k))])
+        line('all', steers)
+    if 'runon' in PARTS:
+        print(f'\nM5 later: the nose since the stick (tS 1), {B} less {A}, deg: today, then the median change, the worst tenth, and how many lose more than 10 deg (of the pairs that both still stand)\n| | tS 3 | 3.5 | 4 | 5 |\n| --- | --- | --- | --- | --- |')
+        def line(n, K):
+            out = []
+            for t in (3, 3.5, 4, 5):
+                D = []; O = []
+                for k in K:
+                    a, b = ((at(F[w][k], 1), at(F[w][k], t)) for w in (A, B))
+                    if None in a or None in b: continue
+                    x, y = (side(k) * wrap(e['hd'] - s['hd']) for s, e in (a, b)); D.append(wrap(y - x)); O.append(x)
+                D.sort(); out.append(f'{med(O, 0)} {med(D)}, {D[len(D) // 10]:+.0f}, {sum(d < -10 for d in D)} of {len(D)}' if D else '-')
+            print(f'| {n} | ' + ' | '.join(out) + ' |')
+        for z in SIZE:
+            line(SIZE[z], [k for k in steers if size(k) == z])
+            for s in STANCES: line(f'- {NAME[s]}', [k for k in steers if size(k) == z and stance(k) == s])
         line('all', steers)
     if 'rock' in PARTS:
         print(f'\nM5 how often the lean turns back by 8 deg or more, a second, on a board under {SLOW} m/s with the stick centred, from tS 2.0 (times, seconds); the last second before a fall left out\n| | {A} | {B} | {A}, without the last second | {B}, without |\n| --- | --- | --- | --- | --- |')
@@ -150,3 +182,29 @@ if __name__ == '__main__':
             print(f'| {n} | ' + ' | '.join(c) + ' |')
         for z in SIZE: line(SIZE[z], [k for k in both if size(k) == z])
         line('all', both)
+    if 'sink' in PARTS:
+        # Not registered. The board gives way under an upright surfer: the push under the feet falls below half the weight while the lean is still 5 deg or less, on a board under 4 m/s. The report calls these falls of the balance too.
+        def sinks(w, k):
+            S = [r for r in F[w][k] if 'b' in r and r['at']]; t = fell(F[w][k])
+            if t is None or t <= 2.5 or not S or S[-1]['vW'] >= SLOW: return None
+            r = next((r for r in S if r['tS'] > t - 1 and r['ld'] < .5), None)
+            return r is not None and abs(r['b']) <= 5 and r['vW'] < 4
+        print(f'\nNot registered: the falls after tS 2.5 on a board under {SLOW} m/s, and those of them where the board gives way under a surfer who still stands within 5 deg of upright\n| | {A} to 5 s | {B} to 5 s | {A} to 8 s | {B} to 8 s |\n| --- | --- | --- | --- | --- |')
+        def line(n, K):
+            c = []
+            for t in (5, 8):
+                for w in (A, B): L = [sinks(w, k) for k in K if fell(F[w][k]) and fell(F[w][k]) <= t]; L = [x for x in L if x is not None]; c.append(f'{len(L)}, {sum(L)} of them the board')
+            print(f'| {n} | ' + ' | '.join(c) + ' |')
+        for z in SIZE: line(SIZE[z], [k for k in both if size(k) == z])
+        line('all', both)
+    if 'hisway' in PARTS:
+        # Not registered: December's 3.8f held the owner's own way (Compress a moment after the stand, straight) to 8 s on Medium, and every ride rolled over at 1 to 3 m/s through the water.
+        K = [k for k in both if k.endswith('hisway') and size(k) == 'med']; print("\nNot registered: the owner's own way on Medium, to 8 s\n| ride | " + ' | '.join(f'{w}: ends, s | speed as the lean last passes 12 deg | lean at the end' for w in (A, B)) + ' |\n|' + ' --- |' * 7)
+        for k in K:
+            c = []
+            for w in (A, B):
+                S = [r for r in F[w][k] if 'b' in r and r['at']]; i = len(S) - 1
+                while i > 0 and abs(S[i - 1]['b']) >= 12: i -= 1
+                t = fell(F[w][k]); c += [f'{t:.2f}' if t else f"up at {S[-1]['tS']:.1f}", f"{S[i]['vW']:.1f}" if t and abs(S[-1]['b']) >= 12 else '-', f"{S[-1]['b']:.0f}"]
+            print(f'| {k} | ' + ' | '.join(c) + ' |')
+        for w in (A, B): L = [fell(F[w][k]) for k in K]; print(f'{w}: {sum(t is None for t in L)} of {len(L)} up at the end; the falls at {median([t for t in L if t]) if any(L) else float("nan"):.2f} s in the middle')
