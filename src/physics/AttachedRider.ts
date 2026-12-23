@@ -2792,6 +2792,20 @@ export class AttachedRider {
   private popUpTime = 0;
   /** Bench only: how far out the standing feet can press either way, m, in place of 0.13. */
   soleHalf?: number;
+  /**
+   * Bench only: a surfer who holds a stance while he still rises after the pop-up stays low. The body goes from the height it has straight to the stance's, critically damped at `pace`, 1/s, and
+   * rises only by what the legs fold, where the game lifts it to the riding stance and folds it down again at once. `ready`: s after the stand from which `leanIn` may be quick then.
+   * The balance is told how low the body is (`unrisen`), where the game counts the legs' fold alone. `only`: one of the two, the path or what the balance is told.
+   */
+  stayLow?: { pace: number; ready: number; only?: 'path' | 'depth' };
+  /** `stayLow`: the body's height over the landing crouch, m, and its rate, m/s, NaN until a stance is held; the clock it was last moved at; and what is left of the rise, m. */
+  private stayY = Number.NaN;
+  private stayV = 0;
+  private stayAt = -1;
+  /** The pose's own height over the landing crouch, m, and its rate, m/s: what the rise has come to. */
+  private stayP = 0;
+  private stayR = 0;
+  private unrisen = 0;
   private readonly boardVelocity = new Vector3();
   private readonly boardSpin = new Vector3();
   private readonly impulse = new Vector3();
@@ -4075,6 +4089,7 @@ export class AttachedRider {
     this.phaseTime = 0;
     this.phaseStep = 0;
     this.riseDeep = 0;
+    this.stayY = Number.NaN; this.stayV = 0; this.stayAt = -1; this.unrisen = 0;
     this.phaseDuration = duration;
     this.climbing = false;
   }
@@ -4178,6 +4193,7 @@ export class AttachedRider {
     this.leanRate.set(0, 0, 0);
     // `standRise: 'gentle'`: no transition left over from a ride that ended in the middle of one. A climb on from the water has just set its own (`climbFrom`).
     this.riseDeep = 0;
+    this.stayY = Number.NaN; this.stayV = 0; this.stayAt = -1; this.unrisen = 0;
     if (this.riseGentle && !this.climbing) {
       this.phaseTime = 0;
       this.phaseStep = 0;
@@ -5169,11 +5185,12 @@ export class AttachedRider {
       let pace = this.askedPace * turned;
       if (this.leanIn) {
         const out = own * this.leanAsked < 0 || Math.abs(own) > Math.abs(this.leanAsked) + 1e-9;
-        const up = this.phaseDuration === 0 || this.phaseTime >= STAND_READY;
-        const still = Math.abs(this.leg.rest - this.leanIn.rest) < LEAN_IN_STILL * h;
+        const low = this.stayLow && !this.stayLow.only && this.phaseDuration > 0 && !Number.isNaN(this.stayY);
+        const up = this.phaseDuration === 0 || this.phaseTime >= (low ? this.stayLow!.ready : STAND_READY);
+        const still = low ? Math.abs(this.stayV) < LEAN_IN_STILL : Math.abs(this.leg.rest - this.leanIn.rest) < LEAN_IN_STILL * h;
         this.leanIn.rest = this.leg.rest;
         const quick = out && up && still && this.snap <= 0 && !this.frontPumpBusy();
-        if (quick) pace = Math.max(pace, (1 + Math.max(0, Math.min(1, (-this.leg.rest - LEAN_IN_FROM) / (LEAN_IN_FULL - LEAN_IN_FROM)))) * paced);
+        if (quick) pace = Math.max(pace, (1 + Math.max(0, Math.min(1, ((low ? this.yawDepth : -this.leg.rest) - LEAN_IN_FROM) / (LEAN_IN_FULL - LEAN_IN_FROM)))) * paced);
       }
       this.leanAsked += Math.max(-pace * h, Math.min(pace * h, towardOwn));
       if (this.bfPace && Math.abs(own - this.leanAsked) < 1e-9) this.bfPace = false;
@@ -6318,7 +6335,34 @@ export class AttachedRider {
 
   /** The new surfer's leg depth below the riding stance, m, as the posture holds it (the yaw inertia's split and the balance's schedule). */
   private get yawDepth(): number {
-    return Math.max(0, -this.leg.rest);
+    return Math.max(0, -this.leg.rest) + this.unrisen;
+  }
+
+  /**
+   * Bench only (`stayLow`): the share of the rise and its rate for a body that keeps its height while the legs fold. The leg pushes with its load less stiffness × (extension − rest) and
+   * damping × rate, so the pose has to follow the fold as that spring and damper do, or the body is thrown up as the fold ends. Over the last quarter of the rise's time what is left of it comes in.
+   */
+  private keepLow(rise: number, blend: number, rate: number, s: number): readonly [number, number] {
+    const held = Math.max(this.crouchShareAsked, Math.max(0, Math.min(1, this.compressAsked)));
+    if (Number.isNaN(this.stayY)) {
+      if (held <= 0) return [blend, rate];
+      this.stayP = rise * blend;
+      this.stayY = this.stayP + this.leg.extension;
+      this.stayV = rise * rate + this.leg.rate;
+      this.stayR = rise * rate;
+    } else if (this.phaseTime !== this.stayAt) {
+      const w = this.stayLow!.pace, h = this.phaseStep;
+      const a = w * w * (rise - held * CROUCH_DEPTH - this.stayY) - 2 * w * this.stayV;
+      this.stayV += a * h;
+      this.stayY += this.stayV * h;
+      const c = Math.max(1, this.legDamping);
+      this.stayR = this.stayV + (this.legStiffness * (this.stayY - this.leg.rest - this.stayP) + this.mass * a) / c;
+      this.stayP += this.stayR * h;
+    }
+    this.stayAt = this.phaseTime;
+    const b = this.stayP / rise, r = this.stayR / rise;
+    const u = Math.max(0, Math.min(1, (s - 0.75) / 0.25)), e = u * u * (3 - 2 * u);
+    return [b + (1 - b) * e, r * (1 - e) + ((1 - b) * 6 * u * (1 - u)) / (0.25 * this.phaseDuration)];
   }
 
   /**
@@ -8303,10 +8347,16 @@ export class AttachedRider {
       }
       const from = postureCenter(this.fromParts, this.partMasses);
       const to = postureCenter(pose.parts, this.partMasses);
+      if (gentle && this.stayLow && this.freeBody && to.y > from.y) {
+        const own = this.keepLow(to.y - from.y, blend, rate, s);
+        if (this.stayLow.only !== 'depth') [blend, rate] = own;
+        this.unrisen = Number.isNaN(this.stayY) || this.stayLow.only === 'path' ? 0 : (to.y - from.y) * (1 - blend);
+      }
       this.postureRate.set((to.x - from.x) * rate, (to.y - from.y) * rate, (to.z - from.z) * rate);
       for (let k = 0; k < this.parts.length; k += 1) this.parts[k] = this.fromParts[k] + (pose.parts[k] - this.fromParts[k]) * blend;
     } else {
       this.parts.set(pose.parts);
+      this.unrisen = 0;
     }
     this.support = this.soleHalf !== undefined && pose.support.xMax === 0.13 ? { ...pose.support, xMin: -this.soleHalf, xMax: this.soleHalf } : pose.support;
     const { press, knee } = this.duck;

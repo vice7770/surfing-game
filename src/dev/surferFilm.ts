@@ -53,6 +53,9 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
     if (!(host instanceof LocalSurfZone)) throw new Error('Film with inpage and the processor\'s water');
     const runner = host.runner as Any, sim = runner.simulation as Any, solver = sim.solver as Any, water = runner.water as Any, session = runner.session as Any;
     if (policy) attachPolicy(session.rider, policy);
+    // `"wetter": true`, `"low": {...}`: two trials of the bench on this surfer (`snapBench.ts`: `railWet` and `low`), before they have a switch.
+    if (ride0.wetter) (session.board as Any).railWet = true;
+    if (ride0.low) (session.rider as Any).stayLow = ride0.low;
     const config = sim.config as Any;
     if (onDevice) { if (!(await runner.useDevice((s: Any) => GpuBoussinesq.create(s)))) throw new Error('no device'); await runner.spinUp(); host.refresh(); }
     let queued: [number, Any] | undefined;

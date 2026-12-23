@@ -43,7 +43,10 @@ try {
     // How far the nose has come round since the turn back began (rows 14 to 16: R1, steps since the order, the face's slope).
     const nose = new Map<number, number>(); let sum = 0, old: Any;
     for (const row of data.rows) { if (row[15] >= 0 && row[4] === 'standing') { if (old) sum += ((((row[11] - old[11] + 180) % 360) + 360) % 360) - 180; old = row; } if (row[13] >= 0) nose.set(row[13], Math.abs(sum)); }
-    return { by, first, stand: data.stand as number, fell: data.fell as number | undefined, zero: first[0] - first[13] / rate, last: Math.max(...by.keys()), rate, nose, most: Math.max(...nose.values()) };
+    // How far it has come round since the stand (`"turned": true` on a part).
+    const come = new Map<number, number>(); let all = 0, was: Any;
+    for (const row of data.rows) { if (row[4] === 'standing') { if (was) all += ((((row[11] - was[11] + 180) % 360) + 360) % 360) - 180; was = row; } if (row[13] >= 0) come.set(row[13], Math.abs(all)); }
+    return { come, by, first, stand: data.stand as number, fell: data.fell as number | undefined, zero: first[0] - first[13] / rate, last: Math.max(...by.keys()), rate, nose, most: Math.max(...nose.values()) };
   };
   const at = (ride: Any, t: number) => Math.max(0, Math.min(ride.last, Math.round((ride.stand + t - ride.zero) * ride.rate)));
   for (const part of cut.parts as Any[]) {
@@ -97,7 +100,8 @@ try {
         ctx.fillStyle = INK; ctx.fillRect(x0 + 18, H - 252, wide - 36, 130);
         text(gone ? `fell after ${falls[n].toFixed(1)} s` : t < 0 ? 'standing up' : `${Math.round(row[5] * 3.6)} km/h`, x0 + 40, H - 190, 44, 700, gone ? '#ffb4a2' : 'white');
         text('Balance', x0 + 40, H - 143, 24, 600, SOFT); bar(x0 + 146, H - 162, wide - 200, 22, gone ? 0 : row[8]);
-        if (row[15] >= 0 || gone) text(`turned ${Math.round(gone ? s.ride.most : (s.far = Math.max(s.far ?? 0, s.ride.nose.get(k) ?? 0)))}°`, x0 + wide - 40, H - 144 - 46, 40, 700, '#ffe08a', 'right'); const st = part.nose ? 0 : row[9]; if (!gone && t >= 0 && Math.abs(st) > 0.95) text(`stick full ${st < 0 ? 'right' : 'left'}`, x0 + wide - 40, H - 194, 28, 600, '#ffe08a', 'right');
+        if (part.turned) { if (t >= 0) text(`turned ${Math.round(s.ride.come.get(gone ? at(s.ride, falls[n]) - 1 : k) ?? 0)}°`, x0 + wide - 40, H - 144 - 46, 40, 700, '#ffe08a', 'right'); } else
+        if (row[15] >= 0 || gone) text(`turned ${Math.round(gone ? s.ride.most : (s.far = Math.max(s.far ?? 0, s.ride.nose.get(k) ?? 0)))}°`, x0 + wide - 40, H - 144 - 46, 40, 700, '#ffe08a', 'right'); const st = part.nose ? 0 : row[9]; if (part.turned && !gone && t >= 0) { const held = [row[10] > 0.5 ? 'R2 held' : '', Math.abs(st) > 0.95 ? `stick full ${st < 0 ? 'right' : 'left'}` : 'stick centred'].filter(Boolean).join(', '); ctx.fillStyle = INK; ctx.fillRect(x0, 70, wide, 46); text(held, x0 + wide / 2, 102, 27, 600, Math.abs(st) > 0.95 ? '#ffe08a' : SOFT, 'center'); } else if (!gone && t >= 0 && Math.abs(st) > 0.95) text(`stick full ${st < 0 ? 'right' : 'left'}`, x0 + wide - 40, H - 194, 28, 600, '#ffe08a', 'right');
         ctx.restore();
       }
       ctx.fillStyle = INK; ctx.fillRect(0, H - 100, W, 100); text(part.title, 40, H - 38, 40, 700); text(`${Math.max(0, t).toFixed(1)} s`, W - 40, H - 38, 40, 700, '#b6f9e9', 'right');

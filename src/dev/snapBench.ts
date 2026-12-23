@@ -17,7 +17,7 @@ const DEG = 180 / Math.PI, STEP = 1 / 60;
 const out: Any = ((window as Any).snapBench = { lines: [] as string[], done: false, t: 0, riders: 0 });
 const r = (x: number, d = 2) => (Number.isFinite(x) ? Math.round(x * 10 ** d) / 10 ** d : null);
 
-/** o = {seed, gpu, react, strike, waves: last wave, only: [waves], xs: [m], faces: ['catch','coil','plain'], plans: SnapPlan[], taps: SnapTap[], after: s after the turn back, wait: s standing without the steep face} */
+/** o = {seed, gpu, react, live, strike, waves: last wave, only: [waves], xs: [m], faces: ['catch','coil','plain'], plans: SnapPlan[], taps: SnapTap[], after: s after the turn back, wait: s standing without the steep face} */
 async function run(o: Any): Promise<void> {
   const settings = physicalSettingsFor('canyon', { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'auto' });
   const gpu = o.gpu !== false, config = { ...surfZoneConfigFor(settings, o.seed, true), compute: gpu ? 'auto' : 'cpu' } as Any;
@@ -107,6 +107,7 @@ async function run(o: Any): Promise<void> {
           const how = (o.variants?.[name] ?? {}) as Any, session = new RideSession({ ...options, snapFace: name === 'plain' || o.variants?.[name] ? undefined : name, ...(how.options ?? {}) } as Any);
           if (how.sole) (session.rider as Any).soleHalf = how.sole;
           if (how.hand) (session.rider as Any).handArm = how.hand;
+          if (how.low) (session.rider as Any).stayLow = how.low;
           if (how.press) (session.rider as Any).waterBalance.pressRule = how.press;
           if (how.most) (session.rider as Any).waterBalance.leanMost = how.most;
           session.place({ x: lineup.x + x, z: lineup.z, heading: 0, speed: 0, phase: 'prone' }, field);
@@ -140,7 +141,8 @@ async function run(o: Any): Promise<void> {
         }
       }
       if (!me.plan) {
-        if (me.stand !== undefined) { for (const plan of o.plans as SnapPlan[]) riders.push(copyOf(me, { plan })); me.done = true; }
+        // `live`: every surfer pushes the water (`react`), so nobody is copied: one arm to a run, and all the surfers of one wave turn the same way (the plans go round by the wave).
+        if (me.stand !== undefined) { for (const plan of (o.live ? [o.plans[me.wave % o.plans.length]] : o.plans) as SnapPlan[]) riders.push(copyOf(me, { plan })); me.done = true; }
         else if (session.phase === 'fallen' || !session.rider.attached) say(me, 'fell in the pop-up', t);
         else if (t - me.placed > 20) say(me, 'never stood', t);
         continue;

@@ -13,6 +13,8 @@ export interface SnapPlan {
   push?: number;
   /** After the first turn a thumb holds this heading, deg, with small moves of the stick that come 0.2 s late; none: the stick stays centred. */
   thumb?: number;
+  /** Seconds after the stand from which the stance is held; none: 0.2. */
+  from?: number;
   /** Bench only: when the balance that knows the water has the command besides what the game gives it (`WaterPictureController.charge`). */
   charge?: 'across' | 'always';
   /** The right stick while the first turn goes on, + forward and - back; none: at rest. */
@@ -45,7 +47,7 @@ export class SnapDrive {
     if (P.sticks) {
       let stick = 0;
       for (const [at, much] of P.sticks) if (since >= at - 1e-9) stick = much;
-      const held = since >= 0.2;
+      const held = since >= (P.from ?? 0.2);
       return { steer: P.dir * stick, compress: held && !P.stance ? 1 : 0, crouch: held && P.stance === 'L2' ? 1 : 0, snap: 0 };
     }
     const soon = h + 0.4 * this.rate, aoc = frame.valid ? frame.aheadOfCrest : Number.NaN;
@@ -65,7 +67,7 @@ export class SnapDrive {
     }
     if (this.mode === 0 && since >= P.t0 - 1e-9) this.mode = 1;
     else if (this.mode === 1 && soon >= P.deg / DEG) { this.mode = 3; this.released = since; }
-    const held = since >= 0.2 && !(this.mode === 3 && P.rest > 0 && !(aoc <= P.rest));
+    const held = since >= (P.from ?? 0.2) && !(this.mode === 3 && P.rest > 0 && !(aoc <= P.rest));
     let steer = this.mode === 1 ? P.dir * (P.push ?? 1) : 0;
     if (this.mode === 3 && P.thumb !== undefined) {
       this.seen.push(P.thumb - soon * DEG); if (this.seen.length > 13) this.seen.shift();
