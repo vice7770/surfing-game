@@ -3,13 +3,13 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T22:05:03+01:00',
+  updated: '2026-12-23T22:32:43+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'With the test repaired, the surfer stood the board up to 73\u00b0 on the steep test wave, as steep as in your second video, and then fell. Your videos show what a real surfer needs: about 60\u00b0, and a turn 2 to 4 m ahead of the white water. With a test surfer who cannot fall the search has found 106 ways to do that turn on the reef\u2019s steep wave. On paper our own surfer\u2019s feet reach 2.5 to 6 cm too short for them, just after the top. If arms and shoulders help, as in your videos, 1.5 to 3.5 cm are missing. The next search allows only what our surfer\u2019s feet can do.',
+      now: 'The search has found a way to do the turn that needs only 2 cm of foot reach: nose about 60\u00b0 up, a turn in half a second, 5 m ahead of the white water. The fault was in our test surfer, not in the feet, so \u201cthe feet reach too short\u201d no longer holds. It is still a test surfer who cannot fall. First we check what turns the board, then our own surfer rides it.',
       next: 'Our own surfer on the best of those climbs, until one ride also comes down the front and stays up. You get pictures of that ride.',
       crew: [
         { does: 'Looks for the best climb our surfer\u2019s body allows', model: 'Opus 5.6', effort: 'max' },
@@ -17,7 +17,7 @@ window.LINEUP = {
 
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 2, title: 'Canyon: straight waves, a very steep part, then a tube',
       what: 'Waves straight and parallel to the beach. Then a bigger reef with a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'The count on Big waves is good: 13 surfers got up with the straight waves, against 11 today. Small waves are being counted now, then the straight waves go into your game. The very steep part reaches 76 to 79\u00b0 beside the white water on Big. It now reaches 5 to 6 m ahead of the white water in the builder\u2019s test, because the turn in your videos needs that room. It still needs too much computing time.',
+      now: 'The count on Big waves is good: 13 surfers got up with the straight waves, against 11 today. On Small waves the surfer gets up on 8 of 12 waves, against 4 of 18 today, but a ride lasts about a second less. The last checks run now, then the straight waves go into your game. The very steep part reaches 76 to 79\u00b0 beside the white water on Big. It now reaches 5 to 6 m ahead of the white water in the builder\u2019s test, because the turn in your videos needs that room. It still needs too much computing time.',
       next: 'The straight waves in your game. Then a film of the steep part. After that the foam on it, and the tube.',
       crew: [
         { does: 'Builds the straight waves and the reef', model: 'Opus 5.6', effort: 'xhigh' },
