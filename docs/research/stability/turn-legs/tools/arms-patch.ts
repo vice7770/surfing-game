@@ -7,7 +7,7 @@ import { RideSession } from '../../../../../src/physics/RideSession';
  * and whose arms `off`, `low`, `sq`, `lowsq` mean the same here, so that its rows are the other side of a pair). A script is `crouch:left:pump3i:turn`: the stance and the side of the ride script, what
  * the hands do, and the arm. Riders on the Canyon read the water and never push it, so the arms of one wave ride the same water.
  *
- * **The arms** are words put together: `low` (`standRise=low`, else `gentle`), then `turn`, `rise` or `crouch` (`legPace`, else `feet`) or `grow`, then `sq` (`slowBoard=square`); `off` is none of them. `grow` is
+ * **The arms** are words put together: `low` (`standRise=low`, else `gentle`), then `turn`, `rise` or `crouch` (`legPace`, else `feet`) or `step` or `grow`, then `sq` (`slowBoard=square`); `off` is none of them. `step` is `crouch` with today's pace from the step on that L2 is let go in the middle of a way up. `grow` is
  * `turn` without its rule for the quick way up: a stance counts as let go for as long as the slower legs still come up from it, as on the bench. The address has to have `standRise=low` or `gentle`,
  * `legPace=turn`, `rise`, `crouch` or `feet`, and `waterPicture=face`.
  *
@@ -23,7 +23,7 @@ import { RideSession } from '../../../../../src/physics/RideSession';
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
-const ARM = /^(?:off|(low)?(turn|rise|crouch|grow)?(sq)?)$/;
+const ARM = /^(?:off|(low)?(turn|rise|crouch|step|grow)?(sq)?)$/;
 const HANDS = /^([hk]?)(m|e[0-9]+)?(plain|pump([0-9])([ir])|(to|on|gap)([0-9]+)(r?))(?:F([0-9]+))?(?:P([0-9]+))?(?:L([0-9]+))?$/;
 const SCRIPTS = (process.env.SCRIPTS ?? '').split(',').filter(Boolean).map((s) => s.trim());
 const tenths = (s: string | undefined): number | undefined => (s === undefined ? undefined : Number(s) / 10);
@@ -54,7 +54,8 @@ RideSession.prototype.place = function (this: RideSession, ...args: Parameters<R
     rider.landsLow = w.low;
     rider.legsSlow = w.legs !== undefined;
     rider.foldsSlow = w.legs === 'turn' || w.legs === 'grow';
-    rider.slowInCrouch = w.legs === 'crouch';
+    rider.slowInCrouch = w.legs === 'crouch' || w.legs === 'step';
+    if (w.legs === 'step') Object.defineProperty(rider, 'wayInCrouch', { get: () => rider.crouch > 0, set: () => {} });
     if (w.legs === 'grow') Object.defineProperty(rider.oldLegs, 'on', { get: () => false, set: () => {} });
     rider.waterBalance.squares = w.square;
   }

@@ -771,7 +771,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...kneeEndSwitch(),
     // `?balanceKnees=off`: the balance doesn't bend the knees by itself, opt-in, to ride.
     ...balanceKneesSwitch(),
-    // `?legPace=feet|turn|rise|crouch`: the legs fold and come up only as fast as the feet can bear (`turn`: and at half their pace while the stick is out; `rise`: only coming up; `crouch`: only coming up while Crouch is held), opt-in, to ride.
+    // `?legPace=feet|turn|rise|crouch`: the legs fold and come up only as fast as the feet can bear (`turn`: and at half their pace while the stick is out; `rise`: only coming up; `crouch`: only on a way up that began with Crouch held), opt-in, to ride.
     ...legPaceSwitch(),
     // `?comeUp=quick`: letting go of the stick and the stance in a turn stands the surfer up, opt-in, to ride.
     ...comeUpSwitch(),
@@ -2134,7 +2134,7 @@ export function balanceKneesSwitch(search?: string): { balanceKnees?: 'off' } {
 /**
  * The `?legPace=feet|turn|rise|crouch` dev switch (`SurfZoneConfig.legPace`; `docs/research/stability/water-picture/BRIEF-6.md`, part B): the legs fold and come up only as
  * fast as the feet can bear, so that Compress pressed or let go in a hard turn doesn't throw the surfer. Riding straight nothing is slower. `turn`
- * (`docs/research/stability/turn-legs/BRIEF.md`): `feet`, and at half their pace for as long as the stick is out; `rise`: that, but only on the way up; `crouch`: `rise`, but only while Crouch is held.
+ * (`docs/research/stability/turn-legs/BRIEF.md`): `feet`, and at half their pace for as long as the stick is out; `rise`: that, but only on the way up; `crouch`: `rise`, but only when the way up began with Crouch held.
  * Only the four values, as written; anything else, the legs as they ship. Nothing on the default rider.
  */
 export function legPaceSwitch(search?: string): { legPace?: 'feet' | 'turn' | 'rise' | 'crouch' } {

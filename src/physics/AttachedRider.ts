@@ -1222,10 +1222,12 @@ const EXTEND_ACCELERATION = 15;
 const LEG_PACE_KEEP = 0.15;
 const LEG_PACE_BRAKE = 1;
 /**
- * `legPace: 'turn' | 'rise' | 'crouch'`: the legs' pace while the stick is out, rad/s, in place of LEG_FREQUENCY (`rise`: only on their way up; `crouch`: that, while Crouch is held). The body hangs on a spring of its own (KNEE_STIFFNESS), and legs that move this slowly hardly set it
+ * `legPace: 'turn' | 'rise' | 'crouch'`: the legs' pace while the stick is out, rad/s, in place of LEG_FREQUENCY (`rise`: only on their way up; `crouch`: that, on a way up that began with Crouch held). The body hangs on a spring of its own (KNEE_STIFFNESS), and legs that move this slowly hardly set it
  * swinging, so the feet aren't light just as the lean comes in.
  */
 const LEG_PACE_TURN = 6;
+/** `legPace: 'crouch'`: Crouch that comes down by more than this in one step is being let go, not held: a key takes 0.2 s for all of it, a twelfth a step, and a finger on a trigger is never quite still. */
+const CROUCH_FALLS = 0.05;
 /**
  * `comeUp: 'quick'`: the surfer comes up out of a turn once a stance is let go by COME_LET_GO, m, with the stick free, while he leans more than COME_FROM, rad. The legs
  * keep their fold until the lean is back to COME_UPRIGHT, rad, and the lean asked comes back COME_PACE times as fast. COME_SAME, m: two depths closer than this are one.
@@ -2371,8 +2373,9 @@ export interface AttachedRiderOptions {
    * **`rise`: `turn`, but only on the way up.** A slower fold right after the stand lies under the lean as it comes in, with less push and the feet sooner at their edge. So the legs fold at the old pace, and
    * take their time only while the stance asked is above where they are.
    *
-   * **`crouch`: `rise`, but only while Crouch is held**, alone or under Compress. All that `rise` gains lies there; out of Compress alone, let go to stand tall in the turn, it loses. So a ride without
-   * Crouch is `feet` in every number, and with Crouch let go in the turn the legs go on at the old pace from that step on, from the place and the rate they have then.
+   * **`crouch`: `rise`, but only for a way up that begins with Crouch held**, which is Compress let go over it. All that `rise` gains lies there; out of Compress alone, let go to stand tall in the turn, it loses.
+   * So a ride without Crouch is `feet` in every number, and one that holds it all along is `rise`. The way keeps what it began with until the legs are there or are pressed down again: Crouch let go on the way
+   * changes nothing. (With the old pace from there on the legs would start upwards twice, the second time with further to go, and the feet were lighter than today.) Crouch itself let go begins a way without it.
    */
   legPace?: 'feet' | 'turn' | 'rise' | 'crouch';
   /**
@@ -2977,10 +2980,15 @@ export class AttachedRider {
   private readonly kneesOff: boolean;
   /** The legs fold and rise only as fast as the feet can bear (`legPace`, the new rider). */
   private readonly legsWait: boolean;
-  /** And come up at half their pace while the stick is out (`legPace: 'turn' | 'rise' | 'crouch'`); fold at half of it too (`turn`); do so only while Crouch is held (`crouch`). */
+  /** And come up at half their pace while the stick is out (`legPace: 'turn' | 'rise' | 'crouch'`); fold at half of it too (`turn`); do so only on a way up that began with Crouch held (`crouch`). */
   private readonly legsSlow: boolean;
   private readonly foldsSlow: boolean;
   private readonly slowInCrouch: boolean;
+  /** `legPace: 'crouch'`: the way up that is on began with Crouch held; the stance it goes to, the leg's rest there, m; Crouch on the step before, and whether it is being let go (CROUCH_FALLS). */
+  private wayInCrouch = false;
+  private wayTo = Number.NEGATIVE_INFINITY;
+  private crouchBefore = 0;
+  private crouchFalls = false;
   /**
    * `legPace: 'turn' | 'rise' | 'crouch'` with `comeUp`: where legs at the old pace would be, their rest, m, and its rate, m/s, from the first slower step on. `comeUpStep` reads off them how long a stance counts as let go,
    * and takes them away (`on` false) once the stick is back and none does. The legs themselves never follow them.
@@ -4314,6 +4322,10 @@ export class AttachedRider {
     this.feetLoad = 0;
     this.endComeUp();
     this.oldLegs.on = false;
+    this.wayInCrouch = false;
+    this.wayTo = Number.NEGATIVE_INFINITY;
+    this.crouchBefore = 0;
+    this.crouchFalls = false;
     this.comeTop = 0;
     this.comeAsked = 0;
     this.comeBy = 'compress';
@@ -4797,6 +4809,8 @@ export class AttachedRider {
 
   /** Called by the board at the start of each step, `dt` s long. */
   beginStep(dt: number, board: BoardBody, water: SurfWater): void {
+    this.crouchFalls = this.crouch < this.crouchBefore - CROUCH_FALLS;
+    this.crouchBefore = this.crouch;
     if (this.comesUp) this.comeUpStep();
     if (this.press) this.backFootStep(this.press, dt, board, water);
     this.markParts();
@@ -6923,8 +6937,14 @@ export class AttachedRider {
           pace * pace * (rest - at) - 2 * pace * rate));
       return Math.max(-speedLimit * (1 - hold), Math.min(speedLimit, rate + acceleration * h));
     };
-    // `legPace: 'turn' | 'rise' | 'crouch'`: half the pace while the stick is out, within the same limits; with `rise` only toward a stance above them, with `crouch` only while the player holds Crouch too. For `comeUp`, legs at the old pace go along from then on, within the same limits too.
-    const slower = this.legsSlow && waits && Math.abs(this.steer) > STEER_DEADBAND && (this.foldsSlow || rest >= this.leg.rest) && (!this.slowInCrouch || this.crouch > 0);
+    // `legPace: 'turn' | 'rise' | 'crouch'`: half the pace while the stick is out, within the same limits; with `rise` only toward a stance above them, with `crouch` only if the way there began with Crouch held. For `comeUp`, legs at the old pace go along from then on, within the same limits too.
+    const up = rest >= this.leg.rest;
+    if (this.slowInCrouch) {
+      // Read anew where no way up is on: the legs go down, aren't their own, or are where they were to go and the stance asked rises from there.
+      if (!waits || !up || (rest > this.wayTo && this.leg.rest >= this.wayTo - COME_SAME)) this.wayInCrouch = this.crouch > 0 && !this.crouchFalls;
+      this.wayTo = waits ? rest : Number.NEGATIVE_INFINITY;
+    }
+    const slower = this.legsSlow && waits && Math.abs(this.steer) > STEER_DEADBAND && (this.foldsSlow || (up && (!this.slowInCrouch || this.wayInCrouch)));
     const { oldLegs } = this;
     if (slower && this.comesUp && !oldLegs.on) {
       oldLegs.on = true;

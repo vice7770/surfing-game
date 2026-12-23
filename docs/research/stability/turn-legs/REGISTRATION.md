@@ -138,11 +138,11 @@ M5's lines are read on both, by row and over all rows, and the window as before.
 
 **What I expect:** on Medium about as many down as today, because the boards are slower in the first turn and the feet have more of the sole left. In the report's rides nothing moves. In second turns as many fall, and the nose comes 1° to 3° further round. On the new seas the pump and the early stick gain as on the old ones, and out of standing tall it is even or one worse.
 
-## 8. `legPace=crouch`: slow on the way up only while L2 is held
+## 8. `legPace=crouch`: slow on a way up that began with L2 held
 
 *Added 2026-12-23, before any ride with it. Section 6 had been read: with the owner's slow board `rise` saves rides where L2 is held and loses three out of standing tall, where R2 alone is held and let go in the turn. That is one of the two ways the owner rides, so `rise` doesn't go on, and this law does. Section 7's rides had not begun; those of them that are still wanted are ridden with this law instead.*
 
-**The law.** `rise`, but only while the player holds L2 (Crouch), alone or under R2. In every other case the legs go at today's pace. With L2 let go in the turn they go on at today's pace from that step on, from the place and the rate they have then. A ride that never holds L2 is today's ride to the last bit, and a ride that holds it for as long as the stick is out is `rise`'s.
+**The law as first written** *(replaced before any ride of line 2; see the end of this section)*. `rise`, but only while the player holds L2 (Crouch), alone or under R2. In every other case the legs go at today's pace. With L2 let go in the turn they go on at today's pace from that step on, from the place and the rate they have then. A ride that never holds L2 is today's ride to the last bit, and a ride that holds it for as long as the stick is out is `rise`'s.
 
 *What counts as held:* any press of L2 above nothing. A trigger is let go at once; the key fades over 0.2 s, and until it is at nothing the legs stay slow.
 
@@ -157,3 +157,20 @@ M5's lines are read on both, by row and over all rows, and the window as before.
 **If line 1 holds,** the count of section 6 for this law is 112 of 300 down by 5 s against 133 today: 44, 10, 10, 11, 11 and 26 against 58, 15, 12, 11, 11 and 26 (the early stick, the pump, the pump with the front pump, R2 let go at 1.2 s, R2 held from 1.0 s, standing tall).
 
 **What I expect.** Line 1 holds. Second turns: as many down as today, the nose 1° to 3° further round. L2 let go in the turn: as today or one ride better. The legs have then come up slowly for only 0.2 and 0.4 s, and go from there to standing tall at today's pace, over a longer way: what `rise` lost out of standing tall was the slow half of that way, and here it is the fast one.
+
+**A finding on flat water, before any of the rides of line 2.** L2 let go shortly after R2 makes the legs start upwards twice, and with this law the second start is the harder one, because more of the way is still to go. The least push under the feet on the way up, in body weights, and the hardest pull on the body, in g (standing surfer at 11 m/s, the stick hardly out):
+
+| L2 let go after R2 | Today | `crouch` | `rise` |
+| --- | --- | --- | --- |
+| 0.1 s | 0.35, 0.80 | 0.34, 0.96 | 0.68, 0.42 |
+| 0.2 s | 0.46, 0.54 | 0.37, 0.82 | 0.75, 0.29 |
+| 0.3 s | 0.60, 0.59 | 0.48, 0.73 | 0.82, 0.25 |
+| both at once | 0.67, 0.55 | the same | 0.71, 0.50 |
+
+**So the law was changed, before any ride of line 2.** The pace of a way up is chosen once, as the way begins: half of today's if L2 is held then (R2 let go over it), today's if not. It stays until the legs are there (within 1 cm) or are pressed down again. L2 let go on the way changes nothing, nor does L2 pressed on the way. L2 itself let go begins a way without it, by a key too: L2 that comes down by more than a twentieth in one step is being let go.
+
+- **One thing stays as in `rise`:** half the pace only while the stick is out. With the stick back in the middle the legs go on at today's pace. Tonight's counts were ridden so.
+- **A ride that never holds L2 is still today's to the last bit, and one that holds it all along is `rise`'s.** Line 1 is ridden again with the new code, from the start.
+- **The two rows with L2 let go in the turn** are ridden with three arms in the same seas: today, `crouch` (the new rule), and `step` (the rule as first written). On the first sea `rise` rides them too; `crouch` should be the same to the bit there.
+- **Which rule goes on:** `crouch` as it is now, if in both rows it is at least as good as today in falls by 5 s and in the least push under the feet, which is the middle ride's smallest push from R2 let go to 1.5 s after it. If it isn't, that is reported before anything else is changed.
+- **What I expect now:** the push is better than today's in both rows, and as many or fewer are down. On flat water the new rule leaves 0.68, 0.75 and 0.82 where today has 0.35, 0.46 and 0.60. But standing tall is where `rise` lost, and these two rows also end tall.

@@ -688,7 +688,7 @@ export interface SurfZoneConfig {
   /**
    * `RideSessionOptions.legPace` (`docs/research/stability/water-picture/BRIEF-6.md`, part B): the legs fold and come up only as fast as the feet can bear, so pressing
    * Compress or letting it go in a hard turn doesn't throw the surfer. `turn` (`docs/research/stability/turn-legs/BRIEF.md`): `feet`, and at half their pace for as long as the stick
-   * is out; `rise`: that, but only on the way up; `crouch`: `rise`, but only while Crouch is held. The `?legPace` dev switch, opt-in, to ride; online rooms pin it off.
+   * is out; `rise`: that, but only on the way up; `crouch`: `rise`, but only when the way up began with Crouch held. The `?legPace` dev switch, opt-in, to ride; online rooms pin it off.
    */
   legPace?: 'feet' | 'turn' | 'rise' | 'crouch';
   /**
