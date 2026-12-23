@@ -680,6 +680,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      fades in, 12 to 14 µs a question. The dip at 58.5 s was only there with a short address.
    - **The owner's yes, 17:40 UTC: "Yes, when it passes"** (to "Put the straight waves in your game once surfers get up on Big waves as often as today?", with the film from above). So `canyonLine=reef` goes into the owner's build without another question as soon as, counted over all seeds, at least as many surfers get to their feet as today on Medium and on Big, the right end of the white
      frays in place of the straight cut, and the build's own tests pass. Main is not asked. The steep part and the tube are asked for on their own, each with a film.
+   - **The end of the white frays now** (18:12 UTC, `claude/canyon-straight` e07b342f0 on top of 1e1007843, looked at on twelve pictures from above, six on each size): each wave's white ends a few metres apart behind the start, at most 25 m past it, in place of one ruler's edge down the map. The surfer starts at x 105, 215 m out up to Medium and 235 m on Big.
+     **Why Big is steep there:** the hold. Without it four of five big waves are white already at 245 m; with it they stay whole and stand 19 to 30° where the surfer waits (11 to 18° without, middle difference 11°). Letting the hold begin later wouldn't help. If Big misses the owner's line, the start patch and its line move further out on Big only; measured on the wave alone first.
+     Being counted now: two more seas for each size on both maps, then Small.
 
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
