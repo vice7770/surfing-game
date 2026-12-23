@@ -7,9 +7,9 @@ import { RideSession } from '../../../../../src/physics/RideSession';
  * and whose arms `off`, `low`, `sq`, `lowsq` mean the same here, so that its rows are the other side of a pair). A script is `crouch:left:pump3i:turn`: the stance and the side of the ride script, what
  * the hands do, and the arm. Riders on the Canyon read the water and never push it, so the arms of one wave ride the same water.
  *
- * **The arms** are words put together: `low` (`standRise=low`, else `gentle`), then `turn` (`legPace=turn`, else `feet`) or `grow`, then `sq` (`slowBoard=square`); `off` is none of them. `grow` is
+ * **The arms** are words put together: `low` (`standRise=low`, else `gentle`), then `turn` or `rise` (`legPace`, else `feet`) or `grow`, then `sq` (`slowBoard=square`); `off` is none of them. `grow` is
  * `turn` without its rule for the quick way up: a stance counts as let go for as long as the slower legs still come up from it, as on the bench. The address has to have `standRise=low` or `gentle`,
- * `legPace=turn` or `feet`, and `waterPicture=face`.
+ * `legPace=turn`, `rise` or `feet`, and `waterPicture=face`.
  *
  * **The hands** (s after the stand; L2 is Crouch, held from 0.2 s, and none for a script `none:…`; R2 is Compress; the ride script's own stick is over from 1.0 to 2.0 s; a number is in tenths of a second):
  * - `plain`: the ride script's.
@@ -23,7 +23,7 @@ import { RideSession } from '../../../../../src/physics/RideSession';
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
-const ARM = /^(?:off|(low)?(turn|grow)?(sq)?)$/;
+const ARM = /^(?:off|(low)?(turn|rise|grow)?(sq)?)$/;
 const HANDS = /^([hk]?)(m|e[0-9]+)?(plain|pump([0-9])([ir])|(to|on|gap)([0-9]+)(r?))(?:F([0-9]+))?(?:P([0-9]+))?$/;
 const SCRIPTS = (process.env.SCRIPTS ?? '').split(',').filter(Boolean).map((s) => s.trim());
 const tenths = (s: string | undefined): number | undefined => (s === undefined ? undefined : Number(s) / 10);
@@ -49,10 +49,11 @@ RideSession.prototype.place = function (this: RideSession, ...args: Parameters<R
     all.push(k);
     const w = words[k.i % words.length];
     const rider = this.rider as Any;
-    if (rider.waterBalance === undefined || !rider.riseGentle || !rider.legsWait || !rider.comesUp) throw new Error('the address needs standRise=low or gentle, legPace=turn or feet, comeUp=quick and waterPicture=face');
+    if (rider.waterBalance === undefined || !rider.riseGentle || !rider.legsWait || !rider.comesUp) throw new Error('the address needs standRise=low or gentle, legPace=turn, rise or feet, comeUp=quick and waterPicture=face');
     if (w.foot !== undefined && !rider.press) throw new Error('the back foot needs backFoot=press in the address');
     rider.landsLow = w.low;
     rider.legsSlow = w.legs !== undefined;
+    rider.foldsSlow = w.legs !== undefined && w.legs !== 'rise';
     if (w.legs === 'grow') Object.defineProperty(rider.oldLegs, 'on', { get: () => false, set: () => {} });
     rider.waterBalance.squares = w.square;
   }

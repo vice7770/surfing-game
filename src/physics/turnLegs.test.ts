@@ -8,7 +8,7 @@ import { PlaneWater } from './PlaneWater';
 import { RideSession, type RideInput, type RideSessionOptions } from './RideSession';
 
 /**
- * **Legs that take their time while the surfer turns** (`?legPace=turn`; `docs/research/stability/turn-legs/BRIEF.md`).
+ * **Legs that take their time while the surfer turns** (`?legPace=turn`, and `rise`, only on their way up; `docs/research/stability/turn-legs/BRIEF.md`).
  *
  * `feet` in everything, except that the legs go at half their pace while the stick is out. What is asserted is where it is `feet` to the last bit (the stick in the middle, Snap, the front pump, the
  * reversal's dip and the carve's flex), the pace itself and the push under the feet that it leaves, that nothing jumps as the stick comes or goes, and that the quick way up (`comeUp`) starts where it
@@ -24,6 +24,8 @@ const FEET: RideSessionOptions = {
   climbUnder: 'on', fastRail: 'on', bothHeld: 'deeper', waterPicture: 'face', legPace: 'feet', standRise: 'gentle', balanceKnees: 'off', comeUp: 'quick', leanIn: 'quick',
 };
 const TURN: RideSessionOptions = { ...FEET, legPace: 'turn' };
+/** The same only on the way up. */
+const RISE: RideSessionOptions = { ...FEET, legPace: 'rise' };
 const CROUCH = CROUCH_SHARE * CROUCH_DEPTH;
 /** Between Compress and Crouch, m. */
 const WAY = CROUCH_DEPTH - CROUCH;
@@ -109,7 +111,10 @@ describe('the legs in a turn (`?legPace=turn`): where they are `feet`', () => {
       ['the front pump in Crouch', all(hold('crouch', 0.2), (t) => ({ frontPump: Math.abs(t - 1) < EPS }))], ['Snap', all(hold('crouch', 0.2), hold('snap', 0.8, 1.6))],
       ['the stick inside its dead zone', all(hold('steer', 0.2, 9, 0.04), hold('crouch', 0.2), pulses(hold))],
     ];
-    for (const lying of [false, true]) for (const [name, hands] of cases) expect(numbers(ride(TURN, hands, { lying })), name).toEqual(numbers(ride(FEET, hands, { lying })));
+    for (const lying of [false, true]) for (const [name, hands] of cases) {
+      const feet = numbers(ride(FEET, hands, { lying }));
+      for (const options of [TURN, RISE]) expect(numbers(ride(options, hands, { lying })), `${name}, ${options.legPace}`).toEqual(feet);
+    }
     // And with the stick out it is another ride.
     const out = letGo(1.5, hold('steer', 1.4, 2.4));
     const [turn, feet] = [ride(TURN, out), ride(FEET, out)].map(numbers);
@@ -120,21 +125,24 @@ describe('the legs in a turn (`?legPace=turn`): where they are `feet`', () => {
   it('under Snap with the stick out, in every number until it is let go', () => {
     for (const steer of [1, -1]) {
       const hands = all(hold('crouch', 0.2), hold('snap', 1.5, 2.2), hold('steer', 1.5, 3, steer));
-      const [turn, feet] = [ride(TURN, hands), ride(FEET, hands)];
-      expect(numbers(turn).slice(0, at(2.2)), `${steer}`).toEqual(numbers(feet).slice(0, at(2.2)));
-      // The way back to Crouch is the legs' own again.
-      expect(Math.abs(turn.rows[at(2.4)].fold - feet.rows[at(2.4)].fold), `${steer}`).toBeGreaterThan(0.01);
+      const feet = ride(FEET, hands);
+      for (const options of [TURN, RISE]) {
+        const slow = ride(options, hands);
+        expect(numbers(slow).slice(0, at(2.2)), `${steer}, ${options.legPace}`).toEqual(numbers(feet).slice(0, at(2.2)));
+        // The way back to Crouch is the legs' own again.
+        expect(Math.abs(slow.rows[at(2.4)].fold - feet.rows[at(2.4)].fold), `${steer}, ${options.legPace}`).toBeGreaterThan(0.01);
+      }
     }
   });
 
   it('under the front pump with the stick out, in every number until it ends', () => {
     for (const steer of [1, -1]) {
       const hands = all(hold('steer', 0.8, 3, steer), (t) => ({ frontPump: Math.abs(t - 1.2) < EPS }));
-      const [turn, feet] = [ride(TURN, hands), ride(FEET, hands)];
+      const [turn, rise, feet] = [ride(TURN, hands), ride(RISE, hands), ride(FEET, hands)];
       const end = feet.rows.findIndex((row, n) => n > at(1.3) && !row.pump);
       expect(feet.rows.slice(at(1.3), end).every((row) => row.pump), `${steer}`).toBe(true);
       expect(Math.max(...feet.rows.slice(0, end).map((row) => row.fold)), `${steer}`).toBeGreaterThan(0.03);
-      expect(numbers(turn).slice(0, end), `${steer}`).toEqual(numbers(feet).slice(0, end));
+      for (const slow of [turn, rise]) expect(numbers(slow).slice(0, end), `${steer}`).toEqual(numbers(feet).slice(0, end));
     }
   });
 
@@ -142,11 +150,11 @@ describe('the legs in a turn (`?legPace=turn`): where they are `feet`', () => {
     for (const steer of [1, -1]) {
       // Compress has settled long before the stick: what is left of its way, and with it the difference in pace, is nothing.
       const hands = all(hold('compress', 0.5), hold('steer', 3.5, 4.2, steer), hold('steer', 4.2, 6, -steer));
-      const [turn, feet] = [TURN, FEET].map((options) => ride(options, hands, { seconds: 5.2 }).rows);
+      const [turn, rise, feet] = [TURN, RISE, FEET].map((options) => ride(options, hands, { seconds: 5.2 }).rows);
       const dips = feet.map((row, n) => (row.dip ? n : -1)).filter((n) => n >= 0);
       expect(dips.length, `${steer}`).toBeGreaterThan(at(0.6));
       expect(Math.max(...dips.map((n) => feet[n].fold)), `${steer}`).toBeGreaterThan(CROUCH_DEPTH + 0.04);
-      for (const n of dips) expect(Math.abs(turn[n].fold - feet[n].fold), `${steer}, ${n}`).toBeLessThan(1e-6);
+      for (const slow of [turn, rise]) for (const n of dips) expect(Math.abs(slow[n].fold - feet[n].fold), `${steer}, ${n}`).toBeLessThan(1e-6);
     }
   });
 
@@ -154,17 +162,17 @@ describe('the legs in a turn (`?legPace=turn`): where they are `feet`', () => {
     const hands = hold('steer', 0.8, 2.2);
     // The flex itself comes and goes with the load, and in between the legs are their own; here it stays for as long as the stick is out.
     const set = (rider: Any, t: number): void => { rider.carveFlex = () => (t >= 0.8 - EPS && t < 2.2 - EPS ? 0.5 : 0); };
-    const [turn, feet] = [ride({ ...TURN, carveFlex: 'on' }, hands, { set }), ride({ ...FEET, carveFlex: 'on' }, hands, { set })];
+    const [turn, rise, feet] = [TURN, RISE, FEET].map((options) => ride({ ...options, carveFlex: 'on' }, hands, { set }));
     expect(Math.max(...feet.rows.map((row) => row.fold))).toBeGreaterThan(0.1);
-    expect(numbers(turn).slice(0, at(2.2))).toEqual(numbers(feet).slice(0, at(2.2)));
+    for (const slow of [turn, rise]) expect(numbers(slow).slice(0, at(2.2))).toEqual(numbers(feet).slice(0, at(2.2)));
   });
 
   it('for a surfer without the new body, who never reads the switch', () => {
     const old = { phase: 'standing' as const, get legPace(): 'turn' { throw new Error('read'); } };
     const rider: Any = new AttachedRider(new BoardBody().shape, old);
-    expect([rider.legsWait, rider.legsSlow]).toEqual([false, false]);
+    expect([rider.legsWait, rider.legsSlow, rider.foldsSlow]).toEqual([false, false, false]);
     const hands = letGo(1.5, hold('steer', 1.4, 2.4));
-    expect(numbers(ride({ legPace: 'turn' }, hands))).toEqual(numbers(ride({}, hands)));
+    for (const legPace of ['turn', 'rise'] as const) expect(numbers(ride({ legPace }, hands)), legPace).toEqual(numbers(ride({}, hands)));
   });
 });
 
@@ -225,7 +233,63 @@ describe('the legs in a turn (`?legPace=turn`): the pace', () => {
   });
 });
 
-describe('the legs in a turn (`?legPace=turn`): the quick way up keeps its window', () => {
+describe('the legs in a turn (`?legPace=rise`): slow only on their way up', () => {
+  /** With the stick hard over, and hardly, to the other side. */
+  const STICKS = [1, -HARDLY];
+
+  it("folds as today's legs do, in every number: Compress pressed before the stick, with it and after it, over Crouch and out of standing tall, at once and by the trigger", () => {
+    for (const steer of STICKS) for (const since of [1.8, 2, 2.2]) {
+      const out = hold('steer', 2, 9, steer);
+      const cases: [string, Hands][] = [['over Crouch', press(since, out)], ['by the trigger', all(hold('crouch', 0.5), ramp('compress', since), out)], ['out of standing tall', all(hold('compress', since), out)], ['Crouch alone', all(hold('crouch', since), out)]];
+      for (const [name, hands] of cases) {
+        const [rise, turn, feet] = [RISE, TURN, FEET].map((options) => ride(options, hands, { seconds: 2.8 }));
+        // As long as the legs go down. (Once they are there the last digits part: what is left of the way up again after a push is the slower pace's.)
+        const down = feet.rows.findIndex((row, n) => n > at(since) && row.rate > 0);
+        const until = down < 0 ? feet.rows.length : down;
+        const what = `${name}, ${since}, ${steer}`;
+        expect(feet.rows[until - 1].fold - feet.rows[at(since) - 1].fold, what).toBeGreaterThan(0.09);
+        expect(numbers(rise).slice(0, until), what).toEqual(numbers(feet).slice(0, until));
+        // `turn`'s go another way. (Pressed 0.2 s before the stick, hardly: the legs are fast by then.)
+        expect(Math.max(...turn.rows.map((row, n) => Math.abs(row.fold - feet.rows[n].fold))), what).toBeGreaterThan(since < 2 ? 1e-4 : 0.01);
+      }
+    }
+  });
+
+  it('comes up as `turn` does, in every number, when nothing folds first with the stick out', () => {
+    for (const steer of STICKS) for (const [name, hands] of [
+      ['Compress let go over Crouch', letGo(2, hold('steer', 2, 9, steer))], ['0.1 s before the stick', letGo(1.9, hold('steer', 2, 9, steer))],
+      ['by the trigger', all(hold('crouch', 0.5), ramp('compress', 0.5, 1.95), hold('steer', 2, 9, steer))], ['everything let go', all(hold('crouch', 0.5, 2), hold('compress', 0.5, 2), hold('steer', 2, 9, steer))],
+    ] as [string, Hands][]) {
+      const [rise, turn, feet] = [RISE, TURN, FEET].map((options) => ride(options, hands));
+      expect(numbers(rise), `${name}, ${steer}`).toEqual(numbers(turn));
+      expect(Math.max(...rise.rows.map((row, n) => Math.abs(row.fold - feet.rows[n].fold))), `${name}, ${steer}`).toBeGreaterThan(0.004);
+    }
+  });
+
+  it('turns from the one pace to the other as R2 is let go in the middle of the way down, and pressed again in the middle of the way up, and nothing jumps', () => {
+    for (const steer of [HARDLY]) for (const after of [0.1, 0.2, 0.3]) for (const [name, hands, to, sign, pace] of [
+      ['let go on the way down', all(hold('crouch', 0.5), hold('compress', 2, 2 + after), hold('steer', 1.8, 9, steer)), CROUCH, 1, 6],
+      ['pressed on the way up', all(hold('crouch', 0.5), hold('compress', 0.5, 2), hold('compress', 2 + after), hold('steer', 1.8, 9, steer)), CROUCH_DEPTH, -1, 12],
+    ] as [string, Hands, number, number, number][]) {
+      const { rows } = ride(RISE, hands, { seconds: 4 });
+      const from = at(2 + after) - 1;
+      const [x, v] = [sign * (rows[from].fold - to), sign * rows[from].rate];
+      const what = `${name}, ${after}, ${steer}`;
+      expect(x, what).toBeGreaterThan(0.01);
+      expect(v, what).toBeLessThan(-0.05);
+      const off = (other: number): number => Math.max(...Array.from({ length: 60 }, (_, n) => Math.abs(sign * (rows[from + n + 1].fold - to) - left(x, v, other, (n + 1) * STEP))));
+      // Down again the load that is there sets how fast the legs may start, so they are a few millimetres late.
+      expect(off(pace), what).toBeLessThan(sign > 0 ? 0.0015 : 0.008);
+      expect(off(18 - pace), what).toBeGreaterThan(0.012);
+      for (let n = at(1.8); n < rows.length; n += 1) {
+        expect(Math.abs(rows[n].fold - rows[n - 1].fold), `${what}, ${n}`).toBeLessThan((Math.max(Math.abs(rows[n].rate), Math.abs(rows[n - 1].rate)) + 0.02) * STEP);
+        expect(Math.abs(rows[n].speed - rows[n - 1].speed) / STEP / 9.81, `${what}, ${n}`).toBeLessThan(0.9);
+      }
+    }
+  });
+});
+
+describe('the legs in a turn (`?legPace=turn` and `rise`): the quick way up keeps its window', () => {
   /** A turn from 1.5 to 2.5 s with Crouch and Compress held since 0.5: whether the surfer comes up the quick way after it, by how long before the stick `what` is let go. */
   const comesUp = (options: RideSessionOptions, before: number, what: 'R2' | 'both' | 'a tap of R2', steer = 1): boolean => {
     const end = 2.5 - before;
@@ -236,15 +300,15 @@ describe('the legs in a turn (`?legPace=turn`): the quick way up keeps its windo
 
   it("starts nothing with R2 let go 0.4 s before the stick, and starts as today with 0.2 s, to either side", () => {
     for (const steer of [1, -1]) {
-      expect([comesUp(FEET, 0.4, 'R2', steer), comesUp(TURN, 0.4, 'R2', steer)], `${steer}`).toEqual([false, false]);
-      for (const before of [0.2, 0.1, 0]) expect([comesUp(FEET, before, 'R2', steer), comesUp(TURN, before, 'R2', steer)], `${steer}, ${before}`).toEqual([true, true]);
+      expect([FEET, TURN, RISE].map((options) => comesUp(options, 0.4, 'R2', steer)), `${steer}`).toEqual([false, false, false]);
+      for (const before of [0.2, 0.1, 0]) expect([FEET, TURN, RISE].map((options) => comesUp(options, before, 'R2', steer)), `${steer}, ${before}`).toEqual([true, true, true]);
     }
   });
 
   it('starts it at the same let-gos as today, two steps at the end of the window aside: R2 over a held Crouch, both together, and a tap of R2 in the turn', () => {
     for (const [what, window] of [['R2', 20], ['both', 37], ['a tap of R2', 18]] as ['R2' | 'both' | 'a tap of R2', number][]) {
       // One window: it starts up to some time before the stick, and not before that. Its end, in steps.
-      const [today, turn] = [FEET, TURN].map((options) => {
+      const [today, turn, rise] = [FEET, TURN, RISE].map((options) => {
         let [starts, not] = [0, 64];
         expect([comesUp(options, 0, what), comesUp(options, not * STEP, what)], what).toEqual([true, false]);
         while (not - starts > 1) { const n = (starts + not) >> 1; if (comesUp(options, n * STEP, what)) starts = n; else not = n; }
@@ -252,6 +316,7 @@ describe('the legs in a turn (`?legPace=turn`): the quick way up keeps its windo
       });
       expect(Math.abs(today - window), what).toBeLessThanOrEqual(1);
       expect(Math.abs(turn - today), what).toBeLessThanOrEqual(2);
+      expect(Math.abs(rise - today), what).toBeLessThanOrEqual(2);
     }
   });
 
@@ -280,7 +345,18 @@ describe('the legs in a turn (`?legPace=turn`): the quick way up keeps its windo
     expect(kept - old).toBeGreaterThan(0.01);
   });
 
-  it('carries nothing on: the legs at the old pace go with the stick, and a second ride starts clean', () => {
+  it('with `rise` they go along from the first step up, not from the stick on', () => {
+    const on: boolean[] = [];
+    const seen = (rider: Any, t: number): void => { on[at(t)] ??= rider.oldLegs.on; };
+    ride(RISE, press(2, hold('steer', 1.9, 9, HARDLY)), { seconds: 2.3, set: seen });
+    expect(on.slice(at(1.9)).some(Boolean)).toBe(false);
+    on.length = 0;
+    ride(RISE, letGo(2.2, hold('steer', 1.9, 9)), { seconds: 2.5, set: seen });
+    expect(on[at(2.2)]).toBe(false);
+    expect(on[at(2.2) + 1]).toBe(true);
+  });
+
+  it.each([TURN, RISE])('carries nothing on: the legs at the old pace go with the stick, and a second ride starts clean', (TURN) => {
     const used = new RideSession(TURN);
     const rider: Any = used.rider;
     // Let go in the turn, and the ride ends there.
@@ -310,10 +386,11 @@ describe('the legs in a turn (`?legPace=turn`): the way to the game', () => {
       spot: 'point', seed: 3, significantHeight: 1.4, peakPeriod: 9, directionDegrees: 20, spreading: 24, tide: 0,
       componentCount: 12, alongShore: 40, dx: 1, fineSpacing: 1, coarseSpacing: 4, spinUpPeriods: 1, rider: 'new', waterPicture: 'face',
     };
-    const legs = (config: SurfZoneConfig): unknown[] => { const rider = new SurfZoneRunner(config, { rider: true }, 'warm').session!.rider as Any; return [rider.legsWait, rider.legsSlow]; };
-    expect(legs({ ...sea, legPace: 'turn' })).toEqual([true, true]);
-    expect(legs({ ...sea, legPace: 'feet' })).toEqual([true, false]);
-    expect(legs(sea)).toEqual([false, false]);
+    const legs = (config: SurfZoneConfig): unknown[] => { const rider = new SurfZoneRunner(config, { rider: true }, 'warm').session!.rider as Any; return [rider.legsWait, rider.legsSlow, rider.foldsSlow]; };
+    expect(legs({ ...sea, legPace: 'turn' })).toEqual([true, true, true]);
+    expect(legs({ ...sea, legPace: 'rise' })).toEqual([true, true, false]);
+    expect(legs({ ...sea, legPace: 'feet' })).toEqual([true, false, false]);
+    expect(legs(sea)).toEqual([false, false, false]);
     const script = readFileSync(new URL('../../scripts/stability-ride.ts', import.meta.url), 'utf8');
     const keys = script.slice(script.indexOf('const RIDER_KEYS = ['));
     expect(keys.slice(0, keys.indexOf('] as const'))).toMatch(/'legPace'/);

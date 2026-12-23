@@ -74,3 +74,36 @@ order 11's rows of today's game.*
 ## 4. How much of it is chance
 
 Order 10's control, the switch off and the stick one step later, lost one ride of Big's 120 steering rides and saved none. That is the size of chance in rides whose legs stand still. Order 11's rows with R2 near the turn lie closer to the edge, so I count waves beside rides.
+
+## 5. `legPace=rise`, slow only on the way up
+
+*Added 2026-12-23, before any ride with it on a wave (its unit tests on flat water had run). M2 of `turn` was in: 280 -> 249 of 630 down, and two rows over the line, both with the stick at 0.2 s and R2 pressed at 0.3 s (`README.md`). The orchestration then rode the law on the bench, 340 turns with the stick from 1.0 s, on seas of
+another swell: still up after 5 s 129 today, 159 with `turn`, 155 with `rise` (6 lost, 32 saved). The early stick has not been ridden with it anywhere. The orchestration's order: M2 again, then a new sea, then the rest only if both hold.*
+
+**The law, as the bench rode it:** `LEG_PACE_TURN` while the stick is out and the stance asked is above where the legs are; else today's pace. So R2 let go in the middle of the way down is slow from that moment, its turn-round included. The quick way up keeps today's window, as in `turn`.
+
+**The rides:**
+- **Step 1: M2's 21 rows with today's rise (`gentle`), arm `rise`, seas 1, 2 and 3.** `off` and `turn` stand from before. With them four surfers a wave as a check that the sea and the two older arms are the same rides: R2 at 0.3 s at once with `off`, L2 and R2 from the stand with R2 let go at 0.4 s with `turn`, left and right.
+- **Step 2: sea 13, which neither law has ridden, here or on the bench** (the bench's seas are 1 to 12). The same settings, all 21 rows, `off`, `turn` and `rise`. If fewer than four of its waves are ridden standing, sea 14 is ridden as well and the two count together.
+
+**The lines.** Down by 5 s after the stand, any cause, against today:
+
+| | Passes if |
+| --- | --- |
+| Step 1 | No row with more than one ride in 30 more down, and fewer down over the 21 rows |
+| Step 2 | No row with more than one ride in ten more down, and fewer down over the 21 rows |
+
+M5's lines are read on both, by row and over all rows, and the window as before. M3, M4, M7, the Medium sea and the whole suite follow only if both steps pass, and then with `rise`.
+
+**What I expect of step 1:**
+
+| Rows | |
+| --- | --- |
+| R2 only pressed: 0.2 s before the stick, with it, and at 0.2 s with the stick at 0.2 s | Today's falls. The legs are today's to the last bit until they are down |
+| The pump with the stick at 0.2 s, six rows | Today's falls, 84 of 180, so both rows come back under the line. In them R2 is let go only as the stick goes back |
+| L2 and R2 from the stand, R2 let go at 0.4 s, stick from 0.2 s | About `turn`'s, 24 -> 8 to 10. It is a way up |
+| R2 only let go, the other five rows | `turn`'s, within one ride |
+| The pump with the stick at 1.0 s | Most of `turn`'s gain, 80 -> about 68 |
+| All 21 rows | 280 -> about 250. The nose as today or a little further, and no row under −0.5° |
+
+**What would tell me that I have the cause wrong:** a pump row with the early stick that is worse than today's.

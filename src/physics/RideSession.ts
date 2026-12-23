@@ -332,8 +332,8 @@ export interface RideSessionOptions {
   kneeEnd?: 'release';
   /** The balance bends no knees by itself, but in Snap (`AttachedRiderOptions.balanceKnees`) — the `?balanceKnees` dev switch. */
   balanceKnees?: 'off';
-  /** The legs fold and rise only as fast as the feet can bear, and with `turn` at half their pace while the stick is out (`AttachedRiderOptions.legPace`) — the `?legPace` dev switch. */
-  legPace?: 'feet' | 'turn';
+  /** The legs fold and rise only as fast as the feet can bear, and at half their pace while the stick is out, with `turn` both ways and with `rise` only coming up (`AttachedRiderOptions.legPace`) — the `?legPace` dev switch. */
+  legPace?: 'feet' | 'turn' | 'rise';
   /** Letting go of the stick and the stance in a lean stands the surfer up (`AttachedRiderOptions.comeUp`) — the `?comeUp` dev switch. */
   comeUp?: 'quick';
   /** The quicker lean into a turn (`AttachedRiderOptions.leanIn`), with a planned balance. */

@@ -1222,7 +1222,7 @@ const EXTEND_ACCELERATION = 15;
 const LEG_PACE_KEEP = 0.15;
 const LEG_PACE_BRAKE = 1;
 /**
- * `legPace: 'turn'`: the legs' pace while the stick is out, rad/s, in place of LEG_FREQUENCY. The body hangs on a spring of its own (KNEE_STIFFNESS), and legs that move this slowly hardly set it
+ * `legPace: 'turn' | 'rise'`: the legs' pace while the stick is out, rad/s, in place of LEG_FREQUENCY (`rise`: only on their way up). The body hangs on a spring of its own (KNEE_STIFFNESS), and legs that move this slowly hardly set it
  * swinging, so the feet aren't light just as the lean comes in.
  */
 const LEG_PACE_TURN = 6;
@@ -2367,8 +2367,11 @@ export interface AttachedRiderOptions {
    * **`turn`: `feet`, and the legs take their time while the surfer turns** (`docs/research/stability/turn-legs/BRIEF.md`): what the feet need now says nothing of a lean that is still coming, and legs that have just moved leave
    * the body swinging on its spring, light at the wrong moment. So as long as the stick is out the legs fold and come up at half their pace (LEG_PACE_TURN). With the stick in the middle it is `feet`. What `comeUp` counts as a
    * stance let go stays as long as at the old pace (`oldLegs`).
+   *
+   * **`rise`: `turn`, but only on the way up.** A slower fold right after the stand lies under the lean as it comes in, with less push and the feet sooner at their edge. So the legs fold at the old pace, and
+   * take their time only while the stance asked is above where they are.
    */
-  legPace?: 'feet' | 'turn';
+  legPace?: 'feet' | 'turn' | 'rise';
   /**
    * **Letting go of the stick and the stance stands the surfer up** (`?comeUp=quick`; `docs/research/stability/water-picture/BRIEF-7.md`; the first step of the
    * owner's weight on the back foot): legs that come up first make the body longer while it still leans, and the lean stays. So the stance is kept until the body is nearly
@@ -2969,12 +2972,13 @@ export class AttachedRider {
   private readonly kneeRelease?: KneeRelease;
   /** The balance bends no knees by itself, but in Snap (`balanceKnees: 'off'`). */
   private readonly kneesOff: boolean;
-  /** The legs fold and rise only as fast as the feet can bear (`legPace: 'feet' | 'turn'`, the new rider). */
+  /** The legs fold and rise only as fast as the feet can bear (`legPace`, the new rider). */
   private readonly legsWait: boolean;
-  /** And at half their pace while the stick is out (`legPace: 'turn'`). */
+  /** And come up at half their pace while the stick is out (`legPace: 'turn' | 'rise'`); fold at half of it too (`turn`). */
   private readonly legsSlow: boolean;
+  private readonly foldsSlow: boolean;
   /**
-   * `legPace: 'turn'` with `comeUp`: where legs at the old pace would be, their rest, m, and its rate, m/s, from the first slower step on. `comeUpStep` reads off them how long a stance counts as let go,
+   * `legPace: 'turn' | 'rise'` with `comeUp`: where legs at the old pace would be, their rest, m, and its rate, m/s, from the first slower step on. `comeUpStep` reads off them how long a stance counts as let go,
    * and takes them away (`on` false) once the stick is back and none does. The legs themselves never follow them.
    */
   private readonly oldLegs = { on: false, rest: 0, rate: 0 };
@@ -3695,7 +3699,8 @@ export class AttachedRider {
     this.landsLow = options.standRise === 'low';
     if (options.kneeEnd === 'release') this.kneeRelease = new KneeRelease();
     this.kneesOff = options.balanceKnees === 'off';
-    this.legsSlow = this.newRider && options.legPace === 'turn';
+    this.foldsSlow = this.newRider && options.legPace === 'turn';
+    this.legsSlow = this.foldsSlow || (this.newRider && options.legPace === 'rise');
     this.legsWait = this.legsSlow || (this.newRider && options.legPace === 'feet');
     const planned = this.newRider && (options.waterPicture === 'plan' || options.waterPicture === 'face');
     this.comesUp = planned && options.comeUp === 'quick';
@@ -4689,7 +4694,7 @@ export class AttachedRider {
   /**
    * `comeUp: 'quick'`: whether the surfer is coming up out of a turn on this step, and how far the stance he let go is still held for him. He starts as a stance is let go with the
    * stick free while he leans, and goes on until the stick steers, a stance is pressed again or Snap is. A stance counts as let go only from the depth that the legs still come up
-   * from, so a stance left long ago starts nothing. With `legPace: 'turn'` that is as long as legs at the old pace would still come up (`oldLegs`), however slow the real ones are.
+   * from, so a stance left long ago starts nothing. With `legPace: 'turn' | 'rise'` that is as long as legs at the old pace would still come up (`oldLegs`), however slow the real ones are.
    */
   private comeUpStep(): void {
     this.comeHeld = 0;
@@ -6913,8 +6918,8 @@ export class AttachedRider {
           pace * pace * (rest - at) - 2 * pace * rate));
       return Math.max(-speedLimit * (1 - hold), Math.min(speedLimit, rate + acceleration * h));
     };
-    // `legPace: 'turn'`: half the pace while the stick is out, within the same limits. For `comeUp`, legs at the old pace go along from then on, within the same limits too.
-    const slower = this.legsSlow && waits && Math.abs(this.steer) > STEER_DEADBAND;
+    // `legPace: 'turn' | 'rise'`: half the pace while the stick is out, within the same limits; with `rise` only toward a stance above them. For `comeUp`, legs at the old pace go along from then on, within the same limits too.
+    const slower = this.legsSlow && waits && Math.abs(this.steer) > STEER_DEADBAND && (this.foldsSlow || rest >= this.leg.rest);
     const { oldLegs } = this;
     if (slower && this.comesUp && !oldLegs.on) {
       oldLegs.on = true;
