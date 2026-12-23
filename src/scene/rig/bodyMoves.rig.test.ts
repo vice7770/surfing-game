@@ -98,3 +98,55 @@ describe('a resting hand never pulls the trunk', () => {
     expect(Math.abs(reaching - free)).toBeGreaterThan(5);
   });
 });
+
+describe('`?bodyMoves=clips`: a board standing on its tail', () => {
+  /** Held still in Compress, the surfer and the board turned as one: `pitch` degrees nose up, and `yaw(t)` about the deck's normal. Where the drawn chest faces against the board's own nose, toes and normal, every frame. */
+  function stood(pitch: number, yaw: (t: number) => number, seconds = 1.5) {
+    Object.assign(RIG_SWITCHES, { turnLead: 'on', turnTrunk: 'into', twistHips: 'whole', bodyMoves: 'clips' });
+    try {
+      const board = new BoardBody();
+      board.place(new Vector3(0, board.shape.centerOfMass.y, 0), new Quaternion(), new Vector3(0, 0, 8.5));
+      const rider = new AttachedRider(board.shape, { phase: 'standing', stance: 'regular', ...HIS });
+      board.attach(rider);
+      const water = new PlaneWater();
+      for (let i = 0; i < 90; i += 1) { rider.compress = 1; board.step(STEP, water); }
+      const points = Array.from({ length: 7 }, (_, i) => rider.renderPoint(i, board, new Vector3()));
+      const { bones } = createTestHumanoid();
+      const posed = new PosedBody(bones);
+      const gauge = new StanceGauge(bones);
+      const state = createRiderVisualState();
+      const motion = new RiderMotion();
+      const out: { t: number; facing: Vector3; trunk: Vector3 }[] = [];
+      for (let n = 0; n < Math.round(seconds / STEP); n += 1) {
+        const t = n * STEP;
+        const turn = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -pitch / DEG).multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), yaw(t) / DEG));
+        points.forEach((p, i) => state.points[i].copy(p).sub(board.position).applyQuaternion(turn).add(board.position));
+        const nose = new Vector3(0, 0, 1).applyQuaternion(turn);
+        Object.assign(state, { phase: 'standing', weight: 0.5, snap: 0, twist: 0, heading: Math.atan2(nose.x, nose.z), stance: 'regular', clock: t + STEP });
+        state.boardPosition.copy(board.position);
+        state.boardQuaternion.copy(turn);
+        motion.update(state, t + STEP);
+        state.look = state.steer = 0;
+        Object.assign(state.held, { stick: 0, crouch: 0, compress: 1 });
+        posed.update(state);
+        const j = gauge.joints();
+        out.push({ t, facing: j.chestFacing.clone(), trunk: j.neck.clone().sub(j.spine).normalize() });
+      }
+      return out;
+    } finally {
+      Object.assign(RIG_SWITCHES, { turnLead: undefined, turnTrunk: undefined, twistHips: undefined, bodyMoves: undefined });
+    }
+  }
+  it('turns the body as far as the board turns on the face, not many times as far', () => {
+    // 78 degrees up, the nose swings 12 degrees across the face in 0.3 s: flattened, that nose swings 45.
+    const frames = stood(78, (t) => 12 * Math.max(0, Math.min(1, (t - 0.8) / 0.3)));
+    const before = frames.find((f) => f.t >= 0.75)!;
+    const turned = before.trunk.angleTo(frames.at(-1)!.trunk) * DEG;
+    expect(turned).toBeLessThan(16);
+    expect(before.facing.angleTo(frames.at(-1)!.facing) * DEG).toBeLessThan(20);
+  });
+  it('never flips as the nose passes straight up', () => {
+    const frames = stood(90, (t) => 6 * Math.sin(8 * t));
+    for (let n = 45; n < frames.length; n += 1) expect(frames[n].trunk.angleTo(frames[n - 1].trunk) * DEG).toBeLessThan(6);
+  });
+});

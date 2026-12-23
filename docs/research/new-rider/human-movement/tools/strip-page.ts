@@ -15,9 +15,9 @@ import { RiderMotion } from '../../../../../src/scene/rig/riderMotion';
 import { createRiderVisualState } from '../../../../../src/scene/rig/riderVisualState';
 import { between, play, setRise, setSwitches } from './play';
 
-interface View { script: string; wave: number; width: number; height: number; distance: number; side: number; look?: number; fov?: number; body?: string; rows?: Row[]; pose?: string; round?: boolean }
-interface Row { name: string; body?: string; pose?: string; times?: number[] }
-/** `from` and `step` s after the stand, or `times`; `side`: the camera's bearing off the board's nose at the first moment, degrees (90 its left); `round`: it goes round with the board. */
+interface View { script: string; wave: number; width: number; height: number; distance: number; side: number; look?: number; fov?: number; body?: string; rows?: Row[]; pose?: string; round?: boolean; turning?: boolean }
+interface Row { name: string; body?: string; pose?: string; times?: (number | null)[]; turning?: boolean }
+/** `from` and `step` s after the stand, or `times`; `side`: the camera's bearing off the board's nose at the first moment, degrees (90 its left); `round`: it goes round with the board. A traced clip has its nose along z, `turning` where the clip's lens saw it. */
 interface Spec extends View { times?: number[]; hands?: boolean; from: number; step: number; count: number }
 /** `speed` 1 or slower; `title` under the pictures. */
 interface Part extends View { from: number; to: number; speed?: number; title: string }
@@ -106,6 +106,13 @@ class Stage {
     this.bones.get(BONES.hips)!.position.fromArray(near.hips);
     this.board.position.set(0, 0, 0);
     this.board.quaternion.fromArray(near.board);
+    if (this.view.turning) {
+      // The board's heading in the clip, 0 at the lens: the camera stands there.
+      const heading = (near.measures[clip.measures.indexOf('board heading')] * Math.PI) / 180;
+      this.surfer.group.quaternion.setFromAxisAngle(UP, heading);
+      this.board.quaternion.premultiply(this.surfer.group.quaternion);
+      this.bearing = new Vector3(0, 0, 1);
+    }
     this.surfer.group.updateMatrixWorld(true);
     this.bearing ??= new Vector3(0, 0, 1).applyAxisAngle(UP, (this.view.side * Math.PI) / 180);
     return this.look();
@@ -238,6 +245,14 @@ function write(ink: CanvasRenderingContext2D, text: string, x: number, y: number
     for (let shot = 0; shot < spec.count; shot += 1) {
       const t = (times ?? spec.times)?.[shot] ?? spec.from + shot * spec.step;
       const left = shot * spec.width;
+      if (times?.[shot] === null) {
+        // Before the trace starts, or after its end.
+        ink.fillStyle = '#eef2f3';
+        ink.fillRect(left, i * tall, spec.width, tall);
+        if (shot === 0) write(ink, name, 8, i * tall + 22, 17, 600);
+        write(ink, 'not traced', left + 8, i * tall + spec.height - 8, 13);
+        continue;
+      }
       ink.drawImage(stage.draw(t), left, i * tall);
       if (close) {
         // Regular: the left foot in front (every ride here, and the clips turned over to it).
