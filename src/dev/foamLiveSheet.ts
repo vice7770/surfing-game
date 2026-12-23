@@ -3,6 +3,7 @@
  * (`foam-live-sheet.html`). A script drives it: `foamSheet.run(steps)`, `foamSheet.draw(view)`, `foamSheet.measure(...)`.
  * `?play` lets it run by itself. Other switches: `waves=weak,middle,strong`, `width` (m of crest), `view`, `paint`.
  */
+import { foamRelief } from './foamRelief';
 import {
   BufferAttribute, BufferGeometry, Color, DoubleSide, GLSL3, Mesh, PerspectiveCamera, Points, RawShaderMaterial, Scene, Sphere, Vector3, WebGLRenderer, type WebGLRenderTarget,
 } from 'three';
@@ -495,6 +496,36 @@ const sheet = {
       return { ways, stir: [0.5, 0.9].map((q) => stir[Math.floor(q * (stir.length - 1))].toFixed(2)).join('/'), apart: apart.join(' '), left: left.join(' ') };
     });
   },
+  /**
+   * How the top stands and stays, over 9 m of crest and 3 s: how far it strays, m; the metres between humps that stand 10 cm over
+   * the dips beside them; how long till it is only half alike; and the share of the 3 m stretches that are even, within 20 cm.
+   */
+  humps(): Record<string, string>[] {
+    const wide = 0.2, bins = 45, times = 30;
+    const seen = lanes.map(() => [] as number[][]);
+    for (let t = 0; t < times; t += 1) {
+      for (let k = 0; k < 6; k += 1) lanes.forEach((lane) => lane.step());
+      lanes.forEach((lane, i) => {
+        const { place } = lane.read(), all: number[][] = Array.from({ length: bins }, () => []);
+        for (let n = 0; n < place.length; n += 4) { const b = Math.floor((place[n] + 4.5) / wide); if (place[n + 3] >= 0 && b >= 0 && b < bins) all[b].push(place[n + 1]); }
+        seen[i].push(all.map((h) => { h.sort((a, b) => b - a); return h[Math.min(h.length - 1, 12)] ?? 0; }));
+      });
+    }
+    return seen.map((rows) => {
+      const mean = Array.from({ length: bins }, (_, b) => rows.reduce((sum, row) => sum + row[b], 0) / times), all = mean.reduce((sum, v) => sum + v, 0) / bins;
+      const off = rows.map((row) => row.map((v) => v - all)), power = off.flat().reduce((sum, v) => sum + v * v, 0) / (times * bins);
+      const alike = (lag: number) => { let sum = 0, n = 0; for (let t = 0; t + lag < times; t += 1) for (let b = 0; b < bins; b += 1) { sum += off[t][b] * off[t + lag][b]; n += 1; } return sum / n / power; };
+      let half = 1; while (half < times - 5 && alike(half) > 0.5) half += 1;
+      let peaks = 0, even = 0, stretches = 0;
+      for (const row of off) {
+        let low = row[0], high = -Infinity;
+        for (const v of row) { if (high === -Infinity) { low = Math.min(low, v); if (v > low + 0.1) high = v; } else { high = Math.max(high, v); if (v < high - 0.1) { peaks += 1; high = -Infinity; low = v; } } }
+        for (let b = 0; b + 15 <= bins; b += 5) { const part = row.slice(b, b + 15); stretches += 1; if (Math.max(...part) - Math.min(...part) < 0.2) even += 1; }
+      }
+      return { strays: Math.sqrt(power).toFixed(3), apart: ((times * bins * wide) / Math.max(1, peaks)).toFixed(1), half: (half * 0.1).toFixed(1), even: `${Math.round((100 * even) / stretches)}%` };
+    });
+  },
+  relief(): Record<string, string>[] { return lanes.map((lane) => { const { place, move } = lane.read(); return foamRelief(place, move, [-4.5, 4.5], [lane.wave.crest - 3, lane.wave.crest + 6]); }); },
   run(steps: number): void { for (let s = 0; s < steps; s += 1) for (const lane of lanes) lane.step(); },
   /** Change numbers of the forces and the births, of one lane or of all. */
   set(change: Partial<FoamForces> & Partial<FoamFilling> & { push?: number; hold?: number; cell?: number }, only?: number): void {
