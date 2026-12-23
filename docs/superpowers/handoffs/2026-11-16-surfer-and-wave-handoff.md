@@ -496,7 +496,7 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
        engine try it on the wave pool."
      - At 11:23, about the picture of a roller simulated in Blender: "you posted this blender image, I don't want a body of foam. I want many
        single foam particles to make a body of foam decided and calculated by the foam engine. this was it can adapt to every wave".
-     - At about 11:36, to a still picture of 60,000 single pieces with nothing under them (stand-in pieces from Blender) and the question
+     - At about 11:35, to a still picture of 60,000 single pieces with nothing under them (stand-in pieces from Blender) and the question
        "Is the picture with 60,000 single pieces the kind of foam you mean?": "Yes, like this".
    - **What it settles:**
      - **No body of foam:** no mesh, no recorded roller, neither from our tank nor from Blender. The white mass is made of the particles.
@@ -536,6 +536,18 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      and the surfer flows between positions in place of switching between stances. More agents may work at the same time.
    - **What it doesn't settle:** the ride itself. It stays as it is until the owner says otherwise: the first aim is the drawn body, with
      every ride row for row the same. The plan goes to the owner with pictures before anything is built.
+   - **The go, about 11:52 UTC, the owner's words:** "I want you to go over videos details and see if you can replicate them in game. If so
+     map those movements and I want the movements in game to much the surfers movement. If it is too costly I will give new videos". So the
+     movements are built now, and the measure is the clip itself: the game's surfer has to make the same movement as the surfer in the clip.
+   - **Answered:** it is not too costly, and the clips are good enough to start. New clips would help with three things: a turn with the back
+     to the wave, a wobble that is saved, a low crouch held for some seconds (from the side, whole body in the picture, no cuts).
+   - **The design** ([`2026-12-23-human-movement-design.md`](https://github.com/vice7770/surfing-game/blob/claude/human-moves/docs/superpowers/specs/2026-12-23-human-movement-design.md)):
+     `?bodyMoves=clips`, drawn body only, off until the owner has seen the film. Found on the way: the resting rear hand pulls the trunk 36°
+     back over the tail, and a turn swings it to the front in 0.15 s
+     ([`TODAY.md`](https://github.com/vice7770/surfing-game/blob/claude/human-moves/docs/research/new-rider/human-movement/TODAY.md)).
+   - **Dispatched about 11:56:** four readers trace the joints picture by picture (clips 43, 42, 35, 39, 40), one agent turns them into poses
+     of the game's surfer (`claude/human-poses`), one builds the movements (`claude/human-moves`). Each step ends with a film: the clip's
+     surfer as a stick figure, ours, and today's.
    - **Started at 10:57:** the movement library from the clips (`claude/human-movement-library`), what looks stiff today
      (`claude/human-movement`), and the ways to do it.
    - **Motion data:** asked at 11:10 whether the river-wave data of seven surfers may be downloaded (Zenodo 14359617, 48.8 MB, CC BY 4.0),
