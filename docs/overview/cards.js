@@ -3,14 +3,14 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T18:23:00+01:00',
+  updated: '2026-12-23T18:38:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
       now: 'The last test is in: throwing the shoulders into the turn doesn\u2019t do it. In almost 10,000 rides on a steep test wave the board stood up more than 5,000 times, but no ride came round and down again. The surfer loses balance on the way up, with the body beside the feet.',
-      next: 'Find out if our surfer\u2019s body can do it at all, when it knows exactly what is coming. If not, which one limit stops it. Your newest video shows how the legs do it: front leg long, back leg folded.',
+      next: 'On paper our surfer\u2019s body can stay up there, if it knows the wall about 0.6 s ahead. It has to lean into the wall before the wall comes, as real surfers do. Next that has to work in the game\u2019s physics.',
       crew: [
         { does: 'Looks for the best climb our surfer\u2019s body allows', model: 'Opus 5.6', effort: 'max' },
       ] },
@@ -38,10 +38,11 @@ window.LINEUP = {
         { does: 'Draws paddling, lying and getting up', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
 
-    { id: 'water-look', area: 'Waves', state: 'now', agents: 1, title: 'Can our water look like the big-wave videos?',
+    { id: 'water-look', area: 'Waves', state: 'you', agents: 1, title: 'Can our water look like the big-wave videos?',
       what: 'A trial with our own calculated water: a dark foot and a glowing top of the wave, a low warm sun, finer glitter, spray, and a low camera close behind.',
-      now: 'The video is compared with our game. The biggest difference is the light: our wave is almost evenly bright from foot to top, theirs is seven to eight times brighter at the top. A trial picture of our own wave is being made.',
-      next: 'The picture, today beside new. Nothing changes in your game without your word.',
+      now: 'The first trial picture is in the chat, today beside new. The foot of the wave is dark now and the top glows green, with fine glints of sun. Still wrong: a white glare on the crest, a grey sea behind the wave, and too little turquoise near the beach.',
+      need: 'In the chat: is this darker water the direction you want, or should it stay turquoise? The picture is in the chat.',
+      next: 'The three faults, then spray, then a short film. Nothing changes in your game without your word.',
       crew: [
         { does: 'Makes the trial picture', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -51,7 +52,7 @@ window.LINEUP = {
 
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'The new foam now runs in the real game, not only in our films. From about 30 m away every piece gets a hard white edge there and sparkles like a crystal. That is being fixed. Then comes the speed test: without, thinner, thicker.',
+      now: 'The new foam now runs in the real game, not only in our films. From about 30 m away every piece gets a hard white edge there and sparkles like a crystal. That is fixed. The speed test is running now: without, thinner, thicker.',
       next: 'The numbers. It has to stay at 60 pictures a second. Then finer pieces close to the camera, and foam that starts earlier on the very steep part, like in your video.',
       crew: [
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
