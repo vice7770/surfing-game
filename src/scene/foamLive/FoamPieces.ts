@@ -56,9 +56,12 @@ export const PIECES_LOOK = {
   /**
    * In the air, so far over the foam under it, m, one that is alone is no scrap but spray: a handful of flecks that opens, its
    * radius in m at first, by so much a second, and at most. The sheet's crumbs stand in it so many times side by side, least and
-   * most, so a fleck is one or two centimetres, and toward its rim they thin out. They are solid: the gaps let the sky through (P).
+   * most, so a fleck is one or two centimetres, and toward its rim they thin out. They are solid: the gaps let the sky through.
+   * Each fleck has its own turn and size, share of its room, least and most, and so many of them are missing (P).
    */
-  spray: { over: 0.12, alone: [0.3, 0.4], from: 0.04, opens: 0.2, most: 0.12, times: [3, 5] },
+  spray: { over: 0.12, alone: [0.3, 0.4], from: 0.04, opens: 0.2, most: 0.12, times: [3, 5], sizes: [0.4, 1], misses: 0.25 },
+  /** A single drop is no larger, in radius, m, whatever it weighs in the air; well over the foam it is spray too (P). */
+  drop: 0.012,
   /** Near the eye no piece is larger, in radius, than this share of its distance: the sheet's grain is then as fine as the picture's, and none is a boulder (P). */
   spans: 0.065,
   /** How far a piece in the pile may stand out over its top, share of its radius: long ones lie, they don't stick up (P). */
@@ -200,7 +203,9 @@ if ( fpPlace.w >= 0.0 && fpAway > ${f(L.near[0])} ) {
     // Its own number, the same all its life.
     float own = fract( fpHash( float( fpPiece ) + 0.5 ) + foamChance( fpMove ) );
     // A lump thrown out by itself breaks up: flecks, no scrap of paper in the sky. Each goes over at its own moment.
-    bool spray = kind < 2.5 && alone > ${f(L.spray.alone[0])} + ${f(L.spray.alone[1])} * fract( own * 47.0 ) && over - deep > ${f(L.spray.over)};
+    bool drop = kind > 2.5;
+    bool spray = ( drop || alone > ${f(L.spray.alone[0])} + ${f(L.spray.alone[1])} * fract( own * 47.0 ) ) && over - deep > ${f(L.spray.over)};
+    if ( drop ) radius = min( radius, ${f(L.drop)} );
     float times = spray ? floor( mix( ${f(L.spray.times[0])}, ${f(L.spray.times[1])} + 0.99, fract( own * 29.0 ) ) ) : 1.0;
     if ( spray ) radius = whole * ( 0.6 + 0.8 * fract( own * 61.0 ) ) * min( ${f(L.spray.from)} + ${f(L.spray.opens)} * fpPlace.w, ${f(L.spray.most)} );
     bool torn = kind < 1.5 && fract( own * 71.0 ) < ${f(L.torn)};
@@ -210,7 +215,7 @@ if ( fpPlace.w >= 0.0 && fpAway > ${f(L.near[0])} ) {
     ragged = clamp( ragged * cells.z - 0.5 + 0.5 * ( fract( own * 37.0 ) - 0.5 ), 0.0, cells.z - 1.0 );
     float row = min( floor( ragged ), max( 0.0, cells.z - 2.0 ) );
     float cell = cells.x + min( cells.y - 1.0, floor( own * cells.y ) ) + ${f(info.cells[0])} * row;
-    vFpNext = vec3( cells.z < 1.5 ? 0.0 : smoothstep( 0.3, 0.7, ragged - row ), kind < 2.5 ? 1.0 : 0.7, times );
+    vFpNext = vec3( cells.z < 1.5 ? 0.0 : smoothstep( 0.3, 0.7, ragged - row ), kind < 2.5 || spray ? 1.0 : 0.7, spray ? times + 0.98 * own : 1.0 );
     // Foam is drawn out along its way: pieces that go together lie together, and the mass looks combed, not heaped.
     float turn = 6.2831853 * fract( own * 57.0 ) + ( fract( own * 83.0 ) - 0.5 ) * 2.0 * fpPlace.w;
     vec2 way = ( viewMatrix * vec4( fpMove.xyz - foamSpeedAt( fpPlace.xz ), 0.0 ) ).xy;
@@ -288,22 +293,41 @@ flat varying vec3 vFpSkyB;
 flat varying vec2 vFpDepth;
 varying vec3 vFpLight;
 varying float vFpDry;
+vec4 fpDice( vec2 at, float own ) {
+  vec4 p = fract( vec4( at.xyx, own ) * vec4( 0.1031, 0.1030, 0.0973, 0.1099 ) + own );
+  p += dot( p, p.wzxy + 33.33 );
+  return fract( ( p.xxyz + p.yzzw ) * p.zywx );
+}
 `;
 
 const color = (info: PiecesInfo, L: PiecesLook) => /* glsl */ `
 vec2 fpIn = vFpIn;
-if ( vFpNext.z > 1.0 ) fpIn = 2.0 * fract( ( 0.5 * fpIn + 0.5 ) * vFpNext.z ) - 1.0;
+float fpLevel = vFpCell.z;
+if ( vFpNext.z > 1.0 ) {
+  // A handful of flecks: no rows and no columns, none like the next, and some are missing.
+  float fpOwn_ = fract( vFpNext.z );
+  vec2 fpAt = ( 0.5 * fpIn + 0.5 ) * floor( vFpNext.z );
+  fpAt.x += fpDice( vec2( 71.0, 17.0 * floor( fpAt.y ) ), fpOwn_ ).x;
+  vec4 fpFleck = fpDice( 17.0 * floor( fpAt ), fpOwn_ );
+  if ( fpFleck.w < ${f(L.spray.misses)} ) discard;
+  float fpSize = mix( ${f(L.spray.sizes[0])}, ${f(L.spray.sizes[1])}, fpFleck.x * fpFleck.x );
+  fpIn = 2.0 * ( fract( fpAt ) - 0.5 - ( fpFleck.yz - 0.5 ) * ( 1.0 - fpSize ) ) / fpSize;
+  float fpTurn = 6.2831853 * fract( 7.0 * fpFleck.w );
+  fpIn = vec2( cos( fpTurn ) * fpIn.x - sin( fpTurn ) * fpIn.y, sin( fpTurn ) * fpIn.x + cos( fpTurn ) * fpIn.y );
+  if ( max( abs( fpIn.x ), abs( fpIn.y ) ) > 1.0 ) discard;
+  fpLevel = min( 4.0, fpLevel - log2( fpSize ) );
+}
 vec2 fpUv = vFpCell.xy + vec2( 0.5, -0.5 ) * fpIn / vec2( ${f(info.cells[0])}, ${f(info.cells[1])} );
-vec4 fpA = textureLod( fpSheetA, fpUv, vFpCell.z );
-vec4 fpB = textureLod( fpSheetB, fpUv, vFpCell.z );
+vec4 fpA = textureLod( fpSheetA, fpUv, fpLevel );
+vec4 fpB = textureLod( fpSheetB, fpUv, fpLevel );
 if ( vFpNext.x > 0.0 ) {
   // On its way to the more torn form, a row down in the sheet.
   vec2 fpOn = fpUv + vec2( 0.0, ${f(1 / info.cells[1])} );
-  fpA = mix( fpA, textureLod( fpSheetA, fpOn, vFpCell.z ), vFpNext.x );
-  fpB = mix( fpB, textureLod( fpSheetB, fpOn, vFpCell.z ), vFpNext.x );
+  fpA = mix( fpA, textureLod( fpSheetA, fpOn, fpLevel ), vFpNext.x );
+  fpB = mix( fpB, textureLod( fpSheetB, fpOn, fpLevel ), vFpNext.x );
 }
 // Small in the picture its torn rim is averaged away: give it back, or far pieces are smaller than near ones.
-float fpCover = smoothstep( ${f(L.rim[0])}, ${f(L.rim[1])}, fpA.a * ( 1.0 + 0.15 * vFpCell.z ) - ( vFpNext.z > 1.0 ? smoothstep( 0.2, 1.0, dot( vFpIn, vFpIn ) ) : 0.0 ) ) * vFpNext.y;
+float fpCover = smoothstep( ${f(L.rim[0])}, ${f(L.rim[1])}, fpA.a * ( 1.0 + 0.15 * fpLevel ) - ( vFpNext.z > 1.0 ? smoothstep( 0.2, 1.0, dot( vFpIn, vFpIn ) ) : 0.0 ) ) * vFpNext.y;
 if ( fpCover < 0.05 ) discard;
 float fpZ = vFpLight.z + ( 2.0 * fpB.a - 1.0 ) * vFpCell.w;
 gl_FragDepth = clamp( 0.5 - 0.5 * ( vFpDepth.x + vFpDepth.y / fpZ ), 0.0, 1.0 );

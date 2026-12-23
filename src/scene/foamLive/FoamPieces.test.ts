@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { DataTexture, FloatType, RGBAFormat, ShaderLib, Texture, Vector2, Vector4 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { FoamPieces } from './FoamPieces';
+import { FoamPieces, PIECES_LOOK } from './FoamPieces';
 import { FoamMotion } from './foamMotion';
 import { PIECE_KIND, kindCells, readPieces, type PiecesInfo } from './piecesAsset';
 
@@ -46,6 +46,16 @@ describe('the drawing of single pieces', () => {
     expect(material.depthTest).toBe(true);
     expect(material.alphaToCoverage).toBe(true);
     expect(make().shader.fragmentShader).toContain('gl_FragDepth =');
+  });
+
+  it('throws no rows of flecks and no pearls: a drop is as small as a fleck of spray', () => {
+    const { shader } = make();
+    const room = PIECES_LOOK.spray.most / PIECES_LOOK.spray.times[0];
+    expect(PIECES_LOOK.drop).toBeLessThan(room);
+    expect(shader.vertexShader).toContain(`if ( drop ) radius = min( radius, ${PIECES_LOOK.drop} );`);
+    // Each row is shifted by its own amount, and each fleck lies in its own way in its room.
+    expect(shader.fragmentShader).toContain('fpAt.x += fpDice(');
+    expect(shader.fragmentShader).toContain('( fpFleck.yz - 0.5 ) * ( 1.0 - fpSize )');
   });
 
   it('takes each kind from its own cells of the sheet', () => {
