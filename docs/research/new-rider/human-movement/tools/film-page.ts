@@ -1,6 +1,6 @@
 /**
  * The page behind `make-film.mjs`: the film of three (of two where no clip is traced). Left the game's surfer in the traced poses of the owner's clip (`poses/*.json`), in the
- * middle the game's surfer riding with `?bodyMoves=clips`, right as the game draws them today. All three at the same moment through one lens
+ * middle the game's surfer riding as the game draws them today, right with `?bodyMoves=clips`. All three at the same moment through one lens
  * (the one of the hand sheets, `strip-page.ts`): off the board's nose, going with the surfer, in the turns going round with the board. In
  * the slow repeat both hands of each are shown large. Each scene's size and framing are measured over all of it, so nobody is cut off. `window.film(scenes)` returns an mp4.
  */
@@ -14,7 +14,8 @@ import { RiderMotion } from '../../../../../src/scene/rig/riderMotion';
 import { createRiderVisualState } from '../../../../../src/scene/rig/riderVisualState';
 import { between, play, setRise, setSwitches } from './play';
 
-interface SceneSpec { title: string; round?: boolean; clip?: { pose: string; at: number; first?: number; last?: number }; ride: { rides: string; script: string; wave: number; from: number; to: number } }
+/** `map`: pairs of [the ride's s, the clip's s] that show the same moment, straight between them. `slow`: the part repeated at a third of the speed. */
+interface SceneSpec { title: string; round?: boolean; slow?: [number, number]; clip?: { pose: string; map: [number, number][] }; ride: { rides: string; script: string; wave: number; from: number; to: number } }
 
 const FPS = 60;
 const W = 1280, H = 720;
@@ -32,7 +33,7 @@ const HAND = 0.31, ENDWAYS = 0.55;
 const INK = '#12313d', GROUND = '#c9d3d8';
 const TITLE_TIME = 1.5;
 /** The speeds each scene plays at, in turn; the slow one shows the hands. */
-const PASSES = [1, 1, 0.25];
+const PASSES = [1, 1 / 3];
 const UP = new Vector3(0, 1, 0);
 
 const data = globalThis as any;
@@ -192,6 +193,7 @@ function pose(column: Column, clip: any, t: number): void {
   column.board.position.set(0, 0, 0);
   turn(a.board, b.board, column.board.quaternion);
   column.patch.position.y = -0.1;
+  column.patch.scale.set(16, 1, 16);
   column.surfer.group.updateMatrixWorld(true);
 }
 
@@ -230,17 +232,24 @@ class Player {
     }
     board.position.fromArray(f.board, 0);
     board.quaternion.fromArray(f.board, 3);
-    // The sea as the ride had it; a ride that stores none gets a flat piece lying as the board does, just under it.
+    // The sea as the ride had it; a ride that stores none gets flat water just under the board, as the traced surfer has.
     const place = patch.geometry.getAttribute('position');
-    const up = new Vector3(0, 1, 0).applyQuaternion(board.quaternion);
     for (let i = 0; i < 121; i += 1) {
       const x = ((i % 11) - 5) * 0.5, z = (Math.floor(i / 11) - 5) * 0.5;
       if (f.sea) place.setXYZ(i, f.seaAt[0] + x, f.sea[i], f.seaAt[2] + z);
-      else place.setXYZ(i, board.position.x + x, board.position.y - 0.1 - (up.x * x + up.z * z) / Math.max(0.5, up.y), board.position.z + z);
+      else place.setXYZ(i, board.position.x + 16 * x, board.position.y - 0.1, board.position.z + 16 * z);
     }
     place.needsUpdate = true;
     patch.geometry.computeVertexNormals();
   }
+}
+
+/** The clip's second at the ride's `t`, between the two pairs of `map` about it, held at the ends. */
+function onClip(map: [number, number][], t: number): number {
+  let i = 0;
+  while (i < map.length - 2 && map[i + 1][0] <= t) i += 1;
+  const [a, b] = [map[i], map[i + 1]];
+  return a[1] + Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))) * (b[1] - a[1]);
 }
 
 /** What the player holds, in words. */
@@ -262,10 +271,12 @@ function timeBar(ink: CanvasRenderingContext2D, scene: SceneSpec, ride: any, t: 
   const top = PANEL.top + PANEL.height;
   const inputAt = (at: number) => between(ride.frames, at + ride.stand).input;
   write(ink, words(inputAt(t)), 20, top + 44, 34);
-  write(ink, speed === 1 ? 'full speed' : 'quarter speed', W - 20, top + 44, 34, 'right', 650, speed === 1 ? INK : '#b03a20');
+  write(ink, speed === 1 ? 'real speed' : 'a third of the speed', W - 20, top + 44, 34, 'right', 650, speed === 1 ? INK : '#b03a20');
   const left = 110, wide = W - left - 20;
   const xOf = (at: number) => left + ((at - start) / (to - start)) * wide;
-  const lanes: [string, (i: any) => boolean, string][] = [['R2', (i) => !!i.compress, '#d2452d'], ['stick', (i) => !!i.steer, '#2f66c4']];
+  const all: [string, (i: any) => boolean, string][] = [['L2', (i) => !!i.crouch, '#8a5ac2'], ['R2', (i) => !!i.compress, '#d2452d'], ['Snap', (i) => !!i.snap, '#d08a1e'], ['stick', (i) => !!i.steer, '#2f66c4']];
+  // Only what this scene holds at all.
+  const lanes = all.filter(([, held]) => ride.frames.some((f: any) => f.t - ride.stand >= start && f.t - ride.stand <= to && held(f.input)));
   lanes.forEach(([name, held, colour], n) => {
     const y = top + 62 + n * 24;
     write(ink, name, left - 12, y + 14, 22, 'right');
@@ -300,22 +311,23 @@ data.film = async (scenes: SceneSpec[], bitrate = 8_000_000): Promise<string> =>
   // The clip's, the new and today's, each kept for the whole film.
   const columns = [await Column.make(), await Column.make(), await Column.make()];
 
-  const times: { title: string; from: number; passes: number[]; to: number; most: number[] }[] = [];
+  const times: { title: string; from: number; passes: number[]; to: number; most: number[]; when: number[] }[] = [];
   for (const scene of scenes) {
     const ride = rideOf(scene), search = data.RIDES[scene.ride.rides].search;
     const clip = scene.clip && data.POSES[scene.clip.pose];
     const { from: start, to: end } = scene.ride;
     const used = clip ? columns : columns.slice(1);
     const panel = (W - (used.length - 1) * PANEL.gap) / used.length;
-    /** The clip's second at the ride's `t`, and whether it is traced there. */
-    const clipAt = (t: number) => scene.clip!.at + (t - start);
-    const traced = (t: number) => clipAt(t) >= (scene.clip!.first ?? -Infinity) - 1e-6;
-    const players = () => [columns[1], columns[2]].map((column, i) => new Player(column, ride, search, i === 0 ? 'clips' : undefined));
+    const map = scene.clip?.map;
+    const clipAt = (t: number) => onClip(map!, t);
+    const traced = (t: number) => t >= map![0][0] - 1e-6;
+    // Today in the middle, the new one on the right.
+    const players = () => [columns[1], columns[2]].map((column, i) => new Player(column, ride, search, i === 0 ? undefined : 'clips'));
     // The lens that stays: as the board lies at the window's first moment.
     const still = bearingOf(noseOf(new Quaternion().fromArray(between(ride.frames, start + ride.stand).board, 3)));
     const aim = (column: Column) => (column === columns[0] ? bearingOf(new Vector3(0, 0, 1)) : scene.round ? bearingOf(noseOf(column.board.quaternion)) : still.clone());
     const show = (column: Column, game: Player[], t: number, tick: number) => {
-      if (column === columns[0]) pose(column, clip, Math.min(clipAt(t), scene.clip!.last ?? Infinity));
+      if (column === columns[0]) pose(column, clip, clipAt(t));
       else game[columns.indexOf(column) - 1].move(t, tick);
       column.surfer.group.updateMatrixWorld(true);
       column.board.updateMatrixWorld(true);
@@ -330,7 +342,7 @@ data.film = async (scenes: SceneSpec[], bitrate = 8_000_000): Promise<string> =>
       });
     }
     const passes: number[] = [];
-    const most = [0, 0];
+    const most = [0, 0], when = [0, 0];
     const from = written / FPS;
     ink.fillStyle = INK;
     ink.fillRect(0, 0, W, H);
@@ -342,11 +354,12 @@ data.film = async (scenes: SceneSpec[], bitrate = 8_000_000): Promise<string> =>
       // The hands: under the surfer where three stand side by side, beside it where two do.
       const under = slow && used.length === 3, beside = slow && used.length === 2;
       const frames = framed(boxes, beside ? panel - CLOSE : panel, under ? PANEL.height - CLOSE : PANEL.height);
+      const [open, shut] = slow && scene.slow ? scene.slow : [start, end];
       const game = players();
       const before: (Vector3[] | undefined)[] = [];
-      const count = Math.round(((end - start) / speed) * FPS);
+      const count = Math.round(((shut - open) / speed) * FPS);
       for (let n = 0; n <= count; n += 1) {
-        const t = Math.min(end, start + (n * speed) / FPS);
+        const t = Math.min(shut, open + (n * speed) / FPS);
         ink.fillStyle = '#eef2f3';
         ink.fillRect(0, 0, W, H);
         for (const [i, column] of used.entries()) {
@@ -354,7 +367,7 @@ data.film = async (scenes: SceneSpec[], bitrate = 8_000_000): Promise<string> =>
           if (column === columns[0] && !traced(t)) {
             ink.fillStyle = GROUND;
             ink.fillRect(left, PANEL.top, panel, PANEL.height);
-            ['The video is traced', 'from here on'].forEach((line, k) => write(ink, line, left + panel / 2, PANEL.top + PANEL.height / 2 - 10 + k * 40, 32, 'center'));
+            ['The video joins', 'further on'].forEach((line, k) => write(ink, line, left + panel / 2, PANEL.top + PANEL.height / 2 - 10 + k * 40, 32, 'center'));
             continue;
           }
           show(column, game, t, Math.min(1 / 60, speed / FPS));
@@ -363,7 +376,7 @@ data.film = async (scenes: SceneSpec[], bitrate = 8_000_000): Promise<string> =>
           if (speed === 1 && column !== columns[0]) {
             const g = column === columns[1] ? 0 : 1;
             const wrists = (['left', 'right'] as const).map((side) => column.board.worldToLocal(column.bone(BONES.hand[side]).getWorldPosition(new Vector3())));
-            before[g]?.forEach((was, k) => { most[g] = Math.max(most[g], was.distanceTo(wrists[k])); });
+            before[g]?.forEach((was, k) => { if (was.distanceTo(wrists[k]) > most[g]) [most[g], when[g]] = [was.distanceTo(wrists[k]), t]; });
             before[g] = wrists;
           }
           if (slow) {
@@ -383,15 +396,15 @@ data.film = async (scenes: SceneSpec[], bitrate = 8_000_000): Promise<string> =>
             });
           }
         }
-        const names = clip ? ['Your video, on our surfer', 'New', 'Today'] : ['New', 'Today'];
+        const names = clip ? ['Your video, traced', 'Today', 'New'] : ['Today', 'New'];
         names.forEach((name, i) => write(ink, name, i * (panel + PANEL.gap) + panel / 2, 46, name.length > 8 ? 32 : 40, 'center'));
         if (clip && /mirrored/.test(clip.stance)) write(ink, 'your video, mirrored', 12, PANEL.top + 30, 24, 'left', 500);
-        if (clip && scene.clip!.last !== undefined && clipAt(t) > scene.clip!.last + 1e-6) write(ink, 'the video stops here: last pose held', 12, PANEL.top + 30, 22, 'left', 500);
+        if (map && t > map.at(-1)![0] + 1e-6) write(ink, 'video ended: last pose held', 12, PANEL.top + 58, 22, 'left', 500);
         timeBar(ink, scene, ride, t, speed);
         await push();
       }
     }
-    times.push({ title: scene.title, from, passes, to: written / FPS, most });
+    times.push({ title: scene.title, from, passes, to: written / FPS, most, when });
   }
   data.TIMES = times;
   await encoder.flush();

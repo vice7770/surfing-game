@@ -1,6 +1,6 @@
 // The film of three (`film-page.ts`): our surfer in the clip's traced poses, ours new and ours today, from `scenes.json`, as one mp4. No server: one headless
 // Chrome of its own, stopped again. Run from the repository's root:
-//   RIDES=<rides.json> ADDRESS=<switches file> OUT=<film.mp4> nice -n 10 node docs/research/new-rider/human-movement/tools/make-film.mjs
+//   RIDES=<rides.json, or name=file,name=file> ADDRESS=<switches file> OUT=<film.mp4> nice -n 10 node docs/research/new-rider/human-movement/tools/make-film.mjs
 // RIDES: rides recorded by `record-rides.ts` (big swell, seed 1). The film's own rides (`film-scripts.ts`) are recorded beside OUT the first
 // time, about ten minutes, which is the only use of ADDRESS (the switches RIDES were recorded with). SCENES=<other scenes.json>.
 import { spawn, spawnSync } from 'node:child_process';
@@ -36,7 +36,9 @@ if (process.env.RECORD_ONLY) process.exit(0);
 
 await build({ input: here('film-page.ts'), platform: 'browser', output: { file: 'dist/scripts/film-page.js', format: 'iife' } });
 const rides = {};
-for (const [name, file] of [['main', RIDES], ['film', own]]) {
+// RIDES is one file (the scenes' `main`) or several by name: `name=file,name=file`.
+const files = RIDES.includes('=') ? RIDES.split(',').map((one) => one.split('=')) : [['main', RIDES]];
+for (const [name, file] of [...files, ['film', own]]) {
   const wanted = scenes.filter((s) => s.ride.rides === name);
   if (!wanted.length) continue;
   const all = JSON.parse(readFileSync(file, 'utf8'));
@@ -93,7 +95,7 @@ try {
   const url = await evaluate(`window.film(${JSON.stringify(scenes)})`);
   writeFileSync(OUT, Buffer.from(url.split(',')[1], 'base64'));
   // Where each scene and each of its three passes begins, s of the film.
-  for (const s of await evaluate('window.TIMES')) console.log(`${s.title}: ${s.from.toFixed(2)} to ${s.to.toFixed(2)} s, passes at ${s.passes.map((p) => p.toFixed(2)).join(', ')}; furthest wrist step new ${(s.most[0] * 100).toFixed(1)} cm, today ${(s.most[1] * 100).toFixed(1)} cm`);
+  for (const s of await evaluate('window.TIMES')) console.log(`${s.title}: ${s.from.toFixed(2)} to ${s.to.toFixed(2)} s, passes at ${s.passes.map((p) => p.toFixed(2)).join(', ')}; furthest wrist step today ${(s.most[0] * 100).toFixed(1)} cm, new ${(s.most[1] * 100).toFixed(1)} cm (at ride ${s.when[0].toFixed(2)} and ${s.when[1].toFixed(2)} s)`);
   console.log(`${OUT} in ${((Date.now() - started) / 1000).toFixed(0)} s`);
 } finally {
   chrome.kill();
