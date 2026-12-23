@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T15:16:00+01:00',
+  updated: '2026-12-23T15:20:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -24,17 +24,18 @@ window.LINEUP = {
         { does: 'Builds the straight waves and the reef', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Designs the very steep part', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'human-movement', area: 'Movement', state: 'you', agents: 1, title: 'A surfer who moves like the ones in your videos',
+    { id: 'human-movement', area: 'Movement', state: 'you', agents: 2, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
       need: 'Yes or no in the chat: do the hands and arms look right in the film of 14:58?',
-      now: 'Going down and both turns are in the film. Standing up is drawn now too: hands on the board, front foot through, then up with the legs. Riding along is next.',
+      now: 'Standing up, riding along with nothing held, and coming up out of a turn are drawn too. A film of these is being made. The cutback is next.',
       result: 'Eleven movements from your videos are traced, joint by joint, hands included.',
       crew: [
         { does: 'Builds the movements in the game', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Makes the next film for you', model: 'Sonnet', effort: 'default' },
       ] },
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 3, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'A picture with three and six times the energy is in the chat, and the right amount lies between them. The engine gets that amount now. Lumps, a torn lower edge and spray are being made.',
+      now: 'The foam left on the water now has torn edges and holes, with clear water between: the picture is in the chat. The light on the pieces, lumps, a torn lower edge and spray are being made.',
       next: 'A film of one Canyon wave with the new foam beside today\u2019s foam. There you choose between a thin and a thicker one.',
       crew: [
         { does: 'Works out how much foam a wave must make', model: 'Opus 5.6', effort: 'high' },
