@@ -109,7 +109,7 @@ const f = (value: number) => (Number.isInteger(value) ? `${value}.0` : `${value}
 const v3 = (c: readonly number[]) => `vec3( ${c.map(f).join(', ')} )`;
 const L = FOAM_HEAD_LOOK;
 /** Smooth seeded curves along the beach, 0 … 1, and round lumps in space (their slope, their height 0 … 1): placed so, no way a skin faces can draw them out into streaks. */
-const headNoise = /* glsl */ `
+export const headNoise = /* glsl */ `
 float fhHash( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * vec3( 0.1031, 0.1030, 0.0973 ) ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
 float fhSmooth( vec2 p ) {
   vec2 i = floor( p );
@@ -469,7 +469,7 @@ const HEAD_NORMAL = /* glsl */ `#include <normal_fragment_maps>
  * What light it sends on, held between open foam's white and foam's own shade: what goes in anywhere comes out again all round,
  * so its hollows are pale and a little blue, never grey (three's own light alone took them to a third of the lit side).
  */
-const HEAD_WHITE = /* glsl */ `
+export const HEAD_WHITE = /* glsl */ `
 {
   const vec3 fhWeigh = vec3( 0.2126, 0.7152, 0.0722 );
   vec3 fhWhite = diffuseColor.rgb * RECIPROCAL_PI * 0.85 * mix( vec3( dot( waterSunRadiance, fhWeigh ) ), waterSunRadiance, 0.12 );
@@ -803,6 +803,9 @@ export class FoamHeadMesh {
   shown = true;
   /** False leaves the water's own white as it is under the heads (the capture tool's comparison). */
   toning = true;
+  /** False where the baked particles take the place of its spray, or of its coat too (`FoamBitsMesh`). */
+  spraying = true;
+  coating = true;
   /** The energy in every section's foam times this: the capture tool's weak and strong pictures of one moment. */
   power = 1;
   /** The grain the skin reads, apart from the bits': the capture tool draws the bits over a skin without any. */
@@ -817,7 +820,7 @@ export class FoamHeadMesh {
   private readonly thin: Mesh<InstancedBufferGeometry, MeshStandardMaterial>[] = [];
   private readonly buffers: InstancedInterleavedBuffer[] = [];
   private rows?: SectionRows;
-  private readonly eye = { x: 0, z: 0 };
+  readonly eye = { x: 0, z: 0 };
 
   constructor(readonly asset: FoamHeadAsset, uniforms: Record<string, { value: unknown }>) {
     const { info } = asset;
@@ -982,8 +985,9 @@ diffuseColor.a = vFhDrop.z > 2.5 ? 0.17 * ( 1.0 - fhAway * fhAway ) * ( 1.0 - fh
       this.buffers[n].addUpdateRange(0, drawn * HEAD_PIECE_STRIDE);
       this.buffers[n].needsUpdate = true;
     });
-    this.spray.geometry.instanceCount = this.mesh.geometry.instanceCount;
-    for (const { mesh, buffer, set } of [...this.coat, { ...this.edges, set: { from: -9, to: L.edges } }]) {
+    this.spray.geometry.instanceCount = this.spraying ? this.mesh.geometry.instanceCount : 0;
+    if (!this.coating) for (const { mesh } of this.coat) mesh.geometry.instanceCount = 0;
+    for (const { mesh, buffer, set } of [...(this.coating ? this.coat : []), { ...this.edges, set: { from: -9, to: L.edges } }]) {
       if (buffer === this.buffers[0]) { mesh.geometry.instanceCount = this.mesh.geometry.instanceCount; continue; }
       const drawn = this.rows ? layHeadPieces(this.rows, buffer.array as Float32Array, (x, z) => off(x, z) > set.from - 4 && off(x, z) < set.to + 4) : 0;
       mesh.geometry.instanceCount = drawn;

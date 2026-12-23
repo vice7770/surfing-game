@@ -14,9 +14,11 @@ import { applyLookSwitches, lookSwitchState, lookSwitches } from '../scene/water
 import { applyBedFadeConfig, bedFadeConfig } from '../scene/water/bedFade';
 import { applyRippleKeepConfig, rippleKeepConfig } from '../scene/water/rippleKeep';
 import { bandReachConfig, foamBodyConfig } from '../scene/water/foamBody';
-import { foamEngineConfig, foamEngineGraph, foamHeadUrl } from '../scene/water/foamEngine';
+import { foamBitsSwitch, foamEngineConfig, foamEngineGraph, foamHeadUrl } from '../scene/water/foamEngine';
+import { loadFoamBits } from '../scene/water/foamBitsAsset';
 import { loadFoamHead } from '../scene/water/foamHeadAsset';
 import { FoamEngineMesh } from '../scene/FoamEngineMesh';
+import { FoamBitsMesh } from '../scene/FoamBitsMesh';
 import { FoamHeadMesh } from '../scene/FoamHeadMesh';
 import { applyMapEdgeConfig, mapEdgeConfig, mapEdgeNatural } from '../scene/water/mapEdge';
 import { applyFarWaterConfig, farWaterConfig } from '../scene/water/farWater';
@@ -2563,6 +2565,7 @@ export class PhysicalMode {
   private foamEngine?: FoamEngineMesh;
   /** Its rolling heads: absent until their baked motion is in (or for good, when it could not be fetched: today's foam stays). */
   private foamHead?: FoamHeadMesh;
+  private foamBits?: FoamBitsMesh;
   /** The page's hand on the heads before they are first drawn: their programs compiled and their textures sent, off the frame. */
   readyFoamHead?: (head: FoamHeadMesh) => Promise<unknown>;
   private foamHeadState: 'none' | 'loading' | 'ready' | 'failed' = 'none';
@@ -3230,8 +3233,17 @@ export class PhysicalMode {
   private loadFoamHead(water: WaterSurface): void {
     if (this.foamHeadState !== 'none') return;
     this.foamHeadState = 'loading';
+    const loose = foamBitsSwitch();
+    const baked = loose && loadFoamBits(foamHeadUrl()).catch((error: unknown) => { console.warn('Foam engine: no baked particles, its own spray stays.', error); return undefined; });
     loadFoamHead(foamHeadUrl()).then(async (asset) => {
       const head = new FoamHeadMesh(asset, water.materialUniforms);
+      const bitsAsset = await baked;
+      if (bitsAsset) {
+        this.foamBits = new FoamBitsMesh(bitsAsset, asset.info.columns, water.materialUniforms);
+        head.mesh.add(this.foamBits.mesh);
+        head.spraying = false;
+        head.coating = loose !== 'only';
+      }
       this.scene.add(head.mesh);
       // Its programs and textures are made ready first, beside the frames; a page that cannot wait for them draws at once.
       await this.readyFoamHead?.(head).catch(() => undefined);
@@ -3240,6 +3252,7 @@ export class PhysicalMode {
       water.foamTone = (surface, air, grid, roller, columns, column0, columnWidth) => {
         const snapshot = this.shown && water.drawnLook === 'rich' ? this.host?.snapshot : undefined;
         head.update(snapshot ?? {}, this.config?.dx ?? 1);
+        this.foamBits?.update(head.shown ? snapshot ?? {} : {}, this.config?.dx ?? 1, head.eye);
         head.tone(surface, air, grid, roller, columns, column0, columnWidth);
       };
     }, (error: unknown) => {
@@ -3250,6 +3263,7 @@ export class PhysicalMode {
 
   /** The foam engine's heads, once their motion is in, and how the fetch went (the capture tools). */
   get foamHeadMesh(): FoamHeadMesh | undefined { return this.foamHead; }
+  get foamBitsMesh(): FoamBitsMesh | undefined { return this.foamBits; }
   get foamHeadLoad(): string { return this.foamHeadState; }
 
   /** The foam engine's diagnostic, once drawn (the capture tools hide it for the plain view). */

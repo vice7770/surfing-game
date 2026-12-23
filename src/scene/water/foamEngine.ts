@@ -18,10 +18,22 @@ export function foamEngineGraph(search?: string): boolean {
   return devParam('foamEngine', search)?.trim().toLowerCase() === 'graph';
 }
 
-/** Which baked head the page plays, `?foamHead=<name>` (public/assets/foam-engine), for trying one against another. */
+/** The simulated roller the Canyon plays: its body (`<name>.bin`) and its particles (`<name>-bits.bin`) always come from this one name. */
+export const FOAM_SHAPE = 'slice';
+
+/** Where its files are; `?foamHead=<name>` (public/assets/foam-engine) tries another against it. */
 export function foamHeadUrl(search?: string): string {
   const name = devParam('foamHead', search)?.trim().toLowerCase();
-  return `assets/foam-engine/${name && /^[a-z0-9-]+$/.test(name) ? name : 'slice'}`;
+  return `assets/foam-engine/${name && /^[a-z0-9-]+$/.test(name) ? name : FOAM_SHAPE}`;
+}
+
+/**
+ * The simulated roller's own particles on the heads, `?foamBits=blender` (docs/superpowers/handoffs/2026-12-23-canyon-foam-from-blender.md),
+ * off by default: they take the place of the heads' made-up spray, and with `?foamBits=only` of the coat of torn bits too.
+ */
+export function foamBitsSwitch(search?: string): 'blender' | 'only' | undefined {
+  const said = devParam('foamBits', search)?.trim().toLowerCase();
+  return foamEngineSwitch(search) && (said === 'blender' || said === 'only') ? said : undefined;
 }
 
 /** The switch as a sea's config spreads it (`SurfZoneConfig.foamEngine`): absent when off. */

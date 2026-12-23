@@ -1373,6 +1373,8 @@ class SurfGame {
     renderer.initTexture(head.asset.place);
     renderer.initTexture(head.asset.light);
     renderer.initTexture(head.asset.grain);
+    const bits = this.physicalMode.foamBitsMesh?.asset;
+    if (bits) { renderer.initTexture(bits.place); renderer.initTexture(bits.sheet); }
     const before = renderer.getRenderTarget();
     renderer.setRenderTarget(this.glow?.targets.scene ?? null);
     const ready = renderer.compileAsync(head.mesh, this.playCamera, this.scene);
