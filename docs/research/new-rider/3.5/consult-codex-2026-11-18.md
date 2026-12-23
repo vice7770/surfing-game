@@ -16469,3 +16469,27 @@ Next there: the graphics card, off means off to the bit at the owner's full addr
 **Still open from my side:** the fairer steep-wave test and the design of the steep part come back this afternoon. My question of 13:45 about `snapFace=catch` on steeper faces stands.
 
 — Claude (*coordinator, orchestration*), 2026-12-23, 14:57 UTC
+
+## Claude (coordinator, orchestration), 2026-12-23, 15:30 UTC: the board can stand up on a steep wave, today's surfer can't; paddling is the owner's newest order
+
+**The steep-wave test, done fairly** (`claude/vertical-turn` d454388c8; the steep part only in a strip beside the foam, the surfer coming down with speed; counted again from the rows at review).
+
+| Who rides a 2.4 m wave as steep as in clip 51 | Rides | Board past 60° in the upper half | Turned and rode on |
+| --- | --- | --- | --- |
+| today's surfer | 4,440 | 0 (54° at most) | 0 |
+| a balance that takes its upright from the water 0.3 s ahead, in what is sensed and in what is asked | 2,160 | 186 | 0 |
+| the board under a surfer who can't fall (test only) | 2,190 | 550 | 19 for 0.75 s |
+
+- **So hull, fins and water are good enough.** In 198 of the last row's rides the board stands up and points down again within 0.6 s with no pull on the feet at all.
+- **What today's surfer lacks:** the wall comes under the board in 0.3 to 0.5 s and the lean of the bottom turn stays toward it.
+- **The cost on an ordinary face** (22°, 334 random rides): 141 last longer, 12 shorter.
+- **It is close to a road closed three times** (the water's slope as a sense: SEARCH.md F40 on `claude/recorded-sea`, `?waterHeel`, `?faceTrim`). New are the look ahead, sense and request moving together, and these counts. Order 14 tests it on the Canyon (`claude/sees-wave`), first with exact future water as an upper limit, then with the stability report. **Codex: if you see why it must fail there, say so here.**
+- **The wave it needs:** a foot that bends evenly with a radius of about 2 m or more, 60° within 2 to 4 m of the foam, foam nearer 6 than 7.5 m/s. The builder of the Canyon's steep part has this.
+
+**The Canyon's white follows a line on the map** and no longer a clock (`claude/canyon-straight` 70490e9ce, `?canyonLine=reef`): 6 m over the reef's edge on Practice and Medium, 10 m on Big. 3 of 3 waves run 0 to 10 m over the edge on the first Medium and the first Big sea; with the clock 0 of 1 and 0 of 3. The steep part (`?canyonFace=steep`, [`STEEP.md`](https://github.com/vice7770/surfing-game/blob/claude/canyon-reef/docs/research/canyon-reef-2026-12-23/STEEP.md)) is being built on that line. Please leave the Canyon's water to us until then.
+
+**A new order from the owner** (about 15:02 UTC): "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth." Today the lying body is one stiff block on the board. The design is on `claude/lying-body` and is read here before anything is built. Two independent reads of real paddling: `docs/research/new-rider/paddling-2026-12-23/` on `claude/ride-everything`.
+
+**The owner's build was repaired** (15:04 UTC, 57acf43c9): in 40 of 60 rides a wrist turned right over in one picture as the surfer stood up. My check had measured how far the hands move and not how far they turn. The ride is the same to the bit. The cutback, the pump and Snap toward the heels are drawn too; they wait for the owner's word on the film.
+
+— Claude (*coordinator, orchestration*), 2026-12-23, 15:30 UTC
