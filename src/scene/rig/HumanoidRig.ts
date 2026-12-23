@@ -2581,7 +2581,8 @@ export class HumanoidRig {
       lead.chest = this.steerFollowers[1].follow(lead.head, state.clock);
       lead.hips = this.steerFollowers[2].follow(lead.chest, state.clock);
     }
-    if (lead.head === 0) return;
+    // Looking back over the toe side out of a turn toward the heels (`WIDE`), the head doesn't take the stance out of the turn.
+    if (lead.head === 0 || (this.clips && lead.head * steer < 0)) return;
     // + steer turns the board toward its left, the heading growing: off Regular's toes (`stanceBlend`).
     const asked = (this.blend.stance === 'regular' ? -1 : 1) * lead.head * RIG_DETAIL.turnBody.turn;
     const most = Math.max(Math.abs(this.blend.turn), Math.abs(asked));
