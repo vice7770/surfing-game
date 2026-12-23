@@ -1,0 +1,386 @@
+/**
+ * Dev only: the live foam's motion on made-up waves of three powers, side by side, with plain round dots
+ * (`foam-live-sheet.html`). A script drives it: `foamSheet.run(steps)`, `foamSheet.draw(view)`, `foamSheet.measure(...)`.
+ * `?play` lets it run by itself. Other switches: `waves=weak,middle,strong`, `width` (m of crest), `view`, `paint`.
+ */
+import {
+  BufferAttribute, BufferGeometry, Color, DoubleSide, GLSL3, Mesh, PerspectiveCamera, Points, RawShaderMaterial, Scene, Sphere, Vector3, WebGLRenderer, type WebGLRenderTarget,
+} from 'three';
+import { FOAM_PACKED, foamPilePars, foamWaterPars } from '../scene/foamLive/foamFill';
+import { FoamMotion, type FoamFilling, type FoamForces } from '../scene/foamLive/foamMotion';
+import { FOAM_LIVE_HEIGHT, FOAM_LIVE_PLACES, FOAM_LIVE_WIDTH, FOAM_STEP, foamPasses, foamPiecePars } from '../scene/foamLive/foamState';
+import { FOAM_WAVES, FoamWave, FoamWaveFront } from './foamLiveWave';
+
+const query = new URLSearchParams(location.search);
+const HEAD = 'precision highp float;\nprecision highp int;\nprecision highp sampler2D;\n';
+
+/** `cut`: only the pieces within so many metres of the middle. */
+interface View { name: string; eye: [number, number, number]; to: [number, number, number]; fov: number; cut: number }
+const VIEWS: Record<string, View> = {
+  side: { name: 'side', eye: [14, 1.7, 0.8], to: [0, 0.6, 0.8], fov: 26, cut: 99 },
+  cut: { name: 'cut', eye: [14, 1.7, 0.8], to: [0, 0.6, 0.8], fov: 26, cut: 0.2 },
+  slant: { name: 'slant', eye: [8.5, 3.4, 10.5], to: [0, 0.3, 0.8], fov: 34, cut: 99 },
+  ahead: { name: 'ahead', eye: [1.2, 1.9, 11], to: [0, 0.4, 0.8], fov: 34, cut: 99 },
+};
+
+const NOTHING = new Float32Array(8);
+
+class Lane {
+  readonly wave: FoamWave;
+  readonly front: FoamWaveFront;
+  readonly motion: FoamMotion;
+  readonly scene = new Scene();
+  readonly dots: RawShaderMaterial;
+  private readonly sheet: BufferGeometry;
+  private readonly cloud: BufferGeometry;
+  steps = 0;
+
+  /** `name`: a wave of FOAM_WAVES, and `:0.15` behind it for another slope than 0.3. */
+  constructor(readonly name: string, width: number) {
+    const [wave, slope] = name.split(':');
+    this.wave = new FoamWave(FOAM_WAVES[wave]);
+    this.front = new FoamWaveFront(this.wave, width, Number(slope ?? 0.3));
+    this.motion = new FoamMotion(this.wave.uniforms, this.front.uniforms);
+    this.cloud = new BufferGeometry();
+    this.cloud.setDrawRange(0, 0);
+    this.cloud.boundingSphere = new Sphere();
+    this.dots = new RawShaderMaterial({
+      glslVersion: GLSL3,
+      uniforms: { ...this.motion.state.uniforms, ...this.motion.pile.uniforms, ...this.motion.pile.waterUniforms, view: { value: null }, lens: { value: null }, high: { value: 600 }, pace: { value: this.wave.pace }, crest: { value: 0 }, cut: { value: 99 }, paint: { value: 0 } },
+      vertexShader: `${HEAD}${foamPiecePars}
+uniform sampler2D foamPlace;
+uniform sampler2D foamMove;
+uniform mat4 view, lens;
+uniform float high, pace, crest, cut;
+out vec3 at;
+out vec3 mid;
+flat out vec4 move_;
+flat out float part;
+flat out float deep;
+void main() {
+  ivec2 slot = ivec2( gl_VertexID % ${FOAM_LIVE_WIDTH}, gl_VertexID / ${FOAM_LIVE_WIDTH} );
+  vec4 place = texelFetch( foamPlace, slot, 0 );
+  move_ = texelFetch( foamMove, slot, 0 );
+  gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 );
+  gl_PointSize = 1.0;
+  mid = place.xyz;
+  part = place.w / foamLife( move_ );
+  if ( place.w < 0.0 || abs( place.x ) > cut ) return;
+  vec4 seen = view * vec4( place.xyz - vec3( 0.0, 0.0, crest ), 1.0 );
+  float r = foamRadius( move_ ) * ( part > 0.8 ? ( 1.0 - part ) * 5.0 : 1.0 ) * min( 1.0, 0.3 + place.w * 8.0 );
+  deep = seen.z;
+  gl_Position = lens * seen;
+  gl_PointSize = max( 1.0, lens[1][1] * high * r / - seen.z );
+}`,
+      fragmentShader: `${HEAD}${foamPiecePars}${foamWaterPars}${foamPilePars}
+in vec3 mid;
+flat in vec4 move_;
+flat in float part;
+uniform mat4 view;
+uniform float pace;
+uniform int paint;
+out vec4 colour;
+void main() {
+  vec2 p = gl_PointCoord * 2.0 - 1.0;
+  float d = dot( p, p );
+  if ( d > 1.0 ) discard;
+  vec3 n = transpose( mat3( view ) ) * vec3( p.x, - p.y, sqrt( 1.0 - d ) );
+  vec3 sun = normalize( vec3( 0.75, 0.6, - 0.15 ) );
+  // Mostly the pile's own light (the advisor's): the slope of its top, how deep this point lies under it, and the foam toward the sun.
+  vec2 slope;
+  float over = mid.y + n.y * 0.05 - foamWaterAt( mid.xz, slope ).x;
+#define TOP( q ) dot( foamPileAt( mid.xz + ( q ) ), vec4( 1.0 ) )
+  vec4 pileHere = foamPileAt( mid.xz );
+  float layer = foamLayerAt( mid.xz );
+  float under = dot( pileHere, vec4( 1.0 ) ) - foamPileUnder( pileHere, layer, over );
+  vec2 leans = vec2( TOP( vec2( 0.15, 0.0 ) ) - TOP( vec2( - 0.15, 0.0 ) ), TOP( vec2( 0.0, 0.15 ) ) - TOP( vec2( 0.0, - 0.15 ) ) ) / 0.3 + slope;
+  vec3 pile = normalize( vec3( - leans.x, 1.0, - leans.y ) + 0.5 * n );
+  float shade = 0.0;
+  for ( int i = 1; i <= 3; i ++ ) {
+    vec3 q = mid + sun * 0.16 * float( i * i );
+    vec4 there = foamPileAt( q.xz );
+    vec2 lean;
+    shade += clamp( ( dot( there, vec4( 1.0 ) ) - ( q.y - foamWaterAt( q.xz, lean ).x ) ) / 0.15, 0.0, 1.0 );
+  }
+  float sky = exp( - under / 0.2 );
+  float light = 0.08 + sky * ( 0.3 + 0.2 * pile.y ) + 0.8 * exp( - 0.9 * shade ) * max( 0.0, dot( pile, sun ) );
+  vec3 c = vec3( 0.95, 0.98, 1.0 );
+  if ( paint == 1 ) {
+    // Against the pace: red runs ahead of the wave, blue stays behind it.
+    float s = ( move_.z - pace ) / pace;
+    c = s > 0.0 ? mix( vec3( 1.0 ), vec3( 1.0, 0.12, 0.05 ), min( 1.0, s * 2.0 ) ) : mix( vec3( 1.0 ), vec3( 0.05, 0.25, 1.0 ), min( 1.0, - s * 1.4 ) );
+  } else if ( paint == 2 ) c = mix( vec3( 1.0, 0.95, 0.5 ), vec3( 0.35, 0.05, 0.5 ), clamp( part, 0.0, 1.0 ) );
+  colour = vec4( pow( c * light, vec3( 1.0 / 2.2 ) ), 1.0 );
+}`,
+    });
+    const dots = new Points(this.cloud, this.dots);
+    dots.frustumCulled = false;
+    this.scene.add(dots);
+    this.sheet = new BufferGeometry();
+    const { nz } = this.wave;
+    this.sheet.setAttribute('position', new BufferAttribute(new Float32Array(nz * 2 * 3), 3));
+    const index: number[] = [];
+    for (let j = 0; j + 1 < nz; j += 1) index.push(2 * j, 2 * j + 1, 2 * j + 2, 2 * j + 2, 2 * j + 1, 2 * j + 3);
+    this.sheet.setIndex(index);
+    this.sheet.boundingSphere = new Sphere();
+    const water = new Mesh(this.sheet, new RawShaderMaterial({
+      glslVersion: GLSL3, side: DoubleSide, uniforms: { view: this.dots.uniforms.view, lens: this.dots.uniforms.lens, crest: this.dots.uniforms.crest },
+      vertexShader: `${HEAD}in vec3 position; uniform mat4 view, lens; uniform float crest; out vec3 at;
+void main() { at = position; gl_Position = lens * view * vec4( position - vec3( 0.0, 0.0, crest ), 1.0 ); }`,
+      fragmentShader: `${HEAD}in vec3 at; out vec4 colour;
+void main() { vec3 n = normalize( cross( dFdx( at ), dFdy( at ) ) ); vec2 line = abs( fract( at.xz + 0.5 ) - 0.5 ) / fwidth( at.xz );
+  colour = vec4( pow( vec3( 0.03, 0.13, 0.19 ) * ( 0.7 + 0.5 * abs( n.y ) ) + 0.03 * ( 1.0 - min( 1.0, min( line.x, line.y ) ) ), vec3( 1.0 / 2.2 ) ), 1.0 ); }`,
+    }));
+    water.frustumCulled = false;
+    this.scene.add(water);
+  }
+
+  step(): void {
+    this.steps += 1;
+    this.wave.at(this.steps * FOAM_STEP);
+    this.front.update(this.wave.time);
+    this.motion.step(renderer, this.wave.time, NOTHING, 0, { x: 5, y: 3, z: this.wave.crest + 8 }, { x: 0, z: this.wave.crest - 3 });
+  }
+
+  draw(view: View, x: number, width: number, height: number, paint: number, y = 0): void {
+    const camera = new PerspectiveCamera(view.fov, width / height, 0.1, 200);
+    camera.position.set(...view.eye);
+    camera.lookAt(new Vector3(...view.to));
+    camera.updateMatrixWorld();
+    const { uniforms } = this.dots;
+    uniforms.view.value = camera.matrixWorldInverse;
+    uniforms.lens.value = camera.projectionMatrix;
+    uniforms.high.value = height;
+    uniforms.crest.value = this.wave.crest;
+    uniforms.cut.value = view.cut;
+    uniforms.paint.value = paint;
+    this.cloud.setDrawRange(0, FOAM_LIVE_PLACES);
+    const { position } = this.sheet.attributes;
+    for (let j = 0; j < this.wave.nz; j += 1) {
+      const z = this.wave.uniforms.waterGrid.value.y + j;
+      const y = this.wave.surface[2 * j * this.wave.nx];
+      position.setXYZ(2 * j, -16, y, z);
+      position.setXYZ(2 * j + 1, view.cut < 9 ? 0 : 4.5, y, z);
+    }
+    position.needsUpdate = true;
+    renderer.setViewport(x, y, width, height);
+    renderer.setScissor(x, y, width, height);
+    renderer.clear();
+    renderer.render(this.scene, camera);
+  }
+
+  /** The pieces themselves: place, age, speed, kind and radius. */
+  read(): { place: Float32Array; move: Float32Array } {
+    const place = new Float32Array(FOAM_LIVE_PLACES * 4);
+    const move = new Float32Array(FOAM_LIVE_PLACES * 4);
+    renderer.readRenderTargetPixels(this.motion.state.present, 0, 0, FOAM_LIVE_WIDTH, FOAM_LIVE_HEIGHT, place, undefined, 0);
+    renderer.readRenderTargetPixels(this.motion.state.present, 0, 0, FOAM_LIVE_WIDTH, FOAM_LIVE_HEIGHT, move, undefined, 1);
+    return { place, move };
+  }
+}
+
+const renderer = new WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(1);
+renderer.setClearColor(new Color(0.32, 0.4, 0.46), 1);
+renderer.autoClear = false;
+document.body.appendChild(renderer.domElement);
+const names = (query.get('waves') ?? 'weak,middle,strong').split(',');
+const lanes = names.map((name) => new Lane(name, Number(query.get('width') ?? 8)));
+const size = { width: Number(query.get('w') ?? 1920), height: Number(query.get('h') ?? 560) };
+renderer.setSize(size.width, size.height);
+
+/** All lanes in one picture, `rows` rows of them. */
+function draw(name = 'side', paint = 0, rows = 1): void {
+  const columns = Math.ceil(lanes.length / rows);
+  const width = Math.floor(size.width / columns), height = Math.floor(size.height / rows);
+  renderer.setRenderTarget(null);
+  renderer.setScissorTest(true);
+  lanes.forEach((lane, i) => lane.draw(VIEWS[name], (i % columns) * width, width, height, paint, size.height - (Math.floor(i / columns) + 1) * height));
+  renderer.setScissorTest(false);
+}
+
+/** One moment under the other: `count` of them, `every` steps apart, each lane a column. */
+function strip(name = 'cut', paint = 1, count = 6, every = 9): void {
+  const width = Math.floor(size.width / lanes.length), height = Math.floor(size.height / count);
+  for (let row = 0; row < count; row += 1) {
+    for (let s = 0; s < every; s += 1) for (const lane of lanes) lane.step();
+    renderer.setRenderTarget(null);
+    renderer.setScissorTest(true);
+    lanes.forEach((lane, i) => lane.draw(VIEWS[name], i * width, width, height, paint, size.height - (row + 1) * height));
+    renderer.setScissorTest(false);
+  }
+}
+
+const median = (values: number[]) => values.length ? values.sort((a, b) => a - b)[values.length >> 1] : Number.NaN;
+
+/**
+ * Follow the pieces for `seconds` and say what the mass is like, in the frame that runs with the wave: how high and long,
+ * how fast its top runs, how long a piece takes for one turn, how uneven it is.
+ */
+function measure(seconds = 3, every = 3): Record<string, number | string>[] {
+  return lanes.map((lane) => {
+    const { wave } = lane;
+    const law = lane.front.asked, least = law.depth / 3;
+    // A turn: from its birth, forward over the front and back past the place against the crest where it began.
+    const began = new Float32Array(FOAM_LIVE_PLACES).fill(Number.NaN), clock = new Float32Array(FOAM_LIVE_PLACES), most = new Float32Array(FOAM_LIVE_PLACES);
+    const turns: number[] = [];
+    let seen = 0, once = 0;
+    const ages = new Float32Array(FOAM_LIVE_PLACES).fill(-1);
+    const sums = { alive: 0, height: [] as number[], tall: [] as number[], length: [] as number[], top: [] as number[], bottom: [] as number[], area: [] as number[], full: [] as number[], holes: 0, columns: 0, rough: [] as number[], middleZ: 0, middleY: 0, eddy: [] as number[] };
+    const samples = Math.round((seconds * 60) / every);
+    for (let s = 0; s < samples; s += 1) {
+      for (let k = 0; k < every; k += 1) lane.step();
+      const { place, move } = lane.read();
+      // Columns 25 cm wide along the way it runs and half a metre along the crest, over the middle 4 m: volume, top and speeds.
+      const NZ = 80, NX = 8, W = 0.25;
+      const volume = new Float64Array(NX * NZ), tops: number[][] = Array.from({ length: NX * NZ }, () => []);
+      let alive = 0;
+      const rows: [number, number, number, number, number, number, number, number][] = [];
+      for (let i = 0; i < FOAM_LIVE_PLACES; i += 1) {
+        if (place[4 * i + 3] < 0) continue;
+        alive += 1;
+        const x = place[4 * i], ahead = place[4 * i + 2] - wave.crest;
+        const over = place[4 * i + 1] - bilinear(wave, place[4 * i + 2]);
+        if (Math.abs(x) >= 2) continue;
+        const radius = (move[4 * i + 3] % 1) * 0.5;
+        const own = (4.18879 * radius ** 3) / FOAM_PACKED;
+        rows.push([i, ahead, over, place[4 * i + 1], move[4 * i + 2], own, move[4 * i], move[4 * i + 1]]);
+        const cz = Math.floor((ahead + 12) / W), cx = Math.floor((x + 2) / 0.5);
+        if (cz < 0 || cz >= NZ || cx < 0 || cx >= NX) continue;
+        volume[cz * NX + cx] += own;
+        tops[cz * NX + cx].push(over);
+      }
+      sums.alive += alive / samples;
+      // Loose foam's thickness in each column, m ; the mass is where it is a third of the mean thickness by the law and more.
+      const thick = Array.from(volume, (v) => v / (W * 0.5));
+      const top = tops.map((list) => list.length > 3 ? list.sort((a, b) => a - b)[Math.floor(list.length * 0.95)] : 0);
+      let area = 0, longest = 0, high: number[] = [];
+      const inMass = new Uint8Array(NX * NZ);
+      for (let cx = 0; cx < NX; cx += 1) {
+        // The mass: from its leading edge back to where it first thins out over half a metre.
+        let from = -1, to = -1, thin = 0;
+        for (let cz = NZ - 1; cz >= 0; cz -= 1) {
+          const t = thick[cz * NX + cx];
+          if (from < 0) { if (t > least) from = to = cz; continue; }
+          if (t > least) { to = cz; thin = 0; } else if ((thin += 1) >= 2) break;
+        }
+        if (from < 0) continue;
+        longest += (from - to + 1) * W / NX;
+        for (let cz = to; cz <= from; cz += 1) {
+          const n = cz * NX + cx;
+          area += thick[n] * W / NX;
+          inMass[n] = 1;
+          high.push(top[n]);
+          sums.columns += 1;
+          if (thick[n] < least) sums.holes += 1;
+        }
+      }
+      if (high.length) {
+        high = high.sort((a, b) => a - b);
+        sums.height.push(high[Math.floor(high.length * 0.5)]);
+        sums.tall.push(high[Math.floor(high.length * 0.95)]);
+        const mean = high.reduce((a, b) => a + b, 0) / high.length;
+        sums.rough.push(Math.sqrt(high.reduce((a, b) => a + (b - mean) ** 2, 0) / high.length) / mean);
+      }
+      sums.length.push(longest);
+      sums.area.push(area);
+      let mz = 0, my = 0, m = 0, up = 0, upM = 0, low = 0, lowM = 0, vx2 = 0, vy1 = 0, vy2 = 0;
+      for (const [, ahead, over, y, vz, own, vx, vy] of rows) {
+        const cz = Math.floor((ahead + 12) / W);
+        if (cz < 0 || cz >= NZ) continue;
+        let mine = false;
+        for (let cx = 0; cx < NX && !mine; cx += 1) mine = inMass[cz * NX + cx] === 1;
+        if (!mine) continue;
+        mz += own * ahead; my += own * y; m += own; vx2 += own * vx * vx; vy1 += own * vy; vy2 += own * vy * vy;
+        const h = sums.height[sums.height.length - 1] ?? 0.3;
+        if (over > 0.75 * h && over < 1.6 * h) { up += own * vz; upM += own; }
+        if (over < 0.2 * h) { low += own * vz; lowM += own; }
+      }
+      if (upM) sums.top.push(up / upM / wave.pace);
+      if (lowM) sums.bottom.push(low / lowM / wave.pace);
+      if (m) { sums.middleZ += mz / m / samples; sums.middleY += my / m / samples; sums.eddy.push(Math.sqrt((vx2 + vy2 - (vy1 * vy1) / m) / m / 2)); }
+      for (const [i, ahead, , , , own] of rows) {
+        const age = place[4 * i + 3];
+        if (age < ages[i]) { began[i] = most[i] = ahead; clock[i] = 0; if (s > 0) seen += own; }
+        ages[i] = age;
+        if (Number.isNaN(began[i])) continue;
+        clock[i] += every / 60;
+        most[i] = Math.max(most[i], ahead);
+        if (most[i] > began[i] + 0.15 && ahead < began[i]) { turns.push(clock[i]); once += own; began[i] = Number.NaN; }
+      }
+      for (let i = 0; i < FOAM_LIVE_PLACES; i += 1) if (place[4 * i + 3] < 0) ages[i] = 99;
+    }
+    const r = (v: number, d = 2) => Number(v.toFixed(d));
+    return {
+      wave: lane.name, kW: r(wave.power / 1000), pace: r(wave.pace), waveHeight: wave.shape.height, alive: Math.round(sums.alive),
+      lawMass: r(law.mass), lawLength: r(law.length),
+      height: r(median(sums.height)), tall: r(median(sums.tall)), length: r(median(sums.length)), area: r(median(sums.area)), top: r(median(sums.top)), bottom: r(median(sums.bottom)),
+turn: r(median(turns)), turned: r(once / Math.max(1e-9, seen)), eddy: r(median(sums.eddy)), lawEddy: r(law.eddy), made: r(seen / (((samples - 1) * every) / 60) / 4), lawMade: r(law.made), rough: r(median(sums.rough)), holes: r(sums.holes / Math.max(1, sums.columns)), middle: `${r(sums.middleZ)}, ${r(sums.middleY)}`,
+    };
+  });
+}
+
+function bilinear(wave: FoamWave, z: number): number {
+  const g = Math.min(wave.nz - 1.001, Math.max(0, z - wave.uniforms.waterGrid.value.y));
+  const j = Math.floor(g), t = g - j;
+  return wave.surface[2 * j * wave.nx] * (1 - t) + wave.surface[2 * (j + 1) * wave.nx] * t;
+}
+
+/** Wait until the card has done all it was given. */
+function settle(): void {
+  const gl = renderer.getContext() as WebGL2RenderingContext;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+}
+
+/** The time of each pass on the card, ms: many of the same in a row, against the clock. */
+function time(lane = lanes[0], many = 300): Record<string, number> {
+  const { motion } = lane;
+  const { passes, targets } = motion.parts;
+  const clock = (run: () => void) => {
+    settle();
+    const from = performance.now();
+    run();
+    const asked = performance.now() - from;
+    settle();
+    return [(performance.now() - from) / many, asked / many];
+  };
+  const out: Record<string, number> = {};
+  const points: Record<string, number> = { count: 2 * FOAM_LIVE_PLACES, map: 24 * lane.front.rows };
+  for (const [name, pass] of Object.entries(passes)) {
+    const how = { points: points[name], clear: name in points };
+    out[name] = clock(() => foamPasses(renderer, () => { for (let i = 0; i < many; i += 1) pass.draw(renderer, targets[name] as WebGLRenderTarget, how); }))[0];
+  }
+  const eye = { x: 5, y: 3, z: lane.wave.crest + 8 };
+  [out.whole, out.askedOnProcessor] = clock(() => { for (let i = 0; i < many; i += 1) motion.step(renderer, lane.wave.time, NOTHING, 0, eye, { x: 0, z: lane.wave.crest - 3 }); });
+  for (const name of Object.keys(out)) out[name] = Number(out[name].toFixed(3));
+  return out;
+}
+
+const sheet = {
+  lanes, renderer, draw, strip, measure, time,
+  run(steps: number): void { for (let s = 0; s < steps; s += 1) for (const lane of lanes) lane.step(); },
+  /** Change numbers of the forces and the births, of one lane or of all. */
+  set(change: Partial<FoamForces> & Partial<FoamFilling> & { push?: number; hold?: number }, only?: number): void {
+    lanes.forEach((lane, i) => {
+      if (only !== undefined && only !== i) return;
+      for (const [name, value] of Object.entries(change)) {
+        if (name === 'push') lane.motion.pile.stiff.x = value as number;
+        else if (name === 'hold') lane.motion.pile.stiff.y = value as number;
+        else Object.assign(name in lane.motion.forces ? lane.motion.forces : lane.motion.filling, { [name]: value });
+      }
+    });
+  },
+  picture(quality = 0.92): string { return renderer.domElement.toDataURL('image/jpeg', quality); },
+};
+declare global { interface Window { foamSheet: typeof sheet } }
+window.foamSheet = sheet;
+if (query.has('play')) {
+  const paint = Number(query.get('paint') ?? 0);
+  const frame = () => {
+    sheet.run(1);
+    draw(query.get('view') ?? 'slant', paint);
+    if (lanes[0].wave.time < 20) requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
