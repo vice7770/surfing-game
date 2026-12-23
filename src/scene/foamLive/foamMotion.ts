@@ -123,7 +123,7 @@ export const FOAM_FORCES: FoamForces = { lift: 1 / 0.45, get slope() { return FO
 export const FOAM_FILLING: FoamFilling = { fillTime: 0.25, forward: [1.05, 1.3], up: [0.02, 0.1], thrownUp: [0.12, 0.4], thrown: 0.7, alone: 0.2, gusts: 0.32, humpWide: 0.8, humpLife: 1.6, humpSmall: 0.8, surges: 0.2, amount: 0.78, lumps: 1.2, runsOff: 2, fingers: 1.3, spray: 0.1, sprayOut: [1.35, 0.5], least: 0.035, leastFar: 0.0039, skin: 2.2, open: [0.03, 0.09], hides: [0.07, 0.2], breaks: 0.2, largest: 0.7, most: 0.24 };
 
 /** From here on, m from the middle of the grid, the pieces without a past take over, over 20 m; the grid ends at 124. */
-const FAR_FROM = 100;
+export const FOAM_FAR_FROM = 100;
 /** The part of a front that is looked at for births, in lengths of the mass from the crest, and the share of its area the law's lens fills. */
 const FROM = -0.18;
 const UNTO = 1.25;
@@ -378,7 +378,7 @@ void far( ivec2 slot ) {
   vec4 lies = foamFaceAt( row, r * long_, mass.y );
   float thick = mass.z * mass.y / max( 0.1, long_ ) * lies.y;
   vec2 xz = crest.xy + crest.zw * lies.x + vec2( crest.w, - crest.z ) * clamp( ( x - crest.x ) / crest.w, - 2.0, 2.0 );
-  float shown = smoothstep( ${FAR_FROM}.0, ${FAR_FROM + 20}.0, foamAway( xz ) ) * smoothstep( 0.02, 0.15, mass.x );
+  float shown = smoothstep( ${FOAM_FAR_FROM}.0, ${FOAM_FAR_FROM + 20}.0, foamAway( xz ) ) * smoothstep( 0.02, 0.15, mass.x );
   float size = mix( 0.3, 0.6, a.z ) * shown;
   if ( size < 0.05 ) return;
   vec2 slope;
@@ -421,7 +421,7 @@ void fill( ivec2 slot ) {
   vec4 pile = foamPileAt( xz );
   float have = dot( pile, vec4( 1.0 ) );
   // Towards the end of the grid the pieces without a past take over.
-  float lacks = ( 1.0 - smoothstep( ${FAR_FROM}.0, ${FAR_FROM + 20}.0, foamAway( xz ) ) ) * foamWish( xz, crest.zw, r, thick, high, lump, foamHumps( xz, crest.zw, r, humpWide * high, thick, long_, wave.y ).x, foamSmear( foamPileFrom[ level ].z, long_ * lies_.z ) ) - have;
+  float lacks = ( 1.0 - smoothstep( ${FOAM_FAR_FROM}.0, ${FOAM_FAR_FROM + 20}.0, foamAway( xz ) ) ) * foamWish( xz, crest.zw, r, thick, high, lump, foamHumps( xz, crest.zw, r, humpWide * high, thick, long_, wave.y ).x, foamSmear( foamPileFrom[ level ].z, long_ * lies_.z ) ) - have;
   if ( lacks <= 0.0 ) return;
 
   vec2 slope;
@@ -700,7 +700,7 @@ export class FoamMotion {
     const grain = (distance: number) => { const far = distance * wide; const t = Math.min(1, Math.max(0, (far - 12) / 28)); return Math.max(least, leastFar * far * (1 + 0.5 * t * t * (3 - 2 * t))); };
     pickFronts(fronts ?? [], fronts ? this.front.foamFrontRows.value : 0, eye, grain, this.picks.image.data as Float32Array, (this.steps * 0.6180339887) % 1);
     this.picks.needsUpdate = true;
-    pickFar(fronts ?? [], fronts ? this.front.foamFrontRows.value : 0, middle, FAR_FROM - 4, this.far.image.data as Float32Array);
+    pickFar(fronts ?? [], fronts ? this.front.foamFrontRows.value : 0, middle, FOAM_FAR_FROM - 4, this.far.image.data as Float32Array);
     this.far.needsUpdate = true;
     foamPasses(renderer, () => {
       if (fresh !== 'same') this.pile.takeWater(renderer, this.steps === 0 ? 0 : fresh);
