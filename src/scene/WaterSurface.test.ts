@@ -654,7 +654,7 @@ describe('the ride\'s deep water, solid and first', () => {
     writeBed: (out: Float32Array) => { for (let i = 0; i < out.length; i += 1) out[i] = -6 + 0.055 * Math.floor(i / tank.nx); },
     ...more,
   });
-  const solid = (water: WaterSurface) => water.mesh.children.find((child) => child.name === 'deep-water') as typeof water.mesh | undefined;
+  const solid = (water: WaterSurface) => [water.mesh, water.patch].map((mesh) => mesh.children.find((child) => child.name === 'deep-water') as typeof water.mesh | undefined);
   const drawn = (water: WaterSurface) => {
     const camera = new PerspectiveCamera();
     camera.position.set(0, 3, -60);
@@ -665,28 +665,31 @@ describe('the ride\'s deep water, solid and first', () => {
     water.mesh.onBeforeRender(undefined as never, undefined as never, camera, water.mesh.geometry, water.mesh.material, null as never);
   };
 
-  it('takes the deep rows out of the see-through mesh, each triangle once', () => {
+  it('takes the deep rows out of the see-through meshes, each triangle once', () => {
     const water = new WaterSurface(source());
     water.setLook('rich');
     water.update();
-    expect(solid(water)).toBeUndefined();
+    expect(solid(water)).toEqual([undefined, undefined]);
     water.setBeachShoreline('surf');
     drawn(water);
-    const mesh = water.mesh;
-    const deep = solid(water)!;
-    expect(deep.visible).toBe(true);
-    expect(deep.material.transparent).toBe(false);
-    expect(deep.renderOrder).toBeLessThan(0);
-    expect(deep.geometry.index).toBe(mesh.geometry.index);
-    expect(deep.geometry.drawRange.start).toBe(0);
-    expect(mesh.geometry.drawRange.start).toBe(deep.geometry.drawRange.count);
-    expect(mesh.geometry.drawRange.start).toBeLessThan(mesh.geometry.index!.count);
-    expect(water.patch.geometry.drawRange.start).toBe(0);
+    const [coarse, patch] = solid(water);
+    for (const [mesh, deep] of [[water.mesh, coarse!], [water.patch, patch!]] as const) {
+      expect(deep.visible).toBe(true);
+      expect(deep.material.transparent).toBe(false);
+      expect(deep.renderOrder).toBeLessThan(0);
+      expect(deep.geometry.index).toBe(mesh.geometry.index);
+      // Without normals three would compile it flat: another picture than the see-through water's.
+      expect(deep.geometry.getAttribute('normal')).toBeDefined();
+      expect(deep.geometry.drawRange.start).toBe(0);
+      expect(deep.geometry.drawRange.count).toBeGreaterThan(0);
+      expect(mesh.geometry.drawRange.start).toBe(deep.geometry.drawRange.count);
+      expect(mesh.geometry.drawRange.start).toBeLessThan(mesh.geometry.index!.count);
+    }
     // The first shallow row stays see-through: 0.4 m of water at row 101.
-    expect(deep.geometry.drawRange.count).toBe(6 * 40 * 101);
+    expect(coarse!.geometry.drawRange.count).toBe(6 * 40 * 101);
   });
 
-  it('leaves the wash out of the solid program, and keeps the see-through one', () => {
+  it('leaves the wash out of the solid program, and the patch\'s early ends, and keeps the see-through one', () => {
     const water = new WaterSurface(source());
     water.setLook('rich');
     water.setBeachShoreline('surf');
@@ -696,11 +699,12 @@ describe('the ride\'s deep water, solid and first', () => {
       material.onBeforeCompile(shader as never, undefined as never);
       return shader.fragmentShader;
     };
-    const coarse = solid(water);
+    const [coarse, patch] = solid(water);
     expect(compile(water.mesh.material)).toContain('float beachWash');
     expect(compile(coarse!.material)).not.toContain('float beachWash');
     expect(compile(coarse!.material)).toContain('waterPatchActive > 0.5');
-    expect(new Set([water.mesh.material, coarse!.material].map((m) => m.customProgramCacheKey())).size).toBe(2);
+    expect(compile(patch!.material)).not.toContain('discard;');
+    expect(new Set([water.mesh.material, coarse!.material, patch!.material].map((m) => m.customProgramCacheKey())).size).toBe(3);
     expect(compile(water.mesh.material)).toContain('float beachWash');
   });
 
@@ -711,13 +715,13 @@ describe('the ride\'s deep water, solid and first', () => {
     drawn(water);
     const back = () => {
       drawn(water);
-      expect(solid(water)!.visible).toBe(false);
-      expect(water.mesh.geometry.drawRange.start).toBe(0);
+      expect(solid(water).map((mesh) => mesh!.visible)).toEqual([false, false]);
+      expect([water.mesh.geometry.drawRange.start, water.patch.geometry.drawRange.start]).toEqual([0, 0]);
     };
     water.setBeachShoreline('walk');
     back();
     water.setBeachShoreline('surf');
-    expect(solid(water)!.visible).toBe(true);
+    expect(solid(water).map((mesh) => mesh!.visible)).toEqual([true, true]);
     water.materialUniforms.waterTubeCount.value = 1;
     water.setBeachShoreline(false);
     water.setBeachShoreline('surf');
