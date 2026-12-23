@@ -72,9 +72,10 @@ function faceGlow(clear: string): string {
       float glowEnter = waterLookGains.x * ${clear} * ( 1.0 - waterFresnel( dot( glowNgeo, waterV ) ) )
         * smoothstep( ${GLOW_FACE_SLOPE[0].toFixed(3)}, ${GLOW_FACE_SLOPE[1].toFixed(3)}, length( waterSurfaceSlope ) );
       vec3 glowR = refract( -waterV, glowNgeo, ${(1 / WATER_IOR).toFixed(6)} );
+      // Nothing is marched where the foam covers the glow whole: its share is 0 there, whatever the march finds.
       // The view's path in the crest, and the window where it leaves the back within the critical angle.
       float glowS = -1.0;
-      if ( glowR.y > -0.6 ) {
+      if ( glowEnter > 0.0 && glowR.y > -0.6 ) {
         vec3 glowExit;
         glowS = glowMarch( vWaterWorld, glowR, glowExit );
         if ( glowS > 0.0 ) {
@@ -94,7 +95,7 @@ function faceGlow(clear: string): string {
       // The sun's lobe: in through the back where a ray toward the sun leaves the crest, refracted there, scattered
       // toward the eye (−glowR) over the view's path in the crest (3 m where it never leaves).
       vec3 glowEntry;
-      float glowSunS = waterSunDirection.y > 0.0 ? glowMarch( vWaterWorld, waterSunDirection, glowEntry ) : -1.0;
+      float glowSunS = glowEnter > 0.0 && waterSunDirection.y > 0.0 ? glowMarch( vWaterWorld, waterSunDirection, glowEntry ) : -1.0;
       if ( glowSunS > 0.0 ) {
         vec3 glowSunBack = glowHeightNormal( glowEntry );
         float glowSunIn = dot( waterSunDirection, glowSunBack );
