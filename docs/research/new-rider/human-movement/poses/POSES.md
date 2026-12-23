@@ -59,6 +59,18 @@
 - Tall is never straight: knees 104 to 134 degrees.
 - A smooth fit blurs a start: take starts from TIMING.md, sizes and half-ways from here.
 
+## Hands
+
+`hands-<movement>-clip<n>.json`, `hands.jpg` (pale: the wrist is a guess; black mark: the palm's way). In each table the hand against its forearm: `twist` (0 thumb up, + palm down), `bend` (+ toward the palm), `side` (+ toward the thumb), and new `turns` for the forearm and hand bones, better than the movement's own.
+
+- **Seen:** where wrist and finger tips are, so the hand's direction in the picture. Forearm and hand are 11 to 12 degrees apart there in the middle, under 28 (front) and 35 (rear) in 9 of 10 (316 hands).
+- **Not seen: the twist.** Every twist from -80 to 80 fits the marks as well, in all but one of the 363 hands marked. In the first tables it is the solver's rule (thumb up), and the side turn too. Here it follows the palm, which I read by eye in 68 pictures (one reading, not blind), and is `sure` 1 only near those, 0 elsewhere, never 2.
+- **The bend** is half seen: 2 in 125 of 484 hands, 1 in 260. It is pulled toward 0, so a large one comes out too small. Between -13 and 7 in 8 of 10; the hand flat on the board (43 from 5.0 s) is bent 42 back.
+- With a straight arm the shoulder turns the palm as easily: the twist holds both.
+- **Made-up hands found again** (10 clips): bend half within 9 degrees, 9 in 10 within 21; twist near a palm read 17 and 49, elsewhere 22 and 58.
+- **The hand's lag can't be told.** 14 swings of 40 degrees or more: the hand's half-way time is 0.12 s before to 0.08 s after the forearm's, middle 0.02 s after, each about 0.07 s uncertain; pictures are 0.03 to 0.08 s apart. The hand turns with the forearm: no lag of 0.1 s or more is the rule.
+- **Fingers** (by eye): together and a little curled while the hand hangs, spread when it reaches or takes weight. Our figure's are always spread.
+
 ## Standing up (45): no pose
 
 The hips, front knee and rear foot are never in the picture. From the points (25 pictures): the rear hand stays down throughout, the front one at least to 16.6 s. The rear forearm goes from leaning 27 degrees back (15.50 s) to 6 forward (16.50 s): shoulders over the hands first. The front foot comes through from about 16.46 to 16.65 s, at the end of the push.
@@ -80,4 +92,4 @@ Clip 43 also follows the first two readers' curves (hips, trunk, head, front han
 
 ## Use
 
-`turns` are the bones against their parents (`Bone.quaternion`); `hips` is the hips bone in the board's levelled heading frame. Don't copy a part whose `sure` is 0. Take the body against the board, not the board's heading. `stickFigure` in `tools/pose-stick.ts` draws the clip's surfer for the film; `tools/pose-lead.mjs` and `tools/pose-timing.mjs` print the leads and times.
+`turns` are the bones against their parents (`Bone.quaternion`); `hips` is the hips bone in the board's levelled heading frame. Don't copy a part whose `sure` is 0. Hands: from the `hands-` tables. Take the body against the board, not the board's heading. `stickFigure` in `tools/pose-stick.ts` draws the clip's surfer for the film; `tools/pose-lead.mjs` and `tools/pose-timing.mjs` print the leads and times.
