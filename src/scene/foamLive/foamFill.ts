@@ -396,9 +396,9 @@ void main() {
  * The corners of the four sizes of cell round (x, z). Each stands on whole cells of the next larger size, so that the
  * grid never swims under the foam and four small cells always fill a large one.
  */
-export function pileCorners(x: number, z: number, into: Vector4[]): Vector4[] {
+export function pileCorners(x: number, z: number, into: Vector4[], smallest = FOAM_PILE_CELL): Vector4[] {
   for (let level = 0; level < FOAM_PILE_LEVELS; level += 1) {
-    const cell = FOAM_PILE_CELL * 2 ** level;
+    const cell = smallest * 2 ** level;
     const step = 2 * cell;
     const half = (FOAM_PILE_CELLS / 2) * cell;
     into[level].set(Math.round((x - half) / step) * step, Math.round((z - half) / step) * step, cell, 0);
@@ -431,6 +431,8 @@ export class FoamPile {
   readonly inner: Record<'foamRows' | 'foamPush' | 'foamGoing', IUniform<Texture>>;
   /** Push and hold, m2/s2, and the most they give, m/s2 (see `PUSH_FRAGMENT`). */
   readonly stiff = new Vector3(40, 3, 30);
+  /** The side of the smallest cell, m; the grid reaches 512 of them each way. */
+  cell = FOAM_PILE_CELL;
 
   constructor(state: FoamState, private readonly sea: FoamWaterUniforms, private readonly front: FoamFrontUniforms) {
     this.uniforms = { foamPile: { value: this.pile.textures[0] }, foamMap: { value: this.map.textures[0] }, foamHeap: { value: this.pile.textures[1] }, foamPileFrom: { value: this.from } };
@@ -476,7 +478,7 @@ export class FoamPile {
 
   /** Lay the grid round (x, z), draw the fronts into it and count the first `places` pieces. */
   count(renderer: WebGLRenderer, x: number, z: number, places = FOAM_LIVE_PLACES): void {
-    pileCorners(x, z, this.from);
+    pileCorners(x, z, this.from, this.cell);
     const { passes } = this;
     passes.map.draw(renderer, this.map, { points: 6 * FOAM_PILE_LEVELS * Math.min(FOAM_FRONT_ROWS, this.front.foamFrontRows.value), clear: true });
     passes.count.draw(renderer, this.rows, { points: 2 * places, clear: true });

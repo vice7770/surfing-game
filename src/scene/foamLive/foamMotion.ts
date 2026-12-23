@@ -1,15 +1,17 @@
 import { FloatType, Vector2, Vector4, type IUniform, type WebGLRenderer } from 'three';
 import { FOAM_PACKED, FOAM_PILE_CELLS, FOAM_PILE_LEVELS, FoamPile, foamPilePars, foamRowsPars, foamWaterPars, type FoamFrontUniforms, type FoamWaterUniforms } from './foamFill';
 import {
-  FOAM_LIVE_HEIGHT, FOAM_LIVE_WIDTH, FOAM_STEP, FOAM_THROWN_PLACES, FoamPass, FoamState, foamPasses, foamPiecePars, foamTarget,
+  FOAM_LIVE_HEIGHT, FOAM_LIVE_PLACES, FOAM_LIVE_WIDTH, FOAM_STEP, FOAM_THROWN_PLACES, FoamPass, FoamState, foamPasses, foamPiecePars, foamTarget,
 } from './foamState';
 
 /**
  * The forces on a piece of foam, and the births of the rolling mass (part 5: 3.2 and section 4 "Motion").
  *
  * **Forces.** Nothing here knows a path: a piece has its weight, the water that carries it and drags it, the air it flies
- * through, the push of what is too full, the pull of its neighbours, and eddies. A front lifts the pieces it runs under, they
- * slide down its face over the ones the water holds back, and that is the roll.
+ * through, the push of what is too full, the pull of the foam round it, and eddies. In the front that pull goes by how much
+ * foam lies under the piece: fast on top, slow at the bottom (`layered`). A piece that runs over the edge has nothing under it,
+ * falls to the bottom, is slow there, and the front runs over it: that is the roll. Without `layered` it rolls too, out of its weight and the water's
+ * drag alone, but weakly: 1.0 to 1.05 of the pace on top, where the laws want 1.1 to 1.2.
  *
  * **Births.** An empty place of the ring looks at one spot of the fronts each step, picked at random, and a piece is born
  * there with the chance that makes up, over `fillTime`, what the pile lacks there against what the wave asks for.
@@ -22,8 +24,15 @@ export interface FoamForces {
   /** Seconds in which the foam round a piece takes it along: the foam's own stiffness against shear. */
   pullTime: number;
   /**
-   * What drives an eddy over the law's speed, its size and its life over the law's (`foamFront`). The drive is twice the law's
-   * speed because weight and neighbours hold the pieces back: measured in the mass, they then run at the law's speed.
+   * How far that pull goes by the advisor's law of speed (LAWS.md, "Speed through the pile") and not by the mean of the
+   * neighbours, 0 to 1; and the law: the foam's speed over the pace at its bottom and on its top, by how much of it lies below.
+   */
+  layered: number;
+  bottom: number;
+  top: number;
+  /**
+   * What drives an eddy over the law's speed, its size and its life over the law's (`foamFront`). The drive is more than
+   * the law's speed because weight and neighbours hold the pieces back: measured in the mass, they then run at about the law's.
    */
   eddy: number;
   eddySize: number;
@@ -35,7 +44,7 @@ export interface FoamForces {
 export interface FoamFilling {
   /** Seconds in which what is missing is made up. */
   fillTime: number;
-  /** Forward and upward speed at birth over the pace, least and most; the few that are thrown go up at `thrownUp`. */
+  /** Forward and upward speed at birth over the pace, least and most; the share `thrown` goes up at `thrownUp`. */
   forward: [number, number];
   up: [number, number];
   thrownUp: [number, number];
@@ -51,8 +60,8 @@ export interface FoamFilling {
 }
 
 /** Foam is 0.45 water, so a sunk piece is lifted by 1 / 0.45 of its weight. */
-export const FOAM_FORCES: FoamForces = { lift: 1 / 0.45, waterTime: 0.2, pullTime: 0.16, eddy: 2, eddySize: 1.4, eddyLife: 2, spent: 2.5 };
-export const FOAM_FILLING: FoamFilling = { fillTime: 0.4, forward: [1.05, 1.3], up: [0.02, 0.1], thrownUp: [0.12, 0.4], thrown: 0.04, gusts: 1, least: 0.035, leastFar: 0.0039, largest: 1.3, most: 0.2 };
+export const FOAM_FORCES: FoamForces = { lift: 1 / 0.45, waterTime: 0.14, pullTime: 0.16, layered: 1, bottom: 0.6, top: 1.5, eddy: 2, eddySize: 1.4, eddyLife: 1.4, spent: 2.5 };
+export const FOAM_FILLING: FoamFilling = { fillTime: 0.4, forward: [1.05, 1.3], up: [0.02, 0.1], thrownUp: [0.12, 0.4], thrown: 0.7, gusts: 1, least: 0.035, leastFar: 0.0039, largest: 1.3, most: 0.2 };
 
 /** The part of a front that is looked at for births, in lengths of the mass from the crest, and the share of its area the law's lens fills. */
 const FROM = -0.18;
@@ -102,7 +111,7 @@ uniform int tick;
 uniform float time;
 uniform vec2 wind;
 uniform vec4 eye;
-uniform float lift, waterTime, pullTime, eddy, eddySize, eddyLife, spent;
+uniform float lift, waterTime, pullTime, layered, bottom, top, eddy, eddySize, eddyLife, spent;
 uniform float fillTime, thrown, gusts, least, leastFar, largest, most;
 uniform vec2 forward, up_, thrownUp;
 ${foamPiecePars}
@@ -171,13 +180,15 @@ void fill( ivec2 slot ) {
   vec2 slope;
   vec4 water = foamWaterAt( xz, slope );
   float far = distance( eye.xyz, vec3( xz.x, water.x, xz.y ) );
-  float small = max( least, leastFar * far );
+  // When the ring fills up, new pieces are larger and so fewer: the foam stays, only its grain gets coarser.
+  float empty = texelFetch( foamFree, ivec2( 0 ), 0 ).x;
+  float small = max( least, leastFar * far ) * mix( 2.5, 1.0, smoothstep( 0.02, 0.3, empty / ${FOAM_LIVE_PLACES - FOAM_THROWN_PLACES}.0 ) );
   float large = clamp( largest * mass.z, 1.5 * small, max( most, 1.5 * small ) );
   float p = 1.0 / ( small * small ), q = 1.0 / ( large * large );
   // The foam a piece stands for, on average, when every doubling of the size covers the same area.
   float each = ${(4.18879 / 8 / FOAM_PACKED).toFixed(5)} * ( large - small ) * 2.0 / ( p - q );
   float area = float( foamFrontRows ) * wave.x * ${(UNTO - FROM).toFixed(2)} * mass.y;
-  float chance = lacks / fillTime * step_ / each * area / max( 1.0, texelFetch( foamFree, ivec2( 0 ), 0 ).x );
+  float chance = lacks / fillTime * step_ / each * area / max( 1.0, empty );
   if ( a.w >= chance ) return;
 
   vec4 b = foamDice4( name, uint( tick ), 2u );
@@ -185,8 +196,7 @@ void fill( ivec2 slot ) {
   float size = 1.0 / sqrt( p - b.x * ( p - q ) );
   bool flies = b.y < thrown;
   // At the crest on top; lower down inside the pile, so that nothing pops up.
-  float top = 1.0 - smoothstep( 0.15, 0.45, r );
-  float lies = flies || b.z < top ? mix( 0.6, 1.0, b.w ) : 0.6 * b.w;
+  float lies = b.z < 1.0 - smoothstep( 0.15, 0.45, r ) ? mix( 0.6, 1.0, b.w ) : 0.6 * b.w;
   float kind = c.w < 0.07 ? 2.0 : size < 1.4 * small ? 1.0 : 0.0;
   float pace = wave.y;
   nextPlace = vec4( xz.x, water.x + have * lies + 0.2 * size, xz.y, 0.0 );
@@ -259,6 +269,12 @@ void main() {
     float size = max( 0.1, eddySize * going.w );
     whirl = drives * eddy * going.z * eddies( place.xyz, 0.8 * going.xy, size, eddyLife * going.w / max( 0.1, going.z ) );
   }
+  if ( drives * layered > 0.01 && close > 0.0 ) {
+    // The front keeps the foam sheared: what lies on top of it runs ahead of the wave, what lies under it is held back.
+    vec4 pile = textureLod( foamPile, ( foamPileTile( level ) + cell ) / ( 2.0 * ${FOAM_PILE_CELLS}.0 ), 0.0 );
+    float under = foamPileUnder( pile, foamLayerOf( map ), over ) / max( dot( pile, vec4( 1.0 ) ), 0.02 );
+    mean.xz = mix( mean.xz, going.xy * mix( bottom, top, under ), drives * layered );
+  }
   rates += close;
   pulls += close * ( mean + whirl );
   float airTime = kind < 0.5 ? 1.0 : kind < 1.5 ? 0.7 : kind < 2.5 ? 0.5 : kind < 3.5 ? 0.8 : 0.08;
@@ -278,14 +294,15 @@ void main() {
 }
 `;
 
-/** How many places of the mass's part of the ring are empty: sums of 32 x 32, then the sum of those. */
+/** How many places of the mass's part of the ring are empty: one in four looked at, others each step, in sums of 32 x 32, then the sum of those. */
 const FREE_FRAGMENT = /* glsl */ `
 uniform sampler2D foamPlace;
+uniform int tick;
 out vec4 free;
 void main() {
-  ivec2 corner = ivec2( gl_FragCoord.xy ) * 32 + ivec2( 0, ${FOAM_THROWN_PLACES / FOAM_LIVE_WIDTH} );
+  ivec2 corner = ivec2( gl_FragCoord.xy ) * 32 + ivec2( tick & 1, ${FOAM_THROWN_PLACES / FOAM_LIVE_WIDTH} + ( ( tick >> 1 ) & 1 ) );
   float n = 0.0;
-  for ( int j = 0; j < 32; j ++ ) for ( int i = 0; i < 32; i ++ ) if ( corner.y + j < ${FOAM_LIVE_HEIGHT} && texelFetch( foamPlace, corner + ivec2( i, j ), 0 ).w < 0.0 ) n += 1.0;
+  for ( int j = 0; j < 32; j += 2 ) for ( int i = 0; i < 32; i += 2 ) if ( corner.y + j < ${FOAM_LIVE_HEIGHT} && texelFetch( foamPlace, corner + ivec2( i, j ), 0 ).w < 0.0 ) n += 4.0;
   free = vec4( n );
 }
 `;
@@ -323,7 +340,7 @@ export class FoamMotion {
     };
     for (const name of [...Object.keys(this.forces), 'fillTime', 'thrown', 'gusts', 'least', 'leastFar', 'largest', 'most']) uniforms[name] = { value: 0 };
     this.pass = new FoamPass(uniforms, MOTION_FRAGMENT);
-    this.freePass = new FoamPass({ foamPlace: this.state.uniforms.foamPlace }, FREE_FRAGMENT);
+    this.freePass = new FoamPass({ foamPlace: this.state.uniforms.foamPlace, tick: uniforms.tick }, FREE_FRAGMENT);
     this.freeSumPass = new FoamPass({ parts: { value: this.freeParts.texture } }, FREE_SUM_FRAGMENT);
   }
 

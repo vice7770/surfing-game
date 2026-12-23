@@ -3,20 +3,23 @@
  * pieces' motion can be looked at and measured without the game's sea.
  *
  * The wave is a bore that runs toward +z at a steady pace: still water of depth `depth` ahead, `height` more at the crest.
- * Its pace and the power it loses follow from those two (momentum and mass across a jump), so nothing is picked by hand but
- * the two of them. It is written into the same 1 m grid the game's sea has.
+ * Its pace and the power it loses follow from those two (momentum and mass across a jump). A wave that only partly breaks
+ * loses less than a jump of its height: then its power is given. It is written into the same 1 m grid the game's sea has.
  */
 import { DataTexture, FloatType, NearestFilter, RGBAFormat, RGFormat, Vector2, Vector4, type IUniform, type Texture } from 'three';
 
 const G = 9.81;
 const WATER = 1025;
 
-export interface FoamWaveShape { depth: number; height: number; /** Front's length over its height. */ lean?: number }
+export interface FoamWaveShape { depth: number; height: number; /** Front's length over its height. */ lean?: number; /** What it loses, W a metre, when it is not a whole jump. */ power?: number }
 
-/** Bores that lose 0.7, 2.8, 10 and 20 kW a metre of crest. */
+/**
+ * Waves that lose 0.7, 2.65, 10 and 20 kW a metre of crest. The first and the last two are whole jumps, foam to the limit of
+ * 0.35 of the height squared. `middle` is the Canyon's usual wave (docs/research/foam-engine/LAWS.md): 1.2 m high and only partly broken.
+ */
 export const FOAM_WAVES: Record<string, FoamWaveShape> = {
   weak: { depth: 0.8, height: 0.445 },
-  middle: { depth: 1.0, height: 0.736 },
+  middle: { depth: 1.6, height: 1.2, power: 2650 },
   strong: { depth: 1.5, height: 1.212 },
   heavy: { depth: 2.0, height: 1.6 },
 };
@@ -37,7 +40,7 @@ export class FoamWave {
     const { depth, height, lean = 3.5 } = shape;
     const behind = depth + height;
     this.pace = Math.sqrt((G * behind * (depth + behind)) / (2 * depth));
-    this.power = (WATER * G * this.pace * height ** 3) / (4 * behind);
+    this.power = shape.power ?? (WATER * G * this.pace * height ** 3) / (4 * behind);
     this.front = lean * height;
     this.nz = Math.ceil(seconds * this.pace) + 60;
     this.surface = new Float32Array(this.nx * this.nz * 2);

@@ -22,6 +22,8 @@ const VIEWS: Record<string, View> = {
   slant: { name: 'slant', eye: [8.5, 3.4, 10.5], to: [0, 0.3, 0.8], fov: 34, cut: 99 },
   strip: { name: 'strip', eye: [14, 1.9, 0.9], to: [0, 1.0, 0.9], fov: 11.5, cut: 0.2 },
   sidestrip: { name: 'sidestrip', eye: [14, 2.2, 0.9], to: [0, 0.9, 0.9], fov: 11.5, cut: 99 },
+  film: { name: 'film', eye: [9.5, 3.6, 11.5], to: [0, 0.35, 0.6], fov: 30, cut: 99 },
+  near: { name: 'near', eye: [3.2, 1.9, 6.2], to: [0, 0.45, 0.9], fov: 38, cut: 99 },
   ahead: { name: 'ahead', eye: [1.2, 1.9, 11], to: [0, 0.4, 0.8], fov: 34, cut: 99 },
 };
 
@@ -162,11 +164,12 @@ void main() { vec3 n = normalize( cross( dFdx( at ), dFdy( at ) ) ); vec2 line =
       const z = this.wave.uniforms.waterGrid.value.y + j;
       const y = this.wave.surface[2 * j * this.wave.nx];
       position.setXYZ(2 * j, -16, y, z);
-      position.setXYZ(2 * j + 1, view.cut < 9 ? 0 : 4.5, y, z);
+      position.setXYZ(2 * j + 1, view.cut < 9 ? 0 : this.front.width / 2 + 1.5, y, z);
     }
     position.needsUpdate = true;
     renderer.setViewport(x, y, width, height);
     renderer.setScissor(x, y, width, height);
+    renderer.setClearColor(SKY, 1);
     renderer.clear();
     renderer.render(this.scene, camera);
   }
@@ -183,7 +186,7 @@ void main() { vec3 n = normalize( cross( dFdx( at ), dFdy( at ) ) ); vec2 line =
 
 const renderer = new WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(1);
-renderer.setClearColor(new Color(0.32, 0.4, 0.46), 1);
+const SKY = new Color(0.32, 0.4, 0.46);
 renderer.autoClear = false;
 document.body.appendChild(renderer.domElement);
 const names = (query.get('waves') ?? 'weak,middle,strong').split(',');
@@ -228,7 +231,7 @@ function measure(seconds = 3, every = 3): Record<string, number | string>[] {
     const turns: number[] = [];
     let seen = 0, once = 0;
     const ages = new Float32Array(FOAM_LIVE_PLACES).fill(-1);
-    const sums = { alive: 0, height: [] as number[], tall: [] as number[], length: [] as number[], top: [] as number[], bottom: [] as number[], area: [] as number[], full: [] as number[], holes: 0, columns: 0, rough: [] as number[], middleZ: 0, middleY: 0, eddy: [] as number[] };
+    const sums = { alive: 0, height: [] as number[], tall: [] as number[], length: [] as number[], top: [] as number[], bottom: [] as number[], area: [] as number[], full: [] as number[], holes: 0, columns: 0, rough: [] as number[], middleZ: 0, middleY: 0, eddy: [] as number[], edge: [] as number[], relief: [] as number[], crown: [] as number[] };
     const samples = Math.round((seconds * 60) / every);
     for (let s = 0; s < samples; s += 1) {
       for (let k = 0; k < every; k += 1) lane.step();
@@ -237,15 +240,19 @@ function measure(seconds = 3, every = 3): Record<string, number | string>[] {
       const NZ = 80, NX = 8, W = 0.25;
       const volume = new Float64Array(NX * NZ), tops: number[][] = Array.from({ length: NX * NZ }, () => []);
       let alive = 0;
+      // The same in columns of 25 cm both ways over 8 m, for how ragged the edge and the top are.
+      const FX = 32, fine = new Float64Array(FX * NZ);
       const rows: [number, number, number, number, number, number, number, number][] = [];
       for (let i = 0; i < FOAM_LIVE_PLACES; i += 1) {
         if (place[4 * i + 3] < 0) continue;
         alive += 1;
         const x = place[4 * i], ahead = place[4 * i + 2] - wave.crest;
         const over = place[4 * i + 1] - bilinear(wave, place[4 * i + 2]);
-        if (Math.abs(x) >= 2) continue;
         const radius = (move[4 * i + 3] % 1) * 0.5;
         const own = (4.18879 * radius ** 3) / FOAM_PACKED;
+        const fz = Math.floor((ahead + 12) / W), fx = Math.floor((x + 4) / W);
+        if (fz >= 0 && fz < NZ && fx >= 0 && fx < FX) fine[fz * FX + fx] += own / (W * W);
+        if (Math.abs(x) >= 2) continue;
         rows.push([i, ahead, over, place[4 * i + 1], move[4 * i + 2], own, move[4 * i], move[4 * i + 1]]);
         const cz = Math.floor((ahead + 12) / W), cx = Math.floor((x + 2) / 0.5);
         if (cz < 0 || cz >= NZ || cx < 0 || cx >= NX) continue;
@@ -253,6 +260,27 @@ function measure(seconds = 3, every = 3): Record<string, number | string>[] {
         tops[cz * NX + cx].push(over);
       }
       sums.alive += alive / samples;
+      const spread = (list: number[]) => { const mean = list.reduce((a, b) => a + b, 0) / list.length; return [Math.sqrt(list.reduce((a, b) => a + (b - mean) ** 2, 0) / list.length), mean]; };
+      const edges: number[] = [], mids: number[] = [];
+      // The top of the foam over the flat water ahead, against the wave's height: in each half metre of crest the height a hundredth of its foam lies above.
+      const slices: [number, number][][] = Array.from({ length: NX }, () => []);
+      for (const [i, , , y, , own] of rows) slices[Math.floor((place[4 * i] + 2) / 0.5)].push([y, own]);
+      sums.crown.push(slices.reduce((sum, slice) => {
+        slice.sort((a, b) => b[0] - a[0]);
+        let above = 0;
+        const part = slice.reduce((a, [, own]) => a + own, 0) / 100;
+        return sum + (slice.find(([, own]) => (above += own) > part)?.[0] ?? 0) / NX;
+      }, 0) / wave.shape.height);
+      for (let fx = 0; fx < FX; fx += 1) {
+        for (let fz = NZ - 1; fz >= 0; fz -= 1) if (fine[fz * FX + fx] > least) { edges.push(fz * W); break; }
+        // The foam over the first half of the law's length, crest to face.
+        let sum = 0, count = 0;
+        for (let fz = Math.floor(12 / W); fz < (12 + 0.5 * law.length) / W; fz += 1) { sum += fine[fz * FX + fx]; count += 1; }
+        mids.push(sum / count);
+      }
+      sums.edge.push(spread(edges)[0] / law.length);
+      const [uneven, usual] = spread(mids);
+      sums.relief.push(uneven / usual);
       // Loose foam's thickness in each column, m ; the mass is where it is a third of the mean thickness by the law and more.
       const thick = Array.from(volume, (v) => v / (W * 0.5));
       const top = tops.map((list) => list.length > 3 ? list.sort((a, b) => a - b)[Math.floor(list.length * 0.95)] : 0);
@@ -287,16 +315,19 @@ function measure(seconds = 3, every = 3): Record<string, number | string>[] {
       sums.length.push(longest);
       sums.area.push(area);
       let mz = 0, my = 0, m = 0, up = 0, upM = 0, low = 0, lowM = 0, vx2 = 0, vy1 = 0, vy2 = 0;
-      for (const [, ahead, over, y, vz, own, vx, vy] of rows) {
+      for (const [i, ahead, over, y, vz, own, vx, vy] of rows) {
+        const x = place[4 * i];
         const cz = Math.floor((ahead + 12) / W);
         if (cz < 0 || cz >= NZ) continue;
         let mine = false;
         for (let cx = 0; cx < NX && !mine; cx += 1) mine = inMass[cz * NX + cx] === 1;
         if (!mine) continue;
         mz += own * ahead; my += own * y; m += own; vx2 += own * vx * vx; vy1 += own * vy; vy2 += own * vy * vy;
-        const h = sums.height[sums.height.length - 1] ?? 0.3;
-        if (over > 0.75 * h && over < 1.6 * h) { up += own * vz; upM += own; }
-        if (over < 0.2 * h) { low += own * vz; lowM += own; }
+        // The advisor's own measure: ahead of the crest, over the first 0.8 of the length, by the height in the foam of its own column.
+        const h = fine[cz * FX + Math.floor((x + 4) / W)];
+        if (ahead < 0 || ahead > 0.8 * law.length || h < 0.05) continue;
+        if (over > 0.75 * h && over < 1.3 * h) { up += vz; upM += 1; }
+        if (over < 0.2 * h) { low += vz; lowM += 1; }
       }
       if (upM) sums.top.push(up / upM / wave.pace);
       if (lowM) sums.bottom.push(low / lowM / wave.pace);
@@ -317,7 +348,7 @@ function measure(seconds = 3, every = 3): Record<string, number | string>[] {
       wave: lane.name, kW: r(wave.power / 1000), pace: r(wave.pace), waveHeight: wave.shape.height, alive: Math.round(sums.alive),
       lawMass: r(law.mass), lawLength: r(law.length),
       height: r(median(sums.height)), tall: r(median(sums.tall)), length: r(median(sums.length)), area: r(median(sums.area)), top: r(median(sums.top)), bottom: r(median(sums.bottom)),
-turn: r(median(turns)), turned: r(once / Math.max(1e-9, seen)), eddy: r(median(sums.eddy)), lawEddy: r(law.eddy), made: r(seen / (((samples - 1) * every) / 60) / 4), lawMade: r(law.made), rough: r(median(sums.rough)), holes: r(sums.holes / Math.max(1, sums.columns)), middle: `${r(sums.middleZ)}, ${r(sums.middleY)}`,
+turn: r(median(turns)), turned: r(once / Math.max(1e-9, seen)), eddy: r(median(sums.eddy)), lawEddy: r(law.eddy), made: r(seen / (((samples - 1) * every) / 60) / 4), lawMade: r(law.made), rough: r(median(sums.rough)), crown: r(median(sums.crown)), edge: r(median(sums.edge)), relief: r(median(sums.relief)), holes: r(sums.holes / Math.max(1, sums.columns)), middle: `${r(sums.middleZ)}, ${r(sums.middleY)}`,
     };
   });
 }
@@ -375,17 +406,36 @@ const sheet = {
   lanes, renderer, draw, strip, measure, time,
   run(steps: number): void { for (let s = 0; s < steps; s += 1) for (const lane of lanes) lane.step(); },
   /** Change numbers of the forces and the births, of one lane or of all. */
-  set(change: Partial<FoamForces> & Partial<FoamFilling> & { push?: number; hold?: number }, only?: number): void {
+  set(change: Partial<FoamForces> & Partial<FoamFilling> & { push?: number; hold?: number; cell?: number }, only?: number): void {
     lanes.forEach((lane, i) => {
       if (only !== undefined && only !== i) return;
       for (const [name, value] of Object.entries(change)) {
         if (name === 'push') lane.motion.pile.stiff.x = value as number;
         else if (name === 'hold') lane.motion.pile.stiff.y = value as number;
+        else if (name === 'cell') lane.motion.pile.cell = value as number;
         else Object.assign(name in lane.motion.forces ? lane.motion.forces : lane.motion.filling, { [name]: value });
       }
     });
   },
-  picture(quality = 0.92): string { return renderer.domElement.toDataURL('image/jpeg', quality); },
+  /** The picture as a JPEG, with a line of text in the corner of each lane when there are `labels` (`rows` rows of lanes, as drawn). */
+  picture(labels: string[] = [], rows = 1, quality = 0.92): string {
+    if (labels.length === 0) return renderer.domElement.toDataURL('image/jpeg', quality);
+    const page = document.createElement('canvas');
+    page.width = size.width;
+    page.height = size.height;
+    const pen = page.getContext('2d')!;
+    pen.drawImage(renderer.domElement, 0, 0, size.width, size.height);
+    const columns = Math.ceil(lanes.length / rows), width = Math.floor(size.width / columns), height = Math.floor(size.height / rows);
+    pen.font = '22px sans-serif';
+    labels.forEach((label, i) => {
+      const x = (i % columns) * width, y = Math.floor(i / columns) * height;
+      pen.fillStyle = '#101820';
+      pen.fillRect(x, y + height - 34, pen.measureText(label).width + 24, 34);
+      pen.fillStyle = '#fff';
+      pen.fillText(label, x + 12, y + height - 10);
+    });
+    return page.toDataURL('image/jpeg', quality);
+  },
 };
 declare global { interface Window { foamSheet: typeof sheet } }
 window.foamSheet = sheet;

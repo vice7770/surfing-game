@@ -80,10 +80,10 @@ describe('the ring', () => {
 });
 
 describe('the made-up wave', () => {
-  it('loses the powers its names promise, by the jump\'s own momentum and mass', () => {
+  it('loses the powers its names promise', () => {
     const power = (name: string) => new FoamWave(FOAM_WAVES[name], 1).power / 1000;
     expect(power('weak')).toBeCloseTo(0.7, 1);
-    expect(power('middle')).toBeCloseTo(2.8, 1);
+    expect(power('middle')).toBeCloseTo(2.65, 6);
     expect(power('strong')).toBeCloseTo(10.1, 1);
     expect(power('heavy')).toBeCloseTo(20.1, 0);
   });
