@@ -203,6 +203,7 @@ Looked at on Big and Small from the player's camera and on Big from the beach, H
 | `src/scene/water` on `claude/water-mood` | 381 passed, 1 failed: `keptUniforms.test.ts`, older than this round |
 | Rig, screens, game, rooms, new surfer, wave runner on `claude/ride-light` (116 files, at 184e325e2) | 1,443 passed, 8 expected failures |
 | The two spray files after the cure (6b9a4092d) | 14 passed |
+| The drawing (`src/scene`, `src/scene/water`) and the spray's ring at 6b9a4092d, 93 files | 776 passed, 2 failed: `keptUniforms.test.ts`, the older one, and a beach walk in `BeachRun3.test.ts` that ran out of its 60 seconds on the full machine; run alone it passes, as it does at 51d72acfa |
 
 **Not counted again:** the points of the ride with the row off against no switch, after the cure of the spray. The spray was all that differed before it, and the programs are the same.
 
