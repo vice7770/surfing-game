@@ -1,7 +1,7 @@
 /** What each clip's window needs beside its points: where the lens is, and what the reader's notes say that points can't. Mirrored to regular. */
 import type { Setup } from './pose-solve';
 
-export interface Clip extends Setup { movement: string; file: string; mirrored: boolean; from?: number; to?: number; /** Seconds from picture to picture, where the video does not run in real time. */ every?: number; /** The clock is the points' own `ride`, not the video's second. */ ride?: boolean;
+export interface Clip extends Setup { movement: string; file: string; mirrored: boolean; from?: number; to?: number; /** Seconds from picture to picture, where the video does not run in real time. */ every?: number; /** The clock is the points' own `ride`, not the video's second. */ ride?: boolean; /** That clock in words, where it is another. */ clock?: string;
   /** Front and rear changed over (the reader took the other stance), and marks left out. */ swap?: { of: string[]; from?: number; to?: number }[]; drop?: string[] }
 const ARMS = ['shoulder', 'elbow', 'wrist', 'fingers'], LEGS = ['hip', 'knee', 'ankle', 'toes'];
 export const CLIPS: Record<string, Clip> = {
@@ -148,6 +148,31 @@ export const CLIPS: Record<string, Clip> = {
       { to: 28.55, look: 'head', way: [-1, -0.05, 0.1], sd: 22 }, { from: 28.58, to: 29.1, look: 'head', way: [-0.95, -0.05, -0.3], sd: 25 }, { from: 29.12, look: 'head', way: [-0.98, -0.1, -0.05], sd: 25 },
       { from: 28.2, to: 28.22, heading: -80, sd: 18 }, { from: 28.6, to: 28.72, heading: -95, sd: 15 }, { from: 29.13, to: 29.22, heading: -115, sd: 20 }, { from: 29.45, to: 29.5, heading: -90, sd: 18 },
       { from: 28.6, to: 28.72, open: -28, sd: 10 }, { from: 29.13, to: 29.16, open: 55, sd: 12 }, { from: 29.19, to: 29.42, open: 62, sd: 10 },
+    ],
+  },
+  // Regular, seen from the beach side: up the face with the back to the lens, round at the lip toward the heels over folded legs, the rear arm up, and down toward
+  // the lens. Points read off a reader's stills by one person. The video is about 4.5 times slowed: seconds are the ride's, the first picture 5.42 s of the video.
+  '53a': {
+    movement: 'folded-top-turn', file: 'clip53-a.json', mirrored: false, ride: true, clock: 's of the ride, taken 4.5 times as fast as the video (3.5 to 5, from falling drops); `video` is the video\'s own time', error: 0.014, tilt: [6, 6], yaw: [[-110, 45], [-60, 60]],
+    hints: [
+      { from: -0.011, to: 0.118, look: 'chest', way: [-0.3, -0.6, -0.75], sd: 24 }, { from: 0.131, to: 0.224, look: 'chest', way: [-0.3, -0.35, -0.9], sd: 24 },
+      { from: 0.238, to: 0.296, look: 'chest', way: [-0.2, -0.1, -1], sd: 24 }, { from: 0.309, to: 0.367, look: 'chest', way: [-0.15, 0.05, -1], sd: 24 }, { from: 0.38, to: 0.402, look: 'chest', way: [-0.35, 0, -0.95], sd: 24 },
+      { from: 0.416, to: 0.473, look: 'chest', way: [-0.6, 0, -0.8], sd: 24 }, { from: 0.487, to: 0.544, look: 'chest', way: [-0.85, -0.05, -0.55], sd: 24 },
+      { from: 0.558, to: 0.616, look: 'chest', way: [-0.97, -0.15, -0.25], sd: 24 }, { from: 0.629, to: 0.687, look: 'chest', way: [-1, -0.25, 0], sd: 24 }, { from: 0.7, to: 0.829, look: 'chest', way: [-0.95, -0.35, 0.15], sd: 24 },
+      { from: 0.904, to: 1.033, look: 'chest', way: [-0.88, -0.45, 0.25], sd: 24 }, { from: 1.118, to: 1.14, look: 'chest', way: [-0.8, -0.55, 0.35], sd: 24 },
+      { from: 1.224, to: 1.3, look: 'chest', way: [-0.6, -0.45, 0.7], sd: 24 }, { from: 1.384, to: 1.407, look: 'chest', way: [-0.5, -0.25, 0.85], sd: 24 }, { from: -0.011, to: 0.296, look: 'head', way: [-0.3, 0.1, -0.95], sd: 20 },
+      { from: 0.309, to: 0.367, look: 'head', way: [-0.6, -0.05, -0.8], sd: 20 }, { from: 0.38, to: 0.402, look: 'head', way: [-0.8, -0.2, -0.6], sd: 20 }, { from: 0.416, to: 0.438, look: 'head', way: [-0.9, -0.25, -0.35], sd: 20 },
+      { from: 0.451, to: 0.509, look: 'head', way: [-0.93, -0.3, -0.2], sd: 20 }, { from: 0.522, to: 0.58, look: 'head', way: [-0.95, -0.3, 0.05], sd: 20 }, { from: 0.593, to: 0.651, look: 'head', way: [-0.88, -0.4, 0.25], sd: 20 },
+      { from: 0.664, to: 0.722, look: 'head', way: [-0.78, -0.5, 0.4], sd: 20 }, { from: 0.736, to: 0.829, look: 'head', way: [-0.65, -0.6, 0.5], sd: 20 }, { from: 0.904, to: 1.033, look: 'head', way: [-0.5, -0.65, 0.55], sd: 20 },
+      { from: 1.118, to: 1.14, look: 'head', way: [-0.35, -0.7, 0.6], sd: 20 }, { from: 1.224, to: 1.3, look: 'head', way: [-0.2, -0.6, 0.75], sd: 20 }, { from: 1.384, to: 1.407, look: 'head', way: [-0.4, -0.5, 0.75], sd: 20 },
+      { from: -0.011, to: 0.011, heading: -100, sd: 20 }, { from: 0.096, to: 0.118, heading: -120, sd: 18 }, { from: 0.167, to: 0.189, heading: -150, sd: 18 }, { from: 0.238, to: 0.26, heading: -165, sd: 18 },
+      { from: 0.309, to: 0.331, heading: -165, sd: 20 }, { from: 0.344, to: 0.367, heading: -155, sd: 20 }, { from: 0.416, to: 0.438, heading: -120, sd: 18 }, { from: 0.487, to: 0.509, heading: -92, sd: 14 },
+      { from: 0.558, to: 0.58, heading: -75, sd: 14 }, { from: 0.629, to: 0.651, heading: -50, sd: 16 }, { from: 0.7, to: 0.722, heading: -28, sd: 16 }, { from: 0.807, to: 0.829, heading: -15, sd: 14 },
+      { from: 0.904, to: 0.927, heading: -10, sd: 14 }, { from: 1.118, to: 1.14, heading: -8, sd: 12 }, { from: 1.278, to: 1.3, heading: -8, sd: 14 }, { from: 1.384, to: 1.407, heading: -15, sd: 16 },
+      { from: 0.131, to: 0.153, open: 30, sd: 14 }, { from: 0.238, to: 0.26, open: 48, sd: 12 }, { from: 0.309, to: 0.331, open: 55, sd: 12 }, { from: 0.38, to: 0.402, open: 60, sd: 12 },
+      { from: 0.451, to: 0.473, open: 60, sd: 12 }, { from: 0.522, to: 0.544, open: 65, sd: 12 }, { from: 0.593, to: 0.616, open: 62, sd: 12 }, { from: 0.664, to: 0.687, open: 60, sd: 10 },
+      { from: 0.736, to: 0.758, open: 60, sd: 10 }, { from: 0.807, to: 0.829, open: 60, sd: 10 }, { from: 0.904, to: 0.927, open: 58, sd: 12 }, { from: 1.118, to: 1.14, open: 50, sd: 14 },
+      { from: 0.629, to: 0.929, near: 'shoulderR', far: 'wristR', by: 0.12, sd: 0.08 }, { from: 0.573, to: 1.151, near: 'wristF', far: 'spine1', by: 0.1, sd: 0.08 },
     ],
   },
 };

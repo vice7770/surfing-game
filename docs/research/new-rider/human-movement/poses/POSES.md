@@ -1,6 +1,6 @@
 # Poses: the surfers of the owner's clips, as poses of our own surfer
 
-23 December 2026. Claude (Opus 5.6). Fourteen movements of ten clips, and what can be read of standing up (45).
+23 December 2026. Claude (Opus 5.6). Fifteen movements of eleven clips, and what can be read of standing up (45).
 
 **Files.** `<movement>-clip<n>.json`: at every picture the measures of the design, how far off each can be, how sure each part is (2, 1, or 0: a guess), and the turn of every bone. The `.jpg` beside it: the clip's surfer as a stick figure over ours in the same pose. All are regular (43 is goofy, mirrored). Seconds are the clip's; the Snap's video is slowed and stopped, so there one picture is taken as 1/30 s (inferred).
 
@@ -51,6 +51,10 @@
 | 52a | 5.00 folding | 16 / 31 | 85 / 84 | 8 | 111 / 98 | 49 / 20? | -28 |
 | 52a | 5.17 low again | 28 / 21 | 91 / 73 | 35 toes+nose | 115 / 99 | 35 / 38? | -2 |
 | 52b | 29.33 top, the flatter one | 2 / 45 | 138 / 125? | 20 heels | 57 / 25 | 21 / 13? | -54 |
+| 53a | 0.14 up the wave | 40 / 0 | 135 / 124 | 42 toes | 19 / -3 | 63 / 32 | -2 |
+| 53a | 0.32 nose highest | 14 / 24 | 91 / 76 | 23 toes+tail | 16 / -22 | 29 / 45 | -24 |
+| 53a | 0.53 board on edge | -10 / 31 | 90 / 68 | 32 heels+nose | 53 / 13 | -4 / 33 | -69 |
+| 53a | 0.82 going down | 11 / 28 | 74 / 76 | 40 nose | 94 / 41 | 15 / 44 | -34 |
 
 ## Turns toward the heels (40 at 253 s quick, 40 at 259 s lost, 38 deep, 41 nearly sitting; 49 the Snap)
 
@@ -80,6 +84,18 @@ Read by one person off two readers' still pictures (8 to 15 a second), not off t
 - **The top:** the FRONT arm straight up as the board swings from -51 to 1 in 0.33 s, the rear hand low behind.
 - **Down:** knees 85, the front arm still pointing where the ride goes, not where the nose does; head and chest too (about 98 and 111 toward the toes).
 - 52b's top is flatter: front arm bent before the chest, never over the shoulder; the front knee 138, then 95.
+
+## The turn at the top folded over the board (53: `folded-top-turn` 5.42 to 11.70 s)
+
+Read by one person off a reader's still pictures. The video is slowed; its falling drops give 3.5 to 5 times, 4.5 is used, so every speed can be off by a fifth. Seconds here are the ride's.
+
+- **The body stays, the board turns under it.** From 0.32 to 0.68 s the nose swings 133 degrees round and from 47 up to 25 down. In the world the front arm keeps pointing along the wave (within 12 degrees), the rear arm into it (within 25), and the shoulders come round by 60.
+- **The rear arm goes up as the nose does:** 27 degrees from hanging with the nose 21 up, 76 at 39, 109 at 47; 125 is the most. It stays above the shoulder for 0.9 s, till the board has been lying down for 0.4.
+- **The front hand is low and leads:** from 82 degrees down to 50 as the nose goes over, then across before the front shin.
+- **The head goes first,** 20 degrees into the turn ahead of the board, and ends 40 behind it. The shoulders face 15 to 20 off the nose till the board has come round by 40, then 53, 73, 87 and 94 as it goes on: they open after it.
+- **The legs fold:** 135 and 124 to 60 and 75. The hips stay within a third of the body's height of the feet.
+- **Against 52's two:** those are laid out, the hips further out than here and the legs long, and there the front arm goes up and the rear hand low. 53's second turn (21 to 23 s, not traced) is laid out too, and has its arms so.
+- **Weak:** the tail is behind white water or the body in most pictures, so the nose's height is from the front half of the board; the chest's facing is helped by the notes in every picture.
 
 ## Turns toward the toes (42, 35, 39 at 300 s; 39 at 301 s is the top turn)
 

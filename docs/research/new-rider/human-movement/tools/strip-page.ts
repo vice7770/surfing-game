@@ -16,10 +16,10 @@ import { createRiderVisualState } from '../../../../../src/scene/rig/riderVisual
 import { RIDER_SNAPSHOT } from '../../../../../src/wave/SurfZoneRunner';
 import { between, play, setRise, setSwitches } from './play';
 
-interface View { script: string; wave: number; width: number; height: number; distance: number; side: number; look?: number; fov?: number; body?: string; rows?: Row[]; pose?: string; round?: boolean; turning?: boolean; water?: number; fps?: number; roll?: number }
+interface View { script: string; wave: number; width: number; height: number; distance: number; side: number; look?: number; fov?: number; body?: string; rows?: Row[]; pose?: string; round?: boolean; turning?: boolean; lens?: number; water?: number; fps?: number; roll?: number }
 /** A row may have its own side, distance and height of the camera. */
-interface Row { name: string; body?: string; pose?: string; times?: (number | null)[]; turning?: boolean; side?: number; distance?: number; look?: number; script?: string; wave?: number; roll?: number }
-/** `from` and `step` s after the stand, or `times`; `side`: the camera's bearing off the board's nose at the first moment, degrees (90 its left); `round`: it goes round with the board; `roll`: the ride's board and body rolled together by so many degrees more, the left rail down. A traced clip has its nose along z, `turning` where the clip's lens saw it. */
+interface Row { name: string; body?: string; pose?: string; times?: (number | null)[]; turning?: boolean; lens?: number; fps?: number; side?: number; distance?: number; look?: number; script?: string; wave?: number; roll?: number }
+/** `from` and `step` s after the stand, or `times`; `side`: the camera's bearing off the board's nose at the first moment, degrees (90 its left); `round`: it goes round with the board; `roll`: the ride's board and body rolled together by so many degrees more, the left rail down. A traced clip has its nose along z, `turning` where the clip's lens saw it, or `lens` degrees further round. */
 interface Spec extends View { times?: number[]; hands?: boolean; from: number; step: number; count: number }
 /** `speed` 1 or slower; `title` under the pictures. */
 interface Part extends View { from: number; to: number; speed?: number; title: string }
@@ -123,7 +123,7 @@ class Stage {
       const heading = (near.measures[clip.measures.indexOf('board heading')] * Math.PI) / 180;
       this.surfer.group.quaternion.setFromAxisAngle(UP, heading);
       this.board.quaternion.premultiply(this.surfer.group.quaternion);
-      this.bearing = new Vector3(0, 0, 1);
+      this.bearing = new Vector3(0, 0, 1).applyAxisAngle(UP, ((this.view.lens ?? 0) * Math.PI) / 180);
     }
     this.surfer.group.updateMatrixWorld(true);
     this.bearing ??= new Vector3(0, 0, 1).applyAxisAngle(UP, (this.view.side * Math.PI) / 180);

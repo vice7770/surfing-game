@@ -125,6 +125,8 @@ export const CAUSE_FILTER = {
 export interface DrawnCues {
   /** How near the physics says the rider is to letting go, 0–1, read from its own hands about its own torso. */
   alarm: number;
+  /** From the pelvis the filter draws to the physics' own, m: how far the drawn hips trail (`leash` at most). */
+  behind: Vector3;
 }
 
 /**
@@ -152,7 +154,7 @@ const WORLD_UP = new Vector3(0, 1, 0);
  * the filter starts over, at no jump, at every switch, a teleport and a fall.
  */
 export class CauseFilter {
-  readonly cues: DrawnCues = { alarm: 0 };
+  readonly cues: DrawnCues = { alarm: 0, behind: new Vector3() };
   private readonly pelvis = [0, 1, 2].map(() => new Follower(CAUSE_FILTER.pelvis.omega, CAUSE_FILTER.pelvis.damping));
   private readonly roll = new Follower(CAUSE_FILTER.lean.omega, CAUSE_FILTER.lean.damping);
   private readonly pitch = new Follower(CAUSE_FILTER.lean.omega, CAUSE_FILTER.lean.damping);
@@ -176,6 +178,7 @@ export class CauseFilter {
   /** Filters `state` in place (its pelvis, torso and head points, its yaw rate and its lean rate); returns the cues read before. */
   apply(state: RiderVisualState): DrawnCues {
     this.cues.alarm = balanceAlarmOf(state.points);
+    this.cues.behind.set(0, 0, 0);
     const dt = state.clock - this.clock;
     // The yaw rate: one more pole, exact for a rate held over the frame.
     if (dt > 0 && dt < GAP) this.yawRate += (state.yawRate - this.yawRate) * (1 - Math.exp(-dt / CAUSE_FILTER.yawRate.time));
@@ -241,6 +244,7 @@ export class CauseFilter {
         p[index].sub(p[POINT.pelvis]).applyQuaternion(this.turn).add(followed);
       }
     }
+    this.cues.behind.subVectors(p[POINT.pelvis], followed);
     p[POINT.pelvis].copy(followed);
     return this.cues;
   }

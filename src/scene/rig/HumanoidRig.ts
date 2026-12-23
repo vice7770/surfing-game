@@ -6,6 +6,7 @@ import { ArmSwing, armPendulum } from './armSwing';
 import { ArmClearance, type Bar } from './armClearance';
 import { levelHeading } from './boardFrame';
 import { BodyMoves, DEEP, HAND_LATE, POSES, TOP, channelsOf, type ArmPose, type BodyPose, type HeldInput } from './bodyMoves';
+import type { BoardNow } from './lipTurn';
 import { Breathing } from './breathing';
 import { Follower, balanceAlarmOf, type DrawnCues } from './causeFilter';
 import { GET_UP, footArc, footTurned, gettingUp, type GettingUp } from './getUp';
@@ -105,6 +106,8 @@ const CLIPS = {
   pelvis: 0.78,
   /** The hips the other way from the fold: the trunk's, head's and arms' share of the mass (0.54, Winter 2009) at its height over the hips, m, and at most this far, m (clips 42 and 43 folded: 10-15 % of the body's height behind the feet). */
   hips: { lever: 0.16, most: 0.16 },
+  /** Round at the top the drawn hips trail the ride's by this at most, m (`CAUSE_FILTER.leash` elsewhere). */
+  trail: 0.04,
   /** A hanging hand beside the legs and over the deck, not in them: the palm this far past the wrist and the heel of the hand this far, m; the palm at least so far from the middle of a thigh, a shin and the trunk, m (half their thickness and half a hand's); eased over `band`; and the deck's half width, m, over whose last part the hand may be lower. */
   clear: { palm: 0.08, heel: 0.05, thigh: 0.115, shin: 0.09, trunk: 0.155, band: 0.03, deck: 0.27, edge: 0.08 },
   /** A hand's own pose comes in after the landing and goes out in a fall in this, s. */
@@ -871,6 +874,11 @@ export class HumanoidRig {
   private rideAcross = 0;
   /** How far the board stands on its tail (`TOP`), followed: it lies down again in the turn a little before the body comes up. */
   private readonly steepFollower = new Follower(CLIPS.steep);
+  /** How far the drawn hips trail the ride's own (`DrawnCues.behind`), and the ride's own. */
+  private readonly behind = new Vector3();
+  private readonly rideHips = new Vector3();
+  /** What the board and the hips on it do, for the turn at the top (`LipTurn`). */
+  private readonly board = { climb: 0, heading: 0, nose: 0, lean: 0, out: 0, legs: 0 };
   private readonly slopeFollower = new Follower(CLIPS.slope.rate);
   private readonly heldNow: HeldInput = { stick: 0, crouch: 0, compress: 0 };
   /** The same in the picture before. */
@@ -1046,6 +1054,8 @@ export class HumanoidRig {
     this.followDuck(state);
     const { up, forward, left, boardUp, boardForward, chestUp, hipsForward, target, pole } = this;
     const p = state.points;
+    if (cues) this.behind.copy(cues.behind);
+    else this.behind.set(0, 0, 0);
     boardUp.set(0, 1, 0).applyQuaternion(state.boardQuaternion);
     levelHeading(state.boardQuaternion, RIG_SWITCHES.bodyMoves === 'clips', this.boardNose);
     boardForward.set(0, 0, 1).applyQuaternion(state.boardQuaternion);
@@ -1177,7 +1187,7 @@ export class HumanoidRig {
       this.followSteer(state);
       stagePose(this.stages.update(state, this.blend), this.pose);
       // A board standing on its tail has the body low and behind the feet as the tube's crouch does: no hand on the rail there.
-      if (this.clips) this.pose.grab.share *= 1 - this.bodyMoves.offTop;
+      if (this.clips) this.pose.grab.share *= 1 - Math.max(this.bodyMoves.offTop, this.bodyMoves.atLip);
       // Nor in a turn: low with the stick out right after the stand the stages read a tube, and the hand went for the rail and back in 0.25 s.
       if (this.clips) this.pose.grab.share *= this.grabs.follow(1 - smooth(2 * Math.abs(state.held.stick)), state.clock);
     } else {
@@ -1268,7 +1278,12 @@ export class HumanoidRig {
     if (sit > 0) hipsAt.lerp(this.sitHips(state, this.sitAt), sit);
     // Getting up, on their own way over the hands (`placeRising`).
     if (upright && !rising) {
-      hipsAt.addScaledVector(lift, state.uprightBlend * this.standingLift(state) - (state.phase === 'standing' ? state.standingBlend * this.pose.sink : 0));
+      // The lift is for a body over its feet: round at the top the hips hang out past them, and stay the ride's own.
+      const over = this.clips ? 1 - this.bodyMoves.atLip : 1;
+      // It is over in 0.4 s: the hips trail the ride's by no more than its board's wobble there.
+      const trail = this.behind.length();
+      if (over < 1 && trail > 1e-6) hipsAt.addScaledVector(this.behind, (1 - over) * (1 - softCap(trail, CLIPS.trail, 0.02) / trail));
+      hipsAt.addScaledVector(lift, over * (state.uprightBlend * this.standingLift(state) - (state.phase === 'standing' ? state.standingBlend * this.pose.sink : 0)));
       this.weighBack(state, hipsAt);
     }
     if (!(rising && upright)) this.kneeFacing.copy(this.facing);
@@ -2614,7 +2629,7 @@ export class HumanoidRig {
     // Down the face or up it, as the board has lain for a while (`RIDING`): its small nods are the legs' business.
     const slope = Math.max(-1, Math.min(1, this.slopeFollower.follow(nose, state.clock) / CLIPS.slope.whole));
     if (state.phase === 'landing') {
-      const held = Object.assign(this.heldNow, state.held, { steep: 0, slope, snap: 0 });
+      const held = Object.assign(this.heldNow, state.held, { steep: 0, slope, snap: 0, board: undefined });
       if (this.rising) return undefined;
       if (bodyMoves.movement === 'stand' && bodyMoves.running(state.clock)) return bodyMoves.update(state.clock, held, this.blend.stance);
       this.landedSince = this.phaseSince;
@@ -2624,7 +2639,7 @@ export class HumanoidRig {
     }
     // How far the board stands on its tail, its nose up: a turn there is the turn off the top (`TOP`).
     const steep = Math.max(0, this.steepFollower.follow(smooth((nose - TOP.from) / (TOP.whole - TOP.from)), state.clock));
-    const held = Object.assign(this.heldNow, state.held, { steep, slope, snap: Number.isFinite(state.snap) ? state.snap : 0 });
+    const held = Object.assign(this.heldNow, state.held, { steep, slope, snap: Number.isFinite(state.snap) ? state.snap : 0, board: this.boardNow(state, nose) });
     if (!bodyMoves.running(state.clock) && state.clock > this.drawnClock && state.clock - this.drawnClock < LONGEST_PICTURE) {
       // A slow picture took in the hands' leaving and the stand: the same way up all the same.
       if (state.clock - this.riseSince - GET_UP.hands.leave < state.clock - this.drawnClock) {
@@ -2634,6 +2649,26 @@ export class HumanoidRig {
       return bodyMoves.take(state.clock, held, this.blend.stance, drawnUpper, drawnSpeed);
     }
     return bodyMoves.update(state.clock, held, this.blend.stance);
+  }
+
+  /** What the board, its nose `nose` degrees up, and the hips over it do in the ride (`BoardNow`). */
+  private boardNow(state: RiderVisualState, nose: number): BoardNow {
+    const { board } = this;
+    const heels = this.blend.stance === 'regular' ? 1 : -1;
+    const p = state.points;
+    // Its left rail up is toward Regular's toes.
+    const across = this.scratch.set(1, 0, 0).applyQuaternion(state.boardQuaternion).y;
+    const feet = [p[POINT.leftFoot], p[POINT.rightFoot]] as const;
+    const pelvis = this.rideHips.addVectors(p[POINT.pelvis], this.behind);
+    const hips = this.handScratch.addVectors(...feet).multiplyScalar(-0.5).add(pelvis);
+    board.climb = state.climb;
+    board.heading = Math.atan2(this.boardNose.x, this.boardNose.z);
+    board.nose = nose;
+    board.lean = (-heels * Math.asin(Math.max(-1, Math.min(1, across)))) / DEG;
+    // Heels: the board's left for Regular, square to its nose on the level.
+    board.out = heels * (hips.x * this.boardNose.z - hips.z * this.boardNose.x);
+    board.legs = (pelvis.distanceTo(feet[0]) + pelvis.distanceTo(feet[1])) / (2 * this.legLength);
+    return board;
   }
 
   /** Up off the deck (`BodyMoves.stand`), from the moment the hands left it, whichever picture shows it first. */
@@ -2711,7 +2746,8 @@ export class HumanoidRig {
     const line = this.swung(nose, toes, WORLD_UP, this.clipsLine);
     const over = up.angleTo(line);
     const axis = this.bendAxis.crossVectors(up, line);
-    this.hipsBack(up, line, 1, hipsAt);
+    // Round at the top the hips are the ride's own (clip 53: over the board, wherever the trunk goes).
+    this.hipsBack(up, line, 1 - this.bodyMoves.atLip, hipsAt);
     this.clipsChest.copy(line);
     if (axis.lengthSq() > 1e-12) {
       axis.normalize();
@@ -3176,7 +3212,8 @@ export class HumanoidRig {
     this.reachClock = state.clock;
     if (dt === 0) return;
     for (const side of SIDES) {
-      const now = state.phase === 'standing' ? this.reachDepth(this.drawnHand[side]) * this.touching(state, side) : 0;
+      // On the way up out of the low turn and round at the top the arms are the body's own, off the water.
+      const now = state.phase === 'standing' ? this.reachDepth(this.drawnHand[side]) * this.touching(state, side) * (this.clips ? 1 - this.bodyMoves.atLip : 1) : 0;
       if (dt > 0 && dt < 0.25) {
         const most = dt / RIG_DETAIL.reachHandover;
         this.reaching[side] += Math.max(-most, Math.min(most, now - this.reaching[side]));
@@ -3560,6 +3597,12 @@ export class HumanoidRig {
     const off = nose.lengthSq() > 1e-8 ? Math.atan2(nose.z * look.x - nose.x * look.z, nose.dot(look)) : 0;
     const asked = leadPast(off, (state.standingBlend * this.steerLead.head * RIG_DETAIL.turnBody.head * Math.PI) / 180);
     const led = this.headLook.copy(look).applyAxisAngle(WORLD_UP, this.leanFollower.follow(state.standingBlend * (RIG_DETAIL.lookAhead - lag) * leaning, state.clock) + asked);
+    if (this.clips?.look) {
+      // Along the wave, wherever the board points meanwhile.
+      const { yaw, share } = this.clips.look;
+      const to = this.scratch.copy(this.boardNose).applyAxisAngle(WORLD_UP, (this.blend.stance === 'regular' ? -1 : 1) * yaw * DEG);
+      led.applyAxisAngle(WORLD_UP, share * Math.atan2(led.z * to.x - led.x * to.z, led.dot(to)));
+    }
     if (hint.lengthSq() > 1e-8) {
       const turn = Math.atan2(this.scratch.crossVectors(hint, led).y, hint.dot(led));
       const most = (RIG_DETAIL.neckTurn * Math.PI) / 180;
