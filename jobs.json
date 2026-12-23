@@ -1,0 +1,839 @@
+{
+ "jobs": [
+  {
+   "id": "control",
+   "program": "owner-build.mjs",
+   "sha256": "57a58b5d5b4656729b2b7ba56e69927f799c1f43796ffe2432b3594f10e5ff12",
+   "settings": {
+    "MODE": "organic",
+    "SWELL": "medium",
+    "SEED": "1",
+    "PERIODS": "8",
+    "SCRIPTS": "compress:left",
+    "ADDRESS": "{files}/owner-address.txt"
+   }
+  },
+  {
+   "id": "legs.check.big_s2",
+   "program": "legs-arms-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "organic",
+    "SWELL": "big",
+    "SEED": "2",
+    "PERIODS": "8",
+    "EXTRA": "&legPace=rise&slowBoard=square",
+    "SCRIPTS": "crouch:left:pump3i:sq,crouch:left:pump3i:risesq,crouch:left:pump3i:off,crouch:left:pump3i:rise"
+   }
+  },
+  {
+   "id": "legs.rows.med_s1",
+   "program": "legs-arms-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "organic",
+    "SWELL": "medium",
+    "SEED": "1",
+    "PERIODS": "12",
+    "EXTRA": "&legPace=rise&slowBoard=square",
+    "SCRIPTS": "crouch:left:he2to2:sq,crouch:left:he2to2:risesq,crouch:right:he2to2:sq,crouch:right:he2to2:risesq,crouch:left:he2to4:sq,crouch:left:he2to4:risesq,crouch:right:he2to4:sq,crouch:right:he2to4:risesq,crouch:left:he2to8:sq,crouch:left:he2to8:risesq,crouch:right:he2to8:sq,crouch:right:he2to8:risesq,crouch:left:pump3i:sq,crouch:left:pump3i:risesq,crouch:right:pump3i:sq,crouch:right:pump3i:risesq,crouch:left:pump3iP13:sq,crouch:left:pump3iP13:risesq,crouch:right:pump3iP13:sq,crouch:right:pump3iP13:risesq,crouch:left:to12:sq,crouch:left:to12:risesq,crouch:right:to12:sq,crouch:right:to12:risesq,crouch:left:on10:sq,crouch:left:on10:risesq,crouch:right:on10:sq,crouch:right:on10:risesq,none:left:to10:sq,none:left:to10:risesq,none:right:to10:sq,none:right:to10:risesq,none:left:to12:sq,none:left:to12:risesq,none:right:to12:sq,none:right:to12:risesq,none:left:to16:sq,none:left:to16:risesq,none:right:to16:sq,none:right:to16:risesq"
+   }
+  },
+  {
+   "id": "legs.rows.med_s2",
+   "program": "legs-arms-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "organic",
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "12",
+    "EXTRA": "&legPace=rise&slowBoard=square",
+    "SCRIPTS": "crouch:left:he2to2:sq,crouch:left:he2to2:risesq,crouch:right:he2to2:sq,crouch:right:he2to2:risesq,crouch:left:he2to4:sq,crouch:left:he2to4:risesq,crouch:right:he2to4:sq,crouch:right:he2to4:risesq,crouch:left:he2to8:sq,crouch:left:he2to8:risesq,crouch:right:he2to8:sq,crouch:right:he2to8:risesq,crouch:left:pump3i:sq,crouch:left:pump3i:risesq,crouch:right:pump3i:sq,crouch:right:pump3i:risesq,crouch:left:pump3iP13:sq,crouch:left:pump3iP13:risesq,crouch:right:pump3iP13:sq,crouch:right:pump3iP13:risesq,crouch:left:to12:sq,crouch:left:to12:risesq,crouch:right:to12:sq,crouch:right:to12:risesq,crouch:left:on10:sq,crouch:left:on10:risesq,crouch:right:on10:sq,crouch:right:on10:risesq,none:left:to10:sq,none:left:to10:risesq,none:right:to10:sq,none:right:to10:risesq,none:left:to12:sq,none:left:to12:risesq,none:right:to12:sq,none:right:to12:risesq,none:left:to16:sq,none:left:to16:risesq,none:right:to16:sq,none:right:to16:risesq"
+   }
+  },
+  {
+   "id": "legs.rows.med_s3",
+   "program": "legs-arms-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "organic",
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "12",
+    "EXTRA": "&legPace=rise&slowBoard=square",
+    "SCRIPTS": "crouch:left:he2to2:sq,crouch:left:he2to2:risesq,crouch:right:he2to2:sq,crouch:right:he2to2:risesq,crouch:left:he2to4:sq,crouch:left:he2to4:risesq,crouch:right:he2to4:sq,crouch:right:he2to4:risesq,crouch:left:he2to8:sq,crouch:left:he2to8:risesq,crouch:right:he2to8:sq,crouch:right:he2to8:risesq,crouch:left:pump3i:sq,crouch:left:pump3i:risesq,crouch:right:pump3i:sq,crouch:right:pump3i:risesq,crouch:left:pump3iP13:sq,crouch:left:pump3iP13:risesq,crouch:right:pump3iP13:sq,crouch:right:pump3iP13:risesq,crouch:left:to12:sq,crouch:left:to12:risesq,crouch:right:to12:sq,crouch:right:to12:risesq,crouch:left:on10:sq,crouch:left:on10:risesq,crouch:right:on10:sq,crouch:right:on10:risesq,none:left:to10:sq,none:left:to10:risesq,none:right:to10:sq,none:right:to10:risesq,none:left:to12:sq,none:left:to12:risesq,none:right:to12:sq,none:right:to12:risesq,none:left:to16:sq,none:left:to16:risesq,none:right:to16:sq,none:right:to16:risesq"
+   }
+  },
+  {
+   "id": "legs.report-today.big_s1",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "organic",
+    "SWELL": "big",
+    "SEED": "1",
+    "PERIODS": "12",
+    "SCRIPTS": "hisway,none:left,none:right,crouch:left,crouch:right,compress:left,compress:right,snap:left,snap:right,twin",
+    "EXTRA": "&legPace=feet&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-rise.big_s1",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "organic",
+    "SWELL": "big",
+    "SEED": "1",
+    "PERIODS": "12",
+    "SCRIPTS": "hisway,none:left,none:right,crouch:left,crouch:right,compress:left,compress:right,snap:left,snap:right,twin",
+    "EXTRA": "&legPace=rise&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-today.big_s2",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "organic",
+    "SWELL": "big",
+    "SEED": "2",
+    "PERIODS": "12",
+    "SCRIPTS": "hisway,none:left,none:right,crouch:left,crouch:right,compress:left,compress:right,snap:left,snap:right,twin",
+    "EXTRA": "&legPace=feet&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-rise.big_s2",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "organic",
+    "SWELL": "big",
+    "SEED": "2",
+    "PERIODS": "12",
+    "SCRIPTS": "hisway,none:left,none:right,crouch:left,crouch:right,compress:left,compress:right,snap:left,snap:right,twin",
+    "EXTRA": "&legPace=rise&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-today.big_s3",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "organic",
+    "SWELL": "big",
+    "SEED": "3",
+    "PERIODS": "12",
+    "SCRIPTS": "hisway,none:left,none:right,crouch:left,crouch:right,compress:left,compress:right,snap:left,snap:right,twin",
+    "EXTRA": "&legPace=feet&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-rise.big_s3",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "organic",
+    "SWELL": "big",
+    "SEED": "3",
+    "PERIODS": "12",
+    "SCRIPTS": "hisway,none:left,none:right,crouch:left,crouch:right,compress:left,compress:right,snap:left,snap:right,twin",
+    "EXTRA": "&legPace=rise&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-today.med_s1",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "organic",
+    "SWELL": "medium",
+    "SEED": "1",
+    "PERIODS": "12",
+    "SCRIPTS": "hisway,none:left,none:right,twin",
+    "EXTRA": "&legPace=feet&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-rise.med_s1",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "organic",
+    "SWELL": "medium",
+    "SEED": "1",
+    "PERIODS": "12",
+    "SCRIPTS": "hisway,none:left,none:right,twin",
+    "EXTRA": "&legPace=rise&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-today.med_s2",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "organic",
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "12",
+    "SCRIPTS": "hisway,none:left,none:right,twin",
+    "EXTRA": "&legPace=feet&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-rise.med_s2",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "organic",
+    "SWELL": "medium",
+    "SEED": "2",
+    "PERIODS": "12",
+    "SCRIPTS": "hisway,none:left,none:right,twin",
+    "EXTRA": "&legPace=rise&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-today.med_s3",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "organic",
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "12",
+    "SCRIPTS": "hisway,none:left,none:right,twin",
+    "EXTRA": "&legPace=feet&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-rise.med_s3",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "organic",
+    "SWELL": "medium",
+    "SEED": "3",
+    "PERIODS": "12",
+    "SCRIPTS": "hisway,none:left,none:right,twin",
+    "EXTRA": "&legPace=rise&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-today.tw-ride_crouch_left",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "crouch:left",
+    "SECONDS": "10",
+    "EXTRA": "&legPace=feet&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-rise.tw-ride_crouch_left",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "crouch:left",
+    "SECONDS": "10",
+    "EXTRA": "&legPace=rise&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-today.tw-ride_crouch_right",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "crouch:right",
+    "SECONDS": "10",
+    "EXTRA": "&legPace=feet&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-rise.tw-ride_crouch_right",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "crouch:right",
+    "SECONDS": "10",
+    "EXTRA": "&legPace=rise&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-today.tw-ride_compress_left",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "compress:left",
+    "SECONDS": "10",
+    "EXTRA": "&legPace=feet&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-rise.tw-ride_compress_left",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "compress:left",
+    "SECONDS": "10",
+    "EXTRA": "&legPace=rise&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-today.tw-ride_compress_right",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "compress:right",
+    "SECONDS": "10",
+    "EXTRA": "&legPace=feet&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-rise.tw-ride_compress_right",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "compress:right",
+    "SECONDS": "10",
+    "EXTRA": "&legPace=rise&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-today.tw-ride_none_left",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "none:left",
+    "SECONDS": "10",
+    "EXTRA": "&legPace=feet&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-rise.tw-ride_none_left",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "none:left",
+    "SECONDS": "10",
+    "EXTRA": "&legPace=rise&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-today.tw-ride_snap_right",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "snap:right",
+    "SECONDS": "10",
+    "EXTRA": "&legPace=feet&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-rise.tw-ride_snap_right",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "snap:right",
+    "SECONDS": "10",
+    "EXTRA": "&legPace=rise&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-today.tw-ride_compress_straight",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "compress:straight",
+    "SECONDS": "10",
+    "EXTRA": "&legPace=feet&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-rise.tw-ride_compress_straight",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "compress:straight",
+    "SECONDS": "10",
+    "EXTRA": "&legPace=rise&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-today.tw-catch_crouch_left",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "crouch:left",
+    "SECONDS": "16",
+    "EXTRA": "&legPace=feet&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-rise.tw-catch_crouch_left",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "crouch:left",
+    "SECONDS": "16",
+    "EXTRA": "&legPace=rise&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-today.tw-catch_crouch_right",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "crouch:right",
+    "SECONDS": "16",
+    "EXTRA": "&legPace=feet&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-rise.tw-catch_crouch_right",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "crouch:right",
+    "SECONDS": "16",
+    "EXTRA": "&legPace=rise&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-today.tw-catch_compress_left",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "compress:left",
+    "SECONDS": "16",
+    "EXTRA": "&legPace=feet&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-rise.tw-catch_compress_left",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "compress:left",
+    "SECONDS": "16",
+    "EXTRA": "&legPace=rise&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-today.tw-catch_compress_right",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "compress:right",
+    "SECONDS": "16",
+    "EXTRA": "&legPace=feet&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-rise.tw-catch_compress_right",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "compress:right",
+    "SECONDS": "16",
+    "EXTRA": "&legPace=rise&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-today.tw-catch_none_right",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "none:right",
+    "SECONDS": "16",
+    "EXTRA": "&legPace=feet&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.report-rise.tw-catch_none_right",
+   "program": "legs-ride-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "none:right",
+    "SECONDS": "16",
+    "EXTRA": "&legPace=rise&slowBoard=square"
+   }
+  },
+  {
+   "id": "legs.gaps.big_s1",
+   "program": "legs-arms-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "organic",
+    "SWELL": "big",
+    "SEED": "1",
+    "PERIODS": "12",
+    "EXTRA": "&legPace=rise&slowBoard=square",
+    "SCRIPTS": "crouch:left:mpump3i:sq,crouch:left:mpump3i:risesq,crouch:right:mpump3i:sq,crouch:right:mpump3i:risesq,crouch:left:mto35:sq,crouch:left:mto35:risesq,crouch:right:mto35:sq,crouch:right:mto35:risesq,crouch:left:mto38:sq,crouch:left:mto38:risesq,crouch:right:mto38:sq,crouch:right:mto38:risesq,crouch:left:mgap37:sq,crouch:left:mgap37:risesq,crouch:right:mgap37:sq,crouch:right:mgap37:risesq,crouch:left:mon35:sq,crouch:left:mon35:risesq,crouch:right:mon35:sq,crouch:right:mon35:risesq,crouch:left:e2pump3i:sq,crouch:left:e2pump3i:risesq,crouch:right:e2pump3i:sq,crouch:right:e2pump3i:risesq,crouch:left:to10:sq,crouch:left:to10:risesq,crouch:right:to10:sq,crouch:right:to10:risesq,crouch:left:to16:sq,crouch:left:to16:risesq,crouch:right:to16:sq,crouch:right:to16:risesq,crouch:straight:pump3i:sq,crouch:straight:pump3i:risesq,crouch:straight:pump3r:sq,crouch:straight:pump3r:risesq,none:straight:pump3i:sq,none:straight:pump3i:risesq"
+   }
+  },
+  {
+   "id": "legs.gaps.big_s2",
+   "program": "legs-arms-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "organic",
+    "SWELL": "big",
+    "SEED": "2",
+    "PERIODS": "12",
+    "EXTRA": "&legPace=rise&slowBoard=square",
+    "SCRIPTS": "crouch:left:mpump3i:sq,crouch:left:mpump3i:risesq,crouch:right:mpump3i:sq,crouch:right:mpump3i:risesq,crouch:left:mto35:sq,crouch:left:mto35:risesq,crouch:right:mto35:sq,crouch:right:mto35:risesq,crouch:left:mto38:sq,crouch:left:mto38:risesq,crouch:right:mto38:sq,crouch:right:mto38:risesq,crouch:left:mgap37:sq,crouch:left:mgap37:risesq,crouch:right:mgap37:sq,crouch:right:mgap37:risesq,crouch:left:mon35:sq,crouch:left:mon35:risesq,crouch:right:mon35:sq,crouch:right:mon35:risesq,crouch:left:e2pump3i:sq,crouch:left:e2pump3i:risesq,crouch:right:e2pump3i:sq,crouch:right:e2pump3i:risesq,crouch:left:to10:sq,crouch:left:to10:risesq,crouch:right:to10:sq,crouch:right:to10:risesq,crouch:left:to16:sq,crouch:left:to16:risesq,crouch:right:to16:sq,crouch:right:to16:risesq,crouch:straight:pump3i:sq,crouch:straight:pump3i:risesq,crouch:straight:pump3r:sq,crouch:straight:pump3r:risesq,none:straight:pump3i:sq,none:straight:pump3i:risesq"
+   }
+  },
+  {
+   "id": "legs.gaps.big_s3",
+   "program": "legs-arms-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "organic",
+    "SWELL": "big",
+    "SEED": "3",
+    "PERIODS": "12",
+    "EXTRA": "&legPace=rise&slowBoard=square",
+    "SCRIPTS": "crouch:left:mpump3i:sq,crouch:left:mpump3i:risesq,crouch:right:mpump3i:sq,crouch:right:mpump3i:risesq,crouch:left:mto35:sq,crouch:left:mto35:risesq,crouch:right:mto35:sq,crouch:right:mto35:risesq,crouch:left:mto38:sq,crouch:left:mto38:risesq,crouch:right:mto38:sq,crouch:right:mto38:risesq,crouch:left:mgap37:sq,crouch:left:mgap37:risesq,crouch:right:mgap37:sq,crouch:right:mgap37:risesq,crouch:left:mon35:sq,crouch:left:mon35:risesq,crouch:right:mon35:sq,crouch:right:mon35:risesq,crouch:left:e2pump3i:sq,crouch:left:e2pump3i:risesq,crouch:right:e2pump3i:sq,crouch:right:e2pump3i:risesq,crouch:left:to10:sq,crouch:left:to10:risesq,crouch:right:to10:sq,crouch:right:to10:risesq,crouch:left:to16:sq,crouch:left:to16:risesq,crouch:right:to16:sq,crouch:right:to16:risesq,crouch:straight:pump3i:sq,crouch:straight:pump3i:risesq,crouch:straight:pump3r:sq,crouch:straight:pump3r:risesq,none:straight:pump3i:sq,none:straight:pump3i:risesq"
+   }
+  },
+  {
+   "id": "legs.rows.big_s14",
+   "program": "legs-arms-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "organic",
+    "SWELL": "big",
+    "SEED": "14",
+    "PERIODS": "12",
+    "EXTRA": "&legPace=rise&slowBoard=square",
+    "SCRIPTS": "crouch:left:he2to2:sq,crouch:left:he2to2:risesq,crouch:right:he2to2:sq,crouch:right:he2to2:risesq,crouch:left:he2to4:sq,crouch:left:he2to4:risesq,crouch:right:he2to4:sq,crouch:right:he2to4:risesq,crouch:left:he2to8:sq,crouch:left:he2to8:risesq,crouch:right:he2to8:sq,crouch:right:he2to8:risesq,crouch:left:pump3i:sq,crouch:left:pump3i:risesq,crouch:right:pump3i:sq,crouch:right:pump3i:risesq,crouch:left:pump3iP13:sq,crouch:left:pump3iP13:risesq,crouch:right:pump3iP13:sq,crouch:right:pump3iP13:risesq,crouch:left:to12:sq,crouch:left:to12:risesq,crouch:right:to12:sq,crouch:right:to12:risesq,crouch:left:on10:sq,crouch:left:on10:risesq,crouch:right:on10:sq,crouch:right:on10:risesq,none:left:to10:sq,none:left:to10:risesq,none:right:to10:sq,none:right:to10:risesq,none:left:to12:sq,none:left:to12:risesq,none:right:to12:sq,none:right:to12:risesq,none:left:to16:sq,none:left:to16:risesq,none:right:to16:sq,none:right:to16:risesq"
+   }
+  },
+  {
+   "id": "legs.rows.big_s15",
+   "program": "legs-arms-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "organic",
+    "SWELL": "big",
+    "SEED": "15",
+    "PERIODS": "12",
+    "EXTRA": "&legPace=rise&slowBoard=square",
+    "SCRIPTS": "crouch:left:he2to2:sq,crouch:left:he2to2:risesq,crouch:right:he2to2:sq,crouch:right:he2to2:risesq,crouch:left:he2to4:sq,crouch:left:he2to4:risesq,crouch:right:he2to4:sq,crouch:right:he2to4:risesq,crouch:left:he2to8:sq,crouch:left:he2to8:risesq,crouch:right:he2to8:sq,crouch:right:he2to8:risesq,crouch:left:pump3i:sq,crouch:left:pump3i:risesq,crouch:right:pump3i:sq,crouch:right:pump3i:risesq,crouch:left:pump3iP13:sq,crouch:left:pump3iP13:risesq,crouch:right:pump3iP13:sq,crouch:right:pump3iP13:risesq,crouch:left:to12:sq,crouch:left:to12:risesq,crouch:right:to12:sq,crouch:right:to12:risesq,crouch:left:on10:sq,crouch:left:on10:risesq,crouch:right:on10:sq,crouch:right:on10:risesq,none:left:to10:sq,none:left:to10:risesq,none:right:to10:sq,none:right:to10:risesq,none:left:to12:sq,none:left:to12:risesq,none:right:to12:sq,none:right:to12:risesq,none:left:to16:sq,none:left:to16:risesq,none:right:to16:sq,none:right:to16:risesq"
+   }
+  },
+  {
+   "id": "legs.rows.big_s13",
+   "program": "legs-arms-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "organic",
+    "SWELL": "big",
+    "SEED": "13",
+    "PERIODS": "12",
+    "EXTRA": "&legPace=rise&slowBoard=square",
+    "SCRIPTS": "crouch:left:he2to2:sq,crouch:left:he2to2:risesq,crouch:right:he2to2:sq,crouch:right:he2to2:risesq,crouch:left:he2to4:sq,crouch:left:he2to4:risesq,crouch:right:he2to4:sq,crouch:right:he2to4:risesq,crouch:left:he2to8:sq,crouch:left:he2to8:risesq,crouch:right:he2to8:sq,crouch:right:he2to8:risesq,crouch:left:pump3i:sq,crouch:left:pump3i:risesq,crouch:right:pump3i:sq,crouch:right:pump3i:risesq,crouch:left:pump3iP13:sq,crouch:left:pump3iP13:risesq,crouch:right:pump3iP13:sq,crouch:right:pump3iP13:risesq,crouch:left:to12:sq,crouch:left:to12:risesq,crouch:right:to12:sq,crouch:right:to12:risesq,crouch:left:on10:sq,crouch:left:on10:risesq,crouch:right:on10:sq,crouch:right:on10:risesq,none:left:to10:sq,none:left:to10:risesq,none:right:to10:sq,none:right:to10:risesq,none:left:to12:sq,none:left:to12:risesq,none:right:to12:sq,none:right:to12:risesq,none:left:to16:sq,none:left:to16:risesq,none:right:to16:sq,none:right:to16:risesq"
+   }
+  },
+  {
+   "id": "legs.rows.big_s16",
+   "program": "legs-arms-owner.mjs",
+   "settings": {
+    "HOLD": "8",
+    "MARK": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "DETAIL": "on",
+    "ADDRESS": "{files}/legs-address.txt",
+    "MODE": "organic",
+    "SWELL": "big",
+    "SEED": "16",
+    "PERIODS": "12",
+    "EXTRA": "&legPace=rise&slowBoard=square",
+    "SCRIPTS": "crouch:left:he2to2:sq,crouch:left:he2to2:risesq,crouch:right:he2to2:sq,crouch:right:he2to2:risesq,crouch:left:he2to4:sq,crouch:left:he2to4:risesq,crouch:right:he2to4:sq,crouch:right:he2to4:risesq,crouch:left:he2to8:sq,crouch:left:he2to8:risesq,crouch:right:he2to8:sq,crouch:right:he2to8:risesq,crouch:left:pump3i:sq,crouch:left:pump3i:risesq,crouch:right:pump3i:sq,crouch:right:pump3i:risesq,crouch:left:pump3iP13:sq,crouch:left:pump3iP13:risesq,crouch:right:pump3iP13:sq,crouch:right:pump3iP13:risesq,crouch:left:to12:sq,crouch:left:to12:risesq,crouch:right:to12:sq,crouch:right:to12:risesq,crouch:left:on10:sq,crouch:left:on10:risesq,crouch:right:on10:sq,crouch:right:on10:risesq,none:left:to10:sq,none:left:to10:risesq,none:right:to10:sq,none:right:to10:risesq,none:left:to12:sq,none:left:to12:risesq,none:right:to12:sq,none:right:to12:risesq,none:left:to16:sq,none:left:to16:risesq,none:right:to16:sq,none:right:to16:risesq"
+   }
+  }
+ ]
+}
