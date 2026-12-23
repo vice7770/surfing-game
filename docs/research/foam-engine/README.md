@@ -27,10 +27,11 @@ processor. A step is 1/60 s, counted from the end of the spin-up (solver time 28
 - **No two alike.** Smooth seeded curves along the beach choose which stretch of the form stands where, how wide it is
   drawn, how far it is into its turn, how tall and how long it is. Two metres of crest within 12 m of each other differ as
   much as two at random (0.33 and 0.34 head heights, the least alike pair 0.17; measured on the first shape, by rays).
-- **Skin.** Soft round lumps of three sizes (46 to 8 cm) placed in space, so they cannot be drawn out into streaks. They run
-  into each other without a line; the large forms and the folds carry the shade, and the finest detail (3 and 1 cm) is light,
-  not dark. It is rough in some places and smooth in others. Its white is the game's own fresh foam's: 213/232/231 on
-  the screen seen from above at step 606, the water's 205/233/231 (the brightest twentieth of each).
+- **Skin.** The mesh keeps its lumps, but the light sees a third of their slope. In its place: grain at every size from 2 to 16 cm,
+  dark specks in the water's hue and a few glints, all from one small baked noise (`slice/grain.mjs`), so nothing is computed in a ride.
+- **Coat.** Torn bits all over the skin, single ones 1 to 2.6 cm wide and tufts of them 9 to 22 cm wide, each thrown a few centimetres
+  off the baked skin and back (`FOAM_COAT`). They run through the skin's own light. Off the skin a bit leaves the skin's shade
+  within a tenth of a second; one kept in it showed as dirt before lit foam. Three sets by distance: to 12 m, 25 m and 50 m.
 - **Foot.** Thin foam lies ahead of it and ends in torn tongues that get more see-through toward their tips. This and the back's
   are drawn after the heads and write no depth: their see-through edges hid the head behind them, which showed as dark cracks.
 - **Back.** Where it comes up out of the wake (the asset holds that place) torn foam lies 1 to 2 m out behind it, in the wake's
@@ -45,11 +46,12 @@ processor. A step is 1/60 s, counted from the end of the spin-up (solver time 28
 
 `public/assets/foam-engine/<name>.json` and `.bin`: 72 points along 6 m of crest by 56 round the section, 90 frames (one 3 s loop,
 19.5 m of run). Two textures, a column a point and a row a frame: where the point is (RGBA16F), and its normal with how open
-it lies (RGBA8). **4.35 MB on disk and the same on the card.** Sent compressed (gzip) it is 3.3 MB. The Blender study would
+it lies (RGBA8). **4.35 MB on disk and the same on the card.** Sent compressed (gzip) it is 3.3 MB. The grain is
+0.52 MB more, 0.60 MB on the card (64 x 64 x 64 points with their smaller copies). The Blender study would
 fill the same two files; playback and tests would not change.
 
-**Texture units in the page:** 6 of 16 for the head (water heights, place, light, and three's sky, sheen table and shadow), 1 for
-the spray. A test counts the head's own three. The water's 16 are not touched.
+**Texture units in the page:** 7 of 16 for the head and 7 for its coat (water heights, place, light, grain, and three's sky, sheen
+table and shadow), 1 for the spray. A test counts the four of the head's and the coat's own. The water's 16 are not touched.
 
 ## The stand-in shape
 
@@ -115,6 +117,28 @@ the old band ends under the head. Behind the crest nothing changes, and near the
 The surfer, switch-off and landing checks were run just before the last fixes to the head's shader (its end, the thin foam's edges, the
 white near the sand). None of them touches the sea or the surfer.
 
+## Part 2c so far: the skin (changes 1 and 2 of [its order](../../superpowers/handoffs/2026-12-23-foam-engine-part-2c.md))
+
+![At 5, 8 and 15 m, and 8 m beside part 2b](pictures/part-2c-skin.jpg)
+
+`tools/whitewater.py` on the stills at 8 m (`shots/skin.json`; the pictures above of part 2b are from before this):
+
+| Step | 220, before | 220 | 260, before | 260 | 326, before | 326 | Wanted |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Largest contrast over smallest, 3.5 to 56 cm | 3.0 | 2.0 | 3.6 | 1.6 | 2.1 | 1.5 | at most 1.8 |
+| Darker than 0.7 of the lit | 9 % | 16 % | 9 % | 16 % | 7 % | 25 % | 20 to 40 % |
+| 1.25 times what is round it | 0.6 % | 2.0 % | 0.4 % | 3.1 % | 0.1 % | 5.3 % | 2 to 10 % |
+| Outline fades over | 6 cm | 10 cm | 6 cm | 16 cm | - | - | 15 cm and more |
+| Outline over its smoothed self | 3.3 | 10.4 | 3.7 | 12.7 | 5.3 | 9.7 | 3 to 7 |
+| Loose bits a metre | 16 | 24 | 21 | 47 | 8 | 11 | 15 to 35 |
+| Lit colour (red, green, blue over brightness) | 0.84 1.04 1.04 | 0.93 1.02 1.02 | 0.84 1.04 1.04 | 0.92 1.02 1.03 | 0.86 1.04 1.04 | 0.94 1.02 1.02 | near 1 1 1 |
+
+At 326 the box holds the crest's slanting end, whose fade says nothing of the bits (40 cm before and after).
+
+**Cost, counted and not timed.** In these views 32,000 to 35,000 bits are laid out (18,000 to 21,000 near, 12,000 to 25 m, 2,400 beyond). About 300 a square
+metre of skin near the eye, the order's upper figure: a third as many left the outline bare. A corner of a bit reads 24 texels (16 of them
+the water's height), a pixel of the skin 3 of the grain, a pixel of a tuft 2.
+
 ## Beside real foam
 
 Looked at in the browser, by eye; nothing of them is kept here.
@@ -130,7 +154,6 @@ Looked at in the browser, by eye; nothing of them is kept here.
 
 ## Known faults
 
-- **From 5 to 15 m it reads as snow or icing:** one closed smooth skin, a hard outline, large smooth grey undersides. The next pass is on this.
 - Thin lips end in a clean edge; the slice has nothing thinner than its 4 cm cells to break them with.
 - Where the head tears over its own back a small dark gap can still show (step 254 of the close film).
 - The crest's end can stand as a steep soft-edged wall for a few steps (step 298).

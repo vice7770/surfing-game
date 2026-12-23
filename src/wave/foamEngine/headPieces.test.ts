@@ -143,12 +143,24 @@ describe('foam engine head asset', () => {
     expect(() => readFoamHead({ ...info, frames: info.frames + 1 }, new ArrayBuffer(bytes.byteLength))).toThrow();
   });
 
-  it('reads three textures of its own, far from the sixteen a program may have', () => {
+  it('reads four textures of its own, and so does its coat of torn bits, far from the sixteen a program may have', () => {
     // What its two shaders are handed; three adds the sky's light (one, counted in the page: README, "Texture units").
     const mesh = new FoamHeadMesh(readFoamHead({ name: 't', source: '', columns: 8, around: 4, frames: 2, rate: 30, wide: 8, reach: 3, rise: 1, pace: 6, runPerFrame: 0.2 }, new ArrayBuffer(8 * 4 * 2 * 12)), {});
-    const shader = { uniforms: {}, vertexShader: ShaderLib.standard.vertexShader, fragmentShader: ShaderLib.standard.fragmentShader };
-    mesh.mesh.material.onBeforeCompile(shader as never, undefined as never);
-    const named = [...`${shader.vertexShader}\n${shader.fragmentShader}`.matchAll(/^uniform (?:highp |lowp )?sampler\w* (\w+);/gm)].map((m) => m[1]);
-    expect([...new Set(named)].sort()).toEqual([...FOAM_HEAD_SAMPLERS].sort());
+    for (const material of [mesh.mesh.material, ...mesh.coat.map((set) => set.mesh.material)]) {
+      const shader = { uniforms: {}, vertexShader: ShaderLib.standard.vertexShader, fragmentShader: ShaderLib.standard.fragmentShader };
+      material.onBeforeCompile(shader as never, undefined as never);
+      const named = [...`${shader.vertexShader}\n${shader.fragmentShader}`.matchAll(/^uniform (?:highp |lowp )?sampler\w* (\w+);/gm)].map((m) => m[1]);
+      expect([...new Set(named)].sort()).toEqual([...FOAM_HEAD_SAMPLERS].sort());
+    }
+  });
+
+  it('hold the grain at an even mean, a quarter of it dark specks', () => {
+    const bytes = readFileSync('public/assets/foam-engine/grain.bin');
+    expect(bytes.length).toBe(2 * 64 ** 3);
+    let mean = 0, dark = 0;
+    for (let n = 0; n < bytes.length; n += 2) { mean += bytes[n]; dark += bytes[n + 1] < 64 ? 1 : 0; }
+    expect(mean / 64 ** 3 / 255).toBeCloseTo(0.5, 2);
+    expect(dark / 64 ** 3).toBeGreaterThan(0.2);
+    expect(dark / 64 ** 3).toBeLessThan(0.3);
   });
 });

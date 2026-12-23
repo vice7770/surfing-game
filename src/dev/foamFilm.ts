@@ -131,7 +131,7 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
           if (lip) { await draw('no-lip', () => { lip.visible = false; }); lip.visible = lipSeen; }
         }
       }
-      await log({ step: at, water: hashOf(solver.h, solver.qx, solver.qz), pieces: head?.pieces, solver: solver.time, sea: sim.seaTime, width, height, cams: where });
+      await log({ step: at, water: hashOf(solver.h, solver.qx, solver.qz), pieces: head?.pieces, bits: head?.coat.map(({ mesh, set }: Any) => mesh.geometry.instanceCount * set.bits), solver: solver.time, sea: sim.seaTime, width, height, cams: where });
       await breathe();
     }
     // The texture units each program really holds (three's own with ours).
