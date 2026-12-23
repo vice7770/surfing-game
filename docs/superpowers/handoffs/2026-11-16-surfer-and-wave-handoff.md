@@ -486,20 +486,26 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      Training only. Nobody looks for, tests or repairs the older tubes.
    - **Where:** `claude/one-tube`, and the owner's build since 10:20 UTC. The old code stays for comparisons (`?oldTubes=on`).
    - **Main too:** asked at 10:48, the owner answered at about 10:51: "Yes take them off". The change for main is `claude/one-tube-main`.
-31. **Foam from Blender particles, on the Canyon first** (2026-12-23, about 09:59, 10:09 and 10:14 UTC, direct in the orchestration's
-   session).
+31. **Foam made of many single particles that the engine works out, on the Canyon first** (2026-12-23, about 09:59, 10:09, 10:14 and
+   11:23 UTC, direct in the orchestration's session).
    - **The owner's words:**
      - "this foam engine should be a blender particule texture that then use are calculated by that engine. And is placed on to the wave tube
        or any other wave".
      - "add blender to this mac and add mcp".
      - "you have the plan to add the new foam to everywave, I dont want that. I just want o work on Canyon. After Canyon foam with the new
        engine try it on the wave pool."
+     - At 11:23, about the picture of a roller simulated in Blender: "you posted this blender image, I don't want a body of foam. I want many
+       single foam particles to make a body of foam decided and calculated by the foam engine. this was it can adapt to every wave".
    - **What it settles:**
-     - The foam's body and its flying drops are simulated in Blender and played in the game as textures. The engine decides how much of it
-       shows, from the power the wave loses.
-     - The order is the Canyon, then the Wave Pool's tube. Nothing is built for the Beach, the Point, the Reef or Padang Padang.
-     - Blender 5.2.6 is installed, with Blender's own MCP server for Claude. The scripts that make the foam run without a window, so the
-       result can be made again; the MCP is for looking and trying.
+     - **No body of foam:** no mesh, no recorded roller, neither from our tank nor from Blender. The white mass is made of the particles.
+     - **The engine decides, live:** how many particles are born, where, how big, how they move, pile up and die, from the wave's own numbers
+       at that place.
+     - **Blender makes the look of single pieces** (a texture), not their movement.
+     - **It has to fit every wave:** the engine asks for a short list of numbers that any wave can supply.
+     - The order of places is the Canyon, then the Wave Pool's tube. Nothing is built for the Beach, the Point, the Reef or Padang Padang.
+     - Blender 5.2.6 is installed, with Blender's own MCP server for Claude.
+   - **Corrected here:** from 09:59 to 11:23 the orchestration took the "particule texture" for a recorded simulation and had a body and its
+     drops made in Blender. That path is closed (`claude/foam-forms` 2f3840e0b keeps what was learnt).
    - **What it doesn't settle:** the switch stays off in the owner's build until they have seen the Canyon film.
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
