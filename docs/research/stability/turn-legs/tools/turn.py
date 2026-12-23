@@ -1,12 +1,14 @@
 """turn.py <A> <B> <hands,hands,...|all> <file.jsonl> ...: the seas of `arms.ts` (this folder's or order 11's), arm B against arm A, each kind of hands in a row and all of them together. The files' names begin with their sea
 (`big_s1.jsonl`); several files of one sea are read together, so A may come from one and B from another.
-Down by 2.5 and 5 s after the stand from any cause, lost and saved at 5 s and on how many waves; how far the way of travel and the nose have come round 0.5, 1.0, 1.5 and 2.0 s after the stick went out (for two turns, the second), and the speed over
+Down by 2.5, 5 and 7 s after the stand from any cause, lost and saved at 5 s and on how many waves, and how many waves have fewer down at 5 s, more, and as many; how far the way of travel and the nose have come round 0.5, 1.0, 1.5 and 2.0 s after the stick went out (for two turns, the second), and the speed over
 the ground 1, 2 and 3 s after, the middle of the pairs in which both stand; the push under the feet in the second after the stick, the middle ride's least and greatest; and how many came up the quick way after the turn.
-With `detail` last: every ride lost and saved. With `pulses` last: how far the legs come up and go down in each pulse of the owner's pump, the middle ride."""
+A second table: the nose at 1.5, 2, 2.5, 3, 4 and 5 s after the stand, against where it was as the stick went out.
+With `detail` last: every ride lost and saved, each with when it fell. With `down=7` last: lost and saved at 7 s in place of 5. With `pulses` last: how far the legs come up and go down in each pulse of the owner's pump, the middle ride."""
 import json, os, re, sys
 from collections import defaultdict
 from statistics import median
 A, B, HANDS = sys.argv[1:4]; FILES = [f for f in sys.argv[4:] if f.endswith('.jsonl')]; MORE = [f for f in sys.argv[4:] if not f.endswith('.jsonl')]
+END = next((float(m[5:]) for m in MORE if m.startswith('down=')), 5.0)
 wrap = lambda d: (d + 180) % 360 - 180
 KEEP = ('crs', 'hd', 'vG', 'ld', 'fd', 'b', 'mg')
 F, S, U = defaultdict(dict), {}, {}
@@ -31,7 +33,10 @@ for k in S:
     if a == A and other in S and (HANDS == 'all' or h in HANDS.split(',')): rows[s, h].append((k, other, {'left': 1, 'right': -1}.get(w, 0)))
 def line(name, P):
     down = lambda i, t: sum(S[p[i]] <= t for p in P)
-    lost = [p for p in P if S[p[0]] > 5 >= S[p[1]]]; won = [p for p in P if S[p[1]] > 5 >= S[p[0]]]; waves = lambda L: len({p[0][:2] for p in L})
+    lost = [p for p in P if S[p[0]] > END >= S[p[1]]]; won = [p for p in P if S[p[1]] > END >= S[p[0]]]; waves = lambda L: len({p[0][:2] for p in L})
+    by = defaultdict(int)
+    for p in P: by[p[0][:2]] += (S[p[0]] <= END) - (S[p[1]] <= END)
+    count = f"{sum(v > 0 for v in by.values())}, {sum(v < 0 for v in by.values())}, {sum(v == 0 for v in by.values())}"
     out = []
     pairs = [(F[a], F[b], way * stick(a[2].split(':')[2])[2], round(stick(a[2].split(':')[2])[0] * 60)) for a, b, way in P if way]
     for q in (0, 1):
@@ -39,6 +44,11 @@ def line(name, P):
             D = [side * (wrap(b[z + t][q] - b[z][q]) - wrap(a[z + t][q] - a[z][q])) for a, b, side, z in pairs if all(x in y for x in (z, z + t) for y in (a, b))]
             out.append(f'{median(D):+.1f}' if D else '-')
     n = [sum(all(x in y for x in (z, z + t) for y in (a, b)) for a, b, _, z in pairs) for t in (30, 60, 90, 120)]
+    late = []
+    for t in (90, 120, 150, 180, 240, 300):
+        D = [(side * wrap(a[t][1] - a[z][1]), side * wrap(b[t][1] - b[z][1])) for a, b, side, z in pairs if t > z and all(x in y for x in (z, t) for y in (a, b))]
+        late.append(f'{median(x for x, _ in D):.0f}, {median(y - x for x, y in D):+.1f} ({len(D)})' if D else '-')
+    noses.append(f"| {name} | {' | '.join(late)} |")
     speed = []
     for t in (60, 120, 180):
         D = [b[z + t][2] - a[z + t][2] for a, b, _, z in pairs if z + t in a and z + t in b]; speed.append(f'{median(D):+.2f}' if D else '-')
@@ -47,12 +57,13 @@ def line(name, P):
         L = [[p[i][z + t][3] for t in range(61) if z + t in p[i]] for *p, _, z in pairs]; L = [x for x in L if len(x) > 40]
         push.append(f'{median(map(min, L)):.2f} to {median(map(max, L)):.2f}' if L else '-')
     up = [sum(any(abs(u[0] - sum(stick(p[i][2].split(':')[2])[:2])) < .3 for u in U.get(p[i]) or []) for p in P) if all(U.get(p[i]) is not None for p in P) else '?' for i in (0, 1)]
-    print(f"| {name} | {len(P)} | {down(0, 2.5)} -> {down(1, 2.5)} | {down(0, 5)} -> {down(1, 5)} | {len(lost)} ({waves(lost)}) / {len(won)} ({waves(won)}) | {', '.join(out[:4])} | {', '.join(out[4:])} | {', '.join(map(str, n))} | {', '.join(speed)} | {push[0]} -> {push[1]} | {up[0]} -> {up[1]} |")
+    print(f"| {name} | {len(P)} | {down(0, 2.5)} -> {down(1, 2.5)} | {down(0, 5)} -> {down(1, 5)} | {down(0, 7)} -> {down(1, 7)} | {len(lost)} ({waves(lost)}) / {len(won)} ({waves(won)}) | {count} | {', '.join(out[:4])} | {', '.join(out[4:])} | {', '.join(map(str, n))} | {', '.join(speed)} | {push[0]} -> {push[1]} | {up[0]} -> {up[1]} |")
     return lost, won
-print(f'{A} -> {B}\n| hands | pairs | down by 2.5 s | by 5 s | lost / saved at 5 s (waves) | the way 0.5, 1, 1.5, 2 s after the stick, deg | the nose | pairs then | over the ground 1, 2, 3 s after, m/s | the push in the first second, body weights | up the quick way |\n' + '| --- ' * 11 + '|')
-bad = []
+print(f'{A} -> {B}\n| hands | pairs | down by 2.5 s | by 5 s | by 7 s | lost / saved at {END:g} s (waves) | waves better, worse, equal | the way 0.5, 1, 1.5, 2 s after the stick, deg | the nose | pairs then | over the ground 1, 2, 3 s after, m/s | the push in the first second, body weights | up the quick way |\n' + '| --- ' * 13 + '|')
+bad, noses = [], []
 for (s, h), P in sorted(rows.items()): bad.append(line(h if s == 'crouch' else f'{s}, {h}', P))
 if len(rows) > 1: line('**all**', [p for P in rows.values() for p in P])
+print(f'\n| the nose, deg: {A}, and the change with {B} (pairs) | 1.5 s | 2 s | 2.5 s | 3 s | 4 s | 5 s |\n' + '| --- ' * 7 + '|', *noses, sep='\n')
 if 'detail' in MORE:
     for i, n in enumerate(('lost', 'saved')):
         for L in bad:
