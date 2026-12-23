@@ -1986,18 +1986,19 @@ describe('PhysicalMode', () => {
     }
   });
 
-  // The `?legPace` dev switch (2026-12-17; `turn` and `rise`, 2026-12-23): opt-in; only `feet`, `turn` and `rise`, as written; online rooms pin it off.
+  // The `?legPace` dev switch (2026-12-17; `turn`, `rise` and `crouch`, 2026-12-23): opt-in; only `feet`, `turn`, `rise` and `crouch`, as written; online rooms pin it off.
   it('reads the legs that wait for the feet with `?legPace=feet` (an opt-in dev switch), and not otherwise', () => {
     expect(legPaceSwitch('?rider=new&waterPicture=on&legPace=feet')).toEqual({ legPace: 'feet' });
     expect(legPaceSwitch('?rider=new&waterPicture=face&legPace=turn')).toEqual({ legPace: 'turn' });
     expect(legPaceSwitch('?rider=new&waterPicture=face&legPace=rise')).toEqual({ legPace: 'rise' });
-    for (const search of ['', '?legPace', '?legPace=', '?legPace=Feet', '?legPace=Turn', '?legPace=turns', '?legPace=Rise', '?legPace=up', '?legPace=feet,turn', '?legPace=on', '?legPace=6', '?legPace=0.15', '?balanceKnees=off', '?leanPace=feet']) expect(legPaceSwitch(search), search).toEqual({});
+    expect(legPaceSwitch('?rider=new&waterPicture=face&legPace=crouch')).toEqual({ legPace: 'crouch' });
+    for (const search of ['', '?legPace', '?legPace=', '?legPace=Feet', '?legPace=Turn', '?legPace=turns', '?legPace=Rise', '?legPace=Crouch', '?crouch=legPace', '?legPace=up', '?legPace=feet,turn', '?legPace=on', '?legPace=6', '?legPace=0.15', '?balanceKnees=off', '?leanPace=feet']) expect(legPaceSwitch(search), search).toEqual({});
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     const config = () => surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false);
     try {
       vi.stubGlobal('location', { search: '?rider=new&legPace=feet' });
       expect(config().legPace).toBe('feet');
-      for (const value of ['turn', 'rise']) {
+      for (const value of ['turn', 'rise', 'crouch']) {
         vi.stubGlobal('location', { search: `?rider=new&legPace=${value}` });
         expect(config().legPace).toBe(value);
       }

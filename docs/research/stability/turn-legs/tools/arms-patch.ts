@@ -7,34 +7,34 @@ import { RideSession } from '../../../../../src/physics/RideSession';
  * and whose arms `off`, `low`, `sq`, `lowsq` mean the same here, so that its rows are the other side of a pair). A script is `crouch:left:pump3i:turn`: the stance and the side of the ride script, what
  * the hands do, and the arm. Riders on the Canyon read the water and never push it, so the arms of one wave ride the same water.
  *
- * **The arms** are words put together: `low` (`standRise=low`, else `gentle`), then `turn` or `rise` (`legPace`, else `feet`) or `grow`, then `sq` (`slowBoard=square`); `off` is none of them. `grow` is
+ * **The arms** are words put together: `low` (`standRise=low`, else `gentle`), then `turn`, `rise` or `crouch` (`legPace`, else `feet`) or `grow`, then `sq` (`slowBoard=square`); `off` is none of them. `grow` is
  * `turn` without its rule for the quick way up: a stance counts as let go for as long as the slower legs still come up from it, as on the bench. The address has to have `standRise=low` or `gentle`,
- * `legPace=turn`, `rise` or `feet`, and `waterPicture=face`.
+ * `legPace=turn`, `rise`, `crouch` or `feet`, and `waterPicture=face`.
  *
  * **The hands** (s after the stand; L2 is Crouch, held from 0.2 s, and none for a script `none:…`; R2 is Compress; the ride script's own stick is over from 1.0 to 2.0 s; a number is in tenths of a second):
  * - `plain`: the ride script's.
  * - `pump<t><i|r>`: the owner's: L2 from the stand, R2 from t to 1.2, then 1.0 s of every 1.3 from 1.5 on. `i`: at once; `r`: each over 0.2 s, down and up.
  * - `to<t>`: R2 from 0.3 s (with `h` from the stand) to t. `on<t>`: R2 from t on. `gap<t>`: R2 from 0.3 s, let go at t for 0.3 s, and pressed again. With an `r` at the end each over 0.2 s.
  * In front of them: `h`: L2 held already at the stand; `k`: pressed there by a key, over 0.2 s. Then `e<t>`: the stick is over from t for one second; `m`: two turns, from 1.0 to 1.7 s and from 3.5 to 4.7 s the other way.
- * After them: `F<t>`: the button of the back foot from t for 0.8 s, with `backFoot=press` in the address; `P<t>`: the front pump pressed once at t. `he2to4`, `mpump3i`, `pump3iF10`, `to12P13`.
+ * After them: `F<t>`: the button of the back foot from t for 0.8 s, with `backFoot=press` in the address; `P<t>`: the front pump pressed once at t; `L<t>`: L2 let go at t and not held again. `he2to4`, `mpump3i`, `pump3iF10`, `to12P13`, `to12L16`.
  *
  * `<OUT>.legs`: of each surfer, up to 1.5 s after the stand and to the end, the least and the most of the leg's extension and rest and of the body's height over the feet along the leg, m; and when the
  * quick way up began and ended, s after the stand.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
-const ARM = /^(?:off|(low)?(turn|rise|grow)?(sq)?)$/;
-const HANDS = /^([hk]?)(m|e[0-9]+)?(plain|pump([0-9])([ir])|(to|on|gap)([0-9]+)(r?))(?:F([0-9]+))?(?:P([0-9]+))?$/;
+const ARM = /^(?:off|(low)?(turn|rise|crouch|grow)?(sq)?)$/;
+const HANDS = /^([hk]?)(m|e[0-9]+)?(plain|pump([0-9])([ir])|(to|on|gap)([0-9]+)(r?))(?:F([0-9]+))?(?:P([0-9]+))?(?:L([0-9]+))?$/;
 const SCRIPTS = (process.env.SCRIPTS ?? '').split(',').filter(Boolean).map((s) => s.trim());
 const tenths = (s: string | undefined): number | undefined => (s === undefined ? undefined : Number(s) / 10);
 const words = SCRIPTS.map((s) => {
   const [stance, way, hands, arm] = s.split(':');
   const m = HANDS.exec(hands ?? ''), a = arm ? ARM.exec(arm) : null;
   if (!m || !a) throw new Error(`not a script of these: ${s}`);
-  const [, held, turn, act, pumpAt, pumpHow, press, pressAt, pressHow, foot, front] = m;
+  const [, held, turn, act, pumpAt, pumpHow, press, pressAt, pressHow, foot, front, loose] = m;
   return {
     l2: stance === 'crouch', side: way === 'left' ? 1 : way === 'right' ? -1 : 0, held, turns: turn === 'm' ? [[1, 1.7, 1], [3.5, 4.7, -1]] : turn ? [[Number(turn.slice(1)) / 10, Number(turn.slice(1)) / 10 + 1, 1]] : undefined,
-    act: act === 'plain' ? 'plain' : press ?? 'pump', at: tenths(pumpAt ?? pressAt) ?? 0, ramp: pumpHow === 'r' || pressHow === 'r', foot: tenths(foot), front: tenths(front), low: !!a[1], legs: a[2], square: !!a[3],
+    act: act === 'plain' ? 'plain' : press ?? 'pump', at: tenths(pumpAt ?? pressAt) ?? 0, ramp: pumpHow === 'r' || pressHow === 'r', foot: tenths(foot), front: tenths(front), loose: tenths(loose), low: !!a[1], legs: a[2], square: !!a[3],
   };
 });
 interface Kept { n: number; i: number; crouch: number; compress: number; legs: number[][]; ups: number[][] }
@@ -49,11 +49,12 @@ RideSession.prototype.place = function (this: RideSession, ...args: Parameters<R
     all.push(k);
     const w = words[k.i % words.length];
     const rider = this.rider as Any;
-    if (rider.waterBalance === undefined || !rider.riseGentle || !rider.legsWait || !rider.comesUp) throw new Error('the address needs standRise=low or gentle, legPace=turn, rise or feet, comeUp=quick and waterPicture=face');
+    if (rider.waterBalance === undefined || !rider.riseGentle || !rider.legsWait || !rider.comesUp) throw new Error('the address needs standRise=low or gentle, legPace=turn, rise, crouch or feet, comeUp=quick and waterPicture=face');
     if (w.foot !== undefined && !rider.press) throw new Error('the back foot needs backFoot=press in the address');
     rider.landsLow = w.low;
     rider.legsSlow = w.legs !== undefined;
-    rider.foldsSlow = w.legs !== undefined && w.legs !== 'rise';
+    rider.foldsSlow = w.legs === 'turn' || w.legs === 'grow';
+    rider.slowInCrouch = w.legs === 'crouch';
     if (w.legs === 'grow') Object.defineProperty(rider.oldLegs, 'on', { get: () => false, set: () => {} });
     rider.waterBalance.squares = w.square;
   }
@@ -80,6 +81,7 @@ RideSession.prototype.step = function (this: RideSession, ...args: Parameters<Ri
       k.compress = go(k.compress, pressed);
       if (k.compress > 0) input.compress = k.compress; else delete input.compress;
     }
+    if (w.loose !== undefined && over(w.loose)) delete input.crouch;
     if (w.foot !== undefined && over(w.foot, w.foot + 0.8)) input.backFoot = true;
     if (w.front !== undefined && k.n === Math.round(w.front * 60)) input.frontPump = true;
     // A stick or a stance that isn't a number throws the surfer to NaN, and the water stops the whole sea there.

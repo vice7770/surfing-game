@@ -137,3 +137,23 @@ M5's lines are read on both, by row and over all rows, and the window as before.
 | **New seas of Big, 14, 15, 13 and 16,** the rows of section 6. None has been ridden with a slow board, and 14 to 16 not at all | No row with more than one ride in 30 more down by 5 s over the seas ridden, and fewer down over all rows |
 
 **What I expect:** on Medium about as many down as today, because the boards are slower in the first turn and the feet have more of the sole left. In the report's rides nothing moves. In second turns as many fall, and the nose comes 1° to 3° further round. On the new seas the pump and the early stick gain as on the old ones, and out of standing tall it is even or one worse.
+
+## 8. `legPace=crouch`: slow on the way up only while L2 is held
+
+*Added 2026-12-23, before any ride with it. Section 6 had been read: with the owner's slow board `rise` saves rides where L2 is held and loses three out of standing tall, where R2 alone is held and let go in the turn. That is one of the two ways the owner rides, so `rise` doesn't go on, and this law does. Section 7's rides had not begun; those of them that are still wanted are ridden with this law instead.*
+
+**The law.** `rise`, but only while the player holds L2 (Crouch), alone or under R2. In every other case the legs go at today's pace. With L2 let go in the turn they go on at today's pace from that step on, from the place and the rate they have then. A ride that never holds L2 is today's ride to the last bit, and a ride that holds it for as long as the stick is out is `rise`'s.
+
+*What counts as held:* any press of L2 above nothing. A trigger is let go at once; the key fades over 0.2 s, and until it is at nothing the legs stay slow.
+
+| | Rides | Lines |
+| --- | --- | --- |
+| **1. The same to the bit** | Big sea 3, the owner's build and slow board. Out of standing tall, R2 let go at 1.0 and 1.6 s (20 rides), against today's of section 6. L2 held, R2 let go at 0.4 s with the stick from 0.2 s, R2 let go at 1.2 s, and the owner's pump (30 rides), against `rise`'s of section 6 | Every row of every pair equal in every field. One field that differs, and section 6's counts can't be used for this law |
+| **2. What nobody has ridden with the owner's slow board** | Big seas 1 to 3 and Medium sea 1: the five second turns; the pump with the stick from 0.2 s; and **L2 let go in the turn**: R2 at 1.0 and L2 at 1.2 s, R2 at 1.2 and L2 at 1.6 s | Second turns: no row with more than one ride in 30 more down by 7 s. The other three rows: the same by 5 s |
+| **3. The stability report** | Big sea 3: Crouch to the right, Compress to the left and Snap to the left, today and the new law in one sea | Equal in every field. Compress and Snap hold no L2. Crouch holds it and never lets R2 go, so its legs have no way up to take slowly; whether that is equal to the last bit has to be seen |
+| **Medium, seas 1 to 3** | The seven rows of section 6 that hold L2 | No row with more than one ride in 30 more down by 5 s, and no more down than today over all rows |
+| **New seas of Big, 14, 15, 13 and 16,** as many as there is time for | The same seven rows | The same |
+
+**If line 1 holds,** the count of section 6 for this law is 112 of 300 down by 5 s against 133 today: 44, 10, 10, 11, 11 and 26 against 58, 15, 12, 11, 11 and 26 (the early stick, the pump, the pump with the front pump, R2 let go at 1.2 s, R2 held from 1.0 s, standing tall).
+
+**What I expect.** Line 1 holds. Second turns: as many down as today, the nose 1° to 3° further round. L2 let go in the turn: as today or one ride better. The legs have then come up slowly for only 0.2 and 0.4 s, and go from there to standing tall at today's pace, over a longer way: what `rise` lost out of standing tall was the slow half of that way, and here it is the fast one.
