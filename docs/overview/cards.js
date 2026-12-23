@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T22:45:33+01:00',
+  updated: '2026-12-23T22:47:51+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -49,10 +49,9 @@ window.LINEUP = {
       crew: [
         { does: 'Builds the new light', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'board-splash', area: 'Waves', state: 'you', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
+    { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
-      now: 'The first pictures are in the chat. In a hard turn the board cuts a dark hollow with the white along its outer edge, like in your video. Fast and straight it leaves a thin track. Four small faults are being cured now, among them a pale sheet beside the front of the board.',
-      need: 'Look at the pictures in the chat: is this the groove you want in a hard turn, or should it be stronger?',
+      now: 'You said yes to the groove in a hard turn: a dark hollow with the white along its outer edge, like in your video. A first film exists. Four small faults are being cured before you get it, among them a pale sheet beside the front of the board.',
       next: 'A film of six seconds, today beside new. The splash itself follows when the new foam is cheap enough, because it is made of the same single pieces.',
       crew: [
         { does: 'Builds the groove behind the board', model: 'Opus 5.6', effort: 'high' },
