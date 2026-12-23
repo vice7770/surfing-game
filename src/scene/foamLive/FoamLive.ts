@@ -78,6 +78,8 @@ export class FoamLive {
     }
     const steps = Math.min(MOST_STEPS, Math.floor((now - this.time) / FOAM_STEP + 0.01));
     if (steps > 0) {
+      // The motion throws the front's drops itself, out of the same water.
+      this.births.drops = !(this.motion.filling.spray > 0);
       const { position } = view;
       const eye = { x: position.x, y: position.y, z: position.z, w: Math.tan((view.fov * Math.PI) / 360) / Math.tan(Math.PI / 8), pixel: (view.fov * Math.PI) / 180 / Math.max(1, renderer.domElement.height) };
       for (let n = 0; n < steps; n += 1) {

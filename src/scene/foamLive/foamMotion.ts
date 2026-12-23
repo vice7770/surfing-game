@@ -575,10 +575,10 @@ void main() {
   rates += close;
   // The eddies push as hard however firmly a piece holds to its neighbours: that only says how far it strays from them.
   pulls += close * mean + clamp( 1.5 * full, 0.0, 1.0 ) / 0.16 * whirl;
-  float airTime = kind < 0.5 ? 1.0 : kind < 1.5 ? 0.7 : kind < 2.5 ? 0.5 : kind < 3.5 ? 0.8 : 0.08;
+  float airTime = kind < 0.5 ? 1.0 : kind < 1.5 ? 0.7 : kind < 2.5 ? 0.5 : kind == 4.0 ? 0.08 : 0.8;
   float free = ( 1.0 - clamp( full, 0.0, 1.0 ) ) * ( 1.0 - sunk ) / airTime;
   rates += free;
-  pulls += free * vec3( wind.x, kind > 3.5 ? - 0.2 : 0.0, wind.y );
+  pulls += free * vec3( wind.x, kind == 4.0 ? - 0.2 : 0.0, wind.y );
   v = ( v + step_ * ( force + pulls ) ) / ( 1.0 + step_ * rates );
 
   // What runs into the water's face is slowed, more the deeper it is in.

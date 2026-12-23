@@ -110,6 +110,8 @@ The table above is the advisor's and stays as it was. Where the engine now diffe
   on the big wave is 2.02 to 2.34 m² with the picture and 2.09 to 2.16 with the hashes: the means are the same (2.13 and 2.12).
 - **The height over the water is handed on.** The moving pass writes it for the next count (`FoamState.over`: under -900 an empty place, -500 one
   just thrown, which the count measures itself).
+- **More than one can throw.** `FoamState.bear` takes who throws (`FoamThrower`): its own part of the 32 thrown rows, with its own next place, so that two
+  never write over each other. The lip has all of them today. Kind 5 is free: it lives and flies as a drop and has no weight in the pile.
 - **Only rows in use cost.** Births go into as many rows of the ring as the fronts within 120 m need (their foam in pieces of the smallest size, and
   6,000 places more). At the ride that is a quarter of the ring, seen from 8 m all of it. A row that closes lets its pieces age so that they are gone
   within 4 s. With no foam near, only the thrown pieces move; with none at all nothing runs.
@@ -130,6 +132,8 @@ TypeScript and in GLSL. Whoever draws spray without the pieces reads it from the
 
 - **One account.** The share comes from the water that rolls, not on top of it, and it costs about a ten-thousandth of the wave's power. A front
   without foam has none, so the wave isn't white before it breaks.
+- **Counted once.** The births (`FoamBirths`) can throw the same drops as rows of their own. While the motion makes spray (`filling.spray` over 0) that
+  is off (`births.drops`); the lip's landing and a thin crest's spray still come from the births.
 - **A piece of spray is no foam.** A drop piece (kind 3, 3 to 6 cm) stands for a handful of drops, 0.33 mL at 4.5 cm; a mist piece (kind 4, 11 to 19 cm)
   for a puff that opens to about 30 cm, 0.7 mL at 15 cm. Both have no weight in the pile. Further off they are larger and fewer, and hide as much.
 - **Not in it:** the lip's own spray, before and at its landing. That comes from the throw (`FOAM_LAWS.crest`, `splashed`, `mist`).

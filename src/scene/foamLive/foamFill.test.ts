@@ -5,7 +5,7 @@ import {
 } from './foamFill';
 import { FOAM_LAWS } from '../../wave/foamEngine/foamBirths';
 import { FOAM_FORCES, FoamMotion } from './foamMotion';
-import { FOAM_LIFE, FOAM_LIVE_PLACES, FOAM_THROWN_PLACES, foamLife, ringAfter } from './foamState';
+import { FOAM_LIFE, FOAM_LIVE_PLACES, FOAM_THROWN_PLACES, FoamState, foamLife, ringAfter } from './foamState';
 import { FOAM_WAVES, FoamWave, FoamWaveFront, foamAsked } from '../../dev/foamLiveWave';
 
 const corners = (x: number, z: number) => pileCorners(x, z, Array.from({ length: FOAM_PILE_LEVELS }, () => new Vector4()));
@@ -68,6 +68,18 @@ describe('the ring', () => {
     head = ringAfter(head, 512);
     expect(head).toBe(509);
     expect(FOAM_THROWN_PLACES).toBeLessThan(FOAM_LIVE_PLACES / 4);
+  });
+
+  it('keeps two throwers in their own parts, each going round in its own', () => {
+    const lip = { from: 0, places: 8192, head: 8000 }, board = { from: 8192, places: 8192, head: 8100 };
+    for (const by of [lip, board]) by.head = ringAfter(by.head, 300, by.places);
+    expect([lip.head, board.head]).toEqual([108, 208]);
+    expect(lip.from + lip.places).toBeLessThanOrEqual(board.from);
+    expect(new FoamState().lip).toEqual({ from: 0, places: FOAM_THROWN_PLACES, head: 0 });
+  });
+
+  it('leaves a kind free that lives as a drop does, for a splash', () => {
+    for (const radius of [0.01, 0.02]) expect(foamLife(5 + radius / 0.5) / foamLife(3 + radius / 0.5)).toBeCloseTo(1, 1);
   });
 
   it('gives a piece a life between 0.6 and 1.4 of its kind\'s, longer when it is larger', () => {
