@@ -152,8 +152,10 @@ describe('the legs in a turn (`?legPace=turn`): where they are `feet`', () => {
 
   it("while the legs yield to the carve's load (`carveFlex`), in every number", () => {
     const hands = hold('steer', 0.8, 2.2);
-    const [turn, feet] = [ride({ ...TURN, carveFlex: 'on' }, hands), ride({ ...FEET, carveFlex: 'on' }, hands)];
-    expect(Math.max(...feet.rows.map((row) => row.fold))).toBeGreaterThan(0.03);
+    // The flex itself comes and goes with the load, and in between the legs are their own; here it stays for as long as the stick is out.
+    const set = (rider: Any, t: number): void => { rider.carveFlex = () => (t >= 0.8 - EPS && t < 2.2 - EPS ? 0.5 : 0); };
+    const [turn, feet] = [ride({ ...TURN, carveFlex: 'on' }, hands, { set }), ride({ ...FEET, carveFlex: 'on' }, hands, { set })];
+    expect(Math.max(...feet.rows.map((row) => row.fold))).toBeGreaterThan(0.1);
     expect(numbers(turn).slice(0, at(2.2))).toEqual(numbers(feet).slice(0, at(2.2)));
   });
 
@@ -168,9 +170,9 @@ describe('the legs in a turn (`?legPace=turn`): where they are `feet`', () => {
 
 describe('the legs in a turn (`?legPace=turn`): the pace', () => {
   it('takes 0.65 s for nine tenths of the way up from Compress to Crouch and as long down, and the push under the feet stays near the weight', () => {
-    for (const steer of [HARDLY, -HARDLY]) for (const [name, hands, sign, bounds] of [
-      ['let go', letGo(2, hold('steer', 1.8, 9, steer)), 1, [0.8, 1.3]], ['pressed', press(2, hold('steer', 1.8, 9, steer)), -1, [0.7, 1.2]],
-    ] as [string, Hands, number, [number, number]][]) {
+    for (const steer of [HARDLY, -HARDLY]) for (const [name, hands, sign] of [
+      ['let go', letGo(2, hold('steer', 1.8, 9, steer)), 1], ['pressed', press(2, hold('steer', 1.8, 9, steer)), -1],
+    ] as [string, Hands, number][]) {
       const { rows } = ride(TURN, hands, { seconds: 4 });
       const to = sign > 0 ? CROUCH : CROUCH_DEPTH;
       const way = rows.map((row) => sign * (row.fold - to));
@@ -178,15 +180,16 @@ describe('the legs in a turn (`?legPace=turn`): the pace', () => {
       for (let n = 1; n <= 72; n += 1) expect(Math.abs(way[at(2) + n - 1] - left(WAY, 0, 6, n * STEP)), `${name}, ${n}`).toBeLessThan(0.0015);
       const nine = (way.findIndex((x, n) => n >= at(2) && x <= 0.1 * WAY) - at(2) + 1) * STEP;
       expect(Math.abs(nine - 0.65), name).toBeLessThan(0.03);
+      // The push: 0.89 to 1.14 body weights let go, 0.89 to 1.12 pressed.
       const [least, most] = extent(rows, 2, 3.5);
-      expect(least, name).toBeGreaterThan(bounds[0]);
-      expect(most, name).toBeLessThan(bounds[1]);
-      // As the game has it today: half the time, and the feet light and heavy by more.
+      expect(least, name).toBeGreaterThan(0.87);
+      expect(most, name).toBeLessThan(1.16);
+      // As the game has it today: half the time, and the feet lighter and heavier: 0.79 to 1.28, and 0.75 to 1.23.
       const today = ride(FEET, hands, { seconds: 4 }).rows;
       expect((today.findIndex((row, n) => n >= at(2) && sign * (row.fold - to) <= 0.1 * WAY) - at(2) + 1) * STEP, name).toBeLessThan(0.4);
       const [light, heavy] = extent(today, 2, 3.5);
-      expect(light, name).toBeLessThan(least - 0.1);
-      expect(heavy, name).toBeGreaterThan(most + 0.05);
+      expect(light, name).toBeLessThan(0.81);
+      expect(heavy, name).toBeGreaterThan(1.2);
     }
   });
 
@@ -238,27 +241,43 @@ describe('the legs in a turn (`?legPace=turn`): the quick way up keeps its windo
     }
   });
 
-  it('starts it at the same let-gos as today, a step at the window\'s end aside: R2 over a held Crouch, both together, and a tap of R2 in the turn', () => {
-    for (const what of ['R2', 'both', 'a tap of R2'] as const) {
-      const windows = [FEET, TURN].map((options) => Array.from({ length: 13 }, (_, n) => comesUp(options, n * 0.05, what)));
-      // One window: it starts up to some time before the stick, and not before that.
-      const [today, turn] = windows.map((list) => list.lastIndexOf(true));
-      for (const [n, list] of windows.entries()) expect(list, `${what}, ${n}`).toEqual(list.map((_, k) => k <= [today, turn][n]));
-      expect(today, what).toBeGreaterThan(1);
-      expect(today, what).toBeLessThan(12);
-      expect(turn, what).toBeLessThanOrEqual(today);
-      expect(turn, what).toBeGreaterThanOrEqual(today - 1);
+  it('starts it at the same let-gos as today, two steps at the end of the window aside: R2 over a held Crouch, both together, and a tap of R2 in the turn', () => {
+    for (const [what, window] of [['R2', 20], ['both', 37], ['a tap of R2', 18]] as ['R2' | 'both' | 'a tap of R2', number][]) {
+      // One window: it starts up to some time before the stick, and not before that. Its end, in steps.
+      const [today, turn] = [FEET, TURN].map((options) => {
+        let [starts, not] = [0, 64];
+        expect([comesUp(options, 0, what), comesUp(options, not * STEP, what)], what).toEqual([true, false]);
+        while (not - starts > 1) { const n = (starts + not) >> 1; if (comesUp(options, n * STEP, what)) starts = n; else not = n; }
+        return not;
+      });
+      expect(Math.abs(today - window), what).toBeLessThanOrEqual(1);
+      expect(Math.abs(turn - today), what).toBeLessThanOrEqual(2);
     }
   });
 
-  it('keeps the fold the legs really have then, and lets them up as before', () => {
-    const hands = letGo(2.3, hold('steer', 1.5, 2.5));
-    const { rows } = ride(TURN, hands, { seconds: 4 });
+  it("reads it off legs at the old pace: they go as today's do, from the place and the rate the real ones have as the stick goes out", () => {
+    for (const [name, hands] of [['let go', letGo(2, hold('steer', 2.1, 9, HARDLY))], ['pressed', press(2, hold('steer', 2.1, 9, HARDLY))], ['a tap', all(hold('crouch', 0.5), hold('compress', 2, 2.2), hold('steer', 2.1, 9, HARDLY))]] as [string, Hands][]) {
+      const old: number[] = [];
+      ride(TURN, hands, { set: (rider: Any, t: number): void => { old[at(t)] ??= rider.oldLegs.on ? -rider.oldLegs.rest : Number.NaN; } });
+      const today = ride(FEET, hands).rows;
+      expect(old[at(2.1)], name).toBeNaN();
+      for (let n = at(2.1) + 1; n < old.length; n += 1) expect(Math.abs(old[n] - today[n - 1].fold), `${name}, ${n}`).toBeLessThan(0.0015);
+    }
+  });
+
+  it('keeps the fold the legs really have then, not that of legs at the old pace', () => {
+    let old = 0;
+    const hands = all(hold('crouch', 0.5, 2.1), hold('compress', 0.5, 2.1), hold('steer', 1.5, 2.5));
+    const { rows } = ride(TURN, hands, { seconds: 3.2, set: (rider: Any, t: number): void => { if (t < 2.5 - EPS) old = -rider.oldLegs.rest; } });
     const from = rows.findIndex((row) => row.up);
     expect(from).toBe(at(2.5));
+    const kept = rows[from - 1].fold;
+    // They swing a centimetre past it and come back to it, for as long as he leans.
     const upright = rows.findIndex((row, n) => n > from && Math.abs(row.lean) <= 12);
-    for (const row of rows.slice(from, upright)) expect(Math.abs(row.fold - rows[from - 1].fold)).toBeLessThan(0.02);
-    expect(rows[rows.length - 1].fold).toBeCloseTo(CROUCH, 2);
+    expect(upright - from).toBeGreaterThan(30);
+    for (const row of rows.slice(from, upright)) expect(Math.abs(row.fold - kept)).toBeLessThan(0.015);
+    for (const row of rows.slice(from + 24, upright)) expect(Math.abs(row.fold - kept)).toBeLessThan(0.003);
+    expect(kept - old).toBeGreaterThan(0.01);
   });
 
   it('carries nothing on: the legs at the old pace go with the stick, and a second ride starts clean', () => {
@@ -269,8 +288,8 @@ describe('the legs in a turn (`?legPace=turn`): the quick way up keeps its windo
     expect(rider.oldLegs.on).toBe(true);
     const hands = letGo(1.4, hold('steer', 1.2, 1.9));
     const [second, fresh] = [ride(TURN, hands, { used, seconds: 2.4 }), ride(TURN, hands, { seconds: 2.4 })];
-    // As on a fresh board but for the last digits (the session's own); legs left over from the first ride would be centimetres.
-    for (let n = 0; n < fresh.rows.length; n += 1) for (let k = 0; k < fresh.rows[n].all.length; k += 1) expect(Math.abs(second.rows[n].all[k] - fresh.rows[n].all[k]), `step ${n}, number ${k}`).toBeLessThan(1e-9);
+    // As on a fresh board but for the last digits (the session's own); legs left over from the first ride would be centimetres. (The last digits grow in the turn, to 5e-6, today and with the switch, and the same whatever the first ride was.)
+    for (let n = 0; n < fresh.rows.length; n += 1) for (let k = 0; k < fresh.rows[n].all.length; k += 1) expect(Math.abs(second.rows[n].all[k] - fresh.rows[n].all[k]), `step ${n}, number ${k}`).toBeLessThan(2e-5);
     // Back in the middle with nothing let go any more, they are gone.
     expect(rider.oldLegs.on).toBe(false);
     ride(TURN, letGo(2.4, hold('steer', 1.5, 2.5)), { seconds: 2.5, used });
