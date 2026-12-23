@@ -14,6 +14,18 @@ for part in ('ride','close','full','dense'):
         for k in ('gpu50','gpu95','gpu99','page50','own50'):
             d=[round(x[k]-y[k],2) for n in rounds if (x:=at(a,part,n)) and (y:=at(b,part,n))]
             if d: print(f'  {a} - {b} {k} {S.mean(d):+.2f} {d}')
+# Without a limit on the picture rate many pictures show the sea of the one before: the engine's step is only in the others.
+def new(r): return sorted(ms for _,ms,*n in r['gpuRows'] if n and n[0] and n[0]>=1)
+if any(new(r) for r in R):
+    print('\npictures in which the sea went on: graphics ms, median / 95th / 99th [each round]')
+    for part in ('ride','close','full','dense'):
+        got={}
+        for arm in ('off','thin','thick'):
+            q=[(v:=new(x),len(v)/max(1,len(x['gpuRows']))) for n in rounds if (x:=at(arm,part,n)) and new(x)]
+            if not q: continue
+            got[arm]=[[v[min(len(v)-1,int(p*len(v)))] for p in (.5,.95,.99)] for v,_ in q]
+            print(f"  {part:6}{arm:6}",' '.join(' / '.join(f'{m:.2f}' for m in g) for g in got[arm]),f"| {100*S.mean(s for _,s in q):.0f} % of the pictures")
+        if 'off' in got and 'thick' in got: print(f"  {part:6}thick - off",' / '.join(f"{S.mean(g[k] for g in got['thick'])-S.mean(g[k] for g in got['off']):+.2f}" for k in range(3)))
 print('\nslow pictures: is the foam slow, or the machine? A second of the sea that is slow in both rounds of an arm is the arm\'s own.')
 for part in ('ride','close','full','dense'):
     for arm in ('off','thin','thick'):
@@ -21,7 +33,7 @@ for part in ('ride','close','full','dense'):
         if len(q)<2: continue
         def seconds(r):
             B={}
-            for sea,ms in r['gpuRows']: B.setdefault(int(sea),[]).append(ms)
+            for sea,ms,*_ in r['gpuRows']: B.setdefault(int(sea),[]).append(ms)
             return {s:S.median(v) for s,v in B.items() if len(v)>20}
         A,B=seconds(q[0]),seconds(q[1]); both=sorted(set(A)&set(B)); late=[{int(g[0]) for g in r['gapRows']} for r in q[:2]]
         far=S.median(abs(A[s]-B[s]) for s in both) if both else float('nan'); worst=max(both,key=lambda s:min(A[s],B[s])) if both else None

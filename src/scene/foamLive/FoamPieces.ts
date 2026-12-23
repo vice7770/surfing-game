@@ -6,7 +6,7 @@ import { keepCompiledUniforms } from '../water/keptUniforms';
 import { foamPilePars } from './foamFill';
 import type { FoamMotion } from './foamMotion';
 import { FoamShade, foamLightOnce, foamLightPars, foamShadePars, PILE_SOFT } from './foamShade';
-import { foamPiecePars } from './foamState';
+import { FOAM_FAR_PLACES, FOAM_LIVE_WIDTH, foamPiecePars } from './foamState';
 import { kindCells, PIECE_KIND, type PiecesAsset, type PiecesInfo } from './piecesAsset';
 
 /**
@@ -150,6 +150,7 @@ const means = ({ pieces }: PiecesInfo) => {
 const vertexPars = (info: PiecesInfo, pile: FoamPile, L: PiecesLook) => /* glsl */ `
 uniform highp sampler2D foamPlace;
 uniform highp sampler2D foamMove;
+uniform int fpUsed; // places drawn before those of the far fronts
 uniform vec4 fpScreen;
 uniform vec3 waterSunDirection;
 ${waterHeightPars}
@@ -175,6 +176,7 @@ vec3 fpCells( float kind ) { return kind < 0.5 ? ${cellsOf(info, PIECE_KIND.clum
 
 const vertex = /* glsl */ `
 int fpPiece = gl_InstanceID * ${BATCH} + gl_VertexID / 4;
+if ( fpPiece >= fpUsed ) fpPiece += textureSize( foamPlace, 0 ).x * textureSize( foamPlace, 0 ).y - ${FOAM_FAR_PLACES} - fpUsed;
 ivec2 fpAt = ivec2( fpPiece % textureSize( foamPlace, 0 ).x, fpPiece / textureSize( foamPlace, 0 ).x );
 vec4 fpPlace = fpAt.y < textureSize( foamPlace, 0 ).y ? texelFetch( foamPlace, fpAt, 0 ) : vec4( 0.0, 0.0, 0.0, -1.0 );
 vec4 fpMove = vec4( 0.0 );
@@ -196,12 +198,14 @@ if ( fpPlace.w >= 0.0 && fpAway > ${f(L.near[0])} ) {
   float room = 4.0 * radius + ${f(+(0.3 + 2.4 * L.spray.most).toFixed(3))};
   vec4 clip = projectionMatrix * mvPosition;
   bool seen = all( lessThan( abs( clip.xy ), clip.ww + room * ( 1.0 + vec2( projectionMatrix[ 0 ][ 0 ], projectionMatrix[ 1 ][ 1 ] ) ) ) );
-  if ( seen && kind < 3.5 && radius > 0.0 ) {
+  // Mist (4) is not drawn yet; splash (5) is a drop until it has a row of its own in the sheet.
+  if ( seen && ( kind < 3.5 || kind > 4.5 ) && radius > 0.0 ) {
     // How deep the foam is here: a large piece by itself is a heap for its own cell, but not for the next.
     float deep = dot( fpPileAt( fpPlace.xz ), vec4( 1.0 ) );
     vec2 beside = vec2( 0.55, 0.25 ); // farther than its own foam is counted: two of the finest cells
     vec4 aside = 0.5 * ( fpPileAt( fpPlace.xz + beside ) + fpPileAt( fpPlace.xz - beside ) );
     float thick = min( deep, dot( aside, vec4( 1.0 ) ) );
+    // Not FoamState's own height: that is over the next step's water, and a front rises by decimetres until then.
     float over = fpPlace.y - waterHeightAt( fpPlace.xz );
     float layer = max( 1e-3, foamLayerAt( fpPlace.xz ) );
     float full = dot( aside, max( vec4( 0.0 ), 1.0 - abs( clamp( over / layer - 0.5, 0.0, 3.0 ) - vec4( 0.0, 1.0, 2.0, 3.0 ) ) ) ) / layer;
@@ -349,7 +353,7 @@ const light = (L: PiecesLook) => /* glsl */ `
 
 export class FoamPieces {
   readonly mesh: Mesh<InstancedBufferGeometry, MeshStandardMaterial>;
-  private readonly inputs: { foamPlace: { value: Texture }; foamMove: { value: Texture } };
+  private readonly inputs: { foamPlace: { value: Texture }; foamMove: { value: Texture }; fpUsed: { value: number } };
 
   /** `uniforms` are the water's own (its sun, its foam's colour). */
   constructor(readonly asset: PiecesAsset, uniforms: Record<string, { value: unknown }>, private readonly pile: FoamPile = NO_PILE, look: PiecesLook = PIECES_LOOK) {
@@ -357,7 +361,7 @@ export class FoamPieces {
     const none = new DataTexture(new Float32Array([0, 0, 0, -1]), 1, 1, RGBAFormat, FloatType);
     none.magFilter = none.minFilter = NearestFilter;
     none.needsUpdate = true;
-    this.inputs = { foamPlace: { value: none }, foamMove: { value: none } };
+    this.inputs = { foamPlace: { value: none }, foamMove: { value: none }, fpUsed: { value: 0 } };
     // A square a piece. Its corners come from their number alone, so there is nothing to send but the order they are joined in.
     const geometry = new InstancedBufferGeometry();
     geometry.setIndex(new Uint16BufferAttribute(Array.from({ length: BATCH }, (_, n) => [0, 1, 2, 0, 2, 3].map((k) => 4 * n + k)).flat(), 1));
@@ -406,7 +410,9 @@ export class FoamPieces {
 
   /** Draw the motion's pieces as its last step left them. Once a picture, before it is drawn. */
   follow(motion: FoamMotion, renderer: WebGLRenderer): void {
-    this.show(motion.state.uniforms.foamPlace.value, motion.state.uniforms.foamMove.value);
+    if (motion.idle) { this.show(undefined); return; }
+    const { state: { uniforms }, rows } = motion;
+    this.show(uniforms.foamPlace.value, uniforms.foamMove.value, rows.filled * FOAM_LIVE_WIDTH);
     this.light(renderer);
   }
 
@@ -415,13 +421,19 @@ export class FoamPieces {
     this.pile.shade?.draw(renderer);
   }
 
-  /** What to draw from now on: the two textures of 3.3 as the last step left them. Every place is looked at; an empty one costs a read. */
-  show(place: Texture | undefined, move?: Texture): void {
+  /**
+   * What to draw from now on: the two textures of 3.3 as the last step left them. Every place is looked at, an empty one costs
+   * a read; with `used`, only so many of the first and those of the far fronts at the end.
+   */
+  show(place: Texture | undefined, move?: Texture, used = Infinity): void {
     if (!place || !move) { this.mesh.geometry.instanceCount = 0; this.mesh.visible = false; return; }
-    this.inputs.foamPlace.value = place;
-    this.inputs.foamMove.value = move;
+    const { inputs } = this;
     const { width, height } = place.image as { width: number; height: number };
-    this.mesh.geometry.instanceCount = Math.ceil((width * height) / BATCH);
+    const all = width * height, some = used + FOAM_FAR_PLACES < all;
+    inputs.foamPlace.value = place;
+    inputs.foamMove.value = move;
+    inputs.fpUsed.value = some ? used : all;
+    this.mesh.geometry.instanceCount = Math.ceil((some ? used + FOAM_FAR_PLACES : all) / BATCH);
     this.mesh.visible = true;
   }
 

@@ -8,7 +8,10 @@ import { spawn, execFileSync } from 'node:child_process'; import { readFileSync,
 const here = new URL('.', import.meta.url).pathname, [,, what = 'run', armsText, roundsText, tag = 'now'] = process.argv;
 const page = process.env.PAGE ?? 'http://localhost:5325', port = +(process.env.PORT ?? 9472);
 const arms = (armsText ?? (what === 'discover' ? 'thin' : 'off,thin,thick')).split(','), rounds = +(roundsText ?? (what === 'run' ? 2 : 1));
-const address = `${readFileSync(`${here}address.txt`, 'utf8').trim()}&diagnostics`;
+// FREE=1: the picture rate is not limited, so the card never rests and runs at its full clock: what the work costs, not what the owner sees.
+// OWNER=1: the owner's window, 1512 x 982 at a density of 2, with the sea guard. PARTS=ride,close: only these.
+const free = !!process.env.FREE, owner = !!process.env.OWNER, [wide, high_, density] = owner ? [1512, 982, 2] : [1280, 720, 1];
+const address = `${readFileSync(`${here}address.txt`, 'utf8').trim()}&diagnostics${owner ? '&seaGuard=on' : ''}`.replace(/&frameCap=lock/, free ? '' : '$&');
 const url = (arm) => `${page}/?${address}${arm === 'off' ? '' : `&foamEngine=on${arm === 'thin' ? '&foamSlope=0.3' : ''}`}`;
 // Before a crest, metres from it (along the beach, up, toward the beach): the films' place at 8 m, and one where foam fills the picture.
 const views = { close: { at: [-8, 1.7, 7.3], to: [-1, 0.7, 1.5], fov: 45 }, full: { at: [-1.5, 1.7, 5], to: [0, 1, -1], fov: 60 } };
@@ -29,7 +32,7 @@ const run = (...c) => { try { return execFileSync(c[0], c.slice(1), { encoding: 
 async function open(address_) {
   if (await fetch(`http://127.0.0.1:${port}/json`).then(() => true, () => false)) { console.log('PORT BUSY: another bench runs'); process.exit(1); }
   const dir = `${here}chrome-${Date.now()}`;
-  const c = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--mute-audio', '--no-first-run', '--no-default-browser-check', `--user-data-dir=${dir}`, `--remote-debugging-port=${port}`, '--enable-gpu', '--use-angle=metal', '--enable-unsafe-webgpu', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--window-size=1280,720', 'about:blank'], { stdio: 'ignore' });
+  const c = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--mute-audio', '--no-first-run', '--no-default-browser-check', `--user-data-dir=${dir}`, `--remote-debugging-port=${port}`, '--enable-gpu', '--use-angle=metal', '--enable-unsafe-webgpu', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', `--window-size=${wide},${high_}`, ...(free ? ['--disable-gpu-vsync', '--disable-frame-rate-limit'] : []), 'about:blank'], { stdio: 'ignore' });
   const close = async () => { c.kill(); await wait(700); try { rmSync(dir, { recursive: true, force: true }); } catch { /* busy */ } };
   for (const sign of ['SIGTERM', 'SIGINT']) process.once(sign, () => { void close().then(() => process.exit(1)); });
   let t; for (let i = 0; i < 80 && !t; i++) { await wait(250); try { t = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((x) => x.type === 'page'); } catch { /* not yet */ } }
@@ -41,8 +44,9 @@ async function open(address_) {
   const until = async (e, ms) => { for (const end = Date.now() + ms; Date.now() < end; await wait(100)) if (await js(e).catch(() => false)) return; throw new Error(`waited for ${e}`); };
   const click = async (sel, text) => { if (!await js(`(()=>{const e=[...document.querySelectorAll(${JSON.stringify(sel)})].find((x)=>x.textContent.includes(${JSON.stringify(text)})); if(!e) return false; e.click(); return true})()`)) throw new Error(`no ${sel} ${text}`); };
   await send('Runtime.enable'); await send('Page.enable'); await send('Emulation.setFocusEmulationEnabled', { enabled: true });
-  await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
+  await send('Emulation.setDeviceMetricsOverride', { width: wide, height: high_, deviceScaleFactor: density, mobile: false });
   const high = { renderScale: 1, nativePixelDensity: true, frameLimit: 60, waterSimulation: 'auto', seaDetail: 'rich', caustics: true, sprayMist: true, oceanView: 'far', foam: 'detailed', waterLook: 'rich', particles: 'high', beachDetail: 'high', preset: 'high' };
+  if (free) Object.assign(high, { preset: 'custom', frameLimit: 'screen' });
   const settings = { graphics: high, detected: { preset: 'high', water: 'accurate', lowPerformance: false, adapter: '' }, gameplay: { showTelemetry: true }, seen: { rideHints: true, lowPerformanceNotice: true } };
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `try{localStorage.setItem('breakline.settings.v1', ${JSON.stringify(JSON.stringify(settings))})}catch{};${INSTRUMENT}` });
   await send('Page.navigate', { url: address_ });
@@ -58,14 +62,14 @@ async function paddleOut(p, engine) {
     const m=d.mode, ad=m.advance.bind(m), up=m.update.bind(m); window.__ride=null; window.__rode=[]; window.__eye=null; let n=0;
     m.advance=(steps,input,r)=>{ const R=window.__ride, sea=m.host?.snapshot?.status.seaTime; if(R&&input){ const next=R[n]; if(next&&sea>=next.at){ m.place(next.place); n++; __rode.push(+sea.toFixed(2)); } input={...input,paddle:false,popUp:false,steer:0,compress:1}; } return ad(steps,input,r); };
     // The camera before a crest: where the plan has it at this moment of the sea.
-    m.update=(dt)=>{ const r=up(dt), E=window.__eye, sea=m.host?.snapshot?.status.seaTime; if(E&&sea){ let k=0; while(k<E.path.length-2&&E.path[k+1][0]<=sea) k++; const [t0,z0,w0]=E.path[k],[t1,z1,w1]=E.path[k+1], z=w0===w1?z0+(z1-z0)*Math.min(1,Math.max(0,(sea-t0)/(t1-t0))):z1; const c=m.camera.camera, {at,to,fov}=E.view; c.fov=fov; c.updateProjectionMatrix(); c.position.set(-150+at[0],at[1],z+at[2]); c.lookAt(-150+to[0],to[1],z+to[2]); c.updateMatrixWorld(); } return r; };
+    m.update=(dt)=>{ const r=up(dt), E=window.__eye, sea=m.host?.snapshot?.status.seaTime; if(sea&&!window.__splits) window.__arm={s:+sea.toFixed(2),n:Math.round((sea-(window.__was??sea))*60)}; window.__was=sea; if(E&&sea){ let k=0; while(k<E.path.length-2&&E.path[k+1][0]<=sea) k++; const [t0,z0,w0]=E.path[k],[t1,z1,w1]=E.path[k+1], z=w0===w1?z0+(z1-z0)*Math.min(1,Math.max(0,(sea-t0)/(t1-t0))):z1; const c=m.camera.camera, {at,to,fov}=E.view; c.fov=fov; c.updateProjectionMatrix(); c.position.set(-150+at[0],at[1],z+at[2]); c.lookAt(-150+to[0],to[1],z+to[2]); c.updateMatrixWorld(); } return r; };
     // The engine's own work on this page's processor: its births and its calls, and the white it writes under the pieces.
     window.__own={ms:0,rows:[]}; const own=window.__own, clock=(o,k)=>{ const f=o[k].bind(o); o[k]=(...a)=>{const t=performance.now(); try{return f(...a)}finally{own.ms+=performance.now()-t}}}; clock(m,'drawFoamEngine');
-    let was=0; const g=(t)=>{ const s=m.host?.snapshot?.status.seaTime??0; own.rows.push([+s.toFixed(2),+(t-was).toFixed(2),+own.ms.toFixed(3)]); was=t; own.ms=0; if(!window.__splits) window.__arm=+s.toFixed(2); requestAnimationFrame(g)}; requestAnimationFrame(g); })()`);
+    let was=0; const g=(t)=>{ const s=m.host?.snapshot?.status.seaTime??0; own.rows.push([+s.toFixed(2),+(t-was).toFixed(2),+own.ms.toFixed(3)]); was=t; own.ms=0; requestAnimationFrame(g)}; requestAnimationFrame(g); })()`);
   if (engine) { await p.until(`breaklineDiagnostics.mode.foamHeadLoad==='ready'`, 60000); await p.js(`(()=>{const w=breaklineDiagnostics.mode.rollerFront.water, f=w.foamTone, own=window.__own; if(f) w.foamTone=(...a)=>{const t=performance.now(); try{return f(...a)}finally{own.ms+=performance.now()-t}}})()`); }
 }
 const sea = 'breaklineDiagnostics.mode.host.snapshot.status.seaTime';
-const look = `(()=>{const d=breaklineDiagnostics,s=d.mode.host.snapshot,c=document.querySelector('canvas');return {canvas:c.width+'x'+c.height,sea:+s.status.seaTime.toFixed(2),compute:s.status.compute,seed:d.mode.config.seed,phase:s.status.ride?.phase??null,fronts:d.mode.liveFoam?.births.fronts??0,slope:d.mode.liveFoam?.motion.forces.slope??null,squares:d.mode.liveFoam?.pieces.mesh.visible?d.mode.liveFoam.pieces.mesh.geometry.instanceCount:0}})()`;
+const look = `(()=>{const d=breaklineDiagnostics,s=d.mode.host.snapshot,c=document.querySelector('canvas'),G=globalThis.breaklineSeaGuard;return {guard:G?JSON.stringify(G.level??null):null,canvas:c.width+'x'+c.height,sea:+s.status.seaTime.toFixed(2),compute:s.status.compute,seed:d.mode.config.seed,phase:s.status.ride?.phase??null,fronts:d.mode.liveFoam?.births.fronts??0,slope:d.mode.liveFoam?.motion.forces.slope??null,squares:d.mode.liveFoam?.pieces.mesh.visible?d.mode.liveFoam.pieces.mesh.geometry.instanceCount:0}})()`;
 const shot = async (p, name) => writeFileSync(`${here}${name}.jpg`, Buffer.from((await p.send('Page.captureScreenshot', { format: 'jpeg', quality: 85 })).data, 'base64'));
 const planFile = `${here}live-plan.json`;
 
@@ -101,7 +105,7 @@ const VERSUS = `(async()=>{ const {FoamPieces:Other}=await import('${process.env
  * place it is always drawn into, and waited for. Round after round in another order; the middle of the rounds, ms a time.
  */
 const PRICES = (rounds) => `(async()=>{ const m=breaklineDiagnostics.mode, f=m.liveFoam, r=breaklineDiagnostics.renderer, gl=r.getContext(), P=f.motion.pile.passes, wait=(ms)=>new Promise((k)=>setTimeout(k,ms));
-  const camera=m.camera.camera, Scene=m.scene.constructor, passes={...P,free:f.motion.freePass,freeSum:f.motion.freeSumPass,move:f.motion.pass}, calls={}, shade=f.pieces.pile?.shade; if(shade) passes.shade=shade.pass;
+  const camera=m.camera.camera, Scene=m.scene.constructor, passes={...P,move:f.motion.pass}, calls={}, shade=f.pieces.pile?.shade; if(shade) passes.shade=shade.pass;
   for(const [name,pass] of Object.entries(passes)){ const draw=pass.draw; pass.draw=function(...a){ calls[name]=a; return draw.apply(this,a); }; pass.__draw=draw; }
   const mesh=f.pieces.mesh, before_=mesh.onBeforeRender; let home=null; mesh.onBeforeRender=(...a)=>{ home=r.getRenderTarget(); before_.apply(mesh,a); };
   for(let i=0;i<200&&Object.keys(calls).length<Object.keys(passes).length;i++) await wait(50); window.__hold=true; await wait(500);
@@ -122,6 +126,14 @@ const PRICES = (rounds) => `(async()=>{ const m=breaklineDiagnostics.mode, f=m.l
   r.info.autoReset=false; r.info.reset(); r.setRenderTarget(null); jobs['pieces now'](); bad.triangles=r.info.render.triangles; r.info.autoReset=true; bad.home=home?home.width+'x'+home.height+' '+home.samples+' samples, type '+home.texture.type:'canvas'; mesh.onBeforeRender=before_; tiny.dispose(); if(pieces.other){ m.scene.remove(pieces.other.mesh); pieces.other.mesh.visible=true; } window.requestAnimationFrame=raf; for(const g of later) raf(g);
   r.autoClear=auto; r.setRenderTarget(target); const mid=(v)=>v.sort((a,b)=>a-b)[v.length>>1]; const out=Object.fromEntries(Object.entries(rows).map(([k,v])=>[k,[+mid(v).toFixed(3),+v[v.length>>2].toFixed(3),+v[(3*v.length)>>2].toFixed(3)]]));
   for(const pass of Object.values(passes)){ delete pass.draw; } window.__hold=false; return {out,bad,count:before+' before, '+f.count(r).alive+' after',lost:gl.isContextLost(),calls:Object.keys(calls).length,canvas:r.domElement.width+'x'+r.domElement.height}; })()`;
+/** How many pieces lie over each other in a pixel that shows any: with their empty corners (all that is worked out), and only where they are foam. */
+const LAYERS = `(()=>{ const m=breaklineDiagnostics.mode, f=m.liveFoam, r=breaklineDiagnostics.renderer, mesh=f.pieces.mesh, own=mesh.material, w=r.domElement.width, h=r.domElement.height; const count=own.clone(), before=own.onBeforeCompile;
+  count.onBeforeCompile=(shader,...a)=>{ before.call(own,shader,...a); shader.fragmentShader=shader.fragmentShader.replace('void main() {','float fpKept_=1.0;\\nvoid main() {').replace(/discard;/g,'fpKept_=0.0;').replace(/\\}\\s*$/,'gl_FragColor=vec4(1.0,fpKept_,0.0,1.0); }'); }; count.customProgramCacheKey=()=>'foam-layers';
+  Object.assign(count,{alphaToCoverage:false,depthTest:false,depthWrite:false,transparent:true,blending:5,blendSrc:201,blendDst:201,blendSrcAlpha:201,blendDstAlpha:201});
+  const target=new (f.motion.state.present.constructor)(w,h,{type:1015}), scene=new (m.scene.constructor)(), held=r.getRenderTarget(), auto=r.autoClear, clear=r.getClearColor(own.color.clone()), alpha=r.getClearAlpha(); scene.environment=m.scene.environment; scene.children.push(mesh); scene.matrixWorldAutoUpdate=false;
+  mesh.material=count; r.setRenderTarget(target); r.setClearColor(0,0); r.autoClear=true; r.render(scene,m.camera.camera); mesh.material=own; r.autoClear=auto; r.setClearColor(clear,alpha); const px=new Float32Array(w*h*4); r.readRenderTargetPixels(target,0,0,w,h,px); r.setRenderTarget(held); target.dispose(); count.dispose();
+  const all=[],kept=[]; let a=0; for(let i=0;i<px.length;i+=4){ a+=px[i]; if(px[i+1]>0){ all.push(px[i]); kept.push(px[i+1]); } } const at=(v,q)=>v.sort((x,y)=>x-y)[Math.floor(q*(v.length-1))], mean=(v)=>+(v.reduce((x,y)=>x+y,0)/Math.max(1,v.length)).toFixed(1);
+  return { screenWithFoam:+(all.length/(w*h)).toFixed(2), workedOutPerPixel:{mean:mean(all),half:at(all,.5),most95:at(all,.95),max:at(all,1)}, foamPerPixel:{mean:mean(kept),half:at(kept,.5),most95:at(kept,.95),max:at(kept,1)}, workedOutInAllMillions:+(a/1e6).toFixed(2) }; })()`;
 /** The page's own pictures over a sea held still: as they are, with one step of the movement in each, and without the pieces. The frame timer without the sea beside it. */
 const HELD = `(()=>{ const f=breaklineDiagnostics.mode.liveFoam, pieces=f.pieces, follow=pieces.follow; let arm='base', next=0, since=0, n=0, bag=[]; window.__hold=true; window.__splits=true;
   pieces.follow=(m,r)=>{ if(arm==='steps') m.step(r,f.time,f.thrown,0,{x:m.from.x,y:m.from.y,z:m.from.z,w:m.from.w},{fresh:'same'}); follow.call(pieces,m,r); pieces.mesh.layers.set(arm==='undrawn'?9:0); };
@@ -132,7 +144,7 @@ async function measure(arm, round) {
   const opened = Date.now(), p = await open(url(arm)), rows = [];
   try {
     await paddleOut(p, arm !== 'off'); await p.js(`window.__ride=${JSON.stringify(plan.ride)}`); console.log(`${arm}: ready after ${((Date.now() - opened) / 1000).toFixed(0)} s, sea ${(await p.js(look)).sea}`);
-    for (const part of what === 'split' ? parts : [...parts, dense]) {
+    for (const part of (what === 'split' || free || owner ? parts : [...parts, dense]).filter(({ name }) => !process.env.PARTS || process.env.PARTS.split(',').includes(name))) {
       await p.until(`${sea}>=${part.from}`, 90000);
       if (part.view) await p.js(`window.__ride=null; window.__eye={view:${JSON.stringify(part.view)},path:${JSON.stringify(plan.path)}}`);
       if (part.density) await p.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: part.density, mobile: false }).then(() => p.js(`breaklineDiagnostics.renderer.setPixelRatio(1.75)`)); // as the page's own `resize` does
@@ -148,7 +160,7 @@ async function measure(arm, round) {
       const drawn = r.frames.filter((f) => f[1] > 0), wall = r.frames.reduce((s, f) => s + f[0], 0) / 1000, gaps = []; let g = 0, had = false; for (const f of r.frames) { g += f[0]; if (f[1] > 0) { if (had) gaps.push(g); had = true; g = 0; } }
       const s = r.snaps, span = s.length > 1 ? (s.at(-1).wall - s[0].wall) / 1000 : 0, pipe = (p_) => q(s.map((v) => v.pipeline?.total).filter(Number.isFinite), p_);
       const row = { round, arm, part: part.name, seaFrom: start.sea, seaTo: last.sea, gpu50: q(r.gpu, .5), gpu95: q(r.gpu, .95), gpu99: q(r.gpu, .99), gpuN: r.gpu.length, page50: q(drawn.map((f) => f[2]), .5), page95: q(drawn.map((f) => f[2]), .95), own50: q(r.own.map((v) => v[2]), .5), own95: q(r.own.map((v) => v[2]), .95), gap50: q(gaps, .5), gap99: q(gaps, .99), fps: +(drawn.length / wall).toFixed(1), gap95: q(gaps, .95), gapMax: q(gaps, 1), pictures: gaps.length, late: +(100 * gaps.filter((v) => v > 18).length / Math.max(1, gaps.length)).toFixed(2), gpuOver: +(100 * r.gpu.filter((v) => v > 16.7).length / Math.max(1, r.gpu.length)).toFixed(2), seaPace: span ? +((s.at(-1).sea - s[0].sea) / span).toFixed(3) : null, step50: pipe(.5), step95: pipe(.95), draws: q(drawn.map((f) => f[1]), .5), tris: q(drawn.map((f) => f[3]), .5), canvas: [...new Set(seen.map((v) => v.canvas))].join(), compute: start.compute, fronts: q(seen.map((v) => v.fronts), .5), slope: last.slope, alive, rides: r.rode.length, load: +load.toFixed(1), errors: p.errors.length };
-      row.gpuRows = await p.js('__perf.gpuRows.filter((r)=>r.sea).map((r)=>[r.sea,+r.ms.toFixed(2)])'); row.gapRows = r.own.filter((v) => v[1] > 18).map((v) => v.slice(0, 2));
+      row.gpuRows = await p.js('__perf.gpuRows.filter((r)=>r.sea).map((r)=>[r.sea.s??r.sea,+r.ms.toFixed(2),r.sea.n??null])'); if (owner) row.guard = seen.map((v) => [v.sea, v.canvas, v.guard]); row.gapRows = r.own.filter((v) => v[1] > 18).map((v) => v.slice(0, 2));
       rows.push(row); const { gpuRows: _, gapRows: __, ...short } = row; console.log(JSON.stringify(short)); if (p.errors.length) console.log('  errors', p.errors.slice(0, 2));
     }
   } catch (e) { console.log('FAILED', round, arm, String(e.message).slice(0, 300), p.errors.slice(0, 2)); } finally { await p.close(); }
@@ -162,7 +174,9 @@ if (what === 'price') {
     await paddleOut(p, true); await p.js('(()=>{const m=breaklineDiagnostics.mode, ad=m.advance; m.advance=(s,i,r)=>ad(window.__hold?0:s,i,r);})()');
     for (const [name, at, view] of (process.env.DRY ? [['dry', 268, views.close]] : [['ride', 309, null], ['close', 325, views.close], ['full', 349, views.full]].filter(([name]) => !process.env.AT || process.env.AT.includes(name)))) {
       await p.until(`${sea}>=${at - 5}`, 300000); await p.js(view ? `window.__eye={view:${JSON.stringify(view)},path:${JSON.stringify(plan.path)}}` : 'window.__eye=null'); await p.until(`${sea}>=${at}`, 120000);
-      writeFileSync(`${here}price-${name}.jpg`, Buffer.from((await p.send('Page.captureScreenshot', { format: 'jpeg', quality: 85 })).data, 'base64')); const { out: prices, count, canvas, bad, lost, calls } = got[name] = await p.js(PRICES(15)); console.log(`${name}: ${count} pieces, ${canvas}, load ${loadavg()[0].toFixed(1)}`, JSON.stringify({ bad, lost, calls })); for (const [job, [mid, low, high]] of Object.entries(prices)) console.log(`  ${job.padEnd(16)} ${mid.toFixed(3)} ms (${low.toFixed(3)} to ${high.toFixed(3)})`);
+      writeFileSync(`${here}price-${name}.jpg`, Buffer.from((await p.send('Page.captureScreenshot', { format: 'jpeg', quality: 85 })).data, 'base64')); const { out: prices, count, canvas, bad, lost, calls } = got[name] = await p.js(PRICES(process.env.LAYERS ? 1 : 15)); console.log(`${name}: ${count} pieces, ${canvas}, load ${loadavg()[0].toFixed(1)}`, JSON.stringify({ bad, lost, calls })); for (const [job, [mid, low, high]] of Object.entries(prices)) console.log(`  ${job.padEnd(16)} ${mid.toFixed(3)} ms (${low.toFixed(3)} to ${high.toFixed(3)})`);
+      console.log('  layers', JSON.stringify(got[name].layers = await p.js(LAYERS)));
+      if (process.env.LAYERS) continue;
       await p.js(HELD); await wait(1500); await p.js('__perf.startSample()'); await wait(24000); await p.js('__perf.sampling=false'); await wait(300);
       held.push({ round: 0, arm: arms[0], part: name, load: +loadavg()[0].toFixed(1), seaPace: 0, gpuRows: await p.js('__perf.gpuRows.filter((r)=>r.sea).map((r)=>[r.sea,+r.ms.toFixed(2)])') }); await p.js('window.__splits=false'); await wait(100); writeFileSync(`${here}live-${tag}-held.json`, JSON.stringify(held));
     }

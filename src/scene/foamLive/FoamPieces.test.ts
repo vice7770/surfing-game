@@ -3,6 +3,7 @@ import { CustomBlending, DataTexture, FloatType, OneFactor, RGBAFormat, ShaderLi
 import { describe, expect, it } from 'vitest';
 import { FoamPieces, PIECES_LOOK } from './FoamPieces';
 import { FoamMotion } from './foamMotion';
+import { FOAM_FAR_PLACES, FOAM_LIVE_PLACES } from './foamState';
 import { PIECE_KIND, kindCells, readPieces, type PiecesInfo } from './piecesAsset';
 
 const info = JSON.parse(readFileSync('public/assets/foam-engine/pieces.json', 'utf8')) as PiecesInfo;
@@ -134,10 +135,30 @@ describe('the drawing of single pieces', () => {
     motion.dispose();
   });
 
+  it('draws only the rows of the ring that hold foam, and those of the far fronts at its end', () => {
+    const motion = motionOf();
+    const { pieces, shader } = make(motion);
+    const drawn = () => (pieces.mesh.geometry.instanceCount * pieces.mesh.geometry.index!.count) / 6;
+    motion.rows.filled = 96;
+    pieces.follow(motion, noting().renderer);
+    expect(drawn()).toBe(96 * 512 + FOAM_FAR_PLACES);
+    expect(shader.uniforms.fpUsed.value).toBe(96 * 512);
+    // The shader's own sum: the last of the used places, the first of the far ones, the very last.
+    const said = /if \( fpPiece >= fpUsed \) fpPiece \+= textureSize\( foamPlace, 0 \)\.x \* textureSize\( foamPlace, 0 \)\.y - (\d+) - fpUsed;/.exec(shader.vertexShader)!;
+    const at = (n: number) => (n >= 96 * 512 ? n + FOAM_LIVE_PLACES - Number(said[1]) - 96 * 512 : n);
+    expect([96 * 512 - 1, 96 * 512, 96 * 512 + FOAM_FAR_PLACES - 1].map(at)).toEqual([96 * 512 - 1, FOAM_LIVE_PLACES - FOAM_FAR_PLACES, FOAM_LIVE_PLACES - 1]);
+    // A full ring is drawn whole, each place once.
+    motion.rows.filled = (FOAM_LIVE_PLACES - FOAM_FAR_PLACES) / 512;
+    pieces.follow(motion, noting().renderer);
+    expect(drawn()).toBe(FOAM_LIVE_PLACES);
+    expect(shader.uniforms.fpUsed.value).toBe(FOAM_LIVE_PLACES);
+    motion.dispose();
+  });
+
   it('looks nothing up for a piece outside the picture', () => {
     const { vertexShader } = make(motionOf()).shader;
     const body = vertexShader.slice(vertexShader.indexOf('vec4 mvPosition = viewMatrix'));
-    const asks = body.indexOf('if ( seen && kind < 3.5 && radius > 0.0 )');
+    const asks = body.indexOf('if ( seen && ( kind < 3.5 || kind > 4.5 ) && radius > 0.0 )');
     expect(asks).toBeGreaterThan(0);
     expect(body.search(/waterHeightAt\(|fpPileAt\(|foamLayerAt\(|foamSpeedAt\(/)).toBeGreaterThan(asks);
     // The room it is given holds the largest handful of spray, drawn out as far as it goes, and a piece that sinks.
