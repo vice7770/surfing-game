@@ -59,12 +59,17 @@ export function headHeight(slow: number, fast: number, height: number, since = I
   return Math.min(top * height, Math.sqrt(area / (FOAM_HEAD.fill * FOAM_HEAD.length)));
 }
 
+/** How much of a head stands on a wave `height` m high, 0 … 1 (`shore`). */
+export function shoreShare(height: number): number {
+  const [none, whole] = FOAM_HEAD.shore;
+  return smooth((height - none) / (whole - none));
+}
+
 /** The head's height at a written track: none before its landing. */
 function heightOf(s: Float32Array, o: number): number {
   const stage = s[o + F.stage];
   if (stage === FOAM_STAGE.none || stage === FOAM_STAGE.formation || stage === FOAM_STAGE.lace || !(s[o + F.since] >= 0)) return 0;
-  const [none, whole] = FOAM_HEAD.shore;
-  return smooth((s[o + F.height] - none) / (whole - none)) * headHeight(s[o + F.body], s[o + F.fast], Math.max(0.5, s[o + F.height]), s[o + F.since]) * Math.min(1, Math.sqrt((s[o + F.since] + 1 / 60) / FOAM_HEAD.swell));
+  return shoreShare(s[o + F.height]) * headHeight(s[o + F.body], s[o + F.fast], Math.max(0.5, s[o + F.height]), s[o + F.since]) * Math.min(1, Math.sqrt((s[o + F.since] + 1 / 60) / FOAM_HEAD.swell));
 }
 
 /** The written sections by column: `first[c]` … `first[c + 1]` are the rows of world column c + `from`. */

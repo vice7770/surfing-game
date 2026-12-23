@@ -2,7 +2,7 @@ import {
   BufferAttribute, DoubleSide, DynamicDrawUsage, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute, Mesh, MeshStandardMaterial,
   MeshBasicMaterial, type PerspectiveCamera, type Texture,
 } from 'three';
-import { FOAM_HEAD, FOAM_TONE, HEAD_PIECE_STRIDE, SectionRows, headTakes, layHeadPieces, toneAt, writtenHeadHeight } from '../wave/foamEngine/headPieces';
+import { FOAM_HEAD, FOAM_TONE, HEAD_PIECE_STRIDE, SectionRows, headTakes, layHeadPieces, shoreShare, toneAt, writtenHeadHeight } from '../wave/foamEngine/headPieces';
 import { FOAM_SECTION_FIELD as F, FOAM_SECTION_STRIDE, FOAM_STAGE } from '../wave/foamEngine/foamSections';
 import { ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE } from '../wave/SpillingRoller';
 import { waterHeightPars, type SurfaceGrid } from './WaterSurface';
@@ -277,7 +277,8 @@ if ( vFhLit.w > 2.5 ) {
   float fhStays = fhTorn( vFhFace.xy, 1.3 ) + 0.16 * ( fhSmooth( vFhFace.xy / 0.05 ) - 0.5 ) - mix( 0.18, 0.74, fhGone );
   fhOpen = 0.92;
   fhThin = smoothstep( 0.0, 0.75, fhGone );
-  diffuseColor.a = smoothstep( 0.0, 0.1 + 0.2 * fhGone, fhStays ) * mix( 1.0, 0.4, fhGone ) * ( 1.0 - smoothstep( 0.85, 1.0, fhGone ) );
+  float fhEdge = fwidth( fhStays ); // an edge finer than the picture's own points is drawn as wide as one, or it shows as stairs
+  diffuseColor.a = smoothstep( - fhEdge, 0.1 + 0.2 * fhGone + fhEdge, fhStays ) * mix( 1.0, 0.4, fhGone ) * ( 1.0 - smoothstep( 0.85, 1.0, fhGone ) );
 } else if ( vFhLit.w > 0.5 ) {
   // Ahead of its foot: whole at the root, then tongues, more see-through toward their tips, and crumbs at the very end.
   float fhGone = clamp( vFhLit.w - 1.0, 0.0, 1.0 );
@@ -287,13 +288,15 @@ if ( vFhLit.w > 2.5 ) {
   float fhStays = fhTorn( vFhFace.xy, ${f(L.drawn)} ) + 0.3 * fhGone * fhCrumb - 0.9 * fhGone * smoothstep( 0.1, 0.5, fhHoles ) - mix( 0.0, 0.72, pow( fhGone, 0.7 ) );
   fhOpen = 0.95;
   fhThin = fhGone;
-  diffuseColor.a = smoothstep( 0.0, 0.05 + 0.12 * fhGone, fhStays ) * mix( 1.0, 0.45, fhGone ) * ( 1.0 - smoothstep( 0.9, 1.0, fhGone ) );
+  float fhEdge = fwidth( fhStays );
+  diffuseColor.a = smoothstep( - fhEdge, 0.05 + 0.12 * fhGone + fhEdge, fhStays ) * mix( 1.0, 0.45, fhGone ) * ( 1.0 - smoothstep( 0.9, 1.0, fhGone ) );
 } else {
   // It comes up out of its wake torn, over the foam it leaves there; a mass that leans back stays whole.
   // So does the crest's end, where the head runs out to nothing, and a metre that has landed alone.
   float fhWhole = smoothstep( 0.0, 0.45, min( max( vFhLit.y / 0.9, 2.2 * vFhLit.z ), 0.8 * vFhFace.w - 0.1 ) );
   float fhTear = 0.4 * fhSmooth( vFhFace.xy / 1.1 + 8.9 ) + 0.35 * fhSmooth( vFhFace.xy / 0.45 + 5.3 ) + 0.25 * fhSmooth( vFhFace.xy / 0.15 + 19.1 );
-  diffuseColor.a = smoothstep( - 0.08, 0.12, fhTear - 0.6 + 1.1 * fhWhole );
+  // Where its height has run out nothing of it is left, whatever the tears say, or the mesh's own end shows as a straight cut.
+  diffuseColor.a = smoothstep( - 0.08, 0.12, fhTear - 0.6 + 1.1 * fhWhole - 0.6 * ( 1.0 - smoothstep( 0.02, 0.35, vFhFace.w ) ) );
   // Low on its back it is the wake's own foam; its crown and its front are fresh.
   fhThin = 0.8 * ( 1.0 - smoothstep( 0.0, ${f(L.wake)}, vFhLit.y ) ) * mix( 1.0, 0.25, smoothstep( 0.15, 0.7, vFhLit.z ) );
 }
@@ -438,18 +441,21 @@ function headGeometry(info: { columns: number; around: number; wide: number }, s
       }
     }
   };
+  const around = Math.floor((info.around - 1) / step);
+  sheet(around, (k) => [Math.round((k * (info.around - 1)) / around), 0]);
+  const whole = index.length;
   const flat = Math.ceil(SPREAD_ROWS / step);
   sheet(flat, (k) => [0, 1 + k / flat]);
   const trail = Math.ceil(TRAIL_ROWS / step);
   sheet(trail, (k) => [0, 4 - k / trail]);
-  const around = Math.floor((info.around - 1) / step);
-  sheet(around, (k) => [Math.round((k * (info.around - 1)) / around), 0]);
   const geometry = new InstancedBufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(new Float32Array(place), 3));
   // Read by nothing (the vertex shader makes the normal), but without one three shades every triangle flat.
   geometry.setAttribute('normal', new BufferAttribute(new Int8Array(place.length), 3, true));
   geometry.setIndex(new BufferAttribute(new Uint16Array(index), 1));
+  geometry.setDrawRange(0, whole);
   geometry.instanceCount = 0;
+  geometry.userData.thin = [whole, index.length - whole];
   return geometry;
 }
 
@@ -467,6 +473,8 @@ export class FoamHeadMesh {
   power = 1;
   /** What it throws up. */
   readonly spray: Mesh<InstancedBufferGeometry, MeshBasicMaterial>;
+  /** The torn foam ahead of the heads and behind them, whole and coarse. */
+  private readonly thin: Mesh<InstancedBufferGeometry, MeshStandardMaterial>[] = [];
   private readonly buffers: InstancedInterleavedBuffer[] = [];
   private rows?: SectionRows;
   private readonly eye = { x: 0, z: 0 };
@@ -477,8 +485,17 @@ export class FoamHeadMesh {
       fhPlace: { value: asset.place as Texture }, fhLight: { value: asset.light as Texture },
       fhForm: { value: [info.columns, info.around, info.frames, info.runPerFrame] }, fhSize: { value: [info.reach, info.rise, info.pace, info.wide] },
     };
-    const material = new MeshStandardMaterial({ color: '#ffffff', roughness: 0.92, metalness: 0, side: DoubleSide, transparent: true, forceSinglePass: true });
-    material.onBeforeCompile = (shader) => {
+    // One program, two materials: the thin foam is drawn after the heads and leaves no depth, or its see-through edges would
+    // hide the head behind them and the water would show there as dark cracks and rims.
+    const skin = (depthWrite: boolean) => {
+      const made = new MeshStandardMaterial({ color: '#ffffff', roughness: 0.92, metalness: 0, side: DoubleSide, transparent: true, forceSinglePass: true, depthWrite });
+      made.onBeforeCompile = compile;
+      keepCompiledUniforms(made);
+      made.customProgramCacheKey = () => `breakline-foam-head${hazeLandKey(hazeLandRoute('front', 'rich'))}${pocketProgramKey()}`;
+      onHazeLandChange(() => { made.needsUpdate = true; });
+      return made;
+    };
+    const compile: MeshStandardMaterial['onBeforeCompile'] = (shader) => {
       Object.assign(shader.uniforms, uniforms, own);
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', `#include <common>\n${headVertexPars}${pocketLook.on ? pocketPars : ''}`)
@@ -495,9 +512,8 @@ export class FoamHeadMesh {
         withHazeLand(shader, { route: haze, pixelToward: VIEW_TOWARD });
       }
     };
-    keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-foam-head${hazeLandKey(hazeLandRoute('front', 'rich'))}${pocketProgramKey()}`;
-    onHazeLandChange(() => { material.needsUpdate = true; });
+    const material = skin(true);
+    const thinMaterial = skin(false);
     const make = (step: number) => {
       const geometry = headGeometry(info, step);
       const buffer = new InstancedInterleavedBuffer(new Float32Array(FOAM_HEAD_LOOK.capacity * HEAD_PIECE_STRIDE), HEAD_PIECE_STRIDE);
@@ -508,6 +524,16 @@ export class FoamHeadMesh {
       mesh.frustumCulled = false;
       // After the sea and today's raised front, before the lip.
       mesh.renderOrder = -0.4;
+      const rest = new InstancedBufferGeometry();
+      Object.entries(geometry.attributes).forEach(([name, own_]) => rest.setAttribute(name, own_));
+      rest.setIndex(geometry.index);
+      const [from, count] = geometry.userData.thin as [number, number];
+      rest.setDrawRange(from, count);
+      rest.instanceCount = 0;
+      const thin = new Mesh(rest, thinMaterial);
+      thin.frustumCulled = false;
+      thin.renderOrder = -0.39;
+      this.thin.push(thin);
       return mesh;
     };
     this.mesh = make(1);
@@ -515,7 +541,7 @@ export class FoamHeadMesh {
     this.mesh.name = 'foam-engine-head';
     this.spray = this.makeSpray(uniforms);
     this.mesh.add(this.spray);
-    this.mesh.add(this.distant);
+    this.mesh.add(this.distant, ...this.thin);
     this.mesh.visible = false;
   }
 
@@ -588,6 +614,7 @@ diffuseColor.a = vFhDrop.z > 2.5 ? 0.17 * ( 1.0 - fhAway * fhAway ) * ( 1.0 - fh
       const keep = n === 0 ? (x: number, z: number) => off(x, z) < L.near : (x: number, z: number) => off(x, z) >= L.near && off(x, z) < L.far;
       const drawn = this.rows ? layHeadPieces(this.rows, this.buffers[n].array as Float32Array, keep) : 0;
       mesh.geometry.instanceCount = drawn;
+      this.thin[n].geometry.instanceCount = drawn;
       this.buffers[n].clearUpdateRanges();
       this.buffers[n].addUpdateRange(0, drawn * HEAD_PIECE_STRIDE);
       this.buffers[n].needsUpdate = true;
@@ -614,7 +641,8 @@ diffuseColor.a = vFhDrop.z > 2.5 ? 0.17 * ( 1.0 - fhAway * fhAway ) * ( 1.0 - fh
       const z = s[o + F.z];
       const away = Math.hypot(x - this.eye.x, z - this.eye.z);
       if (away >= L.far) continue;
-      const height = writtenHeadHeight(s, o) * Math.min(1, (L.far - away) / 20);
+      // Near the sand the water gets its white back before the head is gone, or the foot of a low head stands on bare water.
+      const height = writtenHeadHeight(s, o) * shoreShare(s[o + F.height]) ** 2 * Math.min(1, (L.far - away) / 20);
       if (height <= 0) continue;
       const foot = Math.max(1, s[o + F.foot]);
       // The nodes stand between the columns: each column tones the one or two nearest it.
@@ -645,6 +673,8 @@ diffuseColor.a = vFhDrop.z > 2.5 ? 0.17 * ( 1.0 - fhAway * fhAway ) * ( 1.0 - fh
   dispose(): void {
     this.mesh.geometry.dispose();
     this.distant.geometry.dispose();
+    for (const { geometry } of this.thin) geometry.dispose();
+    this.thin[0].material.dispose();
     this.spray.geometry.dispose();
     this.spray.material.dispose();
     this.mesh.material.dispose();
