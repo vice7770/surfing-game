@@ -26,7 +26,7 @@ class MadeUp {
   readonly rows: Float32Array;
   readonly count: number;
   time = 0;
-  /** By the laws, written out here once more: foam its rolling pays for and foam its lip throws up, m³. */
+  /** By the laws, written out here once more: foam its rolling pays for and its lip brings, and foam its lip throws up, m³. */
   paid = 0;
   thrown = 0;
   /** Section `n`'s number at a time. */
@@ -51,7 +51,7 @@ class MadeUp {
       const on = wave.pace * time;
       rows.set([this.number(n, time), nz * along + nx * on, -nx * along + nz * on, nx, nz, wave.pace, wave.height, wave.depth, rolling, landing, 0.7 * wave.height, down, wave.pace, lip, since, 0, spacing], n * BREAK_LINE_STRIDE);
     }
-    this.paid += (dt * this.metres * rolling) / (0.45 * RHO * wave.pace ** 2);
+    this.paid += dt * this.metres * (rolling / (0.45 * RHO * wave.pace ** 2) + (0.7 * lip) / 0.45);
     this.thrown += dt * this.metres * ((0.3 / 0.15) * lip + (1e-4 * rolling) / (RHO * wave.pace ** 2));
     return this;
   }
@@ -136,6 +136,16 @@ describe('what the breaking line asks of the live foam', () => {
     expect(row(small.births)[R.foam]).toBeCloseTo((0.35 * 0.8 ** 2) / 0.45, 5);
     expect(row(small.births)[R.length] / 0.8).toBeCloseTo(2.91, 1);
     expect(small.births.over).toBeGreaterThan(0);
+  });
+
+  it('starts from the lip\'s own water: what isn\'t thrown up is there as soon as it has landed', () => {
+    const wave = WAVES[1];
+    const at = (lip: number) => row(watch(new MadeUp({ ...wave, lip }, 5), LANDS + THROW).births)[R.foam];
+    const water = (2.5 * wave.lip) / (RHO * (2 * GRAVITY * wave.height + wave.pace ** 2));
+    // All of it but what has slid off since it came.
+    expect((at(wave.lip) - at(0)) / ((0.7 * water) / 0.45)).toBeGreaterThan(0.8);
+    expect((at(wave.lip) - at(0)) / ((0.7 * water) / 0.45)).toBeLessThan(1);
+    expect(at(wave.lip)).toBeGreaterThan(1.5 * at(0));
   });
 
   it('stays with the place when a section changes its number, splits, merges or is missed for a moment', () => {
