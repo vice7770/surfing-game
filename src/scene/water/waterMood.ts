@@ -2,6 +2,8 @@ import { DataTexture, DataUtils, HalfFloatType, LinearFilter, LinearMipmapLinear
 import { devParam } from '../../devTools';
 import { seededRandom } from '../../wave/random';
 import { WATER_IOR } from '../waterOptics';
+import { faceLightOn, onFaceLightChange } from './faceLight';
+import { glitterMode, onGlitterChange } from './glitter';
 import { GLOW_ATTENUATION, GLOW_HG_G } from './waterGlow';
 
 /**
@@ -79,7 +81,7 @@ export function waterMoodConfig(spot: string, search?: string): { waterMood?: 'b
   return spot === 'canyon' && waterMoodSwitch(search) === 'bold' ? { waterMood: 'bold' } : {};
 }
 
-/** What the programs compile with now: off until a sea's config says otherwise. `version` and `rewrite`: a dev page's, to tune the program live. */
+/** What the programs compile with now: off until a sea's config says otherwise (`refresh`). `version` and `rewrite`: a dev page's, to tune the program live. */
 export const waterMood: { on: boolean; version: string; rewrite: (shader: MoodShader, part: 'tank' | 'far') => void } = { on: false, version: '', rewrite: moodRewrite };
 const listeners = new Set<() => void>();
 
@@ -89,12 +91,32 @@ export function onWaterMoodChange(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-/** The switch as a sea's config says (absent: off). */
-export function applyWaterMoodConfig(config: { waterMood?: 'bold' } | undefined): void {
-  const on = config?.waterMood === 'bold';
+/** What the sea's config says, and what the player's row "Big-wave light" says. */
+let asked = false, wanted = true;
+
+/**
+ * On where the sea and the player both want it, and the water's program has what it is built on: the whole glitter (the
+ * rich sea, so High and Ultra) and `?faceLight=midday`. Without those the sky alone would change, over today's water.
+ */
+function refresh(): void {
+  const on = asked && wanted && glitterMode.on && faceLightOn();
   if (waterMood.on === on) return;
   waterMood.on = on;
   for (const listener of listeners) listener();
+}
+onGlitterChange(refresh);
+onFaceLightChange(refresh);
+
+/** The switch as a sea's config says (absent: off). */
+export function applyWaterMoodConfig(config: { waterMood?: 'bold' } | undefined): void {
+  asked = config?.waterMood === 'bold';
+  refresh();
+}
+
+/** The player's row, from the next picture; nothing without the switch. */
+export function setWaterMoodWanted(on: boolean): void {
+  wanted = on;
+  refresh();
 }
 
 /** A Rich program's cache-key part: empty with the switch off. */

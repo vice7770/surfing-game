@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { PRESETS } from './Graphics';
+import { PRESETS, withPreset } from './Graphics';
 import { SETTINGS_KEY, SettingsStore, defaultSettings, sanitizeSettings } from './Settings';
 
 function memory(initial: Record<string, string> = {}) {
@@ -211,6 +211,19 @@ describe('SettingsStore', () => {
     expect(goofy.value.gameplay.stance).toBe('goofy');
     const odd = new SettingsStore(memory({ [SETTINGS_KEY]: JSON.stringify({ gameplay: { stance: 'switch' } }) }));
     expect(odd.value.gameplay.stance).toBe('regular');
+  });
+
+  // `?waterMood=bold`: its row in Settings > Graphics, on by default and for a save from before it, kept over a preset change and a reload.
+  it("keeps the big-wave light's row on until it is turned off, and saves that", () => {
+    const storage = memory({ [SETTINGS_KEY]: JSON.stringify({ graphics: { preset: 'high', ...PRESETS.high } }) });
+    const store = new SettingsStore(storage);
+    expect(store.value.graphics.bigWaveLight).toBe(true);
+    store.update('graphics', { bigWaveLight: false });
+    store.update('graphics', withPreset(store.value.graphics, 'ultra'));
+    expect(new SettingsStore(storage).value.graphics).toMatchObject({ preset: 'ultra', bigWaveLight: false });
+    expect(sanitizeSettings({ graphics: { bigWaveLight: 'off' } }, defaultSettings()).graphics.bigWaveLight).toBe(true);
+    store.resetTab('graphics');
+    expect(store.value.graphics.bigWaveLight).toBe(true);
   });
 
   // `?slowBoard=square`: its row in Settings > Gameplay, on by default and for a save from before it.

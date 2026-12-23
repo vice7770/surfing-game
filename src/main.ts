@@ -48,7 +48,7 @@ import { BACKDROP_TIME, TIMES, backdropSettings, physicalSettingsFor, offeredPoo
 import type { WaterLook } from './scene/water/waterLook';
 import { setGlitterForGraphics } from './scene/water/glitter';
 import { DISPLAY_EXPOSURE, setWaterLight, waterLightLevel, waterLightState, type WaterLightLevel } from './scene/water/waterLight';
-import { WATER_MOOD, waterMood } from './scene/water/waterMood';
+import { WATER_MOOD, setWaterMoodWanted, waterMood } from './scene/water/waterMood';
 import { foamAlbedoMode, setFoamAlbedo, type FoamAlbedoValue } from './scene/water/foamAlbedo';
 import { setFoamStreaksForGraphics } from './scene/water/foamFreshness';
 import type { RideView } from './scene/SpectatorCamera';
@@ -485,6 +485,8 @@ class SurfGame {
     this.glowAntialias = resolved.glowSamples;
     // The sun's glitter comes with the rich sea (High, Ultra); Medium draws its road lite (the M1's frame budget).
     setGlitterForGraphics(resolved.richSea);
+    // The Canyon's big-wave light, on or off at once (its row in Settings > Graphics); nothing without `?waterMood=bold`.
+    setWaterMoodWanted(resolved.bigWaveLight);
     // Aged foam's streaks (web-ocean plan, item 7) take the headroom the glitter leaves: Low and Medium only.
     setFoamStreaksForGraphics(resolved.richSea);
     this.applyWaterLook(resolved.waterLook);
@@ -669,7 +671,8 @@ class SurfGame {
     const host = this.physicalMode.host;
     if (!started || !host) return false;
     const terrain = beachGround(host, settings.tide);
-    const bar = canyonBar(terrain, this.graphics?.beachDetail ?? 'medium', TIMES[conditions.time].sunHeight);
+    // The bar's evening lamps go by the sun shown: the mood has one sun, whatever the time of day chosen.
+    const bar = canyonBar(terrain, this.graphics?.beachDetail ?? 'medium', this.moodDrawn ? WATER_MOOD.sunElevation / 60 : TIMES[conditions.time].sunHeight);
     bar.setSun(this.currentSunDirection());
     this.beachBar = bar;
     this.scene.add(bar.root);
@@ -1543,7 +1546,8 @@ class SurfGame {
     const sky = this.moodDrawn ? (this.moodSky ??= new PhotoSky(this.renderer, 'assets/', moodSkyLoads(this.renderer, webLoads(this.renderer, 'assets/')))) : this.daySky;
     if (sky === this.photoSky) return;
     this.photoSky = sky;
-    void this.applySun({ sunHeight: this.shownSun.height, sunDirection: this.shownSun.direction });
+    // A paused game draws again once the sky is in.
+    void this.applySun({ sunHeight: this.shownSun.height, sunDirection: this.shownSun.direction }).then(() => { this.needsRender = true; });
   }
 
   /** The water look (G8) on every water drawing: the tank, the far ocean and the spray. */

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { ShaderLib, type Material, type WebGLProgramParametersWithUniforms } from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { surfZoneConfigFor } from '../../game/PhysicalMode';
@@ -12,7 +13,7 @@ import { setFaceLight } from './faceLight';
 import { applyLookSwitches } from './lookSwitches';
 import { glitterMode, setGlitter } from './glitter';
 import { moodFanLight } from './moodSpray';
-import { MOOD_READ, applyWaterMoodConfig, moodRewrite, moodRippleMap, onWaterMoodChange, waterMoodConfig, waterMoodSwitch } from './waterMood';
+import { MOOD_READ, applyWaterMoodConfig, moodRewrite, moodRippleMap, onWaterMoodChange, setWaterMoodWanted, waterMood, waterMoodConfig, waterMoodSwitch } from './waterMood';
 
 function compiled(material: Material) {
   const shader = { uniforms: {} as Record<string, unknown>, vertexShader: ShaderLib.physical.vertexShader, fragmentShader: ShaderLib.physical.fragmentShader };
@@ -28,6 +29,7 @@ describe('?waterMood=bold: the Canyon\'s water under a low sun (a trial)', () =>
   const glitter = { ...glitterMode };
   afterEach(() => {
     applyWaterMoodConfig(undefined);
+    setWaterMoodWanted(true);
     setFaceLight('off');
     setGlitter(glitter);
     vi.unstubAllGlobals();
@@ -107,7 +109,38 @@ describe('?waterMood=bold: the Canyon\'s water under a low sun (a trial)', () =>
     applyLookSwitches({});
   });
 
+  it('goes off and on at once with its row, never on without the switch, and only over the program it is built on', () => {
+    setFaceLight('midday');
+    setGlitter({ on: true });
+    const heard = vi.fn(), stop = onWaterMoodChange(heard);
+    setWaterMoodWanted(false);
+    setWaterMoodWanted(true);
+    expect([waterMood.on, heard.mock.calls.length]).toEqual([false, 0]);
+    applyWaterMoodConfig({ waterMood: 'bold' });
+    expect(waterMood.on).toBe(true);
+    setWaterMoodWanted(false);
+    expect(waterMood.on).toBe(false);
+    // The next sea keeps the row's word.
+    applyWaterMoodConfig(undefined);
+    applyWaterMoodConfig({ waterMood: 'bold' });
+    expect(waterMood.on).toBe(false);
+    setWaterMoodWanted(true);
+    expect([waterMood.on, heard.mock.calls.length]).toEqual([true, 3]);
+    // Medium's lite road and an address without the face light: today's picture whole, not a new sky over today's water.
+    setGlitter({ on: false, lite: true });
+    expect(waterMood.on).toBe(false);
+    setGlitter({ on: true });
+    expect(waterMood.on).toBe(true);
+    setFaceLight('off');
+    expect(waterMood.on).toBe(false);
+    stop();
+    // The page hands the row over with every other graphics setting, as it starts and at every change.
+    expect(readFileSync(new URL('../../main.ts', import.meta.url), 'utf8')).toContain('\n    setWaterMoodWanted(resolved.bigWaveLight);');
+  });
+
   it('lights the board\'s spray, and gives it today\'s text back', () => {
+    setFaceLight('midday');
+    setGlitter({ on: true });
     const fan = new BoardFanMesh() as unknown as Record<'streakMesh' | 'mistMesh', { material: { vertexShader: string } }>;
     const text = () => [fan.streakMesh.material.vertexShader, fan.mistMesh.material.vertexShader];
     const before = text();

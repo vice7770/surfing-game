@@ -3,13 +3,14 @@ import { defaultSettings } from '../game/Settings';
 import { App } from './App';
 
 /** The performance log's note, as an App with these settings writes it at this address. */
-function note(search: string, slowBoard: boolean, bodyMoves = true): string {
+function note(search: string, slowBoard: boolean, bodyMoves = true, bigWaveLight = true): string {
   vi.stubGlobal('location', { search });
   vi.stubGlobal('window', { location: { search }, innerWidth: 1600, innerHeight: 900, devicePixelRatio: 2 });
   vi.stubGlobal('document', { querySelector: () => null });
   const value = defaultSettings();
   value.gameplay.slowBoard = slowBoard;
   value.gameplay.bodyMoves = bodyMoves;
+  value.graphics.bigWaveLight = bigWaveLight;
   return (App.prototype as unknown as { perfNote(): string }).perfNote.call({ settings: { value } });
 }
 
@@ -26,5 +27,11 @@ describe("the performance log's note", () => {
     expect(note('?rider=new&bodyMoves=clips', true, true)).toContain(' · body moves on');
     expect(note('?rider=new&bodyMoves=clips', true, false)).toContain(' · body moves off');
     expect(note('?rider=new', true, true)).not.toContain('body moves');
+  });
+
+  it("says what the row of the Canyon's big-wave light is set to, only with its switch in the address", () => {
+    expect(note('?waterMood=bold', true)).toContain(' · big-wave light on');
+    expect(note('?waterMood=bold', true, true, false)).toContain(' · big-wave light off');
+    expect(note('?rider=new', true)).not.toContain('big-wave light');
   });
 });
