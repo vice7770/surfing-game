@@ -72,7 +72,9 @@ try {
     console.log(spec.name);
   }
 } finally {
+  // Chrome still writes to its folder while it closes.
+  const closed = new Promise((done) => { chrome.once('exit', done); });
   chrome.kill();
-  await sleep(500);
-  rmSync(profile, { recursive: true, force: true });
+  await Promise.race([closed, sleep(5000)]);
+  rmSync(profile, { recursive: true, force: true, maxRetries: 8, retryDelay: 250 });
 }

@@ -1,6 +1,6 @@
 /** One recorded frame (`record-rides.ts`) put into the drawing's state as the page does it (`PhysicalMode`), for the tools that draw rides. */
 import type { RiderMotion } from '../../../../../src/scene/rig/riderMotion';
-import { readRiderSnapshot, type RiderVisualState } from '../../../../../src/scene/rig/riderVisualState';
+import { NO_STROKE, readRiderSnapshot, type RiderVisualState } from '../../../../../src/scene/rig/riderVisualState';
 import { RIG_SWITCHES } from '../../../../../src/scene/rig/stanceBlend';
 import { RIDER_SNAPSHOT } from '../../../../../src/wave/SurfZoneRunner';
 import { SETTLE_TIME, standRiseTime } from '../../../../../src/physics/AttachedRider';
@@ -25,6 +25,9 @@ export function play(state: RiderVisualState, motion: RiderMotion, f: any): void
   // Rides recorded before the touch was stored: nothing known, so drawn as before.
   state.touch[0] = f.touch?.[0] ?? Number.NaN;
   state.touch[1] = f.touch?.[1] ?? Number.NaN;
+  // Lying, an arm pulls while the player paddles (`PhysicalMode`); rides recorded without it: none, as before.
+  state.stroking = f.input.paddle && state.phase === 'prone' ? 1 : 0;
+  Object.assign(state.stroke, f.stroke ?? NO_STROKE);
   motion.update(state, f.t);
   state.clock = f.t;
 }

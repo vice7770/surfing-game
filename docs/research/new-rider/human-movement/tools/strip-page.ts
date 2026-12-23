@@ -15,8 +15,9 @@ import { RiderMotion } from '../../../../../src/scene/rig/riderMotion';
 import { createRiderVisualState } from '../../../../../src/scene/rig/riderVisualState';
 import { between, play, setRise, setSwitches } from './play';
 
-interface View { script: string; wave: number; width: number; height: number; distance: number; side: number; look?: number; fov?: number; body?: string; rows?: Row[]; pose?: string; round?: boolean; turning?: boolean }
-interface Row { name: string; body?: string; pose?: string; times?: (number | null)[]; turning?: boolean }
+interface View { script: string; wave: number; width: number; height: number; distance: number; side: number; look?: number; fov?: number; body?: string; rows?: Row[]; pose?: string; round?: boolean; turning?: boolean; water?: number }
+/** A row may have its own side, distance and height of the camera. */
+interface Row { name: string; body?: string; pose?: string; times?: (number | null)[]; turning?: boolean; side?: number; distance?: number; look?: number; script?: string; wave?: number }
 /** `from` and `step` s after the stand, or `times`; `side`: the camera's bearing off the board's nose at the first moment, degrees (90 its left); `round`: it goes round with the board. A traced clip has its nose along z, `turning` where the clip's lens saw it. */
 interface Spec extends View { times?: number[]; hands?: boolean; from: number; step: number; count: number }
 /** `speed` 1 or slower; `title` under the pictures. */
@@ -62,6 +63,11 @@ class Stage {
     surfer.lodDistance = 1e9;
     patch.visible = false;
     patch.frustumCulled = false;
+    // Lying, half the surfer is under it: seen through (`water`, its opacity).
+    if (view.water !== undefined) {
+      patch.material.opacity = view.water;
+      patch.material.depthWrite = false;
+    }
     scene.add(sun, sun.target, new HemisphereLight('#eef4f8', '#8fa5ac', 3.2), new AmbientLight('#ffffff', 1.2), surfer.group, this.board, patch);
     this.camera = new PerspectiveCamera(view.fov ?? 24, view.width / view.height, 0.05, 100);
     setRise(this.state, data.search);
@@ -213,7 +219,7 @@ class Stage {
     if (this.view.pose) return '';
     const { input } = between(this.ride.frames, t + this.ride.stand);
     const stick = input.steer ? `stick ${input.steer > 0 ? 'left' : 'right'}` : '';
-    return [input.crouch ? 'L2' : '', input.compress ? 'R2' : '', input.snap ? 'Snap' : '', stick].filter(Boolean).join(' + ') || 'nothing held';
+    return [input.sprint ? 'sprint' : input.paddle ? 'paddle' : '', input.crouch ? 'L2' : '', input.compress ? 'R2' : '', input.snap ? 'Snap' : '', stick].filter(Boolean).join(' + ') || 'nothing held';
   }
 
   dispose(): void {
@@ -240,8 +246,9 @@ function write(ink: CanvasRenderingContext2D, text: string, x: number, y: number
   sheet.width = spec.width * spec.count;
   sheet.height = tall * rows.length;
   const ink = sheet.getContext('2d')!;
-  for (const [i, { name, body, pose, times }] of rows.entries()) {
-    const stage = await Stage.make({ ...spec, body, pose });
+  for (const [i, row] of rows.entries()) {
+    const { name, pose, times } = row;
+    const stage = await Stage.make({ ...spec, ...row });
     for (let shot = 0; shot < spec.count; shot += 1) {
       const t = (times ?? spec.times)?.[shot] ?? spec.from + shot * spec.step;
       const left = shot * spec.width;
