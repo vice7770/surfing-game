@@ -2513,6 +2513,8 @@ export class PhysicalMode {
   private spawnAt?: { x: number; z: number };
   /** The player's stance (the stances spec), sent with every request: the runner takes it up at the next ride. */
   stance?: StanceName;
+  /** The slow-board row in the settings, sent and taken up as the stance is; nothing without `?slowBoard=square`. */
+  slowBoard?: boolean;
   /** The running surf zone, once it has spun up. */
   host?: SurfZoneHost;
   /** The water look the sea's spray is drawn in (G9: Classic keeps its lip-impact spray as it was). */
@@ -2987,7 +2989,7 @@ export class PhysicalMode {
     const request = input || retry || place
       ? {
         paddle: false, popUp: false, steer: 0, ...input, retry,
-        ...(spawnAt ? { spawnAt } : {}), ...(place ? { place } : {}), ...(this.stance ? { stance: this.stance } : {}),
+        ...(spawnAt ? { spawnAt } : {}), ...(place ? { place } : {}), ...(this.stance ? { stance: this.stance } : {}), ...(this.slowBoard !== undefined ? { slowBoard: this.slowBoard } : {}),
         ...(this.boardSheets && this.host?.config.boardSpray === 'old' ? { boardSheets: this.boardSheets } : {}),
       } : undefined;
     this.boardSheets = undefined;

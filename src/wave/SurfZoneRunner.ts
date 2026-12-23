@@ -128,6 +128,8 @@ export interface SurfZoneRunnerOptions {
   spawnOut?: number;
   /** The player's stance for the first ride (the stances spec); later rides take the request's. */
   stance?: StanceName;
+  /** The slow-board row in the settings for the first ride (`AttachedRider.setSlowBoard`); later rides take the request's. */
+  slowBoard?: boolean;
   /**
    * The barrel library's case files (public/barrels, in the index's order). At a swept spot the board and rider
    * collide with the swept surface the page draws (the Padang Padang spec, Part B, PR 4); without them they ride the
@@ -156,6 +158,8 @@ export interface RideRequest extends RideInput {
   pocketReflex?: boolean;
   /** The player's stance, taken up at the next ride (a retry or a placement), never mid-ride. */
   stance?: StanceName;
+  /** The slow-board row in the settings, taken up as the stance is. */
+  slowBoard?: boolean;
   /** Online (board-spray): the other players' boards' sheets for this batch, from their poses (`BOARD_SHEET_STRIDE` each). */
   boardSheets?: Float32Array;
 }
@@ -587,6 +591,7 @@ export class SurfZoneRunner {
         ...(config.snapUpturn ? { snapUpturn: config.snapUpturn } : {}),
       });
       if (this.simulation.poolWave) this.session.rider.resumeSprintLine = true;
+      if (options.slowBoard !== undefined) this.session.rider.setSlowBoard(options.slowBoard);
       this.board = this.session.board;
     } else if (options.board) {
       this.board = new BoardBody(config.duckBody === 'old' ? { submerged: 'old' } : {});
@@ -808,9 +813,12 @@ export class SurfZoneRunner {
     if (session) {
       // A press (pop-up, retry, the front pump) counts once per batch; held controls apply to every step.
       const request = step === 0 ? input : { ...input, popUp: false, retry: false, place: undefined, ...(input.frontPump ? { frontPump: false } : {}) };
-      // The stance changes between rides: at a retry or a placement, or while the rider is off the board (a fallen
+      // The stance and the slow-board row change between rides: at a retry or a placement, or while the rider is off the board (a fallen
       // rider climbs back on without a retry, and nothing is drawn from the rider meanwhile).
-      if ((request.retry || request.place || !session.rider.attached) && request.stance) session.rider.stance = request.stance;
+      if (request.retry || request.place || !session.rider.attached) {
+        if (request.stance) session.rider.stance = request.stance;
+        if (request.slowBoard !== undefined) session.rider.setSlowBoard(request.slowBoard);
+      }
       if (request.retry) {
         if (request.spawnAt) this.rideLineup.set(request.spawnAt.x, 0, request.spawnAt.z);
         this.rideResets += 1;

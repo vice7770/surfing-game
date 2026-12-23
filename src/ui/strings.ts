@@ -385,6 +385,7 @@ export const EN = {
   'settings.stance': 'Stance',
   'settings.stance.regular': 'Regular (left foot forward)',
   'settings.stance.goofy': 'Goofy (right foot forward)',
+  'settings.slowBoard': 'Stand square on a slow board',
   'settings.hand.right': 'Right-handed',
   'settings.hand.left': 'Left-handed',
   'settings.steam': 'Steam Controller',

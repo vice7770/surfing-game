@@ -131,12 +131,12 @@ const devToolOnDevice = (waterSheetRequested || recordRequested || lookStillsReq
  */
 const inPage = typeof Worker === 'undefined' || (devFlag('inpage') && !devToolOnDevice);
 /** A surf zone with a rider the player controls, or none (the menu's waves, plan P8). */
-function surfZoneFactory(rider: boolean, stance: StanceName): SurfZoneHostFactory {
+function surfZoneFactory(rider: boolean, stance: StanceName, slowBoard: boolean): SurfZoneHostFactory {
   // `?renderSpacing=0.5` draws the water on a finer grid, for close recordings (dev flag).
   const renderSpacing = Number(devParam('renderSpacing')) || undefined;
   return inPage
-    ? (config, extra) => new LocalSurfZone(config, { rider, renderSpacing, stance, ...extra })
-    : (config, extra) => new WorkerSurfZone(config, undefined, { rider, renderSpacing, stance, ...extra });
+    ? (config, extra) => new LocalSurfZone(config, { rider, renderSpacing, stance, slowBoard, ...extra })
+    : (config, extra) => new WorkerSurfZone(config, undefined, { rider, renderSpacing, stance, slowBoard, ...extra });
 }
 /**
  * Online (spec N1): the rider starts at `spawn` (m along shore from the take-off, and
@@ -144,10 +144,10 @@ function surfZoneFactory(rider: boolean, stance: StanceName): SurfZoneHostFactor
  * room's clock.
  */
 /** Surf School (spec L2): a surf zone with the player's rider, starting from a recorded sea. */
-function recordedSurfZoneFactory(sea: Uint8Array, stance: StanceName): SurfZoneHostFactory {
+function recordedSurfZoneFactory(sea: Uint8Array, stance: StanceName, slowBoard: boolean): SurfZoneHostFactory {
   return inPage
-    ? (config, extra) => new LocalSurfZone(config, { rider: true, stance, ...extra }, sea)
-    : (config, extra) => new WorkerSurfZone(config, undefined, { rider: true, stance, ...extra }, { sea });
+    ? (config, extra) => new LocalSurfZone(config, { rider: true, stance, slowBoard, ...extra }, sea)
+    : (config, extra) => new WorkerSurfZone(config, undefined, { rider: true, stance, slowBoard, ...extra }, { sea });
 }
 function onlineSurfZoneFactory(spawn: { spawnAlong: number; spawnOut: number }, sea: Uint8Array | undefined, stance: StanceName): SurfZoneHostFactory {
   return inPage
@@ -300,6 +300,8 @@ class SurfGame {
   private surfSwell: SwellSize = 'practice';
   /** Settings: Regular or Goofy (the stances spec), from the next ride. */
   private stance: StanceName = 'regular';
+  /** Settings: the slow-board row (`?slowBoard=square`), from the next ride. */
+  private slowBoard = true;
   /** The sun the environment shows now, whoever set it. */
   private shownSun = { height: START_SUN.sunHeight, direction: START_SUN.sunDirection };
   /** The graphics settings in force (plan P8); until applied, today's defaults. */
@@ -512,7 +514,7 @@ class SurfGame {
       school?: boolean;
     } = {},
   ): Promise<boolean> {
-    const factory = options.factory ?? surfZoneFactory(options.rider ?? true, this.stance);
+    const factory = options.factory ?? surfZoneFactory(options.rider ?? true, this.stance, this.slowBoard);
     // An online room fixes its own sea (components included); otherwise the GPU tier decides.
     const tier = options.overrides || this.graphics?.richSea === false ? undefined : gpuTier;
     if (!(await this.physicalMode.start(settings, seed, this.water, options.overrides ?? {}, factory, tier))) return false;
@@ -849,6 +851,12 @@ class SurfGame {
   setStance(stance: StanceName): void {
     this.stance = stance;
     this.physicalMode.stance = stance;
+  }
+
+  /** Settings: the slow-board cure on or off, taken up as the stance is. Nothing without `?slowBoard=square`, nor online, where the room pins it off. */
+  setSlowBoard(on: boolean): void {
+    this.slowBoard = on;
+    this.physicalMode.slowBoard = on;
   }
 
   setPaused(paused: boolean): void {
@@ -1203,7 +1211,7 @@ class SurfGame {
     this.physicalMode.idleView = 'overview';
     this.physicalMode.defaultView = camera;
     const started = await this.startPhysical(wave.config.seed, settings, {
-      sun: TIMES.midday, rider: true, factory: recordedSurfZoneFactory(sea, this.stance), overrides: lessonConfig(wave), school: true,
+      sun: TIMES.midday, rider: true, factory: recordedSurfZoneFactory(sea, this.stance, this.slowBoard), overrides: lessonConfig(wave), school: true,
     });
     if (!started) return false;
     this.placeRider(startPlacement(wave, start));
@@ -1758,6 +1766,7 @@ game.setSurfer(settings.value.surfer);
 game.setNameTags(settings.value.gameplay.nameTags);
 game.setPocketReflex(settings.value.gameplay.pocketReflex);
 game.setStance(settings.value.gameplay.stance);
+game.setSlowBoard(settings.value.gameplay.slowBoard);
 settings.subscribe((value, change) => {
   if (change === 'graphics' || change === 'detected') applyGraphics();
   if (change === 'surfer') game.setSurfer(value.surfer);
@@ -1765,6 +1774,7 @@ settings.subscribe((value, change) => {
     game.setNameTags(value.gameplay.nameTags);
     game.setPocketReflex(value.gameplay.pocketReflex);
     game.setStance(value.gameplay.stance);
+    game.setSlowBoard(value.gameplay.slowBoard);
   }
 });
 // C1: the 2026 Steam Controller over WebHID, offered to every pad reader as one more standard pad.
