@@ -1,8 +1,8 @@
 # Is the breaking power right?
 
-*The foam engine's builder (Claude Opus 5.6), 23 December 2026. A study of the reading only: the sea is untouched, and the rule below is not built yet.*
+*The foam engine's builder (Claude Opus 5.6), 23 December 2026. The sea is untouched; only the reading changed. **The cure is built** (`BreakingPower.read`, only with `?foamEngine=on`): "today's rule" below is the one until then.*
 
-**No. The foam gets about a quarter of what a breaking wave loses.** Around each breaking crest a Big wave loses 16 to 27 kW a metre of crest; `BreakingPower` reads 4 to 8. On Medium it loses 6.6 and we read 0.8.
+**It wasn't. The foam got about a quarter of what a breaking wave loses.** Around each breaking crest a Big wave loses 16 to 27 kW a metre of crest; `BreakingPower` reads 4 to 8. On Medium it loses 6.6 and we read 0.8.
 The wave does die in the surf. We don't see most of it for two reasons: the height is measured from the still water instead of from the drained trough the wave runs into, and the result is then cut by the breaking strength.
 
 **Smallest honest cure, one line:** the loss of a full bore from the water ahead up to the crest, times the root of the breaking strength. It gives 86 to 93 % of the loss on three seas in water over 0.6 m deep (83 to 92 % with the swash); the root was chosen on the first and held on the other two.
@@ -76,7 +76,7 @@ The rule, `BreakingPower.read`, the line that sets `this.power[jump]`:
 ## The cure
 
 ```ts
-const ahead = Math.max(0.05, this.ahead[jump]);
+const ahead = Math.max(BREAKING_POWER.shallowest, this.ahead[jump]); // 0.05 m
 this.power[jump] = SEA_WATER_DENSITY * Math.sqrt(this.strength[jump]) * boreDissipation(ahead, ahead + this.tall[jump]);
 ```
 
@@ -96,18 +96,68 @@ this.power[jump] = SEA_WATER_DENSITY * Math.sqrt(this.strength[jump]) * boreDiss
 - **The bore formula is physics; the root is a fit.** It has no source.
 - **Weak spots:** in water under 0.6 m the cure reads only 0.35 to 0.7 of the loss (at the very edge today's rule reads up to 1.5 times the loss). Just after a crest starts to break it reads 13 to 35 % too much.
 
+## The graphics card's sea
+
+The same Big sea (seed 4, 64 waves) after 20 s on the card, taken over by both and stepped on side by side, once:
+
+| After | Jumps, card and processor | Power apart, all together | Worst jump | Rows of the breaking line | Energy read since, MJ |
+| --- | --- | --- | --- | --- | --- |
+| 1 step | 758, 758, the same places | 0.6 in a million | 0.02 % | 674, 674 | 0.1117, 0.1117 |
+| 2 s | 761, 761, the same places | 3 in a million | 0.01 % | 694, 694 | 12.895, 12.895 |
+| 10 s | 545, 545, all but one | 33 in a million | 0.5 % | 555, 555 | 42.810, 42.810 |
+| 20 s | 522, 522, the same places | 0.02 % | 45 % | 508, 507 | 72.645, 72.643 |
+
+The water itself drifts apart by then (1.7 mm at most), as single and double precision do. The reading adds nothing to it.
+
 ## What it does to the front
 
-Worked out from the laws with the power held steady, not run in the engine. Foam F is m³ a metre, the limit is 0.35 H².
+Run in the engine (`power-front.ts`), both readings on the same sea, 84 s from 40 s on, fronts in water over 0.6 m deep. F is foam, m³ a metre; the limit is 0.35 H².
 
-| | F: middle, top tenth | Length down the face: middle, top tenth | Crests at the limit |
+| | F: middle, top tenth | Length down the face: middle, top tenth | Depth: middle, top tenth | Fronts at the limit | Energy given to the foam, from 28 s on |
+| --- | --- | --- | --- | --- | --- |
+| Big, seed 4: old | 0.27, 0.76 | 1.7, 2.9 m | 16, 26 cm | 3 % | 148 MJ |
+| Big, seed 4: new | 0.92, 2.4 | 3.2, 5.1 m | 29, 47 cm | 47 % | 591 |
+| Big, seed 7: old | 0.52, 1.6 | 2.4, 4.2 m | 22, 39 cm | 12 % | 391 |
+| Big, seed 7: new | 1.2, 3.7 | 3.6, 6.3 m | 33, 58 cm | 50 % | 978 |
+| Medium, seed 4: old | 0.07, 0.29 | 0.9, 1.8 m | 8, 16 cm | 1 % | 25 |
+| Medium, seed 4: new | 0.47, 1.2 | 2.3, 3.6 m | 21, 33 cm | 27 % | 151 |
+
+At the limit the foam lies 2.9 wave heights long. On the law's slope of 0.3 that is about 0.8 of the height from crest to toe: near the full white front the owner asked for, and it comes from the energy. Half the fronts on Big sit at the limit, so 0.35 H² now decides how they look.
+
+## The last metres before the beach
+
+| z −10 to 0 | Lost, kW a metre of beach | Old reading | New reading |
 | --- | --- | --- | --- |
-| Big, seed 4: today | 0.26, 1.0 | 1.7, 3.3 m | 2 % |
-| Big, seed 4: cure | 1.25, 3.0 | 3.7, 5.7 m | 54 % |
-| Big, seed 7: today, cure (middle) | 0.58, 1.7 | 2.5, 4.3 m | 8 %, 55 % |
-| Medium: today, cure (middle) | 0.06, 0.61 | 0.8, 2.6 m | 0 %, 28 % |
+| Big, seed 4 / 7 | 0.46 / 1.06 | 0.79 / 1.82 | 0.24 / 0.65 |
+| Medium | 0.19 | 0.18 | 0.09 |
 
-At the limit the foam lies 2.9 wave heights long. On the law's slope of 0.3 that is about 0.8 of the height from crest to toe: nearly the full white front the owner asked for, and it comes from the energy. More than half the crests would then sit at the limit, so 0.35 H² decides how they look.
+(84 s; the loss over the wider strip round each crest.) The new reading gives half of the loss there and about a third of the old. **The white does not go out:** fronts bring their foam with them, and near the sand the limit, not the power, set it.
 
-**One thing must not grow with it: the lip's splash.** While a lip is in the air its section keeps the power, and on landing gives it up as splash and as the mass's first water. With the cure that energy is 3 to 4.5 times larger.
-The strongest tenth's lip would go from 0.28 to over 1 m³ of water a metre, as much as the whole roller, and the splash with it. The lip needs its own limit, or its energy should stay on today's reading.
+| | Mean F of a front, z −10 to −5: old, new | z −5 to 0: old, new | All the foam at the fronts there, new over old |
+| --- | --- | --- | --- |
+| Big, seed 4 | 0.241, 0.244 | 0.173, 0.153 | 1.42, 1.11 |
+| Big, seed 7 | 0.396, 0.378 | 0.254, 0.229 | 1.19, 1.07 |
+| Medium | 0.117, 0.136 | 0.078, 0.074 | 1.91, 1.25 |
+
+One front holds 5 to 12 % less in the last 5 m, but more fronts live that far. Nothing is needed. If it ever looks thin there, the one line would be to read, in still water under 0.3 m, the larger of the two readings: `Math.max(power, lip)`. It would read too much there, as before.
+
+## The lip keeps the old reading
+
+While a lip is in the air its section keeps the power, and on landing gives it up as splash and as the mass's first water. The new reading would make that 3 to 4.5 times larger: the strongest tenth's lip would go from 0.28 to over 1 m³ of water a metre, as much as the whole roller.
+So a lip in the air takes up the old one (`BreakingPower.lip`) until it has a limit of its own. What the wave loses beyond that while the lip falls makes no foam and is counted (`FoamSections.aloft`): 6 % of the energy on Big seed 4, 7 % on seed 7, 5 % on Medium. The foam thrown up is 4 to 12 % less than before.
+
+## What the pieces have to hold
+
+| | Rows at once: middle, most | Pieces thrown: most in a step (room 512), a second | Living pieces asked for: middle, top tenth, most |
+| --- | --- | --- | --- |
+| Big, seed 4: old | 506, 762 | 127, 461 | 3,700, 133,000, 266,000 |
+| Big, seed 4: new | 596, 835 | 137, 431 | 12,000, 195,000, 299,000 |
+| Big, seed 7: old | 722, 1,040 | 303, 1,080 | 4,100, 136,000, 366,000 |
+| Big, seed 7: new | 782, 1,200 | 282, 1,027 | 10,900, 232,000, 466,000 |
+| Medium: old | 226, 633 | 64, 123 | 140, 2,500, 38,700 |
+| Medium: new | 309, 700 | 55, 78 | 680, 8,300, 69,300 |
+
+- **Rows hold:** 1,200 at most against the 4,096 the card takes. **Thrown pieces hold.**
+- **Living pieces don't fit at the finest grain, and didn't before:** Big asks for more than 100,000 in 26 to 27 % of the time (17 to 19 % with the old reading), Medium never.
+- **That column is worked out, not counted:** from the size law and the fill of 0.7 in `foamMotion.ts` on `claude/foam-live` (cf971adff), with the eye 2.5 m high and 9 m in front of the strongest crest in the middle of the bay. Foam left behind the front is not in it. It asks the most when a front is a few metres from the eye.
+- **The motion already handles it:** when the ring's 114,688 places fill up, its pieces grow, the far ones first. At the busiest moment they would have to be about 1.6 times wider on average (the cube root), against 1.5 before. The memory is one of places, not of foam, so it doesn't grow.
