@@ -512,6 +512,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **Corrected here:** from 09:59 to 11:23 the orchestration took the "particule texture" for a recorded simulation and had a body and its
      drops made in Blender. That path is closed (`claude/foam-forms` 2f3840e0b keeps what was learnt).
    - **What it doesn't settle:** the switch stays off in the owner's build until they have seen the Canyon film.
+   - **When the foam may start** (15:45 UTC). Compared with the owner's video our foam starts about 4 m too late behind the breaking point (`claude/foam-births` 4007a26c4, `WALL.md`): no foam until the lip lands. That wait
+     carries out the owner's word of 2026-10-11, "I don't want the wave to become white then have the spilling". The physics advisor's ruling: while the lip falls the front may get what the wave loses beyond the lip's share, never under
+     a real tube. Built as `?foamStart=`: on the very steep part of the reef by default, because clip 51 shows it there; **on ordinary waves only if the owner says so after a film, old beside new**.
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
      what is being worked on and how many agents are working on it"; "always update Breakline overview so im aware of what is being worked and
@@ -666,6 +669,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      stands the board up in 186 of 2,160 rides (87° at most; the ride in the picture 78 to 80°), and falls half a second later. Numbers: G13 of `docs/research/movement-gaps.md`.
    - **Next:** that change on the Canyon's ordinary waves with the stability report (order 14, `claude/sees-wave`, Opus 5.6, xhigh, from 15:17 UTC), since it may help all riding; the light moment at the lip (`claude/vertical-turn`).
      Nothing goes into the ride before that.
+   - **The light moment at the lip** (15:45 UTC, aaa77a667): the fins turn the board, and the surfer's shoulders have to be thrown into the turn about a quarter of a second before the board goes light. Being tried on the test wave with the
+     surfer who sees the wall, balance by the feet only.
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.

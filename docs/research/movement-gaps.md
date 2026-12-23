@@ -280,6 +280,10 @@ The owner's question of 13:33 UTC, with a still of clip 51 at 16.90 s: "I need t
   **So hull, fins and water can do it; today's surfer can't.** The surfer meets the wall with speed and keeps leaning toward it. With the balance's upright taken from the water a moment ahead the board stands as in the still, and half a second
   later the surfer falls: at the lip the feet carry almost nothing, and what turns the board there is still open. On an ordinary 22° test face the same change made 141 of 334 rides longer and 12 shorter. It is close to a road closed
   three times (the water's slope as a sense); the look ahead is new. Next: the same on the Canyon with the stability report (`claude/sees-wave`), and the light moment at the lip.
+- **What turns the board at the top** (15:45 UTC, `claude/vertical-turn` aaa77a667; measured on 198 clean rides of the board alone, then worked out on paper for our surfer): the water does. Of 111° in half a second the fins give 86, because the
+  board lies across its own way and swings round like a weathervane while that way turns down the face; 92 % of the fins are still in the water. A surfer's shoulders can add enough only if they are thrown into the turn BEFORE the board goes
+  light, for 0.2 to 0.25 s with half the weight or more on the feet; a throw that begins in the light moment gives 20° and swings back. The clip does the same: shoulders 110° in 0.28 s, the board a quarter of a second later.
+  Still open: just before the light the push comes from 52° beside the deck's up, and feet can hold 42 at most, so the surfer has to arrive in line with it. A trial on the test wave runs.
 - **The wave this needs:** an even bend of about 2 m or more at the foot. The Canyon's designed steep part has 1.7 to 2.1 m on Big (6 of 385 rides past 60°) and 1.4 m on Medium (none, 55° at most).
 - **The test:** on the Canyon's own steep part, three seas: the board 65° up or more within the top quarter of the wave; from there to the nose 60° down in 0.7 s or less; still up two seconds later, in one start of three.
 
