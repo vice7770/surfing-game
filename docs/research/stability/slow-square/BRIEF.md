@@ -47,22 +47,33 @@ The owner's goal is both at once, stability and agility. A gain in one that is p
 
     want = s · c · ( clamp(T, ±10°) − ( L + 0.2 s · L' ) )        q goes to want with a time constant of 0.08 s
 
-- `s`: 1 at 6 m/s and under, 0 at 7.5 m/s and over, straight in between, by the board's forward speed through the water as the new balance feels it (`speedFelt`).
-- `c`: 1 with the stick centred, 0 from 0.3 of its way, straight in between.
+- `s`: 1 at 5 m/s and under, 0 at 6 m/s and over, straight in between, by the board's forward speed through the water as the new balance feels it (`speedFelt`).
+- `c`: 1 with the stick centred, 0 from 0.3 of its way, straight in between. **And 0 from the stick being out until the turn is over:** until the lean he believes he has now (`estimate[2]`) has once been under 12°. Then it stays on until the stick is out again. At the start and at every reset the turn counts as over. On one tick the stick is looked at first, then the lean.
 - `T`: the water's tilt across the board as the new balance feels it (`PlannedWaterBalance.tilt`), in the sign of the lean asked: square to the water.
 - `L`: the surfer's own lean as the balance believes it (`estimate[2]`), and `L'` its rate (`estimate[3]`), the same sign.
 
-*This is the final law, of 2026-12-23. The one ordered first took twice his own lean, no rate, and eased in 0.2 s. It kept the surfer up as long but rocked him. On the same 72 turns (Big, the 8 waves where
+*Changed on 2026-12-23 at about 05:24 UTC, after the first Medium seas of the game's own rides: the end of the turn comes first, and it acts from 6 m/s down, where it was 7.5. Without the wait the law stood the surfer up out of the lean the turn runs on with, and ended the turn. `med:s2:w5:none:left`:
+the stick is let go at 2.0 s with 15 to 20° of lean at 5.4 m/s; the nose was at 7° after 4 s, where today it runs on to 67°. The orchestration's bench, Medium, 156 rides on 11 waves, no push, rides up to 12 s:*
+
+| | mean | longer / shorter by 0.3 s | nose at 4 s, rides that last 6 s today | lose more than 10° |
+| --- | --- | --- | --- | --- |
+| today | 4.97 s | | | |
+| the law without the wait (`sq1` in the tables of this round) | 6.46 | 100 / 11 | −6° | 8 of 28 |
+| **the law as it is now** | 5.98 | 88 / 2 | 0° | 1 of 28 |
+
+*Compress alone: 5.66 s today, 7.14 (29 / 7) without the wait, 6.83 (33 / 1) now.*
+
+*The law without the wait, of the same morning. The one ordered before it took twice his own lean, no rate, and eased in 0.2 s. It kept the surfer up as long but rocked him. On the same 72 turns (Big, the 8 waves where
 boards run out, Compress and Crouch, no push, rides up to 12 s):*
 
 | | mean | longer / shorter by 0.3 s | nose at 3 s | his lean turns back by 8° or more |
 | --- | --- | --- | --- | --- |
 | today | 5.91 s | | | 0.11 times a second |
 | twice his lean, 0.2 s (the first) | 7.14 | 44 / 3 | −4.4° | 0.28 |
-| **once, 0.2 s ahead, 0.08 s (the final one)** | 7.26 | 45 / 2 | −2.6° | 0.05 |
+| **once, 0.2 s ahead, 0.08 s (the one kept, then with the wait)** | 7.26 | 45 / 2 | −2.6° | 0.05 |
 
-*The tables of section 2 were ridden with the first one; the orchestration rides them again. On the bench the final one is `squareTo: { share: 1, most: 10°, ease: 0.08, back: 1, ahead: 0.2, full: 6, none: 7.5,
-own: 'felt' }`, commit `b237b6a41` on `claude/snap-try`.*
+*The tables of section 2 were ridden with the first one; the orchestration rides them again. On the bench this one is `squareTo: { share: 1, most: 10°, ease: 0.08, back: 1, ahead: 0.2, full: 6, none: 7.5,
+own: 'felt' }`, commit `b237b6a41` on `claude/snap-try`; the changed one has `full: 5, none: 6, arm: 12°`.*
 
 `T`, `L` and `L'` are taken as they stand when the tick begins, before this tick's senses come in; `s` uses the speed this tick will feel.
 
@@ -71,7 +82,7 @@ if the order of things within a tick differs from the bench's, tell me.
 
 - **Not while Snap is held or still fading** (`snapping`, `snapLeft`), and not with `waterPicture` off (then there is no felt tilt, and the switch does nothing).
 - **The back-foot press, the front pump and the quick way up:** ridden with it in M6. If one of them is worse, leave the law out while it acts and say so.
-- **Tests, written first:** off, every ride is today's to the last bit; over 7.5 m/s, and with the stick past 0.3, it adds nothing, to the last bit; on flat water with no lean it adds nothing; the sign, on a tilt to either side and on a lean to either side; it fades in and out without a jump; Snap keeps its ride; a second ride starts clean. See each one fail with its line taken out.
+- **Tests, written first:** off, every ride is today's to the last bit; over 6 m/s, and with the stick past 0.3, it adds nothing, to the last bit; one for each edge of the wait; on flat water with no lean it adds nothing; the sign, on a tilt to either side and on a lean to either side; it fades in and out without a jump; Snap keeps its ride; a second ride starts clean. See each one fail with its line taken out.
 - **Nothing else changes.** No tuning. If you think something needs it, say so in the hand-back.
 
 ## 4. What to measure
@@ -84,7 +95,7 @@ The address of every ride is `docs/research/stability/wet-rail/address.txt` (the
 | M2 | The full stability report with `slowBoard=square`, alone and together with `railWet=on`. The base and the wetter board alone are order 10's rows, if M1 holds for a Canyon sea as well | alone: no group with more balance falls, and no ride that lasted its 5 s falls. Together: the same, against today |
 | M3 | Every regression by `CLAUDE.md`'s rule is named and explained from its own rows | each has a cause, or is said to have none found |
 | M4 | The same rides on to 8 s (order 10 has the way to do it) | more up after 6 and 8 s, by stance and size |
-| M5 | How far the way of travel and the nose have turned 1.0, 1.5 and 2.0 s after the stick, and how far the nose runs on in the 1.5 s after the let-go, by stance and side. How often his lean turns back by 8° or more on a slow board with the stick centred, a second | turned: no median under −0.5°. The run-on and the rocking are reported, no line |
+| M5 | How far the way of travel and the nose have turned 1.0, 1.5 and 2.0 s after the stick, and the nose at 2.0, 2.5, 3.0, 3.5, 4 and 5 s after the stand, by stance and side. How often his lean turns back by 8° or more on a slow board with the stick centred, a second | turned: no median under −0.5° up to 2 s after the stick. The run-on, on the rides that last 6 s today: no stance and size with 8 or more of them loses more than 3° in the middle at 4 s. The rocking is reported, no line |
 | M6 | On a slow board: the owner's pump (L2 held, R2 pulsed), the back-foot press, the front pump, and the new Snap (`snapFace=catch`, if this branch has it; if not, say so) | nothing worse than today by more than one ride of 30 |
 | M7 | The late falls on a slow board: the board's speed **through the water** as the lean passes 12° for the last time, today and with the switch | reported |
 | M8 | `npx tsc --noEmit -p .`, the touched suites by path, the whole suite once at the end | clean; nothing new fails (three old ones do on the base) |

@@ -45,3 +45,27 @@ final law; the switch: commit `bbcfb2931`. The bench's own numbers (section 2 of
 ## 4. How much of it is chance
 
 Order 10 rode a control: the switch off and the stick one step (1/60 s) later. On Big's 120 steering rides that lost one ride and saved none, and on Medium's 28 it moved no fall by more than 0.1 s. That is the size of chance here. I don't ride it again.
+
+## 5. The law changed: what holds from here on
+
+*2026-12-23, about 05:33 UTC, committed before any ride of the changed law was made. The change is the orchestration's (the brief, section 3): the law waits until the turn is over, and it acts from 6 m/s down instead of 7.5.*
+
+**What I had seen by then, of the law without the wait:** all three Medium seas and the first two Big ones, to 8 s, against today. To 5 s nothing was worse by the rule: Medium's balance falls went from 16 to 13 (I had expected about 5) and Big's didn't change. But the turn's run-on was cut on Medium: of the pairs that still stood at 5 s, 7 of 11 had lost more than 10° of nose. That is why it changed. Those rides stay as an arm of their own, `sq1`, for the README. No line is judged on them.
+
+**The arms now:** `off`, `sq` (the changed law), `both` (the changed law with `railWet=on`), and order 10's `on` for the wetter board alone, to 5 s. I don't ride my own `wet`.
+
+**M5 is stricter.** The lines of section 2 stay (no median of the way or the nose under −0.5° at `tS` 2.0, 2.5 and 3.0). On top of it:
+
+- the nose is reported at `tS` 2.0, 2.5, 3.0, 3.5, 4 and 5 s, with the median, the worst tenth and how many lose more than 10°;
+- **the run-on is judged on the rides that last 6 s in `off`: no stance and size with 8 or more such rides loses more than 3° in the middle at `tS` 4.** A surfer who turns further because he is already falling isn't a turn to keep.
+
+**All other lines stay as they were.** Two readings are added, neither with a line: every count of "still up" a second time with the ride ended where the surfer stops standing (on a board under 4 m/s, 45° over or less than 0.3 of his weight on the feet for 0.1 s), because the game's fall test lets him lie on a board that has stopped for up to a second; and the falls in which the board gives way under a surfer who is still within 5° of upright.
+
+| | What I expect now |
+| --- | --- |
+| M2, `sq` | No group with more balance falls and no ride lost. Medium 16 to about 14; the others the same or one fewer |
+| M2, `both` | **Misses,** as before: the two in Snap, `big:s3:w13:none:left` and `tw-ride:none:left` stay lost, and of Medium's five at most three come back |
+| M4 | Fewer gained than `sq1`: on Medium, turns, 1 to 3 more at 6 s; Compress and Crouch on Big the most |
+| M5 | Both lines pass. Within 1° everywhere up to 3 s |
+| M6 | No worse: the law now also waits after the stick in `footturn`. The front pump is still the likeliest |
+| M7 | Today about 3.5 m/s, with the law about 2.5 |
