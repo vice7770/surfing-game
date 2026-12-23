@@ -3254,6 +3254,7 @@ export class PhysicalMode {
       this.scene.add(live.pieces.mesh);
       // The water is white under them. It takes its foam before they take their steps, so the fronts are carried on to its moment.
       const under = new FoamUnder();
+      water.setFoamLace(true);
       water.foamTone = (surface, air, grid) => {
         const sea = this.shown && water.drawnLook === 'rich' ? this.host?.snapshot : undefined;
         const lag = sea ? sea.status.seaTime - live.time : Number.NaN;

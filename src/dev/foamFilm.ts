@@ -50,8 +50,8 @@ interface FoamShot {
   /** With the foam engine on: each moment again as `plain` (no heads), `no-tone` (the water's own white left), `no-spray`, `no-bits`, `no-grain` (the skin's own), or `weak`, `strong` (its energy times `WEAK_STRONG`, spray off) and the same with `-spray`. */
   also?: ('plain' | 'no-tone' | 'no-spray' | 'no-bits' | 'no-grain' | 'weak' | 'strong' | 'weak-spray' | 'strong-spray')[];
   quality?: number;
-  /** The game's own live foam (`?foamEngine=on`) again by each name: with other numbers of `PIECES_LOOK`, another sheet, or `under: false`, without the white under it. `held` draws the pieces of the moment before: standing `still`, or each gone on at its `own` speed; `pan` turns the camera by so many pixels, so that only what the picture's own grid does to them changes. */
-  looks?: Record<string, { look?: Partial<PiecesLook>; sheet?: string; under?: boolean; held?: 'still' | 'own'; pan?: number }>;
+  /** The game's own live foam (`?foamEngine=on`) again by each name: with other numbers of `PIECES_LOOK`, another sheet, or `under: false`, without the white under it. `held` draws the pieces of the moment before: standing `still`, or each gone on at its `own` speed; `pan` turns the camera by so many pixels, so that only what the picture's own grid does to them changes; `lace: false` leaves the flat foam as it was before the engine's lace. */
+  looks?: Record<string, { look?: Partial<PiecesLook>; sheet?: string; under?: boolean; held?: 'still' | 'own'; pan?: number; lace?: boolean }>;
   /** The game's live foam within so many m of the first camera: how its pieces stir from one of `steps` to the next (`measureStir`). */
   stir?: number;
   /** What the live foam has in the air, more than so many m over the water and within 40 m of the first camera: where from, how old, how fast. */
@@ -392,7 +392,7 @@ async function drawLooks(hooks: RecordingHooks, looks: NonNullable<FoamShot['loo
   const { water } = mode.rollerFront;
   const { FoamPieces, PIECES_LOOK } = await import('../scene/foamLive/FoamPieces');
   const tone = water.foamTone;
-  for (const [name, { look, sheet, under = true, held, pan = 0 }] of Object.entries(looks)) {
+  for (const [name, { look, sheet, under = true, held, pan = 0, lace = true }] of Object.entries(looks)) {
     if (!looksDrawn.has(name)) looksDrawn.set(name, FoamPieces.of(await sheetOf(sheet), water.materialUniforms, live.motion, look && { ...PIECES_LOOK, ...look }));
     const pieces = looksDrawn.get(name);
     mode.scene.add(pieces.mesh);
@@ -401,9 +401,11 @@ async function drawLooks(hooks: RecordingHooks, looks: NonNullable<FoamShot['loo
     const [heldPlace, heldMove] = old ? [texture(old.place), texture(old.move)] : [];
     const turn = pan * 2 * Math.tan((camera.fov * Math.PI) / 360) / (hooks as Any).renderer.domElement.height;
     camera.rotateY(turn);
+    water.setFoamLace(lace);
     camera.updateMatrixWorld();
     await draw(name, () => { live.pieces.mesh.material.visible = false; if (heldPlace) pieces.show(heldPlace, heldMove); else pieces.follow(live.motion); water.foamTone = under ? tone : undefined; water.written = undefined; });
     camera.rotateY(-turn);
+    water.setFoamLace(true);
     camera.updateMatrixWorld();
     water.foamTone = tone;
     water.written = undefined;

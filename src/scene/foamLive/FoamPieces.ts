@@ -58,7 +58,7 @@ export const PIECES_LOOK = {
    * radius in m at first, by so much a second, and at most. The sheet's crumbs stand in it so many times side by side, least and
    * most, so a fleck is one or two centimetres, and toward its rim they thin out. They are solid: the gaps let the sky through (P).
    */
-  spray: { over: 0.12, from: 0.04, opens: 0.2, most: 0.12, times: [3, 5] },
+  spray: { over: 0.12, alone: [0.3, 0.4], from: 0.04, opens: 0.2, most: 0.12, times: [3, 5] },
   /** Near the eye no piece is larger, in radius, than this share of its distance: the sheet's grain is then as fine as the picture's, and none is a boulder (P). */
   spans: 0.065,
   /** How far a piece in the pile may stand out over its top, share of its radius: long ones lie, they don't stick up (P). */
@@ -197,7 +197,7 @@ if ( fpPlace.w >= 0.0 && fpAway > ${f(L.near[0])} ) {
     // Its own number, the same all its life.
     float own = fract( fpHash( float( fpPiece ) + 0.5 ) + foamChance( fpMove ) );
     // A lump thrown out by itself breaks up: flecks, no scrap of paper in the sky. Each goes over at its own moment.
-    bool spray = kind < 2.5 && alone > 0.3 + 0.4 * fract( own * 47.0 ) && over - deep > ${f(L.spray.over)};
+    bool spray = kind < 2.5 && alone > ${f(L.spray.alone[0])} + ${f(L.spray.alone[1])} * fract( own * 47.0 ) && over - deep > ${f(L.spray.over)};
     float times = spray ? floor( mix( ${f(L.spray.times[0])}, ${f(L.spray.times[1])} + 0.99, fract( own * 29.0 ) ) ) : 1.0;
     if ( spray ) radius = whole * ( 0.6 + 0.8 * fract( own * 61.0 ) ) * min( ${f(L.spray.from)} + ${f(L.spray.opens)} * fpPlace.w, ${f(L.spray.most)} );
     bool torn = kind < 1.5 && fract( own * 71.0 ) < ${f(L.torn)};

@@ -26,16 +26,35 @@ function white(front: Float32Array, count = 21, lag = 0, under = new FoamUnder()
 describe('the water\'s white under the live pieces of foam', () => {
   it('is white where a front carries its foam, and nowhere else', () => {
     const { at, surface, air } = white(crest(0.3));
-    for (const z of [18, 20, 22, 23]) expect(at(20, z)).toBeGreaterThan(0.95);
-    expect(at(20, 25)).toBe(0);
+    for (const z of [18, 20, 22]) expect(at(20, z)).toBeGreaterThan(0.95);
+    // Its toe is at 24: half white there, and on either side within a node and a half all or nothing.
+    expect(at(20, 24)).toBeCloseTo(0.5, 1);
+    expect(at(20, 23)).toBeGreaterThan(0.8);
+    expect(at(20, 25)).toBeLessThan(0.2);
     expect(at(20, 12)).toBe(0);
     expect(at(20, 26)).toBe(0);
     expect(at(8, 21)).toBe(0);
     for (let n = 0; n < 41 * 41; n += 1) {
-      // The heights and how deep the air goes are the sea's, and the air is what the foam is.
+      // The heights and how deep the air goes are the sea's; the air is under closed foam, and none round its edge.
       expect(surface[2 * n]).toBe(7);
       expect(air[2 * n + 1]).toBe(3);
-      expect(air[2 * n]).toBe(surface[2 * n + 1]);
+      expect(air[2 * n]).toBeLessThanOrEqual(surface[2 * n + 1]);
+      if (surface[2 * n + 1] <= 0.5) expect(air[2 * n]).toBe(0);
+      if (surface[2 * n + 1] === 1) expect(air[2 * n]).toBe(1);
+    }
+  });
+
+  it('ends along the front, and not in steps from node to node', () => {
+    for (const turned of [0.07, 0.15, 0.4]) {
+      const { at } = white(crest(0.3, 4, turned));
+      // Along the beach, where the drawn white (straight from node to node) is one half, against where the toe is.
+      for (let x = 15; x <= 26; x += 0.25) {
+        const drawn = (z: number) => { const [i, j] = [Math.floor(x), Math.floor(z)]; const [u, v] = [x - i, z - j]; return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v; };
+        let z = 30;
+        while (drawn(z) < 0.5) z -= 0.01;
+        const toe = 20 + (4 - (x - 20) * Math.sin(turned)) / Math.cos(turned);
+        expect(Math.abs(z - toe)).toBeLessThan(0.15);
+      }
     }
   });
 

@@ -53,6 +53,7 @@ import { ShorelineFill, WetSandMemory } from './water/shoreline';
 import { canyonChurnTexture, withCanyonFoam } from './water/canyonFoam';
 import { foamPatternPars, foamTileTexture } from './foamPattern';
 import { withThinFoam } from './water/thinFoam';
+import { withFoamLace } from './foamLive/foamLace';
 import { withSeeThrough } from './water/seeThrough';
 import { DEFAULT_WATER_CHOP, chopFieldUniforms, waterChopMomentPars, waterChopNormal, waterChopPars } from './waterChop';
 import { glitterProgramKey, glitterUniforms, onGlitterChange, richGlitterLights, waterGlitterPars } from './water/glitter';
@@ -378,6 +379,7 @@ export class WaterSurface {
   private detailedFoam = true;
   private canyonOptics = false;
   private canyonFoam = false;
+  private laced = false;
   private currentLook: WaterLook = 'classic';
   private beachShoreline: false | 'walk' | 'surf' = false;
   readonly beachRipples = new BeachRipples();
@@ -558,6 +560,8 @@ export class WaterSurface {
         if (this.canyonFoam) shader.fragmentShader = withCanyonFoam(shader.fragmentShader, roller);
         // `?thinFoam=on` (round G5): aged foam as a thin layer over the water, after every other foam rewrite (the Canyon's included).
         if (lookSwitchState.thinFoam) shader.fragmentShader = withThinFoam(shader.fragmentShader);
+        // `?foamEngine=on`: what its pieces leave on the water as lace, once they are there (`foamLace.ts`).
+        if (this.laced && this.canyonFoam) shader.fragmentShader = withFoamLace(shader.fragmentShader);
         // The rock floor in its own albedo (the 2026-10-22 playtest), only where the bed has one.
         if (this.rockBedEnabled) withRockBed(shader, { surface: 'waterHeight', xz: 'waterXZ' });
         // `?bedDetail=on` (round G3): the bed's ripples or broken rock, after the rock floor, whose cover it reads.
@@ -623,7 +627,7 @@ export class WaterSurface {
     };
     // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
     keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.canyonFoam ? '-canyon-foam' : ''}${this.poolPatch && this.effectiveLook === 'rich' ? '-pool-wave' : ''}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}${lookSwitchKey(RICH_LOOK_SWITCHES)}${bedFadeProgramKey()}${rippleKeepProgramKey()}${this.vertexNormals ? '' : farWaterProgramKey()}${barEdgeProgramKey()}${faceLightProgramKey()}` : ''}${this.seeThroughUniforms ? seeThroughKey() : ''}${rockBedProgramKey(this.rockBedEnabled)}${this.beachShoreline ? '-beach-shoreline-' + this.beachShoreline : ''}${this.pocketEnabled ? '-pocket' : ''}`;
+    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.canyonFoam ? '-canyon-foam' : ''}${this.laced && this.canyonFoam ? '-lace' : ''}${this.poolPatch && this.effectiveLook === 'rich' ? '-pool-wave' : ''}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}${lookSwitchKey(RICH_LOOK_SWITCHES)}${bedFadeProgramKey()}${rippleKeepProgramKey()}${this.vertexNormals ? '' : farWaterProgramKey()}${barEdgeProgramKey()}${faceLightProgramKey()}` : ''}${this.seeThroughUniforms ? seeThroughKey() : ''}${rockBedProgramKey(this.rockBedEnabled)}${this.beachShoreline ? '-beach-shoreline-' + this.beachShoreline : ''}${this.pocketEnabled ? '-pocket' : ''}`;
     // The glitter's mode (Sea detail, or a dev switch) changes the Rich program.
     onGlitterChange(() => {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
@@ -1197,6 +1201,13 @@ export class WaterSurface {
     if (enabled === this.canyonFoam) return;
     this.canyonFoam = enabled;
     this.uniforms.waterChurnMap.value = enabled ? canyonChurnTexture() : churnTexture();
+    this.mesh.material.needsUpdate = true;
+  }
+
+  /** The Canyon's flat foam as the live pieces leave it (`foamLace.ts`); off, the program is the same to the letter. */
+  setFoamLace(laced: boolean): void {
+    if (laced === this.laced) return;
+    this.laced = laced;
     this.mesh.material.needsUpdate = true;
   }
 
