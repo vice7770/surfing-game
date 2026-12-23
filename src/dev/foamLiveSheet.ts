@@ -552,6 +552,24 @@ const sheet = {
       return out;
     });
   },
+  /** How fast the foam goes over the wave's pace, by how far ahead of the crest it is (m) and how high in its own column (cells of 30 cm): lowest third / middle / highest third, over `ticks` quarter seconds. */
+  speeds(ticks = 8): Record<string, string>[] {
+    const FROM = -1.5, sums = lanes.map(() => new Map<string, number[]>());
+    for (let t = 0; t < ticks; t += 1) {
+      sheet.run(0.25 / FOAM_STEP);
+      lanes.forEach((lane, l) => {
+        const { place, move } = lane.read(), columns = new Map<string, number>(), key = (n: number) => `${Math.floor(place[n] / 0.3)}|${Math.floor((place[n + 2] - lane.wave.crest) / 0.3)}`;
+        for (let n = 0; n < place.length; n += 4) if (place[n + 3] >= 0 && Math.abs(place[n]) < 4) columns.set(key(n), Math.max(columns.get(key(n)) ?? 0, place[n + 1] - bilinear(lane.wave, place[n + 2])));
+        for (let n = 0; n < place.length; n += 4) {
+          const ahead = place[n + 2] - lane.wave.crest, up = place[n + 1] - bilinear(lane.wave, place[n + 2]), tall = columns.get(key(n)) ?? 0;
+          if (place[n + 3] < 0 || Math.abs(place[n]) >= 4 || ahead < FROM || ahead > 5 || move[n + 3] >= 2 || tall < 0.15) continue;
+          const name = `${(Math.floor(ahead / 0.75) * 0.75).toFixed(2)}${tall > 0.8 ? ' tall' : ''}`, bin = sums[l].get(name) ?? [0, 0, 0, 0, 0, 0], third = Math.min(2, Math.max(0, Math.floor((3 * up) / tall)));
+          bin[third] += move[n + 2] / lane.wave.pace; bin[third + 3] += 1; sums[l].set(name, bin);
+        }
+      });
+    }
+    return sums.map((m) => Object.fromEntries([...m].sort((a, b) => parseFloat(a[0]) - parseFloat(b[0])).map(([k, v]) => [k, [0, 1, 2].map((i) => (v[i] / Math.max(1, v[i + 3])).toFixed(2)).join('/')])));
+  },
   relief(): Record<string, string>[] { return lanes.map((lane) => { const { place, move } = lane.read(); return foamRelief(place, move, [-4.5, 4.5], [lane.wave.crest - 3, lane.wave.crest + 6]); }); },
   run(steps: number): void { for (let s = 0; s < steps; s += 1) for (const lane of lanes) lane.step(); },
   /** Change numbers of the forces and the births, of one lane or of all. */

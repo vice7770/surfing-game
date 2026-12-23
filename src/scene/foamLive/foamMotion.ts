@@ -41,7 +41,7 @@ export interface FoamForces {
   top: number;
   /** The share of the foam, from the water up, in which that change of speed happens; what lies above it rides on it as one, so that a lump there stays a lump. 1: evenly all the way up. */
   slides: number;
-  /** How much faster still the top of a hump runs on its way down, over the pace: it tips over ahead before it is swallowed. */
+  /** How much faster still the top of a hump runs, over the pace: it tips over ahead before it is swallowed. */
   tips: number;
   /** How hard a heap pushes sideways over how hard it presses down: 1 for water, about a third for a heap of loose grain (Rankine). It keeps a hump or a lump from running flat at once. */
   spreads: number;
@@ -116,7 +116,7 @@ export interface FoamFilling {
 
 /** Foam is 0.45 water, so a sunk piece is lifted by 1 / 0.45 of its weight. */
 export const FOAM_FORCES: FoamForces = { lift: 1 / 0.45, slope: 0.3, waterTime: 0.14, pullTime: 0.04, crumbles: 1, layered: 1, bottom: 0.5, top: 1.2, slides: 0.4, tips: 0.4, spreads: 0.5, eddy: 2.5, eddyFine: 0.5, eddySize: 1.4, eddyLife: 1.4, eddyUp: 0.7, gather: 0.7, heads: 2, lumpSize: 0.5, lumpLife: 0.7, rolls: 1, spent: 2.5 };
-export const FOAM_FILLING: FoamFilling = { fillTime: 0.25, forward: [1.05, 1.3], up: [0.02, 0.1], thrownUp: [0.12, 0.4], thrown: 0.7, alone: 0.2, gusts: 0.32, humpWide: 0.8, humpLife: 1.6, humpSmall: 0.8, surges: 0.2, amount: 0.69, lumps: 1.2, runsOff: 2, fingers: 1.3, spray: 0.1, sprayOut: [1.35, 0.5], least: 0.035, leastFar: 0.0039, skin: 2.2, open: [0.03, 0.09], hides: [0.12, 0.3], breaks: 0.2, largest: 0.7, most: 0.24 };
+export const FOAM_FILLING: FoamFilling = { fillTime: 0.25, forward: [1.05, 1.3], up: [0.02, 0.1], thrownUp: [0.12, 0.4], thrown: 0.7, alone: 0.2, gusts: 0.32, humpWide: 0.8, humpLife: 1.6, humpSmall: 0.8, surges: 0.2, amount: 0.78, lumps: 1.2, runsOff: 2, fingers: 1.3, spray: 0.1, sprayOut: [1.35, 0.5], least: 0.035, leastFar: 0.0039, skin: 2.2, open: [0.03, 0.09], hides: [0.12, 0.3], breaks: 0.2, largest: 0.7, most: 0.24 };
 
 /** From here on, m from the middle of the grid, the pieces without a past take over, over 20 m; the grid ends at 124. */
 const FAR_FROM = 100;
@@ -271,37 +271,44 @@ float foamLumps( vec2 at, float size, float life ) {
 
 /**
  * Humps along one axis, one a unit in the mean, seen \`r\` lengths of the mass ahead of the crest. Each stands somewhere else, has its
- * own width and strength, many weak ones and few strong, comes at the crest in a fifth of its life, then runs down the front
- * and is gone at the toe; another follows. x: how much more foam there is for it. y: how far such a hump is on its way down, where one is.
+ * own width and strength, many weak ones and few strong, comes at the crest and runs down the front from its first moment, \`runs\` lengths
+ * in its life: as fast as the upper half of its own foam, else it leaves that foam standing and it dies upright. Another follows.
+ * x: how much more foam there is for it. y: how far its top leans ahead already, where one is.
  */
-vec2 foamHumpsAlong( float u, float r, float life, float which ) {
+vec2 foamHumpsAlong( float u, float r, float life, float which, float steep, float runs ) {
   vec2 sum = vec2( 0.0 );
+  // Closer together here and further apart there, by up to a half: else they stand in a row like heads.
+  u += 0.6 * foamNoise( vec3( u / 3.0, 7.7, which ) );
   float first = floor( u );
   for ( int k = - 1; k < 2; k ++ ) {
     uint cell = uint( int( first ) + k + 65536 );
     float turn = time / life + foamDice4( cell, uint( which ), 61u ).x;
     vec4 own = foamDice4( cell, uint( which ) + 7u * uint( mod( floor( turn ), 65536.0 ) ), 62u );
     float since = fract( turn );
-    float off = ( u - first - float( k ) - own.x ) / mix( 0.25, 0.65, own.y );
-    float runs = smoothstep( 0.15, 0.95, since );
-    float down = ( r - 0.75 * runs ) / 0.45;
-    float is = ( 0.35 + 1.5 * own.z * own.z ) * smoothstep( 0.0, 0.2, since ) * ( 1.0 - smoothstep( 0.7, 1.0, since ) ) * exp( - off * off - down * down );
-    sum += is * vec2( 1.0, runs );
+    float wide = mix( 0.3, 0.65, sqrt( own.y ) );
+    float off = ( u - first - float( k ) - own.x ) / wide;
+    float down = ( r - runs * since ) / 0.45;
+    // Not taller than 1.2 times its width at half its height, else it is a chimney.
+    float is = min( 0.35 + 1.5 * own.z * own.z, 1.2 * 1.665 * wide / steep ) * smoothstep( 0.0, 0.2, since ) * ( 1.0 - smoothstep( 0.7, 1.0, since ) ) * exp( - off * off - down * down );
+    sum += is * vec2( 1.0, smoothstep( 0.05, 0.4, since ) );
   }
   return sum;
 }
 /** Large ones, and between and on them others 0.4 times as wide that last half as long. */
-vec2 foamHumpsOf( float at, float size, float r, float which ) {
-  return foamHumpsAlong( at / size, r, humpLife, which ) + humpSmall * foamHumpsAlong( at / ( 0.4 * size ) + 0.37, r, 0.5 * humpLife, which + 11.0 );
+vec2 foamHumpsOf( float at, float size, float r, float which, float tall, float runs ) {
+  return foamHumpsAlong( at / size, r, humpLife, which, tall / size, runs ) + humpSmall * foamHumpsAlong( at / ( 0.4 * size ) + 0.37, r, 0.5 * humpLife, which + 11.0, humpSmall * tall / ( 0.4 * size ), 0.5 * runs );
 }
-vec2 foamHumps( vec2 xz, vec2 way, float r, float size ) {
+/** \`deep\`, \`length_\`, \`pace\`: the mass's mean depth, its length and the wave's speed: from them follow how tall a hump of strength 1 is and how far it runs. */
+vec2 foamHumps( vec2 xz, vec2 way, float r, float size, float deep, float length_, float pace ) {
+  float runs = min( 1.2, ( top - 1.0 + 0.5 * tips ) * slope_ / 0.3 * pace * humpLife / max( 0.1, length_ ) );
+  float tall = max( 1e-3, 2.0 * gusts * deep / ${LENS} );
   vec3 steps = foamSteps( size );
   // Along the nearer axis of the sea, as in \`foamInFront\`.
   bool alongX = abs( way.y ) >= abs( way.x );
   float at = alongX ? xz.x : xz.y, which = alongX ? 3.0 : 5.0;
   vec2 sum = vec2( 0.0 );
-  if ( steps.z < 1.0 ) sum += ( 1.0 - steps.z ) * foamHumpsOf( at, steps.x, r, which );
-  if ( steps.z > 0.0 ) sum += steps.z * foamHumpsOf( at, steps.y, r, which );
+  if ( steps.z < 1.0 ) sum += ( 1.0 - steps.z ) * foamHumpsOf( at, steps.x, r, which, tall, runs );
+  if ( steps.z > 0.0 ) sum += steps.z * foamHumpsOf( at, steps.y, r, which, tall, runs );
   // Where several lie over each other the foam doesn't pile up without end: it runs off.
   return sum / ( 1.0 + 0.5 * sum.x );
 }
@@ -321,7 +328,10 @@ float foamWish( vec2 xz, vec2 way, float r, float deep, float high, float lump, 
   float gust = ( 1.0 + gusts * ( 2.0 * humps - 1.0 ) ) * ( 1.0 + surges * clamp( 1.2 * foamAlong( xz, way, 5.0 * high, 0.35 * time, 9.3 ), - 1.0, 1.0 ) );
   float reach = ( 1.0 + 0.07 * foamAlong( xz, way, high, 1.3 * time, 21.7 ) + 0.22 * fingers * foamAlong( xz, way, 0.6 * high, 1.8 * time, 51.7 ) ) * mix( 1.0, sqrt( gust ), 0.5 );
   float lens = 0.6667 * foamLens( r, reach ) + 0.1667 * ( foamLens( r - 1.732 * soft, reach ) + foamLens( r + 1.732 * soft, reach ) );
-  return amount * deep / ${LENS} * gust * lens * max( 0.0, 1.0 + 1.1 * lumps * lump );
+  float body = amount * deep / ${LENS} * gust * lens, up = body * 1.1 * lumps * lump;
+  // A lump on a strong hump would stand up like a chimney: not taller than 1.2 times its width, about 1.5 lumpSize.
+  if ( up > 0.0 ) up /= length( vec2( 1.0, up / ( 1.8 * lumpSize * 0.3 * high ) ) );
+  return max( 0.0, body + up );
 }
 
 /** \`eye.w\`: how much wider the picture is than one of 45 degrees: through a long lens far pieces are seen as if they were near. */
@@ -365,7 +375,7 @@ void far( ivec2 slot ) {
   vec2 slope;
   vec4 water = foamWaterAt( xz, slope );
   if ( water.x - foamBedAt( xz ) < 0.03 ) return;
-  float deep = foamWish( xz, crest.zw, r, mass.z, wave.z, 2.0 * a.w - 1.0, foamHumps( xz, crest.zw, r, humpWide * wave.z ).x, 0.0 );
+  float deep = foamWish( xz, crest.zw, r, mass.z, wave.z, 2.0 * a.w - 1.0, foamHumps( xz, crest.zw, r, humpWide * wave.z, mass.z, mass.y, wave.y ).x, 0.0 );
   // In whole parts of 7919 and its own chance on top: its picture stays while it grows.
   size = ( floor( size * 7919.0 ) + 0.1 + 0.8 * a.w ) / 7919.0;
   nextMove = vec4( crest.z * wave.y, 0.0, crest.w * wave.y, size );
@@ -399,7 +409,7 @@ void fill( ivec2 slot ) {
   vec4 pile = foamPileAt( xz );
   float have = dot( pile, vec4( 1.0 ) );
   // Towards the end of the grid the pieces without a past take over.
-  float lacks = ( 1.0 - smoothstep( ${FAR_FROM}.0, ${FAR_FROM + 20}.0, foamAway( xz ) ) ) * foamWish( xz, crest.zw, r, mass.z, high, lump, foamHumps( xz, crest.zw, r, humpWide * high ).x, foamSmear( foamPileFrom[ level ].z, mass.y ) ) - have;
+  float lacks = ( 1.0 - smoothstep( ${FAR_FROM}.0, ${FAR_FROM + 20}.0, foamAway( xz ) ) ) * foamWish( xz, crest.zw, r, mass.z, high, lump, foamHumps( xz, crest.zw, r, humpWide * high, mass.z, mass.y, wave.y ).x, foamSmear( foamPileFrom[ level ].z, mass.y ) ) - have;
   if ( lacks <= 0.0 ) return;
 
   vec2 slope;
@@ -503,7 +513,7 @@ void main() {
     lump = foamLumps( inFront, wide, lumpLife );
     // What lies there beyond what the front can carry there is left behind: else every spot keeps its highest moment, and all is level.
     float r = map.x / max( 1e-3, map.z );
-    humps = foamHumps( place.xz, way, r, humpWide * going.w / 0.3 );
+    humps = foamHumps( place.xz, way, r, humpWide * going.w / 0.3, map.y / map.w, map.z / map.w, length( going.xy ) );
     float wish = foamWish( place.xz, way, r, map.y / map.w, going.w / 0.3, lump, humps.x, foamSmear( foamPileFrom[ level ].z, map.z / map.w ) );
     ages += drives * runsOff * clamp( have / max( wish, 0.02 ) - 1.2, 0.0, 2.0 );
   }
