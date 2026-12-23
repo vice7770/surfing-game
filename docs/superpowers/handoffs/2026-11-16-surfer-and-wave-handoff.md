@@ -538,6 +538,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
 
      The timer also counts the sea's own work where it overlaps. The last row has no `seaGuard`, which in the owner's game makes the picture coarser and keeps the sea at speed. **A finding of its own:** at that density today's game without the engine already runs the sea at half speed in that place; on 10 December an ordinary ride at 1512 × 982 held 1.00. To be measured again on a ride,
      and the switch that made the difference named. **Told the owner** (17:57 UTC). **Next, before any new feature:** the split of the cost in one page, then the largest part made cheap. Suspected: the light is worked out at all four corners of all 131,072 places, also behind the camera. Drawing at most 1.3 ms, movement at most 0.7. The foam stays off in their game until it holds 60 on their own screen.
+   - **Where the cost sits, 17:59 UTC** (the look builder's split, one page, thick, 1280 × 720, parts switched every half second): **the movement of the pieces 5.0 to 5.7 ms**, the drawing's corners 1.6 to 3.0, its pixels next to nothing, the lace and the page's share at most 0.5; together the 7 to 8 of the quiet window. So the light at the corners is not the main cause. The motion builder makes the
+     movement cheap first (goal 0.7 ms), the look builder works out the light once for each living piece in the picture (goal 1.3 or less).
    - **The sparkling edges are cured** (502d2e0f3): each piece wrote its cover into the picture's own transparency, and the page behind shone through. Only the running page shows such a fault, a picture saved from the canvas doesn't.
 
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
