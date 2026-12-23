@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T22:47:51+01:00',
+  updated: '2026-12-23T22:56:23+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -51,7 +51,7 @@ window.LINEUP = {
       ] },
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
-      now: 'You said yes to the groove in a hard turn: a dark hollow with the white along its outer edge, like in your video. A first film exists. Four small faults are being cured before you get it, among them a pale sheet beside the front of the board.',
+      now: 'You said yes to the groove in a hard turn. In the first film that turn looks right, but behind a slow or a straight board the groove looks like a solid thing lying on the water. That is being cured before you get the film.',
       next: 'A film of six seconds, today beside new. The splash itself follows when the new foam is cheap enough, because it is made of the same single pieces.',
       crew: [
         { does: 'Builds the groove behind the board', model: 'Opus 5.6', effort: 'high' },
@@ -64,9 +64,10 @@ window.LINEUP = {
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws the pieces, and makes them cheaper', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'picture-speed', area: 'Waves', state: 'now', agents: 1, title: 'Room for 60 pictures a second on your screen',
+    { id: 'picture-speed', area: 'Waves', state: 'you', agents: 1, title: 'Room for 60 pictures a second on your screen',
       what: 'Your game has to draw 60 pictures a second in full sharpness, with the sea at full speed. On 10 December it did. Now it lowers its own sharpness to keep up, even without the new foam.',
-      now: 'One picture costs your graphics card more than on 10 December, by the first numbers about twice as much. There are two leads, not tested yet: since 13 December all the water is drawn see-through, so hidden sand is worked out too, and so is the detail of a seabed you can no longer see. The game of 10 December now runs beside today\u2019s to find out.',
+      now: 'Measured on a quiet computer: today’s game needs 13 ms for a picture, the game of 10 December needed 9. Both still show 60 pictures a second. About half of the extra time comes from the see-through edge of the water at the beach, added on 13 December. The other half is still being looked for.',
+      need: 'Can the agents have the whole computer tonight? Say “Yes, use it all” or “Keep room for me”. With a yes a few more test rides run at once.',
       next: 'The cause, then the savings that change nothing in the picture. What they free makes room for the new foam, the darker water and the splash.',
       crew: [
         { does: 'Looks for what made the picture heavier', model: 'Opus 5.6', effort: 'high' },
