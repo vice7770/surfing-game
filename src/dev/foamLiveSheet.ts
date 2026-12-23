@@ -465,6 +465,36 @@ const sheet = {
       };
     });
   },
+  /**
+   * How long a lump holds together, over 6 m of crest: `stir`, how fast a piece goes past the ones within 15 cm of it, m/s (the
+   * middle, nine tenths); `apart`, how far those are from it 0.1, 0.2 ... 0.6 s later, over how far they were (the middle of
+   * 400 pieces; a lump that turns as one stays at 1); `left`, the share of them still alive then.
+   */
+  holds(): Record<string, string>[] {
+    return lanes.map((lane) => {
+      const at = lane.read();
+      const start = at.place.slice(), go = at.move.slice();
+      const alive: number[] = [];
+      for (let n = 0; n < start.length; n += 4) if (start[n + 3] >= 0 && Math.abs(start[n]) < 3) alive.push(n);
+      const far = (p: Float32Array, n: number, m: number) => Math.hypot(p[n] - p[m], p[n + 1] - p[m + 1], p[n + 2] - p[m + 2]);
+      const seeds = Array.from({ length: 400 }, (_, k) => alive[Math.floor(((k + 0.5) / 400) * alive.length)]).map((n) => ({ n, near: alive.filter((m) => m !== n && far(start, n, m) < 0.15).slice(0, 40) })).filter(({ near }) => near.length > 3);
+      const stir = seeds.map(({ n, near }) => Math.hypot(...[0, 1, 2].map((c) => go[n + c] - near.reduce((sum, m) => sum + go[m + c], 0) / near.length))).sort((a, b) => a - b);
+      // The same along the crest, up and ahead, for the lower half of the pieces and the upper.
+      const over = (n: number) => start[n + 1] - bilinear(lane.wave, start[n + 2]);
+      const tall = seeds.map(({ n }) => over(n)).sort((a, b) => a - b)[seeds.length >> 1];
+      const ways = [false, true].map((high) => [0, 1, 2].map((c) => median(seeds.filter(({ n }) => over(n) > tall === high).map(({ n, near }) => Math.abs(go[n + c] - near.reduce((sum, m) => sum + go[m + c], 0) / near.length))).toFixed(2)).join('/')).join(' ');
+      const apart: string[] = [], left: string[] = [];
+      for (let turn = 1; turn <= 6; turn += 1) {
+        for (let k = 0; k < 6; k += 1) lane.step();
+        const { place } = lane.read();
+        const same = (n: number) => place[n + 3] > start[n + 3];
+        const kept = seeds.filter(({ n }) => same(n)).map(({ n, near }) => { const now = near.filter(same); return { share: now.length / near.length, grown: now.length < 3 ? NaN : now.reduce((sum, m) => sum + far(place, n, m), 0) / now.reduce((sum, m) => sum + far(start, n, m), 0) }; });
+        apart.push(median(kept.map((k) => k.grown).filter((v) => !Number.isNaN(v))).toFixed(1));
+        left.push((kept.reduce((sum, k) => sum + k.share, 0) / seeds.length).toFixed(1));
+      }
+      return { ways, stir: [0.5, 0.9].map((q) => stir[Math.floor(q * (stir.length - 1))].toFixed(2)).join('/'), apart: apart.join(' '), left: left.join(' ') };
+    });
+  },
   run(steps: number): void { for (let s = 0; s < steps; s += 1) for (const lane of lanes) lane.step(); },
   /** Change numbers of the forces and the births, of one lane or of all. */
   set(change: Partial<FoamForces> & Partial<FoamFilling> & { push?: number; hold?: number; cell?: number }, only?: number): void {

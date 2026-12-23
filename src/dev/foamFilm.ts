@@ -64,6 +64,8 @@ interface FoamShot {
   rider?: { step: number; place: Record<string, unknown>; input?: Record<string, unknown>; turn?: number; then?: Record<string, unknown> };
   /** The live foam as if the fronts lost so many times their power: a what-if, never the game. */
   power?: number;
+  /** And with other numbers of its forces and births (`FOAM_FORCES`, `FOAM_FILLING`). */
+  numbers?: Record<string, number | [number, number]>;
   /** The still cloud of single pieces (`foamStillCloud`): each camera's moment again as `flat` (no head, no pieces) and by each name with these numbers of `STILL_CLOUD` and `PIECES_LOOK` (the pieces alone, the raised front off, the water under them white). */
   cloud?: Record<string, { lay?: Partial<StillLook>; look?: Partial<PiecesLook>; sheet?: string }>;
   /** The same with the engine's own motion, at `power` W a metre of crest, from `since` steps before the first picture on (4 s without it). `motion`: other numbers of its forces and births. Only these pictures then, and the still cloud's. */
@@ -110,6 +112,8 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
       head = (hooks.mode as Any).foamHeadMesh;
       if (shot.thrown && (hooks.mode as Any).foamBitsMesh) (hooks.mode as Any).foamBitsMesh.power = shot.thrown;
       if (shot.power && (hooks.mode as Any).liveFoam) (hooks.mode as Any).liveFoam.power = shot.power;
+      const moves = (hooks.mode as Any).liveFoam?.motion;
+      for (const [name, value] of Object.entries(shot.numbers ?? {})) if (moves) (name in moves.forces ? moves.forces : moves.filling)[name] = value;
       await log({ foamHead: (hooks.mode as Any).foamHeadLoad, name: head?.asset.info.name, bytes: head?.asset.bytes });
     }
     const idle = { paddle: false, popUp: false, steer: 0 };
@@ -327,7 +331,7 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
         // And along the whole line: how the foam a metre is spread over the fronts that have landed, and the ten with the most (x, z, height, foam, seconds since).
         const landed = Array.from({ length: fronts }, (_, n) => front.subarray(16 * n, 16 * n + 16)).filter((r: Float32Array) => r[13] >= 0 && r[8] > 0.005).sort((a: Float32Array, b: Float32Array) => a[8] - b[8]);
         const show = (r: Float32Array) => [r[0], r[1], r[6], r[8], r[13]].map((v) => +v.toFixed(2));
-        await log({ step: at, live: mode.liveFoam.count((hooks as Any).renderer, near[0] ? [x0 + 3, x0 + 9, near[0][1] + 1.5] : undefined), asks: asks(x0), near, foams: [landed.length, ...[0.1, 0.25, 0.5, 0.75, 0.9, 1].map((q) => +(landed[Math.floor(q * (landed.length - 1))]?.[8] ?? 0).toFixed(3))], most: landed.slice(-10).map(show) });
+        await log({ step: at, live: mode.liveFoam.count((hooks as Any).renderer, near[0] ? [x0 + 3, x0 + 9, near[0][1] + 1.5] : undefined), asks: asks(x0), beside: near[0] ? Array.from({ length: 12 }, (_, k) => { let sum = 0; for (let n = 0; n < fronts; n += 1) if (front[16 * n] >= x0 - 9 + 3 * k && front[16 * n] < x0 - 6 + 3 * k && front[16 * n + 13] >= 0 && Math.abs(front[16 * n + 1] - near[0][1]) < 9) sum += front[16 * n + 8] * front[16 * n + 4]; return (sum / 3).toFixed(2); }).join(' ') : undefined, near, foams: [landed.length, ...[0.1, 0.25, 0.5, 0.75, 0.9, 1].map((q) => +(landed[Math.floor(q * (landed.length - 1))]?.[8] ?? 0).toFixed(3))], most: landed.slice(-10).map(show) });
       }
       await log({ step: at, water: hashOf(solver.h, solver.qx, solver.qz), pieces, bits: head?.coat.map(({ mesh, set }: Any) => mesh.geometry.instanceCount * set.bits), baked, solver: solver.time, sea: sim.seaTime, width, height, cams: where });
       await breathe();
