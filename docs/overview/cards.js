@@ -3,13 +3,13 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T22:02:17+01:00',
+  updated: '2026-12-23T22:05:03+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'With the test repaired, the surfer stood the board up to 73\u00b0 on the steep test wave, as steep as in your second video, and then fell. Your videos show what a real surfer needs: about 60\u00b0, and a turn 2 to 4 m ahead of the white water. With a test surfer who cannot fall the search has found 277 ways to do that turn on the reef\u2019s steep wave. On paper our own surfer\u2019s body is only 3 to 6 cm of reach short, just after the top. That is the moment when the surfers in your videos throw an arm up or fold over the board.',
+      now: 'With the test repaired, the surfer stood the board up to 73\u00b0 on the steep test wave, as steep as in your second video, and then fell. Your videos show what a real surfer needs: about 60\u00b0, and a turn 2 to 4 m ahead of the white water. With a test surfer who cannot fall the search has found 106 ways to do that turn on the reef\u2019s steep wave. On paper our own surfer\u2019s feet reach 2.5 to 6 cm too short for them, just after the top. If arms and shoulders help, as in your videos, 1.5 to 3.5 cm are missing. The next search allows only what our surfer\u2019s feet can do.',
       next: 'Our own surfer on the best of those climbs, until one ride also comes down the front and stays up. You get pictures of that ride.',
       crew: [
         { does: 'Looks for the best climb our surfer\u2019s body allows', model: 'Opus 5.6', effort: 'max' },
