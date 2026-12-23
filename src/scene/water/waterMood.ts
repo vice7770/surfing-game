@@ -250,8 +250,14 @@ void moodCorner( vec2 slope, vec3 eye, out vec3 fromSun, out vec3 fromSky, out v
 
 /** After the corner's world point is set. */
 const WORLD = 'vWaterWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;';
+/** Corners this far outside the picture, m, are left out: more than a triangle's side. Most of the sea's corners are. */
+const CORNER_MARGIN = 6;
 const cornerLight = /* glsl */ `
-{
+vMoodH = vec4( vWaterWorld.y );
+vMoodDip = vec2( 0.0, 1.0 );
+vMoodSun = vMoodSky = vMoodBack = vMoodSunTilt = vMoodBackTilt = vec3( 1.0 );
+vec4 moodSeen = projectionMatrix * viewMatrix * vec4( vWaterWorld, 1.0 );
+if ( moodSeen.w > -${n(CORNER_MARGIN)} && abs( moodSeen.x ) < moodSeen.w + ${n(CORNER_MARGIN)} * ( projectionMatrix[ 0 ][ 0 ] + 1.0 ) && abs( moodSeen.y ) < moodSeen.w + ${n(CORNER_MARGIN)} * ( projectionMatrix[ 1 ][ 1 ] + 1.0 ) ) {
   vec3 moodV = normalize( cameraPosition - vWaterWorld );
   vec2 moodSlope = -objectNormal.xz / max( objectNormal.y, 0.05 );
   moodProfile( vWaterWorld, moodSlope, -moodV.xz );
@@ -427,6 +433,10 @@ const SEA_SHARE = 'radiance *= mix( waterReflection, waterSkyGain, waterSkyDfg.y
 const SKY_SHARE = '#if defined( RE_IndirectSpecular ) && defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )\n  if ( faceDirection > 0.0 ) {';
 const SKY_READ = 'return textureCubeUV( envMap, envMapRotation * normalize( ray ), blur ).rgb * envMapIntensity;';
 
+const BED_FADED = 'float waterBedFaded( float depth ) {', BED_SEEN = 'waterBedFaded( vWaterDepth ) < 1.0', BED_DETAIL = 'if ( vWaterDepth > 0.0 && vWaterDepth < ';
+const BED_LIGHT = /(waterBody = waterBodyReflectanceLit\( vWaterDepth, waterViewCos, max\( 0\.0, dot\( waterN, waterSunDirection \) \), )(caustic[^;]+) \);/;
+/** `?faceLight=midday` keeps the face's long streaks as a blur of the glints only: under the mood's own ripples nothing is seen of it. */
+const STREAKS = '  waterSlope += faceStreakSlope( vWaterWorld, vWaterFlow, waterSurfaceSlope, vWaterFoam, waterSlope, faceDirection );\n';
 const CHOP_STATS = 'waterChopStats( vWaterWorld.xz, waterTime, dFdx( vWaterWorld.xz ), dFdy( vWaterWorld.xz ), waterChopMean, waterChopSpread );';
 const CHOP_SPREAD = 'glitterCov += waterChop * waterChop * ( 1.0 - exp( -glitterDistance / 40.0 ) )';
 const COVER = 'waterGlitterCover = waterCover;', THIN_COVER = 'waterGlitterCover = waterThinSurface;';
@@ -458,6 +468,12 @@ export function moodRewrite(shader: MoodShader, part: 'tank' | 'far'): void {
   const body = /waterBody = waterBodyReflectance(?:Lit)?\([^;]*\);/;
   if (!body.test(f)) throw new Error('waterMood: no body colour');
   f = once(f, 'vec3 waterBody = waterDeepReflectance;', 'vec3 waterBody = waterDeepReflectance;\n  if ( faceDirection > 0.0 ) moodSun = vec3( waterSunDirection.y );');
+  // `?bedFade` leaves nothing of the bed's pattern past its second depth: there the caustics and the bed's detail, nine
+  // look-ups and some ninety hashes, are not worked out. The same picture.
+  if (part === 'tank' && f.includes(BED_FADED) && f.includes(BED_DETAIL)) {
+    f = once(f, BED_DETAIL, `if ( ${BED_SEEN} && ${BED_DETAIL.slice(5)}`);
+    f = f.replace(BED_LIGHT, (_line, start: string, light: string) => `vec3 moodBed = vec3( 1.0 );\n    if ( ${BED_SEEN} ) moodBed = vec3( ${light} );\n    ${start}moodBed );`);
+  }
   f = f.replace(body, (line) => `${line}${part === 'tank' ? tankLight : farLight}`);
   // The sun and the sky on the body: the sums above, on the foam three's own.
   f = once(f, 'float lobe = waterGlitterSun;', 'float lobe = waterMoodGlint.x * waterGlitterSun * waterGlitterSun / ( waterGlitterSun + waterMoodGlint.y );');
@@ -481,6 +497,7 @@ export function moodRewrite(shader: MoodShader, part: 'tank' | 'far'): void {
   const cover = f.includes(THIN_COVER) ? THIN_COVER : COVER;
   f = once(f, cover, `${cover}\n  moodFoam = ${cover === COVER ? 'waterCover * waterFoamColor' : 'waterThinSurface * waterThinOpaque'};`);
   if (part === 'tank') {
+    if (f.includes(STREAKS)) f = once(f, STREAKS, '');
     // A weak young roller ends with a straight edge where the next column of the sea belongs to another one: it comes in softly.
     if (f.includes(ROLLER)) f = once(f, ROLLER, `${ROLLER}\nwaterRollerCover *= smoothstep( 0.05, 0.6, waterRollerCover );`);
     // Where there is little foam the pattern draws single cell walls, pale lines with corners on this dark water: they fade.
