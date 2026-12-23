@@ -72,6 +72,8 @@ The wave is equally steep all along its crest. The clip's is steep in a strip a 
 
 Trials put on the game's surfer from outside (`src/dev/knowWall.ts`), one at a time. No outside push, the feet's and legs' own limits.
 
+**Corrected on 2026-12-23: the bench threw the surfer near the top.** As soon as the look ahead passed the crest, these trials told the surfer "flat" at full weight: 46 degrees in one step, 0.27 s before the highest nose (the middle one of 400 climbs that passed 60 degrees; found by the surfer track's consult). The balance took it for a shove. So the counts of noses past 60 degrees below are what was ridden, but what happens from there on, "none rides on" and every "still up", is **not shown** by these rides. The fault and its cure are in Step 3.
+
 1. **Knowing the wall.** The balance takes "square to the water 0.3 s from now, where the board is about to be" for its upright, in what it senses and in what it is asked.
 
 | What it knows | Search | Rides | Nose past 60 in the upper half, on the water | Most |
@@ -84,7 +86,7 @@ Trials put on the game's surfer from outside (`src/dev/knowWall.ts`), one at a t
 
    The best ride: nose 78 degrees up at 84 % of the height, 4.2 m from the foam, 0.83 body weights on the feet, the body 18 degrees off square to the water; 80 degrees 0.1 s later. The body goes into the wave in 20 of 1,740 rides instead of 224 of 4,440. This is the water's slope as a sense, which is closed for gentle waves, with a look ahead added. It has to begin on slopes the Canyon's ordinary waves have too, so its cost there decides.
 2. **The turn at the foot in time.** Not what is missing: as the water of 40 degrees arrives the nose is 93 or 94 degrees round (median) in today's rides, 105 in the good ones with the wall known, and about 91 in the two best of the stiff surfer that were traced.
-3. **The light moment at the lip.** Still open. Of the 263 rides in `n1` (1,170 rides, searched on from `m1`) that pass 60 degrees, one points down the face again before the fall, and none rides on. Up after the highest nose: 0.15 s (median), 1.03 s at the most; the nose swings 87 degrees in half a second at the most. In the best ride of `m1` the weight on the feet falls from 0.93 to 0.37 body weights in the tenth of a second in which the stick goes back, the lean from the world's vertical runs to the bound of 70 degrees, and the board crosses the crest. Lifting that bound (`bankClamp=off`, `n2`, the same start and number of rides) changes nothing: 252 past 60, none rides on.
+3. **The light moment at the lip.** Still open, and not shown by these rides (see the correction above). Of the 263 rides in `n1` (1,170 rides, searched on from `m1`) that pass 60 degrees, one points down the face again before the fall, and none rides on. Up after the highest nose: 0.15 s (median), 1.03 s at the most; the nose swings 87 degrees in half a second at the most. In the best ride of `m1` the weight on the feet falls from 0.93 to 0.37 body weights in the tenth of a second in which the stick goes back, the lean from the world's vertical runs to the bound of 70 degrees, and the board crosses the crest. Lifting that bound (`bankClamp=off`, `n2`, the same start and number of rides) changes nothing: 252 past 60, none rides on.
 4. **The speed read up the face too** (`speed`): changes nothing that can be counted (429 rides, `t5`).
 
 **What it costs on an ordinary wave**, 334 random rides of step 1 on the 22 degree face, the same hands with and without: knowing the wall from 10 degrees keeps the surfer up a quarter of a second longer or more in 141 and shorter in 12 (up to the end of the 6 s: 17 instead of 5). Knowing only a wall that comes quickly leaves 267 the same, 5 longer, none shorter. This is the test's own water and not the Canyon's; the stability report has not been run with it.
@@ -168,7 +170,9 @@ The masses, ranges and torques are today's surfer's. In Compress with the arms o
 
 ### 4. The trial: the game's surfer throws the shoulders
 
-**It doesn't work.** No ride goes up, comes round and rides down the face, with the throw or without it. 9,807 different rides were searched and 5,339 of them pass 60 degrees in the upper half (measured; the strip with 80 degrees at the foam, 6 m/s along the crest; 6 s a ride). The surfer sees the wall coming (0.3 s ahead, from 10 degrees; in some searches the quick version, from 6 degrees), keeps the balance with the feet alone, and no hand from outside touches surfer or board. New for the bench: `trials.throw` (the hips' twist, up to today's 100 N m and 50 degrees, in place of the balance's own), `climb` (the stance on the way up) and `lip` (when the stick lets go, goes over or comes back, counted from the light moment). The light moment is read off the same ride without the throw.
+**Not shown** (corrected on 2026-12-23; "it doesn't work" stood here). In all these rides the bench told the surfer "flat" 0.27 s before the highest nose and so threw them itself, with the throw of the shoulders and without it (the correction at the top of "Step 2, C"). What follows is what was ridden with that fault.
+
+No ride goes up, comes round and rides down the face, with the throw or without it. 9,807 different rides were searched and 5,339 of them pass 60 degrees in the upper half (measured; the strip with 80 degrees at the foam, 6 m/s along the crest; 6 s a ride). The surfer sees the wall coming (0.3 s ahead, from 10 degrees; in some searches the quick version, from 6 degrees), keeps the balance with the feet alone, and no hand from outside touches surfer or board. New for the bench: `trials.throw` (the hips' twist, up to today's 100 N m and 50 degrees, in place of the balance's own), `climb` (the stance on the way up) and `lip` (when the stick lets go, goes over or comes back, counted from the light moment). The light moment is read off the same ride without the throw.
 
 The table of the order, twice: from the climbs at hand (seed 31), and from climbs picked because the surfer reaches the top better balanced (seed 53). Each row but the first puts together 50 and 100 N m, for 0.2 and 0.25 s. Times are after the highest nose.
 
@@ -226,7 +230,83 @@ There are no buttons to write down for a player, because there is no ride to pre
 
 ## Step 2, D: what would have to change, most important first
 
+*The order of this list rests partly on the rides with the bench's fault (see the correction at the top of "Step 2, C"); Step 3 goes on from it.*
+
 1. **The balance knows the wall** (0 to 186 of 2,160 rides with the board past 60 degrees). As a switch of the surfer, off by default; the version that acts only on a wall that comes quickly first, since it leaves ordinary rides alone. Test: `report:stability` on the Canyon with it on, every ride beside today's; then the same rides on the Canyon's steep part when there is one.
 2. **A body that stays over the feet while the board tilts under it**, on the way up already (section 4 above: at the feet's edge 0.3 s before the highest nose in 1,221 of 1,362 climbs). Bending at the hips and knees is what a surfer has for it. Not designed, and to be checked first against the closed tries with the hips. The throw of the shoulders comes after that: alone it changes the swing by 0 to 6 degrees.
 3. **The wave**: at least 60 degrees at the top within 2 to 4 m of the foam, gentler beside it, with water that runs up along the surface and depth measured square to it.
 4. Not needed by these counts: more turn at the foot, the lean's bound, the speed up the face.
+
+
+## Step 3: can our surfer's body ride it at all?
+
+Step 2 ended with a board that can make the trick under a surfer who can't fall. This step asks whether **our surfer's own body** could ride that board: the feet, ankles, hips, side swing and legs with the limits they have in the game, nobody pushing from outside, but **knowing everything that comes**. That is the best surfer this body allows. It is not a rule for the game.
+
+### A. On paper
+
+`scripts/vertical-turn-path.ts` rides 169 of the stiff surfer's climbs past 65 degrees again and writes every step (89 of `b4`, 60 of `b2`, 20 of `b5`; eight of them do the whole trick: nose 69 to 76 degrees up, then 63 to 69 below level within 0.55 s). `scripts/vertical-turn-means.mjs` then takes the board's way as given and looks for the way a body of 73 kg has to move to stay on it, over the whole ride at once, from 0.6 s before the foot of the wall to 0.6 s after the highest nose. Everything in this part is **worked out**, not ridden.
+
+The body's limits, as in the code: feet 13 cm to each side and 37 along; grip 42 degrees; leg 0.40 to 0.85 m at its own pace; the knees' strength; and the ankles. Across the board their muscles move the ankle's rest by 14.3 degrees at most, with a lag of 0.05 s, on a spring of 800 N m a radian. So with more than about 14 degrees of lean off the deck the feet press toward the edge under the lean, whatever the muscles do, and sooner with light feet. Along the board the ankles have no such range, only the feet's ends.
+
+| Of the 169 climbs | without the ankles' limits | with them |
+| --- | --- | --- |
+| the push on the board is free | 163 stay on | **158 stay on**; the other 11 lack 5 cm of reach in the middle, 12 at most |
+| the push is nearly what the board's way needs | 90 lack 1 cm or less | **73**; the other 96 lack up to 7.4 cm |
+
+- Of the eight whole tricks all 8 stay on with a free push. With the push nearly as needed two lack nothing (climbs 18 and 164), the others 0.9 to 4.6 cm.
+- So the feet's 13 cm are not what stops the trick. **Knowing too late is**: with the path known 0.3 s ahead 0 of 20 climbs stay on, with 0.45 s 2 of 20, with 0.6 s 11 of 20. (With 0.9 s this sum gives 9 of 20. More knowledge can't hurt, so the sum itself loses rides; read it as "about 0.6 s".)
+- The body presses the edge AWAY from the wall about 0.3 s before the highest nose, with the water under it at only 30 degrees. That throws it toward the wall, and when the wall is there it moves along with it. A balance that waits for the wall does the opposite.
+- The side swing adds none of these climbs (89 of 169 with it and 90 without, before the ankles' limits were in).
+- Checked a second way, from the body's places alone: the ankles' law holds within 1.1 cm in all 169 answers with a free push.
+
+**Which climbs suit our body** (`step3-climbs.json` has the numbers of each of the 169; meant as a start for "how should the player steer"). The body has to stay within about 12 degrees of the deck's upright. How far the push has to stray from what the board needs goes with the lean at the foot (rank correlation 0.77) and with the speed there (0.56), over all 169. What it lacks in reach goes with how quickly the nose rises (-0.45). So: a gentler bottom turn (27 degrees of lean at the foot rather than 32), 8 to 9.6 m/s through the water at the foot rather than 10 to 11, and reaching the wall while running along it (heading 77 to 88 degrees; 90 is along the wave).
+
+### The five faults, and a switch for each cure
+
+Found by the surfer track's consult of 2026-12-23. On a steep wall the ride measured the surfer from the level heading, and the bench told them the wall wrongly. All cures are off by default. They are options of the surfer (the first one of the bench); none has an address switch.
+
+| | The fault | The cure |
+| --- | --- | --- |
+| 1 | The bench told the surfer "flat" at full weight as soon as its look ahead passed the crest | `trials.wall.steepest` (`knowWall.ts`): the tilt of the steepest of 25 spots on the way |
+| 2 | The deck's roll was read too large by 1/cos(nose), and the water's tilt and the roll's pace with it | `rollRead: 'board'`: about the board's own long axis |
+| 2 | The ankle's own angle was the body's bank from the level heading less the deck's roll | `ankleRead: 'board'`: the leg's lean off the deck's upright, in the board's own cross plane |
+| 3 | The body's frame stopped 70 degrees from the world's upright, and its lean along the board was read too large by 1/cos(roll) | `bodyRead: 'board'`: frame and lean measured on the deck, up to 45 degrees off it |
+| 4 | The feet's rule left out the side swing | `bodyBank: 'hip'` (it was there already) |
+| 5 | The side swing pushed about the level heading, so with the nose up it also turned the board about its upright | `swingAxis: 'board'`: about the board's own long axis |
+
+**What the two switches for fault 2 change in ordinary rides, with a level nose.**
+
+- `rollRead`: nothing. Every number is today's to 1e-9 (tested).
+- `ankleRead`: something, and only when the body leans along the board while the board is rolled. Today's number is then a little wrong: by 0.7 degrees with 10 degrees of lean along and 40 of roll, 2 with 15 and 50, 6 with 25 and 50 (worked out from the geometry). With the leg square along the board it is today's number to 1e-9 (tested).
+
+**Fault 3: what its cure does on the way up.** Counted on 400 climbs that the search of step 2 had picked because their nose passed 60 degrees (`scripts/vertical-turn-again.ts`; measured):
+
+| Cures on | Climbs past 60 degrees in the upper half | Weight on the feet (over 0.3 body weights) 0.3 s after the highest nose |
+| --- | --- | --- |
+| 1, 2 and 4 | 157 of 400 | 128 |
+| 1, 2, 4 and this cure of 3 | 50 of 400 | 219 |
+| 1, 2, 4 and the consult's version of 3, over the whole ride (its own count) | 4 of 400 | not counted |
+
+- **How the two versions differ.** Frame and lean are read the same way (this one also keeps the body within 45 degrees of the deck's upright across the board). The difference is how fast the lean along the board changes, which the balance reads as well. The consult's version puts the whole turning of the deck about its side axis into that pace. In a steady banked turn that is not nothing: at 60 degrees a second and 30 degrees of roll it is 0.5 rad/s, which moves the ankle's rest by 1.5 degrees and the pressure by about 2 cm along the board for as long as the turn lasts (worked out). The version here takes only the pitching, without what comes from going round: nothing in a steady turn, and today's number with the deck level across (both tested). The consult's version was not ridden on this bench, so that this alone makes 4 out of 50 is a conclusion and not a measurement.
+- **What still costs climbs is the lean itself, read right.** On every second climb (200 each): with only the body's frame on the board 85 pass 60 degrees, with frame and pace 85, with frame and lean 22. (A start moved by 0.02 m/s, with cures 1, 2 and 4: 70.) With the nose more than 35 degrees up, today's too large reading makes the feet press 2 to 4 cm further back (40 climbs; for a nose of 45 to 55 degrees 5.1 cm behind the middle instead of 2.4).
+- **That is no better balance, and not all of it is a loss.** The 400 were picked for today's reading. With start and hands moved a little at random, the same draws for both, 28 of 214 pass 60 degrees without the cure and 18 of 210 with it, and with it more keep their weight on the feet (126 against 103). Asking the ankles for more weight on the tail on purpose did not bring the climbs back (6 and 1 of 85), so how the reading helps is not fully explained.
+- For the search in part B it doesn't matter: it moves the pressure along the board by its own numbers, and finds its own rides.
+
+**Off, nothing changes**: the Canyon byte check gives the November reference (snapshots a367d938f15fa934, state 9e5831f80e38abd9), and 140 climbs of this bench are the same to the bit in all 25,795 steps. 29 tests, with the nose at 0, 45 and 80 degrees (`noseUp.test.ts`, `knowWall.test.ts`).
+
+### B. In the real simulation
+
+The game's own surfer, board and water, with all five cures on. What the balance sends to the ankles, the hips, the side swing and the legs is replaced by numbers over time, one every 0.1 s, held inside the limits the balance itself has (`src/dev/bodyPlan.ts`). Nothing pushes surfer or board from outside and nothing is set by hand. `scripts/vertical-turn-plan.ts` looks for the numbers: it rides some way ahead, moves each number a little to see what it does, moves them all together to where the ride keeps to the stiff surfer's way with the body where the paper body was, rides the first tenth of a second for good, and starts again from there. So this surfer **knows everything that comes**, as far as the search looks ahead.
+
+Measured, on this study's own test wave (80 degrees at the foam, 2.4 m, no white water in it):
+
+| Climb | Search | Nose, most, on the water in the upper half | At what height | What happened then |
+| --- | --- | --- | --- | --- |
+| 18 | `c1`: 0.7 s ahead | 70.9 | 66 % | nose down to level in half a second; lost the board 0.5 s after the top, no weight on the feet, over the crest |
+| 18 | `c2`: 0.7 s ahead, held closer to its place | 73.3 | 73 % | nose to 14 degrees below level; fell by the balance 0.7 s after the top |
+
+- **So our surfer's body can stand the board up on such a wall with its own means.** That is shown for one climb, with everything known 0.7 s ahead. On the way up the feet pressed within 9 cm of the middle (13 allowed) and the body leaned from 6 degrees one way to 10 degrees the other off the deck (`c1`).
+- **The way down is not shown.** In both the board was 0.36 to 0.39 m off its way at the top, in `c1` too close to the crest.
+- The side swing stood at its stop, 69 degrees, long before the wall in both. In `c1` it stayed there and gave nothing; in `c2` it swung back through 87 degrees from 0.7 s before the highest nose to 0.5 s after it.
+
+**A limit of these climbs.** All eight of the stiff surfer's whole tricks turn within 1.1 m of the foam, and within half a second the board is where the foam would be. The test wave has no white water: its wall simply goes on there. The owner's trick is another one: the turn is made beside the broken part and the surfer comes down in front of it. So a ride counts as "came down" only if it turns 2 m or more from the foam and the board is still on clean wall two seconds later. These eight don't meet that, with the stiff surfer either.
