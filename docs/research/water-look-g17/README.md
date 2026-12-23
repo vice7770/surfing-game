@@ -1,8 +1,8 @@
-# Round G17: the Canyon's water under a low sun (`?waterMood=bold`, a trial)
+# Round G17: the Canyon's water under a low sun (`?waterMood=bold`, "Big-wave light")
 
 **The owner's ask (2026-12-23, about 16:35 UTC):** can our water look like the big-wave demos people make now? They saw a first picture of this trial beside today's water, and to "is this darker water the direction you want for the Canyon?" they answered: "Yes, go on" (17:39 UTC).
 
-**The branch:** `claude/water-mood`, from the owner's build a5619759e.
+**The branch:** `claude/water-mood`, from the owner's build a5619759e. For the game its source commits stand on the straight waves as `claude/ride-light` (51d72acfa to 6b9a4092d), with the row in the settings.
 
 **What it is:** one switch, off by default. The Canyon's Rich water on High only. It changes the drawing: no height, speed or force, and nothing the rider or the foam reads.
 
@@ -93,7 +93,7 @@ What is not seen is not worked out:
 
 ### What it costs
 
-The graphics card's time for one picture, in ms (owner's machine, 2026-12-23, 20:49 to 20:50 UTC, no other game page, load 2 to 4). The sea held in the bottom turn, the variants drawn in turn, 40 times each, two rounds. The size in the second half is the owner's screen, 1512 by 982 at the High look's density of 1.75. Medians; the differences are medians of the pairs.
+Measured on today's Canyon waves (`canyonLine=straight`), not on the straight ones (`canyonLine=reef`), which came later. The graphics card's time for one picture, in ms (owner's machine, 2026-12-23, 20:49 to 20:50 UTC, no other game page, load 2 to 4). The sea held in the bottom turn, the variants drawn in turn, 40 times each, two rounds. The size in the second half is the owner's screen, 1512 by 982 at the High look's density of 1.75. Medians; the differences are medians of the pairs.
 
 | Size and camera | Today | New | New minus today | First version minus today |
 | --- | --- | --- | --- | --- |
@@ -173,7 +173,44 @@ The trial's sun stands behind the wave. These two clips, chosen by the owner, ha
 
 With the sun behind the camera the glow is a thin band at the very top, about the first tenth of the height. It is not the upper third, as it is against the sun. Below it the face is nearly even, and a little brighter again at the foot, where it mirrors the sky. If this light is ever turned to another hour, that is what it has to give.
 
+### In the game: the row, and who sees the light
+
+The owner said yes at 22:13 UTC ("Yes, put it in"). The row is on the branch `claude/ride-light`, on top of this light.
+
+- **Settings > Graphics > "Big-wave light"**, right under "Water look". On by default, kept after a reload, drawn at once, also over a paused ride. It is listed only with `?waterMood=bold` in the address.
+- **On High and Ultra** the Canyon has the light.
+- **On Medium and Low** the Canyon looks as it does today, and the row is not listed. The light is built on the sun's full glitter, which only the rich sea has (High and Ultra, or "Sea detail: Rich" by hand). Before this was cured, Medium drew today's water under the light's own sky and sun.
+- **The time of day:** the light has one sun, so dawn, midday and sunset change nothing on the Canyon while it is on. A line under the choice says so: "The Canyon uses its big-wave light. You can turn it off in the settings, under Graphics."
+- **The bar on the beach** goes by the sun shown, so its evening lamps stay off under this light.
+- **Online** nothing changes: a room leaves the switch out.
+
+### On the straight waves (`canyonLine=reef`)
+
+Looked at on Big and Small from the player's camera and on Big from the beach, High. The green top runs unbroken along the whole crest. The shallow water by the sand is clear and sand-coloured, green only where a wave breaks on it. On Small old foam lies as pale flecks on the dark water and stands out more than in today's light; left as it is.
+
+### Checks
+
+| Check | Result |
+| --- | --- |
+| No switch in the address: every water and spray program of 6b9a4092d against 51d72acfa, the straight waves without this light | 117 programs, all the same |
+| The row off against no switch in the address, on the beach at sunset | 0 of 1,440,000 points differ |
+| The same on the ride, 0.42 s after standing | only the board's spray differed (17,148 points): every change under Graphics emptied it |
+| After the cure of the spray: the row off and on again, straight waves, 2.6 s after standing | 0 points differ |
+| Off, on, off in a paused ride in the ordinary game | the two pictures with the light off are the same file; no error in the console |
+| Off, then the page loaded again | still off |
+| Medium in the ordinary game | today's picture, the row not listed |
+| Types | clean, on both branches |
+| `src/scene/water` on `claude/water-mood` | 381 passed, 1 failed: `keptUniforms.test.ts`, older than this round |
+| Rig, screens, game, rooms, new surfer, wave runner on `claude/ride-light` (116 files, at 184e325e2) | 1,443 passed, 8 expected failures |
+| The two spray files after the cure (6b9a4092d) | 14 passed |
+
+**Not counted again:** the points of the ride with the row off against no switch, after the cure of the spray. The spray was all that differed before it, and the programs are the same.
+
+**The spray's older fault,** cured in 6b9a4092d: a change of any graphics setting handed the Particles level over again, and the ring of drops started empty even at the level it had.
+
+**An older fault seen at the beach, left alone:** near the surfer's feet a piece of bare sand with straight edges lies over the shallow water. It is there with the light on and off.
+
 ### Limits
 
-- It needs the full glitter and `?faceLight=midday`, which the owner's address has. Without them the sky changes and the water's program does not.
+- It needs the full glitter and `?faceLight=midday`, which the owner's address has. Without them today's picture is drawn whole.
 - The Canyon only, and the Rich look only.
