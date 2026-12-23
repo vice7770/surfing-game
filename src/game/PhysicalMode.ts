@@ -19,6 +19,7 @@ import { applyFarWaterConfig, farWaterConfig } from '../scene/water/farWater';
 import { applyBarEdgeConfig, barEdgeConfig } from '../scene/water/barEdge';
 import { applyFaceLightConfig, faceLightConfig } from '../scene/water/faceLight';
 import { applyWaterMoodConfig, waterMoodConfig } from '../scene/water/waterMood';
+import { boardGrooveConfig } from '../wave/boardGroove';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
 import { RIG_SWITCHES, bodyMovesSwitch, turnBodySwitches } from '../scene/rig/stanceBlend';
@@ -611,6 +612,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...faceLightConfig(),
     // `?waterMood=bold`: the Canyon's Rich water under a low sun, a trial; drawn only.
     ...waterMoodConfig(settings.spot),
+    // `?boardGroove=on`: the groove the board cuts into the Canyon's Rich water; drawn only.
+    ...boardGrooveConfig(settings.spot),
     // `?contactRows=old`: the Barrel's worker contact builds all its rows each step, as before pool-barrel-perf (the same answers).
     ...(settings.spot === 'pool' && settings.poolWaves === 'barrel' ? contactRowsSwitch() : {}),
     // `?deviceWater=old`, `?launchWater=old`, `?devicePlunge=old`: the GPU gets the CPU's changes as before barrel-gpu

@@ -1215,6 +1215,12 @@ export interface SurfZoneConfig {
    */
   waterMood?: 'bold';
   /**
+   * The groove the board cuts into the Canyon's Rich water (`?boardGroove=on`, `src/wave/boardGroove.ts`): the hull is
+   * read after each step and handed to the page as plain numbers. Drawn only: the ride and the felt water are untouched.
+   * Absent: as before. Online rooms pin it absent.
+   */
+  boardGroove?: 'on';
+  /**
    * Ruling 7's step 1, opt-in (the water-physics advisor's ruling 7; `TubeFace.crestLine`,
    * docs/research/crest-line-2026-11-11/README.md): each front point stands where its crest stands within its cell
    * before its throw, so the crest line moves with the crest; 'sub' (`?crestLine=sub`) by the parabola through the

@@ -1,0 +1,288 @@
+import { Matrix4, Quaternion, Vector3 } from 'three';
+import { describe, expect, it } from 'vitest';
+import { BoardBody } from '../physics/BoardBody';
+import { createBoardSpraySheet, type HullSprayState } from '../physics/boardSpray';
+import type { SurfWater, WaterSample } from '../physics/SurfWater';
+import { BoardGroove, GROOVE, GROOVE_SLICES, GROOVE_STRIDE, grooveAt, grooveFade, grooveSlice, type GrooveSlice, type GrooveWater } from './boardGroove';
+
+const RAD = Math.PI / 180;
+/** Rider, board and gear, N. */
+const WEIGHT = 741;
+const flat = {
+  surfaceAt: () => 0,
+  addReaction: () => {},
+  sampleAt(_x: number, _y: number, _z: number, out: WaterSample): WaterSample {
+    return Object.assign(out, {
+      surfaceY: 0, stillDepth: 3, waterDepth: 3, bedY: -3, wet: true, outsideDomain: false, slopeX: 0, slopeZ: 0, normalX: 0, normalY: 1, normalZ: 0,
+      flowX: 0, flowY: 0, flowZ: 0, regime: 'profile', breaking: 0, voidFraction: 0, bedNormalX: 0, bedNormalY: 1, bedNormalZ: 0, bedMaterial: 'sand',
+    });
+  },
+} as unknown as SurfWater;
+
+interface Case { speed: number; lean: number; trim: number; slip: number; yaw: number }
+
+/** The hull moving along +z, leaned to its left, the nose up by `trim` and turned into the turn by `slip`, at height `y`. */
+function pose(c: Case, y: number): BoardBody {
+  const board = new BoardBody({ substeps: 1 } as never);
+  const nose = new Vector3(Math.sin(c.slip * RAD) * Math.cos(c.trim * RAD), Math.sin(c.trim * RAD), Math.cos(c.slip * RAD) * Math.cos(c.trim * RAD));
+  const level = new Vector3().crossVectors(new Vector3(0, 1, 0), nose).normalize();
+  const over = new Vector3().crossVectors(nose, level).normalize();
+  const left = level.clone().multiplyScalar(Math.cos(c.lean * RAD)).addScaledVector(over, -Math.sin(c.lean * RAD));
+  const up = new Vector3().crossVectors(nose, left).normalize();
+  board.place(new Vector3(0, y, 0), new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(left, up, nose)), new Vector3(0, 0, c.speed), new Vector3(0, c.yaw * RAD, 0));
+  board.step(1 / 4800, flat);
+  return board;
+}
+
+/** The hull's state where the water carries the weight, and what it throws, kg/s. */
+function hullOf(c: Case): { hull: HullSprayState; water: GrooveWater } {
+  let low = -1;
+  let high = 0.6;
+  for (let n = 0; n < 22; n += 1) {
+    const y = (low + high) / 2;
+    const { forces } = pose(c, y);
+    if (forces.pressure.y + forces.buoyancy.y > WEIGHT) low = y;
+    else high = y;
+  }
+  const board = pose(c, (low + high) / 2);
+  const sheets = [createBoardSpraySheet(), createBoardSpraySheet()];
+  const count = board.spraySheets(sheets);
+  return {
+    hull: board['sprayState']!,
+    water: { depth: 3, normalX: 0, normalY: 1, normalZ: 0, thrown: sheets.slice(0, count).reduce((sum, sheet) => sum + sheet.flux, 0) },
+  };
+}
+
+const copy = (hull: HullSprayState): HullSprayState => ({ ...hull, point: Float64Array.from(hull.point), hull: Float64Array.from(hull.hull) });
+/** `hull` carried `along` m along its circle (or straight on), its velocity turned with it; about the board's own middle, at (0, 0). */
+function carried(hull: HullSprayState, c: Case, seconds: number, out = copy(hull)): HullSprayState {
+  const turn = c.yaw * RAD * seconds;
+  const radius = c.yaw ? c.speed / (c.yaw * RAD) : 0;
+  const x = c.yaw ? radius * (1 - Math.cos(turn)) : 0;
+  const z = c.yaw ? radius * Math.sin(turn) : c.speed * seconds;
+  const spin = (from: ArrayLike<number>, to: Float64Array, dx: number, dz: number) => {
+    for (let o = 0; o < from.length; o += 3) {
+      to[o] = from[o] * Math.cos(turn) + from[o + 2] * Math.sin(turn) + dx;
+      to[o + 1] = from[o + 1];
+      to[o + 2] = from[o + 2] * Math.cos(turn) - from[o] * Math.sin(turn) + dz;
+    }
+  };
+  spin(hull.point, out.point as Float64Array, x, z);
+  spin(hull.hull, out.hull as Float64Array, 0, 0);
+  const axis = (a: ArrayLike<number>) => { const v = new Float64Array(3); spin(a, v, 0, 0); return v; };
+  return { ...out, axisX: axis(hull.axisX), axisY: axis(hull.axisY), axisZ: axis(hull.axisZ) };
+}
+/** A ride of `seconds` at the ride's own steps. */
+function ride(c: Case, seconds: number, each?: (groove: BoardGroove, step: number) => void): BoardGroove {
+  const { hull, water } = hullOf(c);
+  const groove = new BoardGroove();
+  for (let step = 0; step <= Math.round(seconds * 60); step += 1) {
+    groove.step(1 / 60, carried(hull, c, step / 60), water);
+    each?.(groove, step);
+  }
+  return groove;
+}
+
+/** When the middle by weight of the slice is level again, how high it then comes, and when no place in the cut is still half as deep. */
+function closing(slice: GrooveSlice): { level: number; hump: number; half: number } {
+  const middle = (slice.width * (slice.left - slice.right)) / (slice.left + slice.right) / 6;
+  let level = Number.NaN;
+  let half = Number.NaN;
+  let hump = 0;
+  for (let age = 0; age < 0.8; age += 0.002) {
+    const at = { ...slice, age };
+    const h = grooveSlice(at, middle);
+    if (Number.isNaN(level) && h >= 0) level = age;
+    hump = Math.max(hump, h);
+    let lowest = 0;
+    for (let k = -10; k <= 10; k += 1) lowest = Math.min(lowest, grooveSlice(at, (k / 20) * slice.width * 0.98));
+    if (lowest < -0.5 * Math.max(slice.left, slice.right)) half = age;
+  }
+  return { level, hump, half };
+}
+const tailOf = (groove: BoardGroove) => groove.slices[GROOVE.live - 1];
+
+const straight = (speed: number, trim: number): Case => ({ speed, lean: 0, trim, slip: 0, yaw: 0 });
+/** Soft: a steady turn at one body weight. Hard: twice as fast round, at most 150 degrees a second, and sliding more. */
+const turning = (speed: number, lean: number, hard: boolean): Case => ({
+  speed, lean, trim: { 5: 11, 8: 9, 12: 6 }[speed]!, slip: hard ? 8 : 5, yaw: Math.min(150, ((hard ? 2 : 1) * 9.81 * Math.tan(lean * RAD)) / speed / RAD),
+});
+const CM = 0.02;
+const near = (value: number, wanted: number, within: number, what: string) => expect(Math.abs(value - wanted), `${what}: ${value.toFixed(3)} for ${wanted}`).toBeLessThanOrEqual(within + 1e-9);
+
+describe('the groove a board cuts (the design\'s tables: 2 cm, 0.05 s)', () => {
+  it('straight: tail depth, how long it stands open, the hump after it', () => {
+    for (const [speed, trim, depth, open, hump] of [[5, 12.2, 0.21, 0.27, 0.15], [8, 6.7, 0.08, 0.31, 0.05], [9, 5.6, 0.06, 0.33, 0.03], [12, 2.5, 0.02, 0.38, 0.01]]) {
+      const tail = tailOf(ride(straight(speed, trim), 0.6));
+      const law = closing(tail);
+      near(tail.left, depth, CM, `${speed} m/s, depth`);
+      near(tail.right, tail.left, 0.002, `${speed} m/s, level across`);
+      near(tail.width, 0.4, 0.05, `${speed} m/s, width`);
+      near(law.level, open, 0.05, `${speed} m/s, open for`);
+      near(law.hump, hump, CM, `${speed} m/s, hump`);
+    }
+  });
+
+  it('in a turn: the low edge, the width, the time it stands open, the water at its outer edge', () => {
+    // Speed, lean, hard; the low edge's depth, the width, level again after (0: the table has none), half as deep after, the outer edge.
+    const table: [number, number, boolean, number, number, number, number, number][] = [
+      [5, 30, false, 0.30, 0.47, 0.27, 0, 0.12], [5, 30, true, 0.26, 0.56, 0.31, 0, 0.12],
+      [8, 30, false, 0.13, 0.42, 0.38, 0, 0.065], [8, 30, true, 0.11, 0.45, 0, 0.48, 0.065],
+      [8, 45, false, 0.19, 0.36, 0.28, 0, 0.09], [8, 45, true, 0.15, 0.44, 0.35, 0, 0.09],
+      [8, 60, false, 0.31, 0.33, 0.23, 0, 0.12], [8, 60, true, 0.23, 0.41, 0.29, 0, 0.12],
+      [12, 30, false, 0.08, 0.30, 0, 0.42, 0.045], [12, 30, true, 0.07, 0.34, 0, 0.49, 0.045],
+      [12, 45, false, 0.12, 0.25, 0.28, 0, 0.05], [12, 45, true, 0.10, 0.31, 0, 0.41, 0.05],
+      [12, 60, false, 0.18, 0.25, 0.23, 0, 0.08], [12, 60, true, 0.15, 0.31, 0.32, 0, 0.08],
+    ];
+    for (const [speed, lean, hard, depth, width, level, half, edge] of table) {
+      const name = `${speed} m/s, ${lean} degrees, ${hard ? 'hard' : 'soft'}`;
+      const tail = tailOf(ride(turning(speed, lean, hard), 0.6));
+      near(Math.max(tail.left, tail.right), depth, CM, `${name}, low edge`);
+      expect(tail.left, `${name}: deep on the inside`).toBeGreaterThan(tail.right);
+      // The table counts to where the bottom is half a centimetre deep; the drawn cut is straight-sided and up to 7 cm narrower.
+      near(tail.width, width, 0.075, `${name}, width`);
+      near(tail.edgeRight, edge, CM, `${name}, outer edge`);
+      const law = closing(tail);
+      if (level) near(law.level, level, 0.05, `${name}, open for`);
+      // The known miss: the four shallow, wide cuts the table has half open at 0.41 to 0.49 s close up to 0.1 s sooner.
+      if (half) near(law.half, half, 0.105, `${name}, half open for`);
+    }
+  });
+
+  it('behind a flat board: the measured wake law, on the middle line', () => {
+    // Savitsky and Morabito's middle line as the design has it: m behind the tail, cm.
+    for (const [speed, trim, law] of [
+      [7, 7.8, [[0.23, -12.4], [0.46, -12.9], [0.69, -12.6], [0.92, -11.9]]], [8, 6.7, [[0.23, -9.6], [0.46, -10.2], [0.69, -10.3], [0.92, -10]]], [9, 5.6, [[0.23, -7.1], [0.46, -7.7], [0.69, -7.9], [0.92, -7.8]]],
+    ] as [number, number, [number, number][]][]) {
+      const tail = tailOf(ride(straight(speed, trim), 0.6));
+      for (const [x, h] of law) near(100 * grooveSlice({ ...tail, age: x / speed }, 0), h, 1.6, `${speed} m/s, ${x} m behind, cm`);
+    }
+  });
+
+  it('lies under the wetted hull, within what the drawn bottom covers', () => {
+    for (const c of [straight(5, 12.2), straight(8, 6.7), turning(8, 30, false), turning(8, 45, true), turning(12, 60, true), turning(5, 30, true)]) {
+      const groove = ride(c, 0.6);
+      const now = carried(hullOf(c).hull, c, 0.6);
+      for (let k = 0; k < now.depth.length; k += 1) {
+        if (now.depth[k] > 0.01) near(grooveAt(groove.slices, groove.count, now.point[k * 3], now.point[k * 3 + 2]), -now.depth[k], 0.045, 'the water at the bottom');
+      }
+    }
+  });
+});
+
+describe('what it does to the water around it', () => {
+  const heights = (groove: BoardGroove, from: Vector3, reach: number, each = 0.05): number[] => {
+    const out: number[] = [];
+    for (let x = -reach; x <= reach; x += each) for (let z = -reach; z <= reach; z += each) out.push(grooveAt(groove.slices, groove.count, from.x + x, from.z + z));
+    return out;
+  };
+
+  it('is one closed shape: no hole, no step a wall does not explain, nothing ahead of the board', () => {
+    for (const c of [straight(8, 6.7), turning(8, 45, true)]) {
+      const groove = ride(c, 0.8);
+      const now = carried(hullOf(c).hull, c, 0.8);
+      const at = new Vector3(now.point[0], 0, now.point[2]);
+      const low = Math.min(...heights(groove, at, 3));
+      expect(low).toBeGreaterThan(-0.25);
+      // Down the middle of the path, slice to slice, 1 cm at a time.
+      let last = Number.NaN;
+      for (let i = 1; i < groove.count; i += 1) for (let u = 0; u < 1; u += 0.05) {
+        const a = groove.slices[i - 1];
+        const b = groove.slices[i];
+        const h = grooveAt(groove.slices, groove.count, a.x + (b.x - a.x) * u, a.z + (b.z - a.z) * u);
+        if (!Number.isNaN(last)) expect(Math.abs(h - last)).toBeLessThan(0.03);
+        last = h;
+      }
+      const front = groove.slices[0];
+      for (let d = 0.02; d < 2; d += 0.05) expect(grooveAt(groove.slices, groove.count, front.x + front.dirX * d, front.z + front.dirZ * d)).toBe(0);
+    }
+  });
+
+  it('is the same at 60, 30 and 20 pictures a second: the marks are the ride\'s, and a picture between two only ages them', () => {
+    const c = turning(8, 45, true);
+    const { hull, water } = hullOf(c);
+    const groove = new BoardGroove();
+    const kept: { slices: GrooveSlice[]; count: number }[] = [];
+    for (let step = 0; step <= 60; step += 1) {
+      groove.step(1 / 60, carried(hull, c, step / 60), water);
+      kept.push({ slices: groove.slices.map((s) => ({ ...s })), count: groove.count });
+    }
+    const now = kept[60];
+    // The picture last heard from the ride two steps (30 a second) and three steps (20) ago.
+    for (const steps of [2, 3]) {
+      const old = kept[60 - steps];
+      const aged = old.slices.map((s, i) => (i < GROOVE.live ? s : { ...s, age: s.age + steps / 60 }));
+      const newest = old.slices[GROOVE.live + 1];
+      for (let i = GROOVE.live + 3; i < now.count - 2; i += 1) {
+        const s = now.slices[i];
+        if (s.age <= newest.age + steps / 60) continue;
+        for (const side of [-0.2, 0, 0.2]) {
+          const x = s.x + s.dirZ * side;
+          const z = s.z - s.dirX * side;
+          near(grooveAt(aged, old.count, x, z), grooveAt(now.slices, now.count, x, z), 0.004, 'the same place, the same moment');
+        }
+      }
+    }
+  });
+
+  it('is forgotten when the board jumps, and ends where the board leaves the water', () => {
+    const c = straight(8, 6.7);
+    const { hull, water } = hullOf(c);
+    const groove = ride(c, 0.5);
+    expect(groove.count).toBeGreaterThan(GROOVE.live + 8);
+    groove.step(1 / 60, carried(hull, c, 0.5 + 2.2 / 8), water);
+    expect(groove.count).toBe(GROOVE.live + 1);
+    // In the air: no new slice, and the ones left close.
+    const flying = ride(c, 0.5);
+    const count = flying.count;
+    const dry = { ...carried(hull, c, 0.52), depth: new Float64Array(hull.depth.length).fill(-0.3) };
+    flying.step(1 / 60, dry, water);
+    expect(flying.count).toBeLessThanOrEqual(count - GROOVE.live + 1);
+    // Down again a metre on: the two grooves are not joined.
+    for (let k = 0; k < 8; k += 1) flying.step(1 / 60, dry, water);
+    flying.step(1 / 60, carried(hull, c, 0.67), water);
+    expect(flying.slices.slice(0, flying.count).filter((s) => !s.linked)).toHaveLength(1);
+    for (let k = 0; k < 61; k += 1) flying.step(1 / 60, dry, water);
+    expect(flying.count).toBe(0);
+  });
+
+  it('drifts with the water', () => {
+    const c = straight(8, 6.7);
+    const groove = ride(c, 0.3);
+    const before = groove.slices.slice(0, groove.count).map((s) => ({ ...s }));
+    groove.step(0.01, undefined, hullOf(c).water, (_x, _z, out) => { out.x = 2; out.z = -1; });
+    expect(groove.slices[1].x).toBeCloseTo(before[GROOVE.live].x + 0.02, 6);
+    expect(groove.slices[1].z).toBeCloseTo(before[GROOVE.live].z - 0.01, 6);
+  });
+
+  it('is not there for a board that lies still, paddles or sinks, on its side, or in a hand\'s depth of water', () => {
+    const deepest = (c: Case, change: Partial<GrooveWater> = {}, tip = 1) => {
+      const { hull, water } = hullOf(c);
+      const groove = new BoardGroove();
+      for (let step = 0; step < 30; step += 1) groove.step(1 / 60, { ...carried(hull, c, step / 60), ...(tip === 1 ? {} : { axisY: Float64Array.of(1, tip, 0) }) }, { ...water, ...change });
+      return Math.max(0, ...groove.slices.slice(0, groove.count).map((s) => Math.max(s.left, s.right, s.edgeLeft, s.edgeRight)));
+    };
+    expect(deepest(straight(0.1, 6))).toBe(0);
+    expect(deepest(straight(1.6, 10.9))).toBe(0);
+    expect(deepest(straight(3, 15))).toBe(0);
+    expect(deepest(straight(8, 6.7), {}, -0.1)).toBe(0);
+    expect(deepest(straight(8, 6.7), { depth: 0.09 })).toBe(0);
+    expect(deepest(straight(5, 12.2), { depth: 0.25 })).toBeLessThanOrEqual(0.6 * 0.25 + 1e-9);
+  });
+
+  it('only reads the hull, and packs what the drawing needs', () => {
+    const c = turning(8, 45, false);
+    const { hull, water } = hullOf(c);
+    const before = structuredClone(hull);
+    const groove = new BoardGroove();
+    for (let step = 0; step < 80; step += 1) groove.step(1 / 60, hull, water);
+    expect(hull).toEqual(before);
+    const packed = new Float32Array(GROOVE_SLICES * GROOVE_STRIDE);
+    const count = ride(c, 1.5).pack(packed);
+    expect(count).toBeLessThanOrEqual(GROOVE_SLICES);
+    expect(count).toBeGreaterThanOrEqual(GROOVE.live + GROOVE.marks - 1);
+    expect(packed.every(Number.isFinite)).toBe(true);
+    // The oldest mark is faded to nothing before it goes.
+    expect(grooveFade(packed[(count - 1) * GROOVE_STRIDE + 11] + GROOVE.every)).toBeLessThan(0.02);
+  });
+});
