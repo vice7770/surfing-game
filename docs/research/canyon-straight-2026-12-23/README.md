@@ -50,7 +50,17 @@ The lines stay as straight as before. Bend of the whole line, middle value and n
 
 ## The graphics card against the processor
 
-`gpu-check.html?mode=sea&against=1`, the owner's address with `canyonLine=reef`, Medium, seed 1: after the spin-up a second sea starts on the same water on the processor, each with its own rule for the white. After 20 s of breaking sea the two are at most 1.3 mm apart, 0.009 % of the waves' height taken over the whole sea, and no cell breaks in one and not in the other. (Both this and the next run had the white by the clock, the harder case for the card: with the line the held cells never change.)
+`gpu-check.html?mode=sea&against=1`, the owner's address with `canyonLine=reef`, Medium, seed 1: after the spin-up a second sea starts on the same water on the processor, each with its own rule for the white. After 20 s of breaking sea the two are 1.3 mm apart where they differ most, 0.009 % of the waves' height taken over the whole sea, and no cell breaks in one and not in the other. (Both this and the next run had the white by the clock, the harder case for the card: with the line the held cells never change.)
+
+Again on the final source (8fa810b0a), seed 1, 20 s, the white along its line and its end frayed. The largest difference in height at any of the 26 looks, none of them with a bad cell:
+
+| Sea | Largest | When, where | At 20 s | Over the whole sea at 20 s |
+|---|---|---|---|---|
+| Medium, the earlier run | 2.4 mm | 19 s, x -13.5, 84 m out | 1.3 mm | 0.009 % |
+| Small | 3.2 mm | 14 s, x -76.5, 12 m out, in the shore break | 1.3 mm | 0.007 % |
+| Big | 17.9 mm | 12 s, x -21.5, 79 m out, just past the reef | 1.2 mm | 0.015 % |
+
+Big's peaks (12, 14 and 15 s: 17.9, 12.8 and 10.9 mm) lie on one path in toward the beach, just past the reef (x -21 to -31, 79 to 64 m out). At 12 s one cell broke in one of the two seas and not in the other. After that the difference falls back to 1 to 4 mm; it does not grow.
 
 Three minutes of Big on the card alone, seed 1 (read every ten seconds): no cell went bad, the highest water was 2.9 m, the fastest flow 4.4 m/s.
 
@@ -116,13 +126,35 @@ So the rule makes these waves steeper by 6 to 16 degrees (middle value 11). Four
 
 **For the repeat with the new body:** the seeds and starts above and these on the new map, seed 1: Medium x 115 at 208, 215 and 222 m, x 105 at 208, x 95 at 208 and 215, x 80 at 195, x 65 at 175 (they stood on 6, 5, 5, 7, 7, 6, 4 and 4 waves of 9 or 10); Big the same eight (1, 4, 1, 3, 3, 2, 4 and 2 of 12 to 14).
 
+## Strips of foam with straight sides
+
+On this map a small wave can break in a short piece, and it does so in the same columns all the way in: at x 55 to 66 on Small (the reef's faded end), at x 27 to 39 on Medium. Its white and the foam it leaves then make a strip 9 to 12 m wide, up to 24 m long, with both sides straight, like a road to the beach. Such a piece now draws back unevenly from both its ends, each by its own noise (`DRAWN_WANDER`, `wanderRow` in `drawnEdges.ts`). White that is 15 m long or more along the crest keeps all of it. The clearing of old foam ahead of the next wave, which ended in a hard edge 30 m ahead of the front, now fades and ends raggedly (`raggedShoulder`). Both are drawn only, and only with `canyonLine=reef`.
+
+Measured on the page, the foam from above about twice a second, seed 3743, x -30 to 130, from the first second the player sees, before (51d72acfa) and after:
+
+| Sea (picture level) | Sea seconds | White, before and after | Looks with a straight side of 14 m or more |
+|---|---|---|---|
+| Small (Medium) | 292 to 390 | 1503, 1392 m2 (-7.4 %) | 13.4, 6.7 % |
+| Small, a second sea (High) | 159 to 270 | 2516, 2292 m2 (-8.9 %) | 38.1, 15.8 % |
+| Practice (High) | 115 to 164 | 5557, 5567 m2 (+0.2 %) | 17.4, 14.3 % |
+| Medium (High) | 236 to 295 | 5306, 5186 m2 (-2.3 %) | 26.4, 13.8 % |
+| Big (High) | 313 to 372 | 4588, 4497 m2 (-2.0 %) | 14.7, 7.4 % |
+
+With the seconds behind the loading screen counted in, the white is 8.2 and 9.4 % (Small's two seas), 1.8 % (Practice), 4.3 % (Medium) and 2.2 % (Big) less: the first small waves break in short pieces. The straight sides that are left belong to long fronts. A form that drew every end back left 1.2 % of them on Small, but took 19 % of the white.
+
+The strips on Small (370 to 376 s) and on Medium (243 to 248 s) are thin torn lines after the change; on Small's second sea a search for narrow straight strips finds 27 looks before and 4 after, those inside wide foam. Nothing the surfer feels reads any of it: on Small, seed 1, 60 s, the water, the breaking, the felt white and one surfer are the same to the bit with and without it (`same.ts` with `FELT=1`, against `PLAIN=1`).
+
+The number of waves caught on Small was not counted again: nothing the surfer feels had changed.
+
+**Stills need a fixed picture level** (`&graphics=high`). A fresh browser runs the game's own speed test and may choose Low on a busy machine: flat water, white without lace, square holes in it. High also adds wave components, so one seed gives another sea there than at Low and Medium.
+
 ## For the foam builders
 
 The white has square gaps and square edges in the middle of a wave, on today's map as on this one. Likely cause, read in the code and not measured here: white that comes back in a column its wave has already broken in starts a new wave number with its own piece of the drawn roller (`SpillingFront.observeOnset`, `drawnBand.ts`), the new piece starts as a short strip, and only gaps of up to 6 m are bridged (`DRAWN_BAND.bridgeGap`).
 
 ## Off means off
 
-`same.ts`, 1 m columns, 60 s of sea, seed 1, the source with the start by size against the build this branch started from (f15a9c592): Medium and Big at the owner's address and Medium at the plain address are the same to the bit, with the surfer's start and one caught wave. The digests, once a second, are in `off-same.txt`.
+`same.ts`, 1 m columns, 60 s of sea, seed 1, the source with the start by size against the build this branch started from (f15a9c592): Medium and Big at the owner's address and Medium at the plain address are the same to the bit, with the surfer's start and one caught wave. The digests, once a second, are in `off-same.txt`. Again with the strips' change (30645acfc): Medium and Big at the owner's address are still the same to the bit, every line; the plain address was not run again.
 
 ## The tools in `probe/`
 
@@ -131,4 +163,5 @@ All read the game's own code; `rolldown <file> --platform node --format esm` mak
 - `screen.ts` runs a sea and writes its crests and pictures (with x's sign changed, so the design's readers read it); `read.py` the bend of the lines, `rides.py` and `sum.py` the runs of the white, `edge.py` and `parts.py` the two tables above, `above.py` the pictures.
 - `catch.ts` and `catch.py`: does the surfer catch the wave, stand up and ride along it; `line.py` the counts by start, `ends.py` what became of each ride; `wait.py` the waves of a `screen.ts` run at one place along the beach; `face.py` the slope of the waves at one place.
 - `same.ts`: two builds compared to the bit, the sea, the start and one surfer.
+- `strip.ts`: the foam from above on the processor, and how far the drawn white reaches.
 - `gpu-check.html?mode=sea&spot=canyon&size=big&canyonLine=reef` runs the sea on the graphics card; `&against=1` beside the processor.

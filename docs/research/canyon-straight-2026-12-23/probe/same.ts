@@ -2,7 +2,7 @@
  * Step E: off means off. The owner's sea of 2026-12-23 (or `ADDRESS`' other), its whole step (hold, foam, spray, readout), a digest of every water, foam and
  * breaking field once a second, to compare two builds of the game line by line; with it the surfer's start and one surfer who reads that sea (paddles from the
  * game's start, up at its cue, Compress, the stick toward -x from 1 s on; again on the next wave when the last let go of him), his whole state each second and
- * when and where he stood. Env: ADDRESS (a file; empty: no switches), KEYS (a file: the ride's own switches), SWELL, SEED, LONG (s), OUT.
+ * when and where he stood. FELT=1: the digest leaves the drawn foam out (what the surfer feels alone); PLAIN=1: the straight map's drawn white without its wander and its ragged clearing. Env: ADDRESS (a file; empty: no switches), KEYS (a file: the ride's own switches), SWELL, SEED, LONG (s), OUT.
  */
 import '../../../../scripts/stability-location';
 import { createHash } from 'node:crypto';
@@ -20,11 +20,12 @@ const E = process.env;
 const settings = physicalSettingsFor((E.SPOT ?? 'canyon') as any, { swell: E.SWELL ?? 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as any, { stage: 2, compute: 'auto' } as any);
 const config: any = { ...surfZoneConfigFor(settings as any, Number(E.SEED ?? 1), true), compute: 'cpu', ...(E.DX ? { dx: Number(E.DX) } : {}) };
 const sim: any = new SurfZoneSimulation(config);
+if (E.PLAIN && sim.curl) sim.curl.options.raggedShoulder = false;
 writeFileSync(E.OUT!, `${JSON.stringify(config)}\n`);
 const arrays = (o: any): [string, ArrayBufferView][] => Object.entries(o ?? {}).filter(([, v]) => ArrayBuffer.isView(v)).sort(([a], [b]) => (a < b ? -1 : 1)) as any;
 const digest = () => {
   const hash = createHash('sha1');
-  for (const part of [sim.solver, sim.breaking, sim.foam, sim.aeration, sim.whitewater, sim.felt]) for (const [name, v] of arrays(part)) { hash.update(name); hash.update(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)); }
+  for (const part of [sim.solver, sim.breaking, ...(E.FELT ? [] : [sim.foam]), sim.aeration, sim.whitewater, sim.felt]) for (const [name, v] of arrays(part)) { hash.update(name); hash.update(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)); }
   hash.update(JSON.stringify([sim.solver.time, sim.readoutPeaks?.(), sim.breakPoint(), sim.spilling?.waves?.map((w: any) => [w.id, w.group])]));
   return hash.digest('hex').slice(0, 16);
 };
