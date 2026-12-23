@@ -555,7 +555,35 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **Settled by the evidence so far:** the clips' own order of the body's parts, their distances and seconds, are the target
      ([`MOVES.md`](https://github.com/vice7770/surfing-game/blob/claude/human-movement-library/docs/research/new-rider/human-movement/MOVES.md),
      11 movements and 13 rules), and each part of the body gets its own delay and spring over the physics
-     ([the comparison of the ways](../../research/new-rider/human-movement/METHODS.md)). The design still has to be shown to the owner.
+     ([the comparison of the ways](../../research/new-rider/human-movement/METHODS.md)).
+   - **Hands and arms, about 12:45 and 12:47 UTC, the owner's words** on the first strips (today's surfer above, the new one below): "for this
+     image. the hands and arms are also not good, the hands should have they own position and they are incorrect. The hands dont have a human
+     movement". Then, on the sheet of clip 43 (the game's surfer put into the traced poses): "the hands look good in this image".
+   - **What that settles:** hands and arms come before the other parts. The traced poses of clip 43 are the measure. Each hand has its own
+     position, a wrist that follows the arm a little late, and soft fingers that open only when the hand reaches. No film before that is right.
+   - **Evidence:** two independent readings of 294 hands in eight clips; on clip 43 they agree within 15° on 22 of 27 wrists. The poses of ten
+     movements with their hands are on `claude/human-poses`
+     ([`POSES.md`](https://github.com/vice7770/surfing-game/blob/claude/human-poses/docs/research/new-rider/human-movement/poses/POSES.md)).
+36. **The Canyon: straight waves, then a bigger reef with a very steep part that forms a tube** (2026-12-23, about 12:24 and 12:32 UTC, direct
+    in the orchestration's session).
+   - **The owner's words, with [this video](https://www.youtube.com/shorts/9OIwvwxDMjg) (clip 51):** "Plus I would like for Canyon wave with
+     foam and steepness to look like that". Then: "I also want to change the beach wave pattern of Canyon, I told you before that I want the
+     wave straight parallel to the beach but i was forming with a rounded part. show me a overhead shot, I want to see the waves, then I want
+     to expand the reef are so I could make a tube after. I want the Canyon to have a very step section that form into a tube in the reef".
+   - **What it settles:** the order is straight waves over the whole map, then the bigger reef, then the very steep part, then the tube on it.
+     The Canyon's reef tube is open again; it had been closed until the owner asked. A narrower swell is allowed. The video is the measure for
+     steepness and foam.
+   - **What was found:** the waves come in straight and the sandbars bend them. Over the whole map a crest is 21 to 30 m out of line at 60 m
+     from the beach (middle value; Big and Medium, two seas each), and one wave 60 m. The reef is 48 m wide. The coordinator had called the
+     December wave nearly straight; that looked at one part of the map only.
+   - **What it doesn't settle:** nothing changes in the owner's game or in main before the owner has seen the new wave from above and said yes.
+   - **Dispatched about 12:53:** the water-physics advisor on `claude/canyon-reef` (Opus 5.6, xhigh), first the straight waves and the reef's
+     place, then the steep part and the tube.
+37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
+   - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
+     break, that its done in the video."
+   - **What it asks:** an answer, with a test in the game. The reading is on `claude/video-ref-51`
+     ([the clip](https://github.com/vice7770/surfing-game/blob/claude/video-ref-51/docs/research/new-rider/3.9/video-ref-51-roundhouse-cutback.md)).
 
 ## Surfer track — where it actually is
 
