@@ -1,6 +1,7 @@
 import { Quaternion, Vector3, type Bone } from 'three';
 import { CLIMB_TIME, LANDING_TIME, PUSH_TIME, RECOVER_TIME } from '../../physics/AttachedRider';
 import { DUCK_BODY } from '../../physics/duckingBody';
+import { FRONT_PUMP_ARM_BACK, FRONT_PUMP_ARM_LIFT, FRONT_PUMP_ARM_REACH } from '../../physics/frontPump';
 import { ArmSwing, armPendulum } from './armSwing';
 import { ArmClearance, type Bar } from './armClearance';
 import { levelHeading } from './boardFrame';
@@ -1395,7 +1396,7 @@ export class HumanoidRig {
         own.drop += deep * DEEP[which].hand.drop;
         own.side += deep * DEEP[which].hand.side;
         own.open += deep * DEEP[which].hand.open;
-        this.clipsArm(arm, deep, DEEP[which].elbow, side, shoulder, target, pole);
+        this.clipsArm(arm, deep, DEEP[which].elbow, which === 'front' ? state.pumpSwing : -state.pumpSwing, side, shoulder, target, pole);
       }
       else if (fromPush) this.landingArm(state, side, shoulder, target, phaseTime);
       else if (upright) this.freeArm(state, side, shoulder, target, 1 - this.reaching[side]);
@@ -2222,11 +2223,11 @@ export class HumanoidRig {
 
   /**
    * An arm where its own movement has it (`arm`), hanging from its shoulder in the world's frame, so it hangs straight
-   * whatever the trunk does; handed over to a hand really at the water, on its rail or in the face as far as it is
-   * (`reaching`); and out to the sides as the balance goes (`alarm`), as before. `target` in is the ride's hand, out the
-   * drawn wrist; `pole` the elbow's side.
+   * whatever the trunk does; swung with a front pump (`swing`, + forward) as far as the ride swings its own hand; handed
+   * over to a hand really at the water, on its rail or in the face as far as it is (`reaching`); and out to the sides as
+   * the balance goes (`alarm`), as before. `target` in is the ride's hand, out the drawn wrist; `pole` the elbow's side.
    */
-  private clipsArm(arm: ArmPose, deep: number, further: ArmPose['elbow'], side: Side, shoulder: Vector3, target: Vector3, pole: Vector3): void {
+  private clipsArm(arm: ArmPose, deep: number, further: ArmPose['elbow'], swing: number, side: Side, shoulder: Vector3, target: Vector3, pole: Vector3): void {
     const { arms } = RIG_DETAIL;
     const ride = this.rideHand.copy(target);
     const direction = this.swung(arm.nose, arm.toes, this.nose.copy(WORLD_UP).negate(), this.clipsHand);
@@ -2235,6 +2236,11 @@ export class HumanoidRig {
     const { elbow } = arm;
     pole.copy(WORLD_UP).multiplyScalar(elbow.up + deep * further.up).addScaledVector(nose, elbow.nose + deep * further.nose)
       .addScaledVector(toes, elbow.toes + deep * further.toes).normalize();
+    if (Math.abs(swing) > 0) {
+      const swung = this.spreadAt.copy(target).addScaledVector(this.boardForward, (swing > 0 ? 1 : FRONT_PUMP_ARM_BACK) * FRONT_PUMP_ARM_REACH * swing)
+        .addScaledVector(this.boardUp, FRONT_PUMP_ARM_LIFT * Math.max(0, swing));
+      this.blendAim(shoulder, target, swung, 1);
+    }
     if (this.alarm > 0) {
       const down = this.bend.copy(this.chestLine).negate();
       const out = this.aimAcross.copy(direction).addScaledVector(down, -direction.dot(down));

@@ -3113,6 +3113,7 @@ export class PhysicalMode {
       Object.assign(this.riderState.held, { stick: this.steerSent, crouch: this.crouchSent, compress: this.compressSent });
       this.riderState.touch[0] = status.ride?.touch?.[0] ?? 0;
       this.riderState.touch[1] = status.ride?.touch?.[1] ?? 0;
+      this.riderState.pumpSwing = status.ride?.pumpSwing ?? 0;
       this.riderState.swim.holding = this.holds.update({
         fallen: this.riderState.phase === 'fallen', asked: this.asking, diving: this.diving, status: status.ride,
         chest: this.riderState.points[POINT.torso], board: this.riderState.boardPosition, turn: this.riderState.boardQuaternion,

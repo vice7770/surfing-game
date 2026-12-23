@@ -4,7 +4,10 @@ import { PhysicalMode } from '../../game/PhysicalMode';
 import { AttachedRider, type AttachedRiderOptions } from '../../physics/AttachedRider';
 import { BoardBody } from '../../physics/BoardBody';
 import { PlaneWater } from '../../physics/PlaneWater';
+import { FRONT_PUMP_ARM_BACK, FRONT_PUMP_ARM_LIFT, FRONT_PUMP_ARM_REACH } from '../../physics/frontPump';
 import type { StanceName } from '../../physics/riderPosture';
+import { frontPumpSwingNow } from '../../wave/SurfZoneRunner';
+import { BONES } from './humanoidBones';
 import { PosedBody } from './posedBody';
 import { RiderMotion } from './riderMotion';
 import { createRiderVisualState } from './riderVisualState';
@@ -211,5 +214,80 @@ describe('`?bodyMoves=clips`: its row in the settings', () => {
         expect(last.turn).toBeLessThan(12);
       }
     }
+  });
+});
+
+describe('`?bodyMoves=clips`: the front pump swings the arms', () => {
+  /** The owner's leg-driven press at 0.6 s and at 1.4 s, on flat water; each hand from its shoulder on the board's axes, m (`swing` in place of the ride's own, to draw the same ride without it). */
+  function pumped(stance: StanceName, held: Held, swing?: number) {
+    Object.assign(RIG_SWITCHES, { turnLead: 'on', turnTrunk: 'into', twistHips: 'whole', bodyMoves: 'clips' });
+    try {
+      const board = new BoardBody();
+      board.place(new Vector3(0, board.shape.centerOfMass.y, 0), new Quaternion(), new Vector3(0, 0, 8.5));
+      const rider = new AttachedRider(board.shape, { phase: 'standing', stance, ...HIS, frontPump: 'legs' });
+      board.attach(rider);
+      const water = new PlaneWater();
+      const { bones } = createTestHumanoid();
+      const posed = new PosedBody(bones);
+      const state = createRiderVisualState();
+      const motion = new RiderMotion();
+      const front = stance === 'regular' ? 'left' : 'right';
+      const rear = stance === 'regular' ? 'right' : 'left';
+      const at = (name: string) => bones.get(name)!.getWorldPosition(new Vector3());
+      const frames = [];
+      for (let n = 0; n < 135; n += 1) {
+        const t = n * STEP;
+        Object.assign(rider, { steer: 0, crouch: held.crouch ?? 0, compress: held.compress ?? 0 });
+        if (n === 36 || n === 84) rider.pressFrontPump();
+        board.step(STEP, water);
+        for (let i = 0; i < 7; i += 1) rider.renderPoint(i, board, state.points[i]);
+        Object.assign(state, { phase: rider.phase, weight: rider.contact.weight, snap: rider.snapping, twist: rider.twist.angle, heading: 0, stance, clock: t + STEP });
+        state.boardPosition.copy(board.position);
+        state.boardQuaternion.copy(board.orientation);
+        motion.update(state, t + STEP);
+        Object.assign(state.held, { stick: 0, crouch: held.crouch ?? 0, compress: held.compress ?? 0 });
+        state.touch.fill(0);
+        const pump = frontPumpSwingNow(rider);
+        state.pumpSwing = swing ?? pump;
+        const inverse = board.orientation.clone().invert();
+        const ride = [front, rear].map((side) => state.points[side === 'left' ? 3 : 4].clone().sub(board.position).applyQuaternion(inverse).z);
+        posed.update(state);
+        bones.get(BONES.hips)!.updateWorldMatrix(true, true);
+        frames.push({ t, pump, ride, hands: ([front, rear] as const).map((side) => at(BONES.hand[side]).sub(at(BONES.arm[side])).applyQuaternion(inverse)) });
+      }
+      return frames;
+    } finally {
+      Object.assign(RIG_SWITCHES, { turnLead: undefined, turnTrunk: undefined, twistHips: undefined, bodyMoves: undefined });
+    }
+  }
+  for (const stance of ['regular', 'goofy'] as const) for (const [name, held] of [['nothing', {}], ['Compress', { compress: 1 }], ['Crouch', { crouch: 1 }]] as const) {
+    it(`${stance}, ${name} held: each hand as far from its own place as the ride swings it, taking turns, with no jump`, () => {
+      const drawn = pumped(stance, held);
+      const still = pumped(stance, held, 0);
+      const middle = (sign: number) => drawn.reduce((best, f, n) => (f.pump * sign > drawn[best].pump * sign ? n : best), 0);
+      const presses = [middle(1), middle(-1)];
+      expect(drawn[presses[0]].pump).toBeGreaterThan(0.99);
+      expect(drawn[presses[1]].pump).toBeLessThan(-0.99);
+      for (const n of presses) for (const hand of [0, 1]) {
+        const swing = drawn[n].pump * (hand === 0 ? 1 : -1);
+        // The ride's own hand really goes that way.
+        expect(Math.sign(drawn[n].ride[hand] - drawn[30].ride[hand])).toBe(Math.sign(swing));
+        // In Crouch the front hand goes back round the front shin.
+        if (name === 'Crouch' && hand === 0 && swing < 0) continue;
+        const goal = still[n].hands[hand].clone().add(new Vector3(0, FRONT_PUMP_ARM_LIFT * Math.max(0, swing), FRONT_PUMP_ARM_REACH * (swing > 0 ? swing : FRONT_PUMP_ARM_BACK * swing)));
+        // Past the arm's reach, the hand on the line there.
+        const reach = drawn[n].hands[hand].length();
+        const short = goal.length() > reach;
+        expect(drawn[n].hands[hand].distanceTo(short ? goal.clone().setLength(reach) : goal), `hand ${hand}`).toBeLessThan(0.02);
+        expect(goal.distanceTo(drawn[n].hands[hand]), `hand ${hand}`).toBeLessThan(0.05);
+      }
+      for (let n = 31; n < drawn.length; n += 1) for (const hand of [0, 1]) {
+        expect(drawn[n].hands[hand].distanceTo(drawn[n - 1].hands[hand]), `${drawn[n].t.toFixed(2)} s`).toBeLessThan(0.04);
+      }
+    });
+  }
+  it('with no pump running, or nothing known of one, draws the same to the bit', () => {
+    const none = pumped('regular', {}, 0);
+    pumped('regular', {}, Number.NaN).forEach((f, n) => f.hands.forEach((hand, k) => expect(hand.toArray()).toEqual(none[n].hands[k].toArray())));
   });
 });

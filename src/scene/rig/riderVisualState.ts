@@ -114,6 +114,11 @@ export interface RiderVisualState {
    */
   readonly touch: [number, number];
   /**
+   * The front pump's arm swing (the ride status's `pumpSwing`): 1 or −1 at its middle, + the front hand going forward and
+   * the rear one back, − the other way round; 0 with none running. Local only; NaN where unknown, and drawn as none.
+   */
+  pumpSwing: number;
+  /**
    * How long the surfer takes to rise from the landing crouch to the riding stance, s (`standRiseTime`, the `?standRise` dev switch): the
    * drawn landing's pose goes over the same time (`StageBlend`). Not in the snapshot nor on the wire: whoever draws sets it once, and
    * another player's is SETTLE_TIME (online rooms pin the switch off).
@@ -153,6 +158,7 @@ export function createRiderVisualState(): RiderVisualState {
     look: 0,
     held: { stick: Number.NaN, crouch: Number.NaN, compress: Number.NaN },
     touch: [Number.NaN, Number.NaN],
+    pumpSwing: Number.NaN,
     rise: SETTLE_TIME,
     riseGentle: false,
   };
