@@ -24,6 +24,9 @@ const SLOW_BLEND = 1;
 const UPRIGHT_EASE = 0.4;
 const STANDING_EASE = 0.3;
 
+/** A phase that began longer ago than this, s, when it is first drawn was not seen beginning. */
+const LATEST = 0.25;
+
 const wrap = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle));
 const ease = (x: number) => {
   const t = Math.max(0, Math.min(1, x));
@@ -91,10 +94,12 @@ export class RiderMotion {
     this.phase = state.phase;
     this.position.copy(state.boardPosition);
     const upright = state.phase === 'landing' || state.phase === 'standing';
+    // Since the phase began, where the ride tells it (`phaseBegan`), not since a slow picture first showed it.
+    const since = state.phaseBegan <= time && time - state.phaseBegan < LATEST ? state.phaseBegan : time;
     if (!upright) this.uprightSince = Number.NaN;
-    else if (Number.isNaN(this.uprightSince)) this.uprightSince = time;
+    else if (Number.isNaN(this.uprightSince)) this.uprightSince = since;
     if (state.phase !== 'standing') this.standingSince = Number.NaN;
-    else if (Number.isNaN(this.standingSince)) this.standingSince = time;
+    else if (Number.isNaN(this.standingSince)) this.standingSince = since;
   }
 
   private write(state: RiderVisualState): void {

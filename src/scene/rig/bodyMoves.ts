@@ -217,14 +217,15 @@ export const HAND_LATE = 0.06;
 const THROUGH = {
   // Going down the rear elbow goes up and back, the hand at the hip: clip 43 at 4.15-4.28 s, -32/29 to -40/17 at 0.76. Traced.
   elbowBack: { nose: -34, toes: 24, reach: 0.76, elbow: { nose: -0.9, up: 0.3, toes: -0.3 }, hand: { drop: -10, side: -6, turn: 0, curl: 0.8, open: 0 } },
-  // Standing up, the hands stay over their place on the deck while the body comes forward over the feet: the arms swing from behind to ahead of
-  // the shoulders, straight (clip 35, 68.4-68.54 s, the contact in foam; the way from the ride's own hips, -5 at 0.2 s to 20 at 0.3).
   // Just up, the rear hand goes on from before the waist down ahead of the rear knee: 27/57 at 0.69 to 31/19 at 0.88 (clip 35, 68.87-69.07 s). Traced.
   lowered: { nose: 31, toes: 22, reach: 0.87, elbow: { nose: -0.8, up: -0.4, toes: 0.4 }, hand: { drop: 4, side: -8, turn: 0, curl: 1, open: 0.2 } },
+  // Off the deck both arms hang from the level chest, low and free, a hand's length ahead of the knees (clip 52 at 0.42-0.55, 14.38-14.96 and
+  // 39.75-40.0 s). Traced.
+  hanging: { nose: 18, toes: -4, reach: 0.95, elbow: { nose: -0.8, up: 0, toes: -0.6 }, hand: { drop: 4, side: -6, turn: 0, curl: 1, open: 0.2 } },
+  hangingRear: { nose: 24, toes: 14, reach: 0.95, elbow: { nose: -0.8, up: 0, toes: 0.6 }, hand: { drop: 4, side: -6, turn: 0, curl: 1, open: 0.2 } },
   // Off the top toward the heels the rear arm is flung out at shoulder height, to the toe side first, the chest still there: -37/62 to -37/74 at 0.99
   // (clip 39, 300.91-300.98 s), then it goes round behind with the shoulders. Traced.
   flung: { nose: -40, toes: 70, reach: 0.98, side: 0, elbow: { nose: -0.35, up: 0.9, toes: 0 }, hand: { drop: 0, side: -4, turn: 0, curl: 0.8, open: 0.6 } },
-  planted: { nose: 24, toes: 4, reach: 0.99, elbow: { nose: -0.9, up: 0, toes: -0.3 }, hand: { drop: -30, side: -6, turn: 0, curl: 0.6, open: 0.4 } },
   // Off the top toward the toes the front arm is thrown up beside the head, out on the heel side and so clear of the front knee, and comes over
   // before it reaches down ahead: 85/-69 at 0.82 to 108/25 at 0.79 (clip 51, 5.40-5.48 s). Traced.
   thrown: { nose: 70, toes: -98, reach: 0.82, side: 0, elbow: { nose: -0.2, up: 0, toes: -0.95 }, hand: { drop: -6, side: -4, turn: 0, curl: 0.8, open: 0.3 } },
@@ -342,17 +343,17 @@ export const MOVEMENTS = {
     front: [{ half: 0.55, span: 0.36 }],
     rear: [{ half: 0.3, span: 0.26, to: 'snap' }, { half: 0.8, span: 0.34, through: 'lowered' }, { half: 1.3, span: 0.4 }],
   },
-  // Standing up, from the first moment off the deck (the feet touch at 0.43 s, the stand is 0.48). Clip 35, its front foot down at 68.54 s: the trunk
-  // stays folded, 80 at -0.15 s, 65 as the foot lands, 55 at 0.05, 33 at 0.13; the front hand off as the foot is down, the rear one
-  // 0.05 s later, before the waist and on down at once; low for half a second. Then up with the ride's own hips (half way 0.7 s after
-  // the stand), hands last, to how it rides along (`RIDING`).
+  // Standing up, from the first moment the feet leave the deck (they are down at 0.3 and 0.37 s, the hands leave at 0.44, the stand is 0.48).
+  // Clip 52, from the last hand's leaving at 39.71 and 0.25 s: very low, the trunk 0 to 20 over the level for 0.15 to 0.6 s, both arms hanging
+  // free ahead of the knees; then up in one: 20 over the level at 0.37 s, 40 at 0.54, 65 at 0.71; 30 at 0.3 and tall at 0.6 to 0.8 in the
+  // other one. The hands last, to how it rides along (`RIDING`).
   stand: {
-    trunk: [{ half: 0.48, span: 0.2, to: 'stood' }, { half: 1.1, span: 0.36 }],
-    head: [{ half: 0.5, span: 0.3 }],
-    chest: [{ half: 0.42, span: 0.26, to: 'stood' }, { half: 1.12, span: 0.36 }],
-    hips: [{ half: 0.32, span: 0.26, to: 'stood' }, { half: 1.1, span: 0.36 }],
-    front: [{ half: 0.24, span: 0.2, through: 'planted' }, { half: 0.53, span: 0.15, to: 'stood' }, { half: 1.1, span: 0.36 }],
-    rear: [{ half: 0.24, span: 0.2, through: 'planted' }, { half: 0.62, span: 0.18, to: 'stood' }, { half: 0.92, span: 0.2, through: 'lowered' }, { half: 1.34, span: 0.36 }],
+    trunk: [{ half: 0.9, span: 0.44, to: 'stood' }, { half: 1.35, span: 0.4 }],
+    head: [{ half: 0.62, span: 0.4 }],
+    chest: [{ half: 0.8, span: 0.44, to: 'stood' }, { half: 1.35, span: 0.4 }],
+    hips: [{ half: 0.72, span: 0.44, to: 'stood' }, { half: 1.32, span: 0.4 }],
+    front: [{ half: 0.54, span: 0.22, through: 'hanging' }, { half: 1.15, span: 0.6 }],
+    rear: [{ half: 0.57, span: 0.24, through: 'hangingRear' }, { half: 1.3, span: 0.6 }],
   },
   // Riding along (`RIDING`), clip 7 at 10.02-11.6 s: hands and shoulders first, head and trunk 0.1 s later, hips last, one way, over a second.
   riding: {

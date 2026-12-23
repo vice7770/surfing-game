@@ -7055,6 +7055,11 @@ export class AttachedRider {
     return this.paddle ? 1 + STEER_STROKE * outside : Math.max(0, outside);
   }
 
+  /** How long the rider has been in its phase, s. Read for the drawing. */
+  get inPhase(): number {
+    return this.phaseTime;
+  }
+
   /** The arms' strokes now (`PaddleStroke`), for the drawing: read from the ride, never written. */
   get paddleStroke(): PaddleStroke {
     const strokes = this.attached && this.phase === 'prone' && !this.climbing && (this.paddle || this.sweeping) && this.duck.press <= DUCK_BUSY;

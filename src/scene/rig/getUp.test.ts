@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LANDING_TIME, PUSH_TIME } from '../../physics/AttachedRider';
-import { GET_UP, gettingUp, type GettingUp } from './getUp';
+import { GET_UP, footArc, footTurned, gettingUp, type GettingUp } from './getUp';
 
 const at = (t: number) => gettingUp(t, {} as GettingUp);
 /** When a part has gone half its way. */
@@ -10,13 +10,14 @@ const half = (part: (g: GettingUp) => number) => {
 };
 
 describe('getting up (`GET_UP`)', () => {
-  it('goes in the clips\' order: hands down, arms straight, hips up, fingertips, rear foot, hands off, front foot', () => {
+  it('goes in the clips\' order: hands down, arms straight, hips up, fingertips, rear foot, front foot, hands off', () => {
     const open = (g: GettingUp) => (g.elbow - GET_UP.arms.bent) / (GET_UP.arms.open - GET_UP.arms.bent);
     const land = (foot: 'rear' | 'front') => PUSH_TIME + GET_UP.feet[foot] * LANDING_TIME;
-    const order = [half((g) => g.hands), GET_UP.hands.by, half(open), half((g) => g.hips), half((g) => g.tips), land('rear'), GET_UP.hands.leave, land('front')];
+    const order = [half((g) => g.hands), GET_UP.hands.by, half(open), half((g) => g.hips), half((g) => g.tips), land('rear'), land('front'), GET_UP.hands.leave];
     for (let i = 1; i < order.length; i += 1) expect(order[i], String(i)).toBeGreaterThan(order[i - 1]);
-    // The hands leave as the front foot lands, not before.
-    expect(land('front') - GET_UP.hands.leave).toBeLessThan(0.1);
+    // The hands leave just after the front foot has landed (clip 52, 0.03 to 0.1 s).
+    expect(GET_UP.hands.leave - land('front')).toBeGreaterThan(0.03);
+    expect(GET_UP.hands.leave - land('front')).toBeLessThan(0.1);
     expect(GET_UP.hands.leave).toBeLessThan(PUSH_TIME + LANDING_TIME);
   });
   it('the hips are down while the arms push', () => {
@@ -24,10 +25,20 @@ describe('getting up (`GET_UP`)', () => {
     expect(at(0.4).hips).toBeLessThan(0.05);
     expect(at(GET_UP.arms.straight).hips).toBeLessThan(0.5);
   });
-  it('the hips are on the ride\'s own before the feet have landed', () => {
-    expect(at(PUSH_TIME + GET_UP.feet.rear * LANDING_TIME).hips).toBe(1);
-    expect(at(GET_UP.hands.leave).pike).toBe(0);
-    expect(at(0.84).pike).toBeCloseTo(GET_UP.hips.pike, 3);
+  it('the hips are highest as the knees pass under them, and sink a little onto the feet', () => {
+    expect(at(0.88).over).toBeCloseTo(GET_UP.hips.high, 3);
+    expect(at(GET_UP.hands.leave).over).toBeCloseTo(GET_UP.hips.high - GET_UP.hips.sink, 3);
+  });
+  it('the back is rounded once the hips are up, all of it while the feet land', () => {
+    expect(at(0.5).round).toBe(0);
+    expect(at(PUSH_TIME + GET_UP.feet.rear * LANDING_TIME).round).toBe(GET_UP.back.round);
+  });
+  it('a stepping foot leaves and lands at rest, and has turned to how it stands before it lands', () => {
+    expect(footArc(0)).toBe(0);
+    expect(footArc(GET_UP.feet.high)).toBeCloseTo(1, 6);
+    expect(footArc(1)).toBe(0);
+    expect(footTurned(0.15)).toBe(0);
+    expect(footTurned(0.9)).toBe(1);
   });
   it('the heels come up as the hands go down, and are down again before the feet swing', () => {
     expect(at(0.25).heels).toBeGreaterThan(0.95);
