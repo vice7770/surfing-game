@@ -2372,6 +2372,12 @@ export interface AttachedRiderOptions {
    */
   leanIn?: 'quick';
   /**
+   * **On a slow board the surfer stands square to the water** (`?slowBoard=square`; `docs/research/stability/slow-square/BRIEF.md`): under 7.5 m/s through the water, with the stick centred, both balances
+   * are asked for a lean by the water's tilt across the board and against the lean he is about to have, so a small lean is answered at once instead of being left to grow (`WaterPictureController.squareUp`).
+   * Not in Snap. Only with `waterPicture: 'face'`, whose balance feels the tilt. Opt-in, off by default, pinned off for online rooms; the new rider only.
+   */
+  slowBoard?: 'square';
+  /**
    * **The press of the back foot** (`?backFoot=press`; `docs/research/stability/water-picture/BRIEF-8.md`; the second step of the owner's weight on the back foot):
    * while a button is held (`footDown`), a second at most, the weight goes up to 0.15 m toward the tail, as far as the nose stays low and the speed allows, and the lean follows the stick three times as
    * fast, so a turn begins about 0.15 s sooner (`backFootStep`, `BackFootPress`). Its way out is `comeUp`'s, so it needs that switch and a planned balance; without either the button does nothing. Opt-in, off by default,
@@ -3839,6 +3845,7 @@ export class AttachedRider {
       }
       this.waterBalance = new WaterPictureController(weights, options.balance?.turn ?? 'tan', options.waterPicture, this.legDampShare);
       this.waterBalance.presses = this.press !== undefined;
+      this.waterBalance.squares = options.slowBoard === 'square' && options.waterPicture === 'face';
     }
     this.predictor = this.waterBalance ? this.waterBalance
       : calm ? new PredictiveController(weights, options.balance?.turn ?? 'tan', turnWeights, tuning, entry, this.turnFirstMode, slipAim, calm)
@@ -5490,8 +5497,8 @@ export class AttachedRider {
       // Step 3.8p (`boardFirst`): inside the reversal's window, the hips' (and the feet's) commands held the new way.
       if (this.boardFirst) this.boardFirstTick(turn, roll, range, Math.min(TWIST_BODY_TORQUE, grip));
       // `waterPicture`: whether a stance is held (Crouch, Compress, Snap), and how far Snap is, for its share of the command; the least share of the plan's quick gains; and the water's tilt
-      // across the board as this substep's `planingStep` found it, which `face` reads. Off, nothing runs here.
-      if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.quickLeast = this.quickLeast; this.waterBalance.waterTilt = this.waterTiltAcross(); }
+      // across the board as this substep's `planingStep` found it, which `face` reads; and the stick, for `slowBoard`. Off, nothing runs here.
+      if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.quickLeast = this.quickLeast; this.waterBalance.waterTilt = this.waterTiltAcross(); this.waterBalance.stick = this.steer; }
       const u =this.turnFirstMode !== undefined
         ? this.predictor.tick(sense, speed, WOBBLE.designDepth < 0 ? this.yawDepth : WOBBLE.designDepth, firstOn && this.turnFirstMode === 'on' ? -(HAND_BEND * this.handBend * HOLD_BANK) : -leanIn, -twistIn, { ankle: range, twist: Math.min(TWIST_BODY_TORQUE, grip) }, rail, faceTilt, faceSense, hold, this.entryOn,
           { active: firstOn, felt: -this.feltLean, tilt: -this.tiltAsked, railCap: this.railCap })

@@ -301,6 +301,8 @@ const RIDER_KEYS = [
   'standRise', 'kneeEnd', 'balanceKnees', 'legPace', 'comeUp', 'leanIn', 'backFoot',
   // Water that climbs the tilted board (`?railWet=on`).
   'railWet',
+  // On a slow board, square to the water (`?slowBoard=square`).
+  'slowBoard',
 ] as const;
 function organicMode(): void {
   const SEED = Number(process.env.SEED ?? 1);
