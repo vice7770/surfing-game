@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FOAM_FRONT_FIELD as R, FOAM_FRONT_STRIDE } from '../../wave/foamEngine/foamBirths';
-import { FOAM_FAR_BEHIND, FOAM_FAR_CELLS, frontsNeed, pickFar, pickFronts } from './foamPick';
+import { FOAM_CLOSING, FOAM_FAR_BEHIND, FOAM_FAR_CELLS, FoamRows, frontsNeed, pickFar, pickFronts } from './foamPick';
 
 /** Fronts a metre wide along x, each with `foam` m2. */
 const line = (foams: number[]) => {
@@ -68,5 +68,45 @@ describe('the fronts beyond the grid', () => {
   it('takes the larger foam where two rows of one front share a metre, and leaves out what holds none', () => {
     expect(pick([[150, -40, 1, 1], [150.2, -41, 1, 2]]).at(150)).toEqual([1, -1]);
     expect(pick([[150, -40, 1, 0]]).held).toBe(0);
+  });
+});
+
+describe('the rows of the ring in use', () => {
+  const rows = () => new FoamRows(32, 240, 512, 6000);
+  const go = (r: FoamRows, needs: number, seconds: number, each?: () => void) => { for (let t = 0; t < seconds - 1e-6; t += 1 / 60) { r.take(needs, 1 / 60); each?.(); } };
+
+  it('opens at once what the fronts need, and all of it when they need more than there is', () => {
+    const r = rows();
+    r.take(9000, 1 / 60);
+    expect(r.open).toBe(32 + 8 * Math.ceil(15000 / 4096));
+    expect(r.filled).toBe(r.open);
+    r.take(3e5, 1 / 60);
+    expect([r.open, r.filled]).toEqual([240, 240]);
+  });
+
+  it('gives a row up only after it has been closed for as long as its pieces may take to go', () => {
+    const r = rows();
+    go(r, 3e5, 1);
+    const closed = new Array(240).fill(0);
+    // The need swings, falls away and comes back.
+    for (const [needs, seconds] of [[20000, 1.5], [60000, 1], [9000, 3], [40000, 0.5], [9000, 12], [0, 12]]) {
+      go(r, needs, seconds, () => {
+        for (let row = 32; row < 240; row += 1) {
+          closed[row] = row >= r.open ? closed[row] + 1 / 60 : 0;
+          if (row >= r.filled) expect(closed[row]).toBeGreaterThan(FOAM_CLOSING);
+        }
+        expect(r.filled).toBeGreaterThanOrEqual(r.open);
+      });
+    }
+    expect([r.open, r.filled]).toEqual([32, 32]);
+  });
+
+  it('thins the foam slowly and never closes for a moment of less', () => {
+    const r = rows();
+    go(r, 3e5, 1);
+    r.take(9000, 1 / 60);
+    expect(r.open).toBe(240);
+    go(r, 9000, 1);
+    expect(r.open).toBeGreaterThan(150);
   });
 });

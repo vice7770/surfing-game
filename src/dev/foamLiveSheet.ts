@@ -422,7 +422,7 @@ function settle(target: WebGLRenderTarget): void {
  * machine is shared. Between two of the same a one-pixel target is cleared: without that the card sees many full pictures in
  * one go, each hiding the last, and works out only the last. `whole` is a full step, all passes in their order.
  */
-function time(lane = lanes[0], many = 100, only?: string[]): Record<string, number> {
+function time(lane = lanes[0], many = 100, only?: string[], points_: Record<string, number> = {}): Record<string, number> {
   const { motion } = lane;
   const { passes, targets } = motion.parts;
   const between = foamTarget(1, 1, 1);
@@ -439,12 +439,13 @@ function time(lane = lanes[0], many = 100, only?: string[]): Record<string, numb
     return [best / many, asked / many];
   };
   const out: Record<string, number> = {};
-  const points: Record<string, number> = { count: 4 * FOAM_LIVE_PLACES, map: 24 * lane.front.rows };
+  const points: Record<string, number> = { count: 2 * FOAM_LIVE_PLACES, map: 24 * lane.front.rows, ...points_ };
   for (const [name, pass] of Object.entries(passes)) {
     if (only && !only.includes(name)) continue;
     const how = { points: points[name], clear: name in points };
     out[name] = clock(() => targets[name] as WebGLRenderTarget, () => foamPasses(renderer, () => { for (let i = 0; i < many; i += 1) { renderer.setRenderTarget(between); renderer.clear(); pass.draw(renderer, targets[name] as WebGLRenderTarget, how); } }))[0];
   }
+  if (only && !only.includes('whole')) return out;
   const eye = { x: 5, y: 3, z: lane.wave.crest + 8 };
   [out.whole, out.askedOnProcessor] = clock(() => motion.state.present, () => { for (let i = 0; i < many; i += 1) motion.step(renderer, lane.wave.time, NOTHING, 0, eye, { middle: { x: 0, z: lane.wave.crest - 3 } }); });
   between.dispose();

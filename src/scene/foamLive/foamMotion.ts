@@ -3,7 +3,7 @@ import { FOAM_LAWS } from '../../wave/foamEngine/foamBirths';
 import { FOAM_PACKED, FOAM_PILE_CELLS, FOAM_PILE_LEVELS, FoamPile, foamPilePars, foamRowsPars, foamBedPars, foamFacePars, foamWaterPars, type FoamFrontUniforms, type FoamWaterUniforms } from './foamFill';
 import { FoamEddies, foamChancePars, foamChancePicture, foamEddyPars } from './foamChance';
 import { FOAM_SPRAY, foamSprayPars } from './foamSpray';
-import { FOAM_FAR_BEHIND, FOAM_FAR_CELLS, FOAM_PICKS, frontsNeed, pickFar, pickFronts } from './foamPick';
+import { FOAM_FAR_BEHIND, FOAM_FAR_CELLS, FOAM_CLOSING, FOAM_PICKS, FoamRows, frontsNeed, pickFar, pickFronts } from './foamPick';
 import {
   FOAM_FAR_PLACES, FOAM_LIVE_HEIGHT, FOAM_LIVE_PLACES, FOAM_LIVE_WIDTH, FOAM_STEP, FOAM_THROWN_PLACES, FoamPass, FoamState, foamPasses, foamPiecePars, foamTarget,
 } from './foamState';
@@ -124,9 +124,12 @@ export interface FoamFilling {
 export const FOAM_FORCES: FoamForces = { lift: 1 / 0.45, get slope() { return FOAM_LAWS.slope; }, waterTime: 0.14, pullTime: 0.04, crumbles: 1, layered: 1, bottom: 0.5, top: 1.2, slides: 0.4, along: 1, tips: 0.4, spreads: 0.5, eddy: 2.5, eddyFine: 0.5, eddySize: 1.4, eddyLife: 1.4, eddyUp: 0.7, gather: 0.7, heads: 2, lumpSize: 0.5, lumpLife: 0.7, rolls: 1, spent: 2.5 };
 export const FOAM_FILLING: FoamFilling = { fillTime: 0.25, forward: [1.05, 1.3], up: [0.02, 0.1], thrownUp: [0.12, 0.4], thrown: 0.7, alone: 0.2, gusts: 0.32, humpWide: 0.8, humpLife: 1.6, humpSmall: 0.8, surges: 0.2, amount: 0.78, lumps: 1.2, runsOff: 2, fingers: 1.3, spray: 1, sprayUp: [0.2, 0.7], least: 0.035, leastFar: 0.0039, skin: 2.2, open: [0.03, 0.09], hides: [0.07, 0.2], breaks: 0.2, largest: 0.7, most: 0.24 };
 
-/** Places kept open for births: so many, and so many more for each of the smallest pieces the fronts' foam would make. */
+/** The first of the rows that belong to the far fronts, and how long after the last birth something thrown may still be about, s. */
+const FAR_ROW = FOAM_LIVE_HEIGHT - FOAM_FAR_PLACES / FOAM_LIVE_WIDTH;
+const THROWN_LASTS = 8;
+
+/** Places kept open for births beyond the ones the fronts' foam would fill with its smallest pieces. */
 const OPEN_LEAST = 6000;
-const OPEN_EACH = 1;
 
 /** From here on, m from the middle of the grid, the pieces without a past take over, over 20 m; the grid ends at 124. */
 export const FOAM_FAR_FROM = 100;
@@ -530,6 +533,8 @@ void main() {
   if ( kind < 2.5 ) ages *= 1.0 + 4.0 * ( 1.0 - drives ) * foamTight( texelFetch( foamFree, ivec2( 0 ), 0 ).y );
   // Spray that falls back into the foam or the water is gone.
   float age = place.w + step_ * ( kind > 2.5 ? 1.0 + 8.0 * step( over, have ) * step( move.y, 0.0 ) : ages );
+  // A row that is closed empties in time.
+  if ( slot.y >= openTo ) age += step_ * foamLife( move ) / ${FOAM_CLOSING.toFixed(1)};
   // What the water leaves on the sand dries up in a moment.
   float bed = foamBedAt( place.xz );
   age += step_ * 5.0 * ( 1.0 - smoothstep( 0.005, 0.04, water.x - bed ) ) * step( place.y, bed + 2.0 * radius );
@@ -650,6 +655,13 @@ export class FoamMotion {
   private readonly eddies = new FoamEddies();
   /** How many of the smallest pieces the fronts' foam would make now (`frontsNeed`). */
   needs = 0;
+  /** The rows of the ring in use: thrown and mass below `filled`; the pieces of the far fronts have their own at the end. */
+  readonly rows = new FoamRows(FOAM_THROWN_PLACES / FOAM_LIVE_WIDTH, FAR_ROW, FOAM_LIVE_WIDTH, OPEN_LEAST);
+  /** Steps for which the far fronts' rows still have to be drawn, seconds since a piece was thrown, whether the last step counted, and whether there was no foam at all. */
+  private farSteps = 0;
+  private thrownFor = Infinity;
+  private counted = false;
+  idle = true;
   /** The surfer's body and the board, each from one end (with its thickness, m; 0 when nobody is there) to the other. */
   readonly body = Array.from({ length: 4 }, () => new Vector4());
   private readonly eye = new Vector4();
@@ -701,29 +713,48 @@ export class FoamMotion {
     const grain = (distance: number) => { const far = distance * wide; const t = Math.min(1, Math.max(0, (far - 12) / 28)); return Math.max(least, leastFar * far * (1 + 0.5 * t * t * (3 - 2 * t))); };
     pickFronts(fronts ?? [], fronts ? this.front.foamFrontRows.value : 0, eye, grain, this.picks.image.data as Float32Array, (this.steps * 0.6180339887) % 1);
     this.picks.needsUpdate = true;
-    this.needs = fronts ? frontsNeed(fronts, this.front.foamFrontRows.value, eye, grain) : 0;
-    const first = FOAM_THROWN_PLACES / FOAM_LIVE_WIDTH, last = FOAM_LIVE_HEIGHT - FOAM_FAR_PLACES / FOAM_LIVE_WIDTH;
-    uniforms.openTo.value = Math.min(last, first + 8 * Math.ceil((OPEN_LEAST + OPEN_EACH * this.needs) / (8 * FOAM_LIVE_WIDTH)));
+    this.needs = fronts ? frontsNeed(fronts, this.front.foamFrontRows.value, eye, grain, middle, FOAM_FAR_FROM + 20) : 0;
+    this.rows.take(this.needs, FOAM_STEP);
+    uniforms.openTo.value = this.rows.open;
     this.eddies.at(uniforms.time.value as number, this.forces.eddyLife, this.forces.eddySize, this.forces.eddyFine);
-    pickFar(fronts ?? [], fronts ? this.front.foamFrontRows.value : 0, middle, FOAM_FAR_FROM - 4, this.far.image.data as Float32Array);
+    // Both pictures of the ring lose the last of them.
+    this.farSteps = pickFar(fronts ?? [], fronts ? this.front.foamFrontRows.value : 0, middle, FOAM_FAR_FROM - 4, this.far.image.data as Float32Array) > 0 ? 3 : Math.max(0, this.farSteps - 1);
     this.far.needsUpdate = true;
+    this.thrownFor = count > 0 ? 0 : this.thrownFor + FOAM_STEP;
+    // Without foam near the eye nothing is counted: only what was thrown moves. Without any foam nothing runs at all.
+    const near = this.rows.filled > FOAM_THROWN_PLACES / FOAM_LIVE_WIDTH, was = this.idle;
+    this.idle = !near && this.farSteps === 0 && this.thrownFor > THROWN_LASTS;
+    this.steps += 1;
+    if (this.idle) {
+      if (!was) foamPasses(renderer, () => this.state.clear(renderer));
+      return;
+    }
     foamPasses(renderer, () => {
-      if (fresh !== 'same') this.pile.takeWater(renderer, this.steps === 0 ? 0 : fresh);
+      // After a pause there is no last height of the sea to tell its rise by.
+      if (was) this.pile.takeWater(renderer, 0);
+      else if (fresh !== 'same') this.pile.takeWater(renderer, fresh);
       this.pile.waterUniforms.foamWaterLag.value = lag;
       this.state.bear(renderer, thrown, count);
-      this.pile.count(renderer, middle.x, middle.z);
-      this.freePass.draw(renderer, this.freeParts);
-      this.freeSumPass.draw(renderer, this.freeSum);
-      this.pass.draw(renderer, this.state.target);
+      // Once more after the last of it, so that the pictures are empty.
+      if (near || this.counted) {
+        this.pile.count(renderer, middle.x, middle.z, this.rows.filled * FOAM_LIVE_WIDTH);
+        this.freePass.draw(renderer, this.freeParts);
+        this.freeSumPass.draw(renderer, this.freeSum);
+      }
+      this.counted = near;
+      this.pass.draw(renderer, this.state.target, { rows: this.farSteps > 0 ? [[0, this.rows.filled], [FAR_ROW, FOAM_LIVE_HEIGHT]] : [[0, this.rows.filled]] });
       this.state.swap();
     });
-    this.steps += 1;
   }
 
   /** Another sea: no piece of the last one stays. */
   clear(renderer: WebGLRenderer): void {
     foamPasses(renderer, () => this.state.clear(renderer));
     this.steps = 0;
+    this.rows.clear();
+    this.farSteps = 0;
+    this.thrownFor = Infinity;
+    this.idle = true;
   }
 
   get parts(): { passes: Record<string, FoamPass>; targets: Record<string, unknown> } {

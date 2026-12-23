@@ -110,6 +110,9 @@ The table above is the advisor's and stays as it was. Where the engine now diffe
   on the big wave is 2.02 to 2.34 m² with the picture and 2.09 to 2.16 with the hashes: the means are the same (2.13 and 2.12).
 - **The height over the water is handed on.** The moving pass writes it for the next count (`FoamState.over`: under -900 an empty place, -500 one
   just thrown, which the count measures itself).
+- **Only rows in use cost.** Births go into as many rows of the ring as the fronts within 120 m need (their foam in pieces of the smallest size, and
+  6,000 places more). At the ride that is a quarter of the ring, seen from 8 m all of it. A row that closes lets its pieces age so that they are gone
+  within 4 s. With no foam near, only the thrown pieces move; with none at all nothing runs.
 
 ## Spray in the air
 
