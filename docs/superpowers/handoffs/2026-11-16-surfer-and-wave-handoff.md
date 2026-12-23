@@ -618,6 +618,11 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **Being built** as `?canyonLine=reef` on `claude/canyon-straight` (Opus 5.6, xhigh); the steep part on the reef is being designed at the same time.
    - **Step A is done** (14:42 UTC, 426b9cb3e, on the processor, seed 1): the whole line bends 6 m at 100 m from the beach on Medium and 6.5 m on Big (today 18 and 20), 10.5 and 10 m at 60 m (today 25 and 20). The
      white runs 80 m or more on 5 of 8 waves on Medium and 4 of 11 on Big (today none), 130 and 200 m at most (today 45 and 60). Next: the graphics card, off means off to the bit, ten waves a size, a film from above in the game.
+   - **The steep part is designed** (15:03 UTC, [`STEEP.md`](https://github.com/vice7770/surfing-game/blob/claude/canyon-reef/docs/research/canyon-reef-2026-12-23/STEEP.md), `claude/canyon-reef` 2293c0abe, a trial on recorded
+     seas): beside the foam the face stands 31 / 55 / 74° in its low, middle and top third and 79° at its steepest, 4 m ahead 24 / 45 / 63°, 8 m ahead 15 / 27 / 34°. It comes in over 2.5 s and lasts 10 s on
+     Medium and 13 s on Big. The waves beside the foam are 1.3 and 1.9 m high, in the video 2.4 to 2.9. Decided at review: each part of the wave opens by its place over the reef and no longer by a clock (6 m over the edge on
+     Practice and Medium, 10 m on Big), because then three waves in place of one get the whole shape. Being built as `?canyonFace=steep` on `claude/canyon-steep` (Opus 5.6, xhigh): the map and the drawn strip first; the board on it
+     waits for the fairer ride of item 38.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -652,6 +657,14 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      surfer from the side; in one third the lean of the turn carries the body into the wave as it steepens. The real surfer brings the body out over the drop there.
    - **Next:** a fairer ride (down the face first, steep only in a strip beside the foam), the same with a surfer who can't fall, to see whether the board can do it, and then what the
      surfer lacks, one change at a time. Nothing goes into the ride before that.
+39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
+   - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
+   - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
+   - **Today:** the lying body is one stiff block on the board, with a sideways shift of 10 cm at most and nothing that bends. The stroke is a fixed path of the hands. The board points 11° up while paddling, with the tail 26 cm under
+     at rest ([the inventory](https://github.com/vice7770/surfing-game/blob/claude/the-record/docs/research/new-rider/ocean-states/INVENTORY.md), states 1 and 2). The sit is only drawn.
+   - **Dispatched about 15:08 UTC:** the lying body's design (`claude/lying-body`, Opus 5.6, xhigh; the coordinator reads it before anything is built, then behind `?lying=body`), the drawn paddling (the movement builder of item 35,
+     behind `?bodyMoves=clips`), and two readers of clips and studies. The rides after the stand must stay as they are or get better, by the stability report. Controls stay.
+   - **Before it goes into their game:** a film and their word.
 
 ## Surfer track — where it actually is
 
