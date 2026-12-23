@@ -45,6 +45,8 @@ export const waterMoodUniforms = {
    * sheet); and the most light they reach as a sheet, where the ripples are finer than a pixel, and as single glints.
    */
   waterMoodGlint: { value: new Vector4(2.4, 20, 0.04, 6) },
+  /** The glints' share on a wave's top seen at a flat angle, and the cosines of that angle it holds below and is whole above. */
+  waterMoodFlat: { value: new Vector3(0.04, 0.3, 0.75) },
   /** The three ripple layers' weights. Heavier long ones made the glints flakes and the face smudged, and the wave looked smaller. */
   waterMoodLayers: { value: new Vector3(1, 0.9, 1) },
   /** The bed's light through the water: the absorption over the water's own in the shallows and in deep water, and the depths between, m. */
@@ -112,6 +114,7 @@ const sharedPars = /* glsl */ `
 uniform vec4 waterMoodLight;
 uniform vec3 waterMoodWall;
 uniform vec4 waterMoodGlint;
+uniform vec3 waterMoodFlat;
 uniform vec3 waterMoodSea;
 uniform vec4 waterMoodRipple;
 uniform vec3 waterMoodLayers;
@@ -397,7 +400,12 @@ export function moodRewrite(shader: MoodShader, part: 'tank' | 'far'): void {
   // The sun and the sky on the body: the sums above, on the foam three's own.
   f = once(f, 'float lobe = waterGlitterSun;', 'float lobe = waterMoodGlint.x * waterGlitterSun * waterGlitterSun / ( waterGlitterSun + waterMoodGlint.y );');
   // A sheet of unresolved glints stays under the wave's own colour; single glints, wider than a pixel, may shine.
-  f = once(f, SPECULAR, `vec3 moodGlints = directLight.color * F * lobe * material.multiScatteringCompensation;
+  // On a wave's top, seen at a flat angle, the glints stand so close that they are one white sheet: they dim there, on
+  // the near waves. The top: the water is lower again at the profile's end. The open sea keeps its road of light.
+  f = once(f, SPECULAR, `${part === 'tank' ? `float moodSeen = dot( normalize( vec3( -waterSurfaceSlope.x, 1.0, -waterSurfaceSlope.y ) ), normalize( cameraPosition - vWaterWorld ) );
+  float moodTop = smoothstep( -0.4, 0.4, moodH0 - moodH.w ) * ( 1.0 - smoothstep( waterMoodFlat.y, waterMoodFlat.z, moodSeen ) )
+    * ( 1.0 - smoothstep( 40.0, 70.0, distance( vWaterWorld, cameraPosition ) ) );` : 'float moodTop = 0.0;'}
+  vec3 moodGlints = mix( 1.0, waterMoodFlat.x, moodTop ) * directLight.color * F * lobe * material.multiScatteringCompensation;
   float moodSheet = clamp( waterRippleVariance / max( dot( waterMoodLayers, waterMoodLayers ) * waterMoodRipple.x * waterMoodRipple.x * 0.02, 1e-5 ), 0.0, 1.0 );
   float moodMost = mix( waterMoodGlint.w, waterMoodGlint.z, sqrt( moodSheet ) );
   reflectedLight.directSpecular += moodGlints * ( moodSun.x < 0.0 ? 1.0 : 1.0 / ( 1.0 + dot( moodGlints, vec3( 0.2126, 0.7152, 0.0722 ) ) / moodMost ) );`);
