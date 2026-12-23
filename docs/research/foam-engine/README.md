@@ -1,14 +1,104 @@
-# The Canyon foam engine, part 1: power and the life of a section
+# The Canyon foam engine: what is built and measured
 
 *The builder (Claude Opus 5.6), 22 and 23 December 2026, on `claude/foam-engine` from c68227074. The plan is
-[2026-12-21-canyon-foam-engine.md](../../superpowers/handoffs/2026-12-21-canyon-foam-engine.md); its part 2 is proposed in
-[2026-12-23-foam-engine-part-2.md](../../superpowers/handoffs/2026-12-23-foam-engine-part-2.md).*
+[2026-12-21-canyon-foam-engine.md](../../superpowers/handoffs/2026-12-21-canyon-foam-engine.md).*
 
-`?foamEngine=on` follows every metre of breaking crest at the Canyon and draws a plain graph of it over today's foam. It is
-off by default and is not a look yet. The code is `src/wave/foamEngine/`, the graph `src/scene/FoamEngineMesh.ts`.
+`?foamEngine=on`, off by default. It follows every metre of breaking crest at the Canyon (part 1) and lays a rolling head of
+foam on it (part 2). `?foamEngine=graph` also draws part 1's plain graph. `?foamHead=made-up` plays the made-up shape
+instead of the simulated one. The code is `src/wave/foamEngine/` (sections, pieces), `src/scene/FoamHeadMesh.ts` (the head)
+and `src/scene/water/foamHeadAsset.ts` (the baked motion).
 
 All numbers are from held Big Canyon B, seed 4 (the plan's Q24 address), 64 wave components, water stepped on the
 processor. A step is 1/60 s, counted from the end of the spin-up (solver time 28 s, sea time 57.86 s).
+
+# Part 2: the rolling head
+
+![Today's foam and the head](pictures/part-2-today-and-head.jpg)
+
+## How it is drawn
+
+- **Place.** One unbroken sheet along each crest, in pieces two columns wide that meet on the same numbers (a test holds
+  this). Between the crest and the foot it stands on the water as drawn, so it bends with the crest.
+- **Turn.** The frame of the baked motion follows the crest's own place on its way to the beach, so it turns with the distance
+  run and stops when the crest stops. No clock moves it, but for a slow drift along the crest (0.23 m/s), which gives the next
+  wave another stretch of the form.
+- **Size.** The height is the root of the energy in the section's foam, at most the wave's own height. Nothing stands before
+  the landing.
+- **No two alike.** Smooth seeded curves along the beach choose which stretch of the form stands where, how wide it is
+  drawn, how far it is into its turn, how tall and how long it is. Two metres of crest within 12 m of each other differ as
+  much as two at random (0.33 and 0.34 head heights, the least alike pair 0.17).
+- **Skin.** Round lumps of four sizes (42 to 3 cm) placed in space, so they cannot be drawn out into streaks. The shade is held at
+  about 70 % of the lit side on the screen and a little blue; low on its back and in its shade it takes the sea's own foam colour.
+- **Foot.** Thin foam lies ahead of it and ends in torn tongues that get more see-through toward their tips.
+- **Spray.** Drops and mist on paths worked out from the sea's time alone, thrown by the landing's burst.
+
+## The asset
+
+`public/assets/foam-engine/<name>.json` and `.bin`: 72 points along 6 m of crest by 56 round the section, 90 frames (one 3 s loop,
+19.5 m of run). Two textures, a column a point and a row a frame: where the point is (RGBA16F), and its normal with how open
+it lies (RGBA8). **4.35 MB on disk and the same on the card.** Sent compressed (gzip) it is 3.2 MB. The Blender study would
+fill the same two files; playback and tests would not change.
+
+**Texture units in the page:** 6 of 16 for the head (water heights, place, light, and three's sky, sheen table and shadow), 1 for
+the spray. A test counts the head's own three. The water's 16 are not touched.
+
+## The stand-in shape
+
+`slice/tank.c` is a small water simulation: a tank 6 m wide, 8 m long and 3 m high that moves with the bore, cells of 4 cm, about 6 million
+particles. `slice/fit.c` reads the foam's outer face from it with rays. `sh slice/make.sh <cache folder>` makes the asset
+again from nothing: 4 min 11 s on four threads, 250 MB of cache, and the same bytes as the one in the repo.
+
+What it loses against what the plan asks of Blender:
+
+| | The stand-in | The plan |
+| --- | --- | --- |
+| Folds | 60 % of the hollow under the lips is closed over by the rays; an overhang is left on 19 % of the section's profiles, 0.33 m deep on average | A fold that goes over the head and under its leading edge |
+| Air | None simulated: the front is swelled by 45 % by hand | Foam with its own thickness |
+| Small lumps | None in the shape: under about 0.4 m they are drawn by the shader | In the shape down to its cells |
+| Spray and droplets | None from the simulation | Broken-off water |
+| Forms | One, at one strength; weak and strong only change its height | Five studies, three forms each |
+| Landing | Swells from the burst; no baked impact | An impact form of its own |
+
+![A section through the crest](pictures/part-2-section.jpg)
+
+The pictures above cut the crest open at x −150.5 with the spray off. The head leans over its foot and a lip hangs over
+the shelf below it, but no picture shows a lip that closes under the leading edge.
+
+## Power
+
+![Weak, measured and strong](pictures/part-2-power.jpg)
+
+One moment, one form, the energy in the foam times 0.25, 1 and 3 (step 330), the spray off and on. At step 426 the measured
+energy already brings the head to 1.2 m of the 1.3 m it may have, so three times the energy adds almost nothing there.
+
+## The water's own white
+
+With the head on, the foam painted on the water is held back only from the head's last metre to 4 m ahead of its foot, and
+the old band ends under the head. Behind the crest nothing changes. It happens in the arrays about to be uploaded; the sea never sees it.
+
+![With and without the toning](pictures/part-2-toning.jpg)
+
+## Checked
+
+- **Landing.** All 20 landings on the test piece (steps 142 to 892) show their head in the step of the measured touchdown.
+  On the whole beach 509 of 550 do in that step or the next; the other 41 landed with too little energy to stand 12 cm tall
+  and came later or never (4). Nothing stood before its landing (`landing.ts`).
+- **The surfer and the water are the same bits** with the switch on and off, at each of 961 steps, in two rides: one upright 5.2 s
+  along the landing foam, then turned into it and fallen, and one fallen at 2.1 s (`ride-same.ts`).
+- **Switch off:** all 64 pictures of part 1's set (six steps, four cameras, each layer) are the same pixels as before part 2.
+  In that set and in the head's own, the water's height and flows are the same bits at steps 204, 330, 426 and 606.
+- **Dry sand:** none is white at steps 846, 1000, 1120 and 1240, as the head runs up to the waterline (`shots/shore.json`).
+- **Motion:** in 160 steps no picture changes from the last by more than 1.2 times the usual (today's foam: 1.1).
+
+## Known faults
+
+- Where the head comes up out of the wake its edge can be a straight line for a metre or two, seen from above.
+- In the last metres before the sand the low heads break into flat patches.
+- Close up, some folds show small pale tears.
+- `RollerFrontMesh` (today's raised front) hands three.js no normals, as the head first did; three then shades every
+  triangle flat. Read in the code, not tried.
+
+# Part 1: power and the life of a section
 
 ## The section
 
@@ -93,6 +183,6 @@ One step costs 0.22 ms on the processor, with other work running.
 
 ## To run it again
 
-`trace.ts` (breaking cells and the eddy work), `rules.py` (the table above from it), `sections.ts` (events and tracks), `ride-same.ts` and `shoot.mjs` say how in
-their first lines. The shot is [shots/section.json](shots/section.json): four cameras, 1280 × 720; the low, rear and above cameras run with the crest at
+`shots/head.json`, `power.json`, `cut.json`, `film.json` and `shore.json` are part 2's shots. `trace.ts` (breaking cells and the eddy work), `rules.py` (the table above from it), `sections.ts` (events and tracks), `ride-same.ts` and `shoot.mjs` say how in
+their first lines. Part 1's shot is [shots/section.json](shots/section.json): four cameras, 1280 × 720; the low, rear and above cameras run with the crest at
 6.35 m/s, the side camera stands still. The large files are not kept.

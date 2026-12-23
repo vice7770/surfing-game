@@ -95,7 +95,7 @@ describe('foam engine heads', () => {
 
 describe('foam engine head asset', () => {
   const file = (name: string) => new URL(`../../../public/assets/foam-engine/${name}`, import.meta.url);
-  it.each(['made-up'])('%s: its files fit, its loop closes, and it fits the budget', (name) => {
+  it.each(['made-up', 'slice'])('%s: its files fit, its loop closes, and it fits the budget', (name) => {
     const info = JSON.parse(readFileSync(file(`${name}.json`), 'utf8')) as FoamHeadInfo;
     const bytes = readFileSync(file(`${name}.bin`));
     const asset = readFoamHead(info, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);

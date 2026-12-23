@@ -1,0 +1,7 @@
+{
+  "name": "slice",
+  "source": "docs/research/foam-engine/slice: tank.c, fit.c",
+  "columns": 72, "around": 56, "frames": 90, "rate": 30,
+  "wide": 6, "reach": 3.4, "rise": 1.3066, "pace": 6.5, "runPerFrame": 0.2167,
+  "texels": "x: column + around * columns; y: frame. RGBA16F along, ahead (0 the crest, 1 the toe), above the face in rises, thin; then RGBA8 normal, open"
+}
