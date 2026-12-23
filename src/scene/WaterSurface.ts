@@ -1,5 +1,7 @@
 import { POCKET_FLOATS, PocketMap } from '../wave/pocketMap';
 import { createPocketUniforms, uploadPocket, withPocketWater } from './water/pocketGlsl';
+import { createSteepUniforms, withSteepWater } from './water/steepGlsl';
+import { SteepStripMesh } from './SteepStripMesh';
 import { keepCompiledUniforms } from './water/keptUniforms';
 import {
   BufferGeometry,
@@ -322,6 +324,11 @@ export interface SurfaceSource {
    * through the map: each vertex moved across shore, each pixel's normal carried through it (`pocketGlsl.ts`).
    */
   writePocket?(into: Float32Array): void;
+  /**
+   * The Canyon's steep face (`?canyonFace=steep`): its lanes (`STEEP_FLOATS`, `SteepMap`). With it the Rich water leaves a
+   * hole where the map moves it, and a strip of its own is drawn there (`SteepStripMesh`, `steepGlsl.ts`).
+   */
+  writeSteep?(into: Float32Array): void;
   /** Its bodies sample a Catmull-Rom surface over the render nodes (`PhysicalSurfWater`), which the Rich look draws (G8). */
   readonly cubic?: boolean;
 }
@@ -402,6 +409,9 @@ export class WaterSurface {
   private readonly pocketData = new Float32Array(POCKET_FLOATS);
   private readonly pocketMap = new PocketMap(this.pocketData);
   private readonly pocketUniforms = createPocketUniforms();
+  /** The Canyon's steep face: a strip only over a source that has it, so every other program is today's byte for byte. */
+  private readonly steepUniforms = createSteepUniforms();
+  private strip?: SteepStripMesh;
   private rollerData = new Float32Array(ROLLER_SLOTS * ROLLER_STRIDE);
   private rollerTexture = new DataTexture(this.rollerData, ROLLER_STRIDE / 4, ROLLER_SLOTS, RGBAFormat, FloatType);
   private readonly rollerExtent = { low: 1, high: 0 };
@@ -469,6 +479,8 @@ export class WaterSurface {
       waterRollerExtent: { value: new Vector2(1, 0) },
       // The steep pocket's lanes: the same objects for the water and the meshes it carries (declared only by pocket programs).
       ...this.pocketUniforms,
+      // The steep face's lanes, as the pocket's (declared only by its programs).
+      ...this.steepUniforms,
       // Rich (the horizon plan): the haze toward the horizon, the same objects in every water program.
       ...horizonHazeUniforms,
       // \`?faceLight=midday\` (round G15): read only by its programs; here so a cached program finds it (see the compile).
@@ -593,6 +605,8 @@ export class WaterSurface {
         }
         // `?canyonPocket=on`: the water drawn through the steep pocket's map, after every other rewrite.
         if (this.pocketEnabled) withPocketWater(shader);
+        // `?canyonFace=steep`: the strip of the steep face, and its hole in the grids.
+        if (this.strip) withSteepWater(shader);
         return;
       }
       shader.vertexShader = shader.vertexShader
@@ -618,7 +632,7 @@ export class WaterSurface {
     };
     // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
     keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.canyonFoam ? '-canyon-foam' : ''}${this.poolPatch && this.effectiveLook === 'rich' ? '-pool-wave' : ''}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}${lookSwitchKey(RICH_LOOK_SWITCHES)}${bedFadeProgramKey()}${rippleKeepProgramKey()}${this.vertexNormals ? '' : farWaterProgramKey()}${barEdgeProgramKey()}${faceLightProgramKey()}` : ''}${this.seeThroughUniforms ? seeThroughKey() : ''}${rockBedProgramKey(this.rockBedEnabled)}${this.beachShoreline ? '-beach-shoreline-' + this.beachShoreline : ''}${this.pocketEnabled ? '-pocket' : ''}`;
+    material.customProgramCacheKey = () => `breakline-water-surface-${this.effectiveLook}${this.canyonFoam ? '-canyon-foam' : ''}${this.poolPatch && this.effectiveLook === 'rich' ? '-pool-wave' : ''}${this.barrelEnabled ? '-barrel' : ''}${this.rollerEnabled ? '-roller' : ''}${this.vertexNormals && this.effectiveLook === 'rich' ? '-vertex-normal' : ''}${this.effectiveLook === 'rich' ? `${glitterProgramKey()}${foamFreshProgramKey()}${foamLookProgramKey()}${foamAlbedoProgramKey()}${lookSwitchKey(RICH_LOOK_SWITCHES)}${bedFadeProgramKey()}${rippleKeepProgramKey()}${this.vertexNormals ? '' : farWaterProgramKey()}${barEdgeProgramKey()}${faceLightProgramKey()}` : ''}${this.seeThroughUniforms ? seeThroughKey() : ''}${rockBedProgramKey(this.rockBedEnabled)}${this.beachShoreline ? '-beach-shoreline-' + this.beachShoreline : ''}${this.pocketEnabled ? '-pocket' : ''}${this.strip ? '-steep' : ''}`;
     // The glitter's mode (Sea detail, or a dev switch) changes the Rich program.
     onGlitterChange(() => {
       if (this.effectiveLook === 'rich') material.needsUpdate = true;
@@ -714,6 +728,7 @@ export class WaterSurface {
   update(): void {
     this.refreshRoller();
     this.refreshPocket();
+    this.refreshSteep();
     const source = this.source;
     const grid = source.grid;
     const revision = source.revision;
@@ -754,6 +769,7 @@ export class WaterSurface {
         source.writePocket(this.pocketData);
         uploadPocket(this.pocketUniforms, this.pocketData);
       }
+      this.strip?.update(source.writeSteep!, this.effectiveLook === 'rich');
       if (this.effectiveLook === 'rich' && source.writeAeration) {
         source.writeAeration(this.aerationData);
         this.aerationTexture.needsUpdate = true;
@@ -762,6 +778,8 @@ export class WaterSurface {
       this.refreshBarrelMaskGrid();
       this.uniforms.waterTime.value = source.time;
       this.mesh.position.set(grid.xMin + ((grid.nx - 1) * grid.spacing) / 2, 0, grid.zMin + ((grid.nz - 1) * grid.spacing) / 2);
+      // The strip's places are the world's own.
+      this.strip?.mesh.position.copy(this.mesh.position).negate();
       this.texture.needsUpdate = true;
       this.dataRevision += 1;
       this.written = {
@@ -784,6 +802,7 @@ export class WaterSurface {
     this.flowSource = source;
     this.refreshFoamPattern();
     this.patch.receiveShadow = this.mesh.receiveShadow;
+    if (this.strip) this.strip.mesh.receiveShadow = this.mesh.receiveShadow;
     this.syncBarrelFallback();
   }
 
@@ -865,6 +884,25 @@ export class WaterSurface {
     this.pocketEnabled = on;
     this.pocketData.fill(0);
     uploadPocket(this.pocketUniforms);
+    this.mesh.material.needsUpdate = true;
+    this.written = undefined;
+  }
+
+  /** The steep face's strip follows the source (a program switch): made for a sea that has one, gone with it. */
+  private refreshSteep(): void {
+    const on = this.source.writeSteep !== undefined;
+    if (on === (this.strip !== undefined)) return;
+    if (this.strip) {
+      this.strip.clear();
+      this.mesh.remove(this.strip.mesh);
+      this.strip.dispose();
+      this.strip = undefined;
+    } else {
+      this.strip = new SteepStripMesh(this.mesh.material, this.steepUniforms);
+      this.strip.mesh.onBeforeRender = this.patch.onBeforeRender;
+      this.strip.mesh.renderOrder = this.mesh.renderOrder;
+      this.mesh.add(this.strip.mesh);
+    }
     this.mesh.material.needsUpdate = true;
     this.written = undefined;
   }
@@ -1066,6 +1104,7 @@ export class WaterSurface {
     material.forceSinglePass = enabled;
     material.needsUpdate = true;
     this.mesh.renderOrder = this.patch.renderOrder = enabled ? -1 : 0;
+    if (this.strip) this.strip.mesh.renderOrder = this.mesh.renderOrder;
   }
 
   private withBeachShoreline(fragment: string): string {
@@ -1159,6 +1198,7 @@ export class WaterSurface {
     // hole to the seabed where no patch draws.
     const draws = this.effectiveLook === 'rich' && this.patch.visible && this.patch.layers.test(camera.layers);
     this.uniforms.waterPatchActive.value = draws ? 1 : 0;
+    this.strip?.place(camera, this.effectiveLook === 'rich');
     if (!draws) return;
     const size = this.poolPatch ? POOL_PATCH_SIZE : PATCH_SIZE;
     const rect = this.poolPatch?.rect ?? this.cameraRect(camera, size);
@@ -1237,6 +1277,7 @@ export class WaterSurface {
     this.refreshTubeColumns();
     this.refreshRoller();
     this.refreshPocket();
+    this.refreshSteep();
     const grid = source.grid;
     this.refreshBarrelMaskGrid();
     const resized = previous.nx !== grid.nx || previous.nz !== grid.nz || previous.spacing !== grid.spacing;
@@ -1277,6 +1318,7 @@ export class WaterSurface {
   dispose(): void {
     this.mesh.geometry.dispose();
     this.patch.geometry.dispose();
+    this.strip?.dispose();
     this.texture.dispose();
     this.rawTexture.dispose();
     this.bedTexture.dispose();

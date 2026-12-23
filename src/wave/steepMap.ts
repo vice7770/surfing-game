@@ -88,12 +88,9 @@ export const smooth = (t: number): number => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * 
 
 /** The target's distance ahead of its crest, m, at a share `p` of the height under the crest, on a face `H` m high. */
 export function steepTarget(p: number, H: number): number {
-  if (p <= SHOULDER) {
-    const c = SHOULDER_RADIUS - p;
-    return Math.max(1e-6, H * Math.sqrt(Math.max(0, SHOULDER_RADIUS * SHOULDER_RADIUS - c * c)));
-  }
-  const c = HOLLOW_RADIUS - (1 - p);
-  return H * (TARGET_LENGTH - Math.sqrt(Math.max(0, HOLLOW_RADIUS * HOLLOW_RADIUS - c * c)));
+  if (p <= SHOULDER) return H * Math.sqrt(Math.max(1e-12, p * (2 * SHOULDER_RADIUS - p)));
+  const q = Math.max(0, 1 - p);
+  return H * (TARGET_LENGTH - Math.sqrt(q * (2 * HOLLOW_RADIUS - q)));
 }
 
 /** The own face as its length and its half-way place know it: the share of the height left `u` m ahead of the crest. */
