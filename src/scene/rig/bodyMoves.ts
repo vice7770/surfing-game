@@ -105,7 +105,7 @@ export const DEEP = {
  * nearer the nose; front arm 9/1 to 15/-12 at 1, rear arm 5/106 to -27/125 at 0.93 to 0.99; the front hand back 8 to 24, the rear one
  * straight. Traced. The long turns of clips 38 and 49 keep them back too (40/52, 43/54); the quick one of 40 opens them, and is over by then (`POSES.heels`).
  */
-export const WIDE: BodyPose = { trunk: { nose: 19, toes: 4, lean: 0.3, side: -1 }, head: 0.1, chest: 61, hips: 60, front: { nose: 12, toes: -12, reach: 0.99, side: -1, deep: 0, elbow: { nose: 0.1, up: 0.1, toes: -1 }, hand: { drop: -14, side: -6, turn: 0, curl: 0.7, open: 0.35 } }, rear: { nose: -14, toes: 110, reach: 0.95, side: -1, deep: 0, elbow: { nose: -0.7, up: 0.6, toes: -0.3 }, hand: { drop: 4, side: -5, turn: 0, curl: 0.8, open: 0.3 } } };
+export const WIDE: BodyPose = { trunk: { nose: 19, toes: 4, lean: 0.3, side: -1 }, head: 1, chest: 61, hips: 60, front: { nose: 12, toes: -12, reach: 0.99, side: -1, deep: 0, elbow: { nose: 0.1, up: 0.1, toes: -1 }, hand: { drop: -14, side: -6, turn: 0, curl: 0.7, open: 0.35 } }, rear: { nose: -14, toes: 110, reach: 0.95, side: -1, deep: 0, elbow: { nose: -0.7, up: 0.6, toes: -0.3 }, hand: { drop: 4, side: -5, turn: 0, curl: 0.8, open: 0.3 } } };
 
 /**
  * **The Snap toward the heels** (its button and the stick): the trunk stays upright over hips sunk low while the board is kicked round under
@@ -113,7 +113,7 @@ export const WIDE: BodyPose = { trunk: { nose: 19, toes: 4, lean: 0.3, side: -1 
  * Clip 49 at 0.17-0.3 s: trunk 10/-6 to 14/14 over a board rolled 48 to 29; shoulders 56 to 76, hips 59 to 72; front arm 35/35 to 16/52 at
  * 0.85 to 0.9, rear arm 73/76 to 6/92 at 0.89 to 0.93. Traced. No clip of ours has one toward the toes: there it is the deep turn (`toesDeep`).
  */
-const SNAP: BodyPose = { trunk: { nose: 13, toes: 6, lean: 0.15, alone: 1 }, head: 0, chest: 70, hips: 67, front: { nose: 24, toes: 47, reach: 0.88, elbow: { nose: 0.4, up: -0.6, toes: -0.65 }, hand: { drop: 6, side: -5, turn: 0, curl: 0.9, open: 0.25 } }, rear: { nose: 26, toes: 92, reach: 0.92, elbow: { nose: -0.9, up: 0.35, toes: 0.25 }, hand: { drop: 0, side: -5, turn: 0, curl: 0.8, open: 0.35 } } };
+const SNAP: BodyPose = { trunk: { nose: 13, toes: 6, lean: 0.15, alone: 1 }, head: 2, chest: 70, hips: 67, front: { nose: 24, toes: 47, reach: 0.88, elbow: { nose: 0.4, up: -0.6, toes: -0.65 }, hand: { drop: 6, side: -5, turn: 0, curl: 0.9, open: 0.25 } }, rear: { nose: 26, toes: 92, reach: 0.92, elbow: { nose: -0.9, up: 0.35, toes: 0.25 }, hand: { drop: 0, side: -5, turn: 0, curl: 0.8, open: 0.35 } } };
 
 /**
  * Just up, still low over both feet: clip 35 at 68.73-68.87 s, 0.2 to 0.3 s after its front foot landed (`MOVEMENTS.stand`). The trunk's
@@ -327,7 +327,7 @@ export const MOVEMENTS = {
   // board after them at 0.71; clip 49's shapes. The game's board rolls half way 0.9 s after the button (6 rides).
   snap: {
     trunk: [{ half: 0.5, span: 0.4 }],
-    head: [{ half: 0.4, span: 0.2 }],
+    head: [{ half: 0.4, span: 0.2, part: 0.6 }, { half: 0.9, span: 0.3 }], // 10 to 18 over the toe side at first, 41 to 46 by 0.3 s (clip 49)
     chest: [{ half: 0.46, span: 0.3, to: 'wind' }, { half: 0.92, span: 0.36 }],
     hips: [{ half: 0.6, span: 0.4 }],
     front: [{ half: 0.62, span: 0.34 }],
@@ -336,7 +336,7 @@ export const MOVEMENTS = {
   // Up out of it, the board still coming round: the arms come down in front (3/64 to 14/37 at 0.4-0.5 s), the trunk folds a little, then up (clip 49).
   outSnap: {
     trunk: [{ half: 0.6, span: 0.4, part: 0.5 }, { half: 1.1, span: 0.36 }],
-    head: [{ half: 0.3, span: 0.24 }],
+    head: [{ half: 0.95, span: 0.4 }], // still 32 to 41 there half a second after the board lies flat (clip 49)
     chest: [{ half: 0.3, span: 0.3, to: 'snap' }, { half: 0.95, span: 0.36 }],
     hips: [{ half: 0.6, span: 0.36 }],
     front: [{ half: 0.55, span: 0.36 }],
