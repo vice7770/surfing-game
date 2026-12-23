@@ -1,7 +1,8 @@
-// live.mjs <discover|look|run> [arms off,thin,thick] [rounds] [tag]: what the live pieces of foam cost in the Canyon, Big, High, 1280 x 720, seed 4.
+// live.mjs <discover|look|run|split> [arms off,thin,thick] [rounds] [tag]: what the live pieces of foam cost in the Canyon, Big, High, 1280 x 720, seed 4.
 // Every arm sees the same seconds of the same sea from the same cameras, in one page: a ride before the broken crests, then a crest
 // at 8 m, then one filling the picture at 5 m; the second round goes through the arms the other way, so `off` is first and last. `discover` writes where the crests go (live-plan.json, made
-// once, with the engine), `look` only takes a picture of each place (no timing). PAGE is the dev server, PORT the browser's own.
+// once, with the engine), `look` only takes a picture of each place (no timing),
+// `split` says where the engine's time goes, PASSES=1 the movement's, VS=<file> what another version of the drawing costs beside this one (read them with live-split.py; they stand a busy machine). PAGE is the dev server, PORT the browser's own.
 // Results: live-<tag>.json, read with live.py. The timer also counts other programs' work on the card: only on a quiet machine.
 import { spawn, execFileSync } from 'node:child_process'; import { readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs'; import { loadavg } from 'node:os';
 const here = new URL('.', import.meta.url).pathname, [,, what = 'run', armsText, roundsText, tag = 'now'] = process.argv;
@@ -60,7 +61,7 @@ async function paddleOut(p, engine) {
     m.update=(dt)=>{ const r=up(dt), E=window.__eye, sea=m.host?.snapshot?.status.seaTime; if(E&&sea){ let k=0; while(k<E.path.length-2&&E.path[k+1][0]<=sea) k++; const [t0,z0,w0]=E.path[k],[t1,z1,w1]=E.path[k+1], z=w0===w1?z0+(z1-z0)*Math.min(1,Math.max(0,(sea-t0)/(t1-t0))):z1; const c=m.camera.camera, {at,to,fov}=E.view; c.fov=fov; c.updateProjectionMatrix(); c.position.set(-150+at[0],at[1],z+at[2]); c.lookAt(-150+to[0],to[1],z+to[2]); c.updateMatrixWorld(); } return r; };
     // The engine's own work on this page's processor: its births and its calls, and the white it writes under the pieces.
     window.__own={ms:0,rows:[]}; const own=window.__own, clock=(o,k)=>{ const f=o[k].bind(o); o[k]=(...a)=>{const t=performance.now(); try{return f(...a)}finally{own.ms+=performance.now()-t}}}; clock(m,'drawFoamEngine');
-    let was=0; const g=(t)=>{ const s=m.host?.snapshot?.status.seaTime??0; own.rows.push([+s.toFixed(2),+(t-was).toFixed(2),+own.ms.toFixed(3)]); was=t; own.ms=0; window.__arm=+s.toFixed(2); requestAnimationFrame(g)}; requestAnimationFrame(g); })()`);
+    let was=0; const g=(t)=>{ const s=m.host?.snapshot?.status.seaTime??0; own.rows.push([+s.toFixed(2),+(t-was).toFixed(2),+own.ms.toFixed(3)]); was=t; own.ms=0; if(!window.__splits) window.__arm=+s.toFixed(2); requestAnimationFrame(g)}; requestAnimationFrame(g); })()`);
   if (engine) { await p.until(`breaklineDiagnostics.mode.foamHeadLoad==='ready'`, 60000); await p.js(`(()=>{const w=breaklineDiagnostics.mode.rollerFront.water, f=w.foamTone, own=window.__own; if(f) w.foamTone=(...a)=>{const t=performance.now(); try{return f(...a)}finally{own.ms+=performance.now()-t}}})()`); }
 }
 const sea = 'breaklineDiagnostics.mode.host.snapshot.status.seaTime';
@@ -79,17 +80,34 @@ if (what === 'discover') {
   process.exit(0);
 }
 
+/**
+ * Where the engine's time goes: in one page and one sea, half a second each in turn: everything; the pieces' corners only (they are
+ * worked out as ever but fill one pixel); no pieces drawn; and their movement stopped too. What loads the card loads all four.
+ */
+const SPLIT = `(()=>{ const f=breaklineDiagnostics.mode.liveFoam, {mesh}=f.pieces, gl=breaklineDiagnostics.renderer.getContext(), step=f.motion.step.bind(f.motion), before=mesh.onBeforeRender, arms=['all','corners','undrawn','still'];
+  let arm='all', next=0, since=0, n=0, bag=[]; mesh.onBeforeRender=(...a)=>{ before.apply(mesh,a); if(arm==='corners'){ gl.enable(gl.SCISSOR_TEST); gl.scissor(0,0,1,1); } }; mesh.onAfterRender=()=>{ if(arm==='corners') gl.disable(gl.SCISSOR_TEST); };
+  f.motion.step=(...a)=>{ if(arm!=='still') step(...a); }; window.__splits=true;
+  const g=()=>{ const t=performance.now(); if(t>next){ if(!bag.length){ bag=arms.map((v)=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map((v)=>v[1]); if(bag[0]===arm) bag.reverse(); } arm=bag.shift(); next=t+500; since=0; n++; mesh.layers.set(arm==='undrawn'||arm==='still'?9:0); } since++; window.__arm=since>6?arm+':'+n:null; requestAnimationFrame(g) }; requestAnimationFrame(g); })()`;
+/** The movement by its passes, no pieces drawn: one of them left out for half a second, and half a second with all between. What it wrote last stays. */
+const PASSES = `(()=>{ const f=breaklineDiagnostics.mode.liveFoam, m=f.motion, P=m.pile.passes, sets={water:[P.water],map:[P.face,P.map],count:[P.count],smooth:[P.pile,P.smooth,P.push],free:[m.freePass,m.freeSumPass],move:[m.pass]};
+  let arm='base', bag=[], next=0, since=0, n=0; for(const [name,passes] of Object.entries(sets)) for(const pass of passes){ const draw=pass.draw.bind(pass); pass.draw=(...a)=>{ if(arm!==name) draw(...a); }; } f.pieces.mesh.layers.set(9); window.__splits=true;
+  const g=()=>{ const t=performance.now(); if(t>next){ if(arm!=='base') arm='base'; else { if(!bag.length) bag=Object.keys(sets).map((v)=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map((v)=>v[1]); arm=bag.shift(); } next=t+500; since=0; n++; } since++; window.__arm=since>6?arm+':'+n:null; requestAnimationFrame(g) }; requestAnimationFrame(g); })()`;
+/** Another version of the drawing (VS=/src/.../itsFile.ts, kept beside this one while one works on it) against this one, and no pieces. */
+const VERSUS = `(async()=>{ const {FoamPieces:Other}=await import('${process.env.VS}'), m=breaklineDiagnostics.mode, f=m.liveFoam, mine=f.pieces, other=Other.of(mine.asset, m.rollerFront.water.materialUniforms, f.motion), follow=mine.follow.bind(mine); m.scene.add(other.mesh);
+  let arm='new', next=0, since=0, n=0, bag=[]; window.__splits=true; mine.follow=(motion,r)=>{ if(arm==='new') follow(motion,r); else mine.show(undefined); if(arm==='old') other.follow(motion,r); else other.show(undefined); };
+  const g=()=>{ const t=performance.now(); if(t>next){ if(!bag.length){ bag=['old','new','undrawn'].map((v)=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map((v)=>v[1]); if(bag[0]===arm) bag.reverse(); } arm=bag.shift(); next=t+500; since=0; n++; } since++; window.__arm=since>6?arm+':'+n:null; requestAnimationFrame(g) }; requestAnimationFrame(g); })()`;
 const plan = JSON.parse(readFileSync(planFile, 'utf8')), out = [], file = `${here}live-${tag}.json`, began = Date.now();
 /** One arm's page: the parts one after the other. */
 async function measure(arm, round) {
   const opened = Date.now(), p = await open(url(arm)), rows = [];
   try {
     await paddleOut(p, arm !== 'off'); await p.js(`window.__ride=${JSON.stringify(plan.ride)}`); console.log(`${arm}: ready after ${((Date.now() - opened) / 1000).toFixed(0)} s, sea ${(await p.js(look)).sea}`);
-    for (const part of [...parts, dense]) {
+    for (const part of what === 'split' ? parts : [...parts, dense]) {
       await p.until(`${sea}>=${part.from}`, 90000);
       if (part.view) await p.js(`window.__ride=null; window.__eye={view:${JSON.stringify(part.view)},path:${JSON.stringify(plan.path)}}`);
       if (part.density) await p.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: part.density, mobile: false }).then(() => p.js(`breaklineDiagnostics.renderer.setPixelRatio(1.75)`)); // as the page's own `resize` does
       if (what === 'look') { for (const at of part.density ? [4, 8] : part.name === 'full' ? [4, 8, 13] : [8, 16, 24]) { await p.until(`${sea}>=${part.from + at}`, 90000); await shot(p, `look-${arm}-${part.name}-${at}`); console.log(arm, part.name, at, JSON.stringify(await p.js(look)), JSON.stringify(await p.js(`(()=>{const d=breaklineDiagnostics,f=d.mode.liveFoam; if(!f) return null; const c=f.count(d.renderer), e=d.mode.camera.camera.position; return {alive:c.alive,far:c.far,foam:c.foam,asked:c.asked,by:c.byDistance,eye:[e.x,e.y,e.z].map((v)=>+v.toFixed(1))}})()`))); } continue; }
+      if (what === 'split' && part === parts[0]) await p.js(process.env.VS ? VERSUS : process.env.PASSES ? PASSES : SPLIT);
       await p.until(`${sea}>=${part.from + part.settle}`, 90000);
       const start = await p.js(look), load = loadavg()[0]; await p.js('__own.rows.length=0; __perf.startSample()');
       const seen = [], end = Date.now() + (part.to - part.from) * 2000; let last = start;
@@ -107,5 +125,5 @@ async function measure(arm, round) {
   return rows;
 }
 if (what === 'run') console.log(run('pmset', '-g', 'batt').split('\n')[0], '| load', loadavg()[0].toFixed(1), '|', run('git', '-C', here, 'rev-parse', '--short', 'HEAD').trim());
-for (let round = 0; round < rounds; round++) for (const arm of round % 2 ? [...arms].reverse() : arms) { out.push(...await measure(arm, round)); if (what === 'run') writeFileSync(file, JSON.stringify(out, null, 1)); }
+for (let round = 0; round < rounds; round++) for (const arm of round % 2 ? [...arms].reverse() : arms) { out.push(...await measure(arm, round)); if (what !== 'look') writeFileSync(file, JSON.stringify(out, null, 1)); }
 console.log('BENCHDONE', ((Date.now() - began) / 60000).toFixed(1), 'minutes'); process.exit(0);
