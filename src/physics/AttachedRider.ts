@@ -2796,12 +2796,14 @@ export class AttachedRider {
    * Bench only: with the stick centred the surfer stands square to the water and not to the world. The lean asked goes by `share` of the water's tilt across the board, `most` rad at
    * most, and by `-back` times his own lean; eased over `ease` s; all of it from `full` m/s through the water down, none from `none` up. In rad, the rider's sign (+ toward the board's right).
    */
-  squareTo?: { share: number; most: number; ease: number; back?: number; full?: number; none?: number; stick?: number; hair?: number; quick?: number; own?: 'felt' | 'late'; ahead?: number; small?: [number, number]; arm?: number; grow?: number; tiltSlow?: [number, number] };
+  squareTo?: { share: number; most: number; ease: number; back?: number; full?: number; none?: number; stick?: number; hair?: number; quick?: number; own?: 'felt' | 'late'; ahead?: number; small?: [number, number]; arm?: number; grow?: number; tiltSlow?: [number, number]; begin?: boolean };
   /**
    * `squareTo.arm`: since the stick was last out his lean has been under it, so the end of the turn is over (`small` instead fades it out between two leans). With `grow` it also has to be under that,
    * or growing again: while a turn runs on, the lean goes down. `tiltSlow`: the water's tilt comes in between speeds of its own, m/s (all of it at the first and under, none from the second).
+   * `begin`: nothing at all until the stick has been out once or the board has done `none` m/s, so that it stays out of the take-off, where the board is slow because it is still speeding up.
    */
   private squareArmed = true;
+  private squareBegun = false;
   /** `squareTo.own`: his own lean of the last ticks, oldest first, rad. */
   private readonly leansWere: number[] = [];
   /** `squareTo.quick`: the least share of the plan's quick gains it asks for on this tick. */
@@ -2823,7 +2825,9 @@ export class AttachedRider {
     const slow = Q.none === undefined ? 1 : Math.max(0, Math.min(1, (Q.none - v) / (Q.none - (Q.full ?? 0))));
     const lean = Math.abs(this.waterBalance ? this.leanFelt(0) : this.bank.angle);
     const grows = Q.grow === undefined || !this.waterBalance || lean < Q.grow || this.leanFelt(0) * (this.leanFelt(0.1) - this.leanFelt(0)) > 0;
-    if (Math.abs(this.steer) >= (Q.stick ?? 0.3)) this.squareArmed = false; else if (Q.arm === undefined || (lean < Q.arm && grows)) this.squareArmed = true;
+    const out = Math.abs(this.steer) >= (Q.stick ?? 0.3);
+    if (out || !Q.begin || v >= (Q.none ?? 0)) this.squareBegun = true;
+    if (out || !this.squareBegun) this.squareArmed = false; else if (Q.arm === undefined || (lean < Q.arm && grows)) this.squareArmed = true;
     const little = Q.small ? Math.max(0, Math.min(1, (Q.small[1] - lean) / (Q.small[1] - Q.small[0]))) : this.squareArmed ? 1 : 0;
     const free = little * slow * Math.max(0, 1 - Math.abs(this.steer) / (Q.stick ?? 0.3));
     // His own lean: as it is; as the balance believes it to be (`felt`: what surprised him in the last 0.1 s is not in it yet); or 0.1 s late (`late`).

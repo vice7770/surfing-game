@@ -26,7 +26,7 @@ Nothing here is in the game. The tests are bench rides: a script presses the but
 - **No simple rhythm of the stick beats one turn let go at 45°.** Searching with hindsight, 12 of 23 waves can be ridden the full twelve seconds, all in the same pattern. A thumb with the same timing and no eyes doesn't find it.
 - **Coming up quicker after every let-go of the stick** (today it needs R2 or L2 to be let go too) only makes the turn stop sooner. For the same final angle rides last the same.
 - **The steep part can be reached** by riding straight until the white water is near and then turning away from it: 19 of 75 surfers get there, against 6 of 180 the other way. They arrive at 2.8 m/s and none is up two seconds later, whatever button is pressed.
-- **Built** as the switch `?slowBoard=square`, off by default (order 12, `claude/slow-square`). Its stability report decides whether it goes to the owner.
+- **Built** as the switch `?slowBoard=square`, off by default (order 12, `claude/slow-square` `eb309fe99`). Its stability report decides whether it goes to the owner.
 
 ## 1. How a ride ends
 
@@ -56,7 +56,7 @@ The feet don't press harder with the cure. They press sooner, so the lean stays 
 
 Without a turn a body 1 m up needs the feet about 5 cm out at 3° of lean and 11 cm at 6°. On a slow board that takes 30° of rail and more, so the surfer goes over although they press: with the ankle at −5.3° in place of −1.4° the feet are in the same place, 1.6 cm out (order 12). That is why the answer has to come while the lean is small.
 
-**It is soft because it comes off the plane** (order 12, the stability report's rides; 4 to 26 rides a cell, sorted afterwards). With the nose less than 5° up a board at 5 to 7 m/s still needs 0.36 to 0.38 cm for a degree, about 60 % of a fast one's. With the nose 5 to 15° up, sitting on its tail, it is 0.15 to 0.18 at the same speed. That fits what weight toward the nose gives on top of the cure (section 2).
+**It is soft because it comes off the plane** (order 12, the stability report's rides; 4 to 26 rides a cell, sorted afterwards). With the nose less than 5° up a board at 5 to 7 m/s still needs 0.36 to 0.38 cm for a degree, about 60 % of a fast one's. With the nose 5 to 15° up, sitting on its tail, it is 0.15 to 0.18 at the same speed. That fits what weight toward the nose gave on top of the cure's first version (section 2).
 
 **What December knew** (consult log of 2 December; the older balance, with the braced legs that are still in the game). After a long turn the board ends on the flat foot of the wave and slows there (3.8h). The lean still carried as it slows predicts the fall: 2 of 10 rides under 5°, every ride at 20° or more (3.8h). Held to 8 s, every Compress ride of the owner's way on Medium
 rolled over at 1 to 3 m/s through the water (3.8f). Six other ways out of the turn saved none, and the few rides that a search saved dropped the lean fast, even past upright (3.8i). It stopped at the board that crawls, and the owner ruled that a fall below 2 to 3 m/s is physics. It left open "whether any lean asked can bring the body up before a slowing board gives way". New here: most of
@@ -75,7 +75,7 @@ these falls begin above that speed, at a lean that is still small and with the s
 
     ready · slow · centred · ( the water's tilt across the board, 10° at most, less the surfer's own lean 0.2 s ahead ),   eased in 0.08 s
 
-`slow` is 1 at 5 m/s through the water and under, 0 from 6 m/s. `centred` is 0 from 0.3 of the stick's way. `ready` goes to 0 when the stick is out, and back to 1 once the surfer's lean has been under 12°. The speed and the tilt come 0.1 s late. The surfer's own lean and its rate are what the balance believes them to be, and the 0.2 s ahead is that rate carried on.
+`slow` is 1 at 5 m/s through the water and under, 0 from 6 m/s. `centred` is 0 from 0.3 of the stick's way. `ready` goes to 0 when the stick is out, and back to 1 once the surfer's lean has been under 12°. From the stand on it is 0 until the stick has been out once or the board has done 6 m/s. The speed and the tilt come 0.1 s late. The surfer's own lean and its rate are what the balance believes them to be, and the 0.2 s ahead is that rate carried on.
 
 **How it was found,** with `slow` from 7.5 m/s down and without `ready`: the first version (`out/stall-1.txt` to `stall-4.txt` and `out/calm.txt`; the eight waves of six seas where boards run out, Compress and Crouch, 72 turns, rides up to 12 s). "Rocks" is how often a second the lean turns back by 8° or more while the board is slow and the stick is centred.
 
@@ -137,11 +137,19 @@ In the mean 5.94 → 6.77 s; 110 rides last longer by more than 0.3 s, 5 shorter
 
 - **The turn:** in the 92 rides that last 6 s today the nose is 0.0° against today's after 4 s in the middle, and more than 10° less far round in 1. With the first version it was 0.0° and 7 of 91.
 - **Waves that never took the board:** no help (measured with the first version: 47 surfers, 1.96 → 2.25 s).
-- **The switch rides as the bench does:** `?slowBoard=square` at `13385cd78` against the bench, alone and with the wetter board, on a Big and a Medium sea: 103 of 103 rides are equal in every field of every row, 5,628 rows (`tools/same.py`).
+- **The switch rides as the bench does** (`tools/same.py`): `?slowBoard=square` at `13385cd78`, alone and with the wetter board, on a Big and a Medium sea, 103 of 103 rides equal in every field of every row, 5,628 rows. With the wait of the next part, at `eb309fe99`, turns begun one second after the stand: 45 of 45 equal, 2,727 rows (Medium sea 1, Big sea 6).
 
 **The surfer rocks a little more than today** (`out/rock-kept.txt`; boards under 6 m/s through the water, stick centred). The lean turns back by 8° or more 0.04 to 0.13 times a second in the six groups, once in 8 to 25 seconds. Today it is 0.00 to 0.05, where a lean like that mostly ends in the fall. It is over 10° for 9 to 14 % of that time in place of 21 to 31 %.
 
 **The arms of these rides aren't quite the same surfers.** With the push several surfers on one sea disturb each other's water. One of them fell in the pop-up in one arm and rode 12 s in the other, before the cure had acted on them. And a wave picked for a film, where today's surfer falls after 6.8 s here, let the same surfer ride 12 s when alone. So a single pair proves nothing, and the counts are what holds.
+
+### It stays out of the take-off
+
+At the stand the board is still speeding up: 5.0 to 8.0 m/s through the water on Big (middle 6.6), 3.5 to 6.8 on Medium (5.8), and 10 and 8.7 a second later. So on about half of the boards the law as it was at 05:24 UTC acted in the first second too. It moved the lean by about a degree, and in the stability report one turn that was near its limit fell for it (order 12's builder). Since `eb309fe99` it waits
+until the stick has been out once or the board has done 6 m/s. Before that every ride is today's to the last bit.
+
+**Turns that begin one second after the stand,** as in the stability report (`bgM`; Medium, two seas, 84 rides on 6 waves, three stances, no push): 4.84 → 5.28 s, 24 longer and 1 shorter, and none of those who are up after five seconds today is lost. With the earlier start it is the same 5.28 s. The nose at 4 s is today's in the rides that last. All other tables on this page are from turns begun 0.2 s after the stand and without this wait. It can only change
+their first 0.2 s.
 
 ### Tried on top of it, and left out
 
@@ -213,7 +221,7 @@ Today the surfer has gone over before the board gives way. With the cure they st
 | mean | 6.82 s | 6.95 | 7.26 | 7.40 | 7.54 | **7.59** |
 | longer / shorter than with the cure alone | 1 / 30 | 2 / 23 | | 10 / 4 | 20 / 4 | **24 / 2** |
 
-These rides are on top of the first version. The same on top of the one kept is being ridden.
+**On top of the one kept it gives nothing clear** (`fwM2`, `fwB6`; two seas, 7 waves, 102 rides): 6.37 s without it, 6.45 with 12 cm (20 longer, 7 shorter) and 6.33 with 20 cm (30 and 11). On Medium the turn runs on further with the weight forward, by 2 and 5° after 4 s. The table is with the first version, which left the surfer on a slow board for longer.
 
 It fits what December measured in the lab: 10 to 15 cm forward saves 13 % of the drag at 5 m/s and costs 2 to 8 % at 8 to 10 m/s. **Without the cure it is worth nothing** (four seas, 56 rides: 5.59 → 5.69 s), and the right stick held forward, which moves the weight 6 cm, gives a player 0.1 s today and 0.15 s with the cure.
 
@@ -258,7 +266,7 @@ down here, not reopened.
 
 ## 6. What isn't settled
 
-- The film `slow-board-2026-12-23` the owner was sent at 04:22 UTC shows the first version.
+- The film `slow-board-2026-12-23` the owner was sent at 04:22 UTC shows the first version: on that wave (Big, sea 1, wave 6) today's surfer falls after 5.6 s and the first version's is still up at 12 s. With the one kept it is 7.2 s.
 - Whole rides, other seas and every regression: the stability report, in order 12.
 - Snap, the back-foot press, the front pump and the owner's pump on a slow board with the cure.
 - The feel. A script pressed the buttons.
