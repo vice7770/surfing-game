@@ -108,12 +108,17 @@ M5's lines are read on both, by row and over all rows, and the window as before.
 
 **What would tell me that I have the cause wrong:** a pump row with the early stick that is worse than today's.
 
-## 6. The early stick with the slow board on
+## 6. The owner's slow board: the early stick, and M7's rows again
 
-*Added 2026-12-23, before any of these rides. M7 was in: 108 -> 97 of 300 down by 5 s, one row over its line at 8 s. The largest gain outside the pump, the stick from 0.2 s with R2 let go in the turn (58 -> 44 of 90), had been ridden only without `slowBoard=square`, which is on in the owner's game.*
+*Added 2026-12-23, before any of these rides. M7 was in: 108 -> 97 of 300 down by 5 s, one row over its line at 8 s. Then I found that this branch holds the first version of `slowBoard=square` and the owner's game a later one (`eb309fe99`: from 6 m/s down and not from 7.5, not before the board has slowed or turned, not before a turn is over). So M7 has to be read again. The first draft of this section (`e5394f282`) named only the early stick, on this branch's version; nothing of it was ridden.*
 
-**The rides:** L2 and R2 from the stand, the stick from 0.2 to 1.2 s, R2 let go at 0.2, 0.4 and 0.8 s, left and right; `sq` against `risesq`; Big seas 1, 2 and 3; 90 pairs. `backFoot=press` is not in the address. In the same seas M7's rows with the owner's pump, both sides, with R2 let go at 1.2 s over Crouch, right, and with R2 let go at 1.0 s out of standing tall, right, once more in both arms: 120 rides that should equal M7's in every field if a switch whose button nobody presses changes nothing.
+**The code:** the owner's build `d3db6830c` and this branch put together, without a conflict (tree `4aa4adfe8`); `waterPicture.ts`, which holds the slow board, is the owner's to the letter. Built outside the branch. Nothing is merged.
 
-**The lines.** No row of 30 with more than one ride more down by 5 s, and fewer down over the 90. By 8 s the same is read beside it.
+**The rides,** `sq` against `risesq`, Big seas 2, 3 and 1, without `backFoot=press`, which isn't in the owner's address:
+- **The early stick:** L2 and R2 from the stand, the stick from 0.2 to 1.2 s, R2 let go at 0.2, 0.4 and 0.8 s. 90 pairs. The largest gain outside the pump without a slow board, 58 -> 44.
+- **M7's rows that the owner's game can have:** the owner's pump, the same with the front pump at 1.3 s, R2 let go at 1.2 s and pressed at 1.0 s over Crouch, and R2 let go to standing tall at 1.0, 1.2 and 1.6 s. 210 pairs. The rides for the film are among them.
+- **A control:** the owner's pump, left, without a slow board, today and `rise`: 60 rides that should equal those of this branch in every field. If they don't, something else in the owner's build changes the ride, and I say so before anything is read.
 
-**What I expect:** about 50 -> 38 of 90. The slow board keeps some of today's surfers up as well, so the gain is a little smaller than without it. Most of it in the row let go at 0.4 s. The 120 rides equal.
+**The lines.** The early stick: no row of 30 with more than one ride more down by 5 s, and fewer down over the 90. M7's rows: its own line, no row of 30 with more than one ride more down by 5 s or by 8 s.
+
+**What I expect:** the early stick about 54 -> 41 of 90. The owner's slow board acts later than the older one and leaves the first turn alone, so M7's rows come nearer to those without one: the pump about 16 -> 11. R2 let go to standing tall at 1.0 s stays the weakest row and may be over its line again. The control equal.

@@ -7,7 +7,9 @@ what goes wrong. That is why it isn't `turn`.
 
 **One line is missed with `rise`: M7, by one ride.** Out of Compress without Crouch, R2 let go together with the stick: 25 of 30 down after 8 s, 23 today. The line allows one. The registration lets M2 to M4 decide, and those hold, so `rise` goes on as it is and this row stays as a known cost: one ride that lasts its 8 s today falls at 1.62 s. A patch for one row would be a new rule with its own falls.
 
-**Still open with `rise`:** the rest of M3 (the test wave and Medium), the Medium sea and the whole suite.
+**Correction, 23 December 21:00 UTC: M7's slow board is not the one in the owner's game.** This branch stands on order 11 and carries order 12's first version of `slowBoard=square`: it acts from 7.5 m/s down, from the stand on, and while the surfer is still leaning out of the turn. The owner's (`eb309fe99`) acts from 6 m/s down, waits from the stand until the stick was out or the board did 6 m/s, and waits after a turn until the lean is under 12°. M7's numbers are true for the older one only. Its rows, the early stick and the rides for the film are ridden again with the owner's (`REGISTRATION.md`, section 6).
+
+**Still open with `rise`:** M7 with the owner's slow board, the rest of M3 (the test wave and Medium), the Medium sea and the whole suite.
 
 ## `rise`: the answer in five lines
 
@@ -117,7 +119,9 @@ The same surfer, sea, wave and hands, today and with `rise`. Every pair is equal
 
 The nose is seas 1 to 3. On sea 13, in the order of the table's first five rows: 0.0° (18), +0.2° (17), +2.8° (32), 0.0° (48), 0.0° (21) at 1.0 s; +0.5° (13), +1.2° (15), +2.2° (19), 0.0° (34), 0.0° (14) at 1.5 s.
 
-## `rise` with the slow board on, as in the owner's game (M7)
+## `rise` with the slow board on, the older version of it (M7)
+
+**Not the owner's slow board: see the correction at the top.**
 
 `slowBoard=square` in both arms, three Big seas, 30 rides a row, the stick from 1.0 to 2.0 s. `backFoot=press` is in the address of both arms, and only the two rows that name it press the button.
 
@@ -144,7 +148,7 @@ The middle speed over the ground 1, 2 and 3 s after the stick is within 0.09 m/s
 
 **Not ridden with the slow board:** the stick from 0.2 s, where the largest gain without it is, the second turn, and straight on.
 
-### Three rides for a film
+### Three rides for a film, to be checked with the owner's slow board
 
 All on the Canyon, Big, with the slow board on in both. The seconds of the hands count from the stand.
 
