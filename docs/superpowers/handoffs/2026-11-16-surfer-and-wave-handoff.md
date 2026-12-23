@@ -577,6 +577,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      from the beach (middle value; Big and Medium, two seas each), and one wave 60 m. The reef is 48 m wide. The coordinator had called the
      December wave nearly straight; that looked at one part of the map only.
    - **What it doesn't settle:** nothing changes in the owner's game or in main before the owner has seen the new wave from above and said yes.
+   - **First screens (13:19 UTC, the water alone, no reef yet):** with a level terrace and a narrow swell a Medium crest is 7 m out of line at 60 m from
+     the beach, today's 24. Shown to the owner as a first look. The wave still loses half its height over 120 m of ride.
    - **Dispatched about 12:53:** the water-physics advisor on `claude/canyon-reef` (Opus 5.6, xhigh), first the straight waves and the reef's
      place, then the steep part and the tube.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
@@ -584,6 +586,11 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      break, that its done in the video."
    - **What it asks:** an answer, with a test in the game. The reading is on `claude/video-ref-51`
      ([the clip](https://github.com/vice7770/surfing-game/blob/claude/video-ref-51/docs/research/new-rider/3.9/video-ref-51-roundhouse-cutback.md)).
+   - **The answer** (tested 13:01 to 13:08 UTC, with a film for the owner at 13:18): not yet. Of 36 starts on ten Big waves 26 turned back, 10
+     turned again at the white water and 1 rode on. It took three to four times as long as in the video, and it was low in the white water, not on
+     the breaking top. Numbers and hands:
+     [`claude/canyon-above`](https://github.com/vice7770/surfing-game/tree/claude/canyon-above/docs/research/stability/roundhouse-2026-12-23);
+     what is missing: G12 of `docs/research/movement-gaps.md`. The steep part of item 36 comes first.
 
 ## Surfer track — where it actually is
 

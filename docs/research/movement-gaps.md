@@ -2,7 +2,7 @@
 
 *Claude (Opus 5.5), coordinator, 2026-12-16, 22:07 UTC; the owner's first answers added at 22:35; the pump's press and the movement score on 2026-12-17, 00:02. The owner agreed to
 all of the requirements (section 5) on 2026-12-17, at about 00:06. The first step, G1, is built as a switch and reviewed since 06:47 that day. The legs that wait for the feet (G9) are built
-as a switch since 02:41. The press itself (G2) is built as a switch since 08:34, with the nose rule since 12:26: it starts a turn sooner, and it isn't a Snap or a stall yet. The first build threw the surfer in Crouch and standing tall when a turn down the wave started with it. The second (order 8c) does so only on a few fast boards, and waits for the owner's eye (17:36 UTC). G1 and G9's legs are in the owner's game since 2026-12-17, about 10:41 ("Yes, both"); the press isn't. On 2026-12-23 (Opus 5.6) G0 was added, the first turn and the way to the top, G5 got Codex's new Snap, ridden again, and G11 was added after G0: why most rides end on a slow board, with a cure being checked here.*
+as a switch since 02:41. The press itself (G2) is built as a switch since 08:34, with the nose rule since 12:26: it starts a turn sooner, and it isn't a Snap or a stall yet. The first build threw the surfer in Crouch and standing tall when a turn down the wave started with it. The second (order 8c) does so only on a few fast boards, and waits for the owner's eye (17:36 UTC). G1 and G9's legs are in the owner's game since 2026-12-17, about 10:41 ("Yes, both"); the press isn't. On 2026-12-23 (Opus 5.6) G0 was added, the first turn and the way to the top, G5 got Codex's new Snap, ridden again, and G11 was added after G0: why most rides end on a slow board, with a cure being checked here. G12, the roundhouse of clip 51, came at 13:22 UTC that day.*
 
 This is a living page. It says what a real surfer does, what the game does today, and what is missing between the two. Update it when a gap is closed,
 when a number is measured again or when the owner decides something new.
@@ -236,6 +236,16 @@ Drawn only, no effect on the ride:
 - **The surfer:** at the end of clip 48 they come round in the foam and go on with it.
 - **The game:** in the rides of a steering surfer, strong foam from the side throws them in 18 of 21 hits. The wave's own roller pushes, the extra froth only brakes.
 - **The test:** first measure which way the foam pushes a board lying across it, then decide.
+
+### G12. The roundhouse with the turn at the breaking top (added 2026-12-23)
+
+The owner's question of 12:24 UTC, about clip 51: "tell me if the game supports this round ouse top of the wave break, that its done in the video". **Not yet.**
+
+- **The surfer:** clip 51 ([the reading](https://github.com/vice7770/surfing-game/blob/claude/video-ref-51/docs/research/new-rider/3.9/video-ref-51-roundhouse-cutback.md)). Out along the wave, then 180° back to the foam in 1.1 s, on edge all the way. Straight up into the breaking top, 180° round there in half a second, and down with the foam. The eyes, the arms and the shoulders go first, then the hips, then the board.
+- **The game** ([`claude/canyon-above`, 144 rides](https://github.com/vice7770/surfing-game/tree/claude/canyon-above/docs/research/stability/roundhouse-2026-12-23); the owner's build and switches, Big, three seas, ten waves, 36 starts): 26 turned back, 15 got the nose 60° past straight toward the foam, 10 turned the stick again at the white water, and 1 came round and rode on. That one took 4.6 s for the turn back and 1.6 s for the turn at the foam.
+- **Where it fails:** six of those ten were down within half a second of the second turn's start. The board lies across the wave, the surfer leans about 40° into the turn back, and the foam comes from the side. R1, L2 or standing tall at the top don't help.
+- **What it needs, in this order:** a steep wave (the face is about 20° here, so the top is some 5 m behind the surfer; in the clip it is right above them), the climb into the top with the nose up (G4), the quick turn there with the tail letting go (G5, G6), and foam that carries the board down (G10). The first is on its way: the owner's order of 12:32 UTC for a straight wave with a bigger reef and a very steep part.
+- **The test:** on three seas the nose goes from 60° one way to 60° the other in under 1.5 s, the board touches the white water in the upper half of the wave and is back at straight within a second. The surfer is still up two seconds later, in one start of three.
 
 ### How far the whole game is from the real surfer
 
