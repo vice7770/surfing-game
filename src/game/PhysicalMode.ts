@@ -1,4 +1,5 @@
 import { pocketLook } from '../scene/water/pocketGlsl';
+import { steepLook } from '../scene/water/steepGlsl';
 import { DRY_SAND_COLOR } from '../scene/water/sandTexture';
 import { Color, Mesh, Vector3, type Material, type Scene } from 'three';
 import { standRiseTime, type StandRefusal } from '../physics/AttachedRider';
@@ -2728,6 +2729,8 @@ export class PhysicalMode {
     this.config = config;
     // `?canyonPocket=on`: the meshes on the crest are built to move with the steep pocket's water (`pocketGlsl.ts`).
     pocketLook.on = config.canyonPocket === 'on';
+    // `?canyonFace=steep`: the same, with the steep face (`steepGlsl.ts`).
+    steepLook.on = config.canyonFace === 'steep';
     // `?trunk=mass` with `?rider=new` (step 3.5h): standing, the drawn trunk is the physics' folded one and the rig
     // adds no fold of its own (`RIG_SWITCHES.trunk`). **Read off the config that is actually in force, not off the
     // address**, because an online room's `overrides` clear `rider` and `trunk` for the physics (`main.ts`): taken

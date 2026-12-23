@@ -14,7 +14,11 @@ const CLIMB = {
   /** Smoothed over this long, s. */
   tau: 0.2,
 } as const;
-/** The wave's height over the still depth under its crest: a wave stands up only where it is high for its water. */
+/**
+ * The wave's height over the still depth: a wave stands up only where it is high for its water. The depth is the least of
+ * the one under its crest and the one it is coming onto (`CLIMB.ahead` m on): the white is held until it is 6 to 10 m over
+ * the reef's edge, so just ahead of it the crest is still over the reef's seaward side while its face stands on the top.
+ */
 const STAND = { from: 0.65, full: 0.9, tau: 0.4 } as const;
 /** The whole wave's own growth: at least this long from none to all of the shape, and out again, s. */
 const GROW = 2.5;
@@ -47,8 +51,13 @@ const ON_CREST_MOST = 18;
 const BORN_TO = 70;
 const WHITE_TO = 48;
 
-/** The follower that carries the shape along with the white: its place against the white's own, and its slow pace. */
-const FOLLOW = { start: 6, pull: 2.2, ease: 2.6, slow: 1.5, fastest: 12, first: 6.5 } as const;
+/**
+ * The follower that carries the shape along with the white: its place against the white's own, and its slow pace, never
+ * under `slowest` (a white that starts in patches, the later ones behind, must not stop it: it would then trail by 8 m).
+ */
+const FOLLOW = { start: 6, pull: 2.2, ease: 2.6, slow: 1.5, fastest: 12, first: 6.5, slowest: 3 } as const;
+/** The own face's length is told by its foot, which jumps from one dip to the next: it grows no faster than `grow` m/s, shrinks no faster than `shrink`, and takes `turn` s to turn. */
+const STRETCH_OUT = { tau: 0.4, grow: 1.5, shrink: 4, turn: 0.3 } as const;
 /** How long a wave whose white is lost goes on, s: it keeps running for `run`, holds for `hold` more, is gone after `gone`. */
 const LOST = { run: 0.5, hold: 0.4, fade: 1.2, gone: 1.8 } as const;
 /** The first steps of a wave's life, s, in which it has no face yet. */
@@ -90,6 +99,8 @@ interface Lane extends SteepLane {
   rise: number;
   stand: number;
   climb: number;
+  /** How fast the own face's length is changing, m/s. */
+  stretch: number;
 }
 
 /** One wave's steep face, followed from its first white. */
@@ -202,7 +213,7 @@ export class SteepFaceTracker {
       wave.seen = time;
       const miss = (wave.lead - wave.front) * way;
       wave.speed = limit(wave.speed + (miss * FOLLOW.pull - (wave.speed - wave.pace) * FOLLOW.ease) * dt, 0, FOLLOW.fastest);
-      wave.pace += ((wave.speed - wave.pace) * dt) / FOLLOW.slow;
+      wave.pace = Math.max(FOLLOW.slowest, wave.pace + ((wave.speed - wave.pace) * dt) / FOLLOW.slow);
       wave.front += way * wave.speed * dt;
     } else if (time - wave.seen < LOST.run) wave.front += way * wave.speed * dt;
     const life = smooth((time - wave.born) / BIRTH) * (1 - smooth((time - wave.seen - LOST.hold) / LOST.fade));
@@ -230,7 +241,7 @@ export class SteepFaceTracker {
     const { way } = wave;
     const x = index * STEEP_LANE_SPACING;
     let lane = wave.lanes.get(index);
-    if (!lane) wave.lanes.set(index, lane = { x, live: false, zc: guess, L: 9, m: 4, top: 0, low: 0, d: 0, g: 0, c: 5.5, half: 0, miss: 0, length: 9, middle: 4, sink: 0, rise: 0, stand: 0, climb: 0 });
+    if (!lane) wave.lanes.set(index, lane = { x, live: false, zc: guess, L: 9, m: 4, top: 0, low: 0, d: 0, g: 0, c: 5.5, half: 0, miss: 0, length: 9, middle: 4, sink: 0, stretch: 0, rise: 0, stand: 0, climb: 0 });
     const fresh = !lane.live;
     const due = fresh ? guess : lane.zc + lane.c * dt;
     const { node } = this;
@@ -265,6 +276,12 @@ export class SteepFaceTracker {
       if (v > low + 0.04 * H) L = s;
     }
     L = limit(1.12 * L, 2.5, 16);
+    // The foot's level is the lowest water on the face as long as it is taken to be: a level from further on would leave a step up again at its end.
+    let foot = low;
+    if (!fresh) {
+      foot = top;
+      for (let s = 0.5; s < lane.L + 0.5; s += 0.5) foot = Math.min(foot, eta(z + s));
+    }
     // The half-way place against the lane's settled levels, between two samples: the steep part of the face tells it far more exactly than the flat top tells the crest.
     const level = fresh ? 0.5 * (low + top) : 0.5 * (lane.low + lane.top);
     let half = z + m;
@@ -273,7 +290,7 @@ export class SteepFaceTracker {
       if (v0 >= level && v1 < level) { half = z + s + (0.25 * (v0 - level)) / (v0 - v1); break; }
     }
     m = limit(half - z, 0.22 * L, 0.72 * L);
-    const depth = sea.stillDepthAt(x, z);
+    const depth = Math.min(sea.stillDepthAt(x, z), sea.stillDepthAt(x, z + CLIMB.ahead));
     const share = (tau: number) => (fresh ? 1 : Math.min(1, dt / tau));
     const climb = (sea.stillDepthAt(x, lane.zc - CLIMB.seaward) - sea.stillDepthAt(x, lane.zc + CLIMB.ahead)) / (CLIMB.seaward + CLIMB.ahead);
     if (fresh) {
@@ -285,8 +302,10 @@ export class SteepFaceTracker {
       lane.top = top;
       lane.low = low;
       lane.sink = 0;
+      lane.stretch = 0;
     } else {
-      lane.length += (L - lane.length) * share(0.4);
+      lane.stretch += (limit((L - lane.length) / STRETCH_OUT.tau, -STRETCH_OUT.shrink, STRETCH_OUT.grow) - lane.stretch) * share(STRETCH_OUT.turn);
+      lane.length += lane.stretch * dt;
       lane.middle += (m - lane.middle) * share(0.4);
       const at = lane.half + lane.c * dt;
       lane.miss += (half - at - lane.miss) * Math.min(1, dt / 0.2);
@@ -294,7 +313,7 @@ export class SteepFaceTracker {
       lane.c = limit(lane.c + 1.8 * lane.miss * dt, 3, 9);
       lane.top += (top - lane.top) * share(0.15);
       // The foot's level moves no faster than 0.6 m/s and takes 0.2 s to turn: a trough can jump from one dip to the next.
-      lane.sink += (limit((low - lane.low) / 0.3, -0.6, 0.6) - lane.sink) * share(0.2);
+      lane.sink += (limit((foot - lane.low) / 0.3, -0.6, 0.6) - lane.sink) * share(0.2);
       lane.low += lane.sink * dt;
     }
     lane.L += (lane.length - lane.L) * share(0.4);

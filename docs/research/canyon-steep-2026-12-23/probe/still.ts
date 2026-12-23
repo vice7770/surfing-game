@@ -27,3 +27,9 @@ for (const [key, P] of path) {
   const f = (j: number, s: number) => { const v = shake(P, j, s); return `${rms(v).toFixed(2)} (${Math.max(...v.map(Math.abs)).toFixed(1)})`; };
   console.log(`wave ${id}, ${a} m ahead at ${q}: ${(P.length / 60).toFixed(1)} s; across ${f(1, 3)}, up ${f(2, 3)}, along ${f(6, 3)}; at every step: across ${f(1, 1)}, up ${f(2, 1)}`);
 }
+// SHOW=wave,a,q: that place's strongest readings, second by second.
+if (process.env.SHOW) {
+  const P = path.get(process.env.SHOW.split(',').join(' '))!, by = new Map<number, number>();
+  for (let i = 6; i < P.length; i += 3) if (P[i][0] - P[i - 6][0] === 6) { const v = (P[i][1] - 2 * P[i - 3][1] + P[i - 6][1]) * 400, t = Math.round(2 * (sea.head.steps[P[i][0]][0])) / 2; if (Math.abs(v) > Math.abs(by.get(t) ?? 0)) by.set(t, v); }
+  console.log([...by].map(([t, v]) => `${t}: ${v.toFixed(1)}`).join('  '));
+}

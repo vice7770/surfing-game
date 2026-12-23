@@ -1,4 +1,5 @@
 import { afterLine, pocketLook, pocketPars, pocketProgramKey } from './water/pocketGlsl';
+import { steepLook, steepPars, steepProgramKey } from './water/steepGlsl';
 import { keepCompiledUniforms } from './water/keptUniforms';
 import {
   BufferAttribute, DataTexture, FloatType, FrontSide, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, MeshStandardMaterial, RGFormat,
@@ -734,6 +735,13 @@ export class RollerFrontMesh {
         shader.vertexShader = afterLine(shader.vertexShader, 'float rfZ0 = rfCrest + rfXi * rfLen;', 'rfPocketShift = pocketShift( vec2( rfX, rfZ0 ) ).x;');
         shader.vertexShader = afterLine(shader.vertexShader, 'vec3 transformed = rfPosition;', 'transformed.z += rfPocketShift;');
       }
+      // The steep face: the same, and up or down with it.
+      if (steepLook.on) {
+        shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n${steepPars}`);
+        shader.vertexShader = afterLine(shader.vertexShader, 'vec3 rfPosition = vec3( 0.0, -1.0e4, 0.0 );', 'vec2 rfSteepBy = vec2( 0.0 );');
+        shader.vertexShader = afterLine(shader.vertexShader, 'vec3 rfWater = waterCubic( vec2( rfX, rfZ0 ) );', 'rfSteepBy = steepMove( vec2( rfX, rfZ0 ), rfWater.x );');
+        shader.vertexShader = afterLine(shader.vertexShader, 'vec3 transformed = rfPosition;', 'transformed.z += rfSteepBy.x;\ntransformed.y += rfSteepBy.y;');
+      }
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>\n${frontFragmentPars(old)}${this.canyonFoam ? canyonFoamPars : ''}`)
         .replace('#include <color_fragment>', `#include <color_fragment>\n${frontColor(old)}${this.canyonFoam ? canyonFrontColor(!old) : ''}`)
@@ -748,7 +756,7 @@ export class RollerFrontMesh {
     };
     // Every uniform its programs were ever handed, so a cached program finds its own (`keptUniforms.ts`).
     keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-roller-front-${foamLookMode.warmth}${this.canyonFoam ? '-canyon-foam' : ''}${hazeLandKey(hazeLandRoute('front', 'rich'))}${this.toeCompiled ? '-toe-old' : ''}${pocketProgramKey()}`;
+    material.customProgramCacheKey = () => `breakline-roller-front-${foamLookMode.warmth}${this.canyonFoam ? '-canyon-foam' : ''}${hazeLandKey(hazeLandRoute('front', 'rich'))}${this.toeCompiled ? '-toe-old' : ''}${pocketProgramKey()}${steepProgramKey()}`;
     onHazeLandChange(() => {
       material.needsUpdate = true;
     });

@@ -10,6 +10,7 @@ import { WaterSurface, type SurfaceSource } from './WaterSurface';
 import { ROLLER_SLOTS, ROLLER_STRIDE } from '../wave/SpillingRoller';
 import { TUBE_CAPACITY, TUBE_STRIDE } from '../wave/tubeTable';
 import { pocketLook } from './water/pocketGlsl';
+import { steepLook } from './water/steepGlsl';
 import type { WaterLook } from './water/waterLook';
 
 /**
@@ -91,6 +92,7 @@ describe('the steep pocket in the water\'s programs', () => {
     for (const [name, program] of Object.entries(off)) {
       expect(`${program.vertex}${program.fragment}`.toLowerCase(), name).not.toContain('pocket');
       expect(program.key, name).not.toContain('pocket');
+      expect(`${program.vertex}${program.fragment}${program.key}`, name).not.toMatch(/steep[A-Z]|vSteep|-steep/);
       if (process.env.PRINT_PROGRAMS) appendFileSync(process.env.PRINT_PROGRAMS, `program ${name} ${createHash('sha256').update(`${program.key}\n${program.vertex}\n${program.fragment}`).digest('hex').slice(0, 16)}\n`);
     }
   });
@@ -134,6 +136,39 @@ describe('the steep pocket in the water\'s programs', () => {
       } finally {
         pocketLook.on = false;
       }
+    }
+  });
+});
+
+describe('the steep face in the water\'s programs', () => {
+  const steep: SurfaceSource = { ...canyon, writeSteep: (into) => into.fill(0) };
+  const withSteep = () => {
+    steepLook.on = true;
+    try { return programs(steep); } finally { steepLook.on = false; }
+  };
+
+  it('is in the Rich water and in what lies on it, and takes no texture more', () => {
+    const off = programs(canyon), on = withSteep();
+    for (const name of Object.keys(on)) expect(samplers(on[name]), name).toBe(samplers(off[name]));
+    for (const name of ['water rich', 'roller front', 'foam clumps', 'curl', 'lip mist']) {
+      expect(on[name].key, name).toBe(`${off[name].key}-steep`);
+      expect(on[name].vertex, name).toContain('uniform vec4 steepLane[');
+    }
+    // The water: the strip's own vertices, the hole in the grids, and its pixels' slope from the strip.
+    expect(on['water rich'].vertex).toContain('transformed = steepDrawn ? steepAt :');
+    expect(on['water rich'].fragment).toContain('steepHole( vWaterWorld.xz ) ) discard;');
+    expect(on['water rich'].fragment.split('vSteepNormal.xz').length).toBe(2);
+    expect(on['roller front'].vertex).toContain('rfSteepBy = steepMove( vec2( rfX, rfZ0 ), rfWater.x );');
+    // The Classic water has no strip: its program is as it was.
+    expect(on['water classic'].vertex).toBe(off['water classic'].vertex);
+    expect(on['water classic'].fragment).toBe(off['water classic'].fragment);
+  });
+
+  it('declares what it uses where it uses it', () => {
+    const ours = /^(rfSteep|steep|vSteep|onSteep)/;
+    for (const [name, program] of Object.entries(withSteep())) {
+      expect(undeclared(program.vertex, ours), `${name} vertex`).toEqual([]);
+      expect(undeclared(program.fragment, ours), `${name} fragment`).toEqual([]);
     }
   });
 });

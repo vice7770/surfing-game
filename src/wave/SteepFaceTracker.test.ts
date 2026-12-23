@@ -63,7 +63,7 @@ describe('the steep face follows the white', () => {
   });
 
   it('keeps the sea\'s own face on a gentle floor, on a low wave and on a wave too weak for its water', () => {
-    for (const [what, options] of [['gentle floor', { climb: 1 / 180 }], ['low wave', { height: 0.55, depth: 0.6 }], ['deep water', { depth: 2.6 }]] as const) {
+    for (const [what, options] of [['gentle floor', { climb: 1 / 180 }], ['low wave', { height: 0.55, depth: 0.6 }], ['deep water', { depth: 2.8 }]] as const) {
       const { tracker, run } = wave(options);
       let most = 0;
       run(6, () => { most = Math.max(most, share(tracker)); });

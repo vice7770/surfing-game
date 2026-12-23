@@ -5,6 +5,8 @@
  * map puts it. The sea's grids leave a hole there. The lanes arrive as two uniform arrays (no texture: the Canyon's water
  * has no unit to spare). Programs built without the face are byte for byte what they were.
  */
+import type { ShaderMaterial } from 'three';
+import { afterLine } from './pocketGlsl';
 import {
   HOLLOW_RADIUS, LANE_HEIGHT_CREST, LANE_HEIGHT_FOOT, LANE_HEIGHT_FROM, SHOULDER, SHOULDER_RADIUS, STEEP_AHEAD, STEEP_BACK, STEEP_HEAD, STEEP_LANES,
   STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_LEAST, STEEP_SLOTS, STEEP_SLOT_FLOATS, TARGET_LENGTH,
@@ -61,7 +63,8 @@ export function stripRow(r: number, L: number): number {
  * `SteepMap` in GLSL. `steepLaneAt` blends a wave's lanes at x into a (crest z, length, half-way, top) and b (foot's level,
  * step forward, share, pace); `steepPlace` is (metres across shore from the crest, share of the height, how far the height
  * is the lane's) for the water u m ahead of it; `steepMove` is what the map does to the water whose own place is xz and
- * height `sea`: how far across shore and how far up it goes.
+ * height `sea`: how far across shore and how far up it goes; `steepCrestMove` how far across shore the crest goes, for what
+ * stands on the crest and hangs over the face (the curl, the spray): moved with the face under it, it would be squashed.
  */
 export const steepPars = /* glsl */ `
 uniform vec4 steepHead[ ${STEEP_SLOTS * 2} ];
@@ -110,6 +113,18 @@ vec2 steepMove( vec2 xz, float sea ) {
     return vec2( at.x - u, at.z * ( b.x + ( a.w - b.x ) * at.y - sea ) );
   }
   return vec2( 0.0 );
+}
+float steepCrestMove( vec2 xz ) {
+  for ( int slot = 0; slot < ${STEEP_SLOTS}; slot ++ ) {
+    vec4 head = steepHead[ 2 * slot ];
+    if ( head.y < 0.5 || xz.y < head.z || xz.y > head.w ) continue;
+    vec4 a, b;
+    if ( ! steepLaneAt( slot, xz.x, a, b ) || b.z <= 0.0 ) continue;
+    float u = xz.y - a.x;
+    if ( u < -${f(STEEP_BACK)} || u > a.y ) continue;
+    return b.y * steepSmooth( 1.0 + min( u, 0.0 ) / ${f(STEEP_BACK)} );
+  }
+  return 0.0;
 }
 `;
 
@@ -219,7 +234,18 @@ if ( onSteep ) {
   shader.fragmentShader = fragment;
 }
 
-/** GLSL: a mesh's vertex at \`point\` (world axes), laid on the water whose place is \`xz\` and height \`sea\`, moved with that water. */
-export function steepVertexMove(point: string, xz: string, sea: string): string {
-  return `{ vec2 steepBy = steepMove( ${xz}, ${sea} ); ${point}.z += steepBy.x; ${point}.y += steepBy.y; }`;
+/**
+ * Sprites that ride on the water (the foam's clumps, the crest's spray): after `line`, which places one at `point`, it is
+ * moved with the water whose place is `xz` and height `sea`; without `sea` it stands on the crest and goes with that.
+ * Wraps what the material's program already goes through, and leaves both as they were without the steep face.
+ */
+export function moveSteepSprites(material: ShaderMaterial, { line, point, xz, sea }: { line: string; point: string; xz: string; sea?: string }): void {
+  const before = material.onBeforeCompile.bind(material), key = material.customProgramCacheKey.bind(material);
+  material.onBeforeCompile = (shader, renderer) => {
+    before(shader, renderer);
+    if (!steepLook.on) return;
+    const move = sea ? `  { vec2 steepBy = steepMove( ${xz}, ${sea} ); ${point}.z += steepBy.x; ${point}.y += steepBy.y; }` : `  ${point}.z += steepCrestMove( ${xz} );`;
+    shader.vertexShader = afterLine(shader.vertexShader, line, move).replace('void main() {', () => `${steepPars}\nvoid main() {`);
+  };
+  material.customProgramCacheKey = () => `${key()}${steepProgramKey()}`;
 }
