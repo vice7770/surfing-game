@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T20:25:44+01:00',
+  updated: '2026-12-23T20:36:44+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -23,6 +23,16 @@ window.LINEUP = {
         { does: 'Builds the straight waves and the reef', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Builds the very steep part', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
+    { id: 'new-clip', area: 'Movement', state: 'now', agents: 3, title: 'Your newest video: how much of it can we rebuild?',
+      what: 'The video you sent at 20:33, mapped to four things: the game\u2019s moves, the foam engine, the board\u2019s splash and groove, and the surfer\u2019s own movement.',
+      now: 'Three agents are reading it picture by picture, each on their own: two take the surfer, one takes the wave, the foam and what the board does to the water.',
+      next: 'You get a table in the chat: what is in the video, what the game does today, what is being built, and an honest grade for each part.',
+      crew: [
+        { does: 'Reads the surfer\u2019s movements', model: 'Sonnet 5.6', effort: 'default' },
+        { does: 'Reads the surfer\u2019s movements again, alone', model: 'Sonnet 5.6', effort: 'default' },
+        { does: 'Reads the wave, the foam and the splash', model: 'Sonnet 5.6', effort: 'default' },
+      ] },
+
     { id: 'human-movement', area: 'Movement', state: 'now', agents: 1, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
       now: 'In your game: paddling, getting up, riding, turning, pumping, the cutback and the Snap, with a row in Settings > Gameplay (\u201cMove like a real surfer\u201d). In work: the low turn that runs into the turn at the top, as in your newest video.',
@@ -40,7 +50,7 @@ window.LINEUP = {
 
     { id: 'water-look', area: 'Waves', state: 'now', agents: 1, title: 'Can our water look like the big-wave videos?',
       what: 'A trial with our own calculated water: a dark foot and a glowing top of the wave, a low warm sun, finer glitter, spray, and a low camera close behind.',
-      now: 'The first film is made and the wave looks right: small glints, a soft green top and a splash that catches the light. Two faults are being cured before you get it: rays in the sunlight behind the wave, and a pale green corner beside the white water.',
+      now: 'The first film is made and the wave looks right. Two faults are being cured before you get it: rays in the sunlight behind the wave, and a pale green corner beside the white water. Measured tonight, the new light costs 2.5 ms more a picture and may cost 2. On a screen like yours it is 9 ms more. That is too much, so it is being made cheaper first.',
       next: 'The film of six seconds, today beside new, with what it costs in speed. It goes into your game only when you say so.',
       crew: [
         { does: 'Builds the new light', model: 'Opus 5.6', effort: 'xhigh' },
@@ -52,10 +62,6 @@ window.LINEUP = {
       crew: [
         { does: 'Builds the groove behind the board', model: 'Opus 5.6', effort: 'high' },
       ] },
-    { id: 'new-clip', area: 'Movement', state: 'done', agents: 0, title: 'Your newest surf video is read',
-      what: 'One surfer close up: three take-offs, four low turns into a turn at the top, two cutbacks, three tubes, one jump, and lying down again at the end.',
-      result: 'Two readers went through it picture by picture and agree on every movement. It is now the measure for our surfer: first getting up, then lying down again, then the low turn into the turn at the top.' },
-
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
       now: 'The new foam cost about three times too much of the graphics card, most of it for moving the pieces. The first three savings are in. In a first rough test, moving them takes about a third less close to the wave. More savings are being built.',
