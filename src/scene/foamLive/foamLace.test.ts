@@ -36,6 +36,9 @@ describe('the live foam\'s lace on the water', () => {
     const laced = program(water);
     expect(laced.key).not.toBe(before.key);
     expect(laced.text.match(/foamLaceCover\(/g)).toHaveLength(2);
+    // Foam is no mirror.
+    expect(before.text).toContain('material.dfg = waterSkyDfg;');
+    expect(laced.text).toMatch(/material\.dfg = waterSkyDfg \* \( 1\.0 - 1\.0000 \* waterGlitterCover \);/);
     // The net it takes the place of is not read any more, no texture comes in, and the green white is gone but for its uniform.
     expect(laced.text).not.toMatch(/waterLace = mix/);
     expect(samplers(laced.text)).toEqual(samplers(before.text));

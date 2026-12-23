@@ -53,7 +53,7 @@ import { ShorelineFill, WetSandMemory } from './water/shoreline';
 import { canyonChurnTexture, withCanyonFoam } from './water/canyonFoam';
 import { foamPatternPars, foamTileTexture } from './foamPattern';
 import { withThinFoam } from './water/thinFoam';
-import { withFoamLace } from './foamLive/foamLace';
+import { withFoamLace, withMatteLace } from './foamLive/foamLace';
 import { withSeeThrough } from './water/seeThrough';
 import { DEFAULT_WATER_CHOP, chopFieldUniforms, waterChopMomentPars, waterChopNormal, waterChopPars } from './waterChop';
 import { glitterProgramKey, glitterUniforms, onGlitterChange, richGlitterLights, waterGlitterPars } from './water/glitter';
@@ -581,6 +581,7 @@ export class WaterSurface {
         // The horizon plan: the haze toward the horizon, and the sky mirrored from the slopes' spread.
         if (this.poolPatch) withPoolShade(shader);
         withRichHorizon(shader);
+        if (this.laced && this.canyonFoam) shader.fragmentShader = withMatteLace(shader.fragmentShader);
         // `?tubeLook=merge` (ruling 10): no navy dashes where ripples tip the shading normal past the eye.
         shader.fragmentShader = this.withBeachShoreline(withNormalGuard(shader.fragmentShader));
         // `?seeThrough=on` (round G6): the rider's layer mixed into the body colour, before the plume and the foam.

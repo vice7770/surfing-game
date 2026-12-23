@@ -78,21 +78,24 @@ export const PIECES_LOOK = {
    * light goes up and down by about all of its mean, so a quarter of that is what reads as grain and not as gravel (P).
    */
   own: 0.25,
-  /** Loose foam that takes the light down by e: toward the sun, up to the sky, m (LAWS: 10 to 15 cm). */
-  holds: [0.2, 0.2] as const,
+  /** Loose foam that takes the light down by e: toward the sun, out to the sky, m (LAWS: 10 to 15 cm; more here, or the front is darker than the flat foam before it: P). */
+  holds: [0.26, 0.28] as const,
   /** Where foam toward the sun is looked for, m along its way (P). */
   sunward: [0.1, 0.3, 0.6] as const,
-  /** Between lumps it is dark: a point so many m under the foam round it, `reach` m away, gets less by e; of the sun and of the sky (P). */
-  between: { reach: 0.35, sun: 0.17, sky: 0.09 },
+  /**
+   * Between lumps it is dark and on top of them light: where the foam stands so many m lower than round it, `reach` m away, it gets
+   * less by e, of the sun and of the sky, and as much more where it stands higher, but no more than `tops` (P).
+   */
+  between: { reach: 0.3, sun: 0.022, sky: 0.012, tops: 1.3 },
   /** What the deepest foam still gets from the foam round it: of the sun's light, of the sky's (P). */
-  least: [0.16, 0.3] as const,
+  least: [0.05, 0.12] as const,
   /** How round the pile's slope is lit: 0 as a wall, 1 from all sides alike (P). */
   wrap: 0.6,
-  /** The shaded and the lit side, share of the light on open foam: in the owner's clip 51, under a grey sky, the deepest shade is 0.32, 0.5 and 0.75 of the lit foam. In the sun it is less blue (P). */
-  shade: [0.34, 0.45, 0.58] as const,
+  /** The shaded and the lit side, share of the light on open foam: in the owner's clip 51, under a grey sky, the deepest shade is 0.32, 0.5 and 0.75 of the lit foam. */
+  shade: [0.3, 0.48, 0.74] as const,
   lit: [1.24, 1.24, 1.21] as const,
   /** Foam lying this close over the water, m, takes its colour, and is this much of its own light at the water itself (P). */
-  water: { over: 0.16, tint: [0.66, 0.84, 0.88] },
+  water: { over: 0.1, tint: [0.74, 0.88, 0.95] },
   /** Where less loose foam than this lies on the water, m, pieces are torn, and with next to none they are lace (P). */
   thin: 0.13,
   /** The cover at which a pixel begins to be foam and is foam whole: a torn rim is soft, or the cut rounds it (P). */
@@ -230,18 +233,22 @@ if ( fpPlace.w >= 0.0 && fpAway > ${f(L.near[0])} ) {
     vec3 world = fpPlace.xyz - vec3( 0.0, sinks, 0.0 ) + ( vec4( off, 0.0, 0.0 ) * viewMatrix ).xyz;
     // The pile's light where this corner is: how it slopes there, and the foam over it and toward the sun.
     vec2 at = world.xz;
-    float up = max( 0.0, world.y - waterHeightAt( at ) );
+    float sea = waterHeightAt( at );
+    float up = max( 0.0, world.y - sea );
     vFpDry = smoothstep( 0.0, ${f(L.water.over)}, up );
     vec2 reach = vec2( ${f(L.between.reach)}, 0.0 );
     vec4 round_ = vec4( fpTop( at - reach ), fpTop( at + reach ), fpTop( at - reach.yx ), fpTop( at + reach.yx ) );
     vec3 slope = normalize( vec3( round_.x - round_.y, ${f(+(2 * L.between.reach).toFixed(3))}, round_.z - round_.w ) );
-    float sunk = max( 0.0, 0.25 * dot( round_, vec4( 1.0 ) ) - world.y );
+    // Lower than the foam round it, or higher: the foam's own top here, not the piece, or its depth would count twice.
+    float hollow = 0.25 * dot( round_, vec4( 1.0 ) ) - sea - dot( foamPileAt( at ), vec4( 1.0 ) );
     float sunless = 0.0;
     ${L.sunward.map((far) => `{ vec3 there = world + ${f(far)} * waterSunDirection; sunless += ${f(1 / L.sunward.length)} * fpOver( there.xz, max( 0.0, there.y - waterHeightAt( there.xz ) ) ); }`).join(' ')}
-    float skyless = fpOver( at, up );
+    // The nearest way out: on the front that is forward, not up.
+    float skyless = fpOver( at, up ) * slope.y;
     float faces = ( dot( slope, waterSunDirection ) + ${f(L.wrap)} ) / ( max( 0.2, waterSunDirection.y ) + ${f(L.wrap)} );
     faces = 0.5 * ( faces + sqrt( faces * faces + 0.04 ) ); // to nothing without a corner
-    vFpLight = vec3( min( 1.25, faces ) * mix( ${f(L.least[0])}, 1.0, exp( ${f(-1 / L.holds[0])} * sunless - ${f(1 / L.between.sun)} * sunk ) ), ( 0.65 + 0.35 * slope.y ) * mix( ${f(L.least[1])}, 1.0, exp( ${f(-1 / L.holds[1])} * skyless - ${f(1 / L.between.sky)} * sunk ) ), mvPosition.z );
+    vec2 stands = min( vec2( ${f(L.between.tops)} ), exp( - hollow * vec2( ${f(1 / L.between.sun)}, ${f(1 / L.between.sky)} ) ) );
+    vFpLight = vec3( min( 1.25, faces ) * mix( ${f(L.least[0])}, 1.0, exp( ${f(-1 / L.holds[0])} * sunless ) * stands.x ), ( 0.65 + 0.35 * slope.y ) * mix( ${f(L.least[1])}, 1.0, exp( ${f(-1 / L.holds[1])} * skyless ) * stands.y ), mvPosition.z );
     // The sun and the sky as the piece sees them, lying as it lies.
     mat3 lies = mat3( flip * along.x, - along.y, 0.0, flip * along.y, along.x, 0.0, 0.0, 0.0, 1.0 );
     vec3 sun = lies * ( viewMatrix * vec4( waterSunDirection, 0.0 ) ).xyz;

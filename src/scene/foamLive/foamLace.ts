@@ -37,8 +37,18 @@ export const FOAM_LACE = {
   /** From which foam and to which its white is the pieces' own, and how much more light that sends back than the lit surface (P). */
   fresh: [0.25, 0.9] as const,
   gain: 1.5,
+  /** Foam is no mirror: so much of the sky in the water under it is gone. Low over the water it was blue white with it, brighter than the foam that stands (P). */
+  matte: 1,
   /** Of `thinFoam`'s thin layer, what is left on an old thread: its 0.18 is a mean over foam with its holes, and here the holes are cut (P). */
-  film: 0.5,
+  film: 0.75,
+  /**
+   * Toward its rim a thread is thinner: over so much of the net's height, and of the grain's in a pore, about 3 cm, it is let through to
+   * the first share and darker to the second (P). The cut itself stays sharp.
+   */
+  thins: [0.1, 0.12] as const,
+  rims: [0.7, 0.86] as const,
+  /** In a hole one sees the water's own blue, and only so much of the bubbles under it (P). */
+  bubbles: 0.3,
   /** The white's colour at a luminance of one: what makes the lit flat foam the colour of the lit pieces, measured in the Canyon's midday. */
   white: [0.95, 1.014, 1.008] as const,
 } as const;
@@ -53,10 +63,10 @@ const PARS = /* glsl */ `
 vec2 foamLaceAt( vec2 p ) {
   return p + ${f(FOAM_LACE.sizes)} * sin( mat2( 1.7, -1.6, 1.3, 2.1 ) * p + 0.9 * sin( mat2( -0.7, 1.1, 0.9, 0.6 ) * p ) );
 }
-// The live foam's lace: the share \`foam\` of the water, cut from the net's walls.
-float foamLaceCover( vec2 p, vec2 flow, float foam, float air, vec3 froth, vec2 footprint ) {
+// The live foam's lace: the share \`foam\` of the water, cut from the net's walls; and how thick it is there, 0 at a rim, 1 inside.
+vec2 foamLaceCover( vec2 p, vec2 flow, float foam, float air, vec3 froth, vec2 footprint ) {
   float share = clamp( foam, 0.0, 1.0 ) * mix( ${f(FOAM_LACE.closed)}, 1.0, smoothstep( ${f(FOAM_LACE.airs[0])}, ${f(FOAM_LACE.airs[1])}, air ) );
-  if ( share <= 0.004 ) return 0.0;
+  if ( share <= 0.004 ) return vec2( 0.0, 1.0 );
   const vec2 cell = FOAM_CELL * vec2( ${FOAM_LACE.cell.map(f).join(', ')} );
   // Not the longest side of the pixel's own patch of water, or everything low over the water would be a haze.
   float metres = mix( min( footprint.x, footprint.y ), max( footprint.x, footprint.y ), 0.35 );
@@ -86,10 +96,13 @@ float foamLaceCover( vec2 p, vec2 flow, float foam, float air, vec3 froth, vec2 
   float off = pores - 0.5;
   float low = 0.545 + 0.47 * off + 0.5 * off * off * off - 0.35 * smoothstep( 0.12, 0.0, pores );
   float soft = max( ${f(FOAM_LACE.pore[0])}, min( 0.5, ${f(FOAM_LACE.pore[1])} * fwidth( froth.y ) ) );
-  return smoothstep( 0.004, 0.02, all ) * net * mix( 1.0 - pores, smoothstep( low - soft, low + soft, froth.y ), froth.z );
+  float cover = smoothstep( 0.004, 0.02, all ) * net * mix( 1.0 - pores, smoothstep( low - soft, low + soft, froth.y ), froth.z );
+  float thick = min( smoothstep( 0.0, ${f(FOAM_LACE.thins[0])}, at - wall ), mix( 1.0, smoothstep( 0.0, ${f(FOAM_LACE.thins[1])}, froth.y - low ), froth.z ) );
+  return vec2( cover, mix( thick, 1.0, smoothstep( 0.03, 0.12, pixel ) ) );
 }
 `;
 
+const MIRROR = 'material.dfg = waterSkyDfg;';
 const OLD_NET = /float waterLace = mix\( vWaterFoam, water\w*FoamCover\( .*\), waterFoamPattern \);/;
 const DRAWN = /(?:\/\/ \?thinFoam=on .*\n[\s\S]*?)?diffuseColor\.rgb = mix\( waterUnder, .*, waterCover \);/;
 
@@ -100,11 +113,19 @@ export function withFoamLace(fragment: string): string {
   const band = fragment.includes('float waterBandShare') ? '  waterRollerCover = 0.0;\n  waterBandShare = 0.0;\n' : '';
   return fragment
     .replace(OLD_NET, 'float waterLace = vWaterFoam;')
-    .replace(DRAWN, (drawn) => `waterCover = foamLaceCover( vWaterWorld.xz, vWaterFlow, vWaterFoam, vWaterAir, froth, waterFootprint );
+    .replace(DRAWN, (drawn) => `vec2 laced = foamLaceCover( vWaterWorld.xz, vWaterFlow, vWaterFoam, vWaterAir, froth, waterFootprint );
+  waterCover = laced.x * mix( ${f(FOAM_LACE.rims[0])}, 1.0, laced.y );
+  waterUnder = mix( waterUnder, waterBody * waterBodyGain, ${f(1 - FOAM_LACE.bubbles)} * smoothstep( 0.2, 0.7, vWaterFoam ) );
   float laceFresh = max( smoothstep( ${f(FOAM_LACE.airs[0])}, ${f(FOAM_LACE.airs[1])}, vWaterAir ), smoothstep( ${f(FOAM_LACE.fresh[0])}, ${f(FOAM_LACE.fresh[1])}, vWaterFoam ) );
-  waterCrease = mix( 1.0, waterCrease, ${f(FOAM_LACE.folds)} ) * mix( 1.0, ${f(FOAM_LACE.gain)}, laceFresh );
+  waterCrease = mix( 1.0, waterCrease, ${f(FOAM_LACE.folds)} ) * mix( 1.0, ${f(FOAM_LACE.gain)}, laceFresh ) * mix( ${f(FOAM_LACE.rims[1])}, 1.0, laced.y );
 ${band}  ${drawn.replace(/(float waterThinShare = [^;]*;)/, `$1\n  waterThinShare *= ${f(FOAM_LACE.film)} * ( 1.0 - laceFresh );`)}`)
     .replace(/\bwaterFoamColor\b/g, 'waterFoamWhite')
     .replace('uniform vec3 waterFoamWhite;', WHITE)
     .replace('void main() {', `${PARS}\nvoid main() {`);
+}
+
+/** The same fragment once the horizon's mirror of the sky is in it (`skyReflection.ts`): the lace mirrors next to nothing. */
+export function withMatteLace(fragment: string): string {
+  if (fragment.split(MIRROR).length !== 2) throw new Error(`Foam lace: expected once: ${MIRROR}`);
+  return fragment.replace(MIRROR, `material.dfg = waterSkyDfg * ( 1.0 - ${f(FOAM_LACE.matte)} * waterGlitterCover );`);
 }
