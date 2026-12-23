@@ -49,7 +49,19 @@ try {
           ctx.fillStyle = 'rgba(5,24,34,0.72)'; ctx.fillRect(16, top + 14, ctx.measureText(text).width + 32, 42);
           ctx.fillStyle = 'white'; ctx.fillText(text, 32, top + 44);
         }
-      } else { ctx.drawImage(bitmap, 0, 0, W, H); bitmap.close(); }
+      } else {
+        ctx.drawImage(bitmap, 0, 0, W, H); bitmap.close();
+        // A second view of the same moment in a corner: part.inset = { frames, crop: [x, y, w, h], at: [x, y, w, h], name }.
+        if (part.inset) {
+          const other = await fetch(`${part.receiver ?? receiver}/frame/${part.inset.frames}.${String(k).padStart(3, '0')}.jpg`);
+          if (other.ok) {
+            const second = await createImageBitmap(await other.blob()), [cx, cy, cw, ch] = part.inset.crop as number[], [ax, ay, aw, ah] = part.inset.at as number[];
+            ctx.fillStyle = 'white'; ctx.fillRect(ax - 3, ay - 3, aw + 6, ah + 6); ctx.drawImage(second, cx, cy, cw, ch, ax, ay, aw, ah); second.close();
+            ctx.font = '600 16px system-ui'; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(5,24,34,0.72)'; ctx.fillRect(ax + 8, ay + 8, ctx.measureText(part.inset.name).width + 20, 26);
+            ctx.fillStyle = 'white'; ctx.fillText(part.inset.name, ax + 18, ay + 26);
+          } else await post('/log', `missing ${part.inset.frames} ${k}`);
+        }
+      }
       const at = (k - part.from) / FPS;
       const line = (part.captions as Any[]).filter((c) => at >= c.from).pop();
       if (line) caption(line.lines, line.small);
