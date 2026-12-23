@@ -1,7 +1,9 @@
 import { Quaternion, Vector3 } from 'three';
 import { ARM_ALARM, ARM_SPREAD } from '../../physics/AttachedRider';
+import { levelHeading } from './boardFrame';
 import { ARM_REST_OFFSET } from './posturePoints';
 import { POINT, type RiderVisualState } from './riderVisualState';
+import { RIG_SWITCHES } from './stanceBlend';
 
 /**
  * A linear second-order follower: the value is pulled toward the input at the
@@ -189,15 +191,18 @@ export class CauseFilter {
     const p = state.points;
     const { nose, left, offset, trunk, followed } = this;
     // The board's levelled frame: its nose on the level, the left across, the world's up.
-    nose.set(0, 0, 1).applyQuaternion(state.boardQuaternion).setY(0);
-    if (nose.lengthSq() < 1e-8) nose.set(0, 0, 1);
-    nose.normalize();
+    const clips = RIG_SWITCHES.bodyMoves === 'clips';
+    levelHeading(state.boardQuaternion, clips, nose);
     left.crossVectors(WORLD_UP, nose).normalize();
     offset.subVectors(p[POINT.pelvis], state.boardPosition);
     const place = [offset.dot(left), offset.y, offset.dot(nose)];
     trunk.subVectors(p[POINT.torso], p[POINT.pelvis]);
     const up = Math.max(1e-6, trunk.y);
-    const lean = [Math.atan2(trunk.dot(left), up), Math.atan2(trunk.dot(nose), up)];
+    // `?bodyMoves=clips`: as one swing from upright in its two parts, which stays small steps where the body stands out from a
+    // standing board; each part's own angle jumps there, its `up` near none.
+    const level = Math.hypot(trunk.dot(left), trunk.dot(nose));
+    const swing = level > 1e-9 ? Math.atan2(level, trunk.y) / level : 0;
+    const lean = clips ? [swing * trunk.dot(left), swing * trunk.dot(nose)] : [Math.atan2(trunk.dot(left), up), Math.atan2(trunk.dot(nose), up)];
     const standing = state.phase === 'standing';
     const switched = state.phase !== this.phase;
     this.phase = state.phase;
@@ -223,7 +228,11 @@ export class CauseFilter {
     const length = trunk.length();
     if (length > 1e-6) {
       trunk.divideScalar(length);
-      this.scratch.copy(WORLD_UP).addScaledVector(left, Math.tan(roll)).addScaledVector(nose, Math.tan(pitch)).normalize();
+      if (clips) {
+        const over = Math.hypot(roll, pitch);
+        const s = over > 1e-9 ? Math.sin(over) / over : 1;
+        this.scratch.copy(WORLD_UP).multiplyScalar(Math.cos(over)).addScaledVector(left, s * roll).addScaledVector(nose, s * pitch).normalize();
+      } else this.scratch.copy(WORLD_UP).addScaledVector(left, Math.tan(roll)).addScaledVector(nose, Math.tan(pitch)).normalize();
       this.turn.setFromUnitVectors(trunk, this.scratch);
       // Partly filtered, the turn and the pelvis's move are taken by `share`.
       if (share < 1) this.turn.slerp(new Quaternion(), 1 - share);

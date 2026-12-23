@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BodyMoves, MOVEMENTS, POSES, DEEP, channelsOf, type BodyPose, type HeldInput } from './bodyMoves';
+import { BodyMoves, MOVEMENTS, POSES, DEEP, ROUND, TOP, channelsOf, type BodyPose, type HeldInput } from './bodyMoves';
 
 type Hold = (t: number) => Partial<HeldInput>;
 interface Frame { t: number; all: number[]; pose: BodyPose }
@@ -156,11 +156,53 @@ describe('nothing waits, nothing jumps, nothing is random', () => {
       for (const [n, value] of frames[i].all.entries()) {
         const speed = (value - frames[i - 1].all[n]) / h;
         const before = (frames[i - 1].all[n] - frames[i - 2].all[n]) / h;
-        const scale = [1, 1, 35, 1, 1, 1, 1, 100, 1, 1, 100, 45, 40, 70, 1, 1, 1, 25, 25, 1, 1, 1, 25, 25, 40, 40, 40, 40, 40, 40][n];
+        const scale = [1, 1, 35, 1, 1, 1, 1, 100, 1, 1, 100, 45, 40, 70, 1, 1, 1, 25, 25, 1, 1, 1, 25, 25, 40, 40, 40, 40, 40, 40, 60, 60, 60][n];
         expect(Math.abs(speed) * scale, `${n} at ${frames[i].t}`).toBeLessThan(1100);
         // A frame at 120 a second changes no part's speed by more than the clips' quickest arm does (90 deg in 0.24 s).
         expect(Math.abs(speed - before) * scale, `${n} at ${frames[i].t}`).toBeLessThan(170);
       }
     }
+  });
+});
+
+describe('the turn off the top, the board standing on its tail', () => {
+  const turning = (stick: number, compress = 1, steep = 1) => last(play(() => ({ stick, compress, steep }), 1));
+  const shapeOf = (pose: BodyPose) => channelsOf(pose).slice(0, 11);
+  it('changes nothing on a flat board, and nothing without a turn', () => {
+    for (const stick of [-1, 1]) expect(channelsOf(turning(stick, 1, 0))).toEqual(channelsOf(last(play(() => ({ stick, compress: 1 }), 1))));
+    expect(channelsOf(turning(0))).toEqual(channelsOf(POSES.compress));
+  });
+  it('is the clip\'s own shape on a standing board, each side its own, also standing tall', () => {
+    for (const compress of [0, 1]) {
+      shapeOf(turning(-1, compress)).forEach((v, i) => expect(v).toBeCloseTo(shapeOf(TOP.toes)[i], 6));
+      shapeOf(turning(1, compress)).forEach((v, i) => expect(v).toBeCloseTo(shapeOf(TOP.heels)[i], 6));
+    }
+  });
+  it('turns the shoulders first, the front arm thrown up over the head and then down to the drop, the rear arm up behind', () => {
+    const frames = play((t) => ({ compress: 1, steep: 1, stick: t >= 0.5 ? -1 : 0 }), 2);
+    // In the clip the shoulders turn 110 degrees in 0.28 s.
+    const chest = (share: number) => reached(frames, (p) => p.chest, share) - 0.5;
+    expect(chest(0.9) - chest(0.1)).toBeLessThan(0.32);
+    expect(chest(0.5)).toBeLessThan(0.28);
+    const high = frames.reduce((a, b) => (b.pose.front.nose > a.pose.front.nose ? b : a));
+    expect(high.pose.front.nose).toBeGreaterThan(80);
+    expect(high.t - 0.5).toBeLessThan(0.35);
+    expect(last(frames).front.nose).toBeCloseTo(TOP.toes.front.nose, 3);
+    expect(last(frames).rear.toes).toBeCloseTo(TOP.toes.rear.toes, 3);
+  });
+  it('comes round low as the board lies down, then into the plain turn, without a jump', () => {
+    for (const stick of [-1, 1]) {
+      const frames = play((t) => ({ compress: 1, steep: Math.max(0, Math.min(1, (1.5 - t) / 0.3)), stick: t >= 0.5 ? stick : 0 }), 3.5);
+      const round = frames.find((f) => f.t >= 1.55)!.pose;
+      shapeOf(round).forEach((v, i) => expect(Math.abs(v - shapeOf(stick < 0 ? ROUND.toes : ROUND.heels)[i])).toBeLessThan(12));
+      expect(shapeOf(last(frames))).toEqual(shapeOf(turning(stick, 1, 0)));
+      // A degree channel no quicker than the clip's own arms (1100 a second, as below).
+      for (let n = 1; n < frames.length; n += 1) for (const i of [0, 1, 3, 4, 5, 6, 8, 9]) expect(Math.abs(frames[n].all[i] - frames[n - 1].all[i]), `${stick} ${i} at ${frames[n].t}`).toBeLessThan(1100 / 120);
+    }
+  });
+  it('is over with the next turn: the other way is a plain one, and no part jumps', () => {
+    const frames = play((t) => ({ compress: 1, steep: Math.max(0, Math.min(1, (1.2 - t) / 0.3)), stick: t < 0.5 ? 0 : t < 1.3 ? -1 : 1 }), 2.2);
+    shapeOf(last(frames)).forEach((v, i) => expect(v).toBeCloseTo(shapeOf(turning(1, 1, 0))[i], 3));
+    for (let n = 1; n < frames.length; n += 1) for (const i of [0, 1, 3, 4]) expect(Math.abs(frames[n].all[i] - frames[n - 1].all[i])).toBeLessThan(1100 / 120);
   });
 });
