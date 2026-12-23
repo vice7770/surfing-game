@@ -1,0 +1,8 @@
+{
+  "name": "heavy",
+  "source": "docs/research/foam-engine/slice: tank.c, outline.c",
+  "columns": 72, "around": 56, "frames": 90, "rate": 30,
+  "wide": 6, "reach": 3.4, "rise": 1.0375, "pace": 5.88, "runPerFrame": 0.1960,
+  "play": "loop", "power": 6165, "strength": 0.179, "still": 1.64, "bore": 1.037,
+  "texels": "x: column + around * columns; y: frame. RGBA16F where the column comes up out of its wake, ahead (0 the crest, 1 the toe), above the face in rises, thin; then RGBA8 normal, open"
+}
