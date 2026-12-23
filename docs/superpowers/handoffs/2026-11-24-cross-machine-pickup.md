@@ -12,6 +12,8 @@
   - **The steep-wave test's answer** (15:13 UTC, `claude/vertical-turn` d454388c8): the board can stand up and come round, today's surfer can't; with the wall known 0.3 s ahead it stands in 186 of 2,160 rides. That change is being tried on
     the Canyon (`claude/sees-wave`, order 14).
   - **The Canyon's white follows a line on the map** and no longer a clock (`claude/canyon-straight` 70490e9ce, 15:27 UTC): it runs 0 to 10 m over the reef's edge on the first two seas.
+  - **The Canyon's foam starts too late behind the breaking point** compared with the owner's video (`claude/foam-births` 4007a26c4, `WALL.md`): no foam until the lip lands, about 4 m. Proposed: feed the front with what the wave loses
+    beyond the lip's share while the lip falls. The physics advisor rules on it; nothing is built.
   - **Cutback, pump and Snap** are drawn and checked; the film is with the owner (15:18 UTC), whose word decides whether they go into the game.
   - **A new order at 15:02 UTC:** paddling and lying down, more real and with the riding's physics (handoff item 39); `claude/lying-body` for the body, `claude/human-moves` for the drawing.
   - **The cutback, the pump and the Snap are drawn like the clips** (`claude/human-moves` 92032aa6c, sheets accepted 15:06 UTC); a film for the owner comes before they go in. The board stays flat in the Snap: that is the ride's.

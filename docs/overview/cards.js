@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T16:22:00+01:00',
+  updated: '2026-12-23T16:31:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -18,7 +18,7 @@ window.LINEUP = {
       ] },
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 2, title: 'Canyon: straight waves, a very steep part, then a tube',
       what: 'Waves straight and parallel to the beach. Then a bigger reef with a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'The straight waves and the 135 m reef now also run on the graphics card. The very steep part is designed: beside the foam its top stands at about 75°, close to your video, but the waves are smaller (1.3 to 1.9 m). It is being built now.',
+      now: 'The straight waves and the 135 m reef run in the game\u2019s own water. The white now runs along the reef\u2019s edge in every wave of the first two seas. The very steep part is being built: beside the foam its top stands at about 75\u00b0, close to your video, but the waves are smaller (1.3 to 1.9 m).',
       next: 'A film from above in the game itself. Then a film of the steep part, then the tube. Your game stays as it is until you say yes.',
       crew: [
         { does: 'Builds the straight waves and the reef', model: 'Opus 5.6', effort: 'xhigh' },
@@ -42,16 +42,16 @@ window.LINEUP = {
 
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 3, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'The engine now makes the right amount of foam: 83 to 92 % of the energy a breaking wave loses, before it was a quarter to a third. Lumps, a torn lower edge, spray and better light on the pieces are being made.',
+      now: 'The engine makes the right amount of foam now, and it leaves a net on the water with blue holes. Compared with your video it starts about 4 m too late behind the breaking point. The cure is known and is being checked. Rounder lumps, spray and drops are being made.',
       next: 'A film of one Canyon wave with the new foam beside today\u2019s foam. There you choose between a thin and a thicker one.',
       crew: [
-        { does: 'Checks the foam against the wave in your video', model: 'Opus 5.6', effort: 'high' },
+        { does: 'Checks how early the foam may start', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws 100,000 pieces as one white mass', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'slower-legs', area: 'Movement', state: 'now', agents: 1, title: 'Slower legs in turns',
       what: 'The legs move at half pace while the stick is out, so changing stance in a turn tips the surfer less.',
-      now: 'The gentler version works: the legs are slow only while coming up. It passed on the three old seas and on a new one. The last kinds of rides wait until the Mac has room.',
+      now: 'The gentler version works: the legs are slow only while coming up. It passed on the three old seas and on a new one. The last kinds of rides are running now.',
       result: 'Falls within 5 seconds: 251 of 630 turns, against 280 today. On the new sea 133 of 252, against 158. The board turns and rides as fast as before.',
       crew: [
         { does: 'Tests the gentler legs', model: 'Opus 5.6', effort: 'xhigh' },
