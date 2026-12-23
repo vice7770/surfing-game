@@ -556,6 +556,16 @@ const sheet = {
       return out;
     });
   },
+  /** How far below the crest the foam's lower edge is, m: nine tenths of it, and all but a hundredth, lie above. */
+  lowest(): Record<string, string>[] {
+    return lanes.map((lane) => {
+      const { place, move } = lane.read(), all: [number, number][] = [], top = bilinear(lane.wave, lane.wave.crest);
+      for (let n = 0; n < place.length; n += 4) if (place[n + 3] >= 0 && place[n + 2] > lane.wave.crest && Math.abs(place[n]) < 4) all.push([top - bilinear(lane.wave, place[n + 2]), (move[n + 3] % 1) ** 3]);
+      all.sort((a, b) => a[0] - b[0]);
+      const whole = all.reduce((sum, [, v]) => sum + v, 0), at = (share: number) => { let sum = 0; for (const [down, v] of all) { sum += v; if (sum >= share * whole) return down.toFixed(2); } return '-'; };
+      return { most: at(0.9), all: at(0.99) };
+    });
+  },
   /** How thick the foam lies square to the face, cm, a tenth of the length after the other down the face, beside the law's (START.md, 4); the share of it that lies beyond the length and behind the crest, and the steepest face, degrees. */
   face(ticks = 6): Record<string, string>[] {
     const all = lanes.map(() => new Array(14).fill(0)), D = 0.02;
@@ -610,7 +620,7 @@ const sheet = {
     lanes.forEach((lane, i) => {
       if (only !== undefined && only !== i) return;
       for (const [name, value] of Object.entries(change)) {
-        if (name === 'twice' || name === 'stopsAt' || name === 'stops') lane.front[name] = value as number;
+        if (name === 'twice' || name === 'stopsAt' || name === 'stops' || name === 'lands') lane.front[name] = value as number;
         else if (name === 'push') lane.motion.pile.stiff.x = value as number;
         else if (name === 'hold') lane.motion.pile.stiff.y = value as number;
         else if (name === 'full') lane.motion.pile.stiff.w = value as number;

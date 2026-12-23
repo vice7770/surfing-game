@@ -132,6 +132,8 @@ export class FoamWaveFront {
   /** It stops breaking so many seconds in; what it carries then slides off at the law's rate, `stops` s to a share of 1/e. */
   stopsAt = Number.POSITIVE_INFINITY;
   stops = 2;
+  /** Seconds from its breaking to the landing of its lip: the rows' clock counts from there, so it is negative before. */
+  lands = 0;
 
   /** The wave as it stands now, `since` s after it began to break. */
   update(since: number): void {
@@ -142,7 +144,7 @@ export class FoamWaveFront {
         i + 0.5 - this.rows / 2, wave.crest - (part ? 0.5 : 0), 0, 1,
         1, wave.pace, wave.shape.height, wave.shape.depth,
         share * asked.mass, Math.sqrt(share) * asked.length, Math.sqrt(share) * asked.depth, asked.eddy,
-        0.37, since, asked.eddySize, asked.eddyLife,
+        0.37, since - this.lands, asked.eddySize, asked.eddyLife,
       ], 16 * (part + i));
     }
     this.uniforms.foamFrontRows.value = this.twice > 0 ? 2 * this.rows : this.rows;
