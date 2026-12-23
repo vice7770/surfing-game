@@ -1,6 +1,6 @@
 import { pocketLook } from '../scene/water/pocketGlsl';
 import { DRY_SAND_COLOR } from '../scene/water/sandTexture';
-import { Color, Mesh, Vector3, type Material, type Scene } from 'three';
+import { Color, Mesh, Vector3, type Material, type PerspectiveCamera, type Scene, type WebGLRenderer } from 'three';
 import { standRiseTime, type StandRefusal } from '../physics/AttachedRider';
 import type { WaveFrame } from '../physics/waveFrame';
 import type { RiderPlacement } from '../physics/RideSession';
@@ -14,9 +14,10 @@ import { applyLookSwitches, lookSwitchState, lookSwitches } from '../scene/water
 import { applyBedFadeConfig, bedFadeConfig } from '../scene/water/bedFade';
 import { applyRippleKeepConfig, rippleKeepConfig } from '../scene/water/rippleKeep';
 import { bandReachConfig, foamBodyConfig } from '../scene/water/foamBody';
-import { foamBitsSwitch, foamEngineConfig, foamEngineGraph, foamHeadUrl } from '../scene/water/foamEngine';
+import { foamBitsSwitch, foamEngineConfig, foamEngineGraph, foamEngineLive, foamHeadUrl, foamSlopeSwitch } from '../scene/water/foamEngine';
 import { loadFoamBits } from '../scene/water/foamBitsAsset';
 import { loadFoamHead } from '../scene/water/foamHeadAsset';
+import type { FoamLive } from '../scene/foamLive/FoamLive';
 import { FoamEngineMesh } from '../scene/FoamEngineMesh';
 import { FoamBitsMesh } from '../scene/FoamBitsMesh';
 import { FoamHeadMesh } from '../scene/FoamHeadMesh';
@@ -2566,6 +2567,8 @@ export class PhysicalMode {
   /** Its rolling heads: absent until their baked motion is in (or for good, when it could not be fetched: today's foam stays). */
   private foamHead?: FoamHeadMesh;
   private foamBits?: FoamBitsMesh;
+  /** `?foamEngine=on`: the live pieces of foam, made once their pictures are in; until then today's foam is drawn. */
+  private foamLive?: FoamLive;
   /** The page's hand on the heads before they are first drawn: their programs compiled and their textures sent, off the frame. */
   readyFoamHead?: (head: FoamHeadMesh) => Promise<unknown>;
   private foamHeadState: 'none' | 'loading' | 'ready' | 'failed' = 'none';
@@ -3198,16 +3201,25 @@ export class PhysicalMode {
     }
     const { status } = host.snapshot;
     // The A/B switch only hides it, so turning it back on uploads nothing.
-    mesh.mesh.visible = rollerFrontMode.on && mesh.hasBand;
+    // Nor is it drawn where the live foam takes its place.
+    mesh.mesh.visible = rollerFrontMode.on && mesh.hasBand && !this.foamLive;
     if (!rollerFrontMode.on || (front.drawn && front.drawn.status === status)) return;
     // The table itself is the water's roller texture, uploaded with its heights; the front uploads only its look.
     mesh.update(host.snapshot.roller, look, water.materialUniforms.waterRollerColumns.value as number);
     front.drawn = { status };
   }
 
-  /** The foam engine's heads and, with `?foamEngine=graph`, its plain graph, over the heights the water just uploaded; hidden without its sections. */
-  drawFoamEngine(view: { position: { x: number; z: number } }): void {
+  /**
+   * The foam engine over the heights the water just uploaded; hidden without its sections. `?foamEngine=on`: the live pieces,
+   * moved up to the sea's moment on `renderer`. `?foamEngine=graph`: the rolling heads before them, and the plain graph.
+   */
+  drawFoamEngine(view: PerspectiveCamera, renderer: WebGLRenderer): void {
     const snapshot = this.shown ? this.host?.snapshot : undefined;
+    if (foamEngineLive()) {
+      if (snapshot?.foamSections && this.rollerFront) this.loadFoamLive(this.rollerFront.water, snapshot.foamSections);
+      this.foamLive?.update(renderer, this.rollerFront?.water.drawnLook === 'rich' ? snapshot : undefined, view);
+      return;
+    }
     if (!snapshot?.foamSections || !this.rollerFront) {
       if (this.foamEngine) this.foamEngine.group.visible = false;
       if (this.foamHead) this.foamHead.mesh.visible = false;
@@ -3224,6 +3236,23 @@ export class PhysicalMode {
     this.foamEngine.group.visible = this.foamEngine.shown;
     this.foamEngine.update(snapshot.foamSections, snapshot.foamSectionCount ?? 0, this.config!.dx ?? 1, snapshot.pocket,
       (x, z) => sampleSurfaceHeight(water.surfaceData, water.grid, x, z));
+  }
+
+  /** Fetch the pieces' pictures once; until they are in, and if they can't be fetched, today's foam is drawn. */
+  private loadFoamLive(water: WaterSurface, sections: Float32Array): void {
+    if (this.foamHeadState !== 'none') return;
+    this.foamHeadState = 'loading';
+    const slope = foamSlopeSwitch();
+    Promise.all([import('../scene/foamLive/FoamLive'), import('../scene/foamLive/piecesAsset')]).then(async ([{ FoamLive, foamCapacity, setFoamSlope }, { loadPieces }]) => {
+      if (slope !== undefined) setFoamSlope(slope);
+      const live = new FoamLive(await loadPieces(), water, foamCapacity(sections), this.config?.dx ?? 1);
+      this.scene.add(live.pieces.mesh);
+      this.foamLive = live;
+      this.foamHeadState = 'ready';
+    }).catch((error: unknown) => {
+      this.foamHeadState = 'failed';
+      console.warn('Foam engine: no pieces, today\'s foam stays.', error);
+    });
   }
 
   /**
@@ -3264,6 +3293,7 @@ export class PhysicalMode {
   /** The foam engine's heads, once their motion is in, and how the fetch went (the capture tools). */
   get foamHeadMesh(): FoamHeadMesh | undefined { return this.foamHead; }
   get foamBitsMesh(): FoamBitsMesh | undefined { return this.foamBits; }
+  get liveFoam(): FoamLive | undefined { return this.foamLive; }
   get foamHeadLoad(): string { return this.foamHeadState; }
 
   /** The foam engine's diagnostic, once drawn (the capture tools hide it for the plain view). */

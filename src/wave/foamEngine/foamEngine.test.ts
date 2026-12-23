@@ -228,6 +228,21 @@ describe('the life of a stretch of crest (plan Q12, Q16, Q20)', () => {
     expect(renewed).toBeGreaterThan(10);
   });
 
+  it('gives a lip still falling its own place to hold: no metre of crest is drawn out toward z = 0 beside a landed one', () => {
+    const sea = new Strip([{ z: running() }]);
+    const out = new Float32Array(sea.nx * FOAM_SECTIONS.perColumn * FOAM_SECTION_STRIDE);
+    const F = FOAM_SECTION_FIELD;
+    let falling = 0;
+    sea.run(3, () => {
+      const rows = sea.sections.write(out, sea.time);
+      for (let o = 0; o < rows * FOAM_SECTION_STRIDE; o += FOAM_SECTION_STRIDE) {
+        if (out[o + F.stage] === FOAM_STAGE.formation) falling += 1;
+        for (const from of [F.held0, F.held1]) expect(Math.abs(out[o + from] - out[o + F.z])).toBeLessThan(4);
+      }
+    });
+    expect(falling).toBeGreaterThan(0);
+  });
+
   it('gives the same event log however often the page draws', () => {
     const play = (every: number) => {
       const sea = new Strip([{ z: running(), on: (t, x) => t > 10 + 0.1 * x && t < 15 }, { z: running(-95), on: (t) => t > 12 }]);

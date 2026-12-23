@@ -1430,8 +1430,8 @@ class SurfGame {
     this.physicalMode.drawCurl();
     // The roller front's tumbling white lies on them too, over the band (the Canyon roller front; Rich).
     this.physicalMode.drawRollerFront();
-    // The Canyon foam engine's rolling heads (`?foamEngine=on`), laid for where the view stands.
-    this.physicalMode.drawFoamEngine(view);
+    // The Canyon foam engine's pieces (`?foamEngine=on`), moved up to the sea's moment.
+    this.physicalMode.drawFoamEngine(view, this.renderer);
     this.setUnderwater(this.physicalMode.cameraBelowSurface(0.1, view.position));
     // Caustics where the view looks: a window a third of its width ahead of the camera.
     const ahead = view.getWorldDirection(this.causticAhead).setY(0);

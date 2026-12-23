@@ -48,6 +48,8 @@ interface FoamShot {
   /** With the foam engine on: each moment again as `plain` (no heads), `no-tone` (the water's own white left), `no-spray`, `no-bits`, `no-grain` (the skin's own), or `weak`, `strong` (its energy times `WEAK_STRONG`, spray off) and the same with `-spray`. */
   also?: ('plain' | 'no-tone' | 'no-spray' | 'no-bits' | 'no-grain' | 'weak' | 'strong' | 'weak-spray' | 'strong-spray')[];
   quality?: number;
+  /** How many steps before each moment are drawn, 12 without it: the live foam (`FoamLive`) only moves in drawn steps, and needs about 300 to be itself. */
+  warm?: number;
   /** The still cloud of single pieces (`foamStillCloud`): each camera's moment again as `flat` (no head, no pieces) and by each name with these numbers of `STILL_CLOUD` and `PIECES_LOOK` (the pieces alone, the raised front off, the water under them white). */
   cloud?: Record<string, { lay?: Partial<StillLook>; look?: Partial<PiecesLook>; sheet?: string }>;
   /** The same with the engine's own motion, at `power` W a metre of crest, from `since` steps before the first picture on (4 s without it). `motion`: other numbers of its forces and births. Only these pictures then, and the still cloud's. */
@@ -103,6 +105,13 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
       head.setEye(camera);
       mode.rollerFront.water.written = undefined;
     };
+    const aim = ({ cam, camera }: (typeof cameras)[number], at: number) => {
+      const [dx, dz] = cam.follow && shot.follow ? [(shot.follow.along ?? 0) * (at - shot.follow.step) * STEP, shot.follow.speed * (at - shot.follow.step) * STEP] : [0, 0];
+      camera.position.set(cam.eye[0] + dx, cam.eye[1], cam.eye[2] + dz);
+      camera.lookAt(cam.to[0] + dx, cam.to[1], cam.to[2] + dz);
+      camera.updateMatrixWorld();
+      return [dx, dz];
+    };
     const shoot = async (key: string, label: string) => {
       const blob = await new Promise<Blob | null>((resolve) => hooks.canvas.toBlob(resolve, 'image/jpeg', shot.quality ?? 0.93));
       if (blob) await post(`/upload?name=${shot.name}-${key}-${label}.jpg`, blob);
@@ -126,8 +135,9 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
       while (step() < at) {
         // The last steps are drawn, so what the page itself carries from frame to frame (the wet sand, the current) is there.
         const left = at - step();
-        hooks.mode.advance(left > 12 ? Math.min(12, left - 12) : 1, idle as Any);
-        if (left <= 12) hooks.render(STEP, cameras[0].camera);
+        const drawn = shot.warm ?? 12;
+        hooks.mode.advance(left > drawn ? Math.min(12, left - drawn) : 1, idle as Any);
+        if (left <= drawn) { aim(cameras[0], step()); hooks.render(STEP, cameras[0].camera); }
         await breathe();
       }
       if (shot.measure && shot.live && head) {
@@ -148,17 +158,11 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
       const front = mode.rollerFrontMesh as Any;
       const lip = mode.curlMesh?.mesh as Any;
       const label = String(at).padStart(5, '0');
-      const run = shot.follow ? shot.follow.speed * (at - shot.follow.step) * STEP : 0;
-      const beside = shot.follow?.along ? shot.follow.along * (at - shot.follow.step) * STEP : 0;
       const where: Any = {};
       let pieces: number | undefined;
       let baked: Any;
       for (const { key, cam, camera } of cameras) {
-        const dz = cam.follow ? run : 0;
-        const dx = cam.follow ? beside : 0;
-        camera.position.set(cam.eye[0] + dx, cam.eye[1], cam.eye[2] + dz);
-        camera.lookAt(cam.to[0] + dx, cam.to[1], cam.to[2] + dz);
-        camera.updateMatrixWorld();
+        const [dx, dz] = aim({ key, cam, camera }, at);
         where[key] = { eye: camera.position.toArray().map((v) => +v.toFixed(2)), to: [+(cam.to[0] + dx).toFixed(2), cam.to[1], +(cam.to[2] + dz).toFixed(2)], fov: cam.fov };
         const draw = async (what: string, set?: () => void) => {
           // Twice: a program that has just changed compiles in the first.
@@ -245,6 +249,14 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
       lost.sort((a, b) => a - b);
       // What the crests lose over half a second, kW a metre: tracks, median, 90 %, most.
       if (lost.length) await log({ step: at, kiloWatts: [lost.length, ...[0.5, 0.9, 1].map((q) => +(lost[Math.floor(q * (lost.length - 1))] / 1000).toFixed(2))] });
+      if (mode.liveFoam) {
+        const { front, fronts } = mode.liveFoam.births;
+        // The fronts where the camera looks: along the beach, out to sea, height, foam, pace, seconds since they landed.
+        const x0 = cameras[0].camera.position.x;
+        const near = Array.from({ length: fronts }, (_, n) => front.subarray(16 * n, 16 * n + 16)).filter((r: Float32Array) => Math.abs(r[0] - x0 - 6) < 0.6 && r[8] > 0.02)
+          .map((r: Float32Array) => [r[0], r[1], r[6], r[8], r[5], r[13]].map((v) => +v.toFixed(2)));
+        await log({ step: at, live: mode.liveFoam.count((hooks as Any).renderer), near });
+      }
       await log({ step: at, water: hashOf(solver.h, solver.qx, solver.qz), pieces, bits: head?.coat.map(({ mesh, set }: Any) => mesh.geometry.instanceCount * set.bits), baked, solver: solver.time, sea: sim.seaTime, width, height, cams: where });
       await breathe();
     }
