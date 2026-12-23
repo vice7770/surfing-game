@@ -2,14 +2,33 @@
 
 ## The single pieces (now)
 
-    blender -b --factory-startup -t 4 -P pieces.py -- <work folder> [rows=1]     # pieces-a.png, pieces-b.png, pieces.json, preview.png
+24 pictures of single pieces; the engine decides how many there are, where and how they move. In the game: `public/assets/foam-engine/pieces-a.png`,
+`pieces-b.png` and `pieces.json`. Blender 5.2 LTS, no add-ons. `work` is any folder outside the repository.
 
-Six forms at three ages, crumbs, drops and mist; the engine decides how many, where and how they move. What the channels hold stands in the script's head.
+    blender -b --factory-startup -t 6 -P pieces.py -- <work>                    # all 24, about ten minutes on six threads
+    blender -b --factory-startup -t 6 -P pieces.py -- <work> rows=4 keep=1      # one row again, the others stay
+    blender -b --factory-startup -t 6 -P pieces.py -- <work> big=256 samples=16 # a quick look
+    cp <work>/pieces-a.png <work>/pieces-b.png <work>/pieces.json public/assets/foam-engine/
+
+`<work>/preview.png` (kept here as `../pictures/pieces-lit.png`) shows all of them lit: above under a high sun from the right, below against the sun. What the channels hold stands in the script's head.
+
+| Row | Columns 1 to 4 | 5 | 6 |
+| --- | --- | --- | --- |
+| 1 dense, 2 torn, 3 lace | the same four clumps | a long thin strand | a short frayed strand |
+| 4 | crumbs, crumbs, round drop, stretched drop | mist | mist |
+
+In `pieces.json`, for each piece: `metres` is how large the circle that fills its cell (less the border) is in the world, `next` the cell it ages into, `lies` that it
+belongs flat on the water, `age` where it stands from fresh (0) to gone (1), `light` its mean under each of the six suns (a's three, then b's), `cover` of the
+cell, `coverOfRound` of that circle, `coverMiddle` of its inner part, `grain` how uneven that part is under a high sun (the standard deviation over the mean).
+`checks` compares the six-sun mix with a direct render under two other suns: `off` is the mean miss of a pixel, `offAt95` the miss that 95 in 100 stay under.
+
+What was learnt: smooth round lumps look like gravel in a pile, and smooth strands like bones, so everything is torn from a sheet. All but the mist
+are made to be drawn opaque, with a cut at half cover.
 
 ## The simulated roller (closed)
 
 **Closed on 23 December 2026 at the owner's word.** They want no simulated body of foam: many single foam particles make the body, and the foam
-engine decides and works out how many there are, where they start and how they move, so that it fits every wave. Blender then only makes the look of the single particles.
+engine decides and works out how many there are, where they start and how they move, so that it fits every wave. Blender only makes the look of the single particles.
 
 What was found, for whoever comes back to it:
 
