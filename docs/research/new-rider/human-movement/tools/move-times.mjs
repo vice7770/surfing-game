@@ -98,7 +98,7 @@ if (process.argv[1]?.endsWith('move-times.mjs')) {
             thighs: 0.075 - Math.min(near(hand, b.at(`${s}UpLeg`), b.at(`${s}Leg`)), near(hand, b.at(`${other}UpLeg`), b.at(`${other}Leg`))),
             shins: 0.05 - Math.min(near(hand, b.at(`${s}Leg`), b.at(`${s}Foot`)), near(hand, b.at(`${other}Leg`), b.at(`${other}Foot`))),
             feet: 0.045 - Math.min(near(hand, b.at(`${s}Foot`), b.at(`${s}ToeBase`)), near(hand, b.at(`${other}Foot`), b.at(`${other}ToeBase`))),
-            board: Math.abs(hand[0]) < 0.2 && Math.abs(hand[2]) < 0.75 ? 0.06 - hand[1] + Math.min(0, 0) : -1,
+            board: Math.abs(hand[0]) < 0.2 && Math.abs(hand[2]) < 0.75 ? 0.045 - hand[1] : -1,
           };
           for (const [what, deep] of Object.entries(checks)) {
             const key = `${s === 'Left' ? 'front' : 'rear'} hand in ${what}`;
