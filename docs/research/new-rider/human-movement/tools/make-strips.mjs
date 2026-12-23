@@ -2,7 +2,7 @@
 //   ./node_modules/.bin/rolldown docs/research/new-rider/human-movement/tools/strip-page.ts -o dist/scripts/strip-page.js --format iife --platform browser
 //   IN=<rides.json> SPECS=<specs.json> OUT=<folder> node docs/research/new-rider/human-movement/tools/make-strips.mjs
 import { spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -18,12 +18,13 @@ const script = readFileSync('dist/scripts/strip-page.js', 'utf8').replace(/new U
 const safe = (s) => s.replaceAll('</script', '<\\/script');
 const specs = JSON.parse(readFileSync(SPECS, 'utf8'));
 const data = JSON.parse(readFileSync(IN, 'utf8'));
-const wanted = specs.flatMap((s) => s.parts ?? [s]);
+const wanted = specs.flatMap((s) => s.parts ?? [s, ...(s.rows ?? []).map((row) => ({ script: s.script, wave: s.wave, ...row }))]);
 data.rides = data.rides.filter((r) => wanted.some((s) => s.script === r.script && s.wave === r.wave));
-// The traced clips a row asks for, forearms and hands from their own tables (`hands-<pose>.json`, POSES.md "Hands").
+// The traced clips a row asks for, forearms and hands from their own tables (`hands-<pose>.json`, POSES.md "Hands"), the fit's where they weren't read.
 const read = (name) => JSON.parse(readFileSync(`docs/research/new-rider/human-movement/poses/${name}.json`, 'utf8'));
 const poses = Object.fromEntries(specs.flatMap((s) => (s.rows ?? []).filter((row) => row.pose)).map(({ pose }) => {
   const clip = read(pose);
+  if (!existsSync(`docs/research/new-rider/human-movement/poses/hands-${pose}.json`)) return [pose, clip];
   const hands = read(`hands-${pose}`);
   for (const picture of clip.pictures) {
     const own = hands.pictures.find((h) => Math.abs(h.t - picture.t) < 1e-3);

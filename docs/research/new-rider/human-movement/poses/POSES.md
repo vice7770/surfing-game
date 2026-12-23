@@ -1,6 +1,6 @@
 # Poses: the surfers of the owner's clips, as poses of our own surfer
 
-23 December 2026. Claude (Opus 5.6). Twelve movements of nine clips, and what can be read of standing up (45).
+23 December 2026. Claude (Opus 5.6). Fourteen movements of ten clips, and what can be read of standing up (45).
 
 **Files.** `<movement>-clip<n>.json`: at every picture the measures of the design, how far off each can be, how sure each part is (2, 1, or 0: a guess), and the turn of every bone. The `.jpg` beside it: the clip's surfer as a stick figure over ours in the same pose. All are regular (43 is goofy, mirrored). Seconds are the clip's; the Snap's video is slowed and stopped, so there one picture is taken as 1/30 s (inferred).
 
@@ -42,6 +42,15 @@
 | 51 | 5.56 board on end | 27 / -11 | 69? / 83 | 79 toes+tail | - / 26 | 36 / 10 | 19 |
 | 51 | 5.68 round | 26 / -21 | 70? / 83 | 101 toes+tail | - / -52? | 6 / 35 | 31 |
 | 51 | 6.20 low | 32 / -8 | 52 / 123? | 54 toes+nose | 100 / 41 | 25 / 36 | 19? |
+| 52b | 28.50 low | 34 / -8 | 87 / 82 | 67 toes+nose | 42 / 33 | 27 / 16? | 37 |
+| 52a | 4.08 coming up | 32 / 4 | 99 / 63? | 69 toes | 46 / 27 | 35 / 22 | 21 |
+| 52a | 4.25 long legs, arms out | 35 / 24 | 122 / 110 | 26 toes | 85 / 42 | 53 / 55 | -7 |
+| 52a | 4.42 nose climbing | 16 / 43 | 119 / 140 | 11 heels | 81 / 41 | 44 / 38 | -41 |
+| 52a | 4.58 front leg long | -6 / 46 | 156 / 133 | 27 heels | 78 / 51 | 36 / 9? | -68 |
+| 52a | 4.75 arm straight up | -4 / 44 | 128 / 136 | 31 heels+tail | 88 / 68 | 52 / -7 | -77 |
+| 52a | 5.00 folding | 16 / 31 | 85 / 84 | 8 | 111 / 98 | 49 / 20? | -28 |
+| 52a | 5.17 low again | 28 / 21 | 91 / 73 | 35 toes+nose | 115 / 99 | 35 / 38? | -2 |
+| 52b | 29.33 top, the flatter one | 2 / 45 | 138 / 125? | 20 heels | 57 / 25 | 21 / 13? | -54 |
 
 ## Turns toward the heels (40 at 253 s quick, 40 at 259 s lost, 38 deep, 41 nearly sitting; 49 the Snap)
 
@@ -60,6 +69,17 @@
 - **At the lip the shoulders go first:** front arm thrown up (5.40 s), then the shoulders turn 110 degrees against the board in 0.28 s, over the toes' rail, the trunk folded level or lower. The board stands on end till about 5.6 s and follows; half way 0.25 s after the shoulders.
 - **Down:** front knee 52 at 6.20 s, front hand low ahead, still folded 43 degrees at 6.6 s.
 - **Weak:** the board from 5.85 s on (foam; seen once, 6.04 s; its heading there still differs by 30 degrees from what the picture shows); the legs from 5.8 to 6.3 s. Which leg shows from 6.0 s is my choice (front: it is on the lens' side); the other one fits the points slightly better. The hips' marks are guesses. The heading at 3.52 s (-44) may be up to 45 degrees short.
+
+## The low turn into the turn at the top (52: `top-turn` 3.50 to 5.25 s, `low-turn-and-top-turn` 28.20 to 29.77 s)
+
+Read by one person off two readers' still pictures (8 to 15 a second), not off the film: the points are good to about 2 % of the body's height, the largest error is not measured. The pictures are cut close: legs out of sight before 3.9 s, crown and rear arm after 28.8 s.
+
+- **The hand at the water is the rear one,** both times (3.50 to 3.75 s, 28.2 to 28.4 s): it reaches past the chest on the far side. The front hand hangs beside the front knee, then swings forward and up while the rear arm sweeps behind the back. The two reads (`video-ref-52`) name them the other way round.
+- **Coming up:** trunk 69 to 26 from upright in 0.17 s, arms level fore and aft (front 68, rear 81 from hanging), shoulders along the board, head on the nose.
+- **The climb:** the hips go 24 to 46 % outside the heels' rail and from 35 % of body height to level with the feet in 0.33 s; the front knee opens to 156; the trunk leans back 27.
+- **The top:** the FRONT arm straight up as the board swings from -51 to 1 in 0.33 s, the rear hand low behind.
+- **Down:** knees 85, the front arm still pointing where the ride goes, not where the nose does; head and chest too (about 98 and 111 toward the toes).
+- 52b's top is flatter: front arm bent before the chest, never over the shoulder; the front knee 138, then 95.
 
 ## Turns toward the toes (42, 35, 39 at 300 s; 39 at 301 s is the top turn)
 

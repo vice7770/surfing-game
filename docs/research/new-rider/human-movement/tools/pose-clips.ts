@@ -124,4 +124,30 @@ export const CLIPS: Record<string, Clip> = {
       { from: 5.54, to: 5.58, open: 52, sd: 12 },
     ],
   },
+  // Regular, seen from the beach side, back to the lens on the way up. The low turn toward the toes, up the face, round at the lip toward the
+  // heels and down again. Points read off two readers' stills by one person; the pictures are cut close, so legs and head are out of some.
+  '52a': {
+    movement: 'top-turn', file: 'clip52-a.json', mirrored: false, error: 0.016, tilt: [4, 7], yaw: [[-75, 30], [10, 40]],
+    hints: [
+      { to: 3.55, look: 'chest', way: [-0.7, -0.5, 0.4], sd: 28 }, { from: 3.6, to: 3.8, look: 'chest', way: [-0.75, -0.65, 0], sd: 28 }, { from: 3.85, to: 3.9, look: 'chest', way: [-0.5, -0.75, -0.4], sd: 28 },
+      { from: 3.95, to: 4.1, look: 'chest', way: [-0.3, -0.6, -0.75], sd: 28 }, { from: 4.15, to: 4.35, look: 'chest', way: [-0.1, -0.1, -1], sd: 25 }, { from: 4.4, to: 4.45, look: 'chest', way: [-0.45, 0, -0.9], sd: 25 },
+      { from: 4.48, to: 4.6, look: 'chest', way: [-0.75, 0.1, -0.65], sd: 25 }, { from: 4.65, to: 4.85, look: 'chest', way: [-1, 0.25, 0.1], sd: 25 }, { from: 4.9, to: 5.1, look: 'chest', way: [-1, -0.05, -0.1], sd: 25 }, { from: 5.15, look: 'chest', way: [-0.9, -0.4, -0.05], sd: 25 },
+      { to: 3.9, look: 'head', way: [-1, -0.05, 0.1], sd: 22 }, { from: 3.95, to: 4.35, look: 'head', way: [-0.95, -0.1, -0.3], sd: 25 }, { from: 4.4, look: 'head', way: [-1, -0.05, 0], sd: 25 },
+      { to: 3.55, heading: -65, sd: 20 }, { from: 3.85, to: 4.05, heading: -90, sd: 15 }, { from: 4.2, to: 4.3, heading: -105, sd: 20 }, { from: 4.65, to: 4.68, heading: -90, sd: 18 }, { from: 4.98, heading: 15, sd: 22 },
+      // The bottom shows in the low turn, the deck from 4.4 on, by its width.
+      { from: 3.85, to: 3.9, open: -45, sd: 9 }, { from: 3.98, to: 4.02, open: -25, sd: 9 }, { from: 4.48, to: 4.52, open: 55, sd: 14 }, { from: 4.57, to: 4.6, open: 62, sd: 12 }, { from: 4.65, to: 4.68, open: 60, sd: 10 },
+      { from: 4.74, to: 4.76, open: 28, sd: 12 }, { from: 4.82, to: 4.85, open: 20, sd: 12 }, { from: 4.98, to: 5.1, open: 48, sd: 10 }, { from: 5.15, open: 55, sd: 12 },
+    ],
+  },
+  // The same surfer, the fourth ride: the low turn in sight as far as the shins, the turn at the lip flatter.
+  '52b': {
+    movement: 'low-turn-and-top-turn', file: 'clip52-b.json', mirrored: false, error: 0.016, tilt: [4, 7], yaw: [[-85, 30], [-80, 40]],
+    hints: [
+      { to: 28.55, look: 'chest', way: [-0.75, -0.6, 0], sd: 26 }, { from: 28.58, to: 28.65, look: 'chest', way: [-0.5, -0.7, -0.45], sd: 26 }, { from: 28.68, to: 28.75, look: 'chest', way: [-0.3, -0.55, -0.8], sd: 26 },
+      { from: 28.78, to: 29.1, look: 'chest', way: [-0.12, -0.1, -1], sd: 25 }, { from: 29.12, to: 29.22, look: 'chest', way: [-0.35, 0, -0.95], sd: 25 }, { from: 29.25, to: 29.42, look: 'chest', way: [-0.7, 0, -0.7], sd: 25 }, { from: 29.45, look: 'chest', way: [-0.75, 0, -0.65], sd: 26 },
+      { to: 28.55, look: 'head', way: [-1, -0.05, 0.1], sd: 22 }, { from: 28.58, to: 29.1, look: 'head', way: [-0.95, -0.05, -0.3], sd: 25 }, { from: 29.12, look: 'head', way: [-0.98, -0.1, -0.05], sd: 25 },
+      { from: 28.2, to: 28.22, heading: -80, sd: 18 }, { from: 28.6, to: 28.72, heading: -95, sd: 15 }, { from: 29.13, to: 29.22, heading: -115, sd: 20 }, { from: 29.45, to: 29.5, heading: -90, sd: 18 },
+      { from: 28.6, to: 28.72, open: -28, sd: 10 }, { from: 29.13, to: 29.16, open: 55, sd: 12 }, { from: 29.19, to: 29.42, open: 62, sd: 10 },
+    ],
+  },
 };

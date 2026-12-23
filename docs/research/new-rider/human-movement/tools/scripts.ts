@@ -60,6 +60,17 @@ export const SCRIPTS: readonly Script[] = [
     input: (t: number) => ({ ...(between(t, 0.8, 4) ? { compress: 1 } : {}), ...(between(t, 1.1, 2) ? { steer: way === 'left' ? -1 : 1 } : between(t, 2.1, 4) ? { steer: way === 'left' ? 1 : -1 } : {}) }),
     moves: [],
   })),
+  // The low turn that runs into the turn at the top: R2 and the stick one way for 1.5, 2 or 2.4 s, till the board runs up the wave; both let go for
+  // 0.4 s on the way up (`held`: R2 not); then R2 and the stick the other way for 1.2 s.
+  ...(['left', 'right'] as const).flatMap((way) => ([[1.5, ''], [2, ''], [2.4, ''], [2.4, '-held']] as const).map(([turn, held]) => {
+    const steer = way === 'left' ? -1 : 1;
+    const top = 1.1 + turn + 0.4;
+    return {
+      name: `round-${way}-${10 * turn}${held}`,
+      input: (t: number) => ({ ...(between(t, 0.8, held ? top + 1.2 : 1.1 + turn) || between(t, top, top + 1.2) ? { compress: 1 } : {}), ...(between(t, 1.1, 1.1 + turn) ? { steer } : between(t, top, top + 1.2) ? { steer: -steer } : {}) }),
+      moves: [],
+    };
+  })),
   // The twins: the same rider as another to the bit until its button, then the button isn't touched (`analyse.mjs`).
   { name: 'crouch-on', input: (t) => (t >= 1.5 ? { crouch: 1 } : {}), moves: [] },
   { name: 'compress-on', input: (t) => (t >= 1.5 ? { compress: 1 } : {}), moves: [] },

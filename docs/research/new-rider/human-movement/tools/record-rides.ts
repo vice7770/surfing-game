@@ -36,7 +36,7 @@ const STANCES = (process.env.STANCES ?? '').split(',').filter(Boolean) as ('regu
 /** Only these waves get riders (big, seed 1: 6, 9 and 11 can be ridden at the owner's address), so the sea alone runs for the others. */
 const WAVES = process.env.WAVES?.split(',').map(Number);
 /** The riders whose sea is stored too, for the strips: heights on a 5 m square about the board, every third step. */
-const SEA = new Set(['turn-left', 'turn-right', 'crouch', 'compress']);
+const SEA = (name: string) => ['turn-left', 'turn-right', 'crouch', 'compress'].includes(name) || name.startsWith('round-');
 const only = process.env.SCRIPTS?.split(',');
 const scripts = SCRIPTS.filter((s) => !only || only.includes(s.name));
 (globalThis as unknown as { location: { search: string } }).location = { search };
@@ -122,7 +122,7 @@ function step(r: Rider, t: number): void {
       ...(session.rider.attached ? { began: round(t - session.rider.inPhase) } : {}),
       reserve: round(session.rider.balanceReserve), speed: round(Math.hypot(board.velocity.x, board.velocity.z)),
       ...(r.lies ? { white: round(water.sampleAt(p.x, p.y, p.z, sample).voidFraction ?? 0), breaking: round(sample.breaking), line: line(session), near: whiteWaterAhead(water, board.position, board.velocity, point.set(Math.sin(session.heading), 0, Math.cos(session.heading)), sample, { time: Infinity, from: 0 }) } : {}),
-      ...((r.lies || SEA.has(r.script.name)) && Math.round(t * 60) % 3 === 0 ? { sea: Array.from({ length: 121 }, (_, i) => Number(water.surfaceAt(p.x + ((i % 11) - 5) * 0.5, p.z + (Math.floor(i / 11) - 5) * 0.5).toFixed(3))) } : {}),
+      ...((r.lies || SEA(r.script.name)) && Math.round(t * 60) % 3 === 0 ? { sea: Array.from({ length: 121 }, (_, i) => Number(water.surfaceAt(p.x + ((i % 11) - 5) * 0.5, p.z + (Math.floor(i / 11) - 5) * 0.5).toFixed(3))) } : {}),
     });
   }
   if (r.fellAt !== undefined && t > r.fellAt + 0.5) r.done = true;
