@@ -18,6 +18,13 @@ export const FOAM_UNDER = {
   depth: [0.01, 0.05] as const,
   /** Behind the crest the foam falls by e in so many s, and is gone after the second (LAWS, "wake"). */
   wake: [0.45, 1.1] as const,
+  /**
+   * What it leaves lying on the water stays closed for the first and opens until the second, s behind the crest, then only the sea's
+   * own foam is left (P). Cut off with the loose foam it ended in a hard line across the water, closed on one side and gone on the other.
+   */
+  opens: [0.5, 2.4] as const,
+  /** Loose foam, m, from which there is air under it and it is bright, and is so whole: it is dull long before it is torn (P). */
+  bright: [0.02, 0.16] as const,
   /** Across the front's edge the white goes from all to nothing over so many nodes: fewer, and it steps from node to node. */
   edge: 2.5,
   /** The mean of the law's lens over its length, over its top (`foamMotion`'s `LENS`). */
@@ -28,6 +35,8 @@ const smooth = (from: number, to: number, v: number) => { const t = Math.min(1, 
 
 export class FoamUnder {
   private deep = new Float32Array(0);
+  /** How closed what it left lying still is, 0 to 1, times how much front is beside a node. */
+  private left = new Float32Array(0);
   /** How much front is beside a node, and how far on the front's edge is, m, times that. */
   private near = new Float32Array(0);
   private ahead = new Float32Array(0);
@@ -40,8 +49,8 @@ export class FoamUnder {
    */
   write(surface: Float32Array, air: Float32Array, grid: SurfaceGrid, front: Float32Array, count: number, lag = 0): void {
     const { nx, nz, spacing, xMin, zMin } = grid;
-    if (this.deep.length !== nx * nz) for (const name of ['deep', 'near', 'ahead'] as const) this[name] = new Float32Array(nx * nz);
-    const { deep, near, ahead: on, touched } = this;
+    if (this.deep.length !== nx * nz) for (const name of ['deep', 'left', 'near', 'ahead'] as const) this[name] = new Float32Array(nx * nz);
+    const { deep, left, near, ahead: on, touched } = this;
     const U = FOAM_UNDER;
     const edge = U.edge * spacing;
     for (let row = 0; row < count; row += 1) {
@@ -56,7 +65,8 @@ export class FoamUnder {
       const z = front[o + R.z] + nZ * pace * lag;
       // Neighbours share the metre between them. Narrower than a node's own metre a front would slip between two nodes.
       const wide = Math.max(front[o + R.width], spacing);
-      const back = U.wake[1] * pace;
+      const back = Math.max(U.wake[1], U.opens[1]) * pace;
+      const closed = smooth(U.depth[0], U.depth[1], thick / U.lens);
       // Its strip, from behind the crest to its toe, and the nodes round that.
       const reach = long + edge / 2;
       const xs = [x - nX * back, x + nX * reach];
@@ -66,27 +76,36 @@ export class FoamUnder {
       const i1 = Math.min(nx - 1, Math.floor((Math.max(...xs) + sx - xMin) / spacing));
       const j0 = Math.max(0, Math.ceil((Math.min(...zs) - sz - zMin) / spacing));
       const j1 = Math.min(nz - 1, Math.floor((Math.max(...zs) + sz - zMin) / spacing));
-      for (let j = j0; j <= j1; j += 1) for (let i = i0; i <= i1; i += 1) {
-        const dx = xMin + i * spacing - x;
+      for (let j = j0; j <= j1; j += 1) {
         const dz = zMin + j * spacing - z;
-        const beside = 1 - Math.abs(dx * nZ - dz * nX) / wide;
-        const ahead = dx * nX + dz * nZ;
-        if (beside <= 0 || ahead >= reach || ahead <= -back) continue;
-        const lies = ahead >= 0 ? 1 : Math.exp(ahead / (pace * U.wake[0])) * smooth(-back, -0.6 * back, ahead);
-        const n = j * nx + i;
-        if (near[n] === 0) touched.push(n);
-        near[n] += beside;
-        on[n] += beside * (long - ahead);
-        deep[n] += (beside * lies * thick) / U.lens;
+        // Aslant the strip is a thin band in its box: of this line of nodes only those between its sides and its ends.
+        let [from, to] = [xMin + i0 * spacing - x, xMin + i1 * spacing - x];
+        if (Math.abs(nZ) > 1e-3) { const [mid, half] = [(dz * nX) / nZ, wide / Math.abs(nZ)]; from = Math.max(from, mid - half); to = Math.min(to, mid + half); }
+        if (Math.abs(nX) > 1e-3) { const [a, b] = [(-back - dz * nZ) / nX, (reach - dz * nZ) / nX]; from = Math.max(from, Math.min(a, b)); to = Math.min(to, Math.max(a, b)); }
+        const last = Math.floor((to + x - xMin) / spacing + 1e-6);
+        for (let i = Math.ceil((from + x - xMin) / spacing - 1e-6); i <= last; i += 1) {
+          const dx = xMin + i * spacing - x;
+          const beside = 1 - Math.abs(dx * nZ - dz * nX) / wide;
+          const ahead = dx * nX + dz * nZ;
+          if (beside <= 0 || ahead >= reach || ahead <= -back) continue;
+          const since = Math.max(0, -ahead / pace);
+          const n = j * nx + i;
+          if (near[n] === 0) touched.push(n);
+          near[n] += beside;
+          on[n] += beside * (long - ahead);
+          if (since < U.wake[1]) deep[n] += (beside * thick * Math.exp(-since / U.wake[0]) * (1 - smooth(0.6 * U.wake[1], U.wake[1], since))) / U.lens;
+          if (closed > 0) left[n] += beside * closed * (1 - smooth(U.opens[0], U.opens[1], since));
+        }
       }
     }
     for (const n of touched) {
       const inside = Math.min(1, Math.max(0, 0.5 + on[n] / near[n] / edge)) * Math.min(1, near[n]);
-      const white = inside * smooth(U.depth[0], U.depth[1], deep[n] / near[n]);
-      deep[n] = near[n] = on[n] = 0;
+      const loose = deep[n] / near[n];
+      const white = inside * Math.max(smooth(U.depth[0], U.depth[1], loose), left[n] / near[n]);
+      deep[n] = left[n] = near[n] = on[n] = 0;
       if (white > surface[2 * n + 1]) surface[2 * n + 1] = white;
       // The air lies under closed foam only: beyond it, it would be a haze round the lace.
-      const full = white * Math.max(0, 2 * inside - 1);
+      const full = white * smooth(U.bright[0], U.bright[1], loose) * Math.max(0, 2 * inside - 1);
       if (full > air[2 * n]) air[2 * n] = full;
     }
     touched.length = 0;
