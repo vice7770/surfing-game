@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T21:16:05+01:00',
+  updated: '2026-12-23T21:36:14+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -58,11 +58,18 @@ window.LINEUP = {
       ] },
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'The loose white scraps over the falling edge are gone: a landing now throws clouds of fine drops, like in your videos. The speed test runs at this moment. At the last one the foam cost 3.8 ms more a picture, and it may cost 2.',
+      now: 'The loose white scraps over the falling edge are gone: a landing now throws clouds of fine drops, like in your videos. Tonight\u2019s speed test: close to the wave the foam costs 1.8 ms a picture, on the ride 4.0. It may cost 2. On your own screen it holds 60 pictures a second, but during the ride the game lowers its sharpness by one or two more steps.',
       next: 'The heaps that stand up like towers become one closed white wall, as in your first video. Then finer pieces close to the camera, and your word on putting it in your game. After that the splash from the board.',
       crew: [
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws the pieces, and makes them cheaper', model: 'Opus 5.6', effort: 'xhigh' },
+      ] },
+    { id: 'picture-speed', area: 'Waves', state: 'now', agents: 1, title: 'Room for 60 pictures a second on your screen',
+      what: 'Your game has to draw 60 pictures a second in full sharpness, with the sea at full speed. On 10 December it did. Now it lowers its own sharpness to keep up, even without the new foam.',
+      now: 'One picture costs your graphics card more than on 10 December, by the first numbers about twice as much. Which change did it is not known yet. The search has started.',
+      next: 'The cause, then the savings that change nothing in the picture. What they free makes room for the new foam, the darker water and the splash.',
+      crew: [
+        { does: 'Looks for what made the picture heavier', model: 'Opus 5.6', effort: 'high' },
       ] },
     { id: 'slower-legs', area: 'Movement', state: 'now', agents: 1, title: 'Slower legs in turns',
       what: 'The legs move at half pace while the stick is out, so changing stance in a turn tips the surfer less.',
