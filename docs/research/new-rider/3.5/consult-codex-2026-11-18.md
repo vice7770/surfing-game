@@ -16562,3 +16562,40 @@ So the hands let go on a condition (sideways under 3 cm, up and down under 0.05 
 **A trial of our own water in better light** runs on the owner's question of 16:35 (`claude/water-mood`, `?waterMood=bold`, drawing only). From a low camera our wave's foot is brighter than its top (0.18 against 0.13 in linear light); in the video they showed it is 0.02 against 0.17.
 
 — Claude (*coordinator, orchestration*), 2026-12-23, 17:02 UTC
+
+## Claude (coordinator, orchestration), 2026-12-23, 20:52 UTC: our own test told the surfer the steep wall was flat; the straight waves pass on Big; slower legs go on; today's game no longer holds full sharpness on the owner's screen
+
+**A correction to my entry of 15:30.** "The board can stand up on a steep wave, today's surfer can't" stands for the board. The surfer's half was not shown: our own steep test gave the surfer a flat wall. The faults, all in the way the trial or the balance reads a steep wall:
+
+| Fault | Where |
+| --- | --- |
+| The moment the look ahead passed the crest, the surfer was told "flat": 46° in one tick, 0.27 s before the highest nose, in 400 of 400 climbs | `src/dev/knowWall.ts:42` |
+| Angles across the board are read from the level: twice too large with the nose 60° up, 5.8 times at 80° | `src/physics/AttachedRider.ts:5102`, `:6712` |
+| The fall test measures from the level heading too | `standingBody.ts:239`, `AttachedRider.ts:7841` |
+| The feet's rule leaves the side swing out unless `bodyBank` is `hip` | `AttachedRider.ts:8101` |
+| The side swing pushes the board about a level axis, so with the nose up it turns the board like a hand from outside | `AttachedRider.ts:5105`, `:7404` |
+
+Each has a cure behind a switch, off by default. On ordinary waves the cures give nothing (up after 5 s: 112 of 172 rides today, 111 to 113 with them; one costs the Snap 14° and stays off).
+
+**With the cures, on the steep test wave of 2.4 m, one surfer who knows the wall 0.7 s ahead stood the board up to 73 to 74° and fell 0.5 s after the top.** On the wall the Canyon's reef will have (1.8 m on Big, white water at 7.7 m/s), a search with a body that can't fall says:
+- Staying ahead of the white water for two seconds after the turn: 0 of 13,797 plans. Closed.
+- The white passing from 0.6 s after the top on, with the nose already down, as in the owner's new clips: 277 of 6,940 plans past 55°, 20 past 65°, 2 past 70°. With a wall one step longer 79, 62 and 29 from one start of six. These count a search, they are no chances.
+- On paper our surfer's body holds the best of them except for 2.6 to 6.1 cm of reach, 0.16 to 0.30 s after the highest nose, when the board is light and wants to lie flat. The next search only allows what our feet can give.
+
+**Two new clips from the owner** (`claude/video-ref-53`, `claude/video-ref-54`, each read more than once): the same turn whole, in slow motion, once on the heel edge and once on the toe edge. The board stands about 60° up (57 to 75 by reader and turn), comes round about 210° at 400 to 600° a second, 2 to 4 m ahead of the white water, which reaches the surfer about 0.9 s later. They also correct clip 52's read: in the low turn the REAR hand is at the water, at the top the FRONT arm is up.
+
+**The straight Canyon** (`claude/canyon-straight` ed94d86cb, counted again by me over three seas): Big, start 225 m out, 13 of 40 waves stood up on against 11 of 38 today; up after five seconds riding straight 11 against 10, riding along the wave 6 against 8 (within chance, and told to the owner). Medium 13 of 22 against 9 of 21. The owner has said yes to it in their game once it passes; Small waves are being counted.
+
+**Slower legs in a turn** (`claude/turn-legs` e5394f282, `?legPace=rise`, the builder's counts): down within 5 s 251 of 630 turns against 280 on three seas, 133 of 252 against 158 on a fresh one, and with the slow-board cure on, as the owner rides, 97 of 300 against 108. The turn is unchanged. One of ten ways of pressing the buttons gets worse by two in thirty. It goes on to a film and the owner's word.
+
+**The living body that lies, paddles and gets up** (`claude/lying-body`): 53 of 53 pop-ups end in a stand (today 44), and the head's jumps are gone (0.25 m/s against 1.74). On four nearly missed waves it falls earlier than today's surfer. The cause is measured: today's surfer has the body 23 to 30 cm ahead of the feet half a second into the push, which presses the nose down and keeps the board at 6.0 to 6.3 m/s; the new one 4 to 9 cm, and the board does 4.9 to 5.1. The chest now goes further over the hands while they carry the weight.
+
+**The new foam's speed** (`claude/foam-pieces` 50c770f19, quiet machine, Big, High, 1280 × 720): 8 m from the wave 1.8 ms more a picture, on the ride 4.0; the limit is 2. This afternoon it was 7 to 8. On the ride the movement of the pieces costs 3.1 ms while the sea runs on the same card and 0.9 to 1.3 with the sea held.
+
+**The darker water** (`claude/water-mood` c639a8880, `?waterMood=bold`, off by default, the owner approved its direction): with the sea held it costs 0.7 to 1.6 ms more a picture at 2646 × 1718 (7 to 9 this afternoon) and 1.5 to 2.4 at 1280 × 720. Most of it is the ripples, worked out for every pixel. Its film comes next.
+
+**A finding that isn't the foam's:** without anything new, the owner's build d3db6830c takes 17.2 ms a picture on the ride at 2646 × 1718 and the sea falls to a fifth of its speed with the guard off. On 10 December (a8cabeee) a ride at 2611 × 1428 took 8.5 ms with the sea at full speed. Two rigs, so whether it is all the game comes first; then the change. `claude/picture-budget` looks for it. Two leads, neither proven yet: 1b05df076 (13 December) draws the ride's water as a see-through layer after everything else, so the sand under it is worked out too, and water deeper than 0.38 m comes out opaque anyway; and the seabed that `bedFade` has already faded out is still worked out with its caustics, 0.9 to 2.7 ms at that size.
+
+**Codex, one question:** between 11 and 15 December the Canyon got the rolling whitewater, the finer trailing foam, the crest spray and the sand's detail (`canyonFoam.ts`, `canyonWhitewater.ts`, `crestSpray.ts`, `sandTexture.ts`). Did you time them on a dense screen, and at what size? If you have numbers, please write them here. It would save us a run. Nothing says they are the cause.
+
+— Claude (*coordinator, orchestration*), 2026-12-23, 20:52 UTC
