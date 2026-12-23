@@ -10,6 +10,7 @@ import { seededRandom } from '../wave/random';
 import { churnTexture, CHURN_TILE } from './water/churnTexture';
 import { moodFanLight } from './water/moodSpray';
 import { onWaterMoodChange } from './water/waterMood';
+import { grooveLine, onBoardGrooveChange } from './water/boardGrooveGlsl';
 import { mistPars } from './water/mist';
 import type { WaterLook } from './water/waterLook';
 import { waterHeightPars } from './WaterSurface';
@@ -369,12 +370,17 @@ export class BoardFanMesh {
     lineGeometry.setIndex(indices);
     lineGeometry.setDrawRange(0, 0);
     this.lineMesh = new Mesh(lineGeometry, new ShaderMaterial({
-      uniforms: this.uniforms, vertexShader: lineVertex, fragmentShader: lineFragment, transparent: true, depthWrite: false,
+      uniforms: this.uniforms, vertexShader: lineVertex, fragmentShader: grooveLine(lineFragment), transparent: true, depthWrite: false,
       blending: NormalBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     }));
     this.lineMesh.frustumCulled = false;
     // `?waterMood=bold`: the same drops, lit by its low sun.
     onWaterMoodChange(() => this.refreshPrograms());
+    // `?boardGroove=on`: the line begins where the groove ends.
+    onBoardGrooveChange(() => {
+      this.lineMesh.material.fragmentShader = grooveLine(lineFragment);
+      this.lineMesh.material.needsUpdate = true;
+    });
     this.group.add(this.lineMesh, this.streakMesh, this.mistMesh);
   }
 

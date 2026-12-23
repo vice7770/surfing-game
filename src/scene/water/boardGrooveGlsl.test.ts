@@ -4,8 +4,9 @@ import { surfZoneConfigFor } from '../../game/PhysicalMode';
 import { physicalSettingsFor } from '../../game/SurfConditions';
 import { buildBoardShape } from '../../physics/boardShape';
 import { GROOVE_STRIDE } from '../../wave/boardGroove';
+import { BoardFanMesh } from '../BoardFanMesh';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
-import { applyBoardGrooveConfig, BoardGrooveView, grooveUniforms } from './boardGrooveGlsl';
+import { applyBoardGrooveConfig, BoardGrooveView, GROOVE_LOOK, grooveLine, grooveUniforms } from './boardGrooveGlsl';
 import { setFaceLight } from './faceLight';
 import { glitterMode, setGlitter } from './glitter';
 import { createGroovePatchGeometry, GROOVE_PATCH, groovePatchUniforms } from './groovePatch';
@@ -67,6 +68,9 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
       expect(program.key).toBe(`${before[k].key}-groove`);
       expect(program.vertex).toContain('waterHeight += vGroove.x;');
       expect(program.fragment).toContain('waterSlope += vGroove.yz;');
+      // The groove's foam goes over the water's own, so after that is read.
+      expect(program.vertex.indexOf('vWaterFoam = max( vWaterFoam, grooveFoam );')).toBeGreaterThan(program.vertex.indexOf('vWaterFoam = waterFoamAt( waterXZ );'));
+      expect(program.vertex.indexOf('vWaterFoam = waterFoamAt( waterXZ );')).toBeGreaterThan(0);
       expect(before[k].vertex + before[k].fragment + before[k].key).not.toMatch(/groove/i);
       // Every line of today's program is still there, in its order: the groove only adds.
       const had = before[k].fragment.split('\n');
@@ -131,6 +135,34 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
     expect(groove.slices[1]).toBeCloseTo(-0.2, 6);
     expect(groove.slices[2 * GROOVE_STRIDE + 1]).toBeCloseTo(-1.3, 6);
     expect(groove.slices[2 * GROOVE_STRIDE + 11]).toBeCloseTo(0.02, 6);
+  });
+
+  it('draws an edge steep enough to be seen, and no higher than the law is good to', () => {
+    const { high, wide } = GROOVE_LOOK.lip;
+    const steepest = Math.atan((high / wide) * Math.SQRT2 * Math.exp(-0.5)) * 180 / Math.PI;
+    expect(steepest).toBeGreaterThan(10);
+    expect(steepest).toBeLessThan(20);
+    expect(high).toBeLessThanOrEqual(0.02);
+  });
+
+  it('leaves no foam behind a fast straight board, whose cut is 7 cm at most', () => {
+    expect(GROOVE_LOOK.white.cut.from).toBeGreaterThan(0.07);
+    expect(GROOVE_LOOK.white.deep.from).toBeGreaterThan(0.07);
+  });
+
+  it('lets the turn\'s white line begin where the groove ends, and gives today\'s line back once off', () => {
+    const lines = (mesh: BoardFanMesh) => mesh.group.children.map((child) => (child as unknown as { material: { fragmentShader: string } }).material.fragmentShader);
+    const mesh = new BoardFanMesh();
+    const before = lines(mesh);
+    expect(before.join('')).not.toContain('grooveGone');
+    applyBoardGrooveConfig({ boardGroove: 'on' });
+    const on = lines(mesh);
+    expect(on.filter((text) => text.includes('grooveGone'))).toHaveLength(1);
+    expect(on.filter((text, k) => text !== before[k])).toHaveLength(1);
+    applyBoardGrooveConfig(undefined);
+    expect(lines(mesh)).toEqual(before);
+    expect(() => grooveLine('void main() {}', true)).toThrow();
+    mesh.dispose();
   });
 
   it('is a grid of about 14,000 points with a hanging rim', () => {

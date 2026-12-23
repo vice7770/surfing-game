@@ -123,9 +123,22 @@ export const GROOVE_LOOK = {
   /** The shade at its deepest, reached at `full` m of depth. */
   shade: 0.35,
   full: 0.2,
-  /** How much brighter the water stands where it is pushed up, at `raised` m and over: thin water lets the sun through. */
+  /** How much brighter the water stands at the groove's edges, in full at `raised` m and over: thin water lets the sun through. */
   edge: 1,
   raised: 0.08,
+  /**
+   * A small lip along each edge, `high` m, a bump `wide` m to each side, for a groove deeper than `from` to `to` m, gone
+   * in about `gone` s: some 18 degrees steep, so that also a shallow groove shows a light and a dark line. Drawn only:
+   * it stays inside the 2 cm the law is good to.
+   */
+  lip: { high: 0.015, wide: 0.04, from: 0.015, to: 0.05, gone: 0.4 },
+  /**
+   * The foam (step 4). In a turn (`turn`: the share of a turn's cut) that cuts `cut.from` to `cut.to` m deep (a fast
+   * straight board wobbles as tightly, 7 cm deep) a white band `band` m wide lies along the outer
+   * edge, the shallow side, and the middle stays clean; where a groove from `deep.from` to `deep.to` m deep has come up
+   * again, a little on the hump: a slow board's, not a fast flat one's, which is too shallow. The band is young, churned foam: `air`.
+   */
+  white: { turn: { from: 0.35, to: 0.8 }, cut: { from: 0.08, to: 0.14 }, band: 0.3, bright: 1.1, deep: { from: 0.1, to: 0.25 }, hump: 0.85, air: 0.3 },
   /** Over these slopes of the wave (tangent), and between these values of its foam, it fades out. */
   steep: { from: 1.3, to: 1.9 },
   foam: { from: 0.7, to: 1.3 },
@@ -166,7 +179,8 @@ export function uploadGroove(view: Readonly<BoardGrooveView>): void {
 export const groovePars = /* glsl */ `
 uniform vec4 grooveSlices[ ${GROOVE_SLICES * 3} ];
 uniform int grooveCount;
-float grooveSlice( float across, vec4 b, vec4 c ) {
+/** trim: what is drawn on top of the law (GROOVE_LOOK): the lip, m; the edge's light, 0 to 1; the foam. */
+float grooveSlice( float across, vec4 b, vec4 c, out vec3 trim ) {
   float width = max( 0.05, b.z );
   float t = max( 0.0, c.w );
   float edge = 0.5 * width + ${n(GROOVE.widen)} * t;
@@ -188,9 +202,19 @@ float grooveSlice( float across, vec4 b, vec4 c ) {
   float outer = smoothstep( edge - ${n(0.6 * GROOVE.widen)} * t, edge + ${n(GROOVE.wall)}, away );
   float spread = max( ${n(GROOVE.edge.least)}, ${n(GROOVE.edge.spread)} * width );
   float stand = ( across > 0.0 ? c.x : c.y ) * exp( - max( 0.0, away - edge ) / spread - t * t * ${n(1 / GROOVE.edge.gone ** 2)} );
-  return mix( bottom, stand, outer ) * ( 1.0 - smoothstep( ${n(GROOVE.fade.from)}, ${n(GROOVE.fade.to)}, t ) );
+  float fade = 1.0 - smoothstep( ${n(GROOVE.fade.from)}, ${n(GROOVE.fade.to)}, t );
+  float deep = max( b.x, b.y );
+  float bump = ( away - edge - ${n(GROOVE_LOOK.lip.wide)} ) / ${n(GROOVE_LOOK.lip.wide)};
+  float lip = smoothstep( ${n(GROOVE_LOOK.lip.from)}, ${n(GROOVE_LOOK.lip.to)}, deep ) * exp( - bump * bump - t * t * ${n(1 / GROOVE_LOOK.lip.gone ** 2)} );
+  float shallow = smoothstep( -0.02, 0.02, ( across > 0.0 ? b.y - b.x : b.x - b.y ) );
+  float band = smoothstep( ${n(GROOVE_LOOK.white.turn.from)}, ${n(GROOVE_LOOK.white.turn.to)}, c.z ) * shallow * smoothstep( ${n(GROOVE_LOOK.white.cut.from)}, ${n(GROOVE_LOOK.white.cut.to)}, deep )
+    * smoothstep( edge, edge + ${n(GROOVE.wall)}, away ) * ( 1.0 - smoothstep( edge + ${n(GROOVE_LOOK.white.band / 3)}, edge + ${n(GROOVE_LOOK.white.band)} * ( 1.0 + t ), away ) );
+  float closed = smoothstep( ${n(GROOVE_LOOK.white.deep.from)}, ${n(GROOVE_LOOK.white.deep.to)}, deep ) * smoothstep( 0.6, 1.0, t / ( ${n(GROOVE.last)} * sqrt( width ) ) ) * ( 1.0 - smoothstep( 0.2, 0.9, abs( place ) ) );
+  trim = fade * vec3( ${n(GROOVE_LOOK.lip.high)} * lip, max( lip, outer * smoothstep( 0.0, ${n(GROOVE_LOOK.raised)}, stand ) ), max( ${n(GROOVE_LOOK.white.bright)} * band, ${n(GROOVE_LOOK.white.hump)} * closed ) );
+  return mix( bottom, stand, outer ) * fade;
 }
-float grooveAt( vec2 xz ) {
+float grooveAt( vec2 xz, out vec3 trim ) {
+  trim = vec3( 0.0 );
   float low = 0.0;
   float high = 0.0;
   for ( int i = 1; i < grooveCount; i ++ ) {
@@ -208,11 +232,19 @@ float grooveAt( vec2 xz ) {
     float left = mix( o.x * older.w - o.y * older.z, w.x * newer.w - w.y * newer.z, u );
     vec4 nb = grooveSlices[ 3 * i - 2 ];
     nb.z = abs( nb.z );
-    float h = grooveSlice( left, mix( b, nb, u ), mix( grooveSlices[ 3 * i + 2 ], grooveSlices[ 3 * i - 1 ], u ) );
+    vec3 here;
+    float h = grooveSlice( left, mix( b, nb, u ), mix( grooveSlices[ 3 * i + 2 ], grooveSlices[ 3 * i - 1 ], u ), here );
+    trim = max( trim, here );
     low = min( low, h );
     high = max( high, h );
   }
   return low + high;
+}
+/** As it is drawn: the law and its lip. */
+float grooveDrawn( vec2 xz ) {
+  vec3 trim;
+  float h = grooveAt( xz, trim );
+  return h + trim.x;
 }
 uniform vec3 grooveBoardAt;
 uniform mat3 grooveBoardAxes;
@@ -246,14 +278,18 @@ vec2 grooveBottom( vec2 xz ) {
  * on a wall too steep for one height a place, and in white water, whose foam would hang over it.
  */
 const grooveHeight = /* glsl */ `
-vGroove = vec3( 0.0 );
+vGroove = vec4( 0.0 );
+float grooveFoam = 0.0;
 if ( onPatch > 2.5 && grooveShare > 0.0 && grooveCount > 1 ) {
   float grooveKept = grooveShare * ( 1.0 - smoothstep( ${n(GROOVE_LOOK.steep.from)}, ${n(GROOVE_LOOK.steep.to)}, length( waterCubicSample.yz ) ) )
     * ( 1.0 - smoothstep( ${n(GROOVE_LOOK.foam.from)}, ${n(GROOVE_LOOK.foam.to)}, waterFoamAt( waterXZ ) ) );
   if ( grooveKept > 0.0 ) {
     const float e = 0.015;
-    vGroove = grooveKept * vec3( grooveAt( waterXZ ), ( grooveAt( waterXZ + vec2( e, 0.0 ) ) - grooveAt( waterXZ - vec2( e, 0.0 ) ) ) / ( 2.0 * e ),
-      ( grooveAt( waterXZ + vec2( 0.0, e ) ) - grooveAt( waterXZ - vec2( 0.0, e ) ) ) / ( 2.0 * e ) );
+    vec3 trim;
+    float grooveHere = grooveAt( waterXZ, trim ) + trim.x;
+    vGroove = grooveKept * vec4( grooveHere, ( grooveDrawn( waterXZ + vec2( e, 0.0 ) ) - grooveDrawn( waterXZ - vec2( e, 0.0 ) ) ) / ( 2.0 * e ),
+      ( grooveDrawn( waterXZ + vec2( 0.0, e ) ) - grooveDrawn( waterXZ - vec2( 0.0, e ) ) ) / ( 2.0 * e ), trim.y );
+    grooveFoam = grooveKept * trim.z;
     vGroove.yz *= min( 1.0, ${n(GROOVE_LOOK.wall)} / max( 1e-3, length( vGroove.yz ) ) );
     float grooveWas = waterHeight;
     waterHeight += vGroove.x;
@@ -264,12 +300,14 @@ if ( onPatch > 2.5 && grooveShare > 0.0 && grooveCount > 1 ) {
   }
 }
 `;
+/** Point program, once the water's own foam is read: the groove's foam over it. */
+const grooveWhite = `vWaterFoam = max( vWaterFoam, grooveFoam );\nvWaterAir = max( vWaterAir, ${n(GROOVE_LOOK.white.air)} * grooveFoam );`;
 /** Pixel program: the groove's slope in the water's normal, less light the deeper it lies, more where it stands up. */
 const grooveSlope = 'waterSlope += vGroove.yz;';
 const grooveShade = /* glsl */ `
 {
   float grooveShade = 1.0 - grooveLight.x * smoothstep( 0.0, ${n(GROOVE_LOOK.full)}, - vGroove.x );
-  float grooveBody = grooveShade * ( 1.0 + ( faceDirection > 0.0 ? grooveLight.y * smoothstep( 0.0, ${n(GROOVE_LOOK.raised)}, vGroove.x ) : 0.0 ) );
+  float grooveBody = grooveShade * ( 1.0 + ( faceDirection > 0.0 ? grooveLight.y * vGroove.w : 0.0 ) );
   reflectedLight.directDiffuse *= grooveBody;
   reflectedLight.indirectDiffuse *= grooveBody;
   reflectedLight.indirectSpecular *= grooveShade;
@@ -290,12 +328,26 @@ export function withBoardGroove(shader: GrooveShader): void {
   Object.assign(shader.uniforms, groovePatchUniforms, grooveUniforms);
   let v = after(shader.vertexShader, 'vec2 waterXZ = ( modelMatrix * vec4( position, 1.0 ) ).xz;', groovePatchPlace);
   v = after(v, 'float waterHeight = waterCubicSample.x;', groovePatchHeight + grooveHeight);
-  v = after(v, 'vec3 transformed = vec3( position );', groovePatchMove);
+  v = after(v, 'vec3 transformed = vec3( position );', `${groovePatchMove}\n${grooveWhite}`);
   shader.vertexShader = v
-    .replace('void main() {', () => `${groovePatchPars}${groovePatchVertexPars}${groovePars}varying vec3 vGroove;\nvoid main() {`);
+    .replace('void main() {', () => `${groovePatchPars}${groovePatchVertexPars}${groovePars}varying vec4 vGroove;\nvoid main() {`);
   let f = after(shader.fragmentShader, '#include <clipping_planes_fragment>', groovePatchDiscard);
   const slopes = ['vec2 waterSlope = waterSurfaceSample.yz;', 'vec2 waterSlope = vWaterSurfaceSlope;'];
   f = after(f, slopes.find((line) => f.includes(line)) ?? slopes[0], grooveSlope);
   f = after(f, '#include <aomap_fragment>', grooveShade);
-  shader.fragmentShader = f.replace('void main() {', () => `${groovePatchPars}uniform vec2 grooveLight;\nvarying vec3 vGroove;\nvoid main() {`);
+  shader.fragmentShader = f.replace('void main() {', () => `${groovePatchPars}uniform vec2 grooveLight;\nvarying vec4 vGroove;\nvoid main() {`);
+}
+
+/**
+ * The white line a turn leaves (`BoardFanMesh`, `CARVE_LINE`) lies flat over the water, and would hang over the groove. In
+ * the Rich water its lace starts as the groove fades, and its dense first part is the groove's own foam. Off, the text itself.
+ */
+export function grooveLine(fragment: string, on = boardGroove.on): string {
+  if (!on) return fragment;
+  const v = after(fragment, 'float age = vLine.y;', 'float grooveGone = fanRich > 0.5 ? 0.0 : 1.0;');
+  const rising = 'float lace = smoothstep( 0.4';
+  const alpha = 'if ( alpha < 0.01 ) discard;';
+  for (const line of [rising, alpha]) if (v.split(line).length !== 2) throw new Error(`The white line needs ${line} once`);
+  return v.replace(rising, () => `rising *= grooveGone;\n  ${rising}`)
+    .replace(alpha, () => `alpha *= max( grooveGone, smoothstep( ${n(GROOVE.fade.from)}, ${n(GROOVE.fade.to)}, age ) );\n  ${alpha}`);
 }
