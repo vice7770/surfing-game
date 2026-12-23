@@ -304,7 +304,8 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
           if (over > shot.aloft) flies.push([n / 4, place[n], place[n + 2], over, place[n + 3], move[n], move[n + 1], move[n + 2], Math.floor(move[n + 3]), 100 * 0.5 * (move[n + 3] % 1)]);
         }
         const spread = (c: number) => { const line = flies.map((r) => r[c]).sort((a, b) => a - b); return [0, 0.1, 0.5, 0.9, 1].map((q) => +(line[Math.floor(q * (line.length - 1))] ?? 0).toFixed(2)); };
-        await log({ step: at, aloft: flies.length, thrown: flies.filter((r) => r[0] < 16384).length, x: spread(1), over: spread(3), age: spread(4), up: spread(6), kind: spread(8), centimetres: spread(9), some: flies.filter((_, n) => n % Math.max(1, Math.floor(flies.length / 8)) === 0).map((r) => r.map((v) => +v.toFixed(2))) });
+        const largest = [...flies].sort((p, q) => q[9] - p[9]).slice(0, 12).map((r) => r.map((v) => +v.toFixed(2)));
+        await log({ step: at, aloft: flies.length, largest, thrown: flies.filter((r) => r[0] < 16384).length, x: spread(1), over: spread(3), age: spread(4), up: spread(6), kind: spread(8), centimetres: spread(9), some: flies.filter((_, n) => n % Math.max(1, Math.floor(flies.length / 8)) === 0).map((r) => r.map((v) => +v.toFixed(2))) });
       }
       for (const x of shot.across ?? []) {
         const { surfaceData, aerationData, grid } = mode.rollerFront.water;
