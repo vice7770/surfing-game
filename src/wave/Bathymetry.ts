@@ -665,10 +665,11 @@ export const CANYON_TERRACE = {
   takeOffZ: -206,
   /**
    * Where the surfer waits: this far seaward of `takeOffZ`, and this far along from `tip` toward the way the white runs, m
-   * (clear of the start patch, so the wave is still whole when it lifts them and its white comes from behind). A first guess,
-   * not measured yet.
+   * (clear of the start patch, so the wave is still whole when it lifts them and its white comes from behind): x 105, 215 m
+   * out on Practice and Medium, 235 on Big. Nearer in on Big the water under the waiting surfer is steeper than on the old
+   * map (25° against 19) and more of them fall while getting up (canyon-straight, step C).
    */
-  startOut: [9, 6], startAlong: -20,
+  startOut: [9, 29], startAlong: -30,
   /**
    * The onset, a share of √(g h): `onset` everywhere, `startOnset` in the start patch in from `startOnsetZ`, so every wave of
    * a metre or more starts there; the end is Kennedy's (`KENNEDY_END`).
