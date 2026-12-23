@@ -2999,6 +2999,7 @@ export class PhysicalMode {
       ? {
         paddle: false, popUp: false, steer: 0, ...input, retry,
         ...(spawnAt ? { spawnAt } : {}), ...(place ? { place } : {}), ...(this.stance ? { stance: this.stance } : {}), ...(this.slowBoard !== undefined ? { slowBoard: this.slowBoard } : {}),
+        ...(RIG_SWITCHES.bodyMoves === 'clips' ? { seesWhite: true } : {}),
         ...(this.boardSheets && this.host?.config.boardSpray === 'old' ? { boardSheets: this.boardSheets } : {}),
       } : undefined;
     this.boardSheets = undefined;

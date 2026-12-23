@@ -3155,6 +3155,16 @@ describe('PhysicalMode', () => {
     expect(sent.mock.lastCall![1]).toMatchObject({ retry: true, slowBoard: false });
     mode.update(1 / 60);
     expect(local.runner.session!.rider.phase).toBe('prone');
+    // White water is looked for only for the drawing that shows it (`?bodyMoves=clips`).
+    mode.advance(1, { paddle: false, popUp: false, steer: 0 });
+    expect(sent.mock.lastCall![1]).not.toHaveProperty('seesWhite');
+    try {
+      RIG_SWITCHES.bodyMoves = 'clips';
+      mode.advance(1, { paddle: false, popUp: false, steer: 0 });
+      expect(sent.mock.lastCall![1]).toMatchObject({ seesWhite: true });
+    } finally {
+      RIG_SWITCHES.bodyMoves = undefined;
+    }
     expect(local.runner.status().ride!.resets).toBe(1);
     // Popping up and paddling out again keep it; the camera button starts the next view from its own framing.
     expect(mode.camera.swing).toBe(swung);
