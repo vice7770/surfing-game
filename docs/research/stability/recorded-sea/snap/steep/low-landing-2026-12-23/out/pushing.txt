@@ -1,0 +1,10 @@
+Surfers that push the water, seas 6, 11, 12 and 4: Crouch, then Compress with the wetter board.
+
+L2, stick 0.2 s, held from 0.2 s
+  now                        56 turns, 14 waves:  42 /  39 /  31 /  25
+  low, path only             54 turns, 14 waves:  46 /  41 /  35 /  27  against  40 /  37 /  29 /  24  | 2.5 s +4/-0, waves 2/0, chance 0.50  | 4 s +6/-0, waves 4/0, chance 0.12  | nose +0.0 (28/48) -0.4 (11/39) -0.2 (15/37)
+  wetter, path only          54 turns, 14 waves:  50 /  45 /  36 /  29  against  40 /  37 /  29 /  24  | 2.5 s +8/-0, waves 4/0, chance 0.12  | 4 s +7/-0, waves 5/0, chance 0.06  | nose +2.5 (44/48) +3.1 (38/39) +3.3 (33/38)
+
+R2, stick 0.2 s, held from 0.2 s
+  now                        57 turns, 14 waves:  49 /  46 /  38 /  32
+  wetter                     55 turns, 14 waves:  52 /  49 /  38 /  34  against  48 /  45 /  37 /  31  | 2.5 s +4/-0, waves 1/0, chance 1.00  | 4 s +5/-4, waves 2/4, chance 0.69  | nose +2.7 (53/55) +3.9 (46/47) +3.9 (39/46)

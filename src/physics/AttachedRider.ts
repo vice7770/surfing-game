@@ -2793,6 +2793,21 @@ export class AttachedRider {
   /** Bench only: how far out the standing feet can press either way, m, in place of 0.13. */
   soleHalf?: number;
   /**
+   * Bench only: with the stick centred the surfer stands square to the water and not to the world. The lean asked goes by `share` of the water's tilt across the board, `most` rad at
+   * most, and by `-back` times his own lean; eased over `ease` s; all of it from `full` m/s through the water down, none from `none` up. In rad, the rider's sign (+ toward the board's right).
+   */
+  squareTo?: { share: number; most: number; ease: number; back?: number; full?: number; none?: number };
+  squareNow = 0;
+  private squareStep(speed: number): number {
+    const Q = this.squareTo!;
+    const tilt = -(this.waterBalance ? (this.waterBalance.water as unknown as { tilt: number }).tilt : this.waterTiltAcross());
+    const slow = Q.none === undefined ? 1 : Math.max(0, Math.min(1, (Q.none - speed) / (Q.none - (Q.full ?? 0))));
+    const free = slow * Math.max(0, 1 - Math.abs(this.steer) / 0.3);
+    const want = free * (Q.share * Math.max(-Q.most, Math.min(Q.most, tilt)) - (Q.back ?? 0) * this.bank.angle);
+    this.squareNow += (want - this.squareNow) * (1 - Math.exp(-CONTROL_STEP / Q.ease));
+    return this.squareNow;
+  }
+  /**
    * Bench only: a surfer who holds a stance while he still rises after the pop-up stays low. The body goes from the height it has straight to the stance's, critically damped at `pace`, 1/s, and
    * rises only by what the legs fold, where the game lifts it to the riding stance and folds it down again at once. `ready`: s after the stand from which `leanIn` may be quick then.
    * The balance is told how low the body is (`unrisen`), where the game counts the legs' fold alone. `only`: one of the two, the path or what the balance is told.
@@ -5518,6 +5533,7 @@ export class AttachedRider {
       // part, on this tick. With no plan these are the lean and twist asked, and nothing else is touched, bit for bit.
       let leanIn = this.leanAsked;
       let twistIn = this.twistAsked;
+      if (this.squareTo) leanIn += this.squareStep(speed);
       // Step 3.6z (`flows`): the planner's own plan ends once its window is over and the stick is back inside the
       // deadband, so the next press chooses again. Without a library entry it never set one, and nothing happens here.
       if (this.flows) this.flowRelease();

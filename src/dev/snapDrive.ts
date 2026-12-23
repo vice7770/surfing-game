@@ -13,8 +13,15 @@ export interface SnapPlan {
   push?: number;
   /** After the first turn a thumb holds this heading, deg, with small moves of the stick that come 0.2 s late; none: the stick stays centred. */
   thumb?: number;
+  /**
+   * After the first turn the surfer weaves, as a player does: the stick toward the beach once the crest is nearer than `near`, m, until the nose is `low` deg round;
+   * toward the wave once it is further than `far` and the board does `pace` m/s or more, until the nose is `high` deg round; else centred. He sees it all 0.2 s late.
+   */
+  weave?: { low: number; high: number; near: number; far: number; pace: number; much?: number };
   /** Seconds after the stand from which the stance is held; none: 0.2. */
   from?: number;
+  /** The first turn waits, going straight, until white water is this near along the wave, m, on the side the surfer turns away from, and not before `t0`; none: it starts at `t0`. */
+  foam?: number;
   /** Bench only: when the balance that knows the water has the command besides what the game gives it (`WaterPictureController.charge`). */
   charge?: 'across' | 'always';
   /** The right stick while the first turn goes on, + forward and - back; none: at rest. */
@@ -36,11 +43,11 @@ const nose = new Vector3();
 export const headingOf = (board: any): number => { nose.set(0, 0, 1).applyQuaternion(board.orientation); return Math.atan2(nose.x, nose.z); };
 
 export class SnapDrive {
-  mode = 0; h = Number.NaN; rate = 0; released = -1; k = -1; seen: number[] = []; met = 0;
+  mode = 0; h = Number.NaN; rate = 0; released = -1; k = -1; seen: number[] = []; met = 0; way = 0; views: [number, number, number][] = [];
   constructor(public plan: SnapPlan, public tap?: SnapTap) {}
 
   /** Called once a standing step, before it. `k` is 0 on the step that turns back. */
-  next(since: number, board: unknown, frame: WaveFrame, face: () => Face): { steer: number; compress: number; crouch: number; snap: number } {
+  next(since: number, board: unknown, frame: WaveFrame, face: () => Face, white?: () => number): { steer: number; compress: number; crouch: number; snap: number } {
     const P = this.plan, h = P.dir * wrap(headingOf(board) - Math.atan2(frame.directionX, frame.directionZ));
     if (Number.isFinite(this.h)) this.rate += (wrap(h - this.h) / STEP - this.rate) * (1 - Math.exp(-STEP / 0.1));
     this.h = h;
@@ -65,7 +72,7 @@ export class SnapDrive {
       if (this.met >= 0) this.met = this.met / 60 >= (m.span ?? 1e9) || (m.until !== undefined && (m.stick < 0 ? h * DEG <= m.until : h * DEG >= m.until)) ? -1 : this.met + 1;
       return { steer: this.met > 0 ? P.dir * m.stick : 0, compress: m.stance === 'R2' ? 1 : 0, crouch: m.stance === 'L2' ? 1 : 0, snap: 0 };
     }
-    if (this.mode === 0 && since >= P.t0 - 1e-9) this.mode = 1;
+    if (this.mode === 0 && since >= P.t0 - 1e-9 && (P.foam === undefined || (white?.() ?? Infinity) <= P.foam)) this.mode = 1;
     else if (this.mode === 1 && soon >= P.deg / DEG) { this.mode = 3; this.released = since; }
     const held = since >= (P.from ?? 0.2) && !(this.mode === 3 && P.rest > 0 && !(aoc <= P.rest));
     let steer = this.mode === 1 ? P.dir * (P.push ?? 1) : 0;
@@ -73,6 +80,17 @@ export class SnapDrive {
       this.seen.push(P.thumb - soon * DEG); if (this.seen.length > 13) this.seen.shift();
       const e = this.seen.length === 13 ? this.seen[0] : 0;
       steer = P.dir * Math.max(-0.6, Math.min(0.6, Math.abs(e) < 3 ? 0 : (e - 3 * Math.sign(e)) / 25));
+    }
+    if (P.weave) {
+      const W = P.weave, v = (board as { velocity: { x: number; z: number } }).velocity;
+      this.views.push([soon * DEG, aoc, Math.hypot(v.x, v.z)]); if (this.views.length > 13) this.views.shift();
+      if (this.mode === 3) {
+        const [at, ahead, pace] = this.views[0];
+        if (this.way === 0 && ahead < W.near && at > W.low + 10) this.way = -1;
+        else if (this.way === 0 && ahead > W.far && at < W.high - 10 && pace >= W.pace) this.way = 1;
+        else if ((this.way < 0 && at <= W.low) || (this.way > 0 && at >= W.high)) this.way = 0;
+        steer = P.dir * this.way * (W.much ?? 1);
+      }
     }
     return { steer, compress: held && !P.stance ? 1 : 0, crouch: held && P.stance === 'L2' ? 1 : 0, snap: 0 };
   }

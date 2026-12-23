@@ -1,0 +1,59 @@
+All twelve seas; the surfers don't push the water. Columns: up at 1.5 / 2.5 / 4 / 5.1 s after the stand.
+
+R2, stick 0 s, held from 0 s
+  low                        26 turns,  7 waves:  17 /  17 /  11 /   6  against  25 /  23 /  18 /   9  | 2.5 s +1/-7, waves 1/3, chance 0.62  | 4 s +1/-8, waves 1/4, chance 0.38  | nose +3.8 (26/26) +2.2 (16/17) +1.3 (12/16)
+  low, depth only            26 turns,  7 waves:  18 /  17 /   9 /   7  against  25 /  23 /  18 /   9  | 2.5 s +1/-7, waves 0/2, chance 0.50  | 4 s +1/-10, waves 0/4, chance 0.12  | nose +7.7 (24/24) +3.8 (17/18) +3.8 (13/16)
+  now                        58 turns, 14 waves:  55 /  50 /  41 /  32
+  low, path only             58 turns, 14 waves:  54 /  49 /  41 /  35  against  55 /  50 /  41 /  32  | 2.5 s +3/-4, waves 2/2, chance 1.00  | 4 s +4/-4, waves 3/2, chance 1.00  | nose +1.7 (54/58) +2.3 (50/53) +0.4 (33/47)
+  wetter                     58 turns, 14 waves:  57 /  56 /  46 /  39  against  55 /  50 /  41 /  32  | 2.5 s +7/-1, waves 3/0, chance 0.25  | 4 s +7/-2, waves 2/0, chance 0.50  | nose +2.0 (57/58) +3.5 (54/54) +4.4 (49/51)
+  wetter, path only          58 turns, 14 waves:  56 /  53 /  44 /  39  against  55 /  50 /  41 /  32  | 2.5 s +6/-3, waves 3/2, chance 1.00  | 4 s +8/-5, waves 4/4, chance 1.00  | nose +4.4 (57/58) +6.3 (53/54) +5.4 (43/49)
+
+R2, stick 0.2 s, held from 0.2 s
+  low                        26 turns,  7 waves:  25 /  22 /  17 /  11  against  19 /  18 /  13 /   8  | 2.5 s +6/-2, waves 2/1, chance 1.00  | 4 s +7/-3, waves 2/2, chance 1.00  | nose +1.8 (21/26) -0.4 (8/19) +0.5 (9/17)
+  low, depth only            26 turns,  7 waves:  18 /  16 /  11 /   8  against  19 /  18 /  13 /   8  | 2.5 s +1/-3, waves 1/2, chance 1.00  | 4 s +3/-5, waves 2/3, chance 1.00  | nose +1.7 (26/26) +0.2 (11/17) +0.2 (9/15)
+  now                       146 turns, 35 waves: 127 / 121 / 105 /  84
+  low, path only            146 turns, 35 waves: 138 / 126 / 108 /  84  against 127 / 121 / 105 /  84  | 2.5 s +12/-7, waves 5/4, chance 1.00  | 4 s +12/-9, waves 5/5, chance 1.00  | nose +1.5 (117/140) +1.1 (89/117) +0.0 (59/115)
+  wetter                    146 turns, 35 waves: 136 / 135 / 120 /  95  against 127 / 121 / 105 /  84  | 2.5 s +15/-1, waves 9/1, chance 0.02  | 4 s +17/-2, waves 11/1, chance 0.01  | nose +2.7 (141/144) +4.0 (124/124) +3.8 (96/121)
+  wetter, path only         146 turns, 35 waves: 139 / 130 / 113 /  88  against 127 / 121 / 105 /  84  | 2.5 s +16/-7, waves 7/4, chance 0.55  | 4 s +18/-10, waves 8/4, chance 0.39  | nose +3.8 (135/141) +5.0 (116/116) +3.3 (74/115)
+  wetter, feet 0.09          88 turns, 21 waves:  83 /  81 /  74 /  56  against  78 /  75 /  68 /  52  | 2.5 s +6/-0, waves 4/0, chance 0.12  | 4 s +7/-1, waves 6/1, chance 0.12  | nose +2.2 (84/86) +2.6 (70/77) +1.2 (49/75)
+  wetter, feet 0.08          88 turns, 21 waves:  83 /  83 /  76 /  58  against  78 /  75 /  68 /  52  | 2.5 s +8/-0, waves 5/0, chance 0.06  | 4 s +9/-1, waves 6/1, chance 0.12  | nose +1.3 (68/86) +0.4 (43/77) -1.1 (26/75)
+
+L2, stick 0.2 s, held from 0.2 s
+  low                        26 turns,  7 waves:  25 /  23 /  19 /  11  against  20 /  16 /   9 /   6  | 2.5 s +7/-0, waves 3/0, chance 0.25  | 4 s +10/-0, waves 6/0, chance 0.03  | nose +1.3 (21/26) +0.7 (12/17) +0.3 (9/16)
+  low, depth only            26 turns,  7 waves:  20 /  19 /  13 /   9  against  20 /  16 /   9 /   6  | 2.5 s +4/-1, waves 3/0, chance 0.25  | 4 s +5/-1, waves 3/0, chance 0.25  | nose +0.6 (20/26) +0.6 (14/16) +0.4 (10/15)
+  now                       146 turns, 35 waves: 125 / 116 /  99 /  73
+  low, path only            146 turns, 35 waves: 134 / 128 / 113 /  80  against 125 / 116 /  99 /  73  | 2.5 s +12/-0, waves 9/0, chance 0.00  | 4 s +14/-0, waves 11/0, chance 0.00  | nose +0.1 (74/136) -0.3 (42/120) -0.1 (46/116)
+  wetter                    146 turns, 35 waves: 120 / 118 / 103 /  77  against 125 / 116 /  99 /  73  | 2.5 s +5/-3, waves 3/2, chance 1.00  | 4 s +8/-4, waves 5/2, chance 0.45  | nose +2.3 (127/133) +3.0 (114/116) +3.3 (99/113)
+  wetter, path only         146 turns, 35 waves: 135 / 131 / 113 /  84  against 125 / 116 /  99 /  73  | 2.5 s +16/-1, waves 7/0, chance 0.02  | 4 s +16/-2, waves 8/1, chance 0.04  | nose +2.0 (122/136) +3.1 (117/119) +3.0 (100/115)
+  wetter, feet 0.09          88 turns, 21 waves:  79 /  75 /  69 /  48  against  77 /  73 /  66 /  45  | 2.5 s +4/-2, waves 3/1, chance 0.62  | 4 s +5/-2, waves 4/1, chance 0.38  | nose +1.2 (68/78) +1.2 (60/73) +1.1 (53/71)
+  wetter, feet 0.08          88 turns, 21 waves:  84 /  81 /  75 /  48  against  77 /  73 /  66 /  45  | 2.5 s +9/-1, waves 5/1, chance 0.22  | 4 s +10/-1, waves 5/1, chance 0.22  | nose +0.3 (45/80) -1.5 (27/74) -1.9 (27/72)
+
+tall, stick 0.2 s, held from 0.2 s
+  now                        88 turns, 21 waves:  83 /  78 /  72 /  47
+  wetter                     88 turns, 21 waves:  82 /  76 /  69 /  42  against  83 /  78 /  72 /  47  | 2.5 s +1/-3, waves 1/2, chance 1.00  | 4 s +2/-5, waves 1/2, chance 1.00  | nose +1.8 (73/82) +2.6 (76/81) +2.8 (71/76)
+  wetter, feet 0.09          88 turns, 21 waves:  82 /  78 /  73 /  40  against  83 /  78 /  72 /  47  | 2.5 s +1/-1, waves 1/1, chance 1.00  | 4 s +2/-1, waves 2/1, chance 1.00  | nose +0.9 (67/82) +1.1 (63/81) +1.6 (66/77)
+  wetter, feet 0.08          88 turns, 21 waves:  81 /  75 /  70 /  41  against  83 /  78 /  72 /  47  | 2.5 s +1/-4, waves 1/4, chance 0.38  | 4 s +3/-5, waves 2/4, chance 0.69  | nose +0.3 (48/82) -0.1 (39/80) -0.3 (34/75)
+
+The eight seas the trial had never seen, alone:
+
+R2, stick 0.2 s, held from 0.2 s
+  now                        88 turns, 21 waves:  78 /  75 /  68 /  52
+  wetter                     88 turns, 21 waves:  81 /  81 /  74 /  56  against  78 /  75 /  68 /  52  | 2.5 s +7/-1, waves 5/1, chance 0.22  | 4 s +7/-1, waves 5/0, chance 0.06  | nose +2.7 (85/86) +3.9 (76/76) +3.8 (53/74)
+  wetter, feet 0.09          88 turns, 21 waves:  83 /  81 /  74 /  56  against  78 /  75 /  68 /  52  | 2.5 s +6/-0, waves 4/0, chance 0.12  | 4 s +7/-1, waves 6/1, chance 0.12  | nose +2.2 (84/86) +2.6 (70/77) +1.2 (49/75)
+  wetter, feet 0.08          88 turns, 21 waves:  83 /  83 /  76 /  58  against  78 /  75 /  68 /  52  | 2.5 s +8/-0, waves 5/0, chance 0.06  | 4 s +9/-1, waves 6/1, chance 0.12  | nose +1.3 (68/86) +0.4 (43/77) -1.1 (26/75)
+  low, path only             88 turns, 21 waves:  82 /  78 /  71 /  53  against  78 /  75 /  68 /  52  | 2.5 s +4/-1, waves 2/1, chance 1.00  | 4 s +4/-1, waves 2/1, chance 1.00  | nose +1.7 (70/84) +1.8 (60/75) -0.0 (36/74)
+  wetter, path only          88 turns, 21 waves:  82 /  77 /  70 /  51  against  78 /  75 /  68 /  52  | 2.5 s +6/-4, waves 3/3, chance 1.00  | 4 s +6/-4, waves 3/2, chance 1.00  | nose +4.0 (81/84) +5.2 (72/72) +2.9 (44/71)
+
+L2, stick 0.2 s, held from 0.2 s
+  now                        88 turns, 21 waves:  77 /  73 /  66 /  45
+  wetter                     88 turns, 21 waves:  73 /  73 /  66 /  46  against  77 /  73 /  66 /  45  | 2.5 s +2/-2, waves 1/2, chance 1.00  | 4 s +3/-3, waves 2/2, chance 1.00  | nose +2.3 (76/78) +3.1 (71/72) +3.4 (63/71)
+  wetter, feet 0.09          88 turns, 21 waves:  79 /  75 /  69 /  48  against  77 /  73 /  66 /  45  | 2.5 s +4/-2, waves 3/1, chance 0.62  | 4 s +5/-2, waves 4/1, chance 0.38  | nose +1.2 (68/78) +1.2 (60/73) +1.1 (53/71)
+  wetter, feet 0.08          88 turns, 21 waves:  84 /  81 /  75 /  48  against  77 /  73 /  66 /  45  | 2.5 s +9/-1, waves 5/1, chance 0.22  | 4 s +10/-1, waves 5/1, chance 0.22  | nose +0.3 (45/80) -1.5 (27/74) -1.9 (27/72)
+  low, path only             88 turns, 21 waves:  81 /  79 /  72 /  48  against  77 /  73 /  66 /  45  | 2.5 s +6/-0, waves 4/0, chance 0.12  | 4 s +6/-0, waves 4/0, chance 0.12  | nose +0.1 (46/80) -0.3 (24/75) -0.1 (30/73)
+  wetter, path only          88 turns, 21 waves:  80 /  80 /  72 /  52  against  77 /  73 /  66 /  45  | 2.5 s +8/-1, waves 3/0, chance 0.25  | 4 s +8/-2, waves 3/1, chance 0.62  | nose +2.2 (73/80) +3.0 (72/74) +3.0 (62/72)
+
+tall, stick 0.2 s, held from 0.2 s
+  now                        88 turns, 21 waves:  83 /  78 /  72 /  47
+  wetter                     88 turns, 21 waves:  82 /  76 /  69 /  42  against  83 /  78 /  72 /  47  | 2.5 s +1/-3, waves 1/2, chance 1.00  | 4 s +2/-5, waves 1/2, chance 1.00  | nose +1.8 (73/82) +2.6 (76/81) +2.8 (71/76)
+  wetter, feet 0.09          88 turns, 21 waves:  82 /  78 /  73 /  40  against  83 /  78 /  72 /  47  | 2.5 s +1/-1, waves 1/1, chance 1.00  | 4 s +2/-1, waves 2/1, chance 1.00  | nose +0.9 (67/82) +1.1 (63/81) +1.6 (66/77)
+  wetter, feet 0.08          88 turns, 21 waves:  81 /  75 /  70 /  41  against  83 /  78 /  72 /  47  | 2.5 s +1/-4, waves 1/4, chance 0.38  | 4 s +3/-5, waves 2/4, chance 0.69  | nose +0.3 (48/82) -0.1 (39/80) -0.3 (34/75)

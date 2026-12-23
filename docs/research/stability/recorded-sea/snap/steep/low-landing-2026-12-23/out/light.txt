@@ -1,0 +1,11 @@
+The push under the feet from 0.8 to 1.8 s after the stand, body weights, and how far out the feet press, mm (the sole ends at 130).
+L2 146 turns
+  now                  n 136  least load, quarter/middle/three quarters 0.85 0.89 0.96 at 0.8 s | under 0.75:   4 | feet furthest out 119 mm, at 124 mm or more in 53 turns, 9 % of the time
+  low, path only       n 143  least load, quarter/middle/three quarters 0.90 0.94 1.00 at 0.8 s | under 0.75:   4 | feet furthest out 118 mm, at 124 mm or more in 43 turns, 6 % of the time
+  wetter               n 136  least load, quarter/middle/three quarters 0.81 0.86 0.93 at 0.8 s | under 0.75:  10 | feet furthest out 114 mm, at 124 mm or more in 43 turns, 7 % of the time
+  wetter, path only    n 143  least load, quarter/middle/three quarters 0.87 0.92 0.97 at 0.8 s | under 0.75:   5 | feet furthest out 114 mm, at 124 mm or more in 36 turns, 5 % of the time
+R2 146 turns
+  now                  n 142  least load, quarter/middle/three quarters 0.96 1.02 1.12 at 1.1 s | under 0.75:   6 | feet furthest out 117 mm, at 124 mm or more in 43 turns, 8 % of the time
+  low, path only       n 139  least load, quarter/middle/three quarters 0.88 0.92 1.00 at 0.8 s | under 0.75:   5 | feet furthest out 121 mm, at 124 mm or more in 53 turns, 7 % of the time
+  wetter               n 143  least load, quarter/middle/three quarters 0.95 1.03 1.12 at 1.1 s | under 0.75:   7 | feet furthest out 112 mm, at 124 mm or more in 34 turns, 6 % of the time
+  wetter, path only    n 140  least load, quarter/middle/three quarters 0.85 0.90 0.97 at 0.8 s | under 0.75:   6 | feet furthest out 115 mm, at 124 mm or more in 37 turns, 5 % of the time
