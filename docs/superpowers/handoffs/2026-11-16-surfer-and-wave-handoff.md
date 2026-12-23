@@ -761,6 +761,11 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The straight waves on the owner's build (51d72acfa), my checks:** the 116 build test files pass (1,438 tests), all four sizes and the walk on the beach open without an error, card and processor agree, and with the new map switched off a ride on Medium comes out the same line for line (444
      lines). **One thing holds them back** (seen 22:10 UTC): on Small, right at the surfer's start, a strip of old foam with ruler-straight sides lay in front of the surfer in one run, and square cut-outs in the raised white beside the surfer in another. Not in every run: 31 stills over 60 s of sea
      showed none. A suspect by reading only: the drawn white remembers its reach down the face from one piece to the next. Its builder catches it in the running page; a small cure goes in with the waves, otherwise they go in with the flaw told.
+   - **The strip's cause and cure** (22:50 and 22:59 UTC). A small wave breaks again only in a patch at x 55 to 66, the reef's faded end, and in the same columns all the way in, so its white and the foam behind it are 9 to 12 m wide with two straight sides. The cure is look only: the drawn white is
+     torn on both sides by its own noise (it can only be drawn back). First result over 142 s of sea: the caught strip is a thin bent line, straight sides down from 12.6 to 1.2 % of the looks, but a fifth less white; asked for: at most a tenth less on Small and 3 % on Medium and Big. It runs again
+     at one graphics level before it counts.
+   - **A trap for every page test:** a fresh browser runs the game's own speed test, and on a full machine it sometimes picks Low: flat water, the white as plain sheets with square cut-outs, and another sea for the same seed. The cut-outs seen at review were that. Page tests now ask for
+     `graphics=high`; the films and the foam's bench did already. Whether today's map has the cut-outs at Low too isn't checked; it goes to the foam work's list.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -1016,6 +1021,10 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **Order of work.** (1) A film of three falls as they are today (nose dive, thrown by the white water, tipped over in a turn), from the fall until the surfer lies on the board again, beside what real surfers do; a list of what is wrong. (2) A design with a sketch, shown to the owner before anything is built: the living body of item 39 goes on through the fall in place of being swapped for another one: thrown and turned by the
      moving water, held under by a breaking wave, pulled by the leash, coming up, swimming, climbing on, lying down, paddling. (3) Built behind a switch, filmed, their word.
    - **When:** step 1 as soon as the machine and an agent are free; steps 2 and 3 after the living body can stroke (item 39, step 3), because swimming and climbing on use the same arms and the same water law. Riding comes first (rule 20), and what is already in work is not stopped for it.
+47. **Test rides on the owner's other computer** (the owner, 2026-12-23, 22:49 UTC, direct in the orchestration's session: "Yes, prepare it", to "Can test rides also run on your other computer tonight?"). It has the repository and node, nothing else. `claude/night-rides` holds the runner
+   (`night.mjs`), its page for the owner (README: three lines to start it), the ride programs and the list `jobs.json`; it fetches the list every two minutes, so rides can be added while it runs, and it pushes each result to `claude/night-results` (`results/`, `status.json` every 20 minutes). It
+   ends at nine in the morning. The first set is a control ridden here too; if it isn't the same to the letter, the rides of both computers are not mixed. First list: 48 sets, the slower legs' whole stability report (today and `legPace=rise` on the owner's build, Big and Medium seas 1 to 3, the test
+   wave), its Medium rows, second turns, pump and straight rides, and four new Big seas. For this night only, unless the owner says so again.
 
 ## Surfer track — where it actually is
 

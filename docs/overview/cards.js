@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T23:47:09+01:00',
+  updated: '2026-12-24T00:00:23+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -18,7 +18,7 @@ window.LINEUP = {
 
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 2, title: 'Canyon: straight waves, a very steep part, then a tube',
       what: 'Waves straight and parallel to the beach. Then a bigger reef with a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'The count on Big waves is good: 13 surfers got up with the straight waves, against 11 today. On Small waves the surfer gets up on 8 of 12 waves, against 5 of 21 today. The straight waves are finished and pass all 116 test files. One thing holds them back: on small waves I saw a strip of old foam with straight edges near the start. Its cause is being looked for now, then they go into your game. The very steep part reaches 76 to 79\u00b0 beside the white water on Big. It now reaches 5 to 6 m ahead of the white water in the builder\u2019s test, because the turn in your videos needs that room. It still needs too much computing time.',
+      now: 'The count on Big waves is good: 13 surfers got up with the straight waves, against 11 today. On Small waves the surfer gets up on 8 of 12 waves, against 5 of 21 today. The straight waves are finished and pass all 116 test files. One thing holds them back: on small waves a strip of old foam with straight edges near the start. Its cause is found, and the repair is being checked on all four wave sizes. Then they go into your game. The very steep part reaches 76 to 79\u00b0 beside the white water on Big. It now reaches 5 to 6 m ahead of the white water in the builder\u2019s test, because the turn in your videos needs that room. It still needs too much computing time.',
       next: 'The straight waves in your game. Then a film of the steep part. After that the foam on it, and the tube.',
       crew: [
         { does: 'Builds the straight waves and the reef', model: 'Opus 5.6', effort: 'xhigh' },
@@ -74,7 +74,7 @@ window.LINEUP = {
       ] },
     { id: 'slower-legs', area: 'Movement', state: 'now', agents: 1, title: 'Slower legs in turns',
       what: 'The legs move at half pace while the stick is out, so changing stance in a turn tips the surfer less.',
-      now: 'The gentler version goes on. A correction: the numbers that stood here with the slow-board help switched on came from an older version of that help than the one in your game. They are ridden again now on your own build, on three seas.',
+      now: 'The gentler version goes on. A correction: the numbers that stood here with the slow-board help switched on came from an older version of that help than the one in your game. They are ridden again now on your own build, on three seas. The rest of the check, 48 sets of rides, is ready for your other computer: it starts when you run the three lines from the chat there.',
       next: 'A film of three rides, today beside new, then your word.',
       result: 'Without the slow-board help: falls within 5 seconds in 251 of 630 turns, against 280 today. On the new sea 133 of 252, against 158. The board turns and rides as fast as before.',
       crew: [
