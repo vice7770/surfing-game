@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T20:00:01+01:00',
+  updated: '2026-12-23T20:09:58+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -41,14 +41,14 @@ window.LINEUP = {
 
     { id: 'water-look', area: 'Waves', state: 'now', agents: 1, title: 'Can our water look like the big-wave videos?',
       what: 'A trial with our own calculated water: a dark foot and a glowing top of the wave, a low warm sun, finer glitter, spray, and a low camera close behind.',
-      now: 'You said yes to the darker water. The white glare, the grey sea behind the wave and a dark line are gone. Four small things are being changed now: finer glints, finer ripples, a softer green, and a brighter splash.',
-      next: 'A film of six seconds, today beside new, and what it costs in speed. It goes into your game only when you say so.',
+      now: 'The first film is made and the wave looks right: small glints, a soft green top and a splash that catches the light. Two faults are being cured before you get it: rays in the sunlight behind the wave, and a pale green corner beside the white water.',
+      next: 'The film of six seconds, today beside new, with what it costs in speed. It goes into your game only when you say so.',
       crew: [
         { does: 'Builds the new light', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
-      now: 'The plan is finished. The groove is being built already, because it does not need the new foam. It is a small, fine piece of the same water that travels with the board.',
+      now: 'The groove is being built. How deep it is, how wide, and how fast it closes at each speed is worked out and matches the plan. Now comes the fine piece of water that travels with the board.',
       next: 'You get the first pictures of the groove, today beside new. The splash itself follows when the new foam is cheap enough, because it is made of the same single pieces.',
       crew: [
         { does: 'Builds the groove behind the board', model: 'Opus 5.6', effort: 'high' },

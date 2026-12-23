@@ -795,6 +795,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The first picture and the owner's yes** (17:38 UTC, `claude/water-mood` f86f294dd, not pushed yet; two views, today beside new, the same ride): the light on the wave now runs from a dark foot (0.052 linear, today 0.193, the video 0.022) to a lit green top (0.24 against 0.038 at the foot from the game's camera, 1 to 6; the video 1 to 7.6), with fine glints in place of
      one white patch. The sun stands 30° up, 40° beside straight out to sea; the sky is our own photo. What made today's foot bright was the light from the sand and the water's brightness of 2, half each; the sky's mirror hardly counts. Off is the same to the byte. **Asked:** "Is this darker water the direction you want for the Canyon?" **The owner, 17:39 UTC: "Yes, go on".** Still wrong,
      being cured in this order: the crest nearly white under the sun, the sea behind the wave grey, the turquoise by the beach gone, glints too even, the surfer too dark. Then the light in the spray, a film, and the cost. Not in their game without that film and their word.
+   - **The first film, looked at by the coordinator** (19:10 UTC, `claude/water-mood` 0ff9420ca, pushed; six seconds, today beside new, the same ride): the wave is accepted, with small glints (2.6 pixels), a soft green top, spray that catches the light, and no white patch under the sun any more. **Not sent yet:** two faults are being cured first. Long rays in the sun's road on the
+     sea behind the wave (against the owner's older words "no long stripes"), and a pale green corner beside the white water for half a second (today's game shows it in grey). The cost is measured in the same quiet stretch as the foam's.
 
 41. **A new clip as the measure for the movements: clip 52** (2026-12-23, about 16:40 UTC, direct in the orchestration's session).
    - **The owner's words:** "what about the movement of the surfer" with a clip of 47 seconds, one surfer close from the side, six rides.
@@ -818,6 +820,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      The groove stays open about 0.3 s: 1.3 m long at 18 km/h, 2.5 m at 29, 4.5 m at 43. Today's splash looks like a brush because all its water leaves at nearly one speed, so its foot lifts off the sea.
    - **The groove needs no engine and is being built since 18:49 UTC** (`claude/board-groove` from the darker water's branch, `?boardGroove=on`, builder Opus 5.6 at high; order in the design's section 7, steps 1 to 4): a small fine patch of the same water, a point every 3 to 6 cm, that travels with the board. Its first pictures go to the owner before the foam on it.
      The splash from the engine's pieces (steps 5 and 6) waits for the cheap engine.
+   - **Step 1** (19:06 UTC, builder's numbers, not pushed yet): the laws and the marks are written, 10 of 10 tests pass. The design's short closing formula did not give its own tables, so it is fitted to the design's wave calculation: depths, edges and opening times within 2 cm and 0.05 s, except four shallow cuts at high speed that close 0.06 to 0.10 s too soon, and a cut up to 7 cm narrower in
+     hard turns. The marks are read out in the sea's worker (about 30 lines that only read); the 60 rides on against off are running.
 
 ## Surfer track — where it actually is
 
