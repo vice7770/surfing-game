@@ -114,7 +114,14 @@ function counts(rows: Any[], face: FaceRide['face'], drive: FaceDrive): Any {
     // How long the board stays on the face after its highest nose, s; and the lowest nose within 1.5 s with the board in front of the crest and ahead of the foam, with its heading then.
     held: on ? r(later.filter(flat).length * STEP) : null,
     ...((): Any => { const low = later.filter((o) => o.t <= on.t + 1.5 && o.d > 0 && (o.s ?? 1) >= 0).sort((a, b) => a.pitch - b.pitch)[0]; return { deep: low ? r(low.pitch, 1) : null, deepHead: low ? r(low.head, 0) : null, deepT: low ? r(low.t - on.t) : null }; })(),
-    fronts: on ? r(later.filter((o) => flat(o)).length * STEP) : null, stays: on ? r(stood[stood.length - 1].t - on.t) : null });
+    fronts: on ? r(later.filter((o) => flat(o)).length * STEP) : null, stays: on ? r(stood[stood.length - 1].t - on.t) : null,
+    // Beside the foam, in the two seconds after the highest nose, s: how long the surfer rides on, on the front of the wave (`frontFor`), how long the whole board stays on unbroken wall, its middle 0.9 m or more from the foam
+    // (`clearFor`), and when the foam's line passes its middle and where the nose is then (`passes`, `nosePass`).
+    ...((): Any => {
+      let frontFor = 0, clearFor = 0, clean = true, passes: Any = null;
+      for (const o of later) { const t = o.t - on.t; if (t <= 0) continue; if (t > 2.0001 || o.d <= -0.1 || dot(o.u, o.N) <= 0.2) break; frontFor = t; if (o.s !== undefined && o.s < 0.9) clean = false; if (clean) clearFor = t; if (!passes && o.s !== undefined && o.s <= 0) passes = [t, o]; }
+      return on ? { frontFor: r(frontFor), clearFor: r(clearFor), passes: passes ? r(passes[0]) : null, nosePass: passes ? r(passes[1].pitch, 0) : null } : {};
+    })() });
   // The turn at the foot: the lowest place after the stick first goes over and before the wave is steep; and the first moment the water under the board stands at 40 degrees or more after it.
   const first = stood.findIndex((o) => o.stage >= 1);
   let foot: Any, wall: Any;

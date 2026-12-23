@@ -2,7 +2,7 @@
  * Dev only: pictures of a ride on the steep test face, seen from the beach (`vertical-turn.html?<the game's switches>&spec=<json>&at=<seconds,seconds,…>`). The surfer, the board and the sky are the game's; the wave is
  * `SteepFace`'s or `SteepStrip`'s own surface, drawn plainly, the strip's foam as a white band. With `stiff=1` the spec is `stiffRide`'s: the surfer who can't fall. `size=360x460`, `eye=<m from the crest>,<m up>,<m along>`, `fov`; `every` steps through the ride by itself when `at` is `from:to:count`.
  */
-import { BufferAttribute, BufferGeometry, CanvasTexture, DirectionalLight, DoubleSide, Mesh, MeshPhysicalMaterial, NeutralToneMapping, PerspectiveCamera, PlaneGeometry, RepeatWrapping, Scene, Vector3, WebGLRenderer } from 'three';
+import { BufferAttribute, BufferGeometry, CanvasTexture, DirectionalLight, DoubleSide, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, NeutralToneMapping, PerspectiveCamera, Plane, PlaneGeometry, RepeatWrapping, Scene, Vector3, WebGLRenderer } from 'three';
 import { surfZoneConfigFor } from '../game/PhysicalMode';
 import { physicalSettingsFor } from '../game/SurfConditions';
 import { SURFER_BODIES } from '../game/SurferChoice';
@@ -82,6 +82,23 @@ async function main(): Promise<void> {
   sun.color.copy(sky.sunColor); sun.intensity = sky.sunIntensity; sun.position.copy(sky.sunDirection).multiplyScalar(40);
   const shape = buildBoardShape(), board = createBoardMesh(shape, BOARD_DESIGNS[0]); scene.add(board);
   const surfer = await SkinnedSurfer.load(`assets/surfers/${SURFER_BODIES[Number(params.get('surfer') ?? 0)].id}.glb`); surfer.setOutfit('fullsuit'); scene.add(surfer.group);
+  // `cut=<m>`: from the side, along the crest: the water between the eye and the surfer is taken away and the wave is cut through that far behind them, so that the wall and the board on it show in profile.
+  const cut = params.has('cut') && strip ? Number(params.get('cut')) || 0.5 : 0, knife = new Plane(new Vector3(1, 0, 0), 0), slice = new BufferGeometry(), SLICE = 160;
+  if (cut && strip) {
+    renderer.localClippingEnabled = true; water.clippingPlanes = [knife];
+    const faces: number[] = []; for (let i = 1; i < SLICE; i += 1) { const q = 2 * i; faces.push(q - 2, q - 1, q, q, q - 1, q + 1); }
+    slice.setAttribute('position', new BufferAttribute(new Float32Array(SLICE * 6), 3)); slice.setIndex(faces);
+    const flat = new Mesh(slice, new MeshBasicMaterial({ color: '#0f5f74', side: DoubleSide, transparent: true, opacity: 0.86 })); flat.frustumCulled = false; scene.add(flat);
+  }
+  /** The cut through the wave where the surfer is, from 5 m in front of the crest to 3 m behind it. */
+  const carve = (x: number, crest: number): void => {
+    if (!cut || !strip) return;
+    const s = strip.along(x, now()) - cut, at2 = x - strip.side * cut, p = slice.getAttribute('position') as BufferAttribute;
+    knife.normal.set(-strip.side, 0, 0); knife.constant = strip.side * at2;
+    // Closer together where the wall is steep.
+    for (let i = 0; i < SLICE; i += 1) { const u = (2 * i) / (SLICE - 1) - 1, d = u < 0 ? -3 * u * u : 5 * u * u; p.setXYZ(2 * i, at2, strip.above(d, s), crest + d); p.setXYZ(2 * i + 1, at2, -0.7, crest + d); }
+    p.needsUpdate = true;
+  };
   const camera = new PerspectiveCamera(Number(params.get('fov') ?? 20), W / H, 0.05, 500);
   const motion = new RiderMotion(), state = createRiderVisualState(), pose = new Float64Array(8), snapshot = new Float64Array(RIDER_SNAPSHOT.length), nose = new Vector3();
   const now = () => (ride ?? stiff!).time;
@@ -89,6 +106,7 @@ async function main(): Promise<void> {
     const x = session.board.position.x, crest = face.crestAt(now());
     // The strip's surface goes with its foam; the plain face with the surfer. The streaks stay with the water.
     wave.position.set(strip ? -strip.side * (strip.foam - strip.peel * now()) : x, 0, crest); skin.offset.set(wave.position.x / 3, 0); sea.position.set(x, -0.02, crest + (face as SteepFace).foot + 60 + 140);
+    if (cut && strip) { carve(x, crest); camera.position.set(x + strip.side * 15, 1.5, crest + 0.9); camera.lookAt(x, 1.35, crest + 0.9); camera.updateMatrixWorld(); return; }
     camera.position.set(x + along, up, crest + far); camera.lookAt(x, 1.35, crest); camera.updateMatrixWorld();
   };
   const show = () => {

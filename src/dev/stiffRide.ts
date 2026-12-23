@@ -9,7 +9,7 @@ import { createWaterSample } from '../physics/SurfWater';
 import { RideSession } from '../physics/RideSession';
 import { RIDER_PARTS } from '../physics/riderPosture';
 import { SteepFace, SteepFaceWater } from '../wave/pool/SteepFace';
-import { SteepStrip, SteepStripWater } from '../wave/pool/SteepStrip';
+import { SteepStrip, SteepStripWater, type StripOptions } from '../wave/pool/SteepStrip';
 import { RecordedWall, type RecordedWave, type Wall } from './recordedWall';
 
 /** As `TwoTurns`, with the board's own roll on the water and how far its nose points out of the water's plane (`trim`), deg, for each part of the ride. */
@@ -18,8 +18,12 @@ export interface StiffPlan {
   roll1: number; roll2: number; roll3: number; trim0: number; trim1: number; trim2: number; trim3: number;
   /** The shoulders' throw at the turn back: the torque they give the board about its own upright, N m, and for how long, s. */
   twist?: number; throwFor?: number;
+  /** After the way down: from this height on (0 to 1) the board turns along the wave again, rolled `roll4`, until its nose is `run` degrees round (90: along the wave). None: it goes straight on. */
+  low?: number; roll4?: number; run?: number;
 }
 export interface StiffSpec { shape: 'bend' | 'round'; along: number; side: 1 | -1;
+  /** The strip's own height, depth, pace and steepness along the crest, where they aren't the clip's. */
+  strip?: Omit<StripOptions, 'shape'>;
   /** How far from the board's middle line the weight may work to hold the roll, m; none: as far as it takes, the outside hand. */
   room?: number;
   /** `deck` (or none): the body stays square to the deck, one stiff piece with it. `force`: the body always stands in line with the push its feet feel, so it never tips the board: its weight works at the deck. */
@@ -38,7 +42,7 @@ const REACH = 0.31;
 const DECK = 0.07;
 
 const strips = new Map<string, SteepStrip>();
-export function stripFor(shape: 'bend' | 'round'): SteepStrip { let one = strips.get(shape); if (!one) strips.set(shape, (one = new SteepStrip({ shape }))); return one; }
+export function stripFor(shape: 'bend' | 'round', own?: StiffSpec['strip']): SteepStrip { const key = JSON.stringify([shape, own]); let one = strips.get(key); if (!one) strips.set(key, (one = new SteepStrip({ shape, ...own }))); return one; }
 
 /** Where the body's masses are over the board in Compress: read once from the game's own surfer after 0.8 s on level water. */
 let shown: RideSession | undefined;
@@ -85,7 +89,7 @@ export class StiffRide {
   private readonly lined = new Vector3(0, 1, 0);
   constructor(readonly spec: StiffSpec, options: Record<string, unknown>, wave?: RecordedWave) {
     if (wave) { const wall = new RecordedWall(wave, spec.moment ?? wave.from, spec.along); wall.time = 0; this.face = wall; this.water = wall; this.side = wall.side; }
-    else { const strip = stripFor(spec.shape); strip.time = 0; strip.foam = spec.along; strip.side = spec.side; this.face = strip; this.water = new SteepStripWater(strip); this.side = spec.side; }
+    else { const strip = stripFor(spec.shape, spec.strip); strip.time = 0; strip.foam = spec.along; strip.side = spec.side; this.face = strip; this.water = new SteepStripWater(strip); this.side = spec.side; }
     const whole = compressed(options);
     const load = spec.stand === 'force' ? whole.map((p) => ({ mass: p.mass, point: { ...p.point, y: DECK } })) : whole;
     this.tall = whole.reduce((s, p) => s + p.mass * p.point.y, 0) / whole.reduce((s, p) => s + p.mass, 0) - DECK;
@@ -131,9 +135,9 @@ export class StiffRide {
   /** The hand's roll and the weight's place, for one substep. */
   private hand(h: number): void {
     const { board } = this, P = this.spec.two;
-    const goal = [0, P.roll1, P.roll2, -P.roll3, 0][this.stage], most = ROLL_PACE * h, step = Math.max(-most, Math.min(most, goal - this.asked));
+    const goal = [0, P.roll1, P.roll2, -P.roll3, 0, P.roll4 ?? 0, 0][this.stage], most = ROLL_PACE * h, step = Math.max(-most, Math.min(most, goal - this.asked));
     this.asked += step;
-    this.trimAsked += ([P.trim0, P.trim1, P.trim2, P.trim3, 5][this.stage] - this.trimAsked) * (1 - Math.exp(-h / 0.05));
+    this.trimAsked += ([P.trim0, P.trim1, P.trim2, P.trim3, 5, P.trim1, 5][this.stage] - this.trimAsked) * (1 - Math.exp(-h / 0.05));
     this.axes();
     const w = board.angularVelocity, rolls = w.dot(this.nose);
     const want = -this.side * (step / h + CLOSE * (this.asked - this.roll)) / DEG;
@@ -170,6 +174,8 @@ export class StiffRide {
     if (this.stage === 1 && soon - this.mark >= P.turn) { this.stage = 2; this.markAt = t; }
     if (this.stage === 2 && t - this.markAt >= P.rest && high >= P.high) { this.stage = 3; this.mark = this.turned; this.throwAt = t; }
     if (this.stage === 3 && this.mark - soon >= P.back) this.stage = 4;
+    else if (P.roll4 !== undefined && this.stage === 4 && high <= (P.low ?? 0.3)) this.stage = 5;
+    else if (this.stage === 5 && soon >= (P.run ?? 80)) this.stage = 6;
     board.toWorld(this.middle, this.at); board.velocityAt(this.at, this.before);
     face.time = t;
     board.step(STEP, water);

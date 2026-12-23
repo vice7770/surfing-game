@@ -34,7 +34,7 @@ const w = createWaterSample(), at = new Vector3(), v = new Vector3(), before = n
 readFileSync(process.env.FROM!, 'utf8').trim().split('\n').forEach((line, n) => {
   if (n % of !== part) return;
   const o = JSON.parse(line) as Any, run = new StiffRide(o.spec, options, wave), { board, face, water } = run, ticks: number[][] = [];
-  const seconds = Math.min(o.lastT ?? 5, (o.best?.t ?? 3) + 1.6);
+  const seconds = Math.min(o.lastT ?? 5, (o.best?.t ?? 3) + (o.clear > 1.5 ? 2.7 : 1.6));
   for (let k = 0; k < seconds * 60; k += 1) {
     board.toWorld(run.middle, at); board.velocityAt(at, before);
     const gave = { ...run.gave };
