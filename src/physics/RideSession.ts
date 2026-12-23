@@ -327,7 +327,7 @@ export interface RideSessionOptions {
   /** The balance that knows the water (`AttachedRiderOptions.waterPicture`) — the `?waterPicture` dev switch. */
   waterPicture?: 'on' | 'quick' | 'tall' | 'plan' | 'face';
   /** The slower rise after the pop-up (`AttachedRiderOptions.standRise`) — the `?standRise` dev switch. */
-  standRise?: 'slow' | 'gentle';
+  standRise?: 'slow' | 'gentle' | 'low';
   /** The knees let go with Compress (`AttachedRiderOptions.kneeEnd`) — the `?kneeEnd` dev switch. */
   kneeEnd?: 'release';
   /** The balance bends no knees by itself, but in Snap (`AttachedRiderOptions.balanceKnees`) — the `?balanceKnees` dev switch. */

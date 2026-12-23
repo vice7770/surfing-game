@@ -108,7 +108,7 @@ export interface RiderVisualState {
    * another player's is SETTLE_TIME (online rooms pin the switch off).
    */
   rise: number;
-  /** That rise goes by `gentleRise` (`?standRise=gentle`), and the drawn landing's pose with it; set with `rise`. */
+  /** That rise goes by `gentleRise` (`?standRise=gentle|low`), and the drawn landing's pose with it; set with `rise`. */
   riseGentle: boolean;
 }
 

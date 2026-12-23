@@ -447,7 +447,7 @@ export const STAGE_POSES = {
  *   toes, up) until the knees they frame have planted, each coming there in a
  *   straight line from where the push left it over `armsIn` s.
  * Standing, the landing's pose and feet settle into riding's over the physics'
- * own rise (`RiderVisualState.rise`: SETTLE_TIME, or longer with `?standRise=slow|gentle`).
+ * own rise (`RiderVisualState.rise`: SETTLE_TIME, or longer with `?standRise=slow|gentle|low`).
  */
 export const TAKE_OFF = {
   hand: { ribs: 0.4, apart: 0.46, inboard: 0.02, above: 0.03, place: 0.2, lift: 0.05 },

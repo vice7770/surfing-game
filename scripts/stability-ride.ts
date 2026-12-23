@@ -298,7 +298,7 @@ const RIDER_KEYS = [
   'bothHeld',
   // The balance that knows the water (`?waterPicture=on|quick|tall|plan|face`).
   'waterPicture',
-  // The slower rise after the pop-up (`?standRise=slow|gentle`), the knees that let go with Compress (`?kneeEnd=release`), and a balance that
+  // The slower rise after the pop-up (`?standRise=slow|gentle|low`), the knees that let go with Compress (`?kneeEnd=release`), and a balance that
   // doesn't bend them by itself (`?balanceKnees=off`); legs that wait for the feet (`?legPace=feet`); and the stick and the stance let go
   // together, which stands the surfer up (`?comeUp=quick`), the quicker lean into a turn (`?leanIn=quick`),
   // and the press of the back foot (`?backFoot=press`), which no ride of the report makes.

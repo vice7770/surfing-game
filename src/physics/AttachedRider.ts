@@ -2334,8 +2334,10 @@ export interface AttachedRiderOptions {
    * that push has ended, and the legs bounced with light feet as the lean came in (steering from 0.8 s in Crouch, 12 of 42 fell before 2 s, 6 by the
    * game's own rise); so as the fold comes in, the rise goes over to the game's own law of SETTLE_TIME. Compress held while he still pushes keeps `gentleRise` to the end
    * (`riseDeep`; BRIEF-6, part C): there the old law let the feet go light just as he leaned all the way in. Opt-in, off by default, pinned off for online rooms.
+   * `low` (`docs/research/stability/low-landing/BRIEF.md`): `gentle` in everything, but once Crouch is held during the rise the body goes straight to the stance held
+   * instead of up to the riding stance while the legs fold (`lowRise`). Compress held without Crouch is `gentle`.
    */
-  standRise?: 'slow' | 'gentle';
+  standRise?: 'slow' | 'gentle' | 'low';
   /**
    * **The knees let go with Compress** (`?kneeEnd=release`; `docs/research/stability/water-picture/BRIEF-4.md`, part C; for the owner's pump, L2 held
    * and R2 pulsed): once Compress is let go and until it is pressed again, the knee bend that the balance asked for by itself comes back
@@ -2417,13 +2419,19 @@ export const SETTLE_TIME = 0.8;
  */
 export const SETTLE_TIME_SLOW = 1.2;
 /** How long a surfer with this `standRise` rises after the pop-up, s: for the physics and for whoever draws the surfer. */
-export const standRiseTime = (standRise?: 'slow' | 'gentle'): number => (standRise === 'slow' || standRise === 'gentle' ? SETTLE_TIME_SLOW : SETTLE_TIME);
+export const standRiseTime = (standRise?: 'slow' | 'gentle' | 'low'): number => (standRise === 'slow' || standRise === 'gentle' || standRise === 'low' ? SETTLE_TIME_SLOW : SETTLE_TIME);
+/** Whether a surfer with this `standRise` rises by `gentleRise`: for the physics and for whoever draws the surfer. */
+export const standRiseGentle = (standRise?: 'slow' | 'gentle' | 'low'): boolean => standRise === 'gentle' || standRise === 'low';
 /** `?standRise=gentle`: the share of the rise's time in which he pushes himself up; over the rest he eases into the stance. */
 const RISE_PUSH = 0.3;
 /** `?standRise=gentle`: the leg's fold, m, at which the rise goes wholly by the game's own law again (`updatePosture`). */
 const RISE_FOLD = 0.15;
 /** `?standRise=gentle`: how fast Compress, held while he still pushes himself up, keeps the rise by `gentleRise` (`riseDeep`), 1/s: all of it in 0.1 s. */
 const RISE_DEEP_RATE = 10;
+/** `?standRise=low`: the body goes to the height of the stance held critically damped at this, 1/s (`lowRise`). */
+const LOW_PACE = 3;
+/** `?standRise=low`: the last share of the rise's time, over which what is left of the way to the riding stance's pose comes in. */
+const LOW_END = 0.25;
 /**
  * `?standRise=gentle`: how far up he is, 0–1, at the share `u` of the rise's time. His speed rises over the push and falls over the rest, each as half a wave.
  * Standing tall, and with Compress held during the push, it is the whole law; as Crouch, or a later press, folds the legs the rise goes over to the game's own (`updatePosture`).
@@ -2937,10 +2945,17 @@ export class AttachedRider {
   private readonly deeperCounts: boolean;
   /** The rise after the landing, s (`standRise`); the drawing reads it too. */
   readonly riseTime: number;
-  /** He rises by `gentleRise` (`standRise: 'gentle'`); the drawing reads it too. */
+  /** He rises by `gentleRise` (`standRise: 'gentle'`, `'low'`); the drawing reads it too. */
   readonly riseGentle: boolean;
   /** `standRise: 'gentle'`: how far the rise keeps to `gentleRise` although the legs are folded, 0–1: as far as the stance held during the push goes past Crouch's depth; settled when the push ends. */
   private riseDeep = 0;
+  /** Once Crouch is held the body goes straight to the stance held (`standRise: 'low'`; `lowRise`). */
+  private readonly landsLow: boolean;
+  /** `standRise: 'low'`: the body's height over the landing crouch, m, NaN until Crouch is held, and its speed, m/s; and the pose's own height, m, and its rate, m/s. */
+  private lowY = Number.NaN;
+  private lowV = 0;
+  private lowP = 0;
+  private lowR = 0;
   /** Compress let go, for the knees (`kneeEnd: 'release'`); undefined by default. */
   private readonly kneeRelease?: KneeRelease;
   /** The balance bends no knees by itself, but in Snap (`balanceKnees: 'off'`). */
@@ -3660,7 +3675,8 @@ export class AttachedRider {
     this.deepens = options.deepen === 'on';
     this.deeperCounts = options.bothHeld === 'deeper';
     this.riseTime = standRiseTime(options.standRise);
-    this.riseGentle = options.standRise === 'gentle';
+    this.riseGentle = standRiseGentle(options.standRise);
+    this.landsLow = options.standRise === 'low';
     if (options.kneeEnd === 'release') this.kneeRelease = new KneeRelease();
     this.kneesOff = options.balanceKnees === 'off';
     this.legsWait = this.newRider && options.legPace === 'feet';
@@ -4063,6 +4079,7 @@ export class AttachedRider {
     this.phaseTime = 0;
     this.phaseStep = 0;
     this.riseDeep = 0;
+    this.lowY = Number.NaN;
     this.phaseDuration = duration;
     this.climbing = false;
   }
@@ -6285,6 +6302,38 @@ export class AttachedRider {
   }
 
   /**
+   * `standRise: 'low'`: the way from the landing crouch straight to the stance held. It begins once Crouch is held and is the deepest stance held, and lasts to the rise's end whatever is held
+   * then. The body's height over the landing crouch, `y`, goes from where it is to that of the stance held, critically damped at LOW_PACE. The pose is set so that the leg carries
+   * the body along it: the leg pushes with its load less stiffness x (extension - rest) and damping x rate, so the pose goes at `y' + (k (y - rest - pose) + m y'') / c`. Following the
+   * fold alone, that spring throws the body up as the fold ends. Over the last LOW_END of the rise's time what is left comes in, so the rise ends in the riding stance's pose as ever.
+   * `rise`: from the landing crouch's middle of the body to the riding stance's, m; `asked`: the crouch or Compress held, a share of CROUCH_DEPTH; `s`: the share of the rise's time gone.
+   * Gives the share of the rise and its rate, 1/s; `blend` and `rate`, `gentle`'s, until it begins; `turning`: what of `rate` came in only now, as Compress was let go over Crouch.
+   */
+  private lowRise(rise: number, blend: number, rate: number, turning: number, asked: number, s: number): [number, number] {
+    if (Number.isNaN(this.lowY)) {
+      if (!(this.crouchShareAsked > 0) || asked > CROUCH_SHARE) return [blend, rate];
+      this.lowP = rise * blend;
+      this.lowR = rise * (rate - turning);
+      this.lowY = this.lowP + this.leg.extension;
+      this.lowV = this.lowR + this.leg.rate;
+    } else {
+      const h = this.phaseStep;
+      const snap = this.snapping;
+      const held = snap > 0 ? Math.max(asked, snap * (this.snapDrives ? this.snapLoad(snap) : this.snapDepth)) : asked;
+      const a = LOW_PACE * LOW_PACE * (rise - held * CROUCH_DEPTH - this.lowY) - 2 * LOW_PACE * this.lowV;
+      this.lowV += a * h;
+      this.lowY += this.lowV * h;
+      this.lowR = this.lowV + (this.legStiffness * (this.lowY - this.leg.rest - this.lowP) + this.mass * a) / Math.max(1, this.legDamping);
+      this.lowP += this.lowR * h;
+    }
+    const b = this.lowP / rise;
+    const r = this.lowR / rise;
+    const u = Math.max(0, Math.min(1, (s - (1 - LOW_END)) / LOW_END));
+    const e = u * u * (3 - 2 * u);
+    return [b + (1 - b) * e, r * (1 - e) + ((1 - b) * 6 * u * (1 - u)) / (LOW_END * this.phaseDuration)];
+  }
+
+  /**
    * The new surfer's leg depth below the riding stance the player holds (the crouch, Compress, Snap or tuck asked), m:
    * the stance room's key (`stanceRoom`). The balance's own knee drop is not counted: it spends the stance's travel.
    */
@@ -8226,6 +8275,8 @@ export class AttachedRider {
       const gentle = this.riseGentle && this.phase === 'standing';
       let blend = gentle ? gentleRise(s) : minimumJerk(s);
       let rate = (gentle ? gentleRiseRate(s) : minimumJerkRate(s)) / this.phaseDuration;
+      let asked = 0;
+      let turning = 0;
       if (gentle) {
         // By the game's own law on the same clock as far as a stance has folded the legs, all of it from RISE_FOLD: that law slows the body down just
         // when the fold is caught, and the two cancel. The third part of the rate is the way from the one law to the other. No fold, `gentleRise` to the digit.
@@ -8233,7 +8284,7 @@ export class AttachedRider {
         let w = fold * fold * (3 - 2 * fold);
         let wRate = fold > 0 && fold < 1 ? (6 * fold * (1 - fold) * -this.restRate) / RISE_FOLD : 0;
         // But a stance deeper than Crouch, held while he still pushes himself up, keeps `gentleRise`, all of it in Compress; what is settled when the push ends holds to the rise's end.
-        const asked = Math.max(this.crouchShareAsked, Math.max(0, Math.min(1, this.compressAsked)));
+        asked = Math.max(this.crouchShareAsked, Math.max(0, Math.min(1, this.compressAsked)));
         const want = Math.max(0, Math.min(1, (asked - CROUCH_SHARE) / (1 - CROUCH_SHARE)));
         let deepRate = 0;
         if (s < RISE_PUSH && this.phaseStep > 0 && this.riseDeep !== want) {
@@ -8242,16 +8293,20 @@ export class AttachedRider {
           deepRate = (next - this.riseDeep) / this.phaseStep;
           this.riseDeep = next;
         }
-        wRate = wRate * (1 - this.riseDeep) - w * deepRate;
+        const change = -w * deepRate;
+        wRate = wRate * (1 - this.riseDeep) + change;
         w *= 1 - this.riseDeep;
         const u = Math.min(1, this.phaseTime / SETTLE_TIME);
         const own = minimumJerk(u);
         const ownRate = u < 1 ? minimumJerkRate(u) / SETTLE_TIME : 0;
         rate = (1 - w) * rate + w * ownRate + wRate * (own - blend);
+        // `low`: the way back from `riseDeep`, as Compress is let go with Crouch held, isn't in the body's speed yet.
+        turning = change * (own - blend);
         blend = (1 - w) * blend + w * own;
       }
       const from = postureCenter(this.fromParts, this.partMasses);
       const to = postureCenter(pose.parts, this.partMasses);
+      if (gentle && this.landsLow && this.freeBody && to.y > from.y) [blend, rate] = this.lowRise(to.y - from.y, blend, rate, turning, asked, s);
       this.postureRate.set((to.x - from.x) * rate, (to.y - from.y) * rate, (to.z - from.z) * rate);
       for (let k = 0; k < this.parts.length; k += 1) this.parts[k] = this.fromParts[k] + (pose.parts[k] - this.fromParts[k]) * blend;
     } else {

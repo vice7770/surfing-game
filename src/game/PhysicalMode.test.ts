@@ -2107,12 +2107,17 @@ describe('PhysicalMode', () => {
     expect(standRiseSwitch('?rider=new&standRise=gentle&balanceKnees=off')).toEqual({ standRise: 'gentle' });
     expect(balanceKneesSwitch('?rider=new&standRise=gentle&balanceKnees=off')).toEqual({ balanceKnees: 'off' });
     expect(standRiseSwitch('?standRise=Gentle')).toEqual({});
+    // `low` (2026-12-23): the third value, as written.
+    expect(standRiseSwitch('?rider=new&standRise=low&balanceKnees=off')).toEqual({ standRise: 'low' });
+    for (const search of ['?standRise=Low', '?standRise=lows', '?standRise=slow,low']) expect(standRiseSwitch(search), search).toEqual({});
     for (const search of ['', '?balanceKnees', '?balanceKnees=', '?balanceKnees=Off', '?balanceKnees=on', '?balanceKnees=0', '?waterPicture=plan', '?kneeEnd=release']) expect(balanceKneesSwitch(search), search).toEqual({});
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     const config = () => surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false);
     try {
       vi.stubGlobal('location', { search: '?rider=new&waterPicture=plan&standRise=gentle&balanceKnees=off' });
       expect(config()).toMatchObject({ waterPicture: 'plan', standRise: 'gentle', balanceKnees: 'off' });
+      vi.stubGlobal('location', { search: '?rider=new&waterPicture=face&standRise=low' });
+      expect(config().standRise).toBe('low');
       const room = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
       const pinned = room.slice(room.indexOf('const overrides: Partial<SurfZoneConfig> = {'));
       expect(pinned.slice(0, pinned.indexOf('\n    };'))).toMatch(/\bbalanceKnees: undefined\b/);
