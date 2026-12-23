@@ -127,4 +127,15 @@ describe('the boards\' spray fan (spray-rework)', () => {
     for (let n = 0; n < 60; n += 1) expect(ring.claim()).toBeLessThan(25 * FAN_STRIDE);
     expect(ring.dirtyCount).toBe(25);
   });
+
+  // Every graphics change hands the level over again (`SurfGame.applyGraphics`): the row of the big-wave light, turned in a paused turn, emptied the spray.
+  it('keeps the drops in the air when the limit stays as it was, and starts empty at another', () => {
+    const ring = new FanRing(100), born = () => ring.data[3] < Number.MAX_VALUE;
+    ring.setLimit(25);
+    ring.data[ring.claim() + 3] = 4;
+    ring.setLimit(25);
+    expect([born(), ring.head]).toEqual([true, 1]);
+    ring.setLimit(50);
+    expect([born(), ring.head]).toEqual([false, 0]);
+  });
 });
