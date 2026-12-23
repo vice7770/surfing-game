@@ -1,0 +1,9 @@
+62 surfers on 14 waves
+R2 now                  let go, from 1 s                                   up  55 /  49 /  29 /  20 /  16 /  15 /  11  mean  6.24 s  +0/-0  speed after 2 s 7.2   slow 30, white water 11, first turn 7, turning up 3
+R2 now                  cycle 75/11, from 1 s                              up  55 /  49 /  29 /  20 /  17 /  16 /   8  mean  6.23 s  +10/-16  speed after 2 s 7.4   slow 34, white water 10, first turn 8, turning up 2
+R2 now                  cycle 65/9.5, from 1 s                             up  55 /  51 /  28 /  18 /  18 /  13 /   6  mean  6.13 s  +6/-12  speed after 2 s 7.4   slow 32, white water 11, first turn 8, turning up 3, turning down 2
+R2 now                  cycle 65/7.5, from 1 s                             up  55 /  47 /  26 /  16 /  13 /  12 /   8  mean  5.76 s  +3/-18  speed after 2 s 7.5   slow 35, white water 9, first turn 8, turning up 2
+R2 now                  cycle 65/9.5, sooner up, from 1 s                  up  55 /  51 /  28 /  15 /  14 /  11 /   7  mean  5.90 s  +6/-14  speed after 2 s 7.4   slow 35, white water 10, first turn 8, turning up 2
+R2 now                  cycle 65/9.5                                       up  48 /  42 /  31 /  27 /  23 /  12 /   6  mean  5.97 s  +24/-24  speed after 2 s 7.3   slow 28, white water 14, first turn 14
+R2 now                  let go                                             up  49 /  45 /  31 /  26 /  22 /  17 /   7  mean  6.25 s  +24/-20  speed after 2 s 7.0   slow 36, first turn 13, white water 6
+R2 now                  cycle 55/9.5, from 1 s                             up  55 /  51 /  29 /  24 /  22 /  15 /   5  mean  6.39 s  +10/-14  speed after 2 s 7.2   slow 35, white water 13, first turn 8, turning up 1

@@ -1,0 +1,22 @@
+== now
+270 surfers
+now
+   2 s: 234 up, nose    36 deg (quarters 24 to 46), speed  9.7, ahead of the crest 10.0
+   3 s: 221 up, nose    52 deg (quarters 43 to 60), speed  8.0, ahead of the crest  9.3
+   4 s: 203 up, nose    55 deg (quarters 46 to 65), speed  7.1, ahead of the crest  7.5
+   5 s: 144 up, nose    47 deg (quarters 39 to 58), speed  7.2, ahead of the crest  6.7
+   6 s: 110 up, nose    36 deg (quarters 29 to 45), speed  7.2, ahead of the crest  6.2
+   7 s:  92 up, nose    25 deg (quarters 22 to 34), speed  7.7, ahead of the crest  7.1
+   8 s:  78 up, nose    21 deg (quarters 15 to 26), speed  7.6, ahead of the crest  8.0
+  10 s:  54 up, nose    11 deg (quarters -5 to 16), speed  5.6, ahead of the crest  8.3
+== slow up
+270 surfers
+slow up
+   2 s: 234 up, nose    36 deg (quarters 24 to 46), speed  9.7, ahead of the crest 10.0
+   3 s: 220 up, nose    52 deg (quarters 43 to 59), speed  8.1, ahead of the crest  9.3
+   4 s: 210 up, nose    53 deg (quarters 46 to 63), speed  7.1, ahead of the crest  7.4
+   5 s: 175 up, nose    48 deg (quarters 39 to 59), speed  6.8, ahead of the crest  6.4
+   6 s: 137 up, nose    36 deg (quarters 26 to 44), speed  7.3, ahead of the crest  6.0
+   7 s: 124 up, nose    26 deg (quarters 21 to 34), speed  7.5, ahead of the crest  6.7
+   8 s: 112 up, nose    21 deg (quarters 15 to 27), speed  7.4, ahead of the crest  7.8
+  10 s:  88 up, nose    12 deg (quarters 6 to 18), speed  5.7, ahead of the crest  8.3

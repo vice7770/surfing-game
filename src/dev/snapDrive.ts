@@ -19,6 +19,11 @@ export interface SnapPlan {
    * With `wait` and `span` he turns back by the beat instead: `wait` s after he let a turn along the wave go, for `span` s.
    */
   weave?: { low: number; high: number; near: number; far: number; pace: number; much?: number; wait?: number; span?: number };
+  /**
+   * After the first turn, once the board does `under` m/s over the ground or less and points more than `low` + 10 deg along the wave, the stick goes `much` of its way
+   * (+ toward the beach, - toward the wave) until the nose is `low` deg round or for `span` s; again after `rest` s. The surfer sees the speed and the nose 0.2 s late.
+   */
+  slowly?: { under: number; much: number; low: number; span?: number; rest?: number };
   /** Seconds after the stand from which the stance is held; none: 0.2. */
   from?: number;
   /** The first turn waits, going straight, until white water is this near along the wave, m, on the side the surfer turns away from, and not before `t0`; none: it starts at `t0`. */
@@ -94,6 +99,14 @@ export class SnapDrive {
         else if (this.way > 0 && at >= W.high) { this.way = 0; this.released = since; this.backAt = -1; }
         steer = P.dir * this.way * (W.much ?? 1);
       }
+    }
+    if (P.slowly && this.mode === 3) {
+      const S = P.slowly, v = (board as { velocity: { x: number; z: number } }).velocity;
+      this.views.push([soon * DEG, aoc, Math.hypot(v.x, v.z)]); if (this.views.length > 13) this.views.shift();
+      const [at, , pace] = this.views[0];
+      if (this.way === 0 && pace <= S.under && at > S.low + 10 && (this.backAt < 0 || since - this.backAt >= (S.rest ?? 0))) { this.way = -1; this.backAt = since; }
+      else if (this.way < 0 && (at <= S.low || since - this.backAt >= (S.span ?? 1e9))) { this.way = 0; this.backAt = since; }
+      steer = P.dir * this.way * S.much;
     }
     return { steer, compress: held && !P.stance ? 1 : 0, crouch: held && P.stance === 'L2' ? 1 : 0, snap: 0 };
   }

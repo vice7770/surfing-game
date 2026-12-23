@@ -1,0 +1,5 @@
+up      76: steepest at the end, median 20 deg; under 8 deg 0, under 12 0; a second before 20, under 8 0; crest over trough at the end 2.1 m
+first   55: steepest at the end, median 21 deg; under 8 deg 0, under 12 0; a second before 22, under 8 0; crest over trough at the end 2.9 m
+white   75: steepest at the end, median 20 deg; under 8 deg 0, under 12 0; a second before 20, under 8 0; crest over trough at the end 2.3 m
+rest     6: steepest at the end, median 21 deg; under 8 deg 0, under 12 0; a second before 18, under 8 0; crest over trough at the end 2.4 m
+slow    44: steepest at the end, median 21 deg; under 8 deg 1, under 12 1; a second before 20, under 8 0; crest over trough at the end 2.4 m

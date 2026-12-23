@@ -1,0 +1,25 @@
+56 rides, 6 waves, 4 seas
+-12 cm slow              up at 2.5/4/5/6/8/10 s  56 /  53 /  27 /  18 /  14 /  10  mean  6.40  +0/-0  nose at 3 s  +0.0 (mid +0.0)   rocks 0.07 a second, 5 deg 0.23; lean rms  9.6, rate 29.4
+-6 cm always             up at 2.5/4/5/6/8/10 s  56 /  52 /  28 /  19 /  15 /  11  mean  6.50  +7/-3  nose at 3 s  -1.1 (mid -1.0)   rocks 0.07 a second, 5 deg 0.19; lean rms  7.4, rate 18.6
+-6 cm slow               up at 2.5/4/5/6/8/10 s  56 /  52 /  32 /  21 /  15 /  10  mean  6.56  +14/-3  nose at 3 s  +0.1 (mid +0.0)   rocks 0.08 a second, 5 deg 0.18; lean rms  8.7, rate 29.4
++12 cm always            up at 2.5/4/5/6/8/10 s  56 /  52 /  40 /  28 /  17 /  14  mean  7.12  +31/-4  nose at 3 s  +3.6 (mid +3.5)   rocks 0.07 a second, 5 deg 0.18; lean rms  9.9, rate 17.5
+slow up                  up at 2.5/4/5/6/8/10 s  56 /  52 /  38 /  23 /  16 /  12  mean  6.91  +26/-1  nose at 3 s  +0.2 (mid +0.0)   rocks 0.05 a second, 5 deg 0.17; lean rms  8.5, rate 21.5
++6 cm slow               up at 2.5/4/5/6/8/10 s  56 /  50 /  39 /  25 /  19 /  13  mean  7.06  +30/-4  nose at 3 s  +0.3 (mid -0.0)   rocks 0.07 a second, 5 deg 0.14; lean rms  8.9, rate 17.4
++12 cm slow              up at 2.5/4/5/6/8/10 s  56 /  52 /  40 /  28 /  20 /  14  mean  7.20  +31/-4  nose at 3 s  +0.4 (mid +0.0)   rocks 0.08 a second, 5 deg 0.13; lean rms  8.6, rate 20.7
++6 cm always             up at 2.5/4/5/6/8/10 s  56 /  53 /  39 /  26 /  18 /  12  mean  7.08  +31/-4  nose at 3 s  +1.8 (mid +1.7)   rocks 0.07 a second, 5 deg 0.13; lean rms  9.2, rate 20.6
++20 cm slow              up at 2.5/4/5/6/8/10 s  56 /  52 /  40 /  27 /  20 /  13  mean  7.29  +35/-2  nose at 3 s  +0.6 (mid +0.0)   rocks 0.07 a second, 5 deg 0.15; lean rms  9.7, rate 15.5
+now                      up at 2.5/4/5/6/8/10 s  56 /  46 /  19 /  12 /   7 /   6  mean  5.59  +4/-23  nose at 3 s  +1.4 (mid -0.0)   rocks 0.13 a second, 5 deg 0.23; lean rms 11.1, rate 24.1
+now, +20 cm              up at 2.5/4/5/6/8/10 s  56 /  44 /  19 /  14 /   9 /   6  mean  5.69  +3/-24  nose at 3 s  +1.7 (mid -0.0)   rocks 0.13 a second, 5 deg 0.20; lean rms 11.4, rate 20.7
+now, right stick         up at 2.5/4/5/6/8/10 s  56 /  46 /  23 /  13 /   7 /   6  mean  5.69  +6/-22  nose at 3 s  +1.4 (mid -0.0)   rocks 0.13 a second, 5 deg 0.20; lean rms 10.8, rate 22.1
+slow up, +20 cm early    up at 2.5/4/5/6/8/10 s  56 /  54 /  41 /  28 /  20 /  16  mean  7.34  +32/-2  nose at 3 s  +2.4 (mid +1.5)   rocks 0.07 a second, 5 deg 0.14; lean rms  8.9, rate 15.9
+slow up, +30 cm          up at 2.5/4/5/6/8/10 s  56 /  53 /  39 /  29 /  19 /  13  mean  7.22  +32/-2  nose at 3 s  +0.7 (mid +0.0)   rocks 0.05 a second, 5 deg 0.10; lean rms  8.8, rate 13.6
+slow up, right stick     up at 2.5/4/5/6/8/10 s  56 /  50 /  38 /  25 /  19 /  13  mean  7.06  +29/-4  nose at 3 s  +0.3 (mid -0.0)   rocks 0.05 a second, 5 deg 0.13; lean rms  8.2, rate 16.6
+R2   28 rides, 6 waves: 6.26 -> 6.39 s, longer 3, shorter 1; waves better 2, worse 0
+     now               28 /  24 /  12 /   9 /   6 /   5
+     now, right stick  28 /  24 /  14 /  10 /   6 /   5
+L2   28 rides, 6 waves: 4.91 -> 4.98 s, longer 2, shorter 0; waves better 2, worse 0
+     now               28 /  22 /   7 /   3 /   1 /   1
+     now, right stick  28 /  22 /   9 /   3 /   1 /   1
+all  56 rides, 6 waves: 5.59 -> 5.69 s, longer 5, shorter 1; waves better 4, worse 0
+     now               56 /  46 /  19 /  12 /   7 /   6
+     now, right stick  56 /  46 /  23 /  13 /   7 /   6

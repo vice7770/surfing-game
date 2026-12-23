@@ -1,0 +1,18 @@
+turns back down 83
+   nose from straight in, deg   quarter  24.4  47.2  66.8
+   speed, m/s                   quarter   6.6   7.7   8.8
+   ahead of the crest, m        quarter   4.6   6.4   8.7
+   slope, deg                   quarter   4.7  11.7  18.5
+   stick held, s                quarter   0.4   0.4   0.8
+   nose half a second after     quarter  12.5  29.2  44.0
+   speed then                   quarter   6.4   7.3   8.3
+   ahead then                   quarter   3.3   5.2   6.8
+turns further up 74
+   nose from straight in, deg   quarter  12.2  33.0  46.9
+   speed, m/s                   quarter   6.8   8.7  10.0
+   ahead of the crest, m        quarter   4.2   5.9   7.7
+   slope, deg                   quarter   9.1  15.0  19.1
+   stick held, s                quarter   0.4   0.4   0.9
+   nose half a second after     quarter  28.2  45.2  70.2
+   speed then                   quarter   7.0   8.3   9.0
+   ahead then                   quarter   4.6   6.4   8.7

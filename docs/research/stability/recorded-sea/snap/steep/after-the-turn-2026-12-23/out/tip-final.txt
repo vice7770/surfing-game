@@ -1,0 +1,19 @@
+Big, no push, three stances (fin, fn)
+now                149 slow falls: through the water 3.7 m/s (quarters 2.8 to 4.3; 50 at 4 or more), over the ground 4.8; then 0.8 s to the fall, 5.9 s after the stand
+wetter             160 slow falls: through the water 3.8 m/s (quarters 3.0 to 4.4; 60 at 4 or more), over the ground 4.7; then 0.8 s to the fall, 6.3 s after the stand
+slow up            125 slow falls: through the water 1.9 m/s (quarters 0.5 to 2.6; 0 at 4 or more), over the ground 3.4; then 0.5 s to the fall, 6.4 s after the stand
+wetter, slow up    131 slow falls: through the water 1.7 m/s (quarters 0.6 to 2.4; 3 at 4 or more), over the ground 3.3; then 0.5 s to the fall, 7.3 s after the stand
+Big, push, Compress (puR)
+now                 53 slow falls: through the water 3.7 m/s (quarters 2.4 to 4.2; 15 at 4 or more), over the ground 4.8; then 0.9 s to the fall, 8.4 s after the stand
+slow up             43 slow falls: through the water 1.4 m/s (quarters 0.4 to 2.2; 0 at 4 or more), over the ground 3.4; then 0.6 s to the fall, 7.7 s after the stand
+Big, push, Crouch (puL)
+now                 31 slow falls: through the water 3.8 m/s (quarters 2.3 to 4.3; 11 at 4 or more), over the ground 5.0; then 0.8 s to the fall, 5.3 s after the stand
+slow up             33 slow falls: through the water 2.1 m/s (quarters 0.9 to 2.7; 0 at 4 or more), over the ground 3.8; then 0.7 s to the fall, 6.2 s after the stand
+Medium, no push (finm, fnm)
+now                104 slow falls: through the water 4.1 m/s (quarters 3.7 to 4.4; 63 at 4 or more), over the ground 4.5; then 0.7 s to the fall, 4.3 s after the stand
+wetter              98 slow falls: through the water 4.2 m/s (quarters 3.8 to 4.6; 63 at 4 or more), over the ground 4.6; then 0.8 s to the fall, 4.4 s after the stand
+slow up             96 slow falls: through the water 2.0 m/s (quarters 0.9 to 2.4; 5 at 4 or more), over the ground 3.1; then 0.5 s to the fall, 5.4 s after the stand
+wetter, slow up     88 slow falls: through the water 1.8 m/s (quarters 0.9 to 2.5; 5 at 4 or more), over the ground 3.0; then 0.5 s to the fall, 5.4 s after the stand
+Medium, push, Compress (pmR)
+now                 34 slow falls: through the water 4.2 m/s (quarters 3.8 to 4.4; 23 at 4 or more), over the ground 4.6; then 0.9 s to the fall, 4.3 s after the stand
+slow up             32 slow falls: through the water 1.1 m/s (quarters 0.2 to 2.1; 2 at 4 or more), over the ground 2.9; then 0.5 s to the fall, 5.6 s after the stand

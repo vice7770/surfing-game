@@ -1,0 +1,20 @@
+puR: 120 rides, 30 waves, 9 seas, mean 6.95 -> 8.01, longer 60, shorter 4
+puL: 57 rides, 14 waves, 4 seas, mean 5.58 -> 6.13, longer 21, shorter 2
+pmR: 57 rides, 12 waves, 3 seas, mean 5.47 -> 7.06, longer 34, shorter 4
+pmT: 30 rides, 6 waves, 2 seas, mean 4.03 -> 5.38, longer 23, shorter 1
+all 264 rides 42 waves; mean 6.0 -> 7.1 longer 138 shorter 11
+s        0    1    2    3    4    5    6    7    8    9   10   11   12
+today  100   99   89   86   67   47   36   31   29   25   21   14   10
+cure   100   98   89   86   78   63   52   46   42   39   34   25   19
+puR 120 rides on 30 waves, 9 seas
+  now  up at 1.5/2.5/4/5/6/8/10/12 s 110 / 106 /  94 /  71 /  57 /  50 /  38 /  22  mean  6.95  +0/-0  nose at 2 s   39, 3 s   52  slow 50, white water 25, first turn 14, turning up 9
+  up   up at 1.5/2.5/4/5/6/8/10/12 s 108 / 104 /  97 /  85 /  74 /  64 /  58 /  40  mean  8.01  +60/-4  nose at 2 s   39, 3 s   50  slow 41, white water 18, first turn 16, turning up 5
+puL 57 rides on 14 waves, 4 seas
+  now  up at 1.5/2.5/4/5/6/8/10/12 s  48 /  45 /  36 /  23 /  20 /  14 /  12 /   5  mean  5.58  +0/-0  nose at 2 s   38, 3 s   51  slow 29, first turn 15, white water 5, turning up 3
+  up   up at 1.5/2.5/4/5/6/8/10/12 s  48 /  45 /  39 /  30 /  26 /  18 /  13 /   8  mean  6.13  +21/-2  nose at 2 s   38, 3 s   49  slow 28, first turn 15, white water 4, turning up 2
+pmR 57 rides on 12 waves, 3 seas
+  now  up at 1.5/2.5/4/5/6/8/10/12 s  56 /  53 /  36 /  24 /  17 /  12 /   6 /   0  mean  5.47  +0/-0  nose at 2 s   51, 3 s   56  slow 46, white water 8, first turn 2, turning down 1
+  up   up at 1.5/2.5/4/5/6/8/10/12 s  56 /  54 /  46 /  40 /  32 /  25 /  15 /   0  mean  7.06  +34/-4  nose at 2 s   51, 3 s   54  slow 44, white water 12, first turn 1
+pmT 30 rides on 6 waves, 2 seas
+  now  up at 1.5/2.5/4/5/6/8/10/12 s  30 /  27 /  12 /   5 /   1 /   1 /   0 /   0  mean  4.03  +0/-0  nose at 2 s   46, 3 s   65  slow 29, first turn 1
+  up   up at 1.5/2.5/4/5/6/8/10/12 s  30 /  27 /  24 /  12 /   6 /   5 /   4 /   2  mean  5.38  +23/-1  nose at 2 s   47, 3 s   63  slow 27, white water 1

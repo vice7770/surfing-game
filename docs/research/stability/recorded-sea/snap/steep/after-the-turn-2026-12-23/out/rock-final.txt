@@ -1,0 +1,16 @@
+now                           408 s slow in 198 spells  lean rms 10.4 deg, rate rms  22.3 deg/s, over 10 deg  21 %   turns of 8 deg or more a second 0.06   board's roll rms 11.2   nose rate rms   22 deg/s   bar under 0.3   1 %
+wetter                        395 s slow in 200 spells  lean rms 11.1 deg, rate rms  22.1 deg/s, over 10 deg  25 %   turns of 8 deg or more a second 0.04   board's roll rms 12.0   nose rate rms   23 deg/s   bar under 0.3   2 %
+slow up                       596 s slow in 227 spells  lean rms  8.2 deg, rate rms  26.5 deg/s, over 10 deg   9 %   turns of 8 deg or more a second 0.07   board's roll rms  7.6   nose rate rms   32 deg/s   bar under 0.3   3 %
+wetter, slow up               608 s slow in 227 spells  lean rms  7.6 deg, rate rms  20.5 deg/s, over 10 deg   9 %   turns of 8 deg or more a second 0.06   board's roll rms  8.0   nose rate rms   25 deg/s   bar under 0.3   3 %
+push
+now                           225 s slow in 103 spells  lean rms 11.6 deg, rate rms  23.2 deg/s, over 10 deg  24 %   turns of 8 deg or more a second 0.06   board's roll rms 12.5   nose rate rms   24 deg/s   bar under 0.3   1 %
+slow up                       339 s slow in 112 spells  lean rms  8.0 deg, rate rms  21.3 deg/s, over 10 deg  10 %   turns of 8 deg or more a second 0.11   board's roll rms  8.6   nose rate rms   27 deg/s   bar under 0.3   3 %
+now                            78 s slow in  42 spells  lean rms 10.6 deg, rate rms  19.8 deg/s, over 10 deg  19 %   turns of 8 deg or more a second 0.09   board's roll rms 11.0   nose rate rms   19 deg/s   bar under 0.3   1 %
+slow up                       114 s slow in  45 spells  lean rms  7.7 deg, rate rms  30.2 deg/s, over 10 deg  11 %   turns of 8 deg or more a second 0.10   board's roll rms  8.3   nose rate rms   35 deg/s   bar under 0.3   2 %
+Medium
+now                           250 s slow in 125 spells  lean rms 10.2 deg, rate rms  24.2 deg/s, over 10 deg  24 %   turns of 8 deg or more a second 0.16   board's roll rms 10.8   nose rate rms   23 deg/s   bar under 0.3   1 %
+wetter                        243 s slow in 117 spells  lean rms 10.9 deg, rate rms  24.3 deg/s, over 10 deg  26 %   turns of 8 deg or more a second 0.14   board's roll rms 11.9   nose rate rms   26 deg/s   bar under 0.3   1 %
+slow up                       412 s slow in 148 spells  lean rms  9.3 deg, rate rms  33.9 deg/s, over 10 deg  10 %   turns of 8 deg or more a second 0.09   board's roll rms  7.5   nose rate rms   46 deg/s   bar under 0.3   4 %
+wetter, slow up               406 s slow in 142 spells  lean rms  9.1 deg, rate rms  29.9 deg/s, over 10 deg  10 %   turns of 8 deg or more a second 0.10   board's roll rms  7.8   nose rate rms   37 deg/s   bar under 0.3   3 %
+now                           100 s slow in  44 spells  lean rms 10.4 deg, rate rms  26.2 deg/s, over 10 deg  24 %   turns of 8 deg or more a second 0.17   board's roll rms 10.8   nose rate rms   24 deg/s   bar under 0.3   1 %
+slow up                       178 s slow in  59 spells  lean rms 10.6 deg, rate rms  29.5 deg/s, over 10 deg  11 %   turns of 8 deg or more a second 0.08   board's roll rms  8.1   nose rate rms   36 deg/s   bar under 0.3   6 %

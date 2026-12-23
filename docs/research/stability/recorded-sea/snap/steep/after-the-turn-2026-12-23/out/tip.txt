@@ -1,0 +1,8 @@
+now                         49 slow falls; speed over the ground as the lean passes 12 deg for the last time: median 5.2, under 4: 5, 4-5: 15, 5-6: 24, 6-7: 3, over 7: 2;  from there to the fall 0.8 s
+let in, slow                48 slow falls; speed over the ground as the lean passes 12 deg for the last time: median 5.2, under 4: 5, 4-5: 16, 5-6: 22, 6-7: 3, over 7: 2;  from there to the fall 0.8 s
+let in                      48 slow falls; speed over the ground as the lean passes 12 deg for the last time: median 5.2, under 4: 5, 4-5: 16, 5-6: 22, 6-7: 3, over 7: 2;  from there to the fall 0.8 s
+quick, slow                 47 slow falls; speed over the ground as the lean passes 12 deg for the last time: median 5.2, under 4: 5, 4-5: 14, 5-6: 24, 6-7: 2, over 7: 2;  from there to the fall 0.8 s
+let in and quick, slow      47 slow falls; speed over the ground as the lean passes 12 deg for the last time: median 5.2, under 4: 5, 4-5: 15, 5-6: 23, 6-7: 2, over 7: 2;  from there to the fall 0.8 s
+let in, back 2, slow        52 slow falls; speed over the ground as the lean passes 12 deg for the last time: median 3.8, under 4: 30, 4-5: 18, 5-6: 3, 6-7: 1, over 7: 0;  from there to the fall 0.6 s
+slow up                     50 slow falls; speed over the ground as the lean passes 12 deg for the last time: median 3.4, under 4: 37, 4-5: 9, 5-6: 2, 6-7: 2, over 7: 0;  from there to the fall 0.5 s
+back 4, slow                55 slow falls; speed over the ground as the lean passes 12 deg for the last time: median 3.6, under 4: 37, 4-5: 7, 5-6: 10, 6-7: 1, over 7: 0;  from there to the fall 0.5 s

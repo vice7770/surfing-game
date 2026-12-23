@@ -1,0 +1,8 @@
+R2 now        to 75, down to 25 from 6 m, up to 75 from 6 m               40 turns,  9 waves: up  34 /  31 /  16 /   8 /   2 /   1 /   0 /   0  mean 3.70 s  speed after 2 s 6.4  furthest nose 125  turned back down 2
+R2 now        to 75, down to 25 from 8 m, up to 75 from 6 m               40 turns,  9 waves: up  34 /  31 /  19 /  12 /   6 /   3 /   2 /   0  mean 4.21 s  speed after 2 s 6.5  furthest nose 116  turned back down 10
+R2 now        to 75, down to 40 from 8 m, up to 75 from 6 m               40 turns,  9 waves: up  34 /  31 /  20 /  12 /   6 /   4 /   4 /   1  mean 4.36 s  speed after 2 s 6.6  furthest nose 116  turned back down 10
+R2 now        to 85, down to 30 from 9 m, up to 80 from 7 m               40 turns,  9 waves: up  34 /  31 /  18 /  10 /   3 /   0 /   0 /   0  mean 3.77 s  speed after 2 s 6.3  furthest nose 115  turned back down 9
+R2 now        75, then let go                                             40 turns,  9 waves: up  34 /  31 /  17 /   9 /   5 /   0 /   0 /   0  mean 3.79 s  speed after 2 s 6.1  furthest nose 120  turned back down 0
+R2 now        to 75, down to 25 from 8 m, up to 75 from 6 m, from 1.0 s   40 turns,  9 waves: up  40 /  35 /  19 /  12 /   6 /   2 /   1 /   0  mean 4.50 s  speed after 2 s 6.9  furthest nose 129  turned back down 3
+R2 now        to 60, down to 25 from 8 m, up to 60 from 6 m               40 turns,  9 waves: up  34 /  31 /  26 /  18 /  13 /   9 /   6 /   3  mean 5.38 s  speed after 2 s 7.1  furthest nose 97  turned back down 23
+R2 now        45, then let go                                             40 turns,  9 waves: up  34 /  31 /  28 /  17 /  14 /  13 /  10 /   5  mean 5.89 s  speed after 2 s 7.1  furthest nose 64  turned back down 5

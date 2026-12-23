@@ -1,0 +1,45 @@
+Big, twelve-second rides, no push, seas 10, 6, 1, 12, 4, 11
+270 rides of caught waves, 21 waves, 6 seas; 66 not caught
+R2   now               90  up at 1.5/2.5/4/5/6/8/10 s  78 /  74 /  64 /  49 /  41 /  36 /  27  mean  6.56  +0/-0  waves +0/-0  nose at 2 s +0.0, 3 s +0.0  slow 47, first turn 18, white water 12, turning up 1
+R2   wetter            90  up at 1.5/2.5/4/5/6/8/10 s  86 /  85 /  76 /  60 /  52 /  37 /  28  mean  7.33  +24/-21  waves +9/-8  nose at 2 s +3.7, 3 s +0.6  slow 57, white water 12, first turn 7, turning up 3
+R2   slow up           90  up at 1.5/2.5/4/5/6/8/10 s  78 /  74 /  69 /  61 /  52 /  44 /  38  mean  7.57  +40/-2  waves +14/-1  nose at 2 s +0.1, 3 s +0.2  slow 34, first turn 16, white water 13, turning up 1
+R2   wetter, slow up   90  up at 1.5/2.5/4/5/6/8/10 s  86 /  84 /  79 /  72 /  63 /  54 /  41  mean  8.50  +47/-9  waves +17/-2  nose at 2 s +3.8, 3 s +1.0  slow 44, white water 10, first turn 6, turning up 2
+L2   now               90  up at 1.5/2.5/4/5/6/8/10 s  75 /  68 /  57 /  39 /  32 /  29 /  20  mean  5.74  +0/-0  waves +0/-0  nose at 2 s +0.0, 3 s +0.0  slow 47, first turn 24, white water 11, turning up 1
+L2   wetter            90  up at 1.5/2.5/4/5/6/8/10 s  74 /  72 /  63 /  45 /  36 /  35 /  25  mean  6.32  +21/-12  waves +12/-5  nose at 2 s +2.9, 3 s +0.5  slow 49, first turn 19, white water 11, turning up 2
+L2   slow up           90  up at 1.5/2.5/4/5/6/8/10 s  75 /  68 /  62 /  49 /  40 /  36 /  29  mean  6.54  +41/-1  waves +15/-0  nose at 2 s +0.0, 3 s -0.6  slow 38, first turn 24, white water 9, turning up 2
+L2   wetter, slow up   90  up at 1.5/2.5/4/5/6/8/10 s  74 /  72 /  64 /  56 /  48 /  40 /  32  mean  7.03  +49/-5  waves +18/-1  nose at 2 s +2.9, 3 s -0.2  slow 39, first turn 19, white water 8, turning up 3
+tall now               90  up at 1.5/2.5/4/5/6/8/10 s  88 /  80 /  73 /  47 /  30 /  12 /   6  mean  5.55  +0/-0  waves +0/-0  nose at 2 s +0.0, 3 s +0.0  slow 54, white water 17, first turn 10, turning down 8, turning up 1
+tall wetter            90  up at 1.5/2.5/4/5/6/8/10 s  88 /  81 /  74 /  47 /  32 /  14 /   6  mean  5.60  +12/-17  waves +5/-8  nose at 2 s +2.7, 3 s +2.3  slow 53, white water 21, first turn 8, turning down 5, turning up 1
+tall slow up           90  up at 1.5/2.5/4/5/6/8/10 s  88 /  79 /  75 /  53 /  41 /  27 /  18  mean  6.51  +38/-4  waves +15/-1  nose at 2 s -0.1, 3 s +0.2  slow 50, white water 13, first turn 11, turning down 4
+tall wetter, slow up   90  up at 1.5/2.5/4/5/6/8/10 s  88 /  80 /  77 /  57 /  46 /  25 /  16  mean  6.60  +49/-10  waves +17/-2  nose at 2 s +2.8, 3 s +2.1  slow 45, white water 16, first turn 9, turning down 6, turning up 1
+all  now              270  up at 1.5/2.5/4/5/6/8/10 s 241 / 222 / 194 / 135 / 103 /  77 /  53  mean  5.95  +0/-0  waves +0/-0  nose at 2 s +0.0, 3 s +0.0  slow 148, first turn 52, white water 40, turning down 8, turning up 3
+all  wetter           270  up at 1.5/2.5/4/5/6/8/10 s 248 / 238 / 213 / 152 / 120 /  86 /  59  mean  6.42  +57/-50  waves +15/-6  nose at 2 s +3.1, 3 s +1.2  slow 159, white water 44, first turn 34, turning up 6, turning down 5
+all  slow up          270  up at 1.5/2.5/4/5/6/8/10 s 241 / 221 / 206 / 163 / 133 / 107 /  85  mean  6.87  +119/-7  waves +20/-0  nose at 2 s +0.0, 3 s -0.0  slow 122, first turn 51, white water 35, turning down 4, turning up 3
+all  wetter, slow up  270  up at 1.5/2.5/4/5/6/8/10 s 248 / 236 / 220 / 185 / 157 / 119 /  89  mean  7.38  +145/-24  waves +20/-1  nose at 2 s +3.1, 3 s +1.0  slow 128, first turn 34, white water 34, turning down 6, turning up 6
+
+Medium, seas 1, 2, 3
+156 rides of caught waves, 11 waves, 3 seas; 12 not caught
+R2   now               52  up at 1.5/2.5/4/5/6/8/10 s  52 /  50 /  34 /  22 /  17 /  12 /   6  mean  5.66  +0/-0  waves +0/-0  nose at 2 s +0.0, 3 s +0.0  slow 44, white water 7, first turn 1
+R2   wetter            52  up at 1.5/2.5/4/5/6/8/10 s  52 /  50 /  34 /  21 /  17 /   9 /   7  mean  5.45  +9/-13  waves +4/-5  nose at 2 s +2.8, 3 s +0.6  slow 40, white water 12
+R2   slow up           52  up at 1.5/2.5/4/5/6/8/10 s  52 /  50 /  44 /  39 /  30 /  21 /  13  mean  7.14  +29/-7  waves +9/-2  nose at 2 s -0.3, 3 s -3.9  slow 43, white water 8, first turn 1
+R2   wetter, slow up   52  up at 1.5/2.5/4/5/6/8/10 s  52 /  50 /  44 /  40 /  32 /  21 /  16  mean  7.33  +35/-9  waves +9/-2  nose at 2 s +2.3, 3 s -4.1  slow 39, white water 11
+L2   now               52  up at 1.5/2.5/4/5/6/8/10 s  52 /  50 /  34 /  15 /  10 /  10 /   6  mean  5.22  +0/-0  waves +0/-0  nose at 2 s +0.0, 3 s +0.0  slow 46, white water 5, first turn 1
+L2   wetter            52  up at 1.5/2.5/4/5/6/8/10 s  52 /  49 /  31 /  15 /  10 /   6 /   2  mean  4.85  +8/-14  waves +2/-5  nose at 2 s +2.0, 3 s +4.8  slow 45, white water 6
+L2   slow up           52  up at 1.5/2.5/4/5/6/8/10 s  52 /  50 /  39 /  34 /  29 /  20 /  16  mean  7.06  +35/-3  waves +11/-0  nose at 2 s +0.2, 3 s -2.2  slow 40, white water 8, turning down 1, first turn 1
+L2   wetter, slow up   52  up at 1.5/2.5/4/5/6/8/10 s  52 /  50 /  40 /  32 /  25 /  16 /  12  mean  6.51  +35/-5  waves +10/-1  nose at 2 s +2.0, 3 s +1.7  slow 37, white water 14
+tall now               52  up at 1.5/2.5/4/5/6/8/10 s  51 /  48 /  23 /   7 /   1 /   1 /   0  mean  4.03  +0/-0  waves +0/-0  nose at 2 s +0.0, 3 s +0.0  slow 50, white water 2
+tall wetter            52  up at 1.5/2.5/4/5/6/8/10 s  51 /  45 /  26 /   9 /   4 /   2 /   0  mean  4.20  +11/-3  waves +6/-2  nose at 2 s +2.3, 3 s -0.6  slow 48, white water 3, turning down 1
+tall slow up           52  up at 1.5/2.5/4/5/6/8/10 s  51 /  48 /  39 /  17 /  10 /   7 /   5  mean  5.17  +36/-1  waves +11/-0  nose at 2 s -0.1, 3 s -1.2  slow 49, white water 2
+tall wetter, slow up   52  up at 1.5/2.5/4/5/6/8/10 s  51 /  46 /  39 /  22 /  13 /   7 /   2  mean  5.07  +38/-3  waves +10/-1  nose at 2 s +2.3, 3 s -3.3  slow 47, white water 4, turning down 1
+all  now              156  up at 1.5/2.5/4/5/6/8/10 s 155 / 148 /  91 /  44 /  28 /  23 /  12  mean  4.97  +0/-0  waves +0/-0  nose at 2 s +0.0, 3 s +0.0  slow 140, white water 14, first turn 2
+all  wetter           156  up at 1.5/2.5/4/5/6/8/10 s 155 / 144 /  91 /  45 /  31 /  17 /   9  mean  4.83  +28/-30  waves +5/-5  nose at 2 s +2.4, 3 s +1.7  slow 133, white water 21, turning down 1
+all  slow up          156  up at 1.5/2.5/4/5/6/8/10 s 155 / 148 / 122 /  90 /  69 /  48 /  34  mean  6.46  +100/-11  waves +10/-1  nose at 2 s -0.1, 3 s -2.5  slow 132, white water 18, first turn 2, turning down 1
+all  wetter, slow up  156  up at 1.5/2.5/4/5/6/8/10 s 155 / 146 / 123 /  94 /  70 /  44 /  30  mean  6.31  +108/-17  waves +9/-2  nose at 2 s +2.2, 3 s -1.8  slow 123, white water 29, turning down 1
+
+slow up against now: 21 waves, 270 rides; mean gain a wave +0.94 s (middle +0.88); waves better 20, worse 0 (a coin gives this or more with p 0.0000)
+wetter against now: 21 waves, 270 rides; mean gain a wave +0.45 s (middle +0.23); waves better 13, worse 4 (a coin gives this or more with p 0.0490)
+wetter, slow up against now: 21 waves, 270 rides; mean gain a wave +1.44 s (middle +1.33); waves better 20, worse 1 (a coin gives this or more with p 0.0000)
+wetter, slow up against slow up: 21 waves, 270 rides; mean gain a wave +0.51 s (middle +0.33); waves better 13, worse 7 (a coin gives this or more with p 0.2632)
+slow up against now: 11 waves, 156 rides; mean gain a wave +1.59 s (middle +1.60); waves better 10, worse 0 (a coin gives this or more with p 0.0020)
+wetter against now: 11 waves, 156 rides; mean gain a wave -0.14 s (middle +0.01); waves better 4, worse 4 (a coin gives this or more with p 1.0000)
+wetter, slow up against now: 11 waves, 156 rides; mean gain a wave +1.32 s (middle +1.27); waves better 9, worse 0 (a coin gives this or more with p 0.0039)

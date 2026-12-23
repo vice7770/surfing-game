@@ -1,0 +1,41 @@
+the eight waves of six seas where boards run out, 72 turns
+now
+   lean  0- 3 deg:  200 moments, feet     8 mm out toward the lean, and 0.3 s later the lean has changed by  +1.2 deg
+   lean  3- 6 deg:  121 moments, feet    14 mm out toward the lean, and 0.3 s later the lean has changed by  +4.7 deg
+   lean  6- 9 deg:   85 moments, feet    18 mm out toward the lean, and 0.3 s later the lean has changed by  +6.2 deg
+   lean  9-12 deg:   66 moments, feet    25 mm out toward the lean, and 0.3 s later the lean has changed by  +5.9 deg
+   lean 12-15 deg:   39 moments, feet    50 mm out toward the lean, and 0.3 s later the lean has changed by +14.1 deg
+   lean 15-18 deg:   31 moments, feet    52 mm out toward the lean, and 0.3 s later the lean has changed by +14.4 deg
+   lean 18-21 deg:   28 moments, feet    58 mm out toward the lean, and 0.3 s later the lean has changed by +15.1 deg
+   lean 21-24 deg:   14 moments, feet    48 mm out toward the lean, and 0.3 s later the lean has changed by +20.5 deg
+   lean 24-27 deg:    1 moments, feet   130 mm out toward the lean, and 0.3 s later the lean has changed by +46.0 deg
+b1 a.2 e.08
+   lean  0- 3 deg:  518 moments, feet     0 mm out toward the lean, and 0.3 s later the lean has changed by  +0.2 deg
+   lean  3- 6 deg:  260 moments, feet    -1 mm out toward the lean, and 0.3 s later the lean has changed by  +0.9 deg
+   lean  6- 9 deg:  128 moments, feet     1 mm out toward the lean, and 0.3 s later the lean has changed by  +0.7 deg
+   lean  9-12 deg:   31 moments, feet     1 mm out toward the lean, and 0.3 s later the lean has changed by  +0.6 deg
+   lean 12-15 deg:    9 moments, feet    66 mm out toward the lean, and 0.3 s later the lean has changed by  +9.8 deg
+   lean 15-18 deg:    1 moments, feet    76 mm out toward the lean, and 0.3 s later the lean has changed by +10.7 deg
+   lean 18-21 deg:    2 moments, feet    78 mm out toward the lean, and 0.3 s later the lean has changed by +11.9 deg
+   lean 21-24 deg:    1 moments, feet   130 mm out toward the lean, and 0.3 s later the lean has changed by  +5.3 deg
+
+all caught waves of six seas, three stances, 270 rides
+now
+   lean  0- 3 deg:  836 moments, feet     1 mm out toward the lean, and 0.3 s later the lean has changed by  +0.4 deg
+   lean  3- 6 deg:  416 moments, feet     8 mm out toward the lean, and 0.3 s later the lean has changed by  +2.3 deg
+   lean  6- 9 deg:  416 moments, feet     9 mm out toward the lean, and 0.3 s later the lean has changed by  +1.6 deg
+   lean  9-12 deg:  219 moments, feet    16 mm out toward the lean, and 0.3 s later the lean has changed by  +4.1 deg
+   lean 12-15 deg:  100 moments, feet    42 mm out toward the lean, and 0.3 s later the lean has changed by +12.2 deg
+   lean 15-18 deg:   70 moments, feet    51 mm out toward the lean, and 0.3 s later the lean has changed by +14.1 deg
+   lean 18-21 deg:   53 moments, feet    62 mm out toward the lean, and 0.3 s later the lean has changed by +15.5 deg
+   lean 21-24 deg:   35 moments, feet    66 mm out toward the lean, and 0.3 s later the lean has changed by +17.3 deg
+   lean 24-27 deg:    1 moments, feet   130 mm out toward the lean, and 0.3 s later the lean has changed by +46.0 deg
+slow up
+   lean  0- 3 deg: 1555 moments, feet     0 mm out toward the lean, and 0.3 s later the lean has changed by  +0.1 deg
+   lean  3- 6 deg:  869 moments, feet     1 mm out toward the lean, and 0.3 s later the lean has changed by  +0.5 deg
+   lean  6- 9 deg:  405 moments, feet     1 mm out toward the lean, and 0.3 s later the lean has changed by  +0.6 deg
+   lean  9-12 deg:  113 moments, feet     3 mm out toward the lean, and 0.3 s later the lean has changed by  +0.5 deg
+   lean 12-15 deg:   25 moments, feet    44 mm out toward the lean, and 0.3 s later the lean has changed by  +9.7 deg
+   lean 15-18 deg:   10 moments, feet    41 mm out toward the lean, and 0.3 s later the lean has changed by +12.3 deg
+   lean 18-21 deg:   10 moments, feet    56 mm out toward the lean, and 0.3 s later the lean has changed by  +7.6 deg
+   lean 21-24 deg:    7 moments, feet    73 mm out toward the lean, and 0.3 s later the lean has changed by  +8.6 deg

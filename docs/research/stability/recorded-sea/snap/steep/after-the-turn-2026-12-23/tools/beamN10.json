@@ -1,0 +1,1 @@
+{"gpu": true, "react": false, "strikes": [true], "after": 5.1, "wait": 12, "taps": [], "xs": [0], "waves": 8, "faces": ["now"], "variants": {"now": {}}, "seed": 10, "plans": [{"dir": 1, "t0": 0.2, "deg": 45, "slope": 90, "rest": 0, "sticks": []}], "beam": {"from": 0.2, "every": 0.4, "keep": 14, "moves": [-1, 1, 0], "until": 12, "near": 6.5, "metre": 8}, "only": [7, 8]}

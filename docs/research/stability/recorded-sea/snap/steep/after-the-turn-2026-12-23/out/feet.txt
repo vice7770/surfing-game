@@ -1,0 +1,18 @@
+now
+   lean  0- 3 deg:  256 moments, feet     4 mm out toward the lean, and 0.3 s later the lean has changed by  +0.6 deg
+   lean  3- 6 deg:  131 moments, feet    13 mm out toward the lean, and 0.3 s later the lean has changed by  +4.5 deg
+   lean  6- 9 deg:   91 moments, feet    17 mm out toward the lean, and 0.3 s later the lean has changed by  +5.4 deg
+   lean  9-12 deg:   76 moments, feet    21 mm out toward the lean, and 0.3 s later the lean has changed by  +5.2 deg
+   lean 12-15 deg:   42 moments, feet    48 mm out toward the lean, and 0.3 s later the lean has changed by +12.7 deg
+   lean 15-18 deg:   32 moments, feet    50 mm out toward the lean, and 0.3 s later the lean has changed by +15.2 deg
+   lean 18-21 deg:   29 moments, feet    57 mm out toward the lean, and 0.3 s later the lean has changed by +15.6 deg
+   lean 21-24 deg:   15 moments, feet    42 mm out toward the lean, and 0.3 s later the lean has changed by +20.2 deg
+   lean 24-27 deg:    1 moments, feet   130 mm out toward the lean, and 0.3 s later the lean has changed by +46.0 deg
+slow up
+   lean  0- 3 deg:  553 moments, feet    -1 mm out toward the lean, and 0.3 s later the lean has changed by  +0.0 deg
+   lean  3- 6 deg:  205 moments, feet    -6 mm out toward the lean, and 0.3 s later the lean has changed by  +0.8 deg
+   lean  6- 9 deg:   92 moments, feet     7 mm out toward the lean, and 0.3 s later the lean has changed by  +0.8 deg
+   lean  9-12 deg:   33 moments, feet    20 mm out toward the lean, and 0.3 s later the lean has changed by  +0.4 deg
+   lean 12-15 deg:    7 moments, feet   119 mm out toward the lean, and 0.3 s later the lean has changed by  +7.2 deg
+   lean 15-18 deg:    3 moments, feet   123 mm out toward the lean, and 0.3 s later the lean has changed by  +7.4 deg
+   lean 18-21 deg:    1 moments, feet   106 mm out toward the lean, and 0.3 s later the lean has changed by  +5.0 deg

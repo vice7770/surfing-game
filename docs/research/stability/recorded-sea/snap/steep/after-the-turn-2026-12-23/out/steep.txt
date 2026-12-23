@@ -1,0 +1,18 @@
+catch, wetter: 75 surfers, 150 climbs; 29 climbs of 19 surfers on 11 waves reached the steep part, at 2.8 m/s (most 7.9)
+    none@20      up 1/2/3/5 s later: 7 / 2 / 2 / 2 of 29
+    none@35      up 1/2/3/5 s later: 7 / 2 / 2 / 1 of 29
+    none@50      up 1/2/3/5 s later: 7 / 2 / 2 / 1 of 29
+    none@65      up 1/2/3/5 s later: 7 / 2 / 1 / 1 of 29
+    none@80      up 1/2/3/5 s later: 7 / 2 / 2 / 1 of 29
+    rb20x15@50   up 1/2/3/5 s later: 8 / 2 / 2 / 1 of 29
+    rb37x15@65   up 1/2/3/5 s later: 8 / 2 / 1 / 1 of 29
+    rb37x15@80   up 1/2/3/5 s later: 8 / 2 / 2 / 1 of 29
+catch: 75 surfers, 150 climbs; 28 climbs of 19 surfers on 11 waves reached the steep part, at 2.8 m/s (most 7.0)
+    none@20      up 1/2/3/5 s later: 6 / 0 / 0 / 0 of 28
+    none@35      up 1/2/3/5 s later: 6 / 0 / 0 / 0 of 28
+    none@50      up 1/2/3/5 s later: 6 / 0 / 0 / 0 of 28
+    none@65      up 1/2/3/5 s later: 6 / 0 / 0 / 0 of 28
+    none@80      up 1/2/3/5 s later: 6 / 0 / 0 / 0 of 28
+    rb20x15@50   up 1/2/3/5 s later: 6 / 0 / 0 / 0 of 28
+    rb37x15@65   up 1/2/3/5 s later: 5 / 0 / 0 / 0 of 28
+    rb37x15@80   up 1/2/3/5 s later: 5 / 0 / 0 / 0 of 28

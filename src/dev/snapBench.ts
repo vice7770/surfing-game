@@ -99,6 +99,12 @@ async function run(o: Any): Promise<void> {
       if (!me.trimmed) req.trim = 1;
       else if (me.plan?.trim && me.drive.mode === 1) req.trim = me.plan.trim;
     }
+    // `fore`: on a slow board with the stick centred the weight goes `shift` m toward the nose (all of it at `full` m/s through the water and under, none from `none`), eased in `ease` s. With `stick` it is the right stick that does it, `shift` of its way.
+    if (me.fore && standing) {
+      const F = me.fore, v = speedThroughWater(board, field, cueSample), slow = F.none > 1e6 ? 1 : Math.max(0, Math.min(1, (F.none - v) / (F.none - F.full))), free = Math.max(0, 1 - Math.abs(req.steer ?? 0) / 0.3);
+      const want = t - me.stand < (F.from ?? 1.2) ? 0 : F.shift * slow * free;
+      me.at = (me.at ?? 0) + (want - (me.at ?? 0)) * (1 - Math.exp(-STEP / (F.ease ?? 0.2))); if (F.stick) req.trim = me.at; else rider.copShift = me.at;
+    }
     session.step(STEP, field, req);
     if (me.strike) { const lip = falling?.(), vx = rider.velocity.x, vy = rider.velocity.y, vz = rider.velocity.z; if (lip) session.strike(lip); me.hit = (me.hit ?? 0) + Math.hypot(rider.velocity.x - vx, rider.velocity.y - vy, rider.velocity.z - vz); }
     session.holdInside(R.bounds, STEP);
@@ -140,7 +146,7 @@ async function run(o: Any): Promise<void> {
           if (how.press) (session.rider as Any).waterBalance.pressRule = how.press;
           if (how.most) (session.rider as Any).waterBalance.leanMost = how.most;
           session.place({ x: lineup.x + x, z: lineup.z + dz, heading: 0, speed: 0, phase: 'prone' }, field);
-          riders.push({ wave: post.waves, ...(o.zs ? { dz } : {}), x, strike, face: name, placed: t, session, gauge: new WaveFrameGauge({ directionX: Math.sin(direction), directionZ: Math.cos(direction) }), rows: [] });
+          riders.push({ wave: post.waves, ...(o.zs ? { dz } : {}), ...(how.fore ? { fore: how.fore } : {}), x, strike, face: name, placed: t, session, gauge: new WaveFrameGauge({ directionX: Math.sin(direction), directionZ: Math.cos(direction) }), rows: [] });
         }
       }
     }

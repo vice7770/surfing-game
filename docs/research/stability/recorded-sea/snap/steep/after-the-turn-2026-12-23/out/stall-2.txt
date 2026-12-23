@@ -1,0 +1,9 @@
+72 surfers on 8 waves
+now                        up at 2.5/4/5/6/8/10 s  72 /  59 /  30 /  19 /  12 /  11  mean  5.91 s  +0/-0   nose at 3 s  +0.0   slow 49, white water 10, turning up 2, first turn 1
+let in, slow               up at 2.5/4/5/6/8/10 s  72 /  59 /  31 /  19 /  12 /  11  mean  5.92 s  +0/-0   nose at 3 s  +0.0   slow 48, white water 11, turning up 2, first turn 1
+let in                     up at 2.5/4/5/6/8/10 s  72 /  59 /  31 /  20 /  12 /  11  mean  5.92 s  +0/-1   nose at 3 s  +0.0   slow 48, white water 11, turning up 2, first turn 1
+quick, slow                up at 2.5/4/5/6/8/10 s  72 /  59 /  30 /  20 /  13 /  12  mean  6.02 s  +2/-0   nose at 3 s  +0.0   slow 47, white water 11, turning up 2, first turn 1
+let in and quick, slow     up at 2.5/4/5/6/8/10 s  72 /  59 /  31 /  20 /  13 /  12  mean  6.03 s  +2/-0   nose at 3 s  +0.0   slow 47, white water 11, turning up 2, first turn 1
+let in, back 2, slow       up at 2.5/4/5/6/8/10 s  72 /  66 /  42 /  27 /  18 /  13  mean  6.55 s  +34/-6   nose at 3 s  -0.0   slow 52, white water 10, turning up 2
+slow up                    up at 2.5/4/5/6/8/10 s  72 /  68 /  51 /  31 /  24 /  19  mean  7.16 s  +45/-3   nose at 3 s  -0.0   slow 50, white water 7, turning up 1, first turn 1
+back 4, slow               up at 2.5/4/5/6/8/10 s  72 /  64 /  52 /  30 /  17 /  13  mean  6.56 s  +41/-9   nose at 3 s  -0.0   slow 55, white water 7, turning up 2, first turn 2
