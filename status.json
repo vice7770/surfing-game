@@ -1,5 +1,5 @@
 {
- "time": "2026-12-23T22:56:41.328Z",
+ "time": "2026-12-23T22:59:04.183Z",
  "node": "v22.14.0",
  "system": "darwin arm64",
  "processor": "Apple M4 Pro",
@@ -7,11 +7,11 @@
  "memoryGB": 52,
  "most": 1,
  "until": "2026-12-23T22:59:00.000Z",
- "stopping": false,
+ "stopping": true,
  "riding": [
   {
    "id": "control",
-   "minutes": 0,
+   "minutes": 2,
    "lines": 0
   }
  ],
