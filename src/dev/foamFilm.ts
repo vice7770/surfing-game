@@ -9,6 +9,7 @@
  * - `layers`: the steps (or `true`) at which each held moment is drawn again with one white off at a time.
  * Every camera draws the same held step, so the views and the layers show one moment. A row a step says the sea's time.
  */
+import { foamRelief } from './foamRelief';
 import { Data3DTexture, DataTexture, FloatType, PerspectiveCamera, RGBAFormat, RGFormat } from 'three';
 import { FOAM_PACKED } from '../scene/foamLive/foamFill';
 import { GPU_TIER_COMPONENTS } from '../game/PhysicalMode';
@@ -62,8 +63,6 @@ interface FoamShot {
   warm?: number;
   /** A surfer put on the wave at `step`, who then holds `input`, and from `turn` s on `then`. */
   rider?: { step: number; place: Record<string, unknown>; input?: Record<string, unknown>; turn?: number; then?: Record<string, unknown> };
-  /** The live foam as if the fronts lost so many times their power: a what-if, never the game. */
-  power?: number;
   /** And with other numbers of its forces and births (`FOAM_FORCES`, `FOAM_FILLING`). */
   numbers?: Record<string, number | [number, number]>;
   /** The still cloud of single pieces (`foamStillCloud`): each camera's moment again as `flat` (no head, no pieces) and by each name with these numbers of `STILL_CLOUD` and `PIECES_LOOK` (the pieces alone, the raised front off, the water under them white). */
@@ -111,7 +110,6 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
       for (let n = 0; n < 100 && (hooks.mode as Any).foamHeadLoad === 'loading'; n += 1) await new Promise((done) => setTimeout(done, 100));
       head = (hooks.mode as Any).foamHeadMesh;
       if (shot.thrown && (hooks.mode as Any).foamBitsMesh) (hooks.mode as Any).foamBitsMesh.power = shot.thrown;
-      if (shot.power && (hooks.mode as Any).liveFoam) (hooks.mode as Any).liveFoam.power = shot.power;
       const moves = (hooks.mode as Any).liveFoam?.motion;
       for (const [name, value] of Object.entries(shot.numbers ?? {})) if (moves) (name in moves.forces ? moves.forces : moves.filling)[name] = value;
       await log({ foamHead: (hooks.mode as Any).foamHeadLoad, name: head?.asset.info.name, bytes: head?.asset.bytes });
@@ -331,6 +329,10 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
         // And along the whole line: how the foam a metre is spread over the fronts that have landed, and the ten with the most (x, z, height, foam, seconds since).
         const landed = Array.from({ length: fronts }, (_, n) => front.subarray(16 * n, 16 * n + 16)).filter((r: Float32Array) => r[13] >= 0 && r[8] > 0.005).sort((a: Float32Array, b: Float32Array) => a[8] - b[8]);
         const show = (r: Float32Array) => [r[0], r[1], r[6], r[8], r[13]].map((v) => +v.toFixed(2));
+        if (near[0]) {
+          const { present } = mode.liveFoam.motion.state, sheets = [0, 1].map((k) => { const into = new Float32Array(present.width * present.height * 4); (hooks as Any).renderer.readRenderTargetPixels(present, 0, 0, present.width, present.height, into, undefined, k); return into; });
+          await log({ step: at, relief: foamRelief(sheets[0], sheets[1], [x0, x0 + 10], [near[0][1] - 3, near[0][1] + 6]) });
+        }
         await log({ step: at, live: mode.liveFoam.count((hooks as Any).renderer, near[0] ? [x0 + 3, x0 + 9, near[0][1] + 1.5] : undefined), asks: asks(x0), beside: near[0] ? Array.from({ length: 12 }, (_, k) => { let sum = 0; for (let n = 0; n < fronts; n += 1) if (front[16 * n] >= x0 - 9 + 3 * k && front[16 * n] < x0 - 6 + 3 * k && front[16 * n + 13] >= 0 && Math.abs(front[16 * n + 1] - near[0][1]) < 9) sum += front[16 * n + 8] * front[16 * n + 4]; return (sum / 3).toFixed(2); }).join(' ') : undefined, near, foams: [landed.length, ...[0.1, 0.25, 0.5, 0.75, 0.9, 1].map((q) => +(landed[Math.floor(q * (landed.length - 1))]?.[8] ?? 0).toFixed(3))], most: landed.slice(-10).map(show) });
       }
       await log({ step: at, water: hashOf(solver.h, solver.qx, solver.qz), pieces, bits: head?.coat.map(({ mesh, set }: Any) => mesh.geometry.instanceCount * set.bits), baked, solver: solver.time, sea: sim.seaTime, width, height, cams: where });
