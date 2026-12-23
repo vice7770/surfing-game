@@ -9,7 +9,7 @@
 // have no result yet, and pushes each result to the branch claude/night-results. It starts only the ride programs in
 // bundles/, writes only into this folder, and touches no other branch.
 import { spawn, execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync, existsSync, mkdirSync, openSync, closeSync, statSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, openSync, closeSync, statSync, readdirSync, rmSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import os from 'node:os';
@@ -142,7 +142,12 @@ async function finished(job, code, signal) {
 }
 
 async function sendRide(id, note) {
-  const sent = await send({ [`results/${id}.jsonl.gz`]: gzipSync(readFileSync(path.join(OUT, `${id}.jsonl`)), { level: 9 }), 'status.json': status() }, `Rides: ${id}${note}`);
+  const files = {}; // the rides, and what a program writes beside them (<name>.jsonl.legs)
+  for (const name of readdirSync(OUT)) {
+    if (name === `${id}.jsonl` || name.startsWith(`${id}.jsonl.`)) files[`results/${name}.gz`] = gzipSync(readFileSync(path.join(OUT, name)), { level: 9 });
+  }
+  files['status.json'] = status();
+  const sent = await send(files, `Rides: ${id}${note}`);
   if (sent) { unsent.delete(id); say(`sent      ${id}`); } else unsent.set(id, note);
 }
 
@@ -156,8 +161,10 @@ function refresh() {
     try {
       git(['fetch', '-q', 'origin', RESULTS]);
       for (const name of git(['ls-tree', '-r', '--name-only', 'FETCH_HEAD', 'results/']).split('\n')) {
-        const id = path.basename(name).replace(/\.jsonl\.gz$/, '');
-        if (id) { done.add(id); sentBefore.add(id); }
+        if (!name.endsWith('.jsonl.gz')) continue;
+        const id = path.basename(name, '.jsonl.gz');
+        done.add(id);
+        sentBefore.add(id);
       }
     } catch { /* nothing has been sent yet */ }
   }
