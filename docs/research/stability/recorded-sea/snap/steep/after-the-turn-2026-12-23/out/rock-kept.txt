@@ -1,0 +1,25 @@
+How often the lean turns back by 8 deg or more a second, under 6 m/s through the water, stick centred (rock.py 6). today / the first version / the version kept
+== no push, Big, seas 1 6 10
+now                           124 s slow in  77 spells  lean rms 12.0 deg, rate rms  25.7 deg/s, over 10 deg  25 %   turns of 8 deg or more a second 0.03   board's roll rms 13.0   nose rate rms   25 deg/s   bar under 0.3   2 %
+slow up                       207 s slow in 102 spells  lean rms  8.6 deg, rate rms  32.2 deg/s, over 10 deg   8 %   turns of 8 deg or more a second 0.07   board's roll rms  7.5   nose rate rms   40 deg/s   bar under 0.3   4 %
+armed, from 6                 186 s slow in  96 spells  lean rms  9.0 deg, rate rms  27.0 deg/s, over 10 deg  11 %   turns of 8 deg or more a second 0.09   board's roll rms  8.3   nose rate rms   39 deg/s   bar under 0.3   4 %
+== no push, Medium, seas 1 2 3
+now                           141 s slow in  92 spells  lean rms 10.3 deg, rate rms  25.8 deg/s, over 10 deg  24 %   turns of 8 deg or more a second 0.00   board's roll rms 11.5   nose rate rms   25 deg/s   bar under 0.3   1 %
+slow up                       295 s slow in 139 spells  lean rms  9.5 deg, rate rms  37.8 deg/s, over 10 deg   8 %   turns of 8 deg or more a second 0.08   board's roll rms  6.9   nose rate rms   53 deg/s   bar under 0.3   5 %
+armed, from 6                 263 s slow in 127 spells  lean rms  9.8 deg, rate rms  31.4 deg/s, over 10 deg  11 %   turns of 8 deg or more a second 0.06   board's roll rms  8.1   nose rate rms   39 deg/s   bar under 0.3   5 %
+== push, Big, Compress
+now                           136 s slow in  79 spells  lean rms 13.8 deg, rate rms  27.9 deg/s, over 10 deg  31 %   turns of 8 deg or more a second 0.03   board's roll rms 14.9   nose rate rms   29 deg/s   bar under 0.3   2 %
+slow up                       252 s slow in  99 spells  lean rms  8.6 deg, rate rms  24.0 deg/s, over 10 deg  11 %   turns of 8 deg or more a second 0.12   board's roll rms  9.1   nose rate rms   30 deg/s   bar under 0.3   5 %
+slow up                       239 s slow in  95 spells  lean rms 10.0 deg, rate rms  26.1 deg/s, over 10 deg  14 %   turns of 8 deg or more a second 0.13   board's roll rms 10.4   nose rate rms   33 deg/s   bar under 0.3   5 %
+== push, Big, Crouch
+now                            42 s slow in  27 spells  lean rms 12.2 deg, rate rms  21.2 deg/s, over 10 deg  21 %   turns of 8 deg or more a second 0.05   board's roll rms 12.1   nose rate rms   21 deg/s   bar under 0.3   1 %
+slow up                        84 s slow in  40 spells  lean rms  8.0 deg, rate rms  34.3 deg/s, over 10 deg  12 %   turns of 8 deg or more a second 0.08   board's roll rms  8.6   nose rate rms   40 deg/s   bar under 0.3   2 %
+slow up                        67 s slow in  34 spells  lean rms  7.3 deg, rate rms  29.3 deg/s, over 10 deg  10 %   turns of 8 deg or more a second 0.06   board's roll rms  9.0   nose rate rms   37 deg/s   bar under 0.3   2 %
+== push, Medium, Compress
+now                            65 s slow in  39 spells  lean rms 11.0 deg, rate rms  27.8 deg/s, over 10 deg  26 %   turns of 8 deg or more a second 0.00   board's roll rms 12.0   nose rate rms   27 deg/s   bar under 0.3   1 %
+slow up                       130 s slow in  55 spells  lean rms 11.3 deg, rate rms  31.6 deg/s, over 10 deg  10 %   turns of 8 deg or more a second 0.07   board's roll rms  8.1   nose rate rms   41 deg/s   bar under 0.3   8 %
+slow up                       112 s slow in  48 spells  lean rms 11.6 deg, rate rms  28.6 deg/s, over 10 deg  14 %   turns of 8 deg or more a second 0.04   board's roll rms  8.9   nose rate rms   35 deg/s   bar under 0.3   6 %
+== push, Medium, tall
+now                            11 s slow in   9 spells  lean rms  9.2 deg, rate rms  16.4 deg/s, over 10 deg  24 %   turns of 8 deg or more a second 0.00   board's roll rms 11.0   nose rate rms   24 deg/s   bar under 0.3   1 %
+slow up                        48 s slow in  27 spells  lean rms  4.9 deg, rate rms  12.5 deg/s, over 10 deg   4 %   turns of 8 deg or more a second 0.04   board's roll rms  7.4   nose rate rms   20 deg/s   bar under 0.3   0 %
+slow up                        32 s slow in  20 spells  lean rms  6.4 deg, rate rms  12.4 deg/s, over 10 deg   9 %   turns of 8 deg or more a second 0.06   board's roll rms  9.1   nose rate rms   26 deg/s   bar under 0.3   1 %

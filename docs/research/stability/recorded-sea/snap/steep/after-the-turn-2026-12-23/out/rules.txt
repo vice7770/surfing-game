@@ -1,0 +1,25 @@
+Two more rules against today, on the rides that all versions have (Medium seas 1 2 3, Big seas 6 and 1, as far as ridden). twolaw.py
+two speeds: against the own lean from 7.5 m/s down, with the water's tilt from 6; once the lean has been under 12 deg
+grow 12: from 7.5 m/s down, once the lean is under 12 deg and under 3 or growing again; grow any: the same at any lean
+
+MEDIUM
+slow up              120 rides 8w 5.20 -> 6.83  +76/-10  5/8/10 s 76/42/29 (today 37/20/10) | nose, all: 3.5 s  -4.7 (31/107) 4 s -12.5 (47/85) 5 s -11.8 (23/44) | lasting: 3.5 s  -3.8 (2/24) 4 s  -6.0 (6/24) 5 s  -3.8 (6/24)
+armed, from 6        120 rides 8w 5.20 -> 6.33  +73/-2  5/8/10 s 64/33/24 (today 37/20/10) | nose, all: 3.5 s  +0.1 (8/108) 4 s  -2.2 (22/85) 5 s  -3.6 (17/44) | lasting: 3.5 s  -0.0 (0/24) 4 s  -0.4 (1/24) 5 s  -1.9 (3/24)
+grow 12              120 rides 8w 5.20 -> 6.44  +70/-10  5/8/10 s 68/36/26 (today 37/20/10) | nose, all: 3.5 s  -2.3 (9/107) 4 s  -8.4 (40/85) 5 s -11.0 (22/44) | lasting: 3.5 s  -1.4 (1/24) 4 s  -5.3 (5/24) 5 s  -2.9 (6/24)
+grow any             120 rides 8w 5.20 -> 6.78  +76/-11  5/8/10 s 75/41/30 (today 37/20/10) | nose, all: 3.5 s  -4.5 (27/107) 4 s -11.5 (46/85) 5 s -11.6 (23/44) | lasting: 3.5 s  -3.1 (1/24) 4 s  -5.8 (6/24) 5 s  -3.3 (6/24)
+two speeds           120 rides 8w 5.20 -> 6.43  +79/-4  5/8/10 s 65/35/27 (today 37/20/10) | nose, all: 3.5 s  -0.0 (10/107) 4 s  -3.0 (25/85) 5 s  -2.0 (17/44) | lasting: 3.5 s  +0.3 (0/24) 4 s  +0.6 (1/24) 5 s  -0.1 (3/24)
+grow 12, two speeds  120 rides 8w 5.20 -> 6.36  +74/-5  5/8/10 s 65/34/25 (today 37/20/10) | nose, all: 3.5 s  +0.1 (6/107) 4 s  -1.7 (22/85) 5 s  -1.7 (17/44) | lasting: 3.5 s  +0.5 (0/24) 4 s  +0.7 (1/24) 5 s  +0.0 (3/24)
+BIG
+slow up              66 rides 5w 5.71 -> 6.29  +25/-2  5/8/10 s 32/20/20 (today 30/16/16) | nose, all: 3.5 s  -0.0 (6/50) 4 s  +0.0 (5/46) 5 s  -0.1 (5/32) | lasting: 3.5 s  +0.0 (3/22) 4 s  +0.0 (3/22) 5 s  -0.1 (3/22)
+armed, from 6        66 rides 5w 5.71 -> 6.16  +23/-1  5/8/10 s 31/19/19 (today 30/16/16) | nose, all: 3.5 s  +0.0 (3/50) 4 s  -0.0 (3/45) 5 s  +0.0 (3/32) | lasting: 3.5 s  -0.0 (1/22) 4 s  -0.0 (1/22) 5 s  -0.0 (2/22)
+grow 12              66 rides 5w 5.71 -> 6.25  +23/-1  5/8/10 s 31/20/20 (today 30/16/16) | nose, all: 3.5 s  +0.0 (2/50) 4 s  +0.0 (3/45) 5 s  -0.1 (4/32) | lasting: 3.5 s  +0.0 (1/22) 4 s  +0.0 (1/22) 5 s  -0.1 (2/22)
+grow any             66 rides 5w 5.71 -> 6.29  +25/-2  5/8/10 s 32/20/20 (today 30/16/16) | nose, all: 3.5 s  -0.0 (6/50) 4 s  +0.0 (5/46) 5 s  -0.1 (5/32) | lasting: 3.5 s  +0.0 (3/22) 4 s  +0.0 (3/22) 5 s  -0.1 (3/22)
+two speeds           66 rides 5w 5.71 -> 6.24  +25/-3  5/8/10 s 31/20/20 (today 30/16/16) | nose, all: 3.5 s  -0.0 (3/50) 4 s  +0.0 (3/46) 5 s  +0.0 (3/32) | lasting: 3.5 s  +0.0 (1/22) 4 s  +0.0 (1/22) 5 s  -0.0 (2/22)
+grow 12, two speeds  66 rides 5w 5.71 -> 6.18  +23/-1  5/8/10 s 31/20/19 (today 30/16/16) | nose, all: 3.5 s  +0.0 (2/50) 4 s  +0.0 (3/45) 5 s  +0.0 (3/32) | lasting: 3.5 s  +0.0 (1/22) 4 s  +0.0 (1/22) 5 s  -0.0 (2/22)
+
+two speeds against armed, from 6: 120 rides, 8 waves, 3 seas; mean 6.33 -> 6.43 s, longer 19, shorter 10; up at 5/8/10 s 64/33/24 -> 65/35/27
+two speeds against armed, from 6: 66 rides, 5 waves, 2 seas; mean 6.16 -> 6.24 s, longer 3, shorter 3; up at 5/8/10 s 31/19/19 -> 31/20/20
+grow 12, two speeds against armed, from 6: 120 rides, 8 waves, 3 seas; mean 6.33 -> 6.36 s, longer 16, shorter 10; up at 5/8/10 s 64/33/24 -> 65/34/25
+grow 12, two speeds against armed, from 6: 66 rides, 5 waves, 2 seas; mean 6.16 -> 6.18 s, longer 3, shorter 2; up at 5/8/10 s 31/19/19 -> 31/20/19
+grow 12 against armed, from 6: 120 rides, 8 waves, 3 seas; mean 6.33 -> 6.44 s, longer 26, shorter 22; up at 5/8/10 s 64/33/24 -> 68/36/26
+grow 12 against armed, from 6: 66 rides, 5 waves, 2 seas; mean 6.16 -> 6.25 s, longer 4, shorter 1; up at 5/8/10 s 31/19/19 -> 31/20/20

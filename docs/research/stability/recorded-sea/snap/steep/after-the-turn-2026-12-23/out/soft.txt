@@ -1,0 +1,23 @@
+Today's rides, no push. soft.py
+
+BIG, stick centred
+2 to 4 m/s:   346 moments, -0.12 cm of the feet for a degree of rail (correlation -0.83); rail, middle size 11.7 deg, feet 1.3 cm
+4 to 6 m/s:  1639 moments, -0.20 cm of the feet for a degree of rail (correlation -0.88); rail, middle size 5.3 deg, feet 0.9 cm
+6 to 8 m/s:  3197 moments, -0.27 cm of the feet for a degree of rail (correlation -0.77); rail, middle size 1.6 deg, feet 0.6 cm
+8 to 10 m/s:  2137 moments, -0.34 cm of the feet for a degree of rail (correlation -0.91); rail, middle size 1.1 deg, feet 0.6 cm
+10 to 12 m/s:   437 moments, -0.44 cm of the feet for a degree of rail (correlation -0.97); rail, middle size 0.9 deg, feet 0.6 cm
+
+BIG, stick out as well
+0 to 2 m/s:    67 moments, -0.23 cm of the feet for a degree of rail (correlation -0.95); rail, middle size 13.1 deg, feet 2.0 cm
+2 to 4 m/s:   455 moments, -0.13 cm of the feet for a degree of rail (correlation -0.83); rail, middle size 10.5 deg, feet 1.4 cm
+4 to 6 m/s:  1699 moments, -0.21 cm of the feet for a degree of rail (correlation -0.87); rail, middle size 5.0 deg, feet 0.9 cm
+6 to 8 m/s:  3660 moments, -0.43 cm of the feet for a degree of rail (correlation -0.75); rail, middle size 1.7 deg, feet 0.7 cm
+8 to 10 m/s:  2925 moments, -0.53 cm of the feet for a degree of rail (correlation -0.87); rail, middle size 1.6 deg, feet 1.0 cm
+10 to 12 m/s:   973 moments, -0.49 cm of the feet for a degree of rail (correlation -0.96); rail, middle size 15.5 deg, feet 8.6 cm
+12 to 14 m/s:    94 moments, -0.52 cm of the feet for a degree of rail (correlation -0.98); rail, middle size 19.4 deg, feet 10.4 cm
+
+MEDIUM, stick centred
+2 to 4 m/s:   216 moments, -0.09 cm of the feet for a degree of rail (correlation -0.85); rail, middle size 8.8 deg, feet 1.0 cm
+4 to 6 m/s:  1396 moments, -0.17 cm of the feet for a degree of rail (correlation -0.93); rail, middle size 8.3 deg, feet 1.5 cm
+6 to 8 m/s:  1274 moments, -0.17 cm of the feet for a degree of rail (correlation -0.78); rail, middle size 2.9 deg, feet 0.7 cm
+8 to 10 m/s:   261 moments, -0.25 cm of the feet for a degree of rail (correlation -0.83); rail, middle size 1.2 deg, feet 0.4 cm

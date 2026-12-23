@@ -1,0 +1,11 @@
+A small push of the stick on a slowed board (slowly.py 7 slo10 slo1): back = toward the beach, up = toward the wave; half or full; from 6 or 7 m/s over the ground down. 'slow up' = the cure's first version
+now                back full, 7      32 rides  7 waves  mean 5.75  longer 4 shorter 8  up 5/8/10 s 17/6/4
+now                back half, 6      32 rides  7 waves  mean 6.96  longer 10 shorter 3  up 5/8/10 s 24/12/9
+now                back half, 7      32 rides  7 waves  mean 6.56  longer 8 shorter 6  up 5/8/10 s 21/11/6
+now                let go            32 rides  7 waves  mean 6.42  longer 0 shorter 0  up 5/8/10 s 17/10/7
+now                up half, 7        32 rides  7 waves  mean 5.13  longer 0 shorter 17  up 5/8/10 s 10/5/3
+slow up            back full, 7      32 rides  7 waves  mean 6.51  longer 2 shorter 17  up 5/8/10 s 19/10/7
+slow up            back half, 6      32 rides  7 waves  mean 7.35  longer 3 shorter 11  up 5/8/10 s 23/13/11
+slow up            back half, 7      32 rides  7 waves  mean 7.28  longer 5 shorter 13  up 5/8/10 s 21/14/9
+slow up            let go            32 rides  7 waves  mean 7.56  longer 0 shorter 0  up 5/8/10 s 25/14/11
+slow up            up half, 7        32 rides  7 waves  mean 5.28  longer 0 shorter 22  up 5/8/10 s 11/5/4

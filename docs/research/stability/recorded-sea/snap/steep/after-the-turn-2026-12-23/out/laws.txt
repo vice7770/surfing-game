@@ -1,0 +1,101 @@
+Today against six versions of the cure, one turn to 45 deg from 0.2 s after the stand, three stances, both sides, no push. nose.py, nosegood.py, bystance.py
+
+MEDIUM, seas 1 2 3
+
+slow up against now: 156 rides, 11 waves, 3 seas; mean 4.97 -> 6.46 s, longer 100, shorter 11; up at 5/8/10 s 44/23/12 -> 90/48/34
+   nose after 3 s (146): middle -0.8, worst and best tenth -8, +1; more than 10 deg less 10, more 2
+   nose after 3.5 s (135): middle -5.8, worst and best tenth -20, +0; more than 10 deg less 47, more 3
+   nose after 4 s (101): middle -13.0, worst and best tenth -32, -1; more than 10 deg less 58, more 2
+   nose after 5 s (52): middle -9.2, worst and best tenth -72, +4; more than 10 deg less 25, more 2
+slow up: 28 rides on 9 waves that last 6 s today; with it 27 still do; nose: 3 s -1 (worst fifth -5, >10 less 2/28); 3.5 s -4 (worst fifth -8, >10 less 3/28); 4 s -6 (worst fifth -11, >10 less 8/28); 5 s -4 (worst fifth -14, >10 less 6/28); 6 s -2 (worst fifth -8, >10 less 3/27)
+slow up                tall 52: 4.03 -> 5.17 (+36/-1); L2 52: 5.22 -> 7.06 (+35/-3); R2 52: 5.66 -> 7.14 (+29/-7); waves better 10, worse 0 of 11
+
+small against now: 156 rides, 11 waves, 3 seas; mean 4.97 -> 6.30 s, longer 97, shorter 7; up at 5/8/10 s 44/23/12 -> 84/46/32
+   nose after 3 s (146): middle -0.5, worst and best tenth -4, +2; more than 10 deg less 2, more 3
+   nose after 3.5 s (135): middle -4.7, worst and best tenth -17, +1; more than 10 deg less 36, more 3
+   nose after 4 s (102): middle -12.8, worst and best tenth -31, -0; more than 10 deg less 56, more 2
+   nose after 5 s (52): middle -9.0, worst and best tenth -72, +4; more than 10 deg less 24, more 3
+small: 28 rides on 9 waves that last 6 s today; with it 28 still do; nose: 3 s -1 (worst fifth -2, >10 less 1/28); 3.5 s -3 (worst fifth -6, >10 less 2/28); 4 s -5 (worst fifth -11, >10 less 6/28); 5 s -4 (worst fifth -14, >10 less 6/28); 6 s -1 (worst fifth -7, >10 less 4/28)
+small                  tall 52: 4.03 -> 4.92 (+31/-1); L2 52: 5.22 -> 6.85 (+31/-2); R2 52: 5.66 -> 7.11 (+35/-4); waves better 10, worse 0 of 11
+
+armed against now: 156 rides, 11 waves, 3 seas; mean 4.97 -> 6.31 s, longer 99, shorter 9; up at 5/8/10 s 44/23/12 -> 84/47/34
+   nose after 3 s (146): middle -0.5, worst and best tenth -4, +2; more than 10 deg less 1, more 3
+   nose after 3.5 s (135): middle -4.6, worst and best tenth -16, +1; more than 10 deg less 35, more 4
+   nose after 4 s (101): middle -11.8, worst and best tenth -31, -0; more than 10 deg less 55, more 2
+   nose after 5 s (52): middle -8.8, worst and best tenth -71, +4; more than 10 deg less 24, more 3
+armed: 28 rides on 9 waves that last 6 s today; with it 27 still do; nose: 3 s -1 (worst fifth -2, >10 less 1/28); 3.5 s -2 (worst fifth -6, >10 less 1/28); 4 s -5 (worst fifth -11, >10 less 6/28); 5 s -4 (worst fifth -14, >10 less 6/28); 6 s -1 (worst fifth -5, >10 less 3/27)
+armed                  tall 52: 4.03 -> 4.99 (+32/-1); L2 52: 5.22 -> 6.94 (+34/-3); R2 52: 5.66 -> 7.01 (+33/-5); waves better 10, worse 0 of 11
+
+armed, 4 deg against now: 156 rides, 11 waves, 3 seas; mean 4.97 -> 5.91 s, longer 80, shorter 6; up at 5/8/10 s 44/23/12 -> 75/38/27
+   nose after 3 s (146): middle -0.4, worst and best tenth -4, +2; more than 10 deg less 1, more 3
+   nose after 3.5 s (135): middle -3.4, worst and best tenth -13, +1; more than 10 deg less 24, more 4
+   nose after 4 s (101): middle -7.0, worst and best tenth -21, +0; more than 10 deg less 37, more 2
+   nose after 5 s (52): middle -5.2, worst and best tenth -62, +6; more than 10 deg less 20, more 2
+armed, 4 deg: 28 rides on 9 waves that last 6 s today; with it 27 still do; nose: 3 s -0 (worst fifth -1, >10 less 1/28); 3.5 s -2 (worst fifth -4, >10 less 1/28); 4 s -2 (worst fifth -6, >10 less 2/28); 5 s -1 (worst fifth -7, >10 less 4/28); 6 s -1 (worst fifth -3, >10 less 1/27)
+armed, 4 deg           tall 52: 4.03 -> 4.67 (+20/-1); L2 52: 5.22 -> 6.43 (+27/-2); R2 52: 5.66 -> 6.64 (+33/-3); waves better 10, worse 1 of 11
+
+armed, from 6 against now: 156 rides, 11 waves, 3 seas; mean 4.97 -> 5.98 s, longer 88, shorter 2; up at 5/8/10 s 44/23/12 -> 76/37/27
+   nose after 3 s (146): middle +0.1, worst and best tenth -1, +3; more than 10 deg less 1, more 2
+   nose after 3.5 s (136): middle +0.0, worst and best tenth -9, +3; more than 10 deg less 12, more 4
+   nose after 4 s (101): middle -3.0, worst and best tenth -19, +2; more than 10 deg less 27, more 2
+   nose after 5 s (52): middle -3.2, worst and best tenth -63, +6; more than 10 deg less 19, more 2
+armed, from 6: 28 rides on 9 waves that last 6 s today; with it 28 still do; nose: 3 s +0 (worst fifth -0, >10 less 0/28); 3.5 s -0 (worst fifth -1, >10 less 0/28); 4 s -0 (worst fifth -2, >10 less 1/28); 5 s -1 (worst fifth -4, >10 less 3/28); 6 s -1 (worst fifth -3, >10 less 1/28)
+armed, from 6          tall 52: 4.03 -> 4.57 (+24/-0); L2 52: 5.22 -> 6.53 (+31/-1); R2 52: 5.66 -> 6.83 (+33/-1); waves better 10, worse 0 of 11
+
+armed, 4 deg, from 6 against now: 156 rides, 11 waves, 3 seas; mean 4.97 -> 5.57 s, longer 73, shorter 3; up at 5/8/10 s 44/23/12 -> 65/27/19
+   nose after 3 s (146): middle +0.1, worst and best tenth -1, +2; more than 10 deg less 1, more 2
+   nose after 3.5 s (135): middle +0.0, worst and best tenth -8, +3; more than 10 deg less 6, more 4
+   nose after 4 s (101): middle -0.8, worst and best tenth -13, +3; more than 10 deg less 16, more 4
+   nose after 5 s (52): middle -0.5, worst and best tenth -55, +9; more than 10 deg less 17, more 4
+armed, 4 deg, from 6: 28 rides on 9 waves that last 6 s today; with it 28 still do; nose: 3 s +0 (worst fifth -0, >10 less 0/28); 3.5 s -0 (worst fifth -1, >10 less 0/28); 4 s -0 (worst fifth -1, >10 less 1/28); 5 s +0 (worst fifth -2, >10 less 1/28); 6 s +0 (worst fifth -1, >10 less 1/28)
+armed, 4 deg, from 6   tall 52: 4.03 -> 4.32 (+15/-0); L2 52: 5.22 -> 5.78 (+25/-2); R2 52: 5.66 -> 6.61 (+33/-1); waves better 11, worse 0 of 11
+
+BIG, seas 1 6 10
+
+slow up against now: 138 rides, 10 waves, 3 seas; mean 5.48 -> 6.28 s, longer 65, shorter 4; up at 5/8/10 s 53/25/21 -> 73/39/32
+   nose after 3 s (116): middle +0.0, worst and best tenth -2, +0; more than 10 deg less 2, more 1
+   nose after 3.5 s (114): middle -0.0, worst and best tenth -7, +0; more than 10 deg less 6, more 1
+   nose after 4 s (110): middle -0.6, worst and best tenth -16, +1; more than 10 deg less 14, more 3
+   nose after 5 s (60): middle -0.8, worst and best tenth -36, +4; more than 10 deg less 15, more 1
+slow up: 37 rides on 9 waves that last 6 s today; with it 37 still do; nose: 3 s +0 (worst fifth -0, >10 less 1/37); 3.5 s -0 (worst fifth -0, >10 less 3/37); 4 s +0 (worst fifth -1, >10 less 3/37); 5 s -0 (worst fifth -8, >10 less 6/37); 6 s -1 (worst fifth -18, >10 less 10/37)
+slow up                tall 46: 5.60 -> 6.36 (+20/-2); L2 46: 5.01 -> 5.67 (+21/-1); R2 46: 5.83 -> 6.81 (+24/-1); waves better 10, worse 0 of 10
+
+small against now: 138 rides, 10 waves, 3 seas; mean 5.48 -> 6.19 s, longer 56, shorter 4; up at 5/8/10 s 53/25/21 -> 71/37/29
+   nose after 3 s (116): middle +0.0, worst and best tenth -1, +0; more than 10 deg less 0, more 1
+   nose after 3.5 s (114): middle -0.0, worst and best tenth -6, +0; more than 10 deg less 3, more 1
+   nose after 4 s (110): middle -0.5, worst and best tenth -12, +1; more than 10 deg less 14, more 3
+   nose after 5 s (60): middle -0.8, worst and best tenth -36, +3; more than 10 deg less 15, more 1
+small: 37 rides on 9 waves that last 6 s today; with it 37 still do; nose: 3 s +0 (worst fifth -0, >10 less 0/37); 3.5 s -0 (worst fifth -0, >10 less 1/37); 4 s +0 (worst fifth -1, >10 less 3/37); 5 s -0 (worst fifth -8, >10 less 6/37); 6 s -1 (worst fifth -18, >10 less 10/37)
+small                  tall 46: 5.60 -> 6.24 (+15/-2); L2 46: 5.01 -> 5.61 (+18/-1); R2 46: 5.83 -> 6.71 (+23/-1); waves better 9, worse 0 of 10
+
+armed against now: 138 rides, 10 waves, 3 seas; mean 5.48 -> 6.27 s, longer 64, shorter 3; up at 5/8/10 s 53/25/21 -> 72/39/32
+   nose after 3 s (116): middle -0.0, worst and best tenth -1, +0; more than 10 deg less 0, more 1
+   nose after 3.5 s (114): middle -0.0, worst and best tenth -6, +0; more than 10 deg less 3, more 1
+   nose after 4 s (110): middle -0.6, worst and best tenth -12, +1; more than 10 deg less 14, more 3
+   nose after 5 s (60): middle -0.8, worst and best tenth -36, +4; more than 10 deg less 15, more 1
+armed: 37 rides on 9 waves that last 6 s today; with it 37 still do; nose: 3 s +0 (worst fifth -0, >10 less 0/37); 3.5 s -0 (worst fifth -0, >10 less 1/37); 4 s +0 (worst fifth -1, >10 less 3/37); 5 s -0 (worst fifth -8, >10 less 6/37); 6 s -1 (worst fifth -18, >10 less 10/37)
+armed                  tall 46: 5.60 -> 6.36 (+20/-1); L2 46: 5.01 -> 5.63 (+20/-1); R2 46: 5.83 -> 6.81 (+24/-1); waves better 10, worse 0 of 10
+
+armed, 4 deg against now: 138 rides, 10 waves, 3 seas; mean 5.48 -> 6.10 s, longer 59, shorter 5; up at 5/8/10 s 53/25/21 -> 69/35/31
+   nose after 3 s (116): middle +0.0, worst and best tenth -1, +0; more than 10 deg less 0, more 1
+   nose after 3.5 s (114): middle -0.0, worst and best tenth -5, +0; more than 10 deg less 3, more 1
+   nose after 4 s (110): middle -0.6, worst and best tenth -11, +1; more than 10 deg less 12, more 3
+   nose after 5 s (60): middle -0.4, worst and best tenth -35, +3; more than 10 deg less 14, more 1
+armed, 4 deg: 37 rides on 9 waves that last 6 s today; with it 36 still do; nose: 3 s +0 (worst fifth -0, >10 less 0/37); 3.5 s -0 (worst fifth -0, >10 less 1/37); 4 s +0 (worst fifth -1, >10 less 1/37); 5 s -0 (worst fifth -6, >10 less 5/37); 6 s -0 (worst fifth -10, >10 less 7/37)
+armed, 4 deg           tall 46: 5.60 -> 6.20 (+17/-2); L2 46: 5.01 -> 5.43 (+19/-1); R2 46: 5.83 -> 6.69 (+23/-2); waves better 10, worse 0 of 10
+
+armed, from 6 against now: 138 rides, 10 waves, 3 seas; mean 5.48 -> 6.00 s, longer 59, shorter 1; up at 5/8/10 s 53/25/21 -> 72/33/28
+   nose after 3 s (117): middle -0.0, worst and best tenth -0, +0; more than 10 deg less 0, more 1
+   nose after 3.5 s (115): middle -0.0, worst and best tenth -1, +1; more than 10 deg less 3, more 1
+   nose after 4 s (110): middle +0.0, worst and best tenth -9, +2; more than 10 deg less 9, more 2
+   nose after 5 s (60): middle -0.0, worst and best tenth -24, +4; more than 10 deg less 11, more 2
+armed, from 6: 37 rides on 9 waves that last 6 s today; with it 37 still do; nose: 3 s -0 (worst fifth -0, >10 less 0/37); 3.5 s +0 (worst fifth -0, >10 less 1/37); 4 s -0 (worst fifth -0, >10 less 1/37); 5 s -0 (worst fifth -1, >10 less 4/37); 6 s -0 (worst fifth -9, >10 less 6/37)
+armed, from 6          tall 46: 5.60 -> 6.11 (+19/-0); L2 46: 5.01 -> 5.33 (+16/-1); R2 46: 5.83 -> 6.57 (+24/-0); waves better 9, worse 0 of 10
+
+armed, 4 deg, from 6 against now: 138 rides, 10 waves, 3 seas; mean 5.48 -> 5.87 s, longer 50, shorter 2; up at 5/8/10 s 53/25/21 -> 65/29/26
+   nose after 3 s (117): middle -0.0, worst and best tenth -0, +0; more than 10 deg less 0, more 1
+   nose after 3.5 s (115): middle -0.0, worst and best tenth -1, +1; more than 10 deg less 3, more 1
+   nose after 4 s (110): middle +0.0, worst and best tenth -9, +1; more than 10 deg less 8, more 2
+   nose after 5 s (60): middle -0.0, worst and best tenth -21, +3; more than 10 deg less 10, more 2
+armed, 4 deg, from 6: 37 rides on 9 waves that last 6 s today; with it 36 still do; nose: 3 s -0 (worst fifth -0, >10 less 0/37); 3.5 s +0 (worst fifth -0, >10 less 1/37); 4 s +0 (worst fifth -0, >10 less 1/37); 5 s -0 (worst fifth -1, >10 less 4/37); 6 s +0 (worst fifth -3, >10 less 4/37)
+armed, 4 deg, from 6   tall 46: 5.60 -> 5.89 (+14/-0); L2 46: 5.01 -> 5.25 (+16/-1); R2 46: 5.83 -> 6.46 (+20/-1); waves better 8, worse 0 of 10

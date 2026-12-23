@@ -2796,7 +2796,12 @@ export class AttachedRider {
    * Bench only: with the stick centred the surfer stands square to the water and not to the world. The lean asked goes by `share` of the water's tilt across the board, `most` rad at
    * most, and by `-back` times his own lean; eased over `ease` s; all of it from `full` m/s through the water down, none from `none` up. In rad, the rider's sign (+ toward the board's right).
    */
-  squareTo?: { share: number; most: number; ease: number; back?: number; full?: number; none?: number; stick?: number; hair?: number; quick?: number; own?: 'felt' | 'late'; ahead?: number };
+  squareTo?: { share: number; most: number; ease: number; back?: number; full?: number; none?: number; stick?: number; hair?: number; quick?: number; own?: 'felt' | 'late'; ahead?: number; small?: [number, number]; arm?: number; grow?: number; tiltSlow?: [number, number] };
+  /**
+   * `squareTo.arm`: since the stick was last out his lean has been under it, so the end of the turn is over (`small` instead fades it out between two leans). With `grow` it also has to be under that,
+   * or growing again: while a turn runs on, the lean goes down. `tiltSlow`: the water's tilt comes in between speeds of its own, m/s (all of it at the first and under, none from the second).
+   */
+  private squareArmed = true;
   /** `squareTo.own`: his own lean of the last ticks, oldest first, rad. */
   private readonly leansWere: number[] = [];
   /** `squareTo.quick`: the least share of the plan's quick gains it asks for on this tick. */
@@ -2816,12 +2821,17 @@ export class AttachedRider {
     const were = Q.own === 'felt' && this.waterBalance ? (this.waterBalance as unknown as { speeds: number[] }).speeds : [];
     const v = were.length > 6 ? were[1] : were[0] ?? speed;
     const slow = Q.none === undefined ? 1 : Math.max(0, Math.min(1, (Q.none - v) / (Q.none - (Q.full ?? 0))));
-    const free = slow * Math.max(0, 1 - Math.abs(this.steer) / (Q.stick ?? 0.3));
+    const lean = Math.abs(this.waterBalance ? this.leanFelt(0) : this.bank.angle);
+    const grows = Q.grow === undefined || !this.waterBalance || lean < Q.grow || this.leanFelt(0) * (this.leanFelt(0.1) - this.leanFelt(0)) > 0;
+    if (Math.abs(this.steer) >= (Q.stick ?? 0.3)) this.squareArmed = false; else if (Q.arm === undefined || (lean < Q.arm && grows)) this.squareArmed = true;
+    const little = Q.small ? Math.max(0, Math.min(1, (Q.small[1] - lean) / (Q.small[1] - Q.small[0]))) : this.squareArmed ? 1 : 0;
+    const free = little * slow * Math.max(0, 1 - Math.abs(this.steer) / (Q.stick ?? 0.3));
     // His own lean: as it is; as the balance believes it to be (`felt`: what surprised him in the last 0.1 s is not in it yet); or 0.1 s late (`late`).
     this.leansWere.push(this.bank.angle);
     if (this.leansWere.length > 7) this.leansWere.shift();
     const own = Q.own === 'late' ? this.leansWere[0] : Q.own === 'felt' && this.waterBalance ? -this.leanFelt(Q.ahead ?? 0) : this.bank.angle;
-    const want = free * (Q.share * Math.max(-Q.most, Math.min(Q.most, tilt)) - (Q.back ?? 0) * own);
+    const tilts = Q.tiltSlow ? Math.max(0, Math.min(1, (Q.tiltSlow[1] - v) / (Q.tiltSlow[1] - Q.tiltSlow[0]))) : 1;
+    const want = free * (Q.share * tilts * Math.max(-Q.most, Math.min(Q.most, tilt)) - (Q.back ?? 0) * own);
     this.squareNow += (want - this.squareNow) * (1 - Math.exp(-CONTROL_STEP / Q.ease));
     this.slowQuick = free * (Q.quick ?? 0);
     // A hair of lean asked to the side he leans to: enough for the balance to let the face's push into its aim, which it does only for a lean that is asked.

@@ -1,0 +1,17 @@
+The balance reads the slow board's own numbers (plantFloor 5 and 4.5) in place of those at 6 m/s. No push.
+
+BIG, sea 6
+floor 5 against now: 18 rides, 1 waves, 1 seas; mean 3.74 -> 3.41 s, longer 2, shorter 2; up at 5/8/10 s 6/1/1 -> 6/1/0
+floor 5                tall 6: 6.08 -> 6.28 (+2/-0); L2 6: 3.16 -> 2.50 (+0/-1); R2 6: 1.99 -> 1.47 (+0/-1); waves better 0, worse 1 of 1
+floor 4.5 against now: 18 rides, 1 waves, 1 seas; mean 3.74 -> 3.41 s, longer 2, shorter 2; up at 5/8/10 s 6/1/1 -> 6/1/0
+floor 4.5              tall 6: 6.08 -> 6.23 (+2/-0); L2 6: 3.16 -> 2.52 (+0/-1); R2 6: 1.99 -> 1.47 (+0/-1); waves better 0, worse 1 of 1
+chosen, floor 5 against armed, from 6: 18 rides, 1 waves, 1 seas; mean 3.78 -> 3.59 s, longer 0, shorter 2; up at 5/8/10 s 6/1/1 -> 6/1/1
+chosen, floor 4.5 against armed, from 6: 18 rides, 1 waves, 1 seas; mean 3.78 -> 3.58 s, longer 0, shorter 2; up at 5/8/10 s 6/1/1 -> 6/1/1
+
+MEDIUM, sea 2
+floor 5 against now: 36 rides, 2 waves, 1 seas; mean 5.71 -> 6.02 s, longer 12, shorter 4; up at 5/8/10 s 15/10/3 -> 16/10/7
+floor 5                tall 12: 4.61 -> 5.11 (+6/-0); L2 12: 6.41 -> 6.80 (+3/-1); R2 12: 6.12 -> 6.17 (+3/-3); waves better 1, worse 0 of 2
+floor 4.5 against now: 36 rides, 2 waves, 1 seas; mean 5.71 -> 5.84 s, longer 9, shorter 5; up at 5/8/10 s 15/10/3 -> 13/10/5
+floor 4.5              tall 12: 4.61 -> 4.88 (+4/-0); L2 12: 6.41 -> 6.76 (+4/-1); R2 12: 6.12 -> 5.89 (+1/-4); waves better 1, worse 0 of 2
+chosen, floor 5 against armed, from 6: 36 rides, 2 waves, 1 seas; mean 6.95 -> 5.48 s, longer 7, shorter 19; up at 5/8/10 s 22/14/8 -> 10/7/5
+chosen, floor 4.5 against armed, from 6: 36 rides, 2 waves, 1 seas; mean 6.95 -> 5.00 s, longer 4, shorter 22; up at 5/8/10 s 22/14/8 -> 8/6/5
