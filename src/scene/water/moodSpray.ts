@@ -10,8 +10,8 @@ const STREAK_LIGHT = 'vLight = 0.45 + spraySunRadiance * ( 0.3 + 0.45 * phase );
 const STREAK_MOOD = /* glsl */ `// ?waterMood=bold (moodSpray.ts)
     float moodThin = exp( -1.2 * depthOptical );
     float moodPhase = 12.566370614 * henyeyGreenstein( dot( normalize( p - cameraPosition ), spraySunDirection ), 0.74 ) * 0.25;
-    vLight = vec3( 0.10, 0.15, 0.20 ) + spraySunRadiance * ( 0.04 + 0.7 * min( 3.0, moodPhase ) * mix( 0.05, 1.0, moodThin ) );
-    vAlpha *= mix( 0.55, 0.28, moodThin );`;
+    vLight = vec3( 0.18, 0.23, 0.28 ) + spraySunRadiance * ( 0.04 + 1.5 * min( 3.0, moodPhase ) * mix( 0.16, 1.0, moodThin ) );
+    vAlpha *= mix( 0.62, 0.5, moodThin );`;
 const MIST_LIGHT = 'vLight = 0.35 + spraySunRadiance * min( 4.0, phase ) * 0.5;';
 const MIST_MOOD = 'vLight = vec3( 0.18, 0.24, 0.29 ) + spraySunRadiance * min( 4.0, phase ) * 0.5; // ?waterMood=bold';
 

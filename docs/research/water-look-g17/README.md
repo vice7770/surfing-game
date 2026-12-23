@@ -29,19 +29,29 @@ Two causes, measured on one held moment (the foot, seen along the wave, light fr
 | The crest | as bright as the foot | light that came in through the wave's sunny back; it levels off, so the top turns green and not white |
 | The mirror | sky everywhere | the wave mirrors itself where the ray meets it; a rough sea mirrors less sky at a flat angle |
 | The ripples | a map led by its few longest waves | 140 waves of about equal steepness, in three layers |
-| The glints | one patch | few, in groups; a sheet of tiny ones stays dim |
+| The glints | one patch | many small ones, about 2.6 pixels wide; where they are finer than a pixel their sheet stays dim |
 | The bed | sand seen to several metres | sand only where it is shallow (it fades between 0.4 and 1.3 m) |
 | The sun | 48 degrees up | 30 degrees up, 20 degrees off straight out to sea |
-| The board's spray | white | grey and see-through where thick, lit where thin |
+| The board's spray | white | see-through; each bundle of drops is bright where it is thin and the sky's grey where it is thick |
 | Foam | single cell walls where there is little foam | those fade: they stood out as pale lines with corners |
 
-**By eye, not measured:** the deep water takes light away 3.5 times as fast as the Canyon's own water, and the light through the crest is multiplied by 60 before it levels off. A real wave of this size (2.5 m, a face of about 22 degrees) would be neither this dark nor this green.
+**By eye, not measured:** the deep water takes light away 3.5 times as fast as the Canyon's own water, and the light through the crest is multiplied by 28 before it levels off. A real wave of this size (2.5 m, a face of about 22 degrees) would be neither this dark nor this green.
 
 ### Three faults and their causes
 
 - **A dark line in the sea behind the wave:** the foot of the next wave, 75 to 78 m out, where the water is 0.2 m below the mean. It mirrored that wave's own dark front. It is not a seam: it stayed when the edge band and the far sea were hidden. The wave's own mirror now fades between 20 and 70 m.
 - **Dark dashes along the crest:** the game gives no body colour to a ripple turned away from the eye. With the switch those ripples lean back to the eye.
 - **Pale lines with corners by the surfer:** the foam pattern, not a seam. Painted red, the foam turned them red.
+
+### Glints: the size that was approved
+
+The first answer to "the glints are even, like salt" was fewer and larger ones. It was wrong: they read as white flakes, and the wave looked smaller. Measured in 500 by 250 pixels of the sun's road (light over 0.35):
+
+| Picture | Share | Glints (runs along the rows) | Mean width | One in ten over |
+| --- | --- | --- | --- | --- |
+| approved | 0.136 | 6,560 | 2.57 pixels | 5 |
+| fewer and larger, given up | 0.114 | 3,824 | 3.70 | 8 |
+| now | 0.137 | 6,498 | 2.63 | 5 |
 
 ### Which way the sun stands
 
