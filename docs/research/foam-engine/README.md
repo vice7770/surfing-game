@@ -92,6 +92,22 @@ What the stand-in still loses against what the plan asks of Blender:
 
 ![A section through the crest](pictures/part-2b-section.jpg)
 
+## The simulated particles (`?foamBits=blender`, off by default)
+
+*[The order](../../superpowers/handoffs/2026-12-23-canyon-foam-from-blender.md) has the format of the files.* The roller that gives
+the head its body also gives it what flies off it. With the switch those particles take the place of the made-up **spray** above;
+`?foamBits=only` takes the coat away as well. Today they are a **stand-in**: the tank's own loose particles, not Blender's.
+
+- **Place.** Each particle goes through the same steps as the body (`slice/pack.mjs`) and through the head's own stretching in the
+  page (`BIT_ON_HEAD` in `FoamBitsMesh.ts`), on the same clock. `pack.mjs` checks the first on every run with the body's own points; a test
+  runs the head's shader lines and the particles' side by side, so a change to the head's foot or height fails there.
+- **How many.** The power the fast store empties with, by the power the simulated roller loses (`foamBitStrips.ts`). That is what the wave
+  lost over the last half second, and a landing's burst, by one rule. The last 16 slots grow in and out by size.
+- **Drawing.** One draw of points. The slab is cut into strips half a metre wide; a strip belongs to the piece its middle stands on,
+  and only the slots that show are drawn, eight at a time.
+- **To make them:** `slice/loose.mjs` (the tank with numbered particles, five minutes on four threads), `slice/standin.mjs` (which of them
+  are drops, clumps and mist; made up), `slice/pack.mjs`, and `slice/sheet.mjs` for the made-up sprites.
+
 ## Power
 
 ![Weak, measured and strong](pictures/part-2b-power.jpg)
