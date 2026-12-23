@@ -1,8 +1,8 @@
 /**
- * **The way up's path** (`RISE_PATHS` of `src/physics/lyingBody.ts`): the middles of the body's seven parts from lying to the landing crouch in 1.20 s, through the moments the clips show, with the
- * least jerk of the parts and the least push of the body's middle on the board. Each coordinate is a cubic B-spline of I = 10 pieces; the three first and last values are its ends, the seven between
- * are solved for (linear least squares). `WAY=down`: the way down again, from a low riding crouch to lying in 0.6 s, as in the clip.
- * `node rise.mjs` prints the path, its load on the deck in body weights and its acceleration along the board; `OUT=<file>` writes the values.
+ * **The two ways between lying and the feet** (`RISE` and `DOWN` of `src/physics/lyingBody.ts`): the middles of the body's seven parts, through the moments the clips show, with the least jerk of the
+ * parts and the least push of the body's middle on the board. The way up goes from lying to a low crouch with the hands still on the board, in 1.08 s and 9 pieces; `WAY=down` is the way down again,
+ * from a low riding crouch to lying in 0.6 s and 8 pieces. Each coordinate is a cubic B-spline; its three first and last values are its ends, the rest are solved for (linear least squares).
+ * `node rise.mjs` prints the path, its load on the deck in body weights and its acceleration along the board (`Q=1`: the largest only; `T`, `I`: another time, other pieces); `OUT=<file>` writes the values.
  */
 import fs from 'fs';
 const L=1.83,rear=-L/2+.3,front=rear+.63,MM=73;const DOWN=process.env.WAY==='down';const S=JSON.parse(process.env.S??'{}');

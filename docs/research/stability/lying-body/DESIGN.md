@@ -73,11 +73,31 @@ The head rides on the chest and the neck keeps it level. The hands act on the sh
 (`recover`), which counts as much as getting up; the climb onto the board; the duck-dive; turning round with one arm; being
 knocked off. **Nothing is ever placed:** a body that slips stays where it is and is pulled back by force.
 
-**Getting up.** Both hands go to the rails, 0.46 m apart, 0.25 to 0.3 s after the last pull. The arms are springs that carry
-weight, straight after 0.35 s with the hips down until then. The feet land at about 0.7 s; the hands stay on the deck and let
-go at about 1.0 s. The standing body starts when the feet land, from the place, speed and lean the body really has; the ankles
-start with the torque already carried. **The way up keeps its clock [changed]:** 1.20 s from the pop to the stand, steering
-possible at the same moment as today.
+**Getting up [changed, as built].** One path from lying to a low crouch, through the moments of the clips (`RISE`):
+
+| After the pop | What |
+|---|---|
+| 0.25 s | both hands on the rails by the lower ribs, 0.46 m apart |
+| 0.5 s | arms straight, the hips still down |
+| 0.78, 0.88 s | the back foot, then the front foot under the hips |
+| 1.08 s | a low crouch over the feet (the weight 0.475 m up, 5 cm ahead of the feet's middle), the hands still on the deck |
+| until 1.20 s | the hands let go and the balance on the feet begins |
+
+- It asks 0.77 to 1.14 of the weight and 1.0 m/s² along the board. The two older pieces asked 0.52 to 1.46 and 3.8, and threw the
+  weight 30 cm forward and back.
+- **The trunk aims at level across, in space, from the pop on** (`LEVEL`), not at the deck. Rolling with the deck, the body took
+  the board's roll with it into the landing (12 to 16°, 2 rad/s), more than the feet can stop. Now the hands and feet press the
+  board flat under a body that stays where it is.
+- **The hands let go on a condition, not at a clock** (`HANDS_FREE`): heading sideways under 3 cm, along between 17 cm behind and
+  21 cm ahead of the feet's middle, up and down under 0.05 m/s; at 1.20 s at the latest. Heading is the place plus the speed over
+  sqrt(g / height), against the push the body feels.
+- The standing body starts then, from the place, speed and lean the body really has. The ankles are at full strength from the
+  first moment and start with the torque already carried.
+- **Crouch already held as the feet take over** goes straight to Crouch's height (`LOW_RISE`), by the law of `?standRise=low`.
+
+**Lying down again [as built]** (`DOWN`), in the clip's order: one hand on the rail, the other 0.1 s later, the squat, the legs back,
+the chest last. 0.6 s from a low riding crouch, as in the clip (0.25 to 1.7 of the weight on the deck), 0.83 s from standing tall:
+in 0.6 s from there the body would have to drop at 1.4 g, faster than it can fall.
 
 **The stroke.** 1.35 s a cycle cruising, about 0.7 s in the last strokes, 60 % in the water. The path bends: about 0.4 m deep,
 elbow 100 to 105°, out at the hip, no creeping forward under water. The last recovery is with both arms. In white water the
@@ -153,7 +173,7 @@ its left rail, y up from the deck, z toward the nose.
 
 | Reading | Unit | Sign and meaning |
 |---|---|---|
-| `chest`, `chestLift` | m | the chest's middle over the deck; how far that is above lying flat (0 lying; about 0.17 with the arms straight; 0.54 in the crouch) |
+| `chest`, `chestLift` | m | the chest's middle over the deck; how far that is above lying flat (0 lying; about 0.17 with the arms straight; 0.44 in the crouch) |
 | `hips` | m | the hips' middle [x, y, z]; lying [0, 0.10, -0.52] |
 | `roll` | rad | the trunk against the deck, + with its left side up |
 | `pitch` | rad | the trunk against the deck, + with the head end up |
@@ -164,9 +184,9 @@ its left rail, y up from the deck, z toward the nose.
 | `rise` | s | time since the pop while getting up; -1 otherwise |
 
 The drawn points (`renderPoint`: hips, chest, head, two hands, two lower legs) come from the same body, so chest, hips and head
-need no reading of their own; the hands' points go from the stroke to the rails in 0.25 s, stay on them, and leave from 1.0 s on.
+need no reading of their own; the hands' points go from the stroke to the rails in 0.25 s, stay on them until the surfer stands, and are drawn off them over the 0.3 s after.
 `paddleStroke` keeps its six meanings. The moments of the way up (`rise`): hands on the rails 0.25, arms straight 0.5 with the hips
-down, back foot under 0.78, front foot under 0.88, hands off from 1.0, standing 1.20.
+down, back foot under 0.78, front foot under 0.88, the crouch reached at 1.08, hands off and standing between then and 1.20.
 
 ## Not checked
 

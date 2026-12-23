@@ -1,5 +1,7 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
+import type { LyingPose } from './AttachedRider';
+import { HANDS_FREE, HANDS_RISE, LEVEL } from './lyingBody';
 import { RIDER_PARTS } from './riderPosture';
 import { PlaneWater } from './PlaneWater';
 import { RideSession, type RideInput, type RideSessionOptions } from './RideSession';
@@ -88,6 +90,36 @@ describe('the lying surfer\'s own body (`?lying=body`)', () => {
         if (ticks[n].phase !== ticks[n - 1].phase) for (const m of [n - 1, n, n + 1]) expect(step(ticks[m - 1], ticks[m]), `the head, ${ticks[n].phase}`).toBeLessThan(0.25);
       }
     }
+  });
+
+  it('gets up with the hands on the board until the feet carry it, the trunk level over a board that is rolled, and is down again in under a second', () => {
+    // A cross slope: the board lies 6 degrees over to one side.
+    const water = new PlaneWater({ slopeX: 0.1, slopeZ: -0.25 });
+    const poses: { t: number; phase: string; pose: LyingPose | undefined }[] = [];
+    ride(BODY, water, { speed: 5 }, 5, (t, s) => {
+      if (at(t, 3)) s.rider.lieDown(s.board);
+      const pose = s.rider.lyingPose;
+      poses.push({ t: t - 1, phase: s.phase, pose: pose && { ...pose } });
+      return { paddle: t < 1, popUp: at(t, 1) };
+    });
+    const getting = poses.filter((p) => p.phase === 'push' || p.phase === 'landing');
+    const stood = poses.find((p) => p.phase === 'standing')!.t;
+    expect(stood).toBeGreaterThan(HANDS_FREE.after - 0.02);
+    expect(stood).toBeLessThan(1.22);
+    for (const { t, pose } of getting) {
+      expect(pose!.rise).toBeCloseTo(t, 1);
+      if (t > HANDS_RISE.down + 0.02) expect(Math.min(pose!.leftHand, pose!.rightHand), `hands at ${t}`).toBe(1);
+      if (t > LEVEL.over + 0.1) expect(Math.abs(pose!.bank), `bank at ${t}`).toBeLessThan(0.05);
+    }
+    // The hands carry the whole weight of the shoulders while the legs swing under, and still some of it as the back foot lands; the chest comes up all the way.
+    const carries = (t: number): number => { const { pose } = getting.find((p) => p.t >= t - 1e-9)!; return pose!.leftCarries + pose!.rightCarries; };
+    expect(carries(0.5)).toBeGreaterThan(0.3);
+    expect(carries(0.75)).toBeGreaterThan(0.02);
+    for (let n = 1; n < getting.length; n += 1) expect(getting[n].pose!.chestLift).toBeGreaterThan(getting[n - 1].pose!.chestLift - 0.005);
+    expect(poses.find((p) => p.phase === 'standing')!.pose).toBeUndefined();
+    const down = poses.filter((p) => p.phase === 'recover');
+    expect(down.length / 60).toBeGreaterThan(0.55);
+    expect(down.length / 60).toBeLessThan(0.95);
   });
 
   it('knocked off, goes on as it was moving', () => {

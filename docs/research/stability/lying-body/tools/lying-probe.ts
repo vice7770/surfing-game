@@ -388,14 +388,15 @@ function seaMode(): void {
       }
       if (pop) rider.popAt = t;
       const since = rider.standAt === undefined ? -1 : t - rider.standAt;
-      // `crouch12L`, `compressR`: L2 or R2 already down at the pop, and the stick over for the first second after the stand (`none12L`: the stick alone).
+      // `crouch12L`, `compressR`: L2 or R2 held since the pop (the game lets it through from the first step of standing on), and the stick over for the first second after the stand (`none12L`: the stick alone).
       const stick = /[LR]$/.test(script);
-      const held = script.startsWith('compress') && (stick ? rider.popAt !== undefined : session.phase === 'standing' && since >= 0.2);
-      const low = stick && script.startsWith('crouch') && rider.popAt !== undefined;
+      const held = script.startsWith('compress') && session.phase === 'standing' && (stick || since >= 0.2);
+      const low = stick && script.startsWith('crouch') && session.phase === 'standing';
       const over = stick && since >= 0 && since < 1 ? (script.endsWith('L') ? 1 : -1) : 0;
       input = { paddle: prone && !pop && rider.popAt === undefined, sprint: prone && rider.sprinting && !pop, popUp: pop, steer: over, ...(held ? { compress: 1 } : {}), ...(low ? { crouch: 1 } : {}) };
     }
     // `none12p`: today's body, its push-up posture 25 cm further back, over the place where the feet land (the bundle is edited to read it; see `cheap` in the runs).
+    (globalThis as Any).tryNo = Number(/b(\d)$/.exec(rider.body ?? '')?.[1] ?? 0);
     (globalThis as Any).pushBack = /p[LR]?$/.test(script) ? 0.25 : 0;
     withVariant(rider.body, () => session.step(STEP, water, input));
     if (session.phase === 'standing' && rider.standAt === undefined) rider.standAt = t;

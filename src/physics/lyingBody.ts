@@ -28,7 +28,7 @@ export const PULL_BACK = 0.03;
 export const FLESH_TIME = 0.08;
 /** The body's twist on the deck is held by the grip at this arm, m. */
 export const TWIST_ARM = 0.3;
-/** How long lying down again takes from a body's middle `height` m over the deck: 0.6 s from a low riding crouch (0.50 m), as in the clip, and at no greater push from higher up (0.85 s from standing tall). */
+/** How long lying down again takes from a body's middle `height` m over the deck: 0.6 s from a low riding crouch (0.50 m), as in the clip, and at no greater push from higher up (0.83 s from standing tall). */
 export const lieDownTime = (height: number): number => 0.6 * Math.sqrt(Math.min(2.2, Math.max(1, (height - 0.123) / 0.38)));
 /** The hands stay on the deck this long into the landing, s, and let go over the second: 1.0 s after the pop-up began, as in the clips. */
 export const HANDS_OFF = { from: 0.28, over: 0.08 };
@@ -101,7 +101,7 @@ export const RISE_PATH = 1.08;
  * The hands let go, and the balance on the feet begins, once the body is at rest over them: from `after` s after the pop, heading (its place plus its speed over sqrt(g / height), against the push it feels)
  * less than `side` m off the middle across and between `back` and `front` m of the feet's middle along the board, and moving less than `rise` m/s up or down on the deck. At the end of the pop-up's own clock (1.20 s) at the latest.
  */
-export const HANDS_FREE = { after: 0.96, side: 0.03, back: -0.17, front: 0.21, rise: 0.05 };
+export const HANDS_FREE = { after: 1.12, side: 0.03, back: -0.17, front: 0.21, rise: 0.05 };
 /**
  * Getting up, the trunk aims at level across, in space, from `over` s after the pop on, not at the deck: the hands and then the feet press the board flat under a body that stays where it is. Rolling
  * with the deck, the body took the board's roll with it into the landing (16 degrees and 2 rad/s, on a wave), more than the feet can stop.
@@ -109,6 +109,8 @@ export const HANDS_FREE = { after: 0.96, side: 0.03, back: -0.17, front: 0.21, r
 export const LEVEL = { over: 0.3 };
 /** The hands of the way up: on the rails `down` s after the pop, `at` m from the board's middle (toward the nose), and drawn off them over `leave` s once they let go. */
 export const HANDS_RISE = { down: 0.25, at: 0.02, leave: 0.3 };
+/** Crouch held within this of the hands' letting go, s: the body goes to Crouch's height critically damped at this, 1/s, and what is left of the way to the riding stance's pose comes in over the last share of the rise (`lowRise`). */
+export const LOW_RISE = { pace: 3, end: 0.25, within: 0.05 };
 /** How far each hand is from the board's middle line, m; and when the feet take the weight from the hips, s after the pop. */
 export const HANDS_APART = 0.23;
 export const FEET_UNDER = { from: 0.6, over: 0.28 };
@@ -516,6 +518,8 @@ export class LyingBody {
   readonly waterTurn = new Vector3();
   /** A climb from the water has just set where the body is and how it moves. */
   climbs = false;
+  /** Standing up into a Crouch already held (`AttachedRider.lowRise`): the body's height over the landing crouch, m, its speed, m/s, and the pose's own height, m. */
+  low: { height: number; speed: number; pose: number } | undefined;
   /** The hold's force on the body over the latest substep, N, world. */
   readonly force = new Vector3();
   /** The board has a body to carry: false until the first substep after a mount. */

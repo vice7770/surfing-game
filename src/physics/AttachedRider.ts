@@ -16,7 +16,7 @@ import { SEAWATER_DENSITY as SEAWATER } from './PhysicalSurfWater';
 import { createWaterSample } from './SurfWater';
 import { RIDER_PARTS, deckHeight, duckPose, postureCenter, riderPartMasses, riderPartVolumes, riderPose, stanceFeet, type PosePhase, type StanceName, type SupportRegion } from './riderPosture';
 import { ANKLE_HEIGHT, HIP_PITCH_INERTIA, HIP_PITCH_TORQUE, KNEE_STIFFNESS, PITCH_DAMPING_TIME, StandingBody, kneeStrength } from './standingBody';
-import { BED, CARRY_TIME, DOWN, FEET_UNDER, FLESH, FLESH_TIME, GRIP_FREQUENCY, HANDS_APART, HANDS_DOWN, HANDS_FREE, HANDS_OFF, HANDS_RISE, LEVEL, LIMBS, LyingBody, RISE, RISE_PATH, TILT, carried, carriedRate, invertSymmetric, lieDownTime, rotateTensor, turnBetween, wayAt, wayEnd } from './lyingBody';
+import { BED, CARRY_TIME, DOWN, FEET_UNDER, FLESH, FLESH_TIME, GRIP_FREQUENCY, HANDS_APART, HANDS_DOWN, HANDS_FREE, HANDS_OFF, HANDS_RISE, LEVEL, LIMBS, LOW_RISE, LyingBody, RISE, RISE_PATH, TILT, carried, carriedRate, invertSymmetric, lieDownTime, rotateTensor, turnBetween, wayAt, wayEnd } from './lyingBody';
 import { HIP_SHARE, HUMAN_ANKLE_DAMPING, HUMAN_ANKLE_STIFFNESS, HUMAN_BANK_FORWARD, HUMAN_BANK_GAIN, HUMAN_BANK_RATE_GAIN, HumanBalance, KneeRelease, MOTOR_LAG, rotorImpulse, stanceRoom } from './humanBalance';
 import type { SurfWater, WaterSample } from './SurfWater';
 import { PLAN_SPAN, PlannedTurn } from './plannedTurn';
@@ -8463,6 +8463,10 @@ export class AttachedRider {
       }
       const from = postureCenter(this.fromParts, this.partMasses);
       const to = postureCenter(pose.parts, this.partMasses);
+      if (gentle && this.own?.rising && to.y > from.y) {
+        [blend, rate] = this.lowRise(this.own, to.y - from.y, blend, rate, s);
+        this.pathRate = rate;
+      }
       this.postureRate.set((to.x - from.x) * rate, (to.y - from.y) * rate, (to.z - from.z) * rate);
       for (let k = 0; k < this.parts.length; k += 1) this.parts[k] = this.fromParts[k] + (pose.parts[k] - this.fromParts[k]) * blend;
     } else {
@@ -9040,6 +9044,7 @@ export class AttachedRider {
       own.fromRates[i * 3 + 2] = moving.z;
     }
     this.legFresh = false;
+    own.low = undefined;
     // The ankles go on with what the body was already being given, across it and along it: a force at the middle of `length` metres of leg.
     const held = -length * own.force.dot(this.across);
     const boardUp = this.scratch2.set(0, 1, 0).applyQuaternion(board.orientation);
@@ -9453,6 +9458,35 @@ export class AttachedRider {
     I[7] = I[5];
     rotateTensor(this.orientation, I, this.worldInertia);
     invertSymmetric(this.worldInertia, own.inverseInertia);
+  }
+
+  /**
+   * **From the hands' letting go straight to Crouch**, for a surfer who holds it as the feet take over (the law of `?standRise=low`, `docs/research/stability/low-landing/` on `claude/low-landing`; here
+   * for the own body only). The gentle rise takes the body up to the riding stance while the legs fold under it, and the feet go light just as the first lean comes. Here the body's height over the
+   * landing crouch goes to Crouch's, critically damped, and the pose is set so that the leg carries it along: the leg pushes with its load less stiffness x (extension - rest) and damping x rate, so the
+   * pose goes at `y' + (k (y - rest - pose) + m y'') / c`. `rise`: from the landing crouch's middle of the body to the riding stance's, m; `s`: the share of the rise's time gone; `blend` and `rate`: the
+   * gentle rise's. Gives the share of the rise and its rate, 1/s.
+   */
+  private lowRise(own: LyingBody, rise: number, blend: number, rate: number, s: number): [number, number] {
+    const asked = Math.max(this.crouchShareAsked, Math.max(0, Math.min(1, this.compressAsked)));
+    const deepest = CROUCH_SHARE * CROUCH_DEPTH;
+    if (!own.low) {
+      // The player's trigger reaches the surfer on the first step of standing.
+      if (this.phaseTime > LOW_RISE.within || !(this.crouchShareAsked > 0) || asked > CROUCH_SHARE) return [blend, rate];
+      own.low = { height: rise * blend + this.leg.extension + Math.max(0, -deepest - this.leg.rest), speed: rise * rate + this.leg.rate, pose: rise * blend };
+      return [blend, rate];
+    }
+    const { low } = own;
+    const h = this.phaseStep;
+    const acceleration = LOW_RISE.pace * LOW_RISE.pace * (rise - Math.min(CROUCH_SHARE, asked) * CROUCH_DEPTH - low.height) - 2 * LOW_RISE.pace * low.speed;
+    low.speed += acceleration * h;
+    low.height += low.speed * h;
+    const speed = low.speed + (this.legStiffness * (low.height - Math.max(this.leg.rest, -deepest) - low.pose) + this.mass * acceleration) / Math.max(1, this.legDamping);
+    low.pose += speed * h;
+    const share = low.pose / rise;
+    const u = Math.max(0, Math.min(1, (s - (1 - LOW_RISE.end)) / LOW_RISE.end));
+    const e = u * u * (3 - 2 * u);
+    return [share + (1 - share) * e, (speed / rise) * (1 - e) + ((1 - share) * 6 * u * (1 - u)) / (LOW_RISE.end * this.phaseDuration)];
   }
 
   /**
