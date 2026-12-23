@@ -4,6 +4,7 @@
  * `scripts/stability-ride.ts` `MODE=organic`, whose take-off drive this is). Changes nothing in the game.
  *
  *   ./node_modules/.bin/rolldown docs/research/new-rider/human-movement/tools/record-rides.ts -o dist/scripts/record-rides.mjs --format esm --platform node
+ *   (`LEAD=8`: the paddling too, so many seconds before the pop-up; `STANCES=regular,goofy`: each script in both)
  *   env ADDRESS=<file with the owner's switches> SWELL=medium SEED=1 PERIODS=6 OUT=<file.json> node --max-old-space-size=3200 dist/scripts/record-rides.mjs
  */
 import '../../../../../scripts/stability-location';
@@ -26,6 +27,8 @@ const SWELL = (process.env.SWELL ?? 'medium') as 'medium' | 'big';
 const SEED = Number(process.env.SEED ?? 1);
 const PERIODS = Number(process.env.PERIODS ?? 6);
 const RIDE = Number(process.env.RIDE ?? 9);
+const LEAD = Number(process.env.LEAD ?? 0);
+const STANCES = (process.env.STANCES ?? '').split(',').filter(Boolean) as ('regular' | 'goofy')[];
 /** Only these waves get riders (big, seed 1: 6, 9 and 11 can be ridden at the owner's address), so the sea alone runs for the others. */
 const WAVES = process.env.WAVES?.split(',').map(Number);
 /** The riders whose sea is stored too, for the strips: heights on a 5 m square about the board, every third step. */
@@ -56,9 +59,9 @@ const point = new Vector3();
 const direction = (config.directionDegrees * Math.PI) / 180;
 
 /** One drawn-from frame: time since the stand (negative before it), the snapshot, the board, and what the page adds. */
-interface Frame { t: number; rider: number[]; board: number[]; look: number; touch: [number, number]; input: Record<string, number>; reserve: number; speed: number; sea?: number[] }
+interface Frame { t: number; rider: number[]; board: number[]; look: number; touch: [number, number]; input: Record<string, number>; reserve: number; speed: number; sea?: number[]; stroke?: unknown; stance?: string }
 interface Rider {
-  script: Script; wave: number; session: RideSession; gauge: WaveFrameGauge; sprinting: boolean; seen: boolean; done: boolean; placed: number;
+  script: Script; stance?: 'regular' | 'goofy'; wave: number; session: RideSession; gauge: WaveFrameGauge; sprinting: boolean; seen: boolean; done: boolean; placed: number;
   popAt?: number; standAt?: number; fellAt?: number; cause?: string; frames: Frame[]; trimmed: boolean;
 }
 const riders: Rider[] = [];
@@ -91,15 +94,17 @@ function step(r: Rider, t: number): void {
   session.step(STEP, water, input);
   if (session.phase === 'standing' && r.standAt === undefined) r.standAt = t;
   if (!session.rider.attached && r.fellAt === undefined) { r.fellAt = t; r.cause = session.separation; }
-  if (r.popAt !== undefined) {
+  if (LEAD > 0 && r.popAt === undefined && r.frames.length >= LEAD * 60) r.frames.shift();
+  if (r.popAt !== undefined || LEAD > 0) {
     const rider = new Float64Array(RIDER_SNAPSHOT.length);
     writeRiderSnapshot(session, false, rider, point);
     const { position: p, orientation: q } = board;
     r.frames.push({
       t, rider: [...rider].map(round), board: [p.x, p.y, p.z, q.x, q.y, q.z, q.w, 1].map(round),
-      look: session.rider.attached ? round(session.rider.flowLook) : 0, touch: [round(session.rider.handTouch(0)), round(session.rider.handTouch(1))], input: { steer: input.steer, trim: 0, crouch: 0, compress: 0, ...asked },
+      look: session.rider.attached ? round(session.rider.flowLook) : 0, touch: [round(session.rider.handTouch(0)), round(session.rider.handTouch(1))], input: { steer: input.steer, trim: 0, crouch: 0, compress: 0, ...asked, ...(LEAD > 0 ? { paddle: input.paddle ? 1 : 0, sprint: input.sprint ? 1 : 0 } : {}) },
+      ...(LEAD > 0 && session.rider.attached ? { stroke: { ...session.rider.paddleStroke } } : {}), ...(r.stance ? { stance: r.stance } : {}),
       reserve: round(session.rider.balanceReserve), speed: round(Math.hypot(board.velocity.x, board.velocity.z)),
-      ...(SEA.has(r.script.name) && r.frames.length % 3 === 0 ? { sea: Array.from({ length: 121 }, (_, i) => Number(water.surfaceAt(p.x + ((i % 11) - 5) * 0.5, p.z + (Math.floor(i / 11) - 5) * 0.5).toFixed(3))) } : {}),
+      ...(SEA.has(r.script.name) && Math.round(t * 60) % 3 === 0 ? { sea: Array.from({ length: 121 }, (_, i) => Number(water.surfaceAt(p.x + ((i % 11) - 5) * 0.5, p.z + (Math.floor(i / 11) - 5) * 0.5).toFixed(3))) } : {}),
     });
   }
   if (r.fellAt !== undefined && t > r.fellAt + 0.5) r.done = true;
@@ -125,10 +130,10 @@ while (placing() || riders.some((r) => !r.done)) {
       last = t;
       waves += 1;
       console.log(`wave ${waves} at ${t.toFixed(1)}, ${((Date.now() - wall) / 1000).toFixed(0)} s`);
-      if (!WAVES || WAVES.includes(waves)) for (const script of scripts) {
-        const session = new RideSession(opts as ConstructorParameters<typeof RideSession>[0]);
+      if (!WAVES || WAVES.includes(waves)) for (const script of scripts) for (const stance of STANCES.length ? STANCES : [undefined]) {
+        const session = new RideSession({ ...opts, ...(stance ? { stance } : {}) } as ConstructorParameters<typeof RideSession>[0]);
         session.place({ x: startX, z: startZ, heading: 0, speed: 0, phase: 'prone' }, water);
-        riders.push({ script, wave: waves, session, gauge: new WaveFrameGauge({ directionX: Math.sin(direction), directionZ: Math.cos(direction) }), sprinting: false, seen: false, done: false, placed: t, frames: [], trimmed: false });
+        riders.push({ script, stance, wave: waves, session, gauge: new WaveFrameGauge({ directionX: Math.sin(direction), directionZ: Math.cos(direction) }), sprinting: false, seen: false, done: false, placed: t, frames: [], trimmed: false });
       }
     }
   }
@@ -136,7 +141,7 @@ while (placing() || riders.some((r) => !r.done)) {
 }
 writeFileSync(process.env.OUT!, JSON.stringify({
   search, swell: SWELL, seed: SEED, options: opts, wall: (Date.now() - wall) / 1000,
-  rides: riders.filter((r) => r.standAt !== undefined).map((r) => ({ script: r.script.name, wave: r.wave, stand: r.standAt, pop: r.popAt, fell: r.fellAt ?? null, cause: r.cause ?? null, frames: r.frames })),
+  rides: riders.filter((r) => r.standAt !== undefined).map((r) => ({ script: r.stance === 'goofy' ? `${r.script.name}-goofy` : r.script.name, wave: r.wave, stand: r.standAt, pop: r.popAt, fell: r.fellAt ?? null, cause: r.cause ?? null, frames: r.frames })),
 }));
 for (const r of riders) console.log(r.script.name.padEnd(14), 'wave', r.wave, 'stood', r.standAt?.toFixed(2) ?? '-', 'for', r.standAt === undefined ? '-' : ((r.fellAt ?? r.standAt + RIDE) - r.standAt).toFixed(2), r.fellAt === undefined ? '' : `fell (${r.cause})`);
 console.log(`${((Date.now() - wall) / 1000).toFixed(0)} s`);

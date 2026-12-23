@@ -37,12 +37,14 @@ const rides = data.rides.filter((ride: any) => !only || only.includes(ride.scrip
   const body = new PosedBody(bones);
   const gauge = new StanceGauge(bones);
   // `OFF=bend,lean,reach`: one rule of the rig taken out, to see what it does (a test of the causes, never the game): the trunk's bend
-  // toward a low hand, the trunk's lean and fold into a turn, or every hand counting as reaching down.
+  // toward a low hand, the trunk's lean and fold into a turn, or every hand counting as reaching down; `inertia`: the smoothing after the rig.
   for (const rule of OFF) {
     const off = body.rig as any;
     if (rule === 'bend') off.reachBend = () => false;
     else if (rule === 'lean') off.keepLeanLine = () => {};
     else if (rule === 'reach') off.reachDepth = () => 0;
+    // The rig as it solves, without the smoothing after it.
+    else if (rule === 'inertia') (body as any).inertia = undefined;
     else throw new Error(`no rule ${rule}`);
   }
   const motion = new RiderMotion();

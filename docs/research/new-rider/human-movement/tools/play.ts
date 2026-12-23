@@ -22,6 +22,7 @@ export function play(state: RiderVisualState, motion: RiderMotion, f: any): void
   state.stance = 'regular';
   state.look = state.steer = f.look;
   Object.assign(state.held, { stick: f.input.steer ?? 0, crouch: f.input.crouch ?? 0, compress: f.input.compress ?? 0 });
+  if (f.stance) state.stance = f.stance;
   // Rides recorded before the touch was stored: nothing known, so drawn as before.
   state.touch[0] = f.touch?.[0] ?? Number.NaN;
   state.touch[1] = f.touch?.[1] ?? Number.NaN;
