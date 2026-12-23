@@ -2796,16 +2796,31 @@ export class AttachedRider {
    * Bench only: with the stick centred the surfer stands square to the water and not to the world. The lean asked goes by `share` of the water's tilt across the board, `most` rad at
    * most, and by `-back` times his own lean; eased over `ease` s; all of it from `full` m/s through the water down, none from `none` up. In rad, the rider's sign (+ toward the board's right).
    */
-  squareTo?: { share: number; most: number; ease: number; back?: number; full?: number; none?: number };
+  squareTo?: { share: number; most: number; ease: number; back?: number; full?: number; none?: number; stick?: number; hair?: number; quick?: number; own?: 'felt' | 'late' };
+  /** `squareTo.own`: his own lean of the last ticks, oldest first, rad. */
+  private readonly leansWere: number[] = [];
+  /** `squareTo.quick`: the least share of the plan's quick gains it asks for on this tick. */
+  private slowQuick = 0;
+  /** Bench only: the quick way up (`comeUpStep`) on every let-go of the stick, whatever the stance, at this many times the lean's own pace. */
+  upFree?: { pace: number; from?: number };
   squareNow = 0;
   private squareStep(speed: number): number {
     const Q = this.squareTo!;
     const tilt = -(this.waterBalance ? (this.waterBalance.water as unknown as { tilt: number }).tilt : this.waterTiltAcross());
-    const slow = Q.none === undefined ? 1 : Math.max(0, Math.min(1, (Q.none - speed) / (Q.none - (Q.full ?? 0))));
-    const free = slow * Math.max(0, 1 - Math.abs(this.steer) / 0.3);
-    const want = free * (Q.share * Math.max(-Q.most, Math.min(Q.most, tilt)) - (Q.back ?? 0) * this.bank.angle);
+    // `felt`: the speed through the water as the balance is about to feel it, 0.1 s late (`WaterPictureController.speedFelt`).
+    const were = Q.own === 'felt' && this.waterBalance ? (this.waterBalance as unknown as { speeds: number[] }).speeds : [];
+    const v = were.length > 6 ? were[1] : were[0] ?? speed;
+    const slow = Q.none === undefined ? 1 : Math.max(0, Math.min(1, (Q.none - v) / (Q.none - (Q.full ?? 0))));
+    const free = slow * Math.max(0, 1 - Math.abs(this.steer) / (Q.stick ?? 0.3));
+    // His own lean: as it is; as the balance believes it to be (`felt`: what surprised him in the last 0.1 s is not in it yet); or 0.1 s late (`late`).
+    this.leansWere.push(this.bank.angle);
+    if (this.leansWere.length > 7) this.leansWere.shift();
+    const own = Q.own === 'late' ? this.leansWere[0] : Q.own === 'felt' && this.waterBalance ? -(this.waterBalance.water as unknown as { estimate: Float64Array }).estimate[2] : this.bank.angle;
+    const want = free * (Q.share * Math.max(-Q.most, Math.min(Q.most, tilt)) - (Q.back ?? 0) * own);
     this.squareNow += (want - this.squareNow) * (1 - Math.exp(-CONTROL_STEP / Q.ease));
-    return this.squareNow;
+    this.slowQuick = free * (Q.quick ?? 0);
+    // A hair of lean asked to the side he leans to: enough for the balance to let the face's push into its aim, which it does only for a lean that is asked.
+    return this.squareNow + (free > 0 ? (Q.hair ?? 0) * (this.bank.angle >= 0 ? 1 : -1) : 0);
   }
   /**
    * Bench only: a surfer who holds a stance while he still rises after the pop-up stays low. The body goes from the height it has straight to the stance's, critically damped at `pace`, 1/s, and
@@ -4712,11 +4727,12 @@ export class AttachedRider {
     if (Math.abs(this.steer) > STEER_DEADBAND) { this.endComeUp(); return; }
     const lean = Math.abs(this.bank.angle);
     if (!this.comingUp) {
-      if (lean <= COME_FROM || asked > this.comeTop - COME_LET_GO) return;
+      const stance = asked <= this.comeTop - COME_LET_GO;
+      if (lean <= (stance ? COME_FROM : this.upFree?.from ?? COME_FROM) || (!stance && !(this.upFree && Math.abs(this.leanAsked) > 1e-3))) return;
       this.comingUp = true;
-      this.askedPace = COME_PACE;
+      this.askedPace = stance ? COME_PACE : this.upFree!.pace;
       this.quickLeast = 1;
-      this.comeFold = Math.min(fold, this.comeTop);
+      this.comeFold = stance ? Math.min(fold, this.comeTop) : 0;
       this.comeBy = this.fromCompress ? 'compress' : 'crouch';
       this.comeAsked = asked;
     } else if (asked > this.comeAsked + COME_SAME) { this.endComeUp(); return; }
@@ -5549,7 +5565,7 @@ export class AttachedRider {
       if (this.boardFirst) this.boardFirstTick(turn, roll, range, Math.min(TWIST_BODY_TORQUE, grip));
       // `waterPicture`: whether a stance is held (Crouch, Compress, Snap), and how far Snap is, for its share of the command; the least share of the plan's quick gains; and the water's tilt
       // across the board as this substep's `planingStep` found it, which `face` reads. Off, nothing runs here.
-      if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.quickLeast = this.quickLeast; this.waterBalance.waterTilt = this.waterTiltAcross(); }
+      if (this.waterBalance) { this.waterBalance.stanceHeld = this.heldDepth > 0; this.waterBalance.snapping = this.snapping; this.waterBalance.quickLeast = Math.max(this.quickLeast, this.slowQuick); this.waterBalance.waterTilt = this.waterTiltAcross(); }
       // Override only the twist request for this tick. Both predictors see
       // the same command before grip limits, motor lag and the coupled solve.
       let coil: number | undefined;

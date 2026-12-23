@@ -19,7 +19,7 @@ const r = (x: number, d = 2) => (Number.isFinite(x) ? Math.round(x * 10 ** d) / 
 
 /** o = {seed, gpu, react, live, strike, waves: last wave, only: [waves], xs: [m], zs: [m toward the beach from the usual place], edge: true for how far the white water is along the wave at the stand, faces: ['catch','coil','plain'], plans: SnapPlan[], taps: SnapTap[], after: s after the turn back, wait: s standing without the steep face} */
 async function run(o: Any): Promise<void> {
-  const settings = physicalSettingsFor('canyon', { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'auto' });
+  const settings = physicalSettingsFor('canyon', { swell: o.swell ?? 'big', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'auto' });
   const gpu = o.gpu !== false, config = { ...surfZoneConfigFor(settings, o.seed, true), compute: gpu ? 'auto' : 'cpu' } as Any;
   out.config = { seed: config.seed, spreading: config.spreading, hs: config.significantHeight, tp: config.peakPeriod, components: config.componentCount, waterPicture: config.waterPicture, snapFace: config.snapFace, flowW: config.flowW, pocket: config.canyonPocket, line: config.canyonLine };
   const runner = SurfZoneRunner.forWorker(config, { rider: true, stance: 'regular' } as Any, gpu ? 'warm' : 'spun-up');
@@ -60,7 +60,7 @@ async function run(o: Any): Promise<void> {
     return { ...me, session, gauge, drive, rows: [], ...more };
   };
   const say = (me: Any, end: string, t: number) => {
-    out.lines.push(JSON.stringify({ kind: me.tap ? 'snap' : 'approach', wave: me.wave, ...(me.dz !== undefined ? { dz: me.dz } : {}), ...(me.edge ? { edge: me.edge } : {}), ...(me.edges ? { edges: me.edges } : {}), ...(me.turn ? { turn: me.turn } : {}), x: me.x, crossed: me.crossed ?? null, met: me.met ?? null, strike: me.strike, face: me.face, plan: me.plan ? { ...me.plan } : null, tap: me.tap ?? null, end, cause: me.session.rider.separation ?? null, placed: r(me.placed, 4), pop: r(me.pop ?? Number.NaN), stand: r(me.stand ?? Number.NaN, 4), t: r(t, 4), up: me.stand === undefined ? null : r(t - me.stand, 3), released: me.drive ? r(me.drive.released, 3) : null, site: me.site ?? null, rows: me.rows, ...(me.tap || !me.climb ? {} : { climb: me.climb.filter((_: unknown, n: number) => n % 6 === 0 || n > me.climb.length - 4) }) }));
+    out.lines.push(JSON.stringify({ kind: me.tap ? 'snap' : 'approach', wave: me.wave, ...(me.dz !== undefined ? { dz: me.dz } : {}), ...(me.edge ? { edge: me.edge } : {}), ...(me.edges ? { edges: me.edges } : {}), ...(me.waves ? { waves: me.waves } : {}), ...(me.turn ? { turn: me.turn } : {}), x: me.x, crossed: me.crossed ?? null, met: me.met ?? null, strike: me.strike, face: me.face, plan: me.plan ? { ...me.plan } : null, tap: me.tap ?? null, end, cause: me.session.rider.separation ?? null, placed: r(me.placed, 4), pop: r(me.pop ?? Number.NaN), stand: r(me.stand ?? Number.NaN, 4), t: r(t, 4), up: me.stand === undefined ? null : r(t - me.stand, 3), released: me.drive ? r(me.drive.released, 3) : null, site: me.site ?? null, rows: me.rows, ...(me.tap || !me.climb ? {} : { climb: me.climb.filter((_: unknown, n: number) => n % 6 === 0 || n > me.climb.length - 4) }) }));
     me.done = true;
   };
   // `mind: true`: what the balance has and sends on this tick, in its own signs (+ is a lean to the surfer's left): deg, deg/s and N·m.
@@ -114,6 +114,13 @@ async function run(o: Any): Promise<void> {
     for (let d = 0; d <= most; d += 1) if (white(p.x + side * d)) return d;
     return most + 1;
   };
+  /** What the wave still has where the surfer is: the steepest slope toward the beach from 2 m behind the crest to 14 m in front of it, deg, how far in front of the crest that is, m, and the crest's height over the lowest water in front of it, m. */
+  const waveAt = (me: Any): number[] => {
+    const p = me.session.board.centerOfMass, crest = p.z - (me.frame?.valid ? me.frame.aheadOfCrest : 4), y: number[] = [];
+    water.setSampleTime(0); for (let d = -2; d <= 14.01; d += 0.5) y.push(water.surfaceAt(p.x, crest + d));
+    let most = 0, at0 = 0; for (let i = 2; i < y.length; i += 1) { const s = (y[i - 2] - y[i]) / 1; if (s > most) { most = s; at0 = -2 + (i - 1) * 0.5; } }
+    return [r(Math.atan(most) * DEG, 1)!, at0, r(Math.max(...y.slice(0, 9)) - Math.min(...y.slice(4)), 2)!];
+  };
   const after = R.afterWater.bind(R);
   R.afterWater = (n: number, input: Any) => {
     after(n, input);
@@ -129,6 +136,7 @@ async function run(o: Any): Promise<void> {
           if (how.hand) (session.rider as Any).handArm = how.hand;
           if (how.low) (session.rider as Any).stayLow = how.low;
           if (how.square) (session.rider as Any).squareTo = how.square;
+          if (how.up) (session.rider as Any).upFree = how.up;
           if (how.press) (session.rider as Any).waterBalance.pressRule = how.press;
           if (how.most) (session.rider as Any).waterBalance.leanMost = how.most;
           session.place({ x: lineup.x + x, z: lineup.z + dz, heading: 0, speed: 0, phase: 'prone' }, field);
@@ -209,6 +217,7 @@ async function run(o: Any): Promise<void> {
           if (!riders.some((q) => q.nest === nest && !q.done)) { say(nest.best.me, nest.best.fell ? 'fell' : 'up', nest.best.me.stand + nest.best.u); }
           continue;
         }
+        if (o.wave && Math.round(u / STEP) % 30 === 0) me.waves = [...(me.waves ?? []), [r(u, 1), ...waveAt(me)]];
         if (!session.rider.attached || session.phase !== 'standing') say(me, 'fell', t);
         else if (me.drive.mode >= 4) { for (const tap of o.taps as SnapTap[]) { const c = copyOf(me, { tap }); setFace(c.session, tap.face); c.rows.push(look(c)); riders.push(c); } say(me, 'turned back', t); }
         else if (u >= (me.wait ?? o.wait ?? 9)) say(me, 'no steep face', t);

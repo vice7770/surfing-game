@@ -16,8 +16,9 @@ export interface SnapPlan {
   /**
    * After the first turn the surfer weaves, as a player does: the stick toward the beach once the crest is nearer than `near`, m, until the nose is `low` deg round;
    * toward the wave once it is further than `far` and the board does `pace` m/s or more, until the nose is `high` deg round; else centred. He sees it all 0.2 s late.
+   * With `wait` and `span` he turns back by the beat instead: `wait` s after he let a turn along the wave go, for `span` s.
    */
-  weave?: { low: number; high: number; near: number; far: number; pace: number; much?: number };
+  weave?: { low: number; high: number; near: number; far: number; pace: number; much?: number; wait?: number; span?: number };
   /** Seconds after the stand from which the stance is held; none: 0.2. */
   from?: number;
   /** The first turn waits, going straight, until white water is this near along the wave, m, on the side the surfer turns away from, and not before `t0`; none: it starts at `t0`. */
@@ -43,7 +44,7 @@ const nose = new Vector3();
 export const headingOf = (board: any): number => { nose.set(0, 0, 1).applyQuaternion(board.orientation); return Math.atan2(nose.x, nose.z); };
 
 export class SnapDrive {
-  mode = 0; h = Number.NaN; rate = 0; released = -1; k = -1; seen: number[] = []; met = 0; way = 0; views: [number, number, number][] = [];
+  backAt = -1; mode = 0; h = Number.NaN; rate = 0; released = -1; k = -1; seen: number[] = []; met = 0; way = 0; views: [number, number, number][] = [];
   constructor(public plan: SnapPlan, public tap?: SnapTap) {}
 
   /** Called once a standing step, before it. `k` is 0 on the step that turns back. */
@@ -86,9 +87,11 @@ export class SnapDrive {
       this.views.push([soon * DEG, aoc, Math.hypot(v.x, v.z)]); if (this.views.length > 13) this.views.shift();
       if (this.mode === 3) {
         const [at, ahead, pace] = this.views[0];
-        if (this.way === 0 && ahead < W.near && at > W.low + 10) this.way = -1;
+        const beat = W.wait !== undefined && W.span !== undefined;
+        if (this.way === 0 && (beat ? this.backAt < 0 && since - this.released >= W.wait! : ahead < W.near && at > W.low + 10)) { this.way = -1; this.backAt = since; }
         else if (this.way === 0 && ahead > W.far && at < W.high - 10 && pace >= W.pace) this.way = 1;
-        else if ((this.way < 0 && at <= W.low) || (this.way > 0 && at >= W.high)) this.way = 0;
+        else if (this.way < 0 && (beat ? since - this.backAt >= W.span! : at <= W.low)) this.way = 0;
+        else if (this.way > 0 && at >= W.high) { this.way = 0; this.released = since; this.backAt = -1; }
         steer = P.dir * this.way * (W.much ?? 1);
       }
     }

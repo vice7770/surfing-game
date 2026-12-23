@@ -56,6 +56,7 @@ export async function filmSurfer(hooks: RecordingHooks, settings: PhysicalSettin
     // `"wetter": true`, `"low": {...}`: two trials of the bench on this surfer (`snapBench.ts`: `railWet` and `low`), before they have a switch.
     if (ride0.wetter) (session.board as Any).railWet = true;
     if (ride0.low) (session.rider as Any).stayLow = ride0.low;
+    if (ride0.square) (session.rider as Any).squareTo = ride0.square;
     const config = sim.config as Any;
     if (onDevice) { if (!(await runner.useDevice((s: Any) => GpuBoussinesq.create(s)))) throw new Error('no device'); await runner.spinUp(); host.refresh(); }
     let queued: [number, Any] | undefined;
