@@ -2563,6 +2563,8 @@ export class PhysicalMode {
   private foamEngine?: FoamEngineMesh;
   /** Its rolling heads: absent until their baked motion is in (or for good, when it could not be fetched: today's foam stays). */
   private foamHead?: FoamHeadMesh;
+  /** The page's hand on the heads before they are first drawn: their programs compiled and their textures sent, off the frame. */
+  readyFoamHead?: (head: FoamHeadMesh) => Promise<unknown>;
   private foamHeadState: 'none' | 'loading' | 'ready' | 'failed' = 'none';
   private readonly scene: Scene;
   /** Graphics setting (plan P8): spray and mist are still simulated, only not drawn. */
@@ -3228,11 +3230,13 @@ export class PhysicalMode {
   private loadFoamHead(water: WaterSurface): void {
     if (this.foamHeadState !== 'none') return;
     this.foamHeadState = 'loading';
-    loadFoamHead(foamHeadUrl()).then((asset) => {
+    loadFoamHead(foamHeadUrl()).then(async (asset) => {
       const head = new FoamHeadMesh(asset, water.materialUniforms);
+      this.scene.add(head.mesh);
+      // Its programs and textures are made ready first, beside the frames; a page that cannot wait for them draws at once.
+      await this.readyFoamHead?.(head).catch(() => undefined);
       this.foamHead = head;
       this.foamHeadState = 'ready';
-      this.scene.add(head.mesh);
       water.foamTone = (surface, air, grid, roller, columns, column0, columnWidth) => {
         const snapshot = this.shown && water.drawnLook === 'rich' ? this.host?.snapshot : undefined;
         head.update(snapshot ?? {}, this.config?.dx ?? 1);

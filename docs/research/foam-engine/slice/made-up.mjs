@@ -26,7 +26,7 @@ const place = new Uint16Array(columns * around * frames * 4), light = new Uint8A
 const at = (f, k, u) => 3 * ((f * around + Math.min(around - 1, Math.max(0, k))) * columns + ((u + columns) % columns));
 for (let f = 0; f < frames; f += 1) for (let k = 0; k < around; k += 1) for (let u = 0; u < columns; u += 1) {
   const o = at(f, k, u), q = (o / 3) * 4, xi = 1 + P[o] / reach, base = xi < 0 ? 1 : xi > 1 ? 0 : 1 - xi * xi, into = smooth(-0.2, 0.22, xi);
-  place.set([half(0), half(xi), half((P[o + 1] / rise - base) * into - 0.06 * (1 - into)), half(1)], q);
+  place.set([half(0.2), half(xi), half((P[o + 1] / rise - base) * into - 0.06 * (1 - into)), half(1)], q);
   const l = at(f, k, u - 1), r = at(f, k, u + 1), d = at(f, k - 1, u), e = at(f, k + 1, u), ax = (2 * wide) / columns, ay = P[r + 1] - P[l + 1], az = P[r] - P[l], by = P[e + 1] - P[d + 1], bz = P[e] - P[d];
   let n = [-(ay * bz - az * by), ax * bz, -ax * by]; n[2] += n[1] * (xi > 0 && xi < 1 ? (-2 * xi * rise) / reach : 0); const len = Math.hypot(...n) || 1; n = n.map((v) => v / len);
   light.set([...n.map((v) => Math.round(127.5 + 127.5 * v)), Math.round(255 * Math.min(1, Math.max(0, 0.35 + 2.2 * P[o + 2])))], q);

@@ -45,23 +45,32 @@ export const FOAM_HEAD_LOOK = {
    * screen, after the tone curve, the shade is about 70 % of the lit side and a little blue (P).
    */
   shade: [0.4, 0.5, 0.59] as const,
-  lit: [0.99, 1.0, 1.0] as const,
+  lit: [0.93, 0.94, 0.94] as const,
   /** Foam scatters what falls on it from all round: its light is taken with the normal bent this far to the sky (P). */
-  soften: 0.5,
-  /** Its skin's round lumps: four sizes, m across, how far each stands out, m (the first moves the mesh itself, the last are bubbles seen only close up), and how fast they pass over it beside its run (P). */
-  lumps: [0.42, 0.17, 0.07, 0.027] as const,
-  stand: [0.11, 0.05, 0.022, 0.009] as const,
+  soften: 0.35,
+  /**
+   * Its skin's round lumps: three sizes, m across, and how far each stands out, m (P). They run into each other softly, so
+   * no line marks where two meet; the first moves the mesh itself. The two small ones are rough in some places and all but
+   * gone in others (`rough`: over how many m that changes, and the least share left).
+   */
+  lumps: [0.46, 0.19, 0.075] as const,
+  stand: [0.12, 0.085, 0.03] as const,
+  rough: [1.1, 0.3] as const,
+  /** The finest of it is light, not shade: bubbles and drops that catch the sun, m across (two sizes), and how much they add (P). */
+  grain: [0.031, 0.012] as const,
+  glint: [0.24, 0.3] as const,
+  /** How fast its lumps pass over it beside its run (P). */
   creep: 0.3,
-  /** Its outline frays into bubbles (P). */
-  fray: 0.12,
   /** The thin foam it pushes ahead of its foot, m, least and most, and how much more at a landing (P). */
-  spread: [0.3, 1.5, 0.7] as const,
+  spread: [0.3, 1.5, 0.3] as const,
   /** Its tongues: how wide the three sizes are, m, and how many times longer down the face than wide (P). */
-  tongues: [0.62, 0.2, 0.07] as const,
-  drawn: 4,
-  /** Its back thins out over the wake over this many m from the crest, and takes the wake's colour over the next (it comes up out of the wake some 2 m ahead of the crest); its shade takes that much of it (P). */
-  back: 0.6,
-  wake: [0.8, 3] as const,
+  tongues: [0.74, 0.25, 0.08] as const,
+  drawn: 2.4,
+  /** The torn foam it leaves behind it on its own wake, from where it comes up out of it, m, least and most (P). */
+  trail: [0.9, 2.3] as const,
+  /** Over how many m from there it goes from the wake's colour to its own, and how much of the sea's foam colour its white and its shade keep (P). */
+  wake: 1.7,
+  white: 0.3,
   tint: 0.75,
 } as const;
 
@@ -71,7 +80,7 @@ export const FOAM_HEAD_SAMPLERS = ['waterSurface', 'fhPlace', 'fhLight'] as cons
 const f = (value: number) => (Number.isInteger(value) ? `${value}.0` : `${value}`);
 const v3 = (c: readonly number[]) => `vec3( ${c.map(f).join(', ')} )`;
 const L = FOAM_HEAD_LOOK;
-/** Smooth seeded curves along the beach, 0 … 1, and round domes in space (their slope, their height 0 … 1): placed so, no way a skin faces can draw them out into streaks. */
+/** Smooth seeded curves along the beach, 0 … 1, and round lumps in space (their slope, their height 0 … 1): placed so, no way a skin faces can draw them out into streaks. */
 const headNoise = /* glsl */ `
 float fhHash( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * vec3( 0.1031, 0.1030, 0.0973 ) ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
 float fhSmooth( vec2 p ) {
@@ -89,21 +98,29 @@ vec3 fhHash3( vec3 p ) {
 }
 // Turned off the beach's own axes, or the domes' rows show from above.
 const mat3 FH_TURN = mat3( 0.36, 0.48, -0.8, -0.8, 0.6, 0.0, 0.48, 0.64, 0.6 );
+// Lumps of uneven weight that run into each other: each fades out before the next cell but one, so nowhere is there an edge.
 vec4 fhDomes( vec3 at ) {
   vec3 p = FH_TURN * at;
   p += 0.22 * sin( 1.7 * p.yzx + 0.9 * p.zxy );
   vec3 cell = floor( p - 0.5 );
-  vec3 off = vec3( 0.0 );
-  float near = 8.0;
+  vec3 slope = vec3( 0.0 );
+  float sum = 0.0;
   for ( int n = 0; n < 8; n += 1 ) {
     vec3 c = cell + vec3( n & 1, ( n >> 1 ) & 1, n >> 2 );
-    vec3 d = p - c - 0.5 - 0.9 * ( fhHash3( c ) - 0.5 );
-    float a = dot( d, d );
-    if ( a < near ) { near = a; off = d; }
+    vec3 r = fhHash3( c );
+    vec3 d = p - c - 0.5 - 0.56 * ( r - 0.5 );
+    float a = 1.0 - dot( d, d ) / 0.518;
+    if ( a > 0.0 ) {
+      float w = 0.35 + 1.3 * fract( 7.31 * ( r.x + r.y + r.z ) );
+      sum += w * a * a;
+      slope += w * a * d;
+    }
   }
-  float h = max( 0.0, 1.0 - near / 0.64 );
-  return vec4( h > 0.0 ? ( off * FH_TURN ) * ( - 2.0 / 0.64 ) : vec3( 0.0 ), h );
+  float left = exp( - 1.2 * sum );
+  return vec4( ( slope * FH_TURN ) * ( - 4.0 / 0.518 * 1.2 * left ), 1.0 - left );
 }
+// Where its skin is rough, 0 … 1, over a metre or so.
+float fhRough( vec3 p ) { return mix( ${f(L.rough[1])}, 1.0, smoothstep( 0.35, 0.7, 0.65 * fhSmooth( vec2( p.x + 0.3 * p.z, p.y - 0.8 * p.z ) / ${f(L.rough[0])} + 7.7 ) + 0.35 * fhSmooth( vec2( p.x - 0.4 * p.z, p.y + 0.6 * p.z ) / ${f(L.rough[0]*0.41)} + 27.1 ) ) ); }
 `;
 
 const headVertexPars = /* glsl */ `
@@ -125,7 +142,7 @@ attribute vec4 fhPiece;
 attribute vec4 fhState;
 varying vec3 vFhWorld;
 varying vec4 vFhFace; // along, ahead of the crest and over the water, less what its skin has passed on (m), height (m)
-varying vec4 vFhLit;  // open, how far ahead of the crest (m), over the water (m); 0 the head, 1 … 2 the thin foam ahead of it
+varying vec4 vFhLit;  // open, how far ahead of where it comes up out of the wake (m), over the water (m); 0 the head, 1 … 2 the thin foam ahead of it, 3 … 4 the torn foam behind
 vec4 fhControl( int n ) { return n <= 0 ? fhC0 : n == 1 ? fhC1 : n == 2 ? fhC2 : n == 3 ? fhC3 : fhC4; }
 `;
 
@@ -154,13 +171,25 @@ vec4 fhNorm = mix( texture( fhLight, fhUv0 ), texture( fhLight, fhUv1 ), fhU - f
 float fhTall = fhHere.z * mix( ${f(L.heights[0])}, ${f(L.heights[1])}, fhSmooth( vec2( fhX / ${f(L.heights[2])}, fhHere.x / ${f(L.heights[3])} + 23.5 ) ) );
 float fhFoot = fhHere.y * mix( ${f(L.feet[0])}, ${f(L.feet[1])}, fhSmooth( vec2( fhX / ${f(L.feet[2])}, fhHere.x / ${f(L.feet[3])} + 41.5 ) ) );
 float fhLive = smoothstep( 0.0, ${f(2 * FOAM_HEAD.least)}, fhHere.z );
-float fhUp = fhAt.z * fhTall - 0.16 * ( 1.0 - fhLive );
-float fhLean = ${f(L.lean)} * max( 0.0, fhAt.z ) * smoothstep( 0.2, 0.9, fhAt.y );
-// A lip thrown past the toe is drawn in to it, or it lies there as a slab.
-float fhOut = fhAt.y > 0.88 ? 0.88 + 0.16 * ( 1.0 - exp( ( 0.88 - fhAt.y ) / 0.16 ) ) : fhAt.y;
+// A tip thrown far over the head is held back a little, or it stands there as a fin.
+float fhHigh = fhAt.z > 0.8 ? 0.8 + 0.35 * ( 1.0 - exp( ( 0.8 - fhAt.z ) / 0.35 ) ) : fhAt.z;
+float fhUp = fhHigh * fhTall - 0.16 * ( 1.0 - fhLive );
+float fhLean = ${f(L.lean)} * max( 0.0, fhHigh ) * smoothstep( 0.2, 0.9, fhAt.y );
+// A lip may hang past the toe, but not far, and on a low head less, or it lies there as a slab.
+float fhOut = fhAt.y > 1.0 ? 1.0 + 0.3 * ( 1.0 - exp( ( 1.0 - fhAt.y ) / 0.3 ) ) : fhAt.y;
+if ( fhOut > 0.8 ) fhOut = 0.8 + ( fhOut - 0.8 ) * mix( 0.3, 1.0, smoothstep( 0.1, 0.8, fhTall ) );
 float fhZ = fhHere.x + fhOut * fhFoot + fhLean * fhTall;
 vec3 fhFlat = vec3( 0.0 );
-if ( position.z > 0.5 ) {
+float fhUpAt = fhHere.x + fhAt.x * fhFoot; // where it comes up out of its wake
+if ( position.z > 2.5 ) {
+  // The torn foam it leaves on the wake, from under its back out behind it.
+  float fhS = position.z - 3.0;
+  float fhBack = smoothstep( 0.1, 0.7, fhTall ) * mix( ${f(L.trail[0])}, ${f(L.trail[1])}, fhSmooth( vec2( fhX / 1.7, fhHere.x / 4.0 + 77.5 ) ) );
+  fhLive = smoothstep( 0.08, 0.5, fhTall );
+  fhZ = fhUpAt + 0.25 - fhS * ( fhBack + 0.25 );
+  fhUp = 0.03;
+  fhFlat = vec3( 1.0, max( 1.0 - fhLive, fhS ), 2.0 );
+} else if ( position.z > 0.5 ) {
   // The thin foam it pushes ahead of it, lying on the water from under its front to a torn edge.
   float fhS = position.z - 1.0;
   float fhReach = smoothstep( 0.1, 0.6, fhTall ) * ( mix( ${f(L.spread[0])}, ${f(L.spread[1])}, fhSmooth( vec2( fhX / 1.3, fhHere.x / 3.0 + 57.5 ) ) ) + ${f(L.spread[2])} * fhHere.w ) * fhLive;
@@ -190,7 +219,7 @@ if ( fhFlat.x == 0.0 ) {
   fhPosition += objectNormal * ( fhDomes( vFhFace.xyz / ${f(L.lumps[0])} ).w - 0.55 ) * ${f(L.stand[0])} * smoothstep( 0.05, 0.6, fhTall );
 }
 vFhWorld = fhPosition;
-vFhLit = vec4( fhNorm.w, fhZ - fhHere.x, fhUp, fhFlat.x + fhFlat.y );
+vFhLit = vec4( fhNorm.w, fhZ - fhUpAt, fhUp, fhFlat.x + fhFlat.y + fhFlat.z );
 `;
 
 const headFragmentPars = /* glsl */ `
@@ -201,16 +230,20 @@ uniform vec3 waterSunRadiance;
 varying vec3 vFhWorld;
 varying vec4 vFhFace;
 varying vec4 vFhLit;
-// The round lumps of its skin, three sizes: how their height falls away (m a m), and how high the point lies among them (0 … 1).
+// The round lumps of its skin: how their height falls away (m a m), and the light its bubbles add (0 … 1).
 // One too small for the picture's own points gives way to its mean.
 vec4 fhLumps( vec3 p, float dot_ ) {
-  vec4 seen = 1.0 - smoothstep( vec4( 0.12 ), vec4( 0.4 ), dot_ / vec4( ${L.lumps.map(f).join(', ')} ) );
-  vec4 a = seen.x > 0.0 ? fhDomes( p / ${f(L.lumps[0])} ) : vec4( 0.0 );
-  vec4 b = seen.y > 0.0 ? fhDomes( p / ${f(L.lumps[1])} + 31.7 ) : vec4( 0.0 );
-  vec4 c = seen.z > 0.0 ? fhDomes( p / ${f(L.lumps[2])} + 71.3 ) : vec4( 0.0 );
-  vec4 d = seen.w > 0.0 ? fhDomes( p / ${f(L.lumps[3])} + 11.9 ) : vec4( 0.0 );
-  vec4 high = mix( vec4( 0.6 ), vec4( a.w, b.w, c.w, d.w ), seen );
-  return vec4( seen.x * a.xyz * ${f(+(L.stand[0] / L.lumps[0]).toFixed(4))} + seen.y * b.xyz * ${f(+(L.stand[1] / L.lumps[1]).toFixed(4))} + seen.z * c.xyz * ${f(+(L.stand[2] / L.lumps[2]).toFixed(4))} + seen.w * d.xyz * ${f(+(L.stand[3] / L.lumps[3]).toFixed(4))}, dot( high, vec4( 0.22, 0.34, 0.28, 0.16 ) ) );
+  vec3 seen = 1.0 - smoothstep( vec3( 0.14 ), vec3( 0.45 ), dot_ / vec3( ${L.lumps.map(f).join(', ')} ) );
+  vec2 fine = 1.0 - smoothstep( vec2( 0.25 ), vec2( 0.8 ), dot_ / vec2( ${L.grain.map(f).join(', ')} ) );
+  float rough = fhRough( p );
+  vec3 slope = seen.x > 0.0 ? seen.x * ${f(+(L.stand[0] / L.lumps[0]).toFixed(4))} * fhDomes( p / ${f(L.lumps[0])} ).xyz : vec3( 0.0 );
+  if ( seen.y > 0.0 ) slope += seen.y * rough * ${f(+(L.stand[1] / L.lumps[1]).toFixed(4))} * fhDomes( p / ${f(L.lumps[1])} + 31.7 ).xyz;
+  if ( seen.z > 0.0 ) slope += seen.z * rough * ${f(+(L.stand[2] / L.lumps[2]).toFixed(4))} * fhDomes( p / ${f(L.lumps[2])} + 71.3 ).xyz;
+  // Bubbles: the tops of the finest lumps, few where it is smooth.
+  float few = mix( 0.5, 0.25, rough );
+  float light = fine.x > 0.0 ? fine.x * ${f(L.glint[0])} * smoothstep( few, 0.9, fhDomes( p / ${f(L.grain[0])} + 11.9 ).w ) : 0.0;
+  if ( fine.y > 0.0 ) light += fine.y * ${f(L.glint[1])} * smoothstep( few + 0.05, 0.92, fhDomes( p / ${f(L.grain[1])} + 47.3 ).w );
+  return vec4( slope, light );
 }
 // Torn, not cut: tongues drawn out down the face at three widths, holes and crumbs in them; 0 … 1, a half on the whole.
 float fhTorn( vec2 p, float drawn ) {
@@ -223,35 +256,37 @@ float fhTorn( vec2 p, float drawn ) {
 const headColor = /* glsl */ `
 float fhFar = smoothstep( 40.0, 140.0, length( vViewPosition ) );
 vec4 fhGrain = fhLumps( vFhFace.xyz, length( fwidth( vFhWorld ) ) * 0.6 );
-// How open it lies to the sky: the fold's own (from the slice), and between its lumps.
-float fhOpen = clamp( 0.3 + 0.95 * vFhLit.x, 0.0, 1.0 ) * ( 0.35 + 0.65 * smoothstep( 0.2, 0.75, fhGrain.w ) );
+// How open it lies to the sky: the folds' own, from the slice. Its lumps make no dark lines of their own.
+float fhOpen = mix( 0.12, 1.0, smoothstep( 0.3, 0.95, vFhLit.x ) );
 // Fresh foam is white (the band's own rule in rollerGlsl.ts): the sea's tint belongs to old foam.
 diffuseColor.rgb = vec3( max( waterFoamColor.r, max( waterFoamColor.g, waterFoamColor.b ) ) );
 // Through a tear one sees the shell's inside: it lies in the shade.
-if ( ! gl_FrontFacing ) fhOpen *= 0.35;
+if ( ! gl_FrontFacing ) fhOpen *= 0.45;
 float fhThin = 0.0;
-if ( vFhLit.w > 0.5 ) {
+if ( vFhLit.w > 2.5 ) {
+  // Behind it: torn from the root on, thinner and more the wake's own the further back.
+  float fhGone = clamp( vFhLit.w - 3.0, 0.0, 1.0 );
+  float fhStays = fhTorn( vFhFace.xy, 1.3 ) + 0.16 * ( fhSmooth( vFhFace.xy / 0.05 ) - 0.5 ) - mix( 0.18, 0.74, fhGone );
+  fhOpen = 0.92;
+  fhThin = smoothstep( 0.0, 0.75, fhGone );
+  diffuseColor.a = smoothstep( 0.0, 0.1 + 0.2 * fhGone, fhStays ) * mix( 1.0, 0.4, fhGone ) * ( 1.0 - smoothstep( 0.85, 1.0, fhGone ) );
+} else if ( vFhLit.w > 0.5 ) {
   // Ahead of its foot: whole at the root, then tongues, more see-through toward their tips, and crumbs at the very end.
   float fhGone = clamp( vFhLit.w - 1.0, 0.0, 1.0 );
   float fhCrumb = fhSmooth( vFhFace.xy / 0.045 ) - 0.5;
   // Holes open in it from the root on, and drawn threads are left between them.
-  float fhHoles = abs( fhSmooth( vec2( vFhFace.x / 0.16, vFhFace.y / 0.42 ) + 3.1 ) + 0.5 * fhSmooth( vec2( vFhFace.x / 0.07, vFhFace.y / 0.2 ) + 61.7 ) - 0.75 );
+  float fhHoles = abs( fhSmooth( vec2( vFhFace.x / 0.16, vFhFace.y / 0.3 ) + 3.1 ) + 0.5 * fhSmooth( vec2( vFhFace.x / 0.07, vFhFace.y / 0.13 ) + 61.7 ) - 0.75 );
   float fhStays = fhTorn( vFhFace.xy, ${f(L.drawn)} ) + 0.3 * fhGone * fhCrumb - 0.9 * fhGone * smoothstep( 0.1, 0.5, fhHoles ) - mix( 0.0, 0.72, pow( fhGone, 0.7 ) );
-  fhOpen = 0.8 + 0.2 * fhGrain.w;
+  fhOpen = 0.95;
   fhThin = fhGone;
   diffuseColor.a = smoothstep( 0.0, 0.05 + 0.12 * fhGone, fhStays ) * mix( 1.0, 0.45, fhGone ) * ( 1.0 - smoothstep( 0.9, 1.0, fhGone ) );
 } else {
-  // It thins into the water and into its own wake at its edges, torn, never as a line.
-  // Its back frays at the crest as its foot does on the water, but only where it lies low: a mass that leans back stays whole.
-  float fhIn = max( vFhLit.y, 2.0 * vFhLit.z );
-  float fhCut = 1.0 - smoothstep( -0.02, 0.18, min( vFhLit.z, ${f(+(0.18 / L.back).toFixed(3))} * fhIn ) );
-  diffuseColor.a = mix( 1.0, smoothstep( fhCut - 0.15, fhCut + 0.15, 0.3 * fhGrain.w - 0.35 + 1.4 * fhTorn( vFhFace.xy, 2.0 ) ), smoothstep( 0.02, 0.2, fhCut ) );
+  // It comes up out of its wake torn, over the foam it leaves there; a mass that leans back stays whole.
+  float fhWhole = smoothstep( 0.0, 0.45, max( vFhLit.y / 0.9, 2.2 * vFhLit.z ) );
+  float fhTear = 0.6 * fhSmooth( vFhFace.xy / 0.55 + 5.3 ) + 0.4 * fhSmooth( vFhFace.xy / 0.17 + 19.1 );
+  diffuseColor.a = smoothstep( - 0.08, 0.12, fhTear - 0.6 + 1.1 * fhWhole );
   // Low on its back it is the wake's own foam; its crown and its front are fresh.
-  fhThin = ( 1.0 - smoothstep( ${f(L.wake[0])}, ${f(L.wake[1])}, vFhLit.y ) ) * mix( 1.0, 0.45, smoothstep( 0.2, 0.9, vFhLit.z ) );
-  diffuseColor.a *= smoothstep( - 0.05, ${f(+(1.5 * L.back).toFixed(3))}, fhIn );
-  // Seen along its skin, it is bubbles and drops, not an edge.
-  float fhGraze = 1.0 - abs( dot( normalize( vNormal ), normalize( vViewPosition ) ) );
-  if ( 1.4 * fhGrain.w - 0.35 < ${f(L.fray)} * smoothstep( 0.72, 1.0, fhGraze ) * ( 1.0 - fhFar ) ) discard;
+  fhThin = 0.8 * ( 1.0 - smoothstep( 0.0, ${f(L.wake)}, vFhLit.y ) ) * mix( 1.0, 0.25, smoothstep( 0.15, 0.7, vFhLit.z ) );
 }
 if ( diffuseColor.a < 0.02 ) discard;
 `;
@@ -283,31 +318,38 @@ const HEAD_WHITE = /* glsl */ `
   float fhSeen = mix( 1.0, clamp( dot( reflectedLight.directDiffuse, vec3( 1.0 ) ) / max( 1e-4, dot( diffuseColor.rgb * waterSunRadiance, vec3( 1.0 ) ) * RECIPROCAL_PI * max( fhSun, 0.05 ) ), 0.0, 1.0 ), smoothstep( 0.05, 0.3, fhSun ) );
   float fhLight_ = ( 0.62 * max( 0.0, ( fhSun + 0.6 ) / 1.6 ) * fhSeen + 0.38 * ( 0.5 + 0.5 * fhN.y ) ) * fhOpen;
   float fhBright = clamp( 1.25 * fhLight_ - 0.02, 0.0, 1.0 );
-  outgoingLight = fhWhite * mix( ${v3(L.shade)}, ${v3(L.lit)}, fhBright );
+  // Bubbles catch the light where any falls: bright specks, never dark ones.
+  outgoingLight = fhWhite * mix( ${v3(L.shade)}, ${v3(L.lit)}, fhBright ) * ( 1.0 + fhGrain.w * ( 0.35 + 0.65 * fhBright ) );
   // Where it thins, and in its shade, it takes the colour of the foam it lies among.
   vec3 fhSea = waterFoamColor / max( waterFoamColor.r, max( waterFoamColor.g, waterFoamColor.b ) );
-  outgoingLight *= mix( vec3( 1.0 ), fhSea, clamp( ${f(L.tint)} * ( 1.0 - fhBright ) + fhThin, 0.0, 1.0 ) ) * ( 1.0 - 0.14 * fhThin );
+  outgoingLight *= mix( vec3( 1.0 ), fhSea, clamp( ${f(L.white)} + ${f(L.tint - L.white)} * ( 1.0 - fhBright ) + fhThin, 0.0, 1.0 ) ) * ( 1.0 - 0.14 * fhThin );
 }
 #include <opaque_fragment>`;
 
 /**
- * What the head throws up: drops and mist off its front, each on its own path from where the head was when it left, up with
- * the landing's burst and down under gravity. Nothing is kept from frame to frame: a drop's whole flight follows from the
- * sea's time and its piece, so a replay throws the same spray and a held moment holds it.
+ * What the head throws up, each piece on its own path from where the head was when it left: drops, torn bits of foam and
+ * mist, clear over the crest at a landing and back down under gravity, then a low fringe along the top and the front while
+ * it rolls. Nothing is kept from frame to frame: a drop's whole flight follows from the sea's time and its piece, so a
+ * replay throws the same spray and a held moment holds it. How much and how high goes with the power (P).
  */
 export const FOAM_SPRAY = {
-  /** Drops a piece, and the share of them that are mist (P). */
-  drops: 80,
-  mist: 0.3,
-  /** Their size, m (drops, mist), and how high the burst and the plain rolling throw them, m (P). */
-  size: [0.006, 0.02] as const,
-  mistSize: [0.18, 0.55] as const,
-  burst: 1.5,
-  roll: 0.3,
-  /** How much of them flies: for each metre of head, and with the burst (P). */
-  share: 0.55,
+  /** Sprites a piece, and the shares of them that are mist and torn bits; the rest are drops. */
+  drops: 150,
+  mist: 0.2,
+  bits: 0.3,
+  /** Their size, m: least and most. */
+  size: [0.009, 0.024] as const,
+  bitSize: [0.022, 0.05] as const,
+  mistSize: [0.25, 0.8] as const,
+  /** How high over the head they are thrown, m: at a landing as hard as the test piece's, and by the rolling, a metre of head. */
+  burst: 1.15,
+  roll: 0.34,
+  /** The head's height the rolling must have to throw anything, m, and how much of the spray flies a metre over it. */
+  from: 0.4,
+  share: 0.8,
 } as const;
 
+const S = FOAM_SPRAY;
 const sprayVertexPars = /* glsl */ `
 ${waterHeightPars}
 ${waterCubicPars}
@@ -319,45 +361,55 @@ attribute vec4 fhC3;
 attribute vec4 fhC4;
 attribute vec4 fhPiece;
 attribute vec4 fhState;
-varying vec4 vFhDrop; // across the sprite (2), mist, how much is left
+varying vec4 vFhDrop; // across the sprite (2), 0 a drop, 1 … 2 a torn bit and its form, 3 mist, how much is left
 vec4 fhControl( int n ) { return n <= 0 ? fhC0 : n == 1 ? fhC1 : n == 2 ? fhC2 : n == 3 ? fhC3 : fhC4; }
 float fhHash( vec3 p ) { p = fract( p * vec3( 0.1031, 0.1030, 0.0973 ) ); p += dot( p, p.yxz + 33.33 ); return fract( ( p.x + p.y ) * p.z ); }
 `;
 
 const sprayVertex = /* glsl */ `
 float fhN = position.z;
-float fhMist = step( fhN, ${f(FOAM_SPRAY.drops * FOAM_SPRAY.mist)} );
-float fhLife = mix( 0.75, 1.1, fhMist ) * ( 0.7 + 0.6 * fhHash( vec3( fhN, fhState.x * 977.0, 3.0 ) ) );
-float fhBeat = waterTime / fhLife + fhHash( vec3( fhN, fhState.x * 977.0, 5.0 ) );
+float fhMist = step( fhN + 0.5, ${f(S.drops * S.mist)} );
+float fhBit = step( fhN + 0.5, ${f(S.drops * (S.mist + S.bits))} ) - fhMist;
+float fhSeed = fhState.x * 977.0;
+float fhLife = mix( 0.95, 1.25, fhMist ) * ( 0.75 + 0.5 * fhHash( vec3( fhN, fhSeed, 3.0 ) ) );
+float fhBeat = waterTime / fhLife + fhHash( vec3( fhN, fhSeed, 5.0 ) );
 float fhTurn = mod( floor( fhBeat ), 997.0 );
 float fhT = fract( fhBeat ) * fhLife;
-vec4 fhR = vec4( fhHash( vec3( fhN, fhTurn, 1.0 + fhState.x * 611.0 ) ), fhHash( vec3( fhN, fhTurn, 2.0 + fhState.x * 611.0 ) ),
-  fhHash( vec3( fhN, fhTurn, 4.0 + fhState.x * 611.0 ) ), fhHash( vec3( fhN, fhTurn, 8.0 + fhState.x * 611.0 ) ) );
+vec4 fhR = vec4( fhHash( vec3( fhN, fhTurn, 1.0 + fhSeed ) ), fhHash( vec3( fhN, fhTurn, 2.0 + fhSeed ) ), fhHash( vec3( fhN, fhTurn, 4.0 + fhSeed ) ), fhHash( vec3( fhN, fhTurn, 8.0 + fhSeed ) ) );
 float fhG = 1.0 + 2.0 * fhR.x;
 int fhI = min( int( fhG ), 2 );
 vec4 fhHere = mix( fhControl( fhI ), fhControl( fhI + 1 ), fhG - float( fhI ) );
 float fhX = fhPiece.x + ( fhR.x - 0.5 ) * fhPiece.y;
-// Thrown only since the landing, and only as much as the head is worth.
-float fhBurst = fhHere.w;
-float fhFlies = step( fhR.w, ${f(FOAM_SPRAY.share)} * fhHere.z + fhBurst ) * step( fhT, fhState.y + 0.02 );
-float fhThrow = ${f(FOAM_SPRAY.roll)} * fhHere.z + ${f(FOAM_SPRAY.burst)} * fhBurst * fhR.y * fhR.y;
-float fhRise = sqrt( 2.0 * 9.81 * max( 0.01, fhThrow ) ) * ( 0.5 + 0.5 * fhR.z ) * mix( 1.0, 0.6, fhMist );
-// In the crest's own frame: it left the front at the bore's pace, and the air holds it back.
-float fhAhead = fhHere.y * mix( 0.45 + 0.5 * fhR.z, 0.6 + 0.5 * fhR.z, fhMist );
-float fhRun = ( 0.9 * ( fhR.y - 0.25 ) - 1.1 * fhT ) * fhT * mix( 1.6, 2.6, fhMist );
-vec2 fhXz = vec2( fhX + ( fhR.w - 0.5 ) * 1.4 * fhT, fhHere.x + fhAhead + fhRun );
-float fhOver = fhHere.z * mix( 0.3 + 0.3 * fhR.y, 0.02 + 0.45 * fhR.w, fhMist ) + fhRise * fhT - 0.5 * mix( 9.81, 4.5, fhMist ) * fhT * fhT;
-float fhSize = mix( mix( ${f(FOAM_SPRAY.size[0])}, ${f(FOAM_SPRAY.size[1])}, fhR.y ), mix( ${f(FOAM_SPRAY.mistSize[0])}, ${f(FOAM_SPRAY.mistSize[1])}, fhR.y ) * ( 0.5 + fhT ), fhMist );
-float fhLeft = fhFlies * step( 0.0, fhOver );
-vec3 transformed = vec3( fhXz.x, waterCubic( fhXz ).x + fhOver, fhXz.y );
-vFhDrop = vec4( position.xy, fhMist, 1.0 - fhT / fhLife );
+// Thrown only since the landing. The burst as it was when this one left; it is over in half a second.
+float fhBurst = min( 2.0, fhHere.w * exp( fhT / 0.8 ) ) * ( 1.0 - smoothstep( 0.35, 0.7, fhState.y - fhT ) );
+float fhRoll = clamp( ( fhHere.z - ${f(S.from)} ) * ${f(S.share)}, 0.0, 1.0 );
+float fhByBurst = step( fhHash( vec3( fhN, fhTurn, 16.0 + fhSeed ) ), fhBurst / ( fhBurst + 0.6 * fhRoll + 0.001 ) );
+float fhFlies = step( fhR.w, mix( fhRoll, fhBurst, fhByBurst ) ) * step( fhT, fhState.y + 0.02 );
+float fhThrow = mix( ${f(S.roll)} * fhHere.z * ( 0.15 + fhR.y * fhR.y ), ${f(S.burst)} * sqrt( fhBurst ) * ( 0.12 + fhR.y * fhR.y ), fhByBurst ) * mix( 1.0, 0.55, fhMist );
+float fhRise = sqrt( 19.62 * max( 0.01, fhThrow ) );
+// In the crest's own frame: it left the top or the front at the bore's pace, and the air holds it back.
+float fhAhead = fhHere.y * mix( mix( 0.55, 1.02, fhR.z ), mix( 0.5, 0.95, fhR.z ), fhByBurst );
+float fhHeld = mix( 0.9, 2.0, fhMist );
+float fhRun = ( mix( 0.3, 1.5, fhByBurst ) * ( fhHash( vec3( fhN, fhTurn, 32.0 + fhSeed ) ) - 0.25 ) - fhHeld * fhT ) * fhT;
+float fhAside = ( fhHash( vec3( fhN, fhTurn, 64.0 + fhSeed ) ) - 0.5 ) * mix( 0.5, 2.2, fhByBurst ) * fhT;
+vec2 fhXz = vec2( fhX + fhAside, fhHere.x + fhAhead + fhRun );
+// It leaves from the head's own top there (low at the foot), and is gone when it meets the water again.
+float fhTop = fhHere.z * mix( 0.85, 0.1, smoothstep( 0.62, 1.0, fhAhead / max( 0.5, fhHere.y ) ) );
+float fhFrom = waterCubic( vec2( fhX, fhHere.x + fhAhead ) ).x + fhTop;
+float fhY = fhFrom + fhRise * fhT - 0.5 * mix( 9.81, 5.0, fhMist ) * fhT * fhT;
+float fhSize = fhMist > 0.5 ? mix( ${f(S.mistSize[0])}, ${f(S.mistSize[1])}, fhR.y ) * ( 0.45 + 0.9 * fhT ) * mix( 0.6, 1.0, fhByBurst )
+  : fhBit > 0.5 ? mix( ${f(S.bitSize[0])}, ${f(S.bitSize[1])}, fhR.z * fhR.z ) : mix( ${f(S.size[0])}, ${f(S.size[1])}, fhR.z * fhR.z );
+float fhLeft = fhFlies * step( waterCubic( fhXz ).x, fhY );
+vec3 transformed = vec3( fhXz.x, fhY, fhXz.y );
+vFhDrop = vec4( position.xy, fhMist > 0.5 ? 3.0 : fhBit > 0.5 ? 1.0 + fhR.w : 0.0, 1.0 - fhT / fhLife );
 `;
 
-/** Rows of the thin foam ahead of the foot. */
+/** Rows of the thin foam ahead of the foot, and of the torn foam behind. */
 const SPREAD_ROWS = 10;
+const TRAIL_ROWS = 6;
 
 /**
- * One piece's mesh: the thin foam ahead of the foot first (rows with z = 1 … 2), then the head over it, every point round the
+ * One piece's mesh: the thin foam ahead of the foot first (rows with z = 1 … 2), the torn foam behind (4 … 3), then the head over it, every point round the
  * section or every `step`-th (far pieces). x is the place across the piece, y the point round the section.
  */
 function headGeometry(info: { columns: number; around: number; wide: number }, step: number): InstancedBufferGeometry {
@@ -377,6 +429,8 @@ function headGeometry(info: { columns: number; around: number; wide: number }, s
   };
   const flat = Math.ceil(SPREAD_ROWS / step);
   sheet(flat, (k) => [0, 1 + k / flat]);
+  const trail = Math.ceil(TRAIL_ROWS / step);
+  sheet(trail, (k) => [0, 4 - k / trail]);
   const around = Math.floor((info.around - 1) / step);
   sheet(around, (k) => [Math.round((k * (info.around - 1)) / around), 0]);
   const geometry = new InstancedBufferGeometry();
@@ -474,7 +528,9 @@ export class FoamHeadMesh {
         .replace('#include <begin_vertex>', `${sprayVertex}${pocketLook.on ? 'transformed.z += pocketShift( fhXz ).x;' : ''}`)
         // The sprite faces the eye; no smaller than a pixel or so, fainter instead.
         .replace('#include <project_vertex>', `#include <project_vertex>
-mvPosition.xy += position.xy * fhSize * fhLeft;
+float fhLeast = - mvPosition.z * 0.0011;
+if ( fhMist < 0.5 ) vFhDrop.w = min( 1.0, fhSize / fhLeast );
+mvPosition.xy += position.xy * max( fhSize, fhLeast ) * fhLeft;
 gl_Position = projectionMatrix * mvPosition;`);
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>
@@ -483,9 +539,14 @@ uniform vec3 waterSunRadiance;
 varying vec4 vFhDrop;`)
         .replace('#include <color_fragment>', `#include <color_fragment>
 float fhAway = length( vFhDrop.xy );
+// A torn bit has no round edge.
+if ( vFhDrop.z > 0.5 && vFhDrop.z < 2.5 ) {
+  float fhTurned = atan( vFhDrop.y, vFhDrop.x ) + 40.0 * vFhDrop.z;
+  fhAway /= 0.68 + 0.2 * sin( 2.0 * fhTurned ) + 0.12 * sin( 5.0 * fhTurned + 9.0 * vFhDrop.z );
+}
 if ( fhAway > 1.0 ) discard;
-diffuseColor.rgb = vec3( max( waterFoamColor.r, max( waterFoamColor.g, waterFoamColor.b ) ) ) * waterSunRadiance * RECIPROCAL_PI * vec3( 1.12, 1.16, 1.2 );
-diffuseColor.a = mix( 0.9 * smoothstep( 1.0, 0.6, fhAway ), 0.22 * ( 1.0 - fhAway * fhAway ) * ( 1.0 - fhAway * fhAway ) * smoothstep( 0.0, 0.3, vFhDrop.w ), vFhDrop.z );`);
+diffuseColor.rgb = vec3( max( waterFoamColor.r, max( waterFoamColor.g, waterFoamColor.b ) ) ) * waterSunRadiance * RECIPROCAL_PI * vec3( 1.12, 1.16, 1.2 ) * mix( vec3( 1.0 ), waterFoamColor / max( waterFoamColor.r, max( waterFoamColor.g, waterFoamColor.b ) ), ${f(L.white)} );
+diffuseColor.a = vFhDrop.z > 2.5 ? 0.2 * ( 1.0 - fhAway * fhAway ) * ( 1.0 - fhAway * fhAway ) * smoothstep( 0.0, 0.4, vFhDrop.w ) : 0.92 * smoothstep( 1.0, 0.65, fhAway ) * vFhDrop.w;`);
     };
     keepCompiledUniforms(material);
     material.customProgramCacheKey = () => `breakline-foam-spray${pocketProgramKey()}`;

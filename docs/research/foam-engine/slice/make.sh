@@ -5,6 +5,6 @@ set -e
 here=$(cd "$(dirname "$0")" && pwd); cache=$1; to="$here/../../../../public/assets/foam-engine"
 [ -d "$cache" ] || { echo "give a folder for the cache"; exit 1; }
 cc -O3 -ffast-math "$here/tank.c" -o "$cache/tank"
-cc -O3 -ffast-math "$here/fit.c" -o "$cache/fit"
+cc -O3 -ffast-math "$here/outline.c" -o "$cache/outline"
 "$cache/tank" "$cache/slice.bin"
-"$cache/fit" "$cache/slice.bin" "$to/slice"
+"$cache/outline" "$cache/slice.bin" "$to/slice"

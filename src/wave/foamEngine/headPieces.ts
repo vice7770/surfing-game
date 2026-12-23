@@ -25,35 +25,46 @@ export const FOAM_HEAD = {
   /**
    * The head's height from the energy in its foam (J/m): foam this light (kg/m³ of water in it, a share of water's), a
    * section `fill` × height × length, the length growing with the height (`length` heights). The fast store counts `burst`
-   * times (P): a landing swells before the wave has fed it. At most `most` wave heights.
+   * times (P): a landing swells before the wave has fed it. At most `most` wave heights, and in the landing's first second
+   * at most `splash` (plan Q16).
    */
   light: 0.45,
   fill: 0.3,
   length: 3.4,
   burst: 2.5,
   most: 1,
+  splash: 1.3,
   /** A landing swells to its full height over this long, s, fastest at first: it starts in the landing's own step (P). */
   swell: 0.25,
+  /**
+   * On a wave this low, m, near the sand, a head is a flat patch: it stands less and less from the second down to the first,
+   * and the water's own foam is left to it (P).
+   */
+  shore: [0.36, 0.68],
+  /** The burst a landing on the test piece has, J/m: what the spray and the thin foam ahead count as 1, at most 2. */
+  hard: 1400,
   /** Under this height, m, a head is drawn as nothing: the surface's own foam is all there is of it. */
   least: 0.12,
 } as const;
 
-/** Floats a piece: 5 controls of (crest z, foot ahead m, height m, burst 0…1), then (x, width m, 0, 0), (seed, since s, pace m/s, collapse 0…1). */
+/** Floats a piece: 5 controls of (crest z, foot ahead m, height m, burst 0…2), then (x, width m, 0, 0), (seed, since s, pace m/s, collapse 0…1). */
 export const HEAD_PIECE_STRIDE = 28;
 
-/** A head's height, m, for the energy in its foam, J/m, on a wave `height` m high. */
-export function headHeight(slow: number, fast: number, height: number): number {
+/** A head's height, m, for the energy in its foam, J/m, on a wave `height` m high, `since` s after its landing. */
+export function headHeight(slow: number, fast: number, height: number, since = Infinity): number {
   const energy = slow + FOAM_HEAD.burst * fast;
   if (!(energy > 0) || !(height > 0)) return 0;
   const area = energy / (FOAM_HEAD.light * RHO * G * height);
-  return Math.min(FOAM_HEAD.most * height, Math.sqrt(area / (FOAM_HEAD.fill * FOAM_HEAD.length)));
+  const top = FOAM_HEAD.most + (FOAM_HEAD.splash - FOAM_HEAD.most) * smooth(2 * (1 - since));
+  return Math.min(top * height, Math.sqrt(area / (FOAM_HEAD.fill * FOAM_HEAD.length)));
 }
 
 /** The head's height at a written track: none before its landing. */
 function heightOf(s: Float32Array, o: number): number {
   const stage = s[o + F.stage];
   if (stage === FOAM_STAGE.none || stage === FOAM_STAGE.formation || stage === FOAM_STAGE.lace || !(s[o + F.since] >= 0)) return 0;
-  return headHeight(s[o + F.body], s[o + F.fast], Math.max(0.5, s[o + F.height])) * Math.min(1, Math.sqrt((s[o + F.since] + 1 / 60) / FOAM_HEAD.swell));
+  const [none, whole] = FOAM_HEAD.shore;
+  return smooth((s[o + F.height] - none) / (whole - none)) * headHeight(s[o + F.body], s[o + F.fast], Math.max(0.5, s[o + F.height]), s[o + F.since]) * Math.min(1, Math.sqrt((s[o + F.since] + 1 / 60) / FOAM_HEAD.swell));
 }
 
 /** The written sections by column: `first[c]` … `first[c + 1]` are the rows of world column c + `from`. */
@@ -109,7 +120,7 @@ export function layHeadPieces(rows: SectionRows, out: Float32Array, keep?: (x: n
       line[k] = r >= 0 ? s[q + F.z] : line[from * 4];
       line[k + 1] = r >= 0 ? Math.max(1, s[q + F.foot]) : line[from * 4 + 1];
       line[k + 2] = r >= 0 ? heightOf(s, q) : 0;
-      line[k + 3] = r >= 0 ? Math.min(1, (s[q + F.burst] / 6000) * Math.exp(-Math.max(0, s[q + F.since]) / 0.8)) : 0;
+      line[k + 3] = r >= 0 ? Math.min(2, (s[q + F.burst] / FOAM_HEAD.hard) * Math.exp(-Math.max(0, s[q + F.since]) / 0.8)) : 0;
       tallest = Math.max(tallest, line[k + 2]);
     };
     put(REACH + off, row, REACH + off);

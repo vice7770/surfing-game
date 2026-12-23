@@ -6,8 +6,8 @@ import { DataTexture, HalfFloatType, LinearFilter, RGBAFormat, RepeatWrapping, U
  * writes this format plays the same way: the made-up shape, the simulated slice, or a Blender study.
  *
  * `<name>.json` is the head below; `<name>.bin` the place texture (RGBA16F), then the light texture (RGBA8):
- * - place: along the crest (m, off the column's own place), ahead (0 at the crest, 1 at the toe), above the wave's face (shares
- *   of the head's height), thin (0 a film … 1 half a metre and more);
+ * - place: where its column comes up out of the wake (the same at all its points), ahead (0 at the crest, 1 at the toe), above
+ *   the wave's face (shares of the head's height), thin (0 a film … 1 half a metre and more);
  * - light: the normal, face taken away, −1…1 (along, up, ahead), and how open to the sky the point lies.
  * The columns join across the piece's width and the frames join in a loop.
  */
