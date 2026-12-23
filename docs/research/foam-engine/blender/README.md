@@ -1,4 +1,12 @@
-# A roller from Blender
+# Foam from Blender
+
+## The single pieces (now)
+
+    blender -b --factory-startup -t 4 -P pieces.py -- <work folder> [rows=1]     # pieces-a.png, pieces-b.png, pieces.json, preview.png
+
+Six forms at three ages, crumbs, drops and mist; the engine decides how many, where and how they move. What the channels hold stands in the script's head.
+
+## The simulated roller (closed)
 
 **Closed on 23 December 2026 at the owner's word.** They want no simulated body of foam: many single foam particles make the body, and the foam
 engine decides and works out how many there are, where they start and how they move, so that it fits every wave. Blender then only makes the look of the single particles.
