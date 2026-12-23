@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T23:31:59+01:00',
+  updated: '2026-12-23T23:37:43+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -59,16 +59,16 @@ window.LINEUP = {
       ] },
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'The loose white scraps over the falling edge are gone: a landing now throws clouds of fine drops, like in your videos. Tonight\u2019s speed test: close to the wave the foam costs 1.8 ms a picture, on the ride 4.0. It may cost 2. On your own screen it holds 60 pictures a second, but during the ride the game lowers its sharpness by one or two more steps.',
-      next: 'The heaps that stand up like towers become one closed white wall, as in your first video. Then finer pieces close to the camera, and your word on putting it in your game. After that the splash from the board.',
+      now: 'The heaps that stood up like towers are now one closed white wall in still pictures, as in your first video; the sheet is in the chat. The foam used to stand 70 cm over the wave\u2019s top, now 35. The woven dashes in the flat foam are nearly gone. Speed: close to the wave the foam costs 1.8 ms a picture, on the ride 4.0. It may cost 2, so the moving of the pieces is being made cheaper.',
+      next: 'A film of the closed wall, old beside new, and your word on it. Then the speed, finer pieces close to the camera, and your word on putting it in your game. After that the splash from the board.',
       crew: [
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws the pieces, and makes them cheaper', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'picture-speed', area: 'Waves', state: 'now', agents: 1, title: 'Room for 60 pictures a second on your screen',
       what: 'Your game has to draw 60 pictures a second in full sharpness, with the sea at full speed. On 10 December it did. Now it lowers its own sharpness to keep up, even without the new foam.',
-      now: 'Measured on a quiet computer: today’s game needs 13 ms for a picture, the game of 10 December needed 9. Both still show 60 pictures a second. About half of the extra time comes from the see-through edge of the water at the beach, added on 13 December. The other half is still being looked for.',
-      next: 'The cause, then the savings that change nothing in the picture. What they free makes room for the new foam, the darker water and the splash.',
+      now: 'Measured on a quiet computer: today’s game needs 13 ms for a picture, the game of 10 December needed 9. Both still show 60 pictures a second. The see-through edge of the water at the beach, added on 13 December, makes half of the extra time on the ride and two thirds close to the wave. Three savings that change nothing in the picture are being written. Found on the way: now and then a sand-yellow band in front of the white water near the beach. It is repaired, and I ask you before it goes into your game.',
+      next: 'One more quiet quarter of an hour tonight, to measure the savings and to find the other half. What they free makes room for the new foam, the new light and the splash.',
       crew: [
         { does: 'Looks for what made the picture heavier', model: 'Opus 5.6', effort: 'high' },
       ] },
