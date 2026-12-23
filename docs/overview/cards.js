@@ -2,16 +2,12 @@
 // state: now (being worked on), you (waits for you), next (not started), done (finished). agents: how many work on it at this moment.
 // need: only with state you, the one thing asked of you.
 window.LINEUP = {
-  updated: '2026-12-23T11:20:00+01:00',
+  updated: '2026-12-23T11:47:00+01:00',
   coordinator: 'One more Claude coordinates: it hands out the work and checks what comes back.',
   cards: [
-    { id: 'slow-boards', area: 'Movement', state: 'you', agents: 0, title: 'Slow boards',
-      what: 'The surfer stands square on a slow board in place of tipping over. It is built and tested.',
-      need: 'Yes or no in the chat: put it in your game?',
-      result: 'After 5 seconds 60 of 100 surfers are still riding, against 46 today. After 10 seconds 29, against 20.' },
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam from Blender particles',
       what: 'Blender simulates the foam and the drops that fly off. The game plays them as a texture, and the engine decides how much.',
-      now: 'One agent makes the first roller in Blender. The other builds the part of the game that plays it.',
+      now: 'The first Blender roller tears into lips and drops. The next one is made at the Canyon\u2019s own strength.',
       next: 'A Canyon film with today\u2019s foam beside the new one.' },
     { id: 'canyon-foam', area: 'Foam', state: 'now', agents: 1, title: 'Canyon foam repairs',
       what: 'Three faults from the first foam film: a straight edge at the foot, dark ovals and a hollow that blinks.',
@@ -21,6 +17,9 @@ window.LINEUP = {
       what: 'The legs move at half pace while the stick is out, so changing stance in a turn tips the surfer less.',
       now: 'More waves, then the full stability report.',
       result: 'First test: still up after 4 seconds in 276 of 440 turns, against 233 today.' },
+    { id: 'slow-boards', area: 'Movement', state: 'done', agents: 0, title: 'Slow boards are in your game',
+      what: 'On a slow board the surfer stands square in place of tipping over. Turn it on or off in Settings, Gameplay: \u201cStand square on a slow board\u201d.',
+      result: 'After 5 seconds 60 of 100 surfers are still riding, against 46 without it. After 10 seconds 29, against 20.' },
     { id: 'old-tubes', area: 'Waves', state: 'done', agents: 0, title: 'Old tubes are out',
       what: 'The Wave Pool keeps its Peeling tube, and every other tube is switched off. Online pool rooms have Training only.' },
     { id: 'tube-foam', area: 'Foam', state: 'next', agents: 0, title: 'Foam on the Wave Pool tube',

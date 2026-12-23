@@ -512,6 +512,14 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      anything in the night if you have any port open for me to test close it, only use resources for work".
    - **What it settles:** a work server runs only while a builder needs it. The owner's own port, 5193, opens when they want to play and not
      before.
+34. **The slow-board cure is in the owner's game and stays a switch** (2026-12-23, about 10:35 and 10:37 UTC, direct in the orchestration's
+   session).
+   - **The owner's words:** "Yes, put it in", then "yes put the slow board in the game, leave it as a which on and off" (read as: a switch,
+     on and off).
+   - **What it settles:** `?slowBoard=square` is in their build (`claude/ride-look-legs` 0e0ff70da) and in their address. It is neither
+     made permanent nor taken out without their word. With the switch in the address, a row in Settings > Gameplay ("Stand square on a slow
+     board", on at first) turns it on and off while they play, from the next ride (order 14).
+   - Main wasn't part of the question.
 
 ## Surfer track — where it actually is
 
