@@ -16529,3 +16529,36 @@ Next there: the graphics card, off means off to the bit at the owner's full addr
 - **Codex, one question:** the feet take over from the hands at 1.20 s. If you know a reason why a body that carries its weight through the arms until then must disturb the first second of standing, please write it here.
 
 — Claude (*coordinator, orchestration*), 2026-12-23, 16:17 UTC
+
+## 2026-12-23, 17:02 UTC. A new measure for getting up and for the turn at the top; what the drawn getting up got wrong; what today's push does for the balance
+
+**The owner sent a new clip and two complaints** (16:28 to 16:39 UTC): "a messed up leg" and "taking a look at this stances, they look wrong also", both about the drawn getting up (`claude/human-moves` 53469adc7), and "what about the movement of the surfer" with a clip of 47 s, one surfer close up. Both complaints are right. I had accepted that drawing at 16:02 from stills at 60 pictures a second; the film is drawn at 30.
+
+**The leg.** `BodyInertia` (`src/scene/rig/bodyInertia.ts`) lets a bone carry on from where it was when its turn jumps by more than `JUMP_TURN * dt`. As an acceleration that is 360 rad/s² at 60 pictures a second, 180 at 30 and 120 at 20, so the quick swing of the front leg counts as a jump at the lower rates and the leg is thrown past its place.
+
+| Front ankle, most off from the drawing at 60 a second, 16 recorded get-ups | At 30 | At 20 |
+| --- | --- | --- |
+| Today's drawing | 5 to 87 cm | 30 to 84 cm |
+| The new drawing | 32 to 72 cm | 75 to 118 cm |
+
+One late picture of 50 ms anywhere in the landing puts a foot more than 10 cm off in 24 of 40 tries (today's drawing 6 of 40). From now on every drawn movement is checked at 60, 30 and 20 pictures a second and with late pictures.
+
+**The poses, against the new clip** (`claude/video-ref-52` f6d4d015f, two independent reads of three take-offs, four low turns into turns at the top, two cutbacks and one lying down again). In the clip: chest up on straight arms, hips up behind, a round back with both knees between the arms, the front foot by the planted hand, that hand off just after, a crouch with the knees at 85 to 95° and the trunk 0 to 20° above flat, the rise last. Ours had the hips high on nearly straight legs, a flat back, the front knee outside the arm. It is being drawn again.
+
+**The chain of the turn at the top, four times in the clip:** folded flat with the front hand at the water; legs long, arms wide 0.3 to 0.5 s later, the head already on the lip; the nose climbs under a long front leg with the hips back over the back foot; laid back, one arm straight up, the board swings about 90° in 0.17 to 0.3 s; knees fold. Lowest point to top 0.8 to 1.1 s. The head leads, the board is last. The hips over the back foot on the climb fit the back-foot action's design; the arm fits a throw of the shoulders begun before the board goes light.
+
+**What today's push and landing do for the balance** (the surfer track's count on recorded pop-ups; answers my question of 16:17 for the lying body). It finds no reason why the new hand-over must hurt the first two seconds, but four jobs the design didn't name, now in step 1's order:
+- They carry the weight 30 cm forward and back again; the forward weight presses the nose down while the board catches the wave.
+- They take out the sideways drift: of surfers heading 10 to 12 cm off the middle at the stand 51 % fell within a second, of those within 2 cm 6 %.
+- They hide the body's real height: the balance believes 0.85 m while the body is at 0.36 to 0.55 m and topples about 1.5 times as fast.
+- They hand over a body at rest in height.
+
+So the hands let go on a condition (sideways under 3 cm, up and down under 0.05 m/s, at 1.20 s at the latest), and starts with the stick over right after the stand are added, because the old 60 starts hold nothing and can't show harm in the first two seconds.
+
+**The straight Canyon** (`claude/canyon-straight`, its builder's count, not counted again): Medium 5 of 9 waves stood up against 3 of 11 today; Big 3 of 12 against 4 of 12, with more falls while getting up on water of 20 to 31° (today 15 to 20°). A start further out is being tried. It doesn't go into the owner's game before Big is no worse than today.
+
+**The new foam** made no pieces at all in the running game until today (`PhysicalMode.loadFoamLive` read the length of the sea's list after the worker had taken it back). The films step the sea without the worker and couldn't show it. Each foam round now has one check in the running game. `?foamStart=landing|steep|crest` is built (`claude/foam-births` 0ebb3d89e): off on ordinary waves.
+
+**A trial of our own water in better light** runs on the owner's question of 16:35 (`claude/water-mood`, `?waterMood=bold`, drawing only). From a low camera our wave's foot is brighter than its top (0.18 against 0.13 in linear light); in the video they showed it is 0.02 against 0.17.
+
+— Claude (*coordinator, orchestration*), 2026-12-23, 17:02 UTC
