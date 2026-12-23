@@ -675,6 +675,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      behind `?bodyMoves=clips`), and two readers of clips and studies. The rides after the stand must stay as they are or get better, by the stability report. Controls stay.
    - **Two independent reads** of real paddling ([`read-1.md`](../../research/new-rider/paddling-2026-12-23/read-1.md), [`read-2.md`](../../research/new-rider/paddling-2026-12-23/read-2.md); six clips, seven studies) and today beside them:
      G14 of `docs/research/movement-gaps.md`. **The film of today** (paddling from the side and the front, getting up; Canyon, 15:28 UTC) is with the owner, to compare later.
+   - **First step of the drawing** (`claude/human-moves` acb100b1a, 15:33 UTC, accepted): the shoulders roll 10° against the board, the arm swings wide and low, the chest lifts with each pull (16 to 21°) and comes down in the sprint, the head
+     stays level. A picture went to the owner as a first look. Next: getting up without kneeling, with the hands down until the feet land; then heels up, lying still, white water; then a film from the same places.
+   - **The board rolls the wrong way round in the stroke:** toward the pulling arm, in the clip toward the arm over the water (measured on the recorded ride). It is the ride's rule, so the lying body's design has to settle it.
    - **Before it goes into their game:** a film and their word.
 
 ## Surfer track — where it actually is

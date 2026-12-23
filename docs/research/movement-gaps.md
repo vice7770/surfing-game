@@ -289,14 +289,14 @@ The owner, 15:02 UTC: "can we also work on the paddling needs to be more realist
 
 | | A real paddler (two independent reads, [1](new-rider/paddling-2026-12-23/read-1.md) and [2](new-rider/paddling-2026-12-23/read-2.md), six clips and seven studies) | Our surfer today |
 | --- | --- | --- |
-| One stroke of an arm | 1.3 to 1.45 s cruising, 0.9 and then about 0.7 s just before the wave; 60 % in the water, no gliding | the ride's own clock, from cruise to sprint |
+| One stroke of an arm | 1.3 to 1.45 s cruising, 0.9 and then about 0.7 s just before the wave; 60 % in the water, no gliding | 1.2 s cruising with 28 % of it in the pull, 0.86 s sprinting with 43 % |
 | Shoulders | the shoulder of the arm over the water 10 to 15° higher than the board says; reach forward as the hand goes in | no roll, no reach |
 | Chest | propped 17 to 26° over the deck, highest half way through the pull | two fixed angles |
 | Elbow in the pull | about 100° under the shoulder | about 152°, nearly straight |
 | The arm coming forward | elbow first, then wide and low, 15 to 30 cm over the water (another surfer: high elbow, forearm hanging) | straight forward; on a face it passes in front of the eyes |
 | Head | still, looks ahead; looks over the shoulder for the wave (0.4 s), not in the last strokes | tied to the board |
 | Legs | still, straight, together; knees bend and heels come up as the wave takes the board (4 of 4) | straight, and under water |
-| Board | nose at the water; rolls 5 to 10° cruising, 8 to 14° sprinting, TOWARD the arm over the water, 0.1 to 0.2 s before that hand goes in | nose 11° up, 15 to 19 cm out, the tail under; rolled up to 15° by rule |
+| Board | nose at the water; rolls 5 to 10° cruising, 8 to 14° sprinting, TOWARD the arm over the water, 0.1 to 0.2 s before that hand goes in | nose 11° up, 15 to 19 cm out, the tail under; rolls 9° cruising and 4° sprinting, TOWARD the pulling arm: half a cycle off (a rule asks for it) |
 | Getting up | hands on the rails 0.3 s after the last pull, chest first with the hips down, arms straight at 0.6 s, hands stay on the deck while the feet land; 1.2 s in all | 1.2 s in all; up on the knees with the hands already in the air (film of 15:16 UTC) |
 
 **Why it is stiff:** the lying body is one block on the board, with a sideways shift of 10 cm at most; standing, the same surfer has legs, hips and a waist that give. **Being worked on:** the lying body's physics (`claude/lying-body`, a design first) and the drawn paddling (`claude/human-moves`).
