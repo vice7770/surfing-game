@@ -8,9 +8,11 @@
  * water, so adding the rows up counts one loss several times, and twice as often on rows half as wide. Down each column
  * the breaking cells are joined into jumps: cells no more than `gap` metres apart are one. On the Canyon two jumps in a
  * column nearly always lie 12 m or more apart (all but 55 of 92,574 pairs), so a jump is a crest there. A jump's loss is that
- * of the whole step, from the still water ahead up to its highest breaking cell, times its largest breaking strength:
- * no single cell has both. Taken so it follows the work the solver's own eddies take out of the current on both grids
- * tried; the jump up to the crest itself, a metre or two further out, would count 1.7 times that work.
+ * of a full bore from the water it runs into, as it stands, up to its crest, times the root of its largest breaking strength.
+ * The bore is physics; the root is a fit to what the sea's energy flux loses, without a source (docs/research/foam-engine/POWER.md, "The cure").
+ *
+ * **The lip keeps the old reading** (`lip`: still water up to the highest breaking cell, times the strength) until it has a
+ * limit of its own: with the new one the strongest would carry more than a cubic metre of water a metre (LAWS.md).
  *
  * Which wave of the spilling front owns the cells plays no part, so giving a jump another owner, or two, adds nothing.
  */
@@ -27,6 +29,8 @@ export const BREAKING_POWER = {
   crest: 6,
   /** The most jumps read in one column (four crests were the most measured there). */
   perColumn: 8,
+  /** The water a jump runs into counts as at least this deep, m: over bare sand the bore's loss has no end. */
+  shallowest: 0.05,
 } as const;
 
 /** The solver's fields the power is read from. */
@@ -42,6 +46,8 @@ export class BreakingPower {
   readonly to: Float64Array;
   /** The power it takes out of the wave for each metre of crest, W/m. */
   readonly power: Float64Array;
+  /** What a lip still in the air on it takes up instead, W/m: the old reading. */
+  readonly lip: Float64Array;
   /** Its largest breaking strength, and how far its top stands over still water, m. */
   readonly strength: Float64Array;
   readonly rise: Float64Array;
@@ -61,6 +67,7 @@ export class BreakingPower {
     this.from = new Float64Array(size);
     this.to = new Float64Array(size);
     this.power = new Float64Array(size);
+    this.lip = new Float64Array(size);
     this.strength = new Float64Array(size);
     this.rise = new Float64Array(size);
     this.ahead = new Float64Array(size);
@@ -115,7 +122,9 @@ export class BreakingPower {
       const top = this.cellAt(this.column[jump], z[jump]);
       this.ahead[jump] = h[before];
       this.tall[jump] = Math.max(0, h[top] + bed[top] - h[before] - bed[before]);
-      this.power[jump] = SEA_WATER_DENSITY * this.strength[jump] * boreDissipation(still[jump], still[jump] + rise[jump]);
+      const ahead = Math.max(BREAKING_POWER.shallowest, this.ahead[jump]);
+      this.power[jump] = SEA_WATER_DENSITY * Math.sqrt(this.strength[jump]) * boreDissipation(ahead, ahead + this.tall[jump]);
+      this.lip[jump] = SEA_WATER_DENSITY * this.strength[jump] * boreDissipation(still[jump], still[jump] + rise[jump]);
     }
     this.count = jumps;
     return jumps;

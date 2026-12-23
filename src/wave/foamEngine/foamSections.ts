@@ -145,6 +145,8 @@ export class FoamSections {
   /** Energy let into the tracks, and that of the jumps too weak for one, J over the window. */
   taken = 0;
   missed = 0;
+  /** What the wave lost under a lip still in the air beyond the lip's own reading (`BreakingPower.lip`): it makes no foam. */
+  aloft = 0;
   /** What tracks now gone had been let, J over the window: `taken` = `stored()` + `settled`, always. */
   settled = 0;
   /** What broken fronts and landed lips have given the live foam, J over the window. */
@@ -231,7 +233,7 @@ export class FoamSections {
     this.windowX = this.grid.xCenters[0];
     this.events.length = 0;
     this.eventCount = 0;
-    this.taken = this.missed = this.settled = this.foamed = 0;
+    this.taken = this.missed = this.aloft = this.settled = this.foamed = 0;
     this.tick = 0;
     this.nextId = 1;
     this.started = false;
@@ -434,7 +436,10 @@ export class FoamSections {
     const { stage, held, fast, slow, spent, energy, peak, crest, speed, landedAt, seenAt, z } = this;
     let p = 0;
     if (jump >= 0) {
-      p = power.power[jump];
+      // A lip in the air takes up the lip's own reading; what the wave loses beyond it goes to no foam, and is counted.
+      const falls = stage[k] === FOAM_STAGE.formation;
+      p = falls ? power.lip[jump] : power.power[jump];
+      if (falls) this.aloft += (power.power[jump] - p) * dt * this.grid.dx;
       // The crest's place and pace, followed smoothly: the measured one steps from row to row.
       const w = FOAM_SECTIONS.follow * dt;
       const off = power.z[jump] - crest[k];

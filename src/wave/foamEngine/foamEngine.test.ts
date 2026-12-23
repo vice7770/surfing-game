@@ -88,12 +88,14 @@ class Strip {
 const running = (from = -80): ((t: number) => number) => (t) => from + PACE * (t - 10);
 
 describe('the power a metre of breaking crest loses (plan Q15)', () => {
-  it('is the bore\'s whole jump times its breaking strength, once, whatever its rows', () => {
+  it('is a full bore from the water ahead up to the crest, times the root of its strength, once, whatever its rows', () => {
     const one = new Strip([{ z: running() }]).run(1);
     expect(one.power.count).toBe(one.nx);
     const j = 0;
-    const jump = 1025 * one.power.strength[j] * boreDissipation(DEPTH, DEPTH + one.power.rise[j]);
-    expect(one.power.power[j]).toBeCloseTo(jump, 6);
+    const { ahead, tall, strength, rise } = one.power;
+    expect(one.power.power[j]).toBeCloseTo(1025 * Math.sqrt(strength[j]) * boreDissipation(ahead[j], ahead[j] + tall[j]), 6);
+    // The lip keeps the old reading until it has a limit of its own (LAWS.md).
+    expect(one.power.lip[j]).toBeCloseTo(1025 * strength[j] * boreDissipation(DEPTH, DEPTH + rise[j]), 6);
     // Averaged over the crest's run through the rows, half as wide rows read the same; adding the cells up doubles.
     const mean = (dz: number) => {
       const sea = new Strip([{ z: running() }], { width: 2, dz });
@@ -121,16 +123,18 @@ describe('the power a metre of breaking crest loses (plan Q15)', () => {
     expect(split.sections.taken).toBeCloseTo(wide.sections.taken, 6);
   });
 
-  it('adds nothing where nothing is lost, and twice the energy for twice the loss', () => {
+  it('adds nothing where nothing is lost, and for four times the strength twice the energy, four times in the lip', () => {
     const none = new Strip([{ z: running(), strength: 0 }, { z: running(-40), rise: 0 }]).run(2);
     expect(none.sections.taken).toBe(0);
     expect(none.live()).toHaveLength(0);
-    const once = new Strip([{ z: running(), strength: 0.4 }]).run(4);
+    const once = new Strip([{ z: running(), strength: 0.2 }]).run(4);
     const twice = new Strip([{ z: running(), strength: 0.8 }]).run(4);
     expect(once.sections.taken).toBeGreaterThan(0);
-    expect(twice.sections.taken / once.sections.taken).toBeCloseTo(2, 9);
+    expect(twice.power.total() / once.power.total()).toBeCloseTo(2, 9);
+    expect((twice.sections.taken + twice.sections.aloft) / (once.sections.taken + once.sections.aloft)).toBeCloseTo(2, 9);
     const k = once.live()[0];
-    expect(twice.sections.slow[k] / once.sections.slow[k]).toBeCloseTo(2, 9);
+    expect(twice.sections.rolled[k] / once.sections.rolled[k]).toBeCloseTo(2, 9);
+    expect((twice.sections.fall[k] + twice.sections.fallen[k]) / (once.sections.fall[k] + once.sections.fallen[k])).toBeCloseTo(4, 9);
   });
 
   it('reads no cell past the list\'s count', () => {
@@ -173,7 +177,8 @@ describe('the life of a stretch of crest (plan Q12, Q16, Q20)', () => {
       return { burst, rolling, energy: sea.sections.taken };
     };
     const hard = ride(0.9, 1.5);
-    const slow = ride(0.225, 6);
+    // The root of the strength: a sixteenth of it, for four times as long, is the same energy.
+    const slow = ride(0.9 / 16, 6);
     expect(slow.energy / hard.energy).toBeGreaterThan(0.93);
     expect(slow.energy / hard.energy).toBeLessThan(1.07);
     expect(hard.burst).toBeGreaterThan(3 * slow.burst);
