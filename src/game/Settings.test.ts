@@ -236,7 +236,7 @@ describe('SettingsStore', () => {
     const heard = vi.fn();
     store.subscribe(heard);
     store.setSurfer({ body: 'surfer3', board: 'midnight' });
-    expect(store.value.surfer).toMatchObject({ body: 'surfer3', board: 'midnight', outfit: 'fullsuit' });
+    expect(store.value.surfer).toMatchObject({ body: 'surfer3', board: 'midnight', outfit: 'vest' });
     expect(heard).toHaveBeenCalledWith(store.value, 'surfer');
     expect(new SettingsStore(storage).value.surfer.body).toBe('surfer3');
   });

@@ -15,7 +15,7 @@ function coverage(outfit: OutfitId, bone: string, point: [number, number, number
 
 describe('outfits', () => {
   it('offers the four agreed outfits', () => {
-    expect(OUTFITS).toEqual(['fullsuit', 'springsuit', 'vestShorts', 'vestBikini']);
+    expect(OUTFITS).toEqual(['fullsuit', 'springsuit', 'vestShorts', 'rashGuard']);
   });
 
   it('assigns bones to limb chains, the torso by default', () => {
@@ -59,10 +59,13 @@ describe('outfits', () => {
     expect(coverage('vestShorts', BONES.foreArm.left, [0.55, 1.4, 0])[0]).toBeLessThan(0); // short sleeves
   });
 
-  it('cuts a bikini bottom smaller than boardshorts', () => {
-    expect(coverage('vestBikini', BONES.hips, [0, 0.9, 0])[1]).toBeGreaterThan(0);
-    expect(coverage('vestBikini', BONES.upLeg.left, [0.09, 0.8, 0])[1]).toBeLessThan(0);
-    expect(coverage('vestBikini', BONES.spine[0], [0, 1.05, 0])[1]).toBeLessThan(0);
+  it('pairs a long sleeve with shorter surf shorts', () => {
+    expect(coverage('rashGuard', BONES.foreArm.left, [0.55, 1.4, 0])[0]).toBeGreaterThan(0);
+    expect(coverage('rashGuard', BONES.hand.left, [0.78, 1.4, 0])[0]).toBeLessThan(0);
+    expect(coverage('rashGuard', BONES.upLeg.left, [0.09, 0.85, 0])[1]).toBeGreaterThan(0);
+    expect(coverage('rashGuard', BONES.hips, [0, 0.9, 0])[1]).toBeGreaterThan(0);
+    expect(coverage('rashGuard', BONES.upLeg.left, [0.09, 0.8, 0])[1]).toBeLessThan(0);
+    expect(coverage('rashGuard', BONES.spine[0], [0, 1.05, 0])[1]).toBeLessThan(0);
   });
 
   it('gives signed distances to the cut, so edges stay crisp between vertices', () => {

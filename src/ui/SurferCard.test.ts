@@ -11,7 +11,7 @@ describe('surferModel', () => {
     const model = surferModel({ ...DEFAULT_SURFER, body: 'surfer2', board: 'midnight' });
     expect(model.rows.map((row) => row.id)).toEqual(['sex', 'look', 'outfit', 'color', 'board']);
     const marked = model.rows.map((row) => row.options.filter((option) => option.selected).map((option) => option.value));
-    expect(marked).toEqual([['female'], ['2'], ['fullsuit'], [DEFAULT_SURFER.color], ['midnight']]);
+    expect(marked).toEqual([['female'], ['2'], ['vest'], [DEFAULT_SURFER.color], ['midnight']]);
     expect(rowOf(model, 'board').options.map((option) => option.value)).toEqual(BOARD_DESIGNS.map((design) => design.id));
     for (const row of model.rows) for (const option of row.options) expect(t(option.label)).not.toBe(option.label);
   });
@@ -32,7 +32,7 @@ describe('surferModel', () => {
 
   it('names the rash vest by what goes with it on this body', () => {
     const vest = (body: typeof DEFAULT_SURFER.body) => rowOf(surferModel({ ...DEFAULT_SURFER, body }), 'outfit').options[2].label;
-    expect(t(vest('surfer1'))).toMatch(/bikini/i);
+    expect(t(vest('surfer1'))).toMatch(/rash guard and surf shorts/i);
     expect(t(vest('surfer3'))).toMatch(/boardshorts/i);
   });
 });

@@ -5,26 +5,26 @@
       "file": "surfers/surfer1.glb",
       "sex": "female",
       "skin": "young_african_female",
-      "hair": "braid01",
+      "hair": "twists",
       "lods": [
         "LOD0",
         "LOD1"
       ],
       "height": 1.654,
-      "bytes": 1007740
+      "bytes": 1401736
     },
     {
       "id": "surfer2",
       "file": "surfers/surfer2.glb",
       "sex": "female",
       "skin": "young_caucasian_female",
-      "hair": "ponytail01",
+      "hair": "saltpony",
       "lods": [
         "LOD0",
         "LOD1"
       ],
       "height": 1.657,
-      "bytes": 1595888
+      "bytes": 1600192
     },
     {
       "id": "surfer3",

@@ -5,8 +5,8 @@ import { Matrix3, Vector3 } from 'three';
 
 const profiles = {
   surfer5: { mouth: -70, chin: -103, cheek: 3.3, jaw: -1.6, bridge: 2.8, lid: 0.13, smile: 3.6, brow: 2.1 },
-  surfer1: { mouth: -62, chin: -91, cheek: 3.8, jaw: -3.2, bridge: 1.8, lid: 0.19, smile: 2.5, brow: 1.2 },
-  surfer2: { mouth: -63, chin: -90, cheek: 3.2, jaw: -2.0, bridge: -0.8, lid: 0.14, smile: 3.3, brow: 0.7 },
+  surfer1: { mouth: -62, chin: -91, cheek: 3.3, jaw: -3.8, bridge: 1.3, lid: 0.15, smile: 4.1, brow: 0.4, lift: 1.15 },
+  surfer2: { mouth: -63, chin: -90, cheek: 2.7, jaw: -3.1, bridge: -0.4, lid: 0.13, smile: 4.4, brow: 0.3, lift: 1.22 },
   surfer3: { mouth: -71, chin: -102, cheek: 4.2, jaw: -1.6, bridge: 2.2, lid: 0.16, smile: 1.8, brow: 2.6 },
   surfer4: { mouth: -76, chin: -106, cheek: 3.6, jaw: -3.8, bridge: 2.4, lid: 0.06, smile: 2.7, brow: 1.8 },
 };
@@ -28,14 +28,20 @@ function shape(x, y, z, face) {
   const chin = patch(0, face.chin, 22, 13);
   const jaw = patch(49, face.chin + 20, 19, 24);
 
-  const dx = side * (1.6 * cheek - 2.2 * hollow + face.jaw * jaw + 1.4 * corner)
+  // Carry the expression up the cheek into the lower lid. The wide
+  // falloff keeps the lip corners and the skin around them together.
+  const lift = face.lift ?? 0;
+  const smile = lift * patch(29, face.mouth + 8, 17, 18);
+  const dx = side * (1.6 * cheek - 2.2 * hollow + face.jaw * jaw + 1.4 * corner + 2.4 * smile)
     + 0.6 * patch(0, -31, 13, 16);
   const dy = (face.smile + side * 0.6) * corner + 1.2 * cheek
-    - face.lid * (y + 1) * socket + (0.7 + side * 0.6) * brow;
+    - face.lid * (y + 1) * socket + (0.7 + side * 0.6) * brow
+    + 1.7 * smile + lift * (1.5 * cheek + 0.6 * patch(40, -4, 17, 8));
   const dz = face.cheek * cheek - 2.1 * hollow + face.brow * brow - 1.8 * socket
     + face.bridge * patch(0, -15, 9, 17) + 1.6 * patch(0, -35, 10, 8)
     - 1.4 * patch(0, face.mouth + 12, 4, 6) - 1.6 * corner
-    + 2.9 * chin - 1.3 * patch(0, face.mouth - 14, 14, 5);
+    + 2.9 * chin - 1.3 * patch(0, face.mouth - 14, 14, 5)
+    - 1.7 * smile + lift * patch(33, -29, 20, 17);
   return new Vector3(x + weight * dx, y + weight * dy, z + weight * dz);
 }
 

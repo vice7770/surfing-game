@@ -114,7 +114,10 @@ export class SkinnedSurfer {
       eyes.geometry.boundingBox!.getCenter(eyeCentre);
       eyeCentre.z = eyes.geometry.boundingBox!.max.z;
     }
-    const isKai = !!scene.getObjectByName('Humanlocks');
+    const portrait = scene.getObjectByName('Humanlocks') ? 'kai'
+      : scene.getObjectByName('Humantwists') ? 'surfer1'
+      : scene.getObjectByName('Humansaltpony') ? 'surfer2' : 'default';
+    if (portrait === 'surfer1' || portrait === 'surfer2') this.colors.bottoms.set('#23282e');
     scene.traverse((object) => {
       if ((object as Bone).isBone) bones.set(object.name, object as Bone);
       const mesh = object as SkinnedMesh;
@@ -125,7 +128,7 @@ export class SkinnedSurfer {
       mesh.receiveShadow = true;
       const source = mesh.material as MeshStandardMaterial;
       if (BODY.test(mesh.name)) {
-        mesh.material = dressMaterial(wetMaterial(source, 'skin', isKai), this.colors, eyeCentre, isKai);
+        mesh.material = dressMaterial(wetMaterial(source, 'skin', portrait), this.colors, eyeCentre, portrait);
         this.bodies.push(mesh);
       } else {
         const style = strandStyles[source.name];
@@ -134,7 +137,7 @@ export class SkinnedSurfer {
           this.cuts.push(mesh);
           if (!source.name.includes('short')) looseHair.push(mesh);
         }
-        mesh.material = wetMaterial(source, EYES.test(`${source.name} ${mesh.name}`) ? 'eyes' : 'cards', isKai);
+        mesh.material = wetMaterial(source, EYES.test(`${source.name} ${mesh.name}`) ? 'eyes' : 'cards', portrait);
       }
     });
     if (!this.bodies.length) throw new Error('The surfer model has no skinned body (LOD0/LOD1).');
@@ -183,7 +186,7 @@ export class SkinnedSurfer {
   setOutfit(outfit: OutfitId, colors: Partial<OutfitColors> = {}): void {
     this.outfit = outfit;
     for (const key of ['suit', 'accent', 'bottoms'] as const) if (colors[key]) this.colors[key].copy(colors[key]);
-    const vest = outfit === 'vestShorts' || outfit === 'vestBikini';
+    const vest = outfit === 'vestShorts' || outfit === 'rashGuard';
     const shown: OutfitColors = vest ? { suit: this.colors.accent, accent: this.colors.accent, bottoms: this.colors.bottoms } : this.colors;
     for (const body of this.bodies) {
       const { skeleton, geometry } = body;
@@ -198,7 +201,7 @@ export class SkinnedSurfer {
         geometry.getAttribute('position').array, geometry.getAttribute('skinIndex').array, geometry.getAttribute('skinWeight').array, rest, outfit,
       );
       geometry.setAttribute('outfitCoverage', new BufferAttribute(coverage, 4));
-      setOutfitColors(body.material as never, shown);
+      setOutfitColors(body.material as never, shown, outfit === 'rashGuard');
     }
     this.exposure?.body.bindRunoff();
   }

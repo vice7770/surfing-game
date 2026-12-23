@@ -60,6 +60,29 @@ def fit(path, basemesh, asset_type, material):
     return HumanService.add_mhclo_asset(path, basemesh, asset_type=asset_type, subdiv_levels=0, material_type=material)
 
 
+def fit_top(mesh):
+    """Tension the front panel shared by all three tops. Relax only its
+    depth, keeping the side seams, rig, vertex order and UVs intact."""
+    vertices = mesh.data.vertices
+    neighbours = [[] for _ in vertices]
+    for edge in mesh.data.edges:
+        a, b = edge.vertices
+        neighbours[a].append(b)
+        neighbours[b].append(a)
+    weights = {}
+    for v in vertices:
+        x, y, z = v.co
+        w = min(1, (.15-abs(x))/.04, (-y-.055)/.045, (.162-abs(z-1.205))/.065)
+        if w > 0 and neighbours[v.index]:
+            weights[v.index] = w
+    for _ in range(12):
+        depth = [v.co.y for v in vertices]
+        for i, w in weights.items():
+            mean = sum(depth[j] for j in neighbours[i])/len(neighbours[i])
+            vertices[i].co.y += .72*w*(mean-depth[i])
+    mesh.data.update()
+
+
 def build(recipe):
     bpy.ops.wm.read_homefile(use_empty=True)
     basemesh = HumanService.create_human(macro_detail_dict=recipe["macros"], scale=0.1)
@@ -72,15 +95,29 @@ def build(recipe):
     eyes = fit(asset("eyes", "high-poly", "mhclo"), basemesh, "Eyes", "GAMEENGINE")
     fit(asset("eyebrows", recipe["eyebrows"], "mhclo"), basemesh, "Eyebrows", "GAMEENGINE")
     fit(asset("eyelashes", recipe["eyelashes"], "mhclo"), basemesh, "Eyelashes", "GAMEENGINE")
-    hair = fit(asset("hair", recipe["hair"], "mhclo"), basemesh, "Hair", "GAMEENGINE")
+    tied = recipe["hair"] in ("twists", "saltpony")
+    if not tied:
+        hair = fit(asset("hair", recipe["hair"], "mhclo"), basemesh, "Hair", "GAMEENGINE")
     proxy = fit(asset("proxymeshes", recipe["proxy"], "proxy"), basemesh, "Proxymeshes", "NONE")
     HumanService.set_character_skin(asset("skins", recipe["skin"], "mhmat"), basemesh, bodyproxy=proxy, skin_type="GAMEENGINE")
     TargetService.bake_targets(basemesh)
     style = recipe.get("style")
-    shaped = style in ("curls", "coils", "sidesweep")
+    shaped = tied or style in ("curls", "coils", "sidesweep")
     if shaped:
         sys.path.insert(0, os.path.dirname(__file__))
-        if style == "curls":
+        # export_apply would strip the hair morphs. Bake MPFB's helper
+        # mask first so a fitted scalp only intersects the visible skin.
+        bpy.context.view_layer.objects.active = basemesh
+        for modifier in list(basemesh.modifiers):
+            if modifier.type == "MASK":
+                bpy.ops.object.modifier_apply(modifier=modifier.name)
+        if tied:
+            from surf_ties import tied_hair
+            fit_top(basemesh)
+            fit_top(proxy)
+            z = [v.co.z for v in eyes.data.vertices]
+            tied_hair(basemesh, (min(z) + max(z)) * .5, recipe["hair"])
+        elif style == "curls":
             from swept_hair import swept_hair
             swept_hair(hair)
         else:
@@ -88,12 +125,6 @@ def build(recipe):
             z = [v.co.z for v in eyes.data.vertices]
             cut = coils if style == "coils" else sidesweep
             cut(hair, (min(z) + max(z)) * .5)
-        # GLB export_apply would strip the curl shape keys. Bake MPFB's
-        # helper mask separately to keep the exact same playable body.
-        bpy.context.view_layer.objects.active = basemesh
-        for modifier in list(basemesh.modifiers):
-            if modifier.type == "MASK":
-                bpy.ops.object.modifier_apply(modifier=modifier.name)
     basemesh.name = "LOD0"
     proxy.name = "LOD1"
     rig.name = "Armature"

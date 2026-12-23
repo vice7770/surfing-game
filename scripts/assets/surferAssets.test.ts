@@ -20,12 +20,15 @@ describe('committed surfers', () => {
   });
 
   it.each([
+    ['surfer1', null, 'Human.twists', 'Human.twistsFine'],
+    ['surfer2', null, 'Human.saltpony', 'Human.saltponyFine'],
     ['surfer3', 'Human.short01', 'Human.coils', 'Human.coilsFine'],
     ['surfer4', 'Human.short04', 'Human.sidesweep', 'Human.sidesweepFine'],
     ['surfer5', 'Human.swept', 'Human.curls', 'Human.locks'],
   ])('%s keeps strand UVs and matching wet shapes on the head rig', (id, base, bulk, detail) => {
     const json = glbJson(`public/assets/surfers/${id}.glb`);
     for (const name of [base, bulk, detail]) {
+      if (!name) continue; // The tied styles share their scalp with the bulk layer.
       const node = json.nodes.find((n: { name?: string }) => n.name === name);
       expect(node.skin).toBe(0);
       const primitive = json.meshes[node.mesh].primitives[0];
@@ -42,6 +45,23 @@ describe('committed surfers', () => {
       for (const key of ['TEXCOORD_0', 'JOINTS_0', 'WEIGHTS_0']) {
         expect(json.accessors[primitive.attributes[key]].count).toBe(json.accessors[primitive.attributes.POSITION].count);
       }
+    }
+  });
+
+  it.each(['surfer1', 'surfer2'])('%s keeps distant hair in a single draw and both LODs in budget', id => {
+    const json = glbJson(`public/assets/surfers/${id}.glb`);
+    for (const far of [false, true]) {
+      let triangles = 0, calls = 0;
+      for (const node of json.nodes) {
+        if (node.mesh === undefined || node.name === (far ? 'LOD0' : 'LOD1')) continue;
+        if (far && node.name.endsWith('Fine')) continue;
+        for (const primitive of json.meshes[node.mesh].primitives) {
+          triangles += json.accessors[primitive.indices].count / 3;
+          calls++;
+        }
+      }
+      expect(calls).toBe(far ? 5 : 6);
+      expect(triangles).toBeLessThan(far ? 13000 : 62000);
     }
   });
 

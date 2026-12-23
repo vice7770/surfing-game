@@ -34,7 +34,7 @@ export function surferModel(choice: SurferSettings): SurferModel {
     rows: [
       row('sex', SURFER_SEXES, sex, (value) => `surfer.sex.${value}` as StringKey),
       row('look', looksFor(sex).map(String), String(lookOf(choice.body)), (value) => `surfer.look.${value}` as StringKey),
-      // The vest is named for what goes with it on this body: a bikini or boardshorts.
+      // The vest is named for what goes with it on this body: surf shorts or boardshorts.
       row('outfit', OUTFIT_CHOICES, choice.outfit, (value) => `surfer.outfit.${outfitFor({ ...choice, outfit: value as SurferSettings['outfit'] })}` as StringKey),
       row('color', Object.keys(SUIT_COLORS), choice.color, (value) => `surfer.color.${value}` as StringKey, (value) => SUIT_COLORS[value as SuitColor]),
       row('board', BOARD_DESIGNS.map((design) => design.id), choice.board, (value) => `surfer.board.${value}` as StringKey),
@@ -85,7 +85,7 @@ export function createSurferCard(
               Object.assign(choice, patch);
               handlers.change(patch);
               preview?.show({ ...choice }, currentTime);
-              // A body change offers that sex's looks and renames the vest (bikini or boardshorts): redraw the rows,
+              // A body change offers that sex's looks and renames the vest (surf shorts or boardshorts): redraw the rows,
               // keeping focus on the pick.
               build();
               (rows.querySelector(`[aria-label="${t(row.label)}"] [aria-pressed="true"]`) as HTMLElement | null)?.focus();

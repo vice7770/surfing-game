@@ -22,6 +22,8 @@ describe('skinned surfer', () => {
   });
 
   it.each([
+    ['Human.twists', 'Human.twistsFine'],
+    ['Human.saltpony', 'Human.saltponyFine'],
     ['Human.coils', 'Human.coilsFine'],
     ['Human.sidesweep', 'Human.sidesweepFine'],
     ['Human.curls', 'Human.locks'],

@@ -46,7 +46,7 @@ describe('SurferView', () => {
     view.dress('springsuit', { accent: coral });
     await view.load('surfer2');
     expect(setOutfit).toHaveBeenLastCalledWith('springsuit', { accent: coral });
-    view.dress('vestBikini', { accent: coral });
-    expect(setOutfit).toHaveBeenLastCalledWith('vestBikini', { accent: coral });
+    view.dress('rashGuard', { accent: coral });
+    expect(setOutfit).toHaveBeenLastCalledWith('rashGuard', { accent: coral });
   });
 });

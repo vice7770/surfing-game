@@ -43,7 +43,7 @@ export function surferBody(sex: SurferSex, look: number): SurferBody {
   return bodies[look - 1] ?? bodies[0];
 }
 
-/** What the player wears: a full suit, a spring suit, or a rash vest over a bikini or boardshorts (by the body). */
+/** What the player wears: a full suit, a spring suit, or a rash vest over surf shorts or boardshorts (by the body). */
 export type OutfitChoice = 'fullsuit' | 'springsuit' | 'vest';
 export const OUTFIT_CHOICES: readonly OutfitChoice[] = ['fullsuit', 'springsuit', 'vest'];
 
@@ -67,12 +67,12 @@ export interface SurferSettings {
   board: string;
 }
 
-export const DEFAULT_SURFER: SurferSettings = { body: 'surfer1', outfit: 'fullsuit', color: 'teal', board: BOARD_DESIGNS[0].id };
+export const DEFAULT_SURFER: SurferSettings = { body: 'surfer1', outfit: 'vest', color: 'teal', board: BOARD_DESIGNS[0].id };
 
-/** The outfit the body wears: the vest comes with a bikini on the women and boardshorts on the men. */
+/** The outfit the body wears: the vest comes with surf shorts on the women and boardshorts on the men. */
 export function outfitFor(choice: SurferSettings): OutfitId {
   if (choice.outfit !== 'vest') return choice.outfit;
-  return sexOf(choice.body) === 'male' ? 'vestShorts' : 'vestBikini';
+  return sexOf(choice.body) === 'male' ? 'vestShorts' : 'rashGuard';
 }
 
 /** A stored choice checked field by field: anything unknown (an older build's body or design) falls back to its default. */

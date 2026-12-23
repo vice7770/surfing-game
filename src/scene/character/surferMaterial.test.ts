@@ -40,7 +40,9 @@ describe('surfer materials', () => {
     const source = new MeshStandardMaterial();
     source.name = name;
     const hair = wetMaterial(source, 'cards');
-    expect(hair.anisotropy).toBeGreaterThan(0);
+    const style = strandStyles[name]!;
+    if (style.tied) expect(hair.anisotropy).toBe(0);
+    else expect(hair.anisotropy).toBeGreaterThan(0);
     expect(hair.transparent).toBe(false);
     const shader = compile(hair);
     expect(shader.vertexShader).toContain('vStrand = uv');
@@ -71,5 +73,26 @@ describe('surfer materials', () => {
     const shader = compile(material);
     expect((shader.uniforms.uSuit.value as Color).getHexString()).toBe('ff0000');
     expect(material.version).toBe(version);
+  });
+
+  it('switches the rash guard print without rebuilding the skin shader', () => {
+    const body = dressMaterial(wetMaterial(new MeshStandardMaterial(), 'skin', 'surfer1'),
+      DEFAULT_COLORS, undefined, 'surfer1');
+    const shader = compile(body);
+    const key = body.customProgramCacheKey();
+    expect(shader.fragmentShader).toContain('float foldHeight');
+    setOutfitColors(body, DEFAULT_COLORS, true);
+    expect(shader.uniforms.uRashGuard.value).toBe(true);
+    setOutfitColors(body, DEFAULT_COLORS);
+    expect(shader.uniforms.uRashGuard.value).toBe(false);
+    expect(body.customProgramCacheKey()).toBe(key);
+    expect(compile(dressMaterial(new MeshPhysicalMaterial(), DEFAULT_COLORS)).fragmentShader).not.toContain('float foldHeight');
+  });
+
+  it('keeps the eye shaders separate when changing looks', () => {
+    const source = new MeshStandardMaterial({ map: new Texture() });
+    const keys = (['surfer1', 'surfer2', 'kai', 'default'] as const)
+      .map(look => wetMaterial(source, 'eyes', look).customProgramCacheKey());
+    expect(new Set(keys).size).toBe(4);
   });
 });

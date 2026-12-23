@@ -26,10 +26,10 @@ describe('the surfer choice', () => {
     expect(surferBody('male', 9)).toBe('surfer3');
   });
 
-  it('dresses a rash vest as a bikini on the women and boardshorts on the men', () => {
+  it('pairs a rash vest with surf shorts on the women and boardshorts on the men', () => {
     const woman = SURFER_BODIES.find((body) => body.sex === 'female')!.id;
     const man = SURFER_BODIES.find((body) => body.sex === 'male')!.id;
-    expect(outfitFor({ ...DEFAULT_SURFER, body: woman, outfit: 'vest' })).toBe('vestBikini');
+    expect(outfitFor({ ...DEFAULT_SURFER, body: woman, outfit: 'vest' })).toBe('rashGuard');
     expect(outfitFor({ ...DEFAULT_SURFER, body: man, outfit: 'vest' })).toBe('vestShorts');
     expect(outfitFor({ ...DEFAULT_SURFER, body: man, outfit: 'springsuit' })).toBe('springsuit');
   });
