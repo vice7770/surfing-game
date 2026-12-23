@@ -1986,15 +1986,18 @@ describe('PhysicalMode', () => {
     }
   });
 
-  // The `?legPace` dev switch (2026-12-17): opt-in; only `feet`, as written; online rooms pin it off.
+  // The `?legPace` dev switch (2026-12-17; `turn`, 2026-12-23): opt-in; only `feet` and `turn`, as written; online rooms pin it off.
   it('reads the legs that wait for the feet with `?legPace=feet` (an opt-in dev switch), and not otherwise', () => {
     expect(legPaceSwitch('?rider=new&waterPicture=on&legPace=feet')).toEqual({ legPace: 'feet' });
-    for (const search of ['', '?legPace', '?legPace=', '?legPace=Feet', '?legPace=on', '?legPace=0.15', '?balanceKnees=off', '?leanPace=feet']) expect(legPaceSwitch(search), search).toEqual({});
+    expect(legPaceSwitch('?rider=new&waterPicture=face&legPace=turn')).toEqual({ legPace: 'turn' });
+    for (const search of ['', '?legPace', '?legPace=', '?legPace=Feet', '?legPace=Turn', '?legPace=turns', '?legPace=feet,turn', '?legPace=on', '?legPace=6', '?legPace=0.15', '?balanceKnees=off', '?leanPace=feet']) expect(legPaceSwitch(search), search).toEqual({});
     const conditions = { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as const;
     const config = () => surfZoneConfigFor(physicalSettingsFor('canyon', conditions, { stage: 2, compute: 'cpu' }), 5, false);
     try {
       vi.stubGlobal('location', { search: '?rider=new&legPace=feet' });
       expect(config().legPace).toBe('feet');
+      vi.stubGlobal('location', { search: '?rider=new&legPace=turn' });
+      expect(config().legPace).toBe('turn');
       const room = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
       const pinned = room.slice(room.indexOf('const overrides: Partial<SurfZoneConfig> = {'));
       expect(pinned.slice(0, pinned.indexOf('\n    };'))).toMatch(/\blegPace: undefined\b/);

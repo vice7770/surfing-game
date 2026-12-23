@@ -687,9 +687,10 @@ export interface SurfZoneConfig {
   balanceKnees?: 'off';
   /**
    * `RideSessionOptions.legPace` (`docs/research/stability/water-picture/BRIEF-6.md`, part B): the legs fold and come up only as fast as the feet can bear, so pressing
-   * Compress or letting it go in a hard turn doesn't throw the surfer. The `?legPace` dev switch, opt-in, to ride; online rooms pin it off.
+   * Compress or letting it go in a hard turn doesn't throw the surfer. `turn` (`docs/research/stability/turn-legs/BRIEF.md`): `feet`, and at half their pace for as long as the stick
+   * is out. The `?legPace` dev switch, opt-in, to ride; online rooms pin it off.
    */
-  legPace?: 'feet';
+  legPace?: 'feet' | 'turn';
   /**
    * `RideSessionOptions.comeUp` (`docs/research/stability/water-picture/BRIEF-7.md`): letting go of the stick and the stance together in a turn stands the surfer up in about
    * half a second. Only with a planned balance (`waterPicture: 'plan' | 'face'`). The `?comeUp` dev switch, opt-in, to ride; online rooms pin it off.

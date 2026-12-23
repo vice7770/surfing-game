@@ -1222,6 +1222,11 @@ const EXTEND_ACCELERATION = 15;
 const LEG_PACE_KEEP = 0.15;
 const LEG_PACE_BRAKE = 1;
 /**
+ * `legPace: 'turn'`: the legs' pace while the stick is out, rad/s, in place of LEG_FREQUENCY. The body hangs on a spring of its own (KNEE_STIFFNESS), and legs that move this slowly hardly set it
+ * swinging, so the feet aren't light just as the lean comes in.
+ */
+const LEG_PACE_TURN = 6;
+/**
  * `comeUp: 'quick'`: the surfer comes up out of a turn once a stance is let go by COME_LET_GO, m, with the stick free, while he leans more than COME_FROM, rad. The legs
  * keep their fold until the lean is back to COME_UPRIGHT, rad, and the lean asked comes back COME_PACE times as fast. COME_SAME, m: two depths closer than this are one.
  */
@@ -2358,8 +2363,12 @@ export interface AttachedRiderOptions {
    * come up take it away a moment later, as they stop: the board rolls flat and the body falls. So the legs fold, and come up, only as fast as the feet can spare the
    * load (`prepareLeg`). Riding straight that is as fast as without it. Not in a dip, the front pump's press, the carve's flex or Snap. Opt-in, off by default,
    * pinned off for online rooms; the new rider only.
+   *
+   * **`turn`: `feet`, and the legs take their time while the surfer turns** (`docs/research/stability/turn-legs/BRIEF.md`): what the feet need now says nothing of a lean that is still coming, and legs that have just moved leave
+   * the body swinging on its spring, light at the wrong moment. So as long as the stick is out the legs fold and come up at half their pace (LEG_PACE_TURN). With the stick in the middle it is `feet`. What `comeUp` counts as a
+   * stance let go stays as long as at the old pace (`oldLegs`).
    */
-  legPace?: 'feet';
+  legPace?: 'feet' | 'turn';
   /**
    * **Letting go of the stick and the stance stands the surfer up** (`?comeUp=quick`; `docs/research/stability/water-picture/BRIEF-7.md`; the first step of the
    * owner's weight on the back foot): legs that come up first make the body longer while it still leans, and the lean stays. So the stance is kept until the body is nearly
@@ -2960,8 +2969,15 @@ export class AttachedRider {
   private readonly kneeRelease?: KneeRelease;
   /** The balance bends no knees by itself, but in Snap (`balanceKnees: 'off'`). */
   private readonly kneesOff: boolean;
-  /** The legs fold and rise only as fast as the feet can bear (`legPace: 'feet'`, the new rider). */
+  /** The legs fold and rise only as fast as the feet can bear (`legPace: 'feet' | 'turn'`, the new rider). */
   private readonly legsWait: boolean;
+  /** And at half their pace while the stick is out (`legPace: 'turn'`). */
+  private readonly legsSlow: boolean;
+  /**
+   * `legPace: 'turn'` with `comeUp`: where legs at the old pace would be, their rest, m, and its rate, m/s, from the first slower step on. `comeUpStep` reads off them how long a stance counts as let go,
+   * and takes them away (`on` false) once the stick is back and none does. The legs themselves never follow them.
+   */
+  private readonly oldLegs = { on: false, rest: 0, rate: 0 };
   /** Letting go of the stick and the stance in a lean stands him up (`comeUp: 'quick'`, with a planned balance). */
   private readonly comesUp: boolean;
   /** The legs' rest on the last substep, m, for the quicker lean (`leanIn: 'quick'`, with a planned balance); without it, undefined. */
@@ -3679,7 +3695,8 @@ export class AttachedRider {
     this.landsLow = options.standRise === 'low';
     if (options.kneeEnd === 'release') this.kneeRelease = new KneeRelease();
     this.kneesOff = options.balanceKnees === 'off';
-    this.legsWait = this.newRider && options.legPace === 'feet';
+    this.legsSlow = this.newRider && options.legPace === 'turn';
+    this.legsWait = this.legsSlow || (this.newRider && options.legPace === 'feet');
     const planned = this.newRider && (options.waterPicture === 'plan' || options.waterPicture === 'face');
     this.comesUp = planned && options.comeUp === 'quick';
     if (planned && options.leanIn === 'quick') this.leanIn = { rest: 0 };
@@ -4286,6 +4303,7 @@ export class AttachedRider {
     this.rawMargin = 1;
     this.feetLoad = 0;
     this.endComeUp();
+    this.oldLegs.on = false;
     this.comeTop = 0;
     this.comeAsked = 0;
     this.comeBy = 'compress';
@@ -4671,19 +4689,22 @@ export class AttachedRider {
   /**
    * `comeUp: 'quick'`: whether the surfer is coming up out of a turn on this step, and how far the stance he let go is still held for him. He starts as a stance is let go with the
    * stick free while he leans, and goes on until the stick steers, a stance is pressed again or Snap is. A stance counts as let go only from the depth that the legs still come up
-   * from, so a stance left long ago starts nothing.
+   * from, so a stance left long ago starts nothing. With `legPace: 'turn'` that is as long as legs at the old pace would still come up (`oldLegs`), however slow the real ones are.
    */
   private comeUpStep(): void {
     this.comeHeld = 0;
+    const { oldLegs } = this;
     if (this.phase !== 'standing' || !this.freeBody || this.snap > 0) {
       this.endComeUp();
+      oldLegs.on = false;
       this.comeTop = 0;
       return;
     }
     const asked = CROUCH_DEPTH * Math.max(Math.min(1, this.compress), CROUCH_SHARE * Math.min(1, this.crouch));
     const fold = -this.leg.rest;
-    if (asked >= this.comeTop || fold <= asked + COME_SAME) this.comeTop = asked;
+    if (asked >= this.comeTop || (oldLegs.on ? -oldLegs.rest : fold) <= asked + COME_SAME) this.comeTop = asked;
     if (Math.abs(this.steer) > STEER_DEADBAND) { this.endComeUp(); return; }
+    if (this.comeTop === asked) oldLegs.on = false;
     const lean = Math.abs(this.bank.angle);
     if (!this.comingUp) {
       if (lean <= COME_FROM || asked > this.comeTop - COME_LET_GO) return;
@@ -6858,36 +6879,57 @@ export class AttachedRider {
     if (this.tallFrom && !this.tallReached && this.leg.rest >= 0.9 * EXTENSION_TALL * this.tall) this.tallReached = true;
     if (this.tallReached) this.tall = Math.max(0, this.tall - h / EXTENSION_SETTLE);
     const rest = asked + (this.tallFrom ? EXTENSION_TALL * this.tall : 0);
-    const down = rest < this.leg.rest;
     // Snap loads as Compress does: down at least as fast as the load, the legs only pushing.
     // The flex yields to the load as Compress does.
     const compressing = compress > CROUCH_SHARE * Math.max(0, Math.min(1, crouchAsked)) || snap * this.snapDepth > crouch || flexing || dipping || (fpDown && !fpRising);
-    const accelerationLimit = !down ? EXTEND_ACCELERATION
-      : compressing ? Math.max(CROUCH_ACCELERATION, this.legLoad / this.mass - COMPRESS_KEEP * WATER.gravity) : CROUCH_ACCELERATION;
-    // Letting Compress go, the legs rise no faster than the stance's spring can catch the body (`projectionCatch`).
-    const caught = (this.catches && !down && this.fromCompress) || (!down && this.fromFlex) || (!down && dipping) || (!down && fpPress)
-      ? projectionCatch(this.mass, this.legStiffness) : Infinity;
-    let speedLimit = down ? CROUCH_SPEED : Math.min(MAX_LEG_SPEED, caught);
     // While the feet brake the body's bank near their edges, the crouch's legs hold rather than drop (CROUCH_HOLD).
     const hold = this.banking && !compressing
       ? Math.max(0, Math.min(1, (Math.abs(this.ankleRest) / ANKLE_REST_RANGE - CROUCH_HOLD) / (1 - CROUCH_HOLD))) : 0;
-    let foldLimit = accelerationLimit * (1 - hold);
-    // `legPace: 'feet'`: what the feet need of the load to hold the board on its edge is what they carry times how near its edge they press, both as the last
-    // substep left them (`project`). Folding takes load away now, so the fold speeds up by no more than the feet can spare. A rise takes it away as it stops, so the legs come
-    // up no faster than the share of the load the feet don't need, and a rise under way is braked, not stopped. The braking at a rise's end stays as it is.
-    if (this.legsWait && this.phase === 'standing' && this.freeBody && !fpPress && !dipping && !flexing && snap === 0) {
-      if (down) foldLimit = Math.min(foldLimit, (this.legLoad / this.mass) * Math.max(0, Math.min(1, (this.rawMargin - LEG_PACE_KEEP) / (1 - LEG_PACE_KEEP))));
-      else {
-        const left = Math.max(0, Math.min(1, 1 - (this.feetLoad * (1 - this.rawMargin)) / Math.max(1, this.legLoad)));
-        speedLimit = Math.max(Math.min(caught, MAX_LEG_SPEED * left), this.restRate - Math.max(LEG_PACE_BRAKE, (left * this.legLoad) / this.mass) * h);
+    const waits = this.legsWait && this.phase === 'standing' && this.freeBody && !fpPress && !dipping && !flexing && snap === 0;
+    /** The rate, m/s, at which legs at `at` that move at `rate` go on toward the stance over this substep, at `pace`. */
+    const paced = (at: number, rate: number, pace: number): number => {
+      const down = rest < at;
+      const accelerationLimit = !down ? EXTEND_ACCELERATION
+        : compressing ? Math.max(CROUCH_ACCELERATION, this.legLoad / this.mass - COMPRESS_KEEP * WATER.gravity) : CROUCH_ACCELERATION;
+      // Letting Compress go, the legs rise no faster than the stance's spring can catch the body (`projectionCatch`).
+      const caught = (this.catches && !down && this.fromCompress) || (!down && this.fromFlex) || (!down && dipping) || (!down && fpPress)
+        ? projectionCatch(this.mass, this.legStiffness) : Infinity;
+      let speedLimit = down ? CROUCH_SPEED : Math.min(MAX_LEG_SPEED, caught);
+      let foldLimit = accelerationLimit * (1 - hold);
+      // `legPace: 'feet'`: what the feet need of the load to hold the board on its edge is what they carry times how near its edge they press, both as the last
+      // substep left them (`project`). Folding takes load away now, so the fold speeds up by no more than the feet can spare. A rise takes it away as it stops, so the legs come
+      // up no faster than the share of the load the feet don't need, and a rise under way is braked, not stopped. The braking at a rise's end stays as it is.
+      if (waits) {
+        if (down) foldLimit = Math.min(foldLimit, (this.legLoad / this.mass) * Math.max(0, Math.min(1, (this.rawMargin - LEG_PACE_KEEP) / (1 - LEG_PACE_KEEP))));
+        else {
+          const left = Math.max(0, Math.min(1, 1 - (this.feetLoad * (1 - this.rawMargin)) / Math.max(1, this.legLoad)));
+          speedLimit = Math.max(Math.min(caught, MAX_LEG_SPEED * left), rate - Math.max(LEG_PACE_BRAKE, (left * this.legLoad) / this.mass) * h);
+        }
+      }
+      const acceleration = fpPress
+        ? Math.max(-foldLimit, Math.min(accelerationLimit,
+          LEG_FREQUENCY * LEG_FREQUENCY * (rest - at) + 2 * LEG_FREQUENCY * (-this.fpDipRate - rate) - this.fpDipAcc))
+        : Math.max(-foldLimit, Math.min(accelerationLimit,
+          pace * pace * (rest - at) - 2 * pace * rate));
+      return Math.max(-speedLimit * (1 - hold), Math.min(speedLimit, rate + acceleration * h));
+    };
+    // `legPace: 'turn'`: half the pace while the stick is out, within the same limits. For `comeUp`, legs at the old pace go along from then on, within the same limits too.
+    const slower = this.legsSlow && waits && Math.abs(this.steer) > STEER_DEADBAND;
+    const { oldLegs } = this;
+    if (slower && this.comesUp && !oldLegs.on) {
+      oldLegs.on = true;
+      oldLegs.rest = this.leg.rest;
+      oldLegs.rate = this.restRate;
+    }
+    if (oldLegs.on) {
+      oldLegs.rate = paced(oldLegs.rest, oldLegs.rate, LEG_FREQUENCY);
+      oldLegs.rest += oldLegs.rate * h;
+      if (oldLegs.rest > Math.max(0, rest)) {
+        oldLegs.rest = Math.max(0, rest);
+        oldLegs.rate = 0;
       }
     }
-    const acceleration = fpPress
-      ? Math.max(-foldLimit, Math.min(accelerationLimit,
-        LEG_FREQUENCY * LEG_FREQUENCY * (rest - this.leg.rest) + 2 * LEG_FREQUENCY * (-this.fpDipRate - this.restRate) - this.fpDipAcc))
-      : Math.max(-foldLimit, Math.min(accelerationLimit,
-        LEG_FREQUENCY * LEG_FREQUENCY * (rest - this.leg.rest) - 2 * LEG_FREQUENCY * this.restRate));
-    this.restRate = Math.max(-speedLimit * (1 - hold), Math.min(speedLimit, this.restRate + acceleration * h));
+    this.restRate = paced(this.leg.rest, this.restRate, slower ? LEG_PACE_TURN : LEG_FREQUENCY);
     // Compress keeps its old stop; a deeper manual target opens more travel. A released tuck
     // retains its current travel limit while extending, so release cannot snap the body up.
     const deepest = Math.max(-this.leg.rest, CROUCH_DEPTH, -rest);
