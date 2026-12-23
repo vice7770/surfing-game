@@ -15,6 +15,11 @@ import { physicalSettingsFor, type SwellSize } from '../game/SurfConditions';
 import { LocalSurfZone } from '../game/SurfZoneHost';
 import { breathe } from './devStepping';
 import type { RecordingHooks } from './rideRecorder';
+import type { SurfaceGrid } from '../scene/WaterSurface';
+import type { PiecesLook } from '../scene/foamLive/FoamPieces';
+import type { StillCloud, StillLook } from './foamStillCloud';
+import type { PiecesAsset } from '../scene/foamLive/piecesAsset';
+import { sampleCubicHeight } from '../scene/water/cubicSurface';
 import { FOAM_SECTION_FIELD as F, FOAM_SECTION_STRIDE, FOAM_SECTIONS } from '../wave/foamEngine/foamSections';
 
 /** `near` cuts away what is nearer than this, m: a section through the crest, seen from its side. */
@@ -40,6 +45,8 @@ interface FoamShot {
   /** With the foam engine on: each moment again as `plain` (no heads), `no-tone` (the water's own white left), `no-spray`, `no-bits`, `no-grain` (the skin's own), or `weak`, `strong` (its energy times `WEAK_STRONG`, spray off) and the same with `-spray`. */
   also?: ('plain' | 'no-tone' | 'no-spray' | 'no-bits' | 'no-grain' | 'weak' | 'strong' | 'weak-spray' | 'strong-spray')[];
   quality?: number;
+  /** The still cloud of single pieces (`foamStillCloud`): each camera's moment again as `flat` (no head, no pieces) and by each name with these numbers of `STILL_CLOUD` and `PIECES_LOOK` (the pieces alone, the raised front off, the water under them white). */
+  cloud?: Record<string, { lay?: Partial<StillLook>; look?: Partial<PiecesLook> }>;
 }
 
 type Any = any;
@@ -126,6 +133,7 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
           relay(camera);
           await log({ step: at, cam: key, ...foamBitsSit((hooks as Any).renderer, head, mode.foamBitsMesh, () => (hooks as Any).renderView(camera)) });
         }
+        if (shot.cloud && head) await drawCloud(hooks, head, camera, shot.cloud, draw, log);
         for (const what of shot.also ?? []) {
           const spray = mode.spray.mesh as Any;
           const seen = spray.visible;
@@ -213,6 +221,57 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
   } catch (error) {
     await log({ failed: String(error), stack: (error as Error)?.stack });
   }
+}
+
+let pieces: Promise<PiecesAsset> | undefined;
+/** One camera's still cloud, for each count, and today's foam of the same moment first. */
+async function drawCloud(hooks: RecordingHooks, head: Any, camera: PerspectiveCamera, clouds: NonNullable<FoamShot['cloud']>, draw: (what: string, set?: () => void) => Promise<void>, log: (line: unknown) => Promise<void>): Promise<void> {
+  const mode = hooks.mode as Any;
+  const { water } = mode.rollerFront;
+  const raised = (window as Any).waterRollerFront as (on: boolean) => void;
+  const [{ FoamPieces, PIECES_LOOK }, { loadPieces }, { layStillCloud, STILL_CLOUD }] = await Promise.all([import('../scene/foamLive/FoamPieces'), import('../scene/foamLive/piecesAsset'), import('./foamStillCloud')]);
+  head.shown = false;
+  await draw('flat');
+  const asset = await (pieces ??= loadPieces());
+  const tone = water.foamTone;
+  const spray = mode.spray.mesh as Any;
+  for (const [name, { lay, look }] of Object.entries(clouds)) {
+    const cloud = layStillCloud(mode.host.snapshot, mode.config?.dx ?? 1, camera.position, (x, z) => sampleCubicHeight(water.surfaceData, water.grid, x, z), { ...STILL_CLOUD, ...lay });
+    const drawn = new FoamPieces(asset, water.materialUniforms, cloud.pile, look && { ...PIECES_LOOK, ...look });
+    drawn.show(cloud.place, cloud.move);
+    mode.scene.add(drawn.mesh);
+    water.foamTone = (surface: Float32Array, air: Float32Array, grid: SurfaceGrid, ...rest: unknown[]) => { tone(surface, air, grid, ...rest); whiten(surface, air, grid, cloud); };
+    raised(false);
+    await draw(name, () => { spray.visible = false; });
+    await log({ cloud: name, pieces: cloud.count, foam: cloud.foam, perMetre: +cloud.perMetre.toFixed(0), perSquare: +cloud.perSquare.toFixed(0), crest: cloud.crest, across: cloud.across });
+    raised(true);
+    spray.visible = true;
+    water.foamTone = tone;
+    mode.scene.remove(drawn.mesh);
+    drawn.mesh.geometry.dispose();
+    drawn.mesh.material.dispose();
+    cloud.dispose();
+  }
+  head.shown = true;
+}
+/** The water's own foam full where pieces hide it, and no further. */
+function whiten(surface: Float32Array, air: Float32Array, grid: SurfaceGrid, { place, move, count }: StillCloud): void {
+  const hides = new Float32Array(grid.nx * grid.nz);
+  const at = place.image.data as unknown as Float32Array;
+  const how = move.image.data as unknown as Float32Array;
+  for (let n = 0; n < count; n += 1) {
+    const x = (at[4 * n] - grid.xMin) / grid.spacing;
+    const z = (at[4 * n + 2] - grid.zMin) / grid.spacing;
+    const [i, j] = [Math.floor(x), Math.floor(z)];
+    if (i < 0 || j < 0 || i >= grid.nx - 1 || j >= grid.nz - 1) continue;
+    const area = (1.5 * ((how[4 * n + 3] % 1) * 0.5) ** 2) / grid.spacing ** 2;
+    for (const [di, dj] of [[0, 0], [1, 0], [0, 1], [1, 1]]) hides[(j + dj) * grid.nx + i + di] += area * Math.abs(1 - di - x + i) * Math.abs(1 - dj - z + j);
+  }
+  hides.forEach((full, n) => {
+    const white = Math.min(1, Math.max(0, full - 0.4));
+    surface[2 * n + 1] = Math.max(surface[2 * n + 1], white);
+    air[2 * n] = Math.max(air[2 * n], white);
+  });
 }
 
 /** The water's own bits in one number, to hold a run with the switch on against one with it off. */

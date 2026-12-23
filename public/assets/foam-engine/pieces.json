@@ -1,0 +1,13 @@
+{
+  "name": "pieces",
+  "source": "docs/research/foam-engine/pieces/standin.mjs",
+  "columns": 6,
+  "rows": 4,
+  "cell": 128,
+  "clumps": 4,
+  "strands": 2,
+  "ages": 3,
+  "crumbs": 2,
+  "drops": 2,
+  "mist": 2
+}
