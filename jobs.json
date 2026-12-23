@@ -86,6 +86,15 @@
    }
   },
   {
+   "id": "turn.climb-big-4.3-s1",
+   "program": "turn-vertical-turn-night.mjs",
+   "settings": {
+    "STATION": "big-4.3",
+    "SEED": "1",
+    "HOURS": "1.5"
+   }
+  },
+  {
    "id": "legs.report-today.big_s1",
    "program": "legs-ride-owner.mjs",
    "settings": {
@@ -137,6 +146,15 @@
     "PERIODS": "12",
     "SCRIPTS": "hisway,none:left,none:right,crouch:left,crouch:right,compress:left,compress:right,snap:left,snap:right,twin",
     "EXTRA": "&legPace=feet&slowBoard=square"
+   }
+  },
+  {
+   "id": "turn.climb-medium-2.6-s1",
+   "program": "turn-vertical-turn-night.mjs",
+   "settings": {
+    "STATION": "medium-2.6",
+    "SEED": "1",
+    "HOURS": "1.5"
    }
   },
   {
@@ -194,6 +212,15 @@
    }
   },
   {
+   "id": "turn.climb-big-2.4-s1",
+   "program": "turn-vertical-turn-night.mjs",
+   "settings": {
+    "STATION": "big-2.4",
+    "SEED": "1",
+    "HOURS": "1.5"
+   }
+  },
+  {
    "id": "legs.report-today.med_s1",
    "program": "legs-ride-owner.mjs",
    "settings": {
@@ -245,6 +272,15 @@
     "PERIODS": "12",
     "SCRIPTS": "hisway,none:left,none:right,twin",
     "EXTRA": "&legPace=feet&slowBoard=square"
+   }
+  },
+  {
+   "id": "turn.climb-big-3.4-s1",
+   "program": "turn-vertical-turn-night.mjs",
+   "settings": {
+    "STATION": "big-3.4",
+    "SEED": "1",
+    "HOURS": "1.5"
    }
   },
   {
@@ -302,6 +338,15 @@
    }
   },
   {
+   "id": "turn.climb-high-2.5-s1",
+   "program": "turn-vertical-turn-night.mjs",
+   "settings": {
+    "STATION": "high-2.5",
+    "SEED": "1",
+    "HOURS": "1.5"
+   }
+  },
+  {
    "id": "legs.report-today.tw-ride_crouch_left",
    "program": "legs-ride-owner.mjs",
    "settings": {
@@ -350,6 +395,15 @@
     "SCRIPT": "crouch:right",
     "SECONDS": "10",
     "EXTRA": "&legPace=feet&slowBoard=square"
+   }
+  },
+  {
+   "id": "turn.climb-big-1.0-s1",
+   "program": "turn-vertical-turn-night.mjs",
+   "settings": {
+    "STATION": "big-1.0",
+    "SEED": "1",
+    "HOURS": "1.5"
    }
   },
   {
@@ -404,6 +458,15 @@
    }
   },
   {
+   "id": "turn.climb-medium-2.6-fins1.5",
+   "program": "turn-vertical-turn-night.fins1.5.mjs",
+   "settings": {
+    "STATION": "medium-2.6",
+    "SEED": "11",
+    "HOURS": "1.5"
+   }
+  },
+  {
    "id": "legs.report-today.tw-ride_compress_right",
    "program": "legs-ride-owner.mjs",
    "settings": {
@@ -452,6 +515,15 @@
     "SCRIPT": "none:left",
     "SECONDS": "10",
     "EXTRA": "&legPace=feet&slowBoard=square"
+   }
+  },
+  {
+   "id": "turn.climb-medium-3.5-s1",
+   "program": "turn-vertical-turn-night.mjs",
+   "settings": {
+    "STATION": "medium-3.5",
+    "SEED": "1",
+    "HOURS": "1.5"
    }
   },
   {
@@ -506,6 +578,15 @@
    }
   },
   {
+   "id": "turn.climb-big-4.3-s2",
+   "program": "turn-vertical-turn-night.mjs",
+   "settings": {
+    "STATION": "big-4.3",
+    "SEED": "2",
+    "HOURS": "1.5"
+   }
+  },
+  {
    "id": "legs.report-today.tw-ride_compress_straight",
    "program": "legs-ride-owner.mjs",
    "settings": {
@@ -554,6 +635,15 @@
     "SCRIPT": "crouch:left",
     "SECONDS": "16",
     "EXTRA": "&legPace=feet&slowBoard=square"
+   }
+  },
+  {
+   "id": "turn.climb-big-3.4-s2",
+   "program": "turn-vertical-turn-night.mjs",
+   "settings": {
+    "STATION": "big-3.4",
+    "SEED": "2",
+    "HOURS": "1.5"
    }
   },
   {
@@ -608,6 +698,15 @@
    }
   },
   {
+   "id": "turn.climb-big-2.4-s2",
+   "program": "turn-vertical-turn-night.mjs",
+   "settings": {
+    "STATION": "big-2.4",
+    "SEED": "2",
+    "HOURS": "1.5"
+   }
+  },
+  {
    "id": "legs.report-today.tw-catch_compress_left",
    "program": "legs-ride-owner.mjs",
    "settings": {
@@ -659,6 +758,15 @@
    }
   },
   {
+   "id": "turn.climb-big-2.4-fins1.5",
+   "program": "turn-vertical-turn-night.fins1.5.mjs",
+   "settings": {
+    "STATION": "big-2.4",
+    "SEED": "11",
+    "HOURS": "1.5"
+   }
+  },
+  {
    "id": "legs.report-rise.tw-catch_compress_right",
    "program": "legs-ride-owner.mjs",
    "settings": {
@@ -707,6 +815,16 @@
     "SCRIPT": "none:right",
     "SECONDS": "16",
     "EXTRA": "&legPace=rise&slowBoard=square"
+   }
+  },
+  {
+   "id": "turn.climb-big-4.3-legs2.5",
+   "program": "turn-vertical-turn-night.mjs",
+   "settings": {
+    "STATION": "big-4.3",
+    "SEED": "21",
+    "LEGS": "2.5",
+    "HOURS": "1.5"
    }
   },
   {
@@ -764,6 +882,15 @@
    }
   },
   {
+   "id": "turn.climb-high-0.7-s1",
+   "program": "turn-vertical-turn-night.mjs",
+   "settings": {
+    "STATION": "high-0.7",
+    "SEED": "1",
+    "HOURS": "1.5"
+   }
+  },
+  {
    "id": "legs.rows.big_s14",
    "program": "legs-arms-owner.mjs",
    "settings": {
@@ -818,6 +945,15 @@
    }
   },
   {
+   "id": "turn.climb-medium-2.6-s2",
+   "program": "turn-vertical-turn-night.mjs",
+   "settings": {
+    "STATION": "medium-2.6",
+    "SEED": "2",
+    "HOURS": "1.5"
+   }
+  },
+  {
    "id": "legs.rows.big_s16",
    "program": "legs-arms-owner.mjs",
    "settings": {
@@ -833,6 +969,91 @@
     "PERIODS": "12",
     "EXTRA": "&legPace=rise&slowBoard=square",
     "SCRIPTS": "crouch:left:he2to2:sq,crouch:left:he2to2:risesq,crouch:right:he2to2:sq,crouch:right:he2to2:risesq,crouch:left:he2to4:sq,crouch:left:he2to4:risesq,crouch:right:he2to4:sq,crouch:right:he2to4:risesq,crouch:left:he2to8:sq,crouch:left:he2to8:risesq,crouch:right:he2to8:sq,crouch:right:he2to8:risesq,crouch:left:pump3i:sq,crouch:left:pump3i:risesq,crouch:right:pump3i:sq,crouch:right:pump3i:risesq,crouch:left:pump3iP13:sq,crouch:left:pump3iP13:risesq,crouch:right:pump3iP13:sq,crouch:right:pump3iP13:risesq,crouch:left:to12:sq,crouch:left:to12:risesq,crouch:right:to12:sq,crouch:right:to12:risesq,crouch:left:on10:sq,crouch:left:on10:risesq,crouch:right:on10:sq,crouch:right:on10:risesq,none:left:to10:sq,none:left:to10:risesq,none:right:to10:sq,none:right:to10:risesq,none:left:to12:sq,none:left:to12:risesq,none:right:to12:sq,none:right:to12:risesq,none:left:to16:sq,none:left:to16:risesq,none:right:to16:sq,none:right:to16:risesq"
+   }
+  },
+  {
+   "id": "turn.climb-big-5.3-s1",
+   "program": "turn-vertical-turn-night.mjs",
+   "settings": {
+    "STATION": "big-5.3",
+    "SEED": "1",
+    "HOURS": "1.5"
+   }
+  },
+  {
+   "id": "turn.climb-medium-2.6-deck",
+   "program": "turn-vertical-turn-night.mjs",
+   "settings": {
+    "STATION": "medium-2.6",
+    "SEED": "31",
+    "SURFER": "deck",
+    "HOURS": "1.5"
+   }
+  },
+  {
+   "id": "turn.climb-big-4.3-deck",
+   "program": "turn-vertical-turn-night.mjs",
+   "settings": {
+    "STATION": "big-4.3",
+    "SEED": "31",
+    "SURFER": "deck",
+    "HOURS": "1.5"
+   }
+  },
+  {
+   "id": "turn.climb-big-3.4-legs2.5",
+   "program": "turn-vertical-turn-night.mjs",
+   "settings": {
+    "STATION": "big-3.4",
+    "SEED": "21",
+    "LEGS": "2.5",
+    "HOURS": "1.5"
+   }
+  },
+  {
+   "id": "turn.climb-medium-1.5-s1",
+   "program": "turn-vertical-turn-night.mjs",
+   "settings": {
+    "STATION": "medium-1.5",
+    "SEED": "1",
+    "HOURS": "1.5"
+   }
+  },
+  {
+   "id": "turn.climb-big-2.4-deck",
+   "program": "turn-vertical-turn-night.mjs",
+   "settings": {
+    "STATION": "big-2.4",
+    "SEED": "31",
+    "SURFER": "deck",
+    "HOURS": "1.5"
+   }
+  },
+  {
+   "id": "turn.climb-high-2.5-s2",
+   "program": "turn-vertical-turn-night.mjs",
+   "settings": {
+    "STATION": "high-2.5",
+    "SEED": "2",
+    "HOURS": "1.5"
+   }
+  },
+  {
+   "id": "turn.climb-big-4.3-fins1.5",
+   "program": "turn-vertical-turn-night.fins1.5.mjs",
+   "settings": {
+    "STATION": "big-4.3",
+    "SEED": "11",
+    "HOURS": "1.5"
+   }
+  },
+  {
+   "id": "turn.climb-medium-3.5-s2",
+   "program": "turn-vertical-turn-night.mjs",
+   "settings": {
+    "STATION": "medium-3.5",
+    "SEED": "2",
+    "HOURS": "1.5"
    }
   }
  ]
