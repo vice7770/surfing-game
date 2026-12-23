@@ -1,0 +1,68 @@
+/** Dev only: a player's sticks and buttons on the steep test face (`scripts/vertical-turn.ts`, `vertical-turn.html`): full stick up the wave, the stick centred once the nose is straight up it, full stick back near the top. */
+import { Vector3 } from 'three';
+
+export interface FacePlan {
+  /** Seconds standing before the stick goes over. */
+  start: number;
+  /** How far the stick goes over on the way up, 1 for full (none: full). */
+  push?: number;
+  /** The heading at which the stick is centred, deg from straight in (180: the nose straight up the wave). */
+  up: number;
+  /** The share of the wave's height at which the stick goes back, 0 to 1. */
+  high: number;
+  /** R2 held, L2 held, none, or R2 let go with the stick on the way up. */
+  stance: 'R2' | 'L2' | 'tall' | 'R2 then up';
+  /** At the turn back: nothing, Snap (R1) for a quarter of a second or held through the turn, or the press of the back foot for half a second. */
+  button: 'none' | 'snap' | 'snap held' | 'foot';
+  two?: TwoTurns;
+}
+
+/**
+ * Two turns with a pause, as a player rides them: from `at` s the stick goes over (+ up the wave) by `push` until the nose has turned `turn` deg; after `rest` s, or once the board is `high` up the wave
+ * (whichever comes last), full stick back for `back` deg.
+ */
+export interface TwoTurns { at: number; push: number; turn: number; rest: number; high: number; back: number }
+
+const STEP = 1 / 60, DEG = 180 / Math.PI;
+const nose = new Vector3();
+
+export class FaceDrive {
+  /** 0 waits, 1 turns up, 2 goes up with the stick centred, 3 turns back, 4 rides on. */
+  stage = 0;
+  /** The nose's way round without jumps, deg from straight in. */
+  turned: number;
+  private rate = 0;
+  private back = 0;
+  private mark = 0;
+  private markAt = 0;
+  constructor(readonly plan: FacePlan, heading: number) { this.turned = heading; }
+
+  next(t: number, board: { orientation: import('three').Quaternion }, high: number): { paddle: false; popUp: false; steer: number; compress?: number; crouch?: number; snap?: number; backFoot?: boolean } {
+    const P = this.plan;
+    nose.set(0, 0, 1).applyQuaternion(board.orientation);
+    // Straight up a steep face the nose's compass bearing is worth little: over 85 deg it keeps its last value.
+    if (Math.hypot(nose.x, nose.z) > 0.09) {
+      const step = Math.atan2(nose.x, nose.z) * DEG - this.turned, moved = step - 360 * Math.round(step / 360);
+      this.turned += moved;
+      this.rate += (moved / STEP - this.rate) * (1 - Math.exp(-STEP / 0.05));
+    }
+    const soon = this.turned + 0.1 * this.rate;
+    if (P.two) {
+      const T = P.two;
+      if (this.stage === 0 && t >= T.at) { this.stage = 1; this.mark = this.turned; }
+      if (this.stage === 1 && soon - this.mark >= T.turn) { this.stage = 2; this.markAt = t; }
+      if (this.stage === 2 && t - this.markAt >= T.rest && high >= T.high) { this.stage = 3; this.back = t; this.mark = this.turned; }
+      if (this.stage === 3 && this.mark - soon >= T.back) this.stage = 4;
+    } else {
+      if (this.stage === 0 && t >= P.start) this.stage = 1;
+      if (this.stage === 1 && soon >= P.up) this.stage = 2;
+      if ((this.stage === 1 || this.stage === 2) && high >= P.high && this.turned >= 100) { this.stage = 3; this.back = t; }
+      if (this.stage === 3 && soon <= 45) this.stage = 4;
+    }
+    const held = t >= 0.2, since = t - this.back;
+    const steer = [0, P.two?.push ?? P.push ?? 1, 0, -1, 0][this.stage];
+    const snap = P.button === 'snap' ? this.stage >= 3 && since < 0.25 : P.button === 'snap held' && this.stage === 3;
+    const squeeze = P.stance === 'R2' || (P.stance === 'R2 then up' && this.stage < 2);
+    return { paddle: false, popUp: false, steer, ...(held && squeeze ? { compress: 1 } : {}), ...(held && P.stance === 'L2' ? { crouch: 1 } : {}), ...(snap ? { snap: 1 } : {}), ...(P.button === 'foot' && this.stage >= 3 && since < 0.5 ? { backFoot: true } : {}) };
+  }
+}
