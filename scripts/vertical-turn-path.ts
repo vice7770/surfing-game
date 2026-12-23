@@ -23,10 +23,10 @@ const options: Record<string, unknown> = {};
 for (const key of RIDER_KEYS) if (config[key] !== undefined) options[key] = config[key];
 const [part, of] = (process.env.PART ?? '0/1').split('/').map(Number), OUT = process.env.OUT!;
 writeFileSync(OUT, '');
-/** The turning inertia of the body's masses about their own middle, in the board's axes, kg m2: row by row. */
-function own(at: Vector3, stand?: string): number[] {
-  const I = [0, 0, 0, 0, 0, 0, 0, 0, 0];
-  for (const { mass, point } of compressed(options)) { const p = [point.x - at.x, (stand === 'force' || stand === 'feet' ? 0.07 : point.y) - at.y, point.z - at.z], s = p[0] ** 2 + p[1] ** 2 + p[2] ** 2; for (let i = 0; i < 3; i += 1) for (let j = 0; j < 3; j += 1) I[i * 3 + j] += mass * ((i === j ? s : 0) - p[i] * p[j]); }
+/** The turning inertia of the body's masses about their own middle, in the board's axes, kg m2: row by row; with the hips' twist (`lower`) only the legs' share of it, as in the ride. */
+function own(at: Vector3, stand?: string, lower?: number): number[] {
+  const I = [0, 0, 0, 0, 0, 0, 0, 0, 0], near = lower ? Math.sqrt(lower / compressed(options).reduce((a, { mass, point }) => a + mass * (point.z - at.z) ** 2, 0)) : 1;
+  for (const { mass, point } of compressed(options)) { const p = [point.x - at.x, (stand === 'force' || stand === 'feet' ? 0.07 : point.y) - at.y, near * (point.z - at.z)], s = p[0] ** 2 + p[1] ** 2 + p[2] ** 2; for (let i = 0; i < 3; i += 1) for (let j = 0; j < 3; j += 1) I[i * 3 + j] += mass * ((i === j ? s : 0) - p[i] * p[j]); }
   return I.map((x) => r(x));
 }
 const wave = await recordedWave();
@@ -48,5 +48,5 @@ readFileSync(process.env.FROM!, 'utf8').trim().split('\n').forEach((line, n) => 
     ticks.push([run.time, c.x, c.y, c.z, q.x, q.y, q.z, q.w, own.x, own.y, own.z, s.x, s.y, s.z, push.x, push.y, push.z, (run.gave.roll - gave.roll) / STEP, (run.gave.nod - gave.nod) / STEP, (run.gave.throw - gave.throw) / STEP,
       w.normalX, w.normalY, w.normalZ, w.flowX, w.flowY, w.flowZ, run.turned, run.ahead, run.along, (w.surfaceY - c.y) / Math.max(0.05, w.normalY), run.roll, run.stage, run.high].map((x) => r(x)));
   }
-  appendFileSync(OUT, `${JSON.stringify({ n, name: o.name, spec: wave ? { ...o.spec, side: run.side } : o.spec, foot: o.foot, best: o.best, down: o.down, after: o.after, half: o.half, low: o.low, most: o.most, height: face.height, middle: [run.middle.x, run.middle.y, run.middle.z], tall: run.tall, inertia: own(run.middle, o.spec.stand), ticks })}\n`);
+  appendFileSync(OUT, `${JSON.stringify({ n, name: o.name, spec: wave ? { ...o.spec, side: run.side } : o.spec, foot: o.foot, best: o.best, down: o.down, after: o.after, half: o.half, low: o.low, most: o.most, height: face.height, middle: [run.middle.x, run.middle.y, run.middle.z], tall: run.tall, inertia: own(run.middle, o.spec.stand, o.spec.coil?.lower), ticks })}\n`);
 });

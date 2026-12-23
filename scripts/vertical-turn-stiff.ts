@@ -1,6 +1,7 @@
 /**
  * Dev only: the board alone on the steep strip, with a surfer who can't fall (`src/dev/stiffRide.ts`). A search as in `scripts/vertical-turn.ts`: draws plans, keeps the best, tries small changes.
  *   env ADDRESS=<file> PLAN=<json file> PART=0/3 OUT=<f> node dist/scripts/vertical-turn-stiff.mjs
+ * (`SEARCH=<the address itself>` in place of `ADDRESS` where no file may be read: `vertical-turn-night.ts`.)
  * With `WAVE=<module>,<file>` (`vertical-turn-wave.ts`) on a recorded wave; `moment` is then where in the recording a ride begins, s.
  */
 import './stability-location';
@@ -17,7 +18,7 @@ import { recordedWave } from './vertical-turn-wave';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 const DEG = 180 / Math.PI, STEP = 1 / 60, r = (x: number, d = 2): number => Math.round(x * 10 ** d) / 10 ** d;
-const search = readAddress(process.env.ADDRESS!, process.env.EXTRA ?? '');
+const search = process.env.SEARCH ?? readAddress(process.env.ADDRESS!, process.env.EXTRA ?? '');
 (globalThis as { location?: { search: string } }).location = { search };
 const config = surfZoneConfigFor(physicalSettingsFor('canyon', { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' }), 1, false) as Any;
 const options: Record<string, unknown> = {};
@@ -29,10 +30,13 @@ const wave = await recordedWave();
 const TAIL = new Vector3(0, 0, -0.7), tail = new Vector3(), moves = new Vector3(), sideways = new Vector3();
 /** Half a board, m: its middle that far from the foam, all of it is on clean wall. */
 const HALF = 0.9;
+/** A climb is on the water while the board's middle is no further off it than this, m. */
+export const OFF = 0.12;
 /** `clean`: the turn is to be made beside the broken part and the way down in front of it: the highest nose `from` m from the foam or more, and all of the board on clean wall for `for` s after it. More nose than `nose` degrees earns nothing. `before`: coming down before the
  * foam's line passes is the aim, not staying clear of it: 0.7 s or later after the highest nose, low on the wave and well ahead of its crest. `legs`: the most weight the legs can hold, body weights; a ride that asks for 0.4 more is worth half. `climb`: only a real climb is worth
- * something, one from the foot of the wall with the tail going forward through the water; a board that the rushing water carries up sideways or backward is not climbing. */
-export interface Clean { from: number; for: number; nose?: number; before?: boolean; legs?: number; climb?: boolean }
+ * something, one from the foot of the wall with the tail going forward through the water; a board that the rushing water carries up sideways or backward is not climbing.
+ * `clip`: worth something is what the clips show (`clip` in the ride's line): the nose up on the wall itself, the board going where it points until its highest nose, round in the 0.6 s after and down in front of the foam; each in the measure it is there, all four together. */
+export interface Clean { from: number; for: number; nose?: number; before?: boolean; legs?: number; climb?: boolean; clip?: boolean }
 export function ride(spec: StiffSpec, seconds: number, keep: boolean, clean?: Clean): Any {
   const run = new StiffRide(spec, options, wave), { board, face, water } = run, rows: Any[] = [];
   let end = 'time';
@@ -43,8 +47,9 @@ export function ride(spec: StiffSpec, seconds: number, keep: boolean, clean?: Cl
     nose.set(0, 0, 1).applyQuaternion(board.orientation); up.set(0, 1, 0).applyQuaternion(board.orientation);
     const N = Math.max(0.05, w.normalY), deep = (w.surfaceY - c.y) / N;
     const row = { t: run.time, d: run.ahead, s: run.along, y: c.y, high: run.high, pitch: Math.asin(Math.max(-1, Math.min(1, nose.y))) * DEG, head: run.turned, n: [nose.x, nose.y, nose.z], slope: Math.acos(Math.min(1, w.normalY)) * DEG, vg: Math.hypot(v.x, v.z), vy: v.y,
-      vw: Math.hypot(v.x - w.flowX, v.y - w.flowY, v.z - w.flowZ), roll: run.roll, asked: run.asked, square: up.x * w.normalX + up.y * w.normalY + up.z * w.normalZ, deep, wet: board.wettedArea, load: run.load, lean: run.lean, room: run.room, across: run.across, place: run.place, stage: run.stage, under: 0, slip: 0, legs: 0, body: [0, 0, 0], tall: face.highAt?.(c.x) ?? face.height };
-    // Which way the tail goes through the water, deg from where the board points: past about 18 the fins have lost their grip, past 90 it goes backward.
+      vw: Math.hypot(v.x - w.flowX, v.y - w.flowY, v.z - w.flowZ), roll: run.roll, asked: run.asked, square: up.x * w.normalX + up.y * w.normalY + up.z * w.normalZ, deep, wet: board.wettedArea, load: run.load, lean: run.lean, room: run.room, across: run.across, place: run.place, stage: run.stage, under: 0, slip: 0, skid: 0, spin: board.angularVelocity.dot(up) * DEG, coil: run.coil, hips: run.coilPush, legs: 0, body: [0, 0, 0], tall: face.highAt?.(c.x) ?? face.height };
+    // Which way the board itself goes through the water, deg from where it points (`skid`, at its middle; slower than a walk it has no way), and its tail (`slip`: past about 18 the fins have lost their grip, past 90 it goes backward).
+    moves.set(v.x - w.flowX, v.y - w.flowY, v.z - w.flowZ); sideways.crossVectors(up, nose); if (row.vw > 1) row.skid = Math.atan2(Math.abs(moves.dot(sideways)), moves.dot(nose)) * DEG;
     board.toWorld(TAIL, tail); board.velocityAt(tail, moves); water.sampleAt(tail.x, tail.y, tail.z, w); moves.set(moves.x - w.flowX, moves.y - w.flowY, moves.z - w.flowZ); row.slip = Math.atan2(Math.abs(moves.dot(sideways.crossVectors(up, nose))), moves.dot(nose)) * DEG; if (!Number.isFinite(row.slip)) row.slip = 0;
     middle.copy(run.body); water.sampleAt(middle.x, middle.y, middle.z, w); row.under = (w.surfaceY - middle.y) / Math.max(0.05, w.normalY); row.body = [middle.x, middle.y, middle.z];
     rows.push(row);
@@ -99,6 +104,21 @@ export function ride(spec: StiffSpec, seconds: number, keep: boolean, clean?: Cl
   const carried = at >= 0 ? rows.filter((o) => o.t >= 0.3 && o.t <= best.t + Math.min(1, Number.isFinite(passes) ? passes : 1)).reduce((a: Any, o) => (!a || o.legs > a.legs ? o : a), undefined) : undefined, heavy = carried?.legs ?? 0, deck = at >= 0 ? rows.filter((o) => o.t >= 0.3 && o.t <= best.t + 0.5).reduce((m, o) => Math.max(m, o.load), 0) : 0, bears = clean?.legs ? 1 / (1 + (Math.max(0, heavy - clean.legs) / 0.4) ** 2) : 1;
   // The climb, from the lowest point until 0.15 s before the highest nose (from there on the tail may go): the share of it with the tail within 30 degrees of forward, and what the climb is worth.
   const up2 = foot && at >= 0 ? rows.filter((o) => o.t >= foot.t && o.t <= best.t - 0.15) : [], fore = up2.length ? up2.filter((o) => o.slip <= 30).length / up2.length : 0, goes = up2.length ? up2.reduce((a, o) => a + Math.max(0, Math.min(1, (o.slip - 20) / 70)), 0) / up2.length : 1;
+  // How long before the highest nose the tail lets go for good, s; the nose 0.15 s before it, deg; and the least weight on the deck from the foot to the highest nose (under nothing: the deck would have to pull at the feet).
+  const climbed = foot && at >= 0 ? rows.filter((o) => o.t >= foot.t && o.t <= best.t) : [], held = climbed.reduce((t, o) => (o.slip <= 30 ? o.t : t), foot?.t ?? 0), lets = best ? best.t - held : 0, before = at >= 9 ? rows[at - 9].pitch : Number.NaN, light = climbed.reduce((m, o) => Math.min(m, o.load), 9);
+  // What the clips show, read from the highest nose of all on the way up (`peak`), whatever the height: the most nose while the board is still under three quarters of the wall (`stand`); how far its own way through the water comes from where it points until then (`skid`); how far
+  // its nose comes round in the 0.6 s after (`round`, between its two directions; `turns`, about the board's own upright); and when the foam's line passes after it (`white`), and the nose then. `off`: how far the board's middle came off the water on the way up, m: in the hollow in front of the wall this
+  // wave knows nothing of the water but the nearest surface, now the wall's, now the flat's, and throws a board about that has left it.
+  const peak = climbed.reduce((a: Any, o) => (good(o) && o.deep > -OFF && (!a || o.pitch > a.pitch) ? o : a), undefined), k0 = peak ? rows.indexOf(peak) : -1, way = peak ? climbed.filter((o) => o.t <= peak.t) : [], then = peak ? rows.slice(k0 + 1).filter((o) => o.t <= peak.t + 0.6001) : [];
+  // The same turn as a lens on the beach sees it (`seen`), the way the clips are read: the nose's way round in the picture, in the 0.6 s after, deg; not followed while the board points nearly at the lens or away from it.
+  let seen = 0, was = peak ? Math.atan2(peak.n[1], run.side * peak.n[0]) : 0, most6 = 0;
+  for (const o of then) { const x = run.side * o.n[0], y = o.n[1]; if (Math.hypot(x, y) < 0.25) continue; const now = Math.atan2(y, x), step = now - was; seen += (step - 2 * Math.PI * Math.round(step / (2 * Math.PI))) * DEG; was = now; most6 = Math.max(most6, Math.abs(seen)); }
+  const clip = peak ? { t: peak.t, nose: peak.pitch, high: peak.high, stand: way.reduce((m, o) => (o.high <= 0.75 ? Math.max(m, o.pitch) : m), -90), skid: way.reduce((m, o) => Math.max(m, o.skid), 0), round: then.reduce((m, o) => Math.max(m, angle(peak.n, o.n)), 0), turns: Math.abs(then.reduce((a, o) => a + o.spin * STEP, 0)), seen: most6, off: way.reduce((m, o) => Math.max(m, -o.deep), 0),
+    white: pass ? pass.t - peak.t : null, down: pass ? pass.pitch : null } : null;
+  // The hips in that turn: their twist at the highest nose and a second after it (a turn that ends twisted is not finished), deg; the most they push the board, N m, and what they give it in all toward the turn, N m s, from 0.2 s before to 0.6 s after; and the weight on the feet in the 0.6 s after, in the middle and at its least,
+  // body weights: the feet pass on 203 N m for each.
+  const near2 = peak ? rows.filter((o) => o.t > peak.t - 0.2 && o.t <= peak.t + 0.6001) : [], later = peak ? rows.reduce((a: Any, o) => (o.t <= peak.t + 1.0001 ? o : a), peak) : null, loads = then.map((o) => o.load).sort((a, b) => a - b);
+  const hips = peak && spec.coil ? { top: r(peak.coil, 0), later: r(later.coil, 0), after: r(later.t - peak.t), most: r(near2.reduce((m, o) => Math.max(m, Math.abs(o.hips)), 0), 0), gave: r(near2.reduce((a, o) => a - o.hips * STEP, 0), 1), feet: r(loads[loads.length >> 1] ?? 0), least: r(loads[0] ?? 0) } : null;
   const real = clean?.climb ? (0.1 + 0.9 * (1 - goes)) * (0.2 + 0.8 * Math.max(0, Math.min(1, (0.65 - (foot?.high ?? 1)) / 0.4))) : 1;
   // `front`: how long the board is in front of the foam's line; 0.6 s and more with the nose down counts as coming down in front of it.
   const front = Number.isFinite(passes) ? passes * (nosePass < 0 ? 1 : 0.5) : clean && rode < clean.for - 0.03 ? rode / 2 : rode;
@@ -106,8 +126,12 @@ export function ride(spec: StiffSpec, seconds: number, keep: boolean, clean?: Cl
   const swift = Math.min(1, half / 120) / 2 + (down <= 0.35 ? 0.5 : Number.isFinite(down) ? 0.25 : 0) + (forty <= 0.45 ? 1 : forty <= 0.7 ? 0.7 : Number.isFinite(forty) ? 0.4 : 0), below = pass ? Math.max(0, Math.min(1, pass.d / 1.5)) : clean && rode >= clean.for - 0.03 ? 1 : 0;
   const cleanly = near > 0.4 ? near * (clean?.before ? swift + 2 * Math.min(1, front / 0.7) + below : turn + stay) * (low < 0.1 ? 0.85 : 1) * (1 - 0.3 * past) * bears * real : 0;
   const sum = clean ? 2 * near * (clean.climb ? real * bears : 1) + (low < -0.1 ? 0.5 : 1) * cleanly : 2 * near + (low < -0.1 ? 0.5 : 1) * (near > 0.5 ? near * (Math.min(1, half / 120) + (Number.isFinite(down) ? Math.max(0, 1 - down / 1.5) + after : 0)) : 0);
-  const score = Number.isFinite(sum) ? sum : 0;
-  return { spec, ...(wave ? { height: r(face.height), way: run.side } : {}), end, lastT: r(rows[rows.length - 1].t), near: r(near, 3), score: r(score, 3), foot: brief(foot), best: brief(best), back: from >= 0 ? brief(rows[from]) : null, quick: r(quick, 0), half: r(half, 0), down: Number.isFinite(down) ? r(down) : null, clear: r(clear), rode: r(rode), passes: Number.isFinite(passes) ? r(passes) : null, nosePass: Number.isFinite(nosePass) ? r(nosePass, 0) : null, highPass: pass ? r(pass.high) : null, aheadPass: pass ? r(pass.d) : null, sixty: Number.isFinite(sixty) ? r(sixty) : null, forty: Number.isFinite(forty) ? r(forty) : null, after: r(after), past: r(past), most: r(most), low: r(low), heavy: r(heavy), deck: r(deck), heavyAt: carried ? r(carried.t - best.t) : null, fore: r(fore), slip: best ? r(best.slip, 0) : null, climbs: foot && at >= 0 ? r(best.t - foot.t) : null,
+  // How far the hips had to twist, deg, up to a second after the highest nose; past their range the body is not ours.
+  const wound = rows.filter((o) => !best || o.t <= best.t + 1).reduce((m, o) => Math.max(m, Math.abs(o.coil)), 0), part = (x: number): number => 0.1 + 0.9 * Math.max(0, Math.min(1, x));
+  const as = clip ? part((0.7 * Math.min(45, clip.stand)) / 45 + 0.3 * Math.max(0, Math.min(1, (clip.stand - 45) / 20))) * part((110 - clip.skid) / 70) * part((0.7 * Math.min(120, clip.round)) / 120 + 0.3 * Math.max(0, (clip.round - 120) / 60)) * part(front / 0.7) : 0;
+  const clips = 0.2 * near + 10 * as * (0.5 + 0.5 * Math.min(1, (clip?.high ?? 0) / 0.7)) * real * bears * (low < -0.1 ? 0.5 : 1) * (1 - 0.3 * past) / (1 + Math.max(0, wound - 55) / 10) / (1 + (Math.max(0, (clip?.off ?? 0) - 0.08) / 0.04) ** 2);
+  const total = clean?.clip ? clips : sum, score = Number.isFinite(total) ? total : 0;
+  return { spec, ...(wave ? { height: r(face.height), way: run.side } : {}), end, lastT: r(rows[rows.length - 1].t), near: r(near, 3), score: r(score, 3), foot: brief(foot), best: brief(best), back: from >= 0 ? brief(rows[from]) : null, quick: r(quick, 0), half: r(half, 0), down: Number.isFinite(down) ? r(down) : null, clear: r(clear), rode: r(rode), passes: Number.isFinite(passes) ? r(passes) : null, nosePass: Number.isFinite(nosePass) ? r(nosePass, 0) : null, highPass: pass ? r(pass.high) : null, aheadPass: pass ? r(pass.d) : null, sixty: Number.isFinite(sixty) ? r(sixty) : null, forty: Number.isFinite(forty) ? r(forty) : null, after: r(after), past: r(past), most: r(most), low: r(low), heavy: r(heavy), deck: r(deck), heavyAt: carried ? r(carried.t - best.t) : null, fore: r(fore), slip: best ? r(best.slip, 0) : null, climbs: foot && at >= 0 ? r(best.t - foot.t) : null, lets: r(lets), nose15: Number.isFinite(before) ? r(before, 0) : null, light: climbed.length ? r(light) : null, wound: r(wound, 0), hips, clip: clip && Object.fromEntries(Object.entries(clip).map(([k, v]) => [k, v === null ? null : r(v, k === 't' || k === 'high' || k === 'white' || k === 'off' ? 2 : 0)])),
     ...(keep ? { rows } : {}) };
 }
 
@@ -155,6 +179,8 @@ if (process.env.PLAN) {
   const plan = JSON.parse(readFileSync(process.env.PLAN, 'utf8')) as Any, [part, of] = (process.env.PART ?? '0/1').split('/').map(Number), OUT = process.env.OUT!, R = plan.search;
   writeFileSync(OUT, `${JSON.stringify({ plan })}\n`);
   if (plan.one) appendFileSync(OUT, `${JSON.stringify(ride(plan.one, plan.seconds, true))}\n`);
+  // `again: [files]`: every plan of earlier files as it was, under this plan's `clean`.
+  else if (plan.again) for (const f of plan.again as string[]) readFileSync(f, 'utf8').trim().split('\n').map((l) => JSON.parse(l) as Any).filter((o) => o.spec).forEach((o, n) => { if (n % of === part) appendFileSync(OUT, `${JSON.stringify({ round: o.round, ...ride(o.spec, plan.seconds, false, plan.clean) })}\n`); });
   else R.sets.forEach(({ ranges, ...set }: Any, n: number) => {
     if (n % of !== part) return;
     // `ranges`: this set's own, in place of the search's. `shift`: the earlier plans are ridden from so many metres further along as well.

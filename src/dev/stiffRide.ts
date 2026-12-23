@@ -21,6 +21,10 @@ export interface StiffPlan {
   twist?: number; throwFor?: number;
   /** After the way down: from this height on (0 to 1) the board turns along the wave again, rolled `roll4`, until its nose is `run` degrees round (90: along the wave). None: it goes straight on. */
   low?: number; roll4?: number; run?: number;
+  /** Where the hips twist the upper body to against the board, deg, + the way the nose comes round at the top (`StiffSpec.coil`): in the low turn, from its end on, and once the board has been as high as `coilHigh` (0 to 1). When the turn back is done (`back`) the hips bring the upper body square again. */
+  coil0?: number; coil1?: number; coil2?: number; coilHigh?: number;
+  /** How fast the board is rolled into the low turn, deg/s: a body that stands has to fall into it first. None: as fast as anywhere (`ROLL_PACE`). */
+  pace1?: number;
 }
 export interface StiffSpec { shape: 'bend' | 'round'; along: number; side: 1 | -1;
   /** The strip's own height, depth, pace and steepness along the crest, where they aren't the clip's. */
@@ -33,6 +37,11 @@ export interface StiffSpec { shape: 'bend' | 'round'; along: number; side: 1 | -
    * held the board 12 degrees short of the roll asked for while it pressed 1 cm from the middle line.
    */
   stand?: 'deck' | 'force' | 'feet';
+  /**
+   * The hips' twist, the body's own means: only the legs' share of the body's weight in a turn about the upright (`lower`, kg m2) goes with the board, the upper body's (`upper`) turns on it by the hips, at most `torque` N m and what the feet's
+   * grip passes on, within `range` deg to each side. What one gets the other gives; nothing comes from outside. None: the whole body turns with the board. Our surfer in Compress: 1.24, 1.96, 100, 50.
+   */
+  coil?: { lower: number; upper: number; torque: number; range: number };
   /** From this time on, s, the hand is held to other limits: the roll's reach across the board and the weight's along it, m (0: it lets go). */
   after?: { from: number; room?: number; reach?: number };
   /** With the game's own white water behind the foam's line (`whiteOn.ts`); none as it comes. */
@@ -45,6 +54,8 @@ const STEP = 1 / 60, DEG = 180 / Math.PI, G = 9.81, MASSES = [20, 23, 5, 5, 5, 7
 const ROLL_PACE = 300, CLOSE = 14, HOLD = 50;
 /** `feet`: the springs across the board (our surfer's ankles) and along it (a guess: the weight goes from the middle to a foot for about 8 degrees), N m/rad, and their dampers, N m s/rad. */
 const ANKLE = 800, ANKLE_DAMP = 80, LEGS = 1600, LEGS_DAMP = 160;
+/** The hips' twist: how stiffly it goes where it is asked to, N m/rad and N m s/rad, the muscles' lag, s, the feet's grip about the upright, m times the push (friction 0.9, half the feet's spacing 0.315), and the joints' own stop past the range, N m/rad and N m s/rad. */
+const COIL = 300, COIL_DAMP = 30, COIL_LAG = 0.05, COIL_GRIP = 0.9 * 0.315, COIL_STOP = 2000, COIL_STOP_DAMP = 50;
 /** How far the weight can go along the board from the body's middle, m: to either foot. */
 const REACH = 0.31;
 /** The deck under the feet in the board's frame, m. */
@@ -100,7 +111,9 @@ export class StiffRide {
     if (wave) { const wall = new RecordedWall(wave, spec.moment ?? wave.from, spec.along); wall.time = 0; this.face = wall; this.water = spec.white ? new WhiteOn(wall, wall, spec.white) : wall; this.side = wall.side; }
     else { const strip = stripFor(spec.shape, spec.strip); strip.time = 0; strip.foam = spec.along; strip.side = spec.side; this.face = strip; this.water = new SteepStripWater(strip); if (spec.white) this.water = new WhiteOn(this.water, strip, spec.white); this.side = spec.side; }
     const whole = compressed(options);
-    const load = spec.stand === 'force' || spec.stand === 'feet' ? whole.map((p) => ({ mass: p.mass, point: { ...p.point, y: DECK } })) : whole;
+    // With the hips' twist only the legs' share turns with the board: the masses closer to the middle, along the board.
+    const all = whole.reduce((s, p) => s + p.mass, 0), mid = whole.reduce((s, p) => s + p.mass * p.point.z, 0) / all, near = spec.coil ? Math.sqrt(spec.coil.lower / whole.reduce((s, p) => s + p.mass * (p.point.z - mid) ** 2, 0)) : 1;
+    const load = spec.stand === 'force' || spec.stand === 'feet' ? whole.map((p) => ({ mass: p.mass, point: { x: p.point.x, y: DECK, z: spec.coil ? mid + near * (p.point.z - mid) : p.point.z } })) : whole;
     this.tall = whole.reduce((s, p) => s + p.mass * p.point.y, 0) / whole.reduce((s, p) => s + p.mass, 0) - DECK;
     this.session = shown!;
     this.weight = load.reduce((s, p) => s + p.mass, 0);
@@ -128,6 +141,9 @@ export class StiffRide {
   /** What the hand has given so far about the nose's line, about the board's left and, as the shoulders' throw, about the board's up, N m s. */
   readonly gave = { roll: 0, nod: 0, throw: 0 };
 
+  /** The hips' twist: the upper body against the board, deg, + the way the nose comes round at the top, how fast the upper body turns about the deck's upright, rad/s, and the push between the two, N m. */
+  coil = 0; private upperSpin = Number.NaN; private coilAsked = 0; private thrown = false; coilPush = 0;
+
   /** Puts the drawn surfer's board where this one is. */
   private show(): void {
     const { board } = this.session;
@@ -144,7 +160,7 @@ export class StiffRide {
   /** The hand's roll and the weight's place, for one substep. */
   private hand(h: number): void {
     const { board } = this, P = this.spec.two;
-    const goal = [0, P.roll1, P.roll2, -P.roll3, 0, P.roll4 ?? 0, 0][this.stage], most = ROLL_PACE * h, step = Math.max(-most, Math.min(most, goal - this.asked));
+    const goal = [0, P.roll1, P.roll2, -P.roll3, 0, P.roll4 ?? 0, 0][this.stage], most = (this.stage === 1 ? P.pace1 ?? ROLL_PACE : ROLL_PACE) * h, step = Math.max(-most, Math.min(most, goal - this.asked));
     this.asked += step;
     this.trimAsked += ([P.trim0, P.trim1, P.trim2, P.trim3, 5, P.trim1, 5][this.stage] - this.trimAsked) * (1 - Math.exp(-h / 0.05));
     this.axes();
@@ -165,10 +181,29 @@ export class StiffRide {
     this.gave.roll += torque * h; this.gave.nod += set * h;
     this.turn.copy(this.nose).multiplyScalar(torque).addScaledVector(this.left, set);
     if (this.throwAt >= 0 && this.time - this.throwAt < (P.throwFor ?? 0) && !(late && late.reach === 0)) { const throws = -this.side * (P.twist ?? 0); this.turn.addScaledVector(this.up, throws); this.gave.throw += throws * h; }
+    if (this.spec.coil) this.twistHips(h, push);
     // The change of the spin: the inverse of the pair's own inertia, read at its three axes one at a time.
     const inverse = inner, l = this.at.set(this.turn.dot(this.left), this.turn.dot(this.up), this.turn.dot(this.nose));
     const dx = inverse[0] * l.x + inverse[1] * l.y + inverse[2] * l.z, dy = inverse[3] * l.x + inverse[4] * l.y + inverse[5] * l.z, dz = inverse[6] * l.x + inverse[7] * l.y + inverse[8] * l.z;
     w.addScaledVector(this.left, h * dx).addScaledVector(this.up, h * dy).addScaledVector(this.nose, h * dz);
+  }
+
+  /** The hips' twist for one substep: the push between the upper body and the board, and what turning the upper body's spin along with the deck takes. */
+  private twistHips(h: number, push: number): void {
+    const { board } = this, P = this.spec.two, C = this.spec.coil!, w = board.angularVelocity, way = -this.side, spin = w.dot(this.up);
+    if (!Number.isFinite(this.upperSpin)) this.upperSpin = spin;
+    if (this.stage >= 1 && this.high >= (P.coilHigh ?? 2)) this.thrown = true;
+    const goal = this.stage >= 4 ? 0 : Math.max(-C.range, Math.min(C.range, this.thrown ? P.coil2 ?? 0 : this.stage >= 2 ? P.coil1 ?? 0 : P.coil0 ?? 0));
+    this.coilAsked += (goal - this.coilAsked) * (1 - Math.exp(-h / COIL_LAG));
+    // All about the deck's upright, + the way the nose comes round at the top: the push on the upper body.
+    const rate = way * (this.upperSpin - spin), most = Math.min(C.torque, COIL_GRIP * push), past = Math.max(0, Math.abs(this.coil) - C.range) * Math.sign(this.coil);
+    let on = Math.max(-most, Math.min(most, (COIL * (this.coilAsked - this.coil)) / DEG - COIL_DAMP * rate));
+    // The joints' stop pushes harder, but never more than the feet hold.
+    if (past) on = Math.max(-COIL_GRIP * push, Math.min(COIL_GRIP * push, on - (COIL_STOP * past) / DEG - COIL_STOP_DAMP * rate));
+    this.coilPush = on;
+    this.turn.addScaledVector(this.up, -way * on).addScaledVector(this.at.crossVectors(w, this.up), -C.upper * this.upperSpin);
+    this.upperSpin += (way * on * h) / C.upper;
+    this.coil += rate * h * DEG;
   }
 
   step(): void {

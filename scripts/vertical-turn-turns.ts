@@ -2,7 +2,7 @@
  * Dev only (step 3): who turns the stiff surfer's board at the top, and does the sum of the energy close? Rides plans of `scripts/vertical-turn-stiff.ts` again and books every substep of the board and its load (one body):
  *
  * - **the turning push**, N m s, about the deck's own upright, about its nose and about its left side: from the fins, from the water that is turned by the hollow wall (`curve`), from the rest of the water (the hull and the rails), and from the hand that stands for the feet: its roll (the
- *   weight across the board), its nod (the weight along it) and its throw (about the upright, which only an outside hand can give). The water's part is what is left of the change of the turning after the hand's; the fins' part is
+ *   weight across the board), its nod (the weight along it), its throw (about the upright, which only an outside hand can give) and, with `coil`, the push of the hips against the upper body. The water's part is what is left of the change of the turning after the hand's; the fins' part is
  *   their own push times its arm.
  * - **what the load takes of it** about the upright: the push the feet would have to hold to carry a body along that turns with the deck.
  * - **the energy**, J: the speed, the turning and the height of the pair, and the work of the water's pushes (the board's own books), of the weight and of the hand. What is left over says how well it closes.
@@ -72,7 +72,7 @@ readFileSync(process.env.FROM!, 'utf8').trim().split('\n').forEach((line, n) => 
     rows.push({ t: r(run.time), nose: r(Math.asin(Math.max(-1, Math.min(1, nose.y))) * DEG, 1), head: r(run.turned, 1), roll: r(Math.asin(Math.max(-1, Math.min(1, -run.side * left.y))) * DEG, 1), high: r(run.high), s: r(run.along, 2), stage: run.stage, load: r(run.load, 2), across: r(run.across), place: r(run.place),
       // How fast it turns about its left side, its upright and its nose, deg/s; + turns the nose down, toward the board's left, and the deck to its right side.
       spin: [w.dot(left), w.dot(up), w.dot(nose)].map((x) => r(x * DEG, 0)), hand: by.hand.map((x) => r(x, 2)), fins: by.fins.map((x) => r(x, 2)), curve: by.curve.map((x) => r(x, 2)), rest: by.rest.map((x) => r(x, 2)), all: by.all.map((x) => r(x, 2)), throw: r(run.gave.throw, 2), fin3: fins(), feet: [r(run.gave.nod, 2), r(run.gave.roll, 2)],
-      speed: r(deck.length(), 2), vy: r(deck.y, 2), y: r(at.y), go: r(going(), 1), spun: r(spinning(), 1), fall: r(board.mass * G * c.y, 1), water: r(sum() - w0 - (board.work.gravity - g0), 1), weight: r(board.work.gravity - g0, 1), handWork: r(handWork, 1), curveWork: r(curveWork, 1), open: r(going() + spinning() + board.mass * G * c.y - e0 - (sum() - w0 - (board.work.gravity - g0)) - handWork - curveWork, 1), fin: r(board.work.fins, 1), hull: r(board.work.pressure, 1) });
+      coil: r(run.coil, 0), hips: r(run.coilPush, 0), speed: r(deck.length(), 2), vy: r(deck.y, 2), y: r(at.y), go: r(going(), 1), spun: r(spinning(), 1), fall: r(board.mass * G * c.y, 1), water: r(sum() - w0 - (board.work.gravity - g0), 1), weight: r(board.work.gravity - g0, 1), handWork: r(handWork, 1), curveWork: r(curveWork, 1), open: r(going() + spinning() + board.mass * G * c.y - e0 - (sum() - w0 - (board.work.gravity - g0)) - handWork - curveWork, 1), fin: r(board.work.fins, 1), hull: r(board.work.pressure, 1) });
   }
   appendFileSync(OUT, `${JSON.stringify({ n, spec: o.spec, best: o.best, foot: o.foot, passes: o.passes, mass: board.mass, inertia: I.map((x) => r(x, 4)), load, rows })}\n`);
 });
