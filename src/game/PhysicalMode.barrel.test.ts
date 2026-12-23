@@ -1,5 +1,5 @@
 import { Scene } from 'three';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FlatSurfaceSource } from '../scene/FlatSurfaceSource';
 import { WaterSurface } from '../scene/WaterSurface';
 import { POOL_TUBE_CASES, loadBarrelCaseBytes } from '../wave/barrel/barrelLibrary';
@@ -32,7 +32,11 @@ async function extrasFor(spots: ('padang' | 'reef')[]) {
   return extras;
 }
 
-describe('the barrel files for the contact (the Padang Padang spec, Part B, PR 4)', () => {
+// The older tubes are off in the game (`withoutOldTubes`); `?oldTubes=on` brings them back for comparisons, contact and all.
+describe('the barrel files for the contact (the Padang Padang spec, Part B, PR 4), with ?oldTubes=on', () => {
+  beforeEach(() => { vi.stubGlobal('location', { search: '?oldTubes=on' }); });
+  afterEach(() => { vi.unstubAllGlobals(); });
+
   it('hands the barrel case bytes to the host at a swept spot, and none elsewhere', async () => {
     resetBarrelCaseBytes();
     const extras = await extrasFor(['padang', 'reef']);
@@ -69,5 +73,16 @@ describe('the barrel files for the contact (the Padang Padang spec, Part B, PR 4
     expect(extras[0]?.barrelCases).toBeUndefined();
     expect(extras[1]?.barrelCases).toBeDefined();
     warn.mockRestore();
+  });
+});
+
+describe('the game as it is, without the older tubes', () => {
+  it('asks for no barrel files at any spot', async () => {
+    resetBarrelCaseBytes();
+    vi.mocked(loadBarrelCaseBytes).mockClear();
+    const extras = await extrasFor(['padang', 'reef']);
+    expect(extras).toHaveLength(2);
+    expect(extras.every((extra) => extra?.barrelCases === undefined)).toBe(true);
+    expect(loadBarrelCaseBytes).not.toHaveBeenCalled();
   });
 });
