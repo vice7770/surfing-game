@@ -15,7 +15,7 @@ import { RiderMotion } from '../../../../../src/scene/rig/riderMotion';
 import { createRiderVisualState } from '../../../../../src/scene/rig/riderVisualState';
 import { between, play, setRise, setSwitches } from './play';
 
-interface View { script: string; wave: number; width: number; height: number; distance: number; side: number; look?: number; fov?: number; body?: string; rows?: Row[]; pose?: string; round?: boolean; turning?: boolean; water?: number }
+interface View { script: string; wave: number; width: number; height: number; distance: number; side: number; look?: number; fov?: number; body?: string; rows?: Row[]; pose?: string; round?: boolean; turning?: boolean; water?: number; fps?: number }
 /** A row may have its own side, distance and height of the camera. */
 interface Row { name: string; body?: string; pose?: string; times?: (number | null)[]; turning?: boolean; side?: number; distance?: number; look?: number; script?: string; wave?: number }
 /** `from` and `step` s after the stand, or `times`; `side`: the camera's bearing off the board's nose at the first moment, degrees (90 its left); `round`: it goes round with the board. A traced clip has its nose along z, `turning` where the clip's lens saw it. */
@@ -84,11 +84,15 @@ class Stage {
     setSwitches(this.view.body);
     let f = between(ride.frames, this.at + ride.stand);
     const last = ride.frames.at(-1).t - ride.stand;
-    // Up to the picture's first moment at the ride's own steps.
-    while (this.at < Math.min(t, last) - 1e-6) {
-      this.at = Math.min(t, last, this.at + (t - this.at > 0.1 ? 1 / 60 : this.tick));
+    // Up to the picture's first moment at the ride's own steps; a strip's pictures are the steps nearest to its moments (`fps`: every so many
+    // of them, as a slower display draws the ride), so that no picture comes a hair after another. A slow film's go between the steps.
+    const every = Math.round(60 / (this.view.fps ?? 60));
+    const steps: number[] = ride.frames.map((step: any) => step.t - ride.stand).filter((_: number, i: number) => i % every === 0);
+    const to = this.tick < 1 / 60 - 1e-6 ? Math.min(t, last) : steps.reduce((a, b) => (Math.abs(b - t) < Math.abs(a - t) ? b : a));
+    while (this.at < to - 1e-6) {
+      this.at = to - this.at > 0.1 || this.tick > 1 / 60 - 1e-6 ? steps.find((step) => step > this.at + 1e-6)! : Math.min(to, this.at + this.tick);
       f = between(ride.frames, this.at + ride.stand);
-      play(state, this.motion, f);
+      play(state, this.motion, f, ride.frames);
       this.surfer.update(state, camera.position);
     }
     if (f.sea) {

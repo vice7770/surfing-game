@@ -54,7 +54,7 @@ const rides = data.rides.filter((ride: any) => !only || only.includes(ride.scrip
   const q = new Quaternion();
   const v = new Vector3();
   const frames = ride.frames.map((f: any) => {
-    play(state, motion, f);
+    play(state, motion, f, ride.frames);
     const raw = state.points.map((p) => p.clone());
     body.update(state);
     const rig = body.rig as any;

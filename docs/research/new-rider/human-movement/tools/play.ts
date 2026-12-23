@@ -17,7 +17,19 @@ export function setRise(state: RiderVisualState, search: string): void {
   state.riseGentle = gentle;
 }
 
-export function play(state: RiderVisualState, motion: RiderMotion, f: any): void {
+/** When the ride's step `f` began its phase, s, as recorded (`began`); in rides recorded before, the first step of the unbroken run of that phase it is in; not known without all the ride's `frames`. */
+function phaseBegan(f: any, frames?: any[]): number {
+  if (Number.isFinite(f.began)) return f.began;
+  if (!frames) return Number.NaN;
+  let i = frames.findLastIndex((step) => step.t <= f.t + 1e-6);
+  const phase = f.rider[RIDER_SNAPSHOT.phase];
+  if (i < 0 || frames[i].rider[RIDER_SNAPSHOT.phase] !== phase) return Number.NaN;
+  while (i > 0 && frames[i - 1].rider[RIDER_SNAPSHOT.phase] === phase) i -= 1;
+  return i > 0 ? frames[i].t : Number.NaN;
+}
+
+/** `frames`: the ride's steps, where the picture isn't one of them (`between`): the page is told when a phase began, whatever picture it draws. */
+export function play(state: RiderVisualState, motion: RiderMotion, f: any, frames?: any[]): void {
   readRiderSnapshot(f.rider.map((x: number | null) => x ?? Number.NaN), f.board, state);
   state.stance = 'regular';
   state.look = state.steer = f.look;
@@ -31,6 +43,7 @@ export function play(state: RiderVisualState, motion: RiderMotion, f: any): void
   Object.assign(state.stroke, f.stroke ?? NO_STROKE);
   // White water on its way to the board; no time (JSON has no infinity): none in sight.
   Object.assign(state.white, f.near?.from ? f.near : NO_WHITE);
+  if ('phaseBegan' in state) state.phaseBegan = phaseBegan(f, frames);
   motion.update(state, f.t);
   state.clock = f.t;
 }

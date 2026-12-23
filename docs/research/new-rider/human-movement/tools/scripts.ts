@@ -35,6 +35,9 @@ export const SCRIPTS: readonly Script[] = [
       { name: `stand-${way}-brief`, input: (t: number) => (t < 0.5 ? { compress: 1, steer } : {}), moves: [] },
     ];
   }),
+  // A stance held from the moment of the stand.
+  { name: 'stand-compress', input: () => ({ compress: 1 }), moves: [] },
+  { name: 'stand-crouch', input: () => ({ crouch: 1 }), moves: [] },
   { name: 'near-fall', input: (t) => (between(t, 1.2, 2.2) ? { steer: 1 } : between(t, 2.2, 3.2) ? { steer: -1 } : {}), moves: [{ name: 'tall, stick across', from: 1.2, to: 4.5, at: 1.2 }] },
   ...(['left', 'right'] as const).map((way) => ({
     name: `snap-${way}`,

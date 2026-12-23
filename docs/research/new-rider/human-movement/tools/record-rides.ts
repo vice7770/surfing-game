@@ -119,6 +119,7 @@ function step(r: Rider, t: number): void {
       t, rider: [...rider].map(round), board: [p.x, p.y, p.z, q.x, q.y, q.z, q.w, 1].map(round),
       look: session.rider.attached ? round(session.rider.flowLook) : 0, touch: [round(session.rider.handTouch(0)), round(session.rider.handTouch(1))], input: { steer: input.steer, trim: 0, crouch: 0, compress: 0, ...asked, ...(LEAD > 0 || r.lies ? { paddle: input.paddle ? 1 : 0, sprint: input.sprint ? 1 : 0 } : {}) },
       ...((LEAD > 0 || r.lies) && session.rider.attached ? { stroke: { ...session.rider.paddleStroke } } : {}), ...(r.stance ? { stance: r.stance } : {}),
+      ...(session.rider.attached ? { began: round(t - session.rider.inPhase) } : {}),
       reserve: round(session.rider.balanceReserve), speed: round(Math.hypot(board.velocity.x, board.velocity.z)),
       ...(r.lies ? { white: round(water.sampleAt(p.x, p.y, p.z, sample).voidFraction ?? 0), breaking: round(sample.breaking), line: line(session), near: whiteWaterAhead(water, board.position, board.velocity, point.set(Math.sin(session.heading), 0, Math.cos(session.heading)), sample, { time: Infinity, from: 0 }) } : {}),
       ...((r.lies || SEA.has(r.script.name)) && Math.round(t * 60) % 3 === 0 ? { sea: Array.from({ length: 121 }, (_, i) => Number(water.surfaceAt(p.x + ((i % 11) - 5) * 0.5, p.z + (Math.floor(i / 11) - 5) * 0.5).toFixed(3))) } : {}),
