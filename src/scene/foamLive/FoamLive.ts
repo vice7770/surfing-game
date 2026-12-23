@@ -125,6 +125,9 @@ export class FoamLive {
     renderer.readRenderTargetPixels(this.motion.state.present, 0, 0, FOAM_LIVE_WIDTH, FOAM_LIVE_HEIGHT, place, undefined, 0);
     renderer.readRenderTargetPixels(this.motion.state.present, 0, 0, FOAM_LIVE_WIDTH, FOAM_LIVE_HEIGHT, move, undefined, 1);
     const here: number[] = [];
+    const ahead = new Array(14).fill(0), speed = new Array(14).fill(0), rise = new Array(14).fill(0), many = new Array(14).fill(0);
+    const ages: number[] = [];
+    const beside = new Array(12).fill(0);
     let alive = 0, flying = 0, foam = 0, low = 0, near = 0, inside = 0;
     const { body } = this.motion;
     for (let n = 0; n < place.length; n += 4) {
@@ -133,7 +136,8 @@ export class FoamLive {
       if (n < 4 * FOAM_THROWN_PLACES) flying += 1;
       const radius = (move[n + 3] % 1) * FOAM_RADIUS_UNIT;
       foam += (4.18879 / FOAM_PACKED) * radius ** 3;
-      if (along && place[n] >= along[0] && place[n] < along[1] && Math.abs(place[n + 2] - along[2]) < 6) here.push(2 * radius);
+      if (along && Math.abs(place[n + 2] - along[2]) < 9) { const k = Math.floor((place[n] - along[0] + 12) / 3); if (k >= 0 && k < 12) beside[k] += ((4.18879 / FOAM_PACKED) * radius ** 3) / 3; }
+      if (along && place[n] >= along[0] && place[n] < along[1] && Math.abs(place[n + 2] - along[2]) < 6) { here.push(2 * radius); const bin = Math.floor((place[n + 2] - along[2] + 2.5) / 0.5); if (bin >= 0 && bin < 14) ahead[bin] += ((4.18879 / FOAM_PACKED) * radius ** 3) / (along[1] - along[0]) / 0.5; if (bin >= 0 && bin < 14) { many[bin] += 1; speed[bin] += move[n + 2]; rise[bin] += place[n + 1] - this.surface.height(place[n], place[n + 2]); } ages.push(place[n + 3]); }
       const y = this.surface.height(place[n], place[n + 2]);
       if (Number.isNaN(y) || place[n + 1] < y - 0.6) low += 1;
       // How far its middle is from the surfer's and the board's lines: within the thickness it is in them.
@@ -149,7 +153,7 @@ export class FoamLive {
     }
     const { births } = this;
     here.sort((a, b) => a - b);
-    return { time: +this.time.toFixed(3), alive, thrown: flying, foam: +foam.toFixed(1), asked: +births.held().toFixed(1), fronts: births.fronts, pieces: births.pieces, dryOrDeep: low, nearSurfer: near, inSurfer: inside, ...(along ? { here: here.length, hereFoam: +(here.reduce((sum, size) => sum + (4.18879 / 8 / FOAM_PACKED) * size ** 3, 0) / (along[1] - along[0])).toFixed(3), hereSizes: [0.1, 0.5, 0.9].map((q) => (100 * (here[Math.floor(q * (here.length - 1))] ?? 0)).toFixed(0)).join('/') } : {}) };
+    return { time: +this.time.toFixed(3), alive, thrown: flying, foam: +foam.toFixed(1), asked: +births.held().toFixed(1), fronts: births.fronts, pieces: births.pieces, dryOrDeep: low, nearSurfer: near, inSurfer: inside, ...(along ? { here: here.length, hereFoam: +(here.reduce((sum, size) => sum + (4.18879 / 8 / FOAM_PACKED) * size ** 3, 0) / (along[1] - along[0])).toFixed(3), hereAhead: ahead.map((v) => (100 * v).toFixed(0)).join(' '), hereAges: ages.sort((a, b) => a - b) && [0.1, 0.5, 0.9, 0.99].map((q) => (ages[Math.floor(q * (ages.length - 1))] ?? 0).toFixed(2)).join('/'), hereSpeed: speed.map((v, n) => (v / Math.max(1, many[n])).toFixed(1)).join(' '), hereOver: rise.map((v, n) => (100 * v / Math.max(1, many[n])).toFixed(0)).join(' '), hereBeside: beside.map((v) => v.toFixed(2)).join(' '), hereSizes: [0.1, 0.5, 0.9].map((q) => (100 * (here[Math.floor(q * (here.length - 1))] ?? 0)).toFixed(0)).join('/') } : {}) };
   }
 
   dispose(): void {

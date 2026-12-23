@@ -86,6 +86,8 @@ export interface FoamFilling {
    */
   skin: number;
   open: [number, number];
+  /** Large ones are born only under this much foam, none and all of them: where it is thin the eddies would turn them up at once. */
+  hides: [number, number];
   breaks: number;
   /** The largest piece over the mean depth of the mass, and near the eye never more than this, m across. */
   largest: number;
@@ -94,7 +96,7 @@ export interface FoamFilling {
 
 /** Foam is 0.45 water, so a sunk piece is lifted by 1 / 0.45 of its weight. */
 export const FOAM_FORCES: FoamForces = { lift: 1 / 0.45, slope: 0.3, waterTime: 0.14, pullTime: 0.16, layered: 1, bottom: 0.6, top: 1.5, eddy: 2, eddySize: 1.4, eddyLife: 1.4, eddyUp: 0.7, gather: 0.45, heads: 1.5, lumpSize: 1.3, lumpLife: 0.7, rolls: 1, spent: 2.5 };
-export const FOAM_FILLING: FoamFilling = { fillTime: 0.4, forward: [1.05, 1.3], up: [0.02, 0.1], thrownUp: [0.12, 0.4], thrown: 0.7, gusts: 0.7, amount: 0.75, lumps: 0.8, runsOff: 2, fingers: 1, least: 0.035, leastFar: 0.0039, skin: 2.2, open: [0.03, 0.09], breaks: 0.2, largest: 0.7, most: 0.24 };
+export const FOAM_FILLING: FoamFilling = { fillTime: 0.25, forward: [1.05, 1.3], up: [0.02, 0.1], thrownUp: [0.12, 0.4], thrown: 0.7, gusts: 0.7, amount: 0.7, lumps: 0.8, runsOff: 2, fingers: 1, least: 0.035, leastFar: 0.0039, skin: 2.2, open: [0.03, 0.09], hides: [0.12, 0.3], breaks: 0.2, largest: 0.7, most: 0.24 };
 
 /** The part of a front that is looked at for births, in lengths of the mass from the crest, and the share of its area the law's lens fills. */
 const FROM = -0.18;
@@ -149,7 +151,7 @@ uniform vec2 wind;
 uniform vec4 eye;
 uniform float lift, slope_, waterTime, pullTime, layered, bottom, top, eddy, eddySize, eddyLife, eddyUp, gather, heads, lumpSize, lumpLife, rolls, spent;
 uniform float fillTime, thrown, gusts, amount, lumps, runsOff, fingers, least, leastFar, skin, breaks, largest, most;
-uniform vec2 forward, up_, thrownUp, open;
+uniform vec2 forward, up_, thrownUp, open, hides;
 /** What stands in the foam: two ends and a thickness each, m (0: nobody). */
 uniform vec4 foamBody[ 4 ];
 ${foamPiecePars}
@@ -221,6 +223,9 @@ float foamGrain( float far, float empty ) {
   return max( least, leastFar * far * mix( 1.0, 1.5, smoothstep( 12.0, 40.0, far ) ) ) * ( 1.0 + grows * mix( 1.0, 3.0, smoothstep( 6.0, 25.0, far ) ) );
 }
 
+/** How large a piece in this place of the ring may be where it lies open, over the smallest: the same all its life, so that one born small stays as it is. */
+float foamShows( uint name ) { return mix( 1.1, skin, foamDice4( name, 5u, 9u ).x ); }
+
 /** An empty place looks at one spot of the fronts, and maybe a piece is born there. */
 void fill( ivec2 slot ) {
   nextPlace = vec4( 0.0, 0.0, 0.0, - 1.0 );
@@ -260,8 +265,8 @@ void fill( ivec2 slot ) {
   // At the crest on top; lower down inside the pile, so that nothing pops up.
   float lies = b.z < 1.0 - smoothstep( 0.15, 0.45, r ) ? mix( 0.6, 1.0, b.w ) : 0.6 * b.w;
   // What shows is small; the few large ones that hold most of a thick mass lie under it.
-  float deep = smoothstep( open.x, open.y, have * ( 1.0 - lies ) );
-  float large = min( 0.9, mix( skin * small, max( min( largest * mass.z, most ), 1.3 * skin * small ), deep ) );
+  float deep = smoothstep( hides.x, hides.y, have * ( 1.0 - lies ) );
+  float large = min( 0.9, mix( foamShows( name ) * small, max( min( largest * mass.z, most ), 1.3 * skin * small ), deep ) );
   small = min( small * mix( 1.0, skin, deep ), 0.75 * large );
   float p = 1.0 / ( small * small ), q = 1.0 / ( large * large );
   // The foam a piece stands for, on average, when every doubling of the size covers the same area.
@@ -407,10 +412,12 @@ void main() {
   float size = fract( move.w );
   if ( kind < 1.5 ) {
     float small = foamGrain( distance( eye.xyz, place.xyz ), texelFetch( foamFree, ivec2( 0 ), 0 ).x );
-    float shows = small * mix( 1.0, skin, foamDice4( uint( slot.y * ${FOAM_LIVE_WIDTH} + slot.x ), 5u, 9u ).x );
+    float shows = small * foamShows( uint( slot.y * ${FOAM_LIVE_WIDTH} + slot.x ) );
     float less = max( 0.0, size - shows ) * ( 1.0 - smoothstep( open.x, open.y, have - under ) ) * ( 1.0 - exp( - step_ / breaks ) );
     // In whole parts of 7919, so that its own chance (\`foamChance\`), and with it its picture, stays what it is.
     size -= floor( less * 7919.0 + 0.5 ) / 7919.0;
+    // A small one lives shorter (\`foamLife\`): it has used up the same share of its life as before.
+    nextPlace.w *= sqrt( size / max( 1e-3, fract( move.w ) ) );
   }
   nextMove = vec4( v, kind + size );
 }
@@ -461,7 +468,7 @@ export class FoamMotion {
     const uniforms: Record<string, IUniform> = {
       ...this.state.uniforms, ...this.pile.uniforms, ...this.pile.waterUniforms, waterBed: sea.waterBed ?? { value: null }, ...this.pile.inner, foamFront: front.foamFront, foamFrontRows: front.foamFrontRows,
       foamFree: { value: this.freeSum.texture }, foamPicks: { value: this.picks }, step_: { value: FOAM_STEP }, tick: { value: 0 }, time: { value: 0 }, wind: { value: this.wind }, eye: { value: this.eye }, foamBody: { value: this.body },
-      forward: { value: new Vector2() }, up_: { value: new Vector2() }, thrownUp: { value: new Vector2() }, open: { value: new Vector2() },
+      forward: { value: new Vector2() }, up_: { value: new Vector2() }, thrownUp: { value: new Vector2() }, open: { value: new Vector2() }, hides: { value: new Vector2() },
     };
     for (const name of ['slope_', ...Object.keys(this.forces).filter((key) => key !== 'slope'), 'fillTime', 'thrown', 'gusts', 'amount', 'lumps', 'runsOff', 'fingers', 'least', 'leastFar', 'skin', 'breaks', 'largest', 'most']) uniforms[name] = { value: 0 };
     this.pass = new FoamPass(uniforms, MOTION_FRAGMENT);
