@@ -162,7 +162,8 @@ export class PaddleMoves {
     this.body.share = 0;
   }
 
-  update(stroke: Readonly<PaddleStroke>, clock: number): PaddleBody {
+  /** `left`: how far the arms are left to the stroke, 0 to 1 (less with the hands on the rails in white water). */
+  update(stroke: Readonly<PaddleStroke>, clock: number, left = 1): PaddleBody {
     const { body, phase } = this;
     const dt = clock - this.clock;
     const fresh = !(dt >= 0 && dt < 0.25);
@@ -182,7 +183,7 @@ export class PaddleMoves {
         const off = wrap(stroke[side] - phase[side]);
         phase[side] += Math.abs(off) > 0.15 ? off : off * (1 - Math.exp(-dt / PADDLE.after));
       }
-      const share = fresh ? this.shares[side].seed(strokes ? 1 : 0, clock) : this.shares[side].follow(strokes ? 1 : 0, clock);
+      const share = left * (fresh ? this.shares[side].seed(strokes ? 1 : 0, clock) : this.shares[side].follow(strokes ? 1 : 0, clock));
       const moment = strokeMoment(phase[side], stroke.pull);
       body.share = Math.max(body.share, share);
       // One arm's half of what both do together, half a stroke apart.
