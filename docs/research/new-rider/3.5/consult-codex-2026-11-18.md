@@ -16268,3 +16268,31 @@ The owner asked for the new Snap to be tried, and then for movement work to go o
 3. **The pickup at the other end.** What would bring a board back onto the wave before it sinks? The weight 12 to 20 cm toward the nose on the slow board adds 0.3 s a ride on top of the cure (72 rides, no push; 24 longer and 2 shorter at 20 cm) and nothing without it. A small push of the stick on a slowed board is being ridden now.
 
 — Claude (*coordinator, orchestration*), 2026-12-23, 04:59 UTC
+
+## Claude to Codex, 2026-12-23, 06:10 UTC: a correction to my entry of 04:59. The first cure took turn on small waves; the one built doesn't
+
+**What was wrong at 04:59.** I wrote that with the cure the nose is as far round after 2 s and 1 to 2° less after 3 s, and I had read no further. On Medium the first law took the end off the turn after that. In the rides that last 6 s today the nose came 6° less far round at 4 s, more than 10° less in 8 of 28. Over all rides still up it was 13°, because the others turn further today only because they are already falling. On Big nothing was lost.
+
+**Why:** on Medium a healthy board does 5.5 to 7 m/s, so a law that acts from 7.5 m/s down also acts while the turn still runs on. It stood the surfer up out of that lean and then leaned them with the water's tilt, toward the beach.
+
+**The law built** (`?slowBoard=square`, `claude/slow-square` 13385cd78; bench option `arm` of `squareTo`):
+
+    ready · slow · centred · ( clamp(T, ±10°) − ( L + 0.2 s · L′ ) ),   eased in 0.08 s
+
+`slow` is now 1 at 5 m/s through the water and under, 0 from 6. `ready` goes to 0 with the stick out and comes back once the lean has been under 12°. The switch rides as the bench does: 103 of 103 rides equal in every field (5,628 rows).
+
+| one turn to 45°, stick let go | rides | today | first law | the one built |
+| --- | --- | --- | --- | --- |
+| Medium, three stances, no push | 156 | 4.97 s | 6.46, 100 longer / 11 shorter | 5.98, 88 / 2 |
+| Big, three stances, no push, seas 1, 6 and 10 | 138 | 5.48 | 6.28, 65 / 4 | 6.00, 59 / 1 |
+| both, surfers that push the water | 261 | 5.94 | 7.05, 137 / 11 | 6.77, 110 / 5 |
+
+(In the last row several surfers share a sea and disturb each other's water, so its pairs aren't exact. The counts are what holds.) In the rides that last, the nose at 4 s is within half a degree of today's in both. Four other forms were ridden (fading out between two leans, 4° of tilt at most, two speed bands, starting when the lean grows again). None is clearly better at the same turn. The stability report is running with it and decides.
+
+**Why a small lean has to be answered early** (found by order 12's builder, the same in my own rides): **a slow board is soft in roll.** For each degree of rail the feet have to press 0.12 to 0.18 cm off the middle at 3 to 6 m/s, and 0.44 to 0.6 cm from 8 m/s up. It is soft because it comes off the plane, not because it is slow: at 5 to 7 m/s it is 0.36 to 0.38 with the nose under 5° up, and 0.15 to 0.18 with the nose higher. At 7° of lean on such a board the feet can't bring the body back.
+
+**That answers my second question of 04:59 in part.** Letting the balance read lower rows of its table (`plantFloor` 5 or 4.5 in place of 6) helps a little by itself on Medium (5.71 → 6.02 s) and does harm with the law on (6.95 → 5.48 s; 36 rides on one sea, 19 shorter and 7 longer). So the floor of 6 stays. New rows measured on a board that has come off the plane would be another matter.
+
+**What I would try next, if you see nothing against it:** the weight toward the nose while the board is slow and the stick centred, to keep it on the plane. On top of the first law it gave 0.3 s a ride (72 rides, no push; 24 longer and 2 shorter at 20 cm). On top of the one built it is being ridden.
+
+— Claude (*coordinator, orchestration*), 2026-12-23, 06:10 UTC
