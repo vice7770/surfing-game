@@ -1,6 +1,6 @@
 {
  "title": "The movement library: how real surfers move",
- "version": "1.0, all movements",
+ "version": "1.1, corrected by the second measurements",
  "written": "2026-12-23",
  "conventions": {
   "time": "Seconds from the start of each movement, on the main example's own clock. The clip's own times are given beside them.",
@@ -812,64 +812,86 @@
     {
      "id": "hands-off",
      "name": "Hands leave, trunk comes up",
-     "start": 0.45,
-     "end": 0.6,
-     "timeError": 0.1,
-     "at": "35@68.45-68.60",
+     "start": 0.5,
+     "end": 0.63,
+     "timeError": 0.05,
+     "at": "35@68.50-68.63",
      "tracks": {
       "legFront": {
-       "what": "stays deeply bent while the trunk rises, then opens",
+       "what": "foot seen flat on the board at 68.54, about when the front hand leaves",
        "numbers": [],
-       "basis": "seen",
+       "basis": "measured",
        "sure": "medium",
        "source": [
         {
          "clip": 35,
-         "at": "68.45-68.6"
+         "at": "68.54-68.59"
         }
        ]
       },
       "legRear": {
-       "what": "stays deeply bent while the trunk rises, then opens",
+       "what": "stays bent; this foot is clearly on the board only at 68.93 to 68.98, foam before that",
        "numbers": [],
-       "basis": "seen",
-       "sure": "medium",
+       "basis": "measured",
+       "sure": "low",
        "source": [
         {
          "clip": 35,
-         "at": "68.45-68.6"
+         "at": "68.45-68.98"
         }
        ]
       },
       "hips": {
-       "what": "rise late, after the trunk has started",
-       "numbers": [],
-       "basis": "seen",
+       "what": "a middle height; they hardly change",
+       "numbers": [
+        {
+         "quantity": "waist over the deck, head widths",
+         "low": 3.6,
+         "high": 4.2,
+         "unit": "x",
+         "error": 0.6
+        }
+       ],
+       "basis": "measured",
        "sure": "medium",
        "source": [
         {
          "clip": 35,
-         "at": "68.45-68.6"
+         "at": "68.39-69.09"
         }
        ]
       },
       "trunk": {
-       "what": "swings up from level through half way to upright",
+       "what": "rises from level; it has started before the hands leave",
        "numbers": [
         {
-         "quantity": "trunk from upright half way through",
-         "low": 45,
-         "high": 45,
+         "quantity": "at 68.28",
+         "low": 90,
+         "high": 90,
          "unit": "deg",
-         "error": null
+         "error": 10
+        },
+        {
+         "quantity": "at 68.49",
+         "low": 70,
+         "high": 70,
+         "unit": "deg",
+         "error": 10
+        },
+        {
+         "quantity": "at 68.59",
+         "low": 55,
+         "high": 55,
+         "unit": "deg",
+         "error": 10
         }
        ],
-       "basis": "seen",
+       "basis": "measured",
        "sure": "medium",
        "source": [
         {
          "clip": 35,
-         "at": "68.45-68.6"
+         "at": "68.275-68.592"
         }
        ]
       },
@@ -918,14 +940,14 @@
        ]
       },
       "armRear": {
-       "what": "leaves the board; low and out",
+       "what": "leaves within 0.05 s of the front hand; elbow high and bent",
        "numbers": [],
-       "basis": "seen",
-       "sure": "medium",
+       "basis": "measured",
+       "sure": "low",
        "source": [
         {
          "clip": 35,
-         "at": "68.6"
+         "at": "68.61-68.64"
         }
        ]
       },
@@ -957,20 +979,20 @@
     {
      "id": "first-second",
      "name": "The first second on the feet",
-     "start": 0.6,
+     "start": 0.63,
      "end": 1.2,
      "timeError": 0.1,
-     "at": "35@68.6-69.2",
+     "at": "35@68.63-69.2",
      "tracks": {
       "legFront": {
-       "what": "clip 35: straightens to tall. Clips 31 and 43: stays deep first and rises later",
+       "what": "stays bent for the first half second in clip 35, deep in clips 31 and 43, and straightens later",
        "numbers": [],
        "basis": "seen",
        "sure": "medium",
        "source": [
         {
          "clip": 35,
-         "at": "68.65-69.2"
+         "at": "68.64-69.09"
         },
         {
          "clip": 31,
@@ -999,8 +1021,15 @@
        ]
       },
       "hips": {
-       "what": "clip 31: low for about 0.4 s, then up to nearly tall",
+       "what": "clip 35: the same height for half a second after the hands leave. Clip 31: low for about 0.4 s, then up to nearly tall",
        "numbers": [
+        {
+         "quantity": "waist over the deck, clip 35, head widths",
+         "low": 3.8,
+         "high": 4.2,
+         "unit": "x",
+         "error": 0.4
+        },
         {
          "quantity": "hip height at the top",
          "low": 70,
@@ -1009,9 +1038,13 @@
          "error": 15
         }
        ],
-       "basis": "seen",
+       "basis": "measured",
        "sure": "medium",
        "source": [
+        {
+         "clip": 35,
+         "at": "68.59-69.09"
+        },
         {
          "clip": 31,
          "at": "3.0-4.0"
@@ -1202,16 +1235,16 @@
     },
     {
      "part": "front foot",
-     "start": 0.25,
-     "end": 0.35,
-     "error": 0.1,
-     "what": "swings through and lands",
+     "start": 0.17,
+     "end": 0.54,
+     "error": 0.05,
+     "what": "swings through under the body, seen flat at the end time; foam hides the landing itself",
      "basis": "seen",
      "sure": "medium",
      "source": [
       {
        "clip": 35,
-       "at": "68.25-68.35"
+       "at": "68.17-68.54"
       },
       {
        "clip": 45,
@@ -1244,16 +1277,16 @@
     },
     {
      "part": "both hands leave",
-     "start": 0.45,
-     "end": 0.5,
-     "error": 0.1,
-     "what": "0.15 to 0.2 s after the feet are down",
+     "start": 0.5,
+     "end": 0.63,
+     "error": 0.05,
+     "what": "when the front foot is down, front hand first by up to 0.05 s",
      "basis": "seen",
      "sure": "high",
      "source": [
       {
        "clip": 35,
-       "at": "68.45-68.50"
+       "at": "68.49-68.64"
       },
       {
        "clip": 30,
@@ -1271,16 +1304,16 @@
     },
     {
      "part": "trunk upright",
-     "start": 0.45,
-     "end": 0.6,
-     "error": 0.1,
-     "what": "last of the big parts",
+     "start": 0.3,
+     "end": null,
+     "error": 0.05,
+     "what": "starts up before the hands leave, ends last of the big parts",
      "basis": "seen",
      "sure": "high",
      "source": [
       {
        "clip": 35,
-       "at": "68.45-68.60"
+       "at": "68.28-68.60"
       },
       {
        "clip": 30,
@@ -1360,6 +1393,22 @@
      ]
     },
     {
+     "what": "chest starts up to front foot down, on the mat, clip 45",
+     "low": 1.05,
+     "high": 1.05,
+     "unit": "s",
+     "error": 0.04,
+     "clock": "real time",
+     "basis": "measured",
+     "sure": "medium",
+     "source": [
+      {
+       "clip": 45,
+       "at": "15.60-16.65"
+      }
+     ]
+    },
+    {
      "what": "prone to folded crouch, clip 41",
      "low": 0.7,
      "high": 0.7,
@@ -1392,24 +1441,25 @@
      ]
     }
    ],
-   "endsWith": "Into a low crouch with the hands low (clips 31, 43) or straight up to tall (clip 35). Nobody stops at the pose where the hands leave: the trunk is still moving.",
+   "endsWith": "Into a low crouch with the hands low (clips 31, 43) or a middle one that stays the same height for half a second (clip 35). Nobody stops at the pose where the hands leave: the trunk is still moving.",
    "flowsInto": [
     "trim",
     "turn-to-wave"
    ],
    "differences": [
-    "Clip 35 goes straight to tall in 0.6 s. Clips 31 and 43 stay in a low crouch down the steep part first.",
+    "Clip 35 stands at a middle height at 0.6 s and stays there for half a second. Clips 31 and 43 stay in a low crouch down the steep part first.",
     "Clip 30 keeps the hands down for about 0.8 to 1.0 s of clip time, clip 35 for about 0.5 s.",
     "The mat clip (45) is a demonstration in pieces, not one continuous movement."
    ],
    "disagreements": [
     "First foot, clip 29: an early figure of 0.69 was a hand, not a foot, and is withdrawn. The feet land one after the other at about 1.2-1.3 and 1.4.",
-    "Clip 43's read lets the hand go at 1.75, clip 35's at about 0.45-0.5 s after the start. Both keep the order.",
+    "Clip 43's read lets the hand go at 1.75. In clip 35 the first read says 0.45 to 0.5 s after the start; the second, picture by picture, says 0.5 to 0.6 s.",
+    "The first read has clip 35 straighten to tall by 69.2. The second has the hips at the same height until at least 69.09.",
     "Hands or feet last? Clips 30, 35, 43 and 45 keep the hands down after the feet land. In clip 28 the hands are clear at 2.73 and the first planted leg shows at about 3.0; the feet are hidden before that, so the two may still agree."
    ],
    "notKnown": [
-    "when the rear foot lands after the front foot",
-    "any joint angle of knee, hip or elbow",
+    "when the rear foot lands: at most 0.4 s after the front one in clip 35, hidden in foam",
+    "any joint angle of knee or hip. The elbow is measured on the mat only: from 75 degrees at 15.61 to straight at 16.54 (clip 45)",
     "how the shoulders turn from square to sideways"
    ]
   },
@@ -1419,7 +1469,7 @@
    "name": "Trimming and holding a stance",
    "gameControl": "Normal: nothing held. Crouch: L2 held. Compress: R2 held",
    "coverage": "thin on small corrections, good on arms and rhythm",
-   "summary": "Two things are true. A surfer can keep the body still for 0.6 to 1.7 s at a time. But a still body still has working arms, and between still spells it sinks and rises about once a second without any turn. Nobody stands like a post with both arms alike.",
+   "summary": "Two things are true. A surfer can keep the body still for 0.6 to 1.7 s at a time. What looks still in clip 7 is one slow settling: every part drifts one way for over 1.5 s, the hands most, with no wobble. Between still spells a surfer sinks and rises about once a second without any turn. Nobody stands like a post with both arms alike.",
    "mainExample": {
     "clip": 16,
     "clock": "24 pictures a second, normal speed assumed",
@@ -1432,7 +1482,7 @@
      "start": null,
      "end": null,
      "timeError": null,
-     "at": "17@4.50-5.17;13@7.0-8.7;11@0.20-1.40;7@10.20-11.40",
+     "at": "17@4.50-5.17;13@7.0-8.7;11@0.20-1.40",
      "tracks": {
       "legFront": {
        "what": "slightly bent, never locked except in one long unloaded trim",
@@ -2169,14 +2219,14 @@
        ]
       },
       "trunk": {
-       "what": "folded onto the thighs in clip 43; almost upright over deep legs in clip 9: both are real",
+       "what": "folded onto the thighs in clip 43; almost upright over deep legs in clip 9 as far as its view shows",
        "numbers": [
         {
-         "quantity": "clip 9 at the bottom",
-         "low": 0,
-         "high": 10,
+         "quantity": "clip 9 at the bottom, sideways to the fold",
+         "low": -10,
+         "high": 11,
          "unit": "deg",
-         "error": null
+         "error": 6
         },
         {
          "quantity": "clip 40, lowest it can be",
@@ -2195,7 +2245,7 @@
         },
         {
          "clip": 9,
-         "at": "14.70"
+         "at": "14.70-14.90"
         }
        ]
       },
@@ -2273,7 +2323,7 @@
       }
      },
      "suggestedSeconds": null,
-     "note": "The trunk still moves inside the hold: in clip 9 it comes from about 35 to under 10 degrees in 0.6 s while the legs stay down."
+     "note": "The trunk still moves inside the hold: in clip 9 its lean toward the tail goes from 20 or 28 degrees to about 5 between 14.4 and 14.9, while the hips sink to their lowest. The clip looks along the fold, so the fold itself is not seen."
     }
    ],
    "order": [
@@ -2307,7 +2357,22 @@
       },
       {
        "clip": 7,
-       "at": "5.29-12.95"
+       "at": "5.29-9.80"
+      }
+     ]
+    },
+    {
+     "part": "settling, clip 7",
+     "start": null,
+     "end": null,
+     "error": null,
+     "what": "hands and shoulders move first, then head, hips, knees, all within 0.17 s; hips stop after 1 s, hands and head go on",
+     "basis": "measured",
+     "sure": "medium",
+     "source": [
+      {
+       "clip": 7,
+       "at": "10.02-11.60"
       }
      ]
     },
@@ -2450,18 +2515,82 @@
      ]
     },
     {
-     "what": "one arm swings about 120 degrees with the legs unchanged, clip 7",
-     "low": 0.36,
-     "high": 0.36,
+     "what": "one slow settling, clip 7, still going at the end",
+     "low": 1.58,
+     "high": 1.58,
      "unit": "s",
-     "error": null,
+     "error": 0.04,
      "clock": "normal speed assumed",
-     "basis": "seen",
+     "basis": "measured",
      "sure": "medium",
      "source": [
       {
        "clip": 7,
-       "at": "10.04-10.40"
+       "at": "10.02-11.60"
+      }
+     ]
+    },
+    {
+     "what": "rear hand comes down in it, share of body height",
+     "low": 38,
+     "high": 38,
+     "unit": "%",
+     "error": 1,
+     "clock": "-",
+     "basis": "measured",
+     "sure": "medium",
+     "source": [
+      {
+       "clip": 7,
+       "at": "10.02-11.60"
+      }
+     ]
+    },
+    {
+     "what": "front hand comes down in it, share of body height",
+     "low": 24,
+     "high": 24,
+     "unit": "%",
+     "error": 1,
+     "clock": "-",
+     "basis": "measured",
+     "sure": "medium",
+     "source": [
+      {
+       "clip": 7,
+       "at": "10.02-11.60"
+      }
+     ]
+    },
+    {
+     "what": "hips sink in it, share of body height",
+     "low": 8,
+     "high": 8,
+     "unit": "%",
+     "error": 2,
+     "clock": "-",
+     "basis": "measured",
+     "sure": "medium",
+     "source": [
+      {
+       "clip": 7,
+       "at": "10.02-11.60"
+      }
+     ]
+    },
+    {
+     "what": "biggest turning back of any part in it, less than (share of body height)",
+     "low": null,
+     "high": 1.3,
+     "unit": "%",
+     "error": null,
+     "clock": "-",
+     "basis": "measured",
+     "sure": "medium",
+     "source": [
+      {
+       "clip": 7,
+       "at": "10.02-11.60"
       }
      ]
     }
@@ -2481,7 +2610,7 @@
     "Fold cycle half: 0.55-0.60 s in clips 8 and 9 against 0.36 s in clip 11. Not averaged."
    ],
    "notKnown": [
-    "the size and rate of small corrections: no read measured them",
+    "small corrections: in clip 7 none is bigger than the reading error of 8 pixels, about 1 % of body height",
     "knee and ankle movement in a still spell",
     "breathing: nobody looked"
    ]
@@ -2491,163 +2620,179 @@
    "number": 3,
    "name": "Going down and coming up",
    "gameControl": "press or let go of L2 or R2",
-   "coverage": "good",
-   "summary": "Down takes 0.2 to 0.4 s and up takes 0.2 to 0.3 s. Legs and trunk need not move together. Coming up out of a hold, the head is last and the arms open wide as the body arrives, then drop.",
+   "coverage": "good: measured picture by picture by two readers (see TIMING.md)",
+   "summary": "Hips, head and front hand start down together. The trunk starts at nearly the same moment but folds more slowly, and is still folding 0.2 to 0.3 s after the hips have stopped. Coming up, everything starts within 0.1 s. The rear arm is the late one: it swings out behind only when the body is already down.",
    "mainExample": {
-    "clip": 9,
+    "clip": 43,
     "clock": "30 pictures a second, normal speed assumed",
-    "zero": "start of the sink, 13.77"
+    "zero": "the hips start down, 3.61"
    },
    "phases": [
     {
      "id": "down",
      "name": "Down",
      "start": 0.0,
-     "end": 0.33,
-     "timeError": 0.03,
-     "at": "9@13.77-14.10",
+     "end": 0.42,
+     "timeError": 0.04,
+     "at": "43@3.61-4.03",
      "tracks": {
       "legFront": {
-       "what": "knee comes forward and bends",
+       "what": "bends with the hips",
        "numbers": [],
-       "basis": "seen",
+       "basis": "measured",
        "sure": "medium",
        "source": [
         {
-         "clip": 9,
-         "at": "13.77-14.10"
+         "clip": 43,
+         "at": "3.62-4.02"
+        },
+        {
+         "clip": 42,
+         "at": "13.90-14.45"
         }
        ]
       },
       "legRear": {
-       "what": "bends; in clip 34 the front knee starts first, then the rear",
+       "what": "bends with the hips; often hidden",
        "numbers": [],
        "basis": "seen",
        "sure": "low",
        "source": [
         {
-         "clip": 9,
-         "at": "13.77-14.10"
-        },
-        {
-         "clip": 34,
-         "at": "1046.0-1046.5"
+         "clip": 43,
+         "at": "3.73-4.13"
         }
        ]
       },
       "hips": {
-       "what": "drop and go back over the rear foot",
-       "numbers": [],
-       "basis": "seen",
+       "what": "drop; first with the front hand",
+       "numbers": [
+        {
+         "quantity": "share of body height, second down of clip 43",
+         "low": 37,
+         "high": 39,
+         "unit": "%",
+         "error": 3
+        }
+       ],
+       "basis": "measured",
        "sure": "high",
        "source": [
         {
-         "clip": 9,
-         "at": "13.77-14.10"
-        },
-        {
-         "clip": 7,
-         "at": "11.50-12.40"
+         "clip": 43,
+         "at": "3.61-4.03"
         },
         {
          "clip": 43,
-         "at": "3.9-4.4"
+         "at": "4.78-5.15"
+        },
+        {
+         "clip": 42,
+         "at": "13.90-14.45"
         }
        ]
       },
       "trunk": {
-       "what": "clip 9: does not fold further. Clips 7, 42, 43: folds with the legs. Clip 8: only the trunk goes",
+       "what": "starts at almost the same moment, but slowly; most of the fold comes later. In clip 42 it starts 0.13 s after the hips",
        "numbers": [
         {
-         "quantity": "clip 9, unchanged",
-         "low": 30,
-         "high": 35,
-         "unit": "deg",
-         "error": null
+         "quantity": "start after the hips, three downs, two readers",
+         "low": -0.01,
+         "high": 0.14,
+         "unit": "s",
+         "error": 0.03
         }
        ],
-       "basis": "seen",
-       "sure": "medium",
+       "basis": "measured",
+       "sure": "high",
        "source": [
         {
-         "clip": 9,
-         "at": "13.90-14.10"
-        },
-        {
-         "clip": 7,
-         "at": "11.70"
-        },
-        {
          "clip": 43,
-         "at": "3.9-4.4"
+         "at": "3.66"
         },
         {
-         "clip": 8,
-         "at": "14.30-14.70"
+         "clip": 42,
+         "at": "14.05"
         }
        ]
       },
       "shoulders": {
-       "what": "go forward while the hips go back",
+       "what": "go down with the head",
        "numbers": [],
-       "basis": "seen",
-       "sure": "high",
+       "basis": "measured",
+       "sure": "medium",
        "source": [
         {
          "clip": 43,
-         "at": "3.9-4.4"
+         "at": "3.72-4.32"
         },
         {
-         "clip": 7,
-         "at": "11.70-12.95"
+         "clip": 42,
+         "at": "13.90-14.45"
         }
        ]
       },
       "head": {
-       "what": "stays level and up; it does not dip with the chest",
-       "numbers": [],
-       "basis": "seen",
+       "what": "faces along the wave without turning, but its height drops as much as the hips'",
+       "numbers": [
+        {
+         "quantity": "drop over drop of the hips, clip 43, second down",
+         "low": 0.9,
+         "high": 0.94,
+         "unit": "x",
+         "error": 0.1
+        }
+       ],
+       "basis": "measured",
        "sure": "medium",
        "source": [
         {
          "clip": 43,
-         "at": "3.9-4.4"
+         "at": "3.60-4.05"
         },
         {
-         "clip": 34,
-         "at": "345.5-346.0"
+         "clip": 43,
+         "at": "4.78-5.13"
         }
        ]
       },
       "armFront": {
-       "what": "comes down and forward",
-       "numbers": [],
-       "basis": "seen",
+       "what": "starts with the hips and goes all the way down to the board or the knee",
+       "numbers": [
+        {
+         "quantity": "start after the hips",
+         "low": -0.06,
+         "high": 0.02,
+         "unit": "s",
+         "error": 0.03
+        }
+       ],
+       "basis": "measured",
        "sure": "high",
        "source": [
         {
-         "clip": 9,
-         "at": "13.77-14.10"
+         "clip": 43,
+         "at": "3.60-4.08"
         },
         {
-         "clip": 7,
-         "at": "11.70"
+         "clip": 43,
+         "at": "4.77-5.25"
+        },
+        {
+         "clip": 42,
+         "at": "13.90-14.28"
         }
        ]
       },
       "armRear": {
-       "what": "comes down from shoulder to waist height, or swings out behind in the deepest crouch",
+       "what": "hidden in front of the body in the first down of clip 43",
        "numbers": [],
        "basis": "seen",
-       "sure": "medium",
+       "sure": "low",
        "source": [
         {
-         "clip": 9,
-         "at": "13.77-14.10"
-        },
-        {
          "clip": 43,
-         "at": "4.8-5.4"
+         "at": "3.63-4.40"
         }
        ]
       },
@@ -2657,6 +2802,10 @@
        "basis": "seen",
        "sure": "medium",
        "source": [
+        {
+         "clip": 43,
+         "at": "3.4-5.33"
+        },
         {
          "clip": 9,
          "at": "13.77-15.23"
@@ -2665,126 +2814,148 @@
       }
      },
      "suggestedSeconds": {
-      "low": 0.2,
-      "high": 0.4,
+      "low": 0.35,
+      "high": 0.5,
       "basis": "inference",
-      "why": "0.2 s at the top of a pump (clip 43) to 0.4 s (clips 31, 42, 43)"
+      "why": "hips from first to last movement: 0.37 to 0.47 s in clip 43 and about 0.55 s in clip 42"
      },
      "note": null
     },
     {
      "id": "bottom",
-     "name": "At the bottom",
-     "start": 0.33,
-     "end": 1.2,
-     "timeError": 0.03,
-     "at": "9@14.10-14.97",
+     "name": "Hips down, trunk still folding",
+     "start": 0.42,
+     "end": 0.74,
+     "timeError": 0.04,
+     "at": "43@4.03-4.35",
      "tracks": {
       "legFront": {
-       "what": "deep and held",
+       "what": "deep",
        "numbers": [],
-       "basis": "seen",
-       "sure": "medium",
-       "source": [
-        {
-         "clip": 9,
-         "at": "14.10-14.97"
-        }
-       ]
-      },
-      "legRear": {
-       "what": "deep and held",
-       "numbers": [],
-       "basis": "seen",
-       "sure": "medium",
-       "source": [
-        {
-         "clip": 9,
-         "at": "14.10-14.97"
-        }
-       ]
-      },
-      "hips": {
-       "what": "lowest; held",
-       "numbers": [
-        {
-         "quantity": "hips over the deck, head-lengths",
-         "low": 1.77,
-         "high": 1.84,
-         "unit": "heads",
-         "error": null
-        }
-       ],
        "basis": "measured",
        "sure": "medium",
        "source": [
         {
-         "clip": 9,
-         "at": "14.10-14.97"
+         "clip": 43,
+         "at": "4.02-4.35"
         }
        ]
       },
-      "trunk": {
-       "what": "comes upright while the legs stay down",
-       "numbers": [
-        {
-         "quantity": "from",
-         "low": 35,
-         "high": 35,
-         "unit": "deg",
-         "error": null
-        },
-        {
-         "quantity": "to",
-         "low": 0,
-         "high": 10,
-         "unit": "deg",
-         "error": null
-        }
-       ],
-       "basis": "seen",
-       "sure": "medium",
-       "source": [
-        {
-         "clip": 9,
-         "at": "14.10-14.70"
-        }
-       ]
-      },
-      "shoulders": null,
-      "head": {
-       "what": "up",
+      "legRear": {
+       "what": "deep",
        "numbers": [],
        "basis": "seen",
        "sure": "low",
        "source": [
         {
-         "clip": 9,
-         "at": "14.10-14.97"
+         "clip": 43,
+         "at": "4.13-4.33"
+        }
+       ]
+      },
+      "hips": {
+       "what": "lowest, then creep up a little",
+       "numbers": [],
+       "basis": "measured",
+       "sure": "medium",
+       "source": [
+        {
+         "clip": 43,
+         "at": "4.03-4.35"
+        }
+       ]
+      },
+      "trunk": {
+       "what": "does most of its fold here",
+       "numbers": [
+        {
+         "quantity": "fold in the whole down, first down of clip 43",
+         "low": 70,
+         "high": 71,
+         "unit": "deg",
+         "error": 7
+        },
+        {
+         "quantity": "fold still going after the hips stop",
+         "low": 0.2,
+         "high": 0.3,
+         "unit": "s",
+         "error": 0.05
+        }
+       ],
+       "basis": "measured",
+       "sure": "high",
+       "source": [
+        {
+         "clip": 43,
+         "at": "4.03-4.35"
+        }
+       ]
+      },
+      "shoulders": {
+       "what": "sink on with the trunk",
+       "numbers": [],
+       "basis": "measured",
+       "sure": "medium",
+       "source": [
+        {
+         "clip": 43,
+         "at": "4.03-4.35"
+        }
+       ]
+      },
+      "head": {
+       "what": "the two readers differ: it sinks on with the fold, or stays level",
+       "numbers": [],
+       "basis": "measured",
+       "sure": "low",
+       "source": [
+        {
+         "clip": 43,
+         "at": "4.03-4.35"
         }
        ]
       },
       "armFront": {
-       "what": "low and forward, then out at waist height",
+       "what": "low, near the board",
        "numbers": [],
-       "basis": "seen",
-       "sure": "medium",
+       "basis": "measured",
+       "sure": "high",
        "source": [
         {
-         "clip": 9,
-         "at": "14.30-14.70"
+         "clip": 43,
+         "at": "4.08-4.30"
         }
        ]
       },
       "armRear": {
-       "what": "low and forward with the other, then out at waist height",
-       "numbers": [],
-       "basis": "seen",
-       "sure": "medium",
+       "what": "shoots out behind when the body is down",
+       "numbers": [
+        {
+         "quantity": "after the hips start down, clip 43, both readers",
+         "low": 0.4,
+         "high": 0.4,
+         "unit": "s",
+         "error": 0.05
+        },
+        {
+         "quantity": "the same, clip 42",
+         "low": 0.6,
+         "high": 0.63,
+         "unit": "s",
+         "error": 0.05
+        }
+       ],
+       "basis": "measured",
+       "sure": "high",
        "source": [
         {
-         "clip": 9,
-         "at": "14.43-14.70"
+         "clip": 43,
+         "at": "5.18-5.40"
+        },
+        {
+         "clip": 42,
+         "at": "14.50-14.60"
         }
        ]
       },
@@ -2795,52 +2966,53 @@
        "sure": "medium",
        "source": [
         {
-         "clip": 9,
-         "at": "13.77-15.23"
+         "clip": 43,
+         "at": "3.4-5.33"
         }
        ]
       }
      },
-     "suggestedSeconds": null,
-     "note": "As long as the button is held. The trunk should still travel in the first 0.6 s."
+     "suggestedSeconds": {
+      "low": 0.2,
+      "high": 0.35,
+      "basis": "inference",
+      "why": "then as long as the button is held. A long hold was not measured: clip 43 is a frozen picture after 5.367"
+     },
+     "note": null
     },
     {
      "id": "up",
      "name": "Up",
-     "start": 1.2,
-     "end": 1.46,
-     "timeError": 0.03,
-     "at": "9@14.97-15.23",
+     "start": 0.74,
+     "end": 0.96,
+     "timeError": 0.04,
+     "at": "43@4.35-4.57",
      "tracks": {
       "legFront": {
-       "what": "straightens fast",
+       "what": "straightens with the hips",
        "numbers": [],
-       "basis": "seen",
-       "sure": "high",
+       "basis": "measured",
+       "sure": "medium",
        "source": [
         {
-         "clip": 9,
-         "at": "14.97-15.23"
-        },
-        {
          "clip": 43,
-         "at": "3.3-3.5"
+         "at": "4.35-4.55"
         }
        ]
       },
       "legRear": {
-       "what": "straightens; after a turn it stays bent 0.1-0.2 s longer than the rest",
+       "what": "straightens with the hips",
        "numbers": [],
-       "basis": "seen",
+       "basis": "measured",
        "sure": "medium",
        "source": [
         {
-         "clip": 9,
-         "at": "14.97-15.23"
+         "clip": 43,
+         "at": "4.33-4.57"
         },
         {
          "clip": 35,
-         "at": "70.8-71.1"
+         "at": "70.71-70.92"
         }
        ]
       },
@@ -2848,25 +3020,36 @@
        "what": "rise fast",
        "numbers": [
         {
-         "quantity": "hips over the deck at the top, head-lengths",
-         "low": 2.82,
-         "high": 2.82,
-         "unit": "heads",
-         "error": null
+         "quantity": "clip 9, first to last movement",
+         "low": 0.35,
+         "high": 0.42,
+         "unit": "s",
+         "error": 0.05
         }
        ],
        "basis": "measured",
-       "sure": "medium",
+       "sure": "high",
        "source": [
         {
+         "clip": 43,
+         "at": "4.35-4.57"
+        },
+        {
          "clip": 9,
-         "at": "14.97-15.23"
+         "at": "14.88-15.29"
         }
        ]
       },
       "trunk": {
-       "what": "clip 9: already upright. Clip 7: still folded while the legs finish, and opens later",
+       "what": "starts with the hips and reaches its middle 0.07 to 0.17 s after them. In clip 42 it leads. Out of a deep tuck (clip 7) it waits",
        "numbers": [
+        {
+         "quantity": "opens by, clip 43",
+         "low": 41,
+         "high": 42,
+         "unit": "deg",
+         "error": 7
+        },
         {
          "quantity": "clip 7, still folded with the hips up",
          "low": 50,
@@ -2875,12 +3058,16 @@
          "error": null
         }
        ],
-       "basis": "seen",
+       "basis": "measured",
        "sure": "high",
        "source": [
         {
-         "clip": 9,
-         "at": "14.97-15.23"
+         "clip": 43,
+         "at": "4.35-4.65"
+        },
+        {
+         "clip": 42,
+         "at": "13.42-13.62"
         },
         {
          "clip": 7,
@@ -2889,204 +3076,66 @@
        ]
       },
       "shoulders": {
-       "what": "rise after the hips",
+       "what": "rise with the trunk",
        "numbers": [],
-       "basis": "seen",
-       "sure": "low",
+       "basis": "measured",
+       "sure": "medium",
        "source": [
         {
-         "clip": 31,
-         "at": "3.4-3.8"
+         "clip": 43,
+         "at": "4.37-4.57"
         }
        ]
       },
       "head": {
-       "what": "last out of a hold (clips 7, 31); first when rising toward the lip (clips 44, 48)",
+       "what": "rises with the hips, within 0.1 s",
        "numbers": [],
-       "basis": "seen",
-       "sure": "medium",
+       "basis": "measured",
+       "sure": "high",
        "source": [
         {
-         "clip": 31,
-         "at": "3.4-3.8"
+         "clip": 43,
+         "at": "4.33-4.60"
         },
         {
-         "clip": 7,
-         "at": "4.25-5.29"
-        },
-        {
-         "clip": 44,
-         "at": "9.0-10.1"
-        },
-        {
-         "clip": 48,
-         "at": "7.1-9.7"
+         "clip": 9,
+         "at": "14.88-15.30"
         }
        ]
       },
       "armFront": {
-       "what": "swings out, low and wide",
-       "numbers": [],
-       "basis": "seen",
-       "sure": "high",
-       "source": [
-        {
-         "clip": 43,
-         "at": "3.3-3.5"
-        },
-        {
-         "clip": 9,
-         "at": "15.233"
-        }
-       ]
-      },
-      "armRear": {
-       "what": "swings out, low and wide",
-       "numbers": [],
-       "basis": "seen",
-       "sure": "high",
-       "source": [
-        {
-         "clip": 43,
-         "at": "3.3-3.5"
-        },
-        {
-         "clip": 9,
-         "at": "15.233"
-        }
-       ]
-      },
-      "feet": {
-       "what": "planted",
-       "numbers": [],
-       "basis": "seen",
-       "sure": "medium",
-       "source": [
-        {
-         "clip": 9,
-         "at": "13.77-15.23"
-        }
-       ]
-      }
-     },
-     "suggestedSeconds": {
-      "low": 0.2,
-      "high": 0.3,
-      "basis": "inference",
-      "why": "0.27 s in clip 9 and 0.2 to 0.3 s in clip 43"
-     },
-     "note": null
-    },
-    {
-     "id": "arrive",
-     "name": "Arriving",
-     "start": 1.46,
-     "end": null,
-     "timeError": null,
-     "at": "9@15.23-;7@5.29-5.50",
-     "tracks": {
-      "legFront": {
-       "what": "nearly straight, not locked",
-       "numbers": [],
-       "basis": "seen",
-       "sure": "medium",
-       "source": [
-        {
-         "clip": 7,
-         "at": "5.29"
-        }
-       ]
-      },
-      "legRear": {
-       "what": "nearly straight, not locked",
-       "numbers": [],
-       "basis": "seen",
-       "sure": "medium",
-       "source": [
-        {
-         "clip": 7,
-         "at": "5.29"
-        }
-       ]
-      },
-      "hips": {
-       "what": "stop under the shoulders",
-       "numbers": [],
-       "basis": "seen",
-       "sure": "low",
-       "source": [
-        {
-         "clip": 7,
-         "at": "5.29"
-        }
-       ]
-      },
-      "trunk": {
-       "what": "upright",
+       "what": "goes first by a hair, or with the hips",
        "numbers": [
         {
-         "quantity": "clip 9",
-         "low": 5,
-         "high": 5,
-         "unit": "deg",
-         "error": null
+         "quantity": "start before the hips",
+         "low": 0.03,
+         "high": 0.07,
+         "unit": "s",
+         "error": 0.04
         }
        ],
-       "basis": "seen",
+       "basis": "measured",
        "sure": "medium",
        "source": [
         {
-         "clip": 9,
-         "at": "15.233"
+         "clip": 43,
+         "at": "4.28-4.60"
         },
         {
-         "clip": 7,
-         "at": "5.29"
+         "clip": 9,
+         "at": "14.80-14.89"
         }
        ]
       },
-      "shoulders": null,
-      "head": {
-       "what": "up",
+      "armRear": {
+       "what": "elbow lifts out; the hand is hidden",
        "numbers": [],
        "basis": "seen",
        "sure": "low",
        "source": [
         {
-         "clip": 7,
-         "at": "5.29"
-        }
-       ]
-      },
-      "armFront": {
-       "what": "widest at the moment the body arrives, then drops",
-       "numbers": [],
-       "basis": "seen",
-       "sure": "medium",
-       "source": [
-        {
-         "clip": 9,
-         "at": "15.233"
-        },
-        {
-         "clip": 7,
-         "at": "5.29"
-        }
-       ]
-      },
-      "armRear": {
-       "what": "widest at the moment the body arrives, then drops",
-       "numbers": [],
-       "basis": "seen",
-       "sure": "medium",
-       "source": [
-        {
-         "clip": 9,
-         "at": "15.233"
-        },
-        {
-         "clip": 7,
-         "at": "5.29"
+         "clip": 43,
+         "at": "4.45-4.60"
         }
        ]
       },
@@ -3097,8 +3146,8 @@
        "sure": "medium",
        "source": [
         {
-         "clip": 7,
-         "at": "4.25-5.50"
+         "clip": 43,
+         "at": "3.4-5.33"
         }
        ]
       }
@@ -3107,116 +3156,271 @@
       "low": 0.2,
       "high": 0.4,
       "basis": "inference",
-      "why": "how long the arms take to drop was not read; this is a guess from the 0.4 s shortest arm hold in clip 7"
+      "why": "0.22 s for the fast part in clip 43, 0.35 to 0.42 s in clip 9"
+     },
+     "note": null
+    },
+    {
+     "id": "arrive",
+     "name": "Arriving",
+     "start": 0.96,
+     "end": 1.16,
+     "timeError": 0.04,
+     "at": "43@4.57-4.77",
+     "tracks": {
+      "legFront": {
+       "what": "long, not locked",
+       "numbers": [],
+       "basis": "seen",
+       "sure": "medium",
+       "source": [
+        {
+         "clip": 43,
+         "at": "4.57-4.77"
+        },
+        {
+         "clip": 7,
+         "at": "5.29"
+        }
+       ]
+      },
+      "legRear": {
+       "what": "long, not locked",
+       "numbers": [],
+       "basis": "seen",
+       "sure": "medium",
+       "source": [
+        {
+         "clip": 43,
+         "at": "4.57-4.77"
+        },
+        {
+         "clip": 7,
+         "at": "5.29"
+        }
+       ]
+      },
+      "hips": {
+       "what": "stay up for about 0.2 s; no bounce was seen",
+       "numbers": [],
+       "basis": "measured",
+       "sure": "medium",
+       "source": [
+        {
+         "clip": 43,
+         "at": "4.57-4.77"
+        }
+       ]
+      },
+      "trunk": {
+       "what": "still opening for a moment, then holds",
+       "numbers": [
+        {
+         "quantity": "reader one",
+         "low": 25,
+         "high": 42,
+         "unit": "deg",
+         "error": 6
+        },
+        {
+         "quantity": "reader two",
+         "low": 13,
+         "high": 19,
+         "unit": "deg",
+         "error": 5
+        }
+       ],
+       "basis": "measured",
+       "sure": "medium",
+       "source": [
+        {
+         "clip": 43,
+         "at": "4.57-4.97"
+        }
+       ]
+      },
+      "shoulders": null,
+      "head": {
+       "what": "up, along the wave",
+       "numbers": [],
+       "basis": "measured",
+       "sure": "medium",
+       "source": [
+        {
+         "clip": 43,
+         "at": "4.57-4.77"
+        }
+       ]
+      },
+      "armFront": {
+       "what": "highest as the body arrives, then starts down slowly at once",
+       "numbers": [],
+       "basis": "measured",
+       "sure": "medium",
+       "source": [
+        {
+         "clip": 43,
+         "at": "4.57-4.77"
+        },
+        {
+         "clip": 9,
+         "at": "15.233"
+        }
+       ]
+      },
+      "armRear": {
+       "what": "not seen in clip 43; widest on arrival in clips 7 and 9",
+       "numbers": [],
+       "basis": "seen",
+       "sure": "low",
+       "source": [
+        {
+         "clip": 9,
+         "at": "15.233"
+        },
+        {
+         "clip": 7,
+         "at": "5.29"
+        }
+       ]
+      },
+      "feet": {
+       "what": "planted",
+       "numbers": [],
+       "basis": "seen",
+       "sure": "medium",
+       "source": [
+        {
+         "clip": 43,
+         "at": "3.4-5.33"
+        }
+       ]
+      }
+     },
+     "suggestedSeconds": {
+      "low": 0.2,
+      "high": 0.5,
+      "basis": "inference",
+      "why": "tall lasts 0.2 s in clip 43 and up to 0.5 s in clip 34"
      },
      "note": null
     }
    ],
    "order": [
     {
-     "part": "arms (down)",
+     "part": "front hand (down)",
      "start": 0.0,
-     "end": 0.33,
-     "error": 0.03,
-     "what": "come down with the hips",
-     "basis": "seen",
-     "sure": "medium",
-     "source": [
-      {
-       "clip": 9,
-       "at": "13.77-14.10"
-      }
-     ]
-    },
-    {
-     "part": "legs (up)",
-     "start": 1.2,
-     "end": 1.46,
-     "error": 0.03,
-     "what": "first",
-     "basis": "seen",
+     "end": 0.47,
+     "error": 0.04,
+     "what": "with the hips, or 0.03 s before",
+     "basis": "measured",
      "sure": "high",
      "source": [
       {
-       "clip": 9,
-       "at": "14.97-15.23"
+       "clip": 43,
+       "at": "3.59-4.08"
       },
       {
-       "clip": 7,
-       "at": "4.25-4.70"
+       "clip": 43,
+       "at": "4.77-5.25"
       },
       {
-       "clip": 31,
-       "at": "3.4-3.8"
+       "clip": 42,
+       "at": "13.89-14.28"
       }
      ]
     },
     {
-     "part": "trunk (up)",
-     "start": null,
-     "end": null,
-     "error": null,
-     "what": "0.3 to 0.5 s after the legs out of a deep tuck (clips 7, 8); together with them in clip 14; at most 0.2 s behind in clip 13",
-     "basis": "seen",
-     "sure": "medium",
+     "part": "hips and knees (down)",
+     "start": 0.0,
+     "end": 0.42,
+     "error": 0.04,
+     "what": "first",
+     "basis": "measured",
+     "sure": "high",
      "source": [
       {
-       "clip": 7,
-       "at": "4.70-5.29"
-      },
-      {
-       "clip": 8,
-       "at": "0.00-1.00"
-      },
-      {
-       "clip": 13,
-       "at": "13.70-14.20"
-      },
-      {
-       "clip": 14,
-       "at": "15.50-15.98"
+       "clip": 43,
+       "at": "3.61-4.03"
       }
      ]
     },
     {
-     "part": "head (up)",
-     "start": null,
-     "end": null,
-     "error": null,
-     "what": "last out of a hold; first when rising toward the lip",
-     "basis": "seen",
+     "part": "head (down)",
+     "start": 0.04,
+     "end": 0.56,
+     "error": 0.13,
+     "what": "with the hips; the readers differ on when it stops",
+     "basis": "measured",
      "sure": "medium",
      "source": [
       {
-       "clip": 31,
-       "at": "3.4-3.8"
-      },
-      {
-       "clip": 7,
-       "at": "4.25-5.29"
-      },
-      {
-       "clip": 44,
-       "at": "9.0-10.1"
-      },
-      {
-       "clip": 48,
-       "at": "7.1-9.7"
+       "clip": 43,
+       "at": "3.60-4.32"
       }
      ]
     },
     {
-     "part": "arms (up)",
+     "part": "trunk (down)",
+     "start": 0.05,
+     "end": 0.72,
+     "error": 0.05,
+     "what": "starts with them, ends 0.2 to 0.3 s after them",
+     "basis": "measured",
+     "sure": "high",
+     "source": [
+      {
+       "clip": 43,
+       "at": "3.66-4.33"
+      }
+     ]
+    },
+    {
+     "part": "rear arm (down)",
      "start": null,
      "end": null,
      "error": null,
-     "what": "widest as the body arrives, not before",
-     "basis": "seen",
+     "what": "out behind 0.40 s after the hips start down (second down of clip 43); 0.6 s in clip 42",
+     "basis": "measured",
+     "sure": "high",
+     "source": [
+      {
+       "clip": 43,
+       "at": "5.18-5.40"
+      },
+      {
+       "clip": 42,
+       "at": "14.50-14.60"
+      }
+     ]
+    },
+    {
+     "part": "front hand (up)",
+     "start": 0.7,
+     "end": 0.96,
+     "error": 0.04,
+     "what": "first by up to 0.07 s",
+     "basis": "measured",
      "sure": "medium",
      "source": [
       {
-       "clip": 9,
-       "at": "14.97-15.23"
+       "clip": 43,
+       "at": "4.28-4.60"
+      }
+     ]
+    },
+    {
+     "part": "hips, head and trunk (up)",
+     "start": 0.74,
+     "end": 0.96,
+     "error": 0.04,
+     "what": "start together; the trunk is half way 0.07 to 0.17 s after the hips",
+     "basis": "measured",
+     "sure": "high",
+     "source": [
+      {
+       "clip": 43,
+       "at": "4.35-4.65"
       }
      ]
     }
@@ -3224,50 +3428,54 @@
    "orderNote": null,
    "durations": [
     {
-     "what": "down, clip 9",
-     "low": 0.33,
-     "high": 0.33,
+     "what": "down, hips, clip 43",
+     "low": 0.37,
+     "high": 0.47,
      "unit": "s",
-     "error": 0.03,
+     "error": 0.04,
      "clock": "normal speed assumed",
-     "basis": "seen",
-     "sure": "medium",
+     "basis": "measured",
+     "sure": "high",
      "source": [
       {
-       "clip": 9,
-       "at": "13.77-14.10"
+       "clip": 43,
+       "at": "3.61-4.08"
+      },
+      {
+       "clip": 43,
+       "at": "4.77-5.18"
       }
      ]
     },
     {
-     "what": "down, clip 43",
-     "low": 0.4,
-     "high": 0.4,
+     "what": "down, trunk, clip 43, big fold: 10 to 90 % of it",
+     "low": 0.56,
+     "high": 0.59,
      "unit": "s",
-     "error": 0.1,
+     "error": 0.05,
      "clock": "normal speed assumed",
-     "basis": "seen",
-     "sure": "medium",
+     "basis": "measured",
+     "sure": "high",
      "source": [
       {
        "clip": 43,
-       "at": "3.9-4.4"
+       "at": "3.66-4.24"
       }
      ]
     },
     {
-     "what": "down from tall to deep at the top of a pump, clip 43",
-     "low": 0.2,
-     "high": 0.2,
+     "what": "down, hips, clip 42",
+     "low": 0.53,
+     "high": 0.55,
      "unit": "s",
-     "error": 0.1,
+     "error": 0.05,
      "clock": "normal speed assumed",
-     "basis": "seen",
+     "basis": "measured",
      "sure": "medium",
      "source": [
       {
-       "clip": 43,
-       "at": "4.85-5.05"
+       "clip": 42,
+       "at": "13.90-14.45"
       }
      ]
     },
@@ -3288,38 +3496,34 @@
      ]
     },
     {
-     "what": "up, clip 9",
-     "low": 0.27,
-     "high": 0.27,
+     "what": "up, hips, clip 43, fast part",
+     "low": 0.2,
+     "high": 0.22,
      "unit": "s",
-     "error": 0.03,
+     "error": 0.04,
+     "clock": "normal speed assumed",
+     "basis": "measured",
+     "sure": "medium",
+     "source": [
+      {
+       "clip": 43,
+       "at": "4.35-4.57"
+      }
+     ]
+    },
+    {
+     "what": "up, hips, clip 9",
+     "low": 0.35,
+     "high": 0.42,
+     "unit": "s",
+     "error": 0.05,
      "clock": "normal speed assumed",
      "basis": "measured",
      "sure": "medium",
      "source": [
       {
        "clip": 9,
-       "at": "14.97-15.23"
-      }
-     ]
-    },
-    {
-     "what": "up, clip 43",
-     "low": 0.2,
-     "high": 0.3,
-     "unit": "s",
-     "error": 0.1,
-     "clock": "normal speed assumed",
-     "basis": "seen",
-     "sure": "medium",
-     "source": [
-      {
-       "clip": 43,
-       "at": "3.3-3.5"
-      },
-      {
-       "clip": 43,
-       "at": "4.4-4.6"
+       "at": "14.88-15.30"
       }
      ]
     },
@@ -3341,17 +3545,17 @@
     },
     {
      "what": "out of a deep crouch in foam, clip 39",
-     "low": 0.3,
+     "low": 0.25,
      "high": 0.3,
      "unit": "s",
      "error": 0.05,
      "clock": "60 pictures a second",
-     "basis": "seen",
+     "basis": "measured",
      "sure": "medium",
      "source": [
       {
        "clip": 39,
-       "at": "302.15-302.45"
+       "at": "302.135-302.45"
       }
      ]
     },
@@ -3397,16 +3601,18 @@
     "pump"
    ],
    "differences": [
-    "Three ways down: legs only (clip 9), trunk only (clip 8), both (clip 7)."
+    "How the trunk joins in changes from one down to the next, in the same surfer. In clip 43's first down it finishes 0.2 to 0.3 s after the hips, in clip 42 at the same time.",
+    "Trunk only (clip 8), both (clips 7, 42, 43)."
    ],
    "disagreements": [
-    "Coming up, which leads? Legs first in clips 7, 8 and 31. Trunk first in clip 40 (a recovery) and trunk with arms first in clip 35 (leaving a turn). My reading: legs lead out of a hold, the trunk leads when saving balance or leaving a turn.",
-    "The head: last to finish rising in clips 7 and 31, first to start in clips 44 and 48. It may lead when the surfer is looking for the lip and follow when only standing up.",
-    "Opposite movement of legs and trunk: none in 36 changes counted up to clip 14's round, yet clip 9 (14.10-14.70) and clip 35 (72.2-72.4) each show it once."
+    "Coming up, which leads? Legs in clips 7, 8 and 31. Together in clip 43. Trunk in clip 42. So the trunk needs its own start.",
+    "The first rise in clip 43 (from 3.37) seems to start with every part at once. That is only the end of a frozen picture, so its start is not known.",
+    "Clip 9 was the main example until it was measured again. Its hips do not sink at 13.77: only the rear hand comes down there. They are lowest at 14.71 to 14.90."
    ],
    "notKnown": [
     "knee angle against time",
-    "whether the body goes past its end height and settles back: nobody looked for an overshoot"
+    "how the trunk moves in a long hold",
+    "an overshoot: none was found bigger than the reading error"
    ]
   },
   {
@@ -3415,7 +3621,7 @@
    "name": "Starting a turn toward the wave (bottom turn), and standing up out of it",
    "gameControl": "stick toward the wave with R2; then let go",
    "coverage": "good",
-   "summary": "Arms and eyes go first, while the board is still flat. The body folds low over the front leg. Then the board tips on its edge under a low body, with the front hand near the water. Trunk and arms open first on the way out; the rear leg straightens last.",
+   "summary": "The body goes about 0.3 s before the board. Trunk and hips start down, the head turns, the hands reach. Then the board tips on its edge under a low body, with one hand near the water. On the way out trunk, hips, rear knee and arm open together, and the arm is the last to finish.",
    "mainExample": {
     "clip": 35,
     "clock": "normal speed assumed (60 pictures a second)",
@@ -3459,19 +3665,19 @@
        ]
       },
       "hips": {
-       "what": "low over the rear foot, starting down",
+       "what": "start down with the trunk; the drop is small",
        "numbers": [],
-       "basis": "seen",
+       "basis": "measured",
        "sure": "medium",
        "source": [
         {
          "clip": 35,
-         "at": "70.0-70.2"
+         "at": "70.0-70.36"
         }
        ]
       },
       "trunk": {
-       "what": "upright to a little folded",
+       "what": "starts to fold, first or among the first",
        "numbers": [
         {
          "quantity": "clip 35",
@@ -3537,11 +3743,15 @@
        ]
       },
       "head": {
-       "what": "turns to where the turn will go, while the body is still sinking",
+       "what": "turns to where the turn will go, while the body is still sinking. In clip 35 it turns with the trunk or 0.1 s after it",
        "numbers": [],
-       "basis": "seen",
+       "basis": "measured",
        "sure": "high",
        "source": [
+        {
+         "clip": 35,
+         "at": "70.10-70.23"
+        },
         {
          "clip": 48,
          "at": "4.6-7.1"
@@ -3712,7 +3922,7 @@
        ]
       },
       "trunk": {
-       "what": "folded far forward over the front hip; in clip 42 it grows from a light fold to close to level in 0.4 s",
+       "what": "folded far forward over the front hip; the fold is deepest at 70.65 in clip 35, when the board is half way round; in clip 42 it grows from a light fold to close to level in 0.35 s",
        "numbers": [
         {
          "quantity": "clips 8, 31 and 41",
@@ -3729,11 +3939,18 @@
          "error": 15
         },
         {
-         "quantity": "clip 42 at 14.4, at least",
-         "low": 60,
-         "high": 60,
+         "quantity": "clip 42 at 14.4",
+         "low": 90,
+         "high": 92,
          "unit": "deg",
-         "error": 15
+         "error": 8
+        },
+        {
+         "quantity": "clip 35 at the deepest",
+         "low": 65,
+         "high": 75,
+         "unit": "deg",
+         "error": 7
         }
        ],
        "basis": "seen",
@@ -3741,11 +3958,11 @@
        "source": [
         {
          "clip": 42,
-         "at": "14.4-14.5"
+         "at": "14.03-14.40"
         },
         {
          "clip": 35,
-         "at": "70.4"
+         "at": "70.63-70.70"
         },
         {
          "clip": 41,
@@ -3818,7 +4035,7 @@
        ]
       },
       "armRear": {
-       "what": "held where it went: up (clips 9, 11) or back (clip 35). It does not follow the body down",
+       "what": "held where it went: up (clips 9, 11). In clip 35 it is the one that reaches down to the water, from 70.27 or 70.36",
        "numbers": [
         {
          "quantity": "held up, clip 9",
@@ -3841,7 +4058,7 @@
         },
         {
          "clip": 35,
-         "at": "70.4"
+         "at": "70.27-70.68"
         }
        ]
       },
@@ -3967,14 +4184,14 @@
        ]
       },
       "armFront": {
-       "what": "hand at the water on the inside of the turn",
+       "what": "one hand is at the water on the inside of the turn. In clip 35 that is the rear hand, and the front arm is stretched back behind the body",
        "numbers": [],
-       "basis": "seen",
+       "basis": "measured",
        "sure": "high",
        "source": [
         {
          "clip": 35,
-         "at": "70.6-70.7"
+         "at": "70.53-70.70"
         },
         {
          "clip": 37,
@@ -3987,18 +4204,18 @@
        ]
       },
       "armRear": {
-       "what": "swings back and up",
+       "what": "swings back and up in clip 8; at the water in clip 35",
        "numbers": [],
        "basis": "seen",
        "sure": "medium",
        "source": [
         {
-         "clip": 35,
-         "at": "70.5-70.7"
-        },
-        {
          "clip": 8,
          "at": "5.15-5.35"
+        },
+        {
+         "clip": 35,
+         "at": "70.63-70.73"
         }
        ]
       },
@@ -4048,34 +4265,38 @@
        ]
       },
       "legRear": {
-       "what": "stays bent on the tail a little longer, then straightens last",
+       "what": "opens together with the trunk, then bends hard again as the board swings back",
        "numbers": [
         {
-         "quantity": "later than trunk and arms",
-         "low": 0.1,
-         "high": 0.2,
+         "quantity": "start after the trunk",
+         "low": -0.04,
+         "high": 0.07,
          "unit": "s",
          "error": 0.05
         }
        ],
-       "basis": "seen",
+       "basis": "measured",
        "sure": "medium",
        "source": [
         {
          "clip": 35,
-         "at": "70.8-71.1"
+         "at": "70.70-70.93"
+        },
+        {
+         "clip": 35,
+         "at": "71.05-71.18"
         }
        ]
       },
       "hips": {
-       "what": "rise after the trunk",
+       "what": "rise with the trunk",
        "numbers": [],
        "basis": "seen",
        "sure": "medium",
        "source": [
         {
          "clip": 35,
-         "at": "70.8-71.1"
+         "at": "70.70-70.99"
         },
         {
          "clip": 48,
@@ -4084,8 +4305,15 @@
        ]
       },
       "trunk": {
-       "what": "comes up first",
+       "what": "comes up in two steps in clip 35: to about 40 degrees, a short hold, then upright",
        "numbers": [
+        {
+         "quantity": "clip 35, first step ends",
+         "low": 41,
+         "high": 45,
+         "unit": "deg",
+         "error": 7
+        },
         {
          "quantity": "at the top, clip 11, in the picture",
          "low": 15,
@@ -4094,12 +4322,12 @@
          "error": null
         }
        ],
-       "basis": "seen",
+       "basis": "measured",
        "sure": "medium",
        "source": [
         {
          "clip": 35,
-         "at": "70.8-70.9"
+         "at": "70.67-71.28"
         },
         {
          "clip": 48,
@@ -4128,7 +4356,7 @@
        ]
       },
       "head": {
-       "what": "first of all; already looking at the lip",
+       "what": "already looking at the lip (clip 48); comes up with the trunk (clip 35)",
        "numbers": [],
        "basis": "seen",
        "sure": "medium",
@@ -4136,19 +4364,19 @@
         {
          "clip": 48,
          "at": "7.1-9.7"
+        },
+        {
+         "clip": 35,
+         "at": "70.67-70.93"
         }
        ]
       },
       "armFront": {
-       "what": "swings from the water to forward and wide",
+       "what": "swings forward and wide",
        "numbers": [],
        "basis": "seen",
-       "sure": "high",
+       "sure": "medium",
        "source": [
-        {
-         "clip": 35,
-         "at": "71.0-71.2"
-        },
         {
          "clip": 41,
          "at": "4.8"
@@ -4156,14 +4384,14 @@
        ]
       },
       "armRear": {
-       "what": "swings out and back, wide",
+       "what": "in clip 35 leaves the water with the trunk, pulls up, then stretches out at shoulder height, last of all",
        "numbers": [],
-       "basis": "seen",
+       "basis": "measured",
        "sure": "high",
        "source": [
         {
          "clip": 35,
-         "at": "71.0-71.2"
+         "at": "70.73-71.08"
         },
         {
          "clip": 49,
@@ -4222,11 +4450,75 @@
      ]
     },
     {
+     "part": "trunk and hips",
+     "start": -0.33,
+     "end": null,
+     "error": 0.05,
+     "what": "start; counted from the board coming round. -0.29 and -0.33 for the two readers of clip 35; hips -0.30 and -0.33 in clip 42",
+     "basis": "measured",
+     "sure": "high",
+     "source": [
+      {
+       "clip": 35,
+       "at": "70.0-70.13"
+      },
+      {
+       "clip": 42,
+       "at": "13.90-13.93"
+      }
+     ]
+    },
+    {
+     "part": "head turns",
+     "start": -0.24,
+     "end": null,
+     "error": 0.05,
+     "what": "with the trunk or 0.1 s after it: -0.27 and -0.20 in clip 35",
+     "basis": "measured",
+     "sure": "high",
+     "source": [
+      {
+       "clip": 35,
+       "at": "70.10-70.16"
+      }
+     ]
+    },
+    {
+     "part": "both hands start down",
+     "start": -0.33,
+     "end": null,
+     "error": 0.05,
+     "what": "clip 42, with head and hips",
+     "basis": "measured",
+     "sure": "high",
+     "source": [
+      {
+       "clip": 42,
+       "at": "13.87-13.93"
+      }
+     ]
+    },
+    {
+     "part": "trunk fold, clip 42",
+     "start": -0.2,
+     "end": null,
+     "error": 0.05,
+     "what": "0.13 s after the hips",
+     "basis": "measured",
+     "sure": "high",
+     "source": [
+      {
+       "clip": 42,
+       "at": "14.0-14.07"
+      }
+     ]
+    },
+    {
      "part": "front hand",
      "start": -0.16,
      "end": null,
      "error": 0.04,
-     "what": "leaves the body, counted from the first rail spray",
+     "what": "leaves the body, clip 10",
      "basis": "measured",
      "sure": "medium",
      "source": [
@@ -4241,13 +4533,17 @@
      "start": -0.12,
      "end": null,
      "error": 0.04,
-     "what": "out at shoulder height, counted from the first rail spray",
+     "what": "out at shoulder height, clip 10. In clip 35 the rear hand starts down only 0.04 to 0.07 s before the board",
      "basis": "measured",
      "sure": "medium",
      "source": [
       {
        "clip": 10,
        "at": "30.12"
+      },
+      {
+       "clip": 35,
+       "at": "70.27-70.39"
       }
      ]
     },
@@ -4297,37 +4593,37 @@
      ]
     },
     {
-     "part": "trunk and arms rise",
+     "part": "trunk, hips, rear knee and rear arm",
      "start": null,
      "end": null,
      "error": null,
-     "what": "first on the way out",
-     "basis": "seen",
-     "sure": "medium",
+     "what": "open together on the way out, within 0.1 s",
+     "basis": "measured",
+     "sure": "high",
      "source": [
       {
        "clip": 35,
-       "at": "70.8-70.9"
+       "at": "70.63-70.79"
       }
      ]
     },
     {
-     "part": "rear leg",
+     "part": "rear arm",
      "start": null,
      "end": null,
      "error": null,
-     "what": "last on the way out, 0.1 to 0.2 s after trunk and arms",
-     "basis": "seen",
-     "sure": "medium",
+     "what": "ends last on the way out, stretched to the side at 71.07",
+     "basis": "measured",
+     "sure": "high",
      "source": [
       {
        "clip": 35,
-       "at": "70.9-71.1"
+       "at": "70.97-71.10"
       }
      ]
     }
    ],
-   "orderNote": "Zero here is the edge biting in clip 10 (30.24), not the start of the main example.",
+   "orderNote": "Zero here is the board starting to turn or tip: the first spray in clip 10 (30.24), the nose coming round in clip 35 (70.33 and 70.40 for the two readers), the board rolling on its edge in clip 42 (14.20 and 14.25).",
    "durations": [
     {
      "what": "whole bottom turn, clip 35",
@@ -4456,12 +4752,12 @@
     "Clip 30b, same wave, two surfers: one keeps the back nearly upright (5-18 degrees) over very deep legs, the other folds 35-70."
    ],
    "disagreements": [
-    "Trunk angle at the bottom: 45-55 degrees in clips 8, 31 and 41, 60 or more in clip 42, close to level in clip 35 (no safe number). Not averaged.",
+    "Trunk angle at the bottom: 45-55 degrees in clips 8, 31 and 41, 90 in clip 42, 65 or 75 in clip 35. Not averaged.",
     "The literature gives two values for the elite bottom turn, 99 and 101 degrees, from two readings of the same author's data."
    ],
    "notKnown": [
-    "which leg takes the load, and when",
-    "shoulder and hip turn in degrees against time",
+    "which leg takes the load, and when: see RIVER-DATA.md for a river wave",
+    "shoulder and hip turn in degrees against time: only the river sensors have it",
     "the front hand: touching or holding is not provable in any clip"
    ]
   },
@@ -4724,14 +5020,14 @@
        ]
       },
       "armFront": {
-       "what": "stretched forward along the old heading",
+       "what": "clip 40: swings back past the hip, then up. Clip 9: stretched forward along the old heading",
        "numbers": [],
        "basis": "seen",
        "sure": "medium",
        "source": [
         {
          "clip": 40,
-         "at": "253.417-253.583"
+         "at": "253.19-253.67"
         },
         {
          "clip": 9,
@@ -4740,14 +5036,14 @@
        ]
       },
       "armRear": {
-       "what": "starts up",
+       "what": "clip 40: swings across and sticks out forward at shoulder height",
        "numbers": [],
        "basis": "seen",
        "sure": "medium",
        "source": [
         {
          "clip": 40,
-         "at": "253.583"
+         "at": "253.25-253.38"
         }
        ]
       },
@@ -4839,9 +5135,16 @@
          "error": 15
         },
         {
-         "quantity": "time",
-         "low": 0.1,
-         "high": 0.15,
+         "quantity": "clip 40 at the deepest, second reader",
+         "low": 55,
+         "high": 55,
+         "unit": "deg",
+         "error": 10
+        },
+        {
+         "quantity": "time, second reader",
+         "low": 0.25,
+         "high": 0.25,
          "unit": "s",
          "error": 0.04
         }
@@ -4880,26 +5183,26 @@
        ]
       },
       "armFront": {
-       "what": "low and forward, then down in front",
+       "what": "clip 40: above the head at 253.67, then sweeps over and down to reach forward and low",
        "numbers": [],
        "basis": "seen",
        "sure": "medium",
        "source": [
         {
          "clip": 40,
-         "at": "253.625-254.083"
+         "at": "253.65-253.96"
         }
        ]
       },
       "armRear": {
-       "what": "highest here, above the head, for about 0.17 s; not in every cutback: none in clips 9 and 18",
+       "what": "clip 40: reaches down and forward. Clip 44: thrown up behind. No raised arm in clips 9 and 18",
        "numbers": [],
        "basis": "seen",
        "sure": "medium",
        "source": [
         {
          "clip": 40,
-         "at": "253.583-253.75"
+         "at": "253.55-253.71"
         },
         {
          "clip": 44,
@@ -5277,61 +5580,65 @@
     },
     {
      "part": "shoulders and chest",
-     "start": 0.08,
-     "end": 0.58,
+     "start": -0.08,
+     "end": 0.05,
      "error": 0.04,
-     "what": "open, then swing round in about 0.2 s",
+     "what": "open to the new side; then turn back from 0.30 to 0.67",
      "basis": "seen",
      "sure": "medium",
      "source": [
       {
        "clip": 40,
-       "at": "253.417-253.917"
+       "at": "253.25-253.38"
+      },
+      {
+       "clip": 40,
+       "at": "253.63-254.00"
       }
      ]
     },
     {
-     "part": "rear arm",
-     "start": 0.25,
-     "end": 0.42,
+     "part": "front arm",
+     "start": 0.05,
+     "end": 0.34,
      "error": 0.04,
-     "what": "up at the load, then down with the fold",
+     "what": "goes out back and up above the head, then comes down with the fold, to 0.63",
      "basis": "seen",
      "sure": "medium",
      "source": [
       {
        "clip": 40,
-       "at": "253.583-253.75"
+       "at": "253.38-253.96"
       }
      ]
     },
     {
-     "part": "trunk fold and knees",
-     "start": 0.46,
-     "end": 0.59,
+     "part": "trunk fold",
+     "start": 0.38,
+     "end": 0.63,
      "error": 0.04,
-     "what": "together",
+     "what": "0.08 s after the shoulders turn back",
      "basis": "seen",
      "sure": "medium",
      "source": [
       {
        "clip": 40,
-       "at": "253.79-253.92"
+       "at": "253.71-253.96"
       }
      ]
     },
     {
      "part": "nose of the board",
-     "start": 0.25,
-     "end": 0.75,
+     "start": -0.04,
+     "end": 0.71,
      "error": 0.04,
-     "what": "starts slowly at 0.25, does most of its swing at 0.5 to 0.75",
+     "what": "starts slowly, does most of its swing at the end, 0.3 s after the shoulders turn back",
      "basis": "seen",
      "sure": "medium",
      "source": [
       {
        "clip": 40,
-       "at": "253.583-254.083"
+       "at": "253.30-254.05"
       }
      ]
     },
@@ -5478,6 +5785,8 @@
    ],
    "disagreements": [
     "Head and shoulders before the board: clips 40, 44, 46, 47, 48 and 50. Board and front leg before the shoulders: the foam pivot in clip 36 (260.25-261.0).",
+    "Which arm goes up in clip 40: the first read named it by its side of the picture. The second followed the arms from picture to picture: it is the front arm, because the chest faces the camera then.",
+    "The trunk of clip 40 after the turn: about 20 degrees at 254.1 in the first read, 55 falling to 35 between 254.13 and 254.40 in the second.",
     "Length: 0.80 s in one paper and in clip 18, 0.96 s in the other paper, 1.10 s in clip 9."
    ],
    "notKnown": [
@@ -5653,10 +5962,10 @@
     {
      "id": "fold",
      "name": "Fold and wind up",
-     "start": 0.0,
-     "end": 0.4,
+     "start": -0.07,
+     "end": 0.25,
      "timeError": 0.05,
-     "at": "39@300.30-300.70",
+     "at": "39@300.23-300.55",
      "tracks": {
       "legFront": {
        "what": "knee bends first and comes forward",
@@ -5683,14 +5992,14 @@
        ]
       },
       "hips": {
-       "what": "push back over the tail",
+       "what": "push back and down over the tail as the trunk starts",
        "numbers": [],
        "basis": "seen",
        "sure": "medium",
        "source": [
         {
          "clip": 39,
-         "at": "300.30-300.45"
+         "at": "300.23-300.43"
         },
         {
          "clip": 49,
@@ -5699,14 +6008,14 @@
        ]
       },
       "trunk": {
-       "what": "folds deep; the fold grows for about 0.4 s",
+       "what": "folds deep in 0.25 s; no safe end angle, the first read's was withdrawn",
        "numbers": [],
-       "basis": "seen",
+       "basis": "measured",
        "sure": "medium",
        "source": [
         {
          "clip": 39,
-         "at": "300.3-300.7"
+         "at": "300.23-300.48"
         }
        ]
       },
@@ -5739,31 +6048,35 @@
        ]
       },
       "head": {
-       "what": "dips and turns with the first fold",
+       "what": "turns to look where the body goes, 0.15 s after the fold starts",
        "numbers": [],
-       "basis": "seen",
+       "basis": "measured",
        "sure": "medium",
        "source": [
         {
          "clip": 39,
-         "at": "300.30-300.45"
+         "at": "300.38-300.48"
         }
        ]
       },
       "armFront": {
-       "what": "drops first; which arm then goes up is not certain in clip 39",
+       "what": "goes back between the legs, then reaches forward and low toward the wave",
        "numbers": [],
-       "basis": "seen",
+       "basis": "measured",
        "sure": "low",
        "source": [
         {
          "clip": 39,
-         "at": "300.30-300.40"
+         "at": "300.18-300.28"
+        },
+        {
+         "clip": 39,
+         "at": "300.48"
         }
        ]
       },
       "armRear": {
-       "what": "swings up over the head during the fold; in clips 19 and 39 before the board stands on end",
+       "what": "thrown up over the shoulder line in 0.08 s, before the board clearly moves; stays up for 0.25 s",
        "numbers": [
         {
          "quantity": "arm over the head to board on end, clips 17, 18, 19 and 39",
@@ -5778,7 +6091,7 @@
        "source": [
         {
          "clip": 39,
-         "at": "300.45-300.55"
+         "at": "300.42-300.71"
         },
         {
          "clip": 18,
@@ -5812,20 +6125,20 @@
       }
      },
      "suggestedSeconds": {
-      "low": 0.3,
+      "low": 0.25,
       "high": 0.4,
       "basis": "inference",
-      "why": "0.4 s in clip 39"
+      "why": "0.25 s in clip 39, measured again"
      },
      "note": null
     },
     {
      "id": "vertical",
      "name": "Board turns up and stands on end",
-     "start": 0.3,
-     "end": 0.9,
+     "start": 0.21,
+     "end": 0.83,
      "timeError": 0.05,
-     "at": "39@300.60-301.20",
+     "at": "39@300.51-301.13",
      "tracks": {
       "legFront": {
        "what": "folded; the knees draw up under the body",
@@ -5872,14 +6185,14 @@
        ]
       },
       "trunk": {
-       "what": "unfolds to nearly upright while the board is on end",
+       "what": "unfolds while the board climbs, to roughly 30 degrees",
        "numbers": [],
-       "basis": "seen",
+       "basis": "measured",
        "sure": "medium",
        "source": [
         {
          "clip": 39,
-         "at": "301.05-301.20"
+         "at": "300.68-300.98"
         },
         {
          "clip": 34,
@@ -5916,26 +6229,26 @@
        ]
       },
       "armFront": {
-       "what": "comes across the chest, then out level",
+       "what": "low, below the shoulders",
        "numbers": [],
-       "basis": "seen",
+       "basis": "measured",
        "sure": "medium",
        "source": [
         {
          "clip": 39,
-         "at": "300.80-301.0"
+         "at": "300.51-301.16"
         }
        ]
       },
       "armRear": {
-       "what": "up, or trailing low behind",
+       "what": "comes down as the board stands up (clip 39), or stays up (clip 18)",
        "numbers": [],
-       "basis": "seen",
+       "basis": "measured",
        "sure": "medium",
        "source": [
         {
          "clip": 39,
-         "at": "300.80-301.0"
+         "at": "300.63-300.83"
         },
         {
          "clip": 18,
@@ -6065,14 +6378,14 @@
        ]
       },
       "armFront": {
-       "what": "wide at shoulder height",
+       "what": "both arms lift above the shoulders as the board is pushed round",
        "numbers": [],
-       "basis": "seen",
+       "basis": "measured",
        "sure": "high",
        "source": [
         {
          "clip": 39,
-         "at": "301.25-301.45"
+         "at": "301.13-301.38"
         },
         {
          "clip": 35,
@@ -6081,14 +6394,14 @@
        ]
       },
       "armRear": {
-       "what": "wide at shoulder height",
+       "what": "the same, 0.1 s later",
        "numbers": [],
-       "basis": "seen",
+       "basis": "measured",
        "sure": "high",
        "source": [
         {
          "clip": 39,
-         "at": "301.25-301.45"
+         "at": "301.23-301.38"
         },
         {
          "clip": 35,
@@ -6154,15 +6467,15 @@
        "numbers": [
         {
          "quantity": "held low",
-         "low": 0.55,
-         "high": 0.6,
+         "low": 0.45,
+         "high": 0.45,
          "unit": "s",
          "error": 0.1
         },
         {
          "quantity": "rise",
-         "low": 0.3,
-         "high": 0.3,
+         "low": 0.25,
+         "high": 0.25,
          "unit": "s",
          "error": 0.05
         }
@@ -6213,14 +6526,14 @@
        ]
       },
       "armFront": {
-       "what": "hangs forward",
+       "what": "goes down to the water with the crouch and stays there until the rise",
        "numbers": [],
-       "basis": "seen",
-       "sure": "medium",
+       "basis": "measured",
+       "sure": "high",
        "source": [
         {
          "clip": 39,
-         "at": "301.5-302.1"
+         "at": "301.38-302.19"
         }
        ]
       },
@@ -6260,62 +6573,77 @@
    ],
    "order": [
     {
-     "part": "head and trunk",
-     "start": 0.0,
-     "end": 0.4,
+     "part": "trunk, hips, front knee",
+     "start": -0.07,
+     "end": 0.18,
      "error": 0.05,
-     "what": "fold first",
-     "basis": "seen",
+     "what": "first, together",
+     "basis": "measured",
      "sure": "medium",
      "source": [
       {
        "clip": 39,
-       "at": "300.3-300.7"
+       "at": "300.23-300.48"
       }
      ]
     },
     {
-     "part": "arm",
-     "start": 0.15,
-     "end": 0.25,
+     "part": "shoulders, then head",
+     "start": 0.03,
+     "end": 0.18,
      "error": 0.05,
-     "what": "up second",
-     "basis": "seen",
+     "what": "turn, 0.10 and 0.15 s after the fold starts",
+     "basis": "measured",
      "sure": "medium",
      "source": [
       {
        "clip": 39,
-       "at": "300.45-300.55"
+       "at": "300.33-300.48"
+      }
+     ]
+    },
+    {
+     "part": "rear arm",
+     "start": 0.12,
+     "end": 0.2,
+     "error": 0.02,
+     "what": "thrown up, before the board moves",
+     "basis": "measured",
+     "sure": "high",
+     "source": [
+      {
+       "clip": 39,
+       "at": "300.42-300.50"
       }
      ]
     },
     {
      "part": "board starts to turn",
-     "start": 0.3,
+     "start": 0.21,
      "end": null,
      "error": 0.05,
-     "what": "third",
-     "basis": "seen",
+     "what": "0.28 s after the fold starts",
+     "basis": "measured",
      "sure": "medium",
      "source": [
       {
        "clip": 39,
-       "at": "300.60"
+       "at": "300.51"
       }
      ]
     },
     {
      "part": "board on end",
-     "start": 0.65,
-     "end": 0.9,
+     "start": 0.68,
+     "end": 0.83,
      "error": 0.05,
-     "what": "last, about 0.4 to 0.45 s after the arm",
-     "basis": "seen",
+     "what": "last, about 0.5 s after the arm",
+     "basis": "measured",
      "sure": "medium",
      "source": [
       {
        "clip": 39,
-       "at": "300.95-301.20"
+       "at": "300.98-301.13"
       }
      ]
     },
@@ -6465,8 +6793,8 @@
     "Clip 27 lays the trunk back almost level and holds it for 0.96 s of clip time."
    ],
    "disagreements": [
-    "Which arm goes up in clip 39: by the board's direction it would be the front one; the other clips say the rear one. Not settled.",
-    "The body in clip 10 does not move for 11 pictures before the top turn; clip 39 winds up for 0.3 s."
+    "Which arm goes up in clip 39: settled by the second reading, every picture from 300.39 to 300.53. It is the rear arm, as in the other clips.",
+    "The body in clip 10 does not move for 11 pictures before the top turn; clip 39 winds up for 0.28 s."
    ],
    "notKnown": [
     "any joint angle",
@@ -6483,7 +6811,7 @@
    "mainExample": {
     "clip": 41,
     "clock": "24 pictures a second, speed not known but not far from normal",
-    "zero": "arms wide in the wind-up, 16.2"
+    "zero": "the front knee starts to bend, 16.17"
    },
    "phases": [
     {
@@ -6645,42 +6973,69 @@
     },
     {
      "id": "wind-up",
-     "name": "Wind-up",
+     "name": "Wind-up: sink",
      "start": 0.0,
-     "end": 0.3,
-     "timeError": 0.05,
-     "at": "41@16.2-16.5",
+     "end": 0.33,
+     "timeError": 0.04,
+     "at": "41@16.17-16.50",
      "tracks": {
       "legFront": {
-       "what": "legs wide, a middle bend",
-       "numbers": [],
-       "basis": "seen",
+       "what": "bends first",
+       "numbers": [
+        {
+         "quantity": "knee in the picture, from",
+         "low": 158,
+         "high": 175,
+         "unit": "deg",
+         "error": 15
+        },
+        {
+         "quantity": "to",
+         "low": 84,
+         "high": 86,
+         "unit": "deg",
+         "error": 15
+        }
+       ],
+       "basis": "measured",
        "sure": "medium",
        "source": [
         {
          "clip": 41,
-         "at": "16.2"
+         "at": "16.17-16.46"
         }
        ]
       },
       "legRear": {
-       "what": "legs wide, a middle bend",
+       "what": "bends 0.12 s later; spray",
        "numbers": [],
-       "basis": "seen",
-       "sure": "medium",
+       "basis": "measured",
+       "sure": "low",
        "source": [
         {
          "clip": 41,
-         "at": "16.2"
+         "at": "16.29-16.46"
         }
        ]
       },
       "hips": {
-       "what": "start to turn, in clip 43 before the shoulders",
-       "numbers": [],
-       "basis": "seen",
-       "sure": "low",
+       "what": "sink 0.08 s after the front knee; near the middle between the feet, not over the tail",
+       "numbers": [
+        {
+         "quantity": "0 front foot, 1 rear foot",
+         "low": 0.39,
+         "high": 0.49,
+         "unit": "",
+         "error": 0.15
+        }
+       ],
+       "basis": "measured",
+       "sure": "medium",
        "source": [
+        {
+         "clip": 41,
+         "at": "16.25-16.50"
+        },
         {
          "clip": 43,
          "at": "16.3-16.7"
@@ -6756,14 +7111,14 @@
        ]
       },
       "armRear": {
-       "what": "wide and level, or up and bent over the head",
+       "what": "drops beside the body as the hips sink (clip 41); up and bent over the head in clips 42, 48 and 49",
        "numbers": [],
        "basis": "seen",
        "sure": "high",
        "source": [
         {
          "clip": 41,
-         "at": "16.2"
+         "at": "16.29-16.42"
         },
         {
          "clip": 49,
@@ -6802,18 +7157,22 @@
     },
     {
      "id": "kick",
-     "name": "The tail comes round",
-     "start": 0.3,
-     "end": 0.7,
-     "timeError": 0.05,
-     "at": "41@16.5-16.9",
+     "name": "Head, shoulders and front arm turn, then the board",
+     "start": 0.33,
+     "end": 1.02,
+     "timeError": 0.04,
+     "at": "41@16.50-17.21",
      "tracks": {
       "legFront": {
-       "what": "pushes the board forward and across; long",
+       "what": "goes long before the turn and stays long",
        "numbers": [],
        "basis": "seen",
        "sure": "medium",
        "source": [
+        {
+         "clip": 41,
+         "at": "16.58-16.75"
+        },
         {
          "clip": 42,
          "at": "15.2-15.4"
@@ -6963,11 +7322,11 @@
     },
     {
      "id": "sit",
-     "name": "Lowest, leaning over the tail",
-     "start": 0.7,
-     "end": 0.9,
-     "timeError": 0.05,
-     "at": "41@16.9-17.1",
+     "name": "Body hangs out behind the turning board",
+     "start": 1.02,
+     "end": 1.23,
+     "timeError": 0.04,
+     "at": "41@17.19-17.40",
      "tracks": {
       "legFront": {
        "what": "bent",
@@ -7093,10 +7452,10 @@
     {
      "id": "recover",
      "name": "Stand again",
-     "start": 0.9,
-     "end": 1.2,
-     "timeError": 0.05,
-     "at": "41@17.1-17.4",
+     "start": 1.23,
+     "end": 1.43,
+     "timeError": 0.04,
+     "at": "41@17.40-17.60",
      "tracks": {
       "legFront": {
        "what": "opens, stays bent",
@@ -7226,17 +7585,62 @@
    ],
    "order": [
     {
-     "part": "head, shoulders, front arm",
+     "part": "knees, hips, rear arm down",
      "start": 0.0,
-     "end": 0.3,
-     "error": 0.05,
-     "what": "first",
-     "basis": "seen",
+     "end": 0.33,
+     "error": 0.04,
+     "what": "the sink comes first, by itself",
+     "basis": "measured",
      "sure": "medium",
      "source": [
       {
        "clip": 41,
-       "at": "16.2-16.5"
+       "at": "16.17-16.50"
+      }
+     ]
+    },
+    {
+     "part": "head and front arm",
+     "start": 0.58,
+     "end": null,
+     "error": 0.04,
+     "what": "start the turn together",
+     "basis": "measured",
+     "sure": "high",
+     "source": [
+      {
+       "clip": 41,
+       "at": "16.75"
+      }
+     ]
+    },
+    {
+     "part": "shoulders",
+     "start": 0.62,
+     "end": 1.12,
+     "error": 0.04,
+     "what": "",
+     "basis": "measured",
+     "sure": "high",
+     "source": [
+      {
+       "clip": 41,
+       "at": "16.79-17.29"
+      }
+     ]
+    },
+    {
+     "part": "trunk tips out",
+     "start": 0.66,
+     "end": 1.04,
+     "error": 0.04,
+     "what": "",
+     "basis": "measured",
+     "sure": "high",
+     "source": [
+      {
+       "clip": 41,
+       "at": "16.83-17.21"
       }
      ]
     },
@@ -7291,17 +7695,17 @@
      ]
     },
     {
-     "part": "tail",
-     "start": 0.3,
-     "end": 0.9,
-     "error": 0.05,
-     "what": "swings",
-     "basis": "seen",
+     "part": "board",
+     "start": 0.71,
+     "end": 1.37,
+     "error": 0.04,
+     "what": "0.13 s after the head, 0.08 s after the shoulders",
+     "basis": "measured",
      "sure": "medium",
      "source": [
       {
        "clip": 41,
-       "at": "16.5-17.1"
+       "at": "16.875-17.54"
       }
      ]
     },
@@ -7325,17 +7729,17 @@
      ]
     },
     {
-     "part": "arms wide",
-     "start": 1.2,
-     "end": null,
-     "error": 0.05,
-     "what": "at the end",
-     "basis": "seen",
-     "sure": "medium",
+     "part": "rear arm swings out",
+     "start": 1.08,
+     "end": 1.21,
+     "error": 0.04,
+     "what": "last of all",
+     "basis": "measured",
+     "sure": "high",
      "source": [
       {
        "clip": 41,
-       "at": "17.4"
+       "at": "17.25-17.38"
       }
      ]
     }
@@ -7479,11 +7883,11 @@
    "name": "The pump",
    "gameControl": "L2 held, R2 pulsed; and the front pump",
    "coverage": "medium: one clear clip at normal speed",
-   "summary": "Tall while the board climbs, folded while it drops. One pump takes about 1 s. The fold at the top is the quickest part, about 0.2 s. The arms swing out low on the rise; one stays behind when the body is low.",
+   "summary": "Tall while the board climbs, folded while it drops. One pump takes about 1 s. The hips drop in about 0.4 s and the trunk goes on folding after them. The arms swing out low on the rise; one stays behind when the body is low.",
    "mainExample": {
     "clip": 43,
     "clock": "normal speed assumed",
-    "zero": "start of the rise at the bottom, 3.4"
+    "zero": "about the start of the rise at the bottom, 3.4; the picture is frozen until 3.37, so the true start is not known"
    },
    "phases": [
     {
@@ -7685,14 +8089,14 @@
        ]
       },
       "head": {
-       "what": "stays level while the hips drop",
+       "what": "faces along the wave; its height drops with the hips",
        "numbers": [],
-       "basis": "seen",
+       "basis": "measured",
        "sure": "medium",
        "source": [
         {
          "clip": 43,
-         "at": "3.9-4.4"
+         "at": "3.60-4.05"
         }
        ]
       },
@@ -7734,10 +8138,10 @@
       }
      },
      "suggestedSeconds": {
-      "low": 0.2,
-      "high": 0.4,
+      "low": 0.35,
+      "high": 0.5,
       "basis": "inference",
-      "why": "0.2 s in the second pump, 0.3 to 0.4 s in the first"
+      "why": "hips 0.37 to 0.41 s in the second pump, 0.41 to 0.47 s in the first; the trunk goes on for 0.2 to 0.3 s in the first"
      },
      "note": null
     },
@@ -8537,7 +8941,7 @@
    "mainExample": {
     "clip": 35,
     "clock": "60 pictures a second, normal speed assumed",
-    "zero": "the arm starts to hang, 70.3"
+    "zero": "the rear arm starts down, 70.3"
    },
    "phases": [
     {
@@ -8637,30 +9041,30 @@
        ]
       },
       "armFront": {
-       "what": "hangs, then reaches down on the inside",
+       "what": "clip 42: both hands go down to the board. Clip 35: stretched back behind the body",
        "numbers": [],
-       "basis": "seen",
-       "sure": "high",
+       "basis": "measured",
+       "sure": "medium",
        "source": [
         {
-         "clip": 35,
-         "at": "70.3-70.6"
+         "clip": 42,
+         "at": "13.87-14.28"
         },
         {
-         "clip": 42,
-         "at": "14.2-14.5"
+         "clip": 35,
+         "at": "70.31-70.58"
         }
        ]
       },
       "armRear": {
-       "what": "goes the other way: back or up",
+       "what": "clip 35: this is the hand that goes down, to the inside. In clips 37 and 40 the other arm goes up",
        "numbers": [],
-       "basis": "seen",
+       "basis": "measured",
        "sure": "high",
        "source": [
         {
          "clip": 35,
-         "at": "70.5-70.7"
+         "at": "70.27-70.68"
         },
         {
          "clip": 40,
@@ -8796,10 +9200,6 @@
        "sure": "high",
        "source": [
         {
-         "clip": 35,
-         "at": "70.6-70.7"
-        },
-        {
          "clip": 50,
          "at": "13.5"
         },
@@ -8818,11 +9218,15 @@
        ]
       },
       "armRear": {
-       "what": "high, or trailing",
+       "what": "in the water in clip 35; high or trailing when the front hand is down",
        "numbers": [],
-       "basis": "seen",
+       "basis": "measured",
        "sure": "high",
        "source": [
+        {
+         "clip": 35,
+         "at": "70.63-70.75"
+        },
         {
          "clip": 40,
          "at": "259.42-259.75"
@@ -8924,26 +9328,26 @@
       },
       "head": null,
       "armFront": {
-       "what": "swings from the water to wide",
+       "what": "not seen until it hangs low again",
        "numbers": [],
-       "basis": "seen",
-       "sure": "medium",
+       "basis": "measured",
+       "sure": "low",
        "source": [
         {
          "clip": 35,
-         "at": "70.8-71.0"
+         "at": "71.21-71.30"
         }
        ]
       },
       "armRear": {
-       "what": "opens wide",
+       "what": "leaves the water with the trunk, pulls up, then stretches out wide",
        "numbers": [],
-       "basis": "seen",
-       "sure": "medium",
+       "basis": "measured",
+       "sure": "high",
        "source": [
         {
          "clip": 35,
-         "at": "71.0-71.2"
+         "at": "70.73-71.08"
         }
        ]
       },
@@ -9103,12 +9507,12 @@
    "number": "10a",
    "name": "Losing the balance and catching it",
    "gameControl": "none: it happens",
-   "coverage": "good",
-   "summary": "The hips drop, one arm shoots up while the other reaches for the water, and the legs split: one long, one folded. The trunk then swings back over the feet in 0.35 to 0.4 s with the knees still bent. Standing up comes after.",
+   "coverage": "medium: the measured example may be a turn (see below)",
+   "summary": "The head turns and the trunk starts to tip. The hips drop, the front arm falls to the water, the rear arm climbs above the head, and the front leg goes long. The trunk then swings back over the feet in 0.35 to 0.4 s with the knees still bent. Standing up comes after.",
    "mainExample": {
     "clip": 38,
     "clock": "30 pictures a second, normal speed assumed",
-    "zero": "the balance goes, 25.133"
+    "zero": "the head turns and the trunk starts to tip, 25.00"
    },
    "phases": [
     {
@@ -9261,19 +9665,27 @@
      "id": "lose",
      "name": "The balance goes",
      "start": 0.0,
-     "end": 0.2,
+     "end": 0.33,
      "timeError": 0.03,
-     "at": "38@25.133-25.333",
+     "at": "38@25.00-25.33",
      "tracks": {
       "legFront": {
        "what": "stretches long toward the nose",
-       "numbers": [],
-       "basis": "seen",
+       "numbers": [
+        {
+         "quantity": "knee in the picture, to",
+         "low": 174,
+         "high": 177,
+         "unit": "deg",
+         "error": 15
+        }
+       ],
+       "basis": "measured",
        "sure": "medium",
        "source": [
         {
          "clip": 38,
-         "at": "25.133-25.267"
+         "at": "25.10-25.33"
         }
        ]
       },
@@ -9290,26 +9702,26 @@
        ]
       },
       "hips": {
-       "what": "drop toward the deck and back",
+       "what": "drop toward the water and back",
        "numbers": [],
-       "basis": "seen",
+       "basis": "measured",
        "sure": "medium",
        "source": [
         {
          "clip": 38,
-         "at": "25.133-25.333"
+         "at": "25.03-25.33"
         }
        ]
       },
       "trunk": {
-       "what": "clip 38: stays upright. Clips 20 and 21: folds hard forward",
+       "what": "clip 38: swings from 38 degrees one way, through upright, to 45 the other way, in 0.65 s. Clips 20 and 21: folds hard forward",
        "numbers": [],
-       "basis": "seen",
+       "basis": "measured",
        "sure": "high",
        "source": [
         {
          "clip": 38,
-         "at": "25.133-25.333"
+         "at": "25.00-25.67"
         },
         {
          "clip": 20,
@@ -9323,14 +9735,14 @@
       },
       "shoulders": null,
       "head": {
-       "what": "up in clip 38; drops with the fold in clip 21",
+       "what": "turns first in clip 38; drops with the fold in clip 21",
        "numbers": [],
-       "basis": "seen",
-       "sure": "low",
+       "basis": "measured",
+       "sure": "medium",
        "source": [
         {
          "clip": 38,
-         "at": "25.2"
+         "at": "25.00-25.17"
         },
         {
          "clip": 21,
@@ -9339,26 +9751,26 @@
        ]
       },
       "armFront": {
-       "what": "one arm is above the head within 0.07 s",
+       "what": "falls from shoulder height to the water",
        "numbers": [],
-       "basis": "seen",
-       "sure": "medium",
+       "basis": "measured",
+       "sure": "high",
        "source": [
         {
          "clip": 38,
-         "at": "25.133-25.200"
+         "at": "25.10-25.33"
         }
        ]
       },
       "armRear": {
-       "what": "the other goes down toward the water",
+       "what": "climbs above the head, top at 25.43",
        "numbers": [],
-       "basis": "seen",
-       "sure": "medium",
+       "basis": "measured",
+       "sure": "high",
        "source": [
         {
          "clip": 38,
-         "at": "25.333-25.600"
+         "at": "25.13-25.43"
         }
        ]
       },
@@ -9390,10 +9802,10 @@
     {
      "id": "hang",
      "name": "Hanging on, very low",
-     "start": 0.2,
-     "end": 0.47,
+     "start": 0.33,
+     "end": 0.87,
      "timeError": 0.03,
-     "at": "38@25.333-25.600",
+     "at": "38@25.33-25.87",
      "tracks": {
       "legFront": {
        "what": "long in front, then starts to bend",
@@ -9477,14 +9889,14 @@
        ]
       },
       "armFront": {
-       "what": "up as a counterweight, or both hands down on the deck in the face-down form",
+       "what": "trails in the water and is still (clip 38), or both hands on the deck in the face-down form",
        "numbers": [],
-       "basis": "seen",
+       "basis": "measured",
        "sure": "medium",
        "source": [
         {
          "clip": 38,
-         "at": "25.333-25.600"
+         "at": "25.35-25.88"
         },
         {
          "clip": 20,
@@ -9497,14 +9909,14 @@
        ]
       },
       "armRear": {
-       "what": "at the water or the deck",
+       "what": "high, then arcs forward over the head (clip 38), or at the deck",
        "numbers": [],
-       "basis": "seen",
+       "basis": "measured",
        "sure": "medium",
        "source": [
         {
          "clip": 38,
-         "at": "25.333-25.600"
+         "at": "25.43-26.08"
         },
         {
          "clip": 20,
@@ -9526,20 +9938,20 @@
       }
      },
      "suggestedSeconds": {
-      "low": 0.2,
+      "low": 0.3,
       "high": 0.5,
       "basis": "inference",
-      "why": "0.27 s in clip 38"
+      "why": "0.54 s in clip 38"
      },
      "note": null
     },
     {
      "id": "catch",
      "name": "Back over the feet, knees still bent",
-     "start": 0.47,
-     "end": 0.87,
+     "start": 0.87,
+     "end": 1.08,
      "timeError": 0.03,
-     "at": "38@25.600-26.000;40@257.58-258.0",
+     "at": "38@25.87-26.08;40@257.58-258.0",
      "tracks": {
       "legFront": {
        "what": "bends and pulls the body forward",
@@ -9691,7 +10103,7 @@
     {
      "id": "settle",
      "name": "Low for a while, then up",
-     "start": 0.87,
+     "start": 1.08,
      "end": null,
      "timeError": 0.03,
      "at": "38@26.0-26.4;40@258.0-258.67",
@@ -9821,66 +10233,96 @@
    ],
    "order": [
     {
-     "part": "front leg and hips",
+     "part": "head and trunk",
      "start": 0.0,
-     "end": 0.2,
+     "end": 0.17,
      "error": 0.03,
-     "what": "go first as the balance goes",
-     "basis": "seen",
+     "what": "first",
+     "basis": "measured",
      "sure": "medium",
      "source": [
       {
        "clip": 38,
-       "at": "25.133-25.267"
+       "at": "25.00-25.17"
       }
      ]
     },
     {
-     "part": "one arm up",
+     "part": "hips",
      "start": 0.03,
-     "end": 0.07,
-     "error": 0.03,
-     "what": "almost at once",
-     "basis": "seen",
+     "end": 0.33,
+     "error": 0.05,
+     "what": "drop",
+     "basis": "measured",
      "sure": "medium",
      "source": [
       {
        "clip": 38,
-       "at": "25.167-25.200"
+       "at": "25.03-25.33"
+      }
+     ]
+    },
+    {
+     "part": "shoulders, front arm, front leg",
+     "start": 0.08,
+     "end": 0.33,
+     "error": 0.03,
+     "what": "shoulders at 0.07, arm and leg at 0.10",
+     "basis": "measured",
+     "sure": "medium",
+     "source": [
+      {
+       "clip": 38,
+       "at": "25.07-25.33"
+      }
+     ]
+    },
+    {
+     "part": "rear arm up",
+     "start": 0.13,
+     "end": 0.43,
+     "error": 0.03,
+     "what": "last to start; above the head at the end",
+     "basis": "measured",
+     "sure": "high",
+     "source": [
+      {
+       "clip": 38,
+       "at": "25.13-25.43"
       }
      ]
     },
     {
      "part": "trunk back",
-     "start": 0.47,
-     "end": 0.87,
-     "error": 0.03,
-     "what": "leads the catch",
+     "start": null,
+     "end": null,
+     "error": null,
+     "what": "leads the catch in clip 40, 0.35 to 0.4 s; in clip 38 it has only begun when the read stops",
      "basis": "seen",
      "sure": "medium",
      "source": [
       {
-       "clip": 38,
-       "at": "25.600-26.000"
-      },
-      {
        "clip": 40,
        "at": "257.58-258.0"
+      },
+      {
+       "clip": 38,
+       "at": "25.93-26.08"
       }
      ]
     },
     {
      "part": "arms down and forward",
-     "start": 0.67,
-     "end": 0.87,
-     "error": 0.03,
+     "start": null,
+     "end": null,
+     "error": null,
      "what": "with the end of the catch",
      "basis": "seen",
      "sure": "medium",
      "source": [
       {
-       "clip": 38,
-       "at": "25.800-26.000"
+       "clip": 40,
+       "at": "257.92-258.0"
       }
      ]
     },
@@ -10013,6 +10455,8 @@
     "Two families: sitting back with a leg out in front (clips 22, 38) and folding over with hands on the deck (clips 20, 21, 37, 40)."
    ],
    "disagreements": [
+    "Is clip 38 a save at all? The second reader saw the head turn first and the board swing through about half a circle from 25.5 to 26.0, half a second after the head. That is the order of a chosen turn. The first read calls it a loss and a catch. Not settled; clips 20, 21, 22 and 40 are clear saves.",
+    "Which arm goes up in clip 38: the first read says the front one, the second, picture by picture, the rear one. The second counts.",
     "Do the hands go up? One goes up in clips 21, 22 and 38. In clip 20 they never pass the shoulders. An arm up is no sign of a fall by itself."
    ],
    "notKnown": [
@@ -11402,14 +11846,18 @@
   {
    "rule": "The arms have their own clock",
    "what": "An arm moves while legs and trunk are still, and an arm stays up while the body goes down. Each arm position is held 0.4 to 1.7 s, then changes in 0.2 to 0.4 s.",
-   "count": "Seen as separate from leg depth in at least 9 clips: 6, 7, 8, 9, 10, 11, 13, 35 and 39. Clip 7: about 120 degrees in 0.36 s with the body still. Clip 13: a new position held 0.8 s with no change of posture. Clip 9: an arm held up for 0.7 s while the trunk folds 40 to 50 degrees.",
+   "count": "Seen as separate from leg depth in at least 9 clips: 6, 7, 8, 9, 10, 11, 13, 35 and 39. Clip 43 and clip 42, two readers each: the rear arm swings out behind 0.4 and 0.6 s after the hips have started down, when the body is already low. Clip 13: a new position held 0.8 s with no change of posture. Clip 9: an arm held up for 0.7 s while the trunk folds 40 to 50 degrees.",
    "against": "In photo P3 the arms seem to follow the trunk.",
    "stiff": "Ties the arms to the depth of the crouch, so they pump up and down with it.",
    "sure": "high",
    "source": [
     {
-     "clip": 7,
-     "at": "10.04-10.40"
+     "clip": 43,
+     "at": "5.18-5.40"
+    },
+    {
+     "clip": 42,
+     "at": "14.50-14.60"
     },
     {
      "clip": 13,
@@ -11434,10 +11882,10 @@
    ]
   },
   {
-   "rule": "Eyes first, and the head stays level",
-   "what": "The head points where the surfer is going, not at the board. It turns before the shoulders, and it stays level while the chest folds under it. Out of a held crouch it finishes rising last (clips 7, 31); on the way up to the lip it goes first (clips 44, 48).",
-   "count": "Head up and along the line in 50 of 50 frames in clip 29 and 8 of 8 in clip 27; never at the feet. It turns before the board in clips 44, 46, 47, 48, 49 and 50, and in photo P3.",
-   "against": "The head dips with the first fold in clip 39 and in deep recoveries (clips 20, 21). In clip 16 its height over the board changes by 20 to 28 % as the body bobs. No clip gives a head angle in degrees.",
+   "rule": "The head looks along the line and turns early",
+   "what": "The head points where the surfer is going, not at the board, and keeps pointing there while the chest folds. It turns with the first parts of the body, 0.1 to 0.5 s before the board. Its height is not held: it goes down and up with the hips.",
+   "count": "Head up and along the line in 50 of 50 frames in clip 29 and 8 of 8 in clip 27; never at the feet. It turns before the board in clips 35, 38, 39, 41, 44, 46, 47, 48, 49 and 50, and in photo P3: 0.13 to 0.5 s in the four measured at normal speed.",
+   "against": "It is not always the first part: in clips 35 and 39 it turns with the trunk or 0.1 to 0.15 s after it. In clip 43 its height drops by 90 % of what the hips drop. In clip 16 its height over the board changes by 20 to 28 % as the body bobs. No clip gives a head angle in degrees.",
    "stiff": "Carries the head as part of the chest, so the eyes sweep the sky and the deck.",
    "sure": "high",
    "source": [
@@ -11481,9 +11929,9 @@
   },
   {
    "rule": "Parts start one after another",
-   "what": "A movement runs through the body: eyes, shoulders and arm, then trunk and hips, then the board, then the last leg. The gaps are short, 0.05 to 0.3 s, and the parts overlap. They also do not stop together.",
+   "what": "The body goes about 0.3 s before the board. Inside the body most parts start within 0.15 s of each other, but they end up to 0.3 s apart, and one arm always comes late. So the ends and the late arm matter more than small gaps at the start.",
    "count": "Seen in every movement that was read picture by picture: standing up (28, 30, 35, 43, 45), bottom turn (8, 9, 10, 11, 35), top turn (39), turn back (40, 44, 47), snap (41, 48, 49), recovery (38, 40).",
-   "against": "The order is not always the same. In clip 36 the board and front leg go before the shoulders. In clip 43's snap the hips and arm go before the shoulders.",
+   "against": "The order inside the body is not always the same. In clip 41 the head leads, in clips 35 and 39 the trunk. In clip 36 the board and front leg go before the shoulders. In clip 43's snap the hips and arm go before the shoulders.",
    "stiff": "Starts and stops every joint on the same picture.",
    "sure": "high",
    "source": [
@@ -11565,7 +12013,7 @@
   },
   {
    "rule": "The two legs are never bent alike",
-   "what": "In a crouch or a turn the front leg is longer and the rear knee is deeper and turned in. In a snap or a save one leg goes long while the other folds. After a turn the rear leg straightens 0.1 to 0.2 s after the rest.",
+   "what": "In a crouch or a turn the front leg is longer and the rear knee is deeper and turned in. In a snap or a save one leg goes long while the other folds. The rear leg opens with the trunk after a turn (clip 35, two readers).",
    "count": "Seen in clips 8, 26, 34, 35, 36, 38, 40, 41, 43, 44, 48 and 50 and in photo P1.",
    "against": "In a tall trim both are nearly straight. No difference in degrees is safe to quote: the ruler used in clip 8 was later found unfit.",
    "stiff": "Bends both knees by the same amount.",
@@ -11687,9 +12135,9 @@
   },
   {
    "rule": "Quick, hold, quick: never one even speed",
-   "what": "Changes take 0.2 to 0.4 s. Holds between them take 0.2 to 0.9 s, or as long as the crouch is wanted. Rising is usually a little quicker than sinking.",
-   "count": "Rise 0.42 against sink 0.50 s in clip 16 (3 rises, 2 sinks); 0.42 against 0.58 and 0.75 in clip 17; 0.27 against 0.33 in clip 9; 0.2-0.3 against 0.4 in clip 43.",
-   "against": "At the top of clip 43's second pump the sink takes only 0.2 s.",
+   "what": "Changes take 0.2 to 0.55 s: the bigger the fold, the longer. Holds between them take 0.2 to 0.9 s, or as long as the crouch is wanted. Rising is often quicker than sinking, not always.",
+   "count": "Rise 0.42 against sink 0.50 s in clip 16 (3 rises, 2 sinks); 0.42 against 0.58 and 0.75 in clip 17; 0.2 to 0.35 against 0.37 to 0.47 in clip 43, two readers.",
+   "against": "In clip 9 the rise takes 0.35 to 0.42 s, longer than was read before.",
    "stiff": "Slides between poses at one speed, in the same time each way.",
    "sure": "high",
    "source": [
@@ -11856,11 +12304,15 @@
   {
    "rule": "Stillness is real, so do not add a constant wobble",
    "what": "A body can be still for 0.6 to 1.7 s, and it is still through a foam hit it has braced for. Life comes from the rules above, not from shaking.",
-   "count": "Still spells: 1.70, 0.60 and 0.57 s in clip 13, 0.67 s in clip 17, 0.33 s in clip 16. Through foam: 0.36 s in clip 14 and 0.12 s in clip 15.",
-   "against": "\"Still\" means nothing moved that a reader could see in the picture. Small corrections could be there: nobody measured them.",
+   "count": "Clip 7, measured picture by picture for 1.6 s: every part drifts one way and none turns back by more than 1.3 % of body height. Still spells: 1.70, 0.60 and 0.57 s in clip 13, 0.67 s in clip 17, 0.33 s in clip 16. Through foam: 0.36 s in clip 14 and 0.12 s in clip 15.",
+   "against": "\"Still\" means nothing moved that a reader could see in the picture. Clip 7's slow drift shows that a \"still\" body can be settling all the time.",
    "stiff": "Is still everywhere, at the wrong times, with both sides alike.",
    "sure": "medium",
    "source": [
+    {
+     "clip": 7,
+     "at": "10.02-11.60"
+    },
     {
      "clip": 13,
      "at": "7.0-8.7"
@@ -11894,10 +12346,10 @@
  ],
  "readsThatDisagree": [
   "**Who leads, body or board.** Head, shoulders and arms first in clips 40, 41, 44, 46, 47, 48, 49 and 50. Board and front leg first in the foam pivot of clip 36.",
-  "**Coming up: legs or trunk first.** Legs in clips 7, 8 and 31; trunk in clip 40's recovery and clip 35's exit from a turn; together in clip 14.",
+  "**Coming up: legs or trunk first.** Legs in clips 7, 8 and 31; trunk in clip 40's recovery and clip 42; together in clips 14, 35 and 43.",
   "**Does the body rest in trim?** Still for 1.70 s in clip 13; a rise and fall every 0.92 s in clip 16.",
   "**Half a bob in trim:** 0.55 to 0.60 s (clips 8, 9), 0.5 s (10), 0.42 and 0.50 s (16), 0.36 s (11).",
-  "**Which arm goes up at the top turn:** the rear one in most clips; by the board's direction the front one in clip 39.",
+  "**Which arm goes up:** the rear one in top turns, now also in clip 39; the front one in clip 40's turn back.",
   "**The arm in turns:** up early in 16 of 28 turns, not in 12, and nobody found what decides it.",
   "**Cutback length:** 0.80 s in one paper, 0.96 s in another, 1.10 s in clip 9.",
   "**How long standing up takes:** 0.55 to 0.6 s in clip 35, 0.44 to 0.97 s in clip 28 depending on where the count starts, about 1.05 s in clip 43, 1.20 s in the laboratory.",
