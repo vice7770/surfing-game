@@ -2,6 +2,7 @@ import { Quaternion, Vector3, type Bone } from 'three';
 import { CLIMB_TIME, LANDING_TIME, PUSH_TIME, RECOVER_TIME } from '../../physics/AttachedRider';
 import { DUCK_BODY } from '../../physics/duckingBody';
 import { ArmSwing, armPendulum } from './armSwing';
+import { ArmClearance, type Bar } from './armClearance';
 import { BodyMoves, DEEP, HAND_LATE, POSES, channelsOf, type ArmPose, type BodyPose } from './bodyMoves';
 import { Breathing } from './breathing';
 import { Follower, balanceAlarmOf, type DrawnCues } from './causeFilter';
@@ -790,6 +791,9 @@ export class HumanoidRig {
   private readonly handClock: Record<Side, number> = { left: Number.NaN, right: Number.NaN };
   private readonly handBend = new Vector3();
   private readonly handElbow = new Vector3();
+  private readonly forearms: Record<Side, ArmClearance> = { left: new ArmClearance(), right: new ArmClearance() };
+  /** Thigh, shin, thigh, shin. */
+  private readonly legs: Bar[] = [CLIPS.clear.thigh, CLIPS.clear.shin, CLIPS.clear.thigh, CLIPS.clear.shin].map((least) => ({ from: new Vector3(), to: new Vector3(), least }));
   private readonly handWrist = new Vector3();
   private readonly clearAlong = new Vector3();
   private readonly deck = { up: new Vector3(), high: 0, over: 0 };
@@ -1118,7 +1122,10 @@ export class HumanoidRig {
     if (upright) hipsAt.addScaledVector(lift, state.uprightBlend * this.standingLift(state) - (state.phase === 'standing' ? state.standingBlend * this.pose.sink : 0));
     if (upright) this.weighBack(state, hipsAt);
     this.kneeFacing.copy(this.facing);
-    if (this.clips) this.faced(this.clips.hips, up, this.kneeFacing);
+    if (this.clips) {
+      this.rideAcross = this.swingOf(up, WORLD_UP, this.rideSwing).toes;
+      this.faced(this.clips.hips + this.deepShare(this.clips.rear) * DEEP.hips, up, this.kneeFacing);
+    }
     if (this.clips) this.clipsTrunk(this.clips, p[POINT.pelvis].distanceTo(this.scratch.copy(p[POINT.leftFoot]).add(p[POINT.rightFoot]).multiplyScalar(0.5)), hipsAt);
     this.placeHips(hipsAt);
     if (upright) {
@@ -1357,7 +1364,7 @@ export class HumanoidRig {
       if (this.clips) {
         const which = this.isRearFoot(state, side) ? 'rear' : 'front';
         const arm = Object.assign(this.clipsArmNow, this.clips[which]);
-        const deep = (arm.deep ?? 0) * smooth((-this.rideAcross - DEEP.from) / (DEEP.whole - DEEP.from));
+        const deep = this.deepShare(arm);
         arm.nose += deep * DEEP[which].nose;
         arm.toes += deep * DEEP[which].toes;
         arm.reach += deep * DEEP[which].reach;
@@ -1389,6 +1396,7 @@ export class HumanoidRig {
         this.keepElbow(state, side, shoulder, target, pole, this.diveElbowClock);
         this.elbowWas[side].copy(pole);
       }
+      if (this.clips) this.clearForearm(side, shoulder, target, pole, state.clock);
       solveTwoBone(shoulder, this.upperArm, this.lowerArm, target, pole, this.joints.elbow[side], this.joints.wrist[side]);
       this.aimLimb(BONES.arm[side], BONES.foreArm[side], shoulder, this.joints.elbow[side], this.joints.wrist[side], pole, fallen);
       // The hand's back toward the deck's normal, turning to the chest's facing as the forearm comes along the normal
@@ -2125,6 +2133,11 @@ export class HumanoidRig {
     return out;
   }
 
+  /** How much of the deep turn toward the heels (`DEEP`) the ride's own lean brings in, as far as the arm has come into the turn. */
+  private deepShare(arm: ArmPose): number {
+    return (arm.deep ?? 0) * smooth((-this.rideAcross - DEEP.from) / (DEEP.whole - DEEP.from));
+  }
+
   /**
    * The trunk where the upper body's own movement has it (`clips`): toward the nose from the world's upright, with a share
    * of how the ride's body leans more or less than it usually does (`CLIPS.ride`), and toward the toes past the
@@ -2134,7 +2147,6 @@ export class HumanoidRig {
   private clipsTrunk(clips: BodyPose, hipsHigh: number, hipsAt: Vector3): void {
     const { up } = this;
     const ride = this.swingOf(up, WORLD_UP, this.rideSwing);
-    this.rideAcross = ride.toes;
     // Below a quarter of the body's height the hips go on down and the trunk comes up again: a squat, not more fold.
     const low = minimumJerk(Math.max(0, Math.min(1, (CLIPS.squat.from - hipsHigh) / (CLIPS.squat.from - CLIPS.squat.whole))));
     let nose = clips.trunk.nose * (1 - CLIPS.squat.back * low) + CLIPS.ride.share * (ride.nose - CLIPS.ride.usual);
@@ -2162,9 +2174,11 @@ export class HumanoidRig {
       up.applyAxisAngle(axis, pelvis);
     }
     // Where the shoulders and the hips face, as from upright: turned over with the trunk, no twist of its own comes in.
-    this.faced(clips.chest, this.clipsChest, this.facing);
-    this.faced(clips.hips, up, this.hipsForward);
-    this.faced(clips.chest, WORLD_UP, this.chestAim);
+    const deep = this.deepShare(clips.rear);
+    const chest = clips.chest + deep * DEEP.chest;
+    this.faced(chest, this.clipsChest, this.facing);
+    this.faced(clips.hips + deep * DEEP.hips, up, this.hipsForward);
+    this.faced(chest, WORLD_UP, this.chestAim);
     this.left.crossVectors(this.clipsChest, this.facing).normalize();
   }
 
@@ -2222,6 +2236,19 @@ export class HumanoidRig {
     const { up, high, over } = this.deckUnder(state, palm.copy(target).addScaledVector(along, clear.heel));
     const low = clear.band - high;
     if (over > 0 && low > 0) target.addScaledVector(up, share * over * low * Math.min(1, low / clear.band));
+  }
+
+  /** A forearm kept out of both legs: the elbow gives way, and a free hand (`ArmClearance`). */
+  private clearForearm(side: Side, shoulder: Vector3, target: Vector3, pole: Vector3, clock: number): void {
+    const { hip, knee, ankle } = this.joints;
+    const { legs } = this;
+    for (const [i, leg] of SIDES.entries()) {
+      legs[2 * i].from.copy(hip[leg]);
+      legs[2 * i].to.copy(knee[leg]);
+      legs[2 * i + 1].from.copy(knee[leg]);
+      legs[2 * i + 1].to.copy(ankle[leg]);
+    }
+    this.forearms[side].clear(shoulder, this.upperArm, this.lowerArm, target, pole, legs, this.kneeFacing, 1 - this.reaching[side], clock);
   }
 
   /** How high a point is over the deck, m, along the deck's normal `up`, and how much of it is inside the rails, 0 to 1. */

@@ -149,4 +149,18 @@ describe.each(['left', 'right'] as const)('the %s hand', (side) => {
     }
     expect(hand.now.drop).toBeLessThan(-40);
   });
+
+  it('cocks back over the deck no faster than a wrist does, coming in over the rail and going out again', () => {
+    hand.reset();
+    let last: number | undefined;
+    for (let i = 0; i <= 60; i += 1) {
+      // Low from the start, over the deck within three pictures at 0.33 s and out again at 0.67 s.
+      const over = Math.max(0, Math.min(1, (i - 20) / 3, (43 - i) / 3));
+      hand.solve({ forearm: DOWN, bend: NOSE.clone().negate(), nose: NOSE, toes: TOES, clock: i / 60, share: 1, late: 0.06, touch: 0, deck: { up: DOWN.clone().negate(), high: 0.08, over } }, { ...still, drop: 12 });
+      if (last !== undefined) expect(Math.abs(hand.now.drop - last)).toBeLessThan(450 / 60);
+      last = hand.now.drop;
+      if (i === 35) expect(hand.now.drop).toBeLessThan(-40);
+    }
+    expect(hand.now.drop).toBeCloseTo(12, 0);
+  });
 });

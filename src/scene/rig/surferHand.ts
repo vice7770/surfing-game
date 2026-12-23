@@ -29,7 +29,7 @@ const PRESSED = 75;
 const TIPS = 0.17;
 const OVER_DECK = 0.012;
 /** From this far over touching it the hand gets ready for the deck, m. */
-const NEAR = 0.08;
+const NEAR = 0.15;
 
 /**
  * The fingers of a hand at rest, thumb first: how far each lies from the hand's line toward the thumb, and what its three
@@ -48,8 +48,10 @@ export const FINGERS = [
 const THUMB_IN = 0.55;
 
 const DEG = Math.PI / 180;
+/** The deck bends a wrist no faster than this, degrees a second (est.; the quickest read in the clips is 900, clip 43 at 3.45-3.55 s). */
+const WRIST = 400;
 /** A forearm turns its palm no faster than this, rad/s; and an elbow this far off the arm's line, m, has a side (`keepBack`). */
-const PALM = 9;
+const PALM = 7;
 const BENT = 0.04;
 /**
  * The wrist as a spring: a share of the damping that stops it dead (less swings further past; the clips' hands go "a little past", hands-K
@@ -114,6 +116,8 @@ export class SurferHand {
   /** The palm's neutral back at the last solve, in the heading frame, and the time since, s (0 the same moment, less than 0 a fresh start). */
   private readonly kept = new Vector3();
   private step = -1;
+  /** How far the deck has bent the wrist off its own drop, degrees. */
+  private guard = 0;
   private readonly line = new Vector3();
   private readonly B = new Vector3();
   private readonly T = new Vector3();
@@ -199,13 +203,15 @@ export class SurferHand {
     let curl = Math.max(0, pose.curl + END.curl * this.arrives);
     let open = Math.min(1, pose.open + END.open * this.arrives);
     open += (1 - open) * 0.8 * place.touch;
-    if (place.deck && place.deck.over > 0) {
-      const flat = this.offDeck(place.deck, F, drop, side);
+    const flat = place.deck && place.deck.over > 0 ? this.offDeck(place.deck, F, drop, side) - drop : 0;
+    const most = this.step < 0 ? Infinity : WRIST * this.step;
+    this.guard += Math.max(-most, Math.min(most, flat - this.guard));
+    if (this.guard !== 0) {
       // Pressed on it the fingers lie flat and apart (clip 43, 5.02-5.32 s: back 45 to 60, straight, spread, the thumb out).
-      const pressed = Math.min(1, Math.abs(flat - drop) / 40);
+      const pressed = Math.min(1, Math.abs(this.guard) / 40);
       curl *= 1 - 0.7 * pressed;
       open += Math.max(0, 0.9 - open) * pressed;
-      drop = flat;
+      drop = Math.max(-PRESSED, Math.min(HAND_LIMITS.palm, drop + this.guard));
     }
     this.now.drop = drop;
     this.now.side = side;

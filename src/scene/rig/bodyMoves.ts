@@ -78,9 +78,9 @@ export const POSES = {
   // front rail, 44/-22 at 0.94 (14.32 s); then the rear arm out behind to shoulder height, -55/41 at 0.96 (14.65 s); chest and hips 60/60. Traced.
   toesLow: { trunk: { nose: 26, toes: 40, lean: 1 }, head: 1, chest: 60, hips: 60, front: { nose: 42, toes: -24, reach: 0.95, elbow: { nose: 0.2, up: 0.6, toes: -0.8 }, hand: { drop: 4, side: -6, turn: 0, curl: 1, open: 0.2 } }, rear: { nose: -56, toes: 40, reach: 0.96, elbow: { nose: -0.5, up: 0.8, toes: 0 }, hand: { drop: 10, side: -6, turn: 0, curl: 0.9, open: 0.25 } } },
   // The stick toward the heels: the trunk comes up and leans into the turn by less than half of the ride's lean (clip 38
-  // deep 3/-24 to 3/-29, 41 3/-19, 49 2/-12, 40 quick 9/10), the chest opens (38 deep 40/52, 40 quick 10/33). The arms as in the
+  // deep 3/-24 to 3/-29, 41 3/-19, 49 2/-12, 40 quick 9/10), the chest opens (40 quick 4-19/33, 38 deep 40/52). Chest, hips and arms as in the
   // quick one, both out to the sides at the chest's height (40 at 253.5 s: front 14/-79, rear 75/53); `DEEP` with the lean. Traced.
-  heels: { trunk: { nose: 5, toes: 0, lean: 0.45 }, head: -0.7, chest: 38, hips: 50, front: { nose: 12, toes: -58, reach: 0.95, deep: 1, elbow: { nose: -1, up: -0.1, toes: -0.1 }, hand: { drop: -20, side: -6, turn: 0, curl: 0.7, open: 0.35 } }, rear: { nose: 72, toes: 50, reach: 0.96, deep: 1, elbow: { nose: -0.6, up: 0.25, toes: 0.8 }, hand: { drop: 8, side: -6, turn: 0, curl: 0.7, open: 0.15 } } },
+  heels: { trunk: { nose: 5, toes: 0, lean: 0.45 }, head: -0.7, chest: 10, hips: 33, front: { nose: 12, toes: -58, reach: 0.95, deep: 1, elbow: { nose: -1, up: -0.1, toes: -0.1 }, hand: { drop: -20, side: -6, turn: 0, curl: 0.7, open: 0.35 } }, rear: { nose: 72, toes: 50, reach: 0.96, deep: 1, elbow: { nose: -0.6, up: 0.25, toes: 0.8 }, hand: { drop: 8, side: -6, turn: 0, curl: 0.7, open: 0.15 } } },
 } satisfies Record<string, BodyPose>;
 
 /**
@@ -90,6 +90,8 @@ export const POSES = {
  */
 export const DEEP = {
   from: 44, whole: 66,
+  // The deep turns keep the chest and hips further round to the toe side (38: 40/52, 49: 43/54).
+  chest: 30, hips: 19,
   front: { nose: -14, toes: 38, reach: 0.03, elbow: { nose: 0.6, up: -0.1, toes: -0.8 }, hand: { drop: 6, side: 0, open: 0.1 } },
   rear: { nose: 62, toes: -34, reach: 0, elbow: { nose: -0.1, up: 0.45, toes: -0.6 }, hand: { drop: -24, side: 0, open: 0.4 } },
 };

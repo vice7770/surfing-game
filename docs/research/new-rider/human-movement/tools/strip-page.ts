@@ -15,9 +15,9 @@ import { RiderMotion } from '../../../../../src/scene/rig/riderMotion';
 import { createRiderVisualState } from '../../../../../src/scene/rig/riderVisualState';
 import { between, play, setRise, setSwitches } from './play';
 
-interface View { script: string; wave: number; width: number; height: number; distance: number; side: number; look?: number; fov?: number; body?: string; rows?: Row[]; pose?: string }
+interface View { script: string; wave: number; width: number; height: number; distance: number; side: number; look?: number; fov?: number; body?: string; rows?: Row[]; pose?: string; round?: boolean }
 interface Row { name: string; body?: string; pose?: string; times?: number[] }
-/** `from` and `step` s after the stand, or `times`; `side`: the camera's bearing off the board's nose at the first moment, degrees (90 its left). */
+/** `from` and `step` s after the stand, or `times`; `side`: the camera's bearing off the board's nose at the first moment, degrees (90 its left); `round`: it goes round with the board. */
 interface Spec extends View { times?: number[]; hands?: boolean; from: number; step: number; count: number }
 /** `speed` 1 or slower; `title` under the pictures. */
 interface Part extends View { from: number; to: number; speed?: number; title: string }
@@ -121,6 +121,7 @@ class Stage {
     const { camera, sun, board } = this;
     const at = board.position;
     this.renderer.setSize(this.view.width, this.view.height, false);
+    if (this.view.round && !this.view.pose) this.bearing = undefined;
     this.bearing ??= new Vector3(0, 0, 1).applyQuaternion(board.quaternion).setY(0).normalize().applyAxisAngle(UP, (this.view.side * Math.PI) / 180);
     const middle = at.clone().add(new Vector3(0, this.view.look ?? 0.8, 0));
     camera.fov = this.view.fov ?? 24;
