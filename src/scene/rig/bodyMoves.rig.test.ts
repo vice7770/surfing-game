@@ -217,6 +217,81 @@ describe('`?bodyMoves=clips`: its row in the settings', () => {
   });
 });
 
+describe('`?bodyMoves=clips`: its row turned while the surfer lies, paddles or gets up', () => {
+  /** Every bone of a surfer on flat water, every picture: its place on the board, m, and its turn there. `on`: the switch, told the time; `rise`: when they get up. */
+  function lying(on: (t: number) => boolean, { paddle = false, rise = Infinity, seconds = 3 }: { paddle?: boolean; rise?: number; seconds?: number }) {
+    Object.assign(RIG_SWITCHES, { turnLead: 'on', turnTrunk: 'into', twistHips: 'whole' });
+    try {
+      const board = new BoardBody();
+      board.place(new Vector3(0, board.shape.centerOfMass.y, 0), new Quaternion(), new Vector3(0, 0, 1.5));
+      const rider = new AttachedRider(board.shape, { phase: 'prone', stance: 'regular', ...HIS });
+      board.attach(rider);
+      const water = new PlaneWater();
+      const { bones } = createTestHumanoid();
+      const posed = new PosedBody(bones);
+      const state = createRiderVisualState();
+      const motion = new RiderMotion();
+      const names = [...bones.keys()];
+      const inverse = new Quaternion();
+      const pictures = [];
+      for (let n = 1; n < seconds / STEP; n += 1) {
+        const t = n * STEP;
+        rider.paddle = paddle && t < rise;
+        if (Math.abs(t - rise) < STEP / 2) rider.popUp();
+        board.step(STEP, water);
+        for (let i = 0; i < 7; i += 1) rider.renderPoint(i, board, state.points[i]);
+        RIG_SWITCHES.bodyMoves = on(t) ? 'clips' : undefined;
+        Object.assign(state, { phase: rider.phase, stroking: rider.paddle ? 1 : 0, clock: t, stance: 'regular', phaseBegan: on(t) ? t - rider.inPhase : Number.NaN });
+        Object.assign(state.stroke, rider.paddleStroke);
+        Object.assign(state.held, { stick: 0, crouch: 0, compress: 0 });
+        state.boardPosition.copy(board.position);
+        state.boardQuaternion.copy(board.orientation);
+        motion.update(state, t);
+        posed.update(state);
+        inverse.copy(board.orientation).invert();
+        pictures.push({ t, phase: state.phase, bones: names.map((name) => ({ name, at: bones.get(name)!.getWorldPosition(new Vector3()).sub(board.position).applyQuaternion(inverse), turn: bones.get(name)!.getWorldQuaternion(new Quaternion()).premultiply(inverse) })) });
+      }
+      return pictures;
+    } finally {
+      Object.assign(RIG_SWITCHES, { turnLead: undefined, turnTrunk: undefined, twistHips: undefined, bodyMoves: undefined });
+    }
+  }
+  type Pictures = ReturnType<typeof lying>;
+  /** The most each bone turns in a picture between two moments, degrees, and goes, m. */
+  const most = (pictures: Pictures, from: number, to: number) => {
+    const out = new Map<string, { turn: number; go: number; t: number }>();
+    pictures.forEach((p, n) => {
+      if (n === 0 || p.t < from || p.t > to) return;
+      p.bones.forEach((b, i) => {
+        const was = pictures[n - 1].bones[i];
+        const of = out.get(b.name) ?? { turn: 0, go: 0, t: 0 };
+        const turn = b.turn.angleTo(was.turn) * DEG;
+        if (turn > of.turn) of.t = p.t;
+        out.set(b.name, { turn: Math.max(of.turn, turn), go: Math.max(of.go, b.at.distanceTo(was.at)), t: of.t });
+      });
+    });
+    return out;
+  };
+  for (const [name, how, moments] of [
+    ['lying still', {}, [1.2, 1.7]],
+    ['paddling', { paddle: true }, [1.2, 1.5, 1.8]],
+    ['getting up', { rise: 1, seconds: 3.2 }, [1.1, 1.4, 1.65, 1.9, 2.05, 2.25]],
+  ] as const) {
+    it(`${name}: no bone turns over 20 degrees a picture that neither way of drawing turns so`, () => {
+      const [on, off] = [lying(() => true, how), lying(() => false, how)];
+      const list: string[] = [];
+      for (const at of moments) for (const turned of ['on', 'off'] as const) {
+        const changed = lying((t) => (t >= at - 1e-9) === (turned === 'on'), how);
+        const [a, b, c] = [changed, on, off].map((p) => most(p, at - 0.02, at + 0.65));
+        for (const [bone, { turn, go, t }] of a) {
+          if (turn > Math.max(20, 1.1 * Math.max(b.get(bone)!.turn, c.get(bone)!.turn))) list.push(`${turned} at ${at}: ${bone} ${turn.toFixed(0)} at ${t.toFixed(2)} (${b.get(bone)!.turn.toFixed(0)}, ${c.get(bone)!.turn.toFixed(0)}), ${(100 * go).toFixed(0)} cm`);
+        }
+      }
+      expect(list).toEqual([]);
+    });
+  }
+});
+
 describe('`?bodyMoves=clips`: the front pump swings the arms', () => {
   /** The owner's leg-driven press at 0.6 s and at 1.4 s, on flat water; each hand from its shoulder on the board's axes, m (`swing` in place of the ride's own, to draw the same ride without it). */
   function pumped(stance: StanceName, held: Held, swing?: number) {

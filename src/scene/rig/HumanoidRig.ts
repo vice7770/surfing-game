@@ -118,6 +118,8 @@ const SLIDES = 4;
 const LYING_LOOK = Math.atan(0.3) / DEG;
 /** `?bodyMoves=clips`: the fingers of a hand hanging loose before the stand, pressed flat on the deck (clip 43: straight, apart; `HandPose`), and round the rail in a duck-dive. */
 const FINGERS_AT = { loose: { curl: 0.8, open: 0.15 }, flat: { curl: 0.2, open: 0.6 }, grip: { curl: 1.6, open: 0 } };
+/** The switch turned in a ride, the fingers go from the one way of bending to the other in this long, s (108 degrees apart, and the hand turns too); turned on, so do the hands to their own poses. */
+const HANDS_OVER = 0.6;
 /** Lying, a board slower than this, m/s, carries a surfer who waits (`LyingStill`): on a wave the eyes stay ahead. */
 const LIE_SLOW = 1.6;
 /** Getting up, the elbows go back along the body, up and out by these shares: beside the ribs and over the deck, whichever way the arm points as the chest comes up. */
@@ -890,6 +892,12 @@ export class HumanoidRig {
   private readonly clearFrom = new Vector3();
   private readonly clearLine = new Vector3();
   private readonly clearChest = new Vector3();
+  /** The switch as last solved, and when it was turned in a ride (its row in the settings), s. */
+  private switchWas: typeof RIG_SWITCHES.bodyMoves | null = null;
+  private turnedAt = -Infinity;
+  /** How much of each hand's fingers is bent toward the palm (`FINGERS_AT`), over the fingers of before, now and as the switch was turned, 0 to 1. */
+  private readonly palmward: Record<Side, number> = { left: 0, right: 0 };
+  private readonly palmwardWas: Record<Side, number> = { left: 0, right: 0 };
   /** How many pictures of this landing have been drawn so. */
   private drawnCount = 0;
   private readonly drawnSpeed = channelsOf(POSES.normal).map(() => 0);
@@ -1612,13 +1620,19 @@ export class HumanoidRig {
         ? RIG_DETAIL.fingerCurlRelaxed + (RIG_DETAIL.fingerCurlStroke - RIG_DETAIL.fingerCurlRelaxed) * Math.max(state.stroking, diving ? dive : 0)
         : RIG_DETAIL.fingerCurlRelaxed;
       // `?bodyMoves=clips`: the fingers bend toward the palm (`curlFingers` bends the surfers' own skeletons away from it), flat on the deck and the rail.
-      if (rising || this.lie || this.clips || (diving && RIG_SWITCHES.bodyMoves === 'clips' && Number.isFinite(state.stroke.left))) {
+      const known = RIG_SWITCHES.bodyMoves === 'clips' && ((diving && Number.isFinite(state.stroke.left)) || (state.phase === 'landing' && Number.isFinite(state.held.stick)));
+      const own = rising || this.lie || this.clips || known ? 1 : 0;
+      // At once, but where the switch is turned in a ride (`HANDS_OVER`).
+      const turned = smooth((state.clock - this.turnedAt) / HANDS_OVER);
+      const palmward = this.palmward[side] = turned < 1 ? this.palmwardWas[side] + (own - this.palmwardWas[side]) * turned : own;
+      if (palmward < 1) this.curlFingers(side, curl);
+      if (palmward > 0) {
         const { loose, flat, grip } = FINGERS_AT;
         const on = Math.max(rising ? rising.hands : 0, paddles ? this.restShare[side] : 0);
         const held = state.phase === 'prone' && diving ? dive : 0;
         const of = (key: 'curl' | 'open') => { const free = loose[key] + (flat[key] - loose[key]) * on; return free + (grip[key] - free) * held; };
-        this.hands[side].fingers(of('curl'), of('open'));
-      } else this.curlFingers(side, curl);
+        this.hands[side].fingers(of('curl'), of('open'), palmward);
+      }
     }
     this.keepUpperBody(state, chestUp);
     // Sitting, the feet hang in the water: what draws from the state after the rig (the leash) follows them.
@@ -1943,6 +1957,14 @@ export class HumanoidRig {
       // When the ride says it began (`phaseBegan`), since the last picture; else now, as a slow picture first shows it.
       this.phaseSince = state.phaseBegan > this.phaseClock - 0.02 && state.phaseBegan <= state.clock ? state.phaseBegan : state.clock;
     }
+    if (!(dt >= 0 && dt < 0.25)) this.turnedAt = -Infinity;
+    else if (this.switchWas !== RIG_SWITCHES.bodyMoves) {
+      this.turnedAt = state.clock;
+      Object.assign(this.palmwardWas, this.palmward);
+      // Halfway up, the rest of the way is as without the switch.
+      this.riseSince = Number.NaN;
+    }
+    this.switchWas = RIG_SWITCHES.bodyMoves;
     this.phaseFresh = state.phase !== this.phaseName && Number.isFinite(this.phaseSince);
     this.phaseName = state.phase;
     this.phaseClock = state.clock;
@@ -2103,8 +2125,11 @@ export class HumanoidRig {
    */
   private wayUp(state: RiderVisualState): GettingUp | undefined {
     if (RIG_SWITCHES.bodyMoves !== 'clips' || !Number.isFinite(state.held.stick) || !Number.isFinite(this.phaseSince)) return undefined;
-    if (state.phase === 'push') this.riseSince = this.phaseSince;
-    else if (state.phase !== 'landing' || !(Math.abs(this.phaseSince - this.riseSince - PUSH_TIME) < 0.1)) return undefined;
+    if (state.phase === 'push') {
+      // Switched on since the push began, the surfer gets up as they began to.
+      if (this.phaseSince < this.turnedAt) return undefined;
+      this.riseSince = this.phaseSince;
+    } else if (state.phase !== 'landing' || !(Math.abs(this.phaseSince - this.riseSince - PUSH_TIME) < 0.1)) return undefined;
     const t = state.clock - this.riseSince;
     return t < GET_UP.hands.leave ? gettingUp(t, this.risingNow) : undefined;
   }
@@ -2786,7 +2811,7 @@ export class HumanoidRig {
    * `?bodyMoves=clips`: standing, the hands' own poses and their fingers (`SurferHand`) over the hands as drawn before, coming in
    * after the landing and going out in a fall over `CLIPS.hand.in` s. After the smoothing layer (`PosedBody.update`): a hand
    * follows its forearm as drawn. A hand on the tube's rail stays the rig's own. The switch turned off in a ride (its row in
-   * the settings), they go out as in a fall, and turned on, come in as after the landing.
+   * the settings), they go out as in a fall, and turned on, come in as after the landing, slower (`HANDS_OVER`).
    */
   drawHands(state: RiderVisualState): void {
     this.plantHands(state);
@@ -2805,7 +2830,8 @@ export class HumanoidRig {
     const paddle = state.phase === 'prone' ? this.paddle : undefined;
     const wanted = this.clips ? 1 - grabs : paddle ? smooth(this.paddleShare * paddle.share) : 0;
     if (dt > 0 && dt < 0.25) {
-      const most = dt / CLIPS.hand.in;
+      const turnedOn = RIG_SWITCHES.bodyMoves === 'clips' && state.clock - this.turnedAt < HANDS_OVER;
+      const most = dt / (turnedOn ? HANDS_OVER : CLIPS.hand.in);
       this.handShare[side] += Math.max(-most, Math.min(most, wanted - this.handShare[side]));
     } else if (dt !== 0) {
       this.handShare[side] = wanted;
