@@ -50,9 +50,12 @@ export function frontsNeed(front: ArrayLike<number>, rows: number, eye: { x: num
 /** Seconds within which a closed row of the ring is empty: the motion lets its pieces age that fast. */
 export const FOAM_CLOSING = 4;
 
+/** Rows of a strip. */
+export const FOAM_STRIP = 16;
+
 /**
- * Which rows of the ring are in use. Births go only into rows below `open`, which follows what the fronts need: up at once, down
- * by eight rows ten times a second, so that the foam thins evenly. `filled`: no row from there on holds a piece, so nobody needs to look at it.
+ * Which rows of the ring are in use, in strips of sixteen. Births go only into rows below `open`, which follows what the fronts need: up at
+ * once, down by a strip five times a second, so that the foam thins evenly. `filled`: no row from there on holds a piece, so nobody needs to look at it.
  */
 export class FoamRows {
   open: number;
@@ -68,9 +71,9 @@ export class FoamRows {
 
   /** `needs`: places the fronts would fill now; 0 closes all. */
   take(needs: number, seconds: number): void {
-    const wants = needs > 0 ? Math.min(this.last, this.first + 8 * Math.ceil((this.least + needs) / (8 * this.width))) : this.first;
+    const wants = needs > 0 ? Math.min(this.last, this.first + FOAM_STRIP * Math.ceil((this.least + needs) / (FOAM_STRIP * this.width))) : this.first;
     this.lower += seconds;
-    if (wants >= this.open) { this.open = wants; this.lower = 0; } else if (this.lower >= 0.1) { this.open = Math.max(wants, this.open - 8); this.lower = 0; }
+    if (wants >= this.open) { this.open = wants; this.lower = 0; } else if (this.lower >= 0.2) { this.open = Math.max(wants, this.open - FOAM_STRIP); this.lower = 0; }
     this.peak = Math.max(this.peak, this.open);
     this.since += seconds;
     if (this.open >= this.filled) { this.filled = this.peak = this.open; this.since = 0; return; }

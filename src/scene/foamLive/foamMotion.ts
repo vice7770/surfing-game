@@ -3,9 +3,9 @@ import { FOAM_LAWS } from '../../wave/foamEngine/foamBirths';
 import { FOAM_PACKED, FOAM_PILE_CELLS, FOAM_PILE_LEVELS, FoamPile, foamPilePars, foamRowsPars, foamBedPars, foamFacePars, foamWaterPars, type FoamFrontUniforms, type FoamWaterUniforms } from './foamFill';
 import { FoamEddies, foamChancePars, foamChancePicture, foamEddyPars } from './foamChance';
 import { FOAM_SPRAY, foamSprayPars } from './foamSpray';
-import { FOAM_FAR_BEHIND, FOAM_FAR_CELLS, FOAM_CLOSING, FOAM_PICKS, FoamRows, frontsNeed, pickFar, pickFronts } from './foamPick';
+import { FOAM_FAR_BEHIND, FOAM_FAR_CELLS, FOAM_CLOSING, FOAM_PICKS, FOAM_STRIP, FoamRows, frontsNeed, pickFar, pickFronts } from './foamPick';
 import {
-  FOAM_FAR_PLACES, FOAM_LIVE_HEIGHT, FOAM_LIVE_PLACES, FOAM_LIVE_WIDTH, FOAM_STEP, FOAM_THROWN_PLACES, FoamPass, FoamState, foamPasses, foamPiecePars, foamTarget,
+  FOAM_FAR_PLACES, FOAM_LIVE_HEIGHT, FOAM_LIVE_PLACES, FOAM_LIVE_WIDTH, FOAM_STEP, FOAM_THROWN_PLACES, FoamPass, FoamState, foamPasses, foamPiecePars,
 } from './foamState';
 
 /**
@@ -124,7 +124,8 @@ export interface FoamFilling {
 export const FOAM_FORCES: FoamForces = { lift: 1 / 0.45, get slope() { return FOAM_LAWS.slope; }, waterTime: 0.14, pullTime: 0.04, crumbles: 1, layered: 1, bottom: 0.5, top: 1.2, slides: 0.4, along: 1, tips: 0.4, spreads: 0.5, eddy: 2.5, eddyFine: 0.5, eddySize: 1.4, eddyLife: 1.4, eddyUp: 0.7, gather: 0.7, heads: 2, lumpSize: 0.5, lumpLife: 0.7, rolls: 1, spent: 2.5 };
 export const FOAM_FILLING: FoamFilling = { fillTime: 0.25, forward: [1.05, 1.3], up: [0.02, 0.1], thrownUp: [0.12, 0.4], thrown: 0.7, alone: 0.2, gusts: 0.32, humpWide: 0.8, humpLife: 1.6, humpSmall: 0.8, surges: 0.2, amount: 0.78, lumps: 1.2, runsOff: 2, fingers: 1.3, spray: 1, sprayUp: [0.2, 0.7], least: 0.035, leastFar: 0.0039, skin: 2.2, open: [0.03, 0.09], hides: [0.07, 0.2], breaks: 0.2, largest: 0.7, most: 0.24 };
 
-/** The first of the rows that belong to the far fronts, and how long after the last birth something thrown may still be about, s. */
+/** The first row of the mass, the first of the rows that belong to the far fronts, and how long after the last birth something thrown may still be about, s. */
+const FIRST_ROW = FOAM_THROWN_PLACES / FOAM_LIVE_WIDTH;
 const FAR_ROW = FOAM_LIVE_HEIGHT - FOAM_FAR_PLACES / FOAM_LIVE_WIDTH;
 const THROWN_LASTS = 8;
 
@@ -188,7 +189,6 @@ uniform sampler2D foamPlace;
 uniform sampler2D foamMove;
 uniform sampler2D foamGoing;
 uniform sampler2D foamFront;
-uniform sampler2D foamFree;
 /** Which front to look at (\`foamPick\`): its row, and how likely it is picked. */
 uniform sampler2D foamPicks;
 /** Which front stands in a metre of the sea along x, for the pieces beyond the grid (\`pickFar\`). */
@@ -213,6 +213,8 @@ ${foamPilePars}
 ${foamRowsPars}
 ${foamFacePars}
 ${COMMON}
+/** Empty places of the mass's part of the ring. x: among those that are open. y: all. */
+in vec2 emptyPlaces;
 layout( location = 0 ) out vec4 nextPlace;
 layout( location = 1 ) out vec4 nextMove;
 /** How high it will be over the water of the next step, for whoever counts; far below for an empty place. */
@@ -378,7 +380,7 @@ void sprays( int row, float share, vec4 a, vec4 d, uint name, vec4 crest, vec4 w
   float each = mist ? ${FOAM_SPRAY.puff.water.toExponential(2)} * pow( size / ${FOAM_SPRAY.puff.size.toFixed(3)}, 2.0 ) : ${FOAM_SPRAY.drop.water.toExponential(2)} * pow( size / ${FOAM_SPRAY.drop.size.toFixed(3)}, 2.0 );
   float lump = foamLumps( foamInFront( xz, crest.zw, r * long_ ), max( 0.1, lumpSize * own.z ), lumpLife );
   float flies = spray * foamSprayRate( mass.x, wave.y, own.y, slope_ ) * ( mist ? ${FOAM_SPRAY.mist.toFixed(2)} : ${(1 - FOAM_SPRAY.mist).toFixed(2)} ) * ( 1.0 + 0.8 * lump );
-  float looks = max( 1.0, texelFetch( foamFree, ivec2( 0 ), 0 ).x ) * share * SPRAY_LOOKS * ( mist ? MIST_LOOKS : 1.0 - MIST_LOOKS );
+  float looks = max( 1.0, emptyPlaces.x ) * share * SPRAY_LOOKS * ( mist ? MIST_LOOKS : 1.0 - MIST_LOOKS );
   if ( a.w >= flies * wave.x * step_ / each / looks ) return;
   float rises = wave.y * mix( sprayUp.x, sprayUp.y, c.z * c.z );
   // The finest is stopped by the air at once: it is born where the drops have carried it.
@@ -429,7 +431,7 @@ void fill( ivec2 slot ) {
   vec4 water = foamWaterAt( xz, slope );
   if ( water.x - foamBedAt( xz ) < 0.03 ) return;
   float far = distance( eye.xyz, vec3( xz.x, water.x, xz.y ) );
-  vec2 none = texelFetch( foamFree, ivec2( 0 ), 0 ).xy;
+  vec2 none = emptyPlaces;
   float empty = none.x;
   float small = foamGrain( far, none.y );
   vec4 b = foamDice4( name, uint( tick ), 2u );
@@ -530,7 +532,7 @@ void main() {
   // leaves behind has to be gone as soon there as near the eye.
   if ( kind < 2.5 ) ages *= sqrt( foamGrainAt( distance( eye.xyz, place.xyz ) ) / least );
   // When the ring gets full, what lies outside the fronts goes first: many small pieces with hardly any foam in them.
-  if ( kind < 2.5 ) ages *= 1.0 + 4.0 * ( 1.0 - drives ) * foamTight( texelFetch( foamFree, ivec2( 0 ), 0 ).y );
+  if ( kind < 2.5 ) ages *= 1.0 + 4.0 * ( 1.0 - drives ) * foamTight( emptyPlaces.y );
   // Spray that falls back into the foam or the water is gone.
   float age = place.w + step_ * ( kind > 2.5 ? 1.0 + 8.0 * step( over, have ) * step( move.y, 0.0 ) : ages );
   // A row that is closed empties in time.
@@ -608,7 +610,7 @@ void main() {
   float size = fract( move.w );
   if ( kind < 1.5 ) {
     float far = distance( eye.xyz, place.xyz );
-    float small = foamGrain( far, texelFetch( foamFree, ivec2( 0 ), 0 ).y );
+    float small = foamGrain( far, emptyPlaces.y );
     float shows = small * foamShows( uint( slot.y * ${FOAM_LIVE_WIDTH} + slot.x ) );
     float less = max( 0.0, size - shows ) * ( 1.0 - smoothstep( open.x, open.y, ( have - under ) * least / foamGrainAt( far ) ) ) * ( 1.0 - exp( - step_ / breaks ) );
     // In whole parts of 7919, so that its own chance (\`foamChance\`), and with it its picture, stays what it is.
@@ -621,26 +623,28 @@ void main() {
 }
 `;
 
-/** How many places of the mass's part of the ring are empty: one in four looked at, others each step, in sums of 32 x 32, then the sum of those. */
-const FREE_FRAGMENT = /* glsl */ `
+/**
+ * The ring is drawn in strips of rows: first the ones in use, then the one of the far fronts. Each strip counts the empty places in itself,
+ * one in eight looked at and others each step, and takes the others for alike: that costs a few looks and no picture of its own.
+ */
+const MOTION_VERTEX = /* glsl */ `
 uniform sampler2D foamPlace;
-uniform int tick, openTo;
-/** x: among those that are open. y: all. */
-out vec4 free;
+uniform int tick, openTo, filled;
+out vec2 emptyPlaces;
 void main() {
-  ivec2 corner = ivec2( gl_FragCoord.xy ) * 32 + ivec2( tick & 1, ${FOAM_THROWN_PLACES / FOAM_LIVE_WIDTH} + ( ( tick >> 1 ) & 1 ) );
-  float n = 0.0, all = 0.0;
-  for ( int j = 0; j < 32; j += 2 ) for ( int i = 0; i < 32; i += 2 ) if ( corner.y + j < ${FOAM_LIVE_HEIGHT - FOAM_FAR_PLACES / FOAM_LIVE_WIDTH} && ( corner.y + j >= openTo || texelFetch( foamPlace, corner + ivec2( i, j ), 0 ).w < 0.0 ) ) { all += 4.0; if ( corner.y + j < openTo ) n += 4.0; }
-  free = vec4( n, all, 0.0, 0.0 );
-}
-`;
-const FREE_SUM_FRAGMENT = /* glsl */ `
-uniform sampler2D parts;
-out vec4 free;
-void main() {
-  vec2 n = vec2( 0.0 );
-  for ( int j = 0; j < ${FOAM_LIVE_HEIGHT / 32}; j ++ ) for ( int i = 0; i < ${FOAM_LIVE_WIDTH / 32}; i ++ ) n += texelFetch( parts, ivec2( i, j ), 0 ).xy;
-  free = vec4( n, 0.0, 0.0 );
+  int strip = gl_VertexID / 6, corner = gl_VertexID - 6 * strip;
+  int row = strip * ${FOAM_STRIP};
+  if ( row >= filled ) row += ${FAR_ROW} - filled;
+  int open = openTo - ${FIRST_ROW};
+  // What was thrown has no births of its own, but it too has to know how full the ring is.
+  int from = row < ${FIRST_ROW} ? ${FIRST_ROW} + row % max( ${FOAM_STRIP}, open ) : row;
+  float n = 0.0;
+  if ( open > 0 && row < ${FAR_ROW} ) for ( int j = 0; j < ${FOAM_STRIP}; j += 2 ) for ( int i = 0; i < ${FOAM_LIVE_WIDTH}; i += 4 )
+    if ( texelFetch( foamPlace, ivec2( i + ( ( tick + j / 2 ) & 3 ), from + j + ( ( tick >> 2 ) & 1 ) ), 0 ).w < 0.0 ) n += 8.0;
+  n *= float( open ) / ${FOAM_STRIP}.0;
+  emptyPlaces = vec2( n, n + float( ( ${FAR_ROW} - openTo ) * ${FOAM_LIVE_WIDTH} ) );
+  vec2 side = vec2( corner == 1 || corner == 2 || corner == 4 ? 1.0 : 0.0, corner == 2 || corner == 4 || corner == 5 ? 1.0 : 0.0 );
+  gl_Position = vec4( side.x * 2.0 - 1.0, ( float( row ) + side.y * ${FOAM_STRIP}.0 ) / ${FOAM_LIVE_HEIGHT}.0 * 2.0 - 1.0, 0.0, 1.0 );
 }
 `;
 
@@ -656,7 +660,7 @@ export class FoamMotion {
   /** How many of the smallest pieces the fronts' foam would make now (`frontsNeed`). */
   needs = 0;
   /** The rows of the ring in use: thrown and mass below `filled`; the pieces of the far fronts have their own at the end. */
-  readonly rows = new FoamRows(FOAM_THROWN_PLACES / FOAM_LIVE_WIDTH, FAR_ROW, FOAM_LIVE_WIDTH, OPEN_LEAST);
+  readonly rows = new FoamRows(FIRST_ROW, FAR_ROW, FOAM_LIVE_WIDTH, OPEN_LEAST);
   /** Steps for which the far fronts' rows still have to be drawn, seconds since a piece was thrown, whether the last step counted, and whether there was no foam at all. */
   private farSteps = 0;
   private thrownFor = Infinity;
@@ -668,10 +672,6 @@ export class FoamMotion {
   /** Where the last step was seen from. */
   get from(): Readonly<Vector4> { return this.eye; }
   private readonly pass: FoamPass;
-  private readonly freeParts = foamTarget(FOAM_LIVE_WIDTH / 32, FOAM_LIVE_HEIGHT / 32, 1, FloatType);
-  private readonly freeSum = foamTarget(1, 1, 1, FloatType);
-  private readonly freePass: FoamPass;
-  private readonly freeSumPass: FoamPass;
   private readonly far = new DataTexture(new Float32Array(FOAM_FAR_CELLS * FOAM_FAR_BEHIND), FOAM_FAR_CELLS, FOAM_FAR_BEHIND, RedFormat, FloatType);
   private readonly picks = new DataTexture(new Float32Array(2 * FOAM_PICKS), FOAM_PICKS, 1, RGFormat, FloatType);
   private steps = 0;
@@ -681,14 +681,12 @@ export class FoamMotion {
     this.pile = new FoamPile(this.state, sea, front);
     const uniforms: Record<string, IUniform> = {
       ...this.state.uniforms, ...this.pile.uniforms, ...this.pile.waterUniforms, waterBed: sea.waterBed ?? { value: null }, ...this.pile.inner, foamFront: front.foamFront, foamFrontRows: front.foamFrontRows,
-      foamFree: { value: this.freeSum.texture }, foamChanceMap: { value: this.chance }, foamEddies: { value: this.eddies.picture }, openTo: { value: 0 }, foamPicks: { value: this.picks }, foamFar: { value: this.far }, step_: { value: FOAM_STEP }, tick: { value: 0 }, time: { value: 0 }, wind: { value: this.wind }, eye: { value: this.eye }, foamBody: { value: this.body },
+      filled: { value: 0 }, foamChanceMap: { value: this.chance }, foamEddies: { value: this.eddies.picture }, openTo: { value: 0 }, foamPicks: { value: this.picks }, foamFar: { value: this.far }, step_: { value: FOAM_STEP }, tick: { value: 0 }, time: { value: 0 }, wind: { value: this.wind }, eye: { value: this.eye }, foamBody: { value: this.body },
       sprayUp: { value: new Vector2() }, forward: { value: new Vector2() }, up_: { value: new Vector2() }, thrownUp: { value: new Vector2() }, open: { value: new Vector2() }, hides: { value: new Vector2() },
     };
     for (const name of ['slope_', ...Object.keys(this.forces).filter((key) => key !== 'slope'), 'fillTime', 'thrown', 'alone', 'gusts', 'humpWide', 'humpLife', 'humpSmall', 'surges', 'amount', 'lumps', 'runsOff', 'fingers', 'spray', 'least', 'leastFar', 'skin', 'breaks', 'largest', 'most']) uniforms[name] = { value: 0 };
     uniforms.along = this.pile.along;
-    this.pass = new FoamPass(uniforms, MOTION_FRAGMENT);
-    this.freePass = new FoamPass({ foamPlace: this.state.uniforms.foamPlace, tick: uniforms.tick, openTo: uniforms.openTo }, FREE_FRAGMENT);
-    this.freeSumPass = new FoamPass({ parts: { value: this.freeParts.texture } }, FREE_SUM_FRAGMENT);
+    this.pass = new FoamPass(uniforms, MOTION_FRAGMENT, { vertex: MOTION_VERTEX, triangles: true });
   }
 
   /**
@@ -716,13 +714,14 @@ export class FoamMotion {
     this.needs = fronts ? frontsNeed(fronts, this.front.foamFrontRows.value, eye, grain, middle, FOAM_FAR_FROM + 20) : 0;
     this.rows.take(this.needs, FOAM_STEP);
     uniforms.openTo.value = this.rows.open;
+    uniforms.filled.value = this.rows.filled;
     this.eddies.at(uniforms.time.value as number, this.forces.eddyLife, this.forces.eddySize, this.forces.eddyFine);
     // Both pictures of the ring lose the last of them.
     this.farSteps = pickFar(fronts ?? [], fronts ? this.front.foamFrontRows.value : 0, middle, FOAM_FAR_FROM - 4, this.far.image.data as Float32Array) > 0 ? 3 : Math.max(0, this.farSteps - 1);
     this.far.needsUpdate = true;
     this.thrownFor = count > 0 ? 0 : this.thrownFor + FOAM_STEP;
     // Without foam near the eye nothing is counted: only what was thrown moves. Without any foam nothing runs at all.
-    const near = this.rows.filled > FOAM_THROWN_PLACES / FOAM_LIVE_WIDTH, was = this.idle;
+    const near = this.rows.filled > FIRST_ROW, was = this.idle;
     this.idle = !near && this.farSteps === 0 && this.thrownFor > THROWN_LASTS;
     this.steps += 1;
     if (this.idle) {
@@ -736,13 +735,9 @@ export class FoamMotion {
       this.pile.waterUniforms.foamWaterLag.value = lag;
       this.state.bear(renderer, thrown, count);
       // Once more after the last of it, so that the pictures are empty.
-      if (near || this.counted) {
-        this.pile.count(renderer, middle.x, middle.z, this.rows.filled * FOAM_LIVE_WIDTH);
-        this.freePass.draw(renderer, this.freeParts);
-        this.freeSumPass.draw(renderer, this.freeSum);
-      }
+      if (near || this.counted) this.pile.count(renderer, middle.x, middle.z, this.rows.filled * FOAM_LIVE_WIDTH);
       this.counted = near;
-      this.pass.draw(renderer, this.state.target, { rows: this.farSteps > 0 ? [[0, this.rows.filled], [FAR_ROW, FOAM_LIVE_HEIGHT]] : [[0, this.rows.filled]] });
+      this.pass.draw(renderer, this.state.target, { points: 6 * (this.rows.filled / FOAM_STRIP + (this.farSteps > 0 ? 1 : 0)) });
       this.state.swap();
     });
   }
@@ -758,12 +753,12 @@ export class FoamMotion {
   }
 
   get parts(): { passes: Record<string, FoamPass>; targets: Record<string, unknown> } {
-    return { passes: { ...this.pile.parts.passes, free: this.freePass, freeSum: this.freeSumPass, motion: this.pass }, targets: { ...this.pile.parts.targets, free: this.freeParts, freeSum: this.freeSum, motion: this.state.target } };
+    return { passes: { ...this.pile.parts.passes, motion: this.pass }, targets: { ...this.pile.parts.targets, motion: this.state.target } };
   }
 
   dispose(): void {
     this.state.dispose();
     this.pile.dispose();
-    for (const thing of [this.pass, this.freePass, this.freeSumPass, this.freeParts, this.freeSum, this.picks, this.far, this.chance, this.eddies.picture]) thing.dispose();
+    for (const thing of [this.pass, this.picks, this.far, this.chance, this.eddies.picture]) thing.dispose();
   }
 }

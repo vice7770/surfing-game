@@ -86,20 +86,9 @@ export class FoamPass {
     this.scene.add(drawn);
   }
 
-  /** Draw into `target`, over what is there unless `clear`; with `rows` only into those. The caller has put `autoClear` off (`foamPasses`). */
-  draw(renderer: WebGLRenderer, target: WebGLRenderTarget, { points, clear = false, rows }: { points?: number; clear?: boolean; rows?: readonly (readonly [number, number])[] } = {}): void {
+  /** Draw into `target`, over what is there unless `clear`. The caller has put `autoClear` off (`foamPasses`). */
+  draw(renderer: WebGLRenderer, target: WebGLRenderTarget, { points, clear = false }: { points?: number; clear?: boolean } = {}): void {
     if (points !== undefined) this.geometry.setDrawRange(0, points);
-    if (rows) {
-      // Only these rows, from and to: the others keep what they hold.
-      target.scissorTest = true;
-      for (const [from, to] of rows) {
-        target.scissor.set(0, from, target.width, to - from);
-        renderer.setRenderTarget(target);
-        renderer.render(this.scene, CAMERA);
-      }
-      target.scissorTest = false;
-      return;
-    }
     renderer.setRenderTarget(target);
     if (clear) renderer.clear(true, false, false);
     renderer.render(this.scene, CAMERA);

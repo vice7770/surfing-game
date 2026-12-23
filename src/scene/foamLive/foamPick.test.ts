@@ -78,7 +78,7 @@ describe('the rows of the ring in use', () => {
   it('opens at once what the fronts need, and all of it when they need more than there is', () => {
     const r = rows();
     r.take(9000, 1 / 60);
-    expect(r.open).toBe(32 + 8 * Math.ceil(15000 / 4096));
+    expect(r.open).toBe(32 + 16 * Math.ceil(15000 / 8192));
     expect(r.filled).toBe(r.open);
     r.take(3e5, 1 / 60);
     expect([r.open, r.filled]).toEqual([240, 240]);
@@ -107,6 +107,6 @@ describe('the rows of the ring in use', () => {
     r.take(9000, 1 / 60);
     expect(r.open).toBe(240);
     go(r, 9000, 1);
-    expect(r.open).toBeGreaterThan(150);
+    expect(r.open).toBeGreaterThan(140);
   });
 });

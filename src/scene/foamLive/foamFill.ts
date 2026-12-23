@@ -188,6 +188,8 @@ vec4 foamRowsRead( sampler2D sheet, int level, vec2 cell, float row ) {
 /** Places along the face a row's profile is worked out at, from the crest to `FACE_REACH` lengths of its mass. */
 const FACE_STEPS = 16;
 const FACE_REACH = 1.6;
+/** Each front has a block of 4 x 4 texels, so many blocks side by side. */
+const FACE_WIDE = 64;
 
 /**
  * GLSL: how the mass lies along the wave's own face (docs/research/foam-engine/START.md, 4): a place \`s\` metres from the crest down
@@ -196,37 +198,45 @@ const FACE_REACH = 1.6;
  */
 export const foamFacePars = /* glsl */ `
 uniform sampler2D foamFace;
+vec4 foamFaceStep( int row, int k ) { return texelFetch( foamFace, ivec2( row % ${FACE_WIDE}, row / ${FACE_WIDE} ) * 4 + ivec2( k & 3, k >> 2 ), 0 ); }
 vec4 foamFaceAt( int row, float s, float long_ ) {
   float u = s / ( ${FACE_REACH} * long_ ) * ${FACE_STEPS - 1}.0;
-  if ( u <= 0.0 ) return vec4( s, texelFetch( foamFace, ivec2( 0, row ), 0 ).yzw );
+  if ( u <= 0.0 ) return vec4( s, foamFaceStep( row, 0 ).yzw );
   int k = min( int( u ), ${FACE_STEPS - 2} );
-  vec4 a = texelFetch( foamFace, ivec2( k, row ), 0 ), b = texelFetch( foamFace, ivec2( k + 1, row ), 0 );
+  vec4 a = foamFaceStep( row, k ), b = foamFaceStep( row, k + 1 );
   return vec4( b.x + max( 0.0, s - ${FACE_REACH} * long_ ), b.yzw ) + min( 0.0, u - float( k + 1 ) ) * ( b - a );
 }
 /** The way down the face to a place that lies \`ahead\` m before the crest on the ground. */
 float foamFaceAlong( int row, float ahead, float long_ ) {
   if ( ahead <= 0.0 ) return ahead;
-  float one = ${FACE_REACH} * long_ / ${FACE_STEPS - 1}.0, from = 0.0;
-  for ( int k = 1; k < ${FACE_STEPS}; k ++ ) {
-    float to = texelFetch( foamFace, ivec2( k, row ), 0 ).x;
-    if ( ahead < to ) return ( float( k - 1 ) + ( ahead - from ) / max( 1e-4, to - from ) ) * one;
-    from = to;
+  float one = ${FACE_REACH} * long_ / ${FACE_STEPS - 1}.0, from = 0.0, to = foamFaceStep( row, ${FACE_STEPS - 1} ).x;
+  if ( ahead >= to ) return ${FACE_REACH} * long_ + ahead - to;
+  int low = 0, high = ${FACE_STEPS - 1};
+  for ( int n = 0; n < 4 && high - low > 1; n ++ ) {
+    int k = ( low + high ) >> 1;
+    float there = foamFaceStep( row, k ).x;
+    if ( ahead < there ) { high = k; to = there; } else { low = k; from = there; }
   }
-  return ${FACE_REACH} * long_ + ahead - from;
+  return ( float( low ) + ( ahead - from ) / max( 1e-4, to - from ) ) * one;
 }
 `;
 
-const FACE_FRAGMENT = /* glsl */ `
+/** One point a front, that works out its whole profile once; the fragments only write it down. */
+const FACE_VERTEX = /* glsl */ `
 uniform sampler2D foamFront;
-uniform int foamFrontRows;
 /** 1: along the face. 0: laid level ahead of the crest. */
 uniform float along;
 ${foamWaterPars}
-out vec4 face;
+flat out vec4 aheads[ 4 ];
+flat out vec4 thicks[ 4 ];
+flat out vec4 cosines[ 4 ];
+flat out float reaches;
 void main() {
-  int row = int( gl_FragCoord.y ), mine = int( gl_FragCoord.x );
-  face = vec4( 0.0 );
-  if ( row >= foamFrontRows ) return;
+  int row = gl_VertexID;
+  gl_Position = vec4( ( vec2( float( row % ${FACE_WIDE} ), float( row / ${FACE_WIDE} ) ) + 0.5 ) / ${FACE_WIDE}.0 * 2.0 - 1.0, 0.0, 1.0 );
+  gl_PointSize = 4.0;
+  for ( int k = 0; k < 4; k ++ ) aheads[ k ] = thicks[ k ] = cosines[ k ] = vec4( 0.0 );
+  reaches = 0.0;
   vec4 crest = texelFetch( foamFront, ivec2( 0, row ), 0 );
   float high = texelFetch( foamFront, ivec2( 1, row ), 0 ).z;
   float long_ = texelFetch( foamFront, ivec2( 2, row ), 0 ).y;
@@ -261,7 +271,7 @@ void main() {
     }
   }
   // Thin where the face is steep, thick where it is flat, the same foam in all.
-  float even = 0.0, leans = 0.0, own = 1.0;
+  float even = 0.0, leans = 0.0;
   for ( int k = 0; k < ${FACE_STEPS}; k ++ ) {
     float s = float( k ) * one / reach;
     float lens = s < 1.0 ? pow( 1.0 - s, 0.75 ) : 0.0;
@@ -269,20 +279,35 @@ void main() {
     if ( k == 0 ) lens *= 0.5;
     even += lens;
     leans += lens * thick;
-    if ( k == mine ) own = thick;
+    float cosine = 1.0 / sqrt( 1.0 + steep[ k ] * steep[ k ] );
+    aheads[ k >> 2 ][ k & 3 ] = ahead[ k ];
+    thicks[ k >> 2 ][ k & 3 ] = thick / cosine;
+    cosines[ k >> 2 ][ k & 3 ] = cosine;
   }
-  float cosine = 1.0 / sqrt( 1.0 + steep[ mine ] * steep[ mine ] );
-  face = vec4( ahead[ mine ], own * even / leans / cosine, cosine, reach );
+  for ( int k = 0; k < 4; k ++ ) thicks[ k ] *= even / leans;
+  reaches = reach;
+}
+`;
+const FACE_FRAGMENT = /* glsl */ `
+flat in vec4 aheads[ 4 ];
+flat in vec4 thicks[ 4 ];
+flat in vec4 cosines[ 4 ];
+flat in float reaches;
+out vec4 face;
+void main() {
+  ivec2 at = ivec2( gl_FragCoord.xy ) & 3;
+  face = vec4( aheads[ at.y ][ at.x ], thicks[ at.y ][ at.x ], cosines[ at.y ][ at.x ], reaches );
 }
 `;
 
 const MAP_VERTEX = /* glsl */ `
 uniform sampler2D foamFront;
 ${LEVELS}
-flat out vec4 mass;
-flat out vec4 runs;
-flat out vec2 tile;
-flat out int line;
+/** The same at all corners, and so all over; \`flat\` would make the card's driver sort the corners first. */
+out vec4 mass;
+out vec4 runs;
+out vec2 tile;
+out float line;
 out vec2 at;
 out vec2 strip;
 void main() {
@@ -290,7 +315,8 @@ void main() {
   int quad = gl_VertexID / 6;
   int corner = gl_VertexID - 6 * quad;
   int level = quad & ${FOAM_PILE_LEVELS - 1};
-  int row = line = quad / ${FOAM_PILE_LEVELS};
+  int row = quad / ${FOAM_PILE_LEVELS};
+  line = float( row );
   vec4 crest = texelFetch( foamFront, ivec2( 0, row ), 0 );
   vec4 wave = texelFetch( foamFront, ivec2( 1, row ), 0 );
   mass = texelFetch( foamFront, ivec2( 2, row ), 0 );
@@ -312,10 +338,10 @@ void main() {
 `;
 
 const MAP_FRAGMENT = /* glsl */ `
-flat in vec4 mass;
-flat in vec4 runs;
-flat in vec2 tile;
-flat in int line;
+in vec4 mass;
+in vec4 runs;
+in vec2 tile;
+in float line;
 in vec2 at;
 in vec2 strip;
 layout( location = 0 ) out vec4 place;
@@ -327,8 +353,9 @@ void main() {
   float s = strip.y / mass.y;
   float w = max( 0.0, 1.0 - abs( strip.x ) ) / ( 1.0 + s * s );
   w *= clamp( strip.y + mass.y + 1.0, 0.0, 1.0 ) * clamp( 1.6 * mass.y + 1.0 - strip.y, 0.0, 1.0 );
-  float down = foamFaceAlong( line, strip.y, mass.y );
-  vec4 lies = foamFaceAt( line, down, mass.y );
+  int row = int( line + 0.5 );
+  float down = foamFaceAlong( row, strip.y, mass.y );
+  vec4 lies = foamFaceAt( row, down, mass.y );
   place = vec4( down, mass.z * mass.y / max( 0.1, lies.w ) * lies.y, lies.w, 1.0 ) * w;
   going = runs * w;
 }
@@ -593,7 +620,7 @@ export class FoamPile {
   private waterWas?: WebGLRenderTarget;
   private readonly passes: Record<'water' | 'face' | 'map' | 'count' | 'pile' | 'smooth' | 'push', FoamPass>;
   private readonly map = foamTarget(2 * FOAM_PILE_CELLS, 2 * FOAM_PILE_CELLS, 2, HalfFloatType, LinearFilter);
-  private readonly face = foamTarget(FACE_STEPS, FOAM_FRONT_ROWS, 1);
+  private readonly face = foamTarget(4 * FACE_WIDE, (4 * FOAM_FRONT_ROWS) / FACE_WIDE, 1);
   /** What the pieces fill: their own row, and in the second picture the row above it. */
   private readonly rows = foamTarget(FOAM_PILE_LEVELS * FOAM_PILE_CELLS, ROWS * FOAM_PILE_CELLS, 2, HalfFloatType);
   /** The push, and the rows with both counts in one. */
@@ -626,7 +653,7 @@ export class FoamPile {
       water: new FoamPass({
         waterSurface: sea.waterSurface, waterFlow: sea.waterFlow, waterGrid: sea.waterGrid, waterGridSize: sea.waterGridSize, was: { value: null }, before: { value: new Vector4() },
       }, WATER_FRAGMENT),
-      face: new FoamPass({ ...this.waterUniforms, foamFront: front.foamFront, foamFrontRows: front.foamFrontRows, along: this.along }, FACE_FRAGMENT),
+      face: new FoamPass({ ...this.waterUniforms, foamFront: front.foamFront, along: this.along }, FACE_FRAGMENT, { vertex: FACE_VERTEX }),
       map: new FoamPass({ foamFront: front.foamFront, foamPileFrom, foamFace }, MAP_FRAGMENT, { ...points(MAP_VERTEX), triangles: true }),
       count: new FoamPass({ ...state.uniforms, foamOver: state.over, ...this.waterUniforms, foamMap, foamPileFrom }, COUNT_FRAGMENT, points(COUNT_VERTEX.replace('float foamLayerOf( vec4 map );', LAYER_OF))),
       pile: new FoamPass({ ...counts, foamMap, foamPileFrom }, PILE_FRAGMENT),
@@ -663,8 +690,9 @@ export class FoamPile {
   count(renderer: WebGLRenderer, x: number, z: number, places = FOAM_LIVE_PLACES): void {
     pileCorners(x, z, this.from, this.cell);
     const { passes } = this;
-    passes.face.draw(renderer, this.face);
-    passes.map.draw(renderer, this.map, { points: 6 * FOAM_PILE_LEVELS * Math.min(FOAM_FRONT_ROWS, this.front.foamFrontRows.value), clear: true });
+    const fronts = Math.min(FOAM_FRONT_ROWS, this.front.foamFrontRows.value);
+    passes.face.draw(renderer, this.face, { points: fronts });
+    passes.map.draw(renderer, this.map, { points: 6 * FOAM_PILE_LEVELS * fronts, clear: true });
     passes.count.draw(renderer, this.rows, { points: 2 * places, clear: true });
     passes.pile.draw(renderer, this.raw);
     passes.smooth.draw(renderer, this.pile);
