@@ -1,0 +1,76 @@
+# What I expect of `?legPace=turn`, and the lines it has to pass
+
+*The builder (Claude Opus 5.6), 2026-12-23. Written and committed before the switch had ridden anything here, its unit tests included. The brief: `BRIEF.md`. The bench's own numbers (its section 2) were known to me, and so were
+order 11's rows of today's game.*
+
+## 1. The rides
+
+- **The address** is the owner's 45 switches (`../wet-rail/address.txt`), `legPace=feet` in it. On the Canyon the surfers read the water and don't push it, so all arms of a wave ride in one sea, and each surfer has its own arm
+  (`tools/arms.ts`):
+
+| Arm | `standRise` | `legPace` | |
+| --- | --- | --- | --- |
+| `off` | `gentle` | `feet` | today's game |
+| `turn` | `gentle` | `turn` | |
+| `low`, `lowturn` | `low` | `feet`, `turn` | |
+| `grow`, `lowgrow` | as above | `turn`, but the quick way up may start for as long as the slower legs still come up, as on the bench | only where R2 is let go 0.6 s after the stick |
+| `sq`, `turnsq` | `gentle` | `feet`, `turn` | with `slowBoard=square` in both |
+
+- **The seas of M2** are the three Big ones of order 11: 15 waves, both sides, so 30 turns a row, each to 8 s after the stand. The turn is one second of full stick.
+- **The hands of M2.** L2 is Crouch, R2 is Compress; s after the stand.
+
+| | Stick from 1.0 s | Stick from 0.2 s |
+| --- | --- | --- |
+| The owner's pump, order 11's twelve rows | L2 from the stand; R2 from 0.2, 0.3 or 0.6 s to 1.2, then 1.0 s of every 1.3 from 1.5 on; at once and over 0.2 s | the same |
+| R2 let go with the stick, 0.2 s and 0.6 s after it | L2 from 0.2, R2 from 0.3 to 1.0, 1.2, 1.6 (the bench's hands) | L2 and R2 from the stand; R2 to 0.2, 0.4, 0.8 |
+| R2 pressed with the stick | L2 from 0.2, R2 from 1.0 on | L2 from the stand, R2 from 0.2 on |
+| R2 pressed 0.2 s before the stick | L2 from 0.2, R2 from 0.8 on | that is Compress held all along: left out |
+
+  So 21 rows with each rise. Today's side of the twelve pump rows is order 11's (`off`, and `low` on the law that stands); one kind of them is ridden again as a check that they are the same rides, row for row.
+- **M3** rides the full report's own processes with `legPace=turn` in the address, each to 8 s and cut at 5 s for the report's reading, as order 12 did. Its `off` is the other side. That is also the check of the arms: the
+  surfers of `tools/arms.ts` with `turn` have to be these.
+- **M4:** L2 from 0.2 s; the stick from 1.0 to 1.7 s, and from 3.5 to 4.7 s to the other side (the bench's). R2 from 0.3 s and let go at 3.5 and at 3.8; let go at 3.7 and pressed again at 4.0; pressed at 3.5; and the owner's pump. The same seas.
+  Going straight: the owner's pump over Crouch, at once and over 0.2 s, and out of standing tall.
+- **M7,** `turnsq` against `sq`, the stick from 1.0 s: the owner's pump, R2 let go at 1.2 s and pressed at 1.0 s; the button of the back foot from 1.0 to 1.8 s, over Crouch and over the pump; the front pump pressed at 1.3 s, over both; and Compress without
+  Crouch, let go to standing tall at 1.0, 1.2 and 1.6 s.
+- **One Medium sea** with the owner's pump and the single presses, read apart and without a line, because the report rides neither Crouch nor Compress there.
+
+## 2. The lines
+
+`tS` is the time after the stand. "Down" is a fall from any cause. A pair counts at a moment if both surfers still stand then.
+
+| | Read | Passes if |
+| --- | --- | --- |
+| M1 | Ten rides of the quick report with `legPace=feet` on this branch (the test wave, standing: Crouch and Compress straight, left and right, standing tall left and right; lying: standing tall straight, Crouch left), every field of every row against order 12's `off` | all equal |
+| M2 | Down by `tS` 5, `turn` against `off` and `lowturn` against `low`, 42 rows | no row with more than one ride in 30 more down, and fewer down over the 21 rows of each rise |
+| M2, the window | R2 let go 0.6 s after the stick: `turn` and `grow` against `off`: down by 5 s, the nose, and how many come up the quick way | reported; `turn` starts it for no surfer for whom `off` doesn't, or each one is named |
+| M3 | The report's groups (`tw-catch`, `tw-ride`, `med`, `big`) to 5 s; `CLAUDE.md`'s rule. Standing tall, straight on and under Snap no leg moves with the stick out | no group with more balance falls, no ride that lasted its 5 s falls; those others (ten or more) equal in every field |
+| M4 | As M2, down by `tS` 7. Going straight: every field | no row with more than one ride in 30 more down; straight on equal |
+| M5 | The change since the stick went out of the board's way and of its nose after 0.5, 1.0, 1.5 and 2.0 s; the speed over the ground after 1, 2 and 3 s. By row and over all rows of M2 | no median under −0.5°, no median speed more than 0.1 m/s lower |
+| M6 | In each pulse of the pump, how far the legs come up while R2 is off, how far they go down again, and how long nine tenths of each take; the stick out and in the middle | in numbers |
+| M7 | Down by `tS` 5 and 8, `turnsq` against `sq` | no kind of hands with more than one ride in 30 more down |
+| M8 | `npx tsc --noEmit -p .`, the touched suites by path, the whole suite once at the end | clean; nothing new fails |
+
+**M2 to M4 decide.** Every regression by `CLAUDE.md`'s rule is named, in M2's rows as in the report's.
+
+*M4's rides are read at 7 s and not at 5: a turn that begins at 3.5 s has only begun to go wrong by 5. The brief says "as M2"; I read 5 s beside it.*
+
+## 3. What I expect
+
+| | |
+| --- | --- |
+| M1 | Equal |
+| M2, stick from 1.0 s | **A gain, smaller than the bench's.** Of today's 80 of 180 pumps down by 5 s about 60 to 65. Let go with the stick or 0.2 s after it: 3 or 4 of 30 saved, one lost. Pressed with the stick: one or two saved |
+| M2, stick from 0.2 s | Even with today's rise: there the rise swings the body, not the legs. With `low` a few saved, most where R2 is pressed at once at 0.2 and 0.3 s, order 11's two rows over the line |
+| M2, the rows I would not bet on | **R2 pressed 0.2 s before the stick:** the first 0.2 s of that fold are today's, and then it takes longer to end, so the legs still fold as the lean comes in. **R2 let go 0.6 s after the stick:** on the bench a part of its gain came with the quick way up; with today's window the nose is back and some of the gain is gone |
+| M3 | The same falls. In the report the legs have all but settled when the stick goes out (0.2 mm left), so only the last digits differ; one ride may move by that |
+| M4 | A gain like the bench's, or even |
+| M5 | The nose 0 to 3° further round, the speed the same |
+| M6 | **This is what it costs:** with the stick out and R2 off for 0.3 s the legs come up about 5.5 cm in place of 9. With the stick in the middle as today |
+| M7 | Even |
+
+**What would tell me that the law itself does harm:** a ride that falls while the push under its feet has been lighter than today's in the second before, or one that falls with the body still high because the legs are too slow in getting down.
+
+## 4. How much of it is chance
+
+Order 10's control, the switch off and the stick one step later, lost one ride of Big's 120 steering rides and saved none. That is the size of chance in rides whose legs stand still. Order 11's rows with R2 near the turn lie closer to the edge, so I count waves beside rides.
