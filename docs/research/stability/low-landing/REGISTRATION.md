@@ -59,3 +59,10 @@ stick earlier:** Crouch from 0.2 s as in the report, the stick for one second fr
 - **The reading stands if** `low` saves rides with the stick at 0.2 s and the gain fades towards 1.0 s. It falls if the early turns gain nothing either.
 - **What I expect:** the bench saved 12 of 146 at 2.5 s and lost none; on these 30 turns that is two or three at 2.5 s, none lost, and nothing left from 0.7 s on. The turn within 0.5°.
 - **`sq` and `lowsq`** are ridden on the settled law of `slowBoard=square` (`13385cd78`), in a bundle of its own.
+
+## 7. Added on 2026-12-23, after the early turns were read and before the rides below
+
+**Our reading did not hold as it was put.** With L2 from 0.2 s after the stand the early turns gain next to nothing at any delay (one surfer on one wave). With L2 already held at the stand and the stick from 0.2 s, balance falls go from 20 to 5 of 30. So what matters is when L2 comes, not only the stick.
+**To see how late a turn may start and still gain:** L2 held at the stand (as a trigger held through the pop-up gives it) and L2 pressed at the stand by a key (over 0.2 s), each with the stick from 0.2, 0.3, 0.5, 0.7 and 1.0 s. The same three seas, sides, arms and count.
+
+- **What I expect:** today's push is lightest 0.6 to 0.9 s after the stand, so the gain is greatest for a stick at 0.2 and 0.3 s, whose lean is on its way just then, and small at 1.0 s. Pressed by a key: in between.

@@ -13,19 +13,19 @@ import { RideSession } from '../../../../../src/physics/RideSession';
  * - `pump<t><i|r>`: the owner's: L2 (Crouch) held from the stand, R2 (Compress) from 0.<t> to 1.2, then 1.0 s of every 1.3 from 1.5 on. `i`: at once; `r`: each over 0.2 s, down and up.
  * - `foot`: the button of the back foot from 0.6 to 1.4 (it starts to count at 0.8), with `backFoot=press` in the address.
  * - `front<t>`: the front pump pressed once at 0.<t>.
- * Before the hands: `h`: Crouch from the stand itself (the ride script's is from 0.2); `e<t>`: the stick is over from 0.<t> for one second instead (`he2plain`, `e2pump2i`).
+ * Before the hands: `h`: Crouch held already at the stand, as a trigger held through the pop-up gives it (the ride script's is from 0.2); `k`: pressed at the stand by a key, over 0.2 s; `e<t>`: the stick is over from 0.<t> for one second instead (`he2plain`, `e2pump2i`).
  *
  * `<OUT>.legs`: of each surfer, up to 1.5 s after the stand and to the end, the least and the most of the leg's extension and rest and of the body's height over the feet along the leg, m.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
-const HANDS = /^(h?)(?:e([0-9]))?(plain|foot|pump([0-9])([ir])|front([0-9]))$/;
+const HANDS = /^([hk]?)(?:e([0-9]))?(plain|foot|pump([0-9])([ir])|front([0-9]))$/;
 const SCRIPTS = (process.env.SCRIPTS ?? '').split(',').filter(Boolean).map((s) => s.trim());
 const words = SCRIPTS.map((s) => {
   const [, side, hands, arm] = s.split(':');
   const m = HANDS.exec(hands ?? '');
   if (!m || !['off', 'low', 'sq', 'lowsq'].includes(arm)) throw new Error(`not a script of these: ${s}`);
-  return { side: side === 'left' ? 1 : side === 'right' ? -1 : 0, held: m[1] === 'h', stick: m[2] === undefined ? undefined : Number(m[2]) / 10, act: m[3].replace(/[0-9].*$/, ''), at: Number(m[4] ?? m[6] ?? 0) / 10, ramp: m[5] === 'r', low: arm.startsWith('low'), square: arm.endsWith('sq') };
+  return { side: side === 'left' ? 1 : side === 'right' ? -1 : 0, held: m[1], stick: m[2] === undefined ? undefined : Number(m[2]) / 10, act: m[3].replace(/[0-9].*$/, ''), at: Number(m[4] ?? m[6] ?? 0) / 10, ramp: m[5] === 'r', low: arm.startsWith('low'), square: arm.endsWith('sq') };
 });
 interface Kept { n: number; i: number; crouch: number; compress: number; legs: number[][] }
 const kept = new WeakMap<object, Kept>();
@@ -57,7 +57,7 @@ RideSession.prototype.step = function (this: RideSession, ...args: Parameters<Ri
     const over = (a: number, b = Number.POSITIVE_INFINITY): boolean => t >= a && t < b;
     const input: Any = { ...args[2] };
     if (w.stick !== undefined) { input.steer = over(w.stick, w.stick + 1) ? w.side : 0; }
-    if (w.held) input.crouch = 1;
+    if (w.held) input.crouch = w.held === 'h' ? 1 : Math.min(1, k.n / 12);
     if (w.act === 'pump') {
       const pressed = over(w.at, 1.2) || (t >= 1.5 && (t - 1.5) % 1.3 < 1);
       const go = (value: number, held: boolean): number => (w.ramp ? Math.max(0, Math.min(1, value + (held ? 1 : -1) / 12)) : held ? 1 : 0);

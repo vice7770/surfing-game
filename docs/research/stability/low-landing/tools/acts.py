@@ -23,7 +23,7 @@ for k in S:
     other = (k[0], k[1], f'{s}:{w}:{h}:{B}')
     if a == A and other in S: kinds[s, h].append((k, other, 1 if w == 'left' else -1 if w == 'right' else 0))
 group = lambda h: re.sub(r'\d[ir]?$', '', h)
-stick = lambda h: (lambda m: int(m[1]) / 10 if m else 1)(re.match(r'h?e(\d)', h))
+stick = lambda h: (lambda m: int(m[1]) / 10 if m else 1)(re.match(r'[hk]?e(\d)', h))
 def report(name, P):
     down = lambda i, t: sum(S[p[i]] is not None and S[p[i]] <= t for p in P)
     up5 = lambda p, i: S[p[i]] is None or S[p[i]] > 5
