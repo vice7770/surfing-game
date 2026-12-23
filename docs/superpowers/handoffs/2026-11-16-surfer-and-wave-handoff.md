@@ -570,6 +570,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The new hands and arms** (`claude/human-moves` 5b6da73d3, 13:37 UTC): going down (clip 43), the turn to the toe side (42) and to the heel side
      (40), each shown to the owner beside today's surfer and the traced clip. In the turn to the heel side the rear hand is 55 cm from the breastbone,
      57 to 62 in the clip; before the correction it was 46. Drawing them takes 0.09 ms a surfer, today's 0.11 to 0.13. The owner's word on them is open.
+   - **The film of the three movements** went to the owner at 13:58 UTC (the clip's movement on our surfer, new, today). Asked: do the hands and arms look right?
+   - **Since then on `claude/human-moves`** (cb0831422): the turn off the top on both sides, on a made-up ride until a steep wave can be ridden, and standing up
+     (clip 35): hands on the deck, the front foot through, front hand off first, then up with the legs. Riding along is next.
 36. **The Canyon: straight waves, then a bigger reef with a very steep part that forms a tube** (2026-12-23, about 12:24 and 12:32 UTC, direct
     in the orchestration's session).
    - **The owner's words, with [this video](https://www.youtube.com/shorts/9OIwvwxDMjg) (clip 51):** "Plus I would like for Canyon wave with
@@ -590,6 +593,13 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The order since 13:26 UTC** (item 38): the steep part comes before the tube, and it is what the owner wants from the video.
    - **First drawing of the steep part** (13:44 UTC, from numbers only, shown to the owner beside their picture): 2.4 m high, about 80° at the top beside
      the white water, 73° three metres along, 56° at six, the sea's own 21° at fourteen; gentle at the foot. Nobody has ridden it, nothing is in the game.
+   - **The design of the straight waves and the reef** (14:01 UTC, [`DESIGN.md`](https://github.com/vice7770/surfing-game/blob/claude/canyon-reef/docs/research/canyon-reef-2026-12-23/DESIGN.md)
+     on `claude/canyon-reef`, measured in the game's own water, not ridden): a floor that is the same all along the beach, a straight swell, one place where the wave starts to
+     break, white that runs along it at a set pace, and a slanted reef 135 m long (today 48 m of shallow water). The whole line bends 6 to 11 m at 60 to 100 m from the beach on
+     Medium and Big, today 13 to 30.
+   - **Chosen by the coordinator** (14:05 UTC): the narrow swell (6000), a floor that follows the size of the day, and the map turned round, so that the wave runs to the surfer's
+     right as in the owner's video. The picture from above went to the owner at 14:04; their word on it is open.
+   - **Being built** as `?canyonLine=reef` on `claude/canyon-straight` (Opus 5.6, xhigh); the steep part on the reef is being designed at the same time.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -618,6 +628,12 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      (`claude/vertical-turn`, Opus 5.6, xhigh). The wave advisor designs the steep part of the Canyon at the same time (item 36).
    - **The first set of rides doesn't count** (13:43 UTC): on the test wave the surfer also falls at 22°, where the game's surfer rides. The control has to
      ride before the steep ones say anything.
+   - **The answer of the test** (14:14 UTC, with pictures for the owner; [`README.md`](https://github.com/vice7770/surfing-game/blob/claude/vertical-turn/docs/research/stability/vertical-turn/README.md)):
+     not yet, and a steeper wave alone isn't enough. On an 80° wave, 1,340 searched rides: the nose 32° up at most, at the foot; none still up on the face one second after turning back.
+     On 40°: the nose 21° up at most, 11 of 693 turns still up on the face after a second. Two thirds of the falls on 80° happen low, where the wall comes under a slow, upright
+     surfer from the side; in one third the lean of the turn carries the body into the wave as it steepens. The real surfer brings the body out over the drop there.
+   - **Next:** a fairer ride (down the face first, steep only in a strip beside the foam), the same with a surfer who can't fall, to see whether the board can do it, and then what the
+     surfer lacks, one change at a time. Nothing goes into the ride before that.
 
 ## Surfer track — where it actually is
 

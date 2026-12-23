@@ -258,6 +258,18 @@ The owner's question of 13:33 UTC, with a still of clip 51 at 16.90 s: "I need t
 - **Our waves:** the Canyon 22 to 26° at its steepest under a board (144 rides, Big, three seas); its steep part of December (`canyonPocket=on`, not in the owner's game) 34 to 41°; the Wave Pool's Peeling tube 48° in the last moment before the lip falls, 26° a second earlier.
 - **Our surfer:** in those 144 rides the nose pointed 15° up at most, 0° in the middle one. A board on the water can't stand steeper than the water under it. The turn at the top: the quickest tenth of a second is 80 to 128° a second in the owner's game; Codex's new Snap turned 93° in 0.70 s on a 35° face.
 - **Not known yet:** what our surfer does on a wave that is steep enough. Being tested on a test wave with the clip's shape at 22, 40, 60 and 80° (`claude/vertical-turn`).
+- **Tested, 14:11 UTC** (`claude/vertical-turn` 598ed9251, a straight test wave 2.4 m high, equally steep all along; 1,340 searched rides a steepness, the owner's switches):
+
+  | Top of the face | Nose up, most | Turned back | Still up on the face 1 s / 2 s later |
+  | --- | --- | --- | --- |
+  | 22° | 42° (near the crest) | 869 | 204 / 32 |
+  | 40° | 21° | 693 | 11 / 3 |
+  | 60° | 26° (at the foot) | 210 | 0 / 0 |
+  | 80° | 32° (at the foot) | 211 | 0 / 0 |
+
+  So a steep wave alone doesn't give the trick. On 80° two thirds fall low (half of those between 9 and 31 % of the height), where the slope under the board goes from 0 to 25° in a quarter of a second and the feet end at
+  the sole's edge; in the other third the lean of the bottom turn runs on and the body ends in the wave. The balance takes its upright from the world, not from the wall that is coming.
+- **Not fair yet:** the surfer started on the flat and had lost the speed, and the clip's wave is that steep only in a strip beside the foam. That ride is being tested now.
 - **The test:** on the Canyon's own steep part, three seas: the board 65° up or more within the top quarter of the wave; from there to the nose 60° down in 0.7 s or less; still up two seconds later, in one start of three.
 
 ### How far the whole game is from the real surfer

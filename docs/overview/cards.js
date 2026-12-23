@@ -3,16 +3,17 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T15:12:00+01:00',
+  updated: '2026-12-23T15:16:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
-      what: 'The trick from your picture. In your game it can\u2019t be done yet. The wave is too flat: the board points 15\u00b0 up at most, in your picture about 80\u00b0. The turn at the top is about three times too slow.',
-      now: 'Our surfer is being tried on a wave as steep as the one in your picture. The first pictures are in and are being checked.',
-      next: 'The answer with pictures, about 15:45. Then the surfer gets what is missing.',
+      what: 'The trick from your picture. The answer is not yet, for both the wave and the surfer. A steeper wave alone isn\u2019t enough.',
+      now: 'A fairer test: the surfer comes down the wave first, turns at the bottom with speed and climbs where it is gentler, as in your video. It also shows whether the board can do it at all.',
+      next: 'Its result, about 16:20. Then the surfer gets what is missing: bringing the body out over the drop when the wall gets steep.',
+      result: 'On an 80\u00b0 test wave the board pointed up 32\u00b0 at most in 1,340 rides, and nobody was still riding one second after turning back.',
       crew: [
-        { does: 'Rides our surfer on a very steep test wave', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Finds what the surfer needs on a very steep wave', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-wave', area: 'Waves', state: 'you', agents: 2, title: 'Canyon: straight waves, a very steep part, then a tube',
       what: 'Waves straight and parallel to the beach. Then a bigger reef with a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
