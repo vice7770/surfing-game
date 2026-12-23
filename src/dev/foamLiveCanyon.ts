@@ -23,11 +23,12 @@ export class LiveOnCanyon {
   private readonly move = new Float32Array(4 * FOAM_LIVE_PLACES);
 
   /** `power`: what the front loses, W a metre. */
-  constructor(water: Record<string, { value: unknown }>, readonly power: number) {
+  constructor(water: Record<string, { value: unknown }>, readonly power: number, change: Record<string, unknown> = {}) {
     const texture = new DataTexture(this.rows, 4, MOST, RGBAFormat, FloatType);
     texture.minFilter = texture.magFilter = NearestFilter;
     this.front = { foamFront: { value: texture }, foamFrontRows: { value: 0 } };
     this.motion = new FoamMotion(water as unknown as FoamWaterUniforms, this.front as FoamFrontUniforms);
+    for (const [name, value] of Object.entries(change)) Object.assign(name in this.motion.forces ? this.motion.forces : this.motion.filling, { [name]: value });
   }
 
   /** One step of the sea, `time` s into it; the water's textures hold it already. */
@@ -63,6 +64,7 @@ export class LiveOnCanyon {
   count(eye: { x: number; z: number }, dx: number): Record<string, number | number[]> {
     const near = new Set<number>();
     for (let row = 0; row < this.front.foamFrontRows.value; row += 1) if (Math.hypot(this.rows[16 * row] - eye.x, this.rows[16 * row + 1] - eye.z) < 12) near.add(Math.round(this.rows[16 * row] / dx));
+    const high = [...Array(this.front.foamFrontRows.value).keys()].filter((row) => Math.hypot(this.rows[16 * row] - eye.x, this.rows[16 * row + 1] - eye.z) < 12).map((row) => [6, 5, 9, 10].map((k) => +this.rows[16 * row + k].toFixed(2)));
     let alive = 0;
     let close = 0;
     const across: number[] = [];
@@ -74,7 +76,7 @@ export class LiveOnCanyon {
       across.push(this.move[4 * n + 3] % 1);
     }
     across.sort((a, b) => a - b);
-    return { rows: this.front.foamFrontRows.value, alive, perMetre: Math.round(close / Math.max(1, near.size * dx)), across: [0.1, 0.5, 0.9, 1].map((q) => +(across[Math.floor(q * (across.length - 1))] ?? 0).toFixed(3)) };
+    return { heightPaceLengthDepth: high[high.length >> 1] ?? [], rows: this.front.foamFrontRows.value, alive, perMetre: Math.round(close / Math.max(1, near.size * dx)), across: [0.1, 0.5, 0.9, 1].map((q) => +(across[Math.floor(q * (across.length - 1))] ?? 0).toFixed(3)) };
   }
 
   dispose(): void { this.motion.dispose(); this.front.foamFront.value.dispose(); }

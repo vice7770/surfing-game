@@ -86,7 +86,7 @@ function topAt(u: number, a: number, long: number, eddy: number, C: StillLook): 
   return gust * lens * Math.max(0, 1 + C.lumps * 4.2 * (lump - 0.5));
 }
 
-export interface StillCloud { place: DataTexture; move: DataTexture; pile: FoamPile; count: number; crest: number; foam: { full: number; long: number; deep: number }; perMetre: number; perSquare: number; across: number[]; dispose(): void }
+export interface StillCloud { place: DataTexture; move: DataTexture; pile: FoamPile; count: number; crest: number; foam: { full: number; long: number; deep: number }; perMetre: number; perSquare: number; across: number[]; /** Foam a piece stands for, over its width cubed. */ each: number; dispose(): void }
 
 /** Lay the cloud along what now breaks near the eye; `height` is the drawn water's. */
 export function layStillCloud(sea: { foamSections?: Float32Array; foamSectionCount?: number }, dx: number, eye: { x: number; y: number; z: number }, height: (x: number, z: number) => number, C: StillLook = STILL_CLOUD): StillCloud {
@@ -113,6 +113,7 @@ export function layStillCloud(sea: { foamSections?: Float32Array; foamSectionCou
     return (steps + 0.5) * pieces[n * HEAD_PIECE_STRIDE + 21];
   }));
   let crest = 0;
+  let filled = 0; // metres of crest that got their pieces: the ring may be full before all have
   let near = 0;
   let nearPieces = 0;
   for (let n = 0; n < laid; n += 1) {
@@ -145,6 +146,7 @@ export function layStillCloud(sea: { foamSections?: Float32Array; foamSectionCou
       at.push([x, Math.max(0.15 * d, Math.min(h * deep, stands * deep - 0.3 * d)), curve(0, q) + a, d, a / long, h / stands]);
       left -= 1;
     }
+    filled += w * (1 - left / count);
     if (away < C.grows) { near += w; nearPieces += count - left; }
     // Loose bits, low over the front and few higher up, in bursts along the crest.
     for (let k = 0; k < C.loose * w * 3 && at.length < most; k += 1) {
@@ -168,7 +170,7 @@ export function layStillCloud(sea: { foamSections?: Float32Array; foamSectionCou
   const pile = new Float32Array(nx * nz * 4);
   const held = at.reduce((sum, p) => sum + (p[4] > -5 ? p[3] ** 3 : 0), 0);
   // The lens itself holds `full`; what trails behind the crest comes on top.
-  const each = (1.35 * full * crest) / held / C.cell ** 2;
+  const each = (1.35 * full * filled) / held / C.cell ** 2;
   for (const [x, h, z, d, s] of at) {
     if (s < -5) continue;
     const gx = (x - x0) / C.cell - 0.5;
@@ -198,7 +200,7 @@ export function layStillCloud(sea: { foamSections?: Float32Array; foamSectionCou
   const texture = (data: Float32Array) => { const t = new DataTexture(data, C.width, C.height, RGBAFormat, FloatType); Object.assign(t, { minFilter: NearestFilter, magFilter: NearestFilter, needsUpdate: true }); return t; };
   const [placed, moving] = [texture(place), texture(move)];
   return {
-    place: placed, move: moving, count: at.length, crest, foam, perMetre: near ? nearPieces / near : 0, perSquare: near ? nearPieces / near / (1.45 * long) : 0,
+    each: each * C.cell ** 2, place: placed, move: moving, count: at.length, crest, foam, perMetre: near ? nearPieces / near : 0, perSquare: near ? nearPieces / near / (1.45 * long) : 0,
     across: [0.1, 0.5, 0.9, 1].map((q) => +across[Math.floor(q * (across.length - 1))].toFixed(3)),
     pile: {
       key: 'still',
