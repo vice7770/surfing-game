@@ -1,6 +1,6 @@
 # Third-party assets
 
-Every image, model, texture and sound the game ships, with its source and licence. The visual assets are CC0. The Sounds section identifies generated audio from ElevenLabs and OpenAI Sound. The ported code uses the zlib licence.
+Every image, model, texture and sound the game ships, with its source and licence. The visual assets are CC0. The Sounds section identifies CC0 field recordings and generated audio from ElevenLabs and OpenAI Sound. The ported code uses the zlib licence.
 
 ## Skies (G7)
 
@@ -38,9 +38,22 @@ The men also carry MPFB shape targets on top of their macros (the recipe's `targ
 
 ## Sounds (S1)
 
-### Paddle and breaking surf · 23 December 2026
+### Ocean field recordings · 23 December 2026
 
-The selected paddle, plunging lip and spilling lip sounds now draw from 14 new mono AAC files at 44.1 kHz, encoded at a 160 kb/s target. Each is marked `generated` in `public/assets/audio/sounds.json`. OpenAI Sound generated the three source takes below on 23 December. Two of the plunging impacts also use the original ElevenLabs sources identified below. The earlier single takes remain available in Wave Lab’s sound check.
+The four surf sounds selected in `public/assets/audio/sounds.json` come from [CC0](https://creativecommons.org/publicdomain/zero/1.0/) recordings on Freesound. The earlier generated versions remain available in Wave Lab. The paddle sounds and proximity controls are unchanged.
+
+| Selected files | Field recording | Source cuts in seconds |
+| --- | --- | --- |
+| `lipRoller-ocean-1.m4a` through `-4` | [kyles · nearby breaking waves](https://freesound.org/people/kyles/sounds/450634/) | 11.13–13.12, 18.07–20.00, 96.61–98.78, 85.14–87.97 |
+| `lipJet-ocean-1.m4a` through `-4` | [kyles · nearby breaking waves](https://freesound.org/people/kyles/sounds/450634/) | 5.68–7.33, 23.43–26.35, 33.80–35.88, 101.32–104.25 |
+| `roar-manhattan.m4a` | [clif_creates · Manhattan Beach, California](https://freesound.org/people/clif_creates/sounds/813160/) | 13.00–43.10, with a 2.10 s crossfade |
+| `distant-short-sand.m4a` | [ghosttropic · Short Sand Beach, Oregon](https://freesound.org/people/ghosttropic/sounds/717144/) | 1.90–28.66, with a 1.75 s crossfade |
+
+Use the high-quality MP3 previews linked on those pages. Each impact keeps one continuous recording of a crest and its wash. The cuts have a 54 Hz high-pass, 55 ms fade-in and 620 ms fade-out. The loudest 400 ms measures −20.5 LUFS for spills and −19 LUFS for plunging lips. The loops are levelled to −23 LUFS. The distant surf is low-passed at 1.28 kHz. All files are AAC at 44.1 kHz, mono at 160 kb/s except for the stereo distant surf at 240 kb/s.
+
+### Paddle and previous breaking surf · 23 December 2026
+
+The first December pass added 14 mono AAC files at 44.1 kHz, encoded at a 160 kb/s target. Each is marked `generated` in `public/assets/audio/sounds.json`. OpenAI Sound generated the three source takes below on 23 December. Two of the plunging impacts also use the original ElevenLabs sources identified below. The earlier single takes remain available in Wave Lab’s sound check.
 
 | Files | Source and edit | Duration | Loudest 400 ms |
 | --- | --- | --- | --- |

@@ -3,17 +3,19 @@
     "roar": {
       "candidates": [
         { "file": "roar-1.m4a", "source": "ElevenLabs Sound Effects, generated 2026-10-03 (prompt in docs/ASSETS.md)", "author": "ElevenLabs 1", "licence": "generated" },
-        { "file": "roar-2.m4a", "source": "ElevenLabs Sound Effects, generated 2026-10-03 (prompt in docs/ASSETS.md)", "author": "ElevenLabs 2", "licence": "generated" }
+        { "file": "roar-2.m4a", "source": "ElevenLabs Sound Effects, generated 2026-10-03 (prompt in docs/ASSETS.md)", "author": "ElevenLabs 2", "licence": "generated" },
+        { "file": "roar-manhattan.m4a", "source": "https://freesound.org/people/clif_creates/sounds/813160/", "author": "clif_creates", "licence": "CC0" }
       ],
-      "chosen": 0,
+      "chosen": 2,
       "gain": 1.14
     },
     "distant": {
       "candidates": [
         { "file": "distant-1.m4a", "source": "ElevenLabs Sound Effects, generated 2026-10-03 (prompt in docs/ASSETS.md)", "author": "ElevenLabs 1", "licence": "generated" },
-        { "file": "distant-2.m4a", "source": "ElevenLabs Sound Effects, generated 2026-10-03 (prompt in docs/ASSETS.md)", "author": "ElevenLabs 2", "licence": "generated" }
+        { "file": "distant-2.m4a", "source": "ElevenLabs Sound Effects, generated 2026-10-03 (prompt in docs/ASSETS.md)", "author": "ElevenLabs 2", "licence": "generated" },
+        { "file": "distant-short-sand.m4a", "source": "https://freesound.org/people/ghosttropic/sounds/717144/", "author": "ghosttropic", "licence": "CC0" }
       ],
-      "chosen": 0,
+      "chosen": 2,
       "gain": 1.86
     },
     "wind": { "candidates": [], "chosen": 0, "gain": 1 },
@@ -31,18 +33,20 @@
       "candidates": [
         { "file": "lipJet-1.m4a", "level": 0.78, "source": "ElevenLabs Sound Effects, generated 2026-10-03 (prompt in docs/ASSETS.md)", "author": "ElevenLabs 1", "licence": "generated" },
         { "file": "lipJet-2.m4a", "level": 0.67, "source": "ElevenLabs Sound Effects, generated 2026-10-03 (prompt in docs/ASSETS.md)", "author": "ElevenLabs 2", "licence": "generated" },
-        { "file": "lipJet-break-1.m4a", "variants": ["lipJet-break-2.m4a", "lipJet-break-3.m4a", "lipJet-break-4.m4a"], "source": "OpenAI Sound, generated 2026-12-23 with ElevenLabs lipJet-1 and lipJet-2 (prompts and edits in docs/ASSETS.md)", "author": "Plunging lips", "licence": "generated" }
+        { "file": "lipJet-break-1.m4a", "variants": ["lipJet-break-2.m4a", "lipJet-break-3.m4a", "lipJet-break-4.m4a"], "source": "OpenAI Sound, generated 2026-12-23 with ElevenLabs lipJet-1 and lipJet-2 (prompts and edits in docs/ASSETS.md)", "author": "Plunging lips", "licence": "generated" },
+        { "file": "lipJet-ocean-1.m4a", "variants": ["lipJet-ocean-2.m4a", "lipJet-ocean-3.m4a", "lipJet-ocean-4.m4a"], "source": "https://freesound.org/people/kyles/sounds/450634/", "author": "kyles", "licence": "CC0" }
       ],
-      "chosen": 2,
+      "chosen": 3,
       "gain": 1.3
     },
     "lipRoller": {
       "candidates": [
         { "file": "lipRoller-1.m4a", "level": 0.43, "source": "ElevenLabs Sound Effects, generated 2026-10-03 (prompt in docs/ASSETS.md)", "author": "ElevenLabs 1", "licence": "generated" },
         { "file": "lipRoller-2.m4a", "level": 0.52, "source": "ElevenLabs Sound Effects, generated 2026-10-03 (prompt in docs/ASSETS.md)", "author": "ElevenLabs 2", "licence": "generated" },
-        { "file": "lipRoller-spill-1.m4a", "variants": ["lipRoller-spill-2.m4a", "lipRoller-spill-3.m4a", "lipRoller-spill-4.m4a"], "source": "OpenAI Sound, generated 2026-12-23 (prompts and edits in docs/ASSETS.md)", "author": "Spilling foam", "licence": "generated" }
+        { "file": "lipRoller-spill-1.m4a", "variants": ["lipRoller-spill-2.m4a", "lipRoller-spill-3.m4a", "lipRoller-spill-4.m4a"], "source": "OpenAI Sound, generated 2026-12-23 (prompts and edits in docs/ASSETS.md)", "author": "Spilling foam", "licence": "generated" },
+        { "file": "lipRoller-ocean-1.m4a", "variants": ["lipRoller-ocean-2.m4a", "lipRoller-ocean-3.m4a", "lipRoller-ocean-4.m4a"], "source": "https://freesound.org/people/kyles/sounds/450634/", "author": "kyles", "licence": "CC0" }
       ],
-      "chosen": 2,
+      "chosen": 3,
       "gain": 1.04
     },
     "paddle": {

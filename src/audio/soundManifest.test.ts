@@ -95,6 +95,15 @@ describe('the shipped manifest (public/assets/audio/sounds.json)', () => {
     }
   });
 
+  it('selects field recordings for surf and both kinds of breaking waves', () => {
+    for (const id of ['roar', 'distant', 'lipJet', 'lipRoller'] as const) {
+      const entry = manifest.sounds[id]!;
+      const active = entry.candidates[entry.chosen];
+      expect(active.licence, id).toBe('CC0');
+      expect(active.source, id).toMatch(/^https:\/\//);
+    }
+  });
+
   it('selects a pool for each frequent splash and crash', () => {
     for (const id of ['paddle', 'lipJet', 'lipRoller'] as const) {
       const entry = manifest.sounds[id]!;
