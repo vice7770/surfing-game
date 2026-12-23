@@ -144,7 +144,7 @@ One front holds 5 to 12 % less in the last 5 m, but more fronts live that far. N
 ## The lip keeps the old reading
 
 While a lip is in the air its section keeps the power, and on landing gives it up as splash and as the mass's first water. The new reading would make that 3 to 4.5 times larger: the strongest tenth's lip would go from 0.28 to over 1 m³ of water a metre, as much as the whole roller.
-So a lip in the air takes up the old one (`BreakingPower.lip`) until it has a limit of its own. What the wave loses beyond that while the lip falls makes no foam and is counted (`FoamSections.aloft`): 6 % of the energy on Big seed 4, 7 % on seed 7, 5 % on Medium. The foam thrown up is 4 to 12 % less than before.
+So a lip in the air takes up the old one (`BreakingPower.lip`) until it has a limit of its own. What the wave loses beyond that while the lip falls is counted (`FoamSections.aloft`) and makes no foam, unless `?foamStart=` says so ([START.md](START.md)): 6 % of the energy on Big seed 4, 7 % on seed 7, 5 % on Medium. The foam thrown up is 4 to 12 % less than before.
 
 ## What the pieces have to hold
 

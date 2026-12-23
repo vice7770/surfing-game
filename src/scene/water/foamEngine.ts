@@ -1,4 +1,5 @@
 import { devParam } from '../../devTools';
+import { FOAM_STARTS, type FoamStart } from '../../wave/foamEngine/foamStart';
 
 /**
  * The Canyon foam engine (docs/superpowers/handoffs/2026-12-21-canyon-foam-engine.md), `?foamEngine=on`, off by default:
@@ -24,7 +25,15 @@ export function foamHeadUrl(search?: string): string {
   return `assets/foam-engine/${name && /^[a-z0-9-]+$/.test(name) ? name : 'slice'}`;
 }
 
-/** The switch as a sea's config spreads it (`SurfZoneConfig.foamEngine`): absent when off. */
-export function foamEngineConfig(search?: string): { foamEngine?: 'on' } {
-  return foamEngineSwitch(search) ? { foamEngine: 'on' } : {};
+/** `?foamStart=landing|steep|crest`: when the foam starts, for trying one against another; anything else is the engine's own (`FOAM_START`). */
+export function foamStartSwitch(search?: string): FoamStart | undefined {
+  const said = devParam('foamStart', search)?.trim().toLowerCase();
+  return FOAM_STARTS.find((start) => start === said);
+}
+
+/** The switches as a sea's config spreads them (`SurfZoneConfig.foamEngine`, `foamStart`): absent when off. */
+export function foamEngineConfig(search?: string): { foamEngine?: 'on'; foamStart?: FoamStart } {
+  if (!foamEngineSwitch(search)) return {};
+  const foamStart = foamStartSwitch(search);
+  return { foamEngine: 'on', ...(foamStart ? { foamStart } : {}) };
 }

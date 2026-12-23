@@ -53,6 +53,7 @@ import { CanyonPocket } from './CanyonPocket';
 import { BAND_LOOK_STRIDE, SpillingCurl } from './SpillingCurl';
 import { BreakingPower } from './foamEngine/breakingPower';
 import { FOAM_SECTIONS, FoamSections } from './foamEngine/foamSections';
+import { FOAM_START, onSteepStrip, type FoamStart } from './foamEngine/foamStart';
 import { WaveZone } from './library/WaveZone';
 import type { WaveLibrary } from './library/WaveLibrary';
 
@@ -1177,6 +1178,12 @@ export interface SurfZoneConfig {
    * Canyon with its spilling lip. Absent: nothing is followed. Online rooms pin it absent.
    */
   foamEngine?: 'on';
+  /**
+   * When its foam starts (`?foamStart=landing|steep|crest`, `src/wave/foamEngine/foamStart.ts`): once a lip has landed, from the
+   * first moment on the reef's very steep strip only, or from the first moment on every wave. Absent: `FOAM_START`. Read
+   * only with `foamEngine`. Online rooms pin it absent.
+   */
+  foamStart?: FoamStart;
   /**
    * Round G12's map limits (`?mapEdge=natural`, `src/scene/water/mapEdge.ts`, docs/research/water-look-g12): the
    * water, the far ocean and the sand drawn with no seam where the map ends. Drawn only: nothing here reads it, and the
@@ -2505,7 +2512,7 @@ export class SurfZoneSimulation {
           ...(config.spot === 'canyon' && canyon.bowl ? { breakerDepthAt: (x: number) => (canyonArmAt(x, canyon) ? bowlDepth : breakerDepth) } : {}),
         });
         this.drawnWhitewater = new Float64Array(this.solver.h.length);
-        if (config.foamEngine === 'on' && config.spot === 'canyon') this.foamEngine = { power: new BreakingPower(this.solver), sections: new FoamSections(this.solver), ms: 0 };
+        if (config.foamEngine === 'on' && config.spot === 'canyon') this.foamEngine = { power: new BreakingPower(this.solver), sections: new FoamSections(this.solver, config.foamStart ?? FOAM_START, onSteepStrip), ms: 0 };
       }
     }
     // C2 step 3's library zone (`?wave=library`): in the 2 m pool's straight Barrel, with the library's cases.
