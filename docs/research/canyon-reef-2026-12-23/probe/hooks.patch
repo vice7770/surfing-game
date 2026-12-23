@@ -1,0 +1,121 @@
+diff --git a/src/wave/Bathymetry.ts b/src/wave/Bathymetry.ts
+index 97312a241..f2e145591 100644
+--- a/src/wave/Bathymetry.ts
++++ b/src/wave/Bathymetry.ts
+@@ -3,6 +3,10 @@ import { seededRandom } from './random';
+ 
+ export type SpotName = 'beach' | 'point' | 'reef' | 'canyon' | 'padang' | 'pool';
+ 
++/** SCRATCH (canyon-reef screens, never merged): a floor and its breaking rules tried from outside, `globalThis.__canyonTry`. */
++interface CanyonTry { sea?(x: number, z: number, today: number): number; onset?(x: number, z: number, today: number): number; end?(x: number, z: number, today: number): number; join?(x: number, z: number, today: number): number }
++const tried = (): CanyonTry | undefined => (globalThis as { __canyonTry?: CanyonTry }).__canyonTry;
++
+ /**
+  * Still-water depth below datum, m; negative on dry land. +x runs along shore,
+  * +z toward the beach, and z = 0 is the shoreline at x = 0.
+@@ -1173,6 +1177,11 @@ function canyonBackground(x: number, z: number, c: CanyonShape): number {
+  * background past its arms' reach over `barTaper` m along shore.
+  */
+ export function canyonSeaDepth(x: number, z: number, c: CanyonShape = CANYON): number {
++  const t = tried();
++  if (t?.sea) return t.sea(x, z, canyonSeaDepthOf(x, z, c));
++  return canyonSeaDepthOf(x, z, c);
++}
++function canyonSeaDepthOf(x: number, z: number, c: CanyonShape): number {
+   return canyonBankOn(c) ? withBank(canyonBackground(x, z, c), x, z, c) : withBars(canyonBackground(x, z, c), x, z, c);
+ }
+ 
+@@ -1248,6 +1257,10 @@ export function canyonBarAt(x: number, z: number, c: CanyonShape = CANYON): numb
+  * in over `onsetBlend` m along shore beyond. Without the beach, `onset` everywhere.
+  */
+ export function canyonOnset(x: number, z: number, onset: number, c: CanyonShape = CANYON): number {
++  const t = tried();
++  return t?.onset ? t.onset(x, z, canyonOnsetOf(x, z, onset, c)) : canyonOnsetOf(x, z, onset, c);
++}
++function canyonOnsetOf(x: number, z: number, onset: number, c: CanyonShape): number {
+   if (!c.beach || c.barOnset === onset) return onset;
+   const along = canyonBeachShare(x, c);
+   if (!(along > 0) || !(z < 0)) return onset;
+@@ -1277,6 +1290,10 @@ export const BAR_BREAK: Readonly<Record<BarBreakRule, { onset: number; end?: num
+  * the bowl's) footprint and `onsetPin` m beside it.
+  */
+ export function canyonEnd(x: number, z: number, end: number, barEnd: number, c: CanyonShape = CANYON): number {
++  const t = tried();
++  return t?.end ? t.end(x, z, canyonEndOf(x, z, end, barEnd, c)) : canyonEndOf(x, z, end, barEnd, c);
++}
++function canyonEndOf(x: number, z: number, end: number, barEnd: number, c: CanyonShape): number {
+   if (!c.beach || barEnd === end) return end;
+   const along = canyonBeachShare(x, c);
+   if (!(along > 0) || !(z < 0)) return end;
+@@ -1331,6 +1348,10 @@ export function canyonBankFaceShare(x: number, z: number, c: CanyonShape = CANYO
+  * ruling's §2, the `?canyonJoin=zone` dev switch). Over version B's middle peak's bar, its own (`CANYON_MIDDLE.join`).
+  */
+ export function canyonJoin(x: number, z: number, join: number, c: CanyonShape = CANYON, rule: CanyonJoinRule = 'bed'): number {
++  const t = tried();
++  return t?.join ? t.join(x, z, canyonJoinOf(x, z, join, c, rule)) : canyonJoinOf(x, z, join, c, rule);
++}
++function canyonJoinOf(x: number, z: number, join: number, c: CanyonShape, rule: CanyonJoinRule): number {
+   if (!c.beach || c.barJoin === join) return join;
+   const along = canyonBeachShare(x, c);
+   if (canyonBankOn(c) && along > 0) {
+diff --git a/src/wave/ShallowWaterSolver.ts b/src/wave/ShallowWaterSolver.ts
+index c790548ab..86ec23465 100644
+--- a/src/wave/ShallowWaterSolver.ts
++++ b/src/wave/ShallowWaterSolver.ts
+@@ -116,6 +116,15 @@ interface Flux {
+ }
+ 
+ /** Monotonized-central limited slope from backward and forward differences. */
++/** SCRATCH: a third-order (κ = 1/3) half-slope toward the face on `near`'s side, Koren-limited unless `free`. */
++function koren(far: number, near: number, free: boolean): number {
++  const t = (far + 2 * near) / 3;
++  if (free) return t;
++  if (far * near <= 0) return 0;
++  const m = Math.min(2 * Math.abs(far), 2 * Math.abs(near), Math.abs(t));
++  return near > 0 ? m : -m;
++}
++
+ function limited(back: number, forward: number): number {
+   if (back * forward <= 0) return 0;
+   const magnitude = Math.min(Math.abs(0.5 * (back + forward)), 2 * Math.abs(back), 2 * Math.abs(forward));
+@@ -643,6 +652,8 @@ export class ShallowWaterSolver {
+     const periodic = this.xBoundary === PERIODIC;
+     const wallX = this.xBoundary === WALL;
+     const invDx = 1 / this.dx;
++    // SCRATCH (canyon-reef screens): the water's faces across shore to third order ('koren', limited; 'k3', unlimited where it disperses).
++    const third = (globalThis as { __recon?: string }).__recon ?? '', k3 = third === 'k3';
+     for (let iz = 0; iz < nz; iz += 1) {
+       const row = iz * nx;
+       const hasBelow = iz > 0;
+@@ -681,17 +692,27 @@ export class ShallowWaterSolver {
+         const sez = 0.5 * limited((ei - (hasBelow ? eta[below] : ei)) * backScale, ((hasAbove ? eta[above] : ei) - ei) * forwardScale);
+         const swz = 0.5 * limited((wi - (hasBelow ? w[below] : -wi)) * backScale, ((hasAbove ? w[above] : -wi) - wi) * forwardScale);
+         const suz = 0.5 * limited((ui - (hasBelow ? u[below] : ui)) * backScale, ((hasAbove ? u[above] : ui) - ui) * forwardScale);
++        let shS = shz, shN = shz, seS = sez, seN = sez, swS = swz, swN = swz;
++        if (third) {
++          const free = k3 && predictorMask !== undefined && predictorMask[i] > 0;
++          const hb = (hi - hB) * backScale, hf = (hA - hi) * forwardScale;
++          const eb = (ei - (hasBelow ? eta[below] : ei)) * backScale, ef = ((hasAbove ? eta[above] : ei) - ei) * forwardScale;
++          const wb = (wi - (hasBelow ? w[below] : -wi)) * backScale, wf = ((hasAbove ? w[above] : -wi) - wi) * forwardScale;
++          shS = 0.5 * koren(hf, hb, free); shN = 0.5 * koren(hb, hf, free);
++          seS = 0.5 * koren(ef, eb, free); seN = 0.5 * koren(eb, ef, free);
++          swS = 0.5 * koren(wf, wb, free); swN = 0.5 * koren(wb, wf, free);
++        }
+         const westRaw = hi - shx;
+         const eastRaw = hi + shx;
+-        const southRaw = hi - shz;
+-        const northRaw = hi + shz;
++        const southRaw = hi - shS;
++        const northRaw = hi + shN;
+         const hW = westRaw > 0 ? westRaw : 0;
+         const hE = eastRaw > 0 ? eastRaw : 0;
+         const hS = southRaw > 0 ? southRaw : 0;
+         const hN = northRaw > 0 ? northRaw : 0;
+         const uW = ui - sux; const uE = ui + sux; const vW = wi - swx; const vE = wi + swx;
+-        const wS = wi - swz; const wN = wi + swz; const tS = ui - suz; const tN = ui + suz;
+-        const etaW = ei - sex; const etaE = ei + sex; const etaS = ei - sez; const etaN = ei + sez;
++        const wS = wi - swS; const wN = wi + swN; const tS = ui - suz; const tN = ui + suz;
++        const etaW = ei - sex; const etaE = ei + sex; const etaS = ei - seS; const etaN = ei + seN;
+         // Hancock predictor.
+         const massX = hE * uE - hW * uW;
+         const massZ = hN * wN - hS * wS;
