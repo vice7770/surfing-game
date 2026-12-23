@@ -120,7 +120,7 @@ export interface FoamFilling {
 
 /** Foam is 0.45 water, so a sunk piece is lifted by 1 / 0.45 of its weight. */
 export const FOAM_FORCES: FoamForces = { lift: 1 / 0.45, get slope() { return FOAM_LAWS.slope; }, waterTime: 0.14, pullTime: 0.04, crumbles: 1, layered: 1, bottom: 0.5, top: 1.2, slides: 0.4, along: 1, tips: 0.4, spreads: 0.5, eddy: 2.5, eddyFine: 0.5, eddySize: 1.4, eddyLife: 1.4, eddyUp: 0.7, gather: 0.7, heads: 2, lumpSize: 0.5, lumpLife: 0.7, rolls: 1, spent: 2.5 };
-export const FOAM_FILLING: FoamFilling = { fillTime: 0.25, forward: [1.05, 1.3], up: [0.02, 0.1], thrownUp: [0.12, 0.4], thrown: 0.7, alone: 0.2, gusts: 0.32, humpWide: 0.8, humpLife: 1.6, humpSmall: 0.8, surges: 0.2, amount: 0.78, lumps: 1.2, runsOff: 2, fingers: 1.3, spray: 0.1, sprayOut: [1.35, 0.5], least: 0.035, leastFar: 0.0039, skin: 2.2, open: [0.03, 0.09], hides: [0.12, 0.3], breaks: 0.2, largest: 0.7, most: 0.24 };
+export const FOAM_FILLING: FoamFilling = { fillTime: 0.25, forward: [1.05, 1.3], up: [0.02, 0.1], thrownUp: [0.12, 0.4], thrown: 0.7, alone: 0.2, gusts: 0.32, humpWide: 0.8, humpLife: 1.6, humpSmall: 0.8, surges: 0.2, amount: 0.78, lumps: 1.2, runsOff: 2, fingers: 1.3, spray: 0.1, sprayOut: [1.35, 0.5], least: 0.035, leastFar: 0.0039, skin: 2.2, open: [0.03, 0.09], hides: [0.07, 0.2], breaks: 0.2, largest: 0.7, most: 0.24 };
 
 /** From here on, m from the middle of the grid, the pieces without a past take over, over 20 m; the grid ends at 124. */
 const FAR_FROM = 100;
@@ -342,9 +342,10 @@ float foamWish( vec2 xz, vec2 way, float r, float deep, float high, float lump, 
 /** \`eye.w\`: how much wider the picture is than one of 45 degrees: through a long lens far pieces are seen as if they were near. */
 /** The smallest piece that far from the eye, m. When the ring fills up they are larger and so fewer, first where nobody sees it: the foam stays, only its grain gets coarser. */
 float foamGrainAt( float far ) { far *= eye.w; return max( least, leastFar * far * mix( 1.0, 1.5, smoothstep( 12.0, 40.0, far ) ) ); }
+/** 0 while a third of the ring is empty, 1 when it is full. */
+float foamTight( float empty ) { return 1.0 - smoothstep( 0.02, 0.3, empty / ${FOAM_LIVE_PLACES - FOAM_THROWN_PLACES - FOAM_FAR_PLACES}.0 ); }
 float foamGrain( float far, float empty ) {
-  float grows = 1.0 - smoothstep( 0.02, 0.3, empty / ${FOAM_LIVE_PLACES - FOAM_THROWN_PLACES - FOAM_FAR_PLACES}.0 );
-  return foamGrainAt( far ) * ( 1.0 + grows * mix( 1.0, 3.0, smoothstep( 6.0, 25.0, far * eye.w ) ) );
+  return foamGrainAt( far ) * ( 1.0 + foamTight( empty ) * mix( 0.8, 2.2, smoothstep( 6.0, 25.0, far * eye.w ) ) );
 }
 
 /** How large a piece in this place of the ring may be where it lies open, over the smallest: the same all its life, so that one born small stays as it is. */
@@ -531,6 +532,8 @@ void main() {
   // Far away the mass is fewer and larger pieces, and a large one lives longer (foamLife). The foam must not: what a front
   // leaves behind has to be gone as soon there as near the eye.
   if ( kind < 2.5 ) ages *= sqrt( foamGrainAt( distance( eye.xyz, place.xyz ) ) / least );
+  // When the ring gets full, what lies outside the fronts goes first: many small pieces with hardly any foam in them.
+  if ( kind < 2.5 ) ages *= 1.0 + 4.0 * ( 1.0 - drives ) * foamTight( texelFetch( foamFree, ivec2( 0 ), 0 ).x );
   float age = place.w + step_ * ( kind > 2.5 ? 1.0 : ages );
   // What the water leaves on the sand dries up in a moment.
   float bed = foamBedAt( place.xz );

@@ -233,19 +233,15 @@ void main() {
   float since = texelFetch( foamFront, ivec2( 3, row ), 0 ).y;
   if ( long_ <= 0.0 ) return;
   float one = ${FACE_REACH} * long_ / ${FACE_STEPS - 1}.0;
-  // Foam that starts at the crest can't be further down than it can have fallen since the crest broke. A lip lands after about 0.6 of the root of the height.
-  float broke = since < 0.0 ? 100.0 : since + 0.6 * sqrt( high );
-  float deepest = 0.2 * high + 4.905 * broke * broke;
-  float ahead[ ${FACE_STEPS} ], steep[ ${FACE_STEPS} ];
-  float x = 0.0, top_ = 0.0, was = 0.0, reach = long_;
+  float ahead[ ${FACE_STEPS} ], steep[ ${FACE_STEPS} ], drops[ ${FACE_STEPS} ];
+  float x = 0.0, top_ = 0.0, steepest = 0.0, reach = long_;
   for ( int k = 0; k < ${FACE_STEPS}; k ++ ) {
     vec2 slope;
     float y = foamWaterAt( crest.xy + crest.zw * x, slope ).x;
     float falls = max( 0.0, - dot( slope, crest.zw ) ) * along;
     if ( k == 0 ) top_ = y;
-    float drop = top_ - y;
-    if ( along > 0.5 && drop > deepest && was <= deepest ) reach = min( reach, max( 0.3, ( float( k ) - ( drop - deepest ) / max( 1e-4, drop - was ) ) * one ) );
-    was = max( was, drop );
+    drops[ k ] = k == 0 ? 0.0 : max( drops[ k - 1 ], top_ - y );
+    steepest = max( steepest, falls );
     ahead[ k ] = x;
     steep[ k ] = falls;
     // Half a step with this slope, the other half with the one found there.
@@ -253,6 +249,16 @@ void main() {
     foamWaterAt( crest.xy + crest.zw * ( x + half_ ), slope );
     falls = max( 0.0, - dot( slope, crest.zw ) ) * along;
     x += one / sqrt( 1.0 + falls * falls );
+  }
+  // Foam that starts at the crest can't be further down than it can have fallen since the crest broke. \`since\` counts from the
+  // landing and is negative before it: a lip lands 0.6 of the root of the height after the crest breaks, a thin one on a very steep face after 0.36.
+  if ( along > 0.5 ) {
+    float broke = max( 0.0, since + mix( 0.6, 0.36, smoothstep( 1.0, 1.7, steepest ) ) * sqrt( high ) );
+    float deepest = 0.2 * high + 4.905 * broke * broke;
+    for ( int k = 1; k < ${FACE_STEPS}; k ++ ) if ( drops[ k ] > deepest ) {
+      reach = min( reach, max( 0.3, ( float( k ) - ( drops[ k ] - deepest ) / max( 1e-4, drops[ k ] - drops[ k - 1 ] ) ) * one ) );
+      break;
+    }
   }
   // Thin where the face is steep, thick where it is flat, the same foam in all.
   float even = 0.0, leans = 0.0, own = 1.0;

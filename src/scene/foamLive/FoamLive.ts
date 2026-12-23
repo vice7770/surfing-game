@@ -128,6 +128,7 @@ export class FoamLive {
     const ring = (x: number, z: number) => rings.findIndex((far) => Math.hypot(x - eye.x, z - eye.z) < far);
     for (let n = 0; n < this.births.fronts; n += 1) { const o = 16 * n, row = this.births.front; if (row[o + 13] >= 0) asks[ring(row[o], row[o + 1])] += row[o + 4] * row[o + 8]; }
     // What lies behind the front, or before its toe, is no longer the front's.
+    const sizes: number[][] = rings.map(() => []), astray = rings.map(() => 0);
     const left = rings.map(() => 0), beds = new Map<number, number[]>();
     for (let n = 0; n < this.births.fronts; n += 1) { const o = 16 * n, metre = Math.floor(this.births.front[o]); for (const m of [metre - 1, metre, metre + 1]) { const list = beds.get(m); if (list) list.push(o); else beds.set(m, [o]); } }
     const inFront = (x: number, z: number) => { const row = this.births.front; return (beds.get(Math.floor(x)) ?? []).some((o) => { const ahead = (x - row[o]) * row[o + 2] + (z - row[o + 1]) * row[o + 3]; return ahead > -1 && ahead < 1.6 * row[o + 9]; }); };
@@ -146,7 +147,9 @@ export class FoamLive {
       const radius = (move[n + 3] % 1) * FOAM_RADIUS_UNIT;
       foam += (4.18879 / FOAM_PACKED) * radius ** 3;
       lies[ring(place[n], place[n + 2])] += (4.18879 / FOAM_PACKED) * radius ** 3;
-      if (!inFront(place[n], place[n + 2])) left[ring(place[n], place[n + 2])] += (4.18879 / FOAM_PACKED) * radius ** 3;
+      const at = ring(place[n], place[n + 2]);
+      if (!inFront(place[n], place[n + 2])) { left[at] += (4.18879 / FOAM_PACKED) * radius ** 3; astray[at] += 1; }
+      sizes[at].push(2 * radius);
       if (along && Math.abs(place[n + 2] - along[2]) < 9) { const k = Math.floor((place[n] - along[0] + 12) / 3); if (k >= 0 && k < 12) beside[k] += ((4.18879 / FOAM_PACKED) * radius ** 3) / 3; }
       if (along && place[n] >= along[0] && place[n] < along[1] && Math.abs(place[n + 2] - along[2]) < 6) { here.push(2 * radius); const bin = Math.floor((place[n + 2] - along[2] + 2.5) / 0.5); if (bin >= 0 && bin < 14) ahead[bin] += ((4.18879 / FOAM_PACKED) * radius ** 3) / (along[1] - along[0]) / 0.5; if (bin >= 0 && bin < 14) { many[bin] += 1; speed[bin] += move[n + 2]; rise[bin] += place[n + 1] - this.surface.height(place[n], place[n + 2]); } ages.push(place[n + 3]); }
       const y = this.surface.height(place[n], place[n + 2]);
@@ -164,7 +167,7 @@ export class FoamLive {
     }
     const { births } = this;
     here.sort((a, b) => a - b);
-    return { time: +this.time.toFixed(3), alive, far, thrown: flying, foam: +foam.toFixed(1), asked: +births.held().toFixed(1), fronts: births.fronts, pieces: births.pieces, dryOrDeep: low, high: high.map((all) => { all.sort((a, b) => a - b); return [0.5, 0.9, 0.99].map((q) => (all[Math.floor(q * (all.length - 1))] ?? 0).toFixed(2)).join('/'); }).join('  '), byDistance: rings.map((far, k) => `${far}: ${lies[k].toFixed(0)}/${asks[k].toFixed(0)} (${left[k].toFixed(0)})`).join('  '), nearSurfer: near, inSurfer: inside, ...(along ? { here: here.length, hereFoam: +(here.reduce((sum, size) => sum + (4.18879 / 8 / FOAM_PACKED) * size ** 3, 0) / (along[1] - along[0])).toFixed(3), hereAhead: ahead.map((v) => (100 * v).toFixed(0)).join(' '), hereAges: ages.sort((a, b) => a - b) && [0.1, 0.5, 0.9, 0.99].map((q) => (ages[Math.floor(q * (ages.length - 1))] ?? 0).toFixed(2)).join('/'), hereSpeed: speed.map((v, n) => (v / Math.max(1, many[n])).toFixed(1)).join(' '), hereOver: rise.map((v, n) => (100 * v / Math.max(1, many[n])).toFixed(0)).join(' '), hereBeside: beside.map((v) => v.toFixed(2)).join(' '), hereSizes: [0.1, 0.5, 0.9].map((q) => (100 * (here[Math.floor(q * (here.length - 1))] ?? 0)).toFixed(0)).join('/') } : {}) };
+    return { time: +this.time.toFixed(3), alive, far, thrown: flying, foam: +foam.toFixed(1), asked: +births.held().toFixed(1), fronts: births.fronts, pieces: births.pieces, dryOrDeep: low, high: high.map((all) => { all.sort((a, b) => a - b); return [0.5, 0.9, 0.99].map((q) => (all[Math.floor(q * (all.length - 1))] ?? 0).toFixed(2)).join('/'); }).join('  '), countByDistance: rings.map((r, i) => { const all = sizes[i].sort((a, b) => a - b); return `${r}: ${all.length} (${astray[i]}) ${(100 * (all[all.length >> 1] ?? 0)).toFixed(1)} cm`; }).join('  '), byDistance: rings.map((far, k) => `${far}: ${lies[k].toFixed(0)}/${asks[k].toFixed(0)} (${left[k].toFixed(0)})`).join('  '), nearSurfer: near, inSurfer: inside, ...(along ? { here: here.length, hereFoam: +(here.reduce((sum, size) => sum + (4.18879 / 8 / FOAM_PACKED) * size ** 3, 0) / (along[1] - along[0])).toFixed(3), hereAhead: ahead.map((v) => (100 * v).toFixed(0)).join(' '), hereAges: ages.sort((a, b) => a - b) && [0.1, 0.5, 0.9, 0.99].map((q) => (ages[Math.floor(q * (ages.length - 1))] ?? 0).toFixed(2)).join('/'), hereSpeed: speed.map((v, n) => (v / Math.max(1, many[n])).toFixed(1)).join(' '), hereOver: rise.map((v, n) => (100 * v / Math.max(1, many[n])).toFixed(0)).join(' '), hereBeside: beside.map((v) => v.toFixed(2)).join(' '), hereSizes: [0.1, 0.5, 0.9].map((q) => (100 * (here[Math.floor(q * (here.length - 1))] ?? 0)).toFixed(0)).join('/') } : {}) };
   }
 
   dispose(): void {
