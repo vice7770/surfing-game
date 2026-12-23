@@ -3,11 +3,29 @@ import { waterHeightPars } from '../WaterSurface';
 import { hazeLandKey, hazeLandRoute, onHazeLandChange, VIEW_TOWARD, withHazeLand } from '../water/hazeLand';
 import { horizonHazeUniforms } from '../water/horizonHaze';
 import { keepCompiledUniforms } from '../water/keptUniforms';
+import { foamPilePars } from './foamFill';
+import type { FoamMotion } from './foamMotion';
+import { foamPiecePars } from './foamState';
 import { kindCells, PIECE_KIND, type PiecesAsset, type PiecesInfo } from './piecesAsset';
 
 /**
  * Draws the engine's single pieces of foam (docs/superpowers/handoffs/2026-12-23-foam-engine-part-5-live-particles.md,
  * "Look"). There is no body, no skin and no mesh behind them: what reads as one torn white mass is these pieces alone.
+ *
+ * **How to use it**, all there is to it:
+ *
+ *     const pieces = FoamPieces.of(await loadPieces(), water.materialUniforms, motion); // once
+ *     scene.add(pieces.mesh);
+ *     pieces.follow(motion); // before every picture, after the last `motion.step`: it takes the two textures the swap left in front
+ *
+ * It needs nothing else: the pile comes from `motion.pile.uniforms` (`foamPile`, `foamMap`, `foamHeap`), the water's height and
+ * the sun from the water's own uniforms, the forms from `assets/foam-engine` (`pieces-a.png`, `pieces-b.png`, `pieces.json`).
+ * With the sky that is nine of the sixteen textures a program may read. Pieces are drawn where the sea is drawn: step the
+ * motion after the water has taken its new state, in the same picture. Not in here: the water's own foam under the pieces.
+ * Between two pieces one sees the water, and it has to be white there.
+ *
+ * Nothing is remembered from picture to picture, so all that changes in a piece has to follow from its place, its speed and its
+ * age without a step: how it lies, how torn it is, how large.
  *
  * It reads the two textures of 3.3 and keeps nothing: `foamPlace` (x, y, z, age; below 0 an empty place) and `foamMove`
  * (velocity; whole part the kind, fraction radius ÷ 0.5 m).
@@ -22,12 +40,21 @@ import { kindCells, PIECE_KIND, type PiecesAsset, type PiecesInfo } from './piec
 export const PIECES_LOOK = {
   /** A piece is drawn so many times its counted size: a torn patch holds less foam than the ball it is counted as (LAWS). */
   drawn: 2.1,
-  /** Unless it flies, a piece is drawn no larger than so many times the foam there is deep, and this, m: none stands alone on thin foam (P). */
-  most: [0.8, 0.06] as const,
+  /**
+   * A piece is drawn no larger, in radius, than so many times the foam round it is deep, and this, m: a single bit is a
+   * crumb. On the water anything larger alone is flat foam, not a piece, and in the air it is spray (P).
+   */
+  most: [0.8, 0.014] as const,
+  /** How far a piece in the pile may stand out over its top, share of its radius: long ones lie, they don't stick up (P). */
+  stands: 0.45,
+  /** Of the clumps and crumbs, the share drawn as torn strands: what reads as torn water, not as popcorn (P). */
+  torn: 0.6,
+  /** It comes up to its size in so many s, tears on from the first share of its life, and is gone from the second (P). */
+  life: [0.12, 0.45, 0.8] as const,
   /** How far it is drawn out along its way, least and most (P; the forms themselves are half as long again as wide). */
   long: [1, 1.7] as const,
-  /** Pieces lie along their own way through the pile, give or take so many radians, from this pace, m/s (P). */
-  combed: [0.45, 0.4] as const,
+  /** Pieces lie along their own way through the pile, but for a way of their own that counts as so many m/s (P): so they turn as the eddies turn them, and never at once. */
+  combed: 0.7,
   /** How far a piece's relief stands out, share of its radius (P). */
   relief: 0.4,
   /** Its own light and dark, share of what the sheet has of it (P). LAWS says a fifth of all: the stand-in's own contrast is small, so this is more. */
@@ -91,8 +118,10 @@ uniform vec4 fpScreen;
 uniform vec3 waterSunDirection;
 ${waterHeightPars}
 ${pile.glsl}
+${foamPiecePars}
 varying vec2 vFpIn; // in the piece, -1 to 1: along it, up from it
 flat varying vec4 vFpCell; // the middle of its cell in the sheet, its level, its relief in m
+flat varying vec2 vFpNext; // how far it has gone over into the more torn form, a row down in the sheet, and how whole it covers
 flat varying vec3 vFpSunA; // how much of each of the six lights the sun is, for this piece as it lies
 flat varying vec3 vFpSunB;
 flat varying vec3 vFpSkyA;
@@ -125,27 +154,33 @@ gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 );
 float fpAway = - mvPosition.z;
 if ( fpPlace.w >= 0.0 && fpAway > ${f(L.near[0])} ) {
   fpMove = texelFetch( foamMove, fpAt, 0 );
-  float kind = floor( fpMove.w );
-  float radius = fract( fpMove.w ) * ${f(PIECE_WIDE)} * ( kind < 2.5 ? ${f(L.drawn)} : 1.0 ) * smoothstep( ${f(L.near[0])}, ${f(L.near[1])}, fpAway );
+  float kind = foamKind( fpMove );
+  float lived = fpPlace.w / max( 1e-3, foamLife( fpMove ) );
+  // Born small and gone small: nothing pops up and nothing blinks out.
+  float whole = smoothstep( ${f(L.near[0])}, ${f(L.near[1])}, fpAway ) * mix( 0.25, 1.0, smoothstep( 0.0, ${f(L.life[0])}, fpPlace.w ) ) * ( 1.0 - smoothstep( ${f(L.life[2])}, 1.0, lived ) );
+  float radius = foamRadius( fpMove ) * ( kind < 2.5 ? ${f(L.drawn)} : 1.0 ) * whole;
   if ( kind < 3.5 && radius > 0.0 ) {
     // How deep the foam is here: a large piece by itself is a heap for its own cell, but not for the next.
     float deep = dot( foamPileAt( fpPlace.xz ), vec4( 1.0 ) );
     vec2 beside = vec2( 0.45, 0.2 );
-    deep = min( deep, 0.5 * dot( foamPileAt( fpPlace.xz + beside ) + foamPileAt( fpPlace.xz - beside ), vec4( 1.0 ) ) );
-    float flies = max( 0.0, fpPlace.y - waterHeightAt( fpPlace.xz ) - deep - 0.2 );
-    if ( kind < 2.5 ) radius = min( radius, ${f(L.most[0])} * deep + ${f(L.most[1])} + flies );
-    float own = fpHash( float( fpPiece ) + 0.5 );
-    vec3 cells = fpCells( kind );
-    // Thin foam is torn foam: at the toe, in the wake, between gusts. So the mass goes over into the water's own flat foam.
-    float ragged = clamp( 1.0 - deep / ${f(L.thin)}, 0.0, 1.0 ) * cells.z;
-    float cell = cells.x + min( cells.y - 1.0, floor( own * cells.y ) ) + ${f(info.cells[0])} * min( cells.z - 1.0, floor( ragged + 0.6 * ( fract( own * 37.0 ) - 0.5 ) + 0.1 ) * step( 0.1, ragged ) );
+    float thick = min( deep, 0.5 * dot( foamPileAt( fpPlace.xz + beside ) + foamPileAt( fpPlace.xz - beside ), vec4( 1.0 ) ) );
+    float over = fpPlace.y - waterHeightAt( fpPlace.xz );
+    radius = min( radius, ${f(L.most[0])} * thick + ${f(L.most[1])} );
+    // Its own number, the same all its life.
+    float own = fract( fpHash( float( fpPiece ) + 0.5 ) + foamChance( fpMove ) );
+    bool torn = kind < 1.5 && fract( own * 71.0 ) < ${f(L.torn)};
+    vec3 cells = fpCells( torn ? 2.0 : kind );
+    // Thin foam is torn foam: at the toe, in the wake, between gusts. So the mass goes over into the water's own flat foam. Old foam is torn too.
+    float ragged = max( clamp( 1.0 - thick / ${f(L.thin)}, 0.0, 1.0 ), smoothstep( ${f(L.life[1])}, 1.0, lived ) );
+    ragged = clamp( ragged * cells.z - 0.5 + 0.5 * ( fract( own * 37.0 ) - 0.5 ), 0.0, cells.z - 1.0 );
+    float row = min( floor( ragged ), max( 0.0, cells.z - 2.0 ) );
+    float cell = cells.x + min( cells.y - 1.0, floor( own * cells.y ) ) + ${f(info.cells[0])} * row;
+    vFpNext = vec2( cells.z < 1.5 ? 0.0 : smoothstep( 0.3, 0.7, ragged - row ), kind < 2.5 ? 1.0 : 0.7 );
     // Foam is drawn out along its way: pieces that go together lie together, and the mass looks combed, not heaped.
-    float turn = fract( own * 57.0 ) - 0.5;
-    vec3 through = fpMove.xyz - foamSpeedAt( fpPlace.xz );
-    vec2 way = ( viewMatrix * vec4( through, 0.0 ) ).xy;
+    float turn = 6.2831853 * fract( own * 57.0 ) + ( fract( own * 83.0 ) - 0.5 ) * 2.0 * fpPlace.w;
+    vec2 way = ( viewMatrix * vec4( fpMove.xyz - foamSpeedAt( fpPlace.xz ), 0.0 ) ).xy;
     float goes = length( way );
-    turn = goes > ${f(L.combed[1])} ? atan( way.y, way.x ) + 2.0 * ${f(L.combed[0])} * turn : 6.2831853 * turn;
-    vec2 along = vec2( cos( turn ), sin( turn ) );
+    vec2 along = normalize( way + ${f(L.combed)} * vec2( cos( turn ), sin( turn ) ) + 1e-4 );
     vec2 corner = vec2( gl_VertexID % 4 == 0 || gl_VertexID % 4 == 3 ? -1.0 : 1.0, gl_VertexID % 4 < 2 ? -1.0 : 1.0 );
     vFpIn = corner;
     // Seen from the other side it is another piece.
@@ -156,7 +191,11 @@ if ( fpPlace.w >= 0.0 && fpAway > ${f(L.near[0])} ) {
     float level = clamp( log2( ${f(info.pixels / 2)} / max( pixels, 0.5 ) ) - ${f(L.crisp)}, 0.0, 4.0 );
     vFpCell = vec4( ( vec2( mod( cell, ${f(info.cells[0])} ), floor( cell / ${f(info.cells[0])} ) ) + 0.5 ) / vec2( ${f(info.cells[0])}, ${f(info.cells[1])} ), level, radius * ${f(L.relief)} );
     vFpIn.x *= flip;
-    vec3 world = fpPlace.xyz + ( vec4( off, 0.0, 0.0 ) * viewMatrix ).xyz;
+    // A long one that would stick up out of the pile lies deeper in it; what flies is free.
+    float reaches = over + radius * ( abs( along.y ) * out_ + abs( along.x ) / out_ ) * viewMatrix[ 1 ][ 1 ] - deep - ${f(L.stands)} * radius;
+    float sinks = max( 0.0, reaches ) * ( 1.0 - smoothstep( 0.1, 0.3, over - deep ) ) * step( kind, 2.5 );
+    mvPosition.xyz -= sinks * viewMatrix[ 1 ].xyz;
+    vec3 world = fpPlace.xyz - vec3( 0.0, sinks, 0.0 ) + ( vec4( off, 0.0, 0.0 ) * viewMatrix ).xyz;
     // The pile's light where this corner is: how it slopes there, and the foam over it and toward the sun.
     vec2 at = world.xz;
     float up = max( 0.0, world.y - waterHeightAt( at ) );
@@ -202,6 +241,7 @@ uniform sampler2D fpSheetA;
 uniform sampler2D fpSheetB;
 varying vec2 vFpIn;
 flat varying vec4 vFpCell;
+flat varying vec2 vFpNext;
 flat varying vec3 vFpSunA;
 flat varying vec3 vFpSunB;
 flat varying vec3 vFpSkyA;
@@ -214,10 +254,16 @@ varying float vFpDry;
 const color = (info: PiecesInfo, L: PiecesLook) => /* glsl */ `
 vec2 fpUv = vFpCell.xy + vec2( 0.5, -0.5 ) * vFpIn / vec2( ${f(info.cells[0])}, ${f(info.cells[1])} );
 vec4 fpA = textureLod( fpSheetA, fpUv, vFpCell.z );
-// Small in the picture its torn rim is averaged away: give it back, or far pieces are smaller than near ones.
-float fpCover = smoothstep( ${f(L.rim[0])}, ${f(L.rim[1])}, fpA.a * ( 1.0 + 0.15 * vFpCell.z ) );
-if ( fpCover < 0.05 ) discard;
 vec4 fpB = textureLod( fpSheetB, fpUv, vFpCell.z );
+if ( vFpNext.x > 0.0 ) {
+  // On its way to the more torn form, a row down in the sheet.
+  vec2 fpOn = fpUv + vec2( 0.0, ${f(1 / info.cells[1])} );
+  fpA = mix( fpA, textureLod( fpSheetA, fpOn, vFpCell.z ), vFpNext.x );
+  fpB = mix( fpB, textureLod( fpSheetB, fpOn, vFpCell.z ), vFpNext.x );
+}
+// Small in the picture its torn rim is averaged away: give it back, or far pieces are smaller than near ones.
+float fpCover = smoothstep( ${f(L.rim[0])}, ${f(L.rim[1])}, fpA.a * ( 1.0 + 0.15 * vFpCell.z ) ) * vFpNext.y;
+if ( fpCover < 0.05 ) discard;
 float fpZ = vFpLight.z + ( 2.0 * fpB.a - 1.0 ) * vFpCell.w;
 gl_FragDepth = clamp( 0.5 - 0.5 * ( vFpDepth.x + vFpDepth.y / fpZ ), 0.0, 1.0 );
 diffuseColor = vec4( vec3( max( waterFoamColor.r, max( waterFoamColor.g, waterFoamColor.b ) ) ), fpCover );
@@ -281,6 +327,16 @@ export class FoamPieces {
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = -0.35;
     this.mesh.name = 'foam-pieces';
+  }
+
+  /** The drawing of a motion's pieces, lit by its pile. */
+  static of(asset: PiecesAsset, water: Record<string, { value: unknown }>, motion: FoamMotion, look: PiecesLook = PIECES_LOOK): FoamPieces {
+    return new FoamPieces(asset, water, { glsl: foamPilePars, uniforms: motion.pile.uniforms as unknown as FoamPile['uniforms'], key: 'live' }, look);
+  }
+
+  /** Draw the motion's pieces as its last step left them. */
+  follow(motion: FoamMotion): void {
+    this.show(motion.state.uniforms.foamPlace.value, motion.state.uniforms.foamMove.value);
   }
 
   /** What to draw from now on: the two textures of 3.3 as the last step left them. Every place is looked at; an empty one costs a read. */

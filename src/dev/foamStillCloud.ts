@@ -25,8 +25,8 @@ export const STILL_CLOUD = {
   size: [0.035, 0.35, 1.3] as const,
   /** From so many m on the smallest grows with the distance (LAWS). */
   grows: 12,
-  /** Of what lies in the mass, the share that is strands (P). */
-  strands: 0.6,
+  /** Of what lies in the mass, the share that is strands, as the motion has it: the drawing takes more of them as torn. */
+  strands: 0.07,
   /** How deep the lumps and hollows cut the lens, and how far the toe's fingers reach (P). */
   lumps: 1,
   fingers: 0.5,

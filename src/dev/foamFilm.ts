@@ -17,7 +17,8 @@ import { breathe } from './devStepping';
 import type { RecordingHooks } from './rideRecorder';
 import type { SurfaceGrid } from '../scene/WaterSurface';
 import type { PiecesLook } from '../scene/foamLive/FoamPieces';
-import type { StillCloud, StillLook } from './foamStillCloud';
+import { LiveOnCanyon, whitenUnder } from './foamLiveCanyon';
+import type { StillLook } from './foamStillCloud';
 import type { PiecesAsset } from '../scene/foamLive/piecesAsset';
 import { sampleCubicHeight } from '../scene/water/cubicSurface';
 import { FOAM_SECTION_FIELD as F, FOAM_SECTION_STRIDE, FOAM_SECTIONS } from '../wave/foamEngine/foamSections';
@@ -49,6 +50,9 @@ interface FoamShot {
   warm?: number;
   /** The still cloud of single pieces (`foamStillCloud`): each camera's moment again as `flat` (no head, no pieces) and by each name with these numbers of `STILL_CLOUD` and `PIECES_LOOK` (the pieces alone, the raised front off, the water under them white). */
   cloud?: Record<string, { lay?: Partial<StillLook>; look?: Partial<PiecesLook>; sheet?: string }>;
+  /** The same with the engine's own motion, at `power` W a metre of crest, from `since` steps before the first picture on (4 s without it). Only these pictures then. */
+  live?: Record<string, { power: number; look?: Partial<PiecesLook>; sheet?: string }>;
+  since?: number;
 }
 
 type Any = any;
@@ -106,7 +110,22 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
       const blob = await new Promise<Blob | null>((resolve) => hooks.canvas.toBlob(resolve, 'image/jpeg', shot.quality ?? 0.93));
       if (blob) await post(`/upload?name=${shot.name}-${key}-${label}.jpg`, blob);
     };
+    // The engine's motion runs with the sea, a step for a step, seen from the first camera.
+    const living = new Map<string, LiveOnCanyon>();
+    const eyeAt = (cam: ShotCamera, at: number) => ({ x: cam.eye[0], y: cam.eye[1], z: cam.eye[2] + (cam.follow && shot.follow ? shot.follow.speed * (at - shot.follow.step) * STEP : 0) });
+    const liveFrom = steps[0] - (shot.since ?? 240);
+    const live = () => {
+      const { water } = mode.rollerFront;
+      for (const [name, { power }] of Object.entries(shot.live!)) if (!living.has(name)) living.set(name, new LiveOnCanyon(water.materialUniforms, power));
+      water.update();
+      for (const run of living.values()) run.step((hooks as Any).renderer, mode.host.snapshot, mode.config?.dx ?? 1, solver.time - started, eyeAt(cameras[0].cam, step()));
+    };
     for (const at of steps) {
+      while (shot.live && step() < at) {
+        hooks.mode.advance(step() < liveFrom ? Math.min(12, liveFrom - step()) : 1, idle as Any);
+        if (step() > liveFrom) live();
+        await breathe();
+      }
       while (step() < at) {
         // The last steps are drawn, so what the page itself carries from frame to frame (the wet sand, the current) is there.
         const left = at - step();
@@ -129,6 +148,7 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
           for (let n = 0; n < 2; n += 1) { set?.(); relay(camera); (hooks as Any).renderView(camera); }
           await shoot(key, what ? `${label}-${what}` : label);
         };
+        if (shot.live && head) { await drawLive(hooks, head, camera, shot.live, living, draw, log); continue; }
         await draw('');
         pieces = head?.pieces;
         baked = mode.foamBitsMesh && { ...mode.foamBitsMesh.drawn };
@@ -236,55 +256,63 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
 }
 
 const sheets = new Map<string, Promise<PiecesAsset>>();
-/** One camera's still cloud, for each count, and today's foam of the same moment first. */
-async function drawCloud(hooks: RecordingHooks, head: Any, camera: PerspectiveCamera, clouds: NonNullable<FoamShot['cloud']>, draw: (what: string, set?: () => void) => Promise<void>, log: (line: unknown) => Promise<void>): Promise<void> {
+const sheetOf = async (folder = 'assets/foam-engine') => {
+  if (!sheets.has(folder)) sheets.set(folder, import('../scene/foamLive/piecesAsset').then(({ loadPieces }) => loadPieces(folder)));
+  return sheets.get(folder)!;
+};
+/** `picture` with the pieces alone: no head, no raised front, no spray, and the water under them white. */
+async function alone(hooks: RecordingHooks, head: Any, pieces: { mesh: Any }, place: Float32Array, move: Float32Array, picture: (set: () => void) => Promise<void>): Promise<void> {
   const mode = hooks.mode as Any;
   const { water } = mode.rollerFront;
   const raised = (window as Any).waterRollerFront as (on: boolean) => void;
-  const [{ FoamPieces, PIECES_LOOK }, { loadPieces }, { layStillCloud, STILL_CLOUD }] = await Promise.all([import('../scene/foamLive/FoamPieces'), import('../scene/foamLive/piecesAsset'), import('./foamStillCloud')]);
-  head.shown = false;
-  await draw('flat');
   const tone = water.foamTone;
   const spray = mode.spray.mesh as Any;
-  for (const [name, { lay, look, sheet = 'assets/foam-engine' }] of Object.entries(clouds)) {
-    if (!sheets.has(sheet)) sheets.set(sheet, loadPieces(sheet));
-    const asset = await sheets.get(sheet)!;
+  head.shown = false;
+  mode.scene.add(pieces.mesh);
+  water.foamTone = (surface: Float32Array, air: Float32Array, grid: SurfaceGrid, ...rest: unknown[]) => { tone(surface, air, grid, ...rest); whitenUnder(surface, air, grid, place, move); };
+  raised(false);
+  await picture(() => { spray.visible = false; });
+  raised(true);
+  spray.visible = true;
+  water.foamTone = tone;
+  mode.scene.remove(pieces.mesh);
+  head.shown = true;
+}
+
+const liveDrawn = new Map<string, Any>();
+/** One camera's picture of each motion. */
+async function drawLive(hooks: RecordingHooks, head: Any, camera: PerspectiveCamera, shots: NonNullable<FoamShot['live']>, living: Map<string, LiveOnCanyon>, draw: (what: string, set?: () => void) => Promise<void>, log: (line: unknown) => Promise<void>): Promise<void> {
+  const mode = hooks.mode as Any;
+  const { FoamPieces, PIECES_LOOK } = await import('../scene/foamLive/FoamPieces');
+  for (const [name, { look, sheet }] of Object.entries(shots)) {
+    const run = living.get(name)!;
+    if (!liveDrawn.has(name)) liveDrawn.set(name, FoamPieces.of(await sheetOf(sheet), mode.rollerFront.water.materialUniforms, run.motion, look && { ...PIECES_LOOK, ...look }));
+    const pieces = liveDrawn.get(name);
+    const { place, move } = run.read((hooks as Any).renderer);
+    pieces.follow(run.motion);
+    await alone(hooks, head, pieces, place, move, (set) => draw(name, set));
+    await log({ live: name, power: run.power, ...run.count(camera.position, mode.config?.dx ?? 1) });
+  }
+}
+
+/** One camera's still cloud, by each name, and today's foam of the same moment first. */
+async function drawCloud(hooks: RecordingHooks, head: Any, camera: PerspectiveCamera, clouds: NonNullable<FoamShot['cloud']>, draw: (what: string, set?: () => void) => Promise<void>, log: (line: unknown) => Promise<void>): Promise<void> {
+  const mode = hooks.mode as Any;
+  const { water } = mode.rollerFront;
+  const [{ FoamPieces, PIECES_LOOK }, { layStillCloud, STILL_CLOUD }] = await Promise.all([import('../scene/foamLive/FoamPieces'), import('./foamStillCloud')]);
+  head.shown = false;
+  await draw('flat');
+  for (const [name, { lay, look, sheet }] of Object.entries(clouds)) {
     const cloud = layStillCloud(mode.host.snapshot, mode.config?.dx ?? 1, camera.position, (x, z) => sampleCubicHeight(water.surfaceData, water.grid, x, z), { ...STILL_CLOUD, ...lay });
-    const drawn = new FoamPieces(asset, water.materialUniforms, cloud.pile, look && { ...PIECES_LOOK, ...look });
+    const drawn = new FoamPieces(await sheetOf(sheet), water.materialUniforms, cloud.pile, look && { ...PIECES_LOOK, ...look });
     drawn.show(cloud.place, cloud.move);
-    mode.scene.add(drawn.mesh);
-    water.foamTone = (surface: Float32Array, air: Float32Array, grid: SurfaceGrid, ...rest: unknown[]) => { tone(surface, air, grid, ...rest); whiten(surface, air, grid, cloud); };
-    raised(false);
-    await draw(name, () => { spray.visible = false; });
+    await alone(hooks, head, drawn, cloud.place.image.data as unknown as Float32Array, cloud.move.image.data as unknown as Float32Array, (set) => draw(name, set));
     await log({ cloud: name, pieces: cloud.count, foam: cloud.foam, perMetre: +cloud.perMetre.toFixed(0), perSquare: +cloud.perSquare.toFixed(0), crest: cloud.crest, across: cloud.across });
-    raised(true);
-    spray.visible = true;
-    water.foamTone = tone;
-    mode.scene.remove(drawn.mesh);
     drawn.mesh.geometry.dispose();
     drawn.mesh.material.dispose();
     cloud.dispose();
   }
   head.shown = true;
-}
-/** The water's own foam full where pieces hide it, and no further. */
-function whiten(surface: Float32Array, air: Float32Array, grid: SurfaceGrid, { place, move, count }: StillCloud): void {
-  const hides = new Float32Array(grid.nx * grid.nz);
-  const at = place.image.data as unknown as Float32Array;
-  const how = move.image.data as unknown as Float32Array;
-  for (let n = 0; n < count; n += 1) {
-    const x = (at[4 * n] - grid.xMin) / grid.spacing;
-    const z = (at[4 * n + 2] - grid.zMin) / grid.spacing;
-    const [i, j] = [Math.floor(x), Math.floor(z)];
-    if (i < 0 || j < 0 || i >= grid.nx - 1 || j >= grid.nz - 1) continue;
-    const area = (1.5 * ((how[4 * n + 3] % 1) * 0.5) ** 2) / grid.spacing ** 2;
-    for (const [di, dj] of [[0, 0], [1, 0], [0, 1], [1, 1]]) hides[(j + dj) * grid.nx + i + di] += area * Math.abs(1 - di - x + i) * Math.abs(1 - dj - z + j);
-  }
-  hides.forEach((full, n) => {
-    const white = Math.min(1, Math.max(0, full - 0.4));
-    surface[2 * n + 1] = Math.max(surface[2 * n + 1], white);
-    air[2 * n] = Math.max(air[2 * n], white);
-  });
 }
 
 /** The water's own bits in one number, to hold a run with the switch on against one with it off. */

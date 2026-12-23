@@ -1,14 +1,16 @@
 import { readFileSync } from 'node:fs';
-import { DataTexture, FloatType, RGBAFormat, ShaderLib, Texture } from 'three';
+import { DataTexture, FloatType, RGBAFormat, ShaderLib, Texture, Vector2, Vector4 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { FoamPieces, type FoamPile } from './FoamPieces';
+import { FoamPieces } from './FoamPieces';
+import { FoamMotion } from './foamMotion';
 import { PIECE_KIND, kindCells, readPieces, type PiecesInfo } from './piecesAsset';
 
 const info = JSON.parse(readFileSync('public/assets/foam-engine/pieces.json', 'utf8')) as PiecesInfo;
 const picture = () => Object.assign(new Texture(), { image: { width: info.cells[0] * info.pixels, height: info.cells[1] * info.pixels } });
-const pile: FoamPile = { glsl: 'uniform sampler2D foamPile;\nvec4 foamPileAt( vec2 place ) { return texture( foamPile, place ); }\nfloat foamLayerAt( vec2 place ) { return 0.1; }\nvec3 foamSpeedAt( vec2 place ) { return vec3( 0.0 ); }', uniforms: { foamPile: { value: null } }, key: 'test' };
-const make = (own?: FoamPile) => {
-  const pieces = new FoamPieces(readPieces(info, picture(), picture()), {}, own);
+const motionOf = () => new FoamMotion({ waterSurface: { value: null }, waterFlow: { value: null }, waterGrid: { value: new Vector4() }, waterGridSize: { value: new Vector2(2, 2) } }, { foamFront: { value: null }, foamFrontRows: { value: 0 } });
+const make = (motion?: FoamMotion) => {
+  const asset = readPieces(info, picture(), picture());
+  const pieces = motion ? FoamPieces.of(asset, {}, motion) : new FoamPieces(asset, {});
   const shader = { uniforms: {} as Record<string, { value: unknown }>, vertexShader: ShaderLib.standard.vertexShader, fragmentShader: ShaderLib.standard.fragmentShader };
   pieces.mesh.material.onBeforeCompile(shader as never, undefined as never);
   return { pieces, shader };
@@ -59,12 +61,26 @@ describe('the drawing of single pieces', () => {
     expect(Math.min(...numbers)).toBeGreaterThanOrEqual(0.02);
   });
 
+  it('follows a motion: its pieces as the last swap left them, lit by its pile', () => {
+    const motion = motionOf();
+    const { pieces, shader } = make(motion);
+    pieces.follow(motion);
+    expect(shader.uniforms.foamPlace.value).toBe(motion.state.present.textures[0]);
+    expect(shader.uniforms.foamMove.value).toBe(motion.state.present.textures[1]);
+    const before = shader.uniforms.foamPlace.value;
+    motion.state.swap();
+    pieces.follow(motion);
+    expect(shader.uniforms.foamPlace.value).not.toBe(before);
+    for (const [name, uniform] of Object.entries(motion.pile.uniforms)) expect(shader.uniforms[name]).toBe(uniform);
+    motion.dispose();
+  });
+
   it('leaves room in the sixteen textures a program may read', () => {
-    const { vertexShader, fragmentShader } = make(pile).shader;
+    const { vertexShader, fragmentShader } = make(motionOf()).shader;
     const named = (text: string) => [...text.matchAll(/^\s*uniform (?:highp |lowp )?sampler\w* (\w+);/gm)].map((m) => m[1]);
     // What three's own text could read stands behind its switches, which this material leaves off; the sky is one more.
     const threes = new Set(named(`${ShaderLib.standard.vertexShader}\n${ShaderLib.standard.fragmentShader}`));
     const ours = new Set(named(`${vertexShader}\n${fragmentShader}`).filter((name) => !threes.has(name)));
-    expect([...ours].sort()).toEqual(['foamMove', 'foamPile', 'foamPlace', 'fpSheetA', 'fpSheetB', 'waterSurface']);
+    expect([...ours].sort()).toEqual(['foamHeap', 'foamMap', 'foamMove', 'foamPile', 'foamPlace', 'fpSheetA', 'fpSheetB', 'waterSurface']);
   });
 });
