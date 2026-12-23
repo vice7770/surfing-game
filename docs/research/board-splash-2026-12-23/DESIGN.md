@@ -130,6 +130,8 @@ the ripples and the darker water come with it. The wide water leaves out its own
 - **In white water** it fades with the foam's thickness. The foam's pieces would otherwise hang over it.
 - **After 1 s, or where the fine patch ends,** the groove is gone. The faint old lace stays on today's strip (`CARVE_LINE`), whose dense first part goes.
 
+- *Corrected while building steps 3 and 4:* at 44 km/h the edges could not be seen. A small lip now lies along each edge, 1.5 cm high and at most 18° steep, drawn only and gone in about 0.4 s; the depths are unchanged. In a turn the white is a band along the outer edge, as in clip 53, and the middle stays clean. It needs a cut of 8 to 14 cm: a fast straight board wobbles as tightly as a turn, but cuts 7 cm at most and leaves the water blue.
+
 **From behind at 4 to 8 m:** straight behind the tail a smooth dark hollow about 0.4 m wide, a light edge on each side, a low hump 2 to 3 m back with some white on it, then lace. In a turn it bends with the path; the inner wall is steep and dark, and the outer edge carries the white wall.
 
 ## 4. The splash from the engine's pieces
@@ -201,6 +203,30 @@ Limit for groove and splash together: 0.5 ms at High, 1280×720. I split it 0.2 
 | A camera very low or in the water | The fine patch seen from below | Drawn from below too, but without the edge's light |
 | Steep pocket map on | The water is moved sideways there, and the groove would sit beside the board | Add the groove after that move, and test with the pocket on |
 | **The biggest risk: the look** | 8 cm of depth at 8 m/s may hardly show from 8 m away in dark water | Judge step 3 first. If it is too faint, strengthen the edges' light, not the depth: the board must stay on the drawn water |
+
+## The splash in the owner's clip 54 (for steps 5 and 6)
+
+Read by eye from the clip, which runs about five times slowed (4 to 5.5); times below are real seconds. Heights are over the place the water leaves.
+
+**The turn at the top, tenth by tenth.** The water leaves from the tail and the back half of the edge, at about 6 m/s (within 30 %); the front half is dry.
+
+| After the first drop, s | Height, m | Width, m | What it looks like |
+| --- | --- | --- | --- |
+| 0.0 | 0.3 to 0.5 | about 1 | first drops, a low fan beside the board |
+| 0.1 | 1.0 | 1.7 to 2.0 | a curved sheet with crisp streaks inside and a torn top, up and back |
+| 0.2 | 1.45 or more | 1.9 or more | the sheet breaks into a cloud |
+| 0.3 | 1.5 or more | 2 or more | a dense cloud, drops fanning out |
+| 0.4 to 0.5 | 1.6 or more | the whole picture (2.3) | a wall of spray; its lower edge starts to fall |
+| 0.6 to 0.7 | falling | the whole picture | a curtain, then fine mist over the surfer |
+| 0.8 to 0.9 | at the board and lower | the whole picture | the mist at its thickest |
+| 1.0 | half of the water is down (within 0.3 s) | the whole picture | the mist thins, drops fall |
+| 1.2 to 1.4 | low | the whole picture | coarse drops rain, then the surfer is clear |
+
+**The low turn.** At the board a dense white sheet, 0.3 to 0.6 m over the edge, with a firm upper edge of short fingers, and single drops to about 1 m. One metre behind it has broken into lumps and drops, 0.5 to 0.6 m high, thinner and see-through at the bottom. It is over 2 m long.
+
+**The mist.** After the turn it veils the surfer for about 0.8 s (within 0.2): first a soft grey-white haze without single drops, about half see-through at its thickest, then single drops of 1 to 3 cm. At least 2.5 m high and 2.3 m wide.
+
+**The track.** Behind the low turn a smooth band about as wide as the board, a thin pale line on its inner side and the broad foam wall on its outer side; almost no foam in the middle at first. Its depth cannot be read.
 
 ## What I am least sure of
 
