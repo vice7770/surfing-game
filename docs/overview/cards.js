@@ -3,18 +3,17 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T17:15:00+01:00',
+  updated: '2026-12-23T17:18:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
-    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 2, title: 'Straight up the wave, then a sharp turn at the top',
+    { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick from your picture. The board can do it. Today\u2019s surfer can\u2019t yet: they don\u2019t see the wall coming and fall into it.',
-      now: 'At the top the water turns the board, if the surfer throws the shoulders round just before the board goes light. That is being tried now. Seeing the wall a moment ahead stands the board up at almost 80\u00b0 on the test wave. On the Canyon\u2019s ordinary waves it makes the surfer fall sooner, so it stays out of them.',
+      now: 'At the top the water turns the board, if the surfer throws the shoulders round just before the board goes light. That is being tried now. Seeing the wall a moment ahead stands the board up at almost 80\u00b0 on the test wave. On the Canyon\u2019s ordinary waves it makes the surfer fall sooner, so it stays out of them. That test is finished.',
       next: 'The answer on the quick turn. Then a ride on the Canyon\u2019s new very steep part. You see a film first.',
       result: 'Test wave as steep as in your video. Today\u2019s surfer: 0 of 4,440 rides with the board standing up. A surfer who sees the wall: 186 of 2,160. Nobody turned at the top and rode on yet.',
       crew: [
         { does: 'Works out the quick turn at the top', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'Tests a surfer who sees the wall coming', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 2, title: 'Canyon: straight waves, a very steep part, then a tube',
       what: 'Waves straight and parallel to the beach. Then a bigger reef with a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
@@ -38,11 +37,10 @@ window.LINEUP = {
         { does: 'Draws paddling, lying and getting up', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
 
-    { id: 'foam-shapes', area: 'Foam', state: 'you', agents: 3, title: 'Canyon foam made of single particles',
+    { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 3, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'You have the film: one Canyon wave with the new foam beside today\u2019s foam, close, farther away and from the beach. The engine makes the right amount of foam, and it leaves a net on the water. Still wrong: humps at even spacing that stand like posts. Their cure is ready and goes in now.',
-      next: 'The frame rate: it has to stay at 60 pictures a second. Then foam that starts earlier on the very steep part, like in your video.',
-      need: 'Thinner or thicker? You have the film (its last 8 seconds) and a picture with both. We pick thicker.',
+      now: 'You chose the thicker foam. Now its speed is measured: the game without it, with the thinner and with the thicker foam. The humps that stood like posts are gone in the newest version.',
+      next: 'The numbers. It has to stay at 60 pictures a second. Then finer pieces close to the camera, and foam that starts earlier on the very steep part, like in your video.',
       crew: [
         { does: 'Lets the foam start earlier, like in your video', model: 'Opus 5.6', effort: 'high' },
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },

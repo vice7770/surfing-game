@@ -518,6 +518,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The film of the Canyon foam is with the owner** (16:14 UTC; one Big wave, seed 4, today beside new from 8 m, 15 m and the beach, then thinner beside thicker from 8 m; `claude/foam-pieces` 6852998a6). Asked: thinner or thicker. Thicker means a front with half the
      slope (0.15 for 0.3), which gives 8.5 m³ of foam against 5.8 within 10 m of the camera, not double, because strong places already reach the most a front can carry (0.35 H²). The coordinator and the builder both pick thicker. Known faults in that film: heads at even
      spacing that stand like posts and come and go in half a second (4396c4f80 removes them, being merged), large flat flakes near the camera, flat foam of one even grey. **Not measured yet: the frame rate.** It has to hold 60 pictures a second before the switch may go on in their game.
+   - **The owner chose thicker** (about 16:17 UTC): "foam can thicker, what about performance would it affect it?" So 0.15 is the engine's value for the Canyon, and 0.3 stays on the address for comparing. The answer to their question is measured next, on a quiet machine: engine off, thinner, thicker, on the ride. The limit stays: at most
+     2 ms more at the median and 3 at the 95th percentile, and 60 pictures a second.
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
      what is being worked on and how many agents are working on it"; "always update Breakline overview so im aware of what is being worked and
@@ -683,7 +685,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      the reef is where both forms get their real test.
    - **Closed on the Canyon's ordinary waves** (16:09 UTC, `claude/sees-wave`; Big and Medium, one sea each, eight waves, the real water 0.3 s ahead, today beside new on the same recorded water): with the full form a surfer who keeps steering falls sooner, 33 of 80 pairs shorter and 10 longer, up after five
      seconds 22 instead of 43. With the report's stick 11 of 96 are longer and 6 shorter, but the nose is 21° less far round at 4 s: the board turns down the face, which is 3.5r's fault again. In 29 of 33 shortened rides the rule leans the surfer toward the beach by 14° and the body goes on to 70.
-     The switch isn't built. Still running: the rule at half strength, and its place without its pace, which matters for the steep part.
+     The switch isn't built. **The idea fails, not the way it is put on** (`claude/sees-wave` c6f09d50b): without its pace 7 longer and 22 shorter, at half strength 15 and 11 with the nose still 14° behind at 5 s. For the very steep part it needs a second half that stops the body at the new upright, may act only while the
+     stick asks for the way up, and comes in with the water's sudden steepening, never with its slope. Its bench takes any surface with `sampleAt`, so the reef's steep part can be put in.
    - **The light moment at the lip** (15:38 UTC, aaa77a667): the fins turn the board, and the surfer's shoulders have to be thrown into the turn about a quarter of a second before the board goes light. Being tried on the test wave with the
      surfer who sees the wall, balance by the feet only.
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
