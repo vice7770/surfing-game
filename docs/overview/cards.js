@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T20:23:34+01:00',
+  updated: '2026-12-23T20:25:44+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -25,16 +25,15 @@ window.LINEUP = {
       ] },
     { id: 'human-movement', area: 'Movement', state: 'now', agents: 1, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
-      now: 'In your game: riding, turning, pumping, the cutback and the Snap, with a row in Settings > Gameplay (\u201cMove like a real surfer\u201d). In work: the low turn that runs into the turn at the top, as in your newest video.',
+      now: 'In your game: paddling, getting up, riding, turning, pumping, the cutback and the Snap, with a row in Settings > Gameplay (\u201cMove like a real surfer\u201d). In work: the low turn that runs into the turn at the top, as in your newest video.',
       next: 'Pictures of that turn, our surfer beside the poses of your video. The ride itself does not change.',
       crew: [
         { does: 'Draws the low turn into the turn at the top', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'paddling', area: 'Movement', state: 'you', agents: 1, title: 'Paddling and lying down',
+    { id: 'paddling', area: 'Movement', state: 'now', agents: 1, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
-      now: 'The new film of getting up is in the chat, today beside new. The front leg and the poses are drawn again after your newest video, and both hands lie on the board now. All tests pass. The living body is still being built, getting up first.',
-      need: 'Yes or no in the chat: put the new getting up and paddling in your game?',
-      next: 'Lying down again at the end of a ride, as in your newest video, as soon as the living body is ready.',
+      now: 'The new paddling and getting up are in your game since your yes, with the row \u201cMove like a real surfer\u201d in Settings > Gameplay. The ride itself is exactly the same. The living body is still being built, getting up first: it stands up on more waves than today, but on a few it gets up a moment too late.',
+      next: 'The living body\u2019s getting up in a strip of pictures, today beside new. Then lying down again at the end of a ride, as in your newest video.',
       crew: [
         { does: 'Builds the living body, getting up first', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
