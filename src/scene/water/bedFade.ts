@@ -95,6 +95,24 @@ const REACH = 'exp( -waterDiffuseAttenuation * path )';
 const LIT_SCALAR = '( float depth, float viewCosine, float sunCosine, float bedLight ) {';
 const LIT_VECTOR = '( float depth, float viewCosine, float sunCosine, vec3 bedLight ) {';
 
+/** `?bedDetail=on`'s guard, and the bed's light where the body's colour takes it: both read only where the bed is seen. */
+const BED_DETAIL = 'if ( vWaterDepth > 0.0 && vWaterDepth < ';
+const BED_LIGHT = /waterBody = (waterBodyReflectanceLit\( vWaterDepth, waterViewCos, max\( 0\.0, dot\( waterN, waterSunDirection \) \)), (caustic[^;]+) \);/;
+const BED_SEEN = 'waterBedFaded( vWaterDepth ) < 1.0';
+
+/**
+ * The bed's detail and the caustics on it left out where the bed has faded away whole: the fade takes no share of them
+ * there, so the colour is the same, and most of the Canyon is deeper than that (docs/research/picture-budget-2026-12-23).
+ */
+function withUnseenBedSkipped(fragment: string): string {
+  return fragment
+    .replace(BED_DETAIL, () => `if ( ${BED_SEEN} && ${BED_DETAIL.slice('if ( '.length)}`)
+    .replace(BED_LIGHT, (_line, body: string, light: string) => {
+      const type = light.startsWith('causticSunLightAt') ? 'vec3' : 'float';
+      return `${type} waterBedLight = ${type}( 1.0 );\n    if ( ${BED_SEEN} ) waterBedLight = ${light};\n    waterBody = ${body}, waterBedLight );`;
+    });
+}
+
 /**
  * The switch on a Rich program, after every rewrite of the bed's light (`?causticSun=on`'s per-channel copy included).
  * `on`: the light returned from the bed scaled by 1 − the faded share; `flat`: the bed's light mixed toward flat water's.
@@ -105,7 +123,7 @@ export function withBedFade(fragment: string, mode: BedFadeMode): string {
     if (!fragment.includes(marker)) throw new Error(`bedFade: no ${marker} in the program`);
   }
   const pars = `${UNIFORM}\n// ?bedFade (round G8): the share of the bed faded at a depth.\nuniform vec2 waterBedFade;\nfloat waterBedFaded( float depth ) {\n  return smoothstep( waterBedFade.x, waterBedFade.y, depth );\n}`;
-  const withPars = fragment.replace(UNIFORM, () => pars);
+  const withPars = withUnseenBedSkipped(fragment).replace(UNIFORM, () => pars);
   if (mode === 'on') return withPars.split(REACH).join(`( ${REACH} * ( 1.0 - waterBedFaded( depth ) ) )`);
   return withPars
     .split(LIT_SCALAR)

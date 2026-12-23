@@ -74,6 +74,17 @@ describe('bedFade (round G8): the Canyon bed out of sight with depth', () => {
     });
   }
 
+  it('works out the bed\'s light and detail only where the bed is seen, in the light\'s own type', () => {
+    for (const mode of ['on', 'flat'] as const) {
+      const plain = withBedFade(program({}), mode);
+      expect(plain).toContain('float waterBedLight = float( 1.0 );\n    if ( waterBedFaded( vWaterDepth ) < 1.0 ) waterBedLight = causticLightAt( waterBedXZ );');
+      const both = withBedFade(program({ bedDetail: true, causticSun: true }), mode);
+      expect(both).toMatch(/vec3 waterBedLight = vec3\( 1\.0 \);\n\s*if \( waterBedFaded\( vWaterDepth \) < 1\.0 \) waterBedLight = causticSunLightAt\([^;]+\* waterBedDetailLight;/);
+      expect(both).toContain('dot( waterN, waterSunDirection ) ), waterBedLight );');
+      expect(both).toContain('if ( waterBedFaded( vWaterDepth ) < 1.0 && vWaterDepth > 0.0 && vWaterDepth < ');
+    }
+  });
+
   it('refuses a program without the bed term', () => {
     expect(() => withBedFade('void main() {}', 'on')).toThrow();
   });
