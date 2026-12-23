@@ -664,6 +664,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **The steep part can be ridden without the sea** (step 3a accepted 17:35 UTC, `claude/canyon-steep` 978944fa6): `src/dev/steepWave.ts` plays one recorded Big wave and one Medium wave as an ordinary `SurfWater`, also as they will be a moment later, for a surfer who looks ahead. Measured again at review: Big 75 to 78° beside the white for six seconds and
      more, 1.7 to 2.1 m high, its foot bends with a radius of 2.0 to 2.4 m; Medium 62 to 68°, 1.1 to 1.4 m; what the board feels is what is drawn, within a degree. Found through it and cured: a crease 4 cm high along the wall's top. For 3b (the same in the sea): the wall's own changes give or take 13 % of a rider's energy on Big, a step of 2.4° where the strip
      fades in, 12 to 14 µs a question. The dip at 58.5 s was only there with a short address.
+   - **The owner's yes, 17:40 UTC: "Yes, when it passes"** (to "Put the straight waves in your game once surfers get up on Big waves as often as today?", with the film from above). So `canyonLine=reef` goes into the owner's build without another question as soon as, counted over all seeds, at least as many surfers get to their feet as today on Medium and on Big, the right end of the white
+     frays in place of the straight cut, and the build's own tests pass. Main is not asked. The steep part and the tube are asked for on their own, each with a film.
 
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave

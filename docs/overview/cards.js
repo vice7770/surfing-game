@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T18:39:00+01:00',
+  updated: '2026-12-23T18:40:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -15,11 +15,10 @@ window.LINEUP = {
         { does: 'Looks for the best climb our surfer\u2019s body allows', model: 'Opus 5.6', effort: 'max' },
       ] },
 
-    { id: 'canyon-wave', area: 'Waves', state: 'you', agents: 2, title: 'Canyon: straight waves, a very steep part, then a tube',
+    { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 2, title: 'Canyon: straight waves, a very steep part, then a tube',
       what: 'Waves straight and parallel to the beach. Then a bigger reef with a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'The film from above is in the chat: straight lines across the whole map, and the white follows the slanted reef. On Medium the surfer gets up more often than today. On Big more of them fall while getting up, and that is being solved. The very steep part moves too, with two small faults left.',
-      need: 'Yes or no in the chat: put the straight waves in your game once surfers get up on Big waves as often as today? The film is in the chat.',
-      next: 'The Big waves. Then a film of the steep part, then the tube.',
+      now: 'You said yes: the straight waves go into your game as soon as surfers get up on Big waves as often as today. On Medium they already get up more often. For Big the start moves 20 m further out, where the water is less steep. The very steep part can be ridden in a test now: 75 to 78\u00b0 on Big.',
+      next: 'More Big waves counted, then into your game. After that a film of the steep part, then the tube.',
       crew: [
         { does: 'Builds the straight waves and the reef', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Builds the very steep part', model: 'Opus 5.6', effort: 'xhigh' },
