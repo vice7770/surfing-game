@@ -80,6 +80,8 @@ export const FOAM_BIRTHS = {
   pixels: 4.5,
   /** What is waiting goes as one smaller piece after this long, s: the last of a splash too. */
   longest: 0.5,
+  /** Less than the smallest piece goes on to the next metre of crest, if that is no further than this, m. */
+  hands: 4,
   /** A section takes over the foam of one this near, along its way, m, and along the crest, in widths. */
   reach: 2.5,
   beside: 0.75,
@@ -163,6 +165,8 @@ export class FoamBirths {
   /** How much larger than asked thrown pieces are now, so that a long line landing at once fits the step; and what they were asked for, a step. */
   larger = 1;
   private asked = 0;
+  /** Too little for a piece, on its way to the next metre of crest: its foam by stream, and where it comes from. */
+  private readonly handed = { foam: new Float64Array(3), slot: -1 };
 
   private readonly v: Float64Array;
   private readonly slotOf = new Map<number, number>();
@@ -228,6 +232,7 @@ export class FoamBirths {
     let n = 0;
     this.larger = Math.cbrt(Math.max(1, this.asked / (0.7 * most)));
     this.asked = 0;
+    this.handed.slot = -1;
     for (let row = 0; row < line.count; row += 1) {
       const o = row * BREAK_LINE_STRIDE;
       const id = rows[o + F.id];
@@ -264,11 +269,13 @@ export class FoamBirths {
       v[s + DROPS * STREAM + WAITS] += drops;
       v[s + SPRAY * STREAM + WAITS] += spray;
       this.thrown += splash + drops + spray;
+      this.take(k);
       if (!(v[s + WAITS] + v[s + STREAM + WAITS] + v[s + 2 * STREAM + WAITS] > 0)) continue;
       this.state = hash(id, tick);
       n = this.throw(k, dt, rows[o + F.ahead], rows[o + F.down], rows[o + F.forward], splash, eye, water, out, n, most);
     }
-    this.leave(dt, water);
+    if (this.handed.slot >= 0) this.take(this.handed.slot);
+    this.leave(dt, tick, water);
     this.pieces += n;
     if (n >= most) this.full += 1;
     this.write();
@@ -325,7 +332,7 @@ export class FoamBirths {
   }
 
   /** Fronts whose sections are gone: they fade as they run on, to the sand at most, and one that lies on a living front has become part of it. */
-  private leave(dt: number, water: FoamWater): void {
+  private leave(dt: number, tick: number, water: FoamWater): void {
     const { v, live, slotOf } = this;
     const R = FOAM_FRONT_FIELD;
     for (const [id, slot] of slotOf) {
@@ -333,7 +340,8 @@ export class FoamBirths {
       const k = slot * KEPT;
       this.hold(k, 0, v[k + R.height], dt);
       let into = -1;
-      for (const other of slotOf.values()) {
+      // Looked for ten times a second, a sixth of them each step: until then both lie there and the larger counts.
+      if ((slot + tick) % 6 === 0) for (const other of slotOf.values()) {
         if (!live[other]) continue;
         const q = other * KEPT;
         const dx = v[q + R.x] - v[k + R.x];
@@ -373,6 +381,20 @@ export class FoamBirths {
     this.fronts = n;
   }
 
+  /** What the last metre of crest could make no piece of comes to this one, if it lies beside it; else it stays where it was. */
+  private take(k: number): void {
+    const { v, handed } = this;
+    if (handed.slot < 0) return;
+    const R = FOAM_FRONT_FIELD;
+    const from = handed.slot;
+    const to = Math.hypot(v[k + R.x] - v[from + R.x], v[k + R.z] - v[from + R.z]) <= FOAM_BIRTHS.hands ? k : from;
+    for (let stream = 0; stream < 3; stream += 1) {
+      v[to + STREAMS + stream * STREAM + WAITS] += handed.foam[stream];
+      handed.foam[stream] = 0;
+    }
+    handed.slot = -1;
+  }
+
   /** What a section throws this step, in whole pieces. */
   private throw(k: number, dt: number, ahead: number, down: number, forward: number, splash: number, eye: FoamEye, water: FoamWater, out: Float32Array, n: number, most: number): number {
     const { v } = this;
@@ -403,7 +425,13 @@ export class FoamBirths {
       while (n < most) {
         let volume = v[s + NEXT];
         if (v[s + WAITS] < volume) {
-          if (v[s + QUIET] < FOAM_BIRTHS.longest || v[s + WAITS] < smallest) break;
+          if (v[s + QUIET] < FOAM_BIRTHS.longest) break;
+          if (v[s + WAITS] < smallest) {
+            this.handed.foam[stream] = v[s + WAITS];
+            this.handed.slot = k;
+            v[s + WAITS] = 0;
+            break;
+          }
           volume = v[s + WAITS];
         }
         v[s + WAITS] -= volume;

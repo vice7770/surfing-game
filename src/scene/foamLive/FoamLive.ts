@@ -1,5 +1,5 @@
-import { DataTexture, FloatType, NearestFilter, RGBAFormat, type PerspectiveCamera, type WebGLRenderer } from 'three';
-import { BreakLine } from '../../wave/foamEngine/breakLine';
+import { DataTexture, FloatType, NearestFilter, RGBAFormat, type PerspectiveCamera, type Vector3, type WebGLRenderer } from 'three';
+import { BREAK_LINE_FIELD, BREAK_LINE_STRIDE, BreakLine } from '../../wave/foamEngine/breakLine';
 import { FOAM_BIRTH_CAPACITY, FOAM_FRONT_STRIDE, FOAM_LAWS, FoamBirths } from '../../wave/foamEngine/foamBirths';
 import { FOAM_SECTION_STRIDE } from '../../wave/foamEngine/foamSections';
 import type { WaterSurface } from '../WaterSurface';
@@ -42,6 +42,8 @@ export class FoamLive {
   private readonly rows = { value: 0 };
   /** Thrown foam and the rolling mass apart, for pictures. */
   readonly parts = { mass: true, thrown: true };
+  /** For what-if pictures only: the front's rolling power times this. */
+  power = 1;
 
   /** `capacity`: the sections a snapshot can hold; `spacing`: the metres of beach each stands for. */
   constructor(asset: PiecesAsset, private readonly water: WaterSurface, capacity: number, spacing: number) {
@@ -55,6 +57,15 @@ export class FoamLive {
     this.pieces = FoamPieces.of(asset, water.materialUniforms, this.motion);
   }
 
+  /** Where the surfer stands (feet to head, or lying) and the board (tail to nose), so that no foam is in them; nobody without. */
+  setBody(feet?: Vector3, head?: Vector3, tail?: Vector3, nose?: Vector3): void {
+    const { body } = this.motion;
+    [[feet, head, 0.2], [tail, nose, 0.12]].forEach((part, n) => {
+      const [from, to, thick] = part as [Vector3 | undefined, Vector3 | undefined, number];
+      if (from && to) { body[2 * n].set(from.x, from.y, from.z, thick); body[2 * n + 1].set(to.x, to.y, to.z, 0); } else body[2 * n].w = 0;
+    });
+  }
+
   /** Bring the foam to the sea's moment and show it for `view`; without sections it is gone. */
   update(renderer: WebGLRenderer, sea: FoamSea | undefined, view: PerspectiveCamera): void {
     if (!sea?.foamSections) { this.pieces.show(undefined); return; }
@@ -63,7 +74,8 @@ export class FoamLive {
       const gap = now - this.seaTime;
       if (!(gap > 0 && now - this.time < MOST_STEPS * FOAM_STEP)) this.start(renderer, now, gap > 0);
       else this.fresh += gap;
-      this.line.read(sea.foamSections, sea.foamSectionCount ?? 0, now);
+      const rows = this.line.read(sea.foamSections, sea.foamSectionCount ?? 0, now);
+      if (this.power !== 1) for (let n = 0; n < rows; n += 1) this.line.rows[n * BREAK_LINE_STRIDE + BREAK_LINE_FIELD.rolling] *= this.power;
       this.seaTime = now;
     }
     const steps = Math.min(MOST_STEPS, Math.floor((now - this.time) / FOAM_STEP + 0.01));
@@ -112,7 +124,8 @@ export class FoamLive {
     const move = new Float32Array(place.length);
     renderer.readRenderTargetPixels(this.motion.state.present, 0, 0, FOAM_LIVE_WIDTH, FOAM_LIVE_HEIGHT, place, undefined, 0);
     renderer.readRenderTargetPixels(this.motion.state.present, 0, 0, FOAM_LIVE_WIDTH, FOAM_LIVE_HEIGHT, move, undefined, 1);
-    let alive = 0, flying = 0, foam = 0, low = 0;
+    let alive = 0, flying = 0, foam = 0, low = 0, near = 0, inside = 0;
+    const { body } = this.motion;
     for (let n = 0; n < place.length; n += 4) {
       if (place[n + 3] < 0) continue;
       alive += 1;
@@ -121,9 +134,19 @@ export class FoamLive {
       foam += (4.18879 / FOAM_PACKED) * radius ** 3;
       const y = this.surface.height(place[n], place[n + 2]);
       if (Number.isNaN(y) || place[n + 1] < y - 0.6) low += 1;
+      // How far its middle is from the surfer's and the board's lines: within the thickness it is in them.
+      for (let k = 0; k < 4; k += 2) {
+        const [from, to] = [body[k], body[k + 1]];
+        if (!(from.w > 0)) continue;
+        const along = [to.x - from.x, to.y - from.y, to.z - from.z], off = [place[n] - from.x, place[n + 1] - from.y, place[n + 2] - from.z];
+        const t = Math.min(1, Math.max(0, (off[0] * along[0] + off[1] * along[1] + off[2] * along[2]) / Math.max(1e-4, along[0] ** 2 + along[1] ** 2 + along[2] ** 2)));
+        const away = Math.hypot(off[0] - along[0] * t, off[1] - along[1] * t, off[2] - along[2] * t);
+        if (away < 1) near += 1;
+        if (away < from.w) inside += 1;
+      }
     }
     const { births } = this;
-    return { time: +this.time.toFixed(3), alive, thrown: flying, foam: +foam.toFixed(1), asked: +births.held().toFixed(1), fronts: births.fronts, pieces: births.pieces, dryOrDeep: low };
+    return { time: +this.time.toFixed(3), alive, thrown: flying, foam: +foam.toFixed(1), asked: +births.held().toFixed(1), fronts: births.fronts, pieces: births.pieces, dryOrDeep: low, nearSurfer: near, inSurfer: inside };
   }
 
   dispose(): void {

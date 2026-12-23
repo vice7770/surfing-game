@@ -3217,6 +3217,11 @@ export class PhysicalMode {
     const snapshot = this.shown ? this.host?.snapshot : undefined;
     if (foamEngineLive()) {
       if (snapshot?.foamSections && this.rollerFront) this.loadFoamLive(this.rollerFront.water, snapshot.foamSections);
+      if (this.foamLive && this.surfer.group.visible && this.shown) {
+        const { points, boardPosition, boardQuaternion } = this.riderState;
+        const [tail, nose] = [-0.75, 0.75].map((z) => new Vector3(0, 0, z).applyQuaternion(boardQuaternion).add(boardPosition));
+        this.foamLive.setBody(points[POINT.leftFoot].clone().lerp(points[POINT.rightFoot], 0.5), points[POINT.head], tail, nose);
+      } else this.foamLive?.setBody();
       this.foamLive?.update(renderer, this.rollerFront?.water.drawnLook === 'rich' ? snapshot : undefined, view);
       return;
     }

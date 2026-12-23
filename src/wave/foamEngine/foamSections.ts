@@ -79,7 +79,7 @@ export const FOAM_SECTIONS = {
 export const LANDED_LONG_AGO = 60;
 
 /** `FoamSections.write`'s floats a track. */
-export const FOAM_SECTION_STRIDE = 35;
+export const FOAM_SECTION_STRIDE = 36;
 export const FOAM_SECTION_FIELD = {
   x: 0, z: 1, stage: 2, power: 3, burst: 4, body: 5, since: 6, age: 7, normalX: 8, normalZ: 9, foot: 10, height: 11, variant: 12, id: 13,
   held: 14, speed: 15, fast: 16,
@@ -89,6 +89,8 @@ export const FOAM_SECTION_FIELD = {
   rolled: 30, fallen: 31,
   /** Where its lip lands ahead of its crest and the depth of the water it runs into, m; seconds from its landing (negative: to come). */
   landing: 32, ahead: 33, landed: 34,
+  /** How far its crest stands over the water it runs into, m (`height`: over still water). */
+  tall: 35,
 } as const;
 /** What a copy of the grain keeps of its head: these fields' values. */
 export const FOAM_HELD = ['z', 'foot', 'height', 'body', 'fast', 'since'] as const;
@@ -187,6 +189,8 @@ export class FoamSections {
   readonly landing: Float64Array;
   readonly ahead: Float64Array;
   readonly landsAt: Float64Array;
+  /** How far its crest stands over that water, m. */
+  readonly tall: Float64Array;
   private readonly arrays: (Float64Array | Int32Array | Uint8Array)[];
 
   /** When each column came into the window, solver time. */
@@ -209,10 +213,10 @@ export class FoamSections {
     this.power = f(); this.held = f(); this.fast = f(); this.slow = f(); this.spent = f(); this.energy = f(); this.peak = f();
     this.from = f(); this.to = f(); this.foot = f(); this.height = f(); this.drawnZ = f(); this.drawnSpeed = f(); this.drawnFoot = f();
     this.holds = new Float64Array(2 * H * size);
-    this.fall = f(); this.fallen = f(); this.rolled = f(); this.landing = f(); this.ahead = f(); this.landsAt = f();
+    this.fall = f(); this.fallen = f(); this.rolled = f(); this.landing = f(); this.ahead = f(); this.landsAt = f(); this.tall = f();
     this.arrays = [this.stage, this.id, this.variant, this.crest, this.speed, this.z, this.formedAt, this.landedAt, this.seenAt, this.fedAt, this.power,
       this.held, this.fast, this.slow, this.spent, this.energy, this.peak, this.from, this.to, this.foot, this.height, this.drawnZ, this.drawnSpeed, this.drawnFoot, this.holds,
-      this.fall, this.fallen, this.rolled, this.landing, this.ahead, this.landsAt];
+      this.fall, this.fallen, this.rolled, this.landing, this.ahead, this.landsAt, this.tall];
     this.enteredAt = new Float64Array(grid.nx).fill(Number.NEGATIVE_INFINITY);
     this.trackOf = new Int32Array(grid.nx * S);
     this.firstJump = new Int32Array(grid.nx);
@@ -348,6 +352,7 @@ export class FoamSections {
     this.foot[k] = this.drawnFoot[k] = power.to[j] - at;
     this.height[k] = power.rise[j];
     this.ahead[k] = power.ahead[j];
+    this.tall[k] = power.tall[j];
     this.landing[k] = LANDING_SHARE * power.rise[j];
     this.jumpOf[k - base] = j;
     // Already broken before this step? Then it rolls on, and no landing is shown for it.
@@ -443,6 +448,7 @@ export class FoamSections {
       this.height[k] += ease * (power.rise[jump] - this.height[k]);
       const input = p * dt;
       this.ahead[k] += ease * (power.ahead[jump] - this.ahead[k]);
+      this.tall[k] += ease * (power.tall[jump] - this.tall[k]);
       energy[k] += input;
       this.taken += input * this.grid.dx;
     }
@@ -637,6 +643,7 @@ export class FoamSections {
         out[o + F.landing] = this.landing[k];
         out[o + F.ahead] = this.ahead[k];
         out[o + F.landed] = time - (this.landedAt[k] === this.landedAt[k] ? this.landedAt[k] : this.landsAt[k]);
+        out[o + F.tall] = this.tall[k];
         n += 1;
       }
     }

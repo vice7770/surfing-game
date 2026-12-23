@@ -1,4 +1,4 @@
-import { AdditiveBlending, HalfFloatType, LinearFilter, Vector2, Vector3, Vector4, type IUniform, type Texture, type WebGLRenderTarget, type WebGLRenderer } from 'three';
+import { AdditiveBlending, HalfFloatType, LinearFilter, Vector2, Vector4, type IUniform, type Texture, type WebGLRenderTarget, type WebGLRenderer } from 'three';
 import { waterFoldPars } from '../water/waterFold';
 import { FOAM_LIVE_PLACES, FOAM_LIVE_WIDTH, FoamPass, foamPiecePars, foamTarget, type FoamState } from './foamState';
 
@@ -368,14 +368,14 @@ void main() {
 const PUSH_FRAGMENT = /* glsl */ `
 uniform sampler2D foamRows;
 uniform sampler2D foamMap;
-/** How hard full boxes push (m2/s2 a fill over 1), how hard half full ones hold together, and the most either gives, m/s2. */
-uniform vec3 foamStiff;
+/** How hard full boxes push (m2/s2 a fill over full), how hard half full ones hold together, the most either gives, m/s2, and what share of a box loose foam fills when it is full. */
+uniform vec4 foamStiff;
 ${LEVELS}
 ${ROW_PARS}
 ${LAYER_OF}
 ${COVERED}
 out vec4 push;
-float pressure( float fill ) { return fill > 1.0 ? foamStiff.x * ( fill - 1.0 ) : - 4.0 * foamStiff.y * fill * ( 1.0 - fill ); }
+float pressure( float fill ) { fill /= foamStiff.w; return fill > 1.0 ? foamStiff.x * ( fill - 1.0 ) : - 4.0 * foamStiff.y * fill * ( 1.0 - fill ); }
 void main() {
   ivec2 at = ivec2( gl_FragCoord.xy );
   ivec2 tile = at / ${FOAM_PILE_CELLS};
@@ -458,8 +458,8 @@ export class FoamPile {
   readonly waterUniforms: { foamWater: IUniform<Texture | null>; foamWaterLag: IUniform<number>; waterGrid: IUniform<Vector4>; waterGridSize: IUniform<Vector2> };
   /** The motion's own: the rows with their speeds, the push, and where each place's front runs and how its eddies are. */
   readonly inner: Record<'foamRows' | 'foamPush' | 'foamGoing', IUniform<Texture>>;
-  /** Push and hold, m2/s2, and the most they give, m/s2 (see `PUSH_FRAGMENT`). */
-  readonly stiff = new Vector3(40, 3, 30);
+  /** Push and hold, m2/s2, the most they give, m/s2, and what counts as full (see `PUSH_FRAGMENT`). */
+  readonly stiff = new Vector4(40, 3, 30, 0.6);
   /** The side of the smallest cell, m; the grid reaches 512 of them each way. */
   cell = FOAM_PILE_CELL;
 
