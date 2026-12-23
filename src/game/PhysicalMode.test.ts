@@ -13,7 +13,7 @@ import {
 } from './PhysicalMode';
 import { SURF_SPOTS, physicalSettingsFor, swellChoice } from './SurfConditions';
 import { LocalSurfZone, type SurfZoneHost } from './SurfZoneHost';
-import { alongShoreOf, rideLineupAlong, rideLineupOffset, sweptBarrelOn, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
+import { alongShoreOf, rideLineupAlong, rideLineupOffset, sweptBarrelOn, withoutOldTubes, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { encodeSurfZoneState } from '../wave/surfZoneState';
 import { POOL_REF } from '../wave/pool';
 import { RIDER_SNAPSHOT } from '../wave/SurfZoneRunner';
@@ -133,6 +133,29 @@ describe('PhysicalMode', () => {
       vi.stubGlobal('location', { search: '?oldTubes=on' });
       expect(sea('reef')).not.toHaveProperty('lips');
       expect(sweptBarrelOn(sea('padang'))).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  // A room's sea is the same on every client: main.ts's room overrides give the spot's own tubes back, so they have to leave the older ones out again,
+  // and whatever one player's `?oldTubes=on` says.
+  it('leaves the older tubes out of an online room too, whatever `?oldTubes` says', () => {
+    const room = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
+    const block = room.slice(room.indexOf('const overrides: Partial<SurfZoneConfig> = {'));
+    const pinned = block.slice(0, block.indexOf('\n    };'));
+    expect(pinned).toMatch(/\blips: undefined\b/);
+    expect(pinned.indexOf('...withoutOldTubes({ spot: room.spot })')).toBeGreaterThan(pinned.indexOf('sweptBarrel: undefined'));
+    const conditions = { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday' } as const;
+    try {
+      for (const search of ['', '?oldTubes=on', '?canyonTube=on']) {
+        vi.stubGlobal('location', { search });
+        for (const spot of ['pool', 'beach', 'point', 'reef', 'canyon', 'padang'] as const) {
+          const sea = surfZoneConfigFor(physicalSettingsFor(spot, conditions, { stage: 2, compute: 'cpu' }), 5, false, { lips: undefined, sweptBarrel: undefined, ...withoutOldTubes({ spot }) });
+          expect(sweptBarrelOn(sea), `${spot} ${search}`).toBe(false);
+          expect(sea.lips, `${spot} ${search}`).toBe(spot === 'canyon' ? undefined : false);
+        }
+      }
     } finally {
       vi.unstubAllGlobals();
     }
