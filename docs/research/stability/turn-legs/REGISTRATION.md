@@ -122,3 +122,18 @@ M5's lines are read on both, by row and over all rows, and the window as before.
 **The lines.** The early stick: no row of 30 with more than one ride more down by 5 s, and fewer down over the 90. M7's rows: its own line, no row of 30 with more than one ride more down by 5 s or by 8 s.
 
 **What I expect:** the early stick about 54 -> 41 of 90. The owner's slow board acts later than the older one and leaves the first turn alone, so M7's rows come nearer to those without one: the pump about 16 -> 11. R2 let go to standing tall at 1.0 s stays the weakest row and may be over its line again. The control equal.
+
+## 7. The night's rides, on another computer
+
+*Added 2026-12-23, before any of these rides and before seas 3 and 1 of section 6 were read; sea 2 of it was in. All with the code of section 6 and the owner's slow board in both arms, without `backFoot=press`. The Medium sea that section 1 names had been ridden for 13 minutes on this branch's code, was ended unread and is replaced by these.*
+
+**The two sides of a pair always come from the same computer.** First four surfers of Big sea 2, up to its wave 6, that were ridden here too. If they aren't equal in every field, the other computer's rides may still be read among themselves, but never against rides from here.
+
+| Rides | Lines |
+| --- | --- |
+| **Medium, seas 1, 2 and 3,** the rows of section 6 | No row with more than one ride in 30 more down by 5 s, and no more down than today over all rows. How many rides a row has I don't know yet; under 20 I read the rows together, by kind of hands |
+| **The stability report's rides,** Big and Medium seas 1 to 3 and twelve rides on the test wave, today and `rise` | M3's: no group with more balance falls, no ride that lasted its 5 s falls, and standing tall, straight on and Snap equal in every field |
+| **What the owner's table lacks,** Big seas 1 to 3: the five second turns of M4; the pump with the stick from 0.2 s; Crouch with R2 let go at 1.0 and at 1.6 s; straight on, three rows | Second turns: M4's, no row with more than one ride in 30 more down by 7 s. The three first-turn rows: the same by 5 s. Straight on: equal in every field |
+| **New seas of Big, 14, 15, 13 and 16,** the rows of section 6. None has been ridden with a slow board, and 14 to 16 not at all | No row with more than one ride in 30 more down by 5 s over the seas ridden, and fewer down over all rows |
+
+**What I expect:** on Medium about as many down as today, because the boards are slower in the first turn and the feet have more of the sole left. In the report's rides nothing moves. In second turns as many fall, and the nose comes 1° to 3° further round. On the new seas the pump and the early stick gain as on the old ones, and out of standing tall it is even or one worse.
