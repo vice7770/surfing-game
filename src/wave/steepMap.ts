@@ -359,6 +359,9 @@ export function steepForward(lane: SteepLane, keep: number): number {
   return keep * gap;
 }
 
+/** The shape is whole this far ahead of the white, m: a surfer who goes up, turns at the top and stays ahead of the white needs 65 degrees 5 to 6 m ahead of it on Big. */
+export const STEEP_WHOLE_AHEAD = 4.3;
+
 /**
  * How much of the new shape by metres ahead of the white (negative: behind its leading end, under the foam). Its square root falls evenly to nothing
  * 20.5 m ahead: so the foot of the wall comes back to the sea's own foot by about the same step for each metre along the shore. Gone at 14 m, as it was
@@ -366,7 +369,7 @@ export function steepForward(lane: SteepLane, keep: number): number {
  */
 export function steepReach(ahead: number): number {
   if (ahead < 0) return smooth((ahead + 12) / 7);
-  return (1 - Math.min(1, Math.max(0, (ahead - 2) / 18.5))) ** 2;
+  return (1 - Math.min(1, Math.max(0, (ahead - STEEP_WHOLE_AHEAD) / (20.5 - STEEP_WHOLE_AHEAD)))) ** 2;
 }
 
 /** A lane as `SteepMap` reads it from its eight floats at `o`. */

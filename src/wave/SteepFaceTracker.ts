@@ -9,6 +9,8 @@ const limit = (v: number, low: number, high: number) => (v < low ? low : v > hig
 /** The floor's climb along the wave's own way, metres up for each metre in: from `seaward` m behind the crest to `ahead` m before it. */
 const CLIMB = {
   seaward: 14, ahead: 4,
+  /** Read there and this much further on, m, the steeper of the two: ahead of the white the wall starts before its crest is over the climb, and has the way to be whole 5 to 6 m ahead of the white. */
+  early: 3,
   /** None of the shape on a floor as gentle as `from` (the terrace is 1:180), all of it from `full` (the reef reads 1:14 to 1:26). */
   from: 1 / 60, full: 1 / 28,
   /** Smoothed over this long, s. */
@@ -20,6 +22,13 @@ const CLIMB = {
  * the reef's edge, so just ahead of it the crest is still over the reef's seaward side while its face stands on the top.
  */
 const STAND = { from: 0.65, full: 0.9, tau: 0.4 } as const;
+/**
+ * A wave that breaks over a reef goes on breaking in the same water until it is far lower than the height that made it break: behind a break it comes to
+ * rest at about 0.4 of the depth (the stable height of Dally, Dean and Dalrymple 1985). So once the shape stands whole beside the white, it stays on
+ * any lane that is higher than `from` (all of it from `full`), as low a wall as the wave is there. Lower than `from` beside the white, the wave lets go of
+ * it for good, over `over` s.
+ */
+const STAYS = { from: 0.4, full: 0.5, whole: 0.9, over: 1.5 } as const;
 /** The whole wave's own growth: at least this long from none to all of the shape, and out again, s. */
 const GROW = 2.5;
 const FADE = 1.5;
@@ -69,7 +78,7 @@ const FOLLOW = { start: 6, pull: 2.2, ease: 2.6, slow: 1.5, fastest: 12, first: 
 /** The own face's length is told by its foot, which jumps from one dip to the next: it grows no faster than `grow` m/s, shrinks no faster than `shrink`, and takes `turn` s to turn. */
 const STRETCH_OUT = { tau: 0.4, grow: 1.5, shrink: 4, turn: 0.3 } as const;
 /** How long a wave whose white is lost goes on, s: it keeps running for `run` and comes to rest over `rest`; its shape holds for `hold`, fades over `fade`, and it is gone after `gone`. */
-const LOST = { run: 0.5, rest: 0.4, hold: 0.4, fade: 1.2, gone: 1.8 } as const;
+const LOST = { run: 0.5, rest: 0.4, hold: 0.4, fade: 1.5, gone: 2.1 } as const;
 /** The first steps of a wave's life, s, in which it has no face yet. */
 const BIRTH = 1.2;
 
@@ -117,6 +126,8 @@ interface Lane extends SteepLane {
   sink: number;
   rise: number;
   stand: number;
+  /** The wave's height over the still depth, smoothed. */
+  high: number;
   climb: number;
   /** How fast the own face's length is changing, m/s. */
   stretch: number;
@@ -139,6 +150,10 @@ class SteepWave {
   /** The white's leading end this step (NaN: none seen). */
   lead = Number.NaN;
   grown = 0;
+  /** Whether the shape has stood whole beside the white; whether the wave has let go of it since, and what is left of it then, 1 to 0. */
+  up = false;
+  letGo = false;
+  left = 1;
   /** Its place in what is sent (-1: nothing of it has been steep yet). */
   slot = -1;
 
@@ -263,7 +278,10 @@ export class SteepFaceTracker {
     const runs = wave.ran ? smooth((wave.running - RUNS.from) / (RUNS.full - RUNS.from)) : 1;
     const near = wave.lanes.get(Math.round((wave.front + 2 * way) / STEEP_LANE_SPACING));
     wave.grown = limit(wave.grown + limit((near ? this.climbShare(near) * runs : 0) - wave.grown, -dt / FADE, dt / GROW), 0, 1);
-    const own = life * smooth(wave.grown);
+    if (near?.live && near.g > STAYS.whole) wave.up = true;
+    if (wave.up && ((near?.live && near.high < STAYS.from) || life * wave.grown < 0.05)) wave.letGo = true;
+    if (wave.letGo) wave.left = Math.max(0, wave.left - dt / STAYS.over);
+    const own = life * smooth(wave.grown) * smooth(wave.left);
     wave.z += 5.5 * dt;
     // From the lane at the leading end outward, each lane's crest sought from its neighbour's.
     const start = this.measure(wave, middle, wave.z, own, sea, dt);
@@ -294,7 +312,7 @@ export class SteepFaceTracker {
     const { way } = wave;
     const x = index * STEEP_LANE_SPACING;
     let lane = wave.lanes.get(index);
-    if (!lane) wave.lanes.set(index, lane = { x, live: false, zc: guess, L: 9, m: 4, top: 0, low: 0, d: 0, g: 0, c: 5.5, half: 0, miss: 0, length: 9, middle: 4, sink: 0, stretch: 0, rise: 0, stand: 0, climb: 0 });
+    if (!lane) wave.lanes.set(index, lane = { x, live: false, zc: guess, L: 9, m: 4, top: 0, low: 0, d: 0, g: 0, c: 5.5, half: 0, miss: 0, length: 9, middle: 4, sink: 0, stretch: 0, rise: 0, stand: 0, high: 0, climb: 0 });
     const fresh = !lane.live;
     const due = fresh ? guess : lane.zc + lane.c * dt;
     const { node } = this;
@@ -349,7 +367,8 @@ export class SteepFaceTracker {
     m = limit(half - z, 0.22 * L, 0.72 * L);
     const depth = Math.min(sea.stillDepthAt(x, z), sea.stillDepthAt(x, z + CLIMB.ahead));
     const share = (tau: number) => (fresh ? 1 : Math.min(1, dt / tau));
-    const climb = (sea.stillDepthAt(x, lane.zc - CLIMB.seaward) - sea.stillDepthAt(x, lane.zc + CLIMB.ahead)) / (CLIMB.seaward + CLIMB.ahead);
+    const climbAt = (from: number) => (sea.stillDepthAt(x, from - CLIMB.seaward) - sea.stillDepthAt(x, from + CLIMB.ahead)) / (CLIMB.seaward + CLIMB.ahead);
+    const climb = Math.max(climbAt(lane.zc), climbAt(lane.zc + CLIMB.early));
     if (fresh) {
       lane.live = true;
       lane.length = L;
@@ -377,8 +396,11 @@ export class SteepFaceTracker {
     lane.m += (lane.middle - lane.m) * share(0.4);
     lane.zc = lane.half - lane.m;
     lane.climb += (climb - lane.climb) * share(CLIMB.tau);
-    const stand = smooth(((lane.top - lane.low) / Math.max(0.3, depth) - STAND.from) / (STAND.full - STAND.from));
-    lane.stand += (stand - lane.stand) * share(STAND.tau);
+    const high = (lane.top - lane.low) / Math.max(0.3, depth);
+    lane.high += (high - lane.high) * share(STAND.tau);
+    let stand = smooth((high - STAND.from) / (STAND.full - STAND.from));
+    if (wave.up) stand = Math.max(stand, smooth((high - STAYS.from) / (STAYS.full - STAYS.from)));
+    lane.stand += Math.max((stand - lane.stand) * share(STAND.tau), wave.up && !fresh ? -dt / STAYS.over : -1);
     const ahead = (x - wave.front) * way - (wave.speed * 2) / SHARE.quick;
     const want = own === 0 ? 0 : own * lane.stand * this.floorShare(wave, index) * steepReach(ahead)
       * smooth(((x - this.run.reef) * way) / REEF_IN) * smooth((lane.top - lane.low - FACE.from) / FACE.span) * smooth((-lane.zc - SHORE.from) / SHORE.span);

@@ -76,6 +76,17 @@ The main wave of each recording, seed 1. The middle number of the wave's life on
 | Radius of the foot at 0 / 2 / 4 / 6 / 8 m | 1.1 / 1.4 / 2.0 / 4.7 / 7.8 m | 1.7 / 1.9 / 2.5 / 4.9 / 8.5 m |
 | The sea's own steepest beside the white | 29 | 30 |
 
+**Changed while it was built (2026-12-23, asked for by the coordinator): the wall is longer along the wave, and it stays up longer.** A surfer who goes up, turns at the top and stays ahead of the white needs 65 degrees 5 to 6 m ahead of it on Big. The shape is now whole up to 4.3 m ahead of the white (first 2 m), and the reef's climb is read under the wave and 3 m further in, the steeper of the two, so that the wall starts 15 to 18 m ahead of the white (first 12 to 18). The first change alone gave only 4.8 and 4.5 m on the two largest waves: a face of 12 m asks its foot to come back by 0.78 m for each metre along the shore, more than the 0.75 allowed. The builder's figure on paper, 0.62, was too low. As built, 99 of 100 places have 0.63 to 0.65.
+
+| Middle value while the shape is whole | First | Now |
+| --- | --- | --- |
+| 65 degrees reach, Big 1 and 2, five waves | 3.3 to 4.5 m | 5.3 to 6.5 m |
+| 55 degrees reach, Medium 1 to 3, seven waves | 3.0 to 3.5 m | 5.3 to 6.0 m |
+| Steepest at 4 m ahead, Medium 1 / Big 1 | 50 / 62 | 64 / 75 |
+| Steepest at 8 m ahead, Medium 1 / Big 1 | 24 / 34 | 40 / 50 |
+
+"High for its water" has two marks now: the wall comes at 0.65 to 0.9 of the depth, and once whole it stays down to 0.5 and is gone at 0.4, over 1.5 s or more, and not again on that wave. Two waves of 1.3 m (Big 3) so keep theirs for 12.3 and 20.6 s, 3.7 and 1.5 before.
+
 No place where the surface crosses itself. Two things fall short of the order:
 
 - **Big's white runs at 7.5 m/s, over the 5 to 7 asked.** The pace that meets this reef's edge is the wave's own pace in, divided by the slope of its 42 degrees. A more slanted reef would slow it, but that is another reef than the one agreed.

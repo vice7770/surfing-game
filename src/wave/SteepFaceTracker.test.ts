@@ -8,11 +8,11 @@ import { STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, emptyLane, smooth, steepPla
  * `small`: the height of a small wave that stands on its foot, m.
  */
 function wave({ height = 1.6, climb = 1 / 20, depth = 1.5, from = 60, small = 0 } = {}) {
-  const sea = { time: 0, front: from, whites: true, runs: true };
+  const sea = { time: 0, front: from, whites: true, runs: true, height };
   const crest = (x: number) => -140 + 6 * sea.time - 0.5 * (x - 60);
   const eta = (x: number, z: number) => {
     const u = z - crest(x);
-    return (u < 0 ? height * (1 - smooth(-u / 14)) : height * (1 - smooth((u / 8) ** 0.9))) + small * smooth(1 - Math.abs(u - 8) / 2.5);
+    return (u < 0 ? sea.height * (1 - smooth(-u / 14)) : sea.height * (1 - smooth((u / 8) ** 0.9))) + small * smooth(1 - Math.abs(u - 8) / 2.5);
   };
   const source: SteepSea = {
     nodeZ: -300,
@@ -117,6 +117,31 @@ describe('the steep face follows the white', () => {
     let most = 0;
     run(4, () => { most = Math.max(most, share(tracker)); });
     expect(most).toBe(0);
+  });
+
+  it('once whole it stays on a wave that gets lower, down to 0.5 of its depth; under 0.4 it goes out over 1.5 s or more and does not come back', () => {
+    const { sea, tracker, run } = wave({ height: 2, depth: 2 });
+    run(6);
+    expect(share(tracker)).toBeGreaterThan(0.95);
+    const to = (height: number, seconds: number, each?: () => void) => { const step = (height - sea.height) / (seconds * 60); run(seconds, () => { sea.height += step; each?.(); }); };
+    // The least depth at the white is 1.8 m: 1.05 m is 0.58 of it, under the 0.65 at which a wave stands up.
+    to(1.05, 1.5);
+    run(1.5);
+    const lane = emptyLane(), [reading] = tracker.read();
+    expect(tracker.map.laneAt(0, reading.front, lane)).toBe(true);
+    expect(lane.g).toBeGreaterThan(0.95);
+    expect(lane.top - lane.low).toBeCloseTo(1.05, 1);
+    const shares: number[] = [];
+    to(0.68, 0.3, () => shares.push(share(tracker)));
+    run(3, () => shares.push(share(tracker)));
+    const high = shares.findIndex((g) => g < 0.9), out = shares.findIndex((g) => g < 0.05);
+    expect(high).toBeGreaterThan(0);
+    expect((out - high) / 60).toBeGreaterThan(0.9);
+    for (let n = 1; n < shares.length; n += 1) expect(shares[n - 1] - shares[n]).toBeLessThan(0.02);
+    to(2, 0.5);
+    let most = 0;
+    run(2, () => { most = Math.max(most, share(tracker)); });
+    expect(most).toBeLessThan(0.01);
   });
 
   it('runs its face down over a small wave at its foot, and does not end it there', () => {

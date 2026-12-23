@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, SteepCurve, SteepMap,
+  STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, STEEP_WHOLE_AHEAD, SteepCurve, SteepMap,
   emptyLane, setSteepTop, steepFoot, steepForward, steepHeight, steepPlace, steepReach, steepSlope, steepTarget, targetShape, writeLane, type SteepLane, type SteepPoint,
 } from './steepMap';
 
@@ -68,7 +68,8 @@ describe('the steep face as a map', () => {
 
   it("gives the design's angles at its shares (STEEP.md, a face of 2.2 m)", () => {
     for (const [ahead, degrees] of [[0, [30, 43, 57, 68, 76]], [2, [29, 41, 55, 66, 75]], [4, [26, 37, 49, 60, 68]], [6, [22, 31, 41, 51, 57]], [8, [19, 26, 33, 40, 42]], [10, [16, 23, 30, 34, 34]], [14, [15, 20, 23, 25, 22]], [20.5, [14, 18, 20, 20, 17]]] as const) {
-      const lane = face(steepReach(ahead));
+      // The share the design has that far ahead of the white: whole to 2 m, gone at 20.5 (the wall itself is whole further out since, `STEEP_WHOLE_AHEAD`).
+      const lane = face((1 - Math.max(0, ahead - 2) / 18.5) ** 2);
       [0.15, 0.3, 0.5, 0.7, 0.85].forEach((q, n) => expect(Math.abs(angleAt(lane, q) - degrees[n]), `${ahead} m ahead at ${q}`).toBeLessThan(2.4));
     }
   });
@@ -157,12 +158,14 @@ describe('the steep face as a map', () => {
 
   it('is whole beside the white, gone 20.5 m ahead of it and 12 m behind its end, and the foot comes back by about the same step each metre', () => {
     expect(steepReach(0)).toBe(1);
-    expect(steepReach(2)).toBe(1);
+    expect(steepReach(STEEP_WHOLE_AHEAD)).toBe(1);
+    expect(steepReach(STEEP_WHOLE_AHEAD + 1)).toBeLessThan(0.9);
     expect(steepReach(20.5)).toBe(0);
     expect(steepReach(-5)).toBe(1);
     expect(steepReach(-12)).toBe(0);
     for (let a = 1; a < 20.5; a += 0.5) expect(steepReach(a)).toBeGreaterThan(steepReach(a + 0.5) - 1e-12);
     const foot = (a: number) => steepFoot({ ...face(steepReach(a)), L: 12 });
-    for (let a = 2; a < 20; a += 1) expect(foot(a + 1) - foot(a), `${a} m ahead`).toBeLessThan(0.7);
+    // A face 12 m long asks for up to 0.78 at 10 m, a longer one for more: what is over 0.75 the tracker holds back (`FOOT_ALONG`).
+    for (let a = 2; a < 20; a += 1) expect(foot(a + 1) - foot(a), `${a} m ahead`).toBeLessThan(0.8);
   });
 });

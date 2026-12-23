@@ -25,9 +25,11 @@ Not built: foam and lip made for it, the surfer.
 | The lane's height comes in over the first 16 % of the face | It comes in over the 3 m behind the crest | On the face its water stands so close together that the height the sea still won there was a crease 4 cm high along the wall's top (Medium 1 at 32.5 s) |
 | 18 lanes, the outer two on each side always 0 | 23 lanes, the outer three: 18 m behind the white to 26 m ahead | The strip's end is drawn from three lanes. With two, its last places still moved the water, and the seabed showed through a gap of about 9 mm. The three lanes more are for the longer front end |
 | No limit along the shore | The share changes by at most 0.3 from one lane to the next | On Big 1 at 50 s the wall ended in a corner: 0.79 in one lane, 0 in the next |
-| The shape is gone 14 m ahead of the white | Gone 20.5 m ahead, its square root in a straight line from 2 m on (`steepReach`). Within 2 degrees of the design up to 8 m | So that the foot of the wall comes back to the sea's own foot by about the same step for each metre along the shore |
+| The shape is gone 14 m ahead of the white | Gone 20.5 m ahead, its square root in a straight line (`steepReach`) | So that the foot of the wall comes back to the sea's own foot by about the same step for each metre along the shore |
+| The shape is whole up to 2 m ahead of the white | Whole up to 4.3 m (`STEEP_WHOLE_AHEAD`), and the floor's climb is read there and 3 m further on, the steeper of the two (`CLIMB.early`): the wall starts 15 to 18 m ahead of the white, before 12 to 18 | Asked for by the coordinator: a surfer who goes up, turns at the top and stays ahead of the white needs 65 degrees 5 to 6 m ahead of it on Big. See "How far along the wave" below. So the wall is now steeper than the design's table on the recorded sea: at 4 m ahead by 7 degrees on Big (Medium 1 less), at 8 m by 13 on both |
 | The wall ends where the reef does | From its front end in, the foot draws back by at most 0.75 m for each metre along the shore (`FOOT_ALONG`), and the floor's share is a mean over 3 lanes to each side | The floor's climb ends within 4 m along the shore. With it the foot came back by 1.3 m a metre and more (99 of 100 places on Big 1; 3.3 m at most): a bright crease turned across the water (Big 1 at 62.8 s, where the reef ends). Now 0.65, 0.72 at most. Price: the white is whole for 12.3 s in place of 13.1 |
 | The own face runs from the crest to the foot as a power of the way | As a quotient that is even at both ends (`along` in `steepMap.ts`); within 1 degree of the old one everywhere | Where half the height lies near the crest, the power made a crest whose slope turned by 5.5 degrees within 8 mm. Now 1.6 |
+| One mark for "high for its water" | Two. The shape comes at 0.65 to 0.9 of the depth, as in the design. Once it has stood whole beside the white it stays, as low a wall as the wave is, down to 0.5, and is gone at 0.4 of the depth: the height a wave comes to rest at behind its break (Dally, Dean and Dalrymple 1985). Then the wave lets go of it for good, over 1.5 s | Asked for by the coordinator: a wave that breaks over a reef goes on breaking in the same water. On Big 1 the share fell from 0.98 to 0.30 between 57 and 58.3 s, where the wave is only 1.25 m high, and came back a second later |
 | A white that stops keeps its face | Once a white has run with the shape and then stands still, no shape stands up again | By the shore shapes of about half the share stood up again behind the white's end (Big 1 at 72 s, Big 3 at 70 s) |
 | The wall is lit by its own slope | The water's body and the foam are lit as a face of 31 degrees is; only the mirror sees the true wall | By its own slope the wall was navy and its foam purple |
 
@@ -37,23 +39,37 @@ Six recorded seas, nothing drawn, 60 steps a second (`probe/table.ts`). Medians 
 
 | Sea, wave | Whole | 0 m ahead of the white | 4 m | 8 m |
 | --- | --- | --- | --- | --- |
-| Medium 1, 2nd | 13.5 s, 6.0 m/s | 1.17 m; 26 / 45 / 59, 64; foot radius 1.9 m | 1.36 m; 22 / 37 / 47, 50; 2.9 m | 1.50 m; 15 / 22 / 22, 24; 6.8 m |
-| Big 1, 2nd | 12.3 s, 7.7 m/s | 1.79 m; 29 / 53 / 70, 76; 2.1 m | 1.76 m; 23 / 42 / 57, 62; 2.8 m | 1.84 m; 14 / 26 / 32, 34; 7.2 m |
-| Big 2, 3rd | 13.2 s, 7.3 m/s | 2.07 m; 31 / 55 / 72, 79; 2.3 m | 2.12 m; 25 / 46 / 61, 67; 3.1 m | 2.26 m; 15 / 28 / 33, 35; 8.6 m |
+| Medium 1, 2nd | 13.7 s, 6.0 m/s | 1.17 m; 26 / 46 / 60, 65; foot radius 1.9 m | 1.35 m; 26 / 45 / 59, 64; 2.1 m | 1.50 m; 19 / 31 / 38, 40; 4.1 m |
+| Big 1, 2nd | 13.1 s, 7.8 m/s | 1.80 m; 30 / 54 / 71, 78; 2.1 m | 1.76 m; 28 / 51 / 68, 75; 2.1 m | 1.83 m; 19 / 35 / 47, 50; 4.1 m |
+| Big 2, 3rd | 13.3 s, 7.3 m/s | 2.07 m; 31 / 55 / 72, 79; 2.3 m | 2.12 m; 29 / 53 / 70, 77; 2.5 m | 2.26 m; 19 / 35 / 46, 49; 5.3 m |
 
-2 m ahead the steepest place is 61 (Medium 1), 72 (Big 1) and 77 degrees (Big 2).
+2 m ahead the steepest place is 65 (Medium 1), 78 (Big 1) and 79 degrees (Big 2).
+
+**How far along the wave** (`probe/reach.ts`; while the shape is whole at the white; half of the time, and one to nine in ten). Before: whole to 2 m ahead, the floor read in one place.
+
+| 65 degrees on Big, 55 on Medium | Before | Now | A place is that steep before the white comes, before / now |
+| --- | --- | --- | --- |
+| Big 1, 2nd (1.81 m, white 7.9 m/s) | 3.8 m (2.5 to 4.5) | 5.8 m (4.8 to 6.3) | 0.47 / 0.68 s |
+| Big 1, 9th (1.56 m, 5.6 m/s) | 3.3 m (2.5 to 3.8) | 5.3 m (4.3 to 5.5) | 0.60 / 0.95 s |
+| Big 2, 1st (1.58 m, 6.8 m/s) | 3.8 m (2.0 to 4.0) | 5.8 m (2.3 to 6.0) | 0.53 / 0.85 s |
+| Big 2, 3rd (2.07 m, 7.3 m/s) | 4.0 m (3.0 to 4.5) | 6.0 m (4.8 to 6.5) | 0.60 / 0.87 s |
+| Big 3, 2nd and 3rd (1.3 m, 5 m/s): so low that the top is only 67 degrees | 2.0 and 0.8 m | 4.0 and 3.3 m | 0.5 / 0.9 s |
+| Medium 1, 2nd (1.17 m, 5.9 m/s) | 3.5 m (2.3 to 4.3) | 6.0 m (4.5 to 6.8) | 0.57 / 1.00 s |
+| Medium 2, 2nd (1.01 m, 5.0 m/s) | 3.3 m (2.3 to 3.5) | 5.5 m (3.5 to 5.5) | 0.63 / 1.02 s |
+
+At the reef's end the long part gets short again: in the last 4 s of a wave it is under 60 % of its length for 0.6 to 0.8 s on Big 1 and 2 (before: 0.3 to 0.5), 2 s on Big 3 (as before). The foot of the wall comes back by the same step a metre as before (99 of 100 places: 0.63 to 0.65 m).
+
+**How long it stands**, now that it stays on a wave that gets lower: Big 3's two waves of 1.3 m for 12.3 and 20.6 s (3.7 and 1.5 before), Medium 3's second for 12.1 (9.2), the others 0 to 2 s longer. No wave of the six seas gets a wall that had none; the first of Medium 2 had 0.73 of one and now has 0.93, whole for 0.9 s.
 
 The face never crosses itself in any of the six. The shader puts the strip within 0.017 mm of the map, and what stands on the water within 0.17 mm.
 
-The drawn mesh against the map: 99 of 100 cells within 3.0 mm (Medium 1), 3.3 mm (Big 2) and 4.4 mm (Big 1). The line was 5 mm. The worst cell is 45 mm off (Big 1, 51.0 s, share 0.06).
+The drawn mesh against the map: 99 of 100 cells within 2.5 mm (Medium 1), 3.2 mm (Big 2) and 4.5 mm (Big 1). The line was 5 mm. The worst cell is 56 mm off (Big 1, 51.0 s, share 0.06).
 
 That cell is known and left: at so small a share the drawn surface still lies up to 29 cm from the sea's own, so a board there has to feel the drawn one too.
 
 How many waves get it: Big 1, 20 to 140 s, has 19 waves over the reef, 7 of them 1.6 m high or more at the white. All 7 have the whole shape for 2 s, 6 of them for 6 s or more.
 
 With the switch off nothing changes: three seas (Big 1 and Medium 1 with the owner's address, Medium 2 plain) are the same to the last byte as before this work, a surfer's ride in them included.
-
-Open: on Big 1 at 58.5 s the share at the white falls to 0.39 for about half a second (seen with the short address; with the owner's whole address it stays over 0.8).
 
 ## The wall as a board feels it (3a)
 
