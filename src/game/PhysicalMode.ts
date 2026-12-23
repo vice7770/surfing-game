@@ -20,7 +20,7 @@ import { applyBarEdgeConfig, barEdgeConfig } from '../scene/water/barEdge';
 import { applyFaceLightConfig, faceLightConfig } from '../scene/water/faceLight';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
-import { RIG_SWITCHES, turnBodySwitches } from '../scene/rig/stanceBlend';
+import { RIG_SWITCHES, bodyMovesSwitch, turnBodySwitches } from '../scene/rig/stanceBlend';
 import { SnapshotTrack } from './snapshotTrack';
 import { POINT, createRiderVisualState, readRiderSnapshot } from '../scene/rig/riderVisualState';
 import { LeashCord } from '../scene/board/LeashCord';
@@ -2496,6 +2496,9 @@ export class PhysicalMode {
   private paddling = false;
   /** The stick last sent to the ride (the drawn body's lead into a turn, `RIG_SWITCHES.turnLead`). */
   private steerSent = 0;
+  /** Crouch and Compress last sent to the ride (the drawn body's own movements, `RIG_SWITCHES.bodyMoves`). */
+  private crouchSent = 0;
+  private compressSent = 0;
   /**
    * The pop-up key asked this frame and the dive past half (the hold's reading), and whether the fallen surfer holds
    * the board (the animation-realism plan's phase 4: the snapshot does not carry it): drawn, and sent to the others.
@@ -2616,6 +2619,8 @@ export class PhysicalMode {
   constructor(scene: Scene) {
     // `?snapArms=old`: Snap's arms drawn as before snap-carve (`RIG_SWITCHES`, every rider this page draws).
     RIG_SWITCHES.snapArms = snapArmsSwitch().snapArms;
+    // `?bodyMoves=clips`: the player's drawn upper body moves as the surfers in the owner's clips do (drawn only).
+    RIG_SWITCHES.bodyMoves = bodyMovesSwitch(globalThis.location?.search ?? '', DEV_TOOLS).bodyMoves;
     // `?turnTrunk=lean`, `?turnLead=on`, `?cutbackHand=back`, or `?turnBody=on` for all three: the turning body (drawn only;
     // every rider this page draws, another player's without the stick's lead: their stick is not on the wire).
     Object.assign(RIG_SWITCHES, { turnTrunk: undefined, turnLead: undefined, cutbackHand: undefined }, turnBodySwitches(globalThis.location?.search ?? '', DEV_TOOLS));
@@ -2877,7 +2882,7 @@ export class PhysicalMode {
     this.steerHeld = 0;
     if (this.poolWave) {
       // A machine restart can reuse the previous clock and pose.
-      this.steerSent = 0;
+      this.steerSent = this.crouchSent = this.compressSent = 0;
       this.paddling = this.asking = this.diving = false;
       this.riderMotion.reset();
       this.holds.reset();
@@ -2983,7 +2988,11 @@ export class PhysicalMode {
     }
     if (input) this.paddling = input.paddle;
     // The stick as the ride gets it, for the drawing only (`RiderVisualState.steer`).
-    if (input) this.steerSent = input.steer;
+    if (input) {
+      this.steerSent = input.steer;
+      this.crouchSent = input.crouch ?? 0;
+      this.compressSent = input.compress ?? 0;
+    }
     this.asking = Boolean(input && (input.popUp || input.reel));
     this.diving = (input?.duckDive ?? 0) > 0.3;
     const request = input || retry || place
@@ -3095,6 +3104,10 @@ export class PhysicalMode {
       // `?flows=three` (step 3.6z): the rig's lead reads the plan's look from the snapshot in place of the raw stick.
       this.riderState.look = this.flowsThree ? status.ride?.look ?? 0 : 0;
       this.riderState.steer = this.flowsThree ? this.riderState.look : this.steerSent;
+      // `?bodyMoves=clips`: what the player holds, and which hands really are at the water (the resting ones are not).
+      Object.assign(this.riderState.held, { stick: this.steerSent, crouch: this.crouchSent, compress: this.compressSent });
+      this.riderState.touch[0] = status.ride?.touch?.[0] ?? 0;
+      this.riderState.touch[1] = status.ride?.touch?.[1] ?? 0;
       this.riderState.swim.holding = this.holds.update({
         fallen: this.riderState.phase === 'fallen', asked: this.asking, diving: this.diving, status: status.ride,
         chest: this.riderState.points[POINT.torso], board: this.riderState.boardPosition, turn: this.riderState.boardQuaternion,

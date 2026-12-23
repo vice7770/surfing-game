@@ -103,6 +103,17 @@ export interface RiderVisualState {
    */
   look: number;
   /**
+   * What the player holds now, for the drawn body's own movements (`RIG_SWITCHES.bodyMoves`): the stick, −1 to 1 (+ toward
+   * the board's left), Crouch and Compress, 0–1. Local only: not in the snapshot nor on the wire, so NaN for another
+   * player's surfer, whose body is drawn as before.
+   */
+  readonly held: { stick: number; crouch: number; compress: number };
+  /**
+   * How far each hand (left, right) really is on the water or in the face, 0–1 (the ride status's `touch`,
+   * `AttachedRider.handTouch`): a hand at rest under the hips is 0. Local only; NaN where unknown.
+   */
+  readonly touch: [number, number];
+  /**
    * How long the surfer takes to rise from the landing crouch to the riding stance, s (`standRiseTime`, the `?standRise` dev switch): the
    * drawn landing's pose goes over the same time (`StageBlend`). Not in the snapshot nor on the wire: whoever draws sets it once, and
    * another player's is SETTLE_TIME (online rooms pin the switch off).
@@ -140,6 +151,8 @@ export function createRiderVisualState(): RiderVisualState {
     weight: Number.NaN,
     snap: Number.NaN,
     look: 0,
+    held: { stick: Number.NaN, crouch: Number.NaN, compress: Number.NaN },
+    touch: [Number.NaN, Number.NaN],
     rise: SETTLE_TIME,
     riseGentle: false,
   };
