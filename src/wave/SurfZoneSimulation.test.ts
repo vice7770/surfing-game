@@ -1593,6 +1593,14 @@ describe('SurfZoneSimulation', () => {
     expect(simulation.lip.landings).toBeGreaterThan(0);
   }, 240_000);
 
+  // The game's seas ask for none since 2026-12-23 (`withoutOldTubes`): the same waves break white from the start.
+  it('throws no lip on the same reef edge when the sea asks for none', () => {
+    const simulation = new SurfZoneSimulation({ ...small, spot: 'reef', significantHeight: 1.8, peakPeriod: 12, dx: 1, fineSpacing: 1, lips: false });
+    for (let frame = 0; frame < 60 * 30 && simulation.lipRollers < 20; frame += 1) simulation.step(1 / 30);
+    expect(simulation.lipRollers).toBeGreaterThanOrEqual(20);
+    expect([simulation.lipLaunches, simulation.lipJets, simulation.lip.landings]).toEqual([0, 0, 0]);
+  }, 240_000);
+
   it('counts a column breaking once per wave for the peel, and never shore swash', () => {
     const simulation = new SurfZoneSimulation({ ...small, spot: 'reef', significantHeight: 1.4, peakPeriod: 10, dx: 1, fineSpacing: 1 });
     const { solver } = simulation;

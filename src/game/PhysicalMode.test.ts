@@ -14,7 +14,7 @@ import {
 } from './PhysicalMode';
 import { SURF_SPOTS, physicalSettingsFor, swellChoice } from './SurfConditions';
 import { LocalSurfZone, type SurfZoneHost } from './SurfZoneHost';
-import { alongShoreOf, rideLineupAlong, rideLineupOffset, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
+import { alongShoreOf, rideLineupAlong, rideLineupOffset, sweptBarrelOn, type SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { encodeSurfZoneState } from '../wave/surfZoneState';
 import { POOL_REF } from '../wave/pool';
 import { RIDER_SNAPSHOT } from '../wave/SurfZoneRunner';
@@ -108,12 +108,32 @@ describe('PhysicalMode', () => {
       expect(surfZoneConfigFor(canyon, 5, false).sweptBarrel).toBeUndefined();
       vi.stubGlobal('location', { search: '?canyonTube=on' });
       expect(surfZoneConfigFor(canyon, 5, false).sweptBarrel).toBe(true);
-      // Only the Canyon's: Padang Padang keeps its barrel.
-      expect(surfZoneConfigFor(padang, 5, false).sweptBarrel).toBeUndefined();
+      // Only the Canyon's: Padang Padang stays without its tube, as every sea of the game's (`withoutOldTubes`).
+      expect(surfZoneConfigFor(padang, 5, false).sweptBarrel).toBe(false);
       expect(surfZoneConfigFor(canyon, 5, false, { sweptBarrel: undefined }).sweptBarrel).toBeUndefined();
       vi.stubGlobal('location', { search: '?tubeShape=c' });
       expect(surfZoneConfigFor(padang, 5, false).tubeShape).toBe('bounded-C');
       expect(surfZoneConfigFor(padang, 5, false, { tubeShape: 'basilisk' }).tubeShape).toBe('basilisk');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  // The owner, 2026-12-23: "the wave pool is the last one that was worked on, remove the other tubes actually from usage they should not be in game".
+  it('leaves the older tubes out of the game\'s seas; the Peeling tube and the Canyon stay as they were', () => {
+    const sea = (spot: 'pool' | 'beach' | 'point' | 'reef' | 'canyon' | 'padang', waves?: 'peeling') =>
+      surfZoneConfigFor(physicalSettingsFor(spot, { swell: 'big', tide: 'mid', wind: 'calm', time: 'midday', ...(waves ? { waves } : {}) }, { stage: 2, compute: 'cpu' }), 5, false);
+    for (const spot of ['pool', 'beach', 'point', 'reef', 'padang'] as const) {
+      expect(sea(spot).lips, spot).toBe(false);
+      expect(sweptBarrelOn(sea(spot)), spot).toBe(false);
+    }
+    expect(sea('canyon')).not.toHaveProperty('lips');
+    expect(sea('pool', 'peeling')).toMatchObject({ peelingPool: true, sweptBarrel: false });
+    expect(sea('pool', 'peeling')).not.toHaveProperty('lips');
+    try {
+      vi.stubGlobal('location', { search: '?oldTubes=on' });
+      expect(sea('reef')).not.toHaveProperty('lips');
+      expect(sweptBarrelOn(sea('padang'))).toBe(true);
     } finally {
       vi.unstubAllGlobals();
     }

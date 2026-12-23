@@ -23,11 +23,11 @@ describe('protocol', () => {
     expect(parseRoomSettings(null)).toBeUndefined();
   });
 
-  // The pool-barrel decisions (2026-10-31): a room carries the Wave Pool's waves; a room without them runs Training.
-  it("carries the Wave Pool's waves, and takes a room without them as before", () => {
-    const pool = { ...settings, spot: 'pool', conditions: { ...settings.conditions, waves: 'barrel' } };
+  // A room's Wave Pool runs Training; since the owner's word of 2026-12-23 it has no tube.
+  it("carries the Wave Pool's Training, takes a room without waves as before, and turns a tube away", () => {
+    const pool = { ...settings, spot: 'pool', conditions: { ...settings.conditions, waves: 'training' } };
     expect(parseRoomSettings(pool)).toEqual(pool);
-    expect(parseRoomSettings({ ...pool, conditions: { ...pool.conditions, waves: 'training' } })?.conditions.waves).toBe('training');
+    for (const waves of ['barrel', 'thrown', 'peeling']) expect(parseRoomSettings({ ...pool, conditions: { ...pool.conditions, waves } })).toBeUndefined();
     expect(parseRoomSettings({ ...settings, spot: 'pool' })).toEqual({ ...settings, spot: 'pool' });
     expect(parseRoomSettings({ ...settings, spot: 'pool' })?.conditions).not.toHaveProperty('waves');
     expect(parseRoomSettings({ ...pool, conditions: { ...pool.conditions, waves: 'tube' } })).toBeUndefined();

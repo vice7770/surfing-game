@@ -36,7 +36,8 @@ const SWELLS: readonly SwellSize[] = ['practice', 'small', 'medium', 'big'];
 const TIDES: readonly TideLevel[] = ['low', 'mid', 'high'];
 const WINDS: readonly WindKind[] = ['offshore', 'calm', 'onshore'];
 const TIMES: readonly TimeOfDay[] = ['dawn', 'midday', 'sunset'];
-const POOL_WAVES: readonly PoolWaves[] = ['training', 'barrel'];
+/** The Wave Pool's waves in a room: Training alone (the owner, 2026-12-23: the older Barrel is out of the game, and the Peeling tube is solo only). */
+const POOL_WAVES: readonly PoolWaves[] = ['training'];
 
 /** What a room's creator chooses. */
 export interface RoomSettings {
@@ -132,7 +133,7 @@ export function parseRoomSettings(raw: unknown): RoomSettings | undefined {
   const tide = oneOf(conditions.tide, TIDES);
   const wind = oneOf(conditions.wind, WINDS);
   const time = oneOf(conditions.time, TIMES);
-  // The Wave Pool's waves (its Barrel mode): optional, so a room from before it, with none, runs Training.
+  // The Wave Pool's waves: optional, and none runs Training. A room that asks for a tube is turned away.
   const waves = conditions.waves === undefined ? undefined : oneOf(conditions.waves, POOL_WAVES);
   const cap = value.cap;
   if (!spot || !swell || !tide || !wind || !time) return undefined;
