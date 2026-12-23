@@ -18,6 +18,7 @@ import { createWaterSample } from '../src/physics/SurfWater';
 import { SteepFace } from '../src/wave/pool/SteepFace';
 import type { FaceDrive } from '../src/dev/faceDrive';
 import { FaceRide, RIDER_KEYS, FACE_STEP as STEP, type FaceSpec as Spec } from '../src/dev/faceRide';
+import { recordedWave } from './vertical-turn-wave';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -29,10 +30,12 @@ const config = surfZoneConfigFor(physicalSettingsFor('canyon', { swell: 'big', t
 const options: Record<string, unknown> = {};
 for (const key of RIDER_KEYS) if (config[key] !== undefined) options[key] = config[key];
 
+/** `WAVE=<module>,<file>` (`vertical-turn-wave.ts`): a recorded wave in the strip's place. */
+const wave = await recordedWave();
 const nose = new Vector3(), deckUp = new Vector3(), left = new Vector3(), sample = createWaterSample(), second = createWaterSample();
 
 export function ride(spec: Spec, seconds: number, keep: boolean): Any {
-  const run = new FaceRide(spec, options), { face, water, session, drive } = run;
+  const run = new FaceRide(spec, options, wave), { face, water, session, drive } = run;
   const rows: Any[] = [];
   const steps = Math.round(seconds / STEP);
   let end = 'time';
@@ -42,14 +45,14 @@ export function ride(spec: Spec, seconds: number, keep: boolean): Any {
   for (let n = 1; n <= steps; n += 1) {
     run.step();
     const t = run.time, at = board.centerOfMass;
-    const d = at.z - face.crestAt(t);
+    const d = wave ? run.ahead : at.z - face.crestAt(t);
     nose.set(0, 0, 1).applyQuaternion(board.orientation);
     deckUp.set(0, 1, 0).applyQuaternion(board.orientation); left.set(1, 0, 0).applyQuaternion(board.orientation);
     const w = water.sampleAt(at.x, at.y, at.z, sample);
     const v = board.velocity;
     const f = rd.contact?.force;
     rows.push({
-      t, x: run.side * at.x, y: at.y, d, s: run.along, on: w.surfaceY, pitch: Math.asin(Math.max(-1, Math.min(1, nose.y))) * DEG, head: drive.turned, n: [nose.x, nose.y, nose.z], u: [deckUp.x, deckUp.y, deckUp.z],
+      t, x: run.side * at.x, y: wave ? run.highOf(at.x, at.y) * face.height : at.y, d, s: run.along, on: w.surfaceY, pitch: Math.asin(Math.max(-1, Math.min(1, nose.y))) * DEG, head: drive.turned, n: [nose.x, nose.y, nose.z], u: [deckUp.x, deckUp.y, deckUp.z],
       vg: Math.hypot(v.x, v.z), v3: Math.hypot(v.x, v.y, v.z), vw: Math.hypot(v.x - w.flowX, v.y - w.flowY, v.z - w.flowZ), slope: Math.acos(Math.max(-1, Math.min(1, w.normalY))) * DEG * (w.normalZ >= 0 ? 1 : -1), N: [w.normalX, w.normalY, w.normalZ], stage: drive.stage, steer: run.steer, under: under(rd.position),
       res: rd.attached ? rd.balanceReserve : 0, bank: rd.bank.angle * DEG, load: f ? Math.hypot(f.x, f.y, f.z) / (rd.mass * 9.81) : 0, clear: (at.y - w.surfaceY) / Math.max(0.05, w.normalY), wet: board.wettedArea, on1: rd.attached ? 1 : 0,
       lim: rd.attached && session.phase === 'standing' ? rd.balanceLimits.limit : '', cop: rd.contact?.centreOfPressure?.x ?? 0, fold: -(rd.leg?.rest ?? 0), tw: (rd.twistBody?.angle ?? 0) * DEG * run.side, up: (rd.twistBody?.upper ?? 0) * DEG * run.side, act: (rd.twistBody?.active ?? 0) * run.side, yaw: (board.angularVelocity.x * deckUp.x + board.angularVelocity.y * deckUp.y + board.angularVelocity.z * deckUp.z) * DEG * run.side,
@@ -62,6 +65,7 @@ export function ride(spec: Spec, seconds: number, keep: boolean): Any {
     });
     if (!rd.attached) { end = `${rd.separation}${rd.fallTest ? `/${rd.fallTest}` : ''}`; break; }
     if (d < -4) { end = 'over the back'; break; }
+    if (wave && (face as { over?: boolean }).over) { end = 'the recording ends'; break; }
   }
   return { spec, end, ...counts(rows, face, drive), ...(keep ? { rows: rows.map((o) => ({ ...o, t: r(o.t, 3), x: r(o.x, 3), y: r(o.y, 3), d: r(o.d, 3), on: r(o.on, 3), pitch: r(o.pitch, 1), head: r(o.head, 1), n: o.n.map((q: number) => r(q, 4)), u: o.u.map((q: number) => r(q, 4)), vg: r(o.vg), v3: r(o.v3), vw: r(o.vw), slope: r(o.slope, 1), res: r(o.res), bank: r(o.bank, 1), load: r(o.load), clear: r(o.clear, 3), wet: r(o.wet, 3), cop: r(o.cop, 3), fold: r(o.fold, 3), sh: r(o.sh), asked: r(o.asked, 1), off: r(o.off, 3), s: r(o.s), under: r(o.under), body: r(o.body, 0), deck: r(o.deck, 0) })) } : {}) };
 }
@@ -163,7 +167,7 @@ function find(R: Any, seconds: number, part: number, of: number, OUT: string): v
 
 /** When the feet go light near the top in this ride without anything done about it, s; or, if the surfer falls before that, just before the fall. */
 function lightOf(spec: Spec, seconds: number): number {
-  const run = new FaceRide(spec, options), rd = run.session.rider as Any;
+  const run = new FaceRide(spec, options, wave), rd = run.session.rider as Any;
   while (run.time < seconds) {
     run.step();
     if (!rd.attached) return run.time - 0.1;

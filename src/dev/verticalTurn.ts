@@ -88,7 +88,7 @@ async function main(): Promise<void> {
   const place = () => {
     const x = session.board.position.x, crest = face.crestAt(now());
     // The strip's surface goes with its foam; the plain face with the surfer. The streaks stay with the water.
-    wave.position.set(strip ? -strip.side * (strip.foam - strip.peel * now()) : x, 0, crest); skin.offset.set(wave.position.x / 3, 0); sea.position.set(x, -0.02, crest + face.foot + 60 + 140);
+    wave.position.set(strip ? -strip.side * (strip.foam - strip.peel * now()) : x, 0, crest); skin.offset.set(wave.position.x / 3, 0); sea.position.set(x, -0.02, crest + (face as SteepFace).foot + 60 + 140);
     camera.position.set(x + along, up, crest + far); camera.lookAt(x, 1.35, crest); camera.updateMatrixWorld();
   };
   const show = () => {

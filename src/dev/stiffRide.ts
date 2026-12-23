@@ -10,6 +10,7 @@ import { RideSession } from '../physics/RideSession';
 import { RIDER_PARTS } from '../physics/riderPosture';
 import { SteepFace, SteepFaceWater } from '../wave/pool/SteepFace';
 import { SteepStrip, SteepStripWater } from '../wave/pool/SteepStrip';
+import { RecordedWall, type RecordedWave, type Wall } from './recordedWall';
 
 /** As `TwoTurns`, with the board's own roll on the water and how far its nose points out of the water's plane (`trim`), deg, for each part of the ride. */
 export interface StiffPlan {
@@ -25,6 +26,8 @@ export interface StiffSpec { shape: 'bend' | 'round'; along: number; side: 1 | -
   stand?: 'deck' | 'force';
   /** From this time on, s, the hand is held to other limits: the roll's reach across the board and the weight's along it, m (0: it lets go). */
   after?: { from: number; room?: number; reach?: number };
+  /** On a recorded wave (`recordedWall.ts`), from this moment of it, s; `shape` and `side` count for nothing then. */
+  moment?: number;
   ahead: number; speed: number; heading: number; two: StiffPlan }
 const STEP = 1 / 60, DEG = 180 / Math.PI, G = 9.81, MASSES = [20, 23, 5, 5, 5, 7.5, 7.5];
 /** How fast the hand may roll the board, deg/s, how quickly it closes a miss, 1/s, and how hard it holds the rate, 1/s. */
@@ -55,8 +58,8 @@ export function compressed(options: Record<string, unknown>): NonNullable<typeof
 }
 
 export class StiffRide {
-  readonly face: SteepStrip;
-  readonly water: SteepStripWater;
+  readonly face: Wall;
+  readonly water: SteepStripWater | RecordedWall;
   readonly board: BoardBody;
   /** The game's surfer in that crouch, only to be drawn on the board. */
   readonly session: RideSession;
@@ -80,10 +83,9 @@ export class StiffRide {
   private readonly before = new Vector3();
   private readonly N = new Vector3(0, 1, 0);
   private readonly lined = new Vector3(0, 1, 0);
-  constructor(readonly spec: StiffSpec, options: Record<string, unknown>) {
-    this.side = spec.side;
-    const strip = stripFor(spec.shape); strip.time = 0; strip.foam = spec.along; strip.side = spec.side;
-    this.face = strip; this.water = new SteepStripWater(strip);
+  constructor(readonly spec: StiffSpec, options: Record<string, unknown>, wave?: RecordedWave) {
+    if (wave) { const wall = new RecordedWall(wave, spec.moment ?? wave.from, spec.along); wall.time = 0; this.face = wall; this.water = wall; this.side = wall.side; }
+    else { const strip = stripFor(spec.shape); strip.time = 0; strip.foam = spec.along; strip.side = spec.side; this.face = strip; this.water = new SteepStripWater(strip); this.side = spec.side; }
     const whole = compressed(options);
     const load = spec.stand === 'force' ? whole.map((p) => ({ mass: p.mass, point: { ...p.point, y: DECK } })) : whole;
     this.tall = whole.reduce((s, p) => s + p.mass * p.point.y, 0) / whole.reduce((s, p) => s + p.mass, 0) - DECK;
@@ -91,7 +93,7 @@ export class StiffRide {
     this.weight = load.reduce((s, p) => s + p.mass, 0);
     this.middle = load.reduce((s, p) => s.add(new Vector3(p.point.x, p.point.y, p.point.z).multiplyScalar(p.mass / this.weight)), new Vector3());
     const session = new RideSession({ ...options, stance: 'regular' } as ConstructorParameters<typeof RideSession>[0]);
-    session.place({ x: 0, z: spec.ahead, heading: (spec.side * spec.heading * Math.PI) / 180, speed: spec.speed, phase: 'standing', followSurface: true }, this.water);
+    session.place({ x: 0, z: spec.ahead, heading: (this.side * spec.heading * Math.PI) / 180, speed: spec.speed, phase: 'standing', followSurface: true }, this.water);
     this.board = new BoardBody({ hull: options.hull as 'rail', substeps: 8, payloads: load, ...(options.railSuction ? { railSuction: options.railSuction as 'off' } : {}), ...(options.buoyFrame ? { buoyFrame: options.buoyFrame as 'hull' } : {}) });
     this.board.place(session.board.position.clone(), session.board.orientation.clone(), session.board.velocity.clone());
     this.turned = spec.heading;
@@ -101,7 +103,9 @@ export class StiffRide {
     inner.substep = (h, water) => { this.hand(h); own(h, water); };
   }
   get time(): number { return this.n * STEP; }
-  get ahead(): number { return this.board.position.z - this.face.crestAt(this.face.time); }
+  get ahead(): number { return this.board.position.z - this.face.crestAt(this.face.time, this.board.position.x); }
+  /** How high up the wave the board is, 0 to 1. */
+  get high(): number { const { x, y } = this.board.position; return this.face.highOf?.(x, y) ?? y / this.face.height; }
   get along(): number { return this.face.along(this.board.position.x, this.face.time); }
   private readonly nose = new Vector3(); private readonly left = new Vector3(); private readonly up = new Vector3(); private readonly turn = new Vector3();
   private readonly at = new Vector3(); private readonly sample = createWaterSample();
@@ -161,7 +165,7 @@ export class StiffRide {
       const step = Math.atan2(this.side * this.nose.x, this.nose.z) * DEG - this.turned, moved = step - 360 * Math.round(step / 360);
       this.turned += moved; this.rate += (moved / STEP - this.rate) * (1 - Math.exp(-STEP / 0.05));
     }
-    const soon = this.turned + 0.1 * this.rate, high = board.position.y / face.height;
+    const soon = this.turned + 0.1 * this.rate, { high } = this;
     if (this.stage === 0 && t >= P.at) { this.stage = 1; this.mark = this.turned; }
     if (this.stage === 1 && soon - this.mark >= P.turn) { this.stage = 2; this.markAt = t; }
     if (this.stage === 2 && t - this.markAt >= P.rest && high >= P.high) { this.stage = 3; this.mark = this.turned; this.throwAt = t; }

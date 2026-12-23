@@ -5,12 +5,16 @@ import { SteepFace, SteepFaceWater, type FaceContact } from '../wave/pool/SteepF
 import { SteepStrip, SteepStripWater, type StripOptions } from '../wave/pool/SteepStrip';
 import { FaceDrive, type FacePlan } from './faceDrive';
 import { tryOn, type Trials } from './knowWall';
+import { driveBody } from './bodyPlan';
+import { RecordedWall, type RecordedWave, type Wall } from './recordedWall';
 
 export interface FaceSpec extends FacePlan { shape?: 'bend' | 'round'; top: number; speed: number; heading: number; ahead: number; contact: FaceContact;
   /** Beside the foam, on `SteepStrip`: how far along from the foam the surfer starts, m, and which way the strip runs (−1: to the right of a surfer who faces the beach). `top` and `contact` count for nothing then. */
   along?: number; side?: 1 | -1;
   /** The strip's own height, depth, pace and steepness along the crest, where they aren't the clip's. */
   strip?: Omit<StripOptions, 'shape'>;
+  /** On a recorded wave (`recordedWall.ts`), from this moment of it, s; `shape`, `side` and `strip` count for nothing then. */
+  moment?: number;
   /** Trials put on the game's surfer from outside (`knowWall.ts`). */
   trials?: Trials;
 }
@@ -26,8 +30,8 @@ export const RIDER_KEYS = ['stroke', 'swim', 'extension', 'duckBody', 'snap', 's
   'standRise', 'kneeEnd', 'balanceKnees', 'legPace', 'comeUp', 'leanIn', 'backFoot', 'railWet', 'slowBoard'];
 
 export class FaceRide {
-  readonly face: SteepFace | SteepStrip;
-  readonly water: SteepFaceWater | SteepStripWater;
+  readonly face: SteepFace | Wall;
+  readonly water: SteepFaceWater | SteepStripWater | RecordedWall;
   readonly side: 1 | -1;
   readonly session: RideSession;
   readonly drive: FaceDrive;
@@ -37,11 +41,15 @@ export class FaceRide {
   /** What the hands gave on the last step. */
   input: Partial<ReturnType<FaceDrive['next']>> = {};
   private n = 0;
-  constructor(readonly spec: FaceSpec, config: Record<string, unknown>) {
+  constructor(readonly spec: FaceSpec, config: Record<string, unknown>, wave?: RecordedWave) {
     const options: Record<string, unknown> = {};
     for (const key of RIDER_KEYS) if (config[key] !== undefined) options[key] = config[key];
-    this.side = spec.side ?? 1;
-    if (spec.along !== undefined) {
+    this.side = wave?.way ?? spec.side ?? 1;
+    if (wave) {
+      const wall = new RecordedWall(wave, spec.moment ?? wave.from, spec.along ?? 1);
+      wall.time = 0; this.side = wall.side;
+      this.face = wall; this.water = wall;
+    } else if (spec.along !== undefined) {
       const strip = stripOf({ shape: spec.shape ?? 'bend', ...spec.strip });
       strip.time = 0; strip.foam = spec.along; strip.side = this.side;
       this.face = strip; this.water = new SteepStripWater(strip);
@@ -53,16 +61,19 @@ export class FaceRide {
     this.session.place({ x: 0, z: spec.ahead, heading: (this.side * spec.heading * Math.PI) / 180, speed: spec.speed, phase: 'standing', followSurface: true }, this.water);
     this.drive = new FaceDrive(spec, spec.heading, this.side);
     if (spec.trials) this.told = tryOn(this, spec.trials);
+    if (spec.trials?.body) driveBody(this, { plan: spec.trials.body });
   }
   get time(): number { return this.n * FACE_STEP; }
   /** How far ahead of the crest the board is, m. */
-  get ahead(): number { return this.session.board.centerOfMass.z - this.face.crestAt(this.face.time); }
+  get ahead(): number { const { x, z } = this.session.board.centerOfMass; return z - (this.face as Wall).crestAt(this.face.time, x); }
   /** How far along from the foam the board is, m (0 on the wave without a strip). */
-  get along(): number { return this.face instanceof SteepStrip ? this.face.along(this.session.board.centerOfMass.x, this.face.time) : 0; }
+  get along(): number { return this.face instanceof SteepFace ? 0 : this.face.along(this.session.board.centerOfMass.x, this.face.time); }
+  /** How high up the wave a place is, 0 at its foot to 1 at its crest. */
+  highOf(x: number, y: number): number { return this.face instanceof SteepFace ? y / this.face.height : (this.face.highOf?.(x, y) ?? y / this.face.height); }
   step(): void {
     this.n += 1;
     const at = this.session.board.centerOfMass;
-    const input = this.drive.next(this.time, this.session.board, this.water.surfaceAt(at.x, at.z) / this.face.height);
+    const input = this.drive.next(this.time, this.session.board, this.highOf(at.x, this.water.surfaceAt(at.x, at.z)));
     this.steer = this.side * input.steer; this.input = input;
     this.face.time = this.time;
     this.session.step(FACE_STEP, this.water, input);
