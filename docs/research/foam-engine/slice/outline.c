@@ -21,7 +21,7 @@ static float FOOT = 0.22f;                          // water lower than this sha
 static float LEVEL = 0.15f;                         // the foam's edge: this share of water, low because foam is far thicker than the water in it
 static float BLUR = 3;                              // how often the water is smoothed before it is read
 static float AIR = 0.45f;                           // the tank holds no bubbles: the head's front swells by this share of its height
-static float STIFF = 0.04f, SIDE = 0.04f;           // how firmly the line keeps its curve, and to the next columns' lines
+static float STIFF = 0.1f, SIDE = 0.08f;            // how firmly the line keeps its curve, and to the next columns' lines
 static float TURNS = 48;                            // moves of the line a frame
 static float NU = 72, NV = 56;
 static struct { const char *name; float *v; } OPT[] = {{"loop", &LOOP}, {"over", &OVER}, {"reach", &REACH}, {"foot", &FOOT}, {"level", &LEVEL}, {"blur", &BLUR}, {"air", &AIR}, {"stiff", &STIFF}, {"side", &SIDE}, {"turns", &TURNS}, {"nu", &NU}, {"nv", &NV}};

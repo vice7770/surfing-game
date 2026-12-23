@@ -43,6 +43,21 @@ describe('foam engine heads', () => {
     expect(tall(0.25)).toBeCloseTo(tall(5), 5);
   });
 
+  it('may stand over the wave in a landing\'s first second only', () => {
+    expect(headHeight(1e6, 0, 1.3, 0)).toBeCloseTo(FOAM_HEAD.splash * 1.3, 9);
+    for (let since = 0; since < 1.2; since += 0.05) expect(headHeight(1e6, 0, 1.3, since + 0.05)).toBeLessThanOrEqual(headHeight(1e6, 0, 1.3, since));
+    expect(headHeight(1e6, 0, 1.3, 1)).toBeCloseTo(FOAM_HEAD.most * 1.3, 9);
+    // One that has less energy is the same height as ever.
+    expect(headHeight(1500, 0, 1.3, 0.3)).toBe(headHeight(1500, 0, 1.3));
+  });
+
+  it('leave the low waves near the sand to the water\'s own foam', () => {
+    const tall = (height: number) => Math.max(0, ...lay(crest(20, -150.5, () => ({ height }))).map((p) => p[10]));
+    expect(tall(FOAM_HEAD.shore[0])).toBe(0);
+    expect(tall(0.5)).toBeLessThan(0.3);
+    expect(tall(FOAM_HEAD.shore[1])).toBeCloseTo(FOAM_HEAD.shore[1], 5);
+  });
+
   it('cover every metre of a crest once, meet on the same numbers, bend with it, and end where it ends', () => {
     for (const columns of [20, 21]) {
       const line = (n: number) => -80 + 0.4 * n + 0.6 * Math.sin(n);
@@ -121,6 +136,10 @@ describe('foam engine head asset', () => {
     };
     const steps = Array.from({ length: info.frames - 1 }, (_, t) => step(t, t + 1));
     expect(step(info.frames - 1, 0)).toBeLessThanOrEqual(1.5 * Math.max(...steps));
+    // One place a column a frame where it comes up out of its wake, behind the head's middle more often than not.
+    const wake = Array.from({ length: info.columns * info.frames }, (_, n) => half(place[4 * (Math.floor(n / info.columns) * points + (n % info.columns))]));
+    for (const at of wake) expect(at > 0 && at < 1.2).toBe(true);
+    expect(wake.filter((at) => at < 0.65).length).toBeGreaterThan(0.8 * wake.length);
     expect(() => readFoamHead({ ...info, frames: info.frames + 1 }, new ArrayBuffer(bytes.byteLength))).toThrow();
   });
 

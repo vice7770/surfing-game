@@ -44,8 +44,12 @@ export const FOAM_HEAD_LOOK = {
    * Foam is lit from inside: the darkest it gets and its lit side, in shares of the light that falls on open foam. On the
    * screen, after the tone curve, the shade is about 70 % of the lit side and a little blue (P).
    */
-  shade: [0.4, 0.5, 0.59] as const,
-  lit: [0.93, 0.94, 0.94] as const,
+  shade: [0.46, 0.55, 0.62] as const,
+  /** Between its large lumps it is this much less open to the light, softly (P). */
+  low: 0.17,
+  /** Deep in a fold the shade goes on down to this share of itself (P). */
+  deep: 0.66,
+  lit: [1.13, 1.15, 1.15] as const,
   /** Foam scatters what falls on it from all round: its light is taken with the normal bent this far to the sky (P). */
   soften: 0.35,
   /**
@@ -54,11 +58,11 @@ export const FOAM_HEAD_LOOK = {
    * gone in others (`rough`: over how many m that changes, and the least share left).
    */
   lumps: [0.46, 0.19, 0.075] as const,
-  stand: [0.12, 0.085, 0.03] as const,
+  stand: [0.12, 0.09, 0.04] as const,
   rough: [1.1, 0.3] as const,
   /** The finest of it is light, not shade: bubbles and drops that catch the sun, m across (two sizes), and how much they add (P). */
   grain: [0.031, 0.012] as const,
-  glint: [0.24, 0.3] as const,
+  glint: [0.3, 0.36] as const,
   /** How fast its lumps pass over it beside its run (P). */
   creep: 0.3,
   /** The thin foam it pushes ahead of its foot, m, least and most, and how much more at a landing (P). */
@@ -70,8 +74,8 @@ export const FOAM_HEAD_LOOK = {
   trail: [0.9, 2.3] as const,
   /** Over how many m from there it goes from the wake's colour to its own, and how much of the sea's foam colour its white and its shade keep (P). */
   wake: 1.7,
-  white: 0.3,
-  tint: 0.75,
+  white: 0.6,
+  tint: 0.85,
 } as const;
 
 /** The textures the head's program reads, for the test that counts them: its own and, in the page, three's own (sky light, shadow). */
@@ -232,12 +236,16 @@ varying vec4 vFhFace;
 varying vec4 vFhLit;
 // The round lumps of its skin: how their height falls away (m a m), and the light its bubbles add (0 … 1).
 // One too small for the picture's own points gives way to its mean.
+float fhLow = 1.0;
 vec4 fhLumps( vec3 p, float dot_ ) {
   vec3 seen = 1.0 - smoothstep( vec3( 0.14 ), vec3( 0.45 ), dot_ / vec3( ${L.lumps.map(f).join(', ')} ) );
   vec2 fine = 1.0 - smoothstep( vec2( 0.25 ), vec2( 0.8 ), dot_ / vec2( ${L.grain.map(f).join(', ')} ) );
   float rough = fhRough( p );
-  vec3 slope = seen.x > 0.0 ? seen.x * ${f(+(L.stand[0] / L.lumps[0]).toFixed(4))} * fhDomes( p / ${f(L.lumps[0])} ).xyz : vec3( 0.0 );
-  if ( seen.y > 0.0 ) slope += seen.y * rough * ${f(+(L.stand[1] / L.lumps[1]).toFixed(4))} * fhDomes( p / ${f(L.lumps[1])} + 31.7 ).xyz;
+  vec4 a = seen.x > 0.0 ? fhDomes( p / ${f(L.lumps[0])} ) : vec4( 0.0, 0.0, 0.0, 0.6 );
+  vec4 b = seen.y > 0.0 ? fhDomes( p / ${f(L.lumps[1])} + 31.7 ) : vec4( 0.0, 0.0, 0.0, 0.6 );
+  vec3 slope = seen.x * ${f(+(L.stand[0] / L.lumps[0]).toFixed(4))} * a.xyz + seen.y * rough * ${f(+(L.stand[1] / L.lumps[1]).toFixed(4))} * b.xyz;
+  // Between the large lumps it is a little darker, softly.
+  fhLow = 1.0 - ${f(L.low)} * ( seen.x * smoothstep( 0.75, 0.2, a.w ) + seen.y * rough * smoothstep( 0.75, 0.15, b.w ) );
   if ( seen.z > 0.0 ) slope += seen.z * rough * ${f(+(L.stand[2] / L.lumps[2]).toFixed(4))} * fhDomes( p / ${f(L.lumps[2])} + 71.3 ).xyz;
   // Bubbles: the tops of the finest lumps, few where it is smooth.
   float few = mix( 0.5, 0.25, rough );
@@ -257,7 +265,7 @@ const headColor = /* glsl */ `
 float fhFar = smoothstep( 40.0, 140.0, length( vViewPosition ) );
 vec4 fhGrain = fhLumps( vFhFace.xyz, length( fwidth( vFhWorld ) ) * 0.6 );
 // How open it lies to the sky: the folds' own, from the slice. Its lumps make no dark lines of their own.
-float fhOpen = mix( 0.12, 1.0, smoothstep( 0.3, 0.95, vFhLit.x ) );
+float fhOpen = mix( 0.12, 1.0, smoothstep( 0.3, 0.95, vFhLit.x ) ) * fhLow;
 // Fresh foam is white (the band's own rule in rollerGlsl.ts): the sea's tint belongs to old foam.
 diffuseColor.rgb = vec3( max( waterFoamColor.r, max( waterFoamColor.g, waterFoamColor.b ) ) );
 // Through a tear one sees the shell's inside: it lies in the shade.
@@ -282,8 +290,9 @@ if ( vFhLit.w > 2.5 ) {
   diffuseColor.a = smoothstep( 0.0, 0.05 + 0.12 * fhGone, fhStays ) * mix( 1.0, 0.45, fhGone ) * ( 1.0 - smoothstep( 0.9, 1.0, fhGone ) );
 } else {
   // It comes up out of its wake torn, over the foam it leaves there; a mass that leans back stays whole.
-  float fhWhole = smoothstep( 0.0, 0.45, max( vFhLit.y / 0.9, 2.2 * vFhLit.z ) );
-  float fhTear = 0.6 * fhSmooth( vFhFace.xy / 0.55 + 5.3 ) + 0.4 * fhSmooth( vFhFace.xy / 0.17 + 19.1 );
+  // So does the crest's end, where the head runs out to nothing, and a metre that has landed alone.
+  float fhWhole = smoothstep( 0.0, 0.45, min( max( vFhLit.y / 0.9, 2.2 * vFhLit.z ), 0.8 * vFhFace.w - 0.1 ) );
+  float fhTear = 0.4 * fhSmooth( vFhFace.xy / 1.1 + 8.9 ) + 0.35 * fhSmooth( vFhFace.xy / 0.45 + 5.3 ) + 0.25 * fhSmooth( vFhFace.xy / 0.15 + 19.1 );
   diffuseColor.a = smoothstep( - 0.08, 0.12, fhTear - 0.6 + 1.1 * fhWhole );
   // Low on its back it is the wake's own foam; its crown and its front are fresh.
   fhThin = 0.8 * ( 1.0 - smoothstep( 0.0, ${f(L.wake)}, vFhLit.y ) ) * mix( 1.0, 0.25, smoothstep( 0.15, 0.7, vFhLit.z ) );
@@ -319,9 +328,11 @@ const HEAD_WHITE = /* glsl */ `
   float fhLight_ = ( 0.62 * max( 0.0, ( fhSun + 0.6 ) / 1.6 ) * fhSeen + 0.38 * ( 0.5 + 0.5 * fhN.y ) ) * fhOpen;
   float fhBright = clamp( 1.25 * fhLight_ - 0.02, 0.0, 1.0 );
   // Bubbles catch the light where any falls: bright specks, never dark ones.
-  outgoingLight = fhWhite * mix( ${v3(L.shade)}, ${v3(L.lit)}, fhBright ) * ( 1.0 + fhGrain.w * ( 0.35 + 0.65 * fhBright ) );
+  outgoingLight = fhWhite * mix( ${v3(L.shade)} * mix( ${f(L.deep)}, 1.0, smoothstep( 0.1, 0.6, fhOpen ) ), ${v3(L.lit)}, fhBright ) * ( 1.0 + fhGrain.w * ( 0.35 + 0.65 * fhBright ) );
   // Where it thins, and in its shade, it takes the colour of the foam it lies among.
+  // (On the water the sky's blue is in that colour too.)
   vec3 fhSea = waterFoamColor / max( waterFoamColor.r, max( waterFoamColor.g, waterFoamColor.b ) );
+  fhSea.b = mix( fhSea.b, 1.0, 0.8 );
   outgoingLight *= mix( vec3( 1.0 ), fhSea, clamp( ${f(L.white)} + ${f(L.tint - L.white)} * ( 1.0 - fhBright ) + fhThin, 0.0, 1.0 ) ) * ( 1.0 - 0.14 * fhThin );
 }
 #include <opaque_fragment>`;
@@ -334,19 +345,19 @@ const HEAD_WHITE = /* glsl */ `
  */
 export const FOAM_SPRAY = {
   /** Sprites a piece, and the shares of them that are mist and torn bits; the rest are drops. */
-  drops: 150,
-  mist: 0.2,
-  bits: 0.3,
+  drops: 260,
+  mist: 0.25,
+  bits: 0.25,
   /** Their size, m: least and most. */
-  size: [0.009, 0.024] as const,
-  bitSize: [0.022, 0.05] as const,
-  mistSize: [0.25, 0.8] as const,
+  size: [0.007, 0.02] as const,
+  bitSize: [0.016, 0.046] as const,
+  mistSize: [0.1, 0.42] as const,
   /** How high over the head they are thrown, m: at a landing as hard as the test piece's, and by the rolling, a metre of head. */
-  burst: 1.15,
-  roll: 0.34,
+  burst: 1.35,
+  roll: 0.42,
   /** The head's height the rolling must have to throw anything, m, and how much of the spray flies a metre over it. */
   from: 0.4,
-  share: 0.8,
+  share: 0.95,
 } as const;
 
 const S = FOAM_SPRAY;
@@ -528,7 +539,7 @@ export class FoamHeadMesh {
         .replace('#include <begin_vertex>', `${sprayVertex}${pocketLook.on ? 'transformed.z += pocketShift( fhXz ).x;' : ''}`)
         // The sprite faces the eye; no smaller than a pixel or so, fainter instead.
         .replace('#include <project_vertex>', `#include <project_vertex>
-float fhLeast = - mvPosition.z * 0.0011;
+float fhLeast = - mvPosition.z * 0.0013;
 if ( fhMist < 0.5 ) vFhDrop.w = min( 1.0, fhSize / fhLeast );
 mvPosition.xy += position.xy * max( fhSize, fhLeast ) * fhLeft;
 gl_Position = projectionMatrix * mvPosition;`);
@@ -545,8 +556,8 @@ if ( vFhDrop.z > 0.5 && vFhDrop.z < 2.5 ) {
   fhAway /= 0.68 + 0.2 * sin( 2.0 * fhTurned ) + 0.12 * sin( 5.0 * fhTurned + 9.0 * vFhDrop.z );
 }
 if ( fhAway > 1.0 ) discard;
-diffuseColor.rgb = vec3( max( waterFoamColor.r, max( waterFoamColor.g, waterFoamColor.b ) ) ) * waterSunRadiance * RECIPROCAL_PI * vec3( 1.12, 1.16, 1.2 ) * mix( vec3( 1.0 ), waterFoamColor / max( waterFoamColor.r, max( waterFoamColor.g, waterFoamColor.b ) ), ${f(L.white)} );
-diffuseColor.a = vFhDrop.z > 2.5 ? 0.2 * ( 1.0 - fhAway * fhAway ) * ( 1.0 - fhAway * fhAway ) * smoothstep( 0.0, 0.4, vFhDrop.w ) : 0.92 * smoothstep( 1.0, 0.65, fhAway ) * vFhDrop.w;`);
+diffuseColor.rgb = vec3( max( waterFoamColor.r, max( waterFoamColor.g, waterFoamColor.b ) ) ) * waterSunRadiance * RECIPROCAL_PI * vec3( 1.12, 1.16, 1.2 ) * vec3( ${f(1 - 0.22 * L.white)}, 1.0, 1.0 );
+diffuseColor.a = vFhDrop.z > 2.5 ? 0.17 * ( 1.0 - fhAway * fhAway ) * ( 1.0 - fhAway * fhAway ) * smoothstep( 0.0, 0.4, vFhDrop.w ) : 0.92 * smoothstep( 1.0, 0.65, fhAway ) * vFhDrop.w;`);
     };
     keepCompiledUniforms(material);
     material.customProgramCacheKey = () => `breakline-foam-spray${pocketProgramKey()}`;
