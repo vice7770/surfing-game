@@ -1,0 +1,5 @@
+prone, window   rows   289  K - T flowY p50 -0.775 (p10 -1.032, p90 -0.595);  estimate ub.grad(eta) p50 -0.786
+push            rows   129  K - T flowY p50 -0.817 (p10 -0.952, p90 -0.712);  estimate ub.grad(eta) p50 -0.829
+landing         rows    87  K - T flowY p50 -0.704 (p10 -0.801, p90 -0.645);  estimate ub.grad(eta) p50 -0.740
+standing        rows     3  K - T flowY p50 -0.693 (p10 -0.704, p90 -0.693);  estimate ub.grad(eta) p50 -0.723
+fallen          rows     1  K - T flowY p50 -0.676 (p10 -0.676, p90 -0.676);  estimate ub.grad(eta) p50 -0.689

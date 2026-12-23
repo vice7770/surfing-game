@@ -1,0 +1,3222 @@
+{
+ "about": "Timing measured picture by picture in twelve windows of the clips. The text is TIMING.md. Seconds; clips at the speed they play unless said. null: not known.",
+ "written": "2026-12-23",
+ "agreement": {
+  "35": {
+   "howRead": "each reader's own call, middle between the last picture before and the first after",
+   "rows": [
+    {
+     "part": "trunk folds",
+     "start": {
+      "one": 70.11,
+      "two": 70.0,
+      "difference": -0.11
+     },
+     "end": {
+      "one": 70.66,
+      "two": 70.667,
+      "difference": 0.007
+     }
+    },
+    {
+     "part": "hips sink",
+     "start": {
+      "one": 70.11,
+      "two": 70.0,
+      "difference": -0.11
+     },
+     "end": {
+      "one": 70.325,
+      "two": 70.333,
+      "difference": 0.008
+     }
+    },
+    {
+     "part": "head turns",
+     "start": {
+      "one": 70.125,
+      "two": 70.133,
+      "difference": 0.008
+     },
+     "end": {
+      "one": 70.225,
+      "two": 70.233,
+      "difference": 0.008
+     }
+    },
+    {
+     "part": "rear arm to the water",
+     "start": {
+      "one": 70.36,
+      "two": 70.267,
+      "difference": -0.093
+     },
+     "end": {
+      "one": 70.695,
+      "two": 70.667,
+      "difference": -0.028
+     }
+    },
+    {
+     "part": "board comes round",
+     "start": {
+      "one": 70.395,
+      "two": 70.333,
+      "difference": -0.062
+     },
+     "end": {
+      "one": 70.845,
+      "two": 71.0,
+      "difference": 0.155
+     }
+    },
+    {
+     "part": "trunk rises",
+     "start": {
+      "one": 70.745,
+      "two": 70.667,
+      "difference": -0.078
+     },
+     "end": {
+      "one": 71.26,
+      "two": 71.267,
+      "difference": 0.007
+     }
+    },
+    {
+     "part": "head rises",
+     "start": {
+      "one": 70.76,
+      "two": 70.667,
+      "difference": -0.093
+     },
+     "end": {
+      "one": 70.895,
+      "two": 70.867,
+      "difference": -0.028
+     }
+    },
+    {
+     "part": "hips rise",
+     "start": {
+      "one": 70.76,
+      "two": 70.733,
+      "difference": -0.027
+     },
+     "end": {
+      "one": 70.96,
+      "two": 70.933,
+      "difference": -0.027
+     }
+    },
+    {
+     "part": "rear knee opens",
+     "start": {
+      "one": 70.71,
+      "two": 70.733,
+      "difference": 0.023
+     },
+     "end": {
+      "one": 70.895,
+      "two": 70.867,
+      "difference": -0.028
+     }
+    },
+    {
+     "part": "rear arm stretches out",
+     "start": {
+      "one": 70.945,
+      "two": 71.0,
+      "difference": 0.055
+     },
+     "end": {
+      "one": 71.075,
+      "two": 71.067,
+      "difference": -0.008
+     }
+    },
+    {
+     "part": "hips sink again",
+     "start": {
+      "one": 71.045,
+      "two": 71.067,
+      "difference": 0.022
+     },
+     "end": {
+      "one": 71.24,
+      "two": 71.267,
+      "difference": 0.027
+     }
+    },
+    {
+     "part": "board swings back",
+     "start": {
+      "one": 71.195,
+      "two": 71.2,
+      "difference": 0.005
+     },
+     "end": null
+    }
+   ],
+   "medianDifference": {
+    "start": 0.059,
+    "end": 0.027
+   },
+   "largestDifference": {
+    "start": 0.11,
+    "end": 0.155
+   }
+  },
+  "42": {
+   "howRead": "each reader's own call, middle between the last picture before and the first after",
+   "rows": [
+    {
+     "part": "front hand up",
+     "start": {
+      "one": 13.385,
+      "two": 13.383,
+      "difference": -0.002
+     },
+     "end": {
+      "one": 13.585,
+      "two": 13.617,
+      "difference": 0.032
+     }
+    },
+    {
+     "part": "trunk up",
+     "start": {
+      "one": 13.415,
+      "two": 13.417,
+      "difference": 0.002
+     },
+     "end": {
+      "one": 13.575,
+      "two": 13.617,
+      "difference": 0.042
+     }
+    },
+    {
+     "part": "head up",
+     "start": {
+      "one": 13.4,
+      "two": 13.417,
+      "difference": 0.017
+     },
+     "end": {
+      "one": 13.865,
+      "two": 13.85,
+      "difference": -0.015
+     }
+    },
+    {
+     "part": "hips up",
+     "start": {
+      "one": 13.475,
+      "two": 13.55,
+      "difference": 0.075
+     },
+     "end": {
+      "one": 13.865,
+      "two": 13.883,
+      "difference": 0.018
+     }
+    },
+    {
+     "part": "front hand down",
+     "start": {
+      "one": 13.9,
+      "two": 13.883,
+      "difference": -0.017
+     },
+     "end": {
+      "one": 14.285,
+      "two": 14.283,
+      "difference": -0.002
+     }
+    },
+    {
+     "part": "hips down",
+     "start": {
+      "one": 13.9,
+      "two": 13.917,
+      "difference": 0.017
+     },
+     "end": {
+      "one": 14.45,
+      "two": 14.45,
+      "difference": 0.0
+     }
+    },
+    {
+     "part": "head down",
+     "start": {
+      "one": 13.95,
+      "two": 13.883,
+      "difference": -0.067
+     },
+     "end": {
+      "one": 14.45,
+      "two": 14.45,
+      "difference": 0.0
+     }
+    },
+    {
+     "part": "trunk folds",
+     "start": {
+      "one": 14.0,
+      "two": 14.05,
+      "difference": 0.05
+     },
+     "end": {
+      "one": 14.385,
+      "two": 14.383,
+      "difference": -0.002
+     }
+    },
+    {
+     "part": "board rolls on its edge",
+     "start": {
+      "one": 14.2,
+      "two": 14.25,
+      "difference": 0.05
+     },
+     "end": null
+    },
+    {
+     "part": "rear arm out behind",
+     "start": {
+      "one": 14.5,
+      "two": 14.55,
+      "difference": 0.05
+     },
+     "end": null
+    }
+   ],
+   "medianDifference": {
+    "start": 0.034,
+    "end": 0.009
+   },
+   "largestDifference": {
+    "start": 0.075,
+    "end": 0.042
+   }
+  },
+  "43": {
+   "howRead": "each reader's own call, middle between the last picture before and the first after",
+   "rows": [
+    {
+     "part": "hips down 1",
+     "start": {
+      "one": 3.605,
+      "two": 3.617,
+      "difference": 0.012
+     },
+     "end": {
+      "one": 4.02,
+      "two": 4.083,
+      "difference": 0.063
+     }
+    },
+    {
+     "part": "front hand down 1",
+     "start": {
+      "one": 3.605,
+      "two": 3.583,
+      "difference": -0.022
+     },
+     "end": {
+      "one": 4.105,
+      "two": 4.05,
+      "difference": -0.055
+     }
+    },
+    {
+     "part": "head down 1",
+     "start": {
+      "one": 3.605,
+      "two": 3.683,
+      "difference": 0.078
+     },
+     "end": {
+      "one": 4.305,
+      "two": 4.05,
+      "difference": -0.255
+     }
+    },
+    {
+     "part": "trunk folds 1",
+     "start": {
+      "one": 3.72,
+      "two": 3.55,
+      "difference": -0.17
+     },
+     "end": {
+      "one": 4.355,
+      "two": 4.317,
+      "difference": -0.038
+     }
+    },
+    {
+     "part": "front hand up",
+     "start": {
+      "one": 4.335,
+      "two": 4.283,
+      "difference": -0.052
+     },
+     "end": {
+      "one": 4.605,
+      "two": 4.567,
+      "difference": -0.038
+     }
+    },
+    {
+     "part": "hips up",
+     "start": {
+      "one": 4.37,
+      "two": 4.35,
+      "difference": -0.02
+     },
+     "end": {
+      "one": 4.57,
+      "two": 4.417,
+      "difference": -0.153
+     }
+    },
+    {
+     "part": "head up",
+     "start": {
+      "one": 4.335,
+      "two": 4.35,
+      "difference": 0.015
+     },
+     "end": {
+      "one": 4.605,
+      "two": 4.483,
+      "difference": -0.122
+     }
+    },
+    {
+     "part": "trunk opens",
+     "start": {
+      "one": 4.37,
+      "two": 4.35,
+      "difference": -0.02
+     },
+     "end": {
+      "one": 4.57,
+      "two": 4.65,
+      "difference": 0.08
+     }
+    },
+    {
+     "part": "hips down 2",
+     "start": {
+      "one": 4.77,
+      "two": 4.783,
+      "difference": 0.013
+     },
+     "end": {
+      "one": 5.185,
+      "two": 5.15,
+      "difference": -0.035
+     }
+    },
+    {
+     "part": "front hand down 2",
+     "start": {
+      "one": 4.77,
+      "two": 4.583,
+      "difference": -0.187
+     },
+     "end": {
+      "one": 5.255,
+      "two": 5.083,
+      "difference": -0.172
+     }
+    },
+    {
+     "part": "head down 2",
+     "start": {
+      "one": 4.77,
+      "two": 4.817,
+      "difference": 0.047
+     },
+     "end": {
+      "one": 5.27,
+      "two": 5.117,
+      "difference": -0.153
+     }
+    },
+    {
+     "part": "trunk folds 2",
+     "start": {
+      "one": 4.77,
+      "two": 4.983,
+      "difference": 0.213
+     },
+     "end": {
+      "one": 5.24,
+      "two": 5.183,
+      "difference": -0.057
+     }
+    },
+    {
+     "part": "rear arm out behind",
+     "start": {
+      "one": 5.17,
+      "two": 5.183,
+      "difference": 0.013
+     },
+     "end": {
+      "one": 5.405,
+      "two": 5.283,
+      "difference": -0.122
+     }
+    }
+   ],
+   "medianDifference": {
+    "start": 0.022,
+    "end": 0.08
+   },
+   "largestDifference": {
+    "start": 0.213,
+    "end": 0.255
+   }
+  },
+  "9": {
+   "howRead": "10 % and 90 % of the move on each reader's curve",
+   "rows": [
+    {
+     "part": "hips sink",
+     "start": {
+      "one": 14.458,
+      "two": 14.564,
+      "difference": 0.106
+     },
+     "end": {
+      "one": 14.742,
+      "two": 14.759,
+      "difference": 0.017
+     }
+    },
+    {
+     "part": "front hand drops",
+     "start": {
+      "one": 14.441,
+      "two": 14.542,
+      "difference": 0.102
+     },
+     "end": {
+      "one": 14.705,
+      "two": 14.755,
+      "difference": 0.05
+     }
+    },
+    {
+     "part": "rear hand rises",
+     "start": {
+      "one": 14.513,
+      "two": 14.508,
+      "difference": -0.005
+     },
+     "end": {
+      "one": 14.893,
+      "two": 14.871,
+      "difference": -0.022
+     }
+    },
+    {
+     "part": "hips rise",
+     "start": {
+      "one": 14.895,
+      "two": 14.895,
+      "difference": -0.0
+     },
+     "end": {
+      "one": 15.224,
+      "two": 15.277,
+      "difference": 0.053
+     }
+    },
+    {
+     "part": "head rises",
+     "start": {
+      "one": 14.887,
+      "two": 14.879,
+      "difference": -0.007
+     },
+     "end": {
+      "one": 15.204,
+      "two": 15.29,
+      "difference": 0.086
+     }
+    },
+    {
+     "part": "front hand rises",
+     "start": {
+      "one": 14.836,
+      "two": 14.877,
+      "difference": 0.041
+     },
+     "end": {
+      "one": 15.229,
+      "two": 15.35,
+      "difference": 0.122
+     }
+    }
+   ],
+   "medianDifference": {
+    "start": 0.024,
+    "end": 0.052
+   },
+   "largestDifference": {
+    "start": 0.106,
+    "end": 0.122
+   }
+  }
+ },
+ "movements": [
+  {
+   "id": "turn-start",
+   "name": "Start of a turn (bottom turn)",
+   "zero": "trunk or hips start down",
+   "clips": "35 and 42, two readers each",
+   "note": "Coming out, nothing was seen to go past its place in the clips. The river sensors do see it in the chest.",
+   "parts": [
+    {
+     "part": "Hips sink",
+     "start": [0, 0],
+     "lasts": [0.22, 0.55],
+     "howFar": "small in clip 35; half their height in clip 42",
+     "goesPastAndComesBack": null,
+     "sure": "high",
+     "source": "35, 42"
+    },
+    {
+     "part": "Hands start down",
+     "start": [-0.03, 0.27],
+     "lasts": [0.33, 0.4],
+     "howFar": "to the water or the board",
+     "goesPastAndComesBack": null,
+     "sure": "high",
+     "source": "42 with the hips; 35 late (rear hand)"
+    },
+    {
+     "part": "Head turns",
+     "start": [0.02, 0.13],
+     "lasts": [0.1, 0.1],
+     "howFar": "not measurable",
+     "goesPastAndComesBack": null,
+     "sure": "high",
+     "source": "35"
+    },
+    {
+     "part": "Trunk folds",
+     "start": [0, 0.13],
+     "lasts": [0.33, 0.67],
+     "howFar": "to 65 or 75 degrees (35), 90 (42)",
+     "goesPastAndComesBack": null,
+     "sure": "high",
+     "source": "35 at 0; 42 at 0.10 to 0.13"
+    },
+    {
+     "part": "Board comes round or tips",
+     "start": [0.29, 0.33],
+     "lasts": [0.45, 0.67],
+     "howFar": "about 90 degrees in the picture (35)",
+     "goesPastAndComesBack": null,
+     "sure": "high",
+     "source": "35, 42"
+    },
+    {
+     "part": "Trunk, hips, rear knee, rear arm open",
+     "start": [0.6, 0.73],
+     "lasts": [0.16, 0.6],
+     "howFar": "rear knee opens 20 to 40 degrees, trunk to 40, waits, then upright",
+     "goesPastAndComesBack": null,
+     "sure": "high",
+     "source": "35"
+    },
+    {
+     "part": "Rear arm stretched out",
+     "start": [0.84, 1.0],
+     "lasts": [0.07, 0.13],
+     "howFar": "to shoulder height; last to end",
+     "goesPastAndComesBack": null,
+     "sure": "high",
+     "source": "35"
+    }
+   ]
+  },
+  {
+   "id": "down",
+   "name": "Down (hips, 43 twice and 42 once)",
+   "zero": "hips start down",
+   "clips": "43 and 42, two readers each",
+   "note": "No part goes past its goal by more than the reading error.",
+   "parts": [
+    {
+     "part": "Hips, knees",
+     "start": [0, 0],
+     "lasts": [0.37, 0.55],
+     "howFar": "37 to 39 % of body height (43, second)",
+     "goesPastAndComesBack": null,
+     "sure": "high",
+     "source": "43, 42"
+    },
+    {
+     "part": "Front hand",
+     "start": [-0.2, 0],
+     "lasts": [0.37, 0.5],
+     "howFar": "all the way to the board",
+     "goesPastAndComesBack": null,
+     "sure": "high",
+     "source": "43, 42; one reading of six has it 0.20 s early"
+    },
+    {
+     "part": "Head",
+     "start": [-0.03, 0.07],
+     "lasts": [0.3, 0.7],
+     "howFar": "as far as the hips (43)",
+     "goesPastAndComesBack": null,
+     "sure": "medium",
+     "source": "43, 42"
+    },
+    {
+     "part": "Trunk",
+     "start": [-0.07, 0.2],
+     "lasts": [0.2, 0.77],
+     "howFar": "70 degrees (43, first), 27 (43, second), 50 (42)",
+     "goesPastAndComesBack": null,
+     "sure": "high for size and end, low for start",
+     "source": "43, 42; it ends -0.07 to 0.34 s after the hips"
+    },
+    {
+     "part": "Rear arm swings out behind",
+     "start": [0.4, 0.63],
+     "lasts": [0.1, 0.24],
+     "howFar": "above waist height",
+     "goesPastAndComesBack": null,
+     "sure": "high",
+     "source": "43 at 0.40 in both; 42 at 0.60 and 0.63"
+    }
+   ]
+  },
+  {
+   "id": "up",
+   "name": "Up (43)",
+   "zero": "hips start up fast",
+   "clips": "43, two readers; 9 for the hips and head",
+   "note": "The top is held for 0.2 s at most. No bounce.",
+   "parts": [
+    {
+     "part": "Front hand",
+     "start": [-0.07, -0.03],
+     "lasts": [0.27, 0.28],
+     "howFar": "33 % of body height",
+     "goesPastAndComesBack": null,
+     "sure": "high",
+     "source": "43"
+    },
+    {
+     "part": "Head",
+     "start": [-0.03, 0],
+     "lasts": [0.13, 0.27],
+     "howFar": "with the hips",
+     "goesPastAndComesBack": null,
+     "sure": "high",
+     "source": "43, 9"
+    },
+    {
+     "part": "Hips",
+     "start": [0, 0],
+     "lasts": [0.07, 0.2],
+     "howFar": "23 to 25 %; about 0.35 to 0.4 s in clip 9",
+     "goesPastAndComesBack": null,
+     "sure": "medium",
+     "source": "43, 9"
+    },
+    {
+     "part": "Trunk",
+     "start": [0, 0],
+     "lasts": [0.2, 0.3],
+     "howFar": "opens 37 to 42 degrees; half way 0.07 to 0.17 s after the hips",
+     "goesPastAndComesBack": null,
+     "sure": "high",
+     "source": "43; in 42 it leads the hips by 0.06 to 0.13 s"
+    }
+   ]
+  },
+  {
+   "id": "top-turn",
+   "name": "Top turn (39)",
+   "zero": "trunk starts to fold",
+   "clips": "39, one reader",
+   "note": "Between the last two rows both arms rise above the shoulders, at 0.90 to 1.10. The front hand stays at the water until 1.95 and the body rises at 1.90, in 0.25 s.",
+   "parts": [
+    {
+     "part": "Trunk, hips, front knee",
+     "start": [0, 0],
+     "lasts": [0.2, 0.25],
+     "howFar": "deep; no safe angle",
+     "goesPastAndComesBack": null,
+     "sure": "medium",
+     "source": "39"
+    },
+    {
+     "part": "Shoulders turn, then head",
+     "start": [0.1, 0.15],
+     "lasts": [0.1, 0.15],
+     "howFar": "side-on",
+     "goesPastAndComesBack": null,
+     "sure": "medium",
+     "source": "39"
+    },
+    {
+     "part": "Rear arm thrown up",
+     "start": [0.18, 0.18],
+     "lasts": [0.08, 0.08],
+     "howFar": "above the shoulder line, stays up 0.25 s",
+     "goesPastAndComesBack": null,
+     "sure": "high",
+     "source": "39"
+    },
+    {
+     "part": "Board starts up",
+     "start": [0.28, 0.28],
+     "lasts": [0.48, 0.48],
+     "howFar": "on end at 0.75 to 0.90",
+     "goesPastAndComesBack": null,
+     "sure": "medium",
+     "source": "39"
+    },
+    {
+     "part": "Trunk rises",
+     "start": [0.45, 0.45],
+     "lasts": [0.3, 0.3],
+     "howFar": "to about 30 degrees",
+     "goesPastAndComesBack": null,
+     "sure": "low",
+     "source": "39"
+    },
+    {
+     "part": "Drop into the crouch, front hand to the water",
+     "start": [1.15, 1.25],
+     "lasts": [0.2, 0.3],
+     "howFar": "the deepest crouch",
+     "goesPastAndComesBack": null,
+     "sure": "high",
+     "source": "39"
+    }
+   ]
+  },
+  {
+   "id": "snap",
+   "name": "Snap (41; clip speed not known)",
+   "zero": "front knee starts to bend",
+   "clips": "41, one reader",
+   "note": "Clip 49, real seconds from its measured slowing: board 0.07 to 0.09 s after head, trunk and hips; it swings steeply from 0.24 to 0.29; the rear arm lifts at 0.31 to 0.38.",
+   "parts": [
+    {
+     "part": "Front knee, hips, rear arm down",
+     "start": [0, 0.12],
+     "lasts": [0.12, 0.29],
+     "howFar": "front knee to 85 degrees in the picture",
+     "goesPastAndComesBack": null,
+     "sure": "medium",
+     "source": "41"
+    },
+    {
+     "part": "Head and front arm",
+     "start": [0.58, 0.58],
+     "lasts": [0.17, 0.5],
+     "howFar": "half round",
+     "goesPastAndComesBack": null,
+     "sure": "high",
+     "source": "41"
+    },
+    {
+     "part": "Shoulders",
+     "start": [0.62, 0.62],
+     "lasts": [0.5, 0.5],
+     "howFar": "back to chest",
+     "goesPastAndComesBack": null,
+     "sure": "high",
+     "source": "41"
+    },
+    {
+     "part": "Trunk tips out",
+     "start": [0.67, 0.67],
+     "lasts": [0.38, 0.38],
+     "howFar": "27 degrees, then upright again",
+     "goesPastAndComesBack": null,
+     "sure": "high",
+     "source": "41"
+    },
+    {
+     "part": "Board",
+     "start": [0.71, 0.71],
+     "lasts": [0.67, 0.67],
+     "howFar": "half round",
+     "goesPastAndComesBack": null,
+     "sure": "medium",
+     "source": "41"
+    },
+    {
+     "part": "Rear arm opens",
+     "start": [1.08, 1.08],
+     "lasts": [0.12, 0.12],
+     "howFar": "full width; last",
+     "goesPastAndComesBack": null,
+     "sure": "high",
+     "source": "41"
+    }
+   ]
+  },
+  {
+   "id": "stand-up",
+   "name": "Standing up (35)",
+   "zero": "chest pressing up, 68.0",
+   "clips": "35 and the mat in 45, one reader",
+   "note": "On the mat: chest starts, foot lands 1.05 s later, arms take 0.93 s to straighten.",
+   "parts": [
+    {
+     "part": "Legs come under",
+     "start": [0.15, 0.15],
+     "lasts": [0.24, 0.24],
+     "howFar": "one knee first",
+     "goesPastAndComesBack": null,
+     "sure": "medium",
+     "source": "35"
+    },
+    {
+     "part": "Trunk rises from level",
+     "start": [0.28, 0.28],
+     "lasts": [null, null],
+     "howFar": "90 to 55 degrees by 0.59, not finished",
+     "goesPastAndComesBack": null,
+     "sure": "medium",
+     "source": "35"
+    },
+    {
+     "part": "Front foot seen flat",
+     "start": [0.54, 0.54],
+     "lasts": [null, null],
+     "howFar": "landing hidden",
+     "goesPastAndComesBack": null,
+     "sure": "low",
+     "source": "35"
+    },
+    {
+     "part": "Front hand off, then rear hand",
+     "start": [0.5, 0.63],
+     "lasts": [null, null],
+     "howFar": "",
+     "goesPastAndComesBack": null,
+     "sure": "medium",
+     "source": "35"
+    },
+    {
+     "part": "Rear foot seen flat",
+     "start": [0.93, 0.98],
+     "lasts": [null, null],
+     "howFar": "landing hidden",
+     "goesPastAndComesBack": null,
+     "sure": "low",
+     "source": "35"
+    },
+    {
+     "part": "Hips",
+     "start": [null, null],
+     "lasts": [null, null],
+     "howFar": "the same height for 0.5 s after the hands leave",
+     "goesPastAndComesBack": null,
+     "sure": "medium",
+     "source": "35"
+    }
+   ]
+  },
+  {
+   "id": "balance",
+   "name": "Saving the balance (38)",
+   "zero": "head turns",
+   "clips": "38, one reader",
+   "note": "This may be a chosen turn: the board swings half round from 0.5 s on. The clear save is clip 40: trunk 60 to 25 degrees in 0.35 to 0.4 s, knees still bent (first read).",
+   "parts": [
+    {
+     "part": "Head, trunk",
+     "start": [0, 0],
+     "lasts": [0.17, 0.92],
+     "howFar": "trunk from 38 degrees one way to 45 or 50 the other",
+     "goesPastAndComesBack": null,
+     "sure": "medium",
+     "source": "38"
+    },
+    {
+     "part": "Hips drop",
+     "start": [0.03, 0.03],
+     "lasts": [0.3, 0.3],
+     "howFar": "to the water",
+     "goesPastAndComesBack": null,
+     "sure": "medium",
+     "source": "38"
+    },
+    {
+     "part": "Shoulders, front arm, front leg",
+     "start": [0.07, 0.1],
+     "lasts": [0.13, 0.24],
+     "howFar": "arm to the water, leg long",
+     "goesPastAndComesBack": null,
+     "sure": "high",
+     "source": "38"
+    },
+    {
+     "part": "Rear arm",
+     "start": [0.13, 0.13],
+     "lasts": [0.3, 0.3],
+     "howFar": "above the head",
+     "goesPastAndComesBack": null,
+     "sure": "high",
+     "source": "38"
+    },
+    {
+     "part": "Hips and trunk come back",
+     "start": [0.87, 0.93],
+     "lasts": [null, null],
+     "howFar": "trunk gives back 12 degrees by the end of the read",
+     "goesPastAndComesBack": null,
+     "sure": "low",
+     "source": "38"
+    }
+   ]
+  },
+  {
+   "id": "still",
+   "name": "Holding still (7)",
+   "zero": "10.02",
+   "clips": "7, one reader",
+   "note": "No part turns back by more than 8 px, 1.3 % of body height. Smaller movements may have been missed.",
+   "parts": [
+    {
+     "part": "Hands, shoulders",
+     "start": [0.08, 0.13],
+     "lasts": [1.4, 1.5],
+     "howFar": "rear hand 38 %, front hand 24 % of body height",
+     "goesPastAndComesBack": null,
+     "sure": "high",
+     "source": "7"
+    },
+    {
+     "part": "Head",
+     "start": [0.17, 0.17],
+     "lasts": [1.3, 1.4],
+     "howFar": "12 %",
+     "goesPastAndComesBack": null,
+     "sure": "medium",
+     "source": "7"
+    },
+    {
+     "part": "Hips, knees",
+     "start": [0.21, 0.25],
+     "lasts": [0.8, 1.0],
+     "howFar": "hips 8 %",
+     "goesPastAndComesBack": null,
+     "sure": "medium",
+     "source": "7"
+    }
+   ]
+  }
+ ],
+ "springs": {
+  "input": "height of the hips",
+  "model": "y'' = rate^2*(gain*hips + offset - y) - 2*damping*rate*y'",
+  "searched": {
+   "rate": [2, 60],
+   "damping": [0.15, 3]
+  },
+  "fits": [
+   {
+    "clip": 43,
+    "reader": "one",
+    "output": "trunk angle, deg",
+    "spread": 21.1,
+    "rate": 5.06,
+    "rateRange": [4.33, 6.38],
+    "damping": 0.6,
+    "dampingRange": [0.5, 1.0],
+    "gain": -0.137,
+    "errorLeft": 6.0,
+    "errorOfSpringWithNoHips": 7.3,
+    "errorOfFixedLinkToHips": 19.8,
+    "forecast": {
+     "fittedOn": "first half, to 4.37 s",
+     "errorOnSecondHalf": 33.9,
+     "spreadOfSecondHalf": 8.7
+    }
+   },
+   {
+    "clip": 43,
+    "reader": "one",
+    "output": "head height over the hips, px",
+    "spread": 36.3,
+    "rate": 4.68,
+    "rateRange": [4.33, 5.06],
+    "damping": 0.15,
+    "dampingRange": [0.15, 0.2],
+    "gain": 0.174,
+    "errorLeft": 13.4,
+    "errorOfSpringWithNoHips": 14.6,
+    "errorOfFixedLinkToHips": 34.9,
+    "forecast": {
+     "fittedOn": "first half, to 4.37 s",
+     "errorOnSecondHalf": 48.1,
+     "spreadOfSecondHalf": 32.0
+    }
+   },
+   {
+    "clip": 43,
+    "reader": "one",
+    "output": "front hand height over the deck, px",
+    "spread": 96.2,
+    "rate": 10.14,
+    "rateRange": [6.38, 14.92],
+    "damping": 0.5,
+    "dampingRange": [0.15, 1.0],
+    "gain": 0.956,
+    "errorLeft": 34.4,
+    "errorOfSpringWithNoHips": 41.8,
+    "errorOfFixedLinkToHips": 54.6,
+    "forecast": {
+     "fittedOn": "first half, to 4.37 s",
+     "errorOnSecondHalf": 145.1,
+     "spreadOfSecondHalf": 84.3
+    }
+   },
+   {
+    "clip": 43,
+    "reader": "two",
+    "output": "trunk angle, deg",
+    "spread": 18.1,
+    "rate": 6.38,
+    "rateRange": [5.46, 11.83],
+    "damping": 0.5,
+    "dampingRange": [0.3, 1.25],
+    "gain": -0.153,
+    "errorLeft": 6.3,
+    "errorOfSpringWithNoHips": 8.1,
+    "errorOfFixedLinkToHips": 13.5,
+    "forecast": {
+     "fittedOn": "first half, to 4.37 s",
+     "errorOnSecondHalf": 60.7,
+     "spreadOfSecondHalf": 10.2
+    }
+   },
+   {
+    "clip": 43,
+    "reader": "two",
+    "output": "head height over the hips, px",
+    "spread": 15.8,
+    "rate": 8.69,
+    "rateRange": [2.0, 60.0],
+    "damping": 0.3,
+    "dampingRange": [0.15, 3.0],
+    "gain": -0.095,
+    "errorLeft": 11.7,
+    "errorOfSpringWithNoHips": 12.3,
+    "errorOfFixedLinkToHips": 14.4,
+    "forecast": {
+     "fittedOn": "first half, to 4.37 s",
+     "errorOnSecondHalf": 26.1,
+     "spreadOfSecondHalf": 14.4
+    }
+   },
+   {
+    "clip": 43,
+    "reader": "two",
+    "output": "front hand height over the deck, px",
+    "spread": 93.4,
+    "rate": 60.0,
+    "rateRange": [11.83, 60.0],
+    "damping": 0.15,
+    "dampingRange": [0.15, 0.6],
+    "gain": 1.085,
+    "errorLeft": 29.6,
+    "errorOfSpringWithNoHips": 52.9,
+    "errorOfFixedLinkToHips": 27.9,
+    "forecast": {
+     "fittedOn": "first half, to 4.37 s",
+     "errorOnSecondHalf": 43.2,
+     "spreadOfSecondHalf": 100.0
+    }
+   },
+   {
+    "clip": 42,
+    "reader": "one",
+    "output": "trunk angle, deg",
+    "spread": 17.5,
+    "rate": 12.79,
+    "rateRange": [9.39, 60.0],
+    "damping": 0.15,
+    "dampingRange": [0.15, 3.0],
+    "gain": -0.525,
+    "errorLeft": 3.4,
+    "errorOfSpringWithNoHips": 5.5,
+    "errorOfFixedLinkToHips": 4.2
+   },
+   {
+    "clip": 42,
+    "reader": "one",
+    "output": "head height over the hips, px",
+    "spread": 52.5,
+    "rate": 11.83,
+    "rateRange": [10.14, 60.0],
+    "damping": 0.15,
+    "dampingRange": [0.15, 2.0],
+    "gain": 1.547,
+    "errorLeft": 6.1,
+    "errorOfSpringWithNoHips": 14.2,
+    "errorOfFixedLinkToHips": 15.3
+   },
+   {
+    "clip": 42,
+    "reader": "one",
+    "output": "front hand height over the deck, px",
+    "spread": 78.5,
+    "rate": 2.52,
+    "rateRange": [2.0, 55.54],
+    "damping": 0.15,
+    "dampingRange": [0.15, 1.0],
+    "gain": -5.051,
+    "errorLeft": 15.1,
+    "errorOfSpringWithNoHips": 16.6,
+    "errorOfFixedLinkToHips": 31.2
+   },
+   {
+    "clip": 42,
+    "reader": "one",
+    "output": "rear hand height over the deck, px",
+    "spread": 35.9,
+    "rate": 51.41,
+    "rateRange": [2.0, 60.0],
+    "damping": 0.5,
+    "dampingRange": [0.15, 0.6],
+    "gain": 1.635,
+    "errorLeft": 7.5,
+    "errorOfSpringWithNoHips": 9.3,
+    "errorOfFixedLinkToHips": 27.0
+   },
+   {
+    "clip": 42,
+    "reader": "two",
+    "output": "trunk angle, deg",
+    "spread": 15.1,
+    "rate": 6.89,
+    "rateRange": [2.0, 55.54],
+    "damping": 0.15,
+    "dampingRange": [0.15, 3.0],
+    "gain": -0.557,
+    "errorLeft": 4.4,
+    "errorOfSpringWithNoHips": 6.5,
+    "errorOfFixedLinkToHips": 10.1
+   },
+   {
+    "clip": 42,
+    "reader": "two",
+    "output": "head height over the hips, px",
+    "spread": 40.5,
+    "rate": 7.44,
+    "rateRange": [5.46, 10.95],
+    "damping": 0.2,
+    "dampingRange": [0.15, 0.6],
+    "gain": 1.807,
+    "errorLeft": 6.7,
+    "errorOfSpringWithNoHips": 13.8,
+    "errorOfFixedLinkToHips": 25.1
+   },
+   {
+    "clip": 42,
+    "reader": "two",
+    "output": "front hand height over the deck, px",
+    "spread": 69.3,
+    "rate": 2.0,
+    "rateRange": [2.0, 5.06],
+    "damping": 0.15,
+    "dampingRange": [0.15, 0.7],
+    "gain": -11.466,
+    "errorLeft": 12.1,
+    "errorOfSpringWithNoHips": 13.2,
+    "errorOfFixedLinkToHips": 29.3
+   },
+   {
+    "clip": 42,
+    "reader": "two",
+    "output": "rear hand height over the deck, px",
+    "spread": 38.6,
+    "rate": 8.69,
+    "rateRange": [2.0, 13.81],
+    "damping": 0.15,
+    "dampingRange": [0.15, 0.6],
+    "gain": 1.693,
+    "errorLeft": 9.0,
+    "errorOfSpringWithNoHips": 9.7,
+    "errorOfFixedLinkToHips": 25.8
+   },
+   {
+    "clip": 9,
+    "reader": "one",
+    "output": "trunk angle, deg",
+    "spread": 7.7,
+    "rate": 5.9,
+    "rateRange": [5.06, 6.38],
+    "damping": 0.15,
+    "dampingRange": [0.15, 0.2],
+    "gain": -0.211,
+    "errorLeft": 2.1,
+    "errorOfSpringWithNoHips": 2.6,
+    "errorOfFixedLinkToHips": 6.9
+   },
+   {
+    "clip": 9,
+    "reader": "one",
+    "output": "head height over the hips, px",
+    "spread": 4.3,
+    "rate": 5.46,
+    "rateRange": [2.0, 13.81],
+    "damping": 0.8,
+    "dampingRange": [0.15, 3.0],
+    "gain": -0.548,
+    "errorLeft": 2.4,
+    "errorOfSpringWithNoHips": 3.4,
+    "errorOfFixedLinkToHips": 4.3
+   },
+   {
+    "clip": 9,
+    "reader": "one",
+    "output": "front hand height over the deck, px",
+    "spread": 19.3,
+    "rate": 2.0,
+    "rateRange": [2.0, 60.0],
+    "damping": 0.15,
+    "dampingRange": [0.15, 0.7],
+    "gain": -8.982,
+    "errorLeft": 10.3,
+    "errorOfSpringWithNoHips": 12.1,
+    "errorOfFixedLinkToHips": 11.6
+   },
+   {
+    "clip": 9,
+    "reader": "one",
+    "output": "rear hand height over the deck, px",
+    "spread": 21.3,
+    "rate": 4.33,
+    "rateRange": [2.72, 5.46],
+    "damping": 0.2,
+    "dampingRange": [0.15, 0.4],
+    "gain": 0.019,
+    "errorLeft": 5.0,
+    "errorOfSpringWithNoHips": 5.0,
+    "errorOfFixedLinkToHips": 20.5
+   },
+   {
+    "clip": 9,
+    "reader": "two",
+    "output": "trunk angle, deg",
+    "spread": 8.3,
+    "rate": 5.9,
+    "rateRange": [5.06, 6.89],
+    "damping": 0.15,
+    "dampingRange": [0.15, 0.3],
+    "gain": -0.393,
+    "errorLeft": 4.0,
+    "errorOfSpringWithNoHips": 5.2,
+    "errorOfFixedLinkToHips": 7.2
+   },
+   {
+    "clip": 9,
+    "reader": "two",
+    "output": "head height over the hips, px",
+    "spread": 4.2,
+    "rate": 17.42,
+    "rateRange": [2.0, 60.0],
+    "damping": 0.15,
+    "dampingRange": [0.15, 3.0],
+    "gain": 0.143,
+    "errorLeft": 3.3,
+    "errorOfSpringWithNoHips": 3.8,
+    "errorOfFixedLinkToHips": 3.6
+   },
+   {
+    "clip": 9,
+    "reader": "two",
+    "output": "front hand height over the deck, px",
+    "spread": 22.6,
+    "rate": 60.0,
+    "rateRange": [8.04, 60.0],
+    "damping": 0.5,
+    "dampingRange": [0.15, 3.0],
+    "gain": 1.263,
+    "errorLeft": 13.3,
+    "errorOfSpringWithNoHips": 19.0,
+    "errorOfFixedLinkToHips": 13.4
+   },
+   {
+    "clip": 9,
+    "reader": "two",
+    "output": "rear hand height over the deck, px",
+    "spread": 24.6,
+    "rate": 3.44,
+    "rateRange": [2.94, 3.71],
+    "damping": 0.15,
+    "dampingRange": [0.15, 0.4],
+    "gain": 0.031,
+    "errorLeft": 6.6,
+    "errorOfSpringWithNoHips": 6.6,
+    "errorOfFixedLinkToHips": 24.0
+   }
+  ],
+  "headFromHipsAndTrunk": [
+   {
+    "clip": 43,
+    "reader": "one",
+    "formula": "head = a*hips + b*100*cos(trunk) + c, px",
+    "a": 0.72,
+    "b": 1.8,
+    "c": 203.0,
+    "errorLeft": 16.4
+   },
+   {
+    "clip": 43,
+    "reader": "two",
+    "formula": "head = a*hips + b*100*cos(trunk) + c, px",
+    "a": 0.94,
+    "b": -0.37,
+    "c": 291.0,
+    "errorLeft": 13.8
+   },
+   {
+    "clip": 42,
+    "reader": "one",
+    "formula": "head = a*hips + b*100*cos(trunk) + c, px",
+    "a": 1.14,
+    "b": 1.69,
+    "c": 37.0,
+    "errorLeft": 11.2
+   },
+   {
+    "clip": 42,
+    "reader": "two",
+    "formula": "head = a*hips + b*100*cos(trunk) + c, px",
+    "a": 1.15,
+    "b": 1.67,
+    "c": 4.0,
+    "errorLeft": 10.4
+   }
+  ],
+  "reading": "The trunk's best rate is close to the rhythm of the pump itself, 5.2 to 5.7 rad/s. A spring that ignores the hips fits almost as well, and a spring fitted on the first half does not foretell the second. So these rates are not a property of the body."
+ },
+ "ownStartAndGoal": {
+  "note": "Each move alone: a spring sent to a new goal, or a smooth ease (6u^5-15u^4+10u^3), with its own start. \"seconds\" is the whole ease; the middle 80 % takes about half of it.",
+  "moves": [
+   {
+    "clip": 43,
+    "move": "down1",
+    "part": "hip",
+    "reader": "one",
+    "spring": {
+     "start": 3.42,
+     "rate": 6.5,
+     "damping": 0.5,
+     "errorLeft": 9.9
+    },
+    "ease": {
+     "start": 3.45,
+     "seconds": 0.45,
+     "errorLeft": 14.2
+    }
+   },
+   {
+    "clip": 43,
+    "move": "down1",
+    "part": "hip",
+    "reader": "two",
+    "spring": {
+     "start": 3.6,
+     "rate": 7.3,
+     "damping": 0.5,
+     "errorLeft": 13.1
+    },
+    "ease": {
+     "start": 3.51,
+     "seconds": 0.55,
+     "errorLeft": 14.7
+    }
+   },
+   {
+    "clip": 43,
+    "move": "down1",
+    "part": "trunk",
+    "reader": "one",
+    "spring": {
+     "start": 3.64,
+     "rate": 4.0,
+     "damping": 0.5,
+     "errorLeft": 3.1
+    },
+    "ease": {
+     "start": 3.49,
+     "seconds": 1.0,
+     "errorLeft": 2.7
+    }
+   },
+   {
+    "clip": 43,
+    "move": "down1",
+    "part": "trunk",
+    "reader": "two",
+    "spring": {
+     "start": 3.65,
+     "rate": 4.0,
+     "damping": 1.0,
+     "errorLeft": 5.0
+    },
+    "ease": {
+     "start": 3.51,
+     "seconds": 1.0,
+     "errorLeft": 4.7
+    }
+   },
+   {
+    "clip": 43,
+    "move": "down1",
+    "part": "head",
+    "reader": "one",
+    "spring": {
+     "start": 3.5,
+     "rate": 4.0,
+     "damping": 0.5,
+     "errorLeft": 5.9
+    },
+    "ease": {
+     "start": 3.42,
+     "seconds": 0.9,
+     "errorLeft": 6.0
+    }
+   },
+   {
+    "clip": 43,
+    "move": "down1",
+    "part": "head",
+    "reader": "two",
+    "spring": {
+     "start": 3.63,
+     "rate": 9.3,
+     "damping": 0.6,
+     "errorLeft": 10.6
+    },
+    "ease": {
+     "start": 3.56,
+     "seconds": 0.45,
+     "errorLeft": 11.5
+    }
+   },
+   {
+    "clip": 43,
+    "move": "down1",
+    "part": "fh",
+    "reader": "one",
+    "spring": {
+     "start": 3.49,
+     "rate": 6.5,
+     "damping": 1.0,
+     "errorLeft": 8.4
+    },
+    "ease": {
+     "start": 3.42,
+     "seconds": 0.7,
+     "errorLeft": 14.5
+    }
+   },
+   {
+    "clip": 43,
+    "move": "down1",
+    "part": "fh",
+    "reader": "two",
+    "spring": {
+     "start": 3.51,
+     "rate": 7.3,
+     "damping": 0.7,
+     "errorLeft": 12.6
+    },
+    "ease": {
+     "start": 3.43,
+     "seconds": 0.6,
+     "errorLeft": 14.6
+    }
+   },
+   {
+    "clip": 43,
+    "move": "up2",
+    "part": "hip",
+    "reader": "one",
+    "spring": {
+     "start": 4.12,
+     "rate": 6.5,
+     "damping": 0.5,
+     "errorLeft": 10.2
+    },
+    "ease": {
+     "start": 4.03,
+     "seconds": 0.6,
+     "errorLeft": 9.1
+    }
+   },
+   {
+    "clip": 43,
+    "move": "up2",
+    "part": "hip",
+    "reader": "two",
+    "spring": {
+     "start": 4.34,
+     "rate": 40.0,
+     "damping": 1.0,
+     "errorLeft": 6.6
+    },
+    "ease": {
+     "start": 4.3,
+     "seconds": 0.15,
+     "errorLeft": 7.1
+    }
+   },
+   {
+    "clip": 43,
+    "move": "up2",
+    "part": "trunk",
+    "reader": "one",
+    "spring": {
+     "start": 3.9,
+     "rate": 10.5,
+     "damping": 0.5,
+     "errorLeft": 6.4
+    },
+    "ease": {
+     "start": 4.47,
+     "seconds": 0.1,
+     "errorLeft": 7.9
+    }
+   },
+   {
+    "clip": 43,
+    "move": "up2",
+    "part": "trunk",
+    "reader": "two",
+    "spring": {
+     "start": 4.35,
+     "rate": 8.3,
+     "damping": 1.0,
+     "errorLeft": 8.4
+    },
+    "ease": {
+     "start": 4.32,
+     "seconds": 0.35,
+     "errorLeft": 8.5
+    }
+   },
+   {
+    "clip": 43,
+    "move": "up2",
+    "part": "head",
+    "reader": "one",
+    "spring": {
+     "start": 4.32,
+     "rate": 11.9,
+     "damping": 1.0,
+     "errorLeft": 9.3
+    },
+    "ease": {
+     "start": 4.27,
+     "seconds": 0.35,
+     "errorLeft": 9.9
+    }
+   },
+   {
+    "clip": 43,
+    "move": "up2",
+    "part": "head",
+    "reader": "two",
+    "spring": {
+     "start": 4.3,
+     "rate": 35.4,
+     "damping": 1.0,
+     "errorLeft": 8.6
+    },
+    "ease": {
+     "start": 4.3,
+     "seconds": 0.1,
+     "errorLeft": 8.6
+    }
+   },
+   {
+    "clip": 43,
+    "move": "up2",
+    "part": "fh",
+    "reader": "one",
+    "spring": {
+     "start": 4.3,
+     "rate": 9.3,
+     "damping": 0.5,
+     "errorLeft": 10.7
+    },
+    "ease": {
+     "start": 4.25,
+     "seconds": 0.4,
+     "errorLeft": 10.9
+    }
+   },
+   {
+    "clip": 43,
+    "move": "up2",
+    "part": "fh",
+    "reader": "two",
+    "spring": {
+     "start": 4.29,
+     "rate": 13.4,
+     "damping": 1.0,
+     "errorLeft": 12.3
+    },
+    "ease": {
+     "start": 4.2,
+     "seconds": 0.4,
+     "errorLeft": 13.2
+    }
+   },
+   {
+    "clip": 43,
+    "move": "down2",
+    "part": "hip",
+    "reader": "one",
+    "spring": {
+     "start": 4.74,
+     "rate": 9.3,
+     "damping": 0.6,
+     "errorLeft": 8.5
+    },
+    "ease": {
+     "start": 4.67,
+     "seconds": 0.45,
+     "errorLeft": 8.3
+    }
+   },
+   {
+    "clip": 43,
+    "move": "down2",
+    "part": "hip",
+    "reader": "two",
+    "spring": {
+     "start": 4.78,
+     "rate": 9.3,
+     "damping": 0.7,
+     "errorLeft": 7.0
+    },
+    "ease": {
+     "start": 4.72,
+     "seconds": 0.45,
+     "errorLeft": 8.5
+    }
+   },
+   {
+    "clip": 43,
+    "move": "down2",
+    "part": "trunk",
+    "reader": "one",
+    "spring": {
+     "start": 4.7,
+     "rate": 9.3,
+     "damping": 1.0,
+     "errorLeft": 4.1
+    },
+    "ease": {
+     "start": 4.7,
+     "seconds": 0.25,
+     "errorLeft": 4.4
+    }
+   },
+   {
+    "clip": 43,
+    "move": "down2",
+    "part": "trunk",
+    "reader": "two",
+    "spring": {
+     "start": 4.9,
+     "rate": 17.1,
+     "damping": 1.0,
+     "errorLeft": 2.0
+    },
+    "ease": {
+     "start": 4.85,
+     "seconds": 0.3,
+     "errorLeft": 2.1
+    }
+   },
+   {
+    "clip": 43,
+    "move": "down2",
+    "part": "head",
+    "reader": "one",
+    "spring": {
+     "start": 4.79,
+     "rate": 10.5,
+     "damping": 0.8,
+     "errorLeft": 8.2
+    },
+    "ease": {
+     "start": 4.74,
+     "seconds": 0.4,
+     "errorLeft": 8.4
+    }
+   },
+   {
+    "clip": 43,
+    "move": "down2",
+    "part": "head",
+    "reader": "two",
+    "spring": {
+     "start": 4.72,
+     "rate": 6.5,
+     "damping": 0.5,
+     "errorLeft": 9.4
+    },
+    "ease": {
+     "start": 4.67,
+     "seconds": 0.55,
+     "errorLeft": 9.0
+    }
+   },
+   {
+    "clip": 43,
+    "move": "down2",
+    "part": "fh",
+    "reader": "one",
+    "spring": {
+     "start": 4.6,
+     "rate": 5.8,
+     "damping": 0.6,
+     "errorLeft": 7.3
+    },
+    "ease": {
+     "start": 4.54,
+     "seconds": 0.65,
+     "errorLeft": 7.9
+    }
+   },
+   {
+    "clip": 43,
+    "move": "down2",
+    "part": "fh",
+    "reader": "two",
+    "spring": {
+     "start": 4.62,
+     "rate": 5.8,
+     "damping": 0.5,
+     "errorLeft": 8.0
+    },
+    "ease": {
+     "start": 4.5,
+     "seconds": 0.75,
+     "errorLeft": 7.4
+    }
+   },
+   {
+    "clip": 42,
+    "move": "up",
+    "part": "hip",
+    "reader": "one",
+    "spring": {
+     "start": 13.77,
+     "rate": 40.0,
+     "damping": 1.0,
+     "errorLeft": 5.7
+    },
+    "ease": {
+     "start": 13.75,
+     "seconds": 0.15,
+     "errorLeft": 5.7
+    }
+   },
+   {
+    "clip": 42,
+    "move": "up",
+    "part": "hip",
+    "reader": "two",
+    "spring": {
+     "start": 13.53,
+     "rate": 40.0,
+     "damping": 0.8,
+     "errorLeft": 4.0
+    },
+    "ease": {
+     "start": 13.5,
+     "seconds": 0.15,
+     "errorLeft": 4.1
+    }
+   },
+   {
+    "clip": 42,
+    "move": "up",
+    "part": "trunk",
+    "reader": "one",
+    "spring": {
+     "start": 13.45,
+     "rate": 40.0,
+     "damping": 0.5,
+     "errorLeft": 1.8
+    },
+    "ease": {
+     "start": 13.43,
+     "seconds": 0.1,
+     "errorLeft": 1.8
+    }
+   },
+   {
+    "clip": 42,
+    "move": "up",
+    "part": "trunk",
+    "reader": "two",
+    "spring": {
+     "start": 13.47,
+     "rate": 24.6,
+     "damping": 0.8,
+     "errorLeft": 3.2
+    },
+    "ease": {
+     "start": 13.43,
+     "seconds": 0.2,
+     "errorLeft": 3.1
+    }
+   },
+   {
+    "clip": 42,
+    "move": "up",
+    "part": "head",
+    "reader": "one",
+    "spring": {
+     "start": 13.33,
+     "rate": 6.5,
+     "damping": 1.0,
+     "errorLeft": 6.1
+    },
+    "ease": {
+     "start": 13.2,
+     "seconds": 0.7,
+     "errorLeft": 7.0
+    }
+   },
+   {
+    "clip": 42,
+    "move": "up",
+    "part": "head",
+    "reader": "two",
+    "spring": {
+     "start": 13.35,
+     "rate": 8.3,
+     "damping": 1.0,
+     "errorLeft": 5.6
+    },
+    "ease": {
+     "start": 13.23,
+     "seconds": 0.6,
+     "errorLeft": 6.5
+    }
+   },
+   {
+    "clip": 42,
+    "move": "up",
+    "part": "fh",
+    "reader": "one",
+    "spring": {
+     "start": 13.38,
+     "rate": 19.3,
+     "damping": 0.5,
+     "errorLeft": 6.8
+    },
+    "ease": {
+     "start": 13.38,
+     "seconds": 0.15,
+     "errorLeft": 8.3
+    }
+   },
+   {
+    "clip": 42,
+    "move": "up",
+    "part": "fh",
+    "reader": "two",
+    "spring": {
+     "start": 13.37,
+     "rate": 15.2,
+     "damping": 0.5,
+     "errorLeft": 6.7
+    },
+    "ease": {
+     "start": 13.33,
+     "seconds": 0.25,
+     "errorLeft": 9.4
+    }
+   },
+   {
+    "clip": 42,
+    "move": "down",
+    "part": "hip",
+    "reader": "one",
+    "spring": {
+     "start": 13.79,
+     "rate": 4.0,
+     "damping": 1.0,
+     "errorLeft": 5.1
+    },
+    "ease": {
+     "start": 13.76,
+     "seconds": 0.85,
+     "errorLeft": 6.7
+    }
+   },
+   {
+    "clip": 42,
+    "move": "down",
+    "part": "hip",
+    "reader": "two",
+    "spring": {
+     "start": 13.83,
+     "rate": 4.0,
+     "damping": 1.0,
+     "errorLeft": 12.9
+    },
+    "ease": {
+     "start": 13.76,
+     "seconds": 0.95,
+     "errorLeft": 12.8
+    }
+   },
+   {
+    "clip": 42,
+    "move": "down",
+    "part": "trunk",
+    "reader": "one",
+    "spring": {
+     "start": 13.96,
+     "rate": 5.1,
+     "damping": 0.5,
+     "errorLeft": 3.6
+    },
+    "ease": {
+     "start": 13.91,
+     "seconds": 0.65,
+     "errorLeft": 3.6
+    }
+   },
+   {
+    "clip": 42,
+    "move": "down",
+    "part": "trunk",
+    "reader": "two",
+    "spring": {
+     "start": 13.98,
+     "rate": 5.1,
+     "damping": 0.8,
+     "errorLeft": 3.4
+    },
+    "ease": {
+     "start": 13.88,
+     "seconds": 0.7,
+     "errorLeft": 3.4
+    }
+   },
+   {
+    "clip": 42,
+    "move": "down",
+    "part": "head",
+    "reader": "one",
+    "spring": {
+     "start": 13.91,
+     "rate": 4.5,
+     "damping": 0.5,
+     "errorLeft": 8.8
+    },
+    "ease": {
+     "start": 13.83,
+     "seconds": 0.75,
+     "errorLeft": 6.9
+    }
+   },
+   {
+    "clip": 42,
+    "move": "down",
+    "part": "head",
+    "reader": "two",
+    "spring": {
+     "start": 13.91,
+     "rate": 4.0,
+     "damping": 0.5,
+     "errorLeft": 8.9
+    },
+    "ease": {
+     "start": 13.84,
+     "seconds": 0.75,
+     "errorLeft": 7.5
+    }
+   },
+   {
+    "clip": 42,
+    "move": "down",
+    "part": "fh",
+    "reader": "one",
+    "spring": {
+     "start": 13.86,
+     "rate": 6.5,
+     "damping": 0.5,
+     "errorLeft": 7.4
+    },
+    "ease": {
+     "start": 13.76,
+     "seconds": 0.65,
+     "errorLeft": 6.5
+    }
+   },
+   {
+    "clip": 42,
+    "move": "down",
+    "part": "fh",
+    "reader": "two",
+    "spring": {
+     "start": 13.81,
+     "rate": 5.8,
+     "damping": 0.5,
+     "errorLeft": 7.8
+    },
+    "ease": {
+     "start": 13.78,
+     "seconds": 0.6,
+     "errorLeft": 7.4
+    }
+   },
+   {
+    "clip": 9,
+    "move": "up",
+    "part": "hip",
+    "reader": "one",
+    "spring": {
+     "start": 15.0,
+     "rate": 11.9,
+     "damping": 0.5,
+     "errorLeft": 3.8
+    },
+    "ease": {
+     "start": 14.95,
+     "seconds": 0.35,
+     "errorLeft": 3.7
+    }
+   },
+   {
+    "clip": 9,
+    "move": "up",
+    "part": "hip",
+    "reader": "two",
+    "spring": {
+     "start": 14.81,
+     "rate": 4.0,
+     "damping": 1.0,
+     "errorLeft": 2.2
+    },
+    "ease": {
+     "start": 14.73,
+     "seconds": 0.8,
+     "errorLeft": 2.6
+    }
+   },
+   {
+    "clip": 9,
+    "move": "up",
+    "part": "head",
+    "reader": "one",
+    "spring": {
+     "start": 14.99,
+     "rate": 11.9,
+     "damping": 0.5,
+     "errorLeft": 5.7
+    },
+    "ease": {
+     "start": 14.85,
+     "seconds": 0.5,
+     "errorLeft": 5.3
+    }
+   },
+   {
+    "clip": 9,
+    "move": "up",
+    "part": "head",
+    "reader": "two",
+    "spring": {
+     "start": 14.78,
+     "rate": 4.0,
+     "damping": 1.0,
+     "errorLeft": 5.4
+    },
+    "ease": {
+     "start": 14.73,
+     "seconds": 0.85,
+     "errorLeft": 5.7
+    }
+   },
+   {
+    "clip": 9,
+    "move": "up",
+    "part": "fh",
+    "reader": "one",
+    "spring": {
+     "start": 14.75,
+     "rate": 10.5,
+     "damping": 1.0,
+     "errorLeft": 4.0
+    },
+    "ease": {
+     "start": 14.67,
+     "seconds": 0.5,
+     "errorLeft": 5.1
+    }
+   },
+   {
+    "clip": 9,
+    "move": "up",
+    "part": "fh",
+    "reader": "two",
+    "spring": {
+     "start": 14.8,
+     "rate": 10.5,
+     "damping": 1.0,
+     "errorLeft": 4.1
+    },
+    "ease": {
+     "start": 14.73,
+     "seconds": 0.45,
+     "errorLeft": 5.5
+    }
+   }
+  ]
+ },
+ "howToBuild": {
+  "trunk": "own start, own goal, own length",
+  "headHeight": "comes out of hips and trunk; no channel of its own",
+  "headDirection": "own channel, starts with the first parts",
+  "frontHand": "starts with the hips; own goal (board, knee, water)",
+  "rearArm": "own start 0.4 to 0.6 s after the hips start down, own goal",
+  "basis": "inference from the fits"
+ },
+ "downAndUp": {
+  "clip": 43,
+  "units": {
+   "t": "s",
+   "hips": "px over the front foot's sole",
+   "head": "px, top of the head",
+   "frontHand": "px",
+   "rearHand": "px, null while hidden",
+   "trunk": "deg from upright in the picture, forward +",
+   "boardTilt": "deg, nose up +"
+  },
+  "surferTall": "550 to 650 px",
+  "frames": "Reader one measures straight up in the picture from the front foot. Reader two corrects for the tilt of the board.",
+  "frozen": "The picture is frozen before 3.37 and after 5.367: use 3.40 to 5.35.",
+  "error": {
+   "one": {
+    "px": 12,
+    "trunk": 6,
+    "boardTilt": 5
+   },
+   "two": {
+    "px": 10,
+    "trunk": 5,
+    "boardTilt": 5
+   }
+  },
+  "curves": {
+   "one": {
+    "columns": [
+     "t",
+     "hips",
+     "trunk",
+     "head",
+     "frontHand",
+     "rearHand",
+     "boardTilt"
+    ],
+    "rows": [
+     [3.186, 300.0, 31.0, 528.0, 138.0, 272.0, -6.0],
+     [3.219, 307.0, 33.0, 530.0, 128.0, 267.0, -6.0],
+     [3.253, 297.0, 32.0, 530.0, 130.0, 268.0, -5.0],
+     [3.286, 300.0, 27.0, 530.0, 138.0, 275.0, -5.0],
+     [3.319, 300.0, 29.0, 527.0, 130.0, 272.0, -5.0],
+     [3.353, 305.0, 30.0, 528.0, 125.0, 275.0, -4.0],
+     [3.386, 318.0, 23.0, 560.0, 180.0, 333.0, -4.0],
+     [3.419, 330.0, 13.0, 588.0, 222.0, 380.0, 0.0],
+     [3.453, 342.0, 1.0, 607.0, 245.0, 420.0, 3.0],
+     [3.486, 350.0, -3.0, 617.0, 292.0, 442.0, 6.0],
+     [3.519, 360.0, -8.0, 637.0, 327.0, 477.0, 10.0],
+     [3.553, 370.0, -6.0, 647.0, 337.0, 492.0, 14.0],
+     [3.586, 353.0, -5.0, 643.0, 333.0, 487.0, 17.0],
+     [3.619, 345.0, 0.0, 633.0, 300.0, 472.0, 16.0],
+     [3.653, 333.0, 1.0, 625.0, 272.0, null, 15.0],
+     [3.686, 325.0, 1.0, 613.0, 237.0, null, 14.0],
+     [3.719, 303.0, 3.0, 605.0, 208.0, null, 12.0],
+     [3.753, 280.0, 9.0, 583.0, 175.0, null, 11.0],
+     [3.786, 267.0, 14.0, 585.0, 175.0, null, 10.0],
+     [3.819, 275.0, 13.0, 587.0, 170.0, null, 8.0],
+     [3.853, 258.0, 14.0, 567.0, 138.0, null, 5.0],
+     [3.886, 262.0, 17.0, 562.0, 117.0, null, 3.0],
+     [3.919, 250.0, 21.0, 542.0, 97.0, null, 1.0],
+     [3.953, 250.0, 20.0, 537.0, 92.0, null, -2.0],
+     [3.986, 245.0, 31.0, 528.0, 92.0, null, -4.0],
+     [4.019, 237.0, 35.0, 512.0, 78.0, null, -7.0],
+     [4.053, 238.0, 38.0, 500.0, 67.0, null, -10.0],
+     [4.086, 242.0, 47.0, 487.0, 47.0, null, -12.0],
+     [4.119, 250.0, 52.0, 490.0, 42.0, null, -15.0],
+     [4.153, 253.0, 54.0, 487.0, 50.0, null, -18.0],
+     [4.186, 267.0, 54.0, 492.0, 45.0, null, -21.0],
+     [4.219, 275.0, 58.0, 483.0, 53.0, null, -21.0],
+     [4.253, 287.0, 62.0, 478.0, 37.0, null, -21.0],
+     [4.286, 280.0, 61.0, 472.0, 37.0, null, -20.0],
+     [4.319, 295.0, 65.0, 475.0, 45.0, null, -20.0],
+     [4.353, 308.0, 66.0, 487.0, 58.0, null, -20.0],
+     [4.386, 353.0, 63.0, 525.0, 100.0, null, -20.0],
+     [4.419, 370.0, 59.0, 550.0, 128.0, null, -16.0],
+     [4.453, 358.0, 57.0, 557.0, 137.0, null, -12.0],
+     [4.486, 380.0, 54.0, 588.0, 177.0, null, -8.0],
+     [4.519, 383.0, 47.0, 605.0, 205.0, null, -3.0],
+     [4.553, 388.0, 37.0, 622.0, 230.0, null, 1.0],
+     [4.586, 385.0, 41.0, 630.0, 243.0, null, 5.0],
+     [4.619, 380.0, 40.0, 633.0, 238.0, null, 6.0],
+     [4.653, 375.0, 42.0, 633.0, 225.0, null, 7.0],
+     [4.686, 357.0, 27.0, 607.0, 195.0, null, 8.0],
+     [4.719, 363.0, 30.0, 622.0, 193.0, null, 8.0],
+     [4.753, 360.0, 25.0, 625.0, 188.0, null, 9.0],
+     [4.786, 337.0, 41.0, 617.0, 145.0, null, 10.0],
+     [4.819, 320.0, 40.0, 607.0, 137.0, null, 8.0],
+     [4.853, 307.0, 43.0, 595.0, 123.0, null, 6.0],
+     [4.886, 267.0, 46.0, 563.0, 97.0, null, 4.0],
+     [4.919, 255.0, 48.0, 543.0, 80.0, null, 1.0],
+     [4.953, 228.0, 45.0, 528.0, 78.0, null, -1.0],
+     [4.986, 183.0, 44.0, 470.0, 37.0, null, -3.0],
+     [5.019, 193.0, 46.0, 472.0, 30.0, null, -4.0],
+     [5.053, 188.0, 48.0, 462.0, 22.0, null, -4.0],
+     [5.086, 180.0, 47.0, 452.0, 22.0, null, -5.0],
+     [5.119, 167.0, 47.0, 438.0, 17.0, null, -6.0],
+     [5.153, 183.0, 47.0, 450.0, 17.0, null, -6.0],
+     [5.186, 178.0, 53.0, 445.0, 8.0, 217.0, -7.0],
+     [5.219, 167.0, 52.0, 437.0, 3.0, 233.0, -8.0],
+     [5.253, 162.0, 53.0, 433.0, 3.0, 287.0, -8.0],
+     [5.286, 180.0, 56.0, 430.0, 0.0, 313.0, -8.0],
+     [5.319, 183.0, 54.0, 438.0, 0.0, 333.0, -9.0],
+     [5.353, 172.0, 51.0, 448.0, 0.0, 345.0, -10.0],
+     [5.386, 175.0, 51.0, 453.0, 0.0, 383.0, -10.0],
+     [5.419, 178.0, 51.0, 455.0, 0.0, 383.0, -10.0],
+     [5.453, 183.0, 52.0, 455.0, 0.0, 383.0, -10.0],
+     [5.486, 175.0, 51.0, 455.0, 5.0, 388.0, -10.0]
+    ]
+   },
+   "two": {
+    "columns": [
+     "t",
+     "hips",
+     "trunk",
+     "head",
+     "frontHand",
+     "rearHand",
+     "boardTilt",
+     "hipsWithoutTiltFix"
+    ],
+    "rows": [
+     [3.4, 310.0, 6.0, 515.0, 170.0, 325.0, -3.0, 315.0],
+     [3.433, 330.0, -4.0, 540.0, 225.0, 380.0, 0.0, 330.0],
+     [3.467, 340.0, -7.0, 565.0, 240.0, 440.0, 3.0, 335.0],
+     [3.5, 350.0, -13.0, 580.0, 285.0, 480.0, 6.0, 340.0],
+     [3.533, 365.0, -15.0, 610.0, 300.0, 530.0, 11.0, 345.0],
+     [3.567, 385.0, -9.0, 645.0, 320.0, 585.0, 16.0, 340.0],
+     [3.6, 400.0, -9.0, 640.0, 300.0, 600.0, 21.0, 345.0],
+     [3.633, 385.0, -7.0, 630.0, 265.0, 590.0, 23.0, 325.0],
+     [3.667, 375.0, -6.0, 615.0, 215.0, null, 26.0, 310.0],
+     [3.7, 360.0, -3.0, 615.0, 190.0, null, 28.0, 300.0],
+     [3.733, 330.0, 0.0, 585.0, 170.0, null, 23.0, 280.0],
+     [3.767, 335.0, 5.0, 585.0, 185.0, null, 18.0, 300.0],
+     [3.8, 290.0, 6.0, 540.0, 155.0, null, 13.0, 265.0],
+     [3.833, 265.0, 7.0, 520.0, 135.0, null, 10.0, 245.0],
+     [3.867, 250.0, 9.0, 510.0, 120.0, null, 7.0, 235.0],
+     [3.9, 270.0, 17.0, 500.0, 95.0, null, 4.0, 260.0],
+     [3.933, 265.0, 17.0, 505.0, 90.0, null, 1.0, 260.0],
+     [3.967, 255.0, 18.0, 505.0, 95.0, null, -1.0, 255.0],
+     [4.0, 235.0, 21.0, 480.0, 90.0, null, -4.0, 240.0],
+     [4.033, 210.0, 23.0, 470.0, 65.0, null, -6.0, 220.0],
+     [4.067, 200.0, 23.0, 460.0, 65.0, null, -9.0, 210.0],
+     [4.1, 230.0, 29.0, 480.0, 70.0, null, -11.0, 245.0],
+     [4.133, 225.0, 28.0, 485.0, 60.0, null, -15.0, 240.0],
+     [4.167, 225.0, 31.0, 500.0, 80.0, null, -18.0, 240.0],
+     [4.2, 245.0, 45.0, 490.0, 85.0, null, -22.0, 265.0],
+     [4.233, 245.0, 49.0, 495.0, 95.0, null, -24.0, 270.0],
+     [4.267, 240.0, 51.0, 495.0, 85.0, null, -25.0, 260.0],
+     [4.3, 240.0, 60.0, 485.0, 75.0, null, -27.0, 255.0],
+     [4.333, 240.0, 56.0, 510.0, 95.0, null, -28.0, 255.0],
+     [4.367, 265.0, 47.0, 545.0, 135.0, null, -29.0, 275.0],
+     [4.4, 315.0, 40.0, 580.0, 185.0, null, -30.0, 320.0],
+     [4.433, 325.0, 37.0, 555.0, 180.0, null, null, 330.0],
+     [4.467, 330.0, 35.0, 565.0, 200.0, null, null, 335.0],
+     [4.5, 335.0, 29.0, 575.0, 225.0, null, null, 340.0],
+     [4.533, 335.0, 25.0, 570.0, 245.0, null, null, 345.0],
+     [4.567, 345.0, 21.0, 590.0, 270.0, null, null, 360.0],
+     [4.6, 345.0, 18.0, 580.0, 235.0, null, -4.0, 350.0],
+     [4.633, 335.0, 15.0, 570.0, 230.0, null, 0.0, 335.0],
+     [4.667, 340.0, 14.0, 570.0, 215.0, null, 3.0, 335.0],
+     [4.7, 335.0, 18.0, 560.0, 185.0, null, 7.0, 325.0],
+     [4.733, 355.0, 14.0, 580.0, 190.0, null, 8.0, 340.0],
+     [4.767, 350.0, 19.0, 575.0, 185.0, null, 8.0, 330.0],
+     [4.8, 340.0, 13.0, 545.0, 150.0, null, 9.0, 320.0],
+     [4.833, 330.0, 16.0, 545.0, 145.0, null, 8.0, 315.0],
+     [4.867, 290.0, 14.0, 515.0, 100.0, null, 6.0, 275.0],
+     [4.9, 245.0, 17.0, 480.0, 80.0, null, 5.0, 235.0],
+     [4.933, 240.0, 19.0, 480.0, 75.0, null, 3.0, 230.0],
+     [4.967, 215.0, 20.0, 475.0, 55.0, null, 1.0, 215.0],
+     [5.0, 180.0, 28.0, 430.0, 30.0, null, -1.0, 185.0],
+     [5.033, 165.0, 34.0, 415.0, 25.0, null, -2.0, 175.0],
+     [5.067, 145.0, 35.0, 390.0, 10.0, null, -3.0, 155.0],
+     [5.1, 135.0, 34.0, 370.0, -5.0, null, -4.0, 145.0],
+     [5.133, 120.0, 37.0, 380.0, -10.0, null, -5.0, 140.0],
+     [5.167, 120.0, 36.0, 380.0, -20.0, null, -7.0, 140.0],
+     [5.2, 125.0, 40.0, 370.0, -15.0, 155.0, -8.0, 150.0],
+     [5.233, 115.0, 36.0, 365.0, -15.0, 150.0, -9.0, 145.0],
+     [5.267, 115.0, 40.0, 365.0, -20.0, 205.0, -9.0, 145.0],
+     [5.3, 115.0, 42.0, 370.0, -10.0, 265.0, -10.0, 145.0],
+     [5.333, 110.0, 42.0, 370.0, -20.0, 235.0, -12.0, 145.0]
+    ]
+   }
+  }
+ },
+ "events": [
+  {
+   "clip": 43,
+   "move": "down1",
+   "part": "hip",
+   "reader": "one",
+   "at10": 3.599,
+   "at50": 3.722,
+   "at90": 3.933,
+   "to": 238.8,
+   "fastestAt": 3.719,
+   "from": 363.2
+  },
+  {
+   "clip": 43,
+   "move": "down1",
+   "part": "trunk",
+   "reader": "one",
+   "at10": 3.659,
+   "at50": 3.987,
+   "at90": 4.218,
+   "to": 65.0,
+   "fastestAt": 4.086,
+   "from": -6.2
+  },
+  {
+   "clip": 43,
+   "move": "down1",
+   "part": "head",
+   "reader": "one",
+   "at10": 3.644,
+   "at50": 3.884,
+   "at90": 4.085,
+   "to": 474.2,
+   "fastestAt": 4.019,
+   "from": 643.5
+  },
+  {
+   "clip": 43,
+   "move": "down1",
+   "part": "fh",
+   "reader": "one",
+   "at10": 3.615,
+   "at50": 3.749,
+   "at90": 4.044,
+   "to": 39.0,
+   "fastestAt": 3.686,
+   "from": 333.5
+  },
+  {
+   "clip": 43,
+   "move": "down1",
+   "part": "board",
+   "reader": "one",
+   "at10": 3.718,
+   "at50": 3.963,
+   "at90": 4.145,
+   "to": -21.0,
+   "fastestAt": 4.119,
+   "from": 16.0
+  },
+  {
+   "clip": 43,
+   "move": "up2",
+   "part": "hip",
+   "reader": "one",
+   "at10": 4.142,
+   "at50": 4.347,
+   "at90": 4.471,
+   "to": 386.0,
+   "fastestAt": 4.353,
+   "from": 238.8
+  },
+  {
+   "clip": 43,
+   "move": "up2",
+   "part": "trunk",
+   "reader": "one",
+   "at10": 4.401,
+   "at50": 4.518,
+   "at90": 4.685,
+   "to": 28.0,
+   "fastestAt": 4.519,
+   "from": 65.0
+  },
+  {
+   "clip": 43,
+   "move": "up2",
+   "part": "head",
+   "reader": "one",
+   "at10": 4.346,
+   "at50": 4.434,
+   "at90": 4.545,
+   "to": 632.2,
+   "fastestAt": 4.386,
+   "from": 474.2
+  },
+  {
+   "clip": 43,
+   "move": "up2",
+   "part": "fh",
+   "reader": "one",
+   "at10": 4.342,
+   "at50": 4.444,
+   "at90": 4.54,
+   "to": 238.5,
+   "fastestAt": 4.486,
+   "from": 39.0
+  },
+  {
+   "clip": 43,
+   "move": "up2",
+   "part": "board",
+   "reader": "one",
+   "at10": 4.397,
+   "at50": 4.5,
+   "at90": 4.627,
+   "to": 9.2,
+   "fastestAt": 4.486,
+   "from": -21.0
+  },
+  {
+   "clip": 43,
+   "move": "down2",
+   "part": "hip",
+   "reader": "one",
+   "at10": 4.675,
+   "at50": 4.881,
+   "at90": 5.017,
+   "to": 167.8,
+   "fastestAt": 4.953,
+   "from": 388.0
+  },
+  {
+   "clip": 43,
+   "move": "down2",
+   "part": "trunk",
+   "reader": "one",
+   "at10": 4.755,
+   "at50": 4.825,
+   "at90": 5.208,
+   "to": 54.8,
+   "fastestAt": 4.786,
+   "from": 28.0
+  },
+  {
+   "clip": 43,
+   "move": "down2",
+   "part": "head",
+   "reader": "one",
+   "at10": 4.8,
+   "at50": 4.934,
+   "at90": 5.081,
+   "to": 432.8,
+   "fastestAt": 4.953,
+   "from": 632.2
+  },
+  {
+   "clip": 43,
+   "move": "down2",
+   "part": "fh",
+   "reader": "one",
+   "at10": 4.664,
+   "at50": 4.854,
+   "at90": 5.055,
+   "to": 0.0,
+   "fastestAt": 4.786,
+   "from": 238.5
+  },
+  {
+   "clip": 43,
+   "move": "down2",
+   "part": "board",
+   "reader": "one",
+   "at10": 4.83,
+   "at50": 4.944,
+   "at90": 5.263,
+   "to": -10.0,
+   "fastestAt": 4.886,
+   "from": 9.2
+  },
+  {
+   "clip": 43,
+   "move": "down1",
+   "part": "hip",
+   "reader": "two",
+   "at10": 3.666,
+   "at50": 3.792,
+   "at90": 4.009,
+   "to": 210.0,
+   "fastestAt": 3.8,
+   "from": 392.5
+  },
+  {
+   "clip": 43,
+   "move": "down1",
+   "part": "trunk",
+   "reader": "two",
+   "at10": 3.657,
+   "at50": 4.021,
+   "at90": 4.243,
+   "to": 56.8,
+   "fastestAt": 4.2,
+   "from": -13.0
+  },
+  {
+   "clip": 43,
+   "move": "down1",
+   "part": "head",
+   "reader": "two",
+   "at10": 3.657,
+   "at50": 3.792,
+   "at90": 3.998,
+   "to": 467.5,
+   "fastestAt": 3.8,
+   "from": 638.8
+  },
+  {
+   "clip": 43,
+   "move": "down1",
+   "part": "fh",
+   "reader": "two",
+   "at10": 3.61,
+   "at50": 3.708,
+   "at90": 3.975,
+   "to": 66.2,
+   "fastestAt": 3.633,
+   "from": 310.0
+  },
+  {
+   "clip": 43,
+   "move": "down1",
+   "part": "board",
+   "reader": "two",
+   "at10": 3.749,
+   "at50": 3.975,
+   "at90": 4.247,
+   "to": -30.0,
+   "fastestAt": 3.767,
+   "from": 26.2
+  },
+  {
+   "clip": 43,
+   "move": "up2",
+   "part": "hip",
+   "reader": "two",
+   "at10": 4.117,
+   "at50": 4.375,
+   "at90": 4.51,
+   "to": 348.8,
+   "fastestAt": 4.367,
+   "from": 210.0
+  },
+  {
+   "clip": 43,
+   "move": "up2",
+   "part": "trunk",
+   "reader": "two",
+   "at10": 4.343,
+   "at50": 4.446,
+   "at90": 4.586,
+   "to": 15.2,
+   "fastestAt": 4.367,
+   "from": 56.8
+  },
+  {
+   "clip": 43,
+   "move": "up2",
+   "part": "head",
+   "reader": "two",
+   "at10": 4.108,
+   "at50": 4.346,
+   "at90": 4.499,
+   "to": 582.5,
+   "fastestAt": 4.367,
+   "from": 467.5
+  },
+  {
+   "clip": 43,
+   "move": "up2",
+   "part": "fh",
+   "reader": "two",
+   "at10": 4.305,
+   "at50": 4.39,
+   "at90": 4.518,
+   "to": 255.0,
+   "fastestAt": 4.367,
+   "from": 66.2
+  },
+  {
+   "clip": 43,
+   "move": "up2",
+   "part": "board",
+   "reader": "two",
+   "at10": 4.389,
+   "at50": 4.589,
+   "at90": 4.684,
+   "to": 8.5,
+   "fastestAt": 4.6,
+   "from": -29.0
+  },
+  {
+   "clip": 43,
+   "move": "down2",
+   "part": "hip",
+   "reader": "two",
+   "at10": 4.829,
+   "at50": 4.941,
+   "at90": 5.1,
+   "to": 110.0,
+   "fastestAt": 4.867,
+   "from": 348.8
+  },
+  {
+   "clip": 43,
+   "move": "down2",
+   "part": "trunk",
+   "reader": "two",
+   "at10": 4.912,
+   "at50": 5.005,
+   "at90": 5.262,
+   "to": 42.0,
+   "fastestAt": 5.0,
+   "from": 14.8
+  },
+  {
+   "clip": 43,
+   "move": "down2",
+   "part": "head",
+   "reader": "two",
+   "at10": 4.769,
+   "at50": 4.935,
+   "at90": 5.073,
+   "to": 366.2,
+   "fastestAt": 5.0,
+   "from": 590.0
+  },
+  {
+   "clip": 43,
+   "move": "down2",
+   "part": "fh",
+   "reader": "two",
+   "at10": 4.603,
+   "at50": 4.845,
+   "at90": 5.07,
+   "to": -20.0,
+   "fastestAt": 4.567,
+   "from": 270.0
+  },
+  {
+   "clip": 43,
+   "move": "down2",
+   "part": "board",
+   "reader": "two",
+   "at10": 4.862,
+   "at50": 5.026,
+   "at90": 5.29,
+   "to": -12.0,
+   "fastestAt": 4.933,
+   "from": 8.5
+  },
+  {
+   "clip": 42,
+   "move": "up",
+   "part": "hip",
+   "reader": "one",
+   "at10": 13.348,
+   "at50": 13.772,
+   "at90": 13.848,
+   "to": 217.0,
+   "fastestAt": 13.867,
+   "from": 174.0
+  },
+  {
+   "clip": 42,
+   "move": "up",
+   "part": "trunk",
+   "reader": "one",
+   "at10": 13.399,
+   "at50": 13.507,
+   "at90": 13.622,
+   "to": 47.0,
+   "fastestAt": 13.467,
+   "from": 58.2
+  },
+  {
+   "clip": 42,
+   "move": "up",
+   "part": "head",
+   "reader": "one",
+   "at10": 13.384,
+   "at50": 13.565,
+   "at90": 13.82,
+   "to": 400.0,
+   "fastestAt": 13.567,
+   "from": 308.0
+  },
+  {
+   "clip": 42,
+   "move": "up",
+   "part": "hoh",
+   "reader": "one",
+   "at10": 13.397,
+   "at50": 13.518,
+   "at90": 13.655,
+   "to": 186.2,
+   "fastestAt": 13.467,
+   "from": 134.0
+  },
+  {
+   "clip": 42,
+   "move": "up",
+   "part": "fh",
+   "reader": "one",
+   "at10": 13.377,
+   "at50": 13.464,
+   "at90": 13.558,
+   "to": 204.5,
+   "fastestAt": 13.467,
+   "from": 100.0
+  },
+  {
+   "clip": 42,
+   "move": "up",
+   "part": "rh",
+   "reader": "one",
+   "at10": 13.4,
+   "at50": 13.519,
+   "at90": 13.759,
+   "to": 172.0,
+   "fastestAt": 13.467,
+   "from": 77.0
+  },
+  {
+   "clip": 42,
+   "move": "down",
+   "part": "hip",
+   "reader": "one",
+   "at10": 13.913,
+   "at50": 14.152,
+   "at90": 14.406,
+   "to": 100.0,
+   "fastestAt": 13.867,
+   "from": 217.0
+  },
+  {
+   "clip": 42,
+   "move": "down",
+   "part": "trunk",
+   "reader": "one",
+   "at10": 14.038,
+   "at50": 14.228,
+   "at90": 14.396,
+   "to": 95.0,
+   "fastestAt": 14.267,
+   "from": 47.2
+  },
+  {
+   "clip": 42,
+   "move": "down",
+   "part": "head",
+   "reader": "one",
+   "at10": 13.967,
+   "at50": 14.198,
+   "at90": 14.382,
+   "to": 150.0,
+   "fastestAt": 14.267,
+   "from": 400.0
+  },
+  {
+   "clip": 42,
+   "move": "down",
+   "part": "hoh",
+   "reader": "one",
+   "at10": 14.057,
+   "at50": 14.219,
+   "at90": 14.358,
+   "to": 50.0,
+   "fastestAt": 14.267,
+   "from": 183.2
+  },
+  {
+   "clip": 42,
+   "move": "down",
+   "part": "fh",
+   "reader": "one",
+   "at10": 13.913,
+   "at50": 14.086,
+   "at90": 14.258,
+   "to": 6.0,
+   "fastestAt": 14.067,
+   "from": 203.0
+  },
+  {
+   "clip": 42,
+   "move": "down",
+   "part": "rh",
+   "reader": "one",
+   "at10": 13.929,
+   "at50": 14.146,
+   "at90": 14.245,
+   "to": 22.0,
+   "fastestAt": 14.267,
+   "from": 172.0
+  },
+  {
+   "clip": 42,
+   "move": "up",
+   "part": "hip",
+   "reader": "two",
+   "at10": 13.536,
+   "at50": 13.592,
+   "at90": 13.839,
+   "to": 203.8,
+   "fastestAt": 13.567,
+   "from": 172.5
+  },
+  {
+   "clip": 42,
+   "move": "up",
+   "part": "trunk",
+   "reader": "two",
+   "at10": 13.464,
+   "at50": 13.543,
+   "at90": 13.829,
+   "to": 35.0,
+   "fastestAt": 13.567,
+   "from": 67.0
+  },
+  {
+   "clip": 42,
+   "move": "up",
+   "part": "head",
+   "reader": "two",
+   "at10": 13.41,
+   "at50": 13.559,
+   "at90": 13.821,
+   "to": 371.2,
+   "fastestAt": 13.567,
+   "from": 272.5
+  },
+  {
+   "clip": 42,
+   "move": "up",
+   "part": "hoh",
+   "reader": "two",
+   "at10": 13.397,
+   "at50": 13.517,
+   "at90": 13.814,
+   "to": 170.0,
+   "fastestAt": 13.467,
+   "from": 98.8
+  },
+  {
+   "clip": 42,
+   "move": "up",
+   "part": "fh",
+   "reader": "two",
+   "at10": 13.377,
+   "at50": 13.469,
+   "at90": 13.558,
+   "to": 213.8,
+   "fastestAt": 13.467,
+   "from": 103.8
+  },
+  {
+   "clip": 42,
+   "move": "up",
+   "part": "rh",
+   "reader": "two",
+   "at10": 13.378,
+   "at50": 13.504,
+   "at90": 13.592,
+   "to": 162.5,
+   "fastestAt": 13.533,
+   "from": 53.8
+  },
+  {
+   "clip": 42,
+   "move": "down",
+   "part": "hip",
+   "reader": "two",
+   "at10": 13.915,
+   "at50": 14.033,
+   "at90": 14.367,
+   "to": 103.8,
+   "fastestAt": 14.167,
+   "from": 203.8
+  },
+  {
+   "clip": 42,
+   "move": "down",
+   "part": "trunk",
+   "reader": "two",
+   "at10": 14.059,
+   "at50": 14.239,
+   "at90": 14.389,
+   "to": 90.0,
+   "fastestAt": 14.267,
+   "from": 34.0
+  },
+  {
+   "clip": 42,
+   "move": "down",
+   "part": "head",
+   "reader": "two",
+   "at10": 13.973,
+   "at50": 14.208,
+   "at90": 14.372,
+   "to": 130.0,
+   "fastestAt": 14.233,
+   "from": 371.2
+  },
+  {
+   "clip": 42,
+   "move": "down",
+   "part": "hoh",
+   "reader": "two",
+   "at10": 14.053,
+   "at50": 14.23,
+   "at90": 14.392,
+   "to": 20.0,
+   "fastestAt": 14.067,
+   "from": 180.0
+  },
+  {
+   "clip": 42,
+   "move": "down",
+   "part": "fh",
+   "reader": "two",
+   "at10": 13.927,
+   "at50": 14.082,
+   "at90": 14.228,
+   "to": 5.0,
+   "fastestAt": 14.2,
+   "from": 195.0
+  },
+  {
+   "clip": 42,
+   "move": "down",
+   "part": "rh",
+   "reader": "two",
+   "at10": 13.927,
+   "at50": 14.133,
+   "at90": 14.248,
+   "to": 20.0,
+   "fastestAt": 14.267,
+   "from": 162.5
+  },
+  {
+   "clip": 9,
+   "move": "down",
+   "part": "hip",
+   "reader": "one",
+   "at10": 14.458,
+   "at50": 14.647,
+   "at90": 14.742,
+   "to": 68.0,
+   "fastestAt": 14.705,
+   "from": 111.0
+  },
+  {
+   "clip": 9,
+   "move": "down",
+   "part": "head",
+   "reader": "one",
+   "at10": 14.487,
+   "at50": 14.595,
+   "at90": 14.773,
+   "to": 159.5,
+   "fastestAt": 14.538,
+   "from": 196.0
+  },
+  {
+   "clip": 9,
+   "move": "down",
+   "part": "fh",
+   "reader": "one",
+   "at10": 14.441,
+   "at50": 14.585,
+   "at90": 14.705,
+   "to": 39.0,
+   "fastestAt": 14.605,
+   "from": 102.0
+  },
+  {
+   "clip": 9,
+   "move": "down",
+   "part": "rh",
+   "reader": "one",
+   "at10": 14.513,
+   "at50": 14.649,
+   "at90": 14.893,
+   "to": 127.0,
+   "fastestAt": 14.638,
+   "from": 86.0
+  },
+  {
+   "clip": 9,
+   "move": "up",
+   "part": "hip",
+   "reader": "one",
+   "at10": 14.895,
+   "at50": 15.118,
+   "at90": 15.224,
+   "to": 125.0,
+   "fastestAt": 15.105,
+   "from": 68.0
+  },
+  {
+   "clip": 9,
+   "move": "up",
+   "part": "head",
+   "reader": "one",
+   "at10": 14.887,
+   "at50": 15.106,
+   "at90": 15.204,
+   "to": 221.5,
+   "fastestAt": 15.172,
+   "from": 159.5
+  },
+  {
+   "clip": 9,
+   "move": "up",
+   "part": "fh",
+   "reader": "one",
+   "at10": 14.836,
+   "at50": 14.923,
+   "at90": 15.229,
+   "to": 106.0,
+   "fastestAt": 14.905,
+   "from": 39.0
+  },
+  {
+   "clip": 9,
+   "move": "down",
+   "part": "hip",
+   "reader": "two",
+   "at10": 14.564,
+   "at50": 14.63,
+   "at90": 14.759,
+   "to": 64.2,
+   "fastestAt": 14.6,
+   "from": 89.5
+  },
+  {
+   "clip": 9,
+   "move": "down",
+   "part": "head",
+   "reader": "two",
+   "at10": 14.57,
+   "at50": 14.713,
+   "at90": 14.8,
+   "to": 142.2,
+   "fastestAt": 14.733,
+   "from": 174.5
+  },
+  {
+   "clip": 9,
+   "move": "down",
+   "part": "fh",
+   "reader": "two",
+   "at10": 14.542,
+   "at50": 14.645,
+   "at90": 14.755,
+   "to": 14.5,
+   "fastestAt": 14.567,
+   "from": 87.0
+  },
+  {
+   "clip": 9,
+   "move": "down",
+   "part": "rh",
+   "reader": "two",
+   "at10": 14.508,
+   "at50": 14.65,
+   "at90": 14.871,
+   "to": 142.2,
+   "fastestAt": 14.633,
+   "from": 85.0
+  },
+  {
+   "clip": 9,
+   "move": "up",
+   "part": "hip",
+   "reader": "two",
+   "at10": 14.895,
+   "at50": 15.093,
+   "at90": 15.277,
+   "to": 123.0,
+   "fastestAt": 15.267,
+   "from": 64.2
+  },
+  {
+   "clip": 9,
+   "move": "up",
+   "part": "head",
+   "reader": "two",
+   "at10": 14.879,
+   "at50": 15.114,
+   "at90": 15.29,
+   "to": 217.2,
+   "fastestAt": 14.9,
+   "from": 142.2
+  },
+  {
+   "clip": 9,
+   "move": "up",
+   "part": "fh",
+   "reader": "two",
+   "at10": 14.877,
+   "at50": 14.999,
+   "at90": 15.35,
+   "to": 104.0,
+   "fastestAt": 14.9,
+   "from": 14.5
+  }
+ ],
+ "dontUse": [
+  "head height over the hips in clip 43: the readers do not agree (correlation -0.22)",
+  "the start of the first rise in clip 43",
+  "clip 38 as proof of a save",
+  "clip 9 for the fold of the trunk: the camera looks along it"
+ ]
+}
