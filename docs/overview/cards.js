@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T21:53:39+01:00',
+  updated: '2026-12-23T21:55:33+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -73,9 +73,9 @@ window.LINEUP = {
       ] },
     { id: 'slower-legs', area: 'Movement', state: 'now', agents: 1, title: 'Slower legs in turns',
       what: 'The legs move at half pace while the stick is out, so changing stance in a turn tips the surfer less.',
-      now: 'The gentler version goes on. With the slow-board help switched on, as in your game, 97 of 300 turns end in a fall within 5 seconds, against 108 today. One way of using the buttons gets a little worse: 2 more of 30 fall.',
+      now: 'The gentler version goes on. A correction: the numbers that stood here with the slow-board help switched on came from an older version of that help than the one in your game. They are ridden again now on your own build, on three seas.',
       next: 'A film of three rides, today beside new, then your word.',
-      result: 'Falls within 5 seconds: 251 of 630 turns, against 280 today. On the new sea 133 of 252, against 158. The board turns and rides as fast as before.',
+      result: 'Without the slow-board help: falls within 5 seconds in 251 of 630 turns, against 280 today. On the new sea 133 of 252, against 158. The board turns and rides as fast as before.',
       crew: [
         { does: 'Tests the gentler legs', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
