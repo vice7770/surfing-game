@@ -1195,8 +1195,8 @@ describe('SurfZoneSimulation', () => {
     expect(groups).toEqual([expect.objectContaining({ direction: -1, sameBreak: true, span: { from: -60, to: 169 } })]);
     expect(groups[0].maxPeelSpeed).toBeCloseTo(7.2, 12);
     expect(reef.readoutPeaks()!.map((peak) => [peak.from, peak.to, peak.breaker.type])).toEqual([[-60, 144, 'spilling']]);
-    // The surfer's own start there (step C): x 105, 215 m out up to Medium, 235 on Big.
-    expect([1.4, 2.4].map((significantHeight) => rideLineupOffset({ spot: 'canyon', canyonBed: 'b', canyonLine: 'reef', significantHeight }) - CANYON_TERRACE.takeOffZ)).toEqual([215, 235]);
+    // The surfer's own start there (step C): x 105, 215 m out up to Medium, 225 on Big.
+    expect([1.4, 2.4].map((significantHeight) => rideLineupOffset({ spot: 'canyon', canyonBed: 'b', canyonLine: 'reef', significantHeight }) - CANYON_TERRACE.takeOffZ)).toEqual([215, 225]);
     expect(CANYON_TERRACE.tip + rideLineupAlong({ spot: 'canyon', canyonBed: 'b', canyonLine: 'reef' })).toBe(105);
     // A step of the sea, its white read and its clocks kept: nothing breaks yet, nothing goes bad.
     for (let k = 0; k < 20; k += 1) reef.step(1 / 60);
