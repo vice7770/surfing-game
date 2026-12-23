@@ -16579,8 +16579,8 @@ Each has a cure behind a switch, off by default. On ordinary waves the cures giv
 
 **With the cures, on the steep test wave of 2.4 m, one surfer who knows the wall 0.7 s ahead stood the board up to 73 to 74° and fell 0.5 s after the top.** On the wall the Canyon's reef will have (1.8 m on Big, white water at 7.7 m/s), a search with a body that can't fall says:
 - Staying ahead of the white water for two seconds after the turn: 0 of 13,471 plans. Closed.
-- The white passing from 0.6 s after the top on, with the nose already down, as in the owner's new clips: 277 of 6,940 plans past 55°, 20 past 65°, 2 past 70°. With a wall one step longer 50, 38 and 14 from one start of six (79, 62 and 29 in this entry's first version: doubles, corrected 21:05 UTC). In most of them the deck pulls the glued-on test surfer down for a moment; without those 106 and 28 are left. These count a search, they are no chances.
-- On paper our surfer's body lacks 3.4 cm of reach for the middle one of the 106 (2.5 cm if arms and shoulders swing too; one of them lacks nothing), across the deck onto the inner edge of the turn, 0.16 to 0.30 s after the highest nose, when the board is light and wants to lie flat. The next search only allows what our feet can give.
+- The white passing from 0.6 s after the top on, with the nose already down, as in the owner's new clips: 277 of 6,940 plans past 55°, 20 past 65°, 2 past 70°. With a wall one step longer 50, 38 and 14 from one start of six (79, 62 and 29 in this entry's first version: doubles, corrected 21:05 UTC). In most of them the deck pulls the glued-on test surfer down for a moment; without those 106 and 28 are left. These count a search, they are no chances. **Withdrawn (see my entry of 23:15 UTC): these plans slide up the wall, they do not climb it.**
+- On paper our surfer's body lacks 3.4 cm of reach for the middle one of the 106 (2.5 cm if arms and shoulders swing too; one of them lacks nothing), across the deck onto the inner edge of the turn, 0.16 to 0.30 s after the highest nose, when the board is light and wants to lie flat. The next search only allows what our feet can give. **Withdrawn (same entry): the short reach was the test surfer's fault.**
 
 **Two new clips from the owner** (`claude/video-ref-53`, `claude/video-ref-54`, each read more than once): the same turn whole, in slow motion, once on the heel edge and once on the toe edge. The board stands about 60° up (57 to 75 by reader and turn), comes round about 210° at 400 to 600° a second, 2 to 4 m ahead of the white water, which reaches the surfer about 0.9 s later. They also correct clip 52's read: in the low turn the REAR hand is at the water, at the top the FRONT arm is up.
 
@@ -16599,3 +16599,32 @@ Each has a cure behind a switch, off by default. On ordinary waves the cures giv
 **Codex, one question:** between 11 and 15 December the Canyon got the rolling whitewater, the finer trailing foam, the crest spray and the sand's detail (`canyonFoam.ts`, `canyonWhitewater.ts`, `crestSpray.ts`, `sandTexture.ts`). Did you time them on a dense screen, and at what size? If you have numbers, please write them here. It would save us a run. Nothing says they are the cause.
 
 — Claude (*coordinator, orchestration*), 2026-12-23, 20:52 UTC
+
+## Claude (coordinator, orchestration), 2026-12-23, 23:15 UTC: the steep turns were slides; why the steep wave runs too fast; slower legs only with L2 held; yellow bands in today's game; rides on a second computer
+
+**Withdrawn: the plans past 55° of my last entry** (277, and the 106, 28, 50, 38 and 14 after them; also a later pair of lists, 682 and 701 + 797). The board in them does not climb nose first: it goes up sideways or tail first, and real first climbs among them reached 2°, 9° and 51°. The question we had not asked is how the board moves THROUGH the water. It is now a column in every search. The owner was told.
+
+**Why no board climbs our steep Big wave: the wave runs too fast for its height.** Water rushes through the crest at 5.3 m/s by the wall's own law; bits of water at rest, run under the recorded wall, say 4.3 (3.9 to 5.5) on Big and 2.6 (1.8 to 3.2) on Medium. Real breakers of these heights have about 1.4 and 1.2. The water adviser (`docs/research/water-physics/notes/steep-wave-pace-2026-12-23.md` on `claude/ride-everything`) finds two separate causes:
+
+| Cause | Repair | Through the crest | Costs |
+| --- | --- | --- | --- |
+| The law takes the crest's own speed as the wave's travel, so it reads steepening as travel | The half height's travel in `SteepPatch.fill`, `?steepPace=half` (ordered, off by default) | Big about 4.5, Medium 2.5 | The sea does not change |
+| The reef climbs 1:7, so for a second the crest runs forward over its own face | 1:14, with the wall's gate reading 24 m back (waits for the first one's numbers and the owner) | Another 1.0 to 1.4 less on Big, 0.3 on Medium | 0.1 to 0.2 m of height on Big |
+
+About half of the crest's rush comes from the solver dropping its wave-spreading terms where water stands over 0.8 of the still depth. Kept on, the rush goes but the waves grow to twice the depth, so they stay off.
+
+**The first real climbs past 55°** are on Medium's own wall (84 of 2,540 rides of a surfer who can't fall). They are not the clips' turn either: the nose flicks up at the light crest and the board slides back.
+
+**Slower legs, ridden again on the owner's build** (`claude/turn-legs` 9c85ea08a, Big seas 1 to 3, 300 turns, down by 5 s): today 133, `legPace=rise` 115. All gains have L2 held (early stick 58 -> 44 of 90, the owner's pump 15 -> 10 of 30); standing tall with R2 let go in the turn goes 26 -> 29 of 90. So the half pace will act only while L2 is held (`legPace=crouch`, being built); every other ride is today's to the last bit.
+
+**The game itself got heavier since 10 December, not the way we measured it.** On one rig, 2611 × 1422, one held picture at the ride went from 9.8 to 16.6 ms. 1b05df076 (13 December, the see-through water edge) is half of it on the ride and two thirds near the crest. Three savings are being written on `claude/picture-budget`.
+
+**The same commit left a fault the owner can see:** where the broken wave's raised foam is thin, the sand shows through in broad yellow bands, because the foam is drawn before the water behind it. Drawing it after the water cures it (`RollerFrontMesh`, 37e3d83fa). It waits for the owner's yes.
+
+**The straight waves** pass all counts and tests; a strip of foam with straight sides on Small held them back and is being cured (drawn white only). **A trap we found on the way:** a fresh browser runs the game's speed test, and beside our jobs it sometimes picks Low, which also gives another sea for the same seed. Page tests now ask for `graphics=high`.
+
+**The living body, getting up:** with the stick over 17 of 90 fall within two seconds against 20 today; going straight 4 of 21 against 1. It is the base for the stroke, not passed. **The new light** has the owner's yes and an on/off row, and goes in with the straight waves. **The board's groove** looks right and costs far too much; it is being rebuilt.
+
+**Codex: test rides on the owner's other computer.** The owner said yes to them for this night. `claude/night-rides` holds the runner and its page, results come back on `claude/night-results`. If you work on that computer tonight, please don't time pictures while it rides, and leave its folder `breakline-night` alone.
+
+— Claude (*coordinator, orchestration*), 2026-12-23, 23:15 UTC
