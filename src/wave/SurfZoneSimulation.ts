@@ -1,5 +1,5 @@
 import {
-  BAR_BREAK, CANYON_TERRACE, PADANG, REEF, canyonArmAt, canyonBankEdge, canyonBankJoin, canyonBankOn, canyonBarAt, canyonBars, canyonEnd, canyonJoin, canyonOnset, canyonPeelAt, canyonReefSpan, canyonShape, canyonTerraceOn, createSpot, onDay, padangForeFootZ, padangReefAt, pointOnset, reefLedgeAt, smoothstep, type BarBreakRule, type CanyonBed, type CanyonJoinRule, type CanyonLine, type CanyonMiddle, type CanyonShape, type SpotName, type SurfSpot,
+  BAR_BREAK, CANYON_TERRACE, PADANG, REEF, canyonArmAt, canyonBankEdge, canyonBankJoin, canyonBankOn, canyonBarAt, canyonBars, canyonEnd, canyonJoin, canyonOnset, canyonPeelAt, canyonReefSpan, canyonRunLineZ, canyonShape, canyonTerraceOn, createSpot, onDay, padangForeFootZ, padangReefAt, pointOnset, reefLedgeAt, smoothstep, type BarBreakRule, type CanyonBed, type CanyonJoinRule, type CanyonLine, type CanyonMiddle, type CanyonShape, type SpotName, type SurfSpot,
 } from './Bathymetry';
 import { BoussinesqSolver, KENNEDY_END, madsenSorensenWaveNumber } from './BoussinesqSolver';
 import { BreakingModel, PeelTracker, aFrameEstimate, breakerDepthFor, type PeelEstimate } from './Breaking';
@@ -946,7 +946,7 @@ export interface SurfZoneConfig {
    *
    * 'reef' (the `?canyonLine=reef` dev switch, off by default; canyon-reef, 2026-12-23; the owner: "I want the wave straight
    * parallel to the beach", "expand the reef"): the straight map with the slanted reef (`CANYON_TERRACE`), which brings its own
-   * floor, one starting place and one run of the white (`CanyonRun`, at its own pace) and a cross-shore step that keeps a
+   * floor, one starting place and one run of the white (`CanyonRun`, along one line on the map) and a cross-shore step that keeps a
    * waiting wave's crest (`SolverOptions.sharpCrests`); its page's swell is `CANYON_TERRACE.spreading` narrow
    * (`surfZoneConfigFor`). `canyonMiddle`, `barBreak`, `canyonHold` and `canyonPocket` belong to the sandbars and are ignored.
    */
@@ -961,6 +961,11 @@ export interface SurfZoneConfig {
   canyonHold?: number;
   /** With `canyonHold`: a crest whose height over its still depth passes this breaks wherever its white is (`?holdLimit`, for A/Bs); none by default. */
   canyonHoldLimit?: number;
+  /**
+   * 'clock': on the straight map (`canyonLine` 'reef') every wave's white runs at one pace (`CANYON_TERRACE.pace`) instead of
+   * along its line on the map (`canyonRunLineZ`): for comparison only, no switch sets it.
+   */
+  canyonRun?: 'clock';
   /**
    * How version C's bank passes its breaking age along its crests (`canyonJoin`, the water-physics advisor's second ruling,
    * 2026-11-04): 'bed', the default, keyed to the bed (rule A on its face, the reef's gate on its top, back and inside); 'zone',
@@ -1909,7 +1914,7 @@ export const CANYON_HALF_RIDE_LINEUP: readonly { readonly significantHeight: num
  * Where the rider starts and relaunches, m seaward of the take-off: the config's (`startOut`, the `?startOut` dev switch),
  * else the Canyon's for its size (`CANYON_RIDE_LINEUP`), else RIDE_LINEUP_OFFSET. Online spawns start here too.
  */
-export function rideLineupOffset(config: Pick<SurfZoneConfig, 'spot' | 'significantHeight' | 'startOut' | 'canyonBed' | 'poolWaves' | 'poolBarrel' | 'poolSize'>): number {
+export function rideLineupOffset(config: Pick<SurfZoneConfig, 'spot' | 'significantHeight' | 'startOut' | 'canyonBed' | 'canyonLine' | 'poolWaves' | 'poolBarrel' | 'poolSize'>): number {
   if (config.startOut !== undefined && Number.isFinite(config.startOut)) return config.startOut;
   // The Wave Pool's Barrel floors: their own starts (`POOL_STRAIGHT.startOut`, `POOL_BARREL.startOut`, the catch probe's).
   if (config.spot === 'pool' && config.poolWaves === 'barrel') {
@@ -1918,6 +1923,8 @@ export function rideLineupOffset(config: Pick<SurfZoneConfig, 'spot' | 'signific
   if (config.spot !== 'canyon') return RIDE_LINEUP_OFFSET;
   // Version C's start on its bank (canyon-c); versions B and A at the upcoast peak (canyon-b left it as it was).
   const c = canyonShapeOf(config);
+  // The straight map's own (`CANYON_TERRACE.startOut`).
+  if (canyonTerraceOn(c)) return onDay(CANYON_TERRACE.startOut, c.day);
   const sizes = config.canyonBed === 'half' ? CANYON_HALF_RIDE_LINEUP : canyonBankOn(c) ? CANYON_BANK_RIDE_LINEUP : CANYON_RIDE_LINEUP;
   const height = config.significantHeight;
   if (!(height > sizes[0].significantHeight)) return sizes[0].offset;
@@ -1933,8 +1940,12 @@ export function rideLineupOffset(config: Pick<SurfZoneConfig, 'spot' | 'signific
 /** The Canyon's start, m along x from its take-off: −x is screen-left in the start's front view (the owner, 2026-11-08). */
 export const CANYON_START_ALONG = -10;
 
-/** Where the rider starts along the shore from the take-off, m (`canyonStart`): CANYON_START_ALONG at the Canyon, else 0. */
-export function rideLineupAlong(config: Pick<SurfZoneConfig, 'spot' | 'canyonStart'>): number {
+/**
+ * Where the rider starts along the shore from the take-off, m (`canyonStart`): CANYON_START_ALONG at the Canyon, on its
+ * straight map its own (`CANYON_TERRACE.startAlong`), else 0.
+ */
+export function rideLineupAlong(config: Pick<SurfZoneConfig, 'spot' | 'canyonStart' | 'canyonBed' | 'canyonLine'>): number {
+  if (config.spot === 'canyon' && canyonTerraceOn(canyonShape(config.canyonBed, undefined, config.canyonLine))) return CANYON_TERRACE.startAlong;
   return config.spot === 'canyon' && config.canyonStart !== 'old' ? CANYON_START_ALONG : 0;
 }
 
@@ -2286,7 +2297,10 @@ export class SurfZoneSimulation {
       ? new BoussinesqSolver(grid, depthAt, { waterLevel: config.tide, breaking: kennedy, ...(terrace ? { sharpCrests: true } : {}) })
       : new ShallowWaterSolver(grid, depthAt, { waterLevel: config.tide });
     // The straight map's one run of the white (canyon-reef): the sea's own rule there, whatever is drawn.
-    if (terrace && this.solver instanceof BoussinesqSolver) this.hold = new CanyonRun(this.solver, CANYON_TERRACE, onDay(CANYON_TERRACE.pace, shape.day), tank.fineFrom);
+    if (terrace && this.solver instanceof BoussinesqSolver) {
+      const line = config.canyonRun === 'clock' ? undefined : (x: number) => canyonRunLineZ(x, shape.day);
+      this.hold = new CanyonRun(this.solver, { ...CANYON_TERRACE, line }, onDay(CANYON_TERRACE.pace, shape.day), tank.fineFrom);
+    }
     this.sea = surfZoneSea(config);
     if (this.solver instanceof BoussinesqSolver) this.solver.onsetScale = windOnsetScale(config.windSpeed ?? 0, this.breakerDepth());
     const spinUp = (config.spinUpPeriods ?? 2) * config.peakPeriod;
