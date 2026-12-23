@@ -408,7 +408,7 @@ async function drawLooks(hooks: RecordingHooks, looks: NonNullable<FoamShot['loo
     camera.rotateY(turn);
     water.setFoamLace(lace);
     camera.updateMatrixWorld();
-    await draw(name, () => { live.pieces.mesh.material.visible = false; if (heldPlace) pieces.show(heldPlace, heldMove); else pieces.follow(live.motion); water.foamTone = under ? tone : undefined; water.written = undefined; });
+    await draw(name, () => { live.pieces.mesh.material.visible = false; if (heldPlace) { pieces.show(heldPlace, heldMove); pieces.light((hooks as Any).renderer); } else pieces.follow(live.motion, (hooks as Any).renderer); water.foamTone = under ? tone : undefined; water.written = undefined; });
     camera.rotateY(-turn);
     water.setFoamLace(true);
     camera.updateMatrixWorld();
@@ -429,7 +429,7 @@ async function drawLive(hooks: RecordingHooks, head: Any, camera: PerspectiveCam
     if (!liveDrawn.has(name)) liveDrawn.set(name, FoamPieces.of(await sheetOf(sheet), mode.rollerFront.water.materialUniforms, run.motion, look && { ...PIECES_LOOK, ...look }));
     const pieces = liveDrawn.get(name);
     const { place, move } = run.read((hooks as Any).renderer);
-    pieces.follow(run.motion);
+    pieces.follow(run.motion, (hooks as Any).renderer);
     await alone(hooks, head, pieces, place, move, (set) => draw(name, set));
     await log({ live: name, power: run.power, ...run.count(camera.position, mode.config?.dx ?? 1) });
   }

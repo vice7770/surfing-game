@@ -96,6 +96,36 @@ const PASSES = `(()=>{ const f=breaklineDiagnostics.mode.liveFoam, m=f.motion, P
 const VERSUS = `(async()=>{ const {FoamPieces:Other}=await import('${process.env.VS}'), m=breaklineDiagnostics.mode, f=m.liveFoam, mine=f.pieces, other=Other.of(mine.asset, m.rollerFront.water.materialUniforms, f.motion), follow=mine.follow.bind(mine); m.scene.add(other.mesh);
   let arm='new', next=0, since=0, n=0, bag=[]; window.__splits=true; mine.follow=(motion,r)=>{ if(arm==='new') follow(motion,r); else mine.show(undefined); if(arm==='old') other.follow(motion,r); else other.show(undefined); };
   const g=()=>{ const t=performance.now(); if(t>next){ if(!bag.length){ bag=['old','new','undrawn'].map((v)=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map((v)=>v[1]); if(bag[0]===arm) bag.reverse(); } arm=bag.shift(); next=t+500; since=0; n++; } since++; window.__arm=since>6?arm+':'+n:null; requestAnimationFrame(g) }; requestAnimationFrame(g); })()`;
+/**
+ * The price of every pass by itself: the sea is held still, so nothing else works on the card, and each pass is drawn forty times into the
+ * place it is always drawn into, and waited for. Round after round in another order; the middle of the rounds, ms a time.
+ */
+const PRICES = (rounds) => `(async()=>{ const m=breaklineDiagnostics.mode, f=m.liveFoam, r=breaklineDiagnostics.renderer, gl=r.getContext(), P=f.motion.pile.passes, wait=(ms)=>new Promise((k)=>setTimeout(k,ms));
+  const camera=m.camera.camera, Scene=m.scene.constructor, passes={...P,free:f.motion.freePass,freeSum:f.motion.freeSumPass,move:f.motion.pass}, calls={}, shade=f.pieces.pile?.shade; if(shade) passes.shade=shade.pass;
+  for(const [name,pass] of Object.entries(passes)){ const draw=pass.draw; pass.draw=function(...a){ calls[name]=a; return draw.apply(this,a); }; pass.__draw=draw; }
+  const mesh=f.pieces.mesh, before_=mesh.onBeforeRender; let home=null; mesh.onBeforeRender=(...a)=>{ home=r.getRenderTarget(); before_.apply(mesh,a); };
+  for(let i=0;i<200&&Object.keys(calls).length<Object.keys(passes).length;i++) await wait(50); window.__hold=true; await wait(500);
+  const jobs={nothing:()=>{}}; for(const [name,pass] of Object.entries(passes)) if(calls[name]) jobs[name]=name==='move'?()=>pass.__draw(r,f.motion.state.target):()=>pass.__draw(...calls[name]);
+  const drawn=(mesh)=>{ const s=new Scene(); s.environment=m.scene.environment; s.children.push(mesh); s.matrixWorldAutoUpdate=false; return ()=>{ r.setRenderTarget(home); r.render(s,camera); }; };
+  const pieces={now:f.pieces}; ${process.env.VS ? `{ const {FoamPieces:Other}=await import('${process.env.VS}'); pieces.other=Other.of(f.pieces.asset,m.rollerFront.water.materialUniforms,f.motion); pieces.other.show(f.motion.state.uniforms.foamPlace.value,f.motion.state.uniforms.foamMove.value); }` : ''}
+  for(const [name,p] of Object.entries(pieces)){ const go=drawn(p.mesh); jobs['pieces '+name]=go; jobs['corners '+name]=()=>{ gl.enable(gl.SCISSOR_TEST); gl.scissor(0,0,1,1); go(); gl.disable(gl.SCISSOR_TEST); }; }
+  // The whole picture as the game draws it, with and without them: here the water hides what lies behind it. Dear, so only ten times.
+  const whole=(name)=>()=>{ mesh.visible=name==='now'; if(pieces.other) pieces.other.mesh.visible=name==='other'; r.setRenderTarget(home); r.autoClear=true; r.render(m.scene,camera); r.autoClear=false; mesh.visible=true; }; jobs['picture without']=whole(''); for(const name of Object.keys(pieces)) jobs['picture '+name]=whole(name); if(pieces.other) m.scene.add(pieces.other.mesh);
+  const auto=r.autoClear, target=r.getRenderTarget(), rows={}; const before=f.count(r).alive, bad={}; while(gl.getError()); r.autoClear=false; for(const [name,job] of Object.entries(jobs)){ job(); const e=gl.getError(); if(e) bad[name]=e; } await wait(300);
+  // The card works out only the last of several opaque passes into one place: a tiny other one stands between them.
+  const tiny=new (f.motion.state.present.constructor)(1,1);
+  // Nothing else may be drawn meanwhile: the page's own pictures wait.
+  const raf=window.requestAnimationFrame, later=[]; window.requestAnimationFrame=(g)=>{ later.push(g); return 0; }; await wait(100);
+  const port=new MessageChannel(), turn=()=>new Promise((k)=>{ port.port1.onmessage=k; port.port2.postMessage(0); });
+  const done=async()=>{ const sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0); gl.flush(); while(gl.clientWaitSync(sync,0,0)===gl.TIMEOUT_EXPIRED) await turn(); gl.deleteSync(sync); };
+  for(let n=0;n<${rounds};n++) for(const name of Object.keys(jobs).map((v)=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map((v)=>v[1])){ r.setRenderTarget(home); r.clear(false,true,false); await done(); const K=name.startsWith('picture')?10:40, t=performance.now(); for(let k=0;k<K;k++){ jobs[name](); r.setRenderTarget(tiny); r.clear(true,false,false); r.setRenderTarget(null); } await done(); (rows[name]??=[]).push((performance.now()-t)/K); }
+  r.info.autoReset=false; r.info.reset(); r.setRenderTarget(null); jobs['pieces now'](); bad.triangles=r.info.render.triangles; r.info.autoReset=true; bad.home=home?home.width+'x'+home.height+' '+home.samples+' samples, type '+home.texture.type:'canvas'; mesh.onBeforeRender=before_; tiny.dispose(); if(pieces.other){ m.scene.remove(pieces.other.mesh); pieces.other.mesh.visible=true; } window.requestAnimationFrame=raf; for(const g of later) raf(g);
+  r.autoClear=auto; r.setRenderTarget(target); const mid=(v)=>v.sort((a,b)=>a-b)[v.length>>1]; const out=Object.fromEntries(Object.entries(rows).map(([k,v])=>[k,[+mid(v).toFixed(3),+v[v.length>>2].toFixed(3),+v[(3*v.length)>>2].toFixed(3)]]));
+  for(const pass of Object.values(passes)){ delete pass.draw; } window.__hold=false; return {out,bad,count:before+' before, '+f.count(r).alive+' after',lost:gl.isContextLost(),calls:Object.keys(calls).length,canvas:r.domElement.width+'x'+r.domElement.height}; })()`;
+/** The page's own pictures over a sea held still: as they are, with one step of the movement in each, and without the pieces. The frame timer without the sea beside it. */
+const HELD = `(()=>{ const f=breaklineDiagnostics.mode.liveFoam, pieces=f.pieces, follow=pieces.follow; let arm='base', next=0, since=0, n=0, bag=[]; window.__hold=true; window.__splits=true;
+  pieces.follow=(m,r)=>{ if(arm==='steps') m.step(r,f.time,f.thrown,0,{x:m.from.x,y:m.from.y,z:m.from.z,w:m.from.w},{fresh:'same'}); follow.call(pieces,m,r); pieces.mesh.layers.set(arm==='undrawn'?9:0); };
+  const g=()=>{ if(!window.__splits){ delete pieces.follow; pieces.mesh.layers.set(0); window.__hold=false; return; } const t=performance.now(); if(t>next){ if(!bag.length){ bag=['base','steps','undrawn'].map((v)=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map((v)=>v[1]); if(bag[0]===arm) bag.reverse(); } arm=bag.shift(); next=t+500; since=0; n++; } since++; window.__arm=since>6?arm+':'+n:null; requestAnimationFrame(g) }; requestAnimationFrame(g); })()`;
 const plan = JSON.parse(readFileSync(planFile, 'utf8')), out = [], file = `${here}live-${tag}.json`, began = Date.now();
 /** One arm's page: the parts one after the other. */
 async function measure(arm, round) {
@@ -125,5 +155,20 @@ async function measure(arm, round) {
   return rows;
 }
 if (what === 'run') console.log(run('pmset', '-g', 'batt').split('\n')[0], '| load', loadavg()[0].toFixed(1), '|', run('git', '-C', here, 'rev-parse', '--short', 'HEAD').trim());
+if (what === 'price') {
+  // One moment of each place, in the order of the sea.
+  const p = await open(url(arms[0])), got = {}, held = [];
+  try {
+    await paddleOut(p, true); await p.js('(()=>{const m=breaklineDiagnostics.mode, ad=m.advance; m.advance=(s,i,r)=>ad(window.__hold?0:s,i,r);})()');
+    for (const [name, at, view] of (process.env.DRY ? [['dry', 268, views.close]] : [['ride', 309, null], ['close', 325, views.close], ['full', 349, views.full]].filter(([name]) => !process.env.AT || process.env.AT.includes(name)))) {
+      await p.until(`${sea}>=${at - 5}`, 300000); await p.js(view ? `window.__eye={view:${JSON.stringify(view)},path:${JSON.stringify(plan.path)}}` : 'window.__eye=null'); await p.until(`${sea}>=${at}`, 120000);
+      writeFileSync(`${here}price-${name}.jpg`, Buffer.from((await p.send('Page.captureScreenshot', { format: 'jpeg', quality: 85 })).data, 'base64')); const { out: prices, count, canvas, bad, lost, calls } = got[name] = await p.js(PRICES(15)); console.log(`${name}: ${count} pieces, ${canvas}, load ${loadavg()[0].toFixed(1)}`, JSON.stringify({ bad, lost, calls })); for (const [job, [mid, low, high]] of Object.entries(prices)) console.log(`  ${job.padEnd(16)} ${mid.toFixed(3)} ms (${low.toFixed(3)} to ${high.toFixed(3)})`);
+      await p.js(HELD); await wait(1500); await p.js('__perf.startSample()'); await wait(24000); await p.js('__perf.sampling=false'); await wait(300);
+      held.push({ round: 0, arm: arms[0], part: name, load: +loadavg()[0].toFixed(1), seaPace: 0, gpuRows: await p.js('__perf.gpuRows.filter((r)=>r.sea).map((r)=>[r.sea,+r.ms.toFixed(2)])') }); await p.js('window.__splits=false'); await wait(100); writeFileSync(`${here}live-${tag}-held.json`, JSON.stringify(held));
+    }
+    console.log('errors', p.errors.length, p.errors.slice(0, 2));
+  } catch (e) { console.log('FAILED', String(e.message).slice(0, 400), p.errors.slice(0, 2)); } finally { await p.close(); }
+  writeFileSync(file, JSON.stringify(got, null, 1)); process.exit(0);
+}
 for (let round = 0; round < rounds; round++) for (const arm of round % 2 ? [...arms].reverse() : arms) { out.push(...await measure(arm, round)); if (what !== 'look') writeFileSync(file, JSON.stringify(out, null, 1)); }
 console.log('BENCHDONE', ((Date.now() - began) / 60000).toFixed(1), 'minutes'); process.exit(0);

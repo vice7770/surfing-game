@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { CustomBlending, DataTexture, FloatType, OneFactor, RGBAFormat, ShaderLib, Texture, Vector2, Vector4, ZeroFactor } from 'three';
+import { CustomBlending, DataTexture, FloatType, OneFactor, RGBAFormat, ShaderLib, Texture, Vector2, Vector4, ZeroFactor, type Mesh, type RawShaderMaterial, type Scene, type WebGLRenderer } from 'three';
 import { describe, expect, it } from 'vitest';
 import { FoamPieces, PIECES_LOOK } from './FoamPieces';
 import { FoamMotion } from './foamMotion';
@@ -16,6 +16,17 @@ const make = (motion?: FoamMotion) => {
   return { pieces, shader };
 };
 const places = (width: number, height: number) => new DataTexture(new Float32Array(width * height * 4).fill(-1), width, height, RGBAFormat, FloatType);
+
+/** A renderer that only notes what is drawn where. */
+const noting = () => {
+  const drawn: { into: unknown; pass: string }[] = [];
+  let target: unknown = null;
+  const renderer = {
+    autoClear: true, getRenderTarget: () => target, setRenderTarget: (to: unknown) => { target = to; }, getClearAlpha: () => 1, getClearColor: (c: unknown) => c, setClearColor: () => {}, clear: () => {},
+    render: (scene: Scene) => { drawn.push({ into: target, pass: ((scene.children[0] as Mesh).material as RawShaderMaterial).fragmentShader }); },
+  } as unknown as WebGLRenderer;
+  return { renderer, drawn, target: () => target };
+};
 
 describe('the drawing of single pieces', () => {
   it('has nothing of its own to draw: no body, only what stands in the engine\'s two textures', () => {
@@ -74,12 +85,12 @@ describe('the drawing of single pieces', () => {
   it('follows a motion: its pieces as the last swap left them, lit by its pile', () => {
     const motion = motionOf();
     const { pieces, shader } = make(motion);
-    pieces.follow(motion);
+    pieces.follow(motion, noting().renderer);
     expect(shader.uniforms.foamPlace.value).toBe(motion.state.present.textures[0]);
     expect(shader.uniforms.foamMove.value).toBe(motion.state.present.textures[1]);
     const before = shader.uniforms.foamPlace.value;
     motion.state.swap();
-    pieces.follow(motion);
+    pieces.follow(motion, noting().renderer);
     expect(shader.uniforms.foamPlace.value).not.toBe(before);
     for (const [name, uniform] of Object.entries(motion.pile.uniforms)) expect(shader.uniforms[name]).toBe(uniform);
     motion.dispose();
@@ -96,9 +107,45 @@ describe('the drawing of single pieces', () => {
     const { shader } = make(motionOf());
     expect(shader.vertexShader).toContain('level < 3 ? 1.5 * ( 1.0 - smoothstep( 2.0, 18.0, min( within.x, within.y ) ) ) : 0.0');
     // The drawing itself reads the pile in no other way.
-    const drawing = shader.vertexShader.slice(shader.vertexShader.indexOf('float fpOver('));
+    const drawing = shader.vertexShader.slice(shader.vertexShader.indexOf('float fpTop('));
     expect(drawing).toContain('fpPileAt(');
     expect(drawing).not.toContain('foamPileAt(');
+  });
+
+  it('works the light on the mass out once a picture, by the pile\'s cells, and reads it at the corners', () => {
+    const motion = motionOf();
+    const { pieces, shader } = make(motion);
+    const { renderer, drawn, target } = noting();
+    pieces.follow(motion, renderer);
+    expect(drawn).toHaveLength(1);
+    const { into, pass } = drawn[0] as { into: { textures: Texture[]; width: number; height: number }; pass: string };
+    // As many cells as the pile has, whatever the number of pieces, and the renderer is left as it was.
+    const pile = motion.pile.uniforms.foamPile.value.image as { width: number; height: number };
+    expect([into.width, into.height]).toEqual([pile.width, pile.height]);
+    expect(target()).toBe(null);
+    expect([shader.uniforms.foamShadeLies.value, shader.uniforms.foamShadeSun.value]).toEqual(into.textures);
+    // Both work it out with the same words: in the pass by cells, at a corner only where the pile has none.
+    const words = (text: string) => text.slice(text.indexOf('float fpTop('), text.indexOf('\n}', text.indexOf('vec2 fpLight(')));
+    expect(words(pass).length).toBeGreaterThan(500);
+    expect(words(shader.vertexShader)).toBe(words(pass));
+    const corner = shader.vertexShader.slice(shader.vertexShader.indexOf('// The pile\'s light where this corner is'));
+    expect(corner).toContain('if ( ! fpShadeAt( at, up, lit ) ) lit = fpLightOnce( world, sea, up );');
+    expect(corner.match(/waterHeightAt\(|fpPileAt\(|fpTop\(/g)).toEqual(['waterHeightAt(']);
+    motion.dispose();
+  });
+
+  it('looks nothing up for a piece outside the picture', () => {
+    const { vertexShader } = make(motionOf()).shader;
+    const body = vertexShader.slice(vertexShader.indexOf('vec4 mvPosition = viewMatrix'));
+    const asks = body.indexOf('if ( seen && kind < 3.5 && radius > 0.0 )');
+    expect(asks).toBeGreaterThan(0);
+    expect(body.search(/waterHeightAt\(|fpPileAt\(|foamLayerAt\(|foamSpeedAt\(/)).toBeGreaterThan(asks);
+    // The room it is given holds the largest handful of spray, drawn out as far as it goes, and a piece that sinks.
+    const [, times, more] = /float room = ([\d.]+) \* radius \+ ([\d.]+);/.exec(body)!.map(Number);
+    const far = Math.hypot(Math.sqrt(PIECES_LOOK.long[1]), 1 / Math.sqrt(PIECES_LOOK.long[0]));
+    expect(more).toBeGreaterThan(1.4 * PIECES_LOOK.spray.most * far);
+    expect(times).toBeGreaterThan(far + Math.sqrt(PIECES_LOOK.long[1]) + 1 - PIECES_LOOK.stands);
+    expect(more).toBeGreaterThanOrEqual(0.3);
   });
 
   it('leaves room in the sixteen textures a program may read', () => {
@@ -107,6 +154,6 @@ describe('the drawing of single pieces', () => {
     // What three's own text could read stands behind its switches, which this material leaves off; the sky is one more.
     const threes = new Set(named(`${ShaderLib.standard.vertexShader}\n${ShaderLib.standard.fragmentShader}`));
     const ours = new Set(named(`${vertexShader}\n${fragmentShader}`).filter((name) => !threes.has(name)));
-    expect([...ours].sort()).toEqual(['foamHeap', 'foamMap', 'foamMove', 'foamPile', 'foamPlace', 'fpSheetA', 'fpSheetB', 'waterSurface']);
+    expect([...ours].sort()).toEqual(['foamHeap', 'foamMap', 'foamMove', 'foamPile', 'foamPlace', 'foamShadeLies', 'foamShadeSun', 'fpSheetA', 'fpSheetB', 'waterSurface']);
   });
 });
