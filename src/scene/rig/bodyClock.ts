@@ -1,8 +1,9 @@
 /** One step of a movement: from the time `at`, s, to `goal` in `lasts` s. */
 export interface ClockStep { at: number; goal: number; lasts: number }
 
-/** A move cut short toward a goal ahead of it takes no less than this, s. */
+/** A move cut short toward a goal ahead of it takes no less than this, s; and one already there, this for a small change of its goal. */
 const LEAST = 0.15;
+const AGAIN = 0.3;
 
 /**
  * **One part of the drawn body on its own clock** (docs/superpowers/specs/2026-12-23-human-movement-design.md): it goes to
@@ -52,14 +53,16 @@ export class BodyClock {
     this.run(this.now);
   }
 
-  /** The movement it is in, changed on the way (a trigger pressed further): the step under way still ends in its time, or `LEAST` s from now where that is later, and the ones to come are the new ones. */
+  /** The movement it is in, changed on the way (a trigger pressed further): the step under way still ends in its time, or `LEAST` s from now where that is later (`AGAIN` where it had ended), and the ones to come are the new ones. */
   change(steps: readonly ClockStep[]): void {
     if (!steps.length) return;
     let under = -1;
     while (under + 1 < steps.length && steps[under + 1].at <= this.now) under += 1;
     this.steps = steps.slice(under + 1).map((step) => ({ ...step }));
     this.goal = steps[steps.length - 1].goal;
-    if (under >= 0) this.begin(steps[under].goal, Math.max(LEAST, steps[under].at + steps[under].lasts - this.now));
+    if (under < 0) return;
+    const left = steps[under].at + steps[under].lasts - this.now;
+    this.begin(steps[under].goal, left > 0 ? Math.max(LEAST, left) : AGAIN);
   }
 
   /** When it comes to rest at its goal. */

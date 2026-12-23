@@ -293,3 +293,24 @@ describe('riding along', () => {
     expect(last(frames).trunk.nose).toBeCloseTo(POSES.compress.trunk.nose, 0);
   });
 });
+
+describe('a real stick and trigger', () => {
+  /** Out in 0.1 s, held a second and a half, never quite still, and back. */
+  const thumb = (t: number, from: number, until: number) => Math.max(0, Math.min(1, (t - from) / 0.1, (until - t) / 0.1)) * (0.96 + 0.04 * Math.sin(23 * t));
+  it('turns the body as a clean one does, and once', () => {
+    for (const way of [-1, 1]) {
+      const clean = play((t) => ({ compress: 1, stick: t >= 0.5 && t < 1.4 ? way : 0 }), 3);
+      const real = play((t) => ({ compress: 1, stick: way * thumb(t, 0.47, 1.45) }), 3);
+      clean.forEach((frame, n) => { if (frame.t < 1.35 || frame.t > 2.6) for (const i of [0, 1, 3, 5, 6, 8, 9]) expect(Math.abs(frame.all[i] - real[n].all[i]), `${way} ${i} at ${frame.t}`).toBeLessThan(12); });
+    }
+  });
+  it('a trigger held not quite still doesn\'t bring the rear elbow back again', () => {
+    const real = play((t) => ({ compress: thumb(t, 0.5, 9) }), 4).filter((f) => f.t > 2.2);
+    for (const i of [0, 1, 8, 9]) expect(Math.max(...real.map((f) => f.all[i])) - Math.min(...real.map((f) => f.all[i]))).toBeLessThan(3);
+  });
+  it('R2 let go with L2 still held is a movement of its own', () => {
+    const body = new BodyMoves();
+    for (let n = 0; n < 120; n += 1) body.update(n / 60, { stick: 0, crouch: 1, compress: n > 20 && n < 90 ? 1 : 0 }, 'regular');
+    expect(body.movement).toBe('up');
+  });
+});
