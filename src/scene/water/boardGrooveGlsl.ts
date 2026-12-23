@@ -1,0 +1,231 @@
+import { Vector2, Vector4 } from 'three';
+import { GROOVE, GROOVE_SLICES, GROOVE_STRIDE } from '../../wave/boardGroove';
+import { GROOVE_PATCH, type GrooveReach, groovePatchDiscard, groovePatchHeight, groovePatchPars, groovePatchUniforms, groovePatchVertexPars } from './groovePatch';
+
+/**
+ * `?boardGroove=on` in the Canyon's Rich water: the fine patch round the board (`groovePatch.ts`) and the groove the board
+ * cuts in it, by the law of `src/wave/boardGroove.ts`. Off, no program and no picture changes. It only adds lines, and
+ * none that `waterMood.ts` looks for is touched.
+ */
+export const boardGroove = { on: false };
+const listeners = new Set<() => void>();
+
+/** Called whenever the switch changes: the water's Rich program compiles again. */
+export function onBoardGrooveChange(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+/** The switch as a sea's config says (absent: off). */
+export function applyBoardGrooveConfig(config: { boardGroove?: 'on' } | undefined): void {
+  const on = config?.boardGroove === 'on';
+  if (boardGroove.on === on) return;
+  boardGroove.on = on;
+  for (const listener of listeners) listener();
+}
+
+/** The Rich program's cache-key part: empty with the switch off. */
+export function boardGrooveProgramKey(): string {
+  return boardGroove.on ? '-groove' : '';
+}
+
+/**
+ * The groove as this picture draws it: the ride's slices (`BoardGroove.pack`), those along the hull carried with the drawn
+ * board, those in the water aged from the snapshot's moment to the picture's.
+ */
+export class BoardGrooveView {
+  /** The slices for the program, `GROOVE_STRIDE` numbers each; `count` of them. */
+  readonly slices = new Float32Array(GROOVE_SLICES * GROOVE_STRIDE);
+  count = 0;
+  x = 0;
+  z = 0;
+  dirX = 0;
+  dirZ = 1;
+  time = 0;
+  readonly reach: GrooveReach = { ahead: 0, behind: 0, left: 0, right: 0 };
+
+  /**
+   * `packed`, `count`: the snapshot's; `lag` s from its moment to the drawn one (under 0: drawn behind it); `offset`
+   * the drawn board over the snapshot's, m; `pose` the drawn board's place and turn (x, y, z, quaternion).
+   */
+  update(packed: ArrayLike<number>, count: number, time: number, lag: number, offset: { x: number; z: number }, pose: ArrayLike<number>): void {
+    this.time = time;
+    this.x = pose[0];
+    this.z = pose[2];
+    const [qx, qy, qz, qw] = [pose[3], pose[4], pose[5], pose[6]];
+    const noseX = 2 * (qx * qz + qw * qy);
+    const noseZ = 1 - 2 * (qx * qx + qy * qy);
+    const level = Math.hypot(noseX, noseZ);
+    if (level > 0.1) {
+      this.dirX = noseX / level;
+      this.dirZ = noseZ / level;
+    }
+    const { slices, reach } = this;
+    let n = 0;
+    Object.assign(reach, { ahead: 1.5, behind: 1.5, left: 0.6, right: 0.6 });
+    for (let i = 0; i < count; i += 1) {
+      const o = i * GROOVE_STRIDE;
+      const live = packed[o + 11] < 0;
+      const age = live ? 0 : packed[o + 11] + lag;
+      // A mark the drawn board has not reached yet, or one already gone.
+      if (!live && (age <= 0 || age > GROOVE.fade.to + GROOVE.every)) continue;
+      const to = n * GROOVE_STRIDE;
+      for (let k = 0; k < GROOVE_STRIDE; k += 1) slices[to + k] = packed[o + k];
+      slices[to] += live ? offset.x : 0;
+      slices[to + 1] += live ? offset.z : 0;
+      slices[to + 11] = age;
+      n += 1;
+      const dx = slices[to] - this.x;
+      const dz = slices[to + 1] - this.z;
+      const along = dx * this.dirX + dz * this.dirZ;
+      if (along < -GROOVE_PATCH.behind) continue;
+      const across = dx * this.dirZ - dz * this.dirX;
+      const half = Math.abs(slices[to + 6]) / 2 + GROOVE.widen * age + 0.1;
+      reach.ahead = Math.max(reach.ahead, along);
+      reach.behind = Math.max(reach.behind, -along);
+      reach.left = Math.max(reach.left, across + half);
+      reach.right = Math.max(reach.right, half - across);
+    }
+    this.count = n;
+    reach.behind = Math.min(GROOVE_PATCH.behind, reach.behind + GROOVE_PATCH.margin);
+    reach.left = Math.min(3, reach.left + GROOVE_PATCH.margin);
+    reach.right = Math.min(3, reach.right + GROOVE_PATCH.margin);
+  }
+
+  clear(): void {
+    this.count = 0;
+  }
+}
+
+const n = (value: number): string => (Number.isInteger(value) ? value.toFixed(1) : String(value));
+
+/** How the groove is lit, and where it gives way. */
+export const GROOVE_LOOK = {
+  /** The shade at its deepest, reached at `full` m of depth. */
+  shade: 0.35,
+  full: 0.2,
+  /** How much brighter the water stands where it is pushed up, at `raised` m and over: thin water lets the sun through. */
+  edge: 1,
+  raised: 0.08,
+  /** Over these slopes of the wave (tangent), and between these values of its foam, it fades out. */
+  steep: { from: 1.3, to: 1.9 },
+  foam: { from: 0.7, to: 1.3 },
+} as const;
+
+/** The slices as the program reads them: three vec4 each, `BoardGroove.pack`'s order. */
+export const grooveUniforms = {
+  grooveSlices: { value: Array.from({ length: GROOVE_SLICES * 3 }, () => new Vector4()) },
+  grooveCount: { value: 0 },
+  /** The shade in the hollow and the light on the raised edge (`GROOVE_LOOK`). */
+  grooveLight: { value: new Vector2(GROOVE_LOOK.shade, GROOVE_LOOK.edge) },
+};
+
+/** The slices for the next picture. */
+export function uploadGroove(view: Readonly<BoardGrooveView>): void {
+  grooveUniforms.grooveCount.value = view.count;
+  for (let k = 0; k < view.count * 3; k += 1) grooveUniforms.grooveSlices.value[k].fromArray(view.slices, k * 4);
+}
+
+/** `grooveSlice` and `grooveAt` (`src/wave/boardGroove.ts`) in GLSL. */
+export const groovePars = /* glsl */ `
+uniform vec4 grooveSlices[ ${GROOVE_SLICES * 3} ];
+uniform int grooveCount;
+float grooveSlice( float across, vec4 b, vec4 c ) {
+  float width = max( 0.05, b.z );
+  float t = max( 0.0, c.w );
+  float edge = 0.5 * width + ${n(GROOVE.widen)} * t;
+  float place = clamp( across / edge, -1.0, 1.0 );
+  float depth = mix( b.y, b.x, 0.5 * ( place + 1.0 ) );
+  float omega = ${n(GROOVE.rate)} * sqrt( ${n(9.81 * Math.PI)} / width );
+  float early = max( 0.0, 1.0 - ${n(GROOVE.lag)} * place * place );
+  float phase = omega * t * early;
+  float gone = t * early / ( ${n(GROOVE.last)} * sqrt( width ) );
+  gone *= gone; gone *= gone; gone *= gone;
+  float inside = exp( - min( gone, 60.0 ) );
+  float beside = 1.0 / ( 1.0 + t * t * ${n(1 / GROOVE.sides ** 2)} );
+  float peak = ${n(GROOVE.turnTime)} * sqrt( width );
+  float x = t * early / peak;
+  float flat_ = sin( phase ) / omega * inside;
+  float push = mix( flat_, ${n(GROOVE.turnPush)} * peak * x * exp( 0.5 - 0.5 * x * x ), c.z );
+  float bottom = - ( depth * cos( phase ) * inside + b.w * push ) * mix( beside, 1.0, early );
+  float away = abs( across );
+  float outer = smoothstep( edge - ${n(0.6 * GROOVE.widen)} * t, edge + ${n(GROOVE.wall)}, away );
+  float spread = max( ${n(GROOVE.edge.least)}, ${n(GROOVE.edge.spread)} * width );
+  float stand = ( across > 0.0 ? c.x : c.y ) * exp( - max( 0.0, away - edge ) / spread - t * t * ${n(1 / GROOVE.edge.gone ** 2)} );
+  return mix( bottom, stand, outer ) * ( 1.0 - smoothstep( ${n(GROOVE.fade.from)}, ${n(GROOVE.fade.to)}, t ) );
+}
+float grooveAt( vec2 xz ) {
+  float low = 0.0;
+  float high = 0.0;
+  for ( int i = 1; i < grooveCount; i ++ ) {
+    vec4 older = grooveSlices[ 3 * i ];
+    vec4 b = grooveSlices[ 3 * i + 1 ];
+    if ( b.z < 0.0 ) continue;
+    vec2 o = xz - older.xy;
+    float ahead = dot( o, older.zw );
+    if ( ahead < 0.0 ) continue;
+    vec4 newer = grooveSlices[ 3 * i - 3 ];
+    vec2 w = xz - newer.xy;
+    float behind = dot( w, newer.zw );
+    if ( behind > 0.0 || ahead - behind < 1e-6 ) continue;
+    float u = ahead / ( ahead - behind );
+    float left = mix( o.x * older.w - o.y * older.z, w.x * newer.w - w.y * newer.z, u );
+    vec4 nb = grooveSlices[ 3 * i - 2 ];
+    nb.z = abs( nb.z );
+    float h = grooveSlice( left, mix( b, nb, u ), mix( grooveSlices[ 3 * i + 2 ], grooveSlices[ 3 * i - 1 ], u ) );
+    low = min( low, h );
+    high = max( high, h );
+  }
+  return low + high;
+}
+`;
+
+/**
+ * Point program, after the fine patch's own height: the groove, and its slope for the pixels. It fades at the patch's rim,
+ * on a wall too steep for one height a place, and in white water, whose foam would hang over it.
+ */
+const grooveHeight = /* glsl */ `
+vGroove = vec3( 0.0 );
+if ( onPatch > 2.5 && grooveShare > 0.0 && grooveCount > 1 ) {
+  float grooveKept = grooveShare * ( 1.0 - smoothstep( ${n(GROOVE_LOOK.steep.from)}, ${n(GROOVE_LOOK.steep.to)}, length( waterCubicSample.yz ) ) )
+    * ( 1.0 - smoothstep( ${n(GROOVE_LOOK.foam.from)}, ${n(GROOVE_LOOK.foam.to)}, waterFoamAt( waterXZ ) ) );
+  if ( grooveKept > 0.0 ) {
+    const float e = 0.015;
+    vGroove = grooveKept * vec3( grooveAt( waterXZ ), ( grooveAt( waterXZ + vec2( e, 0.0 ) ) - grooveAt( waterXZ - vec2( e, 0.0 ) ) ) / ( 2.0 * e ),
+      ( grooveAt( waterXZ + vec2( 0.0, e ) ) - grooveAt( waterXZ - vec2( 0.0, e ) ) ) / ( 2.0 * e ) );
+    waterHeight += vGroove.x;
+  }
+}
+`;
+/** Pixel program: the groove's slope in the water's normal, less light the deeper it lies, more where it stands up. */
+const grooveSlope = 'waterSlope += vGroove.yz;';
+const grooveShade = /* glsl */ `
+{
+  float grooveShade = 1.0 - grooveLight.x * smoothstep( 0.0, ${n(GROOVE_LOOK.full)}, - vGroove.x );
+  float grooveBody = grooveShade * ( 1.0 + ( faceDirection > 0.0 ? grooveLight.y * smoothstep( 0.0, ${n(GROOVE_LOOK.raised)}, vGroove.x ) : 0.0 ) );
+  reflectedLight.directDiffuse *= grooveBody;
+  reflectedLight.indirectDiffuse *= grooveBody;
+  reflectedLight.indirectSpecular *= grooveShade;
+}
+`;
+
+export type GrooveShader = { uniforms: Record<string, { value: unknown }>; vertexShader: string; fragmentShader: string };
+
+/** `added` put in after `line`, which the program must hold once. */
+function after(program: string, line: string, added: string): string {
+  if (program.split(line).length !== 2) throw new Error(`The board's groove needs this line of the water's program once: ${line}`);
+  return program.replace(line, () => `${line}\n${added}`);
+}
+
+/** The switch on the tank's Rich program, just before the water's mood; off, the program is left as it is. */
+export function withBoardGroove(shader: GrooveShader): void {
+  if (!boardGroove.on) return;
+  Object.assign(shader.uniforms, groovePatchUniforms, grooveUniforms);
+  shader.vertexShader = after(shader.vertexShader, 'float waterHeight = waterCubicSample.x;', groovePatchHeight + grooveHeight)
+    .replace('void main() {', () => `${groovePatchPars}${groovePatchVertexPars}${groovePars}varying vec3 vGroove;\nvoid main() {`);
+  let f = after(shader.fragmentShader, '#include <clipping_planes_fragment>', groovePatchDiscard);
+  const slopes = ['vec2 waterSlope = waterSurfaceSample.yz;', 'vec2 waterSlope = vWaterSurfaceSlope;'];
+  f = after(f, slopes.find((line) => f.includes(line)) ?? slopes[0], grooveSlope);
+  f = after(f, '#include <aomap_fragment>', grooveShade);
+  shader.fragmentShader = f.replace('void main() {', () => `${groovePatchPars}uniform vec2 grooveLight;\nvarying vec3 vGroove;\nvoid main() {`);
+}

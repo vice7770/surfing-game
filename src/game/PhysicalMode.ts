@@ -20,6 +20,7 @@ import { applyBarEdgeConfig, barEdgeConfig } from '../scene/water/barEdge';
 import { applyFaceLightConfig, faceLightConfig } from '../scene/water/faceLight';
 import { applyWaterMoodConfig, waterMoodConfig } from '../scene/water/waterMood';
 import { boardGrooveConfig } from '../wave/boardGroove';
+import { applyBoardGrooveConfig, BoardGrooveView } from '../scene/water/boardGrooveGlsl';
 import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tubeShade';
 import { RiderMotion } from '../scene/rig/riderMotion';
 import { RIG_SWITCHES, bodyMovesSwitch, turnBodySwitches } from '../scene/rig/stanceBlend';
@@ -2469,6 +2470,8 @@ export class PhysicalMode {
    * worker's drops are #171's (`?boardSpray=old`).
    */
   readonly fan = new BoardFanMesh();
+  /** `?boardGroove=on`: the groove the drawn board has cut, for the water (`WaterSurface.setBoardGroove`). */
+  readonly groove = new BoardGrooveView();
   /** Other players' sheets as last drawn (spray-sheet), for their curtains. */
   private otherCurtains?: ArrayLike<number>;
   private readonly curtainOffset = new Vector3();
@@ -2817,6 +2820,8 @@ export class PhysicalMode {
     applyFaceLightConfig(config);
     // `?waterMood`, the same way (a room's: absent, so off).
     applyWaterMoodConfig(config);
+    // `?boardGroove`, the same way (a room's: absent, so off).
+    applyBoardGrooveConfig(config);
     this.curtains.setOptics(optics);
     const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
     // The tank this swell needs (the wave-sizes spec): the far field and seabed start at its edge.
@@ -3097,6 +3102,9 @@ export class PhysicalMode {
     const snapshotBoard = host.snapshot.board;
     this.curtainOffset.set(pose[0] - snapshotBoard[0], pose[1] - snapshotBoard[1], pose[2] - snapshotBoard[2]);
     if (!(snapshotBoard[7] > 0)) this.curtainOffset.set(0, 0, 0);
+    const cut = host.snapshot.groove;
+    if (cut && this.shown && pose[7] > 0) this.groove.update(cut, host.snapshot.grooveCount ?? 0, time, time - status.seaTime, this.curtainOffset, pose);
+    else this.groove.clear();
     this.curtains.setStyle(host.config.boardSpray === 'old' ? 'glass' : 'smeared');
     // The thin glass rail sheet assumes horizontal water at the board and
     // cuts through a climbing deck. Here the fan carries the board's spray.

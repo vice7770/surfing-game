@@ -1383,6 +1383,7 @@ class SurfGame {
   private drawPhysical(view: PerspectiveCamera, beachStep?: { elapsed: number; contacts: readonly BeachFootContact[] }): void {
     const host = this.physicalMode.host;
     this.water.setPoolWave(this.physicalMode.poolWave, host?.snapshot.status.seaTime, view);
+    this.water.setBoardGroove(this.physicalMode.groove);
     this.water.update();
     if (host && (host.config.spot === 'canyon' || host.config.spot === 'beach')) {
       const detail = this.graphics?.beachDetail;
