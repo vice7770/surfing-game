@@ -4,7 +4,7 @@ import json,sys,random,statistics as S
 R=json.load(open(sys.argv[1])); random.seed(1)
 def blocks(r):
     B={}
-    for name,ms in r['gpuRows']:
+    for name,ms,*_ in r['gpuRows']:
         if isinstance(name,str): B.setdefault(name,[]).append(ms)
     return sorted((int(n.split(':')[1]),n.split(':')[0],S.median(v)) for n,v in B.items() if len(v)>8)
 def less(B,a,b):

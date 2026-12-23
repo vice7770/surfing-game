@@ -9,9 +9,9 @@ const here = new URL('.', import.meta.url).pathname, [,, what = 'run', armsText,
 const page = process.env.PAGE ?? 'http://localhost:5325', port = +(process.env.PORT ?? 9472);
 const arms = (armsText ?? (what === 'discover' ? 'thin' : 'off,thin,thick')).split(','), rounds = +(roundsText ?? (what === 'run' ? 2 : 1));
 // FREE=1: the picture rate is not limited, so the card never rests and runs at its full clock: what the work costs, not what the owner sees.
-// OWNER=1: the owner's window, 1512 x 982 at a density of 2, with the sea guard. PARTS=ride,close: only these.
+// OWNER=1: the owner's window, 1512 x 982 at a density of 2, with the sea guard (GUARD=off: without). PARTS=ride,close: only these. AGAIN=2: a page whose sea is slow in the first seconds is started again, so often at most (not with OWNER: there every page begins slow, until the guard has found its size).
 const free = !!process.env.FREE, owner = !!process.env.OWNER, [wide, high_, density] = owner ? [1512, 982, 2] : [1280, 720, 1];
-const address = `${readFileSync(`${here}address.txt`, 'utf8').trim()}&diagnostics${owner ? '&seaGuard=on' : ''}`.replace(/&frameCap=lock/, free ? '' : '$&');
+const address = `${readFileSync(`${here}address.txt`, 'utf8').trim()}&diagnostics${owner && process.env.GUARD !== 'off' ? '&seaGuard=on' : ''}`.replace(/&frameCap=lock/, free ? '' : '$&');
 const url = (arm) => `${page}/?${address}${arm === 'off' ? '' : `&foamEngine=on${arm === 'thin' ? '&foamSlope=0.3' : ''}`}`;
 // Before a crest, metres from it (along the beach, up, toward the beach): the films' place at 8 m, and one where foam fills the picture.
 const views = { close: { at: [-8, 1.7, 7.3], to: [-1, 0.7, 1.5], fov: 45 }, full: { at: [-1.5, 1.7, 5], to: [0, 1, -1], fov: 60 } };
@@ -147,7 +147,7 @@ const HELD = `(()=>{ const f=breaklineDiagnostics.mode.liveFoam, pieces=f.pieces
   const g=()=>{ if(!window.__splits){ delete pieces.follow; pieces.mesh.layers.set(0); window.__hold=false; return; } const t=performance.now(); if(t>next){ if(!bag.length){ bag=['base','steps','undrawn'].map((v)=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map((v)=>v[1]); if(bag[0]===arm) bag.reverse(); } arm=bag.shift(); next=t+500; since=0; n++; } since++; window.__arm=since>6?arm+':'+n:null; requestAnimationFrame(g) }; requestAnimationFrame(g); })()`;
 const plan = JSON.parse(readFileSync(planFile, 'utf8')), out = [], file = `${here}live-${tag}.json`, began = Date.now();
 /** One arm's page: the parts one after the other. */
-async function measure(arm, round) {
+async function measure(arm, round, again = owner ? 0 : +(process.env.AGAIN ?? 0)) {
   const opened = Date.now(), p = await open(url(arm)), rows = [];
   try {
     await paddleOut(p, arm !== 'off'); await p.js(`window.__ride=${JSON.stringify(plan.ride)}`); console.log(`${arm}: ready after ${((Date.now() - opened) / 1000).toFixed(0)} s, sea ${(await p.js(look)).sea}`);
@@ -158,9 +158,9 @@ async function measure(arm, round) {
       if (what === 'look') { for (const at of part.density ? [4, 8] : part.name === 'full' ? [4, 8, 13] : [8, 16, 24]) { await p.until(`${sea}>=${part.from + at}`, 90000); await shot(p, `look-${arm}-${part.name}-${at}`); console.log(arm, part.name, at, JSON.stringify(await p.js(look)), JSON.stringify(await p.js(`(()=>{const d=breaklineDiagnostics,f=d.mode.liveFoam; if(!f) return null; const c=f.count(d.renderer), e=d.mode.camera.camera.position; return {alive:c.alive,far:c.far,foam:c.foam,asked:c.asked,by:c.byDistance,eye:[e.x,e.y,e.z].map((v)=>+v.toFixed(1))}})()`))); } continue; }
       if (what === 'split' && part === parts[0]) await p.js(process.env.VS ? VERSUS : process.env.PASSES ? PASSES : SPLIT);
       await p.until(`${sea}>=${part.from + part.settle}`, 90000);
-      const start = await p.js(look), load = loadavg()[0]; await p.js('__own.rows.length=0; __perf.startSample()');
+      const start = await p.js(look), load = loadavg()[0]; await p.js('__own.rows.length=0; __perf.startSample()'); const began_ = Date.now();
       const seen = [], end = Date.now() + (part.to - part.from) * 2000; let last = start;
-      while (last.sea < part.to && Date.now() < end) { await wait(Math.min(1000, Math.max(50, (part.to - last.sea) * 900))); last = await p.js(look); seen.push(last); }
+      while (last.sea < part.to && Date.now() < end) { await wait(Math.min(1000, Math.max(50, (part.to - last.sea) * 900))); last = await p.js(look); seen.push(last); if (again > 0 && part === parts[0] && seen.length === 6 && (last.sea - start.sea) / ((Date.now() - began_) / 1000) < 0.98) { console.log(`${arm}: DISTURBED, sea at ${((last.sea - start.sea) / ((Date.now() - began_) / 1000)).toFixed(3)} in the first seconds, load ${loadavg()[0].toFixed(1)}: again`); await p.close(); return measure(arm, round, again - 1); } }
       const r = await p.js(`(()=>{__perf.sampling=false; return {frames:__perf.frames,own:__own.rows.slice(),snaps:__perf.snapshots,rode:__rode}})()`); await wait(300); r.gpu = await p.js('__perf.gpu.slice()');
       // Counted after the clock has stopped: reading the pieces back is slow.
       const alive = await p.js('(()=>{const d=breaklineDiagnostics,f=d.mode.liveFoam; return f?f.count(d.renderer).alive:0})()');
