@@ -130,7 +130,8 @@ the ripples and the darker water come with it. The wide water leaves out its own
 - **In white water** it fades with the foam's thickness. The foam's pieces would otherwise hang over it.
 - **After 1 s, or where the fine patch ends,** the groove is gone. The faint old lace stays on today's strip (`CARVE_LINE`), whose dense first part goes.
 
-- *Corrected while building steps 3 and 4:* at 44 km/h the edges could not be seen. A small lip now lies along each edge, 1.5 cm high and at most 18° steep, drawn only and gone in about 0.4 s; the depths are unchanged. In a turn the white is a band along the outer edge, as in clip 53, and the middle stays clean. It needs a cut of 8 to 14 cm: a fast straight board wobbles as tightly as a turn, but cuts 7 cm at most and leaves the water blue.
+- *Corrected while building steps 3 and 4:* at 44 km/h the edges could not be seen. A small lip now lies along each edge, 1.5 cm high and at most 18° steep, drawn only and gone in about 0.4 s; the depths are unchanged. In a turn the white is a band along the outer edge, as in clip 53, and the middle stays clean. It needs a cut of 10 to 18 cm: a fast straight board wobbles as tightly as a turn, but cuts 7 cm at most and leaves the water blue. It begins at the back third of the board, as the outer edge is out of the water in front of it.
+- *Corrected after the first pictures:* the fine patch lies along the groove as a whole, not along the nose. Along the nose, it cut a hard turn's groove off 3 m to the side, 0.6 s after the tail. A line of its grid runs along each edge; lines that crossed the edges at a slant left a row of small dashes there.
 
 **From behind at 4 to 8 m:** straight behind the tail a smooth dark hollow about 0.4 m wide, a light edge on each side, a low hump 2 to 3 m back with some white on it, then lace. In a turn it bends with the path; the inner wall is steep and dark, and the outer edge carries the white wall.
 

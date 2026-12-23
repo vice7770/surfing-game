@@ -145,6 +145,7 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
     expect(high).toBeLessThanOrEqual(0.02);
   });
 
+
   it('leaves no foam behind a fast straight board, whose cut is 7 cm at most', () => {
     expect(GROOVE_LOOK.white.cut.from).toBeGreaterThan(0.07);
     expect(GROOVE_LOOK.white.deep.from).toBeGreaterThan(0.07);
@@ -163,6 +164,44 @@ describe('?boardGroove=on: the groove in the water\'s program', () => {
     expect(lines(mesh)).toEqual(before);
     expect(() => grooveLine('void main() {}', true)).toThrow();
     mesh.dispose();
+  });
+
+  it('lies along the bend of a hard turn, with all of it on the patch and a grid line on each edge', () => {
+    applyBoardGrooveConfig({ boardGroove: 'on' });
+    // A second of a turn of 5 m radius at 8 m/s: it ends a right angle round, 5 m behind and to the side.
+    const radius = 5;
+    const packed = [0, 0, 0, 1, 0.1, 0.2, 0.4, 0, 0, 0, 1, -1];
+    for (let k = 1; k <= 24; k += 1) {
+      const angle = (8 * k) / 24 / radius;
+      packed.push(radius * (Math.cos(angle) - 1), -radius * Math.sin(angle), Math.sin(angle), Math.cos(angle), 0.1, 0.2, 0.4, 0, 0, 0, 1, k / 24);
+    }
+    const groove = new BoardGrooveView(buildBoardShape());
+    groove.update(packed, 25, 10, 0, { x: 0, z: 0 }, [0, 0.4, 0, 0, 0, 0, 1, 1]);
+    const water = new WaterSurface(source);
+    water.setLook('rich');
+    water.setBoardGroove(groove);
+    const { x: cx, y: cz, z: cos, w: sin } = groovePatchUniforms.groovePatchFrame.value;
+    const { x: half, y: long } = groovePatchUniforms.groovePatchHalf.value;
+    expect(half).toBeLessThan(GROOVE_PATCH.aside);
+    // The last marks, faded by then, lie beyond the patch's far end.
+    for (let i = 0; i < groove.count - 3; i += 1) {
+      const dx = groove.slices[i * GROOVE_STRIDE] - cx;
+      const dz = groove.slices[i * GROOVE_STRIDE + 1] - cz;
+      expect(Math.abs(dx * cos - dz * sin)).toBeLessThan(half - GROOVE_PATCH.blend);
+      expect(Math.abs(dx * sin + dz * cos)).toBeLessThan(long);
+      // Never so far across the patch that its lines run along the groove no more.
+      expect(groove.slices[i * GROOVE_STRIDE + 2] * sin + groove.slices[i * GROOVE_STRIDE + 3] * cos).toBeGreaterThan(0.5);
+    }
+    const { groovePath, grooveEdge } = groovePatchUniforms;
+    for (const [k, edge] of grooveEdge.value.entries()) {
+      expect(edge).toBeGreaterThan(0);
+      expect(Math.abs(groovePath.value[k]) + edge).toBeLessThan(1);
+    }
+    expect(groove.speed).toBeCloseTo(8, 0);
+    expect(grooveUniforms.grooveWhite.value).toBe(1);
+    // Wider toward the old end, as the groove's edges move out.
+    expect(grooveEdge.value[12] * half).toBeGreaterThan(grooveEdge.value[5] * half);
+    water.dispose();
   });
 
   it('is a grid of about 14,000 points with a hanging rim', () => {
