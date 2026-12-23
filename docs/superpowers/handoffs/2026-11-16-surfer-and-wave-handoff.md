@@ -864,6 +864,17 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      and 2.5 to 4.1. **Not for their game like this.** Aim now: 2 ms at 1280 × 720 and 4 on the large screen, by working out height and light at the corners of the water's mesh, or once a picture for patches of 20 to 25 cm of water, in place of every pixel. Order: the rays and the green corner, the savings, then one film.
    - **Both faults are cured, and a cheaper version is ready** (`claude/water-mood` 0b22dafd0, accepted, then c639a8880 at 20:01 UTC, pushed). The long rays were the game's own wind chop: six endless straight waves, two or three of them running out to sea; between 20 and 40 m the chop now turns into spread of the glints. The pale corner is a weak young breaker's white that ends in a straight edge where two columns with different
      breakers meet (`waterRollerAt`), an older fault of the game that shows in grey today; it is cured only in the new light. Both of the coordinator's guesses (ripples, bubbles) were wrong. The cheaper version works out the light at the corners of the water's mesh. With the switch off all 117 programs are as before. Its cost is measured in the quiet window of 20:09 UTC, after the foam's; then one film.
+   - **What the cheaper version costs** (20:49 to 20:50 UTC, quiet machine, the sea held in a bottom turn, two rounds of 40 pairs; the graphics card's time for one picture, middle of each): both aims are met but for one round of four.
+
+     | | Today | New | New minus today, round 1 and 2 |
+     | --- | --- | --- | --- |
+     | 1280 × 720, the player's camera | 8.7 / 8.4 | 10.6 / 9.9 | 1.5 / 1.6 |
+     | 1280 × 720, along the wave | 7.6 / 7.4 | 9.2 / 9.3 | 1.6 / 2.4 |
+     | 2646 × 1718, the player's camera | 18.3 / 18.3 | 19.8 / 18.9 | 1.2 / 0.7 |
+     | 2646 × 1718, along the wave | 17.1 / 17.1 | 17.8 / 17.8 | 0.8 / 1.6 |
+
+     Single pairs scatter widely, so read "about 1" on the large screen, not the second digit. The largest part is the ripples, worked out for every pixel (3.4 to 4.6 ms there; today's own ripples, which they replace, were not timed alone). The new light leaves out the caustics and the detail of a bed that has already faded out, which today's water still works out (0.9 to 2.7 ms): a saving for today's look
+     too, item 45. **Next:** one film of six seconds, looked at by the coordinator, then the owner with the cost and one question.
 
 41. **A new clip as the measure for the movements: clip 52** (2026-12-23, about 16:40 UTC, direct in the orchestration's session).
    - **The owner's words:** "what about the movement of the surfer" with a clip of 47 seconds, one surfer close from the side, six rides.
@@ -911,6 +922,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **What was found in the same window:** the owner's build of today, without anything new, no longer holds full sharpness on their screen. On 10 December the same kind of ride (Canyon, Big, High, a8cabeee with the address of that day, `npm run survey:fps`) took 8.5 ms a picture at 2611 × 1428 with the sea at 1.00, and the sea guard never stepped. Tonight d3db6830c takes 17.2 ms on the ride and
      20.1 at 8 m from the wave at 2646 × 1718, with 44 to 56 pictures a second and the sea at a fifth of its speed; with the guard on it holds 60 by drawing 1911 × 1241 down to 1381 × 897. The triangles are nearly the same (1.44 against 1.53 million; the coordinator first told the owner 0.8, which was the menu's waves, and corrected it a few minutes later).
    - **Not known:** whether all of it is the game (the two numbers come from two rigs), and which change did it. Between the two builds lie 159 commits that touch the drawing or the sea, among them things without a switch of 13 and 14 December.
+   - **What reading the code gives** (20:43 UTC, nothing run yet, so no cause is named): High still held 60 at full sharpness on the evening of 12 December (water-look-g15). The first lead is 1b05df076, in their game since 13 December 17:55 without a switch: it draws the ride's water as a see-through layer after everything else (`setBeachShoreline('surf')`), so the sand under it is worked out too. It was made for the
+     beach walk, where damp sand shows through the thin edge of the wash; water deeper than 0.38 m comes out opaque anyway and could be drawn first, with the same picture. The second is the faded bed of item 40. The timer of the graphics card also counts the sea's own work where the two overlap; with the sea held, today's picture alone takes 18.3 ms at 2646 × 1718 (item 40), over the 16.7 there are. The sea's step
+     is not shown to be slower: December's four runs read 11.2 to 16.2 ms, today 13 to 14.
    - **The builder** (Opus 5.6, high, `claude/picture-budget` from d3db6830c): first December's own rig on both builds, then the switch or commit, then a list of what one picture is made of, then the savings, those that change no pixel first. Drawing only; the ride and the sea the same to the bit. **Aim:** 2646 × 1718 at 60 with the sea at 0.99. What it frees pays for the foam (item 31), the light (item 40) and
      the splash (item 42).
 
