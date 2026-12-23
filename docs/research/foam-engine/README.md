@@ -218,6 +218,36 @@ The dark slot behind a new landing (steps 250 to 260) is down to a torn hole of 
 **Cost, counted and not timed.** A point of the skin reads 10 texels more, 30 with the water's height; a pixel of the skin reads the grain
 6 times, 8 close by, and 3 more in the front's tears and where it is drawn out (it was 3 and 4). A piece is 52 numbers, it was 28. The bits are as many as before.
 
+**Timed once with the machine busy** (23 December 2026, before the cheaper skin below; the wave solver and other programs were running, load 9 to 13).
+High, 1280 × 720 really drawn, Canyon Big, the same 26 s of the same sea; milliseconds, the middle of three rounds in changing order:
+
+| | Graphics, median | Graphics, 95th percentile | Page, median | Its own work on the page, mean |
+| --- | --- | --- | --- | --- |
+| Waiting in the lineup, engine off | 7.3 | 8.8 | 2.2 | 0 |
+| Waiting, engine on | 7.3 | 10.9 | 2.9 | 0.47 |
+| Waiting, the owner's build | 7.2 | 9.1 | 2.4 | 0 |
+| In the foam, engine off | 8.1 | 9.4 | 2.4 | 0 |
+| In the foam, engine on | 10.6 | 12.6 | 3.1 | 0.54 |
+| In the foam, the owner's build | 7.8 | 9.0 | 2.6 | 0 |
+
+In the foam it took 2.2 to 2.6 ms more at the median and 2.3 to 3.4 ms at the 95th percentile, a little over the 3 ms aimed at. The graphics timer
+also counts the wave solver where the two overlap, so the differences say more than the totals. All ran at 60 pictures a second. The sea guard was
+off in all three (`seaGuard`): on this busy machine it had cut the picture to 640 × 360. All used `canyonSwell=legacy`, so they had the same waves.
+
+**A cheaper skin, the same picture.** Past 22 to 28 m (`oneCopy`) the skin reads one copy of its grain and lumps, the one that stands in the crest's
+frame. Its lumps are worked out only for what is drawn; the torn edges skip every point where the solid skin has just been drawn (`LessDepth`); the
+flat foam no longer reads two copies that weigh nothing there. Before and after, the mean of steps 260, 285 and 310, on foam at the far end:
+
+| | Brightness (0 to 255) | Fine contrast |
+| --- | --- | --- |
+| From 8 m | 181.3, 180.9 | 11.7, 11.8 |
+| Ride view | 181.4, 181.3 | 10.8, 10.8 |
+| From 25 m | 187.1, 187.6 | 9.4, 9.4 |
+| From 32 m | 183.5, 184.1 | 8.7, 8.6 |
+| From 45 m | 180.3, 180.8 | 8.6, 8.5 |
+
+The grain lasts as long as before from one picture to the next (25 m 0.98 and 0.98, 32 m 0.98 and 0.97, ride view 0.92 and 0.91). What it saves is not timed yet.
+
 **To film or time it without a screen**, give Chrome `--disable-backgrounding-occluded-windows`: once the display sleeps it takes its window for
 hidden and slows its timers to about one a second; `--disable-background-timer-throttling` and `--disable-renderer-backgrounding` alone don't prevent it.
 
@@ -236,6 +266,7 @@ Looked at in the browser, by eye; nothing of them is kept here.
 
 ## Known faults
 
+- At 8 m one hollow opens and closes within about 8 steps (film 12.55 to 12.68 s, the left end of the mass). Look here first if somebody sees a dark blink.
 - Thin lips end in a clean edge; the slice has nothing thinner than its 4 cm cells to break them with.
 - Within some 10 m a little less of the grain lasts from picture to picture than wanted (change 4, above).
 - The outline is still more ragged against its smoothed self than in photographs (11 to 13, wanted 3 to 7).

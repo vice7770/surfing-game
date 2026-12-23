@@ -1,5 +1,5 @@
 import {
-  BufferAttribute, DoubleSide, DynamicDrawUsage, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute, Mesh, MeshStandardMaterial,
+  BufferAttribute, DoubleSide, DynamicDrawUsage, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute, LessDepth, Mesh, MeshStandardMaterial,
   MeshBasicMaterial, Points, Vector4, type PerspectiveCamera, type Texture,
 } from 'three';
 import { FOAM_HEAD, FOAM_TONE, HEAD_PIECE_STRIDE, SectionRows, headTakes, layHeadPieces, shoreShare, toneAt, writtenHeadHeight } from '../wave/foamEngine/headPieces';
@@ -81,6 +81,8 @@ export const FOAM_HEAD_LOOK = {
   carried: 0.4,
   /** Where the skin is drawn out to this many times a copy's own length and more, the grain that stands in the crest's frame takes over: whole at the second. */
   drawnOut: [1.7, 3.2] as const,
+  /** From the first distance to the second, m, it takes over everywhere: one copy to read, and from there one grain is all the picture's points can show (P). */
+  oneCopy: [22, 28] as const,
   /** How fast that one, the tears and the wet patches pass over the skin beside its run (P): more, and they boil. */
   creep: 0.04,
   /** The thin foam it pushes ahead of its foot, m, least and most, and how much more at a landing (P): a hem, no carpet (order 2c). */
@@ -311,9 +313,9 @@ float fhSpeck = 0.0;
 float fhGlint = 0.0;
 float fhEven = 0.0; // the grain by itself, round 0
 // The same grain where it stands in the crest's frame: for what is drawn out, and for the tears of the front.
-vec4 fhGrainStill( vec3 p, float dot_ ) {
+vec4 fhGrainStill( vec3 p, float dot_, float one ) {
   vec3 q = FH_TURN * p;
-  vec3 lod = max( vec3( 0.0 ), log2( dot_ * 64.0 / vec3( ${L.grain.slice(0, 3).map(f).join(', ')} ) ) - 0.6 );
+  vec3 lod = max( vec3( 0.0 ), log2( dot_ * 64.0 / vec3( ${L.grain.slice(0, 3).map(f).join(', ')} ) ) - 0.6 + 0.25 * one );
   vec2 fine = textureLod( fhGrainMap, p / ${f(L.grain[0])}, lod.x ).rg;
   float wide = textureLod( fhGrainMap, q / ${f(L.grain[1])} + 0.37, lod.y ).r;
   float spots = textureLod( fhGrainMap, ( FH_TURN * q ) / ${f(L.grain[2])} + 0.71, lod.z ).g;
@@ -329,31 +331,48 @@ vec4 fhGrainAt( vec3 p, float dot_ ) {
   float crumbs = close > 0.0 ? close * ( textureLod( fhGrainMap, q / ${f(L.grain[3])} + 0.13, max( 0.0, log2( dot_ * ${f(+(64 / L.grain[3]).toFixed(1))} ) ) ).g * 2.0 - 1.0 ) : 0.0;
   return vec4( fine.r - 0.5, wide - 0.5, 0.7 * ( 2.0 * spots - 1.0 ) + 0.55 * ( 2.0 * fine.g - 1.0 ) + 0.5 * crumbs, 0.0 );
 }
-vec4 fhLumps( vec3 p, float dot_ ) {
-  vec2 seen = 1.0 - smoothstep( vec2( 0.14 ), vec2( 0.45 ), dot_ / vec2( ${L.lumps.slice(0, 2).map(f).join(', ')} ) );
-  float rough = fhRough( p );
-  // Its lumps are carried as its grain is.
-  float partA = vFhCopyA.w * vFhCopyA.w / max( 0.01, vFhCopyA.w * vFhCopyA.w + vFhCopyB.w * vFhCopyB.w );
-  vec4 a = seen.x > 0.0 ? mix( fhDomes( vFhCopyB.xyz / ${f(L.lumps[0])} ), fhDomes( vFhCopyA.xyz / ${f(L.lumps[0])} ), partA ) : vec4( 0.0, 0.0, 0.0, 0.6 );
-  vec4 b = seen.y > 0.0 ? mix( fhDomes( vFhCopyB.xyz / ${f(L.lumps[1])} + 31.7 ), fhDomes( vFhCopyA.xyz / ${f(L.lumps[1])} + 31.7 ), partA ) : vec4( 0.0, 0.0, 0.0, 0.6 );
-  vec3 slope = ${f(L.form)} * ( seen.x * ${f(+(L.stand[0] / L.lumps[0]).toFixed(4))} * a.xyz + seen.y * rough * ${f(+(L.stand[1] / L.lumps[1]).toFixed(4))} * b.xyz );
-  // Between the large lumps it is a little darker, softly.
-  fhLow = 1.0 - ${f(L.low)} * ( seen.x * smoothstep( 0.75, 0.2, a.w ) + seen.y * rough * smoothstep( 0.75, 0.15, b.w ) );
+// Its lumps by both copies: only those that show are worked out.
+vec4 fhDomesAt( vec3 p, float size, float other, float partA, float one ) {
+  vec4 held = vec4( 0.0 );
+  if ( one < 1.0 ) {
+    if ( partA < 1.0 ) held += ( 1.0 - partA ) * fhDomes( vFhCopyB.xyz / size + other );
+    if ( partA > 0.0 ) held += partA * fhDomes( vFhCopyA.xyz / size + other );
+  }
+  // Two of them mixed are softer than one: so is the one.
+  return one > 0.0 ? mix( held, vec4( 0.0, 0.0, 0.0, 0.08 ) + 0.87 * fhDomes( p / size + other ), one ) : held;
+}
+// Its grain, and how much light that leaves.
+float fhGrains( vec3 p, float dot_, float rough, float one ) {
   // Copies that share no pattern: weighed so, together they are as rough as one, whatever their ages.
   float still = sqrt( max( 0.0, 1.0 - vFhCopyA.w * vFhCopyA.w - vFhCopyB.w * vFhCopyB.w ) );
   still *= smoothstep( 0.2, 0.45, still );
+  still = sqrt( mix( still * still, 1.0, one ) );
+  vec2 held = vec2( vFhCopyA.w, vFhCopyB.w ) * sqrt( 1.0 - one );
   float hem = smoothstep( 0.45, 0.6, vFhToe.x );
-  float both = 1.0 / sqrt( vFhCopyA.w * vFhCopyA.w + vFhCopyB.w * vFhCopyB.w + still * still );
-  vec4 plain = still > 0.0 || hem > 0.0 ? fhGrainStill( p, dot_ ) : vec4( 0.0 );
-  // Fine, wide, its specks and the close ones; round 0.
-  vec4 grain = both * ( vFhCopyA.w * fhGrainAt( vFhCopyA.xyz, dot_ ) + vFhCopyB.w * fhGrainAt( vFhCopyB.xyz, dot_ ) + still * plain );
+  float both = 1.0 / sqrt( dot( held, held ) + still * still );
+  vec4 plain = still > 0.0 || hem > 0.0 ? fhGrainStill( p, dot_, one ) : vec4( 0.0 );
+  // Fine, wide, its specks and the close ones; round 0. (Where a copy's reads begin or end it weighs nothing, so what the picture's next point read does not matter.)
+  vec4 grain = still * plain;
+  if ( held.x > 0.0 ) grain += held.x * fhGrainAt( vFhCopyA.xyz, dot_ );
+  if ( held.y > 0.0 ) grain += held.y * fhGrainAt( vFhCopyB.xyz, dot_ );
+  grain *= both;
   fhEven = mix( 0.6 * grain.x + 0.55 * grain.y, 0.6 * plain.x + 0.55 * plain.y, hem );
   float broken = mix( 0.6, 1.25, rough );
   float spots = grain.z * broken;
   fhSpeck = clamp( - spots, 0.0, 1.0 );
   fhGlint = clamp( 1.6 * spots - 0.4, 0.0, 1.0 );
-  float light = 1.0 + 6.4 * ( ${f(L.stains[0])} * grain.x + ${f(L.stains[1])} * grain.y ) + ${f(L.specks)} * clamp( spots, -1.0, 1.0 );
-  return vec4( slope, max( 0.0, light ) );
+  // (The noise is a little darker than its middle, and two copies are so more than one.)
+  return ( 1.0 - 0.05 * one ) * max( 0.0, 1.0 + 6.4 * ( ${f(L.stains[0])} * grain.x + ${f(L.stains[1])} * grain.y ) + ${f(L.specks)} * clamp( spots, -1.0, 1.0 ) );
+}
+vec3 fhLumps( vec3 p, float dot_, float rough, float one ) {
+  vec2 seen = 1.0 - smoothstep( vec2( 0.14 ), vec2( 0.45 ), dot_ / vec2( ${L.lumps.slice(0, 2).map(f).join(', ')} ) );
+  // Its lumps are carried as its grain is.
+  float partA = vFhCopyA.w * vFhCopyA.w / max( 0.01, vFhCopyA.w * vFhCopyA.w + vFhCopyB.w * vFhCopyB.w );
+  vec4 a = seen.x > 0.0 ? fhDomesAt( p, ${f(L.lumps[0])}, 0.0, partA, one ) : vec4( 0.0, 0.0, 0.0, 0.6 );
+  vec4 b = seen.y > 0.0 ? fhDomesAt( p, ${f(L.lumps[1])}, 31.7, partA, one ) : vec4( 0.0, 0.0, 0.0, 0.6 );
+  // Between the large lumps it is a little darker, softly.
+  fhLow = 1.0 - ${f(L.low)} * ( seen.x * smoothstep( 0.75, 0.2, a.w ) + seen.y * rough * smoothstep( 0.75, 0.15, b.w ) );
+  return ${f(L.form)} * ( seen.x * ${f(+(L.stand[0] / L.lumps[0]).toFixed(4))} * a.xyz + seen.y * rough * ${f(+(L.stand[1] / L.lumps[1]).toFixed(4))} * b.xyz );
 }
 // Torn, not cut: tongues drawn out down the face at three widths, holes and crumbs in them; 0 … 1, a half on the whole.
 float fhTorn( vec2 p, float drawn ) {
@@ -367,14 +386,18 @@ float fhTorn( vec2 p, float drawn ) {
 const ownWake = `0.8 * ( 1.0 - smoothstep( 0.0, ${f(L.wake)}, vFhLit.y ) ) * mix( 1.0, 0.25, smoothstep( 0.15, 0.7, vFhLit.z ) )`;
 const headColor = /* glsl */ `
 float fhFar = smoothstep( 40.0, 140.0, length( vViewPosition ) );
-vec4 fhGrain = fhLumps( vFhFace.xyz, length( fwidth( vFhWorld ) ) * 0.6 );
+float fhDot = length( fwidth( vFhWorld ) ) * 0.6;
+float fhOne = vFhLit.w > 0.5 ? 0.0 : smoothstep( ${L.oneCopy.map(f).join(', ')}, length( vViewPosition ) );
+float fhRoughHere = fhRough( vFhFace.xyz );
+vec4 fhGrain = vec4( 0.0, 0.0, 0.0, fhGrains( vFhFace.xyz, fhDot, fhRoughHere, fhOne ) );
 // How open it lies to the sky: the folds' own, from the slice. Its lumps make no dark lines of their own.
-float fhOpen = mix( 0.12, 1.0, smoothstep( 0.3, 0.95, vFhLit.x ) ) * fhLow;
+float fhOpen = mix( 0.12, 1.0, smoothstep( 0.3, 0.95, vFhLit.x ) );
 // Fresh foam is white (the band's own rule in rollerGlsl.ts): the sea's tint belongs to old foam.
 diffuseColor.rgb = vec3( max( waterFoamColor.r, max( waterFoamColor.g, waterFoamColor.b ) ) );
 // Through a tear one sees the shell's inside: it lies in the shade.
 if ( ! gl_FrontFacing ) fhOpen *= 0.45;
 float fhThin = 0.0;
+bool fhLeft = true;
 if ( vFhLit.w > 2.5 ) {
   // Behind it: torn from the root on, thinner and more the wake's own the further back.
   float fhGone = clamp( vFhLit.w - 3.0, 0.0, 1.0 );
@@ -412,7 +435,7 @@ if ( vFhLit.w > 2.5 ) {
   diffuseColor.a = smoothstep( - 0.02 - fhEdge, 0.06 + fhEdge, fhStays );
   // Near the eye its solid part is drawn first and its torn edges after it, without depth ('edges'): or an edge one can see through hides the foam behind it and shows the dark water instead.
   float fhWay = length( vViewPosition );
-  if ( fhEdges > 0.5 ? diffuseColor.a >= 0.5 || fhWay >= ${f(L.edges)} : fhWay < ${f(L.edges)} && diffuseColor.a < 0.5 ) discard;
+  if ( fhEdges > 0.5 ? diffuseColor.a >= 0.5 || fhWay >= ${f(L.edges)} : fhWay < ${f(L.edges)} && diffuseColor.a < 0.5 ) { fhLeft = false; discard; }
   if ( fhWay < ${f(L.edges)} ) diffuseColor.a = min( 1.0, 2.0 * diffuseColor.a );
   // Low on its back it is the wake's own foam; its crown and its front are fresh.
   fhThin = ${ownWake};
@@ -425,7 +448,12 @@ if ( vFhLit.w > 2.5 ) {
     fhSpeck = max( fhSpeck, 0.8 * fhPatch * ( 1.0 - fhGlint ) );
   }
 }
-if ( diffuseColor.a < 0.02 ) discard;
+if ( diffuseColor.a < 0.02 ) { fhLeft = false; discard; }
+// Its lumps last, and only where it is drawn: they are most of the work.
+if ( fhLeft ) {
+  fhGrain.xyz = fhLumps( vFhFace.xyz, fhDot, fhRoughHere, fhOne );
+  if ( vFhLit.w <= 0.5 ) fhOpen *= fhLow;
+}
 `;
 
 const HEAD_NORMAL = /* glsl */ `#include <normal_fragment_maps>
@@ -876,7 +904,10 @@ export class FoamHeadMesh {
     near.setDrawRange(0, this.mesh.geometry.drawRange.count);
     [...PIECE_FIELDS, ...HELD_FIELDS].forEach((name, n) => near.setAttribute(name, new InterleavedBufferAttribute(edgeBuffer, 4, 4 * n)));
     near.instanceCount = 0;
-    this.edges = { mesh: new Mesh(near, skin(false, undefined, true)), buffer: edgeBuffer };
+    const torn = skin(false, undefined, true);
+    // Where the solid part has just been drawn there is no edge: the depth says so before any of it is worked out.
+    torn.depthFunc = LessDepth;
+    this.edges = { mesh: new Mesh(near, torn), buffer: edgeBuffer };
     this.edges.mesh.frustumCulled = false;
     this.edges.mesh.renderOrder = -0.38;
     this.edges.mesh.name = 'foam-engine-edges';
