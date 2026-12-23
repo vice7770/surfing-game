@@ -205,6 +205,32 @@ describe('what the breaking line asks of the live foam', () => {
     }
   });
 
+  it('throws in bundles: what leaves one place at one moment goes one way, and only the small goes high', () => {
+    const wave = WAVES[2];
+    const down = Math.sqrt(2 * 9.81 * wave.height);
+    // A short line, so that no step is too full and the pieces keep their own size.
+    const splash = watch(new MadeUp(wave, 2, 6), 3).pieces.filter((p) => Math.floor(p[7]) !== FOAM_PIECE.drop);
+    const highest = (from: number, to: number) => Math.max(...splash.filter((p) => 2 * p[3] >= from && 2 * p[3] < to).map((p) => p[5])) / down;
+    expect(highest(0, 0.07)).toBeGreaterThan(0.85);
+    expect(highest(0.2, 1)).toBeLessThan(0.6);
+    // As much foam goes above half the lip's speed as below it (part of it keeps close to the middle, bundle by bundle).
+    const share = volume(splash.filter((p) => p[5] > 0.5 * down)) / volume(splash);
+    expect(share).toBeGreaterThan(0.35);
+    expect(share).toBeLessThan(0.65);
+    const apart = (near: boolean) => {
+      let sum = 0;
+      let n = 0;
+      for (let i = 0; i < splash.length; i += 1) for (let j = i + 1; j < Math.min(splash.length, i + 400); j += 1) {
+        const [p, q] = [splash[i], splash[j]];
+        const close = Math.abs(p[0] - q[0]) < 0.05 && Math.abs(p[8] - q[8]) < 0.02;
+        if (close === near) { sum += Math.abs(p[5] - q[5]); n += 1; }
+      }
+      expect(n).toBeGreaterThan(50);
+      return sum / n;
+    };
+    expect(apart(true)).toBeLessThan(0.75 * apart(false));
+  });
+
   it('leaves the drops of a rolling front to whoever makes them out of its foam', () => {
     const [own, without] = [true, false].map((drops) => watch(new MadeUp(WAVES[1], 6), 6, 6, { drops }));
     // Long after the landing only the front's own drops are thrown.

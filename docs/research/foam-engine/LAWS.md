@@ -32,7 +32,7 @@ It still isn't real foam: edges too crisp, no drops or mist, and I looked at sti
 | **Where born** | | | |
 | Rolling | 0.18 of the length behind the crest to the toe. At the crest on top; lower down *inside* the pile, so nothing pops up | test | C |
 | … speed over the ground | forward 1.05 to 1.3 c, up 0.12 to 0.4 c for seven in ten, 0.02 to 0.1 c for the rest | ejected drops peak at 1.5 c, at 30° and 45° ([Wüthrich 2021](https://www.cambridge.org/core/product/84559CFD248197C7B88FBF5F6B1FBFD3/core-reader), bores) | B |
-| Landing | on the landing line; up `v_down` × (0 to 1); forward 0.8 to 1.33 c, the fastest at the foot | [Erinin](https://arxiv.org/pdf/2210.01925): foot 1.2–1.33 c; the owner's picture | A |
+| Landing | on the landing line; up `v_down` × (0 to 1), as much foam at every height, in smaller pieces the higher (see "What a landing throws"); forward 0.8 to 1.33 c, the fastest at the foot | [Erinin](https://arxiv.org/pdf/2210.01925): foot 1.2–1.33 c; the owner's picture | A |
 | Thin crest | from the throw: up 1.06 √(gH), 2.5 × 10⁻⁴ of its water, as drops | the advisor's notes on the tube | B |
 | **How they move** | | | |
 | Speed through the pile | top 1.5 c, bottom 0.6 c as the aim; what comes out is **1.1 to 1.2 c and 0.4 to 0.65 c**; pull towards it in 0.16 s | direction known from hydraulic jumps, size **not** | C |
@@ -49,6 +49,28 @@ It still isn't real foam: edges too crisp, no drops or mist, and I looked at sti
 | **How they die** | | | |
 | Behind the crest (from 0.45 L) | volume falls by e in 0.45 s, width in 1.3 s; what it loses goes to the flat foam; gone 7 m back, after 1.1 s | test | C |
 | Wave stops breaking | births stop; the foam goes as `e^(−t gβ/c)`: the head halves in 2.4 to 2.8 s. This morning I gave the tube 1.2 s in place of 1.7, which halves it in 1.7 s. Both are inferred: try this one, and shorten it if it lingers | roller model | B, not run |
+
+### What a landing throws
+
+Added on 23 December 2026. Until then a thrown piece had its size and its speed by chance, each for itself, so clumps of 9 to 17 cm flew alone, 0.1 to 0.7 s old, and read as scraps against the sky (read back from four pictures of the lip, Canyon seed 4, 9 m away). Now:
+
+| | Law | Sure |
+| --- | --- | --- |
+| Size and height | a piece that leaves at the share `u` of the lip's fall speed is no larger than `least ÷ u²`: the thin of a splash is fast and tears, the thick of it hardly leaves the pile. Every height gets the same foam, so there are more pieces high up | C |
+| Bundles | what leaves within 0.25 H of crest (by whole doublings of H) and 0.1 s shares 0.6 of its speed, its place and its way sideways | C |
+| Torn in the air | a thrown piece, or a large one that leaves the mass, with more than 0.1 m of air under it becomes drops, one in 0.1 s. Drops weigh nothing in the pile and are gone when they fall back; the front's own foam is counted without them | C |
+
+The foam thrown is the same to the last digit. Pieces, for a made-up line that lands all at once in half a second, before and after:
+
+| | thrown in all | most in one step (512 at most) |
+| --- | --- | --- |
+| 2.7 kW, 6 m | 2,401, 6,069 | 124, 281 |
+| 2.7 kW, 40 m | 7,945, 9,691 | 330, 503 |
+| 10 kW, 6 m | 3,826, 9,591 | 219, 512 |
+| 10 kW, 40 m | 11,343, 10,537 | 500, 512 |
+| 20 kW, 40 m | 13,269, 11,149 | 512, 512 |
+
+A long strong line fills the step, and its pieces get larger instead (`larger`). The ring's 16,384 thrown places hold the most of a second in every case.
 
 ### The lip's own water, before and after
 

@@ -64,6 +64,12 @@ export const FOAM_LAWS = {
   mist: 0.05,
   /** Forward speed off a landing over the ground, in paces: slowest, and at the splash's foot (A). */
   landed: [0.8, 1.33],
+  /**
+   * What is thrown together flies together, in bundles: one every so many H along the crest and so many seconds, each with a speed
+   * and a place of its own; how far a piece keeps to itself, 0 to 1 (C).
+   */
+  bundle: [0.25, 0.1],
+  alone: 0.4,
   /** Drops: the share of the foam's water that leaves a rolling front as drops (A), their speed up and forward, in paces (B). */
   drops: 1e-4,
   dropsUp: [0.12, 0.4],
@@ -134,8 +140,8 @@ export interface FoamWater { height(x: number, z: number): number }
 
 /** Kept for each section: its row of the front, then what it holds, and three streams of thrown foam. */
 const HOLDS = FOAM_FRONT_STRIDE, ID = HOLDS + 1, STREAMS = HOLDS + 2;
-/** A stream: the foam that waits, the next piece's volume, m³, and the seconds since the last one. */
-const WAITS = 0, NEXT = 1, QUIET = 2, STREAM = 3;
+/** A stream: the foam that waits, the next piece's volume, m³, the seconds since the last one; and of a splash's next piece where along the crest it leaves, and how fast up, both 0 to 1. */
+const WAITS = 0, NEXT = 1, QUIET = 2, ALONG = 3, RISES = 4, STREAM = 5;
 const SPLASH = 0, DROPS = 1, SPRAY = 2;
 const KEPT = STREAMS + 3 * STREAM;
 
@@ -180,6 +186,8 @@ export class FoamBirths {
   private readonly live: Uint8Array;
   private readonly mass: FoamMass = { foam: 0, length: 0, thick: 0, eddies: 0, size: 0, life: 0 };
   private state = 0;
+  /** The sea's time of this step, s. */
+  private now = 0;
 
   constructor(readonly capacity: number) {
     this.front = new Float32Array(2 * capacity * FOAM_FRONT_STRIDE);
@@ -221,6 +229,7 @@ export class FoamBirths {
     const R = FOAM_FRONT_FIELD;
     const { rows } = line;
     const tick = Math.round(time / dt);
+    this.now = time;
     // Everything known runs on with its crest; then the line says where its sections really are.
     for (const slot of slotOf.values()) {
       const k = slot * KEPT;
@@ -413,16 +422,28 @@ export class FoamBirths {
     const height = v[k + R.height];
     // A splash's largest pieces are those of the mass it falls on, or of one a third of the crest high while there is none.
     const thick = Math.max(massOf(v[k + HOLDS], v[k + R.pace], height, v[k + R.depth], this.mass).thick, 0.15 * height);
-    const largest = Math.min(L.most, Math.max(1.3 * least, L.largest * thick));
-    // The mean volume of a splash's pieces at their natural size.
-    const wide = Math.min(L.most, Math.max(1.3 * natural, L.largest * thick));
-    const mean = wide > natural ? (BALL / 8) * (2 * (wide - natural)) / (natural ** -2 - wide ** -2) : (BALL / 8) * natural ** 3;
-    this.asked += splash / mean;
+    // The thin of a splash is fast and tears into small bits, the thick of it hardly leaves the pile: what goes up at this share of the lip's fall is no larger than this (C).
+    const largestAt = (rises: number, small: number) => Math.min(L.most, Math.max(1.3 * small, Math.min(L.largest * thick, small / Math.max(0.01, rises * rises))));
+    // The mean volume of the pieces there.
+    const meanAt = (rises: number, small: number) => { const wide = largestAt(rises, small); return wide > small ? (BALL / 8) * (2 * (wide - small)) / (small ** -2 - wide ** -2) : (BALL / 8) * small ** 3; };
+    // How many pieces a splash makes at their natural size: every height gets as much foam.
+    if (splash > 0) for (let n = 0; n < 5; n += 1) this.asked += splash / 5 / meanAt(0.1 + 0.2 * n, natural);
+    const nx = v[k + R.normalX], nz = v[k + R.normalZ];
     for (let stream = 0; stream < 3; stream += 1) {
       const s = k + STREAMS + stream * STREAM;
       if (!(v[s + WAITS] > 0)) continue;
       v[s + QUIET] += dt;
       const size = () => {
+        if (stream === SPLASH) {
+          // A height whose pieces are small comes up the more often, so that it gets as much foam as the others.
+          for (let tries = 0; tries < 8; tries += 1) {
+            v[s + ALONG] = this.chance();
+            const along = v[k + R.width] * (v[s + ALONG] - 0.5);
+            v[s + RISES] = this.own(this.bundle(Math.abs(nz) >= Math.abs(nx) ? v[k + R.x] + nz * along : v[k + R.z] - nx * along, height)());
+            if (this.chance() * meanAt(v[s + RISES], least) < meanAt(1, least)) break;
+          }
+        }
+        const largest = largestAt(v[s + RISES], least);
         const d = stream === SPLASH ? (least ** -2 - this.chance() * (least ** -2 - largest ** -2)) ** -0.5 : Math.min(L.most, least * (1 + 0.5 * this.chance() ** 3));
         return (BALL / 8) * d ** 3;
       };
@@ -460,15 +481,23 @@ export class FoamBirths {
     const height = v[k + R.height];
     const radius = Math.cbrt(volume / BALL);
     let kind: number = FOAM_PIECE.drop;
+    const s = k + STREAMS + stream * STREAM;
+    const along = v[k + R.width] * ((stream === SPLASH ? v[s + ALONG] : this.chance()) - 0.5);
+    const cx = v[k + R.x] + nz * along;
+    const cz = v[k + R.z] - nx * along;
     let ahead: number;
     let on: number;
     let up: number;
+    let aside = this.chance() + this.chance() - 1;
     if (stream === SPLASH) {
-      const far = this.chance();
+      const bundle = this.bundle(Math.abs(nz) >= Math.abs(nx) ? cx : cz, height);
+      up = down * v[s + RISES];
+      bundle();
+      const far = this.own(bundle());
       const c = this.chance();
       kind = c < L.mist ? FOAM_PIECE.mist : c < L.mist + 0.12 ? FOAM_PIECE.strand : 2 * radius < 1.4 * least ? FOAM_PIECE.crumb : FOAM_PIECE.clump;
       ahead = landing + (far - 0.5) * 0.5 * height;
-      up = down * this.chance();
+      aside += (2 * bundle() - 1 - aside) * (1 - L.alone);
       // The fastest leave at the splash's foot, furthest ahead and lowest.
       on = forward * between(L.landed, 0.6 * far + 0.4 * (1 - up / Math.max(0.1, down)));
     } else if (stream === DROPS) {
@@ -480,11 +509,8 @@ export class FoamBirths {
       up = L.crestUp * Math.sqrt(GRAVITY * height) * (0.5 + 0.5 * this.chance());
       on = forward * between(L.landed, this.chance());
     }
-    const along = v[k + R.width] * (this.chance() - 0.5);
-    const sideways = 0.3 * up * (this.chance() + this.chance() - 1);
+    const sideways = 0.3 * up * aside;
     const own = this.chance();
-    const cx = v[k + R.x] + nz * along;
-    const cz = v[k + R.z] - nx * along;
     // Over dry sand: nearer the crest, where there is water.
     let y = Number.NaN;
     for (let tries = 0; tries < 3 && !(y === y); tries += 1) {
@@ -504,6 +530,18 @@ export class FoamBirths {
     this.born += volume;
     return true;
   }
+
+  /** The chances that all pieces thrown here and now have in common, one after the other: `at`, m along the crest. A bundle begins when the last one here ends, not at the same moment everywhere. */
+  private bundle(at: number, height: number): () => number {
+    // By whole doublings of the height, or every bundle of a crest that grows would move along it.
+    const cell = Math.floor(at / (FOAM_LAWS.bundle[0] * 2 ** Math.round(Math.log2(Math.max(0.3, height)))));
+    let own = hash(cell, 7);
+    own = hash(own, Math.floor(this.now / FOAM_LAWS.bundle[1] + own / WHOLE));
+    return () => { own = hash(own, 13); return own / WHOLE; };
+  }
+
+  /** A piece's share of what its bundle does, and a little of its own. */
+  private own(share: number): number { return share + (this.chance() - share) * FOAM_LAWS.alone; }
 
   /** The next chance, 0 to 1. */
   private chance(): number {
