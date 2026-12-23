@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T19:50:54+01:00',
+  updated: '2026-12-23T19:53:07+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -28,10 +28,11 @@ window.LINEUP = {
       now: 'All of it is in your game, with a row in Settings > Gameplay: \u201cMove like a real surfer\u201d. The cutback, the pump and the Snap went in at your yes.',
       next: 'The paddling and getting up, in a card of their own.',
       result: 'Standing up, riding along, going down and up, and turns to both sides move as in your videos, hands included. The ride itself is exactly the same: 60 rides compared, no number different.' },
-    { id: 'paddling', area: 'Movement', state: 'now', agents: 2, title: 'Paddling and lying down',
+    { id: 'paddling', area: 'Movement', state: 'you', agents: 2, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
-      now: 'You saw a wrong front leg and wrong poses in getting up. Both are drawn again after your newest video and look right now. In the game the hands still hung half over the edge of the board, so they are being moved onto it. The living body is being built too, getting up first.',
-      next: 'The new film of getting up, today beside new. Then one question to you: put paddling and getting up in your game?',
+      now: 'The new film of getting up is in the chat, today beside new. The front leg and the poses are drawn again after your newest video, and both hands lie on the board now. All tests pass. The living body is still being built, getting up first.',
+      need: 'Yes or no in the chat: put the new getting up and paddling in your game?',
+      next: 'Lying down again at the end of a ride, as in your newest video. Then the low turn into the turn at the top.',
       crew: [
         { does: 'Builds the living body, getting up first', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws paddling, lying and getting up', model: 'Opus 5.6', effort: 'xhigh' },
@@ -57,7 +58,7 @@ window.LINEUP = {
 
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'The new foam costs about three times too much of the graphics card. The reason is found: most of it is moving the pieces, not drawing them. Five savings are being built, the biggest two first.',
+      now: 'The new foam cost about three times too much of the graphics card, most of it for moving the pieces. The first three savings are in. In a first rough test, moving them takes about a third less close to the wave. More savings are being built.',
       next: 'Measure again on a screen like yours. Then finer pieces close to the camera, and your word on putting it in your game. After that the splash from the board.',
       crew: [
         { does: 'Makes the movement of the pieces cheaper', model: 'Opus 5.6', effort: 'xhigh' },
