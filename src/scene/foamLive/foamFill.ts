@@ -42,7 +42,8 @@ export const FOAM_FRONT_ROWS = 4096;
 export interface FoamWaterUniforms {
   waterSurface: IUniform<Texture | null>;
   waterFlow: IUniform<Texture | null>;
-  waterBed: IUniform<Texture | null>;
+  /** The sand's height, m. A sea without it is deep. */
+  waterBed?: IUniform<Texture | null>;
   waterGrid: IUniform<Vector4>;
   waterGridSize: IUniform<Vector2>;
 }
@@ -93,6 +94,7 @@ vec4 foamWaterAt( vec2 xz, out vec2 slope ) {
 export const foamBedPars = /* glsl */ `
 uniform sampler2D waterBed;
 float foamBedAt( vec2 xz ) {
+  if ( textureSize( waterBed, 0 ).x < 2 ) return - 1000.0;
   vec2 g = ( xz - waterGrid.xy ) / waterGrid.z;
   g = clamp( vec2( waterFoldX( g.x ), g.y ), vec2( 0.0 ), waterGridSize - 1.0 );
   ivec2 c = min( ivec2( floor( g ) ), ivec2( waterGridSize ) - 2 );

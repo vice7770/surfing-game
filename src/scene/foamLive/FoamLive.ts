@@ -3,7 +3,7 @@ import { BreakLine } from '../../wave/foamEngine/breakLine';
 import { FOAM_BIRTH_CAPACITY, FOAM_FRONT_STRIDE, FOAM_LAWS, FoamBirths } from '../../wave/foamEngine/foamBirths';
 import { FOAM_SECTION_STRIDE } from '../../wave/foamEngine/foamSections';
 import type { WaterSurface } from '../WaterSurface';
-import { FOAM_PACKED, foamPilePars, type FoamWaterUniforms } from './foamFill';
+import { FOAM_PACKED, type FoamWaterUniforms } from './foamFill';
 import { FoamMotion } from './foamMotion';
 import { FoamPieces } from './FoamPieces';
 import type { PiecesAsset } from './piecesAsset';
@@ -52,7 +52,7 @@ export class FoamLive {
     this.front.minFilter = this.front.magFilter = NearestFilter;
     this.motion = new FoamMotion(water.materialUniforms as unknown as FoamWaterUniforms, { foamFront: { value: this.front }, foamFrontRows: this.rows });
     this.motion.forces.slope = FOAM_LAWS.slope;
-    this.pieces = new FoamPieces(asset, water.materialUniforms, { glsl: foamPilePars, uniforms: this.motion.pile.uniforms, key: 'live' });
+    this.pieces = FoamPieces.of(asset, water.materialUniforms, this.motion);
   }
 
   /** Bring the foam to the sea's moment and show it for `view`; without sections it is gone. */
@@ -79,7 +79,7 @@ export class FoamLive {
       }
       this.fresh = 0;
     }
-    this.pieces.show(this.motion.state.uniforms.foamPlace.value, this.motion.state.uniforms.foamMove.value);
+    this.pieces.follow(this.motion);
   }
 
   /** The fronts to the card: the texture is as tall as they need, and grows by doubling. */
