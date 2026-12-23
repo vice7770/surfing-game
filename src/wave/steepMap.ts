@@ -21,8 +21,8 @@
 export const STEEP_SLOTS = 3;
 /** Metres along shore between two lanes: every lane lies on the drawn water's own nodes. */
 export const STEEP_LANE_SPACING = 2;
-/** Lanes a wave sends: from 16 m behind the white's leading end to 18 m ahead of it, the outer two on each side always share 0. */
-export const STEEP_LANES = 18;
+/** Lanes a wave sends: from 18 m behind the white's leading end to 20 m ahead of it, the outer three on each side always share 0. */
+export const STEEP_LANES = 20;
 /** Floats per slot's head: lane 0's x, the number of lanes (0: none), the least and the greatest z the map moves, the white's leading end, which way it runs, the wave's number, spare. */
 export const STEEP_HEAD = 8;
 /** Floats per lane: `SteepLane`'s, in its order. */
@@ -31,17 +31,32 @@ export const STEEP_SLOT_FLOATS = STEEP_HEAD + STEEP_LANES * STEEP_LANE_STRIDE;
 export const STEEP_FLOATS = STEEP_SLOTS * STEEP_SLOT_FLOATS;
 
 /**
- * The target is two arcs that meet in one tangent: an even hollow bend from the flat water up to `STEEPEST`, and a small
- * round shoulder over the crest that takes `SHOULDER` of the height. An even bend is the kindest foot that a height and a
- * steepness allow: its radius is 1.11 heights.
+ * The target is two arcs that meet in one tangent: an even hollow bend from the flat water up to its steepest angle, and a
+ * small round shoulder over the crest that takes `SHOULDER` of the height. An even bend is the kindest foot that a height
+ * and a steepness allow: its radius is 1.11 heights at 80 degrees.
  */
-export const STEEPEST = (80 * Math.PI) / 180;
 export const SHOULDER = 0.08;
-const RISE = 1 - Math.cos(STEEPEST);
-/** The shoulder's radius, the hollow bend's, and the crest's distance from the foot, all in heights. */
-export const SHOULDER_RADIUS = SHOULDER / RISE;
-export const HOLLOW_RADIUS = (1 - SHOULDER) / RISE;
-export const TARGET_LENGTH = (HOLLOW_RADIUS + SHOULDER_RADIUS) * Math.sin(STEEPEST);
+/**
+ * The steepest angle by the face's height, degrees: `low` up to `STEEP_TOP_HEIGHTS[0]` m, `high` from `STEEP_TOP_HEIGHTS[1]` m, a straight line
+ * between. At 80 degrees a face of 1.2 m has a foot of 0.9 m radius, too tight for a board; at 65 it has 1.3. The two are
+ * settings of the sea (`canyonFaceTop`), the same for what is drawn and what is ridden.
+ */
+export const STEEP_TOP_HEIGHTS = [1.2, 1.8] as const;
+export const STEEP_TOP = { low: 65, high: 80 } as const;
+export const steepTop: { low: number; high: number } = { ...STEEP_TOP };
+export function setSteepTop(top?: readonly [number, number]): void { [steepTop.low, steepTop.high] = top ?? [STEEP_TOP.low, STEEP_TOP.high]; }
+
+/** The target on a face of one height: the hollow bend's radius, the shoulder's, and the crest's distance from the foot, all in heights. */
+export interface TargetShape { hollow: number; shoulder: number; length: number }
+export function targetShape(H: number, out: TargetShape = { hollow: 0, shoulder: 0, length: 0 }): TargetShape {
+  const [from, full] = STEEP_TOP_HEIGHTS;
+  const angle = ((steepTop.low + (steepTop.high - steepTop.low) * Math.min(1, Math.max(0, (H - from) / (full - from)))) * Math.PI) / 180;
+  const rise = 1 - Math.cos(angle);
+  out.hollow = (1 - SHOULDER) / rise;
+  out.shoulder = SHOULDER / rise;
+  out.length = Math.sin(angle) / rise;
+  return out;
+}
 
 /** Where the crest's step forward is given back behind the crest, and the foot's ahead of the foot, m. */
 export const STEEP_BACK = 10;
@@ -50,9 +65,13 @@ export const STEEP_AHEAD = 12;
 export const STEEP_LEAST = 0.05;
 /** The face's height is taken from the lane (and not from the sea) from this share up, */
 export const LANE_HEIGHT_FROM = 0.25;
-/** …fading out over these shares of the own face's length at the crest and at the foot, where the sea's own height joins it. */
+/**
+ * …fading out toward the crest over this share of the own face's length, and over this many metres of water ahead of the
+ * foot, where the sea's own height joins it. A small wave that the big one runs up on stands there: joined within the last
+ * part of the face itself, it made a second wall at the foot.
+ */
 export const LANE_HEIGHT_CREST = 0.16;
-export const LANE_HEIGHT_FOOT = 0.12;
+export const LANE_HEIGHT_AHEAD = 7;
 
 /** What a lane knows of the sea's own face, and what is asked of it. */
 export interface SteepLane {
@@ -86,11 +105,12 @@ export interface SteepPoint {
 
 export const smooth = (t: number): number => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
+const shapeHere: TargetShape = { hollow: 0, shoulder: 0, length: 0 };
 /** The target's distance ahead of its crest, m, at a share `p` of the height under the crest, on a face `H` m high. */
-export function steepTarget(p: number, H: number): number {
-  if (p <= SHOULDER) return H * Math.sqrt(Math.max(1e-12, p * (2 * SHOULDER_RADIUS - p)));
+export function steepTarget(p: number, H: number, shape = targetShape(H, shapeHere)): number {
+  if (p <= SHOULDER) return H * Math.sqrt(Math.max(1e-12, p * (2 * shape.shoulder - p)));
   const q = Math.max(0, 1 - p);
-  return H * (TARGET_LENGTH - Math.sqrt(q * (2 * HOLLOW_RADIUS - q)));
+  return H * (shape.length - Math.sqrt(q * (2 * shape.hollow - q)));
 }
 
 /** The own face as its length and its half-way place know it: the share of the height left `u` m ahead of the crest. */
@@ -115,12 +135,45 @@ export function steepPlace(lane: SteepLane, u: number, out: SteepPoint): SteepPo
   } else if (u >= L) {
     out.z = zc + u + (d + steepTarget(1, H) ** g * L ** (1 - g) - L) * (1 - smooth((u - L) / STEEP_AHEAD));
     out.q = 0;
-    out.w = 0;
+    out.w = smooth(g / LANE_HEIGHT_FROM) * (1 - smooth((u - L) / LANE_HEIGHT_AHEAD));
   } else {
     const q = ownShare(u, L, m);
     out.z = zc + d + steepTarget(1 - q, H) ** g * u ** (1 - g);
     out.q = q;
-    out.w = smooth(g / LANE_HEIGHT_FROM) * smooth(u / (LANE_HEIGHT_CREST * L)) * smooth((L - u) / (LANE_HEIGHT_FOOT * L));
+    out.w = smooth(g / LANE_HEIGHT_FROM) * smooth(u / (LANE_HEIGHT_CREST * L));
+  }
+  return out;
+}
+
+/** How a mapped point changes with its own place, per metre of the sea's own water across shore: its place, its share of the height, and how far its height is the lane's. */
+export interface SteepSlope { z: number; q: number; w: number }
+
+const smoothSlope = (t: number): number => (t <= 0 || t >= 1 ? 0 : 6 * t * (1 - t));
+
+/** `steepPlace`'s slope at `u`, worked out and not differenced. */
+export function steepSlope(lane: SteepLane, u: number, out: SteepSlope): SteepSlope {
+  const { L, m, d, g } = lane;
+  const H = lane.top - lane.low;
+  if (!(g > 0) || !(H > STEEP_LEAST)) {
+    out.z = 1; out.q = 0; out.w = 0;
+  } else if (u <= 0) {
+    out.z = 1 + (d * smoothSlope(1 + u / STEEP_BACK)) / STEEP_BACK;
+    out.q = 0; out.w = 0;
+  } else if (u >= L) {
+    out.z = 1 - ((d + steepTarget(1, H) ** g * L ** (1 - g) - L) * smoothSlope((u - L) / STEEP_AHEAD)) / STEEP_AHEAD;
+    out.q = 0;
+    out.w = (-smooth(g / LANE_HEIGHT_FROM) * smoothSlope((u - L) / LANE_HEIGHT_AHEAD)) / LANE_HEIGHT_AHEAD;
+  } else {
+    const k = Math.log(0.5) / Math.log(m / L), t = (u / L) ** k, p = smooth(t);
+    const run = (smoothSlope(t) * k * t) / u;
+    const shape = targetShape(H, shapeHere), target = steepTarget(p, H, shape), q = 1 - p;
+    // How the target's distance grows with the share of the height under the crest: an arc's, round the shoulder and up the hollow.
+    const turn = p <= SHOULDER
+      ? (H * (shape.shoulder - p)) / Math.sqrt(Math.max(1e-12, p * (2 * shape.shoulder - p)))
+      : (H * (shape.hollow - q)) / Math.sqrt(Math.max(1e-12, q * (2 * shape.hollow - q)));
+    out.z = target ** g * u ** (1 - g) * ((g * turn * run) / target + (1 - g) / u);
+    out.q = -run;
+    out.w = (smooth(g / LANE_HEIGHT_FROM) * smoothSlope(u / (LANE_HEIGHT_CREST * L))) / (LANE_HEIGHT_CREST * L);
   }
   return out;
 }
@@ -195,8 +248,8 @@ export class SteepMap {
   from(slot: number): number { return this.data[slot * STEEP_SLOT_FLOATS] + STEEP_LANE_SPACING; }
   to(slot: number): number { return this.data[slot * STEEP_SLOT_FLOATS] + (this.count(slot) - 2) * STEEP_LANE_SPACING; }
 
-  /** The wave's lane at x, blended from the four round it; false where it has none. */
-  laneAt(slot: number, x: number, out: SteepLane): boolean {
+  /** The wave's lane at x, blended from the four round it; false where it has none. `along`: how it changes, per metre along shore. */
+  laneAt(slot: number, x: number, out: SteepLane, along?: SteepLane): boolean {
     const { data } = this;
     const head = slot * STEEP_SLOT_FLOATS;
     const count = data[head + 1];
@@ -216,6 +269,19 @@ export class SteepMap {
     out.d = mix(5);
     out.g = mix(6);
     out.c = mix(7);
+    if (along) {
+      const n = 0.5 / STEEP_LANE_SPACING;
+      const da = n * (2 * t - 1 - t2), db = n * (3 * t2 - 4 * t), dc = n * (1 + 2 * t - 3 * t2), de = n * t2;
+      const turn = (i: number) => da * data[o + i] + db * data[o + i + STEEP_LANE_STRIDE] + dc * data[o + i + 2 * STEEP_LANE_STRIDE] + de * data[o + i + 3 * STEEP_LANE_STRIDE];
+      along.zc = turn(0);
+      along.L = turn(1);
+      along.m = turn(2);
+      along.top = turn(3);
+      along.low = turn(4);
+      along.d = turn(5);
+      along.g = turn(6);
+      along.c = turn(7);
+    }
     return true;
   }
 }

@@ -1,6 +1,6 @@
 /**
  * The strip's vertices as the graphics card works them out (`steepGlsl.ts`) beside the map in TypeScript (`steepMap.ts`): every vertex of
- * three waves, and `steepMove` on a grid of the water. For a page of its own: the result is the page's text.
+ * three waves (as `steepPoint` puts it, before the rim is set against the sea's grid), and `steepMove` on a grid of the water. For a page of its own: the result is the page's text.
  */
 import { STRIP, STRIP_ROWS, createSteepUniforms, steepPars, stripRow, stripVertexPars, uploadSteep } from '../../../../src/scene/water/steepGlsl';
 import { STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOTS, STEEP_SLOT_FLOATS, SteepMap, emptyLane, steepForward, steepHeight, steepPlace, steepReach, writeLane } from '../../../../src/wave/steepMap';
@@ -28,6 +28,7 @@ const run = (main: string, input: number[], size: number): Float32Array => {
 #define varying out
 precision highp float;
 in vec3 position; out vec4 told;
+uniform vec4 waterGrid;
 vec3 waterCarvedCubic( vec2 p ) { return vec3( 0.4 * sin( 0.31 * p.y + 0.05 * p.x ) + 0.2 * cos( 0.17 * p.x ), 0.0, 0.0 ); }
 ${steepPars}${stripVertexPars}
 void main() { ${main} gl_Position = vec4( 0.0 ); }`));
@@ -37,6 +38,7 @@ void main() { ${main} gl_Position = vec4( 0.0 ); }`));
   gl.useProgram(program);
   gl.uniform4fv(gl.getUniformLocation(program, 'steepHead'), uniforms.steepHead.value);
   gl.uniform4fv(gl.getUniformLocation(program, 'steepLane'), uniforms.steepLane.value);
+  gl.uniform2f(gl.getUniformLocation(program, 'steepTop'), uniforms.steepTop.value.x, uniforms.steepTop.value.y);
   const count = input.length / size, from = gl.createBuffer(), to = gl.createBuffer(), at = gl.getAttribLocation(program, 'position');
   gl.bindBuffer(gl.ARRAY_BUFFER, from); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(input), gl.STATIC_DRAW); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 3, gl.FLOAT, false, 0, 0);
   gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, to); gl.bufferData(gl.TRANSFORM_FEEDBACK_BUFFER, 16 * count, gl.STATIC_READ);

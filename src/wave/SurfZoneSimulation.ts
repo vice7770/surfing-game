@@ -51,6 +51,7 @@ import { PocketBand } from './pocketBand';
 import { CanyonHold, CanyonRun } from './CanyonHold';
 import { CanyonPocket } from './CanyonPocket';
 import { SteepFaceTracker, solverSteepSea, type SteepSea } from './SteepFaceTracker';
+import { setSteepTop } from './steepMap';
 import { BAND_LOOK_STRIDE, SpillingCurl } from './SpillingCurl';
 import { WaveZone } from './library/WaveZone';
 import type { WaveLibrary } from './library/WaveLibrary';
@@ -960,6 +961,8 @@ export interface SurfZoneConfig {
    * `canyonPocket` (`canyonReefConfig`); every other layout and spot ignores it; online rooms always run the default.
    */
   canyonFace?: 'steep';
+  /** With it: the steepest angle on a low face and on a high one, degrees (`steepTop`, 65 and 80; `?canyonFaceTop=`). */
+  canyonFaceTop?: [number, number];
   /**
    * The held break (`CanyonHold`; canyon-hold, 2026-12-16): along version B's two outer arms a wave may not start breaking
    * ahead of its own white, which then runs along the wave at this pace, m/s (`CANYON_HOLD.pace`, 5, from the
@@ -2315,6 +2318,7 @@ export class SurfZoneSimulation {
     }
     // The steep face beside the white (canyon-steep): a wave's starts on the beach part and lasts as far as its white may run.
     if (terrace && config.canyonFace === 'steep' && this.solver instanceof BoussinesqSolver) {
+      setSteepTop(config.canyonFaceTop);
       const { reefFrom, reefFade, tip, end } = CANYON_TERRACE;
       const way = end < tip ? -1 : 1;
       this.steep = new SteepFaceTracker(way, { from: reefFrom + 15 * way, reef: reefFrom - reefFade * way, to: end + 10 * way });

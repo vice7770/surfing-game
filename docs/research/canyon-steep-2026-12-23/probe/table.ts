@@ -48,7 +48,7 @@ for (let n = 0; n < sea.count; n += 1) {
   for (const wave of waves) {
     if (!(map.count(wave.slot) > 0)) { rows.push({ t: sea.time, wave: wave.id, a: 0, front: wave.front, lead: wave.lead, g: 0, idle: 1 }); continue; }
     const o = wave.slot * STEEP_SLOT_FLOATS + STEEP_HEAD + 6;
-    for (const k of [0, 1, STEEP_LANES - 2, STEEP_LANES - 1]) edge = Math.max(edge, tracker.lanes[o + k * STEEP_LANE_STRIDE]);
+    for (const k of [0, 1, 2, STEEP_LANES - 3, STEEP_LANES - 2, STEEP_LANES - 1]) edge = Math.max(edge, tracker.lanes[o + k * STEEP_LANE_STRIDE]);
     // The drawn foam's own leading end on this crest: the front's wave nearest ahead or behind.
     const drawn = sea.fronts(n).filter((f) => f[1] === 1).map((f) => f[3]).sort((p, q) => Math.abs(p - wave.front) - Math.abs(q - wave.front))[0];
     for (const a of PLACES) {

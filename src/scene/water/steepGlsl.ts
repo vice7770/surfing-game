@@ -5,12 +5,12 @@
  * map puts it. The sea's grids leave a hole there. The lanes arrive as two uniform arrays (no texture: the Canyon's water
  * has no unit to spare). Programs built without the face are byte for byte what they were.
  */
-import type { ShaderMaterial } from 'three';
+import { Vector2, type ShaderMaterial } from 'three';
 import { afterLine } from './pocketGlsl';
 import { PATCH_SPACING } from './richPatch';
 import {
-  HOLLOW_RADIUS, LANE_HEIGHT_CREST, LANE_HEIGHT_FOOT, LANE_HEIGHT_FROM, SHOULDER, SHOULDER_RADIUS, STEEP_AHEAD, STEEP_BACK, STEEP_HEAD, STEEP_LANES,
-  STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_LEAST, STEEP_SLOTS, STEEP_SLOT_FLOATS, TARGET_LENGTH,
+  LANE_HEIGHT_AHEAD, LANE_HEIGHT_CREST, LANE_HEIGHT_FROM, SHOULDER, STEEP_AHEAD, STEEP_BACK, STEEP_HEAD, STEEP_LANES,
+  STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_LEAST, STEEP_SLOTS, STEEP_SLOT_FLOATS, STEEP_TOP_HEIGHTS, steepTop,
 } from '../../wave/steepMap';
 
 /** Whether this session's sea has the steep face: set when a session starts, read when its programs are built. */
@@ -18,7 +18,7 @@ export const steepLook = { on: false };
 
 export const steepProgramKey = (): string => (steepLook.on ? '-steep' : '');
 
-export interface SteepUniforms { steepHead: { value: Float32Array }; steepLane: { value: Float32Array }; steepShown: { value: number } }
+export interface SteepUniforms { steepHead: { value: Float32Array }; steepLane: { value: Float32Array }; steepShown: { value: number }; steepTop: { value: Vector2 } }
 
 /** The lanes as the programs read them: every slot's head, then every lane, two vec4 each; and whether the strip is drawn. */
 export function createSteepUniforms(): SteepUniforms {
@@ -26,12 +26,14 @@ export function createSteepUniforms(): SteepUniforms {
     steepHead: { value: new Float32Array(STEEP_SLOTS * STEEP_HEAD) },
     steepLane: { value: new Float32Array(STEEP_SLOTS * STEEP_LANES * STEEP_LANE_STRIDE) },
     steepShown: { value: 0 },
+    steepTop: { value: new Vector2(steepTop.low, steepTop.high).multiplyScalar(Math.PI / 180) },
   };
 }
 
 /** Copy a snapshot's lanes (`STEEP_FLOATS`, slot after slot) into the two uniform arrays; none clears them. */
 export function uploadSteep(uniforms: SteepUniforms, lanes?: Float32Array): void {
   const head = uniforms.steepHead.value, lane = uniforms.steepLane.value;
+  uniforms.steepTop.value.set(steepTop.low, steepTop.high).multiplyScalar(Math.PI / 180);
   if (!lanes || lanes.length === 0) { head.fill(0); return; }
   for (let slot = 0; slot < STEEP_SLOTS; slot += 1) {
     const from = slot * STEEP_SLOT_FLOATS;
@@ -73,11 +75,15 @@ export const steepPars = /* glsl */ `
 uniform vec4 steepHead[ ${STEEP_SLOTS * 2} ];
 uniform vec4 steepLane[ ${STEEP_SLOTS * STEEP_LANES * 2} ];
 uniform float steepShown;
+uniform vec2 steepTop;
 float steepSmooth( float t ) { t = clamp( t, 0.0, 1.0 ); return t * t * ( 3.0 - 2.0 * t ); }
 float steepTarget( float p, float H ) {
-  if ( p <= ${f(SHOULDER)} ) return H * sqrt( max( 1e-12, p * ( ${f(2 * SHOULDER_RADIUS)} - p ) ) );
+  // \`targetShape\`: the steepest angle by the face's height.
+  float angle = mix( steepTop.x, steepTop.y, clamp( ( H - ${f(STEEP_TOP_HEIGHTS[0])} ) / ${f(STEEP_TOP_HEIGHTS[1] - STEEP_TOP_HEIGHTS[0])}, 0.0, 1.0 ) );
+  float rise = 1.0 - cos( angle );
+  if ( p <= ${f(SHOULDER)} ) return H * sqrt( max( 1e-12, p * ( ${f(2 * SHOULDER)} / rise - p ) ) );
   float q = max( 0.0, 1.0 - p );
-  return H * ( ${f(TARGET_LENGTH)} - sqrt( q * ( ${f(2 * HOLLOW_RADIUS)} - q ) ) );
+  return H * ( sin( angle ) / rise - sqrt( q * ( ${f(2 * (1 - SHOULDER))} / rise - q ) ) );
 }
 bool steepLaneAt( int slot, float x, out vec4 a, out vec4 b ) {
   a = vec4( 0.0 );
@@ -99,9 +105,10 @@ vec3 steepPlace( vec4 a, vec4 b, float u ) {
   float L = a.y, H = a.w - b.x, d = b.y, g = b.z;
   if ( g <= 0.0 || H <= ${f(STEEP_LEAST)} ) return vec3( u, 0.0, 0.0 );
   if ( u <= 0.0 ) return vec3( u + d * steepSmooth( 1.0 + u / ${f(STEEP_BACK)} ), 1.0, 0.0 );
-  if ( u >= L ) return vec3( u + ( d + pow( steepTarget( 1.0, H ), g ) * pow( L, 1.0 - g ) - L ) * ( 1.0 - steepSmooth( ( u - L ) / ${f(STEEP_AHEAD)} ) ), 0.0, 0.0 );
+  float w = steepSmooth( g / ${f(LANE_HEIGHT_FROM)} );
+  if ( u >= L ) return vec3( u + ( d + pow( steepTarget( 1.0, H ), g ) * pow( L, 1.0 - g ) - L ) * ( 1.0 - steepSmooth( ( u - L ) / ${f(STEEP_AHEAD)} ) ), 0.0, w * ( 1.0 - steepSmooth( ( u - L ) / ${f(LANE_HEIGHT_AHEAD)} ) ) );
   float p = steepSmooth( pow( u / L, log( 0.5 ) / log( a.z / L ) ) );
-  float w = steepSmooth( g / ${f(LANE_HEIGHT_FROM)} ) * steepSmooth( u / ( ${f(LANE_HEIGHT_CREST)} * L ) ) * steepSmooth( ( L - u ) / ( ${f(LANE_HEIGHT_FOOT)} * L ) );
+  w *= steepSmooth( u / ( ${f(LANE_HEIGHT_CREST)} * L ) );
   return vec3( d + pow( steepTarget( p, H ), g ) * pow( u, 1.0 - g ), 1.0 - p, w );
 }
 vec2 steepMove( vec2 xz, float sea ) {

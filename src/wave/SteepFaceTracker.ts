@@ -34,6 +34,11 @@ const SHARE = { quick: 10, rate: 0.9, none: 2e-4 } as const;
  * must not stand up there again. None of the shape under `from` m/s along shore, all from `full`; smoothed over `tau` s.
  */
 const RUNS = { from: 1, full: 2.5, tau: 0.5 } as const;
+/**
+ * Water that rises more than `least` m again ahead of the face ends it, unless it is a small wave that the big one runs up
+ * on: lower than `share` of the face so far, with water behind it that lies deeper by `deeper` of that face.
+ */
+const HUMP = { least: 0.12, share: 0.6, deeper: 0.15 } as const;
 /** What of the water the new shape takes from the face goes into the crest (`steepForward`). */
 const KEEP = 0.5;
 /** Nothing on a face under `FACE.from` m, all of it from `FACE.span` more; nothing within `SHORE.from` m of the waterline, all from `SHORE.span` further out. */
@@ -69,11 +74,13 @@ const LOST = { run: 0.5, rest: 0.4, hold: 0.4, fade: 1.2, gone: 1.8 } as const;
 const BIRTH = 1.2;
 
 /** Metres of lanes kept behind and ahead of the white: more than is sent, so that a lane has settled before it is asked for any of the shape. */
-const KEPT_BEHIND = 18;
+const KEPT_BEHIND = 22;
 const KEPT_AHEAD = 30;
 /** What is sent of them (`STEEP_LANES`): from this far behind the leading end. */
-const SENT_BEHIND = 16;
+const SENT_BEHIND = 18;
 const SENT_AHEAD = (STEEP_LANES - 1) * STEEP_LANE_SPACING - SENT_BEHIND;
+/** The share changes by no more than this from one lane to the next, so that the wall ends in a slope along the shore and not in a corner. */
+const ALONG = 0.3;
 
 /** Nodes read in a lane: from `COLUMN_BACK` m seaward of where its crest is due. */
 const COLUMN_BACK = 5;
@@ -168,6 +175,7 @@ export class SteepFaceTracker {
   private born = 0;
   private readonly node = new Float64Array(COLUMN);
   private readonly sent = emptyLane();
+  private readonly shares = new Float64Array(STEEP_LANES);
 
   /**
    * @param way which way the white runs along shore
@@ -276,18 +284,22 @@ export class SteepFaceTracker {
     const a = eta(z1 - 1), b = eta(z1), e = eta(z1 + 1), bend = a - 2 * b + e;
     const z = z1 + (bend < -1e-6 ? limit((0.5 * (a - e)) / bend, -0.7, 0.7) : 0);
     const top = b + (bend < -0.01 ? Math.min(0.15, (a - e) ** 2 / (-8 * bend)) : 0);
-    // The foot: the lowest water ahead before it rises again.
-    let low = top, zLow = z;
+    // The foot: the lowest water ahead before the next wave. A small wave that this one runs up on is no foot (`HUMP`).
+    let low = top, zLow = z, hump = 0;
     for (let s = 1; s <= 15; s += 0.5) {
       const v = eta(z + s);
-      if (v < low - 0.004) { low = v; zLow = z + s; } else if (v > low + 0.12) break;
+      if (v < low - (hump > HUMP.least ? HUMP.deeper * (top - low) : 0.004)) { low = v; zLow = z + s; hump = 0; } else {
+        hump = Math.max(hump, v - low);
+        if (hump > Math.max(HUMP.least, HUMP.share * (top - low))) break;
+      }
     }
     const H = top - low;
     // The own face's length (a little past where 4 % of the height is left) and where it has half its height.
     let L = 1.5, m = 0.7;
+    let upper = true;
     for (let s = 0.25; s <= zLow - z; s += 0.25) {
       const v = eta(z + s);
-      if (v > low + 0.5 * H) m = s;
+      if (upper && v > low + 0.5 * H) m = s; else upper = false;
       if (v > low + 0.04 * H) L = s;
     }
     L = limit(1.12 * L, 2.5, 16);
@@ -361,14 +373,20 @@ export class SteepFaceTracker {
     const middle = Math.round(wave.front / STEEP_LANE_SPACING);
     const first = wave.way > 0 ? middle - behind : middle + behind - (STEEP_LANES - 1);
     let zMin = Infinity, zMax = -Infinity;
+    const { sent, shares } = this;
     for (let n = 0; n < STEEP_LANES; n += 1) {
       const lane = wave.lanes.get(first + n);
       if (!lane?.live) return;
-      // The outer two lanes on each side carry nothing, whatever is still fading there.
+      // The outer three lanes on each side carry nothing, whatever is still fading there: the strip's end is drawn from them.
       const ahead = (lane.x - wave.front) * wave.way;
-      const { sent } = this;
+      shares[n] = lane.g * smooth((ahead + SENT_BEHIND - 5) / 3) * smooth((SENT_AHEAD - 5 - ahead) / 3);
+      if (n > 0) shares[n] = Math.min(shares[n], shares[n - 1] + ALONG);
+    }
+    for (let n = STEEP_LANES - 2; n >= 0; n -= 1) shares[n] = Math.min(shares[n], shares[n + 1] + ALONG);
+    for (let n = 0; n < STEEP_LANES; n += 1) {
+      const lane = wave.lanes.get(first + n)!;
       Object.assign(sent, lane);
-      sent.g = lane.g * smooth((ahead + SENT_BEHIND - 3) / 2) * smooth((SENT_AHEAD - 3 - ahead) / 2);
+      sent.g = shares[n];
       sent.d = steepForward(sent, KEEP);
       writeLane(lanes, head + STEEP_HEAD + n * STEEP_LANE_STRIDE, sent);
       if (sent.g > 0) {

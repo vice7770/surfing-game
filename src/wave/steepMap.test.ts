@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   STEEP_AHEAD, STEEP_BACK, STEEP_FLOATS, STEEP_HEAD, STEEP_LANES, STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_SLOT_FLOATS, SteepMap,
-  emptyLane, steepFoot, steepForward, steepHeight, steepPlace, steepReach, steepTarget, writeLane, type SteepLane, type SteepPoint,
+  emptyLane, setSteepTop, steepFoot, steepForward, steepHeight, steepPlace, steepReach, steepSlope, steepTarget, targetShape, writeLane, type SteepLane, type SteepPoint,
 } from './steepMap';
 
 const DEG = 180 / Math.PI;
@@ -47,9 +47,23 @@ describe('the steep face as a map', () => {
     expect(steepTarget(0.08 + e, 2) - steepTarget(0.08 - e, 2)).toBeLessThan(1e-4);
     expect(Math.atan2(2 * e * 2, steepTarget(0.08 + 2 * e, 2) - steepTarget(0.08, 2)) * DEG).toBeCloseTo(80, 0);
     expect(Math.atan2(2 * e * 2, steepTarget(0.08, 2) - steepTarget(0.08 - 2 * e, 2)) * DEG).toBeCloseTo(80, 0);
-    const chord = (a: number, b: number) => Math.atan2(b - a, steepTarget(1 - a, 1) - steepTarget(1 - b, 1)) * DEG;
+    const chord = (a: number, b: number) => Math.atan2(2 * (b - a), steepTarget(1 - a, 2) - steepTarget(1 - b, 2)) * DEG;
     // Its thirds, the lowest from 5 % of the height up and the top one to 95 %.
     for (const [a, b, degrees] of [[0.05, 0.33, 32], [0.33, 0.66, 56], [0.66, 0.95, 74]]) expect(Math.abs(chord(a, b) - degrees), `${a} to ${b}`).toBeLessThan(1.5);
+  });
+
+  it('stands less steep on a low face, so that its foot is no tighter than on a high one', () => {
+    const steepest = (H: number) => { const e = 1e-5; return Math.atan2(2 * e * H, steepTarget(0.08 + 2 * e, H) - steepTarget(0.08, H)) * DEG; };
+    for (const [H, degrees] of [[0.8, 65], [1.2, 65], [1.5, 72.5], [1.8, 80], [3, 80]]) expect(steepest(H), `${H} m`).toBeCloseTo(degrees, 0);
+    // The foot's radius, m.
+    for (const [H, radius] of [[1.2, 1.91], [1.5, 1.97], [1.8, 2.0]]) expect(targetShape(H).hollow * H, `${H} m`).toBeCloseTo(radius, 1);
+    try {
+      setSteepTop([75, 78]);
+      expect([steepest(1), steepest(2)].map(Math.round)).toEqual([75, 78]);
+    } finally {
+      setSteepTop();
+    }
+    expect([steepest(1), steepest(2)].map(Math.round)).toEqual([65, 80]);
   });
 
   it("gives the design's angles at its shares (STEEP.md, a face of 2.2 m)", () => {
@@ -75,6 +89,25 @@ describe('the steep face as a map', () => {
       // No jump at the crest and at the foot.
       for (const u of [0, L]) expect(Math.abs(steepPlace(lane, u + 1e-7, out).z - steepPlace(lane, u - 1e-7, out).z)).toBeLessThan(0.02);
       expect(steepPlace(lane, L, out).z).toBeCloseTo(lane.zc + lane.d + steepFoot(lane), 9);
+    }
+  });
+
+  it('knows its own slope, across shore and along it', () => {
+    const a = point(), b = point(), slope = { z: 0, q: 0, w: 0 }, e = 1e-5;
+    for (const g of [0, 0.2, 0.6, 1]) for (const H of [1, 1.5, 2.4]) {
+      const lane = face(g, { H });
+      for (const u of [-12, -9, -3, -0.2, 0.15, 0.5, 1.3, 2.6, 4, 6.5, 8.6, 9.5, 14, 19, 23]) {
+        steepPlace(lane, u - e, a); steepPlace(lane, u + e, b); steepSlope(lane, u, slope);
+        // (With none of the new shape the height is the sea's own, and its share of the face is nobody's business.)
+        for (const key of g > 0 ? (['z', 'q', 'w'] as const) : (['z', 'w'] as const)) expect(slope[key], `${key} at ${u}, share ${g}, ${H} m`).toBeCloseTo((b[key] - a[key]) / (2 * e), 3);
+      }
+    }
+    const data = new Float64Array(STEEP_FLOATS), map = new SteepMap(data), lane = emptyLane(), next = emptyLane(), along = emptyLane();
+    data[0] = -20; data[1] = STEEP_LANES;
+    for (let n = 0; n < STEEP_LANES; n += 1) writeLane(data, STEEP_HEAD + n * STEEP_LANE_STRIDE, { ...face(0.5 + 0.3 * Math.sin(n)), zc: -100 + 0.9 * n + Math.cos(2 * n) });
+    for (const x of [-17.3, -10, -1.2, 8.8]) {
+      map.laneAt(0, x, lane, along); map.laneAt(0, x + e, next);
+      for (const key of Object.keys(lane) as (keyof SteepLane)[]) expect(along[key], `${key} at ${x}`).toBeCloseTo((next[key] - lane[key]) / e, 2);
     }
   });
 

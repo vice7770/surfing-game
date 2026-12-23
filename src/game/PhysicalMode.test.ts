@@ -2690,6 +2690,9 @@ describe('PhysicalMode', () => {
   // `?canyonFace=steep` (canyon-steep, 2026-12-23): the steep face beside the white, on the slanted reef alone.
   it('carries the steep face from `?canyonFace=steep` on the slanted reef alone, never beside the pocket, never online', () => {
     expect(canyonFaceSwitch('?canyonFace=steep')).toEqual({ canyonFace: 'steep' });
+    expect(canyonFaceSwitch('?canyonFace=steep&canyonFaceTop=70,78')).toEqual({ canyonFace: 'steep', canyonFaceTop: [70, 78] });
+    for (const top of ['70', '70,95', 'x,80', '10,80']) expect(canyonFaceSwitch(`?canyonFace=steep&canyonFaceTop=${top}`), top).toEqual({ canyonFace: 'steep' });
+    expect(canyonFaceSwitch('?canyonFaceTop=70,78')).toEqual({});
     for (const search of ['', '?canyonFace', '?canyonFace=on', '?canyonface=steep']) expect(canyonFaceSwitch(search), search).toEqual({});
     const canyon = physicalSettingsFor('canyon', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });
     const beach = physicalSettingsFor('beach', { swell: 'medium', tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'cpu' });

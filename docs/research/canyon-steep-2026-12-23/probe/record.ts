@@ -1,17 +1,18 @@
 /**
  * Records the straight Canyon's sea (`?canyonLine=reef`) as the page draws it, every step, for trying the steep face on it: the game's own
- * simulation, nothing drawn. Env: SWELL, SEED, FROM, TO (s), OUT (path without extension), EXTRA (more of the address).
+ * simulation, nothing drawn. Env: SWELL, SEED, FROM, TO (s), OUT (path without extension), EXTRA (more of the address), or ADDRESS (a file with
+ * the whole address, as the owner plays it: some of its switches change the sea).
  * OUT.json: the grid, the still depth at its nodes; a line of the foam front's waves a step. OUT.bin: each step's heights (nodes, Int16, 0.1 mm)
  * and breaking strength (cells, Uint8, 1/250).
  */
 import '../../../../scripts/stability-location';
-import { closeSync, openSync, writeFileSync, writeSync } from 'node:fs';
+import { closeSync, openSync, readFileSync, writeFileSync, writeSync } from 'node:fs';
 import { surfZoneConfigFor } from '../../../../src/game/PhysicalMode';
 import { physicalSettingsFor } from '../../../../src/game/SurfConditions';
 import { SurfZoneSimulation } from '../../../../src/wave/SurfZoneSimulation';
 
 const E = process.env, OUT = E.OUT!, STEP = 1 / 60;
-(globalThis as any).location = { search: `?canyonLine=reef&foamLayer=steady&foamBody=band&bandReach=lens${E.EXTRA ?? ''}` };
+(globalThis as any).location = { search: E.ADDRESS ? readFileSync(E.ADDRESS, 'utf8').trim() : `?canyonLine=reef&foamLayer=steady&foamBody=band&bandReach=lens${E.EXTRA ?? ''}` };
 const settings = physicalSettingsFor('canyon', { swell: E.SWELL ?? 'medium', tide: 'mid', wind: 'calm', time: 'midday' } as any, { stage: 2, compute: 'auto' } as any);
 const config: any = { ...surfZoneConfigFor(settings as any, Number(E.SEED ?? 1), true), compute: 'cpu', dx: Number(E.DX ?? 1) };
 const sim: any = new SurfZoneSimulation(config, 'warm');

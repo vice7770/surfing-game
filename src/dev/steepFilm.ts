@@ -150,6 +150,8 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
         }
       }
       await log({ finished: true, name });
+      // For a look by hand at the last moment, from the console.
+      Object.assign(window, { steepFilm: { pair, stand, wave, camera, strip, sim, sheet, send, to, label, game } });
       return;
     }
     const from = Number(params.get('filmFrom') ?? 30), until = Number(params.get('filmTo') ?? 36), stills = (params.get('filmStills') ?? '').split(',').filter(Boolean).map(Number);

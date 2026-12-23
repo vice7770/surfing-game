@@ -4,14 +4,15 @@ import { STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, emptyLane, smooth, steepPla
 
 /**
  * A wave made by hand: it runs in at 6 m/s with its crest at an angle to the shore, its own face 8 m long, its white running
- * toward −x at 6.5 m/s. `climb`: the floor's climb under it; `height`, `depth`: the wave's and the still water's, m.
+ * toward −x at 6.5 m/s. `climb`: the floor's climb under it; `height`, `depth`: the wave's and the still water's, m;
+ * `small`: the height of a small wave that stands on its foot, m.
  */
-function wave({ height = 1.6, climb = 1 / 20, depth = 1.5, from = 60 } = {}) {
+function wave({ height = 1.6, climb = 1 / 20, depth = 1.5, from = 60, small = 0 } = {}) {
   const sea = { time: 0, front: from, whites: true, runs: true };
   const crest = (x: number) => -140 + 6 * sea.time - 0.5 * (x - 60);
   const eta = (x: number, z: number) => {
     const u = z - crest(x);
-    return u < 0 ? height * (1 - smooth(-u / 14)) : height * (1 - smooth((u / 8) ** 0.9));
+    return (u < 0 ? height * (1 - smooth(-u / 14)) : height * (1 - smooth((u / 8) ** 0.9))) + small * smooth(1 - Math.abs(u - 8) / 2.5);
   };
   const source: SteepSea = {
     nodeZ: -300,
@@ -35,8 +36,8 @@ function wave({ height = 1.6, climb = 1 / 20, depth = 1.5, from = 60 } = {}) {
 const share = (tracker: SteepFaceTracker) => { let most = 0; for (let n = 0; n < STEEP_LANES; n += 1) most = Math.max(most, tracker.lanes[STEEP_HEAD + n * STEEP_LANE_STRIDE + 6]); return most; };
 
 describe('the steep face follows the white', () => {
-  it('stands up beside the white in about three seconds, to 80 degrees, and stays with it', () => {
-    const { sea, tracker, run } = wave();
+  it.each([[1.6, 75], [2, 80]])('stands up beside the white in about three seconds, a face of %d m to %d degrees, and stays with it', (height, degrees) => {
+    const { sea, tracker, run } = wave({ height });
     run(1);
     expect(share(tracker)).toBeLessThan(0.3);
     run(5);
@@ -46,7 +47,7 @@ describe('the steep face follows the white', () => {
     expect(Math.abs(reading.front - sea.front)).toBeLessThan(1);
     expect(map.laneAt(0, reading.front - 1, lane)).toBe(true);
     expect(lane.g).toBeGreaterThan(0.95);
-    expect(lane.top - lane.low).toBeCloseTo(1.6, 1);
+    expect(lane.top - lane.low).toBeCloseTo(height, 1);
     let steepest = 0;
     const a = { z: 0, q: 0, w: 0 }, b = { z: 0, q: 0, w: 0 };
     for (let u = 0.05; u < lane.L; u += 0.05) {
@@ -54,8 +55,7 @@ describe('the steep face follows the white', () => {
       steepPlace(lane, u, b);
       steepest = Math.max(steepest, Math.atan2((a.q - b.q) * (lane.top - lane.low), b.z - a.z) * (180 / Math.PI));
     }
-    expect(steepest).toBeGreaterThan(75);
-    expect(steepest).toBeLessThan(82);
+    expect(Math.abs(steepest - degrees)).toBeLessThan(3);
     // 14 m ahead of the white, and in the outer lanes, the sea is its own.
     expect(map.laneAt(0, reading.front - 14.5, lane)).toBe(true);
     expect(lane.g).toBeLessThan(0.02);
@@ -70,6 +70,21 @@ describe('the steep face follows the white', () => {
       expect(tracker.read().length, what).toBe(1);
       expect(most, what).toBe(0);
     }
+  });
+
+  it('leaves the sea its own at both ends of what is drawn, however quickly the white runs', () => {
+    const { sea, tracker, run } = wave({ height: 2 });
+    const lane = emptyLane();
+    let most = 0;
+    run(7, () => {
+      sea.front -= 3 / 60;
+      const { map } = tracker;
+      if (map.count(0) > 0) for (const x of [map.from(0), map.to(0)]) { expect(map.laneAt(0, x, lane)).toBe(true); most = Math.max(most, lane.g); }
+    });
+    expect(share(tracker)).toBeGreaterThan(0.9);
+    expect(most).toBe(0);
+    const shares = Array.from({ length: STEEP_LANES }, (_, n) => tracker.lanes[STEEP_HEAD + n * STEEP_LANE_STRIDE + 6]);
+    for (let n = 1; n < STEEP_LANES; n += 1) expect(Math.abs(shares[n] - shares[n - 1])).toBeLessThan(0.301);
   });
 
   it('moves no part of the face by a jump, coming in and going out', () => {
@@ -102,6 +117,17 @@ describe('the steep face follows the white', () => {
     let most = 0;
     run(4, () => { most = Math.max(most, share(tracker)); });
     expect(most).toBe(0);
+  });
+
+  it('runs its face down over a small wave at its foot, and does not end it there', () => {
+    const { tracker, run } = wave({ height: 2, small: 0.4 });
+    run(6);
+    const lane = emptyLane();
+    expect(tracker.map.laneAt(0, tracker.read()[0].front - 1, lane)).toBe(true);
+    // The water 0.25 m up on the small wave's near side is no foot: the face goes down to the level behind it.
+    expect(lane.low).toBeLessThan(0.1);
+    expect(lane.top - lane.low).toBeGreaterThan(1.85);
+    expect(lane.m).toBeLessThan(5);
   });
 
   it('starts no face from white that is first seen far along the reef or by the shore, and forgets all on a reset', () => {

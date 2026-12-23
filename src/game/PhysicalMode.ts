@@ -1,5 +1,6 @@
 import { pocketLook } from '../scene/water/pocketGlsl';
 import { steepLook } from '../scene/water/steepGlsl';
+import { setSteepTop } from '../wave/steepMap';
 import { DRY_SAND_COLOR } from '../scene/water/sandTexture';
 import { Color, Mesh, Vector3, type Material, type Scene } from 'three';
 import { standRiseTime, type StandRefusal } from '../physics/AttachedRider';
@@ -458,7 +459,7 @@ export function canyonReefConfig(config: SurfZoneConfig): SurfZoneConfig {
   if (config.spot !== 'canyon' || config.canyonLine !== 'reef') {
     if (config.canyonFace === undefined) return config;
     // The steep face stands on the slanted reef alone.
-    const { canyonFace, ...rest } = config;
+    const { canyonFace, canyonFaceTop, ...rest } = config;
     return rest;
   }
   const { canyonMiddle, barBreak, canyonHold, canyonHoldLimit, canyonPocket, ...rest } = config;
@@ -895,9 +896,12 @@ export function canyonLineSwitch(search?: string): { canyonLine?: CanyonLine } {
  * The `?canyonFace=steep` dev switch (`SurfZoneConfig.canyonFace`, canyon-steep, 2026-12-23): beside the white on the
  * slanted reef the wave's face stands up to 80 degrees near its top. Off by default; it needs `?canyonLine=reef`, where
  * `?canyonPocket` is never read (`canyonReefConfig`), so the two never meet. Anything else, nothing.
+ * `&canyonFaceTop=65,80` with it: the steepest angle on a low face and on a high one, degrees (`steepTop`).
  */
-export function canyonFaceSwitch(search?: string): { canyonFace?: 'steep' } {
-  return devParam('canyonFace', search)?.trim().toLowerCase() === 'steep' ? { canyonFace: 'steep' } : {};
+export function canyonFaceSwitch(search?: string): { canyonFace?: 'steep'; canyonFaceTop?: [number, number] } {
+  if (devParam('canyonFace', search)?.trim().toLowerCase() !== 'steep') return {};
+  const [low, high] = (devParam('canyonFaceTop', search) ?? '').split(',').map(Number);
+  return { canyonFace: 'steep', ...(low >= 30 && low <= 85 && high >= 30 && high <= 85 ? { canyonFaceTop: [low, high] as [number, number] } : {}) };
 }
 
 /**
@@ -2731,6 +2735,7 @@ export class PhysicalMode {
     pocketLook.on = config.canyonPocket === 'on';
     // `?canyonFace=steep`: the same, with the steep face (`steepGlsl.ts`).
     steepLook.on = config.canyonFace === 'steep';
+    setSteepTop(config.canyonFaceTop);
     // `?trunk=mass` with `?rider=new` (step 3.5h): standing, the drawn trunk is the physics' folded one and the rig
     // adds no fold of its own (`RIG_SWITCHES.trunk`). **Read off the config that is actually in force, not off the
     // address**, because an online room's `overrides` clear `rider` and `trunk` for the physics (`main.ts`): taken
