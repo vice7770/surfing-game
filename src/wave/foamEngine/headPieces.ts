@@ -177,9 +177,10 @@ export function layHeadPieces(rows: SectionRows, out: Float32Array, keep?: (x: n
  * The surface's own white held back under and ahead of the live heads (`docs/research/foam-engine`, "The water's own white"):
  * how much of it stays, 1 where there is no head, for a crest at 0, a foot `foot` ahead and a point `ahead` m from the crest.
  * Under the head and behind it all of it stays (the first is hidden, or shows as broken water under the lip; the second is
- * the wake); it goes over the last metre before the foot. The old band is cut to `band` of the head's foot.
+ * the wake); it goes over the last metre before the nearest the foot stands. The old band is cut to `band` of the head's foot.
  */
-export const FOAM_TONE = { ahead: 3, full: 0.45, front: 0.92, band: 0.85 } as const;
+/** Held back whole from the nearest the drawn foot stands (`from`, share of the foot) to `clear` m ahead of the foot, and out to `ahead` m past that: where the old foam runs on ahead of the head it shows as a pale veil with the lace's round holes in it. */
+export const FOAM_TONE = { from: 0.74, clear: 2.2, ahead: 2.6, full: 0.45, front: 0.97, band: 0.72 } as const;
 const smooth = (t: number) => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
 /** How far a head's height has taken over the surface's own white, 0 … 1. */
 export function headTakes(height: number): number {
@@ -187,7 +188,7 @@ export function headTakes(height: number): number {
 }
 export function toneAt(ahead: number, foot: number, height: number): number {
   if (ahead <= 0) return 1;
-  return 1 - headTakes(height) * FOAM_TONE.front * smooth((ahead - foot + 0.8) / 1.4) * smooth(1 - (ahead - foot - 1) / FOAM_TONE.ahead);
+  return 1 - headTakes(height) * FOAM_TONE.front * smooth((ahead - FOAM_TONE.from * foot + 0.9) / 0.9) * smooth(1 - (ahead - foot - FOAM_TONE.clear) / FOAM_TONE.ahead);
 }
 
 export { heightOf as writtenHeadHeight };

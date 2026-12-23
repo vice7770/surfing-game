@@ -109,9 +109,9 @@ describe('foam engine heads', () => {
   it('hold the water\'s own white back ahead of the crest only, and only as far as the head has grown', () => {
     expect(toneAt(-0.5, 4.4, 1)).toBe(1);
     expect(toneAt(4.4, 4.4, 0)).toBe(1);
-    expect(toneAt(3, 4.4, 1)).toBe(1);
-    expect(toneAt(5.2, 4.4, 1)).toBeCloseTo(1 - FOAM_TONE.front, 9);
-    expect(toneAt(4.4 + 1 + FOAM_TONE.ahead, 4.4, 1)).toBe(1);
+    expect(toneAt(2.3, 4.4, 1)).toBe(1);
+    for (const ahead of [FOAM_TONE.from * 4.4, 5.2, 4.4 + FOAM_TONE.clear]) expect(toneAt(ahead, 4.4, 1)).toBeCloseTo(1 - FOAM_TONE.front, 9);
+    expect(toneAt(4.4 + FOAM_TONE.clear + FOAM_TONE.ahead, 4.4, 1)).toBe(1);
   });
 });
 

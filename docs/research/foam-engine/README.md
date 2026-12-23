@@ -29,11 +29,18 @@ processor. A step is 1/60 s, counted from the end of the spin-up (solver time 28
   much as two at random (0.33 and 0.34 head heights, the least alike pair 0.17; measured on the first shape, by rays).
 - **Skin.** The mesh keeps its lumps, but the light sees a third of their slope. In its place: grain at every size from 2 to 16 cm,
   dark specks in the water's hue and a few glints, all from one small baked noise (`slice/grain.mjs`), so nothing is computed in a ride.
-- **Coat.** Torn bits all over the skin, single ones 1 to 2.6 cm wide and tufts of them 9 to 22 cm wide, each thrown a few centimetres
-  off the baked skin and back (`FOAM_COAT`). They run through the skin's own light. Off the skin a bit leaves the skin's shade
-  within a tenth of a second; one kept in it showed as dirt before lit foam. Three sets by distance: to 12 m, 25 m and 50 m.
-- **Foot.** Thin foam lies ahead of it and ends in torn tongues that get more see-through toward their tips. This and the back's
-  are drawn after the heads and write no depth: their see-through edges hid the head behind them, which showed as dark cracks.
+- **Coat.** Torn bits all over the skin, single ones 0.8 to 2 cm wide and tufts of them 9 to 20 cm wide, each thrown a few centimetres
+  off the baked skin and back (`FOAM_COAT`). They run through the skin's own light, are brighter on the sun's side, drawn out by the way
+  they go in 1/60 s, and get finer and thinner as they fly. Up to half as many again leave the hollows, where they fall; low at the front
+  they are thrown ahead of the foot, and at the crest's open end out past it. Each is one point of the card, so its place is
+  worked out once and not at four corners. Three sets by distance: to 12 m, 25 m and 50 m.
+- **Foot.** A hem of thin foam, 5 to 35 cm, lies ahead of it, and the head's own front ends torn a hand over the water, by the same
+  grain its skin has. The thin foam ahead and behind overlap under the head, or a tear in it shows bare water.
+- **Torn edges.** Within 22 m the head's solid part is drawn first and its half see-through edges after it, without depth, like the
+  thin foam: an edge that wrote depth hid the foam behind it and showed as a dark rim. The open end breaks off at every height
+  somewhere else.
+- **Hollows.** Wet dark patches of 20 to 40 cm with glints run down their walls. The grain is read at the place in the world and
+  no longer at the height over the water, which sheared it on a steep face and drew every speck out one way, like fur.
 - **Back.** Where it comes up out of the wake (the asset holds that place) torn foam lies 1 to 2 m out behind it, in the wake's
   own colour at its end, and the head's colour runs into it over 1.7 m.
 - **Spray.** Drops, torn bits and mist, on paths worked out from the sea's time alone: over the crest at a landing, a low
@@ -94,8 +101,10 @@ last second; the head that has rolled for longer is already one wave height tall
 
 ## The water's own white
 
-With the head on, the foam painted on the water is held back only from the head's last metre to 4 m ahead of its foot, and
-the old band ends under the head. Behind the crest nothing changes, and near the sand the white comes back before the head is gone. It happens in the arrays about to be uploaded; the sea never sees it.
+With the head on, the foam painted on the water is held back from the nearest the drawn foot stands (0.74 of the section's foot) to
+2.2 m ahead of it whole, and out to 4.8 m less and less, and
+the old band ends under the head. (It began at the section's own foot before; the drawn one stands up to a quarter further back,
+and the old foam showed there as a pale veil with the round holes of its lace.) Behind the crest nothing changes, and near the sand the white comes back before the head is gone. It happens in the arrays about to be uploaded; the sea never sees it.
 
 ![With and without the toning](pictures/part-2b-toning.jpg)
 
@@ -135,9 +144,36 @@ white near the sand). None of them touches the sea or the surfer.
 
 At 326 the box holds the crest's slanting end, whose fade says nothing of the bits (40 cm before and after).
 
-**Cost, counted and not timed.** In these views 32,000 to 35,000 bits are laid out (18,000 to 21,000 near, 12,000 to 25 m, 2,400 beyond). About 300 a square
-metre of skin near the eye, the order's upper figure: a third as many left the outline bare. A corner of a bit reads 24 texels (16 of them
-the water's height), a pixel of the skin 3 of the grain, a pixel of a tuft 2.
+## Part 2c, change 3: the foot, the undersides and the open end
+
+![5 m left, 8 m right; the last row 15 m and 8 m](pictures/part-2c-foot.jpg)
+
+The same measure at 8 m (the boxes are the same; the outline has moved in them):
+
+| Step | 220 | 260 | 326 | Wanted |
+| --- | --- | --- | --- | --- |
+| Largest contrast over smallest, 3.5 to 56 cm | 2.1 | 1.9 | 1.6 | at most 1.8 |
+| Darker than 0.7 of the lit | 16 % | 20 % | 28 % | 20 to 40 % |
+| 1.25 times what is round it | 2.1 % | 3.2 % | 6.2 % | 2 to 10 % |
+| Outline fades over | 7 cm | 19 cm | - | 15 cm and more |
+| Outline over its smoothed self | 7.5 | 8.7 | 12.6 | 3 to 7 |
+| Loose bits a metre | 14 | 20 | 17 | 15 to 35 |
+
+![A landing at 8 m: steps 240, 244, 247, 250, 260 and 285](pictures/part-2c-landing.jpg)
+
+**In motion** (`shots/landing-film.json`, steps 200 to 322, every step; judged on single pictures in a row and by measure):
+
+- The landing reads well: bits come down first, foam patches open among them, and in about a tenth of a second they close into one mass.
+- No picture changes from the last by more than 1.09 times the usual at 8 m (step 249, that landing) and 1.03 from the ride's view
+  (today's foam 1.02 and 1.02).
+- **The grain boils.** A patch of 24 by 24 points followed from one picture to the next (`tools/follow.py`, steps 284 to 304) is alike to
+  0.36 at 8 m (1 is the same pattern, moved). Part 2b, without grain or coat, had 0.67; today's foam has 0.97. From the ride's view it is 0.88.
+  The pattern stands in space and the skin moves through it. Without the pattern's own drift (`creep` 0) it is 0.48, so most of
+  it is the skin's own motion and the bits. The cure is change 4: grain that stays on the skin and is born and dies there.
+
+**Cost, counted and not timed.** At 8 m about 35,000 bits are laid out (21,000 near, 12,000 to 25 m, 2,400 beyond). A bit reads 24 to 26 texels
+once, 16 of them the water's height; it was 24 at each of four corners, so about 0.9 million in that view and no longer 3.4. The
+torn edges draw the pieces within 26 m of the eye a second time (1,425 points a piece, 20 texels a point). A pixel of the skin reads the grain 3 times, 4 close by; a pixel of a tuft twice.
 
 ## Beside real foam
 
@@ -155,8 +191,9 @@ Looked at in the browser, by eye; nothing of them is kept here.
 ## Known faults
 
 - Thin lips end in a clean edge; the slice has nothing thinner than its 4 cm cells to break them with.
-- Where the head tears over its own back a small dark gap can still show (step 254 of the close film).
-- The crest's end can stand as a steep soft-edged wall for a few steps (step 298).
+- The grain and the bits boil from picture to picture within some 10 m (above).
+- Between a new landing and the head behind it a short dark slot of water with a straight edge shows for a few steps (250 to 260 of the film).
+- At 5 m the tufts before dark water still read as flakes, though smaller, and the skin between the bits is a little blurred.
 - `RollerFrontMesh` (today's raised front) hands three.js no normals, as the head first did; three then shades every
   triangle flat. Read in the code, not tried.
 
