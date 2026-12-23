@@ -70,7 +70,7 @@ describe('?foamEngine=on in a Canyon sea', () => {
     }
     expect(sections.events.some((e) => e.kind === 'impact')).toBe(true);
     expect(sections.taken).toBeGreaterThan(0);
-    expect((sections.taken + sections.missed) / input).toBeCloseTo(1, 9);
+    expect((sections.taken + sections.missed + sections.aloft) / input).toBeCloseTo(1, 9);
     expect((sections.stored() + sections.settled) / sections.taken).toBeCloseTo(1, 9);
     // The door hands on what the sea lost, and the fronts hold steady at their places.
     expect(joules / (sections.foamed - before)).toBeGreaterThan(0.98);
@@ -79,7 +79,7 @@ describe('?foamEngine=on in a Canyon sea', () => {
     expect((births.born + births.waiting() + births.dry) / births.thrown).toBeCloseTo(1, 6);
     expect(places).toBeGreaterThan(1000);
     expect(emptied / places).toBeLessThan(0.005);
-    if (process.env.FOAM_TABLE) console.log({ joules, foamed: sections.foamed, taken: sections.taken, places, emptied });
+    if (process.env.FOAM_TABLE) console.log({ joules, foamed: sections.foamed, taken: sections.taken, aloft: sections.aloft, missed: sections.missed, places, emptied });
     // Handed to another player's sea: the crests already broken there show no landing.
     const copy = new SurfZoneSimulation({ ...canyon, foamEngine: 'on' }, 'warm');
     copy.importState(on.exportState());
