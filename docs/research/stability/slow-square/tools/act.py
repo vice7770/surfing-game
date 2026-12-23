@@ -21,6 +21,31 @@ for act in WHAT:
               f"{sum(end(b)[0] > end(a)[0] + .3 for a, b in P)} / {sum(end(b)[0] < end(a)[0] - .3 for a, b in P)} | {sum(down(b, 5) and not down(a, 5) for a, b in P)} | {sum(down(a, 5) and not down(b, 5) for a, b in P)} |")
         if z: worst += [(act, *k[2], round(end(a)[0], 2), round(end(b)[0], 2)) for k, (a, b) in zip(K, P) if end(b)[0] < end(a)[0] - .3 and end(b)[0] < 8 - .009]
 print('\nshorter with the law by more than 0.3 s:'); [print('  ', *w) for w in worst]
+# The same with the ride ended where the surfer stops standing (read.py's `gone`): the game's fall test lets one lie on a board that has stopped.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import read as q
+stop = lambda L: min(8, q.gone(L) or end(L)[0])
+print('\nended where the surfer stops standing\n| | rides | down at 5 s | down at 8 s | mean, s | longer / shorter by 0.3 s |\n| --- | --- | --- | --- | --- | --- |')
+for act in WHAT:
+    P = [(stop(F[k]['off']), stop(F[k]['sq'])) for k in F if k[1] == act and len(F[k]) == 2]
+    if P: print(f"| {WHAT[act]} | {len(P)} | {sum(a < 4.991 for a, _ in P)} -> {sum(b < 4.991 for _, b in P)} | {sum(a < 7.991 for a, _ in P)} -> {sum(b < 7.991 for _, b in P)} | {sum(a for a, _ in P) / len(P):.2f} -> {sum(b for _, b in P) / len(P):.2f} | {sum(b > a + .3 for a, b in P)} / {sum(b < a - .3 for a, b in P)} |")
+for act in WHAT:
+    for k in F:
+        if k[1] == act and len(F[k]) == 2 and stop(F[k]['sq']) < stop(F[k]['off']) - .15: print('   sooner by more than 0.15 s:', act, *k[2], round(stop(F[k]['off']), 2), round(stop(F[k]['sq']), 2))
+from statistics import median
+near = lambda L, t: next((r for r in L if abs(r['tS'] - t) < .009 and r['at']), None)
+print('\nthe nose since 1 s, with it less without, deg: median, worst tenth, rides that lose more than 10 (pairs that both still stand); and who is down only with it / only without\n| | 2 s | 3 s | 4 s | 5 s | by 5 s | by 8 s |\n| --- | --- | --- | --- | --- | --- | --- |')
+for act in WHAT:
+    K = [k for k in F if k[1] == act and len(F[k]) == 2]; c = []
+    if not K: continue
+    for t in (2, 3, 4, 5):
+        D = []
+        for k in K:
+            e = [near(F[k][arm], u) for arm in ('off', 'sq') for u in (1, t)]; side = 1 if k[2][3] == 'left' else -1
+            if None not in e: D.append(side * (q.wrap(e[3]['hd'] - e[2]['hd']) - q.wrap(e[1]['hd'] - e[0]['hd'])))
+        D.sort(); c.append(f"{median(D):+.1f}, {D[len(D) // 10]:+.0f}, {sum(d < -10 for d in D)} of {len(D)}" if len(D) > 4 else '-')
+    for t in (5, 8): c.append(' / '.join(str(sum(down(F[k][x], t) and not down(F[k][y], t) for k in K)) for x, y in (('sq', 'off'), ('off', 'sq'))))
+    print(f"| {WHAT[act]} | " + ' | '.join(c) + ' |')
 if len(sys.argv) > 2:
     n = same = 0
     for k, v in F.items():
