@@ -261,6 +261,8 @@ The body's limits, as in the code: feet 13 cm to each side and 37 along; grip 42
 
 **Which climbs suit our body** (`step3-climbs.json` has the numbers of each of the 169; meant as a start for "how should the player steer"). The body has to stay within about 12 degrees of the deck's upright. How far the push has to stray from what the board needs goes with the lean at the foot (rank correlation 0.77) and with the speed there (0.56), over all 169. What it lacks in reach goes with how quickly the nose rises (-0.45). So: a gentler bottom turn (27 degrees of lean at the foot rather than 32), 8 to 9.6 m/s through the water at the foot rather than 10 to 11, and reaching the wall while running along it (heading 77 to 88 degrees; 90 is along the wave).
 
+In that file `lacksFree` and `lacksNear` count one thing only: the reach across the board that is missing, in cm, with the ankles' limits in, for a free push and for the push nearly as the board needs it. By that alone 85 of the 169 lack 1 cm or less with the needed push. The 73 of the table also stay within everything else (what the ankles can hold, the reach along the board, the grip, the leg and its push).
+
 ### The five faults, and a switch for each cure
 
 Found by the surfer track's consult of 2026-12-23. On a steep wall the ride measured the surfer from the level heading, and the bench told them the wall wrongly. All cures are off by default. They are options of the surfer (the first one of the bench); none has an address switch.
@@ -307,6 +309,6 @@ Measured, on this study's own test wave (80 degrees at the foam, 2.4 m, no white
 
 - **So our surfer's body can stand the board up on such a wall with its own means.** That is shown for one climb, with everything known 0.7 s ahead. On the way up the feet pressed within 9 cm of the middle (13 allowed) and the body leaned from 6 degrees one way to 10 degrees the other off the deck (`c1`).
 - **The way down is not shown.** In both the board was 0.36 to 0.39 m off its way at the top, in `c1` too close to the crest.
-- The side swing stood at its stop, 69 degrees, long before the wall in both. In `c1` it stayed there and gave nothing; in `c2` it swung back through 87 degrees from 0.7 s before the highest nose to 0.5 s after it.
+- The side swing stood at its stop, 69 degrees, long before the wall in both. In `c1` it stayed there and gave nothing; in `c2` it swung back through 87 degrees from half a second before the highest nose to half a second after it.
 
 **A limit of these climbs.** All eight of the stiff surfer's whole tricks turn within 1.1 m of the foam, and within half a second the board is where the foam would be. The test wave has no white water: its wall simply goes on there. The owner's trick is another one: the turn is made beside the broken part and the surfer comes down in front of it. So a ride counts as "came down" only if it turns 2 m or more from the foam and the board is still on clean wall two seconds later. These eight don't meet that, with the stiff surfer either.
