@@ -1,8 +1,8 @@
 {
-  "about": "The film's scenes (make-film.mjs). clip: the fit's file, the window shown (s of the clip) and `start`, when the clip's surfer starts (TIMING.md). ride: which rides file, script and wave, and `start`, when the player's button or stick changes (s after the stand). The two starts fall on the same moment. A scene with `wait` is left out.",
+  "about": "The film's scenes (make-film.mjs). clip: the traced pose table (poses/<pose>.json), the window shown (s of the clip), `start`, when the clip's surfer starts (TIMING.md), and `last`, the picture held from there on. ride: which rides file (`main`: RIDES; `film`: film-scripts.ts), script and wave, and `start`, when the player's button or stick changes (s after the stand). The two starts fall on the same moment. `round`: the lens goes round with the board. `note`: a line said on screen.",
   "scenes": [
-    { "title": "Going down and up", "clip": { "fit": "fit43.json", "from": 3.55, "to": 4.75, "start": 3.61 }, "ride": { "rides": "film", "script": "compress", "wave": 6, "start": 1.5 } },
-    { "title": "Into a turn, toward the toes", "clip": { "fit": "fit42.json", "from": 13.8, "to": 15.0, "start": 13.9 }, "ride": { "rides": "film", "script": "turn-right", "wave": 6, "start": 1.5 } },
-    { "title": "Into a turn, toward the heels", "wait": "poses of clip 38 or 40 to come", "clip": { "fit": "fit40b.json", "from": 0, "to": 0, "start": 0 }, "ride": { "rides": "main", "script": "turn-left", "wave": 6, "start": 1.5 } }
+    { "title": "Going down and up", "clip": { "pose": "down-up-down-clip43", "from": 3.55, "to": 4.75, "start": 3.61 }, "ride": { "rides": "film", "script": "compress", "wave": 6, "start": 1.5 } },
+    { "title": "Into a turn, toward the toes", "round": true, "clip": { "pose": "turn-clip42", "from": 13.6, "to": 15.0, "start": 13.9 }, "ride": { "rides": "film", "script": "turn-right", "wave": 6, "start": 1.5 } },
+    { "title": "Into a turn, toward the heels", "round": true, "note": "The video turns three times as fast", "clip": { "pose": "heel-turn-quick-clip40", "from": 253.0, "to": 254.03, "start": 253.31, "last": 253.56 }, "ride": { "rides": "main", "script": "turn-left", "wave": 9, "start": 1.7 } }
   ]
 }

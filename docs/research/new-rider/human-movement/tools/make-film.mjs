@@ -1,9 +1,10 @@
-// The film of three (`film-page.ts`): the clip's surfer, ours new and ours today, from `scenes.json`, as one mp4. No server: one headless
+// The film of three (`film-page.ts`): our surfer in the clip's traced poses, ours new and ours today, from `scenes.json`, as one mp4. No server: one headless
 // Chrome of its own, stopped again. Run from the repository's root:
-//   RIDES=<rides.json> FITS=<folder of fit*.json> ADDRESS=<switches file> OUT=<film.mp4> nice -n 10 node docs/research/new-rider/human-movement/tools/make-film.mjs
+//   RIDES=<rides.json> ADDRESS=<switches file> OUT=<film.mp4> nice -n 10 node docs/research/new-rider/human-movement/tools/make-film.mjs
 // RIDES: rides recorded by `record-rides.ts` (big swell, seed 1). The film's own rides (`film-scripts.ts`) are recorded beside OUT the first
 // time, about ten minutes, which is the only use of ADDRESS (the switches RIDES were recorded with). SCENES=<other scenes.json>.
 import { spawn, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -12,14 +13,15 @@ import { build } from 'rolldown';
 
 const here = (file) => fileURLToPath(new URL(file, import.meta.url));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const { RIDES, FITS, OUT, ADDRESS } = process.env;
-if (!RIDES || !FITS || !OUT) throw new Error('set RIDES, FITS and OUT (see the head of this file)');
+const { RIDES, OUT, ADDRESS } = process.env;
+if (!RIDES || !OUT) throw new Error('set RIDES and OUT (see the head of this file)');
 const port = Number(process.env.CDP ?? 9483);
 const started = Date.now();
 mkdirSync(dirname(OUT), { recursive: true });
 
 const scenes = JSON.parse(readFileSync(process.env.SCENES ?? here('scenes.json'), 'utf8')).scenes.filter((s) => !s.wait);
-const own = join(dirname(OUT), 'ride-film.json');
+// Named by the riders' text, so a changed rider is recorded again.
+const own = join(dirname(OUT), `ride-film-${createHash('sha1').update(readFileSync(here('film-scripts.ts'))).digest('hex').slice(0, 8)}.json`);
 if (scenes.some((s) => s.ride.rides === 'film') && !existsSync(own)) {
   // `record-rides.ts` as it is, with `film-scripts.ts` standing in for its riders.
   const file = 'dist/scripts/film-record.mjs';
@@ -29,6 +31,8 @@ if (scenes.some((s) => s.ride.rides === 'film') && !existsSync(own)) {
   const run = spawnSync(process.execPath, ['--max-old-space-size=3200', file], { stdio: 'inherit', env: { ...process.env, SWELL: 'big', SEED: '1', PERIODS: String(waves), WAVES: String(waves), OUT: own } });
   if (run.status !== 0) throw new Error('recording the film\'s rides failed');
 }
+
+if (process.env.RECORD_ONLY) process.exit(0);
 
 await build({ input: here('film-page.ts'), platform: 'browser', output: { file: 'dist/scripts/film-page.js', format: 'iife' } });
 const rides = {};
@@ -40,7 +44,17 @@ for (const [name, file] of [['main', RIDES], ['film', own]]) {
   if (wanted.some((s) => !kept.some((r) => s.ride.script === r.script && s.ride.wave === r.wave))) throw new Error(`a scene's ride is not in ${file}`);
   rides[name] = { search: all.search, rides: kept };
 }
-const fits = Object.fromEntries(scenes.map((s) => [s.clip.fit, JSON.parse(readFileSync(join(FITS, s.clip.fit), 'utf8'))]));
+// The traced clips, forearms and hands from their own tables (`hands-<pose>.json`, as `make-strips.mjs` puts them together).
+const read = (name) => JSON.parse(readFileSync(here(`../poses/${name}.json`), 'utf8'));
+const poses = Object.fromEntries(scenes.map(({ clip: { pose } }) => {
+  const clip = read(pose);
+  const hands = read(`hands-${pose}`);
+  for (const picture of clip.pictures) {
+    const own = hands.pictures.find((h) => Math.abs(h.t - picture.t) < 1e-3);
+    for (const [part, side] of [['front', 'Left'], ['rear', 'Right']]) if (own?.[part]) ['ForeArm', 'Hand'].forEach((bone, i) => { picture.turns[clip.bones.indexOf(side + bone)] = own[part].turns[i]; });
+  }
+  return [pose, clip];
+}));
 
 const profile = mkdtempSync(join(tmpdir(), 'bl-film-'));
 const model = readFileSync('public/assets/surfers/surfer1.glb').toString('base64');
@@ -48,7 +62,7 @@ const model = readFileSync('public/assets/surfers/surfer1.glb').toString('base64
 const weave = readFileSync('src/scene/character/stretch-fabric.webp').toString('base64');
 const script = readFileSync('dist/scripts/film-page.js', 'utf8').replace(/new URL\("\.\/stretch-fabric\.webp", [^)]*\)\.href/, () => `"data:image/webp;base64,${weave}"`);
 const safe = (s) => s.replaceAll('</script', '<\\/script');
-writeFileSync(join(profile, 'page.html'), `<!doctype html><meta charset="utf-8"><script>window.RIDES=${safe(JSON.stringify(rides))};window.FITS=${safe(JSON.stringify(fits))};window.MODEL="data:model/gltf-binary;base64,${model}"</script><script>${safe(script)}</script>`);
+writeFileSync(join(profile, 'page.html'), `<!doctype html><meta charset="utf-8"><script>window.RIDES=${safe(JSON.stringify(rides))};window.POSES=${safe(JSON.stringify(poses))};window.MODEL="data:model/gltf-binary;base64,${model}"</script><script>${safe(script)}</script>`);
 const chrome = spawn(process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [
   `--remote-debugging-port=${port}`, `--user-data-dir=${join(profile, 'chrome')}`, '--headless=new', '--no-first-run', '--no-default-browser-check',
   '--disable-extensions', '--mute-audio', '--use-angle=metal', '--ignore-gpu-blocklist', 'about:blank'], { stdio: 'ignore' });
