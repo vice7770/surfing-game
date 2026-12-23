@@ -7,6 +7,7 @@
  */
 import type { ShaderMaterial } from 'three';
 import { afterLine } from './pocketGlsl';
+import { PATCH_SPACING } from './richPatch';
 import {
   HOLLOW_RADIUS, LANE_HEIGHT_CREST, LANE_HEIGHT_FOOT, LANE_HEIGHT_FROM, SHOULDER, SHOULDER_RADIUS, STEEP_AHEAD, STEEP_BACK, STEEP_HEAD, STEEP_LANES,
   STEEP_LANE_SPACING, STEEP_LANE_STRIDE, STEEP_LEAST, STEEP_SLOTS, STEEP_SLOT_FLOATS, TARGET_LENGTH,
@@ -49,6 +50,8 @@ export const STRIP = {
   back: 14, face: 48, ahead: 20,
   /** The strip runs this far past the hole's edges, so the two overlap, m. */
   lap: 0.5,
+  /** Over that lap the strip crosses the grid, from this far under it to this far over it, m. */
+  cross: 0.01,
 } as const;
 export const STRIP_ROWS = STRIP.back + STRIP.face + STRIP.ahead + 1;
 
@@ -114,6 +117,12 @@ vec2 steepMove( vec2 xz, float sea ) {
   }
   return vec2( 0.0 );
 }
+/** How far the water's surface at xz is turned across shore by the map, as (cos, sin), from \`by\` there and \`next\` 0.1 m on; \`rise\` the sea's own rise over that. */
+vec2 steepTurn( vec2 by, vec2 next, float rise ) {
+  vec2 own = normalize( vec2( 0.1, rise ) );
+  vec2 put = normalize( vec2( 0.1 + next.x - by.x, rise + next.y - by.y ) );
+  return vec2( dot( own, put ), own.x * put.y - own.y * put.x );
+}
 float steepCrestMove( vec2 xz ) {
   for ( int slot = 0; slot < ${STEEP_SLOTS}; slot ++ ) {
     vec4 head = steepHead[ 2 * slot ];
@@ -131,11 +140,21 @@ float steepCrestMove( vec2 xz ) {
 /** The strip's vertices: where row r's water is, and the varyings its pixels take their slope from. */
 export const stripVertexPars = /* glsl */ `
 varying vec3 vSteepNormal;
+varying vec3 vSteepAt;
 varying float vSteepWeight;
 float steepRow( float r, float L ) {
   if ( r < ${f(STRIP.back)} ) return - ${f(STEEP_BACK + STRIP.lap)} * pow( ( ${f(STRIP.back)} - r ) / ${f(STRIP.back)}, 1.3 );
   if ( r <= ${f(STRIP.back + STRIP.face)} ) { float t = ( r - ${f(STRIP.back)} ) / ${f(STRIP.face)}; return L * t * t * ( 1.35 - 0.35 * t ); }
   return L + ${f(STEEP_AHEAD + STRIP.lap)} * pow( ( r - ${f(STRIP.back + STRIP.face)} ) / ${f(STRIP.ahead)}, 1.2 );
+}
+/** The dense patch's height at xz: flat between the three corners of its half-metre triangle. */
+float steepSeaMesh( vec2 xz ) {
+  vec2 g = ( xz - waterGrid.xy ) / ${f(PATCH_SPACING)}, c = floor( g ), t = g - c;
+  vec2 o = waterGrid.xy + ${f(PATCH_SPACING)} * c;
+  float across = waterCarvedCubic( o + vec2( ${f(PATCH_SPACING)}, 0.0 ) ).x, down = waterCarvedCubic( o + vec2( 0.0, ${f(PATCH_SPACING)} ) ).x;
+  if ( t.x + t.y < 1.0 ) { float near = waterCarvedCubic( o ).x; return near + ( across - near ) * t.x + ( down - near ) * t.y; }
+  float far = waterCarvedCubic( o + ${f(PATCH_SPACING)} ).x;
+  return far + ( down - far ) * ( 1.0 - t.x ) + ( across - far ) * ( 1.0 - t.y );
 }
 /** The drawn surface at x and u m ahead of the crest: (metres across shore, height). */
 vec2 steepPoint( float x, vec4 a, vec4 b, float u ) {
@@ -148,7 +167,10 @@ vec2 steepPoint( float x, vec4 a, vec4 b, float u ) {
 /** Where the sea's grids leave the strip its place: inside its edges by `STRIP.lap`, so the two overlap. */
 const holePars = /* glsl */ `
 varying vec3 vSteepNormal;
+varying vec3 vSteepAt;
 varying float vSteepWeight;
+// The normal that the body and the foam are lit by.
+vec3 steepLit = vec3( 0.0, 1.0, 0.0 );
 bool steepHole( vec2 xz ) {
   for ( int slot = 0; slot < ${STEEP_SLOTS}; slot ++ ) {
     vec4 head = steepHead[ 2 * slot ];
@@ -163,11 +185,21 @@ bool steepHole( vec2 xz ) {
 }
 `;
 
+/**
+ * The face's light. `calm`: the slope (tan 31 degrees) up to which a pixel is lit and rippled as the sea's own face is.
+ * Steeper, the ripples, the chop and the streaks are worked out for a face of that slope and turned with the rest; and the
+ * water's body and the foam keep the light of that slope: a wave's face is lit through its top and its back, not only
+ * through the wall in view, and foam is a heap that the whole sky lights. Only the mirror sees the true wall.
+ */
+export const STEEP_LIGHT = { calm: 0.6 } as const;
+
 const PLACE_LINE = 'vec2 waterXZ = ( modelMatrix * vec4( position, 1.0 ) ).xz;';
 const BEGIN_LINE = 'vec3 transformed = vec3( position );';
 const SKIRT_LINE = 'vWaterSkirt = skirt;';
 const DISCARD_LINE = 'if ( vWaterSkirt > 0.001 && !gl_FrontFacing ) discard;';
 const SLOPE_LINE = 'waterSurfaceSlope = waterSurfaceSample.yz;';
+const LIGHT_LINE = '#include <lights_fragment_end>';
+const VIEW_LINES = ['vec3 waterV = normalize( cameraPosition - vWaterWorld );', 'vec3 toEye = cameraPosition - vWaterWorld;'];
 const NORMAL_LINE = 'vec3 waterWorldNormal = normalize( vec3( -waterSlope.x, 1.0, -waterSlope.y ) ) * faceDirection;';
 
 function once(program: string, line: string, put: string): string {
@@ -188,6 +220,7 @@ export function withSteepWater(shader: { vertexShader: string; fragmentShader: s
   vertex = once(vertex, PLACE_LINE, `${PLACE_LINE}
 vSteepNormal = vec3( 0.0, 1.0, 0.0 );
 vSteepWeight = 0.0;
+vSteepAt = vec3( 0.0 );
 bool onSteep = onPatch > 2.5;
 bool steepDrawn = false;
 vec3 steepAt = vec3( 0.0 );
@@ -199,7 +232,13 @@ if ( onSteep ) {
   float u = steepRow( position.y, a.y );
   waterXZ = vec2( x, a.x + u );
   vec2 at = steepPoint( x, a, b, u );
+  // At its rim the strip takes the dense patch's own height and crosses it, from just under it at the hole's edge to just
+  // over it at its own: an eye that skims the water would else see the seabed between the two.
+  float rimX = min( position.x, ${f(STRIP.stations - 1)} - position.x ), rimZ = min( position.y, ${f(STRIP_ROWS - 1)} - position.y );
+  // (The outer rows are twice as far apart as the lap is wide.)
+  if ( min( rimX, rimZ ) < 1.5 ) at.y = steepSeaMesh( waterXZ ) + ( min( rimX, rimZ ) < 0.5 ? ${f(STRIP.cross)} : ( rimX < 1.5 ? - ${f(STRIP.cross)} : - ${f(3 * STRIP.cross)} ) );
   steepAt = vec3( x, at.y, at.x );
+  vSteepAt = steepAt;
   // Its tangents: a little up and down the section, and along the shore at the same u.
   float du = u > 0.0 && u < a.y ? min( 0.04, 0.5 * u + 0.002 ) : 0.2;
   vec2 up = steepPoint( x, a, b, u - du ), down = steepPoint( x, a, b, u + du );
@@ -219,16 +258,41 @@ if ( onSteep ) {
   let fragment = once(shader.fragmentShader, '#include <common>', `#include <common>\n${steepPars}\n${holePars}`);
   fragment = once(fragment, DISCARD_LINE, `${DISCARD_LINE}\nif ( steepShown > 0.5 && vPatch < 2.5 && steepHole( vWaterWorld.xz ) ) discard;`);
   if (!fragment.includes(SLOPE_LINE)) throw new Error('The steep face needs the water\'s slope line');
-  fragment = fragment.split(SLOPE_LINE).join(`if ( vPatch > 2.5 ) waterSurfaceSample.yz = mix( waterSurfaceSample.yz, - vSteepNormal.xz / max( 0.05, vSteepNormal.y ), vSteepWeight );\n  ${SLOPE_LINE}`);
-  // The chop and the ripples lie in the face: added to its slope, they would all but vanish where it stands.
+  fragment = fragment.split(SLOPE_LINE).join(`vec2 steepSlope = waterSurfaceSample.yz;
+  float steepS = 0.0;
+  if ( vPatch > 2.5 ) {
+    steepSlope = mix( steepSlope, - vSteepNormal.xz / max( 0.05, vSteepNormal.y ), vSteepWeight );
+    steepS = length( steepSlope );
+    waterSurfaceSample.yz = steepSlope * min( 1.0, ${f(STEEP_LIGHT.calm)} / max( steepS, 1e-4 ) );
+  }
+  ${SLOPE_LINE}`);
   fragment = once(fragment, NORMAL_LINE, `${NORMAL_LINE}
-  if ( vPatch > 2.5 && vSteepWeight > 0.0 ) {
-    vec3 steepBase = normalize( vec3( -waterSurfaceSlope.x, 1.0, -waterSurfaceSlope.y ) );
-    vec2 steepDetail = waterSlope - waterSurfaceSlope;
-    vec3 steepDown = normalize( vec3( 0.0, -steepBase.z, steepBase.y ) );
-    vec3 steepAlong = cross( steepBase, steepDown );
-    vec3 steepNormal = normalize( steepBase - steepDetail.x * steepAlong - steepDetail.y * steepDown ) * faceDirection;
-    waterWorldNormal = normalize( mix( waterWorldNormal, steepNormal, vSteepWeight ) );
+  steepLit = waterWorldNormal;
+  if ( steepS > ${f(STEEP_LIGHT.calm)} ) {
+    // Turned on from the calm slope to the face's own, about the level line across the dip.
+    vec2 dip = steepSlope / steepS;
+    float turn = atan( steepS ) - ${f(Math.atan(STEEP_LIGHT.calm))}, c = cos( turn ), q = sin( turn );
+    float along = dot( waterWorldNormal.xz, dip );
+    waterWorldNormal.xz += dip * ( along * c - waterWorldNormal.y * q - along );
+    waterWorldNormal.y = waterWorldNormal.y * c + along * q;
+    waterSurfaceSlope = steepSlope;
+    // The glitter counts its spread in level slopes: the calm slope's, grown to the face's.
+    float grown = ( 1.0 + steepS * steepS ) / ${f(1 + STEEP_LIGHT.calm ** 2)};
+    vec2 across = vec2( - dip.y, dip.x );
+    waterRippleCov.xy = dip * dip * dot( dip * dip, waterRippleCov.xy ) * grown * grown + across * across * dot( across * across, waterRippleCov.xy ) * grown;
+  }`);
+  // The eye sees the strip where it stands, not where its water is from.
+  for (const line of VIEW_LINES) if (fragment.includes(line)) fragment = fragment.split(line).join(line.replace('vWaterWorld', '( vPatch > 2.5 ? vSteepAt : vWaterWorld )'));
+  if (!fragment.includes(LIGHT_LINE)) throw new Error('The steep face needs the lights\' end');
+  fragment = once(fragment, LIGHT_LINE, `${LIGHT_LINE}
+  if ( vPatch > 2.5 ) {
+    // What the calm slope's light puts on the body and the foam beyond the wall's own.
+    vec3 steepWall = normalize( ( vec4( normal, 0.0 ) * viewMatrix ).xyz );
+    vec3 steepMore = waterSunRadiance * ( max( 0.0, dot( steepLit, waterSunDirection ) ) - max( 0.0, dot( steepWall, waterSunDirection ) ) );
+    #if defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )
+      steepMore += getIBLIrradiance( normalize( ( viewMatrix * vec4( steepLit, 0.0 ) ).xyz ) ) - getIBLIrradiance( normal );
+    #endif
+    reflectedLight.indirectDiffuse += max( vec3( 0.0 ), steepMore ) * BRDF_Lambert( material.diffuseContribution );
   }`);
   shader.vertexShader = vertex;
   shader.fragmentShader = fragment;

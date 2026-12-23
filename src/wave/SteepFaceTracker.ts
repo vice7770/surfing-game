@@ -29,6 +29,11 @@ const FADE = 1.5;
  * delay, 2 / `quick` s, is taken off again by asking for the shape the white will have reached by then.
  */
 const SHARE = { quick: 10, rate: 0.9, none: 2e-4 } as const;
+/**
+ * A white that has run with the shape and then stands still has reached its end: the wave goes on from it to the shore, and
+ * must not stand up there again. None of the shape under `from` m/s along shore, all from `full`; smoothed over `tau` s.
+ */
+const RUNS = { from: 1, full: 2.5, tau: 0.5 } as const;
 /** What of the water the new shape takes from the face goes into the crest (`steepForward`). */
 const KEEP = 0.5;
 /** Nothing on a face under `FACE.from` m, all of it from `FACE.span` more; nothing within `SHORE.from` m of the waterline, all from `SHORE.span` further out. */
@@ -110,6 +115,10 @@ class SteepWave {
   front: number;
   speed: number = FOLLOW.start;
   pace: number = FOLLOW.first;
+  /** Its pace over the last half second: whether the white runs at all. */
+  running: number = FOLLOW.first;
+  /** Whether the shape has run along with it. */
+  ran = false;
   /** The crest at the leading end, z. */
   z: number;
   seen: number;
@@ -224,8 +233,11 @@ export class SteepFaceTracker {
     const back = Math.round(KEPT_BEHIND / STEEP_LANE_SPACING), ahead = Math.round(KEPT_AHEAD / STEEP_LANE_SPACING);
     const first = middle - (way > 0 ? back : ahead), last = middle + (way > 0 ? ahead : back);
     for (const index of wave.lanes.keys()) if (index < first || index > last) wave.lanes.delete(index);
+    wave.running += (wave.speed - wave.running) * Math.min(1, dt / RUNS.tau);
+    if (wave.grown > 0.3 && wave.running > RUNS.full) wave.ran = true;
+    const runs = wave.ran ? smooth((wave.running - RUNS.from) / (RUNS.full - RUNS.from)) : 1;
     const near = wave.lanes.get(Math.round((wave.front + 2 * way) / STEEP_LANE_SPACING));
-    wave.grown = limit(wave.grown + limit((near ? this.climbShare(near) : 0) - wave.grown, -dt / FADE, dt / GROW), 0, 1);
+    wave.grown = limit(wave.grown + limit((near ? this.climbShare(near) * runs : 0) - wave.grown, -dt / FADE, dt / GROW), 0, 1);
     const own = life * smooth(wave.grown);
     wave.z += 5.5 * dt;
     // From the lane at the leading end outward, each lane's crest sought from its neighbour's.

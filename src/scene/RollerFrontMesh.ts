@@ -735,12 +735,18 @@ export class RollerFrontMesh {
         shader.vertexShader = afterLine(shader.vertexShader, 'float rfZ0 = rfCrest + rfXi * rfLen;', 'rfPocketShift = pocketShift( vec2( rfX, rfZ0 ) ).x;');
         shader.vertexShader = afterLine(shader.vertexShader, 'vec3 transformed = rfPosition;', 'transformed.z += rfPocketShift;');
       }
-      // The steep face: the same, and up or down with it.
+      // The steep face: the same, up or down with it, and what stands off the water turned with its surface: straight up
+      // from a wall, the front would lie in it.
       if (steepLook.on) {
         shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n${steepPars}`);
-        shader.vertexShader = afterLine(shader.vertexShader, 'vec3 rfPosition = vec3( 0.0, -1.0e4, 0.0 );', 'vec2 rfSteepBy = vec2( 0.0 );');
-        shader.vertexShader = afterLine(shader.vertexShader, 'vec3 rfWater = waterCubic( vec2( rfX, rfZ0 ) );', 'rfSteepBy = steepMove( vec2( rfX, rfZ0 ), rfWater.x );');
-        shader.vertexShader = afterLine(shader.vertexShader, 'vec3 transformed = rfPosition;', 'transformed.z += rfSteepBy.x;\ntransformed.y += rfSteepBy.y;');
+        shader.vertexShader = afterLine(shader.vertexShader, 'vec3 rfPosition = vec3( 0.0, -1.0e4, 0.0 );', 'vec2 rfSteepBy = vec2( 0.0 ), rfSteepTurn = vec2( 1.0, 0.0 );\nvec3 rfSteepFrom = vec3( 0.0 );');
+        shader.vertexShader = afterLine(shader.vertexShader, 'vec3 rfWater = waterCubic( vec2( rfX, rfZ0 ) );', `rfSteepBy = steepMove( vec2( rfX, rfZ0 ), rfWater.x );
+rfSteepFrom = vec3( rfX, rfWater.x, rfZ0 );
+if ( dot( rfSteepBy, rfSteepBy ) > 0.0 ) rfSteepTurn = steepTurn( rfSteepBy, steepMove( vec2( rfX, rfZ0 + 0.1 ), rfWater.x + 0.1 * rfWater.z ), 0.1 * rfWater.z );`);
+        shader.vertexShader = afterLine(shader.vertexShader, 'vec3 transformed = rfPosition;', `{
+  vec2 rfOff = transformed.zy - rfSteepFrom.zy;
+  transformed.zy += rfSteepBy + vec2( rfOff.x * rfSteepTurn.x - rfOff.y * rfSteepTurn.y, rfOff.x * rfSteepTurn.y + rfOff.y * rfSteepTurn.x ) - rfOff;
+}`);
       }
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>\n${frontFragmentPars(old)}${this.canyonFoam ? canyonFoamPars : ''}`)

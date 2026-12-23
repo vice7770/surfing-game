@@ -7,7 +7,7 @@ import { STEEP_HEAD, STEEP_LANES, STEEP_LANE_STRIDE, emptyLane, smooth, steepPla
  * toward −x at 6.5 m/s. `climb`: the floor's climb under it; `height`, `depth`: the wave's and the still water's, m.
  */
 function wave({ height = 1.6, climb = 1 / 20, depth = 1.5, from = 60 } = {}) {
-  const sea = { time: 0, front: from, whites: true };
+  const sea = { time: 0, front: from, whites: true, runs: true };
   const crest = (x: number) => -140 + 6 * sea.time - 0.5 * (x - 60);
   const eta = (x: number, z: number) => {
     const u = z - crest(x);
@@ -23,7 +23,7 @@ function wave({ height = 1.6, climb = 1 / 20, depth = 1.5, from = 60 } = {}) {
   const run = (seconds: number, each?: () => void) => {
     for (let n = 0; n < Math.round(seconds * 60); n += 1) {
       sea.time += 1 / 60;
-      sea.front -= 6.5 / 60;
+      if (sea.runs) sea.front -= 6.5 / 60;
       tracker.update(source, sea.time, 1 / 60);
       each?.();
     }
@@ -90,6 +90,18 @@ describe('the steep face follows the white', () => {
     expect(tracker.read()).toEqual([]);
     expect(tracker.live).toBe(false);
     expect(tracker.lanes.every((v) => v === 0)).toBe(true);
+  });
+
+  it('leaves a wave its own face once its white has run and then stands still', () => {
+    const { sea, tracker, run } = wave();
+    run(6);
+    expect(share(tracker)).toBeGreaterThan(0.95);
+    sea.runs = false;
+    run(4);
+    expect(tracker.read().length).toBe(1);
+    let most = 0;
+    run(4, () => { most = Math.max(most, share(tracker)); });
+    expect(most).toBe(0);
   });
 
   it('starts no face from white that is first seen far along the reef or by the shore, and forgets all on a reset', () => {
