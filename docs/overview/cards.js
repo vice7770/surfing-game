@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T15:22:00+01:00',
+  updated: '2026-12-23T15:33:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -25,8 +25,8 @@ window.LINEUP = {
       ] },
     { id: 'human-movement', area: 'Movement', state: 'you', agents: 1, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
-      need: 'Yes or no in the chat: do the hands and arms look right in the film of 15:21?',
-      now: 'The new film is in the chat: standing up, riding along with nothing held, and coming up out of a turn, beside today. The cutback is being drawn now.',
+      need: 'Yes or no in the chat: put these movements in your game, with an on/off row in the settings?',
+      now: 'You said yes to the hands and arms. Going down and up, both turns, standing up and riding along are ready. The last checks are running: the ride itself must stay exactly the same. The cutback is next.',
       result: 'Eleven movements from your videos are traced, joint by joint, hands included.',
       crew: [
         { does: 'Builds the movements in the game', model: 'Opus 5.6', effort: 'xhigh' },

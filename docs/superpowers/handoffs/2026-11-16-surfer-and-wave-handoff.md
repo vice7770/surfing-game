@@ -574,7 +574,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **Since then on `claude/human-moves`** (cb0831422): the turn off the top on both sides, on a made-up ride until a steep wave can be ridden, and standing up
      (clip 35): hands on the deck, the front foot through, front hand off first, then up with the legs.
    - **The second film** (standing up, riding along with nothing held, coming up out of a turn on both sides; fd0a3e9e5) went to the owner at 14:22 UTC with the same question.
-     The cutback is next.
+   - **The owner's word** (about 14:31 UTC), to "Do the hands and arms look right in the new film?": "Yes, they do". Asked next: do these movements go into their game, with an on/off
+     row? The cutback, the Snap and the pump keep today's drawing until they are built.
 36. **The Canyon: straight waves, then a bigger reef with a very steep part that forms a tube** (2026-12-23, about 12:24 and 12:32 UTC, direct
     in the orchestration's session).
    - **The owner's words, with [this video](https://www.youtube.com/shorts/9OIwvwxDMjg) (clip 51):** "Plus I would like for Canyon wave with
