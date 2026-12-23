@@ -29,7 +29,7 @@ what goes wrong. That is why it isn't `turn`.
 | M3, the Big seas | No group with more balance falls; no ride that lasted its 5 s falls | **Met, and it says little** | 135 of 135 rides that stood are equal in every field, Crouch and Compress too: in the report's rides no leg comes up while the stick is out |
 | M4 | A second turn at 3.5 s: no row with more than one ride in 30 more down at 7 s | **Met, without a gain** | 108 -> 110 of 150; at 5 s 45 -> 45. Below |
 | | Straight on: every field equal | **Met** | 45 of 45 rides that stood: the pump over Crouch at once and over 0.2 s, and out of standing tall; 16,721 rows |
-| M7, the rest of M3, M8 | | Open | `tsc` clean; `turnLegs` 20 of 20. The other touched suites have not run since `rise` was added |
+| M7, the rest of M3, M8 | | Open | `tsc` clean; `turnLegs` 20 of 20; the seven other touched suites pass with `rise` in the code (`PhysicalMode`, `waterPicture`, `lowLanding`, `AttachedRider`, `RideSession`, `frontPump`, `reverseDip`). The whole suite is still to run |
 
 *The check that these are the same seas: 60 rides that stood, of the two older arms, ridden again and equal in every field.*
 
@@ -96,6 +96,24 @@ The change since the stick went out, `rise` less today, the middle of the pairs 
 
 **Later in the ride** the pump with the stick at 1.0 s is still ahead: +2.1° at 4 s after the stand and +1.3° at 5 s, on sea 13 +3.2° and +1.6°.
 
+## What the owner would get with `rise`
+
+The same surfer, sea, wave and hands, today and with `rise`. Every pair is equal in every field up to the moment R2 is first let go with the stick out: 675 of 675 for the table's first turns and the straight rides on seas 1 to 3, 252 of 252 on sea 13, 150 of 150 for the second turns. Big waves on the Canyon, without `slowBoard`. "Down" is by 5 s after the stand, for a second turn by 7 s. The nose is how far it has come round from the start of that stick, today's median and the median difference of the pairs still riding (their number behind it).
+
+| The hands | seas 1 to 3: down | sea 13: down | nose at 1.0 s | nose at 1.5 s |
+| --- | --- | --- | --- | --- |
+| First turn, R2 let go in it, stick from 0.2 s | 58 -> 44 of 90 | 24 -> 20 of 36 | 15°, 0.0° (57) | 25°, +0.5° (48) |
+| First turn, R2 let go in it, stick from 1.0 s | 31 -> 30 of 90 | 21 -> 17 of 36 | 21°, +1.7° (84) | 37°, +1.7° (69) |
+| The owner's pump, stick from 1.0 s | 80 -> 66 of 180 | 53 -> 36 of 72 | 20°, +2.9° (167) | 41°, +2.5° (120) |
+| The owner's pump, stick from 0.2 s | 84 -> 84 of 180 | 38 -> 38 of 72 | 16°, 0.0° (140) | 25°, 0.0° (131) |
+| First turn, R2 pressed and held | 27 -> 27 of 90 | 22 -> 22 of 36 | 20°, 0.0° (85) | 35°, 0.0° (73) |
+| Second turn, R2 let go in it | 62 -> 64 of 90 | not ridden | 33°, +2.6° (68) | 57°, +2.2° (63) |
+| Second turn, the owner's pump | 24 -> 24 of 30 | not ridden | 35°, +1.5° (23) | 59°, +1.2° (20) |
+| Second turn, R2 pressed with it | 22 -> 22 of 30 | not ridden | 35°, 0.0° (23) | 57°, 0.0° (21) |
+| Straight on, the pump | 10 -> 10 of 45 | not ridden | 0°, 0.0° (43) | 0°, 0.0° (37) |
+
+The nose is seas 1 to 3. On sea 13, in the order of the table's first five rows: 0.0° (18), +0.2° (17), +2.8° (32), 0.0° (48), 0.0° (21) at 1.0 s; +0.5° (13), +1.2° (15), +2.2° (19), 0.0° (34), 0.0° (14) at 1.5 s.
+
 ## `rise`: a second turn (M4)
 
 L2 from 0.2 s; the stick from 1.0 to 1.7 s and from 3.5 to 4.7 s to the other side. Three Big seas, 30 rides a row. The turn is measured from 3.5 s.
@@ -111,7 +129,7 @@ L2 from 0.2 s; the stick from 1.0 to 1.7 s and from 3.5 to 4.7 s to the other si
 
 - **The second turn goes further round, and as many surfers fall.** On the bench `turn` had a gain here; with `rise` on these seas there is none.
 - **The falls that move at 7 s come after the turn, on boards that have lost the wave.** In the three I opened the board goes 2 to 3 m/s through the water from 6.2 s on, with the stick back for 1.5 s and the legs settled. They are on sea 2 waves 6, 10 and 15 and on sea 3 wave 3, and on sea 2 wave 10 and sea 3 wave 3 some rides are lost and some saved. I read them as chance on a slow board.
-- **One regression by the rule in 150 pairs, five the other way.** Sea 1 wave 6 right, let go with the stick: 5.02 -> 4.92 s, the same fall 0.1 s sooner, 3° to 9° further over on a board that slows to 2.5 m/s.
+- **One regression by the rule in 150 pairs, five the other way.** Sea 1 wave 6 right, let go with the stick: 5.02 -> 4.92 s, the same fall 0.1 s sooner, 3° to 12° further over on a board that slows to 2.5 m/s.
 - **The pulse** let go inside the second turn: up 5.9 cm in place of 9.1, down 6.0 in place of 9.3. With the stick in the middle 9.1 and 9.3 in both.
 
 ## `rise`: the window of the quick way up
@@ -337,7 +355,7 @@ Nothing in the page's main description changes while the switch is off. The line
 
 1. **Step 5c, a new item after "The legs wait for the feet":**
    > **Legs that take their time coming up while the surfer turns** (`?legPace=rise`, 23 December, `claude/turn-legs` `5606bc683`, not in your build, switched off; `prepareLeg()`, `AttachedRider.ts:6922` there, `LEG_PACE_TURN`). They wait for the feet as today's legs do, and for as long as the stick is out they also come up at half their pace. From Compress to Crouch, which is what letting R2 go over a held L2 does, they take 0.65 s for nine tenths of the way in place of 0.32. The push under the feet swings less for it: 0.89 to 1.14 times the weight on flat water, where it is 0.79 to 1.28 today. Going down, and with the stick in the middle, the legs are today's.
-   > With R2 moved around a one-second turn in 21 ways, 251 of 630 surfers are down after 5 s in place of 280 on three Big seas, and 133 of 252 in place of 158 on a fourth. No way of moving R2 got worse. With your pump and the stick at 1.0 s the nose comes 2° to 3° further round.
+   > With R2 moved around a one-second turn in 21 ways, 251 of 630 surfers are down after 5 s in place of 280 on three Big seas, and 133 of 252 in place of 158 on a fourth. No way of moving R2 got worse. With your pump and the stick at 1.0 s the nose comes 2° to 3° further round. In a second turn, from 3.5 s, it comes 1° to 3° further round and as many surfers fall: 110 of 150 are down after 7 s, 108 today.
 
 2. **Step 5c, "Standing up out of a turn", at the end:**
    > With `?legPace=rise` a stance still counts as let go only for as long as today's quicker legs would take to come up from it (`AttachedRider.oldLegs`). No surfer stands up quickly who doesn't today; of those who let R2 go 0.4 s before the stick, ten of 84 no longer do.
@@ -350,6 +368,7 @@ Nothing in the page's main description changes while the switch is off. The line
 
 - `tools/arms.ts`, `arms-patch.ts`: one sea, each surfer with its own arm.
 - `tools/turn.py <A> <B> <hands|all> files...`: two arms, row by row and by wave; `detail`, `pulses`, `down=7`.
+- `tools/owner.py <A> <B> files...`: the owner's table, with the check that the pairs start alike; `rides=pump3i`: every pair of those hands, to pick from.
 - `tools/course.py`: the middle surfer of a row every 0.1 s, two arms.
 - `tools/rule.py`: the project's rule from the rows themselves, with what holds the lowest bar down.
 - `tools/report.py`: the report's own rides, two arms, each held to 8 s.
