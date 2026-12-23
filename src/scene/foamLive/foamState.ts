@@ -1,5 +1,5 @@
 import {
-  BufferGeometry, Camera, Color, DataTexture, DoubleSide, FloatType, GLSL3, Mesh, NearestFilter, Points, RGBAFormat, RawShaderMaterial, Scene, Sphere,
+  BufferGeometry, Camera, Color, DataTexture, DoubleSide, FloatType, GLSL3, Mesh, NearestFilter, Points, RGBAFormat, RawShaderMaterial, RedFormat, Scene, Sphere,
   WebGLRenderTarget, type Blending, type IUniform, type MagnificationTextureFilter, type Texture, type TextureDataType, type WebGLRenderer,
 } from 'three';
 
@@ -129,10 +129,17 @@ export function foamTarget(width: number, height: number, count: number, type: T
 
 const BIRTH_COLUMNS = 128;
 
+/** The ring's three pictures: place and age, speed and kind, and the height over the water in one number. */
+function ringTarget(): WebGLRenderTarget {
+  const target = foamTarget(FOAM_LIVE_WIDTH, FOAM_LIVE_HEIGHT, 3);
+  target.textures[2].format = RedFormat;
+  return target;
+}
+
 /** The ring itself and the pass that writes births into it. */
 export class FoamState {
-  private now = foamTarget(FOAM_LIVE_WIDTH, FOAM_LIVE_HEIGHT, 2);
-  private next = foamTarget(FOAM_LIVE_WIDTH, FOAM_LIVE_HEIGHT, 2);
+  private now = ringTarget();
+  private next = ringTarget();
   private readonly rows = new Float32Array(FOAM_BIRTH_MOST * FOAM_BIRTH_STRIDE);
   private readonly rowTexture = new DataTexture(this.rows, BIRTH_COLUMNS, (2 * FOAM_BIRTH_MOST) / BIRTH_COLUMNS, RGBAFormat, FloatType);
   private readonly birth: FoamPass;
@@ -140,15 +147,19 @@ export class FoamState {
   /** The next place to be written. */
   head = 0;
   readonly uniforms: { foamPlace: IUniform<Texture>; foamMove: IUniform<Texture> };
+  /** How high each piece is over the water, m: below -900 an empty place, -500 one just thrown, which nobody has measured yet. */
+  readonly over: IUniform<Texture>;
 
   constructor() {
     this.uniforms = { foamPlace: { value: this.now.textures[0] }, foamMove: { value: this.now.textures[1] } };
+    this.over = { value: this.now.textures[2] };
     this.birth = new FoamPass({ rows: { value: this.rowTexture }, head: { value: 0 } }, /* glsl */ `
 flat in vec4 bornPlace;
 flat in vec4 bornMove;
 layout( location = 0 ) out vec4 place;
 layout( location = 1 ) out vec4 move;
-void main() { place = bornPlace; move = bornMove; }
+layout( location = 2 ) out float over;
+void main() { place = bornPlace; move = bornMove; over = - 500.0; }
 `, { vertex: /* glsl */ `
 uniform sampler2D rows;
 uniform int head;
@@ -178,6 +189,7 @@ void main() {
     [this.now, this.next] = [this.next, this.now];
     this.uniforms.foamPlace.value = this.now.textures[0];
     this.uniforms.foamMove.value = this.now.textures[1];
+    this.over.value = this.now.textures[2];
   }
 
   /** Empty the ring. */
@@ -189,6 +201,7 @@ void main() {
       renderer.setRenderTarget(target);
       gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, -1]);
       gl.clearBufferfv(gl.COLOR, 1, [0, 0, 0, 0]);
+      gl.clearBufferfv(gl.COLOR, 2, [-1000, 0, 0, 0]);
     }
     this.head = 0;
     this.empty = false;

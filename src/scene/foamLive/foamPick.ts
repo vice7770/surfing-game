@@ -33,6 +33,60 @@ export function pickFronts(front: ArrayLike<number>, rows: number, eye: { x: num
   return true;
 }
 
+/**
+ * How many of the smallest pieces the fronts' foam would make: with it goes how many places the ring needs. Fronts further than
+ * `reach` m from `middle` along either axis are left out: the pieces without a past stand for them.
+ */
+export function frontsNeed(front: ArrayLike<number>, rows: number, eye: { x: number; y: number; z: number }, grain: (far: number) => number, middle: { x: number; z: number } = eye, reach = Infinity): number {
+  let all = 0;
+  for (let n = 0; n < rows; n += 1) {
+    const o = n * FOAM_FRONT_STRIDE, foam = front[o + R.foam] * front[o + R.width];
+    if (Math.max(Math.abs(front[o + R.x] - middle.x), Math.abs(front[o + R.z] - middle.z)) > reach) continue;
+    if (foam > 0 && front[o + R.length] > 0) all += foam / grain(Math.hypot(front[o + R.x] - eye.x, eye.y, front[o + R.z] - eye.z)) ** 3;
+  }
+  return all;
+}
+
+/** Seconds within which a closed row of the ring is empty: the motion lets its pieces age that fast. */
+export const FOAM_CLOSING = 4;
+
+/** Rows of a strip. */
+export const FOAM_STRIP = 16;
+
+/**
+ * Which rows of the ring are in use, in strips of sixteen. Births go only into rows below `open`, which follows what the fronts need: up at
+ * once, down by a strip five times a second, so that the foam thins evenly. `filled`: no row from there on holds a piece, so nobody needs to look at it.
+ */
+export class FoamRows {
+  open: number;
+  filled: number;
+  /** The most that was open since `since` seconds. */
+  private peak: number;
+  private since = 0;
+  private lower = 0;
+
+  constructor(private readonly first: number, private readonly last: number, private readonly width: number, private readonly least: number) {
+    this.open = this.filled = this.peak = first;
+  }
+
+  /** `needs`: places the fronts would fill now; 0 closes all. */
+  take(needs: number, seconds: number): void {
+    const wants = needs > 0 ? Math.min(this.last, this.first + FOAM_STRIP * Math.ceil((this.least + needs) / (FOAM_STRIP * this.width))) : this.first;
+    this.lower += seconds;
+    if (wants >= this.open) { this.open = wants; this.lower = 0; } else if (this.lower >= 0.2) { this.open = Math.max(wants, this.open - FOAM_STRIP); this.lower = 0; }
+    this.peak = Math.max(this.peak, this.open);
+    this.since += seconds;
+    if (this.open >= this.filled) { this.filled = this.peak = this.open; this.since = 0; return; }
+    // Two steps more than the closing takes: the ring is two pictures, and both have to be empty there.
+    if (this.since < FOAM_CLOSING + 0.1) return;
+    this.filled = this.peak;
+    this.peak = this.open;
+    this.since = 0;
+  }
+
+  clear(): void { this.open = this.filled = this.peak = this.first; this.since = this.lower = 0; }
+}
+
 /** The metres of sea along x that the table of the far fronts tells apart, and how many fronts behind each other in each. */
 export const FOAM_FAR_CELLS = 1024;
 export const FOAM_FAR_BEHIND = 2;

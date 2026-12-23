@@ -422,7 +422,7 @@ function settle(target: WebGLRenderTarget): void {
  * machine is shared. Between two of the same a one-pixel target is cleared: without that the card sees many full pictures in
  * one go, each hiding the last, and works out only the last. `whole` is a full step, all passes in their order.
  */
-function time(lane = lanes[0], many = 100): Record<string, number> {
+function time(lane = lanes[0], many = 100, only?: string[], points_: Record<string, number> = {}): Record<string, number> {
   const { motion } = lane;
   const { passes, targets } = motion.parts;
   const between = foamTarget(1, 1, 1);
@@ -439,11 +439,13 @@ function time(lane = lanes[0], many = 100): Record<string, number> {
     return [best / many, asked / many];
   };
   const out: Record<string, number> = {};
-  const points: Record<string, number> = { count: 2 * FOAM_LIVE_PLACES, map: 24 * lane.front.rows };
+  const points: Record<string, number> = { count: 2 * FOAM_LIVE_PLACES, map: 24 * lane.front.rows, ...points_ };
   for (const [name, pass] of Object.entries(passes)) {
+    if (only && !only.includes(name)) continue;
     const how = { points: points[name], clear: name in points };
     out[name] = clock(() => targets[name] as WebGLRenderTarget, () => foamPasses(renderer, () => { for (let i = 0; i < many; i += 1) { renderer.setRenderTarget(between); renderer.clear(); pass.draw(renderer, targets[name] as WebGLRenderTarget, how); } }))[0];
   }
+  if (only && !only.includes('whole')) return out;
   const eye = { x: 5, y: 3, z: lane.wave.crest + 8 };
   [out.whole, out.askedOnProcessor] = clock(() => motion.state.present, () => { for (let i = 0; i < many; i += 1) motion.step(renderer, lane.wave.time, NOTHING, 0, eye, { middle: { x: 0, z: lane.wave.crest - 3 } }); });
   between.dispose();
@@ -554,6 +556,31 @@ const sheet = {
         out[d] = `${(read[0] / truth).toFixed(2)}/${(read[1] / truth).toFixed(2)} (${(read[0] / 15).toFixed(2)} of ${(truth / 15).toFixed(2)})`;
       }
       return out;
+    });
+  },
+  /** What flies over the foam: pieces a metre of front, all and those more than 0.1, 0.3, 0.6 and 1 m above the mass under them, and how high half and nine in ten of the drops and the mist up there are. */
+  above(): Record<string, string>[] {
+    return lanes.map((lane) => {
+      const { place, move } = lane.read(), wide = Math.min(8, lane.front.width - 2), mass = new Map<string, [number, number][]>(), all: [number, number, number, number][] = [];
+      const cell = (x: number, z: number) => `${Math.floor(x / 0.4)} ${Math.floor(z / 0.4)}`;
+      for (let n = 0; n < place.length; n += 4) {
+        const [x, y, z] = [place[n], place[n + 1], place[n + 2]];
+        if (place[n + 3] < 0 || Math.abs(x) > wide / 2) continue;
+        const over = y - bilinear(lane.wave, z), kind = Math.floor(move[n + 3]), size = move[n + 3] % 1;
+        all.push([x, z, over, kind]);
+        if (kind < 2.5) { const at = cell(x, z), list = mass.get(at); if (list) list.push([over + size / 2, size ** 3]); else mass.set(at, [[over + size / 2, size ** 3]]); }
+      }
+      // The mass ends where a tenth of its foam in that cell lies higher.
+      const tops = new Map([...mass].map(([at, list]) => {
+        list.sort((a, b) => b[0] - a[0]);
+        const whole = list.reduce((sum, [, v]) => sum + v, 0);
+        let sum = 0;
+        for (const [over, v] of list) { sum += v; if (sum >= 0.1 * whole) return [at, over] as const; }
+        return [at, 0] as const;
+      }));
+      const highs = all.map(([x, z, over, kind]) => [over - (tops.get(cell(x, z)) ?? 0), kind]), a = (from: number, kinds: number[]) => (highs.filter(([h, kind]) => h > from && kinds.includes(kind)).length / wide).toFixed(1), marks = [-9, 0.1, 0.3, 0.6, 1];
+      const up = highs.filter(([h, kind]) => h > 0.1 && kind > 2.5).map(([h]) => h).sort((p, q) => p - q);
+      return { drops: marks.map((h) => a(h, [3])).join(' / '), mist: marks.map((h) => a(h, [4])).join(' / '), loose: marks.slice(1).map((h) => a(h, [0, 1, 2])).join(' / '), middle: (up[up.length >> 1] ?? 0).toFixed(2), high: (up[Math.floor(0.9 * up.length)] ?? 0).toFixed(2) };
     });
   },
   /** How far below the crest the foam's lower edge is, m: nine tenths of it, and all but a hundredth, lie above. */
