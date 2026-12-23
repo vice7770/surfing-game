@@ -29,7 +29,11 @@ export const STILL_CLOUD = {
   strands: 0.6,
   /** How deep the lumps and hollows cut the lens, and how far the toe's fingers reach (P). */
   lumps: 1,
-  fingers: 0.35,
+  fingers: 0.5,
+  /** The foam along the crest comes in gusts: every so many m, give or take this share (LAWS: 1.2 and 5 depths). */
+  gusts: [[1.8, 0.45], [7.5, 0.35]] as const,
+  /** Behind the crest the foam falls by e in so many s, and is gone after the second (LAWS). */
+  wake: [0.45, 1.1] as const,
   /** Loose bits over the front, a metre of crest (LAWS: 15 to 35), and their size, m. */
   loose: 35,
   far: 60,
@@ -69,13 +73,17 @@ function topAt(u: number, a: number, long: number, eddy: number, C: StillLook): 
   // Drawn aside by the eddies, so no lump is round.
   const wu = u + 0.5 * eddy * (noise(1.2 * u / eddy, 1.1 * a / eddy, 2.5) - 0.5) + 0.35 * a * (noise(0.5 * u / eddy, 9.5, 1) - 0.5);
   const wa = a + 0.6 * eddy * (noise(1.1 * u / eddy + 9, 1.2 * a / eddy, 7.5) - 0.5);
-  // Its toe runs ahead in fingers.
-  const reach = long * (1 + C.fingers * (1.6 * noise(0.9 * wu / eddy, 3.5, 0.3 * wa / eddy) - 0.8) + 0.2 * C.fingers * (noise(3 * wu / eddy, 1.5, 4) - 0.5));
+  let gust = 1;
+  C.gusts.forEach(([every, share], n) => { gust *= Math.max(0, 1 + share * 2.6 * (noise(1.6 * u / every + 17 * n, 0.4 * a / every, 3.5 + n) - 0.5)); });
+  // Its toe runs ahead in fingers, further where more foam comes.
+  const reach = long * Math.sqrt(gust) * (1 + C.fingers * (1.8 * noise(1.1 * wu / eddy, 3.5, 0.3 * wa / eddy) - 0.9) + 0.35 * C.fingers * (noise(3.3 * wu / eddy, 1.5, 4) - 0.5));
   const s = wa / reach;
-  if (s >= 1) return 0;
-  const lens = 1.75 * (s > 0 ? (1 - s) ** 0.75 : Math.exp((0.9 * wa) / (0.45 * long)) * Math.max(0, 1 + s / 1.6));
+  if (s >= 1.25) return 0;
+  const back = -wa / PACE;
+  // Ahead a lens whose last quarter frays out; behind, what the wave has left behind it.
+  const lens = 1.75 * (s > 0 ? Math.max(0, 1 - 0.93 * s) ** 0.75 * (1 - smooth((s - 0.55) / 0.7)) : Math.exp(-back / C.wake[0]) * smooth((C.wake[1] - back) / 0.5));
   const lump = 0.55 * noise(0.75 * wu / eddy, 0.6 * wa / eddy, 0.5) + 0.3 * noise(1.7 * wu / eddy + 5, 1.3 * wa / eddy, 8.5) + 0.15 * noise(3.7 * wu / eddy, 2.9 * wa / eddy + 3, 4.5);
-  return lens * Math.max(0, 1 + C.lumps * 4.2 * (lump - 0.5));
+  return gust * lens * Math.max(0, 1 + C.lumps * 4.2 * (lump - 0.5));
 }
 
 export interface StillCloud { place: DataTexture; move: DataTexture; pile: FoamPile; count: number; crest: number; foam: { full: number; long: number; deep: number }; perMetre: number; perSquare: number; across: number[]; dispose(): void }
@@ -93,6 +101,17 @@ export function layStillCloud(sea: { foamSections?: Float32Array; foamSectionCou
   const eddy = 0.3 * HIGH;
   const at: number[][] = []; // x, over the water, z, across, the share of the length it lies at, the share of the depth
   const large = Math.max(1.6 * C.size[0], Math.min(C.size[1], C.size[2] * deep));
+  // How far it is from each piece's middle to where its crest ends, m, to either side.
+  const runs = Array.from({ length: laid }, (_, n) => [-1, 1].map((side) => {
+    let steps = 0;
+    for (let now = n; steps < 3; steps += 1) {
+      const o = now * HEAD_PIECE_STRIDE;
+      const next = Array.from({ length: laid }, (_q, m) => m).find((m) => m !== now && Math.abs(pieces[m * HEAD_PIECE_STRIDE + 20] - pieces[o + 20] - side * pieces[o + 21]) < 0.2 && Math.abs(pieces[m * HEAD_PIECE_STRIDE + 8] - pieces[o + 8]) < 3 && pieces[m * HEAD_PIECE_STRIDE + 10] > 0.15);
+      if (next === undefined) break;
+      now = next;
+    }
+    return (steps + 0.5) * pieces[n * HEAD_PIECE_STRIDE + 21];
+  }));
   let crest = 0;
   let near = 0;
   let nearPieces = 0;
@@ -102,8 +121,8 @@ export function layStillCloud(sea: { foamSections?: Float32Array; foamSectionCou
     const w = pieces[o + 21];
     const curve = (field: number, q: number) => { const g = Math.min(FOAM_HEAD.controls - 1.001, Math.max(0, 1 + 2 * q)); const i = Math.floor(g); return pieces[o + 4 * i + field] * (1 - g + i) + pieces[o + 4 * i + 4 + field] * (g - i); };
     // Where the crest ends the foam does.
-    const ends = Math.min(1, curve(2, 0.5) / 0.3);
-    if (ends < 0.1) continue;
+    if (curve(2, 0.5) < 0.15) continue;
+    const endsAt = (q: number) => smooth(Math.min(runs[n][0] + (q - 0.5) * w, runs[n][1] - (q - 0.5) * w) / 3);
     crest += w;
     const away = Math.hypot(x0 - eye.x, height(x0, curve(0, 0.5)) - eye.y, curve(0, 0.5) - eye.z);
     const least = C.size[0] * Math.max(1, away / C.grows);
@@ -111,13 +130,13 @@ export function layStillCloud(sea: { foamSections?: Float32Array; foamSectionCou
     // N(d) ~ 1/d^3: every doubling covers the same. The mean of d^2 for the number that lies `layers` deep.
     const size = () => (least ** -2 - rnd() * (least ** -2 - top ** -2)) ** -0.5;
     const square = (2 * Math.log(top / least)) / (least ** -2 - top ** -2);
-    const count = Math.round((ends * w * C.layers * long) / ((Math.PI / 4) * square));
+    const count = Math.round((1.35 * w * C.layers * long) / ((Math.PI / 4) * square));
     let left = count;
-    for (let turn = 0; turn < 40 * count && left > 0 && at.length < most; turn += 1) {
+    for (let turn = 0; turn < 90 * count && left > 0 && at.length < most; turn += 1) {
       const q = rnd();
       const x = x0 + (q - 0.5) * w;
-      const a = (-0.75 + 2.1 * rnd()) * long;
-      const stands = topAt(x, a, long, eddy, C) * Math.sqrt(ends);
+      const a = -C.wake[1] * PACE + (C.wake[1] * PACE + 1.7 * long) * rnd();
+      const stands = topAt(x, a, long, eddy, C) * endsAt(q);
       // As many as there is foam over the place.
       const h = 5.5 * rnd();
       if (h > stands) continue;
@@ -133,7 +152,7 @@ export function layStillCloud(sea: { foamSections?: Float32Array; foamSectionCou
       const x = x0 + (q - 0.5) * w;
       const a = long * (-0.1 + 0.9 * rnd());
       const burst = smooth((noise(0.9 * x, 1.1 * a, 13) - 0.45) / 0.35);
-      if (rnd() > burst) continue;
+      if (rnd() > burst * endsAt(q)) continue;
       const out = rnd() ** 2.5;
       at.push([x, topAt(x, a, long, eddy, C) * deep + 0.03 + 1.8 * deep * out, curve(0, q) + a, Math.max(0.6 * least, 0.015 + 0.06 * rnd() ** 2 * (1 - 0.7 * out)), -9, 1]);
     }
@@ -149,7 +168,7 @@ export function layStillCloud(sea: { foamSections?: Float32Array; foamSectionCou
   const pile = new Float32Array(nx * nz * 4);
   const held = at.reduce((sum, p) => sum + (p[4] > -5 ? p[3] ** 3 : 0), 0);
   // The lens itself holds `full`; what trails behind the crest comes on top.
-  const each = (1.3 * full * crest) / held / C.cell ** 2;
+  const each = (1.35 * full * crest) / held / C.cell ** 2;
   for (const [x, h, z, d, s] of at) {
     if (s < -5) continue;
     const gx = (x - x0) / C.cell - 0.5;

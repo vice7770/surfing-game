@@ -22,25 +22,33 @@ import { kindCells, PIECE_KIND, type PiecesAsset, type PiecesInfo } from './piec
 export const PIECES_LOOK = {
   /** A piece is drawn so many times its counted size: a torn patch holds less foam than the ball it is counted as (LAWS). */
   drawn: 2.1,
+  /** Unless it flies, a piece is drawn no larger than so many times the foam there is deep, and this, m: none stands alone on thin foam (P). */
+  most: [0.8, 0.06] as const,
   /** How far it is drawn out along its way, least and most (P; the forms themselves are half as long again as wide). */
   long: [1, 1.7] as const,
   /** Pieces lie along their own way through the pile, give or take so many radians, from this pace, m/s (P). */
   combed: [0.45, 0.4] as const,
   /** How far a piece's relief stands out, share of its radius (P). */
   relief: 0.4,
-  /** Its own light and dark, share of all (LAWS: a fifth); the rest is the pile's. */
-  own: 0.3,
+  /** Its own light and dark, share of what the sheet has of it (P). LAWS says a fifth of all: the stand-in's own contrast is small, so this is more. */
+  own: 0.6,
   /** Loose foam that takes the light down by e: toward the sun, up to the sky, m (LAWS: 10 to 15 cm). */
-  holds: [0.13, 0.17] as const,
+  holds: [0.2, 0.2] as const,
   /** Where foam toward the sun is looked for, m along its way (P). */
-  sunward: [0.12, 0.45] as const,
+  sunward: [0.1, 0.3, 0.6] as const,
+  /** Between lumps it is dark: a point so many m under the foam round it, `reach` m away, gets less by e; of the sun and of the sky (P). */
+  between: { reach: 0.35, sun: 0.17, sky: 0.09 },
   /** What the deepest foam still gets from the foam round it: of the sun's light, of the sky's (P). */
-  least: [0.04, 0.2] as const,
+  least: [0.16, 0.3] as const,
   /** How round the pile's slope is lit: 0 as a wall, 1 from all sides alike (P). */
-  wrap: 0.45,
+  wrap: 0.6,
   /** The shaded and the lit side, share of the light on open foam (as the scene's other foam, P). */
-  shade: [0.42, 0.52, 0.6] as const,
-  lit: [1.13, 1.15, 1.15] as const,
+  shade: [0.2, 0.3, 0.37] as const,
+  lit: [1.15, 1.16, 1.15] as const,
+  /** Foam lying this close over the water, m, takes its colour, and is this much of its own light at the water itself (P). */
+  water: { over: 0.16, tint: [0.5, 0.72, 0.8] },
+  /** Where less loose foam than this lies on the water, m, pieces are torn, and with next to none they are lace (P). */
+  thin: 0.13,
   /** The cover at which a pixel begins to be foam and is foam whole: a torn rim is soft, or the cut rounds it (P). */
   rim: [0.12, 0.7] as const,
   /** The sheet is read this many levels finer than its size in the picture: torn, not soft (P). */
@@ -57,7 +65,7 @@ export const PIECE_WIDE = 0.5;
 /** Pieces a draw takes at once. */
 const BATCH = 64;
 const f = (value: number) => (Number.isInteger(value) ? `${value}.0` : `${value}`);
-const v3 = (v: readonly number[]) => `vec3( ${v.map(f).join(', ')} )`;
+const v3 = (v: readonly number[]): string => `vec3( ${v.map(f).join(', ')} )`;
 
 /**
  * The pile (3.4) as the drawing takes it: shader text and its uniforms. All by the flat place (x, z), m:
@@ -68,7 +76,13 @@ export interface FoamPile { glsl: string; uniforms: Record<string, { value: unkn
 /** Without one, every piece lies open. */
 const NO_PILE: FoamPile = { glsl: 'vec4 foamPileAt( vec2 place ) { return vec4( 0.0 ); } float foamLayerAt( vec2 place ) { return 1.0; } vec3 foamSpeedAt( vec2 place ) { return vec3( 0.0 ); }', uniforms: {}, key: 'open' };
 
-const cellsOf = (info: PiecesInfo, kind: number) => { const { from, count, ages } = kindCells(info, kind); return `vec3( ${f(from)}, ${f(count)}, ${f(ages ? info.ages : 1)} )`; };
+const cellsOf = (info: PiecesInfo, kind: number) => { const { from, count, ages } = kindCells(info, kind); return `vec3( ${f(from)}, ${f(count)}, ${f(ages)} )`; };
+
+/** Each cell's mean light under the six, right, above, eye and left, below, behind. */
+const means = ({ pieces }: PiecesInfo) => {
+  const by = [...pieces].sort((p, q) => p.cell - q.cell).flatMap(({ light }) => [light.slice(0, 3), light.slice(3)]);
+  return `const vec3 fpMeans[ ${by.length} ] = vec3[ ${by.length} ]( ${by.map((v) => v3(v.map((share) => Math.max(0.02, share)))).join(', ')} );`;
+};
 
 const vertexPars = (info: PiecesInfo, pile: FoamPile) => /* glsl */ `
 uniform highp sampler2D foamPlace;
@@ -84,6 +98,7 @@ flat varying vec3 vFpSunB;
 flat varying vec3 vFpSkyA;
 flat varying vec3 vFpSkyB;
 flat varying vec2 vFpDepth;
+varying float vFpDry; // how far out of the water's colour
 varying vec3 vFpLight; // of the sun and of the sky, what comes through to here; distance along the eye's axis
 // Loose foam over a point up m over the water, m: its share of its own layer and all the layers higher.
 float fpOver( vec2 at, float up ) {
@@ -91,6 +106,7 @@ float fpOver( vec2 at, float up ) {
   return dot( foamPileAt( at ), clamp( vec4( 1.0, 2.0, 3.0, 4.0 ) - layer, 0.0, 1.0 ) );
 }
 float fpTop( vec2 at ) { return waterHeightAt( at ) + dot( foamPileAt( at ), vec4( 1.0 ) ); }
+${means(info)}
 float fpHash( float n ) { return fract( sin( n * 12.9898 ) * 43758.5453 ); }
 vec3 fpCells( float kind ) { return kind < 0.5 ? ${cellsOf(info, PIECE_KIND.clump)} : kind < 1.5 ? ${cellsOf(info, PIECE_KIND.crumb)} : kind < 2.5 ? ${cellsOf(info, PIECE_KIND.strand)} : ${cellsOf(info, PIECE_KIND.drop)}; }
 `;
@@ -112,9 +128,17 @@ if ( fpPlace.w >= 0.0 && fpAway > ${f(L.near[0])} ) {
   float kind = floor( fpMove.w );
   float radius = fract( fpMove.w ) * ${f(PIECE_WIDE)} * ( kind < 2.5 ? ${f(L.drawn)} : 1.0 ) * smoothstep( ${f(L.near[0])}, ${f(L.near[1])}, fpAway );
   if ( kind < 3.5 && radius > 0.0 ) {
+    // How deep the foam is here: a large piece by itself is a heap for its own cell, but not for the next.
+    float deep = dot( foamPileAt( fpPlace.xz ), vec4( 1.0 ) );
+    vec2 beside = vec2( 0.45, 0.2 );
+    deep = min( deep, 0.5 * dot( foamPileAt( fpPlace.xz + beside ) + foamPileAt( fpPlace.xz - beside ), vec4( 1.0 ) ) );
+    float flies = max( 0.0, fpPlace.y - waterHeightAt( fpPlace.xz ) - deep - 0.2 );
+    if ( kind < 2.5 ) radius = min( radius, ${f(L.most[0])} * deep + ${f(L.most[1])} + flies );
     float own = fpHash( float( fpPiece ) + 0.5 );
     vec3 cells = fpCells( kind );
-    float cell = cells.x + min( cells.y - 1.0, floor( own * cells.y ) );
+    // Thin foam is torn foam: at the toe, in the wake, between gusts. So the mass goes over into the water's own flat foam.
+    float ragged = clamp( 1.0 - deep / ${f(L.thin)}, 0.0, 1.0 ) * cells.z;
+    float cell = cells.x + min( cells.y - 1.0, floor( own * cells.y ) ) + ${f(info.cells[0])} * min( cells.z - 1.0, floor( ragged + 0.6 * ( fract( own * 37.0 ) - 0.5 ) + 0.1 ) * step( 0.1, ragged ) );
     // Foam is drawn out along its way: pieces that go together lie together, and the mass looks combed, not heaped.
     float turn = fract( own * 57.0 ) - 0.5;
     vec3 through = fpMove.xyz - foamSpeedAt( fpPlace.xz );
@@ -129,27 +153,41 @@ if ( fpPlace.w >= 0.0 && fpAway > ${f(L.near[0])} ) {
     float out_ = sqrt( mix( ${f(L.long[0])}, ${f(L.long[1])}, smoothstep( 0.5, 3.0, goes ) * fract( own * 91.0 ) ) );
     vec2 off = radius * ( corner.x * out_ * along + corner.y / out_ * vec2( - along.y, along.x ) );
     float pixels = radius * projectionMatrix[ 1 ][ 1 ] / fpAway * 0.5 * fpScreen.w;
-    float level = clamp( log2( ${f(info.cell / 2)} / max( pixels, 0.5 ) ) - ${f(L.crisp)}, 0.0, 4.0 );
-    vFpCell = vec4( ( vec2( mod( cell, ${f(info.columns)} ), floor( cell / ${f(info.columns)} ) ) + 0.5 ) / vec2( ${f(info.columns)}, ${f(info.rows)} ), level, radius * ${f(L.relief)} );
+    float level = clamp( log2( ${f(info.pixels / 2)} / max( pixels, 0.5 ) ) - ${f(L.crisp)}, 0.0, 4.0 );
+    vFpCell = vec4( ( vec2( mod( cell, ${f(info.cells[0])} ), floor( cell / ${f(info.cells[0])} ) ) + 0.5 ) / vec2( ${f(info.cells[0])}, ${f(info.cells[1])} ), level, radius * ${f(L.relief)} );
     vFpIn.x *= flip;
     vec3 world = fpPlace.xyz + ( vec4( off, 0.0, 0.0 ) * viewMatrix ).xyz;
     // The pile's light where this corner is: how it slopes there, and the foam over it and toward the sun.
     vec2 at = world.xz;
     float up = max( 0.0, world.y - waterHeightAt( at ) );
-    vec3 slope = normalize( vec3( fpTop( at - vec2( 0.25, 0.0 ) ) - fpTop( at + vec2( 0.25, 0.0 ) ), 0.5, fpTop( at - vec2( 0.0, 0.25 ) ) - fpTop( at + vec2( 0.0, 0.25 ) ) ) );
+    vFpDry = smoothstep( 0.0, ${f(L.water.over)}, up );
+    vec2 reach = vec2( ${f(L.between.reach)}, 0.0 );
+    vec4 round_ = vec4( fpTop( at - reach ), fpTop( at + reach ), fpTop( at - reach.yx ), fpTop( at + reach.yx ) );
+    vec3 slope = normalize( vec3( round_.x - round_.y, ${f(+(2 * L.between.reach).toFixed(3))}, round_.z - round_.w ) );
+    float sunk = max( 0.0, 0.25 * dot( round_, vec4( 1.0 ) ) - world.y );
     float sunless = 0.0;
     ${L.sunward.map((far) => `{ vec3 there = world + ${f(far)} * waterSunDirection; sunless += ${f(1 / L.sunward.length)} * fpOver( there.xz, max( 0.0, there.y - waterHeightAt( there.xz ) ) ); }`).join(' ')}
     float skyless = fpOver( at, up );
-    float faces = max( 0.0, ( dot( slope, waterSunDirection ) + ${f(L.wrap)} ) / ( max( 0.2, waterSunDirection.y ) + ${f(L.wrap)} ) );
-    vFpLight = vec3( min( 1.25, faces ) * mix( ${f(L.least[0])}, 1.0, exp( ${f(-1 / L.holds[0])} * sunless ) ), ( 0.65 + 0.35 * slope.y ) * mix( ${f(L.least[1])}, 1.0, exp( ${f(-1 / L.holds[1])} * skyless ) ), mvPosition.z );
+    float faces = ( dot( slope, waterSunDirection ) + ${f(L.wrap)} ) / ( max( 0.2, waterSunDirection.y ) + ${f(L.wrap)} );
+    faces = 0.5 * ( faces + sqrt( faces * faces + 0.04 ) ); // to nothing without a corner
+    vFpLight = vec3( min( 1.25, faces ) * mix( ${f(L.least[0])}, 1.0, exp( ${f(-1 / L.holds[0])} * sunless - ${f(1 / L.between.sun)} * sunk ) ), ( 0.65 + 0.35 * slope.y ) * mix( ${f(L.least[1])}, 1.0, exp( ${f(-1 / L.holds[1])} * skyless - ${f(1 / L.between.sky)} * sunk ) ), mvPosition.z );
     // The sun and the sky as the piece sees them, lying as it lies.
     mat3 lies = mat3( flip * along.x, - along.y, 0.0, flip * along.y, along.x, 0.0, 0.0, 0.0, 1.0 );
     vec3 sun = lies * ( viewMatrix * vec4( waterSunDirection, 0.0 ) ).xyz;
     vec3 sky = lies * ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz;
-    vFpSunA = sun * sun * step( 0.0, sun );
-    vFpSunB = sun * sun * step( sun, vec3( 0.0 ) );
-    vFpSkyA = 0.1 + 0.4 * sky * sky * step( 0.0, sky );
-    vFpSkyB = 0.1 + 0.4 * sky * sky * step( sky, vec3( 0.0 ) );
+    // Each held against the mean the sheet has under that light: a piece adds light and dark, never more or less light.
+    vec3 meanA = fpMeans[ 2 * int( cell ) ];
+    vec3 meanB = fpMeans[ 2 * int( cell ) + 1 ];
+    vFpSunA = pow( max( sun, 0.0 ), vec3( 1.5 ) );
+    vFpSunB = pow( max( - sun, 0.0 ), vec3( 1.5 ) );
+    float mean = dot( meanA, vFpSunA ) + dot( meanB, vFpSunB );
+    vFpSunA /= mean;
+    vFpSunB /= mean;
+    vFpSkyA = 0.2 + 0.8 * pow( max( sky, 0.0 ), vec3( 1.5 ) );
+    vFpSkyB = 0.2 + 0.8 * pow( max( - sky, 0.0 ), vec3( 1.5 ) );
+    mean = dot( meanA, vFpSkyA ) + dot( meanB, vFpSkyB );
+    vFpSkyA /= mean;
+    vFpSkyB /= mean;
     vFpDepth = vec2( projectionMatrix[ 2 ][ 2 ], projectionMatrix[ 3 ][ 2 ] );
     mvPosition.xy += off;
     gl_Position = projectionMatrix * mvPosition;
@@ -170,10 +208,11 @@ flat varying vec3 vFpSkyA;
 flat varying vec3 vFpSkyB;
 flat varying vec2 vFpDepth;
 varying vec3 vFpLight;
+varying float vFpDry;
 `;
 
 const color = (info: PiecesInfo, L: PiecesLook) => /* glsl */ `
-vec2 fpUv = vFpCell.xy + vec2( 0.5, -0.5 ) * vFpIn / vec2( ${f(info.columns)}, ${f(info.rows)} );
+vec2 fpUv = vFpCell.xy + vec2( 0.5, -0.5 ) * vFpIn / vec2( ${f(info.cells[0])}, ${f(info.cells[1])} );
 vec4 fpA = textureLod( fpSheetA, fpUv, vFpCell.z );
 // Small in the picture its torn rim is averaged away: give it back, or far pieces are smaller than near ones.
 float fpCover = smoothstep( ${f(L.rim[0])}, ${f(L.rim[1])}, fpA.a * ( 1.0 + 0.15 * vFpCell.z ) );
@@ -192,10 +231,10 @@ const light = (L: PiecesLook) => /* glsl */ `
 #ifdef USE_ENVMAP
   fpWhite += diffuseColor.rgb * RECIPROCAL_PI * dot( getIBLIrradiance( normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ) ), fpWeigh );
 #endif
-  float fpSun = mix( 1.0, 1.25 * ( dot( fpA.rgb, vFpSunA ) + dot( fpB.rgb, vFpSunB ) ), ${f(L.own)} ) * vFpLight.x;
-  float fpSky = mix( 1.0, 1.25 * ( dot( fpA.rgb, vFpSkyA ) + dot( fpB.rgb, vFpSkyB ) ), ${f(L.own)} ) * vFpLight.y;
-  float fpBright = clamp( 0.62 * fpSun + 0.38 * fpSky, 0.0, 1.15 );
-  outgoingLight = fpWhite * mix( ${v3(L.shade)}, ${v3(L.lit)}, fpBright );
+  float fpPile = 0.62 * vFpLight.x + 0.38 * vFpLight.y;
+  float fpOwn = ( 0.62 * vFpLight.x * ( dot( fpA.rgb, vFpSunA ) + dot( fpB.rgb, vFpSunB ) ) + 0.38 * vFpLight.y * ( dot( fpA.rgb, vFpSkyA ) + dot( fpB.rgb, vFpSkyB ) ) ) / max( fpPile, 1e-3 );
+  float fpBright = clamp( fpPile, 0.0, 1.1 );
+  outgoingLight = fpWhite * mix( ${v3(L.shade)}, ${v3(L.lit)}, fpBright ) * mix( ${v3(L.water.tint)}, vec3( 1.0 ), vFpDry ) * mix( 1.0, fpOwn, ${f(L.own)} );
 }
 #include <opaque_fragment>`;
 

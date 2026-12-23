@@ -46,7 +46,7 @@ interface FoamShot {
   also?: ('plain' | 'no-tone' | 'no-spray' | 'no-bits' | 'no-grain' | 'weak' | 'strong' | 'weak-spray' | 'strong-spray')[];
   quality?: number;
   /** The still cloud of single pieces (`foamStillCloud`): each camera's moment again as `flat` (no head, no pieces) and by each name with these numbers of `STILL_CLOUD` and `PIECES_LOOK` (the pieces alone, the raised front off, the water under them white). */
-  cloud?: Record<string, { lay?: Partial<StillLook>; look?: Partial<PiecesLook> }>;
+  cloud?: Record<string, { lay?: Partial<StillLook>; look?: Partial<PiecesLook>; sheet?: string }>;
 }
 
 type Any = any;
@@ -223,7 +223,7 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
   }
 }
 
-let pieces: Promise<PiecesAsset> | undefined;
+const sheets = new Map<string, Promise<PiecesAsset>>();
 /** One camera's still cloud, for each count, and today's foam of the same moment first. */
 async function drawCloud(hooks: RecordingHooks, head: Any, camera: PerspectiveCamera, clouds: NonNullable<FoamShot['cloud']>, draw: (what: string, set?: () => void) => Promise<void>, log: (line: unknown) => Promise<void>): Promise<void> {
   const mode = hooks.mode as Any;
@@ -232,10 +232,11 @@ async function drawCloud(hooks: RecordingHooks, head: Any, camera: PerspectiveCa
   const [{ FoamPieces, PIECES_LOOK }, { loadPieces }, { layStillCloud, STILL_CLOUD }] = await Promise.all([import('../scene/foamLive/FoamPieces'), import('../scene/foamLive/piecesAsset'), import('./foamStillCloud')]);
   head.shown = false;
   await draw('flat');
-  const asset = await (pieces ??= loadPieces());
   const tone = water.foamTone;
   const spray = mode.spray.mesh as Any;
-  for (const [name, { lay, look }] of Object.entries(clouds)) {
+  for (const [name, { lay, look, sheet = 'assets/foam-engine' }] of Object.entries(clouds)) {
+    if (!sheets.has(sheet)) sheets.set(sheet, loadPieces(sheet));
+    const asset = await sheets.get(sheet)!;
     const cloud = layStillCloud(mode.host.snapshot, mode.config?.dx ?? 1, camera.position, (x, z) => sampleCubicHeight(water.surfaceData, water.grid, x, z), { ...STILL_CLOUD, ...lay });
     const drawn = new FoamPieces(asset, water.materialUniforms, cloud.pile, look && { ...PIECES_LOOK, ...look });
     drawn.show(cloud.place, cloud.move);

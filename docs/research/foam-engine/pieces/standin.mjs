@@ -133,5 +133,15 @@ for (const [name, tex] of [['pieces-a', a], ['pieces-b', b]]) {
   head.writeUInt32BE(W, 0); head.writeUInt32BE(H, 4); head.set([8, 6, 0, 0, 0], 8);
   writeFileSync(`${out}/${name}.png`, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', deflateSync(rows, { level: 9 })), chunk('IEND', Buffer.alloc(0))]));
 }
-writeFileSync(`${out}/pieces.json`, `${JSON.stringify({ name: 'pieces', source: 'docs/research/foam-engine/pieces/standin.mjs', columns: COLS, rows: ROWS, cell: CELL, clumps: 4, strands: 2, ages: 3, crumbs: 2, drops: 2, mist: 2 }, null, 2)}\n`);
+const KINDS = [...Array(3).fill(['clump', 'clump', 'clump', 'clump', 'strand', 'strand']).flat(), 'crumb', 'crumb', 'drop', 'drop', 'mist', 'mist'];
+const pieces = KINDS.map((kind, cell) => {
+  const sum = [0, 0, 0, 0, 0, 0]; let n = 0;
+  for (let j = 0; j < CELL; j += 1) for (let i = 0; i < CELL; i += 1) {
+    const o = 4 * ((Math.floor(cell / COLS) * CELL + j) * COLS * CELL + (cell % COLS) * CELL + i);
+    if (a[o + 3] < 0.5) continue;
+    n += 1; for (let c = 0; c < 6; c += 1) sum[c] += (c < 3 ? a : b)[o + (c % 3)];
+  }
+  return { cell, kind, age: cell < 18 ? Math.floor(cell / COLS) : 0, cover: cover[cell] ?? 0, light: sum.map((v) => +(v / Math.max(1, n)).toFixed(3)) };
+});
+writeFileSync(`${out}/pieces.json`, `${JSON.stringify({ source: 'docs/research/foam-engine/pieces/standin.mjs', cells: [COLS, ROWS], pixels: CELL, pieces }, null, 1)}\n`);
 console.log('share of its square each covers', cover.join(' '));

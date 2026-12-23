@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { NoColorSpace, Texture } from 'three';
 import { describe, expect, it } from 'vitest';
-import { PIECE_KIND, pieceCell, readPieces, type PiecesInfo } from './piecesAsset';
+import { PIECE_KIND, kindCells, pieceCell, readPieces, type PiecesInfo } from './piecesAsset';
 
 const file = (name: string) => `public/assets/foam-engine/${name}`;
 const info = JSON.parse(readFileSync(file('pieces.json'), 'utf8')) as PiecesInfo;
@@ -31,8 +31,8 @@ const picture = (width: number, height: number) => Object.assign(new Texture(), 
 
 describe('the sheet of single pieces', () => {
   it('is read as numbers, not as colours, and the right way up', () => {
-    const wide = info.columns * info.cell;
-    const high = info.rows * info.cell;
+    const wide = info.cells[0] * info.pixels;
+    const high = info.cells[1] * info.pixels;
     const asset = readPieces(info, picture(wide, high), picture(wide, high));
     for (const sheet of [asset.a, asset.b]) {
       expect(sheet.colorSpace).toBe(NoColorSpace);
@@ -44,28 +44,35 @@ describe('the sheet of single pieces', () => {
   });
 
   it('is refused when pictures and numbers do not fit', () => {
-    const wide = info.columns * info.cell;
-    const high = info.rows * info.cell;
+    const wide = info.cells[0] * info.pixels;
+    const high = info.cells[1] * info.pixels;
     expect(() => readPieces(info, picture(wide, high), picture(wide, high / 2))).toThrow();
-    expect(() => readPieces({ ...info, clumps: info.clumps + 1 }, picture(wide, high), picture(wide, high))).toThrow();
-    expect(() => readPieces({ ...info, ages: info.rows }, picture(wide, high), picture(wide, high))).toThrow();
+    const swap = (change: (piece: PiecesInfo['pieces'][number]) => object) => ({ ...info, pieces: info.pieces.map((piece) => ({ ...piece, ...change(piece) })) });
+    const read = (said: PiecesInfo) => () => readPieces(said, picture(wide, high), picture(wide, high));
+    expect(read(swap(() => ({})))).not.toThrow();
+    expect(read({ ...info, pieces: info.pieces.slice(1) })).toThrow();
+    // Two forms that changed places with another kind's: the program would draw a drop for a clump.
+    expect(read(swap(({ cell }) => ({ cell: cell === 1 ? 20 : cell === 20 ? 1 : cell })))).toThrow();
+    expect(read(swap(({ cell }) => (cell === 3 ? { light: [0, 0, 0, 0, 0, 0] } : {})))).toThrow();
   });
 
   it('gives every kind its own cells, at every age, and never one of another', () => {
     const seen = new Map<number, string>();
-    for (const [name, kind] of Object.entries(PIECE_KIND)) for (let age = 0; age < info.ages; age += 1) for (let n = 0; n < 200; n += 1) {
+    for (const [name, kind] of Object.entries(PIECE_KIND)) for (let age = 0; age < 3; age += 1) for (let n = 0; n < 200; n += 1) {
       const cell = pieceCell(info, kind, (n + 0.5) / 200, age);
       expect(cell).toBeGreaterThanOrEqual(0);
-      expect(cell).toBeLessThan(info.columns * info.rows);
+      expect(cell).toBeLessThan(info.cells[0] * info.cells[1]);
       expect(seen.get(cell) ?? name).toBe(name);
       seen.set(cell, name);
     }
-    expect(seen.size).toBe(info.columns * info.rows);
+    expect(seen.size).toBe(info.cells[0] * info.cells[1]);
   });
 
   it('has clumps that are closed in the middle and torn at the rim, and that open with age', () => {
     const a = png('pieces-a.png');
-    const { cell, columns } = info;
+    const cell = info.pixels;
+    const [columns] = info.cells;
+    const { count, ages } = kindCells(info, PIECE_KIND.clump);
     const share = (n: number, from: number, to: number) => {
       let full = 0;
       let all = 0;
@@ -77,14 +84,14 @@ describe('the sheet of single pieces', () => {
       }
       return full / all;
     };
-    for (let form = 0; form < info.clumps; form += 1) {
-      const n = pieceCell(info, PIECE_KIND.clump, (form + 0.5) / info.clumps, 0);
+    for (let form = 0; form < count; form += 1) {
+      const n = pieceCell(info, PIECE_KIND.clump, (form + 0.5) / count, 0);
       expect(share(n, 0, 0.25)).toBeGreaterThan(0.9);
       expect(share(n, 0.95, 1.5)).toBeLessThan(0.05);
       // Enough of its square that some hundred a square metre close, and not so much that it is a disc.
       expect(share(n, 0, 1.5)).toBeGreaterThan(0.3);
       expect(share(n, 0, 1.5)).toBeLessThan(0.65);
-      const old = pieceCell(info, PIECE_KIND.clump, (form + 0.5) / info.clumps, info.ages - 1);
+      const old = pieceCell(info, PIECE_KIND.clump, (form + 0.5) / count, ages - 1);
       expect(share(old, 0, 1.5)).toBeLessThan(0.9 * share(n, 0, 1.5));
     }
   });
