@@ -8,7 +8,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const [rawPath, linePath, bodyPath, out, ...rest] = process.argv.slice(2);
 if (!out) throw new Error('node pack.mjs <raw particles> <raw.bin> <body> <out>');
-const opt = { bins: 12, slots: 160, deep: 0.45, air: 0.45, rear: 0.22, seed: 7, source: 'docs/research/foam-engine/slice: tank.c, standin.mjs, pack.mjs' };
+// `power`: what the roller loses, W a metre, where it is not the plain bore of this height, depth and pace.
+const opt = { power: 0, bins: 12, slots: 160, deep: 0.45, air: 0.45, rear: 0.22, seed: 7, source: 'docs/research/foam-engine/slice: tank.c, standin.mjs, pack.mjs' };
 for (const a of rest) { const [k, v] = a.split('='); if (!(k in opt)) throw new Error(`what is ${k}?`); opt[k] = k === 'source' ? v : Number(v); }
 const body = JSON.parse(readFileSync(`${bodyPath}.json`, 'utf8'));
 const { wide, reach, rise, frames, rate, pace } = body;
@@ -29,16 +30,36 @@ function inShares(z, y) {
 const half = (h) => { const e = (h >> 10) & 31, m = h & 1023; return (h >> 15 ? -1 : 1) * (e ? (1 + m / 1024) * 2 ** (e - 15) : m * 2 ** -24); };
 const bodyBin = readFileSync(`${bodyPath}.bin`);
 const texels = new Uint16Array(bodyBin.buffer, bodyBin.byteOffset, frames * nu * nv * 4);
+/** Where the body's own point `v` of column `u` stood in the simulation, taken to its shares. */
+function ownPoint(t, u, v) {
+  const q = (f) => 2 * ((((f + frames) % frames) * nu + u) * nv + v);
+  const even = (k) => 0.7 * drawn[q(t) + k] + 0.15 * (drawn[q(t + 1) + k] + drawn[q(t - 1) + k]);
+  return inShares(even(0), even(1));
+}
+// settle.mjs evens the toe: it moves the front of a column, the back stays. How far each went is read off the body's file.
+const toe = new Float32Array(frames * nu).fill(-9), moved = new Float32Array(frames * nu).fill(-9);
+for (let t = 0; t < frames; t += 1) for (let u = 0; u < nu; u += 1) {
+  const k = t * nu + u;
+  for (let v = 0; v < nv; v += 1) {
+    toe[k] = Math.max(toe[k], ownPoint(t, u, v)[0]);
+    moved[k] = Math.max(moved[k], half(texels[4 * ((t * nv + v) * nu + u) + 1]));
+  }
+  moved[k] -= toe[k];
+}
+const settled = (t, u, ahead) => { const k = t * nu + u; return moved[k] * smooth(0.3, Math.min(0.9, toe[k]), ahead); };
+/** The same for a place x m across the slab, between its two columns. */
+const settledAt = (t, x, ahead) => {
+  const g = ((((x / wide) * nu - 0.5) % nu) + nu) % nu, u = Math.floor(g);
+  return (1 - (g - u)) * settled(t, u, ahead) + (g - u) * settled(t, (u + 1) % nu, ahead);
+};
 {
   let worst = 0;
   for (let t = 0; t < frames; t += 1) for (let u = 0; u < nu; u += 1) for (let v = 0; v < nv; v += 1) {
-    const q = (f) => 2 * ((((f + frames) % frames) * nu + u) * nv + v);
-    const even = (k) => 0.7 * drawn[q(t) + k] + 0.15 * (drawn[q(t + 1) + k] + drawn[q(t - 1) + k]);
-    const [ahead, up] = inShares(even(0), even(1));
+    const [ahead, up] = ownPoint(t, u, v);
     const o = 4 * ((t * nv + v) * nu + u);
-    worst = Math.max(worst, reach * Math.abs(half(texels[o + 1]) - ahead), rise * Math.abs(half(texels[o + 2]) - up));
+    worst = Math.max(worst, reach * Math.abs(half(texels[o + 1]) - ahead - settled(t, u, ahead)), rise * Math.abs(half(texels[o + 2]) - up));
   }
-  console.log(`the body's own points through these steps: at most ${(100 * worst).toFixed(2)} cm from the body's file`);
+  console.log(`the body's own points through these steps: at most ${(100 * worst).toFixed(2)} cm from the body's file; its toe was moved by up to ${(100 * reach * moved.reduce((m, v) => Math.max(m, Math.abs(v)), 0)).toFixed(0)} cm`);
   if (worst > 0.01) throw new Error('the body has been through a step the particles have not: bring that step in here first');
 }
 
@@ -73,7 +94,8 @@ for (let f = 0; f < keep + over; f += 1) {
     path.last = f;
     path.x += x - path.x - wide * Math.round((x - path.x) / wide); // on past the slab's end
     if (f >= over) kg[kind] += massOf(kind, radius, given);
-    path.p.push([path.x, ...inShares(z - when[f], y), radius]);
+    const [ahead, up] = inShares(z - when[f], y);
+    path.p.push([path.x, ahead + settledAt((f - over + keep) % keep, path.x, ahead), up, radius]);
   }
 }
 /** The part of a path the loop shows: in the overlap one run's paths end where the other's begin. */
@@ -162,7 +184,7 @@ const deep = opt.deep, behind = deep + rise;
 // What a bore of this height and depth loses, W a metre of crest: rho g q (h2 - h1)^3 / (4 h1 h2).
 const power = (1000 * 9.81 * pace * deep * rise ** 3) / (4 * deep * behind);
 const round = (list, by) => list.map((v) => +(v / by / wide).toFixed(2));
-const info = { name: out.split('/').pop(), source: opt.source, frames, rate, wide, bins, slots, reach, rise, pace, runPerFrame: body.runPerFrame, power: Math.round(power), air: round(kg, keep), leave: round(left, keep / rate) };
+const info = { name: out.split('/').pop(), source: opt.source, frames, rate, wide, bins, slots, reach, rise, pace, runPerFrame: body.runPerFrame, power: Math.round(opt.power || power), air: round(kg, keep), leave: round(left, keep / rate) };
 writeFileSync(`${out}.json`, `${JSON.stringify(info, null, 2)}\n`);
 const ahead = drawnPaths.flatMap(({ kind, p }) => p.map((v) => [kind, (v[1] - 1) * reach]));
 const part = (list, test) => (100 * list.filter(test).length / Math.max(1, list.length)).toFixed(1);

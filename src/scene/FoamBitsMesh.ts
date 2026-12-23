@@ -19,6 +19,8 @@ import { pocketLook, pocketPars, pocketProgramKey } from './water/pocketGlsl';
 export const FOAM_BITS_LOOK = {
   /** They thin out from the first distance, m, and are gone at the second (P). */
   far: [28, 58] as const,
+  /** From the first distance to the second, m, they grow to this many times their size: fewer then stand for more, as the head's own bits do (P). */
+  grow: [9, 40, 2.4] as const,
   /** The most strips and the most draws of `BATCH` slots at once. */
   strips: 640,
   batches: 9000,
@@ -139,16 +141,18 @@ const project = /* glsl */ `
 #include <project_vertex>
 {
   float away = - mvPosition.z;
+  float radius = fbRadius * mix( 1.0, ${f(B.grow[2])}, smoothstep( ${f(B.grow[0])}, ${f(B.grow[1])}, away ) );
   float least = away / ( projectionMatrix[ 1 ][ 1 ] * fbScreen.w );
   float lone = fract( 0.6180339 * float( fbRow ) );
   bool drop = fbKind < 0.5;
   vec2 way = ( viewMatrix * vec4( fbGo, 0.0 ) ).xy;
   float drawn = drop ? 0.5 * ${f(+B.blink.toFixed(5))} * length( way ) : 0.0;
   float turn = 6.2831853 * ( lone + ( floor( 3.0 * fract( 7.0 * lone ) ) - 1.0 ) * fbFrame / fbSlab.w );
-  vec2 along = drop && drawn > 0.5 * fbRadius ? normalize( way ) : vec2( cos( turn ), sin( turn ) );
-  float wide = max( fbRadius, least );
-  float full = min( 1.0, fbRadius / least );
-  float cell = floor( fract( 13.0 * lone ) * ( drop ? 2.0 : fbKind < 1.5 ? 8.0 : 4.0 ) ) + ( drop ? ( drawn > fbRadius ? 10.0 : 8.0 ) : fbKind < 1.5 ? 0.0 : 12.0 );
+  vec2 along = drop ? way / max( 1e-4, length( way ) ) : vec2( cos( turn ), sin( turn ) );
+  float wide = max( radius, least );
+  float full = min( 1.0, radius / least );
+  // Its sprite is its slot's own from its first moment to its last.
+  float cell = floor( fract( 13.0 * lone ) * ( drop || fbKind > 1.5 ? 4.0 : 8.0 ) ) + ( drop ? 8.0 : fbKind < 1.5 ? 0.0 : 12.0 );
   float near = drop ? smoothstep( 0.8, 2.5, away ) : fbKind < 1.5 ? smoothstep( 0.5, 1.8, away ) : smoothstep( 0.8, 3.0, away );
   vFbBit = vec4( along, cell, fbFull * full * full * near * ( drop ? ${f(B.cover[0])} : fbKind < 1.5 ? ${f(B.cover[1])} : ${f(B.cover[2])} ) );
   vFbForm = vec4( wide + drawn, wide, fbKind, 0.0 );
@@ -156,7 +160,7 @@ const project = /* glsl */ `
   vFbForm.w = clamp( log2( 128.0 * vFbForm.x / ( vFbForm.y * size ) ) - 0.5, 0.0, 5.0 );
   vFbOver = vec3( fbPosition.y - waterCubic( fbPosition.xz ).x, 1.0, 0.94 + 0.12 * fract( 29.0 * lone ) );
   vec4 stands = mvPosition;
-  stands.xyz *= 1.0 - min( 0.5, ( ${f(B.before[0])} * fbRadius + ${f(B.before[1])} ) / max( 0.2, away ) );
+  stands.xyz *= 1.0 - min( 0.5, ( ${f(B.before[0])} * radius + ${f(B.before[1])} ) / max( 0.2, away ) );
   gl_Position = vFbBit.w > 0.004 && away > 0.2 ? projectionMatrix * stands : vec4( 2.0, 2.0, 2.0, 1.0 );
   gl_PointSize = size;
 }`;
