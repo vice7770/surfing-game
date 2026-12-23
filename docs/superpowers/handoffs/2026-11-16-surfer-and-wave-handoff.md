@@ -967,7 +967,7 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      of the difference has a cause:** with the code of 1b05df076 taken out (13 December, the water's see-through edge at the beach) the same picture takes 13.2 ms. Opaque water that keeps that code is slower, not faster, so both have to go where they are not needed. A design exists that should change no pixel: the deep part of the sea, 38 cm and more, is drawn first and opaque by its own rows of triangles, only the strip at the beach stays
      see-through. The other half is still open.
    - **The owner's question** (21:54 UTC): "any of the work is being stopped to continue due to pc resources being occupied? Would making pc completely available for you to work improve the speed?" Answered with a reading taken then: their own programs use about 1 % of the processor and 59 % of the memory is free, so closing them gains almost nothing; the rides were asleep for the timing window, by our choice, and otherwise wait for
-     each other (at most eight game jobs at once). Asked: may the agents have the whole computer tonight.
+     each other (at most eight game jobs at once). Asked: may the agents have the whole computer tonight. **"Yes, use it all"** (about 21:57 UTC): for this night up to twelve game jobs at once (four pages, eight rides) in place of eight; back to eight when they use the computer again.
 
 ## Surfer track — where it actually is
 

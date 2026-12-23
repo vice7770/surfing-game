@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-23T22:56:23+01:00',
+  updated: '2026-12-23T22:57:35+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -64,10 +64,9 @@ window.LINEUP = {
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws the pieces, and makes them cheaper', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
-    { id: 'picture-speed', area: 'Waves', state: 'you', agents: 1, title: 'Room for 60 pictures a second on your screen',
+    { id: 'picture-speed', area: 'Waves', state: 'now', agents: 1, title: 'Room for 60 pictures a second on your screen',
       what: 'Your game has to draw 60 pictures a second in full sharpness, with the sea at full speed. On 10 December it did. Now it lowers its own sharpness to keep up, even without the new foam.',
       now: 'Measured on a quiet computer: today’s game needs 13 ms for a picture, the game of 10 December needed 9. Both still show 60 pictures a second. About half of the extra time comes from the see-through edge of the water at the beach, added on 13 December. The other half is still being looked for.',
-      need: 'Can the agents have the whole computer tonight? Say “Yes, use it all” or “Keep room for me”. With a yes a few more test rides run at once.',
       next: 'The cause, then the savings that change nothing in the picture. What they free makes room for the new foam, the darker water and the splash.',
       crew: [
         { does: 'Looks for what made the picture heavier', model: 'Opus 5.6', effort: 'high' },
