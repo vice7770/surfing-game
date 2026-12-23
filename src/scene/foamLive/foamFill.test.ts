@@ -105,7 +105,8 @@ describe('the made-up wave', () => {
     wave.at(2);
     front.update(2);
     const data = front.uniforms.foamFront.value.image as { data: Float32Array; width: number; height: number };
-    expect([data.width, data.height]).toEqual([4, 6]);
+    // Room for a second front on each row, which only the sheet's `twice` uses.
+    expect([data.width, data.height]).toEqual([4, 12]);
     expect(data.data[1]).toBeCloseTo(2 * wave.pace, 4);
     expect(data.data[8]).toBeCloseTo(front.asked.mass, 6);
   });

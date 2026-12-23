@@ -119,11 +119,12 @@ export class FoamLive {
   }
 
   /** What is there now, read back from the card (slow; for the film and the tests). */
-  count(renderer: WebGLRenderer): Record<string, number> {
+  count(renderer: WebGLRenderer, along?: [number, number, number]): Record<string, number | string> {
     const place = new Float32Array(FOAM_LIVE_WIDTH * FOAM_LIVE_HEIGHT * 4);
     const move = new Float32Array(place.length);
     renderer.readRenderTargetPixels(this.motion.state.present, 0, 0, FOAM_LIVE_WIDTH, FOAM_LIVE_HEIGHT, place, undefined, 0);
     renderer.readRenderTargetPixels(this.motion.state.present, 0, 0, FOAM_LIVE_WIDTH, FOAM_LIVE_HEIGHT, move, undefined, 1);
+    const here: number[] = [];
     let alive = 0, flying = 0, foam = 0, low = 0, near = 0, inside = 0;
     const { body } = this.motion;
     for (let n = 0; n < place.length; n += 4) {
@@ -132,6 +133,7 @@ export class FoamLive {
       if (n < 4 * FOAM_THROWN_PLACES) flying += 1;
       const radius = (move[n + 3] % 1) * FOAM_RADIUS_UNIT;
       foam += (4.18879 / FOAM_PACKED) * radius ** 3;
+      if (along && place[n] >= along[0] && place[n] < along[1] && Math.abs(place[n + 2] - along[2]) < 6) here.push(2 * radius);
       const y = this.surface.height(place[n], place[n + 2]);
       if (Number.isNaN(y) || place[n + 1] < y - 0.6) low += 1;
       // How far its middle is from the surfer's and the board's lines: within the thickness it is in them.
@@ -146,7 +148,8 @@ export class FoamLive {
       }
     }
     const { births } = this;
-    return { time: +this.time.toFixed(3), alive, thrown: flying, foam: +foam.toFixed(1), asked: +births.held().toFixed(1), fronts: births.fronts, pieces: births.pieces, dryOrDeep: low, nearSurfer: near, inSurfer: inside };
+    here.sort((a, b) => a - b);
+    return { time: +this.time.toFixed(3), alive, thrown: flying, foam: +foam.toFixed(1), asked: +births.held().toFixed(1), fronts: births.fronts, pieces: births.pieces, dryOrDeep: low, nearSurfer: near, inSurfer: inside, ...(along ? { here: here.length, hereFoam: +(here.reduce((sum, size) => sum + (4.18879 / 8 / FOAM_PACKED) * size ** 3, 0) / (along[1] - along[0])).toFixed(3), hereSizes: [0.1, 0.5, 0.9].map((q) => (100 * (here[Math.floor(q * (here.length - 1))] ?? 0)).toFixed(0)).join('/') } : {}) };
   }
 
   dispose(): void {

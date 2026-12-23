@@ -291,12 +291,14 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
         const { front, fronts } = mode.liveFoam.births;
         // The fronts where the camera looks: along the beach, out to sea, height, foam, pace, seconds since they landed.
         const x0 = cameras[0].camera.position.x;
+        // What the laws ask for there, m2, on the average of the fronts from 3 to 9 m beside the camera.
+        const asks = (x: number) => { let sum = 0; for (let n = 0; n < fronts; n += 1) if (front[16 * n] >= x + 3 && front[16 * n] < x + 9 && front[16 * n + 13] >= 0) sum += front[16 * n + 8] * front[16 * n + 4]; return +(sum / 6).toFixed(3); };
         const near = Array.from({ length: fronts }, (_, n) => front.subarray(16 * n, 16 * n + 16)).filter((r: Float32Array) => Math.abs(r[0] - x0 - 6) < 0.6 && r[8] > 0.02)
           .map((r: Float32Array) => [r[0], r[1], r[6], r[8], r[5], r[13]].map((v) => +v.toFixed(2)));
         // And along the whole line: how the foam a metre is spread over the fronts that have landed, and the ten with the most (x, z, height, foam, seconds since).
         const landed = Array.from({ length: fronts }, (_, n) => front.subarray(16 * n, 16 * n + 16)).filter((r: Float32Array) => r[13] >= 0 && r[8] > 0.005).sort((a: Float32Array, b: Float32Array) => a[8] - b[8]);
         const show = (r: Float32Array) => [r[0], r[1], r[6], r[8], r[13]].map((v) => +v.toFixed(2));
-        await log({ step: at, live: mode.liveFoam.count((hooks as Any).renderer), near, foams: [landed.length, ...[0.1, 0.25, 0.5, 0.75, 0.9, 1].map((q) => +(landed[Math.floor(q * (landed.length - 1))]?.[8] ?? 0).toFixed(3))], most: landed.slice(-10).map(show) });
+        await log({ step: at, live: mode.liveFoam.count((hooks as Any).renderer, near[0] ? [x0 + 3, x0 + 9, near[0][1] + 1.5] : undefined), asks: asks(x0), near, foams: [landed.length, ...[0.1, 0.25, 0.5, 0.75, 0.9, 1].map((q) => +(landed[Math.floor(q * (landed.length - 1))]?.[8] ?? 0).toFixed(3))], most: landed.slice(-10).map(show) });
       }
       await log({ step: at, water: hashOf(solver.h, solver.qx, solver.qz), pieces, bits: head?.coat.map(({ mesh, set }: Any) => mesh.geometry.instanceCount * set.bits), baked, solver: solver.time, sea: sim.seaTime, width, height, cams: where });
       await breathe();
