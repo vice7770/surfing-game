@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
 import { lookSwitchState } from '../water/lookSwitches';
 import { SPOT_OPTICS } from '../waterOptics';
-import { withFoamLace } from './foamLace';
+import { FOAM_CELL } from '../foamPattern';
+import { FOAM_LACE, laceSizes, withFoamLace } from './foamLace';
 
 const source: SurfaceSource = {
   grid: { xMin: -6, zMin: -10, spacing: 1, nx: 13, nz: 15 },
@@ -45,6 +46,28 @@ describe('the live foam\'s lace on the water', () => {
     expect(laced.text.match(/\bwaterFoamColor\b/g)).toHaveLength(2);
     water.setFoamLace(false);
     expect(program(water)).toEqual(before);
+  });
+
+  it('is never a weave of dashes: where a pixel is long the net is larger, and then only its share is left', () => {
+    const cell = FOAM_CELL * FOAM_LACE.cell[0];
+    for (let metres = 0.001; metres < 100; metres *= 1.03) {
+      const { small, large, left } = laceSizes(metres);
+      // The largest it is mixed from has at least three pixels to a cell, or nearly nothing of it is drawn.
+      if (left > 0.05) expect((large * cell) / metres, `${metres} m`).toBeGreaterThan(large < 2 ** FOAM_LACE.grows[1] ? 3 : 0.9);
+      expect(large / small).toBeLessThanOrEqual(2);
+    }
+    // Under the surfer's feet it is itself, and at the horizon there is none.
+    expect(laceSizes(0.02)).toEqual({ small: 1, large: 1, left: 1 });
+    expect(laceSizes(20).left).toBe(0);
+  });
+
+  it('reads the net\'s picture four times at most, and twice where it is itself', () => {
+    const water = sea();
+    water.setFoamLace(true);
+    const { text } = program(water);
+    const body = text.slice(text.indexOf('vec3 foamLaceCover('), text.indexOf('void main() {', text.indexOf('vec3 foamLaceCover(')));
+    expect(body.match(/texture\(/g)).toHaveLength(4);
+    expect(body.slice(0, body.indexOf('if ( next > 0.0 )')).match(/texture\(/g)).toHaveLength(2);
   });
 
   it('is for the Canyon alone', () => {
