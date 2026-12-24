@@ -100,3 +100,8 @@ Ridden with the switch left out, sea 1 of each size, one surfer a wave (`r2-alon
 - The differences are one to three waves, so this is a rule kept, and no finding about where to start.
 - The places are x 60, 54 and 66, all three that far out.
 - Few waves carry a surfer at all: 3 of 13 on Big sea 1, 4 of 10 on Medium. So three seas from three places may give 10 to 15 waves of a size, if the places don't have the same ones.
+
+## Added on 24 December 2026, 17:39 UTC, after the count of Big sea 1
+
+- **Two computers.** Big sea 1 was ridden on the first one, the other five runs are handed to the owner's second one (Apple M1), the same bundle. They are counted together only if the control ride there is the same to the bit, and if start 1's surfers there end as the stored rides do (check 2, sea by sea).
+- **The first check** compares rides that one of the two runs watched for less time (the tries of start 2: 3 s) as long as both were watched.

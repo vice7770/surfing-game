@@ -8,8 +8,16 @@ if (kind === 'runs') {
   const a = put(A), b = put(B), wall = ['share', 'height', 'whiteTo', 'toCrest', 'toFoot', 'pace', 'high'].map((k) => A[0].cols.indexOf(k)); let rides = 0, rows = 0, off = 0;
   // A run with the switch left out has no wall to measure from: those seven numbers are left out of the comparison, for they say nothing of the ride.
   const bare = (o) => (o.p ? o.p.map((v, i) => (wall.includes(i) ? 0 : v)) : { ...o, start: 0, side: 0 });
-  for (const [k, v] of a) { const w = b.get(k); if (!w) continue; if (k.startsWith('end')) rides += 1; const n = Math.min(v.length, w.length); for (let i = 0; i < n; i += 1) { rows += 1; if (JSON.stringify(bare(v[i])) !== JSON.stringify(bare(w[i]))) { off += 1; if (off < 4) console.log('differs', k, i, JSON.stringify(bare(v[i])).slice(0, 300), JSON.stringify(bare(w[i])).slice(0, 300)); } } if (v.length !== w.length) { off += 1; console.log('another number of rows', k, v.length, w.length); } }
-  console.log(`${rides} rides in both, ${rows} rows compared, ${off} differ`);
+  // Where one of the two runs stopped watching sooner, the rides are compared as long as both were watched, and their ends are not.
+  let shorter = 0;
+  for (const [k, v] of a) {
+    const w = b.get(k); if (!w) continue; if (k.startsWith('end')) rides += 1;
+    if (k.startsWith('end') && v[0].up !== w[0].up && ((v[0].fell === null && v[0].up < w[0].up) || (w[0].fell === null && w[0].up < v[0].up))) { shorter += 1; continue; }
+    const n = Math.min(v.length, w.length);
+    for (let i = 0; i < n; i += 1) { rows += 1; if (JSON.stringify(bare(v[i])) !== JSON.stringify(bare(w[i]))) { off += 1; if (off < 4) console.log('differs', k, i, JSON.stringify(bare(v[i])).slice(0, 300), JSON.stringify(bare(w[i])).slice(0, 300)); } }
+    if (v.length !== w.length && k.startsWith('p')) { const e = (m) => m.get(k.replace(/^p/, 'end'))?.[0], x = e(a), y = e(b), less = v.length < w.length ? x : y; if (!less || less.fell !== null) { off += 1; console.log('another number of rows', k, v.length, w.length); } }
+  }
+  console.log(`${rides} rides in both, ${rows} rows compared, ${off} differ; ${shorter} watched for less time in one of them`);
 } else {
   const ends = lines(files.pop()); let n = 0, same = 0;
   for (const file of files) {

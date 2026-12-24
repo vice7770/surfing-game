@@ -1,6 +1,6 @@
 /**
  * The found ride of step 3 (`claude/vertical-turn` 38ff3ddfc, `docs/research/stability/vertical-turn/step3-answers.jsonl`, line 1), every tick of it read as the rides here are (`look.ts`), for what a surfer needs at the foot of the wall.
- * It belongs beside that branch's scripts: copy this file and `look.ts` (its imports one folder up) into `scripts/` there. Env: ADDRESS, LOOK (the answers), LINE, OUT.
+ * It belongs beside that branch's scripts: copy this file and `look.ts` (its imports one folder up) into `scripts/` there, and `src/wave/steepMap.ts` with `SteepFaceTracker.ts` of `claude/canyon-steep`, which `look.ts` names. Env: ADDRESS, LOOK (the answers), LINE, OUT.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { FaceRide, FACE_STEP as STEP } from '../src/dev/faceRide';
