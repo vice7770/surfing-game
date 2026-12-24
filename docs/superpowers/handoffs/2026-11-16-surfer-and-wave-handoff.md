@@ -1118,6 +1118,13 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      7 to 9 cm to spare at 2.2 m, 0 to 3 at 2.0 m, none at 1.85 m: 2 of 10 Big waves, no Medium one. The tube runs at 7.3 to 7.75 m/s along the wave, 10.4 to 10.9 over the ground, faster than our surfer (7 to 9). **Decided by the coordinator:** one Basilisk run on the Canyon's own floor line before
      the owner sees the sheet; then the order of building: the lip and the tube on today's reef, afterwards a second corner from about x = 0 (edge slanted 55 degrees in place of 42) that brings the pace down to 5.1 m/s along the wave and holds a tube for about 5.5 s, each behind its own switch, the
      approved wall unchanged.
+   - **23:36 UTC, 24 December: Medium's climbing floor does not pass on its first three seas and stays off** (`claude/canyon-floor` 0b72dc2dc, `docs/research/canyon-floor-2026-12-24/README.md`; Medium seas 1 to 3, all hands, three starts, today against new, lines written before the first ride). Down
+     by 5 s 165 of 282 (59 %) against 173 of 252 (69 %), of these in white water 49 against 117 (at most 3 more were allowed); early falls 11 of 47 against 1 of 42, but 8 of the 11 are on waves nobody stands up on any more with the new floor. On the 12 waves ridden on both floors, the same 35
+     surfers: early 3 against 1, down by 5 s 23 against 32, speed 3 s after the stand 0.84 m/s lower. Stopped by its own rule; the other 24 rides and three whole-run checks are off the M1's list. Today's sea floor stays.
+   - **23:36 UTC, 24 December: why a steep wall goes out in the middle of the reef** (Big sea 1 with 64 wave parts, wave 35). A second wave, equally high, comes up 8 m behind; the follower takes the highest point within 2.5 m of where its crest is due, and that is the rear wave's slope at the
+     window's rear edge, although the real crest is inside the window. In 3 s it loses 8.9 m on its own wave and the wall is let go. **One rule, allowed by the coordinator:** if the highest point is the window's rear edge and there is a real crest inside, take that crest. In a scratch copy the wall
+     then stands 11.8 s in place of 1.9; Big 2 (both recordings), Big 3 and Medium 2 are the same to the bit, Big 2 at 83 to 90 s and Medium 1 at 34 to 37 s (the approved moments) as well. How often: 1 of 26 walls in eight recordings of the game's sea. Before the push: how often the rule fires and
+     how high the crest it takes stands, two tests, the film's own sea, a film of wave 35 to the coordinator.
 37. **The roundhouse with the turn at the breaking top of the wave** (2026-12-23, about 12:24 UTC, direct in the orchestration's session).
    - **The owner's words:** "I would like you to analyze this video too [clip 51] tell me if the game supports this round ouse top of the wave
      break, that its done in the video."
@@ -1347,6 +1354,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **23:25 UTC, 24 December, order 15: the cause of the cost with L2 is found, one line changes.** 75 near-copies: 6 down today, 62 with the path. The path hands the pose back at about 0.8 s with 1.7 cm still to go; the pose does them in a fifth of a second, lifts the body 2 cm, and it comes down
      onto the legs just as the turn's load arrives (`claude/one-rise` 99184305e, `REGISTRATION.md`). In a scratch copy where the pose goes on at the path's own pace, 0 of 25 go down on Big sea 5, wave 1 (22 as built), the turn within 0.6 degrees of today's. Allowed by the coordinator: this one
      change, then L2 and the pump on all nine seas again on the M1, only the path's side, with lines written before the first ride. The film stays on hold until these counts and the stability report are in.
+   - **23:36 UTC, 24 December, a lead for the early falls on Medium, from the surfer track's own rides** (stick held, three starts, nine seas): 20 of the 37 early falls on the straight map are surfers who missed their own wave and stood up on the next one (more than 15 s after being placed). 20 of
+     29 such surfers fall early, against 17 of 136 on their own wave; on the older map 0 of 11 and 3 of 101. In seas 1 to 6 they stand up about 12 m nearer to the beach (cue at 191 m out, 204 on the own wave) on a front that is not flatter (17 against 16 degrees). Not known why they fall. For the
+     surfer track, after order 15.
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
@@ -2090,6 +2100,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **Named, not cured,** each with its reason in the branch's README: another player's surfer differs by 5.6e-17 m; the row turned in the middle of a getting up lets one wrist turn 112 degrees in a picture (the trial that held the old hand only moved the jump); a hand in a fall 27.1 cm in place of
      24.6; a knee up to 10 degrees straighter in 15 % of one man's pictures, never past 160. The head's lead over the chest is measured by the shoulders' line (heels 0.167 s, today 0.167); by the chest's facing it reads 0.100 in place of 0.150, and nine traced turns of real surfers read 0.01 to 0.34
      s, middle 0.05.
+   - **23:39 UTC, 24 December: a third real fault of the round back is found and cured, only with the clips' movements off.** With both hands out of reach the older movement bends the trunk to the hand that is further away, measured from the shoulders as the last picture left them; the round back
+     left the collarbones a centimetre elsewhere and the other hand won: the trunk up to 32 degrees further to the nose for half a second (612 of 15,380 pictures over 2 degrees on surfer5, 487 on surfer2). Now the next picture finds the collarbones as the straight back would have left them
+     (`straightCollar`): 2.2 degrees at most as the ride has the trunk, 26 and 32 pictures over 2; with the clips on the same to the bit (346 rides). Read by the coordinator and allowed. Then the long counts, both switch states of the tests, the commit.
 
 ## Surfer track — where it actually is
 
