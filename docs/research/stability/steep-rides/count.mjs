@@ -20,11 +20,13 @@ export function readRun(file) {
   crests([...surfers.values()]);
   return { control, I, surfers: [...surfers.values()], walls: L.filter((o) => o.kind === 'W'), done: L.find((o) => o.kind === 'done'), ups };
 }
-/** Which waves of the sea are the same: each start counts its own. Surfers of start 1, and those of the places of start 2, who were put in within 3 s of each other have the same one (`crest`). */
+/** Which start it is: 1 the game's own; 2 the reef's corner, from the first distance (199 m out on Big, 191 on Medium); 3 the same places from the second one (186, 178). */
+export const startOf = (q) => (q.startX === 105 ? 1 : q.startOut === (q.size === 'big' ? 186 : 178) ? 3 : 2);
+/** Which waves of the sea are the same: each place counts its own. Surfers of one start who were put in within 3 s of each other, from whichever of its places, have the same one (`crest`). */
 function crests(all) {
-  for (const list of [all.filter((q) => q.startX === 105), all.filter((q) => q.startX !== 105)]) {
+  for (const list of [1, 2, 3].map((k) => all.filter((q) => startOf(q) === k))) {
     let number = 0, first = -Infinity;
-    for (const q of list.filter((o) => o.placed !== undefined).sort((a, b) => a.placed - b.placed)) { if (q.placed - first > 3) { number += 1; first = q.placed; } q.crest = number; }
+    for (const q of list.filter((o) => o.placed !== undefined).sort((x, y) => x.placed - y.placed)) { if (q.placed - first > 3) { number += 1; first = q.placed; } q.crest = number; }
   }
 }
 /** On the wall, by one row: a share over a half, between its crest and its foot. */
@@ -89,7 +91,9 @@ export function tell(title, surfers, styles) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2), at = args.indexOf('--json'), json = at >= 0 ? args.splice(at, 2)[1] : undefined, runs = args.map(readRun), all = runs.flatMap((r) => r.surfers);
   for (const r of runs) console.log(`${r.control.swell} ${r.control.seed}: starts ${r.control.starts.map((s) => `x ${s.x}, ${-s.z} m out`).join('; ')}; waves ${r.done ? r.done.waves.join('/') : 'NOT DONE'}; ${r.done?.seconds} s`);
-  const kinds = [['Start 1, the game\'s own', (q) => q.startX === 105], ['Start 2, the reef\'s corner', (q) => q.startX !== 105]];
-  for (const [name, is] of kinds) for (const styles of [['r2-along', 'pump-along'], ['r2-along'], ['pump-along'], ['r2-up1.5', 'pump-up1.5']]) tell(name, all.filter(is), styles);
+  const kinds = [['Start 1, the game\'s own', 1], ['Start 2, the reef\'s corner, first distance (199 / 191 m)', 2], ['Start 2, the reef\'s corner, second distance (186 / 178 m)', 3]];
+  console.log('\n| How often the wall met surfers who go along the wave (with the wall in the water) | Rides | Waves | it came to, rides | on waves |\n| --- | --- | --- | --- | --- |');
+  for (const [name, k] of kinds) for (const size of ['big', 'medium']) { const v = all.filter((q) => q.stood && q.side === 'on' && startOf(q) === k && q.size === size && q.style.endsWith('-along')), met = v.filter((q) => q.came), waves = (w) => new Set(w.map((q) => `${q.size} ${q.sea} ${q.crest}`)).size; if (v.length) console.log(`| ${name}, ${size} | ${v.length} | ${waves(v)} | ${met.length} | ${waves(met)} |`); }
+  for (const [name, k] of kinds) for (const styles of [['r2-along', 'pump-along'], ['r2-along'], ['pump-along'], ['r2-up1.5', 'pump-up1.5']]) tell(name, all.filter((q) => startOf(q) === k), styles);
   if (json) writeFileSync(json, all.map(({ rows, live, up, ...q }) => JSON.stringify(q)).join('\n') + '\n');
 }

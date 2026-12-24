@@ -105,3 +105,13 @@ Ridden with the switch left out, sea 1 of each size, one surfer a wave (`r2-alon
 
 - **Two computers.** Big sea 1 was ridden on the first one, the other five runs are handed to the owner's second one (Apple M1), the same bundle. They are counted together only if the control ride there is the same to the bit, and if start 1's surfers there end as the stored rides do (check 2, sea by sea).
 - **The first check** compares rides that one of the two runs watched for less time (the tries of start 2: 3 s) as long as both were watched.
+
+## Added on 24 December 2026, 17:39 UTC, after the count of Big sea 1 and because of it
+
+Known when this was written: Big sea 1 from the first distance (10 rides on 3 waves; the wall came to one of them; the two rides it changed for real ended sooner, 8.2 s after the stand in place of 14.3 and 9.2 in place of 11.2). The coordinator said yes to both additions.
+
+- **A second distance:** 186 m out on Big and 178 m on Medium, as far outside the white's line as the game's own start, at the same three places (x 60, 54, 66). In the tries (sea 1 of both sizes) the white was 7 to 19 m behind the surfer there one second after the stand (5 rides), against 17 to 33 m from the first distance (7 rides), so the wall should come sooner. Ridden on seas 1 to 3 of both sizes, with the same surfers.
+- **Seas 4 to 8 of both sizes,** from the one distance on which the wall met surfers on more waves of seas 1 to 3, both sizes together. "Met": it came to a surfer who goes along the wave, as defined above. Only that decides; who fell doesn't count in the choice. On a draw the second distance. The first table of `count.mjs` tells it.
+- **The order on the list:** the second distance on seas 1 to 3 of both sizes, then what waits already of the first one, then seas 4 to 8. Start 1 isn't ridden again.
+- **The two distances are counted apart,** each by the rule of "Gain or trap" as it stands, six waves that differ and all. The one that is ridden on seas 4 to 8 has more waves; its chance is worked out once, after sea 8, and what seas 1 to 3 alone say is told beside it.
+- **What limits every place of the start:** on Big sea 1 eight of ten rides were down within 5.8 s, with the wall or without it, and the wall came about 7 s after the stand.
