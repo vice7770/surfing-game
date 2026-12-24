@@ -168,7 +168,65 @@ for the one surfer.
 3. **Stroke and speed.**
 4. **Weight and trim** (its own value), then catching, then the full report.
 
-## Step 1, measured
+## Steps 1 and 2 together, measured
+
+The version of commit 16d994e7a: the body, the stroke and the told height. Same four Canyon seas as below (medium and big, seeds 2 and 3), today's body beside the
+new one in the same water, outside the page. The tables further down were ridden with step 1 alone and are kept for how it got here.
+
+**Off is off.** Without the switch the ride is today's game to the bit: this version beside its own starting point (57acf43c9) on still and running water (9,703 rows) and through the
+changes of phase (10,140 rows), every reading the same but one group: the parts' own speeds, which only this version can read. The merge of the owner's build (447e33803)
+is not compared this way yet.
+
+**Straight starts** (stick in the middle, nothing held), 60 starts:
+
+| | today | new |
+|---|---|---|
+| wave caught, pop-up begun | 24 | 27 |
+| fell getting up | 3 | 0 |
+| both stand (20): down before 2 s | 1 | 0 |
+| down before 5 s, of the same 20 | 6 | 5 |
+| only one stands | 1 | 7, of which 4 down before 2 s |
+| down getting up or within 2 s of standing, of all pop-ups | 4 of 24 | 4 of 27 |
+
+- **The four falls of step 1 are gone.** Three of those starts now stay up for 5 s or more (medium 2 wave 5, medium 3 wave 3, big 3 wave 3): with the new stroke the surfer stands 0.3
+  to 0.6 s sooner on them. The told height has no part in it. The fourth (big 3 wave 1, 12 m in) is no longer caught: the board drifts 0.5 m further toward the wave
+  while waiting and the crest passes under it at 5.0 m/s. That is a stand lost, and goes to step 3.
+- **The four early falls left** are on waves today's surfer never pops on (3) or falls on getting up (1). Two are on one wave that passes under the board (big 2 wave 3:
+  5.6 and 6.0 m/s at the stand, 0.7 and 1.3 m ahead of the crest, the board slides back over it, nose up to 57 and 40°).
+- The starts in between (4, 8, 16 and 20 m nearer, 96 rides) are still to come.
+
+**Stick over from the stand on, for 2.5 s**, 240 starts, 80 each with nothing, L2 and R2 held. Nose toward the stick, new minus today, for the 28 pairs a stance (14 starts) where
+both stand and are still up:
+
+| held | after 1.0 s: middle (average) | after 1.5 s | after 2.0 s | down before 2 s, today and new |
+|---|---|---|---|---|
+| nothing | -0.6° (-1.9) | +1.2° (+1.1) | +2.6° (+1.8) | 6, 0 |
+| L2 | +0.8° (-1.6) | +6.5° (+6.1) | +9.4° (+10.7) | 9, 2 |
+| R2 | -0.7° (-3.5) | +0.9° (0.0) | +1.2° (-1.1) | 2, 1 |
+
+The line was no more than 1° behind in the middle, in every stance, and no more early falls: met. Speed after 2 s 7.9 m/s, today 7.7.
+
+- **R2's average after 1.0 s** comes from one ride. Medium 2 wave 5, 12 m in, left: today's board stands at 6.8 m/s in white water, turns 15° the wrong way, then whirls through 104° in
+  half a second and is down 0.05 s later; the new one rides on at 8 m/s. That is 69° behind and 2.6 of the 3.5°. Three more pairs are over 5° behind (9, 7 and 6°), with both boards at the
+  same speed or the new one faster; one of them is ahead by 1.5 s, one within 2° by 2.0 s, one (medium 2 wave 1) stays 13° behind. Without the four the average is -0.1° (23 pairs).
+- **All 240 starts:** today 102 pop-ups, 12 falls getting up and 18 within 2 s of standing; new 114, none and 15. Of the 15, 12 are big 2 wave 3 again, which passes under the board.
+
+**Smoothness**, the head's step in speed, m/s a tick, 60 pop-ups today and 87 new (1 in 100, and the worst; the line is 0.25):
+
+| | today | new |
+|---|---|---|
+| in the push | 0.19, 0.53 | 0.11, 0.16 |
+| in the landing | 0.58, 1.89 | 0.26, 0.29 |
+| in the three ticks around a change of phase | 0.80, 1.17 | 0.13, 0.15 |
+
+The worst steps in the landing are two drops down a steep face (medium 3 wave 2, big 3 wave 1), 0.23 s before the stand: board and surfer fall freely for 0.05 s, which alone is 0.16 a tick,
+while the trunk tips forward. Nothing happens at the hand-over itself.
+
+**Quick stability report:** still to come. It is ridden once, on the final landing (the hands and the trunk after clip 52, which this version does not have yet).
+
+**Cost:** still to come for this version.
+
+## Step 1 alone, measured
 
 **Accepted as the base for steps 2 and 3, not as passed.** One line is open: on the 16 starts of three seas where both bodies stand, 4 falls
 come before 2 s with the new body and 1 with today's. The same 16 starts are ridden again at the end of step 3. If more than one extra
@@ -221,7 +279,9 @@ is cured: at most 1° behind, with the stick held, in all three stances. See "Th
 | in the landing | 0.74, 1.77 | 0.27, 0.29 |
 | in the three ticks around a change of phase | 0.88, 1.08 | 0.35, 0.69 |
 
-The new body's values over the line at a change all come from one start (medium 3 wave 2, line-up), at the change to standing. It is open.
+The new body's values over the line at a change all come from one start (medium 3 wave 2, line-up), one tick after the change to standing. It is the water: the board falls down the steep
+face at 1.7 m/s with the nose 20° down and hits. The water's push on the entering bottom goes from 122 to 393 N in one tick, the board gains 0.7 m/s in that tick, the body's middle 0.05. The
+head whips by 0.35, or 0.69 with L2 held. In the built version the same wave's hits come before the stand, with 0.24 and less.
 
 **L2 held at the stand is part of this switch.** Crouch held as the hands let go goes to its height by the law of `?standRise=low` (`lowRise`),
 inside `?lying=body` only. Without it 13 of 24 such starts were down before 2 s (medium and big, seed 2), with it 3 of 24 on the same two seas.
@@ -229,10 +289,6 @@ On all four seas, stick over, both standing: 7 of 30 with it, 9 of 30 today.
 
 **Cost**, middle case, ms a step, one surfer: lying 0.302 to 0.318, push 0.296 to 0.303, landing 2.81 to 1.35, lying down again 0.323 to 0.306,
 standing the same. At most 0.02 more; the limit is 0.2. Measured before the chest went forward.
-
-**Off is off:** shown on step 1; to be shown again on the last version.
-
-**Quick stability report:** still to be ridden with steps 1 and 2 together.
 
 **The open line.** Falls, seconds after the stand; "moved": the pop at today's moment, and moved on once more.
 
@@ -274,7 +330,7 @@ standing the same. At most 0.02 more; the limit is 0.2. Measured before the ches
 
 ## The first turn
 
-With the stick held over from the stand on (2.5 s), medium 2 and big 3, 16 pairs a stance from 8 starts. Nose, new minus today, middle of the
+How the late turn was found and cured; the result over four seas is above. With the stick held over from the stand on (2.5 s), before the cure, medium 2 and big 3, 16 pairs a stance from 8 starts. Nose, new minus today, middle of the
 pairs still up, the averages in brackets:
 
 | | after 1.0 s | after 1.5 s | after 2.0 s | down before 2 s, today and new |
