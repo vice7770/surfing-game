@@ -200,3 +200,26 @@ One small difference is left: the page reads the surfer's state from the last pi
 - **The edges and the later L2:** the second form.
 - **The stability report:** today's rides and the path's on Big sea 1 were ridden with the first form's program. Of Big sea 1 only the Crouch rides are read. On wave 3 they are the rides my copies of the report's hands make with the second form (speed and margin the same at all 324 moments, to the two digits my rows keep; the fall at 2.55 s in both). The path's other five seas and its test wave ride with the second form's program. Their rides with nothing, R2, Compress and Snap have to be today's in every number. That is checked first, since the two programs also stand on two states of the owner's build (no physics file differs between them but the form).
 
+**21:44 UTC: the lost Crouch ride of the stability report is the luck of one moment** (Big sea 1, wave 3, Crouch, left; line 3 of 20:38 UTC). All 25 neighbours are in: L2 and the stick each up to two pictures (1/30 s) sooner or later, the report's own hands in the middle, the same ride to the last digit.
+
+- **Today's surfer goes down in 6 of the 25, the path's in 7.** Only today 5, only the path 6, both in one. The line asked for at least half as many today as with the path.
+- **All fall at the same place,** 2.0 to 2.7 s after the stand, in the full lean at about 12 m/s. The moment of the stick decides which of the two it is: today the picture before the report's (4 of 5 rows), with the path the report's own (4 of 5 rows) and the one two pictures before it (3 of 5).
+- **So the report's own ride is an unlucky one for the path,** and the wave throws about one surfer in four with either rise.
+
+```
+today: down at, s after the stand (rows: L2 from two pictures sooner to two later; columns: the stick the same)
+ 2.43   .     .     .     .
+  .    2.47   .     .     .
+  .    2.47   .     .     .      <- the report's own hands: the middle
+  .    2.48   .     .     .
+  .    2.52  2.67   .     .
+with the path
+  .     .     .     .     .
+ 2.25   .    2.52   .     .
+ 2.02   .    2.55   .     .
+  .     .    2.52   .     .
+ 2.28   .    2.48   .     .
+```
+
+**The two rides lost with L2 from 0.2 s** (Big sea 4, waves 4 and 11) ride with their neighbours here as soon as there is a place, before the 28 waves are counted: they are asked for whatever the count says. The line is that of 21:20 UTC.
+
