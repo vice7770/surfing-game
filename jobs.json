@@ -1108,6 +1108,21 @@
    }
   },
   {
+   "id": "rise.toward.M5n",
+   "program": "rise-turn15f.mjs",
+   "settings": {
+    "ADDRESS": "{files}/rise-address-new.txt",
+    "SWELL": "medium",
+    "SEED": "5",
+    "PERIODS": "11",
+    "RIDE": "5.1",
+    "CAP": "5.1",
+    "STARTS": "today",
+    "ARMS": "straight,r2-0.2t,r2-0.2t+path,r2-0.5t,r2-0.5t+path,r2-1t,r2-1t+path,l2-0.2t,l2-0.2t+path,l2-0.5t,l2-0.5t+path,l2-1t,l2-1t+path,p3i-0.2t,p3i-0.2t+path,p3i-1t,p3i-1t+path,p3r-0.2t,p3r-0.2t+path,p3r-1t,p3r-1t+path",
+    "KEYS": "{files}/rise-keys.txt"
+   }
+  },
+  {
    "id": "lying.quick.tw-ride_none_right",
    "program": "lying-stability-ride.mjs",
    "settings": {
@@ -1119,6 +1134,20 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/lying-address2-old.txt",
     "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "rise.today.twg-catch_crouch_straight",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "crouch:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
    }
   },
   {
@@ -1136,6 +1165,20 @@
    }
   },
   {
+   "id": "rise.path.twg-catch_crouch_straight",
+   "program": "rise-stab-ride-h.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "crouch:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": "&standRise=path"
+   }
+  },
+  {
    "id": "lying.quick.tw-ride_crouch_left",
    "program": "lying-stability-ride.mjs",
    "settings": {
@@ -1147,6 +1190,20 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/lying-address2-old.txt",
     "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "rise.today.twg-catch_crouch_left",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "crouch:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
    }
   },
   {
@@ -1164,6 +1221,20 @@
    }
   },
   {
+   "id": "rise.path.twg-catch_crouch_left",
+   "program": "rise-stab-ride-h.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "crouch:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": "&standRise=path"
+   }
+  },
+  {
    "id": "lying.quick.tw-ride_compress_straight",
    "program": "lying-stability-ride.mjs",
    "settings": {
@@ -1175,6 +1246,20 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/lying-address2-old.txt",
     "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "rise.today.twg-catch_crouch_right",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "crouch:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
    }
   },
   {
@@ -1192,6 +1277,20 @@
    }
   },
   {
+   "id": "rise.path.twg-catch_crouch_right",
+   "program": "rise-stab-ride-h.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "crouch:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": "&standRise=path"
+   }
+  },
+  {
    "id": "lying.quick.tw-ride_compress_right",
    "program": "lying-stability-ride.mjs",
    "settings": {
@@ -1203,6 +1302,20 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/lying-address2-old.txt",
     "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "rise.today.twg-ride_crouch_straight",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "crouch:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
    }
   },
   {
@@ -1220,6 +1333,20 @@
    }
   },
   {
+   "id": "rise.path.twg-ride_crouch_straight",
+   "program": "rise-stab-ride-h.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "crouch:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": "&standRise=path"
+   }
+  },
+  {
    "id": "lying.quick.tw-ride_snap_left",
    "program": "lying-stability-ride.mjs",
    "settings": {
@@ -1231,6 +1358,20 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/lying-address2-old.txt",
     "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "rise.today.twg-ride_crouch_left",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "crouch:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
    }
   },
   {
@@ -1248,6 +1389,20 @@
    }
   },
   {
+   "id": "rise.path.twg-ride_crouch_left",
+   "program": "rise-stab-ride-h.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "crouch:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": "&standRise=path"
+   }
+  },
+  {
    "id": "lying.quick.tw-ride_hisway",
    "program": "lying-stability-ride.mjs",
    "settings": {
@@ -1259,6 +1414,20 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/lying-address2-old.txt",
     "EXTRA": "&lying=body"
+   }
+  },
+  {
+   "id": "rise.today.twg-ride_crouch_right",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "crouch:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
    }
   },
   {
@@ -1280,6 +1449,20 @@
    }
   },
   {
+   "id": "rise.path.twg-ride_crouch_right",
+   "program": "rise-stab-ride-h.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "crouch:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": "&standRise=path"
+   }
+  },
+  {
    "id": "lying.stroke.stands_medium_s3",
    "program": "lying-lying-probe-hands.mjs",
    "settings": {
@@ -1295,6 +1478,20 @@
     "SCRIPTS": "none,noneb,noneb3,none4,none4b,none4b3,none8,none8b,none8b3,none12,none12b,none12b3,none16,none16b,none16b3,none20,none20b,none20b3,none24,none24b,none24b3",
     "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ",
     "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
+   }
+  },
+  {
+   "id": "rise.today.twg-catch_snap_right",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "snap:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
    }
   },
   {
@@ -1316,6 +1513,20 @@
    }
   },
   {
+   "id": "rise.path.twg-catch_snap_right",
+   "program": "rise-stab-ride-h.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "snap:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": "&standRise=path"
+   }
+  },
+  {
    "id": "lying.stroke.stands_medium_s2",
    "program": "lying-lying-probe-hands.mjs",
    "settings": {
@@ -1331,6 +1542,20 @@
     "SCRIPTS": "none,noneb,noneb3,none4,none4b,none4b3,none8,none8b,none8b3,none12,none12b,none12b3,none16,none16b,none16b3,none20,none20b,none20b3,none24,none24b,none24b3",
     "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ",
     "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
+   }
+  },
+  {
+   "id": "rise.today.twg-ride_compress_left",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "compress:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
    }
   },
   {
@@ -1352,6 +1577,20 @@
    }
   },
   {
+   "id": "rise.path.twg-ride_compress_left",
+   "program": "rise-stab-ride-h.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "compress:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": "&standRise=path"
+   }
+  },
+  {
    "id": "lying.stroke.hands_medium_s3",
    "program": "lying-lying-probe-hands.mjs",
    "settings": {
@@ -1367,6 +1606,20 @@
     "SCRIPTS": "noneL,noneLb,noneLb3,noneR,noneRb,noneRb3,none12L,none12Lb,none12Lb3,none12R,none12Rb,none12Rb3,crouchL,crouchLb,crouchLb3,crouchR,crouchRb,crouchRb3,crouch12L,crouch12Lb,crouch12Lb3,crouch12R,crouch12Rb,crouch12Rb3,compressL,compressLb,compressLb3,compressR,compressRb,compressRb3,compress12L,compress12Lb,compress12Lb3,compress12R,compress12Rb,compress12Rb3",
     "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ",
     "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
+   }
+  },
+  {
+   "id": "rise.today.twg-ride_hisway",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "hisway",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
    }
   },
   {
@@ -1388,6 +1641,20 @@
    }
   },
   {
+   "id": "rise.path.twg-ride_hisway",
+   "program": "rise-stab-ride-h.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "hisway",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": "&standRise=path"
+   }
+  },
+  {
    "id": "lying.stroke.hands_medium_s2",
    "program": "lying-lying-probe-hands.mjs",
    "settings": {
@@ -1403,6 +1670,20 @@
     "SCRIPTS": "noneL,noneLb,noneLb3,noneR,noneRb,noneRb3,none12L,none12Lb,none12Lb3,none12R,none12Rb,none12Rb3,crouchL,crouchLb,crouchLb3,crouchR,crouchRb,crouchRb3,crouch12L,crouch12Lb,crouch12Lb3,crouch12R,crouch12Rb,crouch12Rb3,compressL,compressLb,compressLb3,compressR,compressRb,compressRb3,compress12L,compress12Lb,compress12Lb3,compress12R,compress12Rb,compress12Rb3",
     "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ",
     "TRACE": "t,phase,att,steer,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,copX,copZ,askLean,bank,ankle,legLoad,foam,bar,margin,slopeX,slopeZ,ahead,test"
+   }
+  },
+  {
+   "id": "rise.today.twg-catch_none_straight",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "none:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
    }
   },
   {
@@ -1423,6 +1704,20 @@
    }
   },
   {
+   "id": "rise.today.twg-catch_none_left",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "none:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
+   }
+  },
+  {
    "id": "lying.stroke.out_medium_s3",
    "program": "lying-lying-probe-hands.mjs",
    "settings": {
@@ -1437,6 +1732,20 @@
     "VARIANTS": "{\"b3\":{\"STROKE.on\":1}}",
     "SCRIPTS": "out,outb,outb3,out15,out15b,out15b3,out20,out20b,out20b3,out35,out35b,out35b3,inlie,inlieb,inlieb3,idle,idleb,idleb3",
     "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ"
+   }
+  },
+  {
+   "id": "rise.today.twg-catch_none_right",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "none:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
    }
   },
   {
@@ -1457,6 +1766,20 @@
    }
   },
   {
+   "id": "rise.today.twg-catch_compress_straight",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "compress:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
+   }
+  },
+  {
    "id": "lying.stroke.out_medium_s2",
    "program": "lying-lying-probe-hands.mjs",
    "settings": {
@@ -1471,6 +1794,202 @@
     "VARIANTS": "{\"b3\":{\"STROKE.on\":1}}",
     "SCRIPTS": "out,outb,outb3,out15,out15b,out15b3,out20,out20b,out20b3,out35,out35b,out35b3,inlie,inlieb,inlieb3,idle,idleb,idleb3",
     "WAY": "t,phase,bp.x,bp.z,bq.x,bq.y,bq.z,bq.w,bv.x,bv.y,bv.z,foam,inContact,stroke,cycle,slopeX,slopeZ"
+   }
+  },
+  {
+   "id": "rise.today.twg-catch_compress_left",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "compress:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "rise.today.twg-catch_compress_right",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "compress:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "rise.today.twg-catch_snap_straight",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "snap:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "rise.today.twg-catch_snap_left",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "snap:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "rise.today.twg-catch_hisway",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "hisway",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "rise.today.twg-catch_twin",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "catch",
+    "SCRIPT": "twin",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "rise.today.twg-ride_none_straight",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "none:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "rise.today.twg-ride_none_left",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "none:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "rise.today.twg-ride_none_right",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "none:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "rise.today.twg-ride_compress_straight",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "compress:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "rise.today.twg-ride_compress_right",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "compress:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "rise.today.twg-ride_snap_straight",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "snap:straight",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "rise.today.twg-ride_snap_left",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "snap:left",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
+   }
+  },
+  {
+   "id": "rise.today.twg-ride_snap_right",
+   "program": "rise-stab-ride-g.mjs",
+   "settings": {
+    "MODE": "tw",
+    "TW": "ride",
+    "SCRIPT": "snap:right",
+    "HOLD": "5",
+    "TURN_AT": "1",
+    "TURN_FOR": "1",
+    "ADDRESS": "{files}/rise-address-48.txt",
+    "EXTRA": ""
    }
   }
  ]
