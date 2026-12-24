@@ -29,7 +29,6 @@ import { SettingsStore, defaultSettings, type GameplaySettings } from './game/Se
 import { DEFAULT_SURFER, SURFER_BODIES, type SurferSettings } from './game/SurferChoice';
 import { DEV_TOOLS, devFlag, devParam } from './devTools';
 import { simulatedSeconds } from './game/timeScale';
-import type { FoamHeadMesh } from './scene/FoamHeadMesh';
 import { DEFAULT_PHYSICAL_SETTINGS, GPU_TIER_COMPONENTS, PhysicalMode, backFootLive, snapFanSwitch, startOutSwitch, swellFor, testWaveSwitch, webGpuAvailable, type PhysicalSettings, type SurfZoneHostFactory } from './game/PhysicalMode';
 import { TestWaveRun, testWaveOverrides } from './game/testWave';
 import { TEST_WAVE, foamFelt } from './wave/testWave';
@@ -369,7 +368,6 @@ class SurfGame {
     this.water.mesh.visible = false;
     this.scene.add(this.water.mesh, this.drips.mesh);
     this.physicalMode = new PhysicalMode(this.scene);
-    this.physicalMode.readyFoamHead = (head) => this.readyFoamHead(head);
     // Dev tools: the physical mode, for checks in the page (the spilling lip's in-game costs).
     if (DEV_TOOLS) (globalThis as unknown as { breaklinePhysical?: PhysicalMode }).breaklinePhysical = this.physicalMode;
     this.physicalMode.farField.mesh.material.envMapIntensity = 0.28;
@@ -1383,24 +1381,6 @@ class SurfGame {
     this.needsRender = false;
     this.drawPhysical(view);
     this.stillFrame.drawn(view, now);
-  }
-
-  /**
-   * The foam engine's programs compiled and its textures sent before its heads are first drawn, for the target the scene is
-   * drawn into (the glow's or the canvas: a program is made for one). The driver compiles beside the frames.
-   */
-  private async readyFoamHead(head: FoamHeadMesh): Promise<void> {
-    const { renderer } = this;
-    renderer.initTexture(head.asset.place);
-    renderer.initTexture(head.asset.light);
-    renderer.initTexture(head.asset.grain);
-    const bits = this.physicalMode.foamBitsMesh?.asset;
-    if (bits) { renderer.initTexture(bits.place); renderer.initTexture(bits.sheet); }
-    const before = renderer.getRenderTarget();
-    renderer.setRenderTarget(this.glow?.targets.scene ?? null);
-    const ready = renderer.compileAsync(head.mesh, this.playCamera, this.scene);
-    renderer.setRenderTarget(before);
-    await ready;
   }
 
   /** The water, sea and shadows around `view`, drawn from it (the physical camera, or a water sheet shot). */

@@ -1,1 +1,0 @@
-{"name": "cut", "sea": {"seed": 4, "swell": "big"}, "also": ["no-spray"], "follow": {"z": -94.5, "step": 216, "speed": 6.35}, "cams": {"cut": {"eye": [-156, 0.7, -91.2], "to": [-150, 0.4, -91.2], "fov": 36, "follow": true, "near": 5.5}}, "from": 296, "to": 560, "every": 4, "quality": 0.88}

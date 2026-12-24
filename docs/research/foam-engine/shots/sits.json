@@ -1,1 +1,0 @@
-{"name": "sits", "sea": {"seed": 4, "swell": "big"}, "steps": [204, 330, 426, 606], "sits": true, "follow": {"z": -94.5, "step": 216, "speed": 6.35}, "cams": {"surfer": {"eye": [-159, 1.7, -85.5], "to": [-149, 0.7, -91], "fov": 45, "follow": true}}}

@@ -1,1 +1,0 @@
-{"name": "shore", "sea": {"seed": 4, "swell": "big"}, "steps": [846, 1000, 1120, 1240], "also": ["plain"], "follow": {"z": -94.5, "step": 216, "speed": 6.35}, "cams": {"over": {"eye": [-151, 16, -18], "to": [-151, 0, -6], "fov": 60}, "sand": {"eye": [-163, 2.0, 3], "to": [-148, 0.2, -9], "fov": 55}}}

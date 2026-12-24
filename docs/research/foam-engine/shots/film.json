@@ -1,1 +1,0 @@
-{"name": "film", "sea": {"seed": 4, "swell": "big"}, "also": ["plain"], "follow": {"z": -94.5, "step": 216, "speed": 6.35}, "cams": {"low": {"eye": [-161, 1.35, -88], "to": [-150, 0.8, -94], "fov": 50, "follow": true}, "side": {"eye": [-167, 2.2, -74], "to": [-150, 0.5, -79], "fov": 48}}, "from": 190, "to": 400, "every": 1, "quality": 0.88}

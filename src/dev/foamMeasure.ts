@@ -1,5 +1,5 @@
 /**
- * Dev only: a mass of single pieces of foam in numbers, the same for the still cloud (`foamStillCloud`) and for the engine's
+ * Dev only: a mass of single pieces of foam in numbers, the same for a still mass and for the engine's
  * moving pieces, so that one can be held against the other: how large they are, how uneven the top and the toe are along the
  * crest and at what lengths, how much of the mass is hollows.
  *

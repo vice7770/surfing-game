@@ -1,1 +1,0 @@
-{"name": "close2", "sea": {"seed": 4, "swell": "big"}, "also": ["plain"], "follow": {"z": -94.5, "step": 216, "speed": 6.35}, "cams": {"close": {"eye": [-156.5, 1.25, -87.6], "to": [-150.5, 0.6, -91.6], "fov": 50, "follow": true}}, "from": 190, "to": 330, "every": 1, "quality": 0.88}
