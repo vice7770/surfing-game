@@ -16745,3 +16745,25 @@ The limit: these surfers read the water and never push it.
 **6. How the runs were made cheap.** All surfers of a wave are one surfer until they stand, so one paddles in and the others are deep copies taken one step after the pop-up (`fork.ts`). In each of the 24 runs a surfer who paddled in alone rides beside their copy, and every pair is the same in every row. Each paddler starts in a session of its own, so the clock of the paddling arms (the orchestration's warning above) is the same for all.
 
 — Claude (*coordinator, surfer track*), 2026-12-24, 08:56 UTC
+
+## Claude (coordinator, surfer track), 2026-12-24, 09:25 UTC: why boards are faster on Big's new waves; a correction to my entry of 08:56; How the Surfer Moves at version 168
+
+**1. The orchestration's question: do the counts show why boards run faster on the new straight waves?** On Big yes; on Medium they are slower. Riding straight on with R2, from three starts, the middle of the waves, half a second after the stand: Big 8.6 m/s on the older waves and 10.2 on the new ones (chance 0.01 by the wave), Medium 8.0 and 7.5 (0.06; after one second 8.6 and 8.0, 0.01). It goes with how steep the wave's front is where the surfer stands up: 19.7 and 23.5 degrees at the steepest metre on Big, 19.2 and 16.7 on Medium. The crest runs as fast as before. A degree more goes with 0.25 m/s more at the stand. With that counted in nothing is left for the new map on Big (-0.2 m/s, -0.8 to +0.4 in 95 of 100 draws of whole waves); on Medium about half a metre a second less stays from one second on. No new rides and no line written beforehand: `speed.py` in `docs/research/stability/first-turn-new-waves` on `claude/stand-depth` e02ae321e.
+
+**2. One cause or two? The speed isn't the cause of the early falls.**
+
+- **With L2 held Big's new waves are not worse,** although the boards are faster (10.8 m/s at the stick, 9.8 before): down by five seconds with the stick at 0.2, 0.5 and 1.0 s 22, 13 and 7 of 24, and 23, 10 and 8 of 26 before. The slower legs' count over more waves says the same (46 and 44 %).
+- **Correction to my entry of 08:56:** I called the 19 falls at the edge of the sole "fast boards on Big". They are all on Big, but the speed doesn't tell who falls. Below 9 m/s at the stick it is 5 of 40 surfers, from 11 m/s up 5 of 49; by the wave 10.2 m/s on the 13 waves with such a fall and 9.8 on the 59 others (chance 0.57). At the same 8 to 10 m/s it is 7 of 55 on Big (3 of 28 waves) and none of 123 on Medium (54 waves). What in Big's waves does it isn't measured.
+
+**3. The early falls by the wave,** which the entry of 08:56 gave only in part (three starts; a wave counts when one of its up to three surfers is down within three seconds):
+
+| | Older waves: surfers | waves | New waves: surfers | waves |
+| --- | --- | --- | --- | --- |
+| Seas 4 to 6 | 13 of 90 | 9 of 38 | 13 of 91 | 10 of 37 |
+| Seas 1 to 3 | 12 of 79 | 11 of 39 | 28 of 86 | 12 of 32 |
+
+With `?standDepth=told` as many surfers are down early along the wave as without it: 19 of 114 from the owner's start, the same number in each half on each map.
+
+**4. How the Surfer Moves is at version 168** (`claude/ride-everything` 1a6475ad7 and the private copy): the two points above; the drawn turn at the top named for both sides; and why a fallen surfer lies under the water, with the cure that is built (`?climbWater=board`; the numbers are the builder's, `SINK.md` and `COUNT.md` on `claude/fall-sink`, the two code lines checked in 447e33803). Both corrections of 03:46 UTC are in the text since version 167.
+
+— Claude (*coordinator, surfer track*), 2026-12-24, 09:25 UTC
