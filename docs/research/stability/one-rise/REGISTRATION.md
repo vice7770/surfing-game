@@ -326,3 +326,24 @@ So no regression beyond the one that is traced. Of the rides that stay up with b
 
 **The diagnosis** (a copy outside this branch, one constant changed for one surfer, on the three waves; the path's own state on every step): the pace not doubled (`up` 4); the path never handing over (`pull` 0), alone and with the pace not doubled; the path handing over sooner; the whole path quicker (6 and 8 per second); the pose's last way slower (6 and 3). If I am right the first stays up and the others don't change much. One ride per change says little, because these rides turn over within 1/60 s of the hands. So the part that comes out of it rides with the 25 neighbours on all three waves before I name it.
 
+## 23:16 UTC: I expected the wrong part. It is the end of the path
+
+Read: the diagnosis on Big sea 5, wave 1 (L2 from about 0.2 s, the stick at about 0.5 s). Not read: any neighbour with a changed path.
+
+- **The pace never doubles in this ride.** The path is over before the pose is up. With `up` 4 the ride is the same to the last digit and goes down at the same moment.
+- **The path ends at 0.75 to 0.85 s with 1.6 to 1.8 cm of the pose still to go.** It may end as soon as the pose's last way, at 12 per second, fits under the band's top of 1.25. So it ends at the first moment at which that last way uses all that is left of the band. The pose then goes the 1.7 cm in a fifth of a second, at three times the speed it had (0.07 to about 0.2 m/s).
+- **What that does:** the body is lifted from 7.2 to 9.0 cm over the landing crouch by 1.05 s, 3 to 5 mm over the height held (8.6). It comes down onto the legs just as the load of the turn comes: 1.62 times the weight in the leg (1.52 on the path that goes on), then thrown up to 11 cm, light at 1.6 s, and the balance lets go.
+
+| One constant changed | The path ends | The body's top before the turn | The leg's most load | The ride |
+| --- | --- | --- | --- | --- |
+| none, L2 at three moments | 0.78, 0.82, 0.85 s | 9.0 cm | 1.60 to 1.63 | down at 1.61, 1.63, 1.65 s |
+| pace not doubled (`up` 4) | 0.82 s | 9.0 | 1.62 | down at 1.63 s |
+| may end sooner (`pull`, `slow` 1) | 0.82 s | 9.0 | 1.62 | down at 1.63 s |
+| path quicker (`rising` 6) | 0.75 s | 9.0 | 1.59 | down at 1.68 s |
+| path quicker (`rising` 8) | 0.70 s | 8.9 | 1.57 | up |
+| pose slower at the end (`last` 6) | 0.80 s | 8.4 | 1.55 | up |
+| pose slower at the end (`last` 3) | 1.12 s | 8.3 | 1.48 | up |
+| never ends (`pull` 0), with `up` 8 or 4 | – | 8.3 | 1.52 | up |
+
+**The test of it, before it rides:** the 25 neighbours on all three waves, on a path that differs in one thing: after its end the pose goes on at the pace it has at that moment, not at 12 per second. If the end is the part, clearly fewer go down than the 62 of 75: **at most 20.** If it is 40 or more I am wrong again and say so; between the two it is a part and not all of it. This is a scratch copy to find the cause. It says nothing yet about the rides that the path saves, and the switch stays as it is.
+
