@@ -708,6 +708,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      keeps the owner's rule.
    - **The live foam and "no white before the lip has landed" (24 December, 19:41 UTC):** outer waves, lips over clean water that land with their own wave, within 0.15 s: Big sea 4 379 of 395, Medium sea 1 252 of 263, Big sea 2 171 of 198: on 23 neighbouring metres the wave breaks weakly far out and
      the lip comes 1.4 to 3.5 s later. The game's own white is already held back there (`SpillingFront.ts`); the engine is being made to read the same hold.
+   - 2026-12-24, 20:19 UTC: why the white still comes early along 23 metres of the second big sea (1.2 to 2.6 s before the lip). `SpillingFront.ts` remembers one crest for each wave; at 37.45 s that crest jumps 12 m back out to sea, onto the next wave's crest, which no crest can do. From then on the
+     new crest counts as the old wave's own and gets the old wave's white. The game does this with the foam engine off too: a pale greenish patch 1.1 s before the lip. The coordinator's decision: first a cure at that place (a remembered crest never goes back out further than a real one does), active
+     only with the engine on; the builder's own rule from the wave books only if the cure does worse or the ride's forces read that crest; never both. The same patch with the engine off is a fault of the game of today and waits for the wave's builder.
 32. **The overview page** (2026-12-23, about 10:01 and 10:11 UTC, direct in the orchestration's session).
    - **The owner's words:** "The movement work looks good now, can you also add me a html overview screen with a surf theme tell me with cards
      what is being worked on and how many agents are working on it"; "always update Breakline overview so im aware of what is being worked and
@@ -1262,6 +1265,12 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      with a picture from above.
    - **First counts on the Canyon's own steep part (Big, sea 1, 24 December, 17:38 UTC):** from the start nearer to it, 1 of 10 rides on one of three waves met the wall. Eight of ten are down within 5.8 s of standing, and the wall comes about 7 s after it. From the owner's start none of six gets
      there. Without the wall, 30 rides and 873 rows are the same as with the switch left out. More seas and a second distance ride on the other computer.
+   - 2026-12-24, 20:18 UTC: our surfer on the Canyon's steep part, everyday riding (straight in, R2 held, stick along the wave from 0.5 s on), started at the reef's corner (x 66, 60, 54; 186 m out on Big, 178 m on Medium), two seas of each size, 102 rides with the wall in the water
+     (`claude/steep-rides` dc7944b0d, `docs/research/stability/steep-rides/README.md`). Up when the wall comes: Medium 40 of 62 rides on 10 of 11 waves, 2.8 s after the stand in the middle ride; Big 4 of 40 on 2 of 9 waves, 22 others down 2.2 s too early in the middle. At the wall's foot on Medium:
+     4.2 m/s and a way 35 degrees off straight up in the middle, the nose 96 degrees off the beach; the whole ride on the test wall had 7.6 m/s, 65 and 58 degrees. The walls they meet are 1.3 to 2.0 m high on Medium, 1.9 to 2.3 m on Big.
+   - The reason, seen on one wave: they turn on the flat water ahead of the wave, the stick is let go at 47 degrees but the body still leans 38 and the board turns on to 93, and the speed falls from 8.4 to 4.8 m/s in 1.1 s. The whole ride keeps running for the beach until the foot and turns there.
+     Next (ordered 20:19 UTC): 24 ways of holding the hands on the same waves (stick on at 0.5, 1.0, 1.5, 2.0 s; let go at 25, 35, 47 degrees; R2 held on or let go with the stick, as the settled chain has it). Asked for: 6.5 m/s or more at the foot, the nose 50 to 70 degrees off the beach, 3 to 7 m
+     ahead of the white. The search for the turn itself stays closed until that table is read.
 39. **Paddling and lying down: more real, more animation, and the same physics as the riding** (2026-12-23, about 15:02 UTC, direct in the orchestration's session).
    - **The owner's words:** "can we also work on the paddling needs to be more realistic and also needs more animation. I would also like the laying down to share the physics of the surf so it becomes more smoth."
    - **What it asks:** the surfer who lies and paddles gets the same giving body as the one who rides, so that lying, paddling, pushing up and standing flow into each other; and the drawn paddling moves like a real paddler's.
@@ -1571,6 +1580,8 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      nose up raised a ridge of 11 to 13 cm at the beach (4964f5fd3); the colour keeps the depth of the water beside the groove, so the sand no longer shines through as a brown stain (8905aab8b). The 3 cm also hold in the film the owner said yes to; two of its moments are compared before it goes in.
    - **8905aab8b does not go in (24 December, 19:56 UTC):** at the beach the middle of the groove still stands 18 cm over the two hollows beside it 0.3 to 0.4 s behind a slow board with its nose up, because the middle comes up before the sides. One more commit makes the middle run about 6 cm ahead
      of the sides at most.
+   - 2026-12-24, 20:20 UTC: 8905aab8b passed the comparison rides (444 of 444 and 1,727 of 1,727 the same) and 220 of 221 test files; the one that failed was being edited by its builder at that moment. It does not go in all the same: behind a slow board with its nose up at the beach the middle still
+     stood 18 cm over the two hollows beside it. A smaller hill is in the last try. The last short check runs in a clean folder, never again in the builder's own.
 43. **A new clip to be mapped to everything in work: clip 53** (2026-12-23, 19:33 and 19:35 UTC, direct in the orchestration's session).
    - **The owner's words:** "https://www.youtube.com/shorts/m5Mv8gPumFo?feature=share look at this video map it to the games movements too", then "also map it to the foam engine too and the board new physics and the surfer movement. Access how much can be achieve to replica the video".
    - **The reading:** four maps from one clip (the game's moves with their buttons, the foam engine's laws, the board's splash and groove, the drawn surfer), each with an honest grade: there today, in work, missing, and what stands in the way. The answer goes to the owner in the chat with pictures of our game, never the clip's own frames.
@@ -1894,6 +1905,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
      fitted later. Both builders wait for the poses with the round back.
    - **The first bodies on the round back (24 December, 19:48 UTC, `claude/people-bodies` ae56ffd3d, accepted):** ribs pulled in under the arms at most 2.7 cm on the man (11.9 before) and 1.5 on the woman, no sharp corners in seven of eight poses; the backside top turn's front arm stays a named
      miss. The clothes are being rebuilt on them, then the clay picture for the owner.
+   - 2026-12-24, 20:11 UTC: the first full set of clay pictures (`claude/people-bodies` 80c0301cb) was looked at by the coordinator at full size beside the owner's two pictures and not shown yet. Good: chest, arms, hands, back, the low pose. One more pass: the feet stand 3 to 5 cm over the studio's
+     board; both faces look too old and too stern for 25 to 40 (frown and forehead lines out of the shape, her upper lids lower); a bump under the right arm from behind; the shorts are drawn in between the legs and into the seat; black rings at the cuffs, the collar and one hem; a torn hairline and
+     strap-like strands; folds inside the elbows, under the arms and across the waist.
 49. **A human back** (the owner, 2026-12-24, about 18:25 UTC, direct in the orchestration's session; card `round-back`).
    - **The words:** "surfer back posture is not accurate to human anatomy. This image gives a better look from behind", with our clay man and woman in Compress from behind and a shop's crouched surfer from behind. The second picture is the measure, never a pattern, and stays out of the repository.
    - **The cause, measured (18:33 UTC):** the rig (`src/scene/rig/HumanoidRig.ts`, `capture` for hips, spine and neck, `orientSpine`) takes each bone's line from joint to joint and lays them on one straight line. The three men's joints stand on a curve at rest (lines tilted +7, -11, -24, +17, +12
@@ -1930,6 +1944,9 @@ twenty-two rounds. Everything below is merged on `main` at `698a25d1`.
    - **What the second version has to keep (24 December, 19:45 to 20:02 UTC):** while landing the trunk's line within 5 degrees of today's and the neck within 5 cm; hands on the body, the deck or a rail within 1 cm, hands in the water within 2 cm in height and 5 cm along; no jump worse than today at
      60, 30 and 20 pictures a second; the look within 10 degrees of today's from half a second before the pop-up to half a second after the stand, so the neck may bend back 80 degrees (eased from 65) in place of 60, where today's reaches 92; while getting up the back takes 0.21 of the fold in place
      of 0.37, the 17 degrees the clips have there, and goes over to 0.37 in the half second after the stand; past about 120 degrees of a hip the pelvis tucks in and the lowest joint of the back takes the rest (the frontside top turn bends the front hip 139 to 146 degrees).
+   - 2026-12-24, 20:07 UTC: two more limits for the second version. The neck may bend back 80 degrees (65 before), because with 60 the look fell to the board while getting up. The hip closes to about 120 degrees at most, softly from 110; past that the pelvis tucks in and the lowest back joint takes
+     the rest. In the way up this limit wins over the flat back: there the back may round to about 26 degrees, everywhere else in the way up it has about 17, and it goes over to the riding rule in the half second after the stand. Measured by its builder: turn at the top of clip 53's ride at 3.75 s,
+     front and rear thigh, the man 136 and 104 degrees today, 123 and 90 new; the woman 138 and 110 today, 123 and 95 new. No published number for how far a neck bends back could be read; the 80 rests on the picture the owner accepted.
 
 ## Surfer track — where it actually is
 
