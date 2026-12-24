@@ -64,6 +64,8 @@ const COLUMNS = [
   ...PARTS.flatMap((p) => xyz(`at.${p}`)), ...PARTS.flatMap((p) => xyz(`go.${p}`)), 'limit', 'off.x', 'off.y', 'off.z', 'off.pitch', 'off.twist', 'off.roll', 'hands', 'carryL', 'carryR',
   // Standing: the lean asked and the body's own, rad; the ankles' rest asked, had and their moment, N·m; the load along the legs, N; where the feet's push works, m; the legs' rest and length; the hips' moment; the water balance's share; the rise's clock.
   'askLean', 'bank', 'askRest', 'rest', 'ankle', 'legLoad', 'copX', 'copZ', 'legRest', 'legExt', 'hips', 'share', 'clock',
+  // The fall test: the capture point from the middle of the feet (m), the feet's own box on the deck, what is left, the edge it is nearest (left, right, nose, tail), grip and knees used, the test that ended the ride.
+  'capX', 'capZ', 'soleX0', 'soleX1', 'soleZ0', 'soleZ1', 'margin', 'side', 'weightPast', 'grip', 'knee', 'test',
 ];
 const LIMITS: Record<string, number> = { none: 0, impact: 1, flight: 2, slip: 3, tip: 4 };
 const PHASE: Record<string, number> = { prone: 0, push: 1, landing: 2, standing: 3, recover: 4, fallen: 5, climb: 6, dive: 7 };
@@ -214,6 +216,8 @@ function row(seg: number, t: number, sea: number, session: RideSession, water: S
   const own = rd.ownBody ? rd.own : undefined;
   out.push(LIMITS[rd.limit] ?? 0, ...(own ? own.hold.off : [0, 0, 0, 0, 0, 0]), own ? own.hands : 0, own?.carry?.[0] ?? 0, own?.carry?.[1] ?? 0);
   out.push(rd.leanAsked, rd.bank.angle, rd.heldAnkleRaw ?? 0, rd.ankleRest, rd.ankleTorque, rd.legLoad, rd.smoothedCop.x, rd.smoothedCop.z, rd.leg.rest, rd.leg.extension, rd.swingTorque, rd.waterBalance?.share ?? 0, rd.phaseTime);
+  const h = rd.human.state, feet = rd.support;
+  out.push(h.across, h.along, feet.xMin, feet.xMax, feet.zMin, feet.zMax, h.margin, ['left', 'right', 'nose', 'tail'].indexOf(h.toward), h.weightPast ? 1 : 0, rd.frictionUsed ?? 0, rd.kneeUsed ?? 0, ['flight', 'capture', 'sway', 'posture'].indexOf(rd.fallTest) + 1);
   if (out.length - before !== COLUMNS.length) throw new Error(`row ${out.length - before} of ${COLUMNS.length}`);
   if (LINES) {
     tally(seg, out.slice(before));

@@ -312,6 +312,9 @@ board (90° after 2 s, down at 2.5 s), while the new one catches the wave (8 m/s
 
 The tables under Step 1 were ridden before this.
 
+**Today's stiff body has the same gap,** about 21 cm at the stand, closing over 0.7 to 0.8 s (`yawDepth` is the legs' rest length, and the rise is a change of
+pose). It is not touched here; the surfer track looks at it on its own.
+
 ## Step 2, the roll while paddling
 
 With `?lying=body` no rule names the board's roll any more (`PADDLE` in `src/physics/lyingBody.ts`). It comes from the arms' weight, which goes where the
@@ -371,9 +374,9 @@ second and paddlers let go as the board tips over the top.
 - **Step 1's body with today's stroke** gives 10 of 80 over, one where today's isn't, middle -0.1°, worst +2°.
 - **The one that goes over where today's doesn't** (medium 3, wave 3, 25 m inside, placed at rest in white water) is a close call. Started from 21 to 29 m,
   9 starts, today's board goes over within 12 s in 7 and the new one in 8.
-- **The +19°** is one start (big 3, wave 3, 35 m inside), and the stroke owns it: without its causes the worst is +7°. From 33 to 37 m, 5 starts, nobody goes over; the largest
-  roll is 34, 25, 13, 14 and 12° today and 15, 26, 32, 34 and 14° new. One crest tips whichever board meets it at the wrong moment, with the board under 1 m/s and
-  the hips at the end of their 10 cm.
+- **The +19°** is one start (big 3, wave 3, 35 m inside). Ridden from 33 to 37 m, today's largest rolls are 34, 25, 13, 14 and 12° and the new ones 15, 26, 32, 34 and
+  14°: the same rolls, dealt out to other starts. Nobody goes over. One crest tips whichever board meets it at the wrong moment, with the board under 1 m/s and the
+  hips at the end of their 10 cm. The fair measure there is the two sets side by side, not start by start.
 
 
 ## Leaving the board and coming back
