@@ -158,6 +158,8 @@ Out of order on purpose: after the first seconds this is what ends most rides.
 - **Built as the switch `?comeUp=quick`** (`claude/come-up` 43aae5e1, off unless asked, only with the next balance), reviewed and accepted on 2026-12-17 (`claude/recorded-sea` SEARCH.md section 52). It rides as the bench does (384 of 384 rides). With the package of the next balance 72 of 100 starts are upright within 0.6 s (0 without it) and 65 still up after two seconds (28).
   It also ends the turn: let go at 46, 53, 62 or 70° the nose goes on to 62, 74, 94 or 119° and the board keeps that line; 23, 20, 17 and 5 of 25 are then up after two seconds with nobody steering. So the later the let-go, the sooner the next move has to come.
 - **The movement score can't see it:** none of its moves lets go of the stick and the stance together in a turn. It needs a move for the lessons' fourth step.
+- **Beside clip 52, picture by picture (2026-12-24, `claude/human-moves`):** 0.38 s after the deepest moment the clip's knees are open to 122/110 and 143/123° (front/rear), the hips stand 70 and 78 cm over the deck and the trunk is 26 and 22° from upright, while the board still comes round. Ours in the owner's game, on a Big reef wave: knees 70/63° with R2 and 93/81° with L2, hips
+  52 and 62 cm, trunk 37 and 44°. Two turns of the clip, one ride a stance; knees ±15°. That is the ride's rule, not the drawing: the legs wait for the lean, and legs that open earlier pulled the body down (above). The drawing cures what is its own: the rear arm that should go to the tail, the head that should look up the wave, the rear shin that lies on the tail.
 
 ### G2. The press itself: weight on the back foot, as an action
 

@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T06:07:02+01:00',
+  updated: '2026-12-24T06:27:31+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -13,8 +13,8 @@ window.LINEUP = {
 
     { id: 'steep-turn', area: 'Movement', state: 'now', agents: 1, title: 'Straight up the wave, then a sharp turn at the top',
       what: 'The trick in your video at 16.90 s: the board stands straight up at the top of a steep wave, then the surfer turns quickly.',
-      now: 'New tonight: the first whole ride. Our own surfer goes up the steep wall with the nose 62° up, comes round 126° in 0.6 seconds, rides down to the foot of the wave and out in front, and is still standing 4.2 seconds after the top. Your video asks for about 120° in that time. What made it possible: during the turn the feet now answer every beginning of a fall at once. One thing is not as in your video yet: the tail skids more on the way up. All of this is on the kindest test wall, and the computer gives the inputs, not a stick.',
-      next: 'The same with the chest to the wave, the way you ride. Then the question that decides it: can one fixed movement, started by a flick of the stick, do it from many different starts? A film of the ride comes as soon as three small faults of the drawn body are cured. After that the Canyon’s own steep wall with slower water. Before anything changes on your map you get pictures and a question.',
+      now: 'Our own surfer now does the whole ride both ways: with the back to the wave and with the chest to it, the way you ride. Up the steep wall with the nose 62° up, round 126° in 0.6 seconds, down to the foot of the wave and out in front, and still standing 4.2 seconds after the top. The film of how the body looks in it, today beside new, is in the chat. All of this is on the kindest test wall, and a plan worked out by the computer steers it. One flick of the stick does not do it yet: one fixed movement failed from all 90 slightly different starts. A movement that corrects itself on the way comes round far more often, but nobody stays up after it yet.',
+      next: 'The movement that corrects itself is searched for further. By about eleven this morning it should be clear whether it is worth going on. After that the Canyon’s own steep wall with slower water. Before anything changes on your map you get pictures and a question.',
       crew: [
         { does: 'Looks for the best climb our surfer\u2019s body allows', model: 'Opus 5.6', effort: 'max' },
       ] },
@@ -22,7 +22,7 @@ window.LINEUP = {
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 1, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
       now: 'The film is in the chat: the very steep part seen from the water, today on the left, new on the right, 24° against 64° at its steepest. The surfer in it only stands there to show the size. The wall stands for 12 seconds on Big and runs along with the white. With a surfer on it, it makes each step of the sea 1.5 ms longer, and the sea has no such room. The white still lies on the wall like a thin veil: the new foam replaces it.',
-      next: 'The steep part is made cheaper: it is known now where its time goes, and more than a quarter of it is spent even when nobody rides there. A trial of a gentler reef slows the water at the top on Big by 0.6 to 1 m a second, on Medium not at all; one more wave decides. Then the foam falling down the steep face, our surfer on it, and the tube.',
+      next: 'The three costly parts of the steep wall are rewritten; what they save is measured in the quiet hour at about seven. The trial of a gentler reef is over: it made the next Big waves about 30 cm lower, so your reef stays as it is. Then the foam falling down the steep face, our surfer on it, and the tube.',
       crew: [
         { does: 'Builds the very steep part', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -30,17 +30,16 @@ window.LINEUP = {
       what: 'The videos you sent at 20:33 and 20:46, mapped to the game\u2019s moves, the foam engine, the board\u2019s splash and groove, and the surfer\u2019s own movement. The table and six pictures are in the chat.',
       result: 'Most of the look and most of the surfer\u2019s shapes can be copied. The turn at the top is still open: our surfer gets the board up on a very steep test wave, then falls.' },
 
-    { id: 'human-movement', area: 'Movement', state: 'now', agents: 2, title: 'A surfer who moves like the ones in your videos',
+    { id: 'human-movement', area: 'Movement', state: 'now', agents: 1, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
-      now: 'In your game: paddling, getting up, riding, turning, pumping, the cutback and the Snap, with a row in Settings > Gameplay (“Move like a real surfer”). New and finished as a drawing: the turn at the top as in your videos, on our surfer’s first whole ride over the top. The three faults are cured: the rear shin no longer lies on the tail, the hand goes round the knee, and both feet stay on the board. Its film, today beside new, is being made. Next in work: the low turn on your ordinary waves, as in your video of the surfer close up.',
-      next: 'The film of the turn at the top. Then the low turn: first a list of what differs from the video, then the drawing, then one film, today beside new, and your word. The ride itself does not change.',
+      now: 'In your game: paddling, getting up, riding, turning, pumping, the cutback and the Snap, with a row in Settings > Gameplay (“Move like a real surfer”). The film of the new turn at the top, today beside new, is in the chat. In work: the low turn on your ordinary waves, as in your close-up video. The list of differences is done. In the video the surfer opens up coming out of the turn, one arm back towards the tail, eyes up the wave; ours stays in a squat with both hands in front, and the back shin lies on the tail.',
+      next: 'The arms and the head coming out of the turn, then the back shin, then the hands during the turn. Then one film, today beside new, and your word. The ride itself does not change.',
       crew: [
         { does: 'Draws the low turn as in your video', model: 'Opus 5.6', effort: 'xhigh' },
-        { does: 'Makes the film of the turn at the top', model: 'Sonnet 5.6', effort: 'default' },
       ] },
     { id: 'paddling', area: 'Movement', state: 'now', agents: 1, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
-      now: 'The new paddling and getting up are in your game since your yes, with the row “Move like a real surfer” in Settings > Gameplay. The living body is still being built. Its first turn is counted on four seas now, 84 pairs of rides: it turns as far as today or further, and it falls less, 3 within two seconds against 17 today. New: the hands now leave the board right after the front foot lands, as in your clip, at no cost. A back that stays low until then is built too and must still pass its test rides. Paddling out through waves is as steady as today.',
+      now: 'The new paddling and getting up are in your game since your yes, with the row “Move like a real surfer” in Settings > Gameplay. The living body is still being built. Its first turn is counted on four seas, 84 pairs of rides: it turns as far as today or further, and it falls less, 3 within two seconds against 17 today. Its landing now follows your clip: the hands leave the board right after the front foot lands, and the back stays low and comes up last. Counted on two of four seas so far, it falls no more often than before that change.',
       next: 'The test rides of the low back, the long test of the balance, and more waves going straight. Then a film of the getting up for you, today beside new. Then the stroke and the speed, and lying down again at the end of a ride.',
       crew: [
         { does: 'Builds the living body, getting up first', model: 'Opus 5.6', effort: 'xhigh' },
@@ -59,7 +58,7 @@ window.LINEUP = {
 
     { id: 'water-look', area: 'Waves', state: 'now', agents: 1, title: 'The water in the light of the big-wave videos', crew: [{ does: 'Repairs two small faults of the light', model: 'Opus 5.6', effort: 'xhigh' }],
       what: 'A trial with our own calculated water: a dark foot and a glowing top of the wave, a low warm sun, finer glitter, spray, and a low camera close behind.',
-      now: 'In your game since tonight, on the Canyon at High and Ultra, with the row “Big-wave light” in Settings, Graphics to turn it off. It costs one step of sharpness, and the four savings win that back. Three small things are in work. The dark band in front of a wave ended in teeth from very low over the water: the cause is found, and a first repair works in a test picture. Foam lying flat mirrors the sun. And the page has laid a pale green veil over the left half of your picture since September, a leftover of an old screen.',
+      now: 'In your game since tonight, on the Canyon at High and Ultra, with the row “Big-wave light” in Settings, Graphics to turn it off. It costs one step of sharpness, and the four savings win that back. Three small things are in work. The dark band in front of a wave ended in teeth and in a hard line, seen from very low over the water: both are repaired in test pictures. Foam lying flat mirrored the sun as white patches: repaired in test pictures too. And the page has laid a pale green veil over the left half of your picture since September, a leftover of an old screen.',
       next: 'Pictures of all three, before and after, then your word. Later the Wave Pool’s tube gets the same light.' },
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
@@ -70,7 +69,7 @@ window.LINEUP = {
       ] },
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'Please don’t choose from the older film in the chat (tall above, sunk below): it shows an older version of the foam. New tonight, both done: the pieces have their light, with a sunny and a shady side near and far, and the front of the foam now ends full and blunt instead of thinning out into a long tongue. The rule for that comes from a water adviser and laser measurements of real broken waves; checked on two seas, with no extra pieces. One fault is left: about 3 % of the top stands up in lumps that are too tall. The builder gets two tries at it. On your own screen the foam costs at most one step of sharpness, at 60 pictures a second.',
+      now: 'Please don’t choose from the older film in the chat (tall above, sunk below): it shows an older version of the foam. New tonight, both done: the pieces have their light, with a sunny and a shady side near and far, and the front of the foam now ends full and blunt instead of thinning out into a long tongue. One fault was left: about 3 % of the top stood up in lumps that are too tall. The first try against it works on two test seas, with no such lump left; the rest is being checked. On your own screen the foam costs at most one step of sharpness, at 60 pictures a second.',
       next: 'What it costs, measured in the quiet hour at about seven. Then the film of the choice on your own new waves, tall above, sunk below, and I ask you which one you want. After that your word on putting it in your game, then the splash from the board.',
       crew: [
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
@@ -78,8 +77,8 @@ window.LINEUP = {
       ] },
     { id: 'picture-speed', area: 'Waves', state: 'now', agents: 2, title: 'Room for 60 pictures a second on your screen',
       what: 'Your game has to draw 60 pictures a second in full sharpness, with the sea at full speed. On 10 December it did. Now it lowers its own sharpness to keep up, even without the new foam.',
-      now: 'With the four savings your new game runs at the full sharpness of your screen, 60 pictures a second, with the sea at full speed. Today it has to draw at about 72 % of that to keep up. A picture takes 9.3 ms with them, 14.4 without, and it looks the same. The sea’s own step takes 14 to 16 ms and must stay under 16.7: its heaviest loops are rewritten, every wave stays the same to the last digit, and on a busy computer a step needs about four tenths less work. One trial build now joins the savings, the faster sea and both small repairs, and it passes all 1,443 tests.',
-      next: 'The real number for the sea’s step comes from a quiet hour at about seven in the morning. The savings go through their last rare moments: under water, after a fall, from above, on the beach. Then my own look at the finished build, and your word on putting it in your game. The steep part and the foam need that room.',
+      now: 'With the four savings your new game runs at the full sharpness of your screen, 60 pictures a second, with the sea at full speed. Today it has to draw at about 72 % of that to keep up. A picture takes 9.3 ms with them, 14.4 without, and it looks the same. The heaviest loops of the sea are rewritten too, every wave the same to the last digit. One build joins the savings, the faster sea and both small repairs. It passes all 1,443 tests and 78 changes of the graphics level in the menu.',
+      next: 'Only its real speed at your full picture is left: that is measured in the quiet hour at about seven this morning. Then you get one question with a pair of pictures. The steep part and the foam need the room it makes.',
       crew: [
         { does: 'Makes a picture cheaper to draw', model: 'Opus 5.6', effort: 'high' },
         { does: 'Makes a step of the sea cheaper', model: 'Opus 5.6', effort: 'high' },
@@ -89,10 +88,10 @@ window.LINEUP = {
       result: 'It stays off. On your waves it helps only a little: 92 of 182 surfers are down after five seconds, 99 today. Your own pump gains nothing, 12 and 12 of 26, and each push lifts the body 6.5 cm in place of 11.' },
     { id: 'wipeout', area: 'Movement', state: 'now', agents: 2, title: 'Falling, swimming and climbing back on',
       what: 'After a fall the wave throws the surfer around, the leash pulls, the surfer comes up, swims to the board, climbs on and paddles again, all with the same living body.',
-      now: 'The film of three falls as they are today is in the chat, with a list of what looks wrong. The worst: the surfer climbs back on and then lies under the water. The cause is measured now. The climb starts while board and surfer are still under water, and at that moment the game takes away about 70 % of the lift of the surfer’s body, because it counts every part of the body lower than the deck as “board”. The tail then drops more than a metre, and both need three to five seconds to float up again. The new fall is being designed from this.',
+      now: 'The film of three falls as they are today is in the chat, with a list of what looks wrong. The worst: the surfer climbs back on and then lies under the water. The cause is measured: as the climb begins, the game takes away about 70 % of the lift of the surfer’s body, because it counts every part lower than the deck as “board”. With that put right, the head was up for good 1 to 2.3 seconds sooner in both falls it was tried on. It is now built as a switch, off, and counted on more falls. The new fall is being designed beside it.',
       next: 'A sketch of the new fall for you, before anything is built: thrown, held under, coming up, swimming, climbing on, paddling, all with the same living body. Then your word, then the building behind a switch.',
       crew: [
-        { does: 'Tries the smallest cures for the lying under water', model: 'Opus 5.6', effort: 'high' },
+        { does: 'Builds and counts the cure for lying under water', model: 'Opus 5.6', effort: 'high' },
         { does: 'Designs the new fall and draws the sketch', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
 
