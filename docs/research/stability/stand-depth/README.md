@@ -1,6 +1,33 @@
 # `?standDepth=told`: the balance knows how low the body still is after the stand
 
-*Claude (Opus 5.6), the surfer track, 24 December 2026, 01:23 UTC. Off by default. Built on 447e33803. **Not ridden yet:** what is here is the switch, its checks on the bench, and the lines it is judged by, written down before any ride.*
+*Claude (Opus 5.6), the surfer track, 24 December 2026, 01:23 UTC, ridden by 08:53 UTC. Built on 447e33803. **Ridden and refuted: it saves nobody, so it stays off.** Below the result are the fault it was made for, what it changes, its checks on the bench, and the lines it was judged by.*
+
+## Ridden: refuted, so it stays off
+
+*24 December 2026, 08:53 UTC. The lines at the end of this page were written before the rides and haven't been changed. The rides are those of [the first turn on the new waves](../first-turn-new-waves/README.md).*
+
+- **It doesn't save the surfers it was made for.** With L2 held at the stand and the stick over at 0.2 s, 30 of 57 are down within 2.5 s on the new map today, and 32 with the height told. The line was three quarters of today's or fewer.
+- **It doesn't pass either.** No row may have more than one more surfer down by 5 s: nothing held, stick at 0.2 s, seas 4 to 6: 18 to 20; nothing held, stick at 0.2 s, seas 1 to 3: 18 to 20. Over all twelve rows of the new map 387 of 684 are down by 5 s, 384 today: 10 lost, 7 saved.
+- **It turns a little further when the stick goes over during the rise.** With R2 and the stick at 0.2 s the nose is +4.9, +3.7 and +3.8 degrees further round 1, 1.5 and 2 s later, with L2 +2.4, +2.1 and +2.5. From 0.5 s on it makes no difference. That turn isn't free: within 2.5 s 16 are down with R2 where 12 are today, and 19 with nothing held where 13 are.
+
+| Down by 5 s after the stand: today, told | New map, seas 4 to 6 (28 surfers) | New map, seas 1 to 3 (29) | Older map, seas 1 to 6 (57) | Nose with the height told, 1 s after the stick (new map), deg |
+| --- | --- | --- | --- | --- |
+| Nothing held, stick at 0.2 s | 18, 20 | 18, 20 | 35, 35 | +0.8 |
+| Nothing held, stick at 0.5 s | 19, 19 | 17, 18 | 34, 33 | +0.2 |
+| Nothing held, stick at 1 s | 20, 20 | 16, 16 | 34, 31 | +0.0 |
+| Nothing held, straight on | 11, 11 | 8, 8 | 11, 12 |  |
+| R2 from 0.2 s, stick at 0.2 s | 16, 16 | 16, 16 | 31, 34 | +4.9 |
+| R2 from 0.2 s, stick at 0.5 s | 21, 22 | 18, 18 | 37, 36 | +0.3 |
+| R2 from 0.2 s, stick at 1 s | 19, 19 | 18, 18 | 37, 37 | +0.0 |
+| R2 from 0.2 s, straight on | 4, 4 | 5, 6 | 6, 6 |  |
+| L2 at the stand, stick at 0.2 s | 27, 26 | 27, 27 | 50, 50 | +2.4 |
+| L2 at the stand, stick at 0.5 s | 17, 16 | 20, 19 | 36, 36 | -0.1 |
+| L2 at the stand, stick at 1 s | 17, 17 | 18, 17 | 33, 32 | +0.0 |
+| L2 at the stand, straight on | 8, 8 | 6, 6 | 8, 7 |  |
+
+**Why it doesn't help.** The fault in the picture is real: on these waves the body stands 57 cm over the feet as it lands, and today's balance plans for 85 cm less what the legs have folded, as on the bench. So it is 28 cm off at the stand, and with L2 held still 19 cm 0.3 s later. (The 21 cm named below are another measure, of the lying body's builder.) But the fall isn't made there. With L2 held at the stand the legs push the body up with 1.4 times its weight 0.3 to 0.4 s after the stand, and as the push ends, at 0.8 s, only 0.65 of the weight is left on the feet. By then the surfer leans 26 degrees and the feet are at the edge of the sole. Told the true height it is 0.63 and the same edge (the middle of all 57 surfers on the new map). The rise throws the surfer, not what the balance knows of it. That fits `?standRise=low` (`claude/low-landing`), which changes the rise itself and took most of these falls away on other waves (45 of 54 down to 10).
+
+**Not done, because it fails its own line:** the stability report and the whole suite with the switch on, and the question which of the four places below makes the extra turn.
 
 ## The fault
 
@@ -20,7 +47,7 @@ The builder of the lying body found it (`claude/lying-body`, 16d994e7a): told th
 | R2: the legs' own depth, told today | 0 | 0 | 3 | 10 | 17 | 23 | 29 | 30 |
 | R2: told now | 28 | 26 | 25 | 27 | 29 | 30 | 30 | 30 |
 
-With the switch the height the balance plans for is the body's own, within 4 cm through the whole rise and in all three stances. Without it the two are up to 27 cm apart. Why the bench says 28 cm and the waves 21 isn't known yet; the rides will record both heights.
+With the switch the height the balance plans for is the body's own, within 4 cm through the whole rise and in all three stances. Without it the two are up to 27 cm apart. On the waves it is 28 cm as well (added after the rides).
 
 ## What it changes, and what it doesn't
 
@@ -33,7 +60,7 @@ In the rise after the stand the balance is told the legs' depth and the height s
 3. **The most lean it may be asked for:** 35 degrees standing tall, 40 in Crouch, 45 in Compress, and by the speed 38 up to 8.5 m/s and 45 from 10.5. Low in the rise it is up to 44, with nothing held too.
 4. **When a stance that was let go counts as over:** once the depth is under 5 cm.
 
-If the switch helps, any of the first three may be why. Every ride therefore records the depth it was told, the true height, the share of the balance that knows the water, and the lean asked.
+Any of the first three could have made it help. Every ride therefore recorded the depth it was told, the true height, the share of the balance that knows the water, and the lean asked.
 
 **What stays on the legs' depth, on purpose:**
 

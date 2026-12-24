@@ -379,7 +379,8 @@ not the thing being set.
   depth (`yawDepth`), not the commanded one [R, `AttachedRider.ts:3622, 4497`].
   *Corrected on 24 December 2026:* that holds for the legs only. In the 0.8 s after the stand the body rises by a change
   of pose that `yawDepth` doesn't contain, and there the plant **is** solving a low surfer on a tall pendulum, 20 to
-  28 cm off at the start. `docs/research/stability/stand-depth/README.md`, `?standDepth=told`.
+  28 cm off at the start. Told the true height, as many surfers fall (`?standDepth=told`, off;
+  `docs/research/stability/stand-depth/README.md` on `claude/stand-depth`).
 - **Half of the brief's fourth-row worry.** `stanceRoom` already has a 0.45 m row and `hipRange` already covers
   0.30–0.45 m; only `STANCE_TABLE`/`stanceAt` and `BODY_FRONTAL_SHARE` are keyed on three depths alone [R].
 - **That Problem A and Problem B might be the same thing.** They are not: A is a collapsed, non-deterministic ladder on
