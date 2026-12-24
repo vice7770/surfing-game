@@ -1,5 +1,7 @@
 import { CustomBlending, DataTexture, FloatType, InstancedBufferGeometry, Mesh, MeshStandardMaterial, NearestFilter, OneFactor, RGBAFormat, Uint16BufferAttribute, Vector4, ZeroFactor, type Texture, type WebGLRenderer } from 'three';
 import { waterHeightPars } from '../WaterSurface';
+import { steepLook, steepProgramKey } from '../water/steepGlsl';
+import { withSteepHeights } from './steepHeights';
 import { hazeLandKey, hazeLandRoute, onHazeLandChange, VIEW_TOWARD, withHazeLand } from '../water/hazeLand';
 import { horizonHazeUniforms } from '../water/horizonHaze';
 import { keepCompiledUniforms } from '../water/keptUniforms';
@@ -430,6 +432,8 @@ export class FoamPieces {
         .replace('#include <beginnormal_vertex>', vertex)
         .replace('#include <begin_vertex>', 'vec3 transformed = fpPlace.xyz;')
         .replace('#include <project_vertex>', project(info, look, early));
+      // On the Canyon's steep face the water stands where it is drawn: by the sea's own height a piece on the wall was under water and cut away.
+      if (steepLook.on && uniforms.steepHead) shader.vertexShader = withSteepHeights(shader.vertexShader);
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `${early ? `${EARLY_DEPTH}\n` : ''}#include <common>\n${fragmentPars}`)
         .replace('#include <color_fragment>', color(info, look))
@@ -442,7 +446,7 @@ export class FoamPieces {
       }
     };
     keepCompiledUniforms(material);
-    material.customProgramCacheKey = () => `breakline-foam5-pieces-${pile.key}${look === PIECES_LOOK ? '' : JSON.stringify(look)}${hazeLandKey(hazeLandRoute('front', 'rich'))}`;
+    material.customProgramCacheKey = () => `breakline-foam5-pieces-${pile.key}${look === PIECES_LOOK ? '' : JSON.stringify(look)}${hazeLandKey(hazeLandRoute('front', 'rich'))}${steepProgramKey()}`;
     onHazeLandChange(() => { material.needsUpdate = true; });
     this.mesh = new Mesh(geometry, material);
     this.mesh.onBeforeRender = (renderer) => { renderer.getCurrentViewport(screen); };
