@@ -683,7 +683,7 @@ where only it stands are down by 5 s.
 
 - **9 have a proven cause: the press passes the sole's edge in the first turn** (0.42 to 1.23 s after the stand, down by 0.82 to 1.33 s). All on Big, five starts on four waves, from 0 and 6 m. Today's surfer falls that way once. On the fresh waves alone it is 1 > 3 falls,
   and the press passes the edge at 4 starts more and 2 fewer (chance 0.344): the lead of the old waves is not confirmed by its own test, though it points the same way.
-- **22 have no single cause.** Most (15, all on Medium) turn 4 degrees or more further and come slower into the white water. That is not why they fall: of the 31 pairs where the new body is 4 degrees or more further round at 2 s, as many are down by 5 s today as with it
+- **22 have no single cause.** 15 of them, all on Medium, turn 4 degrees or more further, 13 of these also slower. That is not why they fall: of the 31 pairs where the new body is 4 degrees or more further round at 2 s, as many are down by 5 s today as with it
   (11 and 11). Without the pairs that hold a fall over the sole's edge it is 39 > 43 (by start 8 more, 5 fewer, 0.291; by wave 7 and 2, 0.090): can't tell.
 
 Looked at afterwards, so only a hint: from 0 and 6 m 13 > 27 down by 5 s, from 12 and 18 m 27 > 26.
