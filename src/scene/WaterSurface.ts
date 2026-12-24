@@ -1,5 +1,6 @@
 import { POCKET_FLOATS, PocketMap } from '../wave/pocketMap';
 import { createPocketUniforms, uploadPocket, withPocketWater } from './water/pocketGlsl';
+import { DeepBands } from './water/deepBands';
 import { DeepRows, createDeepMaterial, deepCoarseRows, deepPatchRows, followMaterial } from './water/deepWater';
 import { keepCompiledUniforms } from './water/keptUniforms';
 import {
@@ -392,6 +393,11 @@ export class WaterSurface {
   private fallbackSourceVersion = -1;
   /** The ride's deep water, solid and drawn first (`deepWater.ts`): the coarse water's rows and the patch's, made on first use. */
   private deep?: { coarse: DeepRows; patch: DeepRows; version: number; revision: number; placed: string };
+  /** Only the deep rows in the camera's view are drawn (`deepBands.ts`); off draws them all: the same picture, dearer. */
+  bandsInView = true;
+  private bands?: DeepBands;
+  /** The draw the bands were chosen for last. */
+  private looked?: { pass: number; camera: Camera };
   /** Off draws the whole ride's water see-through again: the same picture, dearer (to hold one against the other). */
   deepFirst = true;
   private maskGrid: SurfaceGrid;
@@ -822,7 +828,14 @@ export class WaterSurface {
       const place = (camera: Camera) => this.placePatch(camera);
       const cells = Math.round(PATCH_SIZE / PATCH_SPACING);
       this.deep = {
-        coarse: new DeepRows(this.mesh, createDeepMaterial(original, this.withoutWash), () => this.source.grid.nx - 1, place),
+        coarse: new DeepRows(this.mesh, createDeepMaterial(original, this.withoutWash), () => this.source.grid.nx - 1, (camera, renderer) => {
+          place(camera);
+          // three asks before each piece: once a pass, or the list would change under the pieces still to come.
+          const pass = renderer.info.render.frame;
+          if (this.looked?.pass === pass && this.looked.camera === camera) return;
+          this.looked = { pass, camera };
+          this.bands?.look(camera, this.source.grid);
+        }),
         patch: new DeepRows(this.patch, createDeepMaterial(original, this.withoutWash, richPatchDiscard), () => cells, place),
         version: -1, revision: -1, placed: '',
       };
@@ -842,6 +855,14 @@ export class WaterSurface {
     if (this.deep.revision === this.dataRevision) return;
     this.deep.revision = this.dataRevision;
     coarse.set(deepCoarseRows(this.surfaceData, this.bedData, nx, nz));
+    if (!this.bandsInView) {
+      coarse.draw();
+      return;
+    }
+    if (this.bands?.nx !== nx || this.bands.nz !== nz) this.bands = new DeepBands(nx, nz);
+    this.bands.set(this.surfaceData, coarse.deep);
+    this.looked = undefined;
+    coarse.draw(this.bands.pieces);
   }
 
   /** The patch's deep rows where `rect` puts it, and the light the water has now: before each draw, from its camera. */
@@ -850,8 +871,8 @@ export class WaterSurface {
     const { coarse, patch } = this.deep;
     const original = this.mesh.material;
     const version = this.deep.version;
-    followMaterial(coarse.mesh.material, original, version);
-    this.deep.version = followMaterial(patch.mesh.material, original, version);
+    followMaterial(coarse.material, original, version);
+    this.deep.version = followMaterial(patch.material, original, version);
     const placed = `${this.dataRevision} ${rect.x0} ${rect.z0} ${rect.x1} ${rect.z1}`;
     if (placed === this.deep.placed) return;
     this.deep.placed = placed;
@@ -1350,7 +1371,7 @@ export class WaterSurface {
   dispose(): void {
     for (const rows of this.deep ? [this.deep.coarse, this.deep.patch] : []) {
       rows.mesh.geometry.dispose();
-      rows.mesh.material.dispose();
+      rows.material.dispose();
     }
     this.mesh.geometry.dispose();
     this.patch.geometry.dispose();
