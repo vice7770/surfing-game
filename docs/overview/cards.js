@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T07:11:27+01:00',
+  updated: '2026-12-24T07:48:37+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -21,8 +21,8 @@ window.LINEUP = {
 
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 1, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'The film is in the chat: the very steep part seen from the water, today on the left, new on the right, 24° against 64° at its steepest. The surfer in it only stands there to show the size. The wall stands for 12 seconds on Big and runs along with the white. With a surfer on it, it makes each step of the sea 1.5 ms longer, and the sea has no such room. The white still lies on the wall like a thin veil: the new foam replaces it.',
-      next: 'The three costly parts of the steep wall are rewritten; what they save is measured in the quiet hour at about seven. The trial of a gentler reef is over: it made the next Big waves about 30 cm lower, so your reef stays as it is. Then the foam falling down the steep face, our surfer on it, and the tube.',
+      now: 'The very steep part costs half of what it did, 0.7 ms a step, and the faster sea makes room for it. Its last checks are running.',
+      next: 'Then the foam falling down the steep face, our surfer on it, and the tube. The trial of a gentler reef is over: it made the next Big waves about 30 cm lower, so your reef stays as it is.',
       crew: [
         { does: 'Builds the very steep part', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -62,7 +62,7 @@ window.LINEUP = {
       next: 'What the repairs cost is being measured in the quiet hour. Then they come to you with pictures, as part of the next version of your game. Later the Wave Pool’s tube gets the same light.' },
     { id: 'beach-foam', area: 'Foam', state: 'now', agents: 1, title: 'Foam like a rug at the beach', crew: [{ does: 'Finds out why the foam has straight sides, then cures it', model: 'Opus 5.6', effort: 'xhigh' }],
       what: 'On the shallow water at the Canyon’s beach a strip of white foam sometimes lies like a rug, with straight sides. It is in your game now.',
-      now: 'Found last night in a test picture of a Big wave, seen from the sand. First the cause is looked for in the numbers. Only the drawing will change, not the ride.',
+      now: 'Found last night in a test picture of a Big wave, seen from the sand. There is a suspect in the code: the game remembers how far down the wave the foam once reached, and may carry that reach on up the beach. The numbers that prove it or not are running. Only the drawing will change, not the ride.',
       next: 'The cure, then a picture from the sand and one from above, today beside new.' },
     { id: 'board-splash', area: 'Waves', state: 'now', agents: 1, title: 'A splash that follows the speed, and a board that digs into the water',
       what: 'The board cuts a groove into the water, and the water closes again behind it. The splash grows with how hard the board turns, and with the speed.',
@@ -74,15 +74,15 @@ window.LINEUP = {
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
       now: 'Please don’t choose from the older film in the chat (tall above, sunk below): it shows an older version of the foam. Done tonight: the pieces have their light, the front ends full and blunt, the pieces end torn above the water instead of along a line, and the towers of foam that stood much too tall are gone on both test seas. A picture before and now is in the chat. The price: the foam turns over a little slower. One fault is left: where a big wave lands close to you, single pieces look like torn paper. On your own screen the foam costs at most one step of sharpness, at 60 pictures a second.',
-      next: 'What it costs, measured in the quiet hour at about seven. Then the paper look close by, one short try. Then the film of the choice on your own new waves, tall above, sunk below, and I ask you which one you want. After that your word on putting it in your game, then the splash from the board.',
+      next: 'The paper look close by, one short try. Then the film of the choice on your own new waves, tall above, sunk below, and I ask you which one you want. After that making it cheaper: on the ride it costs one step of sharpness, as agreed, but right at a breaking wave one to two steps, and the sea runs 4 to 5 % slow there. Then your word on putting it in your game, then the splash from the board.',
       crew: [
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws the pieces, and makes them cheaper', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
     { id: 'picture-speed', area: 'Waves', state: 'now', agents: 2, title: 'Room for 60 pictures a second on your screen',
       what: 'Your game has to draw 60 pictures a second in full sharpness, with the sea at full speed. On 10 December it did. Now it lowers its own sharpness to keep up, even without the new foam.',
-      now: 'The quiet hour is running, and it corrected something. The drawing savings alone give full sharpness on the open wave, but not right at a breaking wave: there one step of the sea takes nearly all the time there is, 16 of 16.7 ms, and your game drops to 72 and then 50 % sharpness. The version that joins the savings with the faster sea holds 85 % there, 100 % on the ride, with 60 pictures a second and the sea at full speed. One step of the sea now takes 9 ms, and every wave is the same to the last digit.',
-      next: 'That version has passed 1,443 tests and 78 changes of the graphics level in the menu, but not every test that touches the changed parts. The other 134 test files run right after the quiet hour. If they pass, you get one question with a pair of pictures. The steep part and the foam need the room it makes.',
+      now: 'The quiet hour is over. Right at a breaking wave your game drops to about half sharpness today; the joined version holds 85 % there, and full sharpness on the ride, with 60 pictures a second. In a minute of play today 30 pictures come late, with the savings none. One step of the sea takes 9 ms in place of 16. But one of the older tests fails with the faster sea, in a special case your game probably never uses. Its builder is curing it now.',
+      next: 'When that is cured and all other tests have passed, you get one question about this version, with a pair of pictures. After that the water far away is drawn with fewer lines, where nobody can see it: that makes room for the foam and helps the M1.',
       crew: [
         { does: 'Makes a picture cheaper to draw', model: 'Opus 5.6', effort: 'high' },
         { does: 'Makes a step of the sea cheaper', model: 'Opus 5.6', effort: 'high' },
