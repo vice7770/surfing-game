@@ -1,16 +1,18 @@
 /**
  * Is the drawn head where the physics' head is, once the surfer is back on the board (and in the water)? Every recorded fall with the get-up key, the drawn skull's middle (half way from its joint to the crown) beside the
- * physics' head: how much higher it is drawn, and how often one is out of the water and the other isn't. Env: DIRS, EXTRA (JSON: options), ONLY, FOR (12).
+ * physics' head: how much higher it is drawn, and how often one is out of the water and the other isn't. The drawing's own switch goes with EXTRA's fallUp, or by DRAW=on|off. Env: DIRS, EXTRA (JSON: options), ONLY, FOR (12).
  */
 import { Vector3 } from 'three';
 import { backKeys, STEP } from './common';
 import { DrawnSurfer } from './drawn';
 import { forEachFall } from './falls';
+import { RIG_SWITCHES } from '../../../../src/scene/rig/stanceBlend';
 
 type Any = any;
 const E = process.env, FOR = Number(E.FOR ?? 12), only = E.ONLY?.split(','), a = new Vector3();
 interface Bin { over: number[]; along: number[]; n: number; outUnder: number; underOut: number; bothOut: number; crownUnder: number }
 const bin = (): Bin => ({ over: [], along: [], n: 0, outUnder: 0, underOut: 0, bothOut: 0, crownUnder: 0 }), bins: Record<string, Bin> = { 'in the water': bin(), climbing: bin(), 'lying, first 1.5 s': bin(), 'lying after': bin() };
+const extra: Any = JSON.parse(E.EXTRA ?? '{"climbWater":"board","fallUp":"on"}'); RIG_SWITCHES.fallUp = (E.DRAW ?? extra.fallUp) === 'on' ? 'on' : undefined;
 for (const dir of E.DIRS!.split(',')) {
   let who: DrawnSurfer | undefined, made: Any;
   forEachFall(dir, (f) => {
@@ -27,7 +29,7 @@ for (const dir of E.DIRS!.split(',')) {
     }
     if (worst.d) console.log(`${dir.split('/').pop()} ${f.name} ${f.style}: on the board, head out and drawn head under, at worst ${worst.d.toFixed(2)} m lower, ${worst.t.toFixed(2)} s after the fall (board's deck ${(Math.acos(worst.up) * 180 / Math.PI).toFixed(0)}° from level)`);
     who = undefined;
-  }, { extra: JSON.parse(E.EXTRA ?? '{"climbWater":"board","fallUp":"on"}'), only: only && ((name, style) => only.includes(name) || only.includes(`${name} ${style}`)),
+  }, { extra, only: only && ((name, style) => only.includes(name) || only.includes(`${name} ${style}`)),
     before: (session, _w, t, f) => { if (made !== session) { made = session; who = new DrawnSurfer(session, f.opts); } who!.draw(t, f.ride.inputs[Math.round(t / STEP) - 1]); } });
 }
 const q = (v: number[], p: number) => { const s = v.slice().sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))].toFixed(2) : '-'; };

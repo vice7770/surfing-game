@@ -61,6 +61,9 @@ for (const [k, title] of names.map((n) => n.split('='))) {
   body += at(3, g);
   body += '</g>'; y += top + ch + 34;
 }
-const head = [process.env.TITLE ?? '', ...(process.env.NOTE ?? '').split('|')], top = 34 + 20 * head.length, M0 = 28;
-writeFileSync(out, `<svg xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" width="${1.3 * (W + 2 * M0)}" height="${1.3 * (y + top + 10)}" viewBox="0 0 ${W + 2 * M0} ${y + top + 10}"><rect width="100%" height="100%" fill="#ffffff"/><g transform="translate(${M0} 0)">${text(0, 34, head[0], { bold: true, fill: INK, size: 22 })}${head.slice(1).map((l, i) => text(0, 58 + 20 * i, l, { size: 14, fill: INK })).join('')}</g><g transform="translate(${M0} ${top})">${body}</g></svg>`);
+/** The scales, as drawn in `cut`: the water's speed past the body (its own less the body's), the push of the water on each part against the surfer's weight, a metre. */
+const KEY = (y) => arrow(0, y, 25, 0, '#0f4a96', 1.6) + text(34, y + 4, 'the water past the body, 5 m/s') + arrow(250, y, 60, 0, C[1], 2.4) + text(318, y + 4, 'the push on a part, as strong as the surfer\'s weight')
+  + `<path d="M650 ${y - 4}v8M650 ${y}h${S}M${650 + S} ${y - 4}v8" stroke="${INK}" stroke-width="1.4" fill="none"/>` + text(658 + S, y + 4, '1 m') + `<rect x="760" y="${y - 6}" width="16" height="12" fill="rgb(150,196,244)"/>` + text(784, y + 4, 'white water (paler: more air)');
+const head = [process.env.TITLE ?? '', ...(process.env.NOTE ?? '').split('|')], top = 62 + 20 * head.length, M0 = 28;
+writeFileSync(out, `<svg xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" width="${1.3 * (W + 2 * M0)}" height="${1.3 * (y + top + 10)}" viewBox="0 0 ${W + 2 * M0} ${y + top + 10}"><rect width="${W + 2 * M0}" height="${y + top + 10}" fill="#ffffff"/><g transform="translate(${M0} 0)">${text(0, 34, head[0], { bold: true, fill: INK, size: 22 })}${head.slice(1).map((l, i) => text(0, 58 + 20 * i, l, { size: 14, fill: INK })).join('')}${KEY(38 + 20 * head.length)}</g><g transform="translate(${M0} ${top})">${body}</g></svg>`);
 console.log(out, 'height', y + top);
