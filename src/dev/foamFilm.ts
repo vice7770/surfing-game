@@ -57,6 +57,10 @@ interface FoamShot {
   rise?: boolean;
   /** The ring itself, a file a moment: all places (x, y, z, age), then all speeds with kind and size. */
   ring?: boolean;
+  /** The steps at which the first camera draws the held moment again with one layer less at a time, to find what draws a fault: the parts of the water's own colour (`PEELS`), then every object in the scene. */
+  peel?: number[];
+  /** Points of the first camera's picture, in pixels: where on the water each lies, and what the water has there (`probeWater`). */
+  probe?: Record<string, [number, number][]>;
   /** The drawn water's own white across the wave at these places along the beach: out to sea, height, foam, air, every metre. */
   across?: number[];
   /** How many steps before each moment are drawn, 12 without it: the live foam (`FoamLive`) only moves in drawn steps, and needs about 300 to be itself. */
@@ -185,6 +189,9 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
           await shoot(key, what ? `${label}-${what}` : label);
         };
         await draw('');
+        const probe = async (what: string) => { if (key === cameras[0].key && shot.probe?.[at]) await log({ step: at, probe: what, at: probeWater(mode, camera, shot.probe[at], width, height) }); };
+        await probe('as drawn');
+        if (key === cameras[0].key && shot.peel?.includes(at)) await drawPeeled(hooks, draw, log, probe);
         if (shot.looks && mode.liveFoam) await drawLooks(hooks, shot.looks, draw, camera, before && { ...before, dt: (at - before.at) * STEP });
         if (shot.layers === true || shot.layers?.includes(at)) {
           const raised = (window as Any).waterRollerFront as (on: boolean) => void;
@@ -332,6 +339,77 @@ async function tryRides(hooks: RecordingHooks, again: () => Promise<void>, tries
   }
 }
 
+/** Parts of the water's colour, each with how it goes and comes back: `water` is the tank's, `mood` and `gains` the numbers its programs share. */
+const PEELS: Record<string, (water: Any, mood: Any, gains: Any) => () => void> = {
+  band: ({ materialUniforms: { waterRollerColumns: u } }) => { const was = u.value; u.value = 0; return () => { u.value = was; }; },
+  under: (water) => toned(water, () => undefined),
+  underAir: (water) => toned(water, (tone) => tone && ((surface, air, grid) => { const was = air.slice(); tone(surface, air, grid); air.set(was); })),
+  underFoam: (water) => toned(water, (tone) => tone && ((surface, air, grid) => { const was = surface.slice(); tone(surface, air, grid); surface.set(was); })),
+  /** The engine's air held to the most the sea's own ever is, a fifth. */
+  airOverFifth: (water) => toned(water, (tone) => (surface, air, grid) => { tone?.(surface, air, grid); for (let n = 0; n < air.length; n += 2) air[n] = Math.min(0.2, air[n]); }),
+  air: (water) => toned(water, (tone) => (surface, air, grid) => { tone?.(surface, air, grid); air.fill(0); }),
+  seaAir: (water) => toned(water, (tone) => (surface, air, grid) => { air.fill(0); tone?.(surface, air, grid); }),
+  foam: (water) => toned(water, (tone) => (surface, air, grid) => { tone?.(surface, air, grid); for (let n = 1; n < surface.length; n += 2) surface[n] = 0; }),
+  lace: (water) => { water.setFoamLace(false); return () => water.setFoamLace(true); },
+  crestLight: (_water, mood) => { const v = mood.waterMoodLight.value, was = v.w; v.w = 0; return () => { v.w = was; }; },
+  sunLobe: (_water, mood) => { const v = mood.waterMoodLight.value, was = v.y; v.y = 0; return () => { v.y = was; }; },
+  glow: (_water, _mood, gains) => { const v = gains.waterLookGains.value, was = v.clone(); v.set(0, 0, 0, 0); return () => { v.copy(was); }; },
+};
+type Tone = (surface: Float32Array, air: Float32Array, grid: unknown) => void;
+function toned(water: Any, change: (tone: Tone | undefined) => Tone | undefined): () => void {
+  const was = water.foamTone;
+  water.foamTone = change(was);
+  water.written = undefined;
+  return () => { water.foamTone = was; water.written = undefined; };
+}
+
+/** On a held picture the pieces' clock can stand a rounding ahead of the sea's, and the engine then writes no white under them (`PhysicalMode.loadFoamLive`, `lag >= 0`): set it level. */
+function levelClock(mode: Any): void {
+  const now = mode.host?.snapshot.status.seaTime as number;
+  if (mode.liveFoam?.time > now) mode.liveFoam.time = now;
+}
+
+async function drawPeeled(hooks: RecordingHooks, draw: (what: string, set?: () => void) => Promise<void>, log: (line: unknown) => Promise<void>, probe: (what: string) => Promise<void>): Promise<void> {
+  const mode = hooks.mode as Any, { water } = mode.rollerFront;
+  levelClock(mode);
+  const [{ waterMoodUniforms }, { lookTuneUniforms }] = [await import('../scene/water/waterMood'), await import('../scene/water/lookSwitches')];
+  for (const [name, off] of Object.entries(PEELS)) {
+    if (name === 'lace' && !mode.liveFoam) continue;
+    const back = off(water, waterMoodUniforms, lookTuneUniforms);
+    await draw(`no-${name}`);
+    if (name === 'under') await probe('without the engine\'s white');
+    back();
+  }
+  // Moved out of the picture, not made invisible: the game shows its objects again before every picture.
+  const drawn: Any[] = [];
+  mode.scene.traverseVisible((o: Any) => { if ((o.isMesh || o.isPoints || o.isLine) && o.layers.mask & 1) drawn.push(o); });
+  for (const [n, o] of drawn.entries()) {
+    const { mask } = o.layers;
+    o.layers.mask = 0;
+    await draw(`object-${String(n).padStart(2, '0')}`);
+    o.layers.mask = mask;
+  }
+  await log({ objects: drawn.map((o, n) => `${n} ${o.name || o.type} ${o.material?.name || o.material?.customProgramCacheKey?.()?.slice?.(0, 60) || o.material?.type} in ${o.parent?.name || o.parent?.type}`) });
+  await draw('again');
+}
+
+/** Where the picture's points lie on the water, and the height, foam, air and plume of its nodes there (the sea's own, and as drawn), with the drawn band's entries of that column. */
+function probeWater(mode: Any, camera: PerspectiveCamera, points: [number, number][], width: number, height: number): unknown[] {
+  const { water } = mode.rollerFront, { surfaceData, aerationData, grid } = water;
+  const uniforms = water.materialUniforms, table = uniforms.waterRoller.value.image.data as Float32Array, columns = (uniforms.waterRoller.value.image.width as number) / 2;
+  const r = (v: number) => +v.toFixed(3);
+  return points.map(([px, py]) => {
+    const way = camera.position.clone().set((2 * px) / width - 1, 1 - (2 * py) / height, 0.5).unproject(camera).sub(camera.position).normalize();
+    const at = camera.position.clone();
+    for (let k = 0; k < 6000 && at.y > sampleCubicHeight(surfaceData, grid, at.x, at.z); k += 1) at.addScaledVector(way, 0.05);
+    const i = Math.round((at.x - grid.xMin) / grid.spacing), j = Math.round((at.z - grid.zMin) / grid.spacing);
+    const around = [-3, -2, -1, 0, 1, 2, 3].map((d) => { const n = 2 * (j * grid.nx + i + d); return [grid.xMin + (i + d) * grid.spacing, surfaceData[n], surfaceData[n + 1], aerationData[n], aerationData[n + 1]].map(r); });
+    const column = Math.round((at.x - uniforms.waterRollerColumn0.value) / uniforms.waterRollerColumnWidth.value);
+    const band = [-2, -1, 0, 1, 2].map((d) => Array.from({ length: Math.round(table.length / (8 * columns)) }, (_, slot) => Array.from(table.subarray(8 * (slot * columns + column + d), 8 * (slot * columns + column + d) + 8), r)).filter((e) => e[2] > 0));
+    return { px, py, x: r(at.x), y: r(at.y), z: r(at.z), around, column, band };
+  });
+}
+
 const sheets = new Map<string, Promise<PiecesAsset>>();
 const sheetOf = async (folder = 'assets/foam-engine') => {
   if (!sheets.has(folder)) sheets.set(folder, import('../scene/foamLive/piecesAsset').then(({ loadPieces }) => loadPieces(folder)));
@@ -350,6 +428,7 @@ async function drawLooks(hooks: RecordingHooks, looks: NonNullable<FoamShot['loo
   const live = mode.liveFoam;
   const texture = (data: Float32Array) => Object.assign(new DataTexture(data, 512, 256, RGBAFormat, FloatType), { needsUpdate: true });
   const { water } = mode.rollerFront;
+  levelClock(mode);
   const { FoamPieces, PIECES_LOOK } = await import('../scene/foamLive/FoamPieces');
   const tone = water.foamTone;
   for (const [name, { look, sheet, under = true, held, pan = 0, lace = true }] of Object.entries(looks)) {
