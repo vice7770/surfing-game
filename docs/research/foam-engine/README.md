@@ -245,8 +245,8 @@ triangles, on 5 to 11 m² of all five, at worst by 0.19.
 
 **Its price.** The first one took 0.4 to 0.5 ms more a step in Node. The built one only visits the edge of the raised air. The rest of `write` was made
 faster with it, by sums whose answer is known and small lists it doesn't need: foam and air stay the same numbers.
-Together `write` costs 0.04 ms more a step in Node than before any cure. In the running game, 1,103 steps on the page's main thread with both versions
-doing the same work in each, on a full machine: the middle 1.2 ms against 1.1, on a clock that counts in tenths. So the price is near 0.1 ms and not settled finer.
+Together `write` costs 0.04 ms more a step in Node than before any cure. In the running game, on the page's main thread, with
+both versions doing the same work in each step, it is **0.07 ms**: 1.08 against 1.01 in the mean of 2,008 steps, on a full machine (standard error 0.002).
 
 In the ride, with the first cure, the same held moments drawn three ways (`peel` with `peels: ["seaDepth", "underAir"]`; `seaDepth` is the water as before the cure):
 
