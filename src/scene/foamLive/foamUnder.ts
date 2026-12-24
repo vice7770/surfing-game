@@ -1,4 +1,5 @@
 import { FOAM_FRONT_FIELD as R, FOAM_FRONT_STRIDE } from '../../wave/foamEngine/foamBirths';
+import { FOAM_LENS } from './foamFill';
 import type { SurfaceGrid } from '../WaterSurface';
 
 /**
@@ -27,8 +28,8 @@ export const FOAM_UNDER = {
   bright: [0.02, 0.16] as const,
   /** Across the front's edge the white goes from all to nothing over so many nodes: fewer, and it steps from node to node. */
   edge: 2.5,
-  /** The mean of the law's lens over its length, over its top (`foamMotion`'s `LENS`). */
-  lens: 0.66,
+  /** The mean of the law's lens over its length, over its top. */
+  lens: FOAM_LENS,
 } as const;
 
 const smooth = (from: number, to: number, v: number) => { const t = Math.min(1, Math.max(0, (v - from) / (to - from))); return t * t * (3 - 2 * t); };

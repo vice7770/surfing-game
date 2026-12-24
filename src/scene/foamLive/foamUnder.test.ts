@@ -81,7 +81,7 @@ describe('the water\'s white under the live pieces of foam', () => {
 
   it('leaves the water alone under a centimetre of foam, and is half white under three', () => {
     expect(white(crest(0.006)).at(20, 20)).toBe(0);
-    const some = white(crest(0.03 * 0.66)).at(20, 20);
+    const some = white(crest(0.03 * FOAM_UNDER.lens)).at(20, 20);
     expect(some).toBeGreaterThan(0.3);
     expect(some).toBeLessThan(0.7);
   });

@@ -43,7 +43,7 @@ It still isn't real foam: edges too crisp, no drops or mist, and I looked at sti
 | Gusts | along the crest every 1.2 h (±45 %) and 5 h (±35 %), at 1 and 0.35 a second; toe ±20 % of the length. Fingers live 0.35 to 0.5 s | Wang; fingers 0.10–0.15 s in the laboratory (Wüthrich), scaled up by me | B |
 | **How they pile** | | | |
 | Length | `L = 3.3 √F`: 0.8 m, 1.9 m, 3.2 m; 2.9 H when full | same shape at every size (Duncan, [Carini 2015](https://faculty.washington.edu/jmt3rd/Publications/Carini2015.pdf)) | A |
-| Lens | mean depth `F ÷ L` = 8, 17, 29 cm; `∝ (1 − s/L)^0.75` from the crest | fits the area | C |
+| Lens | mean depth `F ÷ L` = 8, 17, 29 cm; with `u = 1 − s/L`: `F ÷ L × (2.14 √u − 0.86 u)` since 24 December 2026, `1.75 F ÷ L × u^0.75` before. None is born ahead of the toe | the balance of the foam's push, its weight and the water's drag at β = 0.15; the same shape as a laser's over real surf ([Martins 2018](https://purehost.bath.ac.uk/ws/files/170060912/Martins_et_al_JGR2018.pdf)) and in hydraulic jumps ([Wang 2017](https://staff.civil.uq.edu.au/h.chanson/reprints/Wang_Leng_Chanson_eacm_2017.pdf)) | B at the toe, C at the crest |
 | Top | 1.04 to 1.17 H (tube 1.28 to 1.35, a little high) | test | C |
 | How dense | a box is full, and pushes, when it holds its own volume of loose foam: the pile stands as tall as its foam is deep, at 0.45 water (see "How tall the pile stands") | the density of the row "Foam in the mass" | A |
 | Hold up | a piece rests on the foam counted below it in its cell | test | C |

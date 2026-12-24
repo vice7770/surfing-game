@@ -185,6 +185,15 @@ vec4 foamRowsRead( sampler2D sheet, int level, vec2 cell, float row ) {
 }
 `;
 
+/**
+ * How deep a front's foam lies, over its depth at the crest (LAWS.md, "Lens"): `u` is 1 at the crest and 0 at the toe. From the balance of its
+ * own push, its weight and the water's drag: blunt at the toe, nearly even behind it. `FOAM_LENS`: its mean over the front's length, with what lies behind the crest.
+ */
+export const FOAM_LENS = 0.87;
+export const foamLawPars = /* glsl */ `
+float foamLaw( float u ) { return u <= 0.0 ? 0.0 : ( sqrt( u ) - 0.4 * u ) / 0.6; }
+`;
+
 /** Places along the face a row's profile is worked out at, from the crest to `FACE_REACH` lengths of its mass. */
 const FACE_STEPS = 16;
 const FACE_REACH = 1.6;
@@ -223,6 +232,7 @@ float foamFaceAlong( int row, float ahead, float long_ ) {
 
 /** One point a front, that works out its whole profile once; the fragments only write it down. */
 const FACE_VERTEX = /* glsl */ `
+${foamLawPars}
 uniform sampler2D foamFront;
 /** 1: along the face. 0: laid level ahead of the crest. */
 uniform float along;
@@ -274,7 +284,7 @@ void main() {
   float even = 0.0, leans = 0.0;
   for ( int k = 0; k < ${FACE_STEPS}; k ++ ) {
     float s = float( k ) * one / reach;
-    float lens = s < 1.0 ? pow( 1.0 - s, 0.75 ) : 0.0;
+    float lens = foamLaw( 1.0 - s );
     float thick = along > 0.5 ? 1.0 / max( 0.3, steep[ k ] / sqrt( 1.0 + steep[ k ] * steep[ k ] ) ) : 1.0;
     if ( k == 0 ) lens *= 0.5;
     even += lens;

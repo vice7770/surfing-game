@@ -100,10 +100,10 @@ function strip(power: number, H: number, pace: number, depth: number, seconds = 
       if (r < -FOAM_LAW.behind || r > 1) continue;
       const gust = 1 + 0.45 * noise((i * CELL) / (1.2 * depth), t, 3.3, 7) + 0.35 * noise((i * CELL) / (5 * depth), 0.35 * t, 9.3, 8);
       const reach = 1 + 0.22 * noise((i * CELL) / depth, 1.3 * t, 1.7, 6);
-      const lens = r < 0 ? 1 - smooth(0, FOAM_LAW.behind, -r) : Math.max(0, 1 - r / reach) ** 0.75;
+      const lens = r < 0 ? 1 - smooth(0, FOAM_LAW.behind, -r) : r < reach ? (Math.sqrt(1 - r / reach) - 0.4 * (1 - r / reach)) / 0.6 : 0;
       const o = i * NS * 4 + j * 4;
       const lies = pile[o] + pile[o + 1] + pile[o + 2] + pile[o + 3];
-      owed[i * NS + j] += Math.min(20, ((Math.max(0, (D / 0.66) * gust * lens - lies) / FILL) * CELL ** 2 * dt) / (cube * meanCube));
+      owed[i * NS + j] += Math.min(20, ((Math.max(0, (D / 0.87) * gust * lens - lies) / FILL) * CELL ** 2 * dt) / (cube * meanCube));
       while (owed[i * NS + j] > 1) {
         owed[i * NS + j] -= 1;
         const x = (i + chance()) * CELL, sb = s + (chance() - 0.5) * CELL, d = (least ** -2 - chance() * (least ** -2 - most ** -2)) ** -0.5;

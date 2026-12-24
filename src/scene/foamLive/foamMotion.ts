@@ -1,6 +1,6 @@
 import { DataTexture, FloatType, RedFormat, RGFormat, Vector2, Vector4, type IUniform, type WebGLRenderer } from 'three';
 import { FOAM_LAWS } from '../../wave/foamEngine/foamBirths';
-import { FOAM_PACKED, FOAM_PILE_CELLS, FOAM_PILE_LEVELS, FoamPile, foamPilePars, foamRowsPars, foamBedPars, foamFacePars, foamWaterPars, type FoamFrontUniforms, type FoamWaterUniforms } from './foamFill';
+import { FOAM_LENS, FOAM_PACKED, FOAM_PILE_CELLS, FOAM_PILE_LEVELS, FoamPile, foamPilePars, foamRowsPars, foamBedPars, foamFacePars, foamLawPars, foamWaterPars, type FoamFrontUniforms, type FoamWaterUniforms } from './foamFill';
 import { FoamEddies, foamChancePars, foamChancePicture, foamEddyPars } from './foamChance';
 import { FOAM_SPRAY, foamSprayPars } from './foamSpray';
 import { FOAM_FAR_BEHIND, FOAM_FAR_CELLS, FOAM_CLOSING, FOAM_PICKS, FOAM_STRIP, FoamRows, frontsNeed, pickFar, pickFronts } from './foamPick';
@@ -148,10 +148,9 @@ const OPEN_LEAST = 6000;
 
 /** From here on, m from the middle of the grid, the pieces without a past take over, over 20 m; the grid ends at 124. */
 export const FOAM_FAR_FROM = 100;
-/** The part of a front that is looked at for births, in lengths of the mass from the crest, and the share of its area the law's lens fills. */
+/** The part of a front that is looked at for births, in lengths of the mass from the crest. */
 const FROM = -0.18;
 const UNTO = 1.25;
-const LENS = 0.66;
 
 const COMMON = /* glsl */ `
 uint foamDice( uvec3 q ) {
@@ -285,7 +284,7 @@ vec2 foamHumpsOf( float at, float size, float r, float which, float tall, float 
 /** \`deep\`, \`length_\`, \`pace\`: the mass's mean depth, its length and the wave's speed: from them follow how tall a hump of strength 1 is and how far it runs. */
 vec2 foamHumps( vec2 xz, vec2 way, float r, float size, float deep, float length_, float pace ) {
   float runs = min( 1.2, ( top - 1.0 + 0.5 * tips ) * slope_ / 0.3 * pace * humpLife / max( 0.1, length_ ) );
-  float tall = max( 1e-3, 2.0 * gusts * deep / ${LENS} );
+  float tall = max( 1e-3, 2.0 * gusts * deep / ${FOAM_LENS} );
   vec3 steps = foamSteps( size );
   // Along the nearer axis of the sea, as in \`foamInFront\`.
   bool alongX = abs( way.y ) >= abs( way.x );
@@ -297,22 +296,25 @@ vec2 foamHumps( vec2 xz, vec2 way, float r, float size, float deep, float length
   return sum / ( 1.0 + 0.5 * sum.x );
 }
 
+${foamLawPars}
 /** How deep the loose foam should lie at a place, m: \`r\` lengths ahead of a crest that is \`high\` tall and runs toward \`way\`, its mass \`deep\` in the mean; the law's lens, gusts and lumps on it, fingers at its toe. */
 /** Counted into two cells, smoothed over three and read between two: that spreads a point by 0.91 of a cell. */
 float foamSmear( float cell, float length_ ) { return 0.91 * cell / max( 0.1, length_ ); }
 float foamLens( float r, float reach ) {
-  return r < 0.0 ? 1.0 - smoothstep( 0.0, ${(-FROM).toFixed(2)}, - r ) : pow( max( 0.0, 1.0 - r / max( 0.1, reach ) ), 0.75 );
+  return r < 0.0 ? 1.0 - smoothstep( 0.0, ${(-FROM).toFixed(2)}, - r ) : foamLaw( 1.0 - r / max( 0.1, reach ) );
 }
 /**
  * \`soft\`: how far the counting smears what it counts, in lengths of the mass (\`foamSmear\`). The lens is smeared as far, else
  * the foam at the crest, with none behind it, never looks enough: with cells of 1 m the births poured in twice the law's.
+ * \`born\`: ahead of the toe the smear alone asks for foam, too. It may lie there, but none is born there.
  */
-float foamWish( vec2 xz, vec2 way, float r, float deep, float high, float lump, float humps, float soft ) {
+float foamWish( vec2 xz, vec2 way, float r, float deep, float high, float lump, float humps, float soft, bool born ) {
   // Short: the humps, from crest to trough. Long: never more than \`surges\`, else a weak one empties metres of the front.
   float gust = ( 1.0 + gusts * ( 2.0 * humps - 1.0 ) ) * ( 1.0 + surges * clamp( 1.2 * foamAlong( xz, way, 5.0 * high, 0.35 * time, 9.3 ), - 1.0, 1.0 ) );
   float reach = ( 1.0 + 0.07 * foamAlong( xz, way, high, 1.3 * time, 21.7 ) + 0.22 * fingers * foamAlong( xz, way, 0.6 * high, 1.8 * time, 51.7 ) ) * mix( 1.0, sqrt( gust ), 0.5 );
+  if ( born && r >= reach ) return 0.0;
   float lens = 0.6667 * foamLens( r, reach ) + 0.1667 * ( foamLens( r - 1.732 * soft, reach ) + foamLens( r + 1.732 * soft, reach ) );
-  float body = amount * deep / ${LENS} * gust * lens, up = body * 1.1 * lumps * lump;
+  float body = amount * deep / ${FOAM_LENS} * gust * lens, up = body * 1.1 * lumps * lump;
   // A lump on a strong hump would stand up like a chimney: not taller than 1.2 times its width, about 1.5 lumpSize.
   if ( up > 0.0 ) up /= length( vec2( 1.0, up / ( 1.8 * lumpSize * 0.3 * high ) ) );
   return max( 0.0, body + up );
@@ -373,7 +375,7 @@ void far( ivec2 slot ) {
   vec2 slope;
   vec4 water = foamWaterAt( xz, slope );
   if ( water.x - foamBedAt( xz ) < 0.03 ) return;
-  float deep = foamWish( xz, crest.zw, r, thick, wave.z, 2.0 * a.w - 1.0, foamHumps( xz, crest.zw, r, humpWide * wave.z, thick, long_, wave.y ).x, 0.0 );
+  float deep = foamWish( xz, crest.zw, r, thick, wave.z, 2.0 * a.w - 1.0, foamHumps( xz, crest.zw, r, humpWide * wave.z, thick, long_, wave.y ).x, 0.0, true );
   // In whole parts of 7919 and its own chance on top: its picture stays while it grows.
   size = ( floor( size * 7919.0 ) + 0.1 + 0.8 * a.w ) / 7919.0;
   nextMove = vec4( crest.z * wave.y, 0.0, crest.w * wave.y, size );
@@ -443,7 +445,7 @@ void fill( ivec2 slot ) {
   vec4 pile = foamPileAt( xz );
   float have = dot( pile, vec4( 1.0 ) );
   // Towards the end of the grid the pieces without a past take over.
-  float lacks = ( 1.0 - smoothstep( ${FOAM_FAR_FROM}.0, ${FOAM_FAR_FROM + 20}.0, foamAway( xz ) ) ) * foamWish( xz, crest.zw, r, thick, high, lump, foamHumps( xz, crest.zw, r, humpWide * high, thick, long_, wave.y ).x, foamSmear( foamPileFrom[ level ].z, long_ * lies_.z ) ) - have;
+  float lacks = ( 1.0 - smoothstep( ${FOAM_FAR_FROM}.0, ${FOAM_FAR_FROM + 20}.0, foamAway( xz ) ) ) * foamWish( xz, crest.zw, r, thick, high, lump, foamHumps( xz, crest.zw, r, humpWide * high, thick, long_, wave.y ).x, foamSmear( foamPileFrom[ level ].z, long_ * lies_.z ), true ) - have;
   if ( lacks <= 0.0 ) return;
 
   vec2 slope;
@@ -556,7 +558,7 @@ void main() {
     // What lies there beyond what the front can carry there is left behind: else every spot keeps its highest moment, and all is level.
     float r = map.x / max( 1e-3, map.z );
     humps = foamHumps( place.xz, way, r, humpWide * going.w / 0.3, map.y / map.w, map.z / map.w, length( going.xy ) );
-    float wish = foamWish( place.xz, way, r, map.y / map.w, going.w / 0.3, lump, humps.x, foamSmear( foamPileFrom[ level ].z, map.z / map.w * up.y ) );
+    float wish = foamWish( place.xz, way, r, map.y / map.w, going.w / 0.3, lump, humps.x, foamSmear( foamPileFrom[ level ].z, map.z / map.w * up.y ), false );
     ages += drives * runsOff * clamp( have / max( wish, 0.02 ) - 1.2, 0.0, 2.0 );
   }
   // Far away the mass is fewer and larger pieces, and a large one lives longer (foamLife). The foam must not: what a front
