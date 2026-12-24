@@ -1,5 +1,5 @@
 {
- "time": "2026-12-24T22:42:22.298Z",
+ "time": "2026-12-24T22:42:33.675Z",
  "node": "v22.17.0",
  "system": "darwin arm64",
  "processor": "Apple M1",
@@ -7,11 +7,11 @@
  "memoryGB": 9,
  "most": 4,
  "until": "2026-12-25T09:00:00.000Z",
- "stopping": false,
+ "stopping": true,
  "riding": [
   {
    "id": "floor.ride.M1t",
-   "minutes": 6,
+   "minutes": 7,
    "lines": 1945
   },
   {
@@ -23,6 +23,11 @@
    "id": "floor.ride.M2t",
    "minutes": 5,
    "lines": 7
+  },
+  {
+   "id": "floor.ride.M2c",
+   "minutes": 0,
+   "lines": 0
   }
  ],
  "done": [
