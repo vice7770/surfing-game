@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T08:08:23+01:00',
+  updated: '2026-12-24T08:16:38+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -32,10 +32,10 @@ window.LINEUP = {
 
     { id: 'human-movement', area: 'Movement', state: 'now', agents: 1, title: 'A surfer who moves like the ones in your videos',
       what: 'The same movements as the surfers in your clips: hands, arms, hips, chest and legs. In place of stiff poses.',
-      now: 'In your game: paddling, getting up, riding, turning, pumping, the cutback and the Snap, with a row in Settings > Gameplay (“Move like a real surfer”). The film of the new turn at the top, today beside new, is in the chat. The low turn on your ordinary waves, as in your close-up video, is drawn in all three parts. While the turn is held, the rear hand comes nearer to the board and the front hand higher, as in the video, though not all the way. Coming out, the surfer opens up: head up the wave, front arm level, rear arm back to the tail. And the back shin no longer lies on the tail.',
-      next: 'One film of the low turn, today beside new, with R2 and with L2 held, on Big and on Medium. Then your word on both new turns. The ride itself does not change.',
+      now: 'In your game: paddling, getting up, riding, turning, pumping, the cutback and the Snap, with a row in Settings > Gameplay (“Move like a real surfer”). The film of the new turn at the top, today beside new, is in the chat. The film of the low turn as in your close-up video is made and looked at picture by picture: Big and Medium, with R2 and with L2 held, today beside new, with the pose from the video in a corner. Only that small picture still moves to another corner, because it covered the surfer now and then.',
+      next: 'The film comes to you, then one question about both new turns: put them in your game? The ride itself does not change.',
       crew: [
-        { does: 'Draws the low turn as in your video', model: 'Opus 5.6', effort: 'xhigh' },
+        { does: 'Makes the film of the low turn', model: 'Sonnet 5.6', effort: 'default' },
       ] },
     { id: 'paddling', area: 'Movement', state: 'now', agents: 1, title: 'Paddling and lying down',
       what: 'Real paddling with more animation. And a lying surfer with the same living body as when riding, so everything flows more smoothly.',
@@ -73,8 +73,8 @@ window.LINEUP = {
       ] },
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'Please don’t choose from the older film in the chat (tall above, sunk below): it shows an older version of the foam. Done tonight: the pieces have their light, the front ends full and blunt, the pieces end torn above the water instead of along a line, and the towers of foam that stood much too tall are gone on both test seas. A picture before and now is in the chat. The price: the foam turns over a little slower. One fault is left: where a big wave lands close to you, single pieces look like torn paper. On your own screen the foam costs at most one step of sharpness, at 60 pictures a second.',
-      next: 'The paper look close by, one short try. Then the film of the choice on your own new waves, tall above, sunk below, and I ask you which one you want. After that making it cheaper: on the ride it costs one step of sharpness, as agreed, but right at a breaking wave one to two steps, and the sea runs 4 to 5 % slow there. Then your word on putting it in your game, then the splash from the board.',
+      now: 'Please don’t choose from the older film in the chat (tall above, sunk below): it shows an older version of the foam. Done tonight: the pieces have their light, the front ends full and blunt, the pieces end torn above the water, the towers of foam that stood much too tall are gone, and the look of torn paper close to you is mostly gone too. From the ride’s camera the foam is clearly softer now; from 30 metres it is a little greyer. On your own screen it costs at most one step of sharpness on the ride, at 60 pictures a second.',
+      next: 'The film of the choice on your own new waves is being prepared: tall above, sunk below. Then I ask you which one you want. After that making it cheaper: right at a breaking wave it costs one to two steps, and the sea runs 4 to 5 % slow there. Then your word on putting it in your game, then the splash from the board.',
       crew: [
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws the pieces, and makes them cheaper', model: 'Opus 5.6', effort: 'xhigh' },
