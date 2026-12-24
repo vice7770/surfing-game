@@ -487,3 +487,35 @@ now measures balance on an almost unbroken face. It can't show a whitewater faul
 - **The gain lock did not move.** `stabilityGains.test.ts` still locks the balance of the old ride build, **without `fastRail`**.
   The rides now run with the `fastRail` rows (`railRows` G12b in the baseline's weights), which the lock does not cover. It
   passes, 5 of 5.
+
+## 14. Comparing old with new outside this report (24 December 2026)
+
+This report gives every surfer a session of its own, so none of the following touches it. It matters for any tool that lets one
+surfer ride again and again.
+
+**Rides one after another in the same session are not independent.** The game's runner keeps one session and only resets it
+(`src/wave/SurfZoneRunner.ts`, `this.session?.reset`). The paddling clock (`strokePhase` in `src/physics/AttachedRider.ts`) then
+runs on from ride to ride: `mount()` doesn't set it back. It changes when a paddled surfer stands and falls. In the direct test,
+rides that start standing were not visibly changed by it. The builder of the board's groove measured it:
+
+| Ride | Clock at the start | Stood | End | Steps |
+| --- | --: | --: | --- | --: |
+| paddled, as today, 1 | 0 | 5.13 s | fell after 1.43 s | 394 |
+| paddled, as today, 2 | 0.6567 | 5.43 s | fell after 1.30 s | 404 |
+| paddled, as today, 3 | 0.616 | 5.02 s | fell after 1.53 s | 393 |
+| paddled, clock set back, 4 | 0 | 5.13 s | fell after 1.43 s | 394 |
+| paddled, clock set back, 5 | 0 | 5.13 s | fell after 1.43 s | 394 |
+
+- **Compare old with new only as whole lists of the same rides in the same order,** each side in one fresh process. That is the
+  same to the bit (60 of 60 pairs). A list that was interrupted starts again from its first ride.
+- **A tool that needs single rides** gives each surfer a new session, or sets the clock back before each ride:
+  `(runner.session!.rider as any).strokePhase = 0;`. With the clock set back, standing up, falling and the second of the fall
+  can be compared, but not the bits: a smaller remainder still carries over through the surfer's own object, up to 0.0008 of
+  balance reserve and 4.2 mm in the test. Its source was not found.
+- **Best of all, copy the surfer.** `docs/research/stability/first-turn-new-waves/turn.ts` (on `claude/stand-depth`) lets one
+  surfer of today paddle in and copies them, session and all, on the step on which the pop-up is asked. All rows of a wave then
+  have the same past.
+
+**Both sides have to be ridden equally long.** On 24 December a regression had to be taken back: some old rides were ridden for
+3 s and the new ones for 5 s, so a surfer still up at the end of a short ride counted as having lasted. Check it in the rows, not
+only in the settings: for each pair in which both surfers stay up, the last row has to carry the same time.
