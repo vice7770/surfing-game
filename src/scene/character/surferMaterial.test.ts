@@ -1,5 +1,6 @@
-import { Color, MeshPhysicalMaterial, MeshStandardMaterial, ShaderLib, Texture, type WebGLProgramParametersWithUniforms } from 'three';
+import { Color, DoubleSide, MeshPhysicalMaterial, MeshStandardMaterial, ShaderLib, Texture, type WebGLProgramParametersWithUniforms } from 'three';
 import { describe, expect, it } from 'vitest';
+import { hairStrands } from './hairStrands';
 import { strandStyles } from './hairStyles';
 import { DEFAULT_COLORS, dressMaterial, setOutfitColors, wetMaterial } from './surferMaterial';
 
@@ -48,6 +49,30 @@ describe('surfer materials', () => {
     expect(shader.vertexShader).toContain('vStrand = uv');
     expect(shader.fragmentShader).toContain('fract(vStrand.x)');
     expect(shader.fragmentShader).toContain('vMoisture');
+  });
+
+  it('shares a filtered coverage atlas between both fine hair layers', () => {
+    const atlas = hairStrands();
+    expect(atlas.generateMipmaps).toBe(true);
+    const pixels = atlas.image.data;
+    if (!pixels) throw new Error('Missing strand coverage');
+    let transparent = 0, solid = 0, overshoot = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i] === 0) transparent++;
+      if (pixels[i] === 255) solid++;
+      // Colour and slope are premultiplied by the coverage in red.
+      overshoot = Math.max(overshoot, pixels[i + 1] - pixels[i], pixels[i + 2] - pixels[i]);
+    }
+    expect(transparent).toBeGreaterThan(0);
+    expect(solid).toBeGreaterThan(0);
+    expect(overshoot).toBe(0);
+    for (const name of ['Human.twistsFine', 'Human.saltponyFine']) {
+      const hair = wetMaterial(new MeshStandardMaterial({ name }), 'cards');
+      expect(hair.side).toBe(DoubleSide);
+      expect(hair.alphaToCoverage).toBe(true);
+      expect(hair.alphaTest).toBeGreaterThan(0);
+      expect(compile(hair).uniforms.uStrands.value).toBe(atlas);
+    }
   });
 
   it('cuts hair cards out by alpha instead of blending them', () => {

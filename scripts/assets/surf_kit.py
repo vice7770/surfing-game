@@ -40,10 +40,14 @@ def shirt(x, y, z, hem):
     # Span the breastbone and the navel instead of embossing the skin
     # beneath the jersey. Pull excess material towards the underarm seam.
     front = smooth(55, 119, z)
-    bridge = 10*exp(-((y-1208)/53)**2 - (x/63)**2)
-    slack = 6*exp(-((y-1145)/53)**2 - ((w-88)/54)**2)
-    body = (5*waist + 1.42*bunch)*(1-.68*side) + 1.55*pull + (bridge+slack)*front
-    return 3.2 + body*(1-elbow) + 1.6*ridge*elbow + 9*(1-smooth(10, 53, hem))
+    bridge = 14*exp(-((y-1203)/56)**2 - (x/74)**2)
+    slack = 12*exp(-((y-1145)/58)**2 - ((w-81)/68)**2)
+    tension = (4*crease(x, y, -72, 1314, .58, 53, 12)
+               + 4*crease(x, y, 42, 1337, .83, 54, 9)
+               + 4*crease(x, y, 45, 1146, .22, 126, 14)
+               + 3*crease(x, y, -73, 1158, -.23, 86, 9))
+    body = (7*waist + 1.17*bunch)*(1-.68*side) + 1.55*pull + (bridge+slack+tension)*front
+    return 3.2 + body*(1-elbow) + 1.6*ridge*elbow + 6*(1-elbow)*(1-smooth(9, 44, hem))
 
 
 def shorts(x, y, z, hem):
@@ -57,7 +61,23 @@ def shorts(x, y, z, hem):
     gather = (2+2*sin(.19*x+.046*y))*(1-smooth(10, 69, abs(y-908)))
     loose = 9*(1-smooth(0, 115, hem)) + 2.4*sin(.061*x+.025*z+.015*y)
     # Keep the inseams clear of the opposite thigh.
-    return 2.6 + smooth(8, 58, w) * (4 + loose + 1.35*diagonal + gather)
+    return 3.6 + smooth(7, 48, w) * (4.5 + loose + 1.46*diagonal + gather)
+
+
+def tension_front(bm):
+    """Span small hollows with taut jersey before adding the larger folds."""
+    panel = {}
+    for v in bm.verts:
+        x, z, y = v.co*1000
+        amount = smooth(55, 110, -z)*(1-smooth(95, 155, abs(x)))
+        amount *= smooth(925, 1030, y)*(1-smooth(1250, 1300, y))
+        if amount > 0:
+            panel[v] = (amount, [edge.other_vert(v) for edge in v.link_edges])
+    for _ in range(18):
+        shifts = [(v, amount*min(0, sum(n.co.y for n in neighbours)/len(neighbours)-v.co.y))
+                  for v, (amount, neighbours) in panel.items()]
+        for v, shift in shifts:
+            v.co.y += .75*shift
 
 
 def trim(bm, normal, origin):
@@ -69,7 +89,7 @@ def panel(body, top, hip, neck):
     bm = bmesh.new()
     bm.from_mesh(body.data)
     # Interpolate source joint weights and the fabric weave UV across the cuts.
-    trim(bm, (0, 0, -1), (0, 0, (neck+20 if top else hip+44)*.001))
+    trim(bm, (0, 0, -1), (0, 0, (neck+20 if top else hip+36)*.001))
     trim(bm, (0, 0, 1), (0, 0, (hip-5 if top else hip-222)*.001))
     for side in (-1, 1):
         if top:
@@ -77,6 +97,8 @@ def panel(body, top, hip, neck):
             trim(bm, (-side, .96, 1), (side*.434, -.159, 1.019))
         else:
             trim(bm, (-side, 0, 0), (side*.24, 0, 0))
+    if top:
+        tension_front(bm)
     # Add samples where the shirt creases and the legs hang free.
     edges = [e for e in bm.edges if not top or
              (e.verts[0].co.z < 1.19 and abs(e.verts[0].co.x) < .20)]
@@ -86,13 +108,22 @@ def panel(body, top, hip, neck):
     def line(co):
         x, front = abs(co.x)*1000, -co.y*1000
         if top:
-            return hip + 20 + .00038*x*x - .022*front
-        return hip - 192 + .00074*(x-90)**2 + 41*smooth(135, 187, x)
+            return hip + 17 + .00031*x*x - .025*front + 3*sin(.033*co.x*1000)
+        return hip - 193 + .0013*(x-93)**2 + 35*smooth(133, 190, x)
     for v in bm.verts:
         v.co.z -= line(v.co)*.001
     trim(bm, (0, 0, 1), (0, 0, 0))
     for v in bm.verts:
         v.co.z += line(v.co)*.001
+    def collar(co):
+        return neck+20-11*smooth(33, 87, -co.y*1000)
+    if top:
+        # Shape the neckline lower at the throat than at the nape.
+        for v in bm.verts:
+            v.co.z -= .001*collar(v.co)
+        trim(bm, (0, 0, -1), (0, 0, 0))
+        for v in bm.verts:
+            v.co.z += .001*collar(v.co)
     bm.normal_update()
     # Additional UV channel stores signed distance to the nearest finished
     # edge (positive for the shirt) and the darkness of the turned-under lip.
@@ -101,13 +132,21 @@ def panel(body, top, hip, neck):
     for v in bm.verts:
         x, z, y = v.co*1000
         hem = y-line(v.co)
-        edge = min(hem, neck+20-y, (434-abs(x)+.96*(z+159)+y-1019)/1.71) if top else hem
+        edge = min(hem, collar(v.co)-y, (434-abs(x)+.96*(z+159)+y-1019)/1.71) if top else hem
         distance[v] = (1 if top else -1)*max(.0001, .001*edge)
         ease = (shirt if top else shorts)(x, y, -z, hem)
+        # Keep the waistband under the jersey, even over gathered pleats.
+        if not top:
+            ease = 2.4 + (ease-2.4)*(1-smooth(hip-18, hip+17, y))
         # Thicker turned hems and a narrow bound neckline.
         ease += (1.7 if top else 2.4) * (1-smooth(2, 8, edge))
         inside[v] = v.co - .001*v.normal
         v.co += v.normal*(.001*ease)
+    # Round off the broad facets above the vent without losing its shape.
+    if not top:
+        for _ in range(2):
+            bmesh.ops.smooth_vert(bm, verts=[v for v in bm.verts if v.co.z < .8],
+                                  factor=.37, use_axis_x=True, use_axis_y=True, use_axis_z=False)
     # The return at each cut is actual geometry so it shows in profile.
     rim = [e for e in bm.edges if e.is_boundary]
     extruded = bmesh.ops.extrude_edge_only(bm, edges=rim, use_normal_flip=False)['geom']
@@ -116,7 +155,7 @@ def panel(body, top, hip, neck):
             parent = next(edge.other_vert(e) for edge in e.link_edges if edge.other_vert(e) in distance)
             e.co = inside[parent]
     for face in bm.faces:
-        face.smooth = True
+        face.smooth = all(v in distance for v in face.verts)
         face.material_index = 0
         for loop in face.loops:
             d = distance.get(loop.vert)

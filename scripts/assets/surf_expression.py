@@ -10,18 +10,20 @@ from mathutils.kdtree import KDTree
 from swept_hair import attach
 
 
-def smile(body, brows, lashes, root, blend, eye):
+def smile(body, brows, lashes, root, blend, eye, laugh):
     # The body occupies the first 13380 vertices of the standard MPFB mesh.
     # Only the trailing helper vertices have been masked out for export.
     vertices = body.data.vertices
     if len(vertices) != 13380 or abs(vertices[520].co.z - eye + .062) > .005:
         raise ValueError("Unexpected MPFB mouth topology")
     delta = [Vector() for _ in vertices]
-    controls = {'mouth-corner-puller': .64, 'mouth-open': .108,
+    # Give the two portraits different degrees of squint and jaw opening.
+    controls = {'mouth-corner-puller': .64+.05*laugh, 'mouth-open': .115+.04*laugh,
                 'mouth-upward-retraction': .34, 'mouth-elevation': .36}
     for side in ('left', 'right'):
-        controls.update({f'eye-{side}-slit': .22, f'nose-{side}-elevation': .15,
-                         f'eyebrows-{side}-extern-up': .08, f'eyebrows-{side}-inner-up': .36})
+        controls.update({f'eye-{side}-slit': .31+.16*laugh, f'eye-{side}-closure': .025+.08*laugh,
+                         f'nose-{side}-elevation': .15,
+                         f'eyebrows-{side}-extern-up': .22, f'eyebrows-{side}-inner-up': .11})
     for base, mix in blend.items():
         for control, amount in controls.items():
             path = Path(root, 'expression', 'units', base, control + '.target.gz')
@@ -43,9 +45,9 @@ def smile(body, brows, lashes, root, blend, eye):
             # Flatten the arc at the middle of the upper lip to expose the
             # incisors, leaving a subtle asymmetry at the two corners.
             arch = exp(-(x/16)**2 - ((h+60)/12)**2)
-            delta[v.index].z += .0024 * cheek + .0024 * arch * min(1, max(0, 100*delta[v.index].z+0.65))
+            delta[v.index].z += .0033 * cheek + .0020 * arch * min(1, max(0, 100*delta[v.index].z+0.65))
             delta[v.index].z += .0009 * exp(-((x-26)/11)**2 - ((h+61)/12)**2)
-            delta[v.index].y += .0017 * line - .0032 * cheek
+            delta[v.index].y += .0014 * line - .0038 * cheek
     skin.balance()
     for obj in (body, brows, lashes):
         obj.shape_key_add(name="Basis")
@@ -80,7 +82,7 @@ def enamel(body, lip):
           for y in (-15, 7)])
     for side in (-1, 1):
         centre = 0
-        for width, drop in [(8.4, 1.8), (6.6, 1.4), (5.4, 1.6), (4.6, 1.0), (3.4, .75)]:
+        for width, drop in [(8.4, 2.45), (6.6, 1.85), (5.4, 1.6), (4.6, 1.0), (3.4, .75)]:
             rows = []
             for h, taper, depth, light in [(0, .84, .85, .66), (.08, .97, .3, .92),
                                             (.29, 1, 0, 1), (.78, 1, .34, .78), (1, .93, .75, .5)]:
@@ -88,7 +90,7 @@ def enamel(body, lip):
                 for t in (-1, -.83, -.46, 0, .46, .83, 1):
                     x = side*(centre+width*.5) + t*width*.511*taper
                     y = -drop + 11*h + .003*x*x + .45*t**4
-                    shade = (.51-.00059*x*x) * light * (1-.20*t**6)
+                    shade = (.57-.00070*x*x) * light * (1-.20*t**6)
                     row.append((x, y, 4+.026*x*x+.36*t**4+depth, (shade, .89*shade, .76*shade)))
                 rows.append(row)
             grid(rows)

@@ -1,4 +1,5 @@
 import { Color, Vector3, MeshPhysicalMaterial, RepeatWrapping, Texture, TextureLoader, type MeshStandardMaterial } from 'three';
+import { applyHairCards } from './hairStrands';
 import { surfPrint } from './surfPrint';
 import { strandStyles } from './hairStyles';
 
@@ -20,7 +21,8 @@ const foldProfile = `
   float tuck(vec2 p, vec2 origin, float slope, float span, float width) {
     p -= origin;
     float along = p.x / span;
-    float offset = (p.y - slope * p.x) / width + 0.6 * along * along;
+    float offset = (p.y - slope * p.x) / width + 0.64 * along * along;
+    offset += 0.10 * sin(7.0 * along + 0.037 * origin.y);
     float ridge = 1.0 - smoothstep(0.0, 1.25, abs(offset));
     float dip = 1.0 - smoothstep(0.0, 0.86, abs(offset + 0.94));
     return (ridge - 0.72 * dip) * (1.0 - smoothstep(0.12, 1.0, abs(along)));
@@ -34,9 +36,12 @@ const garmentRelief = (shell: boolean) => `
   float foldHeight = 0.0;
   if (fabric > 0.0) {
     float folds = 0.0;
+    float piping = 0.0;
     if (clothDetail > 0.0 && down > 350.0 && down < 670.0 && across < 160.0) {
       vec2 p = vec2(vFace.x, down + 0.10 * vFace.z + 0.001 * across * across);
-      folds = 0.72 * tuck(p, vec2(-73.0, 452.0), -0.36, 116.0, 12.0)
+      folds = 0.46 * tuck(p, vec2(48.0, 395.0), -0.22, 107.0, 9.0)
+            + 0.41 * tuck(p, vec2(68.0, 408.0), -0.27, 74.0, 7.0)
+            + 0.72 * tuck(p, vec2(-73.0, 452.0), -0.36, 116.0, 12.0)
             + 0.51 * tuck(p, vec2(92.0, 469.0), 0.24, 72.0, 10.0)
             + 0.85 * tuck(p, vec2(55.0, 512.0), -0.34, 128.0, 14.0)
             + 0.50 * tuck(p, vec2(-89.0, 541.0), 0.16, 85.0, 11.0)
@@ -61,37 +66,55 @@ const garmentRelief = (shell: boolean) => `
     float hem = 1.0 - smoothstep(0.0007, 0.0025, abs(binding - 0.4) * 0.008);
     if (uRashGuard) {
       // The torso and sleeves meet on a curved raglan seam below the collar.
-      float cut = across - 50.0 - 0.48 * (down - 154.0) + 0.0016 * pow(max(0.0, down-237.0), 2.0);
-      float sleeve = smoothstep(-1.5, 1.5, cut) * (1.0 - smoothstep(308.0, 345.0, down) * (1.0 - smoothstep(155.0, 233.0, across)));
-      float armpit = 1.0 - smoothstep(128.0, 158.0, down - 161.0);
-      float raglan = (1.0 - smoothstep(0.7, 2.2, abs(cut))) * armpit;
-      float bindingLine = 1.0 - smoothstep(0.6, 1.8, abs(1000.0 * edgeDistance - 6.0));
-      float stitch = 0.75 + 0.25 * sin(1.97 * down) * (1.0 - smoothstep(0.5, 1.5, fwidth(down)));
-      vec3 jersey = mix(vec3(0.033, 0.040, 0.062), uSuit, mix(0.143, 0.069, sleeve));
-      jersey *= 1.0 - 0.16 * smoothstep(0.0, 0.6, binding);
-      jersey += vec3(0.22, 0.24, 0.23) * (raglan * stitch + bindingLine) * clothDetail;
+      float yoke = clamp((down - 150.0) / 140.0, 0.0, 1.0);
+      float line = mix(52.0, 122.0, yoke) + 13.0 * sin(yoke * 3.14159);
+      float sidePanel = smoothstep(252.0, 354.0, down);
+      float inset = 96.0 + 0.00072 * (down - 486.0) * (down - 486.0);
+      float cut = across - mix(line, inset, sidePanel);
+      float sleeve = smoothstep(-1.5, 1.5, cut);
+      float raglan = 1.0 - smoothstep(0.35, 1.4, abs(abs(cut) - 1.25));
+      // Twin flatlock threads and a fine darker groove down the centre.
+      float stitch = 0.78 + 0.22 * sin(1.97 * down) * (1.0 - smoothstep(0.5, 1.5, fwidth(down)));
+      float border = 1000.0 * edgeDistance;
+      float bindingLine = 1.0 - smoothstep(0.35, 1.30, abs(abs(border - 7.5) - 1.35));
+      float placket = 1.0 - smoothstep(1.0, 3.7, abs(cut));
+      float band = 1.0 - smoothstep(7.0, 10.0, border);
+      float panelSeam = raglan * (1.0 - 0.68 * sidePanel);
+      piping = 0.00052 * (raglan * garmentA + bindingLine) + 0.00061 * band;
+      vec3 jersey = mix(vec3(0.037, 0.045, 0.070), uSuit, mix(0.097, 0.052, sleeve));
+      jersey *= 1.0 - 0.27 * band - 0.20 * placket;
+      jersey += vec3(0.18, 0.18, 0.16) * (panelSeam * stitch + 0.70 * bindingLine) * clothDetail;
       vec2 emblem = (vFace.xy - vec2(52.0, -235.0)) / 16.0;
       float wave = abs(emblem.y + 0.22 * sin(3.2 * emblem.x));
-      float mark = 1.0 - smoothstep(0.045, 0.115, min(wave, abs(wave - 0.25)));
-      jersey += vec3(0.58) * mark * (1.0 - smoothstep(0.66, 1.0, abs(emblem.x))) * smoothstep(-72.0, -48.0, vFace.z);
-      // The print wraps continuously around the seat and terminates under
-      // the dark binding at each vent. One repeat spans half the hip loop.
-      vec2 uv = vec2(atan(vFace.x, vFace.z + 99.0) / 3.141593, down / 414.0);
-      float dye = texture2D(uPrint, uv).r;
-      float welt = 1.0 - smoothstep(2.0, 5.0, abs(vFace.z + 92.0 + 0.23 * (down - 680.0)));
-      float tape = max(binding, welt);
-      vec3 shorts = mix(0.46 * uBottoms, 2.3 * uSuit + vec3(0.12), dye * (0.25 + 0.75 * dye));
-      shorts = mix(shorts, 0.36 * uBottoms, tape) + 0.12 * bindingLine * clothDetail;
+      float mark = 1.0 - smoothstep(0.035, 0.09, min(wave, abs(wave - 0.25)));
+      jersey += vec3(0.33) * mark * (1.0 - smoothstep(0.66, 1.0, abs(emblem.x))) * smoothstep(-72.0, -48.0, vFace.z);
+      // Break up the print with a second layer of smaller leaves.
+      vec2 uv = vec2(atan(vFace.x, vFace.z + 99.0) / 3.141593, down / 316.0);
+      float dye = texture2D(uPrint, vec2(1.0, 1.22) * uv + vec2(0.06, 0.28)).r;
+      float leaf = texture2D(uPrint, 2.5 * uv.yx + vec2(0.11, 0.83)).r;
+      dye = clamp(0.13 + 0.83 * dye + 0.26 * (leaf - 0.5) + 0.37 * weave.a, 0.0, 1.0);
+      float outside = abs(vFace.z + 92.0 + 0.23 * (down - 680.0));
+      float welt = 1.0 - smoothstep(1.8, 4.8, outside);
+      float tape = max(band, welt);
+      vec3 shorts = mix(0.51 * uBottoms, 1.50 * uSuit + vec3(0.195, 0.198, 0.173), dye * dye);
+      float thread = max(bindingLine, 1.0 - smoothstep(0.4, 1.0, abs(outside - 5.0)));
+      shorts = mix(shorts, 0.53 * uBottoms, tape) + 0.058 * thread * clothDetail;
+      shorts *= mix(0.60, 1.0, smoothstep(621.0, 670.0, down));
       vec3 kit = garmentA * jersey + garmentB * shorts;
       diffuseColor.rgb = diffuseColor.rgb * (1.0 - fabric) + kit * (1.0 + 1.65 * weave.a);
+      // Fine radial pulls at the collar and tension toward the underarm.
+      vec2 collar = vec2(vFace.x, down);
+      folds += garmentA * (0.50 * tuck(collar, vec2(40.0, 194.0), -1.03, 38.0, 9.0)
+                         + 0.46 * tuck(collar, vec2(-64.0, 209.0), 0.69, 61.0, 11.0)
+                         + 0.29 * tuck(collar, vec2(73.0, 208.0), 0.86, 46.0, 10.0));
       float underarm = smoothstep(95.0, 149.0, across) * (1.0 - smoothstep(169.0, 224.0, across));
       folds += underarm * (tuck(vec2(across, down), vec2(133.0, 284.0), 0.25, 68.0, 8.0)
                       + 0.63 * tuck(vec2(across, down), vec2(151.0, 268.0), 0.75, 58.0, 6.0));
     }
     float scale = uRashGuard ? 1.0 : 0.4;
-    foldHeight = clothDetail * fabric * (0.0040 * scale * folds + 0.0013 * binding - 0.00055 * seam);
+    foldHeight = clothDetail * fabric * (0.0038 * scale * folds + piping + 0.00086 * binding - 0.00055 * seam);
     diffuseColor.rgb *= 1.0 - clothDetail * fabric * (0.22 * hem + 0.15 * binding
-                      + 0.20 * scale * max(0.0, -folds));
+                      + 0.29 * scale * max(0.0, -folds));
   }
 `;
 
@@ -138,8 +161,8 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
   });
   if (role === 'skin') {
     if (portrait === 'kai') material.color.multiply(new Color('#f6daca'));
-    if (portrait === 'surfer1') material.color.multiply(new Color(1.27, 1.44, 1.37));
-    if (portrait === 'surfer2') material.color.multiply(new Color(0.92, 0.65, 0.49));
+    if (portrait === 'surfer1') material.color.multiply(new Color(1.54, 1.72, 1.58));
+    if (portrait === 'surfer2') material.color.multiply(new Color(0.82, 0.611, 0.426));
     material.roughness = 0.58;
     // A thin water film catches the sky above the skin's broad, rough response.
     material.clearcoat = tied ? 0.14 : 0.24;
@@ -153,11 +176,18 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
       // The pinned cap has very little V range. Anisotropy here and on
       // the subpixel wisps would flash white as the head moves.
       material.anisotropy = style.tied ? 0 : 0.43;
-      material.roughness = 0.48;
       material.specularIntensity = style.specular;
+      if (style.tied && style.fine) {
+        // The solid layer supplies the water film. Thin strands only need
+        // one specular reflection, even when the hair is saturated.
+        material.roughness = 0.63;
+        applyHairCards(material, style);
+        return hairFinish(material, true);
+      }
+      material.roughness = 0.48;
       material.clearcoat = 0.12;
       material.clearcoatRoughness = 0.35;
-      if (style.tied && !style.fine) {
+      if (style.tied) {
         material.alphaTest = 0.35;
         material.alphaToCoverage = true;
       }
@@ -187,7 +217,7 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
             // Shade zero is the pinned scalp. Feather its leading edge
             // between the individual roots, retaining an opaque depth pass.
             if (shade == 0.0) {
-              float edge = (1.0 - vStrand.y) * 1970.0 + 0.13 * locks;
+              float edge = (1.0 - vStrand.y) * 945.0 + 0.28 * locks;
               diffuseColor.a = smoothstep(-0.15, 0.89, edge);
             }
           ` : ''}
@@ -211,7 +241,11 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
     material.alphaTest = facialHair ? 0.02 : 0.5;
     material.alphaToCoverage = !facialHair;
     material.transparent = facialHair;
-    if (tied && facialHair) material.opacity = portrait === 'surfer1' ? 0.68 : 0.48;
+    if (tied && facialHair) {
+      const brow = /eyebrow/.test(source.name);
+      material.opacity = brow ? (portrait === 'surfer1' ? 0.62 : 0.34) : 0.56;
+      if (brow && portrait === 'surfer2') material.color.setRGB(1.0, 0.69, 0.43);
+    }
     material.depthWrite = !facialHair;
     material.forceSinglePass = facialHair;
     material.side = source.side;
@@ -266,12 +300,12 @@ export function wetMaterial(source: MeshStandardMaterial, role: SurfaceRole, por
           diffuseColor.rgb *= 0.48 + 0.44 * smoothstep(-0.75, 0.45, eye.y);
           ${tied ? `
             // Warm the whites under the lids and preserve the darker pupil.
-            diffuseColor.rgb *= mix(vec3(0.66, 0.59, 0.55), vec3(1.0), iris);
+            diffuseColor.rgb *= mix(vec3(0.75, 0.70, 0.65), vec3(1.0), iris);
             float ring = smoothstep(0.28, 0.48, radius) * (1.0 - smoothstep(0.70, 0.95, radius));
             diffuseColor.rgb += pigment * ring * (0.020 + 0.013 * eye.y);
             // A small sky reflection on the convex cornea in view space.
             float glint = length(normalize(vNormal).xy - vec2(0.15, 0.18));
-            diffuseColor.rgb += vec3(0.46) * (1.0 - smoothstep(0.027, 0.085, glint)) * iris;
+            diffuseColor.rgb += vec3(0.62) * (1.0 - smoothstep(0.035, 0.105, glint)) * iris;
           ` : ''}
         `);
       };
@@ -368,16 +402,19 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
             float spots = max(cheek, bridge * (1.0 - smoothstep(18.0, 56.0, face.x)));
             float radius = length(fract(spot) - 0.25 - 0.5 * jitter.xy);
             float pigment = smoothstep(0.53, 0.99, jitter.z) * (1.0 - smoothstep(0.06, 0.29, radius));
-            tone *= 1.0 - spots * pigment * vec3(0.29, 0.39, 0.43);
+            tone *= 1.0 - spots * pigment * vec3(0.30, 0.45, 0.54);
             tone += vec3(0.22, 0.19, 0.16) * socket + vec3(0.04, -0.02, -0.035) * bridge;
             float brow = 1.0 - smoothstep(4.0, 20.0, length((face - vec2(19.0, 13.0)) * vec2(0.7, 1.2)));
             tone += vec3(0.23, 0.19, 0.17) * brow;
-            float glabella = 1.0 - smoothstep(0.0, 1.0, length((face - vec2(0.0, 12.0)) / vec2(10.0, 15.0)));
-            tone += vec3(0.27, 0.21, 0.17) * glabella;
             float crease = abs(face.y + 6.5 + 0.012 * (face.x - 31.0) * (face.x - 31.0));
             tone *= 1.0 - 0.14 * (1.0 - smoothstep(0.0, 1.0, crease)) * socket;
             float lip = 1.0 - smoothstep(0.42, 1.0, length((face - vec2(0.0, -62.0)) / vec2(31.0, 11.0)));
-            tone += vec3(0.075, -0.035, -0.012) * lip;
+            tone += vec3(-0.02, 0.09, 0.075) * lip;
+            tone += vec3(0.044, 0.015, 0.0) * cheek;
+            float corner = 1.0 - smoothstep(0.0, 6.0, length(face - vec2(25.0, -60.0)));
+            tone *= 1.0 - 0.15 * corner;
+            float waterline = 1.0 - smoothstep(0.0, 1.4, abs(face.y + 3.2 - .014*(face.x-31.0)*(face.x-31.0)));
+            tone += vec3(0.17, 0.11, 0.08) * socket * waterline;
             tone *= 1.0 - 0.22 * smoothstep(39.0, 63.0, face.y + 0.22 * face.x);
           ` : ''}
           ${portrait === 'kai' ? `
@@ -402,12 +439,22 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
             pores = (fract((seed.xy + seed.yz) * seed.zx) - 0.5) * poreDetail;
             diffuseColor.rgb *= 1.0 + 0.05 * pores.x;
           }
+          float knee = 0.0;
+          float lowerLeg = 0.0;
           if (vFace.y < -770.0 && fabric < 1.0) {
-            // Warm exposed legs, with cooler reflected light on the inside.
-            float outer = smoothstep(18.0, 164.0, abs(vFace.x));
-            float sun = 0.5 + 0.5 * sin(0.061 * skinUV.x + 0.033 * skinUV.y + sin(0.12 * skinUV.y));
-            vec3 tan = mix(vec3(1.05, 1.01, 1.02), vec3(1.01, 0.91, 0.81), outer);
-            diffuseColor.rgb *= tan + vec3(0.049, 0.037, 0.026) * (sun - 0.5);
+            // Recover colour in the scanned shadows at the knee, so the
+            // light on the sculpted joint can turn with the rest of the leg.
+            float h = vFace.y + ${portrait === 'surfer1' ? '1073.0' : '1082.0'};
+            float sun = smoothstep(14.0, 166.0, abs(vFace.x));
+            float front = smoothstep(-130.0, -55.0, vFace.z);
+            knee = (1.0 - smoothstep(8.0, 83.0, abs(h))) * front;
+            lowerLeg = (1.0 - smoothstep(28.0, 171.0, abs(h+153.0))) * front;
+            vec3 tint = mix(vec3(1.08, 1.055, 1.015), vec3(1.04, 0.97, 0.94), sun);
+            vec3 undertone = ${portrait === 'surfer1' ? 'vec3(0.028,0.0105,0.0045)' : 'vec3(0.061,0.029,0.014)'};
+            diffuseColor.rgb = diffuseColor.rgb * tint + knee * undertone;
+            diffuseColor.rgb *= 1.0 + vec3(0.16, 0.29, 0.21) * knee;
+            // Keep the tops of the feet in the same range as the shins.
+            diffuseColor.rgb *= 1.0 - 0.15 * smoothstep(1435.0, 1530.0, -vFace.y);
           }
           // Both coverage weights already account for the overlapping hems.
           diffuseColor.rgb = (1.0 - fabric) * diffuseColor.rgb
@@ -444,6 +491,11 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
         #endif`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         float clothRoughness = ${FABRIC_ROUGHNESS.toFixed(2)} + 0.55 * weave.b + 0.07 * garmentB + 0.08 * side - 0.10 * seam;
+        ${tied ? `
+          float tZone = 1.0 - smoothstep(7.0, 31.0, abs(vFace.x));
+          float faceSheen = (0.046 + 0.057 * tZone) * smoothstep(-118.0, -76.0, vFace.y);
+          roughnessFactor += 0.052 * pores.y - 0.058 * lowerLeg - 0.038 * knee - faceSheen;
+        ` : ''}
         if (uRashGuard) clothRoughness += 0.095;
         roughnessFactor = mix(roughnessFactor, clothRoughness, fabric);
         #ifdef OCEAN_CONTACT
@@ -464,6 +516,14 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
         #ifdef OCEAN_CONTACT
           normal = normalize(normal + tbn * vec3(radial * bead * 1.7, 0.0));
         #endif`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        ${tied && !shell ? `
+          // A warm, shallow scattering approximation using the light probes.
+          // Preserve the main light's shadows and avoid an emissive skin tint.
+          float rim = 1.0 - max(0.0, dot(normal, normalize(vViewPosition)));
+          float wrap = (1.0 - fabric) * (0.14 + 0.33 * rim * rim);
+          reflectedLight.indirectDiffuse *= 1.0 + wrap * vec3(1.0, 0.58, 0.31);
+        ` : ''}`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
         #ifdef USE_CLEARCOAT
           // A smoother film over the neoprene catches the sun, with the

@@ -115,13 +115,17 @@ def build(recipe):
             from surf_ties import tied_hair
             from surf_kit import surf_kit
             from surf_expression import smile
+            from surf_legs import sculpt_legs
             fit_top(basemesh)
             fit_top(proxy)
             surf_kit(basemesh)
             z = [v.co.z for v in eyes.data.vertices]
             eye = (min(z) + max(z)) * .5
             tied_hair(basemesh, eye, recipe["hair"])
-            smile(basemesh, brows, lashes, LocationService.get_mpfb_data('targets'), recipe["macros"]["race"], eye)
+            smile(basemesh, brows, lashes, LocationService.get_mpfb_data('targets'), recipe["macros"]["race"],
+                  eye, recipe["id"] == "surfer2")
+            sculpt_legs(basemesh, fine=True)
+            sculpt_legs(proxy, fine=False)
         elif style == "curls":
             from swept_hair import swept_hair
             swept_hair(hair)

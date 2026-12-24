@@ -7,6 +7,7 @@ import { buildBoardShape } from '../physics/boardShape';
 import { createBoardMesh } from '../scene/BoardMesh';
 import { BOARD_DESIGNS } from '../scene/board/boardDesigns';
 import { SkinnedSurfer } from '../scene/character/SkinnedSurfer';
+import { applyHairCards } from '../scene/character/hairStrands';
 import { waitForFabric } from '../scene/character/surferMaterial';
 import { BONES } from '../scene/rig/humanoidBones';
 import type { PhotoSky } from '../scene/PhotoSky';
@@ -140,13 +141,16 @@ export async function drawStudio(renderer: WebGLRenderer, sky: PhotoSky, canvas:
     return board;
   });
   const params = new URLSearchParams(location.search);
-  let portrait = params.has('portrait');
+  let legs = params.has('legs');
+  let portrait = params.has('portrait') && !legs;
   let wet = params.has('wet');
   let suit = params.has('suit');
   let smiling = !params.has('neutral');
-  let showBoards = !params.has('clear') && !params.has('clay');
+  let showBoards = !params.has('clear') && !params.has('clay') && !legs;
   let clay = params.has('clay') && !suit;
   const plaster = new MeshStandardMaterial({ color: '#cfbfa8', roughness: 0.89 });
+  const plasterHair = plaster.clone();
+  applyHairCards(plasterHair);
   const materials = new Map<Mesh, Material | Material[]>();
   const rest = surfers.map(({ group }) => {
     const joints = new Map<Quaternion, Quaternion>();
@@ -181,9 +185,10 @@ export async function drawStudio(renderer: WebGLRenderer, sky: PhotoSky, canvas:
     // garments on and omit the transparent eyebrow and eyelash cards.
     if (clay) materials.forEach((_, mesh) => {
       if (/eyebrow|eyelash/i.test(mesh.name)) mesh.visible = false;
-      else mesh.material = plaster;
+      else mesh.material = mesh.name.endsWith('Fine') ? plasterHair : plaster;
     });
-    const width = portrait ? 800 : 1100, height = portrait ? 860 : 1360;
+    const width = portrait ? 800 : legs ? 740 : 1100;
+    const height = portrait ? 860 : legs ? 1120 : 1360;
     if (canvas.width !== 2 * width || canvas.height !== height) renderer.setSize(2 * width, height, false);
     renderer.setScissorTest(true);
     camera.aspect = width / height;
@@ -191,17 +196,23 @@ export async function drawStudio(renderer: WebGLRenderer, sky: PhotoSky, canvas:
     camera.updateProjectionMatrix();
     surfers.forEach(({ group }, i) => {
       surfers.forEach(s => s.group.visible = s.group === group);
-      boards[i].visible = !portrait && showBoards;
+      boards[i].visible = !portrait && !legs && showBoards;
       const yaw = showBoards ? (portrait ? (i ? 0.30 : -0.33) : (i ? 0.46 : -0.70)) : (i ? -0.08 : -0.44);
       group.rotation.y = angle + yaw;
       group.updateMatrixWorld(true);
       const target = new Vector3(0.20 * Math.cos(group.rotation.y) - 0.09 * Math.sin(group.rotation.y), 0.85, 0);
       if (!showBoards) target.x = (i ? 0.42 : 0.10) * Math.cos(group.rotation.y) + 0.09 * Math.sin(group.rotation.y);
-      if (portrait) {
+      if (legs) {
+        const left = group.getObjectByName(BONES.leg.left)!.getWorldPosition(new Vector3());
+        group.getObjectByName(BONES.leg.right)!.getWorldPosition(target);
+        target.lerp(left, 0.5);
+        target.y = 0.43;
+      } else if (portrait) {
         group.getObjectByName(BONES.head)!.getWorldPosition(target);
         target.y += 0.018;
       }
-      camera.position.copy(target).add(portrait ? new Vector3(0, 0.025, 1.48) : new Vector3(0, 0.49, 4.41));
+      const offset = portrait ? new Vector3(0, 0.025, 1.48) : legs ? new Vector3(0, 0.13, 2.32) : new Vector3(0, 0.49, 4.41);
+      camera.position.copy(target).add(offset);
       camera.lookAt(target);
       renderer.setViewport(i * width, 0, width, height);
       renderer.setScissor(i * width, 0, width, height);
@@ -230,7 +241,7 @@ export async function drawStudio(renderer: WebGLRenderer, sky: PhotoSky, canvas:
     };
     nav.append(button);
   }
-  toggle('Close-up', () => portrait, () => { portrait = !portrait; });
+  toggle('Close-up', () => portrait, () => { portrait = !portrait; legs = false; });
   toggle('Soaked', () => wet, () => { wet = !wet; dress(); });
   toggle('Wetsuit', () => suit, () => { suit = !suit; clay = false; dress(); });
   toggle('Smile', () => smiling, () => { smiling = !smiling; surfers.forEach(s => s.setSmile(smiling)); });
@@ -239,6 +250,7 @@ export async function drawStudio(renderer: WebGLRenderer, sky: PhotoSky, canvas:
     clay = !clay;
     if (clay && suit) { suit = false; dress(); }
   });
+  toggle('Legs', () => legs, () => { legs = !legs; portrait = false; });
   nav.append(' Drag or use the arrow keys to rotate');
   canvas.style.cssText = 'touch-action:none;cursor:grab;max-height:calc(100vh - 60px);object-fit:contain;';
   canvas.tabIndex = 0;

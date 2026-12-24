@@ -2,9 +2,41 @@
 
 The branch `codex/female-surfers` starts at `287dcba17` on main. The models use the project's MakeHuman CC0 assets, MPFB and new procedural Blender geometry. The two CGTrader examples informed the art direction. No purchase, scan or third-party marketplace asset is needed.
 
-![Both new skinned outfits in the game renderer](surfwear.webp)
+## Inspect the current models
 
-## Inspect the second pass
+![Both surfers in the Three.js studio](athletes.webp)
+
+Open `/character-sheet.html?studio&clear` for the full-body poses. Try **Legs** or open `/character-sheet.html?studio&legs` directly. Rotate with the arrow keys or drag to check the inside of the knee and the calf profile. **Clay** removes the skin textures so the contours are easier to inspect. Use **Close-up**, **Smile** and **Soaked** to compare expressions and hair.
+
+![Hairlines, expressions and raglan seams](portraits.webp)
+
+[Legs from the front](legs.webp) · [Legs at a quarter turn](legs-side.webp)
+
+### Changes since 630f5206b
+
+- `surf_legs.py` follows the hip, knee and ankle joints in the rest pose. Both detail levels have shaped quadriceps, hamstrings, kneecaps and calf heads. The close mesh gets more vertices for the hollows around the knee, shin and Achilles tendon. These contours follow the existing rig. They do not contract separately during a turn.
+- The two smiles have different jaw openings and eyelid movement. Smoothing the facial offsets across the centre of the brow removed a sharp shading crease. The skin shader warms the reflected light, adds fine variations in roughness and reduces baked-in red shadows at the knees.
+- Look 1 has a high bun and fine curls around the temples. Look 2 has loose shoulder-length waves. The asset name `saltpony` is unchanged for compatibility. Both use a shared 512 × 512 strand texture generated once in `hairStrands.ts`. Close views use curved strips with matching dry and wet shapes. The solid layer casts the shadow and stays visible at a distance.
+- The rash guards sit more loosely across the front and fold at the ribs, elbows and waist. The neckline dips at the throat, the shirt overlaps the waistband and the shorts have bound side vents.
+
+### Rendering cost on Apple M1
+
+The comparison used a stationary surfer in a rash guard, headless Chrome with ANGLE Metal, antialiasing, a 960 × 720 canvas, the midday environment, a directional light, a dry ocean contact map and a 2048 px texture cap. Each value is the median of 72 timed batches across three runs. Each run interleaved the four models for 24 batches of 12 renders after warm-up, using WebGL disjoint timer queries.
+
+| Look | Distance | Prior triangles | Current triangles | Prior GPU ms | Current GPU ms |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 1 | 3.5 m | 68,556 | 66,574 | 1.754 | 2.175 |
+| 2 | 3.5 m | 73,794 | 70,856 | 1.890 | 2.232 |
+| 1 | 9.5 m | 11,846 | 11,846 | 0.550 | 0.587 |
+| 2 | 9.5 m | 12,386 | 12,386 | 0.556 | 0.544 |
+
+The close models cost an extra 0.34 to 0.42 ms per surfer in this test. Each still takes seven draws close up and five at a distance with the smile off. The packed pair grew from 3.72 to 4.06 MB. The measurements exclude the board, background, shadows, water, other surfers and CPU animation. Full-game performance on M4 is unmeasured.
+
+The build and 129 focused tests passed. They include checks for the exported leg positions during a smile, the brow normals, the shared strand texture and the geometry budgets. Static standing and paddling previews were checked. During play, look for loose hair crossing a shoulder or fabric clipping at the hips in a deep crouch. The hair still separates into visible groups in close-up.
+
+## Second pass at 630f5206b
+
+![Both skinned outfits in the previous studio pass](surfwear.webp)
 
 Open `/character-sheet.html?studio&clear` for the two unobstructed poses above. Toggle **Boards** to see the carrying pose. **Close-up** and **Smile** let you inspect the relaxed riding face and the expression used in the picker. **Soaked** changes the cloth, hair and skin together. **Clay** shows the geometry in plain light with the transparent brow and lash cards hidden. Selecting Clay switches out of the wetsuit because that outfit uses painted coverage.
 

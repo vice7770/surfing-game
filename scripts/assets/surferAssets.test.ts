@@ -1,13 +1,33 @@
 import { readFileSync } from 'node:fs';
+import { MeshoptDecoder } from 'meshoptimizer';
 import { describe, expect, it } from 'vitest';
 import { REQUIRED_BONES } from '../../src/scene/rig/humanoidBones';
 
 /** Node names as three.js's GLTFLoader sanitises them (`PropertyBinding.sanitizeNodeName`). */
 const sanitize = (name: string) => name.replace(/\s/g, '_').replace(/[[\]\.:\/]/g, '');
 
-function glbJson(path: string) {
-  const bytes = readFileSync(path);
+function glbJson(path: string | Buffer) {
+  const bytes = typeof path === 'string' ? readFileSync(path) : path;
   return JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString('utf8'));
+}
+
+async function bodyGeometry(id: string) {
+  const bytes = readFileSync(`public/assets/surfers/${id}.glb`);
+  const json = glbJson(bytes);
+  const node = json.nodes.find((n: { name: string }) => n.name === 'LOD0');
+  const primitive = json.meshes[node.mesh].primitives[0];
+  const binary = bytes.subarray(28 + bytes.readUInt32LE(12));
+  await MeshoptDecoder.ready;
+  function vectors(index: number) {
+    const attr = json.accessors[index];
+    const view = json.bufferViews[attr.bufferView].extensions.EXT_meshopt_compression;
+    expect([attr.type, attr.componentType, view.byteStride]).toEqual(['VEC3', 5126, 12]);
+    const data = new Uint8Array(view.count * view.byteStride);
+    MeshoptDecoder.decodeGltfBuffer(data, view.count, view.byteStride,
+      binary.subarray(view.byteOffset, view.byteOffset + view.byteLength), view.mode);
+    return new Float32Array(data.buffer, attr.byteOffset ?? 0, attr.count * 3);
+  }
+  return { json, primitive, vectors };
 }
 
 const manifest: { surfers: { id: string; sex: string; height: number; file: string }[] } = JSON.parse(readFileSync('public/assets/surfers/surfers.json', 'utf8'));
@@ -79,6 +99,43 @@ describe('committed surfers', () => {
         expect(json.accessors[primitive.targets[0][key]].count).toBe(json.accessors[primitive.attributes[key]].count);
       }
     }
+  });
+
+  it.each(['surfer1', 'surfer2'])('%s keeps the subdivided legs fixed through the smile', async id => {
+    // The leg pass edits topology after Blender has created the facial keys.
+    // Check the actual exported deltas, including the new intermediate rings.
+    const { primitive, vectors } = await bodyGeometry(id);
+    const position = vectors(primitive.attributes.POSITION);
+    const smile = vectors(primitive.targets[0].POSITION);
+    const legs = [0, 0];
+    let displacement = 0;
+    for (let i = 0; i < position.length; i += 3) {
+      const height = position[i + 1];
+      if (height < 0.18 || height > 0.68) continue;
+      legs[position[i] < 0 ? 0 : 1]++;
+      displacement = Math.max(displacement, Math.hypot(smile[i], smile[i + 1], smile[i + 2]));
+    }
+    expect(Math.min(...legs)).toBeGreaterThan(1000);
+    expect(displacement).toBeLessThan(1e-6);
+  });
+
+  it.each(['surfer1', 'surfer2'])('%s keeps the forehead normals facing forward across the midline', async id => {
+    const { json, primitive, vectors } = await bodyGeometry(id);
+    const eyes = json.nodes.find((n: { name: string }) => n.name === 'Human.high-poly');
+    const bounds = json.accessors[json.meshes[eyes.mesh].primitives[0].attributes.POSITION];
+    const eyeY = (bounds.min[1] + bounds.max[1]) / 2;
+    const position = vectors(primitive.attributes.POSITION);
+    const normal = vectors(primitive.attributes.NORMAL);
+    const smile = vectors(primitive.targets[0].NORMAL);
+    let checked = 0;
+    for (let i = 0; i < position.length; i += 3) {
+      const height = position[i + 1] - eyeY;
+      if (Math.abs(position[i]) > 0.001 || height < 0.005 || height > 0.020 || position[i + 2] < bounds.max[2]) continue;
+      expect(normal[i + 2]).toBeGreaterThan(0.9);
+      expect(normal[i + 2] + smile[i + 2]).toBeGreaterThan(0.9);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(0);
   });
 
   it.each(['surfer1', 'surfer2'])('%s keeps distant hair in a single draw and both LODs in budget', id => {

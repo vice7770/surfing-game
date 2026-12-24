@@ -12,7 +12,9 @@ const profiles = {
 };
 
 function shape(x, y, z, face) {
-  const side = Math.sign(x);
+  // Ease asymmetric brow and mouth offsets across the midline. A sign
+  // jump here makes the normal derivative spike between the eyebrows.
+  const side = face.lift ? Math.tanh(x / 7) : Math.sign(x);
   const u = Math.abs(x);
   const patch = (cx, cy, width, height) =>
     Math.exp(-(((u - cx) / width) ** 2 + ((y - cy) / height) ** 2));
@@ -36,12 +38,13 @@ function shape(x, y, z, face) {
     + 0.6 * patch(0, -31, 13, 16);
   const dy = (face.smile + side * 0.6) * corner + 1.2 * cheek
     - face.lid * (y + 1) * socket + (0.7 + side * 0.6) * brow
-    + 1.7 * smile + lift * (1.5 * cheek + 0.6 * patch(40, -4, 17, 8) + 4.7 * patch(17, 14, 18, 9));
+    + 1.7 * smile + lift * (1.5 * cheek + 0.6 * patch(40, -4, 17, 8) + 2.6 * patch(17, 14, 18, 9) + 1.05 * patch(40, 15, 14, 7));
   const dz = face.cheek * cheek - 2.1 * hollow + face.brow * brow - 1.8 * socket
     + face.bridge * patch(0, -15, 9, 17) + 1.6 * patch(0, -35, 10, 8)
     - 1.4 * patch(0, face.mouth + 12, 4, 6) - 1.6 * corner
     + 2.9 * chin - 1.3 * patch(0, face.mouth - 14, 14, 5)
-    - 1.7 * smile + lift * patch(33, -29, 20, 17);
+    - 1.7 * smile + lift * (1.45 * patch(33, -29, 20, 17) + 0.88 * patch(30, -7, 17, 4)
+      - 0.59 * patch(32, -11, 16, 3) - 0.8 * patch(6, face.mouth - 12, 9, 5));
   return new Vector3(x + weight * dx, y + weight * dy, z + weight * dz);
 }
 

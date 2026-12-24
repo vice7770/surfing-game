@@ -1,4 +1,4 @@
-"""Tied surf hair, fitted to the head after the MakeHuman sculpt.
+"""Layered surf hair, fitted to the head after the MakeHuman sculpt.
 
 All guides are in millimetres from eye height, +Z towards the face.
 The scalp and large locks share one draw. The second layer is close-up only.
@@ -17,11 +17,48 @@ EDGE = [(0, 57), (22, 61), (39, 55), (54, 37), (64, 32), (72, 4),
         (77, 12), (91, 16), (104, 13), (116, -21), (131, -46), (157, -58), (180, -64)]
 
 
+class Ribbons(Layer):
+    """Fine hair shares a cutout atlas. Bow broad cards across their width.
+
+    One pair of rails per guide replaces the tiny tubes that read as wires.
+    The same rails follow the dry and wet paths. The hundreds digit of the U
+    coordinate marks the pinned locks, whose shorter V range limits movement.
+    """
+    def ribbon(self, paths, width, colour, pin=False):
+        start = len(self.rest)
+        rails = (-1, 0, 1) if width > 6 else (-1, 1)
+        for wet, (path, output) in enumerate(zip(paths, [self.rest, self.soaked])):
+            previous = None
+            for i, (p, guide) in enumerate(path):
+                t = i/(len(path)-1)
+                tangent = (path[min(i+1, len(path)-1)][0] - path[max(i-1, 0)][0]).normalized()
+                axis = guide - tangent * guide.dot(tangent)
+                if previous is not None:
+                    if previous.dot(axis) < 0:
+                        axis.negate()
+                    axis = previous.lerp(axis, .24)
+                    axis -= tangent * axis.dot(tangent)
+                if axis.length < .001:
+                    axis = tangent.orthogonal()
+                across = previous = axis.normalized()
+                normal = across.cross(tangent)
+                size = width * (.47 + .53*min(1, t*5)) * (1-.87*t**3) * (1-wet*.32*t)
+                for j, r in enumerate(rails):
+                    output.append(tuple(p + size*(across*r + normal*.26*(1-r*r))))
+                    if wet:
+                        continue
+                    self.uv.append((colour + (100 if pin else 0) + .5 + .49*r, t*(.19 if pin else 1)))
+                    if i and j:
+                        b = start + i*len(rails) + j
+                        a = b - len(rails)
+                        self.faces.append((a-1, a, b, b-1))
+
+
 def tied_hair(body, eye, style):
     twists = style == 'twists'
     rng = Random(254 if twists else 785)
     rand = rng.uniform
-    bulk, fine = Layer(), Layer()
+    bulk, fine = Layer(), Ribbons()
     centre = Vector((0, 14, 43 if twists else 49))
     scale = Vector((72, 94, 92)) if twists else Vector((74, 97, 96))
     pole = Vector((.035, .68, -.733) if twists else (-.03, .18, -.98)).normalized()
@@ -38,11 +75,11 @@ def tied_hair(body, eye, style):
                 y = h + (k-h)*(angle-u)/(v-u)
                 break
         y += 1.7*sin(7*a+.5) + 1.3*sin(13*a) + .75*cos(31*a)
-        phi = acos((y-centre.y)/scale.y)
+        # Continue below the hairline towards the brows for the short roots.
+        # Extending the arc away from a high bun would lift them off the skin.
+        phi = acos((y-centre.y + 82*min(t, 0))/scale.y)
         edge = Vector((sin(a)*sin(phi), cos(phi), cos(a)*sin(phi)))
         ray = edge.slerp(pole, max(0, t)) * scale
-        if t < 0:
-            ray += 1.65*t*(ray-pole*scale)
         direction = ray.normalized()
         hit = skin.ray_cast(centre + .62*ray, direction)[0]
         if hit:
@@ -68,12 +105,11 @@ def tied_hair(body, eye, style):
 
     # Stagger the roots and sweep the front to one side. Thin flyaways
     # stand proud of the heavier locks until the hair is saturated.
-    for count, facets, steps in [(34, 5, 13), (66, 3, 12)]:
-        detail = facets == 3
+    for count, detail, steps in [(40, False, 15), (88, True, 13)]:
         for i in range(count):
             a = tau*(i+rand(-.38, .38))/count
             sweep = rand(-.09, .09) + (.09 if twists else .23*sin(2*a))*max(0, cos(a))
-            lift = rand(3, 10.5) if detail else rand(1.2, 3.9)
+            lift = rand(3, 8.0) if detail else rand(1.2, 3.9)
             start = rand(-.025, .02) if detail else rand(-.012, .012)
             phase = rand(0, tau)
             paths = [[], []]
@@ -85,111 +121,141 @@ def tied_hair(body, eye, style):
                 across = (scalp(angle+.01, u, 0)-scalp(angle-.01, u, 0)).normalized()
                 for wet, path in enumerate(paths):
                     rise = (lift + 1.6*sin(phase+15*t)) * (1 - .38*wet)
-                    p = scalp(angle, u, -1.6 + min(1, 12*t)*5 + rise*s)
+                    p = scalp(angle, u, -1.4 + min(1, 11*t)*5.4 + rise*s)
                     path.append((p, across))
-            begin = len(fine.uv)
-            fine.strand(paths, rand(.36, 2.4) if detail else rand(6, 11),
-                        rng.randrange(8, 91 if detail else 69), facets, .43)
-            # Locks secured at both ends have no free tip.
-            fine.uv[begin:] = [(u, .19*v) for u, v in fine.uv[begin:]]
+            fine.ribbon(paths, rand(2, 5.6) if detail else rand(7, 13),
+                        rng.randrange(15, 88 if detail else 74), pin=True)
 
     knot = scalp(0, 1, 1)
     if twists:
         puff(knot, bulk, fine, rng)
     else:
-        ponytail(knot, bulk, fine, rng)
+        cascade(knot, bulk, fine, rng)
         fringe(fine, rng)
 
     # Short curls at the temples break up the edge and frame the ears.
     for side in (-1, 1):
-        for i in range(9):
+        for i in range(13):
             a = side*rand(.81, 1.19)
             root = scalp(a, rand(.01, .11), -.8)
-            length = rand(24, 70) + (48 if i < 3 else 0)
+            length = rand(33, 75) + (43 if i < 3 else 0)
             phase = rand(0, tau)
             paths = [[], []]
-            for j in range(12):
-                t = j/11
+            for j in range(29):
+                t = j/28
                 for wet, path in enumerate(paths):
                     w = sin(phase + (23 if twists else 8)*t)*(1-.55*wet)
                     x = (1-t)*abs(root.x) + t*75 + (8-4*wet)*sin(pi*t) + (5 if twists else 3)*w
                     p = Vector((side*x, root.y - t*length, root.z + t*(8*w+1)))
                     path.append((p, Vector((0, 0, 1))))
-            fine.strand(paths, rand(.38, 2.8), rng.randrange(10, 64), 4, .62)
+            fine.ribbon(paths, rand(1.1, 2.9), rng.randrange(24, 74))
 
     # Short, fine roots lie across the boundary of the fitted shell.
-    for _ in range(64):
+    for _ in range(94):
         a = rand(-1.68, 1.68)
-        sweep = rand(-.12, .09)
-        start = rand(-.032, .01)
+        sweep = rand(-.16, .055)
+        start = rand(-.033, -.003)
         paths = [[], []]
         for j in range(6):
             t = j/5
             for wet, path in enumerate(paths):
                 angle = a + t*sweep
-                p = scalp(angle, start + .16*t, .2 + (7-2*wet)*sin(pi*.68*t))
+                p = scalp(angle, start + .11*t, .15 + (3-wet)*sin(pi*.68*t))
                 path.append((p, Vector((cos(a), 0, -sin(a)))))
-        fine.strand(paths, rand(.44, 1.45), rng.randrange(6, 53), 3, .46)
-        fine.uv[-18:] = [(u, .08*v) for u, v in fine.uv[-18:]]
+        fine.ribbon(paths, rand(.27, .86), rng.randrange(10, 52), pin=True)
 
     bulk.build(body, eye, 'Human.' + style)
     fine.build(body, eye, 'Human.' + style + 'Fine')
 
 
 def fringe(fine, rng):
-    """Sweep a side part up from the roots, then separate the damp ends."""
+    """Bend the part over the brow, behind one ear and over the other shoulder."""
     rand = rng.uniform
     for side in (-1, 1):
-        for i in range(26):
-            loose = side > 0 and i % 4 != 0
-            flyaway = i >= 8
-            f = (i % 8)/7
-            a = rand(-1, 1) if flyaway else 2*f-1
-            spread = rand(-10, 10)
+        for i in range(34):
+            a = 2*(i+.5)/34-1
+            variation = rand(-1, 1)
             phase = rand(0, tau)
+            width = rand(6, 11) if i % 3 == 1 else rand(1.7, 5.7)
             paths = [[], []]
             for wet, path in enumerate(paths):
-                lift = (3 + 9*a + 3*(i % 3))*(1-.52*wet)
-                root = -25+2*side+10*a
-                points = [
-                    (root, 76+5*a, 97+spread),
-                    (root + side*12, 81+lift, 116+spread),
-                    (side*26-14, 72+lift, 131+12*a),
-                    (side*49-8, 53+lift+4*a, 131+15*a),
-                    (side*64-3, 31+15*a, 116+15*a)]
-                if loose:
-                    length = 176+43*a+spread
-                    points += [(74+9*a, 12, 103+spread),
-                               (84+8*a, -37, 89+spread),
-                               (80+8*a, -76, 97+spread),
-                               (83+8*a, -114, 110+spread),
-                               (92+13*a, -length*.84, 121+spread),
-                               (85+17*a, -length, 137+spread)]
+                root = -28+6*variation
+                lift = (10+10*a+6*variation)*(1-.55*wet)
+                points = [(root, 71+6*a, 85-14*a),
+                          (root+12*side, 79+lift, 111-8*a),
+                          (side*30-18, 61+lift, 127+8*a),
+                          (side*51-9, 43+lift+4*a, 125+15*a),
+                          (side*66-3, 26+16*a, 110+15*a)]
+                if side == 1 and i % 5:
+                    length = 218 + 47*a + 20*variation
+                    points += [(74+8*a, 2, 98+14*a),
+                               (84+8*a, -37, 89+13*a),
+                               (79+13*a, -76, 96+13*a),
+                               (83+15*a, -120, 96+13*a),
+                               (94+18*a, -length*.81, 102+13*a),
+                               (95+26*a, -length, 122+16*a)]
                 else:
-                    points += [(side*(74+5*a), 16+6*a, 80+10*a),
-                               (side*(78+5*a), 10+9*a, 54+spread),
-                               (side*(76+7*a), -15+spread, 20+spread),
-                               (side*(71+9*a), -64+31*a, 19+spread)]
+                    points += [(side*(78+5*a), 12+8*a, 72+17*a),
+                               (side*(81+7*a), 12+10*a, 43+13*a),
+                               (side*(74+7*a), -22+13*a, 9+16*a),
+                               (side*(68+10*a), -78+34*a, -6+20*a)]
                 guide = [Vector(v) for v in points]
-                for j in range(17):
-                    t = j/16
+                for j in range(27):
+                    t = j/26
                     p = curve(guide, t)
-                    wave = (1-.5*wet)*(.3+.70*t)
-                    p.x += wave*9*sin(phase + 14*t)
-                    p.z += wave*5*cos(phase + 12*t)
-                    path.append((p, Vector((0, -.62, 1))))
-            width = rand(.38, 2.1) if flyaway else rand(4.6, 8.0)
-            fine.strand(paths, width, rng.randrange(12, 76), 3 if flyaway else 5, .61)
+                    wave = (1-.63*wet)*(.18+.82*t)
+                    p.x += wave*12*sin(phase + 15*t)
+                    p.z += wave*8*cos(phase + 12*t)
+                    path.append((p, Vector((side*t, -.84*(1-t), .66))))
+            fine.ribbon(paths, width, rng.randrange(25, 82))
+
+
+def cascade(knot, bulk, fine, rng):
+    """Loosely swept back waves. Keep a solid silhouette under the fine hairs."""
+    rand = rng.uniform
+    for layer, count in [(bulk, 22), (fine, 87)]:
+        for i in range(count):
+            u = 2*(i+.5)/count-1
+            r = rand(-1, 1)
+            phase, length = rand(0, tau), rand(.68, 1.09)
+            paths = [[], []]
+            for wet, path in enumerate(paths):
+                spread = 1-.22*wet
+                # The outer layers start up at the crown and pass behind
+                # the ear, falling free of the hair gathered at the nape.
+                outer = layer == fine and i % 3 != 0
+                root = knot + Vector((51*u, -11*abs(u), 27*u*u))
+                if outer:
+                    root = Vector((48*u, 85-22*u*u, 27+29*r))
+                guide = [root]
+                if outer:
+                    guide.append(Vector((76*u, 65-19*u*u, -46+68*u*u+13*r)))
+                guide += [Vector(((88 if outer else 69)*u, 6, -67+87*u*u+7*r)),
+                         Vector((83*u*spread, -45, -75+87*u*u+15*r)),
+                         Vector((87*u*spread, -111, -76+65*u*u+17*r)),
+                         Vector((85*u*spread+7, -174*length, -92+43*u*u+18*r)),
+                         Vector((72*u*spread+19, -237*length, -103+16*r))]
+                for j in range(22):
+                    t = j/21
+                    p = curve(guide, t)
+                    amp = (1-.58*wet)*min(1, t*3)
+                    p.x += amp*(9*sin(phase + 13*t)+5*sin(9*t+2*u))
+                    p.z += amp*10*cos(phase + 11*t)
+                    path.append((p, Vector((1, 0, u+.4*r))))
+            if layer == bulk:
+                layer.strand(paths, rand(10.5, 16.5), rng.randrange(9, 50), 5, .61)
+            else:
+                layer.ribbon(paths, rand(2.5, 10.1), rng.randrange(21, 91))
 
 
 def puff(knot, bulk, fine, rng):
     """Short springy twists gathered high at the crown."""
     rand = rng.uniform
-    for layer, count, facets, steps in [(bulk, 34, 4, 15), (fine, 67, 3, 18)]:
+    for layer, count, steps in [(bulk, 34, 15), (fine, 135, 23)]:
         for i in range(count):
             a = i*2.4
             r = sqrt((i+.5)/count)
-            width = rand(8, 14) if layer == bulk else rand(.7, 3.9)
+            width = rand(8, 14) if layer == bulk else rand(2, 6)
             phase, turns = rand(0, tau), rand(15, 21)
             length = (1-.48*r*r)*rand(92, 113)
             paths = [[], []]
@@ -203,31 +269,7 @@ def puff(knot, bulk, fine, rng):
                     y = spread*sin(a) + 8*cos(coil)
                     p = knot + Vector((x, .76*d + .76*y - (29+14*wet)*t*t, -.64*d + .7*y))
                     path.append((p, Vector((cos(a), .7*sin(a), .72*sin(a)))))
-            layer.strand(paths, width, rng.randrange(3, 96), facets, .82)
-
-
-def ponytail(knot, bulk, fine, rng):
-    """Wave guides spread from a narrow tie and hang closer together when wet."""
-    rand = rng.uniform
-    for layer, count, facets, steps in [(bulk, 22, 5, 21), (fine, 51, 3, 20)]:
-        for i in range(count):
-            a = 2.4*i + rand(-.2,.2)
-            r = sqrt((i+.5)/count)
-            phase, length = rand(0, tau), rand(.69, 1.06)
-            paths = []
-            for wet in (0, 1):
-                guide = [Vector(p) for p in [(0, 0, 0), (0, 6-7*wet, -42), (3, -34, -72),
-                         (7, -99, -86+14*wet), (-1, -166*length, -76), (-12, -235*length, -72)]]
-                path = []
-                for j in range(steps+1):
-                    t = j/steps
-                    spread = r * (15+24*sin(2*t)) * (1-.39*wet*t)
-                    amp = (1-.63*wet)*min(1, t*3)
-                    x = spread*cos(a) + amp*11*sin(phase + 12*t)
-                    y = spread*sin(a) + amp*9*cos(phase + 11*t)
-                    bend = min(1, t*3)*pi/2
-                    p = knot + curve(guide, t) + Vector((x, y*cos(bend), -y*sin(bend)))
-                    path.append((p, Vector((cos(a), sin(a), 0))))
-                paths.append(path)
-            width = rand(9, 14) if layer == bulk else rand(.48, 2.65)
-            layer.strand(paths, width, rng.randrange(5, 81), facets, .52)
+            if layer == bulk:
+                layer.strand(paths, width, rng.randrange(7, 64), 4, .82)
+            else:
+                layer.ribbon(paths, width, rng.randrange(13, 88))

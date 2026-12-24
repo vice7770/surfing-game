@@ -149,6 +149,9 @@ export class SkinnedSurfer {
       } else {
         const style = strandStyles[source.name];
         if (style?.fine) this.fineHair = mesh;
+        // The solid underlayer casts the hair shadow. The depth pass
+        // otherwise projects every thin cutout card as an opaque rectangle.
+        if (style?.fine && style.tied) mesh.castShadow = false;
         if (style || /^Human\.(braid01|ponytail01|swept|short01|short04)$/.test(source.name)) {
           this.cuts.push(mesh);
           if (!source.name.includes('short')) looseHair.push(mesh);
