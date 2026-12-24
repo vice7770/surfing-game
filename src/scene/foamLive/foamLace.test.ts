@@ -1,6 +1,7 @@
 import { ShaderLib, type WebGLProgramParametersWithUniforms } from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { WaterSurface, type SurfaceSource } from '../WaterSurface';
+import { foamAlbedoMode, setFoamAlbedo } from '../water/foamAlbedo';
 import { lookSwitchState } from '../water/lookSwitches';
 import { SPOT_OPTICS } from '../waterOptics';
 import { FOAM_CELL } from '../foamPattern';
@@ -46,6 +47,20 @@ describe('the live foam\'s lace on the water', () => {
     expect(laced.text.match(/\bwaterFoamColor\b/g)).toHaveLength(2);
     water.setFoamLace(false);
     expect(program(water)).toEqual(before);
+  });
+
+  it('lets the net, not the air alone, say what is old and sends back less light', () => {
+    const albedo = foamAlbedoMode.value;
+    try {
+      setFoamAlbedo('on');
+      const water = sea();
+      const line = 'waterCrease *= waterFoamAlbedoScale( vWaterAir, vWaterFoam );';
+      expect(program(water).text).toContain(line);
+      water.setFoamLace(true);
+      const { text } = program(water);
+      expect(text).not.toContain(line);
+      expect(text).toContain('waterCrease * mix( 0.3600, 1.0, laceFresh )');
+    } finally { setFoamAlbedo(albedo); }
   });
 
   it('is never a weave of dashes: where a pixel is long the net is larger, and then only its share is left', () => {

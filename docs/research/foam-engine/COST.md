@@ -98,11 +98,31 @@ rest of 14 ms, and 1.3 ms in pictures at 60 a second. So the card's clock is not
 - Another card, another browser, a warm or an unplugged laptop. Where `EXT_conservative_depth` is missing, the hidden pieces are
   worked out as before, and the drawing costs what it did on 231db1499.
 
+## The look since then (24 December): what it adds, and what of that is measured
+
+All of this is only there with `foamEngine=on`.
+
+| What | On what | Price |
+| --- | --- | --- |
+| The white under the pieces (`foamUnder.ts`) opens over 2.4 s behind a crest where it was cut off after 1.1 s | the processor, once a step of the sea | measured in the game on a full machine, ms a step, middle and 95th. The sea's seconds up to 321, five runs of 2814 to 3712 steps: before 0.5 to 0.7 and 0.6 to 1.0, now 0.7 to 1.0 and 1.0 to 1.5. Seconds 321 to 334, with more broken crests, three runs of about 780 steps: before 0.9 to 1.0 and 1.1 to 1.2, now 1.4 to 1.5 and 1.6 to 1.8. So 0.2 to 0.3 ms more a step, and 0.4 to 0.5 where more is broken |
+| The flat foam's net is read at two sizes where a pixel is long: up to four reads in place of two (`foamLace.ts`) | the card, over all the water in the picture | **not measured** |
+| What stands clear over the pile is drawn as flecks (`FoamPieces.ts`) | the card, the pieces' corners | **not measured** |
+| The net's cells say what foam is old, in place of the air alone | the card, a few sums more a pixel | **not measured** |
+
+Two tries to win the processor's time back: only the nodes of the slanted strip are visited, not those of the box round it (the same to
+the bit), and the sums behind 1.1 s are left out. Beside each other on a bench of 60 random seas the strip takes 1.66 ms and the
+box 1.81; in the game the two versions were never run beside each other, and the price against the old, shorter strip stayed at 0.2 to
+0.5 ms. Kept, because it costs nothing.
+
+`live.mjs rate` counts pictures and steps of the sea with the card full, in place of timing them: a half second is so many pictures at
+their price and so many steps at theirs. It has an arm of its own for the flecks (`bare`), for the net at its own size only (`single`), for
+the pieces drawn but not moved (`still`) and for none (`undrawn`). `live-rate.py` reads it. No number of it is in this list yet.
+
 ## The files
 
 - `bench/live-results.json`: every page and part of the first two tables and of the two measurements before them, without the lists
   picture by picture.
-- `bench/live.mjs` runs it, `bench/live.py` and `bench/live-split.py` read it. The limit: `AGAIN=2 PARTS=ride,close node live.mjs run
+- `bench/live.mjs` runs it, `bench/live.py`, `bench/live-split.py` and `bench/live-rate.py` read it. The limit: `AGAIN=2 PARTS=ride,close node live.mjs run
   off,thick 2 <name>`; the owner's size: `OWNER=1` before it, and `GUARD=off` for the guard; the split: `PARTS=ride node live.mjs
   split thick 1 <name>`, `PASSES=1` for the single passes.
 - The raw lists (`live-limit2`, `live-own2`, `live-ownfree2`, `live-splitquiet`, `live-passesquiet`, up to 0.5 MB each) are not in the

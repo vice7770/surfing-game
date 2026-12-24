@@ -1,4 +1,4 @@
-// live.mjs <discover|look|run|split> [arms off,thin,thick] [rounds] [tag]: what the live pieces of foam cost in the Canyon, Big, High, 1280 x 720, seed 4.
+// live.mjs <discover|look|run|split|rate> [arms off,thin,thick] [rounds] [tag]: what the live pieces of foam cost in the Canyon, Big, High, 1280 x 720, seed 4.
 // Every arm sees the same seconds of the same sea from the same cameras, in one page: a ride before the broken crests, then a crest
 // at 8 m, then one filling the picture at 5 m; the second round goes through the arms the other way, so `off` is first and last. `discover` writes where the crests go (live-plan.json, made
 // once, with the engine), `look` only takes a picture of each place (no timing),
@@ -172,6 +172,32 @@ async function measure(arm, round, again = owner ? 0 : +(process.env.AGAIN ?? 0)
     }
   } catch (e) { console.log('FAILED', round, arm, String(e.message).slice(0, 300), p.errors.slice(0, 2)); } finally { await p.close(); }
   return rows;
+}
+/**
+ * Pictures and steps of the sea counted, not timed: half seconds of each arm at random. With the picture rate not limited the card is always full, so a half
+ * second is so many pictures at their price and so many steps at theirs (live-rate.py). `still`: the pieces are drawn and don't move. `bare`: without
+ * the rule that draws what stands clear over the pile as flecks. `single`: the flat foam's net read at its own size only, two reads and never four.
+ */
+const BARE = `(async()=>{ const {FoamPieces,PIECES_LOOK}=await import('/src/scene/foamLive/FoamPieces.ts'), m=breaklineDiagnostics.mode, f=m.liveFoam, look=JSON.parse(JSON.stringify(PIECES_LOOK)); look.spray.flies[0]=90;
+  const {FOAM_LACE}=await import('/src/scene/foamLive/foamLace.ts'), mat=m.rollerFront.water.mesh.material, key=mat.customProgramCacheKey.bind(mat), grows=FOAM_LACE.grows; let one=false; mat.customProgramCacheKey=()=>key()+(one?'-single':''); window.__net=(v)=>{ if(v===one) return; one=v; FOAM_LACE.grows=v?[grows[0],0]:grows; mat.needsUpdate=true; };
+  const o=window.__bare=FoamPieces.of(f.pieces.asset,m.rollerFront.water.materialUniforms,f.motion,look); m.scene.add(o.mesh); o.mesh.layers.set(9); })()`;
+const RATE = (arms_, held) => `(()=>{ const m=breaklineDiagnostics.mode, f=m.liveFoam, arms=${JSON.stringify(arms_)}, was=f&&{follow:f.pieces.follow,step:f.motion.step}, blocks=window.__blocks=[]; let arm=arms[0], next=0, since=0, bag=[], block=null; window.__hold=${held}; window.__rating=true;
+  if(f){ f.motion.step=function(...a){ if(arm!=='still') was.step.apply(this,a); }; f.pieces.follow=function(motion,r){ if(arm==='steps') was.step.call(motion,r,f.time,f.thrown,0,{x:motion.from.x,y:motion.from.y,z:motion.from.z,w:motion.from.w},{fresh:'same'}); window.__net(arm==='single'); const bare=arm==='bare', mine=bare?window.__bare:f.pieces; if(bare) mine.follow(motion,r); else was.follow.call(f.pieces,motion,r); f.pieces.mesh.layers.set(bare||arm==='undrawn'?9:0); window.__bare.mesh.layers.set(bare?0:9); }; }
+  const now=()=>m.host.snapshot.status.seaTime; let sea_=now(), steps=0;
+  const g=()=>{ if(!window.__rating){ if(f){ delete f.pieces.follow; delete f.motion.step; f.pieces.mesh.layers.set(0); window.__bare.mesh.layers.set(9); window.__net(false); } window.__hold=false; return; } const t=performance.now(), s=now(); if(s!==sea_){ steps++; sea_=s; }
+    if(t>next){ if(block&&block.pictures>3) blocks.push([block.arm,block.pictures,+(t-block.t).toFixed(2),steps-block.steps,+(s-block.sea).toFixed(3),+s.toFixed(2)]); block=null; if(!bag.length){ bag=arms.map((v)=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map((v)=>v[1]); if(bag.length>1&&bag[0]===arm) bag.reverse(); } arm=bag.shift(); next=t+600; since=0; }
+    since++; if(since===7) block={arm,t,pictures:0,steps,sea:s}; else if(block) block.pictures++; requestAnimationFrame(g) }; requestAnimationFrame(g); })()`;
+if (what === 'rate') {
+  const got = [];
+  for (const arm of arms) { const p = await open(url(arm)); try {
+    await paddleOut(p, arm !== 'off'); await p.js(`(()=>{const m=breaklineDiagnostics.mode, ad=m.advance; m.advance=(s,i,r)=>ad(window.__hold?0:s,i,r); window.__ride=${JSON.stringify(plan.ride)};})()`); if (arm !== 'off') await p.js(BARE);
+    for (const [name, arms_, from, to] of [['running', arm === 'off' ? ['off'] : ['all', 'bare', 'single', 'still', 'undrawn'], 284, 309], ['held', arm === 'off' ? ['off'] : ['all', 'bare', 'single', 'steps', 'undrawn'], 309, 0]]) {
+      await p.until(`${sea}>=${process.env.DRY ? from - 20 : from}`, 120000); const t = Date.now(); await p.js(RATE(arms_, !to));
+      const most = process.env.DRY ? 6000 : to ? 45000 : 18000; while (Date.now() - t < most && (!to || process.env.DRY || await p.js(sea) < to)) await wait(250);
+      const blocks = await p.js('(()=>{ const b=window.__blocks.slice(); window.__rating=false; return b; })()'); await wait(300); got.push({ arm, name, load: +loadavg()[0].toFixed(1), blocks }); console.log(arm, name, blocks.length, 'blocks, pictures a second', JSON.stringify(Object.fromEntries(arms_.map((v) => [v, q(blocks.filter((b) => b[0] === v).map((b) => 1000 * b[1] / b[2]), .5)]))), 'sea', q(blocks.map((b) => 1000 * b[4] / b[2]), .5), 'load', loadavg()[0].toFixed(1)); }
+    if (p.errors.length) console.log('  errors', p.errors.slice(0, 2));
+  } catch (e) { console.log('FAILED', arm, String(e.message).slice(0, 300), p.errors.slice(0, 2)); } finally { await p.close(); } }
+  writeFileSync(file, JSON.stringify(got)); console.log('BENCHDONE', ((Date.now() - began) / 60000).toFixed(1), 'minutes'); process.exit(0);
 }
 if (what === 'run') console.log(run('pmset', '-g', 'batt').split('\n')[0], '| load', loadavg()[0].toFixed(1), '|', run('git', '-C', here, 'rev-parse', '--short', 'HEAD').trim());
 if (what === 'price') {

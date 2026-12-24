@@ -1,4 +1,5 @@
 import { FOAM_CELL } from '../foamPattern';
+import { FOAM_REFLECTANCE } from '../water/foamAlbedo';
 
 /**
  * The flat foam on the water between and behind the live pieces (`?foamEngine=on`, the Canyon): what the pieces leave when they
@@ -163,6 +164,8 @@ vec3 foamLaceCover( vec2 p, vec2 flow, float foam, float air, vec3 froth ) {
 }
 `;
 
+/** How much less light old foam sends back (`?foamAlbedo=on`): over the same hair of air, so it drew the same line. */
+const AGES = 'waterCrease *= waterFoamAlbedoScale( vWaterAir, vWaterFoam );';
 const MIRROR = 'material.dfg = waterSkyDfg;';
 const OLD_NET = /float waterLace = mix\( vWaterFoam, water\w*FoamCover\( .*\), waterFoamPattern \);/;
 const DRAWN = /(?:\/\/ \?thinFoam=on .*\n[\s\S]*?)?diffuseColor\.rgb = mix\( waterUnder, .*, waterCover \);/;
@@ -172,13 +175,15 @@ export function withFoamLace(fragment: string): string {
   const once = (what: string | RegExp) => { if (fragment.split(what).length !== 2) throw new Error(`Foam lace: expected once: ${what}`); };
   for (const what of [OLD_NET, DRAWN, 'uniform vec3 waterFoamColor;', 'vec3 froth = canyonFroth(', 'const float FOAM_THRESHOLDS', 'void main() {']) once(what);
   const band = fragment.includes('float waterBandShare') ? '  waterRollerCover = 0.0;\n  waterBandShare = 0.0;\n' : '';
+  const ages = fragment.includes(AGES);
   return fragment
+    .replace(AGES, '')
     .replace(OLD_NET, 'float waterLace = vWaterFoam;')
     .replace(DRAWN, (drawn) => `vec3 laced = foamLaceCover( vWaterWorld.xz, vWaterFlow, vWaterFoam, vWaterAir, froth );
   waterCover = laced.x * mix( ${f(FOAM_LACE.rims[0])}, 1.0, laced.y );
   waterUnder = mix( waterUnder, waterBody * waterBodyGain, ${f(1 - FOAM_LACE.bubbles)} * smoothstep( 0.2, 0.7, vWaterFoam ) );
   float laceFresh = foamLaceFresh;
-  waterCrease = mix( 1.0, waterCrease, ${f(FOAM_LACE.folds)} ) * mix( 1.0, ${f(FOAM_LACE.gain)}, laceFresh ) * mix( ${f(FOAM_LACE.rims[1])}, 1.0, laced.y ) * laced.z;
+  waterCrease = mix( 1.0, waterCrease${ages ? ` * mix( ${f(FOAM_REFLECTANCE.aged / FOAM_REFLECTANCE.fresh)}, 1.0, laceFresh )` : ''}, ${f(FOAM_LACE.folds)} ) * mix( 1.0, ${f(FOAM_LACE.gain)}, laceFresh ) * mix( ${f(FOAM_LACE.rims[1])}, 1.0, laced.y ) * laced.z;
 ${band}  ${drawn.replace(/(float waterThinShare = [^;]*;)/, `$1\n  waterThinShare = ${f(FOAM_LACE.film)} * ( 1.0 - laceFresh );`)}
   diffuseColor.rgb *= 1.0 + 2.0 * clamp( 1.0 - waterCrease / mix( 1.0, ${f(FOAM_LACE.gain)}, laceFresh ), 0.0, 0.7 ) * waterCover * vec3( ${FOAM_LACE.shade.map(f).join(', ')} );`)
     .replace(/\bwaterFoamColor\b/g, 'waterFoamWhite')
