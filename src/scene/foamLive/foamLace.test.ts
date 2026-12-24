@@ -110,8 +110,8 @@ describe('the live foam\'s lace on the water', () => {
     } finally { steepLook.on = false; }
   });
 
-  it('counts its blue hollows as foam in the big-wave light on the steep face, the steeper the more', () => {
-    const glitter = { ...glitterMode }, SHARE = 'clamp( moodFoam / max( material.diffuseContribution, vec3( 1e-4 ) ), 0.0, 1.0 )';
+  it('asks on the steep face for its place and its ripples there, and has the sea\'s cure of the violet hollows', () => {
+    const glitter = { ...glitterMode };
     steepLook.on = true;
     setFaceLight('midday');
     setGlitter({ on: true });
@@ -120,12 +120,13 @@ describe('the live foam\'s lace on the water', () => {
       const water = new WaterSurface({ ...source, writeSteep: (into) => into.fill(0) });
       water.setOptics(SPOT_OPTICS.canyon);
       water.setLook('rich');
-      expect(program(water).text).toContain(`vec3( dotNL ), ${SHARE} )`);
       water.setFoamLace(true);
       const { text } = program(water);
-      expect(text).toContain(`vec3( dotNL ), mix( ${SHARE}, vec3( clamp( moodFoam.g / max( material.diffuseContribution.g, 1e-4 ), 0.0, 1.0 ) ), ( vPatch > 2.5 ? vSteepWeight * smoothstep( 0.25, 0.6, length( waterSurfaceSlope ) ) : 0.0 ) ) )`);
-      // The lights' own function reads the slope: it is told before it.
-      expect(text.search(/vec2 waterSurfaceSlope\b/)).toBeLessThan(text.indexOf('vec3 moodDirect = '));
+      expect(text).toContain('distance( vPatch > 2.5 ? vSteepAt : vWaterWorld, cameraPosition )');
+      expect(text).toContain('clamp( dot( vPatch > 2.5 ? steepLit : waterN, waterSunDirection )');
+      expect(text).toContain(') * laceTint;');
+      // What the lace's own function reads of the strip is told before it.
+      for (const name of ['varying vec3 vSteepAt;', 'varying float vPatch;']) expect(text.lastIndexOf(name)).toBeLessThan(text.indexOf('vec3 foamLaceCover('));
     } finally {
       applyWaterMoodConfig(undefined);
       setGlitter(glitter);

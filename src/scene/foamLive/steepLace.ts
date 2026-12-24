@@ -5,8 +5,10 @@ import { STEEP_MORE } from '../water/steepGlsl';
  * light it was brown and violet between them, each for its own reason:
  *
  * - Brown: the wall's face is in its own shade, and what shades a pile makes it bluer (`PIECES_LOOK.shade`); the flat white had the sun's warm light there.
- * - Violet: `?waterMood=bold` tells foam from water, colour by colour, by the foam's plain white, and lights the water from behind. The lace's hollows are
- *   bluer than that white, so a part of their blue was lit as the water in the wave is, with the sun behind it.
+ * - Violet: `withMoodLace` has cured that for the whole sea.
+ *
+ * And old foam near the eye (`FOAM_LACE.near`) asks how far off it is and how its ripples lie to the sun: on the strip, where it is drawn and not where its
+ * water is from, and by the ripples' own slope and not the wall's, which would darken all of it.
  */
 
 /** The pieces' light law (`PIECES_LOOK`, `fpLight`); a test holds the two together. */
@@ -17,10 +19,14 @@ export const LACE_LIGHT = { sun: 1.146, wrap: 0.6, shade: [0.2, 0.31, 0.46], lit
  */
 const SLOPES = [0.25, 0.6] as const;
 
-const SHARE = 'clamp( moodFoam / max( material.diffuseContribution, vec3( 1e-4 ) ), 0.0, 1.0 )';
+/** The lace's words for old foam near the eye, and the strip's. */
+const NEAR = [
+  ['LACE_EYE.y, distance( vWaterWorld, cameraPosition )', 'LACE_EYE.y, distance( vPatch > 2.5 ? vSteepAt : vWaterWorld, cameraPosition )'],
+  ['LACE_RIPPLES * laceNear * clamp( dot( waterN, waterSunDirection )', 'LACE_RIPPLES * laceNear * clamp( dot( vPatch > 2.5 ? steepLit : waterN, waterSunDirection )'],
+] as const;
 const f = (value: number): string => (Number.isInteger(value) ? value.toFixed(1) : String(value));
 const v3 = (value: readonly number[]): string => `vec3( ${value.map(f).join(', ')} )`;
-/** How much of it, from the strip's rim inward and by its slope: the water's own function reads it too. */
+/** How much of it, from the strip's rim inward and by its slope. */
 const ON_WALL = `( vPatch > 2.5 ? vSteepWeight * smoothstep( ${f(SLOPES[0])}, ${f(SLOPES[1])}, length( waterSurfaceSlope ) ) : 0.0 )`;
 
 const light = (L: typeof LACE_LIGHT) => /* glsl */ `#if defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )
@@ -47,8 +53,10 @@ const light = (L: typeof LACE_LIGHT) => /* glsl */ `#if defined( USE_ENVMAP ) &&
 /** The strip's fragment with the lace in it, after the mood's rewrite. Throws where the strip's light is not there once. */
 export function withSteepLace(fragment: string): string {
   if (fragment.split(STEEP_MORE).length !== 2) throw new Error('The flat foam needs the steep face\'s light once');
-  if (fragment.includes('vec3 moodDirect = ') && fragment.split(SHARE).length !== 2) throw new Error('The flat foam needs the big-wave light\'s share of foam once');
-  // The hollows' tint leaves green nearly alone, so green tells the foam's share.
-  return fragment.replace(SHARE, () => `mix( ${SHARE}, vec3( clamp( moodFoam.g / max( material.diffuseContribution.g, 1e-4 ), 0.0, 1.0 ) ), ${ON_WALL} )`)
-    .replace(STEEP_MORE, () => light(LACE_LIGHT));
+  let lit = fragment.replace(STEEP_MORE, () => light(LACE_LIGHT));
+  for (const [sea, wall] of NEAR) {
+    if (lit.split(sea).length !== 2) throw new Error(`The flat foam on the steep face: expected once: ${sea}`);
+    lit = lit.replace(sea, () => wall);
+  }
+  return lit;
 }
