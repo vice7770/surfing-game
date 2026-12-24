@@ -21,7 +21,7 @@ const differ = (a: ArrayLike<number>, b: ArrayLike<number>) => {
 };
 
 describe('?foamEngine=on in a Canyon sea', () => {
-  it('reads the sea and leaves every number in it as it was, counts its energy once, and logs the same however it is drawn', () => {
+  it('reads the sea and leaves every number in it as it was, counts its energy once, and is the same however it is drawn', () => {
     const off = new SurfZoneSimulation(canyon, 'warm');
     const on = new SurfZoneSimulation({ ...canyon, foamEngine: 'on' }, 'warm');
     expect(off.foamEngine).toBeUndefined();
@@ -68,7 +68,9 @@ describe('?foamEngine=on in a Canyon sea', () => {
         ['foam', off.foam.dense, on.foam.dense], ['lace', off.foam.residual, on.foam.residual], ['dissipation', off.foam.dissipation, on.foam.dissipation],
       ] as const) expect(differ(a, b), `${name} at frame ${frame}`).toBe(0);
     }
-    expect(sections.events.some((e) => e.kind === 'impact')).toBe(true);
+    // Lips have landed, and nobody wrote it down: the log is for tools.
+    expect(sections.fallen.some((joules) => joules > 0)).toBe(true);
+    expect(sections.eventCount).toBe(0);
     expect(sections.taken).toBeGreaterThan(0);
     expect((sections.taken + sections.missed + sections.aloft) / input).toBeCloseTo(1, 9);
     expect((sections.stored() + sections.settled) / sections.taken).toBeCloseTo(1, 9);
@@ -82,6 +84,7 @@ describe('?foamEngine=on in a Canyon sea', () => {
     if (process.env.FOAM_TABLE) console.log({ joules, foamed: sections.foamed, taken: sections.taken, aloft: sections.aloft, missed: sections.missed, places, emptied });
     // Handed to another player's sea: the crests already broken there show no landing.
     const copy = new SurfZoneSimulation({ ...canyon, foamEngine: 'on' }, 'warm');
+    copy.foamEngine!.sections.logs = true;
     copy.importState(on.exportState());
     copy.step(1 / 30);
     const kinds = copy.foamEngine!.sections.events.map((e) => e.kind);

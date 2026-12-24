@@ -28,7 +28,7 @@ let step = 0, eng = 0, lastSec = 0, acc = 0, paidE = 0, slid = 0, foamed0 = 0;
 let prev: number[][] = []; const drops: number[] = []; let jumps = 0, compared = 0, lost = 0, idOnly = 0, idDrops = 0; let prevIds = new Map<number, number>();
 const naive = new Map<number, number>(); let naiveJumps = 0, naiveCompared = 0; let prevNaive: number[][] = [];
 interface Land { id: number; x: number; z: number; t0: number; P: number[]; c: number[]; h: number[]; H: number[]; lip: number[]; land: number; F: number[]; ok: boolean }
-const lands: Land[] = []; let seen = sections.eventCount;
+const lands: Land[] = []; let seen = sections.eventCount; sections.logs = true;
 while (s.time < until) {
   sim.step(1 / 60); step++; eng += sim.foamEngine!.ms;
   const n = sections.write(table, s.time);

@@ -25,6 +25,7 @@ const file = openSync(`${E.OUT!}.bin`, 'w');
 const rows = new Float32Array((sim.foamSectionCapacity + 1) * FOAM_SECTION_STRIDE);
 const events: FoamEvent[] = [];
 let seen = sections.eventCount, steps = 0, cost = 0, eddy = 0, cells = 0, jumps = 0;
+sections.logs = true;
 const start = { time: s.time, taken: sections.taken, missed: sections.missed };
 const began = Date.now();
 while (s.time < until) {

@@ -33,6 +33,7 @@ const placed = Number(E.PLACED ?? 31.5), until = Number(E.UNTIL ?? 44), every = 
 const buffers = runner.createBuffers();
 const lines: string[] = ['step h qx qz breaking felt roller air airDepth turbulence board rider'];
 const events: FoamEvent[] = [];
+if (sim.foamEngine) sim.foamEngine.sections.logs = true;
 let step = 0, seen = sim.foamEngine?.sections.eventCount ?? 0, fell: number | undefined, upright = 0;
 while (s.time < until) {
   step += 1;
@@ -57,4 +58,4 @@ while (s.time < until) {
 }
 writeFileSync(`${E.OUT!}.txt`, `${lines.join('\n')}\n`);
 writeFileSync(`${E.OUT!}.json`, JSON.stringify({ engine: config.foamEngine ?? 'off', every, steps: step, placed, upright, fell, cause: session.separation ?? null, events }));
-console.log(config.foamEngine ?? 'off', 'every', every, 'steps', step, 'upright', upright.toFixed(2), 'fell', fell?.toFixed(2), session.separation, events.length, 'events', hash(new Float64Array(events.flatMap((e) => [e.tick, e.time, e.id, e.x, e.z, e.power, e.energy, e.age, e.variant]))));
+console.log(config.foamEngine ?? 'off', 'every', every, 'steps', step, 'upright', upright.toFixed(2), 'fell', fell?.toFixed(2), session.separation, events.length, 'events', hash(new Float64Array(events.flatMap((e) => [e.tick, e.time, e.id, e.x, e.z, e.energy, e.age]))));

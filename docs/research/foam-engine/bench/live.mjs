@@ -74,7 +74,7 @@ if (what === 'discover') {
   const p = await open(url('thin')), rows = [];
   try {
     await paddleOut(p, true); console.log(JSON.stringify(await p.js(look)));
-    for (;;) { const r = await p.js(`(()=>{const s=breaklineDiagnostics.mode.host.snapshot,f=s.foamSections,o=[];for(let i=0;i<s.foamSectionCount;i++){const k=i*36,x=f[k];if(Math.abs(x+150)<6&&f[k+2]>=2&&f[k+2]<=3&&f[k+11]>0.5)o.push([+x.toFixed(1),+f[k+1].toFixed(2),+f[k+11].toFixed(2)])}return {sea:s.status.seaTime,o}})()`); if (r.sea !== rows.at(-1)?.sea) rows.push(r); if (r.sea > dense.to + 3) break; await wait(200); }
+    for (;;) { const r = await p.js(`(()=>{const s=breaklineDiagnostics.mode.host.snapshot,f=s.foamSections,o=[];for(let i=0;i<s.foamSectionCount;i++){const k=i*14,x=f[k];if(Math.abs(x+150)<6&&f[k+2]>=2&&f[k+2]<=3&&f[k+13]>0.5)o.push([+x.toFixed(1),+f[k+1].toFixed(2),+f[k+13].toFixed(2)])}return {sea:s.status.seaTime,o}})()`); if (r.sea !== rows.at(-1)?.sea) rows.push(r); if (r.sea > dense.to + 3) break; await wait(200); }
     writeFileSync(`${here}live-tracks.json`, JSON.stringify(rows)); console.log(rows.length, 'moments', JSON.stringify(await p.js(look)), 'errors', p.errors.length, p.errors.slice(0, 3));
   } catch (e) { console.log('FAILED', String(e.message).slice(0, 300), p.errors.slice(0, 2)); } finally { await p.close(); }
   process.exit(0);

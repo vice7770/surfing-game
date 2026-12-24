@@ -42,6 +42,7 @@ class Strip {
     this.cells = new Int32Array(this.nx * this.nz);
     this.power = new BreakingPower(this);
     this.sections = new FoamSections(this, options.starts, options.steep);
+    this.sections.logs = true;
     // The first step takes the sea as it stands: an empty one here.
     this.sections.update(this.time, STEP, this.power, PACE);
   }
@@ -165,25 +166,18 @@ describe('the life of a stretch of crest (plan Q12, Q16, Q20)', () => {
     expect(sea.sections.fast[k] + sea.sections.slow[k]).toBe(0);
   });
 
-  it('throws higher for a short hard landing, and rolls longer for the same energy fed in slowly', () => {
+  it('rolls longer for the same energy fed in slowly than for a short hard landing', () => {
     const ride = (strength: number, seconds: number) => {
       const sea = new Strip([{ z: running(), strength, on: (t) => t < 10 + seconds }], { width: 1 });
-      let burst = 0;
       let rolling = 0;
-      sea.run(12, () => {
-        for (const k of sea.live()) {
-          burst = Math.max(burst, sea.sections.burst(k));
-          if (sea.sections.stage[k] === FOAM_STAGE.rolling) rolling += STEP;
-        }
-      });
-      return { burst, rolling, energy: sea.sections.taken };
+      sea.run(12, () => { for (const k of sea.live()) if (sea.sections.stage[k] === FOAM_STAGE.rolling) rolling += STEP; });
+      return { rolling, energy: sea.sections.taken };
     };
     const hard = ride(0.9, 1.5);
     // The root of the strength: a sixteenth of it, for four times as long, is the same energy.
     const slow = ride(0.9 / 16, 6);
     expect(slow.energy / hard.energy).toBeGreaterThan(0.93);
     expect(slow.energy / hard.energy).toBeLessThan(1.07);
-    expect(hard.burst).toBeGreaterThan(3 * slow.burst);
     expect(slow.rolling).toBeGreaterThan(4 * hard.rolling);
   });
 
@@ -191,7 +185,7 @@ describe('the life of a stretch of crest (plan Q12, Q16, Q20)', () => {
     const clockOf = (restart: number) => {
       const sea = new Strip([{ z: running() }]);
       const n = sea.nx;
-      const clock = { age: new Float64Array(n), wave: new Int32Array(n), impact: new Float64Array(n).fill(0.6), crest: new Float64Array(n), height: new Float64Array(n).fill(1), foot: new Float64Array(n) };
+      const clock = { age: new Float64Array(n), wave: new Int32Array(n), impact: new Float64Array(n).fill(0.6), crest: new Float64Array(n) };
       const out = new Float32Array(n * FOAM_SECTIONS.perColumn * FOAM_SECTION_STRIDE);
       for (let s = 0; s < 240; s += 1) {
         const t = s * STEP;
@@ -210,45 +204,6 @@ describe('the life of a stretch of crest (plan Q12, Q16, Q20)', () => {
     expect(taken.sections.events).toEqual(plain.sections.events);
     expect(taken.sections.taken).toBe(plain.sections.taken);
     expect([...taken.sections.slow]).toEqual([...plain.sections.slow]);
-  });
-
-  it('holds each copy of the grain where the head stands half way through that copy\'s life, and changes it only while it is unseen', () => {
-    const sea = new Strip([{ z: running() }]);
-    const out = new Float32Array(sea.nx * FOAM_SECTIONS.perColumn * FOAM_SECTION_STRIDE);
-    const F = FOAM_SECTION_FIELD;
-    let before: number[] | undefined;
-    let renewed = 0;
-    sea.run(6, () => {
-      sea.sections.write(out, sea.time);
-      const row = Array.from(out.slice(0, FOAM_SECTION_STRIDE));
-      if (before && before[F.since] > 1) {
-        for (const [n, from] of [F.held0, F.held1].entries()) {
-          const age = (row[F.lives] + 0.5 * n) % 1;
-          const same = row.slice(from, from + 6).every((v, k) => v === before![from + k]);
-          expect(same).toBe(age >= STEP / FOAM_SECTIONS.life);
-          if (!same) renewed += 1;
-          // Half way through, the head has come to within a few centimetres of where it was foreseen.
-          if (Math.abs(age - 0.5) < 0.02) expect(Math.abs(row[F.z] + (0.5 - age) * FOAM_SECTIONS.life * row[F.speed] - row[from])).toBeLessThan(0.05);
-        }
-      }
-      before = row;
-    });
-    expect(renewed).toBeGreaterThan(10);
-  });
-
-  it('gives a lip still falling its own place to hold: no metre of crest is drawn out toward z = 0 beside a landed one', () => {
-    const sea = new Strip([{ z: running() }]);
-    const out = new Float32Array(sea.nx * FOAM_SECTIONS.perColumn * FOAM_SECTION_STRIDE);
-    const F = FOAM_SECTION_FIELD;
-    let falling = 0;
-    sea.run(3, () => {
-      const rows = sea.sections.write(out, sea.time);
-      for (let o = 0; o < rows * FOAM_SECTION_STRIDE; o += FOAM_SECTION_STRIDE) {
-        if (out[o + F.stage] === FOAM_STAGE.formation) falling += 1;
-        for (const from of [F.held0, F.held1]) expect(Math.abs(out[o + from] - out[o + F.z])).toBeLessThan(4);
-      }
-    });
-    expect(falling).toBeGreaterThan(0);
   });
 
   it('gives the same event log however often the page draws', () => {
@@ -313,7 +268,7 @@ describe('the life of a stretch of crest (plan Q12, Q16, Q20)', () => {
     expect(slid.balance()).toBeCloseTo(1, 9);
     const at = (sea: Strip, x: number) => {
       const k = sea.live().find((n) => sea.xCenters[Math.floor(n / FOAM_SECTIONS.perColumn)] === x)!;
-      return [sea.sections.id[k], sea.sections.variant[k], sea.sections.slow[k], sea.sections.landedAt[k], sea.sections.crest[k]];
+      return [sea.sections.id[k], sea.sections.slow[k], sea.sections.landedAt[k], sea.sections.crest[k]];
     };
     for (const x of [4.5, 10.5, 19.5]) expect(at(slid, x)).toEqual(at(still, x));
   });
@@ -335,7 +290,7 @@ describe('the life of a stretch of crest (plan Q12, Q16, Q20)', () => {
     expect(Math.abs(out[F.z] - running()(sea.time))).toBeLessThan(1);
     expect(out[F.speed]).toBeCloseTo(PACE, 0);
     expect(out[F.normalZ]).toBeCloseTo(1, 6);
-    expect(out[F.since]).toBeGreaterThan(2);
+    expect(out[F.landed]).toBeGreaterThan(2);
   });
 });
 

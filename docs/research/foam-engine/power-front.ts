@@ -15,7 +15,7 @@ const pixel = (2 * Math.tan((55 * Math.PI) / 360)) / 720;
 const water = { height(x: number, z: number) { const h = s.sampleCentered(s.h, x, z); return h > 0.05 ? h + s.sampleCentered(s.bed, x, z) : NaN; } };
 // Today's rule beside it, on the same sea: the same jumps with the lip's reading for all.
 const make = (name: string, sections: FoamSections) => ({ name, sections, line: new BreakLine(cap, s.dx), births: new FoamBirths(cap), F: [] as number[], len: [] as number[], lim: 0, n: 0, thick: [] as number[], edge: {} as Any, rows: 0, rowsN: [] as number[], asks: [] as number[], thrownNow: [] as number[], pieces0: 0, seen: 0, impacts: 0, thrown0: 0, strong: [] as number[] });
-const now = make('cure', sim.foamEngine.sections), old = make('today', new FoamSections(s));
+const now = make('cure', sim.foamEngine.sections), old = make('today', new FoamSections(s)); now.sections.logs = old.sections.logs = true;
 const own = now.sections.update.bind(now.sections);
 now.sections.update = (time: number, dt: number, p: Any, ...rest: Any[]) => { (own as Any)(time, dt, p, ...rest); const keep = p.power; p.power = p.lip; (old.sections.update as Any).call(old.sections, time, dt, p, ...rest); p.power = keep; };
 const from = Number(E.FROM ?? 40), until = Number(E.UNTIL ?? 124);

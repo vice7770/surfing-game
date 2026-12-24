@@ -20,7 +20,7 @@ import type { FoamRise } from './foamRise';
 import type { PiecesLook } from '../scene/foamLive/FoamPieces';
 import type { PiecesAsset } from '../scene/foamLive/piecesAsset';
 import { sampleCubicHeight } from '../scene/water/cubicSurface';
-import { FOAM_SECTION_FIELD as F, FOAM_SECTION_STRIDE, FOAM_SECTIONS } from '../wave/foamEngine/foamSections';
+import { BREAK_LINE_FIELD as L, BREAK_LINE_STRIDE } from '../wave/foamEngine/breakLine';
 
 /** `near` cuts away what is nearer than this, m: a section through the crest, seen from its side. */
 interface ShotCamera { eye: [number, number, number]; to: [number, number, number]; fov: number; follow?: boolean; near?: number;
@@ -180,14 +180,11 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
           if (lip) { await draw('no-lip', () => { lip.visible = false; }); lip.visible = lipSeen; }
         }
       }
-      const snap = mode.host?.snapshot;
+      const line = mode.liveFoam?.line;
       const lost: number[] = [];
-      for (let n = 0; n < (snap?.foamSectionCount ?? 0); n += 1) {
-        const o = n * FOAM_SECTION_STRIDE;
-        if (snap.foamSections[o + F.since] >= 0) lost.push(snap.foamSections[o + F.fast] / FOAM_SECTIONS.fast);
-      }
+      for (let o = 0; o < (line?.count ?? 0) * BREAK_LINE_STRIDE; o += BREAK_LINE_STRIDE) if (line.rows[o + L.since] >= 0) lost.push(line.rows[o + L.rolling] + line.rows[o + L.landing]);
       lost.sort((a, b) => a - b);
-      // What the crests lose over half a second, kW a metre: tracks, median, 90 %, most.
+      // What the landed crests give the foam now, kW a metre: how many, median, 90 %, most.
       if (lost.length) await log({ step: at, kiloWatts: [lost.length, ...[0.5, 0.9, 1].map((q) => +(lost[Math.floor(q * (lost.length - 1))] / 1000).toFixed(2))] });
       if (mode.liveFoam && (shot.stir || Object.values(shot.looks ?? {}).some(({ held }) => held))) {
         const now = { at, ...stateOf((hooks as Any).renderer, mode.liveFoam.motion.state.present) };

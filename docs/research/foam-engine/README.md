@@ -161,6 +161,11 @@ within 8 s, all within 9 m of the waterline and none over 0.7 kJ a metre.
 The raw power swings by a fifth about its own half second, as the crest crosses the solver's rows. The two stores smooth
 it (the body to 0.1 %), so a drawing should read them and not the raw power.
 
+**What the page is handed** is what `BreakLine` reads, 14 numbers a section; it was 36 while the earlier roller was drawn from them. The changes in
+a track's life are written down only where a tool asks for them (`FoamSections.logs`). Old code beside new on the reef sea, 32 s of two seeds:
+all 2.8 million rows of the breaking line are the same to the bit. A step's tracks cost 0.45 ms on the processor instead of 0.55, handing them over
+0.18 instead of 0.24, reading the breaking cells 0.18 as before; measured side by side in one run, with other work running.
+
 ## Unchanged by it
 
 `ride-same.ts`: a surfer put on the face at solver time 31.5 s at x −162, upright 5.2 s along the wave, turned back into the
