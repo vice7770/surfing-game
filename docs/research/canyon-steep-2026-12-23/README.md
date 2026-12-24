@@ -152,3 +152,12 @@ One question costs about 3 microseconds on a busy machine (12 to 14 at first; `S
 - **How often**, counted 60 times a second where the wall has 0.8 or more of its shape, at 2 m / 4 m from the white, as the steps in which the law holds a tenth of the pace somewhere on the wall: Big 0 / 6 %, from 0.94 of the height upward (middle; 9 of 10 start above 0.92), the top 11 cm. Medium 18 / 23 %, from 0.93 / 0.91 upward (above 0.89), the top 11 / 14 cm. With the crest's travel only Medium at 4 m, 3 %, from 0.96 upward.
 - **The recorded waves with this water:** `node probe/half.mjs <out> waves/big.wave.gz waves/medium.wave.gz` writes `pace: 'half'` into their head; `SteepWave` reads it.
 - **Still to look at:** the 14 mm from one step to the next, at 59.11 s, x -54.9, 4.6 m ahead of the crest, where the shape has a share of 0.01.
+
+## The wall in the new light (`?waterMood=bold`)
+
+The light is another builder's (`src/scene/water/waterMood.ts`). On the wall it needed two cures, both on the strip's program alone (`steepGlsl.ts`):
+
+- **Black dashes on the upper wall.** The sun's glitter gives up on a pixel whose ripple leans past upright, and the light in the wave then fell back to three's own, which has no sun on this side of a wave. On the strip such a ripple now has no glint and keeps the light in the wave.
+- **A grainy wall.** The new light bends the light in the wave by how far a ripple leans off the surface, counted in slope. At 75 degrees one degree is a slope of 0.3, so every ripple went to one end of the scale or the other. Counted by its angle now (`withSteepMood`).
+
+**The view that shows it is steep** (`steepFilm=film&filmViews=swimmer&filmSurfer=4.5`): the camera 5.5 m in front of the wall's foot and 0.7 m over the water, 25 degrees to the wall, the game's surfer held at the foot. From the beach side and from the shoulder nobody saw how steep it is.

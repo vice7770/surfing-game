@@ -1,6 +1,6 @@
 /**
  * What a standing surfer's step costs with the steep wall and without it, for a quiet machine. The sea runs up to FROM first and then waits for the file GO,
- * so that the quiet window holds only the measuring. Every half second two surfers stand up at the same place low on the wall, one in the water with the
+ * so that the quiet window holds only the measuring. Every half second two surfers stand at the same place at the wall's foot, one in the water with the
  * wall, one in the same sea without it (the wall never writes into the sea, so that is the switch off). Both steps, and the wave's gauge for each, are timed
  * one right after the other, taking turns who goes first. Env: ADDRESS, KEYS (the ride's own switches), SWELL, SEED, FROM, TO (s), GO (a file; none: no wait).
  */
@@ -54,7 +54,7 @@ while (s.time < TO) {
     for (let slot = 0; slot < STEEP_SLOTS; slot += 1) {
       const o = slot * STEEP_SLOT_FLOATS, way = lanes[o + 5], x = lanes[o + 4] + 4 * way;
       if (!(lanes[o + 1] > 0) || !map.laneAt(slot, x, lane) || lane.g < 0.5) continue;
-      const place = { x, z: lane.zc + lane.d + 0.4 * steepFoot(lane), heading: way * 1.2, speed: 5, phase: 'standing' };
+      const place = { x, z: lane.zc + lane.d + steepFoot(lane), heading: way * 1.05, speed: 9, phase: 'standing' };
       pairs.push({ at: s.time, on: ride(on, place), off: ride(off, place) }); stood += 1;
     }
   }
@@ -65,6 +65,7 @@ while (s.time < TO) {
     if (!pair.on.done && !pair.off.done) rows.push([pair.on.ms, pair.off.ms, pair.on.gaugeMs, pair.off.gaugeMs]);
   }
 }
+if (!rows.length) throw new Error('Nobody stood');
 const at = (v: number[], q: number) => [...v].sort((a, b) => a - b)[Math.min(v.length - 1, Math.floor(q * v.length))], three = (v: number[]) => `${f(at(v, 0.5))} (one in ten under ${f(at(v, 0.1))}, nine in ten under ${f(at(v, 0.9))})`;
 say(`${config.seed} ${E.SWELL ?? 'big'}, ${FROM} to ${TO} s: ${stood} pairs of surfers, ${rows.length} steps in which both stand; measured in ${f((performance.now() - began) / 1000, 0)} s`);
 for (const [name, a, b] of [['the ride\'s step, ms', 0, 1], ['the wave\'s gauge, ms', 2, 3]] as const) console.log(`${name}: with the wall ${three(rows.map((r) => r[a]))}; without ${three(rows.map((r) => r[b]))}; more with it, step by step ${three(rows.map((r) => r[a] - r[b]))}`);

@@ -10,7 +10,10 @@ import { WaterSurface, type SurfaceSource } from './WaterSurface';
 import { ROLLER_SLOTS, ROLLER_STRIDE } from '../wave/SpillingRoller';
 import { TUBE_CAPACITY, TUBE_STRIDE } from '../wave/tubeTable';
 import { pocketLook } from './water/pocketGlsl';
+import { setFaceLight } from './water/faceLight';
+import { glitterMode, setGlitter } from './water/glitter';
 import { steepLook } from './water/steepGlsl';
+import { applyWaterMoodConfig } from './water/waterMood';
 import type { WaterLook } from './water/waterLook';
 
 /**
@@ -162,6 +165,27 @@ describe('the steep face in the water\'s programs', () => {
     // The Classic water has no strip: its program is as it was.
     expect(on['water classic'].vertex).toBe(off['water classic'].vertex);
     expect(on['water classic'].fragment).toBe(off['water classic'].fragment);
+  });
+
+  it('takes the big-wave light (`?waterMood=bold`) by the angle its ripples lean, and keeps it where one leans over', () => {
+    const glitter = { ...glitterMode };
+    setFaceLight('midday');
+    setGlitter({ on: true });
+    applyWaterMoodConfig({ waterMood: 'bold' });
+    try {
+      const off = programs(canyon)['water rich'], on = withSteep()['water rich'];
+      expect(off.fragment).toContain('float moodBend = ');
+      expect(off.fragment).not.toMatch(/steep[A-Z]|vSteep/);
+      expect(on.fragment).toContain('( vPatch > 2.5 && faceDirection > 0.0 ? 0.0 : -1.0 );');
+      expect(on.fragment.split('float moodTurn = ').length).toBe(2);
+      const ours = /^(steep|vSteep|onSteep|moodBend|moodTurn)/;
+      expect(undeclared(on.vertex, ours)).toEqual([]);
+      expect(undeclared(on.fragment, ours)).toEqual([]);
+    } finally {
+      applyWaterMoodConfig(undefined);
+      setGlitter(glitter);
+      setFaceLight('off');
+    }
   });
 
   it('declares what it uses where it uses it', () => {
