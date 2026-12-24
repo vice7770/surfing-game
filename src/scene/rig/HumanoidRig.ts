@@ -9,7 +9,7 @@ import { BodyMoves, DEEP, HAND_LATE, POSES, TOP, channelsOf, type ArmPose, type 
 import type { BoardNow } from './lipTurn';
 import { Breathing } from './breathing';
 import { Follower, balanceAlarmOf, type DrawnCues } from './causeFilter';
-import { GET_UP, OWN, footArc, footTurned, gettingUp, kneeRound, ownGettingUp, ownTimes, ownWayUp, type GettingUp } from './getUp';
+import { GET_UP, OWN, footArc, footTurned, gettingUp, kneeRound, ownGettingUp, ownHandLifts, ownTimes, ownWayUp, type GettingUp } from './getUp';
 import { BONES, MIDDLE_FINGER, REQUIRED_BONES, type Side } from './humanoidBones';
 import { orientBone } from './orientBone';
 import { LYING, LyingStill, type LyingBody, type LyingInput } from './lyingStill';
@@ -82,6 +82,8 @@ function turnToward(a: Vector3, b: Vector3, t: number, out: Vector3): Vector3 {
   return out.set(a.x * wa + b.x * wb, a.y * wa + b.y * wb, a.z * wa + b.z * wb);
 }
 
+/** A picture that comes later than this after the last one, s, is a late one: longer than a steady 20 a second. */
+const LATE_PICTURE = 0.06;
 /** After a picture longer than this, s, the drawn body starts over (`trackPhase`, `BodyInertia`). */
 const LONGEST_PICTURE = 0.25;
 
@@ -1474,7 +1476,7 @@ export class HumanoidRig {
       }
       // Lying, where the foot was drawn: a dive comes in from it.
       if (state.phase === 'prone' && !diving) this.toBoard(state, target, this.diveFootFrom[side]);
-      if (state.ownRise && (this.rising || this.settles < 1)) this.kneeOverDeck(state, side, hip, target, pole);
+      if (state.ownRise) this.kneeOverDeck(state, side, hip, target, pole);
       solveTwoBone(hip, this.upperLeg, this.lowerLeg, target, pole, this.joints.knee[side], this.joints.ankle[side]);
       // The ball, where the flat foot meets the deck ahead of the ankle.
       const ball = this.pivot;
@@ -2205,10 +2207,13 @@ export class HumanoidRig {
       this.riseSince = this.phaseSince;
     } else if (state.phase !== 'landing' || !(Math.abs(this.phaseSince - this.riseSince - PUSH_TIME) < 0.1)) return undefined;
     const t = state.clock - this.riseSince;
-    if (!(t < GET_UP.hands.leave)) return undefined;
-    if (!state.ownRise) return gettingUp(t, this.risingNow);
-    const { time, off } = ownTimes(state);
-    return ownGettingUp(time, off, this.risingNow);
+    if (state.ownRise) {
+      const { time, off } = ownTimes(state);
+      // The hands left while a picture was late: the way up's end is drawn once more, for the stand to take over from, not from where the body had been before.
+      if (t < GET_UP.hands.leave || (this.rising && state.clock - this.drawnClock > LATE_PICTURE)) return ownGettingUp(time, t < GET_UP.hands.leave ? off : -1, this.risingNow);
+      return undefined;
+    }
+    return t < GET_UP.hands.leave ? gettingUp(t, this.risingNow) : undefined;
   }
 
   /**
@@ -2254,6 +2259,7 @@ export class HumanoidRig {
       wrist[side].setFromMatrixPosition(hand.matrixWorld);
       const place = this.placeLocal.copy(this.pressHands[side]);
       place.y += GET_UP.tips.up * (rising ? rising.tips : 1);
+      if (state.ownRise) ownHandLifts(state, place);
       const target = up ? this.fromBoard(state, place, this.stepAt).lerp(wrist[side], 1 - share) : this.fromBoard(state, this.plantedAt[side], this.stepAt).lerp(wrist[side], 1 - lets);
       // Leaving, the hand comes up off the deck before it goes anywhere: hanging down already, its fingers went through.
       if (up && !rising) target.addScaledVector(this.boardUp, GET_UP.off.lift * Math.sin((Math.PI * (since - GET_UP.hands.leave)) / GET_UP.off.hands) ** 2);
@@ -2322,6 +2328,7 @@ export class HumanoidRig {
       local.copy(this.riseHands[side]).lerp(this.pressHands[side], rising.hands);
       local.x += (side === 'left' ? 1 : -1) * hands.round * rising.arc;
       local.y += hands.over * rising.arc + tips.up * rising.tips;
+      if (state.ownRise) ownHandLifts(state, local);
       this.fromBoard(state, local, p[side === 'left' ? POINT.leftHand : POINT.rightHand]);
     }
   }
@@ -4903,11 +4910,11 @@ export class HumanoidRig {
   /** Getting up on a body of its own, whose hips are still low as the legs come under: the knees go round to the toes' side, at least as far as keeps them off the deck (`OWN.knees`). */
   private kneeOverDeck(state: RiderVisualState, side: Side, hip: Vector3, ankle: Vector3, pole: Vector3): void {
     const { knees } = OWN;
-    const { time } = ownTimes(state);
+    const { time, off } = ownTimes(state);
     const { a: belly, b: toes } = this.fallScratch;
     toes.crossVectors(this.boardUp, this.boardForward).multiplyScalar(state.stance === 'regular' ? -1 : 1);
-    // Lying, the knees rest on the pad: off it in the first moments, not in one picture.
-    const begun = smooth(time / knees.off);
+    // Lying, the knees rest on the pad: off it in the first moments, not in one picture. Standing, the ride's own knees come back as gently: the hips can still be low.
+    const begun = smooth(time / knees.off) * (1 - smooth((off - knees.stands.from) / (knees.stands.by - knees.stands.from)));
     const reach = this.upperLeg + this.lowerLeg;
     const part = this.upperLeg / reach;
     const deckOver = (z: number): number => deckAt(z + BOARD_CENTRE.z) - BOARD_CENTRE.y + knees.over;

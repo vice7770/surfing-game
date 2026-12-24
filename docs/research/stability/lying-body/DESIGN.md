@@ -538,23 +538,28 @@ feet and hands go), and the clips keep what the body hasn't got: elbows, knees, 
   after 2 s either way. No fall moved by more than 0.05 s.
 - **The lift of the hips** in the rig was taken square to the trunk's line. This trunk passes level at about 1.35 s, and there that direction swung round: a jerk of 15 cm. It is the board's own up while the
   trunk is this body's.
+- **The hands come off by 0.91 s at the latest** (`OWN.hands`), rising with the chest and a little ahead. That body leans on them lightly for up to 0.3 s more on 5 of 19 landings, further up than an arm reaches, and the drawn
+  hands slid 10 cm back along the deck. The rest of the way up keeps that body's time.
 
-On 12 even slopes (0 to 0.15 across, 0.1 to 0.4 along), the game's own skeleton, from the pop to 1.7 s after it, the worst joint of any slope, today's body beside this one:
+**On waves:** Medium 3 and Big 2, straight starts from five places of every wave, both bodies on the same waves, the game's own skeleton, from the pop to 1.7 s after it (or the fall). The worst joint of any landing, today's body (14
+landings) beside this one (19):
 
 | | 60 pictures a second | 30 | 20 |
 | --- | --- | --- | --- |
-| travel in one picture, cm | 11.8 / 11.3 | 21.3 / 21.6 | 31.0 / 32.0 |
-| jerk (the change of that travel), cm | 10.9 / 7.9 | 23.2 / 16.5 | 30.1 / 22.9 |
-| the same, finger tips, cm | 15.7 / 10.6 | 37.1 / 25.5 | 33.0 / 24.3 |
-| middle of a knee to the middle of an arm, least, cm | 1.5 / 4.5 | 0.0 / 4.5 | 0.1 / 4.3 |
-| pictures with that under 9 cm, hands on the deck | 240 / 158 | 120 / 80 | 72 / 51 |
-| middle of a knee over the deck, least, cm | 2.3 / 6.1 | 2.5 / 6.1 | 2.3 / 6.1 |
+| travel in one picture, cm | 12.2 / 11.9 | 21.5 / 22.0 | 31.8 / 32.4 |
+| jerk (the change of that travel), cm | 10.2 / 8.6 | 17.2 / 17.8 | 27.3 / 25.5 |
+| middle of a knee to the middle of an arm, least, cm | 4.7 / 5.1 | 4.5 / 5.1 | 3.6 / 5.3 |
+| share of the knees' pictures with that under 9 cm, % | 12 / 6 | 13 / 6 | 12 / 6 |
+| middle of a knee over the deck, least, cm | 2.3 / 6.0 | 2.5 / 6.1 | 2.3 / 6.1 |
+| drawn hips off the body's while the hands carry, cm | - / 0.3 | - / 1.1 | - / 2.6 |
+| drawn hands off the body's, cm | - / 4.9 | - / 4.9 | - / 4.9 |
 
-The goofy stance at 60 pictures: travel 14.1 / 11.1 cm, jerk 12.1 / 8.6, knee to arm 0.0 / 2.8.
+**On 12 even slopes** (0 to 0.15 across, 0.1 to 0.4 along) at 60 pictures a second: travel 11.8 / 11.3 cm, jerk 10.9 / 7.9, finger tips' jerk 15.7 / 10.8, knee to arm 1.5 / 5.1, pictures with that under 9 cm and the hands down 240 / 143.
+Goofy: travel 14.1 / 11.1, jerk 12.1 / 8.6, knee to arm 0.0 / 2.9.
 
-- **The hands:** on the flattest slopes this body holds on until 1.15 s, longer than the drawn arm reaches: in the last 0.2 s the wrist comes up 7 cm onto the fingers, whose tips slide 7 cm back.
-- **One late picture** (0.1 s missing, three slopes): at most 19 cm off for at most 0.6 s, today's body up to 64 cm. The stand's stage reading (`faceSeen` in `stageBlend.ts`) can still be tipped by one, on
-  either body; that is a round of its own.
+**One late picture** (0.1 s missing, at 14 moments of every one of those landings on waves): the front knee is at most 8 cm off what a whole run draws, the front foot 11 cm, for at most 0.2 s; the head 13 cm, an elbow 15, a hand 11 (up
+to 0.8 s, on a slightly different way). Today's body is steadier there: at most 14 cm (an elbow), for 0.2 s. On an even slope with the gap across the stand the rear hand can be 34 cm off for 0.65 s: the stand's stage reading (`faceSeen` in
+`stageBlend.ts`), which one late picture can tip on either body; that is a round of its own.
 
 ## Not checked
 

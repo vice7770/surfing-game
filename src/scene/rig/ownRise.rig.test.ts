@@ -73,7 +73,7 @@ describe('the clock of a way up on a body of its own', () => {
     for (let t = 0.001; t < 2; t += 0.001) {
       const now = ownWayUp(t, -1);
       expect(now).toBeGreaterThanOrEqual(last);
-      expect(now - last, `${t}`).toBeLessThan(0.004);
+      expect(now - last, `${t}`).toBeLessThan(0.0048);
       last = now;
     }
     // Still on the deck, however long: about to leave. Gone: by their own clock.
@@ -105,11 +105,18 @@ describe.each(SLOPES)('`?lying=body&bodyMoves=clips` on a slope of %s across and
       }
     }
   });
-  it('the hips are that body\'s while the hands are down, and the hands stay put until it lets go', () => {
-    const planted = during(HANDS_RISE.down + 0.05, left - 0.01);
-    for (const p of planted) {
-      expect(p.hips.distanceTo(p.own.hips), `hips ${p.t}`).toBeLessThan(0.05);
-      for (const side of SIDES) expect(Math.hypot(p.hand[side].x - planted[0].hand[side].x, p.hand[side].z - planted[0].hand[side].z), `${side} ${p.t}`).toBeLessThan(0.03);
+  it('the hips are that body\'s while its hands are down', () => {
+    for (const p of during(HANDS_RISE.down + 0.05, left - 0.01)) expect(p.hips.distanceTo(p.own.hips), `hips ${p.t}`).toBeLessThan(0.05);
+  });
+  it('the hands stay put until they come off, with that body\'s or soon after the front foot, and never slide back along the deck', () => {
+    const planted = during(HANDS_RISE.down + 0.05, Math.min(left, OWN.hands.from) - 0.01);
+    for (const side of SIDES) {
+      const [first] = planted;
+      for (const p of planted) expect(Math.hypot(p.hand[side].x - first.hand[side].x, p.hand[side].z - first.hand[side].z), `${side} ${p.t}`).toBeLessThan(0.03);
+      for (const p of during(OWN.hands.from, left - 0.01)) {
+        expect(p.hand[side].z - first.hand[side].z, `${side} back ${p.t}`).toBeGreaterThan(-0.03);
+        expect(p.hand[side].y - first.hand[side].y, `${side} down ${p.t}`).toBeGreaterThan(-0.01);
+      }
     }
   });
   it('no knee goes into the deck, and no joint is thrown', () => {

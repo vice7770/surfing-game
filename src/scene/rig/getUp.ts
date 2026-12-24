@@ -1,3 +1,4 @@
+import type { Vector3 } from 'three';
 import { LANDING_TIME, PUSH_TIME } from '../../physics/AttachedRider';
 import { FEET_DOWN, HANDS_RISE } from '../../physics/lyingBody';
 import { POINT, type RiderVisualState } from './riderVisualState';
@@ -100,20 +101,25 @@ export function footTurned(own: number, { from, by }: { from: number; by: number
  * each of them (`drawn`) comes on that body's clock (`own`), s after the pop.
  */
 export const OWN = {
-  own: [0, HANDS_RISE.down + 0.03, 0.42, FEET_DOWN.back, FEET_DOWN.front],
+  own: [0, HANDS_RISE.down + 0.05, 0.42, FEET_DOWN.back, FEET_DOWN.front],
   drawn: [0, GET_UP.hands.by, PUSH_TIME, PUSH_TIME + GET_UP.feet.rear * LANDING_TIME, PUSH_TIME + GET_UP.feet.front * LANDING_TIME],
   /** The heels come down again over this much of that body's own time, s, as gently as `GET_UP.heels` has them. */
   heels: { from: 0.1, by: 0.56 },
   /**
    * Its hips are lower than the clips' as the legs come under. The middle of a knee stays `over` m over the deck: the knee goes round its leg to the toes' side as far as that takes, from where it lay over the first `off` s. Both go there of themselves, `front` and
    * `rear` degrees from straight under, from `from` to `by`; then back to the clips' way, the front one's lean (`GET_UP.knees`) and the rear one's stance, from `back` to `there`, s. Until `bend.to` a leg behind stays bent, at most `bend.reach` of its
-   * length (from `bend.from` on).
+   * length (from `bend.from` on). The deck's part ends from `stands.from` to `stands.by` s after the hands left.
    */
-  knees: { over: 0.06, off: 0.3, front: 50, rear: 65, from: 0.28, by: 0.5, back: 0.68, there: 0.9, bend: { reach: 0.95, from: 0.12, to: 0.5 } },
+  knees: { over: 0.06, off: 0.3, front: 50, rear: 65, from: 0.28, by: 0.5, back: 0.68, there: 0.9, stands: { from: 0.4, by: 0.9 }, bend: { reach: 0.95, from: 0.12, to: 0.5 } },
   /** Its feet pass lower under those hips, up to `lift` m over their straight way, the toes up sooner to clear the deck (as `GET_UP.feet`). */
   feet: { lift: { rear: 0.14, front: 0.08 }, from: 0.04, by: 0.52 },
   /** The elbows turn from behind the arms to `out` of the way out to the sides (`up` for each 1 out), from `from` to `by`, and back from `back` to `there`, s: the front knee comes through beside them. */
   elbows: { out: 0.9, up: 0.6, from: 0.05, by: 0.3, back: 0.85, there: 1.1 },
+  /**
+   * On a flat face that body leans on its hands lightly until 1.15 s, further up than an arm reaches, and they slid along the deck. From `from` s after the pop on the drawn hands come off it with the chest, `up` m and `ahead` m toward the nose
+   * in `over` s; the rest of the way up keeps that body's time.
+   */
+  hands: { from: FEET_DOWN.front + 0.03, over: 0.3, up: 0.05, ahead: 0.14 },
   /** The hands off, the trunk is that body's until `trunk.from` s after, and by `trunk.by` the ride's own (`MOVEMENTS`). */
   trunk: { from: 0.6, by: 1 },
 };
@@ -129,6 +135,15 @@ const ownRates = () => OWN.own.map((_, i, at) => {
 export function ownTimes(state: RiderVisualState): { time: number; off: number } {
   const { began, left } = state.ownRise!;
   return { time: state.clock - began, off: state.clock >= left ? state.clock - left : -1 };
+}
+
+/** Where a planted hand of that body's is drawn, moved from its place `out` on the deck (board frame): `OWN.hands`. */
+export function ownHandLifts(state: RiderVisualState, out: Vector3): Vector3 {
+  const { from, over, up, ahead } = OWN.hands;
+  const off = share(ownTimes(state).time, from, from + over);
+  out.y += up * off;
+  out.z += ahead * off;
+  return out;
 }
 
 /** How far on the drawn way up (`GET_UP`'s clock, s) a body of its own is, `time` s after the pop, its hands off the deck for `off` s (negative: still on it). */
