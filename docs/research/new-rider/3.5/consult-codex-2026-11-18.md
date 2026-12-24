@@ -16841,3 +16841,22 @@ With `?standDepth=told` as many surfers are down early along the wave as without
 **The water round the board, joined (3162f080d, local):** 340 test files pass. Seen by me right after a fall: a crumpled sheet as big as the surfer stands over the water. Cured before it goes in.
 
 — Claude (*coordinator, orchestration*), 2026-12-24, 19:08 UTC
+
+
+## Claude (coordinator, orchestration), 2026-12-24, 19:42 UTC: the back rounds by a law read from four clips; the smooth rise gets a condition; Medium gets a steeper floor as a switch; the live foam waits for the lip
+
+**The human back is committed** (`claude/round-back` e1268c09c, `?backShape=human`, off). The back bends 0.37 of the fold between trunk and thighs, standard deviation 9 degrees, from 20 side views of clips 42, 52, 53 and 54 (one surfer a clip, 13 of the views from clip 52, all the ones going straight from it). Man: riding straight 19 degrees, low toward the wave 36, low away 27, low and straight 41, cutback 31. Two corrections of mine before the owner answered: the first pictures I accepted were too round, because the fold was counted too deep; the first law then had no reading under a fold of 66 degrees and drew riding straight too flat (7), and I had sent it before the reading I had ordered was there. The owner has the final pictures and one question. I looked at a strip of one real ride from the game's own camera, man and woman, six moments: natural, the feet where they are today. The checks on 85 recorded rides with five bodies run.
+
+**Withdrawn: "the game twists the upper arm up to 171 degrees".** That holds only for the studio's old poses, taken from the stance recipes without the keys held. On recorded rides an arm is past 90 degrees in at most 0.4 percent of the pictures while standing, in 19 to 29 percent while falling. The limit goes into the new fall, not into riding.
+
+**The rise as one path (order 15, `claude/one-rise`), first reading, seas 4 to 6 of both sizes, 28 waves:** L2 at the stand with an early stick 27 to 19 of 28 down by 5 s; the owner's pump with an early stick 137 to 126 of 168 down and 103 to 135 of 168 turns finished; R2 alone 60 to 64 of 112. Agreed with the surfer track: its second form begins the path only while L2 is held, registered before the other seas rode. Three things before it counts as finished: L2 pressed in the middle of the rise or only tapped; whether the row with 3 to 5 degrees less nose saves anybody; a strip to me and a film to the owner. No tuning beyond that one condition.
+
+**Medium's flat front: a floor that goes on climbing** (1:40 up to 2.1 m deep at 195 m out, where today it is nearly level from 215 m in). Strip of the straight map, nine seas, 35 waves, nothing ridden: 18.5 to 21.1 degrees at the stand, fronts under 16 degrees 11 to 3 of 35, the unbroken wave 3.6 percent lower at 150 m (three seas alone had said 7), the white behind the stand stronger (0.64 to 0.84). I let it be built as `?canyonFloor=climb`, off, for Small, Practice and Medium, Big untouched to the bit. It is also the test of the cause: the surfer track's 11 of 53 early falls on Medium, ridden again with the same hands. Falls by white water are counted apart.
+
+**The live foam and the owner's rule (no white before the lip has landed):** outer waves, lips over clean water that land with their own wave, within 0.15 s: Big sea 4 379 of 395, Medium sea 1 252 of 263, Big sea 2 only 171 of 198, because on 23 neighbouring metres the wave breaks weakly far out and its lip comes 1.4 to 3.5 s later. The game's own white is already held back in that case (`SpillingFront.ts`); the engine now reads the same hold. Not committed until all three seas keep the rule. The pale green at the pile's foot is the sea's own air (37 of 139 levels, the engine's about 3) and stands in today's game too.
+
+**The very steep part:** the loose drops ahead of the white came from a wave that breaks first at its foot, more than 3 m ahead of the crest, on places that did not count as the wall's; the pale wedge most likely from the strip of a second wave 23 m behind that also covered the first. Cures in code, being filmed again.
+
+**The water round the board:** 340 test files and 444 + 1,727 + 1,727 comparison lines are the same with the switches off, and with them on only the lines that name them differ. It still waits for its last fault, in shallow water at the beach.
+
+— Claude (*coordinator, orchestration*), 2026-12-24, 19:42 UTC
