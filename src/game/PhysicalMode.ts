@@ -458,9 +458,9 @@ export function surfZoneConfigFor(settings: PhysicalSettings, seed: number, tier
  */
 export function canyonReefConfig(config: SurfZoneConfig): SurfZoneConfig {
   if (config.spot !== 'canyon' || config.canyonLine !== 'reef') {
-    if (config.canyonFace === undefined && config.steepPace === undefined) return config;
-    // The steep face stands on the slanted reef alone.
-    const { canyonFace, canyonFaceTop, steepPace, ...rest } = config;
+    if (config.canyonFace === undefined && config.steepPace === undefined && config.reefClimb === undefined) return config;
+    // The steep face stands on the slanted reef alone, and only that reef has a gentler climb.
+    const { canyonFace, canyonFaceTop, steepPace, reefClimb, ...rest } = config;
     return rest;
   }
   const { canyonMiddle, barBreak, canyonHold, canyonHoldLimit, canyonPocket, ...rest } = config;
@@ -560,6 +560,8 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     ...(settings.spot === 'canyon' ? canyonLineSwitch() : {}),
     // `?canyonFace=steep`: the steep face beside the white (canyon-steep), read with `?canyonLine=reef` alone.
     ...(settings.spot === 'canyon' ? canyonFaceSwitch() : {}),
+    // `?reefClimb=gentle`: the slanted reef climbs half as steeply (canyon-steep, a trial), read with `?canyonLine=reef` alone.
+    ...(settings.spot === 'canyon' ? reefClimbSwitch() : {}),
     // `?canyonHold=on`: version B's outer arms' waves wait for their own white (canyon-hold), read on version B alone.
     ...(settings.spot === 'canyon' ? canyonHoldSwitch() : {}),
     // `?poolAgeJoin=<J>`: the Wave Pool's Barrel floor's breaking-age join (0: rule A, as its training floor), for A/Bs.
@@ -906,6 +908,11 @@ export function canyonFaceSwitch(search?: string): { canyonFace?: 'steep'; canyo
   if (devParam('canyonFace', search)?.trim().toLowerCase() !== 'steep') return {};
   const [low, high] = (devParam('canyonFaceTop', search) ?? '').split(',').map(Number);
   return { canyonFace: 'steep', ...(low >= 30 && low <= 85 && high >= 30 && high <= 85 ? { canyonFaceTop: [low, high] as [number, number] } : {}), ...(devParam('steepPace', search)?.trim().toLowerCase() === 'half' ? { steepPace: 'half' as const } : {}) };
+}
+
+/** The `?reefClimb=gentle` dev switch (`SurfZoneConfig.reefClimb`, canyon-steep, a trial): the slanted reef's seaward side climbs 1 in 14, not 1 in 7. Off by default; read with `?canyonLine=reef` alone. */
+export function reefClimbSwitch(search?: string): { reefClimb?: 'gentle' } {
+  return devParam('reefClimb', search)?.trim().toLowerCase() === 'gentle' ? { reefClimb: 'gentle' } : {};
 }
 
 /**
@@ -2781,7 +2788,7 @@ export class PhysicalMode {
     // A swept spot without the crash (the Canyon) keeps its own white: its lip sheets and foam balls as before.
     this.sweptCrash = sweptCrashOn(config);
     // A rock floor in its own albedo where the spot has one (the Canyon's ledge, the 2026-10-22 playtest): drawn only.
-    const rockCover = rockCoverFor(config.spot, config.canyonBed, config.canyonMiddle, config.canyonLine, config.significantHeight);
+    const rockCover = rockCoverFor(config.spot, config.canyonBed, config.canyonMiddle, config.canyonLine, config.significantHeight, config.reefClimb);
     water.setSource(new PhysicalSurfaceSource(new SnapshotSurfZone(host, { sweptBarrel: this.swept }), init.grid.spacing, rockCover));
     if (!this.sweptBarrel) {
       // `?barrelView=phase|front`: the curl flat-coloured by its slices' phase or front (a dev view, the tube review).
@@ -2854,7 +2861,7 @@ export class PhysicalMode {
     // `?waterMood`, the same way (a room's: absent, so off).
     applyWaterMoodConfig(config);
     this.curtains.setOptics(optics);
-    const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, canyonHeight: config.significantHeight, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
+    const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, reefClimb: config.reefClimb, canyonHeight: config.significantHeight, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
     // The tank this swell needs (the wave-sizes spec): the far field and seabed start at its edge.
     const tank = tankLayout(config);
     const offshoreDepth = tank.edgeDepth;

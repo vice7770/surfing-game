@@ -795,6 +795,19 @@ describe('surf spot bathymetry', () => {
       }
       expect(steepest).toBeLessThan(0.23);
     }
+    // `?reefClimb=gentle`: the same map and the same edge and top, its seaward face 1:14; any other layout knows nothing of it.
+    for (const height of [1.4, 2.4]) {
+      const own = createSpot('canyon', 1, { canyonBed: 'b', canyonLine: 'reef', canyonHeight: height });
+      const gentle = createSpot('canyon', 1, { canyonBed: 'b', canyonLine: 'reef', canyonHeight: height, reefClimb: 'gentle' });
+      const top = onDay(T.reefDepth, canyonDay(height)), edge = canyonReefEdgeZ(5);
+      expect([edge, edge - 3, edge - 10].map((z) => gentle.depthAt(5, z))).toEqual([top, top + 0.21, top + 0.7].map((depth) => expect.closeTo(depth, 6)));
+      for (let z = -440; z < 0; z += 3) for (let x = -200; x <= 200; x += 5) {
+        const a = own.depthAt(x, z), b = gentle.depthAt(x, z), changed = canyonReefEdgeZ(x) - z > 0 && x > -57 && x < 67;
+        if (changed ? b > a + 1e-12 : b !== a) throw new Error(`${x}, ${z}: ${a}, gentle ${b}`);
+      }
+    }
+    expect(canyonShape('b', undefined, 'reef', 1.4, 'gentle')).toBe(canyonShape('b', undefined, 'reef', 1.4, 'gentle'));
+    expect(canyonShape('b', undefined, 'straight', 1.4, 'gentle')).toBe(canyonShape('b', undefined, 'straight', 1.4));
     // Its edge: 150 m out at its upcoast end, 60 m out 100 m on toward -x: 42 degrees; the start patch lies on that line run on.
     expect([canyonReefEdgeZ(55), canyonReefEdgeZ(-45), canyonReefEdgeZ(135)]).toEqual([-150, -59.96, -222.03].map((z) => expect.closeTo(z, 2)));
     // Its waves' one run: the start patch to the way out, toward -x.

@@ -8,7 +8,7 @@ const limit = (v: number, low: number, high: number) => (v < low ? low : v > hig
 
 /** The floor's climb along the wave's own way, metres up for each metre in: from `seaward` m behind the crest to `ahead` m before it. */
 const CLIMB = {
-  seaward: 14, ahead: 4,
+  seaward: 14, gentleSeaward: 24, ahead: 4,
   /** Read there and this much further on, m, the steeper of the two: ahead of the white the wall starts before its crest is over the climb, and has the way to be whole 5 to 6 m ahead of the white. */
   early: 3,
   /** None of the shape on a floor as gentle as `from` (the terrace is 1:180), all of it from `full` (the reef reads 1:14 to 1:26). */
@@ -231,6 +231,8 @@ export class SteepFaceTracker {
    */
   /** What the wall's water is reckoned from (`SteepPatch.halfPace`): then the lanes of the last fifth of a second are kept, and `earlier` are those from `past` s ago. */
   halfPace = false;
+  /** On the reef that climbs half as steeply (`?reefClimb=gentle`) the climb is read over the longer way it takes there (`CLIMB.gentleSeaward`): over the 14 m a wall would go down. */
+  gentle = false;
   earlier: Float32Array = this.before;
   past = 0;
   private readonly kept: { lanes: Float32Array; since: number }[] = [];
@@ -406,7 +408,8 @@ export class SteepFaceTracker {
     m = limit(half - z, 0.22 * L, 0.72 * L);
     const depth = Math.min(sea.stillDepthAt(x, z), sea.stillDepthAt(x, z + CLIMB.ahead));
     const share = (tau: number) => (fresh ? 1 : Math.min(1, dt / tau));
-    const climbAt = (from: number) => (sea.stillDepthAt(x, from - CLIMB.seaward) - sea.stillDepthAt(x, from + CLIMB.ahead)) / (CLIMB.seaward + CLIMB.ahead);
+    const back = this.gentle ? CLIMB.gentleSeaward : CLIMB.seaward;
+    const climbAt = (from: number) => (sea.stillDepthAt(x, from - back) - sea.stillDepthAt(x, from + CLIMB.ahead)) / (back + CLIMB.ahead);
     const climb = Math.max(climbAt(lane.zc), climbAt(lane.zc + CLIMB.early));
     if (fresh) {
       lane.live = true;

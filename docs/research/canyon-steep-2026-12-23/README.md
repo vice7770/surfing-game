@@ -161,3 +161,7 @@ The light is another builder's (`src/scene/water/waterMood.ts`). On the wall it 
 - **A grainy wall.** The new light bends the light in the wave by how far a ripple leans off the surface, counted in slope. At 75 degrees one degree is a slope of 0.3, so every ripple went to one end of the scale or the other. Counted by its angle now (`withSteepMood`).
 
 **The view that shows it is steep** (`steepFilm=film&filmViews=swimmer&filmSurfer=4.5`): the camera 5.5 m in front of the wall's foot and 0.7 m over the water, 25 degrees to the wall, the game's surfer held at the foot. From the beach side and from the shoulder nobody saw how steep it is.
+
+## A gentler climb onto the reef, a trial (`?reefClimb=gentle`, off by default)
+
+The adviser's step (b): the crest is too fast at the reef's edge because the floor climbs there 1 in 7. With the switch it climbs 1 in 14 (`CANYON_TERRACE.gentleFace`), on the reef's seaward side alone; its edge, its top and its back stay. The follower then reads the climb over 24 m in place of 14 (`CLIMB.gentleSeaward`), or the wall would go down. Not measured yet. Recorded with `probe/wave.ts` (`EXTRA='&reefClimb=gentle'`), which now also says how high each wave is and how long its shape stands.
