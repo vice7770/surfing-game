@@ -21,6 +21,7 @@ import { beachGround } from './game/BeachGround';
 import { Controls, stanceHandoverSwitch } from './game/Controls';
 import { SteamControllerDriver } from './game/steam/SteamControllerDriver';
 import { LockedFrameCap, advanceFrameClock, frameCapSwitch, frameDue } from './game/frameLimit';
+import { PictureHold, pictureHoldSwitch, type PictureHoldRule } from './game/pictureHold';
 import { SeaGuard, guardedFrameInterval, guardedPixelRatio, seaGuardSwitch } from './game/seaGuard';
 import { ownSurferDetail, PRESETS, resolveGraphics, withGlowOverride, withPreset, type ResolvedGraphics } from './game/Graphics';
 import { schoolPocketReflex, showsPocketReflex } from './game/pocketReflex';
@@ -124,6 +125,8 @@ const duckDiveStripRequested = devFlag('duckDiveStrip');
 const lookStillsRequested = devFlag('lookStills');
 /** `?seaGuard=on` (round G7, docs/research/sea-guard): the drawing gives way when the sea falls behind real time (`seaGuard.ts`). */
 const seaGuardRequested = seaGuardSwitch();
+/** `?pictureHold=step|fence|both` (docs/research/sea-step-2026-12-24): a picture is left out while the card is behind (`pictureHold.ts`). */
+const pictureHoldRequested = pictureHoldSwitch();
 /** `?frameCap=lock` (frame-gap round, docs/research/frame-gaps-2026-12-12): the frame cap counts the display's frames (`frameLimit.ts`). */
 const frameCapRequested = frameCapSwitch();
 /** `?waterSheet&compute=gpu` (or `auto`, and the same on `?record`): the sea steps in the worker, on the GPU as the game's does, even beside `inpage`. */
@@ -319,6 +322,8 @@ class SurfGame {
    * Drawing only; absent with the switch off, so every frame is drawn as before. Never runs online.
    */
   private readonly seaGuard = seaGuardRequested ? new SeaGuard() : undefined;
+  /** `?pictureHold`: which pictures of a ride are left out; made with the first one that could be. */
+  private pictureHold?: PictureHold;
   /** A new number for each sea built, so the guard tells a new sea from the last. */
   private seaCount = 0;
 
@@ -1050,7 +1055,8 @@ class SurfGame {
   private guardFrame(timestamp: number): void {
     const host = this.physicalMode.host;
     const stepping = !this.frozen && !this.online && !this.waveLab.active && this.timeScale === 1 && !document.hidden;
-    const sample = host && stepping ? { wallMs: timestamp, seaTime: host.snapshot.status.seaTime, sea: this.seaCount } : undefined;
+    const sample = host && stepping ? { wallMs: timestamp, seaTime: host.snapshot.status.seaTime, sea: this.seaCount,
+      ...(this.pictureHold ? { leftOut: this.pictureHold.leftOut * this.fixedStep } : {}) } : undefined;
     if (this.seaGuard?.frame(sample)) this.resize();
   }
 
@@ -1361,7 +1367,23 @@ class SurfGame {
   private physicalRender(simElapsed: number, camera?: PerspectiveCamera, beachStep?: { elapsed: number; contacts: readonly BeachFootContact[] }): void {
     this.physicalMode.update(simElapsed || this.fixedStep);
     this.drawOnline();
+    // Only a ride's own pictures may be left out: not a held still, the Wave Lab, the beach walk, an online room or a tool's shot.
+    const { host } = this.physicalMode;
+    const hold = pictureHoldRequested && host && simElapsed > 0 && !camera && !this.beachTerrain && !this.online && !this.waveLab.active
+      ? this.pictureHold ??= this.makePictureHold(pictureHoldRequested) : undefined;
+    if (hold?.hold(host!.snapshot.status.seaTime, host!.outstandingSteps, this.needsRender)) {
+      this.lockedCap?.held();
+      return;
+    }
     this.drawPhysical(camera ?? this.playCamera, beachStep);
+    hold?.drawn(host!.snapshot.status.seaTime);
+  }
+
+  private makePictureHold(rule: PictureHoldRule): PictureHold {
+    const hold = new PictureHold(rule, this.renderer.getContext() as WebGL2RenderingContext);
+    // For the benches, as the sea guard's.
+    (globalThis as unknown as { breaklinePictureHold?: PictureHold }).breaklinePictureHold = hold;
+    return hold;
   }
 
   private get playCamera(): PerspectiveCamera {
