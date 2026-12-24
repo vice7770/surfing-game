@@ -590,30 +590,25 @@ def painted_shorts(body, arm):
     return ob
 
 
-def cut_covered(body, clothes):
-    """Takes away the skin that lies under clothes, but for a ring inside their rims, as the export will."""
-    import bmesh
-    from mathutils.bvhtree import BVHTree
-    trees = [BVHTree.FromPolygons([v.co[:] for v in c.data.vertices], [p.vertices[:] for p in c.data.polygons]) for c in clothes]
-    bm = bmesh.new()
-    bm.from_mesh(body.data)
-    under = set()
-    for v in bm.verts:
-        for t in trees:
-            hit = t.ray_cast(v.co - v.normal * 0.004, v.normal, 0.05)
-            if hit[0] is not None and hit[1].dot(v.normal) > -0.2 or (hit[0] is not None and hit[3] < 0.03):
-                under.add(v)
-    # What stays as a ring under the rims sinks in, or it comes through the cloth where the hip folds.
-    first = {v for v in under if all(e.other_vert(v) in under for e in v.link_edges)}
-    second = {v for v in first if all(e.other_vert(v) in first for e in v.link_edges)}
-    bm.normal_update()
-    sink = [(v, v.normal * (0.012 if v in second else 0.009 if v in first else 0.003)) for v in under]
-    for v, by in sink:
-        v.co -= by
-    under = second
-    bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(v in under for v in f.verts)], context="FACES")
-    bm.to_mesh(body.data)
-    bm.free()
+def sink_covered(body, path):
+    """Sinks the skin a little under the clothes, as the clothes' own script has worked it out (<surfer>-cover.json: place, move). The skin stays whole."""
+    from mathutils.kdtree import KDTree
+    if not os.path.exists(path):
+        print("COVER none beside the clothes: the skin stays as it is")
+        return
+    with open(path) as handle:
+        rows = json.load(handle)
+    tree = KDTree(len(rows))
+    for i, r in enumerate(rows):
+        tree.insert(r[:3], i)
+    tree.balance()
+    found = set()
+    for v in body.data.vertices:
+        _, i, far = tree.find(v.co)
+        if far < 0.0002:
+            found.add(i)
+            v.co += Vector(rows[i][3:6])
+    print("COVER places", len(found), "of", len(rows))
 
 
 def load_person(spec, today, turn, index, row=False):
@@ -649,7 +644,8 @@ def load_person(spec, today, turn, index, row=False):
         body = next(o for o in meshes if o.name.startswith("LOD0"))
         clothes = [o for o in meshes if o is not body and "hair" not in o["file"] and "hair" not in o.name.lower() and "poly" not in o.name]
         if clothes:
-            cut_covered(body, clothes)
+            wear = next(p for p in files.split(",") if os.path.basename(p) == clothes[0]["file"])
+            sink_covered(body, os.path.join(os.path.dirname(wear), os.path.splitext(body["file"])[0] + "-cover.json"))
     for ob in meshes:
         ob.data.shade_smooth()
         if ob.data.materials and ob.data.materials[0] and ob.data.materials[0].name.startswith("clay-"):
