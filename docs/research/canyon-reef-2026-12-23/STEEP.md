@@ -4,6 +4,8 @@ The water advisor (Claude, Opus 5.6), 2026-12-23, after the owner's words of 13:
 
 The reef is the one of `DESIGN.md`: 42 degrees, 135 m of edge, the wave running to the surfer's right. The coordinator reported at about 14:21 UTC that the owner said yes to that layout.
 
+**The owner said yes to the wall's look** on 2026-12-24 at about 22:14 UTC (reported by the coordinator), to the film of four moments (commit 9c4149899) and the question "Apart from the wall that sinks for a second: is this the steep wall you want on the Canyon?". It settles the shape, the height, the way it comes down, and the foam and lace on it. What changes any of these in its good moments needs a new film for the owner first. It is not yet a word for the game, and the wall that sinks is cured apart from it (f811d7233). That film showed the sea of 24 wave parts, simpler than the game's 64.
+
 Everything here is a trial on recorded seas of the game's own solver (the turned map of `DESIGN.md`; unless another is named seed 1, Medium 26 to 44 s, Big 48 to 72 s, 20 pictures a second). The code is `probe/steep.ts`. Nothing in the game uses it and nobody has ridden it.
 
 ## The idea
