@@ -1,5 +1,6 @@
 import { Color, Vector3, MeshPhysicalMaterial, RepeatWrapping, Texture, TextureLoader, type MeshStandardMaterial } from 'three';
 import { applyHairCards } from './hairStrands';
+import { skinDetail } from './skinDetail';
 import { surfPrint } from './surfPrint';
 import { strandStyles } from './hairStyles';
 
@@ -48,7 +49,7 @@ const garmentRelief = (shell: boolean) => `
             + tuck(p, vec2(7.0, 561.0), -0.23, 154.0, 11.0)
             + 0.73 * tuck(p, vec2(82.0, 580.0), -0.47, 98.0, 9.0)
             + 0.45 * tuck(p, vec2(-28.0, 605.0), -0.08, 158.0, 8.0);
-    } else if (uRashGuard && clothDetail > 0.0 && across < 195.0 && down > 660.0 && down < 856.0) {
+    } else if (uRashGuard && !uZipJacket && clothDetail > 0.0 && across < 195.0 && down > 660.0 && down < 856.0) {
       // Gather the fabric under the waistband and pull it toward the vent.
       vec2 p = vec2(across, down - 0.07 * vFace.z);
       folds = 0.60 * tuck(p, vec2(54.0, 713.0), -0.62, 74.0, 7.5)
@@ -64,7 +65,34 @@ const garmentRelief = (shell: boolean) => `
     float edgeDistance = ${shell ? 'abs(vCoverage.x)' : 'abs(mix(vCoverage.x, vCoverage.y, step(garmentA, garmentB)))'};
     float binding = 1.0 - smoothstep(0.003, 0.009, edgeDistance);
     float hem = 1.0 - smoothstep(0.0007, 0.0025, abs(binding - 0.4) * 0.008);
-    if (uRashGuard) {
+    if (uZipJacket) {
+      // Millimetres in the rest pose. The arched gusset sweeps from the
+      // waist to the underside of the sleeve and around to the back.
+      float waist = 88.0 + 0.00052 * (down - 456.0) * (down - 456.0);
+      float arch = 226.0 + 0.012 * (across - 152.0) * (across - 152.0);
+      float sleeve = smoothstep(152.0, 237.0, across);
+      float under = mix(arch, 377.0 + 1.21 * (across - 237.0), sleeve);
+      float overlap = max(0.0, 38.0 - abs(waist - across - (under - down)));
+      float cut = max(waist - across, under - down) + overlap * overlap / 152.0;
+      float panel = 1.0 - smoothstep(-1.5, 1.5, cut);
+      float seamLine = 1.0 - smoothstep(0.5, 2.0, abs(cut));
+      vec3 sage = vec3(0.124, 0.168, 0.119);
+      vec3 jacket = mix(vec3(0.012, 0.017, 0.032), sage, panel);
+      jacket *= 1.0 - 0.42 * seamLine;
+
+      float front = smoothstep(-76.0, -48.0, vFace.z);
+      float tape = front * (1.0 - smoothstep(6.0, 8.0, across));
+      float zip = front * (1.0 - smoothstep(1.6, 3.5, across));
+      float teeth = 0.74 + 0.21 * cos(2.8 * down) * clothDetail;
+      vec2 tab = vec2(vFace.x + 0.13 * (down - 160.0), down - 170.0);
+      float pull = front * (1.0 - smoothstep(0.8, 1.1, length(tab / vec2(4.5, 12.0))));
+      pull *= smoothstep(0.5, 1.0, length((tab + vec2(0.0, 4.0)) / vec2(2.2, 4.0)));
+      jacket = mix(jacket * (1.0 - 0.53 * tape), vec3(0.53, 0.55, 0.46), max(zip * teeth, pull));
+      vec3 kit = (garmentA * jacket + garmentB * sage) * (1.0 - 0.31 * binding);
+      diffuseColor.rgb = diffuseColor.rgb * (1.0 - fabric) + kit * (1.0 + weave.a);
+      piping = 0.00048 * hem + garmentA * (0.0012 * zip + 0.002 * pull - 0.00044 * seamLine);
+      folds *= 0.56;
+    } else if (uRashGuard) {
       // The torso and sleeves meet on a curved raglan seam below the collar.
       float yoke = clamp((down - 150.0) / 140.0, 0.0, 1.0);
       float line = mix(52.0, 122.0, yoke) + 13.0 * sin(yoke * 3.14159);
@@ -350,12 +378,13 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
   const weave = stretchFabric();
   material.normalMap ??= weave;
   const hasSkinNormal = material.normalMap !== weave;
-  const uniforms = { uSuit: { value: colors.suit.clone() }, uAccent: { value: colors.accent.clone() }, uBottoms: { value: colors.bottoms.clone() }, uRashGuard: { value: false } };
+  const uniforms = { uSuit: { value: colors.suit.clone() }, uAccent: { value: colors.accent.clone() }, uBottoms: { value: colors.bottoms.clone() }, uRashGuard: { value: false }, uZipJacket: { value: false } };
   material.userData.outfit = uniforms;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.uniforms.uEyeCentre = { value: eyeCentre };
     shader.uniforms.uWeave = { value: weave };
+    if (tied && !shell) shader.uniforms.uSkin = { value: skinDetail() };
     if (tied) shader.uniforms.uPrint = { value: surfPrint() };
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec4 outfitCoverage;\nuniform vec3 uEyeCentre;\nvarying vec3 vFace;\nvarying vec4 vCoverage;')
@@ -376,7 +405,7 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
     }
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec4 vCoverage;\nvarying vec3 vFace;\nuniform vec3 uSuit;\nuniform vec3 uAccent;\nuniform vec3 uBottoms;')
-      .replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D uWeave;\nuniform bool uRashGuard;\nuniform sampler2D uPrint;' + (tied ? foldProfile : ''))
+      .replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D uWeave;\nuniform bool uRashGuard;\nuniform bool uZipJacket;\nuniform sampler2D uSkin;\nuniform sampler2D uPrint;' + (tied ? foldProfile : ''))
       .replace('#include <map_fragment>', `#include <map_fragment>
         float garmentA = smoothstep(-0.004, 0.004, vCoverage.x);
         float garmentB = smoothstep(-0.004, 0.004, vCoverage.y) * (1.0 - garmentA);
@@ -447,7 +476,10 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
             float lip = 1.0 - smoothstep(0.60,1.25,length((face - vec2(0.0,-69.0))/vec2(34.0,14.0)));
             float stubble = jaw * (1.0 - lip) * smoothstep(-125.0,-106.0,face.y);
             tone *= 1.0 - stubble * (vec3(0.22,0.17,0.12) + 0.22 * grain);
-            tone *= 1.0 - cheek * 0.30 * smoothstep(0.91,0.995,grain);
+            float temple = smoothstep(42.0, 78.0, face.x) * smoothstep(-34.0, 17.0, face.y);
+            float hairline = smoothstep(40.0, 74.0, face.y + 0.004 * face.x * face.x);
+            tone *= 1.0 - 0.18 * max(temple, hairline);
+            tone += vec3(0.075, -0.045, -0.03) * bridge * (1.0 - smoothstep(7.0, 21.0, face.x));
           ` : ''}
           diffuseColor.rgb *= mix(vec3(1.0), tone, skinDetail * smoothstep(-60.0,-28.0,vFace.z));
         }
@@ -455,15 +487,20 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
         ${tied ? `
           // Skin grain in millimetres. Fade the tiny specular highlights
           // before the pores fall below a pixel, including in profile.
-          vec2 skinUV = vFace.xy + vFace.z * vec2(0.47, 0.33);
-          float poreDetail = (1.0 - fabric) * (1.0 - smoothstep(0.42, 1.9, length(fwidth(vFace))));
           vec2 pores = vec2(0.0);
-          if (poreDetail > 0.0) {
-            vec3 seed = fract(floor(skinUV.xyx * 1.32) * vec3(0.1031, 0.1030, 0.0973));
-            seed += dot(seed, seed.yzx + 33.33);
-            pores = (fract((seed.xy + seed.yz) * seed.zx) - 0.5) * poreDetail;
-            diffuseColor.rgb *= 1.0 + 0.05 * pores.x;
+          ${!shell ? `
+          vec2 skinUV = vFace.xy + vFace.z * vec2(0.47, 0.33);
+          float detailFade = (1.0 - fabric) * (1.0 - smoothstep(1.2, 5.0, length(fwidth(vFace))));
+          if (detailFade > 0.0) {
+            vec4 micro = texture2D(uSkin, skinUV / 92.0);
+            vec4 sun = texture2D(uSkin, (skinUV.yx + vFace.z * vec2(-0.49, 0.17)) / 167.0);
+            pores = (micro.rg - 0.5) * detailFade * 2.3;
+            float flush = micro.b + 0.65 * sun.b - 0.825;
+            vec3 tint = flush * vec3(0.115, -0.135, -0.16) + 0.048 * pores.x;
+            tint -= (micro.a + sun.a * 0.7) * vec3(0.31, 0.42, 0.51);
+            diffuseColor.rgb *= 1.0 + detailFade * tint;
           }
+          ` : ''}
           float knee = 0.0;
           float lowerLeg = 0.0;
           if (vFace.y < -770.0 && fabric < 1.0) {
@@ -579,11 +616,12 @@ export function dressMaterial(material: MeshPhysicalMaterial, colors: OutfitColo
 }
 
 /** New outfit colours for a dressed material: uniforms only, no recompile. */
-export function setOutfitColors(material: MeshPhysicalMaterial, colors: OutfitColors, rashGuard = false): void {
-  const uniforms = material.userData.outfit as { uSuit: { value: Color }; uAccent: { value: Color }; uBottoms: { value: Color }; uRashGuard: { value: boolean } } | undefined;
+export function setOutfitColors(material: MeshPhysicalMaterial, colors: OutfitColors, rashGuard = false, zip = false): void {
+  const uniforms = material.userData.outfit as { uSuit: { value: Color }; uAccent: { value: Color }; uBottoms: { value: Color }; uRashGuard: { value: boolean }; uZipJacket: { value: boolean } } | undefined;
   if (!uniforms) return;
   uniforms.uSuit.value.copy(colors.suit);
   uniforms.uAccent.value.copy(colors.accent);
   uniforms.uBottoms.value.copy(colors.bottoms);
   uniforms.uRashGuard.value = rashGuard;
+  uniforms.uZipJacket.value = zip;
 }

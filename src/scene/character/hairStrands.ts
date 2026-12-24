@@ -49,7 +49,7 @@ export function hairStrands(): DataTexture {
 
 /** The optional palette leaves the studio clay dye-free, with the same
  * silhouette as the textured and soaked poses. */
-export function applyHairCards(material: MeshStandardMaterial, style?: { root: readonly number[]; tip: readonly number[] }): void {
+export function applyHairCards(material: MeshStandardMaterial, style?: { root: readonly number[]; tip: readonly number[]; tied?: boolean }): void {
   material.side = DoubleSide;
   material.alphaTest = 0.30;
   material.alphaToCoverage = true;
@@ -66,6 +66,8 @@ export function applyHairCards(material: MeshStandardMaterial, style?: { root: r
         vec3 strand = texture2D(uStrands, vec2((mod(group, 4.0) + u) * 0.25, t)).rgb;
         float widthFade = smoothstep(0.0, 0.16, min(u, 1.0-u));
         diffuseColor.a = strand.r * widthFade * smoothstep(0.0, 0.07, t) * (1.0 - smoothstep(0.78, 1.0, t));
+        // Single flyaways occupy one tapered card each.
+        if (group >= 300.0) diffuseColor.a = 1.0 - smoothstep(0.06, 0.33, abs(u - 0.5) + 0.19*t*t);
         vec2 fibre = strand.gb / max(0.04, strand.r) - 0.5;
         float base = mod(group, 100.0) * 0.01;
         float tip = smoothstep(0.03, 0.95, t) * (group >= 100.0 ? 0.34 : 1.0);
@@ -75,8 +77,15 @@ export function applyHairCards(material: MeshStandardMaterial, style?: { root: r
         float ridges = sin(29.0 * u + group + 0.67 * sin(11.0 * t));
         ridges *= 1.0 - smoothstep(0.05, 0.15, fwidth(u));
         float tone = clamp(0.052 + 0.41 * base + 0.092 * shaft + 0.22 * tip
-                          + 0.48 * fibre.x + 0.051 * ridges, 0.0, 1.0);
+                          + ${style?.tied ? '0.76 * fibre.x + 0.092 * ridges' : '0.48 * fibre.x + 0.051 * ridges'}, 0.0, 1.0);
         ${style ? `diffuseColor.rgb = mix(vec3(${style.root}), vec3(${style.tip}), tone * tone);` : ''}
+        ${style?.tied ? `
+          // A finer broken glint along the comb direction. Filter it before
+          // individual fibres shrink below a pixel.
+          float phase = 59.0 * u + group + 0.85 * sin(7.0 * t + group);
+          float glimmer = pow(0.5 + 0.5 * cos(phase), 5.0);
+          diffuseColor.rgb *= 1.0 + (glimmer - 0.23) * 0.72 * (1.0 - smoothstep(0.8, 3.0, fwidth(phase)));
+        ` : ''}
         // A continuous tangent from the UV gradient follows the bent,
         // skinned card. Use a broad reflection to avoid flickering wisps.
         vec3 dpdx = -dFdx(vViewPosition), dpdy = -dFdy(vViewPosition);

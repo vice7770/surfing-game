@@ -145,6 +145,7 @@ export async function drawStudio(renderer: WebGLRenderer, sky: PhotoSky, canvas:
   let portrait = params.has('portrait') && !legs;
   let wet = params.has('wet');
   let suit = params.has('suit');
+  let zip = params.has('zip') && !suit && !params.has('clay');
   let smiling = !params.has('neutral');
   let squint = smiling && params.has('squint');
   let showBoards = !params.has('clear') && !params.has('clay') && !legs;
@@ -175,7 +176,7 @@ export async function drawStudio(renderer: WebGLRenderer, sky: PhotoSky, canvas:
   function dress() {
     surfers.forEach((s, i) => {
       s.setSmile(smiling, squint);
-      s.setOutfit(suit ? 'fullsuit' : 'rashGuard', { accent: new Color(i ? SUIT_COLORS.teal : SUIT_COLORS.coral) });
+      s.setOutfit(zip ? 'zipJacket' : suit ? 'fullsuit' : 'rashGuard', { accent: new Color(i ? SUIT_COLORS.teal : SUIT_COLORS.coral) });
       s.resetOcean();
       s.updateOcean(0, () => wet ? 3 : -1, 0);
       s.resetMotion();
@@ -244,7 +245,7 @@ export async function drawStudio(renderer: WebGLRenderer, sky: PhotoSky, canvas:
   }
   toggle('Close-up', () => portrait, () => { portrait = !portrait; legs = false; });
   toggle('Soaked', () => wet, () => { wet = !wet; dress(); });
-  toggle('Wetsuit', () => suit, () => { suit = !suit; clay = false; dress(); });
+  toggle('Wetsuit', () => suit, () => { zip = false; suit = !suit; clay = false; dress(); });
   toggle('Smile', () => smiling, () => {
     smiling = !smiling;
     squint = false;
@@ -253,7 +254,7 @@ export async function drawStudio(renderer: WebGLRenderer, sky: PhotoSky, canvas:
   toggle('Boards', () => showBoards, () => { showBoards = !showBoards; stand(); dress(); });
   toggle('Clay', () => clay, () => {
     clay = !clay;
-    if (clay && suit) { suit = false; dress(); }
+    if (clay && (suit || zip)) { zip = false; suit = false; dress(); }
   });
   toggle('Legs', () => legs, () => { legs = !legs; portrait = false; });
   toggle('Squint', () => squint, () => {
@@ -261,6 +262,7 @@ export async function drawStudio(renderer: WebGLRenderer, sky: PhotoSky, canvas:
     smiling = true;
     surfers.forEach(s => s.setSmile(true, squint));
   });
+  toggle('Zip jacket', () => zip, () => { zip = !zip; suit = clay = false; dress(); });
   nav.append(' Drag or use the arrow keys to rotate');
   canvas.style.cssText = 'touch-action:none;cursor:grab;max-height:calc(100vh - 60px);object-fit:contain;';
   canvas.tabIndex = 0;

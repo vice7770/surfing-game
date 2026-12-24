@@ -61,6 +61,7 @@ describe('skinned surfer', () => {
     const lashes = part('Human.eyelashes01');
     const uv = new Float32BufferAttribute([0.1, 1, -0.02, 0.3, -0.1, 1], 2);
     kit.geometry.setAttribute('uv1', uv);
+    kit.geometry.setIndex([1, 2, 1, 0, 0, 0]);
     for (const mesh of [body, lashes]) {
       mesh.morphTargetDictionary = { Smile: 0, SunSmile: 1 };
       mesh.morphTargetInfluences = [1, 1]; // A GLB may arrive with the portrait pose active.
@@ -71,6 +72,12 @@ describe('skinned surfer', () => {
     expect(visible()).toEqual([false, false, 0, 0]);
     surfer.setOutfit('rashGuard');
     expect(kit.geometry.getAttribute('outfitCoverage')).toBe(uv);
+    surfer.setOutfit('zipJacket');
+    expect(kit.visible).toBe(true);
+    expect(kit.geometry.drawRange.count).toBe(3);
+    expect(kit.geometry.index!.getX(0)).toBe(0);
+    surfer.setOutfit('rashGuard');
+    expect(kit.geometry.drawRange.count).toBe(Infinity);
     surfer.setSmile(true);
     expect(visible()).toEqual([true, true, 1, 1]);
     const squint = () => [body, lashes].map(mesh => mesh.morphTargetInfluences![1]);
@@ -171,6 +178,13 @@ describe('skinned surfer', () => {
       const [bodyA, bodyB] = [meshes(a)[0], meshes(b)[0]];
       expect(bodyA.skeleton.bones[0]).not.toBe(bodyB.skeleton.bones[0]);
       expect(bodyA.material).not.toBe(bodyB.material);
+      expect(bodyA.geometry).toBe(bodyB.geometry);
+      const originalCut = bodyB.geometry.getAttribute('outfitCoverage');
+      a.setOutfit('zipJacket');
+      expect(bodyB.geometry.getAttribute('outfitCoverage')).toBe(originalCut);
+      expect(bodyA.geometry.getAttribute('outfitCoverage')).not.toBe(originalCut);
+      expect(bodyA.geometry.getAttribute('position')).toBe(bodyB.geometry.getAttribute('position'));
+      b.setOutfit('zipJacket');
       expect(bodyA.geometry).toBe(bodyB.geometry);
       await SkinnedSurfer.load('assets/surfers/surfer1.glb', 512);
       expect(loadAsync).toHaveBeenCalledTimes(2);

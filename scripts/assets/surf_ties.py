@@ -169,6 +169,21 @@ def tied_hair(body, eye, style):
                 path.append((p, Vector((cos(a), 0, -sin(a)))))
         fine.ribbon(paths, rand(.27, .86), rng.randrange(10, 52), pin=True)
 
+    # Single flyaways lift off the comb lines and settle against wet locks.
+    for i in range(28):
+        a = i * 2.4
+        start, span = rand(.005, .25), rand(.28, .63)
+        curl, rise = rand(-.34, .34), rand(9, 21)
+        paths = [[], []]
+        for j in range(19):
+            t = j / 18
+            for wet, path in enumerate(paths):
+                angle = a + curl * sin(4*t) * (1 - .6*wet)
+                lift = 1 + rise * sin(pi*t) * (1 - .78*wet)
+                point = scalp(angle, start + span*t, lift)
+                path.append((point, Vector((cos(angle), 0, -sin(angle)))))
+        fine.ribbon(paths, rand(.32, .56), rng.randrange(215, 276), pin=True)
+
     bulk.build(body, eye, 'Human.' + style)
     fine.build(body, eye, 'Human.' + style + 'Fine')
 

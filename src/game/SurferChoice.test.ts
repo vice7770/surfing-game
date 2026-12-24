@@ -26,6 +26,12 @@ describe('the surfer choice', () => {
     expect(surferBody('male', 9)).toBe('surfer3');
   });
 
+  it('round trips the zip jacket only for bodies with the fitted shell', () => {
+    const saved = { ...DEFAULT_SURFER, outfit: 'zipJacket' as const };
+    expect(sanitizeSurfer(saved, DEFAULT_SURFER)).toEqual(saved);
+    expect(sanitizeSurfer({ ...saved, body: 'surfer3' }, saved).outfit).toBe('vest');
+  });
+
   it('pairs a rash vest with surf shorts on the women and boardshorts on the men', () => {
     const woman = SURFER_BODIES.find((body) => body.sex === 'female')!.id;
     const man = SURFER_BODIES.find((body) => body.sex === 'male')!.id;

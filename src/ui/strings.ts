@@ -148,6 +148,7 @@ export const EN = {
   'surfer.look.3': 'Kai · AUS',
   'surfer.outfit.fullsuit': 'Full suit',
   'surfer.outfit.springsuit': 'Spring suit',
+  'surfer.outfit.zipJacket': 'Zip jacket',
   'surfer.outfit.rashGuard': 'Rash guard and surf shorts',
   'surfer.outfit.vestShorts': 'Vest and boardshorts',
   'surfer.color.teal': 'Teal',

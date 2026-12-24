@@ -1,5 +1,5 @@
 import {
-  OUTFIT_CHOICES, SUIT_COLORS, SURFER_SEXES, lookOf, looksFor, outfitFor, sexOf, surferBody,
+  outfitsFor, SUIT_COLORS, SURFER_SEXES, lookOf, looksFor, outfitFor, sexOf, surferBody,
   type SuitColor, type SurferSettings, type SurferSex,
 } from '../game/SurferChoice';
 import type { TimeOfDay } from '../game/SurfConditions';
@@ -35,7 +35,7 @@ export function surferModel(choice: SurferSettings): SurferModel {
       row('sex', SURFER_SEXES, sex, (value) => `surfer.sex.${value}` as StringKey),
       row('look', looksFor(sex).map(String), String(lookOf(choice.body)), (value) => `surfer.look.${value}` as StringKey),
       // The vest is named for what goes with it on this body: surf shorts or boardshorts.
-      row('outfit', OUTFIT_CHOICES, choice.outfit, (value) => `surfer.outfit.${outfitFor({ ...choice, outfit: value as SurferSettings['outfit'] })}` as StringKey),
+      row('outfit', outfitsFor(choice.body), choice.outfit, (value) => `surfer.outfit.${outfitFor({ ...choice, outfit: value as SurferSettings['outfit'] })}` as StringKey),
       row('color', Object.keys(SUIT_COLORS), choice.color, (value) => `surfer.color.${value}` as StringKey, (value) => SUIT_COLORS[value as SuitColor]),
       row('board', BOARD_DESIGNS.map((design) => design.id), choice.board, (value) => `surfer.board.${value}` as StringKey),
     ],
@@ -44,7 +44,10 @@ export function surferModel(choice: SurferSettings): SurferModel {
 
 /** What a pick changes: the sex and look rows both pick the body, and a change of sex keeps the look. */
 export function pickPatch(choice: SurferSettings, row: RowId, value: string): Partial<SurferSettings> {
-  if (row === 'sex') return { body: surferBody(value as SurferSex, lookOf(choice.body)) };
+  if (row === 'sex') {
+    const body = surferBody(value as SurferSex, lookOf(choice.body));
+    return outfitsFor(body).includes(choice.outfit) ? { body } : { body, outfit: 'vest' };
+  }
   if (row === 'look') return { body: surferBody(sexOf(choice.body), Number(value)) };
   return { [row]: value };
 }

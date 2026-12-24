@@ -2,7 +2,13 @@
 
 The branch `codex/female-surfers` starts at `287dcba17` on main. The models use the project's MakeHuman CC0 assets, MPFB and new procedural Blender geometry. The two CGTrader examples informed the art direction. No purchase, scan or third-party marketplace asset is needed.
 
-## Inspect the current models
+## Zip jacket and portrait detail
+
+Open `/character-sheet.html?studio&clear&zip` for both women. Use **Close-up**, **Soaked** and the arrow keys to inspect the tapered flyaways, skin variation, curved gussets and silver zip. The in-game **Zip jacket** choice uses a fixed navy and sage palette. Both women keep the original vest and shorts as their default. The unbranded jacket reuses the fitted Blender shell. Its panel seams and zipper are shaded relief, and the matching bottoms follow a curved bind-pose cut. The back is inferred from the front reference.
+
+Each close model adds 28 wet/dry flyaways and 1,008 triangles over `fd3441c47`. The two bodies share one mipmapped 256² skin detail texture. In a static, boardless rash-guard comparison on M1 Chrome with ANGLE Metal at 960 × 720, median GPU time over 24 batches of 12 frames was 2.46 → 2.31 ms and 2.59 → 2.53 ms. The ranges overlap. Draw calls stayed at seven near and five far. This does not measure a full ride or M4 performance.
+
+## Earlier studio views
 
 ![Open-eyed smiles in the studio](smiling.webp)
 

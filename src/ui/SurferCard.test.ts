@@ -25,6 +25,17 @@ describe('surferModel', () => {
     expect(pickPatch({ ...DEFAULT_SURFER, body: 'surfer5' }, 'sex', 'female')).toEqual({ body: 'surfer1' });
   });
 
+  it('keeps the zip jacket on both women and restores the vest on switching to men', () => {
+    const choice = { ...DEFAULT_SURFER, outfit: 'zipJacket' as const };
+    for (const body of ['surfer1', 'surfer2'] as const) {
+      const row = rowOf(surferModel({ ...choice, body }), 'outfit');
+      expect(row.options.find(option => option.selected)?.value).toBe('zipJacket');
+    }
+    const patch = pickPatch(choice, 'sex', 'male');
+    expect(patch.outfit).toBe('vest');
+    expect(rowOf(surferModel({ ...choice, ...patch }), 'outfit').options.map(o => o.value)).not.toContain('zipJacket');
+  });
+
   it('shows each colour as its swatch', () => {
     const colors = rowOf(surferModel(DEFAULT_SURFER), 'color').options;
     expect(colors.map((option) => option.swatch)).toEqual(Object.values(SUIT_COLORS));
