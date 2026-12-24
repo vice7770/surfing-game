@@ -40,9 +40,9 @@ ride script and `--extra` held the ride build's switches; that address is kept i
   config it built, every requested switch (`canyonWaves=true` as `canyonBed: 'b'`), and from the rider's predictor its
   `plantFloor`, `plantSpeed` and whole weights. **The report refuses a ride whose printed switches are not the requested ones**
   (exit 2), and one whose files rode another address (`--reuse`).
-- **The exceptions** are the five switches that only the page reads, in `PAGE_ONLY` with the file that reads each: `seaGuard`,
-  `foamAlbedo`, `frameCap`, `beachWalk` and `walkGait`. Any other switch that is not built stops the report until somebody has
-  looked at it.
+- **The exceptions** are the seven switches that only the page reads, in `PAGE_ONLY` with the file that reads each: `seaGuard`,
+  `foamAlbedo`, `frameCap`, `beachWalk`, `walkGait`, `bodyMoves` and `waterMood`. Any other switch that is not built stops the
+  report until somebody has looked at it.
 - **When Vicente's address changes,** change `address.txt`. The baseline keeps the address it rode, and the report prints how the
   run's address differs from it, switch by switch.
 

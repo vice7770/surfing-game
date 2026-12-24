@@ -20,6 +20,8 @@ export const PAGE_ONLY: Record<string, string> = {
   frameCap: 'src/game/frameLimit.ts',
   beachWalk: 'src/scene/beachWalkSwitch.ts',
   walkGait: 'src/scene/walkGaitRef.ts',
+  bodyMoves: 'src/scene/rig/stanceBlend.ts',
+  waterMood: 'src/scene/water/waterMood.ts',
 };
 
 /** A switch the config builds as another value than the address says: asked, then built. `canyonHold=on` is `CANYON_HOLD.pace`, m/s. */
