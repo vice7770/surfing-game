@@ -81,7 +81,7 @@ export async function filmSteep(hooks: RecordingHooks, receiver: string): Promis
       }
       const w = waves.find((entry) => entry.id === followed);
       if (!w || w.slot < 0 || !steep.map.laneAt(w.slot, w.front, lane)) return undefined;
-      return { front: w.front, way: w.way, slot: w.slot, crest: lane.zc + lane.d, share: lane.g, height: lane.top - lane.low };
+      return { front: w.front, lead: w.lead, way: w.way, slot: w.slot, crest: lane.zc + lane.d, share: lane.g, height: lane.top - lane.low };
     };
     /** Where the foot of the drawn face is on the line x. */
     const footAt = (slot: number, x: number): number => (steep.map.laneAt(slot, x, lane) ? lane.zc + lane.d + steepFoot(lane) : Number.NaN);
