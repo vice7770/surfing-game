@@ -71,6 +71,8 @@ const LIMITS: Record<string, number> = { none: 0, impact: 1, flight: 2, slip: 3,
 const PHASE: Record<string, number> = { prone: 0, push: 1, landing: 2, standing: 3, recover: 4, fallen: 5, climb: 6, dive: 7 };
 /** `OUT=….jsonl`: no recording; one line a ride with what the tables need (`tally`), written as each ends, and a last line about the sea. */
 const LINES = OUT.endsWith('.jsonl');
+/** With `.jsonl`: these columns too, every step from the stand on, in the ride's line (`TRACE=t,copX,askLean`), rounded to 1e-6. */
+const TRACE = (process.env.TRACE ?? '').split(',').filter(Boolean);
 const file = openSync(LINES ? OUT : `${OUT}.bin`, 'w');
 const segments: Record<string, unknown>[] = [];
 let pending: number[] = [];
@@ -225,7 +227,7 @@ function row(seg: number, t: number, sea: number, session: RideSession, water: S
   } else if (out.length > 200_000) flush();
 }
 
-interface Tally { last?: number[]; since: number; lying: { n: number; off: number; over: number; roll: number; speed: number }; steps: Record<string, number[]>; most: Record<string, number>; pop?: number[]; stand?: number[]; lowest: number; red: number; foam: number }
+interface Tally { last?: number[]; since: number; lying: { n: number; off: number; over: number; roll: number; speed: number }; steps: Record<string, number[]>; most: Record<string, number>; pop?: number[]; stand?: number[]; lowest: number; red: number; foam: number; trace?: (number | null)[][] }
 const tallies = new Map<number, Tally>();
 const C = Object.fromEntries(COLUMNS.map((name, i) => [name, i]));
 const NAMES = ['paddling', 'push', 'landing', 'standing', 'recover'];
@@ -257,6 +259,7 @@ function tally(seg: number, r: number[]): void {
       k.most[name] = Math.max(k.most[name] ?? 0, step);
     }
   }
+  if (TRACE.length && (phase === 3 || k.trace)) (k.trace ??= []).push(TRACE.map((c) => (Number.isFinite(r[C[c]]) ? Number(r[C[c]].toFixed(6)) : null)));
   if (Number.isFinite(r[C.bar])) { k.lowest = Math.min(k.lowest, r[C.bar]); k.red += r[C.bar] < 0.3 ? 1 : 0; }
   k.last = r;
 }
@@ -264,7 +267,7 @@ function tally(seg: number, r: number[]): void {
 function line(seg: number): void {
   const k = tallies.get(seg);
   const steps = Object.fromEntries(Object.entries(k?.steps ?? {}).map(([name, bins]) => [name, Object.fromEntries(Object.entries(bins))]));
-  writeSync(file, `${JSON.stringify({ kind: 'ride', ...segments[seg], foam: k?.foam, lying: k?.lying, pop: k?.pop, stand: k?.stand, lowest: k && Number.isFinite(k.lowest) ? k.lowest : null, red: k?.red, most: k?.most, steps })}\n`);
+  writeSync(file, `${JSON.stringify({ kind: 'ride', ...segments[seg], foam: k?.foam, lying: k?.lying, pop: k?.pop, stand: k?.stand, lowest: k && Number.isFinite(k.lowest) ? k.lowest : null, red: k?.red, most: k?.most, steps, ...(k?.trace ? { trace: k.trace } : {}) })}\n`);
   tallies.delete(seg);
 }
 
