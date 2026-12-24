@@ -604,18 +604,19 @@ before it (Big 2, wave 7, 18 m). It is not a softer fall test: at none of the 34
 
 **The first turn**, the stick held over from the stand for 2.5 s, 180 pairs from 30 starts (29 different) on 11 waves, the address before that day. Nose, new minus today, middle (average):
 
-| | after 1.0 s | 1.5 s | 2.0 s | down before 2 s, today and new | before 5 s |
-| --- | --- | --- | --- | --- | --- |
-| nothing held | +0.4 (-0.1) | +2.8 (+1.8) | +2.9 (+3.0) | 12, 5 | 49, 54 |
-| R2 | +1.3 (+0.5) | +2.2 (+1.9) | +2.9 (+1.6) | 5, 5 | 51, 56 |
-| L2 | +2.2 (+1.5) | +9.5 (+9.1) | +11.6 (+13.6) | 17, 6 | 56, 57 |
-| all | +1.3 (+0.6) | +3.6 (+4.0) | +4.7 (+5.6) | 34, 16 | 156, 167 |
+| | after 1.0 s | 1.5 s | 2.0 s | down before 2 s, today and new | before 2.9 s | before 5 s (42 pairs a stance) |
+| --- | --- | --- | --- | --- | --- | --- |
+| nothing held | +0.4 (-0.1) | +2.8 (+1.8) | +2.9 (+3.0) | 12, 5 | 16, 13 | 39, 38 |
+| R2 | +1.3 (+0.5) | +2.2 (+1.9) | +2.9 (+1.6) | 5, 5 | 23, 29 | 38, 40 |
+| L2 | +2.2 (+1.5) | +9.5 (+9.1) | +11.6 (+13.6) | 17, 6 | 39, 43 | 40, 41 |
+| all | +1.3 (+0.6) | +3.6 (+4.0) | +4.7 (+5.6) | 34, 16 | 78, 85 | 117, 119 |
 
 Before 2 s: fewer falls at 10 starts, more at 2, as many at 18; on 7, 1 and 3 waves. Straight starts (33): 4 and 2 down before 2 s, 8 and 7 before 5 s. 28 pairs are more than 5 degrees behind at one of the moments; the worst start is Medium 2, wave 5
 at 12 m, 24, 29 and 36 degrees behind in the middle, where today's surfer misses the wave's speed and swings round on a slow board (3 of its 6 down before 2 s, none with the new).
 
-**Later more fall: a regression.** Before 5 s 167 are down, 156 today: 18 rides that lasted now fall, 7 the other way; more at 8 starts, fewer at 3; on 6 and 3 waves. Before 3 s it is 98 and 94. The turn goes further, and whoever is past 70 degrees after
-2.5 s falls with either body (97 of 97 new, 66 of 67 today); the 18 were at 57 degrees today and are at 66 now, and 0.6 m/s slower. That isn't all of it: between 50 and 70 degrees 39 of 41 fall with the new and 42 of 54 today.
+**Later the lead is gone.** Just after the stick is let go (2.5 s) 85 are down, 78 today, more at 15 starts and fewer at 8; the new surfer has turned further by then, and past 70 degrees nearly everyone falls with either body. By 5 s it is
+the same: 117 and 119 of 126; 5 rides that lasted now fall, 3 the other way. That row holds only the 21 starts where both bodies were ridden for 5 s: today's rides from 0 and 12 m on Big 3 and Medium 2 end 3 s after the stand. A first
+version of this section took those for rides that lasted, and called the difference (156 and 167 of 180) a regression.
 
 **The hands of the owner's rides**, the stick over from 0.2 to 1.2 s after the stand, 168 pairs each, 56 with both standing, 28 starts on 11 waves:
 
@@ -624,7 +625,7 @@ at 12 m, 24, 29 and 36 degrees behind in the middle, where today's surfer misses
 | L2 held from the stand | 42, 16 | 48, 29 | 0.40, 0.82 | 1.76, 1.51 |
 | R2 from 0.2 s | 5, 8 | 14, 19 | 0.66, 0.66 | 1.46, 1.46 |
 
-L2: fewer down by 2.5 s at 15 of the 28 starts and on 10 of the 11 waves, more nowhere. R2: more at 3 starts, fewer at 2, as many at 23; three rides in 56 can't tell, but by 5 s it leans the same way as the count above.
+L2: fewer down by 2.5 s at 15 of the 28 starts and on 10 of the 11 waves, more nowhere. R2: more at 3 starts, fewer at 2, as many at 23; three rides in 56 can't tell.
 
 ## Not checked
 
