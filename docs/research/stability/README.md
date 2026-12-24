@@ -43,6 +43,9 @@ ride script and `--extra` held the ride build's switches; that address is kept i
 - **The exceptions** are the seven switches that only the page reads, in `PAGE_ONLY` with the file that reads each: `seaGuard`,
   `foamAlbedo`, `frameCap`, `beachWalk`, `walkGait`, `bodyMoves` and `waterMood`. Any other switch that is not built stops the
   report until somebody has looked at it.
+- **On the straight map** (`canyonLine=reef`) the game takes five switches of the old map's sandbars out of the config itself:
+  `canyonMiddle`, `barBreak`, `canyonHold`, `canyonHoldLimit` and `canyonPocket` (`canyonReefConfig`). There, and only there, the
+  report expects them to be built as nothing (`OFF_ON_REEF`). `scripts/stability-address.test.ts` holds the list against the game.
 - **When Vicente's address changes,** change `address.txt`. The baseline keeps the address it rode, and the report prints how the
   run's address differs from it, switch by switch.
 

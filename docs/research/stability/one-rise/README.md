@@ -359,13 +359,15 @@ Not in any line, but worse than today: the hips go down again by 3.1 to 7.2 cm w
 | How far the front pump takes the body down long after the stand, the yardstick for the same pump in the rise | over 3 cm | over 2.5 cm | Today's own dip is 2.9 cm on top of L2 |
 | The push of a pump after the path has ended, beside today's | 0.03 | 0.06 | Today's surfer still swings a little from the rise. The bench has them 0.041 and 0.048 apart (R2 at 1.6 and 1.8 s, L2 from 0.2 s on). How far the body goes up again is held to 1 cm, as the registration asks |
 
-**What was run last:** `tsc` clean and 26 test files (642 tests) green on the joined tree, then `tsc` again and seven files (188 tests) after the fix. The bench table and the watched ride on the joined and fixed tree are the same to the last digit as on 036a006cd.
+**What was run last:** `tsc` clean and 26 test files (642 tests) green on the joined tree, then `tsc` again and seven files (188 tests) after the fix. After the second join (72f186873, nothing changed in `src/physics`) `tsc` is clean and seven files are green (84 tests): the path, both of the test wave, the three of the runner and the report's own. The bench table and the watched ride on the joined and fixed tree are the same to the last digit as on 036a006cd.
 
 ## The stability report with today's address
 
 `address.txt` in this folder is the owner's address with 48 switches. `bodyMoves` and `waterMood` are now in the report's list of switches that only the page reads. No ride reads them: `bodyMoves` changes the drawn body, and it has the runner report white water to a surfer who lies on the board; `waterMood` is carried in the sea's config and read by the picture.
 
-One ride was tried (`tw-ride:none:straight`, the switch on). `standRise` is built as `path`. **The report still refuses the ride, for two other switches:** `barBreak` and `canyonMiddle` are asked for and built as nothing. That is the game's own doing and not a fault of the ride. With `canyonLine=reef` the game takes both out, because they belong to the sandbars (`canyonReefConfig` in `src/game/PhysicalMode.ts`). So every Canyon ride on today's address would be refused. Two ways out: `--extra '&standRise=path&barBreak=&canyonMiddle='`, which takes both out of the address and builds the same sea, or a rule for it in the report. I did neither.
+One ride was tried (`tw-ride:none:straight`, the switch on). `standRise` was built as `path`, but the report refused the ride: `barBreak` and `canyonMiddle` were asked for and built as nothing. That is the game's own doing. With `canyonLine=reef` it takes out five switches that belong to the sandbars of the old map (`canyonReefConfig` in `src/game/PhysicalMode.ts`). The report now expects that, on the straight map only (`OFF_ON_REEF` in `scripts/stability-address.ts`). The same ride, read again with `--reuse`, isn't refused any more.
+
+**That one ride says nothing about the switch.** It started on flat water, because the test wave's start was still the old map's. The owner's build 72f186873, joined since, has it right.
 
 ## What isn't checked
 
