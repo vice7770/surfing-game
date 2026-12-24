@@ -171,9 +171,11 @@ export class FanRing {
     return o;
   }
 
-  /** Use the front `limit` records (the Particles setting), from empty. */
+  /** Use the front `limit` records (the Particles setting), from empty; the limit it has keeps the drops in the air (any other graphics setting changed). */
   setLimit(limit: number): void {
-    this.limit = Math.max(1, Math.min(this.capacity, limit));
+    const next = Math.max(1, Math.min(this.capacity, limit));
+    if (next === this.limit) return;
+    this.limit = next;
     this.clear();
   }
 

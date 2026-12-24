@@ -8,8 +8,11 @@ import { levelHeading } from './boardFrame';
 import { BodyMoves, DEEP, HAND_LATE, POSES, TOP, channelsOf, type ArmPose, type BodyPose, type HeldInput } from './bodyMoves';
 import { Breathing } from './breathing';
 import { Follower, balanceAlarmOf, type DrawnCues } from './causeFilter';
+import { GET_UP, footArc, footTurned, gettingUp, type GettingUp } from './getUp';
 import { BONES, MIDDLE_FINGER, REQUIRED_BONES, type Side } from './humanoidBones';
 import { orientBone } from './orientBone';
+import { LYING, LyingStill, type LyingBody, type LyingInput } from './lyingStill';
+import { PaddleMoves, type PaddleArm, type PaddleBody } from './paddleMoves';
 import { STANDING_PELVIS } from './posturePoints';
 import { SurferHand, type HandPose } from './surferHand';
 import { POINT, type RiderVisualState } from './riderVisualState';
@@ -74,6 +77,9 @@ function turnToward(a: Vector3, b: Vector3, t: number, out: Vector3): Vector3 {
   return out.set(a.x * wa + b.x * wb, a.y * wa + b.y * wb, a.z * wa + b.z * wb);
 }
 
+/** After a picture longer than this, s, the drawn body starts over (`trackPhase`, `BodyInertia`). */
+const LONGEST_PICTURE = 0.25;
+
 /** A fallen limb within this share of its length off its root's line to its end counts as coming straight (`aimLimb`'s `steady`). */
 const STRAIGHT = 0.08;
 
@@ -110,6 +116,22 @@ const SLIDES = 4;
 
 /** The lying head's look below the deck until the animation-realism plan's phase 3: its axis the deck's normal and 0.3 of the nose. */
 const LYING_LOOK = Math.atan(0.3) / DEG;
+/** `?bodyMoves=clips`: the fingers of a hand hanging loose before the stand, pressed flat on the deck (clip 43: straight, apart; `HandPose`), and round the rail in a duck-dive. */
+const FINGERS_AT = { loose: { curl: 0.8, open: 0.15 }, flat: { curl: 0.1, open: 0.6 }, grip: { curl: 1.6, open: 0 } };
+/** The switch turned in a ride, the fingers go from the one way of bending to the other in this long, s (108 degrees apart, and the hand turns too); turned on, so do the hands to their own poses. */
+const HANDS_OVER = 0.6;
+/** Lying, a board slower than this, m/s, carries a surfer who waits (`LyingStill`): on a wave the eyes stay ahead. */
+const LIE_SLOW = 1.6;
+/** Getting up, the elbows go back along the body, up and out by these shares: beside the ribs and over the deck, whichever way the arm points as the chest comes up. */
+const ELBOWS = { up: 0.6, out: 0.5 };
+/** A foot that steps off the deck keeps the speed it trailed at for about this, s. */
+const FOOT_GLIDE = 0.05;
+/** How far it glides in `time` s, for each m/s it had, m. */
+const footGlide = (time: number) => FOOT_GLIDE * (1 - Math.exp(-time / FOOT_GLIDE));
+/** Getting up, the shins this far up behind, degrees, are up; under it the feet come down onto their trailing line. */
+const HEEL_DOWN = 30;
+/** Paddling (`?bodyMoves=clips`), the eyes this far below the level, degrees. */
+const PADDLE_LOOK = 6;
 
 /**
  * `value` brought smoothly under `cap`: unchanged up to `band` below it, then
@@ -664,6 +686,38 @@ export class HumanoidRig {
   }
   /** How far the lying key pose is drawn this solve, 0–1 (prone 1 less a duck; handing over in the push and the lie-down). */
   lyingShare = 0;
+  /** Lying, how the body moves with the stroke (`?bodyMoves=clips`; none for a surfer whose stroke isn't known), and how much of it is drawn. */
+  private readonly paddleMoves = new PaddleMoves();
+  private paddle?: PaddleBody;
+  private paddleShare = 0;
+  /** What the lying body does besides the stroke (`?bodyMoves=clips`, `LyingStill`), and how far it lies still this solve: 0 while the arms stroke. */
+  private readonly lyingStill = new LyingStill();
+  private readonly lyingNow: LyingInput = { clock: 0, strokes: false, height: 0, roll: 0, pitch: 0, sea: 180, slow: true, white: { time: Infinity, from: 0 } };
+  private lie?: LyingBody;
+  private still = 0;
+  /** How far the stick leaves the rear hand to the tube's rail (`?bodyMoves=clips`). */
+  private readonly grabs = new Follower(LYING.rate);
+  /** Lying still, how far ahead of its shoulder each hand lies, and how far it is there (a steer's sweep takes it off). */
+  private readonly restAhead = { left: new Follower(LYING.rate), right: new Follower(LYING.rate) };
+  private readonly restOn = { left: new Follower(LYING.rate), right: new Follower(LYING.rate) };
+  private readonly restShare = { left: 0, right: 0 } as Record<Side, number>;
+  /** Getting up (`?bodyMoves=clips`, `GET_UP`): the push's start on the state's clock, the way up this solve (none past the hands' leaving), and each hand's place before, on the board. */
+  private riseSince = Number.NaN;
+  private rising?: GettingUp;
+  private readonly risingNow = {} as GettingUp;
+  /** Getting up, the toes' way on the deck (the stance's). */
+  private readonly risingToes = new Vector3();
+  private readonly toesAt = new Vector3();
+  private readonly handLies = new Quaternion();
+  private readonly swingBy = new Quaternion();
+  /** Paddling, the side each elbow is drawn on, on the board: getting up it turns from there. */
+  private readonly laidElbow = { left: new Vector3(), right: new Vector3() } as Record<Side, Vector3>;
+  private readonly riseHands = { left: new Vector3(), right: new Vector3() } as Record<Side, Vector3>;
+  /** Where the wrists were last drawn planted, in the board's frame, and how much of it (`plantHands`). */
+  private readonly plantedAt = { left: new Vector3(), right: new Vector3() } as Record<Side, Vector3>;
+  private plantShare = 0;
+  /** How far the heels are up behind, lying (the last strokes before a wave), 0 to 1. */
+  private readonly heelsUp = new Follower(6);
   /** Fallen, the stages read from the drawn state (`FallStages`: the reflexes, surfacing, the reel, the climb), this solve. */
   private readonly fall = new FallStages();
   /** The fall's stages' weights this solve (read only: for tests and the dev views). */
@@ -721,6 +775,10 @@ export class HumanoidRig {
   /** The phase drawn last, when it began (none: long since, or unknown), and the last solve's clock. */
   private phaseName = '';
   private phaseSince = Number.NaN;
+  /** This solve is the first of its phase. */
+  private phaseFresh = false;
+  /** When the landing began, s. */
+  private landedSince = Number.NaN;
   private phaseClock = Number.NaN;
   /**
    * The pop-up's feet (`TAKE_OFF.touch`): each lying ankle's place on the board
@@ -729,11 +787,29 @@ export class HumanoidRig {
    */
   private readonly liftOff = { left: new Vector3(), right: new Vector3() } as Record<Side, Vector3>;
   private liftOffClock = Number.NaN;
+  /** How fast each lying ankle moves over the board, m/s: a foot steps off with it. */
+  private readonly lieClock = { left: Number.NaN, right: Number.NaN } as Record<Side, number>;
+  private readonly liftOffHips = new Vector3();
+  private readonly liftOffRate = { left: new Vector3(), right: new Vector3() } as Record<Side, Vector3>;
   private readonly swingFrom = { left: new Vector3(), right: new Vector3() } as Record<Side, Vector3>;
   private swingStart = Number.NaN;
   /** How far through its swing this solve (1: planted, or none), its time's share, and each lying foot's turn on the board, where it swings from. */
   private swingShare = 1;
-  private swingTime = 1;
+  /** Each foot's own (`GET_UP.feet`: the rear one lands first; before, both together). */
+  private readonly footSwing = { left: { share: 1, time: 1, lift: 0 }, right: { share: 1, time: 1, lift: 0 } } as Record<Side, { share: number; time: number; lift: number }>;
+  /** Getting up as in the clips (`GET_UP`): the feet step under; each ankle's place on the board as it began. */
+  private stepping = false;
+  /** Just off the deck (`GET_UP.off`): how far the trunk, the head and the hands have gone over from the way up to the stand's own, and how far the hips and the legs, 0 to 1; 1 otherwise. */
+  private goesOver = 1;
+  private settles = 1;
+  /** The body on the way up, on the board, as it was last solved (`keepWay`): its lines and facings, the hips' place, the neck's, the head's and the hands' turns. */
+  private readonly way = {
+    up: new Vector3(), chest: new Vector3(), facing: new Vector3(), hipsForward: new Vector3(), kneeFacing: new Vector3(), hips: new Vector3(),
+    neck: new Quaternion(), head: new Quaternion(), left: new Quaternion(), right: new Quaternion(),
+  };
+  private readonly stepFrom = new Vector3();
+  private readonly swungFrom = { left: new Vector3(), right: new Vector3() } as Record<Side, Vector3>;
+  private readonly stepAt = new Vector3();
   private readonly liftOffFoot = { left: new Quaternion(), right: new Quaternion() } as Record<Side, Quaternion>;
   private readonly liftOffToe = { left: new Quaternion(), right: new Quaternion() } as Record<Side, Quaternion>;
   /** Pushing, each hand's target about its shoulder, on the board's turn, at the last push solve (where the landing's arms come from). */
@@ -771,6 +847,7 @@ export class HumanoidRig {
   private readonly kneeSquare = new Vector3();
   private readonly kneeDrive = new Vector3();
   private readonly kneeNose = new Vector3();
+  private readonly kneeOff = new Vector3();
   private readonly relaxedAt = new Vector3();
   private readonly spreadAt = new Vector3();
   private readonly handNose = new Vector3();
@@ -796,6 +873,8 @@ export class HumanoidRig {
   private readonly steepFollower = new Follower(CLIPS.steep);
   private readonly slopeFollower = new Follower(CLIPS.slope.rate);
   private readonly heldNow: HeldInput = { stick: 0, crouch: 0, compress: 0 };
+  /** The same in the picture before. */
+  private readonly heldWas: HeldInput = { stick: 0, crouch: 0, compress: 0 };
   /** How far the drawn trunk is from upright, degrees. */
   private clipsOver = 0;
   private readonly clipsArmNow: ArmPose = { ...POSES.normal.rear };
@@ -816,6 +895,12 @@ export class HumanoidRig {
   private readonly clearFrom = new Vector3();
   private readonly clearLine = new Vector3();
   private readonly clearChest = new Vector3();
+  /** The switch as last solved, and when it was turned in a ride (its row in the settings), s. */
+  private switchWas: typeof RIG_SWITCHES.bodyMoves | null = null;
+  private turnedAt = -Infinity;
+  /** How much of each hand's fingers is bent toward the palm (`FINGERS_AT`), over the fingers of before, now and as the switch was turned, 0 to 1. */
+  private readonly palmward: Record<Side, number> = { left: 0, right: 0 };
+  private readonly palmwardWas: Record<Side, number> = { left: 0, right: 0 };
   /** How many pictures of this landing have been drawn so. */
   private drawnCount = 0;
   private readonly drawnSpeed = channelsOf(POSES.normal).map(() => 0);
@@ -990,9 +1075,23 @@ export class HumanoidRig {
     else this.water.reset();
     // Ducking, the trunk's points come in from where the lying body was drawn.
     if (diving && dive < 1) this.trunkIntoDive(state, dive);
+    this.rising = this.wayUp(state);
+    this.goesOver = upright && !this.rising ? this.handsOff(state) : 1;
+    this.settles = upright && !this.rising ? this.handsOff(state, GET_UP.off.body) : 1;
     this.lyingShare = lying ? (diving ? 1 - dive : this.lyingPoseShare(state, phaseTime)) * smooth(climbOn) : 0;
     const sit = state.phase === 'prone' || state.phase === 'push' ? this.water.weights.sit : 0;
+    this.paddle = this.lie = undefined;
+    if (RIG_SWITCHES.bodyMoves === 'clips' && (state.phase === 'prone' || state.phase === 'push') && !diving && Number.isFinite(state.stroke.left)) {
+      this.lie = this.lieOn(state);
+      this.paddle = this.paddleMoves.update(state.stroke, state.clock, 1 - this.lie.brace);
+      this.paddleShare = this.lyingShare * (1 - sit);
+      this.still = 1 - this.paddle.share;
+    } else {
+      this.paddleMoves.reset();
+      this.lyingStill.reset();
+    }
     if (lying) this.placeLying(state, phaseTime);
+    if (this.rising) this.placeRising(state, this.rising);
     if (upright) this.swingFeet(state);
 
     // 1. The body's frame: up along the spine, forward where the chest faces.
@@ -1002,26 +1101,27 @@ export class HumanoidRig {
     // Pushing, the chest pushed up by the arms (`TAKE_OFF.press`), handing over to the physics' trunk past the straight arms.
     let pressed = Number.NaN;
     let handover = 0;
-    if (state.phase === 'push') {
+    const rising = this.rising;
+    if (rising) {
+      // The chest as high as the arms push it from the planted hands, all the way until they leave (`GET_UP`).
+      this.pressUp.copy(up);
+      pressed = this.followPress(state, this.chestOverHands(state, rising, p[POINT.pelvis])) / DEG;
+      this.overDeck(rising.arch * pressed + rising.round, up);
+    } else if (state.phase === 'push') {
       const s = Math.min(1, phaseTime / PUSH_TIME);
       const { press } = TAKE_OFF;
       this.pressUp.copy(up);
       // No faster than a brisk trunk bend (`TAKE_OFF.press.rate`), from the last solve's: rising with the elbows and
       // falling back as the hips come over the hands it swung 30° in 0.07 s. A fresh push takes it as it is.
-      const solved = this.pressChest(state, s);
-      const dt = state.clock - this.pressClock;
-      const most = press.rate * dt;
-      const angle = this.phaseSince === state.clock || !(dt > 0 && dt < 0.25) ? solved : this.pressAngle + Math.max(-most, Math.min(most, solved - this.pressAngle));
-      if (dt !== 0) {
-        this.pressAngle = angle;
-        this.pressClock = state.clock;
-      }
-      pressed = this.pressAngle / DEG;
+      pressed = this.followPress(state, this.pressChest(state, s), this.phaseFresh) / DEG;
       handover = smooth((s - press.handover) / (1 - press.handover));
       turnToward(this.overDeck(press.arch * pressed, this.direction), this.pressUp, handover, up);
     }
     // Lying, the lower back along the deck (the lying key pose's); sitting, upright over the hips.
-    if (this.lyingShare > 0) turnToward(up, this.overDeck(this.lying.back, this.direction), this.lyingShare, up);
+    if (this.lyingShare > 0) {
+      const lifted = this.paddle ? this.paddleShare * (this.paddle.prop + 0.5 * (this.paddle.lift + this.chestStill())) : 0;
+      turnToward(up, this.overDeck(this.lyingLine('back') + lifted, this.direction), this.lyingShare, up);
+    }
     if (sit > 0) turnToward(up, this.sitUp(SIT.lean, this.direction), sit, up);
     if (upright) {
       // Hips open along the feet: the chest faces left × up (regular faces the −x rail). Swinging the feet onto the deck
@@ -1029,7 +1129,14 @@ export class HumanoidRig {
       // own line turns 90° in a tenth of a second as the front foot passes the rear one.
       this.scratch.subVectors(p[POINT.leftFoot], p[POINT.rightFoot]);
       forward.crossVectors(this.scratch, up);
-      if (this.swingShare < 1) {
+      if (rising || this.settles < 1) {
+        // The trunk passes level over the hands, where the feet's line lies along it: the toes' way on the deck, whatever the trunk does.
+        const feet = this.swingShare < 1 ? this.stancePoint : { left: p[POINT.leftFoot], right: p[POINT.rightFoot] };
+        this.perpendicular(this.risingToes.subVectors(feet.left, feet.right).cross(boardUp), boardUp);
+      }
+      if (rising) {
+        turnToward(this.perpendicular(this.scratch.copy(boardUp).negate(), up), this.perpendicular(forward.copy(this.risingToes), up), this.swingShare, forward);
+      } else if (this.swingShare < 1) {
         const stance = this.perpendicular(this.scratch.subVectors(this.stancePoint.left, this.stancePoint.right).cross(up), up);
         turnToward(this.perpendicular(forward.copy(boardUp).negate(), up), stance, this.swingShare, forward);
       }
@@ -1071,6 +1178,8 @@ export class HumanoidRig {
       stagePose(this.stages.update(state, this.blend), this.pose);
       // A board standing on its tail has the body low and behind the feet as the tube's crouch does: no hand on the rail there.
       if (this.clips) this.pose.grab.share *= 1 - this.bodyMoves.offTop;
+      // Nor in a turn: low with the stick out right after the stand the stages read a tube, and the hand went for the rail and back in 0.25 s.
+      if (this.clips) this.pose.grab.share *= this.grabs.follow(1 - smooth(2 * Math.abs(state.held.stick)), state.clock);
     } else {
       this.stages.reset();
       this.clips = undefined;
@@ -1119,6 +1228,12 @@ export class HumanoidRig {
     const landing = state.phase !== 'standing';
     this.turnTowardNose(hipsForward.copy(forward), hips, landing);
     this.turnTowardNose(this.facing.copy(forward), chest, landing);
+    if (rising && upright) {
+      // The hands on both rails, the chest still faces the deck; the hips have begun to turn with the swinging legs.
+      this.perpendicular(this.facing.copy(boardUp).negate(), up);
+      this.turnTowardNose(this.kneeFacing.copy(this.risingToes), hips, true, boardUp);
+      turnToward(this.scratch.copy(this.facing), this.perpendicular(this.hint.copy(this.risingToes), up), 0.5 * this.swingShare, hipsForward);
+    }
     if (state.phase !== 'standing') this.chestAim.copy(this.facing);
     // Swimming, the body rolls about its spine toward each pulling arm (step 8); the head keeps the unrolled facing,
     // turning with the roll only to breathe.
@@ -1130,6 +1245,12 @@ export class HumanoidRig {
       this.facing.applyAxisAngle(up, roll);
       hipsForward.applyAxisAngle(up, roll * RIG_DETAIL.crawlRoll.hips);
     }
+    // Paddling, the shoulders roll with the arms, the hips after them: the pulling side down.
+    if (this.paddle) {
+      // Lying still, the board rolls under them; stroking, the board's roll is the stroke's own.
+      this.facing.applyAxisAngle(up, -this.paddleShare * (this.paddle.roll + this.still * (this.lie?.roll ?? 0)) * DEG);
+      hipsForward.applyAxisAngle(up, -this.paddleShare * (this.paddle.hips + this.still * (this.lie?.hips ?? 0)) * DEG);
+    }
     // Sitting, the chest turns a share of the head's scan.
     const scan = sit > 0 ? sitScan(this.water.sitTime(state.clock)) * DEG : 0;
     if (sit > 0) this.facing.applyAxisAngle(up, sit * SIT.scan.chest * scan);
@@ -1137,27 +1258,36 @@ export class HumanoidRig {
     // 2. The hips at the pelvis point (standing, raised to the model's extended legs), brought down if the legs cannot reach the feet.
     // Raised and lowered along the trunk's line less its pitch along the board, so the hips keep the physics' place
     // along the stance (the weight): along a trunk pitched toward the nose the lift had carried them 0.06 forward.
-    const lift = this.liftUp.copy(up).addScaledVector(boardForward, -up.dot(boardForward));
+    // The hands just off the deck: how far everything has gone over from there to the stand's own.
+    const off = this.goesOver;
+    const lift = rising ? this.liftUp.copy(boardUp) : this.liftUp.copy(up).addScaledVector(boardForward, -up.dot(boardForward));
     if (lift.lengthSq() < 1e-8) lift.copy(up);
     lift.normalize();
     const hipsAt = this.hipsAt.copy(p[POINT.pelvis]);
     // Sitting, the hips on the deck over the prone body's mass.
     if (sit > 0) hipsAt.lerp(this.sitHips(state, this.sitAt), sit);
-    if (upright) hipsAt.addScaledVector(lift, state.uprightBlend * this.standingLift(state) - (state.phase === 'standing' ? state.standingBlend * this.pose.sink : 0));
-    if (upright) this.weighBack(state, hipsAt);
-    this.kneeFacing.copy(this.facing);
+    // Getting up, on their own way over the hands (`placeRising`).
+    if (upright && !rising) {
+      hipsAt.addScaledVector(lift, state.uprightBlend * this.standingLift(state) - (state.phase === 'standing' ? state.standingBlend * this.pose.sink : 0));
+      this.weighBack(state, hipsAt);
+    }
+    if (!(rising && upright)) this.kneeFacing.copy(this.facing);
     if (this.clips) {
       this.rideAcross = this.swingOf(up, WORLD_UP, this.rideSwing).toes;
       this.faced(this.clips.hips + this.deepShare(this.clips.rear) * DEEP.hips, up, this.kneeFacing);
     }
     if (this.clips) this.clipsTrunk(this.clips, p[POINT.pelvis].distanceTo(this.scratch.copy(p[POINT.leftFoot]).add(p[POINT.rightFoot]).multiplyScalar(0.5)), hipsAt);
+    if (rising) this.keepWay(state, this.overDeck(pressed, this.direction), hipsAt);
+    else if (this.settles < 1) this.handOver(state, hipsAt);
     this.placeHips(hipsAt);
     if (upright) {
       let drop = 0;
       for (const side of SIDES) {
         this.ankleTarget(state, side, target);
         const hip = this.bones.get(BONES.upLeg[side])!.getWorldPosition(this.scratch);
-        drop = Math.max(drop, this.dropToReach(hip, target, RIG_DETAIL.legReach * this.legLength, lift));
+        // Getting up as in the clips, a foot in the air comes along behind the hips (`trailFoot`); only one that lands holds them.
+        const holds = this.stepping ? smooth((this.footSwing[side].share - 0.7) / 0.3) : 1;
+        if (holds > 0) drop = Math.max(drop, holds * this.dropToReach(hip, target, RIG_DETAIL.legReach * this.legLength, lift));
       }
       if (drop > 0) this.placeHips(hipsAt.addScaledVector(lift, -drop));
     }
@@ -1166,7 +1296,7 @@ export class HumanoidRig {
     // The upright body's own shape (the hinge, the relaxed arms) eases in from the landing (the animation-realism plan's
     // phase 3: the trunk hinges in the landing too), and is whole standing after it.
     const body = this.bodyBlend(state);
-    if (upright && body > 0 && !this.clips) this.hinge(state, hinged, body);
+    if (upright && body > 0 && !this.clips && !rising) this.hinge(state, hinged, body);
     else {
       this.hingeClock = state.clock;
       this.hingeFollower.seed(0, state.clock);
@@ -1180,13 +1310,19 @@ export class HumanoidRig {
     // Fallen, the chest turned with the trunk toward upright (treading water), and curled forward tumbling.
     if (fw) this.fallenChest(fw, chestUp, left);
     // Lying, the chest lifted only as far as the lying key pose's (paddling's low chest, the catch's cobra); sitting, upright.
-    if (this.lyingShare > 0) turnToward(chestUp, this.overDeck(this.lying.chest, this.direction), this.lyingShare, chestUp);
+    if (this.lyingShare > 0) turnToward(chestUp, this.overDeck(this.lyingLine('chest'), this.direction), this.lyingShare, chestUp);
     if (sit > 0) turnToward(chestUp, this.sitUp(SIT.lean + SIT.chest, this.direction), sit, chestUp);
+    // Paddling, the chest lifts with the pull, and bends to the side so that the reaching arm's shoulder goes ahead.
+    if (this.paddle) {
+      chestUp.applyAxisAngle(left, -this.paddleShare * (this.paddle.prop + this.paddle.lift + this.chestStill()) * DEG);
+      chestUp.applyAxisAngle(this.facing, this.paddleShare * this.paddle.reach * DEG);
+    }
     if (this.hingeAngle) chestUp.applyAxisAngle(left, this.hingeAngle);
     // The lead shoulder dropped: the spine bent toward the lead (the nose's) side, about where the chest faces, as far
     // as shows the key pose's drop against the level.
     if (this.clips) chestUp.copy(this.clipsChest);
-    else if (state.phase === 'standing') this.shoulderBend(state, chestUp);
+    if (off < 1) turnToward(this.offWay(state, 'chest', this.direction), this.scratch.copy(chestUp), off, chestUp);
+    else if (!this.clips && state.phase === 'standing') this.shoulderBend(state, chestUp);
     this.chestLine.copy(state.phase === 'standing' ? chestUp : this.up);
     if (state.phase !== 'standing' || this.clips) {
       this.dropFollower.seed(0, state.clock);
@@ -1205,13 +1341,15 @@ export class HumanoidRig {
       this.leanFollower.seed(0, state.clock);
     }
     // The chest breathes: the upper spine turned back (inhaling) and forward about the body's left, half at each bone.
-    const breath = RIG_DETAIL.breath.share * this.breathing.update(state, this.trunkLength / 2);
+    // Paddling, the chest goes with the stroke, and the breath shows less.
+    const breath = RIG_DETAIL.breath.share * this.breathing.update(state, this.trunkLength / 2) * (this.paddle ? 1 - 0.7 * this.paddleShare * this.paddle.share : 1);
     if (breath) {
       this.turnBone(BONES.spine[1], left, -breath / 2);
       this.turnBone(BONES.spine[2], left, -breath / 2);
     }
     // Folded forward, the neck brings the head back up: half way between the chest and the head, which looks ahead.
     if (this.clips) this.orient(BONES.neck, turnToward(chestUp, WORLD_UP, 0.5, this.direction), this.kneeFacing);
+    else if (rising) this.orient(BONES.neck, turnToward(chestUp, boardUp, 0.35 * rising.hands, this.direction), this.facing);
     else this.orient(BONES.neck, chestUp, this.facing);
     if (lying) {
       // Looking ahead along the deck, its look below the deck's plane the lying key pose's (neutral, the eyes forward;
@@ -1227,12 +1365,19 @@ export class HumanoidRig {
         this.direction.normalize().lerp(this.middle.copy(WORLD_UP).multiplyScalar(Math.cos(tip)).addScaledVector(level, Math.sin(tip)), sit);
         this.hint.lerp(level.multiplyScalar(Math.cos(tip)).addScaledVector(WORLD_UP, -Math.sin(tip)), sit);
       }
+      if (this.paddle) this.lyingHead(state, sit);
+      if (rising) this.risingHead(chestUp, 1 - this.lyingShare);
+      this.orient(BONES.head, this.direction, this.hint);
+    }
+    else if (rising) {
+      this.risingHead(chestUp, 1);
       this.orient(BONES.head, this.direction, this.hint);
     }
     else if (state.phase === 'standing') this.lookWhereGoing(state);
     else if (upright) this.orient(BONES.head, WORLD_UP, this.hint.copy(boardForward).lerp(this.facing, 0.25));
     else if (fw) this.fallenHead(state, fw, chestUp, up);
     else this.orient(BONES.head, chestUp, this.direction.copy(this.swimFacing).applyAxisAngle(up, this.headRoll));
+    for (const [name, key] of [[BONES.neck, 'neck'], [BONES.head, 'head']] as const) this.keepTurn(state, name, this.way[key]);
     if (fw) this.bones.get(BONES.head)!.getWorldPosition(this.headCentre).addScaledVector(chestUp, HEAD_CENTRE);
 
     // 4. Legs and feet (before the arms: the relaxed hands frame the knees).
@@ -1241,6 +1386,7 @@ export class HumanoidRig {
       const foot = p[side === 'left' ? POINT.leftFoot : POINT.rightFoot];
       if (upright) {
         this.ankleTarget(state, side, target);
+        if (this.stepping && this.footSwing[side].share < 1) this.trailFoot(hip, target);
         this.kneePole(state, side, pole);
       } else {
         if (fallen) target.subVectors(foot, hip).setLength(RIG_DETAIL.fallenReach * this.legLength).add(hip);
@@ -1272,9 +1418,15 @@ export class HumanoidRig {
         // Sitting, straddling: the thighs over the rails, the shins hanging in the water (`SIT`); out to the side first,
         // so the swinging foot clears the tail.
         if (sit > 0) this.sitLeg(state, side, hip, sit, target, pole);
+        if (lying && !diving) this.layLeg(state, side, hip, sit, target);
         if (lying) {
+          const was = this.stepAt.copy(this.liftOff[side]);
           this.toBoard(state, target, this.liftOff[side]);
-          this.liftOffClock = state.clock;
+          const dt = state.clock - this.lieClock[side];
+          if (!(dt >= 0 && dt < LONGEST_PICTURE)) this.liftOffRate[side].set(0, 0, 0);
+          else if (dt > 0) this.liftOffRate[side].lerp(this.scratch.subVectors(this.liftOff[side], was).divideScalar(dt), 1 - Math.exp(-dt / FOOT_GLIDE));
+          this.liftOffClock = this.lieClock[side] = state.clock;
+          this.toBoard(state, p[POINT.pelvis], this.liftOffHips);
         }
       }
       // Lying, where the foot was drawn: a dive comes in from it.
@@ -1305,9 +1457,9 @@ export class HumanoidRig {
         // The sole on the deck: from the ankle to the ball (its rest pitch standing flat), the toes along the deck.
         this.orient(BONES.foot[side], this.direction.subVectors(ball, this.joints.ankle[side]), boardUp);
         // Swinging onto the deck (the pop-up's reach), the foot and toes turn from how they lay to how they land as it swings.
-        if (this.swingShare < 1) this.turnFootFrom(state, BONES.foot[side], this.liftOffFoot[side]);
+        if (this.swingShare < 1) this.turnFootFrom(state, BONES.foot[side], this.liftOffFoot[side], this.footTurn01(side));
         this.orient(BONES.toe[side], this.footDirection, boardUp);
-        if (this.swingShare < 1) this.turnFootFrom(state, BONES.toe[side], this.liftOffToe[side]);
+        if (this.swingShare < 1) this.turnFootFrom(state, BONES.toe[side], this.liftOffToe[side], this.footTurn01(side));
       } else {
         // Toes pointed along the shin; lying, the top of the foot faces the deck.
         this.direction.subVectors(this.joints.ankle[side], this.joints.knee[side]);
@@ -1330,23 +1482,26 @@ export class HumanoidRig {
       // Pushing, the elbows back along the body (from the stroke's high elbow as the hands are placed).
       if (state.phase === 'push') {
         this.strokeSide(side, RIG_DETAIL.strokeElbow, this.handScratch);
-        pole.copy(boardForward).negate().addScaledVector(boardUp, 0.3).normalize().lerp(this.handScratch.normalize(), 1 - smooth(phaseTime / TAKE_OFF.hand.place));
+        this.pushElbow(side, rising !== undefined, pole).lerp(this.handScratch.normalize(), 1 - smooth(phaseTime / TAKE_OFF.hand.place));
+        if (rising && this.laidElbow[side].lengthSq() > 0) turnToward(this.handScratch.copy(this.laidElbow[side]).applyQuaternion(state.boardQuaternion), pole.normalize(), rising.turned, pole);
       }
       else if (upright) {
         pole.copy(WORLD_UP).multiplyScalar(-RIG_DETAIL.elbowDrop).addScaledVector(this.facing, -RIG_DETAIL.elbowBack);
         // Swinging the feet onto the deck, the elbows still back along the body, as the push had them, handing over as the
         // feet plant: the arm comes off the deck straight, and a straight arm spun with the turning facing.
-        if (this.swingShare < 1) {
-          const back = this.handScratch.copy(boardForward).negate().addScaledVector(boardUp, 0.3).normalize();
-          turnToward(back, pole.normalize(), this.swingShare, pole);
+        // Getting up as in the clips, until the hands leave.
+        if (this.swingShare < 1 || rising) {
+          turnToward(this.pushElbow(side, rising !== undefined, this.handScratch), pole.normalize(), rising ? 0 : this.swingShare, pole);
         }
       }
       else pole.copy(this.facing).negate();
       // The clavicle at rest against the chest (it follows its arm below, standing): the shoulder read from this solve.
       this.restLocal(BONES.shoulder[side]);
       const shoulder = this.bones.get(BONES.arm[side])!.getWorldPosition(this.joints.shoulder[side]);
+      if (this.paddle) this.shrug(side, this.paddleShare * this.paddle.shrug[side], shoulder);
       const hand = state.phase === 'standing' ? this.drawnHand[side] : p[side === 'left' ? POINT.leftHand : POINT.rightHand];
       if (state.phase === 'prone') this.strokeSide(side, RIG_DETAIL.strokeElbow, pole);
+      const paddles = this.paddle && state.phase === 'prone' ? this.paddle : undefined;
       // Ducking, the elbows out to the sides, back off the chest and toward the hips, in the body's own frame (`DIVE_DRAWN.elbow`):
       // square enough to wherever the arm reaches its rail from, ahead, below or outboard of it (a pole along the board
       // turned the elbow over as the arm swung from reaching forward to back; one out to the side, as the body hung off
@@ -1371,6 +1526,8 @@ export class HumanoidRig {
         // The planted hand comes off the deck smoothly as the straight arm runs out of reach (the reach begins).
         this.softReach(shoulder, hand, target, 1, TAKE_OFF.hand.lift);
       } else target.copy(hand);
+      if (paddles) this.paddleArm(paddles.arms[side], side, shoulder, target, pole);
+      if (paddles) this.restArm(state, side, shoulder, target, pole);
       // Back on after a dive (the climb from the water), the hand slides back along the rail from the dive's grip.
       if (state.phase === 'prone' && !diving && climbOn < 1 && this.climbFromDive) {
         const back = minimumJerk(climbOn / DIVE_DRAWN.handsBack);
@@ -1398,6 +1555,8 @@ export class HumanoidRig {
         own.open += deep * DEEP[which].hand.open;
         this.clipsArm(arm, deep, DEEP[which].elbow, which === 'front' ? state.pumpSwing : -state.pumpSwing, side, shoulder, target, pole);
       }
+      // Getting up, the hand is planted.
+      else if (rising) this.softReach(shoulder, hand, target, 1, TAKE_OFF.hand.lift);
       else if (fromPush) this.landingArm(state, side, shoulder, target, phaseTime);
       else if (upright) this.freeArm(state, side, shoulder, target, 1 - this.reaching[side]);
       if (state.phase === 'standing' && !this.clips && !this.isRearFoot(state, side)) this.leadArm(state, shoulder, target, 1 - this.reaching[side]);
@@ -1407,7 +1566,10 @@ export class HumanoidRig {
         const free = RIG_DETAIL.swing.share * state.standingBlend * (1 - this.reaching[side]);
         this.swing.follow(side, shoulder, target, free, state.clock, (RIG_DETAIL.swing.most * Math.PI) / 180);
       } else this.swing.still(side, shoulder, state.clock);
-      if (this.clips) this.clearOfBody(state, shoulder, target, 1 - this.reaching[side]);
+      const off = this.handsOff(state);
+      if (this.clips) this.clearOfBody(state, shoulder, target, off * (1 - this.reaching[side]));
+      // The hands just off the deck: the elbows from behind, where the push had them, to the arm's own.
+      if (this.clips && off < 1) turnToward(this.pushElbow(side, true, this.scratch), pole.normalize(), off, pole);
       // Fallen, the arm comes straight smoothly (the reflexes' and the holds' aims reach all of it, and past): solved
       // all the way, the upper arm swung onto the line in the last frames, faster the nearer it came, and stopped dead.
       // Eased from the ragdoll's own reach (`fallenReach`) to the arm's (`armReach`).
@@ -1420,9 +1582,11 @@ export class HumanoidRig {
         this.keepElbow(state, side, shoulder, target, pole, this.diveElbowClock);
         this.elbowWas[side].copy(pole);
       }
+      if (state.phase === 'prone') this.laidElbow[side].copy(paddles && !diving ? pole : this.scratch.set(0, 0, 0)).normalize().applyQuaternion(this.boardInverse.copy(state.boardQuaternion).invert());
       if (this.clips) this.clearForearm(side, shoulder, target, pole, state.clock);
       solveTwoBone(shoulder, this.upperArm, this.lowerArm, target, pole, this.joints.elbow[side], this.joints.wrist[side]);
-      this.aimLimb(BONES.arm[side], BONES.foreArm[side], shoulder, this.joints.elbow[side], this.joints.wrist[side], pole, fallen);
+      // Straight on the planted hand the arm has no bend to turn by: from the elbow's side, as fallen.
+      this.aimLimb(BONES.arm[side], BONES.foreArm[side], shoulder, this.joints.elbow[side], this.joints.wrist[side], pole, fallen || this.gettingUp !== undefined);
       // The hand's back toward the deck's normal, turning to the chest's facing as the forearm comes along the normal
       // (a hint along the forearm spun the hand).
       const forearm = this.direction.subVectors(this.joints.wrist[side], this.joints.elbow[side]).normalize();
@@ -1445,14 +1609,33 @@ export class HumanoidRig {
         forearm.lerp(boardForward, flat).normalize();
         this.strokeSide(side, RIG_DETAIL.strokeHand, handHint).normalize().lerp(boardUp, flat);
       }
+      if (rising) this.plantedHand(rising, forearm, handHint);
+      if (paddles && this.restShare[side] > 0) {
+        turnToward(forearm, boardForward, this.restShare[side], forearm);
+        handHint.normalize().lerp(boardUp, this.restShare[side]);
+      }
       // Sitting, the hand's back up on the thigh.
       if (sit > 0) handHint.lerp(WORLD_UP, sit);
       this.orient(BONES.hand[side], forearm, handHint);
+      this.keepTurn(state, BONES.hand[side], this.way[side]);
       // Ducking, the hands grip the rails as hard as a stroke's pull.
       const curl = state.phase === 'prone'
         ? RIG_DETAIL.fingerCurlRelaxed + (RIG_DETAIL.fingerCurlStroke - RIG_DETAIL.fingerCurlRelaxed) * Math.max(state.stroking, diving ? dive : 0)
         : RIG_DETAIL.fingerCurlRelaxed;
-      this.curlFingers(side, curl);
+      // `?bodyMoves=clips`: the fingers bend toward the palm (`curlFingers` bends the surfers' own skeletons away from it), flat on the deck and the rail.
+      const known = RIG_SWITCHES.bodyMoves === 'clips' && ((diving && Number.isFinite(state.stroke.left)) || (state.phase === 'landing' && Number.isFinite(state.held.stick)));
+      const own = rising || this.lie || this.clips || known ? 1 : 0;
+      // At once, but where the switch is turned in a ride (`HANDS_OVER`).
+      const turned = smooth((state.clock - this.turnedAt) / HANDS_OVER);
+      const palmward = this.palmward[side] = turned < 1 ? this.palmwardWas[side] + (own - this.palmwardWas[side]) * turned : own;
+      if (palmward < 1) this.curlFingers(side, curl);
+      if (palmward > 0) {
+        const { loose, flat, grip } = FINGERS_AT;
+        const on = Math.max(rising ? rising.hands : 0, paddles ? this.restShare[side] : 0);
+        const held = state.phase === 'prone' && diving ? dive : 0;
+        const of = (key: 'curl' | 'open') => { const free = loose[key] + (flat[key] - loose[key]) * on; return free + (grip[key] - free) * held; };
+        this.hands[side].fingers(of('curl'), of('open'), palmward);
+      }
     }
     this.keepUpperBody(state, chestUp);
     // Sitting, the feet hang in the water: what draws from the state after the rig (the leash) follows them.
@@ -1773,7 +1956,20 @@ export class HumanoidRig {
   private trackPhase(state: RiderVisualState): number {
     const dt = state.clock - this.phaseClock;
     if (!(dt >= 0 && dt < 0.25)) this.phaseSince = Number.NaN;
-    else if (state.phase !== this.phaseName) this.phaseSince = state.clock;
+    else if (state.phase !== this.phaseName) {
+      // When the ride says it began (`phaseBegan`), since the last picture; else now, as a slow picture first shows it.
+      this.phaseSince = state.phaseBegan > this.phaseClock - 0.02 && state.phaseBegan <= state.clock ? state.phaseBegan : state.clock;
+    }
+    if (!(dt >= 0 && dt < 0.25)) this.turnedAt = -Infinity;
+    else if (this.switchWas !== RIG_SWITCHES.bodyMoves) {
+      this.turnedAt = state.clock;
+      Object.assign(this.palmwardWas, this.palmward);
+      // Halfway up, the rest of the way is as without the switch: the hands from there over to where that has them (`plantHands`).
+      if (Number.isFinite(this.riseSince)) for (const side of SIDES) this.pressHands[side].x = this.handPlace(side, this.pressHands[side].z + BOARD_CENTRE.z, TAKE_OFF.hand) - BOARD_CENTRE.x;
+      this.riseSince = Number.NaN;
+    }
+    this.switchWas = RIG_SWITCHES.bodyMoves;
+    this.phaseFresh = state.phase !== this.phaseName && Number.isFinite(this.phaseSince);
     this.phaseName = state.phase;
     this.phaseClock = state.clock;
     return Number.isFinite(this.phaseSince) ? state.clock - this.phaseSince : Number.POSITIVE_INFINITY;
@@ -1801,7 +1997,7 @@ export class HumanoidRig {
     // Handed over by 0.15 of the press, before its hands slide forward to straight arms on the rails at 0.3: still handing
     // over then, the switch's blend swung the arms across the body.
     if (state.phase === 'prone') return 1 - smooth(state.duck / 0.15);
-    if (state.phase === 'push') return 1 - smooth(phaseTime / (PUSH_TIME * fade));
+    if (state.phase === 'push') return 1 - smooth(phaseTime / (this.rising ? GET_UP.chest.fade : PUSH_TIME * fade));
     if (state.phase === 'recover') return smooth((phaseTime / RECOVER_TIME - (1 - fade)) / fade);
     return 0;
   }
@@ -1833,7 +2029,7 @@ export class HumanoidRig {
         this.fromBoard(state, local, p[index]);
       }
     }
-    if (state.phase !== 'push') return;
+    if (state.phase !== 'push' || this.rising) return;
     const s = Math.min(1, phaseTime / PUSH_TIME);
     const { press, hand } = TAKE_OFF;
     // Where the push began (its first solve, or this one): the hips as they lay, and the hands' places beside the lower
@@ -1843,8 +2039,7 @@ export class HumanoidRig {
       this.toBoard(state, p[POINT.pelvis], this.pressHips);
       const z = this.pressHips.z + BOARD_CENTRE.z + hand.ribs * (this.spineBase + this.trunkLength);
       for (const side of SIDES) {
-        const out = side === 'left' ? 1 : -1;
-        this.pressHands[side].set(out * Math.min(hand.apart / 2, railHalfWidth(z) - hand.inboard), deckAt(z) + hand.above, z).sub(BOARD_CENTRE);
+        this.pressHands[side].set(this.handPlace(side, z, hand), deckAt(z) + hand.above, z).sub(BOARD_CENTRE);
       }
     }
     // The hips held where they lay through the press, the physics' pelvis shown as the press comes on.
@@ -1870,19 +2065,6 @@ export class HumanoidRig {
   private pressChest(state: RiderVisualState, s: number): number {
     const { press } = TAKE_OFF;
     const reach = this.elbowReach(press.elbow + (180 - press.elbow) * smooth((s - press.begin) / (press.straight - press.begin)));
-    const p = state.points;
-    const distanceAt = (degrees: number) => {
-      this.overDeck(press.arch * degrees, this.up);
-      this.forward.copy(this.boardUp).negate();
-      this.perpendicular(this.forward, this.up);
-      this.hipsForward.copy(this.forward);
-      this.facing.copy(this.forward);
-      this.placeHips(this.pressAt.copy(p[POINT.pelvis]));
-      this.orientSpine(this.overDeck(degrees, this.pressLine));
-      let sum = 0;
-      for (const side of SIDES) sum += this.bones.get(BONES.arm[side])!.getWorldPosition(this.pressAt).distanceTo(p[side === 'left' ? POINT.leftHand : POINT.rightHand]);
-      return sum / 2;
-    };
     // The chest high, within `lift`° of the physics' own trunk (the push's end is its), brought under it smoothly
     // (`softCap` over `liftEase`°): a hard cap kinked the chest's rate as it took hold and let go, and the nearly
     // straight arms read the kink as a jump at the elbows. Never lower than the physics' own trunk (eased the same
@@ -1891,23 +2073,308 @@ export class HumanoidRig {
     const own = Math.asin(Math.max(-1, Math.min(1, this.pressUp.dot(this.boardUp)))) / DEG;
     const most = Math.max(0, own + press.lift);
     const top = 85;
-    let solved: number;
-    if (distanceAt(top) <= reach) solved = top;
-    else if (distanceAt(0) >= reach) solved = 0;
-    else {
-      let low = 0;
-      let high = top;
-      // To 0.08°, far under what shows (each step poses the hips and the spine).
-      for (let i = 0; i < 10; i += 1) {
-        const middle = (low + high) / 2;
-        if (distanceAt(middle) < reach) low = middle;
-        else high = middle;
-      }
-      solved = (low + high) / 2;
-    }
+    const solved = this.chestAt(state, state.points[POINT.pelvis], press.arch, reach, 0, top);
     const capped = softCap(solved, Math.min(top, most), press.liftEase);
     const floored = -softCap(-capped, -Math.max(0, own), press.liftEase);
     return Math.max(0, floored) * DEG;
+  }
+
+  /**
+   * The chest's line over the deck, degrees between `least` and `top`, that has the shoulders `reach` m from the planted hands: found on the
+   * skeleton (its hips at `hips`, the lower back lifting `arch` of the chest, and `round` degrees more) by halving. Leaves the hips and spine posed for it.
+   */
+  private chestAt(state: RiderVisualState, hips: Vector3, arch: number, reach: number, least: number, top: number, round = 0): number {
+    const p = state.points;
+    const distanceAt = (degrees: number) => {
+      this.overDeck(arch * degrees + round, this.up);
+      this.forward.copy(this.boardUp).negate();
+      this.perpendicular(this.forward, this.up);
+      this.hipsForward.copy(this.forward);
+      this.facing.copy(this.forward);
+      this.placeHips(this.pressAt.copy(hips));
+      this.orientSpine(this.overDeck(degrees, this.pressLine));
+      let sum = 0;
+      for (const side of SIDES) sum += this.bones.get(BONES.arm[side])!.getWorldPosition(this.pressAt).distanceTo(p[side === 'left' ? POINT.leftHand : POINT.rightHand]);
+      return sum / 2;
+    };
+    if (distanceAt(top) <= reach) return top;
+    if (distanceAt(least) >= reach) return least;
+    let low = least;
+    let high = top;
+    // To 0.08°, far under what shows (each step poses the hips and the spine).
+    for (let i = 0; i < 10; i += 1) {
+      const middle = (low + high) / 2;
+      if (distanceAt(middle) < reach) low = middle;
+      else high = middle;
+    }
+    return (low + high) / 2;
+  }
+
+  /** The chest's pushed line, rad, no faster than a brisk trunk bend (`TAKE_OFF.press.rate`) from the last solve's; a `fresh` push takes it as it is. */
+  private followPress(state: RiderVisualState, solved: number, fresh = this.phaseFresh && state.phase === 'push'): number {
+    const dt = state.clock - this.pressClock;
+    const most = TAKE_OFF.press.rate * dt;
+    const angle = fresh || !(dt > 0 && dt < 0.25) ? solved : this.pressAngle + Math.max(-most, Math.min(most, solved - this.pressAngle));
+    if (dt !== 0) {
+      this.pressAngle = angle;
+      this.pressClock = state.clock;
+    }
+    return this.pressAngle;
+  }
+
+  /**
+   * `?bodyMoves=clips`: how far the surfer is on the way up (`GET_UP`), from the push's start until the hands leave the deck in the landing;
+   * none for one whose push wasn't seen beginning, or whose buttons aren't known (another player's), who gets up as before.
+   */
+  private wayUp(state: RiderVisualState): GettingUp | undefined {
+    if (RIG_SWITCHES.bodyMoves !== 'clips' || !Number.isFinite(state.held.stick) || !Number.isFinite(this.phaseSince)) return undefined;
+    if (state.phase === 'push') {
+      // Switched on since the push began, the surfer gets up as they began to.
+      if (this.phaseSince < this.turnedAt) return undefined;
+      this.riseSince = this.phaseSince;
+    } else if (state.phase !== 'landing' || !(Math.abs(this.phaseSince - this.riseSince - PUSH_TIME) < 0.1)) return undefined;
+    const t = state.clock - this.riseSince;
+    return t < GET_UP.hands.leave ? gettingUp(t, this.risingNow) : undefined;
+  }
+
+  /**
+   * Getting up, the planted hands stay where they are on the deck, however the drawn trunk is still catching up with the solve (the smoothing
+   * layer carries the trunk and each arm on by themselves): the arm from its drawn shoulder to the hand's place, bent as it was drawn.
+   */
+  private plantHands(state: RiderVisualState): void {
+    const { rising } = this;
+    const since = state.clock - this.riseSince;
+    const up = rising !== undefined || (since >= 0 && since < GET_UP.hands.leave + GET_UP.off.hands);
+    // The switch turned off with the hands down: let go of where they are over a moment, not in one picture.
+    const lets = up ? 1 : 1 - smooth((state.clock - this.turnedAt) / CLIPS.hand.in);
+    if (up) this.plantShare = rising ? smooth((rising.hands - 0.6) / 0.4) : 1 - this.handsOff(state);
+    const share = this.plantShare * lets;
+    if (!(share > 0)) {
+      this.plantShare = 0;
+      return;
+    }
+    const { shoulder: from, elbow, wrist } = this.joints;
+    for (const side of SIDES) {
+      const hand = this.bones.get(BONES.hand[side])!;
+      hand.updateWorldMatrix(true, false);
+      const lies = hand.getWorldQuaternion(this.handLies);
+      from[side].setFromMatrixPosition(this.bones.get(BONES.arm[side])!.matrixWorld);
+      elbow[side].setFromMatrixPosition(this.bones.get(BONES.foreArm[side])!.matrixWorld);
+      wrist[side].setFromMatrixPosition(hand.matrixWorld);
+      const place = this.placeLocal.copy(this.pressHands[side]);
+      place.y += GET_UP.tips.up * (rising ? rising.tips : 1);
+      const target = up ? this.fromBoard(state, place, this.stepAt).lerp(wrist[side], 1 - share) : this.fromBoard(state, this.plantedAt[side], this.stepAt).lerp(wrist[side], 1 - lets);
+      // Leaving, the hand comes up off the deck before it goes anywhere: hanging down already, its fingers went through.
+      if (up && !rising) target.addScaledVector(this.boardUp, GET_UP.off.lift * Math.sin((Math.PI * (since - GET_UP.hands.leave)) / GET_UP.off.hands) ** 2);
+      const pole = this.handScratch.copy(elbow[side]).sub(this.middle.copy(from[side]).lerp(wrist[side], 0.5));
+      // Nearly straight, the elbow stays behind.
+      pole.addScaledVector(this.boardForward, -0.02);
+      const upper = this.direction.subVectors(elbow[side], from[side]).normalize();
+      const upperAt = this.hint.subVectors(wrist[side], elbow[side]).normalize();
+      solveTwoBone(from[side], this.upperArm, this.lowerArm, target, pole, elbow[side], wrist[side]);
+      this.swingBone(BONES.arm[side], upper, this.scratch.subVectors(elbow[side], from[side]).normalize());
+      // The forearm turned with the upper arm: from where that left it.
+      upperAt.applyQuaternion(this.swingBy);
+      this.swingBone(BONES.foreArm[side], upperAt, this.scratch.subVectors(wrist[side], elbow[side]).normalize());
+      // As the shoulders pass over it at their highest a straight arm ends a little over the hand's place: further up on the fingertips.
+      const over = this.scratch.subVectors(wrist[side], target).dot(this.boardUp);
+      if (rising && over > 0) lies.premultiply(this.swingBy.setFromAxisAngle(this.scratch.crossVectors(this.boardUp, this.boardForward), Math.atan(over / GET_UP.tips.long)));
+      hand.quaternion.copy(hand.parent!.getWorldQuaternion(this.turnParent).invert().multiply(lies));
+      hand.updateMatrixWorld(true);
+      if (up) this.toBoard(state, wrist[side], this.plantedAt[side]);
+    }
+  }
+
+  /** A hand's place across the board pressed on the deck `z` m along it, m. */
+  private handPlace(side: Side, z: number, { apart, inboard }: { apart: number; inboard: number }): number {
+    return (side === 'left' ? 1 : -1) * Math.min(apart / 2, railHalfWidth(z) - inboard);
+  }
+
+  /** A bone turned the shortest way so that what pointed along `was` points along `now` (its turn left in `swingBy`). */
+  private swingBone(name: string, was: Vector3, now: Vector3): void {
+    const bone = this.bones.get(name)!;
+    this.swingBy.setFromUnitVectors(was, now);
+    const turned = bone.getWorldQuaternion(this.turnWorld).premultiply(this.swingBy);
+    bone.quaternion.copy(bone.parent!.getWorldQuaternion(this.turnParent).invert().multiply(turned));
+    bone.updateMatrixWorld(true);
+  }
+
+  /** How far the hands have let go of the deck after getting up, over `time` s (`GET_UP.off`), 0 to 1; 1 for one who didn't just get up. */
+  private handsOff(state: RiderVisualState, time: number = GET_UP.off.hands): number {
+    const since = state.clock - this.riseSince - GET_UP.hands.leave;
+    return since >= 0 && since < time ? minimumJerk(since / time) : 1;
+  }
+
+  /** Getting up, in the state's points: the hips held where they lay, then the ride's; each hand from where it was drawn to its place on the deck, and there until it leaves. */
+  private placeRising(state: RiderVisualState, rising: GettingUp): void {
+    const p = state.points;
+    const local = this.placeLocal;
+    const { hands, tips } = GET_UP;
+    if (this.pressSince !== this.riseSince) {
+      this.pressSince = this.riseSince;
+      this.toBoard(state, p[POINT.pelvis], this.pressHips);
+      const z = this.pressHips.z + BOARD_CENTRE.z + hands.ribs * (this.spineBase + this.trunkLength);
+      for (const side of SIDES) {
+        this.pressHands[side].set(this.handPlace(side, z, hands), deckAt(z) + hands.above, z).sub(BOARD_CENTRE);
+        this.riseHands[side].copy(this.diveHandFrom[side]);
+      }
+    }
+    // Their own way over the board; across it, with the ride's balance as far as the planted hands let them.
+    const across = this.toBoard(state, p[POINT.pelvis], local).x;
+    local.copy(this.pressHips);
+    local.x += rising.hips * (Math.sign(across) * softCap(Math.abs(across), 0.025, 0.02) - local.x);
+    local.y += rising.over;
+    local.z += rising.ahead;
+    this.fromBoard(state, local, p[POINT.pelvis]);
+    for (const side of SIDES) {
+      local.copy(this.riseHands[side]).lerp(this.pressHands[side], rising.hands);
+      local.x += (side === 'left' ? 1 : -1) * hands.round * rising.arc;
+      local.y += hands.over * rising.arc + tips.up * rising.tips;
+      this.fromBoard(state, local, p[side === 'left' ? POINT.leftHand : POINT.rightHand]);
+    }
+  }
+
+  /** Getting up, the solved body on the board: what the stand takes over from as the hands leave (`handOver`). `chest`: its line. */
+  private keepWay(state: RiderVisualState, chest: Vector3, hipsAt: Vector3): void {
+    const inverse = this.boardInverse.copy(state.boardQuaternion).invert();
+    const { way } = this;
+    way.up.copy(this.up).applyQuaternion(inverse);
+    way.chest.copy(chest).applyQuaternion(inverse);
+    way.facing.copy(this.facing).applyQuaternion(inverse);
+    way.hipsForward.copy(this.hipsForward).applyQuaternion(inverse);
+    way.kneeFacing.copy(this.kneeFacing).applyQuaternion(inverse);
+    this.toBoard(state, hipsAt, way.hips);
+  }
+
+  /** One of the way up's lines in the world, into `out`. */
+  private offWay(state: RiderVisualState, key: 'up' | 'chest' | 'facing' | 'hipsForward' | 'kneeFacing', out: Vector3): Vector3 {
+    return out.copy(this.way[key]).applyQuaternion(state.boardQuaternion);
+  }
+
+  /** The hands off the deck: the hips' place and turn and the trunk's go over from the way up's to the stand's, in their place. */
+  private handOver(state: RiderVisualState, hipsAt: Vector3): void {
+    hipsAt.lerp(this.fromBoard(state, this.way.hips, this.scratch), 1 - this.settles);
+    for (const [key, to] of [['up', this.up], ['facing', this.facing], ['hipsForward', this.hipsForward], ['kneeFacing', this.kneeFacing]] as const) {
+      turnToward(this.offWay(state, key, this.direction), this.scratch.copy(to).normalize(), key === 'kneeFacing' ? this.settles : this.goesOver, to);
+    }
+    this.perpendicular(this.hipsForward, this.up);
+    this.bodyUp.copy(this.up);
+  }
+
+  /** A bone's turn on the board, kept while getting up (`way`), and gone over from as the hands leave. */
+  private keepTurn(state: RiderVisualState, name: string, kept: Quaternion): void {
+    if (!this.rising && !(this.goesOver < 1)) return;
+    const bone = this.bones.get(name)!;
+    const now = bone.getWorldQuaternion(this.turnWorld);
+    if (this.rising) {
+      kept.copy(this.boardInverse.copy(state.boardQuaternion).invert()).multiply(now);
+      return;
+    }
+    const from = this.footTurn.copy(state.boardQuaternion).multiply(kept).slerp(now, this.goesOver);
+    bone.quaternion.copy(bone.parent!.getWorldQuaternion(this.turnParent).invert().multiply(from));
+    bone.updateMatrixWorld(true);
+  }
+
+  /** How much of the get-up is drawn on its own clock, from start to end without a jump (`BodyInertia.apply`): all of the body on the way up, the hips and the legs as the hands leave. */
+  get gettingUp(): 'body' | 'legs' | undefined {
+    if (this.rising) return 'body';
+    return this.settles < 1 ? 'legs' : undefined;
+  }
+
+  /** The hips moved back (`CLIPS.hips`) as the trunk's `line` goes further over than the ride's (`up`), by `share`: the body stays over its feet. */
+  private hipsBack(up: Vector3, line: Vector3, share: number, hipsAt: Vector3): void {
+    const { hips } = CLIPS;
+    for (const direction of [this.levelled(this.handNose, this.handToes).nose, this.handToes]) {
+      const back = hips.lever * (line.dot(direction) - up.dot(direction));
+      hipsAt.addScaledVector(direction, -share * Math.sign(back) * softCap(Math.abs(back), hips.most, 0.03));
+    }
+  }
+
+  /** Getting up, the chest's line over the deck, rad: the arms open on their clock, then keep the shoulders over the hands while the hips come up. */
+  private chestOverHands(state: RiderVisualState, rising: GettingUp, hips: Vector3): number {
+    const { press } = TAKE_OFF;
+    const top = Math.min(85, Math.max(0, Math.asin(Math.max(-1, Math.min(1, this.pressUp.dot(this.boardUp)))) / DEG + press.lift));
+    const { lay, low } = GET_UP.chest;
+    return softCap(this.chestAt(state, hips, rising.arch, this.elbowReach(rising.elbow), lay + (low - lay) * rising.hips, 85, rising.round), top, press.liftEase) * DEG;
+  }
+
+  /** Getting up, the head (into `direction`, its up, and `hint`, where it looks): the eyes ahead over the water, as far up as the neck bends back. */
+  private risingHead(chestUp: Vector3, share: number): void {
+    const chest = Math.asin(Math.max(-1, Math.min(1, chestUp.dot(WORLD_UP)))) / DEG;
+    const down = Math.max(GET_UP.look, 90 - GET_UP.neck - chest) * DEG;
+    this.middle.copy(this.boardNose).multiplyScalar(Math.cos(down)).addScaledVector(WORLD_UP, -Math.sin(down));
+    this.hint.normalize().lerp(this.middle, share);
+    this.direction.normalize().lerp(this.scratch.copy(WORLD_UP).multiplyScalar(Math.cos(down)).addScaledVector(this.boardNose, Math.sin(down)), share);
+  }
+
+  /** Pushing, the elbow's side: back along the body, a little up; getting up as in the clips (`rises`) also out (`ELBOWS`). */
+  private pushElbow(side: Side, rises: boolean, out: Vector3): Vector3 {
+    out.copy(this.boardForward).negate().addScaledVector(this.boardUp, rises ? ELBOWS.up : 0.3);
+    if (rises) out.addScaledVector(this.left, side === 'left' ? ELBOWS.out : -ELBOWS.out);
+    return out.normalize();
+  }
+
+  /** Getting up, the planted hand: flat on the deck, the fingers to the nose, then tilted up onto the fingertips (into `forearm`, its line, and `hint`, its back). */
+  private plantedHand(rising: GettingUp, forearm: Vector3, hint: Vector3): void {
+    const flat = rising.hands;
+    const tilt = -GET_UP.tips.tilt * rising.tips;
+    turnToward(forearm, this.overDeck(tilt, this.scratch), flat, forearm);
+    hint.normalize().lerp(this.overDeck(90 + tilt, this.scratch), flat);
+  }
+
+  /**
+   * `?bodyMoves=clips`, lying: the heels up behind in the last strokes before a wave (the catch) and as the hands go down; getting up, the
+   * legs long behind the hips, the toes trailing on the deck, until the feet swing under (the ride's come in along the deck, on the knees).
+   */
+  private layLeg(state: RiderVisualState, side: Side, hip: Vector3, sit: number, target: Vector3): void {
+    if (RIG_SWITCHES.bodyMoves !== 'clips' || !Number.isFinite(state.held.stick)) return;
+    const { rising } = this;
+    const caught = this.water.weights.catch * (1 - sit);
+    const before = state.phase === 'prone' ? this.heelsUp.follow(LYING.shins * (1 - sit) + (1 - LYING.shins) * caught, state.clock) : this.heelsUp.value;
+    const comes = rising ? smooth((state.clock - this.riseSince) / GET_UP.heels.from) : 0;
+    const own = before * (1 - comes);
+    const up = rising ? own + (1 - own) * rising.heels : before;
+    const local = this.toBoard(state, hip, this.kneeDrive);
+    const foot = this.toBoard(state, target, this.kneeNose);
+    const long = this.trailLength;
+    if (rising) {
+      foot.z = Math.min(foot.z, this.trailBehind(local, foot.y));
+      // Straight behind the hips: the ride's drift across under them.
+      foot.x += rising.trail * (this.toBoard(state, state.points[POINT.pelvis], this.scratch).x + (side === 'left' ? 1 : -1) * GET_UP.heels.apart - foot.x);
+    }
+    if (up > 1e-4) {
+      const { heels } = GET_UP;
+      const turned = up * ((side === 'left') === (state.stance === 'regular') ? heels.front : heels.rear) * DEG;
+      // Coming down again the knee ends as bent as that reach has it: straighter, and bent again as the heel arrived, it was thrown 10 cm.
+      const least = rising ? comes * Math.acos((long * long - this.upperLeg ** 2 - this.lowerLeg ** 2) / (2 * this.upperLeg * this.lowerLeg)) : 0;
+      const bend = Math.hypot(turned, least);
+      // The thigh stays where it lies, the shin turns up about the knee.
+      const line = this.scratch.subVectors(foot, local).normalize();
+      const rise = this.handScratch.set(0, 1, 0).addScaledVector(line, -line.y).normalize();
+      const raised = this.stepAt.copy(local).addScaledVector(line, this.upperLeg + this.lowerLeg * Math.cos(bend)).addScaledVector(rise, this.lowerLeg * Math.sin(bend));
+      // Sitting, the leg is the sit's.
+      foot.lerp(raised, rising ? (comes < 1 ? 1 : smooth(turned / (HEEL_DOWN * DEG))) : (1 - sit) * smooth(up / LYING.shins));
+    }
+    this.fromBoard(state, foot, target);
+  }
+
+  /** A leg trailing behind the hips: within the reach the landing's legs have before the hips come down for them (`dropToReach`). */
+  private get trailLength(): number {
+    return (RIG_DETAIL.legReach - 1.5 * RIG_DETAIL.legEase) * this.legLength;
+  }
+
+  /** How far along the board (its z) an ankle `height` over it trails behind a `hip`, the leg at its length. */
+  private trailBehind(hip: Vector3, height: number): number {
+    const down = hip.y - height;
+    return hip.z - Math.sqrt(Math.max(0, this.trailLength ** 2 - down * down));
+  }
+
+  /** Getting up as in the clips, a foot in the air comes no further from its hip than the leg reaches: a wave's face throws the hips well ahead of the feet. */
+  private trailFoot(hip: Vector3, target: Vector3): void {
+    const leg = this.kneeNose.subVectors(target, hip);
+    const distance = leg.length();
+    const reach = softCap(distance, RIG_DETAIL.legReach * this.legLength, RIG_DETAIL.legEase * this.legLength);
+    if (reach < distance) target.copy(hip).addScaledVector(leg, reach / distance);
   }
 
   /**
@@ -1922,34 +2389,53 @@ export class HumanoidRig {
     const p = state.points;
     const local = this.placeLocal;
     const recent = state.clock - this.liftOffClock;
-    if (state.phase === 'landing' && this.phaseSince === state.clock && recent >= 0 && recent < 0.25) {
+    if (state.phase === 'landing' && this.phaseFresh && recent >= 0 && recent < 0.25) {
       for (const side of SIDES) {
         // The lying ankle's place, as the foot point an upright ankle stands over (the sole under it, the heel behind).
+        // Getting up as in the clips, drawn on after the rising hips until the landing began, where a slow picture took that in.
+        const from = this.swungFrom[side].copy(this.liftOff[side]);
+        const rate = this.liftOffRate[side];
+        const missed = this.phaseSince - this.liftOffClock;
+        if (missed > 0.002) {
+          const hips = this.toBoard(state, p[POINT.pelvis], local);
+          from.x += hips.x - this.liftOffHips.x;
+          rate.z = (this.trailBehind(hips, from.y) - this.trailBehind(this.liftOffHips, from.y)) / recent;
+          from.z += rate.z * missed;
+        }
+        rate.setX(0).setY(0);
         this.swingFrom[side].copy(this.liftOff[side]).add(local.set(0, -this.soleHeight, this.heelToMidfoot));
       }
-      this.swingStart = state.clock;
+      this.swingStart = this.phaseSince;
     }
     this.swingShare = 1;
-    this.swingTime = 1;
+    for (const side of SIDES) this.footSwing[side].share = this.footSwing[side].time = 1;
     if (!Number.isFinite(this.swingStart)) return;
-    const s = (state.clock - this.swingStart) / (LANDING_TIME * TAKE_OFF.touch);
+    this.stepping = Math.abs(this.swingStart - this.riseSince - PUSH_TIME) < 0.1;
+    const { feet } = GET_UP;
+    const touch = this.stepping ? feet.front : TAKE_OFF.touch;
+    const lift = this.stepping ? feet.lift : TAKE_OFF.lift;
+    const s = (state.clock - this.swingStart) / (LANDING_TIME * touch);
     if (!(s >= 0 && s < 1) || (!Number.isFinite(this.phaseSince) && state.phase === 'landing')) {
       this.swingStart = Number.NaN;
       return;
     }
     this.swingShare = minimumJerk(s);
-    this.swingTime = s;
     this.stancePoint.left.copy(p[POINT.leftFoot]);
     this.stancePoint.right.copy(p[POINT.rightFoot]);
     const left = this.toBoard(state, p[POINT.leftFoot], this.middle).z;
     const right = this.toBoard(state, p[POINT.rightFoot], this.middle).z;
-    const height = 16 * s * s * (1 - s) * (1 - s);
     for (const side of SIDES) {
       const index = side === 'left' ? POINT.leftFoot : POINT.rightFoot;
       const front = side === 'left' ? left >= right : right > left;
+      // Getting up as in the clips, the rear foot lands first.
+      const own = this.stepping && !front ? Math.min(1, (s * touch) / feet.rear) : s;
+      const height = this.stepping ? footArc(own) : 16 * own * own * (1 - own) * (1 - own);
+      this.footSwing[side].share = minimumJerk(own);
+      this.footSwing[side].time = own;
+      this.footSwing[side].lift = height * (front ? lift.front : lift.rear);
       this.toBoard(state, p[index], local);
-      local.sub(this.swingFrom[side]).multiplyScalar(minimumJerk(s)).add(this.swingFrom[side]);
-      local.y += height * (front ? TAKE_OFF.lift.front : TAKE_OFF.lift.rear);
+      local.sub(this.swingFrom[side]).multiplyScalar(minimumJerk(own)).add(this.swingFrom[side]);
+      local.y += height * (front ? lift.front : lift.rear);
       this.fromBoard(state, local, p[index]);
     }
   }
@@ -1966,12 +2452,18 @@ export class HumanoidRig {
     target.copy(this.liftOffHand[side]).applyQuaternion(state.boardQuaternion).add(shoulder).lerp(relaxed, smooth(phaseTime / TAKE_OFF.armsIn));
   }
 
-  /** A swinging foot's bone (the foot, the toes) turned from how it lay (`lay`, on the board) toward how it lands, by the swing's share. */
-  private turnFootFrom(state: RiderVisualState, name: string, lain: Quaternion): void {
+  /** How far a swinging foot has turned from how it lay to how it lands. */
+  private footTurn01(side: Side): number {
+    const { share, time } = this.footSwing[side];
+    return this.stepping ? footTurned(time) : share;
+  }
+
+  /** A swinging foot's bone (the foot, the toes) turned from how it lay (`lay`, on the board) toward how it lands, by its swing's `share`. */
+  private turnFootFrom(state: RiderVisualState, name: string, lain: Quaternion, share: number): void {
     const bone = this.bones.get(name)!;
     const landed = bone.getWorldQuaternion(this.turnWorld);
     const lay = this.footTurn.copy(state.boardQuaternion).multiply(lain);
-    lay.slerp(landed, this.swingShare);
+    lay.slerp(landed, share);
     bone.quaternion.copy(bone.parent!.getWorldQuaternion(this.turnParent).invert().multiply(lay));
     bone.updateMatrixWorld(true);
   }
@@ -2061,6 +2553,8 @@ export class HumanoidRig {
     this.liftOffHandClock = Number.NaN;
     this.water.reset();
     this.bodyMoves.reset();
+    this.paddleMoves.reset();
+    this.riseSince = Number.NaN;
     this.drawnClock = Number.NaN;
     this.hingeClock = Number.NaN;
     this.hingeAngle = 0;
@@ -2115,23 +2609,40 @@ export class HumanoidRig {
   private moveUpperBody(state: RiderVisualState): BodyPose | undefined {
     if (RIG_SWITCHES.bodyMoves !== 'clips' || !Number.isFinite(state.held.stick)) return undefined;
     const { bodyMoves, drawnUpper, drawnSpeed } = this;
+    Object.assign(this.heldWas, this.heldNow);
     const nose = Math.asin(Math.max(-1, Math.min(1, this.boardForward.y))) / DEG;
     // Down the face or up it, as the board has lain for a while (`RIDING`): its small nods are the legs' business.
     const slope = Math.max(-1, Math.min(1, this.slopeFollower.follow(nose, state.clock) / CLIPS.slope.whole));
     if (state.phase === 'landing') {
       const held = Object.assign(this.heldNow, state.held, { steep: 0, slope, snap: 0 });
+      if (this.rising) return undefined;
       if (bodyMoves.movement === 'stand' && bodyMoves.running(state.clock)) return bodyMoves.update(state.clock, held, this.blend.stance);
+      this.landedSince = this.phaseSince;
       // Off the deck, once its place has been seen in two pictures.
-      if (this.drawnCount < 2 || !(state.clock > this.drawnClock && state.clock - this.drawnClock < 0.1)) return undefined;
-      return bodyMoves.stand(state.clock, this.phaseSince, held, this.blend.stance, drawnUpper);
+      if (this.drawnCount < 2 || !(state.clock > this.drawnClock && state.clock - this.drawnClock < LONGEST_PICTURE)) return undefined;
+      return this.standUp(state, held);
     }
     // How far the board stands on its tail, its nose up: a turn there is the turn off the top (`TOP`).
     const steep = Math.max(0, this.steepFollower.follow(smooth((nose - TOP.from) / (TOP.whole - TOP.from)), state.clock));
     const held = Object.assign(this.heldNow, state.held, { steep, slope, snap: Number.isFinite(state.snap) ? state.snap : 0 });
-    if (!bodyMoves.running(state.clock) && state.clock > this.drawnClock && state.clock - this.drawnClock < 0.1) {
+    if (!bodyMoves.running(state.clock) && state.clock > this.drawnClock && state.clock - this.drawnClock < LONGEST_PICTURE) {
+      // A slow picture took in the hands' leaving and the stand: the same way up all the same.
+      if (state.clock - this.riseSince - GET_UP.hands.leave < state.clock - this.drawnClock) {
+        this.landedSince = this.riseSince + PUSH_TIME;
+        return this.standUp(state, held);
+      }
       return bodyMoves.take(state.clock, held, this.blend.stance, drawnUpper, drawnSpeed);
     }
     return bodyMoves.update(state.clock, held, this.blend.stance);
+  }
+
+  /** Up off the deck (`BodyMoves.stand`), from the moment the hands left it, whichever picture shows it first. */
+  private standUp(state: RiderVisualState, held: Parameters<BodyMoves['stand']>[2]): BodyPose {
+    const left = this.riseSince + GET_UP.hands.leave;
+    const at = left > this.drawnClock && left < state.clock ? left : state.clock;
+    // A button first seen with it was pressed after it, as far as anyone knows.
+    const pose = this.bodyMoves.stand(at, this.landedSince, at < state.clock ? this.heldWas : held, this.blend.stance, this.drawnUpper);
+    return at < state.clock ? this.bodyMoves.update(state.clock, held, this.blend.stance) : pose;
   }
 
   /** The body's line `nose`° and `toes`° from the world's upright, turned over toward them together, in the heading's frame (`levelled`). */
@@ -2200,11 +2711,7 @@ export class HumanoidRig {
     const line = this.swung(nose, toes, WORLD_UP, this.clipsLine);
     const over = up.angleTo(line);
     const axis = this.bendAxis.crossVectors(up, line);
-    const { hips } = CLIPS;
-    for (const direction of [this.levelled(this.handNose, this.handToes).nose, this.handToes]) {
-      const back = hips.lever * (line.dot(direction) - up.dot(direction));
-      hipsAt.addScaledVector(direction, -Math.sign(back) * softCap(Math.abs(back), hips.most, 0.03));
-    }
+    this.hipsBack(up, line, 1, hipsAt);
     this.clipsChest.copy(line);
     if (axis.lengthSq() > 1e-12) {
       axis.normalize();
@@ -2323,9 +2830,10 @@ export class HumanoidRig {
    * `?bodyMoves=clips`: standing, the hands' own poses and their fingers (`SurferHand`) over the hands as drawn before, coming in
    * after the landing and going out in a fall over `CLIPS.hand.in` s. After the smoothing layer (`PosedBody.update`): a hand
    * follows its forearm as drawn. A hand on the tube's rail stays the rig's own. The switch turned off in a ride (its row in
-   * the settings), they go out as in a fall, and turned on, come in as after the landing.
+   * the settings), they go out as in a fall, and turned on, come in as after the landing, slower (`HANDS_OVER`).
    */
   drawHands(state: RiderVisualState): void {
+    this.plantHands(state);
     for (const side of SIDES) {
       if (RIG_SWITCHES.bodyMoves !== 'clips' && this.handShare[side] === 0) {
         this.handClock[side] = state.clock;
@@ -2338,9 +2846,11 @@ export class HumanoidRig {
     const dt = state.clock - this.handClock[side];
     this.handClock[side] = state.clock;
     const grabs = state.phase === 'standing' && this.isRearFoot(state, side) ? Math.max(0, Math.min(1, this.pose.grab.share)) * state.standingBlend : 0;
-    const wanted = this.clips ? 1 - grabs : 0;
+    const paddle = state.phase === 'prone' ? this.paddle : undefined;
+    const wanted = this.clips ? 1 - grabs : paddle ? smooth(this.paddleShare * paddle.share) : 0;
     if (dt > 0 && dt < 0.25) {
-      const most = dt / CLIPS.hand.in;
+      const turnedOn = RIG_SWITCHES.bodyMoves === 'clips' && state.clock - this.turnedAt < HANDS_OVER;
+      const most = dt / (turnedOn ? HANDS_OVER : CLIPS.hand.in);
       this.handShare[side] += Math.max(-most, Math.min(most, wanted - this.handShare[side]));
     } else if (dt !== 0) {
       this.handShare[side] = wanted;
@@ -2355,12 +2865,20 @@ export class HumanoidRig {
     const wrist = this.handWrist.setFromMatrixPosition(this.bones.get(BONES.hand[side])!.matrixWorld);
     const forearm = this.direction.subVectors(wrist, elbow).normalize();
     this.handBend.copy(elbow).sub(shoulder.lerp(wrist, 0.5));
+    if (paddle) {
+      // Paddling, the palm looks where the stroke has it: the elbow's side that gives such a back (`SurferHand`).
+      const { back } = paddle.arms[side];
+      const out = this.strokeOffset.crossVectors(this.boardUp, this.boardForward).multiplyScalar(side === 'left' ? 1 : -1);
+      this.scratch.copy(out).multiplyScalar(back.out).addScaledVector(this.boardUp, back.up).addScaledVector(this.boardForward, back.nose);
+      this.handBend.crossVectors(this.scratch, forearm).normalize().multiplyScalar(side === 'left' ? 0.1 : -0.1);
+    }
     // The forearm takes half of the palm's turn.
     if (own.turn !== 0) this.turnBone(BONES.foreArm[side], forearm, (side === 'left' ? -0.5 : 0.5) * own.turn * DEG * share);
     this.hands[side].solve({
       forearm, bend: this.handBend, nose, toes, clock: state.clock, share, late: HAND_LATE,
       // The arm's own share of the touch: the ride's comes and goes in a frame.
       touch: this.clips ? this.reaching[side] : 0,
+      together: paddle !== undefined,
       deck: state.phase === 'standing' ? this.deckUnder(state, wrist) : undefined,
     }, own);
   }
@@ -3131,6 +3649,96 @@ export class HumanoidRig {
     const feet = this.scratch.subVectors(state.points[POINT.leftFoot], state.points[POINT.rightFoot]).cross(this.boardUp);
     out.copy(this.boardUp).negate();
     return feet.lengthSq() > 1e-8 ? out.add(feet.normalize()) : out;
+  }
+
+  /** Lying, the back's or the chest's line over the deck, degrees: the lying key pose's; while the arms stroke, low onto the last strokes before a wave too (the clips' paddlers come down for them; the key pose rises). */
+  private lyingLine(part: 'back' | 'chest'): number {
+    const own = this.lying[part];
+    return this.paddle ? own + (LYING_POSES.paddle[part] - own) * this.paddle.share : own;
+  }
+
+  /**
+   * Paddling, the head: still in the world while the board and the shoulders roll under it, the eyes on the water ahead (into `direction`,
+   * its up, and `hint`, where it looks).
+   */
+  private lyingHead(state: RiderVisualState, sit: number): void {
+    const share = this.lyingShare * (1 - sit) * (1 - state.duck);
+    if (share <= 0) return;
+    const down = PADDLE_LOOK * DEG;
+    const nose = this.fallScratch.a.copy(this.boardNose);
+    if (this.lie) nose.applyAxisAngle(WORLD_UP, this.lie.look * DEG);
+    this.middle.copy(nose).multiplyScalar(Math.cos(down)).addScaledVector(WORLD_UP, -Math.sin(down));
+    this.hint.normalize().lerp(this.middle, share);
+    this.direction.normalize().lerp(this.scratch.copy(WORLD_UP).multiplyScalar(Math.cos(down)).addScaledVector(nose, Math.sin(down)), share);
+  }
+
+  /** What the lying body is told this solve (`LyingInput`), and what it does. */
+  private lieOn(state: RiderVisualState): LyingBody {
+    const { lyingNow: now } = this;
+    const nose = this.boardForward;
+    now.clock = state.clock;
+    now.strokes = state.stroke.strokes;
+    now.height = state.boardPosition.y;
+    now.roll = -Math.asin(Math.max(-1, Math.min(1, this.scratch.crossVectors(this.boardUp, nose).y))) / DEG;
+    now.pitch = Math.asin(Math.max(-1, Math.min(1, nose.y))) / DEG;
+    // The waves run toward +z, the beach: the sea is behind them.
+    const sea = 180 - Math.atan2(nose.x, nose.z) / DEG;
+    now.sea = sea > 180 ? sea - 360 : sea;
+    now.slow = !state.cue && state.speed < LIE_SLOW;
+    now.white.time = state.white.time;
+    now.white.from = state.white.from;
+    return this.lyingStill.update(now);
+  }
+
+  /** The chest over how it lies, degrees, besides the stroke: propped lying still, giving with the board, up in white water. */
+  private chestStill(): number {
+    return this.lie ? this.lie.chest + this.still * (1 - this.lie.brace) * LYING.rest.prop : 0;
+  }
+
+  /** Lying still, or in white water: the hand on the rail and the forearm along it, unless a steer's sweep has the hand in the water. */
+  private restArm(state: RiderVisualState, side: Side, shoulder: Vector3, target: Vector3, pole: Vector3): void {
+    const { rest } = LYING;
+    const { lie, paddle } = this;
+    this.restShare[side] = 0;
+    if (!lie || !paddle) return;
+    const out = side === 'left' ? 1 : -1;
+    const chest = this.toBoard(state, state.points[POINT.torso], this.placeLocal);
+    const z = chest.z + BOARD_CENTRE.z;
+    const hand = this.toBoard(state, state.points[side === 'left' ? POINT.leftHand : POINT.rightHand], this.handScratch);
+    const off = Math.hypot(hand.x - out * railHalfWidth(z), hand.y - (deckAt(z) - BOARD_CENTRE.y), hand.z - chest.z);
+    const on = this.restOn[side].follow(1 - smooth((off - rest.near) / (rest.away - rest.near)), state.clock);
+    const ahead = this.restAhead[side].follow(rest.ahead + rest.apart * Math.cos(2 * Math.PI * state.stroke[side]), state.clock);
+    const share = this.paddleShare * Math.max(lie.brace, this.still * Math.max(0, Math.min(1, on)));
+    if (share <= 0) return;
+    const place = this.toBoard(state, shoulder, this.placeLocal);
+    const along = place.z + BOARD_CENTRE.z + ahead + (rest.pressed - ahead) * lie.brace;
+    place.set(out * (railHalfWidth(along) - rest.inboard), deckAt(along) + rest.above, along).sub(BOARD_CENTRE);
+    target.lerp(this.fromBoard(state, place, this.stepAt), share);
+    const outward = this.strokeOffset.crossVectors(this.boardUp, this.boardForward).multiplyScalar(out);
+    this.middle.copy(this.boardForward).negate().addScaledVector(outward, 0.45).addScaledVector(this.boardUp, 0.1 * lie.brace).normalize();
+    turnToward(pole.normalize(), this.middle, share, pole);
+    this.restShare[side] = share;
+  }
+
+  /** Paddling, the collarbone goes toward the head by `degrees` as its arm reaches; moves `shoulder` with it. */
+  private shrug(side: Side, degrees: number, shoulder: Vector3): void {
+    if (Math.abs(degrees) < 1e-6) return;
+    this.turnBone(BONES.shoulder[side], this.facing, (side === 'left' ? 1 : -1) * degrees * DEG);
+    this.bones.get(BONES.arm[side])!.getWorldPosition(shoulder);
+  }
+
+  /** Paddling, the arm on its way forward over the water, its own from the shoulder (`PaddleArm`), and the elbow and the hand all round. */
+  private paddleArm(arm: PaddleArm, side: Side, shoulder: Vector3, target: Vector3, pole: Vector3): void {
+    const share = this.paddleShare * (this.paddle?.share ?? 0);
+    if (share <= 0) return;
+    const out = this.strokeOffset.crossVectors(this.boardUp, this.boardForward).multiplyScalar(side === 'left' ? 1 : -1);
+    const own = this.scratch.copy(shoulder).addScaledVector(this.boardForward, arm.along).addScaledVector(this.boardUp, arm.up).addScaledVector(out, arm.out);
+    target.lerp(own, this.paddleShare * arm.free);
+    this.softReach(shoulder, target, target, this.lying.reach);
+    const { elbow } = arm;
+    this.middle.copy(out).multiplyScalar(elbow.out).addScaledVector(this.boardUp, elbow.up).addScaledVector(this.boardForward, elbow.nose).normalize();
+    turnToward(pole.normalize(), this.middle, share, pole);
+    Object.assign(this.clipsHandNow[side], arm.hand);
   }
 
   /** Lying, the hand's point brought within `most` of the arm's reach smoothly (`armEase`): along the line from the shoulder. */
@@ -3987,9 +4595,9 @@ export class HumanoidRig {
    * `degrees` toward the board's nose, or toward its tail where negative (the
    * key poses' chest and hips, past the nose in a redirect).
    */
-  private turnTowardNose(v: Vector3, degrees: number, capped = false): Vector3 {
+  private turnTowardNose(v: Vector3, degrees: number, capped = false, up = this.up): Vector3 {
     if (degrees === 0) return v;
-    const { up, nose } = this;
+    const { nose } = this;
     nose.copy(this.boardForward).addScaledVector(up, -this.boardForward.dot(up));
     if (nose.lengthSq() < 1e-8) return v;
     nose.normalize();
@@ -4049,15 +4657,24 @@ export class HumanoidRig {
   }
 
   private isRearFoot(state: RiderVisualState, side: Side): boolean {
-    const foot = state.points[side === 'left' ? POINT.leftFoot : POINT.rightFoot];
-    const other = state.points[side === 'left' ? POINT.rightFoot : POINT.leftFoot];
+    // Getting up as in the clips the feet pass each other: the places they swing to.
+    const own = this.stepping && this.swingShare < 1;
+    const foot = own ? this.stancePoint[side] : state.points[side === 'left' ? POINT.leftFoot : POINT.rightFoot];
+    const other = own ? this.stancePoint[side === 'left' ? 'right' : 'left'] : state.points[side === 'left' ? POINT.rightFoot : POINT.leftFoot];
     return this.middle.subVectors(other, foot).dot(this.boardForward) > 0;
+  }
+
+  /** Where the stance's toes point: getting up, across the deck; going over from there, to where the trunk has them. */
+  private stanceToes(): Vector3 {
+    if (this.rising) return this.risingToes;
+    return this.settles < 1 ? turnToward(this.risingToes, this.toesAt.copy(this.forward).normalize(), this.settles, this.toesAt) : this.forward;
   }
 
   /** A standing foot points across the deck toward the chest's side, turned toward the nose to the key pose's angle to the stringer. */
   private footForward(state: RiderVisualState, side: Side, out: Vector3): Vector3 {
     const { boardUp, nose } = this;
-    out.copy(this.forward).addScaledVector(boardUp, -this.forward.dot(boardUp)).normalize();
+    const toes = this.stanceToes();
+    out.copy(toes).addScaledVector(boardUp, -toes.dot(boardUp)).normalize();
     nose.copy(this.boardForward).addScaledVector(boardUp, -this.boardForward.dot(boardUp)).normalize();
     const degrees = 90 - (this.isRearFoot(state, side) ? this.pose.foot.rear : this.pose.foot.front);
     const turn = (degrees * Math.PI) / 180;
@@ -4074,21 +4691,45 @@ export class HumanoidRig {
     // Swinging onto the deck (the pop-up's reach), the knees drive forward and up under the chest (from the lying
     // legs' down and forward, `TAKE_OFF.knee`), turning out to the stance's over the swing's second half: the swinging
     // foot passes right under the hip, and a folded leg's knee goes wherever its pole points.
-    if (this.swingTime < 1) {
+    const swung = this.footSwing[side].time;
+    if (this.rising) this.risingKnee(state, side, swung, out);
+    else if (this.settles < 1) turnToward(this.risingKnee(state, side, 1, this.kneeOff.copy(out)), out.normalize(), this.settles, out);
+    else if (swung < 1) {
       const { knee } = TAKE_OFF;
       const lay = this.kneeNose.copy(this.boardForward).addScaledVector(this.boardUp, -knee.lay).normalize();
       const drive = this.kneeDrive.copy(this.boardForward).addScaledVector(this.boardUp, knee.drive).normalize();
-      turnToward(lay, drive, smooth(this.swingTime / knee.up), lay);
-      turnToward(lay, out.normalize(), smooth((this.swingTime - knee.out) / (1 - knee.out)), out);
+      turnToward(lay, drive, smooth(swung / knee.up), lay);
+      turnToward(lay, out.normalize(), smooth((swung - knee.out) / (1 - knee.out)), out);
     }
     return out;
+  }
+
+  /**
+   * Getting up as in the clips (`GET_UP.knees`), which way a knee bends, `swung` of its foot's way done: on the belly's side of the leg as
+   * that comes from behind the hip to under it and ahead (down, forward, up), between the arms: the front one leaning toward the toes' side
+   * off the chest; the rear one a little out as it passes over the deck, then the stance's own (`out` in).
+   */
+  private risingKnee(state: RiderVisualState, side: Side, swung: number, out: Vector3): Vector3 {
+    const { knees } = GET_UP;
+    const hip = this.bones.get(BONES.upLeg[side])!.getWorldPosition(this.kneeNose);
+    const leg = this.kneeDrive.subVectors(this.ankleTarget(state, side, this.kneeDrive), hip);
+    const ahead = leg.dot(this.boardForward);
+    const below = -leg.dot(this.boardUp);
+    const belly = this.kneeNose.copy(this.boardForward).multiplyScalar(below).addScaledVector(this.boardUp, ahead).normalize();
+    if (!this.isRearFoot(state, side)) {
+      const lean = knees.lean * minimumJerk(Math.max(0, Math.min(1, (swung - knees.from) / (knees.by - knees.from)))) * DEG;
+      return out.copy(belly).multiplyScalar(Math.cos(lean)).addScaledVector(this.risingToes, Math.sin(lean)).normalize();
+    }
+    belly.addScaledVector(this.risingToes, 16 * swung * swung * (1 - swung) * (1 - swung) * knees.aside).normalize();
+    return turnToward(belly, out.normalize(), knees.stance * smooth((swung - TAKE_OFF.knee.out) / (1 - TAKE_OFF.knee.out)), out);
   }
 
   private standingKneePole(state: RiderVisualState, side: Side, out: Vector3): Vector3 {
     if (!this.isRearFoot(state, side)) return out.copy(this.kneeFacing);
     const { boardUp } = this;
     const { kneeSquare: square, kneeNose: nose } = this;
-    square.copy(this.forward).addScaledVector(boardUp, -this.forward.dot(boardUp)).normalize();
+    const toes = this.stanceToes();
+    square.copy(toes).addScaledVector(boardUp, -toes.dot(boardUp)).normalize();
     nose.copy(this.boardForward).addScaledVector(boardUp, -this.boardForward.dot(boardUp)).normalize();
     const turn = ((90 - this.pose.foot.rear + this.pose.rearKneeIn.toward) * Math.PI) / 180;
     const down = (this.pose.rearKneeIn.down * Math.PI) / 180;
@@ -4123,9 +4764,17 @@ export class HumanoidRig {
 
   /** Where a standing ankle goes: above the foot point by the sole's height, behind it by half the foot. */
   private ankleTarget(state: RiderVisualState, side: Side, out: Vector3): Vector3 {
-    const point = state.points[side === 'left' ? POINT.leftFoot : POINT.rightFoot];
+    const swing = this.footSwing[side];
+    const own = this.stepping && swing.share < 1;
+    const point = own ? this.stancePoint[side] : state.points[side === 'left' ? POINT.leftFoot : POINT.rightFoot];
     this.footForward(state, side, this.footDirection);
-    return out.copy(point).addScaledVector(this.boardUp, this.soleHeight).addScaledVector(this.footDirection, -this.heelToMidfoot);
+    out.copy(point).addScaledVector(this.boardUp, this.soleHeight).addScaledVector(this.footDirection, -this.heelToMidfoot);
+    // Getting up as in the clips, the ankle swings from where it was, not half a foot beside it, and with the speed it had, which dies away.
+    if (own) {
+      const from = this.stepFrom.copy(this.swungFrom[side]).addScaledVector(this.liftOffRate[side], footGlide(state.clock - this.swingStart));
+      out.lerp(this.fromBoard(state, from, this.stepAt), 1 - swing.share).addScaledVector(this.boardUp, swing.lift);
+    }
+    return out;
   }
 
   /**

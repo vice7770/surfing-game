@@ -153,9 +153,12 @@ export function canyonRockCover(c: CanyonShape): (x: number, z: number) => numbe
   };
 }
 
-/** A spot's rock cover function, or none where its drawn bed is one albedo (every spot but the Canyon). */
-export function rockCoverFor(spot: SpotName, canyonBed?: CanyonBed, canyonMiddle?: CanyonMiddle, canyonLine?: CanyonLine): ((x: number, z: number) => number) | undefined {
-  return spot === 'canyon' ? canyonRockCover(canyonShape(canyonBed, canyonMiddle, canyonLine)) : undefined;
+/**
+ * A spot's rock cover function, or none where its drawn bed is one albedo (every spot but the Canyon). `height`: the day's
+ * significant height, m, which the straight map's floor follows (`canyonShape`).
+ */
+export function rockCoverFor(spot: SpotName, canyonBed?: CanyonBed, canyonMiddle?: CanyonMiddle, canyonLine?: CanyonLine, height?: number): ((x: number, z: number) => number) | undefined {
+  return spot === 'canyon' ? canyonRockCover(canyonShape(canyonBed, canyonMiddle, canyonLine, height)) : undefined;
 }
 
 /**

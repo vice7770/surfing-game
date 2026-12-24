@@ -135,7 +135,7 @@ export function stepKernels(solver: BoussinesqSolver, dt: number, source?: strin
     onsetField: breaking?.onsetFactor ? 1 : 0, joinField: breaking?.joinField ? 1 : 0, endField: breaking?.endField ? 1 : 0,
   };
   if (layout.zones.length > 1) throw new Error('stepKernels covers the offshore zone alone (no side feed)');
-  const kernels = wgslKernels(F, G, S, new Float64Array(1), P, source);
+  const kernels = wgslKernels(F, G, S, new Float64Array(1), P, source ?? boussinesqWgsl(P.boundary === 1, layout.sharpCrests));
   for (const kernel of STEP_KERNELS) {
     if (kernel === 'relax' && !boundary) continue;
     if (kernel === 'relaxSides') continue;

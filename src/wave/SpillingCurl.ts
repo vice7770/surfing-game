@@ -21,6 +21,7 @@
  * - `writeCurls`: the curl's slices for the snapshot (`CURL_FIELD`), which `SpillingCurlMesh` lofts.
  */
 import { orthogonalGradient, overturn, overturnParameter, overturnSize, type OverturnShape } from './Overturn';
+import { edgeNoise } from './drawnEdges';
 import type { SpillingDrawnLook, SpillingFront } from './SpillingFront';
 import {
   ROLLER_DEFAULTS, ROLLER_FIELD, ROLLER_SLOTS, ROLLER_STRIDE, SectionReader, createLensView, createSection, type RollerGrid, type SpillingRoller,
@@ -99,6 +100,16 @@ export const SPILLING_CURL = {
   shoulderClear: 0.1,
   shoulderTrack: 2,
   shoulderCrest: 0.3,
+  /**
+   * The straight map (`raggedShoulder`; canyon-straight, 2026-12-23): the cleared stretch ended at one x, where its reach
+   * ran out or the crest fell too low, so the foam past it kept a ruler's edge all along the clearing. There the clearing
+   * fades over the last `shoulderEase` m of the stretch, and its end wanders by up to `shoulderWander` m, by a noise over
+   * `shoulderGrain` m across shore and `shoulderLife` s.
+   */
+  shoulderEase: 9,
+  shoulderWander: 7,
+  shoulderGrain: 9,
+  shoulderLife: 16,
 } as const;
 
 /**
@@ -237,6 +248,8 @@ export interface SpillingCurlOptions {
    * (`?curlLocal=off`, the before).
    */
   local?: boolean;
+  /** Whether the clearing of old foam on a shoulder ends raggedly along the crest (`SPILLING_CURL.shoulderEase`…; the straight map). */
+  raggedShoulder?: boolean;
   /**
    * The still depth a column's waves break in, m, at along-shore position x, where it differs from the sea's
    * (`breakerDepth`): the Canyon's reef bowl (canyon-b), whose platform carries the waves unbroken to its face, so even
@@ -317,6 +330,8 @@ export class SpillingCurl implements SpillingDrawnLook {
   private readonly reader = new SectionReader();
   private readonly section = createSection();
   private readonly reach = { top: 0, bottom: 0 };
+  /** `clearShoulder`'s scratch: the crest's z in each column of the stretch it clears. */
+  private stretch = new Float64Array(0);
   /** The H a column without a lens or a section takes, m. */
   private readonly nominal: number;
   /** The span's steep end, ψ0 (`SpillingCurlOptions.psiMax`), and where the lip lands, as a share of H (`landingShare`). */
@@ -753,10 +768,11 @@ export class SpillingCurl implements SpillingDrawnLook {
    * ahead of a front that no onset has joined to a wave yet, which no band holds), and its drawn air (`shoulderAir`, read
    * by `airShare`): never felt (the foam is drawn only, and the bores the air reads are not its values). Behind each
    * front nothing changes, so the broken part's whitewater and its lace trail are as they were; nor where another wave
-   * breaks further along the crest, which ends the shoulder.
+   * breaks further along the crest, which ends the shoulder. With `raggedShoulder` the clearing's far end
+   * fades and wanders, by a noise over z and `time` (sim time, s).
    */
   clearShoulder(foam: { readonly dense: Float64Array; readonly residual: Float64Array }, drawn: Float64Array | undefined,
-    front: SpillingFront, dt: number): void {
+    front: SpillingFront, dt: number, time = 0): void {
     if (!(dt > 0)) return;
     const { grid, first, last, shoulderAir } = this;
     const { nx, nz, dx, xCenters, zCenters, h, bed, restLevel } = grid;
@@ -767,6 +783,8 @@ export class SpillingCurl implements SpillingDrawnLook {
     const fade = curl.shoulderFade;
     const clear = 1 - Math.exp(-dt / curl.shoulderClear);
     const reach = Math.round(curl.shoulderReach / dx);
+    const ragged = this.options.raggedShoulder === true;
+    const stretch = this.stretch.length >= reach ? this.stretch : (this.stretch = new Float64Array(reach));
     // The first row at or past z (a binary search: the rows stretch offshore).
     const rowOf = (z: number) => {
       let low = 0;
@@ -813,6 +831,8 @@ export class SpillingCurl implements SpillingDrawnLook {
         crestLevel = Math.max(0.05, curl.shoulderCrest * (found.level - restLevel));
       }
       if (!(crestZ === crestZ)) continue;
+      // The stretch, column by column from the front: how far it goes first, so that its far end can fade.
+      let columns = 0;
       for (let d = 1; d <= reach; d += 1) {
         const c = frontColumn + direction * d;
         if (c < first || c >= last) break;
@@ -820,7 +840,6 @@ export class SpillingCurl implements SpillingDrawnLook {
         const crest = highest(c, crestZ, curl.shoulderTrack);
         if (!(crest.level - restLevel >= crestLevel)) break;
         crestZ = crest.z;
-        const along = smooth(0, fade, Math.abs(xCenters[c] - wave.frontX));
         const from = crestZ - curl.shoulderBack - fade;
         const to = crestZ + ahead + fade;
         // Another wave broken on this stretch (a second break along the crest, its front past here): its own whitewater,
@@ -828,9 +847,22 @@ export class SpillingCurl implements SpillingDrawnLook {
         // withheld: shoulder still.
         if (front.waves.some((other) => other !== wave && other.reached[c] === other.reached[c] && other.crest[c] >= from
           && other.crest[c] <= to)) break;
+        stretch[columns] = crestZ;
+        columns += 1;
+      }
+      for (let d = 1; d <= columns; d += 1) {
+        const c = frontColumn + direction * d;
+        const crest = stretch[d - 1];
+        const along = smooth(0, fade, Math.abs(xCenters[c] - wave.frontX));
+        const from = crest - curl.shoulderBack - fade;
+        const to = crest + ahead + fade;
         for (let iz = rowOf(from); iz < nz && zCenters[iz] <= to; iz += 1) {
           const z = zCenters[iz];
-          const shoulder = along * smooth(from, from + fade, z) * (1 - smooth(to - fade, to, z));
+          let shoulder = along * smooth(from, from + fade, z) * (1 - smooth(to - fade, to, z));
+          if (ragged) {
+            shoulder *= smooth(0, curl.shoulderEase, (columns + 1 - d) * dx
+              - curl.shoulderWander * edgeNoise(z / curl.shoulderGrain, time / curl.shoulderLife, 15485863));
+          }
           const keep = 1 - shoulder * clear;
           const i = iz * nx + c;
           foam.dense[i] *= keep;

@@ -2,6 +2,8 @@ import { DataTexture, DataUtils, HalfFloatType, LinearFilter, LinearMipmapLinear
 import { devParam } from '../../devTools';
 import { seededRandom } from '../../wave/random';
 import { WATER_IOR } from '../waterOptics';
+import { faceLightOn, onFaceLightChange } from './faceLight';
+import { glitterMode, onGlitterChange } from './glitter';
 import { GLOW_ATTENUATION, GLOW_HG_G } from './waterGlow';
 
 /**
@@ -79,7 +81,7 @@ export function waterMoodConfig(spot: string, search?: string): { waterMood?: 'b
   return spot === 'canyon' && waterMoodSwitch(search) === 'bold' ? { waterMood: 'bold' } : {};
 }
 
-/** What the programs compile with now: off until a sea's config says otherwise. `version` and `rewrite`: a dev page's, to tune the program live. */
+/** What the programs compile with now: off until a sea's config says otherwise (`refresh`). `version` and `rewrite`: a dev page's, to tune the program live. */
 export const waterMood: { on: boolean; version: string; rewrite: (shader: MoodShader, part: 'tank' | 'far') => void } = { on: false, version: '', rewrite: moodRewrite };
 const listeners = new Set<() => void>();
 
@@ -89,12 +91,32 @@ export function onWaterMoodChange(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-/** The switch as a sea's config says (absent: off). */
-export function applyWaterMoodConfig(config: { waterMood?: 'bold' } | undefined): void {
-  const on = config?.waterMood === 'bold';
+/** What the sea's config says, and what the player's row "Big-wave light" says. */
+let asked = false, wanted = true;
+
+/**
+ * On where the sea and the player both want it, and the water's program has what it is built on: the whole glitter (the
+ * rich sea, so High and Ultra) and `?faceLight=midday`. Without those the sky alone would change, over today's water.
+ */
+function refresh(): void {
+  const on = asked && wanted && glitterMode.on && faceLightOn();
   if (waterMood.on === on) return;
   waterMood.on = on;
   for (const listener of listeners) listener();
+}
+onGlitterChange(refresh);
+onFaceLightChange(refresh);
+
+/** The switch as a sea's config says (absent: off). */
+export function applyWaterMoodConfig(config: { waterMood?: 'bold' } | undefined): void {
+  asked = config?.waterMood === 'bold';
+  refresh();
+}
+
+/** The player's row, from the next picture; nothing without the switch. */
+export function setWaterMoodWanted(on: boolean): void {
+  wanted = on;
+  refresh();
 }
 
 /** A Rich program's cache-key part: empty with the switch off. */
@@ -403,6 +425,9 @@ float moodHidden( vec3 ray, float eyeDistance ) {
   vec3 far = vec3( ${n(P2)}, ${n(P3)}, ${n(P4)} ) / max( along, 0.05 );
   vec3 over = ( moodH.yzw - moodH0 ) / far - ray.y;
   vec3 hidden = smoothstep( vec3( -0.02 ), vec3( 0.06 ), over );
+  // Only water that rises ahead is a wall. Down the wave's back the ray meets the open sea, which mirrors the sky again:
+  // without this a dark line ran along the crest.
+  hidden *= smoothstep( vec3( 0.0 ), vec3( 0.05 ), ( moodH.yzw - moodH0 ) / far );
   return max( hidden.x, max( hidden.y, hidden.z ) ) * smoothstep( 0.05, 0.2, along ) * ( 1.0 - smoothstep( 20.0, 70.0, eyeDistance ) );
 }
 `;
@@ -440,7 +465,7 @@ const STREAKS = '  waterSlope += faceStreakSlope( vWaterWorld, vWaterFlow, water
 const CHOP_STATS = 'waterChopStats( vWaterWorld.xz, waterTime, dFdx( vWaterWorld.xz ), dFdy( vWaterWorld.xz ), waterChopMean, waterChopSpread );';
 const CHOP_SPREAD = 'glitterCov += waterChop * waterChop * ( 1.0 - exp( -glitterDistance / 40.0 ) )';
 const COVER = 'waterGlitterCover = waterCover;', THIN_COVER = 'waterGlitterCover = waterThinSurface;';
-const ROLLER = 'waterRollerAt( vWaterWorld.xz, waterTime );';
+const ROLLER = 'waterRollerAt( vWaterWorld.xz, waterTime );', ROLLER_FRONT = 'float toe = xi - waterRollerToe( xz.x, time, roughness ) / len;';
 
 /** The rewrite of a Rich water program: the tank's (and the edge band's, built from it) or the far ocean's. */
 export function moodRewrite(shader: MoodShader, part: 'tank' | 'far'): void {
@@ -498,8 +523,14 @@ export function moodRewrite(shader: MoodShader, part: 'tank' | 'far'): void {
   f = once(f, cover, `${cover}\n  moodFoam = ${cover === COVER ? 'waterCover * waterFoamColor' : 'waterThinSurface * waterThinOpaque'};`);
   if (part === 'tank') {
     if (f.includes(STREAKS)) f = once(f, STREAKS, '');
-    // A weak young roller ends with a straight edge where the next column of the sea belongs to another one: it comes in softly.
-    if (f.includes(ROLLER)) f = once(f, ROLLER, `${ROLLER}\nwaterRollerCover *= smoothstep( 0.05, 0.6, waterRollerCover );`);
+    // A young roller half a metre long has its ragged front thrown as far as a grown one's, up to a metre or more, and
+    // where that throw turns back within a metre it leaves a straight edge. Here the throw is held to the roller's own
+    // length, and while the roller is weak it comes in softly.
+    if (f.includes(ROLLER) && f.includes(ROLLER_FRONT)) {
+      f = once(f, ROLLER, `${ROLLER}\nwaterRollerCover *= smoothstep( 0.05, 0.6, waterRollerCover );`);
+      f = once(f, ROLLER_FRONT, `float moodHeld = mix( 0.05, 0.6, smoothstep( 1.0, 5.0, len ) );
+      float toe = xi - clamp( waterRollerToe( xz.x, time, roughness ) / len, -moodHeld, moodHeld );`);
+    }
     // Where there is little foam the pattern draws single cell walls, pale lines with corners on this dark water: they fade.
     f = once(f, 'vec2 waterChurn = waterChurnAt(', 'waterLace *= smoothstep( 0.15, 0.7, vWaterFoam );\n  vec2 waterChurn = waterChurnAt(');
     f = once(f, 'vec2 waterSkyDfg = vec2( 0.0 );', `vec2 waterSkyDfg = vec2( 0.0 );\n${mirrorPars}`);

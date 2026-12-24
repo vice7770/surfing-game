@@ -8,6 +8,8 @@
  * report also gives the drift in the cells the reference holds in shallow water
  * this step (its mask off); `&hs=` and `&period=` choose the swell (the Reef's
  * Big: `?spot=reef&hs=3&period=17`).
+ * `?mode=sea` steps the page's own sea (its switches, so `&canyonLine=reef` too) on the device alone, for how long it stays
+ * whole, or with `&against=1` beside a CPU copy of the same water (canyon-reef, 2026-12-23).
  * `?mode=lips` and `?mode=probes` hold the tiers' lips, tubes, whitewater and
  * stability side by side (src/dev/tierParityPage.ts).
  */
@@ -76,6 +78,25 @@ function drift(reference: BoussinesqSolver, device: BoussinesqSolver): {
     }
   }
   return { eta: worst, etaRms: Math.sqrt(squared / Math.max(1, signal)), flux, breaking: breaking / Math.max(1, wet), held, heldCells, shallow, shallowCells };
+}
+
+/** Where two waters are furthest apart, and where one breaks and the other does not (its middle and reach): for `?mode=sea&against=1`. */
+function apart(reference: BoussinesqSolver, device: BoussinesqSolver): string {
+  let worst = 0;
+  let cell = 0;
+  const xs: number[] = [];
+  const zs: number[] = [];
+  for (let i = 0; i < reference.h.length; i += 1) {
+    if (reference.h[i] <= 0.01 && device.h[i] <= 0.01) continue;
+    const difference = Math.abs(device.h[i] - reference.h[i]);
+    const x = reference.xCenters[i % reference.nx];
+    const z = reference.zCenters[Math.floor(i / reference.nx)];
+    if (difference > worst) [worst, cell] = [difference, i];
+    if ((reference.breakingStrength[i] > 0) !== (device.breakingStrength[i] > 0)) { xs.push(x); zs.push(z); }
+  }
+  const at = (values: number[], share: number) => values.sort((a, b) => a - b)[Math.floor(share * (values.length - 1))].toFixed(0);
+  return ` · furthest apart at x ${reference.xCenters[cell % reference.nx]}, z ${reference.zCenters[Math.floor(cell / reference.nx)]} (${reference.h[cell].toFixed(2)} m deep)`
+    + (xs.length ? ` · breaking differs in ${xs.length} cells, x ${at(xs, 0)}…${at(xs, 0.5)}…${at(xs, 1)}, z ${at(zs, 0)}…${at(zs, 0.5)}…${at(zs, 1)}` : '');
 }
 
 /** Hold the same plunge zone in both solvers, on the reference's most strongly breaking wet cell, along its flow. */
@@ -634,10 +655,76 @@ async function replay(): Promise<void> {
   say('DONE');
 }
 
+/**
+ * The page's own sea (`surfZoneConfigFor` with this page's switches; `&spot=`, `&size=`, `&seed=`) spun up and stepped on
+ * this page's GPU for `&seconds=`: every ten seconds the cells gone bad (not a number, or below no water), the highest water
+ * and the fastest flow. `&against=1`: from the end of the spin-up a second sea starts on the same water on the CPU, each with
+ * its own hold reading its own white, and each second says how far the device's water is from it.
+ */
+async function sea(): Promise<void> {
+  const params = new URLSearchParams(location.search);
+  const spot = (params.get('spot') ?? 'canyon') as SurfZoneConfig['spot'];
+  const size = (params.get('size') ?? 'medium') as SwellSize;
+  const seconds = Number(params.get('seconds') ?? 20);
+  const against = params.get('against') === '1';
+  const settings = physicalSettingsFor(spot, { swell: size, tide: 'mid', wind: 'calm', time: 'midday' }, { stage: 2, compute: 'auto' });
+  const config = surfZoneConfigFor(settings, Number(params.get('seed') ?? 1), true);
+  const result: Record<string, unknown> = { spot, size, seed: config.seed, line: config.canyonLine, seconds, against, phase: 'spinning up', rows: [] };
+  (window as unknown as { gpuCheck: unknown }).gpuCheck = result;
+  const simulation = new SurfZoneSimulation(config, 'warm');
+  const solver = simulation.solver as BoussinesqSolver;
+  const device = await GpuBoussinesq.create(solver);
+  if (!device) {
+    say('No WebGPU device for this sea.');
+    return;
+  }
+  simulation.device = device;
+  say(`${spot} ${size} seed ${config.seed}, line ${config.canyonLine ?? 'none'}, third-order faces ${solver.sharpCrests ? 'on' : 'off'}, ${solver.nx} × ${solver.nz} cells: spinning up on the GPU…`);
+  await simulation.spinUp();
+  let copy: SurfZoneSimulation | undefined;
+  if (against) {
+    copy = new SurfZoneSimulation(config, 'warm');
+    copy.importState(simulation.exportState());
+    // Both holds take the white they find as running, so they start alike.
+    simulation.hold?.reset(solver.time);
+  }
+  result.phase = 'stepping';
+  let ms = 0;
+  let bad = 0;
+  for (let frame = 1; frame <= seconds * 60; frame += 1) {
+    const from = performance.now();
+    await simulation.stepAsync(SURF_ZONE_STEP);
+    ms += performance.now() - from;
+    copy?.step(SURF_ZONE_STEP);
+    if (copy ? frame % 60 !== 0 && ![1, 2, 5, 10, 20, 40].includes(frame) : frame % 600 !== 0) continue;
+    let high = 0;
+    let fast = 0;
+    for (let i = 0; i < solver.h.length; i += 1) {
+      const h = solver.h[i];
+      if (!(h >= 0) || !Number.isFinite(solver.qx[i]) || !Number.isFinite(solver.qz[i])) bad += 1;
+      else if (h > 0.05) {
+        high = Math.max(high, h + solver.bed[i] - solver.restLevel);
+        fast = Math.max(fast, Math.hypot(solver.qx[i], solver.qz[i]) / h);
+      }
+    }
+    const row: Record<string, number> = { t: frame / 60, bad, high, fast, ms: ms / frame };
+    if (copy) Object.assign(row, drift(copy.solver as BoussinesqSolver, solver));
+    const where = copy ? apart(copy.solver as BoussinesqSolver, solver) : '';
+    (result.rows as unknown[]).push(row);
+    say(`t ${(frame / 60).toFixed(copy ? 2 : 0)} s · bad cells ${bad} · highest water ${high.toFixed(2)} m · fastest ${fast.toFixed(1)} m/s · ${(ms / frame).toFixed(1)} ms a step`
+      + (copy ? ` · max |Δh| ${row.eta.toExponential(2)} m · rms Δh / rms η ${row.etaRms.toExponential(2)} · max |Δq| ${row.flux.toExponential(2)} m²/s · breaking disagrees on ${(100 * row.breaking).toFixed(2)} %${where}` : ''));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    if (bad) break;
+  }
+  result.phase = 'done';
+  device.dispose();
+  say('DONE');
+}
+
 const parameters = new URLSearchParams(location.search);
 const mode = parameters.get('mode');
 const checks: Record<string, () => Promise<void>> = {
-  worker: throughput, chop, fine, pipeline, replay,
+  worker: throughput, chop, fine, pipeline, replay, sea,
   lips: () => lipParity({ say, live }, parameters),
   probes: () => probeParity({ say, live }, parameters),
 };

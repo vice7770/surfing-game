@@ -48,6 +48,119 @@ export const DRAWN_EDGES = {
 } as const;
 
 /**
+ * The drawn white's ends wander along the crest on the straight map (canyon-straight, 2026-12-23): there a wave that starts to
+ * break at the reef's corner, breaks harder over the reef, or stops running along its crest does so in the same columns all
+ * the way in, so its white and the foam it leaves kept a ruler's edge at one x for 20 m and more, on both sides of a strip.
+ * Each end of a row's white, and each step down in it, draws back by 0 to `reach` m (past it nothing breaks, so it cannot
+ * reach out), by a noise of its own over `grain` m across shore, `along` m along the crest and `life` s; none where a lip
+ * came down in the last `young` s, and growing from there over `clear` m, so its white starts where it lands. Only short
+ * pieces: white at least `whole` m long along the crest (gaps up to `gap` m counted in) keeps all of it, since a long
+ * front drawn back at its end only lost white, a fifth of Small's.
+ */
+export const DRAWN_WANDER = { reach: 7, grain: 9, along: 24, life: 16, clear: 10, young: 1.5, near: 14, whole: 15, gap: 5 } as const;
+
+/**
+ * How far each column's white may wander in the row at z, 0 to 1 (`DRAWN_WANDER`): 0 where the crest of a wave whose front
+ * came by less than `young` s ago (`age`, s; NaN: none lately) lies within `near` m of the row (`crest`, z, m), growing with
+ * the distance from there over `clear` m. Another wave's white in the same columns, a wavelength in, wanders.
+ */
+export function wanderShare(age: ArrayLike<number>, crest: ArrayLike<number>, z: number, dx: number, share: Float64Array): void {
+  const count = share.length;
+  const { young, near, clear } = DRAWN_WANDER;
+  const step = dx / clear;
+  let last = 1;
+  for (let k = 0; k < count; k += 1) {
+    const off = z - crest[k];
+    last = age[k] < young && off < near && off > -near ? 0 : Math.min(1, last + step);
+    share[k] = last;
+  }
+  last = 1;
+  for (let k = count - 1; k >= 0; k -= 1) {
+    last = Math.min(share[k], last + step);
+    share[k] = last;
+  }
+}
+
+/** `wanderRow`'s scratch, a row's length each. */
+export interface WanderScratch {
+  readonly row: Float64Array;
+  readonly long: Float64Array;
+  readonly spare: Float64Array;
+}
+
+export function wanderScratch(count: number): WanderScratch {
+  return { row: new Float64Array(count), long: new Float64Array(count), spare: new Float64Array(count) };
+}
+
+/** Each cell of `to`: the least (`sign` 1) or the most (-1) of `from` over the cells `low` to `high` off it, inside the row. */
+function slide(from: Float64Array, to: Float64Array, count: number, low: number, high: number, sign: number): void {
+  let at = -1;
+  for (let k = 0; k < count; k += 1) {
+    const last = Math.min(count - 1, k + high);
+    let next = last;
+    if (at < k + low || at < 0) {
+      at = Math.max(0, k + low);
+      next = at + 1;
+    }
+    for (; next <= last; next += 1) if (sign * from[next] <= sign * from[at]) at = next;
+    to[k] = from[at];
+  }
+}
+
+/**
+ * Draws the short pieces of one row's white back from their ends (`DRAWN_WANDER`): `values[start .. start + share.length)`,
+ * cells `dx` apart, at across-shore position z and sea time `time`; each cell takes the least of itself and of the row as
+ * far to either side as the noise there and its `share` say, but no less than what runs on through it for `whole` m.
+ * Only lowers values.
+ */
+export function wanderRow(values: Float64Array, start: number, dx: number, z: number, time: number, share: ArrayLike<number>, scratch: WanderScratch): void {
+  const count = share.length;
+  const { row, long, spare } = scratch;
+  let first = 0;
+  while (first < count && !(values[start + first] > 0)) first += 1;
+  if (first === count) return;
+  let last = count - 1;
+  while (!(values[start + last] > 0)) last -= 1;
+  for (let k = 0; k < count; k += 1) row[k] = values[start + k];
+  const { reach, grain, along, life, whole, gap } = DRAWN_WANDER;
+  // What is long: the gaps closed (the most, then the least over `gap`), then the short pieces opened away (the least, then
+  // the most over `whole`).
+  const near = Math.round(gap / dx), far = Math.max(1, Math.round(whole / dx)) - 1;
+  slide(row, spare, count, 0, near, -1);
+  slide(spare, long, count, -near, 0, 1);
+  slide(long, spare, count, 0, far, 1);
+  slide(spare, long, count, -far, 0, -1);
+  const v = z / grain;
+  // The noise turns slowly along the crest: read at every fourth of its cells, linear between.
+  const knot = Math.max(1, Math.round(along / 4 / dx));
+  const now = Math.floor(time / life);
+  const turn = time / life - now;
+  const ease = turn * turn * (3 - 2 * turn);
+  const noise = (k: number, side: number) => {
+    const u = (k * dx) / along;
+    const a = edgeNoise(u, v, side + now);
+    return a + (edgeNoise(u, v, side + now + 1) - a) * ease;
+  };
+  const read = (at: number) => {
+    const cell = Math.min(count - 2, Math.max(0, Math.floor(at)));
+    return row[cell] + (row[cell + 1] - row[cell]) * Math.min(1, Math.max(0, at - cell));
+  };
+  for (let k = first; k <= last; ) {
+    const next = (Math.floor(k / knot) + 1) * knot;
+    const low = noise(next - knot, 104729);
+    const high = noise(next - knot, 1299709);
+    const lowStep = (noise(next, 104729) - low) / knot;
+    const highStep = (noise(next, 1299709) - high) / knot;
+    for (; k < next && k <= last; k += 1) {
+      const off = k - next + knot;
+      const most = (share[k] * reach) / dx;
+      const back = Math.min(read(k - most * (low + lowStep * off)), read(k + most * (high + highStep * off)));
+      values[start + k] = Math.min(row[k], Math.max(long[k], back));
+    }
+  }
+}
+
+/**
  * The lip's landing end of the runs (`DRAWN_EDGES.peel*`): which way the front advances along x, each cell's age (s
  * since its wave's front reached it; NaN: no lip there, frayed in full), and until what age its end counts as young.
  */

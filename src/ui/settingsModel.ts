@@ -1,5 +1,5 @@
 import { REBINDABLE, buttonLabel, keyLabel, rebind, shownInputs, type Action, type PadKind } from '../game/Bindings';
-import { NEXT_WAVE_FIELDS, withAdvanced, withPreset } from '../game/Graphics';
+import { NEXT_WAVE_FIELDS, bigWaveLightFits, withAdvanced, withPreset } from '../game/Graphics';
 import type { AdvancedGraphics, GameSettings, GraphicsPreset, SettingsTab } from '../game/Settings';
 import { MAX_DEADZONE } from '../game/Sticks';
 import type { SteamStatus } from '../game/steam/SteamControllerDriver';
@@ -31,6 +31,8 @@ export interface SettingsContext {
   slowBoard?: boolean;
   /** `?bodyMoves=clips`: the row that turns the surfer's new movements on or off is shown; without the switch it is not listed. */
   bodyMoves?: boolean;
+  /** `?waterMood=bold`: the row that turns the Canyon's big-wave light on or off is shown, where the settings can draw it; without the switch it is not listed. */
+  bigWaveLight?: boolean;
 }
 
 const options = (prefix: string, values: readonly string[]): Option[] =>
@@ -60,6 +62,7 @@ function graphicsRows(settings: GameSettings, context: SettingsContext): Row[] {
     { kind: 'choice', id: 'waterSimulation', label: t('settings.waterSimulation'), value: g.waterSimulation, options: options('settings.water', ['auto', 'fast', 'accurate']), nextWave: nextWave('waterSimulation') },
     { kind: 'choice', id: 'seaDetail', label: t('settings.seaDetail'), value: g.seaDetail, options: options('settings.sea', ['standard', 'rich']), nextWave: nextWave('seaDetail') },
     { kind: 'choice', id: 'waterLook', label: t('settings.waterLook'), value: g.waterLook, options: options('settings.waterLook', ['classic', 'rich']) },
+    ...(context.bigWaveLight && bigWaveLightFits(g) ? [{ kind: 'toggle' as const, id: 'bigWaveLight', label: t('settings.bigWaveLight'), value: g.bigWaveLight }] : []),
     // The glow and colour grade, offered with the Rich look only.
     ...(g.waterLook === 'rich' ? [{ kind: 'toggle' as const, id: 'glow', label: t('settings.glow'), value: g.glow }] : []),
     // Its anti-aliasing, while the glow is on.
@@ -170,8 +173,8 @@ export function applyRow(settings: GameSettings, id: string, value: string | num
   if (AUDIO.has(id)) return { tab: 'audio', patch: { [id]: value } };
   if (CONTROLS.has(id)) return { tab: 'controls', patch: { [id]: value } };
   if (id === 'preset') return { tab: 'graphics', patch: withPreset(settings.graphics, value as GraphicsPreset, settings.detected) };
-  // The glow is no preset's: it keeps the preset.
-  if (id === 'glow') return { tab: 'graphics', patch: { glow: value === true } };
+  // The glow and the big-wave light are no preset's: they keep the preset.
+  if (id === 'glow' || id === 'bigWaveLight') return { tab: 'graphics', patch: { [id]: value === true } };
   if (id === 'glowAntialias') return { tab: 'graphics', patch: { glowAntialias: Number(value) === 4 ? 4 : 2 } };
   if ((ADVANCED as readonly string[]).includes(id)) {
     const typed = id === 'frameLimit' && value !== 'screen' ? Number(value) : value;

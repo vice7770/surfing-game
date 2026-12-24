@@ -25,7 +25,7 @@ import { clearTubeShade, loftMeanRay, updateTubeShade } from '../scene/water/tub
 import { RiderMotion } from '../scene/rig/riderMotion';
 import { RIG_SWITCHES, bodyMovesSwitch, turnBodySwitches } from '../scene/rig/stanceBlend';
 import { SnapshotTrack } from './snapshotTrack';
-import { POINT, createRiderVisualState, readRiderSnapshot } from '../scene/rig/riderVisualState';
+import { NO_STROKE, NO_WHITE, POINT, createRiderVisualState, readRiderSnapshot } from '../scene/rig/riderVisualState';
 import { LeashCord } from '../scene/board/LeashCord';
 import { HoldReading } from './holdReading';
 import { EdgeBand } from '../scene/EdgeBand';
@@ -52,7 +52,7 @@ import { sampleSurfaceHeight, type WaterSurface } from '../scene/WaterSurface';
 import { SpillingCurlMesh } from '../scene/SpillingCurlMesh';
 import { RollerFrontMesh, rollerFrontMode } from '../scene/RollerFrontMesh';
 import type { WaterLook } from '../scene/water/waterLook';
-import { createSpot, smoothstep, type BarBreakRule, type CanyonLine, type CanyonMiddle, type SpotName } from '../wave/Bathymetry';
+import { CANYON_TERRACE, createSpot, smoothstep, type BarBreakRule, type CanyonLine, type CanyonMiddle, type SpotName } from '../wave/Bathymetry';
 import { CANYON_HOLD } from '../wave/CanyonHold';
 import { FarFieldProfile } from '../wave/FarFieldProfile';
 import { MIXED_PEAK_FIT, skillForPeel } from '../wave/Breaking';
@@ -447,7 +447,19 @@ export interface HostExtras {
  * the page decides. Shared with the dev pages that time the game's own seas (gpu-check's `?mode=pipeline`).
  */
 export function surfZoneConfigFor(settings: PhysicalSettings, seed: number, tier: boolean, overrides: Partial<SurfZoneConfig> = {}): SurfZoneConfig {
-  return poolRefConfig(switchedConfigFor(settings, seed, tier, overrides), poolWindowSwitch().poolWindow, poolHeldOld(), poolReefShort(), poolReachLong());
+  return poolRefConfig(canyonReefConfig(switchedConfigFor(settings, seed, tier, overrides)), poolWindowSwitch().poolWindow, poolHeldOld(), poolReefShort(), poolReachLong());
+}
+
+/**
+ * A config on the Canyon's straight map with the slanted reef (`canyonLine` 'reef', `?canyonLine=reef`; `CANYON_TERRACE`):
+ * version B's tank, without what belongs to its sandbars (their middle peak, breaking rule, held arms and steep pocket),
+ * and its swell nearly one direction (`CANYON_TERRACE.spreading`), so its waves come in straight; a sea asked for broader
+ * than the game's own (the Wave Lab's spread) stays as asked. Any other config, as given.
+ */
+export function canyonReefConfig(config: SurfZoneConfig): SurfZoneConfig {
+  if (config.spot !== 'canyon' || config.canyonLine !== 'reef') return config;
+  const { canyonMiddle, barBreak, canyonHold, canyonHoldLimit, canyonPocket, ...rest } = config;
+  return { ...rest, canyonBed: 'b', spreading: config.spreading >= REFRACTED_SPREADING ? Math.max(config.spreading, CANYON_TERRACE.spreading) : config.spreading };
 }
 
 /**
@@ -868,12 +880,14 @@ export function canyonMiddleSwitch(search?: string): { canyonMiddle?: CanyonMidd
  * The `?canyonLine=straight` dev switch (`SurfZoneConfig.canyonLine`, canyon-straight; the owner, 2026-12-15: "the wave is
  * also not straight … this wave is not parellel to the beach its clearly arc. this needs to be fixed"): version B's two
  * outer arms run on to the map's edges, and the two deep lanes at its sides go. Two lengths in the bed
- * (`CANYON_STRAIGHT_REACH`). Off by default; read on version B alone (`?canyonWaves=true` or `?canyonBed=b`); anything
- * else, nothing.
+ * (`CANYON_STRAIGHT_REACH`). Off by default; read on version B alone (`?canyonWaves=true` or `?canyonBed=b`).
+ *
+ * `?canyonLine=reef` (canyon-reef, 2026-12-23): the straight map with the slanted reef, with its own swell and breaking
+ * (`canyonReefConfig`); off by default, and it needs no other switch. Anything else, nothing.
  */
 export function canyonLineSwitch(search?: string): { canyonLine?: CanyonLine } {
   const line = devParam('canyonLine', search)?.trim().toLowerCase();
-  return line === 'straight' ? { canyonLine: line } : {};
+  return line === 'straight' || line === 'reef' ? { canyonLine: line } : {};
 }
 
 /**
@@ -2748,7 +2762,7 @@ export class PhysicalMode {
     // A swept spot without the crash (the Canyon) keeps its own white: its lip sheets and foam balls as before.
     this.sweptCrash = sweptCrashOn(config);
     // A rock floor in its own albedo where the spot has one (the Canyon's ledge, the 2026-10-22 playtest): drawn only.
-    const rockCover = rockCoverFor(config.spot, config.canyonBed, config.canyonMiddle, config.canyonLine);
+    const rockCover = rockCoverFor(config.spot, config.canyonBed, config.canyonMiddle, config.canyonLine, config.significantHeight);
     water.setSource(new PhysicalSurfaceSource(new SnapshotSurfZone(host, { sweptBarrel: this.swept }), init.grid.spacing, rockCover));
     if (!this.sweptBarrel) {
       // `?barrelView=phase|front`: the curl flat-coloured by its slices' phase or front (a dev view, the tube review).
@@ -2823,7 +2837,7 @@ export class PhysicalMode {
     // `?boardGroove`, the same way (a room's: absent, so off).
     applyBoardGrooveConfig(config);
     this.curtains.setOptics(optics);
-    const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
+    const spot = createSpot(config.spot, config.seed, { canyonBed: config.canyonBed, canyonMiddle: config.canyonMiddle, canyonLine: config.canyonLine, canyonHeight: config.significantHeight, poolWaves: config.poolWaves, poolBarrel: config.poolBarrel, poolFloor: config.poolFloor, poolSize: config.poolSize, poolWindow: alongShoreOf(config), poolReef: config.poolReef });
     // The tank this swell needs (the wave-sizes spec): the far field and seabed start at its edge.
     const tank = tankLayout(config);
     const offshoreDepth = tank.edgeDepth;
@@ -2850,7 +2864,9 @@ export class PhysicalMode {
     // The Wave Pool: walls and a deck around the window, no open ocean beyond, and a painted concrete floor.
     this.atPool = config.spot === 'pool';
     // The Barrel's straight reef starts near the +x wall: its overview stands down the reef's line, inside the walls.
-    this.camera.overviewSide = this.atPool && poolFloorOf(config) === 'straight' ? (POOL_STRAIGHT.side > 0 ? -1 : 1) : 1;
+    // On the straight Canyon map too: its waves start 65 m from the map's edge and run away from it (`CANYON_TERRACE`).
+    this.camera.overviewSide = this.atPool && poolFloorOf(config) === 'straight' ? (POOL_STRAIGHT.side > 0 ? -1 : 1)
+      : config.spot === 'canyon' && config.canyonLine === 'reef' ? -1 : 1;
     if (this.atPool) {
       this.poolScenery.show({ xMin: windowMin, xMax: windowMax, zBack: tank.offshore, zFront: poolDeckZ(), deck: POOL.deck, floor: POOL.feedDepth + 0.5 }, config.peelingPool === true);
       this.seabed.setPalette('#dfe6e4', '#a9c3c6');
@@ -3017,6 +3033,7 @@ export class PhysicalMode {
       ? {
         paddle: false, popUp: false, steer: 0, ...input, retry,
         ...(spawnAt ? { spawnAt } : {}), ...(place ? { place } : {}), ...(this.stance ? { stance: this.stance } : {}), ...(this.slowBoard !== undefined ? { slowBoard: this.slowBoard } : {}),
+        ...(RIG_SWITCHES.bodyMoves === 'clips' ? { seesWhite: true } : {}),
         ...(this.boardSheets && this.host?.config.boardSpray === 'old' ? { boardSheets: this.boardSheets } : {}),
       } : undefined;
     this.boardSheets = undefined;
@@ -3130,6 +3147,9 @@ export class PhysicalMode {
       this.riderState.touch[0] = status.ride?.touch?.[0] ?? 0;
       this.riderState.touch[1] = status.ride?.touch?.[1] ?? 0;
       this.riderState.pumpSwing = status.ride?.pumpSwing ?? 0;
+      this.riderState.phaseBegan = RIG_SWITCHES.bodyMoves === 'clips' && status.ride?.phase === this.riderState.phase ? status.ride.phaseBegan ?? Number.NaN : Number.NaN;
+      Object.assign(this.riderState.stroke, status.ride?.stroke ?? NO_STROKE);
+      Object.assign(this.riderState.white, status.ride?.white ?? NO_WHITE);
       this.riderState.swim.holding = this.holds.update({
         fallen: this.riderState.phase === 'fallen', asked: this.asking, diving: this.diving, status: status.ride,
         chest: this.riderState.points[POINT.torso], board: this.riderState.boardPosition, turn: this.riderState.boardQuaternion,

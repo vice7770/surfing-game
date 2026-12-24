@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DRAWN_EDGES, edgeNoise, frayBand, frayRow, frayToes, peelWeight } from './drawnEdges';
+import { DRAWN_EDGES, DRAWN_WANDER, edgeNoise, frayBand, frayRow, frayToes, peelWeight, wanderRow, wanderScratch, wanderShare } from './drawnEdges';
 import { SPILLING_FRONT_DEFAULTS, SpillingFront, type SpillingGrid } from './SpillingFront';
 import { SPILLING_FRONT } from './SurfZoneSimulation';
 
@@ -54,6 +54,78 @@ describe('the drawn whitewater\'s edges (the foam look, item 4a)', () => {
     for (let ix = 30; ix < 36; ix += 1) short[ix] = 1;
     frayRow(short, 0, g.nx, g.xCenters, 1, 4, 1);
     expect(Math.max(...short)).toBe(1);
+  });
+
+  // canyon-straight (2026-12-23): on the straight map a break keeps to its columns all the way in, and its white ended at one x.
+  it('draws a short piece of a row\'s white back from both its ends, each by its own noise, and not where a lip is landing', () => {
+    const g = grid();
+    const scratch = wanderScratch(g.nx);
+    const share = new Float64Array(g.nx).fill(1);
+    /** Where the piece's low and high ends lie in each row over 60 m of the way in, at 5.5 m/s: 13 m of white on a weak line. */
+    const edges = (columns: Float64Array | undefined) => {
+      const out = { low: [] as number[], high: [] as number[] };
+      for (let z = -30; z <= 30; z += 1) {
+        const values = new Float64Array(g.nx);
+        for (let ix = 10; ix <= 70; ix += 1) values[ix] = ix >= 30 && ix < 43 ? 1 : 0.1;
+        const before = Float64Array.from(values);
+        if (columns) wanderRow(values, 0, 1, z, 12.3 + z / 5.5, columns, scratch);
+        for (let ix = 0; ix < g.nx; ix += 1) {
+          expect(values[ix]).toBeLessThanOrEqual(before[ix]);
+          // The weak line under it runs on for 60 m, and stays.
+          expect(values[ix]).toBeGreaterThanOrEqual(Math.min(before[ix], 0.1));
+        }
+        let low = 30;
+        while (low < 43 && values[low] < 0.55) low += 1;
+        let high = 42;
+        while (high >= 30 && values[high] < 0.55) high -= 1;
+        // Rows where the two ends met have no piece left.
+        if (low > high) continue;
+        out.low.push(low - 30); out.high.push(42 - high);
+      }
+      return out;
+    };
+    const still = edges(undefined), drawn = edges(share);
+    expect([Math.max(...still.low), Math.max(...still.high)]).toEqual([0, 0]);
+    for (const end of ['low', 'high'] as const) {
+      expect(Math.max(...drawn[end]) - Math.min(...drawn[end]), end).toBeGreaterThanOrEqual(3);
+      expect(Math.max(...drawn[end])).toBeLessThanOrEqual(DRAWN_WANDER.reach + 1);
+    }
+    expect(drawn.low.length).toBeGreaterThan(40);
+    // The two ends each their own way.
+    expect(drawn.low).not.toEqual(drawn.high);
+    // A lip lands in columns 28 to 32: that end stays where it is, and the drawing back grows from there over `clear` m.
+    const age = new Float64Array(g.nx).fill(Number.NaN);
+    for (let ix = 24; ix <= 32; ix += 1) age[ix] = ix < 28 ? DRAWN_WANDER.young + 0.1 * (28 - ix) : 0.5;
+    const near = new Float64Array(g.nx);
+    const crest = new Float64Array(g.nx).fill(-3);
+    wanderShare(age, crest, 0, 1, near);
+    expect(Array.from(near.slice(28, 33))).toEqual(new Array(5).fill(0));
+    expect(near[32 + DRAWN_WANDER.clear / 2]).toBeCloseTo(0.5, 9);
+    expect(near[32 + DRAWN_WANDER.clear]).toBeCloseTo(1, 9);
+    expect(Math.max(...edges(near).low)).toBe(0);
+    // A row of an older wave, further in than that lip's own face, is drawn back as if there were none.
+    const inshore = new Float64Array(g.nx);
+    wanderShare(age, crest, -3 + DRAWN_WANDER.near, 1, inshore);
+    expect(inshore.every((v) => v === 1)).toBe(true);
+    // The same row and time, the same white.
+    expect(edges(share)).toEqual(drawn);
+  });
+
+  it('leaves a long front\'s white whole, its ends, its steps and its small gaps, and a row without white', () => {
+    const g = grid();
+    const scratch = wanderScratch(g.nx);
+    const share = new Float64Array(g.nx).fill(1);
+    const front = new Float64Array(g.nx);
+    // 24 m at 1, 20 m at 0.4, and a gap of 4 m in the first, 9 m from its end.
+    for (let ix = 15; ix < 59; ix += 1) front[ix] = ix < 39 ? 1 : 0.4;
+    for (let ix = 24; ix < 28; ix += 1) front[ix] = 0;
+    for (const row of [front, new Float64Array(g.nx)]) {
+      for (let z = -30; z <= 30; z += 1) {
+        const values = Float64Array.from(row);
+        wanderRow(values, 0, 1, z, 12.3 + z / 5.5, share, scratch);
+        expect(values).toEqual(row);
+      }
+    }
   });
 
   it('counts runs through the breaking\'s small gaps as one', () => {

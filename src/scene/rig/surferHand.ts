@@ -93,6 +93,8 @@ export interface HandPlace {
   late: number;
   /** How far the hand is in the water, 0 to 1: the fingers trail and hang. */
   touch: number;
+  /** The fingers stay together as a swing ends (a paddler's). */
+  together?: boolean;
   /** The deck under the hand: its normal, the wrist's height over it, m, and how much of the hand is over it, 0 to 1. */
   deck?: { up: Vector3; high: number; over: number };
 }
@@ -205,8 +207,9 @@ export class SurferHand {
     drop = limited(drop, drop > 0 ? HAND_LIMITS.palm : HAND_LIMITS.back);
     let side = Math.asin(Math.max(-1, Math.min(1, -M.dot(T)))) / DEG;
     side = limited(side, side > 0 ? HAND_LIMITS.little : HAND_LIMITS.thumb);
-    let curl = Math.max(0, pose.curl + END.curl * this.arrives);
-    let open = Math.min(1, pose.open + END.open * this.arrives);
+    const arrives = place.together ? 0 : this.arrives;
+    let curl = Math.max(0, pose.curl + END.curl * arrives);
+    let open = Math.min(1, pose.open + END.open * arrives);
     open += (1 - open) * 0.8 * place.touch;
     const flat = place.deck && place.deck.over > 0 ? this.offDeck(place.deck, F, drop, side) - drop : 0;
     const most = this.step < 0 ? Infinity : WRIST * this.step;
@@ -227,6 +230,15 @@ export class SurferHand {
     const hint = this.late.copy(B).multiplyScalar(Math.cos(drop * DEG)).addScaledVector(F, Math.sin(drop * DEG));
     orientBone(bone, this.along, this.back, M, hint);
     if (share < 1) this.mix(drawn, share);
+    this.bend(curl, open, share);
+  }
+
+  /** The fingers alone, for a hand the rig turns itself: bent as at rest by `curl` and apart by `open` (`HandPose`), `share` of the way from how they were drawn before. */
+  fingers(curl: number, open: number, share = 1): void {
+    this.bend(curl, open, share);
+  }
+
+  private bend(curl: number, open: number, share: number): void {
     for (const joint of this.joints) {
       const { quaternion } = joint.bone;
       const want = this.turn.setFromAxisAngle(joint.axis, joint.bend * curl);
@@ -235,7 +247,7 @@ export class SurferHand {
       if (share < 1) quaternion.slerp(want, share);
       else quaternion.copy(want);
     }
-    bone.updateMatrixWorld(true);
+    this.bone.updateMatrixWorld(true);
   }
 
   /**

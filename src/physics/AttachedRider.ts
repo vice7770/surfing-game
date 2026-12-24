@@ -2395,6 +2395,24 @@ export type RiderPhase = PosePhase | 'recover';
 /** Why a stand has no support: the contact strained lately, the board sank into the surface, the feet landed under water, or there was no water. */
 export type StandRefusal = 'strained' | 'sinking' | 'feet under water' | 'no water';
 
+/**
+ * A paddler's arms (`AttachedRider.paddleStroke`), for the drawing. An arm's cycle runs 0–1: at 0 its hand takes hold of the
+ * water, until `pull` it pulls, then it lets go, comes forward and reaches out for the next hold.
+ */
+export interface PaddleStroke {
+  /** An arm strokes: paddling, or one arm turning the board round. Lying still, ducking, climbing on or getting up: no. */
+  strokes: boolean;
+  /** Where each arm is in its cycle, 0–1. */
+  left: number;
+  right: number;
+  /** How long a whole cycle takes now, s, and the share of it an arm pulls. */
+  cycle: number;
+  pull: number;
+  /** How hard each arm pulls against an even stroke's 1; 0 for one that rests. */
+  leftEffort: number;
+  rightEffort: number;
+}
+
 /** The latest pop-up: how it ended, how long it took to stand, s, and its peak landing load, body weights, with the front foot's share then. */
 export interface PopUpReport {
   outcome: 'none' | 'rising' | 'stood';
@@ -7035,6 +7053,20 @@ export class AttachedRider {
     const steer = Math.max(-1, Math.min(1, this.steer + this.hold));
     const outside = side === 1 ? steer : -steer;
     return this.paddle ? 1 + STEER_STROKE * outside : Math.max(0, outside);
+  }
+
+  /** How long the rider has been in its phase, s. Read for the drawing. */
+  get inPhase(): number {
+    return this.phaseTime;
+  }
+
+  /** The arms' strokes now (`PaddleStroke`), for the drawing: read from the ride, never written. */
+  get paddleStroke(): PaddleStroke {
+    const strokes = this.attached && this.phase === 'prone' && !this.climbing && (this.paddle || this.sweeping) && this.duck.press <= DUCK_BUSY;
+    return {
+      strokes, left: this.armPhase(0), right: this.armPhase(1), cycle: this.strokeCycle, pull: this.pullShare,
+      leftEffort: strokes ? Math.max(0, this.strokeEffort(0)) : 0, rightEffort: strokes ? Math.max(0, this.strokeEffort(1)) : 0,
+    };
   }
 
   /** Paddling straight, the correction that brings the board back to its line; steering, a new line. */
