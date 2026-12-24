@@ -1331,6 +1331,16 @@
    }
   },
   {
+   "id": "fall.bits3-muscles-catch",
+   "program": "fall-bits3.mjs",
+   "settings": {
+    "ADDRESS": "{files}/fall-address.txt",
+    "OFF": "&climbWater=board",
+    "ON": "&climbWater=board&fallUp=on&fallBody=muscles",
+    "TW": "catch"
+   }
+  },
+  {
    "id": "lying.stroke.stands_big_s3",
    "program": "lying-lying-probe-hands.mjs",
    "settings": {
@@ -1376,6 +1386,16 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/rise-address-48.txt",
     "EXTRA": "&standRise=path"
+   }
+  },
+  {
+   "id": "fall.bits3-muscles-ride",
+   "program": "fall-bits3.mjs",
+   "settings": {
+    "ADDRESS": "{files}/fall-address.txt",
+    "OFF": "&climbWater=board",
+    "ON": "&climbWater=board&fallUp=on&fallBody=muscles",
+    "TW": "ride"
    }
   },
   {
@@ -1427,6 +1447,13 @@
    }
   },
   {
+   "id": "fall.hold-today",
+   "program": "fall-holddown.mjs",
+   "settings": {
+    "SWITCHES": "climbUnder=on&climbWater=board"
+   }
+  },
+  {
    "id": "lying.stroke.stands_big_s2",
    "program": "lying-lying-probe-hands.mjs",
    "settings": {
@@ -1472,6 +1499,13 @@
     "TURN_FOR": "1",
     "ADDRESS": "{files}/rise-address-48.txt",
     "EXTRA": ""
+   }
+  },
+  {
+   "id": "fall.hold-muscles",
+   "program": "fall-holddown.mjs",
+   "settings": {
+    "SWITCHES": "climbUnder=on&climbWater=board&fallUp=on&fallBody=muscles"
    }
   },
   {
