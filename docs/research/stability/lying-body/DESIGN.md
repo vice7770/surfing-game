@@ -647,6 +647,14 @@ The probe, the address and the order of the rides are those of the table. All of
 further at 0.8 s (51 of 54). Six of the eight rides that lasted and now fall are three starts on Big, to both sides, where the press passes the edge 1.05 to 1.22 s after the stand; today's surfer stays 0.3 to 1.2 cm inside it there. The lead holds if on the fresh
 waves the press passes the edge by 1.4 s at more starts than today's, by the same test.
 
+### Falls on Big fronts over 25 degrees: the largest jump of a part in one picture
+
+*24 December, Big sea 3 waves 3 and 4 and Big sea 1 waves 5 and 6, from 0, 6, 12 and 18 m, straight and with R2 and the stick, regular and goofy, both bodies: 192 surfers.* Jump: how much a bone's step changes from one picture to the next.
+The metre that goofy surfers jumped on even test slopes over 34 degrees was not seen in a goofy fall here: at most 80 cm, a hand, 0.87 s after the pop in a surfer who fell in the push (today's body: a hand by 52 to 83 cm at 1.15 s, and a leg by 73). Falls
+after the stand stay under 45 cm, but for one start. There, Big 1 wave 6 from 12 m, regular, **the board rolls once all the way round under the surfer** between 1.03 and 1.18 s after the pop, and the ride counts them as standing at 1.20: a hand jumps
+102 cm with it. That is the ride, not the drawing. In 471 pop-ups on four other seas a board of this body was upside down once, at the pop, and of today's five times in 315 (copies of one start). In the same surfer the front lower leg then spins, 90 to
+118 cm a picture from 1.35 s until after the fall. It needs the front knee's cure and both easing layers (`PointInertia` and `BodyInertia`) together: 68 cm without the cure, 39 without the points' layer. Not cured here: the easing is being changed elsewhere, and this is a case for it.
+
 ## Not checked
 
 The two-way solve, its stability and its cost; anything in the page; any turn on a wave. White water is thin: 14 rides met it in
