@@ -154,3 +154,15 @@ Read so far: seas 4 to 6, sea 1, Medium sea 2, one edge run, Big sea 1 of the st
 - **The falls by part of the ride** (L2 at the stand and the pump, along the wave, 16 rows): in the rise to 1.2 s, in the turn from 1.2 to 3 s, late from 3 to 5 s, and in all. Beside them the share of those standing at 3 s who are down by 5 s. If that share is higher with the path than today by more than chance, more late falls are a cost of the path and not only rides that got further.
 - **A mistake in the first such table,** reported at 20:35 UTC: my filter left out the row with L2 and no stick. Right for the same 44 waves: in the rise 77 to 16 (not 76 to 15), in the turn 155 to 134 (152 to 131), late 277 to 310 (271 to 306), in all 509 to 460 of 704. The share of late falls is 58.7 % today and 56.0 % with the path.
 
+## Added 20:38 UTC: L2 pressed at 0.2 or 0.4 s, and the neighbours of a lost ride, before they ride
+
+Of such rides I have read only the stability report's six with Crouch on Big sea 1: balance falls 1 today, 2 with the path.
+
+**Why.** All my rows press L2 at the stand. The report's Crouch rides press it at 0.2 s. On flat water today's rise is calm there (0.79 to 1.20 of the weight), and the path has the body low 0.35 s later. That is the same disadvantage for which R2 alone was taken out of the path.
+
+**The rows,** in the edge runs still to come (Big sea 4, Medium and Big sea 5), each today and with the path: L2 from 0.2 s and L2 from 0.4 s, each with the stick over along the wave at 0.5 and at 1.0 s; and the report's own hands, L2 from 0.2 s with the stick to the left or to the right from 1 to 2 s.
+
+1. **L2 from 0.2 s,** the two rows together: no more down by 2.5 s and no more by 5 s than today. The same for L2 from 0.4 s, and for the report's two.
+2. **If L2 from 0.2 s misses it** while L2 at the stand holds, the path pays only for L2 at the stand. I report that with the numbers before anything is changed.
+3. **The report's regression on Big sea 1** (wave 3, Crouch, left: up today, down at 2.55 s with the path) is traced by its neighbours: the same wave and hands, with L2 and the stick each up to two pictures (1/30 s) sooner or later, 25 rides today and 25 with the path. If today's surfer goes down in at least half as many of them as the path's, the regression is the luck of one moment on a wave that throws both. If not, it is a cost of the path.
+
