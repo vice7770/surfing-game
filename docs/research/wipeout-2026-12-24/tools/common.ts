@@ -9,7 +9,7 @@ export const STEP = 1 / 60, G = 9.81, SEA = 1025, L = 1.778;
 export const r = (v: number, n = 3) => (Number.isFinite(v) ? Number(v.toFixed(n)) : null);
 
 /** Copies every number, flag and vector of `src` into `dst`, an object built the same way. References already known go to their own twins. */
-export function copyInto(src: Any, dst: Any, twins: Map<object, object>, used = new Set<object>()): void {
+export function copyInto(src: Any, dst: Any, twins: Map<object, Any>, used = new Set<object>()): void {
   twins.set(src, dst); used.add(dst);
   if (ArrayBuffer.isView(src)) { (dst as Any).set(src); return; }
   if (Array.isArray(src)) dst.length = src.length;
@@ -20,7 +20,7 @@ export function copyInto(src: Any, dst: Any, twins: Map<object, object>, used = 
     if (twins.has(v)) { try { dst[key] = twins.get(v); } catch { /* fixed */ } continue; }
     let d = dst[key];
     if (v instanceof Set) { d.clear(); for (const x of v) d.add(x); continue; }
-    if (v instanceof Map) continue;
+    if (v instanceof Map) { if (v.size) throw new Error(`copyInto: a filled map, ${key}`); continue; }
     if (!d || typeof d !== 'object' || used.has(d) || d.constructor !== v.constructor || (ArrayBuffer.isView(v) && (d as Any).length !== (v as Any).length)) {
       d = ArrayBuffer.isView(v) ? new (v as Any).constructor((v as Any).length) : Array.isArray(v) ? [] : Object.create(Object.getPrototypeOf(v));
       dst[key] = d;
@@ -39,6 +39,20 @@ export function copyFall(from: Any, to: Any, water: SurfWater): void {
   copyInto(from.surfer, to.surfer, twins); copyInto(from.board, to.board, twins);
   for (const key of ['leash', 'breath', 'recovery', 'reserve']) copyInto(from[key], to[key], twins);
   to.time = from.time; to.field = undefined; to.fieldWater = undefined;
+}
+
+/** `to` (freshly built with the same options) carries on `from`'s ride from this moment, every number of it. Checked by a twin that must go on alike to the last bit (`count.ts`, row `twin`). */
+export function copyRide(from: Any, to: Any, water: SurfWater): void {
+  const p = from.board.position;
+  to.place({ x: p.x, z: p.z, heading: 0, speed: 0, phase: 'prone' }, water);
+  // The water is shared, and its view for a fallen body is made anew when it is needed.
+  const twins = new Map<object, Any>([[from, to], [water, water]]); if (from.field) twins.set(from.field, undefined);
+  // The session's own parts first find each other (the body its board, the leash its plug), then each is copied.
+  const parts = Object.keys(from).filter((k) => from[k] && typeof from[k] === 'object' && !twins.has(from[k]) && to[k] && to[k].constructor === from[k].constructor);
+  for (const k of parts) twins.set(from[k], to[k]);
+  const used = new Set<object>(parts.map((k) => to[k])); used.add(to);
+  for (const k of parts) copyInto(from[k], to[k], twins, used);
+  copyInto(from, to, twins, used); to.field = undefined; to.fieldWater = undefined;
 }
 
 /** The keys the film sends after a fall (`filmKeys.ts` on `claude/fall-film`): the get-up key held from 1 s on until the board is in the hands, let go, pressed once more. */

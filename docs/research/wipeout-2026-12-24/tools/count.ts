@@ -1,6 +1,6 @@
 /**
- * How many climbs roll over after a fall, and how long until the surfer lies ready? The Canyon's sea on the processor, the owner's address. For each wave a surfer lies at every start and for
- * every style; they paddle, stand and ride as in `canyon-straight-2026-12-23/probe/catch.ts` until they fall by themselves. Every such fall goes on as copies: today's climb and `climbWater=board`,
+ * How many climbs roll over after a fall, and how long until the surfer lies ready? The Canyon's sea on the processor, the owner's address. For each wave a surfer lies at every start; at the
+ * pop-up they go on as one copy for every style, and stand and ride as in `canyon-straight-2026-12-23/probe/catch.ts` until they fall by themselves. Every such fall goes on as copies: today's climb and `climbWater=board`,
  * each with the get-up key alone (as in the films) and with the swim key held too. The surfers read the water and never push it, so today and new meet the same water to the last bit.
  * Env: SWELL, SEED, PERIODS, STARTS ("x:z,..."), STYLES, FOLLOW (s after the fall), MAX (falls), OUT, KEYS, ADDRESS, NEW (JSON: the options of the new arm).
  * Rows: control, fall, climb (one a climb), tail (one a copy), done.
@@ -17,7 +17,7 @@ import { WaveFrameGauge } from '../../../../src/physics/waveFrame';
 import { foamFelt } from '../../../../src/wave/testWave';
 import { SurfZoneRunner } from '../../../../src/wave/SurfZoneRunner';
 import { rideLineupAlong, rideLineupOffset } from '../../../../src/wave/SurfZoneSimulation';
-import { backKeys, copyFall, makeWater, STEP } from './common';
+import { backKeys, copyFall, copyInto, copyRide, makeWater, STEP } from './common';
 
 type Any = any;
 const E = process.env, DEG = 180 / Math.PI, emit = (o: unknown) => appendFileSync(E.OUT!, `${JSON.stringify(o)}\n`);
@@ -28,7 +28,7 @@ const SWELL = E.SWELL ?? 'medium', SEED = Number(E.SEED ?? 1), FOLLOW = Number(E
 const config: Any = { ...(surfZoneConfigFor(physicalSettingsFor('canyon', { swell: SWELL, tide: 'mid', wind: 'calm', time: 'midday' } as Any, { stage: 2, compute: 'auto' } as Any) as Any, SEED, true) as Any), compute: 'cpu' };
 const opts: Any = {}; for (const key of readFileSync(E.KEYS!, 'utf8').trim().split(',')) if (config[key] !== undefined) opts[key] = config[key];
 delete opts.climbWater;
-const runner: Any = new SurfZoneRunner(config, {}), sim = runner.simulation, water = makeWater(runner.water), CUE = config.cueLater === 'on', way = -1;
+const runner: Any = new SurfZoneRunner(config, { contact: true }), sim = runner.simulation, water = makeWater(runner.water), CUE = config.cueLater === 'on', way = -1;
 runner.setSprayEnabled?.(false);
 const focus = sim.breakPoint(), game = { x: focus.x + rideLineupAlong(config), z: focus.z - rideLineupOffset(config) };
 const starts = (E.STARTS ?? 'today').split(',').map((s) => { if (s === 'today') return game; const [x, z] = s.split(':').map(Number); return { x, z }; });
@@ -107,23 +107,36 @@ while (sim.solver.time < end || riders.length || tails.length) {
       const h = history[i]; h.push(water.surfaceAt(at.x, at.z - 36)); if (h.length > span) h.shift(); const n = h.length;
       if (!(n >= 3 && h[n - 2] > h[n - 3] && h[n - 2] >= h[n - 1] && h[n - 2] - Math.min(...h) >= 0.3 * config.significantHeight && t - last[i] > 0.4 * config.peakPeriod)) return;
       last[i] = t; wave[i] += 1;
-      for (const style of STYLES) {
+      {
         const session: Any = new RideSession(opts); session.place({ x: at.x, z: at.z, heading: 0, speed: 0, phase: 'prone' }, water);
-        riders.push({ key: `${SWELL}${SEED} w${wave[i]} s${i} ${style}`, placed: t, session, gauge: new WaveFrameGauge({ directionX: 0, directionZ: 1 }), style, seen: false, sprint: false });
+        riders.push({ key: `${SWELL}${SEED} w${wave[i]} s${i}`, placed: t, session, gauge: new WaveFrameGauge({ directionX: 0, directionZ: 1 }), style: '', seen: false, sprint: false });
       }
     });
     tails = tails.filter((q) => { const on = !back(q); if (on && strikes) q.session.strike(sim.lip); return on; });
+    const born: Surfer[] = [];
     riders = riders.filter((q) => {
-      const state = ride(q); if (state === undefined) return true; if (state === 'gone') return false;
+      const state = ride(q);
+      if (q.style === '') {
+        if (q.popAt === undefined) return state === undefined;
+        // The press for the pop-up was this step's: from here the styles differ. The first style goes twice, the second time only to show that a copy rides on as the original does.
+        STYLES.concat('twin').forEach((style, k) => {
+          let { session, gauge } = q;
+          if (k > 0) { session = new RideSession(opts); copyRide(q.session, session, water); gauge = new WaveFrameGauge({ directionX: 0, directionZ: 1 }); copyInto(q.gauge, gauge, new Map()); }
+          born.push({ ...q, key: `${q.key} ${style}`, style: style === 'twin' ? STYLES[0] : style, session, gauge });
+        });
+        return false;
+      }
+      if (state === undefined) return true; if (state === 'gone') return false;
       const { session } = q, c = session.board.centerOfMass, same = `${r(c.x, 4)} ${r(c.z, 4)} ${r(t, 3)}`;
+      if (q.key.endsWith('twin')) { emit({ kind: 'twin', fall: q.key, same: known.has(same) }); return false; }
       // Styles that fall before they differ fall alike: counted once.
-      if (known.has(same) || falls >= MAX) return false; known.add(same); falls += 1;
+      if (known.has(same)) return false; known.add(same); if (falls >= MAX) return false; falls += 1;
       emit({ kind: 'fall', fall: q.key, t: r(t), stood: q.standAt === undefined ? null : r(t - q.placed - q.standAt), x: r(c.x), z: r(c.z), cause: session.separation });
       for (const swim of [false, true]) for (const [arm, extra] of [['today', {}], ['new', NEW]] as const) {
         const s: Any = new RideSession({ ...opts, ...extra }); copyFall(session, s, water); tails.push({ key: q.key, arm, swim, fell: t, session: s, keys: backKeys(), climbs: [], breath: 1 });
       }
       return false;
-    });
+    }).concat(born);
   });
 }
 emit({ kind: 'done', falls, wall: (Date.now() - wall) / 1000 });

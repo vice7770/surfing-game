@@ -1,13 +1,15 @@
 # `?climbWater=board`: the count of climbs after a fall
 
-Written on 2026-12-24 at about 05:35 UTC, before the first row of the count was made.
+Written on 2026-12-24 at 05:32 UTC, before the first row of the count was made.
 
 **What is counted.** Falls from a ride on the Canyon, the owner's whole address (`canyonLine=reef`, `climbUnder=on`), Medium and Big, seeds 1 and 2: at least 40 falls in all. Each fall goes on as copies on the same water, to the last bit: today's climb and the new one, each once with the get-up key alone (as in the films) and once with the swim key held as well. Falls that are the same to 0.1 mm count once. Each copy is followed for at most 20 s.
+
+**Why the copies can be compared.** They read the water and never push it, and today and new take their steps on the same water in the same moment. A copy goes on as its ride does, to the last bit: checked in flat water standing, in a turn, late in a ride, and through a fall and the climb (`tools/twin.ts`: 0 apart in all four), and again by a twin in every wave of the count. In the game a surfer pushes the water a little too; that is the 0.08 s of `SINK.md`, and it is missing in both arms alike.
 
 **The measures.**
 - *A climb rolls over:* the deck's normal passes 60 degrees from the vertical between the climb's start and 2 s after lying down or falling off (the rule of `docs/research/stability/climb-under/`).
 - *Head up for good:* from the first climb on, the first moment from which the head (the physics' own) stays above the water for a whole second, on the board; seconds after the fall. Never within 20 s counts as 20.
-- *Ready to paddle:* the first time the surfer lies and stays on for 2 s; seconds after the fall. Never counts as 20.
+- *Ready to paddle:* the surfer lies, stays on for 2 s, and the head is up for good: the later of the two moments; seconds after the fall. Never counts as 20.
 
 **It passes if,** for each of the two ways of pressing the keys and over all falls together:
 1. no more climbs roll over than today, as a number and as a share;
