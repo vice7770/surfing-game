@@ -6,14 +6,15 @@ import type { SurfZoneConfig } from '../wave/SurfZoneSimulation';
 import { AttachedRider, CROUCH_DEPTH, CROUCH_SHARE, SETTLE_TIME_SLOW, standRiseGentle, standRiseTime, type AttachedRiderOptions } from './AttachedRider';
 import { BoardBody } from './BoardBody';
 import { PlaneWater } from './PlaneWater';
+import { RISE_PATH } from './risePath';
 import { RideSession, type RideInput, type RideSessionOptions } from './RideSession';
 
 /**
  * **The rise after the stand as one path** (`?standRise=path`; `docs/research/stability/one-rise/README.md`).
  *
- * `gentle` until a stance is held during the rise after the pop-up. From then on the middle of the body goes one way to that stance's height, pose and legs together, and the push under the feet
- * stays between 0.80 and 1.25 of the weight. What is asserted: where it is not (nothing held, the older rider, after the rise's own time), the push for every kind of hands, that neither the
- * pose nor the fold jumps, the end, and that a pump after the end is today's.
+ * `gentle` until Crouch (L2) is held during the rise after the pop-up, with the legs not folded yet. From then on the middle of the body goes one way to the height of the stance held, whichever it
+ * is, pose and legs together, and the push under the feet stays between 0.80 and 1.25 of the weight. What is asserted: where it is not (nothing held, Compress or Snap alone or pressed first, the
+ * older rider, after the rise's own time), the push for every kind of hands, that neither the pose nor the fold jumps, the end, and that a pump after the end is today's.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -86,18 +87,33 @@ const over = (rows: Row[], since: number, until: number, value: (row: Row) => nu
   const all = rows.filter((row) => row.t >= since - EPS && row.t <= until + EPS).map(value);
   return [Math.min(...all), Math.max(...all)];
 };
+/** The first moment to look at, s: as REGISTRATION.md has it 0.2 s after the stand, or the path's first step if that is later. */
+const begins = (rows: Row[]): number => Math.max(0.2, rows.find((row) => row.live)!.t);
 /** The end of the last step on which the path carried the body, s. */
 const ended = (rows: Row[]): number => rows.filter((row) => row.live).at(-1)!.t;
 /** The riding stance's height, m, as the surfer stands there. */
 const TALL = ((): number => ride(HIS, () => ({}), { seconds: 1.3 }).rider.leg.height as number)();
-/** Line 2 of REGISTRATION.md: every kind of hands with a stance held during the rise, but Snap and the two presses. */
+/** Line 2 of REGISTRATION.md: every kind of hands with Crouch held during the rise before the legs fold, but Snap and the front pump. */
 const KINDS: [string, Hands][] = [];
 for (const at of [0, 0.2, 0.5]) for (const by of at ? [0, 0.2] : [0]) KINDS.push([`L2 at ${at} over ${by}`, held('crouch', at, by)]);
-for (const at of [0.1, 0.2, 0.3, 0.5]) for (const by of [0, 0.2]) KINDS.push([`R2 at ${at} over ${by}`, held('compress', at, by)]);
 for (const at of [0.2, 0.3, 0.6]) for (const by of [0, 0.2]) KINDS.push([`L2, R2 at ${at} over ${by}`, together(crouch, held('compress', at, by))]);
 for (const at of [0.2, 0.3]) KINDS.push([`L2, R2 from ${at} to 0.5`, together(crouch, held('compress', at, 0, 0.5))]);
-KINDS.push(['L2 to 0.4', held('crouch', 0, 0, 0.4)]);
-for (const at of [0.3, 0.6]) KINDS.push([`the pump from ${at}`, pump(at)], [`L2, the pump from ${at}`, together(crouch, pump(at))]);
+KINDS.push(['L2 to 0.4', held('crouch', 0, 0, 0.4)], ['L2 to 0.4, R2 at 0.2', together(held('crouch', 0, 0, 0.4), held('compress', 0.2))], ['R2 at 0.2, L2 at 0.25', together(held('compress', 0.2), held('crouch', 0.25))]);
+KINDS.push(['L2 and R2 at 0.5', together(held('crouch', 0.5), held('compress', 0.5))]);
+/** Crouch only tapped at the stand: with nothing else, with Compress and with the pump from 0.3 s on. */
+const TAPS: [string, Hands][] = [];
+for (const until of [0.2, 0.3]) TAPS.push([`L2 to ${until}`, held('crouch', 0, 0, until)], [`L2 to ${until}, R2 at 0.3`, together(held('crouch', 0, 0, until), held('compress', 0.3))], [`L2 to ${until}, the pump from 0.3`, together(held('crouch', 0, 0, until), pump(0.3))]);
+KINDS.push(...TAPS);
+for (const at of [0.3, 0.6]) KINDS.push([`L2, the pump from ${at}`, together(crouch, pump(at))]);
+/** The same with Snap: from the stand and on top of Crouch. */
+const SNAPS: [string, Hands][] = [['L2 and Snap', together(crouch, held('snap'))], ['L2, Snap at 0.3', together(crouch, held('snap', 0.3))]];
+/** And the hands that leave the stand today's: without Crouch, or with it once the legs have folded for something else, also if they have come back up by then. */
+const ALONE: [string, Hands][] = [];
+for (const at of [0.1, 0.2, 0.3, 0.5]) for (const by of [0, 0.2]) ALONE.push([`R2 at ${at} over ${by}`, held('compress', at, by)]);
+for (const at of [0.3, 0.6]) ALONE.push([`the pump from ${at}`, pump(at)]);
+for (const at of [0, 0.3]) ALONE.push([`Snap at ${at}`, held('snap', at)]);
+for (const at of [0.3, 0.4, 0.6]) ALONE.push([`R2 at 0.2, L2 at ${at}`, together(held('compress', 0.2), held('crouch', at))]);
+ALONE.push(['R2 from 0.1 to 0.2, L2 at 0.8', together(held('compress', 0.1, 0, 0.2), held('crouch', 0.8))], ['the front pump at 0.2, L2 at 0.8', together(tap(0.2), held('crouch', 0.8))]);
 
 describe('one path (`?standRise=path`): where it is `gentle`', () => {
   it('takes the same time and is drawn by the same law', () => {
@@ -107,20 +123,38 @@ describe('one path (`?standRise=path`): where it is `gentle`', () => {
     expect(new AttachedRider(new BoardBody().shape, { phase: 'standing', ...(HIS as AttachedRiderOptions) }).risesByPath).toBe(false);
   });
 
-  it('is `gentle` in every number with nothing held to the end of the rise: also with the stick, the front pump and the back foot, and with a stance pressed once the rise is over', () => {
-    const cases: [string, Hands][] = [['nothing', () => ({})], ['the stick', (t) => ({ steer: t > 0.2 ? 1 : 0 })], ['the front pump', tap(0.3)], ['the back foot', (t) => ({ backFoot: t > 0.6 && t < 1.4 })]];
+  it('is `gentle` in every number without Crouch: with nothing held, the stick, the front pump and the back foot, with Compress or Snap alone, and with a stance pressed once the rise is over', () => {
+    const cases: [string, Hands][] = [['nothing', () => ({})], ['the stick', (t) => ({ steer: t > 0.2 ? 1 : 0 })], ['the front pump', tap(0.3)], ['the back foot', (t) => ({ backFoot: t > 0.6 && t < 1.4 })], ...ALONE];
     for (const key of ['crouch', 'compress', 'snap'] as const) cases.push([`${key} at 1.25`, held(key, 1.25)]);
-    for (const [name, hands] of cases) expect(numbers(ride(PATH, hands)), name).toEqual(numbers(ride(HIS, hands)));
+    for (const [name, hands] of cases) {
+      const now = ride(PATH, hands, { seconds: 2 });
+      expect(now.rows.some((row) => row.live), name).toBe(false);
+      expect(numbers(now), name).toEqual(numbers(ride(HIS, hands, { seconds: 2 })));
+    }
   });
 
-  it('is `gentle` until a stance is held, and on the step it is pressed the pose stands where it stood', () => {
-    for (const key of ['crouch', 'compress', 'snap'] as const) {
-      const [now, today] = [PATH, HIS].map((options) => ride(options, held(key, 0.4)));
-      expect(numbers(now).slice(0, 24), key).toEqual(numbers(today).slice(0, 24));
-      expect(now.rows.findIndex((row) => row.live), key).toBe(24);
-      expect(numbers(now)[25], key).not.toEqual(numbers(today)[25]);
-      expect(Math.abs(now.rows[24].pose - today.rows[24].pose), key).toBeLessThan(0.01);
+  it('is `gentle` until Crouch is held, lightly or all the way, alone or with Snap, and on the step it is pressed the pose stands where it stood', () => {
+    // 0.05 of the trigger is the least that `Controls` lets through (TRIGGER_REST).
+    for (const [name, keys] of [['L2', { crouch: 1 }], ['a light touch', { crouch: 0.05 }], ['L2 and Snap', { crouch: 1, snap: 1 }], ['a light touch and R2', { crouch: 0.05, compress: 1 }]] as [string, Keys][]) {
+      const [now, today] = [PATH, HIS].map((options) => ride(options, (t) => (t >= 0.4 - EPS ? keys : {})));
+      expect(numbers(now).slice(0, 24), name).toEqual(numbers(today).slice(0, 24));
+      expect(now.rows.findIndex((row) => row.live), name).toBe(24);
+      expect(numbers(now)[25], name).not.toEqual(numbers(today)[25]);
+      expect(Math.abs(now.rows[24].pose - today.rows[24].pose), name).toBeLessThan(0.01);
     }
+  });
+
+  it('is `gentle` to the end of the stand once Compress has folded the legs a centimetre: Crouch pressed later begins a path only before that', () => {
+    let [began, stayed] = [0, 0];
+    for (let n = 1; n <= 12; n += 1) {
+      const hands = together(held('compress', 0.2), held('crouch', 0.2 + n * STEP));
+      const [now, today] = [PATH, HIS].map((options) => ride(options, hands));
+      const folded = -today.rows[Math.round(0.2 / STEP) + n - 1].fold >= RISE_PATH.folded;
+      expect(now.rows.some((row) => row.live), `${n} steps later`).toBe(!folded);
+      if (folded) { stayed += 1; expect(numbers(now), `${n} steps later`).toEqual(numbers(today)); } else began += 1;
+    }
+    expect(began).toBeGreaterThan(1);
+    expect(stayed).toBeGreaterThan(1);
   });
 
   it('is `gentle` for a surfer without the free body', () => {
@@ -129,7 +163,7 @@ describe('one path (`?standRise=path`): where it is `gentle`', () => {
   });
 
   it('is one field, read as the surfer rises: given to a surfer one step after the pop-up it is the switch', () => {
-    for (const hands of [crouch, held('compress', 0.2)]) {
+    for (const hands of [crouch, together(held('crouch', 0.2), held('compress', 0.3))]) {
       expect(numbers(ride(HIS, hands, { early: (rider) => { rider.risesByPath = true; } }))).toEqual(numbers(ride(PATH, hands)));
       expect(numbers(ride(PATH, hands, { early: (rider) => { rider.risesByPath = false; } }))).toEqual(numbers(ride(HIS, hands)));
     }
@@ -140,7 +174,7 @@ describe('one path (`?standRise=path`): the way', () => {
   it('keeps the push under the feet between 0.80 and 1.25 of the weight from 0.2 s until it ends, whatever is held, and the body within a centimetre of the riding stance at the highest', () => {
     for (const [name, hands] of KINDS) {
       const { rows } = ride(PATH, hands, { seconds: 2 });
-      const [least, most] = over(rows, 0.2, ended(rows), (row) => row.push);
+      const [least, most] = over(rows, begins(rows), ended(rows), (row) => row.push);
       expect(least, name).toBeGreaterThan(0.78);
       expect(most, name).toBeLessThan(1.27);
       expect(over(rows, 0, ended(rows), (row) => row.y)[1], name).toBeLessThan(TALL + 0.01);
@@ -151,18 +185,27 @@ describe('one path (`?standRise=path`): the way', () => {
     expect(Math.max(...today.map(([, most]) => most))).toBeGreaterThan(1.45);
   });
 
-  it('keeps it with Snap too, from the stand and on top of Crouch', () => {
-    for (const hands of [held('snap', 0.3), together(crouch, held('snap', 0.3))]) {
+  it('keeps it with Snap too, held with Crouch from the stand and pressed on top of it', () => {
+    for (const [name, hands] of SNAPS) {
       const { rows } = ride(PATH, hands);
-      const [least, most] = over(rows, 0.2, ended(rows), (row) => row.push);
-      expect(least).toBeGreaterThan(0.78);
-      expect(most).toBeLessThan(1.27);
+      const [least, most] = over(rows, begins(rows), ended(rows), (row) => row.push);
+      expect(least, name).toBeGreaterThan(0.78);
+      expect(most, name).toBeLessThan(1.27);
     }
+  });
+
+  it('goes on by the stance held when Crouch is let go: to Compress under it as if Crouch were still there, and back up without one', () => {
+    const [kept, letGo] = [undefined, 0.4].map((until) => ride(PATH, together(held('crouch', 0, 0, until), held('compress', 0.2)), { seconds: 1.8 }).rows);
+    expect(ended(letGo)).toBeGreaterThan(0.7);
+    expect(Math.abs(ended(letGo) - ended(kept))).toBeLessThan(0.05);
+    for (let n = 0; n < kept.length; n += 1) expect(Math.abs(letGo[n].y - kept[n].y), `step ${n}`).toBeLessThan(0.01);
+    const up = ride(PATH, held('crouch', 0, 0, 0.4), { seconds: 1.8 }).rows;
+    expect(ended(up)).toBeGreaterThan(0.6);
   });
 
   it('pushes with what the leg carries and the way\'s own acceleration, whether the pose makes it or the waiting legs, but for the tenth of a second over which that load is averaged', () => {
     let [waited, made] = [0, 0];
-    for (const hands of [crouch, held('compress', 0.5), together(crouch, held('compress', 0.6))]) {
+    for (const hands of [crouch, together(held('crouch', 0.5), held('compress', 0.5)), together(crouch, held('compress', 0.6))]) {
       const off: number[] = [];
       ride(PATH, hands, {
         watch: (rider) => {
@@ -180,14 +223,35 @@ describe('one path (`?standRise=path`): the way', () => {
   });
 
   it('comes to the stance held, and to the riding stance when it is let go', () => {
-    for (const [hands, height] of [[crouch, TALL - CROUCH_SHARE * CROUCH_DEPTH], [held('compress', 0.2), TALL - CROUCH_DEPTH], [held('crouch', 0, 0, 0.4), TALL]] as [Hands, number][]) expect(ride(PATH, hands, { seconds: 1.8 }).rows.at(-1)!.y).toBeCloseTo(height, 1);
+    for (const [hands, height] of [[crouch, TALL - CROUCH_SHARE * CROUCH_DEPTH], [together(crouch, held('compress', 0.2)), TALL - CROUCH_DEPTH], [together(held('crouch', 0, 0, 0.4), held('compress', 0.2)), TALL - CROUCH_DEPTH], [held('crouch', 0, 0, 0.4), TALL]] as [Hands, number][]) expect(ride(PATH, hands, { seconds: 1.8 }).rows.at(-1)!.y).toBeCloseTo(height, 1);
   });
 });
 
 describe('one path (`?standRise=path`): no jump', () => {
+  it('nor in the body\'s height or its vertical speed when Crouch is only tapped: from one step of the solver to the next the speed changes by what a quarter of the weight makes of it, today by up to three times that', () => {
+    /** The most the body's vertical speed changes in one of the solver's own steps from 0.2 s to the path's end, as a share of what the weight makes of it in that time. */
+    const jolt = (options: RideSessionOptions, hands: Hands, until: number): number => {
+      let [speed, most, steps] = [Number.NaN, 0, 0];
+      ride(options, hands, { watch: (r) => {
+        const h = r.substep as number;
+        steps += h;
+        if (steps > 0.2 && steps <= until) most = Math.max(most, Math.abs(r.velocity.y - speed) / (G * h));
+        speed = r.velocity.y;
+      } });
+      return most;
+    };
+    let today = 0;
+    for (const [name, hands] of TAPS) {
+      const end = ended(ride(PATH, hands).rows);
+      expect(jolt(PATH, hands, end), name).toBeLessThan(0.27);
+      today = Math.max(today, jolt(HIS, hands, end));
+    }
+    expect(today).toBeGreaterThan(0.75);
+  });
+
   it('neither in the pose nor in the fold: the pose never goes back down nor faster than the legs fold, and the fold no faster than they do but for what the spring needs for a change of the push', () => {
-    const cases: [string, Hands][] = [...KINDS, ['Snap', held('snap', 0.3)], ['L2 and Snap', together(crouch, held('snap', 0.3))], ['L2 and the front pump', together(crouch, tap(0.3))]];
-    for (const at of [0.8, 1, 1.15]) cases.push([`L2 at ${at}`, held('crouch', at)], [`R2 at ${at}`, held('compress', at)]);
+    const cases: [string, Hands][] = [...KINDS, ...SNAPS, ['L2 and the front pump', together(crouch, tap(0.3))]];
+    for (const at of [0.8, 1, 1.15]) cases.push([`L2 at ${at}`, held('crouch', at)], [`L2 and R2 at ${at}`, together(held('crouch', at), held('compress', at))]);
     for (const [name, hands] of cases) {
       let [pose, fold, push, quick, folds, back] = [Number.NaN, Number.NaN, 0, 0, 0, 0];
       const { rows, rider } = ride(PATH, hands, {
@@ -214,7 +278,7 @@ describe('one path (`?standRise=path`): no jump', () => {
 
 describe('one path (`?standRise=path`): the end', () => {
   it('comes by itself, and leaves nothing but the pose\'s last way: no other path begins, and once the pose is up it is the riding stance\'s to the bit', () => {
-    for (const [name, hands] of [['L2', crouch], ['R2', held('compress', 0.2)], ['R2 late', held('compress', 0.5)]] as [string, Hands][]) {
+    for (const [name, hands] of [['L2', crouch], ['L2 and R2', together(crouch, held('compress', 0.2))], ['both late', together(held('crouch', 0.5), held('compress', 0.5))]] as [string, Hands][]) {
       const { rows, rider } = ride(PATH, hands, { seconds: 2.2 });
       const end = ended(rows);
       expect(end, name).toBeGreaterThan(0.4);
@@ -230,12 +294,12 @@ describe('one path (`?standRise=path`): the end', () => {
 
   it('comes with the first change of the stance after the rise\'s own time, and not with the trembling of a trigger', () => {
     // Held late, the way is still long at 1.2 s.
-    const late = held('compress', 0.5);
+    const late = together(held('crouch', 0.5), held('compress', 0.5));
     const alone = ride(PATH, late, { seconds: 2 });
     expect(ended(alone.rows)).toBeGreaterThan(1.3);
-    const trembling = ride(PATH, (t) => ({ compress: t < 0.5 - EPS ? 0 : 1 - 0.01 * (Math.round(t / STEP) % 2) }), { seconds: 2 });
+    const trembling = ride(PATH, (t) => ({ crouch: t < 0.5 - EPS ? 0 : 1, compress: t < 0.5 - EPS ? 0 : 1 - 0.01 * (Math.round(t / STEP) % 2) }), { seconds: 2 });
     expect(Math.abs(ended(trembling.rows) - ended(alone.rows))).toBeLessThan(0.1);
-    const letGo = ride(PATH, held('compress', 0.5, 0, 1.25), { seconds: 2 });
+    const letGo = ride(PATH, together(held('crouch', 0.5), held('compress', 0.5, 0, 1.25)), { seconds: 2 });
     expect(ended(letGo.rows)).toBeCloseTo(1.25, 6);
   });
 
@@ -265,7 +329,7 @@ describe('one path (`?standRise=path`): the end', () => {
 describe('one path (`?standRise=path`): with the rest', () => {
   it('rides the same in every number whether the surfer is drawn or not, as today\'s rise does', () => {
     // Between two steps the drawing reaches the arms out with the rider's own scratch vectors (`renderPoint`).
-    const cases: [string, Hands][] = [['nothing', () => ({})], ...KINDS, ['Snap', held('snap', 0.3)], ['L2 and the front pump', together(crouch, tap(0.3))]];
+    const cases: [string, Hands][] = [['nothing', () => ({})], ...KINDS, ...SNAPS, ...ALONE, ['L2 and the front pump', together(crouch, tap(0.3))]];
     for (const options of [PATH, HIS]) for (const [name, hands] of cases) {
       expect(numbers(ride(options, hands, { drawn: true })), `${options.standRise}, ${name}`).toEqual(numbers(ride(options, hands)));
     }
@@ -290,6 +354,10 @@ describe('one path (`?standRise=path`): with the rest', () => {
     const [second, fresh] = [ride(PATH, () => ({}), { used }), ride(HIS, () => ({}))].map(numbers);
     for (let n = 0; n < fresh.length; n += 1) for (let k = 0; k < fresh[n].length; k += 1) expect(Math.abs(second[n][k] - fresh[n][k]), `step ${n}, number ${k}`).toBeLessThan(1e-9);
     expect([first.rider.risePath.live, first.rider.risePath.begun]).toEqual([false, false]);
+    // Nor does a stand that stayed today's keep the next one from its path.
+    const folded = ride(PATH, held('compress', 0.2), { seconds: 0.6, used });
+    expect([folded.rider.risePath.passed, folded.rider.risePath.begun]).toEqual([true, false]);
+    expect(ride(PATH, crouch, { seconds: 0.4, used }).rider.risePath.live).toBe(true);
     // And with any new move of the body, as standing up again after lying down.
     const again = ride(PATH, crouch, { seconds: 0.4 }).rider;
     again.beginTransition('standing', SETTLE_TIME_SLOW);

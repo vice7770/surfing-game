@@ -4,7 +4,8 @@ import { WATER } from './hullForces';
  * **The rise after the stand as one path** (`?standRise=path`; `docs/research/stability/one-rise/README.md`).
  *
  * Two motions lie over each other after the pop-up: the pose goes up from the landing crouch, and a stance held folds the legs. Here the middle of the body goes one way, to the height
- * of the stance held now, and the push under the feet stays between `RISE_PATH.least` and `most` of the weight.
+ * of the stance held now, and the push under the feet stays between `RISE_PATH.least` and `most` of the weight. Only a rise in which Crouch is held before the legs fold goes this way
+ * (`AttachedRider.stepRisePath`): Compress alone gains nothing from it and gets low a quarter of a second later.
  *
  * The leg pushes with its load less stiffness x (body - pose - fold) and damping x (body's speed - pose's speed). So with the pose or with the fold it can be given any push. The path says on
  * every step, from where the body is, which push that is: the one that brings the body to the stance's height critically damped, as far as the band allows. The legs fold at their own pace as
@@ -27,6 +28,8 @@ export const RISE_PATH = {
   last: 12,
   /** The pose is up when it has less than this to go, m. No path begins then. */
   near: 0.01,
+  /** Legs that have folded this far, m, before a path has begun are on their way by their own law: none begins in that stand any more. */
+  folded: 0.01,
   /** Two depths of a stance closer than this are one, m. */
   same: 0.01,
   /** The path ends once the legs' own law pulls at the fold by less than this, body weights, and the body is slower than this, m/s. */
@@ -61,6 +64,8 @@ export class RisePath {
   live = false;
   /** The path has carried the body in this stand: the pose is this one's until the next stand, and no other path begins. */
   begun = false;
+  /** The legs folded before a path had begun: this stand is the game's own to its end. */
+  passed = false;
   /** The body's height and speed as the path has them after this step, a dip left out, and the acceleration that takes it there, m/s^2. */
   private y = 0;
   private v = 0;
@@ -86,6 +91,7 @@ export class RisePath {
   reset(): void {
     this.end();
     this.begun = false;
+    this.passed = false;
     this.arrived = false;
     this.height = 0;
     this.rate = 0;

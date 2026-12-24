@@ -784,7 +784,7 @@ function switchedConfigFor(settings: PhysicalSettings, seed: number, tier: boole
     // back up. Opt-in, to ride.
     ...waterPictureSwitch(),
     // `?standRise=slow|gentle|path`: 1.2 s from the landing crouch to the riding stance instead of 0.8 (`gentle`: up first, then easing into it;
-    // `path`: `gentle`, but once a stance is held the body goes one way to its height), opt-in, to ride.
+    // `path`: `gentle`, but once Crouch is held the body goes one way to the height of the stance held), opt-in, to ride.
     ...standRiseSwitch(),
     // `?kneeEnd=release`: the knees the balance bent by itself come back with Compress let go, opt-in, to ride.
     ...kneeEndSwitch(),
@@ -2129,7 +2129,7 @@ export function waterPictureSwitch(search?: string): { waterPicture?: 'on' | 'qu
  * The `?standRise=slow|gentle|path` dev switch (`SurfZoneConfig.standRise`; `docs/research/stability/water-picture/BRIEF-4.md`, part B): after the
  * pop-up the surfer rises to the riding stance over 1.2 s instead of 0.8, and is drawn so. It belongs with `?waterPicture`: with today's
  * balance it costs early falls. `gentle` (`BRIEF-5.md`, part B): in the same time, up in the first third and easing into the stance over the rest.
- * `path` (`docs/research/stability/one-rise/README.md`): `gentle`, but once a stance is held during the rise the body goes one way to that stance's height. Only the three values, as written; anything else, off.
+ * `path` (`docs/research/stability/one-rise/README.md`): `gentle`, but once Crouch is held during the rise the body goes one way to the height of the stance held. Only the three values, as written; anything else, off.
  */
 export function standRiseSwitch(search?: string): { standRise?: 'slow' | 'gentle' | 'path' } {
   const v = devParam('standRise', search)?.trim();

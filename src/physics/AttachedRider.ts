@@ -2337,8 +2337,9 @@ export interface AttachedRiderOptions {
    * that push has ended, and the legs bounced with light feet as the lean came in (steering from 0.8 s in Crouch, 12 of 42 fell before 2 s, 6 by the
    * game's own rise); so as the fold comes in, the rise goes over to the game's own law of SETTLE_TIME. Compress held while he still pushes keeps `gentleRise` to the end
    * (`riseDeep`; BRIEF-6, part C): there the old law let the feet go light just as he leaned all the way in. Opt-in, off by default, pinned off for online rooms.
-   * `path` (`docs/research/stability/one-rise/README.md`): `gentle` until a stance is held during the rise. From then on the middle of the body follows one path to that stance's height,
-   * pose and legs together, and the push under the feet stays between 0.80 and 1.25 of the weight (`RisePath`). The new rider only.
+   * `path` (`docs/research/stability/one-rise/README.md`): `gentle` until Crouch is held during the rise, with the legs not folded yet. From then on the middle of the body follows one path
+   * to the height of the stance held, whichever it is, pose and legs together, and the push under the feet stays between 0.80 and 1.25 of the weight (`RisePath`). With Compress or Snap
+   * alone, or pressed before Crouch, it is `gentle` to the end. The new rider only.
    */
   standRise?: 'slow' | 'gentle' | 'path';
   /**
@@ -2973,7 +2974,7 @@ export class AttachedRider {
   readonly riseTime: number;
   /** He rises by `gentleRise` (`standRise: 'gentle'`, `'path'`); the drawing reads it too. */
   readonly riseGentle: boolean;
-  /** Once a stance is held during the rise, pose and legs go one way together (`standRise: 'path'`). Read on each step while he rises, and nothing before the stand depends on it. */
+  /** Once Crouch is held during the rise, pose and legs go one way together (`standRise: 'path'`). Read on each step while he rises, and nothing before the stand depends on it. */
   risesByPath: boolean;
   /** That way (`stepRisePath`); idle, all of it, without `risesByPath`. */
   private readonly risePath = new RisePath();
@@ -6352,14 +6353,21 @@ export class AttachedRider {
   }
 
   /**
-   * `standRise: 'path'`, once a step and before the pose is set: where the path has the body and the pose now (`RisePath.pose`). It begins on the first standing step on which a stance is held
-   * while the pose isn't up yet, from the height and the speed the body has. `prepareLeg` then has the legs' fold go with it. After the rise's own time a change of the stance held ends it.
+   * `standRise: 'path'`, once a step and before the pose is set: where the path has the body and the pose now (`RisePath.pose`). It begins on the first standing step on which the player
+   * holds Crouch while the pose isn't up yet, from the height and the speed the body has; not once the legs have folded for something else (`RISE_PATH.folded`), and not in that stand any more.
+   * From there on it goes by the stance held, whatever Crouch does. `prepareLeg` then has the legs' fold go with it. After the rise's own time a change of the stance held ends it.
    */
   private stepRisePath(h: number, board: BoardBody): void {
     const path = this.risePath;
+    if (path.arrived || path.passed) return;
     const depth = this.stanceHeld() * CROUCH_DEPTH;
-    // Not on the very first standing step: the leg's spring is still the landing's.
-    if (path.arrived || (!path.begun && (!(depth > 0) || !(this.phaseDuration > 0) || !(this.phaseStep > 0)))) return;
+    if (!path.begun) {
+      // Not on the very first standing step: the leg's spring is still the landing's.
+      if (!(this.phaseDuration > 0) || !(this.phaseStep > 0)) return;
+      path.passed = this.leg.rest <= -RISE_PATH.folded;
+      // The player's own Crouch: `crouchAsked` is nothing with Snap held on top, and `crouchKept` may be there without it. Any of it counts, a trigger at rest gives none (`Controls`, TRIGGER_REST).
+      if (path.passed || !(this.crouch > 0) || !(depth > 0)) return;
+    }
     const pose = riderPose(this.shape, this.posePhase(), this.stance, this.stanceForward);
     const rise = postureCenter(pose.parts, this.partMasses).y - postureCenter(this.fromParts, this.partMasses).y;
     if (!path.begun) {
