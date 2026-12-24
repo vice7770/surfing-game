@@ -16,6 +16,7 @@ import { physicalSettingsFor, type SwellSize } from '../game/SurfConditions';
 import { LocalSurfZone } from '../game/SurfZoneHost';
 import { breathe } from './devStepping';
 import type { RecordingHooks } from './rideRecorder';
+import type { FoamRise } from './foamRise';
 import type { PiecesLook } from '../scene/foamLive/FoamPieces';
 import type { PiecesAsset } from '../scene/foamLive/piecesAsset';
 import { sampleCubicHeight } from '../scene/water/cubicSurface';
@@ -46,6 +47,10 @@ interface FoamShot {
   aloft?: number;
   /** How the live foam's top stands along the front beside the first camera, from so many m to so many beside it (`foamCrown`). */
   crown?: [number, number];
+  /** Why its pieces go up, on the same stretch: a file of rows (`RISE_FIELDS`) a moment (`foamRise`). Every step before it has to be drawn (`warm`). */
+  rise?: boolean;
+  /** The ring itself, a file a moment: all places (x, y, z, age), then all speeds with kind and size. */
+  ring?: boolean;
   /** The drawn water's own white across the wave at these places along the beach: out to sea, height, foam, air, every metre. */
   across?: number[];
   /** How many steps before each moment are drawn, 12 without it: the live foam (`FoamLive`) only moves in drawn steps, and needs about 300 to be itself. */
@@ -124,13 +129,27 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
       if (blob) await post(`/upload?name=${shot.name}-${key}-${label}.jpg`, blob);
     };
     let before: { at: number; place: Float32Array; move: Float32Array } | undefined;
+    let rise: FoamRise | undefined;
+    const sea = (x: number, z: number) => sampleCubicHeight(mode.rollerFront.water.surfaceData, mode.rollerFront.water.grid, x, z);
+    /** The stretch of crest `crown` names, and where the first camera looks for it. */
+    const stretch = (): [typeof sea, number, number, number] => {
+      const { cam, camera: { position } } = cameras[0];
+      return [sea, position.x + shot.crown![0], position.x + shot.crown![1], cam.to[2] + position.z - cam.eye[2]];
+    };
     for (const at of steps) {
       while (step() < at) {
         // The last steps are drawn, so what the page itself carries from frame to frame (the wet sand, the current) is there.
         const left = at - step();
         const drawn = shot.warm ?? 12;
         advance(left > drawn ? Math.min(12, left - drawn) : 1);
-        if (left <= drawn) { aim(cameras[0], step()); hooks.render(STEP, cameras[0].camera); }
+        if (left <= drawn) {
+          aim(cameras[0], step());
+          hooks.render(STEP, cameras[0].camera);
+          if (shot.rise && shot.crown && mode.liveFoam) {
+            rise ??= new (await import('./foamRise')).FoamRise(mode.liveFoam, (hooks as Any).renderer);
+            rise.follow(...stretch());
+          }
+        }
         await breathe();
       }
       const front = mode.rollerFrontMesh as Any;
@@ -195,11 +214,19 @@ export async function filmFoam(hooks: RecordingHooks, receiver: string): Promise
       if (shot.crown && mode.liveFoam) {
         const { crownColumns, crownCut, crownNumbers, crownUnder } = await import('./foamCrown');
         const { place, move } = stateOf((hooks as Any).renderer, mode.liveFoam.motion.state.present);
-        const { water } = mode.rollerFront;
-        const { position } = cameras[0].camera, { births } = mode.liveFoam;
-        const seen = cameras[0].cam.to[2] + (position.z - cameras[0].cam.eye[2]);
-        const columns = crownColumns(place, move, births.front, births.fronts, (x, z) => sampleCubicHeight(water.surfaceData, water.grid, x, z), position.x + shot.crown[0], position.x + shot.crown[1], seen);
-        await log({ step: at, ring: ringOf(place, move), crown: crownNumbers(columns), under: crownUnder(place, move, (x, z) => sampleCubicHeight(water.surfaceData, water.grid, x, z), position, 40), tops: columns.map((c) => Math.round(100 * c.over)).join(' '), cut: crownCut(place, move, columns, (x, z) => sampleCubicHeight(water.surfaceData, water.grid, x, z)) });
+        const { births } = mode.liveFoam;
+        const [, from, to, seen] = stretch();
+        const columns = crownColumns(place, move, births.front, births.fronts, sea, from, to, seen);
+        await log({ step: at, ring: ringOf(place, move), crown: crownNumbers(columns), under: crownUnder(place, move, sea, cameras[0].camera.position, 40), tops: columns.map((c) => Math.round(100 * c.over)).join(' '), cut: crownCut(place, move, columns, sea) });
+        if (rise) {
+          await log({ step: at, rise: [rise.steps, rise.lost] });
+          await post(`/upload?name=${shot.name}-rise-${label}.bin`, rise.look(...stretch()).buffer as ArrayBuffer);
+          await post(`/upload?name=${shot.name}-sea-${label}.bin`, rise.sea(...stretch()).buffer as ArrayBuffer);
+        }
+      }
+      if (shot.ring && mode.liveFoam) {
+        const { place, move } = stateOf((hooks as Any).renderer, mode.liveFoam.motion.state.present);
+        await post(`/upload?name=${shot.name}-ring-${label}.bin`, new Blob([place as Float32Array<ArrayBuffer>, move as Float32Array<ArrayBuffer>]));
       }
       for (const x of shot.across ?? []) {
         const { surfaceData, aerationData, grid } = mode.rollerFront.water;
