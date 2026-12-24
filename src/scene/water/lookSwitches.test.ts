@@ -40,6 +40,8 @@ describe("round G1's look switches", () => {
   it("leave the peeling pool's water to the pool's own tube shade: one of each declaration, so the program compiles", () => {
     // 2026-12-14: with `?tubeShade=on` the peeling pool's Rich water took both shades, this switch's (`tubeShade.ts`)
     // and the pool's (`poolShade.ts`, the same names). The vertex shader failed on the redefinitions and drew no water.
+    // Since 2026-12-24 the lists have a name each: three hands a program brought back the last compile's uniforms, so
+    // under one name the Canyon's program found the pool's empty list after Low or Classic, and the picture stopped.
     setLookSwitch('tubeShade', true);
     const declared = (glsl: string, name: string) => glsl.match(new RegExp(`\\b(?:uniform|varying)\\s+vec\\d\\s+${name}\\b`, 'g'))?.length ?? 0;
     const compile = (water: WaterSurface) => {
@@ -53,10 +55,11 @@ describe("round G1's look switches", () => {
     camera.position.set(0, 3, -120);
     water.setPoolWave(new PoolWave({ x: 0, z: -130 }, 1.5), 26, camera);
     const pool = compile(water);
-    for (const name of ['tubeShadeTips', 'vTubeShade', 'vTubeMouth']) expect(declared(pool.vertexShader, name), `pool vertex ${name}`).toBe(1);
+    for (const name of ['poolShadeTips', 'vTubeShade', 'vTubeMouth']) expect(declared(pool.vertexShader, name), `pool vertex ${name}`).toBe(1);
+    expect(declared(pool.vertexShader, 'tubeShadeTips')).toBe(0);
     for (const name of ['vTubeShade', 'vTubeMouth']) expect(declared(pool.fragmentShader, name), `pool fragment ${name}`).toBe(1);
     expect(pool.fragmentShader).toContain('float poolShade =');
-    expect(pool.uniforms.tubeShadeTips).not.toBe(tubeShadeUniforms.tubeShadeTips);
+    expect(pool.uniforms.poolShadeTips).not.toBe(tubeShadeUniforms.tubeShadeTips);
     // Off the pool, the switch's shade is as before.
     water.setPoolWave(undefined);
     const sea = compile(water);
