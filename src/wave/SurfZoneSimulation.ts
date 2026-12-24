@@ -730,6 +730,11 @@ export interface SurfZoneConfig {
    */
   railWet?: 'on';
   /**
+   * 'board': climbing back on after a fall, a part of the body loses its water only where it lies inside the board (`RideSessionOptions.climbWater`, `docs/research/wipeout-2026-12-24/SINK.md`).
+   * Every spot. The `?climbWater=board` dev switch, opt-in, to test; online rooms pin it off.
+   */
+  climbWater?: 'board';
+  /**
    * The duck-dive's two bodies (duck-two-body, 2026-10-31): the board as a submerged plate under water, and the ducking
    * rider as its own body held to the rails (`RideSessionOptions.duckBody`). 'old': as before (`?duckBody=old`).
    */
