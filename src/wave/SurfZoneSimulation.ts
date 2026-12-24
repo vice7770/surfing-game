@@ -3759,11 +3759,12 @@ export class SurfZoneSimulation {
   /**
    * `writeUniformSnapshot`'s two passes on the kernels (`seaKernels.c`: the same arithmetic, two cells at a time), some
    * lines at a time, as the snapshot's arrays are the page's and lie outside the kernels' memory. False: not done, for
-   * want of the kernels or of a field in their memory.
+   * want of the kernels or of a field in their memory, or because an output shares bytes with another or with the sea's
+   * fields: the JavaScript's order of reads and writes, node by node, then decides what is left in it.
    */
   private kernelSnapshot(surface: Float32Array, flow: Float32Array, aeration: Float32Array, grid: RenderGrid): boolean {
     const { h, bed, qx, qz, nx, nz, fields } = this.solver;
-    if (!fields || nx < 2 || grid.nx < 2) return false;
+    if (!fields || nx < 2 || grid.nx < 2 || !fields.apart(surface, flow, aeration)) return false;
     const { columns, columnWeights, rows, rowWeights } = this.mappingFor(grid);
     const { dense, residual } = this.foam;
     const { air, depth: plume } = this.aeration;

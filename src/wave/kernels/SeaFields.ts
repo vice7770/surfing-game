@@ -105,4 +105,17 @@ export class SeaFields {
     for (const array of arrays) if (array.buffer !== this.buffer) return false;
     return true;
   }
+
+  /** Whether none of these lies in the memory and no two of them share a byte: they can then be written in any order. */
+  apart(...arrays: ArrayBufferView[]): boolean {
+    for (let k = 0; k < arrays.length; k += 1) {
+      const a = arrays[k];
+      if (a.buffer === this.buffer) return false;
+      for (let m = 0; m < k; m += 1) {
+        const b = arrays[m];
+        if (a.buffer === b.buffer && a.byteOffset < b.byteOffset + b.byteLength && b.byteOffset < a.byteOffset + a.byteLength) return false;
+      }
+    }
+    return true;
+  }
 }

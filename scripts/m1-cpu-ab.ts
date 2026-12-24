@@ -10,7 +10,8 @@
  *   node /tmp/m1-cpu-ab.mjs --spot canyon --steps 300 --state /tmp/m1-cpu-bench-canyon-medium-8761.sea
  *   rm -r .m1-cpu-base
  *
- * `--address` and `--drive stand` (`m1-cpu-drive.ts`): the sea and surfer of a game address, and a surfer who stands up.
+ * `--address`, `--drive stand` and `--drive place` (`m1-cpu-drive.ts`): the sea and surfer of a game address, and a surfer who
+ * stands up or is put on a wave.
  *
  * `--base-state` gives the base tree a sea of its own, for a layout change whose window differs between the trees (the
  * Canyon's 240 m window, 2026-10-22, docs/research/perf-2026-10-22): save it with the base tree's own m1-cpu-bench,
@@ -89,7 +90,7 @@ async function main(): Promise<void> {
   const drive = driver(option('drive'), warm + steps);
   const firstMismatch: string[] = [];
   for (let frame = 0; frame < warm + steps; frame += 1) {
-    const input = drive(frame, arms[0].status);
+    const input = drive(frame, arms[0].status, { grid: arms[0].runner.grid, bed: arms[0].runner.bed, surface: arms[0].buffers.surface });
     if (arms[0].status?.ride?.phase === 'standing') stood += 1;
     const order = frame % 2 === 0 ? arms : [...arms].reverse();
     for (const arm of order) {
