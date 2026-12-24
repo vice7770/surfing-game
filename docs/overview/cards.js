@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T20:24:42+01:00',
+  updated: '2026-12-24T20:41:04+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -26,8 +26,8 @@ window.LINEUP = {
 
     { id: 'canyon-wave', area: 'Waves', state: 'now', agents: 1, title: 'Canyon: a very steep part on the reef, then a tube',
       what: 'The straight waves are in your game since tonight. Now the bigger reef gets a part so steep that the board can stand up on it. After that the tube. Steepness and foam like in your video.',
-      now: 'You have the first moving pictures of the very steep part with the new foam, beside today’s foam. The white starts at the crest as single drops, comes down the wall and closes behind. The dark gap, the pale flash and the pointed corner at the end are cured. Four new films are drawn: the medium wave is clean, two big ones are not yet. A few loose drops still run ahead of the white, and a pale wedge with sharp edges grows beside it.',
-      next: 'Those two faults first. Then one film of four moments for you, two big waves and a medium one, only with the new foam, from the surfer’s place and from the water. Then our surfer on it: your M1 is counting where a ride meets the steep part. After that the tube. Your reef stays as it is.',
+      now: 'You have the first moving pictures of the very steep part with the new foam, beside today’s foam. The white starts at the crest as single drops, comes down the wall and closes behind. The dark gap, the pale flash and the pointed corner at the end are cured. In four new films two more faults showed on the big waves: loose drops ahead of the white, and a pale wedge with sharp edges beside it. The cause of each is found and a cure is written; the same moments are being filmed again to see it.',
+      next: 'One film of four moments for you, two big waves and a medium one, only with the new foam, from the surfer’s place and from the water. Then our surfer on it: your M1 is counting where a ride meets the steep part. After that the tube. Your reef stays as it is.',
       crew: [
         { does: 'Builds the very steep part', model: 'Opus 5.6', effort: 'xhigh' },
       ] },
@@ -37,12 +37,12 @@ window.LINEUP = {
 
     { id: 'm1-rides', area: 'Movement', state: 'now', agents: 0, title: 'Test rides on your M1',
       what: 'Your second computer rides the test waves this Mac has no room for. Nobody plays there: it works out the rides and sends the numbers back.',
-      now: 'Running since 18:46, up to four rides at once; 20 of 100 were back at 20:17. The first ride was one I could check: ridden here too, it came out the same in all 316 lines, to the last digit, and both computers do every kind of sum alike. So everything your M1 rides counts fully. The rides back so far are for the new way of getting up, the new resting shape, the steep part and the fall; the first six falls show the head out of the water half a second sooner.',
+      now: 'Running since 18:46, up to four rides at once; 22 of 100 were back at 20:36. The first ride was one I could check: ridden here too, it came out the same in all 316 lines, to the last digit, and both computers do every kind of sum alike. So everything your M1 rides counts fully. The rides back so far are for the new way of getting up, the new resting shape, the steep part and the fall; the first six falls show the head out of the water half a second sooner. Now it rides the new way of standing up on six more seas.',
       next: 'Leave the window with that line open. It fetches new rides by itself and stops at 9 in the morning. You can stop it any time with Ctrl and C; nothing is lost but the rides it is on.' },
     { id: 'new-surfers', area: 'Movement', state: 'now', agents: 2, title: 'New surfers, men and women',
       what: 'Men and women with real bodies, faces, hair and cloth, made in Blender at the quality of the two models you sent. They keep the skeleton of today’s surfers, so every movement stays as it is.',
-      now: 'The two women from your other computer are in your game since 19:12. Pick Look 1 or Look 2 in the surfer card, with “Rash guard and surf shorts” or the new “Zip jacket”. All 78 changes in the settings were tried with them, none fails. The first new man and woman from Blender have their own faces, necks, open hands, hair and clothes now. Seen from behind, the skin under both arms still comes to a sharp point; that is being cured.',
-      next: 'When the round back is there, both are posed again on it. Then the clay picture for you: one new man and one new woman, standing and low on the board, beside today’s two. When you like them: colour, the other three surfers, every movement, and then your game. What the two women cost in speed on this computer is measured when you are away from it.',
+      now: 'The two women from your other computer are in your game since 19:12. Pick Look 1 or Look 2 in the surfer card, with “Rash guard and surf shorts” or the new “Zip jacket”. All 78 changes in the settings were tried with them, none fails. The first new man and woman from Blender have their own faces, necks, open hands, hair and clothes now. They are being set on poses with the new round back, taken from real test rides, and the skin under the arms is being cured on them.',
+      next: 'Then the clay picture for you: one new man and one new woman, standing and low on the board, from the front and from behind, beside today’s two. When you like them: colour, the other three surfers, every movement, and then your game. What the two women cost in speed on this computer is measured when you are away from it.',
       crew: [
         { does: 'Builds the bodies, faces and hands', model: 'Opus 5.6', effort: 'high' },
         { does: 'Builds the clothes and the hair', model: 'Opus 5.6', effort: 'high' },
@@ -51,7 +51,7 @@ window.LINEUP = {
       title: 'A back like a human’s',
       what: 'You said: the surfer’s back posture is not accurate to human anatomy. Your picture from behind is the measure.',
       now: 'You are right, and the cause is found. The game lays the joints of the back on one straight line, like a rod. For the three men that also bends the upper back 41 degrees backwards, in every pose, since the first day. Now each body keeps its own curve, and the back rounds as the surfer folds, as far as the surfers in your clips do. The pictures are in the chat: low toward the wave and riding straight, man and woman, today above and new below. The one for riding straight was drawn a second time at 20:26: your clip 52 shows a rounder back there than the first one had.',
-      next: 'With your yes it goes into your game as soon as it has passed its checks: getting up, turning, falling, paddling and walking. The pinched skin under the arms came from the poses of the still pictures; on real rides the arms stay within what a shoulder can do. Only in falls they don’t, and that is cured with the new fall.',
+      next: 'It is built and is going through its checks now, on 85 recorded rides with each of the five surfers: getting up, turning, falling, paddling and walking. With your yes it goes into your game as soon as it has passed them. The pinched skin under the arms came from the poses of the still pictures; on real rides the arms stay within what a shoulder can do. Only in falls they don’t, and that is cured with the new fall.',
       need: 'Look at the pictures in the chat; for riding straight the newest one counts. Shall this new back go into your game once it has passed its checks? Answer “yes”, or say what still looks wrong.',
       crew: [
         { does: 'Gives every surfer a human back', model: 'Opus 5.6', effort: 'xhigh' },
@@ -70,8 +70,8 @@ window.LINEUP = {
 
     { id: 'first-turn', area: 'Movement', state: 'now', agents: 2, title: 'Turning right after standing, on the new waves',
       what: 'Most of the early falls come in the first turn after standing up. The new straight waves may make them more frequent.',
-      now: 'Counted over nine seas: on Medium the new straight waves do bring more early falls, 11 of 53 surfers against none of 41 on the old waves. Nearly all of them stand up where the front of the wave is flat. The cause is found in a small test sea: the sea floor stops climbing just before that place. With a floor that goes on climbing 20 metres further in, 1 of 13 waves was that flat there, 5 of 13 today. On Big there is no such difference. The other half is the standing up itself: the body is still being pushed up while L2 or R2 folds the legs, so the feet get heavy, then light, just as the lean comes.',
-      next: 'Six more seas for that sea floor, and what it does to the height, the line and the white water. You see a picture before anything changes. And standing up and folding the legs become one smooth movement, behind a switch that is off: that is being ridden on nine seas.',
+      now: 'Counted over nine seas: on Medium the new straight waves do bring more early falls, 11 of 53 surfers against none of 41 on the old waves. Nearly all of them stand up where the front of the wave is flat, because the sea floor stops climbing just before that place. In a test sea a floor that goes on climbing makes the front there steeper in all 35 waves; very flat ones go from 11 to 3 of 35. That floor is being built now as an option that is off. The other half is the standing up itself, and it looks good so far: with your pump and an early turn, 135 of 168 turns are finished with the new way up, 103 today.',
+      next: 'The new floor: the wave as a whole, then nine seas of test rides to see if the early falls really drop. The price is a wave about 4 % lower where the reef begins. The new way up: twelve more seas on your M1, only for rides with L2, because with R2 alone it is no better. You see a picture and a film before either goes into your game.',
       crew: [
         { does: 'Makes standing up one smooth movement and counts the falls', model: 'Opus 5.6', effort: 'max' },
         { does: 'Looks for the shape of the reef that gives Medium its slope back', model: 'Opus 5.6', effort: 'xhigh' },
@@ -97,8 +97,8 @@ window.LINEUP = {
       ] },
     { id: 'foam-shapes', area: 'Foam', state: 'now', agents: 2, title: 'Canyon foam made of single particles',
       what: 'No foam body. Every white piece is its own particle, and the engine works out how many there are, where they start and how they move. So it fits any wave.',
-      now: 'You chose the tall foam: the white stands about 60 cm over the crest of the wave. A real fault of the engine is cured in the trial: it believed the lip of the wave had landed about a second before it does, so foam and spray began too early, against your rule. On a big sea the foam now starts together with the lip in 377 of 441 places, before it was 31; most of the rest is water that is white already. What flies above the foam is fine single drops now, no longer like confetti, and close up the foam in shadow no longer looks like torn blue paper.',
-      next: 'The violet patches in old foam, and the old flat foam near the camera, which still looks like cut paper. The new foam with your light and your game of today runs in one build now. The price: right at a breaking wave the foam takes 2.7 to 2.9 ms of the 16.7 a picture may take. The next timing on a quiet computer shows how sharp the picture stays there. Then a film for you and your word on putting it in your game, then the splash from the board.',
+      now: 'You chose the tall foam: the white stands about 60 cm over the crest of the wave. The white must never stand before the lip has landed; that is your rule. On one big sea and on a medium one the new foam now keeps it nearly everywhere (631 of 658 places over clear water). On a second big sea it still comes one to three seconds early along 23 metres. The cause is found and the cure is being tried. What flies above the foam is fine single drops, no longer like confetti, and close up the foam in shadow no longer looks like torn blue paper. The violet patches in old foam are gone.',
+      next: 'The old flat foam near the camera, which still looks like cut paper. Then the new foam is joined once more with your game as it will be with the water round the board. The price: right at a breaking wave the foam takes 2.7 to 2.9 ms of the 16.7 a picture may take. The next timing on a quiet computer shows how sharp the picture stays there. Then a film for you and your word on putting it in your game, then the splash from the board.',
       crew: [
         { does: 'Makes the pieces roll, pile up and fly', model: 'Opus 5.6', effort: 'xhigh' },
         { does: 'Draws the pieces, and makes them cheaper', model: 'Opus 5.6', effort: 'xhigh' },
