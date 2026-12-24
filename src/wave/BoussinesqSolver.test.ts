@@ -703,6 +703,74 @@ describe('Boussinesq breaking', () => {
   }, 60_000);
 });
 
+// canyon-reef (2026-12-23): the faces across shore to third order (`SolverOptions.sharpCrests`), unlimited where the water
+// disperses. Off by default; the straight Canyon map alone turns it on.
+describe('the third-order faces across shore (sharpCrests)', () => {
+  /** A steep solitary wave, 1 m high in 2.2 m of water, run `metres` on cells of `size` m: its height at the end, m, and its place. */
+  const solitary = (size: number, sharpCrests: boolean | undefined, metres = 100) => {
+    const depth = 2.2, height = 1, speed = Math.sqrt(GRAVITY * (depth + height));
+    const solver = new BoussinesqSolver({ nx: 2, xMin: 0, dx: 1, zEdges: uniformEdges(0, 200, 200 / size), xBoundary: 'periodic' }, () => depth, { manning: 0, breaking: false, sharpCrests });
+    const kappa = Math.sqrt((3 * height) / (4 * depth ** 3));
+    for (let i = 0; i < solver.h.length; i += 1) {
+      const eta = height / Math.cosh(kappa * (solver.zCenters[Math.floor(i / 2)] - 40)) ** 2;
+      solver.h[i] = depth + eta;
+      solver.qz[i] = speed * eta;
+    }
+    while (solver.time < metres / speed) solver.step(1 / 60);
+    let best = 0;
+    for (let row = 1; row < solver.nz; row += 1) if (solver.h[row * 2] > solver.h[best * 2]) best = row;
+    return { height: solver.h[best * 2] - depth, z: solver.zCenters[best] };
+  };
+
+  it('keeps a steep crest that the limited faces cut down on the same cells, and moves it as fast', () => {
+    const limited = solitary(1, undefined), sharp = solitary(1, true), fine = solitary(0.25, undefined);
+    expect(solitary(1, false)).toEqual(limited);
+    // The same wave on cells four times finer is what both are after; the third-order faces come closer to it
+    // (over 100 m: 6.7 cm short of it with the limited faces, 4.3 cm with these).
+    expect(fine.height - sharp.height).toBeLessThan(0.7 * (fine.height - limited.height));
+    expect(sharp.height).toBeGreaterThan(limited.height + 0.02);
+    expect(sharp.height).toBeLessThan(fine.height + 0.02);
+    expect(Math.abs(sharp.z - fine.z)).toBeLessThan(1.5);
+  }, 120_000);
+
+  it('keeps a lake at rest over the straight Canyon map, dry shoreline included', () => {
+    for (const canyonHeight of [1.4, 2.4]) {
+      const spot = createSpot('canyon', 1, { canyonBed: 'b', canyonLine: 'reef', canyonHeight });
+      const solver = new BoussinesqSolver({ nx: 40, xMin: -80, dx: 4, zEdges: uniformEdges(-300, 30, 110) }, spot.depthAt, { waterLevel: 0.3, breaking: { onset: 0.65 }, sharpCrests: true });
+      const before = Float64Array.from(solver.h);
+      for (let frame = 0; frame < 120; frame += 1) solver.step(1 / 15);
+      let worst = 0;
+      for (let i = 0; i < solver.h.length; i += 1) worst = Math.max(worst, Math.abs(solver.qx[i]), Math.abs(solver.qz[i]), Math.abs(solver.h[i] - before[i]));
+      expect(worst).toBeLessThan(1e-9);
+    }
+  });
+
+  it('runs a breaking wave up a dry beach without negative depth, non-finite state or a gain of energy at rest', () => {
+    const solver = new BoussinesqSolver(
+      { nx: 2, xMin: 0, dx: 1, zEdges: uniformEdges(-60, 120, 180), xBoundary: 'periodic' }, (_x, z) => (z < 0 ? 4 : 4 - 0.05 * z), { breaking: { onset: 0.32 }, sharpCrests: true },
+    );
+    solver.addRelaxationZone({ weights: solver.zoneWeightsAlongZ(-20, -60), target: longWaveTarget(0.5, 10, 4) });
+    let shallowest = Infinity, finite = true, highest = 0;
+    while (solver.time < 60) {
+      solver.step(1 / 30);
+      for (let i = 0; i < solver.h.length; i += 1) {
+        finite &&= Number.isFinite(solver.h[i]) && Number.isFinite(solver.qz[i]);
+        shallowest = Math.min(shallowest, solver.h[i]);
+        highest = Math.max(highest, solver.h[i] + solver.bed[i] - solver.restLevel);
+      }
+    }
+    expect(finite).toBe(true);
+    expect(shallowest).toBeGreaterThanOrEqual(0);
+    expect(highest).toBeLessThan(3);
+    const basin = new BoussinesqSolver({ nx: 2, xMin: 0, dx: 1, zEdges: uniformEdges(0, 40, 200), xBoundary: 'periodic' }, () => 2, { breaking: { onset: 0.65 }, sharpCrests: true });
+    for (let i = 0; i < basin.h.length; i += 1) basin.h[i] = 2 + 0.3 * Math.cos((3 * Math.PI * basin.zCenters[Math.floor(i / 2)]) / 40);
+    const start = basin.totalEnergy();
+    let largest = start;
+    while (basin.time < 60) { basin.step(1 / 30); largest = Math.max(largest, basin.totalEnergy()); }
+    expect(largest / start).toBeLessThan(1.005);
+  }, 60_000);
+});
+
 describe('Boussinesq surf zone beds', () => {
   it('keeps a lake at rest over every spot, dry shoreline included, with breaking on', () => {
     for (const name of ['beach', 'point', 'reef', 'canyon', 'padang'] as const) {

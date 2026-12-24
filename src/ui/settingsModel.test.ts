@@ -55,6 +55,32 @@ describe('settingsModel', () => {
     expect(applyRow(defaultSettings(), 'slowBoard', false)).toEqual({ tab: 'gameplay', patch: { slowBoard: false } });
   });
 
+  // `?bodyMoves=clips`: the surfer's new movements on or off, for whoever has the switch in the address.
+  it("offers the surfer's new movements under the slow board only with their switch, on by default", () => {
+    expect(settingsModel('gameplay', defaultSettings(), { ...context, slowBoard: true }).some((r) => r.id === 'bodyMoves')).toBe(false);
+    const rows = settingsModel('gameplay', defaultSettings(), { ...context, slowBoard: true, bodyMoves: true });
+    const index = rows.findIndex((r) => r.id === 'bodyMoves');
+    expect(rows[index - 1].id).toBe('slowBoard');
+    expect(rows[index]).toMatchObject({ kind: 'toggle', label: 'Move like a real surfer', value: true });
+    expect(applyRow(defaultSettings(), 'bodyMoves', false)).toEqual({ tab: 'gameplay', patch: { bodyMoves: false } });
+  });
+
+  // `?waterMood=bold`: the Canyon's big-wave light on or off, for whoever has the switch in the address, on graphics that can draw it.
+  it("offers the Canyon's big-wave light under the water look only with its switch, on by default, and keeps the preset", () => {
+    const at = (preset: 'medium' | 'high', extra: object) => {
+      const settings = defaultSettings();
+      Object.assign(settings.graphics, { preset }, PRESETS[preset]);
+      return settingsModel('graphics', settings, { ...context, ...extra });
+    };
+    expect(at('high', {}).some((r) => r.id === 'bigWaveLight')).toBe(false);
+    expect(at('medium', { bigWaveLight: true }).some((r) => r.id === 'bigWaveLight')).toBe(false);
+    const rows = at('high', { bigWaveLight: true });
+    const index = rows.findIndex((r) => r.id === 'bigWaveLight');
+    expect(rows[index - 1].id).toBe('waterLook');
+    expect(rows[index]).toMatchObject({ kind: 'toggle', label: 'Big-wave light', value: true });
+    expect(applyRow(defaultSettings(), 'bigWaveLight', false)).toEqual({ tab: 'graphics', patch: { bigWaveLight: false } });
+  });
+
   // P9: a WSL-style score, only if the player wants it.
   it('offers scoring rides, off by default', () => {
     const row = settingsModel('gameplay', defaultSettings(), context).find((r) => r.id === 'scoreRides');
@@ -128,7 +154,7 @@ describe('settingsModel', () => {
 describe('applyRow', () => {
   it('turns the preset to Custom for a hand-set value, and copies a chosen preset', () => {
     expect(applyRow(defaultSettings(), 'caustics', false)).toEqual({ tab: 'graphics', patch: expect.objectContaining({ preset: 'custom', caustics: false }) });
-    expect(applyRow(defaultSettings(), 'preset', 'low')).toEqual({ tab: 'graphics', patch: { preset: 'low', ...PRESETS.low, glow: false, glowAntialias: 2 } });
+    expect(applyRow(defaultSettings(), 'preset', 'low')).toEqual({ tab: 'graphics', patch: { preset: 'low', ...PRESETS.low, glow: false, glowAntialias: 2, bigWaveLight: true } });
     expect(applyRow(defaultSettings(), 'frameLimit', '30')).toEqual({ tab: 'graphics', patch: expect.objectContaining({ frameLimit: 30 }) });
   });
 

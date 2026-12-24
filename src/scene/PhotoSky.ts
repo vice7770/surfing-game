@@ -111,7 +111,7 @@ function hdrHorizonRing(image: { width: number; height: number; data: ArrayLike<
 }
 
 /** Loads over the network: the manifest, a PMREM environment from the 1k HDR, and the JPEG background. */
-function webLoads(renderer: WebGLRenderer, baseUrl: string): PhotoSkyLoads {
+export function webLoads(renderer: WebGLRenderer, baseUrl: string): PhotoSkyLoads {
   return {
     async manifest() {
       const response = await fetch(`${baseUrl}skies/skies.json`);

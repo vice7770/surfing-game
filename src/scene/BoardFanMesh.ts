@@ -8,6 +8,8 @@ import { particleBudget, type ParticleLevel } from '../wave/particleBudget';
 import { smoothstep } from '../wave/Bathymetry';
 import { seededRandom } from '../wave/random';
 import { churnTexture, CHURN_TILE } from './water/churnTexture';
+import { moodFanLight } from './water/moodSpray';
+import { onWaterMoodChange } from './water/waterMood';
 import { mistPars } from './water/mist';
 import type { WaterLook } from './water/waterLook';
 import { waterHeightPars } from './WaterSurface';
@@ -371,6 +373,8 @@ export class BoardFanMesh {
       blending: NormalBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     }));
     this.lineMesh.frustumCulled = false;
+    // `?waterMood=bold`: the same drops, lit by its low sun.
+    onWaterMoodChange(() => this.refreshPrograms());
     this.group.add(this.lineMesh, this.streakMesh, this.mistMesh);
   }
 
@@ -422,13 +426,17 @@ export class BoardFanMesh {
   setPeelingPool(enabled: boolean): void {
     if (this.peeling === enabled) return;
     this.peeling = enabled;
-    this.streakMesh.material.vertexShader = streakVertex(enabled);
-    this.mistMesh.material.vertexShader = mistVertex(enabled);
-    this.streakMesh.material.needsUpdate = this.mistMesh.material.needsUpdate = true;
+    this.refreshPrograms();
     this.uniforms.fanShutter.value = enabled ? 1 / 175 : SHUTTER;
     const colour = this.uniforms.sprayColor.value as Color;
     if (enabled) colour.setRGB(1.04, 1.12, 1.14);
     else colour.setRGB(0.94, 0.97, 1);
+  }
+
+  private refreshPrograms(): void {
+    this.streakMesh.material.vertexShader = moodFanLight(streakVertex(this.peeling), 'streaks');
+    this.mistMesh.material.vertexShader = moodFanLight(mistVertex(this.peeling), 'mist');
+    this.streakMesh.material.needsUpdate = this.mistMesh.material.needsUpdate = true;
   }
 
   /** The Particles setting: the share of drops thrown and of the pools drawn. */

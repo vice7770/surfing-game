@@ -69,7 +69,7 @@ function segmented<T extends string | number>(choices: readonly { value: T; labe
  * fly with. Everything sits at the edges, and H hides it all.
  */
 export function createWaveLabScreen(
-  options: { settings: WaveLabSettings; running: WaveLabSettings; devTools: boolean; touch: boolean; units: Units; scale?: SurfScale },
+  options: { settings: WaveLabSettings; running: WaveLabSettings; devTools: boolean; touch: boolean; units: Units; scale?: SurfScale; bigWaveLight?: boolean },
   handlers: WaveLabHandlers,
 ): WaveLabScreen {
   const draft = clone(options.settings);
@@ -150,7 +150,9 @@ export function createWaveLabScreen(
           Object.assign(draft, TIMES[value]);
           edited(true);
         }, 'time'),
-        sunHeight, sunDirection),
+        sunHeight, sunDirection,
+        // `?waterMood=bold`: the Canyon's Rich water has its one sun, whatever is chosen here.
+        options.bigWaveLight && physical.spot === 'canyon' && draft.waterLook === 'rich' ? el('p', { class: 'lab-note', text: t('cond.time.bigWaveLight') }) : null),
       group('lab.group.water', segmented((['classic', 'rich'] as const).map((look) => ({ value: look, label: t(`lab.look.${look}`) })), draft.waterLook, (look: WaterLook) => {
         draft.waterLook = look;
         edited(true);

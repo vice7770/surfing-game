@@ -20,9 +20,9 @@ import { emulatedGpu, readbackFields, stepKernels } from './wgslTestSupport';
 const names = Object.fromEntries(Object.entries(FIELD).map(([name, index]) => [index, name]));
 
 /** A breaking swell's hump on a beach with an along-shore bar, `xBoundary` edges, its jets' plunge zone held. */
-function breakingSea(xBoundary: AlongShoreBoundary, breaking: KennedyOptions = { onset: 0.4, diagonalJoin: 0.5 }): BoussinesqSolver {
+function breakingSea(xBoundary: AlongShoreBoundary, breaking: KennedyOptions = { onset: 0.4, diagonalJoin: 0.5 }, sharpCrests?: boolean): BoussinesqSolver {
   const grid = { nx: 40, xMin: 0, dx: 1, zEdges: uniformEdges(-60, 0, 60), xBoundary };
-  const solver = new BoussinesqSolver(grid, (x, z) => Math.max(0.3, 2 + 0.04 * z + 0.3 * Math.sin(x / 6)), { breaking });
+  const solver = new BoussinesqSolver(grid, (x, z) => Math.max(0.3, 2 + 0.04 * z + 0.3 * Math.sin(x / 6)), { breaking, sharpCrests });
   for (let iz = 0; iz < solver.nz; iz += 1) for (let ix = 0; ix < solver.nx; ix += 1) {
     const i = iz * solver.nx + ix;
     const bump = 1.1 * Math.exp(-(((solver.zCenters[iz] + 40) / 4) ** 2)) * (1 + 0.3 * Math.sin((2 * Math.PI * ix) / 40));
@@ -114,6 +114,35 @@ describe('the device step periodic along shore (barrel-gpu)', () => {
     expect(drift.open).toBeLessThan(1e-4);
     expect(drift.periodic).toBeLessThan(1e-4);
     expect(drift.periodic).toBeLessThan(10 * Math.max(drift.open, 1e-6));
+  }, 120_000);
+
+  // canyon-reef (2026-12-23): the faces across shore to third order (`SolverOptions.sharpCrests`), the straight Canyon
+  // map's: in the shader as in the CPU's step, to rounding in doubles and within the device tier's drift in 32-bit fields.
+  it('steps the third-order faces across shore on the device as the CPU does, in a shader of their own', async () => {
+    expect(boussinesqWgsl()).toBe(boussinesqWgsl(false, false));
+    expect(boussinesqWgsl()).not.toContain('thirdOrder');
+    expect(boussinesqWgsl(false, true)).toContain('fn thirdOrder(far: f32, near: f32, free: bool) -> f32');
+    for (const edge of ['open', 'wall', 'periodic'] as const) {
+      const solver = breakingSea(edge, { onset: 0.4, diagonalJoin: 0.5 }, true);
+      let breaking = 0;
+      for (let i = 0; i < solver.h.length; i += 1) if (solver.breakingStrength[i] > 0) breaking += 1;
+      expect(breaking, edge).toBeGreaterThan(50);
+      for (let trial = 0; trial < 3; trial += 1) {
+        const dt = 0.5 * solver.maxStableStep();
+        const device = stepKernels(solver, dt), before = stepKernels(solver, dt, boussinesqWgsl(edge === 'periodic'));
+        solver.step(dt);
+        for (const [field, gap] of Object.entries(gaps(device, solver))) expect(gap, `${edge} ${field}`).toBeLessThan(1e-12);
+        // The shader as before is another step: this sea tells the two apart.
+        expect(gaps(before, solver).H, edge).toBeGreaterThan(1e-5);
+      }
+    }
+    const cpu = breakingSea('open', { onset: 0.4, diagonalJoin: 0.5 }, true), mirrored = breakingSea('open', { onset: 0.4, diagonalJoin: 0.5 }, true);
+    const device = await GpuBoussinesq.create(mirrored, emulatedGpu());
+    if (!device) throw new Error('refused');
+    for (let frame = 0; frame < 60; frame += 1) { cpu.step(1 / 60); await device.step(1 / 60); }
+    let worst = 0;
+    for (let i = 0; i < cpu.h.length; i += 1) worst = Math.max(worst, Math.abs(mirrored.h[i] - cpu.h[i]));
+    expect(worst).toBeLessThan(1e-4);
   }, 120_000);
 
   // canyon-bar-break W1 (2026-12-08): a per-cell end (`KennedyOptions.endAt`, Vincent & Briggs' 0.35 on Canyon B's bars under

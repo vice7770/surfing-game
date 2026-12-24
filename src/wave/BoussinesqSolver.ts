@@ -109,6 +109,8 @@ export interface BoussinesqDeviceLayout {
   /** WALL, PERIODIC or OPEN. */
   xBoundary: number;
   dispersive: boolean;
+  /** The water's faces across shore to third order (`SolverOptions.sharpCrests`). */
+  sharpCrests: boolean;
   /** Kennedy breaking with the onset already scaled by the wind; absent when waves do not break. */
   breaking?: {
     onset: number; end: number; transition: number; mixing: number; diagonalJoin?: number;
@@ -523,6 +525,7 @@ export class BoussinesqSolver extends ShallowWaterSolver {
       manning: this.manning,
       xBoundary: this.xBoundary,
       dispersive: this.dispersive,
+      sharpCrests: this.sharpCrests,
       breaking: kennedy && {
         onset: kennedy.onset * this.onsetScale, end: kennedy.end, transition: kennedy.transition, mixing: kennedy.delta * kennedy.delta,
         diagonalJoin: kennedy.diagonalJoin, ...(this.onsetFactor ? { onsetFactor: this.onsetFactor } : {}),

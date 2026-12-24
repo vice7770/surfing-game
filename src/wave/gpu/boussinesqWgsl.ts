@@ -30,11 +30,15 @@ const f = (value: number) => (Number.isInteger(value) ? `${value}.0` : `${value}
 
 /**
  * The shader. `periodic` (a solver periodic along shore, barrel-gpu 2026-11-06) adds the rows' cyclic solve; without it the
- * text is the shader as before, so the spots with walls or open edges compile exactly what they did.
+ * text is the shader as before, so the spots with walls or open edges compile exactly what they did. `sharpCrests` (the
+ * solver's own, canyon-reef 2026-12-23) reads the water's faces across shore to third order, unlimited where the cell
+ * disperses; without it the text is again the shader as before.
  */
-export function boussinesqWgsl(periodic = false): string {
+export function boussinesqWgsl(periodic = false, sharpCrests = false): string {
   const B = MADSEN_SORENSEN_B;
   const ALPHA = B + 1 / 3;
+  // A field's half slope toward its cell's south and north face: one for both (`shz`), or each its own (`shS`, `shN`).
+  const south = (slope: string) => slope + (sharpCrests ? 'S' : 'z'), north = (slope: string) => slope + (sharpCrests ? 'N' : 'z');
   return /* wgsl */ `
 struct Params {
   nx: u32, nz: u32, n: u32, boundary: u32,
@@ -143,7 +147,16 @@ fn limited(back: f32, forward: f32) -> f32 {
   return select(-m, m, back > 0.0);
 }
 
-struct Flux { mass: f32, normal: f32, tangent: f32, left: f32, right: f32 };
+${sharpCrests ? `// Half the third-order slope toward the face on near's side, limited unless free (ShallowWaterSolver.thirdOrder).
+fn thirdOrder(far: f32, near: f32, free: bool) -> f32 {
+  let slope = (far + 2.0 * near) / 3.0;
+  if (free) { return 0.5 * slope; }
+  if (far * near <= 0.0) { return 0.0; }
+  let m = 0.5 * min(min(2.0 * abs(far), 2.0 * abs(near)), abs(slope));
+  return select(-m, m, near > 0.0);
+}
+
+` : ''}struct Flux { mass: f32, normal: f32, tangent: f32, left: f32, right: f32 };
 
 // HLL with Audusse hydrostatic reconstruction (ShallowWaterSolver.interfaceFlux).
 fn hll(hL: f32, etaL: f32, uL: f32, vL: f32, hR: f32, etaR: f32, uR: f32, vR: f32) -> Flux {
@@ -265,14 +278,22 @@ fn wetAt(ix: i32, iz: i32) -> f32 {
   let sex = 0.5 * limited(ei - eL, eR - ei);
   let sux = 0.5 * limited(ui - uL, uR - ui);
   let swx = 0.5 * limited(wi - wL, wR - wi);
-  let shz = 0.5 * limited((hi - hB) * backScale, (hA - hi) * forwardScale);
+${sharpCrests ? `  // The half slopes toward the south and the north face, each its own, unlimited where the cell disperses.
+  let free = at(${FIELD.MASK}u, i) > 0.0;
+  let hBack = (hi - hB) * backScale; let hForward = (hA - hi) * forwardScale;
+  let eBack = (ei - eB) * backScale; let eForward = (eA - ei) * forwardScale;
+  let wBack = (wi - wB) * backScale; let wForward = (wA - wi) * forwardScale;
+  let shS = thirdOrder(hForward, hBack, free); let shN = thirdOrder(hBack, hForward, free);
+  let seS = thirdOrder(eForward, eBack, free); let seN = thirdOrder(eBack, eForward, free);
+  let swS = thirdOrder(wForward, wBack, free); let swN = thirdOrder(wBack, wForward, free);
+` : `  let shz = 0.5 * limited((hi - hB) * backScale, (hA - hi) * forwardScale);
   let sez = 0.5 * limited((ei - eB) * backScale, (eA - ei) * forwardScale);
   let swz = 0.5 * limited((wi - wB) * backScale, (wA - wi) * forwardScale);
-  let suz = 0.5 * limited((ui - uB) * backScale, (uA - ui) * forwardScale);
-  let hW = max(hi - shx, 0.0); let hE = max(hi + shx, 0.0); let hS = max(hi - shz, 0.0); let hN = max(hi + shz, 0.0);
+`}  let suz = 0.5 * limited((ui - uB) * backScale, (uA - ui) * forwardScale);
+  let hW = max(hi - shx, 0.0); let hE = max(hi + shx, 0.0); let hS = max(hi - ${south('sh')}, 0.0); let hN = max(hi + ${north('sh')}, 0.0);
   let uW = ui - sux; let uE = ui + sux; let vW = wi - swx; let vE = wi + swx;
-  let wS = wi - swz; let wN = wi + swz; let tS = ui - suz; let tN = ui + suz;
-  let etaW = ei - sex; let etaE = ei + sex; let etaS = ei - sez; let etaN = ei + sez;
+  let wS = wi - ${south('sw')}; let wN = wi + ${north('sw')}; let tS = ui - suz; let tN = ui + suz;
+  let etaW = ei - sex; let etaE = ei + sex; let etaS = ei - ${south('se')}; let etaN = ei + ${north('se')};
   let massX = hE * uE - hW * uW;
   let massZ = hN * wN - hS * wS;
   let pressureX = hE * uE * uE + 0.5 * g * hE * hE - hW * uW * uW - 0.5 * g * hW * hW - g * 0.5 * (hW + hE) * ((etaW - hW) - (etaE - hE));

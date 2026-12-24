@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BAR_BREAK, BEACH_BAR, BEACH_OUTER, CANYON, CANYON_B, CANYON_B_PLAIN_STRAIGHT, CANYON_B_SHIFTED, CANYON_B_STRAIGHT, CANYON_BEACH, CANYON_STRAIGHT_REACH, CANYON_HALF_RAMP, CANYON_MIDDLE, PADANG, canyonMiddleOn, canyonMiddleShare, canyonBankEdge, canyonBankEdgeZ, canyonBankFaceShare, canyonBankJoin, canyonShape, canyonArmAt, canyonPeelAt, canyonArmEndX, canyonBarAt, canyonBarDepth, canyonBars, canyonBreakLineZ, canyonEnd, canyonFloorDepth, canyonFootZ, canyonJoin, canyonOnset, canyonReefEndX, canyonReefSpan, canyonSandDepth, POINT_HEADLAND, POINT_OUTER, REEF, createSpot, deanDepth, padangBaseZ, padangCrestZ, padangFocusShape, padangForeFootZ, padangKneeZ, padangReefAt, padangSeaward, reefCrestZ, reefLedgeAt, smoothstep, type SurfSpot } from './Bathymetry';
+import { BAR_BREAK, BEACH_BAR, BEACH_OUTER, CANYON_TERRACE, canyonDay, canyonReefEdgeZ, canyonRunFray, canyonRunLineZ, canyonRockDepth, canyonSeaDepth, canyonTerraceFloor, canyonTerraceOn, onDay, CANYON, CANYON_B, CANYON_B_PLAIN_STRAIGHT, CANYON_B_SHIFTED, CANYON_B_STRAIGHT, CANYON_BEACH, CANYON_STRAIGHT_REACH, CANYON_HALF_RAMP, CANYON_MIDDLE, PADANG, canyonMiddleOn, canyonMiddleShare, canyonBankEdge, canyonBankEdgeZ, canyonBankFaceShare, canyonBankJoin, canyonShape, canyonArmAt, canyonPeelAt, canyonArmEndX, canyonBarAt, canyonBarDepth, canyonBars, canyonBreakLineZ, canyonEnd, canyonFloorDepth, canyonFootZ, canyonJoin, canyonOnset, canyonReefEndX, canyonReefSpan, canyonSandDepth, POINT_HEADLAND, POINT_OUTER, REEF, createSpot, deanDepth, padangBaseZ, padangCrestZ, padangFocusShape, padangForeFootZ, padangKneeZ, padangReefAt, padangSeaward, reefCrestZ, reefLedgeAt, smoothstep, type SurfSpot } from './Bathymetry';
 import { seededRandom } from './random';
 import { PEEL_SKILL_MINIMUM, breakerDepthFor } from './Breaking';
 import { ledgePeel } from './ledgePeel';
@@ -748,6 +748,78 @@ describe('surf spot bathymetry', () => {
       for (let x = from; x <= to; x += 3) expect(p.depthAt(x, z)).toBe(b.depthAt(x, z));
       for (const x of [-199.5, -185, -170, 170, 185, 199.5]) expect(p.depthAt(x, z)).toBe(l.depthAt(x, z));
     }
+  });
+
+  // canyon-reef (2026-12-23; the `?canyonLine=reef` dev switch, off by default; the water-physics advisor's design, mirrored
+  // so its waves run to a surfer's right): a floor that is the same all along the beach, and one slanted reef on it.
+  it('lays the straight map only with `canyonLine` "reef": one floor all along the beach, one slanted reef, both a little deeper on a Big day', () => {
+    const medium = canyonShape('b', 'shifted', 'reef', 1.4), big = canyonShape('b', undefined, 'reef', 2.4);
+    expect([canyonTerraceOn(medium), canyonTerraceOn(big), canyonTerraceOn(B), canyonTerraceOn(CANYON), canyonTerraceOn(CANYON_B_STRAIGHT)]).toEqual([true, true, false, false, false]);
+    // One shape a day, so it can be asked for at every step; the middle peak and the other layouts' keys do not touch it.
+    expect(canyonShape('b', undefined, 'reef', 1.4)).toBe(medium);
+    expect(canyonShape('b', undefined, 'reef')).toBe(medium);
+    expect([canyonShape('reef', undefined, 'reef', 1.4), canyonShape('old', undefined, 'reef', 1.4)]).toEqual([CANYON, CANYON_BEACH]);
+    expect([0.9, 1.4, 1.9, 2.4, 3].map(canyonDay)).toEqual([0, 0, 0.5, 1, 1].map((day) => expect.closeTo(day, 12)));
+    expect({ ...medium, terrace: 0, bowl: B.bowl, barOnset: B.barOnset, takeOffX: B.takeOffX, day: 0 }).toEqual({ ...B });
+    // The terrace, m deep at 330, 205, 100 and 60 m out: 5 m, then nearly level, then the beach face.
+    expect([-330, -205, -100, -60].map((z) => canyonTerraceFloor(z, medium))).toEqual([5, 2.545, 1.973, 1.755].map((depth) => expect.closeTo(depth, 2)));
+    expect([-330, -205, -100, -60].map((z) => canyonTerraceFloor(z, big))).toEqual([5, 3.44, 2.803, 2.561].map((depth) => expect.closeTo(depth, 2)));
+    const T = CANYON_TERRACE;
+    for (const [shape, day] of [[medium, 0], [big, 1]] as const) {
+      const spot = createSpot('canyon', 1, { canyonBed: 'b', canyonLine: 'reef', canyonHeight: day ? 2.4 : 1.4 });
+      const span = canyonReefSpan(shape);
+      expect(span).toEqual({ from: -57, to: 67 });
+      let shallowest = Infinity;
+      for (let z = -440; z < 0; z += 3) {
+        const floor = canyonTerraceFloor(z, shape);
+        for (let x = -200; x <= 200; x += 5) {
+          const depth = spot.depthAt(x, z);
+          // No sandbar, channel or bowl: outside the reef's span the same floor at every x; on it, never deeper than the sand.
+          const right = depth === canyonSeaDepth(x, z, shape) && canyonSandDepth(x, z, shape) === floor && canyonRockDepth(x, z, shape) === depth
+            && (x <= span.from || x >= span.to ? depth === floor : depth <= floor);
+          if (!right) throw new Error(`${x}, ${z}: ${depth} on a floor of ${floor}`);
+          if (z < -60) shallowest = Math.min(shallowest, depth);
+        }
+      }
+      // The reef's top, from its edge 14 m toward the beach; its face 1:7 seaward of the edge.
+      expect(shallowest).toBeCloseTo(onDay(T.reefDepth, day), 6);
+      for (const x of [55, 5, -45]) {
+        const edge = canyonReefEdgeZ(x);
+        for (const inside of [0, 7, 14]) expect(spot.depthAt(x, edge + inside)).toBeCloseTo(onDay(T.reefDepth, day), 6);
+        expect(spot.depthAt(x, edge - 3)).toBeCloseTo(onDay(T.reefDepth, day) + 0.42, 6);
+      }
+      // No step in the floor: at its steepest the reef's own face with its fade along shore, 0.19 m a metre (Big 0.22).
+      let steepest = 0;
+      for (let z = -440; z < -1; z += 1) for (let x = -199; x < 199; x += 3) {
+        steepest = Math.max(steepest, Math.abs(spot.depthAt(x, z + 1) - spot.depthAt(x, z)), Math.abs(spot.depthAt(x + 1, z) - spot.depthAt(x, z)));
+      }
+      expect(steepest).toBeLessThan(0.23);
+    }
+    // Its edge: 150 m out at its upcoast end, 60 m out 100 m on toward -x: 42 degrees; the start patch lies on that line run on.
+    expect([canyonReefEdgeZ(55), canyonReefEdgeZ(-45), canyonReefEdgeZ(135)]).toEqual([-150, -59.96, -222.03].map((z) => expect.closeTo(z, 2)));
+    // Its waves' one run: the start patch to the way out, toward -x.
+    expect(canyonBars(medium)).toEqual([expect.objectContaining({ x: 144, reach: 204, plusReach: 0, bank: false, bowl: false })]);
+    expect([canyonArmEndX(medium), canyonBreakLineZ(5, medium)]).toEqual([-60, canyonReefEdgeZ(5)]);
+    expect([-61, -60, 0, 144, 145].map((x) => canyonBarAt(x, -120, medium))).toEqual([-1, 0, 0, 0, -1]);
+    expect([canyonBarAt(0, -40, medium), canyonPeelAt(0, -40, medium), canyonPeelAt(0, -120, medium), canyonArmAt(145, medium)]).toEqual([-1, false, true, false]);
+    // The onset: 0.32 all along, 0.2 in the start patch from 207 m out in.
+    expect([canyonOnset(135, -206, 0.65, medium), canyonOnset(135, -208, 0.65, medium), canyonOnset(143.5, -100, 0.65, medium), canyonOnset(145, -100, 0.65, medium), canyonOnset(0, -100, 0.65, big)]).toEqual([0.2, 0.32, 0.2, 0.32, 0.32]);
+    // The line its white runs along: from the start patch 210 m out straight to the reef's corner, 6 m over the edge (Big 10), and on along it.
+    for (const [day, over] of [[0, 6], [1, 10]] as const) {
+      expect([144, 135, 126].map((x) => canyonRunLineZ(x, day))).toEqual([-210, -210, -210]);
+      for (const x of [55, 20, -45, -60]) expect(canyonRunLineZ(x, day) - canyonReefEdgeZ(x)).toBeCloseTo(over, 9);
+      expect(canyonRunLineZ(95, day)).toBeCloseTo((-210 + -150 + over) / 2, 9);
+    }
+    // The white's end on the start's far side: past the start patch (x 144) by 25 m at most, never far short of it; its own
+    // from wave to wave (a wave every 12 s here), the same for one wave to within its roughness; the same again from the same seed.
+    const ends = Array.from({ length: 40 }, (_, wave) => [0, 40, 80, 120].map((way) => canyonRunFray(-210 + way, 100 + 12 * wave + way / 5.5, 1)));
+    expect(Math.max(...ends.flat())).toBeLessThanOrEqual(169);
+    expect(Math.min(...ends.flat())).toBeGreaterThan(135);
+    const starts = ends.map((end) => end[0]);
+    expect(Math.max(...starts) - Math.min(...starts)).toBeGreaterThan(6);
+    for (const end of ends) expect(Math.abs(end[3] - end[0] - (12 * 120) / 210)).toBeLessThanOrEqual(5);
+    expect(canyonRunFray(-100, 50, 1)).toBe(canyonRunFray(-100, 50, 1));
+    expect(canyonRunFray(-100, 50, 1)).not.toBe(canyonRunFray(-100, 50, 2));
   });
 
   // canyon-c (2026-11-03, docs/research/canyon-c-2026-11-03; the water-physics advisor's ruling with the owner's

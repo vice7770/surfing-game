@@ -1,5 +1,6 @@
 import { Quaternion, Vector3 } from 'three';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { PhysicalMode } from '../../game/PhysicalMode';
 import { AttachedRider, type AttachedRiderOptions } from '../../physics/AttachedRider';
 import { BoardBody } from '../../physics/BoardBody';
 import { PlaneWater } from '../../physics/PlaneWater';
@@ -22,7 +23,7 @@ const HIS = { rider: 'new', feltFrame: 'deck', riderBody: 'two', stanceReach: 'k
 interface Held { stick?: number; crouch?: number; compress?: number }
 
 /** The trunk (toward the nose and toward the toes, degrees from upright) and each hand from the middle of the feet, m, every frame. */
-function ride(body: 'clips' | undefined, stance: StanceName, held: (t: number) => Held, seconds: number, touch?: [number, number]) {
+function ride(body: 'clips' | undefined, stance: StanceName, held: (t: number) => Held, seconds: number, touch?: [number, number], picture?: { before?(t: number): void; after(bones: ReturnType<typeof createTestHumanoid>['bones'], board: BoardBody): void }) {
   Object.assign(RIG_SWITCHES, { turnLead: 'on', turnTrunk: 'into', twistHips: 'whole', bodyMoves: body });
   try {
     const board = new BoardBody();
@@ -52,7 +53,9 @@ function ride(body: 'clips' | undefined, stance: StanceName, held: (t: number) =
       Object.assign(state.held, now);
       state.touch[0] = touch?.[0] ?? rider.handTouch(0);
       state.touch[1] = touch?.[1] ?? rider.handTouch(1);
+      picture?.before?.(t);
       posed.update(state);
+      picture?.after(bones, board);
       nose.setY(0).normalize();
       const toes = new Vector3(0, 1, 0).cross(nose).multiplyScalar(stance === 'regular' ? -1 : 1);
       const j = gauge.joints();
@@ -151,6 +154,66 @@ describe('`?bodyMoves=clips`: a board standing on its tail', () => {
   it('never flips as the nose passes straight up', () => {
     const frames = stood(90, (t) => 6 * Math.sin(8 * t));
     for (let n = 45; n < frames.length; n += 1) expect(frames[n].trunk.angleTo(frames[n - 1].trunk) * DEG).toBeLessThan(6);
+  });
+});
+
+describe('`?bodyMoves=clips`: its row in the settings', () => {
+  const setRow = (on: boolean) => PhysicalMode.prototype.setBodyMoves.call({}, on);
+  /** Down into Compress, and a turn each way. */
+  const held = (t: number): Held => ({ compress: t > 0.3 ? 1 : 0, stick: t > 0.7 && t < 1.2 ? 1 : t > 1.4 ? -1 : 0 });
+  /** Every bone, every picture: its place from the board, m, and its turn in the world. `row` (told the time) sets the row before each picture; without it the switch is `body`, as without a row. */
+  function drawn(body: 'clips' | undefined, row?: (t: number) => boolean, seconds = 2) {
+    const pictures: { at: number[]; turn: Quaternion }[][] = [];
+    if (row) vi.stubGlobal('location', { search: '?rider=new&bodyMoves=clips' });
+    try {
+      ride(body, 'regular', held, seconds, undefined, {
+        before: row && ((t) => setRow(row(t))),
+        after: (bones, board) => pictures.push([...bones.values()].map((bone) => {
+          bone.updateWorldMatrix(true, false);
+          return { at: new Vector3().setFromMatrixPosition(bone.matrixWorld).sub(board.position).toArray(), turn: bone.getWorldQuaternion(new Quaternion()) };
+        })),
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(pictures).toHaveLength(Math.round(seconds / STEP));
+    return pictures;
+  }
+  type Pictures = ReturnType<typeof drawn>;
+  /** The furthest any joint is from the other picture's, m, and any bone turned from it, degrees. */
+  const apart = (a: Pictures[number], b: Pictures[number]) => ({
+    place: Math.max(...a.map((bone, i) => Math.hypot(...bone.at.map((x, k) => x - b[i].at[k])))),
+    turn: Math.max(...a.map((bone, i) => bone.turn.angleTo(b[i].turn) * DEG)),
+  });
+
+  it('on draws the switch alone, and off draws no switch, joint for joint', () => {
+    const [on, off] = [drawn('clips'), drawn(undefined)];
+    expect(on).not.toEqual(off);
+    expect(drawn(undefined, () => true)).toEqual(on);
+    expect(drawn('clips', () => false)).toEqual(off);
+  });
+
+  // The body over the smoothing layer's blend, the hands in or out as after the landing and in a fall. In a turn (1.05 s) the
+  // hands are left out: their two ways of being drawn can lie half a turn apart there, and a wrist goes round in a picture.
+  it('turned off or on in a ride, the body goes over without a jump and ends as drawn that way all along', () => {
+    const [on, off] = [drawn('clips'), drawn(undefined)];
+    const names = [...createTestHumanoid().bones.keys()];
+    const arms = (picture: Pictures[number]) => picture.filter((_, i) => !/Hand/.test(names[i]));
+    for (const at of [0.15, 0.5, 1.05]) {
+      for (const [row, end] of [[(t: number) => t < at, off], [(t: number) => t >= at, on]] as const) {
+        const changed = drawn(undefined, row).map((picture) => (at > 1 ? arms(picture) : picture));
+        const ends = at > 1 ? arms(end.at(-1)!) : end.at(-1)!;
+        // At its fastest in a turn the switch alone moves a joint 0.11 m and turns a bone 19 degrees a picture.
+        for (let n = 1; n < changed.length; n += 1) {
+          const step = apart(changed[n], changed[n - 1]);
+          expect(step.place, `${at} s, picture ${n}`).toBeLessThan(0.12);
+          expect(step.turn, `${at} s, picture ${n}`).toBeLessThan(20);
+        }
+        const last = apart(changed.at(-1)!, ends);
+        expect(last.place).toBeLessThan(0.1);
+        expect(last.turn).toBeLessThan(12);
+      }
+    }
   });
 });
 

@@ -23,6 +23,8 @@ const CONDITION_OPTIONS: Record<ConditionId, readonly string[]> = {
 /** How the rows are offered: `online`, the room builder, which only offers the shared sea models. */
 export interface SurfModelOptions {
   online?: boolean;
+  /** The Canyon is drawn in its big-wave light (`?waterMood=bold` and its row), whose one sun no time of day changes: said under the choice. */
+  bigWaveLight?: boolean;
 }
 
 /**
@@ -35,7 +37,7 @@ const SEA_ROWS: readonly ConditionId[] = ['swell', 'tide', 'wind', 'time'];
 
 export interface SurfModel {
   spots: { id: SpotName; name: StringKey; blurb: StringKey; selected: boolean }[];
-  rows: { id: ConditionId; label: StringKey; options: { value: string; label: StringKey; selected: boolean }[] }[];
+  rows: { id: ConditionId; label: StringKey; options: { value: string; label: StringKey; selected: boolean }[]; note?: StringKey }[];
 }
 
 /**
@@ -79,6 +81,7 @@ export function surfModel(choice: SurfChoice, options: SurfModelOptions = {}): S
         options: CONDITION_OPTIONS[id].map((value) => ({
           value, label: `cond.${id}.${value}` as StringKey, selected: choice.conditions[id] === value,
         })),
+        ...(id === 'time' && choice.spot === 'canyon' && options.bigWaveLight && !options.online ? { note: 'cond.time.bigWaveLight' as StringKey } : {}),
       };
     }),
   };
@@ -123,7 +126,7 @@ export function createSurfChoices(
   const rowsBox = el('div', { class: 'choice-rows' });
   // The rows as the spot has them: rebuilt when the spot changes (the Wave Pool has its own).
   const renderRows = () => {
-    const rows = surfModel(choice, options).rows.map((row) => {
+    const rows = surfModel(choice, options).rows.flatMap((row) => {
       const group = el('div', { class: 'segmented', attrs: { role: 'group', 'aria-label': t(row.label) } });
       for (const option of row.options) {
         const button = el('button', {
@@ -142,7 +145,7 @@ export function createSurfChoices(
         });
         group.append(button);
       }
-      return el('div', { class: 'choice-row' }, el('span', { class: 'choice-label', text: t(row.label) }), group);
+      return [el('div', { class: 'choice-row' }, el('span', { class: 'choice-label', text: t(row.label) }), group), ...(row.note ? [el('p', { class: 'choice-note', text: t(row.note) })] : [])];
     });
     rowsBox.replaceChildren(...rows, ...(note ? [note] : []));
   };
@@ -153,7 +156,7 @@ export function createSurfChoices(
       dataset: { nav: '' },
       on: {
         click: () => {
-          const rebuild = (choice.spot === 'pool') !== (spot.id === 'pool');
+          const rebuild = choice.spot !== spot.id && [choice.spot, spot.id].some((id) => id === 'pool' || (id === 'canyon' && options.bigWaveLight));
           choice.spot = spot.id;
           press(spots, card);
           if (rebuild) renderRows();
@@ -172,6 +175,7 @@ export function createSurfScreen(
   initial: SurfChoice, handlers: { change(choice: SurfChoice): void; paddleOut(): void; walkBeach?(): void; back(): void }, surfer?: Node,
   forecast?: (choice: SurfChoice) => string,
   controllerStatus?: HTMLElement,
+  options: SurfModelOptions = {},
 ): HTMLElement {
   const beach = handlers.walkBeach ? el('button', { class: 'button-secondary', attrs: { type: 'button' }, dataset: { nav: '' }, text: t('surf.walkBeach'), on: { click: handlers.walkBeach } }) : undefined;
   if (beach) beach.hidden = initial.spot !== 'canyon';
@@ -183,7 +187,7 @@ export function createSurfScreen(
       ...createSurfChoices(initial, (choice) => {
         if (beach) beach.hidden = choice.spot !== 'canyon';
         handlers.change(choice);
-      }, forecast),
+      }, forecast, options),
       surfer,
       el('footer', { class: 'panel-footer' },
         controllerStatus, beach,
