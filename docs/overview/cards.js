@@ -3,7 +3,7 @@
 // need: only with state you, the one thing asked of you.
 // crew: optional, one { does, model, effort } an agent. When there, its length is the count in place of agents.
 window.LINEUP = {
-  updated: '2026-12-24T19:38:05+01:00',
+  updated: '2026-12-24T19:49:00+01:00',
   coordinator: { model: 'Opus 5.6', effort: 'max',
     text: 'One more Claude coordinates: it hands out the work and checks what comes back.' },
   cards: [
@@ -37,12 +37,12 @@ window.LINEUP = {
 
     { id: 'm1-rides', area: 'Movement', state: 'now', agents: 0, title: 'Test rides on your M1',
       what: 'Your second computer rides the test waves this Mac has no room for. Nobody plays there: it works out the rides and sends the numbers back.',
-      now: 'Running since 18:46, four rides at once. The first ride was one I could check: ridden here too, it came out the same in all 316 lines, to the last digit. So everything your M1 rides counts fully. The rides back so far are for the new way of getting up, the new resting shape and the fall; the first six falls show the head out of the water half a second sooner.',
+      now: 'Running since 18:46, up to four rides at once; 15 of about 69 were back at 19:44. The first ride was one I could check: ridden here too, it came out the same in all 316 lines, to the last digit, and both computers do every kind of sum alike. So everything your M1 rides counts fully. The rides back so far are for the new way of getting up, the new resting shape, the steep part and the fall; the first six falls show the head out of the water half a second sooner.',
       next: 'Leave the window with that line open. It fetches new rides by itself and stops at 9 in the morning. You can stop it any time with Ctrl and C; nothing is lost but the rides it is on.' },
     { id: 'new-surfers', area: 'Movement', state: 'now', agents: 2, title: 'New surfers, men and women',
       what: 'Men and women with real bodies, faces, hair and cloth, made in Blender at the quality of the two models you sent. They keep the skeleton of today’s surfers, so every movement stays as it is.',
-      now: 'The two women from your other computer are in your game since 19:12. Pick Look 1 or Look 2 in the surfer card, with “Rash guard and surf shorts” or the new “Zip jacket”. All 78 changes in the settings were tried with them, none fails. The first new man and woman from Blender stand on your surfers’ skeletons and crouch and paddle as the game does. Your remark about the back is right; the game itself bends it wrongly, see the card “A back like a human’s”. Elbows and knees bend round now.',
-      next: 'Necks, hands, faces, stiffer cloth and the woman’s hairline. When the round back is there, both are posed again on it. Then the clay picture for you: one new man and one new woman, standing and low on the board, beside today’s two. When you like them: colour, the other three surfers, every movement, and then your game. What the two women cost in speed on this computer is measured when you are away from it.',
+      now: 'The two women from your other computer are in your game since 19:12. Pick Look 1 or Look 2 in the surfer card, with “Rash guard and surf shorts” or the new “Zip jacket”. All 78 changes in the settings were tried with them, none fails. The first new man and woman from Blender have their own faces, necks, open hands and hair now, and shorts that hang like cloth. Seen from behind, the skin under both arms still comes to a sharp point; that is being cured.',
+      next: 'When the round back is there, both are posed again on it. Then the clay picture for you: one new man and one new woman, standing and low on the board, beside today’s two. When you like them: colour, the other three surfers, every movement, and then your game. What the two women cost in speed on this computer is measured when you are away from it.',
       crew: [
         { does: 'Builds the bodies, faces and hands', model: 'Opus 5.6', effort: 'high' },
         { does: 'Builds the clothes and the hair', model: 'Opus 5.6', effort: 'high' },
